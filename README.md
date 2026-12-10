@@ -53,7 +53,7 @@ just check
 lake exe dpfo examples/varianty.json
 ```
 
-Poslední příkaz porovná deset syntetických variant. [Vstupní JSON](examples/varianty.json) · [Očekávaný výstup](examples/varianty.txt)
+Poslední příkaz porovná jedenáct syntetických variant. [Vstupní JSON](examples/varianty.json) · [Očekávaný výstup](examples/varianty.txt)
 
 Jedno ustanovení včetně jeho podřízených uzlů zobrazíte takto:
 
