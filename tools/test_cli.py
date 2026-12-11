@@ -702,6 +702,49 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(rows["duchodove: vymerovaci zaklad § 5b"], ["550 000", "550 000", "549 999", "0", "0"])
         self.assertEqual(rows["duchodove: pojistne OSVC § 7/1"][-2:], ["0", "0"])
 
+    def test_pension_advances_from_report(self):
+        """§ 14 odst. 2 a 6: zaloha z prehledu plati od mesice po jeho podani, do te doby dosavadni zaloha."""
+        def schedule(activity="duchodoveHlavniMesicu", **fields):
+            return {"osvc": {"zivnost": 1500000, "vydaje": "pausal"}, "pojistne": {activity: 12, "duchodoveZalohy": fields}}
+        report = {"mesic": 4, "danovyZaklad": 600000, "mesicuVykonu": 12}
+        low = {"mesic": 4, "danovyZaklad": 300000, "mesicuVykonu": 12}
+        short = {"mesic": 4, "danovyZaklad": 300000, "mesicuVykonu": 10}
+        start = {"zahajeniOsvc": {"rok": 2026}}
+        exempt = schedule(prehled=report)
+        exempt["pojistne"].update(start)
+        rows = self.table(schedule(prehled=report, dosavadniZaloha=7000, zaplaceno=92240), schedule(prehled=low),
+                          dict(schedule("duchodoveVedlejsiMesicu", prehled=short, mesice=list(range(5, 13))), zamestnani=600000),
+                          exempt, {"zamestnani": 600000})
+        def months(column):
+            return [rows[f"duchodove: zaloha {m}"][column] for m in range(1, 13)]
+        self.assertEqual(months(0), ["7 000"] * 4 + ["8 030"] * 8)
+        self.assertEqual(months(1), ["5 720"] * 6 + ["5 005"] * 6)
+        self.assertEqual(months(2), ["0"] * 4 + ["4 818"] * 8)
+        self.assertEqual(months(3), ["0"] * 12)
+        self.assertEqual(months(4), ["-"] * 12)
+        self.assertEqual(rows["duchodove: soucet povinnych zaloh"], ["92 240", "64 350", "38 544", "0", "-"])
+        self.assertEqual(rows["duchodove: doplatek/preplatek"], ["4 120", "-", "-", "-", "-"])
+        # Dvanact zaloh z tehoz zakladu da rocni pojistne z ukazky.
+        self.assertEqual(rows["duchodove: pojistne OSVC § 7/1"][0], "96 360")
+        self.assertEqual(amount(months(0)[-1]) * 12, 96360)
+        rows = self.table(schedule(prehled=low), year=2025)
+        self.assertEqual([rows[f"duchodove: zaloha {m}"][0] for m in (1, 12)], ["4 759", "4 759"])
+        self.input.write_text(json.dumps({"varianty": [schedule(prehled=report, zaplaceno=100000)]}), encoding="utf-8")
+        data = json.loads(subprocess.check_output([DPFO, "--json", self.input], text=True, encoding="utf-8"))
+        case, = data["varianty"]
+        self.assertEqual(case["platby"]["duchodoveZalohy"], [5720] * 4 + [8030] * 8)
+        self.assertEqual(case["platby"]["doplatekDuchodove"], -3640)
+        self.assertIn("pension-schedule.report", case["vyklady"])
+        self.assertTrue(any("§ 14 odst. 6" in q["ustanoveni"] for q in data["pravidla"]["CzLaw.SocialniPojistne.Osvc.scheduledAdvance"]))
+        for variant, message in (
+                ({"pojistne": {"duchodoveZalohy": {}}}, "$.varianty[0].pojistne.duchodoveZalohy vyzaduje jeden druh cinnosti"),
+                ({"pojistne": {"duchodoveHlavniMesicu": 6, "duchodoveVedlejsiMesicu": 6, "duchodoveZalohy": {}}},
+                 "$.varianty[0].pojistne.duchodoveZalohy vyzaduje jeden druh cinnosti"),
+                (schedule(prehled={"mesic": 13, "danovyZaklad": 1, "mesicuVykonu": 12}), "duchodoveZalohy.prehled: neplatne mesice"),
+                (schedule(prehled={"mesic": 4, "mesicuVykonu": 12}), "duchodoveZalohy.prehled.danovyZaklad je povinne"),
+                (dict(schedule(), pausalniRezim={"pasmo": 1}), "duchodoveZalohy jsou urceny pro bezny rezim")):
+            self.assert_error(self.calculate({"varianty": [variant]}), 1, message)
+
     def test_obzp(self):
         def variant(state, employee=None):
             return {"najem": {"prijmy": 300000}, "obzp": {"trvalyPobyt": True,

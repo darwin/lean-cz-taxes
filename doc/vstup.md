@@ -156,6 +156,8 @@ Pro šest měsíců hlavní a šest měsíců vedlejší činnosti bez vyloučen
 
 Další pole objektu `pojistne` popisuje [Důchodové pojistné OSVČ](hranice-modelu.md#důchodové-pojistné-osvč): `zahajeniOsvc` pro snížené minimum po zahájení činnosti, `zakladyZeZamestnani` pro souběh se zaměstnáním a `starobniDuchodMesicu` pro slevu při výplatě starobního důchodu.
 
+Měsíční rozpis záloh přidá `pojistne.duchodoveZalohy`. Objekt `prehled` uvádí `mesic` podání přehledu v běžném roce, `danovyZaklad` předchozího roku a `mesicuVykonu`. Od následujícího měsíce platí záloha z 55 % průměrného měsíčního základu, do té doby `dosavadniZaloha`, vždy aspoň ve výši minimální zálohy daného měsíce. Při základu 600 000 Kč za dvanáct měsíců vychází 8 030 Kč. Seznam `mesice` omezí rozpis na měsíce, za které se záloha platí (výchozí celý rok). Volitelné `zaplaceno` doplní řádek doplatku nebo přeplatku proti ročnímu pojistnému. Rozpis vyžaduje jediný druh činnosti a běžný režim. [Předpoklady rozpisu](hranice-modelu.md#důchodové-pojistné-osvč)
+
 ## Zdravotní pojistné OBZP
 
 Objekt `obzp` obsahuje příznak `trvalyPobyt` v ČR a tři seznamy měsíců `zamestnani`, `osvc` a `stat`. Uveďte i prázdné seznamy. Do seznamu patří měsíc s alespoň jedním dnem zaměstnání zakládajícího účast, samostatné činnosti nebo platby státem.

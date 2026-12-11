@@ -15,6 +15,7 @@ import CzLaw.ZdravotniPojistne.Osvc.Quotes
 import CzLaw.ZdravotniPojistne.Obzp.Quotes
 import CzLaw.SocialniPojistne.Osvc.Model
 import CzLaw.SocialniPojistne.Osvc.Theorems
+import CzLaw.SocialniPojistne.Osvc.Advances
 import CzLaw.SocialniPojistne.Osvc.Quotes
 import CzLaw.Zdp.PausalniRezim.Band
 import CzLaw.Zdp.PausalniRezim.Model

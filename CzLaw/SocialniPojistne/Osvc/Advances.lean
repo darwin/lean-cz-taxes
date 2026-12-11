@@ -1,0 +1,54 @@
+import CzLaw.SocialniPojistne.Osvc.Model
+
+/-!
+# CzLaw.SocialniPojistne.Osvc.Advances — zalohy podle podaneho prehledu (§ 14)
+
+Mesicni zaloha na duchodove pojistne v bezicim roce: do mesice podani prehledu dosavadni zaloha,
+od nasledujiciho mesice zaloha z danoveho zakladu predchoziho roku. V obou obdobich aspon zaloha
+z nejnizsiho mesicniho vymerovaciho zakladu.
+-/
+
+namespace CzLaw.SocialniPojistne.Osvc
+
+open CzLaw.Zdp.Dpfo
+
+/-- § 14 odst. 2: danovy zaklad podle § 5b odst. 1 za predchozi kalendarni rok a pocet mesicu,
+v nichz byla aspon po cast mesice vykonavana samostatna vydelecna cinnost. -/
+structure PreviousReport where
+  taxBase : Rat
+  worked : Nat
+  deriving Repr
+
+/-- § 14 odst. 2 a 13: mesicni vymerovaci zaklad je 55 % prumeru danoveho zakladu na mesic vykonu,
+zaokrouhleny na cele koruny nahoru. -/
+def reportedMonthlyBase (r : PreviousReport) : Int :=
+  (percent baseSharePct (r.taxBase / (r.worked : Nat))).ceil
+
+/-- § 14 odst. 1, 2, 5 a 6: zaloha za kalendarni mesic. Za mesice po mesici podani prehledu se plati
+zaloha z mesicniho vymerovaciho zakladu podle prehledu, do te doby dosavadni zaloha. Zaklad nesmi
+klesnout pod nejnizsi mesicni vymerovaci zaklad platny pro dany mesic. -/
+-- MODEL: [pension-schedule.report] prehled byl podan v zadanem mesici bezneho roku a dosavadni zalohu prebirame ze vstupu.
+-- Bez ni plati do podani prehledu minimalni zaloha. Snizeni zalohy na zadost (§ 14 odst. 4 a 7), zprosteni pri
+-- maximu v zamestnani (§ 15a odst. 7) a slevu pracujiciho duchodce v zalohach (§ 14 odst. 1) nepocitame.
+-- MODEL: [pension-schedule.months] mesice, za ktere se zaloha plati, prebirame ze vstupu. U vedlejsi cinnosti
+-- zaklada povinnost ucast z prijmu predchoziho roku (§ 13a odst. 1), mesice s narokem na davky vylucuje § 14 odst. 8.
+def scheduledAdvance (p : Params) (a : Activity) (reduced : Bool) (month : Nat)
+    (report : Option (Nat × PreviousReport)) (previous : Int) : Int :=
+  let minimum := if reduced then monthlyMinimumBase p a true else advanceMinimumBase p a month
+  match report with
+  | some (filed, r) =>
+    if filed < month then advanceFor (max (reportedMonthlyBase r) minimum) else max previous (advanceFor minimum)
+  | none => max previous (advanceFor minimum)
+
+theorem scheduled_advance_2026 :
+    reportedMonthlyBase ⟨600000, 12⟩ = 27500 ∧ reportedMonthlyBase ⟨300000, 12⟩ = 13750 ∧
+    scheduledAdvance p2026 .main false 5 (some (4, ⟨600000, 12⟩)) 7000 = 8030 ∧
+    scheduledAdvance p2026 .main false 4 (some (4, ⟨600000, 12⟩)) 7000 = 7000 ∧
+    scheduledAdvance p2026 .main false 4 (some (4, ⟨600000, 12⟩)) 0 = 5720 ∧
+    scheduledAdvance p2026 .main false 6 (some (4, ⟨300000, 12⟩)) 0 = 5720 ∧
+    scheduledAdvance p2026 .main false 7 (some (4, ⟨300000, 12⟩)) 0 = 5005 ∧
+    scheduledAdvance p2026 .secondary false 7 (some (4, ⟨300000, 12⟩)) 0 = 4015 := by decide +kernel
+
+attribute [law_rule] PreviousReport reportedMonthlyBase scheduledAdvance
+
+end CzLaw.SocialniPojistne.Osvc

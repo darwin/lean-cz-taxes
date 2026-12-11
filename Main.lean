@@ -415,6 +415,33 @@ def parseHealthSchedule (p : Params) (o : InputObj) : Except String (Option Heal
     return max old (advance minimum none)
   return some { minimumMonths := required.length, advances, paid := ← optionalAmount a "zaplaceno" }
 
+/-- § 14 zakona c. 589/1992 Sb.: povinne mesicni zalohy na duchodove pojistne a skutecne zaplaceny uhrn. -/
+structure PensionSchedule where
+  advances : List Int
+  paid : Option Int
+
+def parsePensionSchedule (p : Params) (o : InputObj) (pension : Option ActivityYear)
+    (history : Option CzLaw.SocialniPojistne.Osvc.StartHistory) : Except String (Option PensionSchedule) := do
+  if (o.fields.get? "duchodoveZalohy").isNone then return none
+  let a ← o.object "duchodoveZalohy" ["mesice", "prehled", "dosavadniZaloha", "zaplaceno"]
+  let some (.single activity _) := pension
+    | throw s!"{a.path} vyzaduje jeden druh cinnosti s poctem mesicu"
+  let due := (← claimMonths a "mesice" false).getD (List.finRange 12)
+  let previous := (← optionalAmount a "dosavadniZaloha").getD 0
+  let report ← if (a.fields.get? "prehled").isSome then do
+    let r ← a.object "prehled" ["mesic", "danovyZaklad", "mesicuVykonu"]
+    let filed := (← requiredAmount r "mesic").toNat
+    let worked := (← requiredAmount r "mesicuVykonu").toNat
+    if filed < 1 || filed > 12 || worked < 1 || worked > 12 then throw s!"{r.path}: neplatne mesice"
+    pure (some (filed, (⟨(← requiredAmount r "danovyZaklad"), worked⟩ : CzLaw.SocialniPojistne.Osvc.PreviousReport)))
+  else pure none
+  let exempt := history.any (·.advanceExempt p false)
+  let reduced := history.any (·.reducedMinimum p)
+  let advances := (List.finRange 12).map fun m =>
+    if exempt || !due.contains m then 0
+    else CzLaw.SocialniPojistne.Osvc.scheduledAdvance p activity reduced (m.val + 1) report previous
+  return some { advances, paid := ← optionalAmount a "zaplaceno" }
+
 structure Premiums where
   /-- Bez poctu mesicu s minimem se zdravotni pojistne nepocita. -/
   health : Option Nat
@@ -424,11 +451,12 @@ structure Premiums where
   employeeBase : Nat := 0
   retirementMonths : Option Nat := none
   healthSchedule : Option HealthSchedule := none
+  pensionSchedule : Option PensionSchedule := none
 
 def parsePremiums (p : Params) (j : InputObj) : Except String Premiums := do
   let o ← j.object "pojistne" ["zdravotniMinimumMesicu", "duchodoveHlavniMesicu", "duchodoveVedlejsiMesicu",
     "duchodoveRozhodneMesicu", "duchodoveHlavniRozhodneMesicu", "duchodoveHlavniVykonMesicu",
-    "duchodoveVedlejsiVykonMesicu", "zahajeniOsvc", "zakladyZeZamestnani", "starobniDuchodMesicu", "zdravotniZalohy"]
+    "duchodoveVedlejsiVykonMesicu", "zahajeniOsvc", "zakladyZeZamestnani", "starobniDuchodMesicu", "zdravotniZalohy", "duchodoveZalohy"]
   let main ← parseActivityMonths o "duchodoveHlavniMesicu" "duchodoveHlavniVykonMesicu" "duchodoveHlavniRozhodneMesicu"
   let secondary ← parseActivityMonths o "duchodoveVedlejsiMesicu" "duchodoveVedlejsiVykonMesicu" "duchodoveRozhodneMesicu"
   let pension ← match main, secondary with
@@ -457,7 +485,8 @@ def parsePremiums (p : Params) (j : InputObj) : Except String Premiums := do
   if let some s := healthSchedule then
     if health.any (· != s.minimumMonths) then throw s!"{o.path}.zdravotniMinimumMesicu nesouhlasi s prehledem mesicu"
   let health := health.orElse fun _ => healthSchedule.map (·.minimumMonths)
-  return { health, pension, startHistory, retirementMonths, healthSchedule, employeeBase := (← num o "zakladyZeZamestnani").toNat }
+  let pensionSchedule ← parsePensionSchedule p o pension startHistory
+  return { health, pension, startHistory, retirementMonths, healthSchedule, pensionSchedule, employeeBase := (← num o "zakladyZeZamestnani").toNat }
 
 /-- § 7a odst. 6 ZDP: zvolene pasmo pro zalohy, pocet mesicu a pripadne pasmo z oznameni za tento rok. -/
 structure FlatRegime where
@@ -641,6 +670,7 @@ def Variant.assess (v : Variant) (p : Params) : Except String Assessment := do
     withheld := v.taxpayer.withheld || credit > 0 }
   if let some f := v.flat then
     if v.premiums.healthSchedule.isSome then throw "zdravotniZalohy jsou urceny pro bezny rezim po cely rok"
+    if v.premiums.pensionSchedule.isSome then throw "duchodoveZalohy jsou urceny pro bezny rezim po cely rok"
     let flat := Zdp.PausalniRezim.compute p f.chosen f.months
       { v.forIncomeTests with employment := v.taxpayer.employment + agreementWages v.agreements false p } f.notified
     if flat.amounts.isSome then return { variant := v, flat := some flat }
@@ -791,6 +821,7 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
   let showFlow := vs.any (·.variant.flow.isSome)
   let showHealthSchedule := vs.any (·.variant.premiums.healthSchedule.isSome)
   let showHealth := vs.any (·.health.isSome)
+  let showPensionSchedule := vs.any (·.variant.premiums.pensionSchedule.isSome)
   let showPension := vs.any (·.pension.isSome)
   let pensionFields := pensionRows (vs.any fun r => r.pension.any (·.2.mixed.isSome))
   let showDiscount := vs.any fun r => r.pension.isSome && r.variant.premiums.retirementMonths.isSome
@@ -812,6 +843,8 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
     ++ (if showPension then pensionFields.map Prod.fst else [])
     ++ (if showDiscount then ["duchodove: pred slevou", "duchodove: pomerny zaklad § 14bb", "duchodove: sleva § 14bb"] else [])
     ++ (if showStart then ["duchodove: zprosteni zaloh za zahajeni § 14/9"] else [])
+    ++ (if showPensionSchedule then (List.range' 1 12).map (fun m => s!"duchodove: zaloha {m}") ++
+      ["duchodove: soucet povinnych zaloh", "duchodove: doplatek/preplatek"] else [])
     ++ (if showObzp then (List.range' 1 12).map (fun m => s!"OBZP: mesic {m}") ++ ["OBZP: rok"] else [])
     ++ (if showFlat then flatRows.map Prod.fst else [])
     ++ (if showBalances then balanceRows.map Prod.fst else [])
@@ -839,6 +872,10 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
     let exemption := if !showStart then [] else [match r.pension, v.premiums.startHistory with
       | some _, some h => if h.advanceExempt p v.flat.isSome then "ano" else "ne"
       | _, _ => "-"]
+    let pensionSchedule := if !showPensionSchedule then [] else match v.premiums.pensionSchedule, r.pension with
+      | some s, some (_, annual) => s.advances.map fmt ++ [fmt s.advances.sum,
+          (s.paid.map fun paid => fmt (CzLaw.SocialniPojistne.Osvc.settlement annual.premium paid 0)).getD "-"]
+      | _, _ => List.replicate 14 "-"
     let obzp := if !showObzp then [] else match v.obzp with
       | some amounts => (amounts ++ [amounts.sum]).map fmt
       | none => List.replicate 13 "-"
@@ -878,7 +915,7 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
     let wageTotals := if months.isEmpty then [] else if v.wages.isEmpty then ["-", "-"]
       else [fmt (slips.map (·.2.advance)).sum, fmt (slips.map (·.2.bonus)).sum]
     let cells := [s!"{i + 1}. {v.name}"] ++ values ++ [(r.taxBalance.map fmt).getD "-", filingLabel p r] ++ (if showSeparate then
-      (if r.tax.isSome then [fmt v.separateIncome, fmt (separateTax v.separateIncome)] else ["-", "-"]) else []) ++ (if showAdvances then advanceCells r else []) ++ lossCells ++ wageCells ++ agreementCells ++ wageTotals ++ health ++ schedule ++ pension ++ discount ++ exemption ++ obzp ++ flat ++ balances ++ flow ++ net
+      (if r.tax.isSome then [fmt v.separateIncome, fmt (separateTax v.separateIncome)] else ["-", "-"]) else []) ++ (if showAdvances then advanceCells r else []) ++ lossCells ++ wageCells ++ agreementCells ++ wageTotals ++ health ++ schedule ++ pension ++ discount ++ exemption ++ pensionSchedule ++ obzp ++ flat ++ balances ++ flow ++ net
       ++ (if showPaidCash then [((paidCash r).map fmt).getD "-"] else [])
     columns := columns.push cells
   return (labels, columns.toList)
@@ -931,6 +968,10 @@ def Assessment.paymentAmounts (r : Assessment) (p : Params) : Json := Id.run do
     let (_, annual) ← r.health
     let paid ← v.premiums.healthSchedule.bind (·.paid)
     return CzLaw.ZdravotniPojistne.Osvc.advanceBalance annual.premium paid
+  let ordinaryPensionBalance := do
+    let (_, annual) ← r.pension
+    let paid ← v.premiums.pensionSchedule.bind (·.paid)
+    return CzLaw.SocialniPojistne.Osvc.settlement annual.premium paid 0
   let wages := v.wages.flatMap fun w =>
     let slip := w.slip p v.agreements
     [(s!"mzda[{w.month}].zaloha", toJson slip.advance), (s!"mzda[{w.month}].bonus", toJson slip.bonus)]
@@ -941,7 +982,8 @@ def Assessment.paymentAmounts (r : Assessment) (p : Params) : Json := Id.run do
     let slip := g.slip p
     return [withheld, (key ++ ".zaloha", toJson slip.advance), (key ++ ".bonus", toJson slip.bonus)]
   return Json.mkObj <| [("pausalniZalohy", toJson (r.flat.map (·.advances))),
-      ("doplatekDane", toJson r.taxBalance), ("doplatekDuchodove", toJson (r.balances.map (·.pension))),
+      ("doplatekDane", toJson r.taxBalance), ("doplatekDuchodove", toJson ((r.balances.map (·.pension)).orElse fun _ => ordinaryPensionBalance)),
+      ("duchodoveZalohy", toJson (v.premiums.pensionSchedule.map (·.advances))),
       ("doplatekZdravotni", toJson ((r.balances.map (·.health)).orElse fun _ => ordinaryHealthBalance)),
       ("zdravotniZalohy", toJson (v.premiums.healthSchedule.map (·.advances))), ("obzpPoMesicich", toJson v.obzp),
       ("posledniZnamaDan", toJson (r.advances.map (·.1))),
@@ -1001,6 +1043,7 @@ def Assessment.groups (r : Assessment) (p : Params) : List String := Id.run do
     ("flat-paid", successful && (r.flat.bind fun f => v.flat.bind fun x => f.costIfPaidInFull x.chosen).isSome),
     ("failed-flat", v.flat.isSome && ordinary), ("failed-default", v.flat.isSome && ordinary && v.premiums.pension.isNone),
     ("balances", r.balances.isSome), ("health", r.health.isSome), ("health-schedule", v.premiums.healthSchedule.isSome),
+    ("pension-schedule", v.premiums.pensionSchedule.isSome),
     ("pension", r.pension.isSome), ("secondary", secondary), ("mixed", r.pension.any (·.2.mixed.isSome)),
     ("main-minimum", mainActivity && !reduced), ("starter-minimum", mainActivity && reduced),
     ("pension-before-discount", r.pension.isSome && v.premiums.retirementMonths.getD 0 == 0 && !r.pension.any (·.2.mixed.isSome)),

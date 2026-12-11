@@ -202,8 +202,8 @@ def advanceMinimumBase (p : Params) (a : Activity) (month : Nat) : Int :=
 def advanceFor (monthlyBase : Int) : Int := (percent ratePct monthlyBase).ceil
 
 /-- § 13a odst. 1 a § 14 odst. 1 a 5: minimalni zaloha za kalendarni mesic roku 2026. -/
--- MODEL: [pension-advance.report] zalohu podle prehledu za predchozi rok (§ 14 odst. 2 a 4) model nepocita. Zda OSVC za dany
--- mesic zalohu plati, prebira ze vstupu, u vedlejsi cinnosti tedy i ucast zalozenou prijmem
+-- MODEL: [pension-advance.report] zalohu podle prehledu za predchozi rok pocita `scheduledAdvance`. Zda OSVC za dany
+-- mesic zalohu plati, prebira model ze vstupu, u vedlejsi cinnosti tedy i ucast zalozenou prijmem
 -- predchoziho roku (§ 13a odst. 1 pism. b).
 def minimumAdvance (p : Params) (a : Activity) (month : Nat) : Int :=
   advanceFor (advanceMinimumBase p a month)

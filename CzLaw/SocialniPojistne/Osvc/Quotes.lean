@@ -1,4 +1,5 @@
 import CzLaw.SocialniPojistne.Osvc.Model
+import CzLaw.SocialniPojistne.Osvc.Advances
 import CzLaw.Quote
 
 /-!
@@ -16,6 +17,20 @@ zakladu, zalohy za mesice pred zmenou ze zakladu dosavadniho. Druhy citaci popis
 namespace CzLaw.SocialniPojistne.Osvc
 
 def quotes : List Quote := [
+  ⟨.input, [``PreviousReport], "sb-1992-589_2026-11-01", "norma/par_14/odst_2",
+    "která vykonávala samostatnou výdělečnou činnost v předcházejícím kalendářním roce"⟩,
+  ⟨.rule, [``reportedMonthlyBase], "sb-1992-589_2026-11-01", "norma/par_14/odst_2",
+    "činí výše měsíčního vyměřovacího základu 55 % z částky rovnající se průměru, který z daňového základu podle § 5b odst. 1 za tento rok připadá na 1 kalendářní měsíc, v němž aspoň po část tohoto měsíce byla vykonávána samostatná výdělečná činnost"⟩,
+  ⟨.rule, [``reportedMonthlyBase], "sb-1992-589_2026-11-01", "norma/par_14/odst_13",
+    "Měsíční vyměřovací základ se zaokrouhluje na celé koruny směrem nahoru."⟩,
+  ⟨.rule, [``scheduledAdvance], "sb-1992-589_2026-11-01", "norma/par_14/odst_6",
+    "Za kalendářní měsíc, který následuje po měsíci, v němž byl nebo měl být podán přehled podle § 15 odst. 1, se záloha na pojistné ve výši odpovídající měsíčnímu vyměřovacímu základu stanovenému podle odstavců 2 a 4 platí do kalendářního měsíce, v němž byl nebo měl být takový přehled podán v dalším kalendářním roce."⟩,
+  ⟨.rule, [``scheduledAdvance], "sb-1992-589_2026-11-01", "norma/par_14/odst_1",
+    "Zálohy na pojistné se platí na jednotlivé celé kalendářní měsíce."⟩,
+  ⟨.excluded, [``scheduledAdvance], "sb-1992-589_2026-11-01", "norma/par_14/odst_4",
+    "poměrně sníží na dobu nejdéle do konce kalendářního měsíce, v němž byl nebo měl být podán přehled podle § 15 odst. 1, měsíční vyměřovací základ"⟩,
+  ⟨.input, [``scheduledAdvance], "sb-1992-589_2026-11-01", "norma/par_14/odst_8",
+    "Zálohy na pojistné se neplatí za kalendářní měsíce, v nichž po celý kalendářní měsíc osoba samostatně výdělečně činná měla nárok na výplatu nemocenského"⟩,
   ⟨.ruleFor 2025, [``mainMinimumPct, ``monthlyMinimumBase, ``advanceMinimumBase, ``flatMonthlyBase], "sb-1992-589_2025-01-01", "norma/par_14/odst_5",
     "35 % průměrné mzdy v roce 2025"⟩,
   ⟨.rule, [``StartHistory.advanceExempt], "sb-2024-436_2025-01-01", "novela/cl_3/frag_457495629",
