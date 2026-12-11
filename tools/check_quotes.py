@@ -43,15 +43,17 @@ def value_errors(quotes, values):
     """Kazda hodnota potrebuje vlastni jednoznacny uryvek. Delsi citace mohou dokladat kontext."""
     errors = []
     for name, numbers in sorted(values.items()):
-        stated = set()
-        for quote in quotes:
-            if name in quote["ids"] and quote["kind"] == "rule":
-                candidates = stated_values(quote["text"])
-                if len(candidates) == 1:
-                    stated.update(candidates)
-        for number in numbers:
+        for entry in numbers:
+            number, year = entry["amount"], entry["year"]
+            stated = set()
+            for quote in quotes:
+                if name in quote["ids"] and quote["kind"] == "rule" and quote.get("year") == year:
+                    candidates = stated_values(quote["text"])
+                    if len(candidates) == 1:
+                        stated.update(candidates)
             if Fraction(number) not in stated:
-                errors.append(f"{name}: hodnotu {number} nedoklada jednoznacna citace druhu rule teto deklarace")
+                period = f" pro rok {year}" if year is not None else ""
+                errors.append(f"{name}: hodnotu {number}{period} nedoklada jednoznacna citace druhu rule teto deklarace")
     return errors
 
 

@@ -185,6 +185,8 @@ Příkaz `python3 -B tools/compare_lexifina.py ../lean-tax-models` porovná synt
 
 ### Jak přidat další předpis
 
+Číselný parametr období nese rok použití prostřednictvím `LawPeriod`. Úryvek dokládající jeho hodnotu se označuje `.ruleFor 2026` nebo příslušným jiným ročníkem. Datum účinnosti zdrojového předpisu může patřit do předchozího roku. Kontrola ověřuje hodnotu pro každý ročník samostatně.
+
 Struktura je `CzLaw/<předpis>/<téma>/` a jmenný prostor ji kopíruje (`CzLaw.Zdp.Dpfo`). Předpis se jmenuje
 zažitou zkratkou nebo krátkým názvem (`Zdp` = zákon o daních z příjmů, `DanovyRad`, `ZdravotniPojistne` = zákon
 o pojistném na veřejné zdravotní pojištění, `SocialniPojistne` = zákon o pojistném na sociální zabezpečení, do

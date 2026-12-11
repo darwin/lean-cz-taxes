@@ -31,6 +31,8 @@ def p2026 : Params := .tax2026
 def Params.year : Params → Nat
   | .tax2026 => 2026
 
+instance : LawPeriod Params := ⟨Params.year⟩
+
 /-- § 1 odst. 1 narizeni vlady c. 365/2025 Sb.: vseobecny vymerovaci zaklad za kalendarni rok,
 ktery o dva roky predchazi zdanovacimu obdobi. -/
 def Params.assessmentBase : Params → Int

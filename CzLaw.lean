@@ -26,7 +26,7 @@ def allQuotes : List Quote :=
     ++ SocialniPojistne.Osvc.quotes ++ Zdp.PausalniRezim.quotes
 
 /-- Hodnoty ciselnych deklaraci `law_rule`, ktere `tools/check_quotes.py` hleda v jejich citacich. -/
-def lawValues : List (String × List String) := law_values%
+def lawValues : List (String × List SourceValue) := law_values%
 
 run_cmd do
   let env ← Lean.getEnv
@@ -38,7 +38,7 @@ run_cmd do
     for id in q.ids do
       unless env.contains id do throwError "Neznama deklarace v citaci: {id}"
       covered := covered.insert id
-      if q.kind == .rule then supported := supported.insert id
+      if q.kind.isRule then supported := supported.insert id
   for (name, _) in env.constants.toList do
     if (`CzLaw).isPrefixOf name && lawRule.hasTag env name then
       unless covered.contains name do throwError "Chybi citace pro {name}"

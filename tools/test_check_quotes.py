@@ -4,8 +4,13 @@
 from fractions import Fraction
 import unittest
 
-from check_quotes import period_errors, stated_values, value_errors
+from check_quotes import period_errors, stated_values, value_errors as check_values
 from source_batch import period_versions
+
+
+def value_errors(quotes, constants):
+    values = {name: [{"amount": v, "year": None} for v in group] for name, group in constants.items()}
+    return check_values(quotes, values)
 
 
 class StatedValuesTests(unittest.TestCase):
@@ -58,6 +63,20 @@ class StatedValuesTests(unittest.TestCase):
         self.assertEqual(value_errors([context, first, second], values), [])
         self.assertEqual(len(value_errors([context, first], values)), 1)
         self.assertEqual(len(value_errors([context, first, second], {"first": ["22320"], "second": ["15204"]})), 2)
+
+    def test_year_bound_values(self):
+        def check(values, quoted):
+            quotes = [{"kind": "rule", "ids": ["p"], "year": year, "text": f"{amount} Kč",
+                       "source": "predpis_2025-01-01"} for year, amount in quoted]
+            return check_values(quotes, {"p": [{"amount": str(amount), "year": year} for year, amount in values]})
+        expected = [(2026, 100), (2027, 200)]
+        self.assertEqual(check(expected, expected), [])
+        errors = check([(2026, 200), (2027, 100)], expected)
+        self.assertEqual(len(errors), 2)
+        self.assertIn("2026", errors[0])
+        self.assertIn("2027", errors[1])
+        same = [(2026, 100), (2027, 100)]
+        self.assertEqual(check(same, same), [])
 
     def test_versions_in_force_during_period(self):
         period = {"from": "2026-01-01", "through": "2026-12-31"}

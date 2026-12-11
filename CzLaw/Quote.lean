@@ -19,6 +19,8 @@ initialize lawRule : Lean.TagAttribute ← Lean.registerTagAttribute `law_rule "
 inductive QuoteKind where
   /-- Opora pravidla: ustanoveni, ktere deklarace provadi nebo z nej bere hodnotu. -/
   | rule
+  /-- Castka pouzita v danem roce; datum ucinnosti predpisu nese zdroj citace. -/
+  | ruleFor (year : Nat)
   /-- Podminka vstupu: vymezeni, jehoz splneni model nepocita a prebira ze vstupu. -/
   | input
   /-- Mimo model: vyluka, nahrazene obecne pravidlo nebo novela ucinna az po obdobi. -/
@@ -36,7 +38,27 @@ structure Quote where
   path : String
   /-- Doslovny usek textu (s diakritikou). -/
   text : String
-  deriving Lean.ToJson, Inhabited
+  deriving Inhabited
+
+def QuoteKind.isRule : QuoteKind → Bool
+  | .rule | .ruleFor _ => true
+  | _ => false
+
+instance : Lean.ToJson Quote where
+  toJson q := Lean.Json.mkObj [
+    ("ids", Lean.toJson q.ids), ("path", Lean.toJson q.path), ("source", Lean.toJson q.source),
+    ("text", Lean.toJson q.text), ("kind", match q.kind with
+      | .ruleFor _ => "rule" | k => Lean.toJson k),
+    ("year", Lean.toJson (match q.kind with | .ruleFor y => some y | _ => none))]
+
+/-- Rok pouziti hodnoty, i kdyz jej stanovuje predpis vyhlaseny o rok drive. -/
+class LawPeriod (α : Type) where
+  year : α → Nat
+
+structure SourceValue where
+  amount : String
+  year : Option Nat
+  deriving Lean.ToJson
 
 /-- Zapis hodnoty ciselne deklarace pro kontrolu proti citacim. -/
 class LawValue (α : Type) where
@@ -50,10 +72,10 @@ open Lean Meta in
 /-- Vyrazy s hodnotami deklarace: konstanta sama, nebo funkce vycislena pro kazdy konstruktor
 vyctoveho typu (zdanovaci obdobi). Deklarace jineho typu hodnotu nenese. -/
 private def lawValueTerms (name : Name) (type : Expr) : MetaM (Option (List Expr)) := do
-  let render (type value : Expr) : MetaM (Option Expr) := do
+  let render (type value year : Expr) : MetaM (Option Expr) := do
     unless ← isDefEq (← inferType type) (mkSort Level.one) do return none
     let some inst ← synthInstance? (mkApp (mkConst ``LawValue) type) | return none
-    return some (mkApp3 (mkConst ``LawValue.render) type inst value)
+    return some (mkApp2 (mkConst ``SourceValue.mk) (mkApp3 (mkConst ``LawValue.render) type inst value) year)
   match type with
   | .forallE _ (.const domain _) body _ =>
     if body.hasLooseBVars then return none
@@ -62,10 +84,13 @@ private def lawValueTerms (name : Name) (type : Expr) : MetaM (Option (List Expr
     for ctor in ind.ctors do
       let .ctorInfo c ← getConstInfo ctor | return none
       if c.numFields != 0 then return none
-      let some term ← render body (mkApp (mkConst name) (mkConst ctor)) | return none
+      let period ← match ← synthInstance? (mkApp (mkConst ``LawPeriod) (mkConst domain)) with
+        | some inst => mkAppM ``Option.some #[mkApp3 (mkConst ``LawPeriod.year) (mkConst domain) inst (mkConst ctor)]
+        | none => pure (toExpr (none : Option Nat))
+      let some term ← render body (mkApp (mkConst name) (mkConst ctor)) period | return none
       terms := terms ++ [term]
     return some terms
-  | _ => return (← render type (mkConst name)).map ([·])
+  | _ => return (← render type (mkConst name) (toExpr (none : Option Nat))).map ([·])
 
 open Lean Meta Elab Term in
 /-- Seznam `(deklarace, hodnoty)` ciselnych deklaraci `law_rule` pod `CzLaw`. Deklarace, ktera
@@ -81,7 +106,7 @@ elab "law_values%" : term => do
       if (info.value?.bind (·.find? (·.isLit))).isSome then
         throwError "Odvozena deklarace {name} obsahuje vlastni cislo"
     else
-      entries := entries ++ [← mkAppM ``Prod.mk #[toExpr name.toString, ← mkListLit (mkConst ``String) terms]]
-  mkListLit (← mkAppM ``Prod #[mkConst ``String, ← mkAppM ``List #[mkConst ``String]]) entries
+      entries := entries ++ [← mkAppM ``Prod.mk #[toExpr name.toString, ← mkListLit (mkConst ``SourceValue) terms]]
+  mkListLit (← mkAppM ``Prod #[mkConst ``String, ← mkAppM ``List #[mkConst ``SourceValue]]) entries
 
 end CzLaw
