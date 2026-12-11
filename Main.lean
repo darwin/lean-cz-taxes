@@ -192,12 +192,24 @@ def parsePersonal (j : InputObj) (monthly : Bool := false) : Except String Perso
       ztpp := (← flag p "ztpp")
       children }
 
+def parseGifts (x : InputObj) : Except String (List ReceivedGift) := do
+  let .arr gifts := x.field "prijateDary" (.arr #[]) | throw s!"{x.path}.prijateDary musi byt seznam"
+  gifts.toList.zipIdx.mapM fun (value, i) => do
+    let a ← inputObj s!"{x.path}.prijateDary[{i}]" value ["darce", "castka", "prilezitostny", "osvobozeni"]
+    let exemption ← match a.field "osvobozeni" (.str "zadne") with
+      | .str "zadne" => pure GiftExemption.none
+      | .str "pribuzny" => pure .relative
+      | .str "domacnost" => pure .household
+      | _ => throw s!"{a.path}.osvobozeni musi byt zadne, pribuzny nebo domacnost"
+    return { donor := (← requiredAmount a "darce").toNat, amount := ← requiredAmount a "castka",
+             occasional := ← flag a "prilezitostny", exemption }
+
 def parseTaxpayer (j : InputObj) : Except String Taxpayer := do
   let o ← j.object "osvc" ["remeslo", "zivnost", "najemObchodni", "jine", "vydaje", "skutecneVydaje"]
   let rj ← j.object "najem" ["prijmy", "vydaje", "skutecneVydaje"]
   let x ← j.object "ostatni" ["cpPrijmy", "cpNaklady", "cpUhrn", "kryptoPrijmy", "kryptoNaklady", "kryptoUhrn",
     "cpBezTestu", "cpNakladyBezTestu", "kryptoBezTestu", "kryptoNakladyBezTestu",
-    "prilezitostne", "prilezitostneNaklady"]
+    "prilezitostne", "prilezitostneNaklady", "prijateDary"]
   let d ← j.object "odpocty" ["dary", "uroky", "urokyMesicu", "urokyStare", "urokyStareMesicu",
     "urokyDomacnostMesicu", "urokyPodilPoLimitu", "sporeni"]
   let interest ← parseInterest d
@@ -218,7 +230,7 @@ def parseTaxpayer (j : InputObj) : Except String Taxpayer := do
       securities := ← parseTransfers x "cp"
       crypto := ← parseTransfers x "krypto"
       occasional := (← num x "prilezitostne")
-      occasionalCost := (← num x "prilezitostneNaklady") }
+      occasionalCost := (← num x "prilezitostneNaklady"), gifts := ← parseGifts x }
     deductions := { interest with
       gifts := (← num d "dary")
       retirement := (← num d "sporeni") }

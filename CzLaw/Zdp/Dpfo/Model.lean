@@ -1,6 +1,7 @@
 import CzLaw.Basic
 import CzLaw.DanovyRad.Rounding.Model
 import CzLaw.Zdp.Dpfo.Params
+import CzLaw.Zdp.Dpfo.Gifts
 
 /-!
 # CzLaw.Zdp.Dpfo.Model — vypocet dane z prijmu fyzickych osob za rok
@@ -100,6 +101,7 @@ structure Other where
   -- MODEL: bez zvlastniho vypoctu prijmu vcelare a vydaju zemedelske vyroby.
   occasional : Int := 0
   occasionalCost : Int := 0
+  gifts : List ReceivedGift := []
   deriving Repr
 
 /-- Nezdanitelne casti zakladu dane § 15. -/
@@ -267,7 +269,7 @@ osvobozene dobou drzby.
 -- MODEL: z jinych veci podle § 10 odst. 1 pism. b) bodu 3 zadavame pouze kryptoaktiva. -/
 def partial10 (t : Taxpayer) : Int :=
   t.other.securities.gain securitiesExemptLimit + t.other.crypto.gain cryptoExemptLimit +
-  exemptUpTo otherIncomeExemptLimit t.other.occasional t.other.occasionalCost
+  (exemptUpTo otherIncomeExemptLimit t.other.occasional t.other.occasionalCost + taxableGifts t.other.gifts)
 
 /-- § 5 odst. 2 a 3: zaklad dane je soucet dilcich zakladu; ztrata z § 7 a § 9
 snizuje jen uhrn dilcich zakladu § 7 az § 10, nikoli § 6.
@@ -363,7 +365,7 @@ def otherTaxableIncome (t : Taxpayer) : Int :=
     s.excludedProceeds + (if s.withinLimit limit then 0 else s.proceeds)
   t.capital.income + t.rent.income + proceeds t.other.securities securitiesExemptLimit +
     proceeds t.other.crypto cryptoExemptLimit +
-    (if t.other.occasional ≤ otherIncomeExemptLimit then 0 else t.other.occasional)
+    ((if t.other.occasional ≤ otherIncomeExemptLimit then 0 else t.other.occasional) + taxableGifts t.other.gifts)
 
 /-- § 38b: celkove zdanitelne prijmy pred odectenim vydaju. -/
 def taxableIncome (t : Taxpayer) : Int := partial6 t + t.selfEmployed.income + otherTaxableIncome t

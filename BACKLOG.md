@@ -4,7 +4,6 @@ V oddílu **Připraveno** jsou úkoly seřazené od nejvyšší priority. U kaž
 
 ## Připraveno
 
-1. [Přijaté peněžní dary podle dárce](backlog/backlog_prijate_penezni_dary.md)
 1. [Rozdělení příjmů a výdajů na spolupracujícího manžela](backlog/backlog_spolupracujici_manzel.md)
 1. [Uplatnění daňové ztráty v následujících letech](backlog/backlog_uplatneni_drivejsi_ztraty.md)
 1. [Vazba částky na správný rok v kontrole citací](backlog/backlog_citace_castky_podle_roku.md)

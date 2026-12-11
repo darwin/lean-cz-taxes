@@ -516,6 +516,18 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(rows["vyporadani: doplatek/preplatek zdravotni"], ["-", "-", "36 258", "39 664", "-"])
         self.assertEqual(rows["penezni tok po DPFO a pojistnem"][1:4], ["109 940"] * 3)
 
+    def test_received_gifts(self):
+        def gift(donor, value, exemption="zadne"):
+            return {"darce": donor, "castka": value, "prilezitostny": True, "osvobozeni": exemption}
+        def scenario(*gifts):
+            return {"ostatni": {"prijateDary": gifts}}
+        a = gift(1, 30000)
+        taxable = scenario(a, gift(1, 20001))
+        rows = self.table(scenario(a, gift(1, 20000)), taxable, scenario(a, gift(2, 20001)),
+                          scenario(gift(1, 80000, "pribuzny")), dict(taxable, pausalniRezim={"pasmo": 1}))
+        self.assertEqual(rows["dilci zaklad § 10"], ["0", "50 001", "0", "0", "50 001"])
+        self.assertEqual(rows["pausalni: dan rovna pausalni § 7a/1"][-1], "ne (pism. b)")
+
     def test_family_claim_months(self):
         def family(first):
             return {"zamestnani": 600000, "osobni": {"manzelSDitetemDo3": True,
