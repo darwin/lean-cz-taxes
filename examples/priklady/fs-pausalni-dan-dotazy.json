@@ -1,0 +1,140 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "Finanční správa, dotazy a odpovědi k paušální dani",
+    "url": "https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/dotazy-a-odpovedi/dotazy-a-odpovedi-k-pausalni-dani"
+  },
+  "radky": {
+    "remeslo": {"nazev": "Příjmy z řemeslné živnosti"},
+    "zivnost": {"nazev": "Příjmy z volné živnosti"},
+    "jine": {"nazev": "Příjmy z činnosti s výdaji 40 %"},
+    "podil": {"nazev": "Podíl příjmů s vyšším výdajovým paušálem v procentech"},
+    "pasma": {"nazev": "Pásma, která lze zvolit", "model": "pausalni: pripustna pasma § 2a/5"},
+    "prijmy": {"nazev": "Rozhodné příjmy za rok v režimu", "model": "pausalni: rozhodne prijmy § 2a/5"},
+    "zvolene": {"nazev": "Pásmo zvolené při vstupu", "model": "pausalni: zvolene pasmo § 2a/1"},
+    "oznamene": {"nazev": "Pásmo z oznámení o jiné výši paušální daně", "model": "pausalni: oznamene pasmo § 38ldb"},
+    "pasmoDane": {"nazev": "Pásmo, podle kterého se vyměří paušální daň", "model": "pausalni: pasmo pausalni dane § 7a/6"},
+    "najem": {"nazev": "Příjmy z nájmu"},
+    "odmena": {"nazev": "Měsíční odměna z dohody o provedení práce"},
+    "pausalniDan": {"nazev": "Daň je rovna paušální dani", "model": "pausalni: dan rovna pausalni § 7a/1"}
+  },
+  "priklady": [
+    {
+      "obdobi": 2023,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "srovnatelnost": "Hranice pásem 1 000 000, 1 500 000 a 2 000 000 Kč a podmínka 75 % příjmů platí od roku 2023 beze změny. Zdroj posuzuje příjmy předchozího roku při vstupu do režimu, model tytéž hranice na rozhodných příjmech roku.",
+      "nazev": "Otázka č. 53: řemeslná živnost 800 000 Kč a volná živnost 800 000 Kč",
+      "popis": "Příjmy roku 2022 rozhodné pro vstup do režimu od roku 2023. První pásmo nelze zvolit.",
+      "varianta": {"osvc": {"remeslo": 800000, "zivnost": 800000}, "pausalniRezim": {"pasmo": 2}},
+      "zadano": {"remeslo": 800000, "zivnost": 800000},
+      "hodnoty": {"remeslo": 800000, "zivnost": 800000, "pasma": "2, 3", "podil": 50}
+    },
+    {
+      "obdobi": 2023,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "srovnatelnost": "Hranice pásem 1 000 000, 1 500 000 a 2 000 000 Kč a podmínka 75 % příjmů platí od roku 2023 beze změny. Zdroj posuzuje příjmy předchozího roku při vstupu do režimu, model tytéž hranice na rozhodných příjmech roku.",
+      "nazev": "Otázka č. 54: zprostředkování pojištění 1 200 000 Kč a volná živnost 250 000 Kč",
+      "popis": "Příjmy roku 2022 rozhodné pro vstup do režimu od roku 2023. První pásmo nelze zvolit.",
+      "varianta": {"osvc": {"jine": 1200000, "zivnost": 250000}, "pausalniRezim": {"pasmo": 2}},
+      "zadano": {"jine": 1200000, "zivnost": 250000},
+      "hodnoty": {"jine": 1200000, "zivnost": 250000, "pasma": "2, 3", "podil": 17}
+    },
+    {
+      "obdobi": 2023,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "srovnatelnost": "Hranice pásem 1 000 000, 1 500 000 a 2 000 000 Kč a podmínka 75 % příjmů platí od roku 2023 beze změny. Zdroj posuzuje příjmy předchozího roku při vstupu do režimu, model tytéž hranice na rozhodných příjmech roku.",
+      "nazev": "Otázka č. 55: řemeslná živnost 1 720 000 Kč a zprostředkování pojištění 200 000 Kč",
+      "popis": "Příjmy roku 2022 rozhodné pro vstup do režimu od roku 2023. První pásmo lze zvolit.",
+      "varianta": {"osvc": {"remeslo": 1720000, "jine": 200000}, "pausalniRezim": {"pasmo": 1}},
+      "zadano": {"remeslo": 1720000, "jine": 200000},
+      "hodnoty": {"remeslo": 1720000, "jine": 200000, "pasma": "1, 2, 3", "podil": 90}
+    },
+    {
+      "obdobi": 2023,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "srovnatelnost": "Hranice pásem 1 000 000, 1 500 000 a 2 000 000 Kč a podmínka 75 % příjmů platí od roku 2023 beze změny. Zdroj posuzuje příjmy předchozího roku při vstupu do režimu, model tytéž hranice na rozhodných příjmech roku.",
+      "nazev": "Otázka č. 64: advokát 1 400 000 Kč",
+      "popis": "Příjmy roku 2022 rozhodné pro vstup do režimu od roku 2023. První pásmo nelze zvolit.",
+      "varianta": {"osvc": {"jine": 1400000}, "pausalniRezim": {"pasmo": 2}},
+      "zadano": {"jine": 1400000},
+      "hodnoty": {"jine": 1400000, "pasma": "2, 3"}
+    },
+    {
+      "obdobi": 2023,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "srovnatelnost": "Oznámení o jiné výši paušální daně a hranice pásem platí od roku 2023 beze změny.",
+      "nazev": "Otázka č. 77: zvoleno druhé pásmo, příjmy 800 000 Kč",
+      "popis": "Poplatník oznámí do 10. 1. 2024 první pásmo a paušální daň se vyměří podle něj. Druh činnosti zdroj neuvádí, příjmy zadáváme jako volnou živnost.",
+      "varianta": {"osvc": {"zivnost": 800000}, "pausalniRezim": {"pasmo": 2, "oznamenePasmo": 1}},
+      "zadano": {"prijmy": 800000, "zvolene": 2, "oznamene": 1},
+      "hodnoty": {"prijmy": 800000, "zvolene": 2, "oznamene": 1, "pasmoDane": 1}
+    },
+    {
+      "obdobi": 2023,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "srovnatelnost": "Oznámení o jiné výši paušální daně a hranice pásem platí od roku 2023 beze změny.",
+      "nazev": "Otázka č. 78: zvoleno první pásmo, volná živnost 1 900 000 Kč",
+      "popis": "Poplatník oznámil 8. 1. 2024 druhé pásmo a paušální daň se vyměří podle něj.",
+      "varianta": {"osvc": {"zivnost": 1900000}, "pausalniRezim": {"pasmo": 1, "oznamenePasmo": 2}},
+      "zadano": {"prijmy": 1900000, "zvolene": 1, "oznamene": 2},
+      "hodnoty": {"prijmy": 1900000, "zvolene": 1, "oznamene": 2, "pasmoDane": 2}
+    },
+    {
+      "obdobi": 2023,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "srovnatelnost": "Limit 50 000 Kč pro příjmy podle § 8 až 10 platí od roku 2023 beze změny.",
+      "nazev": "Otázka č. 61: příjmy z nájmu přesně 50 000 Kč",
+      "popis": "Zdroj uvádí, že příjmy z nájmu smějí dosáhnout nejvýše limitu 50 000 Kč. Živnost 600 000 Kč v prvním pásmu zdroj neuvádí.",
+      "varianta": {"osvc": {"zivnost": 600000}, "pausalniRezim": {"pasmo": 1}, "najem": {"prijmy": 50000}},
+      "zadano": {"najem": 50000},
+      "hodnoty": {"najem": 50000, "pausalniDan": "ano"}
+    },
+    {
+      "obdobi": 2023,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "srovnatelnost": "Limit 50 000 Kč pro příjmy podle § 8 až 10 platí od roku 2023 beze změny.",
+      "nazev": "Otázka č. 61: příjmy z nájmu korunu nad limitem",
+      "popis": "Při překročení limitu nemůže být daň podle zdroje rovna paušální dani podle § 7a odst. 1 písm. b). Částku o korunu nad limitem jsme zvolili sami.",
+      "varianta": {"osvc": {"zivnost": 600000}, "pausalniRezim": {"pasmo": 1}, "najem": {"prijmy": 50001}},
+      "zadano": {"najem": 50001},
+      "hodnoty": {"najem": 50001, "pausalniDan": "ne (pism. b)"}
+    },
+    {
+      "obdobi": 2022,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "srovnatelnost": "Odměna z dohody zdaněná srážkou podmínku § 7a nenarušuje ani podle znění pro rok 2025. Odměna 10 000 Kč je pod rozhodnou částkou 11 500 Kč roku 2025.",
+      "nazev": "Otázka č. 75: dohoda o provedení práce do 10 000 Kč měsíčně se srážkovou daní",
+      "popis": "Dohoda od dubna do prosince bez prohlášení, odměna zdaněná srážkou. Daň zůstává rovna paušální dani. Zdroj uvádí odměnu do 10 000 Kč, zadáváme horní mez. Živnost 600 000 Kč v prvním pásmu zdroj neuvádí.",
+      "varianta": {"osvc": {"zivnost": 600000}, "pausalniRezim": {"pasmo": 1}, "dpp": [{"platce": 1, "mesic": 4, "odmeny": [10000], "prohlaseni": false}, {"platce": 1, "mesic": 5, "odmeny": [10000], "prohlaseni": false}, {"platce": 1, "mesic": 6, "odmeny": [10000], "prohlaseni": false}, {"platce": 1, "mesic": 7, "odmeny": [10000], "prohlaseni": false}, {"platce": 1, "mesic": 8, "odmeny": [10000], "prohlaseni": false}, {"platce": 1, "mesic": 9, "odmeny": [10000], "prohlaseni": false}, {"platce": 1, "mesic": 10, "odmeny": [10000], "prohlaseni": false}, {"platce": 1, "mesic": 11, "odmeny": [10000], "prohlaseni": false}, {"platce": 1, "mesic": 12, "odmeny": [10000], "prohlaseni": false}]},
+      "zadano": {"odmena": 10000},
+      "hodnoty": {"odmena": 10000, "pausalniDan": "ano"}
+    }
+  ],
+  "mimoModel": [
+    {
+      "nazev": "Otázky č. 16, 31, 48, 49 a 63: paušální zálohy let 2021 až 2023",
+      "duvod": "Model počítá zálohy od roku 2025, starší parametry nezná."
+    },
+    {
+      "nazev": "Otázky č. 22, 25, 35, 38 a 39: limit 15 000 Kč pro příjmy podle § 8 až 10 a hranice 1 000 000 Kč",
+      "duvod": "Pravidla platila do roku 2022, model počítá znění od roku 2025."
+    },
+    {
+      "nazev": "Otázka č. 81: záloha prvního pásma 9 984 Kč pro rok 2026",
+      "duvod": "Stav k 6. 1. 2026. Zákon č. 90/2026 Sb. zálohu zpětně snížil na 9 162 Kč a příkaz pausalni-zaloha vypisuje jen částku po novele."
+    },
+    {
+      "nazev": "Otázky č. 26, 33, 42, 62, 65 až 74 a 76: ukončení režimu během roku",
+      "duvod": "Plátcovství DPH, přerušení činnosti, úpadek ani členství ve veřejné obchodní společnosti model neposuzuje, splnění ostatních podmínek režimu přebírá ze vstupu."
+    }
+  ]
+}

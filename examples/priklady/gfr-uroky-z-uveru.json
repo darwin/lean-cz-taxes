@@ -1,0 +1,76 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "Generální finanční ředitelství, informace ke změně výše limitu úhrnné částky úroků z úvěrů na bydlení",
+    "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace-ke-zmene-vyse-limitu-uhrnne-castky-uroku.pdf"
+  },
+  "radky": {
+    "urokyStare": {"nazev": "Zaplacené úroky ze starého úvěru"},
+    "urokyNove": {"nazev": "Zaplacené úroky z nového úvěru"},
+    "odpocetStare": {"nazev": "Odpočet ze starého úvěru"},
+    "odpocetNove": {"nazev": "Odpočet z nového úvěru"},
+    "odpocet": {"nazev": "Odpočet od základu daně celkem", "model": "nezdanitelne casti § 15"}
+  },
+  "priklady": [
+    {
+      "obdobi": 2021,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "srovnatelnost": "Limit 150 000 Kč pro bytovou potřebu obstaranou od 1. 1. 2021, limit 300 000 Kč pro dříve obstaranou a společný strop 300 000 Kč platí od roku 2021 beze změny.",
+      "nazev": "Př. 1: starý úvěr 300 000 Kč  nový úvěr 150 000 Kč",
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace-ke-zmene-vyse-limitu-uhrnne-castky-uroku.pdf#page=3",
+      "popis": "Souběh úvěru na bytovou potřebu obstaranou před rokem 2021 a nového úvěru. Celkový odpočet čteme z nezdanitelných částí zaměstnance se mzdou 1 200 000 Kč, kterou zdroj neuvádí a která odpočet neomezuje.",
+      "varianta": {"zamestnani": 1200000, "odpocty": {"uroky": 150000, "urokyStare": 300000}},
+      "zadano": {"urokyStare": 300000, "urokyNove": 150000},
+      "hodnoty": {"urokyStare": 300000, "urokyNove": 150000, "odpocetStare": 150000, "odpocetNove": 150000, "odpocet": 300000}
+    },
+    {
+      "obdobi": 2021,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "srovnatelnost": "Limit 150 000 Kč pro bytovou potřebu obstaranou od 1. 1. 2021, limit 300 000 Kč pro dříve obstaranou a společný strop 300 000 Kč platí od roku 2021 beze změny.",
+      "nazev": "Př. 2: starý úvěr 300 000 Kč  nový úvěr 300 000 Kč",
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace-ke-zmene-vyse-limitu-uhrnne-castky-uroku.pdf#page=3",
+      "popis": "Souběh úvěru na bytovou potřebu obstaranou před rokem 2021 a nového úvěru. Celkový odpočet čteme z nezdanitelných částí zaměstnance se mzdou 1 200 000 Kč, kterou zdroj neuvádí a která odpočet neomezuje.",
+      "varianta": {"zamestnani": 1200000, "odpocty": {"uroky": 300000, "urokyStare": 300000}},
+      "zadano": {"urokyStare": 300000, "urokyNove": 300000},
+      "hodnoty": {"urokyStare": 300000, "urokyNove": 300000, "odpocetStare": 150000, "odpocetNove": 150000, "odpocet": 300000}
+    },
+    {
+      "obdobi": 2021,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "srovnatelnost": "Limit 150 000 Kč pro bytovou potřebu obstaranou od 1. 1. 2021, limit 300 000 Kč pro dříve obstaranou a společný strop 300 000 Kč platí od roku 2021 beze změny.",
+      "nazev": "Př. 3: starý úvěr 50 000 Kč  nový úvěr 150 000 Kč",
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace-ke-zmene-vyse-limitu-uhrnne-castky-uroku.pdf#page=4",
+      "popis": "Souběh úvěru na bytovou potřebu obstaranou před rokem 2021 a nového úvěru. Celkový odpočet čteme z nezdanitelných částí zaměstnance se mzdou 1 200 000 Kč, kterou zdroj neuvádí a která odpočet neomezuje.",
+      "varianta": {"zamestnani": 1200000, "odpocty": {"uroky": 150000, "urokyStare": 50000}},
+      "zadano": {"urokyStare": 50000, "urokyNove": 150000},
+      "hodnoty": {"urokyStare": 50000, "urokyNove": 150000, "odpocetStare": 50000, "odpocetNove": 150000, "odpocet": 200000}
+    },
+    {
+      "obdobi": 2021,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "srovnatelnost": "Limit 150 000 Kč pro bytovou potřebu obstaranou od 1. 1. 2021, limit 300 000 Kč pro dříve obstaranou a společný strop 300 000 Kč platí od roku 2021 beze změny.",
+      "nazev": "Př. 4: starý úvěr 450 000 Kč  nový úvěr 50 000 Kč",
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace-ke-zmene-vyse-limitu-uhrnne-castky-uroku.pdf#page=4",
+      "popis": "Souběh úvěru na bytovou potřebu obstaranou před rokem 2021 a nového úvěru. Celkový odpočet čteme z nezdanitelných částí zaměstnance se mzdou 1 200 000 Kč, kterou zdroj neuvádí a která odpočet neomezuje. Odpočet z nového úvěru zdroj v tomto příkladu uvádí jen slovy.",
+      "varianta": {"zamestnani": 1200000, "odpocty": {"uroky": 50000, "urokyStare": 450000}},
+      "zadano": {"urokyStare": 450000, "urokyNove": 50000},
+      "hodnoty": {"urokyStare": 450000, "urokyNove": 50000, "odpocetStare": 250000, "odpocet": 300000}
+    },
+    {
+      "obdobi": 2021,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "srovnatelnost": "Limit 150 000 Kč pro bytovou potřebu obstaranou od 1. 1. 2021, limit 300 000 Kč pro dříve obstaranou a společný strop 300 000 Kč platí od roku 2021 beze změny.",
+      "nazev": "Př. 5: starý úvěr 450 000 Kč  nový úvěr 200 000 Kč",
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace-ke-zmene-vyse-limitu-uhrnne-castky-uroku.pdf#page=4",
+      "popis": "Souběh úvěru na bytovou potřebu obstaranou před rokem 2021 a nového úvěru. Celkový odpočet čteme z nezdanitelných částí zaměstnance se mzdou 1 200 000 Kč, kterou zdroj neuvádí a která odpočet neomezuje.",
+      "varianta": {"zamestnani": 1200000, "odpocty": {"uroky": 200000, "urokyStare": 450000}},
+      "zadano": {"urokyStare": 450000, "urokyNove": 200000},
+      "hodnoty": {"urokyStare": 450000, "urokyNove": 200000, "odpocetStare": 150000, "odpocetNove": 150000, "odpocet": 300000}
+    }
+  ]
+}

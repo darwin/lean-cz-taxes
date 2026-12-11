@@ -1,0 +1,95 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "Finanční správa, databáze dotazů veřejnosti k dani z příjmů fyzických osob",
+    "url": "https://app.fs.gov.cz/dotazy-verejnosti/"
+  },
+  "radky": {
+    "mesicuSlevy": {"nazev": "Měsíce s nárokem na slevu na manžela"},
+    "mesicniSleva": {"nazev": "Sleva na manžela za měsíc"},
+    "slevaManzel": {"nazev": "Sleva na manžela za rok", "model": "sleva na manzela § 35bb"},
+    "najem": {"nazev": "Příjmy z nájmu"},
+    "priznani": {"nazev": "Povinnost podat přiznání", "model": "podat priznani § 38g"},
+    "odmena": {"nazev": "Měsíční odměna z dohody o provedení práce"},
+    "rozhodnaCastka": {"nazev": "Částka rozhodná pro účast z dohody"},
+    "ucast": {"nazev": "Účast na nemocenském pojištění z dohody", "model": "DPP 1/9: ucast"},
+    "druhDane": {"nazev": "Způsob zdanění odměny z dohody", "model": "DPP 2/4: druh dane"},
+    "cena": {"nazev": "Příjem z prodeje pozemku", "model": "nemovitosti: prijem z prodeje"},
+    "osvobozeno": {"nazev": "Osvobozený příjem z prodeje", "model": "nemovitosti: osvobozeny prijem"}
+  },
+  "priklady": [
+    {
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "nazev": "Č. 110: sleva na manžela po sňatku 23. 7. 2025",
+      "url": "https://app.fs.gov.cz/dotazy-verejnosti/dotaz/danove-odpocty-a-slevy-sleva-na-manzelku-1627",
+      "popis": "Sleva náleží za srpen až prosinec, tedy 5 × 2 070 Kč. Mzdu 600 000 Kč zdroj neuvádí.",
+      "varianta": {"zamestnani": 600000, "osobni": {"manzelSDitetemDo3": true, "mesiceManzela": [8, 9, 10, 11, 12], "prijemManzela": 0}},
+      "zadano": {"mesicuSlevy": 5},
+      "hodnoty": {"mesicuSlevy": 5, "mesicniSleva": 2070, "slevaManzel": 10350}
+    },
+    {
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "nazev": "Č. 124: důchodce s příjmy z nájmu 30 000 Kč",
+      "url": "https://app.fs.gov.cz/dotazy-verejnosti/dotaz/danove-priznani-k-dani-z-prijmu-fyzickych-osob-1701",
+      "popis": "Jediné zdanitelné příjmy roku nepřesáhly 50 000 Kč, povinnost podat přiznání nevzniká (§ 38g odst. 1).",
+      "varianta": {"najem": {"prijmy": 30000}},
+      "zadano": {"najem": 30000},
+      "hodnoty": {"najem": 30000, "priznani": "ne (do limitu)"}
+    },
+    {
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "nazev": "Č. 92: dohoda 5 000 Kč u druhého zaměstnavatele",
+      "url": "https://app.fs.gov.cz/dotazy-verejnosti/dotaz/rocni-zuctovani-dane-1527",
+      "popis": "Celoroční zaměstnání s prohlášením a v dubnu dohoda o provedení práce u jiného plátce. Odměna se daní srážkou a nebrání ročnímu zúčtování. Mzdu 600 000 Kč zdroj neuvádí.",
+      "varianta": {"zamestnani": 600000, "priznani": {"soubezniPlatci": false, "prohlaseniUVsech": true}, "dpp": [{"platce": 2, "mesic": 4, "odmeny": [5000], "prohlaseni": false}]},
+      "zadano": {"odmena": 5000},
+      "hodnoty": {"odmena": 5000, "rozhodnaCastka": 11500, "druhDane": "srazka"}
+    },
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2026,
+      "nazev": "Č. 272: dohoda studentky 11 000 Kč",
+      "url": "https://app.fs.gov.cz/dotazy-verejnosti/dotaz/danove-zvyhodneni-na-dceru-ktera-dalkove-studuje-vyssi-odbornou-skolu-3268",
+      "popis": "Dohoda o provedení práce 11 000 Kč nezakládá účast na nemocenském pojištění, limit roku 2026 je 12 000 Kč. Měsíc zdroj neuvádí, zadáváme září.",
+      "varianta": {"dpp": [{"platce": 1, "mesic": 9, "odmeny": [11000], "prohlaseni": false}]},
+      "zadano": {"odmena": 11000},
+      "hodnoty": {"odmena": 11000, "rozhodnaCastka": 12000, "ucast": "ne"}
+    },
+    {
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "nazev": "Č. 114: prodej pozemku zděděného před deseti lety",
+      "url": "https://app.fs.gov.cz/dotazy-verejnosti/dotaz/osvobozeni-od-dane-prodej-pozemku-1644",
+      "popis": "U nemovité věci nabyté do konce roku 2020 stačí pět let mezi nabytím a prodejem, příjem 70 000 Kč je osvobozen. Dny zdroj neuvádí, zadáváme nabytí 1. 6. 2015 a prodej 1. 6. 2025.",
+      "varianta": {"ostatni": {"nemovitosti": [{"nabyti": "2015-06-01", "prodej": "2025-06-01", "cena": 70000, "nabyvaciCena": 0}]}},
+      "zadano": {"cena": 70000},
+      "hodnoty": {"cena": 70000, "osvobozeno": 70000}
+    }
+  ],
+  "mimoModel": [
+    {
+      "nazev": "Č. 457: mzda 3 500 Kč bez prohlášení se daní srážkou",
+      "duvod": "Srážku z příjmu pod rozhodnou částkou podle § 6 odst. 4 písm. b) model nepočítá. Mzdu z mzdyPoMesicich daní vždy zálohou."
+    },
+    {
+      "nazev": "Č. 454: snížení zálohy prvního pásma z 9 984 Kč na 9 162 Kč a přeplatek 4 932 Kč",
+      "duvod": "Příkaz pausalni-zaloha vypisuje jen zálohu po novele, kterou porovnává záznam měsíčních záloh. Původní zálohu ani přeplatek nevypisuje."
+    },
+    {
+      "nazev": "Č. 91 a 173: žádost o roční zúčtování do 16. 2. 2026 a vrácení přeplatku do 2. 5. 2026",
+      "duvod": "Platební kalendář tyto lhůty neobsahuje."
+    },
+    {
+      "nazev": "Č. 126, 171, 264, 276 a odpovědi k hlášení zaměstnavatele",
+      "duvod": "Počítání doby vlastnictví po zůstaviteli, ocenění předškolního zařízení, limit volnočasových benefitů, věk dítěte ani údaje jednotného měsíčního hlášení model neposuzuje, příslušné nároky přebírá ze vstupu."
+    }
+  ]
+}
