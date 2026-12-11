@@ -4,7 +4,6 @@ V oddílu **Připraveno** jsou úkoly seřazené od nejvyšší priority. U kaž
 
 ## Připraveno
 
-1. [Příklady ze zkoušek daňových poradců za rok 2025](backlog/backlog_zkousky_kdp_2025.md)
 1. [Parametry roku 2027 proti přehledům úřadů](backlog/backlog_parametry_2027_urady.md)
 1. [Měsíční mzdy, zálohy a pojistné proti zveřejněným příkladům](backlog/backlog_mesicni_mzdy_priklady.md)
 1. [Přílohy a slevy elektronického přiznání za rok 2025](backlog/backlog_epo_prilohy_2025.md)
@@ -14,6 +13,7 @@ V oddílu **Připraveno** jsou úkoly seřazené od nejvyšší priority. U kaž
 1. [Srovnání s otevřenými kalkulačkami OSVČ a mezd](backlog/backlog_nezavisle_kalkulacky.md)
 1. [Daň společnosti a srážka z podílu proti formuláři a příkladům](backlog/backlog_dppo_formular.md)
 1. [Lhůty a splatnosti proti termínům úřadů](backlog/backlog_lhuty_podle_uradu.md)
+1. [Podíl v obchodní korporaci ve stropu osvobození 40 mil. Kč](backlog/backlog_podil_ve_stropu_osvobozeni.md)
 
 ## Sledovat
 

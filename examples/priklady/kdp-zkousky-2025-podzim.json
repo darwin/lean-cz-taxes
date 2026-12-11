@@ -1,0 +1,90 @@
+{
+  "zdroj": {
+    "druh": "zkouska",
+    "nazev": "Komora daňových poradců ČR, kvalifikační zkoušky podzim 2025, příklad k dani z příjmů fyzických osob, klíč řešení",
+    "url": "https://zkousky-archive.kdpcr.cz/cs/sdilej-aktivitu/1490edc-e722-4cdc-8834-44b70a7eb81"
+  },
+  "radky": {
+    "zaklad8": {"nazev": "Dílčí základ daně podle § 8", "model": "dilci zaklad § 8"},
+    "zaklad9": {"nazev": "Dílčí základ daně podle § 9", "model": "dilci zaklad § 9"},
+    "zaklad": {"nazev": "Celkový základ daně", "model": "zaklad dane § 5"},
+    "nezdanitelne": {"nazev": "Nezdanitelné části základu daně", "model": "nezdanitelne casti § 15"},
+    "upraveny": {"nazev": "Upravený základ daně", "model": {"plus": ["zaklad dane § 5"], "minus": ["nezdanitelne casti § 15"]}},
+    "danPredZaokrouhlenim": {"nazev": "Tabulka č. 6: celková daň před zaokrouhlením", "model": "dan § 16"},
+    "slevy": {"nazev": "Tabulka č. 6: slevy na dani", "model": "narok na slevy § 35ba"},
+    "samostatny": {"nazev": "Tabulka č. 5: samostatný základ daně podle § 16a", "model": "samostatny zaklad § 16a"},
+    "zapocitatelna": {"nazev": "Tabulka č. 5: započitatelná daň", "model": "zapocet § 38f: samostatny zaklad"},
+    "danSamostatny": {"nazev": "Tabulka č. 6: daň ze samostatného základu daně", "model": {"plus": ["dan ze samostatneho zakladu § 16a"], "minus": ["zapocet § 38f: samostatny zaklad"]}}
+  },
+  "priklady": [
+    {
+      "nazev": "Část první: přiznání za 1. 1. až 30. 9. 2025",
+      "popis": "První přiznání osoby spravující pozůstalost. Nájemné 9 × 25 000 Kč s výdaji 30 % a dary 9 × 5 000 Kč. Model počítá základ části roku stejně jako základ celého roku, období a lhůty přiznání nepočítá.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"najem": {"prijmy": 225000}, "odpocty": {"dary": 45000}},
+      "hodnoty": {"zaklad8": 0, "zaklad9": 157500, "zaklad": 157500, "nezdanitelne": 45000, "upraveny": 112500}
+    },
+    {
+      "nazev": "Část první: přiznání za 1. 10. až 31. 12. 2025",
+      "popis": "Druhé přiznání. Nájemné 3 × 25 000 Kč a podíl na zisku ze zahraničí 10 000 EUR jednotným kurzem 25 Kč v dílčím základu § 8. Dary uhrazené po úmrtí klíč neuplatňuje.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"najem": {"prijmy": 75000}, "kapital": {"ostatni": 250000}},
+      "hodnoty": {"zaklad8": 250000, "zaklad9": 52500, "zaklad": 302500, "nezdanitelne": 0, "upraveny": 302500}
+    },
+    {
+      "nazev": "Část první: přiznání za 1. 1. až 31. 1. 2026",
+      "popis": "Třetí přiznání do skončení řízení o pozůstalosti. Lednové nájemné 25 000 Kč s výdaji 30 %. Zadání předpokládá pro rok 2026 nezměněná pravidla.",
+      "obdobi": 2026,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2026,
+      "varianta": {"najem": {"prijmy": 25000}},
+      "hodnoty": {"zaklad8": 0, "zaklad9": 17500, "zaklad": 17500, "nezdanitelne": 0, "upraveny": 17500}
+    },
+    {
+      "nazev": "Část druhá: daň z úhrnu příjmů z nájmu před vynětím",
+      "popis": "První krok vynětí s výhradou progrese: daň z celkového základu 2 000 000 Kč, který tvoří rozdíly příjmů a výdajů z nájmu ve státech X a Y po 1 000 000 Kč. Hranice vyšší sazby je 36 × 46 557 Kč. Vstup zadává rozdíl jako příjem se skutečnými výdaji 0 Kč.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"najem": {"prijmy": 2000000, "vydaje": "skutecne", "skutecneVydaje": 0}},
+      "hodnoty": {"zaklad8": 0, "zaklad9": 2000000, "zaklad": 2000000, "danPredZaokrouhlenim": 325915.84, "slevy": 30840},
+      "odchylky": {"duvod": "Klíč uvádí daň před zaokrouhlením. Model ji uvádí zaokrouhlenou na celé koruny nahoru.", "model": {"danPredZaokrouhlenim": 325916}}
+    },
+    {
+      "nazev": "Část druhá: podíl na zisku ze státu Z v samostatném základu",
+      "popis": "Podíl na zisku 100 000 Kč se sraženou daní 15 000 Kč a prostým zápočtem. Klíč uvádí daň ze samostatného základu 0 Kč, do výsledné povinnosti 32 160 Kč tedy vstupuje až po zápočtu. Smluvní sazbu 15 % vstup odvozuje ze zadání, podle kterého byla daň sražena v souladu se smlouvou.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"samostatnyZaklad": {"zahranicniDividendy": 100000}, "zapocetZahranicniDane": [{"stat": "Z", "zaklad": "samostatny", "prijem": 100000, "dan": 15000, "sazbaSmlouvy": 15}]},
+      "zadano": {"samostatny": 100000},
+      "hodnoty": {"samostatny": 100000, "zapocitatelna": 15000, "danSamostatny": 0}
+    }
+  ],
+  "mimoModel": [
+    {
+      "nazev": "Tabulka č. 1: období a lhůty tří přiznání po úmrtí poplatníka",
+      "duvod": "Přiznání osoby spravující pozůstalost a jejich lhůty podle § 239b daňového řádu model nepočítá."
+    },
+    {
+      "nazev": "Tabulka č. 6: vynětí s výhradou progrese a výsledná daň 32 160 Kč",
+      "duvod": "Model počítá jen prostý zápočet. Sazbu celkového daňového zatížení 16,3 %, daň 163 000 Kč ze základu po vynětí ani zápočet 100 000 Kč proti ní nepočítá."
+    },
+    {
+      "nazev": "Tabulky č. 7 a 8: strop 40 mil. Kč u prodeje kryptoaktiv, akcií a podílu",
+      "duvod": "Podíl ve společnosti s ručením omezeným za 60 000 000 Kč model do stropu nezahrnuje, poměr 60 % ke zdanění proto nevyjde. Bez podílu by kryptoaktiva za 10 000 000 Kč a akcie za 30 000 000 Kč strop právě vyčerpaly a byly osvobozeny celé. Klíč navíc uvádí příjmy a výdaje po transakcích bez dílčího základu, omezuje ztrátu z jedněch akcií ziskem z jiných a u derivátů uvádí výdaje vyšší než příjmy."
+    },
+    {
+      "nazev": "Tabulky č. 7 a 8: starobní důchody z České republiky a Německa",
+      "duvod": "Osvobození pravidelně vyplácených důchodů do 36násobku minimální mzdy model nepočítá."
+    },
+    {
+      "nazev": "Tabulka č. 9: úroky z úvěrů na bydlení dcery a syna",
+      "duvod": "Klíč rozhoduje, který úvěr financuje bytovou potřebu podle § 15 odst. 3. Tuto podmínku model přebírá ze vstupu a uznanou částku 100 000 Kč jen omezuje ročním limitem."
+    }
+  ]
+}

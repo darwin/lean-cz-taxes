@@ -1,0 +1,79 @@
+{
+  "zdroj": {
+    "druh": "zkouska",
+    "nazev": "Komora daňových poradců ČR, kvalifikační zkoušky jaro 2025, příklad k dani z příjmů fyzických osob (pan Veselý), klíč řešení",
+    "url": "https://zkousky-archive.kdpcr.cz/cs/sdilej-aktivitu/b617836-fd8c-47f4-935b-9cccf2c8431"
+  },
+  "radky": {
+    "dar": {"nazev": "Tabulka č. 9: dar nadaci v Rakousku (1 000 EUR jednotným kurzem 25,16)", "model": "nezdanitelne casti § 15"},
+    "zakladni": {"nazev": "Tabulka č. 10: základní sleva na poplatníka", "model": {"plus": ["narok na slevy § 35ba"], "minus": ["sleva na manzela § 35bb"]}},
+    "manzel": {"nazev": "Tabulka č. 10: sleva na dani na manželku", "model": "sleva na manzela § 35bb"},
+    "mladsi": {"nazev": "Tabulka č. 10: daňové zvýhodnění na mladší dítě", "model": "narok na zvyhodneni § 35c"},
+    "starsi": {"nazev": "Tabulka č. 10: daňové zvýhodnění na starší dítě", "model": "narok na zvyhodneni § 35c"},
+    "dohody": {"nazev": "Tabulka č. 4: dohody o provedení práce v příjmech ze závislé činnosti", "model": "dilci zaklad § 6"},
+    "zakladSocialni": {"nazev": "Tabulka č. 12: vyměřovací základ, představenstvo"},
+    "socialniZamestnance": {"nazev": "Tabulka č. 12: pojistné zaměstnance, představenstvo", "model": "mzda 1: socialni zamestnance"},
+    "socialniZamestnavatele": {"nazev": "Tabulka č. 12: pojistné zaměstnavatele, představenstvo", "model": "mzdy: socialni zamestnavatele"},
+    "zakladZdravotni": {"nazev": "Tabulka č. 11: vyměřovací základ, představenstvo"},
+    "zdravotniZamestnance": {"nazev": "Tabulka č. 11: pojistné zaměstnance, představenstvo", "model": "mzda 1: zdravotni zamestnance"},
+    "zdravotniZamestnavatele": {"nazev": "Tabulka č. 11: pojistné zaměstnavatele, představenstvo", "model": "mzdy: zdravotni zamestnavatele"}
+  },
+  "priklady": [
+    {
+      "nazev": "Slevy, zvýhodnění na mladší dítě a dar",
+      "popis": "Operace 3, 4, 16 a 17. Odměna člena představenstva 12 × 15 000 Kč a dohody 14 000 Kč dávají příjmy ze závislé činnosti 194 000 Kč. Mladší dítě se narodilo 2. 5. 2022, podmínky slevy na manželku jsou proto splněny na počátku ledna až května. Vlastní příjem manželky tvoří jedenáct odměn z dohody po 6 000 Kč, prosincová odměna vyplacená v únoru 2026 a rodičovský příspěvek se nezapočítávají. Klíč uvádí jen roční částky slev bez základu daně a daně.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"zamestnani": 194000, "odpocty": {"dary": 25160}, "osobni": {"manzelSDitetemDo3": true, "prijemManzela": 66000, "mesiceManzela": [1, 2, 3, 4, 5], "deti": [{"poradi": 1}]}},
+      "hodnoty": {"dar": 25160, "zakladni": 30840, "manzel": 10350, "mladsi": 15204}
+    },
+    {
+      "nazev": "Zvýhodnění na starší dítě ve druhém pořadí",
+      "popis": "Operace 17. Starší dítě složilo státní závěrečnou zkoušku 17. 6. 2025 a od 2. 9. 2025 pracuje. Klíč přiznává zvýhodnění 13 020 Kč, tedy sedm měsíců po 1 860 Kč. Měsíce leden až červenec jsou ve vstupu zadané, počet měsíců klíč výslovně neuvádí.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"zamestnani": 194000, "osobni": {"deti": [{"poradi": 2, "mesice": [1, 2, 3, 4, 5, 6, 7]}]}},
+      "hodnoty": {"starsi": 13020}
+    },
+    {
+      "nazev": "Dvě dohody o provedení práce u jednoho plátce v květnu",
+      "popis": "Operace 4. Odměny 6 000 a 8 000 Kč bez prohlášení v úhrnu přesahují rozhodnou částku, nejde proto o příjem zdaněný srážkou a klíč je řadí do příjmů ze závislé činnosti v přiznání.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"dpp": [{"platce": 1, "mesic": 5, "odmeny": [6000, 8000], "prohlaseni": false}]},
+      "hodnoty": {"dohody": 14000}
+    },
+    {
+      "nazev": "Pojistné z měsíční odměny člena představenstva 15 000 Kč",
+      "popis": "Operace 3, pojistné za jeden měsíc. Sloupec vyměřovacích základů klíč nehodnotí. Ve zdravotním pojištění uvádí základ 20 800 Kč, protože pojistné z minimálního vyměřovacího základu sráží plátce s nejvyšším příjmem.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"mzdyPoMesicich": [{"mesic": 1, "hrubaMzda": 15000}]},
+      "zadano": {"zakladSocialni": 15000},
+      "hodnoty": {"zakladSocialni": 15000, "socialniZamestnance": 1065, "socialniZamestnavatele": 3720, "zakladZdravotni": 20800, "zdravotniZamestnance": 1458, "zdravotniZamestnavatele": 1350},
+      "odchylky": {"duvod": "Klíč přičítá zaměstnanci doplatek zdravotního pojistného do minimálního vyměřovacího základu: 13,5 % z rozdílu 20 800 − 15 000 Kč je 783 Kč. Model tento doplatek u mzdy pod minimální mzdou nepočítá a uvádí jen třetinu pojistného z hrubé mzdy.", "model": {"zdravotniZamestnance": 675}}
+    }
+  ],
+  "mimoModel": [
+    {
+      "nazev": "Tabulky č. 1 až 3: osvobozené příjmy, příjmy mimo předmět daně a příjmy zdaněné srážkou",
+      "duvod": "Model příjmy netřídí. Prodej zděděného pozemku, dar chaty, příjmy z chovu včel, odměnu člena volební komise, zděděný autorský honorář, cestovní náhrady a autorský honorář zdaněný srážkou do vstupu nepřijímá."
+    },
+    {
+      "nazev": "Tabulky č. 4, 5 a 8: příjmy a výdaje podle jednotlivých transakcí",
+      "duvod": "Klíč uvádí příjmy a výdaje transakcí bez dílčích základů daně, základu daně a daně. Tabulka modelu uvádí jen dílčí základy, příjmy 900 000 Kč po přechodu na skutečné výdaje, postoupenou pohledávku 500 000 Kč, příjem znalce 50 320 Kč a prodej akcií za 4 000 000 Kč s výdaji 2 500 000 Kč proto nelze porovnat po řádcích."
+    },
+    {
+      "nazev": "Tabulky č. 1 a 8: prodej podílu ve společnosti s ručením omezeným za 120 000 000 Kč",
+      "duvod": "Podíl v obchodní korporaci nepředstavovaný cenným papírem model do stropu 40 mil. Kč nezahrnuje. Osvobozenou část 40 000 000 Kč, zdanitelný příjem 18 000 000 Kč ani výdaje 15 000 000 Kč nepočítá."
+    },
+    {
+      "nazev": "Tabulky č. 11 a 12: pojistné z dohod o provedení práce a z odměny člena dozorčí komise",
+      "duvod": "Pojistné z dohod model nepočítá, udává jen účast na nemocenském pojištění. Zaměstnání malého rozsahu s odměnou 4 200 Kč bez účasti na sociálním pojištění nezná."
+    }
+  ]
+}
