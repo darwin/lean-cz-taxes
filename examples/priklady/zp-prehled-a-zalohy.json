@@ -1,0 +1,98 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "Zdravotní pojišťovny VZP, ČPZP a ZP MV: termíny přehledu OSVČ a splatnost záloh",
+    "url": "https://www.vzp.cz/platci/informace/osvc/prehled-o-vysi-danoveho-zakladu-osvc-a-doplatek-pojistneho/aktualni-terminy-pro-podani-prehledu"
+  },
+  "prikaz": "terminy",
+  "radky": {
+    "prehled": {"nazev": "Lhůta pro podání přehledu OSVČ", "model": "prehledZdravotni.den"},
+    "zalohaLeden": {"nazev": "Splatnost zálohy za leden", "model": "zdravotniZalohy[0].den"},
+    "zalohaProsinec": {"nazev": "Splatnost zálohy za prosinec", "model": "zdravotniZalohy[11].den"}
+  },
+  "priklady": [
+    {
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "nazev": "VZP, přehled za rok 2025, přiznání v základní lhůtě",
+      "popis": "Přiznání podáno v základní lhůtě podle § 136 odst. 1 daňového řádu.",
+      "vstup": {"rok": 2025, "lhutaPriznani": 3},
+      "hodnoty": {"prehled": "2026-05-04"}
+    },
+    {
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "nazev": "VZP, přehled za rok 2025, přiznání elektronicky po základní lhůtě",
+      "popis": "Přiznání podáno elektronicky po základní lhůtě.",
+      "vstup": {"rok": 2025, "lhutaPriznani": 4},
+      "hodnoty": {"prehled": "2026-06-04"}
+    },
+    {
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "nazev": "VZP, přehled za rok 2025, přiznání poradcem po základní lhůtě",
+      "popis": "Přiznání podáno poradcem po základní lhůtě nebo při povinném auditu.",
+      "vstup": {"rok": 2025, "lhutaPriznani": 6},
+      "hodnoty": {"prehled": "2026-08-03"}
+    },
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2026,
+      "nazev": "ČPZP, přehled za rok 2026, přiznání v základní lhůtě",
+      "url": "https://www.cpzp.cz/clanek/72-0-Informace-pro-OSVC.html",
+      "popis": "Přiznání podáno v základní lhůtě podle § 136 odst. 1 daňového řádu.",
+      "vstup": {"rok": 2026, "lhutaPriznani": 3},
+      "hodnoty": {"prehled": "2027-05-03"}
+    },
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2026,
+      "nazev": "ČPZP, přehled za rok 2026, přiznání elektronicky po základní lhůtě",
+      "url": "https://www.cpzp.cz/clanek/72-0-Informace-pro-OSVC.html",
+      "popis": "Přiznání podáno elektronicky po základní lhůtě.",
+      "vstup": {"rok": 2026, "lhutaPriznani": 4},
+      "hodnoty": {"prehled": "2027-06-03"}
+    },
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2026,
+      "nazev": "ČPZP, přehled za rok 2026, přiznání poradcem po základní lhůtě",
+      "url": "https://www.cpzp.cz/clanek/72-0-Informace-pro-OSVC.html",
+      "popis": "Přiznání podáno poradcem po základní lhůtě nebo při povinném auditu.",
+      "vstup": {"rok": 2026, "lhutaPriznani": 6},
+      "hodnoty": {"prehled": "2027-08-02"}
+    },
+    {
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "nazev": "ČPZP, záloha za prosinec 2025",
+      "url": "https://www.cpzp.cz/clanek/72-0-Informace-pro-OSVC.html",
+      "popis": "Záloha za prosinec 2025 je splatná ke dni 8. 1. 2026.",
+      "vstup": {"rok": 2025},
+      "hodnoty": {"zalohaProsinec": "2026-01-08"}
+    },
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2026,
+      "nazev": "ZP MV, záloha za leden 2026",
+      "url": "https://www.zpmvcr.cz/o-nas/aktuality/pracujete-jako-osvc-neprehlednete-zmeny-platne-pro-rok-2026",
+      "popis": "Záloha za leden musí být zaplacena nejpozději do 9. února, protože 8. únor 2026 je neděle. Stejný den uvádí ČPZP.",
+      "vstup": {"rok": 2026},
+      "hodnoty": {"zalohaLeden": "2026-02-09"}
+    }
+  ],
+  "mimoModel": [
+    {
+      "nazev": "Přehled do 8. 4. u OSVČ bez povinnosti podat přiznání",
+      "duvod": "Lhůtu přehledu pro osobu, která přiznání nepodává, model nepočítá."
+    }
+  ]
+}

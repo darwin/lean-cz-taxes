@@ -1,0 +1,40 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "ČSSZ, přehled o příjmech a výdajích OSVČ za rok 2025: lhůty podání",
+    "url": "https://www.cssz.gov.cz/web/cz/prehled-o-prijmech-a-vydajich"
+  },
+  "prikaz": "terminy",
+  "radky": {
+    "prehled": {"nazev": "Lhůta pro podání přehledu", "model": "prehledDuchodove.den"}
+  },
+  "priklady": [
+    {
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "nazev": "Přiznání podané ve lhůtě tří měsíců",
+      "popis": "Přehled do 4. 5. 2026 bez ohledu na způsob podání přiznání.",
+      "vstup": {"rok": 2025, "lhutaPriznani": 3},
+      "hodnoty": {"prehled": "2026-05-04"}
+    },
+    {
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "nazev": "Přiznání podané elektronicky po 1. 4. 2026",
+      "popis": "Prodloužená lhůta přehledu do 4. 6. 2026.",
+      "vstup": {"rok": 2025, "lhutaPriznani": 4},
+      "hodnoty": {"prehled": "2026-06-04"}
+    },
+    {
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "nazev": "Přiznání podané daňovým poradcem po 1. 4. 2026",
+      "popis": "Přehled do 3. 8. 2026, protože 1. srpen je sobota.",
+      "vstup": {"rok": 2025, "lhutaPriznani": 6},
+      "hodnoty": {"prehled": "2026-08-03"}
+    }
+  ]
+}

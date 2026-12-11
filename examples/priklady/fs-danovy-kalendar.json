@@ -1,0 +1,95 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "Finanční správa, daňový kalendář pro roky 2025 a 2026",
+    "url": "https://financnisprava.gov.cz/cs/danovy-kalendar"
+  },
+  "prikaz": "terminy",
+  "radky": {
+    "priznani": {"nazev": "Podání přiznání k dani z příjmů", "model": "priznani.den"},
+    "uhrada": {"nazev": "Úhrada daně za zdaňovací období", "model": "doplatekDane.den"},
+    "zalohaCerven": {"nazev": "Čtvrtletní nebo pololetní záloha na daň v červnu", "model": "zalohyDane[1].den"},
+    "zalohaZari": {"nazev": "Čtvrtletní záloha na daň v září", "model": "zalohyDane[2].den"},
+    "zalohaProsinec": {"nazev": "Čtvrtletní nebo pololetní záloha na daň v prosinci", "model": "zalohyDane[3].den"},
+    "pausalni1": {"nazev": "Splatnost paušální zálohy za 1. měsíc", "model": "pausalniZalohy[0].den"},
+    "pausalni2": {"nazev": "Splatnost paušální zálohy za 2. měsíc", "model": "pausalniZalohy[1].den"},
+    "pausalni3": {"nazev": "Splatnost paušální zálohy za 3. měsíc", "model": "pausalniZalohy[2].den"},
+    "pausalni4": {"nazev": "Splatnost paušální zálohy za 4. měsíc", "model": "pausalniZalohy[3].den"},
+    "pausalni5": {"nazev": "Splatnost paušální zálohy za 5. měsíc", "model": "pausalniZalohy[4].den"},
+    "pausalni6": {"nazev": "Splatnost paušální zálohy za 6. měsíc", "model": "pausalniZalohy[5].den"},
+    "pausalni7": {"nazev": "Splatnost paušální zálohy za 7. měsíc", "model": "pausalniZalohy[6].den"},
+    "pausalni8": {"nazev": "Splatnost paušální zálohy za 8. měsíc", "model": "pausalniZalohy[7].den"},
+    "pausalni9": {"nazev": "Splatnost paušální zálohy za 9. měsíc", "model": "pausalniZalohy[8].den"},
+    "pausalni10": {"nazev": "Splatnost paušální zálohy za 10. měsíc", "model": "pausalniZalohy[9].den"},
+    "pausalni11": {"nazev": "Splatnost paušální zálohy za 11. měsíc", "model": "pausalniZalohy[10].den"},
+    "pausalni12": {"nazev": "Splatnost paušální zálohy za 12. měsíc", "model": "pausalniZalohy[11].den"}
+  },
+  "priklady": [
+    {
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "nazev": "Přiznání za rok 2025 v základní lhůtě",
+      "url": "https://web.archive.org/web/20260618175039id_/https://financnisprava.gov.cz/App/DanovyKalendar/KalendarCsvExport.aspx?year=2026&month=0&lang=cs",
+      "popis": "Událost kalendáře roku 2026: podání přiznání k dani z příjmů a úhrada daně za rok 2025, přiznání podáno v základní lhůtě podle § 136 odst. 1 daňového řádu. Text události je z exportu kalendáře uloženého 18. 6. 2026 ve Wayback Machine, živý měsíční přehled uváděl 11. 12. 2026 ve stejný den jen druh daně.",
+      "vstup": {"rok": 2025, "lhutaPriznani": 3},
+      "hodnoty": {"priznani": "2026-04-01", "uhrada": "2026-04-01"}
+    },
+    {
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "nazev": "Přiznání za rok 2025 elektronicky po základní lhůtě",
+      "url": "https://web.archive.org/web/20260618175039id_/https://financnisprava.gov.cz/App/DanovyKalendar/KalendarCsvExport.aspx?year=2026&month=0&lang=cs",
+      "popis": "Událost kalendáře roku 2026: podání přiznání k dani z příjmů a úhrada daně za rok 2025, přiznání podáno elektronicky po základní lhůtě. Text události je z exportu kalendáře uloženého 18. 6. 2026 ve Wayback Machine, živý měsíční přehled uváděl 11. 12. 2026 ve stejný den jen druh daně.",
+      "vstup": {"rok": 2025, "lhutaPriznani": 4},
+      "hodnoty": {"priznani": "2026-05-04", "uhrada": "2026-05-04"}
+    },
+    {
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "nazev": "Přiznání za rok 2025 poradcem po základní lhůtě",
+      "url": "https://web.archive.org/web/20260618175039id_/https://financnisprava.gov.cz/App/DanovyKalendar/KalendarCsvExport.aspx?year=2026&month=0&lang=cs",
+      "popis": "Událost kalendáře roku 2026: podání přiznání k dani z příjmů a úhrada daně za rok 2025, přiznání podáno poradcem po základní lhůtě nebo při povinném auditu. Text události je z exportu kalendáře uloženého 18. 6. 2026 ve Wayback Machine, živý měsíční přehled uváděl 11. 12. 2026 ve stejný den jen druh daně.",
+      "vstup": {"rok": 2025, "lhutaPriznani": 6},
+      "hodnoty": {"priznani": "2026-07-01", "uhrada": "2026-07-01"}
+    },
+    {
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "nazev": "Zálohy na daň splatné od června 2026",
+      "url": "https://web.archive.org/web/20260618175039id_/https://financnisprava.gov.cz/App/DanovyKalendar/KalendarCsvExport.aspx?year=2026&month=0&lang=cs",
+      "popis": "Zálohové období po přiznání za rok 2025. Kalendář roku 2026 uvádí čtvrtletní nebo pololetní zálohu 15. 6. a 15. 12. a čtvrtletní zálohu 15. 9. Březnová záloha roku 2026 patří do zálohového období po přiznání za rok 2024, které model nepočítá.",
+      "vstup": {"rok": 2025},
+      "hodnoty": {"zalohaCerven": "2026-06-15", "zalohaZari": "2026-09-15", "zalohaProsinec": "2026-12-15"}
+    },
+    {
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "nazev": "Paušální zálohy roku 2025",
+      "url": "https://web.archive.org/web/20250715014440id_/https://financnisprava.gov.cz/App/DanovyKalendar/KalendarCsvExport.aspx?year=2025&month=0&lang=cs",
+      "popis": "Dvanáct událostí „splatnost paušální zálohy“ z exportu kalendáře roku 2025 uloženého 15. 7. 2025 ve Wayback Machine. Živý měsíční přehled uváděl 11. 12. 2026 ve stejných dnech jen druh daně.",
+      "vstup": {"rok": 2025},
+      "hodnoty": {"pausalni1": "2025-01-20", "pausalni2": "2025-02-20", "pausalni3": "2025-03-20", "pausalni4": "2025-04-22", "pausalni5": "2025-05-20", "pausalni6": "2025-06-20", "pausalni7": "2025-07-21", "pausalni8": "2025-08-20", "pausalni9": "2025-09-22", "pausalni10": "2025-10-20", "pausalni11": "2025-11-20", "pausalni12": "2025-12-22"}
+    },
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2026,
+      "nazev": "Paušální zálohy roku 2026",
+      "url": "https://web.archive.org/web/20260618175039id_/https://financnisprava.gov.cz/App/DanovyKalendar/KalendarCsvExport.aspx?year=2026&month=0&lang=cs",
+      "popis": "Dvanáct událostí „splatnost paušální zálohy“ z exportu kalendáře roku 2026 uloženého 18. 6. 2026 ve Wayback Machine. Živý měsíční přehled uváděl 11. 12. 2026 ve stejných dnech jen druh daně.",
+      "vstup": {"rok": 2026},
+      "hodnoty": {"pausalni1": "2026-01-20", "pausalni2": "2026-02-20", "pausalni3": "2026-03-20", "pausalni4": "2026-04-20", "pausalni5": "2026-05-20", "pausalni6": "2026-06-22", "pausalni7": "2026-07-20", "pausalni8": "2026-08-20", "pausalni9": "2026-09-21", "pausalni10": "2026-10-20", "pausalni11": "2026-11-20", "pausalni12": "2026-12-21"}
+    }
+  ],
+  "mimoModel": [
+    {
+      "nazev": "Lhůty přiznání za rok 2024 a zálohy na daň splatné do března 2026",
+      "duvod": "Příkaz terminy počítá zdaňovací období 2025 až 2027. Termíny, které se řídí přiznáním za rok 2024, nepočítá."
+    }
+  ]
+}

@@ -11,7 +11,6 @@ V oddílu **Připraveno** jsou úkoly seřazené od nejvyšší priority. U kaž
 1. [Úřední příklady k úrokům, pásmům, slevám a povinnosti podat přiznání](backlog/backlog_uredni_priklady_fs.md)
 1. [Srovnání s otevřenými kalkulačkami OSVČ a mezd](backlog/backlog_nezavisle_kalkulacky.md)
 1. [Daň společnosti a srážka z podílu proti formuláři a příkladům](backlog/backlog_dppo_formular.md)
-1. [Lhůty a splatnosti proti termínům úřadů](backlog/backlog_lhuty_podle_uradu.md)
 1. [Podíl v obchodní korporaci ve stropu osvobození 40 mil. Kč](backlog/backlog_podil_ve_stropu_osvobozeni.md)
 
 ## Sledovat

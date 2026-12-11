@@ -153,7 +153,7 @@ Jak údaje zadat: [Platební kalendář](vstup.md#platební-kalendář)
 - Lhůty po skončení roku počítá model podle znění účinného v období výpočtu. Lhůtu přiznání kratšího zdaňovacího období (§ 136 odst. 4), měsíc zahájení činnosti se splatností zálohy až v dalším měsíci, oznámení při zahájení činnosti po desátém dni období (§ 38lc odst. 2 a 3) a lhůtu přehledu pro zdravotní pojišťovnu u osoby bez povinnosti podat přiznání (8. dubna) nepočítá.
 - Doplatek pojistného je splatný do osmi dnů po dni podání přehledu. Bez zadaného dne podání počítá kalendář s posledním dnem lhůty přehledu.
 - Platební kalendář rozepisuje paušální zálohy jen u celoročního režimu. Roky se změnou výše zálohy po přehledu přebírá z rozpisů záloh varianty. Individuálně povolené posečkání, splátky a snížení záloh nezná.
-- Termíny pro rok 2027 souhlasí s odvozeným kalendářem třetí strany. Úřední kalendář pro rok 2027 v době ověření vydán nebyl.
+- Termíny roků 2025 a 2026 souhlasí s daňovým kalendářem Finanční správy, s tiskovými zprávami k přiznání a k paušálnímu režimu, s lhůtami přehledu ČSSZ a s termíny zdravotních pojišťoven ([Vnější případy](overeni.md#vnější-případy), ověřeno 11. 12. 2026). Z roku 2027 úřady zveřejnily lhůtu oznámení k paušálnímu režimu 11. 1. 2027, lednovou paušální zálohu a lhůty přehledu pro zdravotní pojišťovnu za rok 2026, i ty souhlasí. Ostatní termíny roku 2027 souhlasí jen s odvozeným kalendářem třetí strany, daňový kalendář Finanční správy pro rok 2027 v době ověření naplněn nebyl.
 
 ## Rok 2027
 
