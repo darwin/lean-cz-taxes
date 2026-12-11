@@ -123,12 +123,11 @@ def cases():
                    {"czRegime": "pausal", "czPausalBand": band, "czSelfReceipts": receipts,
                     "czExpenseRate": rate}, rows=FLAT_TAX)
 
-    # dpfo prebira vysledek casoveho testu, czglobal dostane obe data kazdeho prodeje.
-    for name, proceeds, sold, short in (("limit", 100000, "2026-03-16", True),
-                                        ("vyroci", 100001, "2026-03-16", True),
-                                        ("po-vyroci", 100001, "2026-03-17", False)):
-        other = {"cpUhrn": proceeds, "cpPrijmy": proceeds if short else 0,
-                 "cpNaklady": 80000 if short else 0}
+    for name, proceeds, sold in (("limit", 100000, "2026-03-16"),
+                                 ("vyroci", 100001, "2026-03-16"),
+                                 ("po-vyroci", 100001, "2026-03-17")):
+        other = {"akcie": [{"nabyti": "2023-03-16", "prevod": sold,
+                            "trzba": proceeds, "porizovaciCena": 80000}]}
         sale = {"person": 0, "kind": "listedShares", "proceeds": proceeds, "cost": 80000,
                 "acquired": "2023-03-16", "date": sold}
         yield Case(f"akcie-{name}", {"zamestnani": 600000, "ostatni": other}, {"wages": 600000},
