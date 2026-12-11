@@ -419,6 +419,20 @@ def compute (p : Params) (t : Taxpayer) : Result :=
     childBenefit := cb, childCredit := cc, annualBonus := bonus, taxComputed := calculated, taxDue := due,
     annualNet := due - bonus }
 
+/-- § 38a odst. 1 a § 35c odst. 12: skutecne platby k vyporadani v priznani. -/
+structure TaxPayments where
+  withheld : Int := 0
+  refunded : Int := 0
+  other : Int := 0
+  bonuses : Int := 0
+  deriving Repr
+
+/-- § 38a odst. 1, § 35c odst. 12 a § 38ch odst. 5: radek 91 po zohledneni vracenych preplatku. -/
+def TaxPayments.balance (a : TaxPayments) (annualNet : Int) : Int :=
+  annualNet + a.bonuses - (a.withheld - a.refunded) - a.other
+
+attribute [law_rule] TaxPayments.balance
+
 /-- Skutecne prijate a zaplacene penize za rok, pred modelovanou DPFO. -/
 structure CashFlow where
   receipts : Int

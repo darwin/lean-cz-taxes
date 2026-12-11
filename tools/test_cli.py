@@ -516,6 +516,13 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(rows["vyporadani: doplatek/preplatek zdravotni"], ["-", "-", "36 258", "39 664", "-"])
         self.assertEqual(rows["penezni tok po DPFO a pojistnem"][1:4], ["109 940"] * 3)
 
+    def test_ordinary_tax_balance(self):
+        wage = {"zamestnani": 600000}
+        def paid(amount, refund=0):
+            return dict(wage, platbyDane={"srazeneZalohy": amount, "vracenyPreplatek": refund})
+        rows = self.table(wage, paid(0), paid(60000), paid(60000, 800))
+        self.assertEqual(rows["doplatek/preplatek DPFO (r. 91)"], ["-", "59 160", "-840", "-40"])
+
     def test_withheld_advance_in_return(self):
         def variant(withheld):
             return {"zamestnani": 205700, "pausalniRezim": {"pasmo": 1, "zaplaceneZalohy":

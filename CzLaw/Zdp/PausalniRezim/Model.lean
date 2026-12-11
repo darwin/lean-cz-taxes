@@ -155,6 +155,7 @@ structure PaidAdvances where
   paidBonuses : Int := 0
   otherPension : Int := 0
   otherHealth : Int := 0
+  refundedTax : Int := 0
   deriving Repr
 
 /-- Doplatek (kladny) nebo preplatek (zaporny) u kazdeho prijemce. -/
@@ -167,7 +168,7 @@ structure Balances where
 /-- § 38a odst. 1 a § 35c odst. 12 ZDP, § 13a odst. 10 zakona c. 589/1992 Sb. a § 8 odst. 7
 zakona c. 592/1992 Sb.: pripsane castky a jiz vyplacene bonusy se vyporadaji s rocni povinnosti. -/
 def PaidAdvances.balances (a : PaidAdvances) (netTax pension health : Int) : Balances :=
-  { tax := netTax + a.paidBonuses - a.withheldTax - a.otherTax - a.flatTax,
+  { tax := (Dpfo.TaxPayments.balance ⟨a.withheldTax, a.refundedTax, a.otherTax + a.flatTax, a.paidBonuses⟩ netTax),
     pension := pension - a.otherPension - a.flatPension, health := health - a.otherHealth - a.flatHealth }
 
 structure OrdinaryReturn where

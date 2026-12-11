@@ -19,6 +19,12 @@ pocitajici deklarace `law_rule` potrebuje aspon jednu citaci druhu `.rule`.
 namespace CzLaw.Zdp.Dpfo
 
 def quotes : List Quote := [
+  ⟨.rule, [``TaxPayments.balance], "sb-1992-586_2026-08-01", "norma/cast_4/hlava_2/par_38ch/odst_5",
+    "plátce daně vrátí jako přeplatek z ročního zúčtování záloh kladný rozdíl"⟩,
+  ⟨.rule, [``TaxPayments.balance], "sb-1992-586_2026-08-01", "norma/cast_3/par_35c/odst_12",
+    "přesahuje částku daňového bonusu vypočteného za zdaňovací období, považuje se vzniklý rozdíl za daňový nedoplatek"⟩,
+  ⟨.rule, [``TaxPayments.balance], "sb-1992-586_2026-08-01", "norma/cast_3/par_38a/odst_1",
+    "se zaplacené zálohy na daň, splatné v jeho průběhu, započítávají na úhradu skutečné výše daně"⟩,
   ⟨.rule, [``rateThreshold, ``tax16], "sb-1992-586_2026-08-01", "norma/cast_1/par_16/odst_1/pism_a",
     "15 % pro část základu daně do 36násobku průměrné mzdy"⟩,
   ⟨.rule, [``rateBasic], "sb-1992-586_2026-08-01", "norma/cast_1/par_16/odst_1/pism_a",

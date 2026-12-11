@@ -301,14 +301,21 @@ structure FlatRegime where
   notified : Option Zdp.PausalniRezim.Band
   paid : Option CzLaw.Zdp.PausalniRezim.PaidAdvances
 
+def parseTaxPayments (a : InputObj) : Except String TaxPayments := do
+  let withheld ← num a "srazeneZalohy"
+  let refunded ← num a "vracenyPreplatek"
+  if refunded > withheld then throw s!"{a.path}.vracenyPreplatek presahuje srazene zalohy"
+  return { withheld, refunded, other := ← num a "ostatniDanoveZalohy", bonuses := ← num a "vyplaceneBonusy" }
+
 def parsePaidAdvances (o : InputObj) : Except String (Option CzLaw.Zdp.PausalniRezim.PaidAdvances) := do
   if (o.fields.get? "zaplaceneZalohy").isNone then return none
   let a ← o.object "zaplaceneZalohy" ["dan", "duchodove", "zdravotni", "srazeneZalohy",
-    "ostatniDanoveZalohy", "vyplaceneBonusy", "ostatniDuchodoveZalohy", "ostatniZdravotniZalohy"]
+    "ostatniDanoveZalohy", "vyplaceneBonusy", "ostatniDuchodoveZalohy", "ostatniZdravotniZalohy", "vracenyPreplatek"]
+  let tax ← parseTaxPayments a
   return some {
     flatTax := ← requiredAmount a "dan", flatPension := ← requiredAmount a "duchodove"
-    flatHealth := ← requiredAmount a "zdravotni", withheldTax := ← num a "srazeneZalohy"
-    otherTax := ← num a "ostatniDanoveZalohy", paidBonuses := ← num a "vyplaceneBonusy"
+    flatHealth := ← requiredAmount a "zdravotni", withheldTax := tax.withheld, refundedTax := tax.refunded
+    otherTax := tax.other, paidBonuses := tax.bonuses
     otherPension := ← num a "ostatniDuchodoveZalohy", otherHealth := ← num a "ostatniZdravotniZalohy" }
 
 def parseFlatRegime (j : InputObj) : Except String (Option FlatRegime) := do
@@ -331,10 +338,12 @@ structure Variant where
   flow : Option CashFlow
   premiums : Premiums
   flat : Option FlatRegime
+  payments : Option TaxPayments
 
 structure Assessment where
   variant : Variant
   tax : Option Result := none
+  taxBalance : Option Int := none
   health : Option (Nat × ZdravotniPojistne.Osvc.Result) := none
   pension : Option (ActivityYear × SocialniPojistne.Osvc.Result) := none
   flat : Option Zdp.PausalniRezim.Result := none
@@ -354,9 +363,10 @@ def Variant.assess (v : Variant) : Except String Assessment := do
     let r := CzLaw.Zdp.PausalniRezim.settleAfterFlat p2026 v.taxpayer pension f.paid
     return {
       variant := v, flat := some flat, tax := some r.tax, pension := some (year, r.pension)
-      health := some (CzLaw.ZdravotniPojistne.Osvc.minimumMultiple, r.health), balances := r.balances }
+      health := some (CzLaw.ZdravotniPojistne.Osvc.minimumMultiple, r.health), balances := r.balances, taxBalance := r.balances.map (·.tax) }
+  let tax := compute p2026 { v.taxpayer with withheld := v.taxpayer.withheld || v.payments.any (·.withheld > 0) }
   return {
-    variant := v, tax := some (compute p2026 v.taxpayer)
+    variant := v, tax := some tax, taxBalance := v.payments.map (·.balance tax.annualNet)
     health := v.premiums.health.map fun m => (m, ZdravotniPojistne.Osvc.compute p2026 m v.taxpayer)
     pension := ← v.premiums.pension.mapM assessPension }
 
@@ -475,7 +485,7 @@ def table (vs : List Assessment) : String := Id.run do
     let cost ← (← r.flat).costIfPaidInFull f.chosen
     return flow.receipts - flow.payments - cost
   let showPaidCash := vs.any fun r => (paidCash r).isSome
-  let labels := ["Varianta"] ++ rows.map Prod.fst
+  let labels := ["Varianta"] ++ rows.map Prod.fst ++ ["doplatek/preplatek DPFO (r. 91)"]
     ++ (if showHealth then healthMonthsLabel :: healthRows.map Prod.fst else [])
     ++ (if showPension then pensionFields.map Prod.fst else [])
     ++ (if showStart then ["duchodove: zprosteni zaloh za zahajeni § 14/9"] else [])
@@ -515,7 +525,7 @@ def table (vs : List Assessment) : String := Id.run do
     let flow := if showFlow then [(afterTax.map fmt).getD "-"] else []
     let net := if !showNet then [] else
       [if premiums.isEmpty then "-" else (afterTax.map fun n => fmt (n - premiums.sum)).getD "-"]
-    let cells := [s!"{i + 1}. {v.name}"] ++ values ++ health ++ pension ++ exemption ++ flat ++ balances ++ flow ++ net
+    let cells := [s!"{i + 1}. {v.name}"] ++ values ++ [(r.taxBalance.map fmt).getD "-"] ++ health ++ pension ++ exemption ++ flat ++ balances ++ flow ++ net
       ++ (if showPaidCash then [((paidCash r).map fmt).getD "-"] else [])
     let padded := cells.map (padL (width cells))
     lines := List.zipWith (fun line cell => line ++ " | " ++ cell) lines padded
@@ -528,7 +538,7 @@ def parseVariants (value : Json) : Except String (List Variant) := do
   let some (.arr vs) := root.fields.get? "varianty" | throw "$.varianty musi byt seznam"
   if vs.isEmpty then throw "$.varianty musi obsahovat alespon jednu variantu"
   vs.toList.zipIdx.mapM fun (value, i) => do
-    let j ← inputObj s!"$.varianty[{i}]" value ["nazev", "tok", "zamestnani", "vybranoSrazkou", "osvc", "kapital", "najem", "ostatni", "odpocty", "osobni", "pojistne", "pausalniRezim"]
+    let j ← inputObj s!"$.varianty[{i}]" value ["nazev", "tok", "zamestnani", "vybranoSrazkou", "osvc", "kapital", "najem", "ostatni", "odpocty", "osobni", "pojistne", "pausalniRezim", "platbyDane"]
     let .str name := j.field "nazev" (.str s!"varianta {i + 1}")
       | throw s!"{j.path}.nazev musi byt text"
     if name.trimAscii.isEmpty || name.toList.any (fun c =>
@@ -541,7 +551,13 @@ def parseVariants (value : Json) : Except String (List Variant) := do
       pure (some (⟨← num f "prijato", ← num f "zaplaceno"⟩ : CashFlow))
     else pure none
     let flat ← parseFlatRegime j
-    return { name, taxpayer := ← parseTaxpayer j, flow, premiums := ← parsePremiums j, flat }
+    let payments ← if (j.fields.get? "platbyDane").isSome then do
+      if flat.isSome then throw s!"{j.path}.platbyDane: u pausalniho rezimu patri platby do zaplaceneZalohy"
+      let a ← j.object "platbyDane" ["srazeneZalohy", "vracenyPreplatek", "ostatniDanoveZalohy", "vyplaceneBonusy"]
+      let _ ← requiredAmount a "srazeneZalohy"
+      some <$> parseTaxPayments a
+    else pure none
+    return { name, taxpayer := ← parseTaxpayer j, flow, premiums := ← parsePremiums j, flat, payments }
 
 def main (args : List String) : IO UInt32 := do
   match args with
