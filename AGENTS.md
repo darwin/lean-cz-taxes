@@ -73,8 +73,8 @@ Scope je oblast repa, ne typ změny.
 - **Tělo** odděl od předmětu prázdným řádkem. Napiš ho česky bez diakritiky v celých větách.
   Každá věta začíná velkým písmenem a končí tečkou. Vysvětli důvod změny a podle potřeby přidej
   ustanovení zákona, konkrétní scénář nebo ověřený výsledek. U triviální opravy lze tělo vynechat.
-- **Trailery** odděl od těla prázdným řádkem. U práce vytvořené modelem uveď `Model: <použitý model>`.
-  Při zapracování číslované revize přidej `Revize: <číslo>/<počet>`. Zachovej původní spoluautorství.
+- **Trailery** odděl od těla prázdným řádkem. U práce vytvořené modelem uveď `Model: <varianta> (<effort>)`
+  s úplným názvem varianty modelu a nastavením effortu, např. `Model: GPT-6 Astra (max)`. Při zapracování číslované revize přidej `Revize: <číslo>/<počet>`. Zachovej původní spoluautorství.
 - **Jeden commit, jeden logický celek.** Oprava nad rámec úkolu jde do vlastního commitu. Commit nesmí
   rozbít `just check`.
 - **Commituj jen explicitní cesty** (`git commit -- <cesty>` nebo `git add <cesty>`), nikdy `git add -A` ani
