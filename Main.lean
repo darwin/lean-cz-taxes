@@ -467,8 +467,17 @@ def parseFlatRegime (j : InputObj) : Except String (Option FlatRegime) := do
 structure MonthlyWage where
   month : Nat
   gross : Int
-  slip : Payslip
+  payer : Option Nat
+  personal : Personal
   signed : Bool
+
+def MonthlyWage.samePayer (w : MonthlyWage) (payer month : Nat) : Bool :=
+  w.month == month && w.payer == some payer
+
+def MonthlyWage.slip (w : MonthlyWage) (agreements : List AgreementMonth) : Payslip :=
+  match agreements.find? (fun g => w.samePayer g.payer g.month) with
+  | some g => g.slipWithWage w.gross w.personal
+  | none => payslip p2026 w.gross w.signed w.personal
 
 def parseWages (j : InputObj) : Except String (List MonthlyWage) := do
   let some data := j.fields.get? "mzdyPoMesicich" | return []
@@ -476,16 +485,17 @@ def parseWages (j : InputObj) : Except String (List MonthlyWage) := do
   let .arr entries := data | throw s!"{j.path}.mzdyPoMesicich musi byt seznam"
   let mut wages := []
   for (value, i) in entries.toList.zipIdx do
-    let a ← inputObj s!"{j.path}.mzdyPoMesicich[{i}]" value ["mesic", "hrubaMzda", "osobni", "prohlaseni"]
+    let a ← inputObj s!"{j.path}.mzdyPoMesicich[{i}]" value ["mesic", "hrubaMzda", "osobni", "prohlaseni", "platce"]
     let m ← requiredAmount a "mesic"
     if m < 1 || m > 12 || wages.any (fun (w : MonthlyWage) => w.month = m.toNat) then
       throw s!"{a.path}.mesic musi byt jedinecny mesic 1 az 12"
     let gross ← requiredAmount a "hrubaMzda"
     let signed ← if (a.fields.get? "prohlaseni").isSome then flag a "prohlaseni" else pure true
-    wages := { month := m.toNat, gross, signed, slip := payslip p2026 gross signed (← parsePersonal a true) } :: wages
+    let payer := (← optionalAmount a "platce").map Int.toNat
+    wages := { month := m.toNat, gross, payer, signed, personal := ← parsePersonal a true } :: wages
   return wages.reverse
 
-def parseAgreements (j : InputObj) : Except String (List AgreementMonth) := do
+def parseAgreements (j : InputObj) (wages : List MonthlyWage) : Except String (List AgreementMonth) := do
   let .arr entries := j.field "dpp" (.arr #[]) | throw s!"{j.path}.dpp musi byt seznam"
   let mut result := []
   for (value, i) in entries.toList.zipIdx do
@@ -495,8 +505,14 @@ def parseAgreements (j : InputObj) : Except String (List AgreementMonth) := do
     if month < 1 || month > 12 then throw s!"{a.path}.mesic musi byt 1 az 12"
     if result.any (fun (g : AgreementMonth) => g.payer == payer && g.month == month) then
       throw s!"{a.path}: vsechny odmeny jednoho platce za mesic patri do jednoho seznamu"
-    let signed ← flag a "prohlaseni"
-    if signed && result.any (fun (g : AgreementMonth) => g.signed && g.month == month) then
+    let wage := wages.find? (fun w => w.samePayer payer month)
+    let signed ← if (a.fields.get? "prohlaseni").isSome then flag a "prohlaseni" else pure (wage.any (·.signed))
+    if wage.any (fun w => w.signed != signed) then
+      throw s!"{a.path}.prohlaseni musi odpovidat prohlaseni u mzdy tehoz platce"
+    if wage.isSome && (a.fields.get? "osobni").isSome then
+      throw s!"{a.path}.osobni: spolecne mesicni slevy zadejte u mzdy tehoz platce"
+    if signed && (result.any (fun (g : AgreementMonth) => g.signed && g.month == month) ||
+        wages.any (fun w => w.signed && w.month == month && w.payer != some payer)) then
       throw s!"{a.path}.prohlaseni je jiz u jineho platce v tomto mesici"
     let .arr pay := a.field "odmeny" .null | throw s!"{a.path}.odmeny musi byt seznam"
     let earnings ← pay.toList.mapM fun v => do
@@ -545,12 +561,14 @@ structure Assessment where
 def filingLabel (a : Assessment) : String := Id.run do
   let v := a.variant
   let agreements := v.agreements.filter fun g => !g.finalWithholding && 0 < g.earnings.sum
-  let single := if v.taxpayer.employment = 0 then (agreements.map (·.payer)).eraseDups.length ≤ 1
-    else !v.wages.isEmpty && agreements.isEmpty
-  let knownUnsigned := agreements.any (!·.signed) || v.wages.any (!·.signed)
+  let wages := v.wages.filter (fun w => 0 < w.gross)
+  let payers := wages.map (fun w => (w.month, w.payer)) ++ agreements.map (fun g => (g.month, some g.payer))
+  let overlap := payers.any fun (m, p) => payers.any fun (n, q) => m == n && p != q
+  let complete := v.taxpayer.employment = 0 || !wages.isEmpty
+  let knownUnsigned := agreements.any (!·.signed) || wages.any (!·.signed)
   let signed := if knownUnsigned then some false else v.signed.orElse fun _ =>
-    if v.taxpayer.employment = 0 || !v.wages.isEmpty then some true else none
-  let employers := v.concurrent.orElse fun _ => if single then some false else none
+    if complete then some true else none
+  let employers := v.concurrent.orElse fun _ => if complete && !overlap then some false else none
   let t := { v.taxpayer with employment := v.taxpayer.employment + agreementWages agreements false }
   return match filingReason t employers signed (a.flat.map (·.amounts.isSome)) with
     | .lowIncome => "ne (do limitu)"
@@ -789,16 +807,19 @@ def table (vs : List Assessment) : String := Id.run do
       match r.tax, uses.find? (·.year == y) with
       | some _, some u => [fmtAmount u.used, fmtAmount u.nextYear]
       | _, _ => ["-", "-"]
-    let wageCells := months.flatMap fun m => match v.wages.find? (·.month == m) with
-      | some w => [fmt w.slip.advance, fmt w.slip.bonus]
+    let slips := v.wages.map fun w => (w.month, w.slip v.agreements)
+    let wageCells := months.flatMap fun m => match slips.lookup m with
+      | some s => [fmt s.advance, fmt s.bonus]
       | none => ["-", "-"]
     let agreementCells := groups.flatMap fun (payer, month) =>
       match v.agreements.find? (fun g => g.payer == payer && g.month == month) with
       | none => List.replicate 5 "-"
-      | some g => [if g.insured then "ano" else "ne", if g.finalWithholding then "srazka" else "zaloha",
-                   fmt g.withheld, fmt g.slip.advance, fmt g.slip.bonus]
+      | some g =>
+        let joint := !g.finalWithholding && v.wages.any (fun w => w.samePayer payer month)
+        [if g.insured then "ano" else "ne", if g.finalWithholding then "srazka" else "zaloha", fmt g.withheld]
+          ++ (if joint then ["ve mzde", "ve mzde"] else [fmt g.slip.advance, fmt g.slip.bonus])
     let wageTotals := if months.isEmpty then [] else if v.wages.isEmpty then ["-", "-"]
-      else [fmt (v.wages.map (·.slip.advance)).sum, fmt (v.wages.map (·.slip.bonus)).sum]
+      else [fmt (slips.map (·.2.advance)).sum, fmt (slips.map (·.2.bonus)).sum]
     let cells := [s!"{i + 1}. {v.name}"] ++ values ++ [(r.taxBalance.map fmt).getD "-", filingLabel r] ++ lossCells ++ wageCells ++ agreementCells ++ wageTotals ++ health ++ schedule ++ pension ++ discount ++ exemption ++ obzp ++ flat ++ balances ++ flow ++ net
       ++ (if showPaidCash then [((paidCash r).map fmt).getD "-"] else [])
     let padded := cells.map (padL (width cells))
@@ -834,7 +855,7 @@ def parseVariant (j : InputObj) (fallback : String) : Except String Variant := d
   let taxpayer := { t with employment := t.employment + (wages.map (·.gross)).sum }
   return {
     name, taxpayer, flow, premiums := ← parsePremiums j, flat, payments, wages,
-    agreements := ← parseAgreements j, includeWithholding := ← flag j "zahrnoutSrazkuDpp"
+    agreements := ← parseAgreements j wages, includeWithholding := ← flag j "zahrnoutSrazkuDpp"
     concurrent := ← fact "soubezniPlatci", signed := ← fact "prohlaseniUVsech", obzp := ← parseObzp j }
 
 def Variant.hasFlatTax (v : Variant) : Bool :=

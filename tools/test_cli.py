@@ -638,6 +638,23 @@ class CommandLineTests(unittest.TestCase):
         rows = self.table(*[{"dpp": [group(1, w)], "pausalniRezim": {"pasmo": 1}} for w in (11999, 12000)])
         self.assertEqual(rows["pausalni: dan rovna pausalni § 7a/1"], ["ano", "ne (pism. b)"])
 
+    def test_agreement_and_salary_with_one_payer(self):
+        def variant(amount, signed):
+            return {"mzdyPoMesicich": [{"mesic": 1, "platce": 7, "hrubaMzda": 30001,
+                                        "prohlaseni": signed}],
+                    "dpp": [{"mesic": 1, "platce": 7, "odmeny": [amount]}]}
+        rows = self.table(variant(6000, True), variant(11999, False), variant(12000, False))
+        self.assertEqual(rows["mzda 1: zaloha po slevach"], ["2 845", "4 515", "6 315"])
+        self.assertEqual(rows["DPP 7/1: zaloha"], ["ve mzde", "0", "ve mzde"])
+        self.assertEqual(rows["DPP 7/1: srazka"], ["0", "1 799", "0"])
+        self.assertEqual(rows["dilci zaklad § 6"], ["36 001", "30 001", "42 001"])
+        value = variant(6000, True)
+        value["dpp"][0].update(platce=8, prohlaseni=True)
+        self.assert_error(self.calculate({"varianty": [value]}), 1, "prohlaseni")
+        sequential = {"dpp": [{"mesic": m, "platce": m, "prohlaseni": True, "odmeny": [30000]}
+                              for m in (1, 2)]}
+        self.assertEqual(self.table(sequential)["podat priznani § 38g"], ["ne (vyjimka zamestnance)"])
+
     def test_monthly_wages(self):
         def month(m, wage, children=None):
             return {"mesic": m, "hrubaMzda": wage, "osobni": {"deti": children or []}}

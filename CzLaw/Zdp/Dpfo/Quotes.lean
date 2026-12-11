@@ -25,6 +25,8 @@ pocitajici deklarace `law_rule` potrebuje aspon jednu citaci druhu `.rule`.
 namespace CzLaw.Zdp.Dpfo
 
 def quotes : List Quote := [
+  ⟨.rule, [``AgreementMonth.slipWithWage], "sb-1992-586_2026-08-01", "norma/cast_4/hlava_2/par_38h/odst_1",
+    "Základem pro výpočet zálohy je úhrn příjmů ze závislé činnosti zúčtovaných nebo vyplacených poplatníkovi za kalendářní měsíc nebo za zdaňovací období, s výjimkou příjmu, který není předmětem daně, který je od daně osvobozen nebo z něhož je daň vybírána srážkou podle zvláštní sazby daně."⟩,
   ⟨.rule, [``cryptoTransfers], "sb-1992-586_2026-08-01", "norma/cast_1/par_10/odst_4",
     "výdaje podle věty první snižují příjem jen v části odpovídající poměru, v jakém tento příjem není od daně osvobozen"⟩,
   ⟨.rule, [``cryptoTaxableShare, ``cryptoTransfers], "sb-1992-586_2026-08-01", "norma/cast_1/par_4/odst_3",

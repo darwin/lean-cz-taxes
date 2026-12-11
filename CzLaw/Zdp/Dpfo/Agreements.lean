@@ -31,11 +31,18 @@ def AgreementMonth.withheld (a : AgreementMonth) : Int :=
 def AgreementMonth.slip (a : AgreementMonth) : Payslip :=
   if a.finalWithholding then ⟨0, 0⟩ else payslip p2026 a.earnings.sum a.signed a.personal
 
+/-- § 38h odst. 1: pri soubehu s beznou mzdou u tehoz platce se do mesicniho zakladu
+prictou jen odmeny podlehajici zaloze. Naroky z prohlaseni se pouziji jednou. -/
+def AgreementMonth.slipWithWage (a : AgreementMonth) (wage : Int) (personal : Personal) : Payslip :=
+  let base := wage + if a.finalWithholding then 0 else a.earnings.sum
+  payslip p2026 base a.signed personal
+
 /-- § 36 odst. 6: jedina rocni volba pro vsechny podporovane prijmy podle § 6 odst. 4. -/
 def agreementWages (months : List AgreementMonth) (includeWithholding : Bool) : Int :=
   ((months.filter fun a => includeWithholding || !a.finalWithholding).map fun a => a.earnings.sum).sum
 
 attribute [law_rule] agreementThreshold2026 agreementWithholdingRate AgreementMonth.insured
-  AgreementMonth.finalWithholding AgreementMonth.withheld AgreementMonth.slip agreementWages
+  AgreementMonth.finalWithholding AgreementMonth.withheld AgreementMonth.slip
+  AgreementMonth.slipWithWage agreementWages
 
 end CzLaw.Zdp.Dpfo
