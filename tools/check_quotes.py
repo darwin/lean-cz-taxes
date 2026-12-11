@@ -59,12 +59,20 @@ def value_errors(quotes, values):
     return errors
 
 
+# Export vede v jednom zneni cast zakona pod prilohou a jeji oznaceni doplnuje poradim za dvojteckou
+# (zakon c. 592/1992 Sb. od 1. 1. 2026, cast ctvrta). Paragrafy takove casti patri k norme.
+MISFILED = re.compile(r"prilohy/priloha_\d+/cast_\d+:\d+/(par_[^/]+(?:/.*)?)")
+
+
 def provision(path):
-    """Paragraf zustava stejny i po vlozeni hlavy do struktury zakona."""
+    """Paragraf zustava stejny i po vlozeni hlavy do struktury zakona nebo po chybnem zarazeni casti v exportu."""
     if path.startswith("norma/"):
         match = re.search(r"/(par_[^/]+(?:/.*)?)$", path)
         if match:
             return "norma/" + match[1]
+    misfiled = MISFILED.fullmatch(path)
+    if misfiled:
+        return "norma/" + misfiled[1]
     return path
 
 

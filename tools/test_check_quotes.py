@@ -4,7 +4,7 @@
 from fractions import Fraction
 import unittest
 
-from check_quotes import check_period, stated_values, value_errors as check_values
+from check_quotes import check_period, provision, stated_values, value_errors as check_values
 from source_batch import period_versions
 
 
@@ -135,6 +135,21 @@ class StatedValuesTests(unittest.TestCase):
             return period_errors([current, q], source.__getitem__, "act", dates[:1], dates, 2025, {"cap": 100})
         self.assertEqual(errors(prior), [])
         self.assertTrue(errors(dict(prior, text="puvodni strop")))
+
+    def test_part_misfiled_under_appendix(self):
+        """Cast zakona, kterou export v jednom zneni vede pod prilohou, patri k norme. Skutecna priloha ne."""
+        self.assertEqual(provision("norma/oddil_1/cast_4/par_24/odst_2"), "norma/par_24/odst_2")
+        self.assertEqual(provision("prilohy/priloha_2/cast_4:2/par_24/odst_2"), "norma/par_24/odst_2")
+        for path in ("prilohy/priloha_2/cast_4/par_24/odst_2", "prilohy/priloha_2/cast_4:2/frag_1", "novela/oddil_2/par_29/bod_12"):
+            self.assertEqual(provision(path), path)
+        quote = {"source": "sb-1992-592_2026-11-01", "path": "norma/oddil_1/cast_4/par_24/odst_2", "kind": "rule",
+                 "ids": ["rule"], "text": "do jednoho měsíce"}
+        texts = {"sb-1992-592_2026-01-01": {"prilohy/priloha_2/cast_4:2/par_24/odst_2": "do jednoho měsíce"},
+                 "sb-1992-592_2026-11-01": {"norma/oddil_1/cast_4/par_24/odst_2": "do jednoho měsíce"}}
+        self.assertEqual(period_errors([quote], texts.__getitem__, "sb-1992-592", ["2026-01-01", "2026-11-01"]), [])
+        texts["sb-1992-592_2026-01-01"] = {"prilohy/priloha_2/cast_4:2/par_24/odst_2": "do dvou měsíců"}
+        self.assertEqual(period_errors([quote], texts.__getitem__, "sb-1992-592", ["2026-01-01", "2026-11-01"]),
+                         ["sb-1992-592 norma/par_24/odst_2: podobu ze zneni 2026-01-01 zadna citace necerpa"])
 
     def test_provision_introduced_during_period(self):
         dates = ["2025-01-01", "2025-02-15", "2026-01-01"]
