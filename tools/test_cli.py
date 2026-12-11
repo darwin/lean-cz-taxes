@@ -177,6 +177,18 @@ class CommandLineTests(unittest.TestCase):
         self.assertIn("ano", rows["podat priznani § 38g"][0])
         self.assertIn("ne", rows["pausalni: dan rovna pausalni § 7a/1"][2])
 
+    def test_searched_boundary_matches_theorem(self):
+        for year, cut in ((2025, 677000), (2026, 684250)):
+            out = invoke(sys.executable, ROOT / "tools/find_boundary.py", "--rok", str(year))
+            self.assertEqual(out.returncode, 0, out.stderr)
+            case = json.loads(out.stdout)
+            self.assertEqual((case["pred"]["trzby"], case["od"]["trzby"], case["do"]), (cut-1, cut, 1500000))
+            self.assertLessEqual(case["pred"]["uspora"], 0)
+            self.assertGreater(case["od"]["uspora"], 0)
+            self.assertTrue(case["veta"].endswith(".trade_flat_cheaper_iff"))
+            self.assertIn("flat-expenses.precision", case["vyklady"])
+            self.assertIn("flat-tax.rounding", case["vyklady"])
+
     def test_deductions_and_cash(self):
         rows = self.table(
             {"zamestnani": 1000000, "odpocty": {"dary": 300000}},

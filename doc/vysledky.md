@@ -46,3 +46,14 @@ Při zvýšení ceny cenných papírů ze 100 000 na 100 001 Kč může roční 
 ## Nález v textu zákona
 
 § 35c odst. 7 odkazuje na „maximální výši daňového bonusu podle odstavce 3“, kterou odstavec 3 od 1. 1. 2021 neobsahuje. Nález ověřuje [`tools/findings.py`](../tools/findings.py) při každém `just check`. [Otázka 7](otazky.md#7-osiřelý-odkaz-v--35c-odst-7)
+
+## První pásmo proti živnosti s 60% výdaji
+
+Celoroční hlavní OSVČ s běžnými minimy, pouze s příjmy z této živnosti a základní slevou má v prvním pásmu přísně nižší součet roční daně a obou pojistných od následujících tržeb až po 1 500 000 Kč včetně.
+
+| Rok | Poslední tržby před hranicí | Běžné odvody před hranicí | První výhodnější tržby | Běžné odvody na hranici | Roční odvody prvního pásma |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2025 | 676 999 Kč | 104 575 Kč | 677 000 Kč | 104 590 Kč | 104 577 Kč |
+| 2026 | 684 249 Kč | 109 920 Kč | 684 250 Kč | 109 935 Kč | 109 928 Kč |
+
+`python3 tools/find_boundary.py --rok 2026` najde hranici půlením intervalu nad spustitelným modelem a porovná ji s výsledkem Leanu. Věta `trade_flat_cheaper_iff` dokazuje ekvivalenci pro každý celokorunový příjem v rozsahu pásma v obou letech. Používá přesné zlomkové výdaje a roční zaokrouhlení pojistného. Výstup připojí použité výklady včetně `flat-expenses.precision` a `flat-tax.rounding`. [Důkaz hranice a monotonie](../CzLaw/Zdp/PausalniRezim/TradeBoundary.lean)

@@ -1,0 +1,93 @@
+import CzLaw.Zdp.PausalniRezim.BreakEven
+
+namespace CzLaw.Zdp.PausalniRezim
+
+open Dpfo
+
+/-- Cele rocni trzby bezne hlavni zivnosti se 60% vydaji, bez dalsich prijmu, deti a odpoctu. -/
+def tradeProfile (receipts : Int) : Taxpayer := { selfEmployed := { trade := receipts } }
+
+def tradeLevy (p : Params) (receipts : Int) : Int :=
+  let t := tradeProfile receipts
+  (Dpfo.compute p t).annualNet + ZdravotniPojistne.Osvc.premium p 12 t + SocialniPojistne.Osvc.premium p .main 12 t
+
+private theorem trade_base {r : Int} (lo : 0 ≤ r) (hi : r ≤ firstBandFlatRateLimit) :
+    partial7 (tradeProfile r) = (r : Rat) * 2 / 5 := by
+  have lower := Rat.intCast_nonneg.mpr lo
+  have upper := Rat.intCast_le_intCast.mpr hi
+  change (r : Rat) ≤ 1500000 at upper
+  change (0 + (r : Rat) + 0 + 0) - ((min (percent flatCraftPct 0) flatCraftCap + min (percent 60 (r : Rat)) 1200000 +
+    min (percent flatBizRentPct 0) flatBizRentCap + min (percent flatOtherPct 0) flatOtherCap) + 0) = _
+  rw [show min (percent flatCraftPct 0) flatCraftCap = 0 by decide +kernel,
+    show min (percent flatBizRentPct 0) flatBizRentCap = 0 by decide +kernel,
+    show min (percent flatOtherPct 0) flatOtherCap = 0 by decide +kernel]
+  simp only [percent]
+  grind
+
+private theorem trade_levy_eq (p : Params) (r : Int) (lo : 0 ≤ r) (hi : r ≤ firstBandFlatRateLimit) :
+    let z := (r : Rat) * 2 / 5
+    tradeLevy p r = assessedTax false r (pos (tax16 p (roundDown100 z.floor) - creditTaxpayer)) +
+      ZdravotniPojistne.Osvc.premiumFor p 12 z + SocialniPojistne.Osvc.premiumFor p .main 12 z := by
+  let t := tradeProfile r
+  let z := (r : Rat) * 2 / 5
+  have hz : 0 ≤ z := by have := Rat.intCast_nonneg.mpr lo; dsimp [z]; grind
+  have hp : partial7 t = z := trade_base lo hi
+  have hb : taxBase t = z := by
+    rw [taxBase, hp, show partial8 t = 0 by rfl, show partial9 t = 0 by change partial9 {} = 0; decide +kernel,
+      show partial10 t = 0 by change partial10 {} = 0; decide +kernel]
+    change (0 : Rat) + max (z + 0 + 0 + 0) 0 = z
+    grind
+  have nd : deductions t p = 0 := by
+    change min (taxBase t) (giftDeduction (taxBase t) 0 p + 0 + 0) = 0
+    rw [hb]
+    cases p <;> simp only [giftDeduction, giftMinPct, giftMinAmount, Params.giftMaxPct] <;> grind
+  have rb : reducedBase t p = roundDown100 z.floor := by
+    rw [reducedBase, show baseAfterLoss t p = taxBase t by rfl, nd, hb, show z - 0 = z by grind]
+  have income : taxableIncome t = (r : Rat) := by
+    rw [taxableIncome, show otherTaxableIncome t = 0 by change otherTaxableIncome {} = 0; decide +kernel]
+    change (0 : Rat) + (0 + (r : Rat) + 0 + 0) + 0 = r
+    grind
+  change (Dpfo.compute p t).annualNet + ZdravotniPojistne.Osvc.premiumFor p 12 (partial7 t) +
+    SocialniPojistne.Osvc.premiumFor p .main 12 (partial7 t) = _
+  have credits : credits35ba t.personal = creditTaxpayer := by change credits35ba {} = creditTaxpayer; decide +kernel
+  have children : childBenefit t.personal = 0 := by rfl
+  have positive := pos_nonneg (tax16 p (roundDown100 z.floor) - creditTaxpayer)
+  simp only [Dpfo.compute, hp, rb, credits, children, income, show t.withheld = false by rfl,
+    show min 0 (pos (tax16 p (roundDown100 z.floor) - creditTaxpayer)) = 0 by omega, Int.sub_zero]
+  simp [bonusMin, z]
+
+/-- Monotonie celkovych odvodu v trzbach vcetne zlomkovych vydaju, uvnitr celeho prvniho pasma. -/
+theorem tradeLevy_mono (p : Params) {a b : Int} (lower : 0 ≤ a) (h : a ≤ b) (upper : b ≤ firstBandFlatRateLimit) :
+    tradeLevy p a ≤ tradeLevy p b := by
+  rw [trade_levy_eq p a lower (by omega), trade_levy_eq p b (by omega) upper]
+  have hq := Rat.intCast_le_intCast.mpr h
+  have hz : (a : Rat) * 2 / 5 ≤ (b : Rat) * 2 / 5 := by grind
+  have ht := tax16_mono p (roundDown100_mono (Rat.floor_monotone hz))
+  have hm := pos_mono (Int.sub_le_sub_right ht creditTaxpayer)
+  have hh := ZdravotniPojistne.Osvc.premiumFor_mono p 12 hz
+  have hs := SocialniPojistne.Osvc.premiumFor_mono p .main 12 hz
+  simp only [assessedTax, Bool.false_eq_true, ite_false, Rat.intCast_le_intCast] at *
+  have := pos_nonneg (tax16 p (roundDown100 ((b : Rat) * 2 / 5).floor) - creditTaxpayer)
+  grind
+
+def tradeCut : Params → Int | .tax2025 => 677000 | .tax2026 => 684250
+
+/-- Rocni odvody prvniho pasma jsou prisne nizsi prave od nalezene hranice, pro vsechny
+celokorunove trzby v rozsahu pasma a pro obe overena obdobi. -/
+theorem trade_flat_cheaper_iff (p : Params) (r : Int) (lo : 0 ≤ r) (hi : r ≤ firstBandFlatRateLimit) :
+    annualAmount p .first 12 < tradeLevy p r ↔ tradeCut p ≤ r := by
+  have h0 : 0 ≤ tradeCut p - 1 := by cases p <;> decide
+  have h1 : tradeCut p ≤ firstBandFlatRateLimit := by cases p <;> decide
+  have below : tradeLevy p (tradeCut p - 1) ≤ annualAmount p .first 12 := by cases p <;> decide +kernel
+  have above : annualAmount p .first 12 < tradeLevy p (tradeCut p) := by cases p <;> decide +kernel
+  constructor
+  · intro cheaper
+    by_cases inside : tradeCut p ≤ r
+    · exact inside
+    have := tradeLevy_mono p lo (show r ≤ tradeCut p - 1 by omega) (by omega : tradeCut p - 1 ≤ firstBandFlatRateLimit)
+    omega
+  · intro inside
+    have := tradeLevy_mono p (by omega : 0 ≤ tradeCut p) inside hi
+    omega
+
+end CzLaw.Zdp.PausalniRezim

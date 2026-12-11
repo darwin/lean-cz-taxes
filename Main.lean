@@ -1080,6 +1080,12 @@ def readJsonFile (path : String) : IO (Except String Json) := do
 
 def main (args : List String) : IO UInt32 := do
   match args with
+  | ["hranice-zivnost", year] =>
+    let some p := year.toNat?.bind Params.ofYear? | IO.eprintln "nepodporovany rok"; return 1
+    IO.println (Json.mkObj [("maximum", toJson CzLaw.Zdp.PausalniRezim.firstBandFlatRateLimit),
+      ("hranice", toJson (CzLaw.Zdp.PausalniRezim.tradeCut p)),
+      ("veta", toJson (toString ``CzLaw.Zdp.PausalniRezim.trade_flat_cheaper_iff))]).compress
+    return 0
   | ["sro", path] | ["dph", path] =>
     match (← readJsonFile path) >>= (if args.head? == some "sro" then companyCommand else vatCommand) with
     | .ok result => IO.println result; return 0

@@ -18,7 +18,7 @@ import CzLaw.SocialniPojistne.Osvc.Quotes
 import CzLaw.Zdp.PausalniRezim.Band
 import CzLaw.Zdp.PausalniRezim.Model
 import CzLaw.Zdp.PausalniRezim.Theorems
-import CzLaw.Zdp.PausalniRezim.BreakEven
+import CzLaw.Zdp.PausalniRezim.TradeBoundary
 import CzLaw.Zdp.PausalniRezim.Quotes
 
 import CzLaw.Zdp.Dppo.Quotes
