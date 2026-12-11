@@ -50,9 +50,25 @@ lze vynechat celé skupiny údajů. Pro vynechaná pole platí tyto výchozí ho
 | `pausalniRezim.zaplaceneZalohy` | Bez objektu se při nesplnění § 7a spočítají roční povinnosti a u vypořádání se zobrazí pomlčka. Při zadání uveďte všechny tři skutečně započtené částky za období (`dan`, `duchodove`, `zdravotni`), i kdyby byly nulové. |
 | `pausalniRezim` | Varianta se daní běžně. Objekt `{"pasmo": 1, "mesicu": 12}` uvede zvolené pásmo 1 až 3 a počet měsíců v paušálním režimu 1 až 12, výchozí je 12. Volitelné `oznamenePasmo` (1 až 3) je pásmo z včasného oznámení o jiné výši daně za tento rok. Vynechání znamená, že takové oznámení podáno nebylo. Při nesplnění § 7a se v téže variantě použijí údaje pro běžné přehledy. |
 
+## Varianta ze základu
+
+Varianta může uvést `zaklad` se jménem dřívější varianty a jen pole, která se liší. Objekty se slučují do hloubky, seznam nahradí původní seznam celý a hodnota `null` pole ze základu odstraní. Název se nedědí. Varianta bez vlastního pole `nazev` dostane výchozí název podle pořadí.
+
+```json
+{"varianty": [
+  {"nazev": "OSVC pausal",
+   "osvc": {"zivnost": 1500000, "vydaje": "pausal", "skutecneVydaje": 1000000},
+   "pojistne": {"zdravotniMinimumMesicu": 12, "duchodoveHlavniMesicu": 12},
+   "tok": {"prijato": 1500000, "zaplaceno": 1000000}},
+  {"nazev": "OSVC skutecne", "zaklad": "OSVC pausal", "osvc": {"vydaje": "skutecne"}}
+]}
+```
+
+Tabulka pak přidá řádky `zaklad varianty`, `rozdil odvodu proti zakladu` a `rozdil toku proti zakladu`. V příkladu vychází rozdíl odvodů −31 896 Kč a toku 31 896 Kč. Rozdíl toku se vypíše, jen když tok zadávají obě varianty. Výstup `--data` uvádí u varianty `zaklad` a `rozdilProtiZakladu` a v kořenovém klíči `vstup` celý vstup po rozbalení. Odkaz na neznámou nebo pozdější variantu a název, který má víc dřívějších variant, skončí chybou s cestou k poli.
+
 ## Částky a kontrola vstupu
 
-Neznámý klíč, chybný typ nebo výslovné `null` ukončí výpočet chybou s cestou k poli.
+Neznámý klíč, chybný typ nebo výslovné `null` ukončí výpočet chybou s cestou k poli. Výjimkou je `null` ve variantě se základem, které pole odstraní.
 
 Částky se zadávají jako nezáporná čísla v Kč. U cenných papírů, převodů v `kryptoCasovyTest` a úplat pro obrat DPH lze zadat i haléře, například `100000.01`. Ostatní částky se zadávají v celých Kč, například jako `1000`, `1000.0` nebo `1e3`. Úvodní značku BOM CLI přeskočí.
 

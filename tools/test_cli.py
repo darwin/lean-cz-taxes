@@ -102,6 +102,49 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout, (EXAMPLES / "varianty.txt").read_text(encoding="utf-8"))
 
+    def test_variant_from_base(self):
+        """Varianta zapsana jako zmena proti zakladu da stejne radky jako varianta zapsana cela."""
+        def patch(base, target):
+            changes = {key: None for key in base.keys() - target.keys()}
+            for key, value in target.items():
+                if key not in base or base[key] != value:
+                    nested = isinstance(base.get(key), dict) and isinstance(value, dict)
+                    changes[key] = patch(base[key], value) if nested else value
+            return changes
+        source = json.loads((EXAMPLES / "varianty.json").read_text(encoding="utf-8"))
+        first, *others = source["varianty"]
+        inherited = {k: v for k, v in first.items() if k != "nazev"}
+        derived = [first] + [dict(patch(inherited, v), zaklad=first["nazev"]) for v in others]
+        result = self.calculate(dict(source, varianty=derived))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        published = (EXAMPLES / "varianty.txt").read_text(encoding="utf-8").splitlines()
+        lines = result.stdout.splitlines()
+        self.assertEqual([line.rstrip() for line in lines[:len(published)]], [line.rstrip() for line in published])
+        extra = self.rows(result, len(derived))
+        self.assertEqual(extra["zaklad varianty"][:2], ["-", first["nazev"]])
+        self.assertEqual(extra["rozdil odvodu proti zakladu"][1], "-31 896")
+        self.assertEqual(extra["rozdil toku proti zakladu"][1], "31 896")
+        short = {"varianty": [first, {"zaklad": "OSVC pausal", "osvc": {"vydaje": "skutecne"}},
+                              {"nazev": "bez toku", "zaklad": "varianta 2", "tok": None}]}
+        self.input.write_text(json.dumps(short), encoding="utf-8")
+        data = json.loads(subprocess.check_output([DPFO, "--data", self.input], text=True, encoding="utf-8"))
+        second, third = data["varianty"][1:]
+        self.assertEqual((second["nazev"], second["zaklad"]), ("varianta 2", "OSVC pausal"))
+        self.assertEqual(second["rozdilProtiZakladu"], {"odvody": -31896, "tokPoOdvodech": 31896})
+        self.assertEqual(third["rozdilProtiZakladu"], {"odvody": 0, "tokPoOdvodech": None})
+        self.assertEqual(data["vstup"]["varianty"][1]["osvc"],
+                         {"zivnost": 1500000, "vydaje": "skutecne", "skutecneVydaje": 1000000})
+        self.assertNotIn("tok", data["vstup"]["varianty"][2])
+        res = invoke(sys.executable, ROOT / "tools/sensitivity.py", self.input, "--varianta", "2", "--pole", "osvc.zivnost")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        for variants, message in (
+                ([{"zaklad": "chybi"}], "$.varianty[0].zaklad: drivejsi varianta chybi neexistuje"),
+                ([{"zaklad": "pozdejsi"}, {"nazev": "pozdejsi"}], "$.varianty[0].zaklad: drivejsi varianta pozdejsi neexistuje"),
+                ([{"nazev": "a"}, {"zaklad": 1}], "$.varianty[1].zaklad musi byt nazev drivejsi varianty"),
+                ([{"nazev": "a"}, {"nazev": "a"}, {"zaklad": "a"}], "$.varianty[2].zaklad: nazev a ma vice drivejsich variant"),
+                ([{"nazev": "a"}, {"zaklad": "a", "osvc": {"neznamy": 1}}], "$.varianty[1].osvc.neznamy: neznamy klic")):
+            self.assert_error(self.calculate({"varianty": variants}), 1, message)
+
     def test_readme_sample_matches_published_example(self):
         """Vyrez tabulky v README odpovida prvnim sloupcum zverejneneho vystupu."""
         readme = (ROOT / "README.md").read_text(encoding="utf-8")

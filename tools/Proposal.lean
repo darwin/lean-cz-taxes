@@ -8,7 +8,7 @@ namespace Proposal
 open Lean Meta Elab Term
 
 def evaluateProfiles (data : Json) : Except String Json := do
-  let (p, variants) ← parseVariants data
+  let (p, variants, _) ← parseVariants data
   let profiles ← variants.mapM fun v => do
     let r ← v.assess p
     return Json.mkObj [("nazev", toJson v.name), ("castky", r.amounts), ("platby", r.paymentAmounts p)]

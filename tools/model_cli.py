@@ -22,18 +22,19 @@ def money_json(value):
     return json.dumps(value, ensure_ascii=False, allow_nan=False)
 
 
-def run_model(data, command="--data"):
+def run_model(data, command="--data", parse_float=None):
     proc = subprocess.run([DPFO, command, "-"], input=money_json(data),
                           text=True, encoding="utf-8", capture_output=True)
     if proc.returncode:
         raise ValueError(proc.stderr.strip())
-    return json.loads(proc.stdout)
+    return json.loads(proc.stdout, parse_float=parse_float)
 
 
 def read_scenarios(path):
+    """Vrati vstup s variantami rozbalenymi ze zakladu, aby sly menit po jednotlivych polich."""
     data = json.loads(path.read_text(encoding="utf-8-sig"), parse_float=Decimal)
-    run_model(data)
-    return data
+    expanded = run_model(data, parse_float=Decimal)["vstup"]["varianty"]
+    return dict(data, varianty=expanded)
 
 
 def differences(before, after):
