@@ -1,6 +1,6 @@
 # Vstupní JSON
 
-Příkaz `lake exe dpfo <soubor.json>` vypíše tabulku výpočtu pro několik variant vedle sebe. Tento dokument popisuje formát souboru. Další vstupní pole, například `dpp`, `ostatni.akcie`, `spoluprace`, `obzp` nebo `pojistne.zdravotniZalohy`, popisují u příslušného tématu [Hranice modelu](hranice-modelu.md). [Příklad vstupu](../examples/varianty.json) · [Očekávaný výstup](../examples/varianty.txt)
+Příkaz `lake exe dpfo <soubor.json>` vypíše tabulku výpočtu pro několik variant vedle sebe. Tento dokument popisuje formát souboru. Co model z těchto údajů počítá, co předpokládá a co vynechává, uvádí [Hranice modelu](hranice-modelu.md). [Příklad vstupu](../examples/varianty.json) · [Očekávaný výstup](../examples/varianty.txt)
 
 Soubor se skutečnými částkami držte mimo repozitář.
 
@@ -72,13 +72,75 @@ Daň podle § 16ab je roční vypočtená daň. Při dani do 200 Kč včetně ne
 
 Hrubé příjmy, výdaje a odpočty se zadávají nezáporně, počet měsíců je 0 až 12. Ztráta může vzniknout až rozdílem příjmů a uznatelných výdajů. Vratky vyžadující záporný vstup jsou mimo rozsah výpočtu.
 
+## Zaměstnání a dohody
+
+Běžnou mzdu u jednoho zaměstnavatele za měsíc lze zadat polem `mzdyPoMesicich` místo ročního `zamestnani`. Každá položka má jedinečný `mesic` (1 až 12), `hrubaMzda`, volitelné měsíční `osobni` a `prohlaseni` (výchozí `true`). Roční mzda je součet. Roční nároky se zadávají u varianty. Tabulka ukáže měsíční zálohy a bonusy i oba součty. Skutečné platby z potvrzení patří do `platbyDane`. Dvanáct mezd po 30 001 Kč dává při základní slevě zálohy 23 340 Kč a roční daň 23 160 Kč.
+
+Tuzemské DPP se zadávají do seznamu `dpp`. Pro každého plátce a měsíc uveďte jediný záznam, např. `{"platce":1,"mesic":1,"odmeny":[6000,6000],"prohlaseni":false}`. Číselné označení plátce je syntetické. Pro podepsané prohlášení lze zadat měsíční `osobni`. Tabulka ukáže účast na nemocenském pojištění, srážku, zálohu a bonus. Při souběhu s běžnou měsíční mzdou u téhož plátce zadejte stejné číslo `platce` také u mzdy. DPP od ní převezme prohlášení. Společnou zálohu i případný bonus pak najdete v řádku mzdy, měsíční slevy se zadávají u mzdy jen jednou. Bez čísla u mzdy se předpokládá zaměstnavatel odlišný od plátců DPP. Do roční mzdy zapsané dohody znovu nezahrnujte. Volba `zahrnoutSrazkuDpp` v běžném přiznání zahrne všechny příjmy podle § 6 odst. 4 z předaných DPP a započte související daň. Předpokladem volby je úplný seznam všech takových příjmů rezidenta. Srážku z DPP již nepřičítejte k zálohám z potvrzení. [Finanční správa k souběhu mzdy a dohody u jednoho zaměstnavatele](https://app.fs.gov.cz/dotazy-verejnosti/dotaz/prijem-z-hlavniho-pracovniho-pomeru-a-dpp-u-jednoho-zamestnavatele-3282)
+
+## Samostatná činnost
+
+Do `drivejsiZtraty` lze zadat již pravomocně stanovené ztráty v pořadí požadovaného uplatnění. Položka obsahuje `rok`, dostupný `zustatek`, částku `uplatnit` a volitelně `vzdani` práva na budoucí odpočet. Model ukáže skutečný odpočet proti § 7 až 10 a částku převoditelnou do dalšího roku. Zpětný odpočet nepokrývá.
+
+Spolupracuje-li výhradně manžel, lze zadat původní činnost do `osvc` a připojit např. `"spoluprace":{"podilProcent":45,"mesicu":6,"manzel":{}}`. Výstup má sloupec pro každou osobu. Objekt `manzel` může obsahovat její vlastní běžné vstupy, `umrti` označuje úmrtí některého z obou. Pro zlomková procenta lze uvést celočíselný čitatel v `podilProcent` a `jmenovatelPodilu`. Model rozdělí každou kategorii příjmů i výdaje přesně, včetně případného zlomku koruny. Výdaje paušálem vycházejí z původní činnosti před rozdělením. U ostatních spolupracujících osob zadejte již přidělené částky. U společných příjmů ověřte § 12. Při nerovném dělení, pro které tento paragraf vyžaduje prokázanou výši, zvolte skutečné výdaje. Pole `jine` nezahrnuje autorské příspěvky samostatně zdaněné srážkou podle § 7 odst. 6. Příjem z nájmu ze společného jmění uveďte celý jen u jednoho z manželů (§ 9 odst. 2).
+
+## Ostatní příjmy
+
+Přímo nabyté soukromé akcie lze zadat jako `ostatni.akcie`. Každý prodej obsahuje `nabyti`, `prevod` ve tvaru RRRR-MM-DD, `trzba`, `porizovaciCena` a volitelně další související `vydaje`. Model sečte všechny tržby za rok a poté vyloučí prodeje po třetím výročí nabytí. V den výročí ještě doba tří let překročena není. Seznam nahrazuje souhrnná pole `cp…`. Pokrývá běžné akcie držené výhradně v soukromém majetku, bez dědictví, přeměn a zaměstnaneckých opcí.
+
+Soukromé peněžní dary obdarovaného rezidenta patří do `ostatni.prijateDary`. Každý obsahuje syntetické číselné označení `darce`, `castka`, příznak `prilezitostny` a případně `osvobozeni` podle § 10 odst. 3 písm. c) bodu 1 (`pribuzny`) nebo 2 (`domacnost`). Vstup potvrzuje všechny podmínky daného bodu. U ostatních příležitostných darů se limit 50 000 Kč posuzuje za každého dárce zvlášť. Zdanitelná část vstoupí do § 10 a do testu ostatních příjmů paušální daně.
+
+V roce 2025 lze zadat `ostatni.kryptoPrevody` s položkami `prevod` (datum), `prijmy`, `naklady` a `casovyTest` (potvrzené splnění podmínek držby). Příjem do 14. února včetně vstupuje do § 10. Teprve od 15. února se převody započítávají pro hodnotové a časové osvobození. U souhrnného vstupu patří starší převody do `kryptoBezTestu` a `kryptoNakladyBezTestu`. Do `kryptoUhrn` uveďte jen převody od účinnosti a všechny dlouhodobé z nich rozepište v `kryptoCasovyTest`. [Stanovisko GFŘ k roku 2025](https://financnisprava.gov.cz/assets/cs/prilohy/d-prispevky-kv-kdp/Zapis_KV_KDP_04_26.pdf#page=41)
+
+`cpUhrn` a `kryptoUhrn` jsou samostatné roční úhrny pro hodnotový test, včetně převodů osvobozených dobou držby. Do `cpPrijmy` či `kryptoPrijmy` patří zbývající převody a do nákladů jen výdaje k nim. Při vynechání úhrnu jej tvoří samotné zadané příjmy. Při souhrnném vstupu splnění časového testu potvrzuje uživatel. Do `ostatni.kryptoCasovyTest` lze zadat seznam kvalifikovaných převodů s poli `prijmy` a `naklady`. Z převodů za 50 mil. Kč s náklady 10 mil. Kč model po uplatnění stropu zahrne do § 10 příjem 10 mil. Kč a výdaje 2 mil. Kč. Při současném zadání `kryptoUhrn` do něj zahrňte i tyto kvalifikované převody, jinak jej model sestaví ze zadaných částek. Každý převod patří pouze do jedné skupiny.
+
+U souhrnného vstupu představuje rozdíl `cpUhrn − cpPrijmy` příjem z dlouhodobých převodů. Jejich doložené výdaje patří do `cpNakladyCasovyTest`. U jednotlivé dlouhodobé akcie lze za rok 2025 zvolit `trzniHodnota2024` podle § 10 odst. 9 k 31. prosinci 2024.
+
+`cpBezTestu`, `kryptoBezTestu` a příslušné `cpNakladyBezTestu`, `kryptoNakladyBezTestu` patří zdanitelným převodům v § 10 bez nároku na hodnotové osvobození. Příkladem je krátkodobý převod elektronického peněžního tokenu. Token do `kryptoUhrn` nepatří. U obchodního majetku posuďte zařazení do § 7 a zákonné výluky po ukončení činnosti (§ 4 odst. 1 písm. t, u, zj a zk). Při souběhu vyplňte roční úhrn podle příslušného písmene. Každý zdanitelný převod zadejte jen jednou. Pro časový test kmenového listu platí pět let, u papírů nabytých uplatněním kvalifikované zaměstnanecké opce podle § 6a se osvobození podle písm. u) neuplatní.
+
+## Odpočty
+
+`uroky` a `urokyMesicu` jsou úroky a měsíce placení pro bytové potřeby obstarané od 1. 1. 2021 (150 000 Kč ročně). U dříve obstarané bytové potřeby a jejího kvalifikovaného refinancování zadejte `urokyStare` a `urokyStareMesicu` (300 000 Kč ročně). Každý limit se krátí na dvanáctiny. Při souběhu lze celkem uplatnit až 300 000 Kč za domácnost. [Metodika Finanční správy, příklady souběhu](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace-ke-zmene-vyse-limitu-uhrnne-castky-uroku.pdf)
+
+Před zadáním úroků ověřte financovanou bytovou potřebu, vlastnictví či členství a trvalé bydlení osob podle § 15 odst. 3 až 5. Při smíšeném užití zadejte poměrnou část připadající na bydlení. U úvěru bytového družstva patří do úhrnu částka zaplacená členem připadající na jeho podíl. Při spoluvlastnictví podílu nebo společném jmění uplatňuje odpočet jedna osoba nebo všechny stejným dílem.
+
+Úroky zadávejte v uznatelné výši za celou domácnost. Při jediném uplatňujícím se použije celý přípustný odpočet. Při dělení zadejte také `urokyPodilPoLimitu`, svůj podíl po omezení za domácnost. U jedné smlouvy uplatňuje odpočet jediný zletilý účastník nebo všichni rovným dílem. Při 200 000 Kč úroků z nového úvěru a dvou účastnících s rovným dílem uvede každý `{"uroky":200000,"urokyPodilPoLimitu":75000}`.
+
+Do `sporeni` patří daňově způsobilá část příspěvků z potvrzení poskytovatelů. U dotčených penzijních produktů se posuzuje každý měsíc a část nad hranicí pro nejvyšší státní příspěvek (§ 15 odst. 7). Například potvrzených 18 000 Kč na spoření a 9 000 Kč na podporované pojištění dlouhodobé péče zadejte jako 27 000 Kč. Limit 48 000 Kč platí společně.
+
+## Manžel a děti
+
+U manžela zadejte vedle potvrzení ostatních podmínek `osobni.mesiceManzela`. U dítěte lze zadat např. `{"poradi":1,"mesice":[7,8,9,10,11,12]}`. Měsíce se číslují od ledna jako 1. Vynechaný seznam znamená celý rok, prázdný žádný měsíc. Stejné pořadí lze použít v různých měsících. Příjem manžela se testuje za celý rok. Při narození 15. července náleží za červenec až prosinec na první dítě 7 602 Kč a na manžela od srpna 10 350 Kč. Při narození 1. července lze za splnění ostatních podmínek uplatnit i červenec na manžela, tedy 12 420 Kč.
+
+`manzelSDitetemDo3` potvrzuje v uplatněných měsících soužití s manželem (včetně partnera podle § 21e odst. 3) a vyživovaným dítětem poplatníka do tří let. U vnuka vyžaduje § 35bb odst. 3 péči nahrazující péči rodičů. `prijemManzela` je zákonný vlastní příjem za rok po výlukách v § 35bb odst. 4, například po vyloučení rodičovského příspěvku. Peněžitá pomoc v mateřství se započítává. Příznaky ZTP/P potvrzují zákonný nárok na průkaz příslušné osoby.
+
+`deti` zahrnuje jen vyživované děti podle § 35c odst. 6 v jedné domácnosti v EU/EHP. Totéž dítě může za stejný měsíc uplatnit jen jeden poplatník. U vnuka musí jeho rodičům chybět dostatečný příjem k uplatnění nároku. Zletilé dítě do 26 let musí splnit podmínky přípravy na povolání či zdravotních překážek a nesmí mu být přiznán invalidní důchod třetího stupně. `invalidita` potvrzuje přiznaný invalidní důchod nebo příslušnou zákonnou alternativu, včetně souběhu se starobním důchodem (§ 35ba odst. 1 písm. c a d).
+
+## Přiznání, platby a peněžní tok
+
+Řádek `podat priznani § 38g` uvede výsledek i důvod. V objektu `priznani` lze potvrdit `soubezniPlatci` a `prohlaseniUVsech` pro zaměstnání podléhající záloze. Pokud jsou zaměstnání zadaná po měsících a plátci se v žádném měsíci nepřekrývají, CLI rozpozná postupná zaměstnání. Při chybějících údajích tabulka pojmenuje potřebný údaj.
+
+Pro řádek 91 běžného přiznání zadejte `platbyDane` s částkou `srazeneZalohy` před vrácením přeplatku, případně `vracenyPreplatek`, `ostatniDanoveZalohy` a `vyplaceneBonusy`. Vynechané volitelné částky činí nula. Při mzdě 600 000 Kč a zálohách 60 000 Kč vychází přeplatek 840 Kč. Výslovná nula znamená známou nulovou platbu, vynechaný objekt ponechá řádek neurčený. Při nesplnění paušální daně patří stejné údaje do `pausalniRezim.zaplaceneZalohy`.
+
+Volitelný objekt `tok` obsahuje obě částky `prijato` a `zaplaceno` za rok v Kč, před DPFO. U mzdy vyjděte z peněžní částky před sraženou DPFO. Do plateb zahrňte i peněžní dary, zaplacené úroky a letošní nákupy. Směna či dřívější pořizovací cena do letošních plateb nevstupují. Tabulka odečte od tohoto toku roční daň po zohlednění nároku na bonus. Při mzdě 600 000 Kč a peněžním daru 10 000 Kč dá `{"prijato":600000,"zaplaceno":10000}` po roční DPFO 532 340 Kč. Výsledek časově přiřazuje daň k roku výpočtu. Bez objektu `tok` částku nelze určit.
+
 ## Zdravotní pojistné OSVČ
 
 `zdravotniMinimumMesicu` je počet kalendářních měsíců roku, ve kterých pro OSVČ platil minimální vyměřovací základ (řádek 6 přehledu pro zdravotní pojišťovnu). Měsíc se nezapočte, pokud po celý kalendářní měsíc poplatník nebyl OSVČ, měl jako OSVČ nárok na nemocenské či peněžitou pomoc v mateřství (v roce 2026 také na dlouhodobé ošetřovné), anebo pro něj platila výjimka z minima. Výjimku má zaměstnanec, který ze zaměstnání odvádí pojistné aspoň z minimálního vyměřovacího základu zaměstnance, osoba, za kterou platí pojistné stát, držitel průkazu ZTP nebo ZTP/P a osoba v důchodovém věku bez nároku na důchod (§ 3a odst. 3 a 4 zákona č. 592/1992 Sb.). Hodnota 12 tedy znamená činnost po celý rok bez výjimky, hodnota 0 výjimku po celý rok. V roce 2025 lze do `jinaVyjimka` zahrnout i osobní celodenní péči splňující tehdejší § 3 odst. 8 písm. c). U varianty, která byla aspoň část roku v paušálním režimu a nesplnila § 7a, použije CLI vždy 12 měsíců (§ 3a odst. 7 věta druhá). Tabulka pak přidá roční pojistné a při zadaném objektu `tok` také peněžní tok po dani i pojistném.
 
+Pro měsíční rozpis u jedné pojišťovny slouží `pojistne.zdravotniZalohy`. Seznam `cinnost` obsahuje měsíce výkonu (výchozí celý rok). Do `stat`, `zamestnaniSMinimem` a `jinaVyjimka` patří celé měsíce splňující odpovídající výjimku podle § 3a. Z nich model odvodí také počet měsíců s ročním minimem. Při `zahajeni:true` činí povinná měsíční záloha s minimem 3 143 Kč za rok 2025 a 3 306 Kč za rok 2026. U pokračující činnosti platí `dosavadniZaloha` alespoň v nové minimální výši do měsíce, za který již platí nový `prehled` s poli `mesic`, `vymerovaciZaklad` a `mesicuVykonu`. Do `mesic` patří měsíc podání nebo zákonné lhůty podle § 8 odst. 2. Případná individuálně povolená snížení záloh se neposuzují. Volitelné `zaplaceno` je skutečně započtená platba za rok. [VZP k výjimkám od roku 2026](https://www.vzp.cz/o-nas/tiskove-centrum/otazky-tydne/ktere-osvc-nemusi-hradit-zalohy-v-roce-2026)
+
+V roce 2025 u pokračující činnosti může mít státní pojištěnec nulové roční minimum a současně platit zálohu z předchozího přehledu. V prvním roce činnosti státní pojištěnec zálohy neplatí. Do `zamestnaniHlavniZdroj` zadejte měsíce souběhu se zaměstnáním, kdy SVČ nebyla hlavním zdrojem příjmů (§ 8 odst. 3 v roce 2025). Pole `zamestnaniSMinimem` určuje roční minimum samostatně. Do `neschopnost` patří celé měsíce pracovní neschopnosti nebo karantény pro zproštění zálohy podle § 7 odst. 2. Nárok na dávku rozhodný pro krácení ročního minima se zadává v `jinaVyjimka`. V roce 2026 se zálohy neplatí ani v dalších měsících bez minima podle § 3a.
+
 ## Důchodové pojistné OSVČ
 
 Pro šest měsíců hlavní a šest měsíců vedlejší činnosti bez vyloučení stačí zadat `"pojistne": {"duchodoveHlavniMesicu": 6, "duchodoveVedlejsiMesicu": 6}`. Každý měsíc výkonu patří k jednomu druhu. Pokud důvod pro vedlejší činnost trval alespoň po část doby výkonu v daném měsíci, počítá se měsíc jako vedlejší (§ 9 odst. 7 zákona č. 155/1995 Sb.). Měsíc se do minima nezapočte, pokud měla jako OSVČ po celou dobu výkonu činnosti v daném měsíci nárok na výplatu nemocenského, peněžité pomoci v mateřství nebo dlouhodobého ošetřovného (§ 5b odst. 2 zákona č. 589/1992 Sb.). Vedlejší je činnost například při zaměstnání, při nároku na výplatu invalidního důchodu, po přiznání starobního důchodu, při osobní péči o dítě do 4 let a u nezaopatřeného dítěte (§ 9 odst. 6 zákona č. 155/1995 Sb.). Tabulka pak přidá účast na pojištění, vyměřovací základ a roční pojistné, u vedlejší činnosti také rozhodnou částku. Peněžní tok po dani a pojistném odečte ta pojistná, o která varianta žádá.
+
+Další pole objektu `pojistne` popisuje [Důchodové pojistné OSVČ](hranice-modelu.md#důchodové-pojistné-osvč): `zahajeniOsvc` pro snížené minimum po zahájení činnosti, `zakladyZeZamestnani` pro souběh se zaměstnáním a `starobniDuchodMesicu` pro slevu při výplatě starobního důchodu.
+
+## Zdravotní pojistné OBZP
+
+Objekt `obzp` obsahuje příznak `trvalyPobyt` v ČR a tři seznamy měsíců `zamestnani`, `osvc` a `stat`. Uveďte i prázdné seznamy. Do seznamu patří měsíc s alespoň jedním dnem zaměstnání zakládajícího účast, samostatné činnosti nebo platby státem.
 
 ## Paušální režim
 
@@ -86,10 +148,16 @@ Pro šest měsíců hlavní a šest měsíců vedlejší činnosti bez vyloučen
 
 Při nesplnění § 7a můžete do `pausalniRezim` doplnit například `"zaplaceneZalohy": {"dan": 1200, "duchodove": 69072, "zdravotni": 39672}`. Pole `dan` je skutečně zaplacená daňová část paušálních záloh pro řádek 86 přiznání. Obě pojistné částky převezměte z evidence příslušného příjemce. Volitelná pole `srazeneZalohy`, `ostatniDanoveZalohy` a `vyplaceneBonusy` odpovídají řádkům 84, 85 a 89. Kladné `srazeneZalohy` současně aktivují výjimku podle § 38b. Do `ostatniDuchodoveZalohy` a `ostatniZdravotniZalohy` patří ostatní zálohy započitatelné za stejný rok po případných vratkách. Všech pět volitelných polí má výchozí hodnotu 0 Kč. Kladný výsledek je doplatek, záporný je přeplatek nebo částka k výplatě po započtení bonusu. Peněžní tok odečte celou roční povinnost jednou. [Pokyny k přiznání za rok 2026, 7. oddíl](https://financnisprava.gov.cz/assets/tiskopisy/5405-1_34.pdf)
 
+## Měsíční paušální záloha
+
+Měsíční zálohu spočítá `lake exe dpfo pausalni-zaloha 2027 1`. Příkaz vypíše daň, obě pojistná i součet. Platné přihlášení k EET OFF zadáte například volbou `--eet-off 1000000`, jejímž argumentem jsou rozhodné příjmy z předchozího roku. V prvním pásmu se záloha zvýší z 9 661 na 11 061 Kč. Druhé a třetí pásmo činí 16 745 a 27 139 Kč. Za rok 2026 lze stejným příkazem spočítat zálohu po novele. Roční přiznání v JSON má volitelný kořenový klíč `rok` s výchozí hodnotou 2026. [Finanční správa k zálohám na rok 2027](https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2026/pausalni-dan-2027-nove-zalohy-a-moznost-eet-off)
+
+## Obrat pro registraci k DPH
+
+Příkaz `lake exe dpfo dph <soubor.json>` vypíše roční obrat a den vzniku plátcovství podle § 4a a § 6 zákona č. 235/2004 Sb. Vstup může mít podobu `{"rok":2026,"drivejsiPlatcovstvi":false,"plneni":[{"datum":"2026-09-10","uplata":2536501}]}`. Úplata je částka bez daně za uskutečněnou službu. Dnem plátcovství v příkladu je 11. září 2026. Při přesných 2 536 500 Kč a bez dalšího plnění vznikne plátcovství 1. ledna 2027. Volba `drivejsiPlatcovstvi` potvrzuje včas podanou přihlášku s volbou podle § 6 odst. 2 písm. a).
+
 ## Další příkazy
 
-- `lake exe dpfo pausalni-zaloha <rok> <pásmo>` spočítá měsíční paušální zálohu. [Paušální režim](hranice-modelu.md#paušální-režim)
-- `lake exe dpfo dph <soubor.json>` vypíše roční obrat a den vzniku plátcovství DPH. [Obrat pro registraci k DPH](hranice-modelu.md#obrat-pro-registraci-k-dph)
 - `python3 tools/proposals.py <soubor.json>` porovná zadané profily s místními verzemi sněmovních tisků. [Výběr tisku a čtení avíza](aviza.md)
 
 ## Doklad v JSON
