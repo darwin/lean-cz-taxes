@@ -516,6 +516,14 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(rows["vyporadani: doplatek/preplatek zdravotni"], ["-", "-", "36 258", "39 664", "-"])
         self.assertEqual(rows["penezni tok po DPFO a pojistnem"][1:4], ["109 940"] * 3)
 
+    def test_family_claim_months(self):
+        def family(first):
+            return {"zamestnani": 600000, "osobni": {"manzelSDitetemDo3": True,
+                    "mesiceManzela": list(range(first, 13)), "deti": [{"poradi": 1, "mesice": list(range(7, 13))}]}}
+        rows = self.table(family(8), family(7))
+        self.assertEqual(rows["narok na zvyhodneni § 35c"], ["7 602", "7 602"])
+        self.assertEqual(rows["narok na slevy § 35ba"], ["41 190", "43 260"])
+
     def test_filing_duty(self):
         wage = {"zamestnani": 600000}
         confirmed = dict(wage, priznani={"soubezniPlatci": False, "prohlaseniUVsech": True})

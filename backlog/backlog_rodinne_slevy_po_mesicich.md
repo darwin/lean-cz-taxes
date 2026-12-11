@@ -1,6 +1,0 @@
-# [backlog_rodinne_slevy_po_mesicich] Nárok na rodinné slevy po jednotlivých měsících
-
-- Vstup předpokládá celoroční nárok na slevu na manžela a zvýhodnění na dítě. Rodina po narození dítěte přitom může u obou nároků začít v různých měsících. [Hranice modelu](../README.md#slevy-a-zvýhodnění-na-děti)
-- Přijmout měsíce splnění podmínek u manžela a měsíce uplatnění každého dítěte včetně jeho pořadí. Příjem manžela testovat za celý rok. Celoroční vstup zpracovat jako dosud. Porovnání daňových režimů pro rodiny sleduje [bod zvratu se slevami](../README.md).
-- Manželé žijí ve společné domácnosti, první dítě se narodí 15. července, příjem manžela splňuje roční limit a zvýhodnění uplatní jeden rodič s dostatečnou daní. Manžel ani dítě nemají průkaz ZTP/P. Za červenec až prosinec mu náleží zvýhodnění 7 602 Kč. Sleva na manžela za srpen až prosinec činí 10 350 Kč. Doplnit případ narození prvního dne měsíce.
-- Zdroj položky je bod 3 rešerše z 9. 12. 2026. Odhad pracnosti je střední. [Finanční správa k oběma měsícům nároku](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/dotazy-a-odpovedi/dan-z-prijmu-fyzickych-osob/sleva-na-manzela) · [§ 35ba odst. 3, § 35bb a § 35c odst. 10 ZDP](../sources/esbirka/sb-1992-586/2026-08-01.md)

@@ -22,6 +22,12 @@ pocitajici deklarace `law_rule` potrebuje aspon jednu citaci druhu `.rule`.
 namespace CzLaw.Zdp.Dpfo
 
 def quotes : List Quote := [
+  ⟨.rule, [``childrenBenefit], "sb-1992-586_2026-08-01", "norma/cast_3/par_35c/odst_10",
+    "již v kalendářním měsíci, ve kterém se dítě narodilo"⟩,
+  ⟨.rule, [``prorate, ``childrenBenefit], "sb-1992-586_2026-08-01", "norma/cast_3/par_35c/odst_10",
+    "ve výši 1/12 za každý kalendářní měsíc"⟩,
+  ⟨.rule, [``prorate, ``spouseCredit], "sb-1992-586_2026-08-01", "norma/cast_3/par_35ba/odst_3",
+    "ve výši jedné dvanáctiny za každý kalendářní měsíc, na jehož počátku byly podmínky pro uplatnění nároku na slevu na dani splněny"⟩,
   ⟨.rule, [``filingReason], "sb-1992-586_2026-08-01", "norma/cast_4/hlava_1/par_38g/odst_7",
     "jehož daň za toto zdaňovací období není rovna paušální dani"⟩,
   ⟨.rule, [``filingReason], "sb-1992-586_2026-08-01", "norma/cast_4/hlava_1/par_38g/odst_2",

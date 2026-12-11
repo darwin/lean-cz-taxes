@@ -132,6 +132,15 @@ inductive Invalidity where
 /-- Kladne poradi v domacnosti podle § 35c odst. 1. -/
 abbrev ChildOrder := { n : Nat // 0 < n }
 
+/-- Mesice naroku, leden ma index nula. Bez vyctu jde o cely rok. -/
+abbrev ClaimMonths := Option (List (Fin 12))
+
+/-- § 35ba odst. 3 a § 35c odst. 10: za kazdy mesic naroku prislusi jedna dvanactina. -/
+def prorate (amount : Int) (months : ClaimMonths) : Int :=
+  match months with
+  | none => amount
+  | some ms => amount / 12 * (ms.eraseDups.length : Int)
+
 /-- Dite, na ktere poplatnik uplatnuje danove zvyhodneni. -/
 structure Child where
   /-- Poradi ditete mezi vyzivovanymi detmi ve spolecne domacnosti (1 = prvni).
@@ -140,6 +149,7 @@ structure Child where
   order : ChildOrder
   /-- Diteti je priznan narok na prukaz ZTP/P (§ 35c odst. 7: dvojnasobek). -/
   ztpp : Bool := false
+  months : ClaimMonths := none
   deriving Repr
 
 /-- Deti v poradi 1, 2, 3, … podle seznamu priznaku ZTP/P (vsechny uplatnuje jeden poplatnik). -/
@@ -149,9 +159,8 @@ def kidsFrom (i : Nat) : List Bool → List Child
 
 def kids (ks : List Bool) : List Child := kidsFrom 0 ks
 
-/-- Udaje pro slevy a zvyhodneni (za cely rok; mesicni pomer § 35ba odst. 3 a
-§ 35c odst. 10 model zatim neresi). -/
--- MODEL: kazdy priznak potvrzuje cely rocni narok vcetne vztahu, bydliste a soubehu.
+/-- Udaje pro slevy a zvyhodneni podle § 35ba az 35c. -/
+-- MODEL: vztah, bydliste a splneni podminek v zadanych mesicich potvrzuje vstup.
 structure Personal where
   /-- Poplatnik zije ve spolecne domacnosti s manzelem a ditetem do 3 let
   (§ 35bb odst. 2 pism. a). -/
@@ -159,6 +168,7 @@ structure Personal where
   /-- Vlastni prijem manzela za rok (§ 35bb odst. 2 pism. b, odst. 4). -/
   spouseIncome : Int := 0
   spouseZtpp : Bool := false
+  spouseMonths : ClaimMonths := none
   invalidity : Invalidity := .none
   ztpp : Bool := false
   /-- Deti, na ktere poplatnik uplatnuje zvyhodneni. -/
@@ -321,7 +331,7 @@ def tax16 (p : Params) (b : Int) : Int :=
 /-- § 35bb odst. 1 a 2: narok a vyse slevy na manzela. -/
 def spouseCredit (x : Personal) : Int :=
   if x.spouseWithToddler ∧ x.spouseIncome ≤ spouseIncomeLimit then
-    (if x.spouseZtpp then 2 * creditSpouse else creditSpouse)
+    prorate (if x.spouseZtpp then 2 * creditSpouse else creditSpouse) x.spouseMonths
   else 0
 
 /-- § 35ba odst. 1: soucet slev na dani. -/
@@ -341,7 +351,7 @@ def childAmount (c : Child) : Int :=
 /-- § 35c odst. 1 a 7: soucet naroku podle poradi a ZTP/P. -/
 def childrenBenefit : List Child → Int
   | [] => 0
-  | c :: cs => childAmount c + childrenBenefit cs
+  | c :: cs => prorate (childAmount c) c.months + childrenBenefit cs
 
 /-- § 35c odst. 1: celkove zvyhodneni poplatnika. -/
 def childBenefit (x : Personal) : Int := childrenBenefit x.children
@@ -431,7 +441,7 @@ structure TaxPayments where
 def TaxPayments.balance (a : TaxPayments) (annualNet : Int) : Int :=
   annualNet + a.bonuses - (a.withheld - a.refunded) - a.other
 
-attribute [law_rule] TaxPayments.balance
+attribute [law_rule] TaxPayments.balance prorate
 
 /-- Skutecne prijate a zaplacene penize za rok, pred modelovanou DPFO. -/
 structure CashFlow where

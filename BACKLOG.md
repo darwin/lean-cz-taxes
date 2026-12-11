@@ -4,7 +4,6 @@ V oddílu **Připraveno** jsou úkoly seřazené od nejvyšší priority. U kaž
 
 ## Připraveno
 
-1. [Nárok na rodinné slevy po jednotlivých měsících](backlog/backlog_rodinne_slevy_po_mesicich.md)
 1. [Přijaté peněžní dary podle dárce](backlog/backlog_prijate_penezni_dary.md)
 1. [Rozdělení příjmů a výdajů na spolupracujícího manžela](backlog/backlog_spolupracujici_manzel.md)
 1. [Uplatnění daňové ztráty v následujících letech](backlog/backlog_uplatneni_drivejsi_ztraty.md)

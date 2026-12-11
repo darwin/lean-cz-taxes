@@ -144,8 +144,22 @@ def parseInterest (d : InputObj) : Except String Deductions := do
     legacyInterest := legacy, legacyMonths := legacyMonths, householdMonths := household
     allocatedInterest := ← optionalAmount d "urokyPodilPoLimitu" }
 
-def parsePersonal (j : InputObj) : Except String Personal := do
-  let p ← j.object "osobni" ["manzelSDitetemDo3", "prijemManzela", "manzelZtpp",
+def claimMonths (object : InputObj) (key : String) (monthly : Bool) : Except String ClaimMonths := do
+  let some data := object.fields.get? key | return none
+  if monthly then throw s!"{object.path}.{key} patri pouze do rocniho prehledu naroku"
+  let .arr values := data | throw s!"{object.path}.{key} musi byt seznam mesicu"
+  let mut result := []
+  for value in values do
+    let some n := natValue value | throw s!"{object.path}.{key} musi obsahovat mesice 1 az 12"
+    if h : 0 < n ∧ n ≤ 12 then
+      let m : Fin 12 := ⟨n - 1, by omega⟩
+      if result.contains m then throw s!"{object.path}.{key}: mesic se opakuje"
+      result := m :: result
+    else throw s!"{object.path}.{key} musi obsahovat mesice 1 az 12"
+  return some result
+
+def parsePersonal (j : InputObj) (monthly : Bool := false) : Except String Personal := do
+  let p ← j.object "osobni" ["manzelSDitetemDo3", "prijemManzela", "manzelZtpp", "mesiceManzela",
     "invalidita", "ztpp", "deti"]
   let inv ← match p.field "invalidita" (.str "zadna") with
     | .str "zadna" => pure Invalidity.none
@@ -158,20 +172,22 @@ def parsePersonal (j : InputObj) : Except String Personal := do
     match v with
     | .bool b => pure ({ order := ⟨i + 1, by omega⟩, ztpp := b } : Child)
     | _ =>
-      let child ← inputObj path v ["poradi", "ztpp"]
+      let child ← inputObj path v ["poradi", "ztpp", "mesice"]
       let n ← num child "poradi"
       if h : 0 < n.toNat then
-        pure { order := ⟨n.toNat, h⟩, ztpp := ← flag child "ztpp" }
+        pure { order := ⟨n.toNat, h⟩, ztpp := ← flag child "ztpp", months := ← claimMonths child "mesice" monthly }
       else throw s!"{path}.poradi musi byt kladne cele cislo"
-  let mut seen : Std.TreeSet Nat := ∅
+  let mut seen : List (Nat × Fin 12) := []
   for (child, i) in children.zipIdx do
-    if seen.contains child.order.val then
-      throw s!"{p.path}.deti[{i}].poradi: poradi {child.order.val} je pouzito dvakrat"
-    seen := seen.insert child.order.val
+    for m in child.months.getD (List.finRange 12) do
+      if seen.contains (child.order.val, m) then
+        throw s!"{p.path}.deti[{i}].poradi: poradi {child.order.val} je pouzito dvakrat v mesici {m.val + 1}"
+      seen := (child.order.val, m) :: seen
   return {
       spouseWithToddler := (← flag p "manzelSDitetemDo3")
       spouseIncome := (← num p "prijemManzela")
       spouseZtpp := (← flag p "manzelZtpp")
+      spouseMonths := ← claimMonths p "mesiceManzela" monthly
       invalidity := inv
       ztpp := (← flag p "ztpp")
       children }
@@ -353,7 +369,7 @@ def parseWages (j : InputObj) : Except String (List MonthlyWage) := do
       throw s!"{a.path}.mesic musi byt jedinecny mesic 1 az 12"
     let gross ← requiredAmount a "hrubaMzda"
     let signed ← if (a.fields.get? "prohlaseni").isSome then flag a "prohlaseni" else pure true
-    wages := { month := m.toNat, gross, signed, slip := payslip p2026 gross signed (← parsePersonal a) } :: wages
+    wages := { month := m.toNat, gross, signed, slip := payslip p2026 gross signed (← parsePersonal a true) } :: wages
   return wages.reverse
 
 def parseAgreements (j : InputObj) : Except String (List AgreementMonth) := do
@@ -373,7 +389,7 @@ def parseAgreements (j : InputObj) : Except String (List AgreementMonth) := do
     let earnings ← pay.toList.mapM fun v => do
       let some n := natValue v | throw s!"{a.path}.odmeny musi byt v celych nezapornych Kc"
       pure (n : Int)
-    result := { payer, month, earnings, signed, personal := ← parsePersonal a } :: result
+    result := { payer, month, earnings, signed, personal := ← parsePersonal a true } :: result
   return result.reverse
 
 structure Variant where

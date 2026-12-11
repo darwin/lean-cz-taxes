@@ -49,8 +49,16 @@ theorem childrenBenefit_nonneg : ∀ (cs : List Child), 0 ≤ childrenBenefit cs
   | [] => by simp [childrenBenefit]
   | c :: cs => by
     have := childrenBenefit_nonneg cs
-    simp only [childrenBenefit, childAmount, childFirst, childSecond, childThird]
-    split <;> split <;> (try split) <;> omega
+    have amount : 0 ≤ childAmount c := by
+      simp only [childAmount, childFirst, childSecond, childThird]
+      split <;> split <;> (try split) <;> omega
+    have portion : 0 ≤ prorate (childAmount c) c.months := by
+      unfold prorate
+      split
+      · exact amount
+      · apply Int.mul_nonneg (by omega) (by omega)
+    simp only [childrenBenefit]
+    omega
 
 theorem childBenefit_nonneg (x : Personal) : 0 ≤ childBenefit x :=
   childrenBenefit_nonneg x.children
