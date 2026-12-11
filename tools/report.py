@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""Sestavi z dokladu slovni srovnani variant: poradi, rozdily, rozdilna pravidla, podminky, vyklady a hranice."""
+
+import argparse
+from decimal import Decimal
+from html import escape
+import json
+from pathlib import Path
+import sys
+
+from model_cli import read_scenarios, run_model
+from reserves import amount, reserves
+
+LABELS = {"danPoBonusu": "daň po bonusu", "zdravotni": "zdravotní pojistné", "duchodove": "důchodové pojistné",
+          "obzp": "pojistné OBZP", "odvody": "odvody", "tokPoOdvodech": "čistý tok"}
+KINDS = {"strop": "strop", "mez": "mez", "prah": "práh"}
+# Kolik nejblizsich hranic zprava u varianty uvede.
+NEAREST = 3
+
+
+def money(value):
+    return "neuvedeno" if value is None else amount(value) + " Kč"
+
+
+def citation(quote):
+    return f"{quote['ustanoveni']} ({quote['zneni']}): „{quote['text']}“"
+
+
+def sections(receipt, limits):
+    """Zprava jako seznam oddilu. Kazdy oddil ma nadpis a odstavce nebo odrazky slozene jen z udaju dokladu."""
+    variants = receipt["varianty"]
+    by_flow = sorted((v for v in variants if v["castky"]["tokPoOdvodech"] is not None),
+                     key=lambda v: -v["castky"]["tokPoOdvodech"])
+    without_flow = sorted((v for v in variants if v["castky"]["tokPoOdvodech"] is None), key=lambda v: v["castky"]["odvody"])
+    result = []
+    order = [f"{v['nazev']}: čistý tok {money(v['castky']['tokPoOdvodech'])}, odvody {money(v['castky']['odvody'])}"
+             for v in by_flow]
+    result.append(("Pořadí podle čistého toku", order or ["Žádná varianta nezadává peněžní tok."], bool(by_flow)))
+    if without_flow:
+        result.append(("Varianty bez peněžního toku podle odvodů",
+                       [f"{v['nazev']}: odvody {money(v['castky']['odvody'])}" for v in without_flow], True))
+    parts = [f"{v['nazev']}: " + ", ".join(f"{LABELS[k]} {money(v['castky'][k])}" for k in LABELS
+                                          if k not in ("odvody", "tokPoOdvodech") and v["castky"][k] is not None)
+             for v in variants]
+    result.append(("Složení odvodů", parts, False))
+    based = [v for v in variants if "zaklad" in v]
+    if based:
+        result.append(("Rozdíly proti základu", [
+            f"{v['nazev']} proti variantě {v['zaklad']}: odvody {money(v['rozdilProtiZakladu']['odvody'])}, "
+            f"čistý tok {money(v['rozdilProtiZakladu']['tokPoOdvodech'])}" for v in based], False))
+    shared = set.intersection(*(set(v["deklarace"]) for v in variants))
+    differing = []
+    for name in sorted({name for v in variants for name in v["deklarace"]} - shared):
+        users = ", ".join(v["nazev"] for v in variants if name in v["deklarace"])
+        rules = [q for q in receipt["pravidla"][name] if q["druh"] == "rule"]
+        if rules:
+            differing.append(f"`{name}` ({users}): {citation(rules[0])}")
+    if len(variants) > 1:
+        result.append(("Pravidla, která nepoužily všechny varianty", differing or ["Všechny varianty použily stejná pravidla."], False))
+    conditions = []
+    for name in sorted({name for v in variants for name in v["deklarace"]}):
+        users = ", ".join(v["nazev"] for v in variants if name in v["deklarace"])
+        conditions += [f"`{name}` ({users}): {citation(q)}" for q in receipt["pravidla"][name] if q["druh"] == "input"]
+    result.append(("Podmínky převzaté ze vstupu", conditions or ["Doklad neuvádí žádnou podmínku převzatou ze vstupu."], False))
+    notes = []
+    for key in sorted(receipt["vyklady"]):
+        users = ", ".join(v["nazev"] for v in variants if key in v["vyklady"])
+        notes.append(f"`{key}` ({users}): {receipt['vyklady'][key]['text']}")
+    result.append(("Použité výklady", notes or ["Doklad neuvádí žádný výklad."], False))
+    near = []
+    for person in limits:
+        rows = sorted(person["hranice"], key=lambda b: (abs(b["rezerva"]), b["id"]))[:NEAREST]
+        for b in rows:
+            text = (f"{person['nazev']}: {KINDS[b['druh']]} `{b['id']}` {money(b['mez'])} podle {b['ustanoveni']}, "
+                    f"hodnota {money(b['hodnota'])}, rezerva {money(b['rezerva'])}")
+            if "rozdil" in b:
+                text += (f"; mezi {money(b['pred'])} a {money(b['po'])} v poli `{b['menenePole']}` se odvody změní o "
+                         f"{money(b['rozdil']['odvody'])} a čistý tok o {money(b['rozdil']['tokPoOdvodech'])}")
+            near.append(text + f" (`{b['deklarace']}`)")
+    result.append(("Nejbližší hranice", near or ["Model u variant neměří žádnou hranici."], False))
+    return result
+
+
+def markdown(year, parts):
+    lines = [f"# Srovnání variant za rok {year}", ""]
+    for title, items, numbered in parts:
+        lines += [f"## {title}", ""]
+        lines += [(f"{i}. " if numbered else "- ") + item for i, item in enumerate(items, 1)]
+        lines.append("")
+    return "\n".join(lines)
+
+
+def html(year, parts):
+    def inline(text):
+        pieces = escape(text).split("`")
+        return "".join(f"<code>{piece}</code>" if i % 2 else piece for i, piece in enumerate(pieces))
+    body = [f"<h1>Srovnání variant za rok {year}</h1>"]
+    for title, items, numbered in parts:
+        tag = "ol" if numbered else "ul"
+        body += [f"<h2>{escape(title)}</h2>", f"<{tag}>"] + [f"<li>{inline(item)}</li>" for item in items] + [f"</{tag}>"]
+    return ("<!DOCTYPE html>\n<html lang=\"cs\">\n<head>\n<meta charset=\"utf-8\">\n"
+            f"<title>Srovnání variant za rok {year}</title>\n</head>\n<body>\n" + "\n".join(body) + "\n</body>\n</html>\n")
+
+
+def build(source):
+    """Doklad, hranice se zmenou za nimi a oddily zpravy pro zadany soubor variant."""
+    expanded = read_scenarios(source)
+    year = expanded.get("rok", 2026)
+    # Doklad se pocita z puvodniho zapisu, aby znal zaklad odvozenych variant.
+    receipt = run_model(json.loads(source.read_text(encoding="utf-8-sig"), parse_float=Decimal), "--json")
+    limits = [person for scenario in expanded["varianty"] for person in reserves(year, scenario)]
+    return receipt, limits, sections(receipt, limits)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("soubor", type=Path)
+    parser.add_argument("--html", action="store_true", help="HTML místo Markdownu")
+    args = parser.parse_args()
+    receipt, _, parts = build(args.soubor)
+    print((html if args.html else markdown)(receipt["rok"], parts), end="")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (ValueError, KeyError, OSError, IndexError, TypeError, ArithmeticError) as error:
+        sys.exit(f"Zprávu nelze sestavit: {error}")

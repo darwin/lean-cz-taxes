@@ -220,6 +220,18 @@ Kořenový seznam `pruseciky` uvádí hodnoty, od kterých se pořadí dvou vari
 
 Změnu stavu každé hranice, kterou model u varianty měří, dohledá průchod na korunu při jakémkoli kroku. Ostatní skoky a změny sazby hledá podle odchylky od přímky mezi body kroku. Odchylku do 40 Kč neodliší od schodů, které do odvodů vnáší zaokrouhlení základu daně na stovky. Bod, ve kterém se mění jen sazba, proto zúží jen na okolí zlomu a mezi dva sousední úseky může vložit krátký přechodový úsek.
 
+## Zpráva o variantách
+
+`python3 tools/report.py vstup.json` sestaví z dokladu srovnání variant v Markdownu, s přepínačem `--html` jako samostatnou stránku. Zpráva uvádí:
+
+- pořadí variant podle čistého toku a varianty bez toku podle odvodů,
+- složení odvodů a rozdíly proti základu, které spočítal model,
+- pravidla, která nepoužily všechny varianty, s citací a zněním,
+- podmínky převzaté ze vstupu a použité výklady,
+- tři nejbližší hranice každé varianty se změnou odvodů a toku za hranicí.
+
+Text je šablona nad daty. Každé číslo zprávy stojí v dokladu nebo v přepočtu hranic z `tools/reserves.py` a dva běhy nad stejným vstupem dají stejný soubor. Zpráva nad skutečnými částkami patří mimo repozitář.
+
 ## Výplata ze s.r.o. a samostatný základ DPFO
 
 `lake exe dpfo sro <soubor.json>` přijme například `{"rok":2026,"zisk":1000000,"mesicu":12}`. Příkaz najde nejvyšší rovnoměrnou měsíční mzdu, na kterou firma má včetně svých odvodů. Volitelná `mesicniMzda` určí částku přímo. Výstup uvádí u každé varianty hrubé mzdy, obě části pojistného, daň firmy, hrubou dividendu, srážku, roční osobní daň po bonusu a čistou částku. Kladné `rozdilCisteho` znamená, že mzda s dividendou ze zbytku zisku vynese více. Objekt `osobni` má stejný formát jako v ročním přiznání. [Předpoklady srovnání](hranice-modelu.md#mzda-a-dividenda-jednočlenné-sro)

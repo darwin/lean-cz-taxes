@@ -52,7 +52,7 @@ class Series:
             if len(assessed) != len(variants):
                 raise ValueError("Průchod nepodporuje varianty, které se rozpadají na více poplatníků")
             if self.names is None:
-                self.names = [v["nazev"] for v in run_model({"rok": self.year, "varianty": self.scenarios})["varianty"]]
+                self.names = [v["nazev"] for v in assessed[:len(self.scenarios)]]
             width = len(self.scenarios)
             for j, x in enumerate(chunk):
                 row = []
@@ -83,23 +83,22 @@ def crossing(series, variant, boundary, limit=10 ** 10):
         return None
     up = state != (boundary["druh"] == "prah")
     step = max(1, abs(int(boundary["rezerva"])))
-    lo = hi = start
-    while True:
-        if up:
-            hi = lo + step
-            if hi > limit:
-                return None
-            if met(hi) != state:
-                break
-            lo = hi
-        else:
-            if hi == 0:
-                return None
-            lo = max(0, hi - step)
-            if met(lo) != state:
-                break
-            hi = lo
+    # Cely zdvojovany vejir spocita jedno volani modelu.
+    offsets, total = [], 0
+    while total < limit:
+        total += step
+        offsets.append(total)
         step *= 2
+    ladder = [start + o for o in offsets if start + o <= limit] if up else sorted({max(0, start - o) for o in offsets}, reverse=True)
+    series.load(ladder)
+    lo = hi = start
+    for x in ladder:
+        if met(x) != state:
+            lo, hi = (lo, x) if up else (x, hi)
+            break
+        lo, hi = (x, x) if up else (x, x)
+    else:
+        return None
     while hi - lo > 1:
         # Jedno volani modelu spocita cely vejir bodu, takze hledani skonci po nekolika volanich.
         inner = sorted({lo + (hi - lo) * k // 64 for k in range(1, 64)} - {lo, hi})

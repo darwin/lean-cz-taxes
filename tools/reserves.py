@@ -15,13 +15,14 @@ def reserves(year, scenario, cash="auto"):
     """Hranice kazdeho poplatnika varianty. Zmenu za hranici dohleda po korune v prvnim poli, ktere velicinu meni."""
     assessed = run_model({"rok": year, "varianty": [scenario]})["varianty"]
     result = []
+    searched = {}
     for person in assessed:
         rows = []
         for boundary in person["hranice"]:
             row = dict(boundary)
             if len(assessed) == 1 and boundary["pole"]:
                 path = boundary["pole"][0]
-                series = Series(year, [scenario], path, cash)
+                series = searched.setdefault(path, Series(year, [scenario], path, cash))
                 found = crossing(series, 0, boundary)
                 if found:
                     before, after = found

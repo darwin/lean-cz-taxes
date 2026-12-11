@@ -5,6 +5,7 @@ from datetime import date
 from decimal import Decimal
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -364,6 +365,41 @@ class CommandLineTests(unittest.TestCase):
         table = self.tool("income_profile.py", self.input, "--varianta", "3", "--pole", "zamestnani", "--do", "3000000", "--csv")
         self.assertEqual(table.splitlines()[0], "varianta,od,do,odvodyOd,odvodyDo,tokOd,tokDo,skok,sazba")
         self.assertIn("zamestnanec,206999,207000,0,210,206999,206790,ano,", table)
+
+    def test_report_from_receipt(self):
+        """Zprava je sablona nad dokladem: kazde cislo v ni stoji v dokladu nebo v prepoctu hranic."""
+        sys.path.insert(0, str(ROOT / "tools"))
+        self.addCleanup(sys.path.remove, str(ROOT / "tools"))
+        import report
+        source = EXAMPLES / "varianty.json"
+        receipt, limits, parts = report.build(source)
+        text = report.markdown(receipt["rok"], parts)
+        self.assertEqual(text, report.markdown(receipt["rok"], report.sections(receipt, limits)))
+        flow = text.split("## Pořadí podle čistého toku", 1)[1].split("## ", 1)[0]
+        ranked = [line.split(": ")[0].split(". ", 1)[1] for line in flow.strip().splitlines()]
+        self.assertEqual([name for name in ranked if name.startswith("OSVC pausal") or name == "OSVC skutecne"],
+                         ["OSVC pausalni dan", "OSVC skutecne", "OSVC pausal"])
+        for cash in ("390 072", "335 876", "303 980"):
+            self.assertIn(f"čistý tok {cash} Kč", flow)
+        self.assertIn("- CP 100 001: mez `cennePapiry` 100 000 Kč podle § 4 odst. 1 písm. t), hodnota 100 001 Kč, rezerva -1 Kč; "
+                      "mezi 100 000 Kč a 100 001 Kč v poli `ostatni.cpPrijmy` se odvody změní o 7 500 Kč a čistý tok o -7 499 Kč "
+                      "(`CzLaw.Zdp.Dpfo.securitiesExemptLimit`)", text)
+        self.assertIn("`CzLaw.Zdp.Dpfo.securitiesExemptLimit` (CP 100 000, CP 100 001): § 4 odst. 1 písm. t (sb-1992-586_2026-08-01)", text)
+        self.assertIn("`flat-expenses.precision` (OSVC pausal", text)
+
+        def numbers(value):
+            return set(re.findall(r"\d+", re.sub(r"(?<=\d) (?=\d)", "", value)))
+        evidence = numbers(json.dumps([receipt, limits], ensure_ascii=False))
+        body = re.sub(r"(?m)^\d+\. ", "", text)
+        self.assertEqual(numbers(body) - evidence, set())
+        self.assertIn("<li>OSVC pausalni dan: čistý tok 390 072 Kč, odvody 109 928 Kč</li>", report.html(receipt["rok"], parts))
+        derived = {"varianty": [{"nazev": "a", "zamestnani": 600000, "tok": {"prijato": 600000, "zaplaceno": 0}},
+                                {"nazev": "b", "zaklad": "a", "odpocty": {"sporeni": 48000}}]}
+        self.input.write_text(json.dumps(derived), encoding="utf-8")
+        first = self.tool("report.py", self.input)
+        self.assertIn("- b proti variantě a: odvody -7 200 Kč, čistý tok 7 200 Kč", first)
+        self.assertEqual(first, self.tool("report.py", self.input))
+        self.assertIn("<li>b proti variantě a: odvody -7 200 Kč, čistý tok 7 200 Kč</li>", self.tool("report.py", self.input, "--html"))
 
     def test_proposal_impacts_and_unaffected_profiles(self):
         def proposal(*args):

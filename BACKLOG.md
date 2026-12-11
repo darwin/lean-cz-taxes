@@ -14,7 +14,6 @@ V oddílu **Připraveno** jsou úkoly seřazené od nejvyšší priority. U kaž
 1. [Nejvýhodnější mzda společníka mezi nulou a celým ziskem](backlog/backlog_optimalni_mzda_sro.md)
 1. [OSVČ, nebo s.r.o.: čistý příjem ze stejného zisku](backlog/backlog_osvc_nebo_sro.md)
 1. [Kdo v domácnosti uplatní děti, úroky a spolupráci](backlog/backlog_rozdeleni_v_domacnosti.md)
-1. [Zpráva z dokladu: srovnání variant slovy](backlog/backlog_zprava_o_variantach.md)
 1. [Prodej akcií po jednotlivých nákupech: den osvobození a pořadí](backlog/backlog_prodej_akcii_po_nakupech.md)
 1. [Zápočet zahraniční daně u dividend](backlog/backlog_zapocet_zahranicni_dane.md)
 1. [Přechod ze skutečných výdajů na paušál nebo do paušální daně](backlog/backlog_zmena_zpusobu_vydaju.md)
