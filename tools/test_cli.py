@@ -401,6 +401,50 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(table.splitlines()[0], "varianta,od,do,odvodyOd,odvodyDo,tokOd,tokDo,skok,sazba")
         self.assertIn("zamestnanec,206999,207000,0,210,206999,206790,ano,", table)
 
+    def test_legal_form_comparison(self):
+        """Stejne podnikani jako OSVC a jako s.r.o.: radky se shodnou s rocnimi variantami a s prikazem sro."""
+        def compare(*args, **fields):
+            self.input.write_text(json.dumps(fields), encoding="utf-8")
+            return json.loads(self.tool("legal_form.py", self.input, "--json", *args))
+        trade = dict(rok=2026, prijmy=1500000, vydaje=1000000, cinnost="zivnost")
+        result = compare("--hranice-do", "4000000", "--krok", "500000", **trade)
+        rows = {r["forma"]: r for r in result["formy"]}
+        self.assertEqual([rows[name]["cistaCastka"] for name in (
+            "OSVČ výdajový paušál", "OSVČ skutečné výdaje", "OSVČ paušální režim, 1. pásmo",
+            "s.r.o. samá dividenda", "s.r.o. minimální mzda")], [303980, 335876, 390072, 335750, 322428])
+        self.assertEqual((result["nejlepsi"], result["ziskSro"]), ("OSVČ paušální režim, 1. pásmo", 500000))
+        self.assertGreaterEqual(rows["s.r.o. nejvýhodnější mzda"]["cistaCastka"], 322428)
+        self.input.write_text(json.dumps({"zisk": 500000, "mesicniMzda": 22400}))
+        company = json.loads(subprocess.check_output([DPFO, "sro", self.input], text=True))
+        self.assertEqual((company["dividenda"]["net"], company["mzdaAZbylaDividenda"]["net"]), (335750, 322428))
+        # Nad dva miliony prijmu pausalni rezim konci a kolem zisku dvou milionu zacne vyhravat s.r.o.
+        change, = result["hranice"]["zmeny"]
+        self.assertEqual((change["vyhravaPo"], change["prijmyPo"] - change["prijmyPred"]), ("s.r.o.", 1))
+        self.assertTrue(3030000 <= change["prijmyPo"] <= 3036000, change)
+        self.assertLessEqual(change["pred"]["sro"], change["pred"]["osvc"])
+        self.assertEqual(change["po"]["sro"] - change["po"]["osvc"], change["rozdilPo"])
+        self.assertTrue(0 < change["rozdilPo"] < 700, change)
+        # Stranu OSVC potvrdi rocni varianta se stejnymi prijmy.
+        income = change["prijmyPo"]
+        rows = self.table({"osvc": {"zivnost": income, "vydaje": "pausal"}, "tok": {"prijato": income, "zaplaceno": 1000000},
+                           "pojistne": {"zdravotniMinimumMesicu": 12, "duchodoveHlavniMesicu": 12}})
+        self.assertEqual(amount(rows["penezni tok po DPFO a pojistnem"][0]), change["po"]["osvc"])
+
+        result = compare(nakladySro=60000, zdravotniPojisteniJinak=False, **trade)
+        rows = {r["forma"]: r["cistaCastka"] for r in result["formy"]}
+        self.assertEqual((result["ziskSro"], rows["s.r.o. samá dividenda"], rows["OSVČ skutečné výdaje"]),
+                         (440000, 295460 - 36288, 335876))
+        result = compare(prijmy=300000, vydaje=400000, osobni={"deti": [False]})
+        self.assertFalse([r for r in result["formy"] if r["forma"].startswith("s.r.o.")])
+        text = self.tool("legal_form.py", self.input)
+        self.assertIn("Předpoklady srovnání:", text)
+        self.assertIn("zadržený zisk", text)
+        for fields, message in ((dict(trade, cinnost="obchod"), "cinnost musí být jedna z"),
+                                (dict(trade, zisk=1), "neznámé klíče: zisk"),
+                                (dict(rok=2026, prijmy=-1, vydaje=0), "prijmy musí být nezáporné")):
+            self.input.write_text(json.dumps(fields), encoding="utf-8")
+            self.assert_error(invoke(sys.executable, ROOT / "tools/legal_form.py", self.input), 1, message)
+
     def test_report_from_receipt(self):
         """Zprava je sablona nad dokladem: kazde cislo v ni stoji v dokladu nebo v prepoctu hranic."""
         sys.path.insert(0, str(ROOT / "tools"))

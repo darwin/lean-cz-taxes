@@ -1437,8 +1437,10 @@ def companyCommand (data : Json) : Except String String := do
   if months == 0 then throw "mesicu musi byt 1 az 12"
   let affordable := CzLaw.Zdp.Dppo.affordableWage p months profit.toNat
   let wage := (← optionalAmount j "mesicniMzda").getD affordable
-  if wage < p.minimumWage then throw "rozpocet nebo zadana mzda nedosahuje minimalni mzdy za plny mesic"
-  let pay := CzLaw.Zdp.Dppo.payroll p months wage
+  -- Vyslovne zadana nulova mzda znamena samou dividendu i ve mzdove vetvi.
+  let explicitZero := (j.fields.get? "mesicniMzda").isSome && wage == 0
+  if wage < p.minimumWage && !explicitZero then throw "rozpocet nebo zadana mzda nedosahuje minimalni mzdy za plny mesic"
+  let pay := if explicitZero then {} else CzLaw.Zdp.Dppo.payroll p months wage
   if profit < pay.cost then throw "mzda a odvody firmy prevysuji zisk"
   let person ← parsePersonal j
   let coveredFlag ← flag j "zdravotniPojisteniJinak"
@@ -1450,13 +1452,19 @@ def companyCommand (data : Json) : Except String String := do
     [("obzp", Json.mkObj [("dividenda", toJson (CzLaw.Zdp.Dppo.uncoveredPremium p 0)),
         ("mzdaAZbylaDividenda", toJson (CzLaw.Zdp.Dppo.uncoveredPremium p months))]),
      ("cistePoObzp", Json.mkObj [("dividenda", toJson (net 0)), ("mzdaAZbylaDividenda", toJson (net wage))])]
+  let coverage := if covered then coverage else coverage.map fun (key, value) =>
+    if key == "obzp" && explicitZero then (key, value.setObjVal! "mzdaAZbylaDividenda" (toJson (CzLaw.Zdp.Dppo.uncoveredPremium p 0)))
+    else (key, value)
   let search ← if !(← flag j "hledatMzdu") then pure [] else do
     let step := ((← optionalAmount j "krokMzdy").getD 1).toNat
     let lo := p.minimumWage.toNat
     if step = 0 then throw "$.krokMzdy musi byt kladny"
     if (affordable - lo) / step > 500000 then throw "$.krokMzdy: pruchod by presahl 500 000 mezd, zvolte vetsi krok"
-    let (best, bestNet) := CzLaw.Zdp.Dppo.bestWage p profit months person covered lo affordable step
-    let points := (wageBreakpoints p profit months person lo affordable).map fun (name, x) =>
+    -- Kdyz rozpocet nestaci ani na minimalni mzdu, zbyva sama dividenda.
+    let possible := lo ≤ affordable
+    let (best, bestNet) := if possible then CzLaw.Zdp.Dppo.bestWage p profit months person covered lo affordable step
+      else (0, net 0)
+    let points := (if possible then wageBreakpoints p profit months person lo affordable else []).map fun (name, x) =>
       Json.mkObj [("bod", toJson name), ("mesicniMzda", toJson x), ("cistaCastka", toJson (net x))]
     pure [("hledani", Json.mkObj [("od", toJson lo), ("do", toJson affordable), ("krok", toJson step),
       ("mesicniMzda", toJson best), ("cistaCastka", toJson bestNet), ("samaDividenda", toJson (net 0)),
@@ -1464,6 +1472,12 @@ def companyCommand (data : Json) : Except String String := do
   return (Json.mkObj ([("rok", toJson p.year), ("zisk", toJson profit), ("mesicu", toJson months),
     ("mesicniMzda", toJson wage), ("dividenda", toJson d), ("mzdaAZbylaDividenda", toJson w),
     ("rozdilCisteho", toJson (net wage - net 0))] ++ coverage ++ search)).compress
+
+/-- Seznam zadani vrati seznam vysledku v jednom volani. -/
+def companyBatch (data : Json) : Except String String :=
+  match data with
+  | .arr items => do return "[" ++ ",".intercalate (← items.toList.mapM companyCommand) ++ "]"
+  | _ => companyCommand data
 
 def readJsonFile (path : String) : IO (Except String Json) := do
   let read : IO String := do
@@ -1482,7 +1496,7 @@ def main (args : List String) : IO UInt32 := do
       ("veta", toJson (toString ``CzLaw.Zdp.PausalniRezim.trade_flat_cheaper_iff))]).compress
     return 0
   | ["sro", path] | ["dph", path] =>
-    match (← readJsonFile path) >>= (if args.head? == some "sro" then companyCommand else vatCommand) with
+    match (← readJsonFile path) >>= (if args.head? == some "sro" then companyBatch else vatCommand) with
     | .ok result => IO.println result; return 0
     | .error e => IO.eprintln s!"chyba: {e}"; return 1
   | "pausalni-zaloha" :: year :: band :: rest =>
