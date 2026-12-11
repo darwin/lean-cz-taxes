@@ -150,6 +150,10 @@ První dva příklady zachycují dar nad 30% stropem při mzdě 300 142 Kč. For
 v celých Kč tak, jak ho poplatník zapíše. S 90 043 Kč vyjde daň stejně jako v modelu, s 90 042 Kč o 15 Kč vyšší
 ([otázka 9](doc/otazky.md#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2)).
 
+### Porovnání s Lexifinou
+
+Příkaz `python3 -B tools/compare_lexifina.py ../lean-tax-models` porovná syntetické případy roku 2026 s českým modelem Lexifiny. U mzdy, OSVČ, paušálních pásem a prodejů akcií kontroluje odpovídající částky v obou programech. [Získání porovnávané revize, výsledky a příčiny rozdílů](doc/lexifina.md)
+
 ## Struktura
 
 | cesta | obsah |

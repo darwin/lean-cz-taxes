@@ -15,6 +15,8 @@ znění. Doprovodný projekt zpřístupňuje i výpočet kalkulačky Ministerstv
 [Rozsah modulu pro rok 2026](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/global/europe/cz/lean/CzGlobal/Y2026/SelfSocial.lean) ·
 [Kalkulačka MF pro rok 2025](https://github.com/lexifina/tax-calculator-search/blob/f9f7c9d3f7616e1d65da563315c7850f5b40b384/adapters/CZ_mf.py)
 
+Obě implementace jsme spustili i nad stejnými případy za rok 2026. U vedlejší živnosti může samotné zaokrouhlení výdajů změnit roční důchodové pojistné o 18 877 Kč. [Naměřené výsledky, rozsah a postup spuštění](lexifina.md)
+
 ### [lean-cz-law](https://github.com/thewulf7/lean-cz-law) — křížové odkazy v e-Sbírce
 
 Z e-Sbírky vytváří index paragrafů a jejich částí. U nálezu ukládá místo odkazu i cíl, který v indexu chybí.
