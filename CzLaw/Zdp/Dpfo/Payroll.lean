@@ -1,0 +1,47 @@
+import CzLaw.Zdp.Dpfo.Model
+
+namespace CzLaw.Zdp.Dpfo
+
+/-- § 38h odst. 1: nad 100 Kc se zaklad zaokrouhli na cele stokoruny nahoru. -/
+def monthlyRoundingUnit : Int := 100
+
+/-- § 38h odst. 2: hranice vyssi mesicni sazby v nasobcich prumerne mzdy. -/
+def monthlyRateMultiple : Int := 3
+
+/-- § 35d odst. 4: nejmensi vyplatitelny mesicni bonus. -/
+def monthlyBonusMinimum : Int := 50
+
+/-- § 38h odst. 1 az 3: zaloha pred slevami z bezne mesicni mzdy v celych Kc. -/
+def grossAdvance (p : Params) (wage : Int) : Int :=
+  let base := if wage ≤ monthlyRoundingUnit then wage else
+    ((wage + monthlyRoundingUnit - 1) / monthlyRoundingUnit) * monthlyRoundingUnit
+  let threshold := monthlyRateMultiple * p.averageWage
+  DanovyRad.Rounding.roundUpFromHalere (rateBasic * min base threshold + rateHigh * pos (base - threshold))
+
+structure Payslip where
+  advance : Int
+  bonus : Int
+  deriving Repr
+
+/-- § 35d odst. 1 az 4 a § 38h odst. 4 az 6: sleva na manzela se uplatni az za rok. -/
+-- MODEL: jeden platce a bezna mzda. Udaje personal potvrzuji narok pro dany mesic.
+def payslip (p : Params) (wage : Int) (signed : Bool) (personal : Personal) : Payslip :=
+  let gross := grossAdvance p wage
+  if !signed then ⟨gross, 0⟩ else
+    let after := pos (gross - (credits35ba personal - spouseCredit personal) / 12)
+    let benefit := childBenefit personal / 12
+    let raw := pos (benefit - after)
+    ⟨pos (after - benefit), if p.minimumWage / 2 ≤ wage ∧ monthlyBonusMinimum ≤ raw then raw else 0⟩
+
+attribute [law_rule] monthlyRoundingUnit monthlyRateMultiple monthlyBonusMinimum grossAdvance payslip
+
+/-- Dvanact stejnych mezd: meze rozdilu zaloh a rocni dane pred slevami pro rok 2026. -/
+theorem twelve_advances_2026 (w : Int) (h : 0 ≤ w) :
+    let diff := 12 * grossAdvance p2026 w - tax16 p2026 (roundDown100 (12 * w))
+    0 ≤ diff ∧ diff ≤ 312 := by
+  have hm : p2026.averageWage = 48967 := by decide +kernel
+  unfold grossAdvance tax16 roundDown100 DanovyRad.Rounding.roundUpFromHalere rateThreshold
+  simp only [monthlyRoundingUnit, monthlyRateMultiple, rateThresholdMultiple, hm, rateBasic, rateHigh, pos]
+  by_cases low : w ≤ 100 <;> simp only [low, ite_true, ite_false] <;> omega
+
+end CzLaw.Zdp.Dpfo

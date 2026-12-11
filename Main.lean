@@ -144,17 +144,7 @@ def parseInterest (d : InputObj) : Except String Deductions := do
     legacyInterest := legacy, legacyMonths := legacyMonths, householdMonths := household
     allocatedInterest := ← optionalAmount d "urokyPodilPoLimitu" }
 
-def parseTaxpayer (j : InputObj) : Except String Taxpayer := do
-  let o ← j.object "osvc" ["remeslo", "zivnost", "najemObchodni", "jine", "vydaje", "skutecneVydaje"]
-  let rj ← j.object "najem" ["prijmy", "vydaje", "skutecneVydaje"]
-  let x ← j.object "ostatni" ["cpPrijmy", "cpNaklady", "cpUhrn", "kryptoPrijmy", "kryptoNaklady", "kryptoUhrn",
-    "cpBezTestu", "cpNakladyBezTestu", "kryptoBezTestu", "kryptoNakladyBezTestu",
-    "prilezitostne", "prilezitostneNaklady"]
-  let d ← j.object "odpocty" ["dary", "uroky", "urokyMesicu", "urokyStare", "urokyStareMesicu",
-    "urokyDomacnostMesicu", "urokyPodilPoLimitu", "sporeni"]
-  let interest ← parseInterest d
-  let (mode, actualExpenses) ← expenses o
-  let (rentMode, rentExpenses) ← expenses rj
+def parsePersonal (j : InputObj) : Except String Personal := do
   let p ← j.object "osobni" ["manzelSDitetemDo3", "prijemManzela", "manzelZtpp",
     "invalidita", "ztpp", "deti"]
   let inv ← match p.field "invalidita" (.str "zadna") with
@@ -178,6 +168,25 @@ def parseTaxpayer (j : InputObj) : Except String Taxpayer := do
     if seen.contains child.order.val then
       throw s!"{p.path}.deti[{i}].poradi: poradi {child.order.val} je pouzito dvakrat"
     seen := seen.insert child.order.val
+  return {
+      spouseWithToddler := (← flag p "manzelSDitetemDo3")
+      spouseIncome := (← num p "prijemManzela")
+      spouseZtpp := (← flag p "manzelZtpp")
+      invalidity := inv
+      ztpp := (← flag p "ztpp")
+      children }
+
+def parseTaxpayer (j : InputObj) : Except String Taxpayer := do
+  let o ← j.object "osvc" ["remeslo", "zivnost", "najemObchodni", "jine", "vydaje", "skutecneVydaje"]
+  let rj ← j.object "najem" ["prijmy", "vydaje", "skutecneVydaje"]
+  let x ← j.object "ostatni" ["cpPrijmy", "cpNaklady", "cpUhrn", "kryptoPrijmy", "kryptoNaklady", "kryptoUhrn",
+    "cpBezTestu", "cpNakladyBezTestu", "kryptoBezTestu", "kryptoNakladyBezTestu",
+    "prilezitostne", "prilezitostneNaklady"]
+  let d ← j.object "odpocty" ["dary", "uroky", "urokyMesicu", "urokyStare", "urokyStareMesicu",
+    "urokyDomacnostMesicu", "urokyPodilPoLimitu", "sporeni"]
+  let interest ← parseInterest d
+  let (mode, actualExpenses) ← expenses o
+  let (rentMode, rentExpenses) ← expenses rj
   pure {
     withheld := ← flag j "vybranoSrazkou"
     employment := (← num j "zamestnani")
@@ -197,13 +206,7 @@ def parseTaxpayer (j : InputObj) : Except String Taxpayer := do
     deductions := { interest with
       gifts := (← num d "dary")
       retirement := (← num d "sporeni") }
-    personal := {
-      spouseWithToddler := (← flag p "manzelSDitetemDo3")
-      spouseIncome := (← num p "prijemManzela")
-      spouseZtpp := (← flag p "manzelZtpp")
-      invalidity := inv
-      ztpp := (← flag p "ztpp")
-      children := children } }
+    personal := ← parsePersonal j }
 
 /-- Castka s mezerami po tisicich. -/
 def fmt (i : Int) : String :=
@@ -332,6 +335,26 @@ def parseFlatRegime (j : InputObj) : Except String (Option FlatRegime) := do
     | throw s!"{o.path}.mesicu musi byt pocet mesicu 1 az 12"
   return some { chosen, months, notified, paid := ← parsePaidAdvances o }
 
+structure MonthlyWage where
+  month : Nat
+  gross : Int
+  slip : Payslip
+
+def parseWages (j : InputObj) : Except String (List MonthlyWage) := do
+  let some data := j.fields.get? "mzdyPoMesicich" | return []
+  if (j.fields.get? "zamestnani").isSome then throw s!"{j.path}: mzdyPoMesicich a zamestnani zadavaji stejnou mzdu"
+  let .arr entries := data | throw s!"{j.path}.mzdyPoMesicich musi byt seznam"
+  let mut wages := []
+  for (value, i) in entries.toList.zipIdx do
+    let a ← inputObj s!"{j.path}.mzdyPoMesicich[{i}]" value ["mesic", "hrubaMzda", "osobni", "prohlaseni"]
+    let m ← requiredAmount a "mesic"
+    if m < 1 || m > 12 || wages.any (fun (w : MonthlyWage) => w.month = m.toNat) then
+      throw s!"{a.path}.mesic musi byt jedinecny mesic 1 az 12"
+    let gross ← requiredAmount a "hrubaMzda"
+    let signed ← if (a.fields.get? "prohlaseni").isSome then flag a "prohlaseni" else pure true
+    wages := { month := m.toNat, gross, slip := payslip p2026 gross signed (← parsePersonal a) } :: wages
+  return wages.reverse
+
 structure Variant where
   name : String
   taxpayer : Taxpayer
@@ -339,6 +362,7 @@ structure Variant where
   premiums : Premiums
   flat : Option FlatRegime
   payments : Option TaxPayments
+  wages : List MonthlyWage
 
 structure Assessment where
   variant : Variant
@@ -471,6 +495,8 @@ Varianta bez udaje ma v takovem radku pomlcku. Penezni tok po pojistnem odecita 
 o ktera varianta zada. Je-li dan varianty rovna pausalni dani, maji radky bezne DPFO pomlcku
 a penezni tok odecita pausalni dan a pausalni pojistna. -/
 def table (vs : List Assessment) : String := Id.run do
+  let months := (List.range' 1 12).filter fun m => vs.any fun a => a.variant.wages.any (·.month == m)
+  let wageLabels := months.flatMap fun m => [s!"mzda {m}: zaloha po slevach", s!"mzda {m}: bonus na dite"]
   let showFlow := vs.any (·.variant.flow.isSome)
   let showHealth := vs.any (·.health.isSome)
   let showPension := vs.any (·.pension.isSome)
@@ -485,7 +511,8 @@ def table (vs : List Assessment) : String := Id.run do
     let cost ← (← r.flat).costIfPaidInFull f.chosen
     return flow.receipts - flow.payments - cost
   let showPaidCash := vs.any fun r => (paidCash r).isSome
-  let labels := ["Varianta"] ++ rows.map Prod.fst ++ ["doplatek/preplatek DPFO (r. 91)"]
+  let labels := ["Varianta"] ++ rows.map Prod.fst ++ ["doplatek/preplatek DPFO (r. 91)"] ++ wageLabels
+    ++ (if months.isEmpty then [] else ["mzdy: uhrn zaloh", "mzdy: uhrn bonusu"])
     ++ (if showHealth then healthMonthsLabel :: healthRows.map Prod.fst else [])
     ++ (if showPension then pensionFields.map Prod.fst else [])
     ++ (if showStart then ["duchodove: zprosteni zaloh za zahajeni § 14/9"] else [])
@@ -525,7 +552,12 @@ def table (vs : List Assessment) : String := Id.run do
     let flow := if showFlow then [(afterTax.map fmt).getD "-"] else []
     let net := if !showNet then [] else
       [if premiums.isEmpty then "-" else (afterTax.map fun n => fmt (n - premiums.sum)).getD "-"]
-    let cells := [s!"{i + 1}. {v.name}"] ++ values ++ [(r.taxBalance.map fmt).getD "-"] ++ health ++ pension ++ exemption ++ flat ++ balances ++ flow ++ net
+    let wageCells := months.flatMap fun m => match v.wages.find? (·.month == m) with
+      | some w => [fmt w.slip.advance, fmt w.slip.bonus]
+      | none => ["-", "-"]
+    let wageTotals := if months.isEmpty then [] else if v.wages.isEmpty then ["-", "-"]
+      else [fmt (v.wages.map (·.slip.advance)).sum, fmt (v.wages.map (·.slip.bonus)).sum]
+    let cells := [s!"{i + 1}. {v.name}"] ++ values ++ [(r.taxBalance.map fmt).getD "-"] ++ wageCells ++ wageTotals ++ health ++ pension ++ exemption ++ flat ++ balances ++ flow ++ net
       ++ (if showPaidCash then [((paidCash r).map fmt).getD "-"] else [])
     let padded := cells.map (padL (width cells))
     lines := List.zipWith (fun line cell => line ++ " | " ++ cell) lines padded
@@ -538,7 +570,7 @@ def parseVariants (value : Json) : Except String (List Variant) := do
   let some (.arr vs) := root.fields.get? "varianty" | throw "$.varianty musi byt seznam"
   if vs.isEmpty then throw "$.varianty musi obsahovat alespon jednu variantu"
   vs.toList.zipIdx.mapM fun (value, i) => do
-    let j ← inputObj s!"$.varianty[{i}]" value ["nazev", "tok", "zamestnani", "vybranoSrazkou", "osvc", "kapital", "najem", "ostatni", "odpocty", "osobni", "pojistne", "pausalniRezim", "platbyDane"]
+    let j ← inputObj s!"$.varianty[{i}]" value ["nazev", "tok", "zamestnani", "vybranoSrazkou", "osvc", "kapital", "najem", "ostatni", "odpocty", "osobni", "pojistne", "pausalniRezim", "platbyDane", "mzdyPoMesicich"]
     let .str name := j.field "nazev" (.str s!"varianta {i + 1}")
       | throw s!"{j.path}.nazev musi byt text"
     if name.trimAscii.isEmpty || name.toList.any (fun c =>
@@ -557,7 +589,10 @@ def parseVariants (value : Json) : Except String (List Variant) := do
       let _ ← requiredAmount a "srazeneZalohy"
       some <$> parseTaxPayments a
     else pure none
-    return { name, taxpayer := ← parseTaxpayer j, flow, premiums := ← parsePremiums j, flat, payments }
+    let wages ← parseWages j
+    let t ← parseTaxpayer j
+    let taxpayer := { t with employment := t.employment + (wages.map (·.gross)).sum }
+    return { name, taxpayer, flow, premiums := ← parsePremiums j, flat, payments, wages }
 
 def main (args : List String) : IO UInt32 := do
   match args with

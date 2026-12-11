@@ -1,4 +1,5 @@
 import CzLaw.Zdp.Dpfo.Model
+import CzLaw.Zdp.Dpfo.Payroll
 import CzLaw.Quote
 
 /-!
@@ -19,6 +20,20 @@ pocitajici deklarace `law_rule` potrebuje aspon jednu citaci druhu `.rule`.
 namespace CzLaw.Zdp.Dpfo
 
 def quotes : List Quote := [
+  ⟨.rule, [``payslip], "sb-1992-586_2026-08-01", "norma/cast_3/par_35d/odst_4",
+    "alespoň výše poloviny minimální mzdy, zaokrouhlené na celé koruny dolů"⟩,
+  ⟨.rule, [``payslip, ``monthlyBonusMinimum], "sb-1992-586_2026-08-01", "norma/cast_3/par_35d/odst_4",
+    "Měsíční daňový bonus lze vyplatit, pokud jeho výše činí alespoň 50 Kč."⟩,
+  ⟨.rule, [``payslip], "sb-1992-586_2026-08-01", "norma/cast_3/par_35d/odst_2",
+    "o částku ve výši odpovídající jedné dvanáctině částky stanovené v § 35ba odst. 1 písm. a), c) až e)"⟩,
+  ⟨.rule, [``payslip], "sb-1992-586_2026-08-01", "norma/cast_4/hlava_2/par_38h/odst_5",
+    "se při výpočtu zálohy nepřihlédne k měsíční slevě na dani podle § 35ba a k měsíčnímu daňovému zvýhodnění"⟩,
+  ⟨.rule, [``grossAdvance], "sb-1992-586_2026-08-01", "norma/cast_4/hlava_2/par_38h/odst_3",
+    "zaokrouhlují na celé koruny nahoru"⟩,
+  ⟨.rule, [``grossAdvance, ``monthlyRateMultiple], "sb-1992-586_2026-08-01", "norma/cast_4/hlava_2/par_38h/odst_2",
+    "do 3násobku průměrné mzdy"⟩,
+  ⟨.rule, [``grossAdvance, ``monthlyRoundingUnit], "sb-1992-586_2026-08-01", "norma/cast_4/hlava_2/par_38h/odst_1",
+    "Základ pro výpočet zálohy do 100 Kč se zaokrouhlí na celé koruny nahoru a nad 100 Kč na celé stokoruny nahoru."⟩,
   ⟨.rule, [``TaxPayments.balance], "sb-1992-586_2026-08-01", "norma/cast_4/hlava_2/par_38ch/odst_5",
     "plátce daně vrátí jako přeplatek z ročního zúčtování záloh kladný rozdíl"⟩,
   ⟨.rule, [``TaxPayments.balance], "sb-1992-586_2026-08-01", "norma/cast_3/par_35c/odst_12",

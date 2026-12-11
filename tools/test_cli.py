@@ -516,6 +516,16 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(rows["vyporadani: doplatek/preplatek zdravotni"], ["-", "-", "36 258", "39 664", "-"])
         self.assertEqual(rows["penezni tok po DPFO a pojistnem"][1:4], ["109 940"] * 3)
 
+    def test_monthly_wages(self):
+        def month(m, wage, children=None):
+            return {"mesic": m, "hrubaMzda": wage, "osobni": {"deti": children or []}}
+        rows = self.table({"mzdyPoMesicich": [month(m, 30001) for m in range(1, 13)]},
+                          {"mzdyPoMesicich": [month(1, 11199, [False]), month(2, 11200, [False])]})
+        self.assertEqual(rows["mzda 1: zaloha po slevach"][0], "1 945")
+        self.assertEqual(rows["mzdy: uhrn zaloh"][0], "23 340")
+        self.assertEqual(rows["predepsana dan § 38b"][0], "23 160")
+        self.assertEqual([rows[f"mzda {m}: bonus na dite"][1] for m in (1, 2)], ["0", "1 267"])
+
     def test_ordinary_tax_balance(self):
         wage = {"zamestnani": 600000}
         def paid(amount, refund=0):
