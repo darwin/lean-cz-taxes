@@ -1,11 +1,16 @@
 # lean-czech-law
 
-České právo jako formální model v [Lean 4](https://lean-lang.org). První předpis: daň z příjmů fyzických osob
-(zákon č. 586/1992 Sb.). Na její dílčí základ § 7 navazuje roční zdravotní pojistné OSVČ (zákon č. 592/1992 Sb.)
-a roční důchodové pojistné OSVČ (zákon č. 589/1992 Sb.). Třetí možností zdanění OSVČ je paušální režim
-s paušální daní a pojistným podle pásma.
-Výpočet daně a pojistného za rok je spustitelná funkce, vlastnosti zákona jsou věty ověřené jádrem Leanu a každá
-částka v modelu má doslovnou citaci ustanovení. Skript ověří citaci proti otevřeným datům
+**Počítáme české daně v [Leanu 4](https://lean-lang.org).** Pro stejné příjmy a výdaje lze porovnat, kolik OSVČ
+zbude po dani a pojistném při uplatnění skutečných výdajů, při využití výdajového paušálu a v paušálním režimu.
+
+Český sesterský projekt **[thewulf7/lean-cz-law](https://github.com/thewulf7/lean-cz-law)** hledá v předpisech
+z e-Sbírky například odkazy na chybějící odstavce nebo duplicitní číslování. Jeho nálezy zveřejňuje
+**[Žurnálka](https://zurnalka.cz/)**.
+
+Náš model pro rok 2026 převádí pravidla daně z příjmů fyzických osob (zákon č. 586/1992 Sb.) na spustitelný
+výpočet. U OSVČ na dílčí základ podle § 7 navazuje výpočet zdravotního pojistného (zákon č. 592/1992 Sb.)
+a důchodového pojistného (zákon č. 589/1992 Sb.). Vlastnosti výpočtu ověřuje jádro Leanu a každá částka
+převzatá ze zákona má doslovnou citaci ustanovení. Skript ověří citaci proti otevřeným datům
 [e-Sbírky](https://opendata.eselpoint.cz/) a hodnotu částky proti citaci.
 
 Plánovaná rozšíření a jejich pořadí uvádí [backlog](BACKLOG.md).
