@@ -102,15 +102,32 @@ Samostatně lze spustit srovnání s 804 mzdovými scénáři OECD.
 
 ### Hromadné srovnání mezd s OECD
 
-CSV obsahuje 1 608 pozorování za Česko v korunách. Každou hrubou mzdu (`GWE`) lze spojit s daní ústřední vlády (`IT_CG`) podle domácnosti a úrovně výdělku. Jde o čtyři skupiny s jedním výdělkem, jednotlivce a páry, vždy bez dětí nebo se dvěma dětmi. Každá skupina má 201 bodů od 50 do 250 % průměrné mzdy OECD po jednom procentním bodě. V české kapitole je nejmladšímu dítěti šest let. Všechny mzdy této řady leží pod hranicí vyšší sazby. [CSV se všemi vstupy a výsledky](https://sdmx.oecd.org/public/rest/v1/data/OECD.CTP.TPS,DSD_TAX_WAGES_DECOMP@DF_TW_DECOMP,2.1/CZE.GWE+IT_CG.XDC....A?startPeriod=2025&endPeriod=2025&format=csvfilewithlabels) · [Parametry a rovnice pro Česko](https://www.oecd.org/en/publications/taxing-wages-2026_3a5169ef-en/full-report/czechia_f8f85811.html)
+Rozklad mezd OECD obsahuje za Česko 804 bodů v korunách. Jde o čtyři skupiny s jedním výdělkem, jednotlivce a páry, vždy bez dětí nebo se dvěma dětmi. Každá skupina má 201 bodů od 50 do 250 % průměrné mzdy OECD po jednom procentním bodě. Ke každé hrubé mzdě (`GWE`) uvádí daň ústřední vlády (`IT_CG`), pojistné zaměstnance (`EESSC`) a zaměstnavatele (`ERSSC`), čistou mzdu (`NWE`), náklad práce (`LC`) a dávky (`CB`). V české kapitole je nejmladšímu dítěti šest let. Všechny mzdy této řady leží pod hranicí vyšší sazby. [CSV se všemi vstupy a výsledky](https://sdmx.oecd.org/public/rest/v1/data/OECD.CTP.TPS,DSD_TAX_WAGES_DECOMP@DF_TW_DECOMP,2.1/CZE..XDC....A?startPeriod=2025&endPeriod=2025&format=csvfilewithlabels) · [Parametry a rovnice pro Česko](https://www.oecd.org/en/publications/taxing-wages-2026_3a5169ef-en/full-report/czechia_f8f85811.html)
 
-Stažené CSV lze porovnat s veřejným CLI.
+Tabulky domácností OECD přidávají osm domácností, z toho tři páry se dvěma výdělky: 100 % a 67 % průměrné mzdy bez dětí a se dvěma dětmi a dvakrát 100 % se dvěma dětmi. [CSV domácností](https://sdmx.oecd.org/public/rest/data/OECD.CTP.TPS,DSD_TAX_WAGES_COU@DF_TW_COU,/CZE.........?startPeriod=2025&dimensionAtObservation=AllDimensions&format=csvfilewithlabels)
+
+Stažená CSV lze porovnat s veřejným CLI.
 
 ```bash
-python3 tools/compare_oecd.py /cesta/k/taxing-wages-2025.csv
+python3 tools/compare_oecd.py /cesta/k/rozklad-mezd-2025.csv --domacnosti /cesta/k/domacnosti.csv
 ```
 
-Porovnává se daň po slevách snížená o roční bonus na dítě, před rozhodnutím o předepsání malé daně podle § 38b. OECD vykazuje odvedenou daň se záporným znaménkem. Skript převede hrubou mzdu na celé koruny dolů. Model dále zaokrouhlí základ podle § 16 na stovky dolů. Při 15% sazbě tomu odpovídá rozdíl od nuly do necelých 15 Kč. Ve všech 804 případech se výsledek do tohoto rozsahu vešel. Největší rozdíl po zaokrouhlení na haléře byl 14,82 Kč. Například u jednotlivce bez dětí na 100 % průměrné mzdy vychází v OECD daň 56 871,55 Kč a v modelu 56 865 Kč. [Porovnávací skript](../tools/compare_oecd.py)
+**Daň.** Porovnává se daň po slevách snížená o roční bonus na dítě, před rozhodnutím o předepsání malé daně podle § 38b. OECD vykazuje odvedenou daň se záporným znaménkem. Skript převede hrubou mzdu na celé koruny dolů. Model dále zaokrouhlí základ podle § 16 na stovky dolů. Při 15% sazbě tomu odpovídá rozdíl od nuly do necelých 15 Kč. Ve všech 804 případech se výsledek do tohoto rozsahu vešel. Největší rozdíl po zaokrouhlení na haléře byl 14,82 Kč. Například u jednotlivce bez dětí na 100 % průměrné mzdy vychází v OECD daň 56 871,55 Kč a v modelu 56 865 Kč.
+
+**Pojistné, čistá mzda a náklad práce.** OECD počítá pojistné z roční mzdy a nezaokrouhluje. Skript rozdělí roční mzdu na dvanáct stejných měsíčních mezd v celých korunách dolů a model zaokrouhlí pojistné každý měsíc nahoru. Meze rozdílu skript odvozuje ze zaokrouhlovacích pravidel a ověřuje u všech bodů. Všech 804 bodů se do nich 11. 12. 2026 vešlo.
+
+| Veličina | Mez rozdílu OECD minus model | Zjištěný rozsah |
+| --- | --- | --- |
+| pojistné zaměstnance | −28,00 až 1,39 Kč | −22,48 až 0,06 Kč |
+| pojistné zaměstnavatele | −24,00 až 20,06 Kč | −14,74 až 8,30 Kč |
+| čistá mzda bez dávek | −18,19 až 40,00 Kč | −7,45 až 24,13 Kč |
+| náklad práce | −24,00 až 32,06 Kč | −12,59 až 18,30 Kč |
+
+Na 100 % průměrné mzdy uvádí OECD mzdu 584 743,64 Kč, pojistné zaměstnance 67 830,26 Kč a zaměstnavatele 197 643,35 Kč. Model z dvanácti mezd po 48 728 Kč počítá 67 836 Kč a 197 652 Kč.
+
+**Domácnosti.** Každý výdělek je samostatná varianta a zvýhodnění na děti uplatňuje hlavní výdělek, stejně jako u OECD. Meze se u páru sčítají. Pár se dvěma dětmi a mzdami 100 % a 67 % průměrné mzdy má podle OECD daň 47 274,28 Kč, model 47 256 Kč. Všech osm domácností leží v mezích.
+
+Tabulky parametrů OECD se jako zdroj hodnot nehodí: hranici vyšší sazby pro rok 2025 uvádějí jako 48násobek průměrné mzdy místo 36násobku. [Porovnávací skript](../tools/compare_oecd.py)
 
 ### Další zdroje pro vytvoření případů
 

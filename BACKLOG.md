@@ -11,7 +11,6 @@ V oddílu **Připraveno** jsou úkoly seřazené od nejvyšší priority. U kaž
 1. [Přehled ČSSZ za rok 2025: změna činnosti, souběh, sleva a zálohy](backlog/backlog_cssz_prehled_kombinace.md)
 1. [Přehled OSVČ pro zdravotní pojišťovnu za rok 2025](backlog/backlog_zdravotni_prehled_formular.md)
 1. [Úřední příklady k úrokům, pásmům, slevám a povinnosti podat přiznání](backlog/backlog_uredni_priklady_fs.md)
-1. [Srovnání s OECD: pojistné zaměstnance, zaměstnavatele a dva výdělky](backlog/backlog_oecd_pojistne_a_pary.md)
 1. [Které částky ze zákona hlídají vnější data](backlog/backlog_mutace_konstant.md)
 1. [Srovnání s otevřenými kalkulačkami OSVČ a mezd](backlog/backlog_nezavisle_kalkulacky.md)
 1. [Daň společnosti a srážka z podílu proti formuláři a příkladům](backlog/backlog_dppo_formular.md)
