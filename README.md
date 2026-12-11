@@ -17,8 +17,9 @@ JSON scenarios, and the build checks statutory quotations against the official e
 scenarios against rows of the official tax return and pension insurance forms.
 
 Projekt navazuje na úvahy o jazyce [Catala](https://catala-lang.org) (2023–2025) a na kanadský projekt
-[lean-canadian-law](https://github.com/richardsondx/lean-canadian-law), který v Leanu kontroluje křížové odkazy
-federálních zákonů. Tady jde o krok dál: model zachycuje i výpočet, ne jen strukturu.
+[lean-canadian-law](https://github.com/richardsondx/lean-canadian-law). Ten vedle křížových odkazů ve federálních
+zákonech ověřuje i vlastnosti výpočtu dávky Canada Workers Benefit. České i zahraniční příklady formalizace práva
+a náměty pro tento model shrnuje [index sesterských projektů](doc/sesterske-projekty.md).
 
 ## Co umí (fáze 1)
 
