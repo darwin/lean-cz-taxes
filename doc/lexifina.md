@@ -50,3 +50,16 @@ python3 -B tools/compare_lexifina.py ../lean-tax-models
 ```
 
 Při dalším běhu stačí poslední příkaz. Skript vypíše použitou revizi, sestaví obě CLI a porovná výsledky po jednotlivých řádcích. Známou odchylku určuje přesná dvojice hodnot pro konkrétní řádek a scénář. Nová, změněná i zmizelá odchylka způsobí nenulový návratový kód. Test lze spustit i nad novější revizí Lexifiny a z výpisu určit, která dvojice vyžaduje revizi.
+
+## Korunové okolí hranic v roce 2026
+
+Při pojištěné mzdě 600 000 Kč a celoroční vedlejší činnosti test prochází tržby po koruně. První rozdíl vzniká při výpočtu procentních výdajů, protože Lexifina výdaje zaokrouhlí dolů. V těchto souvislých úsecích jí vyjde účast a pojistné 18 877 Kč, zatímco model s přesnými výdaji vypočte nulu.
+
+| Paušál | Tržba od | Tržba do |
+| ---: | ---: | ---: |
+| 80 % | 587 601 Kč | 587 604 Kč |
+| 60 % | 293 801 Kč | 293 802 Kč |
+| 40 % | 195 867 Kč | 195 868 Kč |
+| 30 % | 167 886 Kč | 167 887 Kč |
+
+Test kontroluje i tři sousední tržby na každé straně. Pro mzdy kontroluje sedm hodnot kolem 134 400 Kč pro nárok na bonus a kolem 1 762 900 Kč pro první použití vyšší sazby po zaokrouhlení.

@@ -55,10 +55,33 @@ class Case:
                 "household": household, "disposals": self.disposals}
 
 
+# Pro kazdou sazbu jsou meze prvni a posledni trzba s rozdilnou ucasti ve srovnavane revizi.
+PARTICIPATION_WINDOWS = (
+    (80, "remeslo", 587601, 587604),
+    (60, "zivnost", 293801, 293802),
+    (40, "jine", 195867, 195868),
+    (30, "najemObchodni", 167886, 167887),
+)
+
+
+def boundary_cases():
+    for rate, activity, first, last in PARTICIPATION_WINDOWS:
+        for receipts in range(first - 3, last + 4):
+            profit = Decimal(receipts) * (100 - rate) / 100
+            external = receipts - receipts * rate // 100
+            differences = {"seProfit_dilciZaklad7": (profit, external)} if profit != external else {}
+            if first <= receipts <= last:
+                differences["social_socialniPojisteni"] = (0, 18877)
+            yield Case(f"hranice-{rate}-{receipts}", {"zamestnani": 600000, "osvc": {activity: receipts},
+                       "pojistne": {"duchodoveVedlejsiMesicu": 12}},
+                       {"wages": 600000, "czSelfReceipts": receipts, "czExpenseRate": rate},
+                       rows=(SELF_EMPLOYED[0], SELF_EMPLOYED[-2]), wages_only="mzda-600000", differences=differences)
+
+
 def cases():
-    for wage in (205699, 205700, 600000, 1762812, 1762899, 1762900, 2000000):
+    for wage in (205699, 205700, 600000, 1762812, *range(1762897, 1762904), 2000000):
         yield Case(f"mzda-{wage}", {"zamestnani": wage}, {"wages": wage})
-    for wage in (134399, 134400):
+    for wage in range(134397, 134404):
         yield Case(f"bonus-{wage}", {"zamestnani": wage, "osobni": {"deti": [False, False]}},
                    {"wages": wage}, {"children": [{"age": 8}, {"age": 5}]})
     yield Case("dar-10000", {"zamestnani": 600000, "odpocty": {"dary": 10000}},
@@ -93,6 +116,7 @@ def cases():
                    "seProfit_dilciZaklad7": (Decimal("117520.4"), 117521),
                    "taxBase_zakladDane": (Decimal("717520.4"), 717521),
                    "social_socialniPojisteni": (0, 18877)})
+    yield from boundary_cases()
     for band, receipts, activity, rate in ((1, 1500000, "zivnost", 60), (2, 1500001, "zivnost", 60),
                                             (3, 2000000, "jine", 40)):
         yield Case(f"pasmo-{band}", {"osvc": {activity: receipts}, "pausalniRezim": {"pasmo": band}},
@@ -160,6 +184,11 @@ def compare(samples, executable):
                 observed[key] = (local, external)
             if key in case.differences or local != external:
                 print(f"{case.name} | {label} | dpfo {local} | Lexifina {external}")
+        if case.name.startswith("hranice-") and observed:
+            first = next(iter(observed))
+            local_pension = amount(rows["duchodove: pojistne OSVC § 7/1"][i])
+            print(f"{case.name} | první rozdíl {first} | rozdíl pojistného Lexifina − dpfo "
+                  f"{values['social_socialniPojisteni'] - local_pension} Kč")
         if observed != case.differences:
             print(f"{case.name} vyžaduje revizi. Očekávané rozdíly {case.differences}", file=sys.stderr)
             unexpected += 1
