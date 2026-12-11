@@ -208,6 +208,18 @@ Varianta `CP 100 000` má u cenných papírů rezervu 0 Kč a další koruna sn�
 
 Výstup uvádí souvislé intervaly s částkou na obou krajích a se sousední hodnotou za každým krajem. Čistý tok není všude rostoucí. Cíl proto může splnit víc oddělených intervalů a prázdný seznam znamená, že ho v rozsahu nesplní žádná hodnota. Celoroční hlavní živnost s 60% paušálem a s tokem rovným tržbám dosáhne za rok 2026 čistých 600 000 Kč poprvé při tržbách 711 570 Kč.
 
+## Průběh odvodů přes rozsah příjmu
+
+`python3 tools/income_profile.py vstup.json --pole osvc.zivnost --do 1500000` projde pole po kroku `--krok` (výchozí 1 000 Kč) a vrátí pro každou variantu:
+
+- `useky` se stálou sazbou změny odvodů v procentech pole, s odvody a čistým tokem na obou krajích,
+- `skoky` mezi sousedními korunami s hranicí modelu, která při nich změnila stav,
+- `poklesyToku`, tedy skoky, při kterých čistý tok klesne.
+
+Kořenový seznam `pruseciky` uvádí hodnoty, od kterých se pořadí dvou variant podle odvodů obrátí. Přepínač `--csv` vypíše úseky jako tabulku.
+
+Změnu stavu každé hranice, kterou model u varianty měří, dohledá průchod na korunu při jakémkoli kroku. Ostatní skoky a změny sazby hledá podle odchylky od přímky mezi body kroku. Odchylku do 40 Kč neodliší od schodů, které do odvodů vnáší zaokrouhlení základu daně na stovky. Bod, ve kterém se mění jen sazba, proto zúží jen na okolí zlomu a mezi dva sousední úseky může vložit krátký přechodový úsek.
+
 ## Výplata ze s.r.o. a samostatný základ DPFO
 
 `lake exe dpfo sro <soubor.json>` přijme například `{"rok":2026,"zisk":1000000,"mesicu":12}`. Příkaz najde nejvyšší rovnoměrnou měsíční mzdu, na kterou firma má včetně svých odvodů. Volitelná `mesicniMzda` určí částku přímo. Výstup uvádí u každé varianty hrubé mzdy, obě části pojistného, daň firmy, hrubou dividendu, srážku, roční osobní daň po bonusu a čistou částku. Kladné `rozdilCisteho` znamená, že mzda s dividendou ze zbytku zisku vynese více. Objekt `osobni` má stejný formát jako v ročním přiznání. [Předpoklady srovnání](hranice-modelu.md#mzda-a-dividenda-jednočlenné-sro)

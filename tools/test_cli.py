@@ -335,6 +335,36 @@ class CommandLineTests(unittest.TestCase):
         self.assertGreater(separate[1]["od"]["pole"], 108000)
         self.assertEqual(json.loads(self.tool(*shares, "--cil", "9999999"))["intervaly"], [])
 
+    def test_income_profile(self):
+        def profile(*args):
+            return json.loads(self.tool("income_profile.py", *args, "--krok", "10000"))
+        example = EXAMPLES / "varianty.json"
+        drop, = profile(example, "--varianta", "7", "--pole", "ostatni.cpPrijmy", "--do", "300000")["varianty"][0]["poklesyToku"]
+        self.assertEqual((drop["pred"], drop["po"], drop["tokPoOdvodech"]), (100000, 100001, -7499))
+        self.assertEqual(drop["hranice"][0]["deklarace"], "CzLaw.Zdp.Dpfo.securitiesExemptLimit")
+        drop, = profile(example, "--varianta", "5", "--pole", "osvc.zivnost", "--od", "100000", "--do", "400000")["varianty"][0]["poklesyToku"]
+        self.assertEqual((drop["pred"], drop["po"], drop["odvody"]), (217520, 217521, 18877))
+        self.assertEqual(drop["hranice"][0]["id"], "rozhodnaCastka")
+        trade = {"nazev": "bezne", "osvc": {"zivnost": 0, "vydaje": "pausal"}, "tok": {"prijato": 0, "zaplaceno": 0},
+                 "pojistne": {"zdravotniMinimumMesicu": 12, "duchodoveHlavniMesicu": 12}}
+        flat = {"nazev": "pasmo", "osvc": {"zivnost": 0}, "pausalniRezim": {"pasmo": 2, "oznamenePasmo": 1},
+                "tok": {"prijato": 0, "zaplaceno": 0}}
+        employee = {"nazev": "zamestnanec", "zamestnani": 0, "tok": {"prijato": 0, "zaplaceno": 0}}
+        self.input.write_text(json.dumps({"varianty": [trade, flat, employee]}), encoding="utf-8")
+        both = profile(self.input, "--varianta", "1", "--varianta", "2", "--pole", "osvc.zivnost", "--do", "1600000")
+        self.assertEqual(both["pruseciky"][0], {"pred": 684249, "od": 684250, "drazsi": "bezne", "levnejsi": "pasmo"})
+        drop, = both["varianty"][1]["poklesyToku"]
+        self.assertEqual((drop["pred"], drop["po"], drop["odvody"]), (1500000, 1500001, 91008))
+        self.assertEqual([h["id"] for h in both["varianty"][0]["skoky"][0]["hranice"]], ["nepredepsanaDan"])
+        wage = profile(self.input, "--varianta", "3", "--pole", "zamestnani", "--do", "3000000")["varianty"][0]
+        # Zamestnanec plati v rocnim modelu jen dan: sazba useku nevyboci z pasma 0 az 23 %.
+        rates = [part["sazba"] for part in wage["useky"] if not part["skok"]]
+        self.assertEqual((rates[0], rates[-1], min(rates), max(rates)), (0.0, 23.0, 0.0, 23.0))
+        self.assertIn(15.0, rates)
+        table = self.tool("income_profile.py", self.input, "--varianta", "3", "--pole", "zamestnani", "--do", "3000000", "--csv")
+        self.assertEqual(table.splitlines()[0], "varianta,od,do,odvodyOd,odvodyDo,tokOd,tokDo,skok,sazba")
+        self.assertIn("zamestnanec,206999,207000,0,210,206999,206790,ano,", table)
+
     def test_proposal_impacts_and_unaffected_profiles(self):
         def proposal(*args):
             return invoke(sys.executable, ROOT / "tools/proposals.py", self.input, *args)
