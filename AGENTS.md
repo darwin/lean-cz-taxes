@@ -51,7 +51,7 @@ Scope je oblast repa, ne typ změny.
   Celý první řádek včetně scope má nejvýše 72 znaků.
   Zkratky a vlastní jména drží přirozené psaní (`DPFO`, `CLI`, `Lean`, `JSON`). Jediný povolený ne-ASCII znak
   je `§`. Rozkazovací způsob jako dosud (`over rozsah mesicu`, `pridej vetu o …`).
-- **Scope** je lowercase slug podle hlavního důvodu změny. Oprava výpočtu nebo důkazu DPFO má scope
+- **Scope** je jednoslovný lowercase slug podle hlavního důvodu změny. Oprava výpočtu nebo důkazu DPFO má scope
   `dpfo`, i když vyžaduje nové pole JSON, úpravu příkladu, citaci nebo doplnění návodu. Scope `cli`
   použij, když je cílem samotné rozhraní, například validace JSON, hlášení chyby nebo zobrazení tabulky.
   Oblasti spoj `+` jen tehdy, mají-li v témže logickém celku rovnocennou úlohu. Bez scope jen výjimečně
@@ -66,12 +66,12 @@ Scope je oblast repa, ne typ změny.
   | `socialni` | témata v `CzLaw/SocialniPojistne/` (důchodové pojistné OSVČ, účast na pojištění, věty, citace) |
   | `law` | společné moduly `CzLaw/Basic.lean`, `CzLaw/Quote.lean`, kořen `CzLaw.lean` |
   | `cli` | uživatelské rozhraní příkazu `dpfo`, vstup, diagnostika a výstup |
-  | `tools` | skripty v `tools/` (nebo přímo název skriptu, např. `check-quotes`) |
+  | `tools` | skripty v `tools/` |
   | `sources` | texty předpisů v `sources/esbirka/` |
   | `docs` | `README.md`, `doc/`, `AGENTS.md` |
   | `build` | `lakefile.toml`, `lean-toolchain`, `lake-manifest.json`, `justfile`, CI |
 
-  Nový předpis nebo téma dostane scope podle svého adresáře (`dppo`, `dph`).
+  Nový předpis nebo téma dostane jednoslovný scope odvozený od svého adresáře (`dppo`, `dph`).
 - **Tělo** odděl od předmětu prázdným řádkem. Napiš ho česky bez diakritiky v celých větách.
   Každá věta začíná velkým písmenem a končí tečkou. Vysvětli důvod změny a podle potřeby přidej
   ustanovení zákona, konkrétní scénář nebo ověřený výsledek. U triviální opravy lze tělo vynechat.
