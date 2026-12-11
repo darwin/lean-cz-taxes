@@ -1,0 +1,6 @@
+# [backlog_prijate_penezni_dary] Přijaté peněžní dary podle dárce
+
+- Model umí dary poskytnuté poplatníkem jako odpočet podle § 15. U obdarovaného chybí bezúplatný příjem podle § 10 odst. 1 písm. n). Lexifina seskupuje příležitostné peněžní dary témuž příjemci podle dárce a roku. [Seskupení darů v Lexifině](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/global/europe/cz/lean/CzTax/GiftReceipts.lean#L14-L38)
+- Začít soukromými peněžními dary českému rezidentovi. U každého zadat syntetické označení dárce, částku, příležitostnost a případný samostatný důvod osvobození, např. příbuzenství v přímé linii. Sečíst příležitostné dary od téhož dárce za rok. Celou zdanitelnou částku zahrnout do § 10 i do testu ostatních příjmů pro paušální daň.
+- Od nepříbuzného dárce bez jiné výjimky jsou příležitostné dary 30 000 a 20 000 Kč osvobozené. Zvýšení druhého daru o korunu přivede do § 10 celých 50 001 Kč. Od dvou takových dárců zůstanou částky 30 000 a 20 001 Kč osvobozené. U daru od rodiče ověřit osvobození i nad limitem.
+- Odhad pracnosti je malý. [§ 10 odst. 1 písm. n) a odst. 3 písm. c) ZDP](../sources/esbirka/sb-1992-586/2026-08-01.md#-10) · [Finanční správa k bezúplatným příjmům](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/fyzicke-osoby/ostatni)
