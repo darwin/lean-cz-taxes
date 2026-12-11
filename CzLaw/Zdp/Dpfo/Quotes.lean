@@ -3,6 +3,7 @@ import CzLaw.Zdp.Dpfo.Payroll
 import CzLaw.Zdp.Dpfo.Agreements
 import CzLaw.Zdp.Dpfo.Filing
 import CzLaw.Zdp.Dpfo.Securities
+import CzLaw.Zdp.Dpfo.Crypto
 import CzLaw.Zdp.Dpfo.Cooperation
 import CzLaw.Quote
 
@@ -24,6 +25,12 @@ pocitajici deklarace `law_rule` potrebuje aspon jednu citaci druhu `.rule`.
 namespace CzLaw.Zdp.Dpfo
 
 def quotes : List Quote := [
+  ⟨.rule, [``cryptoTransfers], "sb-1992-586_2026-08-01", "norma/cast_1/par_10/odst_4",
+    "výdaje podle věty první snižují příjem jen v části odpovídající poměru, v jakém tento příjem není od daně osvobozen"⟩,
+  ⟨.rule, [``cryptoTaxableShare, ``cryptoTransfers], "sb-1992-586_2026-08-01", "norma/cast_1/par_4/odst_3",
+    "není osvobozen v poměrné části vypočítané podle podílu části úhrnu těchto příjmů"⟩,
+  ⟨.rule, [``cryptoHoldingCap, ``cryptoTaxableShare], "sb-1992-586_2026-08-01", "norma/cast_1/par_4/odst_3",
+    "přesahuje 40 000 000 Kč ve zdaňovacím období"⟩,
   ⟨.rule, [``ShareSale.longHeld], "sb-2012-89_2026-01-01", "norma/cast_1/hlava_5/dil_2/par_605/odst_2",
     "Není-li takový den v posledním měsíci, připadne konec lhůty nebo doby na poslední den měsíce."⟩,
   ⟨.rule, [``shareTransfers], "sb-1992-586_2026-08-01", "norma/cast_1/par_10/odst_5",

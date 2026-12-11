@@ -128,6 +128,18 @@ def parseShareSales (o : InputObj) (data : Json) : Except String Transfers := do
              purchase := ← centAmount a "porizovaciCena", expenses := ← centAmount a "vydaje" : ShareSale }
   return shareTransfers sales
 
+def parseHeldCrypto (o : InputObj) (short : Transfers) : Except String Transfers := do
+  let some data := o.fields.get? "kryptoCasovyTest" | return short
+  let .arr entries := data | throw s!"{o.path}.kryptoCasovyTest musi byt seznam"
+  let held ← entries.toList.zipIdx.mapM fun (value, i) => do
+    let a ← inputObj s!"{o.path}.kryptoCasovyTest[{i}]" value ["prijmy", "naklady"]
+    for key in ["prijmy", "naklady"] do
+      if (a.fields.get? key).isNone then throw s!"{a.path}.{key} je povinne"
+    return { proceeds := ← centAmount a "prijmy", cost := ← centAmount a "naklady" : HeldCrypto }
+  if short.annualTotal.any (· < short.proceeds + (held.map (·.proceeds)).sum) then
+    throw s!"{o.path}.kryptoUhrn je mensi nez uhrn zadanych prevodu"
+  return cryptoTransfers short held
+
 def parseTransfers (o : InputObj) (prefixKey : String) : Except String Transfers := do
   if prefixKey == "cp" then
     if let some data := o.fields.get? "akcie" then return ← parseShareSales o data
@@ -140,10 +152,11 @@ def parseTransfers (o : InputObj) (prefixKey : String) : Except String Transfers
     if amount < proceeds then throw s!"{o.path}.{key} je mensi nez {prefixKey}Prijmy"
     pure (some amount)
   else pure none
-  return {
+  let transfers : Transfers := {
     proceeds, cost := ← amount (prefixKey ++ "Naklady"), annualTotal := total
     excludedProceeds := ← amount (prefixKey ++ "BezTestu")
     excludedCost := ← amount (prefixKey ++ "NakladyBezTestu") }
+  if prefixKey == "krypto" then parseHeldCrypto o transfers else pure transfers
 
 def monthsPaid (d : InputObj) (key : String) (fallback : Nat := 12) : Except String Nat := do
   let some m := natValue (d.field key (toJson fallback)) | throw s!"{d.path}.{key} musi byt pocet mesicu 0 az 12"
@@ -255,7 +268,7 @@ def parseTaxpayer (j : InputObj) : Except String Taxpayer := do
   let rj ← j.object "najem" ["prijmy", "vydaje", "skutecneVydaje"]
   let x ← j.object "ostatni" ["cpPrijmy", "cpNaklady", "cpUhrn", "kryptoPrijmy", "kryptoNaklady", "kryptoUhrn",
     "cpBezTestu", "cpNakladyBezTestu", "kryptoBezTestu", "kryptoNakladyBezTestu",
-    "prilezitostne", "prilezitostneNaklady", "prijateDary", "akcie"]
+    "prilezitostne", "prilezitostneNaklady", "prijateDary", "akcie", "kryptoCasovyTest"]
   let d ← j.object "odpocty" ["dary", "uroky", "urokyMesicu", "urokyStare", "urokyStareMesicu",
     "urokyDomacnostMesicu", "urokyPodilPoLimitu", "sporeni"]
   let interest ← parseInterest d

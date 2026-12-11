@@ -538,6 +538,13 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(rows["vyporadani: doplatek/preplatek zdravotni"], ["-", "-", "36 258", "39 664", "-"])
         self.assertEqual(rows["penezni tok po DPFO a pojistnem"][1:4], ["109 940"] * 3)
 
+    def test_crypto_annual_cap(self):
+        def scenario(*pairs):
+            return {"ostatni": {"kryptoCasovyTest": [{"prijmy": p, "naklady": c} for p, c in pairs]}}
+        rows = self.table(scenario((50000000, 10000000)), scenario((40000000, 10000000)),
+                          scenario((10000000, 4500000), (40000000, 5500000)))
+        self.assertEqual(rows["dilci zaklad § 10"], ["8 000 000", "0", "8 000 000"])
+
     def test_dated_share_sales(self):
         def sale(day, amount, purchase=80000):
             return {"nabyti": "2023-03-16", "prevod": "2026-03-" + day, "trzba": amount, "porizovaciCena": purchase}
