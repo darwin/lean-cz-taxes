@@ -341,6 +341,12 @@ class CommandLineTests(unittest.TestCase):
         rows = self.table(variant([]), variant([5]), variant([5], [2]), {"najem": {"prijmy": 300000}})
         self.assertEqual(rows["OBZP: rok"], ["36 288", "33 264", "30 240", "-"])
         self.assertEqual(rows["OBZP: mesic 5"], ["3 024", "0", "0", "-"])
+        december = {"osvc": {"zivnost": 100000}, "pausalniRezim": {"pasmo": 1, "mesicu": 1},
+                    "tok": {"prijato": 100000, "zaplaceno": 0}}
+        coverage = {"trvalyPobyt": True, "zamestnani": [], "osvc": [12], "stat": []}
+        rows = self.table(december, dict(december, obzp=coverage))
+        self.assertEqual(rows["OBZP: rok"], ["-", "33 264"])
+        self.assertEqual(rows["penezni tok pri radne uhrade stejneho pasma"], ["90 838", "57 574"])
 
     def test_health_advance_schedule(self):
         def variant(plan):

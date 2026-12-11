@@ -265,7 +265,7 @@ Předpoklady jednotlivých funkcí označuje v kódu komentář `-- MODEL:`.
 
 ### Zdravotní pojistné OBZP
 
-Objekt `obzp` obsahuje příznak `trvalyPobyt` v ČR a tři seznamy měsíců `zamestnani`, `osvc` a `stat`. Uveďte i prázdné seznamy. Do seznamu patří měsíc s alespoň jedním dnem zaměstnání zakládajícího účast, samostatné činnosti nebo platby státem. Za každý celý měsíc bez takového statusu vyjde při trvalém pobytu v ČR v roce 2026 částka 3 024 Kč. Příjem z nájmu výsledek neurčuje. Celoroční pojistné OBZP vstoupí do peněžního toku po pojistném. [VZP k pojistnému OBZP](https://www.vzp.cz/platci/informace/obzp)
+Objekt `obzp` obsahuje příznak `trvalyPobyt` v ČR a tři seznamy měsíců `zamestnani`, `osvc` a `stat`. Uveďte i prázdné seznamy. Do seznamu patří měsíc s alespoň jedním dnem zaměstnání zakládajícího účast, samostatné činnosti nebo platby státem. Za každý celý měsíc bez takového statusu vyjde při trvalém pobytu v ČR v roce 2026 částka 3 024 Kč. Příjem z nájmu výsledek neurčuje. Roční součet pojistného OBZP se odečte od peněžního toku po pojistném. Při paušálním režimu po část roku se pojistné OBZP za zbývající měsíce promítne také do toku po úhradě paušálních záloh. [VZP k pojistnému OBZP](https://www.vzp.cz/platci/informace/obzp)
 
 ### Zdravotní pojistné OSVČ
 

@@ -744,7 +744,7 @@ def table (vs : List Assessment) : String := Id.run do
     let flow ← r.variant.flow
     let f ← r.variant.flat
     let cost ← (← r.flat).costIfPaidInFull f.chosen
-    return flow.receipts - flow.payments - cost
+    return flow.receipts - flow.payments - cost - (r.variant.obzp.getD []).sum
   let showPaidCash := vs.any fun r => (paidCash r).isSome
   let labels := ["Varianta"] ++ rows.map Prod.fst ++ ["doplatek/preplatek DPFO (r. 91)", "podat priznani § 38g"] ++ lossLabels ++ wageLabels ++ agreementLabels
     ++ (if months.isEmpty then [] else ["mzdy: uhrn zaloh", "mzdy: uhrn bonusu"])
