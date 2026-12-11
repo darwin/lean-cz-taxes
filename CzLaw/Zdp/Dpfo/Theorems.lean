@@ -82,9 +82,12 @@ theorem employee_taxBase (e : Int) (x : Personal) : taxBase (employee e x) = (po
     grind
   · rfl
 
+@[simp] theorem employee_after_loss (e : Int) (x : Personal) :
+    baseAfterLoss (employee e x) = taxBase (employee e x) := rfl
+
 @[simp] theorem employee_deductions (e : Int) (x : Personal) :
     deductions (employee e x) = 0 := by
-  rw [deductions, employee_taxBase]
+  rw [deductions, employee_after_loss, employee_taxBase]
   have h := Rat.intCast_nonneg.mpr (pos_nonneg e)
   change min (pos e : Rat) (giftDeduction (pos e) 0 + 0 + 0) = 0
   rw [giftDeduction_zero h]
@@ -92,7 +95,7 @@ theorem employee_taxBase (e : Int) (x : Personal) : taxBase (employee e x) = (po
 
 theorem employee_reducedBase (e : Int) (x : Personal) :
     reducedBase (employee e x) = roundDown100 (pos e) := by
-  simp only [reducedBase, employee_taxBase, employee_deductions]
+  simp only [reducedBase, employee_after_loss, employee_taxBase, employee_deductions]
   rw [show (pos e : Rat) - 0 = (pos e : Rat) by grind, Rat.floor_intCast]
 
 /-- Rocni dan po slevach u zamestnance bez deti (zjednodusena forma pro dalsi vety). -/
@@ -230,6 +233,12 @@ theorem interest_nonneg (d : Deductions) : 0 ≤ d.interest := by
 theorem deductions_bounds (p : Params) (t : Taxpayer) :
     0 ≤ deductions t p ∧ deductions t p ≤ taxBase t := by
   have hb := taxBase_nonneg t
+  have hw := Rat.intCast_nonneg.mpr (pos_nonneg t.employment)
+  have hc : 0 ≤ taxBase t - partial6 t := by unfold taxBase; grind
+  have ht := loss_total_bounds p.year t.priorLosses (taxBase t - partial6 t) hc
+  have ha : 0 ≤ baseAfterLoss t p ∧ baseAfterLoss t p ≤ taxBase t := by
+    unfold baseAfterLoss lossUses
+    split <;> unfold partial6 at * <;> grind
   have hi := Rat.intCast_nonneg.mpr (interest_nonneg t.deductions)
   have hg := Rat.intCast_nonneg.mpr (pos_nonneg t.deductions.gifts)
   have hr := Rat.intCast_nonneg.mpr (show 0 ≤ min (pos t.deductions.retirement) 48000 by unfold pos; omega)

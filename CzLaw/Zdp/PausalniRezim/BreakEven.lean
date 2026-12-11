@@ -48,7 +48,7 @@ private theorem levy_eq (r z : Int) (x : Personal) :
     rw [hb, giftDeduction_zero hn]
     grind
   have hr : reducedBase t = roundDown100 (pos z) := by
-    rw [reducedBase, noDed, hb, show ((pos z : Rat) - 0) = (pos z : Rat) by grind, Rat.floor_intCast]
+    rw [reducedBase, show baseAfterLoss t = taxBase t by rfl, noDed, hb, show ((pos z : Rat) - 0) = (pos z : Rat) by grind, Rat.floor_intCast]
   have hi : taxableIncome t = r := by change 0 + (0 + r + 0 + 0) + 0 = r; omega
   have hbi : bonusIncome t = pos r := by change 0 + pos (0 + r + 0 + 0) = _; simp
   change (Dpfo.compute p2026 t).annualNet + ZdravotniPojistne.Osvc.premiumFor p2026 12 (partial7 t) +

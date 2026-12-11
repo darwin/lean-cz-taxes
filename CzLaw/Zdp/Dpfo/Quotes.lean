@@ -23,6 +23,12 @@ pocitajici deklarace `law_rule` potrebuje aspon jednu citaci druhu `.rule`.
 namespace CzLaw.Zdp.Dpfo
 
 def quotes : List Quote := [
+  ⟨.rule, [``applyLosses], "sb-1992-586_2026-08-01", "norma/cast_3/par_34/odst_1",
+    "Vzdání se práva má účinky pro všechna období následující po období, za které se tato daňová ztráta stanoví."⟩,
+  ⟨.rule, [``applyLosses], "sb-1992-586_2026-08-01", "norma/cast_3/par_34/odst_1",
+    "v 5 zdaňovacích obdobích bezprostředně následujících po období"⟩,
+  ⟨.rule, [``lossUses, ``baseAfterLoss, ``applyLosses], "sb-1992-586_2026-08-01", "norma/cast_3/par_34/odst_1",
+    "pouze do výše úhrnu dílčích základů daně podle § 7 až 10"⟩,
   ⟨.rule, [``cooperate], "sb-1992-586_2026-08-01", "norma/cast_1/par_13/odst_4/pism_e",
     "na a od poplatníka, jehož daň je rovna paušální dani"⟩,
   ⟨.rule, [``cooperate], "sb-1992-586_2026-08-01", "norma/cast_1/par_13/odst_4/pism_d",

@@ -70,7 +70,7 @@ private theorem below_break_even {p : Int} (lo : 100000 < p) (hi : p < 108820) :
     rw [giftDeduction_zero hb]
     grind
   have rb : reducedBase t = 100 * ((550000 + p) / 100) := by
-    rw [reducedBase, noDed, bp]
+    rw [reducedBase, show baseAfterLoss t = taxBase t by rfl, noDed, bp]
     rw [show (((550000 + p : Int) : Rat) - 0) = ((550000 + p : Int) : Rat) by grind, Rat.floor_intCast]
     unfold roundDown100
     omega

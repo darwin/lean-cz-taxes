@@ -516,6 +516,16 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(rows["vyporadani: doplatek/preplatek zdravotni"], ["-", "-", "36 258", "39 664", "-"])
         self.assertEqual(rows["penezni tok po DPFO a pojistnem"][1:4], ["109 940"] * 3)
 
+    def test_prior_losses(self):
+        def scenario(y, waived=False):
+            return {"zamestnani": 600000, "osvc": {"zivnost": 50000, "vydaje": "skutecne", "skutecneVydaje": 0},
+                    "drivejsiZtraty": [{"rok": y, "zustatek": 80000, "uplatnit": 80000, "vzdani": waived}]}
+        rows = self.table(scenario(2025), scenario(2021), scenario(2020), scenario(2025, True))
+        self.assertEqual(rows["ztrata 2025: uplatneno"], ["50 000", "-", "-", "0"])
+        self.assertEqual(rows["ztrata 2025: pro dalsi rok"], ["30 000", "-", "-", "0"])
+        self.assertEqual(rows["ztrata 2021: pro dalsi rok"][1], "0")
+        self.assertEqual(rows["predepsana dan § 38b"], ["59 160", "59 160", "66 660", "66 660"])
+
     def test_spouse_cooperation(self):
         def joint(share, months, **extra):
             return dict(osvc={"zivnost": 1200000, "vydaje": "skutecne", "skutecneVydaje": 600000},

@@ -192,6 +192,18 @@ def parsePersonal (j : InputObj) (monthly : Bool := false) : Except String Perso
       ztpp := (← flag p "ztpp")
       children }
 
+def parseLosses (j : InputObj) : Except String (List PriorLoss) := do
+  let .arr entries := j.field "drivejsiZtraty" (.arr #[]) | throw s!"{j.path}.drivejsiZtraty musi byt seznam"
+  let mut losses := []
+  for (value, i) in entries.toList.zipIdx do
+    let a ← inputObj s!"{j.path}.drivejsiZtraty[{i}]" value ["rok", "zustatek", "uplatnit", "vzdani"]
+    let year := (← requiredAmount a "rok").toNat
+    if year = 0 || p2026.year ≤ year || losses.any (fun (l : PriorLoss) => l.year == year) then
+      throw s!"{a.path}.rok musi byt jedinecny drivejsi rok"
+    losses := { year, available := (← requiredAmount a "zustatek").toNat, requested := (← requiredAmount a "uplatnit").toNat,
+                waived := ← flag a "vzdani" } :: losses
+  return losses.reverse
+
 def parseGifts (x : InputObj) : Except String (List ReceivedGift) := do
   let .arr gifts := x.field "prijateDary" (.arr #[]) | throw s!"{x.path}.prijateDary musi byt seznam"
   gifts.toList.zipIdx.mapM fun (value, i) => do
@@ -218,6 +230,7 @@ def parseTaxpayer (j : InputObj) : Except String Taxpayer := do
   pure {
     withheld := ← flag j "vybranoSrazkou"
     employment := (← num j "zamestnani")
+    priorLosses := ← parseLosses j
     capital := ← parseCapital j
     selfEmployed := {
       craft := (← num o "remeslo")
@@ -578,6 +591,8 @@ a penezni tok odecita pausalni dan a pausalni pojistna. -/
 def table (vs : List Assessment) : String := Id.run do
   let months := (List.range' 1 12).filter fun m => vs.any fun a => a.variant.wages.any (·.month == m)
   let wageLabels := months.flatMap fun m => [s!"mzda {m}: zaloha po slevach", s!"mzda {m}: bonus na dite"]
+  let lossYears := (vs.flatMap fun a => a.variant.taxpayer.priorLosses.map (·.year)).eraseDups
+  let lossLabels := lossYears.flatMap fun y => [s!"ztrata {y}: uplatneno", s!"ztrata {y}: pro dalsi rok"]
   let groups := ((vs.flatMap fun a => a.variant.agreements.map fun g => (g.payer, g.month))).eraseDups
   let agreementLabels := groups.flatMap fun (payer, month) =>
     ["ucast", "druh dane", "srazka", "zaloha", "bonus"].map fun label => s!"DPP {payer}/{month}: {label}"
@@ -595,7 +610,7 @@ def table (vs : List Assessment) : String := Id.run do
     let cost ← (← r.flat).costIfPaidInFull f.chosen
     return flow.receipts - flow.payments - cost
   let showPaidCash := vs.any fun r => (paidCash r).isSome
-  let labels := ["Varianta"] ++ rows.map Prod.fst ++ ["doplatek/preplatek DPFO (r. 91)", "podat priznani § 38g"] ++ wageLabels ++ agreementLabels
+  let labels := ["Varianta"] ++ rows.map Prod.fst ++ ["doplatek/preplatek DPFO (r. 91)", "podat priznani § 38g"] ++ lossLabels ++ wageLabels ++ agreementLabels
     ++ (if months.isEmpty then [] else ["mzdy: uhrn zaloh", "mzdy: uhrn bonusu"])
     ++ (if showHealth then healthMonthsLabel :: healthRows.map Prod.fst else [])
     ++ (if showPension then pensionFields.map Prod.fst else [])
@@ -636,6 +651,11 @@ def table (vs : List Assessment) : String := Id.run do
     let flow := if showFlow then [(afterTax.map fmt).getD "-"] else []
     let net := if !showNet then [] else
       [if premiums.isEmpty then "-" else (afterTax.map fun n => fmt (n - premiums.sum)).getD "-"]
+    let uses := lossUses p2026 v.taxpayer
+    let lossCells := lossYears.flatMap fun y =>
+      match r.tax, uses.find? (·.year == y) with
+      | some _, some u => [fmtAmount u.used, fmtAmount u.nextYear]
+      | _, _ => ["-", "-"]
     let wageCells := months.flatMap fun m => match v.wages.find? (·.month == m) with
       | some w => [fmt w.slip.advance, fmt w.slip.bonus]
       | none => ["-", "-"]
@@ -646,13 +666,13 @@ def table (vs : List Assessment) : String := Id.run do
                    fmt g.withheld, fmt g.slip.advance, fmt g.slip.bonus]
     let wageTotals := if months.isEmpty then [] else if v.wages.isEmpty then ["-", "-"]
       else [fmt (v.wages.map (·.slip.advance)).sum, fmt (v.wages.map (·.slip.bonus)).sum]
-    let cells := [s!"{i + 1}. {v.name}"] ++ values ++ [(r.taxBalance.map fmt).getD "-", filingLabel r] ++ wageCells ++ agreementCells ++ wageTotals ++ health ++ pension ++ exemption ++ flat ++ balances ++ flow ++ net
+    let cells := [s!"{i + 1}. {v.name}"] ++ values ++ [(r.taxBalance.map fmt).getD "-", filingLabel r] ++ lossCells ++ wageCells ++ agreementCells ++ wageTotals ++ health ++ pension ++ exemption ++ flat ++ balances ++ flow ++ net
       ++ (if showPaidCash then [((paidCash r).map fmt).getD "-"] else [])
     let padded := cells.map (padL (width cells))
     lines := List.zipWith (fun line cell => line ++ " | " ++ cell) lines padded
   return "\n".intercalate lines ++ "\n"
 
-def variantKeys : List String := ["nazev", "tok", "zamestnani", "vybranoSrazkou", "osvc", "kapital", "najem", "ostatni", "odpocty", "osobni", "pojistne", "pausalniRezim", "platbyDane", "mzdyPoMesicich", "dpp", "zahrnoutSrazkuDpp", "priznani"]
+def variantKeys : List String := ["nazev", "tok", "zamestnani", "vybranoSrazkou", "osvc", "kapital", "najem", "ostatni", "odpocty", "osobni", "pojistne", "pausalniRezim", "platbyDane", "mzdyPoMesicich", "dpp", "zahrnoutSrazkuDpp", "priznani", "drivejsiZtraty"]
 
 def parseVariant (j : InputObj) (fallback : String) : Except String Variant := do
   let .str name := j.field "nazev" (.str fallback)

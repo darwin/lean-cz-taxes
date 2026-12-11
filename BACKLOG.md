@@ -4,7 +4,6 @@ V oddílu **Připraveno** jsou úkoly seřazené od nejvyšší priority. U kaž
 
 ## Připraveno
 
-1. [Uplatnění daňové ztráty v následujících letech](backlog/backlog_uplatneni_drivejsi_ztraty.md)
 1. [Vazba částky na správný rok v kontrole citací](backlog/backlog_citace_castky_podle_roku.md)
 1. [Měsíční paušální záloha pro rok 2027](backlog/backlog_pausalni_zalohy_2027.md)
 1. [Sleva na důchodovém pojistném pracujícího důchodce](backlog/backlog_sleva_duchodce_osvc.md)

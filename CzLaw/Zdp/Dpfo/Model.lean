@@ -2,6 +2,7 @@ import CzLaw.Basic
 import CzLaw.DanovyRad.Rounding.Model
 import CzLaw.Zdp.Dpfo.Params
 import CzLaw.Zdp.Dpfo.Gifts
+import CzLaw.Zdp.Dpfo.Losses
 
 /-!
 # CzLaw.Zdp.Dpfo.Model — vypocet dane z prijmu fyzickych osob za rok
@@ -192,6 +193,7 @@ structure Taxpayer where
   rent : Rent := {}
   other : Other := {}
   deductions : Deductions := {}
+  priorLosses : List PriorLoss := []
   personal : Personal := {}
   deriving Repr
 
@@ -279,12 +281,22 @@ def partial10 (t : Taxpayer) : Int :=
 
 /-- § 5 odst. 2 a 3: zaklad dane je soucet dilcich zakladu; ztrata z § 7 a § 9
 snizuje jen uhrn dilcich zakladu § 7 az § 10, nikoli § 6.
--- MODEL: prenos ztraty mezi obdobimi podle § 34 nepocitame. -/
+-- MODEL: radek 42 pred odectem drivejsi ztraty podle § 34. -/
 def taxBase (t : Taxpayer) : Rat :=
   partial6 t + max (partial7 t + partial8 t + partial9 t + partial10 t) 0
 
 /-- § 5 odst. 3: letosni ztrata zbyvajici po zapocteni proti § 7 az 10. -/
 def unusedLoss (t : Taxpayer) : Rat := max (-(partial7 t + partial8 t + partial9 t + partial10 t)) 0
+
+/-- § 34 odst. 1: odepisovani dle poradi zvoleneho poplatnikem, mzda se proti ztrate nezapocte. -/
+def lossUses (p : Params) (t : Taxpayer) : List LossUse :=
+  applyLosses p.year (taxBase t - partial6 t) t.priorLosses
+
+/-- § 34 odst. 1: zaklad po uplatneni drivejsich ztrat (radek 45). -/
+def baseAfterLoss (t : Taxpayer) (p : Params := p2026) : Rat :=
+  match t.priorLosses with
+  | [] => taxBase t
+  | _ => taxBase t - ((lossUses p t).map (·.used)).sum
 
 /-! ## Nezdanitelne casti zakladu dane § 15 -/
 
@@ -319,12 +331,12 @@ def Deductions.interest (d : Deductions) : Int :=
 pouzije cely odpocet; pri rozdeleni uzivatel zada svuj podil po omezeni. -/
 def deductions (t : Taxpayer) (p : Params := p2026) : Rat :=
   let b := taxBase t
-  min b (giftDeduction b (pos t.deductions.gifts) p +
+  min (baseAfterLoss t p) (giftDeduction b (pos t.deductions.gifts) p +
     t.deductions.interest +
     min (pos t.deductions.retirement) retirementCap)
 
 /-- § 16 odst. 2: zaklad snizeny o nezdanitelne casti, zaokrouhleny na sta Kc dolu. -/
-def reducedBase (t : Taxpayer) (p : Params := p2026) : Int := roundDown100 (taxBase t - deductions t p).floor
+def reducedBase (t : Taxpayer) (p : Params := p2026) : Int := roundDown100 (baseAfterLoss t p - deductions t p).floor
 
 /-! ## Dan § 16 -/
 
@@ -449,7 +461,7 @@ structure TaxPayments where
 def TaxPayments.balance (a : TaxPayments) (annualNet : Int) : Int :=
   annualNet + a.bonuses - (a.withheld - a.refunded) - a.other
 
-attribute [law_rule] TaxPayments.balance prorate
+attribute [law_rule] TaxPayments.balance prorate baseAfterLoss lossUses
 
 /-- Skutecne prijate a zaplacene penize za rok, pred modelovanou DPFO. -/
 structure CashFlow where
