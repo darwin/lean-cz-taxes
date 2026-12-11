@@ -275,6 +275,42 @@ class CommandLineTests(unittest.TestCase):
             self.assertIn("flat-expenses.precision", case["vyklady"])
             self.assertIn("flat-tax.rounding", case["vyklady"])
 
+    def tool(self, name, *args):
+        res = invoke(sys.executable, ROOT / "tools" / name, *args)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        return res.stdout
+
+    def test_reserves_to_statutory_boundaries(self):
+        def reserves(path, variant):
+            rows = json.loads(self.tool("reserves.py", path, "--varianta", str(variant), "--json"))["varianty"][0]["hranice"]
+            return {row["id"]: row for row in rows}
+        example = EXAMPLES / "varianty.json"
+        shares = reserves(example, 7)["cennePapiry"]
+        self.assertEqual((shares["rezerva"], shares["pred"], shares["po"], shares["zmenaPole"]), (0, 100000, 100001, 1))
+        self.assertEqual((shares["rozdil"]["odvody"], shares["rozdil"]["tokPoOdvodech"]), (7500, -7499))
+        self.assertEqual(shares["deklarace"], "CzLaw.Zdp.Dpfo.securitiesExemptLimit")
+        secondary = reserves(example, 5)["rozhodnaCastka"]
+        self.assertEqual((secondary["druh"], secondary["rezerva"], secondary["splneno"]), ("prah", -1, False))
+        self.assertEqual((secondary["pred"], secondary["po"], secondary["rozdil"]["duchodove"]), (217520, 217521, 18877))
+        bonus = reserves(example, 9)["prijemProBonus"]
+        self.assertEqual((bonus["mez"], bonus["rezerva"], bonus["rozdil"]["odvody"]), (134400, -1, -37524))
+        self.input.write_text(json.dumps({"varianty": [
+            {"osvc": {"zivnost": 1500000}, "pausalniRezim": {"pasmo": 2, "oznamenePasmo": 1},
+             "tok": {"prijato": 1500000, "zaplaceno": 0}},
+            {"zamestnani": 600000, "odpocty": {"dary": 500, "sporeni": 60000, "uroky": 100000},
+             "osobni": {"manzelSDitetemDo3": True, "prijemManzela": 68000}}]}), encoding="utf-8")
+        band = reserves(self.input, 1)
+        self.assertEqual((band["pasmo1"]["rezerva"], band["pasmo1"]["rozdil"]["odvody"]), (0, 91008))
+        self.assertEqual(band["pasmo1"]["deklarace"], "CzLaw.Zdp.PausalniRezim.firstBandFlatRateLimit")
+        self.assertEqual((band["pasmo2"]["mez"], band["obratDph"]["rezerva"]), (2000000, 500000))
+        employee = reserves(self.input, 2)
+        self.assertEqual({k: (v["druh"], v["mez"], v["rezerva"]) for k, v in employee.items() if k != "vyssiSazba"}, {
+            "nepredepsanaDan": ("mez", 200, -11920), "daryMinimum": ("prah", 1000, -500), "daryStrop": ("strop", 180000, 179500),
+            "sporeni": ("strop", 48000, -12000), "uroky": ("strop", 150000, 50000), "prijemManzela": ("mez", 68000, 0)})
+        self.assertEqual((employee["daryMinimum"]["po"], employee["daryMinimum"]["rozdil"]["odvody"]), (1000, -150))
+        self.assertEqual(employee["prijemManzela"]["rozdil"]["odvody"], 24840)
+        self.assertIn("| § 4 odst. 1 písm. t) | mez  | 100 000 |", self.tool("reserves.py", example, "--varianta", "7"))
+
     def test_proposal_impacts_and_unaffected_profiles(self):
         def proposal(*args):
             return invoke(sys.executable, ROOT / "tools/proposals.py", self.input, *args)

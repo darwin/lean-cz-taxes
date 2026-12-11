@@ -1014,6 +1014,113 @@ def Assessment.limits (r : Assessment) : Json := Id.run do
     ("vedlejsiUcast", toJson (r.pension.bind fun (_, v) => v.decisiveAmount.map fun _ =>
       (v.mixed.map (·.secondaryInsured)).getD v.participates))]
 
+/-- Zakonna hranice, kterou varianta meri. Strop je castka, nad kterou se dal nic nezapocte. Mez meni
+prekrocenim rezim. Prah prinese vyhodu az svym dosazenim. -/
+structure Boundary where
+  id : String
+  rule : Name
+  provision : String
+  kind : String
+  quantity : Rat
+  limit : Rat
+  /-- Pole vstupu, jejichz zvyseni velicinu zvysi. -/
+  fields : List String := []
+
+def Boundary.met (b : Boundary) : Bool := if b.kind == "prah" then b.limit ≤ b.quantity else b.quantity ≤ b.limit
+
+/-- Castka v Kc jako cislo JSON, halere na dve desetinna mista. -/
+def amountJson (x : Rat) : Json :=
+  if x.den == 1 then toJson x.num else .num ⟨(x * 100).floor, 2⟩
+
+/-- Hranice z konstant modelu, ktere se tykaji zadane varianty, s velicinou z tehoz vymereni. -/
+def Assessment.boundaries (r : Assessment) (p : Params) : List Boundary := Id.run do
+  let v := r.variant
+  let t := v.taxpayer
+  let d := t.deductions
+  let present (object : String) (keys : List String) : List String :=
+    let o := (v.input.getObjVal? object).toOption.getD .null
+    (keys.filter fun key => (o.getObjVal? key).isOk).map fun key => s!"{object}.{key}"
+  let business := present "osvc" ["zivnost", "remeslo", "jine", "najemObchodni"]
+  let wage := if (v.input.getObjVal? "zamestnani").isOk then ["zamestnani"] else []
+  let mut result : List Boundary := []
+  if let some f := v.flat then
+    let tests := { v.forIncomeTests with employment := t.employment + agreementWages v.agreements false p }
+    let activity := CzLaw.Zdp.PausalniRezim.activityForBands tests
+    let craft := CzLaw.Zdp.PausalniRezim.mostly activity activity.craft
+    let trade := CzLaw.Zdp.PausalniRezim.mostly activity (activity.craft + activity.trade)
+    for band in (f.notified.toList ++ [f.chosen]).eraseDups.mergeSort (·.number ≤ ·.number) do
+      let rule := match band with
+        | .first => if craft then ``CzLaw.Zdp.PausalniRezim.firstBandCraftLimit
+            else if trade then ``CzLaw.Zdp.PausalniRezim.firstBandFlatRateLimit else ``CzLaw.Zdp.PausalniRezim.firstBandLimit
+        | .second => if trade then ``CzLaw.Zdp.PausalniRezim.secondBandFlatRateLimit else ``CzLaw.Zdp.PausalniRezim.secondBandLimit
+        | .third => ``CzLaw.Zdp.PausalniRezim.thirdBandLimit
+      result := result ++ [⟨s!"pasmo{band.number}", rule, "§ 2a odst. 5", "mez",
+        activity.income, CzLaw.Zdp.PausalniRezim.incomeLimit activity band, business⟩]
+    result := result ++ [⟨"pausalniOstatniPrijmy", ``CzLaw.Zdp.PausalniRezim.otherIncomeLimit,
+      "§ 7a odst. 1 písm. b)", "mez",
+      otherTaxableIncome tests - tests.capital.businessInterest, CzLaw.Zdp.PausalniRezim.otherIncomeLimit,
+      present "kapital" ["ostatni"] ++ present "najem" ["prijmy"] ++ present "ostatni" ["prilezitostne"]⟩]
+  if let some tax := r.tax then
+    result := result ++ [⟨"vyssiSazba", ``rateThreshold, "§ 16 odst. 1", "mez",
+      tax.reducedBase, rateThreshold p, wage ++ business ++ present "najem" ["prijmy"]⟩]
+    result := result ++ [⟨"nepredepsanaDan", ``unassessedTaxLimit, "§ 38b", "mez",
+      tax.taxComputed, unassessedTaxLimit, wage ++ business ++ present "najem" ["prijmy"]⟩]
+    if d.gifts > 0 then
+      let floor := (tax.taxBase * giftMinPct / 100).floor + 1
+      result := result ++ [
+        ⟨"daryMinimum", ``giftMinPct, "§ 15 odst. 1", "prah",
+          d.gifts, min giftMinAmount floor, ["odpocty.dary"]⟩,
+        ⟨"daryStrop", ``Params.giftMaxPct, "§ 15 odst. 1", "strop",
+          d.gifts, CzLaw.percent p.giftMaxPct tax.taxBase, ["odpocty.dary"]⟩]
+    if d.retirement > 0 then
+      result := result ++ [⟨"sporeni", ``retirementCap, "§ 15 odst. 6", "strop",
+        d.retirement, retirementCap, ["odpocty.sporeni"]⟩]
+    if d.mortgageInterest > 0 then
+      result := result ++ [⟨"uroky", ``mortgageInterestCap, "§ 15 odst. 4", "strop",
+        d.mortgageInterest, mortgageCap d.mortgageMonths, ["odpocty.uroky"]⟩]
+    if d.legacyInterest > 0 then
+      result := result ++ [⟨"urokyStare", ``legacyMortgageCap, "čl. IV zákona č. 386/2020 Sb.", "strop",
+        d.legacyInterest, mortgageCap d.legacyMonths legacyMortgageCap, ["odpocty.urokyStare"]⟩]
+    if t.personal.spouseWithToddler then
+      result := result ++ [⟨"prijemManzela", ``spouseIncomeLimit, "§ 35bb odst. 2 písm. b)", "mez",
+        t.personal.spouseIncome, spouseIncomeLimit, ["osobni.prijemManzela"]⟩]
+    if !t.personal.children.isEmpty then
+      let income := { t with employment := t.employment + agreementWages v.agreements v.includeWithholding p }
+      result := result ++ [⟨"prijemProBonus", ``bonusIncomeThreshold, "§ 35c odst. 4", "prah",
+        bonusIncome income, bonusIncomeThreshold p, wage ++ business⟩]
+  let other := (v.input.getObjVal? "ostatni").toOption.getD .null
+  let has (key : String) := (other.getObjVal? key).isOk
+  let transfers (s : Transfers) := s.annualTotal.getD s.proceeds
+  if has "cpPrijmy" || has "cpUhrn" || has "akcie" then
+    result := result ++ [⟨"cennePapiry", ``securitiesExemptLimit, "§ 4 odst. 1 písm. t)", "mez",
+      transfers t.other.securities, securitiesExemptLimit, present "ostatni" ["cpPrijmy"]⟩]
+  if has "kryptoPrijmy" || has "kryptoUhrn" || has "kryptoPrevody" then
+    result := result ++ [⟨"krypto", ``cryptoExemptLimit, "§ 4 odst. 1 písm. zj)", "mez",
+      transfers t.other.crypto, cryptoExemptLimit, present "ostatni" ["kryptoPrijmy"]⟩]
+  if has "prilezitostne" then
+    result := result ++ [⟨"prilezitostne", ``otherIncomeExemptLimit, "§ 10 odst. 3 písm. a)", "mez",
+      t.other.occasional, otherIncomeExemptLimit, ["ostatni.prilezitostne"]⟩]
+  if let some (_, pension) := r.pension then
+    if let some decisive := pension.decisiveAmount then
+      result := result ++ [⟨"rozhodnaCastka", ``CzLaw.SocialniPojistne.Osvc.decisiveAmount,
+        "§ 10 odst. 2 zákona č. 155/1995 Sb.", "prah",
+        (pension.mixed.map (·.secondaryIncome)).getD (partial7 t), decisive, business⟩]
+    result := result ++ [⟨"maximalniZaklad", ``CzLaw.SocialniPojistne.Osvc.maximumBase,
+      "§ 15a zákona č. 589/1992 Sb.", "strop",
+      pension.assessmentBase + v.premiums.employeeBase, CzLaw.SocialniPojistne.Osvc.maximumBase p, business⟩]
+  -- MODEL: [limits.turnover] obrat pro DPH odhadujeme prijmy ze samostatne cinnosti za kalendarni rok. Skutecny obrat
+  -- podle § 4a zakona c. 235/2004 Sb. pocita uplaty bez dane podle dne uskutecneni plneni, viz prikaz `dph`.
+  if t.selfEmployed.income > 0 then
+    result := result ++ [⟨"obratDph", ``CzLaw.Dph.Registrace.turnoverLimit, "§ 6 odst. 1 zákona č. 235/2004 Sb.",
+      "mez", t.selfEmployed.income, CzLaw.Dph.Registrace.turnoverLimit, business⟩]
+  return result
+
+def Boundary.json (b : Boundary) : Json :=
+  let reserve := if b.kind == "prah" then b.quantity - b.limit else b.limit - b.quantity
+  Json.mkObj [("id", toJson b.id), ("deklarace", toJson (toString b.rule)), ("ustanoveni", toJson b.provision),
+    ("druh", toJson b.kind), ("hodnota", amountJson b.quantity), ("mez", amountJson b.limit), ("rezerva", amountJson reserve),
+    ("splneno", toJson b.met), ("pole", toJson b.fields)]
+
 def assessmentData (p : Params) (vs : List Assessment) : Json :=
   Json.mkObj [("rok", toJson p.year), ("varianty", toJson (vs.map fun r =>
     let (keys, columns) := tableColumns p [r]
@@ -1022,6 +1129,7 @@ def assessmentData (p : Params) (vs : List Assessment) : Json :=
           ("rozdilProtiZakladu", Json.mkObj [("odvody", toJson total), ("tokPoOdvodech", toJson cash)])]
       | none => []
     Json.mkObj ([("nazev", toJson r.variant.name), ("castky", r.amounts), ("platby", r.paymentAmounts p), ("skupiny", toJson (r.groups p)), ("meze", r.limits),
+      ("hranice", toJson ((r.boundaries p).map Boundary.json)),
       ("radky", Json.mkObj ((keys.drop 1).zip (((columns.headD []).drop 1).map toJson)))] ++ base)))]
 
 def variantKeys : List String := ["samostatnyZaklad", "nazev", "tok", "zamestnani", "vybranoSrazkou", "osvc", "kapital", "najem", "ostatni", "odpocty", "osobni", "pojistne", "pausalniRezim", "platbyDane", "mzdyPoMesicich", "dpp", "zahrnoutSrazkuDpp", "priznani", "drivejsiZtraty", "obzp"]

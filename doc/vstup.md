@@ -186,11 +186,21 @@ V `castky` je daň po bonusu, obě pojistná OSVČ, OBZP, součet odvodů a čis
 
 ## Citlivost varianty
 
-`python3 tools/sensitivity.py examples/varianty.json --varianta 7 --pole ostatni.cpPrijmy --krok 1` přepočte příjem o korunu níže a výše. U celokorunového hodnotového testu uvede obě sousední částky, změnu odvodů, změnu toku a deklaraci v dokladu. U akcií zadejte například `--pole 'ostatni.akcie[0].prevod'` pro porovnání posledního dne před splněním časového testu s prvním dnem po něm. Pro příjmy OSVČ s vedlejší účastí hledá nástroj hranici přímo voláním modelu. Celoroční zisk 117 520 a 117 521 Kč v ukázce odpovídá tržbám 217 520 a 217 521 Kč při výdajích 100 000 Kč.
+`python3 tools/sensitivity.py examples/varianty.json --varianta 7 --pole ostatni.cpPrijmy --krok 1` přepočte příjem o korunu níže a výše. U celokorunového hodnotového testu uvede obě sousední částky, změnu odvodů, změnu toku a deklaraci v dokladu. U akcií zadejte například `--pole 'ostatni.akcie[0].prevod'` pro porovnání posledního dne před splněním časového testu s prvním dnem po něm. Pro příjmy OSVČ s vedlejší účastí hledá nástroj hranici přímo voláním modelu. Přehled všech hranic varianty najednou dává `tools/reserves.py`. Celoroční zisk 117 520 a 117 521 Kč v ukázce odpovídá tržbám 217 520 a 217 521 Kč při výdajích 100 000 Kč.
 
 Přesun klasifikace umožňuje např. `--presun najem.prijmy osvc.zivnost` nebo `--presun kapital.ostatni ostatni.prilezitostne`. Volitelná `--castka-presunu` omezí přesun na část příjmu. `--podminka 'ostatni.kryptoPrevody[0].casovyTest'` obrátí potvrzení doby držby. Při změně tržby se stejně změní přijaté peníze v zadaném toku, při změně skutečných výdajů platby. Jinou vazbu lze určit volbou `--tok prijato|zaplaceno|beze-zmeny`. Přesun mezi paragrafy a změna podmínky zachovávají hotovost. Výstup označuje nejbližší z nalezených hranic pro každé posuzované pole samostatně.
 
 U cenných papírů hledá přepínač `--krok 0.01` sousední příjmy po haléřích. Je-li zadán i `cpUhrn`, zůstává při posunu příjmu zachován rozdíl mezi úhrnem všech převodů a zadanými krátkodobými příjmy. Například při dalších převodech za 0,50 Kč stačí posun krátkodobého příjmu z 99 999,50 na 99 999,51 Kč. Přehled přičte změnu hotovosti k čistému toku s haléřovou přesností.
+
+## Rezervy do zákonných hranic
+
+`python3 tools/reserves.py examples/varianty.json --varianta 7` vypíše všechny hranice, které model u varianty měří: rozhodné příjmy pásem a úhrn ostatních příjmů v paušálním režimu, hranici vyšší sazby, 200 Kč podle § 38b, minimum a strop darů, spoření na stáří, úroky z úvěru na bydlení, hodnotové testy cenných papírů, kryptoaktiv a příležitostných příjmů, příjem manžela, příjem pro daňový bonus, rozhodnou částku vedlejší činnosti, maximální vyměřovací základ a obrat pro DPH. Hodnoty mezí pocházejí z konstant modelu a výstup `--data` je uvádí u každé varianty v seznamu `hranice`.
+
+- `druh` rozlišuje strop (nad ním se částka dál nezapočte), mez (překročením se mění režim) a práh (výhoda vznikne až jeho dosažením).
+- `rezerva` je vzdálenost veličiny od hranice na straně, na které podmínka platí. Záporná rezerva znamená, že je veličina na druhé straně.
+- `zmenaPole` říká, o kolik korun se musí změnit první pole vstupu, které veličinu ovlivňuje, aby hranice změnila stav. Sloupce za hranicí porovnávají dvě sousední koruny, mezi kterými ke změně dojde.
+
+Varianta `CP 100 000` má u cenných papírů rezervu 0 Kč a další koruna sníží čistý tok o 7 499 Kč. Obrat pro DPH nástroj odhaduje příjmy ze samostatné činnosti a dopad registrace nepočítá. Limity spolupráce podle § 13 hlídá už kontrola vstupu. Přepínač `--json` vrátí stejné údaje strojově.
 
 ## Výplata ze s.r.o. a samostatný základ DPFO
 
