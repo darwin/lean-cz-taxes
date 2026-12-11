@@ -171,10 +171,9 @@ Příkaz `python3 -B tools/compare_lexifina.py ../lean-tax-models` porovná synt
 | `CzLaw/Zdp/Dpfo/Quotes.lean` | DPFO: doslovné citace ustanovení |
 | `CzLaw/ZdravotniPojistne/Osvc/Model.lean` | zdravotní pojistné OSVČ, zákon č. 592/1992 Sb.: vyměřovací základ, minimum a roční pojistné (§ 2 a § 3a), v paušálním režimu základ pásma a záloha (§ 3a odst. 5 až 7 a § 8a) |
 | `CzLaw/ZdravotniPojistne/Osvc/Advances.lean` | měsíční zálohy běžné OSVČ a vypořádání zaplaceného pojistného |
-| `CzLaw/ZdravotniPojistne/Obzp/` | měsíční pojistné osoby bez zdanitelných příjmů podle § 3b |
-| `CzLaw/Dph/Registrace/` | obrat a den vzniku plátcovství podle § 4a a § 6 zákona č. 235/2004 Sb. |
 | `CzLaw/ZdravotniPojistne/Osvc/Theorems.lean` | vlastnosti pojistného, hranice minima a částky roku 2026 |
 | `CzLaw/ZdravotniPojistne/Osvc/Quotes.lean` | zdravotní pojistné OSVČ: doslovné citace ustanovení |
+| `CzLaw/ZdravotniPojistne/Obzp/` | měsíční pojistné osoby bez zdanitelných příjmů podle § 3b |
 | `CzLaw/SocialniPojistne/Osvc/Model.lean` | důchodové pojistné OSVČ, zákony č. 589/1992 Sb. a č. 155/1995 Sb.: účast na pojištění, rozhodná částka, vyměřovací základ, roční pojistné, minimální zálohy a roční vypořádání, v paušálním režimu základ pásma, záloha a pojistné (§ 5b odst. 3 a § 14 odst. 3) |
 | `CzLaw/SocialniPojistne/Osvc/Theorems.lean` | vlastnosti pojistného, hranice účasti při vedlejší činnosti, minimální zálohy pro oba roky a vypořádání podle zákona č. 90/2026 Sb. |
 | `CzLaw/SocialniPojistne/Osvc/Quotes.lean` | důchodové pojistné OSVČ: doslovné citace ustanovení včetně obou podob § 14 odst. 5 |
@@ -184,6 +183,7 @@ Příkaz `python3 -B tools/compare_lexifina.py ../lean-tax-models` porovná synt
 | `CzLaw/Zdp/PausalniRezim/Advance.lean` | paušální záloha podle roku a pásma včetně přirážky EET OFF od roku 2027 |
 | `CzLaw/Zdp/PausalniRezim/BreakEven.lean` | důkazy bodů zvratu pro všechna pásma a rodinné slevy |
 | `CzLaw/Zdp/PausalniRezim/Quotes.lean` | paušální režim: doslovné citace ustanovení |
+| `CzLaw/Dph/Registrace/` | obrat a den vzniku plátcovství podle § 4a a § 6 zákona č. 235/2004 Sb. |
 | `Main.lean` | CLI `dpfo` pro varianty daně a pojistného |
 | `sources/esbirka/<předpis>/<znění>` | text znění vygenerovaný z otevřených dat e-Sbírky (needitovat, otisky hlídá `just check`) |
 | `tools/` | extrakce z e-Sbírky, kontrola citací, ověření nálezu, testy příkazů a shody s formuláři |
