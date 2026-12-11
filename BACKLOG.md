@@ -5,7 +5,6 @@ V oddílu **Připraveno** jsou úkoly seřazené od nejvyšší priority. U kaž
 ## Připraveno
 
 1. [Roční výpočet za rok 2027](backlog/backlog_rocni_vypocet_2027.md)
-1. [Paušální režim na příští rok: vstup, pásmo, nebo běžné zdanění](backlog/backlog_rozhodnuti_o_pausalnim_rezimu.md)
 1. [Rok bez vyhlášených parametrů jako označený odhad](backlog/backlog_odhad_budouciho_roku.md)
 
 ## Sledovat

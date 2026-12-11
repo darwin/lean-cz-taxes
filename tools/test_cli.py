@@ -601,6 +601,53 @@ class CommandLineTests(unittest.TestCase):
         self.assert_error(dates({"rok": 2031}), 1, "nepodporovane obdobi 2031 pro lhuty")
         self.assert_error(dates({"rok": 2026, "podaniPrehleduDuchodove": "2027-06-30"}), 1, "nejpozdeji v posledni den lhuty")
 
+    def test_flat_regime_decision(self):
+        """Pausalni rezim na dalsi rok: pripustna pasma z prijmu predchoziho roku, poradi voleb, odstup a lhuta."""
+        def decide(previous, estimate, actual=None, year=2026):
+            plan = {"rok": year, "predchoziRok": {"osvc": previous}, "odhad": estimate}
+            if actual is not None:
+                plan["skutecneVydaje"] = actual
+            self.input.write_text(json.dumps(plan), encoding="utf-8")
+            return json.loads(self.tool("flat_regime.py", self.input, "--json"))
+        insurance = {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}
+        family = {"osvc": {"zivnost": 1000000}, "osobni": {"deti": [False, False]}, "pojistne": insurance}
+        # Pri zisku 446 343 Kc vyjdou bezne odvody stejne jako prvni pasmo, pri zisku 446 344 Kc je pasmo o korunu levnejsi.
+        tie = {e["nazev"]: e for e in decide({"zivnost": 950000}, family, 553657)["volby"]}
+        self.assertEqual((tie["skutečné výdaje"]["odvody"], tie["paušální režim, 1. pásmo"]["odvody"]), (109928, 109928))
+        result = decide({"zivnost": 950000}, family, 553656)
+        options = {e["nazev"]: e for e in result["volby"]}
+        self.assertEqual((options["skutečné výdaje"]["odvody"], options["paušální režim, 1. pásmo"]["odvody"]), (109929, 109928))
+        self.assertEqual((result["pripustnaPasma"], result["nejlepsi"], options["výdaje paušálem"]["odvody"]),
+                         ([1, 2, 3], "výdaje paušálem", 95540))
+        self.assertEqual(options["paušální režim, 2. pásmo"]["rozdilProtiNejlepsi"], 200936 - 95540)
+        income, expenses = result["odstupy"]
+        self.assertEqual((income["pole"], income["nahoru"]["odstup"], income["nahoru"]["potom"]),
+                         ("osvc.zivnost", 115859, "paušální režim, 1. pásmo"))
+        self.assertEqual((expenses["pole"], expenses["dolu"], expenses["nahoru"]["odstup"], expenses["nahoru"]["potom"]),
+                         ("skutecneVydaje", None, 46344, "skutečné výdaje"))
+        # Odstup odpovida rocnimu vypoctu: na hranici pausal vydaju jeste nevyhrava nad pasmem o korunu dal.
+        edge = income["nahoru"]["posledniSeStejnouVolbou"]
+        def odvody(amount, **extra):
+            self.input.write_text(json.dumps({"rok": 2026, "varianty": [dict(family, osvc={"zivnost": amount}, **extra)]}), encoding="utf-8")
+            return json.loads(subprocess.check_output([DPFO, "--data", self.input], text=True, encoding="utf-8"))["varianty"][0]["castky"]["odvody"]
+        band = odvody(edge, pausalniRezim={"pasmo": 1})
+        self.assertLessEqual(odvody(edge), band)
+        self.assertGreater(odvody(edge + 1), band)
+        self.assertEqual((result["lhutaOznameni"]["den"], result["lhutaOznameni"]["puvodni"]), ("2026-01-12", "2026-01-10"))
+        # Zivnost s prijmy konciciho roku 1 500 001 Kc prvni pasmo v nabidce nema.
+        single = {"osvc": {"zivnost": 1400000}, "pojistne": insurance}
+        result = decide({"zivnost": 1500001}, single)
+        self.assertEqual((result["pripustnaPasma"], [e["nazev"] for e in result["volby"]]),
+                         ([2, 3], ["výdaje paušálem", "paušální režim, 2. pásmo", "paušální režim, 3. pásmo"]))
+        self.assertEqual(decide({"zivnost": 1500000}, single)["pripustnaPasma"], [1, 2, 3])
+        # Odhad nad hranici pasma: § 7a nesplnen, pasmo se zdani bezne a volbou neni.
+        over = decide({"zivnost": 900000}, {"osvc": {"zivnost": 1600000}, "pojistne": insurance})
+        first = next(e for e in over["volby"] if e["nazev"] == "paušální režim, 1. pásmo")
+        self.assertEqual((first["danRovnaPausalni"], over["nejlepsi"] != first["nazev"]), (False, True))
+        self.assertIn("a", first["duvody"])
+        self.input.write_text(json.dumps({"rok": 2026, "predchoziRok": {"osvc": {}}, "odhad": dict(single, pausalniRezim={"pasmo": 1})}), encoding="utf-8")
+        self.assert_error(invoke(sys.executable, ROOT / "tools" / "flat_regime.py", self.input), 1, "odhad nesmí obsahovat pausalniRezim")
+
     def test_household_split(self):
         """Rozdeleni deti, uroku a spoluprace mezi manzele: poradi podle odvodu domacnosti a shoda s rucni variantou."""
         def split(**fields):

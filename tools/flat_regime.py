@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+"""Porovna pro odhad roku vydaje pausalem, skutecne vydaje a kazde pripustne pasmo pausalniho rezimu."""
+
+import argparse
+import copy
+import json
+from pathlib import Path
+
+from model_cli import money_json, run_model
+
+KEYS = {"rok", "predchoziRok", "odhad", "skutecneVydaje"}
+ALLOWED = "pausalni: pripustna pasma § 2a/5"
+# Odstup hledame nejvyse do teto zmeny odhadu, dal uz o stejny odhad nejde.
+SEARCH_LIMIT = 2_000_000
+
+
+def read_plan(data):
+    if not isinstance(data, dict) or set(data) - KEYS:
+        raise ValueError(f"vstup smí obsahovat jen: {', '.join(sorted(KEYS))}")
+    for key in ("predchoziRok", "odhad"):
+        if not isinstance(data.get(key), dict) or not isinstance(data[key].get("osvc"), dict):
+            raise ValueError(f"{key}.osvc je povinný objekt s příjmy ze samostatné činnosti")
+    if "pausalniRezim" in data["odhad"]:
+        raise ValueError("odhad nesmí obsahovat pausalniRezim, pásma zkouší nástroj sám")
+    actual = data.get("skutecneVydaje")
+    if actual is not None and (not isinstance(actual, int) or isinstance(actual, bool) or actual < 0):
+        raise ValueError("skutecneVydaje musí být nezáporné celé Kč")
+    return {"rok": data.get("rok", 2026), "predchozi": data["predchoziRok"], "odhad": data["odhad"], "skutecne": actual}
+
+
+def admissible(year, previous):
+    """§ 2a odst. 1 pism. b) a odst. 4: pasma, jejichz rozhodne prijmy predchozi rok neprekrocil."""
+    incomes = {k: v for k, v in previous["osvc"].items() if k not in ("vydaje", "skutecneVydaje", "prechod")}
+    probe = {"osvc": incomes, "pausalniRezim": {"pasmo": 3}}
+    row = run_model({"rok": year, "varianty": [probe]})["varianty"][0]["radky"][ALLOWED]
+    return [] if row == "-" else [int(band) for band in row.split(", ")]
+
+
+def options(plan, bands, estimate=None, actual=None):
+    """Zpusoby zdaneni odhadu. Kazdy je varianta rocniho vypoctu a pocita je jedno volani modelu."""
+    estimate = plan["odhad"] if estimate is None else estimate
+    actual = plan["skutecne"] if actual is None else actual
+    flat = copy.deepcopy(estimate)
+    flat["osvc"].pop("skutecneVydaje", None)
+    flat["osvc"]["vydaje"] = "pausal"
+    variants = [("výdaje paušálem", flat)]
+    if actual is not None:
+        ordinary = copy.deepcopy(flat)
+        ordinary["osvc"].update(vydaje="skutecne", skutecneVydaje=actual)
+        variants.append(("skutečné výdaje", ordinary))
+    for band in bands:
+        regime = copy.deepcopy(flat)
+        regime["pausalniRezim"] = {"pasmo": band}
+        variants.append((f"paušální režim, {band}. pásmo", regime))
+    assessed = run_model({"rok": plan["rok"], "varianty": [dict(v, nazev=name) for name, v in variants]})["varianty"]
+    result = []
+    for (name, _), outcome in zip(variants, assessed):
+        rows = outcome["radky"]
+        entry = {"nazev": name, "odvody": outcome["castky"]["odvody"]}
+        if name.startswith("paušální režim"):
+            entry["danRovnaPausalni"] = rows["pausalni: dan rovna pausalni § 7a/1"] == "ano"
+            if not entry["danRovnaPausalni"]:
+                entry["duvody"] = rows["pausalni: duvody § 7a"]
+        result.append(entry)
+    return result
+
+
+def best(entries):
+    """Nejnizsi odvody. Pasmo s nesplnenym § 7a se zdani bezne, volbou tedy neni. Pri shode vyhraje drivejsi."""
+    eligible = [e for e in entries if e.get("danRovnaPausalni", True)]
+    return min(eligible, key=lambda e: e["odvody"])["nazev"]
+
+
+def margin(plan, bands, field, winner):
+    """O kolik Kc se smi pole odhadu pohnout dolu a nahoru, nez se zmeni nejlepsi volba."""
+    def at(value):
+        if field == "skutecneVydaje":
+            return best(options(plan, bands, actual=value))
+        estimate = copy.deepcopy(plan["odhad"])
+        estimate["osvc"][field.split(".")[1]] = value
+        return best(options(plan, bands, estimate=estimate))
+    current = plan["skutecne"] if field == "skutecneVydaje" else plan["odhad"]["osvc"][field.split(".")[1]]
+    result = {"pole": field, "hodnota": current}
+    for direction, key in ((-1, "dolu"), (1, "nahoru")):
+        # Nejdriv najdeme po zdvojovani kroku hodnotu s jinou volbou, pak hranici dohledame pulenim.
+        step, same, other = 1, current, None
+        while step <= SEARCH_LIMIT:
+            value = current + direction * step
+            if value < 0:
+                value = 0
+            if at(value) != winner:
+                other = value
+                break
+            same = value
+            if value == 0:
+                break
+            step *= 2
+        if other is None:
+            result[key] = None
+            continue
+        while abs(other - same) > 1:
+            middle = (other + same) // 2
+            if at(middle) == winner:
+                same = middle
+            else:
+                other = middle
+        result[key] = {"odstup": abs(same - current), "posledniSeStejnouVolbou": same, "potom": at(other)}
+    return result
+
+
+def decide(plan):
+    bands = admissible(plan["rok"], plan["predchozi"])
+    entries = options(plan, bands)
+    winner = best(entries)
+    lowest = next(e["odvody"] for e in entries if e["nazev"] == winner)
+    for e in entries:
+        e["rozdilProtiNejlepsi"] = e["odvody"] - lowest
+    fields = [f"osvc.{k}" for k, v in plan["odhad"]["osvc"].items() if isinstance(v, int) and not isinstance(v, bool) and v > 0]
+    if plan["skutecne"] is not None:
+        fields.append("skutecneVydaje")
+    notice = run_model({"rok": plan["rok"]}, "terminy")["oznameniPausalnihoRezimu"]
+    return {"rok": plan["rok"], "pripustnaPasma": bands, "volby": entries, "nejlepsi": winner,
+            "odstupy": [margin(plan, bands, field, winner) for field in fields], "lhutaOznameni": notice}
+
+
+def amount(value):
+    return f"{value:,}".replace(",", " ")
+
+
+def text(result):
+    bands = ", ".join(str(b) for b in result["pripustnaPasma"]) or "žádné"
+    lines = [f"Zdanění odhadu roku {result['rok']}", "", f"Pásma přípustná podle příjmů předchozího roku: {bands}", ""]
+    for e in result["volby"]:
+        state = "" if e.get("danRovnaPausalni", True) else f" · § 7a nesplněn ({e['duvody']}), zdaní se běžně"
+        mark = " ← nejnižší odvody" if e["nazev"] == result["nejlepsi"] else f" (+{amount(e['rozdilProtiNejlepsi'])} Kč)"
+        lines.append(f"- {e['nazev']}: {amount(e['odvody'])} Kč{mark}{state}")
+    lines.append("")
+    for m in result["odstupy"]:
+        parts = []
+        for key, label in (("dolu", "dolů"), ("nahoru", "nahoru")):
+            side = m[key]
+            parts.append(f"{label} beze změny" if side is None else
+                         f"{label} o {amount(side['odstup'])} Kč, potom {side['potom']}")
+        lines.append(f"Odstup pole {m['pole']} ({amount(m['hodnota'])} Kč): {'; '.join(parts)}")
+    notice = result["lhutaOznameni"]
+    moved = f", posun z {notice['puvodni']}" if notice["posun"] else ""
+    lines += ["", f"Oznámení o vstupu do paušálního režimu nebo o změně pásma pro rok {result['rok']}: "
+                  f"do {notice['den']} ({notice['ustanoveni']}{moved})"]
+    return "\n".join(lines)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("soubor", type=Path)
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args()
+    try:
+        result = decide(read_plan(json.loads(args.soubor.read_text(encoding="utf-8-sig"))))
+    except ValueError as error:
+        parser.exit(1, f"chyba: {str(error).removeprefix('chyba: ')}\n")
+    print(money_json(result) if args.json else text(result))
+
+
+if __name__ == "__main__":
+    main()

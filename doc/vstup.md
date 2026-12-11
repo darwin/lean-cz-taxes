@@ -244,6 +244,14 @@ Změnu stavu každé hranice, kterou model u varianty měří, dohledá průchod
 
 Text je šablona nad daty. Každé číslo zprávy stojí v dokladu nebo v přepočtu hranic z `tools/reserves.py` a dva běhy nad stejným vstupem dají stejný soubor. Zpráva nad skutečnými částkami patří mimo repozitář.
 
+## Paušální režim na další rok
+
+`python3 tools/flat_regime.py rezim.json` porovná pro odhad roku výdaje paušálem, skutečné výdaje a každé přípustné pásmo paušálního režimu. Vstup má podobu `{"rok":2026,"predchoziRok":{"osvc":{"zivnost":950000}},"odhad":{"osvc":{"zivnost":1000000},"osobni":{"deti":[false,false]},"pojistne":{"duchodoveHlavniMesicu":12,"zdravotniMinimumMesicu":12}},"skutecneVydaje":553656}`. Objekt `predchoziRok.osvc` nese příjmy končícího roku ve stejném členění jako roční výpočet, `odhad` je varianta odhadovaného roku bez `pausalniRezim` a volitelné `skutecneVydaje` odhad skutečných výdajů.
+
+Z příjmů předchozího roku nástroj určí pásma, která lze zvolit (§ 2a odst. 1 písm. b) a odst. 4). Živnost s příjmy 1 500 001 Kč první pásmo v nabídce nemá. Každou volbu spočítá roční model a seřadí je podle odvodů. Pásmo, u kterého by odhad nesplnil § 7a, se zdaní běžně, výstup to uvede s důvodem a volbou není. V ukázce vychází se skutečnými výdaji 553 657 Kč stejných 109 928 Kč jako první pásmo, s výdaji o korunu nižšími je pásmo o korunu levnější a nejnižší odvody 95 540 Kč mají výdaje paušálem.
+
+Řádky `Odstup` říkají, o kolik Kč se smí každé pole odhadu pohnout dolů a nahoru, než se nejlepší volba změní, a která volba ji vystřídá. Poslední řádek uvádí lhůtu oznámení o vstupu do paušálního režimu nebo o změně pásma, tedy desátý den roku posunutý na pracovní den. Pro rok 2026 je to pondělí 12. ledna. Volba `--json` vypíše stejné údaje strojově. [Předpoklady](hranice-modelu.md#paušální-režim)
+
 ## Platební kalendář
 
 `python3 tools/payment_calendar.py vstup.json --varianta 1 --lhuta 4` sestaví chronologický seznam plateb a podání jedné varianty. Volba `--lhuta` je lhůta přiznání v měsících podle § 136 daňového řádu: 3 (výchozí), 4 při pozdějším elektronickém podání nebo 6 při podání poradcem. Každý řádek uvádí den, událost, částku, příjemce a ustanovení. Den, který připadl na sobotu, neděli nebo svátek, je posunut na nejbližší pracovní den a řádek vypíše i původní den.
