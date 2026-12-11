@@ -74,6 +74,33 @@ class ExportTest(unittest.TestCase):
         extract(self.directory, out, {"sb/2000/1"}, set())
         self.assertEqual({p.name for p in out.iterdir()}, {"sb-2000-1_2001-01-01.jsonl", "versions.json"})
 
+    def test_version_held_in_two_documents(self):
+        """Zneni vedene ve dvou dokumentech se prijme jen pri shode textu a pouzije se kopie s nizsim cislem."""
+        iri = "/eli/cz/sb/2000/1/2001-01-01/dokument"
+        def node(document, fragment):
+            return {"iri": "esel-esb:" + iri[1:], "znění-fragment-eli": iri, "znění-dokument-id": document,
+                    "právní-akt-fragment": {"fragment-id": fragment}}
+        def fragment(number, text):
+            return {"fragment-id": number, "fragment-text": text, "cis-esb-typ-fragmentu-položka": "Text"}
+        self.write("003PravniAktZneniFragment.json.gz", json.dumps({"položky": [node(9, 2), node(7, 1)]}))
+        self.write("004PravniAktFragment.json.gz", json.dumps({"položky": [
+            fragment(1, '<var>1.</var> podle <a href="#">§ 1</a> činí 5 Kč'), fragment(2, '<var>1.</var>podle <a class="x">§ 1</a>činí 5 Kč')]}))
+        out = self.directory / "out"
+        out.mkdir()
+        extract(self.directory, out, {"sb/2000/1"}, set(), {("sb/2000/1", "2001-01-01"): 1})
+        row = json.loads((out / "sb-2000-1_2001-01-01.jsonl").read_text(encoding="utf-8"))
+        self.assertEqual((row["fragmentId"], row["text"]), (1, '<var>1.</var> podle <a href="#">§ 1</a> činí 5 Kč'))
+        self.assertEqual(json.loads((out / "versions.json").read_text(encoding="utf-8")),
+                         [{"act": "sb/2000/1", "version": "2001-01-01", "fragments": 1}])
+        self.write("004PravniAktFragment.json.gz", json.dumps({"položky": [
+            fragment(1, "činí 5 Kč"), fragment(2, "činí 6 Kč")]}))
+        with self.assertRaisesRegex(ValueError, "se lisi textem"):
+            extract(self.directory, out, {"sb/2000/1"}, set())
+        # Tentyz uzel dvakrat v jednom dokumentu zustava chybou exportu.
+        self.write("003PravniAktZneniFragment.json.gz", json.dumps({"položky": [node(7, 1), node(7, 1)]}))
+        with self.assertRaisesRegex(ValueError, "duplicitni uzel"):
+            extract(self.directory, out, {"sb/2000/1"}, set())
+
     def test_attached_text_integrity(self):
         version = self.directory / "sb-2000-1" / "2001-01-01.jsonl"
         version.parent.mkdir()

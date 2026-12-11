@@ -4,6 +4,7 @@
 import argparse
 import gzip
 import json
+import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -98,10 +99,16 @@ def items(path):
             raise ValueError("Chybi seznam polozek nebo za exportem nasleduji dalsi data")
 
 
+def plain(text):
+    """Text fragmentu bez znacek a mezer, pro porovnani dvou kopii tehoz zneni."""
+    return "".join(re.sub(r"<[^>]+>", "", text or "").split())
+
+
 def extract(bulk, target, acts, requested, expected_counts=None, history=None):
-    rows = defaultdict(list)
+    # Export muze totez zneni vest ve dvou dokumentech. Uzly proto drzime po dokumentech a kopie porovname.
+    copies = defaultdict(list)
     needed = set()
-    counts = Counter()
+    nodes = Counter()
     seen = set()
     for it in items(bulk / "003PravniAktZneniFragment.json.gz"):
         iri = it["iri"]
@@ -112,16 +119,17 @@ def extract(bulk, target, acts, requested, expected_counts=None, history=None):
         if act not in acts:
             continue
         version = parts[5]
-        counts[act, version] += 1
+        document = it.get("znění-dokument-id")
+        nodes[act, version, document] += 1
         historical = history and act == history["act"] and history["from"] <= version <= history["through"]
         if requested and (act, version) not in requested and not historical:
             continue
         fid = it["právní-akt-fragment"]["fragment-id"]
-        if not isinstance(fid, int) or not it.get("znění-fragment-eli") or iri in seen:
+        if not isinstance(fid, int) or not it.get("znění-fragment-eli") or (iri, document) in seen:
             raise ValueError(f"Neuplny nebo duplicitni uzel {iri}")
-        seen.add(iri)
+        seen.add((iri, document))
         needed.add(fid)
-        rows[(act, version)].append({
+        copies[(act, version, document)].append({
             "act": act,
             "version": version,
             "eli": it.get("znění-fragment-eli"),
@@ -139,6 +147,14 @@ def extract(bulk, target, acts, requested, expected_counts=None, history=None):
                 for r in (it.get("právní-akt-odkaz") or [])
             ],
         })
+
+    # Ze dvou kopii plati ta s nizsim cislem dokumentu. Pocet uzlu zneni je pocet uzlu teto kopie.
+    documents = defaultdict(list)
+    for act, version, document in nodes:
+        documents[act, version].append(document)
+    chosen = {key: min(group, key=lambda d: (d is None, d)) for key, group in documents.items()}
+    counts = Counter({key: nodes[(*key, document)] for key, document in chosen.items()})
+    rows = {key: copies[(*key, document)] for key, document in chosen.items() if (*key, document) in copies}
 
     missing = requested - rows.keys()
     absent = acts - {act for act, _ in rows}
@@ -160,6 +176,13 @@ def extract(bulk, target, acts, requested, expected_counts=None, history=None):
     if unresolved:
         raise ValueError(f"Chybi {len(unresolved)} fragmentu, napr. {min(unresolved)}")
 
+    def content(group):
+        return {row["eli"]: (plain(texts[row["fragmentId"]][0]), *texts[row["fragmentId"]][1:]) for row in group}
+    for (act, version), group in rows.items():
+        for document in documents[act, version]:
+            if content(copies[(act, version, document)]) != content(group):
+                raise ValueError(f"Kopie zneni {act} {version} se lisi textem")
+
     with output_directory(target) as stage:
         for (act, version), group in rows.items():
             name = act.replace("/", "-") + "_" + version + ".jsonl"
@@ -169,7 +192,7 @@ def extract(bulk, target, acts, requested, expected_counts=None, history=None):
                     f.write(json.dumps(row, ensure_ascii=False) + "\n")
         versions = [{"act": a, "version": v, "fragments": c} for (a, v), c in sorted(counts.items())]
         (stage / "versions.json").write_text(json.dumps(versions, indent=1), encoding="utf-8")
-    print(f"Overeno {len(rows)} zneni, {len(seen)} uzlu a {len(texts)} fragmentu.")
+    print(f"Overeno {len(rows)} zneni, {sum(len(group) for group in rows.values())} uzlu a {len(texts)} fragmentu.")
 
 
 def main():
