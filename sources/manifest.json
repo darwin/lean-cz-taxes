@@ -89,6 +89,26 @@
       "fragments": 1086
     },
     {
+      "eli": "/eli/cz/sb/2006/187/2026-01-01/dokument",
+      "effective": "2026-01-01",
+      "fragments": 2244
+    },
+    {
+      "eli": "/eli/cz/sb/2006/187/2026-04-01/dokument",
+      "effective": "2026-04-01",
+      "fragments": 2198
+    },
+    {
+      "eli": "/eli/cz/sb/2006/187/2026-07-01/dokument",
+      "effective": "2026-07-01",
+      "fragments": 2214
+    },
+    {
+      "eli": "/eli/cz/sb/2006/187/2026-11-01/dokument",
+      "effective": "2026-11-01",
+      "fragments": 2214
+    },
+    {
       "eli": "/eli/cz/sb/2009/280/2026-01-01/dokument",
       "effective": "2026-01-01",
       "fragments": 2411
@@ -119,14 +139,19 @@
       "fragments": 44
     },
     {
-      "eli": "/eli/cz/sb/2026/90/2026-07-01/dokument",
-      "effective": "2026-07-01",
-      "fragments": 26
+      "eli": "/eli/cz/sb/2025/396/0000-00-00/dokument",
+      "effective": "2025-10-10",
+      "fragments": 12
     },
     {
       "eli": "/eli/cz/sb/2026/180/2027-01-01/dokument",
       "effective": "2027-01-01",
       "fragments": 504
+    },
+    {
+      "eli": "/eli/cz/sb/2026/90/2026-07-01/dokument",
+      "effective": "2026-07-01",
+      "fragments": 26
     }
   ],
   "bonusHistory": {
@@ -145,11 +170,13 @@
       "sb/1992/589",
       "sb/1992/592",
       "sb/1995/155",
+      "sb/2006/187",
       "sb/2009/280",
       "sb/2020/386",
       "sb/2022/128",
       "sb/2025/356",
-      "sb/2025/365"
+      "sb/2025/365",
+      "sb/2025/396"
     ],
     "from": "2026-01-01",
     "through": "2026-12-31"
@@ -184,6 +211,14 @@
     "sb-1995-155/2026-01-01.md": "908d45e3d0a079aceed7af6f96e911b865f841085b093b3841050f378ffafe4a",
     "sb-1995-155/2026-11-01.jsonl": "509f2e624adc50a1f2dc89a0de4a288f613118a88545cf1f447bc05ff611c90a",
     "sb-1995-155/2026-11-01.md": "663c074e2ec55287aedf9a9457eaa16381f21b10882d65821afdd02ace3ce5a4",
+    "sb-2006-187/2026-01-01.jsonl": "c50b020cb0b3b34402e9d55253cb8d924da204147857770552c2973e5a1d88c5",
+    "sb-2006-187/2026-01-01.md": "57354522c92a696f4e63ed30dc6632a2bbddac0ac20268946ba10224bbabd4b8",
+    "sb-2006-187/2026-04-01.jsonl": "bc41fc6d39fef2f6a7d7e905c1c8b27f69550b442f7706db784824e468d6779f",
+    "sb-2006-187/2026-04-01.md": "84c8b0fb714403dc326dada29406772f19e7ee9dc12d2a1a0563296679bfc22a",
+    "sb-2006-187/2026-07-01.jsonl": "3132afa152898a610d1dc0b6d669d10a4fdfd9e2e8bd7c66743194b9722c3cbd",
+    "sb-2006-187/2026-07-01.md": "bc0e1e619c7fa5cfa9b4aec614b51b32293f0cf51ee3637b4499a2bd5752874f",
+    "sb-2006-187/2026-11-01.jsonl": "cd3afd405ff14231580764c3eb5d570c9532bb87933c758f30c1373916315945",
+    "sb-2006-187/2026-11-01.md": "2b61b42e1fe3a0b55bb829a750d9d557780e724cae52b5ce724ead98345bf714",
     "sb-2009-280/2026-01-01.jsonl": "25e8c0bd01322ccd3bd6f1ebdf2b0a00b6f4cc1a980260b428545e31c1ca63d9",
     "sb-2009-280/2026-01-01.md": "902239de08530e3d67ae66796d6787c885578982e9a4f31c263dc13761e2855b",
     "sb-2020-386/2021-01-01.jsonl": "e014a30967f7512116b3b078cb6189f2ebf613e698b29ad1dfb035001812afce",
@@ -196,6 +231,8 @@
     "sb-2025-360/2027-01-01.md": "56560e68aa97e5319080773c8c08bf1ae7abcc5f391a5ac294151fa70b0e980b",
     "sb-2025-365/2026-01-01.jsonl": "615aa7e8b70218f7858f2eb038d1d16db997ca99cd0623d2340dcc36e4939a21",
     "sb-2025-365/2026-01-01.md": "6b9ab170f28f8b810c8d6f2e134c4e6c21ea67d1c2e31c7a6cb6ca28d811b4ee",
+    "sb-2025-396/2025-10-10.jsonl": "222d866563b3fe41d9ae3da8b59708a89168f439f64bc15a3df67036b2e8f67d",
+    "sb-2025-396/2025-10-10.md": "393b40c0b5082b56dba86446d978b5272a4b3772138207273b8e5612c9a7e8d9",
     "sb-2026-180/2027-01-01.jsonl": "34b41ce7fecded7746e6d4f97fe37ef84d06e9a67e533c1dba7603c3160fd889",
     "sb-2026-180/2027-01-01.md": "241ec26b8e1fdf435ea7264bba2643f25785aed2a56bd264ded55ed2c50eeadb",
     "sb-2026-90/2026-07-01.jsonl": "3e6e4fd06ba90d5d630bb799768ab51e94c798b23e6ecf0aa7a0790c7bd22b1d",

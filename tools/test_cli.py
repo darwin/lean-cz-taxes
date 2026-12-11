@@ -516,6 +516,21 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(rows["vyporadani: doplatek/preplatek zdravotni"], ["-", "-", "36 258", "39 664", "-"])
         self.assertEqual(rows["penezni tok po DPFO a pojistnem"][1:4], ["109 940"] * 3)
 
+    def test_agreements_by_payer(self):
+        def group(payer, *wages, signed=False):
+            return {"platce": payer, "mesic": 1, "odmeny": wages, "prohlaseni": signed}
+        groups = [group(1, 6000), group(2, 6000)]
+        rows = self.table({"dpp": [group(1, 11999)]}, {"dpp": [group(1, 12000)]},
+                          {"dpp": [group(1, 6000, 6000)]}, {"dpp": groups},
+                          {"dpp": groups, "zahrnoutSrazkuDpp": True, "platbyDane": {"srazeneZalohy": 0}},
+                          {"dpp": [group(1, 6000, signed=True)]})
+        self.assertEqual(rows["DPP 1/1: ucast"], ["ne", "ano", "ano", "ne", "ne", "ne"])
+        self.assertEqual(rows["DPP 1/1: srazka"], ["1 799", "0", "0", "900", "900", "0"])
+        self.assertEqual(rows["dilci zaklad § 6"], ["0", "12 000", "12 000", "0", "12 000", "6 000"])
+        self.assertEqual(rows["doplatek/preplatek DPFO (r. 91)"][4], "-1 800")
+        rows = self.table(*[{"dpp": [group(1, w)], "pausalniRezim": {"pasmo": 1}} for w in (11999, 12000)])
+        self.assertEqual(rows["pausalni: dan rovna pausalni § 7a/1"], ["ano", "ne (pism. b)"])
+
     def test_monthly_wages(self):
         def month(m, wage, children=None):
             return {"mesic": m, "hrubaMzda": wage, "osobni": {"deti": children or []}}

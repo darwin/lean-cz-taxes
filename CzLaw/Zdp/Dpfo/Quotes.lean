@@ -1,5 +1,6 @@
 import CzLaw.Zdp.Dpfo.Model
 import CzLaw.Zdp.Dpfo.Payroll
+import CzLaw.Zdp.Dpfo.Agreements
 import CzLaw.Quote
 
 /-!
@@ -20,6 +21,24 @@ pocitajici deklarace `law_rule` potrebuje aspon jednu citaci druhu `.rule`.
 namespace CzLaw.Zdp.Dpfo
 
 def quotes : List Quote := [
+  ⟨.rule, [``agreementWages], "sb-1992-586_2026-08-01", "norma/cast_3/par_36/odst_6",
+    "započte se daň sražená z těchto příjmů na jeho daň"⟩,
+  ⟨.rule, [``agreementWages], "sb-1992-586_2026-08-01", "norma/cast_3/par_36/odst_6",
+    "veškeré příjmy uvedené v § 6 odst. 4"⟩,
+  ⟨.rule, [``AgreementMonth.slip], "sb-1992-586_2026-08-01", "norma/cast_4/hlava_2/par_38h/odst_5",
+    "vypočte zálohu podle odstavců 2 a 3"⟩,
+  ⟨.rule, [``AgreementMonth.withheld], "sb-1992-586_2026-08-01", "norma/cast_3/par_36/odst_3",
+    "Daň z příjmů vybíraná zvláštní sazbou se zaokrouhluje na celé koruny dolů."⟩,
+  ⟨.rule, [``agreementWithholdingRate], "sb-1992-586_2026-08-01", "norma/cast_3/par_36/odst_2",
+    "činí 15 %"⟩,
+  ⟨.rule, [``AgreementMonth.finalWithholding], "sb-1992-586_2026-08-01", "norma/cast_1/par_6/odst_4",
+    "pokud zaměstnanec u tohoto plátce daně neučinil prohlášení k dani"⟩,
+  ⟨.rule, [``AgreementMonth.finalWithholding], "sb-1992-586_2026-08-01", "norma/cast_1/par_6/odst_4/pism_a",
+    "jejichž úhrnná výše u téhož plátce daně nedosáhne za kalendářní měsíc částku rozhodnou pro účast"⟩,
+  ⟨.rule, [``agreementThreshold2026], "sb-2025-396_2025-10-10", "norma/frag_745158",
+    "činí 12 000 Kč"⟩,
+  ⟨.rule, [``AgreementMonth.insured], "sb-2006-187_2026-11-01", "norma/cast_2/hlava_2/par_7a/odst_3",
+    "u téhož zaměstnavatele více dohod o provedení práce a úhrn započitatelných příjmů"⟩,
   ⟨.rule, [``payslip], "sb-1992-586_2026-08-01", "norma/cast_3/par_35d/odst_4",
     "alespoň výše poloviny minimální mzdy, zaokrouhlené na celé koruny dolů"⟩,
   ⟨.rule, [``payslip, ``monthlyBonusMinimum], "sb-1992-586_2026-08-01", "norma/cast_3/par_35d/odst_4",
