@@ -1,4 +1,4 @@
-# AGENTS.md — lean-czech-law
+# AGENTS.md — lean-cz-taxes
 
 České právo jako formální model v Lean 4, zatím daň z příjmů fyzických osob (zákon č. 586/1992 Sb.) včetně
 paušálního režimu, zdravotní pojistné OSVČ (zákon č. 592/1992 Sb.) a důchodové pojistné OSVČ (zákon č. 589/1992

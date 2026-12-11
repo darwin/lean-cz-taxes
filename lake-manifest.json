@@ -1,6 +1,6 @@
 {"version": "1.3.0",
  "packagesDir": ".lake/packages",
  "packages": [],
- "name": "«lean-czech-law»",
+ "name": "«lean-cz-taxes»",
  "lakeDir": ".lake",
  "fixedToolchain": false}

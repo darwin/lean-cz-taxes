@@ -1,4 +1,4 @@
-name = "lean-czech-law"
+name = "lean-cz-taxes"
 version = "0.1.0"
 defaultTargets = ["CzLaw", "dpfo"]
 
