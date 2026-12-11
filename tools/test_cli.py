@@ -326,6 +326,16 @@ class CommandLineTests(unittest.TestCase):
                     result = self.calculate({"varianty": [{"pojistne": {key: invalid}}]})
                     self.assert_error(result, 1, f"$.varianty[0].pojistne.{key}")
 
+    def test_pension_at_business_start(self):
+        def variant(start, previous=None):
+            history = {"rok": start}
+            if previous is not None:
+                history["posledniPredchoziRok"] = previous
+            return {"pojistne": {"duchodoveHlavniMesicu": 12, "zahajeniOsvc": history}}
+        rows = self.table(variant(2024), variant(2023), variant(2026, 2006), variant(2026, 2005), variant(2026, 2021))
+        self.assertEqual(rows["duchodove: minimalni zaklad § 5b"], ["146 904", "205 668", "205 668", "146 904", "205 668"])
+        self.assertEqual(rows["duchodove: zprosteni zaloh za zahajeni § 14/9"], ["ne", "ne", "ano", "ano", "ne"])
+
     def test_mixed_pension_threshold_and_bases(self):
         months = {"duchodoveHlavniMesicu": 6, "duchodoveVedlejsiMesicu": 6}
         def variant(base):

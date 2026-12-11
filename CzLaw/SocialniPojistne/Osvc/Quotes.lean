@@ -16,6 +16,22 @@ zakladu, zalohy za mesice pred zmenou ze zakladu dosavadniho. Druhy citaci popis
 namespace CzLaw.SocialniPojistne.Osvc
 
 def quotes : List Quote := [
+  ⟨.rule, [``StartHistory.advanceExempt], "sb-1992-589_2026-11-01", "norma/par_14/odst_9",
+    "Věta první se nepoužije u osoby samostatně výdělečně činné, která je poplatníkem v paušálním režimu."⟩,
+  ⟨.rule, [``StartHistory.advanceExempt], "sb-1992-589_2026-11-01", "norma/par_14/odst_9",
+    "a za kalendářní měsíce bezprostředně následujícího kalendářního roku, pokud tato osoba samostatně výdělečně činná v období 5 kalendářních let před kalendářním rokem"⟩,
+  ⟨.rule, [``StartHistory.reducedMinimum], "sb-1992-589_2026-11-01", "norma/par_14/odst_5",
+    "v období 20 kalendářních let před kalendářním rokem, v němž zahájila samostatnou výdělečnou činnost, již byla osobou samostatně výdělečně činnou"⟩,
+  ⟨.rule, [``StartHistory.reducedMinimum], "sb-1992-589_2026-11-01", "norma/par_14/odst_5",
+    "v bezprostředně následujících 2 kalendářních letech"⟩,
+  ⟨.rule, [``starterMinimumPct], "sb-1992-589_2026-11-01", "norma/par_14/odst_5",
+    "nejméně 25 % průměrné mzdy"⟩,
+  ⟨.rule, [``StartHistory.reducedMinimum], "sb-1992-589_2026-01-01", "norma/par_14/odst_5",
+    "v období 20 kalendářních let před kalendářním rokem, v němž zahájila samostatnou výdělečnou činnost, již byla osobou samostatně výdělečně činnou"⟩,
+  ⟨.rule, [``StartHistory.reducedMinimum], "sb-1992-589_2026-01-01", "norma/par_14/odst_5",
+    "v bezprostředně následujících 2 kalendářních letech"⟩,
+  ⟨.rule, [``starterMinimumPct], "sb-1992-589_2026-01-01", "norma/par_14/odst_5",
+    "nejméně 25 % průměrné mzdy"⟩,
   -- Zakon c. 589/1992 Sb.: kdo pojistne plati a z ceho.
   ⟨.rule, [``premiumBase], "sb-1992-589_2026-11-01", "norma/par_3/odst_4",
     "Osoby samostatně výdělečně činné jsou povinny platit pojistné na důchodové pojištění a příspěvek na státní politiku zaměstnanosti, pokud jsou účastny důchodového pojištění podle předpisů o důchodovém pojištění"⟩,
@@ -85,7 +101,7 @@ def quotes : List Quote := [
   -- Nejnizsi mesicni vymerovaci zaklad: podoba od 1. 7. 2026, nahrazena podoba a prechodne ustanoveni.
   ⟨.rule, [``mainMinimumPct, ``monthlyMinimumBase], "sb-1992-589_2026-11-01", "norma/par_14/odst_5",
     "Měsíční vyměřovací základ osoby samostatně výdělečně činné vykonávající hlavní samostatnou výdělečnou činnost činí nejméně 35 % průměrné mzdy."⟩,
-  ⟨.excluded, [``monthlyMinimumBase], "sb-1992-589_2026-11-01", "norma/par_14/odst_5",
+  ⟨.rule, [``monthlyMinimumBase], "sb-1992-589_2026-11-01", "norma/par_14/odst_5",
     "v bezprostředně následujících 2 kalendářních letech činí měsíční vyměřovací základ této osoby samostatně výdělečně činné nejméně 25 % průměrné mzdy"⟩,
   ⟨.rule, [``secondaryMinimumPct, ``monthlyMinimumBase], "sb-1992-589_2026-11-01", "norma/par_14/odst_5",
     "Měsíční vyměřovací základ osoby samostatně výdělečně činné, která se pro účely placení záloh považuje za osobu vykonávající vedlejší samostatnou výdělečnou činnost (§ 13a odst. 7 a 8), činí nejméně 11 % průměrné mzdy."⟩,

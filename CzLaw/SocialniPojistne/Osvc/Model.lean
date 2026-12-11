@@ -39,6 +39,22 @@ def baseSharePct : Nat := 55
 cinnosti je 35 % prumerne mzdy. -/
 def mainMinimumPct : Nat := 35
 
+/-- § 14 odst. 5 veta druha: nejnizsi mesicni zaklad pri zahajeni hlavni cinnosti. -/
+def starterMinimumPct : Nat := 25
+
+structure StartHistory where
+  startYear : Nat
+  previousYear : Option Nat := none
+  deriving Repr
+
+/-- § 14 odst. 5: rok zahajeni a dva nasledujici roky po dvaceti letech bez SVC. -/
+def StartHistory.reducedMinimum (h : StartHistory) (p : Params) : Bool :=
+  h.startYear ≤ p.year && p.year ≤ h.startYear + 2 && h.previousYear.all (fun y => y + 20 < h.startYear)
+
+/-- § 14 odst. 9: zprosteni zaloh v roce zahajeni a nasledujicim roce po petilete prestavce. -/
+def StartHistory.advanceExempt (h : StartHistory) (p : Params) (flat : Bool) : Bool :=
+  !flat && h.startYear ≤ p.year && p.year ≤ h.startYear + 1 && h.previousYear.all (fun y => y + 5 < h.startYear)
+
 /-- § 14 odst. 5 veta treti: pri vedlejsi cinnosti 11 % prumerne mzdy. -/
 def secondaryMinimumPct : Nat := 11
 
@@ -107,16 +123,16 @@ def participates (p : Params) (a : Activity) (months : Nat) (taxBase : Rat) : Bo
 /-! ## Vymerovaci zaklad -/
 
 /-- § 14 odst. 5 a 13: nejnizsi mesicni vymerovaci zaklad, zaokrouhleny na cele Kc nahoru. -/
--- MODEL: bez nizsiho zakladu 25 % prumerne mzdy pro zacinajici OSVC (§ 14 odst. 5 veta druha).
-def monthlyMinimumBase (p : Params) : Activity → Int
-  | .main => (percent mainMinimumPct p.averageWage).ceil
+def monthlyMinimumBase (p : Params) (a : Activity) (reduced : Bool := false) : Int :=
+  match a with
+  | .main => (percent (if reduced then starterMinimumPct else mainMinimumPct) p.averageWage).ceil
   | .secondary => (percent secondaryMinimumPct p.averageWage).ceil
 
 /-- § 5b odst. 2 pism. a) a b): minimalni vymerovaci zaklad je soucin nejnizsiho mesicniho
 vymerovaciho zakladu a poctu mesicu cinnosti. Cl. II bod 5 zakona c. 90/2026 Sb.: za rok 2026 se
 pri hlavni cinnosti pouzije ve vsech mesicich zaklad podle zneni od 1. 7. 2026. -/
-def minimumBase (p : Params) (a : Activity) (months : Nat) : Int :=
-  (min months 12 : Nat) * monthlyMinimumBase p a
+def minimumBase (p : Params) (a : Activity) (months : Nat) (reduced : Bool := false) : Int :=
+  (min months 12 : Nat) * monthlyMinimumBase p a reduced
 
 /-- § 15a odst. 5: maximalni vymerovaci zaklad OSVC. -/
 def maximumBase (p : Params) : Int := maximumMultiple * p.averageWage
@@ -129,9 +145,9 @@ omezeny celokorunovym minimem a maximem. Bez ucasti na pojisteni je nulovy. -/
 -- MODEL: OSVC si neurci vyssi vymerovaci zaklad, nez zakon vyzaduje.
 -- MODEL: bez soubehu se zamestnanim, ktery maximalni vymerovaci zaklad snizuje (§ 15a odst. 6).
 def premiumBase (p : Params) (a : Activity) (months : Nat) (taxBase : Rat)
-    (decisiveMonths : Nat := months) : Rat :=
+    (decisiveMonths : Nat := months) (reduced : Bool := false) : Rat :=
   if participates p a decisiveMonths taxBase then
-    min (max ((assessmentBase taxBase).ceil : Rat) (minimumBase p a months)) (maximumBase p)
+    min (max ((assessmentBase taxBase).ceil : Rat) (minimumBase p a months reduced)) (maximumBase p)
   else 0
 
 /-! ## Pojistne -/
@@ -140,8 +156,8 @@ def premiumBase (p : Params) (a : Activity) (months : Nat) (taxBase : Rat)
 zakladu, zaokrouhlene na cele Kc nahoru. -/
 -- MODEL: bez slevy pro OSVC se starobnim duchodem (§ 14bb) a bez nemocenskeho pojisteni OSVC.
 def premiumFor (p : Params) (a : Activity) (months : Nat) (taxBase : Rat)
-    (decisiveMonths : Nat := months) : Int :=
-  (percent ratePct (premiumBase p a months taxBase decisiveMonths)).ceil
+    (decisiveMonths : Nat := months) (reduced : Bool := false) : Int :=
+  (percent ratePct (premiumBase p a months taxBase decisiveMonths reduced)).ceil
 
 /-- § 5b odst. 1 a § 6 odst. 2: pojistne za kalendarni rok. Danovym zakladem je dilci zaklad dane
 z prijmu ze samostatne cinnosti. -/
@@ -150,8 +166,8 @@ z prijmu ze samostatne cinnosti. -/
 -- MODEL: pojistne se priradi roku, za ktery se plati. Zalohy a jejich vyporadani pocita zvlast
 -- oddil Zalohy a vyporadani roku 2026.
 def premium (p : Params) (a : Activity) (months : Nat) (t : Taxpayer)
-    (decisiveMonths : Nat := months) : Int :=
-  premiumFor p a months (partial7 t) decisiveMonths
+    (decisiveMonths : Nat := months) (reduced : Bool := false) : Int :=
+  premiumFor p a months (partial7 t) decisiveMonths reduced
 
 /-! ## Zalohy a vyporadani roku 2026 -/
 
@@ -272,15 +288,15 @@ structure Result where
 
 -- MODEL: pokud se zada jen pocet mesicu pro minimum, pouzije se i pro rozhodnou castku.
 def compute (p : Params) (a : Activity) (months : Nat) (t : Taxpayer)
-    (decisiveMonths : Nat := months) : Result :=
+    (decisiveMonths : Nat := months) (reduced : Bool := false) : Result :=
   { decisiveAmount := match a with
       | .main => none
       | .secondary => some (decisiveAmount p decisiveMonths)
     participates := participates p a decisiveMonths (partial7 t)
     assessmentBase := assessmentBase (partial7 t)
-    minimumBase := minimumBase p a months
-    premiumBase := premiumBase p a months (partial7 t) decisiveMonths
-    premium := premium p a months t decisiveMonths }
+    minimumBase := minimumBase p a months reduced
+    premiumBase := premiumBase p a months (partial7 t) decisiveMonths reduced
+    premium := premium p a months t decisiveMonths reduced }
 
 /-- § 10 odst. 2 zakona c. 155/1995 Sb. a § 5b odst. 1 a odst. 2 pism. c) zakona
 c. 589/1992 Sb.: rozdeleni rocniho zakladu v pomeru zapoctenych mesicu hlavni a vedlejsi cinnosti. -/
@@ -295,15 +311,16 @@ def splitTaxBase (taxBase : Rat) (main secondary : Nat) : Option (Rat × Rat) :=
 /-- § 5b odst. 1 a odst. 2 pism. c): minimum za hlavni mesice a pri ucasti take vyssi
 z minima za vedlejsi mesice a pomerne casti vymerovaciho zakladu z vedlejsi cinnosti. -/
 def mixedMinimumBase (p : Params) (main secondary : Nat) (secondaryInsured : Bool)
-    (secondaryAssessment : Int) : Int :=
-  minimumBase p .main main +
+    (secondaryAssessment : Int) (reduced : Bool := false) : Int :=
+  minimumBase p .main main reduced +
     if secondaryInsured then max (minimumBase p .secondary secondary) secondaryAssessment else 0
 
 /-- § 10 odst. 1 az 3 zakona c. 155/1995 Sb. a § 5b odst. 1 a 2, § 5d, § 7 a § 15a odst. 5
 zakona c. 589/1992 Sb.: ucast za obe casti roku, spolecny vymerovaci zaklad a rocni pojistne. -/
 -- MODEL: podle pokynu CSSZ k radkum 25 az 27 zaokrouhlujeme 55 % za kazdy druh cinnosti
 -- zvlast. Pro vedlejsi cinnost bez ucasti se do zakladu ani do minima jeji cast nezahrne.
-def computeMixed (p : Params) (main secondary : ActivityMonths) (taxBase : Rat) : Option Result := do
+def computeMixed (p : Params) (main secondary : ActivityMonths) (taxBase : Rat)
+    (reduced : Bool := false) : Option Result := do
   guard (main.worked > 0 && secondary.worked > 0 && main.worked + secondary.worked ≤ 12 &&
     main.coversCounts && secondary.coversCounts)
   let (_, income) ← splitTaxBase taxBase main.forParticipation secondary.forParticipation
@@ -311,7 +328,7 @@ def computeMixed (p : Params) (main secondary : ActivityMonths) (taxBase : Rat) 
   let (mainBase, secondaryBase) ← splitTaxBase taxBase main.forBase secondary.forBase
   let mainAssessment := assessmentBase mainBase
   let secondaryAssessment := if insured then assessmentBase secondaryBase else 0
-  let minimum := mixedMinimumBase p main.forBase secondary.forBase insured secondaryAssessment.ceil
+  let minimum := mixedMinimumBase p main.forBase secondary.forBase insured secondaryAssessment.ceil reduced
   let base := min (max (mainAssessment.ceil + secondaryAssessment.ceil) minimum) (maximumBase p)
   return {
     decisiveAmount := some (decisiveAmount p secondary.forParticipation), participates := true
@@ -319,10 +336,12 @@ def computeMixed (p : Params) (main secondary : ActivityMonths) (taxBase : Rat) 
     premium := (percent ratePct base).ceil, mixed := some ⟨income, insured, mainBase, secondaryBase⟩ }
 
 /-- Vypocet z dilciho zakladu § 7 pro jeden nebo oba druhy cinnosti za rok. -/
-def computeYear (p : Params) (year : ActivityYear) (t : Taxpayer) : Option Result :=
+def computeYear (p : Params) (year : ActivityYear) (t : Taxpayer)
+    (history : Option StartHistory := none) : Option Result :=
+  let reduced := history.any (·.reducedMinimum p)
   match year with
-  | .single a m => some (compute p a m.forBase t m.forParticipation)
-  | .mixed main secondary => computeMixed p main secondary (partial7 t)
+  | .single a m => some (compute p a m.forBase t m.forParticipation reduced)
+  | .mixed main secondary => computeMixed p main secondary (partial7 t) reduced
 
 -- `Activity` je udaj ze vstupu, `Result` a `compute` jen skladaji vysledky, proto bez `law_rule`.
 attribute [law_rule]
@@ -332,6 +351,6 @@ attribute [law_rule]
   mainMinimumPctBeforeAmendment mainMinimumBaseBeforeAmendment advanceMinimumBase advanceFor minimumAdvance
   refundOnRequest settlement firstBandIncreasePct secondBandMonthlyBase thirdBandMonthlyBase
   firstBandMonthlyBase flatMonthlyBase flatAdvance flatPremiumBase flatPremium flatAdvanceOverpaid
-  splitTaxBase mixedMinimumBase computeMixed
+  splitTaxBase mixedMinimumBase computeMixed starterMinimumPct StartHistory.reducedMinimum StartHistory.advanceExempt
 
 end CzLaw.SocialniPojistne.Osvc

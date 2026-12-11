@@ -263,11 +263,12 @@ structure Premiums where
   health : Option Nat
   /-- Bez druhu cinnosti a poctu jejich mesicu se duchodove pojistne nepocita. -/
   pension : Option ActivityYear
+  startHistory : Option CzLaw.SocialniPojistne.Osvc.StartHistory := none
 
 def parsePremiums (j : InputObj) : Except String Premiums := do
   let o ← j.object "pojistne" ["zdravotniMinimumMesicu", "duchodoveHlavniMesicu", "duchodoveVedlejsiMesicu",
     "duchodoveRozhodneMesicu", "duchodoveHlavniRozhodneMesicu", "duchodoveHlavniVykonMesicu",
-    "duchodoveVedlejsiVykonMesicu"]
+    "duchodoveVedlejsiVykonMesicu", "zahajeniOsvc"]
   let main ← parseActivityMonths o "duchodoveHlavniMesicu" "duchodoveHlavniVykonMesicu" "duchodoveHlavniRozhodneMesicu"
   let secondary ← parseActivityMonths o "duchodoveVedlejsiMesicu" "duchodoveVedlejsiVykonMesicu" "duchodoveRozhodneMesicu"
   let pension ← match main, secondary with
@@ -282,7 +283,15 @@ def parsePremiums (j : InputObj) : Except String Premiums := do
     | none, none => pure none
   let health ← if (o.fields.get? "zdravotniMinimumMesicu").isSome then
       some <$> monthsPaid o "zdravotniMinimumMesicu" else pure none
-  return { health, pension }
+  let startHistory ← if (o.fields.get? "zahajeniOsvc").isSome then do
+    let h ← o.object "zahajeniOsvc" ["rok", "posledniPredchoziRok"]
+    let start := (← requiredAmount h "rok").toNat
+    let previous := (← optionalAmount h "posledniPredchoziRok").map Int.toNat
+    if start = 0 || p2026.year < start || previous.any (fun y => y = 0 || start ≤ y) then
+      throw s!"{h.path}: neplatne poradi roku cinnosti"
+    pure (some { startYear := start, previousYear := previous })
+  else pure none
+  return { health, pension, startHistory }
 
 /-- § 7a odst. 6 ZDP: zvolene pasmo pro zalohy, pocet mesicu a pripadne pasmo z oznameni za tento rok. -/
 structure FlatRegime where
@@ -333,7 +342,7 @@ structure Assessment where
 /-- § 7a: vysledek testu rozhodne mezi castkami pasma a beznym priznanim s obema prehledy. -/
 def Variant.assess (v : Variant) : Except String Assessment := do
   let assessPension (year : ActivityYear) := do
-    let some r := CzLaw.SocialniPojistne.Osvc.computeYear p2026 year v.taxpayer
+    let some r := CzLaw.SocialniPojistne.Osvc.computeYear p2026 year v.taxpayer v.premiums.startHistory
       | throw "nenulovy dilci zaklad § 7 nelze rozdelit bez zapocteneho mesice pro § 10 nebo § 5b"
     pure (year, r)
   if let some f := v.flat then
@@ -455,6 +464,7 @@ def table (vs : List Assessment) : String := Id.run do
   let showHealth := vs.any (·.health.isSome)
   let showPension := vs.any (·.pension.isSome)
   let pensionFields := pensionRows (vs.any fun r => r.pension.any (·.2.mixed.isSome))
+  let showStart := vs.any fun r => r.pension.isSome && r.variant.premiums.startHistory.isSome
   let showFlat := vs.any (·.flat.isSome)
   let showBalances := vs.any (fun v => v.flat.isSome && v.tax.isSome)
   let showNet := showFlow && (showHealth || showPension || showFlat)
@@ -467,6 +477,7 @@ def table (vs : List Assessment) : String := Id.run do
   let labels := ["Varianta"] ++ rows.map Prod.fst
     ++ (if showHealth then healthMonthsLabel :: healthRows.map Prod.fst else [])
     ++ (if showPension then pensionFields.map Prod.fst else [])
+    ++ (if showStart then ["duchodove: zprosteni zaloh za zahajeni § 14/9"] else [])
     ++ (if showFlat then flatRows.map Prod.fst else [])
     ++ (if showBalances then balanceRows.map Prod.fst else [])
     ++ (if showFlow then ["penezni tok po rocni DPFO"] else [])
@@ -484,6 +495,9 @@ def table (vs : List Assessment) : String := Id.run do
     let pension := if !showPension then [] else match r.pension with
       | some (input, premium) => pensionFields.map fun (_, cell) => cell input premium
       | none => pensionFields.map fun _ => "-"
+    let exemption := if !showStart then [] else [match r.pension, v.premiums.startHistory with
+      | some _, some h => if h.advanceExempt p2026 v.flat.isSome then "ano" else "ne"
+      | _, _ => "-"]
     let flat := if !showFlat then [] else match v.flat, r.flat with
       | some regime, some r => flatRows.map fun (_, cell) => cell regime r
       | _, _ => flatRows.map fun _ => "-"
@@ -500,7 +514,7 @@ def table (vs : List Assessment) : String := Id.run do
     let flow := if showFlow then [(afterTax.map fmt).getD "-"] else []
     let net := if !showNet then [] else
       [if premiums.isEmpty then "-" else (afterTax.map fun n => fmt (n - premiums.sum)).getD "-"]
-    let cells := [s!"{i + 1}. {v.name}"] ++ values ++ health ++ pension ++ flat ++ balances ++ flow ++ net
+    let cells := [s!"{i + 1}. {v.name}"] ++ values ++ health ++ pension ++ exemption ++ flat ++ balances ++ flow ++ net
       ++ (if showPaidCash then [((paidCash r).map fmt).getD "-"] else [])
     let padded := cells.map (padL (width cells))
     lines := List.zipWith (fun line cell => line ++ " | " ++ cell) lines padded
