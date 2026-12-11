@@ -6,7 +6,6 @@ V oddílu **Připraveno** jsou úkoly seřazené od nejvyšší priority. U kaž
 
 1. [Roční výpočet za rok 2027](backlog/backlog_rocni_vypocet_2027.md)
 1. [Paušální režim na příští rok: vstup, pásmo, nebo běžné zdanění](backlog/backlog_rozhodnuti_o_pausalnim_rezimu.md)
-1. [Zpětný výpočet: vstup pro požadovaný výsledek](backlog/backlog_hledani_cile.md)
 1. [Průběh odvodů a mezní sazba přes rozsah příjmu](backlog/backlog_prubeh_odvodu.md)
 1. [Zálohy na daň z příjmů na další období](backlog/backlog_zalohy_dane.md)
 1. [Zálohy na důchodové pojistné podle podaného přehledu](backlog/backlog_zalohy_duchodove_z_prehledu.md)

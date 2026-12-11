@@ -311,6 +311,30 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(employee["prijemManzela"]["rozdil"]["odvody"], 24840)
         self.assertIn("| § 4 odst. 1 písm. t) | mez  | 100 000 |", self.tool("reserves.py", example, "--varianta", "7"))
 
+    def test_goal_seek(self):
+        trade = {"osvc": {"zivnost": 0, "vydaje": "pausal"}, "tok": {"prijato": 0, "zaplaceno": 0},
+                 "pojistne": {"zdravotniMinimumMesicu": 12, "duchodoveHlavniMesicu": 12}}
+        flat = {"osvc": {"zivnost": 0}, "pausalniRezim": {"pasmo": 1}}
+        self.input.write_text(json.dumps({"varianty": [trade, flat]}), encoding="utf-8")
+        found = json.loads(self.tool("goal_seek.py", self.input, "--pole", "osvc.zivnost", "--cil", "600000", "--do", "1500000", "--krok", "10000"))
+        first, = found["intervaly"]
+        self.assertEqual((first["pred"], first["od"]), ({"pole": 711569, "castka": 599999}, {"pole": 711570, "castka": 600000}))
+        self.assertEqual(first["do"]["pole"], 1500000)
+        charges = json.loads(self.tool("goal_seek.py", self.input, "--pole", "osvc.zivnost", "--castka", "odvody",
+                                       "--cil", "111570", "--nejvyse", "--do", "1500000", "--krok", "10000"))
+        # Do dalsiho schodu dane po 250 Kc trzeb se odvody nemeni.
+        self.assertEqual(charges["intervaly"][-1]["do"], {"pole": 711749, "castka": 111570})
+        saving = json.loads(self.tool("goal_seek.py", self.input, "--pole", "osvc.zivnost", "--castka", "odvody",
+                                      "--proti", "2", "--cil", "1", "--do", "1500000", "--krok", "10000"))
+        self.assertEqual([i["od"]["pole"] for i in saving["intervaly"]], [684250])
+        shares = ["goal_seek.py", EXAMPLES / "varianty.json", "--varianta", "7", "--pole", "ostatni.cpPrijmy", "--do", "300000", "--krok", "10000"]
+        separate = json.loads(self.tool(*shares, "--cil", "640840"))["intervaly"]
+        self.assertEqual([(i["od"]["pole"], i["do"]["pole"]) for i in separate][0], (100000, 100000))
+        self.assertEqual(len(separate), 2)
+        self.assertEqual(separate[0]["za"], {"pole": 100001, "castka": 633341})
+        self.assertGreater(separate[1]["od"]["pole"], 108000)
+        self.assertEqual(json.loads(self.tool(*shares, "--cil", "9999999"))["intervaly"], [])
+
     def test_proposal_impacts_and_unaffected_profiles(self):
         def proposal(*args):
             return invoke(sys.executable, ROOT / "tools/proposals.py", self.input, *args)

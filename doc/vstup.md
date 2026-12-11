@@ -202,6 +202,12 @@ U cenných papírů hledá přepínač `--krok 0.01` sousední příjmy po halé
 
 Varianta `CP 100 000` má u cenných papírů rezervu 0 Kč a další koruna sníží čistý tok o 7 499 Kč. Obrat pro DPH nástroj odhaduje příjmy ze samostatné činnosti a dopad registrace nepočítá. Limity spolupráce podle § 13 hlídá už kontrola vstupu. Přepínač `--json` vrátí stejné údaje strojově.
 
+## Zpětný výpočet
+
+`python3 tools/goal_seek.py vstup.json --pole osvc.zivnost --cil 600000 --do 1500000` najde hodnoty pole, při kterých sledovaná částka dosáhne cíle. Výchozí částkou je `tokPoOdvodech`, volba `--castka` nabízí i `odvody`, `danPoBonusu`, `zdravotni` a `duchodove`. Přepínač `--nejvyse` hledá hodnoty, při kterých částka cíl nepřekročí, a `--proti 2` sleduje rozdíl proti jiné variantě téhož souboru.
+
+Výstup uvádí souvislé intervaly s částkou na obou krajích a se sousední hodnotou za každým krajem. Čistý tok není všude rostoucí. Cíl proto může splnit víc oddělených intervalů a prázdný seznam znamená, že ho v rozsahu nesplní žádná hodnota. Celoroční hlavní živnost s 60% paušálem a s tokem rovným tržbám dosáhne za rok 2026 čistých 600 000 Kč poprvé při tržbách 711 570 Kč.
+
 ## Výplata ze s.r.o. a samostatný základ DPFO
 
 `lake exe dpfo sro <soubor.json>` přijme například `{"rok":2026,"zisk":1000000,"mesicu":12}`. Příkaz najde nejvyšší rovnoměrnou měsíční mzdu, na kterou firma má včetně svých odvodů. Volitelná `mesicniMzda` určí částku přímo. Výstup uvádí u každé varianty hrubé mzdy, obě části pojistného, daň firmy, hrubou dividendu, srážku, roční osobní daň po bonusu a čistou částku. Kladné `rozdilCisteho` znamená, že mzda s dividendou ze zbytku zisku vynese více. Objekt `osobni` má stejný formát jako v ročním přiznání. [Předpoklady srovnání](hranice-modelu.md#mzda-a-dividenda-jednočlenné-sro)

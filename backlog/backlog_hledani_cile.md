@@ -1,6 +1,0 @@
-# [backlog_hledani_cile] Zpětný výpočet: vstup pro požadovaný výsledek
-
-- Model počítá od vstupu k výsledku. Opačnou otázku, například kolik utržit, aby po odvodech zbylo 600 000 Kč, umí jen `tools/find_boundary.py` pro jediný pevný scénář živnosti. [Hledání hranice](../tools/find_boundary.py)
-- Nástroj nad `--data` přijme pole varianty, sledovanou částku (`odvody`, `tokPoOdvodech`, `danPoBonusu`) a cíl. Najde nejmenší hodnotu pole, při které částka cíle dosáhne, a vypíše i sousední hodnotu pod ní. Čistý tok není všude rostoucí. Nástroj proto projde celý rozsah a ohlásí, když cíl splní víc oddělených intervalů nebo žádná hodnota. `find_boundary.py` se stane jeho zvláštním případem.
-- Celoroční hlavní živnost s 60% paušálem za rok 2026 a s tokem rovným tržbám: po odvodech zbude 600 000 Kč poprvé při tržbách 711 570 Kč s odvody 111 570 Kč, při tržbách 711 569 Kč zbude 599 999 Kč. U prodeje cenných papírů kolem 100 000 Kč nástroj ohlásí dva oddělené intervaly, protože tok při 100 001 Kč klesne o 7 499 Kč. Hranice prvního pásma vyjde stejně jako dnes, na tržbách 684 250 Kč.
-- Zdroj položky je návrh Claude Fable 5.2 z 11. 12. 2026. Průchod rozsahem sdílí s `backlog_prubeh_odvodu`. Odhad pracnosti je malý až střední. [Volání modelu z nástrojů](../tools/model_cli.py)

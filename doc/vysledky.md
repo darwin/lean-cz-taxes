@@ -67,7 +67,7 @@ Celoroční hlavní OSVČ s běžnými minimy, pouze s příjmy z této živnost
 | 2025 | 676 999 Kč | 104 575 Kč | 677 000 Kč | 104 590 Kč | 104 577 Kč |
 | 2026 | 684 249 Kč | 109 920 Kč | 684 250 Kč | 109 935 Kč | 109 928 Kč |
 
-`python3 tools/find_boundary.py --rok 2026` najde hranici půlením intervalu nad spustitelným modelem a porovná ji s výsledkem Leanu. Věta `trade_flat_cheaper_iff` dokazuje ekvivalenci pro každý celokorunový příjem v rozsahu pásma v obou letech. Používá přesné zlomkové výdaje a roční zaokrouhlení pojistného. Výstup připojí použité výklady včetně `flat-expenses.precision` a `flat-tax.rounding`. [Důkaz hranice a monotonie](../CzLaw/Zdp/PausalniRezim/TradeBoundary.lean)
+`python3 tools/find_boundary.py --rok 2026` najde hranici průchodem celého pásma nad spustitelným modelem a porovná ji s výsledkem Leanu. Průchod sdílí se [zpětným výpočtem](vstup.md#zpětný-výpočet). Věta `trade_flat_cheaper_iff` dokazuje ekvivalenci pro každý celokorunový příjem v rozsahu pásma v obou letech. Používá přesné zlomkové výdaje a roční zaokrouhlení pojistného. Výstup připojí použité výklady včetně `flat-expenses.precision` a `flat-tax.rounding`. [Důkaz hranice a monotonie](../CzLaw/Zdp/PausalniRezim/TradeBoundary.lean)
 
 ## Skoky
 

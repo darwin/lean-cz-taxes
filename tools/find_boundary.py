@@ -6,6 +6,7 @@ import json
 import subprocess
 
 from model_cli import DPFO, run_model
+from scan import Series, metric, reached
 
 
 def scenarios(receipts):
@@ -17,25 +18,22 @@ def scenarios(receipts):
 
 def boundary(year):
     cert = json.loads(subprocess.check_output([DPFO, "hranice-zivnost", str(year)], text=True))
+    series = Series(year, scenarios(0), "osvc.zivnost")
+    saving = metric(series, 0, "odvody", 1)
+
     def point(r):
-        pair = run_model({"rok": year, "varianty": scenarios(r)})["varianty"]
-        ordinary, flat = (v["castky"]["odvody"] for v in pair)
-        if "flat-tax" not in pair[1]["skupiny"]:
-            raise ValueError(f"První pásmo není přípustné při {r} Kč")
+        ordinary, flat = (v["odvody"] for v in series.at(r))
         return {"trzby": r, "bezne": ordinary, "pausalni": flat, "uspora": ordinary-flat}
-    lo, hi = 0, cert["maximum"]
-    if point(lo)["uspora"] > 0 or point(hi)["uspora"] <= 0:
-        raise ValueError("Na koncích pásma chybí obě strany hranice")
-    while hi - lo > 1:
-        mid = (lo + hi) // 2
-        if point(mid)["uspora"] > 0:
-            hi = mid
-        else:
-            lo = mid
+    intervals = reached(series, saving, 1, 0, cert["maximum"], 1000)
+    if len(intervals) != 1 or intervals[0][0] == 0 or intervals[0][1] != cert["maximum"]:
+        raise ValueError("Úspora prvního pásma nezačíná jedinou hranicí uvnitř pásma")
+    hi = intervals[0][0]
     if hi != cert["hranice"]:
         raise ValueError(f"Nález {hi} Kč nesouhlasí s větou {cert['veta']}")
     inputs = run_model({"rok": year, "varianty": scenarios(hi)}, "--json")
-    return {"rok": year, "pred": point(lo), "od": point(hi), "do": cert["maximum"], "veta": cert["veta"],
+    if "flat-tax" not in run_model({"rok": year, "varianty": scenarios(cert["maximum"])})["varianty"][1]["skupiny"]:
+        raise ValueError(f"První pásmo není přípustné při {cert['maximum']} Kč")
+    return {"rok": year, "pred": point(hi-1), "od": point(hi), "do": cert["maximum"], "veta": cert["veta"],
             "vyklady": {name: note["text"] for name, note in inputs["vyklady"].items()}}
 
 
