@@ -1,6 +1,0 @@
-# [backlog_spolupracujici_manzel] Rozdělení příjmů a výdajů na spolupracujícího manžela
-
-- Náš vstup přebírá částky již přidělené každému poplatníkovi. Lexifina vypočítá podíl z příjmů a zisku při spolupráci dvou manželů za celý rok. Kratší spolupráce potřebuje počet započatých kalendářních měsíců. [Rozdělení v Lexifině](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/global/europe/cz/lean/CzGlobal/Y2026/Pit/Household.lean#L179-L202) · [Hranice našeho modelu](../README.md#poplatník-a-příjmy)
-- Pro jedinou spolupracující osobu, kterou je manžel, posoudit zvolený společný podíl na příjmech i výdajích. Ověřit 50% mez, roční a měsíční mez rozdílu příjmů a výdajů i výluky podle § 13 odst. 4 včetně uplatněné slevy na manžela a daně rovné paušální dani. U přípustné volby předat každému jeho příjmy a výdaje do běžného výpočtu. U nepřípustné volby uvést důvod.
-- Při příjmech 1 200 000 Kč, výdajích 600 000 Kč a šesti započatých měsících lze převést 45 %, tedy 540 000 Kč příjmů a 270 000 Kč výdajů. Podíl 50 % by překročil šestiměsíční strop 270 000 Kč. Při celoroční spolupráci v témže příkladu 50 % projde. Dokázat zachování součtu rozdělených příjmů i součtu výdajů.
-- Odhad pracnosti je střední. [§ 13 odst. 1 až 4 ZDP](../sources/esbirka/sb-1992-586/2026-08-01.md#-13)

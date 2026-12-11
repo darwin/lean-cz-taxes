@@ -516,6 +516,19 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(rows["vyporadani: doplatek/preplatek zdravotni"], ["-", "-", "36 258", "39 664", "-"])
         self.assertEqual(rows["penezni tok po DPFO a pojistnem"][1:4], ["109 940"] * 3)
 
+    def test_spouse_cooperation(self):
+        def joint(share, months, **extra):
+            return dict(osvc={"zivnost": 1200000, "vydaje": "skutecne", "skutecneVydaje": 600000},
+                        spoluprace={"podilProcent": share, "mesicu": months}, **extra)
+        def pair(share, months):
+            return self.rows(self.calculate({"varianty": [joint(share, months)]}), 2)
+        self.assertEqual(pair(45, 6)["dilci zaklad § 7"], ["330 000", "270 000"])
+        self.assertEqual(pair(50, 12)["dilci zaklad § 7"], ["300 000", "300 000"])
+        for variant, reason in [(joint(50, 6), "limit za mesice"), (joint(51, 12), "podil mimo"),
+                                (joint(45, 6, osobni={"manzelSDitetemDo3": True}), "sleva na manzela"),
+                                (joint(45, 6, pausalniRezim={"pasmo": 1}), "pausalni dani")]:
+            self.assert_error(self.calculate({"varianty": [variant]}), 1, reason)
+
     def test_received_gifts(self):
         def gift(donor, value, exemption="zadne"):
             return {"darce": donor, "castka": value, "prilezitostny": True, "osvobozeni": exemption}

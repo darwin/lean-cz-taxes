@@ -652,42 +652,67 @@ def table (vs : List Assessment) : String := Id.run do
     lines := List.zipWith (fun line cell => line ++ " | " ++ cell) lines padded
   return "\n".intercalate lines ++ "\n"
 
+def variantKeys : List String := ["nazev", "tok", "zamestnani", "vybranoSrazkou", "osvc", "kapital", "najem", "ostatni", "odpocty", "osobni", "pojistne", "pausalniRezim", "platbyDane", "mzdyPoMesicich", "dpp", "zahrnoutSrazkuDpp", "priznani"]
+
+def parseVariant (j : InputObj) (fallback : String) : Except String Variant := do
+  let .str name := j.field "nazev" (.str fallback)
+    | throw s!"{j.path}.nazev musi byt text"
+  if name.trimAscii.isEmpty || name.toList.any (fun c =>
+      c.toNat < 32 || (127 ≤ c.toNat && c.toNat ≤ 159) || c.toNat == 0x2028 || c.toNat == 0x2029) then
+    throw s!"{j.path}.nazev musi byt neprazdny jednoradkovy text"
+  let flow ← if (j.fields.get? "tok").isSome then do
+    let f ← j.object "tok" ["prijato", "zaplaceno"]
+    for key in ["prijato", "zaplaceno"] do
+      unless (f.fields.get? key).isSome do throw s!"{f.path}.{key} je povinne"
+    pure (some (⟨← num f "prijato", ← num f "zaplaceno"⟩ : CashFlow))
+  else pure none
+  let flat ← parseFlatRegime j
+  let payments ← if (j.fields.get? "platbyDane").isSome then do
+    if flat.isSome then throw s!"{j.path}.platbyDane: u pausalniho rezimu patri platby do zaplaceneZalohy"
+    let a ← j.object "platbyDane" ["srazeneZalohy", "vracenyPreplatek", "ostatniDanoveZalohy", "vyplaceneBonusy"]
+    let _ ← requiredAmount a "srazeneZalohy"
+    some <$> parseTaxPayments a
+  else pure none
+  let wages ← parseWages j
+  let t ← parseTaxpayer j
+  let filing ← j.object "priznani" ["soubezniPlatci", "prohlaseniUVsech"]
+  let fact (key : String) : Except String (Option Bool) :=
+    if (filing.fields.get? key).isSome then some <$> flag filing key else pure none
+  let taxpayer := { t with employment := t.employment + (wages.map (·.gross)).sum }
+  return {
+    name, taxpayer, flow, premiums := ← parsePremiums j, flat, payments, wages,
+    agreements := ← parseAgreements j, includeWithholding := ← flag j "zahrnoutSrazkuDpp"
+    concurrent := ← fact "soubezniPlatci", signed := ← fact "prohlaseniUVsech" }
+
+def Variant.hasFlatTax (v : Variant) : Bool :=
+  v.flat.any fun f =>
+    let t := { v.taxpayer with employment := v.taxpayer.employment + agreementWages v.agreements false }
+    (CzLaw.Zdp.PausalniRezim.flatTaxBand t f.chosen f.notified).isSome
+
+def expandCooperation (j : InputObj) (owner : Variant) : Except String (List Variant) := do
+  let some data := j.fields.get? "spoluprace" | return [owner]
+  let a ← inputObj (j.path ++ ".spoluprace") data ["podilProcent", "jmenovatelPodilu", "mesicu", "umrti", "manzel"]
+  let partner ← parseVariant (← a.object "manzel" variantKeys) (owner.name ++ " (manzel)")
+  let numerator ← requiredAmount a "podilProcent"
+  let denominator := (← optionalAmount a "jmenovatelPodilu").getD 1
+  if denominator = 0 then throw s!"{a.path}.jmenovatelPodilu musi byt kladny"
+  let result := cooperate owner.taxpayer partner.taxpayer ((numerator : Rat) / denominator)
+    (← requiredAmount a "mesicu").toNat (← flag a "umrti") (owner.hasFlatTax || partner.hasFlatTax)
+  let (fromActivity, toActivity) ← result.mapError fun e => s!"{a.path}: {e}"
+  let first := { owner with taxpayer := { owner.taxpayer with selfEmployed := fromActivity } }
+  let second := { partner with taxpayer := { partner.taxpayer with selfEmployed := toActivity } }
+  if first.hasFlatTax || second.hasFlatTax then throw s!"{a.path}: § 13/4: dan rovna pausalni dani"
+  return [first, second]
+
 def parseVariants (value : Json) : Except String (List Variant) := do
   let root ← inputObj "$" value ["popis", "varianty"]
   if let some v := root.fields.get? "popis" then
     unless v.getStr?.isOk do throw "$.popis musi byt text"
   let some (.arr vs) := root.fields.get? "varianty" | throw "$.varianty musi byt seznam"
   if vs.isEmpty then throw "$.varianty musi obsahovat alespon jednu variantu"
-  vs.toList.zipIdx.mapM fun (value, i) => do
-    let j ← inputObj s!"$.varianty[{i}]" value ["nazev", "tok", "zamestnani", "vybranoSrazkou", "osvc", "kapital", "najem", "ostatni", "odpocty", "osobni", "pojistne", "pausalniRezim", "platbyDane", "mzdyPoMesicich", "dpp", "zahrnoutSrazkuDpp", "priznani"]
-    let .str name := j.field "nazev" (.str s!"varianta {i + 1}")
-      | throw s!"{j.path}.nazev musi byt text"
-    if name.trimAscii.isEmpty || name.toList.any (fun c =>
-        c.toNat < 32 || (127 ≤ c.toNat && c.toNat ≤ 159) || c.toNat == 0x2028 || c.toNat == 0x2029) then
-      throw s!"{j.path}.nazev musi byt neprazdny jednoradkovy text"
-    let flow ← if (j.fields.get? "tok").isSome then do
-      let f ← j.object "tok" ["prijato", "zaplaceno"]
-      for key in ["prijato", "zaplaceno"] do
-        unless (f.fields.get? key).isSome do throw s!"{f.path}.{key} je povinne"
-      pure (some (⟨← num f "prijato", ← num f "zaplaceno"⟩ : CashFlow))
-    else pure none
-    let flat ← parseFlatRegime j
-    let payments ← if (j.fields.get? "platbyDane").isSome then do
-      if flat.isSome then throw s!"{j.path}.platbyDane: u pausalniho rezimu patri platby do zaplaceneZalohy"
-      let a ← j.object "platbyDane" ["srazeneZalohy", "vracenyPreplatek", "ostatniDanoveZalohy", "vyplaceneBonusy"]
-      let _ ← requiredAmount a "srazeneZalohy"
-      some <$> parseTaxPayments a
-    else pure none
-    let wages ← parseWages j
-    let t ← parseTaxpayer j
-    let filing ← j.object "priznani" ["soubezniPlatci", "prohlaseniUVsech"]
-    let fact (key : String) : Except String (Option Bool) :=
-      if (filing.fields.get? key).isSome then some <$> flag filing key else pure none
-    let taxpayer := { t with employment := t.employment + (wages.map (·.gross)).sum }
-    return {
-      name, taxpayer, flow, premiums := ← parsePremiums j, flat, payments, wages,
-      agreements := ← parseAgreements j, includeWithholding := ← flag j "zahrnoutSrazkuDpp"
-      concurrent := ← fact "soubezniPlatci", signed := ← fact "prohlaseniUVsech" }
+  vs.toList.zipIdx.flatMapM fun (value, i) => do
+    let j ← inputObj s!"$.varianty[{i}]" value ("spoluprace" :: variantKeys)
+    expandCooperation j (← parseVariant j s!"varianta {i + 1}")
 
 def main (args : List String) : IO UInt32 := do
   match args with

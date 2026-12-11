@@ -41,6 +41,8 @@ structure SelfEmployed where
   mode : ExpenseMode := .flat
   /-- Skutecne vydaje, pokud `mode = .actual`. -/
   actualExpenses : Int := 0
+  /-- Celkove prijmy a zmena vydaju po rozdeleni mezi manzele podle § 13. -/
+  allocated : Option (Int × Rat) := none
   deriving Repr
 
 /-- Jedna zapujcka, splaceny cenny papir nebo zdanitelne zahranicni plneni podle § 8 odst. 2, 5 a 6. -/
@@ -201,7 +203,8 @@ rezim (§ 6 odst. 4, § 36) a vypocet pro zahranici (§ 6 odst. 13) jsou mimo mo
 def partial6 (t : Taxpayer) : Int := pos t.employment
 
 /-- § 7 odst. 3: uhrn zahrnutych prijmu pred vydaji. -/
-def SelfEmployed.income (s : SelfEmployed) : Int := s.craft + s.trade + s.bizRent + s.other
+def SelfEmployed.income (s : SelfEmployed) : Int :=
+  (s.allocated.map Prod.fst).getD (s.craft + s.trade + s.bizRent + s.other)
 
 /-- § 7 odst. 7: pausalni vydaje, kazde pismeno se svym stropem. -/
 -- MODEL: vydaje a dilci zaklady zustavaji presne zlomky koruny az do § 16 odst. 2. Priznani
@@ -212,13 +215,16 @@ def SelfEmployed.flatExpenses (s : SelfEmployed) : Rat :=
   min (percent flatBizRentPct s.bizRent) flatBizRentCap +
   min (percent flatOtherPct s.other) flatOtherCap
 
--- MODEL: prijmy jiz byly prirazeny jednotlivym osobam podle § 12 a § 13.
+-- MODEL: rozdeleni podle § 12 prebirame ze vstupu. § 13 pro jedinou spolupracujici osobu resi modul Cooperation.
 -- Pausal musi byt podle § 12 pripustny. Autorske prijmy podle § 7 odst. 6 jsou vylouceny.
 /-- § 7 odst. 3 a 7: vydaje zvoleneho rezimu. -/
 def SelfEmployed.expenses (s : SelfEmployed) : Rat :=
-  match s.mode with
-  | .flat => s.flatExpenses
-  | .actual => s.actualExpenses
+  let own : Rat := match s.mode with
+    | .flat => s.flatExpenses
+    | .actual => s.actualExpenses
+  match s.allocated with
+  | none => own
+  | some (_, delta) => own + delta
 
 /-- § 7: dilci zaklad dane; muze byt zaporny (ztrata, § 5 odst. 3). -/
 -- MODEL: skutecne vydaje jsou jiz danove uznatelne podle § 23 az 33.

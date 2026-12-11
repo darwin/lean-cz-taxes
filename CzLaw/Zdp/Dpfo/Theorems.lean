@@ -275,8 +275,8 @@ theorem trade_cap (x : Int) (h : 2000000 ≤ x) :
 theorem partial7_flat_le_actual_iff (s : SelfEmployed) :
     partial7 { selfEmployed := { s with mode := .flat } } ≤
     partial7 { selfEmployed := { s with mode := .actual } } ↔ s.actualExpenses ≤ s.flatExpenses := by
-  change (s.income : Rat) - s.flatExpenses ≤ s.income - s.actualExpenses ↔ _
-  grind
+  cases h : s.allocated <;> simp [partial7, SelfEmployed.income, SelfEmployed.expenses,
+    SelfEmployed.flatExpenses] <;> grind
 
 /-! ## § 10 a § 4 — osvobozeni "do limitu" je vse, nebo nic -/
 

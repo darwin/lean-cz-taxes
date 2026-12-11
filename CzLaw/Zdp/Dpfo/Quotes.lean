@@ -2,6 +2,7 @@ import CzLaw.Zdp.Dpfo.Model
 import CzLaw.Zdp.Dpfo.Payroll
 import CzLaw.Zdp.Dpfo.Agreements
 import CzLaw.Zdp.Dpfo.Filing
+import CzLaw.Zdp.Dpfo.Cooperation
 import CzLaw.Quote
 
 /-!
@@ -22,6 +23,20 @@ pocitajici deklarace `law_rule` potrebuje aspon jednu citaci druhu `.rule`.
 namespace CzLaw.Zdp.Dpfo
 
 def quotes : List Quote := [
+  ⟨.rule, [``cooperate], "sb-1992-586_2026-08-01", "norma/cast_1/par_13/odst_4/pism_e",
+    "na a od poplatníka, jehož daň je rovna paušální dani"⟩,
+  ⟨.rule, [``cooperate], "sb-1992-586_2026-08-01", "norma/cast_1/par_13/odst_4/pism_d",
+    "na a od poplatníka, který zemřel"⟩,
+  ⟨.rule, [``cooperate], "sb-1992-586_2026-08-01", "norma/cast_1/par_13/odst_4/pism_c",
+    "na manžela, je-li na něj uplatněna sleva na manžela"⟩,
+  ⟨.rule, [``cooperate, ``spouseShareMonthlyLimit], "sb-1992-586_2026-08-01", "norma/cast_1/par_13/odst_3/pism_b/bod_2",
+    "za každý započatý kalendářní měsíc spolupráce nejvýše 45 000 Kč"⟩,
+  ⟨.rule, [``cooperate, ``spouseShareAnnualLimit], "sb-1992-586_2026-08-01", "norma/cast_1/par_13/odst_3/pism_b/bod_1",
+    "nejvýše 540 000 Kč"⟩,
+  ⟨.rule, [``cooperate, ``spouseSharePercent], "sb-1992-586_2026-08-01", "norma/cast_1/par_13/odst_3/pism_a",
+    "nečinil více než 50 %"⟩,
+  ⟨.rule, [``cooperate], "sb-1992-586_2026-08-01", "norma/cast_1/par_13/odst_2",
+    "musí být výše podílu na příjmech a výdajích stejná"⟩,
   ⟨.input, [``taxableGifts], "sb-1992-586_2026-08-01", "norma/cast_1/par_10/odst_3/pism_c/bod_2",
     "pečoval o domácnost nebo byl na tuto osobu odkázán výživou"⟩,
   ⟨.input, [``taxableGifts], "sb-1992-586_2026-08-01", "norma/cast_1/par_10/odst_3/pism_c/bod_1",
