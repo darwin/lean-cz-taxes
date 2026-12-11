@@ -23,7 +23,7 @@ structure Registration where
   deriving Repr
 
 /-- § 4a a § 6: scitani plneni podle dne uskutecneni v zadanem kalendarnim roce. -/
--- MODEL: dosavadni neplatce se sidlem v tuzemsku poskytuje bezne zdanitelne sluzby.
+-- MODEL: [vat.services] dosavadni neplatce se sidlem v tuzemsku poskytuje bezne zdanitelne sluzby.
 -- Vstupem jsou uplaty bez dane podle § 4a, bez zapornych oprav a jinych duvodu registrace.
 def crossings (year : Nat) (supplies : List Supply) : Registration :=
   let ordered := (supplies.filter (·.date.year.toInt == (year : Int))).mergeSort fun a b =>

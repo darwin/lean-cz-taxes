@@ -130,3 +130,8 @@ Výkladová rozhodnutí modelu (např. „příjem podle § 6 nebo 7“ jako sou
 ## Obrat pro registraci k DPH
 
 Příkaz `lake exe dpfo dph <soubor.json>` vypíše roční obrat a den vzniku plátcovství podle § 4a a § 6 zákona č. 235/2004 Sb. Vstup může mít podobu `{"rok":2026,"drivejsiPlatcovstvi":false,"plneni":[{"datum":"2026-09-10","uplata":2536501}]}`. Úplata je částka bez daně za uskutečněnou službu. Dnem plátcovství v příkladu je 11. září 2026. Při přesných 2 536 500 Kč a bez dalšího plnění vznikne plátcovství 1. ledna 2027. Volba `drivejsiPlatcovstvi` potvrzuje včas podanou přihlášku s volbou podle § 6 odst. 2 písm. a). Model pokrývá dosavadního neplátce se sídlem v tuzemsku, běžné tuzemské zdanitelné služby a jeden kalendářní rok. Ostatní druhy plnění, záporné opravy a jiné důvody registrace vyžadují zvláštní posouzení. [Finanční správa k obratu a vzniku plátcovství](https://financnisprava.gov.cz/cs/financni-sprava/novinky/novinky-2025/informace-ke-zmenam-v-platcovstvi-dph-2025)
+
+
+## Identifikátory výkladů v dokladu
+
+U varianty s výdajovým paušálem najdete přesnost mezivýsledků pod `flat-expenses.precision`. Daňovou uznatelnost skutečných výdajů označuje `actual-expenses.eligible`. Roční zaokrouhlení pojistného v paušálním režimu označuje `flat-tax.rounding` a vypořádání řádně uhrazených záloh stejného pásma `flat-paid.balance`. Stejné identifikátory jsou u příslušných komentářů v Leanu. [Formát dokladu](vstup.md#doklad-v-json)

@@ -20,7 +20,7 @@ def cryptoTaxableShare (total : Rat) : Rat :=
 def cryptoExemptionStart : Std.Time.PlainDate := .ofYearMonthDayClip 2025 2 15
 
 /-- § 4 odst. 1 pism. zj) a zk), § 10 odst. 1: zarazeni prevodu podle data realizace.
--- MODEL: splneni doby drzby a dalsich podminek prebira model ze vstupu. -/
+-- MODEL: [dated-crypto.holding] splneni doby drzby a dalsich podminek prebira model ze vstupu. -/
 def HoldingGroup.addCrypto (g : HoldingGroup) (date : Std.Time.PlainDate) (held : Bool)
     (proceeds cost : Rat) : HoldingGroup :=
   let s := g.ordinary
@@ -39,7 +39,7 @@ def HoldingGroup.taxable (g : HoldingGroup) (ratio : Rat) : Transfers :=
                     excludedCost := g.ordinary.excludedCost + g.heldCost * ratio }
 
 /-- § 4 odst. 3: v roce 2025 sdileji limit dlouhodobe prevody CP a kryptoaktiv, v roce 2026 jen kryptoaktiva.
--- MODEL: zadne soubezne prevody podilu podle § 4 odst. 1 pism. q). Hodnotove osvobozeni predchazi casovemu testu. -/
+-- MODEL: [cap2025.other-shares] zadne soubezne prevody podilu podle § 4 odst. 1 pism. q). Hodnotove osvobozeni predchazi casovemu testu. -/
 def holdingTransfers (p : Params) (shares crypto : HoldingGroup) : Transfers × Transfers :=
   let countedShares := p == .tax2025 && !shares.ordinary.withinLimit securitiesExemptLimit
   let countedCrypto := !crypto.ordinary.withinLimit cryptoExemptLimit

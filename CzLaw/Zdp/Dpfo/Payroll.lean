@@ -24,7 +24,7 @@ structure Payslip where
   deriving Repr
 
 /-- § 35d odst. 1 az 4 a § 38h odst. 4 az 6: sleva na manzela se uplatni az za rok. -/
--- MODEL: jeden platce a bezna mzda. Udaje personal potvrzuji narok pro dany mesic.
+-- MODEL: [payroll.payer] jeden platce a bezna mzda. Udaje personal potvrzuji narok pro dany mesic.
 def payslip (p : Params) (wage : Int) (signed : Bool) (personal : Personal) : Payslip :=
   let gross := grossAdvance p wage
   if !signed then ⟨gross, 0⟩ else

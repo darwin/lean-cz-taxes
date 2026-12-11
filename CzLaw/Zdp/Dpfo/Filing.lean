@@ -16,7 +16,7 @@ inductive FilingReason where
 
 /-- § 38g odst. 1 a 2 a od roku 2026 odst. 7: vysledek pro tuzemskeho rezidenta. Srazkove prijmy jsou
 vyloucene pred pripadnou dobrovolnou volbou podle § 36 odst. 6. -/
--- MODEL: bez zahranici, zvlastnich duvodu odstavcu 3 az 6 a dodaneni drivejsich osvobozeni.
+-- MODEL: [annual.filing] bez zahranici, zvlastnich duvodu odstavcu 3 az 6 a dodaneni drivejsich osvobozeni.
 def filingReason (t : Taxpayer) (concurrent signed : Option Bool)
     (flatTax : Option Bool := none) (p : Params := p2026) : FilingReason :=
   if flatTax == some true then .flatTax else

@@ -10,7 +10,7 @@ inductive GiftExemption where
   deriving Repr, DecidableEq
 
 /-- § 10 odst. 1 pism. n) a odst. 3 pism. c): soukromy penezni dar. -/
--- MODEL: vztah podle bodu 1 nebo spolecnou domacnost vcetne dalsich podminek bodu 2 potvrzuje vstup.
+-- MODEL: [gifts.received] vztah podle bodu 1 nebo spolecnou domacnost vcetne dalsich podminek bodu 2 potvrzuje vstup.
 structure ReceivedGift where
   donor : Nat
   amount : Int

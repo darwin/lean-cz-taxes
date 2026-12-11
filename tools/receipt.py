@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+"""Pripoji k vypoctu z Leanu citace v ucinnych znenich a vyklady oznacene ve zdrojovem kodu."""
+
+from collections import defaultdict
+from functools import lru_cache
+import json
+from pathlib import Path
+import re
+import sys
+
+from check_quotes import normalized, provision
+from source_batch import manifest, period_versions, version_key
+
+ROOT = Path(__file__).resolve().parents[1]
+DPFO = "CzLaw.Zdp.Dpfo."
+FLAT = "CzLaw.Zdp.PausalniRezim."
+HEALTH = "CzLaw.ZdravotniPojistne.Osvc."
+PENSION = "CzLaw.SocialniPojistne.Osvc."
+
+# Jmena pravnich deklaraci pro vetve, ktere vybral rocni vypocet.
+RULES = {
+    "annual": (DPFO, "filingReason"),
+    "ordinary-filing": (DPFO, "filingIncomeLimit employeeOtherLimit"),
+    "ordinary": (DPFO, "compute partial6 partial7 partial8 partial9 partial10 unusedLoss taxBase baseAfterLoss deductions reducedBase tax16 rateBasic rateHigh rateThreshold rateThresholdMultiple Params.averageWage Params.assessmentBase Params.conversionCoefficient credits35ba creditTaxpayer childBenefit Result.annualBonus Result.taxComputed Result.taxDue assessedTax taxableIncome unassessedTaxLimit unassessedIncomeLimit"),
+    "personal": (DPFO, "Personal spouseCredit prorate"),
+    "children": (DPFO, "Child Personal.children childrenBenefit childAmount bonusIncome bonusIncomeThreshold bonusIncomeMultiple bonusMin Params.minimumWage"),
+    "business": (DPFO, "SelfEmployed SelfEmployed.income SelfEmployed.expenses"),
+    "flat-expenses": (DPFO, "SelfEmployed.flatExpenses flatCraftPct flatCraftCap flatTradePct flatTradeCap flatBizRentPct flatBizRentCap flatOtherPct flatOtherCap"),
+    "rent": (DPFO, "Rent Rent.expenses"),
+    "capital": (DPFO, "Capital.income Capital.redemptionIncome partial8"),
+    "securities": (DPFO, "securitiesExemptLimit Transfers.withinLimit Transfers.gain Transfers.cost Transfers.excludedProceeds"),
+    "crypto": (DPFO, "cryptoExemptLimit cryptoHoldingCap cryptoTaxableShare holdingTransfers HoldingGroup.taxable Transfers.withinLimit Transfers.gain"),
+    "shares": (DPFO, "ShareSale.longHeld shareSalesGroup"),
+    "dated-crypto": (DPFO, "HoldingGroup.addCrypto cryptoExemptionStart"),
+    "cap2025": (DPFO, "cryptoHoldingCap cryptoTaxableShare holdingTransfers HoldingGroup.taxable"),
+    "occasional": (DPFO, "Other.occasional exemptUpTo otherIncomeExemptLimit"),
+    "gifts": (DPFO, "taxableGifts occasionalGiftLimit"),
+    "gift": (DPFO, "Deductions.gifts giftDeduction Params.giftMaxPct giftMinPct giftMinAmount"),
+    "retirement": (DPFO, "Deductions.retirement retirementCap"),
+    "mortgage": (DPFO, "Deductions.interest Deductions.allocatedInterest Deductions.householdMonths mortgageCap mortgageInterestCap legacyMortgageCap"),
+    "loss": (DPFO, "applyLosses lossUses"),
+    "payment": (DPFO, "TaxPayments.balance"),
+    "cooperation": (DPFO, "cooperate splitActivity spouseShareAnnualLimit spouseShareMonthlyLimit spouseSharePercent"),
+    "agreements": (DPFO, "agreementThreshold agreementWages agreementWithholdingRate AgreementMonth.insured AgreementMonth.finalWithholding AgreementMonth.withheld AgreementMonth.slip"),
+    "payroll": (DPFO, "payslip grossAdvance monthlyRoundingUnit monthlyRateMultiple monthlyBonusMinimum"),
+    "flat": (FLAT, "activityForBands admissibleBands withinBand incomeLimit mostly qualifyingSharePct failedConditions incomeBand flatTaxBand onlyMinorOtherIncome otherIncomeLimit flatAdvance advancesTotal taxAdvance"),
+    "flat-tax": (FLAT, "flatTax annualAmount settlement"),
+    "failed-flat": (FLAT, "settleAfterFlat"),
+    "balances": (FLAT, "PaidAdvances.balances"),
+    "flat-health": (HEALTH, "flatAdvance flatBase ratePct advanceParts"),
+    "flat-pension": (PENSION, "flatAdvance flatMonthlyBase advanceFor ratePct"),
+    "health": (HEALTH, "assessmentBase baseSharePct annualMinimumBase averageWage minimumBase minimumMultiple minimumWagePct premiumBase premiumFor premium ratePct"),
+    "health-schedule": (HEALTH, "advanceBalance advanceDuty ordinaryAdvance"),
+    "pension": (PENSION, "assessmentBase baseSharePct monthlyMinimumBase minimumBase maximumBase maximumMultiple participates premiumBase premiumFor Result.withEmploymentBase ratePct"),
+    "secondary": (PENSION, "annualDecisiveAmount decisiveAmount decisiveTwelfth decisiveMultiple decisiveParts secondaryMinimumPct"),
+    "mixed": (PENSION, "computeMixed splitTaxBase mixedMinimumBase"),
+    "pension-start": (PENSION, "StartHistory.reducedMinimum StartHistory.advanceExempt"),
+    "pension-discount": (PENSION, "retirementDiscount retirementDiscountPct retirementBase"),
+    "obzp": ("CzLaw.ZdravotniPojistne.Obzp.", "liable monthlyPremium"),
+}
+
+
+def model_notes():
+    notes = {}
+    paths = sorted((ROOT / "CzLaw").rglob("*.lean")) + [ROOT / "Main.lean"]
+    for path in paths:
+        lines = path.read_text(encoding="utf-8").splitlines()
+        inside = False
+        for i, line in enumerate(lines):
+            in_doc = inside or "/-" in line
+            if "/-" in line or "-/" in line:
+                inside = line.rfind("/-") > line.rfind("-/")
+            if not line.lstrip().startswith("-- MODEL:"):
+                continue
+            match = re.fullmatch(r"\s*-- MODEL: \[([a-z0-9.-]+)\] (.+)", line)
+            if not match or match[1] in notes:
+                raise ValueError(f"{path.name}:{i+1}: chybí jedinečné ID výkladu")
+            words = [match[2]]
+            for following in lines[i+1:]:
+                following = following.strip()
+                if "-/" in words[-1] or not following or following.startswith(("-- MODEL:", "/-", "def ", "structure ", "let ")):
+                    break
+                if following.startswith("-- "):
+                    words.append(following[3:])
+                elif in_doc:
+                    words.append(following)
+                else:
+                    break
+            notes[match[1]] = {"text": " ".join(words).split("-/")[0].strip(),
+                               "soubor": str(path.relative_to(ROOT)), "radek": i + 1}
+    return notes
+
+
+@lru_cache(maxsize=32)
+def nodes(source):
+    act, version = source.split("_")
+    with (ROOT / "sources/esbirka" / act / (version + ".jsonl")).open(encoding="utf-8") as file:
+        return {provision(n["path"]): (n["path"], normalized(n["text"])) for n in map(json.loads, file)}
+
+
+def witnesses(quotes, batch, year):
+    sources = {}
+    versions_by_act = defaultdict(list)
+    for entry in batch["versions"]:
+        act, _ = version_key(entry)
+        versions_by_act[act].append(entry["effective"])
+        sources[act.replace("/", "-") + "_" + entry["effective"]] = entry["eli"]
+    periods = batch["periods"]
+    active = {act: period_versions(versions_by_act[act], periods[str(year)]) for act in periods[str(year)]["acts"]}
+    annual = {act.replace("/", "-") + "_" + date for period in periods.values()
+              for act in period["acts"] for date in period_versions(versions_by_act[act], period)}
+    for q in quotes:
+        if q["year"] not in (None, year):
+            continue
+        source, path = q["source"], q["path"]
+        act = source.split("_")[0]
+        if source in annual and act.replace("-", "/") in active:
+            key = provision(path)
+            ref_text = nodes(source)[key][1]
+            versions = active[act.replace("-", "/")]
+            # Vlastni zneni ma prednost, jinak posledni prokazatelne shodny uzel v danem roce.
+            dates = sorted(versions, key=lambda date: (source == act + "_" + date, date), reverse=True)
+            for date in dates:
+                candidate = act + "_" + date
+                node = nodes(candidate).get(key)
+                if (not q["since"] or date >= q["since"]) and node and node[1] == ref_text:
+                    source, path = candidate, node[0]
+                    break
+            else:
+                continue
+        elif q["since"] and q["since"] > periods[str(year)]["through"]:
+            continue
+        label = " ".join(part.replace("par_", "§ ").replace("odst_", "odst. ").replace("pism_", "písm. ").replace("bod_", "bod ").replace("cl_", "čl. ")
+                         for part in path.split("/") if part.startswith(("par_", "odst_", "pism_", "bod_", "cl_")))
+        yield q["ids"], {"druh": q["kind"], "ustanoveni": label or path, "zneni": source,
+                         "eli": sources[source] + "/" + path, "text": q["text"]}
+
+
+def cell_value(value):
+    if value == "-":
+        return None
+    if re.fullmatch(r"-?\d[\d ]*", value):
+        return int(value.replace(" ", ""))
+    if re.fullmatch(r"-?\d[\d ]*[,/]\d[\d ]*", value):
+        from fractions import Fraction
+        n = Fraction(value.replace(" ", "").replace(",", "."))
+        return {"citatel": n.numerator, "jmenovatel": n.denominator}
+    return value
+
+
+def receipt(data, quotes):
+    year = data["rok"]
+    notes = model_notes()
+    by_name = defaultdict(list)
+    for ids, citation in witnesses(quotes, manifest(), year):
+        for name in ids:
+            if citation not in by_name[name]:
+                by_name[name].append(citation)
+    used, assumptions = set(), set()
+    for variant in data["varianty"]:
+        groups = set(variant.pop("skupiny"))
+        ids = {DPFO + "p" + str(year)}
+        for group in groups & RULES.keys():
+            ns, names = RULES[group]
+            ids.update(ns + name for name in names.split())
+        if "ordinary" in groups:
+            ids.add("CzLaw.DanovyRad.Rounding.roundUpFromHalere")
+        if "flat-tax" in groups:
+            ids.update(ns + name for ns in (PENSION, HEALTH) for name in ("flatPremium", "flatPremiumBase"))
+        missing = ids - by_name.keys()
+        if missing:
+            raise ValueError(f"Chybí časově příslušné citace pro {sorted(missing)}")
+        selected = sorted(key for key in notes if key.partition(".")[0] in groups)
+        variant.update(radky={k: cell_value(v) for k, v in variant["radky"].items()},
+                       deklarace=sorted(ids), vyklady=selected)
+        used.update(ids)
+        assumptions.update(selected)
+    return dict(data, schema=1, pravidla={key: by_name[key] for key in sorted(used)},
+                vyklady={key: notes[key] for key in sorted(assumptions)})
+
+
+if __name__ == "__main__":
+    try:
+        payload = json.load(sys.stdin)
+        print(json.dumps(receipt(payload["data"], payload["quotes"]), ensure_ascii=False, separators=(",", ":")))
+    except (OSError, KeyError, ValueError) as error:
+        sys.exit(f"Doklad nelze sestavit: {error}")
+

@@ -102,6 +102,31 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout, (EXAMPLES / "varianty.txt").read_text(encoding="utf-8"))
 
+    def test_receipt_examples_and_evidence(self):
+        result = invoke(DPFO, "--json", EXAMPLES / "varianty.json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        receipt = json.loads(result.stdout)
+        self.assertEqual(receipt["rok"], 2026)
+        cases = receipt["varianty"]
+        self.assertEqual([v["castky"]["tokPoOdvodech"] for v in cases[:3]], [303980, 335876, 390072])
+        self.assertIn("flat-expenses.precision", cases[0]["vyklady"])
+        self.assertIn("actual-expenses.eligible", cases[1]["vyklady"])
+        self.assertIn("flat-tax.rounding", cases[2]["vyklady"])
+        self.assertNotIn("ordinary.credits", cases[2]["vyklady"])
+        self.assertIn("failed-flat.secondary", cases[-1]["vyklady"])
+        for case in cases:
+            self.assertTrue(all(receipt["vyklady"][k]["text"] for k in case["vyklady"]))
+            self.assertTrue(all(receipt["pravidla"][k] for k in case["deklarace"]))
+        self.assertEqual(cases[0]["radky"]["dan poplatnika § 16ab"], 59160)
+        self.assertNotIn("CzLaw.Zdp.Dpfo.compute", cases[2]["deklarace"])
+        for year in (2025, 2026):
+            self.input.write_text(json.dumps({"rok": year, "varianty": [{"zamestnani": 600000}]}))
+            result = invoke(DPFO, "--json", self.input)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            citations = json.loads(result.stdout)["pravidla"]["CzLaw.Zdp.Dpfo.tax16"]
+            self.assertTrue(any(f"/{year}-" in q["eli"] and "§ 16" in q["ustanoveni"]
+                                and q["druh"] == "rule" for q in citations))
+
     def test_deductions_and_cash(self):
         rows = self.table(
             {"zamestnani": 1000000, "odpocty": {"dary": 300000}},

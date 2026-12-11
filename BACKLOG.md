@@ -4,7 +4,6 @@ V oddílu **Připraveno** jsou úkoly seřazené od nejvyšší priority. U kaž
 
 ## Připraveno
 
-1. [Strojově čitelný doklad k výpočtu](backlog/backlog_doklad_vypoctu.md)
 1. [Na kterých vstupech výsledek visí](backlog/backlog_citlivost_na_vstupy.md)
 1. [S.r.o. a otázka „mzda, nebo dividenda“](backlog/backlog_sro_dividenda_mzda.md)
 1. [Hledání hranic mimo Lean, důkaz v Leanu](backlog/backlog_hranice_vyhodnosti.md)

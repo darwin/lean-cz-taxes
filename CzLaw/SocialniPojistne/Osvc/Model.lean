@@ -71,7 +71,7 @@ def decisiveParts : Nat := 12
 /-! ## Druh cinnosti a ucast na pojisteni -/
 
 /-- § 9 odst. 6 az 9 zakona c. 155/1995 Sb.: druh cinnosti v kalendarnim mesici. -/
--- MODEL: zarazeni kazdeho mesice prebira model ze vstupu.
+-- MODEL: [pension.activity] zarazeni kazdeho mesice prebira model ze vstupu.
 inductive Activity where
   | main
   | secondary
@@ -105,7 +105,7 @@ def decisiveTwelfth (p : Params) : Int := ((annualDecisiveAmount p : Rat) / deci
 /-- § 10 odst. 3 zakona c. 155/1995 Sb.: rozhodna castka snizena o dvanactinu za kazdy kalendarni
 mesic, ktery se do vedlejsi cinnosti nepocita. Dvanact zaokrouhlenych dvanactin muze celou castku
 prevysit, bez jedineho zapocteneho mesice pak vyjde rozhodna castka zaporna. -/
--- MODEL: pocet mesicu prebira model ze vstupu. Mesic se pocita, pokud v nem cinnost trvala aspon
+-- MODEL: [secondary.months] pocet mesicu prebira model ze vstupu. Mesic se pocita, pokud v nem cinnost trvala aspon
 -- po cast mesice a OSVC nemela po cely mesic narok na nemocenske, penezitou pomoc v materstvi nebo
 -- dlouhodobe osetrovne z pojisteni OSVC. § 10 odst. 3 pocita k naroku na nemocenske take prvnich
 -- 14 dnu docasne pracovni neschopnosti. Pocet se muze lisit od mesicu pro minimum podle § 5b odst. 2.
@@ -114,7 +114,7 @@ def decisiveAmount (p : Params) (months : Nat) : Int :=
 
 /-- § 10 odst. 1 az 3 zakona c. 155/1995 Sb.: ucast na duchodovem pojisteni v kalendarnim roce.
 Hlavni cinnost ji zaklada vzdy, vedlejsi jen kdyz danovy zaklad dosahne aspon rozhodne castky. -/
--- MODEL: bez prihlasky k ucasti podle § 10 odst. 4 a mimo pausalni rezim (§ 10 odst. 7).
+-- MODEL: [secondary.voluntary] bez prihlasky k ucasti podle § 10 odst. 4 a mimo pausalni rezim (§ 10 odst. 7).
 def participates (p : Params) (a : Activity) (months : Nat) (taxBase : Rat) : Bool :=
   match a with
   | .main => true
@@ -142,7 +142,7 @@ def assessmentBase (taxBase : Rat) : Rat := percent baseSharePct taxBase
 
 /-- § 5b odst. 1 a 2, § 5d a § 15a odst. 5: vymerovaci zaklad zaokrouhleny na cele koruny nahoru,
 omezeny celokorunovym minimem a maximem. Bez ucasti na pojisteni je nulovy. -/
--- MODEL: OSVC si neurci vyssi vymerovaci zaklad, nez zakon vyzaduje.
+-- MODEL: [pension.base] OSVC si neurci vyssi vymerovaci zaklad, nez zakon vyzaduje.
 -- Spolecne maximum se zaklady ze zamestnani uplatni computeYear podle § 15a odst. 6.
 def premiumBase (p : Params) (a : Activity) (months : Nat) (taxBase : Rat)
     (decisiveMonths : Nat := months) (reduced : Bool := false) : Rat :=
@@ -154,16 +154,16 @@ def premiumBase (p : Params) (a : Activity) (months : Nat) (taxBase : Rat)
 
 /-- § 4, § 7 odst. 1 pism. e) bod 1 a odst. 3: pojistne za kalendarni rok z daneho danoveho
 zakladu, zaokrouhlene na cele Kc nahoru. -/
--- MODEL: bez slevy pro OSVC se starobnim duchodem (§ 14bb) a bez nemocenskeho pojisteni OSVC.
+-- MODEL: [pension-before-discount.discount] bez slevy pro OSVC se starobnim duchodem (§ 14bb) a bez nemocenskeho pojisteni OSVC.
 def premiumFor (p : Params) (a : Activity) (months : Nat) (taxBase : Rat)
     (decisiveMonths : Nat := months) (reduced : Bool := false) : Int :=
   (percent ratePct (premiumBase p a months taxBase decisiveMonths reduced)).ceil
 
 /-- § 5b odst. 1 a § 6 odst. 2: pojistne za kalendarni rok. Danovym zakladem je dilci zaklad dane
 z prijmu ze samostatne cinnosti. -/
--- MODEL: OSVC, jejiz dan je rovna pausalni dani, pocita `flatPremium`.
--- MODEL: dilci zaklad § 7 prebirame presny, priznani ho uvadi v celych Kc (otazka 9).
--- MODEL: pojistne se priradi roku, za ktery se plati. Zalohy a jejich vyporadani pocita zvlast
+-- MODEL: [pension.regime] OSVC, jejiz dan je rovna pausalni dani, pocita `flatPremium`.
+-- MODEL: [pension.precision] dilci zaklad § 7 prebirame presny, priznani ho uvadi v celych Kc (otazka 9).
+-- MODEL: [pension.year] pojistne se priradi roku, za ktery se plati. Zalohy a jejich vyporadani pocita zvlast
 -- oddil Zalohy a vyporadani roku 2026.
 def premium (p : Params) (a : Activity) (months : Nat) (t : Taxpayer)
     (decisiveMonths : Nat := months) (reduced : Bool := false) : Int :=
@@ -197,12 +197,12 @@ def advanceMinimumBase (p : Params) (a : Activity) (month : Nat) : Int :=
   | .secondary => monthlyMinimumBase p .secondary
 
 /-- § 14 odst. 1: zaloha cini 29,2 % z mesicniho vymerovaciho zakladu. -/
--- MODEL: zalohu zaokrouhlujeme na cele Kc nahoru stejne jako pojistne (§ 7 odst. 3). Minimalni
+-- MODEL: [pension-advance.rounding] zalohu zaokrouhlujeme na cele Kc nahoru stejne jako pojistne (§ 7 odst. 3). Minimalni
 -- zalohy zverejnene CSSZ (5 720, 5 005 a 1 574 Kc) tomu odpovidaji.
 def advanceFor (monthlyBase : Int) : Int := (percent ratePct monthlyBase).ceil
 
 /-- § 13a odst. 1 a § 14 odst. 1 a 5: minimalni zaloha za kalendarni mesic roku 2026. -/
--- MODEL: zalohu podle prehledu za predchozi rok (§ 14 odst. 2 a 4) model nepocita. Zda OSVC za dany
+-- MODEL: [pension-advance.report] zalohu podle prehledu za predchozi rok (§ 14 odst. 2 a 4) model nepocita. Zda OSVC za dany
 -- mesic zalohu plati, prebira ze vstupu, u vedlejsi cinnosti tedy i ucast zalozenou prijmem
 -- predchoziho roku (§ 13a odst. 1 pism. b).
 def minimumAdvance (p : Params) (a : Activity) (month : Nat) : Int :=
@@ -211,7 +211,7 @@ def minimumAdvance (p : Params) (a : Activity) (month : Nat) : Int :=
 /-- Cl. II bod 2 zakona c. 90/2026 Sb.: za kalendarni mesic pred ucinnosti zakona vrati sprava na
 zadost podanou do 31. 12. 2026 rozdil mezi zaplacenou zalohou z dosavadniho minima a zalohou podle
 noveho zneni. -/
--- MODEL: jen pro OSVC s hlavni cinnosti, ktera by i podle noveho zneni platila minimalni zalohu.
+-- MODEL: [pension-refund.minimum] jen pro OSVC s hlavni cinnosti, ktera by i podle noveho zneni platila minimalni zalohu.
 -- Zalohu podle § 14 odst. 2 mezi obema minimy model nepocita.
 def refundOnRequest (p : Params) (month : Nat) : Int :=
   if p == .tax2026 && month < amendmentMonth then minimumAdvance p .main month - advanceFor (monthlyMinimumBase p .main)
@@ -255,7 +255,7 @@ def flatPremiumBase (p : Params) (b : Band) (months : Nat) : Int := (min months 
 /-- § 7 odst. 1 pism. e) bod 1 a odst. 3: pojistne OSVC, jejiz dan z prijmu je rovna pausalni dani.
 Podle § 10 odst. 7 zakona c. 155/1995 Sb. je po dobu pausalniho rezimu ucastna pojisteni bez ohledu
 na druh cinnosti. -/
--- MODEL: bez slevy pro OSVC se starobnim duchodem (§ 14bb).
+-- MODEL: [flat-pension.discount] bez slevy pro OSVC se starobnim duchodem (§ 14bb).
 def flatPremium (p : Params) (b : Band) (months : Nat) : Int :=
   (percent ratePct (flatPremiumBase p b months)).ceil
 
@@ -310,7 +310,7 @@ structure Result where
   discount : Int := 0
   deriving Repr
 
--- MODEL: pokud se zada jen pocet mesicu pro minimum, pouzije se i pro rozhodnou castku.
+-- MODEL: [pension-counts.participation] pokud se zada jen pocet mesicu pro minimum, pouzije se i pro rozhodnou castku.
 def compute (p : Params) (a : Activity) (months : Nat) (t : Taxpayer)
     (decisiveMonths : Nat := months) (reduced : Bool := false) : Result :=
   { decisiveAmount := match a with
@@ -324,7 +324,7 @@ def compute (p : Params) (a : Activity) (months : Nat) (t : Taxpayer)
 
 /-- § 10 odst. 2 zakona c. 155/1995 Sb. a § 5b odst. 1 a odst. 2 pism. c) zakona
 c. 589/1992 Sb.: rozdeleni rocniho zakladu v pomeru zapoctenych mesicu hlavni a vedlejsi cinnosti. -/
--- MODEL: bez zapocteneho mesice lze rozdelit jen nulovy zaklad. Nenulovy nema urceny pomer.
+-- MODEL: [mixed.zero] bez zapocteneho mesice lze rozdelit jen nulovy zaklad. Nenulovy nema urceny pomer.
 def splitTaxBase (taxBase : Rat) (main secondary : Nat) : Option (Rat × Rat) :=
   if main + secondary = 0 then
     if taxBase = 0 then some (0, 0) else none
@@ -341,7 +341,7 @@ def mixedMinimumBase (p : Params) (main secondary : Nat) (secondaryInsured : Boo
 
 /-- § 10 odst. 1 az 3 zakona c. 155/1995 Sb. a § 5b odst. 1 a 2, § 5d, § 7 a § 15a odst. 5
 zakona c. 589/1992 Sb.: ucast za obe casti roku, spolecny vymerovaci zaklad a rocni pojistne. -/
--- MODEL: podle pokynu CSSZ k radkum 25 az 27 zaokrouhlujeme 55 % za kazdy druh cinnosti
+-- MODEL: [mixed.rounding] podle pokynu CSSZ k radkum 25 az 27 zaokrouhlujeme 55 % za kazdy druh cinnosti
 -- zvlast. Pro vedlejsi cinnost bez ucasti se do zakladu ani do minima jeji cast nezahrne.
 def computeMixed (p : Params) (main secondary : ActivityMonths) (taxBase : Rat)
     (reduced : Bool := false) : Option Result := do

@@ -75,7 +75,7 @@ def mostly (s : SelfEmployed) (part : Rat) : Bool :=
 /-- § 2a odst. 5: rozhodne prijmy pasma, tedy hranice prijmu ze samostatne cinnosti. Vyssi hranice
 plati, tvori-li aspon 75 % prijmu prijmy s vydaji 80 % (§ 7 odst. 7 pism. a), pripadne s vydaji
 80 % nebo 60 % (pism. a) a b). -/
--- MODEL: prijmy ze samostatne cinnosti jsou zdanitelne prijmy § 7 ze vstupu, bez prijmu osvobozenych
+-- MODEL: [flat.income] prijmy ze samostatne cinnosti jsou zdanitelne prijmy § 7 ze vstupu, bez prijmu osvobozenych
 -- a srazkove zdanenych (§ 2a odst. 6), doplnene o urok podle § 2a odst. 7 pism. b).
 def incomeLimit (s : SelfEmployed) : Band → Int
   | .first =>
@@ -98,7 +98,7 @@ def admissibleBands (s : SelfEmployed) : List Band := Band.all.filter (withinBan
 
 /-- § 7a odst. 1 pism. b): vedle rozhodnych prijmu ma poplatnik jen prijmy osvobozene, prijmy, ktere
 nejsou predmetem dane, prijmy zdanene srazkou a zdanitelne prijmy § 8 az 10 do 50 000 Kc. -/
--- MODEL: prijmy § 6 ve vstupu jsou prijmy zahrnovane do zakladu dane, ne prijmy zdanene srazkou
+-- MODEL: [flat.employment] prijmy § 6 ve vstupu jsou prijmy zahrnovane do zakladu dane, ne prijmy zdanene srazkou
 -- podle zvlastni sazby. Urok z podnikatelskeho uctu uz patri mezi rozhodne prijmy pasma.
 def onlyMinorOtherIncome (t : Taxpayer) : Bool :=
   decide (partial6 t = 0 ∧ otherTaxableIncome t - t.capital.businessInterest ≤ otherIncomeLimit)
@@ -119,10 +119,10 @@ def failedConditions (t : Taxpayer) (chosen : Band) (notified : Option Band) : L
 
 /-- § 7a odst. 1 a 6: pasmo urcujici pausalni dan. Prednost ma pasmo z oznameni o jine vysi dane,
 pokud jeho limit poplatnik splnuje. Jinak se posoudi zvolene pasmo. -/
--- MODEL: poplatnik byl v pausalnim rezimu ke konci roku a splnil podminky vstupu (§ 2a odst. 1
+-- MODEL: [flat.entry] poplatnik byl v pausalnim rezimu ke konci roku a splnil podminky vstupu (§ 2a odst. 1
 -- pism. a, c a d). Neni platcem DPH ani spolecnikem (§ 7a odst. 1 pism. c a d) a nevylucuje dvoji
 -- zdaneni (§ 7a odst. 5).
--- MODEL: vstupem je pasmo z vcasne podaneho oznameni (§ 38ldb odst. 1 az 3). Bez takoveho
+-- MODEL: [flat.notice] vstupem je pasmo z vcasne podaneho oznameni (§ 38ldb odst. 1 az 3). Bez takoveho
 -- oznameni lze pouzit jen zvolene pasmo. Lhutu model sam nepocita.
 def flatTaxBand (t : Taxpayer) (chosen : Band) (notified : Option Band := none) : Option Band :=
   if onlyMinorOtherIncome t then incomeBand t chosen notified else none
@@ -133,7 +133,7 @@ def flatTax (b : Band) (months : Nat) : Int := (min months 12 : Nat) * taxAdvanc
 /-- § 38la odst. 3 a § 38lj odst. 1: dan rovna pausalni dani a pausalni pojistne na duchodove
 a zdravotni pojisteni za rok. Vsechna tri se povazuji za vymerena uplynutim lhuty pro podani
 danoveho priznani. -/
--- MODEL: pojistne v kazdem systemu zaokrouhlujeme jednou z rocniho zakladu pasma.
+-- MODEL: [flat-tax.rounding] pojistne v kazdem systemu zaokrouhlujeme jednou z rocniho zakladu pasma.
 -- Pri stejnem pasmu a radne uhrazenych zalohach FS uvadi nulove vyporadani (doc/otazky.md, otazka 10).
 def annualAmount (p : Params) (b : Band) (months : Nat) : Int :=
   flatTax b months + SocialniPojistne.Osvc.flatPremium p b months +
@@ -147,13 +147,13 @@ def flatAdvance (p : Params) (b : Band) : Int :=
   taxAdvance b + SocialniPojistne.Osvc.flatAdvance p b + ZdravotniPojistne.Osvc.flatAdvance p b
 
 /-- § 38lk odst. 1 a 4: uhrn pausalnich zaloh za kalendarni mesice v pausalnim rezimu. -/
--- MODEL: zaloha za mesic zahajeni cinnosti je splatna az v nasledujicim mesici (§ 38lk odst. 5),
+-- MODEL: [flat.advance] zaloha za mesic zahajeni cinnosti je splatna az v nasledujicim mesici (§ 38lk odst. 5),
 -- model ji priradi mesici, za ktery se plati.
 def advancesTotal (p : Params) (b : Band) (months : Nat) : Int := (min months 12 : Nat) * flatAdvance p b
 
 /-- Rozdil rocni castky a uhrnu zaloh. Podle § 38ll odst. 1 se dan, pausalni pojistna i zalohy
 eviduji na spolecnem osobnim danovem uctu. -/
--- MODEL: compute dosazuje predepsane zalohy. Platby, stav uctu ani vraceni preplatku (§ 38lm) nezjistuje.
+-- MODEL: [flat-tax.settlement] compute dosazuje predepsane zalohy. Platby, stav uctu ani vraceni preplatku (§ 38lm) nezjistuje.
 def settlement (amount advances : Int) : Int := amount - advances
 
 /-! ## Priznani a prehledy, pokud dan neni rovna pausalni dani -/
@@ -195,7 +195,7 @@ structure OrdinaryReturn where
 /-- § 38g odst. 7 ZDP: bezne priznani a oba prehledy po nesplneni § 7a.
 § 3a odst. 7 zakona c. 592/1992 Sb. vylucuje kraceni minima.
 Zdravotni minimum je celorocni i pri ucasti v rezimu jen po cast roku. -/
--- MODEL: podle pokynu CSSZ pro vyporadani prehledu se priznana vedlejsi cinnost posoudi podle
+-- MODEL: [failed-flat.secondary] podle pokynu CSSZ pro vyporadani prehledu se priznana vedlejsi cinnost posoudi podle
 -- § 10 odst. 2 a 3 zakona c. 155/1995 Sb. Dobrovolnou ucast model nepocita.
 def settleAfterFlat (p : Params) (t : Taxpayer) (pension : SocialniPojistne.Osvc.Result)
     (paid : Option PaidAdvances := none) : OrdinaryReturn :=
@@ -248,7 +248,7 @@ def compute (p : Params) (chosen : Band) (months : Nat) (t : Taxpayer) (notified
     amounts, settlement := amounts.map fun a => settlement a.total advances }
 
 /-- Vydaj poplatnika pri radne uhrade vsech zaloh a dani odpovidajici zvolenemu pasmu.
--- MODEL: podle pokynu FS pro tento pripad neni treba na konci roku doplacet a nevznika preplatek.
+-- MODEL: [flat-paid.balance] podle pokynu FS pro tento pripad neni treba na konci roku doplacet a nevznika preplatek.
 Jde o scenar plne uhrady, stav osobniho uctu neni vstupem. -/
 def Result.costIfPaidInFull (r : Result) (chosen : Band) : Option Int := do
   let a ← r.amounts
@@ -256,7 +256,7 @@ def Result.costIfPaidInFull (r : Result) (chosen : Band) : Option Int := do
   return r.advances
 
 /-- Konstrukce modelu: penezni tok po dani rovne pausalni dani. -/
--- MODEL: dan a pojistne priradime roku, za ktery se plati. Zalohy a preplatek nepocitame
+-- MODEL: [flat-flow.year] dan a pojistne priradime roku, za ktery se plati. Zalohy a preplatek nepocitame
 -- a `flow.payments` je nesmi obsahovat.
 def cashAfterTax (flow : CashFlow) (a : Amounts) : Int := flow.receipts - flow.payments - a.tax
 

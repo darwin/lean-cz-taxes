@@ -83,7 +83,7 @@ structure Rent where
   deriving Repr
 
 /-- § 4 odst. 1 pism. t a zj: hodnotovy test pred posouzenim doby drzby. -/
--- MODEL: jen uplatne prevody. Prijem z podilu na podilove listy pri zruseni podiloveho fondu ma
+-- MODEL: [securities.redemption] jen uplatne prevody. Prijem z podilu na podilove listy pri zruseni podiloveho fondu ma
 -- v pism. t) vlastni limit 100 000 Kc, model ho nepocita a do techto poli nepatri.
 structure Transfers where
   /-- Prijmy, ktere zbydou k posouzeni po casovem testu. -/
@@ -109,7 +109,7 @@ structure Other where
   securities : Transfers := {}
   crypto : Transfers := {}
   /-- § 10 odst. 1 pism. a): prilezitostne cinnosti a prilezitostny najem movitych veci. -/
-  -- MODEL: bez zvlastniho vypoctu prijmu vcelare a vydaju zemedelske vyroby.
+  -- MODEL: [occasional.agriculture] bez zvlastniho vypoctu prijmu vcelare a vydaju zemedelske vyroby.
   occasional : Int := 0
   occasionalCost : Int := 0
   gifts : List ReceivedGift := []
@@ -132,7 +132,7 @@ structure Deductions where
   /-- § 15 odst. 4 a 5: podil poplatnika po uplatneni limitu cele domacnosti. -/
   allocatedInterest : Option Int := none
   /-- § 15 odst. 6 a 7: dolozene zpusobile prispevky vcetne pojisteni dlouhodobe pece. -/
-  -- MODEL: uzivatel zada zpusobilou cast z potvrzeni. Navraceni podpory podle § 15b je mimo model.
+  -- MODEL: [retirement.certificate] uzivatel zada zpusobilou cast z potvrzeni. Navraceni podpory podle § 15b je mimo model.
   retirement : Int := 0
   deriving Repr
 
@@ -173,7 +173,7 @@ def kidsFrom (i : Nat) : List Bool → List Child
 def kids (ks : List Bool) : List Child := kidsFrom 0 ks
 
 /-- Udaje pro slevy a zvyhodneni podle § 35ba az 35c. -/
--- MODEL: vztah, bydliste a splneni podminek v zadanych mesicich potvrzuje vstup.
+-- MODEL: [personal.entitlement] vztah, bydliste a splneni podminek v zadanych mesicich potvrzuje vstup.
 structure Personal where
   /-- Poplatnik zije ve spolecne domacnosti s manzelem a ditetem do 3 let
   (§ 35bb odst. 2 pism. a). -/
@@ -189,7 +189,7 @@ structure Personal where
   deriving Repr
 
 /-- Rocni vstupy jednoho ceskeho danoveho rezidenta.
--- MODEL: tuzemske prijmy a zahranicni kapitalove prijmy v obecnem zakladu, mimo ucast
+-- MODEL: [annual.residence] tuzemske prijmy a zahranicni kapitalove prijmy v obecnem zakladu, mimo ucast
 spolecniku v. o. s. a komplementaru k. s. Castky jsou v Kc. -/
 structure Taxpayer where
   /-- § 6: prijmy ze zavisle cinnosti zahrnovane do zakladu dane. -/
@@ -208,7 +208,7 @@ structure Taxpayer where
 /-! ## Dilci zaklady dane -/
 
 /-- § 6: dilci zaklad dane je prijem (vydaje se neuplatnuji).
--- MODEL: vstup zahrnuje prijmy ze zamestnani v rocnim zakladu dane. U tuzemskych DPP
+-- MODEL: [employment.annual] vstup zahrnuje prijmy ze zamestnani v rocnim zakladu dane. U tuzemskych DPP
 rozhoduje o zahrnuti modul Agreements (§ 6 odst. 4, § 36 odst. 6). Vypocet pro zahranici
 podle § 6 odst. 13 neni zahrnut. -/
 def partial6 (t : Taxpayer) : Int := pos t.employment
@@ -217,7 +217,7 @@ def partial6 (t : Taxpayer) : Int := pos t.employment
 def SelfEmployed.income (s : SelfEmployed) : Rat := s.craft + s.trade + s.bizRent + s.other
 
 /-- § 7 odst. 7: pausalni vydaje, kazde pismeno se svym stropem. -/
--- MODEL: vydaje a dilci zaklady zustavaji presne zlomky koruny az do § 16 odst. 2. Priznani
+-- MODEL: [flat-expenses.precision] vydaje a dilci zaklady zustavaji presne zlomky koruny az do § 16 odst. 2. Priznani
 -- v celych Kc se muze lisit o jednu stovku zakladu (doc/otazky.md, otazka 9).
 def SelfEmployed.flatExpenses (s : SelfEmployed) : Rat :=
   s.originalFlatExpenses.getD <|
@@ -226,7 +226,7 @@ def SelfEmployed.flatExpenses (s : SelfEmployed) : Rat :=
     min (percent flatBizRentPct s.bizRent) flatBizRentCap +
     min (percent flatOtherPct s.other) flatOtherCap
 
--- MODEL: rozdeleni podle § 12 prebirame ze vstupu. § 13 pro jedinou spolupracujici osobu resi modul Cooperation.
+-- MODEL: [business.allocation] rozdeleni podle § 12 prebirame ze vstupu. § 13 pro jedinou spolupracujici osobu resi modul Cooperation.
 -- Pausal musi byt podle § 12 pripustny. Autorske prijmy podle § 7 odst. 6 jsou vylouceny.
 /-- § 7 odst. 3 a 7: vydaje zvoleneho rezimu. -/
 def SelfEmployed.expenses (s : SelfEmployed) : Rat :=
@@ -236,12 +236,12 @@ def SelfEmployed.expenses (s : SelfEmployed) : Rat :=
   own + s.sharedExpenses
 
 /-- § 7: dilci zaklad dane; muze byt zaporny (ztrata, § 5 odst. 3). -/
--- MODEL: skutecne vydaje jsou jiz danove uznatelne podle § 23 az 33.
+-- MODEL: [actual-expenses.eligible] skutecne vydaje jsou jiz danove uznatelne podle § 23 az 33.
 -- Upravy pri zmene zpusobu vydaju mezi roky (§ 23 odst. 8) patri mimo tento vypocet.
 def partial7 (t : Taxpayer) : Rat := t.selfEmployed.income - t.selfEmployed.expenses
 
 /-- § 8 odst. 2, 4 az 6: dilci zaklad z kapitaloveho majetku v obecnem zakladu dane. -/
--- MODEL: vstup je po osvobozeni a bez konecne srazky (§ 8 odst. 3). Kazdou zapujcku zadavame
+-- MODEL: [capital.net] vstup je po osvobozeni a bez konecne srazky (§ 8 odst. 3). Kazdou zapujcku zadavame
 -- zvlast s financujicim urokem, ktery k ni patri. U zahranicnich plneni cast prispevku nebo
 -- pojistneho prirazena k dane vyplate dle § 8 odst. 6 prichazi ze vstupu. Castky jsou v Kc,
 -- bez volby § 16a a bez vylouceni dvojiho zdaneni. Prirazeni mezi manzeli podle odst. 7 je vstupem.
@@ -251,7 +251,7 @@ def partial8 (t : Taxpayer) : Int :=
   c.income - (c.loans.map applied).sum - (c.benefits.map applied).sum
 
 /-- § 9 odst. 3 a 4: skutecne nebo pausalni vydaje. -/
--- MODEL: prijmy z najmu spolecneho jmeni zahrnuje jediny z manzelu (§ 9 odst. 2).
+-- MODEL: [rent.marital] prijmy z najmu spolecneho jmeni zahrnuje jediny z manzelu (§ 9 odst. 2).
 def Rent.expenses (r : Rent) : Rat :=
   match r.mode with
   | .flat => min (percent flatRentPct r.income) flatRentCap
@@ -277,17 +277,17 @@ def Transfers.gain (s : Transfers) (limit : Int) : Rat :=
   max (ordinary + s.excludedProceeds - s.excludedCost) 0
 
 /-- § 10: dilci zaklad dane z vybranych druhu ostatnich prijmu.
--- MODEL: u souhrnnych vstupu casovy test (§ 4 odst. 1 pism. u, zk) potvrzuje uzivatel.
+-- MODEL: [aggregate.holding] u souhrnnych vstupu casovy test (§ 4 odst. 1 pism. u, zk) potvrzuje uzivatel.
 Modul Crypto prideli zdanitelnou cast kvalifikovanych prevodu podle § 4 odst. 3. Uhrn pro hodnotovy test zahrnuje i prevody
 osvobozene dobou drzby.
--- MODEL: z jinych veci podle § 10 odst. 1 pism. b) bodu 3 zadavame pouze kryptoaktiva. -/
+-- MODEL: [crypto.types] z jinych veci podle § 10 odst. 1 pism. b) bodu 3 zadavame pouze kryptoaktiva. -/
 def partial10 (t : Taxpayer) : Rat :=
   t.other.securities.gain securitiesExemptLimit + t.other.crypto.gain cryptoExemptLimit +
   (exemptUpTo otherIncomeExemptLimit t.other.occasional t.other.occasionalCost + taxableGifts t.other.gifts)
 
 /-- § 5 odst. 2 a 3: zaklad dane je soucet dilcich zakladu; ztrata z § 7 a § 9
 snizuje jen uhrn dilcich zakladu § 7 az § 10, nikoli § 6.
--- MODEL: radek 42 pred odectem drivejsi ztraty podle § 34. -/
+-- MODEL: [ordinary.base] radek 42 pred odectem drivejsi ztraty podle § 34. -/
 def taxBase (t : Taxpayer) : Rat :=
   partial6 t + max (partial7 t + partial8 t + partial9 t + partial10 t) 0
 
@@ -307,8 +307,8 @@ def baseAfterLoss (t : Taxpayer) (p : Params := p2026) : Rat :=
 /-! ## Nezdanitelne casti zakladu dane § 15 -/
 
 /-- § 15 odst. 1: dary jen nad 2 % zakladu dane nebo od 1 000 Kc, v letech 2025 a 2026 nejvyse 30 % (§ 1 zakona c. 128/2022 Sb.). -/
--- MODEL: prijemce, ucel, oceneni a podil na daru jiz byly overeny.
--- MODEL: procentni strop ponechavame presny az do zaokrouhleni snizeneho zakladu (§ 16 odst. 2),
+-- MODEL: [gift.eligibility] prijemce, ucel, oceneni a podil na daru jiz byly overeny.
+-- MODEL: [gift.precision] procentni strop ponechavame presny az do zaokrouhleni snizeneho zakladu (§ 16 odst. 2),
 -- radek 46 priznani prebira cele Kc zadane poplatnikem (doc/otazky.md, otazka 9).
 def giftDeduction (base : Rat) (gifts : Int) (p : Params := p2026) : Rat :=
   if base * giftMinPct < (gifts : Rat) * 100 ∨ giftMinAmount ≤ gifts then
@@ -320,11 +320,11 @@ def mortgageCap (months : Nat) (annual : Int := mortgageInterestCap) : Int := an
 
 /-- § 15 odst. 4 a cl. IV zakona c. 386/2020 Sb.: mesicni limity se urci pro kazdy rezim zvlast,
 soucet obou rezimu omezuje strop dosavadniho rezimu. -/
--- MODEL: soubeh obou rezimu prechodne ustanoveni vyslovne neresi. Podle metodiky Financni spravy
+-- MODEL: [mortgage-mixed.limit] soubeh obou rezimu prechodne ustanoveni vyslovne neresi. Podle metodiky Financni spravy
 -- se nove uvery uplatni do 150 000 Kc a soucet vsech uveru do 300 000 Kc.
--- MODEL: spolecny strop kratime podle poctu mesicu, ve kterych domacnost platila jakekoli uroky.
+-- MODEL: [mortgage-mixed.months] spolecny strop kratime podle poctu mesicu, ve kterych domacnost platila jakekoli uroky.
 -- Bez tohoto udaje predpokladame uplny prekryv obou obdobi, tedy delsi z nich.
--- MODEL: vstup jiz splnuje podminky bydleni, vlastnictvi a pripadneho pomerneho uziti podle § 15 odst. 3 az 5.
+-- MODEL: [mortgage.eligibility] vstup jiz splnuje podminky bydleni, vlastnictvi a pripadneho pomerneho uziti podle § 15 odst. 3 az 5.
 def Deductions.interest (d : Deductions) : Int :=
   let recent := min (pos d.mortgageInterest) (mortgageCap d.mortgageMonths)
   let legacy := min (pos d.legacyInterest) (mortgageCap d.legacyMonths legacyMortgageCap)
@@ -333,7 +333,7 @@ def Deductions.interest (d : Deductions) : Int :=
   min household (pos (d.allocatedInterest.getD household))
 
 /-- Uhrn nezdanitelnych casti, nejvyse do vyse zakladu dane.
--- MODEL: vstup je uhrn uznatelnych uroku domacnosti. Jediny uplatnujici
+-- MODEL: [mortgage.allocation] vstup je uhrn uznatelnych uroku domacnosti. Jediny uplatnujici
 pouzije cely odpocet; pri rozdeleni uzivatel zada svuj podil po omezeni. -/
 def deductions (t : Taxpayer) (p : Params := p2026) : Rat :=
   let b := taxBase t
@@ -425,23 +425,23 @@ structure Result where
   /-- § 38b: predepsana rocni dan pred zohlednenim plateb. -/
   taxDue : Int
   /-- Konstrukce modelu: rocni predepsana dan minus rocni narok na bonus.
-  -- MODEL: bez zapoctu zaloh, vyplacenych mesicnich bonusu a jejich zuctovani (§ 35c odst. 12, § 35d). -/
+  -- MODEL: [ordinary.net] bez zapoctu zaloh, vyplacenych mesicnich bonusu a jejich zuctovani (§ 35c odst. 12, § 35d). -/
   annualNet : Int
   deriving Repr
 
 /-- Prijmy rozhodne pro narok na danovy bonus (§ 35c odst. 4).
--- MODEL: "prijem podle § 6 nebo 7" chapeme jako soucet prijmu z obou paragrafu.
+-- MODEL: [children.income] "prijem podle § 6 nebo 7" chapeme jako soucet prijmu z obou paragrafu.
 Vstup je po vylouceni osvobozenych, vyjmutych a konecne srazkove zdanenych prijmu. -/
 def bonusIncome (t : Taxpayer) : Rat := (pos t.employment : Rat) + max t.selfEmployed.income 0
 
 /-- § 16ab, § 35ba, § 35c a § 38b: rocni vypocet a predepsana dan. -/
 def compute (p : Params) (t : Taxpayer) : Result :=
-  -- MODEL: samostatny zaklad podle § 16a neni zahrnut. Srazku z DPP pro § 36 odst. 6 predava modul Agreements.
-  -- MODEL: bez odpoctu na vyzkum ci vzdelavani (§ 34 odst. 4) a bez slev § 35, 35a a 35b.
+  -- MODEL: [ordinary.separate] samostatny zaklad podle § 16a neni zahrnut. Srazku z DPP pro § 36 odst. 6 predava modul Agreements.
+  -- MODEL: [ordinary.deductions] bez odpoctu na vyzkum ci vzdelavani (§ 34 odst. 4) a bez slev § 35, 35a a 35b.
   let rb := reducedBase t p
   let d16 := tax16 p rb
   let c := credits35ba t.personal
-  -- MODEL: slevy § 35ba snizuji dan nejvyse na nulu (§ 35c odst. 2 a 3, pokyny k radku 71)
+  -- MODEL: [ordinary.credits] slevy § 35ba snizuji dan nejvyse na nulu (§ 35c odst. 2 a 3, pokyny k radku 71)
   let after := pos (d16 - c)
   let cb := childBenefit t.personal
   let cc := min cb after
@@ -476,7 +476,7 @@ structure CashFlow where
   deriving Repr
 
 /-- Konstrukce modelu: penezni tok po rocni DPFO. Prijem podle § 3 odst. 2 zahrnuje i nepenezni plneni.
--- MODEL: penezni vstupy jsou samostatne, dan a bonus se priradi roku naroku.
+-- MODEL: [ordinary-flow.year] penezni vstupy jsou samostatne, dan a bonus se priradi roku naroku.
 Pojistne zde nepocitame, odecita ho `cashAfterPremiums`. -/
 def CashFlow.afterTax (flow : CashFlow) (r : Result) : Int :=
   flow.receipts - flow.payments - r.annualNet
@@ -485,7 +485,7 @@ def cash (p : Params) (t : Taxpayer) (flow : CashFlow) : Int := flow.afterTax (c
 
 /-- Konstrukce modelu: penezni tok po rocni DPFO a po rocnich pojistnych OSVC, ktera pocitaji
 navazujici modely.
--- MODEL: pojistne priradime roku, za ktery se plati. Zalohy, doplatek a preplatek nepocitame
+-- MODEL: [premium-flow.year] pojistne priradime roku, za ktery se plati. Zalohy, doplatek a preplatek nepocitame
 a `flow.payments` je nesmi obsahovat. -/
 def cashAfterPremiums (p : Params) (t : Taxpayer) (flow : CashFlow) (premiums : List Int) : Int :=
   cash p t flow - premiums.sum

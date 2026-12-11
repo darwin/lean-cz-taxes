@@ -19,7 +19,7 @@ structure AdvanceParts where
 def AdvanceParts.total (r : AdvanceParts) : Int := r.tax + r.pension + r.health
 
 /-- § 38lk odst. 2, 7 a 8, § 2b ZDP, § 14 odst. 3 zakona c. 589/1992 Sb. a § 8a zakona c. 592/1992 Sb.
--- MODEL: some znamena vcasne podane a trvajici prihlaseni, castka jsou rozhodne prijmy predchoziho roku.
+-- MODEL: [flat-registration.notice] some znamena vcasne podane a trvajici prihlaseni, castka jsou rozhodne prijmy predchoziho roku.
 Poplatnik jiz splnil podminky vstupu do zvoleneho pasma. -/
 def monthlyByYear (y : WageYear) (b : Band) (registration : Option Int := none) : Except String AdvanceParts := do
   let mut tax := taxAdvance b

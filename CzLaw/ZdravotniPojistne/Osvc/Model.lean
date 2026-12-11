@@ -51,7 +51,7 @@ def annualMinimumBase (p : Params) : Rat := minimumMultiple * percent minimumWag
 /-- § 3a odst. 4: minimalni vymerovaci zaklad snizeny na pomernou cast podle poctu kalendarnich
 mesicu. `months` je pocet mesicu rozhodneho obdobi, ve kterych minimum platilo. Pro osobu, pro
 kterou minimum neplati po cele rozhodne obdobi (§ 3a odst. 3), je to nula. -/
--- MODEL: pocet mesicu prebira model ze vstupu. Mesic se nezapocte, pokud po cely kalendarni mesic
+-- MODEL: [health.months] pocet mesicu prebira model ze vstupu. Mesic se nezapocte, pokud po cely kalendarni mesic
 -- osoba nebyla OSVC, mela narok na nemocenske, penezitou pomoc v materstvi nebo dlouhodobe
 -- osetrovne z pojisteni OSVC, anebo pro ni platila vyjimka podle § 3a odst. 3. Pro OSVC, ktera byla
 -- aspon po cast roku poplatnikem v pausalnim rezimu a jejiz dan neni rovna pausalni dani, se
@@ -65,7 +65,7 @@ def assessmentBase (taxBase : Rat) : Rat := percent baseSharePct taxBase
 
 /-- § 3a odst. 2 a 3: pojistne se odvadi z vymerovaciho zakladu, nejmene vsak z minimalniho.
 Bez minima je zakladem vymerovaci zaklad podle odstavce 1. -/
--- MODEL: pri ztrate bez minima je zaklad nulovy. Zakon zaporny zaklad neupravuje, prehled OSVC
+-- MODEL: [health.loss] pri ztrate bez minima je zaklad nulovy. Zakon zaporny zaklad neupravuje, prehled OSVC
 -- i vzorce VZP nahrazuji zaporny vysledek nulou.
 def premiumBase (p : Params) (months : Nat) (taxBase : Rat) : Rat :=
   max (assessmentBase taxBase) (minimumBase p months)
@@ -76,11 +76,11 @@ def premiumFor (p : Params) (months : Nat) (taxBase : Rat) : Int :=
   (percent ratePct (premiumBase p months taxBase)).ceil
 
 /-- § 3a odst. 1: danovym zakladem je dilci zaklad dane z prijmu ze samostatne cinnosti. -/
--- MODEL: OSVC, jejiz dan je rovna pausalni dani, pocita `flatPremium`. Dilci zaklad prebirame
+-- MODEL: [health.regime] OSVC, jejiz dan je rovna pausalni dani, pocita `flatPremium`. Dilci zaklad prebirame
 -- presny vcetne zlomku koruny (doc/otazky.md, otazka 9). Pojistne ze zamestnani (§ 3) nepocitame.
--- MODEL: skutecne vydaje v dilcim zakladu neobsahuji pojistne OSVC (§ 25 odst. 1 pism. g ZDP),
+-- MODEL: [health.expenses] skutecne vydaje v dilcim zakladu neobsahuji pojistne OSVC (§ 25 odst. 1 pism. g ZDP),
 -- pojistne proto dilci zaklad zpetne nemeni.
--- MODEL: pojistne priradime roku, za ktery se plati. Zalohy, doplatek a preplatek (§ 7 a § 8)
+-- MODEL: [health.year] pojistne priradime roku, za ktery se plati. Zalohy, doplatek a preplatek (§ 7 a § 8)
 -- nepocitame.
 def premium (p : Params) (months : Nat) (t : Taxpayer) : Int := premiumFor p months (partial7 t)
 
@@ -113,7 +113,7 @@ def flatPremium (p : Params) (b : Band) (months : Nat) : Int :=
 
 /-- § 8a: mesicni zaloha poplatnika v pausalnim rezimu, 13,5 % z dvanactiny vymerovaciho zakladu
 zvoleneho pasma. -/
--- MODEL: zalohu zaokrouhlujeme na cele koruny nahoru podle § 2 odst. 2, zalohy jsou formou placeni
+-- MODEL: [flat-health.rounding] zalohu zaokrouhlujeme na cele koruny nahoru podle § 2 odst. 2, zalohy jsou formou placeni
 -- pojistneho (§ 7 odst. 1). Zalohy zverejnene Financni spravou (3 306, 3 591 a 5 292 Kc) tomu
 -- odpovidaji.
 def flatAdvance (p : Params) (b : Band) : Int := (percent ratePct (flatBase p b / advanceParts)).ceil

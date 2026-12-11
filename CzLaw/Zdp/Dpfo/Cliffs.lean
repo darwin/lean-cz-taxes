@@ -12,7 +12,7 @@ namespace CzLaw.Zdp.Dpfo
 
 /-! ## Osvobozeni "do limitu" (§ 4 odst. 1 pism. t, zj; § 10 odst. 3 pism. a) -/
 
--- MODEL: porizovaci ceny v prikladech prevodu byly zaplaceny v drivejsim roce.
+-- MODEL: [share-example.purchase] porizovaci ceny v prikladech prevodu byly zaplaceny v drivejsim roce.
 
 /-- Prodej cennych papiru za `p` Kc, porizenych za 50 000 Kc. -/
 def securitiesSale (p : Int) : Taxpayer :=

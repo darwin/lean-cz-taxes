@@ -18,7 +18,7 @@ cislo nenese.
 namespace CzLaw.Zdp.Dpfo
 
 /-- Obdobi, pro ktera model obsahuje uplnou sadu pravidel a parametru. -/
--- MODEL: pro jine zdanovaci obdobi neni sada pravidel zavedena.
+-- MODEL: [annual.period] pro jine zdanovaci obdobi neni sada pravidel zavedena.
 inductive Params where
   | tax2025 | tax2026
   deriving Repr, DecidableEq

@@ -356,7 +356,7 @@ def padL (n : Nat) (s : String) : String := String.ofList (List.replicate (n - d
 def padR (n : Nat) (s : String) : String := s ++ String.ofList (List.replicate (n - displayWidth s) ' ')
 
 /-- Vstup pro jeden druh cinnosti s mesici pro § 5b a § 10. -/
--- MODEL: bez poctu mesicu vykonu pouzijeme vyssi z poctu pro § 5b a § 10.
+-- MODEL: [pension-counts.worked] bez poctu mesicu vykonu pouzijeme vyssi z poctu pro § 5b a § 10.
 def parseActivityMonths (o : InputObj) (baseKey workedKey participationKey : String) :
     Except String (Option ActivityMonths) := do
   if (o.fields.get? baseKey).isNone then
@@ -570,6 +570,8 @@ def parseObzp (p : Params) (j : InputObj) : Except String (Option (List Int)) :=
 
 structure Variant where
   name : String
+  input : Json
+  cooperation : Bool := false
   taxpayer : Taxpayer
   flow : Option CashFlow
   premiums : Premiums
@@ -633,7 +635,7 @@ def Variant.assess (v : Variant) (p : Params) : Except String Assessment := do
     let flat := Zdp.PausalniRezim.compute p f.chosen f.months
       { v.taxpayer with employment := v.taxpayer.employment + agreementWages v.agreements false p } f.notified
     if flat.amounts.isSome then return { variant := v, flat := some flat }
-    -- MODEL: bez udaju pro prehled predpokladame hlavni cinnost v mesicich rezimu a zadne vyloucene mesice.
+    -- MODEL: [failed-default.main] bez udaju pro prehled predpokladame hlavni cinnost v mesicich rezimu a zadne vyloucene mesice.
     let (year, pension) ← assessPension (v.premiums.pension.getD (.single .main { worked := f.months }))
     let r := CzLaw.Zdp.PausalniRezim.settleAfterFlat p taxInput pension (f.paid.map fun a => { a with otherTax := a.otherTax + credit })
     return {
@@ -754,7 +756,7 @@ def balanceRows : List (String × (CzLaw.Zdp.PausalniRezim.PaidAdvances → CzLa
 Varianta bez udaje ma v takovem radku pomlcku. Penezni tok po pojistnem odecita ta pojistna,
 o ktera varianta zada. Je-li dan varianty rovna pausalni dani, maji radky bezne DPFO pomlcku
 a penezni tok odecita pausalni dan a pausalni pojistna. -/
-def table (p : Params) (vs : List Assessment) : String := Id.run do
+def tableColumns (p : Params) (vs : List Assessment) : List String × List (List String) := Id.run do
   let months := (List.range' 1 12).filter fun m => vs.any fun a => a.variant.wages.any (·.month == m)
   let wageLabels := months.flatMap fun m => [s!"mzda {m}: zaloha po slevach", s!"mzda {m}: bonus na dite"]
   let lossYears := (vs.flatMap fun a => a.variant.taxpayer.priorLosses.map (·.year)).eraseDups
@@ -793,8 +795,7 @@ def table (p : Params) (vs : List Assessment) : String := Id.run do
     ++ (if showFlow then ["penezni tok po rocni DPFO"] else [])
     ++ (if showNet then ["penezni tok po DPFO a pojistnem"] else [])
     ++ (if showPaidCash then ["penezni tok pri radne uhrade stejneho pasma"] else [])
-  let width (cells : List String) := (cells.map displayWidth).foldl max 0
-  let mut lines := labels.map (padR (width labels))
+  let mut columns := #[]
   for (r, i) in vs.zipIdx do
     let v := r.variant
     let flatAmounts := r.flat.bind (·.amounts)
@@ -855,9 +856,78 @@ def table (p : Params) (vs : List Assessment) : String := Id.run do
       else [fmt (slips.map (·.2.advance)).sum, fmt (slips.map (·.2.bonus)).sum]
     let cells := [s!"{i + 1}. {v.name}"] ++ values ++ [(r.taxBalance.map fmt).getD "-", filingLabel p r] ++ lossCells ++ wageCells ++ agreementCells ++ wageTotals ++ health ++ schedule ++ pension ++ discount ++ exemption ++ obzp ++ flat ++ balances ++ flow ++ net
       ++ (if showPaidCash then [((paidCash r).map fmt).getD "-"] else [])
+    columns := columns.push cells
+  return (labels, columns.toList)
+
+def table (p : Params) (vs : List Assessment) : String := Id.run do
+  let (labels, columns) := tableColumns p vs
+  let width (cells : List String) := (cells.map displayWidth).foldl max 0
+  let mut lines := labels.map (padR (width labels))
+  for cells in columns do
     let padded := cells.map (padL (width cells))
     lines := List.zipWith (fun line cell => line ++ " | " ++ cell) lines padded
   return "\n".intercalate lines ++ "\n"
+
+/-- Penezni castky z tehoz vymereni pro strojove porovnani scenaru. Neuplatnene pojistne zustane null. -/
+def Assessment.amounts (r : Assessment) : Json := Id.run do
+  let a := r.flat.bind (·.amounts)
+  let tax := (a.map (·.tax)).orElse fun _ => r.tax.map (·.annualNet)
+  let health := (a.map (·.health)).orElse fun _ => r.health.map (·.2.premium)
+  let pension := (a.map (·.pension)).orElse fun _ => r.pension.map (·.2.premium)
+  let obzp := r.variant.obzp.map List.sum
+  let total := tax.getD 0 + health.getD 0 + pension.getD 0 + obzp.getD 0
+  let cash := r.variant.flow.map fun f => f.receipts - f.payments - total
+  return Json.mkObj [("danPoBonusu", toJson tax), ("zdravotni", toJson health), ("duchodove", toJson pension),
+    ("obzp", toJson obzp), ("odvody", toJson total), ("tokPoOdvodech", toJson cash)]
+
+/-- Vyber pravidel podle skutecne pouzitych vetvi. Podminky prubehu vyhodnocuje stejny parser a model jako tabulka. -/
+def Assessment.groups (r : Assessment) (p : Params) : List String := Id.run do
+  let v := r.variant
+  let t := v.taxpayer
+  let has (o : Json) (key : String) := (o.getObjVal? key).isOk
+  let other := (v.input.getObjVal? "ostatni").toOption.getD .null
+  let ins := (v.input.getObjVal? "pojistne").toOption.getD .null
+  let hasPrefix (prefix_ : String) := (other.getObj?.toOption.map (·.toList)).getD [] |>.any (·.1.startsWith prefix_)
+  let successful := r.flat.any (·.amounts.isSome)
+  let ordinary := r.tax.isSome
+  let business := ordinary && (has v.input "osvc" || v.cooperation || r.pension.isSome || r.health.isSome)
+  let sec := hasPrefix "cp" || has other "akcie"
+  let crypto := hasPrefix "krypto"
+  let mort := t.deductions.mortgageInterest > 0 || t.deductions.legacyInterest > 0
+  let secondary := r.pension.any (·.2.decisiveAmount.isSome)
+  let defaults := [("annual", true), ("ordinary", ordinary), ("ordinary-filing", ordinary && (v.flat.isNone || p == .tax2025)), ("employment", t.employment != 0),
+    ("personal", ordinary && has v.input "osobni"), ("children", ordinary && !t.personal.children.isEmpty),
+    ("business", business), ("flat-expenses", business && t.selfEmployed.mode == .flat),
+    ("actual-expenses", business && t.selfEmployed.mode == .actual), ("rent", ordinary && has v.input "najem"),
+    ("capital", has v.input "kapital"), ("securities", sec), ("crypto", crypto),
+    ("aggregate", (sec && !has other "akcie") || (crypto && !has other "kryptoPrevody")),
+    ("shares", has other "akcie"), ("dated-crypto", has other "kryptoPrevody"),
+    ("cap2025", p == .tax2025 && (sec || crypto)), ("occasional", has other "prilezitostne"),
+    ("gifts", has other "prijateDary"), ("gift", ordinary && t.deductions.gifts > 0),
+    ("retirement", ordinary && t.deductions.retirement > 0), ("mortgage", ordinary && mort),
+    ("mortgage-mixed", ordinary && t.deductions.legacyInterest > 0 && t.deductions.mortgageInterest > 0),
+    ("loss", ordinary && !t.priorLosses.isEmpty), ("payment", r.taxBalance.isSome),
+    ("cooperation", v.cooperation), ("flat", v.flat.isSome), ("flat-tax", successful),
+    ("flat-pension", v.flat.isSome), ("flat-health", v.flat.isSome),
+    ("flat-paid", successful && (r.flat.bind fun f => v.flat.bind fun x => f.costIfPaidInFull x.chosen).isSome),
+    ("failed-flat", v.flat.isSome && ordinary), ("failed-default", v.flat.isSome && ordinary && v.premiums.pension.isNone),
+    ("balances", r.balances.isSome), ("health", r.health.isSome), ("health-schedule", v.premiums.healthSchedule.isSome),
+    ("pension", r.pension.isSome), ("secondary", secondary), ("mixed", r.pension.any (·.2.mixed.isSome)),
+    ("pension-before-discount", r.pension.isSome && !r.pension.any (·.2.mixed.isSome)),
+    ("pension-counts", r.pension.isSome && (has ins "duchodoveHlavniMesicu" || has ins "duchodoveVedlejsiMesicu")),
+    ("pension-start", r.pension.isSome && v.premiums.startHistory.isSome),
+    ("pension-discount", r.pension.isSome && v.premiums.retirementMonths.getD 0 > 0),
+    ("obzp", v.obzp.isSome), ("agreements", !v.agreements.isEmpty),
+    ("payroll", !v.wages.isEmpty || v.agreements.any fun g => !(g.finalWithholding p)),
+    ("ordinary-flow", ordinary && v.flow.isSome), ("flat-flow", successful && v.flow.isSome),
+    ("premium-flow", ordinary && v.flow.isSome && (r.health.isSome || r.pension.isSome || v.obzp.isSome))]
+  return (defaults.filter Prod.snd).map Prod.fst
+
+def assessmentData (p : Params) (vs : List Assessment) : Json :=
+  Json.mkObj [("rok", toJson p.year), ("varianty", toJson (vs.map fun r =>
+    let (keys, columns) := tableColumns p [r]
+    Json.mkObj [("nazev", toJson r.variant.name), ("castky", r.amounts), ("skupiny", toJson (r.groups p)),
+      ("radky", Json.mkObj ((keys.drop 1).zip (((columns.headD []).drop 1).map toJson)))]))]
 
 def variantKeys : List String := ["nazev", "tok", "zamestnani", "vybranoSrazkou", "osvc", "kapital", "najem", "ostatni", "odpocty", "osobni", "pojistne", "pausalniRezim", "platbyDane", "mzdyPoMesicich", "dpp", "zahrnoutSrazkuDpp", "priznani", "drivejsiZtraty", "obzp"]
 
@@ -887,7 +957,7 @@ def parseVariant (p : Params) (j : InputObj) (fallback : String) : Except String
     if (filing.fields.get? key).isSome then some <$> flag filing key else pure none
   let taxpayer := { t with employment := t.employment + (wages.map (·.gross)).sum }
   return {
-    name, taxpayer, flow, premiums := ← parsePremiums p j, flat, payments, wages,
+    name, input := .obj j.fields, taxpayer, flow, premiums := ← parsePremiums p j, flat, payments, wages,
     agreements := ← parseAgreements j wages, includeWithholding := ← flag j "zahrnoutSrazkuDpp"
     concurrent := ← fact "soubezniPlatci", signed := ← fact "prohlaseniUVsech", obzp := ← parseObzp p j }
 
@@ -906,8 +976,8 @@ def expandCooperation (p : Params) (j : InputObj) (owner : Variant) : Except Str
   let result := cooperate owner.taxpayer partner.taxpayer ((numerator : Rat) / denominator)
     (← requiredAmount a "mesicu").toNat (← flag a "umrti") (owner.hasFlatTax p || partner.hasFlatTax p)
   let (fromActivity, toActivity) ← result.mapError fun e => s!"{a.path}: {e}"
-  let first := { owner with taxpayer := { owner.taxpayer with selfEmployed := fromActivity } }
-  let second := { partner with taxpayer := { partner.taxpayer with selfEmployed := toActivity } }
+  let first := { owner with cooperation := true, taxpayer := { owner.taxpayer with selfEmployed := fromActivity } }
+  let second := { partner with cooperation := true, taxpayer := { partner.taxpayer with selfEmployed := toActivity } }
   if first.hasFlatTax p || second.hasFlatTax p then throw s!"{a.path}: § 13/4: dan rovna pausalni dani"
   return [first, second]
 
@@ -976,7 +1046,7 @@ def main (args : List String) : IO UInt32 := do
     match advanceCommand year band rest with
     | .ok result => IO.println result; return 0
     | .error e => IO.eprintln s!"chyba: {e}"; return 1
-  | [path] =>
+  | [path] | ["--json", path] | ["--data", path] =>
     let parsed ← readJsonFile path
     let result : Except String (Params × List Assessment) := do
       let (p, vs) ← parsed >>= parseVariants
@@ -984,6 +1054,16 @@ def main (args : List String) : IO UInt32 := do
       return (p, assessed)
     match result with
     | .ok (p, assessed) =>
+      if args.length == 2 then
+        let data := assessmentData p assessed
+        if args.head? == some "--data" then IO.println data.compress; return 0
+        let bin := (← IO.appPath).parent.getD "."
+        let script := bin / ".." / ".." / ".." / "tools" / "receipt.py"
+        let result ← IO.Process.output { cmd := "python3", args := #["-B", script.toString] }
+          (some (Json.mkObj [("data", data), ("quotes", toJson CzLaw.allQuotes)]).compress)
+        if result.exitCode != 0 then IO.eprint result.stderr; return result.exitCode
+        IO.print result.stdout
+        return 0
       let (taxVersion, healthVersion, pensionVersion) := match p with
         | .tax2025 => ("1. 10. 2025", "1. 7. 2025", "1. 7. a 1. 9. 2025")
         | .tax2026 => ("1. 8. 2026", "1. 11. 2026", "1. 11. 2026")
@@ -1001,5 +1081,5 @@ def main (args : List String) : IO UInt32 := do
       IO.eprintln s!"chyba: {e}"
       return 1
   | _ =>
-    IO.eprintln "pouziti: lake exe dpfo <soubor.json> | dph <soubor.json> | pausalni-zaloha <rok> <pasmo> [--eet-off <prijmy>]"
+    IO.eprintln "pouziti: lake exe dpfo [--json] <soubor.json> | dph <soubor.json> | pausalni-zaloha <rok> <pasmo> [--eet-off <prijmy>]"
     return 2

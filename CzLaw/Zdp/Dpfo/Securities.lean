@@ -16,7 +16,7 @@ structure ShareSale where
   deriving Repr
 
 /-- § 4 odst. 1 pism. u) ZDP a § 605 odst. 2 obcanskeho zakoniku: musi uplynout vice nez tri roky. -/
--- MODEL: primo koupene soukrome akcie mimo obchodni majetek, bez dedictvi, premen a zamestnaneckych opci.
+-- MODEL: [shares.private] primo koupene soukrome akcie mimo obchodni majetek, bez dedictvi, premen a zamestnaneckych opci.
 def ShareSale.longHeld (s : ShareSale) : Bool := (s.acquired.addYearsClip 3).toEpochDay.val < s.transferred.toEpochDay.val
 
 /-- § 4 odst. 1 pism. t) a u), § 10 odst. 5 a 9: hodnotovy test bere vsechny trzby.
