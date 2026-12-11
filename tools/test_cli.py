@@ -445,6 +445,51 @@ class CommandLineTests(unittest.TestCase):
             self.input.write_text(json.dumps(fields), encoding="utf-8")
             self.assert_error(invoke(sys.executable, ROOT / "tools/legal_form.py", self.input), 1, message)
 
+    def test_share_lots_plan(self):
+        """Drzene nakupy akcii: den osvobozeni, vyber s nejnizsi dani a rozdeleni prodeje pres konec roku."""
+        def plan(**fields):
+            self.input.write_text(json.dumps(fields), encoding="utf-8")
+            return json.loads(self.tool("share_lots.py", self.input, "--json"))
+        def lot(name, acquired, cost, price):
+            return {"nazev": name, "nabyti": acquired, "porizovaciCena": cost, "trzniCena": price}
+        wage = {"zamestnani": 600000}
+        old = lot("stary", "2024-03-15", 100000, 300000)
+        result = plan(rok=2026, denProdeje="2026-12-15", trzba=80000, varianta=wage,
+                      nakupy=[lot("A", "2025-06-01", 50000, 80000), old])
+        first, second = result["nakupy"]
+        # § 4 odst. 1 pism. u): nakup z 15. 3. 2024 je osvobozen az od 16. 3. 2027.
+        self.assertEqual((second["prvniDenOsvobozeni"], second["splnenoKeDniProdeje"], second["danPriSamostatnemProdeji"]),
+                         ("2027-03-16", False, 30000))
+        self.assertEqual((first["danPriSamostatnemProdeji"], result["rezervaRocnihoUhrnu"]), (0, 100000))
+        self.assertEqual(result["vyber"], {"nakupy": ["A"], "trzba": 80000, "dan": 0})
+        self.assertIn("nepodporovane obdobi 2027", result["presKonecRoku"]["chyba"])
+        # V den vyroci jeste osvobozeni neplati, den po nem ano.
+        for day, met, tax in (("2026-06-10", False, 30000), ("2026-06-11", True, 0)):
+            row, = plan(rok=2026, denProdeje=day, varianta=wage, nakupy=[lot("L", "2023-06-10", 100000, 300000)])["nakupy"]
+            self.assertEqual((row["prvniDenOsvobozeni"], row["splnenoKeDniProdeje"], row["danPriSamostatnemProdeji"]),
+                             ("2026-06-11", met, tax))
+        # Dva kratce drzene nakupy po 80 000 Kc: v jednom roce uhrn 160 000 Kc limit presahne, pres konec roku ne.
+        pair = [lot("A", "2025-02-01", 50000, 80000), lot("B", "2025-03-01", 40000, 80000)]
+        result = plan(rok=2025, denProdeje="2025-12-15", denDalsihoRoku="2026-01-05", trzba=160000, varianta=wage, nakupy=pair)
+        self.assertEqual(result["vseNajednou"], {"trzba": 160000, "dan": 10500})
+        self.assertEqual(result["vyber"], {"nakupy": ["A", "B"], "trzba": 160000, "dan": 10500})
+        split = result["presKonecRoku"]
+        self.assertEqual((split["dan"], split["usporaProtiVyberu"], sorted(split["letos"] + split["pristiRok"])), (0, 10500, ["A", "B"]))
+        # Dan navrzeneho prodeje se shoduje s rocnim vypoctem nad ostatni.akcie.
+        sold = [{"nabyti": l["nabyti"], "prevod": "2025-12-15", "trzba": l["trzniCena"], "porizovaciCena": l["porizovaciCena"]} for l in pair]
+        rows = self.table(wage, dict(wage, ostatni={"akcie": sold}), year=2025)
+        before, after = (int(x.replace(" ", "")) for x in rows["rocni dan minus narok na bonus"])
+        self.assertEqual(after - before, 10500)
+        # Drivejsi prodej tehoz roku ubira z rocniho uhrnu.
+        earlier = dict(wage, ostatni={"akcie": [dict(sold[0], prevod="2025-05-05", trzba=70000)]})
+        result = plan(rok=2025, denProdeje="2025-12-15", trzba=80000, varianta=earlier, nakupy=pair[1:])
+        self.assertEqual((result["rezervaRocnihoUhrnu"], result["nakupy"][0]["prvniDenOsvobozeni"]), (30000, "2028-03-02"))
+        self.assertEqual(result["vyber"]["dan"], 9000)
+        self.assertIsNone(plan(rok=2026, denProdeje="2026-12-15", trzba=500000, varianta=wage, nakupy=[old])["vyber"])
+        self.input.write_text(json.dumps({"rok": 2026, "denProdeje": "2027-01-05", "nakupy": [old]}), encoding="utf-8")
+        res = invoke(sys.executable, ROOT / "tools" / "share_lots.py", self.input)
+        self.assert_error(res, 1, "denProdeje patří do roku výpočtu")
+
     def test_household_split(self):
         """Rozdeleni deti, uroku a spoluprace mezi manzele: poradi podle odvodu domacnosti a shoda s rucni variantou."""
         def split(**fields):

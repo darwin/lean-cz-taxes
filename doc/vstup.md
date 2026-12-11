@@ -242,6 +242,14 @@ Změnu stavu každé hranice, kterou model u varianty měří, dohledá průchod
 
 Text je šablona nad daty. Každé číslo zprávy stojí v dokladu nebo v přepočtu hranic z `tools/reserves.py` a dva běhy nad stejným vstupem dají stejný soubor. Zpráva nad skutečnými částkami patří mimo repozitář.
 
+## Prodej akcií po jednotlivých nákupech
+
+`python3 tools/share_lots.py akcie.json` vyhodnotí držené nákupy akcií ke zvolenému dni prodeje. Vstup má podobu `{"rok":2026,"denProdeje":"2026-12-15","trzba":80000,"varianta":{"zamestnani":600000},"nakupy":[{"nazev":"A","nabyti":"2025-06-01","porizovaciCena":50000,"trzniCena":80000}]}`. Pole `varianta` nese ostatní příjmy roku ve stejném tvaru jako varianta ročního výpočtu, včetně už proběhlých prodejů v `ostatni.akcie`. Každý nákup má `nabyti`, `porizovaciCena`, odhad `trzniCena` a volitelné `vydaje` a `nazev`. Nástroj přijme nejvýše deset nákupů, protože zkouší každou jejich kombinaci.
+
+U každého nákupu výstup uvede první den osvobození po třech letech držby (§ 4 odst. 1 písm. u)) a změnu ročních odvodů při jeho samostatném prodeji. Nákup z 15. 3. 2024 je osvobozen od 16. 3. 2027, v den výročí ještě ne. Nad seznamem stojí rezerva ročního úhrnu 100 000 Kč (písm. t)) před plánovaným prodejem. Pro požadovanou `trzba` nástroj vybere kombinaci nákupů s nejnižší daní a při shodě tu s nižší tržbou. Dva krátce držené nákupy s tržbou po 80 000 Kč stojí při prodeji v jednom roce 10 500 Kč, protože úhrn 160 000 Kč limit přesahuje.
+
+Řádek o rozdělení přes konec roku zkouší prodat část nákupů ke dni `denDalsihoRoku` (výchozí 2. leden) a sčítá daň obou let. Druhý rok počítá se stejnou variantou bez letošních prodejů. Stejné dva nákupy prodané v prosinci 2025 a v lednu 2026 jsou oba osvobozeny. Pro rok 2026 nástroj rozdělení nespočítá, dokud model neobsahuje rok 2027, a uvede to. Každou navrženou kombinaci lze ověřit ročním výpočtem nad `ostatni.akcie`, nástroj sám jiný výpočet neprovádí. Volba `--json` vypíše stejné údaje strojově. [Předpoklady](hranice-modelu.md#ostatní-příjmy-a-osvobození)
+
 ## Rozdělení v domácnosti
 
 `python3 tools/household.py domacnost.json` projde rozdělení společných položek mezi dva manžele a seřadí je podle odvodů domácnosti. Vstup má podobu `{"rok":2026,"osoby":[{"nazev":"A","zamestnani":600000},{"nazev":"B","najem":{"prijmy":300000}}],"deti":[{},{}],"uroky":{"uroky":150000}}`. Položky `osoby` jsou běžné varianty bez dětí, úroků a spolupráce. Seznam `deti` uvádí děti domácnosti v pořadí pro § 35c, každé s volitelným `ztpp` a `mesice`. Objekt `uroky` obsahuje pole úroků z oddílu [Odpočty](#odpočty) za celou domácnost. Volitelná `spoluprace` má podobu `{"vlastnik":1,"mesicu":12,"podily":[0,10,20,30,40,50]}` a zkouší uvedená procenta podílu spolupracujícího manžela.
