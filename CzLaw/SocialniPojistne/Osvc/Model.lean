@@ -274,6 +274,27 @@ structure MixedResult where
   secondaryTaxBase : Rat
   deriving Repr
 
+/-- § 14bb odst. 1: sleva za cele mesice naroku starobniho duchodce. -/
+def retirementDiscountPct : Rat := 6.5
+
+/-- § 14bb odst. 1: pomerna cast z konecneho zakladu podle mesicu vykonu cinnosti. -/
+def retirementBase (base : Rat) (worked eligible : Nat) : Rat :=
+  if worked = 0 then 0 else base * (min worked eligible : Nat) / (worked : Nat)
+
+/-- § 14bb odst. 1: sleva se zaokrouhluje na cele Kc nahoru. -/
+def retirementDiscount (base : Rat) (worked eligible : Nat) : Int :=
+  (percent retirementDiscountPct (retirementBase base worked eligible)).ceil
+
+attribute [law_rule] retirementDiscountPct retirementBase retirementDiscount
+
+theorem retirement_example :
+    retirementBase 198000 12 9 = 148500 ∧ retirementDiscount 198000 12 9 = 9653 ∧
+    retirementDiscount 198000 12 0 = 0 := by decide +kernel
+
+def ActivityYear.worked : ActivityYear → Nat
+  | .single _ m => m.worked
+  | .mixed a b => a.worked + b.worked
+
 /-- Mezivysledky pro vypis: rozhodna castka (jen u vedlejsi cinnosti), ucast na pojisteni,
 55 % danoveho zakladu, minimalni a vysledny vymerovaci zaklad a pojistne. -/
 structure Result where
@@ -284,6 +305,8 @@ structure Result where
   premiumBase : Rat
   premium : Int
   mixed : Option MixedResult := none
+  retirementBasis : Rat := 0
+  discount : Int := 0
   deriving Repr
 
 -- MODEL: pokud se zada jen pocet mesicu pro minimum, pouzije se i pro rozhodnou castku.
@@ -343,12 +366,17 @@ def Result.withEmploymentBase (r : Result) (p : Params) (employeeBase : Nat) : R
 
 /-- Vypocet z dilciho zakladu § 7 pro jeden nebo oba druhy cinnosti za rok. -/
 def computeYear (p : Params) (year : ActivityYear) (t : Taxpayer)
-    (history : Option StartHistory := none) (employeeBase : Nat := 0) : Option Result := do
+    (history : Option StartHistory := none) (employeeBase : Nat := 0) (eligibleMonths : Nat := 0) : Option Result := do
   let reduced := history.any (·.reducedMinimum p)
   let r ← match year with
     | .single a m => some (compute p a m.forBase t m.forParticipation reduced)
     | .mixed main secondary => computeMixed p main secondary (partial7 t) reduced
-  return if employeeBase = 0 then r else r.withEmploymentBase p employeeBase
+  let capped := if employeeBase = 0 then r else r.withEmploymentBase p employeeBase
+  if eligibleMonths = 0 then return capped
+  guard (eligibleMonths ≤ year.worked)
+  let discount := retirementDiscount capped.premiumBase year.worked eligibleMonths
+  return { capped with retirementBasis := retirementBase capped.premiumBase year.worked eligibleMonths,
+                       discount, premium := capped.premium - discount }
 
 -- `Activity` je udaj ze vstupu, `Result` a `compute` jen skladaji vysledky, proto bez `law_rule`.
 attribute [law_rule]

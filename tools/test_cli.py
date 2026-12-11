@@ -334,6 +334,15 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(rows["duchodove: vymerovaci zaklad § 5b"], ["550 000", "550 000", "549 999", "0", "0"])
         self.assertEqual(rows["duchodove: pojistne OSVC § 7/1"][-2:], ["0", "0"])
 
+    def test_retirement_discount(self):
+        def variant(n):
+            return {"osvc": {"zivnost": 360000, "vydaje": "skutecne", "skutecneVydaje": 0},
+                    "pojistne": {"duchodoveVedlejsiMesicu": 12, "starobniDuchodMesicu": n}}
+        rows = self.table(variant(9), variant(0))
+        self.assertEqual(rows["duchodove: pred slevou"], ["57 816", "57 816"])
+        self.assertEqual(rows["duchodove: sleva § 14bb"], ["9 653", "0"])
+        self.assertEqual(rows["duchodove: pojistne OSVC § 7/1"], ["48 163", "57 816"])
+
     def test_pension_at_business_start(self):
         def variant(start, previous=None):
             history = {"rok": start}

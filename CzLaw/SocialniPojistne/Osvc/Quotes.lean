@@ -16,6 +16,14 @@ zakladu, zalohy za mesice pred zmenou ze zakladu dosavadniho. Druhy citaci popis
 namespace CzLaw.SocialniPojistne.Osvc
 
 def quotes : List Quote := [
+  ⟨.input, [``retirementBase], "sb-1992-589_2026-11-01", "norma/par_14/odst_1",
+    "která dosáhla důchodového věku a má nárok na výplatu starobního důchodu v plné výši"⟩,
+  ⟨.rule, [``retirementDiscount], "sb-1992-589_2026-11-01", "norma/par_14bb/odst_1",
+    "se zaokrouhluje na celé koruny směrem nahoru"⟩,
+  ⟨.rule, [``retirementBase], "sb-1992-589_2026-11-01", "norma/par_14bb/odst_1",
+    "podílu vyměřovacího základu a počtu kalendářních měsíců, v nichž byla v kalendářním roce vykonávána samostatná výdělečná činnost"⟩,
+  ⟨.rule, [``retirementDiscountPct, ``retirementDiscount], "sb-1992-589_2026-11-01", "norma/par_14bb/odst_1",
+    "ve výši 6,5 % z vyměřovacího základu"⟩,
   ⟨.input, [``Result.withEmploymentBase], "sb-1992-589_2026-11-01", "norma/par_15a/odst_6",
     "Vyměřovací základy zaměstnance dokládá osoba samostatně výdělečně činná potvrzením podle odstavce 3."⟩,
   ⟨.rule, [``Result.withEmploymentBase], "sb-1992-589_2026-11-01", "norma/par_15a/odst_6",

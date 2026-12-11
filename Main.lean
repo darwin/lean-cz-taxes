@@ -309,11 +309,12 @@ structure Premiums where
   pension : Option ActivityYear
   startHistory : Option CzLaw.SocialniPojistne.Osvc.StartHistory := none
   employeeBase : Nat := 0
+  retirementMonths : Option Nat := none
 
 def parsePremiums (j : InputObj) : Except String Premiums := do
   let o ← j.object "pojistne" ["zdravotniMinimumMesicu", "duchodoveHlavniMesicu", "duchodoveVedlejsiMesicu",
     "duchodoveRozhodneMesicu", "duchodoveHlavniRozhodneMesicu", "duchodoveHlavniVykonMesicu",
-    "duchodoveVedlejsiVykonMesicu", "zahajeniOsvc", "zakladyZeZamestnani"]
+    "duchodoveVedlejsiVykonMesicu", "zahajeniOsvc", "zakladyZeZamestnani", "starobniDuchodMesicu"]
   let main ← parseActivityMonths o "duchodoveHlavniMesicu" "duchodoveHlavniVykonMesicu" "duchodoveHlavniRozhodneMesicu"
   let secondary ← parseActivityMonths o "duchodoveVedlejsiMesicu" "duchodoveVedlejsiVykonMesicu" "duchodoveRozhodneMesicu"
   let pension ← match main, secondary with
@@ -336,7 +337,9 @@ def parsePremiums (j : InputObj) : Except String Premiums := do
       throw s!"{h.path}: neplatne poradi roku cinnosti"
     pure (some { startYear := start, previousYear := previous })
   else pure none
-  return { health, pension, startHistory, employeeBase := (← num o "zakladyZeZamestnani").toNat }
+  let retirementMonths ← if (o.fields.get? "starobniDuchodMesicu").isSome then
+    some <$> monthsPaid o "starobniDuchodMesicu" else pure none
+  return { health, pension, startHistory, retirementMonths, employeeBase := (← num o "zakladyZeZamestnani").toNat }
 
 /-- § 7a odst. 6 ZDP: zvolene pasmo pro zalohy, pocet mesicu a pripadne pasmo z oznameni za tento rok. -/
 structure FlatRegime where
@@ -465,7 +468,9 @@ def filingLabel (a : Assessment) : String := Id.run do
 /-- § 7a: vysledek testu rozhodne mezi castkami pasma a beznym priznanim s obema prehledy. -/
 def Variant.assess (v : Variant) : Except String Assessment := do
   let assessPension (year : ActivityYear) := do
-    let some r := CzLaw.SocialniPojistne.Osvc.computeYear p2026 year v.taxpayer v.premiums.startHistory v.premiums.employeeBase
+    let eligible := v.premiums.retirementMonths.getD 0
+    if year.worked < eligible then throw "starobniDuchodMesicu presahuje pocet mesicu vykonu"
+    let some r := CzLaw.SocialniPojistne.Osvc.computeYear p2026 year v.taxpayer v.premiums.startHistory v.premiums.employeeBase eligible
       | throw "nenulovy dilci zaklad § 7 nelze rozdelit bez zapocteneho mesice pro § 10 nebo § 5b"
     pure (year, r)
   let credit := if v.includeWithholding then (v.agreements.map AgreementMonth.withheld).sum else 0
@@ -482,6 +487,8 @@ def Variant.assess (v : Variant) : Except String Assessment := do
     return {
       variant := v, flat := some flat, tax := some r.tax, pension := some (year, r.pension)
       health := some (CzLaw.ZdravotniPojistne.Osvc.minimumMultiple, r.health), balances := r.balances, taxBalance := r.balances.map (·.tax) }
+  if v.premiums.retirementMonths.isSome && v.premiums.pension.isNone then
+    throw "starobniDuchodMesicu vyzaduje mesice duchodoveho pojisteni"
   let tax := compute p2026 { taxInput with withheld := taxInput.withheld || v.payments.any (·.withheld > 0) }
   return {
     variant := v, tax := some tax, taxBalance := v.payments.map (fun a => a.balance tax.annualNet - credit)
@@ -600,6 +607,7 @@ def table (vs : List Assessment) : String := Id.run do
   let showHealth := vs.any (·.health.isSome)
   let showPension := vs.any (·.pension.isSome)
   let pensionFields := pensionRows (vs.any fun r => r.pension.any (·.2.mixed.isSome))
+  let showDiscount := vs.any fun r => r.pension.isSome && r.variant.premiums.retirementMonths.isSome
   let showStart := vs.any fun r => r.pension.isSome && r.variant.premiums.startHistory.isSome
   let showFlat := vs.any (·.flat.isSome)
   let showBalances := vs.any (fun v => v.flat.isSome && v.tax.isSome)
@@ -614,6 +622,7 @@ def table (vs : List Assessment) : String := Id.run do
     ++ (if months.isEmpty then [] else ["mzdy: uhrn zaloh", "mzdy: uhrn bonusu"])
     ++ (if showHealth then healthMonthsLabel :: healthRows.map Prod.fst else [])
     ++ (if showPension then pensionFields.map Prod.fst else [])
+    ++ (if showDiscount then ["duchodove: pred slevou", "duchodove: pomerny zaklad § 14bb", "duchodove: sleva § 14bb"] else [])
     ++ (if showStart then ["duchodove: zprosteni zaloh za zahajeni § 14/9"] else [])
     ++ (if showFlat then flatRows.map Prod.fst else [])
     ++ (if showBalances then balanceRows.map Prod.fst else [])
@@ -632,6 +641,9 @@ def table (vs : List Assessment) : String := Id.run do
     let pension := if !showPension then [] else match r.pension with
       | some (input, premium) => pensionFields.map fun (_, cell) => cell input premium
       | none => pensionFields.map fun _ => "-"
+    let discount := if !showDiscount then [] else match r.pension with
+      | some (_, a) => [fmt (a.premium + a.discount), fmtAmount a.retirementBasis, fmt a.discount]
+      | none => ["-", "-", "-"]
     let exemption := if !showStart then [] else [match r.pension, v.premiums.startHistory with
       | some _, some h => if h.advanceExempt p2026 v.flat.isSome then "ano" else "ne"
       | _, _ => "-"]
@@ -666,7 +678,7 @@ def table (vs : List Assessment) : String := Id.run do
                    fmt g.withheld, fmt g.slip.advance, fmt g.slip.bonus]
     let wageTotals := if months.isEmpty then [] else if v.wages.isEmpty then ["-", "-"]
       else [fmt (v.wages.map (·.slip.advance)).sum, fmt (v.wages.map (·.slip.bonus)).sum]
-    let cells := [s!"{i + 1}. {v.name}"] ++ values ++ [(r.taxBalance.map fmt).getD "-", filingLabel r] ++ lossCells ++ wageCells ++ agreementCells ++ wageTotals ++ health ++ pension ++ exemption ++ flat ++ balances ++ flow ++ net
+    let cells := [s!"{i + 1}. {v.name}"] ++ values ++ [(r.taxBalance.map fmt).getD "-", filingLabel r] ++ lossCells ++ wageCells ++ agreementCells ++ wageTotals ++ health ++ pension ++ discount ++ exemption ++ flat ++ balances ++ flow ++ net
       ++ (if showPaidCash then [((paidCash r).map fmt).getD "-"] else [])
     let padded := cells.map (padL (width cells))
     lines := List.zipWith (fun line cell => line ++ " | " ++ cell) lines padded
