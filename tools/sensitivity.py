@@ -5,15 +5,15 @@ import argparse
 from copy import deepcopy
 from datetime import date, timedelta
 from decimal import Decimal
-import json
 from pathlib import Path
 import re
 import sys
 
-from model_cli import differences, read_scenarios, run_model
+from model_cli import differences, money_json, read_scenarios, run_model
 
 RECEIPTS = {"zamestnani", "zivnost", "remeslo", "jine", "najemObchodni", "prijmy", "cpPrijmy",
-            "kryptoPrijmy", "prilezitostne", "ostatni", "trzba"}
+            "kryptoPrijmy", "prilezitostne", "ostatni", "trzba", "hrubaMzda", "urokyPodnikatelskehoUctu",
+            "zahranicniDividendy"}
 BUSINESS = {"osvc.zivnost", "osvc.remeslo", "osvc.jine", "osvc.najemObchodni"}
 EXPENSES = {"skutecneVydaje", "vydaje"}
 DPFO = "CzLaw.Zdp.Dpfo."
@@ -39,8 +39,6 @@ def number(value):
 
 def set_value(obj, path, value):
     parent, key = field(obj, path, create=True)
-    if isinstance(value, Decimal):
-        value = int(value) if value == value.to_integral_value() else float(value)
     parent[key] = value
 
 
@@ -54,19 +52,25 @@ def changes(a, b):
     return [dict(nazev=x["nazev"], rozdil=differences(x["castky"], y["castky"])) for x, y in zip(a, b)]
 
 
-def change_amount(scenario, path, old, new, cash):
-    altered = deepcopy(scenario)
-    set_value(altered, path, new)
-    parent, key = field(altered, path)
+def set_amount(scenario, path, new):
+    parent, key = field(scenario, path, create=True)
     if key in ("cpPrijmy", "kryptoPrijmy"):
         total = key[:-6] + "Uhrn"
         if total in parent:
-            set_value(parent, total, number(parent[total]) + new - old)
+            parent[total] = number(parent[total]) + new - number(parent.get(key, 0))
+    parent[key] = new
+
+
+def cash_change(path, key, change, cash):
+    if path.startswith("tok.") or ".tok." in path:
+        return 0
     if cash == "auto":
-        cash = "prijato" if key in RECEIPTS else "zaplaceno" if key in EXPENSES else "beze-zmeny"
-    if "tok" in altered and cash != "beze-zmeny":
-        set_value(altered, "tok." + cash, number(altered["tok"][cash]) + new - old)
-    return altered
+        if key in RECEIPTS or re.search(r"\.odmeny\[\d+\]$", path):
+            return change
+        if key in EXPENSES:
+            return -change
+        return 0
+    return {"prijato": change, "zaplaceno": -change, "beze-zmeny": 0}[cash]
 
 
 def compare_variant(year, scenario, args):
@@ -87,12 +91,20 @@ def compare_variant(year, scenario, args):
         current = parent[key]
         step = args.krok
         candidates = []
-        def variant(value, cash=args.tok):
+        def recalculate(value, cash=args.tok):
+            changed = deepcopy(scenario)
             if isinstance(current, str):
-                changed = deepcopy(scenario)
                 set_value(changed, path, value)
-                return changed
-            return change_amount(scenario, path, number(current), number(value), cash)
+                return amounts(year, changed)
+            new = number(value)
+            set_amount(changed, path, new)
+            assessed = amounts(year, changed)
+            owner = 1 if path.startswith("spoluprace.manzel.") else 0
+            balances = assessed[owner]["castky"]
+            if balances["tokPoOdvodech"] is not None:
+                # Vstup ma celokorunovy tok. Prirustek hotovosti muze byt v halerich.
+                balances["tokPoOdvodech"] += cash_change(path, key, new - number(current), cash)
+            return assessed
 
         match = re.fullmatch(r"ostatni\.akcie\[(\d+)\]\.prevod", path)
         if match:
@@ -104,19 +116,21 @@ def compare_variant(year, scenario, args):
             cur = number(current)
             for value in (cur-step, cur+step):
                 if value >= 0:
-                    after = amounts(year, variant(value))
+                    after = recalculate(value)
                     result["zmeny"].append({"pole": path, "z": current, "na": str(value), "vysledky": changes(base, after)})
             tests = {"ostatni.cpPrijmy": ("cennePapiry", "cpUhrn", "securitiesExemptLimit", "§ 4 odst. 1 písm. t)"),
                      "ostatni.kryptoPrijmy": ("krypto", "kryptoUhrn", "cryptoExemptLimit", "§ 4 odst. 1 písm. zj)"),
                      "ostatni.prilezitostne": ("prilezitostne", "", "otherIncomeExemptLimit", "§ 10 odst. 3 písm. a)")}
             if path in tests:
                 name, total, rule, law = tests[path]
-                lo = number(limits[name]) - (number(other.get(total, current)) - cur)
-                if lo >= 0:
-                    candidates.append((int(lo) if lo == int(lo) else float(lo), int(lo+1) if lo==int(lo) else float(lo+1), DPFO + rule, law))
+                cutoff = number(limits[name]) - (number(other.get(total, current)) - cur)
+                if cutoff >= 0:
+                    unit = Decimal("0.01") if path == "ostatni.cpPrijmy" and (cur % 1 or step % 1) else Decimal(1)
+                    lo = (cutoff // unit) * unit
+                    candidates.append((lo, lo + unit, DPFO + rule, law))
             if path in BUSINESS and limits["vedlejsiUcast"] is not None and not ({"spoluprace", "pausalniRezim"} & scenario.keys()) and limits["hledatUcast"]:
                 def participates(n):
-                    return amounts(year, variant(n, "beze-zmeny"))[0]["meze"]["vedlejsiUcast"]
+                    return recalculate(n, "beze-zmeny")[0]["meze"]["vedlejsiUcast"]
                 lo, hi = 0, max(1, int(cur))
                 if participates(lo) is False:
                     while participates(hi) is False:
@@ -129,7 +143,7 @@ def compare_variant(year, scenario, args):
                             lo = mid
                     candidates.append((lo, hi, SOCIAL + "participates", "§ 10 odst. 2 zákona č. 155/1995 Sb."))
         for lo, hi, rule, law in candidates:
-            left, right = amounts(year, variant(lo)), amounts(year, variant(hi))
+            left, right = recalculate(lo), recalculate(hi)
             deltas = changes(left, right)
             if any(v["rozdil"]["odvody"] for v in deltas):
                 result["hranice"].append({"pole": path, "pred": lo, "po": hi, "ustanoveni": law,
@@ -161,10 +175,10 @@ def compare_variant(year, scenario, args):
         moved = total if args.castka_presunu is None else args.castka_presunu
         if not 0 < moved <= total:
             raise ValueError("Částka přesunu přesahuje dostupný příjem nebo není kladná")
-        set_value(altered, source, total - moved)
+        set_amount(altered, source, total - moved)
         parent, key = field(altered, target, create=True)
         existing = parent.get(key, 0) if isinstance(parent, dict) else parent[key]
-        set_value(altered, target, number(existing) + moved)
+        set_amount(altered, target, number(existing) + moved)
         result["zmeny"].append({"presun": [source, target], "castka": str(moved),
                                  "vysledky": changes(base, amounts(year, altered))})
     return result
@@ -190,7 +204,7 @@ def main():
             parser.error("--varianta označuje neexistující variantu")
         variants = [variants[args.varianta-1]]
     year = data.get("rok", 2026)
-    print(json.dumps({"rok": year, "varianty": [compare_variant(year, v, args) for v in variants]}, ensure_ascii=False))
+    print(money_json({"rok": year, "varianty": [compare_variant(year, v, args) for v in variants]}))
 
 
 if __name__ == "__main__":
@@ -198,4 +212,3 @@ if __name__ == "__main__":
         main()
     except (ValueError, KeyError, OSError, IndexError, TypeError, ArithmeticError) as error:
         sys.exit(f"Citlivost nelze spočítat: {error}")
-

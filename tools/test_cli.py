@@ -152,6 +152,13 @@ class CommandLineTests(unittest.TestCase):
         shares = report(["--varianta", "7", "--pole", "ostatni.cpPrijmy"])["hranice"][0]
         self.assertEqual((shares["pred"], shares["po"]), (100000, 100001))
         self.assertEqual(shares["vysledky"][0]["rozdil"]["tokPoOdvodech"], -7499)
+        self.input.write_text(json.dumps({"varianty": [{"zamestnani": 600000, "ostatni": {
+            "cpPrijmy": 100000, "cpNaklady": 50000, "cpUhrn": 100000.50}, "tok": {"prijato": 700000, "zaplaceno": 0}}]}))
+        integer = report(["--pole", "ostatni.cpPrijmy"], self.input)["hranice"][0]
+        cents = report(["--pole", "ostatni.cpPrijmy", "--krok", "0.01"], self.input)["hranice"][0]
+        self.assertEqual((integer["pred"], integer["po"]), (99999, 100000))
+        self.assertEqual((cents["pred"], cents["po"], cents["vysledky"][0]["rozdil"]["tokPoOdvodech"]),
+                         (99999.5, 99999.51, -7484.99))
         social = report(["--varianta", "5", "--pole", "osvc.zivnost"])["hranice"][0]
         self.assertEqual((social["pred"]-100000, social["po"]-100000), (117520, 117521))
         self.assertEqual(social["vysledky"][0]["rozdil"]["duchodove"], 18877)

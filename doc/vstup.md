@@ -106,6 +106,8 @@ V `castky` je daň po bonusu, obě pojistná OSVČ, OBZP, součet odvodů a čis
 
 Přesun klasifikace umožňuje např. `--presun najem.prijmy osvc.zivnost` nebo `--presun kapital.ostatni ostatni.prilezitostne`. Volitelná `--castka-presunu` omezí přesun na část příjmu. `--podminka 'ostatni.kryptoPrevody[0].casovyTest'` obrátí potvrzení doby držby. Při změně tržby se stejně změní přijaté peníze v zadaném toku, při změně skutečných výdajů platby. Jinou vazbu lze určit volbou `--tok prijato|zaplaceno|beze-zmeny`. Přesun mezi paragrafy a změna podmínky zachovávají hotovost. Výstup označuje nejbližší z nalezených hranic pro každé posuzované pole samostatně.
 
+U cenných papírů hledá přepínač `--krok 0.01` sousední příjmy po haléřích. Je-li zadán i `cpUhrn`, zůstává při posunu příjmu zachován rozdíl mezi úhrnem všech převodů a zadanými krátkodobými příjmy. Například při dalších převodech za 0,50 Kč stačí posun krátkodobého příjmu z 99 999,50 na 99 999,51 Kč. Přehled přičte změnu hotovosti k čistému toku s haléřovou přesností.
+
 ## Výplata ze s.r.o. a samostatný základ DPFO
 
 `lake exe dpfo sro <soubor.json>` přijme například `{"rok":2026,"zisk":1000000,"mesicu":12}`. Příkaz najde nejvyšší rovnoměrnou měsíční mzdu, na kterou firma má včetně svých odvodů. Volitelná `mesicniMzda` určí částku přímo. Výstup uvádí u každé varianty hrubé mzdy, obě části pojistného, daň firmy, hrubou dividendu, srážku, roční osobní daň po bonusu a čistou částku. Kladné `rozdilCisteho` znamená, že mzda s dividendou ze zbytku zisku vynese více. Objekt `osobni` má stejný formát jako v ročním přiznání. [Předpoklady srovnání](hranice-modelu.md#mzda-a-dividenda-jednočlenné-sro)

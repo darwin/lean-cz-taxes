@@ -1,5 +1,6 @@
 """Volani sestaveneho modelu pro lokalni porovnani scenaru."""
 
+from decimal import Decimal
 import json
 from pathlib import Path
 import subprocess
@@ -8,8 +9,21 @@ ROOT = Path(__file__).resolve().parents[1]
 DPFO = ROOT / ".lake/build/bin/dpfo"
 
 
+def money_json(value):
+    """Zapise i desetinne castky jako JSON cisla bez mezikroku pres binarni float."""
+    if isinstance(value, Decimal):
+        if not value.is_finite():
+            raise ValueError("Částka musí být konečná")
+        return str(value)
+    if isinstance(value, dict):
+        return "{" + ",".join(json.dumps(k, ensure_ascii=False) + ":" + money_json(v) for k, v in value.items()) + "}"
+    if isinstance(value, list):
+        return "[" + ",".join(money_json(item) for item in value) + "]"
+    return json.dumps(value, ensure_ascii=False, allow_nan=False)
+
+
 def run_model(data, command="--data"):
-    proc = subprocess.run([DPFO, command, "-"], input=json.dumps(data, ensure_ascii=False),
+    proc = subprocess.run([DPFO, command, "-"], input=money_json(data),
                           text=True, encoding="utf-8", capture_output=True)
     if proc.returncode:
         raise ValueError(proc.stderr.strip())
@@ -17,7 +31,7 @@ def run_model(data, command="--data"):
 
 
 def read_scenarios(path):
-    data = json.loads(path.read_text(encoding="utf-8-sig"))
+    data = json.loads(path.read_text(encoding="utf-8-sig"), parse_float=Decimal)
     run_model(data)
     return data
 
@@ -25,4 +39,3 @@ def read_scenarios(path):
 def differences(before, after):
     return {k: (None if before[k] is None and after[k] is None else (after[k] or 0) - (before[k] or 0))
             for k in before}
-

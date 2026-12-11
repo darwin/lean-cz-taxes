@@ -218,4 +218,3 @@ if __name__ == "__main__":
         print(json.dumps(receipt(payload["data"], payload["quotes"]), ensure_ascii=False, separators=(",", ":")))
     except (OSError, KeyError, ValueError) as error:
         sys.exit(f"Doklad nelze sestavit: {error}")
-

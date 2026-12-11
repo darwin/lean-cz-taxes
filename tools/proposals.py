@@ -3,6 +3,7 @@
 
 import argparse
 from datetime import date
+from decimal import Decimal
 from fractions import Fraction
 import json
 import os
@@ -25,7 +26,7 @@ def bill_id(bill, field="tisk"):
 
 
 def read(path):
-    return json.loads(path.read_text(encoding="utf-8-sig"))
+    return json.loads(path.read_text(encoding="utf-8-sig"), parse_float=Decimal)
 
 
 def feed(since):
@@ -206,7 +207,7 @@ def main():
             states = [alternative, profiles] if args.zpetne else [profiles, alternative]
         else:
             if legal is None:
-                legal = json.loads(subprocess.check_output(["lake", "exe", "lawQuotes"], cwd=ROOT, text=True))
+                legal = json.loads(subprocess.check_output(["lake", "-q", "exe", "lawQuotes"], cwd=ROOT, text=True))
             states = hypothetical(numeric_steps(bill, legal), args.profily)
         reference = states[-1] if args.zpetne else states[0]
         for report in impacts(bill, profiles, states, reference, structural):
@@ -218,4 +219,3 @@ if __name__ == "__main__":
         main()
     except (OSError, KeyError, ValueError, TypeError, ArithmeticError, subprocess.CalledProcessError) as error:
         sys.exit(f"Avízo nelze sestavit: {error}")
-

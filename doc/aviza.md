@@ -28,4 +28,3 @@ Soubor jedné předlohy nese volební `obdobi`, číslo `tisk`, identifikátor `
 Každá položka `zmeny` určuje `zakon`, čitelné `ustanoveni` a navržený `text`. U číselné změny přidejte cestu `uzel`, úplné jméno citované číselné `deklarace` a přesné hodnoty `pred` a `po` jako řetězce. Nástroj ověří zákon, ustanovení a hodnotu na vyhlášené straně. V dočasném prostředí Leanu sestaví výpočet s upravenými parametry. Částka u každého ustanovení vyjadřuje jeho dodatečný dopad při změnách v pořadí uvedeném v souboru. Normativní citace vyhlášeného modelu dál ověřuje `just check`.
 
 Mění-li se podmínky výpočtu nebo jeho struktura, předejte cestu k místně sestavenému upravenému `dpfo` volbou `--model-navrhu <cesta>` společně s `--tisk`. Při zpětném ověření přijímá `--zpetne --model-pred <cesta>` sestavení se staršími pravidly. Obě sestavení musí přijímat stejné profily a vracet srovnatelné částky přes `--data`. V tomto režimu uvádí výstup dopad společně za uvedená ustanovení.
-
