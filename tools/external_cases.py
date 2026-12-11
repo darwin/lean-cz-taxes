@@ -110,8 +110,8 @@ def check_record(record, directory=None):
         if "model" in spec:
             selector = spec["model"]
             if isinstance(selector, dict):
-                require(command == "dpfo" and set(selector) <= {"plus", "minus"} and selector.get("plus"),
-                        f"Radek {row}: slozeny selektor ma seznam plus a volitelne minus.")
+                require(command == "dpfo" and set(selector) <= {"plus", "minus"} and (selector.get("plus") or selector.get("minus")),
+                        f"Radek {row}: slozeny selektor ma seznam plus, minus nebo oba.")
             else:
                 require(isinstance(selector, str) and selector.strip(), f"Radek {row}: prazdny selektor.")
             selectors[row] = selector
@@ -188,7 +188,7 @@ def row_lookup(rows):
 
     def lookup(selector):
         if isinstance(selector, dict):
-            return sum(rows[label] for label in selector["plus"]) - sum(rows[label] for label in selector.get("minus", []))
+            return sum(rows[label] for label in selector.get("plus", [])) - sum(rows[label] for label in selector.get("minus", []))
         return rows[selector]
     return lookup
 
@@ -315,7 +315,7 @@ def collect(paths=None):
             if command == "dpfo":
                 for row in used:
                     selector = selectors[row]
-                    labels = selector["plus"] + selector.get("minus", []) if isinstance(selector, dict) else [selector]
+                    labels = selector.get("plus", []) + selector.get("minus", []) if isinstance(selector, dict) else [selector]
                     rows.update(family(label) for label in labels)
         sources.append(entry)
     return sources, touched, rows, errors

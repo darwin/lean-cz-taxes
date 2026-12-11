@@ -1,0 +1,95 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "Finanční správa, příklady měsíční zálohy na daň ze mzdy a souběhu pracovněprávních vztahů u jednoho zaměstnavatele",
+    "url": "https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/zamestnanci-zamestnavatele/obecne-informace"
+  },
+  "radky": {
+    "mzda": {"nazev": "Hrubá mzda"},
+    "dohoda": {"nazev": "Odměna z dohody o provedení práce"},
+    "zakladZalohy": {"nazev": "Základ pro výpočet zálohy"},
+    "zaloha": {"nazev": "Záloha na daň před slevami", "model": "mzda 1: zaloha pred slevami"},
+    "zakladSrazky": {"nazev": "Základ pro srážkovou daň"},
+    "srazka": {"nazev": "Srážková daň z dohody", "model": "DPP 1/1: srazka"}
+  },
+  "priklady": [
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2026,
+      "nazev": "Mzda 45 810 Kč do trojnásobku průměrné mzdy",
+      "popis": "Základ se zaokrouhlí na stokoruny nahoru a záloha je 15 % z 45 900 Kč. Příklad končí zálohou před slevami.",
+      "varianta": {"mzdyPoMesicich": [{"mesic": 1, "hrubaMzda": 45810}]},
+      "zadano": {"mzda": 45810},
+      "hodnoty": {"mzda": 45810, "zakladZalohy": 45900, "zaloha": 6885}
+    },
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2026,
+      "nazev": "Mzda 165 615 Kč nad trojnásobkem průměrné mzdy",
+      "popis": "Z 146 901 Kč je záloha 22 035,15 Kč, ze zbytku základu 165 700 Kč sazbou 23 % dalších 4 323,77 Kč. Součet se zaokrouhlí na koruny nahoru.",
+      "varianta": {"mzdyPoMesicich": [{"mesic": 1, "hrubaMzda": 165615}]},
+      "zadano": {"mzda": 165615},
+      "hodnoty": {"mzda": 165615, "zakladZalohy": 165700, "zaloha": 26359}
+    },
+    {
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "nazev": "Mzda 180 000 Kč v roce 2025",
+      "url": "https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/dotazy-a-odpovedi/dan-z-prijmu-fyzickych-osob/aktualne-k-dani-z-prijmu-fyzickych-osob-2025",
+      "popis": "Z trojnásobku průměrné mzdy 139 671 Kč je záloha 20 950,65 Kč, ze zbylých 40 329 Kč sazbou 23 % dalších 9 275,67 Kč.",
+      "varianta": {"mzdyPoMesicich": [{"mesic": 1, "hrubaMzda": 180000}]},
+      "zadano": {"mzda": 180000},
+      "hodnoty": {"mzda": 180000, "zaloha": 30227}
+    },
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2026,
+      "nazev": "Odpověď č. 504  př. 1: pracovní poměr 40 000 Kč a dohoda 10 000 Kč  s prohlášením",
+      "url": "https://app.fs.gov.cz/dotazy-verejnosti/dotaz/soubeh-pracovnepravnich-vztahu-u-jednoho-zamestnavatele-v-jmhz-4958",
+      "popis": "Příjem v úhrnu podléhá záloze, základ 50 000 Kč a záloha 7 500 Kč před slevami. Odpověď rok neuvádí, vyšla 31. 7. 2026. Měsíc volíme leden.",
+      "varianta": {"mzdyPoMesicich": [{"mesic": 1, "hrubaMzda": 40000, "platce": 1, "prohlaseni": true}], "dpp": [{"platce": 1, "mesic": 1, "odmeny": [10000]}]},
+      "zadano": {"mzda": 40000, "dohoda": 10000},
+      "hodnoty": {"mzda": 40000, "dohoda": 10000, "zakladZalohy": 50000, "zaloha": 7500}
+    },
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2026,
+      "nazev": "Odpověď č. 504  př. 5: pracovní poměr 2 000 Kč a dohoda 10 000 Kč  s prohlášením",
+      "url": "https://app.fs.gov.cz/dotazy-verejnosti/dotaz/soubeh-pracovnepravnich-vztahu-u-jednoho-zamestnavatele-v-jmhz-4958",
+      "popis": "Příjem podléhá záloze z titulu podepsaného prohlášení, základ 12 000 Kč a záloha 1 800 Kč před slevami. Odpověď rok neuvádí, vyšla 31. 7. 2026. Měsíc volíme leden.",
+      "varianta": {"mzdyPoMesicich": [{"mesic": 1, "hrubaMzda": 2000, "platce": 1, "prohlaseni": true}], "dpp": [{"platce": 1, "mesic": 1, "odmeny": [10000]}]},
+      "zadano": {"mzda": 2000, "dohoda": 10000},
+      "hodnoty": {"mzda": 2000, "dohoda": 10000, "zakladZalohy": 12000, "zaloha": 1800}
+    },
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2026,
+      "nazev": "Odpověď č. 504  př. 6: pracovní poměr 30 000 Kč a dohoda 10 000 Kč  bez prohlášení",
+      "url": "https://app.fs.gov.cz/dotazy-verejnosti/dotaz/soubeh-pracovnepravnich-vztahu-u-jednoho-zamestnavatele-v-jmhz-4958",
+      "popis": "Mzda podléhá záloze 4 500 Kč, odměna z dohody srážkové dani 1 500 Kč podle § 6 odst. 4 písm. a). Odpověď rok neuvádí, vyšla 31. 7. 2026. Měsíc volíme leden.",
+      "varianta": {"mzdyPoMesicich": [{"mesic": 1, "hrubaMzda": 30000, "platce": 1, "prohlaseni": false}], "dpp": [{"platce": 1, "mesic": 1, "odmeny": [10000]}]},
+      "zadano": {"mzda": 30000, "dohoda": 10000},
+      "hodnoty": {"mzda": 30000, "dohoda": 10000, "zakladZalohy": 30000, "zaloha": 4500, "zakladSrazky": 10000, "srazka": 1500}
+    }
+  ],
+  "mimoModel": [
+    {
+      "nazev": "Odpověď č. 504, př. 2 a 3: pracovní poměr s dohodou o pracovní činnosti bez prohlášení (5 000 Kč se zálohou 750 Kč, 3 000 Kč se srážkou 450 Kč)",
+      "duvod": "Dva pracovněprávní vztahy u jednoho plátce mimo dohodu o provedení práce model nesčítá a srážku podle § 6 odst. 4 písm. b) nepočítá."
+    },
+    {
+      "nazev": "Odpověď č. 504, př. 4: pracovní poměr 2 000 Kč a dohoda 10 000 Kč bez prohlášení, srážková daň 1 800 Kč ze základu 12 000 Kč",
+      "duvod": "Mzdu pod rozhodnou částkou bez prohlášení model daní zálohou 300 Kč, srážku podle § 6 odst. 4 písm. b) nepočítá. Součet 1 800 Kč vychází stejně."
+    },
+    {
+      "nazev": "Více služebních vozidel, ocenění předškolního zařízení a další nepeněžní plnění",
+      "duvod": "Nepeněžní příjmy zaměstnance model neoceňuje, hrubou mzdu přebírá ze vstupu."
+    }
+  ]
+}

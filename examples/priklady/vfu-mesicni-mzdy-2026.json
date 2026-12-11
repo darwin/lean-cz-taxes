@@ -1,0 +1,189 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Veterinární univerzita Brno, Ekonomika, cvičení 2: daň z příjmů, měsíční mzdy pro rok 2026 s výsledky",
+    "url": "https://cit.vfu.cz/ekonomika/cviceni/2%20CVICENI%20DAN%20z%20PRIJMU%20_s%20vysledky.pdf"
+  },
+  "radky": {
+    "mzda": {"nazev": "Hrubá mzda"},
+    "odmena": {"nazev": "Odměna z dohody o provedení práce"},
+    "zakladZalohy": {"nazev": "Základ daně zaokrouhlený na stokoruny"},
+    "zaloha": {"nazev": "Záloha na daň před slevami", "model": "mzda 1: zaloha pred slevami"},
+    "poSlevePoplatnika": {"nazev": "Záloha po slevě na poplatníka"},
+    "zalohaPoSlevach": {"nazev": "Záloha po slevách a zvýhodnění", "model": "mzda 1: zaloha po slevach"},
+    "bonus": {"nazev": "Měsíční daňový bonus", "model": "mzda 1: bonus na dite"},
+    "pojistne": {"nazev": "Pojistné zaměstnance", "model": {"plus": ["mzda 1: socialni zamestnance", "mzda 1: zdravotni zamestnance"]}},
+    "cistaMzda": {"nazev": "Čistá mzda", "model": "mzda 1: cista mzda"},
+    "cistaPoSrazkach": {"nazev": "Čistá mzda po srážce výživného nebo se stipendiem"},
+    "srazka": {"nazev": "Srážková daň z dohody", "model": "DPP 1/1: srazka"},
+    "zalohaDohody": {"nazev": "Záloha z dohody po slevě na poplatníka", "model": "DPP 1/8: zaloha"},
+    "pojistneDohody": {"nazev": "Pojistné zaměstnance z dohody"},
+    "cistaOdmena": {"nazev": "Čistá odměna z dohody"}
+  },
+  "priklady": [
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "nazev": "Mzda 25 348 Kč se slevou na poplatníka",
+      "url": "https://cit.vfu.cz/ekonomika/cviceni/2%20CVICENI%20DAN%20z%20PRIJMU%20_s%20vysledky.pdf#page=34",
+      "popis": "Čistá mzda zaměstnance s prohlášením.",
+      "varianta": {"mzdyPoMesicich": [{"mesic": 1, "hrubaMzda": 25348}]},
+      "zadano": {"mzda": 25348},
+      "hodnoty": {"mzda": 25348, "zakladZalohy": 25400, "zaloha": 3810, "zalohaPoSlevach": 1240, "pojistne": 2941, "cistaMzda": 21167}
+    },
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "nazev": "Mzda 30 000 Kč a tři děti",
+      "url": "https://cit.vfu.cz/ekonomika/cviceni/2%20CVICENI%20DAN%20z%20PRIJMU%20_s%20vysledky.pdf#page=35",
+      "popis": "Zvýhodnění 5 447 Kč převýší zálohu po slevě na poplatníka, zaměstnanec dostane bonus.",
+      "varianta": {"mzdyPoMesicich": [{"mesic": 1, "hrubaMzda": 30000, "osobni": {"deti": [false, false, false]}}]},
+      "zadano": {"mzda": 30000},
+      "hodnoty": {"mzda": 30000, "zaloha": 4500, "poSlevePoplatnika": 1930, "zalohaPoSlevach": 0, "bonus": 3517, "pojistne": 3480, "cistaMzda": 30037}
+    },
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "nazev": "Minimální mzda 22 400 Kč a dvě děti",
+      "url": "https://cit.vfu.cz/ekonomika/cviceni/2%20CVICENI%20DAN%20z%20PRIJMU%20_s%20vysledky.pdf#page=36",
+      "popis": "Zvýhodnění na dvě děti dává bonus.",
+      "varianta": {"mzdyPoMesicich": [{"mesic": 1, "hrubaMzda": 22400, "osobni": {"deti": [false, false]}}]},
+      "zadano": {"mzda": 22400},
+      "hodnoty": {"mzda": 22400, "zakladZalohy": 22400, "zaloha": 3360, "poSlevePoplatnika": 790, "bonus": 2337, "pojistne": 2599, "cistaMzda": 22138}
+    },
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "nazev": "Průměrná mzda 48 967 Kč a dvě děti",
+      "url": "https://cit.vfu.cz/ekonomika/cviceni/2%20CVICENI%20DAN%20z%20PRIJMU%20_s%20vysledky.pdf#page=37",
+      "popis": "Po zvýhodnění na dvě děti zbývá záloha.",
+      "varianta": {"mzdyPoMesicich": [{"mesic": 1, "hrubaMzda": 48967, "osobni": {"deti": [false, false]}}]},
+      "zadano": {"mzda": 48967},
+      "hodnoty": {"mzda": 48967, "zakladZalohy": 49000, "zaloha": 7350, "poSlevePoplatnika": 4780, "zalohaPoSlevach": 1653, "pojistne": 5681, "cistaMzda": 41633}
+    },
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "nazev": "Mzda 23 801 Kč bez dětí",
+      "url": "https://cit.vfu.cz/ekonomika/cviceni/2%20CVICENI%20DAN%20z%20PRIJMU%20_s%20vysledky.pdf#page=38",
+      "popis": "Čistá mzda zaměstnance s prohlášením.",
+      "varianta": {"mzdyPoMesicich": [{"mesic": 1, "hrubaMzda": 23801}]},
+      "zadano": {"mzda": 23801},
+      "hodnoty": {"mzda": 23801, "zakladZalohy": 23900, "zaloha": 3585, "zalohaPoSlevach": 1015, "pojistne": 2761, "cistaMzda": 20025},
+      "odchylky": {"duvod": "Cvičení počítá pojistné zaměstnance jednou sazbou 11,6 % a zaokrouhlí součet. Model zaokrouhluje sociální a zdravotní pojistné zvlášť (§ 7 odst. 1 zákona č. 589/1992 Sb., § 9 odst. 2 zákona č. 48/1997 Sb.).", "model": {"pojistne": 2762, "cistaMzda": 20024}}
+    },
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "nazev": "Dohoda o provedení práce 2 200 Kč bez prohlášení",
+      "url": "https://cit.vfu.cz/ekonomika/cviceni/2%20CVICENI%20DAN%20z%20PRIJMU%20_s%20vysledky.pdf#page=41",
+      "popis": "Odměna pod rozhodnou částkou se daní srážkou 15 %.",
+      "varianta": {"dpp": [{"platce": 1, "mesic": 1, "odmeny": [2200], "prohlaseni": false}]},
+      "zadano": {"odmena": 2200},
+      "hodnoty": {"odmena": 2200, "srazka": 330, "cistaOdmena": 1870}
+    },
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "nazev": "Dohoda o pracovní činnosti 17 000 Kč bez prohlášení",
+      "url": "https://cit.vfu.cz/ekonomika/cviceni/2%20CVICENI%20DAN%20z%20PRIJMU%20_s%20vysledky.pdf#page=42",
+      "popis": "Slevy uplatňuje zaměstnanec u jiného zaměstnavatele. Dohodu o pracovní činnosti nad rozhodným příjmem zadáváme jako mzdu bez prohlášení, daní se i pojišťuje stejně.",
+      "varianta": {"mzdyPoMesicich": [{"mesic": 1, "hrubaMzda": 17000, "prohlaseni": false}]},
+      "zadano": {"mzda": 17000},
+      "hodnoty": {"mzda": 17000, "zaloha": 2550, "pojistne": 1972, "cistaMzda": 12478}
+    },
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "nazev": "Rodina Králova: mzda 24 000 Kč a dvě děti",
+      "url": "https://cit.vfu.cz/ekonomika/cviceni/2%20CVICENI%20DAN%20z%20PRIJMU%20_s%20vysledky.pdf#page=44",
+      "popis": "Cvičení od čisté mzdy odečítá ještě výživné 800 Kč sražené zaměstnavatelem, které model nezná.",
+      "varianta": {"mzdyPoMesicich": [{"mesic": 1, "hrubaMzda": 24000, "osobni": {"deti": [false, false]}}]},
+      "zadano": {"mzda": 24000},
+      "hodnoty": {"mzda": 24000, "zaloha": 3600, "bonus": 2097, "pojistne": 2784, "cistaPoSrazkach": 22513}
+    },
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "nazev": "Rodina Králova: mzda 8 700 Kč se slevou na invaliditu",
+      "url": "https://cit.vfu.cz/ekonomika/cviceni/2%20CVICENI%20DAN%20z%20PRIJMU%20_s%20vysledky.pdf#page=44",
+      "popis": "Slevy převýší zálohu. Mzda je pod minimální mzdou, doplatek zdravotního pojistného do minima cvičení ani model nepočítají.",
+      "varianta": {"mzdyPoMesicich": [{"mesic": 1, "hrubaMzda": 8700, "osobni": {"invalidita": "1-2"}}]},
+      "zadano": {"mzda": 8700},
+      "hodnoty": {"mzda": 8700, "zaloha": 1305, "zalohaPoSlevach": 0, "pojistne": 1010, "cistaMzda": 7690}
+    },
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "nazev": "Rodina Mátlova: mzda 23 500 Kč a dvě děti",
+      "url": "https://cit.vfu.cz/ekonomika/cviceni/2%20CVICENI%20DAN%20z%20PRIJMU%20_s%20vysledky.pdf#page=46",
+      "popis": "Zvýhodnění na dvě děti dává bonus.",
+      "varianta": {"mzdyPoMesicich": [{"mesic": 1, "hrubaMzda": 23500, "osobni": {"deti": [false, false]}}]},
+      "zadano": {"mzda": 23500},
+      "hodnoty": {"mzda": 23500, "zaloha": 3525, "poSlevePoplatnika": 955, "bonus": 2172, "pojistne": 2726, "cistaMzda": 22946},
+      "odchylky": {"duvod": "Cvičení počítá pojistné zaměstnance jednou sazbou 11,6 % a zaokrouhlí součet. Model zaokrouhluje sociální a zdravotní pojistné zvlášť (§ 7 odst. 1 zákona č. 589/1992 Sb., § 9 odst. 2 zákona č. 48/1997 Sb.).", "model": {"pojistne": 2727, "cistaMzda": 22945}}
+    },
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "nazev": "Rodina Mládkova: mzda 17 150 Kč s dítětem a dohoda 4 900 Kč jinde",
+      "url": "https://cit.vfu.cz/ekonomika/cviceni/2%20CVICENI%20DAN%20z%20PRIJMU%20_s%20vysledky.pdf#page=48",
+      "popis": "Mzda s prohlášením dává bonus, dohoda u jiného zaměstnavatele bez prohlášení se daní srážkou. Mzda je pod minimální mzdou, doplatek zdravotního pojistného do minima cvičení ani model nepočítají.",
+      "varianta": {"mzdyPoMesicich": [{"mesic": 1, "hrubaMzda": 17150, "osobni": {"deti": [false]}}], "dpp": [{"platce": 1, "mesic": 1, "odmeny": [4900], "prohlaseni": false}]},
+      "zadano": {"mzda": 17150, "odmena": 4900},
+      "hodnoty": {"mzda": 17150, "odmena": 4900, "zakladZalohy": 17200, "zaloha": 2580, "bonus": 1257, "pojistne": 1990, "cistaMzda": 16417, "srazka": 735, "cistaOdmena": 4165}
+    },
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "nazev": "Rodina Rybkova: mzda 25 000 Kč a vedlejší poměr 5 500 Kč u téhož zaměstnavatele, jedno dítě",
+      "url": "https://cit.vfu.cz/ekonomika/cviceni/2%20CVICENI%20DAN%20z%20PRIJMU%20_s%20vysledky.pdf#page=50",
+      "popis": "Oba příjmy se sčítají do jednoho základu 30 500 Kč, který zadáváme jako jednu mzdu. Cvičení k čisté mzdě přičítá stipendium manželky 1 000 Kč.",
+      "varianta": {"mzdyPoMesicich": [{"mesic": 1, "hrubaMzda": 30500, "osobni": {"deti": [false]}}]},
+      "zadano": {"mzda": 30500},
+      "hodnoty": {"mzda": 30500, "zaloha": 4575, "zalohaPoSlevach": 738, "pojistne": 3538, "cistaPoSrazkach": 27224},
+      "odchylky": {"duvod": "Cvičení počítá pojistné zaměstnance jednou sazbou 11,6 % a zaokrouhlí součet. Model zaokrouhluje sociální a zdravotní pojistné zvlášť (§ 7 odst. 1 zákona č. 589/1992 Sb., § 9 odst. 2 zákona č. 48/1997 Sb.).", "model": {"pojistne": 3539}}
+    },
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "nazev": "Dohoda o provedení práce 35 000 Kč s prohlášením v srpnu",
+      "url": "https://cit.vfu.cz/ekonomika/cviceni/2%20CVICENI%20DAN%20z%20PRIJMU%20_s%20vysledky.pdf#page=52",
+      "popis": "Odměna nad rozhodnou částkou se daní zálohou po slevě na poplatníka.",
+      "varianta": {"dpp": [{"platce": 1, "mesic": 8, "odmeny": [35000], "prohlaseni": true}]},
+      "zadano": {"odmena": 35000},
+      "hodnoty": {"odmena": 35000, "zalohaDohody": 2680, "pojistneDohody": 4060, "cistaOdmena": 28260}
+    },
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "nazev": "Mzda 160 000 Kč nad trojnásobkem průměrné mzdy",
+      "url": "https://cit.vfu.cz/ekonomika/cviceni/2%20CVICENI%20DAN%20z%20PRIJMU%20_s%20vysledky.pdf#page=53",
+      "popis": "Z 146 901 Kč je záloha 15 %, ze zbylých 13 099 Kč 23 %.",
+      "varianta": {"mzdyPoMesicich": [{"mesic": 1, "hrubaMzda": 160000}]},
+      "zadano": {"mzda": 160000},
+      "hodnoty": {"mzda": 160000, "zaloha": 25047, "zalohaPoSlevach": 22477, "pojistne": 18560, "cistaMzda": 118963},
+      "odchylky": {"duvod": "Cvičení zaokrouhlí zálohu 25 047,92 Kč dolů. Záloha se zaokrouhluje na celé koruny nahoru (§ 38h odst. 3).", "model": {"zaloha": 25048, "zalohaPoSlevach": 22478, "cistaMzda": 118962}}
+    }
+  ],
+  "mimoModel": [
+    {
+      "nazev": "Srážka výživného ze mzdy, stipendium a pojistné z dohody o provedení práce nad rozhodnou částkou",
+      "duvod": "Srážky ze mzdy mimo daň a pojistné ani jiné příjmy rodiny model nepočítá. Pojistné počítá jen z mezd zadaných v mzdyPoMesicich, z dohod ne."
+    }
+  ]
+}

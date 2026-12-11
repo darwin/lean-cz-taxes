@@ -1,0 +1,33 @@
+{
+  "zdroj": {
+    "druh": "zkouska",
+    "nazev": "ACCA, Taxation – Czech (TX-CZE), zpráva zkoušejícího za červen 2026",
+    "url": "https://www.accaglobal.com/content/dam/acca/global/PDF-students/acca/f6/examreports/tx_cze_examiner_report_j26.pdf"
+  },
+  "radky": {
+    "mzda": {"nazev": "Monthly salary"},
+    "slevaPoplatnik": {"nazev": "Tax credit for taxpayer"},
+    "prvniDite": {"nazev": "Tax credit for first child"},
+    "druheDite": {"nazev": "Tax credit for second child"},
+    "slevy": {"nazev": "Total tax credits available", "model": {"plus": ["mzda 1: zaloha pred slevami"], "minus": ["mzda 1: zaloha po slevach"]}}
+  },
+  "priklady": [
+    {
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "nazev": "Example 1: měsíční slevy zaměstnankyně v lednu 2025",
+      "url": "https://www.accaglobal.com/content/dam/acca/global/PDF-students/acca/f6/examreports/tx_cze_examiner_report_j26.pdf#page=3",
+      "popis": "Mzda 75 000 Kč, dvě děti, manžel na rodičovské. Zaměstnavatel při záloze uplatní jen slevu na poplatníka a zvýhodnění na děti, slevu na manžela, příspěvek na dlouhodobý investiční produkt a dar krve až za rok. Úhrn slev čteme jako rozdíl zálohy před slevami a po nich.",
+      "varianta": {"mzdyPoMesicich": [{"mesic": 1, "hrubaMzda": 75000, "osobni": {"deti": [false, false]}}]},
+      "zadano": {"mzda": 75000},
+      "hodnoty": {"mzda": 75000, "slevaPoplatnik": 2570, "prvniDite": 1267, "druheDite": 1860, "slevy": 5697}
+    }
+  ],
+  "mimoModel": [
+    {
+      "nazev": "Example 2 a úlohy sekce B",
+      "duvod": "Example 2 je k dani z přidané hodnoty. Úlohy sekce B zpráva uvádí jen zadáním a slovním komentářem, bez číselného řešení."
+    }
+  ]
+}
