@@ -8,9 +8,8 @@ import json
 from pathlib import Path
 import subprocess
 import sys
-import tempfile
 
-from test_cli import DPFO, ROOT, amount, table_lines
+from test_cli import ROOT, amount, variant_table
 
 
 ORDINARY = (
@@ -134,25 +133,8 @@ def cases():
                    rows=(("dan poplatnika § 16ab", "1100"),), disposals=(sale,))
 
 
-def local_table(samples):
-    with tempfile.TemporaryDirectory() as directory:
-        path = Path(directory) / "varianty.json"
-        variants = [dict(case.variant, nazev=case.name) for case in samples]
-        path.write_text(json.dumps({"varianty": variants}), encoding="utf-8")
-        output = subprocess.check_output([DPFO, path], text=True, encoding="utf-8")
-    rows = {}
-    for line in table_lines(output):
-        label, *cells = (cell.strip() for cell in line.split(" | "))
-        if label in rows or len(cells) != len(samples):
-            raise ValueError(f"Neplatný řádek dpfo {label!r}")
-        rows[label] = cells
-    if rows["Varianta"] != [f"{i}. {case.name}" for i, case in enumerate(samples, 1)]:
-        raise ValueError("Nesouhlasí názvy nebo pořadí variant dpfo")
-    return rows
-
-
 def compare(samples, executable):
-    rows = local_table(samples)
+    rows = variant_table([dict(case.variant, nazev=case.name) for case in samples], 2026)
     lines = "".join(json.dumps(case.global_input()) + "\n" for case in samples)
     output = subprocess.check_output([executable, "--global"], input=lines, text=True, encoding="utf-8")
     results = [json.loads(line) for line in output.splitlines()]

@@ -41,6 +41,22 @@ def amount(cell):
     return Decimal(cell.replace(" ", "").replace(",", "."))
 
 
+def variant_table(variants, year):
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / "varianty.json"
+        path.write_text(json.dumps({"rok": year, "varianty": variants}), encoding="utf-8")
+        output = subprocess.check_output([DPFO, path], text=True, encoding="utf-8")
+    rows = {}
+    for line in table_lines(output):
+        label, *cells = (cell.strip() for cell in line.split(" | "))
+        if label in rows or len(cells) != len(variants):
+            raise ValueError(f"Neplatný řádek dpfo {label!r}")
+        rows[label] = cells
+    if rows["Varianta"] != [f"{i}. {v['nazev']}" for i, v in enumerate(variants, 1)]:
+        raise ValueError("Nesouhlasí názvy nebo pořadí variant dpfo")
+    return rows
+
+
 def display_width(text):
     """Sirka textu v terminalu podle databaze Unicode: znacky a formatovaci znaky 0, siroke znaky 2."""
     return sum(0 if unicodedata.category(c) in ("Mn", "Me", "Cf") else
