@@ -7,10 +7,7 @@ Dve skupiny cisel:
 
 * **parametry roku** — prumerna a minimalni mzda; zakon na ne jen odkazuje (§ 21g)
   a jejich vysi stanovuji provadeci predpisy,
-* **castky primo v zakone** — slevy, limity, procenta pausalnich vydaju. Plati pro
-  zneni zakona c. 586/1992 Sb. ucinne od 1. 8. 2026 (pro zdanovaci obdobi 2026). Citovana
-  ustanoveni maji stejny text ve vsech znenich ucinnych behem roku 2026 (od 1. 1., 1. 4. a 1. 8.),
-  coz hlida `tools/check_quotes.py`.
+* **castky primo v zakone** — slevy, limity, procenta pausalnich vydaju. Pouzitelnost ve znenich obou let hlida kontrola citaci.
 
 Parametry mezd a castky podle ZDP vychazeji z prislusnych ustanoveni. Doslovny text je v `CzLaw.Zdp.Dpfo.Quotes` a overuje
 ho `tools/check_quotes.py`. Tentyz skript hlida, ze hodnota kazde ciselne deklarace `law_rule`
@@ -23,41 +20,56 @@ namespace CzLaw.Zdp.Dpfo
 /-- Obdobi, pro ktera model obsahuje uplnou sadu pravidel a parametru. -/
 -- MODEL: pro jine zdanovaci obdobi neni sada pravidel zavedena.
 inductive Params where
-  | tax2026
-  deriving Repr
+  | tax2025 | tax2026
+  deriving Repr, DecidableEq
 
+def p2025 : Params := .tax2025
 def p2026 : Params := .tax2026
 
 def Params.year : Params → Nat
+  | .tax2025 => 2025
   | .tax2026 => 2026
+
+def Params.all : List Params := [p2025, p2026]
+
+theorem Params.mem_all (p : Params) : p ∈ Params.all := by cases p <;> decide
+
+def Params.ofYear? (year : Nat) : Option Params :=
+  Params.all.find? (fun p => p.year == year)
 
 instance : LawPeriod Params := ⟨Params.year⟩
 
 /-- Obdobi se znamou prumernou mzdou pro vypocet zaloh. -/
 inductive WageYear where
-  | y2026 | y2027
+  | y2025 | y2026 | y2027
   deriving Repr, DecidableEq
 
-instance : LawPeriod WageYear := ⟨fun | .y2026 => 2026 | .y2027 => 2027⟩
+instance : LawPeriod WageYear := ⟨fun | .y2025 => 2025 | .y2026 => 2026 | .y2027 => 2027⟩
 
-/-- § 1 odst. 1 narizeni vlady c. 365/2025 Sb. a c. 177/2026 Sb.: vseobecny vymerovaci zaklad. -/
+def Params.wageYear : Params → WageYear
+  | .tax2025 => .y2025
+  | .tax2026 => .y2026
+
+/-- § 1 odst. 1 narizeni vlady c. 282/2024 Sb., c. 365/2025 Sb. a c. 177/2026 Sb.: vseobecny vymerovaci zaklad. -/
 def WageYear.assessmentBase : WageYear → Int
+  | .y2025 => 43682
   | .y2026 => 46278
   | .y2027 => 48900
 
-/-- § 1 odst. 2 obou narizeni: prepocitaci koeficient pro prislusne obdobi. -/
+/-- § 1 odst. 2 prislusneho narizeni: prepocitaci koeficient pro prislusne obdobi. -/
 def WageYear.conversionCoefficient : WageYear → Rat
+  | .y2025 => 10658 / 10000
   | .y2026 => 10581 / 10000
   | .y2027 => 10565 / 10000
 
 /-- § 23b odst. 4 zakona c. 589/1992 Sb.: prumerna mzda pro zalohy daneho roku. -/
 def WageYear.averageWage (y : WageYear) : Int := (y.assessmentBase * y.conversionCoefficient).ceil
 
-/-- § 1 odst. 1 narizeni vlady c. 365/2025 Sb.: parametr rocni DPFO 2026. -/
-def Params.assessmentBase (_ : Params) : Int := WageYear.y2026.assessmentBase
+/-- § 1 odst. 1 narizeni vlady pro rok pouziti: parametr rocni DPFO. -/
+def Params.assessmentBase (p : Params) : Int := p.wageYear.assessmentBase
 
-/-- § 1 odst. 2 narizeni vlady c. 365/2025 Sb.: parametr rocni DPFO 2026. -/
-def Params.conversionCoefficient (_ : Params) : Rat := WageYear.y2026.conversionCoefficient
+/-- § 1 odst. 2 narizeni vlady pro rok pouziti: parametr rocni DPFO. -/
+def Params.conversionCoefficient (p : Params) : Rat := p.wageYear.conversionCoefficient
 
 attribute [law_rule] WageYear.assessmentBase WageYear.conversionCoefficient WageYear.averageWage
 
@@ -65,9 +77,13 @@ attribute [law_rule] WageYear.assessmentBase WageYear.conversionCoefficient Wage
 zakladu a prepocitaciho koeficientu, zaokrouhleny na cele Kc nahoru. -/
 def Params.averageWage (p : Params) : Int := (p.assessmentBase * p.conversionCoefficient).ceil
 
-/-- § 21g odst. 1 a sdeleni MPSV c. 356/2025 Sb. k pocatku obdobi. -/
+/-- § 21g odst. 1 a sdeleni MPSV c. 286/2024 Sb. a c. 356/2025 Sb. k pocatku obdobi. -/
 def Params.minimumWage : Params → Int
+  | .tax2025 => 20800
   | .tax2026 => 22400
+
+/-- Prumerna mzda podle § 23b odst. 4 zakona c. 589/1992 Sb. a narizeni c. 282/2024 Sb. -/
+theorem averageWage2025 : p2025.averageWage = 46557 := by decide +kernel
 
 /-- Prumerna mzda pro rok 2026 podle § 23b odst. 4 zakona c. 589/1992 Sb.: 46 278 Kc × 1,0581
 = 48 966,7518 Kc, po zaokrouhleni na cele Kc nahoru 48 967 Kc. -/
@@ -131,7 +147,7 @@ def giftMinPct : Int := 2
 def giftMinAmount : Int := 1000
 /-- § 1 odst. 1 zakona c. 128/2022 Sb.: zvyseny strop pro obdobi 2022 az 2026. -/
 def Params.giftMaxPct : Params → Nat
-  | .tax2026 => 30
+  | .tax2025 | .tax2026 => 30
 /-- § 15 odst. 4: uroky z uveru na bydleni nejvyse 150 000 Kc za domacnost. -/
 def mortgageInterestCap : Int := 150000
 /-- § 15 odst. 4 ZDP pred rokem 2021 a cl. IV body 3 a 4 zakona c. 386/2020 Sb. -/
@@ -181,10 +197,10 @@ def unassessedIncomeLimit : Int := 50000
 
 attribute [law_rule]
   Params.assessmentBase Params.averageWage Params.conversionCoefficient Params.giftMaxPct
-  Params.minimumWage averageWage2026 unassessedIncomeLimit unassessedTaxLimit
+  Params.minimumWage averageWage2025 averageWage2026 unassessedIncomeLimit unassessedTaxLimit
   bonusIncomeMultiple bonusMin childFirst creditInvalidity12 creditInvalidity3 creditSpouse
   creditTaxpayer creditZtpp cryptoExemptLimit flatBizRentPct flatCraftPct flatOtherPct
-  flatRentPct flatTradePct legacyMortgageCap mortgageInterestCap otherIncomeExemptLimit p2026
+  flatRentPct flatTradePct legacyMortgageCap mortgageInterestCap otherIncomeExemptLimit p2025 p2026
   rateBasic rateHigh retirementCap securitiesExemptLimit spouseIncomeLimit
 
 attribute [law_rule] rateThresholdMultiple rateThreshold flatCraftCap flatTradeCap flatBizRentCap

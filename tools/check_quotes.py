@@ -5,6 +5,8 @@ Citovany uzel predpisu, ktery manifest vaze na obdobi modelu, musi mit stejny te
 ucinnych v tomto obdobi. Uzel zmeneny behem obdobi musi model citovat v kazde podobe, ktera v nem platila.
 """
 
+from collections import defaultdict
+from functools import lru_cache
 from fractions import Fraction
 import json
 import re
@@ -47,7 +49,7 @@ def value_errors(quotes, values):
             number, year = entry["amount"], entry["year"]
             stated = set()
             for quote in quotes:
-                if name in quote["ids"] and quote["kind"] == "rule" and quote.get("year") == year:
+                if name in quote["ids"] and quote["kind"] == "rule" and (year is None or quote.get("year") == year):
                     candidates = stated_values(quote["text"])
                     if len(candidates) == 1:
                         stated.update(candidates)
@@ -57,32 +59,71 @@ def value_errors(quotes, values):
     return errors
 
 
-def cited_forms(quotes, nodes, act, versions):
-    """Podoby uzlu, ze kterych cerpaji citace ze zneni obdobi: cesta -> text uzlu -> citujici zneni."""
-    forms = {}
+def provision(path):
+    """Paragraf zustava stejny i po vlozeni hlavy do struktury zakona."""
+    if path.startswith("norma/"):
+        match = re.search(r"/(par_[^/]+(?:/.*)?)$", path)
+        if match:
+            return "norma/" + match[1]
+    return path
+
+
+def check_period(quotes, nodes, act, versions, all_versions=None, year=None, constants=None):
+    """Zkontroluje vsechny podoby uzlu a pravni oporu kazde sdilene deklarace v tomto roce."""
+    eligible = set(versions if all_versions is None else all_versions)
+    citations = defaultdict(list)
+    numeric = set()
+    evidenced = set()
+    rules = set()
     for quote in quotes:
-        cited_act, _, cited = quote["source"].partition("_")
-        if cited_act == act and cited in versions:
-            text = nodes(quote["source"]).get(quote["path"])
-            forms.setdefault(quote["path"], {}).setdefault(text, set()).add(cited)
-    return forms
+        law, _, date = quote["source"].partition("_")
+        if law != act or date not in eligible:
+            continue
+        if constants and quote["kind"] == "rule":
+            numeric.update(name for name in quote["ids"] if name in constants and
+                           stated_values(quote["text"]) == {constants[name]})
+        if quote.get("year") in (None, year):
+            citations[provision(quote["path"])].append(quote)
+    if not versions or not citations:
+        return [f"{act}: zadna citace ze zneni ucinneho v obdobi"], set()
 
+    @lru_cache(None)
+    def legal_texts(version):
+        indexed = {}
+        for path, text in nodes(f"{act}_{version}").items():
+            key = provision(path)
+            if key in indexed:
+                raise ValueError(f"{act}_{version}: nejednoznacna cesta ustanoveni {key}")
+            indexed[key] = text
+        return indexed
 
-def period_errors(quotes, nodes, act, versions):
-    """Uzel citovany ze zneni obdobi musi mit v kazdem zneni obdobi podobu, ze ktere nektera citace cerpa.
-
-    Uzel beze zmeny staci citovat z jednoho zneni. Uzel zmeneny behem obdobi musi mit citaci kazde podoby.
-    """
     errors = []
-    cited_nodes = cited_forms(quotes, nodes, act, versions)
-    if not cited_nodes:
-        return [f"{act}: zadna citace ze zneni ucinneho v obdobi"]
-    for path, forms in sorted(cited_nodes.items()):
-        cited = ", ".join(sorted(set().union(*forms.values())))
+    for path, group in sorted(citations.items()):
+        witnesses = [(q, nodes(q["source"]).get(q["path"])) for q in group]
+        supported = set()
+        expected = set()
         for version in versions:
-            if nodes(f"{act}_{version}").get(path) not in forms:
-                errors.append(f"{act} {path}: podobu ze zneni {version} zadna citace necerpa (citovano {cited})")
-    return errors
+            applicable = [(q, text) for q, text in witnesses if not q.get("since") or q["since"] <= version]
+            if not applicable:
+                continue
+            actual = legal_texts(version).get(path)
+            expected.update((name, q.get("kind")) for q, _ in applicable for name in q["ids"])
+            matches = [q for q, text in applicable if actual is not None and actual == text]
+            if not matches:
+                errors.append(f"{act} {path}: podobu ze zneni {version} zadna citace necerpa")
+            supported.update((name, q.get("kind")) for q in matches for name in q["ids"])
+            for q in matches:
+                if q.get("kind") == "rule":
+                    rules.update(q["ids"])
+                    if constants:
+                        evidenced.update(name for name in q["ids"] if name in numeric and
+                                         stated_values(q["text"]) == {constants[name]})
+        if year is not None:
+            for name, kind in sorted(expected - supported):
+                errors.append(f"{name}: {act} {path} nema v roce {year} citaci druhu {kind}")
+    for name in sorted((rules & numeric) - evidenced):
+        errors.append(f"{name}: {act} nema v roce {year} citaci castky {constants[name]}")
+    return errors, rules
 
 
 def main():
@@ -108,13 +149,35 @@ def main():
             errors.append(f"{q['ids']}: {q['source']} {q['path']} — {q['text']}")
     errors += value_errors(entries, values)
     batch = manifest()
-    period = batch["period"]
-    in_force = {}
-    for law in period["acts"]:
-        dates = [entry["effective"] for entry in batch["versions"] if version_key(entry)[0] == law]
-        act = law.replace("/", "-")
-        in_force[act] = period_versions(dates, period)
-        errors += period_errors(entries, nodes, act, in_force[act])
+    periods = batch["periods"]
+    if {str(y) for y in data["periods"]} != set(periods):
+        errors.append("Roky modelu a manifestu se lisi")
+    by_act = defaultdict(dict)
+    for year, period in periods.items():
+        if period["from"] != f"{year}-01-01" or period["through"] != f"{year}-12-31" or not period["acts"]:
+            errors.append(f"Neuplne rocni obdobi {year}")
+        for law in period["acts"]:
+            dates = [e["effective"] for e in batch["versions"] if version_key(e)[0] == law]
+            by_act[law.replace("/", "-")][int(year)] = period_versions(dates, period)
+    constants = {name: Fraction(group[0]["amount"]) for name, group in values.items()
+                 if len(group) == 1 and group[0]["year"] is None}
+    annual_rules = defaultdict(set)
+    for act, years in by_act.items():
+        versions = set().union(*years.values())
+        for year, active in years.items():
+            problems, rules = check_period(entries, nodes, act, active, versions, year, constants)
+            errors += [f"{year}: {error}" for error in problems]
+            annual_rules[year].update(rules)
+    for year in data["periods"]:
+        for name in sorted(set(data["annualTheorems"]) - annual_rules[year]):
+            errors.append(f"{name}: veta pro vsechna obdobi nema oporu pravidla v roce {year}")
+    for q in entries:
+        years = by_act.get(q["source"].partition("_")[0], {})
+        if years and q["year"] in data["periods"] and q["year"] not in years:
+            errors.append(f"{q['source']}: predpis neni v manifestu pro rok {q['year']}")
+        if q.get("since"):
+            if not any(q["since"] in dates for dates in years.values()) or q["since"] > q["source"].partition("_")[2]:
+                errors.append(f"{q['source']} {q['path']}: nedolozeny zacatek ucinnosti {q['since']}")
     if errors:
         raise SystemExit("\n".join(errors))
     declarations = {name for q in entries for name in q["ids"]}
@@ -122,11 +185,10 @@ def main():
     amounts = sum(len(numbers) for numbers in values.values())
     print(f"Overeno {len(entries)} citaci pro {len(declarations)} deklaraci: {kinds[0]} opor pravidel, "
           f"{kinds[1]} podminek vstupu, {kinds[2]} mimo model. Overeno {amounts} ciselnych hodnot.")
-    for act, versions in in_force.items():
-        forms = cited_forms(entries, nodes, act, versions)
-        changed = sum(len(texts) > 1 for texts in forms.values())
-        note = f", az na {changed} citovane v kazde podobe" if changed else ""
-        print(f"Citovane uzly {act} ({len(forms)}) jsou shodne ve znenich obdobi: {', '.join(versions)}{note}.")
+    for year, period in periods.items():
+        count = sum(len(years.get(int(year), [])) for years in by_act.values())
+        print(f"Overeno obdobi {year}: {len(period['acts'])} predpisu, {count} ucinnych zneni.")
+
 
 
 if __name__ == "__main__":

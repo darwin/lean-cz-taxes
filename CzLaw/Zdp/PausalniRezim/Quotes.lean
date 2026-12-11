@@ -34,7 +34,7 @@ def quotes : List Quote := [
     "nepřesáhly 1 000 000 Kč"⟩,
   ⟨.rule, [``surchargeAmount, ``monthlyByYear], "sb-1992-586_2027-01-01", "norma/cast_4/hlava_3/par_38lk/odst_8",
     "Přirážka činí 1 400 Kč."⟩,
-  ⟨.rule, [``ordinaryAfterFlat, ``settleAfterFlat], "sb-1992-586_2026-08-01", "norma/cast_4/hlava_1/par_38g/odst_7",
+  ⟨.ruleFor 2026, [``ordinaryAfterFlat, ``settleAfterFlat], "sb-1992-586_2026-08-01", "norma/cast_4/hlava_1/par_38g/odst_7",
     "Daňové přiznání je povinen podat poplatník, který byl alespoň část zdaňovacího období poplatníkem v paušálním režimu a jehož daň za toto zdaňovací období není rovna paušální dani."⟩,
   ⟨.rule, [``PaidAdvances.balances], "sb-1992-586_2026-08-01", "norma/cast_3/par_38a/odst_1",
     "se zaplacené zálohy na daň, splatné v jeho průběhu, započítávají na úhradu skutečné výše daně"⟩,

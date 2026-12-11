@@ -53,7 +53,7 @@ def StartHistory.reducedMinimum (h : StartHistory) (p : Params) : Bool :=
 
 /-- § 14 odst. 9: zprosteni zaloh v roce zahajeni a nasledujicim roce po petilete prestavce. -/
 def StartHistory.advanceExempt (h : StartHistory) (p : Params) (flat : Bool) : Bool :=
-  !flat && h.startYear ≤ p.year && p.year ≤ h.startYear + 1 && h.previousYear.all (fun y => y + 5 < h.startYear)
+  !flat && 2025 ≤ h.startYear && h.startYear ≤ p.year && p.year ≤ h.startYear + 1 && h.previousYear.all (fun y => y + 5 < h.startYear)
 
 /-- § 14 odst. 5 veta treti: pri vedlejsi cinnosti 11 % prumerne mzdy. -/
 def secondaryMinimumPct : Nat := 11
@@ -192,7 +192,7 @@ mesice pred ucinnosti zakona se stanovi podle dosavadniho zneni. -/
 def advanceMinimumBase (p : Params) (a : Activity) (month : Nat) : Int :=
   match a with
   | .main =>
-    if month < amendmentMonth then mainMinimumBaseBeforeAmendment p
+    if p == .tax2026 && month < amendmentMonth then mainMinimumBaseBeforeAmendment p
     else monthlyMinimumBase p .main
   | .secondary => monthlyMinimumBase p .secondary
 
@@ -214,7 +214,7 @@ noveho zneni. -/
 -- MODEL: jen pro OSVC s hlavni cinnosti, ktera by i podle noveho zneni platila minimalni zalohu.
 -- Zalohu podle § 14 odst. 2 mezi obema minimy model nepocita.
 def refundOnRequest (p : Params) (month : Nat) : Int :=
-  if month < amendmentMonth then minimumAdvance p .main month - advanceFor (monthlyMinimumBase p .main)
+  if p == .tax2026 && month < amendmentMonth then minimumAdvance p .main month - advanceFor (monthlyMinimumBase p .main)
   else 0
 
 /-- § 14 odst. 11 a 12: doplatek (kladny) nebo preplatek (zaporny) po vyporadani rocniho pojistneho
@@ -263,7 +263,8 @@ def flatPremium (p : Params) (b : Band) (months : Nat) : Int :=
 zalohu podle noveho zneni, ktere pro poplatniky v pausalnim rezimu plati od 1. 1. 2026, o tento
 rozdil. -/
 def flatAdvanceOverpaid (p : Params) : Int :=
-  advanceFor (firstBandMonthlyBase (mainMinimumBaseBeforeAmendment p)) - flatAdvance p .first
+  let minimum := if p == .tax2026 then mainMinimumBaseBeforeAmendment p else monthlyMinimumBase p .main
+  advanceFor (firstBandMonthlyBase minimum) - flatAdvance p .first
 
 /-- Pri zmene druhu cinnosti se prijem pro ucast (§ 10 odst. 2) a danove zaklady pro pojistne
 (§ 5b odst. 1 a 2) mohou delit v jinem pomeru. -/

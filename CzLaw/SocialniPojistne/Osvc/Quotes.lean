@@ -16,6 +16,12 @@ zakladu, zalohy za mesice pred zmenou ze zakladu dosavadniho. Druhy citaci popis
 namespace CzLaw.SocialniPojistne.Osvc
 
 def quotes : List Quote := [
+  ⟨.ruleFor 2025, [``mainMinimumPct, ``monthlyMinimumBase, ``advanceMinimumBase, ``flatMonthlyBase], "sb-1992-589_2025-01-01", "norma/par_14/odst_5",
+    "35 % průměrné mzdy v roce 2025"⟩,
+  ⟨.rule, [``StartHistory.advanceExempt], "sb-2024-436_2025-01-01", "novela/cl_3/frag_457495629",
+    "Tento zákon nabývá účinnosti dnem 1. ledna 2025."⟩,
+  ⟨.rule, [``StartHistory.advanceExempt], "sb-2024-436_2025-01-01", "novela/cl_2/frag_457495623",
+    "která zahájila samostatnou výdělečnou činnost v období přede dnem nabytí účinnosti tohoto zákona"⟩,
   ⟨.input, [``retirementBase], "sb-1992-589_2026-11-01", "norma/par_14/odst_1",
     "která dosáhla důchodového věku a má nárok na výplatu starobního důchodu v plné výši"⟩,
   ⟨.rule, [``retirementDiscount], "sb-1992-589_2026-11-01", "norma/par_14bb/odst_1",

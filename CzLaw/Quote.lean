@@ -16,16 +16,23 @@ namespace CzLaw
 initialize lawRule : Lean.TagAttribute ← Lean.registerTagAttribute `law_rule "vyzaduje citaci predpisu"
 
 /-- Vztah citace k deklaracim, u kterych stoji. -/
-inductive QuoteKind where
-  /-- Opora pravidla: ustanoveni, ktere deklarace provadi nebo z nej bere hodnotu. -/
-  | rule
-  /-- Castka pouzita v danem roce; datum ucinnosti predpisu nese zdroj citace. -/
-  | ruleFor (year : Nat)
-  /-- Podminka vstupu: vymezeni, jehoz splneni model nepocita a prebira ze vstupu. -/
-  | input
-  /-- Mimo model: vyluka, nahrazene obecne pravidlo nebo novela ucinna az po obdobi. -/
-  | excluded
+inductive QuoteRole where
+  | rule | input | excluded
   deriving Lean.ToJson, Inhabited, BEq
+
+/-- Rok pouziti a pripadny pocatek ucinnosti pravidla. Zdroj nese datum citovaneho zneni. -/
+structure QuoteKind where
+  role : QuoteRole
+  year : Option Nat := none
+  since : Option String := none
+  deriving Inhabited, BEq
+
+def QuoteKind.rule : QuoteKind := { role := .rule }
+def QuoteKind.input : QuoteKind := { role := .input }
+def QuoteKind.excluded : QuoteKind := { role := .excluded }
+def QuoteKind.inYear (year : Nat) (role : QuoteRole) : QuoteKind := { role, year := some year }
+def QuoteKind.ruleFor (year : Nat) : QuoteKind := .inYear year .rule
+def QuoteKind.effectiveFrom (date : String) (role : QuoteRole) : QuoteKind := { role, since := some date }
 
 structure Quote where
   /-- Co citace o deklaracich doklada. -/
@@ -40,16 +47,13 @@ structure Quote where
   text : String
   deriving Inhabited
 
-def QuoteKind.isRule : QuoteKind → Bool
-  | .rule | .ruleFor _ => true
-  | _ => false
+def QuoteKind.isRule (k : QuoteKind) : Bool := k.role == .rule
 
 instance : Lean.ToJson Quote where
   toJson q := Lean.Json.mkObj [
     ("ids", Lean.toJson q.ids), ("path", Lean.toJson q.path), ("source", Lean.toJson q.source),
-    ("text", Lean.toJson q.text), ("kind", match q.kind with
-      | .ruleFor _ => "rule" | k => Lean.toJson k),
-    ("year", Lean.toJson (match q.kind with | .ruleFor y => some y | _ => none))]
+    ("text", Lean.toJson q.text), ("kind", Lean.toJson q.kind.role),
+    ("year", Lean.toJson q.kind.year), ("since", Lean.toJson q.kind.since)]
 
 /-- Rok pouziti hodnoty, i kdyz jej stanovuje predpis vyhlaseny o rok drive. -/
 class LawPeriod (α : Type) where

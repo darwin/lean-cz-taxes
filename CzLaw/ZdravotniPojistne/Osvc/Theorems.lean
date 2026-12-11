@@ -23,8 +23,7 @@ theorem averageWage_eq (p : Params) : averageWage p = p.averageWage := rfl
 /-! ## Minimalni vymerovaci zaklad podle mesicu -/
 
 private theorem annualMinimumBase_nonneg (p : Params) : 0 ≤ annualMinimumBase p := by
-  cases p
-  decide +kernel
+  cases p <;> decide +kernel
 
 /-- § 3a odst. 4: pomerna cast odpovida 50 % prumerne mzdy za kazdy mesic s minimem. Stejne pocita
 radek 9 prehledu pro zdravotni pojistovnu. -/

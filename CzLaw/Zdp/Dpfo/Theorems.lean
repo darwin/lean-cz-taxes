@@ -13,7 +13,7 @@ namespace CzLaw.Zdp.Dpfo
 /-! ## § 16 — sazba -/
 
 /-- Dan § 16 je neklesajici v zakladu dane. -/
-theorem tax16_mono (p : Params) {b b' : Int} (h : b ≤ b') :
+@[law_rule] theorem tax16_mono (p : Params) {b b' : Int} (h : b ≤ b') :
     tax16 p b ≤ tax16 p b' := by
   simp only [tax16, DanovyRad.Rounding.roundUpFromHalere, rateThreshold, rateThresholdMultiple, rateBasic, rateHigh, pos]
   omega
@@ -242,9 +242,8 @@ theorem deductions_bounds (p : Params) (t : Taxpayer) :
   have hi := Rat.intCast_nonneg.mpr (interest_nonneg t.deductions)
   have hg := Rat.intCast_nonneg.mpr (pos_nonneg t.deductions.gifts)
   have hr := Rat.intCast_nonneg.mpr (show 0 ≤ min (pos t.deductions.retirement) 48000 by unfold pos; omega)
-  cases p
-  simp only [deductions, giftDeduction, Params.giftMaxPct, percent, retirementCap]
-  split <;> grind
+  cases p <;> simp only [deductions, giftDeduction, Params.giftMaxPct, percent, retirementCap] <;>
+    split <;> grind
 
 /-- § 35c odst. 3 a 4: narok vznika prave pri splneni obou dolnich mezi. -/
 theorem positive_bonus_iff (p : Params) (t : Taxpayer) :

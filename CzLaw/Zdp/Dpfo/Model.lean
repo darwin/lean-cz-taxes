@@ -97,6 +97,13 @@ structure Transfers where
   excludedCost : Rat := 0
   deriving Repr
 
+/-- Oddelene castky po hodnotovem a casovem testu, pred uplatnenim rocniho stropu § 4 odst. 3. -/
+structure HoldingGroup where
+  ordinary : Transfers := {}
+  heldProceeds : Rat := 0
+  heldCost : Rat := 0
+  deriving Repr
+
 /-- Ostatni prijmy § 10 (vybrane druhy). -/
 structure Other where
   securities : Transfers := {}
@@ -299,7 +306,7 @@ def baseAfterLoss (t : Taxpayer) (p : Params := p2026) : Rat :=
 
 /-! ## Nezdanitelne casti zakladu dane § 15 -/
 
-/-- § 15 odst. 1: dary jen nad 2 % zakladu dane nebo od 1 000 Kc, v roce 2026 nejvyse 30 % (§ 1 zakona c. 128/2022 Sb.). -/
+/-- § 15 odst. 1: dary jen nad 2 % zakladu dane nebo od 1 000 Kc, v letech 2025 a 2026 nejvyse 30 % (§ 1 zakona c. 128/2022 Sb.). -/
 -- MODEL: prijemce, ucel, oceneni a podil na daru jiz byly overeny.
 -- MODEL: procentni strop ponechavame presny az do zaokrouhleni snizeneho zakladu (§ 16 odst. 2),
 -- radek 46 priznani prebira cele Kc zadane poplatnikem (doc/otazky.md, otazka 9).

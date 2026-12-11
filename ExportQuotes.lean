@@ -1,7 +1,21 @@
 import CzLaw
 
+open Lean Elab Term in
+/-- Vety law_rule, ktere jsou kvantifikovane pres rocni obdobi a potrebuji oporu v kazdem roce. -/
+elab "annual_theorems%" : term => do
+  let env ← getEnv
+  let mut names := []
+  for (name, info) in env.constants.toList do
+    if !CzLaw.lawRule.hasTag env name then continue
+    let Lean.ConstantInfo.thmInfo thm := info | continue
+    let .forallE _ (.const ``CzLaw.Zdp.Dpfo.Params _) _ _ := thm.type | continue
+    names := name.toString :: names
+  return toExpr names.mergeSort
+
 open Lean in
 def main : IO Unit :=
   IO.println (Json.mkObj [
+    ("annualTheorems", toJson (annual_theorems% : List String)),
+    ("periods", toJson (CzLaw.Zdp.Dpfo.Params.all.map (·.year))),
     ("quotes", toJson CzLaw.allQuotes),
     ("values", Json.mkObj (CzLaw.lawValues.map fun (name, values) => (name, toJson values)))]).compress

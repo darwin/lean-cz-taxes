@@ -4,8 +4,12 @@
 from fractions import Fraction
 import unittest
 
-from check_quotes import period_errors, stated_values, value_errors as check_values
+from check_quotes import check_period, stated_values, value_errors as check_values
 from source_batch import period_versions
+
+
+def period_errors(*args):
+    return check_period(*args)[0]
 
 
 def value_errors(quotes, constants):
@@ -103,6 +107,43 @@ class StatedValuesTests(unittest.TestCase):
         self.assertEqual(len(errors(("act_2026-01-01", "b"))), 2)
         self.assertEqual(len(errors(("act_2026-01-01", "b"), ("act_2020-01-01", "b"))), 2)
         self.assertTrue(errors(("act_2020-01-01", "b")))
+
+    def test_shared_rule_in_each_year(self):
+        old = "norma/par_16/odst_1"
+        new = "norma/hlava_2/par_16/odst_1"
+        source = {"act_2025-01-01": {old: "prvni zneni"}, "act_2026-01-01": {new: "prvni zneni"}}
+        theorem = {"ids": ["tax16_mono"], "kind": "rule", "source": "act_2026-01-01", "path": new}
+        years = ["2025-01-01", "2026-01-01"]
+        def errors(*quotes):
+            return period_errors(quotes, source.__getitem__, "act", years[:1], years, 2025)
+        self.assertEqual(check_period([theorem], source.__getitem__, "act", years[:1], years, 2025), ([], {"tax16_mono"}))
+        self.assertNotIn("tax16_mono", check_period([dict(theorem, year=2026)], source.__getitem__, "act", years[:1], years, 2025)[1])
+        source["act_2025-01-01"][old] = "starsi zneni"
+        self.assertTrue(errors(theorem))
+        prior = dict(theorem, source="act_2025-01-01", path=old, year=2025)
+        self.assertEqual(errors(theorem, prior), [])
+        self.assertTrue(errors(theorem, dict(prior, ids=["jina_veta"])))
+        self.assertTrue(errors(theorem, dict(prior, kind="input")))
+        self.assertTrue(errors(theorem, dict(prior, year=2026)))
+
+    def test_common_amount_needs_evidence_in_both_years(self):
+        dates = ["2025-01-01", "2026-01-01"]
+        source = {"act_2025-01-01": {"a": "puvodni strop 100 Kč"}, "act_2026-01-01": {"a": "novy strop 100 Kč"}}
+        current = {"ids": ["cap"], "kind": "rule", "source": "act_2026-01-01", "path": "a", "text": "100 Kč"}
+        prior = dict(current, source="act_2025-01-01", year=2025)
+        def errors(q):
+            return period_errors([current, q], source.__getitem__, "act", dates[:1], dates, 2025, {"cap": 100})
+        self.assertEqual(errors(prior), [])
+        self.assertTrue(errors(dict(prior, text="puvodni strop")))
+
+    def test_provision_introduced_during_period(self):
+        dates = ["2025-01-01", "2025-02-15", "2026-01-01"]
+        source = {"act_" + d: ({"pravidlo": "stejne"} if i else {}) for i, d in enumerate(dates)}
+        quote = {"ids": ["transfer"], "kind": "rule", "source": "act_2026-01-01", "path": "pravidlo"}
+        def errors(q):
+            return period_errors([q], source.__getitem__, "act", dates[:2], dates, 2025)
+        self.assertTrue(errors(quote))
+        self.assertEqual(errors(dict(quote, since=dates[1])), [])
 
 
 if __name__ == "__main__":

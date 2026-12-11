@@ -12,7 +12,7 @@ c. 90/2026 Sb. a synteticke varianty z `examples/`.
 
 namespace CzLaw.SocialniPojistne.Osvc
 
-open CzLaw.Zdp.Dpfo (Params Taxpayer SelfEmployed p2026 partial7 cashAfterPremiums
+open CzLaw.Zdp.Dpfo (Params Taxpayer SelfEmployed p2025 p2026 partial7 cashAfterPremiums
   partial7_flat_le_actual_iff)
 open CzLaw.ZdravotniPojistne.Osvc (tradeFlat tradeActual)
 
@@ -22,12 +22,10 @@ private theorem monthlyMinimumBase_nonneg (p : Params) (a : Activity) : 0 ≤ mo
   cases p <;> cases a <;> decide +kernel
 
 private theorem maximumBase_nonneg (p : Params) : 0 ≤ maximumBase p := by
-  cases p
-  decide +kernel
+  cases p <;> decide +kernel
 
 private theorem decisiveTwelfth_nonneg (p : Params) : 0 ≤ decisiveTwelfth p := by
-  cases p
-  decide +kernel
+  cases p <;> decide +kernel
 
 theorem minimumBase_nonneg (p : Params) (a : Activity) (m : Nat) : 0 ≤ minimumBase p a m :=
   Int.mul_nonneg (Int.natCast_nonneg _) (monthlyMinimumBase_nonneg p a)
@@ -426,6 +424,12 @@ theorem premium_maximum_2026 :
   have lower := premiumFor_mono p2026 .main m h
   have := upper .main m b
   omega
+
+/-- § 14 odst. 5: minimum hlavni cinnosti v roce 2025 plati i pred cervencem. -/
+theorem main_advances_2025 (month : Nat) :
+    minimumAdvance p2025 .main month = 4759 ∧ refundOnRequest p2025 month = 0 := by
+  simp [minimumAdvance, advanceMinimumBase, refundOnRequest, p2025]
+  decide +kernel
 
 /-! ## Rok 2026: zalohy a vyporadani -/
 

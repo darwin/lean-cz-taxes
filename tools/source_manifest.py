@@ -103,21 +103,21 @@ def build(bulk, raw, target, batch):
         raise ValueError(f"Metadata nepotvrdila ucinnost: {metadata}")
     counts = {key: v["fragments"] for key, v in versions.items()}
     extract(bulk, raw, {act for act, _ in versions}, set(versions), counts, batch["bonusHistory"])
-    period = batch["period"]
     catalogue = json.loads((raw / "versions.json").read_text(encoding="utf-8"))
-    for act in period["acts"]:
-        dates = {e["version"] for e in catalogue if e["act"] == act}
-        original = versions.get((act, "0000-00-00"))
-        if original and "0000-00-00" in dates:
-            dates.remove("0000-00-00")
-            dates.add(original["effective"])
-        in_force = period_versions(dates, period)
-        if not in_force:
-            raise ValueError(f"{act}: v katalogu chybi zneni ucinne v obdobi")
-        attached = {entry["effective"] for (law, _), entry in versions.items() if law == act}
-        missing = sorted(set(in_force) - attached)
-        if missing:
-            raise ValueError(f"Manifest neuvadi zneni {act} ucinna v obdobi: {missing}")
+    for period in batch["periods"].values():
+        for act in period["acts"]:
+            dates = {e["version"] for e in catalogue if e["act"] == act}
+            original = versions.get((act, "0000-00-00"))
+            if original and "0000-00-00" in dates:
+                dates.remove("0000-00-00")
+                dates.add(original["effective"])
+            in_force = period_versions(dates, period)
+            if not in_force:
+                raise ValueError(f"{act}: v katalogu chybi zneni ucinne v obdobi")
+            attached = {entry["effective"] for (law, _), entry in versions.items() if law == act}
+            missing = sorted(set(in_force) - attached)
+            if missing:
+                raise ValueError(f"Manifest neuvadi zneni {act} ucinna v obdobi: {missing}")
     with output_directory(target) as stage:
         write_history(raw, stage, batch["bonusHistory"])
         for (act, date), entry in versions.items():

@@ -60,8 +60,11 @@ class CommandLineTests(unittest.TestCase):
         self.input.write_text(text, encoding=encoding)
         return invoke(DPFO, self.input)
 
-    def table(self, *variants):
-        return self.rows(self.calculate({"varianty": variants}), len(variants))
+    def table(self, *variants, year=None):
+        data = {"varianty": variants}
+        if year is not None:
+            data["rok"] = year
+        return self.rows(self.calculate(data), len(variants))
 
     def rows(self, result, columns):
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -787,7 +790,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertLessEqual(set(values), set(known))
         self.assertLessEqual(case["zadano"].items(), values.items())
         self.assertLessEqual(set(model), compared)
-        result = self.calculate({"varianty": [case["varianta"]]})
+        result = self.calculate({"rok": case["obdobiModelu"], "varianty": [case["varianta"]]})
         rows = self.rows(result, 1)
         self.assertIn(f"za rok {case['obdobiModelu']} ", result.stdout.splitlines()[0])
         for row in sorted(compared):
@@ -893,6 +896,99 @@ class CommandLineTests(unittest.TestCase):
         later = ("2026-10-31", 600000)
         self.assertEqual(vat(False, later, (day, 2000001)), "Platcovstvi DPH: 2026-11-01")
         self.assertEqual(vat(True, later, (day, 2000001)), "Platcovstvi DPH: 2026-09-11")
+
+    def test_published_2025_tax_and_premiums(self):
+        # VETUNI: veterinar s hlavni cinnosti. ACCA TX-CZE, prosinec 2025, priklad 2.
+        vet = {"osvc": {"jine": 860000, "vydaje": "skutecne", "skutecneVydaje": 250000},
+               "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniZalohy": {
+                   "dosavadniZaloha": 3143, "zaplaceno": 31524}}}
+        family = {"zamestnani": 1200000, "osobni": {"deti": [True], "manzelSDitetemDo3": False}}
+        rows = self.table(vet, family, year=2025)
+        self.assertEqual(rows["predepsana dan § 38b"][0], "60 660")
+        self.assertEqual(rows["zdravotni: pojistne OSVC § 2"][0], "41 175")
+        self.assertEqual(rows["zdravotni: doplatek/preplatek"][0], "9 651")
+        self.assertEqual(rows["duchodove: pojistne OSVC § 7/1"][0], "97 966")
+        self.assertEqual(rows["uplatnene slevy § 35ba"][1], "30 840")
+        self.assertEqual(rows["narok na zvyhodneni § 35c"][1], "30 408")
+        self.assertEqual(amount(rows["dan § 16"][1]) - amount(rows["dan poplatnika § 16ab"][1]), 61248)
+
+    def test_cssz_published_2025_thresholds(self):
+        # Dvanact zverejnenych rozhodnych castek, od jednoho po dvanact mesicu.
+        thresholds = [9304, 18616, 27928, 37240, 46552, 55864, 65176, 74488, 83800, 93112, 102424, 111736]
+        for months, limit in enumerate(thresholds, 1):
+            with self.subTest(months=months):
+                variants = [{"osvc": {"zivnost": n, "vydaje": "skutecne", "skutecneVydaje": 0},
+                             "pojistne": {"duchodoveVedlejsiMesicu": months}} for n in (limit - 1, limit, limit + 1)]
+                rows = self.table(*variants, year=2025)
+                self.assertEqual(list(map(amount, rows["duchodove: rozhodna castka § 10"])), [limit] * 3)
+                self.assertEqual(rows["duchodove: ucast na pojisteni § 10"], ["ne", "ano", "ano"])
+
+    def test_2025_transfer_dates_and_shared_cap(self):
+        def sale(day, amount, cost=0, held=False):
+            return {"prevod": day, "prijmy": amount, "naklady": cost, "casovyTest": held}
+        # Priklad KV KDP z 29. 4. 2026 a hranice ucinnosti dne 15. 2. 2025.
+        dated = [{"ostatni": {"kryptoPrevody": [sale("2025-01-20", 50000), sale("2025-04-04", n)]}}
+                 for n in (30000, 80000)]
+        dated.append({"ostatni": {"kryptoPrevody": [sale("2025-02-14", 50000, 1000, True),
+                                                    sale("2025-02-15", 80000, 5000, True)]}})
+        self.assertEqual(self.table(*dated, year=2025)["dilci zaklad § 10"], ["50 000", "50 000", "49 000"])
+        def mixed(year, valuation=None, shares=30000000):
+            share = {"nabyti": "2021-01-01", "prevod": f"{year}-07-01", "trzba": shares, "porizovaciCena": 5000000}
+            if valuation is not None:
+                share["trzniHodnota2024"] = valuation
+            return {"ostatni": {"akcie": [share], "kryptoPrevody": [sale(f"{year}-08-01", 20000000, 4000000, True)]}}
+        aggregate = {"ostatni": {"cpUhrn": 30000000, "cpNakladyCasovyTest": 5000000,
+                                 "kryptoCasovyTest": [{"prijmy": 20000000, "naklady": 4000000}]}}
+        rows = self.table(mixed(2025), aggregate, mixed(2025, 8000000), mixed(2025, shares=20000000), year=2025)
+        self.assertEqual(rows["dilci zaklad § 10"], ["8 200 000", "8 200 000", "7 600 000", "0"])
+        self.assertEqual(self.table(mixed(2026), year=2026)["dilci zaklad § 10"], ["0"])
+        for bad in (mixed(2026), {"ostatni": {"kryptoUhrn": 200000, "kryptoPrijmy": 90000}},
+                    {"ostatni": {"kryptoPrevody": [], "kryptoPrijmy": 50000}}):
+            self.assertNotEqual(self.calculate({"rok": 2025, "varianty": [bad]}).returncode, 0)
+
+    def test_2025_health_advance_duties(self):
+        def plan(**fields):
+            return {"pojistne": {"zdravotniZalohy": dict(cinnost=[1], **fields)}}
+        report = {"mesic": 1, "vymerovaciZaklad": 120000, "mesicuVykonu": 12}
+        variants = [plan(stat=[1], zahajeni=True), plan(stat=[1], prehled=report),
+                    plan(zamestnaniSMinimem=[1], zamestnaniHlavniZdroj=[1]), plan(zahajeni=True),
+                    plan(jinaVyjimka=[1], prehled=report), plan(neschopnost=[1])]
+        self.assertEqual(self.table(*variants, year=2025)["zdravotni: zaloha 1"], ["0", "1 350", "0", "3 143", "1 350", "0"])
+        self.assertEqual(self.table(*variants, year=2026)["zdravotni: zaloha 1"], ["0", "0", "0", "3 306", "0", "0"])
+
+    def test_annual_dispatch(self):
+        variants = [{"dpp": [{"platce": 1, "mesic": 1, "odmeny": [n]}]} for n in (11499, 11500, 11999, 12000)]
+        self.assertEqual(self.table(*variants, year=2025)["DPP 1/1: ucast"], ["ne", "ano", "ano", "ano"])
+        self.assertEqual(self.table(*variants, year=2026)["DPP 1/1: ucast"], ["ne", "ne", "ne", "ano"])
+        obzp = {"obzp": {"trvalyPobyt": True, "zamestnani": [], "osvc": [], "stat": []}}
+        self.assertEqual(self.table(obzp, year=2025)["OBZP: rok"], ["33 696"])
+        for band, total in enumerate(["8 716", "16 745", "27 139"], 1):
+            r = invoke(DPFO, "pausalni-zaloha", "2025", str(band))
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("celkem: " + total, r.stdout)
+        self.assertEqual(self.calculate({"varianty": variants}).stdout, self.calculate({"rok": 2026, "varianty": variants}).stdout)
+        # Financni sprava: po prekroceni v dubnu a cervnu nastane platcovstvi v ruznych dnech.
+        for early, upper, day in [(False, False, "2026-01-01"), (True, False, "2025-04-16"), (False, True, "2025-06-17")]:
+            sales = [{"datum": "2025-04-15", "uplata": 2000001}]
+            if upper:
+                sales.append({"datum": "2025-06-16", "uplata": 600000})
+            self.input.write_text(json.dumps({"rok": 2025, "drivejsiPlatcovstvi": early, "plneni": sales}))
+            r = invoke(DPFO, "dph", self.input)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("Platcovstvi DPH: " + day, r.stdout)
+
+    def test_filing_starts_and_losses_in_selected_year(self):
+        failed = {"zamestnani": 1000, "pausalniRezim": {"pasmo": 1}}
+        self.assertEqual(self.table(failed, year=2025)["podat priznani § 38g"], ["ne (do limitu)"])
+        self.assertEqual(self.table(failed, year=2026)["podat priznani § 38g"], ["ano (nesplneni § 7a)"])
+        starts = [{"pojistne": {"duchodoveHlavniMesicu": 12, "zahajeniOsvc": {"rok": y}}} for y in (2024, 2025)]
+        self.assertEqual(self.table(*starts, year=2025)["duchodove: zprosteni zaloh za zahajeni § 14/9"], ["ne", "ano"])
+        loss = {"osvc": {"zivnost": 100000}, "drivejsiZtraty": [{"rok": 2020, "zustatek": 10000, "uplatnit": 10000}]}
+        self.assertEqual(self.table(loss, year=2025)["ztrata 2020: uplatneno"], ["10 000"])
+        self.assertEqual(self.table(loss, year=2026)["ztrata 2020: uplatneno"], ["0"])
+        income = {"zamestnani": 1700000}
+        self.assertEqual(self.table(income, year=2025)["dan § 16"], ["256 916"])
+        self.assertEqual(self.table(income, year=2026)["dan § 16"], ["255 000"])
 
     def test_usage_and_file_errors(self):
         self.assert_error(invoke(DPFO), 2, "pouziti")

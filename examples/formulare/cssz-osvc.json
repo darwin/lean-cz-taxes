@@ -22,8 +22,7 @@
       "popis": "V oddílu B byla zvolena jen hlavní činnost a celý rok. Na řádku 20 je syntetický základ. Dobrovolná účast, slevy a zaplacené zálohy nebyly zadány.",
       "obdobi": 2025,
       "overeno": "2026-12-09",
-      "obdobiModelu": 2026,
-      "srovnatelnost": "Podíl 55 % i sazba 29,2 % platí v obou letech. Vypočtený základ převyšuje obě roční minima.",
+      "obdobiModelu": 2025,
       "varianta": {"osvc": {"zivnost": 373953, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveHlavniMesicu": 12}},
       "zadano": {"20": 373953},
       "hodnoty": {"20": 373953, "21": 12, "22": 12, "25": 205675, "27": 205675, "28": 205675, "31": 205675, "32.1": 60058, "32.3": 60058, "34": 60058}
@@ -33,8 +32,7 @@
       "popis": "V oddílu B byla zvolena jen vedlejší činnost a celý rok. Na řádku 20 je syntetický základ. Dobrovolná účast, slevy a zaplacené zálohy nebyly zadány.",
       "obdobi": 2025,
       "overeno": "2026-12-09",
-      "obdobiModelu": 2026,
-      "srovnatelnost": "Příjem leží pod rozhodnou částkou v obou letech.",
+      "obdobiModelu": 2025,
       "varianta": {"osvc": {"zivnost": 111735, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 12}},
       "zadano": {"20": 111735},
       "hodnoty": {"20": 111735, "21": 12, "22": 12, "25": 0, "27": 0, "28": 0, "31": 0, "32.1": 0, "32.3": 0, "34": 0}
@@ -44,36 +42,30 @@
       "popis": "V oddílu B byla zvolena jen vedlejší činnost a celý rok. Na řádku 20 je syntetický základ. Dobrovolná účast, slevy a zaplacené zálohy nebyly zadány.",
       "obdobi": 2025,
       "overeno": "2026-12-09",
-      "obdobiModelu": 2026,
-      "srovnatelnost": "Rozhodná částka se podle období mění.",
+      "obdobiModelu": 2025,
       "varianta": {"osvc": {"zivnost": 111736, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 12}},
       "zadano": {"20": 111736},
-      "hodnoty": {"20": 111736, "21": 12, "22": 12, "25": 61455, "27": 61464, "28": 61464, "31": 61464, "32.1": 17948, "32.3": 17948, "34": 17948},
-      "odchylky": {"duvod": "V roce 2025 zakládá 111 736 Kč účast. V roce 2026 je tato částka pod hranicí 117 521 Kč.", "model": {"31": 0, "32.1": 0}}
+      "hodnoty": {"20": 111736, "21": 12, "22": 12, "25": 61455, "27": 61464, "28": 61464, "31": 61464, "32.1": 17948, "32.3": 17948, "34": 17948}
     },
     {
       "nazev": "Vedlejší činnost korunu pod hranicí roku 2026",
       "popis": "V oddílu B byla zvolena jen vedlejší činnost a celý rok. Na řádku 20 je syntetický základ. Dobrovolná účast, slevy a zaplacené zálohy nebyly zadány.",
       "obdobi": 2025,
       "overeno": "2026-12-09",
-      "obdobiModelu": 2026,
-      "srovnatelnost": "Stejný příjem porovnáváme proti dvěma různým rozhodným částkám.",
+      "obdobiModelu": 2025,
       "varianta": {"osvc": {"zivnost": 117520, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 12}},
       "zadano": {"20": 117520},
-      "hodnoty": {"20": 117520, "21": 12, "22": 12, "25": 64636, "27": 64636, "28": 64636, "31": 64636, "32.1": 18874, "32.3": 18874, "34": 18874},
-      "odchylky": {"duvod": "Při 117 520 Kč už pro rok 2025 účast vznikla, pro rok 2026 vzniká až od 117 521 Kč.", "model": {"31": 0, "32.1": 0}}
+      "hodnoty": {"20": 117520, "21": 12, "22": 12, "25": 64636, "27": 64636, "28": 64636, "31": 64636, "32.1": 18874, "32.3": 18874, "34": 18874}
     },
     {
       "nazev": "Vedlejší činnost přesně na hranici roku 2026",
       "popis": "V oddílu B byla zvolena jen vedlejší činnost a celý rok. Na řádku 20 je syntetický základ. Dobrovolná účast, slevy a zaplacené zálohy nebyly zadány.",
       "obdobi": 2025,
       "overeno": "2026-12-09",
-      "obdobiModelu": 2026,
-      "srovnatelnost": "V obou letech vzniká účast, liší se roční minimum.",
+      "obdobiModelu": 2025,
       "varianta": {"osvc": {"zivnost": 117521, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 12}},
       "zadano": {"20": 117521},
-      "hodnoty": {"20": 117521, "21": 12, "22": 12, "25": 64637, "27": 64637, "28": 64637, "31": 64637, "32.1": 18875, "32.3": 18875, "34": 18875},
-      "odchylky": {"duvod": "V roce 2025 rozhodl zaokrouhlený podíl 55 %. V roce 2026 se použije vyšší roční minimum 12 × 5 387 Kč.", "model": {"31": 64644, "32.1": 18877}}
+      "hodnoty": {"20": 117521, "21": 12, "22": 12, "25": 64637, "27": 64637, "28": 64637, "31": 64637, "32.1": 18875, "32.3": 18875, "34": 18875}
     }
   ]
 }
