@@ -159,6 +159,7 @@ def receipt(data, quotes):
     used, assumptions = set(), set()
     for variant in data["varianty"]:
         groups = set(variant.pop("skupiny"))
+        variant.pop("meze")
         ids = {DPFO + "p" + str(year)}
         for group in groups & RULES.keys():
             ns, names = RULES[group]

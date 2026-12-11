@@ -15,9 +15,12 @@ structure ShareSale where
   marketValue2024 : Option Rat := none
   deriving Repr
 
+/-- § 4 odst. 1 pism. u) a § 605 odst. 2: posledni den pred splnenim delky drzby. -/
+def holdingAnniversary (acquired : Std.Time.PlainDate) := acquired.addYearsClip 3
+
 /-- § 4 odst. 1 pism. u) ZDP a § 605 odst. 2 obcanskeho zakoniku: musi uplynout vice nez tri roky. -/
 -- MODEL: [shares.private] primo koupene soukrome akcie mimo obchodni majetek, bez dedictvi, premen a zamestnaneckych opci.
-def ShareSale.longHeld (s : ShareSale) : Bool := (s.acquired.addYearsClip 3).toEpochDay.val < s.transferred.toEpochDay.val
+def ShareSale.longHeld (s : ShareSale) : Bool := (holdingAnniversary s.acquired).toEpochDay.val < s.transferred.toEpochDay.val
 
 /-- § 4 odst. 1 pism. t) a u), § 10 odst. 5 a 9: hodnotovy test bere vsechny trzby.
 U dlouhodobe drzenych akcii lze za rok 2025 zvolit oceneni podle § 10 odst. 9. -/

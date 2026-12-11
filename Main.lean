@@ -923,10 +923,25 @@ def Assessment.groups (r : Assessment) (p : Params) : List String := Id.run do
     ("premium-flow", ordinary && v.flow.isSome && (r.health.isSome || r.pension.isSome || v.obzp.isSome))]
   return (defaults.filter Prod.snd).map Prod.fst
 
+/-- Hranice pro porovnani sousednich vstupu; pravidlo delky drzby i rocni limity poskytuje model. -/
+def Assessment.limits (r : Assessment) : Json := Id.run do
+  let shares := (r.variant.input.getObjVal? "ostatni" >>= (·.getObjVal? "akcie") >>= Json.getArr?).toOption.getD #[]
+  let days := shares.filterMap fun sale => do
+    let text ← (sale.getObjVal? "nabyti" >>= Json.getStr?).toOption
+    let date ← (Std.Time.PlainDate.fromLeanDateString text).toOption
+    return toString (holdingAnniversary date)
+  return Json.mkObj [("cennePapiry", toJson securitiesExemptLimit), ("krypto", toJson cryptoExemptLimit),
+    ("prilezitostne", toJson otherIncomeExemptLimit), ("vyrociAkcii", toJson days),
+    ("hledatUcast", toJson (r.pension.any fun (y, _) => match y with
+      | .single .secondary m | .mixed _ m => m.forParticipation > 0
+      | _ => false)),
+    ("vedlejsiUcast", toJson (r.pension.bind fun (_, v) => v.decisiveAmount.map fun _ =>
+      (v.mixed.map (·.secondaryInsured)).getD v.participates))]
+
 def assessmentData (p : Params) (vs : List Assessment) : Json :=
   Json.mkObj [("rok", toJson p.year), ("varianty", toJson (vs.map fun r =>
     let (keys, columns) := tableColumns p [r]
-    Json.mkObj [("nazev", toJson r.variant.name), ("castky", r.amounts), ("skupiny", toJson (r.groups p)),
+    Json.mkObj [("nazev", toJson r.variant.name), ("castky", r.amounts), ("skupiny", toJson (r.groups p)), ("meze", r.limits),
       ("radky", Json.mkObj ((keys.drop 1).zip (((columns.headD []).drop 1).map toJson)))]))]
 
 def variantKeys : List String := ["nazev", "tok", "zamestnani", "vybranoSrazkou", "osvc", "kapital", "najem", "ostatni", "odpocty", "osobni", "pojistne", "pausalniRezim", "platbyDane", "mzdyPoMesicich", "dpp", "zahrnoutSrazkuDpp", "priznani", "drivejsiZtraty", "obzp"]
@@ -1031,7 +1046,9 @@ def vatCommand (data : Json) : Except String String := do
   return s!"Obrat za rok {year}: {fmtAmount r.turnover} Kc\nPlatcovstvi DPH: {day}"
 
 def readJsonFile (path : String) : IO (Except String Json) := do
-  let input ← (IO.FS.readFile path).toBaseIO
+  let read : IO String := do
+    if path == "-" then (← IO.getStdin).readToEnd else IO.FS.readFile path
+  let input ← read.toBaseIO
   -- Uvodni znacka BOM z editoru neni soucasti JSON, RFC 8259 ji dovoluje ignorovat.
   let text := input.map fun s => if s.startsWith "\uFEFF" then (s.drop 1).toString else s
   return (text.mapError (fun e => s!"nelze precist soubor {path}: {e}")) >>= Json.parse

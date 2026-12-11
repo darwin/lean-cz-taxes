@@ -127,6 +127,27 @@ class CommandLineTests(unittest.TestCase):
             self.assertTrue(any(f"/{year}-" in q["eli"] and "§ 16" in q["ustanoveni"]
                                 and q["druh"] == "rule" for q in citations))
 
+    def test_sensitivity_cliffs_and_classification(self):
+        def report(args, path=EXAMPLES / "varianty.json"):
+            res = invoke(sys.executable, ROOT / "tools/sensitivity.py", path, *args)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            return json.loads(res.stdout)["varianty"][0]
+        shares = report(["--varianta", "7", "--pole", "ostatni.cpPrijmy"])["hranice"][0]
+        self.assertEqual((shares["pred"], shares["po"]), (100000, 100001))
+        self.assertEqual(shares["vysledky"][0]["rozdil"]["tokPoOdvodech"], -7499)
+        social = report(["--varianta", "5", "--pole", "osvc.zivnost"])["hranice"][0]
+        self.assertEqual((social["pred"]-100000, social["po"]-100000), (117520, 117521))
+        self.assertEqual(social["vysledky"][0]["rozdil"]["duchodove"], 18877)
+        self.input.write_text(json.dumps({"varianty": [{"zamestnani": 600000, "kapital": {"ostatni": 50000},
+            "ostatni": {"akcie": [{"nabyti": "2023-02-28", "prevod": "2026-03-01", "trzba": 150000, "porizovaciCena": 50000}]},
+            "osobni": {"manzelSDitetemDo3": True}}]}))
+        opts = ["--pole", "ostatni.akcie[0].prevod", "--presun", "kapital.ostatni", "ostatni.prilezitostne",
+                "--podminka", "osobni.manzelSDitetemDo3"]
+        case = report(opts, self.input)
+        self.assertEqual((case["hranice"][0]["pred"], case["hranice"][0]["po"]), ("2026-02-28", "2026-03-01"))
+        self.assertEqual(case["hranice"][0]["vysledky"][0]["rozdil"]["danPoBonusu"], -15000)
+        self.assertEqual(case["zmeny"][-1]["vysledky"][0]["rozdil"]["danPoBonusu"], -7500)
+
     def test_deductions_and_cash(self):
         rows = self.table(
             {"zamestnani": 1000000, "odpocty": {"dary": 300000}},
