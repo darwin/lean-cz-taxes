@@ -21,12 +21,21 @@ PENSION = "CzLaw.SocialniPojistne.Osvc."
 RULES = {
     "annual": (DPFO, "filingReason"),
     "ordinary-filing": (DPFO, "filingIncomeLimit employeeOtherLimit"),
-    "ordinary": (DPFO, "compute partial6 partial7 partial8 partial9 partial10 unusedLoss taxBase baseAfterLoss deductions reducedBase tax16 rateBasic rateHigh rateThreshold rateThresholdMultiple Params.averageWage Params.assessmentBase Params.conversionCoefficient credits35ba creditTaxpayer childBenefit Result.annualBonus Result.taxComputed Result.taxDue assessedTax taxableIncome unassessedTaxLimit unassessedIncomeLimit"),
+    "ordinary": (DPFO, "compute partial6 partial7 partial8 partial9 partial10 unusedLoss taxBase baseAfterLoss deductions reducedBase tax16 rateBasic rateHigh rateThreshold rateThresholdMultiple Params.averageWage Params.assessmentBase Params.conversionCoefficient credits35ba creditTaxpayer childBenefit Result.annualBonus Result.taxComputed Result.taxDue assessedTax taxableIncome otherTaxableIncome unassessedTaxLimit unassessedIncomeLimit"),
     "personal": (DPFO, "Personal spouseCredit prorate"),
     "children": (DPFO, "Child Personal.children childrenBenefit childAmount bonusIncome bonusIncomeThreshold bonusIncomeMultiple bonusMin Params.minimumWage"),
+    "first-child": (DPFO, "childFirst"),
+    "second-child": (DPFO, "childSecond"),
+    "third-child": (DPFO, "childThird"),
+    "spouse-test": (DPFO, "spouseIncomeLimit Personal.spouseIncome"),
+    "spouse-credit": (DPFO, "creditSpouse"),
+    "invalidity12": (DPFO, "creditInvalidity12 Personal.invalidity"),
+    "invalidity3": (DPFO, "creditInvalidity3 Personal.invalidity"),
+    "ztpp": (DPFO, "creditZtpp"),
     "business": (DPFO, "SelfEmployed SelfEmployed.income SelfEmployed.expenses"),
     "flat-expenses": (DPFO, "SelfEmployed.flatExpenses flatCraftPct flatCraftCap flatTradePct flatTradeCap flatBizRentPct flatBizRentCap flatOtherPct flatOtherCap"),
     "rent": (DPFO, "Rent Rent.expenses"),
+    "flat-rent": (DPFO, "flatRentPct flatRentCap"),
     "capital": (DPFO, "Capital.income Capital.redemptionIncome partial8"),
     "securities": (DPFO, "securitiesExemptLimit Transfers.withinLimit Transfers.gain Transfers.cost Transfers.excludedProceeds"),
     "crypto": (DPFO, "cryptoExemptLimit cryptoHoldingCap cryptoTaxableShare holdingTransfers HoldingGroup.taxable Transfers.withinLimit Transfers.gain"),
@@ -44,7 +53,12 @@ RULES = {
     "cooperation": (DPFO, "cooperate splitActivity spouseShareAnnualLimit spouseShareMonthlyLimit spouseSharePercent"),
     "agreements": (DPFO, "agreementThreshold agreementWages agreementWithholdingRate AgreementMonth.insured AgreementMonth.finalWithholding AgreementMonth.withheld AgreementMonth.slip"),
     "payroll": (DPFO, "payslip grossAdvance monthlyRoundingUnit monthlyRateMultiple monthlyBonusMinimum"),
-    "flat": (FLAT, "activityForBands admissibleBands withinBand incomeLimit mostly qualifyingSharePct failedConditions incomeBand flatTaxBand onlyMinorOtherIncome otherIncomeLimit flatAdvance advancesTotal taxAdvance"),
+    "joint-wage": (DPFO, "AgreementMonth.slipWithWage"),
+    "flat": (FLAT, "activityForBands admissibleBands withinBand incomeLimit mostly qualifyingSharePct thirdBandLimit failedConditions incomeBand flatTaxBand onlyMinorOtherIncome otherIncomeLimit flatAdvance advancesTotal taxAdvance"),
+    "craft-limit": (FLAT, "firstBandCraftLimit"),
+    "trade-limit": (FLAT, "firstBandFlatRateLimit"),
+    "basic-limit": (FLAT, "firstBandLimit secondBandLimit"),
+    "qualified-second-limit": (FLAT, "secondBandFlatRateLimit"),
     "flat-tax": (FLAT, "flatTax annualAmount settlement"),
     "failed-flat": (FLAT, "settleAfterFlat"),
     "balances": (FLAT, "PaidAdvances.balances"),
@@ -54,12 +68,25 @@ RULES = {
     "health-schedule": (HEALTH, "advanceBalance advanceDuty ordinaryAdvance"),
     "pension": (PENSION, "assessmentBase baseSharePct monthlyMinimumBase minimumBase maximumBase maximumMultiple participates premiumBase premiumFor Result.withEmploymentBase ratePct"),
     "secondary": (PENSION, "annualDecisiveAmount decisiveAmount decisiveTwelfth decisiveMultiple decisiveParts secondaryMinimumPct"),
+    "main-minimum": (PENSION, "mainMinimumPct"),
+    "starter-minimum": (PENSION, "starterMinimumPct"),
     "mixed": (PENSION, "computeMixed splitTaxBase mixedMinimumBase"),
     "pension-start": (PENSION, "StartHistory.reducedMinimum StartHistory.advanceExempt"),
     "pension-discount": (PENSION, "retirementDiscount retirementDiscountPct retirementBase"),
     "obzp": ("CzLaw.ZdravotniPojistne.Obzp.", "liable monthlyPremium"),
 }
 
+BAND_RULES = {
+    "band-first": ((FLAT, "firstBandTaxAdvance"), (PENSION, "firstBandMonthlyBase firstBandIncreasePct monthlyMinimumBase mainMinimumPct"),
+                   (HEALTH, "annualMinimumBase minimumMultiple minimumWagePct averageWage"),
+                   (DPFO, "Params.averageWage Params.assessmentBase Params.conversionCoefficient")),
+    "band-second": ((FLAT, "secondBandTaxAdvance"), (PENSION, "secondBandMonthlyBase"), (HEALTH, "secondBandBase")),
+    "band-third": ((FLAT, "thirdBandTaxAdvance"), (PENSION, "thirdBandMonthlyBase"), (HEALTH, "thirdBandBase")),
+}
+
+# Nektere vyklady plati jen pro uzsi vetev nez zbytek stejneho modulu.
+NOTE_GROUPS = {"ordinary.separate": "separate", "pension-counts.worked": "default-worked",
+               "pension-counts.participation": "default-participation", "flat-pension.discount": "flat-tax"}
 
 def model_notes():
     notes = {}
@@ -114,7 +141,7 @@ def witnesses(quotes, batch, year):
         if q["year"] not in (None, year):
             continue
         source, path = q["source"], q["path"]
-        act = source.split("_")[0]
+        act, reference_date = source.split("_")
         if source in annual and act.replace("-", "/") in active:
             key = provision(path)
             ref_text = nodes(source)[key][1]
@@ -129,7 +156,8 @@ def witnesses(quotes, batch, year):
                     break
             else:
                 continue
-        elif q["since"] and q["since"] > periods[str(year)]["through"]:
+        elif ((source in annual and act.replace("-", "/") not in active)
+              or max(reference_date, q["since"] or "") > periods[str(year)]["through"]):
             continue
         label = " ".join(part.replace("par_", "§ ").replace("odst_", "odst. ").replace("pism_", "písm. ").replace("bod_", "bod ").replace("cl_", "čl. ")
                          for part in path.split("/") if part.startswith(("par_", "odst_", "pism_", "bod_", "cl_")))
@@ -165,6 +193,9 @@ def receipt(data, quotes):
         for group in groups & RULES.keys():
             ns, names = RULES[group]
             ids.update(ns + name for name in names.split())
+        for group in groups & BAND_RULES.keys():
+            for ns, names in BAND_RULES[group]:
+                ids.update(ns + name for name in names.split())
         if "ordinary" in groups:
             ids.add("CzLaw.DanovyRad.Rounding.roundUpFromHalere")
         if "flat-tax" in groups:
@@ -172,7 +203,7 @@ def receipt(data, quotes):
         missing = ids - by_name.keys()
         if missing:
             raise ValueError(f"Chybí časově příslušné citace pro {sorted(missing)}")
-        selected = sorted(key for key in notes if key.partition(".")[0] in groups)
+        selected = sorted(key for key in notes if NOTE_GROUPS.get(key, key.partition(".")[0]) in groups)
         variant.update(radky={k: cell_value(v) for k, v in variant["radky"].items()},
                        deklarace=sorted(ids), vyklady=selected)
         used.update(ids)

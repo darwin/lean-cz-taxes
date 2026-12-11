@@ -924,10 +924,27 @@ def Assessment.groups (r : Assessment) (p : Params) : List String := Id.run do
   let crypto := hasPrefix "krypto"
   let mort := t.deductions.mortgageInterest > 0 || t.deductions.legacyInterest > 0
   let secondary := r.pension.any (·.2.decisiveAmount.isSome)
+  let mainActivity := r.pension.any fun (year, _) => match year with
+    | .single .main _ | .mixed .. => true
+    | .single .secondary _ => false
+  let reduced := v.premiums.startHistory.any (·.reducedMinimum p)
+  let bands := (v.flat.map (·.chosen)).toList ++ (r.flat.bind (·.amounts) |>.map (·.band)).toList
+  let activity := CzLaw.Zdp.PausalniRezim.activityForBands v.forIncomeTests
+  let mostlyCraft := CzLaw.Zdp.PausalniRezim.mostly activity activity.craft
+  let mostlyTrade := CzLaw.Zdp.PausalniRezim.mostly activity (activity.craft + activity.trade)
+  let credits := (if ordinary then [t.personal] else []) ++ (v.wages.filter (·.signed)).map (·.personal)
+    ++ (v.agreements.filter fun g => g.signed && !(v.wages.any fun w => w.samePayer g.payer g.month)).map (·.personal)
+  let children := credits.flatMap (·.children)
   let defaults := [("annual", true), ("ordinary", ordinary), ("ordinary-filing", ordinary && (v.flat.isNone || p == .tax2025)), ("employment", t.employment != 0),
-    ("personal", ordinary && has v.input "osobni"), ("children", ordinary && !t.personal.children.isEmpty),
+    ("personal", ordinary && has v.input "osobni"), ("children", !children.isEmpty),
+    ("spouse-test", ordinary && t.personal.spouseWithToddler),
+    ("spouse-credit", ordinary && t.personal.spouseWithToddler && t.personal.spouseIncome ≤ spouseIncomeLimit),
+    ("invalidity12", credits.any (·.invalidity == .firstOrSecond)), ("invalidity3", credits.any (·.invalidity == .third)),
+    ("ztpp", credits.any (·.ztpp)), ("first-child", children.any (·.order.val == 1)),
+    ("second-child", children.any (·.order.val == 2)), ("third-child", children.any (·.order.val >= 3)),
     ("separate", ordinary && v.separateIncome > 0), ("business", business), ("flat-expenses", business && t.selfEmployed.mode == .flat),
     ("actual-expenses", business && t.selfEmployed.mode == .actual), ("rent", ordinary && has v.input "najem"),
+    ("flat-rent", ordinary && has v.input "najem" && t.rent.mode == .flat),
     ("capital", has v.input "kapital"), ("securities", sec), ("crypto", crypto),
     ("aggregate", (sec && !has other "akcie") || (crypto && !has other "kryptoPrevody")),
     ("shares", has other "akcie"), ("dated-crypto", has other "kryptoPrevody"),
@@ -937,16 +954,24 @@ def Assessment.groups (r : Assessment) (p : Params) : List String := Id.run do
     ("mortgage-mixed", ordinary && t.deductions.legacyInterest > 0 && t.deductions.mortgageInterest > 0),
     ("loss", ordinary && !t.priorLosses.isEmpty), ("payment", r.taxBalance.isSome),
     ("cooperation", v.cooperation), ("flat", v.flat.isSome), ("flat-tax", successful),
+    ("band-first", bands.contains .first), ("band-second", bands.contains .second), ("band-third", bands.contains .third),
+    ("craft-limit", v.flat.isSome && mostlyCraft), ("trade-limit", v.flat.isSome && !mostlyCraft && mostlyTrade),
+    ("basic-limit", v.flat.isSome && !mostlyTrade), ("qualified-second-limit", v.flat.isSome && mostlyTrade),
     ("flat-pension", v.flat.isSome), ("flat-health", v.flat.isSome),
     ("flat-paid", successful && (r.flat.bind fun f => v.flat.bind fun x => f.costIfPaidInFull x.chosen).isSome),
     ("failed-flat", v.flat.isSome && ordinary), ("failed-default", v.flat.isSome && ordinary && v.premiums.pension.isNone),
     ("balances", r.balances.isSome), ("health", r.health.isSome), ("health-schedule", v.premiums.healthSchedule.isSome),
     ("pension", r.pension.isSome), ("secondary", secondary), ("mixed", r.pension.any (·.2.mixed.isSome)),
-    ("pension-before-discount", r.pension.isSome && !r.pension.any (·.2.mixed.isSome)),
-    ("pension-counts", r.pension.isSome && (has ins "duchodoveHlavniMesicu" || has ins "duchodoveVedlejsiMesicu")),
+    ("main-minimum", mainActivity && !reduced), ("starter-minimum", mainActivity && reduced),
+    ("pension-before-discount", r.pension.isSome && v.premiums.retirementMonths.getD 0 == 0 && !r.pension.any (·.2.mixed.isSome)),
+    ("default-worked", r.pension.isSome && ((has ins "duchodoveHlavniMesicu" && !has ins "duchodoveHlavniVykonMesicu")
+      || (has ins "duchodoveVedlejsiMesicu" && !has ins "duchodoveVedlejsiVykonMesicu"))),
+    ("default-participation", secondary && ((has ins "duchodoveVedlejsiMesicu" && !has ins "duchodoveRozhodneMesicu")
+      || (mainActivity && !has ins "duchodoveHlavniRozhodneMesicu"))),
     ("pension-start", r.pension.isSome && v.premiums.startHistory.isSome),
     ("pension-discount", r.pension.isSome && v.premiums.retirementMonths.getD 0 > 0),
     ("obzp", v.obzp.isSome), ("agreements", !v.agreements.isEmpty),
+    ("joint-wage", v.agreements.any fun g => v.wages.any fun w => w.samePayer g.payer g.month),
     ("payroll", !v.wages.isEmpty || v.agreements.any fun g => !(g.finalWithholding p)),
     ("ordinary-flow", ordinary && v.flow.isSome), ("flat-flow", successful && v.flow.isSome),
     ("premium-flow", ordinary && v.flow.isSome && (r.health.isSome || r.pension.isSome || v.obzp.isSome))]
@@ -1151,5 +1176,5 @@ def main (args : List String) : IO UInt32 := do
       IO.eprintln s!"chyba: {e}"
       return 1
   | _ =>
-    IO.eprintln "pouziti: lake exe dpfo [--json] <soubor.json> | dph <soubor.json> | pausalni-zaloha <rok> <pasmo> [--eet-off <prijmy>]"
+    IO.eprintln "pouziti: lake exe dpfo [--json] <soubor.json> | sro <soubor.json> | dph <soubor.json> | pausalni-zaloha <rok> <pasmo> [--eet-off <prijmy>] | hranice-zivnost <rok>"
     return 2

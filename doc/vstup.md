@@ -96,6 +96,8 @@ Při nesplnění § 7a můžete do `pausalniRezim` doplnit například `"zaplace
 
 Příkaz `lake exe dpfo --json examples/varianty.json` vrátí použitý rok a pro každou variantu částky, řádky, jména použitých deklarací a stálé identifikátory výkladů. Společný slovník `pravidla` obsahuje pro každou uvedenou deklaraci druh, ustanovení, znění, ELI uzlu a doslovný text. Slovník `vyklady` uvádí text komentáře a jeho umístění v kódu. U stejného uzlu použitého v obou letech odkazuje doklad na znění účinné pro daný rok. Přechodná ustanovení si ponechávají vlastní znění.
 
+Při změně pásma během vypořádání najdete v dokladu částky obou použitých pásem. Například u živnostníka s tržbami 1,6 milionu Kč, který platil zálohy prvního pásma a oznámil druhé pásmo, doklad propojí měsíční zálohy s částkami prvního pásma a roční povinnost s částkami druhého pásma.
+
 V `castky` je daň po bonusu, obě pojistná OSVČ, OBZP, součet odvodů a čistý tok při zadaném objektu `tok`. Neuplatněné pole má hodnotu `null`. Paušální režim používá roční částky vypočtené z jeho základů. Objekt `platby` obsahuje měsíční platby a zúčtování podle vyplněných vstupů. V `radky` jsou celé částky čísla, zlomky mají celočíselný `citatel` a `jmenovatel`. Doklad se vypíše na standardní výstup a vzniká lokálně nad zdrojovými soubory repozitáře.
 
 ## Citlivost varianty

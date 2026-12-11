@@ -120,12 +120,29 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(cases[0]["radky"]["dan poplatnika § 16ab"], 59160)
         self.assertNotIn("CzLaw.Zdp.Dpfo.compute", cases[2]["deklarace"])
         for year in (2025, 2026):
-            self.input.write_text(json.dumps({"rok": year, "varianty": [{"zamestnani": 600000}]}))
+            profiles = [{"zamestnani": 600000, "osobni": {"deti": [{"poradi": 2}], "manzelSDitetemDo3": True}},
+                        {"osvc": {"zivnost": 1600000}, "pausalniRezim": {"pasmo": 1, "oznamenePasmo": 2}},
+                        {"osvc": {"jine": 1900000}, "pausalniRezim": {"pasmo": 3}},
+                        {"pojistne": {"duchodoveVedlejsiMesicu": 12, "duchodoveRozhodneMesicu": 12, "duchodoveVedlejsiVykonMesicu": 12}}]
+            self.input.write_text(json.dumps({"rok": year, "varianty": profiles}))
             result = invoke(DPFO, "--json", self.input)
             self.assertEqual(result.returncode, 0, result.stderr)
-            citations = json.loads(result.stdout)["pravidla"]["CzLaw.Zdp.Dpfo.tax16"]
+            data = json.loads(result.stdout)
+            citations = data["pravidla"]["CzLaw.Zdp.Dpfo.tax16"]
             self.assertTrue(any(f"/{year}-" in q["eli"] and "§ 16" in q["ustanoveni"]
                                 and q["druh"] == "rule" for q in citations))
+            family, first_and_second, third, secondary = data["varianty"]
+            self.assertIn("CzLaw.Zdp.Dpfo.creditSpouse", family["deklarace"])
+            self.assertIn("CzLaw.Zdp.Dpfo.childSecond", family["deklarace"])
+            self.assertNotIn("CzLaw.Zdp.Dpfo.childFirst", family["deklarace"])
+            self.assertNotIn("ordinary.separate", family["vyklady"])
+            for name in ("firstBandTaxAdvance", "secondBandTaxAdvance", "firstBandFlatRateLimit"):
+                self.assertIn("CzLaw.Zdp.PausalniRezim." + name, first_and_second["deklarace"])
+            self.assertIn("CzLaw.SocialniPojistne.Osvc.thirdBandMonthlyBase", third["deklarace"])
+            self.assertNotIn("CzLaw.ZdravotniPojistne.Osvc.secondBandBase", third["deklarace"])
+            self.assertFalse(any(k.startswith("pension-counts.") for k in secondary["vyklady"]))
+            amendments = {q["zneni"] for q in data["pravidla"]["CzLaw.SocialniPojistne.Osvc.monthlyMinimumBase"]}
+            self.assertEqual("sb-2026-90_2026-07-01" in amendments, year == 2026)
 
     def test_sensitivity_cliffs_and_classification(self):
         def report(args, path=EXAMPLES / "varianty.json"):
