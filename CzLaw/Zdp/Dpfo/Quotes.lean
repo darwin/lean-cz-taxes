@@ -5,6 +5,7 @@ import CzLaw.Zdp.Dpfo.Filing
 import CzLaw.Zdp.Dpfo.Securities
 import CzLaw.Zdp.Dpfo.Crypto
 import CzLaw.Zdp.Dpfo.Cooperation
+import CzLaw.Zdp.Dpfo.Advances
 import CzLaw.Quote
 
 /-!
@@ -25,6 +26,40 @@ pocitajici deklarace `law_rule` potrebuje aspon jednu citaci druhu `.rule`.
 namespace CzLaw.Zdp.Dpfo
 
 def quotes : List Quote := [
+  ⟨.rule, [``lastKnownLiability, ``nextAdvances], "sb-1992-586_2026-08-01", "norma/cast_3/par_38a/odst_1",
+    "Při stanovení výše a periodicity záloh se vychází z poslední známé daňové povinnosti."⟩,
+  ⟨.rule, [``lastKnownLiability], "sb-1992-586_2026-08-01", "norma/cast_3/par_38a/odst_1",
+    "Poplatník uvedený v § 2 pro účely výpočtu poslední známé daňové povinnosti však vyloučí příjmy a výdaje podle § 10."⟩,
+  ⟨.rule, [``lastKnownLiability], "sb-1992-586_2026-08-01", "norma/cast_3/par_38a/odst_1",
+    "Do poslední známé daňové povinnosti se nezahrnuje daň ze samostatného základu daně zdaňovaného sazbou daně podle § 16a"⟩,
+  ⟨.input, [``lastKnownLiability], "sb-1992-586_2026-08-01", "norma/cast_3/par_38a/odst_1",
+    "částka, kterou si poplatník sám vypočetl a uvedl v daňovém (dodatečném) přiznání za období bezprostředně předcházející zdaňovacímu období"⟩,
+  ⟨.rule, [``advanceExemptLimit, ``incomeTaxAdvances], "sb-1992-586_2026-08-01", "norma/cast_3/par_38a/odst_2/pism_a",
+    "poplatník, jehož poslední známá daňová povinnost nepřesáhla 30 000 Kč"⟩,
+  ⟨.rule, [``advanceQuarterlyLimit], "sb-1992-586_2026-08-01", "norma/cast_3/par_38a/odst_3",
+    "avšak nepřesáhla 150 000 Kč"⟩,
+  ⟨.rule, [``advanceHalfYearPct], "sb-1992-586_2026-08-01", "norma/cast_3/par_38a/odst_3",
+    "ve výši 40 % poslední známé daňové povinnosti"⟩,
+  ⟨.rule, [``incomeTaxAdvances, ``Advance], "sb-1992-586_2026-08-01", "norma/cast_3/par_38a/odst_3",
+    "První záloha je splatná do 15. dne šestého měsíce zdaňovacího období a druhá je splatná do 15. dne dvanáctého měsíce zdaňovacího období."⟩,
+  ⟨.rule, [``incomeTaxAdvances], "sb-1992-586_2026-08-01", "norma/cast_3/par_38a/odst_4",
+    "platí zálohy na daň na zdaňovací období, a to ve výši 1/4 poslední známé daňové povinnosti"⟩,
+  ⟨.rule, [``incomeTaxAdvances, ``Advance], "sb-1992-586_2026-08-01", "norma/cast_3/par_38a/odst_4",
+    "První záloha je splatná do 15. dne třetího měsíce zdaňovacího období, druhá záloha je splatná do 15. dne šestého měsíce zdaňovacího období, třetí záloha je splatná do 15. dne devátého měsíce zdaňovacího období a čtvrtá záloha je splatná do 15. dne dvanáctého měsíce zdaňovacího období."⟩,
+  ⟨.rule, [``advanceWaiverSharePct, ``advanceShare], "sb-1992-586_2026-08-01", "norma/cast_3/par_38a/odst_5",
+    "tento dílčí základ daně je roven nebo činí více než 50 % z celkového základu daně"⟩,
+  ⟨.rule, [``advanceHalfSharePct], "sb-1992-586_2026-08-01", "norma/cast_3/par_38a/odst_5",
+    "méně než 15 %, platí se zálohy vypočtené podle odstavců 3 a 4 z celkového základu daně"⟩,
+  ⟨.rule, [``advanceShare, ``incomeTaxAdvances], "sb-1992-586_2026-08-01", "norma/cast_3/par_38a/odst_5",
+    "platí se zálohy podle odstavců 3 a 4 v poloviční výši"⟩,
+  ⟨.input, [``advanceShare], "sb-1992-586_2026-08-01", "norma/cast_3/par_38a/odst_5",
+    "dílčí základ daně z příjmů ze závislé činnosti, ze kterého měl plátce povinnost srazit zálohy na daň (§ 38h)"⟩,
+  ⟨.excluded, [``incomeTaxAdvances], "sb-1992-586_2026-08-01", "norma/cast_3/par_38a/odst_7",
+    "Při změně poslední známé daňové povinnosti v průběhu zdaňovacího období se zálohy do té doby splatné nemění."⟩,
+  ⟨.excluded, [``incomeTaxAdvances], "sb-1992-586_2026-08-01", "norma/cast_3/par_38a/odst_8",
+    "Poplatník není povinen platit zálohy na daň, jestliže ukončil činnost, z níž mu plynuly zdanitelné příjmy"⟩,
+  ⟨.excluded, [``advanceShare], "sb-1992-586_2026-08-01", "norma/cast_3/par_38a/odst_9",
+    "pokud nejde o příjmy ze závislé činnosti plynoucí poplatníkovi ze zahraničí"⟩,
   ⟨.rule, [``separateRate, ``separateTax], "sb-1992-586_2026-08-01", "norma/cast_1/par_16a/odst_1",
     "Sazba daně pro samostatný základ daně činí 15 %."⟩,
   ⟨.rule, [``separateTax], "sb-1992-586_2026-08-01", "norma/cast_1/par_16a/odst_2",

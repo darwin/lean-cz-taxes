@@ -138,6 +138,8 @@ U manžela zadejte vedle potvrzení ostatních podmínek `osobni.mesiceManzela`.
 
 Pro řádek 91 běžného přiznání zadejte `platbyDane` s částkou `srazeneZalohy` před vrácením přeplatku, případně `vracenyPreplatek`, `ostatniDanoveZalohy` a `vyplaceneBonusy`. Vynechané volitelné částky činí nula. Při mzdě 600 000 Kč a zálohách 60 000 Kč vychází přeplatek 840 Kč. Výslovná nula znamená známou nulovou platbu, vynechaný objekt ponechá řádek neurčený. Při nesplnění paušální daně patří stejné údaje do `pausalniRezim.zaplaceneZalohy`.
 
+Řádky `zalohy § 38a` uvádějí poslední známou daňovou povinnost z tohoto výpočtu, počet záloh v dalším zálohovém období a výši jedné zálohy. Tabulka je vypíše, jakmile aspoň jedné variantě zálohy vzniknou. Při dani 59 160 Kč jde o dvě zálohy po 23 700 Kč se splatností 15. června a 15. prosince. Výstup `--data` a doklad je uvádějí v `platby.posledniZnamaDan` a `platby.zalohyDalsiObdobi` s měsícem splatnosti. Varianta s daní rovnou paušální dani má pomlčky. [Předpoklady výpočtu záloh](hranice-modelu.md#roční-daň-a-peněžní-tok)
+
 Volitelný objekt `tok` obsahuje obě částky `prijato` a `zaplaceno` za rok v Kč, před DPFO. U mzdy vyjděte z peněžní částky před sraženou DPFO. Do plateb zahrňte i peněžní dary, zaplacené úroky a letošní nákupy. Směna či dřívější pořizovací cena do letošních plateb nevstupují. Tabulka odečte od tohoto toku roční daň po zohlednění nároku na bonus. Při mzdě 600 000 Kč a peněžním daru 10 000 Kč dá `{"prijato":600000,"zaplaceno":10000}` po roční DPFO 532 340 Kč. Výsledek časově přiřazuje daň k roku výpočtu. Bez objektu `tok` částku nelze určit.
 
 ## Zdravotní pojistné OSVČ

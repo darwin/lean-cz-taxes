@@ -60,6 +60,8 @@ Jak údaje zadat: [Přiznání, platby a peněžní tok](vstup.md#přiznání-pl
 
 - Roční nárok na bonus a rozdíl předepsané daně a tohoto nároku jsou výsledky za celý rok. U dvou dětí činí při příjmu 134 400 Kč roční bonus 37 524 Kč. Skutečná platba či vratka závisí také na zálohách, již vyplacených měsíčních bonusech a žádosti o výplatu (§ 35c odst. 11 a 12). Roční zúčtování zaměstnavatele včetně pravidla zachování měsíčních bonusů (§ 35d odst. 6) je mimo výpočet.
 
+- Zálohy na další zálohové období podle § 38a vycházejí z daně po slevách vypočtené z téhož vstupu bez příjmů a výdajů podle § 10 a bez samostatného základu. Model předpokládá řádné přiznání za celé zdaňovací období a to, že ze všech příjmů ze zaměstnání měl plátce povinnost srážet zálohy. Změny poslední známé daňové povinnosti během období, ukončení činnosti (§ 38a odst. 7 a 8), stanovení záloh jinak rozhodnutím správce daně a závislou činnost ze zahraničí (odst. 9) nepočítá. Rok s daní rovnou paušální dani zálohy podle § 38a nezakládá. [Otázka k řádku přiznání](otazky.md#12-poslední-známá-daňová-povinnost-pro-zálohy--38a)
+
 ## Zdravotní pojistné OBZP
 
 Jak údaje zadat: [Zdravotní pojistné OBZP](vstup.md#zdravotní-pojistné-obzp)

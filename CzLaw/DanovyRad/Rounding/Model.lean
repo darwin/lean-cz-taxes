@@ -3,7 +3,7 @@ import CzLaw.Quote
 /-!
 # CzLaw.DanovyRad.Rounding — zakon c. 280/2009 Sb., danovy rad
 
-Zatim jen zaokrouhleni dane (§ 146), ktere pouzivaji modely jednotlivych dani.
+Zatim jen zaokrouhleni dane a zalohy na dan (§ 146), ktere pouzivaji modely jednotlivych dani.
 -/
 
 namespace CzLaw.DanovyRad.Rounding
@@ -17,6 +17,9 @@ theorem roundUpFromHalere_spec (h : Int) :
     100 * roundUpFromHalere h - 100 < h ∧ h ≤ 100 * roundUpFromHalere h := by
   unfold roundUpFromHalere; omega
 
-attribute [law_rule] roundUpFromHalere
+/-- § 146 odst. 2: zaloha na dan se zaokrouhluje na cele stokoruny nahoru. -/
+def roundAdvanceUp (x : Rat) : Int := 100 * (x / 100).ceil
+
+attribute [law_rule] roundUpFromHalere roundAdvanceUp
 
 end CzLaw.DanovyRad.Rounding

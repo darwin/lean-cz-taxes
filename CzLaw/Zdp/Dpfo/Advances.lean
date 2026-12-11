@@ -1,0 +1,73 @@
+import CzLaw.Zdp.Dpfo.Model
+
+/-!
+# CzLaw.Zdp.Dpfo.Advances — zalohy na dan na dalsi zalohove obdobi (§ 38a)
+
+Z dane vypoctene za zdanovaci obdobi urci periodicitu a vysi zaloh, ktere poplatnik plati
+v nasledujicim zalohovem obdobi. Zalohy uz zaplacene vyporadava `TaxPayments.balance`.
+-/
+
+namespace CzLaw.Zdp.Dpfo
+
+/-- § 38a odst. 2 pism. a): do teto posledni zname danove povinnosti se zalohy neplati. -/
+def advanceExemptLimit : Int := 30000
+/-- § 38a odst. 3 a 4: nad touto posledni znamou danovou povinnosti se plati ctvrtletni zalohy. -/
+def advanceQuarterlyLimit : Int := 150000
+/-- § 38a odst. 3: pololetni zaloha v procentech posledni zname danove povinnosti. -/
+def advanceHalfYearPct : Int := 40
+/-- § 38a odst. 5: od tohoto podilu dilciho zakladu § 6 na zakladu dane se zalohy neplati. -/
+def advanceWaiverSharePct : Int := 50
+/-- § 38a odst. 5: od tohoto podilu dilciho zakladu § 6 na zakladu dane se zalohy plati v polovicni vysi. -/
+def advanceHalfSharePct : Int := 15
+
+/-- § 38a odst. 3 a 4: zaloha splatna do 15. dne uvedeneho mesice zdanovaciho obdobi. -/
+structure Advance where
+  month : Nat
+  amount : Int
+  deriving Repr, DecidableEq
+
+/-- § 38a odst. 1: posledni znama danova povinnost bez prijmu a vydaju podle § 10 a bez dane
+ze samostatneho zakladu podle § 16a. -/
+-- MODEL: [advances.liability] posledni znamou danovou povinnosti je dan po slevach § 35ba a po sleve na deti,
+-- vypoctena z tehoz vstupu bez § 10 a bez samostatneho zakladu. Danovy bonus ji nesnizuje pod nulu.
+-- Predpokladame radne priznani za cele zdanovaci obdobi, ktere je poslednim znamym.
+def lastKnownLiability (p : Params) (t : Taxpayer) : Int :=
+  (compute p { t with other := {} }).taxComputed
+
+/-- § 38a odst. 5: cast zaloh podle podilu dilciho zakladu ze zavisle cinnosti na zakladu dane. -/
+-- MODEL: [advances.employment] ze vsech prijmu § 6 ve vstupu mel platce povinnost srazit zalohy (§ 38h).
+-- Prijmy ze zavisle cinnosti ze zahranici podle § 38a odst. 9 jsou mimo vypocet.
+def advanceShare (t : Taxpayer) : Rat :=
+  let wages : Rat := partial6 t
+  if wages ≤ 0 then 1
+  else if percent advanceWaiverSharePct (taxBase t) ≤ wages then 0
+  else if percent advanceHalfSharePct (taxBase t) ≤ wages then 1 / 2
+  else 1
+
+/-- § 38a odst. 2 az 5 a § 146 odst. 2 danoveho radu: zalohy na nasledujici zalohove obdobi.
+Do 30 000 Kc zadne, do 150 000 Kc dve po 40 % se splatnosti v sestem a dvanactem mesici,
+jinak ctyri po ctvrtine se splatnosti ve tretim, sestem, devatem a dvanactem mesici. -/
+-- MODEL: [advances.changes] bez zmeny posledni zname danove povinnosti behem obdobi (§ 38a odst. 7), bez ukonceni
+-- cinnosti (odst. 8) a bez stanoveni zaloh jinak podle § 174 danoveho radu. Rok s dani rovnou pausalni dani
+-- zalohy podle § 38a nezaklada, plati se pausalni zalohy.
+def incomeTaxAdvances (liability : Int) (share : Rat) : List Advance :=
+  if liability ≤ advanceExemptLimit ∨ share = 0 then []
+  else if liability ≤ advanceQuarterlyLimit then
+    [6, 12].map fun month => ⟨month, DanovyRad.Rounding.roundAdvanceUp (percent advanceHalfYearPct liability * share)⟩
+  else
+    [3, 6, 9, 12].map fun month => ⟨month, DanovyRad.Rounding.roundAdvanceUp ((liability : Rat) / 4 * share)⟩
+
+/-- Zalohy na dalsi zalohove obdobi z rocniho vypoctu poplatnika. -/
+def nextAdvances (p : Params) (t : Taxpayer) : List Advance :=
+  incomeTaxAdvances (lastKnownLiability p t) (advanceShare t)
+
+theorem advances_example :
+    incomeTaxAdvances 59160 1 = [⟨6, 23700⟩, ⟨12, 23700⟩] ∧ incomeTaxAdvances 30000 1 = [] ∧
+    incomeTaxAdvances 150000 1 = [⟨6, 60000⟩, ⟨12, 60000⟩] ∧
+    incomeTaxAdvances 150001 1 = [⟨3, 37600⟩, ⟨6, 37600⟩, ⟨9, 37600⟩, ⟨12, 37600⟩] ∧
+    incomeTaxAdvances 59160 (1 / 2) = [⟨6, 11900⟩, ⟨12, 11900⟩] := by decide +kernel
+
+attribute [law_rule] advanceExemptLimit advanceQuarterlyLimit advanceHalfYearPct advanceWaiverSharePct
+  advanceHalfSharePct Advance lastKnownLiability advanceShare incomeTaxAdvances nextAdvances
+
+end CzLaw.Zdp.Dpfo

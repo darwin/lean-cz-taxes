@@ -22,6 +22,7 @@ RULES = {
     "annual": (DPFO, "filingReason"),
     "ordinary-filing": (DPFO, "filingIncomeLimit employeeOtherLimit"),
     "ordinary": (DPFO, "compute partial6 partial7 partial8 partial9 partial10 unusedLoss taxBase baseAfterLoss deductions reducedBase tax16 rateBasic rateHigh rateThreshold rateThresholdMultiple Params.averageWage Params.assessmentBase Params.conversionCoefficient credits35ba creditTaxpayer childBenefit Result.annualBonus Result.taxComputed Result.taxDue assessedTax taxableIncome otherTaxableIncome unassessedTaxLimit unassessedIncomeLimit"),
+    "advances": (DPFO, "lastKnownLiability advanceShare incomeTaxAdvances nextAdvances advanceExemptLimit advanceQuarterlyLimit advanceHalfYearPct advanceWaiverSharePct advanceHalfSharePct"),
     "personal": (DPFO, "Personal spouseCredit prorate"),
     "children": (DPFO, "Child Personal.children childrenBenefit childAmount bonusIncome bonusIncomeThreshold bonusIncomeMultiple bonusMin Params.minimumWage"),
     "first-child": (DPFO, "childFirst"),
@@ -198,6 +199,8 @@ def receipt(data, quotes):
                 ids.update(ns + name for name in names.split())
         if "ordinary" in groups:
             ids.add("CzLaw.DanovyRad.Rounding.roundUpFromHalere")
+        if "advances" in groups:
+            ids.add("CzLaw.DanovyRad.Rounding.roundAdvanceUp")
         if "flat-tax" in groups:
             ids.update(ns + name for ns in (PENSION, HEALTH) for name in ("flatPremium", "flatPremiumBase"))
         missing = ids - by_name.keys()

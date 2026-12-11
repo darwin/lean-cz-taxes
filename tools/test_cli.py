@@ -17,6 +17,8 @@ DPFO = ROOT / ".lake/build/bin/dpfo"
 EXAMPLES = ROOT / "examples"
 LAW_SHOW = [sys.executable, "-I", ROOT / "tools/law_show.py",
             ROOT / "sources/esbirka/sb-1992-586/2026-08-01.jsonl"]
+EXAMPLE_TRADE = {"osvc": {"zivnost": 1500000, "vydaje": "pausal"},
+                 "pojistne": {"zdravotniMinimumMesicu": 12, "duchodoveHlavniMesicu": 12}}
 FORM_CASE_KEYS = {"nazev", "popis", "obdobi", "overeno", "obdobiModelu", "srovnatelnost", "varianta", "zadano",
                   "hodnoty", "odchylky"}
 
@@ -1052,6 +1054,34 @@ class CommandLineTests(unittest.TestCase):
             return dict(wage, platbyDane={"srazeneZalohy": amount, "vracenyPreplatek": refund})
         rows = self.table(wage, paid(0), paid(60000), paid(60000, 800))
         self.assertEqual(rows["doplatek/preplatek DPFO (r. 91)"], ["-", "59 160", "-840", "-40"])
+
+    def test_advances_for_next_period(self):
+        """§ 38a: periodicita a vyse zaloh z posledni zname danove povinnosti."""
+        def rent(tax):
+            # Najem s 30% pausalem: dan = 15 % ze zakladu minus zakladni sleva.
+            return {"najem": {"prijmy": (tax + 30840) * 100 // 15 * 10 // 7 + 1}}
+        rows = self.table(rent(30000), rent(30015), rent(150000), rent(150015), {"zamestnani": 900000},
+                          {"zamestnani": 200000, "najem": {"prijmy": 1000000}},
+                          {"zamestnani": 100000, "najem": {"prijmy": 1000000}},
+                          {"najem": {"prijmy": 600000}, "ostatni": {"cpPrijmy": 900000, "cpNaklady": 100000},
+                           "samostatnyZaklad": {"zahranicniDividendy": 1000000}},
+                          {"osvc": {"zivnost": 800000}, "pausalniRezim": {"pasmo": 1}})
+        self.assertEqual(rows["zalohy § 38a: posledni znama povinnost"],
+                         ["30 000", "30 015", "150 000", "150 015", "104 160", "104 160", "89 160", "32 160", "-"])
+        self.assertEqual(rows["zalohy § 38a: pocet v dalsim obdobi"], ["0", "2", "2", "4", "0", "2", "2", "2", "-"])
+        self.assertEqual(rows["zalohy § 38a: vyse jedne zalohy"],
+                         ["-", "12 100", "60 000", "37 600", "-", "20 900", "35 700", "12 900", "-"])
+        self.assertEqual(rows["dan poplatnika § 16ab"][7], "302 160")
+        self.input.write_text(json.dumps({"varianty": [rent(150015), EXAMPLE_TRADE]}), encoding="utf-8")
+        data = json.loads(subprocess.check_output([DPFO, "--json", self.input], text=True, encoding="utf-8"))
+        quarterly, trade = data["varianty"]
+        self.assertEqual(quarterly["platby"]["zalohyDalsiObdobi"], [{"mesic": m, "castka": 37600} for m in (3, 6, 9, 12)])
+        self.assertEqual((trade["platby"]["posledniZnamaDan"], trade["platby"]["zalohyDalsiObdobi"]),
+                         (59160, [{"mesic": 6, "castka": 23700}, {"mesic": 12, "castka": 23700}]))
+        self.assertIn("advances.liability", trade["vyklady"])
+        rounding = data["pravidla"]["CzLaw.Zdp.Dpfo.incomeTaxAdvances"]
+        self.assertTrue(any("§ 38a odst. 4" in q["ustanoveni"] and "1/4" in q["text"] for q in rounding))
+        self.assertTrue(data["pravidla"]["CzLaw.DanovyRad.Rounding.roundAdvanceUp"])
 
     def test_withheld_advance_in_return(self):
         def variant(withheld):

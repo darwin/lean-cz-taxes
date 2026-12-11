@@ -40,7 +40,7 @@ v paušálním režimu. Výřez je zkrácený: celá tabulka má jedenáct varia
 
 | Oblast | Předpis | Podrobnosti |
 | --- | --- | --- |
-| Daň z příjmů fyzických osob: příjmy podle § 6 až § 10, nezdanitelné části, slevy a zvýhodnění na děti | zákon č. 586/1992 Sb. | [Poplatník a příjmy](doc/hranice-modelu.md#poplatník-a-příjmy) |
+| Daň z příjmů fyzických osob: příjmy podle § 6 až § 10, nezdanitelné části, slevy a zvýhodnění na děti, zálohy na další období | zákon č. 586/1992 Sb. | [Poplatník a příjmy](doc/hranice-modelu.md#poplatník-a-příjmy) |
 | Paušální režim: pásma, paušální daň a zálohy | zákon č. 586/1992 Sb. | [Paušální režim](doc/hranice-modelu.md#paušální-režim) |
 | Zdravotní pojistné OSVČ a OBZP | zákon č. 592/1992 Sb. | [Zdravotní pojistné OSVČ](doc/hranice-modelu.md#zdravotní-pojistné-osvč) |
 | Důchodové pojistné OSVČ | zákony č. 589/1992 Sb. a č. 155/1995 Sb. | [Důchodové pojistné OSVČ](doc/hranice-modelu.md#důchodové-pojistné-osvč) |

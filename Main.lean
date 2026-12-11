@@ -595,6 +595,8 @@ structure Assessment where
   pension : Option (ActivityYear × SocialniPojistne.Osvc.Result) := none
   flat : Option Zdp.PausalniRezim.Result := none
   balances : Option CzLaw.Zdp.PausalniRezim.Balances := none
+  /-- § 38a: posledni znama danova povinnost a zalohy na dalsi zalohove obdobi. -/
+  advances : Option (Int × List Advance) := none
 
 /-- § 38g a § 7a: prijmy v samostatnem zakladu zustavaji zdanitelnymi prijmy § 8. -/
 def Variant.forIncomeTests (v : Variant) : Taxpayer :=
@@ -646,12 +648,14 @@ def Variant.assess (v : Variant) (p : Params) : Except String Assessment := do
     let (year, pension) ← assessPension (v.premiums.pension.getD (.single .main { worked := f.months }))
     let r := CzLaw.Zdp.PausalniRezim.settleAfterFlat p taxInput pension (f.paid.map fun a => { a with otherTax := a.otherTax + credit }) v.separateIncome
     return {
+      advances := some (lastKnownLiability p taxInput, nextAdvances p taxInput)
       variant := v, flat := some flat, tax := some r.tax, pension := some (year, r.pension)
       health := some (CzLaw.ZdravotniPojistne.Osvc.minimumMultiple, r.health), balances := r.balances, taxBalance := r.balances.map (·.tax) }
   if v.premiums.retirementMonths.isSome && v.premiums.pension.isNone then
     throw "starobniDuchodMesicu vyzaduje mesice duchodoveho pojisteni"
   let tax := compute p { taxInput with withheld := taxInput.withheld || v.payments.any (·.withheld > 0) } v.separateIncome
   return {
+    advances := some (lastKnownLiability p taxInput, nextAdvances p taxInput)
     variant := v, tax := some tax, taxBalance := v.payments.map (fun a => a.balance tax.annualNet - credit)
     health := v.premiums.health.map fun m => (m, ZdravotniPojistne.Osvc.compute p m v.taxpayer)
     pension := ← v.premiums.pension.mapM assessPension }
@@ -759,6 +763,16 @@ def balanceRows : List (String × (CzLaw.Zdp.PausalniRezim.PaidAdvances → CzLa
   ("vyporadani: doplatek/preplatek duchodove", fun _ b => b.pension),
   ("vyporadani: doplatek/preplatek zdravotni", fun _ b => b.health)]
 
+def advanceLabels : List String :=
+  ["zalohy § 38a: posledni znama povinnost", "zalohy § 38a: pocet v dalsim obdobi", "zalohy § 38a: vyse jedne zalohy"]
+
+/-- Zalohy na dalsi zalohove obdobi. Varianta s dani rovnou pausalni dani je neplati a ma pomlcky. -/
+def advanceCells (r : Assessment) : List String :=
+  match r.advances with
+  | some (liability, advances) =>
+    [fmt liability, toString advances.length, ((advances.head?.map fun a => fmt a.amount).getD "-")]
+  | none => ["-", "-", "-"]
+
 /-- Radky pojistneho a penezniho toku se zobrazi, jen kdyz je aspon jedna varianta zada.
 Varianta bez udaje ma v takovem radku pomlcku. Penezni tok po pojistnem odecita ta pojistna,
 o ktera varianta zada. Je-li dan varianty rovna pausalni dani, maji radky bezne DPFO pomlcku
@@ -773,6 +787,7 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
     ["ucast", "druh dane", "srazka", "zaloha", "bonus"].map fun label => s!"DPP {payer}/{month}: {label}"
   let showObzp := vs.any (·.variant.obzp.isSome)
   let showSeparate := vs.any (·.variant.separateIncome > 0)
+  let showAdvances := vs.any fun r => r.advances.any (!·.2.isEmpty)
   let showFlow := vs.any (·.variant.flow.isSome)
   let showHealthSchedule := vs.any (·.variant.premiums.healthSchedule.isSome)
   let showHealth := vs.any (·.health.isSome)
@@ -789,7 +804,7 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
     let cost ← (← r.flat).costIfPaidInFull f.chosen
     return flow.receipts - flow.payments - cost - (r.variant.obzp.getD []).sum
   let showPaidCash := vs.any fun r => (paidCash r).isSome
-  let labels := ["Varianta"] ++ rows.map Prod.fst ++ ["doplatek/preplatek DPFO (r. 91)", "podat priznani § 38g"] ++ (if showSeparate then ["samostatny zaklad § 16a", "dan ze samostatneho zakladu § 16a"] else []) ++ lossLabels ++ wageLabels ++ agreementLabels
+  let labels := ["Varianta"] ++ rows.map Prod.fst ++ ["doplatek/preplatek DPFO (r. 91)", "podat priznani § 38g"] ++ (if showSeparate then ["samostatny zaklad § 16a", "dan ze samostatneho zakladu § 16a"] else []) ++ (if showAdvances then advanceLabels else []) ++ lossLabels ++ wageLabels ++ agreementLabels
     ++ (if months.isEmpty then [] else ["mzdy: uhrn zaloh", "mzdy: uhrn bonusu"])
     ++ (if showHealth then healthMonthsLabel :: healthRows.map Prod.fst else [])
     ++ (if showHealthSchedule then (List.range' 1 12).map (fun m => s!"zdravotni: zaloha {m}") ++
@@ -863,7 +878,7 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
     let wageTotals := if months.isEmpty then [] else if v.wages.isEmpty then ["-", "-"]
       else [fmt (slips.map (·.2.advance)).sum, fmt (slips.map (·.2.bonus)).sum]
     let cells := [s!"{i + 1}. {v.name}"] ++ values ++ [(r.taxBalance.map fmt).getD "-", filingLabel p r] ++ (if showSeparate then
-      (if r.tax.isSome then [fmt v.separateIncome, fmt (separateTax v.separateIncome)] else ["-", "-"]) else []) ++ lossCells ++ wageCells ++ agreementCells ++ wageTotals ++ health ++ schedule ++ pension ++ discount ++ exemption ++ obzp ++ flat ++ balances ++ flow ++ net
+      (if r.tax.isSome then [fmt v.separateIncome, fmt (separateTax v.separateIncome)] else ["-", "-"]) else []) ++ (if showAdvances then advanceCells r else []) ++ lossCells ++ wageCells ++ agreementCells ++ wageTotals ++ health ++ schedule ++ pension ++ discount ++ exemption ++ obzp ++ flat ++ balances ++ flow ++ net
       ++ (if showPaidCash then [((paidCash r).map fmt).getD "-"] else [])
     columns := columns.push cells
   return (labels, columns.toList)
@@ -928,7 +943,10 @@ def Assessment.paymentAmounts (r : Assessment) (p : Params) : Json := Id.run do
   return Json.mkObj <| [("pausalniZalohy", toJson (r.flat.map (·.advances))),
       ("doplatekDane", toJson r.taxBalance), ("doplatekDuchodove", toJson (r.balances.map (·.pension))),
       ("doplatekZdravotni", toJson ((r.balances.map (·.health)).orElse fun _ => ordinaryHealthBalance)),
-      ("zdravotniZalohy", toJson (v.premiums.healthSchedule.map (·.advances))), ("obzpPoMesicich", toJson v.obzp)]
+      ("zdravotniZalohy", toJson (v.premiums.healthSchedule.map (·.advances))), ("obzpPoMesicich", toJson v.obzp),
+      ("posledniZnamaDan", toJson (r.advances.map (·.1))),
+      ("zalohyDalsiObdobi", toJson (r.advances.map fun (_, advances) => advances.map fun (a : Advance) =>
+        Json.mkObj [("mesic", toJson a.month), ("castka", toJson a.amount)]))]
       ++ wages ++ agreements
 
 /-- Vyber pravidel podle skutecne pouzitych vetvi. Podminky prubehu vyhodnocuje stejny parser a model jako tabulka. -/
@@ -957,7 +975,7 @@ def Assessment.groups (r : Assessment) (p : Params) : List String := Id.run do
   let credits := (if ordinary then [t.personal] else []) ++ (v.wages.filter (·.signed)).map (·.personal)
     ++ (v.agreements.filter fun g => g.signed && !(v.wages.any fun w => w.samePayer g.payer g.month)).map (·.personal)
   let children := credits.flatMap (·.children)
-  let defaults := [("annual", true), ("ordinary", ordinary), ("ordinary-filing", ordinary && (v.flat.isNone || p == .tax2025)), ("employment", t.employment != 0),
+  let defaults := [("annual", true), ("ordinary", ordinary), ("advances", r.advances.isSome), ("ordinary-filing", ordinary && (v.flat.isNone || p == .tax2025)), ("employment", t.employment != 0),
     ("personal", ordinary && has v.input "osobni"), ("children", !children.isEmpty),
     ("spouse-test", ordinary && t.personal.spouseWithToddler),
     ("spouse-credit", ordinary && t.personal.spouseWithToddler && t.personal.spouseIncome ≤ spouseIncomeLimit),

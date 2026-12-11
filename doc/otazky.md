@@ -169,4 +169,12 @@ Při hlavní i vedlejší činnosti v témže roce se základ dělí podle počt
 
 Nulový základ model přiřadí oběma druhům jako nulu. U nenulového základu a nulového jmenovatele CLI označí dotčenou variantu chybou. Pro určení podílů v tomto případě zbývá ověřit postup ČSSZ.
 
+## 12. Poslední známá daňová povinnost pro zálohy (§ 38a)
+
+Otevřeno. Podle § 38a odst. 1 se výše a periodicita záloh určí z poslední známé daňové povinnosti. Poplatník z ní vyloučí příjmy a výdaje podle § 10 a nezahrnuje do ní daň ze samostatného základu podle § 16a. Zákon neříká, zda jde o daň před slevou na děti, nebo po ní. Pokyn Finanční správy, který by ji přiřadil k řádku přiznání, jsme nedohledali.
+
+- **Čtení A (model):** daň po slevách podle § 35ba a po slevě na děti, tedy částka odpovídající dani poplatníka bez samostatného základu. Daňový bonus ji nesnižuje pod nulu.
+- **Čtení B:** daň po slevách podle § 35ba před slevou na děti.
+- **Dopad:** jen u poplatníků se zvýhodněním na děti. Při dani 59 160 Kč a dvou dětech (37 524 Kč) vychází podle čtení A 21 636 Kč a zálohy nevzniknou. Podle čtení B by vznikly dvě zálohy po 23 700 Kč.
+
 K otázkám 9 a 10 uvádí strojový doklad u dotčených variant výklady `gift.precision`, `flat-expenses.precision`, `flat-tax.rounding` a `flat-paid.balance`. [Formát dokladu](vstup.md#doklad-v-json)
