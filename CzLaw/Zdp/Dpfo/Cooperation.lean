@@ -9,19 +9,24 @@ def spouseShareAnnualLimit : Int := 540000
 /-- § 13 odst. 3 pism. b) bod 2: mez za zapocaty kalendarni mesic. -/
 def spouseShareMonthlyLimit : Int := 45000
 
-/-- Prirazeni stejne castky od podnikatele a ke spolupracujicimu manzelovi. -/
-def splitActivity (owner partner : SelfEmployed) (income : Int) (cost : Rat) : SelfEmployed × SelfEmployed :=
-  ({ owner with allocated := some (owner.income - income, (owner.allocated.map Prod.snd).getD 0 - cost) },
-   { partner with allocated := some (partner.income + income, (partner.allocated.map Prod.snd).getD 0 + cost) })
+/-- § 13 odst. 2 a 3: stejny podil v kazdem druhu prijmu i ve vydajich. Procentni vydaje
+vychazeji z vlastni cinnosti pred rozdelenim, aby se stropy po prevodu neuplatnily podruhe. -/
+def splitActivity (owner partner : SelfEmployed) (share : Rat) : SelfEmployed × SelfEmployed :=
+  let move (s : SelfEmployed) (op : Rat → Rat → Rat) : SelfEmployed := {
+    s with craft := op s.craft (percent share owner.craft), trade := op s.trade (percent share owner.trade)
+           bizRent := op s.bizRent (percent share owner.bizRent), other := op s.other (percent share owner.other)
+           originalFlatExpenses := some s.flatExpenses
+           sharedExpenses := op s.sharedExpenses (percent share owner.expenses) }
+  (move owner (· - ·), move partner (· + ·))
 
-theorem split_conserves (o p : SelfEmployed) (i : Int) (e : Rat) :
-    let (a,b) := splitActivity o p i e
+theorem split_conserves (o p : SelfEmployed) (share : Rat) :
+    let (a,b) := splitActivity o p share
     a.income + b.income = o.income + p.income ∧ a.expenses + b.expenses = o.expenses + p.expenses := by
-  cases ho : o.allocated <;> cases hp : p.allocated <;>
-    simp [splitActivity, SelfEmployed.income, SelfEmployed.expenses, SelfEmployed.flatExpenses, ho, hp] <;> grind
+  simp only [splitActivity, SelfEmployed.income, SelfEmployed.expenses, SelfEmployed.flatExpenses,
+    Option.getD_some]
+  grind
 
 /-- § 13 odst. 1 az 4: jediny spolupracujici manzel, shodny podil na prijmech a vydajich. -/
--- MODEL: prijmy v priznani maji cele Kc. Nevysvetleny zlomek prijmu se nezaokrouhluje.
 def cooperate (owner partner : Taxpayer) (share : Rat) (months : Nat) (deceased flat : Bool) :
     Except String (SelfEmployed × SelfEmployed) := do
   if deceased then throw "§ 13/4: zemrely poplatnik"
@@ -33,9 +38,8 @@ def cooperate (owner partner : Taxpayer) (share : Rat) (months : Nat) (deceased 
   let e := percent share owner.selfEmployed.expenses
   if i - e > (spouseShareAnnualLimit : Rat) then throw "§ 13/3: prekrocen rocni limit"
   if i - e > (spouseShareMonthlyLimit : Rat) * (months : Int) then throw "§ 13/3: prekrocen limit za mesice"
-  if i ≠ (i.floor : Rat) then throw "pridelene prijmy musi byt vyjadritelne v celych Kc"
-  return splitActivity owner.selfEmployed partner.selfEmployed i.floor e
+  return splitActivity owner.selfEmployed partner.selfEmployed share
 
-attribute [law_rule] spouseSharePercent spouseShareAnnualLimit spouseShareMonthlyLimit cooperate
+attribute [law_rule] spouseSharePercent spouseShareAnnualLimit spouseShareMonthlyLimit splitActivity cooperate
 
 end CzLaw.Zdp.Dpfo

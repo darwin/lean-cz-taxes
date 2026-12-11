@@ -28,8 +28,8 @@ private theorem levy_eq (r z : Int) (x : Personal) :
       ZdravotniPojistne.Osvc.premiumFor p2026 12 z + SocialniPojistne.Osvc.premiumFor p2026 .main 12 z := by
   let t := soleTrader r z x
   have hp : partial7 t = (z : Rat) := by
-    change ((0 + r + 0 + 0 : Int) : Rat) - ((r - z : Int) : Rat) = _
-    simp only [Int.zero_add, Int.add_zero, Rat.intCast_sub]
+    change (0 + (r : Rat) + 0 + 0) - (((r - z : Int) : Rat) + 0) = _
+    simp only [Rat.intCast_sub]
     grind
   have hb : taxBase t = (pos z : Rat) := by
     rw [taxBase, hp, show partial8 t = 0 by rfl, show partial9 t = 0 by change partial9 {} = 0; decide +kernel,
@@ -51,12 +51,20 @@ private theorem levy_eq (r z : Int) (x : Personal) :
     rw [reducedBase, show baseAfterLoss t = taxBase t by rfl, noDed, hb, show ((pos z : Rat) - 0) = (pos z : Rat) by grind, Rat.floor_intCast]
   have hi : taxableIncome t = (r : Rat) := by
     rw [taxableIncome, show otherTaxableIncome t = 0 by change otherTaxableIncome {} = 0; decide +kernel,
-      show partial6 t = 0 by rfl, show t.selfEmployed.income = r by change 0 + r + 0 + 0 = _; omega]
+      show partial6 t = 0 by rfl, show t.selfEmployed.income = r by change 0 + (r : Rat) + 0 + 0 = _; grind]
     grind
-  have hbi : bonusIncome t = pos r := by change 0 + pos (0 + r + 0 + 0) = _; simp
+  have hbi : bonusIncome t = (pos r : Rat) := by
+    change 0 + max (0 + (r : Rat) + 0 + 0) 0 = (max r 0 : Int)
+    by_cases h : 0 ≤ r
+    · have hq := Rat.intCast_nonneg.mpr h
+      rw [show max r 0 = r by omega]
+      grind
+    · have hq := Rat.intCast_nonpos.mpr (show r ≤ 0 by omega)
+      rw [show max r 0 = 0 by omega]
+      grind
   change (Dpfo.compute p2026 t).annualNet + ZdravotniPojistne.Osvc.premiumFor p2026 12 (partial7 t) +
     SocialniPojistne.Osvc.premiumFor p2026 .main 12 (partial7 t) = _
-  simp only [Dpfo.compute, hr, hp, hi, hbi]
+  simp only [Dpfo.compute, hr, hp, hi, hbi, Rat.intCast_le_intCast]
   rfl
 
 private theorem netAt_mono (r c : Int) {a b : Int} (h : a ≤ b) : netAt r a c ≤ netAt r b c := by

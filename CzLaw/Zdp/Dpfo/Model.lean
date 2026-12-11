@@ -32,18 +32,19 @@ inductive ExpenseMode where
 /-- Prijmy ze samostatne cinnosti § 7, rozdelene podle pism. § 7 odst. 7. -/
 structure SelfEmployed where
   /-- pism. a): zemedelska vyroba a remeslna zivnost (80 %). -/
-  craft : Int := 0
+  craft : Rat := 0
   /-- pism. b): ostatni zivnost (60 %). -/
-  trade : Int := 0
+  trade : Rat := 0
   /-- pism. c): najem majetku v obchodnim majetku (30 %). -/
-  bizRent : Int := 0
+  bizRent : Rat := 0
   /-- pism. d): jine prijmy ze samostatne cinnosti, napr. autorske (40 %). -/
-  other : Int := 0
+  other : Rat := 0
   mode : ExpenseMode := .flat
   /-- Skutecne vydaje, pokud `mode = .actual`. -/
   actualExpenses : Int := 0
-  /-- Celkove prijmy a zmena vydaju po rozdeleni mezi manzele podle § 13. -/
-  allocated : Option (Int × Rat) := none
+  /-- § 13: vlastni pausalni vydaje pred rozdelenim a pridelena zmena vydaju. -/
+  originalFlatExpenses : Option Rat := none
+  sharedExpenses : Rat := 0
   deriving Repr
 
 /-- Jedna zapujcka, splaceny cenny papir nebo zdanitelne zahranicni plneni podle § 8 odst. 2, 5 a 6. -/
@@ -205,17 +206,17 @@ rezim (§ 6 odst. 4, § 36) a vypocet pro zahranici (§ 6 odst. 13) jsou mimo mo
 def partial6 (t : Taxpayer) : Int := pos t.employment
 
 /-- § 7 odst. 3: uhrn zahrnutych prijmu pred vydaji. -/
-def SelfEmployed.income (s : SelfEmployed) : Int :=
-  (s.allocated.map Prod.fst).getD (s.craft + s.trade + s.bizRent + s.other)
+def SelfEmployed.income (s : SelfEmployed) : Rat := s.craft + s.trade + s.bizRent + s.other
 
 /-- § 7 odst. 7: pausalni vydaje, kazde pismeno se svym stropem. -/
 -- MODEL: vydaje a dilci zaklady zustavaji presne zlomky koruny az do § 16 odst. 2. Priznani
 -- v celych Kc se muze lisit o jednu stovku zakladu (doc/otazky.md, otazka 9).
 def SelfEmployed.flatExpenses (s : SelfEmployed) : Rat :=
-  min (percent flatCraftPct s.craft) flatCraftCap +
-  min (percent flatTradePct s.trade) flatTradeCap +
-  min (percent flatBizRentPct s.bizRent) flatBizRentCap +
-  min (percent flatOtherPct s.other) flatOtherCap
+  s.originalFlatExpenses.getD <|
+    min (percent flatCraftPct s.craft) flatCraftCap +
+    min (percent flatTradePct s.trade) flatTradeCap +
+    min (percent flatBizRentPct s.bizRent) flatBizRentCap +
+    min (percent flatOtherPct s.other) flatOtherCap
 
 -- MODEL: rozdeleni podle § 12 prebirame ze vstupu. § 13 pro jedinou spolupracujici osobu resi modul Cooperation.
 -- Pausal musi byt podle § 12 pripustny. Autorske prijmy podle § 7 odst. 6 jsou vylouceny.
@@ -224,9 +225,7 @@ def SelfEmployed.expenses (s : SelfEmployed) : Rat :=
   let own : Rat := match s.mode with
     | .flat => s.flatExpenses
     | .actual => s.actualExpenses
-  match s.allocated with
-  | none => own
-  | some (_, delta) => own + delta
+  own + s.sharedExpenses
 
 /-- § 7: dilci zaklad dane; muze byt zaporny (ztrata, § 5 odst. 3). -/
 -- MODEL: skutecne vydaje jsou jiz danove uznatelne podle § 23 az 33.
@@ -425,7 +424,7 @@ structure Result where
 /-- Prijmy rozhodne pro narok na danovy bonus (§ 35c odst. 4).
 -- MODEL: "prijem podle § 6 nebo 7" chapeme jako soucet prijmu z obou paragrafu.
 Vstup je po vylouceni osvobozenych, vyjmutych a konecne srazkove zdanenych prijmu. -/
-def bonusIncome (t : Taxpayer) : Int := pos t.employment + pos t.selfEmployed.income
+def bonusIncome (t : Taxpayer) : Rat := (pos t.employment : Rat) + max t.selfEmployed.income 0
 
 /-- § 16ab, § 35ba, § 35c a § 38b: rocni vypocet a predepsana dan. -/
 def compute (p : Params) (t : Taxpayer) : Result :=

@@ -63,7 +63,7 @@ def quotes : List Quote := [
     "nejvýše 540 000 Kč"⟩,
   ⟨.rule, [``cooperate, ``spouseSharePercent], "sb-1992-586_2026-08-01", "norma/cast_1/par_13/odst_3/pism_a",
     "nečinil více než 50 %"⟩,
-  ⟨.rule, [``cooperate], "sb-1992-586_2026-08-01", "norma/cast_1/par_13/odst_2",
+  ⟨.rule, [``cooperate, ``splitActivity], "sb-1992-586_2026-08-01", "norma/cast_1/par_13/odst_2",
     "musí být výše podílu na příjmech a výdajích stejná"⟩,
   ⟨.input, [``taxableGifts], "sb-1992-586_2026-08-01", "norma/cast_1/par_10/odst_3/pism_c/bod_2",
     "pečoval o domácnost nebo byl na tuto osobu odkázán výživou"⟩,

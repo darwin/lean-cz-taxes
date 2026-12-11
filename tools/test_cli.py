@@ -595,6 +595,15 @@ class CommandLineTests(unittest.TestCase):
             return self.rows(self.calculate({"varianty": [joint(share, months)]}), 2)
         self.assertEqual(pair(45, 6)["dilci zaklad § 7"], ["330 000", "270 000"])
         self.assertEqual(pair(50, 12)["dilci zaklad § 7"], ["300 000", "300 000"])
+        fractional = joint(50, 12)
+        fractional["osvc"].update(zivnost=101, skutecneVydaje=0)
+        rows = self.rows(self.calculate({"varianty": [fractional]}), 2)
+        self.assertEqual(rows["dilci zaklad § 7"], ["50,5", "50,5"])
+        # Vydajovy strop se posuzuje z puvodni cinnosti pred rozdelenim.
+        capped = {"osvc": {"zivnost": 2400000},
+                  "spoluprace": {"podilProcent": 40, "mesicu": 12}}
+        rows = self.rows(self.calculate({"varianty": [capped]}), 2)
+        self.assertEqual(rows["dilci zaklad § 7"], ["720 000", "480 000"])
         for variant, reason in [(joint(50, 6), "limit za mesice"), (joint(51, 12), "podil mimo"),
                                 (joint(45, 6, osobni={"manzelSDitetemDo3": True}), "sleva na manzela"),
                                 (joint(45, 6, pausalniRezim={"pasmo": 1}), "pausalni dani")]:

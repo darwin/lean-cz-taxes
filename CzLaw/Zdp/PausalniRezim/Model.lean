@@ -69,7 +69,7 @@ def activityForBands (t : Taxpayer) : SelfEmployed :=
   { t.selfEmployed with other := t.selfEmployed.other + t.capital.businessInterest }
 
 /-- § 2a odst. 5: aspon 75 % prijmu ze samostatne cinnosti tvori dana cast prijmu. -/
-def mostly (s : SelfEmployed) (part : Int) : Bool :=
+def mostly (s : SelfEmployed) (part : Rat) : Bool :=
   decide (percent qualifyingSharePct s.income ≤ part)
 
 /-- § 2a odst. 5: rozhodne prijmy pasma, tedy hranice prijmu ze samostatne cinnosti. Vyssi hranice
@@ -224,7 +224,7 @@ structure Amounts where
 /-- Mezivysledky pausalniho rezimu: rozhodne prijmy, pripustna pasma, zalohy zvoleneho pasma a, je-li
 dan rovna pausalni dani, rocni castky a vyporadani se zalohami. -/
 structure Result where
-  income : Int
+  income : Rat
   admissible : List Band
   considered : List Band
   failures : List FailedCondition

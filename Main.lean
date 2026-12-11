@@ -683,7 +683,7 @@ a radky rocnich castek maji pomlcku. -/
 def flatRows : List (String × (FlatRegime → Zdp.PausalniRezim.Result → String)) :=
   let amount (field : Zdp.PausalniRezim.Amounts → String) (r : Zdp.PausalniRezim.Result) :=
     (r.amounts.map field).getD "-"
-  [("pausalni: rozhodne prijmy § 2a/5", fun _ r => fmt r.income),
+  [("pausalni: rozhodne prijmy § 2a/5", fun _ r => fmtAmount r.income),
    ("pausalni: pripustna pasma § 2a/5", fun _ r => bandList r.admissible),
    ("pausalni: zvolene pasmo § 2a/1", fun f _ => toString f.chosen.number),
    ("pausalni: oznamene pasmo § 38ldb", fun f _ => (f.notified.map (toString ·.number)).getD "-"),

@@ -63,7 +63,7 @@ theorem childrenBenefit_nonneg : ∀ (cs : List Child), 0 ≤ childrenBenefit cs
 theorem childBenefit_nonneg (x : Personal) : 0 ≤ childBenefit x :=
   childrenBenefit_nonneg x.children
 
-@[simp] theorem empty_business_income : ({} : SelfEmployed).income = 0 := rfl
+@[simp] theorem empty_business_income : ({} : SelfEmployed).income = 0 := by decide +kernel
 @[simp] theorem empty_business_expenses : ({} : SelfEmployed).expenses = 0 := by decide +kernel
 @[simp] theorem empty_rent_expenses : ({} : Rent).expenses = 0 := by decide +kernel
 
@@ -251,7 +251,7 @@ theorem positive_bonus_iff (p : Params) (t : Taxpayer) :
     0 < (compute p t).annualBonus ↔ bonusIncomeThreshold p ≤ bonusIncome t ∧
       bonusMin ≤ (compute p t).childBenefit - (compute p t).childCredit := by
   simp only [compute]
-  split <;> simp only [bonusMin] at * <;> omega
+  split <;> simp_all [bonusMin] <;> omega
 
 theorem eligible_bonus_amount (p : Params) (t : Taxpayer)
     (income : bonusIncomeThreshold p ≤ bonusIncome t)
@@ -284,8 +284,8 @@ theorem trade_cap (x : Int) (h : 2000000 ≤ x) :
 theorem partial7_flat_le_actual_iff (s : SelfEmployed) :
     partial7 { selfEmployed := { s with mode := .flat } } ≤
     partial7 { selfEmployed := { s with mode := .actual } } ↔ s.actualExpenses ≤ s.flatExpenses := by
-  cases h : s.allocated <;> simp [partial7, SelfEmployed.income, SelfEmployed.expenses,
-    SelfEmployed.flatExpenses] <;> grind
+  simp only [partial7, SelfEmployed.income, SelfEmployed.expenses, SelfEmployed.flatExpenses]
+  grind
 
 /-! ## § 10 a § 4 — osvobozeni "do limitu" je vse, nebo nic -/
 

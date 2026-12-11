@@ -19,8 +19,7 @@ open CzLaw.ZdravotniPojistne.Osvc (tradeFlat tradeActual)
 /-- Kdo ma aspon 75 % prijmu s vydaji 80 %, ma je i mezi prijmy s vydaji 80 % nebo 60 %. -/
 private theorem mostly_craft {s : SelfEmployed} (h : 0 ≤ s.trade) (c : mostly s s.craft = true) :
     mostly s (s.craft + s.trade) = true := by
-  simp only [mostly, decide_eq_true_eq, Rat.intCast_add] at c ⊢
-  have : (0 : Rat) ≤ s.trade := Rat.intCast_nonneg.mpr h
+  simp only [mostly, decide_eq_true_eq] at c ⊢
   grind
 
 /-- § 2a odst. 5: vyssi pasmo nema nizsi rozhodne prijmy. -/
@@ -34,8 +33,10 @@ theorem incomeLimit_mono (s : SelfEmployed) (h : 0 ≤ s.trade) :
 /-- Kdo nepresahl rozhodne prijmy pasma, nepresahl ani rozhodne prijmy kazdeho vyssiho pasma. -/
 theorem withinBand_mono {s : SelfEmployed} (h : 0 ≤ s.trade) {b b' : Band} (hb : b.number ≤ b'.number)
     (w : withinBand s b = true) : withinBand s b' = true := by
-  have := incomeLimit_mono s h
-  cases b <;> cases b' <;> simp_all [withinBand, Band.number] <;> omega
+  have limits := incomeLimit_mono s h
+  have bound : incomeLimit s b ≤ incomeLimit s b' := by
+    cases b <;> cases b' <;> simp_all [Band.number] <;> omega
+  exact decide_eq_true (Rat.le_trans (of_decide_eq_true w) (Rat.intCast_le_intCast.mpr bound))
 
 /-- **Remeslnikovi jsou pristupna vsechna pasma az do 2 000 000 Kc.** Tvori-li aspon 75 % prijmu
 ze samostatne cinnosti prijmy s vydaji 80 %, maji vsechna tri pasma stejne rozhodne prijmy.
