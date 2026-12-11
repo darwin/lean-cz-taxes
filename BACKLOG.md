@@ -4,7 +4,7 @@ V oddílu **Připraveno** jsou úkoly seřazené od nejvyšší priority. U kaž
 
 ## Připraveno
 
-1. [Avízo o novele, která mění výsledek scénáře](backlog/backlog_avizo_novel.md)
+Žádné otevřené položky.
 
 ## Sledovat
 

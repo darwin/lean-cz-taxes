@@ -90,13 +90,13 @@ Při nesplnění § 7a můžete do `pausalniRezim` doplnit například `"zaplace
 
 - `lake exe dpfo pausalni-zaloha <rok> <pásmo>` spočítá měsíční paušální zálohu. [Paušální režim](hranice-modelu.md#paušální-režim)
 - `lake exe dpfo dph <soubor.json>` vypíše roční obrat a den vzniku plátcovství DPH. [Obrat pro registraci k DPH](hranice-modelu.md#obrat-pro-registraci-k-dph)
-
+- `python3 tools/proposals.py <soubor.json>` porovná zadané profily s místními verzemi sněmovních tisků. [Výběr tisku a čtení avíza](aviza.md)
 
 ## Doklad v JSON
 
 Příkaz `lake exe dpfo --json examples/varianty.json` vrátí použitý rok a pro každou variantu částky, řádky, jména použitých deklarací a stálé identifikátory výkladů. Společný slovník `pravidla` obsahuje pro každou uvedenou deklaraci druh, ustanovení, znění, ELI uzlu a doslovný text. Slovník `vyklady` uvádí text komentáře a jeho umístění v kódu. U stejného uzlu použitého v obou letech odkazuje doklad na znění účinné pro daný rok. Přechodná ustanovení si ponechávají vlastní znění.
 
-V `castky` je daň po bonusu, obě pojistná OSVČ, OBZP, součet odvodů a čistý tok při zadaném objektu `tok`. Neuplatněné pole má hodnotu `null`. Paušální režim používá roční částky vypočtené z jeho základů. V `radky` jsou celé částky čísla, zlomky mají celočíselný `citatel` a `jmenovatel`. Doklad se vypíše na standardní výstup a vzniká lokálně nad zdrojovými soubory repozitáře.
+V `castky` je daň po bonusu, obě pojistná OSVČ, OBZP, součet odvodů a čistý tok při zadaném objektu `tok`. Neuplatněné pole má hodnotu `null`. Paušální režim používá roční částky vypočtené z jeho základů. Objekt `platby` obsahuje měsíční platby a zúčtování podle vyplněných vstupů. V `radky` jsou celé částky čísla, zlomky mají celočíselný `citatel` a `jmenovatel`. Doklad se vypíše na standardní výstup a vzniká lokálně nad zdrojovými soubory repozitáře.
 
 ## Citlivost varianty
 

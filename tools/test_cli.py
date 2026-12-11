@@ -189,6 +189,54 @@ class CommandLineTests(unittest.TestCase):
             self.assertIn("flat-expenses.precision", case["vyklady"])
             self.assertIn("flat-tax.rounding", case["vyklady"])
 
+    def test_proposal_impacts_and_unaffected_profiles(self):
+        def proposal(*args):
+            return invoke(sys.executable, ROOT / "tools/proposals.py", self.input, *args)
+        profiles = [{"nazev": "minimum", "osvc": {"zivnost": 100000}, "pojistne": {"duchodoveHlavniMesicu": 12}},
+                    {"nazev": "vyssi", "osvc": {"zivnost": 2000000}, "pojistne": {"duchodoveHlavniMesicu": 12}},
+                    {"nazev": "mzda", "zamestnani": 600000}]
+        self.input.write_text(json.dumps({"rok": 2026, "varianty": profiles}))
+        result = proposal("--zpetne", "--tisk", "10/11")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        only, = [json.loads(line) for line in result.stdout.splitlines()]
+        self.assertEqual((only["nazev"], only["dopad"]["duchodove"]["rozdil"]), ("minimum", -8577))
+        self.assertEqual(only["zmeny"][0]["ustanoveni"][0]["zakon"], "589/1992")
+        self.assertEqual(proposal("--tisk", "10/11").stdout, "")
+        self.input.write_text(json.dumps({"rok": 2025, "varianty": profiles}))
+        self.assertEqual(proposal("--zpetne", "--tisk", "10/11").stdout, "")
+
+        event = self.input.with_name("udalosti.json")
+        event.write_text(json.dumps({"tisky": [{"obdobi": 10, "ct": 9999, "zakony": ["586/1992", "592/1992", "155/1995"],
+                                               "posledni_zmena": "2025-01-01 10:00:00"}]}))
+        draft = self.input.with_name("navrh.json")
+        rules = [("586/1992", "par_35ba/odst_1/pism_a", "CzLaw.Zdp.Dpfo.creditTaxpayer", "30840", "30940"),
+                 ("592/1992", "par_2/odst_1", "CzLaw.ZdravotniPojistne.Osvc.ratePct", "13.5", "14"),
+                 ("155/1995", "par_10/odst_2", "CzLaw.SocialniPojistne.Osvc.decisiveMultiple", "2.4", "3")]
+        payload = {"rok": 2025, "obdobi": 10, "tisk": 9999, "verze": "syntetická", "stav": "navrh",
+                   "zdroj": "syntetický test", "overenoK": "2025-01-02 00:00:00", "zmeny": [
+                       {"zakon": law, "ustanoveni": path, "uzel": "norma/"+path, "deklarace": name, "pred": old,
+                        "po": new, "text": "Syntetická změna částky."} for law, path, name, old, new in rules]}
+        draft.write_text(json.dumps(payload))
+        self.input.write_text(json.dumps({"rok": 2025, "varianty": [profiles[-1],
+            {"nazev": "vedlejsi", "osvc": {"zivnost": 120000, "vydaje": "skutecne", "skutecneVydaje": 0},
+             "pojistne": {"zdravotniMinimumMesicu": 0, "duchodoveVedlejsiMesicu": 12}},
+            {"nazev": "jedina vyplata", "mzdyPoMesicich": [{"mesic": 7, "hrubaMzda": 30000, "prohlaseni": True}]}]}))
+        result = proposal("--udalosti", event, "--navrhy", draft)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        wage, secondary, single_payday = map(json.loads, result.stdout.splitlines())
+        self.assertEqual(wage["dopad"]["danPoBonusu"]["rozdil"], -100)
+        self.assertEqual(secondary["dopad"]["zdravotni"]["rozdil"], 300)
+        self.assertEqual(secondary["dopad"]["duchodove"]["po"], 0)
+        self.assertEqual(len(secondary["zmeny"]), 2)
+        self.assertEqual(single_payday["dopad"], {"mzda[7].zaloha": {"pred": 1930, "po": 1922, "rozdil": -8}})
+        result = proposal("--navrhy", draft, "--tisk", "10/9999", "--model-navrhu", DPFO)
+        self.assertEqual((result.returncode, result.stdout), (0, ""), result.stderr)
+        payload["overenoK"] = "2024-12-01 00:00:00"
+        draft.write_text(json.dumps(payload))
+        result = proposal("--udalosti", event, "--navrhy", draft)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("novější", result.stderr)
+
     def test_deductions_and_cash(self):
         rows = self.table(
             {"zamestnani": 1000000, "odpocty": {"dary": 300000}},

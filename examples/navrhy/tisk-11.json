@@ -1,0 +1,19 @@
+{
+  "obdobi": 10,
+  "tisk": 11,
+  "verze": "znění vyhlášené jako 90/2026 Sb.",
+  "stav": "zpetne",
+  "rok": 2026,
+  "zdroj": "https://public.psp.cz/sqw/text/sbirka.sqw?O=10&T=11",
+  "zmeny": [
+    {
+      "zakon": "589/1992",
+      "ustanoveni": "§ 14 odst. 5, čl. II body 1, 4 a 5 zákona č. 90/2026 Sb.",
+      "uzel": "norma/par_14/odst_5",
+      "deklarace": "CzLaw.SocialniPojistne.Osvc.mainMinimumPct",
+      "pred": "40",
+      "po": "35",
+      "text": "Měsíční vyměřovací základ osoby samostatně výdělečně činné vykonávající hlavní samostatnou výdělečnou činnost činí nejméně 35 % průměrné mzdy."
+    }
+  ]
+}

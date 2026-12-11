@@ -887,6 +887,28 @@ def Assessment.amounts (r : Assessment) : Json := Id.run do
   return Json.mkObj [("danPoBonusu", toJson tax), ("zdravotni", toJson health), ("duchodove", toJson pension),
     ("obzp", toJson obzp), ("odvody", toJson total), ("tokPoOdvodech", toJson cash)]
 
+/-- Platby vykazane v prubehu roku a zuctovani po jeho skonceni. -/
+def Assessment.paymentAmounts (r : Assessment) (p : Params) : Json := Id.run do
+  let v := r.variant
+  let ordinaryHealthBalance := do
+    let (_, annual) ← r.health
+    let paid ← v.premiums.healthSchedule.bind (·.paid)
+    return CzLaw.ZdravotniPojistne.Osvc.advanceBalance annual.premium paid
+  let wages := v.wages.flatMap fun w =>
+    let slip := w.slip p v.agreements
+    [(s!"mzda[{w.month}].zaloha", toJson slip.advance), (s!"mzda[{w.month}].bonus", toJson slip.bonus)]
+  let agreements := v.agreements.flatMap fun g => Id.run do
+    let key := s!"dpp[{g.payer}/{g.month}]"
+    let withheld := (key ++ ".srazka", toJson (g.withheld p))
+    if v.wages.any (fun w => w.samePayer g.payer g.month) then return [withheld]
+    let slip := g.slip p
+    return [withheld, (key ++ ".zaloha", toJson slip.advance), (key ++ ".bonus", toJson slip.bonus)]
+  return Json.mkObj <| [("pausalniZalohy", toJson (r.flat.map (·.advances))),
+      ("doplatekDane", toJson r.taxBalance), ("doplatekDuchodove", toJson (r.balances.map (·.pension))),
+      ("doplatekZdravotni", toJson ((r.balances.map (·.health)).orElse fun _ => ordinaryHealthBalance)),
+      ("zdravotniZalohy", toJson (v.premiums.healthSchedule.map (·.advances))), ("obzpPoMesicich", toJson v.obzp)]
+      ++ wages ++ agreements
+
 /-- Vyber pravidel podle skutecne pouzitych vetvi. Podminky prubehu vyhodnocuje stejny parser a model jako tabulka. -/
 def Assessment.groups (r : Assessment) (p : Params) : List String := Id.run do
   let v := r.variant
@@ -948,7 +970,7 @@ def Assessment.limits (r : Assessment) : Json := Id.run do
 def assessmentData (p : Params) (vs : List Assessment) : Json :=
   Json.mkObj [("rok", toJson p.year), ("varianty", toJson (vs.map fun r =>
     let (keys, columns) := tableColumns p [r]
-    Json.mkObj [("nazev", toJson r.variant.name), ("castky", r.amounts), ("skupiny", toJson (r.groups p)), ("meze", r.limits),
+    Json.mkObj [("nazev", toJson r.variant.name), ("castky", r.amounts), ("platby", r.paymentAmounts p), ("skupiny", toJson (r.groups p)), ("meze", r.limits),
       ("radky", Json.mkObj ((keys.drop 1).zip (((columns.headD []).drop 1).map toJson)))]))]
 
 def variantKeys : List String := ["samostatnyZaklad", "nazev", "tok", "zamestnani", "vybranoSrazkou", "osvc", "kapital", "najem", "ostatni", "odpocty", "osobni", "pojistne", "pausalniRezim", "platbyDane", "mzdyPoMesicich", "dpp", "zahrnoutSrazkuDpp", "priznani", "drivejsiZtraty", "obzp"]
