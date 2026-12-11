@@ -240,6 +240,12 @@ Změnu stavu každé hranice, kterou model u varianty měří, dohledá průchod
 
 Text je šablona nad daty. Každé číslo zprávy stojí v dokladu nebo v přepočtu hranic z `tools/reserves.py` a dva běhy nad stejným vstupem dají stejný soubor. Zpráva nad skutečnými částkami patří mimo repozitář.
 
+## Rozdělení v domácnosti
+
+`python3 tools/household.py domacnost.json` projde rozdělení společných položek mezi dva manžele a seřadí je podle odvodů domácnosti. Vstup má podobu `{"rok":2026,"osoby":[{"nazev":"A","zamestnani":600000},{"nazev":"B","najem":{"prijmy":300000}}],"deti":[{},{}],"uroky":{"uroky":150000}}`. Položky `osoby` jsou běžné varianty bez dětí, úroků a spolupráce. Seznam `deti` uvádí děti domácnosti v pořadí pro § 35c, každé s volitelným `ztpp` a `mesice`. Objekt `uroky` obsahuje pole úroků z oddílu [Odpočty](#odpočty) za celou domácnost. Volitelná `spoluprace` má podobu `{"vlastnik":1,"mesicu":12,"podily":[0,10,20,30,40,50]}` a zkouší uvedená procenta podílu spolupracujícího manžela.
+
+Nástroj zkouší každé dítě u jednoho z rodičů (§ 35c odst. 9), úroky u jednoho z manželů nebo rovným dílem (§ 15 odst. 4) a každý zadaný podíl spolupráce. Pořadí dítěte platí za domácnost bez ohledu na to, kdo ho uplatní. Všechny částky počítá roční model ze stejných variant, jaké lze zadat ručně. Výstup uvádí odvody domácnosti, odstup od nejlepšího rozdělení, rozdělení odmítnutá modelem s jeho zprávou (například překročený limit § 13 odst. 3) a podmínky, které nejlepší rozdělení přebírá ze vstupu. U zaměstnance se mzdou 600 000 Kč a manžela s nájmem 300 000 Kč dají dvě děti u zaměstnance odvody 22 296 Kč, u manžela 59 160 Kč. Úroky 150 000 Kč dají u zaměstnance 37 320 Kč, rovným dílem 47 910 Kč a u manžela 59 160 Kč. Přepínač `--json` vrátí výsledek strojově, `--nejvyse` zkrátí textový výpis. [Předpoklady](hranice-modelu.md#slevy-a-zvýhodnění-na-děti)
+
 ## Výplata ze s.r.o. a samostatný základ DPFO
 
 `lake exe dpfo sro <soubor.json>` přijme například `{"rok":2026,"zisk":1000000,"mesicu":12}`. Příkaz najde nejvyšší rovnoměrnou měsíční mzdu, na kterou firma má včetně svých odvodů. Volitelná `mesicniMzda` určí částku přímo. Výstup uvádí u každé varianty hrubé mzdy, obě části pojistného, daň firmy, hrubou dividendu, srážku, roční osobní daň po bonusu a čistou částku. Kladné `rozdilCisteho` znamená, že mzda s dividendou ze zbytku zisku vynese více. Objekt `osobni` má stejný formát jako v ročním přiznání. [Předpoklady srovnání](hranice-modelu.md#mzda-a-dividenda-jednočlenné-sro)

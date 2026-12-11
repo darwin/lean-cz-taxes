@@ -51,6 +51,7 @@ Jak údaje zadat: [Manžel a děti](vstup.md#manžel-a-děti)
 
 - Před osobními slevami předpokládáme nulový odpočet na podporu výzkumu a vývoje i odborného vzdělávání (§ 34 odst. 4) a žádné slevy podle § 35, § 35a ani § 35b. Uplatnění slevy podle § 35a nebo § 35b navíc vylučuje zvýhodnění na dítě (§ 35c odst. 1).
 - Pro bonus vstupují do součtu § 6 a § 7 hrubé příjmy po výlukách v § 35c odst. 4. Vyřaďte osvobozené příjmy, příjmy vyňaté podle § 38f a příjmy zdaněné srážkou, ledaže se uplatní § 36 odst. 6 nebo 7. Zahraniční a zvláštní srážkové režimy vyžadující další výpočty model nepokrývá.
+- Rozdělení v domácnosti (`tools/household.py`) přiřazuje každé dítě na všechny jeho zadané měsíce jednomu z manželů. Střídání rodičů po měsících nezkouší. Úroky dělí jen třemi způsoby, které připouští § 15 odst. 4, a při rovném dílu zadá každému polovinu odpočtu po omezení v celých korunách dolů. Slevu na manžela a její podmínky přebírá ze vstupu každé osoby a nerozhoduje o ní. Podíl spolupráce zkouší jen v zadaných procentech a přípustnost podle § 13 nechává na modelu. Zda dítě, bytová potřeba a spolupráce splňují zákonné podmínky, nástroj neposuzuje.
 
 ## Roční daň a peněžní tok
 

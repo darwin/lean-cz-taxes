@@ -445,6 +445,56 @@ class CommandLineTests(unittest.TestCase):
             self.input.write_text(json.dumps(fields), encoding="utf-8")
             self.assert_error(invoke(sys.executable, ROOT / "tools/legal_form.py", self.input), 1, message)
 
+    def test_household_split(self):
+        """Rozdeleni deti, uroku a spoluprace mezi manzele: poradi podle odvodu domacnosti a shoda s rucni variantou."""
+        def split(**fields):
+            self.input.write_text(json.dumps(dict(rok=2026, **fields)), encoding="utf-8")
+            return json.loads(self.tool("household.py", self.input, "--json"))
+        employee = {"nazev": "zamestnanec", "zamestnani": 600000}
+        landlord = {"nazev": "manzel", "najem": {"prijmy": 300000}}
+        result = split(osoby=[employee, landlord], deti=[{}, {}])
+        self.assertEqual([(r["deti"], r["odvody"], r["odstup"]) for r in result["rozdeleni"]], [
+            (["zamestnanec", "zamestnanec"], 22296, 0), (["manzel", "zamestnanec"], 36840, 14544),
+            (["zamestnanec", "manzel"], 43956, 21660), (["manzel", "manzel"], 59160, 36864)])
+        self.assertEqual(result["rozdeleni"][0]["osoby"], [21636, 660])
+        self.assertTrue(any("§ 35c odst. 9" in c for c in result["podminky"]))
+        # Kazda castka se shodne s rucne zadanou dvojici variant, poradi deti plati za domacnost.
+        rows = self.table(dict(employee, osobni={"deti": [{"poradi": 1}]}), dict(landlord, osobni={"deti": [{"poradi": 2}]}),
+                          dict(employee, osobni={"deti": [False, False]}), landlord)
+        tax = [amount(x) for x in rows["rocni dan minus narok na bonus"]]
+        self.assertEqual((tax[0] + tax[1], tax[2] + tax[3]), (43956, 22296))
+
+        result = split(osoby=[employee, landlord], uroky={"uroky": 150000})
+        self.assertEqual([(r["uroky"], r["odvody"]) for r in result["rozdeleni"]],
+                         [("zamestnanec", 37320), ("rovným dílem", 47910), ("manzel", 59160)])
+        self.assertTrue(any("§ 15 odst. 4" in c for c in result["podminky"]))
+        # Limit za domacnost urci model: z 200 000 Kc uroku lze uplatnit 150 000 Kc, kazdy tedy 75 000 Kc.
+        capped = split(osoby=[employee, landlord], uroky={"uroky": 200000})
+        self.assertEqual([r["odvody"] for r in capped["rozdeleni"]], [37320, 47910, 59160])
+
+        premiums = {"zdravotniMinimumMesicu": 12, "duchodoveHlavniMesicu": 12}
+        owner = {"nazev": "zivnostnik", "pojistne": premiums,
+                 "osvc": {"zivnost": 2000000, "vydaje": "skutecne", "skutecneVydaje": 600000}}
+        result = split(osoby=[owner, {"nazev": "manzel", "pojistne": premiums}], deti=[{}],
+                       spoluprace={"vlastnik": 1, "mesicu": 12, "podily": [0, 30, 40]})
+        best = result["rozdeleni"][0]
+        self.assertEqual((best["podilSpoluprace"], best["odvody"], best["odstup"]), (30, 463770, 0))
+        self.assertEqual({r["odvody"] for r in result["rozdeleni"] if r["podilSpoluprace"] == 0}, {583016, 598220})
+        self.assertEqual({(r["podilSpoluprace"], r["chyba"]) for r in result["nepripustna"]},
+                         {(40, "spoluprace: § 13/3: prekrocen rocni limit")})
+        text = self.tool("household.py", self.input, "--nejvyse", "2")
+        self.assertIn("1. děti: zivnostnik; spolupráce 30 %: 463 770 (odstup 0)", text)
+        self.assertIn("… a dalších 2 rozdělení", text)
+        self.assertIn("Nepřípustná rozdělení:", text)
+        for fields, message in (
+                (dict(osoby=[employee]), "osoby musí být seznam dvou variant"),
+                (dict(osoby=[dict(employee, osobni={"deti": [False]}), landlord], deti=[{}]), "osoby[0].osobni.deti"),
+                (dict(osoby=[dict(employee, odpocty={"uroky": 1}), landlord], uroky={"uroky": 1}), "osoby[0].odpocty"),
+                (dict(osoby=[employee, landlord], spoluprace={"mesicu": 12}), "spoluprace vyžaduje vlastnik 1 nebo 2"),
+                (dict(osoby=[employee, employee]), "osoby musí mít různé názvy")):
+            self.input.write_text(json.dumps(fields), encoding="utf-8")
+            self.assert_error(invoke(sys.executable, ROOT / "tools/household.py", self.input), 1, message)
+
     def test_report_from_receipt(self):
         """Zprava je sablona nad dokladem: kazde cislo v ni stoji v dokladu nebo v prepoctu hranic."""
         sys.path.insert(0, str(ROOT / "tools"))
