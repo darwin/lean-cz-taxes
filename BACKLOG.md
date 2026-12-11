@@ -4,7 +4,6 @@ V oddílu **Připraveno** jsou úkoly seřazené od nejvyšší priority. U kaž
 
 ## Připraveno
 
-1. [Zdravotní pojistné osoby bez zdanitelných příjmů](backlog/backlog_zdravotni_obzp.md)
 1. [Obrat pro vznik plátcovství DPH](backlog/backlog_obrat_pro_dph.md)
 
 ## Sledovat

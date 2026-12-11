@@ -505,6 +505,20 @@ def parseAgreements (j : InputObj) : Except String (List AgreementMonth) := do
     result := { payer, month, earnings, signed, personal := ← parsePersonal a true } :: result
   return result.reverse
 
+def parseObzp (j : InputObj) : Except String (Option (List Int)) := do
+  if (j.fields.get? "obzp").isNone then return none
+  let a ← j.object "obzp" ["trvalyPobyt", "zamestnani", "osvc", "stat"]
+  if (a.fields.get? "trvalyPobyt").isNone then throw s!"{a.path}.trvalyPobyt je povinne"
+  let resident ← flag a "trvalyPobyt"
+  let covered (key : String) : Except String (List (Fin 12)) := do
+    let some ms ← claimMonths a key false | throw s!"{a.path}.{key} je povinne i pro prazdny seznam"
+    return ms
+  let employee ← covered "zamestnani"
+  let selfEmployed ← covered "osvc"
+  let state ← covered "stat"
+  return some ((List.finRange 12).map fun m =>
+    CzLaw.ZdravotniPojistne.Obzp.monthlyPremium p2026 resident (employee.contains m) (selfEmployed.contains m) (state.contains m))
+
 structure Variant where
   name : String
   taxpayer : Taxpayer
@@ -515,6 +529,7 @@ structure Variant where
   wages : List MonthlyWage
   agreements : List AgreementMonth
   includeWithholding : Bool
+  obzp : Option (List Int)
   concurrent : Option Bool
   signed : Option Bool
 
@@ -696,6 +711,7 @@ def table (vs : List Assessment) : String := Id.run do
   let groups := ((vs.flatMap fun a => a.variant.agreements.map fun g => (g.payer, g.month))).eraseDups
   let agreementLabels := groups.flatMap fun (payer, month) =>
     ["ucast", "druh dane", "srazka", "zaloha", "bonus"].map fun label => s!"DPP {payer}/{month}: {label}"
+  let showObzp := vs.any (·.variant.obzp.isSome)
   let showFlow := vs.any (·.variant.flow.isSome)
   let showHealthSchedule := vs.any (·.variant.premiums.healthSchedule.isSome)
   let showHealth := vs.any (·.health.isSome)
@@ -705,7 +721,7 @@ def table (vs : List Assessment) : String := Id.run do
   let showStart := vs.any fun r => r.pension.isSome && r.variant.premiums.startHistory.isSome
   let showFlat := vs.any (·.flat.isSome)
   let showBalances := vs.any (fun v => v.flat.isSome && v.tax.isSome)
-  let showNet := showFlow && (showHealth || showPension || showFlat)
+  let showNet := showFlow && (showHealth || showPension || showFlat || showObzp)
   let paidCash (r : Assessment) : Option Int := do
     let flow ← r.variant.flow
     let f ← r.variant.flat
@@ -720,6 +736,7 @@ def table (vs : List Assessment) : String := Id.run do
     ++ (if showPension then pensionFields.map Prod.fst else [])
     ++ (if showDiscount then ["duchodove: pred slevou", "duchodove: pomerny zaklad § 14bb", "duchodove: sleva § 14bb"] else [])
     ++ (if showStart then ["duchodove: zprosteni zaloh za zahajeni § 14/9"] else [])
+    ++ (if showObzp then (List.range' 1 12).map (fun m => s!"OBZP: mesic {m}") ++ ["OBZP: rok"] else [])
     ++ (if showFlat then flatRows.map Prod.fst else [])
     ++ (if showBalances then balanceRows.map Prod.fst else [])
     ++ (if showFlow then ["penezni tok po rocni DPFO"] else [])
@@ -747,6 +764,9 @@ def table (vs : List Assessment) : String := Id.run do
     let exemption := if !showStart then [] else [match r.pension, v.premiums.startHistory with
       | some _, some h => if h.advanceExempt p2026 v.flat.isSome then "ano" else "ne"
       | _, _ => "-"]
+    let obzp := if !showObzp then [] else match v.obzp with
+      | some amounts => (amounts ++ [amounts.sum]).map fmt
+      | none => List.replicate 13 "-"
     let flat := if !showFlat then [] else match v.flat, r.flat with
       | some regime, some r => flatRows.map fun (_, cell) => cell regime r
       | _, _ => flatRows.map fun _ => "-"
@@ -760,6 +780,7 @@ def table (vs : List Assessment) : String := Id.run do
       | some a => [a.pension, a.health]
       | none => r.health.toList.map (ZdravotniPojistne.Osvc.Result.premium ∘ Prod.snd) ++
           r.pension.toList.map (SocialniPojistne.Osvc.Result.premium ∘ Prod.snd)
+    let premiums := premiums ++ v.obzp.toList.map List.sum
     let flow := if showFlow then [(afterTax.map fmt).getD "-"] else []
     let net := if !showNet then [] else
       [if premiums.isEmpty then "-" else (afterTax.map fun n => fmt (n - premiums.sum)).getD "-"]
@@ -778,13 +799,13 @@ def table (vs : List Assessment) : String := Id.run do
                    fmt g.withheld, fmt g.slip.advance, fmt g.slip.bonus]
     let wageTotals := if months.isEmpty then [] else if v.wages.isEmpty then ["-", "-"]
       else [fmt (v.wages.map (·.slip.advance)).sum, fmt (v.wages.map (·.slip.bonus)).sum]
-    let cells := [s!"{i + 1}. {v.name}"] ++ values ++ [(r.taxBalance.map fmt).getD "-", filingLabel r] ++ lossCells ++ wageCells ++ agreementCells ++ wageTotals ++ health ++ schedule ++ pension ++ discount ++ exemption ++ flat ++ balances ++ flow ++ net
+    let cells := [s!"{i + 1}. {v.name}"] ++ values ++ [(r.taxBalance.map fmt).getD "-", filingLabel r] ++ lossCells ++ wageCells ++ agreementCells ++ wageTotals ++ health ++ schedule ++ pension ++ discount ++ exemption ++ obzp ++ flat ++ balances ++ flow ++ net
       ++ (if showPaidCash then [((paidCash r).map fmt).getD "-"] else [])
     let padded := cells.map (padL (width cells))
     lines := List.zipWith (fun line cell => line ++ " | " ++ cell) lines padded
   return "\n".intercalate lines ++ "\n"
 
-def variantKeys : List String := ["nazev", "tok", "zamestnani", "vybranoSrazkou", "osvc", "kapital", "najem", "ostatni", "odpocty", "osobni", "pojistne", "pausalniRezim", "platbyDane", "mzdyPoMesicich", "dpp", "zahrnoutSrazkuDpp", "priznani", "drivejsiZtraty"]
+def variantKeys : List String := ["nazev", "tok", "zamestnani", "vybranoSrazkou", "osvc", "kapital", "najem", "ostatni", "odpocty", "osobni", "pojistne", "pausalniRezim", "platbyDane", "mzdyPoMesicich", "dpp", "zahrnoutSrazkuDpp", "priznani", "drivejsiZtraty", "obzp"]
 
 def parseVariant (j : InputObj) (fallback : String) : Except String Variant := do
   let .str name := j.field "nazev" (.str fallback)
@@ -814,7 +835,7 @@ def parseVariant (j : InputObj) (fallback : String) : Except String Variant := d
   return {
     name, taxpayer, flow, premiums := ← parsePremiums j, flat, payments, wages,
     agreements := ← parseAgreements j, includeWithholding := ← flag j "zahrnoutSrazkuDpp"
-    concurrent := ← fact "soubezniPlatci", signed := ← fact "prohlaseniUVsech" }
+    concurrent := ← fact "soubezniPlatci", signed := ← fact "prohlaseniUVsech", obzp := ← parseObzp j }
 
 def Variant.hasFlatTax (v : Variant) : Bool :=
   v.flat.any fun f =>

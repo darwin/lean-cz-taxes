@@ -334,6 +334,14 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(rows["duchodove: vymerovaci zaklad § 5b"], ["550 000", "550 000", "549 999", "0", "0"])
         self.assertEqual(rows["duchodove: pojistne OSVC § 7/1"][-2:], ["0", "0"])
 
+    def test_obzp(self):
+        def variant(state, employee=None):
+            return {"najem": {"prijmy": 300000}, "obzp": {"trvalyPobyt": True,
+                    "zamestnani": employee or [], "osvc": [], "stat": state}}
+        rows = self.table(variant([]), variant([5]), variant([5], [2]), {"najem": {"prijmy": 300000}})
+        self.assertEqual(rows["OBZP: rok"], ["36 288", "33 264", "30 240", "-"])
+        self.assertEqual(rows["OBZP: mesic 5"], ["3 024", "0", "0", "-"])
+
     def test_health_advance_schedule(self):
         def variant(plan):
             return {"osvc": {"zivnost": 200000, "vydaje": "skutecne", "skutecneVydaje": 0},
