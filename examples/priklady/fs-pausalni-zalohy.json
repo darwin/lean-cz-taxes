@@ -92,6 +92,16 @@
       "obdobiModelu": 2027,
       "vstup": {"rok": 2027, "pasmo": 3},
       "hodnoty": {"dan": 9320, "duchodove": 12527, "zdravotni": 5292, "celkem": 27139}
+    },
+    {
+      "obdobi": 2027,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2027,
+      "nazev": "Rok 2027, 1. pásmo s přirážkou",
+      "popis": "Tisková zpráva z 3. 12. 2026: poplatník v 1. pásmu s příjmy předchozího roku do 1 000 000 Kč se může přihlásit k přirážce 1 400 Kč měsíčně. Příjmy předchozího roku 900 000 Kč jsou ve vstupu zvolené.",
+      "url": "https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2026/pausalni-dan-2027-nove-zalohy-a-moznost-eet-off",
+      "vstup": {"rok": 2027, "pasmo": 1, "eetOff": 900000},
+      "hodnoty": {"dan": 1500, "duchodove": 6073, "zdravotni": 3488, "celkem": 11061}
     }
   ]
 }

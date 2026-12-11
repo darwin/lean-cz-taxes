@@ -54,12 +54,12 @@ Přehled sestavuje `tools/external_cases.py` ze záznamů a `just check` ověř�
 | Druh zdroje | Zdrojů | Případů | Porovnaných hodnot | Z toho dopočítal zdroj | Odchylek s důvodem | Částí mimo model |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | formulář | 3 | 8 | 45 | 38 | 7 | 0 |
-| úřední příklad | 4 | 51 | 150 | 114 | 0 | 2 |
+| úřední příklad | 6 | 63 | 177 | 135 | 0 | 5 |
 | zkouška | 3 | 10 | 37 | 35 | 2 | 9 |
 | výuka | 1 | 2 | 9 | 9 | 1 | 0 |
-| **celkem** | **11** | **71** | **241** | **196** | **10** | **11** |
+| **celkem** | **13** | **83** | **268** | **217** | **10** | **14** |
 
-Z 301 deklarací s oporou pravidla se varianty vnějších případů dotknou 192. Z 118 druhů řádků tabulky porovnávají případy 35.
+Z 301 deklarací s oporou pravidla se varianty vnějších případů dotknou 203. Z 118 druhů řádků tabulky porovnávají případy 39.
 
 | Zdroj | Druh | Příkaz | Případů | Hodnot | Odchylek | Záznam |
 | --- | --- | --- | ---: | ---: | ---: | --- |
@@ -68,12 +68,14 @@ Z 301 deklarací s oporou pravidla se varianty vnějších případů dotknou 19
 | [Přiznání k dani z příjmů fyzických osob, elektronický formulář „Daň z příjmů fyzických osob - od roku 2024 včetně“ na portálu MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_DP7) | formulář | `dpfo` | 2 | 16 | 6 | [dpfdp7.json](../examples/formulare/dpfdp7.json) |
 | [ACCA, zkouška TX-CZE, prosinec 2025, zpráva zkoušejícího, příklad 2](https://www.accaglobal.com/content/dam/acca/global/PDF-students/acca/f6/examreports/tx_cze_examiner_report_d25.pdf#page=4) | zkouška | `dpfo` | 1 | 4 | 0 | [acca-tx-cze-2025-12.json](../examples/priklady/acca-tx-cze-2025-12.json) |
 | [ČSSZ, rozhodné částky pro účast OSVČ na důchodovém pojištění při vedlejší činnosti v roce 2025](https://www.cssz.gov.cz/documents/20143/3201321/OSVC25%2BRozhodn%C3%A9%2B%C4%8D%C3%A1stky.pdf/7cc1a387-fad8-bec3-520e-8a4a788f61ac) | úřední příklad | `dpfo` | 36 | 108 | 0 | [cssz-rozhodne-castky-2025.json](../examples/priklady/cssz-rozhodne-castky-2025.json) |
+| [ČSSZ, údaje důchodového a nemocenského pojištění pro rok 2027 (zveřejněno 9. 12. 2026)](https://www.cssz.gov.cz/web/cz/uvod/-/asset_publisher/GQ48v1KeNe0J/content/id/3375422) | úřední příklad | `dpfo` | 8 | 20 | 0 | [cssz-udaje-2027.json](../examples/priklady/cssz-udaje-2027.json) |
 | [Generální finanční ředitelství, informace ke změnám v plátcovství DPH od 1. 1. 2025 (č. j. 11977/25/7100-30118-203500)](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/11977_25_Informace_ke_zmenam_v_platcovstv2025.pdf#page=3) | úřední příklad | `dph` | 4 | 4 | 0 | [fs-dph-platcovstvi-2025.json](../examples/priklady/fs-dph-platcovstvi-2025.json) |
-| [Finanční správa, informace k institutu paušální daně pro rok 2025, 2026 a 2027, měsíční zálohy podle pásma](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/informace-k-institutu-pausalni-dane-pro-rok) | úřední příklad | `pausalni-zaloha` | 9 | 36 | 0 | [fs-pausalni-zalohy.json](../examples/priklady/fs-pausalni-zalohy.json) |
+| [Finanční správa, informace k institutu paušální daně pro rok 2025, 2026 a 2027, měsíční zálohy podle pásma](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/informace-k-institutu-pausalni-dane-pro-rok) | úřední příklad | `pausalni-zaloha` | 10 | 40 | 0 | [fs-pausalni-zalohy.json](../examples/priklady/fs-pausalni-zalohy.json) |
 | [Komora daňových poradců ČR, kvalifikační zkoušky jaro 2025, příklad k dani z příjmů fyzických osob (pan Veselý), klíč řešení](https://zkousky-archive.kdpcr.cz/cs/sdilej-aktivitu/b617836-fd8c-47f4-935b-9cccf2c8431) | zkouška | `dpfo` | 4 | 10 | 1 | [kdp-zkousky-2025-jaro.json](../examples/priklady/kdp-zkousky-2025-jaro.json) |
 | [Komora daňových poradců ČR, kvalifikační zkoušky podzim 2025, příklad k dani z příjmů fyzických osob, klíč řešení](https://zkousky-archive.kdpcr.cz/cs/sdilej-aktivitu/1490edc-e722-4cdc-8834-44b70a7eb81) | zkouška | `dpfo` | 5 | 23 | 1 | [kdp-zkousky-2025-podzim.json](../examples/priklady/kdp-zkousky-2025-podzim.json) |
 | [Koordinační výbor GFŘ a KDP, zápis z 29. 4. 2026, příspěvek 625/30.04.25 k osvobození příjmů z úplatného převodu kryptoaktiv](https://financnisprava.gov.cz/assets/cs/prilohy/d-prispevky-kv-kdp/Zapis_KV_KDP_04_26.pdf#page=40) | úřední příklad | `dpfo` | 2 | 2 | 0 | [kv-kdp-2026-04-kryptoaktiva.json](../examples/priklady/kv-kdp-2026-04-kryptoaktiva.json) |
 | [Veterinární univerzita Brno, cvičení k sociálnímu a zdravotnímu pojištění 2026, řešený příklad OSVČ](https://cit.vfu.cz/ekonomika/cviceni/4%20SOCA%20ZDRA%202026%20_studenti%20s%20vysledky.pdf#page=41) | výuka | `dpfo` | 2 | 9 | 1 | [vetuni-pojistne-osvc-2025.json](../examples/priklady/vetuni-pojistne-osvc-2025.json) |
+| [Zdravotní pojišťovna ministerstva vnitra ČR, souhrn změn v platbách pojistného od 1. 1. 2027](https://www.zpmvcr.cz/o-nas/aktuality/souhrn-zmen-v-platbach-pojistneho-od-112027) | úřední příklad | `dpfo` | 3 | 3 | 0 | [zpmv-platby-2027.json](../examples/priklady/zpmv-platby-2027.json) |
 
 <!-- vnejsi-pripady:konec -->
 
@@ -111,7 +113,8 @@ Zdroje jsme znovu otevřeli 11. 12. 2026 a zapsali do [`examples/priklady/`](../
 - **ACCA, zkouška TX-CZE z prosince 2025.** Při roční mzdě 1 200 000 Kč, manželovi bez příjmů a prvním dítěti s průkazem ZTP/P, které v listopadu dovršilo čtyři roky, dosáhnou slevy a zvýhodnění dohromady 61 248 Kč.
 - **Zkoušky daňových poradců 2025.** Komora daňových poradců zveřejnila zadání a klíč jarního a podzimního příkladu k dani z příjmů fyzických osob. Z jarního porovnáváme slevu na manželku za pět měsíců 10 350 Kč, zvýhodnění na děti 15 204 a 13 020 Kč, zařazení dvou dohod v úhrnu 14 000 Kč do přiznání a pojistné z odměny 15 000 Kč. Z podzimního tři základy daně osoby spravující pozůstalost, daň 325 915,84 Kč ze základu 2 000 000 Kč před vynětím a zápočet daně z podílu na zisku. Klíč přičítá zaměstnanci doplatek zdravotního pojistného do minima, který model nepočítá. Strop 40 mil. Kč s podílem v obchodní korporaci, vynětí s výhradou progrese, osvobození důchodů a lhůty přiznání po úmrtí jsou zapsané jako části mimo model.
 - **Koordinační výbor GFŘ a KDP.** Lednový příjem z kryptoaktiv 50 000 Kč podléhá zdanění. Dubnových 80 000 Kč splní hodnotový test, i když oba příjmy dohromady přesáhly 100 000 Kč. V prvním příkladu činí dubnový příjem 30 000 Kč.
-- **Finanční správa.** Měsíční paušální zálohy všech tří pásem za roky 2025 až 2027 včetně rozpadu na daň a obě pojistná. Pro DPH jsou zveřejněny konkrétní dny překročení obratu a vzniku plátcovství včetně dobrovolné volby dřívějšího dne.
+- **Úřady k roku 2027.** ČSSZ zveřejnila 9. 12. 2026 maximální vyměřovací základ 2 479 824 Kč, rozhodnou částku vedlejší činnosti 123 991 Kč, roční minima 216 996, 68 196 a 154 992 Kč, minimální zálohy 5 281, 1 660 a 3 772 Kč a rozhodný příjem z dohody o provedení práce 12 500 Kč. ZP MV uvádí minimální měsíční základ 25 831,50 Kč, zálohu 3 488 Kč a pojistné osoby bez zdanitelných příjmů 3 362 Kč. U vedlejší činnosti a u dohody porovnáváme částku o korunu pod hranicí a přesně na ní.
+- **Finanční správa.** Měsíční paušální zálohy všech tří pásem za roky 2025 až 2027 včetně rozpadu na daň a obě pojistná a první pásmo roku 2027 s přirážkou 1 400 Kč. Pro DPH jsou zveřejněny konkrétní dny překročení obratu a vzniku plátcovství včetně dobrovolné volby dřívějšího dne.
 
 Samostatně lze spustit srovnání s 804 mzdovými scénáři OECD.
 

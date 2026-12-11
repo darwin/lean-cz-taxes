@@ -1,0 +1,47 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "Zdravotní pojišťovna ministerstva vnitra ČR, souhrn změn v platbách pojistného od 1. 1. 2027",
+    "url": "https://www.zpmvcr.cz/o-nas/aktuality/souhrn-zmen-v-platbach-pojistneho-od-112027"
+  },
+  "radky": {
+    "minimalniZaklad": {"nazev": "Minimální měsíční vyměřovací základ OSVČ", "model": "zdravotni: minimalni zaklad § 3a"},
+    "zaloha": {"nazev": "Minimální měsíční záloha OSVČ", "model": "zdravotni: zaloha 1"},
+    "obzp": {"nazev": "Měsíční pojistné osoby bez zdanitelných příjmů", "model": "OBZP: mesic 1"}
+  },
+  "priklady": [
+    {
+      "obdobi": 2027,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2027,
+      "nazev": "Minimální vyměřovací základ za jeden měsíc",
+      "popis": "Hlavní činnost s jedním měsícem, ve kterém platí minimální vyměřovací základ.",
+      "varianta": {"osvc": {"zivnost": 10000, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"zdravotniMinimumMesicu": 1}},
+      "hodnoty": {"minimalniZaklad": 25831.5}
+    },
+    {
+      "obdobi": 2027,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2027,
+      "nazev": "Minimální záloha za leden 2027",
+      "popis": "Celoroční hlavní činnost. Dosavadní záloha 3 306 Kč z roku 2026 se od ledna 2027 zvyšuje na nové minimum.",
+      "varianta": {"osvc": {"zivnost": 100000, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"zdravotniZalohy": {"dosavadniZaloha": 3306, "prehled": {"mesic": 4, "vymerovaciZaklad": 50000, "mesicuVykonu": 12}}}},
+      "hodnoty": {"zaloha": 3488}
+    },
+    {
+      "obdobi": 2027,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2027,
+      "nazev": "Osoba bez zdanitelných příjmů",
+      "popis": "Pojištěnec s trvalým pobytem, za kterého pojistné neplatí zaměstnavatel ani stát a který není OSVČ.",
+      "varianta": {"obzp": {"trvalyPobyt": true, "zamestnani": [], "osvc": [], "stat": []}},
+      "hodnoty": {"obzp": 3362}
+    }
+  ],
+  "mimoModel": [
+    {
+      "nazev": "Minimální pojistné zaměstnance 3 362 Kč, rozhodné příjmy dohod a platba státu",
+      "duvod": "Doplatek do minimálního vyměřovacího základu zaměstnance, pojistné z dohod ani platbu státu model nepočítá."
+    }
+  ]
+}

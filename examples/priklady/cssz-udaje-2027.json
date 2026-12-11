@@ -1,0 +1,114 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "ČSSZ, údaje důchodového a nemocenského pojištění pro rok 2027 (zveřejněno 9. 12. 2026)",
+    "url": "https://www.cssz.gov.cz/web/cz/uvod/-/asset_publisher/GQ48v1KeNe0J/content/id/3375422"
+  },
+  "radky": {
+    "zaklad": {"nazev": "Daňový základ ze samostatné činnosti", "model": "dilci zaklad § 7"},
+    "maximalniZaklad": {"nazev": "Maximální vyměřovací základ (48násobek průměrné mzdy)", "model": "duchodove: vymerovaci zaklad § 5b"},
+    "rozhodna": {"nazev": "Rozhodná částka pro povinnou účast při vedlejší činnosti", "model": "duchodove: rozhodna castka § 10"},
+    "ucast": {"nazev": "Účast na důchodovém pojištění", "model": "duchodove: ucast na pojisteni § 10"},
+    "minimumHlavni": {"nazev": "Minimální roční vyměřovací základ pro hlavní činnost (18 083 Kč × 12)", "model": "duchodove: minimalni zaklad § 5b"},
+    "minimumVedlejsi": {"nazev": "Minimální roční vyměřovací základ pro vedlejší činnost (5 683 Kč × 12)", "model": "duchodove: minimalni zaklad § 5b"},
+    "minimumZacinajici": {"nazev": "Minimální roční vyměřovací základ při prvním zahájení činnosti (12 916 Kč × 12)", "model": "duchodove: minimalni zaklad § 5b"},
+    "zalohaHlavni": {"nazev": "Minimální měsíční záloha pro hlavní činnost", "model": "duchodove: zaloha 1"},
+    "zalohaVedlejsi": {"nazev": "Minimální měsíční záloha pro vedlejší činnost", "model": "duchodove: zaloha 1"},
+    "zalohaZacinajici": {"nazev": "Minimální měsíční záloha pro začínající OSVČ", "model": "duchodove: zaloha 1"},
+    "odmena": {"nazev": "Měsíční odměna z dohody o provedení práce"},
+    "rozhodnyPrijemDohody": {"nazev": "Rozhodný příjem pro dohodu o provedení práce"},
+    "ucastDohody": {"nazev": "Účast na pojištění z dohody o provedení práce", "model": "DPP 1/1: ucast"}
+  },
+  "priklady": [
+    {
+      "obdobi": 2027,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2027,
+      "nazev": "Maximální vyměřovací základ",
+      "popis": "Hlavní činnost s daňovým základem 10 000 000 Kč, 55 % základu přesahuje maximální vyměřovací základ.",
+      "varianta": {"osvc": {"zivnost": 10000000, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveHlavniMesicu": 12}},
+      "zadano": {"zaklad": 10000000},
+      "hodnoty": {"zaklad": 10000000, "maximalniZaklad": 2479824}
+    },
+    {
+      "obdobi": 2027,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2027,
+      "nazev": "Minimum hlavní činnosti a lednová záloha",
+      "popis": "Celoroční hlavní činnost s daňovým základem 100 000 Kč. Dosavadní záloha 5 005 Kč z druhé poloviny roku 2026 se od ledna 2027 zvyšuje na nové minimum.",
+      "varianta": {"osvc": {"zivnost": 100000, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveHlavniMesicu": 12, "duchodoveZalohy": {"dosavadniZaloha": 5005, "prehled": {"mesic": 4, "danovyZaklad": 100000, "mesicuVykonu": 12}}}},
+      "zadano": {"zaklad": 100000},
+      "hodnoty": {"zaklad": 100000, "minimumHlavni": 216996, "zalohaHlavni": 5281}
+    },
+    {
+      "obdobi": 2027,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2027,
+      "nazev": "Vedlejší činnost, základ korunu pod rozhodnou částkou",
+      "popis": "Celoroční vedlejší činnost. Účast vzniká, když daňový základ rozhodné částky dosáhne.",
+      "varianta": {"osvc": {"zivnost": 123990, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 12}},
+      "zadano": {"zaklad": 123990},
+      "hodnoty": {"zaklad": 123990, "rozhodna": 123991, "ucast": "ne"}
+    },
+    {
+      "obdobi": 2027,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2027,
+      "nazev": "Vedlejší činnost, základ přesně na rozhodné částce",
+      "popis": "Celoroční vedlejší činnost s účastí. Dosavadní záloha 1 574 Kč z roku 2026 se od ledna 2027 zvyšuje na nové minimum.",
+      "varianta": {"osvc": {"zivnost": 123991, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 12, "duchodoveZalohy": {"dosavadniZaloha": 1574, "prehled": {"mesic": 4, "danovyZaklad": 123991, "mesicuVykonu": 12}}}},
+      "zadano": {"zaklad": 123991},
+      "hodnoty": {"zaklad": 123991, "rozhodna": 123991, "ucast": "ano", "minimumVedlejsi": 68196, "zalohaVedlejsi": 1660}
+    },
+    {
+      "obdobi": 2027,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2027,
+      "nazev": "První zahájení činnosti v roce 2027",
+      "popis": "Hlavní činnost zahájená poprvé v roce 2027 má snížené minimum 25 % průměrné mzdy. Zálohy v roce zahájení model podle § 14 odst. 9 nepředepisuje, minimální zálohu proto porovnává až následující případ.",
+      "varianta": {"osvc": {"zivnost": 100000, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveHlavniMesicu": 12, "zahajeniOsvc": {"rok": 2027}}},
+      "zadano": {"zaklad": 100000},
+      "hodnoty": {"zaklad": 100000, "minimumZacinajici": 154992}
+    },
+    {
+      "obdobi": 2027,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2027,
+      "nazev": "Třetí rok po prvním zahájení činnosti",
+      "popis": "Hlavní činnost zahájená poprvé v roce 2025. V roce 2027 už zproštění záloh neplatí a snížené minimum ještě ano.",
+      "varianta": {"osvc": {"zivnost": 100000, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveHlavniMesicu": 12, "zahajeniOsvc": {"rok": 2025}, "duchodoveZalohy": {"dosavadniZaloha": 0}}},
+      "zadano": {"zaklad": 100000},
+      "hodnoty": {"zaklad": 100000, "minimumZacinajici": 154992, "zalohaZacinajici": 3772}
+    },
+    {
+      "obdobi": 2027,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2027,
+      "nazev": "Dohoda o provedení práce korunu pod rozhodným příjmem",
+      "popis": "Lednová odměna 12 499 Kč u jednoho zaměstnavatele. Účast vzniká, když odměna rozhodného příjmu dosáhne.",
+      "varianta": {"dpp": [{"platce": 1, "mesic": 1, "odmeny": [12499], "prohlaseni": false}]},
+      "zadano": {"odmena": 12499},
+      "hodnoty": {"odmena": 12499, "rozhodnyPrijemDohody": 12500, "ucastDohody": "ne"}
+    },
+    {
+      "obdobi": 2027,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2027,
+      "nazev": "Dohoda o provedení práce přesně na rozhodném příjmu",
+      "popis": "Lednová odměna 12 500 Kč u jednoho zaměstnavatele.",
+      "varianta": {"dpp": [{"platce": 1, "mesic": 1, "odmeny": [12500], "prohlaseni": false}]},
+      "zadano": {"odmena": 12500},
+      "hodnoty": {"odmena": 12500, "rozhodnyPrijemDohody": 12500, "ucastDohody": "ano"}
+    }
+  ],
+  "mimoModel": [
+    {
+      "nazev": "Rozhodný příjem zaměstnance 5 000 Kč",
+      "duvod": "Zaměstnání malého rozsahu model nepočítá."
+    },
+    {
+      "nazev": "Nemocenské pojištění OSVČ, dobrovolné důchodové pojištění, redukční hranice a výměry důchodů",
+      "duvod": "Nemocenské a dobrovolné pojištění ani dávky model nepočítá."
+    }
+  ]
+}

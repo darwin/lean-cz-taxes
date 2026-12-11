@@ -4,7 +4,6 @@ V oddílu **Připraveno** jsou úkoly seřazené od nejvyšší priority. U kaž
 
 ## Připraveno
 
-1. [Parametry roku 2027 proti přehledům úřadů](backlog/backlog_parametry_2027_urady.md)
 1. [Měsíční mzdy, zálohy a pojistné proti zveřejněným příkladům](backlog/backlog_mesicni_mzdy_priklady.md)
 1. [Přílohy a slevy elektronického přiznání za rok 2025](backlog/backlog_epo_prilohy_2025.md)
 1. [Přehled ČSSZ za rok 2025: změna činnosti, souběh, sleva a zálohy](backlog/backlog_cssz_prehled_kombinace.md)
