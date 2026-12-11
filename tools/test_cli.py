@@ -630,6 +630,19 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(rows["predepsana dan § 38b"], ["0", "15"])
         self.assertEqual(rows["vyporadani: doplatek/preplatek DPFO"], ["-100", "-100"])
 
+    def test_all_flat_failures(self):
+        def variant(income, other=0, notified=None, wage=0):
+            regime = {"pasmo": 1}
+            if notified:
+                regime["oznamenePasmo"] = notified
+            return {"osvc": {"zivnost": income}, "kapital": {"ostatni": other},
+                    "zamestnani": wage, "pausalniRezim": regime}
+        rows = self.table(variant(2000001, 50001), variant(2000001), variant(100000, 50001),
+                          variant(1500001, 50001, 2), variant(100000, 50001, wage=1))
+        self.assertEqual(rows["pausalni: duvody § 7a"], ["prijmy nad pasmo, uhrn § 8 az 10", "prijmy nad pasmo",
+                         "uhrn § 8 az 10", "uhrn § 8 az 10", "zamestnani, uhrn § 8 az 10"])
+        self.assertEqual(rows["pausalni: dan rovna pausalni § 7a/1"][0], "ne (pism. a, b)")
+
     def test_flat_regime_notification(self):
         def variant(income, chosen, notified=None):
             regime = {"pasmo": chosen}

@@ -291,6 +291,8 @@ Předpoklady jednotlivých funkcí označuje v kódu komentář `-- MODEL:`.
 
 ### Paušální režim
 
+Při nesplnění podmínek tabulka vypíše všechna posuzovaná pásma a jednotlivé důvody podle § 7a odst. 1. Překročení pásma, příjem ze zaměstnání a překročení úhrnu § 8 až 10 se vyhodnotí samostatně.
+
 Měsíční zálohu spočítá `lake exe dpfo pausalni-zaloha 2027 1`. Příkaz vypíše daň, obě pojistná i součet. Platné přihlášení k EET OFF zadáte například volbou `--eet-off 1000000`, jejímž argumentem jsou rozhodné příjmy z předchozího roku. V prvním pásmu se záloha zvýší z 9 661 na 11 061 Kč. Druhé a třetí pásmo činí 16 745 a 27 139 Kč. Za rok 2026 lze stejným příkazem spočítat zálohu po novele. Roční přiznání v JSON má volitelný kořenový klíč `rok` s výchozí hodnotou 2026. [Finanční správa k zálohám na rok 2027](https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2026/pausalni-dan-2027-nove-zalohy-a-moznost-eet-off)
 
 Pro celoroční hlavní OSVČ s obecným minimem, bez dalších příjmů a odpočtů, udává tabulka první zisk v celých Kč, při kterém je příslušné pásmo přísně výhodnější než běžné zdanění. Poplatník musí splnit podmínky pásma. Každá buňka uvádí hranici podle roční částky modelu a podle dvanácti skutečně uhrazených záloh stejného pásma. Děti uplatňuje jeden rodič v pořadí od prvního dítěte po celý rok, bez ZTP/P. [Důkaz pro libovolný zisk a nezáporné skutečné výdaje](CzLaw/Zdp/PausalniRezim/BreakEven.lean)

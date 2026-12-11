@@ -103,6 +103,20 @@ nejsou predmetem dane, prijmy zdanene srazkou a zdanitelne prijmy § 8 az 10 do 
 def onlyMinorOtherIncome (t : Taxpayer) : Bool :=
   decide (partial6 t = 0 ∧ otherTaxableIncome t - t.capital.businessInterest ≤ otherIncomeLimit)
 
+/-- § 7a odst. 1 pism. a) a odst. 6: volba pasma po samotnem prijmovem testu. -/
+def incomeBand (t : Taxpayer) (chosen : Band) (notified : Option Band) : Option Band :=
+  (notified.toList ++ [chosen]).find? (withinBand (activityForBands t))
+
+inductive FailedCondition where
+  | bandIncome | employment | otherIncome
+  deriving Repr, DecidableEq
+
+/-- § 7a odst. 1 pism. a) a b): vsechny rozhodnutelne duvody, bez predcasneho ukonceni testu. -/
+def failedConditions (t : Taxpayer) (chosen : Band) (notified : Option Band) : List FailedCondition :=
+  (if (incomeBand t chosen notified).isNone then [.bandIncome] else []) ++
+  (if 0 < partial6 t then [.employment] else []) ++
+  (if otherIncomeLimit < otherTaxableIncome t - t.capital.businessInterest then [.otherIncome] else [])
+
 /-- § 7a odst. 1 a 6: pasmo urcujici pausalni dan. Prednost ma pasmo z oznameni o jine vysi dane,
 pokud jeho limit poplatnik splnuje. Jinak se posoudi zvolene pasmo. -/
 -- MODEL: poplatnik byl v pausalnim rezimu ke konci roku a splnil podminky vstupu (§ 2a odst. 1
@@ -111,7 +125,7 @@ pokud jeho limit poplatnik splnuje. Jinak se posoudi zvolene pasmo. -/
 -- MODEL: vstupem je pasmo z vcasne podaneho oznameni (§ 38ldb odst. 1 az 3). Bez takoveho
 -- oznameni lze pouzit jen zvolene pasmo. Lhutu model sam nepocita.
 def flatTaxBand (t : Taxpayer) (chosen : Band) (notified : Option Band := none) : Option Band :=
-  if onlyMinorOtherIncome t then (notified.toList ++ [chosen]).find? (withinBand (activityForBands t)) else none
+  if onlyMinorOtherIncome t then incomeBand t chosen notified else none
 
 /-- § 7a odst. 6: pausalni dan je soucin poctu mesicu v pausalnim rezimu a zalohy na dan pasma. -/
 def flatTax (b : Band) (months : Nat) : Int := (min months 12 : Nat) * taxAdvance b
@@ -212,6 +226,8 @@ dan rovna pausalni dani, rocni castky a vyporadani se zalohami. -/
 structure Result where
   income : Int
   admissible : List Band
+  considered : List Band
+  failures : List FailedCondition
   /-- § 7a odst. 1 pism. b): vedle rozhodnych prijmu jen drobne ostatni prijmy. -/
   onlyMinorOtherIncome : Bool
   monthlyAdvance : Int
@@ -227,6 +243,7 @@ def compute (p : Params) (chosen : Band) (months : Nat) (t : Taxpayer) (notified
     { band := b, tax := flatTax b months, pension := SocialniPojistne.Osvc.flatPremium p b months,
       health := ZdravotniPojistne.Osvc.flatPremium p b months, total := annualAmount p b months }
   { income := (activityForBands t).income, admissible := admissibleBands (activityForBands t),
+    considered := (notified.toList ++ [chosen]).eraseDups, failures := failedConditions t chosen notified,
     onlyMinorOtherIncome := onlyMinorOtherIncome t, monthlyAdvance := flatAdvance p chosen, advances,
     amounts, settlement := amounts.map fun a => settlement a.total advances }
 
@@ -252,7 +269,7 @@ attribute [law_rule]
   firstBandLimit firstBandFlatRateLimit firstBandCraftLimit secondBandLimit secondBandFlatRateLimit
   thirdBandLimit qualifyingSharePct otherIncomeLimit firstBandTaxAdvance secondBandTaxAdvance
   thirdBandTaxAdvance taxAdvance activityForBands mostly incomeLimit withinBand
-  admissibleBands onlyMinorOtherIncome flatTaxBand flatTax annualAmount flatAdvance advancesTotal
+  admissibleBands onlyMinorOtherIncome incomeBand failedConditions flatTaxBand flatTax annualAmount flatAdvance advancesTotal
   settlement PaidAdvances.balances settleAfterFlat ordinaryAfterFlat
 
 end CzLaw.Zdp.PausalniRezim

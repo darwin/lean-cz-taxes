@@ -14,6 +14,12 @@ moduly pojistneho OSVC. Druhy citaci popisuje `CzLaw.Quote`.
 namespace CzLaw.Zdp.PausalniRezim
 
 def quotes : List Quote := [
+  ⟨.rule, [``failedConditions], "sb-1992-586_2026-08-01", "norma/cast_1/par_7a/odst_1/pism_b/bod_3",
+    "ze kterých je daň vybírána srážkou podle zvláštní sazby daně"⟩,
+  ⟨.rule, [``failedConditions], "sb-1992-586_2026-08-01", "norma/cast_1/par_7a/odst_1/pism_b/bod_4",
+    "příjmy z kapitálového majetku, příjmy z nájmu a ostatní příjmy"⟩,
+  ⟨.rule, [``failedConditions, ``incomeBand], "sb-1992-586_2026-08-01", "norma/cast_1/par_7a/odst_1/pism_a/bod_2",
+    "nepřesáhl rozhodné příjmy pro vyšší pásmo paušálního režimu"⟩,
   ⟨.rule, [``monthlyByYear], "sb-1992-589_2027-01-01", "norma/par_14/odst_5",
     "činí nejméně 35 % průměrné mzdy"⟩,
   ⟨.rule, [``monthlyByYear], "sb-1992-589_2027-01-01", "norma/par_14/odst_3/pism_a",

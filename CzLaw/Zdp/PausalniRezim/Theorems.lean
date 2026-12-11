@@ -50,7 +50,7 @@ theorem craft_limits (s : SelfEmployed) (h : 0 ≤ s.trade) (c : mostly s s.craf
 /-- § 7a odst. 1 pism. a) bod 1: bez oznameni urcuje dan zvolene pasmo, jehoz limit poplatnik splnil. -/
 theorem flatTaxBand_chosen {t : Taxpayer} {b : Band} (h : onlyMinorOtherIncome t = true)
     (w : withinBand (activityForBands t) b = true) : flatTaxBand t b = some b := by
-  simp [flatTaxBand, h, w]
+  simp [flatTaxBand, incomeBand, h, w]
 
 /-- § 7a odst. 1 pism. a) a odst. 6: dan muze urcit jen zvolene nebo oznamene pasmo, jehoz
 rozhodne prijmy poplatnik nepresahl. -/

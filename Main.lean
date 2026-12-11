@@ -611,7 +611,14 @@ def flatRows : List (String × (FlatRegime → Zdp.PausalniRezim.Result → Stri
    ("pausalni: mesicni zaloha § 38lk", fun _ r => fmt r.monthlyAdvance),
    ("pausalni: uhrn zaloh § 38lk", fun _ r => fmt r.advances),
    ("pausalni: dan rovna pausalni § 7a/1", fun _ r =>
-     if r.amounts.isSome then "ano" else if r.onlyMinorOtherIncome then "ne (pism. a)" else "ne (pism. b)"),
+     if r.amounts.isSome then "ano" else if r.onlyMinorOtherIncome then "ne (pism. a)"
+     else if r.failures.contains .bandIncome then "ne (pism. a, b)" else "ne (pism. b)"),
+   ("pausalni: posuzovana pasma § 7a", fun _ r => bandList r.considered),
+   ("pausalni: duvody § 7a", fun _ r => if r.failures.isEmpty then "-" else
+     String.intercalate ", " (r.failures.map fun
+       | .bandIncome => "prijmy nad pasmo"
+       | .employment => "zamestnani"
+       | .otherIncome => "uhrn § 8 az 10")),
    ("pausalni: pasmo pausalni dane § 7a/6", fun _ => amount fun a => toString a.band.number),
    ("pausalni: pausalni dan § 7a/6", fun _ => amount fun a => fmt a.tax),
    ("pausalni: duchodove pojistne § 5b/3", fun _ => amount fun a => fmt a.pension),
