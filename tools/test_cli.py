@@ -255,6 +255,39 @@ class CommandLineTests(unittest.TestCase):
             self.assertLess(wage["profitAfterWages"], 24)
             cap = (46557 if year == 2025 else 48967) * 48
             self.assertLessEqual(wage["payroll"]["employeeSocial"], (cap * 71 + 999) // 1000 + 11)
+        # Hledani mzdy: bez deti vyhrava sama dividenda, mzda s rostouci castkou cistou castku snizuje.
+        search = company(zisk=1000000, hledatMzdu=True, krokMzdy=100)["hledani"]
+        self.assertEqual((search["od"], search["do"], search["nejlepsi"], search["samaDividenda"]),
+                         (22400, 62281, "dividenda", 671500))
+        self.assertEqual([(b["bod"], b["mesicniMzda"], b["cistaCastka"]) for b in search["body"]],
+                         [("minimalni mzda", 22400, 658178), ("nejvyssi mzda z rozpoctu", 62281, 579431)])
+        # Bez jineho pokryti plati spolecnik v mesicich bez mzdy pojistne OBZP 3 024 Kc.
+        case = company(zisk=1000000, mesicniMzda=22400, zdravotniPojisteniJinak=False, hledatMzdu=True, krokMzdy=100)
+        self.assertEqual((case["obzp"], case["cistePoObzp"], case["rozdilCisteho"]),
+                         ({"dividenda": 36288, "mzdaAZbylaDividenda": 0},
+                          {"dividenda": 635212, "mzdaAZbylaDividenda": 658178}, 22966))
+        self.assertEqual((case["hledani"]["nejlepsi"], case["hledani"]["mesicniMzda"]), ("mzda", 22400))
+        case = company(zisk=1000000, mesicu=6, mesicniMzda=22400, zdravotniPojisteniJinak=False)
+        self.assertEqual(case["obzp"], {"dividenda": 36288, "mzdaAZbylaDividenda": 18144})
+        self.assertNotIn("obzp", company(zisk=1000000, mesicniMzda=22400, zdravotniPojisteniJinak=True))
+        # Zvyhodneni na deti se vyplati jako bonus uz pri minimalni mzde, vyssi mzda ho jen spotrebuje na dan.
+        search = company(zisk=1000000, osobni={"deti": [False, False]}, hledatMzdu=True, krokMzdy=100)["hledani"]
+        self.assertEqual((search["nejlepsi"], search["mesicniMzda"], search["cistaCastka"]), ("mzda", 22400, 695702))
+        self.assertEqual([(b["bod"], b["mesicniMzda"]) for b in search["body"]][1], ("dan prevysi slevy a zvyhodneni", 37984))
+        points = [b["bod"] for b in company(zisk=40000000, hledatMzdu=True, krokMzdy=1000)["hledani"]["body"]]
+        self.assertEqual(points, ["minimalni mzda", "vyssi sazba dane", "maximalni vymerovaci zaklad", "nejvyssi mzda z rozpoctu"])
+        # Uplny pruchod po korune neni horsi nez jednotlive vypocty po 100 Kc.
+        exact = company(zisk=500000, hledatMzdu=True)["hledani"]
+        coarse = max(company(zisk=500000, mesicniMzda=wage)["mzdaAZbylaDividenda"]["net"]
+                     for wage in range(exact["od"], exact["do"] + 1, 100))
+        self.assertEqual(exact["krok"], 1)
+        self.assertGreaterEqual(exact["cistaCastka"], coarse)
+        self.assertLess(exact["cistaCastka"] - coarse, 250)
+        self.assertEqual(company(zisk=500000, mesicniMzda=exact["mesicniMzda"])["mzdaAZbylaDividenda"]["net"], exact["cistaCastka"])
+        for fields, message in ((dict(zisk=40000000, hledatMzdu=True), "pruchod by presahl 500 000 mezd"),
+                                (dict(zisk=1000000, hledatMzdu=True, krokMzdy=0), "$.krokMzdy musi byt kladny")):
+            self.input.write_text(json.dumps(fields))
+            self.assert_error(invoke(DPFO, "sro", self.input), 1, message)
         rows = self.table({"samostatnyZaklad": {"zahranicniDividendy": 100099}},
                           {"zamestnani": 134400, "osobni": {"deti": [False]},
                            "samostatnyZaklad": {"zahranicniDividendy": 100000}},

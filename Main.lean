@@ -1410,23 +1410,60 @@ def vatCommand (data : Json) : Except String String := do
   let day := ((r.starts early).map toString).getD "nevznika"
   return s!"Obrat za rok {year}: {fmtAmount r.turnover} Kc\nPlatcovstvi DPH: {day}"
 
+/-- Body, ve kterych se meni sklon ciste castky podle mesicni mzdy, serazene podle mzdy. -/
+def wageBreakpoints (p : Params) (profit : Int) (months : Nat) (person : Personal) (lo hi : Nat) : List (String × Nat) :=
+  let taxed (w : Nat) := 0 < (CzLaw.Zdp.Dppo.payoutAt p profit months w person).personalTaxAfterBonus
+  -- Rocni dan po bonusu s mzdou neklesa, prvni mzdu s kladnou dani proto najde puleni.
+  let rec search (a b : Nat) : Nat :=
+    if h : a < b then
+      let mid := (a + b) / 2
+      if taxed mid then search a mid else search (mid + 1) b
+    else a
+    termination_by b - a
+    decreasing_by all_goals omega
+  let higherRate := (rateThreshold p).toNat / months + 1
+  let maximum := ((CzLaw.SocialniPojistne.Osvc.maximumBase p).toNat + months - 1) / months
+  let points := [("minimalni mzda", lo)]
+    ++ (if taxed hi && !taxed lo then [("dan prevysi slevy a zvyhodneni", search lo hi)] else [])
+    ++ [("vyssi sazba dane", higherRate), ("maximalni vymerovaci zaklad", maximum), ("nejvyssi mzda z rozpoctu", hi)]
+  (points.filter fun (_, w) => lo ≤ w && w ≤ hi).mergeSort fun a b => a.2 ≤ b.2
+
 /-- Srovnani ze stejneho rozpoctu jednoho spolecnika bez dalsich prijmu. -/
 def companyCommand (data : Json) : Except String String := do
-  let j ← inputObj "$" data ["rok", "zisk", "mesicu", "mesicniMzda", "osobni"]
+  let j ← inputObj "$" data ["rok", "zisk", "mesicu", "mesicniMzda", "osobni", "zdravotniPojisteniJinak", "hledatMzdu", "krokMzdy"]
   let some p := Params.ofYear? ((← optionalAmount j "rok").getD p2026.year).toNat | throw "nepodporovany rok s.r.o."
   let profit ← requiredAmount j "zisk"
   let months ← monthsPaid j "mesicu"
   if months == 0 then throw "mesicu musi byt 1 az 12"
-  let wage := (← optionalAmount j "mesicniMzda").getD (CzLaw.Zdp.Dppo.affordableWage p months profit.toNat)
+  let affordable := CzLaw.Zdp.Dppo.affordableWage p months profit.toNat
+  let wage := (← optionalAmount j "mesicniMzda").getD affordable
   if wage < p.minimumWage then throw "rozpocet nebo zadana mzda nedosahuje minimalni mzdy za plny mesic"
   let pay := CzLaw.Zdp.Dppo.payroll p months wage
   if profit < pay.cost then throw "mzda a odvody firmy prevysuji zisk"
   let person ← parsePersonal j
+  let coveredFlag ← flag j "zdravotniPojisteniJinak"
+  let covered := (j.fields.get? "zdravotniPojisteniJinak").isNone || coveredFlag
   let d := CzLaw.Zdp.Dppo.payout p profit {} person
   let w := CzLaw.Zdp.Dppo.payout p profit pay person
-  return (Json.mkObj [("rok", toJson p.year), ("zisk", toJson profit), ("mesicu", toJson months),
+  let net := fun (x : Int) => CzLaw.Zdp.Dppo.netAfterCoverage p profit months x person covered
+  let coverage := if covered then [] else
+    [("obzp", Json.mkObj [("dividenda", toJson (CzLaw.Zdp.Dppo.uncoveredPremium p 0)),
+        ("mzdaAZbylaDividenda", toJson (CzLaw.Zdp.Dppo.uncoveredPremium p months))]),
+     ("cistePoObzp", Json.mkObj [("dividenda", toJson (net 0)), ("mzdaAZbylaDividenda", toJson (net wage))])]
+  let search ← if !(← flag j "hledatMzdu") then pure [] else do
+    let step := ((← optionalAmount j "krokMzdy").getD 1).toNat
+    let lo := p.minimumWage.toNat
+    if step = 0 then throw "$.krokMzdy musi byt kladny"
+    if (affordable - lo) / step > 500000 then throw "$.krokMzdy: pruchod by presahl 500 000 mezd, zvolte vetsi krok"
+    let (best, bestNet) := CzLaw.Zdp.Dppo.bestWage p profit months person covered lo affordable step
+    let points := (wageBreakpoints p profit months person lo affordable).map fun (name, x) =>
+      Json.mkObj [("bod", toJson name), ("mesicniMzda", toJson x), ("cistaCastka", toJson (net x))]
+    pure [("hledani", Json.mkObj [("od", toJson lo), ("do", toJson affordable), ("krok", toJson step),
+      ("mesicniMzda", toJson best), ("cistaCastka", toJson bestNet), ("samaDividenda", toJson (net 0)),
+      ("nejlepsi", toJson (if net 0 < bestNet then "mzda" else "dividenda")), ("body", toJson points)])]
+  return (Json.mkObj ([("rok", toJson p.year), ("zisk", toJson profit), ("mesicu", toJson months),
     ("mesicniMzda", toJson wage), ("dividenda", toJson d), ("mzdaAZbylaDividenda", toJson w),
-    ("rozdilCisteho", toJson (w.net - d.net))]).compress
+    ("rozdilCisteho", toJson (net wage - net 0))] ++ coverage ++ search)).compress
 
 def readJsonFile (path : String) : IO (Except String Json) := do
   let read : IO String := do

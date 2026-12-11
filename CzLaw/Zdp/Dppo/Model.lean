@@ -1,6 +1,7 @@
 import CzLaw.Zdp.Dpfo.Payroll
 import CzLaw.SocialniPojistne.Zamestnanec.Model
 import CzLaw.ZdravotniPojistne.Zamestnanec.Model
+import CzLaw.ZdravotniPojistne.Obzp.Model
 
 namespace CzLaw.Zdp.Dppo
 
@@ -56,7 +57,8 @@ structure Payout where
   deriving Lean.ToJson
 
 /-- Obe vetve pouziji stejny ucetni zisk pred mzdou. Zbyvajici zisk se vyplati v jedne dividende.
--- MODEL: [company.coverage] spolecnik ma zajistene zdravotni pojisteni i bez mzdy, nema dalsi zdanitelne prijmy. -/
+-- MODEL: [company.coverage] spolecnik nema dalsi zdanitelne prijmy. Zdravotni pojisteni v mesicich bez mzdy ma podle vstupu
+zajistene jinak, nebo ho plati jako osoba bez zdanitelnych prijmu (`uncoveredPremium`). -/
 def payout (p : Dpfo.Params) (profit : Int) (w : Payroll) (person : Dpfo.Personal) : Payout :=
   let remaining := profit - w.cost
   let company := corporateTax remaining
@@ -75,6 +77,32 @@ def affordableWage (p : Dpfo.Params) (months budget : Nat) : Nat :=
     termination_by hi - lo
     decreasing_by all_goals omega
   search 0 (budget / months)
+
+/-- § 3b zakona c. 592/1992 Sb.: pojistne osoby bez zdanitelnych prijmu za mesice roku bez mzdy.
+-- MODEL: [company.obzp] bez jineho pokryti je spolecnik v mesicich bez mzdy rezidentem bez zamestnani, bez samostatne cinnosti a bez platby statu. -/
+def uncoveredPremium (p : Dpfo.Params) (paidMonths : Nat) : Int :=
+  ((List.range 12).length - paidMonths : Nat) * ZdravotniPojistne.Obzp.monthlyPremium p true false false false
+
+/-- Mzdova vetev pri dane mesicni mzde, nulova mzda je sama dividenda. -/
+def payoutAt (p : Dpfo.Params) (profit : Int) (months : Nat) (wage : Int) (person : Dpfo.Personal) : Payout :=
+  payout p profit (if wage = 0 then {} else payroll p months wage) person
+
+/-- Cista castka spolecnika po odecteni pojistneho za mesice bez mzdy, neni-li pojisteni zajisteno jinak. -/
+def netAfterCoverage (p : Dpfo.Params) (profit : Int) (months : Nat) (wage : Int) (person : Dpfo.Personal)
+    (covered : Bool) : Int :=
+  (payoutAt p profit months wage person).net -
+    (if covered then 0 else uncoveredPremium p (if wage = 0 then 0 else months))
+
+/-- Uplny pruchod mezd od `lo` po `hi` s danym krokem: prvni mzda s nejvyssi cistou castkou. -/
+def bestWage (p : Dpfo.Params) (profit : Int) (months : Nat) (person : Dpfo.Personal) (covered : Bool)
+    (lo hi step : Nat) : Nat × Int := Id.run do
+  let net (w : Nat) := netAfterCoverage p profit months w person covered
+  let mut best := (lo, net lo)
+  for i in [1:(hi - lo) / step + 1] do
+    let w := lo + i * step
+    let n := net w
+    if best.2 < n then best := (w, n)
+  return best
 
 /-- Pri stejne mzde kazdych dalsich 100 000 Kc rozdelitelneho zisku prinese 67 150 Kc cisteho. -/
 theorem distribution_period {profit : Int} (h : 0 ≤ profit) :
