@@ -96,6 +96,17 @@ class ExportTest(unittest.TestCase):
             fragment(1, "činí 5 Kč"), fragment(2, "činí 6 Kč")]}))
         with self.assertRaisesRegex(ValueError, "se lisi textem"):
             extract(self.directory, out, {"sb/2000/1"}, set())
+        # Kopie se stejnym textem smi vest fragment pod jinym oznacenim uzlu, plati kopie s nizsim cislem dokumentu.
+        renamed = dict(node(9, 2), **{"znění-fragment-eli": iri + "/norma/frag_2"})
+        kept = dict(node(7, 1), **{"znění-fragment-eli": iri + "/norma/frag_1"})
+        self.write("003PravniAktZneniFragment.json.gz", json.dumps({"položky": [renamed, kept]}))
+        self.write("004PravniAktFragment.json.gz", json.dumps({"položky": [fragment(1, "činí 5 Kč"), fragment(2, "činí 5 Kč")]}))
+        extract(self.directory, out, {"sb/2000/1"}, set())
+        row = json.loads((out / "sb-2000-1_2001-01-01.jsonl").read_text(encoding="utf-8"))
+        self.assertEqual((row["fragmentId"], row["eli"]), (1, iri + "/norma/frag_1"))
+        self.write("004PravniAktFragment.json.gz", json.dumps({"položky": [fragment(1, "činí 5 Kč"), fragment(2, "činí 6 Kč")]}))
+        with self.assertRaisesRegex(ValueError, "se lisi textem"):
+            extract(self.directory, out, {"sb/2000/1"}, set())
         # Tentyz uzel dvakrat v jednom dokumentu zustava chybou exportu.
         self.write("003PravniAktZneniFragment.json.gz", json.dumps({"položky": [node(7, 1), node(7, 1)]}))
         with self.assertRaisesRegex(ValueError, "duplicitni uzel"):

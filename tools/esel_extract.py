@@ -176,11 +176,19 @@ def extract(bulk, target, acts, requested, expected_counts=None, history=None):
     if unresolved:
         raise ValueError(f"Chybi {len(unresolved)} fragmentu, napr. {min(unresolved)}")
 
+    def fragment(row):
+        return (plain(texts[row["fragmentId"]][0]), *texts[row["fragmentId"]][1:])
+
     def content(group):
-        return {row["eli"]: (plain(texts[row["fragmentId"]][0]), *texts[row["fragmentId"]][1:]) for row in group}
+        return {row["eli"]: fragment(row) for row in group}
+
+    def sequence(group):
+        """Texty v poradi hierarchie. Kopie smi tentyz fragment vest pod jinym oznacenim uzlu."""
+        return [fragment(row) for row in sorted(group, key=lambda r: r["hierHex"] or "")]
     for (act, version), group in rows.items():
         for document in documents[act, version]:
-            if content(copies[(act, version, document)]) != content(group):
+            copy = copies[(act, version, document)]
+            if content(copy) != content(group) and sequence(copy) != sequence(group):
                 raise ValueError(f"Kopie zneni {act} {version} se lisi textem")
 
     with output_directory(target) as stage:
