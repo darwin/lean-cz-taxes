@@ -490,6 +490,62 @@ class CommandLineTests(unittest.TestCase):
         res = invoke(sys.executable, ROOT / "tools" / "share_lots.py", self.input)
         self.assert_error(res, 1, "denProdeje patří do roku výpočtu")
 
+    def test_years_carry_state(self):
+        """Vicelety vypocet: ztrata, zalohy na dan a zaklady pro zalohy pojistneho prechazeji do dalsiho roku."""
+        def years(*entries, args=()):
+            self.input.write_text(json.dumps({"roky": list(entries)}), encoding="utf-8")
+            return json.loads(self.tool("years.py", self.input, "--json", *args))
+        def single(year, variant):
+            self.input.write_text(json.dumps({"rok": year, "varianty": [variant]}), encoding="utf-8")
+            return json.loads(subprocess.check_output([DPFO, "--data", self.input], text=True, encoding="utf-8"))["varianty"][0]
+        loss = {"zamestnani": 600000, "osvc": {"zivnost": 400000, "vydaje": "skutecne", "skutecneVydaje": 480000}}
+        result = years({"rok": 2025, "varianta": loss}, {"rok": 2026, "zmeny": {"osvc": {"zivnost": 530000}}})
+        first, second = result["roky"]
+        self.assertEqual(second["prenosy"], [{"pole": "drivejsiZtraty[0].zustatek", "hodnota": 80000, "puvod": 2025,
+                                              "zdroj": "nevyuzita letosni ztrata"}])
+        self.assertEqual(second["vstup"]["drivejsiZtraty"], [{"rok": 2025, "zustatek": 80000, "uplatnit": 80000}])
+        # Rok vicelete rady se shodne se samostatnym vypoctem, do ktereho se prenesena ztrata zapise rucne.
+        manual = single(2026, dict(loss, osvc=dict(loss["osvc"], zivnost=530000),
+                                   drivejsiZtraty=[{"rok": 2025, "zustatek": 80000, "uplatnit": 80000}]))
+        self.assertEqual((manual["radky"]["ztrata 2025: uplatneno"], manual["radky"]["ztrata 2025: pro dalsi rok"]), ("50 000", "30 000"))
+        self.assertEqual(second["castky"]["odvody"], manual["castky"]["odvody"])
+        self.assertEqual(result["soucet"]["odvody"], first["castky"]["odvody"] + second["castky"]["odvody"])
+        business = {"osvc": {"zivnost": 1200000}, "pojistne": {
+            "duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12,
+            "duchodoveZalohy": {"dosavadniZaloha": 5000, "prehled": {"mesic": 4, "danovyZaklad": 400000, "mesicuVykonu": 12}},
+            "zdravotniZalohy": {"dosavadniZaloha": 3000, "prehled": {"mesic": 4, "vymerovaciZaklad": 200000, "mesicuVykonu": 12}}}}
+        change = {"osvc": {"zivnost": 1500000}}
+        result = years({"rok": 2025, "varianta": business}, {"rok": 2026, "mesicPrehledu": 5, "zmeny": change})
+        second = result["roky"][1]
+        carried = {(c["pole"], c["hodnota"], c["puvod"]) for c in second["prenosy"]}
+        self.assertEqual(carried, {
+            ("platbyDane.ostatniDanoveZalohy", 16500, 2025),
+            ("pojistne.duchodoveZalohy.prehled.danovyZaklad", 480000, 2025), ("pojistne.duchodoveZalohy.dosavadniZaloha", 5354, 2025),
+            ("pojistne.zdravotniZalohy.prehled.vymerovaciZaklad", 279342, 2025), ("pojistne.zdravotniZalohy.dosavadniZaloha", 3143, 2025)})
+        self.assertEqual(second["vstup"]["platbyDane"], {"srazeneZalohy": 0, "ostatniDanoveZalohy": 33000})
+        manual = single(2026, second["vstup"])
+        self.assertEqual(manual["castky"], {k: v for k, v in second["castky"].items()} | {"obzp": None})
+        self.assertEqual((manual["platby"]["doplatekDane"], manual["platby"]["duchodoveZalohy"][4:6]), (26160, [5720, 6424]))
+        # Bez mesice podani prehledu se zalohy pojistneho neprenesou a vystup to rekne.
+        second = years({"rok": 2025, "varianta": business}, {"rok": 2026, "zmeny": change})["roky"][1]
+        self.assertNotIn("duchodoveZalohy", second["vstup"]["pojistne"])
+        self.assertIn("pojistne.duchodoveZalohy nepřeneseny: chybí mesicPrehledu roku 2026", second["poznamky"])
+        # U zamestnance bez zadanych plateb dane se zalohy neprenesou, srazene zalohy tool nezna.
+        mixed = dict(business, zamestnani=300000)
+        second = years({"rok": 2025, "varianta": mixed}, {"rok": 2026, "mesicPrehledu": 5, "zmeny": {}})["roky"][1]
+        self.assertNotIn("platbyDane", second["vstup"])
+        self.assertTrue(any("chybí platbyDane.srazeneZalohy" in note for note in second["poznamky"]))
+        moved = years({"rok": 2025, "varianta": business}, {"rok": 2026, "mesicPrehledu": 5, "zmeny": change},
+                      args=("--presun", "osvc.zivnost", "100000"))["presun"]
+        self.assertEqual([(r["rok"], r["rozdil"]) for r in moved["roky"]], [(2025, -12424), (2026, 15124)])
+        self.assertEqual(moved["rozdilCelkem"], 2700)
+        for entries, message in (([{"rok": 2025, "varianta": loss}, {"rok": 2027, "zmeny": {}}], "roky musí následovat bezprostředně po sobě"),
+                                 ([{"rok": 2025, "zmeny": {}}, {"rok": 2026, "zmeny": {}}], "první rok musí obsahovat pole varianta"),
+                                 ([{"rok": 2025, "varianta": loss}], "aspoň dvou letech"),
+                                 ([{"rok": 2025, "varianta": loss}, {"rok": 2026, "zmeny": {"osvc": {"zivnost": -1}}}], "rok 2026:")):
+            self.input.write_text(json.dumps({"roky": entries}), encoding="utf-8")
+            self.assert_error(invoke(sys.executable, ROOT / "tools" / "years.py", self.input), 1, message)
+
     def test_household_split(self):
         """Rozdeleni deti, uroku a spoluprace mezi manzele: poradi podle odvodu domacnosti a shoda s rucni variantou."""
         def split(**fields):

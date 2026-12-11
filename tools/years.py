@@ -1,0 +1,247 @@
+#!/usr/bin/env python3
+"""Spocita posloupnost let a hodnoty, ktere jeden rok predava dalsimu, zapise do vstupu nasledujiciho roku."""
+
+import argparse
+import copy
+from decimal import Decimal
+import json
+from pathlib import Path
+
+from model_cli import money_json, run_model
+
+YEAR_KEYS = {"rok", "varianta", "zmeny", "mesicPrehledu"}
+AMOUNTS = ("danPoBonusu", "zdravotni", "duchodove", "socialniZamestnance", "zdravotniZamestnance", "odvody", "tokPoOdvodech")
+# Pole, ktera patri jen svemu roku. Do dalsiho roku se nededi, plni je prenos nebo vstup toho roku.
+YEARLY = (("drivejsiZtraty",), ("platbyDane",), ("pojistne", "duchodoveZalohy"), ("pojistne", "zdravotniZalohy"))
+
+
+def amount(cell):
+    """Castka z radku tabulky. Pomlcka znamena, ze radek pro variantu neplati."""
+    return None if cell in (None, "-") else Decimal(cell.replace(" ", "").replace(",", "."))
+
+
+def merge(base, patch):
+    """Zmeny proti predchozimu roku: objekty se spojuji, null pole odebere."""
+    result = copy.deepcopy(base)
+    for key, value in patch.items():
+        if value is None:
+            result.pop(key, None)
+        elif isinstance(value, dict) and isinstance(result.get(key), dict):
+            result[key] = merge(result[key], value)
+        else:
+            result[key] = copy.deepcopy(value)
+    return result
+
+
+def inherited(variant):
+    result = copy.deepcopy(variant)
+    for path in YEARLY:
+        parent = result
+        for key in path[:-1]:
+            parent = parent.get(key, {})
+        parent.pop(path[-1], None)
+    return result
+
+
+def read_years(data):
+    years = data.get("roky") if isinstance(data, dict) else None
+    if not isinstance(years, list) or len(years) < 2 or set(data) != {"roky"}:
+        raise ValueError("vstup musí být objekt s polem roky o aspoň dvou letech")
+    result = []
+    for i, entry in enumerate(years):
+        if not isinstance(entry, dict) or set(entry) - YEAR_KEYS or not isinstance(entry.get("rok"), int):
+            raise ValueError(f"roky[{i}] smí obsahovat jen: {', '.join(sorted(YEAR_KEYS))}")
+        if ("varianta" in entry) == ("zmeny" in entry):
+            raise ValueError(f"roky[{i}] musí obsahovat právě jedno z polí varianta a zmeny")
+        if i == 0 and "zmeny" in entry:
+            raise ValueError("první rok musí obsahovat pole varianta")
+        if i and entry["rok"] != years[i - 1]["rok"] + 1:
+            raise ValueError("roky musí následovat bezprostředně po sobě")
+        month = entry.get("mesicPrehledu")
+        if month is not None and month not in range(1, 13):
+            raise ValueError(f"roky[{i}].mesicPrehledu musí být měsíc 1 až 12")
+        own = entry["varianta"] if "varianta" in entry else merge(inherited(result[-1]["vlastni"]), entry["zmeny"])
+        if not isinstance(own, dict):
+            raise ValueError(f"roky[{i}].varianta musí být objekt")
+        result.append({"rok": entry["rok"], "vlastni": own, "mesicPrehledu": month})
+    return result
+
+
+def assess(year, variant):
+    return run_model({"rok": year, "varianty": [variant]})["varianty"][0]
+
+
+def carry(previous, variant, year, month, pending):
+    """Doplni do varianty hodnoty z predchoziho roku. Vraci seznam prenosu a poznamky, co prenest neslo."""
+    carried, notes = [], []
+    source, rows, payments = previous["rok"], previous["vysledek"]["radky"], previous["vysledek"]["platby"]
+
+    def record(field, value, origin, row):
+        carried.append({"pole": field, "hodnota": value, "puvod": origin, "zdroj": row})
+
+    # § 34 odst. 1: zustatky drivejsich ztrat a letosni ztrata, v poradi od nejstarsi.
+    losses = []
+    for label, cell in rows.items():
+        if label.startswith("ztrata ") and label.endswith(": pro dalsi rok") and amount(cell):
+            losses.append((int(label.split()[1].rstrip(":")), amount(cell), label))
+    if amount(rows.get("nevyuzita letosni ztrata")):
+        losses.append((source, amount(rows["nevyuzita letosni ztrata"]), "nevyuzita letosni ztrata"))
+    if losses and "drivejsiZtraty" in variant:
+        notes.append("drivejsiZtraty jsou zadány ručně, ztráty z předchozích let se nepřenášejí")
+    elif losses:
+        variant["drivejsiZtraty"] = []
+        for origin, value, label in sorted(losses):
+            # Ztrata se v priznani uvadi v celych Kc, zlomek koruny proto nepreneseme.
+            whole = int(value)
+            variant["drivejsiZtraty"].append({"rok": origin, "zustatek": whole, "uplatnit": whole})
+            record(f"drivejsiZtraty[{len(variant['drivejsiZtraty']) - 1}].zustatek", whole, origin, label)
+
+    # § 38a odst. 3 a 4: zalohy splatne v tomto roce. Breznova zaloha ctvrtletniho platce patri az dalsimu roku.
+    advances = [(source, a["castka"], a["mesic"]) for a in payments.get("zalohyDalsiObdobi") or [] if a["mesic"] > 3]
+    advances += pending
+    later = [(source, a["castka"], a["mesic"]) for a in payments.get("zalohyDalsiObdobi") or [] if a["mesic"] <= 3]
+    if advances:
+        employed = any(key in variant for key in ("zamestnani", "mzdyPoMesicich"))
+        paid = variant.get("platbyDane")
+        if paid is not None and "ostatniDanoveZalohy" in paid:
+            notes.append("platbyDane.ostatniDanoveZalohy jsou zadány ručně, zálohy podle § 38a se nepřenášejí")
+        elif paid is None and employed:
+            notes.append("zálohy podle § 38a nepřeneseny: u zaměstnání chybí platbyDane.srazeneZalohy")
+        else:
+            total = sum(value for _, value, _ in advances)
+            # Bez zamestnani zadne srazene zalohy nejsou, objekt plateb proto zalozime se znamou nulou.
+            variant.setdefault("platbyDane", {"srazeneZalohy": 0})["ostatniDanoveZalohy"] = total
+            for origin, value, due in advances:
+                record("platbyDane.ostatniDanoveZalohy", value, origin, f"zaloha § 38a splatna v mesici {due}")
+
+    # Prehledy za predchozi rok urcuji zalohy obou pojistnych od mesice po podani.
+    business = "osvc" in variant and "pausalniRezim" not in variant
+    insurance = variant.get("pojistne", {})
+    worked = amount(rows.get("duchodove: mesicu cinnosti § 5b"))
+    schedules = (
+        ("duchodoveZalohy", "danovyZaklad", "dilci zaklad § 7", "duchodoveZalohy", worked),
+        ("zdravotniZalohy", "vymerovaciZaklad", "zdravotni: vymerovaci zaklad § 3a", "zdravotniZalohy",
+         Decimal(len(previous["vstup"].get("pojistne", {}).get("zdravotniZalohy", {}).get("cinnost", range(12))))))
+    for key, base_key, row, paid_key, months in schedules:
+        base = amount(rows.get(row))
+        if not business or base is None or not months:
+            continue
+        if "prehled" in insurance.get(key, {}):
+            notes.append(f"pojistne.{key}.prehled je zadán ručně, základ z roku {source} se nepřenáší")
+            continue
+        if month is None:
+            notes.append(f"pojistne.{key} nepřeneseny: chybí mesicPrehledu roku {year}")
+            continue
+        schedule = variant.setdefault("pojistne", {}).setdefault(key, {})
+        # Prehled uvadi zaklad v celych Kc, zaporny zaklad se do prehledu nepise.
+        whole = max(int(base), 0)
+        schedule["prehled"] = {"mesic": month, base_key: whole, "mesicuVykonu": int(months)}
+        record(f"pojistne.{key}.prehled.{base_key}", whole, source, row)
+        last = (payments.get(paid_key) or [None])[-1]
+        if "dosavadniZaloha" not in schedule and last is not None:
+            schedule["dosavadniZaloha"] = last
+            record(f"pojistne.{key}.dosavadniZaloha", last, source, f"{key}: zaloha za prosinec")
+    return carried, notes, later
+
+
+def compute(years):
+    results, pending = [], []
+    for entry in years:
+        variant = copy.deepcopy(entry["vlastni"])
+        carried, notes = [], []
+        if results:
+            carried, notes, pending = carry(results[-1], variant, entry["rok"], entry["mesicPrehledu"], pending)
+        try:
+            outcome = assess(entry["rok"], variant)
+        except ValueError as error:
+            raise ValueError(f"rok {entry['rok']}: {str(error).removeprefix('chyba: ')}") from None
+        results.append({"rok": entry["rok"], "vstup": variant, "prenosy": carried, "poznamky": notes, "vysledek": outcome})
+    return results
+
+
+def summary(results):
+    years = [{"rok": r["rok"], "castky": {k: r["vysledek"]["castky"].get(k) for k in AMOUNTS},
+              "prenosy": r["prenosy"], "poznamky": r["poznamky"], "vstup": r["vstup"]} for r in results]
+    total = {}
+    for key in AMOUNTS:
+        values = [y["castky"][key] for y in years]
+        # Tok lze secist jen tehdy, kdyz ho zna kazdy rok. Ostatni castky chybeji v letech, kterych se netykaji.
+        missing = any(v is None for v in values) if key == "tokPoOdvodech" else all(v is None for v in values)
+        total[key] = None if missing else sum(v or 0 for v in values)
+    return {"roky": years, "soucet": total}
+
+
+def shift(years, field, value, origin):
+    """Presune castku pole z roku puvodu do roku nasledujiciho a porovna odvody obou let."""
+    index = next((i for i, y in enumerate(years) if y["rok"] == origin), None)
+    if index is None or index + 1 >= len(years):
+        raise ValueError("--z-roku musí být rok, po kterém následuje další rok výpočtu")
+    moved = copy.deepcopy(years)
+    for entry, sign in ((moved[index], -1), (moved[index + 1], 1)):
+        parent = entry["vlastni"]
+        *path, key = field.split(".")
+        for part in path:
+            parent = parent.setdefault(part, {})
+        parent[key] = parent.get(key, 0) + sign * value
+        if parent[key] < 0:
+            raise ValueError(f"přesun by v roce {entry['rok']} dal záporné pole {field}")
+    before, after = summary(compute(years)), summary(compute(moved))
+    return {"pole": field, "castka": value, "zRoku": origin,
+            "roky": [{"rok": b["rok"], "odvodyPred": b["castky"]["odvody"], "odvodyPo": a["castky"]["odvody"],
+                      "rozdil": a["castky"]["odvody"] - b["castky"]["odvody"]}
+                     for b, a in zip(before["roky"], after["roky"])],
+            "rozdilCelkem": after["soucet"]["odvody"] - before["soucet"]["odvody"]}
+
+
+def cell(value):
+    return "-" if value is None else f"{value:,}".replace(",", " ")
+
+
+def text(result, moved=None):
+    years = result["roky"]
+    labels = {"danPoBonusu": "daň po bonusu", "zdravotni": "zdravotní OSVČ", "duchodove": "důchodové OSVČ",
+              "socialniZamestnance": "sociální zaměstnance", "zdravotniZamestnance": "zdravotní zaměstnance",
+              "odvody": "odvody celkem", "tokPoOdvodech": "tok po odvodech"}
+    width = max(len(v) for v in labels.values())
+    lines = [" | ".join(["".ljust(width)] + [str(y["rok"]).rjust(12) for y in years] + ["součet".rjust(12)])]
+    for key, label in labels.items():
+        if all(y["castky"][key] is None for y in years):
+            continue
+        lines.append(" | ".join([label.ljust(width)] + [cell(y["castky"][key]).rjust(12) for y in years]
+                                + [cell(result["soucet"][key]).rjust(12)]))
+    for y in years:
+        if y["prenosy"] or y["poznamky"]:
+            lines += ["", f"Rok {y['rok']}"]
+        lines += [f"- {c['pole']} = {cell(c['hodnota'])} Kč, původ rok {c['puvod']} ({c['zdroj']})" for c in y["prenosy"]]
+        lines += [f"- {note}" for note in y["poznamky"]]
+    if moved:
+        lines += ["", f"Přesun {cell(moved['castka'])} Kč v poli {moved['pole']} z roku {moved['zRoku']} do roku {moved['zRoku'] + 1}"]
+        lines += [f"- {r['rok']}: odvody {cell(r['odvodyPred'])} → {cell(r['odvodyPo'])} Kč ({r['rozdil']:+,} Kč)".replace(",", " ")
+                  for r in moved["roky"]]
+        lines.append(f"- celkem {moved['rozdilCelkem']:+,} Kč".replace(",", " "))
+    return "\n".join(lines)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("soubor", type=Path)
+    parser.add_argument("--json", action="store_true")
+    parser.add_argument("--presun", nargs=2, metavar=("POLE", "CASTKA"), help="např. osvc.zivnost 100000")
+    parser.add_argument("--z-roku", type=int, help="rok, ze kterého se částka přesouvá do roku následujícího")
+    args = parser.parse_args()
+    try:
+        years = read_years(json.loads(args.soubor.read_text(encoding="utf-8-sig")))
+        result = summary(compute(years))
+        moved = None
+        if args.presun:
+            moved = shift(years, args.presun[0], int(args.presun[1]), args.z_roku if args.z_roku is not None else years[0]["rok"])
+    except ValueError as error:
+        parser.exit(1, f"chyba: {str(error).removeprefix('chyba: ')}\n")
+    if args.json:
+        print(money_json(dict(result, presun=moved) if moved else result))
+    else:
+        print(text(result, moved))
+
+
+if __name__ == "__main__":
+    main()
