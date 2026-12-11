@@ -183,7 +183,7 @@ structure Personal where
 
 /-- Rocni vstupy jednoho ceskeho danoveho rezidenta.
 -- MODEL: tuzemske prijmy a zahranicni kapitalove prijmy v obecnem zakladu, mimo ucast
-spolecniku v. o. s. a komplementaru k. s. Vstupy jsou v celych Kc. -/
+spolecniku v. o. s. a komplementaru k. s. Castky jsou v Kc. -/
 structure Taxpayer where
   /-- § 6: prijmy ze zavisle cinnosti zahrnovane do zakladu dane. -/
   employment : Int := 0
@@ -201,8 +201,9 @@ structure Taxpayer where
 /-! ## Dilci zaklady dane -/
 
 /-- § 6: dilci zaklad dane je prijem (vydaje se neuplatnuji).
--- MODEL: vstup zahrnuje jen prijmy ze zamestnani v rocnim zakladu dane. Zvlastni srazkovy
-rezim (§ 6 odst. 4, § 36) a vypocet pro zahranici (§ 6 odst. 13) jsou mimo model. -/
+-- MODEL: vstup zahrnuje prijmy ze zamestnani v rocnim zakladu dane. U tuzemskych DPP
+rozhoduje o zahrnuti modul Agreements (§ 6 odst. 4, § 36 odst. 6). Vypocet pro zahranici
+podle § 6 odst. 13 neni zahrnut. -/
 def partial6 (t : Taxpayer) : Int := pos t.employment
 
 /-- § 7 odst. 3: uhrn zahrnutych prijmu pred vydaji. -/
@@ -428,7 +429,7 @@ def bonusIncome (t : Taxpayer) : Rat := (pos t.employment : Rat) + max t.selfEmp
 
 /-- § 16ab, § 35ba, § 35c a § 38b: rocni vypocet a predepsana dan. -/
 def compute (p : Params) (t : Taxpayer) : Result :=
-  -- MODEL: samostatny zaklad podle § 16a a zvlastni sazby podle § 36 jsou mimo vypocet.
+  -- MODEL: samostatny zaklad podle § 16a neni zahrnut. Srazku z DPP pro § 36 odst. 6 predava modul Agreements.
   -- MODEL: bez odpoctu na vyzkum ci vzdelavani (§ 34 odst. 4) a bez slev § 35, 35a a 35b.
   let rb := reducedBase t p
   let d16 := tax16 p rb

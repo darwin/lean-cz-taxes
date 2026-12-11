@@ -3,8 +3,8 @@ import Init.Data.Rat.Lemmas
 /-!
 # CzLaw.Basic — penize a zaokrouhlovani (spolecne pro vsechny predpisy)
 
-Hrube vstupy a vysledna dan jsou v celych korunach (`Int`). Procentni vydaje
-a odpocty pouzivaji presne racionalni castky v korunach (`Rat`).
+Vysledna dan je v celych korunach (`Int`). Halere a zlomky koruny pri vypoctu
+vydaju, odpoctu nebo pomernych podilu jsou presne racionalni castky v Kc (`Rat`).
 
 Deleni `/` na `Int` zaokrouhluje pro kladneho delitele smerem k minus nekonecnu
 (`Int.ediv`), coz je pro nezaporne castky, ktere zakon zaokrouhluje, "dolu".
