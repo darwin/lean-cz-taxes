@@ -516,6 +516,15 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(rows["vyporadani: doplatek/preplatek zdravotni"], ["-", "-", "36 258", "39 664", "-"])
         self.assertEqual(rows["penezni tok po DPFO a pojistnem"][1:4], ["109 940"] * 3)
 
+    def test_filing_duty(self):
+        wage = {"zamestnani": 600000}
+        confirmed = dict(wage, priznani={"soubezniPlatci": False, "prohlaseniUVsech": True})
+        rows = self.table(wage, dict(confirmed, najem={"prijmy": 20000}), dict(confirmed, najem={"prijmy": 20001}),
+                          {"osvc": {"zivnost": 1000, "vydaje": "skutecne", "skutecneVydaje": 1001}},
+                          dict(wage, priznani={"soubezniPlatci": True}), dict(wage, priznani={"soubezniPlatci": False}))
+        self.assertEqual(rows["podat priznani § 38g"], ["chybi soubeh platcu", "ne (vyjimka zamestnance)",
+                         "ano (dalsi prijmy)", "ano (danova ztrata)", "ano (soubeh platcu)", "chybi prohlaseni"])
+
     def test_agreements_by_payer(self):
         def group(payer, *wages, signed=False):
             return {"platce": payer, "mesic": 1, "odmeny": wages, "prohlaseni": signed}

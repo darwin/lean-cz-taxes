@@ -1,6 +1,7 @@
 import CzLaw.Zdp.Dpfo.Model
 import CzLaw.Zdp.Dpfo.Payroll
 import CzLaw.Zdp.Dpfo.Agreements
+import CzLaw.Zdp.Dpfo.Filing
 import CzLaw.Quote
 
 /-!
@@ -21,6 +22,18 @@ pocitajici deklarace `law_rule` potrebuje aspon jednu citaci druhu `.rule`.
 namespace CzLaw.Zdp.Dpfo
 
 def quotes : List Quote := [
+  ⟨.rule, [``filingReason], "sb-1992-586_2026-08-01", "norma/cast_4/hlava_1/par_38g/odst_7",
+    "jehož daň za toto zdaňovací období není rovna paušální dani"⟩,
+  ⟨.rule, [``filingReason], "sb-1992-586_2026-08-01", "norma/cast_4/hlava_1/par_38g/odst_2",
+    "učinil u všech těchto plátců daně na příslušné zdaňovací období prohlášení k dani"⟩,
+  ⟨.rule, [``filingReason], "sb-1992-586_2026-08-01", "norma/cast_4/hlava_1/par_38g/odst_2",
+    "pouze od jednoho a nebo postupně od více plátců daně"⟩,
+  ⟨.rule, [``filingReason, ``employeeOtherLimit], "sb-1992-586_2026-08-01", "norma/cast_4/hlava_1/par_38g/odst_2",
+    "nemá jiné příjmy podle § 7 až 10 vyšší než 20 000 Kč"⟩,
+  ⟨.rule, [``filingReason], "sb-1992-586_2026-08-01", "norma/cast_4/hlava_1/par_38g/odst_1",
+    "ale vykazuje daňovou ztrátu"⟩,
+  ⟨.rule, [``filingReason, ``filingIncomeLimit], "sb-1992-586_2026-08-01", "norma/cast_4/hlava_1/par_38g/odst_1",
+    "přesáhly 50 000 Kč"⟩,
   ⟨.rule, [``agreementWages], "sb-1992-586_2026-08-01", "norma/cast_3/par_36/odst_6",
     "započte se daň sražená z těchto příjmů na jeho daň"⟩,
   ⟨.rule, [``agreementWages], "sb-1992-586_2026-08-01", "norma/cast_3/par_36/odst_6",

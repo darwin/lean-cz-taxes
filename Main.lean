@@ -339,6 +339,7 @@ structure MonthlyWage where
   month : Nat
   gross : Int
   slip : Payslip
+  signed : Bool
 
 def parseWages (j : InputObj) : Except String (List MonthlyWage) := do
   let some data := j.fields.get? "mzdyPoMesicich" | return []
@@ -352,7 +353,7 @@ def parseWages (j : InputObj) : Except String (List MonthlyWage) := do
       throw s!"{a.path}.mesic musi byt jedinecny mesic 1 az 12"
     let gross ← requiredAmount a "hrubaMzda"
     let signed ← if (a.fields.get? "prohlaseni").isSome then flag a "prohlaseni" else pure true
-    wages := { month := m.toNat, gross, slip := payslip p2026 gross signed (← parsePersonal a) } :: wages
+    wages := { month := m.toNat, gross, signed, slip := payslip p2026 gross signed (← parsePersonal a) } :: wages
   return wages.reverse
 
 def parseAgreements (j : InputObj) : Except String (List AgreementMonth) := do
@@ -385,6 +386,8 @@ structure Variant where
   wages : List MonthlyWage
   agreements : List AgreementMonth
   includeWithholding : Bool
+  concurrent : Option Bool
+  signed : Option Bool
 
 structure Assessment where
   variant : Variant
@@ -394,6 +397,29 @@ structure Assessment where
   pension : Option (ActivityYear × SocialniPojistne.Osvc.Result) := none
   flat : Option Zdp.PausalniRezim.Result := none
   balances : Option CzLaw.Zdp.PausalniRezim.Balances := none
+
+def filingLabel (a : Assessment) : String := Id.run do
+  let v := a.variant
+  let agreements := v.agreements.filter fun g => !g.finalWithholding && 0 < g.earnings.sum
+  let single := if v.taxpayer.employment = 0 then (agreements.map (·.payer)).eraseDups.length ≤ 1
+    else !v.wages.isEmpty && agreements.isEmpty
+  let knownUnsigned := agreements.any (!·.signed) || v.wages.any (!·.signed)
+  let signed := if knownUnsigned then some false else v.signed.orElse fun _ =>
+    if v.taxpayer.employment = 0 || !v.wages.isEmpty then some true else none
+  let employers := v.concurrent.orElse fun _ => if single then some false else none
+  let t := { v.taxpayer with employment := v.taxpayer.employment + agreementWages agreements false }
+  return match filingReason t employers signed (a.flat.map (·.amounts.isSome)) with
+    | .lowIncome => "ne (do limitu)"
+    | .employeeExemption => "ne (vyjimka zamestnance)"
+    | .flatTax => "ne (pausalni dan)"
+    | .loss => "ano (danova ztrata)"
+    | .grossIncome => "ano (prijmy nad limit)"
+    | .otherIncome => "ano (dalsi prijmy)"
+    | .concurrent => "ano (soubeh platcu)"
+    | .unsigned => "ano (bez prohlaseni)"
+    | .failedFlat => "ano (nesplneni § 7a)"
+    | .needEmployers => "chybi soubeh platcu"
+    | .needDeclarations => "chybi prohlaseni"
 
 /-- § 7a: vysledek testu rozhodne mezi castkami pasma a beznym priznanim s obema prehledy. -/
 def Variant.assess (v : Variant) : Except String Assessment := do
@@ -541,7 +567,7 @@ def table (vs : List Assessment) : String := Id.run do
     let cost ← (← r.flat).costIfPaidInFull f.chosen
     return flow.receipts - flow.payments - cost
   let showPaidCash := vs.any fun r => (paidCash r).isSome
-  let labels := ["Varianta"] ++ rows.map Prod.fst ++ ["doplatek/preplatek DPFO (r. 91)"] ++ wageLabels ++ agreementLabels
+  let labels := ["Varianta"] ++ rows.map Prod.fst ++ ["doplatek/preplatek DPFO (r. 91)", "podat priznani § 38g"] ++ wageLabels ++ agreementLabels
     ++ (if months.isEmpty then [] else ["mzdy: uhrn zaloh", "mzdy: uhrn bonusu"])
     ++ (if showHealth then healthMonthsLabel :: healthRows.map Prod.fst else [])
     ++ (if showPension then pensionFields.map Prod.fst else [])
@@ -592,7 +618,7 @@ def table (vs : List Assessment) : String := Id.run do
                    fmt g.withheld, fmt g.slip.advance, fmt g.slip.bonus]
     let wageTotals := if months.isEmpty then [] else if v.wages.isEmpty then ["-", "-"]
       else [fmt (v.wages.map (·.slip.advance)).sum, fmt (v.wages.map (·.slip.bonus)).sum]
-    let cells := [s!"{i + 1}. {v.name}"] ++ values ++ [(r.taxBalance.map fmt).getD "-"] ++ wageCells ++ agreementCells ++ wageTotals ++ health ++ pension ++ exemption ++ flat ++ balances ++ flow ++ net
+    let cells := [s!"{i + 1}. {v.name}"] ++ values ++ [(r.taxBalance.map fmt).getD "-", filingLabel r] ++ wageCells ++ agreementCells ++ wageTotals ++ health ++ pension ++ exemption ++ flat ++ balances ++ flow ++ net
       ++ (if showPaidCash then [((paidCash r).map fmt).getD "-"] else [])
     let padded := cells.map (padL (width cells))
     lines := List.zipWith (fun line cell => line ++ " | " ++ cell) lines padded
@@ -605,7 +631,7 @@ def parseVariants (value : Json) : Except String (List Variant) := do
   let some (.arr vs) := root.fields.get? "varianty" | throw "$.varianty musi byt seznam"
   if vs.isEmpty then throw "$.varianty musi obsahovat alespon jednu variantu"
   vs.toList.zipIdx.mapM fun (value, i) => do
-    let j ← inputObj s!"$.varianty[{i}]" value ["nazev", "tok", "zamestnani", "vybranoSrazkou", "osvc", "kapital", "najem", "ostatni", "odpocty", "osobni", "pojistne", "pausalniRezim", "platbyDane", "mzdyPoMesicich", "dpp", "zahrnoutSrazkuDpp"]
+    let j ← inputObj s!"$.varianty[{i}]" value ["nazev", "tok", "zamestnani", "vybranoSrazkou", "osvc", "kapital", "najem", "ostatni", "odpocty", "osobni", "pojistne", "pausalniRezim", "platbyDane", "mzdyPoMesicich", "dpp", "zahrnoutSrazkuDpp", "priznani"]
     let .str name := j.field "nazev" (.str s!"varianta {i + 1}")
       | throw s!"{j.path}.nazev musi byt text"
     if name.trimAscii.isEmpty || name.toList.any (fun c =>
@@ -626,10 +652,14 @@ def parseVariants (value : Json) : Except String (List Variant) := do
     else pure none
     let wages ← parseWages j
     let t ← parseTaxpayer j
+    let filing ← j.object "priznani" ["soubezniPlatci", "prohlaseniUVsech"]
+    let fact (key : String) : Except String (Option Bool) :=
+      if (filing.fields.get? key).isSome then some <$> flag filing key else pure none
     let taxpayer := { t with employment := t.employment + (wages.map (·.gross)).sum }
     return {
       name, taxpayer, flow, premiums := ← parsePremiums j, flat, payments, wages,
-      agreements := ← parseAgreements j, includeWithholding := ← flag j "zahrnoutSrazkuDpp" }
+      agreements := ← parseAgreements j, includeWithholding := ← flag j "zahrnoutSrazkuDpp"
+      concurrent := ← fact "soubezniPlatci", signed := ← fact "prohlaseniUVsech" }
 
 def main (args : List String) : IO UInt32 := do
   match args with

@@ -248,6 +248,8 @@ Předpoklady jednotlivých funkcí označuje v kódu komentář `-- MODEL:`.
 
 ### Roční daň a peněžní tok
 
+- Řádek `podat priznani § 38g` uvede výsledek i důvod. V objektu `priznani` lze potvrdit `soubezniPlatci` a `prohlaseniUVsech` pro zaměstnání podléhající záloze. Při chybějících údajích o zaměstnání tabulka pojmenuje potřebný údaj. Výpočet pokrývá tuzemské příjmy rezidenta, vykázanou ztrátu, zaměstnaneckou výjimku a paušální režim. Zvláštní povinnosti z důvodu zahraničních příjmů a dodanění dřívějších osvobození vyžadují samostatné posouzení.
+
 - Běžnou mzdu jednoho zaměstnavatele lze zadat polem `mzdyPoMesicich` místo ročního `zamestnani`. Každá položka má jedinečný `mesic` (1 až 12), `hrubaMzda`, volitelné měsíční `osobni` a `prohlaseni` (výchozí `true`). Roční mzda je součet. Roční nároky se zadávají u varianty. Tabulka ukáže měsíční zálohy a bonusy i oba součty. Skutečné platby z potvrzení patří do `platbyDane`. Dvanáct mezd po 30 001 Kč dává při základní slevě zálohy 23 340 Kč a roční daň 23 160 Kč.
 
 - Pro řádek 91 běžného přiznání zadejte `platbyDane` s částkou `srazeneZalohy` před vrácením přeplatku, případně `vracenyPreplatek`, `ostatniDanoveZalohy` a `vyplaceneBonusy`. Vynechané volitelné částky činí nula. Při mzdě 600 000 Kč a zálohách 60 000 Kč vychází přeplatek 840 Kč. Výslovná nula znamená známou nulovou platbu, vynechaný objekt ponechá řádek neurčený. Při nesplnění paušální daně patří stejné údaje do `pausalniRezim.zaplaceneZalohy`.
