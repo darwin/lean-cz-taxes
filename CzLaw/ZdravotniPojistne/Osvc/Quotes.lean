@@ -1,4 +1,5 @@
 import CzLaw.ZdravotniPojistne.Osvc.Model
+import CzLaw.ZdravotniPojistne.Osvc.Advances
 import CzLaw.Quote
 
 /-!
@@ -12,6 +13,16 @@ stejny text. Druhy citaci popisuje `CzLaw.Quote`.
 namespace CzLaw.ZdravotniPojistne.Osvc
 
 def quotes : List Quote := [
+  ⟨.rule, [``advanceBalance], "sb-1992-592_2026-11-01", "norma/oddil_1/cast_1/par_8/odst_5",
+    "Doplatek rozdílu mezi zálohami a skutečnou výší pojistného"⟩,
+  ⟨.rule, [``ordinaryAdvance], "sb-1992-592_2026-11-01", "norma/oddil_1/cast_1/par_8/odst_3",
+    "pro kterou neplatí minimální vyměřovací základ podle § 3a, není povinna platit zálohy na pojistné"⟩,
+  ⟨.rule, [``ordinaryAdvance], "sb-1992-592_2026-11-01", "norma/oddil_1/cast_1/par_8/odst_2",
+    "za kalendářní měsíc, ve kterém byl nebo měl být podán přehled"⟩,
+  ⟨.rule, [``ordinaryAdvance], "sb-1992-592_2026-11-01", "norma/oddil_1/cast_1/par_8/odst_2",
+    "vyměřovacího základu určeného podle § 3a pro stanovení pojistného ze samostatné výdělečné činnosti za předcházející kalendářní rok připadá na jeden kalendářní měsíc"⟩,
+  ⟨.rule, [``ordinaryAdvance], "sb-1992-592_2026-11-01", "norma/oddil_1/cast_1/par_8/odst_1",
+    "v prvním kalendářním roce této činnosti měsíční zálohy na pojistné vypočtené z minimálního vyměřovacího základu"⟩,
   ⟨.rule, [``ratePct, ``premiumFor, ``flatPremium], "sb-1992-592_2026-11-01", "norma/oddil_1/cast_1/par_2/odst_1",
     "Výše pojistného činí 13,5 % z vyměřovacího základu za rozhodné období."⟩,
   ⟨.rule, [``premiumFor, ``flatPremium, ``flatAdvance], "sb-1992-592_2026-11-01", "norma/oddil_1/cast_1/par_2/odst_2",

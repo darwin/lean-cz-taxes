@@ -4,7 +4,6 @@ V oddílu **Připraveno** jsou úkoly seřazené od nejvyšší priority. U kaž
 
 ## Připraveno
 
-1. [Zdravotní zálohy běžné OSVČ během roku](backlog/backlog_zdravotni_zalohy_osvc.md)
 1. [Všechny důvody nesplnění podmínek paušální daně](backlog/backlog_duvody_nesplneni_pausalni_dane.md)
 1. [Hodnotový test cenných papírů v haléřích](backlog/backlog_halere_u_cennych_papiru.md)
 1. [Časový test cenných papírů z dat nákupu a prodeje](backlog/backlog_casovy_test_cennych_papiru.md)

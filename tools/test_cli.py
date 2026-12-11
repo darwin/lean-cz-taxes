@@ -334,6 +334,19 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(rows["duchodove: vymerovaci zaklad § 5b"], ["550 000", "550 000", "549 999", "0", "0"])
         self.assertEqual(rows["duchodove: pojistne OSVC § 7/1"][-2:], ["0", "0"])
 
+    def test_health_advance_schedule(self):
+        def variant(plan):
+            return {"osvc": {"zivnost": 200000, "vydaje": "skutecne", "skutecneVydaje": 0},
+                    "pojistne": {"zdravotniZalohy": plan}}
+        rows = self.table(variant({"stat": list(range(1, 13)), "zaplaceno": 3000}),
+                          variant({"zahajeni": True}), variant({"dosavadniZaloha": 4000,
+                          "prehled": {"mesic": 4, "vymerovaciZaklad": 600000, "mesicuVykonu": 12}}))
+        self.assertEqual(rows["zdravotni: soucet povinnych zaloh"][:2], ["0", "39 672"])
+        self.assertEqual(rows["zdravotni: pojistne OSVC § 2"][0], "13 500")
+        self.assertEqual(rows["zdravotni: doplatek/preplatek"], ["10 500", "-", "-"])
+        self.assertEqual(rows["zdravotni: zaloha 3"], ["0", "3 306", "4 000"])
+        self.assertEqual(rows["zdravotni: zaloha 4"][2], "6 750")
+
     def test_retirement_discount(self):
         def variant(n):
             return {"osvc": {"zivnost": 360000, "vydaje": "skutecne", "skutecneVydaje": 0},
