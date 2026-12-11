@@ -888,19 +888,42 @@ def advanceCommand (year band : String) (args : List String) : Except String Str
   let r ← CzLaw.Zdp.PausalniRezim.monthlyByYear y b registration
   return s!"Pausalni zaloha {year}, pasmo {band} (Kc)\ndan: {fmt r.tax}\nduchodove: {fmt r.pension}\nzdravotni: {fmt r.health}\ncelkem: {fmt r.total}"
 
+def vatCommand (data : Json) : Except String String := do
+  let root ← inputObj "$" data ["rok", "drivejsiPlatcovstvi", "plneni"]
+  let year := (← requiredAmount root "rok").toNat
+  if year != 2026 then throw s!"nepodporovane obdobi {year} pro obrat DPH"
+  let early ← flag root "drivejsiPlatcovstvi"
+  let .arr entries := root.field "plneni" .null | throw "$.plneni musi byt seznam"
+  let supplies ← entries.toList.zipIdx.mapM fun (value, i) => do
+    let a ← inputObj s!"$.plneni[{i}]" value ["datum", "uplata"]
+    let date ← requiredDate a "datum"
+    if date.year.toInt != (year : Int) then throw s!"{a.path}.datum patri do jineho roku"
+    if (a.fields.get? "uplata").isNone then throw s!"{a.path}.uplata je povinna"
+    return { date, amount := ← centAmount a "uplata" : CzLaw.Dph.Registrace.Supply }
+  let r := CzLaw.Dph.Registrace.crossings year supplies
+  let day := ((r.starts early).map toString).getD "nevznika"
+  return s!"Obrat za rok {year}: {fmtAmount r.turnover} Kc\nPlatcovstvi DPH: {day}"
+
+def readJsonFile (path : String) : IO (Except String Json) := do
+  let input ← (IO.FS.readFile path).toBaseIO
+  -- Uvodni znacka BOM z editoru neni soucasti JSON, RFC 8259 ji dovoluje ignorovat.
+  let text := input.map fun s => if s.startsWith "\uFEFF" then (s.drop 1).toString else s
+  return (text.mapError (fun e => s!"nelze precist soubor {path}: {e}")) >>= Json.parse
+
 def main (args : List String) : IO UInt32 := do
   match args with
+  | ["dph", path] =>
+    match (← readJsonFile path) >>= vatCommand with
+    | .ok result => IO.println result; return 0
+    | .error e => IO.eprintln s!"chyba: {e}"; return 1
   | "pausalni-zaloha" :: year :: band :: rest =>
     match advanceCommand year band rest with
     | .ok result => IO.println result; return 0
     | .error e => IO.eprintln s!"chyba: {e}"; return 1
   | [path] =>
-    let input ← (IO.FS.readFile path).toBaseIO
-    -- Uvodni znacka BOM z editoru neni soucasti JSON, RFC 8259 ji dovoluje ignorovat.
-    let text := input.map fun s => if s.startsWith "\uFEFF" then (s.drop 1).toString else s
-    let parsed := text.mapError (fun e => s!"nelze precist soubor {path}: {e}")
+    let parsed ← readJsonFile path
     let result : Except String (List Assessment) := do
-      let vs ← parsed >>= Json.parse >>= parseVariants
+      let vs ← parsed >>= parseVariants
       vs.zipIdx.mapM fun (v, i) => (Variant.assess v).mapError fun e => s!"$.varianty[{i}].pojistne: {e}"
     match result with
     | .ok assessed =>
@@ -918,5 +941,5 @@ def main (args : List String) : IO UInt32 := do
       IO.eprintln s!"chyba: {e}"
       return 1
   | _ =>
-    IO.eprintln "pouziti: lake exe dpfo <soubor.json>"
+    IO.eprintln "pouziti: lake exe dpfo <soubor.json> | dph <soubor.json> | pausalni-zaloha <rok> <pasmo> [--eet-off <prijmy>]"
     return 2

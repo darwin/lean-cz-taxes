@@ -847,6 +847,21 @@ class CommandLineTests(unittest.TestCase):
         self.assert_error(self.calculate({"rok": 2027, "varianty": [{}]}), 1, "nepodporovane obdobi")
         self.assertEqual(self.calculate({"rok": 2026, "varianty": [{}]}).returncode, 0)
 
+    def test_vat_registration(self):
+        def vat(early, *supplies):
+            self.input.write_text(json.dumps({"rok": 2026, "drivejsiPlatcovstvi": early,
+                "plneni": [{"datum": day, "uplata": amount} for day, amount in supplies]}), encoding="utf-8")
+            result = invoke(DPFO, "dph", self.input)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            return result.stdout.splitlines()[-1]
+        day = "2026-09-10"
+        for value, early, expected in [(2536500, False, "2027-01-01"), (2536501, False, "2026-09-11"),
+                                       (2000000, True, "nevznika"), (2000000.01, True, "2026-09-11")]:
+            self.assertEqual(vat(early, (day, value)), "Platcovstvi DPH: " + expected)
+        later = ("2026-10-31", 600000)
+        self.assertEqual(vat(False, later, (day, 2000001)), "Platcovstvi DPH: 2026-11-01")
+        self.assertEqual(vat(True, later, (day, 2000001)), "Platcovstvi DPH: 2026-09-11")
+
     def test_usage_and_file_errors(self):
         self.assert_error(invoke(DPFO), 2, "pouziti")
         self.assert_error(invoke(DPFO, self.input), 1, str(self.input))
