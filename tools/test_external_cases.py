@@ -6,8 +6,12 @@ from fractions import Fraction
 import json
 import unittest
 
-from external_cases import (CaseError, EXAMPLES, check_case, check_record, collect, compare, evaluate, family,
+import subprocess
+import sys
+
+from external_cases import (CaseError, EXAMPLES, ROOT, check_case, check_record, collect, compare, evaluate, family,
                             form_number, path_value, read_record, record_paths, text_values)
+from mutate_constants import mutations, step_size
 
 
 class RecordTests(unittest.TestCase):
@@ -95,6 +99,33 @@ class RecordTests(unittest.TestCase):
         self.assertEqual((len(sources), errors), (1, []))
         self.assertGreater(sources[0]["pripady"], 0)
         self.assertGreater(sources[0]["dopocitane"], 0)
+
+
+class MutationTests(unittest.TestCase):
+    def test_smallest_step(self):
+        self.assertEqual(step_size(Fraction(30840)), 1)
+        self.assertEqual(step_size(Fraction(15)), 1)
+        self.assertEqual(step_size(Fraction(146, 5)), Fraction(1, 10))
+        self.assertEqual(step_size(Fraction(10581, 10000)), Fraction(1, 10000))
+        values = {"CzLaw.A.rate": [{"amount": "27/2", "year": None}], "CzLaw.B.wage": [{"amount": "43682", "year": 2025}]}
+        self.assertEqual(mutations(values, ["wage"]), [("CzLaw.B.wage", 2025, 43682, 43683), ("CzLaw.B.wage", 2025, 43682, 43681)])
+        self.assertEqual([step[3] for step in mutations(values, ["CzLaw.A.rate"])], [Fraction(68, 5), Fraction(67, 5)])
+
+    def test_known_guards(self):
+        """Zmenu sazby 15 % zachyti zaznamy EPO, zmenu rozhodne castky tabulka CSSZ."""
+        result = subprocess.run([sys.executable, "-BEs", ROOT / "tools/mutate_constants.py", "--json", "--deklarace",
+                                 "CzLaw.Zdp.Dpfo.rateBasic", "--deklarace", "decisiveMultiple"],
+                                capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual([(entry["deklarace"].rpartition(".")[2], entry["zmena"]) for entry in report],
+                         [("decisiveMultiple", "2.5"), ("decisiveMultiple", "2.3"), ("rateBasic", "16"), ("rateBasic", "14")])
+        for entry in report:
+            sources = {case.split(":")[0] for case in entry["zachytily"]}
+            expected = "dpfdp7.json" if entry["deklarace"].endswith("rateBasic") else "cssz-rozhodne-castky-2025.json"
+            self.assertIn(expected, sources, entry)
+        thresholds = [entry for entry in report if entry["deklarace"].endswith("decisiveMultiple")]
+        self.assertTrue(all(len(entry["zachytily"]) >= 36 for entry in thresholds))
 
 
 if __name__ == "__main__":

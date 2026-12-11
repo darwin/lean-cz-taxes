@@ -77,6 +77,18 @@ Z 302 deklarací s oporou pravidla se varianty vnějších případů dotknou 16
 
 `just check` vypíše také seznam deklarací s oporou pravidla, kterých se žádný případ nedotkl, a druhů řádků tabulky, které žádný případ neporovnává. Dotčené deklarace se berou z [dokladu varianty](vstup.md#doklad-v-json), u ostatních příkazů ze seznamu v nástroji a z deklarací lhůt ve výstupu `terminy`. Doklad uvádí pravidla celé větve výpočtu. Deklarace je tedy „dotčená“, i když by se její chyba v porovnaném řádku neprojevila. Řádky s měsícem, plátcem, rokem ztráty nebo pořadím nemovité věci tvoří jeden druh.
 
+### Které částky případy hlídají
+
+Kontrola citací ověřuje každou částku ze zákona proti jeho textu. Chybu, která je v souladu s citací, ale ve výpočtu se použije špatně, odhalí jen vnější případ. Které hodnoty některý případ skutečně hlídá, zjistí samostatně spouštěný nástroj:
+
+```bash
+python3 -BEs tools/mutate_constants.py
+```
+
+Nástroj změní každou číselnou konstantu s citací o nejmenší krok nahoru i dolů (korunu, procentní bod, jeden násobek, poslední desetinné místo) a přepočte všechny vnější případy. Změnu zachytí případ, kterému se změní aspoň jedna porovnávaná hodnota. Upravený výpočet sestaví v dočasném prostředí Leanu stejně jako [dopad sněmovního tisku](aviza.md). Hodnotu s rokem mění jen v tomto roce. Volba `--deklarace <jméno>` omezí běh na vybrané konstanty a `--json` vypíše u každé změny případy, které ji zachytily. Celý běh trvá desítky sekund a do `just check` nepatří.
+
+Dne 11. 12. 2026 zachytilo 62 případů obě změny u 20 ze 108 hodnot, jen jednu u 8 a žádnou u 80. Změnu sazby 15 % zachytí záznamy EPO, změnu násobku rozhodné částky všech 36 případů tabulky ČSSZ. Hodnoty bez případu jsou seznamem toho, co má smysl doplnit.
+
 První dva případy přiznání zachycují dar nad 30% stropem při mzdě 300 142 Kč. Formulář strop nepočítá a řádek 46 přijme v celých Kč tak, jak ho poplatník zapíše. S 90 043 Kč vyjde daň stejně jako v modelu, s 90 042 Kč o 15 Kč vyšší ([otázka 9](otazky.md#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2)).
 
 ## Testovací data pro období 2025

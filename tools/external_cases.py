@@ -182,6 +182,47 @@ def text_values(output):
     return values
 
 
+def row_lookup(rows):
+    """Selektor rocniho vypoctu: nazev radku tabulky, nebo soucet a rozdil radku."""
+    rows = {label: cell(value) for label, value in rows.items()}
+
+    def lookup(selector):
+        if isinstance(selector, dict):
+            return sum(rows[label] for label in selector["plus"]) - sum(rows[label] for label in selector.get("minus", []))
+        return rows[selector]
+    return lookup
+
+
+def output_lookup(command, output, declared=None):
+    """Selektor ostatnich prikazu nad jejich vystupem: cesta v JSON, nebo nazev radku textu."""
+    if command in ("dph", "pausalni-zaloha"):
+        return text_values(output).__getitem__
+    data = json.loads(output, parse_float=form_number)
+
+    def lookup(selector):
+        # Lhuta nese vlastni deklaraci, proto se dotcena pravidla ctou az u porovnane polozky.
+        parent = path_value(data, selector.rpartition(".")[0]) if "." in selector else data
+        if declared is not None and isinstance(parent, dict) and "deklarace" in parent:
+            declared.add(parent["deklarace"])
+        return path_value(data, selector)
+    return lookup
+
+
+def command_arguments(command, data):
+    """Argumenty prikazu bez souboru. Ostatni prikazy ctou vstup jako JSON."""
+    if command != "pausalni-zaloha":
+        return None
+    require(set(data) <= {"rok", "pasmo", "eetOff"} and {"rok", "pasmo"} <= set(data), "Vstup pausalni zalohy ma rok, pasmo a volitelne eetOff.")
+    return [str(data["rok"]), str(data["pasmo"])] + (["--eet-off", str(data["eetOff"])] if "eetOff" in data else [])
+
+
+def annual_input(case):
+    data = {"rok": case["obdobiModelu"], "varianty": [case["varianta"]]}
+    if "odhad" in case:
+        data["odhad"] = case["odhad"]
+    return data
+
+
 def evaluate(command, cases):
     """Spocita pripady jednoho zaznamu. Vrati pro kazdy funkci selektor -> hodnota a mnozinu dotcenych deklaraci."""
     results = [None] * len(cases)
@@ -189,57 +230,45 @@ def evaluate(command, cases):
         batches = defaultdict(list)
         for i, case in enumerate(cases):
             batches[(case["obdobiModelu"], money_json(case.get("odhad")))].append(i)
-        for (year, _), indexes in batches.items():
-            data = {"rok": year, "varianty": [cases[i]["varianta"] for i in indexes]}
-            if "odhad" in cases[indexes[0]]:
-                data["odhad"] = cases[indexes[0]]["odhad"]
+        for indexes in batches.values():
+            data = dict(annual_input(cases[indexes[0]]), varianty=[cases[i]["varianta"] for i in indexes])
             receipt_data = json.loads(run("--json", "-", data=data))
             if len(receipt_data["varianty"]) != len(indexes):
                 raise CaseError("Varianta pripadu se rozpadla na vice sloupcu, napr. spolupraci. Zapis kazdou osobu zvlast.")
             for i, variant in zip(indexes, receipt_data["varianty"]):
-                rows = {label: cell(value) for label, value in variant["radky"].items()}
-
-                def lookup(selector, rows=rows):
-                    if isinstance(selector, dict):
-                        return sum(rows[label] for label in selector["plus"]) - sum(rows[label] for label in selector.get("minus", []))
-                    return rows[selector]
-                results[i] = (lookup, set(variant["deklarace"]))
+                results[i] = (row_lookup(variant["radky"]), set(variant["deklarace"]))
         return results
     for i, case in enumerate(cases):
         data = case["vstup"]
         declared = names(COMMAND_RULES[command])
-        if command == "pausalni-zaloha":
-            require(set(data) <= {"rok", "pasmo", "eetOff"} and {"rok", "pasmo"} <= set(data), "Vstup pausalni zalohy ma rok, pasmo a volitelne eetOff.")
-            extra = ["--eet-off", str(data["eetOff"])] if "eetOff" in data else []
-            values = text_values(run(command, str(data["rok"]), str(data["pasmo"]), *extra))
-            declared |= names(receipt.BAND_RULES[("band-first", "band-second", "band-third")[data["pasmo"] - 1]])
-            if extra:
-                declared |= names(SURCHARGE_RULES)
-            results[i] = (values.__getitem__, declared)
-        elif command == "dph":
-            results[i] = (text_values(run(command, "-", data=data)).__getitem__, declared)
+        arguments = command_arguments(command, data)
+        if arguments is None:
+            output = run(command, "-", data=data)
         else:
-            output = json.loads(run(command, "-", data=data), parse_float=form_number)
-
-            def lookup(selector, output=output, declared=declared):
-                # Lhuta nese vlastni deklaraci, proto se dotcena pravidla ctou az u porovnane polozky.
-                parent = path_value(output, selector.rpartition(".")[0]) if "." in selector else output
-                if isinstance(parent, dict) and "deklarace" in parent:
-                    declared.add(parent["deklarace"])
-                return path_value(output, selector)
-            results[i] = (lookup, declared)
+            output = run(command, *arguments)
+            declared |= names(receipt.BAND_RULES[("band-first", "band-second", "band-third")[data["pasmo"] - 1]])
+            if "eetOff" in data:
+                declared |= names(SURCHARGE_RULES)
+        results[i] = (output_lookup(command, output, declared), declared)
     return results
+
+
+def compared_values(record, command, selectors, case, lookup):
+    """Hodnoty modelu na porovnavanych radcich pripadu."""
+    values = {}
+    for row in sorted(check_case(record, command, selectors, case)):
+        try:
+            values[row] = lookup(selectors[row])
+        except (KeyError, IndexError, TypeError):
+            raise CaseError(f"radek {row}: model nevypsal {selectors[row]!r}") from None
+    return values
 
 
 def compare(record, command, selectors, case, lookup):
     """Porovna radky pripadu. Vrati pocet porovnanych hodnot a pocet zapsanych odchylek."""
-    compared = check_case(record, command, selectors, case)
     model = case.get("odchylky", {}).get("model", {})
-    for row in sorted(compared):
-        try:
-            actual = lookup(selectors[row])
-        except (KeyError, IndexError, TypeError):
-            raise CaseError(f"radek {row}: model nevypsal {selectors[row]!r}") from None
+    values = compared_values(record, command, selectors, case, lookup)
+    for row, actual in values.items():
         expected = model.get(row, case["hodnoty"][row])
         if isinstance(actual, (int, Fraction)) and not isinstance(actual, bool) and isinstance(expected, (int, Decimal)):
             actual, expected = Fraction(actual), Fraction(expected)
@@ -247,7 +276,7 @@ def compare(record, command, selectors, case, lookup):
             noted = " podle zapsane odchylky" if row in model else ""
             shown = [float(v) if isinstance(v, Fraction) and v.denominator != 1 else v for v in (actual, expected)]
             raise CaseError(f"radek {row} ({selectors[row]}): model {shown[0]}, ocekavano{noted} {shown[1]}")
-    return len(compared), len(model)
+    return len(values), len(model)
 
 
 def rule_declarations():
