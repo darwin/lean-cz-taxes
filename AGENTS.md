@@ -60,11 +60,11 @@ Scope je oblast repa, ne typ změny.
   | scope | oblast |
   | --- | --- |
   | `dpfo` | model DPFO v `CzLaw/Zdp/Dpfo/` (pravidla, věty, skoky, citace) |
-  | `pausalni-rezim` | paušální režim v `CzLaw/Zdp/PausalniRezim/` (pásma, paušální daň, zálohy, věty, citace) |
-  | `danovy-rad` | témata v `CzLaw/DanovyRad/` |
-  | `zdravotni-pojistne` | témata v `CzLaw/ZdravotniPojistne/` (pojistné OSVČ, věty, citace) |
-  | `socialni-pojistne` | témata v `CzLaw/SocialniPojistne/` (důchodové pojistné OSVČ, účast na pojištění, věty, citace) |
-  | `czlaw` | společné moduly `CzLaw/Basic.lean`, `CzLaw/Quote.lean`, kořen `CzLaw.lean` |
+  | `pausal` | paušální režim v `CzLaw/Zdp/PausalniRezim/` (pásma, paušální daň, zálohy, věty, citace) |
+  | `rad` | témata v `CzLaw/DanovyRad/` |
+  | `zdravotni` | témata v `CzLaw/ZdravotniPojistne/` (pojistné OSVČ, věty, citace) |
+  | `socialni` | témata v `CzLaw/SocialniPojistne/` (důchodové pojistné OSVČ, účast na pojištění, věty, citace) |
+  | `law` | společné moduly `CzLaw/Basic.lean`, `CzLaw/Quote.lean`, kořen `CzLaw.lean` |
   | `cli` | uživatelské rozhraní příkazu `dpfo`, vstup, diagnostika a výstup |
   | `tools` | skripty v `tools/` (nebo přímo název skriptu, např. `check-quotes`) |
   | `sources` | texty předpisů v `sources/esbirka/` |
