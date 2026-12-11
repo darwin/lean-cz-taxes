@@ -64,6 +64,11 @@
       "fragments": 607
     },
     {
+      "eli": "/eli/cz/sb/1992/589/2027-01-01/dokument",
+      "effective": "2027-01-01",
+      "fragments": 624
+    },
+    {
       "eli": "/eli/cz/sb/1992/592/2026-01-01/dokument",
       "effective": "2026-01-01",
       "fragments": 680
@@ -144,6 +149,11 @@
       "fragments": 12
     },
     {
+      "eli": "/eli/cz/sb/2026/177/2027-01-01/dokument",
+      "effective": "2027-01-01",
+      "fragments": 44
+    },
+    {
       "eli": "/eli/cz/sb/2026/180/2027-01-01/dokument",
       "effective": "2027-01-01",
       "fragments": 504
@@ -201,6 +211,8 @@
     "sb-1992-589/2026-07-01.md": "d399774146b5600da76ef110c9af9097d1655317e614a7961ce5734866cb5efd",
     "sb-1992-589/2026-11-01.jsonl": "03851ac8035ad8844fd36a3aed7e73e6cf996f9f019d1038fb82377905ed5b19",
     "sb-1992-589/2026-11-01.md": "3ba2a1ff44cd6f661981c7133552c3d416b4ee2256580eaea834764e4602ec9e",
+    "sb-1992-589/2027-01-01.jsonl": "815b5834a5cbcd0ccd6b76a19fe921573c8681ecc4b697955ccda070fcf44625",
+    "sb-1992-589/2027-01-01.md": "983270511e39c9fba588d231399bbc7773a52fe1e057e6419350a7537ecc52fe",
     "sb-1992-592/2026-01-01.jsonl": "41b949cb10ddde94437a0f3c276a43c4f43c51e7cf9c88249a9d25bafed2ee88",
     "sb-1992-592/2026-01-01.md": "e6b354ab7a7fb49019ce04a97dd2df65e92e0c77a5a667efbb82082d5b54e6c9",
     "sb-1992-592/2026-05-27.jsonl": "64379f6675b6c0913892731377dd701ec7ae969cbef67490e0737965be7d2743",
@@ -233,6 +245,8 @@
     "sb-2025-365/2026-01-01.md": "6b9ab170f28f8b810c8d6f2e134c4e6c21ea67d1c2e31c7a6cb6ca28d811b4ee",
     "sb-2025-396/2025-10-10.jsonl": "222d866563b3fe41d9ae3da8b59708a89168f439f64bc15a3df67036b2e8f67d",
     "sb-2025-396/2025-10-10.md": "393b40c0b5082b56dba86446d978b5272a4b3772138207273b8e5612c9a7e8d9",
+    "sb-2026-177/2027-01-01.jsonl": "4d98ad176cd6be3ad64514f7e90f440e2b80e048ef263ce83eb46024e0f829e3",
+    "sb-2026-177/2027-01-01.md": "38d020b334b610d06bbe733250acf0eaeafc4932b411e94f6be6c270b1129077",
     "sb-2026-180/2027-01-01.jsonl": "34b41ce7fecded7746e6d4f97fe37ef84d06e9a67e533c1dba7603c3160fd889",
     "sb-2026-180/2027-01-01.md": "241ec26b8e1fdf435ea7264bba2643f25785aed2a56bd264ded55ed2c50eeadb",
     "sb-2026-90/2026-07-01.jsonl": "3e6e4fd06ba90d5d630bb799768ab51e94c798b23e6ecf0aa7a0790c7bd22b1d",

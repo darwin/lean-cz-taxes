@@ -23,6 +23,10 @@ pocitajici deklarace `law_rule` potrebuje aspon jednu citaci druhu `.rule`.
 namespace CzLaw.Zdp.Dpfo
 
 def quotes : List Quote := [
+  ⟨.ruleFor 2027, [``WageYear.conversionCoefficient], "sb-2026-177_2027-01-01", "norma/par_1/odst_2",
+    "za rok 2025 činí 1,0565."⟩,
+  ⟨.ruleFor 2027, [``WageYear.assessmentBase], "sb-2026-177_2027-01-01", "norma/par_1/odst_1",
+    "za rok 2025 činí 48 900 Kč."⟩,
   ⟨.rule, [``applyLosses], "sb-1992-586_2026-08-01", "norma/cast_3/par_34/odst_1",
     "Vzdání se práva má účinky pro všechna období následující po období, za které se tato daňová ztráta stanoví."⟩,
   ⟨.rule, [``applyLosses], "sb-1992-586_2026-08-01", "norma/cast_3/par_34/odst_1",
@@ -233,13 +237,13 @@ def quotes : List Quote := [
     "účinná k prvnímu dni příslušného zdaňovacího období"⟩,
   ⟨.rule, [``Params.averageWage], "sb-1992-586_2026-08-01", "norma/cast_3/par_21g/odst_2",
     "Průměrnou mzdou se pro účely daní z příjmů rozumí průměrná mzda stanovená podle zákona upravujícího pojistné na sociální zabezpečení."⟩,
-  ⟨.rule, [``averageWage2026, ``Params.averageWage], "sb-1992-589_2026-01-01", "norma/par_23b/odst_4",
+  ⟨.rule, [``averageWage2026, ``Params.averageWage, ``WageYear.averageWage], "sb-1992-589_2026-01-01", "norma/par_23b/odst_4",
     "součin všeobecného vyměřovacího základu za kalendářní rok, který o 2 roky předchází kalendářnímu roku, pro který se průměrná mzda zjišťuje, a přepočítacího koeficientu"⟩,
-  ⟨.rule, [``averageWage2026, ``Params.averageWage], "sb-1992-589_2026-01-01", "norma/par_23b/odst_4",
+  ⟨.rule, [``averageWage2026, ``Params.averageWage, ``WageYear.averageWage], "sb-1992-589_2026-01-01", "norma/par_23b/odst_4",
     "vypočtená částka se zaokrouhluje na celé koruny nahoru"⟩,
-  ⟨.ruleFor 2026, [``p2026, ``Params.assessmentBase], "sb-2025-365_2026-01-01", "norma/par_1/odst_1",
+  ⟨.ruleFor 2026, [``p2026, ``Params.assessmentBase, ``WageYear.assessmentBase], "sb-2025-365_2026-01-01", "norma/par_1/odst_1",
     "Výše všeobecného vyměřovacího základu za rok 2024 činí 46 278 Kč."⟩,
-  ⟨.ruleFor 2026, [``p2026, ``Params.conversionCoefficient], "sb-2025-365_2026-01-01", "norma/par_1/odst_2",
+  ⟨.ruleFor 2026, [``p2026, ``Params.conversionCoefficient, ``WageYear.conversionCoefficient], "sb-2025-365_2026-01-01", "norma/par_1/odst_2",
     "Výše přepočítacího koeficientu pro úpravu všeobecného vyměřovacího základu za rok 2024 činí 1,0581."⟩,
   ⟨.ruleFor 2026, [``p2026, ``Params.minimumWage], "sb-2025-356_2025-09-24", "norma/bod_1",
     "Pro stanovenou týdenní pracovní dobu 40 hodin činí měsíční minimální mzda 22 400 Kč"⟩,

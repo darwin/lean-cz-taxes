@@ -765,6 +765,20 @@ class CommandLineTests(unittest.TestCase):
             with self.subTest(data=data):
                 self.assert_error(self.calculate(data), 1, path)
 
+    def test_monthly_flat_advance_2027(self):
+        def calc(year, band, *options):
+            return invoke(DPFO, "pausalni-zaloha", year, band, *options)
+        for year, band, opts, total in [("2026", "1", [], "9 162"), ("2027", "1", [], "9 661"),
+                                        ("2027", "1", ["--eet-off", "1000000"], "11 061"),
+                                        ("2027", "2", [], "16 745"), ("2027", "3", [], "27 139")]:
+            result = calc(year, band, *opts)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("celkem: " + total, result.stdout)
+        self.assert_error(calc("2027", "1", "--eet-off", "1000001"), 1, "§ 2b")
+        self.assert_error(calc("2027", "2", "--eet-off", "0"), 1, "prvni pasmo")
+        self.assert_error(self.calculate({"rok": 2027, "varianty": [{}]}), 1, "nepodporovane obdobi")
+        self.assertEqual(self.calculate({"rok": 2026, "varianty": [{}]}).returncode, 0)
+
     def test_usage_and_file_errors(self):
         self.assert_error(invoke(DPFO), 2, "pouziti")
         self.assert_error(invoke(DPFO, self.input), 1, str(self.input))

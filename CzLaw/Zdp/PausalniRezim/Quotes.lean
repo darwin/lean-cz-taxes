@@ -1,4 +1,5 @@
 import CzLaw.Zdp.PausalniRezim.Model
+import CzLaw.Zdp.PausalniRezim.Advance
 import CzLaw.Quote
 
 /-!
@@ -13,6 +14,20 @@ moduly pojistneho OSVC. Druhy citaci popisuje `CzLaw.Quote`.
 namespace CzLaw.Zdp.PausalniRezim
 
 def quotes : List Quote := [
+  ⟨.rule, [``monthlyByYear], "sb-1992-589_2027-01-01", "norma/par_14/odst_5",
+    "činí nejméně 35 % průměrné mzdy"⟩,
+  ⟨.rule, [``monthlyByYear], "sb-1992-589_2027-01-01", "norma/par_14/odst_3/pism_a",
+    "podle odstavce 5 věty první zvýšeného o 15 %"⟩,
+  ⟨.rule, [``monthlyByYear], "sb-1992-592_2026-11-01", "norma/oddil_1/cast_1/par_8a/frag_2470867",
+    "z jedné dvanáctiny vyměřovacího základu"⟩,
+  ⟨.input, [``monthlyByYear], "sb-1992-586_2027-01-01", "norma/cast_1/par_2b/odst_1/pism_b",
+    "podá správci daně oznámení o přihlášení k přirážce do desátého dne tohoto zdaňovacího období"⟩,
+  ⟨.rule, [``monthlyByYear], "sb-1992-586_2027-01-01", "norma/cast_4/hlava_3/par_38lk/odst_7/pism_a",
+    "jde-li o poplatníka přihlášeného k přirážce, tato záloha se zvyšuje o přirážku"⟩,
+  ⟨.rule, [``surchargeIncomeLimit, ``monthlyByYear], "sb-1992-586_2027-01-01", "norma/cast_1/par_2b/odst_1/pism_a",
+    "nepřesáhly 1 000 000 Kč"⟩,
+  ⟨.rule, [``surchargeAmount, ``monthlyByYear], "sb-1992-586_2027-01-01", "norma/cast_4/hlava_3/par_38lk/odst_8",
+    "Přirážka činí 1 400 Kč."⟩,
   ⟨.rule, [``ordinaryAfterFlat, ``settleAfterFlat], "sb-1992-586_2026-08-01", "norma/cast_4/hlava_1/par_38g/odst_7",
     "Daňové přiznání je povinen podat poplatník, který byl alespoň část zdaňovacího období poplatníkem v paušálním režimu a jehož daň za toto zdaňovací období není rovna paušální dani."⟩,
   ⟨.rule, [``PaidAdvances.balances], "sb-1992-586_2026-08-01", "norma/cast_3/par_38a/odst_1",

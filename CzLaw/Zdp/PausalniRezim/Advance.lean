@@ -1,0 +1,49 @@
+import CzLaw.Zdp.PausalniRezim.Model
+
+namespace CzLaw.Zdp.PausalniRezim
+
+open CzLaw.Zdp.Dpfo
+
+/-- § 2b odst. 1 a 2: mez rozhodnych prijmu predchoziho roku pro prirazku. -/
+def surchargeIncomeLimit : Int := 1000000
+
+/-- § 38lk odst. 8 ve zneni od ledna 2027: mesicni prirazka EET OFF. -/
+def surchargeAmount : Int := 1400
+
+structure AdvanceParts where
+  tax : Int
+  pension : Int
+  health : Int
+  deriving Repr
+
+def AdvanceParts.total (r : AdvanceParts) : Int := r.tax + r.pension + r.health
+
+/-- § 38lk odst. 2, 7 a 8, § 2b ZDP, § 14 odst. 3 zakona c. 589/1992 Sb. a § 8a zakona c. 592/1992 Sb.
+-- MODEL: some znamena vcasne podane a trvajici prihlaseni, castka jsou rozhodne prijmy predchoziho roku.
+Poplatnik jiz splnil podminky vstupu do zvoleneho pasma. -/
+def monthlyByYear (y : WageYear) (b : Band) (registration : Option Int := none) : Except String AdvanceParts := do
+  let mut tax := taxAdvance b
+  if let some previous := registration then
+    if y != .y2027 then throw "prirazka je dostupna od roku 2027"
+    if b != .first then throw "prirazka vyzaduje prvni pasmo"
+    if previous < 0 || previous > surchargeIncomeLimit then throw "prijmy predchoziho roku mimo rozsah § 2b"
+    tax := tax + surchargeAmount
+  let wage := y.averageWage
+  let pension := match b with
+    | .first => SocialniPojistne.Osvc.advanceFor (SocialniPojistne.Osvc.firstBandMonthlyBase
+        (percent SocialniPojistne.Osvc.mainMinimumPct wage).ceil)
+    | .second => SocialniPojistne.Osvc.advanceFor SocialniPojistne.Osvc.secondBandMonthlyBase
+    | .third => SocialniPojistne.Osvc.advanceFor SocialniPojistne.Osvc.thirdBandMonthlyBase
+  let healthBase : Rat := match b with
+    | .first => percent ZdravotniPojistne.Osvc.minimumWagePct wage
+    | .second => (ZdravotniPojistne.Osvc.secondBandBase : Rat) / ZdravotniPojistne.Osvc.advanceParts
+    | .third => (ZdravotniPojistne.Osvc.thirdBandBase : Rat) / ZdravotniPojistne.Osvc.advanceParts
+  return ⟨tax, pension, (percent ZdravotniPojistne.Osvc.ratePct healthBase).ceil⟩
+
+attribute [law_rule] surchargeIncomeLimit surchargeAmount monthlyByYear
+
+theorem monthly_2026_preserved (b : Band) :
+    (monthlyByYear .y2026 b).toOption.map AdvanceParts.total = some (flatAdvance p2026 b) := by
+  cases b <;> decide +kernel
+
+end CzLaw.Zdp.PausalniRezim

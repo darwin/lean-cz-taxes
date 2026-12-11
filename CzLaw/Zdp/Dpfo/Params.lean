@@ -33,14 +33,33 @@ def Params.year : Params → Nat
 
 instance : LawPeriod Params := ⟨Params.year⟩
 
-/-- § 1 odst. 1 narizeni vlady c. 365/2025 Sb.: vseobecny vymerovaci zaklad za kalendarni rok,
-ktery o dva roky predchazi zdanovacimu obdobi. -/
-def Params.assessmentBase : Params → Int
-  | .tax2026 => 46278
+/-- Obdobi se znamou prumernou mzdou pro vypocet zaloh. -/
+inductive WageYear where
+  | y2026 | y2027
+  deriving Repr, DecidableEq
 
-/-- § 1 odst. 2 narizeni vlady c. 365/2025 Sb.: prepocitaci koeficient pro upravu tohoto zakladu. -/
-def Params.conversionCoefficient : Params → Rat
-  | .tax2026 => 10581 / 10000
+instance : LawPeriod WageYear := ⟨fun | .y2026 => 2026 | .y2027 => 2027⟩
+
+/-- § 1 odst. 1 narizeni vlady c. 365/2025 Sb. a c. 177/2026 Sb.: vseobecny vymerovaci zaklad. -/
+def WageYear.assessmentBase : WageYear → Int
+  | .y2026 => 46278
+  | .y2027 => 48900
+
+/-- § 1 odst. 2 obou narizeni: prepocitaci koeficient pro prislusne obdobi. -/
+def WageYear.conversionCoefficient : WageYear → Rat
+  | .y2026 => 10581 / 10000
+  | .y2027 => 10565 / 10000
+
+/-- § 23b odst. 4 zakona c. 589/1992 Sb.: prumerna mzda pro zalohy daneho roku. -/
+def WageYear.averageWage (y : WageYear) : Int := (y.assessmentBase * y.conversionCoefficient).ceil
+
+/-- § 1 odst. 1 narizeni vlady c. 365/2025 Sb.: parametr rocni DPFO 2026. -/
+def Params.assessmentBase (_ : Params) : Int := WageYear.y2026.assessmentBase
+
+/-- § 1 odst. 2 narizeni vlady c. 365/2025 Sb.: parametr rocni DPFO 2026. -/
+def Params.conversionCoefficient (_ : Params) : Rat := WageYear.y2026.conversionCoefficient
+
+attribute [law_rule] WageYear.assessmentBase WageYear.conversionCoefficient WageYear.averageWage
 
 /-- § 21g odst. 2 ZDP a § 23b odst. 4 zakona c. 589/1992 Sb.: soucin vseobecneho vymerovaciho
 zakladu a prepocitaciho koeficientu, zaokrouhleny na cele Kc nahoru. -/

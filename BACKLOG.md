@@ -4,7 +4,6 @@ V oddílu **Připraveno** jsou úkoly seřazené od nejvyšší priority. U kaž
 
 ## Připraveno
 
-1. [Měsíční paušální záloha pro rok 2027](backlog/backlog_pausalni_zalohy_2027.md)
 1. [Sleva na důchodovém pojistném pracujícího důchodce](backlog/backlog_sleva_duchodce_osvc.md)
 1. [Zdravotní zálohy běžné OSVČ během roku](backlog/backlog_zdravotni_zalohy_osvc.md)
 1. [Všechny důvody nesplnění podmínek paušální daně](backlog/backlog_duvody_nesplneni_pausalni_dane.md)

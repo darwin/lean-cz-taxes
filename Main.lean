@@ -725,7 +725,9 @@ def expandCooperation (j : InputObj) (owner : Variant) : Except String (List Var
   return [first, second]
 
 def parseVariants (value : Json) : Except String (List Variant) := do
-  let root ← inputObj "$" value ["popis", "varianty"]
+  let root ← inputObj "$" value ["popis", "varianty", "rok"]
+  if let some y ← optionalAmount root "rok" then
+    if y != p2026.year then throw s!"nepodporovane obdobi {y} pro rocni DPFO"
   if let some v := root.fields.get? "popis" then
     unless v.getStr?.isOk do throw "$.popis musi byt text"
   let some (.arr vs) := root.fields.get? "varianty" | throw "$.varianty musi byt seznam"
@@ -734,8 +736,31 @@ def parseVariants (value : Json) : Except String (List Variant) := do
     let j ← inputObj s!"$.varianty[{i}]" value ("spoluprace" :: variantKeys)
     expandCooperation j (← parseVariant j s!"varianta {i + 1}")
 
+def advanceCommand (year band : String) (args : List String) : Except String String := do
+  let y ← match year with
+    | "2026" => pure WageYear.y2026
+    | "2027" => pure .y2027
+    | _ => throw s!"nepodporovane obdobi {year} pro pausalni zalohu"
+  let b ← match band with
+    | "1" => pure Zdp.PausalniRezim.Band.first
+    | "2" => pure .second
+    | "3" => pure .third
+    | _ => throw "pasmo musi byt 1, 2 nebo 3"
+  let registration ← match args with
+    | [] => pure none
+    | ["--eet-off", v] => match v.toNat? with
+      | some amount => pure (some (amount : Int))
+      | none => throw "prijmy predchoziho roku musi byt nezaporne cele Kc"
+    | _ => throw "volba: --eet-off <rozhodne-prijmy-predchoziho-roku>"
+  let r ← CzLaw.Zdp.PausalniRezim.monthlyByYear y b registration
+  return s!"Pausalni zaloha {year}, pasmo {band} (Kc)\ndan: {fmt r.tax}\nduchodove: {fmt r.pension}\nzdravotni: {fmt r.health}\ncelkem: {fmt r.total}"
+
 def main (args : List String) : IO UInt32 := do
   match args with
+  | "pausalni-zaloha" :: year :: band :: rest =>
+    match advanceCommand year band rest with
+    | .ok result => IO.println result; return 0
+    | .error e => IO.eprintln s!"chyba: {e}"; return 1
   | [path] =>
     let input ← (IO.FS.readFile path).toBaseIO
     -- Uvodni znacka BOM z editoru neni soucasti JSON, RFC 8259 ji dovoluje ignorovat.
