@@ -114,7 +114,8 @@ def decisiveAmount (p : Params) (months : Nat) : Int :=
 
 /-- § 10 odst. 1 az 3 zakona c. 155/1995 Sb.: ucast na duchodovem pojisteni v kalendarnim roce.
 Hlavni cinnost ji zaklada vzdy, vedlejsi jen kdyz danovy zaklad dosahne aspon rozhodne castky. -/
--- MODEL: [secondary.voluntary] bez prihlasky k ucasti podle § 10 odst. 4 a mimo pausalni rezim (§ 10 odst. 7).
+-- MODEL: [secondary.voluntary] mimo pausalni rezim (§ 10 odst. 7). Prihlasku k ucasti podle § 10 odst. 4 prebira
+-- `Result.withChoices` ze vstupu, bez ni ucast pod rozhodnou castkou nevznika.
 def participates (p : Params) (a : Activity) (months : Nat) (taxBase : Rat) : Bool :=
   match a with
   | .main => true
@@ -142,7 +143,8 @@ def assessmentBase (taxBase : Rat) : Rat := percent baseSharePct taxBase
 
 /-- § 5b odst. 1 a 2, § 5d a § 15a odst. 5: vymerovaci zaklad zaokrouhleny na cele koruny nahoru,
 omezeny celokorunovym minimem a maximem. Bez ucasti na pojisteni je nulovy. -/
--- MODEL: [pension.base] OSVC si neurci vyssi vymerovaci zaklad, nez zakon vyzaduje.
+-- MODEL: [pension.base] bez udaje ve vstupu si OSVC neurci vyssi vymerovaci zaklad, nez zakon vyzaduje. Urceny zaklad
+-- prebira `Result.withChoices`.
 -- Spolecne maximum se zaklady ze zamestnani uplatni computeYear podle § 15a odst. 6.
 def premiumBase (p : Params) (a : Activity) (months : Nat) (taxBase : Rat)
     (decisiveMonths : Nat := months) (reduced : Bool := false) : Rat :=
@@ -359,6 +361,28 @@ def computeMixed (p : Params) (main secondary : ActivityMonths) (taxBase : Rat)
     assessmentBase := mainAssessment + secondaryAssessment, minimumBase := minimum, premiumBase := base
     premium := (percent ratePct base).ceil, mixed := some ⟨income, insured, mainBase, secondaryBase⟩ }
 
+/-- Dobrovolne volby OSVC: prihlaska k ucasti pri vedlejsi cinnosti (§ 10 odst. 4 zakona c. 155/1995 Sb.)
+a vymerovaci zaklad urceny nad zakonne minimum (§ 5b odst. 1 zakona c. 589/1992 Sb.). -/
+structure Choices where
+  enrolled : Bool := false
+  chosenBase : Option Int := none
+  deriving Repr, BEq
+
+/-- § 10 odst. 4 zakona c. 155/1995 Sb. a § 5b odst. 1 a 2 a § 15a odst. 5 zakona c. 589/1992 Sb.:
+prihlaska zalozi ucast i pod rozhodnou castkou a urceny zaklad nahradi povinny. Urceny zaklad musi
+dosahnout povinneho zakladu, nesmi prekrocit rocni maximum a vyzaduje ucast. -/
+-- MODEL: [pension-choices.scope] volby prebirame ze vstupu jen pro rok s jedinym druhem cinnosti. Lhutu prihlasky,
+-- dopad na vysi duchodu a nemocenske pojisteni OSVC neposuzujeme.
+def Result.withChoices (r : Result) (p : Params) (c : Choices) : Option Result := do
+  let insured := r.participates || c.enrolled
+  let required : Rat :=
+    if insured then min (max (r.assessmentBase.ceil : Rat) r.minimumBase) (maximumBase p) else 0
+  let base ← match c.chosenBase with
+    | some chosen =>
+      if insured ∧ required ≤ chosen ∧ chosen ≤ maximumBase p then some (chosen : Rat) else none
+    | none => some required
+  return { r with participates := insured, premiumBase := base, premium := (percent ratePct base).ceil }
+
 /-- § 15a odst. 5 a 6: po odecteni potvrzenych zakladu ze zamestnani zbude pro OSVC
 nejvyse rozdil do rocniho maxima. -/
 def Result.withEmploymentBase (r : Result) (p : Params) (employeeBase : Nat) : Result :=
@@ -367,11 +391,14 @@ def Result.withEmploymentBase (r : Result) (p : Params) (employeeBase : Nat) : R
 
 /-- Vypocet z dilciho zakladu § 7 pro jeden nebo oba druhy cinnosti za rok. -/
 def computeYear (p : Params) (year : ActivityYear) (t : Taxpayer)
-    (history : Option StartHistory := none) (employeeBase : Nat := 0) (eligibleMonths : Nat := 0) : Option Result := do
+    (history : Option StartHistory := none) (employeeBase : Nat := 0) (eligibleMonths : Nat := 0)
+    (choices : Option Choices := none) : Option Result := do
   let reduced := history.any (·.reducedMinimum p)
-  let r ← match year with
-    | .single a m => some (compute p a m.forBase t m.forParticipation reduced)
-    | .mixed main secondary => computeMixed p main secondary (partial7 t) reduced
+  let r ← match year, choices with
+    | .single a m, none => some (compute p a m.forBase t m.forParticipation reduced)
+    | .single a m, some c => (compute p a m.forBase t m.forParticipation reduced).withChoices p c
+    | .mixed main secondary, none => computeMixed p main secondary (partial7 t) reduced
+    | .mixed .., some _ => none
   let capped := if employeeBase = 0 then r else r.withEmploymentBase p employeeBase
   if eligibleMonths = 0 then return capped
   guard (eligibleMonths ≤ year.worked)
@@ -388,6 +415,6 @@ attribute [law_rule]
   refundOnRequest settlement firstBandIncreasePct secondBandMonthlyBase thirdBandMonthlyBase
   firstBandMonthlyBase flatMonthlyBase flatAdvance flatPremiumBase flatPremium flatAdvanceOverpaid
   splitTaxBase mixedMinimumBase computeMixed starterMinimumPct StartHistory.reducedMinimum StartHistory.advanceExempt
-  Result.withEmploymentBase
+  Result.withEmploymentBase Choices Result.withChoices
 
 end CzLaw.SocialniPojistne.Osvc

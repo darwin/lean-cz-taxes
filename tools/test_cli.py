@@ -745,6 +745,47 @@ class CommandLineTests(unittest.TestCase):
                 (dict(schedule(), pausalniRezim={"pasmo": 1}), "duchodoveZalohy jsou urceny pro bezny rezim")):
             self.assert_error(self.calculate({"varianty": [variant]}), 1, message)
 
+    def test_voluntary_pension_choices(self):
+        """§ 10 odst. 4 zakona c. 155/1995 Sb. a § 5b odst. 1 zakona c. 589/1992 Sb.: prihlaska a urceny zaklad."""
+        secondary = {"zamestnani": 600000, "osvc": {"zivnost": 210000, "vydaje": "skutecne", "skutecneVydaje": 100000},
+                     "pojistne": {"duchodoveVedlejsiMesicu": 12}, "tok": {"prijato": 810000, "zaplaceno": 100000}}
+        enrolled = {"zaklad": "varianta 1", "pojistne": {"duchodovaPrihlaska": True}}
+        main = {"osvc": {"zivnost": 1500000, "vydaje": "pausal"},
+                "pojistne": {"duchodoveHlavniMesicu": 12, "duchodovyUrcenyZaklad": 400000}}
+        rows = self.table(secondary, enrolled, main)
+        self.assertEqual(rows["duchodove: ucast na pojisteni § 10"], ["ne", "ano", "ano"])
+        self.assertEqual(rows["duchodove: vymerovaci zaklad § 5b"], ["0", "64 644", "400 000"])
+        self.assertEqual(rows["duchodove: pojistne OSVC § 7/1"], ["0", "18 877", "116 800"])
+        self.assertEqual(rows["duchodove: prihlaska k ucasti § 10/4"], ["ne", "ano", "ne"])
+        self.assertEqual(rows["duchodove: urceny zaklad § 5b/1"], ["-", "-", "400 000"])
+        self.assertEqual(rows["duchodove: navic proti povinnemu"], ["0", "18 877", "20 440"])
+        self.assertEqual((rows["rozdil odvodu proti zakladu"][1], rows["rozdil toku proti zakladu"][1]), ("18 877", "-18 877"))
+        # Pojistne neni danovym vydajem: dan se prihlaskou nemeni.
+        self.assertEqual(rows["dan poplatnika § 16ab"][0], rows["dan poplatnika § 16ab"][1])
+
+        def chosen(base, **extra):
+            return {"osvc": {"zivnost": 1500000, "vydaje": "pausal"},
+                    "pojistne": dict({"duchodoveHlavniMesicu": 12, "duchodovyUrcenyZaklad": base}, **extra)}
+        limit = "duchodovyUrcenyZaklad vyzaduje ucast na pojisteni a castku od povinneho zakladu do rocniho maxima"
+        self.assert_error(self.calculate({"varianty": [chosen(329999)]}), 1, "$.varianty[0].pojistne: " + limit)
+        self.assert_error(self.calculate({"varianty": [chosen(2350417)]}), 1, limit)
+        rows = self.table(chosen(330000), chosen(2350416))
+        self.assertEqual(rows["duchodove: navic proti povinnemu"], ["0", "589 962"])
+        without = {"osvc": {"zivnost": 150000, "vydaje": "pausal"},
+                   "pojistne": {"duchodoveVedlejsiMesicu": 12, "duchodovyUrcenyZaklad": 100000}}
+        self.assert_error(self.calculate({"varianty": [without]}), 1, limit)
+        without["pojistne"]["duchodovaPrihlaska"] = True
+        self.assertEqual(self.table(without)["duchodove: pojistne OSVC § 7/1"], ["29 200"])
+        mixed = {"pojistne": {"duchodoveHlavniMesicu": 6, "duchodoveVedlejsiMesicu": 6, "duchodovaPrihlaska": True}}
+        self.assert_error(self.calculate({"varianty": [mixed]}), 1, "vyzaduji jeden druh cinnosti")
+        flat = {"osvc": {"zivnost": 800000}, "pausalniRezim": {"pasmo": 1},
+                "pojistne": {"duchodoveHlavniMesicu": 12, "duchodovyUrcenyZaklad": 400000}}
+        self.assert_error(self.calculate({"varianty": [flat]}), 1, "duchodove volby jsou urceny pro bezny rezim")
+        self.input.write_text(json.dumps({"varianty": [main]}), encoding="utf-8")
+        data = json.loads(subprocess.check_output([DPFO, "--json", self.input], text=True, encoding="utf-8"))
+        self.assertIn("pension-choices.scope", data["varianty"][0]["vyklady"])
+        self.assertTrue(data["pravidla"]["CzLaw.SocialniPojistne.Osvc.Result.withChoices"])
+
     def test_obzp(self):
         def variant(state, employee=None):
             return {"najem": {"prijmy": 300000}, "obzp": {"trvalyPobyt": True,

@@ -156,6 +156,8 @@ Pro šest měsíců hlavní a šest měsíců vedlejší činnosti bez vyloučen
 
 Další pole objektu `pojistne` popisuje [Důchodové pojistné OSVČ](hranice-modelu.md#důchodové-pojistné-osvč): `zahajeniOsvc` pro snížené minimum po zahájení činnosti, `zakladyZeZamestnani` pro souběh se zaměstnáním a `starobniDuchodMesicu` pro slevu při výplatě starobního důchodu.
 
+Dobrovolné volby zadejte jako `pojistne.duchodovaPrihlaska` (přihláška k účasti při vedlejší činnosti pod rozhodnou částkou) a `pojistne.duchodovyUrcenyZaklad` (roční vyměřovací základ určený nad povinnou výši). Tabulka přidá řádek `duchodove: navic proti povinnemu`. Celoroční vedlejší činnost se základem 110 000 Kč zaplatí s přihláškou 18 877 Kč místo nuly. Hlavní činnost se základem 600 000 Kč a určeným základem 400 000 Kč zaplatí 116 800 Kč místo 96 360 Kč. Určený základ pod povinným základem, nad ročním maximem nebo bez účasti skončí chybou. Volby vyžadují jediný druh činnosti a běžný režim.
+
 Měsíční rozpis záloh přidá `pojistne.duchodoveZalohy`. Objekt `prehled` uvádí `mesic` podání přehledu v běžném roce, `danovyZaklad` předchozího roku a `mesicuVykonu`. Od následujícího měsíce platí záloha z 55 % průměrného měsíčního základu, do té doby `dosavadniZaloha`, vždy aspoň ve výši minimální zálohy daného měsíce. Při základu 600 000 Kč za dvanáct měsíců vychází 8 030 Kč. Seznam `mesice` omezí rozpis na měsíce, za které se záloha platí (výchozí celý rok). Volitelné `zaplaceno` doplní řádek doplatku nebo přeplatku proti ročnímu pojistnému. Rozpis vyžaduje jediný druh činnosti a běžný režim. [Předpoklady rozpisu](hranice-modelu.md#důchodové-pojistné-osvč)
 
 ## Zdravotní pojistné OBZP

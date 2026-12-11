@@ -17,7 +17,6 @@ V oddílu **Připraveno** jsou úkoly seřazené od nejvyšší priority. U kaž
 1. [Přechod ze skutečných výdajů na paušál nebo do paušální daně](backlog/backlog_zmena_zpusobu_vydaju.md)
 1. [Rok bez vyhlášených parametrů jako označený odhad](backlog/backlog_odhad_budouciho_roku.md)
 1. [Prodej nemovitosti: den, od kterého je příjem osvobozen](backlog/backlog_prodej_nemovitosti.md)
-1. [Dobrovolné volby v důchodovém pojištění OSVČ](backlog/backlog_dobrovolne_duchodove.md)
 
 ## Sledovat
 

@@ -17,6 +17,12 @@ zakladu, zalohy za mesice pred zmenou ze zakladu dosavadniho. Druhy citaci popis
 namespace CzLaw.SocialniPojistne.Osvc
 
 def quotes : List Quote := [
+  ⟨.rule, [``Result.withChoices, ``Choices], "sb-1995-155_2026-11-01", "norma/cast_2/hlava_2/dil_2/par_10/odst_4",
+    "je v kalendářním roce účastna pojištění, jestliže se přihlásila k účasti na pojištění za tento rok"⟩,
+  ⟨.rule, [``Result.withChoices, ``Choices], "sb-1992-589_2026-11-01", "norma/par_5b/odst_1",
+    "je částka určená touto osobou, která činí nejméně 50 % daňového základu před rokem 2024 a od roku 2024 55 % daňového základu"⟩,
+  ⟨.input, [``Result.withChoices], "sb-1995-155_2026-11-01", "norma/cast_2/hlava_2/dil_2/par_10/odst_4",
+    "lhůty pro podání přihlášky k účasti na pojištění stanoví zvláštní zákony"⟩,
   ⟨.input, [``PreviousReport], "sb-1992-589_2026-11-01", "norma/par_14/odst_2",
     "která vykonávala samostatnou výdělečnou činnost v předcházejícím kalendářním roce"⟩,
   ⟨.rule, [``reportedMonthlyBase], "sb-1992-589_2026-11-01", "norma/par_14/odst_2",

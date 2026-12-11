@@ -69,6 +69,7 @@ RULES = {
     "health-schedule": (HEALTH, "advanceBalance advanceDuty ordinaryAdvance"),
     "pension": (PENSION, "assessmentBase baseSharePct monthlyMinimumBase minimumBase maximumBase maximumMultiple participates premiumBase premiumFor Result.withEmploymentBase ratePct"),
     "pension-schedule": (PENSION, "PreviousReport reportedMonthlyBase scheduledAdvance advanceFor advanceMinimumBase settlement"),
+    "pension-choices": (PENSION, "Choices Result.withChoices"),
     "secondary": (PENSION, "annualDecisiveAmount decisiveAmount decisiveTwelfth decisiveMultiple decisiveParts secondaryMinimumPct"),
     "main-minimum": (PENSION, "mainMinimumPct"),
     "starter-minimum": (PENSION, "starterMinimumPct"),
