@@ -1002,6 +1002,42 @@ class CommandLineTests(unittest.TestCase):
                  "osvc.prechod patri do roku pred zmenou")):
             self.assert_error(self.calculate({"varianty": [variant]}), 1, message)
 
+    def test_foreign_tax_credit(self):
+        """§ 38f odst. 2 a 8: prosty zapocet zahranicni dane v samostatnem i obecnem zakladu."""
+        def item(tax, base="samostatny", state="US", income=100000, rate=15):
+            return {"stat": state, "zaklad": base, "prijem": income, "dan": tax, "sazbaSmlouvy": rate}
+        separate = {"zamestnani": 600000, "samostatnyZaklad": {"zahranicniDividendy": 100000}}
+        general = {"zamestnani": 600000, "kapital": {"ostatni": 100000}}
+        rows = self.table(dict(separate, zapocetZahranicniDane=[item(15000)]), dict(separate, zapocetZahranicniDane=[item(30000)]),
+                          dict(general, zapocetZahranicniDane=[item(20000, "obecny", rate=25)]), separate, general,
+                          dict(separate, zapocetZahranicniDane=[item(10000)]))
+        self.assertEqual(rows["zapocet § 38f: samostatny zaklad"], ["15 000", "15 000", "0", "-", "-", "10 000"])
+        self.assertEqual(rows["zapocet § 38f: obecny zaklad"], ["0", "0", "15 000", "-", "-", "0"])
+        self.assertEqual(rows["zapocet § 38f: nezapocteno"], ["0", "15 000", "5 000", "-", "-", "0"])
+        # Mzda sama dava 59 160 Kc. Dividenda prida 15 000 Kc ceske dane, ktere zapocet snizi nejvyse na nulu.
+        self.assertEqual(rows["rocni dan minus narok na bonus"], ["59 160", "59 160", "59 160", "74 160", "74 160", "64 160"])
+        self.assertEqual(rows["dan § 16"][2], "105 000")
+        # Zapocet se pocita za kazdy stat zvlast: strop jednoho statu nepokryje vyssi dan druheho.
+        two = dict(separate, zapocetZahranicniDane=[item(9000, income=60000), item(4000, state="DE", income=40000, rate=10)])
+        rows = self.table(two)
+        self.assertEqual((rows["zapocet § 38f: samostatny zaklad"], rows["zapocet § 38f: nezapocteno"]), (["13 000"], ["0"]))
+        capped = dict(separate, zapocetZahranicniDane=[item(12000, income=60000, rate=20), item(4000, state="DE", income=40000)])
+        rows = self.table(capped)
+        self.assertEqual((rows["zapocet § 38f: samostatny zaklad"], rows["zapocet § 38f: nezapocteno"]), (["13 000"], ["3 000"]))
+        self.input.write_text(json.dumps({"varianty": [dict(separate, zapocetZahranicniDane=[item(15000)])]}), encoding="utf-8")
+        data = json.loads(subprocess.check_output([DPFO, "--json", self.input], text=True, encoding="utf-8"))
+        case, = data["varianty"]
+        self.assertLessEqual({"foreign-credit.base", "foreign-credit.scope"}, set(case["vyklady"]))
+        self.assertTrue(any("§ 38f odst. 8" in q["ustanoveni"] for q in data["pravidla"]["CzLaw.Zdp.Dpfo.foreignCredit"]))
+        for variant, message in (
+                (dict(separate, zapocetZahranicniDane=[item(1, income=100001)]), "prijmy v samostatnem zakladu presahuji"),
+                (dict(separate, zapocetZahranicniDane=[item(1), item(1)]), "stat US je v zakladu samostatny uveden dvakrat"),
+                (dict(separate, zapocetZahranicniDane=[item(1, rate=101)]), "sazbaSmlouvy musi byt procento 0 az 100"),
+                (dict(separate, zapocetZahranicniDane=[item(1, base="jiny")]), "zaklad musi byt obecny nebo samostatny"),
+                ({"osvc": {"zivnost": 800000}, "pausalniRezim": {"pasmo": 1}, "zapocetZahranicniDane": [item(1, "obecny")]},
+                 "zapocetZahranicniDane je urcen pro bezny rezim")):
+            self.assert_error(self.calculate({"varianty": [variant]}), 1, message)
+
     def test_obzp(self):
         def variant(state, employee=None):
             return {"najem": {"prijmy": 300000}, "obzp": {"trvalyPobyt": True,

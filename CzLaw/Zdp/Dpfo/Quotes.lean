@@ -6,6 +6,7 @@ import CzLaw.Zdp.Dpfo.Securities
 import CzLaw.Zdp.Dpfo.Crypto
 import CzLaw.Zdp.Dpfo.Cooperation
 import CzLaw.Zdp.Dpfo.Advances
+import CzLaw.Zdp.Dpfo.ForeignCredit
 import CzLaw.Quote
 
 /-!
@@ -26,6 +27,26 @@ pocitajici deklarace `law_rule` potrebuje aspon jednu citaci druhu `.rule`.
 namespace CzLaw.Zdp.Dpfo
 
 def quotes : List Quote := [
+  ⟨.input, [``ForeignIncome], "sb-1992-586_2026-08-01", "norma/cast_3/par_38f/odst_3",
+    "snížené o související výdaje stanovené podle tohoto zákona"⟩,
+  ⟨.input, [``ForeignIncome], "sb-1992-586_2026-08-01", "norma/cast_3/par_38f/odst_5",
+    "Daň zaplacená v zahraničí se prokazuje potvrzením zahraničního správce daně."⟩,
+  ⟨.rule, [``ForeignIncome.eligibleTax], "sb-1992-586_2026-08-01", "norma/cast_3/par_38f/odst_3",
+    "příjmy plynoucí ze zdrojů v zahraničí, které podléhají zdanění v zahraničí v souladu s mezinárodní smlouvou"⟩,
+  ⟨.rule, [``simpleCredit], "sb-1992-586_2026-08-01", "norma/cast_3/par_38f/odst_2",
+    "Při použití metody prostého zápočtu lze daňovou povinnost snížit o daň z příjmů zaplacenou v zahraničí nejvýše však o částku daně z příjmů vypočtenou podle tohoto zákona, která připadá na příjmy ze zdrojů v zahraničí."⟩,
+  ⟨.rule, [``simpleCredit], "sb-1992-586_2026-08-01", "norma/cast_3/par_38f/odst_2",
+    "Tato částka se stanoví jako součin daňové povinnosti, která se vztahuje k příjmům plynoucím ze zdrojů na území České republiky i ze zdrojů v zahraničí a podílu příjmů ze zdrojů v zahraničí na základu daně před uplatněním položek odčitatelných od základu daně a nezdanitelných částí základu daně."⟩,
+  ⟨.rule, [``foreignCredit], "sb-1992-586_2026-08-01", "norma/cast_3/par_38f/odst_2",
+    "Započtení lze provést nejvýše do částky vzniklé daňové povinnosti."⟩,
+  ⟨.rule, [``foreignCredit], "sb-1992-586_2026-08-01", "norma/cast_3/par_38f/odst_8",
+    "vyloučení dvojího zdanění metodou prostého zápočtu se provede samostatně za každý stát"⟩,
+  ⟨.rule, [``computeCredited], "sb-1992-586_2026-08-01", "norma/cast_3/par_38f/odst_1",
+    "se postupuje podle mezinárodní smlouvy"⟩,
+  ⟨.excluded, [``computeCredited], "sb-1992-586_2026-08-01", "norma/cast_3/par_38f/odst_4",
+    "se v České republice vyjímají ze zdanění za předpokladu, že uvedené příjmy byly ve státě zdroje zdaněny"⟩,
+  ⟨.excluded, [``computeCredited], "sb-1992-586_2026-08-01", "norma/cast_3/par_38f/odst_7",
+    "Při použití metody vynětí s výhradou progrese"⟩,
   ⟨.input, [``Transition], "sb-1992-586_2026-08-01", "norma/cast_3/par_23/odst_8/pism_b/frag_2459181",
     "při změně způsobu uplatňování výdajů podle § 24 na způsob podle § 7 odst. 7 nebo § 9 odst. 4"⟩,
   ⟨.input, [``Transition], "sb-1992-586_2026-08-01", "norma/cast_3/par_23/odst_8/pism_b/frag_2459181",

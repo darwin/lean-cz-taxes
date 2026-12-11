@@ -8,6 +8,7 @@ import CzLaw.Zdp.Dpfo.Model
 import CzLaw.Zdp.Dpfo.Theorems
 import CzLaw.Zdp.Dpfo.Cliffs
 import CzLaw.Zdp.Dpfo.Advances
+import CzLaw.Zdp.Dpfo.ForeignCredit
 import CzLaw.Zdp.Dpfo.Quotes
 import CzLaw.ZdravotniPojistne.Osvc.Model
 import CzLaw.ZdravotniPojistne.Osvc.Theorems

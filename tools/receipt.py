@@ -35,6 +35,7 @@ RULES = {
     "ztpp": (DPFO, "creditZtpp"),
     "business": (DPFO, "SelfEmployed SelfEmployed.income SelfEmployed.expenses"),
     "flat-expenses": (DPFO, "SelfEmployed.flatExpenses flatCraftPct flatCraftCap flatTradePct flatTradeCap flatBizRentPct flatBizRentCap flatOtherPct flatOtherCap"),
+    "foreign-credit": (DPFO, "ForeignIncome ForeignIncome.eligibleTax simpleCredit foreignCredit computeCredited"),
     "transition": (DPFO, "Transition SelfEmployed.transitionAdjustment"),
     "rent": (DPFO, "Rent Rent.expenses"),
     "flat-rent": (DPFO, "flatRentPct flatRentCap"),

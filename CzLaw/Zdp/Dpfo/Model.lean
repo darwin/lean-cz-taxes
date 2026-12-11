@@ -473,7 +473,7 @@ def bonusIncome (t : Taxpayer) : Rat := (pos t.employment : Rat) + max t.selfEmp
 
 /-- § 16ab, § 35ba, § 35c a § 38b: rocni vypocet a predepsana dan. -/
 def compute (p : Params) (t : Taxpayer) (separateIncome : Option Int := none) : Result :=
-  -- MODEL: [ordinary.separate] samostatny zaklad tvori uhrn zvolenych zpusobilych zahranicnich dividend bez zapoctu zahranicni dane. Srazku z DPP pro § 36 odst. 6 predava modul Agreements.
+  -- MODEL: [ordinary.separate] samostatny zaklad tvori uhrn zvolenych zpusobilych zahranicnich dividend. Zapocet zahranicni dane pocita `computeCredited` jen ze zadanych polozek. Srazku z DPP pro § 36 odst. 6 predava modul Agreements.
   -- MODEL: [ordinary.deductions] bez odpoctu na vyzkum ci vzdelavani (§ 34 odst. 4) a bez slev § 35, 35a a 35b.
   let rb := reducedBase t p
   let d16 := tax16 p rb
