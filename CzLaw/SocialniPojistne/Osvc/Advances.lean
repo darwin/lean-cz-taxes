@@ -1,4 +1,5 @@
 import CzLaw.SocialniPojistne.Osvc.Model
+import CzLaw.DanovyRad.Deadlines.Model
 
 /-!
 # CzLaw.SocialniPojistne.Osvc.Advances — zalohy podle podaneho prehledu (§ 14)
@@ -50,5 +51,30 @@ theorem scheduled_advance_2026 :
     scheduledAdvance p2026 .secondary false 7 (some (4, ⟨300000, 12⟩)) 0 = 4015 := by decide +kernel
 
 attribute [law_rule] PreviousReport reportedMonthlyBase scheduledAdvance
+
+/-- § 14a odst. 1 a § 23 odst. 3: zaloha je splatna do posledniho dne mesice, za ktery se plati. -/
+-- MODEL: [calendar.start] bez mesice zahajeni cinnosti a mesice prihlasky k ucasti, jejichz zaloha je splatna do konce
+-- nasledujiciho mesice.
+def advanceDueDay (year : Int) (month : Nat) : DanovyRad.Deadlines.Deadline :=
+  .of (DanovyRad.Deadlines.monthDay year month 31)
+
+/-- § 15 odst. 1 a § 23 odst. 2 a 3: prehled se podava do jednoho mesice ode dne uplynuti lhuty pro podani priznani. -/
+def reportDeadline (filing : Std.Time.PlainDate) : DanovyRad.Deadlines.Deadline :=
+  .of (filing.addMonthsClip 1)
+
+/-- § 14a odst. 3 a § 23 odst. 1 a 3: doplatek je splatny do osmi dnu po dni, kdy byl nebo mel byt podan prehled. -/
+def balanceDueDay (report : Std.Time.PlainDate) : DanovyRad.Deadlines.Deadline :=
+  .of (report.addDays 8)
+
+/-- Priznani za rok 2026 podane elektronicky ma lhutu do 3. kvetna 2027, prehled do 3. cervna 2027 a doplatek
+po podani prehledu v posledni den lhuty do 11. cervna 2027. Zaloha za rijen 2026 je splatna az v pondeli
+2. listopadu, protoze 31. rijen je sobota. -/
+theorem report_deadline_2026 :
+    let report := (reportDeadline (DanovyRad.Deadlines.filingDeadline 2026 4).last).last
+    (DanovyRad.Deadlines.ymd report, DanovyRad.Deadlines.ymd (balanceDueDay report).last,
+     DanovyRad.Deadlines.ymd (advanceDueDay 2026 10).last) = ((2027, 6, 3), (2027, 6, 11), (2026, 11, 2)) := by
+  decide +kernel
+
+attribute [law_rule] advanceDueDay reportDeadline balanceDueDay
 
 end CzLaw.SocialniPojistne.Osvc

@@ -17,6 +17,20 @@ zakladu, zalohy za mesice pred zmenou ze zakladu dosavadniho. Druhy citaci popis
 namespace CzLaw.SocialniPojistne.Osvc
 
 def quotes : List Quote := [
+  ⟨.rule, [``advanceDueDay], "sb-1992-589_2026-11-01", "norma/par_14a/odst_1",
+    "Záloha na pojistné za kalendářní měsíc je splatná od prvního dne do posledního dne kalendářního měsíce, za který se záloha na pojistné platí."⟩,
+  ⟨.excluded, [``advanceDueDay], "sb-1992-589_2026-11-01", "norma/par_14a/odst_1",
+    "je splatná ode dne, v němž osoba samostatně výdělečně činná zahájila samostatnou výdělečnou činnost, do konce následujícího kalendářního měsíce"⟩,
+  ⟨.rule, [``advanceDueDay, ``reportDeadline, ``balanceDueDay], "sb-1992-589_2026-11-01", "norma/par_23/odst_3",
+    "Připadne-li poslední den lhůty na sobotu, neděli nebo svátek, je posledním dnem lhůty nejblíže následující pracovní den."⟩,
+  ⟨.rule, [``reportDeadline], "sb-1992-589_2026-11-01", "norma/par_15/odst_1",
+    "nejpozději do jednoho měsíce ode dne uplynutí lhůty pro podání daňového přiznání k dani z příjmů fyzických osob za tento kalendářní rok"⟩,
+  ⟨.rule, [``reportDeadline], "sb-1992-589_2026-11-01", "norma/par_23/odst_2",
+    "Poslední den lhůty určené podle týdnů, měsíců nebo let připadá na den, který se pojmenováním nebo číslem shoduje se dnem, na který připadá událost, od níž lhůta počíná."⟩,
+  ⟨.rule, [``balanceDueDay], "sb-1992-589_2026-11-01", "norma/par_14a/odst_3",
+    "Doplatek na pojistném je splatný nejpozději do osmi dnů po dni, ve kterém byl, popřípadě měl být podán přehled o příjmech a výdajích podle § 15 odst. 1"⟩,
+  ⟨.rule, [``balanceDueDay], "sb-1992-589_2026-11-01", "norma/par_23/odst_1",
+    "Lhůta určená podle dní počíná dnem, který následuje po události, jež je rozhodující pro její počátek."⟩,
   ⟨.rule, [``Result.withChoices, ``Choices], "sb-1995-155_2026-11-01", "norma/cast_2/hlava_2/dil_2/par_10/odst_4",
     "je v kalendářním roce účastna pojištění, jestliže se přihlásila k účasti na pojištění za tento rok"⟩,
   ⟨.rule, [``Result.withChoices, ``Choices], "sb-1992-589_2026-11-01", "norma/par_5b/odst_1",

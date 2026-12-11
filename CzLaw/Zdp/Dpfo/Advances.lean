@@ -1,4 +1,5 @@
 import CzLaw.Zdp.Dpfo.Model
+import CzLaw.DanovyRad.Deadlines.Model
 
 /-!
 # CzLaw.Zdp.Dpfo.Advances — zalohy na dan na dalsi zalohove obdobi (§ 38a)
@@ -69,5 +70,16 @@ theorem advances_example :
 
 attribute [law_rule] advanceExemptLimit advanceQuarterlyLimit advanceHalfYearPct advanceWaiverSharePct
   advanceHalfSharePct Advance lastKnownLiability advanceShare incomeTaxAdvances nextAdvances
+
+/-- § 38a odst. 3 a 4 ZDP a § 33 odst. 4 danoveho radu: zaloha je splatna do 15. dne uvedeneho mesice. -/
+def advanceDueDay (year : Int) (month : Nat) : DanovyRad.Deadlines.Deadline :=
+  .of (DanovyRad.Deadlines.monthDay year month 15)
+
+/-- Zalohy splatne v cervnu a prosinci 2027 pripadaji na pracovni dny 15. cervna a 15. prosince. -/
+theorem advance_due_2027 :
+    [6, 12].map (fun m => DanovyRad.Deadlines.ymd (advanceDueDay 2027 m).last) = [(2027, 6, 15), (2027, 12, 15)] := by
+  decide +kernel
+
+attribute [law_rule] advanceDueDay
 
 end CzLaw.Zdp.Dpfo

@@ -1480,6 +1480,63 @@ def advanceCommand (year band : String) (args : List String) : Except String Str
   let r ← CzLaw.Zdp.PausalniRezim.monthlyByYear y b registration
   return s!"Pausalni zaloha {year}, pasmo {band} (Kc)\ndan: {fmt r.tax}\nduchodove: {fmt r.pension}\nzdravotni: {fmt r.health}\ncelkem: {fmt r.total}"
 
+/-- Lhuta ve vystupu: posledni den, den pred posunem a opora v predpisu. -/
+def deadlineJson (d : CzLaw.DanovyRad.Deadlines.Deadline) (rule : Name) (law : String) (extra : List (String × Json) := []) : Json :=
+  Json.mkObj (extra ++ [("den", toJson (toString d.last)), ("puvodni", toJson (toString d.nominal)),
+    ("posun", toJson (toString d.last != toString d.nominal)), ("ustanoveni", toJson law), ("deklarace", toJson rule.toString)])
+
+/-- Lhuty a dny splatnosti k roku vypoctu: oznameni pausalniho rezimu, zalohy behem roku, priznani, prehledy
+a doplatky po jeho skonceni a zalohy na dan v dalsim zalohovem obdobi. -/
+-- MODEL: [calendar.law] lhuty po skonceni roku pocitame podle zneni ucinneho v obdobi modelu.
+def deadlinesCommand (data : Json) : Except String String := do
+  let root ← inputObj "$" data ["rok", "lhutaPriznani", "podaniPrehleduDuchodove", "podaniPrehleduZdravotni"]
+  let year := (← requiredAmount root "rok").toNat
+  if (Params.ofYear? year).isNone then throw s!"nepodporovane obdobi {year} pro lhuty"
+  let months := ((← optionalAmount root "lhutaPriznani").getD 3).toNat
+  if !([3, 4, 6].contains months) then throw "$.lhutaPriznani musi byt 3, 4 nebo 6 mesicu"
+  let y : Int := year
+  let filing := CzLaw.DanovyRad.Deadlines.filingDeadline y months
+  let pensionReport := CzLaw.SocialniPojistne.Osvc.reportDeadline filing.last
+  let healthReport := CzLaw.ZdravotniPojistne.Osvc.reportDeadline filing.last
+  let filed (key : String) (deadline : CzLaw.DanovyRad.Deadlines.Deadline) : Except String Std.Time.PlainDate := do
+    if (root.fields.get? key).isNone then return deadline.last
+    let day ← requiredDate root key
+    if day.year.toInt != y + 1 || deadline.last.toEpochDay.val < day.toEpochDay.val then
+      throw s!"$.{key} musi byt den roku {year + 1} nejpozdeji v posledni den lhuty {deadline.last}"
+    return day
+  let pensionFiled ← filed "podaniPrehleduDuchodove" pensionReport
+  let healthFiled ← filed "podaniPrehleduZdravotni" healthReport
+  let monthly (rule : Name) (law : String) (due : Nat → CzLaw.DanovyRad.Deadlines.Deadline) : Json :=
+    toJson ((List.range 12).map fun i => deadlineJson (due (i + 1)) rule law [("mesic", toJson (i + 1))])
+  let filingLaw := "§ 136 odst. 1 a 2 daňového řádu"
+  return (Json.mkObj [
+    ("rok", toJson year), ("lhutaPriznani", toJson months),
+    ("oznameniPausalnihoRezimu", deadlineJson (CzLaw.Zdp.PausalniRezim.notificationDeadline y)
+      ``CzLaw.Zdp.PausalniRezim.notificationDeadline "§ 38lc odst. 1 a § 38lda odst. 1"),
+    ("oznameniPausalnihoRezimuDalsiRok", deadlineJson (CzLaw.Zdp.PausalniRezim.notificationDeadline (y + 1))
+      ``CzLaw.Zdp.PausalniRezim.notificationDeadline "§ 38lc odst. 1 a § 38lda odst. 1"),
+    ("pausalniZalohy", monthly ``CzLaw.Zdp.PausalniRezim.advanceDueDay "§ 38lk odst. 5"
+      (CzLaw.Zdp.PausalniRezim.advanceDueDay y)),
+    ("duchodoveZalohy", monthly ``CzLaw.SocialniPojistne.Osvc.advanceDueDay "§ 14a odst. 1 zákona č. 589/1992 Sb."
+      (CzLaw.SocialniPojistne.Osvc.advanceDueDay y)),
+    ("zdravotniZalohy", monthly ``CzLaw.ZdravotniPojistne.Osvc.advanceDueDay "§ 7 odst. 2 zákona č. 592/1992 Sb."
+      (CzLaw.ZdravotniPojistne.Osvc.advanceDueDay y)),
+    ("priznani", deadlineJson filing ``CzLaw.DanovyRad.Deadlines.filingDeadline filingLaw),
+    ("doplatekDane", deadlineJson (CzLaw.DanovyRad.Deadlines.taxDueDay y months) ``CzLaw.DanovyRad.Deadlines.taxDueDay
+      "§ 135 odst. 3 daňového řádu"),
+    ("prehledDuchodove", deadlineJson pensionReport ``CzLaw.SocialniPojistne.Osvc.reportDeadline
+      "§ 15 odst. 1 zákona č. 589/1992 Sb."),
+    ("prehledZdravotni", deadlineJson healthReport ``CzLaw.ZdravotniPojistne.Osvc.reportDeadline
+      "§ 24 odst. 2 zákona č. 592/1992 Sb."),
+    ("doplatekDuchodove", deadlineJson (CzLaw.SocialniPojistne.Osvc.balanceDueDay pensionFiled)
+      ``CzLaw.SocialniPojistne.Osvc.balanceDueDay "§ 14a odst. 3 zákona č. 589/1992 Sb." [("podaniPrehledu", toJson (toString pensionFiled))]),
+    ("doplatekZdravotni", deadlineJson (CzLaw.ZdravotniPojistne.Osvc.balanceDueDay healthFiled)
+      ``CzLaw.ZdravotniPojistne.Osvc.balanceDueDay "§ 8 odst. 5 zákona č. 592/1992 Sb." [("podaniPrehledu", toJson (toString healthFiled))]),
+    -- § 38a odst. 3 a 4: zalohy dalsiho zalohoveho obdobi. Breznova zaloha ctvrtletniho platce pripada az na rok po nem.
+    ("zalohyDane", toJson ([3, 6, 9, 12].map fun m =>
+      deadlineJson (advanceDueDay (if m == 3 then y + 2 else y + 1) m) ``advanceDueDay "§ 38a odst. 3 a 4" [("mesic", toJson m)]))
+  ]).compress
+
 def vatCommand (data : Json) : Except String String := do
   let root ← inputObj "$" data ["rok", "drivejsiPlatcovstvi", "plneni"]
   let year := (← requiredAmount root "rok").toNat
@@ -1581,8 +1638,11 @@ def main (args : List String) : IO UInt32 := do
       ("hranice", toJson (CzLaw.Zdp.PausalniRezim.tradeCut p)),
       ("veta", toJson (toString ``CzLaw.Zdp.PausalniRezim.trade_flat_cheaper_iff))]).compress
     return 0
-  | ["sro", path] | ["dph", path] =>
-    match (← readJsonFile path) >>= (if args.head? == some "sro" then companyBatch else vatCommand) with
+  | ["sro", path] | ["dph", path] | ["terminy", path] =>
+    match (← readJsonFile path) >>= (match args.head? with
+      | some "sro" => companyBatch
+      | some "terminy" => deadlinesCommand
+      | _ => vatCommand) with
     | .ok result => IO.println result; return 0
     | .error e => IO.eprintln s!"chyba: {e}"; return 1
   | "pausalni-zaloha" :: year :: band :: rest =>
@@ -1624,5 +1684,5 @@ def main (args : List String) : IO UInt32 := do
       IO.eprintln s!"chyba: {e}"
       return 1
   | _ =>
-    IO.eprintln "pouziti: lake exe dpfo [--json] <soubor.json> | sro <soubor.json> | dph <soubor.json> | pausalni-zaloha <rok> <pasmo> [--eet-off <prijmy>] | hranice-zivnost <rok>"
+    IO.eprintln "pouziti: lake exe dpfo [--json] <soubor.json> | sro <soubor.json> | dph <soubor.json> | terminy <soubor.json> | pausalni-zaloha <rok> <pasmo> [--eet-off <prijmy>] | hranice-zivnost <rok>"
     return 2

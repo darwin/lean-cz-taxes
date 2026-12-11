@@ -143,6 +143,17 @@ Jak údaje zadat: [Obrat pro registraci k DPH](vstup.md#obrat-pro-registraci-k-d
 
 Model pokrývá dosavadního neplátce se sídlem v tuzemsku, běžné tuzemské zdanitelné služby a jeden kalendářní rok. Ostatní druhy plnění, záporné opravy a jiné důvody registrace vyžadují zvláštní posouzení. [Finanční správa k obratu a vzniku plátcovství](https://financnisprava.gov.cz/cs/financni-sprava/novinky/novinky-2025/informace-ke-zmenam-v-platcovstvi-dph-2025)
 
+## Lhůty a splatnost
+
+Jak údaje zadat: [Platební kalendář](vstup.md#platební-kalendář)
+
+- Poslední den lhůty, který připadne na sobotu, neděli nebo svátek, posouvá model na nejbližší pracovní den (§ 33 odst. 4 daňového řádu, § 23 odst. 3 zákona č. 589/1992 Sb.). Svátky bere ze zákona č. 245/2000 Sb. Velký pátek a Velikonoční pondělí zákon jen jmenuje, jejich den model počítá gregoriánským výpočtem Velikonoc (věta `easter_examples` pro roky 2025 až 2028).
+- Zákon č. 592/1992 Sb. posun splatnosti ani počítání lhůt neupravuje. Zdravotní zálohy, přehled a doplatek model posouvá podle § 607 občanského zákoníku a měsíční lhůtu přehledu počítá podle jeho § 605 odst. 2 ([otázka 13](otazky.md#13-posun-splatnosti-zdravotního-pojistného-na-pracovní-den)).
+- Lhůty po skončení roku počítá model podle znění účinného v období výpočtu. Lhůtu přiznání kratšího zdaňovacího období (§ 136 odst. 4), měsíc zahájení činnosti se splatností zálohy až v dalším měsíci, oznámení při zahájení činnosti po desátém dni období (§ 38lc odst. 2 a 3) a lhůtu přehledu pro zdravotní pojišťovnu u osoby bez povinnosti podat přiznání (8. dubna) nepočítá.
+- Doplatek pojistného je splatný do osmi dnů po dni podání přehledu. Bez zadaného dne podání počítá kalendář s posledním dnem lhůty přehledu.
+- Platební kalendář rozepisuje paušální zálohy jen u celoročního režimu. Roky se změnou výše zálohy po přehledu přebírá z rozpisů záloh varianty. Individuálně povolené posečkání, splátky a snížení záloh nezná.
+- Termíny pro rok 2027 souhlasí s odvozeným kalendářem třetí strany. Úřední kalendář pro rok 2027 v době ověření vydán nebyl.
+
 ## Identifikátory výkladů v dokladu
 
 U varianty s výdajovým paušálem najdete přesnost mezivýsledků pod `flat-expenses.precision`. Daňovou uznatelnost skutečných výdajů označuje `actual-expenses.eligible`. Roční zaokrouhlení pojistného v paušálním režimu označuje `flat-tax.rounding` a vypořádání řádně uhrazených záloh stejného pásma `flat-paid.balance`. Stejné identifikátory jsou u příslušných komentářů v Leanu. [Formát dokladu](vstup.md#doklad-v-json)

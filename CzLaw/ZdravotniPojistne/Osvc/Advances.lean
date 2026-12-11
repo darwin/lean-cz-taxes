@@ -1,4 +1,5 @@
 import CzLaw.ZdravotniPojistne.Osvc.Model
+import CzLaw.DanovyRad.Deadlines.Model
 
 namespace CzLaw.ZdravotniPojistne.Osvc
 
@@ -33,5 +34,29 @@ def ordinaryAdvance (p : Params) (minimum : Bool) (report : Option PreviousRepor
 def advanceBalance (annual paid : Int) : Int := annual - paid
 
 attribute [law_rule] advanceDuty ordinaryAdvance advanceBalance
+
+/-- § 7 odst. 2: zaloha je splatna do osmeho dne nasledujiciho kalendarniho mesice. -/
+-- MODEL: [calendar.health-shift] zakon c. 592/1992 Sb. posun splatnosti ani pocitani lhut neupravuje. Splatnost
+-- pripadajici na sobotu, nedeli nebo svatek posouvame podle § 607 obcanskeho zakoniku a mesicni lhutu prehledu
+-- pocitame podle jeho § 605 odst. 2.
+def advanceDueDay (year : Int) (month : Nat) : DanovyRad.Deadlines.Deadline :=
+  .of (DanovyRad.Deadlines.monthDay year (month + 1) 8)
+
+/-- § 24 odst. 2: prehled se predklada do jednoho mesice ode dne uplynuti lhuty pro podani priznani. -/
+def reportDeadline (filing : Std.Time.PlainDate) : DanovyRad.Deadlines.Deadline :=
+  .of (filing.addMonthsClip 1)
+
+/-- § 8 odst. 5: doplatek je splatny do 8 dnu po dni, kdy byl nebo mel byt podan prehled. -/
+def balanceDueDay (report : Std.Time.PlainDate) : DanovyRad.Deadlines.Deadline :=
+  .of (report.addDays 8)
+
+/-- Zaloha za prosinec 2026 je splatna do 8. ledna 2027, zaloha za kveten 2026 az v pondeli 8. cervna 2026
+a zaloha za cervenec 2026 v pondeli 10. srpna 2026, protoze 8. srpen je sobota. -/
+theorem advance_due_2026 :
+    [12, 5, 7].map (fun m => DanovyRad.Deadlines.ymd (advanceDueDay 2026 m).last) =
+      [(2027, 1, 8), (2026, 6, 8), (2026, 8, 10)] := by
+  decide +kernel
+
+attribute [law_rule] advanceDueDay reportDeadline balanceDueDay
 
 end CzLaw.ZdravotniPojistne.Osvc

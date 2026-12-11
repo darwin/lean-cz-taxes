@@ -13,6 +13,20 @@ stejny text. Druhy citaci popisuje `CzLaw.Quote`.
 namespace CzLaw.ZdravotniPojistne.Osvc
 
 def quotes : List Quote := [
+  ⟨.rule, [``advanceDueDay], "sb-1992-592_2026-11-01", "norma/oddil_1/cast_1/par_7/odst_2",
+    "Záloha na pojistné je splatná od prvního dne kalendářního měsíce, na který se platí, do osmého dne následujícího kalendářního měsíce."⟩,
+  ⟨.rule, [``advanceDueDay, ``reportDeadline, ``balanceDueDay], "sb-2012-89_2026-01-01", "norma/cast_1/hlava_5/dil_2/par_607/frag_7980771",
+    "Připadne-li poslední den lhůty na sobotu, neděli nebo svátek, je posledním dnem lhůty pracovní den nejblíže následující."⟩,
+  ⟨.rule, [``reportDeadline], "sb-1992-592_2026-11-01", "norma/oddil_1/cast_4/par_24/odst_2",
+    "je povinna nejpozději do jednoho měsíce ode dne uplynutí lhůty pro podání daňového přiznání k dani z příjmů fyzických osob za tento kalendářní rok předložit všem zdravotním pojišťovnám"⟩,
+  ⟨.rule, [``reportDeadline], "sb-2012-89_2026-01-01", "norma/cast_1/hlava_5/dil_2/par_605/odst_2",
+    "Konec lhůty nebo doby určené podle týdnů, měsíců nebo let připadá na den, který se pojmenováním nebo číslem shoduje se dnem, na který připadá skutečnost, od níž se lhůta nebo doba počítá."⟩,
+  ⟨.excluded, [``reportDeadline], "sb-1992-592_2026-11-01", "norma/oddil_1/cast_4/par_24/odst_2",
+    "Povinnost podat přehled příslušné zdravotní pojišťovně do 8. dubna následujícího roku má osoba samostatně výdělečně činná i v případě, kdy není povinna podle zvláštního právního předpisu daňové přiznání podávat."⟩,
+  ⟨.rule, [``balanceDueDay], "sb-1992-592_2026-11-01", "norma/oddil_1/cast_1/par_8/odst_5",
+    "je splatný vždy nejpozději do 8 dnů po dni, ve kterém byl, popřípadě měl být podán přehled podle § 24 odst. 2"⟩,
+  ⟨.rule, [``balanceDueDay], "sb-2012-89_2026-01-01", "norma/cast_1/hlava_5/dil_2/par_605/odst_1",
+    "Lhůta nebo doba určená podle dnů počíná dnem, který následuje po skutečnosti rozhodné pro její počátek."⟩,
   ⟨.ruleFor 2025, [``ordinaryAdvance, ``advanceDuty], "sb-1992-592_2025-01-01", "norma/oddil_1/cast_1/par_8/odst_1",
     "Pokud za osobu zahajující samostatnou výdělečnou činnost je plátcem pojistného i stát"⟩,
   ⟨.ruleFor 2025, [``ordinaryAdvance, ``advanceDuty], "sb-1992-592_2025-01-01", "norma/oddil_1/cast_1/par_8/odst_2",

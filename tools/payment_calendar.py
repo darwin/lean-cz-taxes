@@ -1,0 +1,127 @@
+#!/usr/bin/env python3
+"""Sestavi chronologicky seznam plateb a podani varianty s castkou, prijemcem a oporou v predpisu."""
+
+import argparse
+from pathlib import Path
+
+from model_cli import money_json, read_scenarios, run_model
+
+TAX, PENSION, HEALTH = "správce daně", "správa sociálního zabezpečení", "zdravotní pojišťovna"
+
+
+def whole(cell):
+    return None if cell in (None, "-") else int(cell.replace(" ", ""))
+
+
+def event(deadline, kind, recipient, amount=None, note=None):
+    """Udalost kalendare. Posun lhuty na pracovni den prebira z modelu vcetne puvodniho dne."""
+    result = {"den": deadline["den"], "udalost": kind, "prijemce": recipient, "castka": amount,
+              "ustanoveni": deadline["ustanoveni"], "deklarace": deadline["deklarace"]}
+    if deadline["posun"]:
+        result["puvodniDen"] = deadline["puvodni"]
+    if note:
+        result["poznamka"] = note
+    return result
+
+
+def calendar(year, variant, assessed, filing_months, filed):
+    """Platby a podani jedne varianty: zalohy behem roku, priznani, prehledy a doplatky po jeho skonceni."""
+    query = {"rok": year, "lhutaPriznani": filing_months}
+    query.update({key: day for key, day in filed.items() if day})
+    dates = run_model(query, "terminy")
+    amounts, payments, rows = assessed["castky"], assessed["platby"], assessed["radky"]
+    events, notes = [], []
+    flat_tax = rows.get("pausalni: dan rovna pausalni § 7a/1") == "ano"
+    in_regime = "pausalniRezim" in variant
+
+    if in_regime:
+        monthly, months = whole(rows.get("pausalni: mesicni zaloha § 38lk")), whole(rows.get("pausalni: mesicu v rezimu § 7a/6"))
+        if months == 12:
+            events += [event(d, f"paušální záloha za {d['mesic']}. měsíc", TAX, monthly) for d in dates["pausalniZalohy"]]
+        else:
+            notes.append("Paušální zálohy nejsou rozepsány, režim netrval celý rok.")
+    for key, recipient, label in (("duchodoveZalohy", PENSION, "záloha na důchodové pojistné"),
+                                  ("zdravotniZalohy", HEALTH, "záloha na zdravotní pojistné")):
+        schedule = payments.get(key)
+        if schedule:
+            events += [event(d, f"{label} za {d['mesic']}. měsíc", recipient, value)
+                       for d, value in zip(dates[key], schedule) if value]
+        elif not in_regime and amounts.get("duchodove" if key == "duchodoveZalohy" else "zdravotni") is not None:
+            notes.append(f"Zálohy nejsou rozepsány, chybí pojistne.{key}.")
+
+    duty = rows.get("podat priznani § 38g", "ne (")
+    if duty.startswith("chybi"):
+        notes.append(f"Povinnost podat přiznání model neurčil ({duty}), kalendář s přiznáním počítá.")
+    if not duty.startswith("ne ("):
+        events.append(event(dates["priznani"], "daňové přiznání", TAX))
+        balance = payments.get("doplatekDane")
+        if balance is None:
+            events.append(event(dates["doplatekDane"], "roční daň před zápočtem záloh", TAX, amounts["danPoBonusu"],
+                                "Bez platbyDane není doplatek znám, částka je celá roční daň po bonusu."))
+        elif balance:
+            events.append(event(dates["doplatekDane"], "doplatek daně" if balance > 0 else "přeplatek daně", TAX, balance))
+    if not flat_tax:
+        for annual, report, due, paid, recipient, label in (
+                ("duchodove", "prehledDuchodove", "doplatekDuchodove", "doplatekDuchodove", PENSION, "důchodové pojistné"),
+                ("zdravotni", "prehledZdravotni", "doplatekZdravotni", "doplatekZdravotni", HEALTH, "zdravotní pojistné")):
+            if amounts.get(annual) is None:
+                continue
+            events.append(event(dates[report], f"přehled OSVČ ({label})", recipient))
+            balance = payments.get(paid)
+            if balance is None:
+                events.append(event(dates[due], f"roční {label} před zápočtem záloh", recipient, amounts[annual],
+                                    "Bez zaplacených záloh není doplatek znám, částka je celé roční pojistné."))
+            elif balance:
+                events.append(event(dates[due], f"doplatek na {label}" if balance > 0 else f"přeplatek na {label}",
+                                    recipient, balance))
+    advances = {a["mesic"]: a["castka"] for a in payments.get("zalohyDalsiObdobi") or []}
+    events += [event(d, f"záloha na daň podle poslední známé daňové povinnosti ({d['mesic']}. měsíc)", TAX, advances[d["mesic"]])
+               for d in dates["zalohyDane"] if d["mesic"] in advances]
+    events.sort(key=lambda e: e["den"])
+    return {"rok": year, "nazev": assessed["nazev"], "lhutaPriznani": filing_months, "udalosti": events, "poznamky": notes,
+            "oznameniPausalnihoRezimuDalsiRok": dates["oznameniPausalnihoRezimuDalsiRok"]}
+
+
+def text(result):
+    lines = [f"Platební kalendář: {result['nazev']}, rok {result['rok']}, lhůta přiznání {result['lhutaPriznani']} měsíce"
+             if result["lhutaPriznani"] < 5 else
+             f"Platební kalendář: {result['nazev']}, rok {result['rok']}, lhůta přiznání {result['lhutaPriznani']} měsíců", ""]
+    for e in result["udalosti"]:
+        amount = "" if e["castka"] is None else f" {e['castka']:,} Kč".replace(",", " ")
+        moved = f", posun z {e['puvodniDen']}" if "puvodniDen" in e else ""
+        lines.append(f"{e['den']}  {e['udalost']}{amount} · {e['prijemce']} · {e['ustanoveni']}{moved}")
+        if "poznamka" in e:
+            lines.append(f"            {e['poznamka']}")
+    lines += [""] + result["poznamky"] if result["poznamky"] else []
+    notice = result["oznameniPausalnihoRezimuDalsiRok"]
+    lines += ["", f"Oznámení o vstupu do paušálního režimu nebo o změně pásma pro rok {result['rok'] + 1}: do {notice['den']} "
+                  f"({notice['ustanoveni']})"]
+    return "\n".join(lines)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("soubor", type=Path)
+    parser.add_argument("--varianta", type=int, default=1, help="pořadí vstupní varianty od 1")
+    parser.add_argument("--lhuta", type=int, choices=(3, 4, 6), default=3, help="lhůta přiznání v měsících (§ 136 daňového řádu)")
+    parser.add_argument("--podani-prehledu-duchodove", metavar="RRRR-MM-DD")
+    parser.add_argument("--podani-prehledu-zdravotni", metavar="RRRR-MM-DD")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args()
+    try:
+        data = read_scenarios(args.soubor)
+        if not 1 <= args.varianta <= len(data["varianty"]):
+            raise ValueError("--varianta je mimo rozsah")
+        variant = data["varianty"][args.varianta - 1]
+        outcome = run_model(dict(data, varianty=[variant]))
+        year, assessed = outcome["rok"], outcome["varianty"][0]
+        result = calendar(year, variant, assessed, args.lhuta,
+                          {"podaniPrehleduDuchodove": args.podani_prehledu_duchodove,
+                           "podaniPrehleduZdravotni": args.podani_prehledu_zdravotni})
+    except ValueError as error:
+        parser.exit(1, f"chyba: {str(error).removeprefix('chyba: ')}\n")
+    print(money_json(result) if args.json else text(result))
+
+
+if __name__ == "__main__":
+    main()

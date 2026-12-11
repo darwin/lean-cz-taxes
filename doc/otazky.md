@@ -177,4 +177,12 @@ Otevřeno. Podle § 38a odst. 1 se výše a periodicita záloh určí z posledn�
 - **Čtení B:** daň po slevách podle § 35ba před slevou na děti.
 - **Dopad:** jen u poplatníků se zvýhodněním na děti. Při dani 59 160 Kč a dvou dětech (37 524 Kč) vychází podle čtení A 21 636 Kč a zálohy nevzniknou. Podle čtení B by vznikly dvě zálohy po 23 700 Kč.
 
+## 13. Posun splatnosti zdravotního pojistného na pracovní den
+
+Otevřeno. Zákon č. 592/1992 Sb. stanoví splatnost zálohy do osmého dne následujícího měsíce (§ 7 odst. 2), přehled do jednoho měsíce od uplynutí lhůty přiznání (§ 24 odst. 2) a doplatek do 8 dnů po podání přehledu (§ 8 odst. 5). Pravidlo pro den, který připadne na sobotu, neděli nebo svátek, ani pro počítání lhůt neobsahuje. Zákon č. 589/1992 Sb. je má v § 23 a daňový řád v § 33.
+
+- **Čtení A (model):** použije se obecné pravidlo § 607 občanského zákoníku a lhůty se počítají podle jeho § 605. Zdravotní pojišťovny posun na nejbližší pracovní den ve svých informacích uvádějí.
+- **Čtení B:** lhůta končí v uvedený den bez posunu.
+- **Dopad:** jen den splatnosti v kalendáři, částky se nemění. Záloha za duben 2026 je podle čtení A splatná v pondělí 11. května, podle čtení B v pátek 8. května.
+
 K otázkám 9 a 10 uvádí strojový doklad u dotčených variant výklady `gift.precision`, `flat-expenses.precision`, `flat-tax.rounding` a `flat-paid.balance`. [Formát dokladu](vstup.md#doklad-v-json)

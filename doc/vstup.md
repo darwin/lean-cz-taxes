@@ -244,6 +244,14 @@ Změnu stavu každé hranice, kterou model u varianty měří, dohledá průchod
 
 Text je šablona nad daty. Každé číslo zprávy stojí v dokladu nebo v přepočtu hranic z `tools/reserves.py` a dva běhy nad stejným vstupem dají stejný soubor. Zpráva nad skutečnými částkami patří mimo repozitář.
 
+## Platební kalendář
+
+`python3 tools/payment_calendar.py vstup.json --varianta 1 --lhuta 4` sestaví chronologický seznam plateb a podání jedné varianty. Volba `--lhuta` je lhůta přiznání v měsících podle § 136 daňového řádu: 3 (výchozí), 4 při pozdějším elektronickém podání nebo 6 při podání poradcem. Každý řádek uvádí den, událost, částku, příjemce a ustanovení. Den, který připadl na sobotu, neděli nebo svátek, je posunut na nejbližší pracovní den a řádek vypíše i původní den.
+
+Do kalendáře patří zálohy na důchodové pojistné splatné do konce měsíce a zdravotní zálohy splatné do osmého dne následujícího měsíce, obojí podle rozpisů `pojistne.duchodoveZalohy` a `pojistne.zdravotniZalohy`, dále paušální zálohy do dvacátého dne měsíce, přiznání s doplatkem daně, oba přehledy do měsíce po lhůtě přiznání, doplatky pojistného do osmi dnů po podání přehledu a zálohy na daň v dalším zálohovém období. Doplatek daně vyžaduje `platbyDane` a doplatky pojistného pole `zaplaceno` v rozpisu záloh. Bez nich řádek uvede celou roční částku a řekne to. Volby `--podani-prehledu-duchodove` a `--podani-prehledu-zdravotni` zadají den skutečného podání přehledu, jinak se počítá s posledním dnem lhůty. Pod seznamem stojí lhůta oznámení o vstupu do paušálního režimu nebo o změně pásma pro následující rok.
+
+Živnost s elektronickým přiznáním za rok 2026 podává přiznání a platí doplatek daně do pondělí 3. května 2027, protože 1. květen je sobota. Oba přehledy podává do 3. června 2027 a doplatky pojistného platí do 11. června 2027. Součet záloh a doplatku se rovná roční částce varianty. Samotné lhůty bez částek vypíše `lake exe dpfo terminy soubor.json` se vstupem `{"rok":2026,"lhutaPriznani":4}`. [Předpoklady](hranice-modelu.md#lhůty-a-splatnost)
+
 ## Výpočet přes více let
 
 `python3 tools/years.py roky.json` spočítá po sobě jdoucí roky a hodnoty, které jeden rok předává dalšímu, zapíše do vstupu následujícího roku. Vstup má podobu `{"roky":[{"rok":2025,"varianta":{…}},{"rok":2026,"mesicPrehledu":5,"zmeny":{"osvc":{"zivnost":530000}}}]}`. První rok nese celou variantu ve tvaru ročního výpočtu. Další rok ji uvede znovu, nebo zapíše jen `zmeny` proti předchozímu roku: objekty se spojují a hodnota `null` pole odebere. Pole svázaná s jedním rokem se nedědí, tedy `drivejsiZtraty`, `platbyDane` a oba rozpisy záloh v `pojistne`. Údaj `pojistne.zahajeniOsvc` se dědí, a snížené minimum po zahájení činnosti proto platí jen v letech, kterým náleží.

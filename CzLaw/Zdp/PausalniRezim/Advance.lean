@@ -1,4 +1,5 @@
 import CzLaw.Zdp.PausalniRezim.Model
+import CzLaw.DanovyRad.Deadlines.Model
 
 namespace CzLaw.Zdp.PausalniRezim
 
@@ -49,5 +50,25 @@ theorem monthly_matches_annual (p : Params) (b : Band) :
 
 theorem monthly_2026_preserved (b : Band) :
     (monthlyByYear .y2026 b).toOption.map AdvanceParts.total = some (flatAdvance p2026 b) := monthly_matches_annual p2026 b
+
+/-- § 38lk odst. 5 ZDP a § 33 odst. 4 danoveho radu: pausalni zaloha je splatna do dvacateho dne mesice. -/
+-- MODEL: [calendar.flat-start] bez mesice zahajeni cinnosti, jehoz zaloha je splatna az do dvacateho dne dalsiho mesice.
+def advanceDueDay (year : Int) (month : Nat) : DanovyRad.Deadlines.Deadline :=
+  .of (DanovyRad.Deadlines.monthDay year month 20)
+
+/-- § 38lc odst. 1 a § 38lda odst. 1 ZDP a § 33 odst. 4 danoveho radu: oznameni o vstupu do pausalniho rezimu
+a o zmene zvoleneho pasma lze podat do desateho dne zdanovaciho obdobi. -/
+-- MODEL: [calendar.notification] bez zahajeni cinnosti po desatem dni obdobi (§ 38lc odst. 2 a 3).
+def notificationDeadline (year : Int) : DanovyRad.Deadlines.Deadline :=
+  .of (DanovyRad.Deadlines.dayOf year 1 10)
+
+/-- Desaty leden 2027 je nedele, oznameni pro rok 2027 lze podat do pondeli 11. ledna. Pro rok 2026 konci
+lhuta v pondeli 12. ledna, protoze 10. leden je sobota. -/
+theorem notification_deadline_examples :
+    (DanovyRad.Deadlines.ymd (notificationDeadline 2027).last, DanovyRad.Deadlines.ymd (notificationDeadline 2026).last,
+     DanovyRad.Deadlines.ymd (advanceDueDay 2027 6).last) = ((2027, 1, 11), (2026, 1, 12), (2027, 6, 21)) := by
+  decide +kernel
+
+attribute [law_rule] advanceDueDay notificationDeadline
 
 end CzLaw.Zdp.PausalniRezim

@@ -546,6 +546,61 @@ class CommandLineTests(unittest.TestCase):
             self.input.write_text(json.dumps({"roky": entries}), encoding="utf-8")
             self.assert_error(invoke(sys.executable, ROOT / "tools" / "years.py", self.input), 1, message)
 
+    def test_payment_calendar(self):
+        """Platebni kalendar: dny splatnosti s posunem na pracovni den a soucet plateb rovny rocnim castkam."""
+        trade = {"nazev": "zivnost", "osvc": {"zivnost": 1200000}, "platbyDane": {"srazeneZalohy": 0, "ostatniDanoveZalohy": 33000},
+                 "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12,
+                              "duchodoveZalohy": {"dosavadniZaloha": 5354, "zaplaceno": 73568,
+                                                  "prehled": {"mesic": 5, "danovyZaklad": 480000, "mesicuVykonu": 12}},
+                              "zdravotniZalohy": {"dosavadniZaloha": 3143, "zaplaceno": 39672,
+                                                  "prehled": {"mesic": 5, "vymerovaciZaklad": 279342, "mesicuVykonu": 12}}}}
+        flat = {"nazev": "pausal", "osvc": {"zivnost": 900000}, "pausalniRezim": {"pasmo": 1}}
+        self.input.write_text(json.dumps({"rok": 2026, "varianty": [trade, flat]}), encoding="utf-8")
+        def plan(*args):
+            return json.loads(self.tool("payment_calendar.py", self.input, "--json", *args))
+        result = plan("--lhuta", "4")
+        events = {e["udalost"]: e for e in result["udalosti"]}
+        # Prvni kveten 2027 je sobota a svatek, lhuta konci v pondeli 3. kvetna a prehledy mesic po ni.
+        self.assertEqual((events["daňové přiznání"]["den"], events["daňové přiznání"]["puvodniDen"]), ("2027-05-03", "2027-05-01"))
+        self.assertEqual((events["doplatek daně"]["den"], events["doplatek daně"]["castka"]), ("2027-05-03", 8160))
+        self.assertEqual({events[k]["den"] for k in events if k.startswith("přehled OSVČ")}, {"2027-06-03"})
+        self.assertEqual((events["doplatek na důchodové pojistné"]["den"], events["doplatek na důchodové pojistné"]["castka"]),
+                         ("2027-06-11", 3520))
+        advances = [(e["den"], e["castka"]) for e in result["udalosti"] if e["udalost"].startswith("záloha na daň")]
+        self.assertEqual(advances, [("2027-06-15", 16500), ("2027-12-15", 16500)])
+        january = events["záloha na důchodové pojistné za 1. měsíc"]
+        self.assertEqual((january["den"], january["puvodniDen"], january["castka"]), ("2026-02-02", "2026-01-31", 5720))
+        self.assertEqual(events["záloha na zdravotní pojistné za 4. měsíc"]["den"], "2026-05-11")
+        self.assertEqual(events["záloha na zdravotní pojistné za 12. měsíc"]["den"], "2027-01-08")
+        self.assertEqual([e["den"] for e in result["udalosti"]], sorted(e["den"] for e in result["udalosti"]))
+        self.assertEqual(result["oznameniPausalnihoRezimuDalsiRok"]["den"], "2027-01-11")
+        # Soucet zaloh a doplatku dava rocni castky varianty.
+        def total(prefix):
+            return sum(e["castka"] for e in result["udalosti"] if e["udalost"].startswith(prefix))
+        self.assertEqual(total("záloha na důchodové") + total("doplatek na důchodové"), 77088)
+        self.assertEqual(total("záloha na zdravotní") + total("přeplatek na zdravotní"), 39664)
+        self.assertEqual(33000 + total("doplatek daně"), 41160)
+        self.assertTrue(all(e["deklarace"].startswith("CzLaw.") and "§" in e["ustanoveni"] for e in result["udalosti"]))
+        # Pozdejsi lhuta priznani posouva i prehledy. Drivejsi podani prehledu posouva splatnost doplatku.
+        basic = {e["udalost"]: e["den"] for e in plan()["udalosti"]}
+        self.assertEqual((basic["daňové přiznání"], basic["přehled OSVČ (důchodové pojistné)"], basic["doplatek na důchodové pojistné"]),
+                         ("2027-04-01", "2027-05-03", "2027-05-11"))
+        early = plan("--lhuta", "4", "--podani-prehledu-duchodove", "2027-05-10")
+        self.assertEqual(next(e["den"] for e in early["udalosti"] if e["udalost"] == "doplatek na důchodové pojistné"), "2027-05-18")
+        regime = plan("--varianta", "2")
+        self.assertEqual({e["udalost"].split(" za ")[0] for e in regime["udalosti"]}, {"paušální záloha"})
+        self.assertEqual(sum(e["castka"] for e in regime["udalosti"]), 109944)
+        self.assertEqual([(e["den"], e.get("puvodniDen")) for e in regime["udalosti"]][5], ("2026-06-22", "2026-06-20"))
+        def dates(query):
+            self.input.write_text(json.dumps(query), encoding="utf-8")
+            return invoke(DPFO, "terminy", self.input)
+        direct = json.loads(dates({"rok": 2026, "lhutaPriznani": 6}).stdout)
+        self.assertEqual((direct["priznani"]["den"], direct["prehledDuchodove"]["den"], direct["zalohyDane"][0]["den"]),
+                         ("2027-07-01", "2027-08-02", "2028-03-15"))
+        self.assert_error(dates({"rok": 2026, "lhutaPriznani": 5}), 1, "lhutaPriznani musi byt 3, 4 nebo 6 mesicu")
+        self.assert_error(dates({"rok": 2031}), 1, "nepodporovane obdobi 2031 pro lhuty")
+        self.assert_error(dates({"rok": 2026, "podaniPrehleduDuchodove": "2027-06-30"}), 1, "nejpozdeji v posledni den lhuty")
+
     def test_household_split(self):
         """Rozdeleni deti, uroku a spoluprace mezi manzele: poradi podle odvodu domacnosti a shoda s rucni variantou."""
         def split(**fields):

@@ -14,6 +14,18 @@ moduly pojistneho OSVC. Druhy citaci popisuje `CzLaw.Quote`.
 namespace CzLaw.Zdp.PausalniRezim
 
 def quotes : List Quote := [
+  ⟨.rule, [``advanceDueDay], "sb-1992-586_2026-08-01", "norma/cast_4/hlava_3/par_38lk/odst_5",
+    "Paušální záloha je splatná do dvacátého dne zálohového období, na které se záloha platí."⟩,
+  ⟨.excluded, [``advanceDueDay], "sb-1992-586_2026-08-01", "norma/cast_4/hlava_3/par_38lk/odst_5",
+    "je splatná do dvacátého dne zálohového období bezprostředně následujícího po tomto zálohovém období"⟩,
+  ⟨.rule, [``advanceDueDay, ``notificationDeadline], "sb-2009-280_2026-01-01", "norma/cast_2/hlava_2/par_33/odst_4",
+    "Připadne-li poslední den lhůty na sobotu, neděli nebo svátek, je posledním dnem lhůty nejblíže následující pracovní den"⟩,
+  ⟨.rule, [``notificationDeadline], "sb-1992-586_2026-08-01", "norma/cast_4/hlava_3/par_38lc/odst_1",
+    "Oznámení o vstupu do paušálního režimu může poplatník daně z příjmů fyzických osob podat správci daně do desátého dne rozhodného zdaňovacího období."⟩,
+  ⟨.rule, [``notificationDeadline], "sb-1992-586_2026-08-01", "norma/cast_4/hlava_3/par_38lda/odst_1",
+    "Oznámení o změně zvoleného pásma paušálního režimu může poplatník v paušálním režimu podat správci daně do desátého dne zdaňovacího období, od kterého mění zvolené pásmo paušálního režimu."⟩,
+  ⟨.excluded, [``notificationDeadline], "sb-1992-586_2026-08-01", "norma/cast_4/hlava_3/par_38lc/odst_2",
+    "může oznámení o vstupu do paušálního režimu podat správci daně do dne zahájení této činnosti"⟩,
   ⟨.rule, [``failedConditions], "sb-1992-586_2026-08-01", "norma/cast_1/par_7a/odst_1/pism_b/bod_3",
     "ze kterých je daň vybírána srážkou podle zvláštní sazby daně"⟩,
   ⟨.rule, [``failedConditions], "sb-1992-586_2026-08-01", "norma/cast_1/par_7a/odst_1/pism_b/bod_4",
