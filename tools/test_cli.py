@@ -102,6 +102,25 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout, (EXAMPLES / "varianty.txt").read_text(encoding="utf-8"))
 
+    def test_readme_sample_matches_published_example(self):
+        """Vyrez tabulky v README odpovida prvnim sloupcum zverejneneho vystupu."""
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        sample = readme.split("## Ukázka", 1)[1].split("```text\n", 1)[1].split("```", 1)[0].splitlines()
+        published = {}
+        for line in table_lines((EXAMPLES / "varianty.txt").read_text(encoding="utf-8")):
+            label, *cells = (cell.strip() for cell in line.split(" | "))
+            published[label] = cells
+        self.assertEqual(len(published["Varianta"]), 11, "README uvadi jedenact variant")
+        self.assertTrue(sample[0].startswith("Varianta "), sample[0])
+        for line in sample:
+            label, *cells = (cell.strip() for cell in line.split(" | "))
+            self.assertEqual(len(cells), 3, line)
+            self.assertEqual(cells, published[label][:3], label)
+        # Posledni radek vyrezu je penezni tok, ktery README opakuje i ve vete pod tabulkou.
+        self.assertEqual(label, "penezni tok po DPFO a pojistnem")
+        for cell in cells:
+            self.assertIn(f"{cell} Kč", readme)
+
     def test_receipt_examples_and_evidence(self):
         result = invoke(DPFO, "--json", EXAMPLES / "varianty.json")
         self.assertEqual(result.returncode, 0, result.stderr)
