@@ -343,7 +343,7 @@ def baseAfterLoss (t : Taxpayer) (p : Params := p2026) : Rat :=
 
 /-! ## Nezdanitelne casti zakladu dane § 15 -/
 
-/-- § 15 odst. 1: dary jen nad 2 % zakladu dane nebo od 1 000 Kc, v letech 2025 a 2026 nejvyse 30 % (§ 1 zakona c. 128/2022 Sb.). -/
+/-- § 15 odst. 1: dary jen nad 2 % zakladu dane nebo od 1 000 Kc, nejvyse 15 %, v letech 2025 a 2026 nejvyse 30 % (§ 1 zakona c. 128/2022 Sb.). -/
 -- MODEL: [gift.eligibility] prijemce, ucel, oceneni a podil na daru jiz byly overeny.
 -- MODEL: [gift.precision] procentni strop ponechavame presny az do zaokrouhleni snizeneho zakladu (§ 16 odst. 2),
 -- radek 46 priznani prebira cele Kc zadane poplatnikem (doc/otazky.md, otazka 9).

@@ -20,14 +20,20 @@ namespace CzLaw.Zdp.Dpfo
 /-- Obdobi, pro ktera model obsahuje uplnou sadu pravidel a vyhlasenych parametru. -/
 -- MODEL: [annual.period] pro jine zdanovaci obdobi neni sada pravidel zavedena.
 inductive Period where
-  | tax2025 | tax2026
+  | tax2025 | tax2026 | tax2027
   deriving Repr, DecidableEq
 
 def Period.year : Period → Nat
   | .tax2025 => 2025
   | .tax2026 => 2026
+  | .tax2027 => 2027
 
 instance : LawPeriod Period := ⟨Period.year⟩
+
+/-- Obdobi, ve kterem uz plati zmeny ZDP ucinne od 1. 1. 2027 (zakon c. 180/2026 Sb.). -/
+def Period.from2027 : Period → Bool
+  | .tax2027 => true
+  | .tax2025 | .tax2026 => false
 
 /-- Predpoklad pro rok, jehoz parametry vyhlaseny nejsou. Neni pravidlem: zadna jeho hodnota nenese
 `law_rule` ani citaci a vety dokazane pro vyhlasena obdobi se na vypocet s predpokladem nevztahuji. -/
@@ -51,11 +57,12 @@ structure Params where
 
 def p2025 : Params := { period := .tax2025 }
 def p2026 : Params := { period := .tax2026 }
+def p2027 : Params := { period := .tax2027 }
 
 /-- Rok vypoctu: rok vyhlaseneho obdobi, nebo rok predpokladu. -/
 def Params.year (p : Params) : Nat := (p.assumed.map (·.year)).getD p.period.year
 
-def Params.all : List Params := [p2025, p2026]
+def Params.all : List Params := [p2025, p2026, p2027]
 
 /-- Vypocet vyhlaseneho obdobi. Prechodne ustanoveni vazane na kalendarni rok se na rok
 s predpokladem nepouzije, i kdyz prebira pravidla tohoto obdobi. -/
@@ -67,22 +74,24 @@ class Params.Enacted (p : Params) : Prop where
 
 instance : p2025.Enacted := ⟨rfl⟩
 instance : p2026.Enacted := ⟨rfl⟩
+instance : p2027.Enacted := ⟨rfl⟩
 
 /-- Vypocet bez predpokladu je vypoctem nektereho vyhlaseneho obdobi. -/
-theorem Params.enacted_cases (p : Params) [h : p.Enacted] : p = p2025 ∨ p = p2026 := by
+theorem Params.enacted_cases (p : Params) [h : p.Enacted] : p = p2025 ∨ p = p2026 ∨ p = p2027 := by
   obtain ⟨period, assumed⟩ := p
   have := h.assumed
   subst this
   cases period
   · exact .inl rfl
-  · exact .inr rfl
+  · exact .inr (.inl rfl)
+  · exact .inr (.inr rfl)
 
 theorem Params.mem_all (p : Params) [p.Enacted] : p ∈ Params.all := by
-  rcases p.enacted_cases with rfl | rfl <;> decide
+  rcases p.enacted_cases with rfl | rfl | rfl <;> decide
 
 /-- Rozbor vyhlasenych obdobi v dukazu vety, ktera plati po jednotlivych rocich. -/
 macro "enacted_cases " p:ident : tactic =>
-  `(tactic| (obtain h | h := Params.enacted_cases $p <;> subst h))
+  `(tactic| (obtain h | h | h := Params.enacted_cases $p <;> subst h))
 
 def Params.ofYear? (year : Nat) : Option Params :=
   Params.all.find? (fun p => p.year == year)
@@ -97,6 +106,7 @@ instance : LawPeriod WageYear := ⟨fun | .y2025 => 2025 | .y2026 => 2026 | .y20
 def Period.wageYear : Period → WageYear
   | .tax2025 => .y2025
   | .tax2026 => .y2026
+  | .tax2027 => .y2027
 
 def Params.wageYear (p : Params) : WageYear := p.period.wageYear
 
@@ -130,10 +140,11 @@ def Params.averageWage (p : Params) : Int :=
   | some a => a.averageWage
   | none => (p.assessmentBase * p.conversionCoefficient).ceil
 
-/-- § 21g odst. 1 a sdeleni MPSV c. 286/2024 Sb. a c. 356/2025 Sb. k pocatku obdobi. -/
+/-- § 21g odst. 1 a sdeleni MPSV c. 286/2024 Sb., c. 356/2025 Sb. a c. 171/2026 Sb. k pocatku obdobi. -/
 def Period.minimumWage : Period → Int
   | .tax2025 => 20800
   | .tax2026 => 22400
+  | .tax2027 => 24900
 
 /-- § 21g odst. 1: minimalni mzda k pocatku obdobi. Predpoklad ji nahrazuje. -/
 def Params.minimumWage (p : Params) : Int :=
@@ -147,6 +158,10 @@ theorem averageWage2025 : p2025.averageWage = 46557 := by decide +kernel
 /-- Prumerna mzda pro rok 2026 podle § 23b odst. 4 zakona c. 589/1992 Sb.: 46 278 Kc × 1,0581
 = 48 966,7518 Kc, po zaokrouhleni na cele Kc nahoru 48 967 Kc. -/
 theorem averageWage2026 : p2026.averageWage = 48967 := by decide +kernel
+
+/-- Prumerna mzda pro rok 2027 podle narizeni vlady c. 177/2026 Sb.: 48 900 Kc × 1,0565 = 51 662,85 Kc,
+po zaokrouhleni na cele Kc nahoru 51 663 Kc. -/
+theorem averageWage2027 : p2027.averageWage = 51663 := by decide +kernel
 
 /-! ## § 16 — sazby -/
 
@@ -204,13 +219,16 @@ def otherIncomeExemptLimit : Int := 50000
 def giftMinPct : Int := 2
 /-- § 15 odst. 1: minimalni uhrn bez ohledu na procentni hranici. -/
 def giftMinAmount : Int := 1000
-/-- § 1 odst. 1 zakona c. 128/2022 Sb.: zvyseny strop pro obdobi 2022 az 2026. -/
+/-- § 1 odst. 1 zakona c. 128/2022 Sb.: zvyseny strop pro obdobi 2022 az 2026. Od roku 2027 plati
+§ 15 odst. 1 ZDP: nejvyse 15 % ze zakladu dane. -/
 def Period.giftMaxPct : Period → Nat
   | .tax2025 | .tax2026 => 30
+  | .tax2027 => 15
 /-- § 1 odst. 1 zakona c. 128/2022 Sb.: strop podle pravidel obdobi. -/
 def Params.giftMaxPct (p : Params) : Nat := p.period.giftMaxPct
 theorem giftMaxPct2025 : p2025.giftMaxPct = 30 := rfl
 theorem giftMaxPct2026 : p2026.giftMaxPct = 30 := rfl
+theorem giftMaxPct2027 : p2027.giftMaxPct = 15 := rfl
 /-- § 15 odst. 4: uroky z uveru na bydleni nejvyse 150 000 Kc za domacnost. -/
 def mortgageInterestCap : Int := 150000
 /-- § 15 odst. 4 ZDP pred rokem 2021 a cl. IV body 3 a 4 zakona c. 386/2020 Sb. -/
@@ -260,10 +278,10 @@ def unassessedIncomeLimit : Int := 50000
 
 attribute [law_rule]
   Params.assessmentBase Params.averageWage Params.conversionCoefficient Params.giftMaxPct
-  Period.giftMaxPct Period.minimumWage Params.minimumWage averageWage2025 averageWage2026 unassessedIncomeLimit unassessedTaxLimit
+  Period.giftMaxPct Period.minimumWage Params.minimumWage averageWage2025 averageWage2026 averageWage2027 unassessedIncomeLimit unassessedTaxLimit
   bonusIncomeMultiple bonusMin childFirst creditInvalidity12 creditInvalidity3 creditSpouse
   creditTaxpayer creditZtpp cryptoExemptLimit flatBizRentPct flatCraftPct flatOtherPct
-  flatRentPct flatTradePct legacyMortgageCap mortgageInterestCap otherIncomeExemptLimit p2025 p2026
+  flatRentPct flatTradePct legacyMortgageCap mortgageInterestCap otherIncomeExemptLimit p2025 p2026 p2027
   rateBasic rateHigh retirementCap securitiesExemptLimit spouseIncomeLimit
 
 attribute [law_rule] rateThresholdMultiple rateThreshold flatCraftCap flatTradeCap flatBizRentCap

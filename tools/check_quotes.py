@@ -111,7 +111,8 @@ def check_period(quotes, nodes, act, versions, all_versions=None, year=None, con
         supported = set()
         expected = set()
         for version in versions:
-            applicable = [(q, text) for q, text in witnesses if not q.get("since") or q["since"] <= version]
+            applicable = [(q, text) for q, text in witnesses if (not q.get("since") or q["since"] <= version)
+                          and (not q.get("until") or version <= q["until"])]
             if not applicable:
                 continue
             actual = legal_texts(version).get(path)

@@ -2,18 +2,36 @@ import CzLaw.Zdp.Dpfo.Payroll
 
 namespace CzLaw.Zdp.Dpfo
 
-/-- § 7a zakona c. 187/2006 Sb. a rocni sdeleni c. 476/2024 Sb. a c. 396/2025 Sb.: mesicni hranice ucasti. -/
-def Period.agreementThreshold : Period → Int
-  | .tax2025 => 11500
-  | .tax2026 => 12000
+/-- Obdobi, pro ktera sdeleni vyhlasilo castku rozhodnou pro ucast z dohody o provedeni prace. -/
+inductive AgreementYear where
+  | y2025 | y2026
+  deriving Repr, DecidableEq
 
-/-- § 7a zakona c. 187/2006 Sb.: hranice podle sdeleni pro obdobi. Predpoklad ji nahrazuje. -/
-def agreementThreshold (p : Params) : Int :=
+instance : LawPeriod AgreementYear := ⟨fun | .y2025 => 2025 | .y2026 => 2026⟩
+
+/-- § 7a zakona c. 187/2006 Sb. a rocni sdeleni c. 476/2024 Sb. a c. 396/2025 Sb.: mesicni hranice ucasti. -/
+def AgreementYear.threshold : AgreementYear → Int
+  | .y2025 => 11500
+  | .y2026 => 12000
+
+/-- Sdeleni pro rok 2027 ve zdrojich neni, obdobi proto vyhlasenou castku nema. -/
+def Period.agreementYear? : Period → Option AgreementYear
+  | .tax2025 => some .y2025
+  | .tax2026 => some .y2026
+  | .tax2027 => none
+
+/-- § 7a zakona c. 187/2006 Sb.: hranice podle sdeleni pro obdobi, pokud uz vyslo. Predpoklad ji nahrazuje. -/
+def agreementThreshold? (p : Params) : Option Int :=
   match p.assumed with
-  | some a => a.agreementThreshold
-  | none => p.period.agreementThreshold
+  | some a => some a.agreementThreshold
+  | none => p.period.agreementYear?.map (·.threshold)
+
+/-- § 7a zakona c. 187/2006 Sb.: hranice ucasti v obdobi vypoctu. -/
+-- MODEL: [agreements.unpublished] bez vyhlasene castky model dohody nepocita, prikazova radka takovy vstup odmitne. Nula je jen nahradni hodnota.
+def agreementThreshold (p : Params) : Int := (agreementThreshold? p).getD 0
 
 abbrev agreementThreshold2026 := agreementThreshold p2026
+
 
 /-- § 36 odst. 2 pism. m): zvlastni sazba z prijmu podle § 6 odst. 4. -/
 def agreementWithholdingRate : Int := 15
@@ -33,9 +51,14 @@ def AgreementMonth.insured (a : AgreementMonth) (p : Params := p2026) : Bool := 
 /-- § 6 odst. 4 pism. a): druh dane se posuzuje pred volbou rezidenta podle § 36 odst. 6. -/
 def AgreementMonth.finalWithholding (a : AgreementMonth) (p : Params := p2026) : Bool := !a.signed && !(a.insured p)
 
-/-- § 36 odst. 2 a 3: srazka z uhrnu odmen v celem mesici, zaokrouhlena dolu. -/
+/-- § 36 odst. 2 a 3 do konce roku 2026: srazka z uhrnu odmen v celem mesici, zaokrouhlena dolu.
+§ 6 odst. 4 a 18 a § 38h odst. 2 od roku 2027: zaloha zakladni sazbou ze samostatneho zakladu,
+zaokrouhlena na cele Kc nahoru. -/
+-- MODEL: [agreements.rate] uhrn pod rozhodnou castkou nedosahne hranice vyssi mesicni sazby, zaloha se pocita zakladni sazbou.
 def AgreementMonth.withheld (a : AgreementMonth) (p : Params := p2026) : Int :=
-  if a.finalWithholding p then a.earnings.sum * agreementWithholdingRate / 100 else 0
+  if !a.finalWithholding p then 0
+  else if p.period.from2027 then (percent rateBasic a.earnings.sum).ceil
+  else a.earnings.sum * agreementWithholdingRate / 100
 
 /-- § 38h a § 35d: DPP podrobena zalohove dani. -/
 def AgreementMonth.slip (a : AgreementMonth) (p : Params := p2026) : Payslip :=
@@ -51,7 +74,8 @@ def AgreementMonth.slipWithWage (a : AgreementMonth) (wage : Int) (personal : Pe
 def agreementWages (months : List AgreementMonth) (includeWithholding : Bool) (p : Params := p2026) : Int :=
   ((months.filter fun a => includeWithholding || !(a.finalWithholding p)).map fun a => a.earnings.sum).sum
 
-attribute [law_rule] agreementThreshold Period.agreementThreshold agreementThreshold2026 agreementWithholdingRate AgreementMonth.insured
+attribute [law_rule] agreementThreshold agreementThreshold? AgreementYear.threshold agreementThreshold2026
+  agreementWithholdingRate AgreementMonth.insured
   AgreementMonth.finalWithholding AgreementMonth.withheld AgreementMonth.slip
   AgreementMonth.slipWithWage agreementWages
 

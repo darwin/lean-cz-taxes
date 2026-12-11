@@ -160,6 +160,18 @@ class StatedValuesTests(unittest.TestCase):
         self.assertTrue(errors(quote))
         self.assertEqual(errors(dict(quote, since=dates[1])), [])
 
+    def test_provision_replaced_after_period(self):
+        """Pravidlo platne do konce roku nepotrebuje citaci v pozdejsi podobe uzlu, bez omezeni ano."""
+        dates = ["2026-01-01", "2027-01-01"]
+        source = {"act_2026-01-01": {"mez": "presahly 50 000 Kc"}, "act_2027-01-01": {"mez": "presahly 100 000 Kc"}}
+        old = {"ids": ["limit"], "kind": "rule", "source": "act_2026-01-01", "path": "mez"}
+        new = {"ids": ["limit2027"], "kind": "rule", "source": "act_2027-01-01", "path": "mez", "since": "2027-01-01"}
+        def errors(quotes, year):
+            return period_errors(quotes, source.__getitem__, "act", [dates[year - 2026]], dates, year)
+        self.assertEqual(errors([old, new], 2027), ["limit: act mez nema v roce 2027 citaci druhu rule"])
+        limited = dict(old, until="2026-12-31")
+        self.assertEqual((errors([limited, new], 2027), errors([limited, new], 2026)), ([], []))
+
 
 class AssumptionTests(unittest.TestCase):
     def test_assumption_marked_as_rule_is_refused(self):

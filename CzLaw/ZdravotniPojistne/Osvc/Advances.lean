@@ -19,14 +19,14 @@ inductive AdvanceDuty where
 def advanceDuty (p : Params) (minimum starting state secondaryToJob unableToWork : Bool) : AdvanceDuty :=
   if unableToWork then .exempt else
     match p.period with
-    | .tax2026 => if minimum then .withMinimum else .exempt
+    | .tax2026 | .tax2027 => if minimum then .withMinimum else .exempt
     | .tax2025 =>
       if secondaryToJob || (starting && state) then .exempt
       else if minimum || starting then .withMinimum else .fromReport
 
 /-- § 8 odst. 1 a 2: vyse zalohy z prehledu a pripadneho minima. -/
 def ordinaryAdvance (p : Params) (minimum : Bool) (report : Option PreviousReport) : Int :=
-  if p.period == .tax2026 && !minimum then 0 else
+  if p.period != .tax2025 && !minimum then 0 else
     let mean := report.elim 0 fun r => r.annualBase / (r.worked : Nat)
     (percent ratePct (max (if minimum then minimumBase p 1 else 0) mean)).ceil
 

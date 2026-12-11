@@ -2,15 +2,15 @@
 
 Co model předpokládá, co přebírá ze vstupu a co nepočítá. Formát vstupního souboru a jednotlivá pole popisuje [Vstupní JSON](vstup.md), výkladová rozhodnutí [Výkladové otázky](otazky.md).
 
-Roční výpočet DPFO, pojistného OSVČ, OBZP, paušálního režimu a obratu pro DPH pokrývá roky 2025 a 2026. Příkaz `pausalni-zaloha` přijímá i rok 2027. Číselné příklady níže bez vyznačeného roku odpovídají výchozímu období 2026.
+Roční výpočet DPFO, pojistného OSVČ, OBZP, paušálního režimu a obratu pro DPH pokrývá roky 2025, 2026 a 2027. Co se v roce 2027 liší, shrnuje [Rok 2027](#rok-2027). Číselné příklady níže bez vyznačeného roku odpovídají výchozímu období 2026.
 
-| Vybrané hodnoty | 2025 | 2026 |
-| --- | ---: | ---: |
-| Průměrná mzda pro zákonné limity | 46 557 Kč | 48 967 Kč |
-| Měsíční minimální mzda | 20 800 Kč | 22 400 Kč |
-| Roční hranice vyšší sazby DPFO | 1 676 052 Kč | 1 762 812 Kč |
-| Měsíční hranice účasti u DPP | 11 500 Kč | 12 000 Kč |
-| Paušální záloha prvního pásma po vypořádání změn během roku | 8 716 Kč | 9 162 Kč |
+| Vybrané hodnoty | 2025 | 2026 | 2027 |
+| --- | ---: | ---: | ---: |
+| Průměrná mzda pro zákonné limity | 46 557 Kč | 48 967 Kč | 51 663 Kč |
+| Měsíční minimální mzda | 20 800 Kč | 22 400 Kč | 24 900 Kč |
+| Roční hranice vyšší sazby DPFO | 1 676 052 Kč | 1 762 812 Kč | 1 859 868 Kč |
+| Měsíční hranice účasti u DPP | 11 500 Kč | 12 000 Kč | nevyhlášena |
+| Paušální záloha prvního pásma po vypořádání změn během roku | 8 716 Kč | 9 162 Kč | 9 661 Kč |
 
 Předpoklady jednotlivých funkcí označuje v kódu komentář `-- MODEL:`.
 
@@ -154,6 +154,18 @@ Jak údaje zadat: [Platební kalendář](vstup.md#platební-kalendář)
 - Doplatek pojistného je splatný do osmi dnů po dni podání přehledu. Bez zadaného dne podání počítá kalendář s posledním dnem lhůty přehledu.
 - Platební kalendář rozepisuje paušální zálohy jen u celoročního režimu. Roky se změnou výše zálohy po přehledu přebírá z rozpisů záloh varianty. Individuálně povolené posečkání, splátky a snížení záloh nezná.
 - Termíny pro rok 2027 souhlasí s odvozeným kalendářem třetí strany. Úřední kalendář pro rok 2027 v době ověření vydán nebyl.
+
+## Rok 2027
+
+Jak údaje zadat: [Paušální režim](vstup.md#paušální-režim) · [Zaměstnání a dohody](vstup.md#zaměstnání-a-dohody) · [Rok bez vyhlášených parametrů](vstup.md#rok-bez-vyhlášených-parametrů)
+
+- Parametry roku: průměrná mzda 51 663 Kč (nařízení vlády č. 177/2026 Sb.), minimální mzda 24 900 Kč (nařízení vlády č. 171/2026 Sb.). Zvýšení odpočtu darů na 30 % podle zákona č. 128/2022 Sb. rokem 2026 končí, platí 15 % z § 15 odst. 1. Zákony č. 592/1992 Sb. a 48/1997 Sb. nemají k 1. 1. 2027 nové znění, použije se znění účinné od 1. 11. 2026.
+- Částka rozhodná pro účast z dohody o provedení práce není pro rok 2027 mezi zdroji vyhlášena. Model ji sám z průměrné mzdy neodvodí, protože ji podle § 7a odst. 1 zákona č. 187/2006 Sb. vyhlašuje ministerstvo sdělením. Variantu s dohodou výpočet odmítne, dokud částku nedoplní vstup jako předpoklad (`agreements.unpublished`).
+- Příjem podle § 6 odst. 4 je od roku 2027 samostatným základem pro zálohu sazbou podle § 38h, ne základem srážkové daně. Úhrn pod rozhodnou částkou nedosáhne hranice vyšší měsíční sazby, model proto počítá 15 % a zaokrouhluje nahoru podle § 6 odst. 18 (`agreements.rate`). Zahrnutí do přiznání se řídí § 38h odst. 10 místo § 36 odst. 6, podmínkou zůstává zahrnutí všech takových příjmů.
+- Přiznání podává, kdo má příjmy nad 100 000 Kč, a zaměstnanec s jinými příjmy nad 40 000 Kč (§ 38g odst. 1 a 2), do roku 2026 to bylo 50 000 a 20 000 Kč. Příjmy podle § 6 odst. 4 nezahrnuté do přiznání model do limitu nepočítá ani od roku 2027, kdy už nejsou zdaněny srážkou (`annual.filing-separate`, [otázka 14](otazky.md#14-příjmy-podle--6-odst-4-a-povinnost-podat-přiznání-od-roku-2027--38g)).
+- Přirážku podle § 2b přebírá model ze vstupu jako přihlášení po všechny měsíce režimu. Podmínky přihlášení (příjmy předchozího roku do 1 000 000 Kč, včasné oznámení), přihlášení během roku ani odhlášení neposuzuje (`flat-surcharge.registration`). Roční varianta vyžaduje zvolené první pásmo. Určí-li paušální daň jiné pásmo než první, model k ní přirážku přičte také (`flat-surcharge.band`). Při nesplnění § 7a zvýší přirážka běžně vypočtenou daň a nejdřív sníží daňový bonus (§ 16ab odst. 4 až 6), minimální daň podle § 38b se znovu neposuzuje (`flat-surcharge.minimum`).
+- Slevy zavedené od roku 2027, tedy na studenta, za umístění dítěte a na evidenci tržeb (§ 35ba odst. 1 písm. f) až h), § 35bc až § 35be), model nepočítá v ročním výpočtu ani v měsíčních zálohách.
+- Hranice 60% výdajového paušálu, od které běžné odvody převýší roční částku prvního pásma, vychází pro rok 2027 na příjem 692 500 Kč (roční částka prvního pásma 115 918 Kč).
 
 ## Rok bez vyhlášených parametrů
 

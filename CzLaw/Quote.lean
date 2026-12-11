@@ -20,11 +20,13 @@ inductive QuoteRole where
   | rule | input | excluded
   deriving Lean.ToJson, Inhabited, BEq
 
-/-- Rok pouziti a pripadny pocatek ucinnosti pravidla. Zdroj nese datum citovaneho zneni. -/
+/-- Rok pouziti a pripadny pocatek nebo konec ucinnosti pravidla. Zdroj nese datum citovaneho zneni. -/
 structure QuoteKind where
   role : QuoteRole
   year : Option Nat := none
   since : Option String := none
+  /-- Posledni den, kdy pravidlo plati. Pozdejsi zneni tehoz uzlu uz citaci nepotrebuji. -/
+  «until» : Option String := none
   deriving Inhabited, BEq
 
 def QuoteKind.rule : QuoteKind := { role := .rule }
@@ -33,6 +35,7 @@ def QuoteKind.excluded : QuoteKind := { role := .excluded }
 def QuoteKind.inYear (year : Nat) (role : QuoteRole) : QuoteKind := { role, year := some year }
 def QuoteKind.ruleFor (year : Nat) : QuoteKind := .inYear year .rule
 def QuoteKind.effectiveFrom (date : String) (role : QuoteRole) : QuoteKind := { role, since := some date }
+def QuoteKind.effectiveUntil (date : String) (role : QuoteRole) : QuoteKind := { role, «until» := some date }
 
 structure Quote where
   /-- Co citace o deklaracich doklada. -/
@@ -53,7 +56,7 @@ instance : Lean.ToJson Quote where
   toJson q := Lean.Json.mkObj [
     ("ids", Lean.toJson q.ids), ("path", Lean.toJson q.path), ("source", Lean.toJson q.source),
     ("text", Lean.toJson q.text), ("kind", Lean.toJson q.kind.role),
-    ("year", Lean.toJson q.kind.year), ("since", Lean.toJson q.kind.since)]
+    ("year", Lean.toJson q.kind.year), ("since", Lean.toJson q.kind.since), ("until", Lean.toJson q.kind.until)]
 
 /-- Rok pouziti hodnoty, i kdyz jej stanovuje predpis vyhlaseny o rok drive. -/
 class LawPeriod (α : Type) where

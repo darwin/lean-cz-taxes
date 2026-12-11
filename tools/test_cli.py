@@ -300,7 +300,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertIn("ne", rows["pausalni: dan rovna pausalni § 7a/1"][2])
 
     def test_searched_boundary_matches_theorem(self):
-        for year, cut in ((2025, 677000), (2026, 684250)):
+        for year, cut in ((2025, 677000), (2026, 684250), (2027, 692500)):
             out = invoke(sys.executable, ROOT / "tools/find_boundary.py", "--rok", str(year))
             self.assertEqual(out.returncode, 0, out.stderr)
             case = json.loads(out.stdout)
@@ -462,7 +462,12 @@ class CommandLineTests(unittest.TestCase):
                          ("2027-03-16", False, 30000))
         self.assertEqual((first["danPriSamostatnemProdeji"], result["rezervaRocnihoUhrnu"]), (0, 100000))
         self.assertEqual(result["vyber"], {"nakupy": ["A"], "trzba": 80000, "dan": 0})
-        self.assertIn("nepodporovane obdobi 2027", result["presKonecRoku"]["chyba"])
+        # Pres konec roku 2026 se nakup A proda az 2. 1. 2027, dan je v obou pripadech nulova.
+        self.assertEqual((result["presKonecRoku"]["pristiRok"], result["presKonecRoku"]["usporaProtiVyberu"]), (["A"], 0))
+        both = plan(rok=2026, denProdeje="2026-12-15", trzba=380000, varianta=wage, nakupy=[lot("A", "2025-06-01", 50000, 80000), old])
+        self.assertEqual((both["vyber"]["dan"], both["presKonecRoku"]["letos"], both["presKonecRoku"]["dan"]), (34500, ["stary"], 30000))
+        late = plan(rok=2027, denProdeje="2027-12-15", trzba=80000, varianta=wage, nakupy=[lot("A", "2026-06-01", 50000, 80000)])
+        self.assertIn("nepodporovane obdobi 2028", late["presKonecRoku"]["chyba"])
         # V den vyroci jeste osvobozeni neplati, den po nem ano.
         for day, met, tax in (("2026-06-10", False, 30000), ("2026-06-11", True, 0)):
             row, = plan(rok=2026, denProdeje=day, varianta=wage, nakupy=[lot("L", "2023-06-10", 100000, 300000)])["nakupy"]
@@ -656,19 +661,21 @@ class CommandLineTests(unittest.TestCase):
             self.input.write_text(json.dumps(query), encoding="utf-8")
             return invoke(DPFO, *([command] if command else []), self.input)
         # Nulovy rust: parametry i vysledek jsou stejne jako v poslednim vyhlasenem roce.
-        still = json.loads(model({"rok": 2027, "odhad": {"rustPrumerneMzdy": 0, "rustMinimalniMzdy": 0}, "varianty": [trade]}).stdout)
-        enacted = json.loads(model({"rok": 2026, "varianty": [trade]}).stdout)
-        self.assertEqual(still["odhad"], {"pravidlaRoku": 2026, "prumernaMzda": 48967, "minimalniMzda": 22400, "rozhodnyPrijemDohody": 12000})
+        # Rozhodny prijem dohody neni pro rok 2027 vyhlasen, odhad ho odvodi: 51 663 / 4 = 12 915,75, dolu na 12 500 Kc.
+        still = json.loads(model({"rok": 2028, "odhad": {"rustPrumerneMzdy": 0, "rustMinimalniMzdy": 0}, "varianty": [trade]}).stdout)
+        enacted = json.loads(model({"rok": 2027, "varianty": [trade]}).stdout)
+        self.assertEqual(still["odhad"], {"pravidlaRoku": 2027, "prumernaMzda": 51663, "minimalniMzda": 24900, "rozhodnyPrijemDohody": 12500})
         self.assertEqual((still["rok"], still["varianty"][0]["castky"], still["varianty"][0]["radky"]),
-                         (2027, enacted["varianty"][0]["castky"], enacted["varianty"][0]["radky"]))
+                         (2028, enacted["varianty"][0]["castky"], enacted["varianty"][0]["radky"]))
         self.assertIn("estimate", still["varianty"][0]["skupiny"])
         self.assertNotIn("odhad", enacted)
         # Rust se sklada po letech a zaokrouhluje nahoru: 48 967 × 1,05² = 53 986,12 Kc, 22 400 × 1,1² = 27 104 Kc.
-        grown = json.loads(model({"rok": 2028, "odhad": {"rustPrumerneMzdy": 5, "rustMinimalniMzdy": 10}, "varianty": [trade]}).stdout)
+        grown = json.loads(model({"rok": 2028, "odhad": {"pravidlaRoku": 2026, "rustPrumerneMzdy": 5, "rustMinimalniMzdy": 10},
+                                  "varianty": [trade]}).stdout)
         self.assertEqual(grown["odhad"], {"pravidlaRoku": 2026, "prumernaMzda": 53987, "minimalniMzda": 27104, "rozhodnyPrijemDohody": 13000})
         # Minimalni vymerovaci zaklady i hranice sazby rostou s prumernou mzdou.
         self.assertGreater(grown["varianty"][0]["castky"]["zdravotni"], enacted["varianty"][0]["castky"]["zdravotni"])
-        table = model({"rok": 2028, "odhad": {"prumernaMzda": 54000, "minimalniMzda": 27000}, "varianty": [trade]}, None).stdout
+        table = model({"rok": 2028, "odhad": {"pravidlaRoku": 2026, "prumernaMzda": 54000, "minimalniMzda": 27000}, "varianty": [trade]}, None).stdout
         self.assertIn("ODHAD: rok 2028 nema vyhlasene parametry. Predpoklad: prumerna mzda 54000 Kc, minimalni mzda 27000 Kc", table)
         self.assertIn("Dan z prijmu fyzickych osob odhad roku 2028 podle pravidel obdobi 2026", table)
         # Doklad cituje pravidla obdobi, ne vyhlasene hodnoty, ktere predpoklad nahradil.
@@ -676,8 +683,8 @@ class CommandLineTests(unittest.TestCase):
                                     "varianty": [trade]}, "--json").stdout)
         self.assertEqual(receipt["odhad"]["nahrazeneDeklarace"],
                          ["CzLaw.Zdp.Dpfo." + name for name in (
-                             "Params.assessmentBase", "Params.conversionCoefficient", "Period.agreementThreshold", "Period.minimumWage",
-                             "WageYear.assessmentBase", "WageYear.conversionCoefficient", "agreementThreshold", "p2025")])
+                             "AgreementYear.threshold", "Params.assessmentBase", "Params.conversionCoefficient", "Period.minimumWage",
+                             "WageYear.assessmentBase", "WageYear.conversionCoefficient", "p2025")])
         self.assertTrue({"estimate.assumption", "estimate.growth", "estimate.agreement", "estimate.scope"} <= set(receipt["vyklady"]))
         texts = [c["text"] for citations in receipt["pravidla"].values() for c in citations]
         self.assertFalse([t for t in texts if "20 800" in t or "43 682" in t])
@@ -687,7 +694,10 @@ class CommandLineTests(unittest.TestCase):
         self.assert_error(bad({"prumernaMzda": 54000, "rustPrumerneMzdy": 5, "minimalniMzda": 27000}), 1,
                           "$.odhad vyzaduje prave jedno z poli prumernaMzda a rustPrumerneMzdy")
         self.assert_error(bad({"prumernaMzda": 54000}), 1, "$.odhad vyzaduje prave jedno z poli minimalniMzda a rustMinimalniMzdy")
-        self.assert_error(bad({"prumernaMzda": 54000, "minimalniMzda": 27000}, 2026), 1, "rok 2026 musi nasledovat nejvyse deset let po roce pravidel 2026")
+        self.assert_error(bad({"pravidlaRoku": 2026, "prumernaMzda": 54000, "minimalniMzda": 27000}, 2026), 1,
+                          "rok 2026 musi nasledovat nejvyse deset let po roce pravidel 2026")
+        self.assert_error(bad({"prumernaMzda": 54000, "minimalniMzda": 27000}, 2027), 1,
+                          "$.odhad pro rok 2027 smi doplnit jen rozhodnyPrijemDohody, ostatni parametry jsou vyhlasene")
         self.assert_error(bad({"pravidlaRoku": 2024, "prumernaMzda": 54000, "minimalniMzda": 27000}), 1, "$.odhad.pravidlaRoku: nepodporovane obdobi 2024")
         self.assert_error(bad({"rustPrumerneMzdy": 5.123, "minimalniMzda": 27000}), 1, "presnost nejvyse na setiny procenta")
 
@@ -721,11 +731,12 @@ class CommandLineTests(unittest.TestCase):
                           "zpětná zkouška vyžaduje rok s vyhlášenými parametry")
         # Viceletý vypocet prijme rok s predpokladem a oznaci ho.
         years = {"roky": [{"rok": 2026, "varianta": variants[0]},
-                          {"rok": 2027, "zmeny": {}, "odhad": {"rustPrumerneMzdy": 6, "rustMinimalniMzdy": 8}}]}
+                          {"rok": 2027, "zmeny": {}}, {"rok": 2028, "zmeny": {}, "odhad": {"rustPrumerneMzdy": 6, "rustMinimalniMzdy": 8}}]}
         self.input.write_text(json.dumps(years), encoding="utf-8")
         multi = json.loads(self.tool("years.py", self.input, "--json"))
-        self.assertEqual((multi["roky"][1]["odhad"]["prumernaMzda"], "odhad" in multi["roky"][0]), (51906, False))
-        self.assertIn("2027 odhad", self.tool("years.py", self.input))
+        # 51 663 × 1,06 = 54 762,78 Kc, nahoru na 54 763 Kc.
+        self.assertEqual((multi["roky"][2]["odhad"]["prumernaMzda"], "odhad" in multi["roky"][1]), (54763, False))
+        self.assertIn("2028 odhad", self.tool("years.py", self.input))
 
     def test_household_split(self):
         """Rozdeleni deti, uroku a spoluprace mezi manzele: poradi podle odvodu domacnosti a shoda s rucni variantou."""
@@ -1933,8 +1944,76 @@ class CommandLineTests(unittest.TestCase):
             self.assertIn("celkem: " + total, result.stdout)
         self.assert_error(calc("2027", "1", "--eet-off", "1000001"), 1, "§ 2b")
         self.assert_error(calc("2027", "2", "--eet-off", "0"), 1, "prvni pasmo")
-        self.assert_error(self.calculate({"rok": 2027, "varianty": [{}]}), 1, "nepodporovane obdobi")
-        self.assertEqual(self.calculate({"rok": 2026, "varianty": [{}]}).returncode, 0)
+        self.assert_error(self.calculate({"rok": 2028, "varianty": [{}]}), 1, "nepodporovane obdobi")
+        self.assertEqual(self.calculate({"rok": 2027, "varianty": [{}]}).returncode, 0)
+
+    def test_year_2027(self):
+        """Rok 2027: pausalni zalohy shodne s mesicnim prikazem, prirazka, dohody podle § 6 odst. 4 a limity § 38g."""
+        def data(*variants, year=2027, command="--data", **top):
+            self.input.write_text(json.dumps(dict(rok=year, varianty=list(variants), **top)), encoding="utf-8")
+            result = invoke(DPFO, command, self.input)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            return json.loads(result.stdout)
+        flat = lambda income, **regime: {"osvc": {"zivnost": income}, "pausalniRezim": regime}
+        first, surcharged, second, third = data(flat(900000, pasmo=1), flat(900000, pasmo=1, prirazka=True),
+                                                flat(1400000, pasmo=2), flat(1900000, pasmo=3))["varianty"]
+        monthly = lambda *options: invoke(DPFO, "pausalni-zaloha", "2027", *options).stdout.splitlines()[-1].removeprefix("celkem: ")
+        for variant, options in ((first, ["1"]), (surcharged, ["1", "--eet-off", "900000"]), (second, ["2"]), (third, ["3"])):
+            self.assertEqual(variant["radky"]["pausalni: mesicni zaloha § 38lk"], monthly(*options))
+        self.assertEqual([v["radky"]["pausalni: mesicni zaloha § 38lk"] for v in (first, surcharged, second, third)],
+                         ["9 661", "11 061", "16 745", "27 139"])
+        # § 16ab odst. 4: prirazka 12 × 1 400 Kc zvysuje pausalni dan i odvody.
+        self.assertEqual((surcharged["radky"]["pausalni: prirazka za rok § 2b a § 16ab/4"], first["radky"]["pausalni: prirazka za rok § 2b a § 16ab/4"]),
+                         ("16 800", "-"))
+        self.assertEqual((first["radky"]["pausalni: pausalni dan § 7a/6"], surcharged["radky"]["pausalni: pausalni dan § 7a/6"]), ("1 200", "18 000"))
+        self.assertEqual(surcharged["castky"]["odvody"] - first["castky"]["odvody"], 16800)
+        self.assertIn("flat-surcharge", surcharged["skupiny"])
+        self.assertNotIn("flat-surcharge", first["skupiny"])
+        # Prirazka zustava i po nesplneni § 7a, kdy se dan pocita bezne.
+        insurance = {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}
+        failed, plain = data(dict(flat(2100000, pasmo=1, prirazka=True), pojistne=insurance),
+                             dict(flat(2100000, pasmo=1), pojistne=insurance))["varianty"]
+        self.assertEqual(failed["radky"]["podat priznani § 38g"], "ano (nesplneni § 7a)")
+        self.assertEqual(failed["castky"]["danPoBonusu"] - plain["castky"]["danPoBonusu"], 16800)
+        for regime, year, message in (({"pasmo": 1, "prirazka": True}, 2026, "prirazka je dostupna od roku 2027"),
+                                      ({"pasmo": 2, "prirazka": True}, 2027, "prirazka vyzaduje prvni pasmo")):
+            self.assert_error(self.calculate({"rok": year, "varianty": [flat(900000, **regime)]}), 1, message)
+        self.assertNotIn("prirazka", self.calculate({"rok": 2026, "varianty": [flat(900000, pasmo=1)]}).stdout)
+        # Dohoda bez prohlaseni: do roku 2026 srazka dolu, od roku 2027 samostatna zaloha nahoru (§ 6 odst. 4 a 18).
+        agreement = {"dpp": [{"platce": 1, "mesic": 3, "odmeny": [10001], "prohlaseni": False}]}
+        self.assert_error(self.calculate({"rok": 2027, "varianty": [agreement]}), 1,
+                          "castka rozhodna pro ucast z dohody o provedeni prace pro rok 2027 neni vyhlasena")
+        threshold = {"rozhodnyPrijemDohody": 12500}
+        kinds = lambda result: [(v["radky"]["DPP 1/3: druh dane"], v["radky"]["DPP 1/3: srazka"], v["radky"]["dilci zaklad § 6"])
+                                for v in result["varianty"]]
+        included = dict(agreement, zahrnoutSrazkuDpp=True)
+        self.assertEqual(kinds(data(agreement, included, year=2026)), [("srazka", "1 500", "0"), ("srazka", "1 500", "10 001")])
+        self.assertEqual(kinds(data(agreement, included, odhad=threshold)),
+                         [("samostatna zaloha", "1 501", "0"), ("samostatna zaloha", "1 501", "10 001")])
+        self.assertEqual(data(dict(agreement, dpp=[dict(agreement["dpp"][0], odmeny=[12500])]), odhad=threshold)["varianty"][0]["radky"]["DPP 1/3: ucast"], "ano")
+        receipt = data(agreement, command="--json", odhad=threshold)
+        self.assertEqual((receipt["odhad"]["nahrazeneDeklarace"], receipt["odhad"]["prumernaMzda"]), ([], 51663))
+        self.assertEqual([c["ustanoveni"] for c in receipt["pravidla"]["CzLaw.Zdp.Dpfo.AgreementMonth.withheld"]],
+                         ["§ 6 odst. 4", "§ 6 odst. 18", "§ 38h odst. 2"])
+        self.assertNotIn("CzLaw.Zdp.Dpfo.agreementWithholdingRate", receipt["pravidla"])
+        self.assertIn("neni vyhlasena castka rozhodna", self.calculate({"rok": 2027, "odhad": threshold, "varianty": [agreement]}).stdout)
+        # § 38g: limity 50 000 a 20 000 Kc se od roku 2027 zdvojnasobuji.
+        filing = lambda year, *variants: [v["radky"]["podat priznani § 38g"] for v in data(*variants, year=year)["varianty"]]
+        rent = lambda amount: {"najem": {"prijmy": amount}}
+        employee = lambda amount: {"zamestnani": 600000, "najem": {"prijmy": amount}}
+        self.assertEqual(filing(2026, rent(50000), rent(50001)), ["ne (do limitu)", "ano (prijmy nad limit)"])
+        self.assertEqual(filing(2027, rent(100000), rent(100001)), ["ne (do limitu)", "ano (prijmy nad limit)"])
+        self.assertEqual([f.startswith("ano") for f in filing(2026, employee(20000), employee(20001))], [False, True])
+        self.assertEqual([f.startswith("ano") for f in filing(2027, employee(40000), employee(40001))], [False, True])
+        limits = data(rent(100001), command="--json")["pravidla"]
+        self.assertEqual([c["text"] for c in limits["CzLaw.Zdp.Dpfo.filingIncomeLimitFrom2027"]], ["přesáhly 100 000 Kč"])
+        self.assertNotIn("CzLaw.Zdp.Dpfo.filingIncomeLimit", limits)
+        # Dary: zvyseni na 30 % zakladu podle zakona c. 128/2022 Sb. konci rokem 2026, pak plati 15 % z § 15 odst. 1.
+        gift = lambda year: data({"zamestnani": 600000, "odpocty": {"dary": 200000}}, year=year)["varianty"][0]["radky"]["nezdanitelne casti § 15"]
+        self.assertEqual((gift(2026), gift(2027)), ("180 000", "90 000"))
+        # Hranice vyssi sazby: 36 × 51 663 Kc.
+        bounds = {b["id"]: b["mez"] for b in data({"osvc": {"zivnost": 1200000}, "pojistne": insurance})["varianty"][0]["hranice"]}
+        self.assertEqual(bounds["vyssiSazba"], 1859868)
 
     def test_vat_registration(self):
         def vat(early, *supplies):

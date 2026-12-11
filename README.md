@@ -3,7 +3,7 @@
 **Počítáme české daně v [Leanu 4](https://lean-lang.org).** Pro stejné příjmy a výdaje lze porovnat, kolik OSVČ
 zbude po dani a pojistném při uplatnění skutečných výdajů, při využití výdajového paušálu a v paušálním režimu.
 
-Model pro roky 2025 a 2026 převádí pravidla daně z příjmů fyzických osob a pojistného OSVČ na spustitelný výpočet.
+Model pro roky 2025 až 2027 převádí pravidla daně z příjmů fyzických osob a pojistného OSVČ na spustitelný výpočet.
 Vlastnosti výpočtu ověřuje jádro Leanu a každá částka převzatá ze zákona má doslovnou citaci ustanovení, kterou
 skript ověří proti otevřeným datům [e-Sbírky](https://opendata.eselpoint.cz/).
 
@@ -46,7 +46,7 @@ v paušálním režimu. Výřez je zkrácený: celá tabulka má jedenáct varia
 | Důchodové pojistné OSVČ | zákony č. 589/1992 Sb. a č. 155/1995 Sb. | [Důchodové pojistné OSVČ](doc/hranice-modelu.md#důchodové-pojistné-osvč) |
 | Den vzniku plátcovství DPH | zákon č. 235/2004 Sb. | [Obrat pro registraci k DPH](doc/hranice-modelu.md#obrat-pro-registraci-k-dph) |
 
-Roční výpočet pokrývá roky 2025 a 2026, měsíční paušální zálohu lze spočítat i pro rok 2027. Model počítá pro daňového
+Roční výpočet pokrývá roky 2025 až 2027. Model počítá pro daňového
 rezidenta. Co přebírá ze vstupu a co vynechává, uvádí [Hranice modelu](doc/hranice-modelu.md).
 
 ## Proč výsledkům věřit

@@ -20,7 +20,9 @@ PENSION = "CzLaw.SocialniPojistne.Osvc."
 # Jmena pravnich deklaraci pro vetve, ktere vybral rocni vypocet.
 RULES = {
     "annual": (DPFO, "filingReason"),
-    "ordinary-filing": (DPFO, "filingIncomeLimit employeeOtherLimit"),
+    "ordinary-filing": (DPFO, "Params.filingLimit Params.employeeLimit"),
+    "filing-until-2026": (DPFO, "filingIncomeLimit employeeOtherLimit"),
+    "filing-from-2027": (DPFO, "filingIncomeLimitFrom2027 employeeOtherLimitFrom2027"),
     "ordinary": (DPFO, "compute partial6 partial7 partial8 partial9 partial10 unusedLoss taxBase baseAfterLoss deductions reducedBase tax16 rateBasic rateHigh rateThreshold rateThresholdMultiple Params.averageWage Params.assessmentBase Params.conversionCoefficient credits35ba creditTaxpayer childBenefit Result.annualBonus Result.taxComputed Result.taxDue assessedTax taxableIncome otherTaxableIncome unassessedTaxLimit unassessedIncomeLimit"),
     "advances": (DPFO, "lastKnownLiability advanceShare incomeTaxAdvances nextAdvances advanceExemptLimit advanceQuarterlyLimit advanceHalfYearPct advanceWaiverSharePct advanceHalfSharePct"),
     "personal": (DPFO, "Personal spouseCredit prorate"),
@@ -56,7 +58,8 @@ RULES = {
     "separate": (DPFO, "separateRate separateTax offsetSeparate"),
     "payment": (DPFO, "TaxPayments.balance"),
     "cooperation": (DPFO, "cooperate splitActivity spouseShareAnnualLimit spouseShareMonthlyLimit spouseSharePercent"),
-    "agreements": (DPFO, "agreementThreshold agreementWages agreementWithholdingRate AgreementMonth.insured AgreementMonth.finalWithholding AgreementMonth.withheld AgreementMonth.slip"),
+    "agreements": (DPFO, "agreementThreshold agreementWages AgreementMonth.insured AgreementMonth.finalWithholding AgreementMonth.withheld AgreementMonth.slip"),
+    "agreements-withholding": (DPFO, "agreementWithholdingRate"),
     "payroll": (DPFO, "payslip grossAdvance monthlyRoundingUnit monthlyRateMultiple monthlyBonusMinimum"),
     "joint-wage": (DPFO, "AgreementMonth.slipWithWage"),
     "flat": (FLAT, "activityForBands admissibleBands withinBand incomeLimit mostly qualifyingSharePct thirdBandLimit failedConditions incomeBand flatTaxBand onlyMinorOtherIncome otherIncomeLimit flatAdvance advancesTotal taxAdvance"),
@@ -65,6 +68,7 @@ RULES = {
     "basic-limit": (FLAT, "firstBandLimit secondBandLimit"),
     "qualified-second-limit": (FLAT, "secondBandFlatRateLimit"),
     "flat-tax": (FLAT, "flatTax annualAmount settlement"),
+    "flat-surcharge": (FLAT, "surchargeTotal surchargeAmount withSurcharge"),
     "failed-flat": (FLAT, "settleAfterFlat"),
     "balances": (FLAT, "PaidAdvances.balances"),
     "flat-health": (HEALTH, "flatAdvance flatBase ratePct advanceParts"),
@@ -161,13 +165,15 @@ def witnesses(quotes, batch, year):
             for date in dates:
                 candidate = act + "_" + date
                 node = nodes(candidate).get(key)
-                if (not q["since"] or date >= q["since"]) and node and node[1] == ref_text:
+                if ((not q["since"] or date >= q["since"]) and (not q.get("until") or date <= q["until"])
+                        and node and node[1] == ref_text):
                     source, path = candidate, node[0]
                     break
             else:
                 continue
         elif ((source in annual and act.replace("-", "/") not in active)
-              or max(reference_date, q["since"] or "") > periods[str(year)]["through"]):
+              or max(reference_date, q["since"] or "") > periods[str(year)]["through"]
+              or (q.get("until") or "9999") < periods[str(year)]["from"]):
             continue
         label = " ".join(part.replace("par_", "§ ").replace("odst_", "odst. ").replace("pism_", "písm. ").replace("bod_", "bod ").replace("cl_", "čl. ")
                          for part in path.split("/") if part.startswith(("par_", "odst_", "pism_", "bod_", "cl_")))
@@ -189,7 +195,7 @@ def cell_value(value):
 
 # Vyhlasene parametry roku, ktere predpoklad nahrazuje.
 ASSUMED = {DPFO + name for name in ("Period.minimumWage", "WageYear.assessmentBase", "WageYear.conversionCoefficient",
-                                    "Period.agreementThreshold")}
+                                    "AgreementYear.threshold")}
 
 
 def receipt(data, quotes):
@@ -197,11 +203,13 @@ def receipt(data, quotes):
     # proto doklad vynecha citace vyhlasenych hodnot, ktere predpoklad nahradil.
     estimate = data.get("odhad")
     year = estimate["pravidlaRoku"] if estimate else data["rok"]
+    # Vyhlaseny rok s doplnenou castkou pro dohody si citace vyhlasenych mezd ponecha.
+    assumed = {DPFO + "AgreementYear.threshold"} if estimate and year == data["rok"] else ASSUMED
     notes = model_notes()
     by_name = defaultdict(list)
     replaced = set()
     for ids, citation in witnesses(quotes, manifest(), year):
-        if estimate and ASSUMED & set(ids):
+        if estimate and assumed & set(ids):
             replaced.update(ids)
             continue
         for name in ids:

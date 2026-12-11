@@ -4,7 +4,7 @@ V oddílu **Připraveno** jsou úkoly seřazené od nejvyšší priority. U kaž
 
 ## Připraveno
 
-1. [Roční výpočet za rok 2027](backlog/backlog_rocni_vypocet_2027.md)
+Žádná položka.
 
 ## Sledovat
 

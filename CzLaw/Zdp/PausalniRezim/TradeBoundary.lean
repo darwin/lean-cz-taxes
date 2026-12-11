@@ -40,7 +40,7 @@ private theorem trade_levy_eq (p : Params) [p.Enacted] (r : Int) (lo : 0 ≤ r) 
   have nd : deductions t p = 0 := by
     change min (taxBase t) (giftDeduction (taxBase t) 0 p + 0 + 0) = 0
     rw [hb]
-    enacted_cases p <;> simp only [giftDeduction, giftMinPct, giftMinAmount, giftMaxPct2025, giftMaxPct2026] <;> grind
+    enacted_cases p <;> simp only [giftDeduction, giftMinPct, giftMinAmount, giftMaxPct2025, giftMaxPct2026, giftMaxPct2027] <;> grind
   have rb : reducedBase t p = roundDown100 z.floor := by
     rw [reducedBase, show baseAfterLoss t p = taxBase t by rfl, nd, hb, show z - 0 = z by grind]
   have income : taxableIncome t = (r : Rat) := by
@@ -70,7 +70,7 @@ theorem tradeLevy_mono (p : Params) [p.Enacted] {a b : Int} (lower : 0 ≤ a) (h
   have := pos_nonneg (tax16 p (roundDown100 ((b : Rat) * 2 / 5).floor) - creditTaxpayer)
   grind
 
-def tradeCut (p : Params) : Int := match p.period with | .tax2025 => 677000 | .tax2026 => 684250
+def tradeCut (p : Params) : Int := match p.period with | .tax2025 => 677000 | .tax2026 => 684250 | .tax2027 => 692500
 
 /-- Rocni odvody prvniho pasma jsou prisne nizsi prave od nalezene hranice, pro vsechny
 celokorunove trzby v rozsahu pasma a pro obe overena obdobi. -/

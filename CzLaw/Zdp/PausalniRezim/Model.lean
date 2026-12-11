@@ -130,6 +130,24 @@ def flatTaxBand (t : Taxpayer) (chosen : Band) (notified : Option Band := none) 
 /-- § 7a odst. 6: pausalni dan je soucin poctu mesicu v pausalnim rezimu a zalohy na dan pasma. -/
 def flatTax (b : Band) (months : Nat) : Int := (min months 12 : Nat) * taxAdvance b
 
+/-- § 2b odst. 1 a 2: mez rozhodnych prijmu predchoziho roku pro prirazku. -/
+def surchargeIncomeLimit : Int := 1000000
+
+/-- § 38lk odst. 8 ve zneni od ledna 2027: mesicni prirazka EET OFF. -/
+def surchargeAmount : Int := 1400
+
+/-- § 16ab odst. 4 a § 38lk odst. 7 pism. a): prirazka za kalendarni mesice prihlaseni. -/
+-- MODEL: [flat-surcharge.registration] prihlaseni k prirazce po vsechny mesice rezimu prebira model ze vstupu, podminky § 2b neoveruje.
+def surchargeTotal (months : Nat) : Int := (min months 12 : Nat) * surchargeAmount
+
+/-- § 16ab odst. 4 az 6: dan se zvysi o prirazku, danovy bonus se o ni nejdriv snizi. -/
+-- MODEL: [flat-surcharge.minimum] § 38b se u dane zvysene o prirazku znovu neposuzuje.
+def withSurcharge (r : Dpfo.Result) (surcharge : Int) : Dpfo.Result :=
+  let rest := max (surcharge - r.annualBonus) 0
+  let bonus := max (r.annualBonus - surcharge) 0
+  { r with annualBonus := bonus, taxComputed := r.taxComputed + rest, taxDue := r.taxDue + rest,
+           annualNet := r.taxDue + rest - bonus }
+
 /-- § 38la odst. 3 a § 38lj odst. 1: dan rovna pausalni dani a pausalni pojistne na duchodove
 a zdravotni pojisteni za rok. Vsechna tri se povazuji za vymerena uplynutim lhuty pro podani
 danoveho priznani. -/
@@ -198,8 +216,9 @@ Zdravotni minimum je celorocni i pri ucasti v rezimu jen po cast roku. -/
 -- MODEL: [failed-flat.secondary] podle pokynu CSSZ pro vyporadani prehledu se priznana vedlejsi cinnost posoudi podle
 -- § 10 odst. 2 a 3 zakona c. 155/1995 Sb. Dobrovolnou ucast model nepocita.
 def settleAfterFlat (p : Params) (t : Taxpayer) (pension : SocialniPojistne.Osvc.Result)
-    (paid : Option PaidAdvances := none) (separateIncome : Option Int := none) : OrdinaryReturn :=
-  let tax := Dpfo.compute p { t with withheld := t.withheld || paid.any (fun a => a.withheldTax > 0) } separateIncome
+    (paid : Option PaidAdvances := none) (separateIncome : Option Int := none) (surcharge : Int := 0) : OrdinaryReturn :=
+  let tax := withSurcharge
+    (Dpfo.compute p { t with withheld := t.withheld || paid.any (fun a => a.withheldTax > 0) } separateIncome) surcharge
   let health := ZdravotniPojistne.Osvc.compute p ZdravotniPojistne.Osvc.minimumMultiple t
   { tax, pension, health, balances := paid.map (·.balances tax.annualNet pension.premium health.premium) }
 
@@ -237,14 +256,18 @@ structure Result where
   settlement : Option Int
   deriving Repr
 
-def compute (p : Params) (chosen : Band) (months : Nat) (t : Taxpayer) (notified : Option Band := none) : Result :=
-  let advances := advancesTotal p chosen months
+-- MODEL: [flat-surcharge.band] prirazku pricitame k pausalni dani i tehdy, kdyz ji urcuje jine nez prvni pasmo (§ 16ab odst. 4).
+def compute (p : Params) (chosen : Band) (months : Nat) (t : Taxpayer) (notified : Option Band := none)
+    (surcharge : Bool := false) : Result :=
+  let extra := if surcharge then surchargeTotal months else 0
+  let advances := advancesTotal p chosen months + extra
   let amounts := (flatTaxBand t chosen notified).map fun b =>
-    { band := b, tax := flatTax b months, pension := SocialniPojistne.Osvc.flatPremium p b months,
-      health := ZdravotniPojistne.Osvc.flatPremium p b months, total := annualAmount p b months }
+    { band := b, tax := flatTax b months + extra, pension := SocialniPojistne.Osvc.flatPremium p b months,
+      health := ZdravotniPojistne.Osvc.flatPremium p b months, total := annualAmount p b months + extra }
   { income := (activityForBands t).income, admissible := admissibleBands (activityForBands t),
     considered := (notified.toList ++ [chosen]).eraseDups, failures := failedConditions t chosen notified,
-    onlyMinorOtherIncome := onlyMinorOtherIncome t, monthlyAdvance := flatAdvance p chosen, advances,
+    onlyMinorOtherIncome := onlyMinorOtherIncome t,
+    monthlyAdvance := flatAdvance p chosen + (if surcharge then surchargeAmount else 0), advances,
     amounts, settlement := amounts.map fun a => settlement a.total advances }
 
 /-- Vydaj poplatnika pri radne uhrade vsech zaloh a dani odpovidajici zvolenemu pasmu.
@@ -270,6 +293,7 @@ attribute [law_rule]
   thirdBandLimit qualifyingSharePct otherIncomeLimit firstBandTaxAdvance secondBandTaxAdvance
   thirdBandTaxAdvance taxAdvance activityForBands mostly incomeLimit withinBand
   admissibleBands onlyMinorOtherIncome incomeBand failedConditions flatTaxBand flatTax annualAmount flatAdvance advancesTotal
+  surchargeIncomeLimit surchargeAmount surchargeTotal withSurcharge
   settlement PaidAdvances.balances settleAfterFlat ordinaryAfterFlat
 
 end CzLaw.Zdp.PausalniRezim

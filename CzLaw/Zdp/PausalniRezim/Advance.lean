@@ -5,12 +5,6 @@ namespace CzLaw.Zdp.PausalniRezim
 
 open CzLaw.Zdp.Dpfo
 
-/-- § 2b odst. 1 a 2: mez rozhodnych prijmu predchoziho roku pro prirazku. -/
-def surchargeIncomeLimit : Int := 1000000
-
-/-- § 38lk odst. 8 ve zneni od ledna 2027: mesicni prirazka EET OFF. -/
-def surchargeAmount : Int := 1400
-
 structure AdvanceParts where
   tax : Int
   pension : Int
@@ -41,12 +35,19 @@ def monthlyByYear (y : WageYear) (b : Band) (registration : Option Int := none) 
     | .third => (ZdravotniPojistne.Osvc.thirdBandBase : Rat) / ZdravotniPojistne.Osvc.advanceParts
   return ⟨tax, pension, (percent ZdravotniPojistne.Osvc.ratePct healthBase).ceil⟩
 
-attribute [law_rule] surchargeIncomeLimit surchargeAmount monthlyByYear
+attribute [law_rule] monthlyByYear
 
 /-- Shoda samostatne mesicni zalohy s rocnim modelem v obou podporovanych obdobich. -/
 theorem monthly_matches_annual (p : Params) [p.Enacted] (b : Band) :
     (monthlyByYear p.wageYear b).toOption.map AdvanceParts.total = some (flatAdvance p b) := by
   enacted_cases p <;> cases b <;> decide +kernel
+
+/-- Rocni model s prirazkou dava v roce 2027 stejnou mesicni zalohu jako samostatny vypocet: 11 061 Kc. -/
+theorem surcharge_2027 :
+    (compute p2027 .first 12 {} none true).monthlyAdvance = 11061 ∧
+    (monthlyByYear .y2027 .first (some 0)).toOption.map AdvanceParts.total = some 11061 ∧
+    (compute p2027 .first 12 {} none true).amounts.map (·.tax) = some (12 * (firstBandTaxAdvance + surchargeAmount)) := by
+  decide +kernel
 
 theorem monthly_2026_preserved (b : Band) :
     (monthlyByYear .y2026 b).toOption.map AdvanceParts.total = some (flatAdvance p2026 b) := monthly_matches_annual p2026 b

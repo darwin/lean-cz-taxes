@@ -532,6 +532,8 @@ structure FlatRegime where
   months : Nat
   notified : Option Zdp.PausalniRezim.Band
   paid : Option CzLaw.Zdp.PausalniRezim.PaidAdvances
+  /-- § 2b: poplatnik je po vsechny mesice rezimu prihlasen k prirazce. -/
+  surcharge : Bool := false
 
 def parseTaxPayments (a : InputObj) : Except String TaxPayments := do
   let withheld ← num a "srazeneZalohy"
@@ -550,9 +552,9 @@ def parsePaidAdvances (o : InputObj) : Except String (Option CzLaw.Zdp.PausalniR
     otherTax := tax.other, paidBonuses := tax.bonuses
     otherPension := ← num a "ostatniDuchodoveZalohy", otherHealth := ← num a "ostatniZdravotniZalohy" }
 
-def parseFlatRegime (j : InputObj) : Except String (Option FlatRegime) := do
+def parseFlatRegime (p : Params) (j : InputObj) : Except String (Option FlatRegime) := do
   if (j.fields.get? "pausalniRezim").isNone then return none
-  let o ← j.object "pausalniRezim" ["pasmo", "mesicu", "oznamenePasmo", "zaplaceneZalohy"]
+  let o ← j.object "pausalniRezim" ["pasmo", "mesicu", "oznamenePasmo", "zaplaceneZalohy", "prirazka"]
   let band (key : String) : Except String Zdp.PausalniRezim.Band := match natValue (o.field key .null) with
     | some 1 => pure Zdp.PausalniRezim.Band.first
     | some 2 => pure .second
@@ -562,7 +564,10 @@ def parseFlatRegime (j : InputObj) : Except String (Option FlatRegime) := do
   let notified ← if (o.fields.get? "oznamenePasmo").isSome then some <$> band "oznamenePasmo" else pure none
   let some months := (natValue (o.field "mesicu" (toJson 12))).filter (fun m => 1 ≤ m && m ≤ 12)
     | throw s!"{o.path}.mesicu musi byt pocet mesicu 1 az 12"
-  return some { chosen, months, notified, paid := ← parsePaidAdvances o }
+  let surcharge ← flag o "prirazka"
+  if surcharge && !p.period.from2027 then throw s!"{o.path}.prirazka je dostupna od roku 2027"
+  if surcharge && chosen != .first then throw s!"{o.path}.prirazka vyzaduje prvni pasmo"
+  return some { chosen, months, notified, paid := ← parsePaidAdvances o, surcharge }
 
 structure MonthlyWage where
   month : Nat
@@ -748,14 +753,15 @@ def Variant.assess (v : Variant) (p : Params) : Except String Assessment := do
     if v.premiums.healthSchedule.isSome then throw "zdravotniZalohy jsou urceny pro bezny rezim po cely rok"
     if v.premiums.pensionSchedule.isSome then throw "duchodoveZalohy jsou urceny pro bezny rezim po cely rok"
     let flat := Zdp.PausalniRezim.compute p f.chosen f.months
-      { v.forIncomeTests with employment := v.taxpayer.employment + agreementWages v.agreements false p } f.notified
+      { v.forIncomeTests with employment := v.taxpayer.employment + agreementWages v.agreements false p } f.notified f.surcharge
+    let surcharge := if f.surcharge then CzLaw.Zdp.PausalniRezim.surchargeTotal f.months else 0
     if flat.amounts.isSome && v.premiums.choices != {} then throw "duchodove volby jsou urceny pro bezny rezim"
     if flat.amounts.isSome && v.taxpayer.selfEmployed.transition.isSome then
       throw "osvc.prechod patri do roku pred zmenou, ne do roku s dani rovnou pausalni dani"
     if flat.amounts.isSome then return { variant := v, flat := some flat }
     -- MODEL: [failed-default.main] bez udaju pro prehled predpokladame hlavni cinnost v mesicich rezimu a zadne vyloucene mesice.
     let (year, pension) ← assessPension (v.premiums.pension.getD (.single .main { worked := f.months }))
-    let r := CzLaw.Zdp.PausalniRezim.settleAfterFlat p taxInput pension (f.paid.map fun a => { a with otherTax := a.otherTax + credit }) v.separateIncome
+    let r := CzLaw.Zdp.PausalniRezim.settleAfterFlat p taxInput pension (f.paid.map fun a => { a with otherTax := a.otherTax + credit }) v.separateIncome surcharge
     return {
       advances := some (lastKnownLiability p taxInput, nextAdvances p taxInput)
       variant := v, flat := some flat, tax := some r.tax, pension := some (year, r.pension)
@@ -838,15 +844,22 @@ def bandList (bands : List Zdp.PausalniRezim.Band) : String :=
 
 /-- Radky pausalniho rezimu. Neni-li dan rovna pausalni dani, uvede radek § 7a/1 nesplnene pismeno
 a radky rocnich castek maji pomlcku. -/
-def flatRows : List (String × (FlatRegime → Zdp.PausalniRezim.Result → String)) :=
+abbrev FlatRow := String × (FlatRegime → Zdp.PausalniRezim.Result → String)
+
+def flatRows (p : Params) : List FlatRow :=
   let amount (field : Zdp.PausalniRezim.Amounts → String) (r : Zdp.PausalniRezim.Result) :=
     (r.amounts.map field).getD "-"
-  [("pausalni: rozhodne prijmy § 2a/5", fun _ r => fmtAmount r.income),
+  let head : List FlatRow := [("pausalni: rozhodne prijmy § 2a/5", fun _ r => fmtAmount r.income),
    ("pausalni: pripustna pasma § 2a/5", fun _ r => bandList r.admissible),
    ("pausalni: zvolene pasmo § 2a/1", fun f _ => toString f.chosen.number),
    ("pausalni: oznamene pasmo § 38ldb", fun f _ => (f.notified.map (toString ·.number)).getD "-"),
    ("pausalni: mesicu v rezimu § 7a/6", fun f _ => toString f.months),
-   ("pausalni: mesicni zaloha § 38lk", fun _ r => fmt r.monthlyAdvance),
+   ("pausalni: mesicni zaloha § 38lk", fun _ r => fmt r.monthlyAdvance)]
+  -- Radek prirazky nesou jen obdobi, ve kterych § 2b plati, aby se vystupy drivejsich let nemenily.
+  let surcharge : List FlatRow := if p.period.from2027 then
+    [("pausalni: prirazka za rok § 2b a § 16ab/4", fun f _ =>
+      if f.surcharge then fmt (CzLaw.Zdp.PausalniRezim.surchargeTotal f.months) else "-")] else []
+  let tail : List FlatRow := [
    ("pausalni: uhrn zaloh § 38lk", fun _ r => fmt r.advances),
    ("pausalni: dan rovna pausalni § 7a/1", fun _ r =>
      if r.amounts.isSome then "ano" else if r.onlyMinorOtherIncome then "ne (pism. a)"
@@ -865,6 +878,7 @@ def flatRows : List (String × (FlatRegime → Zdp.PausalniRezim.Result → Stri
    ("pausalni: rozdil rocniho modelu proti zaloham", fun _ r => (r.settlement.map fmt).getD "-"),
    ("pausalni: saldo pri radne uhrade stejneho pasma", fun f r =>
      ((r.costIfPaidInFull f.chosen).map fun cost => fmt (cost - r.advances)).getD "-")]
+  head ++ surcharge ++ tail
 
 /-- Skutecne zaplacene casti pausalnich zaloh a vysledky priznani a obou prehledu. -/
 def balanceRows : List (String × (CzLaw.Zdp.PausalniRezim.PaidAdvances → CzLaw.Zdp.PausalniRezim.Balances → Int)) := [
@@ -937,7 +951,7 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
     ++ (if showPensionSchedule then (List.range' 1 12).map (fun m => s!"duchodove: zaloha {m}") ++
       ["duchodove: soucet povinnych zaloh", "duchodove: doplatek/preplatek"] else [])
     ++ (if showObzp then (List.range' 1 12).map (fun m => s!"OBZP: mesic {m}") ++ ["OBZP: rok"] else [])
-    ++ (if showFlat then flatRows.map Prod.fst else [])
+    ++ (if showFlat then (flatRows p).map Prod.fst else [])
     ++ (if showBalances then balanceRows.map Prod.fst else [])
     ++ (if showFlow then ["penezni tok po rocni DPFO"] else [])
     ++ (if showNet then ["penezni tok po DPFO a pojistnem"] else [])
@@ -979,8 +993,8 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
       | some amounts => (amounts ++ [amounts.sum]).map fmt
       | none => List.replicate 13 "-"
     let flat := if !showFlat then [] else match v.flat, r.flat with
-      | some regime, some r => flatRows.map fun (_, cell) => cell regime r
-      | _, _ => flatRows.map fun _ => "-"
+      | some regime, some r => (flatRows p).map fun (_, cell) => cell regime r
+      | _, _ => (flatRows p).map fun _ => "-"
     let balances := if !showBalances then [] else match v.flat.bind (·.paid), r.balances with
       | some a, some b => balanceRows.map fun (_, field) => fmt (field a b)
       | _, _ => List.replicate balanceRows.length "-"
@@ -1015,7 +1029,8 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
       | none => List.replicate 5 "-"
       | some g =>
         let joint := !(g.finalWithholding p) && v.wages.any (fun w => w.samePayer payer month)
-        [if g.insured p then "ano" else "ne", if g.finalWithholding p then "srazka" else "zaloha", fmt (g.withheld p)]
+        [if g.insured p then "ano" else "ne",
+          if !g.finalWithholding p then "zaloha" else if p.period.from2027 then "samostatna zaloha" else "srazka", fmt (g.withheld p)]
           ++ (if joint then ["ve mzde", "ve mzde"] else [fmt (g.slip p).advance, fmt (g.slip p).bonus])
     let wageTotals := if months.isEmpty then [] else if v.wages.isEmpty then List.replicate 7 "-"
       else [fmt (slips.map (·.2.advance)).sum, fmt (slips.map (·.2.bonus)).sum,
@@ -1187,6 +1202,9 @@ def Assessment.groups (r : Assessment) (p : Params) : List String := Id.run do
     ("pension-start", r.pension.isSome && v.premiums.startHistory.isSome),
     ("pension-discount", r.pension.isSome && v.premiums.retirementMonths.getD 0 > 0),
     ("obzp", v.obzp.isSome), ("agreements", !v.agreements.isEmpty),
+    ("agreements-withholding", !v.agreements.isEmpty && !p.period.from2027),
+    ("filing-until-2026", !p.period.from2027), ("filing-from-2027", p.period.from2027),
+    ("flat-surcharge", v.flat.any (·.surcharge)),
     ("joint-wage", v.agreements.any fun g => v.wages.any fun w => w.samePayer g.payer g.month),
     ("payroll", !v.wages.isEmpty || v.agreements.any fun g => !(g.finalWithholding p)),
     ("ordinary-flow", ordinary && v.flow.isSome), ("flat-flow", successful && v.flow.isSome),
@@ -1369,7 +1387,7 @@ def parseVariant (p : Params) (j : InputObj) (fallback : String) : Except String
       unless (f.fields.get? key).isSome do throw s!"{f.path}.{key} je povinne"
     pure (some (⟨← num f "prijato", ← num f "zaplaceno"⟩ : CashFlow))
   else pure none
-  let flat ← parseFlatRegime j
+  let flat ← parseFlatRegime p j
   let payments ← if (j.fields.get? "platbyDane").isSome then do
     if flat.isSome then throw s!"{j.path}.platbyDane: u pausalniho rezimu patri platby do zaplaceneZalohy"
     let a ← j.object "platbyDane" ["srazeneZalohy", "vracenyPreplatek", "ostatniDanoveZalohy", "vyplaceneBonusy"]
@@ -1391,7 +1409,12 @@ def parseVariant (p : Params) (j : InputObj) (fallback : String) : Except String
     premiums := ← parsePremiums p j (wages.map fun w => (max w.gross 0).toNat).sum
       ((List.finRange 12).filter fun m => wages.any fun w => w.month == m.val + 1 && p.minimumWage ≤ w.gross),
     flat, payments, wages, insurance := wageInsurance p wages,
-    agreements := ← parseAgreements j wages, includeWithholding := ← flag j "zahrnoutSrazkuDpp"
+    agreements := ← do
+      let agreements ← parseAgreements j wages
+      if !agreements.isEmpty && (agreementThreshold? p).isNone then
+        throw s!"castka rozhodna pro ucast z dohody o provedeni prace pro rok {p.year} neni vyhlasena, zadejte ji v $.odhad.rozhodnyPrijemDohody"
+      pure agreements
+    includeWithholding := ← flag j "zahrnoutSrazkuDpp"
     concurrent := ← fact "soubezniPlatci", signed := ← fact "prohlaseniUVsech", obzp := ← parseObzp p j }
 
 def Variant.hasFlatTax (v : Variant) (p : Params) : Bool :=
@@ -1450,6 +1473,11 @@ def parseEstimate (value : Json) (year : Nat) : Except String Params := do
   let latest := (Params.all.map (·.year)).foldl max 0
   let rules := ((← optionalAmount o "pravidlaRoku").getD latest).toNat
   let some base := Params.ofYear? rules | throw s!"$.odhad.pravidlaRoku: nepodporovane obdobi {rules}"
+  -- Vyhlaseny rok, kteremu chybi jen castka rozhodna pro dohody: mzdy zustavaji vyhlasene.
+  if year == rules && (agreementThreshold? base).isNone then
+    if o.fields.size != (if (o.fields.get? "pravidlaRoku").isSome then 2 else 1) || (o.fields.get? "rozhodnyPrijemDohody").isNone then
+      throw s!"$.odhad pro rok {year} smi doplnit jen rozhodnyPrijemDohody, ostatni parametry jsou vyhlasene"
+    return { base with assumed := some ⟨year, base.averageWage, base.minimumWage, ← requiredAmount o "rozhodnyPrijemDohody"⟩ }
   if year ≤ rules || rules + 10 < year then throw s!"$.odhad: rok {year} musi nasledovat nejvyse deset let po roce pravidel {rules}"
   let wage (amount growth : String) : Except String (Option Int × Rat) := do
     let fixed ← optionalAmount o amount
@@ -1701,9 +1729,15 @@ def main (args : List String) : IO UInt32 := do
       let (taxVersion, healthVersion, pensionVersion) := match p.period with
         | .tax2025 => ("1. 10. 2025", "1. 7. 2025", "1. 7. a 1. 9. 2025")
         | .tax2026 => ("1. 8. 2026", "1. 11. 2026", "1. 11. 2026")
-      let period := if p.assumed.isSome then s!"odhad roku {p.year} podle pravidel obdobi {p.period.year}" else s!"za rok {p.year}"
+        | .tax2027 => ("1. 1. 2027", "1. 11. 2026", "1. 1. 2027")
+      -- Vyhlaseny rok, kteremu vstup doplnil jen castku pro dohody, zustava vypoctem za rok.
+      let sameYear := p.year == p.period.year
+      let period := if p.assumed.isSome && !sameYear then s!"odhad roku {p.year} podle pravidel obdobi {p.period.year}" else s!"za rok {p.year}"
       if let some a := p.assumed then
-        IO.println s!"ODHAD: rok {p.year} nema vyhlasene parametry. Predpoklad: prumerna mzda {a.averageWage} Kc, minimalni mzda {a.minimumWage} Kc, rozhodny prijem dohody {a.agreementThreshold} Kc."
+        if sameYear then
+          IO.println s!"ODHAD: pro rok {p.year} neni vyhlasena castka rozhodna pro ucast z dohody o provedeni prace. Predpoklad: {a.agreementThreshold} Kc."
+        else
+          IO.println s!"ODHAD: rok {p.year} nema vyhlasene parametry. Predpoklad: prumerna mzda {a.averageWage} Kc, minimalni mzda {a.minimumWage} Kc, rozhodny prijem dohody {a.agreementThreshold} Kc."
       IO.println s!"Dan z prijmu fyzickych osob {period} (zakon c. 586/1992 Sb., zneni od {taxVersion})"
       if assessed.any (·.health.isSome) then
         IO.println s!"Zdravotni pojistne OSVC {period} (zakon c. 592/1992 Sb., zneni od {healthVersion})"

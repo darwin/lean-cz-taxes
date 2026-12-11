@@ -4,7 +4,7 @@ Přehled rozsahu výpočtu, dokázaných vět a konkrétních částek, které z
 
 ## Rozsah výpočtu
 
-Výpočet za roky 2025 a 2026 pro daňového rezidenta: dílčí základy § 6, § 7 (paušál i skutečné výdaje), § 8 (kapitálový majetek), § 9, vybrané § 10 s osvobozením do limitu (cenné papíry, kryptoaktiva, příležitostné příjmy), skladba základu podle § 5, nezdanitelné části § 15 (dary, úroky, spoření na stáří), daň § 16 se zaokrouhlením, slevy § 35ba a § 35bb, daňové zvýhodnění a bonus § 35c a předepsanou daň podle § 38b.
+Výpočet za roky 2025 až 2027 pro daňového rezidenta: dílčí základy § 6, § 7 (paušál i skutečné výdaje), § 8 (kapitálový majetek), § 9, vybrané § 10 s osvobozením do limitu (cenné papíry, kryptoaktiva, příležitostné příjmy), skladba základu podle § 5, nezdanitelné části § 15 (dary, úroky, spoření na stáří), daň § 16 se zaokrouhlením, slevy § 35ba a § 35bb, daňové zvýhodnění a bonus § 35c a předepsanou daň podle § 38b.
 
 ## Věty o změně příjmu
 
@@ -13,7 +13,7 @@ Modul [`CzLaw/Zdp/Dpfo/Theorems.lean`](../CzLaw/Zdp/Dpfo/Theorems.lean).
 - Každých dalších 100 Kč základu zvýší daň podle § 16 nejvýše o 23 Kč.
 - U zaměstnance bez dětí se sraženou zálohou připadne uvnitř jedné stovky celý přírůstek mzdy do modelovaného toku po dani. Přechodem přes stovku může tok klesnout nejvýše o 22 Kč. Této meze dosáhne zvýšení mzdy z 2 000 099 na 2 000 100 Kč.
 
-## Zdravotní pojistné OSVČ za roky 2025 a 2026
+## Zdravotní pojistné OSVČ za roky 2025 až 2027
 
 Modul [`CzLaw/ZdravotniPojistne/Osvc/`](../CzLaw/ZdravotniPojistne/Osvc/). Vyměřovacím základem je 50 % dílčího základu § 7, nejméně však minimální vyměřovací základ. V příkladech za rok 2026 činí minimum 24 483,50 Kč za každý kalendářní měsíc, ve kterém pro OSVČ platil, za celý rok 293 802 Kč. Pojistné činí 13,5 % a zaokrouhluje se na celé koruny nahoru.
 
@@ -21,7 +21,7 @@ Modul [`CzLaw/ZdravotniPojistne/Osvc/`](../CzLaw/ZdravotniPojistne/Osvc/). Vymě
 - Každých dalších 1 000 Kč základu zvýší pojistné nejvýše o 68 Kč.
 - Živnosti s příjmy 1 500 000 Kč ušetří skutečné výdaje 1 000 000 Kč proti paušálu 15 000 Kč na dani. Na pojistném ušetří s minimem po celý rok jen 836 Kč, bez minima 6 750 Kč.
 
-## Důchodové pojistné OSVČ za roky 2025 a 2026
+## Důchodové pojistné OSVČ za roky 2025 až 2027
 
 Modul [`CzLaw/SocialniPojistne/Osvc/`](../CzLaw/SocialniPojistne/Osvc/). Pojistné na důchodové pojištění a příspěvek na státní politiku zaměstnanosti činí 29,2 % vyměřovacího základu. Model vezme 55 % dílčího základu § 7, uplatní minimum a maximum a zaokrouhlí vyměřovací základ na celé koruny nahoru (§ 5d).
 
@@ -32,7 +32,7 @@ Modul [`CzLaw/SocialniPojistne/Osvc/`](../CzLaw/SocialniPojistne/Osvc/). Pojistn
 - Živnosti s příjmy 1 500 000 Kč ušetří skutečné výdaje 1 000 000 Kč proti paušálu na důchodovém pojistném 16 060 Kč.
 - Věty rozlišují také měsíční minimální zálohy a roční pojistné. Při hlavní činnosti po celý rok zaplatí OSVČ na minimálních zálohách 5 720 Kč do června a 5 005 Kč od července celkem 64 350 Kč, o 4 294 Kč víc než roční pojistné. Na žádost podle zákona č. 90/2026 Sb. jí správa vrátí 4 290 Kč už v roce 2026.
 
-## Paušální režim za roky 2025 a 2026
+## Paušální režim za roky 2025 až 2027
 
 Modul [`CzLaw/Zdp/PausalniRezim/`](../CzLaw/Zdp/PausalniRezim/). Model určí rozhodné příjmy každého pásma podle skladby příjmů ze samostatné činnosti, přípustná pásma, zda je daň rovna paušální dani a roční částku daně a pojistného.
 
@@ -66,6 +66,7 @@ Celoroční hlavní OSVČ s běžnými minimy, pouze s příjmy z této živnost
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 2025 | 676 999 Kč | 104 575 Kč | 677 000 Kč | 104 590 Kč | 104 577 Kč |
 | 2026 | 684 249 Kč | 109 920 Kč | 684 250 Kč | 109 935 Kč | 109 928 Kč |
+| 2027 | 692 499 Kč | 115 906 Kč | 692 500 Kč | 115 921 Kč | 115 918 Kč |
 
 `python3 tools/find_boundary.py --rok 2026` najde hranici průchodem celého pásma nad spustitelným modelem a porovná ji s výsledkem Leanu. Průchod sdílí se [zpětným výpočtem](vstup.md#zpětný-výpočet). Věta `trade_flat_cheaper_iff` dokazuje ekvivalenci pro každý celokorunový příjem v rozsahu pásma v obou letech. Používá přesné zlomkové výdaje a roční zaokrouhlení pojistného. Výstup připojí použité výklady včetně `flat-expenses.precision` a `flat-tax.rounding`. [Důkaz hranice a monotonie](../CzLaw/Zdp/PausalniRezim/TradeBoundary.lean)
 
