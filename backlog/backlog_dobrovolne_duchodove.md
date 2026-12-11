@@ -1,0 +1,6 @@
+# [backlog_dobrovolne_duchodove] Dobrovolné volby v důchodovém pojištění OSVČ
+
+- Model počítá jen povinné minimum. Vyšší vyměřovací základ, který si OSVČ může určit, ani přihlášku k účasti při vedlejší činnosti pod rozhodnou částkou nepočítá. Kdo o takové volbě uvažuje, nezjistí, kolik ho bude stát. [Hranice důchodového pojistného](../doc/hranice-modelu.md#důchodové-pojistné-osvč)
+- Přijmout vyměřovací základ určený nad 55 % daňového základu (§ 5b odst. 1 zákona č. 589/1992 Sb.) a přihlášku k účasti podle § 10 odst. 4 zákona č. 155/1995 Sb. Vypsat pojistné navíc proti povinnému minimu a jeho dopad na peněžní tok. Pojistné zůstává mimo daňové výdaje. Dopad na výši důchodu a nemocenské pojištění OSVČ zůstávají mimo model.
+- Celoroční vedlejší činnost se základem 110 000 Kč za rok 2026 platí bez přihlášky 0 Kč a s přihláškou 18 877 Kč z minima vedlejší činnosti. Hlavní činnost se základem 600 000 Kč a určeným vyměřovacím základem 400 000 Kč zaplatí 116 800 Kč místo 96 360 Kč. Určený základ pod 55 % nebo nad ročním maximem skončí chybou.
+- Zdroj položky je návrh Claude Fable 5.2 z 11. 12. 2026. Odhad pracnosti je malý až střední. [§ 5b zákona č. 589/1992 Sb.](../sources/esbirka/sb-1992-589/2026-11-01.md) · [§ 10 zákona č. 155/1995 Sb.](../sources/esbirka/sb-1995-155/2026-11-01.md)

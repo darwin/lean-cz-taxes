@@ -1,0 +1,6 @@
+# [backlog_varianty_ze_zakladu] Varianta jako změna proti základu
+
+- Každá varianta se zadává celá. Otázka „co kdyby“ znamená zkopírovat variantu a přepsat jedno pole. Rozdíl mezi variantami se tak ve vstupu ztrácí a opravu základu je třeba opakovat v každé kopii. Tabulka rozdíl proti jiné variantě nevypisuje. [Formát vstupu](../doc/vstup.md) · [Ukázkové varianty](../examples/varianty.json)
+- Varianta smí uvést `zaklad` se jménem dřívější varianty a jen pole, která se liší. Objekty se slučují do hloubky, seznamy se nahrazují celé. Tabulka i doklad přidají rozdíl odvodů a čistého toku proti základu. Neznámý základ, odkaz na pozdější variantu a cyklus skončí chybou s cestou k poli. Rozbalený vstup vrací `--data`, aby ho nástroje v `tools/` nemusely skládat samy.
+- Ukázka přepsaná na základ a změny dá stejný výstup jako `examples/varianty.txt`. Varianta `{"zaklad": "OSVC pausal", "osvc": {"vydaje": "skutecne"}}` převezme skutečné výdaje 1 000 000 Kč ze základu a vypíše rozdíl odvodů −31 896 Kč a toku +31 896 Kč.
+- Zdroj položky je návrh Claude Fable 5.2 z 11. 12. 2026. Odhad pracnosti je malý. Rozdíl proti základu využije `backlog_zprava_o_variantach`. [Čtení vstupu v CLI](../Main.lean)

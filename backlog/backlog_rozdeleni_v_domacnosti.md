@@ -1,0 +1,6 @@
+# [backlog_rozdeleni_v_domacnosti] Kdo v domácnosti uplatní děti, úroky a spolupráci
+
+- Rozdělení mezi manžele je vstup: které dítě uplatní který rodič, kdo odečte úroky a jaký podíl má spolupracující manžel. Tabulka má sloupec pro každou osobu, výhodnější rozdělení ale nehledá. [Manžel a děti](../doc/vstup.md#manžel-a-děti) · [Spolupráce](../CzLaw/Zdp/Dpfo/Cooperation.lean)
+- Pro dvojici poplatníků projít přípustná rozdělení: každé dítě u jednoho rodiče (§ 35c odst. 9), úroky u jednoho, nebo rovným dílem (§ 15 odst. 4), sleva na manžela a podíl spolupráce v mezích § 13. Vypsat rozdělení s nejnižšími odvody domácnosti, odstup ostatních a podmínky, které rozdělení přebírá ze vstupu. Po měsících dělit jen tam, kde to vstup rozlišuje.
+- Zaměstnanec se mzdou 600 000 Kč, manžel s nájmem 300 000 Kč a výdaji paušálem, dvě děti, rok 2026. Děti u zaměstnance dají odvody domácnosti 22 296 Kč, u manžela 59 160 Kč, protože nájem nárok na bonus nezakládá, a po jednom dítěti 43 956 Kč. Úroky 150 000 Kč dají u zaměstnance 37 320 Kč, u manžela 59 160 Kč a rovným dílem 47 910 Kč. Nástroj najde v obou případech první možnost a každá částka se shodne s ručně zadanou variantou.
+- Zdroj položky je návrh Claude Fable 5.2 z 11. 12. 2026. Odhad pracnosti je střední až větší. [§ 13, § 15 a § 35c ZDP](../sources/esbirka/sb-1992-586/2026-08-01.md)

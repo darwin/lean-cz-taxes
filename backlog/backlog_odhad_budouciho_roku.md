@@ -1,0 +1,6 @@
+# [backlog_odhad_budouciho_roku] Rok bez vyhlášených parametrů jako označený odhad
+
+- Každá částka v modelu má citaci, výpočet proto končí posledním rokem s vyhlášenými parametry. Víceletá rozhodnutí, například kdy vyplatit zisk nebo kdy prodat, sahají dál. [Částka ze zákona je pojmenovaná konstanta](../AGENTS.md#pravidla)
+- Rozhodnout a zavést, jak výpočet nese rok bez vyhlášených parametrů: pravidla posledního známého znění a parametry odvozené ze zadaného předpokladu, například růstu průměrné a minimální mzdy. Odhadnutý parametr nikdy nenese `law_rule` ani citaci. Tabulka i doklad takový rok označí jako odhad s použitým předpokladem a věty modelu se na něj nevztahují.
+- Zpětná zkouška: rok 2026 odhadnutý z pravidel roku 2025 a ze skutečného růstu obou mezd se od vyhlášeného výpočtu liší jen v ustanoveních, která se mezi roky změnila, a nástroj je vyjmenuje. Odhad s nulovým růstem dá stejné parametry jako poslední vyhlášený rok. `just check` odmítne odhadnutý parametr označený jako pravidlo.
+- Zdroj položky je návrh Claude Fable 5.2 z 11. 12. 2026. Navazuje na `backlog_prenos_stavu_mezi_roky`. Odhad pracnosti je střední. [Parametry období](../CzLaw/Zdp/Dpfo/Params.lean) · [Dopad navržených změn](../doc/aviza.md)
