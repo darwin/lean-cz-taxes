@@ -17,7 +17,7 @@ private theorem trade_base {r : Int} (lo : 0 ≤ r) (hi : r ≤ firstBandFlatRat
   have upper := Rat.intCast_le_intCast.mpr hi
   change (r : Rat) ≤ 1500000 at upper
   change (0 + (r : Rat) + 0 + 0) - ((min (percent flatCraftPct 0) flatCraftCap + min (percent 60 (r : Rat)) 1200000 +
-    min (percent flatBizRentPct 0) flatBizRentCap + min (percent flatOtherPct 0) flatOtherCap) + 0) = _
+    min (percent flatBizRentPct 0) flatBizRentCap + min (percent flatOtherPct 0) flatOtherCap) + 0) + ((0 : Int) : Rat) = _
   rw [show min (percent flatCraftPct 0) flatCraftCap = 0 by decide +kernel,
     show min (percent flatBizRentPct 0) flatBizRentCap = 0 by decide +kernel,
     show min (percent flatOtherPct 0) flatOtherCap = 0 by decide +kernel]

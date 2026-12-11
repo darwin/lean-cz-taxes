@@ -28,7 +28,7 @@ private theorem levy_eq (r z : Int) (x : Personal) :
       ZdravotniPojistne.Osvc.premiumFor p2026 12 z + SocialniPojistne.Osvc.premiumFor p2026 .main 12 z := by
   let t := soleTrader r z x
   have hp : partial7 t = (z : Rat) := by
-    change (0 + (r : Rat) + 0 + 0) - (((r - z : Int) : Rat) + 0) = _
+    change (0 + (r : Rat) + 0 + 0) - (((r - z : Int) : Rat) + 0) + ((0 : Int) : Rat) = _
     simp only [Rat.intCast_sub]
     grind
   have hb : taxBase t = (pos z : Rat) := by

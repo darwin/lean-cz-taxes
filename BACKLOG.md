@@ -10,7 +10,6 @@ V oddílu **Připraveno** jsou úkoly seřazené od nejvyšší priority. U kaž
 1. [Víceletý výpočet s přenosem stavu mezi roky](backlog/backlog_prenos_stavu_mezi_roky.md)
 1. [Prodej akcií po jednotlivých nákupech: den osvobození a pořadí](backlog/backlog_prodej_akcii_po_nakupech.md)
 1. [Zápočet zahraniční daně u dividend](backlog/backlog_zapocet_zahranicni_dane.md)
-1. [Přechod ze skutečných výdajů na paušál nebo do paušální daně](backlog/backlog_zmena_zpusobu_vydaju.md)
 1. [Rok bez vyhlášených parametrů jako označený odhad](backlog/backlog_odhad_budouciho_roku.md)
 1. [Prodej nemovitosti: den, od kterého je příjem osvobozen](backlog/backlog_prodej_nemovitosti.md)
 

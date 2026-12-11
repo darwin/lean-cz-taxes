@@ -72,7 +72,8 @@ theorem childBenefit_nonneg (x : Personal) : 0 ≤ childBenefit x :=
 
 theorem employee_taxBase (e : Int) (x : Personal) : taxBase (employee e x) = (pos e : Rat) := by
   rw [taxBase, employee_partial10, show partial8 (employee e x) = 0 by rfl]
-  simp only [partial6, partial7, partial9, employee, empty_business_income, empty_business_expenses, empty_rent_expenses]
+  simp only [partial6, partial7, partial9, employee, empty_business_income, empty_business_expenses, empty_rent_expenses,
+    SelfEmployed.transitionAdjustment]
   grind
 
 @[simp] theorem giftDeduction_zero {b : Rat} (hb : 0 ≤ b) : giftDeduction b 0 = 0 := by
@@ -274,17 +275,28 @@ a kazda dalsi koruna prijmu jde cela do dilciho zakladu dane. -/
 theorem trade_cap (x : Int) (h : 2000000 ≤ x) :
     partial7 { selfEmployed := { trade := x } } = (x : Rat) - 1200000 := by
   simp only [partial7, SelfEmployed.income, SelfEmployed.expenses, SelfEmployed.flatExpenses,
+    SelfEmployed.transitionAdjustment,
     percent, flatCraftPct, flatTradePct, flatBizRentPct, flatOtherPct, flatCraftCap,
     flatTradeCap, flatBizRentCap, flatOtherCap]
   have hx : (2000000 : Rat) ≤ (x : Rat) := Rat.intCast_le_intCast.mpr h
   grind
 
-/-- § 7 odst. 3 a 7: porovnani dilcich zakladu tehoz podnikatele v obou rezimech. -/
-theorem partial7_flat_le_actual_iff (s : SelfEmployed) :
+/-- § 7 odst. 3 a 7: porovnani dilcich zakladu tehoz podnikatele v obou rezimech v roce bez upravy
+podle § 23 odst. 8. -/
+theorem partial7_flat_le_actual_iff (s : SelfEmployed) (h : s.transition = none) :
     partial7 { selfEmployed := { s with mode := .flat } } ≤
     partial7 { selfEmployed := { s with mode := .actual } } ↔ s.actualExpenses ≤ s.flatExpenses := by
-  simp only [partial7, SelfEmployed.income, SelfEmployed.expenses, SelfEmployed.flatExpenses]
+  simp only [partial7, SelfEmployed.income, SelfEmployed.expenses, SelfEmployed.flatExpenses,
+    SelfEmployed.transitionAdjustment, h]
   grind
+
+/-- § 23 odst. 8 pism. b) bod 2: pohledavky 200 000 Kc a dluhy 50 000 Kc zvysi zaklad roku pred zmenou
+o 150 000 Kc. Pri vydajich procentem z prijmu se zaklad upravi jen o pohledavky (bod 3). -/
+theorem transition_example :
+    partial7 { selfEmployed := { trade := 1000000, mode := .actual, actualExpenses := 600000,
+                                 transition := some { receivables := 200000, debts := 50000 } } } = 550000 ∧
+    partial7 { selfEmployed := { trade := 1000000, transition := some { receivables := 200000 } } } = 600000 := by
+  decide +kernel
 
 /-! ## § 10 a § 4 — osvobozeni "do limitu" je vse, nebo nic -/
 

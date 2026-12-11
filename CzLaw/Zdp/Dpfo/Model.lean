@@ -29,6 +29,17 @@ inductive ExpenseMode where
   | flat
   deriving Repr, DecidableEq
 
+/-- § 23 odst. 8 pism. b) bod 2 a 3: stavy ke konci zdanovaciho obdobi, po kterem poplatnik zmeni zpusob
+uplatnovani vydaju nebo prejde do obdobi s dani rovnou pausalni dani. -/
+structure Transition where
+  /-- Pohledavky, ktere by pri uhrade byly zdanitelnym prijmem. -/
+  receivables : Int := 0
+  /-- Dluhy, ktere by pri uhrade byly danovym vydajem, bez prijatych a zaplacenych zaloh. -/
+  debts : Int := 0
+  /-- Cena nespotrebovanych zasob. -/
+  stock : Int := 0
+  deriving Repr
+
 /-- Prijmy ze samostatne cinnosti § 7, rozdelene podle pism. § 7 odst. 7. -/
 structure SelfEmployed where
   /-- pism. a): zemedelska vyroba a remeslna zivnost (80 %). -/
@@ -45,6 +56,8 @@ structure SelfEmployed where
   /-- § 13: vlastni pausalni vydaje pred rozdelenim a pridelena zmena vydaju. -/
   originalFlatExpenses : Option Rat := none
   sharedExpenses : Rat := 0
+  /-- § 23 odst. 8: stavy pro upravu zakladu pred zmenou zpusobu uplatnovani vydaju. -/
+  transition : Option Transition := none
   deriving Repr
 
 /-- Jedna zapujcka, splaceny cenny papir nebo zdanitelne zahranicni plneni podle § 8 odst. 2, 5 a 6. -/
@@ -235,10 +248,22 @@ def SelfEmployed.expenses (s : SelfEmployed) : Rat :=
     | .actual => s.actualExpenses
   own + s.sharedExpenses
 
+/-- § 23 odst. 8 pism. b) bod 2 a 3: uprava rozdilu mezi prijmy a vydaji za obdobi pred zmenou. Pri danove
+evidenci o pohledavky, dluhy a nespotrebovane zasoby, pri vydajich procentem z prijmu jen o pohledavky. -/
+-- MODEL: [transition.direction] pohledavky a zasoby zaklad zvysuji, dluhy ho snizuji. Zakon rika jen, ze se
+-- rozdil o tyto hodnoty upravi. Stavy prebirame ze vstupu, rezervy, financni leasing, ucetnictvi (bod 1) a najem
+-- podle § 9 nepocitame. Uhradu techto pohledavek v dalsim roce uz poplatnik do prijmu nezahrne (§ 23 odst. 4 pism. d).
+def SelfEmployed.transitionAdjustment (s : SelfEmployed) : Int :=
+  match s.transition, s.mode with
+  | none, _ => 0
+  | some t, .actual => t.receivables - t.debts + t.stock
+  | some t, .flat => t.receivables
+
 /-- § 7: dilci zaklad dane; muze byt zaporny (ztrata, § 5 odst. 3). -/
 -- MODEL: [actual-expenses.eligible] skutecne vydaje jsou jiz danove uznatelne podle § 23 az 33.
--- Upravy pri zmene zpusobu vydaju mezi roky (§ 23 odst. 8) patri mimo tento vypocet.
-def partial7 (t : Taxpayer) : Rat := t.selfEmployed.income - t.selfEmployed.expenses
+-- Bez zadanych stavu podle § 23 odst. 8 predpokladame, ze po tomto roce zpusob uplatnovani vydaju zustava.
+def partial7 (t : Taxpayer) : Rat :=
+  t.selfEmployed.income - t.selfEmployed.expenses + t.selfEmployed.transitionAdjustment
 
 /-- § 8 odst. 2, 4 az 6: dilci zaklad z kapitaloveho majetku v obecnem zakladu dane. -/
 -- MODEL: [capital.net] vstup je po osvobozeni a bez konecne srazky (§ 8 odst. 3). Kazdou zapujcku zadavame
@@ -516,6 +541,7 @@ attribute [law_rule]
   Transfers.gain assessedTax bonusIncome childAmount childBenefit compute credits35ba exemptUpTo
   giftDeduction mortgageCap otherTaxableIncome partial10 reducedBase spouseCredit tax16 taxBase unusedLoss
 
+attribute [law_rule] Transition SelfEmployed.transitionAdjustment
 attribute [law_rule] Capital.redemptionIncome Capital.income partial6 partial7 partial8 partial9 deductions Deductions.gifts taxableIncome Result.taxComputed
   Result.taxDue Transfers.withinLimit SelfEmployed.income childrenBenefit
 

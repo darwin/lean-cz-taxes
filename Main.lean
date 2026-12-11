@@ -290,7 +290,7 @@ def parseGifts (x : InputObj) : Except String (List ReceivedGift) := do
              occasional := ← flag a "prilezitostny", exemption }
 
 def parseTaxpayer (p : Params) (j : InputObj) : Except String Taxpayer := do
-  let o ← j.object "osvc" ["remeslo", "zivnost", "najemObchodni", "jine", "vydaje", "skutecneVydaje"]
+  let o ← j.object "osvc" ["remeslo", "zivnost", "najemObchodni", "jine", "vydaje", "skutecneVydaje", "prechod"]
   let rj ← j.object "najem" ["prijmy", "vydaje", "skutecneVydaje"]
   let x ← j.object "ostatni" ["cpPrijmy", "cpNaklady", "cpUhrn", "kryptoPrijmy", "kryptoNaklady", "kryptoUhrn",
     "cpBezTestu", "cpNakladyBezTestu", "kryptoBezTestu", "kryptoNakladyBezTestu",
@@ -300,6 +300,12 @@ def parseTaxpayer (p : Params) (j : InputObj) : Except String Taxpayer := do
   let (securities, crypto) := holdingTransfers p (← parseTransfers p x "cp") (← parseTransfers p x "krypto")
   let interest ← parseInterest d
   let (mode, actualExpenses) ← expenses o
+  let transition ← if (o.fields.get? "prechod").isNone then pure none else do
+    let a ← o.object "prechod" ["pohledavky", "dluhy", "zasoby"]
+    let t : Transition := { receivables := ← num a "pohledavky", debts := ← num a "dluhy", stock := ← num a "zasoby" }
+    if mode == .flat && (t.debts != 0 || t.stock != 0) then
+      throw s!"{a.path}: pri vydajich procentem z prijmu se zaklad upravuje jen o pohledavky (§ 23 odst. 8 pism. b) bod 3)"
+    pure (some t)
   let (rentMode, rentExpenses) ← expenses rj
   pure {
     withheld := ← flag j "vybranoSrazkou"
@@ -311,7 +317,7 @@ def parseTaxpayer (p : Params) (j : InputObj) : Except String Taxpayer := do
       trade := (← num o "zivnost")
       bizRent := (← num o "najemObchodni")
       other := (← num o "jine")
-      mode, actualExpenses }
+      mode, actualExpenses, transition }
     rent := { income := (← num rj "prijmy"), mode := rentMode, actualExpenses := rentExpenses }
     other := {
       securities, crypto
@@ -715,6 +721,8 @@ def Variant.assess (v : Variant) (p : Params) : Except String Assessment := do
     let flat := Zdp.PausalniRezim.compute p f.chosen f.months
       { v.forIncomeTests with employment := v.taxpayer.employment + agreementWages v.agreements false p } f.notified
     if flat.amounts.isSome && v.premiums.choices != {} then throw "duchodove volby jsou urceny pro bezny rezim"
+    if flat.amounts.isSome && v.taxpayer.selfEmployed.transition.isSome then
+      throw "osvc.prechod patri do roku pred zmenou, ne do roku s dani rovnou pausalni dani"
     if flat.amounts.isSome then return { variant := v, flat := some flat }
     -- MODEL: [failed-default.main] bez udaju pro prehled predpokladame hlavni cinnost v mesicich rezimu a zadne vyloucene mesice.
     let (year, pension) ← assessPension (v.premiums.pension.getD (.single .main { worked := f.months }))
@@ -862,6 +870,7 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
   let showObzp := vs.any (·.variant.obzp.isSome)
   let showSeparate := vs.any (·.variant.separateIncome > 0)
   let showAdvances := vs.any fun r => r.advances.any (!·.2.isEmpty)
+  let showTransition := vs.any (·.variant.taxpayer.selfEmployed.transition.isSome)
   let showFlow := vs.any (·.variant.flow.isSome)
   let showHealthSchedule := vs.any (·.variant.premiums.healthSchedule.isSome)
   let showHealth := vs.any (·.health.isSome)
@@ -880,7 +889,7 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
     let cost ← (← r.flat).costIfPaidInFull f.chosen
     return flow.receipts - flow.payments - cost - (r.variant.obzp.getD []).sum
   let showPaidCash := vs.any fun r => (paidCash r).isSome
-  let labels := ["Varianta"] ++ rows.map Prod.fst ++ ["doplatek/preplatek DPFO (r. 91)", "podat priznani § 38g"] ++ (if showSeparate then ["samostatny zaklad § 16a", "dan ze samostatneho zakladu § 16a"] else []) ++ (if showAdvances then advanceLabels else []) ++ lossLabels ++ wageLabels ++ agreementLabels
+  let labels := ["Varianta"] ++ rows.map Prod.fst ++ ["doplatek/preplatek DPFO (r. 91)", "podat priznani § 38g"] ++ (if showSeparate then ["samostatny zaklad § 16a", "dan ze samostatneho zakladu § 16a"] else []) ++ (if showAdvances then advanceLabels else []) ++ (if showTransition then ["uprava zakladu § 23/8"] else []) ++ lossLabels ++ wageLabels ++ agreementLabels
     ++ (if months.isEmpty then [] else ["mzdy: uhrn zaloh", "mzdy: uhrn bonusu", "mzdy: socialni zamestnance",
       "mzdy: zdravotni zamestnance", "mzdy: uhrn cistych mezd", "mzdy: pojistne zamestnavatele", "mzdy: naklad zamestnavatele"])
     ++ (if showHealth then healthMonthsLabel :: healthRows.map Prod.fst else [])
@@ -980,7 +989,9 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
         ((v.insurance.mapM netWage).map fun nets => fmt nets.sum).getD "-",
         fmt (v.insurance.map (·.company)).sum, fmt (v.insurance.map (·.cost)).sum]
     let cells := [s!"{i + 1}. {v.name}"] ++ values ++ [(r.taxBalance.map fmt).getD "-", filingLabel p r] ++ (if showSeparate then
-      (if r.tax.isSome then [fmt v.separateIncome, fmt (separateTax v.separateIncome)] else ["-", "-"]) else []) ++ (if showAdvances then advanceCells r else []) ++ lossCells ++ wageCells ++ agreementCells ++ wageTotals ++ health ++ schedule ++ pension ++ discount ++ exemption ++ choices ++ pensionSchedule ++ obzp ++ flat ++ balances ++ flow ++ net
+      (if r.tax.isSome then [fmt v.separateIncome, fmt (separateTax v.separateIncome)] else ["-", "-"]) else []) ++ (if showAdvances then advanceCells r else [])
+      ++ (if showTransition then [if r.tax.isSome && v.taxpayer.selfEmployed.transition.isSome
+        then fmt v.taxpayer.selfEmployed.transitionAdjustment else "-"] else []) ++ lossCells ++ wageCells ++ agreementCells ++ wageTotals ++ health ++ schedule ++ pension ++ discount ++ exemption ++ choices ++ pensionSchedule ++ obzp ++ flat ++ balances ++ flow ++ net
       ++ (if showPaidCash then [((paidCash r).map fmt).getD "-"] else [])
     columns := columns.push cells
   return (labels, columns.toList)
@@ -1117,6 +1128,7 @@ def Assessment.groups (r : Assessment) (p : Params) : List String := Id.run do
     ("failed-flat", v.flat.isSome && ordinary), ("failed-default", v.flat.isSome && ordinary && v.premiums.pension.isNone),
     ("balances", r.balances.isSome), ("health", r.health.isSome), ("health-schedule", v.premiums.healthSchedule.isSome),
     ("pension-schedule", v.premiums.pensionSchedule.isSome),
+    ("transition", ordinary && t.selfEmployed.transition.isSome),
     ("employee-insurance", !v.insurance.isEmpty), ("salary", !v.insurance.isEmpty),
     ("pension-choices", r.pension.isSome && v.premiums.choices != {}),
     ("pension", r.pension.isSome), ("secondary", secondary), ("mixed", r.pension.any (·.2.mixed.isSome)),

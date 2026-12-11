@@ -117,10 +117,10 @@ theorem premium_per_thousand (p : Params) (m : Nat) {b b' : Rat} (h : b ≤ b') 
 
 /-- Zpusob vydaju, ktery da nizsi dilci zaklad § 7, neda vyssi pojistne. -/
 theorem premium_flat_le_actual (p : Params) (m : Nat) (s : SelfEmployed)
-    (h : s.actualExpenses ≤ s.flatExpenses) :
+    (h : s.actualExpenses ≤ s.flatExpenses) (unchanged : s.transition = none) :
     premium p m { selfEmployed := { s with mode := .flat } } ≤
     premium p m { selfEmployed := { s with mode := .actual } } :=
-  premiumFor_mono p m ((partial7_flat_le_actual_iff s).mpr h)
+  premiumFor_mono p m ((partial7_flat_le_actual_iff s unchanged).mpr h)
 
 /-! ## Bez minima -/
 

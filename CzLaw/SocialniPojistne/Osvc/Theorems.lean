@@ -241,10 +241,10 @@ theorem settlement_without_participation {p : Params} {a : Activity} {m : Nat} {
 
 /-- Zpusob vydaju, ktery da nizsi dilci zaklad § 7, neda vyssi pojistne. -/
 theorem premium_flat_le_actual (p : Params) (a : Activity) (m : Nat) (s : SelfEmployed)
-    (h : s.actualExpenses ≤ s.flatExpenses) (d : Nat := m) :
+    (h : s.actualExpenses ≤ s.flatExpenses) (unchanged : s.transition = none) (d : Nat := m) :
     premium p a m { selfEmployed := { s with mode := .flat } } d ≤
     premium p a m { selfEmployed := { s with mode := .actual } } d :=
-  premiumFor_mono p a m ((partial7_flat_le_actual_iff s).mpr h) d
+  premiumFor_mono p a m ((partial7_flat_le_actual_iff s unchanged).mpr h) d
 
 /-! ## Rok 2026: ucast pri vedlejsi cinnosti -/
 

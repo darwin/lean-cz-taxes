@@ -970,6 +970,38 @@ class CommandLineTests(unittest.TestCase):
                            "pojistne": {"zdravotniZalohy": dict(schedule, zamestnaniSMinimem=[])}})
         self.assertEqual(rows["zdravotni: mesicu s minimem § 3a"], ["6", "12"])
 
+    def test_transition_between_expense_methods(self):
+        """§ 23 odst. 8 pism. b): uprava zakladu roku pred zmenou zpusobu uplatnovani vydaju."""
+        premiums = {"zdravotniMinimumMesicu": 12, "duchodoveHlavniMesicu": 12}
+        year = {"osvc": {"zivnost": 1000000, "vydaje": "skutecne", "skutecneVydaje": 600000}, "pojistne": premiums}
+        changed = {"zaklad": "varianta 1", "osvc": {"prechod": {"pohledavky": 200000, "dluhy": 50000}}}
+        stock = {"zaklad": "varianta 1", "osvc": {"prechod": {"zasoby": 30000}}}
+        flat = {"osvc": {"zivnost": 1000000, "prechod": {"pohledavky": 200000}}, "pojistne": premiums}
+        rows = self.table(year, changed, stock, flat, year=2025)
+        self.assertEqual(rows["dilci zaklad § 7"], ["400 000", "550 000", "430 000", "600 000"])
+        self.assertEqual(rows["uprava zakladu § 23/8"], ["-", "150 000", "30 000", "200 000"])
+        # Uprava se propise do dane i do pojistneho z dilciho zakladu § 7. Zdravotni pojistne zustava na minimu.
+        self.assertEqual(rows["rocni dan minus narok na bonus"][:2], ["29 160", "51 660"])
+        self.assertEqual(rows["duchodove: pojistne OSVC § 7/1"][:2], ["64 240", "88 330"])
+        self.assertEqual(rows["zdravotni: pojistne OSVC § 2"][:2], ["37 712", "37 712"])
+        self.assertEqual(rows["rozdil odvodu proti zakladu"][:2], ["-", "46 590"])
+        # Bez zadanych stavu se vysledek ani tabulka nemeni.
+        self.assertNotIn("uprava zakladu § 23/8", self.table(year, year=2025))
+        self.input.write_text(json.dumps({"rok": 2025, "varianty": [year, changed]}), encoding="utf-8")
+        data = json.loads(subprocess.check_output([DPFO, "--json", self.input], text=True, encoding="utf-8"))
+        plain, adjusted = data["varianty"]
+        self.assertIn("transition.direction", adjusted["vyklady"])
+        self.assertNotIn("transition.direction", plain["vyklady"])
+        self.assertIn("actual-expenses.eligible", plain["vyklady"])
+        quotes = data["pravidla"]["CzLaw.Zdp.Dpfo.SelfEmployed.transitionAdjustment"]
+        self.assertTrue(any("§ 23 odst. 8 písm. b bod 2" in q["ustanoveni"] for q in quotes))
+        for variant, message in (
+                ({"osvc": {"zivnost": 1, "prechod": {"dluhy": 1}}}, "pri vydajich procentem z prijmu se zaklad upravuje jen o pohledavky"),
+                ({"osvc": {"zivnost": 1, "prechod": {"rezervy": 1}}}, "$.varianty[0].osvc.prechod.rezervy: neznamy klic"),
+                ({"osvc": {"zivnost": 800000, "prechod": {"pohledavky": 1}}, "pausalniRezim": {"pasmo": 1}},
+                 "osvc.prechod patri do roku pred zmenou")):
+            self.assert_error(self.calculate({"varianty": [variant]}), 1, message)
+
     def test_obzp(self):
         def variant(state, employee=None):
             return {"najem": {"prijmy": 300000}, "obzp": {"trvalyPobyt": True,
