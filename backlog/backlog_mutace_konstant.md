@@ -1,0 +1,6 @@
+# [backlog_mutace_konstant] Které částky ze zákona hlídají vnější data
+
+- Kontrola citací ověřuje 108 číselných hodnot proti textu zákona. Chybu, která je v souladu s citací, ale ve výpočtu se použije špatně, odhalí jen vnější případ. Dnes nevíme, kterou hodnotu některý případ skutečně hlídá. Přehled pokrytí podle dotčených deklarací to přeceňuje: variantu může pravidlo použít, aniž by se chyba projevila v porovnaném řádku.
+- Nástroj postupně změní každou číselnou konstantu o nejmenší krok (korunu, procentní bod, jeden násobek) a přepočte jen vnější případy: záznamy formulářů, úřední a řešené příklady. Upravený výpočet sestaví v dočasném prostředí Leanu stejně jako `tools/proposals.py`. Výstupem je pro každou hodnotu a rok seznam případů, které změnu zachytily, nebo označení, že ji nezachytil žádný.
+- Zpětná zkouška: změnu sazby 15 % musí zachytit záznamy EPO, změnu rozhodné částky 111 736 Kč tabulka ČSSZ. Nezachycené hodnoty tvoří seznam případů, které má smysl doplnit, a jejich počet se uvádí v `doc/overeni.md`. Nástroj běží samostatně, ne v `just check`.
+- Zdroj položky je návrh Claude Fable 5.2 z 11. 12. 2026. Navazuje na `backlog_zaznamy_vnejsich_pripadu`. Odhad pracnosti je střední. [Přepočet s upravenými parametry](../tools/Proposal.lean) · [Dopad sněmovního tisku](../doc/aviza.md)
