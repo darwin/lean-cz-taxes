@@ -1,0 +1,35 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "Koordinační výbor GFŘ a KDP, zápis z 29. 4. 2026, příspěvek 625/30.04.25 k osvobození příjmů z úplatného převodu kryptoaktiv",
+    "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-prispevky-kv-kdp/Zapis_KV_KDP_04_26.pdf#page=40"
+  },
+  "radky": {
+    "leden": {"nazev": "Příjem z převodu kryptoaktiva v lednu 2025"},
+    "duben": {"nazev": "Příjem z převodu kryptoaktiva v dubnu 2025"},
+    "zdanitelny": {"nazev": "Zdanitelný příjem podle § 10 před uplatněním výdajů", "model": "dilci zaklad § 10"}
+  },
+  "priklady": [
+    {
+      "nazev": "Příklad č. 1: v lednu 50 tis. Kč, v dubnu 30 tis. Kč",
+      "popis": "Do limitu 100 000 Kč se počítá jen dubnový příjem po účinnosti novely, ten je osvobozen. Lednový příjem je zdanitelný. Zápis uvádí jen měsíc převodu, den ve vstupu je zvolený. Výdaje příklad nečíslí, vstup je má nulové.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"ostatni": {"kryptoPrevody": [{"prevod": "2025-01-20", "prijmy": 50000, "naklady": 0, "casovyTest": false}, {"prevod": "2025-04-04", "prijmy": 30000, "naklady": 0, "casovyTest": false}]}},
+      "zadano": {"leden": 50000, "duben": 30000},
+      "hodnoty": {"leden": 50000, "duben": 30000, "zdanitelny": 50000}
+    },
+    {
+      "nazev": "Příklad č. 2: v lednu 50 tis. Kč, v dubnu 80 tis. Kč",
+      "popis": "Dubnový příjem je osvobozen, i když příjmy za celý rok přesáhly 100 000 Kč. Lednový příjem je zdanitelný. Zápis uvádí jen měsíc převodu, den ve vstupu je zvolený. Výdaje příklad nečíslí, vstup je má nulové.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-prispevky-kv-kdp/Zapis_KV_KDP_04_26.pdf#page=41",
+      "varianta": {"ostatni": {"kryptoPrevody": [{"prevod": "2025-01-20", "prijmy": 50000, "naklady": 0, "casovyTest": false}, {"prevod": "2025-04-04", "prijmy": 80000, "naklady": 0, "casovyTest": false}]}},
+      "zadano": {"leden": 50000, "duben": 80000},
+      "hodnoty": {"leden": 50000, "duben": 80000, "zdanitelny": 50000}
+    }
+  ]
+}

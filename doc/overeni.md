@@ -12,51 +12,93 @@ Příkaz `just check` ověří každý úryvek z modulů `Quotes.lean` proti př
 
 Jak se znění vybírají pro jednotlivá období, popisuje [Zdroj dat](vyvoj.md#zdroj-dat).
 
-## Porovnání s formuláři
+## Vnější případy
 
-Syntetické případy v [`examples/formulare/`](../examples/formulare/) obsahují řádky, které dopočítaly elektronické přiznání EPO a přehled pro ČSSZ. `just check` je porovná s výpočtem modelu řádek po řádku a každý rozdíl musí mít zapsaný důvod.
+Vnější případ je syntetický vstup s hodnotami, které pro něj ukázal zdroj mimo tento repozitář. `just check` každý případ spočítá modelem a porovná řádek po řádku. Rozdíl musí mít zapsaný důvod, jinak kontrola neprojde. Neprojde ani tehdy, když zapsaná odchylka přestala platit.
 
-`just check` spustí každý případ přes `dpfo` s rokem uvedeným v záznamu. [Záznamy za období 2025](#testovací-data-pro-období-2025)
+| Druh zdroje | Co se zaznamenává | Adresář |
+| --- | --- | --- |
+| formulář (`formular`) | řádky, které elektronický formulář úřadu pro zadaný vstup zobrazil | [`examples/formulare/`](../examples/formulare/) |
+| úřední příklad (`uredni-priklad`) | částky a dny, které úřad uvádí v informaci, tabulce nebo odpovědi | [`examples/priklady/`](../examples/priklady/) |
+| zkouška (`zkouska`) | zadání a klíč řešení zveřejněné zkoušky | [`examples/priklady/`](../examples/priklady/) |
+| výuka (`vyuka`) | řešený příklad z výukových podkladů | [`examples/priklady/`](../examples/priklady/) |
+| nezávislý model (`nezavisly-model`) | výsledky jiného programu pro stejný vstup | [`examples/priklady/`](../examples/priklady/) |
 
 ### Formát záznamu
 
+Jeden soubor JSON popisuje jeden zdroj a jeho případy.
+
 | Pole | Význam |
 | --- | --- |
-| `formular` | Název formuláře, označení a verze jeho struktury a adresa. |
-| `radky` | Řádky formuláře podle čísla. `model` je název řádku tabulky `dpfo`, se kterým se hodnota porovnává. Řádky bez něj se jen uchovávají. |
-| `priklady[].varianta` | Syntetický vstup ve [formátu variant](vstup.md). |
-| `priklady[].obdobi`, `overeno` | Zdaňovací období nastavené ve formuláři a den, kdy byl formulář vyplněn. |
-| `priklady[].obdobiModelu`, `srovnatelnost` | Rok, za který počítá model. Liší-li se od období formuláře, `srovnatelnost` uvádí, proč lze příklad přesto porovnat. |
-| `priklady[].zadano` | Řádky zapsané do prázdného formuláře. |
-| `priklady[].hodnoty` | Všechny odečtené řádky. Kromě zadaných je dopočítal formulář. |
-| `priklady[].odchylky` | Hodnoty modelu na řádcích, kde se od formuláře liší (`model`), a důvod rozdílu (`duvod`). |
+| `zdroj` | Druh zdroje (`druh`), název (`nazev`) a adresa včetně strany (`url`). Formulář uvádí navíc označení a verzi struktury (`struktura`). |
+| `prikaz` | Příkaz, kterým se případy počítají: `dpfo` (výchozí), `sro`, `dph`, `terminy` nebo `pausalni-zaloha`. |
+| `radky` | Řádky zdroje podle čísla nebo krátkého klíče. `model` říká, s čím se hodnota porovnává. Řádky bez něj se jen uchovávají. |
+| `priklady[].varianta` | Syntetický vstup ročního výpočtu ve [formátu variant](vstup.md). Volitelný `odhad` doplní předpoklad pro rok bez vyhlášených parametrů. |
+| `priklady[].vstup` | Vstup ostatních příkazů. U `pausalni-zaloha` má pole `rok`, `pasmo` a volitelně `eetOff`. |
+| `priklady[].obdobi`, `overeno` | Období, ke kterému zdroj hodnoty uvádí, a den, kdy jsme je ve zdroji ověřili. |
+| `priklady[].obdobiModelu`, `srovnatelnost` | Rok, za který počítá model. Liší-li se od období zdroje, `srovnatelnost` uvádí, proč lze případ přesto porovnat. |
+| `priklady[].url` | Adresa případu, pokud se liší od adresy zdroje. |
+| `priklady[].zadano` | Hodnoty, které do zdroje vstoupily: řádky zapsané do prázdného formuláře nebo zadání příkladu. U formuláře povinné. |
+| `priklady[].hodnoty` | Všechny odečtené hodnoty. Kromě zadaných je dopočítal zdroj. |
+| `priklady[].odchylky` | Hodnoty modelu na řádcích, kde se od zdroje liší (`model`), a důvod rozdílu (`duvod`). |
+| `mimoModel` | Části zdroje, které model nepočítá, s názvem a důvodem. |
 
-Kontrola neprojde, pokud se porovnávaný řádek liší bez zapsané odchylky nebo pokud zapsaná odchylka už neplatí.
-První dva příklady zachycují dar nad 30% stropem při mzdě 300 142 Kč. Formulář strop nepočítá a řádek 46 přijme
-v celých Kč tak, jak ho poplatník zapíše. S 90 043 Kč vyjde daň stejně jako v modelu, s 90 042 Kč o 15 Kč vyšší
-([otázka 9](otazky.md#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2)).
+Selektor `model` je u ročního výpočtu název řádku tabulky `dpfo`, nebo objekt se seznamy `plus` a `minus` pro součet a rozdíl řádků. U příkazů `sro` a `terminy` je to cesta ve výstupním JSON, například `priznani.den` nebo `zdravotniZalohy[0].den`. U příkazů `dph` a `pausalni-zaloha` je to název řádku textového výstupu před dvojtečkou. Každý případ musí porovnat aspoň jednu hodnotu, kterou zdroj dopočítal.
+
+### Přehled a pokrytí
+
+Přehled sestavuje `tools/external_cases.py` ze záznamů a `just check` ověří, že tabulky níže záznamům odpovídají. Po přidání nebo odebrání případu je obnoví `python3 -BEs tools/external_cases.py --write-doc`.
+
+<!-- vnejsi-pripady:zacatek -->
+
+| Druh zdroje | Zdrojů | Případů | Porovnaných hodnot | Z toho dopočítal zdroj | Odchylek s důvodem | Částí mimo model |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| formulář | 3 | 8 | 45 | 38 | 7 | 0 |
+| úřední příklad | 4 | 51 | 150 | 114 | 0 | 2 |
+| zkouška | 1 | 1 | 4 | 3 | 0 | 0 |
+| výuka | 1 | 2 | 9 | 9 | 1 | 0 |
+| **celkem** | **9** | **62** | **208** | **164** | **8** | **2** |
+
+Z 302 deklarací s oporou pravidla se varianty vnějších případů dotknou 161. Z 114 druhů řádků tabulky porovnávají případy 26.
+
+| Zdroj | Druh | Příkaz | Případů | Hodnot | Odchylek | Záznam |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| [Přehled o příjmech a výdajích OSVČ za rok 2025, ePortál ČSSZ](https://eportal.cssz.gov.cz/tiskopis-osvc-2025) | formulář | `dpfo` | 5 | 20 | 0 | [cssz-osvc.json](../examples/formulare/cssz-osvc.json) |
+| [Přiznání k dani z příjmů fyzických osob, elektronický formulář „Daň z příjmů fyzických osob - od roku 2024 včetně“ na portálu MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_DP7) | formulář | `dpfo` | 1 | 9 | 1 | [dpfdp7-pausal.json](../examples/formulare/dpfdp7-pausal.json) |
+| [Přiznání k dani z příjmů fyzických osob, elektronický formulář „Daň z příjmů fyzických osob - od roku 2024 včetně“ na portálu MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_DP7) | formulář | `dpfo` | 2 | 16 | 6 | [dpfdp7.json](../examples/formulare/dpfdp7.json) |
+| [ACCA, zkouška TX-CZE, prosinec 2025, zpráva zkoušejícího, příklad 2](https://www.accaglobal.com/content/dam/acca/global/PDF-students/acca/f6/examreports/tx_cze_examiner_report_d25.pdf#page=4) | zkouška | `dpfo` | 1 | 4 | 0 | [acca-tx-cze-2025-12.json](../examples/priklady/acca-tx-cze-2025-12.json) |
+| [ČSSZ, rozhodné částky pro účast OSVČ na důchodovém pojištění při vedlejší činnosti v roce 2025](https://www.cssz.gov.cz/documents/20143/3201321/OSVC25%2BRozhodn%C3%A9%2B%C4%8D%C3%A1stky.pdf/7cc1a387-fad8-bec3-520e-8a4a788f61ac) | úřední příklad | `dpfo` | 36 | 108 | 0 | [cssz-rozhodne-castky-2025.json](../examples/priklady/cssz-rozhodne-castky-2025.json) |
+| [Generální finanční ředitelství, informace ke změnám v plátcovství DPH od 1. 1. 2025 (č. j. 11977/25/7100-30118-203500)](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/11977_25_Informace_ke_zmenam_v_platcovstv2025.pdf#page=3) | úřední příklad | `dph` | 4 | 4 | 0 | [fs-dph-platcovstvi-2025.json](../examples/priklady/fs-dph-platcovstvi-2025.json) |
+| [Finanční správa, informace k institutu paušální daně pro rok 2025, 2026 a 2027, měsíční zálohy podle pásma](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/informace-k-institutu-pausalni-dane-pro-rok) | úřední příklad | `pausalni-zaloha` | 9 | 36 | 0 | [fs-pausalni-zalohy.json](../examples/priklady/fs-pausalni-zalohy.json) |
+| [Koordinační výbor GFŘ a KDP, zápis z 29. 4. 2026, příspěvek 625/30.04.25 k osvobození příjmů z úplatného převodu kryptoaktiv](https://financnisprava.gov.cz/assets/cs/prilohy/d-prispevky-kv-kdp/Zapis_KV_KDP_04_26.pdf#page=40) | úřední příklad | `dpfo` | 2 | 2 | 0 | [kv-kdp-2026-04-kryptoaktiva.json](../examples/priklady/kv-kdp-2026-04-kryptoaktiva.json) |
+| [Veterinární univerzita Brno, cvičení k sociálnímu a zdravotnímu pojištění 2026, řešený příklad OSVČ](https://cit.vfu.cz/ekonomika/cviceni/4%20SOCA%20ZDRA%202026%20_studenti%20s%20vysledky.pdf#page=41) | výuka | `dpfo` | 2 | 9 | 1 | [vetuni-pojistne-osvc-2025.json](../examples/priklady/vetuni-pojistne-osvc-2025.json) |
+
+<!-- vnejsi-pripady:konec -->
+
+`just check` vypíše také seznam deklarací s oporou pravidla, kterých se žádný případ nedotkl, a druhů řádků tabulky, které žádný případ neporovnává. Dotčené deklarace se berou z [dokladu varianty](vstup.md#doklad-v-json), u ostatních příkazů ze seznamu v nástroji a z deklarací lhůt ve výstupu `terminy`. Doklad uvádí pravidla celé větve výpočtu. Deklarace je tedy „dotčená“, i když by se její chyba v porovnaném řádku neprojevila. Řádky s měsícem, plátcem, rokem ztráty nebo pořadím nemovité věci tvoří jeden druh.
+
+První dva případy přiznání zachycují dar nad 30% stropem při mzdě 300 142 Kč. Formulář strop nepočítá a řádek 46 přijme v celých Kč tak, jak ho poplatník zapíše. S 90 043 Kč vyjde daň stejně jako v modelu, s 90 042 Kč o 15 Kč vyšší ([otázka 9](otazky.md#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2)).
 
 ## Testovací data pro období 2025
 
 Pro kontrolu na korunu používáme řádky českých formulářů, řešené příklady a zveřejněné hranice účasti na pojištění. OECD poskytuje 804 mzdových scénářů s očekávanou daní pro čtyři typy domácností. Rozhodující je rok příjmů. Například publikace *Taxing Wages 2026* uvádí české výpočty za rok 2025. [Česká kapitola OECD](https://www.oecd.org/en/publications/taxing-wages-2026_3a5169ef-en/full-report/czechia_f8f85811.html)
 
-Dne 9. 12. 2026 jsme porovnali model s živými formuláři za **období 2025**. Finanční správa už vydala přiznání za rok 2026 a jeho pokyny. PDF tiskopis 25 5405 vzor 30 řádky nedopočítává. Elektronické přiznání DPFDP7 v této verzi připouští pouze roky 2024 a 2025. Nejnovější dostupný roční přehled ePortálu ČSSZ byl za rok 2025. U všech osmi záznamů dnes porovnáváme stejný rok příjmů a zachováváme hodnoty, které formulář při ověření ukázal. [Tiskopisy FS pro rok 2026](https://financnisprava.gov.cz/cs/dane/danove-tiskopisy?rok=2026), [struktura EPO](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFDP7), [přehled ČSSZ](https://eportal.cssz.gov.cz/tiskopis-osvc-2025)
+Dne 9. 12. 2026 jsme porovnali model s živými formuláři za **období 2025**. Finanční správa už vydala přiznání za rok 2026 a jeho pokyny. PDF tiskopis 25 5405 vzor 30 řádky nedopočítává. Elektronické přiznání DPFDP7 v této verzi připouští pouze roky 2024 a 2025. Nejnovější dostupný roční přehled ePortálu ČSSZ byl za rok 2025. U záznamů formulářů proto porovnáváme stejný rok příjmů a zachováváme hodnoty, které formulář při ověření ukázal. [Tiskopisy FS pro rok 2026](https://financnisprava.gov.cz/cs/dane/danove-tiskopisy?rok=2026), [struktura EPO](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFDP7), [přehled ČSSZ](https://eportal.cssz.gov.cz/tiskopis-osvc-2025)
 
 - Dvě zadání téže mzdy a daru ukazují, co způsobí posun řádku 46 o korunu. Třetí případ ověřuje i § 8 a vyúčtování paušálních záloh. Při dani 675 Kč a zaplacené daňové části 1 200 Kč ukázalo EPO na řádku 91 částku −525 Kč. [Příklady darů](../examples/formulare/dpfdp7.json), [příklad vypořádání](../examples/formulare/dpfdp7-pausal.json)
 - Pět běhů přehledu ČSSZ zachycuje celoroční hlavní i vedlejší činnost. Při základu 373 953 Kč ukázal formulář vyměřovací základ 205 675 Kč a pojistné 60 058 Kč, shodně s modelem. Další příklady zachycují obě strany hranice účasti pro každý rok. Rozhodná částka je 111 736 Kč pro rok 2025 a 117 521 Kč pro rok 2026. Při výpočtu za rok 2025 souhlasí všechny porovnávané řádky ČSSZ. [Řádky přehledu](../examples/formulare/cssz-osvc.json), [ČSSZ – povinná účast](https://www.cssz.gov.cz/duchodove-pojisteni-osvc-povinna-ucast)
 
-K testům jsme přidali řešené příklady a dvanáct zveřejněných hranic ČSSZ. Samostatně lze spustit srovnání s 804 mzdovými scénáři OECD.
+### Řešené a úřední příklady
 
-### Případy v `just check`
+Zdroje jsme znovu otevřeli 11. 12. 2026 a zapsali do [`examples/priklady/`](../examples/priklady/).
 
-| Zdroj | Vstup a očekávaný výsledek |
-| --- | --- |
-| EPO a ČSSZ | Osm syntetických běhů za rok 2025, tři přiznání a pět přehledů. Porovnáváme 45 hodnot, z toho 38 formuláře dopočítaly. Všech pět přehledů ČSSZ souhlasí. U EPO je sedm odlišných hodnot napříč třemi přiznáními. Všechny vycházejí z odpočtu daru zadaného v celých korunách. [Záznamy včetně vysvětlení](../examples/formulare/) |
-| Tabulka ČSSZ | Pro 1 až 12 měsíců vedlejší činnosti uvádí ČSSZ přesné rozhodné částky. Test použije u každé částky příjem o korunu nižší, přesně na hranici a o korunu vyšší. Za celý rok je hranicí 111 736 Kč, za jediný měsíc 9 304 Kč. [Tabulka ČSSZ pro rok 2025](https://www.cssz.gov.cz/documents/20143/3201321/OSVC25%2BRozhodn%C3%A9%2B%C4%8D%C3%A1stky.pdf/7cc1a387-fad8-bec3-520e-8a4a788f61ac) |
-| Veterinární univerzita Brno | OSVČ s příjmy 860 000 Kč a skutečnými výdaji 250 000 Kč má po základní slevě daň 60 660 Kč, zdravotní pojistné 41 175 Kč a důchodové pojistné 97 966 Kč. Při zaplacených zdravotních zálohách 31 524 Kč činí doplatek 9 651 Kč. [Řešený příklad, str. 41–42](https://cit.vfu.cz/ekonomika/cviceni/4%20SOCA%20ZDRA%202026%20_studenti%20s%20vysledky.pdf#page=42) |
-| ACCA, zkouška TX-CZE | Při roční mzdě 1 200 000 Kč, manželovi bez příjmů a prvním dítěti s průkazem ZTP/P, které v listopadu dovršilo čtyři roky, dosáhnou slevy a zvýhodnění dohromady 61 248 Kč. [Řešení příkladu 2, str. 4](https://www.accaglobal.com/content/dam/acca/global/PDF-students/acca/f6/examreports/tx_cze_examiner_report_d25.pdf#page=4) |
-| Koordinační výbor GFŘ a KDP | Lednová tržba z krypta 50 000 Kč podléhá zdanění. Dubnových 80 000 Kč může splnit hodnotový test, i když obě tržby dohromady přesáhly 100 000 Kč. Ve druhé variantě je dubnová tržba 30 000 Kč. [Zápis z 29. 4. 2026, str. 40–41](https://financnisprava.gov.cz/assets/cs/prilohy/d-prispevky-kv-kdp/Zapis_KV_KDP_04_26.pdf#page=41) |
-| Finanční správa | U paušálních záloh lze ověřit všechna tři pásma. Pro DPH jsou zveřejněna konkrétní data překročení obratu a vzniku plátcovství včetně dobrovolné volby dřívějšího dne. [Paušální režim 2025](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/informace-k-institutu-pausalni-dane-pro-rok-2025) · [Příklady registrace k DPH, str. 2–3](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/11977_25_Informace_ke_zmenam_v_platcovstv2025.pdf#page=3) |
+- **Tabulka ČSSZ.** Pro 1 až 12 měsíců vedlejší činnosti uvádí ČSSZ přesné rozhodné částky. U každé porovnáváme základ o korunu nižší, přesně na hranici a o korunu vyšší. Za celý rok je hranicí 111 736 Kč, za jediný měsíc 9 304 Kč.
+- **Veterinární univerzita Brno.** OSVČ s příjmy 860 000 Kč a skutečnými výdaji 250 000 Kč má po základní slevě daň 60 660 Kč, zdravotní pojistné 41 175 Kč a důchodové pojistné 97 966 Kč. Při zaplacených zdravotních zálohách 31 524 Kč činí doplatek 9 651 Kč. Novou zálohu na důchodové pojistné cvičení počítá jako dvanáctinu ročního pojistného, 8 164 Kč. Model ji počítá z měsíčního vyměřovacího základu a vychází 8 165 Kč.
+- **ACCA, zkouška TX-CZE z prosince 2025.** Při roční mzdě 1 200 000 Kč, manželovi bez příjmů a prvním dítěti s průkazem ZTP/P, které v listopadu dovršilo čtyři roky, dosáhnou slevy a zvýhodnění dohromady 61 248 Kč.
+- **Koordinační výbor GFŘ a KDP.** Lednový příjem z kryptoaktiv 50 000 Kč podléhá zdanění. Dubnových 80 000 Kč splní hodnotový test, i když oba příjmy dohromady přesáhly 100 000 Kč. V prvním příkladu činí dubnový příjem 30 000 Kč.
+- **Finanční správa.** Měsíční paušální zálohy všech tří pásem za roky 2025 až 2027 včetně rozpadu na daň a obě pojistná. Pro DPH jsou zveřejněny konkrétní dny překročení obratu a vzniku plátcovství včetně dobrovolné volby dřívějšího dne.
+
+Samostatně lze spustit srovnání s 804 mzdovými scénáři OECD.
 
 ### Hromadné srovnání mezd s OECD
 

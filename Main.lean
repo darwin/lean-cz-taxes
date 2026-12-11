@@ -899,20 +899,55 @@ def advanceCells (r : Assessment) : List String :=
     [fmt liability, toString advances.length, ((advances.head?.map fun a => fmt a.amount).getD "-")]
   | none => ["-", "-", "-"]
 
+def balanceLabels : List String := ["doplatek/preplatek DPFO (r. 91)", "podat priznani § 38g"]
+def separateLabels : List String := ["samostatny zaklad § 16a", "dan ze samostatneho zakladu § 16a"]
+def transitionLabels : List String := ["uprava zakladu § 23/8"]
+def propertyLabels (count : Nat) : List String :=
+  ["nemovitosti: prijem z prodeje", "nemovitosti: osvobozeny prijem", "nemovitosti: zaklad § 10"]
+    ++ (List.range count).map (fun i => s!"nemovitost {i + 1}: osvobozeno od")
+def creditLabels : List String :=
+  ["zapocet § 38f: obecny zaklad", "zapocet § 38f: samostatny zaklad", "zapocet § 38f: nezapocteno"]
+def lossLabels (year : Nat) : List String := [s!"ztrata {year}: uplatneno", s!"ztrata {year}: pro dalsi rok"]
+def wageLabels (month : Nat) : List String := [s!"mzda {month}: zaloha po slevach", s!"mzda {month}: bonus na dite",
+  s!"mzda {month}: socialni zamestnance", s!"mzda {month}: zdravotni zamestnance", s!"mzda {month}: cista mzda",
+  s!"mzda {month}: naklad zamestnavatele"]
+def agreementLabels (payer month : Nat) : List String :=
+  ["ucast", "druh dane", "srazka", "zaloha", "bonus"].map fun label => s!"DPP {payer}/{month}: {label}"
+def wageTotalLabels : List String := ["mzdy: uhrn zaloh", "mzdy: uhrn bonusu", "mzdy: socialni zamestnance",
+  "mzdy: zdravotni zamestnance", "mzdy: uhrn cistych mezd", "mzdy: pojistne zamestnavatele", "mzdy: naklad zamestnavatele"]
+/-- Dvanact zaloh, jejich soucet a vyrovnani se zaplacenymi zalohami pro zdravotni nebo duchodove pojistne. -/
+def scheduleLabels (premium : String) : List String :=
+  (List.range' 1 12).map (fun m => s!"{premium}: zaloha {m}") ++
+    [s!"{premium}: soucet povinnych zaloh", s!"{premium}: doplatek/preplatek"]
+def discountLabels : List String := ["duchodove: pred slevou", "duchodove: pomerny zaklad § 14bb", "duchodove: sleva § 14bb"]
+def startLabels : List String := ["duchodove: zprosteni zaloh za zahajeni § 14/9"]
+def choiceLabels : List String := ["duchodove: prihlaska k ucasti § 10/4", "duchodove: urceny zaklad § 5b/1",
+  "duchodove: navic proti povinnemu"]
+def obzpLabels : List String := (List.range' 1 12).map (fun m => s!"OBZP: mesic {m}") ++ ["OBZP: rok"]
+def flowLabels : List String := ["penezni tok po rocni DPFO"]
+def netLabels : List String := ["penezni tok po DPFO a pojistnem"]
+def paidCashLabels : List String := ["penezni tok pri radne uhrade stejneho pasma"]
+
+/-- Vsechny radky, ktere tabulka umi zobrazit, s jednim zastupcem za mesic, platce, rok ztraty a nemovitost.
+Slouzi prehledu, ktere radky porovnava aspon jeden vnejsi pripad. -/
+def allRowLabels (p : Params) : List String :=
+  rows.map Prod.fst ++ balanceLabels ++ separateLabels ++ advanceLabels ++ transitionLabels ++ propertyLabels 1
+    ++ creditLabels ++ lossLabels p.year ++ wageLabels 1 ++ agreementLabels 1 1 ++ wageTotalLabels
+    ++ healthMonthsLabel :: healthRows.map Prod.fst ++ scheduleLabels "zdravotni" ++ (pensionRows true).map Prod.fst
+    ++ discountLabels ++ startLabels ++ choiceLabels ++ scheduleLabels "duchodove" ++ obzpLabels
+    ++ (flatRows p).map Prod.fst ++ balanceRows.map Prod.fst ++ flowLabels ++ netLabels ++ paidCashLabels
+
 /-- Radky pojistneho a penezniho toku se zobrazi, jen kdyz je aspon jedna varianta zada.
 Varianta bez udaje ma v takovem radku pomlcku. Penezni tok po pojistnem odecita ta pojistna,
 o ktera varianta zada. Je-li dan varianty rovna pausalni dani, maji radky bezne DPFO pomlcku
 a penezni tok odecita pausalni dan a pausalni pojistna. -/
 def tableColumns (p : Params) (vs : List Assessment) : List String × List (List String) := Id.run do
   let months := (List.range' 1 12).filter fun m => vs.any fun a => a.variant.wages.any (·.month == m)
-  let wageLabels := months.flatMap fun m => [s!"mzda {m}: zaloha po slevach", s!"mzda {m}: bonus na dite",
-    s!"mzda {m}: socialni zamestnance", s!"mzda {m}: zdravotni zamestnance", s!"mzda {m}: cista mzda",
-    s!"mzda {m}: naklad zamestnavatele"]
+  let wageRows := months.flatMap wageLabels
   let lossYears := (vs.flatMap fun a => a.variant.taxpayer.priorLosses.map (·.year)).eraseDups
-  let lossLabels := lossYears.flatMap fun y => [s!"ztrata {y}: uplatneno", s!"ztrata {y}: pro dalsi rok"]
+  let lossRows := lossYears.flatMap lossLabels
   let groups := ((vs.flatMap fun a => a.variant.agreements.map fun g => (g.payer, g.month))).eraseDups
-  let agreementLabels := groups.flatMap fun (payer, month) =>
-    ["ucast", "druh dane", "srazka", "zaloha", "bonus"].map fun label => s!"DPP {payer}/{month}: {label}"
+  let agreementRows := groups.flatMap fun (payer, month) => agreementLabels payer month
   let showObzp := vs.any (·.variant.obzp.isSome)
   let showSeparate := vs.any (·.variant.separateIncome > 0)
   let showAdvances := vs.any fun r => r.advances.any (!·.2.isEmpty)
@@ -937,25 +972,20 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
     let cost ← (← r.flat).costIfPaidInFull f.chosen
     return flow.receipts - flow.payments - cost - (r.variant.obzp.getD []).sum
   let showPaidCash := vs.any fun r => (paidCash r).isSome
-  let labels := ["Varianta"] ++ rows.map Prod.fst ++ ["doplatek/preplatek DPFO (r. 91)", "podat priznani § 38g"] ++ (if showSeparate then ["samostatny zaklad § 16a", "dan ze samostatneho zakladu § 16a"] else []) ++ (if showAdvances then advanceLabels else []) ++ (if showTransition then ["uprava zakladu § 23/8"] else []) ++ (if propertyCount > 0 then ["nemovitosti: prijem z prodeje", "nemovitosti: osvobozeny prijem", "nemovitosti: zaklad § 10"] ++ (List.range propertyCount).map (fun i => s!"nemovitost {i + 1}: osvobozeno od") else []) ++ (if showCredit then ["zapocet § 38f: obecny zaklad", "zapocet § 38f: samostatny zaklad", "zapocet § 38f: nezapocteno"] else []) ++ lossLabels ++ wageLabels ++ agreementLabels
-    ++ (if months.isEmpty then [] else ["mzdy: uhrn zaloh", "mzdy: uhrn bonusu", "mzdy: socialni zamestnance",
-      "mzdy: zdravotni zamestnance", "mzdy: uhrn cistych mezd", "mzdy: pojistne zamestnavatele", "mzdy: naklad zamestnavatele"])
-    ++ (if showHealth then healthMonthsLabel :: healthRows.map Prod.fst else [])
-    ++ (if showHealthSchedule then (List.range' 1 12).map (fun m => s!"zdravotni: zaloha {m}") ++
-      ["zdravotni: soucet povinnych zaloh", "zdravotni: doplatek/preplatek"] else [])
-    ++ (if showPension then pensionFields.map Prod.fst else [])
-    ++ (if showDiscount then ["duchodove: pred slevou", "duchodove: pomerny zaklad § 14bb", "duchodove: sleva § 14bb"] else [])
-    ++ (if showStart then ["duchodove: zprosteni zaloh za zahajeni § 14/9"] else [])
-    ++ (if showChoices then ["duchodove: prihlaska k ucasti § 10/4", "duchodove: urceny zaklad § 5b/1",
-      "duchodove: navic proti povinnemu"] else [])
-    ++ (if showPensionSchedule then (List.range' 1 12).map (fun m => s!"duchodove: zaloha {m}") ++
-      ["duchodove: soucet povinnych zaloh", "duchodove: doplatek/preplatek"] else [])
-    ++ (if showObzp then (List.range' 1 12).map (fun m => s!"OBZP: mesic {m}") ++ ["OBZP: rok"] else [])
-    ++ (if showFlat then (flatRows p).map Prod.fst else [])
-    ++ (if showBalances then balanceRows.map Prod.fst else [])
-    ++ (if showFlow then ["penezni tok po rocni DPFO"] else [])
-    ++ (if showNet then ["penezni tok po DPFO a pojistnem"] else [])
-    ++ (if showPaidCash then ["penezni tok pri radne uhrade stejneho pasma"] else [])
+  let shown (condition : Bool) (labels : List String) : List String := if condition then labels else []
+  let labels := ["Varianta"] ++ rows.map Prod.fst ++ balanceLabels ++ shown showSeparate separateLabels
+    ++ shown showAdvances advanceLabels ++ shown showTransition transitionLabels
+    ++ shown (propertyCount > 0) (propertyLabels propertyCount) ++ shown showCredit creditLabels
+    ++ lossRows ++ wageRows ++ agreementRows ++ shown (!months.isEmpty) wageTotalLabels
+    ++ shown showHealth (healthMonthsLabel :: healthRows.map Prod.fst)
+    ++ shown showHealthSchedule (scheduleLabels "zdravotni")
+    ++ shown showPension (pensionFields.map Prod.fst)
+    ++ shown showDiscount discountLabels ++ shown showStart startLabels ++ shown showChoices choiceLabels
+    ++ shown showPensionSchedule (scheduleLabels "duchodove")
+    ++ shown showObzp obzpLabels
+    ++ shown showFlat ((flatRows p).map Prod.fst)
+    ++ shown showBalances (balanceRows.map Prod.fst)
+    ++ shown showFlow flowLabels ++ shown showNet netLabels ++ shown showPaidCash paidCashLabels
   let mut columns := #[]
   for (r, i) in vs.zipIdx do
     let v := r.variant
@@ -1697,6 +1727,9 @@ def main (args : List String) : IO UInt32 := do
       ("hranice", toJson (CzLaw.Zdp.PausalniRezim.tradeCut p)),
       ("veta", toJson (toString ``CzLaw.Zdp.PausalniRezim.trade_flat_cheaper_iff))]).compress
     return 0
+  | ["radky"] =>
+    IO.println (toJson (allRowLabels p2027)).compress
+    return 0
   | ["sro", path] | ["dph", path] | ["terminy", path] =>
     match (← readJsonFile path) >>= (match args.head? with
       | some "sro" => companyBatch
@@ -1752,5 +1785,5 @@ def main (args : List String) : IO UInt32 := do
       IO.eprintln s!"chyba: {e}"
       return 1
   | _ =>
-    IO.eprintln "pouziti: lake exe dpfo [--json] <soubor.json> | sro <soubor.json> | dph <soubor.json> | terminy <soubor.json> | pausalni-zaloha <rok> <pasmo> [--eet-off <prijmy>] | hranice-zivnost <rok>"
+    IO.eprintln "pouziti: lake exe dpfo [--json] <soubor.json> | sro <soubor.json> | dph <soubor.json> | terminy <soubor.json> | pausalni-zaloha <rok> <pasmo> [--eet-off <prijmy>] | hranice-zivnost <rok> | radky"
     return 2

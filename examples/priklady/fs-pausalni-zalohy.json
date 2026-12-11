@@ -1,0 +1,97 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "Finanční správa, informace k institutu paušální daně pro rok 2025, 2026 a 2027, měsíční zálohy podle pásma",
+    "url": "https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/informace-k-institutu-pausalni-dane-pro-rok"
+  },
+  "prikaz": "pausalni-zaloha",
+  "radky": {
+    "dan": {"nazev": "Záloha na daň z příjmů", "model": "dan"},
+    "duchodove": {"nazev": "Záloha na důchodové pojistné", "model": "duchodove"},
+    "zdravotni": {"nazev": "Záloha na zdravotní pojistné", "model": "zdravotni"},
+    "celkem": {"nazev": "Měsíční paušální záloha celkem", "model": "celkem"}
+  },
+  "priklady": [
+    {
+      "nazev": "Rok 2025, 1. pásmo",
+      "popis": "Měsíční paušální záloha roku 2025 v 1. pásmu podle tabulky Finanční správy.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "vstup": {"rok": 2025, "pasmo": 1},
+      "hodnoty": {"dan": 100, "duchodove": 5473, "zdravotni": 3143, "celkem": 8716}
+    },
+    {
+      "nazev": "Rok 2025, 2. pásmo",
+      "popis": "Měsíční paušální záloha roku 2025 v 2. pásmu podle tabulky Finanční správy.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "vstup": {"rok": 2025, "pasmo": 2},
+      "hodnoty": {"dan": 4963, "duchodove": 8191, "zdravotni": 3591, "celkem": 16745}
+    },
+    {
+      "nazev": "Rok 2025, 3. pásmo",
+      "popis": "Měsíční paušální záloha roku 2025 v 3. pásmu podle tabulky Finanční správy.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "vstup": {"rok": 2025, "pasmo": 3},
+      "hodnoty": {"dan": 9320, "duchodove": 12527, "zdravotni": 5292, "celkem": 27139}
+    },
+    {
+      "nazev": "Rok 2026, 1. pásmo",
+      "popis": "Měsíční paušální záloha roku 2026 v 1. pásmu podle tabulky Finanční správy. Částka platí po snížení od 1. 7. 2026 se zpětnou účinností od ledna, původně stránka uváděla 9 984 Kč.",
+      "obdobi": 2026,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "pasmo": 1},
+      "hodnoty": {"dan": 100, "duchodove": 5756, "zdravotni": 3306, "celkem": 9162}
+    },
+    {
+      "nazev": "Rok 2026, 2. pásmo",
+      "popis": "Měsíční paušální záloha roku 2026 v 2. pásmu podle tabulky Finanční správy.",
+      "obdobi": 2026,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "pasmo": 2},
+      "hodnoty": {"dan": 4963, "duchodove": 8191, "zdravotni": 3591, "celkem": 16745}
+    },
+    {
+      "nazev": "Rok 2026, 3. pásmo",
+      "popis": "Měsíční paušální záloha roku 2026 v 3. pásmu podle tabulky Finanční správy.",
+      "obdobi": 2026,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "pasmo": 3},
+      "hodnoty": {"dan": 9320, "duchodove": 12527, "zdravotni": 5292, "celkem": 27139}
+    },
+    {
+      "nazev": "Rok 2027, 1. pásmo",
+      "popis": "Měsíční paušální záloha roku 2027 v 1. pásmu podle tabulky Finanční správy.",
+      "obdobi": 2027,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2027,
+      "vstup": {"rok": 2027, "pasmo": 1},
+      "hodnoty": {"dan": 100, "duchodove": 6073, "zdravotni": 3488, "celkem": 9661}
+    },
+    {
+      "nazev": "Rok 2027, 2. pásmo",
+      "popis": "Měsíční paušální záloha roku 2027 v 2. pásmu podle tabulky Finanční správy.",
+      "obdobi": 2027,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2027,
+      "vstup": {"rok": 2027, "pasmo": 2},
+      "hodnoty": {"dan": 4963, "duchodove": 8191, "zdravotni": 3591, "celkem": 16745}
+    },
+    {
+      "nazev": "Rok 2027, 3. pásmo",
+      "popis": "Měsíční paušální záloha roku 2027 v 3. pásmu podle tabulky Finanční správy.",
+      "obdobi": 2027,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2027,
+      "vstup": {"rok": 2027, "pasmo": 3},
+      "hodnoty": {"dan": 9320, "duchodove": 12527, "zdravotni": 5292, "celkem": 27139}
+    }
+  ]
+}

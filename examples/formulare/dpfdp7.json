@@ -1,5 +1,6 @@
 {
-  "formular": {
+  "zdroj": {
+    "druh": "formular",
     "nazev": "Přiznání k dani z příjmů fyzických osob, elektronický formulář „Daň z příjmů fyzických osob - od roku 2024 včetně“ na portálu MOJE daně",
     "struktura": "DPFDP7, popis struktury verze 01.01.02 ze dne 23. 9. 2025, přípustná zdaňovací období 2024 a 2025",
     "url": "https://adisspr.mfcr.cz/pmd/epo/novy/DPF_DP7",
@@ -36,16 +37,8 @@
       "obdobiModelu": 2025,
       "varianta": {"zamestnani": 300142, "odpocty": {"dary": 100000}},
       "zadano": {"31": 300142, "46": 90043},
-      "hodnoty": {
-        "31": 300142, "34": 300142, "36": 300142, "42": 300142, "45": 300142,
-        "46": 90043, "54": 90043, "55": 210099, "56": 210000,
-        "57": 31500, "58": 31500, "60": 31500,
-        "64": 30840, "70": 30840, "71": 660, "74": 660, "75": 660, "77": 660, "77a": 0, "91": 660
-      },
-      "odchylky": {
-        "duvod": "Model odečítá přesný strop 90 042,60 Kč, řádek 46 pojme jen celé Kč. Zaokrouhlený základ, daň i daň po slevách se shodují.",
-        "model": {"54": 90042.6}
-      }
+      "hodnoty": {"31": 300142, "34": 300142, "36": 300142, "42": 300142, "45": 300142, "46": 90043, "54": 90043, "55": 210099, "56": 210000, "57": 31500, "58": 31500, "60": 31500, "64": 30840, "70": 30840, "71": 660, "74": 660, "75": 660, "77": 660, "77a": 0, "91": 660},
+      "odchylky": {"duvod": "Model odečítá přesný strop 90 042,60 Kč, řádek 46 pojme jen celé Kč. Zaokrouhlený základ, daň i daň po slevách se shodují.", "model": {"54": 90042.6}}
     },
     {
       "nazev": "dar nad stropem, řádek 46 v celých Kč dolů",
@@ -55,16 +48,8 @@
       "obdobiModelu": 2025,
       "varianta": {"zamestnani": 300142, "odpocty": {"dary": 100000}},
       "zadano": {"31": 300142, "46": 90042},
-      "hodnoty": {
-        "31": 300142, "34": 300142, "36": 300142, "42": 300142, "45": 300142,
-        "46": 90042, "54": 90042, "55": 210100, "56": 210100,
-        "57": 31515, "58": 31515, "60": 31515,
-        "64": 30840, "70": 30840, "71": 675, "74": 675, "75": 675, "77": 675, "77a": 0, "91": 675
-      },
-      "odchylky": {
-        "duvod": "Model odečítá přesný strop 90 042,60 Kč a zdaňuje 210 000 Kč. S odpočtem 90 042 Kč vychází snížený základ přesně 210 100 Kč a daň o 15 Kč vyšší (doc/otazky.md, otázka 9).",
-        "model": {"54": 90042.6, "56": 210000, "60": 31500, "71": 660, "75": 660}
-      }
+      "hodnoty": {"31": 300142, "34": 300142, "36": 300142, "42": 300142, "45": 300142, "46": 90042, "54": 90042, "55": 210100, "56": 210100, "57": 31515, "58": 31515, "60": 31515, "64": 30840, "70": 30840, "71": 675, "74": 675, "75": 675, "77": 675, "77a": 0, "91": 675},
+      "odchylky": {"duvod": "Model odečítá přesný strop 90 042,60 Kč a zdaňuje 210 000 Kč. S odpočtem 90 042 Kč vychází snížený základ přesně 210 100 Kč a daň o 15 Kč vyšší (doc/otazky.md, otázka 9).", "model": {"54": 90042.6, "56": 210000, "60": 31500, "71": 660, "75": 660}}
     }
   ]
 }

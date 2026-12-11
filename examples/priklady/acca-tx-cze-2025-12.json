@@ -1,0 +1,26 @@
+{
+  "zdroj": {
+    "druh": "zkouska",
+    "nazev": "ACCA, zkouška TX-CZE, prosinec 2025, zpráva zkoušejícího, příklad 2",
+    "url": "https://www.accaglobal.com/content/dam/acca/global/PDF-students/acca/f6/examreports/tx_cze_examiner_report_d25.pdf#page=4"
+  },
+  "radky": {
+    "mzda": {"nazev": "Příjmy ze zaměstnání za rok", "model": "dilci zaklad § 6"},
+    "zakladni": {"nazev": "Základní sleva na poplatníka (personal tax credit)", "model": "uplatnene slevy § 35ba"},
+    "manzel": {"nazev": "Sleva na manžela (tax credit on spouse)"},
+    "dite": {"nazev": "Zvýhodnění na první dítě s průkazem ZTP/P (15 204 × 2)", "model": "narok na zvyhodneni § 35c"},
+    "slevy": {"nazev": "Slevy a zvýhodnění celkem (total amount of tax credit)", "model": {"plus": ["dan § 16"], "minus": ["dan poplatnika § 16ab"]}}
+  },
+  "priklady": [
+    {
+      "nazev": "Roční mzda, manžel bez příjmů a dítě s průkazem ZTP/P",
+      "popis": "Roční mzda 1 200 000 Kč, manžel bez příjmů a syn s průkazem ZTP/P, který v listopadu 2025 dovršil čtyři roky. Sleva na manžela nenáleží, protože dítě dovršilo tři roky už v předchozím roce. Školkovné 15 000 Kč slevou není.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"zamestnani": 1200000, "osobni": {"deti": [true], "manzelSDitetemDo3": false}},
+      "zadano": {"mzda": 1200000},
+      "hodnoty": {"mzda": 1200000, "zakladni": 30840, "manzel": 0, "dite": 30408, "slevy": 61248}
+    }
+  ]
+}

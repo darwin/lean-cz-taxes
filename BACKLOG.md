@@ -4,7 +4,6 @@ V oddílu **Připraveno** jsou úkoly seřazené od nejvyšší priority. U kaž
 
 ## Připraveno
 
-1. [Jednotný záznam vnějších případů a přehled pokrytí](backlog/backlog_zaznamy_vnejsich_pripadu.md)
 1. [Příklady ze zkoušek daňových poradců za rok 2025](backlog/backlog_zkousky_kdp_2025.md)
 1. [Parametry roku 2027 proti přehledům úřadů](backlog/backlog_parametry_2027_urady.md)
 1. [Měsíční mzdy, zálohy a pojistné proti zveřejněným příkladům](backlog/backlog_mesicni_mzdy_priklady.md)

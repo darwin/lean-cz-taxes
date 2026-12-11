@@ -1,0 +1,359 @@
+#!/usr/bin/env python3
+"""Porovna vnejsi pripady s modelem a vypise, ktera pravidla a radky tabulky nektery pripad hlida.
+
+Vnejsi pripad je synteticky vstup s hodnotami, ktere ukazal zdroj mimo tento repozitar: formular uradu,
+uredni priklad, zkouska, vyukovy priklad nebo nezavisly model. Zaznamy lezi v examples/formulare/
+a examples/priklady/ a maji spolecny format popsany v doc/overeni.md.
+"""
+
+from collections import defaultdict
+from datetime import date
+from decimal import Decimal
+from fractions import Fraction
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+from model_cli import DPFO, money_json
+import receipt
+
+ROOT = Path(__file__).resolve().parents[1]
+EXAMPLES = ROOT / "examples"
+DOC = ROOT / "doc" / "overeni.md"
+DOC_START, DOC_END = "<!-- vnejsi-pripady:zacatek -->", "<!-- vnejsi-pripady:konec -->"
+
+# Druh zdroje a adresar, ve kterem jeho zaznamy lezi.
+KINDS = {"formular": ("formulář", "formulare"), "uredni-priklad": ("úřední příklad", "priklady"),
+         "zkouska": ("zkouška", "priklady"), "vyuka": ("výuka", "priklady"),
+         "nezavisly-model": ("nezávislý model", "priklady")}
+COMMANDS = ("dpfo", "sro", "dph", "terminy", "pausalni-zaloha")
+RECORD_KEYS = {"zdroj", "prikaz", "radky", "priklady", "mimoModel"}
+SOURCE_KEYS = {"druh", "nazev", "url", "struktura", "popisStruktury"}
+CASE_KEYS = {"nazev", "popis", "url", "obdobi", "overeno", "obdobiModelu", "srovnatelnost", "varianta", "odhad",
+             "vstup", "zadano", "hodnoty", "odchylky"}
+
+FLAT, HEALTH, PENSION = receipt.FLAT, receipt.HEALTH, receipt.PENSION
+DEADLINES = "CzLaw.DanovyRad.Deadlines."
+# Deklarace, o ktere se opiraji prikazy bez dokladu. Rocni vypocet je uvadi v dokladu sam.
+COMMAND_RULES = {
+    "sro": [("CzLaw.Zdp.Dppo.", "corporateRate corporateRounding corporateTax dividendRate dividendWithholding payroll"),
+            ("CzLaw.SocialniPojistne.Zamestnanec.", "employerRate employeeRate month year"),
+            ("CzLaw.ZdravotniPojistne.Zamestnanec.", "shares month")],
+    "dph": [("CzLaw.Dph.Registrace.", "Registration.starts crossings immediateLimit turnoverLimit")],
+    "terminy": [(DEADLINES, "Deadline.of holidays isWorkingDay lastDay monthsAfter")],
+    "pausalni-zaloha": [(FLAT, "monthlyByYear flatAdvance taxAdvance"), (HEALTH, "flatAdvance flatBase ratePct advanceParts"),
+                        (PENSION, "flatAdvance flatMonthlyBase advanceFor ratePct")],
+}
+SURCHARGE_RULES = [(FLAT, "surchargeAmount surchargeIncomeLimit withSurcharge")]
+
+# Radky s mesicem, platcem, rokem ztraty nebo poradim nemovitosti tvori jeden druh radku.
+FAMILIES = [(re.compile(r"^mzda \d+:"), "mzda N:"), (re.compile(r"^DPP \d+/\d+:"), "DPP N/N:"),
+            (re.compile(r"^ztrata \d+:"), "ztrata N:"), (re.compile(r"^nemovitost \d+:"), "nemovitost N:"),
+            (re.compile(r": zaloha \d+$"), ": zaloha N"), (re.compile(r"^OBZP: mesic \d+$"), "OBZP: mesic N")]
+
+
+class CaseError(Exception):
+    """Zaznam neodpovida formatu nebo se model lisi od zdroje bez zapsaneho duvodu."""
+
+
+def form_number(token):
+    """Cele castky lze predat zpet do JSON pro CLI. Zlomky v porovnavanych radcich zustavaji presne."""
+    number = Decimal(token)
+    return int(number) if number == number.to_integral_value() else number
+
+
+def require(condition, message):
+    if not condition:
+        raise CaseError(message)
+
+
+def names(groups):
+    return {prefix + name for prefix, listed in groups for name in listed.split()}
+
+
+def family(label):
+    for pattern, replacement in FAMILIES:
+        label = pattern.sub(replacement, label)
+    return label
+
+
+def read_record(path):
+    return json.loads(path.read_text(encoding="utf-8"), parse_float=form_number)
+
+
+def record_paths():
+    return sorted(path for directory in ("formulare", "priklady") for path in (EXAMPLES / directory).glob("*.json"))
+
+
+def check_record(record, directory=None):
+    """Zdroj, prikaz a radky zaznamu. Vrati prikaz a selektory porovnavanych radku."""
+    require(set(record) <= RECORD_KEYS and {"zdroj", "radky", "priklady"} <= set(record), "Neznama nebo chybejici pole zaznamu.")
+    source = record["zdroj"]
+    require(set(source) <= SOURCE_KEYS, "Nezname pole zdroje.")
+    require(source.get("druh") in KINDS, "Zdroj nema znamy druh.")
+    form = source["druh"] == "formular"
+    for key in ("nazev", "url") + (("struktura",) if form else ()):
+        require(isinstance(source.get(key), str) and source[key].strip(), f"Zdroj nema pole {key}.")
+    require(form or "struktura" not in source, "Strukturu uvadi jen formular.")
+    require(directory in (None, KINDS[source["druh"]][1]), "Zaznam lezi v adresari jineho druhu zdroje.")
+    command = record.get("prikaz", "dpfo")
+    require(command in COMMANDS, f"Neznamy prikaz {command}.")
+    require(isinstance(record["priklady"], list) and record["priklady"], "Zaznam neobsahuje zadny overeny pripad.")
+    for item in record.get("mimoModel", []):
+        require(set(item) == {"nazev", "duvod"} and all(str(v).strip() for v in item.values()),
+                "Cast mimo model potrebuje nazev a duvod.")
+    selectors = {}
+    for row, spec in record["radky"].items():
+        require(set(spec) <= {"nazev", "model"} and spec.get("nazev", "").strip(), f"Radek {row} nema nazev.")
+        if "model" in spec:
+            selector = spec["model"]
+            if isinstance(selector, dict):
+                require(command == "dpfo" and set(selector) <= {"plus", "minus"} and selector.get("plus"),
+                        f"Radek {row}: slozeny selektor ma seznam plus a volitelne minus.")
+            else:
+                require(isinstance(selector, str) and selector.strip(), f"Radek {row}: prazdny selektor.")
+            selectors[row] = selector
+    return command, selectors
+
+
+def check_case(record, command, selectors, case):
+    """Udaje o overeni a vnitrni soulad jednoho pripadu. Vrati cisla porovnavanych radku."""
+    required = {"nazev", "popis", "obdobi", "overeno", "obdobiModelu", "hodnoty", "varianta" if command == "dpfo" else "vstup"}
+    require(required <= set(case) <= CASE_KEYS, "Neznama nebo chybejici pole pripadu.")
+    require(command == "dpfo" or not {"varianta", "odhad"} & set(case), "Variantu a odhad prijima jen rocni vypocet.")
+    require(command != "dpfo" or "vstup" not in case, "Rocni vypocet cte variantu, ne vstup.")
+    require(case["popis"].strip(), "Chybi popis pripadu.")
+    try:
+        date.fromisoformat(case["overeno"])
+    except (TypeError, ValueError):
+        raise CaseError("Den overeni musi byt datum ve tvaru RRRR-MM-DD.") from None
+    different_years = case["obdobi"] != case["obdobiModelu"]
+    require(("srovnatelnost" in case) == different_years, "Srovnatelnost se uvadi prave pri ruznych obdobich.")
+    require(not different_years or case["srovnatelnost"].strip(), "Chybi duvod srovnatelnosti ruznych obdobi.")
+    form = record["zdroj"]["druh"] == "formular"
+    require(not form or "zadano" in case, "Formular potrebuje seznam zadanych radku.")
+    values, given, deviations = case["hodnoty"], case.get("zadano", {}), case.get("odchylky", {})
+    model = deviations.get("model", {})
+    if "odchylky" in case:
+        require(set(deviations) == {"duvod", "model"} and deviations["duvod"].strip() and model,
+                "Odchylka potrebuje duvod a hodnoty modelu.")
+    compared = set(values) & set(selectors)
+    require(compared - set(given), "Chybi porovnatelny radek, ktery zdroj dopocital.")
+    require(set(values) <= set(record["radky"]), "Hodnota odkazuje na neznamy radek.")
+    require(given.items() <= values.items(), "Zadane radky nejsou mezi odectenymi hodnotami.")
+    require(set(model) <= compared, "Odchylka se tyka radku, ktery se neporovnava.")
+    for row in compared:
+        require(model.get(row) != values[row], f"Radek {row}: zapsana odchylka se nelisi od zdroje.")
+    return compared
+
+
+def run(command, *args, data=None):
+    process = subprocess.run([DPFO, command, *args], input=None if data is None else money_json(data),
+                             text=True, encoding="utf-8", capture_output=True)
+    if process.returncode:
+        raise CaseError(f"prikaz {command}: {process.stderr.strip()}")
+    return process.stdout
+
+
+def cell(value):
+    """Hodnota z dokladu: cele cislo, presny zlomek, text nebo None za pomlcku."""
+    if isinstance(value, dict):
+        return Fraction(value["citatel"], value["jmenovatel"])
+    return value
+
+
+def path_value(data, selector):
+    """Hodnota na teckove ceste s indexy seznamu, napr. zdravotniZalohy[0].den."""
+    for key, index in re.findall(r"([^.\[\]]+)|\[(\d+)\]", selector):
+        data = data[int(index)] if index else data[key]
+    return data
+
+
+def text_values(output):
+    """Radky textoveho vystupu ve tvaru nazev: hodnota."""
+    values = {}
+    for line in output.splitlines():
+        label, separator, value = line.partition(": ")
+        if separator:
+            value = value.removesuffix(" Kc")
+            values[label] = int(value.replace(" ", "")) if re.fullmatch(r"-?\d[\d ]*", value) else value
+    return values
+
+
+def evaluate(command, cases):
+    """Spocita pripady jednoho zaznamu. Vrati pro kazdy funkci selektor -> hodnota a mnozinu dotcenych deklaraci."""
+    results = [None] * len(cases)
+    if command == "dpfo":
+        batches = defaultdict(list)
+        for i, case in enumerate(cases):
+            batches[(case["obdobiModelu"], money_json(case.get("odhad")))].append(i)
+        for (year, _), indexes in batches.items():
+            data = {"rok": year, "varianty": [cases[i]["varianta"] for i in indexes]}
+            if "odhad" in cases[indexes[0]]:
+                data["odhad"] = cases[indexes[0]]["odhad"]
+            receipt_data = json.loads(run("--json", "-", data=data))
+            if len(receipt_data["varianty"]) != len(indexes):
+                raise CaseError("Varianta pripadu se rozpadla na vice sloupcu, napr. spolupraci. Zapis kazdou osobu zvlast.")
+            for i, variant in zip(indexes, receipt_data["varianty"]):
+                rows = {label: cell(value) for label, value in variant["radky"].items()}
+
+                def lookup(selector, rows=rows):
+                    if isinstance(selector, dict):
+                        return sum(rows[label] for label in selector["plus"]) - sum(rows[label] for label in selector.get("minus", []))
+                    return rows[selector]
+                results[i] = (lookup, set(variant["deklarace"]))
+        return results
+    for i, case in enumerate(cases):
+        data = case["vstup"]
+        declared = names(COMMAND_RULES[command])
+        if command == "pausalni-zaloha":
+            require(set(data) <= {"rok", "pasmo", "eetOff"} and {"rok", "pasmo"} <= set(data), "Vstup pausalni zalohy ma rok, pasmo a volitelne eetOff.")
+            extra = ["--eet-off", str(data["eetOff"])] if "eetOff" in data else []
+            values = text_values(run(command, str(data["rok"]), str(data["pasmo"]), *extra))
+            declared |= names(receipt.BAND_RULES[("band-first", "band-second", "band-third")[data["pasmo"] - 1]])
+            if extra:
+                declared |= names(SURCHARGE_RULES)
+            results[i] = (values.__getitem__, declared)
+        elif command == "dph":
+            results[i] = (text_values(run(command, "-", data=data)).__getitem__, declared)
+        else:
+            output = json.loads(run(command, "-", data=data), parse_float=form_number)
+
+            def lookup(selector, output=output, declared=declared):
+                # Lhuta nese vlastni deklaraci, proto se dotcena pravidla ctou az u porovnane polozky.
+                parent = path_value(output, selector.rpartition(".")[0]) if "." in selector else output
+                if isinstance(parent, dict) and "deklarace" in parent:
+                    declared.add(parent["deklarace"])
+                return path_value(output, selector)
+            results[i] = (lookup, declared)
+    return results
+
+
+def compare(record, command, selectors, case, lookup):
+    """Porovna radky pripadu. Vrati pocet porovnanych hodnot a pocet zapsanych odchylek."""
+    compared = check_case(record, command, selectors, case)
+    model = case.get("odchylky", {}).get("model", {})
+    for row in sorted(compared):
+        try:
+            actual = lookup(selectors[row])
+        except (KeyError, IndexError, TypeError):
+            raise CaseError(f"radek {row}: model nevypsal {selectors[row]!r}") from None
+        expected = model.get(row, case["hodnoty"][row])
+        if isinstance(actual, (int, Fraction)) and not isinstance(actual, bool) and isinstance(expected, (int, Decimal)):
+            actual, expected = Fraction(actual), Fraction(expected)
+        if actual != expected:
+            noted = " podle zapsane odchylky" if row in model else ""
+            shown = [float(v) if isinstance(v, Fraction) and v.denominator != 1 else v for v in (actual, expected)]
+            raise CaseError(f"radek {row} ({selectors[row]}): model {shown[0]}, ocekavano{noted} {shown[1]}")
+    return len(compared), len(model)
+
+
+def rule_declarations():
+    data = json.loads(subprocess.check_output(["lake", "exe", "lawQuotes"], cwd=ROOT, text=True))
+    return {name for quote in data["quotes"] if quote["kind"] == "rule" for name in quote["ids"]}
+
+
+def collect(paths=None):
+    """Projde vsechny zaznamy. Vrati souhrn po zdrojich, dotcene deklarace, porovnane radky a chyby."""
+    sources, touched, rows, errors = [], set(), set(), []
+    for path in record_paths() if paths is None else paths:
+        name = str(path.relative_to(ROOT))
+        try:
+            record = read_record(path)
+            command, selectors = check_record(record, path.parent.name)
+            for case in record["priklady"]:
+                check_case(record, command, selectors, case)
+            outcomes = evaluate(command, record["priklady"])
+        except (CaseError, ValueError, KeyError) as error:
+            errors.append(f"{name}: {error}")
+            continue
+        entry = {"soubor": name, "druh": record["zdroj"]["druh"], "nazev": record["zdroj"]["nazev"], "url": record["zdroj"]["url"],
+                 "prikaz": command, "pripady": 0, "hodnoty": 0, "dopocitane": 0, "odchylky": 0, "mimoModel": len(record.get("mimoModel", []))}
+        for case, (lookup, declared) in zip(record["priklady"], outcomes):
+            try:
+                compared, deviations = compare(record, command, selectors, case, lookup)
+            except CaseError as error:
+                errors.append(f"{name}: {case['nazev']}: {error}")
+                continue
+            used = set(case["hodnoty"]) & set(selectors)
+            entry["pripady"] += 1
+            entry["hodnoty"] += compared
+            entry["dopocitane"] += len(used - set(case.get("zadano", {})))
+            entry["odchylky"] += deviations
+            touched |= declared
+            if command == "dpfo":
+                for row in used:
+                    selector = selectors[row]
+                    labels = selector["plus"] + selector.get("minus", []) if isinstance(selector, dict) else [selector]
+                    rows.update(family(label) for label in labels)
+        sources.append(entry)
+    return sources, touched, rows, errors
+
+
+def summary(sources, touched, rows):
+    """Souhrn pro just check a tabulky pro dokumentaci ze stejnych cisel."""
+    rules = rule_declarations()
+    table = []
+    for label in json.loads(run("radky")):
+        if family(label) not in table:
+            table.append(family(label))
+    bare_rules = sorted(rules - touched)
+    bare_rows = [label for label in table if label not in rows]
+    total = {key: sum(s[key] for s in sources) for key in ("pripady", "hodnoty", "dopocitane", "odchylky", "mimoModel")}
+    lines = [f"Vnejsi pripady: {len(sources)} zdroju, {total['pripady']} pripadu, {total['hodnoty']} porovnanych hodnot "
+             f"({total['dopocitane']} dopocital zdroj), {total['odchylky']} odchylek s duvodem, {total['mimoModel']} casti mimo model."]
+    doc = ["| Druh zdroje | Zdrojů | Případů | Porovnaných hodnot | Z toho dopočítal zdroj | Odchylek s důvodem | Částí mimo model |",
+           "| --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
+    for kind, (title, _) in KINDS.items():
+        group = [s for s in sources if s["druh"] == kind]
+        if not group:
+            continue
+        sums = [sum(s[key] for s in group) for key in ("pripady", "hodnoty", "dopocitane", "odchylky", "mimoModel")]
+        lines.append(f"  {kind}: {len(group)} zdroju, {sums[0]} pripadu, {sums[1]} hodnot ({sums[2]} dopocital zdroj), "
+                     f"{sums[3]} odchylek, {sums[4]} mimo model")
+        doc.append(f"| {title} | {len(group)} | " + " | ".join(map(str, sums)) + " |")
+    doc.append(f"| **celkem** | **{len(sources)}** | " + " | ".join(f"**{total[key]}**" for key in total) + " |")
+    lines.append(f"Deklarace s oporou pravidla: {len(rules)}, pripady se dotknou {len(rules & touched)}. Bez pripadu {len(bare_rules)}:")
+    lines += ["  " + name for name in bare_rules]
+    lines.append(f"Radky tabulky: {len(table)} druhu, pripady porovnavaji {len(table) - len(bare_rows)}. Bez porovnani {len(bare_rows)}:")
+    lines += ["  " + label for label in bare_rows]
+    doc += ["", f"Z {len(rules)} deklarací s oporou pravidla se varianty vnějších případů dotknou {len(rules & touched)}. "
+            f"Z {len(table)} druhů řádků tabulky porovnávají případy {len(table) - len(bare_rows)}.", "",
+            "| Zdroj | Druh | Příkaz | Případů | Hodnot | Odchylek | Záznam |", "| --- | --- | --- | ---: | ---: | ---: | --- |"]
+    for s in sources:
+        doc.append(f"| [{s['nazev']}]({s['url']}) | {KINDS[s['druh']][0]} | `{s['prikaz']}` | {s['pripady']} | {s['hodnoty']} | "
+                   f"{s['odchylky']} | [{Path(s['soubor']).name}](../{s['soubor']}) |")
+    return lines, doc
+
+
+def doc_block(text):
+    start, end = text.find(DOC_START), text.find(DOC_END)
+    if start < 0 or end < start:
+        raise CaseError(f"{DOC.name}: chybi znacky prehledu vnejsich pripadu")
+    return start + len(DOC_START), end
+
+
+def main(arguments):
+    if arguments not in ([], ["--write-doc"]):
+        sys.exit("pouziti: external_cases.py [--write-doc]")
+    sources, touched, rows, errors = collect()
+    if errors:
+        sys.exit("\n".join(errors))
+    lines, doc = summary(sources, touched, rows)
+    text = DOC.read_text(encoding="utf-8")
+    start, end = doc_block(text)
+    block = "\n\n" + "\n".join(doc) + "\n\n"
+    if arguments:
+        DOC.write_text(text[:start] + block + text[end:], encoding="utf-8")
+    elif text[start:end] != block:
+        sys.exit(f"{DOC.relative_to(ROOT)}: prehled vnejsich pripadu neodpovida zaznamum, obnov ho volbou --write-doc")
+    print("\n".join(lines))
+
+
+if __name__ == "__main__":
+    try:
+        main(sys.argv[1:])
+    except CaseError as error:
+        sys.exit(str(error))

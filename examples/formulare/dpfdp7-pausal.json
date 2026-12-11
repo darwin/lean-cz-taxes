@@ -1,5 +1,6 @@
 {
-  "formular": {
+  "zdroj": {
+    "druh": "formular",
     "nazev": "Přiznání k dani z příjmů fyzických osob, elektronický formulář „Daň z příjmů fyzických osob - od roku 2024 včetně“ na portálu MOJE daně",
     "struktura": "DPFDP7, popis struktury verze 01.01.02 ze dne 23. 9. 2025, přípustná zdaňovací období 2024 a 2025",
     "url": "https://adisspr.mfcr.cz/pmd/epo/novy/DPF_DP7",

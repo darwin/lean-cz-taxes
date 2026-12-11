@@ -1,5 +1,6 @@
 {
-  "formular": {
+  "zdroj": {
+    "druh": "formular",
     "nazev": "Přehled o příjmech a výdajích OSVČ za rok 2025, ePortál ČSSZ",
     "struktura": "OSVC_2025 v1.04, verze uvedená v patičce interaktivního přehledu",
     "url": "https://eportal.cssz.gov.cz/tiskopis-osvc-2025"

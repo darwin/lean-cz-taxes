@@ -32,8 +32,8 @@ Pro toho, kdo chce model číst, rozšiřovat nebo znovu sestavit jeho zdrojové
 | `CzLaw/Dph/Registrace/` | obrat a den vzniku plátcovství podle § 4a a § 6 zákona č. 235/2004 Sb. |
 | `Main.lean` | CLI `dpfo` pro varianty daně a pojistného |
 | `sources/esbirka/<předpis>/<znění>` | text znění vygenerovaný z otevřených dat e-Sbírky (needitovat, otisky hlídá `just check`) |
-| `tools/` | extrakce z e-Sbírky, kontrola citací, ověření nálezu, testy příkazů a shody s formuláři |
-| `examples/` | syntetické varianty s očekávaným výstupem a řádky oficiálních formulářů k porovnání s modelem |
+| `tools/` | extrakce z e-Sbírky, kontrola citací, ověření nálezu, testy příkazů a porovnání s vnějšími případy |
+| `examples/` | syntetické varianty s očekávaným výstupem a vnější případy k porovnání s modelem: řádky oficiálních formulářů (`formulare/`) a úřední, zkouškové a výukové příklady (`priklady/`) |
 | `doc/` | dokumentace, rozcestník je v [README](../README.md#dokumentace) |
 
 ## Jak přidat další předpis

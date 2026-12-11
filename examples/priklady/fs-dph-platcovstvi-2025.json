@@ -1,0 +1,60 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "Generální finanční ředitelství, informace ke změnám v plátcovství DPH od 1. 1. 2025 (č. j. 11977/25/7100-30118-203500)",
+    "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/11977_25_Informace_ke_zmenam_v_platcovstv2025.pdf#page=3"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "platce": {"nazev": "Den, od kterého je osoba plátcem", "model": "Platcovstvi DPH"}
+  },
+  "priklady": [
+    {
+      "nazev": "Bod 1.1.1: překročení 2 000 000 Kč dne 15. 4. 2025",
+      "popis": "Obrat překročil 2 000 000 Kč dne 15. 4. 2025. Plátcem se osoba stane od 1. 1. následujícího roku. Informace uvádí den překročení a částku limitu, jednotlivá plnění ve vstupu jsou zvolená.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "vstup": {"rok": 2025, "drivejsiPlatcovstvi": false, "plneni": [{"datum": "2025-04-15", "uplata": 2000001}]},
+      "hodnoty": {"platce": "2026-01-01"}
+    },
+    {
+      "nazev": "Bod 1.1.1: překročení 2 000 000 Kč s volbou dřívějšího plátcovství",
+      "popis": "Obrat překročil 2 000 000 Kč dne 15. 4. 2025 a osoba zvolila plátcovství ode dne následujícího po překročení. Informace uvádí den překročení a částku limitu, jednotlivá plnění ve vstupu jsou zvolená.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "vstup": {"rok": 2025, "drivejsiPlatcovstvi": true, "plneni": [{"datum": "2025-04-15", "uplata": 2000001}]},
+      "hodnoty": {"platce": "2025-04-16"}
+    },
+    {
+      "nazev": "Bod 1.1.2: následné překročení 2 536 500 Kč dne 16. 6. 2025",
+      "popis": "Po dubnovém překročení 2 000 000 Kč přesáhl obrat dne 16. 6. 2025 i 2 536 500 Kč. Plátcem se osoba stane následující den. Informace uvádí den překročení a částku limitu, jednotlivá plnění ve vstupu jsou zvolená.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "vstup": {"rok": 2025, "drivejsiPlatcovstvi": false, "plneni": [{"datum": "2025-04-15", "uplata": 2000001}, {"datum": "2025-06-16", "uplata": 600000}]},
+      "hodnoty": {"platce": "2025-06-17"}
+    },
+    {
+      "nazev": "Přechodná ustanovení: překročení 2 536 500 Kč dne 15. 1. 2025",
+      "popis": "Obrat za období od 1. 1. 2025 do 15. 1. 2025 překročil 2 536 500 Kč, osoba je plátcem od následujícího dne. Informace uvádí den překročení a částku limitu, plnění ve vstupu je zvolené. Souběžnou registraci z překročení v prosinci 2024 model nepočítá.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/11977_25_Informace_ke_zmenam_v_platcovstv2025.pdf#page=7",
+      "vstup": {"rok": 2025, "drivejsiPlatcovstvi": false, "plneni": [{"datum": "2025-01-15", "uplata": 2536501}]},
+      "hodnoty": {"platce": "2025-01-16"}
+    }
+  ],
+  "mimoModel": [
+    {
+      "nazev": "Bod 1.3: plátcovství po zrušení registrace ode dne dalšího zdanitelného plnění",
+      "duvod": "Model nezná zrušení registrace ani stav plátce na začátku roku."
+    },
+    {
+      "nazev": "Přechodná ustanovení: překročení 2 000 000 Kč v prosinci 2024 s plátcovstvím od 1. 2. 2025",
+      "duvod": "Obrat se v roce 2024 počítal za dvanáct po sobě jdoucích měsíců podle dřívějšího znění, které model nenese."
+    }
+  ]
+}

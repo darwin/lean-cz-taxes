@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-"""Regrese vstupu, sloupcu, mezivysledku a navratovych kodu verejnych prikazu a shoda s formulari."""
+"""Regrese vstupu, sloupcu, mezivysledku a navratovych kodu verejnych prikazu."""
 
-from datetime import date
 from decimal import Decimal
 import json
 from pathlib import Path
@@ -19,15 +18,6 @@ LAW_SHOW = [sys.executable, "-I", ROOT / "tools/law_show.py",
             ROOT / "sources/esbirka/sb-1992-586/2026-08-01.jsonl"]
 EXAMPLE_TRADE = {"osvc": {"zivnost": 1500000, "vydaje": "pausal"},
                  "pojistne": {"zdravotniMinimumMesicu": 12, "duchodoveHlavniMesicu": 12}}
-FORM_CASE_KEYS = {"nazev", "popis", "obdobi", "overeno", "obdobiModelu", "srovnatelnost", "varianta", "zadano",
-                  "hodnoty", "odchylky"}
-
-
-def form_number(token):
-    """Cele castky lze predat zpet do JSON pro CLI. Zlomky v porovnavanych radcich zustavaji presne."""
-    number = Decimal(token)
-    return int(number) if number == number.to_integral_value() else number
-
 
 def invoke(*args):
     return subprocess.run(args, capture_output=True, text=True, encoding="utf-8")
@@ -1817,66 +1807,6 @@ class CommandLineTests(unittest.TestCase):
             self.assert_error(self.calculate({"varianty": [{"pausalniRezim": regime}]}), 1,
                               "$.varianty[0].pausalniRezim.zaplaceneZalohy" + error)
 
-    def test_official_forms(self):
-        paths = sorted((EXAMPLES / "formulare").glob("*.json"))
-        self.assertTrue(paths)
-        for path in paths:
-            form = json.loads(path.read_text(encoding="utf-8"), parse_float=form_number)
-            with self.subTest(form=path.name):
-                self.check_form_metadata(form)
-                labels = {row: spec["model"] for row, spec in form["radky"].items() if "model" in spec}
-                for case in form["priklady"]:
-                    with self.subTest(case=case["nazev"]):
-                        self.check_form_case(form["radky"], labels, case)
-
-    def check_form_metadata(self, form):
-        self.assertEqual(set(form), {"formular", "radky", "priklady"})
-        for key in ("nazev", "struktura", "url"):
-            self.assertTrue(form["formular"][key].strip(), key)
-        self.assertIsInstance(form["priklady"], list)
-        self.assertTrue(form["priklady"], "Formular neobsahuje zadny overeny priklad.")
-
-    def check_form_case(self, known, labels, case):
-        """Radky, ktere formular i model pocitaji, se shoduji az na odchylky zapsane s duvodem."""
-        self.assertLessEqual(set(case), FORM_CASE_KEYS)
-        self.assertTrue(case["popis"].strip())
-        date.fromisoformat(case["overeno"])
-        different_years = case["obdobi"] != case["obdobiModelu"]
-        self.assertEqual("srovnatelnost" in case, different_years)
-        if different_years:
-            self.assertTrue(case["srovnatelnost"].strip(), "Chybi duvod srovnatelnosti ruznych obdobi.")
-        values, deviations = case["hodnoty"], case.get("odchylky", {})
-        model = deviations.get("model", {})
-        if "odchylky" in case:
-            self.assertEqual(set(deviations), {"duvod", "model"})
-            self.assertTrue(deviations["duvod"].strip() and model)
-        compared = set(values) & set(labels)
-        self.assertTrue(compared - set(case["zadano"]), "Chybi porovnatelny radek dopocitany formularem.")
-        self.assertLessEqual(set(values), set(known))
-        self.assertLessEqual(case["zadano"].items(), values.items())
-        self.assertLessEqual(set(model), compared)
-        result = self.calculate({"rok": case["obdobiModelu"], "varianty": [case["varianta"]]})
-        rows = self.rows(result, 1)
-        self.assertIn(f"za rok {case['obdobiModelu']} ", result.stdout.splitlines()[0])
-        for row in sorted(compared):
-            with self.subTest(row=row):
-                self.assertNotEqual(model.get(row), values[row])
-                self.assertEqual(amount(rows[labels[row]][0]), model.get(row, values[row]))
-
-    def test_form_requires_recorded_calculation(self):
-        form = json.loads((EXAMPLES / "formulare" / "dpfdp7.json").read_text(encoding="utf-8"), parse_float=form_number)
-        with self.assertRaises(AssertionError):
-            self.check_form_metadata(dict(form, priklady=[]))
-        with self.assertRaises(AssertionError):
-            self.check_form_metadata(dict(form, formular=dict(form["formular"], struktura=" ")))
-        case = form["priklady"][0]
-        labels = {row: spec["model"] for row, spec in form["radky"].items() if "model" in spec}
-        for invalid in (dict(case, obdobi=2000, srovnatelnost=" "), dict(case, zadano=case["hodnoty"])):
-            with self.assertRaises(AssertionError):
-                self.check_form_case(form["radky"], labels, invalid)
-        self.assertEqual(json.dumps(form_number("9007199254740993.0")), "9007199254740993")
-        self.assertEqual(form_number("90042.6"), Decimal("90042.6"))
-
     def test_wide_columns(self):
         names = ["Varianta se shodnym zacatkem A", "Varianta se shodnym zacatkem B"]
         rows = self.table(*({"nazev": n, "zamestnani": 12345678901234567} for n in names))
@@ -2030,41 +1960,12 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(vat(False, later, (day, 2000001)), "Platcovstvi DPH: 2026-11-01")
         self.assertEqual(vat(True, later, (day, 2000001)), "Platcovstvi DPH: 2026-09-11")
 
-    def test_published_2025_tax_and_premiums(self):
-        # VETUNI: veterinar s hlavni cinnosti. ACCA TX-CZE, prosinec 2025, priklad 2.
-        vet = {"osvc": {"jine": 860000, "vydaje": "skutecne", "skutecneVydaje": 250000},
-               "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniZalohy": {
-                   "dosavadniZaloha": 3143, "zaplaceno": 31524}}}
-        family = {"zamestnani": 1200000, "osobni": {"deti": [True], "manzelSDitetemDo3": False}}
-        rows = self.table(vet, family, year=2025)
-        self.assertEqual(rows["predepsana dan § 38b"][0], "60 660")
-        self.assertEqual(rows["zdravotni: pojistne OSVC § 2"][0], "41 175")
-        self.assertEqual(rows["zdravotni: doplatek/preplatek"][0], "9 651")
-        self.assertEqual(rows["duchodove: pojistne OSVC § 7/1"][0], "97 966")
-        self.assertEqual(rows["uplatnene slevy § 35ba"][1], "30 840")
-        self.assertEqual(rows["narok na zvyhodneni § 35c"][1], "30 408")
-        self.assertEqual(amount(rows["dan § 16"][1]) - amount(rows["dan poplatnika § 16ab"][1]), 61248)
-
-    def test_cssz_published_2025_thresholds(self):
-        # Dvanact zverejnenych rozhodnych castek, od jednoho po dvanact mesicu.
-        thresholds = [9304, 18616, 27928, 37240, 46552, 55864, 65176, 74488, 83800, 93112, 102424, 111736]
-        for months, limit in enumerate(thresholds, 1):
-            with self.subTest(months=months):
-                variants = [{"osvc": {"zivnost": n, "vydaje": "skutecne", "skutecneVydaje": 0},
-                             "pojistne": {"duchodoveVedlejsiMesicu": months}} for n in (limit - 1, limit, limit + 1)]
-                rows = self.table(*variants, year=2025)
-                self.assertEqual(list(map(amount, rows["duchodove: rozhodna castka § 10"])), [limit] * 3)
-                self.assertEqual(rows["duchodove: ucast na pojisteni § 10"], ["ne", "ano", "ano"])
-
     def test_2025_transfer_dates_and_shared_cap(self):
         def sale(day, amount, cost=0, held=False):
             return {"prevod": day, "prijmy": amount, "naklady": cost, "casovyTest": held}
-        # Priklad KV KDP z 29. 4. 2026 a hranice ucinnosti dne 15. 2. 2025.
-        dated = [{"ostatni": {"kryptoPrevody": [sale("2025-01-20", 50000), sale("2025-04-04", n)]}}
-                 for n in (30000, 80000)]
-        dated.append({"ostatni": {"kryptoPrevody": [sale("2025-02-14", 50000, 1000, True),
-                                                    sale("2025-02-15", 80000, 5000, True)]}})
-        self.assertEqual(self.table(*dated, year=2025)["dilci zaklad § 10"], ["50 000", "50 000", "49 000"])
+        # Hranice ucinnosti dne 15. 2. 2025.
+        dated = {"ostatni": {"kryptoPrevody": [sale("2025-02-14", 50000, 1000, True), sale("2025-02-15", 80000, 5000, True)]}}
+        self.assertEqual(self.table(dated, year=2025)["dilci zaklad § 10"], ["49 000"])
         def mixed(year, valuation=None, shares=30000000):
             share = {"nabyti": "2021-01-01", "prevod": f"{year}-07-01", "trzba": shares, "porizovaciCena": 5000000}
             if valuation is not None:
@@ -2095,20 +1996,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(self.table(*variants, year=2026)["DPP 1/1: ucast"], ["ne", "ne", "ne", "ano"])
         obzp = {"obzp": {"trvalyPobyt": True, "zamestnani": [], "osvc": [], "stat": []}}
         self.assertEqual(self.table(obzp, year=2025)["OBZP: rok"], ["33 696"])
-        for band, total in enumerate(["8 716", "16 745", "27 139"], 1):
-            r = invoke(DPFO, "pausalni-zaloha", "2025", str(band))
-            self.assertEqual(r.returncode, 0, r.stderr)
-            self.assertIn("celkem: " + total, r.stdout)
         self.assertEqual(self.calculate({"varianty": variants}).stdout, self.calculate({"rok": 2026, "varianty": variants}).stdout)
-        # Financni sprava: po prekroceni v dubnu a cervnu nastane platcovstvi v ruznych dnech.
-        for early, upper, day in [(False, False, "2026-01-01"), (True, False, "2025-04-16"), (False, True, "2025-06-17")]:
-            sales = [{"datum": "2025-04-15", "uplata": 2000001}]
-            if upper:
-                sales.append({"datum": "2025-06-16", "uplata": 600000})
-            self.input.write_text(json.dumps({"rok": 2025, "drivejsiPlatcovstvi": early, "plneni": sales}))
-            r = invoke(DPFO, "dph", self.input)
-            self.assertEqual(r.returncode, 0, r.stderr)
-            self.assertIn("Platcovstvi DPH: " + day, r.stdout)
 
     def test_filing_starts_and_losses_in_selected_year(self):
         failed = {"zamestnani": 1000, "pausalniRezim": {"pasmo": 1}}

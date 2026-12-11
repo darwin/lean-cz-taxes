@@ -189,6 +189,7 @@ Příkaz `lake exe dpfo dph <soubor.json>` vypíše roční obrat a den vzniku p
 ## Další příkazy
 
 - `python3 tools/proposals.py <soubor.json>` porovná zadané profily s místními verzemi sněmovních tisků. [Výběr tisku a čtení avíza](aviza.md)
+- `lake exe dpfo radky` vypíše jako seznam JSON všechny řádky, které tabulka umí zobrazit, s jedním zástupcem za měsíc, plátce, rok ztráty a nemovitou věc. Z něj se počítá, které řádky porovnává některý [vnější případ](overeni.md#přehled-a-pokrytí).
 
 ## Doklad v JSON
 

@@ -1,0 +1,374 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "ČSSZ, rozhodné částky pro účast OSVČ na důchodovém pojištění při vedlejší činnosti v roce 2025",
+    "url": "https://www.cssz.gov.cz/documents/20143/3201321/OSVC25%2BRozhodn%C3%A9%2B%C4%8D%C3%A1stky.pdf/7cc1a387-fad8-bec3-520e-8a4a788f61ac"
+  },
+  "radky": {
+    "zaklad": {"nazev": "Daňový základ z vedlejší činnosti", "model": "dilci zaklad § 7"},
+    "rozhodna": {"nazev": "Rozhodná částka podle počtu měsíců vedlejší činnosti", "model": "duchodove: rozhodna castka § 10"},
+    "ucast": {"nazev": "Účast na důchodovém pojištění", "model": "duchodove: ucast na pojisteni § 10"}
+  },
+  "priklady": [
+    {
+      "nazev": "1 měs. vedlejší činnosti, základ korunu pod rozhodnou částkou",
+      "popis": "Tabulka uvádí pro 1 měs. vedlejší činnosti rozhodnou částku 9304 Kč. Účast vzniká, když daňový základ rozhodné částky dosáhne.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 9303, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 1}},
+      "zadano": {"zaklad": 9303},
+      "hodnoty": {"zaklad": 9303, "rozhodna": 9304, "ucast": "ne"}
+    },
+    {
+      "nazev": "1 měs. vedlejší činnosti, základ přesně na rozhodné částce",
+      "popis": "Tabulka uvádí pro 1 měs. vedlejší činnosti rozhodnou částku 9304 Kč. Účast vzniká, když daňový základ rozhodné částky dosáhne.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 9304, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 1}},
+      "zadano": {"zaklad": 9304},
+      "hodnoty": {"zaklad": 9304, "rozhodna": 9304, "ucast": "ano"}
+    },
+    {
+      "nazev": "1 měs. vedlejší činnosti, základ korunu nad rozhodnou částkou",
+      "popis": "Tabulka uvádí pro 1 měs. vedlejší činnosti rozhodnou částku 9304 Kč. Účast vzniká, když daňový základ rozhodné částky dosáhne.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 9305, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 1}},
+      "zadano": {"zaklad": 9305},
+      "hodnoty": {"zaklad": 9305, "rozhodna": 9304, "ucast": "ano"}
+    },
+    {
+      "nazev": "2 měs. vedlejší činnosti, základ korunu pod rozhodnou částkou",
+      "popis": "Tabulka uvádí pro 2 měs. vedlejší činnosti rozhodnou částku 18616 Kč. Účast vzniká, když daňový základ rozhodné částky dosáhne.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 18615, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 2}},
+      "zadano": {"zaklad": 18615},
+      "hodnoty": {"zaklad": 18615, "rozhodna": 18616, "ucast": "ne"}
+    },
+    {
+      "nazev": "2 měs. vedlejší činnosti, základ přesně na rozhodné částce",
+      "popis": "Tabulka uvádí pro 2 měs. vedlejší činnosti rozhodnou částku 18616 Kč. Účast vzniká, když daňový základ rozhodné částky dosáhne.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 18616, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 2}},
+      "zadano": {"zaklad": 18616},
+      "hodnoty": {"zaklad": 18616, "rozhodna": 18616, "ucast": "ano"}
+    },
+    {
+      "nazev": "2 měs. vedlejší činnosti, základ korunu nad rozhodnou částkou",
+      "popis": "Tabulka uvádí pro 2 měs. vedlejší činnosti rozhodnou částku 18616 Kč. Účast vzniká, když daňový základ rozhodné částky dosáhne.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 18617, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 2}},
+      "zadano": {"zaklad": 18617},
+      "hodnoty": {"zaklad": 18617, "rozhodna": 18616, "ucast": "ano"}
+    },
+    {
+      "nazev": "3 měs. vedlejší činnosti, základ korunu pod rozhodnou částkou",
+      "popis": "Tabulka uvádí pro 3 měs. vedlejší činnosti rozhodnou částku 27928 Kč. Účast vzniká, když daňový základ rozhodné částky dosáhne.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 27927, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 3}},
+      "zadano": {"zaklad": 27927},
+      "hodnoty": {"zaklad": 27927, "rozhodna": 27928, "ucast": "ne"}
+    },
+    {
+      "nazev": "3 měs. vedlejší činnosti, základ přesně na rozhodné částce",
+      "popis": "Tabulka uvádí pro 3 měs. vedlejší činnosti rozhodnou částku 27928 Kč. Účast vzniká, když daňový základ rozhodné částky dosáhne.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 27928, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 3}},
+      "zadano": {"zaklad": 27928},
+      "hodnoty": {"zaklad": 27928, "rozhodna": 27928, "ucast": "ano"}
+    },
+    {
+      "nazev": "3 měs. vedlejší činnosti, základ korunu nad rozhodnou částkou",
+      "popis": "Tabulka uvádí pro 3 měs. vedlejší činnosti rozhodnou částku 27928 Kč. Účast vzniká, když daňový základ rozhodné částky dosáhne.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 27929, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 3}},
+      "zadano": {"zaklad": 27929},
+      "hodnoty": {"zaklad": 27929, "rozhodna": 27928, "ucast": "ano"}
+    },
+    {
+      "nazev": "4 měs. vedlejší činnosti, základ korunu pod rozhodnou částkou",
+      "popis": "Tabulka uvádí pro 4 měs. vedlejší činnosti rozhodnou částku 37240 Kč. Účast vzniká, když daňový základ rozhodné částky dosáhne.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 37239, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 4}},
+      "zadano": {"zaklad": 37239},
+      "hodnoty": {"zaklad": 37239, "rozhodna": 37240, "ucast": "ne"}
+    },
+    {
+      "nazev": "4 měs. vedlejší činnosti, základ přesně na rozhodné částce",
+      "popis": "Tabulka uvádí pro 4 měs. vedlejší činnosti rozhodnou částku 37240 Kč. Účast vzniká, když daňový základ rozhodné částky dosáhne.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 37240, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 4}},
+      "zadano": {"zaklad": 37240},
+      "hodnoty": {"zaklad": 37240, "rozhodna": 37240, "ucast": "ano"}
+    },
+    {
+      "nazev": "4 měs. vedlejší činnosti, základ korunu nad rozhodnou částkou",
+      "popis": "Tabulka uvádí pro 4 měs. vedlejší činnosti rozhodnou částku 37240 Kč. Účast vzniká, když daňový základ rozhodné částky dosáhne.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 37241, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 4}},
+      "zadano": {"zaklad": 37241},
+      "hodnoty": {"zaklad": 37241, "rozhodna": 37240, "ucast": "ano"}
+    },
+    {
+      "nazev": "5 měs. vedlejší činnosti, základ korunu pod rozhodnou částkou",
+      "popis": "Tabulka uvádí pro 5 měs. vedlejší činnosti rozhodnou částku 46552 Kč. Účast vzniká, když daňový základ rozhodné částky dosáhne.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 46551, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 5}},
+      "zadano": {"zaklad": 46551},
+      "hodnoty": {"zaklad": 46551, "rozhodna": 46552, "ucast": "ne"}
+    },
+    {
+      "nazev": "5 měs. vedlejší činnosti, základ přesně na rozhodné částce",
+      "popis": "Tabulka uvádí pro 5 měs. vedlejší činnosti rozhodnou částku 46552 Kč. Účast vzniká, když daňový základ rozhodné částky dosáhne.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 46552, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 5}},
+      "zadano": {"zaklad": 46552},
+      "hodnoty": {"zaklad": 46552, "rozhodna": 46552, "ucast": "ano"}
+    },
+    {
+      "nazev": "5 měs. vedlejší činnosti, základ korunu nad rozhodnou částkou",
+      "popis": "Tabulka uvádí pro 5 měs. vedlejší činnosti rozhodnou částku 46552 Kč. Účast vzniká, když daňový základ rozhodné částky dosáhne.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 46553, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 5}},
+      "zadano": {"zaklad": 46553},
+      "hodnoty": {"zaklad": 46553, "rozhodna": 46552, "ucast": "ano"}
+    },
+    {
+      "nazev": "6 měs. vedlejší činnosti, základ korunu pod rozhodnou částkou",
+      "popis": "Tabulka uvádí pro 6 měs. vedlejší činnosti rozhodnou částku 55864 Kč. Účast vzniká, když daňový základ rozhodné částky dosáhne.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 55863, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 6}},
+      "zadano": {"zaklad": 55863},
+      "hodnoty": {"zaklad": 55863, "rozhodna": 55864, "ucast": "ne"}
+    },
+    {
+      "nazev": "6 měs. vedlejší činnosti, základ přesně na rozhodné částce",
+      "popis": "Tabulka uvádí pro 6 měs. vedlejší činnosti rozhodnou částku 55864 Kč. Účast vzniká, když daňový základ rozhodné částky dosáhne.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 55864, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 6}},
+      "zadano": {"zaklad": 55864},
+      "hodnoty": {"zaklad": 55864, "rozhodna": 55864, "ucast": "ano"}
+    },
+    {
+      "nazev": "6 měs. vedlejší činnosti, základ korunu nad rozhodnou částkou",
+      "popis": "Tabulka uvádí pro 6 měs. vedlejší činnosti rozhodnou částku 55864 Kč. Účast vzniká, když daňový základ rozhodné částky dosáhne.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 55865, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 6}},
+      "zadano": {"zaklad": 55865},
+      "hodnoty": {"zaklad": 55865, "rozhodna": 55864, "ucast": "ano"}
+    },
+    {
+      "nazev": "7 měs. vedlejší činnosti, základ korunu pod rozhodnou částkou",
+      "popis": "Tabulka uvádí pro 7 měs. vedlejší činnosti rozhodnou částku 65176 Kč. Účast vzniká, když daňový základ rozhodné částky dosáhne.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 65175, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 7}},
+      "zadano": {"zaklad": 65175},
+      "hodnoty": {"zaklad": 65175, "rozhodna": 65176, "ucast": "ne"}
+    },
+    {
+      "nazev": "7 měs. vedlejší činnosti, základ přesně na rozhodné částce",
+      "popis": "Tabulka uvádí pro 7 měs. vedlejší činnosti rozhodnou částku 65176 Kč. Účast vzniká, když daňový základ rozhodné částky dosáhne.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 65176, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 7}},
+      "zadano": {"zaklad": 65176},
+      "hodnoty": {"zaklad": 65176, "rozhodna": 65176, "ucast": "ano"}
+    },
+    {
+      "nazev": "7 měs. vedlejší činnosti, základ korunu nad rozhodnou částkou",
+      "popis": "Tabulka uvádí pro 7 měs. vedlejší činnosti rozhodnou částku 65176 Kč. Účast vzniká, když daňový základ rozhodné částky dosáhne.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 65177, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 7}},
+      "zadano": {"zaklad": 65177},
+      "hodnoty": {"zaklad": 65177, "rozhodna": 65176, "ucast": "ano"}
+    },
+    {
+      "nazev": "8 měs. vedlejší činnosti, základ korunu pod rozhodnou částkou",
+      "popis": "Tabulka uvádí pro 8 měs. vedlejší činnosti rozhodnou částku 74488 Kč. Účast vzniká, když daňový základ rozhodné částky dosáhne.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 74487, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 8}},
+      "zadano": {"zaklad": 74487},
+      "hodnoty": {"zaklad": 74487, "rozhodna": 74488, "ucast": "ne"}
+    },
+    {
+      "nazev": "8 měs. vedlejší činnosti, základ přesně na rozhodné částce",
+      "popis": "Tabulka uvádí pro 8 měs. vedlejší činnosti rozhodnou částku 74488 Kč. Účast vzniká, když daňový základ rozhodné částky dosáhne.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 74488, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 8}},
+      "zadano": {"zaklad": 74488},
+      "hodnoty": {"zaklad": 74488, "rozhodna": 74488, "ucast": "ano"}
+    },
+    {
+      "nazev": "8 měs. vedlejší činnosti, základ korunu nad rozhodnou částkou",
+      "popis": "Tabulka uvádí pro 8 měs. vedlejší činnosti rozhodnou částku 74488 Kč. Účast vzniká, když daňový základ rozhodné částky dosáhne.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 74489, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 8}},
+      "zadano": {"zaklad": 74489},
+      "hodnoty": {"zaklad": 74489, "rozhodna": 74488, "ucast": "ano"}
+    },
+    {
+      "nazev": "9 měs. vedlejší činnosti, základ korunu pod rozhodnou částkou",
+      "popis": "Tabulka uvádí pro 9 měs. vedlejší činnosti rozhodnou částku 83800 Kč. Účast vzniká, když daňový základ rozhodné částky dosáhne.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 83799, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 9}},
+      "zadano": {"zaklad": 83799},
+      "hodnoty": {"zaklad": 83799, "rozhodna": 83800, "ucast": "ne"}
+    },
+    {
+      "nazev": "9 měs. vedlejší činnosti, základ přesně na rozhodné částce",
+      "popis": "Tabulka uvádí pro 9 měs. vedlejší činnosti rozhodnou částku 83800 Kč. Účast vzniká, když daňový základ rozhodné částky dosáhne.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 83800, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 9}},
+      "zadano": {"zaklad": 83800},
+      "hodnoty": {"zaklad": 83800, "rozhodna": 83800, "ucast": "ano"}
+    },
+    {
+      "nazev": "9 měs. vedlejší činnosti, základ korunu nad rozhodnou částkou",
+      "popis": "Tabulka uvádí pro 9 měs. vedlejší činnosti rozhodnou částku 83800 Kč. Účast vzniká, když daňový základ rozhodné částky dosáhne.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 83801, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 9}},
+      "zadano": {"zaklad": 83801},
+      "hodnoty": {"zaklad": 83801, "rozhodna": 83800, "ucast": "ano"}
+    },
+    {
+      "nazev": "10 měs. vedlejší činnosti, základ korunu pod rozhodnou částkou",
+      "popis": "Tabulka uvádí pro 10 měs. vedlejší činnosti rozhodnou částku 93112 Kč. Účast vzniká, když daňový základ rozhodné částky dosáhne.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 93111, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 10}},
+      "zadano": {"zaklad": 93111},
+      "hodnoty": {"zaklad": 93111, "rozhodna": 93112, "ucast": "ne"}
+    },
+    {
+      "nazev": "10 měs. vedlejší činnosti, základ přesně na rozhodné částce",
+      "popis": "Tabulka uvádí pro 10 měs. vedlejší činnosti rozhodnou částku 93112 Kč. Účast vzniká, když daňový základ rozhodné částky dosáhne.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 93112, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 10}},
+      "zadano": {"zaklad": 93112},
+      "hodnoty": {"zaklad": 93112, "rozhodna": 93112, "ucast": "ano"}
+    },
+    {
+      "nazev": "10 měs. vedlejší činnosti, základ korunu nad rozhodnou částkou",
+      "popis": "Tabulka uvádí pro 10 měs. vedlejší činnosti rozhodnou částku 93112 Kč. Účast vzniká, když daňový základ rozhodné částky dosáhne.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 93113, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 10}},
+      "zadano": {"zaklad": 93113},
+      "hodnoty": {"zaklad": 93113, "rozhodna": 93112, "ucast": "ano"}
+    },
+    {
+      "nazev": "11 měs. vedlejší činnosti, základ korunu pod rozhodnou částkou",
+      "popis": "Tabulka uvádí pro 11 měs. vedlejší činnosti rozhodnou částku 102424 Kč. Účast vzniká, když daňový základ rozhodné částky dosáhne.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 102423, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 11}},
+      "zadano": {"zaklad": 102423},
+      "hodnoty": {"zaklad": 102423, "rozhodna": 102424, "ucast": "ne"}
+    },
+    {
+      "nazev": "11 měs. vedlejší činnosti, základ přesně na rozhodné částce",
+      "popis": "Tabulka uvádí pro 11 měs. vedlejší činnosti rozhodnou částku 102424 Kč. Účast vzniká, když daňový základ rozhodné částky dosáhne.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 102424, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 11}},
+      "zadano": {"zaklad": 102424},
+      "hodnoty": {"zaklad": 102424, "rozhodna": 102424, "ucast": "ano"}
+    },
+    {
+      "nazev": "11 měs. vedlejší činnosti, základ korunu nad rozhodnou částkou",
+      "popis": "Tabulka uvádí pro 11 měs. vedlejší činnosti rozhodnou částku 102424 Kč. Účast vzniká, když daňový základ rozhodné částky dosáhne.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 102425, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 11}},
+      "zadano": {"zaklad": 102425},
+      "hodnoty": {"zaklad": 102425, "rozhodna": 102424, "ucast": "ano"}
+    },
+    {
+      "nazev": "12 měs. vedlejší činnosti, základ korunu pod rozhodnou částkou",
+      "popis": "Tabulka uvádí pro 12 měs. vedlejší činnosti rozhodnou částku 111736 Kč. Účast vzniká, když daňový základ rozhodné částky dosáhne.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 111735, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 12}},
+      "zadano": {"zaklad": 111735},
+      "hodnoty": {"zaklad": 111735, "rozhodna": 111736, "ucast": "ne"}
+    },
+    {
+      "nazev": "12 měs. vedlejší činnosti, základ přesně na rozhodné částce",
+      "popis": "Tabulka uvádí pro 12 měs. vedlejší činnosti rozhodnou částku 111736 Kč. Účast vzniká, když daňový základ rozhodné částky dosáhne.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 111736, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 12}},
+      "zadano": {"zaklad": 111736},
+      "hodnoty": {"zaklad": 111736, "rozhodna": 111736, "ucast": "ano"}
+    },
+    {
+      "nazev": "12 měs. vedlejší činnosti, základ korunu nad rozhodnou částkou",
+      "popis": "Tabulka uvádí pro 12 měs. vedlejší činnosti rozhodnou částku 111736 Kč. Účast vzniká, když daňový základ rozhodné částky dosáhne.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 111737, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 12}},
+      "zadano": {"zaklad": 111737},
+      "hodnoty": {"zaklad": 111737, "rozhodna": 111736, "ucast": "ano"}
+    }
+  ]
+}

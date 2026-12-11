@@ -30,10 +30,14 @@ hranice modelu drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
 - **Interpretace a zjednodušení se nepřikrývají.** Kde model zákon zužuje nebo vykládá, stojí to v komentáři
   jako `-- MODEL:` a v `doc/hranice-modelu.md`. Otevřené výkladové otázky patří do `doc/otazky.md`.
 - **Parametry roku** (průměrná mzda, minimální mzda) mají vlastní citaci prováděcího předpisu.
-- **Řádky formulářů jsou záznam, ne odhad.** Do `examples/formulare/` patří jen hodnoty, které oficiální
-  formulář pro syntetický vstup skutečně zobrazil, s obdobím, dnem ověření a verzí formuláře. Kde se model liší,
-  zapiš jeho hodnotu a důvod do `odchylky`; hodnoty formuláře neupravuj. Do formuláře nezadávej osobní údaje
-  a nic neodesílej.
+- **Vnější případ je záznam, ne odhad.** Do `examples/formulare/` patří jen hodnoty, které oficiální
+  formulář pro syntetický vstup skutečně zobrazil, s obdobím, dnem ověření a verzí formuláře. Do
+  `examples/priklady/` patří jen částky a dny, které úřední příklad, zkouška, výukový podklad nebo nezávislý
+  model skutečně uvádí, s adresou včetně strany a dnem ověření. Kde se model liší, zapiš jeho hodnotu a důvod
+  do `odchylky`; hodnoty zdroje neupravuj. Část zdroje, kterou model nepočítá, zapiš s důvodem do `mimoModel`.
+  Do formuláře nezadávej osobní údaje a nic neodesílej. Formát popisuje
+  [doc/overeni.md](doc/overeni.md#formát-záznamu), přehled v něm obnoví
+  `python3 -BEs tools/external_cases.py --write-doc`.
 - **Žádná osobní data v repu.** Repo je určené ke zveřejnění a nese jen syntetické scénáře. Soubor se
   skutečnými částkami drží uživatel mimo repo a nástroji ho předává cestou (`lake exe dpfo <soubor.json>`);
   do repa, commitů ani reportů se jeho obsah nepropisuje.
@@ -91,6 +95,6 @@ Scope je oblast repa, ne typ změny.
 
 - `lake build` — sestaví model a ověří všechny věty.
 - `just check` — build + kontrola přiložených textů, citací a historických znění + testy nástrojů a CLI
-  včetně shody s řádky formulářů v `examples/formulare/`.
+  + shoda s vnějšími případy v `examples/formulare/` a `examples/priklady/` s přehledem pokrytí.
 - `just fetch` — stáhne exporty e-Sbírky uvedené v manifestu do `.tmp/esel/.bulk` a ověří jejich velikost a SHA-256.
 - `just sources` — z ověřených exportů znovu vytvoří znění v `sources/esbirka/` a zapíše jejich otisky do manifestu (`tools/source_manifest.py build` a `record`).

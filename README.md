@@ -11,7 +11,7 @@ This Lean 4 model computes annual Czech personal income tax for 2025 and 2026 an
 insurance premiums of a self-employed person, including the flat-rate regime with its flat tax and monthly flat
 advances. Its proofs cover selected rules and thresholds. A command-line tool compares
 JSON scenarios, and the build checks statutory quotations against the official e-Sbírka texts and reference
-scenarios against rows of the official tax return and pension insurance forms.
+scenarios against rows of the official tax return and pension insurance forms and against published worked examples.
 
 ## Ukázka
 
@@ -55,8 +55,8 @@ rezidenta. Co přebírá ze vstupu a co vynechává, uvádí [Hranice modelu](do
   nejvýše o 23 Kč. [Co model počítá a dokazuje](doc/vysledky.md)
 - **Citace.** Každé počítající pravidlo a každá částka ze zákona nese doslovný úryvek ustanovení. `just check` ho
   ověří proti znění z otevřených dat e-Sbírky.
-- **Formuláře.** Syntetické případy porovnáváme řádek po řádku s elektronickým přiznáním EPO a s přehledem ČSSZ.
-  Každý rozdíl musí mít zapsaný důvod.
+- **Vnější případy.** Syntetické případy porovnáváme řádek po řádku s elektronickým přiznáním EPO, s přehledem ČSSZ
+  a s úředními, zkouškovými a výukovými příklady. Každý rozdíl musí mít zapsaný důvod.
 - **Vnější srovnání.** Samostatně lze spustit srovnání s 804 mzdovými scénáři OECD a s českým modelem Lexifiny.
   [Jak se model ověřuje](doc/overeni.md)
 
@@ -81,7 +81,7 @@ lake exe dpfo examples/varianty.json
 | [Vstupní JSON](doc/vstup.md) | formát souboru s variantami, výchozí hodnoty a pravidla zadávání |
 | [Hranice modelu](doc/hranice-modelu.md) | co model předpokládá, co přebírá ze vstupu a co nepočítá |
 | [Co model počítá a dokazuje](doc/vysledky.md) | dokázané věty, konkrétní částky, skoky a body zvratu paušálního režimu |
-| [Jak se model ověřuje](doc/overeni.md) | citace, porovnání s formuláři, testovací data pro rok 2025, srovnání s OECD a s Lexifinou |
+| [Jak se model ověřuje](doc/overeni.md) | citace, vnější případy a jejich pokrytí, testovací data pro rok 2025, srovnání s OECD a s Lexifinou |
 | [Výkladové otázky](doc/otazky.md) | otevřené otázky a vyřešená výkladová rozhodnutí |
 | [Struktura repozitáře a zdrojové texty](doc/vyvoj.md) | moduly, přidání dalšího předpisu a texty z e-Sbírky |
 | [Sesterské projekty](doc/sesterske-projekty.md) | české i zahraniční příklady formalizace práva |

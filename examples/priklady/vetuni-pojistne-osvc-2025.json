@@ -1,0 +1,43 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Veterinární univerzita Brno, cvičení k sociálnímu a zdravotnímu pojištění 2026, řešený příklad OSVČ",
+    "url": "https://cit.vfu.cz/ekonomika/cviceni/4%20SOCA%20ZDRA%202026%20_studenti%20s%20vysledky.pdf#page=41"
+  },
+  "radky": {
+    "prijmy": {"nazev": "Příjmy zahrnované do základu daně"},
+    "vydaje": {"nazev": "Výdaje ovlivňující základ daně"},
+    "zakladDane": {"nazev": "Základ daně", "model": "zaklad dane § 5"},
+    "dan": {"nazev": "Daň po základní slevě na poplatníka", "model": "predepsana dan § 38b"},
+    "zakladZdravotni": {"nazev": "Základ zdravotního pojistného (50 %)", "model": "zdravotni: vymerovaci zaklad § 3a"},
+    "zdravotni": {"nazev": "Zdravotní pojistné za rok", "model": "zdravotni: pojistne OSVC § 2"},
+    "zdravotniZalohy": {"nazev": "Zaplacené zálohy na zdravotní pojistné"},
+    "zdravotniDoplatek": {"nazev": "Doplatek zdravotního pojistného", "model": "zdravotni: doplatek/preplatek"},
+    "zakladDuchodove": {"nazev": "Základ důchodového pojistného (55 %)", "model": "duchodove: vymerovaci zaklad § 5b"},
+    "duchodove": {"nazev": "Důchodové pojistné za rok", "model": "duchodove: pojistne OSVC § 7/1"},
+    "novaZdravotni": {"nazev": "Nová měsíční záloha na zdravotní pojistné", "model": "zdravotni: zaloha 4"},
+    "novaDuchodove": {"nazev": "Nová měsíční záloha na důchodové pojistné", "model": "duchodove: zaloha 4"}
+  },
+  "priklady": [
+    {
+      "nazev": "Veterinární lékař s hlavní činností a skutečnými výdaji, rok 2025",
+      "popis": "Příjmy 860 000 Kč, skutečné výdaje 250 000 Kč, celý rok hlavní činnost. Na zdravotních zálohách zaplaceno 31 524 Kč.",
+      "obdobi": 2025,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"jine": 860000, "vydaje": "skutecne", "skutecneVydaje": 250000}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniZalohy": {"dosavadniZaloha": 3143, "zaplaceno": 31524}}},
+      "zadano": {"prijmy": 860000, "vydaje": 250000, "zdravotniZalohy": 31524},
+      "hodnoty": {"prijmy": 860000, "vydaje": 250000, "zakladDane": 610000, "dan": 60660, "zakladZdravotni": 305000, "zdravotni": 41175, "zdravotniZalohy": 31524, "zdravotniDoplatek": 9651, "zakladDuchodove": 335500, "duchodove": 97966}
+    },
+    {
+      "nazev": "Nové zálohy na rok 2026 z přehledů za rok 2025",
+      "popis": "Zálohy po podání přehledů za rok 2025 se základem daně 610 000 Kč. Cvičení neuvádí den podání přehledů, vstup je klade do března, porovnává se dubnová záloha. Výše dosavadních záloh je zvolená.",
+      "obdobi": 2026,
+      "overeno": "2026-12-11",
+      "obdobiModelu": 2026,
+      "varianta": {"osvc": {"jine": 860000, "vydaje": "skutecne", "skutecneVydaje": 250000}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniZalohy": {"dosavadniZaloha": 3143, "prehled": {"mesic": 3, "vymerovaciZaklad": 305000, "mesicuVykonu": 12}}, "duchodoveZalohy": {"dosavadniZaloha": 4759, "prehled": {"mesic": 3, "danovyZaklad": 610000, "mesicuVykonu": 12}}}},
+      "hodnoty": {"novaZdravotni": 3432, "novaDuchodove": 8164},
+      "odchylky": {"duvod": "Cvičení dělí roční pojistné 97 966 Kč dvanácti. Model počítá zálohu z měsíčního vyměřovacího základu: 55 % z dvanáctiny 610 000 Kč je po zaokrouhlení nahoru 27 959 Kč a 29,2 % z něj 8 164,03 Kč, po zaokrouhlení nahoru 8 165 Kč.", "model": {"novaDuchodove": 8165}}
+    }
+  ]
+}

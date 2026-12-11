@@ -6,7 +6,7 @@ bulk := ".tmp/esel/.bulk"
 build:
     lake build
 
-# overi model, prilozene texty, citace, historicka zneni, extrakci zdroju, rozhrani prikazu a shodu s formulari
+# overi model, prilozene texty, citace, historicka zneni, extrakci zdroju, rozhrani prikazu a shodu s vnejsimi pripady
 check: build
     python3 -BEs tools/source_manifest.py verify
     python3 -BEs tools/check_quotes.py
@@ -14,6 +14,8 @@ check: build
     python3 -BEs tools/test_esel_extract.py
     python3 -BEs tools/findings.py
     python3 -I tools/test_cli.py
+    python3 -BEs tools/test_external_cases.py
+    python3 -BEs tools/external_cases.py
 
 # stahne a overi vsechny exporty vydani v manifestu
 fetch:
