@@ -57,7 +57,7 @@ theorem childrenBenefit_nonneg : ∀ (cs : List Child), 0 ≤ childrenBenefit cs
       split
       · exact amount
       · apply Int.mul_nonneg (by omega) (by omega)
-    simp only [childrenBenefit]
+    simp only [childrenBenefit, List.map_cons, List.sum_cons] at this ⊢
     omega
 
 theorem childBenefit_nonneg (x : Personal) : 0 ≤ childBenefit x :=

@@ -424,9 +424,8 @@ def childAmount (c : Child) : Int :=
   if c.ztpp then 2 * a else a
 
 /-- § 35c odst. 1 a 7: soucet naroku podle poradi a ZTP/P. -/
-def childrenBenefit : List Child → Int
-  | [] => 0
-  | c :: cs => prorate (childAmount c) c.months + childrenBenefit cs
+def childrenBenefit (children : List Child) : Int :=
+  (children.map fun c => prorate (childAmount c) c.months).sum
 
 /-- § 35c odst. 1: celkove zvyhodneni poplatnika. -/
 def childBenefit (x : Personal) : Int := childrenBenefit x.children
