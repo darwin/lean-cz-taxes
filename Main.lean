@@ -572,6 +572,7 @@ structure Variant where
   name : String
   input : Json
   cooperation : Bool := false
+  separateIncome : Int := 0
   taxpayer : Taxpayer
   flow : Option CashFlow
   premiums : Premiums
@@ -593,6 +594,10 @@ structure Assessment where
   flat : Option Zdp.PausalniRezim.Result := none
   balances : Option CzLaw.Zdp.PausalniRezim.Balances := none
 
+/-- § 38g a § 7a: prijmy v samostatnem zakladu zustavaji zdanitelnymi prijmy § 8. -/
+def Variant.forIncomeTests (v : Variant) : Taxpayer :=
+  { v.taxpayer with capital := { v.taxpayer.capital with other := v.taxpayer.capital.other + v.separateIncome } }
+
 def filingLabel (p : Params) (a : Assessment) : String := Id.run do
   let v := a.variant
   let agreements := v.agreements.filter fun g => !(g.finalWithholding p) && 0 < g.earnings.sum
@@ -604,7 +609,7 @@ def filingLabel (p : Params) (a : Assessment) : String := Id.run do
   let signed := if knownUnsigned then some false else v.signed.orElse fun _ =>
     if complete then some true else none
   let employers := v.concurrent.orElse fun _ => if complete && !overlap then some false else none
-  let t := { v.taxpayer with employment := v.taxpayer.employment + agreementWages agreements false p }
+  let t := { v.forIncomeTests with employment := v.taxpayer.employment + agreementWages agreements false p }
   return match filingReason t employers signed (a.flat.map (·.amounts.isSome)) p with
     | .lowIncome => "ne (do limitu)"
     | .employeeExemption => "ne (vyjimka zamestnance)"
@@ -633,17 +638,17 @@ def Variant.assess (v : Variant) (p : Params) : Except String Assessment := do
   if let some f := v.flat then
     if v.premiums.healthSchedule.isSome then throw "zdravotniZalohy jsou urceny pro bezny rezim po cely rok"
     let flat := Zdp.PausalniRezim.compute p f.chosen f.months
-      { v.taxpayer with employment := v.taxpayer.employment + agreementWages v.agreements false p } f.notified
+      { v.forIncomeTests with employment := v.taxpayer.employment + agreementWages v.agreements false p } f.notified
     if flat.amounts.isSome then return { variant := v, flat := some flat }
     -- MODEL: [failed-default.main] bez udaju pro prehled predpokladame hlavni cinnost v mesicich rezimu a zadne vyloucene mesice.
     let (year, pension) ← assessPension (v.premiums.pension.getD (.single .main { worked := f.months }))
-    let r := CzLaw.Zdp.PausalniRezim.settleAfterFlat p taxInput pension (f.paid.map fun a => { a with otherTax := a.otherTax + credit })
+    let r := CzLaw.Zdp.PausalniRezim.settleAfterFlat p taxInput pension (f.paid.map fun a => { a with otherTax := a.otherTax + credit }) v.separateIncome
     return {
       variant := v, flat := some flat, tax := some r.tax, pension := some (year, r.pension)
       health := some (CzLaw.ZdravotniPojistne.Osvc.minimumMultiple, r.health), balances := r.balances, taxBalance := r.balances.map (·.tax) }
   if v.premiums.retirementMonths.isSome && v.premiums.pension.isNone then
     throw "starobniDuchodMesicu vyzaduje mesice duchodoveho pojisteni"
-  let tax := compute p { taxInput with withheld := taxInput.withheld || v.payments.any (·.withheld > 0) }
+  let tax := compute p { taxInput with withheld := taxInput.withheld || v.payments.any (·.withheld > 0) } v.separateIncome
   return {
     variant := v, tax := some tax, taxBalance := v.payments.map (fun a => a.balance tax.annualNet - credit)
     health := v.premiums.health.map fun m => (m, ZdravotniPojistne.Osvc.compute p m v.taxpayer)
@@ -765,6 +770,7 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
   let agreementLabels := groups.flatMap fun (payer, month) =>
     ["ucast", "druh dane", "srazka", "zaloha", "bonus"].map fun label => s!"DPP {payer}/{month}: {label}"
   let showObzp := vs.any (·.variant.obzp.isSome)
+  let showSeparate := vs.any (·.variant.separateIncome > 0)
   let showFlow := vs.any (·.variant.flow.isSome)
   let showHealthSchedule := vs.any (·.variant.premiums.healthSchedule.isSome)
   let showHealth := vs.any (·.health.isSome)
@@ -781,7 +787,7 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
     let cost ← (← r.flat).costIfPaidInFull f.chosen
     return flow.receipts - flow.payments - cost - (r.variant.obzp.getD []).sum
   let showPaidCash := vs.any fun r => (paidCash r).isSome
-  let labels := ["Varianta"] ++ rows.map Prod.fst ++ ["doplatek/preplatek DPFO (r. 91)", "podat priznani § 38g"] ++ lossLabels ++ wageLabels ++ agreementLabels
+  let labels := ["Varianta"] ++ rows.map Prod.fst ++ ["doplatek/preplatek DPFO (r. 91)", "podat priznani § 38g"] ++ (if showSeparate then ["samostatny zaklad § 16a", "dan ze samostatneho zakladu § 16a"] else []) ++ lossLabels ++ wageLabels ++ agreementLabels
     ++ (if months.isEmpty then [] else ["mzdy: uhrn zaloh", "mzdy: uhrn bonusu"])
     ++ (if showHealth then healthMonthsLabel :: healthRows.map Prod.fst else [])
     ++ (if showHealthSchedule then (List.range' 1 12).map (fun m => s!"zdravotni: zaloha {m}") ++
@@ -854,7 +860,8 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
           ++ (if joint then ["ve mzde", "ve mzde"] else [fmt (g.slip p).advance, fmt (g.slip p).bonus])
     let wageTotals := if months.isEmpty then [] else if v.wages.isEmpty then ["-", "-"]
       else [fmt (slips.map (·.2.advance)).sum, fmt (slips.map (·.2.bonus)).sum]
-    let cells := [s!"{i + 1}. {v.name}"] ++ values ++ [(r.taxBalance.map fmt).getD "-", filingLabel p r] ++ lossCells ++ wageCells ++ agreementCells ++ wageTotals ++ health ++ schedule ++ pension ++ discount ++ exemption ++ obzp ++ flat ++ balances ++ flow ++ net
+    let cells := [s!"{i + 1}. {v.name}"] ++ values ++ [(r.taxBalance.map fmt).getD "-", filingLabel p r] ++ (if showSeparate then
+      (if r.tax.isSome then [fmt v.separateIncome, fmt (separateTax v.separateIncome)] else ["-", "-"]) else []) ++ lossCells ++ wageCells ++ agreementCells ++ wageTotals ++ health ++ schedule ++ pension ++ discount ++ exemption ++ obzp ++ flat ++ balances ++ flow ++ net
       ++ (if showPaidCash then [((paidCash r).map fmt).getD "-"] else [])
     columns := columns.push cells
   return (labels, columns.toList)
@@ -897,7 +904,7 @@ def Assessment.groups (r : Assessment) (p : Params) : List String := Id.run do
   let secondary := r.pension.any (·.2.decisiveAmount.isSome)
   let defaults := [("annual", true), ("ordinary", ordinary), ("ordinary-filing", ordinary && (v.flat.isNone || p == .tax2025)), ("employment", t.employment != 0),
     ("personal", ordinary && has v.input "osobni"), ("children", ordinary && !t.personal.children.isEmpty),
-    ("business", business), ("flat-expenses", business && t.selfEmployed.mode == .flat),
+    ("separate", ordinary && v.separateIncome > 0), ("business", business), ("flat-expenses", business && t.selfEmployed.mode == .flat),
     ("actual-expenses", business && t.selfEmployed.mode == .actual), ("rent", ordinary && has v.input "najem"),
     ("capital", has v.input "kapital"), ("securities", sec), ("crypto", crypto),
     ("aggregate", (sec && !has other "akcie") || (crypto && !has other "kryptoPrevody")),
@@ -944,7 +951,7 @@ def assessmentData (p : Params) (vs : List Assessment) : Json :=
     Json.mkObj [("nazev", toJson r.variant.name), ("castky", r.amounts), ("skupiny", toJson (r.groups p)), ("meze", r.limits),
       ("radky", Json.mkObj ((keys.drop 1).zip (((columns.headD []).drop 1).map toJson)))]))]
 
-def variantKeys : List String := ["nazev", "tok", "zamestnani", "vybranoSrazkou", "osvc", "kapital", "najem", "ostatni", "odpocty", "osobni", "pojistne", "pausalniRezim", "platbyDane", "mzdyPoMesicich", "dpp", "zahrnoutSrazkuDpp", "priznani", "drivejsiZtraty", "obzp"]
+def variantKeys : List String := ["samostatnyZaklad", "nazev", "tok", "zamestnani", "vybranoSrazkou", "osvc", "kapital", "najem", "ostatni", "odpocty", "osobni", "pojistne", "pausalniRezim", "platbyDane", "mzdyPoMesicich", "dpp", "zahrnoutSrazkuDpp", "priznani", "drivejsiZtraty", "obzp"]
 
 def parseVariant (p : Params) (j : InputObj) (fallback : String) : Except String Variant := do
   let .str name := j.field "nazev" (.str fallback)
@@ -972,13 +979,13 @@ def parseVariant (p : Params) (j : InputObj) (fallback : String) : Except String
     if (filing.fields.get? key).isSome then some <$> flag filing key else pure none
   let taxpayer := { t with employment := t.employment + (wages.map (·.gross)).sum }
   return {
-    name, input := .obj j.fields, taxpayer, flow, premiums := ← parsePremiums p j, flat, payments, wages,
+    name, input := .obj j.fields, separateIncome := ← num (← j.object "samostatnyZaklad" ["zahranicniDividendy"]) "zahranicniDividendy", taxpayer, flow, premiums := ← parsePremiums p j, flat, payments, wages,
     agreements := ← parseAgreements j wages, includeWithholding := ← flag j "zahrnoutSrazkuDpp"
     concurrent := ← fact "soubezniPlatci", signed := ← fact "prohlaseniUVsech", obzp := ← parseObzp p j }
 
 def Variant.hasFlatTax (v : Variant) (p : Params) : Bool :=
   v.flat.any fun f =>
-    let t := { v.taxpayer with employment := v.taxpayer.employment + agreementWages v.agreements false p }
+    let t := { v.forIncomeTests with employment := v.taxpayer.employment + agreementWages v.agreements false p }
     (CzLaw.Zdp.PausalniRezim.flatTaxBand t f.chosen f.notified).isSome
 
 def expandCooperation (p : Params) (j : InputObj) (owner : Variant) : Except String (List Variant) := do
@@ -1045,6 +1052,24 @@ def vatCommand (data : Json) : Except String String := do
   let day := ((r.starts early).map toString).getD "nevznika"
   return s!"Obrat za rok {year}: {fmtAmount r.turnover} Kc\nPlatcovstvi DPH: {day}"
 
+/-- Srovnani ze stejneho rozpoctu jednoho spolecnika bez dalsich prijmu. -/
+def companyCommand (data : Json) : Except String String := do
+  let j ← inputObj "$" data ["rok", "zisk", "mesicu", "mesicniMzda", "osobni"]
+  let some p := Params.ofYear? ((← optionalAmount j "rok").getD p2026.year).toNat | throw "nepodporovany rok s.r.o."
+  let profit ← requiredAmount j "zisk"
+  let months ← monthsPaid j "mesicu"
+  if months == 0 then throw "mesicu musi byt 1 az 12"
+  let wage := (← optionalAmount j "mesicniMzda").getD (CzLaw.Zdp.Dppo.affordableWage p months profit.toNat)
+  if wage < p.minimumWage then throw "rozpocet nebo zadana mzda nedosahuje minimalni mzdy za plny mesic"
+  let pay := CzLaw.Zdp.Dppo.payroll p months wage
+  if profit < pay.cost then throw "mzda a odvody firmy prevysuji zisk"
+  let person ← parsePersonal j
+  let d := CzLaw.Zdp.Dppo.payout p profit {} person
+  let w := CzLaw.Zdp.Dppo.payout p profit pay person
+  return (Json.mkObj [("rok", toJson p.year), ("zisk", toJson profit), ("mesicu", toJson months),
+    ("mesicniMzda", toJson wage), ("dividenda", toJson d), ("mzdaAZbylaDividenda", toJson w),
+    ("rozdilCisteho", toJson (w.net - d.net))]).compress
+
 def readJsonFile (path : String) : IO (Except String Json) := do
   let read : IO String := do
     if path == "-" then (← IO.getStdin).readToEnd else IO.FS.readFile path
@@ -1055,8 +1080,8 @@ def readJsonFile (path : String) : IO (Except String Json) := do
 
 def main (args : List String) : IO UInt32 := do
   match args with
-  | ["dph", path] =>
-    match (← readJsonFile path) >>= vatCommand with
+  | ["sro", path] | ["dph", path] =>
+    match (← readJsonFile path) >>= (if args.head? == some "sro" then companyCommand else vatCommand) with
     | .ok result => IO.println result; return 0
     | .error e => IO.eprintln s!"chyba: {e}"; return 1
   | "pausalni-zaloha" :: year :: band :: rest =>

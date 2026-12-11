@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 INTEGER = r"(?:\d{1,3}(?: \d{3})+|\d+)"
 STATED = re.compile(rf"(?<![\d,])[-−]?{INTEGER}(?:,\d+|(?= ?(?:Kč|%|násob)))")
 # Nasobky a dily, ktere predpis pise slovem.
-WORDS = {"šestinásob": 6, "dvanáctin": 12, "třicetišestinásob": 36, "čtyřicetiosminásob": 48}
+WORDS = {"celé tisíce kč": 1000, "třetin": 3, "šestinásob": 6, "dvanáctin": 12, "třicetišestinásob": 36, "čtyřicetiosminásob": 48}
 SPELLED = re.compile(r"\b(?:" + "|".join(WORDS) + ")", re.IGNORECASE)
 # Druhy citaci podle CzLaw.QuoteKind.
 KINDS = ("rule", "input", "excluded")

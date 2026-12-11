@@ -352,6 +352,18 @@ def tax16 (p : Params) (b : Int) : Int :=
   DanovyRad.Rounding.roundUpFromHalere
     (rateBasic * min b (rateThreshold p) + rateHigh * pos (b - rateThreshold p))
 
+/-- § 16a odst. 1: samostatna sazba pro volbu podle § 8 odst. 8. -/
+def separateRate : Int := 15
+
+/-- § 16a odst. 2: samostatny zaklad zaokrouhleny na cela sta dolu. -/
+def separateTax (income : Int) : Int := roundDown100 (pos income) * separateRate / 100
+
+/-- § 16ab odst. 1 az 3: sleva na dani patri k § 16, nevycerpany bonus snizuje dan podle § 16a. -/
+def offsetSeparate (general bonus separate : Int) : Int × Int :=
+  (general + pos (separate - bonus), pos (bonus - separate))
+
+attribute [law_rule] separateRate separateTax offsetSeparate
+
 /-! ## Slevy § 35ba a zvyhodneni § 35c -/
 
 /-- § 35bb odst. 1 a 2: narok a vyse slevy na manzela. -/
@@ -435,8 +447,8 @@ Vstup je po vylouceni osvobozenych, vyjmutych a konecne srazkove zdanenych prijm
 def bonusIncome (t : Taxpayer) : Rat := (pos t.employment : Rat) + max t.selfEmployed.income 0
 
 /-- § 16ab, § 35ba, § 35c a § 38b: rocni vypocet a predepsana dan. -/
-def compute (p : Params) (t : Taxpayer) : Result :=
-  -- MODEL: [ordinary.separate] samostatny zaklad podle § 16a neni zahrnut. Srazku z DPP pro § 36 odst. 6 predava modul Agreements.
+def compute (p : Params) (t : Taxpayer) (separateIncome : Option Int := none) : Result :=
+  -- MODEL: [ordinary.separate] samostatny zaklad tvori uhrn zvolenych zpusobilych zahranicnich dividend bez zapoctu zahranicni dane. Srazku z DPP pro § 36 odst. 6 predava modul Agreements.
   -- MODEL: [ordinary.deductions] bez odpoctu na vyzkum ci vzdelavani (§ 34 odst. 4) a bez slev § 35, 35a a 35b.
   let rb := reducedBase t p
   let d16 := tax16 p rb
@@ -447,8 +459,11 @@ def compute (p : Params) (t : Taxpayer) : Result :=
   let cc := min cb after
   let raw := cb - cc
   let bonus := if bonusIncomeThreshold p ≤ bonusIncome t ∧ bonusMin ≤ raw then raw else 0
-  let calculated := after - cc
-  let due := assessedTax t.withheld (taxableIncome t) calculated
+  let (calculated, bonus) := match separateIncome with
+    | none => (after - cc, bonus)
+    | some amount => offsetSeparate (after - cc) bonus (separateTax amount)
+  let income := match separateIncome with | none => taxableIncome t | some amount => taxableIncome t + amount
+  let due := assessedTax t.withheld income calculated
   { partial6 := partial6 t, partial7 := partial7 t, partial8 := partial8 t, partial9 := partial9 t,
     partial10 := partial10 t, unusedLoss := unusedLoss t, taxBase := taxBase t, deductions := deductions t p,
     reducedBase := rb, tax16 := d16, credits35ba := c, taxAfterCredits := after,

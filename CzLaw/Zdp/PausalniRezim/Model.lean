@@ -198,8 +198,8 @@ Zdravotni minimum je celorocni i pri ucasti v rezimu jen po cast roku. -/
 -- MODEL: [failed-flat.secondary] podle pokynu CSSZ pro vyporadani prehledu se priznana vedlejsi cinnost posoudi podle
 -- § 10 odst. 2 a 3 zakona c. 155/1995 Sb. Dobrovolnou ucast model nepocita.
 def settleAfterFlat (p : Params) (t : Taxpayer) (pension : SocialniPojistne.Osvc.Result)
-    (paid : Option PaidAdvances := none) : OrdinaryReturn :=
-  let tax := Dpfo.compute p { t with withheld := t.withheld || paid.any (fun a => a.withheldTax > 0) }
+    (paid : Option PaidAdvances := none) (separateIncome : Option Int := none) : OrdinaryReturn :=
+  let tax := Dpfo.compute p { t with withheld := t.withheld || paid.any (fun a => a.withheldTax > 0) } separateIncome
   let health := ZdravotniPojistne.Osvc.compute p ZdravotniPojistne.Osvc.minimumMultiple t
   { tax, pension, health, balances := paid.map (·.balances tax.annualNet pension.premium health.premium) }
 

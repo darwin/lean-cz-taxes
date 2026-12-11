@@ -25,6 +25,18 @@ pocitajici deklarace `law_rule` potrebuje aspon jednu citaci druhu `.rule`.
 namespace CzLaw.Zdp.Dpfo
 
 def quotes : List Quote := [
+  ⟨.rule, [``separateRate, ``separateTax], "sb-1992-586_2026-08-01", "norma/cast_1/par_16a/odst_1",
+    "Sazba daně pro samostatný základ daně činí 15 %."⟩,
+  ⟨.rule, [``separateTax], "sb-1992-586_2026-08-01", "norma/cast_1/par_16a/odst_2",
+    "samostatného základu daně zaokrouhleného na celá sta Kč dolů"⟩,
+  ⟨.rule, [``separateTax], "sb-1992-586_2026-08-01", "norma/cast_1/par_8/odst_8",
+    "zahrnou se do tohoto základu daně veškeré příjmy podle věty první"⟩,
+  ⟨.rule, [``offsetSeparate, ``compute], "sb-1992-586_2026-08-01", "norma/cast_1/par_16ab/odst_1",
+    "součet daně podle § 16 snížené o slevy na dani a daně podle § 16a"⟩,
+  ⟨.rule, [``offsetSeparate], "sb-1992-586_2026-08-01", "norma/cast_1/par_16ab/odst_2",
+    "sníží se o tuto daň daňový bonus a daň poplatníka se rovná nule"⟩,
+  ⟨.rule, [``offsetSeparate], "sb-1992-586_2026-08-01", "norma/cast_1/par_16ab/odst_3",
+    "daňový bonus je roven nule a daň poplatníka se rovná dani podle § 16a snížené o daňový bonus"⟩,
   ⟨.ruleFor 2025, [``p2025, ``Params.assessmentBase, ``WageYear.assessmentBase], "sb-2024-282_2025-01-01", "norma/par_1/odst_1",
     "za rok 2023 činí 43 682 Kč."⟩,
   ⟨.ruleFor 2025, [``p2025, ``Params.conversionCoefficient, ``WageYear.conversionCoefficient], "sb-2024-282_2025-01-01", "norma/par_1/odst_2",

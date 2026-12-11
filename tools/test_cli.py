@@ -148,6 +148,35 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(case["hranice"][0]["vysledky"][0]["rozdil"]["danPoBonusu"], -15000)
         self.assertEqual(case["zmeny"][-1]["vysledky"][0]["rozdil"]["danPoBonusu"], -7500)
 
+    def test_company_wage_and_dividends(self):
+        def company(**fields):
+            self.input.write_text(json.dumps(fields))
+            res = invoke(DPFO, "sro", self.input)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            return json.loads(res.stdout)
+        case = company(zisk=1000000, mesicniMzda=50000)
+        self.assertEqual(case["dividenda"]["net"], 671500)
+        wage = case["mzdaAZbylaDividenda"]
+        self.assertEqual((wage["profitAfterWages"], wage["corporateTax"], wage["dividend"], wage["withholding"]),
+                         (197200, 41370, 155830, 23374))
+        self.assertEqual((wage["personalTaxAfterBonus"], wage["net"], case["rozdilCisteho"]), (59160, 603696, -67804))
+        for year in (2025, 2026):
+            case = company(rok=year, zisk=3000000)
+            wage = case["mzdaAZbylaDividenda"]
+            self.assertLess(wage["profitAfterWages"], 24)
+            cap = (46557 if year == 2025 else 48967) * 48
+            self.assertLessEqual(wage["payroll"]["employeeSocial"], (cap * 71 + 999) // 1000 + 11)
+        rows = self.table({"samostatnyZaklad": {"zahranicniDividendy": 100099}},
+                          {"zamestnani": 134400, "osobni": {"deti": [False]},
+                           "samostatnyZaklad": {"zahranicniDividendy": 100000}},
+                          {"osvc": {"zivnost": 800000}, "pausalniRezim": {"pasmo": 1},
+                           "samostatnyZaklad": {"zahranicniDividendy": 50001}})
+        self.assertEqual(rows["dan ze samostatneho zakladu § 16a"], ["15 000", "15 000", "7 500"])
+        self.assertEqual(rows["dan poplatnika § 16ab"][:2], ["15 000", "0"])
+        self.assertEqual(rows["rocni narok na bonus"][1], "204")
+        self.assertIn("ano", rows["podat priznani § 38g"][0])
+        self.assertIn("ne", rows["pausalni: dan rovna pausalni § 7a/1"][2])
+
     def test_deductions_and_cash(self):
         rows = self.table(
             {"zamestnani": 1000000, "odpocty": {"dary": 300000}},

@@ -21,11 +21,16 @@ import CzLaw.Zdp.PausalniRezim.Theorems
 import CzLaw.Zdp.PausalniRezim.BreakEven
 import CzLaw.Zdp.PausalniRezim.Quotes
 
+import CzLaw.Zdp.Dppo.Quotes
+import CzLaw.SocialniPojistne.Zamestnanec.Quotes
+import CzLaw.ZdravotniPojistne.Zamestnanec.Quotes
+
 namespace CzLaw
 
 def allQuotes : List Quote :=
   DanovyRad.Rounding.quotes ++ Zdp.Dpfo.quotes ++ ZdravotniPojistne.Osvc.quotes
     ++ SocialniPojistne.Osvc.quotes ++ Zdp.PausalniRezim.quotes ++ ZdravotniPojistne.Obzp.quotes ++ Dph.Registrace.quotes
+    ++ Zdp.Dppo.quotes ++ SocialniPojistne.Zamestnanec.quotes ++ ZdravotniPojistne.Zamestnanec.quotes
 
 /-- Hodnoty ciselnych deklaraci `law_rule`, ktere `tools/check_quotes.py` hleda v jejich citacich. -/
 def lawValues : List (String × List SourceValue) := law_values%
