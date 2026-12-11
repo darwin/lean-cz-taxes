@@ -686,8 +686,8 @@ class CommandLineTests(unittest.TestCase):
         self.assert_error(bad({"prumernaMzda": 54000}), 1, "$.odhad vyzaduje prave jedno z poli minimalniMzda a rustMinimalniMzdy")
         self.assert_error(bad({"pravidlaRoku": 2026, "prumernaMzda": 54000, "minimalniMzda": 27000}, 2026), 1,
                           "rok 2026 musi nasledovat nejvyse deset let po roce pravidel 2026")
-        self.assert_error(bad({"prumernaMzda": 54000, "minimalniMzda": 27000}, 2027), 1,
-                          "$.odhad pro rok 2027 smi doplnit jen rozhodnyPrijemDohody, ostatni parametry jsou vyhlasene")
+        self.assert_error(bad({"rozhodnyPrijemDohody": 13000}, 2027), 1,
+                          "rok 2027 musi nasledovat nejvyse deset let po roce pravidel 2027")
         self.assert_error(bad({"pravidlaRoku": 2024, "prumernaMzda": 54000, "minimalniMzda": 27000}), 1, "$.odhad.pravidlaRoku: nepodporovane obdobi 2024")
         self.assert_error(bad({"rustPrumerneMzdy": 5.123, "minimalniMzda": 27000}), 1, "presnost nejvyse na setiny procenta")
 
@@ -1915,22 +1915,22 @@ class CommandLineTests(unittest.TestCase):
         self.assertNotIn("prirazka", self.calculate({"rok": 2026, "varianty": [flat(900000, pasmo=1)]}).stdout)
         # Dohoda bez prohlaseni: do roku 2026 srazka dolu, od roku 2027 samostatna zaloha nahoru (§ 6 odst. 4 a 18).
         agreement = {"dpp": [{"platce": 1, "mesic": 3, "odmeny": [10001], "prohlaseni": False}]}
-        self.assert_error(self.calculate({"rok": 2027, "varianty": [agreement]}), 1,
-                          "castka rozhodna pro ucast z dohody o provedeni prace pro rok 2027 neni vyhlasena")
-        threshold = {"rozhodnyPrijemDohody": 12500}
         kinds = lambda result: [(v["radky"]["DPP 1/3: druh dane"], v["radky"]["DPP 1/3: srazka"], v["radky"]["dilci zaklad § 6"])
                                 for v in result["varianty"]]
         included = dict(agreement, zahrnoutSrazkuDpp=True)
         self.assertEqual(kinds(data(agreement, included, year=2026)), [("srazka", "1 500", "0"), ("srazka", "1 500", "10 001")])
-        self.assertEqual(kinds(data(agreement, included, odhad=threshold)),
+        self.assertEqual(kinds(data(agreement, included)),
                          [("samostatna zaloha", "1 501", "0"), ("samostatna zaloha", "1 501", "10 001")])
-        self.assertEqual(data(dict(agreement, dpp=[dict(agreement["dpp"][0], odmeny=[12500])]), odhad=threshold)["varianty"][0]["radky"]["DPP 1/3: ucast"], "ano")
-        receipt = data(agreement, command="--json", odhad=threshold)
-        self.assertEqual((receipt["odhad"]["nahrazeneDeklarace"], receipt["odhad"]["prumernaMzda"]), ([], 51663))
+        # Rozhodnou castku 12 500 Kc pro rok 2027 vyhlasilo sdeleni c. 184/2026 Sb.
+        self.assertEqual([v["radky"]["DPP 1/3: ucast"] for v in data(*(dict(agreement, dpp=[dict(agreement["dpp"][0], odmeny=[amount])])
+                                                                        for amount in (12499, 12500)))["varianty"]], ["ne", "ano"])
+        receipt = data(agreement, command="--json")
+        self.assertNotIn("odhad", receipt)
+        self.assertEqual([c["zneni"] for c in receipt["pravidla"]["CzLaw.Zdp.Dpfo.agreementThreshold"]],
+                         ["sb-2026-184_2026-10-13", "sb-2006-187_2026-11-01"])
         self.assertEqual([c["ustanoveni"] for c in receipt["pravidla"]["CzLaw.Zdp.Dpfo.AgreementMonth.withheld"]],
                          ["§ 6 odst. 4", "§ 6 odst. 18", "§ 38h odst. 2"])
         self.assertNotIn("CzLaw.Zdp.Dpfo.agreementWithholdingRate", receipt["pravidla"])
-        self.assertIn("neni vyhlasena castka rozhodna", self.calculate({"rok": 2027, "odhad": threshold, "varianty": [agreement]}).stdout)
         # § 38g: limity 50 000 a 20 000 Kc se od roku 2027 zdvojnasobuji.
         filing = lambda year, *variants: [v["radky"]["podat priznani § 38g"] for v in data(*variants, year=year)["varianty"]]
         rent = lambda amount: {"najem": {"prijmy": amount}}

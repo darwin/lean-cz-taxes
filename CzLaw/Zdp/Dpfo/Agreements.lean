@@ -4,31 +4,28 @@ namespace CzLaw.Zdp.Dpfo
 
 /-- Obdobi, pro ktera sdeleni vyhlasilo castku rozhodnou pro ucast z dohody o provedeni prace. -/
 inductive AgreementYear where
-  | y2025 | y2026
+  | y2025 | y2026 | y2027
   deriving Repr, DecidableEq
 
-instance : LawPeriod AgreementYear := ⟨fun | .y2025 => 2025 | .y2026 => 2026⟩
+instance : LawPeriod AgreementYear := ⟨fun | .y2025 => 2025 | .y2026 => 2026 | .y2027 => 2027⟩
 
-/-- § 7a zakona c. 187/2006 Sb. a rocni sdeleni c. 476/2024 Sb. a c. 396/2025 Sb.: mesicni hranice ucasti. -/
+/-- § 7a zakona c. 187/2006 Sb. a rocni sdeleni c. 476/2024 Sb., c. 396/2025 Sb. a c. 184/2026 Sb.: mesicni hranice ucasti. -/
 def AgreementYear.threshold : AgreementYear → Int
   | .y2025 => 11500
   | .y2026 => 12000
+  | .y2027 => 12500
 
-/-- Sdeleni pro rok 2027 ve zdrojich neni, obdobi proto vyhlasenou castku nema. -/
-def Period.agreementYear? : Period → Option AgreementYear
-  | .tax2025 => some .y2025
-  | .tax2026 => some .y2026
-  | .tax2027 => none
+/-- Sdeleni, ktere vyhlasilo castku pro dane obdobi. -/
+def Period.agreementYear : Period → AgreementYear
+  | .tax2025 => .y2025
+  | .tax2026 => .y2026
+  | .tax2027 => .y2027
 
-/-- § 7a zakona c. 187/2006 Sb.: hranice podle sdeleni pro obdobi, pokud uz vyslo. Predpoklad ji nahrazuje. -/
-def agreementThreshold? (p : Params) : Option Int :=
+/-- § 7a zakona c. 187/2006 Sb.: hranice ucasti v obdobi vypoctu podle sdeleni. Predpoklad ji nahrazuje. -/
+def agreementThreshold (p : Params) : Int :=
   match p.assumed with
-  | some a => some a.agreementThreshold
-  | none => p.period.agreementYear?.map (·.threshold)
-
-/-- § 7a zakona c. 187/2006 Sb.: hranice ucasti v obdobi vypoctu. -/
--- MODEL: [agreements.unpublished] bez vyhlasene castky model dohody nepocita, prikazova radka takovy vstup odmitne. Nula je jen nahradni hodnota.
-def agreementThreshold (p : Params) : Int := (agreementThreshold? p).getD 0
+  | some a => a.agreementThreshold
+  | none => p.period.agreementYear.threshold
 
 abbrev agreementThreshold2026 := agreementThreshold p2026
 
@@ -74,7 +71,7 @@ def AgreementMonth.slipWithWage (a : AgreementMonth) (wage : Int) (personal : Pe
 def agreementWages (months : List AgreementMonth) (includeWithholding : Bool) (p : Params := p2026) : Int :=
   ((months.filter fun a => includeWithholding || !(a.finalWithholding p)).map fun a => a.earnings.sum).sum
 
-attribute [law_rule] agreementThreshold agreementThreshold? AgreementYear.threshold agreementThreshold2026
+attribute [law_rule] agreementThreshold AgreementYear.threshold agreementThreshold2026
   agreementWithholdingRate AgreementMonth.insured
   AgreementMonth.finalWithholding AgreementMonth.withheld AgreementMonth.slip
   AgreementMonth.slipWithWage agreementWages

@@ -1446,11 +1446,7 @@ def parseVariant (p : Params) (j : InputObj) (fallback : String) : Except String
     premiums := ← parsePremiums p j (wages.map fun w => (max w.gross 0).toNat).sum
       ((List.finRange 12).filter fun m => wages.any fun w => w.month == m.val + 1 && p.minimumWage ≤ w.gross),
     flat, payments, wages, insurance := wageInsurance p wages,
-    agreements := ← do
-      let agreements ← parseAgreements j wages
-      if !agreements.isEmpty && (agreementThreshold? p).isNone then
-        throw s!"castka rozhodna pro ucast z dohody o provedeni prace pro rok {p.year} neni vyhlasena, zadejte ji v $.odhad.rozhodnyPrijemDohody"
-      pure agreements
+    agreements := ← parseAgreements j wages
     includeWithholding := ← flag j "zahrnoutSrazkuDpp"
     concurrent := ← fact "soubezniPlatci", signed := ← fact "prohlaseniUVsech", obzp := ← parseObzp p j }
 
@@ -1510,11 +1506,6 @@ def parseEstimate (value : Json) (year : Nat) : Except String Params := do
   let latest := (Params.all.map (·.year)).foldl max 0
   let rules := ((← optionalAmount o "pravidlaRoku").getD latest).toNat
   let some base := Params.ofYear? rules | throw s!"$.odhad.pravidlaRoku: nepodporovane obdobi {rules}"
-  -- Vyhlaseny rok, kteremu chybi jen castka rozhodna pro dohody: mzdy zustavaji vyhlasene.
-  if year == rules && (agreementThreshold? base).isNone then
-    if o.fields.size != (if (o.fields.get? "pravidlaRoku").isSome then 2 else 1) || (o.fields.get? "rozhodnyPrijemDohody").isNone then
-      throw s!"$.odhad pro rok {year} smi doplnit jen rozhodnyPrijemDohody, ostatni parametry jsou vyhlasene"
-    return { base with assumed := some ⟨year, base.averageWage, base.minimumWage, ← requiredAmount o "rozhodnyPrijemDohody"⟩ }
   if year ≤ rules || rules + 10 < year then throw s!"$.odhad: rok {year} musi nasledovat nejvyse deset let po roce pravidel {rules}"
   let wage (amount growth : String) : Except String (Option Int × Rat) := do
     let fixed ← optionalAmount o amount
@@ -1770,14 +1761,9 @@ def main (args : List String) : IO UInt32 := do
         | .tax2025 => ("1. 10. 2025", "1. 7. 2025", "1. 7. a 1. 9. 2025")
         | .tax2026 => ("1. 8. 2026", "1. 11. 2026", "1. 11. 2026")
         | .tax2027 => ("1. 1. 2027", "1. 11. 2026", "1. 1. 2027")
-      -- Vyhlaseny rok, kteremu vstup doplnil jen castku pro dohody, zustava vypoctem za rok.
-      let sameYear := p.year == p.period.year
-      let period := if p.assumed.isSome && !sameYear then s!"odhad roku {p.year} podle pravidel obdobi {p.period.year}" else s!"za rok {p.year}"
+      let period := if p.assumed.isSome then s!"odhad roku {p.year} podle pravidel obdobi {p.period.year}" else s!"za rok {p.year}"
       if let some a := p.assumed then
-        if sameYear then
-          IO.println s!"ODHAD: pro rok {p.year} neni vyhlasena castka rozhodna pro ucast z dohody o provedeni prace. Predpoklad: {a.agreementThreshold} Kc."
-        else
-          IO.println s!"ODHAD: rok {p.year} nema vyhlasene parametry. Predpoklad: prumerna mzda {a.averageWage} Kc, minimalni mzda {a.minimumWage} Kc, rozhodny prijem dohody {a.agreementThreshold} Kc."
+        IO.println s!"ODHAD: rok {p.year} nema vyhlasene parametry. Predpoklad: prumerna mzda {a.averageWage} Kc, minimalni mzda {a.minimumWage} Kc, rozhodny prijem dohody {a.agreementThreshold} Kc."
       IO.println s!"Dan z prijmu fyzickych osob {period} (zakon c. 586/1992 Sb., zneni od {taxVersion})"
       if assessed.any (·.health.isSome) then
         IO.println s!"Zdravotni pojistne OSVC {period} (zakon c. 592/1992 Sb., zneni od {healthVersion})"

@@ -203,13 +203,11 @@ def receipt(data, quotes):
     # proto doklad vynecha citace vyhlasenych hodnot, ktere predpoklad nahradil.
     estimate = data.get("odhad")
     year = estimate["pravidlaRoku"] if estimate else data["rok"]
-    # Vyhlaseny rok s doplnenou castkou pro dohody si citace vyhlasenych mezd ponecha.
-    assumed = {DPFO + "AgreementYear.threshold"} if estimate and year == data["rok"] else ASSUMED
     notes = model_notes()
     by_name = defaultdict(list)
     replaced = set()
     for ids, citation in witnesses(quotes, manifest(), year):
-        if estimate and assumed & set(ids):
+        if estimate and ASSUMED & set(ids):
             replaced.update(ids)
             continue
         for name in ids:
