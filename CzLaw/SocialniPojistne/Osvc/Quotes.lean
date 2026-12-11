@@ -16,6 +16,10 @@ zakladu, zalohy za mesice pred zmenou ze zakladu dosavadniho. Druhy citaci popis
 namespace CzLaw.SocialniPojistne.Osvc
 
 def quotes : List Quote := [
+  ⟨.input, [``Result.withEmploymentBase], "sb-1992-589_2026-11-01", "norma/par_15a/odst_6",
+    "Vyměřovací základy zaměstnance dokládá osoba samostatně výdělečně činná potvrzením podle odstavce 3."⟩,
+  ⟨.rule, [``Result.withEmploymentBase], "sb-1992-589_2026-11-01", "norma/par_15a/odst_6",
+    "sníží se o tuto přesahující částku nejdříve vyměřovací základ osoby samostatně výdělečně činné"⟩,
   ⟨.rule, [``StartHistory.advanceExempt], "sb-1992-589_2026-11-01", "norma/par_14/odst_9",
     "Věta první se nepoužije u osoby samostatně výdělečně činné, která je poplatníkem v paušálním režimu."⟩,
   ⟨.rule, [``StartHistory.advanceExempt], "sb-1992-589_2026-11-01", "norma/par_14/odst_9",
@@ -118,7 +122,7 @@ def quotes : List Quote := [
   -- Maximalni vymerovaci zaklad.
   ⟨.rule, [``maximumMultiple, ``maximumBase, ``premiumBase, ``computeMixed], "sb-1992-589_2026-11-01", "norma/par_15a/odst_5",
     "Maximálním vyměřovacím základem osoby samostatně výdělečně činné pro pojistné na důchodové pojištění a příspěvek na státní politiku zaměstnanosti je částka ve výši čtyřicetiosminásobku průměrné mzdy."⟩,
-  ⟨.excluded, [``premiumBase, ``computeMixed], "sb-1992-589_2026-11-01", "norma/par_15a/odst_6",
+  ⟨.rule, [``Result.withEmploymentBase], "sb-1992-589_2026-11-01", "norma/par_15a/odst_6",
     "Byla-li osoba samostatně výdělečně činná v kalendářním roce též zaměstnancem a součet vyměřovacího základu nebo úhrnu vyměřovacích základů zaměstnance a vyměřovacího základu osoby samostatně výdělečně činné pro pojistné na důchodové pojištění a příspěvek na státní politiku zaměstnanosti přesáhl maximální vyměřovací základ osoby samostatně výdělečně činné stanovený podle odstavce 5"⟩,
   -- Zalohy roku 2026: povinnost platit, minimalni zaloha a prechodna ustanoveni.
   ⟨.input, [``minimumAdvance], "sb-1992-589_2026-11-01", "norma/par_13a/odst_1/pism_b",

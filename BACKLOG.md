@@ -4,7 +4,6 @@ V oddílu **Připraveno** jsou úkoly seřazené od nejvyšší priority. U kaž
 
 ## Připraveno
 
-1. [Společný maximální základ zaměstnance a OSVČ](backlog/backlog_spolecne_maximum.md)
 1. [Systematické porovnání okolí zákonných hranic s Lexifinou](backlog/backlog_lexifina_okoli_hranic.md)
 1. [Bod zvratu mezi běžným zdaněním a paušálním režimem](backlog/backlog_bod_zvratu_pausalniho_rezimu.md)
 1. [Bod zvratu paušálního režimu se slevami na manžela a děti](backlog/backlog_bod_zvratu_se_slevami.md)

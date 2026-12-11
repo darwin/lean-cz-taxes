@@ -143,7 +143,7 @@ def assessmentBase (taxBase : Rat) : Rat := percent baseSharePct taxBase
 /-- § 5b odst. 1 a 2, § 5d a § 15a odst. 5: vymerovaci zaklad zaokrouhleny na cele koruny nahoru,
 omezeny celokorunovym minimem a maximem. Bez ucasti na pojisteni je nulovy. -/
 -- MODEL: OSVC si neurci vyssi vymerovaci zaklad, nez zakon vyzaduje.
--- MODEL: bez soubehu se zamestnanim, ktery maximalni vymerovaci zaklad snizuje (§ 15a odst. 6).
+-- Spolecne maximum se zaklady ze zamestnani uplatni computeYear podle § 15a odst. 6.
 def premiumBase (p : Params) (a : Activity) (months : Nat) (taxBase : Rat)
     (decisiveMonths : Nat := months) (reduced : Bool := false) : Rat :=
   if participates p a decisiveMonths taxBase then
@@ -335,13 +335,20 @@ def computeMixed (p : Params) (main secondary : ActivityMonths) (taxBase : Rat)
     assessmentBase := mainAssessment + secondaryAssessment, minimumBase := minimum, premiumBase := base
     premium := (percent ratePct base).ceil, mixed := some ⟨income, insured, mainBase, secondaryBase⟩ }
 
+/-- § 15a odst. 5 a 6: po odecteni potvrzenych zakladu ze zamestnani zbude pro OSVC
+nejvyse rozdil do rocniho maxima. -/
+def Result.withEmploymentBase (r : Result) (p : Params) (employeeBase : Nat) : Result :=
+  let base := min r.premiumBase (pos (maximumBase p - employeeBase) : Rat)
+  { r with premiumBase := base, premium := (percent ratePct base).ceil }
+
 /-- Vypocet z dilciho zakladu § 7 pro jeden nebo oba druhy cinnosti za rok. -/
 def computeYear (p : Params) (year : ActivityYear) (t : Taxpayer)
-    (history : Option StartHistory := none) : Option Result :=
+    (history : Option StartHistory := none) (employeeBase : Nat := 0) : Option Result := do
   let reduced := history.any (·.reducedMinimum p)
-  match year with
-  | .single a m => some (compute p a m.forBase t m.forParticipation reduced)
-  | .mixed main secondary => computeMixed p main secondary (partial7 t) reduced
+  let r ← match year with
+    | .single a m => some (compute p a m.forBase t m.forParticipation reduced)
+    | .mixed main secondary => computeMixed p main secondary (partial7 t) reduced
+  return if employeeBase = 0 then r else r.withEmploymentBase p employeeBase
 
 -- `Activity` je udaj ze vstupu, `Result` a `compute` jen skladaji vysledky, proto bez `law_rule`.
 attribute [law_rule]
@@ -352,5 +359,6 @@ attribute [law_rule]
   refundOnRequest settlement firstBandIncreasePct secondBandMonthlyBase thirdBandMonthlyBase
   firstBandMonthlyBase flatMonthlyBase flatAdvance flatPremiumBase flatPremium flatAdvanceOverpaid
   splitTaxBase mixedMinimumBase computeMixed starterMinimumPct StartHistory.reducedMinimum StartHistory.advanceExempt
+  Result.withEmploymentBase
 
 end CzLaw.SocialniPojistne.Osvc

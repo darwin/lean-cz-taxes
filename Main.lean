@@ -264,11 +264,12 @@ structure Premiums where
   /-- Bez druhu cinnosti a poctu jejich mesicu se duchodove pojistne nepocita. -/
   pension : Option ActivityYear
   startHistory : Option CzLaw.SocialniPojistne.Osvc.StartHistory := none
+  employeeBase : Nat := 0
 
 def parsePremiums (j : InputObj) : Except String Premiums := do
   let o ← j.object "pojistne" ["zdravotniMinimumMesicu", "duchodoveHlavniMesicu", "duchodoveVedlejsiMesicu",
     "duchodoveRozhodneMesicu", "duchodoveHlavniRozhodneMesicu", "duchodoveHlavniVykonMesicu",
-    "duchodoveVedlejsiVykonMesicu", "zahajeniOsvc"]
+    "duchodoveVedlejsiVykonMesicu", "zahajeniOsvc", "zakladyZeZamestnani"]
   let main ← parseActivityMonths o "duchodoveHlavniMesicu" "duchodoveHlavniVykonMesicu" "duchodoveHlavniRozhodneMesicu"
   let secondary ← parseActivityMonths o "duchodoveVedlejsiMesicu" "duchodoveVedlejsiVykonMesicu" "duchodoveRozhodneMesicu"
   let pension ← match main, secondary with
@@ -291,7 +292,7 @@ def parsePremiums (j : InputObj) : Except String Premiums := do
       throw s!"{h.path}: neplatne poradi roku cinnosti"
     pure (some { startYear := start, previousYear := previous })
   else pure none
-  return { health, pension, startHistory }
+  return { health, pension, startHistory, employeeBase := (← num o "zakladyZeZamestnani").toNat }
 
 /-- § 7a odst. 6 ZDP: zvolene pasmo pro zalohy, pocet mesicu a pripadne pasmo z oznameni za tento rok. -/
 structure FlatRegime where
@@ -342,7 +343,7 @@ structure Assessment where
 /-- § 7a: vysledek testu rozhodne mezi castkami pasma a beznym priznanim s obema prehledy. -/
 def Variant.assess (v : Variant) : Except String Assessment := do
   let assessPension (year : ActivityYear) := do
-    let some r := CzLaw.SocialniPojistne.Osvc.computeYear p2026 year v.taxpayer v.premiums.startHistory
+    let some r := CzLaw.SocialniPojistne.Osvc.computeYear p2026 year v.taxpayer v.premiums.startHistory v.premiums.employeeBase
       | throw "nenulovy dilci zaklad § 7 nelze rozdelit bez zapocteneho mesice pro § 10 nebo § 5b"
     pure (year, r)
   if let some f := v.flat then

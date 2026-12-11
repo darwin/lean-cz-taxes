@@ -326,6 +326,14 @@ class CommandLineTests(unittest.TestCase):
                     result = self.calculate({"varianty": [{"pojistne": {key: invalid}}]})
                     self.assert_error(result, 1, f"$.varianty[0].pojistne.{key}")
 
+    def test_pension_maximum_with_employment(self):
+        def variant(employee):
+            return {"osvc": {"zivnost": 1000000, "vydaje": "skutecne", "skutecneVydaje": 0},
+                    "pojistne": {"duchodoveHlavniMesicu": 12, "zakladyZeZamestnani": employee}}
+        rows = self.table(*(variant(n) for n in (1800415, 1800416, 1800417, 2350416, 2350417)))
+        self.assertEqual(rows["duchodove: vymerovaci zaklad § 5b"], ["550 000", "550 000", "549 999", "0", "0"])
+        self.assertEqual(rows["duchodove: pojistne OSVC § 7/1"][-2:], ["0", "0"])
+
     def test_pension_at_business_start(self):
         def variant(start, previous=None):
             history = {"rok": start}
