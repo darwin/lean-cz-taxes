@@ -9,7 +9,7 @@ from pathlib import Path
 
 from model_cli import money_json, run_model
 
-YEAR_KEYS = {"rok", "varianta", "zmeny", "mesicPrehledu"}
+YEAR_KEYS = {"rok", "varianta", "zmeny", "mesicPrehledu", "odhad"}
 AMOUNTS = ("danPoBonusu", "zdravotni", "duchodove", "socialniZamestnance", "zdravotniZamestnance", "odvody", "tokPoOdvodech")
 # Pole, ktera patri jen svemu roku. Do dalsiho roku se nededi, plni je prenos nebo vstup toho roku.
 YEARLY = (("drivejsiZtraty",), ("platbyDane",), ("pojistne", "duchodoveZalohy"), ("pojistne", "zdravotniZalohy"))
@@ -63,12 +63,17 @@ def read_years(data):
         own = entry["varianta"] if "varianta" in entry else merge(inherited(result[-1]["vlastni"]), entry["zmeny"])
         if not isinstance(own, dict):
             raise ValueError(f"roky[{i}].varianta musí být objekt")
-        result.append({"rok": entry["rok"], "vlastni": own, "mesicPrehledu": month})
+        result.append({"rok": entry["rok"], "vlastni": own, "mesicPrehledu": month, "odhad": entry.get("odhad")})
     return result
 
 
-def assess(year, variant):
-    return run_model({"rok": year, "varianty": [variant]})["varianty"][0]
+def assess(year, variant, estimate=None):
+    """Rok bez vyhlasenych parametru se pocita s predpokladem a vysledek ho nese."""
+    query = {"rok": year, "varianty": [variant]}
+    if estimate is not None:
+        query["odhad"] = estimate
+    data = run_model(query)
+    return dict(data["varianty"][0], odhad=data.get("odhad"))
 
 
 def carry(previous, variant, year, month, pending):
@@ -152,7 +157,7 @@ def compute(years):
         if results:
             carried, notes, pending = carry(results[-1], variant, entry["rok"], entry["mesicPrehledu"], pending)
         try:
-            outcome = assess(entry["rok"], variant)
+            outcome = assess(entry["rok"], variant, entry["odhad"])
         except ValueError as error:
             raise ValueError(f"rok {entry['rok']}: {str(error).removeprefix('chyba: ')}") from None
         results.append({"rok": entry["rok"], "vstup": variant, "prenosy": carried, "poznamky": notes, "vysledek": outcome})
@@ -161,7 +166,8 @@ def compute(years):
 
 def summary(results):
     years = [{"rok": r["rok"], "castky": {k: r["vysledek"]["castky"].get(k) for k in AMOUNTS},
-              "prenosy": r["prenosy"], "poznamky": r["poznamky"], "vstup": r["vstup"]} for r in results]
+              "prenosy": r["prenosy"], "poznamky": r["poznamky"], "vstup": r["vstup"],
+              **({"odhad": r["vysledek"]["odhad"]} if r["vysledek"].get("odhad") else {})} for r in results]
     total = {}
     for key in AMOUNTS:
         values = [y["castky"][key] for y in years]
@@ -203,15 +209,20 @@ def text(result, moved=None):
               "socialniZamestnance": "sociální zaměstnance", "zdravotniZamestnance": "zdravotní zaměstnance",
               "odvody": "odvody celkem", "tokPoOdvodech": "tok po odvodech"}
     width = max(len(v) for v in labels.values())
-    lines = [" | ".join(["".ljust(width)] + [str(y["rok"]).rjust(12) for y in years] + ["součet".rjust(12)])]
+    lines = [" | ".join(["".ljust(width)] + [(str(y["rok"]) + (" odhad" if y.get("odhad") else "")).rjust(12) for y in years]
+                        + ["součet".rjust(12)])]
     for key, label in labels.items():
         if all(y["castky"][key] is None for y in years):
             continue
         lines.append(" | ".join([label.ljust(width)] + [cell(y["castky"][key]).rjust(12) for y in years]
                                 + [cell(result["soucet"][key]).rjust(12)]))
     for y in years:
-        if y["prenosy"] or y["poznamky"]:
+        if y["prenosy"] or y["poznamky"] or y.get("odhad"):
             lines += ["", f"Rok {y['rok']}"]
+        if y.get("odhad"):
+            e = y["odhad"]
+            lines.append(f"- odhad podle pravidel období {e['pravidlaRoku']}: průměrná mzda {cell(e['prumernaMzda'])} Kč, "
+                         f"minimální mzda {cell(e['minimalniMzda'])} Kč (předpoklad)")
         lines += [f"- {c['pole']} = {cell(c['hodnota'])} Kč, původ rok {c['puvod']} ({c['zdroj']})" for c in y["prenosy"]]
         lines += [f"- {note}" for note in y["poznamky"]]
     if moved:

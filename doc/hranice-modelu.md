@@ -155,6 +155,16 @@ Jak údaje zadat: [Platební kalendář](vstup.md#platební-kalendář)
 - Platební kalendář rozepisuje paušální zálohy jen u celoročního režimu. Roky se změnou výše zálohy po přehledu přebírá z rozpisů záloh varianty. Individuálně povolené posečkání, splátky a snížení záloh nezná.
 - Termíny pro rok 2027 souhlasí s odvozeným kalendářem třetí strany. Úřední kalendář pro rok 2027 v době ověření vydán nebyl.
 
+## Rok bez vyhlášených parametrů
+
+Jak údaje zadat: [Rok bez vyhlášených parametrů](vstup.md#rok-bez-vyhlášených-parametrů)
+
+- Odhad je výpočet podle pravidel zavedeného období s jinou průměrnou a minimální mzdou. Částky uvedené přímo v zákoně (slevy, limity, stropy paušálních výdajů) zůstávají v nominální výši a změny zákonů přijaté pro odhadovaný rok model nezná.
+- Předpoklad není právní pravidlo. Jeho hodnoty nenesou citaci a věty dokázané pro vyhlášená období se na odhad nevztahují. V dokladu ho označují výklady `estimate.assumption`, `estimate.growth`, `estimate.agreement` a `estimate.scope`.
+- Přechodné ustanovení vázané na kalendářní rok se v odhadu nepoužije: odhad podle období 2026 počítá minimální zálohy na důchodové pojistné po celý rok podle znění účinného od července 2026. Pravidla, kterými se období liší od následujícího roku trvale, odhad přebírá.
+- Odhad přijímá jen roční výpočet a víceletý výpočet. Příkazy `sro`, `dph`, `terminy` a `pausalni-zaloha` a nástroje, které rok volají samy, počítají jen vyhlášená období.
+- Růst je nezáporný, nejvýše 100 % ročně a nejvýše deset let od roku pravidel. Zpětná zkouška posuzuje změněná ustanovení po variantách podle citací pravidel, která varianta použila, ne po jednotlivých řádcích.
+
 ## Identifikátory výkladů v dokladu
 
 U varianty s výdajovým paušálem najdete přesnost mezivýsledků pod `flat-expenses.precision`. Daňovou uznatelnost skutečných výdajů označuje `actual-expenses.eligible`. Roční zaokrouhlení pojistného v paušálním režimu označuje `flat-tax.rounding` a vypořádání řádně uhrazených záloh stejného pásma `flat-paid.balance`. Stejné identifikátory jsou u příslušných komentářů v Leanu. [Formát dokladu](vstup.md#doklad-v-json)

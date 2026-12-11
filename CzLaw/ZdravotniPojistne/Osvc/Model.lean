@@ -42,8 +42,11 @@ def minimumWagePct : Nat := 50
 
 /-- § 3a odst. 2: prumerna mzda pro ucely zdravotniho pojistneho. Soucin vseobecneho vymerovaciho
 zakladu a prepocitaciho koeficientu, zaokrouhleny na cele Kc nahoru. Obe hodnoty stanovi narizeni
-vlady a model je prebira z parametru roku. -/
-def averageWage (p : Params) : Int := (p.assessmentBase * p.conversionCoefficient).ceil
+vlady a model je prebira z parametru roku. Predpoklad ji nahrazuje. -/
+def averageWage (p : Params) : Int :=
+  match p.assumed with
+  | some a => a.averageWage
+  | none => (p.assessmentBase * p.conversionCoefficient).ceil
 
 /-- § 3a odst. 2: minimalni vymerovaci zaklad za cele rozhodne obdobi. -/
 def annualMinimumBase (p : Params) : Rat := minimumMultiple * percent minimumWagePct (averageWage p)

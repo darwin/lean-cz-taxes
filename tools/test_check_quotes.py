@@ -161,5 +161,26 @@ class StatedValuesTests(unittest.TestCase):
         self.assertEqual(errors(dict(quote, since=dates[1])), [])
 
 
+class AssumptionTests(unittest.TestCase):
+    def test_assumption_marked_as_rule_is_refused(self):
+        """Predpoklad roku bez vyhlasenych parametru nesmi nest law_rule: kontrola pravidel sestaveni odmitne."""
+        import subprocess
+        import tempfile
+        from pathlib import Path
+        root = Path(__file__).resolve().parents[1]
+        source = ("import CzLaw\nnamespace CzLaw.Zdp.Dpfo\ndef Assumption.guess : Int := 1\n"
+                  "attribute [law_rule] Assumption.guess\nend CzLaw.Zdp.Dpfo\n"
+                  "run_cmd Lean.Elab.Command.liftCoreM CzLaw.checkLawRules\n")
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "Guess.lean"
+            path.write_text(source, encoding="utf-8")
+            result = subprocess.run(["lake", "env", "lean", path], cwd=root, text=True, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Predpoklad CzLaw.Zdp.Dpfo.Assumption.guess nesmi nest law_rule ani citaci", result.stdout + result.stderr)
+            # Stejna deklarace bez oznaceni kontrolou projde.
+            path.write_text(source.replace("attribute [law_rule] Assumption.guess\n", ""), encoding="utf-8")
+            self.assertEqual(subprocess.run(["lake", "env", "lean", path], cwd=root, capture_output=True).returncode, 0)
+
+
 if __name__ == "__main__":
     unittest.main()

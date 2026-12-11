@@ -86,14 +86,14 @@ theorem business_interest_band_boundary :
 
 /-- **Pausalni dan a pojistne nezavisi na vydajich.** Zpusob uplatneni vydaju ani jejich vyse
 vysledek pausalniho rezimu nemeni. -/
-theorem compute_expenses (p : Params) (b : Band) (m : Nat) (t : Taxpayer) (mode : ExpenseMode) (e : Int)
+theorem compute_expenses (p : Params) [p.Enacted] (b : Band) (m : Nat) (t : Taxpayer) (mode : ExpenseMode) (e : Int)
     (notified : Option Band := none) :
     compute p b m { t with selfEmployed := { t.selfEmployed with mode, actualExpenses := e } } notified =
       compute p b m t notified := rfl
 
 /-! ## Zalohy a vyporadani -/
 
-private theorem pension_advances (p : Params) (b : Band) (m : Nat) :
+private theorem pension_advances (p : Params) [p.Enacted] (b : Band) (m : Nat) :
     SocialniPojistne.Osvc.flatPremium p b m ≤ (min m 12 : Nat) * SocialniPojistne.Osvc.flatAdvance p b ∧
     (0 < m → (min m 12 : Nat) * SocialniPojistne.Osvc.flatAdvance p b <
       SocialniPojistne.Osvc.flatPremium p b m + (min m 12 : Nat)) := by
@@ -105,7 +105,7 @@ private theorem pension_advances (p : Params) (b : Band) (m : Nat) :
     SocialniPojistne.Osvc.advanceFor, key]
   exact ⟨ceil_nsmul_le _ _, fun hm => nsmul_ceil_lt (by omega) _⟩
 
-private theorem health_advances (p : Params) (b : Band) (m : Nat) :
+private theorem health_advances (p : Params) [p.Enacted] (b : Band) (m : Nat) :
     ZdravotniPojistne.Osvc.flatPremium p b m ≤ (min m 12 : Nat) * ZdravotniPojistne.Osvc.flatAdvance p b ∧
     (0 < m → (min m 12 : Nat) * ZdravotniPojistne.Osvc.flatAdvance p b <
       ZdravotniPojistne.Osvc.flatPremium p b m + (min m 12 : Nat)) := by
@@ -120,7 +120,7 @@ private theorem health_advances (p : Params) (b : Band) (m : Nat) :
 /-- **Uhrn predepsanych zaloh tehoz pasma pokryje rocni castku modelu.** Pausalni dan se rovna
 souctu zaloh na dan. Model zaokrouhli obe pojistna nahoru jednou z rocniho zakladu a zalohy
 kazdy mesic. Rozdil v absolutni hodnote je mensi nez 2 Kc za kazdy mesic v rezimu. -/
-theorem settlement_bounds (p : Params) (b : Band) {m : Nat} (hm : 0 < m) :
+theorem settlement_bounds (p : Params) [p.Enacted] (b : Band) {m : Nat} (hm : 0 < m) :
     settlement (annualAmount p b m) (advancesTotal p b m) ≤ 0 ∧
     -(2 * (min m 12 : Nat) : Int) < settlement (annualAmount p b m) (advancesTotal p b m) := by
   obtain ⟨s1, s2⟩ := pension_advances p b m
@@ -222,7 +222,7 @@ theorem three_variants_cash_2026 :
 
 /-- § 3a odst. 7 zakona c. 592/1992 Sb.: pocet mesicu pro duchodove ani vyse zaplacenych zaloh
 nezmeni zdravotni pojistne v prehledu po nesplneni § 7a. -/
-theorem ordinaryAfterFlat_health (p : Params) (t : Taxpayer) (a : SocialniPojistne.Osvc.Activity)
+theorem ordinaryAfterFlat_health (p : Params) [p.Enacted] (t : Taxpayer) (a : SocialniPojistne.Osvc.Activity)
     (m d : Nat) (paid : Option PaidAdvances) :
     (ordinaryAfterFlat p t a m d paid).health = ZdravotniPojistne.Osvc.compute p 12 t := rfl
 

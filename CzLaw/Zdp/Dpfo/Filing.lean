@@ -20,7 +20,7 @@ vyloucene pred pripadnou dobrovolnou volbou podle § 36 odst. 6. -/
 def filingReason (t : Taxpayer) (concurrent signed : Option Bool)
     (flatTax : Option Bool := none) (p : Params := p2026) : FilingReason :=
   if flatTax == some true then .flatTax else
-  if flatTax == some false && p == .tax2026 then .failedFlat else
+  if flatTax == some false && p.period == .tax2026 then .failedFlat else
     if 0 < unusedLoss t then .loss else
     if taxableIncome t ≤ filingIncomeLimit then .lowIncome else
     if partial6 t = 0 then .grossIncome else

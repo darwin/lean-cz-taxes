@@ -28,7 +28,7 @@ def shareSalesGroup (p : Params) (sales : List ShareSale) : HoldingGroup :=
   let short := sales.filter (!·.longHeld)
   let held := sales.filter (·.longHeld)
   let cost (s : ShareSale) :=
-    (if p == .tax2025 then s.marketValue2024.getD s.purchase else s.purchase) + s.expenses
+    (if p.period == .tax2025 then s.marketValue2024.getD s.purchase else s.purchase) + s.expenses
   { ordinary := { annualTotal := some (sales.map (·.proceeds)).sum, proceeds := (short.map (·.proceeds)).sum,
                   cost := (short.map fun s => s.purchase + s.expenses).sum },
     heldProceeds := (held.map (·.proceeds)).sum, heldCost := (held.map cost).sum }

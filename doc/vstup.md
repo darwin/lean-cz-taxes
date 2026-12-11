@@ -274,6 +274,14 @@ Hodnotu zadanou ve vstupu roku nástroj nepřepíše a uvede to. U zaměstnání
 
 Volba `--presun osvc.zivnost 100000 --z-roku 2025` přesune částku pole z uvedeného roku do následujícího a vypíše změnu odvodů v obou letech i celkem. Bez `--z-roku` přesouvá z prvního roku. [Předpoklady](hranice-modelu.md#roční-daň-a-peněžní-tok)
 
+## Rok bez vyhlášených parametrů
+
+Rok, pro který ještě nevyšlo nařízení vlády o průměrné mzdě ani sdělení o minimální mzdě, spočítá roční výpočet s polem `odhad`: `{"rok":2028,"odhad":{"rustPrumerneMzdy":5,"rustMinimalniMzdy":10},"varianty":[…]}`. Použije pravidla posledního zavedeného období, jiné období určí `pravidlaRoku`. Každou mzdu zadejte právě jedním způsobem: ročním růstem v procentech (`rustPrumerneMzdy`, `rustMinimalniMzdy`), nebo přímo částkou (`prumernaMzda`, `minimalniMzda`). Růst se skládá po letech od vyhlášené hodnoty a výsledek se zaokrouhlí na celé Kč nahoru, takže 48 967 Kč při 5 % dá za dva roky 53 987 Kč. Rozhodný příjem dohody o provedení práce se odvodí jako čtvrtina průměrné mzdy zaokrouhlená na pětisetkoruny dolů, jinou hodnotu zadá `rozhodnyPrijemDohody`.
+
+Tabulka začíná řádkem `ODHAD` s použitým předpokladem. Výstup `--data` i doklad `--json` nesou objekt `odhad` s rokem pravidel a všemi třemi částkami. Doklad cituje pravidla zvoleného období, vynechá citace vyhlášených hodnot, které předpoklad nahradil, a vyjmenuje je v `odhad.nahrazeneDeklarace`. Odhad s nulovým růstem má stejné parametry jako poslední vyhlášený rok. Víceletý výpočet přijme `odhad` u kteréhokoli roku a sloupec označí.
+
+`python3 tools/estimate.py vstup.json` provede zpětnou zkoušku na roce, který už vyhlášené parametry má. Vstup `{"rok":2026,"odhad":{"pravidlaRoku":2025,"prumernaMzda":48967,"minimalniMzda":22400},"varianty":[…]}` spočítá rok 2026 podle pravidel období 2025 se skutečnými mzdami i podle vyhlášených pravidel. U každé varianty vypíše řádky, které se liší, a ustanovení, jejichž citace se mezi oběma obdobími změnila. Rozdíl bez změněného ustanovení ukončí nástroj chybou. Živnost s minimálními zálohami vyjde v obou výpočtech na 142 708 Kč, s rozpisem záloh se liší zálohy do června 2026 podle přechodného ustanovení zákona č. 90/2026 Sb. [Předpoklady](hranice-modelu.md#rok-bez-vyhlášených-parametrů)
+
 ## Prodej akcií po jednotlivých nákupech
 
 `python3 tools/share_lots.py akcie.json` vyhodnotí držené nákupy akcií ke zvolenému dni prodeje. Vstup má podobu `{"rok":2026,"denProdeje":"2026-12-15","trzba":80000,"varianta":{"zamestnani":600000},"nakupy":[{"nazev":"A","nabyti":"2025-06-01","porizovaciCena":50000,"trzniCena":80000}]}`. Pole `varianta` nese ostatní příjmy roku ve stejném tvaru jako varianta ročního výpočtu, včetně už proběhlých prodejů v `ostatni.akcie`. Každý nákup má `nabyti`, `porizovaciCena`, odhad `trzniCena` a volitelné `vydaje` a `nazev`. Nástroj přijme nejvýše deset nákupů, protože zkouší každou jejich kombinaci.

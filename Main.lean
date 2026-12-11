@@ -147,7 +147,7 @@ def parseShareSales (p : Params) (o : InputObj) (data : Json) : Except String Ho
       acquired, transferred, proceeds := ← centAmount a "trzba",
       purchase := ← centAmount a "porizovaciCena", expenses := ← centAmount a "vydaje" }
     if (a.fields.get? "trzniHodnota2024").isSome then
-      if p != .tax2025 || !sale.longHeld then throw s!"{a.path}.trzniHodnota2024 vyzaduje dlouhodoby prevod v roce 2025"
+      if p.period != .tax2025 || !sale.longHeld then throw s!"{a.path}.trzniHodnota2024 vyzaduje dlouhodoby prevod v roce 2025"
       return { sale with marketValue2024 := some (← centAmount a "trzniHodnota2024") }
     return sale
   return shareSalesGroup p sales
@@ -163,7 +163,7 @@ def parseHeldCrypto (p : Params) (o : InputObj) (short : Transfers) : Except Str
   if short.annualTotal.any (· < short.proceeds + (held.map (·.proceeds)).sum) then
     throw s!"{o.path}.kryptoUhrn je mensi nez uhrn zadanych prevodu"
   let group := cryptoGroup short held
-  if p == .tax2025 && short.annualTotal.any (· > short.proceeds + group.heldProceeds) then
+  if p.period == .tax2025 && short.annualTotal.any (· > short.proceeds + group.heldProceeds) then
     throw s!"{o.path}.kryptoCasovyTest musi zachytit dlouhodobe prevody zahrnute v kryptoUhrn"
   return group
 
@@ -199,7 +199,7 @@ def parseTransfers (p : Params) (o : InputObj) (prefixKey : String) : Except Str
     excludedCost := ← amount (prefixKey ++ "NakladyBezTestu") }
   if prefixKey == "krypto" then return ← parseHeldCrypto p o transfers
   let held := total.getD proceeds - proceeds
-  if (o.fields.get? "cpNakladyCasovyTest").isSome && (p != .tax2025 || held == 0) then
+  if (o.fields.get? "cpNakladyCasovyTest").isSome && (p.period != .tax2025 || held == 0) then
     throw s!"{o.path}.cpNakladyCasovyTest vyzaduje dlouhodobe prevody za rok 2025"
   return { ordinary := transfers, heldProceeds := held, heldCost := ← centAmount o "cpNakladyCasovyTest" }
 
@@ -1146,7 +1146,7 @@ def Assessment.groups (r : Assessment) (p : Params) : List String := Id.run do
   let credits := (if ordinary then [t.personal] else []) ++ (v.wages.filter (·.signed)).map (·.personal)
     ++ (v.agreements.filter fun g => g.signed && !(v.wages.any fun w => w.samePayer g.payer g.month)).map (·.personal)
   let children := credits.flatMap (·.children)
-  let defaults := [("annual", true), ("ordinary", ordinary), ("advances", r.advances.isSome), ("ordinary-filing", ordinary && (v.flat.isNone || p == .tax2025)), ("employment", t.employment != 0),
+  let defaults := [("annual", true), ("estimate", p.assumed.isSome), ("ordinary", ordinary), ("advances", r.advances.isSome), ("ordinary-filing", ordinary && (v.flat.isNone || p.period == .tax2025)), ("employment", t.employment != 0),
     ("personal", ordinary && has v.input "osobni"), ("children", !children.isEmpty),
     ("spouse-test", ordinary && t.personal.spouseWithToddler),
     ("spouse-credit", ordinary && t.personal.spouseWithToddler && t.personal.spouseIncome ≤ spouseIncomeLimit),
@@ -1159,7 +1159,7 @@ def Assessment.groups (r : Assessment) (p : Params) : List String := Id.run do
     ("capital", has v.input "kapital"), ("securities", sec), ("crypto", crypto),
     ("aggregate", (sec && !has other "akcie") || (crypto && !has other "kryptoPrevody")),
     ("shares", has other "akcie"), ("dated-crypto", has other "kryptoPrevody"),
-    ("cap2025", p == .tax2025 && (sec || crypto)), ("occasional", has other "prilezitostne"),
+    ("cap2025", p.period == .tax2025 && (sec || crypto)), ("occasional", has other "prilezitostne"),
     ("gifts", has other "prijateDary"), ("gift", ordinary && t.deductions.gifts > 0),
     ("retirement", ordinary && t.deductions.retirement > 0), ("mortgage", ordinary && mort),
     ("mortgage-mixed", ordinary && t.deductions.legacyInterest > 0 && t.deductions.mortgageInterest > 0),
@@ -1316,8 +1316,13 @@ def Boundary.json (b : Boundary) : Json :=
     ("druh", toJson b.kind), ("hodnota", amountJson b.quantity), ("mez", amountJson b.limit), ("rezerva", amountJson reserve),
     ("splneno", toJson b.met), ("pole", toJson b.fields)]
 
+/-- Predpoklad pouzity ve vypoctu, jak jej nese strojovy vystup i tabulka. -/
+def estimateJson (p : Params) : Option Json :=
+  p.assumed.map fun a => Json.mkObj [("pravidlaRoku", toJson p.period.year), ("prumernaMzda", toJson a.averageWage),
+    ("minimalniMzda", toJson a.minimumWage), ("rozhodnyPrijemDohody", toJson a.agreementThreshold)]
+
 def assessmentData (p : Params) (vs : List Assessment) : Json :=
-  Json.mkObj [("rok", toJson p.year), ("varianty", toJson (vs.map fun r =>
+  Json.mkObj ((estimateJson p).toList.map (("odhad", ·)) ++ [("rok", toJson p.year), ("varianty", toJson (vs.map fun r =>
     let (keys, columns) := tableColumns p [r]
     let base := match baseDifference vs r with
       | some (name, total, cash) => [("zaklad", toJson name),
@@ -1325,7 +1330,7 @@ def assessmentData (p : Params) (vs : List Assessment) : Json :=
       | none => []
     Json.mkObj ([("nazev", toJson r.variant.name), ("castky", r.amounts), ("platby", r.paymentAmounts p), ("skupiny", toJson (r.groups p)), ("meze", r.limits),
       ("hranice", toJson ((r.boundaries p).map Boundary.json)),
-      ("radky", Json.mkObj ((keys.drop 1).zip (((columns.headD []).drop 1).map toJson)))] ++ base)))]
+      ("radky", Json.mkObj ((keys.drop 1).zip (((columns.headD []).drop 1).map toJson)))] ++ base)))])
 
 def variantKeys : List String := ["zapocetZahranicniDane", "samostatnyZaklad", "nazev", "tok", "zamestnani", "vybranoSrazkou", "osvc", "kapital", "najem", "ostatni", "odpocty", "osobni", "pojistne", "pausalniRezim", "platbyDane", "mzdyPoMesicich", "dpp", "zahrnoutSrazkuDpp", "priznani", "drivejsiZtraty", "obzp"]
 
@@ -1437,10 +1442,35 @@ def expandBase (path : String) (value : Json) (earlier : List (String × Json ×
   | [] => throw s!"{path}.zaklad: drivejsi varianta {name} neexistuje"
   | _ => throw s!"{path}.zaklad: nazev {name} ma vice drivejsich variant"
 
+/-- Rok bez vyhlasenych parametru: pravidla zavedeneho obdobi a predpoklad mezd ze vstupu. -/
+-- MODEL: [estimate.scope] predpoklad prijima jen rocni vypocet, ostatni prikazy pocitaji vyhlasena obdobi.
+def parseEstimate (value : Json) (year : Nat) : Except String Params := do
+  let o ← inputObj "$.odhad" value ["pravidlaRoku", "prumernaMzda", "minimalniMzda", "rustPrumerneMzdy", "rustMinimalniMzdy",
+    "rozhodnyPrijemDohody"]
+  let latest := (Params.all.map (·.year)).foldl max 0
+  let rules := ((← optionalAmount o "pravidlaRoku").getD latest).toNat
+  let some base := Params.ofYear? rules | throw s!"$.odhad.pravidlaRoku: nepodporovane obdobi {rules}"
+  if year ≤ rules || rules + 10 < year then throw s!"$.odhad: rok {year} musi nasledovat nejvyse deset let po roce pravidel {rules}"
+  let wage (amount growth : String) : Except String (Option Int × Rat) := do
+    let fixed ← optionalAmount o amount
+    if fixed.isSome == (o.fields.get? growth).isSome then throw s!"$.odhad vyzaduje prave jedno z poli {amount} a {growth}"
+    if fixed == some 0 then throw s!"$.odhad.{amount} musi byt kladne"
+    let .num n := o.field growth (toJson (0 : Nat)) | throw s!"$.odhad.{growth} musi byt rocni rust v procentech"
+    let some hundredths := wholeValue (n.mantissa * 100) n.exponent
+      | throw s!"$.odhad.{growth} vyzaduje presnost nejvyse na setiny procenta"
+    if hundredths < 0 || 10000 < hundredths then throw s!"$.odhad.{growth} musi byt 0 az 100"
+    return (fixed, (hundredths : Rat) / 100)
+  let (average, averageGrowth) ← wage "prumernaMzda" "rustPrumerneMzdy"
+  let (minimum, minimumGrowth) ← wage "minimalniMzda" "rustMinimalniMzdy"
+  return base.estimate year average minimum averageGrowth minimumGrowth (← optionalAmount o "rozhodnyPrijemDohody")
+
 def parseVariants (value : Json) : Except String (Params × List Variant × Json) := do
-  let root ← inputObj "$" value ["popis", "varianty", "rok"]
+  let root ← inputObj "$" value ["popis", "varianty", "rok", "odhad"]
   let year := ((← optionalAmount root "rok").getD p2026.year).toNat
-  let some p := Params.ofYear? year | throw s!"nepodporovane obdobi {year} pro rocni DPFO"
+  let p ← match root.fields.get? "odhad", Params.ofYear? year with
+    | some estimate, _ => parseEstimate estimate year
+    | none, some p => pure p
+    | none, none => throw s!"nepodporovane obdobi {year} pro rocni DPFO"
   if let some v := root.fields.get? "popis" then
     unless v.getStr?.isOk do throw "$.popis musi byt text"
   let some (.arr vs) := root.fields.get? "varianty" | throw "$.varianty musi byt seznam"
@@ -1458,7 +1488,8 @@ def parseVariants (value : Json) : Except String (Params × List Variant × Json
     earlier := earlier ++ [((columns.head?.map (·.name)).getD "", input, variants.length, columns.length)]
     expanded := expanded ++ [input]
     variants := variants ++ linked
-  return (p, variants, Json.mkObj [("rok", toJson p.year), ("varianty", toJson expanded)])
+  return (p, variants, Json.mkObj ([("rok", toJson p.year), ("varianty", toJson expanded)]
+    ++ (root.fields.get? "odhad").toList.map (("odhad", ·))))
 
 def advanceCommand (year band : String) (args : List String) : Except String String := do
   let y ← match year with
@@ -1667,16 +1698,19 @@ def main (args : List String) : IO UInt32 := do
         if result.exitCode != 0 then IO.eprint result.stderr; return result.exitCode
         IO.print result.stdout
         return 0
-      let (taxVersion, healthVersion, pensionVersion) := match p with
+      let (taxVersion, healthVersion, pensionVersion) := match p.period with
         | .tax2025 => ("1. 10. 2025", "1. 7. 2025", "1. 7. a 1. 9. 2025")
         | .tax2026 => ("1. 8. 2026", "1. 11. 2026", "1. 11. 2026")
-      IO.println s!"Dan z prijmu fyzickych osob za rok {p.year} (zakon c. 586/1992 Sb., zneni od {taxVersion})"
+      let period := if p.assumed.isSome then s!"odhad roku {p.year} podle pravidel obdobi {p.period.year}" else s!"za rok {p.year}"
+      if let some a := p.assumed then
+        IO.println s!"ODHAD: rok {p.year} nema vyhlasene parametry. Predpoklad: prumerna mzda {a.averageWage} Kc, minimalni mzda {a.minimumWage} Kc, rozhodny prijem dohody {a.agreementThreshold} Kc."
+      IO.println s!"Dan z prijmu fyzickych osob {period} (zakon c. 586/1992 Sb., zneni od {taxVersion})"
       if assessed.any (·.health.isSome) then
-        IO.println s!"Zdravotni pojistne OSVC za rok {p.year} (zakon c. 592/1992 Sb., zneni od {healthVersion})"
+        IO.println s!"Zdravotni pojistne OSVC {period} (zakon c. 592/1992 Sb., zneni od {healthVersion})"
       if assessed.any (·.pension.isSome) then
-        IO.println s!"Duchodove pojistne OSVC za rok {p.year} (zakony c. 589/1992 Sb. a c. 155/1995 Sb., zneni od {pensionVersion})"
+        IO.println s!"Duchodove pojistne OSVC {period} (zakony c. 589/1992 Sb. a c. 155/1995 Sb., zneni od {pensionVersion})"
       if assessed.any (·.flat.isSome) then
-        IO.println s!"Pausalni rezim za rok {p.year} (§ 2a, § 7a a § 38lk zakona c. 586/1992 Sb., pojistne podle zakonu c. 589/1992 Sb. a c. 592/1992 Sb.)"
+        IO.println s!"Pausalni rezim {period} (§ 2a, § 7a a § 38lk zakona c. 586/1992 Sb., pojistne podle zakonu c. 589/1992 Sb. a c. 592/1992 Sb.)"
       IO.println ""
       IO.print (table p assessed)
       return 0

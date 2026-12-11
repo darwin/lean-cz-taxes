@@ -3,9 +3,15 @@ import CzLaw.Zdp.Dpfo.Payroll
 namespace CzLaw.Zdp.Dpfo
 
 /-- § 7a zakona c. 187/2006 Sb. a rocni sdeleni c. 476/2024 Sb. a c. 396/2025 Sb.: mesicni hranice ucasti. -/
-def agreementThreshold : Params → Int
+def Period.agreementThreshold : Period → Int
   | .tax2025 => 11500
   | .tax2026 => 12000
+
+/-- § 7a zakona c. 187/2006 Sb.: hranice podle sdeleni pro obdobi. Predpoklad ji nahrazuje. -/
+def agreementThreshold (p : Params) : Int :=
+  match p.assumed with
+  | some a => a.agreementThreshold
+  | none => p.period.agreementThreshold
 
 abbrev agreementThreshold2026 := agreementThreshold p2026
 
@@ -45,7 +51,7 @@ def AgreementMonth.slipWithWage (a : AgreementMonth) (wage : Int) (personal : Pe
 def agreementWages (months : List AgreementMonth) (includeWithholding : Bool) (p : Params := p2026) : Int :=
   ((months.filter fun a => includeWithholding || !(a.finalWithholding p)).map fun a => a.earnings.sum).sum
 
-attribute [law_rule] agreementThreshold agreementThreshold2026 agreementWithholdingRate AgreementMonth.insured
+attribute [law_rule] agreementThreshold Period.agreementThreshold agreementThreshold2026 agreementWithholdingRate AgreementMonth.insured
   AgreementMonth.finalWithholding AgreementMonth.withheld AgreementMonth.slip
   AgreementMonth.slipWithWage agreementWages
 

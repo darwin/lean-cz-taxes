@@ -187,11 +187,23 @@ def cell_value(value):
     return value
 
 
+# Vyhlasene parametry roku, ktere predpoklad nahrazuje.
+ASSUMED = {DPFO + name for name in ("Period.minimumWage", "WageYear.assessmentBase", "WageYear.conversionCoefficient",
+                                    "Period.agreementThreshold")}
+
+
 def receipt(data, quotes):
-    year = data["rok"]
+    # Odhad cituje pravidla obdobi, ze ktereho vychazi. Predpoklad sam citaci nema,
+    # proto doklad vynecha citace vyhlasenych hodnot, ktere predpoklad nahradil.
+    estimate = data.get("odhad")
+    year = estimate["pravidlaRoku"] if estimate else data["rok"]
     notes = model_notes()
     by_name = defaultdict(list)
+    replaced = set()
     for ids, citation in witnesses(quotes, manifest(), year):
+        if estimate and ASSUMED & set(ids):
+            replaced.update(ids)
+            continue
         for name in ids:
             if citation not in by_name[name]:
                 by_name[name].append(citation)
@@ -212,6 +224,8 @@ def receipt(data, quotes):
             ids.add("CzLaw.DanovyRad.Rounding.roundAdvanceUp")
         if "flat-tax" in groups:
             ids.update(ns + name for ns in (PENSION, HEALTH) for name in ("flatPremium", "flatPremiumBase"))
+        if estimate:
+            ids -= replaced - by_name.keys()
         missing = ids - by_name.keys()
         if missing:
             raise ValueError(f"Chybí časově příslušné citace pro {sorted(missing)}")
@@ -220,6 +234,8 @@ def receipt(data, quotes):
                        deklarace=sorted(ids), vyklady=selected)
         used.update(ids)
         assumptions.update(selected)
+    if estimate:
+        data = dict(data, odhad=dict(estimate, nahrazeneDeklarace=sorted(replaced - by_name.keys())))
     return dict(data, schema=1, pravidla={key: by_name[key] for key in sorted(used)},
                 vyklady={key: notes[key] for key in sorted(assumptions)})
 

@@ -76,7 +76,7 @@ def computeCredited (p : Params) (t : Taxpayer) (separateIncome : Option Int)
     unclaimed := (((general ++ separate).map (·.taxPaid)).sum : Rat) - generalCredit - separateCredit }
 
 /-- Bez zahranicnich prijmu dava vypocet se zapoctem stejny vysledek jako bezny rocni vypocet. -/
-theorem computeCredited_nil (p : Params) (t : Taxpayer) (s : Option Int) :
+theorem computeCredited_nil (p : Params) [p.Enacted] (t : Taxpayer) (s : Option Int) :
     (computeCredited p t s [] []).result = compute p t s := by
   have whole : ∀ x : Int, ((x : Rat) - 0).ceil = x := by
     intro x

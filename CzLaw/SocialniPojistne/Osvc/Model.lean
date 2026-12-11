@@ -194,7 +194,7 @@ mesice pred ucinnosti zakona se stanovi podle dosavadniho zneni. -/
 def advanceMinimumBase (p : Params) (a : Activity) (month : Nat) : Int :=
   match a with
   | .main =>
-    if p == .tax2026 && month < amendmentMonth then mainMinimumBaseBeforeAmendment p
+    if p.is .tax2026 && month < amendmentMonth then mainMinimumBaseBeforeAmendment p
     else monthlyMinimumBase p .main
   | .secondary => monthlyMinimumBase p .secondary
 
@@ -216,7 +216,7 @@ noveho zneni. -/
 -- MODEL: [pension-refund.minimum] jen pro OSVC s hlavni cinnosti, ktera by i podle noveho zneni platila minimalni zalohu.
 -- Zalohu podle § 14 odst. 2 mezi obema minimy model nepocita.
 def refundOnRequest (p : Params) (month : Nat) : Int :=
-  if p == .tax2026 && month < amendmentMonth then minimumAdvance p .main month - advanceFor (monthlyMinimumBase p .main)
+  if p.is .tax2026 && month < amendmentMonth then minimumAdvance p .main month - advanceFor (monthlyMinimumBase p .main)
   else 0
 
 /-- § 14 odst. 11 a 12: doplatek (kladny) nebo preplatek (zaporny) po vyporadani rocniho pojistneho
@@ -265,7 +265,7 @@ def flatPremium (p : Params) (b : Band) (months : Nat) : Int :=
 zalohu podle noveho zneni, ktere pro poplatniky v pausalnim rezimu plati od 1. 1. 2026, o tento
 rozdil. -/
 def flatAdvanceOverpaid (p : Params) : Int :=
-  let minimum := if p == .tax2026 then mainMinimumBaseBeforeAmendment p else monthlyMinimumBase p .main
+  let minimum := if p.is .tax2026 then mainMinimumBaseBeforeAmendment p else monthlyMinimumBase p .main
   advanceFor (firstBandMonthlyBase minimum) - flatAdvance p .first
 
 /-- Pri zmene druhu cinnosti se prijem pro ucast (§ 10 odst. 2) a danove zaklady pro pojistne

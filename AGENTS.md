@@ -20,6 +20,8 @@ hranice modelu drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
 - **Citace uvádí druh.** `.rule` dokládá, co deklarace počítá, `.input` podmínku, jejíž splnění model přebírá
   ze vstupu, a `.excluded` ustanovení, které model nepoužije. Počítající deklarace `law_rule` potřebuje aspoň
   jednu citaci `.rule`. Konstrukce modelu bez opory v předpisu atribut `law_rule` nenese.
+- **Předpoklad není pravidlo.** Parametr roku, který ještě nebyl vyhlášen, nese struktura `Assumption` bez
+  `law_rule` a bez citace. Věta platná po jednotlivých obdobích vyžaduje `[p.Enacted]`.
 - **Částka ze zákona je pojmenovaná konstanta `law_rule`**, ne číslo uvnitř pravidla. Kontrola hledá její
   hodnotu v citaci jako částku v Kč, procento, násobek nebo díl (dvanáctinu). Hodnotu odvozenou výpočtem (průměrná mzda) definuj
   z takových konstant bez vlastního čísla.

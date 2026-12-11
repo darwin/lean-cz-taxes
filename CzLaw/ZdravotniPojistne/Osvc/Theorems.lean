@@ -18,37 +18,37 @@ open CzLaw.Zdp.Dpfo (Params Taxpayer SelfEmployed p2026 partial7 cash cashAfterP
 
 /-- § 3a odst. 2 urcuje prumernou mzdu stejnym vypoctem jako § 23b odst. 4 zakona c. 589/1992 Sb.,
 na ktery odkazuje § 21g odst. 2 ZDP. Obe castky se proto v kazdem obdobi shoduji. -/
-theorem averageWage_eq (p : Params) : averageWage p = p.averageWage := rfl
+theorem averageWage_eq (p : Params) [p.Enacted] : averageWage p = p.averageWage := rfl
 
 /-! ## Minimalni vymerovaci zaklad podle mesicu -/
 
-private theorem annualMinimumBase_nonneg (p : Params) : 0 ≤ annualMinimumBase p := by
-  cases p <;> decide +kernel
+private theorem annualMinimumBase_nonneg (p : Params) [p.Enacted] : 0 ≤ annualMinimumBase p := by
+  enacted_cases p <;> decide +kernel
 
 /-- § 3a odst. 4: pomerna cast odpovida 50 % prumerne mzdy za kazdy mesic s minimem. Stejne pocita
 radek 9 prehledu pro zdravotni pojistovnu. -/
-theorem minimumBase_monthly (p : Params) {m : Nat} (h : m ≤ 12) :
+theorem minimumBase_monthly (p : Params) [p.Enacted] {m : Nat} (h : m ≤ 12) :
     minimumBase p m = m * percent minimumWagePct (averageWage p) := by
   simp only [minimumBase, annualMinimumBase, minimumMultiple, Nat.min_eq_left h, Rat.natCast_ofNat]
   grind
 
 /-- § 3a odst. 2: minimum ve vsech dvanacti mesicich da cely minimalni vymerovaci zaklad. -/
-theorem minimumBase_full_year (p : Params) : minimumBase p 12 = annualMinimumBase p := by
+theorem minimumBase_full_year (p : Params) [p.Enacted] : minimumBase p 12 = annualMinimumBase p := by
   simp only [minimumBase, Nat.min_self, Rat.natCast_ofNat]
   grind
 
 /-- § 3a odst. 3: neplati-li minimum v zadnem mesici, je minimalni vymerovaci zaklad nulovy. -/
-theorem minimumBase_zero (p : Params) : minimumBase p 0 = 0 := by
+theorem minimumBase_zero (p : Params) [p.Enacted] : minimumBase p 0 = 0 := by
   simp only [minimumBase, Nat.zero_min, Rat.natCast_ofNat]
   grind
 
 /-- Vic nez dvanact mesicu rozhodne obdobi nema, vyssi pocet proto minimum nezvysi. -/
-theorem minimumBase_capped (p : Params) {m : Nat} (h : 12 ≤ m) : minimumBase p m = annualMinimumBase p := by
+theorem minimumBase_capped (p : Params) [p.Enacted] {m : Nat} (h : 12 ≤ m) : minimumBase p m = annualMinimumBase p := by
   rw [← minimumBase_full_year]
   simp only [minimumBase, Nat.min_eq_right h, Nat.min_self]
 
 /-- Kazdy dalsi mesic s minimem minimalni vymerovaci zaklad nesnizi. -/
-theorem minimumBase_mono (p : Params) {m m' : Nat} (h : m ≤ m') : minimumBase p m ≤ minimumBase p m' := by
+theorem minimumBase_mono (p : Params) [p.Enacted] {m m' : Nat} (h : m ≤ m') : minimumBase p m ≤ minimumBase p m' := by
   have months : ((min m 12 : Nat) : Rat) ≤ ((min m' 12 : Nat) : Rat) :=
     Rat.natCast_le_natCast.mpr (by omega)
   have step := Rat.mul_le_mul_of_nonneg_left months (annualMinimumBase_nonneg p)
@@ -56,20 +56,20 @@ theorem minimumBase_mono (p : Params) {m m' : Nat} (h : m ≤ m') : minimumBase 
   grind
 
 /-- § 3a odst. 2: neni-li vymerovaci zaklad vyssi nez minimalni, odvadi se pojistne z minimalniho. -/
-theorem premiumBase_of_le_minimum (p : Params) (m : Nat) {b : Rat} (h : assessmentBase b ≤ minimumBase p m) :
+theorem premiumBase_of_le_minimum (p : Params) [p.Enacted] (m : Nat) {b : Rat} (h : assessmentBase b ≤ minimumBase p m) :
     premiumBase p m b = minimumBase p m := by
   unfold premiumBase
   grind
 
 /-- **Pod hranici minima uz nizsi zaklad pojistne nesnizi.** Dva danove zaklady, jejichz polovina
 nepresahne minimalni vymerovaci zaklad, vedou pri stejnem poctu mesicu ke stejnemu pojistnemu. -/
-theorem premiumFor_const_below_minimum (p : Params) (m : Nat) {b b' : Rat}
+theorem premiumFor_const_below_minimum (p : Params) [p.Enacted] (m : Nat) {b b' : Rat}
     (h : assessmentBase b ≤ minimumBase p m) (h' : assessmentBase b' ≤ minimumBase p m) :
     premiumFor p m b = premiumFor p m b' := by
   simp only [premiumFor, premiumBase_of_le_minimum p m h, premiumBase_of_le_minimum p m h']
 
 /-- Pojistne neklesne pod pojistne z minimalniho vymerovaciho zakladu. -/
-theorem premiumFor_ge_minimum (p : Params) (m : Nat) (b : Rat) :
+theorem premiumFor_ge_minimum (p : Params) [p.Enacted] (m : Nat) (b : Rat) :
     (percent ratePct (minimumBase p m)).ceil ≤ premiumFor p m b := by
   apply ceil_mono
   simp only [premiumBase, percent, ratePct]
@@ -78,14 +78,14 @@ theorem premiumFor_ge_minimum (p : Params) (m : Nat) (b : Rat) :
 /-! ## Zavislost na danovem zakladu a na poctu mesicu -/
 
 /-- Pojistne je neklesajici v danovem zakladu. -/
-theorem premiumFor_mono (p : Params) (m : Nat) {b b' : Rat} (h : b ≤ b') :
+theorem premiumFor_mono (p : Params) [p.Enacted] (m : Nat) {b b' : Rat} (h : b ≤ b') :
     premiumFor p m b ≤ premiumFor p m b' := by
   apply ceil_mono
   simp only [premiumBase, assessmentBase, percent, ratePct, baseSharePct]
   grind
 
 /-- Dalsi mesic s minimem pojistne nesnizi. -/
-theorem premiumFor_mono_months (p : Params) {m m' : Nat} (h : m ≤ m') (b : Rat) :
+theorem premiumFor_mono_months (p : Params) [p.Enacted] {m m' : Nat} (h : m ≤ m') (b : Rat) :
     premiumFor p m b ≤ premiumFor p m' b := by
   apply ceil_mono
   have := minimumBase_mono p h
@@ -94,7 +94,7 @@ theorem premiumFor_mono_months (p : Params) {m m' : Nat} (h : m ≤ m') (b : Rat
 
 /-- Prirustek pojistneho neprekroci 13,5 % z poloviny prirustku danoveho zakladu, zaokrouhleno na
 cele koruny nahoru. -/
-theorem premiumFor_marginal (p : Params) (m : Nat) {b b' : Rat} (h : b ≤ b') :
+theorem premiumFor_marginal (p : Params) [p.Enacted] (m : Nat) {b b' : Rat} (h : b ≤ b') :
     premiumFor p m b' - premiumFor p m b ≤ (percent ratePct (assessmentBase (b' - b))).ceil := by
   have upper := @Rat.le_ceil (percent ratePct (premiumBase p m b))
   have step := @Rat.le_ceil (percent ratePct (assessmentBase (b' - b)))
@@ -106,7 +106,7 @@ theorem premiumFor_marginal (p : Params) (m : Nat) {b b' : Rat} (h : b ≤ b') :
   omega
 
 /-- Kazdych dalsich 1 000 Kc dilciho zakladu § 7 zvysi pojistne nejvyse o 68 Kc (6,75 %). -/
-theorem premium_per_thousand (p : Params) (m : Nat) {b b' : Rat} (h : b ≤ b') (h' : b' ≤ b + 1000) :
+theorem premium_per_thousand (p : Params) [p.Enacted] (m : Nat) {b b' : Rat} (h : b ≤ b') (h' : b' ≤ b + 1000) :
     premiumFor p m b' - premiumFor p m b ≤ 68 := by
   have step := premiumFor_marginal p m h
   have cap : (percent ratePct (assessmentBase (b' - b))).ceil ≤ 68 := by
@@ -116,7 +116,7 @@ theorem premium_per_thousand (p : Params) (m : Nat) {b b' : Rat} (h : b ≤ b') 
   omega
 
 /-- Zpusob vydaju, ktery da nizsi dilci zaklad § 7, neda vyssi pojistne. -/
-theorem premium_flat_le_actual (p : Params) (m : Nat) (s : SelfEmployed)
+theorem premium_flat_le_actual (p : Params) [p.Enacted] (m : Nat) (s : SelfEmployed)
     (h : s.actualExpenses ≤ s.flatExpenses) (unchanged : s.transition = none) :
     premium p m { selfEmployed := { s with mode := .flat } } ≤
     premium p m { selfEmployed := { s with mode := .actual } } :=
@@ -125,7 +125,7 @@ theorem premium_flat_le_actual (p : Params) (m : Nat) (s : SelfEmployed)
 /-! ## Bez minima -/
 
 /-- § 3a odst. 3: bez minima se pojistne pocita z 50 % danoveho zakladu. -/
-theorem premiumFor_without_minimum (p : Params) {b : Rat} (h : 0 ≤ b) :
+theorem premiumFor_without_minimum (p : Params) [p.Enacted] {b : Rat} (h : 0 ≤ b) :
     premiumFor p 0 b = (percent ratePct (assessmentBase b)).ceil := by
   have base : max (assessmentBase b) 0 = assessmentBase b := by
     simp only [assessmentBase, percent, baseSharePct]
@@ -133,7 +133,7 @@ theorem premiumFor_without_minimum (p : Params) {b : Rat} (h : 0 ≤ b) :
   simp only [premiumFor, premiumBase, minimumBase_zero, base]
 
 /-- Pri ztrate a bez minima je pojistne nulove. -/
-theorem premiumFor_loss_without_minimum (p : Params) {b : Rat} (h : b ≤ 0) : premiumFor p 0 b = 0 := by
+theorem premiumFor_loss_without_minimum (p : Params) [p.Enacted] {b : Rat} (h : b ≤ 0) : premiumFor p 0 b = 0 := by
   have base : max (assessmentBase b) 0 = 0 := by
     simp only [assessmentBase, percent, baseSharePct]
     grind

@@ -9,6 +9,7 @@ import CzLaw.Zdp.Dpfo.Model
 import CzLaw.Zdp.Dpfo.Theorems
 import CzLaw.Zdp.Dpfo.Cliffs
 import CzLaw.Zdp.Dpfo.Advances
+import CzLaw.Zdp.Dpfo.Estimate
 import CzLaw.Zdp.Dpfo.ForeignCredit
 import CzLaw.Zdp.Dpfo.RealEstate
 import CzLaw.Zdp.Dpfo.Quotes
@@ -40,7 +41,9 @@ def allQuotes : List Quote :=
 /-- Hodnoty ciselnych deklaraci `law_rule`, ktere `tools/check_quotes.py` hleda v jejich citacich. -/
 def lawValues : List (String × List SourceValue) := law_values%
 
-run_cmd do
+/-- Kazda deklarace `law_rule` ma citaci a vypocet ma citaci druhu rule. Predpoklad roku bez
+vyhlasenych parametru pravidlem neni: nesmi nest `law_rule` ani citaci. -/
+def checkLawRules : Lean.CoreM Unit := do
   let env ← Lean.getEnv
   let mut covered : Lean.NameSet := {}
   let mut supported : Lean.NameSet := {}
@@ -52,10 +55,15 @@ run_cmd do
       covered := covered.insert id
       if q.kind.isRule then supported := supported.insert id
   for (name, _) in env.constants.toList do
+    if (`CzLaw.Zdp.Dpfo.Assumption).isPrefixOf name || name == `CzLaw.Zdp.Dpfo.Params.estimate then
+      if lawRule.hasTag env name || covered.contains name then
+        throwError "Predpoklad {name} nesmi nest law_rule ani citaci"
     if (`CzLaw).isPrefixOf name && lawRule.hasTag env name then
       unless covered.contains name do throwError "Chybi citace pro {name}"
       -- Struktura a jeji pole nesou data, vystaci si s podminkou vstupu. Vypocet potrebuje oporu.
       unless supported.contains name || Lean.isStructure env name || env.isProjectionFn name do
         throwError "Chybi citace druhu rule pro {name}"
+
+run_cmd Lean.Elab.Command.liftCoreM checkLawRules
 
 end CzLaw

@@ -44,9 +44,9 @@ def monthlyByYear (y : WageYear) (b : Band) (registration : Option Int := none) 
 attribute [law_rule] surchargeIncomeLimit surchargeAmount monthlyByYear
 
 /-- Shoda samostatne mesicni zalohy s rocnim modelem v obou podporovanych obdobich. -/
-theorem monthly_matches_annual (p : Params) (b : Band) :
+theorem monthly_matches_annual (p : Params) [p.Enacted] (b : Band) :
     (monthlyByYear p.wageYear b).toOption.map AdvanceParts.total = some (flatAdvance p b) := by
-  cases p <;> cases b <;> decide +kernel
+  enacted_cases p <;> cases b <;> decide +kernel
 
 theorem monthly_2026_preserved (b : Band) :
     (monthlyByYear .y2026 b).toOption.map AdvanceParts.total = some (flatAdvance p2026 b) := monthly_matches_annual p2026 b

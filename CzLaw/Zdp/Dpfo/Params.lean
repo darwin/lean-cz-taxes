@@ -17,27 +17,75 @@ cislo nenese.
 
 namespace CzLaw.Zdp.Dpfo
 
-/-- Obdobi, pro ktera model obsahuje uplnou sadu pravidel a parametru. -/
+/-- Obdobi, pro ktera model obsahuje uplnou sadu pravidel a vyhlasenych parametru. -/
 -- MODEL: [annual.period] pro jine zdanovaci obdobi neni sada pravidel zavedena.
-inductive Params where
+inductive Period where
   | tax2025 | tax2026
   deriving Repr, DecidableEq
 
-def p2025 : Params := .tax2025
-def p2026 : Params := .tax2026
-
-def Params.year : Params → Nat
+def Period.year : Period → Nat
   | .tax2025 => 2025
   | .tax2026 => 2026
 
+instance : LawPeriod Period := ⟨Period.year⟩
+
+/-- Predpoklad pro rok, jehoz parametry vyhlaseny nejsou. Neni pravidlem: zadna jeho hodnota nenese
+`law_rule` ani citaci a vety dokazane pro vyhlasena obdobi se na vypocet s predpokladem nevztahuji. -/
+-- MODEL: [estimate.assumption] rok bez vyhlasenych parametru se pocita podle pravidel posledniho zavedeneho obdobi a zadanych mezd.
+structure Assumption where
+  /-- Rok, pro ktery predpoklad plati. -/
+  year : Nat
+  /-- Predpokladana prumerna mzda podle § 21g odst. 2. -/
+  averageWage : Int
+  /-- Predpokladana minimalni mzda k pocatku roku. -/
+  minimumWage : Int
+  /-- Predpokladany rozhodny prijem dohody o provedeni prace. -/
+  agreementThreshold : Int
+  deriving Repr, DecidableEq
+
+/-- Pravidla obdobi a parametry roku: vyhlasene, nebo zadane predpokladem. -/
+structure Params where
+  period : Period
+  assumed : Option Assumption := none
+  deriving Repr, DecidableEq
+
+def p2025 : Params := { period := .tax2025 }
+def p2026 : Params := { period := .tax2026 }
+
+/-- Rok vypoctu: rok vyhlaseneho obdobi, nebo rok predpokladu. -/
+def Params.year (p : Params) : Nat := (p.assumed.map (·.year)).getD p.period.year
+
 def Params.all : List Params := [p2025, p2026]
 
-theorem Params.mem_all (p : Params) : p ∈ Params.all := by cases p <;> decide
+/-- Vypocet vyhlaseneho obdobi. Prechodne ustanoveni vazane na kalendarni rok se na rok
+s predpokladem nepouzije, i kdyz prebira pravidla tohoto obdobi. -/
+def Params.is (p : Params) (period : Period) : Bool := p.assumed.isNone && p.period == period
+
+/-- Vypocet s vyhlasenymi parametry. Vety modelu plati pro nej, ne pro vypocet s predpokladem. -/
+class Params.Enacted (p : Params) : Prop where
+  assumed : p.assumed = none
+
+instance : p2025.Enacted := ⟨rfl⟩
+instance : p2026.Enacted := ⟨rfl⟩
+
+/-- Vypocet bez predpokladu je vypoctem nektereho vyhlaseneho obdobi. -/
+theorem Params.enacted_cases (p : Params) [h : p.Enacted] : p = p2025 ∨ p = p2026 := by
+  obtain ⟨period, assumed⟩ := p
+  have := h.assumed
+  subst this
+  cases period
+  · exact .inl rfl
+  · exact .inr rfl
+
+theorem Params.mem_all (p : Params) [p.Enacted] : p ∈ Params.all := by
+  rcases p.enacted_cases with rfl | rfl <;> decide
+
+/-- Rozbor vyhlasenych obdobi v dukazu vety, ktera plati po jednotlivych rocich. -/
+macro "enacted_cases " p:ident : tactic =>
+  `(tactic| (obtain h | h := Params.enacted_cases $p <;> subst h))
 
 def Params.ofYear? (year : Nat) : Option Params :=
   Params.all.find? (fun p => p.year == year)
-
-instance : LawPeriod Params := ⟨Params.year⟩
 
 /-- Obdobi se znamou prumernou mzdou pro vypocet zaloh. -/
 inductive WageYear where
@@ -46,9 +94,11 @@ inductive WageYear where
 
 instance : LawPeriod WageYear := ⟨fun | .y2025 => 2025 | .y2026 => 2026 | .y2027 => 2027⟩
 
-def Params.wageYear : Params → WageYear
+def Period.wageYear : Period → WageYear
   | .tax2025 => .y2025
   | .tax2026 => .y2026
+
+def Params.wageYear (p : Params) : WageYear := p.period.wageYear
 
 /-- § 1 odst. 1 narizeni vlady c. 282/2024 Sb., c. 365/2025 Sb. a c. 177/2026 Sb.: vseobecny vymerovaci zaklad. -/
 def WageYear.assessmentBase : WageYear → Int
@@ -74,13 +124,22 @@ def Params.conversionCoefficient (p : Params) : Rat := p.wageYear.conversionCoef
 attribute [law_rule] WageYear.assessmentBase WageYear.conversionCoefficient WageYear.averageWage
 
 /-- § 21g odst. 2 ZDP a § 23b odst. 4 zakona c. 589/1992 Sb.: soucin vseobecneho vymerovaciho
-zakladu a prepocitaciho koeficientu, zaokrouhleny na cele Kc nahoru. -/
-def Params.averageWage (p : Params) : Int := (p.assessmentBase * p.conversionCoefficient).ceil
+zakladu a prepocitaciho koeficientu, zaokrouhleny na cele Kc nahoru. Predpoklad jej nahrazuje. -/
+def Params.averageWage (p : Params) : Int :=
+  match p.assumed with
+  | some a => a.averageWage
+  | none => (p.assessmentBase * p.conversionCoefficient).ceil
 
 /-- § 21g odst. 1 a sdeleni MPSV c. 286/2024 Sb. a c. 356/2025 Sb. k pocatku obdobi. -/
-def Params.minimumWage : Params → Int
+def Period.minimumWage : Period → Int
   | .tax2025 => 20800
   | .tax2026 => 22400
+
+/-- § 21g odst. 1: minimalni mzda k pocatku obdobi. Predpoklad ji nahrazuje. -/
+def Params.minimumWage (p : Params) : Int :=
+  match p.assumed with
+  | some a => a.minimumWage
+  | none => p.period.minimumWage
 
 /-- Prumerna mzda podle § 23b odst. 4 zakona c. 589/1992 Sb. a narizeni c. 282/2024 Sb. -/
 theorem averageWage2025 : p2025.averageWage = 46557 := by decide +kernel
@@ -146,8 +205,12 @@ def giftMinPct : Int := 2
 /-- § 15 odst. 1: minimalni uhrn bez ohledu na procentni hranici. -/
 def giftMinAmount : Int := 1000
 /-- § 1 odst. 1 zakona c. 128/2022 Sb.: zvyseny strop pro obdobi 2022 az 2026. -/
-def Params.giftMaxPct : Params → Nat
+def Period.giftMaxPct : Period → Nat
   | .tax2025 | .tax2026 => 30
+/-- § 1 odst. 1 zakona c. 128/2022 Sb.: strop podle pravidel obdobi. -/
+def Params.giftMaxPct (p : Params) : Nat := p.period.giftMaxPct
+theorem giftMaxPct2025 : p2025.giftMaxPct = 30 := rfl
+theorem giftMaxPct2026 : p2026.giftMaxPct = 30 := rfl
 /-- § 15 odst. 4: uroky z uveru na bydleni nejvyse 150 000 Kc za domacnost. -/
 def mortgageInterestCap : Int := 150000
 /-- § 15 odst. 4 ZDP pred rokem 2021 a cl. IV body 3 a 4 zakona c. 386/2020 Sb. -/
@@ -197,7 +260,7 @@ def unassessedIncomeLimit : Int := 50000
 
 attribute [law_rule]
   Params.assessmentBase Params.averageWage Params.conversionCoefficient Params.giftMaxPct
-  Params.minimumWage averageWage2025 averageWage2026 unassessedIncomeLimit unassessedTaxLimit
+  Period.giftMaxPct Period.minimumWage Params.minimumWage averageWage2025 averageWage2026 unassessedIncomeLimit unassessedTaxLimit
   bonusIncomeMultiple bonusMin childFirst creditInvalidity12 creditInvalidity3 creditSpouse
   creditTaxpayer creditZtpp cryptoExemptLimit flatBizRentPct flatCraftPct flatOtherPct
   flatRentPct flatTradePct legacyMortgageCap mortgageInterestCap otherIncomeExemptLimit p2025 p2026

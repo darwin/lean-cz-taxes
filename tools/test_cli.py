@@ -648,6 +648,85 @@ class CommandLineTests(unittest.TestCase):
         self.input.write_text(json.dumps({"rok": 2026, "predchoziRok": {"osvc": {}}, "odhad": dict(single, pausalniRezim={"pasmo": 1})}), encoding="utf-8")
         self.assert_error(invoke(sys.executable, ROOT / "tools" / "flat_regime.py", self.input), 1, "odhad nesmí obsahovat pausalniRezim")
 
+    def test_estimated_year(self):
+        """Rok bez vyhlasenych parametru: pravidla zavedeneho obdobi, predpoklad mezd a oznaceni ve vsech vystupech."""
+        trade = {"nazev": "zivnost", "osvc": {"zivnost": 1200000}, "osobni": {"deti": [False]},
+                 "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}}
+        def model(query, command="--data"):
+            self.input.write_text(json.dumps(query), encoding="utf-8")
+            return invoke(DPFO, *([command] if command else []), self.input)
+        # Nulovy rust: parametry i vysledek jsou stejne jako v poslednim vyhlasenem roce.
+        still = json.loads(model({"rok": 2027, "odhad": {"rustPrumerneMzdy": 0, "rustMinimalniMzdy": 0}, "varianty": [trade]}).stdout)
+        enacted = json.loads(model({"rok": 2026, "varianty": [trade]}).stdout)
+        self.assertEqual(still["odhad"], {"pravidlaRoku": 2026, "prumernaMzda": 48967, "minimalniMzda": 22400, "rozhodnyPrijemDohody": 12000})
+        self.assertEqual((still["rok"], still["varianty"][0]["castky"], still["varianty"][0]["radky"]),
+                         (2027, enacted["varianty"][0]["castky"], enacted["varianty"][0]["radky"]))
+        self.assertIn("estimate", still["varianty"][0]["skupiny"])
+        self.assertNotIn("odhad", enacted)
+        # Rust se sklada po letech a zaokrouhluje nahoru: 48 967 × 1,05² = 53 986,12 Kc, 22 400 × 1,1² = 27 104 Kc.
+        grown = json.loads(model({"rok": 2028, "odhad": {"rustPrumerneMzdy": 5, "rustMinimalniMzdy": 10}, "varianty": [trade]}).stdout)
+        self.assertEqual(grown["odhad"], {"pravidlaRoku": 2026, "prumernaMzda": 53987, "minimalniMzda": 27104, "rozhodnyPrijemDohody": 13000})
+        # Minimalni vymerovaci zaklady i hranice sazby rostou s prumernou mzdou.
+        self.assertGreater(grown["varianty"][0]["castky"]["zdravotni"], enacted["varianty"][0]["castky"]["zdravotni"])
+        table = model({"rok": 2028, "odhad": {"prumernaMzda": 54000, "minimalniMzda": 27000}, "varianty": [trade]}, None).stdout
+        self.assertIn("ODHAD: rok 2028 nema vyhlasene parametry. Predpoklad: prumerna mzda 54000 Kc, minimalni mzda 27000 Kc", table)
+        self.assertIn("Dan z prijmu fyzickych osob odhad roku 2028 podle pravidel obdobi 2026", table)
+        # Doklad cituje pravidla obdobi, ne vyhlasene hodnoty, ktere predpoklad nahradil.
+        receipt = json.loads(model({"rok": 2026, "odhad": {"pravidlaRoku": 2025, "prumernaMzda": 48967, "minimalniMzda": 22400},
+                                    "varianty": [trade]}, "--json").stdout)
+        self.assertEqual(receipt["odhad"]["nahrazeneDeklarace"],
+                         ["CzLaw.Zdp.Dpfo." + name for name in (
+                             "Params.assessmentBase", "Params.conversionCoefficient", "Period.agreementThreshold", "Period.minimumWage",
+                             "WageYear.assessmentBase", "WageYear.conversionCoefficient", "agreementThreshold", "p2025")])
+        self.assertTrue({"estimate.assumption", "estimate.growth", "estimate.agreement", "estimate.scope"} <= set(receipt["vyklady"]))
+        texts = [c["text"] for citations in receipt["pravidla"].values() for c in citations]
+        self.assertFalse([t for t in texts if "20 800" in t or "43 682" in t])
+        self.assertTrue(all(c["zneni"].split("_")[1] < "2026" for c in receipt["pravidla"]["CzLaw.Zdp.Dpfo.rateThreshold"]))
+        bad = lambda estimate, year=2028: model({"rok": year, "odhad": estimate, "varianty": [trade]})
+        self.assert_error(model({"rok": 2028, "varianty": [trade]}), 1, "nepodporovane obdobi 2028 pro rocni DPFO")
+        self.assert_error(bad({"prumernaMzda": 54000, "rustPrumerneMzdy": 5, "minimalniMzda": 27000}), 1,
+                          "$.odhad vyzaduje prave jedno z poli prumernaMzda a rustPrumerneMzdy")
+        self.assert_error(bad({"prumernaMzda": 54000}), 1, "$.odhad vyzaduje prave jedno z poli minimalniMzda a rustMinimalniMzdy")
+        self.assert_error(bad({"prumernaMzda": 54000, "minimalniMzda": 27000}, 2026), 1, "rok 2026 musi nasledovat nejvyse deset let po roce pravidel 2026")
+        self.assert_error(bad({"pravidlaRoku": 2024, "prumernaMzda": 54000, "minimalniMzda": 27000}), 1, "$.odhad.pravidlaRoku: nepodporovane obdobi 2024")
+        self.assert_error(bad({"rustPrumerneMzdy": 5.123, "minimalniMzda": 27000}), 1, "presnost nejvyse na setiny procenta")
+
+    def test_estimate_backtest(self):
+        """Zpetna zkouska: rok 2026 podle pravidel 2025 a skutecnych mezd se lisi jen ve zmenenych ustanovenich."""
+        insurance = {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}
+        schedule = dict(insurance, duchodoveZalohy={"dosavadniZaloha": 5354, "zaplaceno": 73568,
+                                                    "prehled": {"mesic": 5, "danovyZaklad": 480000, "mesicuVykonu": 12}})
+        variants = [{"nazev": "zivnost", "osvc": {"zivnost": 1200000}, "osobni": {"deti": [False]}, "pojistne": insurance},
+                    {"nazev": "najem", "najem": {"prijmy": 400000}, "zamestnani": 600000},
+                    {"nazev": "zalohy", "osvc": {"zivnost": 1200000}, "pojistne": schedule},
+                    {"nazev": "nad limit", "osvc": {"zivnost": 2100000}, "pausalniRezim": {"pasmo": 1}, "pojistne": insurance}]
+        plan = {"rok": 2026, "odhad": {"pravidlaRoku": 2025, "prumernaMzda": 48967, "minimalniMzda": 22400}, "varianty": variants}
+        self.input.write_text(json.dumps(plan), encoding="utf-8")
+        result = json.loads(self.tool("estimate.py", self.input, "--json"))
+        same, rent, advances, over = result["varianty"]
+        self.assertEqual((result["odhad"]["prumernaMzda"], result["odhad"]["rozhodnyPrijemDohody"]), (48967, 12000))
+        self.assertEqual((same["rozdilneRadky"], rent["rozdilneRadky"]), ([], []))
+        self.assertEqual(same["odvody"], {"odhad": 142708, "vyhlaseno": 142708})
+        # Zalohy do cervna 2026 se ridily prechodnym ustanovenim zakona c. 90/2026 Sb., ktere pravidla roku 2025 neznaji.
+        self.assertEqual(advances["rozdilneRadky"][1], {"radek": "duchodove: zaloha 1", "odhad": 5354, "vyhlaseno": 5720})
+        rules = {r["deklarace"]: r for r in advances["zmenenaUstanoveni"]}
+        self.assertIn("čl. 2 bod 1 (sb-2026-90)", rules["CzLaw.SocialniPojistne.Osvc.advanceMinimumBase"]["vyhlaseno"])
+        self.assertNotIn("CzLaw.Zdp.Dpfo.Params.assessmentBase", rules)
+        self.assertEqual(over["rozdilneRadky"], [{"radek": "podat priznani § 38g", "odhad": "ano (prijmy nad limit)",
+                                                  "vyhlaseno": "ano (nesplneni § 7a)"}])
+        self.assertIn("§ 38g odst. 7 (sb-1992-586)", {r["deklarace"]: r for r in over["zmenenaUstanoveni"]}["CzLaw.Zdp.Dpfo.filingReason"]["vyhlaseno"])
+        self.assertIn("- všechny řádky se shodují", self.tool("estimate.py", self.input))
+        self.input.write_text(json.dumps(dict(plan, rok=2029)), encoding="utf-8")
+        self.assert_error(invoke(sys.executable, ROOT / "tools" / "estimate.py", self.input), 1,
+                          "zpětná zkouška vyžaduje rok s vyhlášenými parametry")
+        # Viceletý vypocet prijme rok s predpokladem a oznaci ho.
+        years = {"roky": [{"rok": 2026, "varianta": variants[0]},
+                          {"rok": 2027, "zmeny": {}, "odhad": {"rustPrumerneMzdy": 6, "rustMinimalniMzdy": 8}}]}
+        self.input.write_text(json.dumps(years), encoding="utf-8")
+        multi = json.loads(self.tool("years.py", self.input, "--json"))
+        self.assertEqual((multi["roky"][1]["odhad"]["prumernaMzda"], "odhad" in multi["roky"][0]), (51906, False))
+        self.assertIn("2027 odhad", self.tool("years.py", self.input))
+
     def test_household_split(self):
         """Rozdeleni deti, uroku a spoluprace mezi manzele: poradi podle odvodu domacnosti a shoda s rucni variantou."""
         def split(**fields):
