@@ -81,7 +81,7 @@ lake exe dpfo examples/varianty.json
 | [Vstupní JSON](doc/vstup.md) | formát souboru s variantami, výchozí hodnoty a pravidla zadávání |
 | [Hranice modelu](doc/hranice-modelu.md) | co model předpokládá, co přebírá ze vstupu a co nepočítá |
 | [Co model počítá a dokazuje](doc/vysledky.md) | dokázané věty, konkrétní částky, skoky a body zvratu paušálního režimu |
-| [Jak se model ověřuje](doc/overeni.md) | citace, porovnání s formuláři a s Lexifinou, [testovací data pro rok 2025](doc/overeni-2025.md) |
+| [Jak se model ověřuje](doc/overeni.md) | citace, porovnání s formuláři, testovací data pro rok 2025, srovnání s OECD a s Lexifinou |
 | [Výkladové otázky](doc/otazky.md) | otevřené otázky a vyřešená výkladová rozhodnutí |
 | [Struktura repozitáře a zdrojové texty](doc/vyvoj.md) | moduly, přidání dalšího předpisu a texty z e-Sbírky |
 | [Sesterské projekty](doc/sesterske-projekty.md) | české i zahraniční příklady formalizace práva |
