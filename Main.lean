@@ -18,6 +18,7 @@ Soubor se skutecnymi castkami patri mimo repozitar (viz AGENTS.md).
 -/
 
 open Lean CzLaw.Zdp.Dpfo
+open CzLaw.SocialniPojistne.Osvc (ActivityYear ActivityMonths)
 open CzLaw (ZdravotniPojistne.Osvc.Result ZdravotniPojistne.Osvc.compute
   SocialniPojistne.Osvc.Result SocialniPojistne.Osvc.compute SocialniPojistne.Osvc.Activity
   Zdp.PausalniRezim.Band Zdp.PausalniRezim.Result Zdp.PausalniRezim.Amounts Zdp.PausalniRezim.compute
@@ -211,9 +212,10 @@ def fmt (i : Int) : String :=
     if cs.length ≤ 3 then cs else go (cs.take (cs.length - 3)) ++ [' '] ++ cs.drop (cs.length - 3)
   (if i < 0 then "-" else "") ++ String.ofList (go s.toList)
 
-/-- Mezivysledky v Kc maji nejvyse ctyri desetinna mista (procento z haleru). -/
+/-- Castky s nejvyse ctyrmi desetinnymi misty zapiseme desetinne. Jiny pomer mesicu jako zlomek. -/
 def fmtAmount (x : Rat) : String := Id.run do
   if x.den = 1 then return fmt x.num
+  if 10000 % x.den != 0 then return s!"{fmt x.num}/{x.den}"
   let scaled := x.num.natAbs * 10000 / x.den
   let digits := (toString (10000 + scaled % 10000)).drop 1
   let fraction := digits.toString.toList.reverse.dropWhile (· == '0')
@@ -236,11 +238,21 @@ def displayWidth (s : String) : Nat := s.toList.foldl (· + charWidth ·) 0
 def padL (n : Nat) (s : String) : String := String.ofList (List.replicate (n - displayWidth s) ' ') ++ s
 def padR (n : Nat) (s : String) : String := s ++ String.ofList (List.replicate (n - displayWidth s) ' ')
 
-/-- Mesice pro minimum podle § 5b odst. 2 a pro rozhodnou castku vedlejsi cinnosti podle § 10 odst. 3. -/
-structure PensionInput where
-  activity : SocialniPojistne.Osvc.Activity
-  minimumMonths : Nat
-  decisiveMonths : Nat
+/-- Vstup pro jeden druh cinnosti s mesici pro § 5b a § 10. -/
+-- MODEL: bez poctu mesicu vykonu pouzijeme vyssi z poctu pro § 5b a § 10.
+def parseActivityMonths (o : InputObj) (baseKey workedKey participationKey : String) :
+    Except String (Option ActivityMonths) := do
+  if (o.fields.get? baseKey).isNone then
+    for key in [workedKey, participationKey] do
+      if (o.fields.get? key).isSome then throw s!"{o.path}.{key} vyzaduje {baseKey}"
+    return none
+  let forBase ← monthsPaid o baseKey
+  let forParticipation ← monthsPaid o participationKey forBase
+  let worked ← monthsPaid o workedKey (max forBase forParticipation)
+  let months : ActivityMonths := { worked, forBase, forParticipation }
+  unless months.coversCounts do
+    throw s!"{o.path}.{workedKey}: pocet mesicu vykonu musi pokryt mesice pro § 5b i § 10"
+  return some months
 
 /-- Rocni pojistne OSVC, o ktere varianta zada poctem kalendarnich mesicu. Zdravotni pojistne
 urcuji mesice, ve kterych pro ni platil minimalni vymerovaci zaklad (§ 3a odst. 3 a 4 zakona
@@ -250,23 +262,27 @@ structure Premiums where
   /-- Bez poctu mesicu s minimem se zdravotni pojistne nepocita. -/
   health : Option Nat
   /-- Bez druhu cinnosti a poctu jejich mesicu se duchodove pojistne nepocita. -/
-  pension : Option PensionInput
+  pension : Option ActivityYear
 
 def parsePremiums (j : InputObj) : Except String Premiums := do
   let o ← j.object "pojistne" ["zdravotniMinimumMesicu", "duchodoveHlavniMesicu", "duchodoveVedlejsiMesicu",
-    "duchodoveRozhodneMesicu"]
-  let months (key : String) : Except String (Option Nat) :=
-    if (o.fields.get? key).isSome then some <$> monthsPaid o key else pure none
-  let secondary ← months "duchodoveVedlejsiMesicu"
-  let decisive ← months "duchodoveRozhodneMesicu"
-  if decisive.isSome && secondary.isNone then
-    throw s!"{o.path}.duchodoveRozhodneMesicu vyzaduje duchodoveVedlejsiMesicu"
-  let pension ← match ← months "duchodoveHlavniMesicu", secondary with
-    | some _, some _ => throw s!"{o.path}: duchodoveHlavniMesicu a duchodoveVedlejsiMesicu nelze uvest soucasne, rok s hlavni i vedlejsi cinnosti model nepocita"
-    | some m, none => pure (some ⟨.main, m, m⟩)
-    | none, some m => pure (some ⟨.secondary, m, decisive.getD m⟩)
+    "duchodoveRozhodneMesicu", "duchodoveHlavniRozhodneMesicu", "duchodoveHlavniVykonMesicu",
+    "duchodoveVedlejsiVykonMesicu"]
+  let main ← parseActivityMonths o "duchodoveHlavniMesicu" "duchodoveHlavniVykonMesicu" "duchodoveHlavniRozhodneMesicu"
+  let secondary ← parseActivityMonths o "duchodoveVedlejsiMesicu" "duchodoveVedlejsiVykonMesicu" "duchodoveRozhodneMesicu"
+  let pension ← match main, secondary with
+    | some m, some s => do
+      if m.worked + s.worked > 12 then throw s!"{o.path}: soucet mesicu vykonu hlavni a vedlejsi cinnosti presahuje 12"
+      if m.worked + s.worked = 0 then throw s!"{o.path}: u obou druhu cinnosti chybi mesice vykonu"
+      if m.worked = 0 then pure (some (.single .secondary s))
+      else if s.worked = 0 then pure (some (.single .main m))
+      else pure (some (.mixed m s))
+    | some m, none => pure (some (.single .main m))
+    | none, some s => pure (some (.single .secondary s))
     | none, none => pure none
-  return { health := ← months "zdravotniMinimumMesicu", pension }
+  let health ← if (o.fields.get? "zdravotniMinimumMesicu").isSome then
+      some <$> monthsPaid o "zdravotniMinimumMesicu" else pure none
+  return { health, pension }
 
 /-- § 7a odst. 6 ZDP: zvolene pasmo pro zalohy, pocet mesicu a pripadne pasmo z oznameni za tento rok. -/
 structure FlatRegime where
@@ -310,26 +326,29 @@ structure Assessment where
   variant : Variant
   tax : Option Result := none
   health : Option (Nat × ZdravotniPojistne.Osvc.Result) := none
-  pension : Option (PensionInput × SocialniPojistne.Osvc.Result) := none
+  pension : Option (ActivityYear × SocialniPojistne.Osvc.Result) := none
   flat : Option Zdp.PausalniRezim.Result := none
   balances : Option CzLaw.Zdp.PausalniRezim.Balances := none
 
 /-- § 7a: vysledek testu rozhodne mezi castkami pasma a beznym priznanim s obema prehledy. -/
-def Variant.assess (v : Variant) : Assessment := Id.run do
+def Variant.assess (v : Variant) : Except String Assessment := do
+  let assessPension (year : ActivityYear) := do
+    let some r := CzLaw.SocialniPojistne.Osvc.computeYear p2026 year v.taxpayer
+      | throw "nenulovy dilci zaklad § 7 nelze rozdelit bez zapocteneho mesice pro § 10 nebo § 5b"
+    pure (year, r)
   if let some f := v.flat then
     let flat := Zdp.PausalniRezim.compute p2026 f.chosen f.months v.taxpayer f.notified
     if flat.amounts.isSome then return { variant := v, flat := some flat }
     -- MODEL: bez udaju pro prehled predpokladame hlavni cinnost v mesicich rezimu a zadne vyloucene mesice.
-    let i := v.premiums.pension.getD ⟨.main, f.months, f.months⟩
-    let r := CzLaw.Zdp.PausalniRezim.ordinaryAfterFlat p2026 v.taxpayer i.activity i.minimumMonths i.decisiveMonths f.paid
+    let (year, pension) ← assessPension (v.premiums.pension.getD (.single .main { worked := f.months }))
+    let r := CzLaw.Zdp.PausalniRezim.settleAfterFlat p2026 v.taxpayer pension f.paid
     return {
-      variant := v, flat := some flat, tax := some r.tax, pension := some (i, r.pension)
+      variant := v, flat := some flat, tax := some r.tax, pension := some (year, r.pension)
       health := some (CzLaw.ZdravotniPojistne.Osvc.minimumMultiple, r.health), balances := r.balances }
   return {
     variant := v, tax := some (compute p2026 v.taxpayer)
     health := v.premiums.health.map fun m => (m, ZdravotniPojistne.Osvc.compute p2026 m v.taxpayer)
-    pension := v.premiums.pension.map fun i =>
-      (i, SocialniPojistne.Osvc.compute p2026 i.activity i.minimumMonths v.taxpayer i.decisiveMonths) }
+    pension := ← v.premiums.pension.mapM assessPension }
 
 def rows : List (String × (Result → Rat)) := [
   ("dilci zaklad § 6", fun r => r.partial6),
@@ -360,18 +379,33 @@ def healthRows : List (String × (ZdravotniPojistne.Osvc.Result → Rat)) := [
   ("zdravotni: vymerovaci zaklad § 3a", fun r => r.premiumBase),
   ("zdravotni: pojistne OSVC § 2", fun r => r.premium)]
 
-/-- Radky duchodoveho pojistneho. Rozhodnou castku ma jen vedlejsi cinnost a minimalni vymerovaci
-zaklad jen ucastnik pojisteni, jinde je pomlcka. -/
-def pensionRows : List (String × (PensionInput → SocialniPojistne.Osvc.Result → String)) := [
-  ("duchodove: druh cinnosti § 9", fun i _ => match i.activity with
-    | .main => "hlavni"
-    | .secondary => "vedlejsi"),
-  ("duchodove: mesicu cinnosti § 5b", fun i _ => toString i.minimumMonths),
-  ("duchodove: mesicu pro ucast § 10", fun i _ => match i.activity with
-    | .main => "-"
-    | .secondary => toString i.decisiveMonths),
+def pensionMonths (field : ActivityMonths → Nat) : ActivityYear → String
+  | .single _ m => toString (field m)
+  | .mixed m s => s!"{field m} + {field s}"
+
+abbrev PensionRow := String × (ActivityYear → SocialniPojistne.Osvc.Result → String)
+
+/-- Ve smisenem roce jsou pocty mesicu v poradi hlavni + vedlejsi. Pomlcka znaci, ze se dany
+udaj pro variantu nepouzije. -/
+def pensionRows (showMixed : Bool) : List PensionRow :=
+  let months : List PensionRow := [
+    ("duchodove: druh cinnosti § 9", fun i _ => match i with
+      | .single .main _ => "hlavni"
+      | .single .secondary _ => "vedlejsi"
+      | .mixed .. => "hlavni + vedlejsi"),
+    ("duchodove: mesicu cinnosti § 5b", fun i _ => pensionMonths (·.forBase) i),
+    ("duchodove: mesicu pro ucast § 10", fun i r =>
+      if r.decisiveAmount.isSome then pensionMonths (·.forParticipation) i else "-")]
+  let split : List PensionRow := [
+    ("duchodove: mesicu vykonu § 9", fun i _ => pensionMonths (·.worked) i),
+    ("duchodove: prijem vedlejsi pro ucast § 10", fun _ r => (r.mixed.map fun m => fmtAmount m.secondaryIncome).getD "-"),
+    ("duchodove: danovy zaklad hlavni § 5b", fun _ r => (r.mixed.map fun m => fmtAmount m.mainTaxBase).getD "-"),
+    ("duchodove: danovy zaklad vedlejsi § 5b", fun _ r => (r.mixed.map fun m => fmtAmount m.secondaryTaxBase).getD "-")]
+  months ++ (if showMixed then split else []) ++ [
   ("duchodove: rozhodna castka § 10", fun _ r => (r.decisiveAmount.map fmt).getD "-"),
-  ("duchodove: ucast na pojisteni § 10", fun _ r => if r.participates then "ano" else "ne"),
+  ("duchodove: ucast na pojisteni § 10", fun _ r => match r.mixed with
+    | some m => if m.secondaryInsured then "hlavni i vedlejsi" else "jen hlavni"
+    | none => if r.participates then "ano" else "ne"),
   ("duchodove: 55 % zakladu § 7", fun _ r => fmtAmount r.assessmentBase),
   ("duchodove: minimalni zaklad § 5b", fun _ r => if r.participates then fmt r.minimumBase else "-"),
   ("duchodove: vymerovaci zaklad § 5b", fun _ r => fmtAmount r.premiumBase),
@@ -420,6 +454,7 @@ def table (vs : List Assessment) : String := Id.run do
   let showFlow := vs.any (·.variant.flow.isSome)
   let showHealth := vs.any (·.health.isSome)
   let showPension := vs.any (·.pension.isSome)
+  let pensionFields := pensionRows (vs.any fun r => r.pension.any (·.2.mixed.isSome))
   let showFlat := vs.any (·.flat.isSome)
   let showBalances := vs.any (fun v => v.flat.isSome && v.tax.isSome)
   let showNet := showFlow && (showHealth || showPension || showFlat)
@@ -431,7 +466,7 @@ def table (vs : List Assessment) : String := Id.run do
   let showPaidCash := vs.any fun r => (paidCash r).isSome
   let labels := ["Varianta"] ++ rows.map Prod.fst
     ++ (if showHealth then healthMonthsLabel :: healthRows.map Prod.fst else [])
-    ++ (if showPension then pensionRows.map Prod.fst else [])
+    ++ (if showPension then pensionFields.map Prod.fst else [])
     ++ (if showFlat then flatRows.map Prod.fst else [])
     ++ (if showBalances then balanceRows.map Prod.fst else [])
     ++ (if showFlow then ["penezni tok po rocni DPFO"] else [])
@@ -447,8 +482,8 @@ def table (vs : List Assessment) : String := Id.run do
       | some (months, premium) => toString months :: healthRows.map fun (_, field) => fmtAmount (field premium)
       | none => List.replicate (healthRows.length + 1) "-"
     let pension := if !showPension then [] else match r.pension with
-      | some (input, premium) => pensionRows.map fun (_, cell) => cell input premium
-      | none => pensionRows.map fun _ => "-"
+      | some (input, premium) => pensionFields.map fun (_, cell) => cell input premium
+      | none => pensionFields.map fun _ => "-"
     let flat := if !showFlat then [] else match v.flat, r.flat with
       | some regime, some r => flatRows.map fun (_, cell) => cell regime r
       | _, _ => flatRows.map fun _ => "-"
@@ -500,15 +535,17 @@ def main (args : List String) : IO UInt32 := do
     -- Uvodni znacka BOM z editoru neni soucasti JSON, RFC 8259 ji dovoluje ignorovat.
     let text := input.map fun s => if s.startsWith "\uFEFF" then (s.drop 1).toString else s
     let parsed := text.mapError (fun e => s!"nelze precist soubor {path}: {e}")
-    match parsed >>= Json.parse >>= parseVariants with
-    | .ok vs =>
-      let assessed := vs.map Variant.assess
+    let result : Except String (List Assessment) := do
+      let vs ← parsed >>= Json.parse >>= parseVariants
+      vs.zipIdx.mapM fun (v, i) => (Variant.assess v).mapError fun e => s!"$.varianty[{i}].pojistne: {e}"
+    match result with
+    | .ok assessed =>
       IO.println s!"Dan z prijmu fyzickych osob za rok {p2026.year} (zakon c. 586/1992 Sb., zneni od 1. 8. 2026)"
       if assessed.any (·.health.isSome) then
         IO.println s!"Zdravotni pojistne OSVC za rok {p2026.year} (zakon c. 592/1992 Sb., zneni od 1. 11. 2026)"
       if assessed.any (·.pension.isSome) then
         IO.println s!"Duchodove pojistne OSVC za rok {p2026.year} (zakony c. 589/1992 Sb. a c. 155/1995 Sb., zneni od 1. 11. 2026)"
-      if vs.any (·.flat.isSome) then
+      if assessed.any (·.flat.isSome) then
         IO.println s!"Pausalni rezim za rok {p2026.year} (§ 2a, § 7a a § 38lk zakona c. 586/1992 Sb., pojistne podle zakonu c. 589/1992 Sb. a c. 592/1992 Sb.)"
       IO.println ""
       IO.print (table assessed)

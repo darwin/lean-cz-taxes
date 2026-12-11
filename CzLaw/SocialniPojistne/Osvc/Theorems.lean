@@ -84,6 +84,18 @@ theorem decisiveAmount_mono (p : Params) {m m' : Nat} (h : m ≤ m') :
   simp only [decisiveAmount, decisiveParts]
   omega
 
+/-- § 5b odst. 1 a § 10 odst. 2: pri aspon jednom zapoctenem mesici se rozdelenim neztrati
+ani zlomek koruny rocniho zakladu, a to i pri ztrate. -/
+theorem splitTaxBase_sum (b : Rat) {m s : Nat} (h : 0 < m + s) :
+    (splitTaxBase b m s).map (fun parts => parts.1 + parts.2) = some b := by
+  simp only [splitTaxBase, Nat.ne_of_gt h, ↓reduceIte, Option.map_some, Option.some.injEq]
+  rw [← Rat.mul_add, ← Rat.natCast_add, Rat.div_mul_cancel (Rat.ne_of_gt (Rat.natCast_pos.mpr h))]
+
+/-- § 5b a § 10: rok s jedinym druhem cinnosti dava stejny vysledek pro kazdy danovy zaklad
+a kazdou dvojici poctu mesicu pro minimum a pro ucast. -/
+theorem computeYear_single (p : Params) (a : Activity) (m : ActivityMonths) (t : Taxpayer) :
+    computeYear p (.single a m) t = some (compute p a m.forBase t m.forParticipation) := rfl
+
 /-! ## Vymerovaci zaklad a pojistne -/
 
 theorem premiumBase_of_participates {p : Params} {a : Activity} {m : Nat} {b : Rat}
@@ -262,6 +274,26 @@ theorem secondary_participation_iff_2026 (b : Rat) :
 /-- Pri dilcim zakladu 117 520 Kc ucast nevznika, pri 117 521 Kc uz ano. -/
 theorem secondary_participation_threshold_2026 :
     participates p2026 .secondary 12 117520 = false ∧ participates p2026 .secondary 12 117521 = true := by
+  decide +kernel
+
+/-- § 10 odst. 2 a 3: pri sesti hlavnich a sesti vedlejsich mesicich bez vylouceni zaklada
+vedlejsi cinnost ucast prave od rocniho zakladu 117 514 Kc. -/
+theorem mixed_half_year_threshold_2026 (b : Rat) :
+    ((computeMixed p2026 { worked := 6 } { worked := 6 } b).bind (·.mixed)).map (·.secondaryInsured) =
+      some (decide (117514 ≤ b)) := by
+  change some (participates p2026 .secondary 6 (b / 12 * 6)) = _
+  have amount : (decisiveAmount p2026 6 : Rat) = 58757 := by decide +kernel
+  simp only [participates, amount]
+  have scaled : b / 12 * 6 * 2 = b := by
+    rw [Rat.mul_assoc, show (6 : Rat) * 2 = 12 by decide +kernel, Rat.div_mul_cancel (by decide +kernel)]
+  have threshold : (58757 : Rat) ≤ b / 12 * 6 ↔ 117514 ≤ b := by grind
+  simp only [threshold]
+
+/-- § 5b odst. 1 a 2: korunu pod hranici vedlejsiho prijmu se plati jen z hlavniho minima.
+Na hranici vstoupi do rocniho vymerovaciho zakladu i minimum za vedlejsi mesice. -/
+theorem mixed_half_year_premiums_2026 :
+    [117512, 117513, 117514].map (fun b => (computeMixed p2026 { worked := 6 } { worked := 6 } b).map
+      (fun r => (r.premiumBase, r.premium))) = [some (102834, 30028), some (102834, 30028), some (135156, 39466)] := by
   decide +kernel
 
 /-- Pri dvanacti mesicich pro minimum rozhoduje u zakladu 110 000 Kc o ucasti jediny mesic § 10 odst. 3. -/

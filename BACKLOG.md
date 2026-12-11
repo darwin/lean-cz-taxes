@@ -4,7 +4,6 @@ V oddílu **Připraveno** jsou úkoly seřazené od nejvyšší priority. U kaž
 
 ## Připraveno
 
-1. [Hlavní a vedlejší činnost v jednom roce](backlog/backlog_soubeh_cinnosti.md)
 1. [Snížené minimum začínající OSVČ](backlog/backlog_minimum_zacinajicich.md)
 1. [Společný maximální základ zaměstnance a OSVČ](backlog/backlog_spolecne_maximum.md)
 1. [Systematické porovnání okolí zákonných hranic s Lexifinou](backlog/backlog_lexifina_okoli_hranic.md)

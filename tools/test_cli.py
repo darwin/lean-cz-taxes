@@ -325,9 +325,96 @@ class CommandLineTests(unittest.TestCase):
                 with self.subTest(key=key, invalid=invalid):
                     result = self.calculate({"varianty": [{"pojistne": {key: invalid}}]})
                     self.assert_error(result, 1, f"$.varianty[0].pojistne.{key}")
-        mixed = {"pojistne": {"duchodoveHlavniMesicu": 6, "duchodoveVedlejsiMesicu": 6}}
-        self.assert_error(self.calculate({"varianty": [mixed]}), 1,
-                          "$.varianty[0].pojistne: duchodoveHlavniMesicu a duchodoveVedlejsiMesicu nelze uvest soucasne")
+
+    def test_mixed_pension_threshold_and_bases(self):
+        months = {"duchodoveHlavniMesicu": 6, "duchodoveVedlejsiMesicu": 6}
+        def variant(base):
+            business = {"zivnost": max(base, 0), "vydaje": "skutecne", "skutecneVydaje": max(-base, 0)}
+            return {"osvc": business, "pojistne": months}
+
+        bases = (117512, 117513, 117514, 240000, 500001, 10000000, -100)
+        rows = self.table(*(variant(b) for b in bases))
+        self.assertEqual(rows["duchodove: rozhodna castka § 10"], ["58 757"] * len(bases))
+        self.assertEqual(rows["duchodove: prijem vedlejsi pro ucast § 10"][:3], ["58 756", "58 756,5", "58 757"])
+        self.assertEqual(rows["duchodove: ucast na pojisteni § 10"],
+                         ["jen hlavni"] * 2 + ["hlavni i vedlejsi"] * 4 + ["jen hlavni"])
+        self.assertEqual(rows["duchodove: 55 % zakladu § 7"][:3], ["32 315,8", "32 316,075", "64 632,7"])
+        self.assertEqual(rows["duchodove: vymerovaci zaklad § 5b"],
+                         ["102 834", "102 834", "135 156", "168 834", "275 002", "2 350 416", "102 834"])
+        self.assertEqual(rows["duchodove: pojistne OSVC § 7/1"],
+                         ["30 028", "30 028", "39 466", "49 300", "80 301", "686 322", "30 028"])
+
+    def test_mixed_pension_excluded_months(self):
+        business = {"zivnost": 99000, "vydaje": "skutecne", "skutecneVydaje": 0}
+        months = {"duchodoveHlavniVykonMesicu": 6, "duchodoveVedlejsiVykonMesicu": 6,
+                  "duchodoveHlavniMesicu": 4, "duchodoveVedlejsiMesicu": 5}
+        def variant(main, secondary):
+            counts = dict(months, duchodoveHlavniRozhodneMesicu=main, duchodoveRozhodneMesicu=secondary)
+            return {"osvc": business, "pojistne": counts}
+
+        rows = self.table(variant(6, 5), variant(4, 5), variant(4, 6))
+        self.assertEqual(rows["duchodove: mesicu vykonu § 9"], ["6 + 6"] * 3)
+        self.assertEqual(rows["duchodove: mesicu cinnosti § 5b"], ["4 + 5"] * 3)
+        self.assertEqual(rows["duchodove: mesicu pro ucast § 10"], ["6 + 5", "4 + 5", "4 + 6"])
+        self.assertEqual(rows["duchodove: prijem vedlejsi pro ucast § 10"], ["45 000", "55 000", "59 400"])
+        self.assertEqual(rows["duchodove: danovy zaklad hlavni § 5b"], ["44 000"] * 3)
+        self.assertEqual(rows["duchodove: danovy zaklad vedlejsi § 5b"], ["55 000"] * 3)
+        self.assertEqual(rows["duchodove: pojistne OSVC § 7/1"], ["20 019", "28 852", "28 852"])
+
+        # Vsechny vedlejsi mesice jsou vyloucene pro § 5b. Podle § 10 se zapocitaji obe pololeti.
+        counts = dict(months, duchodoveHlavniMesicu=1, duchodoveVedlejsiMesicu=0,
+                      duchodoveHlavniRozhodneMesicu=6, duchodoveRozhodneMesicu=6)
+        rows = self.table({"osvc": dict(business, zivnost=100000), "pojistne": counts})
+        self.assertEqual(rows["duchodove: ucast na pojisteni § 10"], ["jen hlavni"])
+        self.assertEqual(rows["duchodove: vymerovaci zaklad § 5b"], ["55 000"])
+
+        # Jen treti mesic je vedlejsi. Pomerny zaklad musi zustat presny i pri periodickem rozvoji.
+        counts = {"duchodoveHlavniMesicu": 2, "duchodoveVedlejsiMesicu": 1}
+        rows = self.table({"osvc": dict(business, zivnost=1), "pojistne": counts})
+        self.assertEqual(rows["duchodove: danovy zaklad hlavni § 5b"], ["2/3"])
+        self.assertEqual(rows["duchodove: prijem vedlejsi pro ucast § 10"], ["1/3"])
+
+    def test_mixed_pension_month_validation(self):
+        months = {"duchodoveHlavniMesicu": 6, "duchodoveVedlejsiMesicu": 6}
+        for changes, error in [
+                ({"duchodoveVedlejsiMesicu": 7}, ": soucet mesicu vykonu"),
+                ({"duchodoveHlavniRozhodneMesicu": 7}, ": soucet mesicu vykonu"),
+                ({"duchodoveHlavniVykonMesicu": 5}, ".duchodoveHlavniVykonMesicu"),
+                ({"duchodoveVedlejsiVykonMesicu": 6, "duchodoveRozhodneMesicu": 7}, ".duchodoveVedlejsiVykonMesicu"),
+                ({"duchodoveHlavniRozhodneMesicu": 13}, ".duchodoveHlavniRozhodneMesicu")]:
+            with self.subTest(changes=changes):
+                result = self.calculate({"varianty": [{"pojistne": dict(months, **changes)}]})
+                self.assert_error(result, 1, "$.varianty[0].pojistne" + error)
+
+        # Oba druhy byly vykonavany, ale po vylouceni nema jeden z pomeru jmenovatel.
+        excluded = {"duchodoveHlavniMesicu": 0, "duchodoveVedlejsiMesicu": 0,
+                    "duchodoveHlavniVykonMesicu": 6, "duchodoveVedlejsiVykonMesicu": 6}
+        for inputs in (dict(excluded, duchodoveRozhodneMesicu=5),
+                       dict(excluded, duchodoveHlavniMesicu=3, duchodoveHlavniRozhodneMesicu=0)):
+            self.assertEqual(self.table({"pojistne": inputs})["duchodove: danovy zaklad hlavni § 5b"], ["0"])
+            result = self.calculate({"varianty": [{}, {"osvc": {"zivnost": 100}, "pojistne": inputs}]})
+            self.assert_error(result, 1, "$.varianty[1].pojistne: nenulovy dilci zaklad")
+
+    def test_pension_year_with_one_activity(self):
+        business = {"zivnost": 500000}
+        for key, other in (("duchodoveHlavniMesicu", "duchodoveVedlejsiMesicu"),
+                           ("duchodoveVedlejsiMesicu", "duchodoveHlavniMesicu")):
+            rows = self.table({"osvc": business, "pojistne": {key: 12}},
+                              {"osvc": business, "pojistne": {key: 12, other: 0}})
+            for label, (single, explicit_zero) in rows.items():
+                if label.startswith("duchodove:"):
+                    self.assertEqual(single, explicit_zero, label)
+
+    def test_mixed_pension_after_flat_regime(self):
+        ordinary = {"osvc": {"zivnost": 117514, "vydaje": "skutecne", "skutecneVydaje": 0}, "zamestnani": 100000,
+                    "pojistne": {"duchodoveHlavniMesicu": 6, "duchodoveVedlejsiMesicu": 6, "zdravotniMinimumMesicu": 12},
+                    "tok": {"prijato": 217514, "zaplaceno": 0}}
+        after = dict(ordinary, pausalniRezim={"pasmo": 1, "mesicu": 6, "zaplaceneZalohy":
+                                              {"dan": 600, "zdravotni": 0, "duchodove": 34536}})
+        rows = self.table(ordinary, after, dict(after, zamestnani=0))
+        self.assertEqual(rows["duchodove: pojistne OSVC § 7/1"], ["39 466", "39 466", "-"])
+        self.assertEqual(rows["vyporadani: doplatek/preplatek duchodove"], ["-", "4 930", "-"])
+        self.assertEqual(rows["penezni tok po DPFO a pojistnem"][0], rows["penezni tok po DPFO a pojistnem"][1])
 
     def test_flat_regime(self):
         def flat(band, osvc, notified=None, **fields):

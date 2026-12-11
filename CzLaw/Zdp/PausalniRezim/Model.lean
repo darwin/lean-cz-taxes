@@ -181,13 +181,17 @@ structure OrdinaryReturn where
 § 3a odst. 7 zakona c. 592/1992 Sb. vylucuje kraceni minima.
 Zdravotni minimum je celorocni i pri ucasti v rezimu jen po cast roku. -/
 -- MODEL: podle pokynu CSSZ pro vyporadani prehledu se priznana vedlejsi cinnost posoudi podle
--- § 10 odst. 2 a 3 zakona c. 155/1995 Sb. Pripad dobrovolne ucasti ani smiseny rok nepocitame.
-def ordinaryAfterFlat (p : Params) (t : Taxpayer) (activity : SocialniPojistne.Osvc.Activity)
-    (minimumMonths decisiveMonths : Nat) (paid : Option PaidAdvances := none) : OrdinaryReturn :=
+-- § 10 odst. 2 a 3 zakona c. 155/1995 Sb. Dobrovolnou ucast model nepocita.
+def settleAfterFlat (p : Params) (t : Taxpayer) (pension : SocialniPojistne.Osvc.Result)
+    (paid : Option PaidAdvances := none) : OrdinaryReturn :=
   let tax := Dpfo.compute p { t with withheld := t.withheld || paid.any (fun a => a.withheldTax > 0) }
-  let pension := SocialniPojistne.Osvc.compute p activity minimumMonths t decisiveMonths
   let health := ZdravotniPojistne.Osvc.compute p ZdravotniPojistne.Osvc.minimumMultiple t
   { tax, pension, health, balances := paid.map (·.balances tax.annualNet pension.premium health.premium) }
+
+/-- § 38g odst. 7 ZDP: bezne priznani po nesplneni § 7a pri jedinem druhu cinnosti. -/
+def ordinaryAfterFlat (p : Params) (t : Taxpayer) (activity : SocialniPojistne.Osvc.Activity)
+    (minimumMonths decisiveMonths : Nat) (paid : Option PaidAdvances := none) : OrdinaryReturn :=
+  settleAfterFlat p t (SocialniPojistne.Osvc.compute p activity minimumMonths t decisiveMonths) paid
 
 /-! ## Vysledek -/
 
@@ -248,6 +252,6 @@ attribute [law_rule]
   thirdBandLimit qualifyingSharePct otherIncomeLimit firstBandTaxAdvance secondBandTaxAdvance
   thirdBandTaxAdvance taxAdvance activityForBands mostly incomeLimit withinBand
   admissibleBands onlyMinorOtherIncome flatTaxBand flatTax annualAmount flatAdvance advancesTotal
-  settlement PaidAdvances.balances ordinaryAfterFlat
+  settlement PaidAdvances.balances settleAfterFlat ordinaryAfterFlat
 
 end CzLaw.Zdp.PausalniRezim
