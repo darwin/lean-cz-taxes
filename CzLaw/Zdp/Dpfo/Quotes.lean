@@ -7,6 +7,7 @@ import CzLaw.Zdp.Dpfo.Crypto
 import CzLaw.Zdp.Dpfo.Cooperation
 import CzLaw.Zdp.Dpfo.Advances
 import CzLaw.Zdp.Dpfo.ForeignCredit
+import CzLaw.Zdp.Dpfo.RealEstate
 import CzLaw.Quote
 
 /-!
@@ -27,6 +28,44 @@ pocitajici deklarace `law_rule` potrebuje aspon jednu citaci druhu `.rule`.
 namespace CzLaw.Zdp.Dpfo
 
 def quotes : List Quote := [
+  ⟨.rule, [``propertySales, ``PropertyIncome], "sb-1992-586_2026-08-01", "norma/cast_1/par_10/odst_1/pism_b/bod_1",
+    "1. nemovité věci,"⟩,
+  ⟨.input, [``PropertySale], "sb-1992-586_2026-08-01", "norma/cast_1/par_10/odst_5",
+    "U příjmů podle odstavce 1 písm. b) je výdajem cena, za kterou poplatník věc prokazatelně nabyl"⟩,
+  ⟨.input, [``PropertySale], "sb-1992-586_2026-08-01", "norma/cast_1/par_10/odst_5",
+    "Výdajem jsou též částky prokazatelně vynaložené na technické zhodnocení, opravu a údržbu věci, včetně dalších výdajů souvisejících s uskutečněním prodeje s výjimkou výdajů na osobní potřebu poplatníka."⟩,
+  ⟨.rule, [``propertySales], "sb-1992-586_2026-08-01", "norma/cast_1/par_10/odst_5",
+    "U příjmů podle odstavce 1 písm. b) je výdajem cena, za kterou poplatník věc prokazatelně nabyl"⟩,
+  ⟨.rule, [``PropertySale.longResident, ``PropertySale.exempt], "sb-1992-586_2026-08-01", "norma/cast_1/par_4/odst_1/pism_a",
+    "pokud v něm prodávající měl bydliště nejméně po dobu 2 let bezprostředně před prodejem"⟩,
+  ⟨.rule, [``PropertySale.exempt], "sb-1992-586_2026-08-01", "norma/cast_1/par_4/odst_1/pism_a",
+    "pokud v něm prodávající měl bydliště bezprostředně před prodejem po dobu kratší 2 let a použije-li získané prostředky na obstarání vlastní bytové potřeby"⟩,
+  ⟨.input, [``PropertySale], "sb-1992-586_2026-08-01", "norma/cast_1/par_4/odst_1/pism_a",
+    "příjem z prodeje rodinného domu a souvisejícího pozemku, nebo jednotky, která nezahrnuje nebytový prostor jiný než garáž, sklep nebo komoru, a souvisejícího pozemku"⟩,
+  ⟨.excluded, [``PropertySale.exempt], "sb-1992-586_2026-08-01", "norma/cast_1/par_4/odst_1/pism_a",
+    "pro osvobození příjmu plynoucího manželům z jejich společného jmění postačí, aby podmínky pro jeho osvobození splnil jen jeden z manželů"⟩,
+  ⟨.excluded, [``PropertySale.exempt], "sb-1992-586_2026-08-01", "norma/cast_1/par_4/odst_1/pism_a/bod_1",
+    "prodeje těchto nemovitých věcí, pokud jsou nebo byly zahrnuty do obchodního majetku"⟩,
+  ⟨.rule, [``PropertySale.ownershipAnniversary, ``PropertySale.longOwned, ``PropertySale.exempt], "sb-1992-586_2026-08-01", "norma/cast_1/par_4/odst_1/pism_b",
+    "přesáhne-li doba mezi nabytím vlastnického práva k těmto nemovitým věcem a jejich prodejem nebo vypořádáním spoluvlastnictví k nim dobu 10 let"⟩,
+  ⟨.rule, [``PropertySale.exempt], "sb-1992-586_2026-08-01", "norma/cast_1/par_4/odst_1/pism_b",
+    "nepřesáhne-li doba mezi nabytím vlastnického práva k těmto nemovitým věcem a jejich prodejem nebo vypořádáním spoluvlastnictví k nim dobu 10 let a použije-li poplatník získané prostředky na obstarání vlastní bytové potřeby"⟩,
+  ⟨.excluded, [``PropertySale.exempt], "sb-1992-586_2026-08-01", "norma/cast_1/par_4/odst_1/pism_b",
+    "doba 10 let se zkracuje o dobu, po kterou byly tyto nemovité věci prokazatelně ve vlastnictví zůstavitele"⟩,
+  ⟨.excluded, [``PropertySale.exempt], "sb-1992-586_2026-08-01", "norma/cast_1/par_4/odst_1/pism_b/bod_1",
+    "které jsou nebo v období 10 let před prodejem byly zahrnuty do obchodního majetku"⟩,
+  ⟨.excluded, [``PropertySale.exempt], "sb-1992-586_2026-08-01", "norma/cast_1/par_4/odst_1/pism_b/bod_2",
+    "budoucího prodeje těchto nemovitých věcí uskutečněného do 10 let od nabytí vlastnického práva"⟩,
+  ⟨.input, [``PropertySale], "sb-1992-586_2026-08-01", "norma/cast_1/par_4b/odst_2",
+    "Je-li osvobození příjmu podmíněno použitím získaných prostředků na obstarání vlastní bytové potřeby, je tato podmínka splněna"⟩,
+  ⟨.rule, [``PropertySale.ownershipAnniversary, ``PropertySale.exempt], "sb-1992-586_2020-11-03", "norma/cast_1/par_4/odst_1/pism_b",
+    "přesáhne-li doba mezi nabytím vlastnického práva k těmto nemovitým věcem a jejich prodejem nebo vypořádáním spoluvlastnictví k nim dobu 5 let"⟩,
+  ⟨.rule, [``PropertySale.legacy, ``PropertySale.ownershipAnniversary], "sb-2020-386_2021-01-01", "novela/cast_2/cl_4/bod_2",
+    "Došlo-li k nabytí nemovité věci přede dnem nabytí účinnosti čl. III, na příjem z pozbytí této nemovité věci podle § 4 odst. 1 písm. b) zákona č. 586/1992 Sb., ve znění účinném ode dne nabytí účinnosti čl. III, se použije osvobození podle § 4 odst. 1 písm. b) zákona č. 586/1992 Sb., ve znění účinném přede dnem nabytí účinnosti čl. III."⟩,
+  ⟨.rule, [``PropertySale.legacy], "sb-2020-386_2021-01-01", "novela/cast_5/cl_9/frag_9378201",
+    "s výjimkou ustanovení čl. III a IV, která nabývají účinnosti dnem 1. ledna 2021"⟩,
+  ⟨.rule, [``PropertySale.ownershipAnniversary, ``PropertySale.longResident], "sb-2012-89_2026-01-01", "norma/cast_1/hlava_5/dil_2/par_605/odst_2",
+    "Konec lhůty nebo doby určené podle týdnů, měsíců nebo let připadá na den, který se pojmenováním nebo číslem shoduje se dnem, na který připadá skutečnost, od níž se lhůta nebo doba počítá."⟩,
   ⟨.input, [``ForeignIncome], "sb-1992-586_2026-08-01", "norma/cast_3/par_38f/odst_3",
     "snížené o související výdaje stanovené podle tohoto zákona"⟩,
   ⟨.input, [``ForeignIncome], "sb-1992-586_2026-08-01", "norma/cast_3/par_38f/odst_5",
@@ -345,7 +384,7 @@ def quotes : List Quote := [
     "příjmy z úplatného převodu kryptoaktiva s výjimkou elektronického peněžního tokenu, pokud jejich úhrn u poplatníka nepřesáhne ve zdaňovacím období částku 100 000 Kč"⟩,
   ⟨.rule, [``otherIncomeExemptLimit], "sb-1992-586_2026-08-01", "norma/cast_1/par_10/odst_3/pism_a",
     "pokud úhrn příjmů spadajících do tohoto druhu příjmu nepřesáhne ve zdaňovacím období 50 000 Kč"⟩,
-  ⟨.rule, [``exemptUpTo], "sb-1992-586_2026-08-01", "norma/cast_1/par_10/odst_4",
+  ⟨.rule, [``exemptUpTo, ``PropertyIncome, ``PropertyIncome.gain, ``propertySales], "sb-1992-586_2026-08-01", "norma/cast_1/par_10/odst_4",
     "Jsou-li výdaje spojené s jednotlivým druhem příjmu uvedeným v odstavci 1 vyšší než příjem, k rozdílu se nepřihlíží."⟩,
   ⟨.rule, [``giftDeduction, ``Deductions.gifts], "sb-1992-586_2026-08-01", "norma/cast_1/par_15/odst_1",
     "pokud úhrnná hodnota bezúplatných plnění ve zdaňovacím období přesáhne 2 % ze základu daně anebo činí alespoň 1000 Kč."⟩,

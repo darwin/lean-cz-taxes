@@ -113,6 +113,25 @@ def requiredDate (a : InputObj) (key : String) : Except String Std.Time.PlainDat
   if toString d != text then throw s!"{a.path}.{key} musi byt datum RRRR-MM-DD"
   return d
 
+/-- § 4 odst. 1 pism. a) a b): datovane prodeje nemovitych veci z `ostatni.nemovitosti`. -/
+def parsePropertySales (p : Params) (j : InputObj) : Except String (List PropertySale) := do
+  let some data := (j.fields.get? "ostatni").bind (·.getObjVal? "nemovitosti" |>.toOption) | return []
+  let .arr entries := data | throw s!"{j.path}.ostatni.nemovitosti musi byt seznam"
+  entries.toList.zipIdx.mapM fun (value, i) => do
+    let a ← inputObj s!"{j.path}.ostatni.nemovitosti[{i}]" value
+      ["nabyti", "prodej", "cena", "nabyvaciCena", "vydaje", "bydlisteOd", "bytovaPotreba"]
+    let acquired ← requiredDate a "nabyti"
+    let sold ← requiredDate a "prodej"
+    if sold.toEpochDay.val < acquired.toEpochDay.val || sold.year.toInt != (p.year : Int) then throw s!"{a.path}: neplatne obdobi prodeje"
+    for key in ["cena", "nabyvaciCena"] do
+      if (a.fields.get? key).isNone then throw s!"{a.path}.{key} je povinne"
+    let residenceSince ← if (a.fields.get? "bydlisteOd").isNone then pure none else do
+      let since ← requiredDate a "bydlisteOd"
+      if sold.toEpochDay.val < since.toEpochDay.val then throw s!"{a.path}.bydlisteOd nesmi byt po dni prodeje"
+      pure (some since)
+    return { acquired, sold, proceeds := ← centAmount a "cena", purchase := ← centAmount a "nabyvaciCena",
+             expenses := ← centAmount a "vydaje", residenceSince, housingNeed := ← flag a "bytovaPotreba" }
+
 def parseShareSales (p : Params) (o : InputObj) (data : Json) : Except String HoldingGroup := do
   let .arr entries := data | throw s!"{o.path}.akcie musi byt seznam"
   for key in ["cpPrijmy", "cpNaklady", "cpUhrn", "cpBezTestu", "cpNakladyBezTestu", "cpNakladyCasovyTest"] do
@@ -294,7 +313,7 @@ def parseTaxpayer (p : Params) (j : InputObj) : Except String Taxpayer := do
   let rj ← j.object "najem" ["prijmy", "vydaje", "skutecneVydaje"]
   let x ← j.object "ostatni" ["cpPrijmy", "cpNaklady", "cpUhrn", "kryptoPrijmy", "kryptoNaklady", "kryptoUhrn",
     "cpBezTestu", "cpNakladyBezTestu", "kryptoBezTestu", "kryptoNakladyBezTestu",
-    "prilezitostne", "prilezitostneNaklady", "prijateDary", "akcie", "cpNakladyCasovyTest", "kryptoCasovyTest", "kryptoPrevody"]
+    "prilezitostne", "prilezitostneNaklady", "prijateDary", "akcie", "nemovitosti", "cpNakladyCasovyTest", "kryptoCasovyTest", "kryptoPrevody"]
   let d ← j.object "odpocty" ["dary", "uroky", "urokyMesicu", "urokyStare", "urokyStareMesicu",
     "urokyDomacnostMesicu", "urokyPodilPoLimitu", "sporeni"]
   let (securities, crypto) := holdingTransfers p (← parseTransfers p x "cp") (← parseTransfers p x "krypto")
@@ -322,7 +341,8 @@ def parseTaxpayer (p : Params) (j : InputObj) : Except String Taxpayer := do
     other := {
       securities, crypto
       occasional := (← num x "prilezitostne")
-      occasionalCost := (← num x "prilezitostneNaklady"), gifts := ← parseGifts x }
+      occasionalCost := (← num x "prilezitostneNaklady"), gifts := ← parseGifts x
+      property := propertySales (← parsePropertySales p j) }
     deductions := { interest with
       gifts := (← num d "dary")
       retirement := (← num d "sporeni") }
@@ -656,6 +676,8 @@ structure Variant where
   insurance : List WageInsurance := []
   agreements : List AgreementMonth
   includeWithholding : Bool
+  /-- § 4 odst. 1 pism. a) a b): datovane prodeje nemovitych veci pro vypis dne osvobozeni. -/
+  properties : List PropertySale := []
   /-- § 38f: zahranicni prijmy pro prosty zapocet v obecnem a v samostatnem zakladu dane. -/
   foreignGeneral : List ForeignIncome := []
   foreignSeparate : List ForeignIncome := []
@@ -882,6 +904,7 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
   let showAdvances := vs.any fun r => r.advances.any (!·.2.isEmpty)
   let showTransition := vs.any (·.variant.taxpayer.selfEmployed.transition.isSome)
   let showCredit := vs.any (·.credit.isSome)
+  let propertyCount := (vs.map (·.variant.properties.length)).foldl max 0
   let showFlow := vs.any (·.variant.flow.isSome)
   let showHealthSchedule := vs.any (·.variant.premiums.healthSchedule.isSome)
   let showHealth := vs.any (·.health.isSome)
@@ -900,7 +923,7 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
     let cost ← (← r.flat).costIfPaidInFull f.chosen
     return flow.receipts - flow.payments - cost - (r.variant.obzp.getD []).sum
   let showPaidCash := vs.any fun r => (paidCash r).isSome
-  let labels := ["Varianta"] ++ rows.map Prod.fst ++ ["doplatek/preplatek DPFO (r. 91)", "podat priznani § 38g"] ++ (if showSeparate then ["samostatny zaklad § 16a", "dan ze samostatneho zakladu § 16a"] else []) ++ (if showAdvances then advanceLabels else []) ++ (if showTransition then ["uprava zakladu § 23/8"] else []) ++ (if showCredit then ["zapocet § 38f: obecny zaklad", "zapocet § 38f: samostatny zaklad", "zapocet § 38f: nezapocteno"] else []) ++ lossLabels ++ wageLabels ++ agreementLabels
+  let labels := ["Varianta"] ++ rows.map Prod.fst ++ ["doplatek/preplatek DPFO (r. 91)", "podat priznani § 38g"] ++ (if showSeparate then ["samostatny zaklad § 16a", "dan ze samostatneho zakladu § 16a"] else []) ++ (if showAdvances then advanceLabels else []) ++ (if showTransition then ["uprava zakladu § 23/8"] else []) ++ (if propertyCount > 0 then ["nemovitosti: prijem z prodeje", "nemovitosti: osvobozeny prijem", "nemovitosti: zaklad § 10"] ++ (List.range propertyCount).map (fun i => s!"nemovitost {i + 1}: osvobozeno od") else []) ++ (if showCredit then ["zapocet § 38f: obecny zaklad", "zapocet § 38f: samostatny zaklad", "zapocet § 38f: nezapocteno"] else []) ++ lossLabels ++ wageLabels ++ agreementLabels
     ++ (if months.isEmpty then [] else ["mzdy: uhrn zaloh", "mzdy: uhrn bonusu", "mzdy: socialni zamestnance",
       "mzdy: zdravotni zamestnance", "mzdy: uhrn cistych mezd", "mzdy: pojistne zamestnavatele", "mzdy: naklad zamestnavatele"])
     ++ (if showHealth then healthMonthsLabel :: healthRows.map Prod.fst else [])
@@ -1003,6 +1026,14 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
       (if r.tax.isSome then [fmt v.separateIncome, fmt (separateTax v.separateIncome)] else ["-", "-"]) else []) ++ (if showAdvances then advanceCells r else [])
       ++ (if showTransition then [if r.tax.isSome && v.taxpayer.selfEmployed.transition.isSome
         then fmt v.taxpayer.selfEmployed.transitionAdjustment else "-"] else [])
+      ++ (if propertyCount > 0 then
+        let all := (v.properties.map (·.proceeds)).sum
+        (if v.properties.isEmpty then ["-", "-", "-"] else
+          [fmtAmount all, fmtAmount (all - v.taxpayer.other.property.proceeds), fmtAmount v.taxpayer.other.property.gain])
+        ++ (List.range propertyCount).map fun i => match v.properties[i]? with
+          | some sale => toString sale.firstExemptDay
+          | none => "-"
+        else [])
       ++ (if showCredit then match r.credit with
         | some (general, separate, unclaimed) => [fmtAmount general, fmtAmount separate, fmtAmount unclaimed]
         | none => ["-", "-", "-"] else []) ++ lossCells ++ wageCells ++ agreementCells ++ wageTotals ++ health ++ schedule ++ pension ++ discount ++ exemption ++ choices ++ pensionSchedule ++ obzp ++ flat ++ balances ++ flow ++ net
@@ -1143,7 +1174,7 @@ def Assessment.groups (r : Assessment) (p : Params) : List String := Id.run do
     ("balances", r.balances.isSome), ("health", r.health.isSome), ("health-schedule", v.premiums.healthSchedule.isSome),
     ("pension-schedule", v.premiums.pensionSchedule.isSome),
     ("transition", ordinary && t.selfEmployed.transition.isSome),
-    ("foreign-credit", r.credit.isSome),
+    ("foreign-credit", r.credit.isSome), ("property", !v.properties.isEmpty),
     ("employee-insurance", !v.insurance.isEmpty), ("salary", !v.insurance.isEmpty),
     ("pension-choices", r.pension.isSome && v.premiums.choices != {}),
     ("pension", r.pension.isSome), ("secondary", secondary), ("mixed", r.pension.any (·.2.mixed.isSome)),
@@ -1171,6 +1202,7 @@ def Assessment.limits (r : Assessment) : Json := Id.run do
     return toString (holdingAnniversary date)
   return Json.mkObj [("cennePapiry", toJson securitiesExemptLimit), ("krypto", toJson cryptoExemptLimit),
     ("prilezitostne", toJson otherIncomeExemptLimit), ("vyrociAkcii", toJson days),
+    ("osvobozeniNemovitosti", toJson (r.variant.properties.map fun sale => toString sale.firstExemptDay)),
     ("hledatUcast", toJson (r.pension.any fun (y, _) => match y with
       | .single .secondary m | .mixed _ m => m.forParticipation > 0
       | _ => false)),
@@ -1350,7 +1382,7 @@ def parseVariant (p : Params) (j : InputObj) (fallback : String) : Except String
     if (filing.fields.get? key).isSome then some <$> flag filing key else pure none
   let taxpayer := { t with employment := t.employment + (wages.map (·.gross)).sum }
   return {
-    name, input := .obj j.fields, separateIncome, foreignGeneral, foreignSeparate, taxpayer, flow,
+    name, input := .obj j.fields, separateIncome, foreignGeneral, foreignSeparate, properties := ← parsePropertySales p j, taxpayer, flow,
     premiums := ← parsePremiums p j (wages.map fun w => (max w.gross 0).toNat).sum
       ((List.finRange 12).filter fun m => wages.any fun w => w.month == m.val + 1 && p.minimumWage ≤ w.gross),
     flat, payments, wages, insurance := wageInsurance p wages,

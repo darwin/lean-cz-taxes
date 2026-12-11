@@ -117,6 +117,16 @@ structure HoldingGroup where
   heldCost : Rat := 0
   deriving Repr
 
+/-- § 10 odst. 1 pism. b) bod 1: zdanitelne prijmy z prodeje nemovitych veci po posouzeni osvobozeni
+a vydaje podle § 10 odst. 5. Castky sklada modul RealEstate. -/
+structure PropertyIncome where
+  proceeds : Rat := 0
+  cost : Rat := 0
+  deriving Repr
+
+/-- § 10 odst. 4: k vydajum prevysujicim prijem z prodeje nemovitych veci se neprihlizi. -/
+def PropertyIncome.gain (x : PropertyIncome) : Rat := max (x.proceeds - x.cost) 0
+
 /-- Ostatni prijmy § 10 (vybrane druhy). -/
 structure Other where
   securities : Transfers := {}
@@ -126,6 +136,7 @@ structure Other where
   occasional : Int := 0
   occasionalCost : Int := 0
   gifts : List ReceivedGift := []
+  property : PropertyIncome := {}
   deriving Repr
 
 /-- Nezdanitelne casti zakladu dane § 15. -/
@@ -308,7 +319,8 @@ osvobozene dobou drzby.
 -- MODEL: [crypto.types] z jinych veci podle § 10 odst. 1 pism. b) bodu 3 zadavame pouze kryptoaktiva. -/
 def partial10 (t : Taxpayer) : Rat :=
   t.other.securities.gain securitiesExemptLimit + t.other.crypto.gain cryptoExemptLimit +
-  (exemptUpTo otherIncomeExemptLimit t.other.occasional t.other.occasionalCost + taxableGifts t.other.gifts)
+  (exemptUpTo otherIncomeExemptLimit t.other.occasional t.other.occasionalCost + taxableGifts t.other.gifts) +
+  t.other.property.gain
 
 /-- § 5 odst. 2 a 3: zaklad dane je soucet dilcich zakladu; ztrata z § 7 a § 9
 snizuje jen uhrn dilcich zakladu § 7 az § 10, nikoli § 6.
@@ -426,7 +438,8 @@ def otherTaxableIncome (t : Taxpayer) : Rat :=
     s.excludedProceeds + (if s.withinLimit limit then 0 else s.proceeds)
   t.capital.income + t.rent.income + proceeds t.other.securities securitiesExemptLimit +
     proceeds t.other.crypto cryptoExemptLimit +
-    ((if t.other.occasional ≤ otherIncomeExemptLimit then 0 else t.other.occasional) + taxableGifts t.other.gifts)
+    ((if t.other.occasional ≤ otherIncomeExemptLimit then 0 else t.other.occasional) + taxableGifts t.other.gifts) +
+    t.other.property.proceeds
 
 /-- § 38b: celkove zdanitelne prijmy pred odectenim vydaju. -/
 def taxableIncome (t : Taxpayer) : Rat := partial6 t + t.selfEmployed.income + otherTaxableIncome t
@@ -541,7 +554,7 @@ attribute [law_rule]
   Transfers.gain assessedTax bonusIncome childAmount childBenefit compute credits35ba exemptUpTo
   giftDeduction mortgageCap otherTaxableIncome partial10 reducedBase spouseCredit tax16 taxBase unusedLoss
 
-attribute [law_rule] Transition SelfEmployed.transitionAdjustment
+attribute [law_rule] Transition SelfEmployed.transitionAdjustment PropertyIncome PropertyIncome.gain
 attribute [law_rule] Capital.redemptionIncome Capital.income partial6 partial7 partial8 partial9 deductions Deductions.gifts taxableIncome Result.taxComputed
   Result.taxDue Transfers.withinLimit SelfEmployed.income childrenBenefit
 

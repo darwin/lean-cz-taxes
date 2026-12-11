@@ -9,7 +9,6 @@ V oddílu **Připraveno** jsou úkoly seřazené od nejvyšší priority. U kaž
 1. [Platební kalendář: částky a termíny po dnech](backlog/backlog_platebni_kalendar.md)
 1. [Víceletý výpočet s přenosem stavu mezi roky](backlog/backlog_prenos_stavu_mezi_roky.md)
 1. [Rok bez vyhlášených parametrů jako označený odhad](backlog/backlog_odhad_budouciho_roku.md)
-1. [Prodej nemovitosti: den, od kterého je příjem osvobozen](backlog/backlog_prodej_nemovitosti.md)
 
 ## Sledovat
 

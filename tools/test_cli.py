@@ -1047,6 +1047,49 @@ class CommandLineTests(unittest.TestCase):
                  "osvc.prechod patri do roku pred zmenou")):
             self.assert_error(self.calculate({"varianty": [variant]}), 1, message)
 
+    def test_real_estate_sale(self):
+        """§ 4 odst. 1 pism. a) a b): osvobozeni prodeje nemovitosti bydlistem, dobou od nabyti a bytovou potrebou."""
+        def sale(**fields):
+            base = {"nabyti": "2021-06-01", "prodej": "2026-09-01", "cena": 6000000, "nabyvaciCena": 4000000}
+            return {"zamestnani": 600000, "ostatni": {"nemovitosti": [dict(base, **fields)]}}
+        rows = self.table(sale(), sale(bydlisteOd="2024-09-01"), sale(bydlisteOd="2024-09-02"),
+                          sale(bydlisteOd="2024-09-02", bytovaPotreba=True), sale(bytovaPotreba=True),
+                          sale(nabyti="2020-12-31", prodej="2026-01-01"), sale(vydaje=2500000), {"zamestnani": 600000})
+        self.assertEqual(rows["nemovitosti: zaklad § 10"], ["2 000 000", "0", "2 000 000", "0", "0", "0", "0", "-"])
+        self.assertEqual(rows["dilci zaklad § 10"], ["2 000 000", "0", "2 000 000", "0", "0", "0", "0", "0"])
+        self.assertEqual(rows["nemovitosti: osvobozeny prijem"],
+                         ["0", "6 000 000", "0", "6 000 000", "6 000 000", "6 000 000", "0", "-"])
+        # Deset let od nabyti 1. 6. 2021 presahne az 2. 6. 2031. Dva roky bydliste splni uz den vyroci.
+        self.assertEqual(rows["nemovitost 1: osvobozeno od"],
+                         ["2031-06-02", "2026-09-01", "2026-09-02", "2026-09-02", "2031-06-02", "2026-01-01", "2031-06-02", "-"])
+        self.assertEqual(rows["rocni dan minus narok na bonus"][0], "426 136")
+        self.assertEqual(set(rows["rocni dan minus narok na bonus"][1:2] + rows["rocni dan minus narok na bonus"][3:]), {"59 160"})
+        # Vec nabyta v roce 2020 se ridi dobou 5 let a bytova potreba ji bez bydliste neosvobodi.
+        rows = self.table(sale(nabyti="2020-12-31", prodej="2025-12-31", bytovaPotreba=True),
+                          sale(nabyti="2021-01-01", prodej="2025-12-31", bytovaPotreba=True), year=2025)
+        self.assertEqual(rows["nemovitosti: zaklad § 10"], ["2 000 000", "0"])
+        self.assertEqual(rows["nemovitost 1: osvobozeno od"], ["2026-01-01", "2031-01-02"])
+        # Citlivost na den prodeje: posledni zdanitelny a prvni osvobozeny den.
+        self.input.write_text(json.dumps({"rok": 2026, "varianty": [sale(prodej="2026-08-15", bydlisteOd="2024-09-01")]}), encoding="utf-8")
+        boundary, = json.loads(self.tool("sensitivity.py", self.input))["varianty"][0]["hranice"]
+        self.assertEqual((boundary["pole"], boundary["pred"], boundary["po"], boundary["predOdvody"], boundary["poOdvody"]),
+                         ("ostatni.nemovitosti[0].prodej", "2026-08-31", "2026-09-01", 426136, 59160))
+        self.assertEqual(boundary["deklarace"], "CzLaw.Zdp.Dpfo.PropertySale.exempt")
+        data = json.loads(subprocess.check_output([DPFO, "--json", self.input], text=True, encoding="utf-8"))
+        case, = data["varianty"]
+        self.assertLessEqual({"property.private", "property.residence", "property.housing", "property.kind", "property.day"},
+                             set(case["vyklady"]))
+        self.assertTrue(any(q["zneni"] == "sb-2020-386_2021-01-01" and q["ustanoveni"] == "čl. 4 bod 2"
+                            for q in data["pravidla"]["CzLaw.Zdp.Dpfo.PropertySale.legacy"]))
+        for fields, message in ((dict(prodej="2027-01-05"), "neplatne obdobi prodeje"),
+                                (dict(nabyti="2026-10-01"), "neplatne obdobi prodeje"),
+                                (dict(bydlisteOd="2026-09-02"), "bydlisteOd nesmi byt po dni prodeje"),
+                                (dict(cena=None), "cena")):
+            variant = sale(**fields)
+            if fields.get("cena", 1) is None:
+                del variant["ostatni"]["nemovitosti"][0]["cena"]
+            self.assert_error(self.calculate({"varianty": [variant]}), 1, message)
+
     def test_foreign_tax_credit(self):
         """§ 38f odst. 2 a 8: prosty zapocet zahranicni dane v samostatnem i obecnem zakladu."""
         def item(tax, base="samostatny", state="US", income=100000, rate=15):

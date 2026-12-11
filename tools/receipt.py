@@ -35,6 +35,8 @@ RULES = {
     "ztpp": (DPFO, "creditZtpp"),
     "business": (DPFO, "SelfEmployed SelfEmployed.income SelfEmployed.expenses"),
     "flat-expenses": (DPFO, "SelfEmployed.flatExpenses flatCraftPct flatCraftCap flatTradePct flatTradeCap flatBizRentPct flatBizRentCap flatOtherPct flatOtherCap"),
+    "property": (DPFO, "PropertySale PropertySale.legacy PropertySale.ownershipAnniversary PropertySale.longOwned "
+                       "PropertySale.longResident PropertySale.exempt propertySales PropertyIncome PropertyIncome.gain"),
     "foreign-credit": (DPFO, "ForeignIncome ForeignIncome.eligibleTax simpleCredit foreignCredit computeCredited"),
     "transition": (DPFO, "Transition SelfEmployed.transitionAdjustment"),
     "rent": (DPFO, "Rent Rent.expenses"),

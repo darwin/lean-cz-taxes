@@ -83,6 +83,7 @@ def compare_variant(year, scenario, args):
     if not paths and not args.presun and not args.podminka:
         paths.extend("ostatni." + k for k in ("cpPrijmy", "kryptoPrijmy", "prilezitostne") if k in other)
         paths.extend(f"ostatni.akcie[{i}].prevod" for i in range(len(other.get("akcie", []))))
+        paths.extend(f"ostatni.nemovitosti[{i}].prodej" for i in range(len(other.get("nemovitosti", []))))
         paths.extend(p for p in sorted(BUSINESS) if p.split(".")[1] in scenario.get("osvc", {}))
         if not paths and "zamestnani" in scenario:
             paths.append("zamestnani")
@@ -106,12 +107,19 @@ def compare_variant(year, scenario, args):
                 balances["tokPoOdvodech"] += cash_change(path, key, new - number(current), cash)
             return assessed
 
-        match = re.fullmatch(r"ostatni\.akcie\[(\d+)\]\.prevod", path)
+        match = re.fullmatch(r"ostatni\.(akcie|nemovitosti)\[(\d+)\]\.(?:prevod|prodej)", path)
         if match:
-            start = date.fromisoformat(limits["vyrociAkcii"][int(match[1])])
-            end = start + timedelta(days=1)
+            if match[1] == "akcie":
+                start = date.fromisoformat(limits["vyrociAkcii"][int(match[2])])
+                end = start + timedelta(days=1)
+                rule, law = "ShareSale.longHeld", "§ 4 odst. 1 písm. u)"
+            else:
+                # Model vraci prvni osvobozeny den, posledni zdanitelny je den pred nim.
+                end = date.fromisoformat(limits["osvobozeniNemovitosti"][int(match[2])])
+                start = end - timedelta(days=1)
+                rule, law = "PropertySale.exempt", "§ 4 odst. 1 písm. a) a b)"
             if start.year == end.year == year:
-                candidates.append((start.isoformat(), end.isoformat(), DPFO + "ShareSale.longHeld", "§ 4 odst. 1 písm. u)"))
+                candidates.append((start.isoformat(), end.isoformat(), DPFO + rule, law))
         else:
             cur = number(current)
             for value in (cur-step, cur+step):
