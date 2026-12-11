@@ -47,22 +47,24 @@ def securitiesCash (p : Int) : Int :=
 private theorem below_break_even {p : Int} (lo : 100000 < p) (hi : p < 108820) :
     securitiesCash p < securitiesCash 100000 := by
   let t := securitiesSale p
+  have hp : (100000 : Rat) < (p : Rat) := Rat.intCast_lt_intCast.mpr lo
   have limit : t.other.securities.withinLimit securitiesExemptLimit = false := by
-    change decide (p ≤ 100000) = false
-    simp [show ¬ p ≤ 100000 by omega]
-  have gain : partial10 t = p - 50000 := by
-    change pos ((if t.other.securities.withinLimit securitiesExemptLimit then 0 else p - 50000) + 0 - 0) + 0 + 0 = _
-    rw [limit]
-    simp only [pos, Bool.false_eq_true, ite_false]
-    omega
+    change decide ((p : Rat) ≤ 100000) = false
+    simp [show ¬ (p : Rat) ≤ 100000 by grind]
+  have gain : partial10 t = (p : Rat) - 50000 := by
+    have hc : t.other.crypto.gain cryptoExemptLimit = 0 := by
+      change ({} : Transfers).gain cryptoExemptLimit = 0
+      decide +kernel
+    rw [partial10, hc, Transfers.gain, limit]
+    change max ((p : Rat) - 50000 + 0 - 0) 0 + 0 + (0 + 0) = _
+    grind
   have h7 : partial7 t = 0 := by change partial7 {} = 0; decide +kernel
   have h8 : partial8 t = 0 := rfl
   have h9 : partial9 t = 0 := by change partial9 {} = 0; decide +kernel
   have bp : taxBase t = ((550000 + p : Int) : Rat) := by
     rw [taxBase, h7, h8, h9, gain]
-    change (600000 : Rat) + max (0 + 0 + 0 + ((p - 50000 : Int) : Rat)) 0 = _
-    have hp : (100000 : Rat) < (p : Rat) := Rat.intCast_lt_intCast.mpr lo
-    simp only [Rat.intCast_add, Rat.intCast_sub]
+    change (600000 : Rat) + max (0 + 0 + 0 + ((p : Rat) - 50000)) 0 = _
+    simp only [Rat.intCast_add]
     grind
   have hb : 0 ≤ taxBase t := by rw [bp]; exact Rat.intCast_nonneg.mpr (by omega)
   have noDed : deductions t = 0 := by
@@ -76,16 +78,18 @@ private theorem below_break_even {p : Int} (lo : 100000 < p) (hi : p < 108820) :
     omega
   have rate := tax16_exact_hundreds p2026 ((550000 + p) / 100) (by rw [rateThreshold2026]; omega)
   have gross : 50000 < taxableIncome t := by
-    change 50000 < 600000 + 0 + (0 + 0 + (0 + (if t.other.securities.withinLimit securitiesExemptLimit then 0 else p)) + 0 + 0)
-    rw [limit]
-    simp
-    omega
+    simp only [taxableIncome, otherTaxableIncome, limit, Bool.false_eq_true, ite_false]
+    simp +decide [t, securitiesSale, partial6, SelfEmployed.income, Transfers.withinLimit,
+      Capital.income, Capital.redemptionIncome, taxableGifts, pos]
+    rw [show max (600000 : Int) 0 = 600000 by decide, Rat.intCast_ofNat]
+    grind
   have baseline : securitiesCash 100000 = 640840 := by decide +kernel
   rw [baseline]
   change 600000 + p - 0 - (compute p2026 t).annualNet < 640840
   have credits : credits35ba t.personal = 30840 := rfl
   have children : childBenefit t.personal = 0 := rfl
-  simp only [compute, rb, rate, credits, children, assessedTax, unassessedTaxLimit, unassessedIncomeLimit,
+  have high : ¬ taxableIncome t ≤ (unassessedIncomeLimit : Rat) := by change ¬ _ ≤ (50000 : Rat); grind
+  simp only [compute, rb, rate, credits, children, assessedTax, high, or_false, unassessedTaxLimit,
     show t.withheld = false from rfl, Bool.false_eq_true, ite_false, pos, bonusMin]
   split <;> (try split) <;> omega
 

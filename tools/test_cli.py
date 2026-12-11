@@ -538,6 +538,13 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(rows["vyporadani: doplatek/preplatek zdravotni"], ["-", "-", "36 258", "39 664", "-"])
         self.assertEqual(rows["penezni tok po DPFO a pojistnem"][1:4], ["109 940"] * 3)
 
+    def test_securities_exact_cents(self):
+        def sale(receipts):
+            return {"ostatni": {"cpPrijmy": receipts, "cpNaklady": 80000}}
+        rows = self.table(sale(100000), sale(100000.01), dict(sale(100000.01), pausalniRezim={"pasmo": 1}))
+        self.assertEqual(rows["dilci zaklad § 10"], ["0", "20 000,01", "20 000,01"])
+        self.assertEqual(rows["pausalni: duvody § 7a"][-1], "uhrn § 8 az 10")
+
     def test_prior_losses(self):
         def scenario(y, waived=False):
             return {"zamestnani": 600000, "osvc": {"zivnost": 50000, "vydaje": "skutecne", "skutecneVydaje": 0},
@@ -791,7 +798,7 @@ class CommandLineTests(unittest.TestCase):
             ({"varianty": [{"osvc": {"zivnost": 1, "vydaje": "skutecne"}}]}, "$.varianty[0].osvc.skutecneVydaje"),
             ({"varianty": [{"odpocty": {"urokyMesicu": 13}}]}, "$.varianty[0].odpocty.urokyMesicu"),
             ({"varianty": [{"odpocty": {"dary": -1}}]}, "$.varianty[0].odpocty.dary"),
-            ({"varianty": [{"ostatni": {"cpPrijmy": 100000.01}}]}, "$.varianty[0].ostatni.cpPrijmy"),
+            ({"varianty": [{"ostatni": {"cpPrijmy": 100000.001}}]}, "$.varianty[0].ostatni.cpPrijmy"),
             ({"varianty": [{"ostatni": {"cpPrijmy": 2, "cpUhrn": 1}}]}, "$.varianty[0].ostatni.cpUhrn"),
             ({"varianty": [{"tok": {"prijato": 1}}]}, "$.varianty[0].tok.zaplaceno"),
             ({"varianty": [{"osobni": {"deti": [{"poradi": 2}, False]}}]}, "$.varianty[0].osobni.deti[1].poradi"),

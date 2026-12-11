@@ -68,7 +68,7 @@ theorem childBenefit_nonneg (x : Personal) : 0 ≤ childBenefit x :=
 @[simp] theorem empty_rent_expenses : ({} : Rent).expenses = 0 := by decide +kernel
 
 @[simp] theorem employee_partial10 (e : Int) (x : Personal) :
-    partial10 (employee e x) = 0 := rfl
+    partial10 (employee e x) = 0 := by change partial10 {} = 0; decide +kernel
 
 theorem employee_taxBase (e : Int) (x : Personal) : taxBase (employee e x) = (pos e : Rat) := by
   rw [taxBase, employee_partial10, show partial8 (employee e x) = 0 by rfl]

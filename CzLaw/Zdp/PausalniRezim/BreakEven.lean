@@ -33,7 +33,7 @@ private theorem levy_eq (r z : Int) (x : Personal) :
     grind
   have hb : taxBase t = (pos z : Rat) := by
     rw [taxBase, hp, show partial8 t = 0 by rfl, show partial9 t = 0 by change partial9 {} = 0; decide +kernel,
-      show partial10 t = 0 by rfl]
+      show partial10 t = 0 by change partial10 {} = 0; decide +kernel]
     change (0 : Rat) + max ((z : Rat) + 0 + 0 + 0) 0 = _
     by_cases h : 0 ≤ z
     · have := Rat.intCast_nonneg.mpr h
@@ -49,7 +49,10 @@ private theorem levy_eq (r z : Int) (x : Personal) :
     grind
   have hr : reducedBase t = roundDown100 (pos z) := by
     rw [reducedBase, show baseAfterLoss t = taxBase t by rfl, noDed, hb, show ((pos z : Rat) - 0) = (pos z : Rat) by grind, Rat.floor_intCast]
-  have hi : taxableIncome t = r := by change 0 + (0 + r + 0 + 0) + 0 = r; omega
+  have hi : taxableIncome t = (r : Rat) := by
+    rw [taxableIncome, show otherTaxableIncome t = 0 by change otherTaxableIncome {} = 0; decide +kernel,
+      show partial6 t = 0 by rfl, show t.selfEmployed.income = r by change 0 + r + 0 + 0 = _; omega]
+    grind
   have hbi : bonusIncome t = pos r := by change 0 + pos (0 + r + 0 + 0) = _; simp
   change (Dpfo.compute p2026 t).annualNet + ZdravotniPojistne.Osvc.premiumFor p2026 12 (partial7 t) +
     SocialniPojistne.Osvc.premiumFor p2026 .main 12 (partial7 t) = _
@@ -83,7 +86,7 @@ private theorem sufficient_income {r : Int} (h : 134400 ≤ r) (z : Int) (x : Pe
   simp only [netAt, assessedTax, Bool.false_eq_true, ite_false, unassessedIncomeLimit,
     show bonusIncomeThreshold p2026 = 134400 by decide +kernel,
     show 134400 ≤ pos r by unfold pos; omega, show 134400 ≤ pos 134400 by decide,
-    show ¬ r ≤ 50000 by omega, show ¬ (134400 : Int) ≤ 50000 by decide, true_and, or_false]
+    Rat.intCast_le_intCast, show ¬ r ≤ 50000 by omega, show ¬ (134400 : Int) ≤ 50000 by decide, true_and, or_false]
 
 private theorem levy_cut (b : Band) (paid : Bool) (x : Personal) (k : Int)
     (hc : 30840 ≤ credits35ba x) (hk : 134400 < k)

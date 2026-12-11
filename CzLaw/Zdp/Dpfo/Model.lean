@@ -86,14 +86,14 @@ structure Rent where
 -- v pism. t) vlastni limit 100 000 Kc, model ho nepocita a do techto poli nepatri.
 structure Transfers where
   /-- Prijmy, ktere zbydou k posouzeni po casovem testu. -/
-  proceeds : Int := 0
-  cost : Int := 0
+  proceeds : Rat := 0
+  cost : Rat := 0
   /-- Uhrn pro hodnotovy test vcetne dlouhodobych prevodu. Pri vynechani se
   predpoklada, ze vsechny prevody reprezentuje pole proceeds. -/
-  annualTotal : Option Int := none
+  annualTotal : Option Rat := none
   /-- Zdanitelne prevody tehoz druhu bez naroku na hodnotove osvobozeni. -/
-  excludedProceeds : Int := 0
-  excludedCost : Int := 0
+  excludedProceeds : Rat := 0
+  excludedCost : Rat := 0
   deriving Repr
 
 /-- Ostatni prijmy § 10 (vybrane druhy). -/
@@ -265,17 +265,16 @@ def Transfers.withinLimit (s : Transfers) (limit : Int) : Bool :=
 
 /-- § 4 odst. 1 pism. t, zj a § 10 odst. 4: po prekroceni rocniho limitu
 vstoupi do dilciho zakladu jen prevody bez jineho osvobozeni a jejich vydaje. -/
--- MODEL: hrube prijmy pro osvobozeni museji byt vyjadritelne v celych Kc.
-def Transfers.gain (s : Transfers) (limit : Int) : Int :=
+def Transfers.gain (s : Transfers) (limit : Int) : Rat :=
   let ordinary := if s.withinLimit limit then 0 else s.proceeds - s.cost
-  pos (ordinary + s.excludedProceeds - s.excludedCost)
+  max (ordinary + s.excludedProceeds - s.excludedCost) 0
 
 /-- § 10: dilci zaklad dane z vybranych druhu ostatnich prijmu.
 -- MODEL: casovy test (§ 4 odst. 1 pism. u, zk) a strop 40 mil. Kc u krypta
 (§ 4 odst. 3) posoudi uzivatel. Uhrn pro hodnotovy test zahrnuje i prevody
 osvobozene dobou drzby.
 -- MODEL: z jinych veci podle § 10 odst. 1 pism. b) bodu 3 zadavame pouze kryptoaktiva. -/
-def partial10 (t : Taxpayer) : Int :=
+def partial10 (t : Taxpayer) : Rat :=
   t.other.securities.gain securitiesExemptLimit + t.other.crypto.gain cryptoExemptLimit +
   (exemptUpTo otherIncomeExemptLimit t.other.occasional t.other.occasionalCost + taxableGifts t.other.gifts)
 
@@ -378,7 +377,7 @@ def childBenefit (x : Personal) : Int := childrenBenefit x.children
 
 /-- Zdanitelne prijmy podle § 8 az 10 pred odectenim vydaju, bez prijmu
 osvobozenych podle § 4 a § 10 odst. 3. -/
-def otherTaxableIncome (t : Taxpayer) : Int :=
+def otherTaxableIncome (t : Taxpayer) : Rat :=
   let proceeds (s : Transfers) (limit : Int) :=
     s.excludedProceeds + (if s.withinLimit limit then 0 else s.proceeds)
   t.capital.income + t.rent.income + proceeds t.other.securities securitiesExemptLimit +
@@ -386,10 +385,10 @@ def otherTaxableIncome (t : Taxpayer) : Int :=
     ((if t.other.occasional ≤ otherIncomeExemptLimit then 0 else t.other.occasional) + taxableGifts t.other.gifts)
 
 /-- § 38b: celkove zdanitelne prijmy pred odectenim vydaju. -/
-def taxableIncome (t : Taxpayer) : Int := partial6 t + t.selfEmployed.income + otherTaxableIncome t
+def taxableIncome (t : Taxpayer) : Rat := partial6 t + t.selfEmployed.income + otherTaxableIncome t
 
 /-- § 38b: mala dan se nepredepise, s vyjimkou dane nebo zalohy vybrane srazkou. -/
-def assessedTax (withheld : Bool) (income tax : Int) : Int :=
+def assessedTax (withheld : Bool) (income : Rat) (tax : Int) : Int :=
   if withheld then tax else if tax ≤ unassessedTaxLimit ∨ income ≤ unassessedIncomeLimit then 0 else tax
 
 /-! ## Vysledek -/
@@ -400,7 +399,7 @@ structure Result where
   partial7 : Rat
   partial8 : Int
   partial9 : Rat
-  partial10 : Int
+  partial10 : Rat
   unusedLoss : Rat
   taxBase : Rat
   deductions : Rat

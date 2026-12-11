@@ -98,18 +98,28 @@ def expenses (o : InputObj) : Except String (ExpenseMode × Int) := do
     throw s!"{o.path}.skutecneVydaje je povinne pri volbe skutecne"
   return (mode, ← num o "skutecneVydaje")
 
+/-- Presna castka v Kc s nejvyse dvema nenulovymi desetinnymi misty. -/
+def centAmount (o : InputObj) (key : String) : Except String Rat := do
+  let .num n := o.field key (toJson (0 : Nat)) | throw s!"{o.path}.{key} musi byt castka v Kc"
+  let some cents := wholeValue (n.mantissa * 100) n.exponent
+    | throw s!"{o.path}.{key} vyzaduje presnost nejvyse na halere"
+  if cents < 0 then throw s!"{o.path}.{key} musi byt nezaporne"
+  return (cents : Rat) / 100
+
 def parseTransfers (o : InputObj) (prefixKey : String) : Except String Transfers := do
-  let proceeds ← num o (prefixKey ++ "Prijmy")
+  let amount (key : String) : Except String Rat :=
+    if prefixKey == "cp" then centAmount o key else (fun n => (n : Rat)) <$> num o key
+  let proceeds ← amount (prefixKey ++ "Prijmy")
   let key := prefixKey ++ "Uhrn"
   let total ← if (o.fields.get? key).isSome then do
-    let amount ← num o key
+    let amount ← amount key
     if amount < proceeds then throw s!"{o.path}.{key} je mensi nez {prefixKey}Prijmy"
     pure (some amount)
   else pure none
   return {
-    proceeds, cost := ← num o (prefixKey ++ "Naklady"), annualTotal := total
-    excludedProceeds := ← num o (prefixKey ++ "BezTestu")
-    excludedCost := ← num o (prefixKey ++ "NakladyBezTestu") }
+    proceeds, cost := ← amount (prefixKey ++ "Naklady"), annualTotal := total
+    excludedProceeds := ← amount (prefixKey ++ "BezTestu")
+    excludedCost := ← amount (prefixKey ++ "NakladyBezTestu") }
 
 def monthsPaid (d : InputObj) (key : String) (fallback : Nat := 12) : Except String Nat := do
   let some m := natValue (d.field key (toJson fallback)) | throw s!"{d.path}.{key} musi byt pocet mesicu 0 az 12"
