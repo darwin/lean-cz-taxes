@@ -277,6 +277,21 @@ Předpoklady jednotlivých funkcí označuje v kódu komentář `-- MODEL:`.
 
 ### Paušální režim
 
+Pro celoroční hlavní OSVČ s obecným minimem, bez dalších příjmů a odpočtů, udává tabulka první zisk v celých Kč, při kterém je příslušné pásmo přísně výhodnější než běžné zdanění. Poplatník musí splnit podmínky pásma. Každá buňka uvádí hranici podle roční částky modelu a podle dvanácti skutečně uhrazených záloh stejného pásma. Děti uplatňuje jeden rodič v pořadí od prvního dítěte po celý rok, bez ZTP/P. [Důkaz pro libovolný zisk a nezáporné skutečné výdaje](CzLaw/Zdp/PausalniRezim/BreakEven.lean)
+
+| Celoroční nároky vedle základní slevy | I. pásmo | II. pásmo | III. pásmo |
+| --- | ---: | ---: | ---: |
+| Pouze základní sleva | 273 700 / 273 800 | 613 001 / 613 019 | 942 900 / 942 900 |
+| Jedno dítě | 374 500 / 374 526 | 653 219 / 653 237 | 983 100 / 983 106 |
+| Dvě děti | 446 344 / 446 400 | 712 273 / 712 291 | 1 042 149 / 1 042 161 |
+| Tři děti | 536 000 / 536 015 | 785 900 / 785 900 | 1 115 800 / 1 115 800 |
+| Manžel | 405 500 / 405 573 | 678 700 / 678 712 | 1 008 600 / 1 008 600 |
+| Manžel a jedno dítě | 454 470 / 454 500 | 718 917 / 718 934 | 1 048 800 / 1 048 801 |
+| Manžel a dvě děti | 526 300 / 526 395 | 777 970 / 777 986 | 1 107 846 / 1 107 852 |
+| Manžel a tři děti | 610 900 / 610 928 | 851 600 / 851 600 | 1 181 497 / 1 181 500 |
+
+Bez rodinných slev a při zisku 613 000 Kč se roční částka druhého pásma právě rovná běžným odvodům. Při příjmu 1 500 000 Kč přestává mít první pásmo výhodu v ročním srovnání od skutečných výdajů 1 226 301 Kč. Při 60% výdajovém paušálu překročí běžné odvody roční částku prvního pásma při příjmu 684 250 Kč.
+
 - Model počítá rok poplatníka, který je na konci roku v paušálním režimu (§ 2a, § 7a a § 38lk zákona o daních z příjmů). Podmínky vstupu kromě rozhodných příjmů přebírá ze vstupu: OSVČ v důchodovém i zdravotním pojištění, žádná registrace k DPH, žádná účast v v. o. s. či k. s., žádné insolvenční řízení, žádná závislá činnost k 1. lednu a včas podané oznámení o vstupu (§ 2a odst. 1 písm. a, c a d). Totéž platí pro podmínky § 7a odst. 1 písm. c) a d), pro příjem z převodu nebo nájmu majetku dříve zařazeného v obchodním majetku, který patří mezi příjmy ze samostatné činnosti (§ 7a odst. 4), a pro vyloučení dvojího zdanění (§ 7a odst. 5).
 - Rozhodné příjmy pásma závisí na skladbě příjmů ze samostatné činnosti (§ 2a odst. 5). První pásmo končí na 1 000 000 Kč, na 1 500 000 Kč, tvoří-li aspoň 75 % příjmů příjmy s výdaji 80 % nebo 60 % (`remeslo` a `zivnost`), a na 2 000 000 Kč, tvoří-li je příjmy s výdaji 80 %. Druhé pásmo končí na 1 500 000 Kč, při stejném podílu příjmů s výdaji 80 % nebo 60 % na 2 000 000 Kč. Třetí pásmo končí na 2 000 000 Kč. Rozhodné příjmy tvoří příjmy § 7 varianty, osvobozené a srážkově zdaněné příjmy se do nich nepočítají (§ 2a odst. 6). Úroky z účtu určeného k podnikání se přičtou k rozhodným příjmům, podíl příjmů s výdaji 60 % nebo 80 % tím může klesnout (§ 2a odst. 7 písm. b).
 - Přípustná pásma jsou pásma, jejichž rozhodné příjmy příjmy varianty nepřesáhly. Pro příjmy předchozího roku jsou to pásma, která lze zvolit při vstupu nebo při změně pásma (§ 2a odst. 1 písm. b) a odst. 4). Pro letošní příjmy jsou to pásma, podle kterých může být daň rovna paušální dani. Příjmy předchozího roku model nezná, splnění podmínky vstupu proto přebírá.

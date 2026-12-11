@@ -1,6 +1,0 @@
-# [backlog_bod_zvratu_se_slevami] Bod zvratu paušálního režimu se slevami na manžela a děti
-
-- Položka `backlog_bod_zvratu_pausalniho_rezimu` počítá jen se slevou na poplatníka. Na poplatníka, jehož daň je rovna paušální dani, se hledí, jako by přiznal daň ve výši paušální daně, a k podanému přiznání se nepřihlíží (§ 38lh odst. 1). Slevu na manžela ani slevu a bonus na dítě proto v paušálním režimu neuplatní, při běžném zdanění ano. Hranice zisku se tím pro rodiny posune výš.
-- Rozšířit věty o hranici o slevu na manžela a o slevu a bonus na jedno až tři děti. Model slevy i bonus počítá, chybí jen srovnání s paušálním režimem. Nárok na bonus vzniká od příjmů 134 400 Kč (`bonus_threshold_cliff`). U hranic je splněn vždy, protože příjmy nejsou nižší než zisk, a hranice proto zůstane funkcí zisku. Důkaz monotonie musí zahrnout pravidlo, že bonus pod 100 Kč se nevyplácí (`bonus_min_cliff`). Daň s bonusem v tom místě skočí nahoru, ale neklesne. Položka navazuje na důkazy z `backlog_bod_zvratu_pausalniho_rezimu`.
-- Ověřit zisk o korunu pod hranicí a na ní pro manžela a pro jedno až tři děti. Bez slev musí výsledek souhlasit s položkou `backlog_bod_zvratu_pausalniho_rezimu`.
-- Zdroj položky je závěr bodu 4 rešerše z 9. 12. 2026 a její směr „zaměstnanci a rodiny“. [§ 35ba, § 35c a § 38lh zákona č. 586/1992 Sb.](../sources/esbirka/sb-1992-586/2026-08-01.md)

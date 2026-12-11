@@ -4,8 +4,6 @@ V oddílu **Připraveno** jsou úkoly seřazené od nejvyšší priority. U kaž
 
 ## Připraveno
 
-1. [Bod zvratu mezi běžným zdaněním a paušálním režimem](backlog/backlog_bod_zvratu_pausalniho_rezimu.md)
-1. [Bod zvratu paušálního režimu se slevami na manžela a děti](backlog/backlog_bod_zvratu_se_slevami.md)
 1. [Doplatek nebo přeplatek v běžném přiznání](backlog/backlog_saldo_bezne_dpfo.md)
 1. [Měsíční zálohy zaměstnance a bonus na dítě](backlog/backlog_mesicni_zalohy_zamestnance.md)
 1. [Dohody o provedení práce podle měsíce a zaměstnavatele](backlog/backlog_dohody_o_provedeni_prace.md)
