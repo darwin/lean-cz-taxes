@@ -12,7 +12,8 @@ from model_cli import read_scenarios, run_model
 from reserves import amount, reserves
 
 LABELS = {"danPoBonusu": "daň po bonusu", "zdravotni": "zdravotní pojistné", "duchodove": "důchodové pojistné",
-          "obzp": "pojistné OBZP", "odvody": "odvody", "tokPoOdvodech": "čistý tok"}
+          "obzp": "pojistné OBZP", "socialniZamestnance": "sociální pojistné zaměstnance",
+          "zdravotniZamestnance": "zdravotní pojistné zaměstnance", "odvody": "odvody", "tokPoOdvodech": "čistý tok"}
 KINDS = {"strop": "strop", "mez": "mez", "prah": "práh"}
 # Kolik nejblizsich hranic zprava u varianty uvede.
 NEAREST = 3

@@ -8,7 +8,6 @@ V oddílu **Připraveno** jsou úkoly seřazené od nejvyšší priority. U kaž
 1. [Paušální režim na příští rok: vstup, pásmo, nebo běžné zdanění](backlog/backlog_rozhodnuti_o_pausalnim_rezimu.md)
 1. [Platební kalendář: částky a termíny po dnech](backlog/backlog_platebni_kalendar.md)
 1. [Víceletý výpočet s přenosem stavu mezi roky](backlog/backlog_prenos_stavu_mezi_roky.md)
-1. [Pojistné zaměstnance a čistá mzda v roční variantě](backlog/backlog_cista_mzda_zamestnance.md)
 1. [Nejvýhodnější mzda společníka mezi nulou a celým ziskem](backlog/backlog_optimalni_mzda_sro.md)
 1. [OSVČ, nebo s.r.o.: čistý příjem ze stejného zisku](backlog/backlog_osvc_nebo_sro.md)
 1. [Kdo v domácnosti uplatní děti, úroky a spolupráci](backlog/backlog_rozdeleni_v_domacnosti.md)

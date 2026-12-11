@@ -62,6 +62,15 @@ Jak údaje zadat: [Přiznání, platby a peněžní tok](vstup.md#přiznání-pl
 
 - Zálohy na další zálohové období podle § 38a vycházejí z daně po slevách vypočtené z téhož vstupu bez příjmů a výdajů podle § 10 a bez samostatného základu. Model předpokládá řádné přiznání za celé zdaňovací období a to, že ze všech příjmů ze zaměstnání měl plátce povinnost srážet zálohy. Změny poslední známé daňové povinnosti během období, ukončení činnosti (§ 38a odst. 7 a 8), stanovení záloh jinak rozhodnutím správce daně a závislou činnost ze zahraničí (odst. 9) nepočítá. Rok s daní rovnou paušální dani zálohy podle § 38a nezakládá. [Otázka k řádku přiznání](otazky.md#12-poslední-známá-daňová-povinnost-pro-zálohy--38a)
 
+## Pojistné zaměstnance
+
+Jak údaje zadat: [Zaměstnání a dohody](vstup.md#zaměstnání-a-dohody)
+
+- Pojistné zaměstnance a zaměstnavatele počítá model jen z `mzdyPoMesicich`. Hrubou mzdu bere jako vyměřovací základ běžného pracovního poměru u jediného zaměstnavatele se sazbami 7,1 % a 24,8 % na sociálním pojištění (§ 7 odst. 1 zákona č. 589/1992 Sb.) a třetinou z 13,5 % na zdravotním (§ 9 odst. 2 zákona č. 48/1997 Sb.). Pojistné zaokrouhluje každý měsíc.
+- Sociální pojistné se platí do ročního maxima, které se načítá po měsících (§ 15a odst. 1 a 2). Při mzdě 400 000 Kč měsíčně zbývá v červnu 2026 základ 350 416 Kč a od července se sociální pojistné neplatí. Rozdělení maxima mezi více zaměstnavatelů a přeplatek zaměstnance model nepočítá.
+- Mimo výpočet zůstávají dohody, roční údaj `zamestnani`, doplatek do minimálního vyměřovacího základu u mzdy pod minimální mzdou, slevy na pojistném, neplacené volno a riziková práce.
+- Při souběhu s OSVČ odvodí model z mezd výchozí úhrn vyměřovacích základů pro společné maximum (§ 15a odst. 6) a pro rozpis zdravotních záloh měsíce, ve kterých mzda dosahuje minimální mzdy (§ 3 odst. 6 a § 3a odst. 3 písm. b) zákona č. 592/1992 Sb.). Zda zaměstnání trvalo celý měsíc, neposuzuje.
+
 ## Zdravotní pojistné OBZP
 
 Jak údaje zadat: [Zdravotní pojistné OBZP](vstup.md#zdravotní-pojistné-obzp)

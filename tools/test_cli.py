@@ -442,7 +442,13 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(secondary["dopad"]["zdravotni"]["rozdil"], 300)
         self.assertEqual(secondary["dopad"]["duchodove"]["po"], 0)
         self.assertEqual(len(secondary["zmeny"]), 2)
-        self.assertEqual(single_payday["dopad"], {"mzda[7].zaloha": {"pred": 1930, "po": 1922, "rozdil": -8}})
+        # Sazba zdravotniho pojistneho se propise i do pojistneho z mezd.
+        self.assertEqual(single_payday["dopad"], {
+            "mzda[7].zaloha": {"pred": 1930, "po": 1922, "rozdil": -8},
+            "mzda[7].zdravotniZamestnance": {"pred": 1350, "po": 1400, "rozdil": 50},
+            "mzda[7].pojistneZamestnavatele": {"pred": 10140, "po": 10240, "rozdil": 100},
+            "zdravotniZamestnance": {"pred": 1350, "po": 1400, "rozdil": 50},
+            "odvody": {"pred": 3480, "po": 3530, "rozdil": 50}})
         result = proposal("--navrhy", draft, "--tisk", "10/9999", "--model-navrhu", DPFO)
         self.assertEqual((result.returncode, result.stdout), (0, ""), result.stderr)
         payload["overenoK"] = "2024-12-01 00:00:00"
@@ -785,6 +791,57 @@ class CommandLineTests(unittest.TestCase):
         data = json.loads(subprocess.check_output([DPFO, "--json", self.input], text=True, encoding="utf-8"))
         self.assertIn("pension-choices.scope", data["varianty"][0]["vyklady"])
         self.assertTrue(data["pravidla"]["CzLaw.SocialniPojistne.Osvc.Result.withChoices"])
+
+    def test_employee_insurance_from_monthly_wages(self):
+        """Pojistne zamestnance a zamestnavatele z `mzdyPoMesicich`, cista mzda a soubeh s OSVC."""
+        def wages(gross, months=range(1, 13)):
+            return [{"mesic": m, "hrubaMzda": gross} for m in months]
+        employee = {"mzdyPoMesicich": wages(50000), "tok": {"prijato": 600000, "zaplaceno": 0}}
+        rows = self.table(employee, {"zamestnani": 600000, "tok": {"prijato": 600000, "zaplaceno": 0}})
+        self.assertEqual([rows[f"mzda 1: {label}"][0] for label in (
+            "socialni zamestnance", "zdravotni zamestnance", "cista mzda", "naklad zamestnavatele")],
+            ["3 550", "2 250", "39 270", "66 900"])
+        self.assertEqual([rows[f"mzdy: {label}"] for label in (
+            "socialni zamestnance", "zdravotni zamestnance", "uhrn cistych mezd", "pojistne zamestnavatele",
+            "naklad zamestnavatele")],
+            [["42 600", "-"], ["27 000", "-"], ["471 240", "-"], ["202 800", "-"], ["802 800", "-"]])
+        self.assertEqual(rows["rocni dan minus narok na bonus"], ["59 160", "59 160"])
+        # Rocni udaj `zamestnani` mesice nezna, pojistne zamestnance proto nevycisli.
+        self.assertEqual(rows["penezni tok po DPFO a pojistnem"], ["471 240", "-"])
+        self.input.write_text(json.dumps({"varianty": [employee]}), encoding="utf-8")
+        data = json.loads(subprocess.check_output([DPFO, "--json", self.input], text=True, encoding="utf-8"))
+        case, = data["varianty"]
+        self.assertEqual({k: case["castky"][k] for k in ("socialniZamestnance", "zdravotniZamestnance", "odvody", "tokPoOdvodech")},
+                         {"socialniZamestnance": 42600, "zdravotniZamestnance": 27000, "odvody": 128760, "tokPoOdvodech": 471240})
+        self.assertEqual(case["platby"]["mzda[1].pojistneZamestnavatele"], 16900)
+        self.assertLessEqual({"employee-insurance.scope", "salary.health", "salary.insurance"}, set(case["vyklady"]))
+        self.assertNotIn("salary.cost", case["vyklady"])
+        self.assertTrue(data["pravidla"]["CzLaw.SocialniPojistne.Zamestnanec.year"])
+        # Stejna mzda v prikazu sro dava stejne pojistne.
+        self.input.write_text(json.dumps({"zisk": 1000000, "mesicu": 12, "mesicniMzda": 50000}), encoding="utf-8")
+        payroll = json.loads(subprocess.check_output([DPFO, "sro", self.input], text=True))["mzdaAZbylaDividenda"]["payroll"]
+        self.assertEqual((payroll["employeeSocial"], payroll["employeeHealth"],
+                          payroll["gross"] + payroll["companySocial"] + payroll["companyHealth"]), (42600, 27000, 802800))
+
+        # Rocni maximum 2 350 416 Kc: v cervnu zbyva zaklad 350 416 Kc, od cervence se socialni pojistne neplati.
+        rows = self.table({"mzdyPoMesicich": wages(400000)})
+        self.assertEqual([rows[f"mzda {m}: socialni zamestnance"][0] for m in (5, 6, 7)], ["28 400", "24 880", "0"])
+        self.assertEqual(rows["mzdy: socialni zamestnance"], ["166 880"])
+        self.assertEqual(rows["mzda 7: zdravotni zamestnance"], ["18 000"])
+
+        # Soubeh: mzdy vycerpaji cast maxima a pokryji zdravotni minimum v mesicich s minimalni mzdou.
+        osvc = {"zivnost": 3000000, "vydaje": "skutecne", "skutecneVydaje": 0}
+        both = {"mzdyPoMesicich": wages(150000), "osvc": osvc, "pojistne": {"duchodoveVedlejsiMesicu": 12}}
+        explicit = {"mzdyPoMesicich": wages(150000), "osvc": osvc,
+                    "pojistne": {"duchodoveVedlejsiMesicu": 12, "zakladyZeZamestnani": 0}}
+        rows = self.table(both, explicit)
+        self.assertEqual(rows["duchodove: vymerovaci zaklad § 5b"], ["550 416", "1 650 000"])
+        schedule = {"zahajeni": True}
+        rows = self.table({"mzdyPoMesicich": wages(22400, range(1, 7)) + wages(22399, range(7, 13)),
+                           "osvc": {"zivnost": 100000}, "pojistne": {"zdravotniZalohy": schedule}},
+                          {"mzdyPoMesicich": wages(22400), "osvc": {"zivnost": 100000},
+                           "pojistne": {"zdravotniZalohy": dict(schedule, zamestnaniSMinimem=[])}})
+        self.assertEqual(rows["zdravotni: mesicu s minimem § 3a"], ["6", "12"])
 
     def test_obzp(self):
         def variant(state, employee=None):

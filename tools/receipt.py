@@ -77,6 +77,8 @@ RULES = {
     "pension-start": (PENSION, "StartHistory.reducedMinimum StartHistory.advanceExempt"),
     "pension-discount": (PENSION, "retirementDiscount retirementDiscountPct retirementBase"),
     "obzp": ("CzLaw.ZdravotniPojistne.Obzp.", "liable monthlyPremium"),
+    "employee-insurance": ("CzLaw.SocialniPojistne.Zamestnanec.", "employerRate employeeRate month year"),
+    "salary": ("CzLaw.ZdravotniPojistne.Zamestnanec.", "shares month"),
 }
 
 BAND_RULES = {
@@ -89,7 +91,8 @@ BAND_RULES = {
 
 # Nektere vyklady plati jen pro uzsi vetev nez zbytek stejneho modulu.
 NOTE_GROUPS = {"ordinary.separate": "separate", "pension-counts.worked": "default-worked",
-               "pension-counts.participation": "default-participation", "flat-pension.discount": "flat-tax"}
+               "pension-counts.participation": "default-participation", "flat-pension.discount": "flat-tax",
+               "salary.cost": "company"}
 
 def model_notes():
     notes = {}

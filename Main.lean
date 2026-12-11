@@ -380,7 +380,7 @@ structure HealthSchedule where
   advances : List Int
   paid : Option Int
 
-def parseHealthSchedule (p : Params) (o : InputObj) : Except String (Option HealthSchedule) := do
+def parseHealthSchedule (p : Params) (o : InputObj) (jobMonths : List (Fin 12) := []) : Except String (Option HealthSchedule) := do
   if (o.fields.get? "zdravotniZalohy").isNone then return none
   let a ← o.object "zdravotniZalohy" ["cinnost", "stat", "zamestnaniSMinimem", "jinaVyjimka", "zamestnaniHlavniZdroj", "neschopnost",
     "zahajeni", "dosavadniZaloha", "prehled", "zaplaceno"]
@@ -388,7 +388,7 @@ def parseHealthSchedule (p : Params) (o : InputObj) : Except String (Option Heal
   let state := (← claimMonths a "stat" false).getD []
   let job := (← claimMonths a "zamestnaniHlavniZdroj" false).getD []
   let sick := (← claimMonths a "neschopnost" false).getD []
-  let exempt := state ++ (← claimMonths a "zamestnaniSMinimem" false).getD [] ++
+  let exempt := state ++ (← claimMonths a "zamestnaniSMinimem" false).getD jobMonths ++
     (← claimMonths a "jinaVyjimka" false).getD []
   let required := active.filter fun m => !exempt.contains m
   let start ← flag a "zahajeni"
@@ -454,7 +454,10 @@ structure Premiums where
   pensionSchedule : Option PensionSchedule := none
   choices : CzLaw.SocialniPojistne.Osvc.Choices := {}
 
-def parsePremiums (p : Params) (j : InputObj) : Except String Premiums := do
+-- MODEL: [employee-insurance.concurrent] bez udaje ve vstupu odvodime z `mzdyPoMesicich` uhrn vymerovacich zakladu
+-- ze zamestnani pro spolecne maximum (§ 15a odst. 6 zakona c. 589/1992 Sb.) a pro rozpis zdravotnich zaloh mesice,
+-- ve kterych hruba mzda dosahuje minimalni mzdy (§ 3 odst. 6 a § 3a odst. 3 pism. b) zakona c. 592/1992 Sb.).
+def parsePremiums (p : Params) (j : InputObj) (wageBase : Nat := 0) (jobMonths : List (Fin 12) := []) : Except String Premiums := do
   let o ← j.object "pojistne" ["zdravotniMinimumMesicu", "duchodoveHlavniMesicu", "duchodoveVedlejsiMesicu",
     "duchodoveRozhodneMesicu", "duchodoveHlavniRozhodneMesicu", "duchodoveHlavniVykonMesicu",
     "duchodoveVedlejsiVykonMesicu", "zahajeniOsvc", "zakladyZeZamestnani", "starobniDuchodMesicu", "zdravotniZalohy", "duchodoveZalohy", "duchodovaPrihlaska", "duchodovyUrcenyZaklad"]
@@ -482,7 +485,7 @@ def parsePremiums (p : Params) (j : InputObj) : Except String Premiums := do
   else pure none
   let retirementMonths ← if (o.fields.get? "starobniDuchodMesicu").isSome then
     some <$> monthsPaid o "starobniDuchodMesicu" else pure none
-  let healthSchedule ← parseHealthSchedule p o
+  let healthSchedule ← parseHealthSchedule p o jobMonths
   if let some s := healthSchedule then
     if health.any (· != s.minimumMonths) then throw s!"{o.path}.zdravotniMinimumMesicu nesouhlasi s prehledem mesicu"
   let health := health.orElse fun _ => healthSchedule.map (·.minimumMonths)
@@ -493,7 +496,9 @@ def parsePremiums (p : Params) (j : InputObj) : Except String Premiums := do
     match pension with
     | some (.single ..) => pure ()
     | _ => throw s!"{o.path}: duchodovaPrihlaska a duchodovyUrcenyZaklad vyzaduji jeden druh cinnosti s poctem mesicu"
-  return { health, pension, startHistory, retirementMonths, healthSchedule, pensionSchedule, choices, employeeBase := (← num o "zakladyZeZamestnani").toNat }
+  let given ← num o "zakladyZeZamestnani"
+  let employeeBase := if (o.fields.get? "zakladyZeZamestnani").isSome then given.toNat else wageBase
+  return { health, pension, startHistory, retirementMonths, healthSchedule, pensionSchedule, choices, employeeBase }
 
 /-- § 7a odst. 6 ZDP: zvolene pasmo pro zalohy, pocet mesicu a pripadne pasmo z oznameni za tento rok. -/
 structure FlatRegime where
@@ -547,6 +552,30 @@ def MonthlyWage.slip (w : MonthlyWage) (p : Params) (agreements : List Agreement
   match agreements.find? (fun g => w.samePayer g.payer g.month) with
   | some g => g.slipWithWage w.gross w.personal p
   | none => payslip p w.gross w.signed w.personal
+
+/-- Pojistne z jedne mesicni mzdy: cast zamestnavatele a cast zamestnance na socialnim a zdravotnim pojisteni. -/
+structure WageInsurance where
+  month : Nat
+  gross : Int
+  companySocial : Int
+  employeeSocial : Int
+  companyHealth : Int
+  employeeHealth : Int
+
+def WageInsurance.employee (w : WageInsurance) : Int := w.employeeSocial + w.employeeHealth
+def WageInsurance.company (w : WageInsurance) : Int := w.companySocial + w.companyHealth
+def WageInsurance.cost (w : WageInsurance) : Int := w.gross + w.company
+
+/-- § 5 a § 15a zakona c. 589/1992 Sb., § 2 a § 3 zakona c. 592/1992 Sb.: pojistne z mezd v poradi mesicu. -/
+-- MODEL: [employee-insurance.scope] pojistne zamestnance pocitame jen z `mzdyPoMesicich` jako u jedineho zamestnavatele
+-- v beznem pracovnim pomeru, hruba mzda je vymerovacim zakladem. Rocni `zamestnani`, dohody, doplatek do minimalniho
+-- vymerovaciho zakladu, slevy na pojistnem a rozdeleni maxima mezi vice zamestnavatelu nepocitame.
+def wageInsurance (p : Params) (wages : List MonthlyWage) : List WageInsurance :=
+  let sorted := wages.mergeSort (fun a b => a.month ≤ b.month)
+  let social := CzLaw.SocialniPojistne.Zamestnanec.year p (sorted.map (·.gross))
+  (sorted.zip social).map fun (w, cs, es) =>
+    let (ch, eh) := CzLaw.ZdravotniPojistne.Zamestnanec.month w.gross
+    ⟨w.month, w.gross, cs, es, ch, eh⟩
 
 def parseWages (j : InputObj) : Except String (List MonthlyWage) := do
   let some data := j.fields.get? "mzdyPoMesicich" | return []
@@ -617,6 +646,8 @@ structure Variant where
   flat : Option FlatRegime
   payments : Option TaxPayments
   wages : List MonthlyWage
+  /-- Pojistne z `mzdyPoMesicich`, prazdne pri rocnim udaji `zamestnani`. -/
+  insurance : List WageInsurance := []
   agreements : List AgreementMonth
   includeWithholding : Bool
   obzp : Option (List Int)
@@ -820,7 +851,9 @@ o ktera varianta zada. Je-li dan varianty rovna pausalni dani, maji radky bezne 
 a penezni tok odecita pausalni dan a pausalni pojistna. -/
 def tableColumns (p : Params) (vs : List Assessment) : List String × List (List String) := Id.run do
   let months := (List.range' 1 12).filter fun m => vs.any fun a => a.variant.wages.any (·.month == m)
-  let wageLabels := months.flatMap fun m => [s!"mzda {m}: zaloha po slevach", s!"mzda {m}: bonus na dite"]
+  let wageLabels := months.flatMap fun m => [s!"mzda {m}: zaloha po slevach", s!"mzda {m}: bonus na dite",
+    s!"mzda {m}: socialni zamestnance", s!"mzda {m}: zdravotni zamestnance", s!"mzda {m}: cista mzda",
+    s!"mzda {m}: naklad zamestnavatele"]
   let lossYears := (vs.flatMap fun a => a.variant.taxpayer.priorLosses.map (·.year)).eraseDups
   let lossLabels := lossYears.flatMap fun y => [s!"ztrata {y}: uplatneno", s!"ztrata {y}: pro dalsi rok"]
   let groups := ((vs.flatMap fun a => a.variant.agreements.map fun g => (g.payer, g.month))).eraseDups
@@ -840,7 +873,7 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
   let showStart := vs.any fun r => r.pension.isSome && r.variant.premiums.startHistory.isSome
   let showFlat := vs.any (·.flat.isSome)
   let showBalances := vs.any (fun v => v.flat.isSome && v.tax.isSome)
-  let showNet := showFlow && (showHealth || showPension || showFlat || showObzp)
+  let showNet := showFlow && (showHealth || showPension || showFlat || showObzp || vs.any (!·.variant.insurance.isEmpty))
   let paidCash (r : Assessment) : Option Int := do
     let flow ← r.variant.flow
     let f ← r.variant.flat
@@ -848,7 +881,8 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
     return flow.receipts - flow.payments - cost - (r.variant.obzp.getD []).sum
   let showPaidCash := vs.any fun r => (paidCash r).isSome
   let labels := ["Varianta"] ++ rows.map Prod.fst ++ ["doplatek/preplatek DPFO (r. 91)", "podat priznani § 38g"] ++ (if showSeparate then ["samostatny zaklad § 16a", "dan ze samostatneho zakladu § 16a"] else []) ++ (if showAdvances then advanceLabels else []) ++ lossLabels ++ wageLabels ++ agreementLabels
-    ++ (if months.isEmpty then [] else ["mzdy: uhrn zaloh", "mzdy: uhrn bonusu"])
+    ++ (if months.isEmpty then [] else ["mzdy: uhrn zaloh", "mzdy: uhrn bonusu", "mzdy: socialni zamestnance",
+      "mzdy: zdravotni zamestnance", "mzdy: uhrn cistych mezd", "mzdy: pojistne zamestnavatele", "mzdy: naklad zamestnavatele"])
     ++ (if showHealth then healthMonthsLabel :: healthRows.map Prod.fst else [])
     ++ (if showHealthSchedule then (List.range' 1 12).map (fun m => s!"zdravotni: zaloha {m}") ++
       ["zdravotni: soucet povinnych zaloh", "zdravotni: doplatek/preplatek"] else [])
@@ -914,7 +948,7 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
       | some a => [a.pension, a.health]
       | none => r.health.toList.map (ZdravotniPojistne.Osvc.Result.premium ∘ Prod.snd) ++
           r.pension.toList.map (SocialniPojistne.Osvc.Result.premium ∘ Prod.snd)
-    let premiums := premiums ++ v.obzp.toList.map List.sum
+    let premiums := premiums ++ v.obzp.toList.map List.sum ++ v.insurance.map (·.employee)
     let flow := if showFlow then [(afterTax.map fmt).getD "-"] else []
     let net := if !showNet then [] else
       [if premiums.isEmpty then "-" else (afterTax.map fun n => fmt (n - premiums.sum)).getD "-"]
@@ -924,9 +958,15 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
       | some _, some u => [fmtAmount u.used, fmtAmount u.nextYear]
       | _, _ => ["-", "-"]
     let slips := v.wages.map fun w => (w.month, w.slip p v.agreements)
-    let wageCells := months.flatMap fun m => match slips.lookup m with
-      | some s => [fmt s.advance, fmt s.bonus]
-      | none => ["-", "-"]
+    -- Cista mzda mesice se spolecnou zalohou z dohody by michala dva prijmy, proto ma pomlcku.
+    let netWage (i : WageInsurance) : Option Int := do
+      let s ← slips.lookup i.month
+      if v.agreements.any fun g => !(g.finalWithholding p) && v.wages.any (fun w => w.month == i.month && w.samePayer g.payer g.month)
+      then none else some (i.gross - i.employee - s.advance + s.bonus)
+    let wageCells := months.flatMap fun m => match slips.lookup m, v.insurance.find? (·.month == m) with
+      | some s, some i => [fmt s.advance, fmt s.bonus, fmt i.employeeSocial, fmt i.employeeHealth,
+          ((netWage i).map fmt).getD "-", fmt i.cost]
+      | _, _ => List.replicate 6 "-"
     let agreementCells := groups.flatMap fun (payer, month) =>
       match v.agreements.find? (fun g => g.payer == payer && g.month == month) with
       | none => List.replicate 5 "-"
@@ -934,8 +974,11 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
         let joint := !(g.finalWithholding p) && v.wages.any (fun w => w.samePayer payer month)
         [if g.insured p then "ano" else "ne", if g.finalWithholding p then "srazka" else "zaloha", fmt (g.withheld p)]
           ++ (if joint then ["ve mzde", "ve mzde"] else [fmt (g.slip p).advance, fmt (g.slip p).bonus])
-    let wageTotals := if months.isEmpty then [] else if v.wages.isEmpty then ["-", "-"]
-      else [fmt (slips.map (·.2.advance)).sum, fmt (slips.map (·.2.bonus)).sum]
+    let wageTotals := if months.isEmpty then [] else if v.wages.isEmpty then List.replicate 7 "-"
+      else [fmt (slips.map (·.2.advance)).sum, fmt (slips.map (·.2.bonus)).sum,
+        fmt (v.insurance.map (·.employeeSocial)).sum, fmt (v.insurance.map (·.employeeHealth)).sum,
+        ((v.insurance.mapM netWage).map fun nets => fmt nets.sum).getD "-",
+        fmt (v.insurance.map (·.company)).sum, fmt (v.insurance.map (·.cost)).sum]
     let cells := [s!"{i + 1}. {v.name}"] ++ values ++ [(r.taxBalance.map fmt).getD "-", filingLabel p r] ++ (if showSeparate then
       (if r.tax.isSome then [fmt v.separateIncome, fmt (separateTax v.separateIncome)] else ["-", "-"]) else []) ++ (if showAdvances then advanceCells r else []) ++ lossCells ++ wageCells ++ agreementCells ++ wageTotals ++ health ++ schedule ++ pension ++ discount ++ exemption ++ choices ++ pensionSchedule ++ obzp ++ flat ++ balances ++ flow ++ net
       ++ (if showPaidCash then [((paidCash r).map fmt).getD "-"] else [])
@@ -949,6 +992,7 @@ def Assessment.totals (r : Assessment) : Int × Option Int := Id.run do
   let health := (a.map (·.health)).orElse fun _ => r.health.map (·.2.premium)
   let pension := (a.map (·.pension)).orElse fun _ => r.pension.map (·.2.premium)
   let total := tax.getD 0 + health.getD 0 + pension.getD 0 + (r.variant.obzp.map List.sum).getD 0
+    + (r.variant.insurance.map (·.employee)).sum
   return (total, r.variant.flow.map fun f => f.receipts - f.payments - total)
 
 /-- Penezni castky z tehoz vymereni pro strojove porovnani scenaru. Neuplatnene pojistne zustane null. -/
@@ -958,8 +1002,12 @@ def Assessment.amounts (r : Assessment) : Json := Id.run do
   let health := (a.map (·.health)).orElse fun _ => r.health.map (·.2.premium)
   let pension := (a.map (·.pension)).orElse fun _ => r.pension.map (·.2.premium)
   let (total, cash) := r.totals
+  let employee (field : WageInsurance → Int) : Json :=
+    if r.variant.insurance.isEmpty then .null else toJson (r.variant.insurance.map field).sum
   return Json.mkObj [("danPoBonusu", toJson tax), ("zdravotni", toJson health), ("duchodove", toJson pension),
-    ("obzp", toJson (r.variant.obzp.map List.sum)), ("odvody", toJson total), ("tokPoOdvodech", toJson cash)]
+    ("obzp", toJson (r.variant.obzp.map List.sum)),
+    ("socialniZamestnance", employee (·.employeeSocial)), ("zdravotniZamestnance", employee (·.employeeHealth)),
+    ("odvody", toJson total), ("tokPoOdvodech", toJson cash)]
 
 /-- Rozdil odvodu a cisteho toku proti zakladni variante. Tok se porovna, jen kdyz ho maji obe varianty. -/
 def baseDifference (vs : List Assessment) (r : Assessment) : Option (String × Int × Option Int) := do
@@ -997,6 +1045,9 @@ def Assessment.paymentAmounts (r : Assessment) (p : Params) : Json := Id.run do
   let wages := v.wages.flatMap fun w =>
     let slip := w.slip p v.agreements
     [(s!"mzda[{w.month}].zaloha", toJson slip.advance), (s!"mzda[{w.month}].bonus", toJson slip.bonus)]
+  let wages := wages ++ v.insurance.flatMap fun i =>
+    [(s!"mzda[{i.month}].socialniZamestnance", toJson i.employeeSocial), (s!"mzda[{i.month}].zdravotniZamestnance", toJson i.employeeHealth),
+     (s!"mzda[{i.month}].pojistneZamestnavatele", toJson i.company)]
   let agreements := v.agreements.flatMap fun g => Id.run do
     let key := s!"dpp[{g.payer}/{g.month}]"
     let withheld := (key ++ ".srazka", toJson (g.withheld p))
@@ -1066,6 +1117,7 @@ def Assessment.groups (r : Assessment) (p : Params) : List String := Id.run do
     ("failed-flat", v.flat.isSome && ordinary), ("failed-default", v.flat.isSome && ordinary && v.premiums.pension.isNone),
     ("balances", r.balances.isSome), ("health", r.health.isSome), ("health-schedule", v.premiums.healthSchedule.isSome),
     ("pension-schedule", v.premiums.pensionSchedule.isSome),
+    ("employee-insurance", !v.insurance.isEmpty), ("salary", !v.insurance.isEmpty),
     ("pension-choices", r.pension.isSome && v.premiums.choices != {}),
     ("pension", r.pension.isSome), ("secondary", secondary), ("mixed", r.pension.any (·.2.mixed.isSome)),
     ("main-minimum", mainActivity && !reduced), ("starter-minimum", mainActivity && reduced),
@@ -1244,7 +1296,10 @@ def parseVariant (p : Params) (j : InputObj) (fallback : String) : Except String
     if (filing.fields.get? key).isSome then some <$> flag filing key else pure none
   let taxpayer := { t with employment := t.employment + (wages.map (·.gross)).sum }
   return {
-    name, input := .obj j.fields, separateIncome := ← num (← j.object "samostatnyZaklad" ["zahranicniDividendy"]) "zahranicniDividendy", taxpayer, flow, premiums := ← parsePremiums p j, flat, payments, wages,
+    name, input := .obj j.fields, separateIncome := ← num (← j.object "samostatnyZaklad" ["zahranicniDividendy"]) "zahranicniDividendy", taxpayer, flow,
+    premiums := ← parsePremiums p j (wages.map fun w => (max w.gross 0).toNat).sum
+      ((List.finRange 12).filter fun m => wages.any fun w => w.month == m.val + 1 && p.minimumWage ≤ w.gross),
+    flat, payments, wages, insurance := wageInsurance p wages,
     agreements := ← parseAgreements j wages, includeWithholding := ← flag j "zahrnoutSrazkuDpp"
     concurrent := ← fact "soubezniPlatci", signed := ← fact "prohlaseniUVsech", obzp := ← parseObzp p j }
 
