@@ -270,7 +270,7 @@ def Transfers.gain (s : Transfers) (limit : Int) : Rat :=
   max (ordinary + s.excludedProceeds - s.excludedCost) 0
 
 /-- § 10: dilci zaklad dane z vybranych druhu ostatnich prijmu.
--- MODEL: casovy test (§ 4 odst. 1 pism. u, zk) a strop 40 mil. Kc u krypta
+-- MODEL: u souhrnnych vstupu casovy test (§ 4 odst. 1 pism. u, zk) a strop 40 mil. Kc u krypta
 (§ 4 odst. 3) posoudi uzivatel. Uhrn pro hodnotovy test zahrnuje i prevody
 osvobozene dobou drzby.
 -- MODEL: z jinych veci podle § 10 odst. 1 pism. b) bodu 3 zadavame pouze kryptoaktiva. -/

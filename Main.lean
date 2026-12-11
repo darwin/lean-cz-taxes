@@ -1,4 +1,5 @@
 import Lean.Data.Json
+import Std.Time.Format
 import CzLaw
 
 /-!
@@ -106,7 +107,30 @@ def centAmount (o : InputObj) (key : String) : Except String Rat := do
   if cents < 0 then throw s!"{o.path}.{key} musi byt nezaporne"
   return (cents : Rat) / 100
 
+def requiredDate (a : InputObj) (key : String) : Except String Std.Time.PlainDate := do
+  let .str text := a.field key .null | throw s!"{a.path}.{key} musi byt datum RRRR-MM-DD"
+  let d ← Std.Time.PlainDate.fromLeanDateString text |>.mapError fun _ => s!"{a.path}.{key}: neplatne datum"
+  if toString d != text then throw s!"{a.path}.{key} musi byt datum RRRR-MM-DD"
+  return d
+
+def parseShareSales (o : InputObj) (data : Json) : Except String Transfers := do
+  let .arr entries := data | throw s!"{o.path}.akcie musi byt seznam"
+  for key in ["cpPrijmy", "cpNaklady", "cpUhrn", "cpBezTestu", "cpNakladyBezTestu"] do
+    if (o.fields.get? key).isSome then throw s!"{o.path}.{key} nelze kombinovat se seznamem akcie"
+  let sales ← entries.toList.zipIdx.mapM fun (value, i) => do
+    let a ← inputObj s!"{o.path}.akcie[{i}]" value ["nabyti", "prevod", "trzba", "porizovaciCena", "vydaje"]
+    let acquired ← requiredDate a "nabyti"
+    let transferred ← requiredDate a "prevod"
+    if transferred.toEpochDay.val < acquired.toEpochDay.val || transferred.year.toInt != (p2026.year : Int) then throw s!"{a.path}: neplatne obdobi prevodu"
+    for key in ["trzba", "porizovaciCena"] do
+      if (a.fields.get? key).isNone then throw s!"{a.path}.{key} je povinne"
+    return { acquired, transferred, proceeds := ← centAmount a "trzba",
+             purchase := ← centAmount a "porizovaciCena", expenses := ← centAmount a "vydaje" : ShareSale }
+  return shareTransfers sales
+
 def parseTransfers (o : InputObj) (prefixKey : String) : Except String Transfers := do
+  if prefixKey == "cp" then
+    if let some data := o.fields.get? "akcie" then return ← parseShareSales o data
   let amount (key : String) : Except String Rat :=
     if prefixKey == "cp" then centAmount o key else (fun n => (n : Rat)) <$> num o key
   let proceeds ← amount (prefixKey ++ "Prijmy")
@@ -231,7 +255,7 @@ def parseTaxpayer (j : InputObj) : Except String Taxpayer := do
   let rj ← j.object "najem" ["prijmy", "vydaje", "skutecneVydaje"]
   let x ← j.object "ostatni" ["cpPrijmy", "cpNaklady", "cpUhrn", "kryptoPrijmy", "kryptoNaklady", "kryptoUhrn",
     "cpBezTestu", "cpNakladyBezTestu", "kryptoBezTestu", "kryptoNakladyBezTestu",
-    "prilezitostne", "prilezitostneNaklady", "prijateDary"]
+    "prilezitostne", "prilezitostneNaklady", "prijateDary", "akcie"]
   let d ← j.object "odpocty" ["dary", "uroky", "urokyMesicu", "urokyStare", "urokyStareMesicu",
     "urokyDomacnostMesicu", "urokyPodilPoLimitu", "sporeni"]
   let interest ← parseInterest d

@@ -538,6 +538,17 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(rows["vyporadani: doplatek/preplatek zdravotni"], ["-", "-", "36 258", "39 664", "-"])
         self.assertEqual(rows["penezni tok po DPFO a pojistnem"][1:4], ["109 940"] * 3)
 
+    def test_dated_share_sales(self):
+        def sale(day, amount, purchase=80000):
+            return {"nabyti": "2023-03-16", "prevod": "2026-03-" + day, "trzba": amount, "porizovaciCena": purchase}
+        def scenario(*sales):
+            return {"ostatni": {"akcie": sales}}
+        long_sale, short = sale("17", 90000), sale("16", 20000, 12000)
+        rows = self.table(scenario(sale("16", 100001)), scenario(sale("17", 100001)), scenario(sale("16", 100000)),
+                          scenario(long_sale, short), scenario(short, long_sale),
+                          scenario(sale("16", 50000, 40000), sale("16", 50000.01, 40000)))
+        self.assertEqual(rows["dilci zaklad § 10"], ["20 001", "0", "0", "8 000", "8 000", "20 000,01"])
+
     def test_securities_exact_cents(self):
         def sale(receipts):
             return {"ostatni": {"cpPrijmy": receipts, "cpNaklady": 80000}}

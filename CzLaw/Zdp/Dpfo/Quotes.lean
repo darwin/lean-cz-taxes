@@ -2,6 +2,7 @@ import CzLaw.Zdp.Dpfo.Model
 import CzLaw.Zdp.Dpfo.Payroll
 import CzLaw.Zdp.Dpfo.Agreements
 import CzLaw.Zdp.Dpfo.Filing
+import CzLaw.Zdp.Dpfo.Securities
 import CzLaw.Zdp.Dpfo.Cooperation
 import CzLaw.Quote
 
@@ -23,6 +24,14 @@ pocitajici deklarace `law_rule` potrebuje aspon jednu citaci druhu `.rule`.
 namespace CzLaw.Zdp.Dpfo
 
 def quotes : List Quote := [
+  ⟨.rule, [``ShareSale.longHeld], "sb-2012-89_2026-01-01", "norma/cast_1/hlava_5/dil_2/par_605/odst_2",
+    "Není-li takový den v posledním měsíci, připadne konec lhůty nebo doby na poslední den měsíce."⟩,
+  ⟨.rule, [``shareTransfers], "sb-1992-586_2026-08-01", "norma/cast_1/par_10/odst_5",
+    "U příjmů z úplatného převodu cenných papírů lze kromě nabývací ceny akcie"⟩,
+  ⟨.rule, [``shareTransfers], "sb-1992-586_2026-08-01", "norma/cast_1/par_4/odst_1/pism_t",
+    "jejich úhrn u poplatníka nepřesáhne ve zdaňovacím období částku 100 000 Kč"⟩,
+  ⟨.rule, [``ShareSale.longHeld], "sb-1992-586_2026-08-01", "norma/cast_1/par_4/odst_1/pism_u",
+    "přesáhne-li doba mezi nabytím a úplatným převodem tohoto cenného papíru při jeho úplatném převodu dobu 3 let"⟩,
   ⟨.ruleFor 2027, [``WageYear.conversionCoefficient], "sb-2026-177_2027-01-01", "norma/par_1/odst_2",
     "za rok 2025 činí 1,0565."⟩,
   ⟨.ruleFor 2027, [``WageYear.assessmentBase], "sb-2026-177_2027-01-01", "norma/par_1/odst_1",
