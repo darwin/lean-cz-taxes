@@ -18,7 +18,7 @@ priznani:
 5. slevy § 35ba, danove zvyhodneni a bonus § 35c, dan poplatnika § 16ab,
 6. predepsana dan podle § 38b a jeji rocni rozdil proti naroku na bonus.
 
-Co model zamerne vynechava, je oznaceno `-- MODEL:` a shrnuto v README.
+Co model zamerne vynechava, je oznaceno `-- MODEL:` a shrnuto v `doc/hranice-modelu.md`.
 -/
 
 namespace CzLaw.Zdp.Dpfo

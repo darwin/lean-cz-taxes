@@ -16,7 +16,7 @@ pocita:
 4. pausalni dan, obe pausalni pojistna a jejich soucet za rok,
 5. mesicni pausalni zalohu zvoleneho pasma a uhrn zaloh za rok (§ 38lk).
 
-Co model zamerne vynechava, je oznaceno `-- MODEL:` a shrnuto v README.
+Co model zamerne vynechava, je oznaceno `-- MODEL:` a shrnuto v `doc/hranice-modelu.md`.
 -/
 
 namespace CzLaw.Zdp.PausalniRezim

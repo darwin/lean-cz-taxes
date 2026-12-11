@@ -19,7 +19,7 @@ OSVC, jejiz dan z prijmu je rovna pausalni dani, plati pojistne z vymerovaciho z
 pausalniho rezimu (§ 3a odst. 5 az 7) a zalohy podle § 8a. Danovy zaklad ani minimum se u ni
 nepouziji.
 
-Co model zamerne vynechava, je oznaceno `-- MODEL:` a shrnuto v README.
+Co model zamerne vynechava, je oznaceno `-- MODEL:` a shrnuto v `doc/hranice-modelu.md`.
 -/
 
 namespace CzLaw.ZdravotniPojistne.Osvc

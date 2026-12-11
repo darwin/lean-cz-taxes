@@ -13,7 +13,7 @@ vymerovacim zakladem, dostane i rocni zdravotni pojistne OSVC. Varianta, ktera u
 hlavni nebo vedlejsi cinnosti, dostane i rocni duchodove pojistne OSVC. Varianta, ktera uvede
 pasmo pausalniho rezimu, dostane pripustna pasma, pausalni zalohy a, je-li dan rovna pausalni dani,
 pausalni dan a pojistne misto bezne DPFO. Vychozi hodnoty jednotlivych poli urcuje parser.
-Format popisuje README, priklad je `examples/varianty.json`.
+Format popisuje `doc/vstup.md`, priklad je `examples/varianty.json`.
 
 Soubor se skutecnymi castkami patri mimo repozitar (viz AGENTS.md).
 -/

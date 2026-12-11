@@ -1,0 +1,48 @@
+# Co model počítá a dokazuje
+
+Přehled rozsahu výpočtu, dokázaných vět a konkrétních částek, které z nich plynou. Předpoklady a vynechané případy uvádí [Hranice modelu](hranice-modelu.md).
+
+## Rozsah výpočtu
+
+Výpočet za roky 2025 a 2026 pro daňového rezidenta: dílčí základy § 6, § 7 (paušál i skutečné výdaje), § 8 (kapitálový majetek), § 9, vybrané § 10 s osvobozením do limitu (cenné papíry, kryptoaktiva, příležitostné příjmy), skladba základu podle § 5, nezdanitelné části § 15 (dary, úroky, spoření na stáří), daň § 16 se zaokrouhlením, slevy § 35ba a § 35bb, daňové zvýhodnění a bonus § 35c a předepsanou daň podle § 38b.
+
+## Věty o změně příjmu
+
+Modul [`CzLaw/Zdp/Dpfo/Theorems.lean`](../CzLaw/Zdp/Dpfo/Theorems.lean). Každých dalších 100 Kč základu zvýší daň podle § 16 nejvýše o 23 Kč. U zaměstnance bez dětí se sraženou zálohou připadne uvnitř jedné stovky celý přírůstek mzdy do modelovaného toku po dani. Přechodem přes stovku může tok klesnout nejvýše o 22 Kč. Této meze dosáhne zvýšení mzdy z 2 000 099 na 2 000 100 Kč.
+
+## Zdravotní pojistné OSVČ za roky 2025 a 2026
+
+Modul [`CzLaw/ZdravotniPojistne/Osvc/`](../CzLaw/ZdravotniPojistne/Osvc/). Vyměřovacím základem je 50 % dílčího základu § 7, nejméně však minimální vyměřovací základ. V příkladech za rok 2026 činí minimum 24 483,50 Kč za každý kalendářní měsíc, ve kterém pro OSVČ platil, za celý rok 293 802 Kč. Pojistné činí 13,5 % a zaokrouhluje se na celé koruny nahoru. Věty dokazují, že pod hranicí minima už nižší základ pojistné nesníží: s minimem po celý rok činí pojistné 39 664 Kč až do dílčího základu 587 604 Kč včetně ztráty. Každých dalších 1 000 Kč základu zvýší pojistné nejvýše o 68 Kč. Živnosti s příjmy 1 500 000 Kč ušetří skutečné výdaje 1 000 000 Kč proti paušálu 15 000 Kč na dani. Na pojistném ušetří s minimem po celý rok jen 836 Kč, bez minima 6 750 Kč.
+
+## Důchodové pojistné OSVČ za roky 2025 a 2026
+
+Modul [`CzLaw/SocialniPojistne/Osvc/`](../CzLaw/SocialniPojistne/Osvc/). Pojistné na důchodové pojištění a příspěvek na státní politiku zaměstnanosti činí 29,2 % vyměřovacího základu. Model vezme 55 % dílčího základu § 7, uplatní minimum a maximum a zaokrouhlí vyměřovací základ na celé koruny nahoru (§ 5d). Hlavní činnost zakládá účast na pojištění vždy. V příkladech za rok 2026 činí její celoroční minimální vyměřovací základ 205 668 Kč a pojistné z něj 60 056 Kč platí OSVČ až do dílčího základu 373 941 Kč včetně ztráty. Vedlejší činnost zakládá účast až od rozhodné částky a věty dokazují její přesnou hranici: při celoroční vedlejší činnosti a dílčím základu 117 520 Kč účast nevzniká a neplatí se nic, při 117 521 Kč vzniká a pojistné činí 18 877 Kč. Při šesti měsících hlavní a šesti měsících vedlejší činnosti bez vyloučených měsíců rozhoduje polovina ročního základu. Při celkovém základu 117 513 Kč vyjde roční pojistné 30 028 Kč, při 117 514 Kč už 39 466 Kč. Při jediném druhu činnosti zvýší každých dalších 1 000 Kč základu účastníkovi pojistné nejvýše o 161 Kč. Roční pojistné nepřekročí 686 322 Kč. Živnosti s příjmy 1 500 000 Kč ušetří skutečné výdaje 1 000 000 Kč proti paušálu na důchodovém pojistném 16 060 Kč. Věty rozlišují také měsíční minimální zálohy a roční pojistné. Při hlavní činnosti po celý rok zaplatí OSVČ na minimálních zálohách 5 720 Kč do června a 5 005 Kč od července celkem 64 350 Kč, o 4 294 Kč víc než roční pojistné. Na žádost podle zákona č. 90/2026 Sb. jí správa vrátí 4 290 Kč už v roce 2026.
+
+## Paušální režim za roky 2025 a 2026
+
+Modul [`CzLaw/Zdp/PausalniRezim/`](../CzLaw/Zdp/PausalniRezim/). Model určí rozhodné příjmy každého pásma podle skladby příjmů ze samostatné činnosti, přípustná pásma, zda je daň rovna paušální dani a roční částku daně a pojistného. V příkladech za rok 2026 činí měsíční paušální zálohy 9 162, 16 745 a 27 139 Kč, shodně s částkami Finanční správy. Souhlasí i snížení zálohy prvního pásma z 9 984 Kč a přeplatek 4 932 Kč po šesti zálohách v původní výši. Při zaokrouhlení pojistného z ročních základů vychází v modelu celkem 109 928, 200 936 a 325 666 Kč. Dvanáct předepsaných záloh stejného pásma tyto částky převýší o 16, 4 a 2 Kč. Při splnění podmínek a řádném zaplacení záloh stejného pásma Finanční správa uvádí nulové roční vypořádání. CLI ukáže výsledek ročního zaokrouhlení i peněžní tok podle skutečné výše předepsaných plateb. U živnosti s výdaji 60 % končí první pásmo na příjmech 1 500 000 Kč. Při příjmu o korunu vyšším a včasném oznámení druhého pásma vzrostou roční daň a pojistné o 91 008 Kč. Bez oznámení se daň vypočte běžně. Živnosti s příjmy 1 500 000 Kč a platbami 1 000 000 Kč, které jsou zároveň skutečnými výdaji, zbude po řádném zaplacení dvanácti měsíčních záloh prvního pásma 390 056 Kč. Výpočet z ročních základů dává 390 072 Kč. Při běžném zdanění zbude se skutečnými výdaji 335 876 Kč a s výdaji paušálem 303 980 Kč. [Vypořádání a zaokrouhlení](otazky.md#10-roční-pojistné-v-paušálním-režimu)
+
+## Kdy se paušální režim vyplatí
+
+Pro celoroční hlavní OSVČ s obecným minimem, bez dalších příjmů a odpočtů, udává tabulka první zisk v celých Kč, při kterém je příslušné pásmo přísně výhodnější než běžné zdanění. Poplatník musí splnit podmínky pásma. Každá buňka uvádí hranici podle roční částky modelu a podle dvanácti skutečně uhrazených záloh stejného pásma. Děti uplatňuje jeden rodič v pořadí od prvního dítěte po celý rok, bez ZTP/P. [Důkaz pro libovolný zisk a nezáporné skutečné výdaje](../CzLaw/Zdp/PausalniRezim/BreakEven.lean)
+
+| Celoroční nároky vedle základní slevy | I. pásmo | II. pásmo | III. pásmo |
+| --- | ---: | ---: | ---: |
+| Pouze základní sleva | 273 700 / 273 800 | 613 001 / 613 019 | 942 900 / 942 900 |
+| Jedno dítě | 374 500 / 374 526 | 653 219 / 653 237 | 983 100 / 983 106 |
+| Dvě děti | 446 344 / 446 400 | 712 273 / 712 291 | 1 042 149 / 1 042 161 |
+| Tři děti | 536 000 / 536 015 | 785 900 / 785 900 | 1 115 800 / 1 115 800 |
+| Manžel | 405 500 / 405 573 | 678 700 / 678 712 | 1 008 600 / 1 008 600 |
+| Manžel a jedno dítě | 454 470 / 454 500 | 718 917 / 718 934 | 1 048 800 / 1 048 801 |
+| Manžel a dvě děti | 526 300 / 526 395 | 777 970 / 777 986 | 1 107 846 / 1 107 852 |
+| Manžel a tři děti | 610 900 / 610 928 | 851 600 / 851 600 | 1 181 497 / 1 181 500 |
+
+Bez rodinných slev a při zisku 613 000 Kč se roční částka druhého pásma právě rovná běžným odvodům. Při příjmu 1 500 000 Kč přestává mít první pásmo výhodu v ročním srovnání od skutečných výdajů 1 226 301 Kč. Při 60% výdajovém paušálu překročí běžné odvody roční částku prvního pásma při příjmu 684 250 Kč.
+
+## Skoky
+
+Při zvýšení ceny cenných papírů ze 100 000 na 100 001 Kč může roční tok po dani klesnout o 7 499 Kč. Modul `Cliffs.lean` dokazuje i celé pásmo cen do bodu zvratu pro tento scénář.
+
+## Nález v textu zákona
+
+§ 35c odst. 7 odkazuje na „maximální výši daňového bonusu podle odstavce 3“, kterou odstavec 3 od 1. 1. 2021 neobsahuje. Nález ověřuje [`tools/findings.py`](../tools/findings.py) při každém `just check`. [Otázka 7](otazky.md#7-osiřelý-odkaz-v--35c-odst-7)

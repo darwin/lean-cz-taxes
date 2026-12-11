@@ -3,8 +3,8 @@
 České právo jako formální model v Lean 4, zatím daň z příjmů fyzických osob (zákon č. 586/1992 Sb.) včetně
 paušálního režimu, zdravotní pojistné OSVČ (zákon č. 592/1992 Sb.) a důchodové pojistné OSVČ (zákon č. 589/1992
 Sb.): výpočet jako spustitelná funkce, vlastnosti zákona jako věty ověřené jádrem Leanu a doslovné citace
-ustanovení strojově kontrolované proti otevřeným datům e-Sbírky. Co projekt umí a kde jsou hranice, drží
-[README.md](README.md).
+ustanovení strojově kontrolované proti otevřeným datům e-Sbírky. Co projekt umí, shrnuje [README.md](README.md),
+hranice modelu drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
 
 ## Pravidla
 
@@ -26,7 +26,7 @@ ustanovení strojově kontrolované proti otevřeným datům e-Sbírky. Co proje
 - **Ustanovení změněné během období cituj v každé podobě**, která v období platila, a doplň přechodné
   ustanovení, které mezi nimi rozhoduje (vzor: § 14 odst. 5 v `CzLaw/SocialniPojistne/Osvc/Quotes.lean`).
 - **Interpretace a zjednodušení se nepřikrývají.** Kde model zákon zužuje nebo vykládá, stojí to v komentáři
-  jako `-- MODEL:` a v README v sekci Hranice modelu. Otevřené výkladové otázky patří do `doc/otazky.md`.
+  jako `-- MODEL:` a v `doc/hranice-modelu.md`. Otevřené výkladové otázky patří do `doc/otazky.md`.
 - **Parametry roku** (průměrná mzda, minimální mzda) mají vlastní citaci prováděcího předpisu.
 - **Řádky formulářů jsou záznam, ne odhad.** Do `examples/formulare/` patří jen hodnoty, které oficiální
   formulář pro syntetický vstup skutečně zobrazil, s obdobím, dnem ověření a verzí formuláře. Kde se model liší,
