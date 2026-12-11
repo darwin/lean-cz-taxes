@@ -74,7 +74,10 @@ Scope je oblast repa, ne typ změny.
   Každá věta začíná velkým písmenem a končí tečkou. Vysvětli důvod změny a podle potřeby přidej
   ustanovení zákona, konkrétní scénář nebo ověřený výsledek. U triviální opravy lze tělo vynechat.
 - **Trailery** odděl od těla prázdným řádkem. U práce vytvořené modelem uveď `Model: <varianta> (<effort>)`
-  s úplným názvem varianty modelu a nastavením effortu, např. `Model: GPT-6 Astra (max)`. Při zapracování číslované revize přidej `Revize: <číslo>/<počet>`. Zachovej původní spoluautorství.
+  s úplným názvem varianty modelu a nastavením effortu, např. `Model: GPT-6 Astra (max)`. Effort neodhaduj,
+  přečti ho z nastavení session: Claude Code ho má v `$CLAUDE_EFFORT`, Codex v `model_reasoning_effort`
+  (`~/.codex/config.toml`, pokud ho session nepřepsala). Při zapracování číslované revize přidej
+  `Revize: <číslo>/<počet>`. Zachovej původní spoluautorství.
 - **Jeden commit, jeden logický celek.** Oprava nad rámec úkolu jde do vlastního commitu. Commit nesmí
   rozbít `just check`.
 - **Commituj jen explicitní cesty** (`git commit -- <cesty>` nebo `git add <cesty>`), nikdy `git add -A` ani
