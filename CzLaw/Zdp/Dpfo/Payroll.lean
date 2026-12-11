@@ -19,6 +19,8 @@ def grossAdvance (p : Params) (wage : Int) : Int :=
   DanovyRad.Rounding.roundUpFromHalere (rateBasic * min base threshold + rateHigh * pos (base - threshold))
 
 structure Payslip where
+  /-- Zaloha pred slevami podle § 38h odst. 1 az 3. -/
+  gross : Int
   advance : Int
   bonus : Int
   deriving Repr
@@ -27,11 +29,11 @@ structure Payslip where
 -- MODEL: [payroll.payer] jeden platce a bezna mzda. Udaje personal potvrzuji narok pro dany mesic.
 def payslip (p : Params) (wage : Int) (signed : Bool) (personal : Personal) : Payslip :=
   let gross := grossAdvance p wage
-  if !signed then ⟨gross, 0⟩ else
+  if !signed then ⟨gross, gross, 0⟩ else
     let after := pos (gross - (credits35ba personal - spouseCredit personal) / 12)
     let benefit := childBenefit personal / 12
     let raw := pos (benefit - after)
-    ⟨pos (after - benefit), if p.minimumWage / 2 ≤ wage ∧ monthlyBonusMinimum ≤ raw then raw else 0⟩
+    ⟨gross, pos (after - benefit), if p.minimumWage / 2 ≤ wage ∧ monthlyBonusMinimum ≤ raw then raw else 0⟩
 
 attribute [law_rule] monthlyRoundingUnit monthlyRateMultiple monthlyBonusMinimum grossAdvance payslip
 

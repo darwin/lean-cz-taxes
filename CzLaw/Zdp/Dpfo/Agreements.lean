@@ -62,7 +62,7 @@ def AgreementMonth.withheld (a : AgreementMonth) (p : Params := p2026) : Int :=
 
 /-- § 38h a § 35d: DPP podrobena zalohove dani. -/
 def AgreementMonth.slip (a : AgreementMonth) (p : Params := p2026) : Payslip :=
-  if a.finalWithholding p then ⟨0, 0⟩ else payslip p a.earnings.sum a.signed a.personal
+  if a.finalWithholding p then ⟨0, 0, 0⟩ else payslip p a.earnings.sum a.signed a.personal
 
 /-- § 38h odst. 1: pri soubehu s beznou mzdou u tehoz platce se do mesicniho zakladu
 prictou jen odmeny podlehajici zaloze. Naroky z prohlaseni se pouziji jednou. -/

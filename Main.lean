@@ -900,6 +900,7 @@ def advanceCells (r : Assessment) : List String :=
   | none => ["-", "-", "-"]
 
 def balanceLabels : List String := ["doplatek/preplatek DPFO (r. 91)", "podat priznani § 38g"]
+def spouseLabels : List String := ["sleva na manzela § 35bb"]
 def separateLabels : List String := ["samostatny zaklad § 16a", "dan ze samostatneho zakladu § 16a"]
 def transitionLabels : List String := ["uprava zakladu § 23/8"]
 def propertyLabels (count : Nat) : List String :=
@@ -908,13 +909,14 @@ def propertyLabels (count : Nat) : List String :=
 def creditLabels : List String :=
   ["zapocet § 38f: obecny zaklad", "zapocet § 38f: samostatny zaklad", "zapocet § 38f: nezapocteno"]
 def lossLabels (year : Nat) : List String := [s!"ztrata {year}: uplatneno", s!"ztrata {year}: pro dalsi rok"]
-def wageLabels (month : Nat) : List String := [s!"mzda {month}: zaloha po slevach", s!"mzda {month}: bonus na dite",
+def wageLabels (month : Nat) : List String := [s!"mzda {month}: zaloha pred slevami", s!"mzda {month}: zaloha po slevach", s!"mzda {month}: bonus na dite",
   s!"mzda {month}: socialni zamestnance", s!"mzda {month}: zdravotni zamestnance", s!"mzda {month}: cista mzda",
   s!"mzda {month}: naklad zamestnavatele"]
 def agreementLabels (payer month : Nat) : List String :=
   ["ucast", "druh dane", "srazka", "zaloha", "bonus"].map fun label => s!"DPP {payer}/{month}: {label}"
 def wageTotalLabels : List String := ["mzdy: uhrn zaloh", "mzdy: uhrn bonusu", "mzdy: socialni zamestnance",
-  "mzdy: zdravotni zamestnance", "mzdy: uhrn cistych mezd", "mzdy: pojistne zamestnavatele", "mzdy: naklad zamestnavatele"]
+  "mzdy: zdravotni zamestnance", "mzdy: uhrn cistych mezd", "mzdy: socialni zamestnavatele", "mzdy: zdravotni zamestnavatele",
+  "mzdy: pojistne zamestnavatele", "mzdy: naklad zamestnavatele"]
 /-- Dvanact zaloh, jejich soucet a vyrovnani se zaplacenymi zalohami pro zdravotni nebo duchodove pojistne. -/
 def scheduleLabels (premium : String) : List String :=
   (List.range' 1 12).map (fun m => s!"{premium}: zaloha {m}") ++
@@ -931,7 +933,7 @@ def paidCashLabels : List String := ["penezni tok pri radne uhrade stejneho pasm
 /-- Vsechny radky, ktere tabulka umi zobrazit, s jednim zastupcem za mesic, platce, rok ztraty a nemovitost.
 Slouzi prehledu, ktere radky porovnava aspon jeden vnejsi pripad. -/
 def allRowLabels (p : Params) : List String :=
-  rows.map Prod.fst ++ balanceLabels ++ separateLabels ++ advanceLabels ++ transitionLabels ++ propertyLabels 1
+  rows.map Prod.fst ++ balanceLabels ++ spouseLabels ++ separateLabels ++ advanceLabels ++ transitionLabels ++ propertyLabels 1
     ++ creditLabels ++ lossLabels p.year ++ wageLabels 1 ++ agreementLabels 1 1 ++ wageTotalLabels
     ++ healthMonthsLabel :: healthRows.map Prod.fst ++ scheduleLabels "zdravotni" ++ (pensionRows true).map Prod.fst
     ++ discountLabels ++ startLabels ++ choiceLabels ++ scheduleLabels "duchodove" ++ obzpLabels
@@ -950,6 +952,7 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
   let agreementRows := groups.flatMap fun (payer, month) => agreementLabels payer month
   let showObzp := vs.any (·.variant.obzp.isSome)
   let showSeparate := vs.any (·.variant.separateIncome > 0)
+  let showSpouse := vs.any (·.variant.taxpayer.personal.spouseWithToddler)
   let showAdvances := vs.any fun r => r.advances.any (!·.2.isEmpty)
   let showTransition := vs.any (·.variant.taxpayer.selfEmployed.transition.isSome)
   let showCredit := vs.any (·.credit.isSome)
@@ -973,7 +976,8 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
     return flow.receipts - flow.payments - cost - (r.variant.obzp.getD []).sum
   let showPaidCash := vs.any fun r => (paidCash r).isSome
   let shown (condition : Bool) (labels : List String) : List String := if condition then labels else []
-  let labels := ["Varianta"] ++ rows.map Prod.fst ++ balanceLabels ++ shown showSeparate separateLabels
+  let labels := ["Varianta"] ++ rows.map Prod.fst ++ balanceLabels ++ shown showSpouse spouseLabels
+    ++ shown showSeparate separateLabels
     ++ shown showAdvances advanceLabels ++ shown showTransition transitionLabels
     ++ shown (propertyCount > 0) (propertyLabels propertyCount) ++ shown showCredit creditLabels
     ++ lossRows ++ wageRows ++ agreementRows ++ shown (!months.isEmpty) wageTotalLabels
@@ -1051,9 +1055,9 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
       if v.agreements.any fun g => !(g.finalWithholding p) && v.wages.any (fun w => w.month == i.month && w.samePayer g.payer g.month)
       then none else some (i.gross - i.employee - s.advance + s.bonus)
     let wageCells := months.flatMap fun m => match slips.lookup m, v.insurance.find? (·.month == m) with
-      | some s, some i => [fmt s.advance, fmt s.bonus, fmt i.employeeSocial, fmt i.employeeHealth,
+      | some s, some i => [fmt s.gross, fmt s.advance, fmt s.bonus, fmt i.employeeSocial, fmt i.employeeHealth,
           ((netWage i).map fmt).getD "-", fmt i.cost]
-      | _, _ => List.replicate 6 "-"
+      | _, _ => List.replicate 7 "-"
     let agreementCells := groups.flatMap fun (payer, month) =>
       match v.agreements.find? (fun g => g.payer == payer && g.month == month) with
       | none => List.replicate 5 "-"
@@ -1062,12 +1066,15 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
         [if g.insured p then "ano" else "ne",
           if !g.finalWithholding p then "zaloha" else if p.period.from2027 then "samostatna zaloha" else "srazka", fmt (g.withheld p)]
           ++ (if joint then ["ve mzde", "ve mzde"] else [fmt (g.slip p).advance, fmt (g.slip p).bonus])
-    let wageTotals := if months.isEmpty then [] else if v.wages.isEmpty then List.replicate 7 "-"
+    let wageTotals := if months.isEmpty then [] else if v.wages.isEmpty then List.replicate 9 "-"
       else [fmt (slips.map (·.2.advance)).sum, fmt (slips.map (·.2.bonus)).sum,
         fmt (v.insurance.map (·.employeeSocial)).sum, fmt (v.insurance.map (·.employeeHealth)).sum,
         ((v.insurance.mapM netWage).map fun nets => fmt nets.sum).getD "-",
+        fmt (v.insurance.map (·.companySocial)).sum, fmt (v.insurance.map (·.companyHealth)).sum,
         fmt (v.insurance.map (·.company)).sum, fmt (v.insurance.map (·.cost)).sum]
-    let cells := [s!"{i + 1}. {v.name}"] ++ values ++ [(r.taxBalance.map fmt).getD "-", filingLabel p r] ++ (if showSeparate then
+    let cells := [s!"{i + 1}. {v.name}"] ++ values ++ [(r.taxBalance.map fmt).getD "-", filingLabel p r]
+      ++ (if showSpouse then [if r.tax.isSome then fmt (spouseCredit v.taxpayer.personal) else "-"] else [])
+      ++ (if showSeparate then
       (if r.tax.isSome then [fmt v.separateIncome, fmt (separateTax v.separateIncome)] else ["-", "-"]) else []) ++ (if showAdvances then advanceCells r else [])
       ++ (if showTransition then [if r.tax.isSome && v.taxpayer.selfEmployed.transition.isSome
         then fmt v.taxpayer.selfEmployed.transitionAdjustment else "-"] else [])

@@ -1215,6 +1215,9 @@ class CommandLineTests(unittest.TestCase):
             "socialni zamestnance", "zdravotni zamestnance", "uhrn cistych mezd", "pojistne zamestnavatele",
             "naklad zamestnavatele")],
             [["42 600", "-"], ["27 000", "-"], ["471 240", "-"], ["202 800", "-"], ["802 800", "-"]])
+        self.assertEqual([rows[label][0] for label in ("mzdy: socialni zamestnavatele", "mzdy: zdravotni zamestnavatele",
+                                                       "mzda 1: zaloha pred slevami", "mzda 1: zaloha po slevach")],
+                         ["148 800", "54 000", "7 500", "4 930"])
         self.assertEqual(rows["rocni dan minus narok na bonus"], ["59 160", "59 160"])
         # Rocni udaj `zamestnani` mesice nezna, pojistne zamestnance proto nevycisli.
         self.assertEqual(rows["penezni tok po DPFO a pojistnem"], ["471 240", "-"])
@@ -1658,6 +1661,7 @@ class CommandLineTests(unittest.TestCase):
         rows = self.table(family(8), family(7))
         self.assertEqual(rows["narok na zvyhodneni § 35c"], ["7 602", "7 602"])
         self.assertEqual(rows["narok na slevy § 35ba"], ["41 190", "43 260"])
+        self.assertEqual(rows["sleva na manzela § 35bb"], ["10 350", "12 420"])
 
     def test_filing_duty(self):
         wage = {"zamestnani": 600000}
