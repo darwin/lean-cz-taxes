@@ -778,8 +778,10 @@ def Variant.assess (v : Variant) (p : Params) : Except String Assessment := do
     -- MODEL: [failed-default.main] bez udaju pro prehled predpokladame hlavni cinnost v mesicich rezimu a zadne vyloucene mesice.
     let (year, pension) ← assessPension (v.premiums.pension.getD (.single .main { worked := f.months }))
     let r := CzLaw.Zdp.PausalniRezim.settleAfterFlat p taxInput pension (f.paid.map fun a => { a with otherTax := a.otherTax + credit }) v.separateIncome surcharge
+    let liability := if f.surcharge then CzLaw.Zdp.PausalniRezim.liabilityWithSurcharge p taxInput surcharge
+      else lastKnownLiability p taxInput
     return {
-      advances := some (lastKnownLiability p taxInput, nextAdvances p taxInput)
+      advances := some (liability, incomeTaxAdvances liability (advanceShare taxInput))
       variant := v, flat := some flat, agreementTax, tax := some r.tax, pension := some (year, r.pension)
       health := some (CzLaw.ZdravotniPojistne.Osvc.minimumMultiple, r.health), balances := r.balances, taxBalance := r.balances.map (·.tax) }
   if v.premiums.retirementMonths.isSome && v.premiums.pension.isNone then
@@ -1283,6 +1285,7 @@ def Assessment.groups (r : Assessment) (p : Params) : List String := Id.run do
     ("agreements-withholding", !v.agreements.isEmpty && !p.period.from2027),
     ("filing-until-2026", !p.period.from2027), ("filing-from-2027", p.period.from2027),
     ("flat-surcharge", v.flat.any (·.surcharge)),
+    ("surcharged-advances", v.flat.any (·.surcharge) && r.advances.isSome),
     ("joint-wage", v.agreements.any fun g => v.wages.any fun w => w.samePayer g.payer g.month),
     ("payroll", !v.wages.isEmpty || v.agreements.any fun g => !(g.finalWithholding p)),
     ("ordinary-flow", ordinary && v.flow.isSome), ("flat-flow", successful && v.flow.isSome),

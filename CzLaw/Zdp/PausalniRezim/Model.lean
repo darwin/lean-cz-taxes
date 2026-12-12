@@ -1,3 +1,4 @@
+import CzLaw.Zdp.Dpfo.Advances
 import CzLaw.ZdravotniPojistne.Osvc.Model
 import CzLaw.SocialniPojistne.Osvc.Model
 
@@ -148,6 +149,12 @@ def withSurcharge (r : Dpfo.Result) (surcharge : Int) : Dpfo.Result :=
   { r with annualBonus := bonus, taxComputed := r.taxComputed + rest, taxDue := r.taxDue + rest,
            annualNet := r.taxDue + rest - bonus }
 
+/-- § 38a odst. 1 a § 16ab odst. 4 az 6: po nesplneni § 7a se prirazka uplatni i pri vypoctu zaloh. -/
+-- MODEL: [surcharged-advances.liability] § 38a prirazku nevylucuje. Po vylouceni § 10 a samostatneho zakladu
+-- nejdriv snizi bonus a jen zbytkem zvysi posledni znamou dan. Formular za rok 2027 zatim neni overeny.
+def liabilityWithSurcharge (p : Params) (t : Taxpayer) (surcharge : Int) : Int :=
+  (withSurcharge (Dpfo.taxForAdvances p t) surcharge).taxComputed
+
 /-- § 38la odst. 3 a § 38lj odst. 1: dan rovna pausalni dani a pausalni pojistne na duchodove
 a zdravotni pojisteni za rok. Vsechna tri se povazuji za vymerena uplynutim lhuty pro podani
 danoveho priznani. -/
@@ -293,7 +300,7 @@ attribute [law_rule]
   thirdBandLimit qualifyingSharePct otherIncomeLimit firstBandTaxAdvance secondBandTaxAdvance
   thirdBandTaxAdvance taxAdvance activityForBands mostly incomeLimit withinBand
   admissibleBands onlyMinorOtherIncome incomeBand failedConditions flatTaxBand flatTax annualAmount flatAdvance advancesTotal
-  surchargeIncomeLimit surchargeAmount surchargeTotal withSurcharge
+  surchargeIncomeLimit surchargeAmount surchargeTotal withSurcharge liabilityWithSurcharge
   settlement PaidAdvances.balances settleAfterFlat ordinaryAfterFlat
 
 end CzLaw.Zdp.PausalniRezim

@@ -2397,6 +2397,23 @@ class CommandLineTests(unittest.TestCase):
                              dict(flat(2100000, pasmo=1), pojistne=insurance))["varianty"]
         self.assertEqual(failed["radky"]["podat priznani § 38g"], "ano (nesplneni § 7a)")
         self.assertEqual(failed["castky"]["danPoBonusu"] - plain["castky"]["danPoBonusu"], 16800)
+        # Po nesplneni § 7a zvysuje prirazka i posledni znamou dan, az po odecteni bonusu.
+        case = dict(flat(800000, pasmo=1, prirazka=True), kapital={"ostatni": 50001})
+        common = dict(case, pausalniRezim={"pasmo": 1})
+        children = dict(case, osobni={"deti": [False, False]})
+        paid, zero, bonus, full, excluded = data(case, common, children,
+            dict(case, osobni={"deti": [False] * 3}), dict(case, ostatni={"prilezitostne": 70000}))["varianty"]
+        self.assertEqual((paid["castky"]["danPoBonusu"], paid["platby"]["posledniZnamaDan"]), (41460, 41460))
+        self.assertEqual(paid["platby"]["zalohyDalsiObdobi"], [{"mesic": m, "castka": 16600} for m in (6, 12)])
+        self.assertEqual((zero["platby"]["posledniZnamaDan"], zero["platby"]["zalohyDalsiObdobi"]), (24660, []))
+        self.assertEqual((bonus["castky"]["danPoBonusu"], bonus["platby"]["posledniZnamaDan"]), (3936, 3936))
+        self.assertEqual(full["platby"]["posledniZnamaDan"], 0)
+        self.assertEqual(excluded["platby"]["posledniZnamaDan"], 41460)
+        self.assertIsNone(surcharged["platby"]["posledniZnamaDan"])
+        self.assertIsNone(surcharged["platby"]["zalohyDalsiObdobi"])
+        receipt = data(case, command="--json")["varianty"][0]
+        self.assertIn("CzLaw.Zdp.PausalniRezim.liabilityWithSurcharge", receipt["deklarace"])
+        self.assertIn("surcharged-advances.liability", receipt["vyklady"])
         for regime, year, message in (({"pasmo": 1, "prirazka": True}, 2026, "prirazka je dostupna od roku 2027"),
                                       ({"pasmo": 2, "prirazka": True}, 2027, "prirazka vyzaduje prvni pasmo")):
             self.assert_error(self.calculate({"rok": year, "varianty": [flat(900000, **regime)]}), 1, message)

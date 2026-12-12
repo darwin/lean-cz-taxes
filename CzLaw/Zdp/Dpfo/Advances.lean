@@ -34,8 +34,12 @@ ze samostatneho zakladu podle § 16a. -/
 -- Cisty model vychazi z dane pred zapoctem. Vychozi vystup podle EPO za rok 2025 pouzije dan po zapoctu
 -- u zahranicniho kapitalu bez zdanitelnych prijmu § 10 a bez samostatneho zakladu.
 -- Predpokladame radne priznani za cele zdanovaci obdobi, ktere je poslednim znamym.
+def taxForAdvances (p : Params) (t : Taxpayer) : Result :=
+  compute p { t with other := {} }
+
+/-- § 38a odst. 1: bez prirazky zustane po prepoctu dan pred posouzenim § 38b. -/
 def lastKnownLiability (p : Params) (t : Taxpayer) : Int :=
-  (compute p { t with other := {} }).taxComputed
+  (taxForAdvances p t).taxComputed
 
 /-- § 38a odst. 5: cast zaloh podle podilu dilciho zakladu ze zavisle cinnosti na zakladu dane. -/
 -- MODEL: [advances.employment] ze vsech prijmu § 6 ve vstupu mel platce povinnost srazit zalohy (§ 38h).
@@ -71,7 +75,7 @@ theorem advances_example :
     incomeTaxAdvances 59160 (1 / 2) = [⟨6, 11900⟩, ⟨12, 11900⟩] := by decide +kernel
 
 attribute [law_rule] advanceExemptLimit advanceQuarterlyLimit advanceHalfYearPct advanceWaiverSharePct
-  advanceHalfSharePct Advance lastKnownLiability advanceShare incomeTaxAdvances nextAdvances
+  advanceHalfSharePct Advance taxForAdvances lastKnownLiability advanceShare incomeTaxAdvances nextAdvances
 
 /-- § 38a odst. 3 a 4 ZDP a § 33 odst. 4 danoveho radu: zaloha je splatna do 15. dne uvedeneho mesice. -/
 def advanceDueDay (year : Int) (month : Nat) : DanovyRad.Deadlines.Deadline :=

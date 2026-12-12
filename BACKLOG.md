@@ -4,7 +4,6 @@ V oddílu **Připraveno** jsou úkoly seřazené od nejvyšší priority. U kaž
 
 ## Připraveno
 
-1. [Ověření přirážky podle § 16ab v poslední známé daňové povinnosti](backlog/backlog_prirazka_v_posledni_dani.md)
 1. [Přehled ČSSZ za rok 2025: změna činnosti, souběh, sleva a zálohy](backlog/backlog_cssz_prehled_kombinace.md)
 1. [Přehled OSVČ pro zdravotní pojišťovnu za rok 2025](backlog/backlog_zdravotni_prehled_formular.md)
 1. [Srovnání s otevřenými kalkulačkami OSVČ a mezd](backlog/backlog_nezavisle_kalkulacky.md)
@@ -15,6 +14,7 @@ V oddílu **Připraveno** jsou úkoly seřazené od nejvyšší priority. U kaž
 
 ## Sledovat
 
+- [Přirážka a zálohy v přiznání za rok 2027](backlog/backlog_epo_prirazka_2027.md) — čeká na zpřístupnění přiznání za rok 2027 v EPO.
 - [Řádky elektronických formulářů přímo za rok 2026](backlog/backlog_formulare_2026.md) — každý formulář ověřit, jakmile ho EPO nebo ČSSZ zpřístupní pro rok 2026.
 - [Srovnání s OECD za rok příjmů 2026](backlog/backlog_oecd_rok_2026.md) — čeká na vydání *Taxing Wages 2027*.
 - [Termíny roku 2027 podle daňového kalendáře Finanční správy](backlog/backlog_kalendar_fs_2027.md) — čeká, až Finanční správa kalendář na rok 2027 naplní.
