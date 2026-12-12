@@ -19,6 +19,12 @@ def event(deadline, kind, recipient, amount=None, note=None):
               "ustanoveni": deadline["ustanoveni"], "deklarace": deadline["deklarace"]}
     if deadline["posun"]:
         result["puvodniDen"] = deadline["puvodni"]
+    if "podaniPrehledu" in deadline:
+        actual, effective = deadline["podaniPrehledu"], deadline["rozhodnePodani"]
+        result.update(podaniPrehledu=actual, rozhodnePodani=effective)
+        if actual != effective:
+            message = f"Po nesplnění § 7a se přehled z {actual} považuje za podaný {effective}."
+            note = f"{message} {note}" if note else message
     if note:
         result["poznamka"] = note
     return result
@@ -26,13 +32,17 @@ def event(deadline, kind, recipient, amount=None, note=None):
 
 def calendar(year, variant, assessed, filing_months, filed):
     """Platby a podani jedne varianty: zalohy behem roku, priznani, prehledy a doplatky po jeho skonceni."""
-    query = {"rok": year, "lhutaPriznani": filing_months}
-    query.update({key: day for key, day in filed.items() if day})
-    dates = run_model(query, "terminy")
     amounts, payments, rows = assessed["castky"], assessed["platby"], assessed["radky"]
     events, notes = [], []
     flat_tax = rows.get("pausalni: dan rovna pausalni § 7a/1") == "ano"
     in_regime = "pausalniRezim" in variant
+    duty = rows.get("podat priznani § 38g", "chybi výsledek § 38g")
+    no_return = duty.startswith("ne (")
+    query = {"rok": year, "lhutaPriznani": filing_months,
+             "bezPriznani": no_return and not flat_tax, "nesplneniPausalu": in_regime and not flat_tax}
+    if not flat_tax:
+        query.update({key: day for key, day in filed.items() if day})
+    dates = run_model(query, "terminy")
 
     if in_regime:
         monthly, months = whole(rows.get("pausalni: mesicni zaloha § 38lk")), whole(rows.get("pausalni: mesicu v rezimu § 7a/6"))
@@ -49,10 +59,9 @@ def calendar(year, variant, assessed, filing_months, filed):
         elif not in_regime and amounts.get("duchodove" if key == "duchodoveZalohy" else "zdravotni") is not None:
             notes.append(f"Zálohy nejsou rozepsány, chybí pojistne.{key}.")
 
-    duty = rows.get("podat priznani § 38g", "ne (")
-    if duty.startswith("chybi"):
+    if not flat_tax and duty.startswith("chybi"):
         notes.append(f"Povinnost podat přiznání model neurčil ({duty}), kalendář s přiznáním počítá.")
-    if not duty.startswith("ne ("):
+    if not flat_tax and not no_return:
         events.append(event(dates["priznani"], "daňové přiznání", TAX))
         balance = payments.get("doplatekDane")
         if balance is None:

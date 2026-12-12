@@ -1679,15 +1679,19 @@ def deadlineJson (d : CzLaw.DanovyRad.Deadlines.Deadline) (rule : Name) (law : S
 a doplatky po jeho skonceni a zalohy na dan v dalsim zalohovem obdobi. -/
 -- MODEL: [calendar.law] lhuty po skonceni roku pocitame podle zneni ucinneho v obdobi modelu.
 def deadlinesCommand (data : Json) : Except String String := do
-  let root ← inputObj "$" data ["rok", "lhutaPriznani", "podaniPrehleduDuchodove", "podaniPrehleduZdravotni"]
+  let root ← inputObj "$" data ["rok", "lhutaPriznani", "bezPriznani", "nesplneniPausalu",
+    "podaniPrehleduDuchodove", "podaniPrehleduZdravotni"]
   let year := (← requiredAmount root "rok").toNat
   if (Params.ofYear? year).isNone then throw s!"nepodporovane obdobi {year} pro lhuty"
   let months := ((← optionalAmount root "lhutaPriznani").getD 3).toNat
   if !([3, 4, 6].contains months) then throw "$.lhutaPriznani musi byt 3, 4 nebo 6 mesicu"
   let y : Int := year
   let filing := CzLaw.DanovyRad.Deadlines.filingDeadline y months
-  let pensionReport := CzLaw.SocialniPojistne.Osvc.reportDeadline filing.last
-  let healthReport := CzLaw.ZdravotniPojistne.Osvc.reportDeadline filing.last
+  let noReturn ← flag root "bezPriznani"
+  let failedFlat ← flag root "nesplneniPausalu"
+  if noReturn && failedFlat then throw "nesplneniPausalu vyzaduje priznani"
+  let pensionReport := CzLaw.SocialniPojistne.Osvc.reportDeadline filing.last noReturn
+  let healthReport := CzLaw.ZdravotniPojistne.Osvc.reportDeadline filing.last noReturn
   let filed (key : String) (deadline : CzLaw.DanovyRad.Deadlines.Deadline) : Except String Std.Time.PlainDate := do
     if (root.fields.get? key).isNone then return deadline.last
     let day ← requiredDate root key
@@ -1696,6 +1700,9 @@ def deadlinesCommand (data : Json) : Except String String := do
     return day
   let pensionFiled ← filed "podaniPrehleduDuchodove" pensionReport
   let healthFiled ← filed "podaniPrehleduZdravotni" healthReport
+  let flatDeadline (d : CzLaw.DanovyRad.Deadlines.Deadline) := if failedFlat then some d.last else none
+  let dates (day : Std.Time.PlainDate) (d : CzLaw.DanovyRad.Deadlines.Deadline) :=
+    [("podaniPrehledu", toJson (toString day)), ("rozhodnePodani", toJson (toString ((flatDeadline d).getD day)))]
   let monthly (rule : Name) (law : String) (due : Nat → CzLaw.DanovyRad.Deadlines.Deadline) : Json :=
     toJson ((List.range 12).map fun i => deadlineJson (due (i + 1)) rule law [("mesic", toJson (i + 1))])
   let filingLaw := "§ 136 odst. 1 a 2 daňového řádu"
@@ -1711,17 +1718,21 @@ def deadlinesCommand (data : Json) : Except String String := do
       (CzLaw.SocialniPojistne.Osvc.advanceDueDay y)),
     ("zdravotniZalohy", monthly ``CzLaw.ZdravotniPojistne.Osvc.advanceDueDay "§ 7 odst. 2 zákona č. 592/1992 Sb."
       (CzLaw.ZdravotniPojistne.Osvc.advanceDueDay y)),
-    ("priznani", deadlineJson filing ``CzLaw.DanovyRad.Deadlines.filingDeadline filingLaw),
-    ("doplatekDane", deadlineJson (CzLaw.DanovyRad.Deadlines.taxDueDay y months) ``CzLaw.DanovyRad.Deadlines.taxDueDay
+    ("priznani", if noReturn then .null else deadlineJson filing ``CzLaw.DanovyRad.Deadlines.filingDeadline filingLaw),
+    ("doplatekDane", if noReturn then .null else deadlineJson (CzLaw.DanovyRad.Deadlines.taxDueDay y months) ``CzLaw.DanovyRad.Deadlines.taxDueDay
       "§ 135 odst. 3 daňového řádu"),
     ("prehledDuchodove", deadlineJson pensionReport ``CzLaw.SocialniPojistne.Osvc.reportDeadline
-      "§ 15 odst. 1 zákona č. 589/1992 Sb."),
+      (if noReturn then "§ 23a zákona č. 589/1992 Sb." else "§ 15 odst. 1 zákona č. 589/1992 Sb.")),
     ("prehledZdravotni", deadlineJson healthReport ``CzLaw.ZdravotniPojistne.Osvc.reportDeadline
       "§ 24 odst. 2 zákona č. 592/1992 Sb."),
-    ("doplatekDuchodove", deadlineJson (CzLaw.SocialniPojistne.Osvc.balanceDueDay pensionFiled)
-      ``CzLaw.SocialniPojistne.Osvc.balanceDueDay "§ 14a odst. 3 zákona č. 589/1992 Sb." [("podaniPrehledu", toJson (toString pensionFiled))]),
-    ("doplatekZdravotni", deadlineJson (CzLaw.ZdravotniPojistne.Osvc.balanceDueDay healthFiled)
-      ``CzLaw.ZdravotniPojistne.Osvc.balanceDueDay "§ 8 odst. 5 zákona č. 592/1992 Sb." [("podaniPrehledu", toJson (toString healthFiled))]),
+    ("doplatekDuchodove", deadlineJson (CzLaw.SocialniPojistne.Osvc.balanceDueDay pensionFiled (flatDeadline pensionReport))
+      ``CzLaw.SocialniPojistne.Osvc.balanceDueDay
+      (if failedFlat then "§ 14a odst. 3 a § 15 odst. 1 zákona č. 589/1992 Sb." else "§ 14a odst. 3 zákona č. 589/1992 Sb.")
+      (dates pensionFiled pensionReport)),
+    ("doplatekZdravotni", deadlineJson (CzLaw.ZdravotniPojistne.Osvc.balanceDueDay healthFiled (flatDeadline healthReport))
+      ``CzLaw.ZdravotniPojistne.Osvc.balanceDueDay
+      (if failedFlat then "§ 8 odst. 5 a § 24 odst. 2 zákona č. 592/1992 Sb." else "§ 8 odst. 5 zákona č. 592/1992 Sb.")
+      (dates healthFiled healthReport)),
     -- § 38a odst. 3 a 4: zalohy dalsiho zalohoveho obdobi. Breznova zaloha ctvrtletniho platce pripada az na rok po nem.
     ("zalohyDane", toJson ([3, 6, 9, 12].map fun m =>
       deadlineJson (advanceDueDay (if m == 3 then y + 2 else y + 1) m) ``advanceDueDay "§ 38a odst. 3 a 4" [("mesic", toJson m)]))

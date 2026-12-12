@@ -59,12 +59,15 @@ def advanceDueDay (year : Int) (month : Nat) : DanovyRad.Deadlines.Deadline :=
   .of (DanovyRad.Deadlines.monthDay year month 31)
 
 /-- § 15 odst. 1 a § 23 odst. 2 a 3: prehled se podava do jednoho mesice ode dne uplynuti lhuty pro podani priznani. -/
-def reportDeadline (filing : Std.Time.PlainDate) : DanovyRad.Deadlines.Deadline :=
-  .of (filing.addMonthsClip 1)
+-- § 23a: bez povinnosti podat priznani plati pevny termin nasledujiciho roku.
+def reportDeadline (filing : Std.Time.PlainDate) (noReturn : Bool := false) : DanovyRad.Deadlines.Deadline :=
+  .of (if noReturn then DanovyRad.Deadlines.monthDay filing.year.toInt 7 31 else filing.addMonthsClip 1)
 
 /-- § 14a odst. 3 a § 23 odst. 1 a 3: doplatek je splatny do osmi dnu po dni, kdy byl nebo mel byt podan prehled. -/
-def balanceDueDay (report : Std.Time.PlainDate) : DanovyRad.Deadlines.Deadline :=
-  .of (report.addDays 8)
+-- § 15 odst. 1: po neuspesnem pausalnim rezimu se i drivejsi podani pocita k poslednimu dni lhuty.
+def balanceDueDay (report : Std.Time.PlainDate) (failedFlatDeadline : Option Std.Time.PlainDate := none) :
+    DanovyRad.Deadlines.Deadline :=
+  .of ((failedFlatDeadline.getD report).addDays 8)
 
 /-- Priznani za rok 2026 podane elektronicky ma lhutu do 3. kvetna 2027, prehled do 3. cervna 2027 a doplatek
 po podani prehledu v posledni den lhuty do 11. cervna 2027. Zaloha za rijen 2026 je splatna az v pondeli

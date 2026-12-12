@@ -774,6 +774,39 @@ class CommandLineTests(unittest.TestCase):
             self.input.write_text(json.dumps({"roky": entries}), encoding="utf-8")
             self.assert_error(invoke(sys.executable, ROOT / "tools" / "years.py", self.input), 1, message)
 
+    def test_payment_calendar_report_exceptions(self):
+        def plan(year, variant, *args):
+            self.input.write_text(json.dumps({"rok": year, "varianty": [variant]}))
+            return json.loads(self.tool("payment_calendar.py", self.input, "--json", *args))
+
+        small = {"osvc": {"zivnost": 40000}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}}
+        for term in ("3", "4", "6"):
+            events = plan(2025, small, "--lhuta", term)["udalosti"]
+            self.assertEqual([e["den"] for e in events], ["2026-04-08", "2026-04-16", "2026-07-31", "2026-08-10"])
+            self.assertIn("§ 23a", events[2]["ustanoveni"])
+            self.assertEqual(events[3]["puvodniDen"], "2026-08-08")
+        early = plan(2025, small, "--podani-prehledu-duchodove", "2026-07-01", "--podani-prehledu-zdravotni", "2026-04-01")
+        self.assertEqual([e["den"] for e in early["udalosti"] if "rozhodnePodani" in e], ["2026-04-09", "2026-07-09"])
+        unknown = plan(2025, dict(small, osvc={'zivnost': 10000}, zamestnani=600000))
+        self.assertTrue(any("neurčil" in note for note in unknown["poznamky"]))
+        self.assertIn("daňové přiznání", [e["udalost"] for e in unknown["udalosti"]])
+
+        args = ["--lhuta", "4", "--podani-prehledu-duchodove", "2027-05-10", "--podani-prehledu-zdravotni", "2027-05-10"]
+        regular = plan(2026, dict(small, osvc={"zivnost": 1500001}), *args)
+        self.assertEqual([e["den"] for e in regular["udalosti"] if "rozhodnePodani" in e], ["2027-05-18"] * 2)
+        for months in (6, 12):
+            failed = {"osvc": {"zivnost": 1500001}, "pausalniRezim": {"pasmo": 1, "mesicu": months,
+                      "zaplaceneZalohy": {"dan": 1200, "duchodove": 0, "zdravotni": 0}}}
+            for dates in (args, args[:4], args[:2] + args[4:], args[:2]):
+                result = plan(2026, failed, *dates)
+                dues = [e for e in result["udalosti"] if "rozhodnePodani" in e]
+                self.assertEqual([e["den"] for e in dues], ["2027-06-11"] * 2)
+                self.assertTrue(all(e["rozhodnePodani"] == "2027-06-03" for e in dues))
+                self.assertEqual(sum(e["podaniPrehledu"] == "2027-05-10" for e in dues), dates.count("2027-05-10"))
+        self.assertIn("považuje za podaný 2027-06-03", self.tool("payment_calendar.py", self.input, *args))
+        successful = plan(2026, {"osvc": {"zivnost": 900000}, "pausalniRezim": {"pasmo": 1}}, *args)
+        self.assertFalse(any("přehled" in e["udalost"] for e in successful["udalosti"]))
+
     def test_payment_calendar(self):
         """Platebni kalendar: dny splatnosti s posunem na pracovni den a soucet plateb rovny rocnim castkam."""
         trade = {"nazev": "zivnost", "osvc": {"zivnost": 1200000}, "platbyDane": {"srazeneZalohy": 0, "ostatniDanoveZalohy": 33000},

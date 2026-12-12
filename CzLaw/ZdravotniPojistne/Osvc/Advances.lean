@@ -43,12 +43,15 @@ def advanceDueDay (year : Int) (month : Nat) : DanovyRad.Deadlines.Deadline :=
   .of (DanovyRad.Deadlines.monthDay year (month + 1) 8)
 
 /-- § 24 odst. 2: prehled se predklada do jednoho mesice ode dne uplynuti lhuty pro podani priznani. -/
-def reportDeadline (filing : Std.Time.PlainDate) : DanovyRad.Deadlines.Deadline :=
-  .of (filing.addMonthsClip 1)
+-- § 24 odst. 2: bez povinnosti podat priznani plati pevny termin nasledujiciho roku.
+def reportDeadline (filing : Std.Time.PlainDate) (noReturn : Bool := false) : DanovyRad.Deadlines.Deadline :=
+  .of (if noReturn then DanovyRad.Deadlines.monthDay filing.year.toInt 4 8 else filing.addMonthsClip 1)
 
 /-- § 8 odst. 5: doplatek je splatny do 8 dnu po dni, kdy byl nebo mel byt podan prehled. -/
-def balanceDueDay (report : Std.Time.PlainDate) : DanovyRad.Deadlines.Deadline :=
-  .of (report.addDays 8)
+-- § 24 odst. 2: po neuspesnem pausalnim rezimu se i drivejsi podani pocita k poslednimu dni lhuty.
+def balanceDueDay (report : Std.Time.PlainDate) (failedFlatDeadline : Option Std.Time.PlainDate := none) :
+    DanovyRad.Deadlines.Deadline :=
+  .of ((failedFlatDeadline.getD report).addDays 8)
 
 /-- Zaloha za prosinec 2026 je splatna do 8. ledna 2027, zaloha za kveten 2026 az v pondeli 8. cervna 2026
 a zaloha za cervenec 2026 v pondeli 10. srpna 2026, protoze 8. srpen je sobota. -/
