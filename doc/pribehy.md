@@ -3,6 +3,10 @@
 Jde o syntetické příklady pro ověření zápisu a práce s agentem. Výsledky pocházejí z lokálního modelu.
 Vždy lze otevřít zdrojový dokument, přečíst si předpoklady a změnit jediný údaj.
 
+Příkazy spouštějte z kořene projektu po [sestavení](rychly-start.md#instalace).
+[Podnikání](#1-stejné-podnikání-tři-způsoby-výpočtu) · [Domácnost](#2-zaměstnání-děti-hypotéka-a-prodej-cenných-papírů) ·
+[Ztráta](#3-ztráta-z-vedlejší-činnosti-ve-třech-letech)
+
 ## 1. Stejné podnikání, tři způsoby výpočtu
 
 > **Uživatel** — Za rok 2026 mám ze živnosti 1,5 milionu. Mám počítat výdajový paušál, nebo skutečné výdaje?
@@ -16,6 +20,15 @@ Vždy lze otevřít zdrojový dokument, přečíst si předpoklady a změnit jed
 [Podnikání](../examples/scenare/osvc.md) zachová peněžní tok i ve variantě, ve které se výdaje určují procentem.
 Přechod na skutečné výdaje mění jediné pole. První pásmo je samostatná hypotéza.
 
+<!-- overit -->
+```bash
+./cz-tax diff examples/scenare/osvc.md
+./cz-tax run examples/scenare/osvc.md
+```
+
+V tabulce projděte nejprve roční daň a obě pojistná, potom čistý tok.
+Sloupec rozdílu níže porovnává, kolik zbude ze stejného půlmilionu před odvody.
+
 | Varianta | Odvody | Zbude | Rozdíl proti výdajovému paušálu |
 | --- | ---: | ---: | ---: |
 | Výdajový paušál | 196 020 Kč | 303 980 Kč | 0 Kč |
@@ -25,6 +38,9 @@ Přechod na skutečné výdaje mění jediné pole. První pásmo je samostatná
 **Další návštěva.** „Co když získám zakázku za 200 tisíc navíc a letos mi ji celou zaplatí?“
 Agent ověří dodatečné výdaje a zvolený základ. Přidá odvozenou variantu, upraví tržby i příjem peněz
 a původní varianty ponechá. Při změně údajů znovu prověří předpoklady případného paušálního režimu.
+
+[Přidejte tuto zakázku do kopie](rychly-start.md#2-uložte-vlastní-kopii).
+Se skutečnými výdaji bez dalších nákladů se čistý tok zvýší o 130 294 Kč.
 
 ## 2. Zaměstnání, děti, hypotéka a prodej cenných papírů
 
@@ -46,6 +62,27 @@ Model uvádí roční daň po bonusu 14 436 Kč a 21 936 Kč. Rozdíl 7 500 Kč 
 řádky osvobození a dílčího základu ostatních příjmů. Výši doplatku nelze z těchto údajů určit,
 protože chybí sražené zálohy. K zodpovězení otázky je uživatel nepotřebuje.
 
+<!-- overit -->
+```bash
+./cz-tax show examples/scenare/domacnost.md
+./cz-tax diff examples/scenare/domacnost.md
+./cz-tax run examples/scenare/domacnost.md
+```
+
+| Co sledujete | Prodej za 100 000 Kč | O korunu víc |
+| --- | ---: | ---: |
+| Osvobozené příjmy z cenných papírů | 100 000 Kč | 0 Kč |
+| Dílčí základ § 10 | 0 Kč | 50 001 Kč |
+| Daň po bonusu | 14 436 Kč | 21 936 Kč |
+
+**Další návštěva.** „Změní se daň, když prodám o korunu levněji?“ Následující příkaz
+porovná obě sousední ceny se 100 000 Kč. Při 99 999 Kč je změna daně 0 Kč.
+
+<!-- overit -->
+```bash
+python3 -B tools/sensitivity.py examples/scenare/domacnost.md --varianta 1 --pole ostatni.cpPrijmy
+```
+
 ## 3. Ztráta z vedlejší činnosti ve třech letech
 
 > **Uživatel** — V roce 2025 jsem při zaměstnání začal podnikat a skončil 80 tisíc ve ztrátě.
@@ -62,5 +99,23 @@ protože chybí sražené zálohy. K zodpovězení otázky je uživatel nepotře
 Roční daň po bonusu vyjde postupně 59 160 Kč, 59 160 Kč a 69 660 Kč. Pro měsíční rozpis záloh
 chybějí podklady k přehledům. Agent o tom ví z poznámek výpočtu.
 
+<!-- overit -->
+```bash
+./cz-tax years examples/scenare/roky.md
+./cz-tax show examples/scenare/roky.md --json
+```
+
+| Rok | Ztráta přenesená do roku | Daň po bonusu | Vypočtené odvody včetně pojistného OSVČ |
+| --- | ---: | ---: | ---: |
+| 2025 | žádná | 59 160 Kč | 59 160 Kč |
+| 2026 | 80 000 Kč | 59 160 Kč | 62 535 Kč |
+| 2027 | 30 000 Kč | 69 660 Kč | 76 410 Kč |
+
 **Změna otázky.** „A kolik by za rok 2027 vyšlo při stejných příjmech bez předchozích let?“
 Agent připraví samostatný rok bez přenosů. Původní řadu ponechá, aby bylo zřejmé, co se změnilo.
+
+Pro srovnání použijte [samostatný soubor](podklady.md#nový-rok-nebo-pokračování).
+Pokud byste změnili jen `rok 2027 z 2026` na `rok 2027` uvnitř řady a opsali stejné vstupy,
+ztráta se pořád přenese.
+
+[Co znamenají částky](vystup.md) · [Další výpočty](../skills/cz-taxes/references/vypocty.md)

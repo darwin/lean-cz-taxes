@@ -33,6 +33,28 @@ class ScenarioTests(unittest.TestCase):
         self.assertEqual(result.stdout if error else result.stderr, "")
         return result.stderr if error else result.stdout
 
+    def test_templates(self):
+        """Kazda sablona vyzada skutecne udaje a po jejich doplneni projde modelem."""
+        samples = {"zamestnani": 600000, "osvc.zivnost": 300000, "osvc.skutecneVydaje": 100000,
+                   "tok.prijato": 300000, "tok.zaplaceno": 100000, "osobni.deti": [False, False],
+                   "pojistne.zdravotniMinimumMesicu": 12, "pojistne.duchodoveHlavniMesicu": 12,
+                   "pojistne.duchodoveVedlejsiMesicu": 12, "odpocty.uroky": 48000,
+                   "odpocty.urokyMesicu": 12, "platbyDane.srazeneZalohy": 60000}
+        paths = sorted((ROOT / "examples/sablony").glob("*.md"))
+        self.assertGreaterEqual(len(paths), 4)
+        for path in paths:
+            with self.subTest(template=path.name):
+                lines = path.read_text(encoding="utf-8").splitlines()
+                issues = json.loads(self.cli("check", path, "--json", error=True))["chyby"]
+                self.assertEqual(len(issues), sum("= ?" in line for line in lines))
+                for issue in issues:
+                    self.assertEqual(issue["druh"], "chybi")
+                    i = issue["radek"] - 1
+                    lines[i] = lines[i].replace("?", json.dumps(samples[issue["pole"]]), 1)
+                filled = self.root / path.name
+                filled.write_text("\n".join(lines), encoding="utf-8")
+                self.assertTrue(json.loads(self.cli("check", filled, "--json"))["ok"])
+
     def test_published_variants(self):
         path = EXAMPLES / "varianty.md"
         data = json.loads(self.cli("compile", path))

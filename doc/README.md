@@ -10,6 +10,12 @@
 - [Reference vstupního JSON](vstup.md) popisuje jednotlivá pole, výchozí hodnoty a další nástroje.
 - [Hranice modelu](hranice-modelu.md) upřesňují, jaké údaje předpokládáme a které situace výpočet vynechává.
 
+## Každodenní práce
+
+- [Šablony a soukromé podklady](podklady.md) pro plán, skutečnost a další roky
+- [Slovníček a časté otázky](faq.md) včetně [řešení problémů](faq.md#řešení-problémů)
+- [Jak číst výsledky](vystup.md) od roční tabulky po doklad v JSON
+
 ## Jak ověřím výsledek
 
 - [Příběh 40 haléřů](halere.md) spojuje konkrétní vstup, korekci podle formuláře a důkaz v Leanu.

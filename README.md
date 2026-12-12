@@ -45,7 +45,8 @@ Druhé srovnání předpokládá, že živnostník už od ledna splňuje podmín
 
 ## Vlastní scénář
 
-V [rychlém startu](doc/rychly-start.md) přidáte zakázku za 200 000 Kč. Do dokumentu můžete psát
+V [rychlém startu](doc/rychly-start.md) přidáte zakázku za 200 000 Kč. Pro vlastní údaje si můžete
+[vybrat šablonu](doc/podklady.md#začněte-šablonou). Do dokumentu můžete psát
 poznámky, sdílet podklady mezi variantami a [propojit několik let](doc/scenare.md#nezávislé-roky-a-řada-let).
 Dokumenty a výstupy se skutečnými údaji ukládejte **mimo tento veřejný repozitář**.
 
@@ -94,7 +95,7 @@ za rok před první variantu `korekce = "zadne"`. [Volba v JSON a její dopady](
 ## Dokumentace
 
 [Rozcestník](doc/README.md) · [Scénáře v Markdownu](doc/scenare.md) · [Reference JSON](doc/vstup.md) ·
-[Otevřené otázky](doc/otazky.md) · [Backlog](BACKLOG.md) · [Pravidla pro přispěvatele](AGENTS.md)
+[Čtení výsledků](doc/vystup.md) · [Časté otázky](doc/faq.md) · [Otevřené otázky](doc/otazky.md) · [Backlog](BACKLOG.md) · [Pravidla pro přispěvatele](AGENTS.md)
 
 ## Příbuzné projekty
 

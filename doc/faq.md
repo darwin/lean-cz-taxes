@@ -1,0 +1,65 @@
+# Časté otázky a řešení problémů
+
+[První výpočet](rychly-start.md) · [Šablony](podklady.md) · [Jak číst výsledky](vystup.md) · [Řešení problémů](#řešení-problémů)
+
+## Slovníček
+
+| Pojem | Význam při zadávání scénáře |
+| --- | --- |
+| DPFO | Daň z příjmů fyzických osob. Roční doklad uvádí zvlášť daň i pojistné. |
+| OSVČ | Osoba samostatně výdělečně činná. Pro pojistné záleží také na druhu činnosti a počtu měsíců. |
+| Výdajový paušál | Výdaje určené procentem z příjmu. Pro podnikání zvolte `osvc.vydaje = "pausal"`. |
+| Paušální režim | Volba pásma a měsíčních záloh. Zadejte `pausalniRezim.pasmo` a ověřte [předpoklady](hranice-modelu.md#paušální-režim). |
+| Skutečné daňové výdaje | Uznatelná částka pro výpočet základu, u podnikání `osvc.skutecneVydaje`. Skutečně zaplacené peníze patří do `tok.zaplaceno`. |
+| Základ daně | Částka, ze které se po příslušných úpravách počítá daň. `zaklad` u varianty má jiný význam, odkazuje na jejího rodiče. |
+| Vyměřovací základ | Částka pro výpočet pojistného. Mohou ji změnit například minima. [Ukázka na 40 haléřích](halere.md) |
+| Odpočet, sleva a bonus | Odpočet snižuje základ daně. Sleva snižuje daň. Nárok na bonus může ovlivnit výsledek i po vyčerpání daně. |
+| EPO | Elektronická podání pro finanční správu. Projekt porovnává výpočty s uloženými záznamy, formuláře neodesílá. |
+| OBZP | Osoba bez zdanitelných příjmů pro účely zdravotního pojištění. [Předpoklady výpočtu](hranice-modelu.md#zdravotní-pojistné-obzp) |
+
+## Co se uživatelé často ptají
+
+### Stačí mi roční hrubá mzda?
+
+Pro příklad roční DPFO ano. Pokud chcete započítat i pojistné zaměstnance, použijte
+`mzdyPoMesicich` a ověřte doplatek do minima. Stejnou mzdu zadejte jen jednou.
+[Zaměstnání a dohody](vstup.md#zaměstnání-a-dohody)
+
+### Proč vidím u doplatku pomlčku?
+
+Zkontrolujte `platbyDane` a to, zda pro danou variantu řádek platí.
+[Výpočet přeplatku](vystup.md#proč-přeplatek-nesnižuje-roční-daň) ukazuje stejnou roční daň
+se zadanými zálohami i bez nich.
+
+### Musím znát všechny částky předem?
+
+Do rozepsaného dokumentu můžete dát `?`. Známou část spočítáte v samostatném úplném scénáři.
+Chcete-li prozkoumat rozpětí, zadejte dvě pojmenované hypotézy. Při plánování tržeb
+pro podporovaný rok stačí běžné pole příjmu. `odhad` u ročního výpočtu slouží
+pro [nevyhlášené parametry roku](vstup.md#rok-bez-vyhlášených-parametrů).
+
+### Co je doložené, když kontrola projde?
+
+`check` potvrdí, že scénář lze zpracovat. Počet měsíců, uznatelnost výdajů a další
+[předpoklady](hranice-modelu.md) musíte doložit vy. [Ověření modelu](overeni.md)
+vysvětluje, co navíc dokládají citace, věty a porovnání s formuláři.
+
+## Řešení problémů
+
+Spusťte `./cz-tax check CESTA.md`. První tři části zprávy udávají soubor, řádek a sloupec.
+Při použití `--json` čtěte pole `chyby` na standardním chybovém výstupu.
+
+| Co vidíte | Co zkontrolovat |
+| --- | --- |
+| Chybí `lake` nebo sestavený model | [Nainstalujte nástroje](rychly-start.md#instalace) a spusťte `lake build` v kořeni projektu. |
+| Chybějící údaj, `druh = chybi` | Doplňte označená `?` včetně vložených podkladů. Agentovi sdělte, co víte a co musí zůstat otevřené. |
+| Chybí hlavička nebo varianta | V bloku `dane` začněte `rok 2026` a pak napište `varianta "Plán"`. Samotné nadpisy v próze se nepočítají. |
+| Kolize polí | Zkontrolujte obě uvedená místa. Objekt a jeho podřízené pole nelze zadat zároveň. Výjimku ze společného podkladu vložte do odvozené varianty. |
+| Neznámý základ nebo opakovaný název | Rodiče zapište před potomka. Zkontrolujte přesný název včetně velikosti písmen. |
+| Pole nelze odebrat | `odeber` vyžaduje skutečně zadané nebo zděděné pole. Výchozí hodnotu modelu v podkladu nenajdete. |
+| Cyklus v podkladech | Sledujte řetěz `pouzij` a odstraňte zpětný odkaz. Společná pole přesuňte do samostatného souboru. |
+| Podklad je mimo kořen | Použijte relativní cestu k souboru `.md`. Pro sousední složky nastavte `--root` na jejich společný adresář. Kontroluje se i cíl symbolického odkazu. |
+| Výsledek se překvapivě změnil i jinde | Příkaz `show` dohledá společný zdroj. `diff` srovnává s přímým rodičem. Seznam se při změně nahrazuje celý. |
+| Chybí měsíční rozpis v řadě let | Přečtěte `poznamky` a ověřte podklady k přehledům včetně `mesicPrehledu`. Roční částka může být známá i bez rozpisu. |
+
+[Pravidla zápisu](scenare.md) · [Rozcestník](README.md)

@@ -1,32 +1,65 @@
-# Volba nástroje
+# Katalog výpočtů
 
-Cesty v tabulce platí vůči projektu. Použij skutečnou cestu k soukromému dokumentu.
-Vždy zkontroluj návratový kód. Při chybě nevycházej ze staršího výstupu.
+Příkazy spouštějte z kořene projektu po `lake build`. Ukázky používají syntetická data.
+Pro vlastní výpočty nahraďte cestu k příkladu cestou k soukromému dokumentu.
+Při chybě zkontrolujte návratový kód a [diagnostiku](../../../doc/faq.md#řešení-problémů).
+Starší výstup může patřit jiné verzi scénáře.
 
-| Otázka | Vhodný příkaz nebo zdroj |
-| --- | --- |
-| Co se nakonec použilo a odkud? | `./cz-tax show CESTA.md --json` |
-| Kolik zaplatím a proč? | `./cz-tax run CESTA.md --json` s ročním dokladem a `platby` |
-| Co se změnilo oproti základu? | `./cz-tax diff CESTA.md --json` a rozhodující řádky obou variant |
-| Jaké varianty a nejbližší hranice mám popsat? | `./cz-tax report CESTA.md`, výstup na terminál |
-| Kde je nejbližší skok? | `python3 -B tools/reserves.py CESTA.md --json` |
-| Co udělá změna tržeb o 1 000 Kč? | `python3 -B tools/sensitivity.py CESTA.md --varianta 1 --pole osvc.zivnost --krok 1000` |
-| Kolik potřebuji na cílový tok? | `tools/goal_seek.py` s polem, cílem, horní mezí a krokem podle `doc/vstup.md` |
-| Kdy mám zaplatit? | `python3 -B tools/payment_calendar.py CESTA.md --varianta 1 --json` po ověření lhůt |
-| Jak se použila dřívější ztráta? | `./cz-tax years CESTA.md --json`, zejména `prenosy`, `vstup` a `poznamky` |
-| Potřebuji přenést zadání do jiného programu. | `./cz-tax compile CESTA.md` vrací vstupní JSON, včetně odkazů na základy. |
+## Od scénáře k výsledku
 
-Pořadí variant u doprovodných nástrojů začíná jedničkou. Některé podporují jen jednu osobu ve variantě
-nebo pouze období bez odhadu. Pro `sro`, `dph` a nástroje s jiným schématem čti příslušnou část
-`doc/vstup.md`, běžný roční scénář pro ně není platným vstupem.
+| Potřebuji | Příkaz nad Markdownem | Na co dát pozor |
+| --- | --- | --- |
+| [Ověřit vstupy](../../../doc/scenare.md) | `./cz-tax check examples/scenare/osvc.md --json` | Každé `?` vyžaduje doplnění. |
+| Dohledat původ údaje | `./cz-tax show examples/scenare/domacnost.md --json` | `puvod` popisuje zadaná pole před korekcemi. |
+| [Vyčíslit roční daň a pojistné](../../../doc/vystup.md) | `./cz-tax run examples/scenare/osvc.md --json` | Rozlišujte `castky` a `platby`. Pro vypořádání potřebujete zálohy. |
+| Porovnat varianty | `./cz-tax diff examples/scenare/osvc.md --json` | Porovnává se s přímým základem. Při změně počtu osob zkontrolujte, komu částky patří. |
+| [Připravit zprávu](../../../doc/vstup.md#zpráva-o-variantách) | `./cz-tax report examples/scenare/osvc.md` | Vypíše Markdown, s `--html` stránku. Vyžaduje období bez odhadu parametrů. |
+| [Přenést nevyužitou ztrátu](../../../doc/vstup.md#výpočet-přes-více-let) | `./cz-tax years examples/scenare/roky.md --json` | Jedna osoba, po sobě jdoucí roky. Čtěte `prenosy`, `vstup` a `poznamky`. |
+| Předat zadání jinému programu | `./cz-tax compile examples/scenare/osvc.md` | Vstupní JSON uchová odkazy na základy a změny. |
 
-Pokud jsou sdílené podklady v nadřazeném adresáři, použij u `cz-tax` volbu `--root` s nejmenším
-společným adresářem scénářů. Doplňkové nástroje čtou Markdown s výchozím kořenem.
-Pokud je zapotřebí soubor JSON, ulož ho mimo repozitář do uživatelova soukromého adresáře.
-Před zveřejněním nebo předáním výstupu vždy respektuj rozsah souhlasu uživatele.
+U výpočtu z hotového ročního JSON použijte `lake exe dpfo --json examples/varianty.json`.
+U korekce v dokladu najdete `presne`, `podleFormulare`, důvod, období ověření a cestu k záznamu.
+Pro porovnání s čistým modelem použijte tentýž vstup s `korekce = "zadne"` v samostatném výpočtu.
+U položek s `overeno = false` výslovně uveďte omezení.
 
-U odvozených variant porovnávej částky k přímému základu. Pokud se mění počet osob,
-pozor na záměnu částek jedné osoby za celou domácnost. `show` popisuje původ zadání před korekcemi.
-U korekce má roční doklad hodnoty `presne` a `podleFormulare`, důvod, období ověření a cestu k záznamu.
-Pro otázku k rozdílu obou režimů lze použít stejný roční vstup s `korekce = "zadne"` v samostatném
-výpočtu. U položek s `overeno = false` výslovně uveď omezení.
+## Co se změní
+
+Následující příkazy přijímají roční Markdown nebo roční JSON bez odhadu parametrů.
+Čísla variant začínají jedničkou. Odkazy vedou k podrobnostem o omezeních.
+
+| Otázka | Spustitelná ukázka | Omezení |
+| --- | --- | --- |
+| [Co udělá koruna navíc?](../../../doc/vstup.md#citlivost-varianty) | `python3 -B tools/sensitivity.py examples/scenare/domacnost.md --varianta 1 --pole ostatni.cpPrijmy` | Porovnává okolí zadané hodnoty. |
+| [Kde je nejbližší hranice?](../../../doc/vstup.md#rezervy-do-zákonných-hranic) | `python3 -B tools/reserves.py examples/scenare/domacnost.md --varianta 1 --json` | Sleduje vybrané hranice. Obrat DPH zde pouze odhaduje. |
+| [Jaké tržby stačí na cílový tok?](../../../doc/vstup.md#zpětný-výpočet) | `python3 -B tools/goal_seek.py examples/scenare/osvc.md --pole osvc.zivnost --cil 300000 --od 1490000 --do 1510000` | Zkontrolujte prohledaný interval, krok a `pruchod`. |
+| [Kde se pořadí obrátí?](../../../doc/vstup.md#průběh-odvodů-přes-rozsah-příjmu) | `python3 -B tools/income_profile.py examples/scenare/osvc.md --pole osvc.zivnost --od 1490000 --do 1510000` | Vzorkování může přeskočit krátký úsek. |
+| [Kdy zaplatím?](../../../doc/vstup.md#platební-kalendář) | `python3 -B tools/payment_calendar.py examples/scenare/osvc.md --varianta 1 --lhuta 4 --json` | Ověřte lhůtu, podání přehledů a údaje o zálohách. |
+
+Pro přesun příjmů mezi roky použijte víceletý Markdown nebo JSON a
+`python3 -B tools/years.py examples/scenare/roky.md --presun osvc.zivnost 10000 --z-roku 2026`.
+
+## Samostatné vstupy
+
+Tyto nástroje mají vlastní formát. Odkazy v prvním sloupci vedou ke konkrétním zadáním.
+Název `vstup.json` níže zastupuje soubor s příslušným obsahem.
+
+| Otázka a příklad | Příkaz | Co připravit |
+| --- | --- | --- |
+| [Rozdělení odpočtů mezi manžele](../../../doc/vstup.md#rozdělení-v-domácnosti) | `python3 -B tools/household.py vstup.json` | Dvě osoby a společné položky mimo jednotlivé varianty |
+| [Výběr nákupů akcií k prodeji](../../../doc/vstup.md#prodej-akcií-po-jednotlivých-nákupech) | `python3 -B tools/share_lots.py vstup.json` | Nákupy, cílovou tržbu, den prodeje, dosavadní prodeje |
+| [Změna režimu na další rok](../../../doc/vstup.md#paušální-režim-na-další-rok) | `python3 -B tools/flat_regime.py vstup.json` | Předchozí příjmy a odhad činnosti |
+| [Měsíční paušální záloha](../../../doc/vstup.md#měsíční-paušální-záloha) | `lake exe dpfo pausalni-zaloha 2027 1` | Rok a pásmo přímo na příkazové řádce |
+| [Vznik plátcovství DPH](../../../doc/vstup.md#obrat-pro-registraci-k-dph) | `lake exe dpfo dph vstup.json` | Plnění s daty, pouze výpočet registrace |
+| [Samotné lhůty](../../../doc/vstup.md#platební-kalendář) | `lake exe dpfo terminy vstup.json` | Rok, lhůtu a případné výjimky |
+| [Mzda či dividenda](../../../doc/vstup.md#výplata-ze-sro-a-samostatný-základ-dpfo) | `lake exe dpfo sro vstup.json` | Rozpočet jednočlenné s.r.o. nebo samostatnou výplatu |
+| [OSVČ či s.r.o.](../../../doc/vstup.md#osvč-nebo-sro) | `python3 -B tools/legal_form.py vstup.json` | Porovnatelné příjmy, výdaje a druh činnosti |
+| [Zpětná zkouška odhadu](../../../doc/vstup.md#rok-bez-vyhlášených-parametrů) | `python3 -B tools/estimate.py vstup.json` | Známý rok a předpokládané parametry |
+
+[Dopad návrhu zákona](../../../doc/aviza.md) lze samostatně vyhodnotit nad ročním JSON a místními podklady.
+
+## Soukromé soubory
+
+U podkladů v nadřazeném adresáři použijte u `cz-tax` volbu `--root` s nejmenším společným adresářem.
+Doplňkové nástroje čtou Markdown s výchozím kořenem. Potřebujete-li širší kořen, použijte výstup
+`compile --root …` uložený vedle soukromých vstupů. Cizím stranám předávejte jen to, s čím uživatel souhlasí.
+Při samostatné instalaci skillu hledejte cíle odkazů pod `doc/` v projektu `lean-cz-taxes`.

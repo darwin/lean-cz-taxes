@@ -4,6 +4,9 @@ Do jednoho souboru můžete napsat otázku, předpoklady i vstupy výpočtu. Př
 bloky `dane`. Ostatní text zůstane pro vás a vašeho agenta. Výstupem překladu je běžný
 [vstupní JSON](vstup.md), který dál zpracuje stejný model v Leanu.
 
+[Rychlý start](rychly-start.md) · [Šablony pro vlastní údaje](podklady.md) ·
+[Příkazy](#příkazy) · [Řešení problémů](faq.md#řešení-problémů)
+
 ## Práce s agentem
 
 Dejte agentovi přístup k místnímu projektu, k adresáři se scénáři a k příkazové řádce.
@@ -151,7 +154,7 @@ Odhad budoucích tržeb je běžný vstup. `odhad` použijte jen pro nevyhláše
 | `compile` | Původní JSON včetně `zaklad` nebo `zmeny`. Překlad projde stejnou kontrolou jako `check`. |
 | `show` | Rozbalené vstupy se souborem, řádkem a sloupcem přiřazení. U řady let také původ přenesených částek. |
 | `diff` | Změněná pole a rozdíly odvodů a toku v odvozených ročních variantách. |
-| `run` | Roční tabulka. S `--json` celý [doklad s pravidly a korekcemi](vstup.md#doklad-v-json). |
+| `run` | Roční tabulka. S `--json` celý [doklad s pravidly a korekcemi](vystup.md#doklad-v-json). |
 | `report` | [Zpráva o variantách](vstup.md#zpráva-o-variantách) v Markdownu, s `--html` v HTML. |
 | `years` | Výpočet řady let s přenosy a poznámkami k chybějícím podkladům. |
 

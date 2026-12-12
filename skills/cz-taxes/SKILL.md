@@ -22,7 +22,8 @@ Výpočty prováděj lokálně, bez podání formulářů.
 1. Zjisti otázku, rok, čí situaci řešíš a co je skutečnost, plán či alternativa. Existující dokument
    a jeho podklady přečti dřív, než se začneš ptát. Pokud uživatel chce jen výsledek, ponech je beze změny.
 2. Vyber jen údaje, které mohou změnit odpověď. [Rozhovor a časté záměny](references/rozhovor.md)
-   pomohou u neúplných údajů. Význam polí ověř v `doc/vstup.md` a rozsah v `doc/hranice-modelu.md`.
+   pomohou u neúplných údajů. Význam polí dohledáš přes `doc/vstup.md`,
+   šablony a postup pro další roky v `doc/podklady.md` a rozsah v `doc/hranice-modelu.md`.
    U nepokryté okolnosti omez závěr na část, kterou model umí spočítat.
 3. Zápis a příklady jsou v `doc/scenare.md` a `examples/scenare/`. Zachovej vlastní prózu uživatele,
    názvy, zdroje údajů a historii. U oprav změň jen dotčená pole. Pro „co kdyby“ přidej variantu
@@ -37,9 +38,12 @@ Výpočty prováděj lokálně, bez podání formulářů.
    U navazujících let použij `./cz-tax years CESTA.md --json`. Cesty s mezerami uzavři do uvozovek.
    Po změně scénáře ověř, že se změnilo právě to, co uživatel zamýšlel.
 
+Pokud se výpočet zastaví, zkontroluj `doc/faq.md`. Pro první scénář můžeš vyjít
+z `examples/sablony/`. Ověř i předpoklady uvedené v próze šablony a uprav je pro danou situaci.
+
 ## Jak odpovědět
 
-- Začni výsledkem pro daný rok a vybranou variantu. U srovnání uveď proti čemu, o kolik a proč se
+- Význam částek a plateb ověř v `doc/vystup.md`. Začni výsledkem pro daný rok a vybranou variantu. U srovnání uveď proti čemu, o kolik a proč se
   výsledek změnil. Rozlišuj roční povinnost, úhrady, doplatek či přeplatek a tok po odvodech.
   Bez srovnatelných toků nelze z nižších odvodů usuzovat na více zbývajících peněz.
 - Použij částky z výstupu. `null` nebo pomlčka neznamená nulu. U významného rozdílu ukaž konkrétní
