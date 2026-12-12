@@ -411,10 +411,12 @@ def summary(sources, touched, rows):
     lines += ["  " + label for label in bare_rows]
     doc += ["", f"Z {len(rules)} deklarací s oporou pravidla se varianty vnějších případů dotknou {len(rules & touched)}. "
             f"Z {len(table)} druhů řádků tabulky porovnávají případy {len(table) - len(bare_rows)}.", "",
+            "<details>", "<summary>Jednotlivé zdroje a odkazy na záznamy</summary>", "",
             "| Zdroj | Druh | Příkaz | Případů | Hodnot | Odchylek | Záznam |", "| --- | --- | --- | ---: | ---: | ---: | --- |"]
     for s in sources:
         doc.append(f"| [{s['nazev']}]({s['url']}) | {KINDS[s['druh']][0]} | `{s['prikaz']}` | {s['pripady']} | {s['hodnoty']} | "
                    f"{s['odchylky']} | [{Path(s['soubor']).name}](../{s['soubor']}) |")
+    doc += ["", "</details>"]
     return lines, doc
 
 

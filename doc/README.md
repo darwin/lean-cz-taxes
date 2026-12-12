@@ -22,7 +22,8 @@
 
 - [Příběh 40 haléřů](halere.md) spojuje konkrétní vstup, korekci podle formuláře a důkaz v Leanu.
 - [Výsledky a věty](vysledky.md) uvádějí meze, skoky a body zvratu.
-- [Ověření](overeni.md) popisuje kontroly citací a srovnání s formuláři i nezávislými příklady.
+- [Pokrytí podle roku](overeni.md#pokrytí-podle-roku) ukazuje, které formuláře a období už máme ověřené.
+- [Výsledky ověření](overeni.md#přehled-a-pokrytí) shrnují porovnání s formuláři a nezávislými příklady.
 - [Výkladové otázky](otazky.md) zachycují otevřené problémy i zdůvodnění zvolených postupů.
 
 ## Jak je projekt postavený

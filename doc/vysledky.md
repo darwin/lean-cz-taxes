@@ -2,6 +2,8 @@
 
 Přehled rozsahu výpočtu, dokázaných vět a konkrétních částek, které z nich plynou. Předpoklady a vynechané případy uvádí [Hranice modelu](hranice-modelu.md).
 
+[Změna příjmu](#věty-o-změně-příjmu) · [Zdravotní](#zdravotní-pojistné-osvč-za-roky-2025-až-2027) · [Důchodové](#důchodové-pojistné-osvč-za-roky-2025-až-2027) · [Paušální režim](#paušální-režim-za-roky-2025-až-2027) · [Body zvratu](#kdy-se-paušální-režim-vyplatí) · [Skoky](#skoky)
+
 ## Čistý výpočet a výpočet podle formuláře
 
 Věty v `CzLaw` platí pro čistý model (`"korekce": "zadne"`). Výchozí roční výstup používá

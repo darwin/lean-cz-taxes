@@ -64,6 +64,7 @@ Agentovi s přístupem k souborům a terminálu můžete dát rovnou tento úkol
 ## Co model pokrývá
 
 Roční výpočet pro daňového rezidenta podporuje **2025, 2026 a 2027**.
+[Přehled pokrytí podle roku](doc/overeni.md#pokrytí-podle-roku) ukazuje, co už máme ověřené.
 Pro další roky lze [zadat předpoklady](doc/vstup/roky.md#rok-bez-vyhlášených-parametrů).
 
 | Co řešíte | Co lze porovnat |

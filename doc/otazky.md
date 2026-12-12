@@ -2,6 +2,28 @@
 
 U otevřených otázek uvádíme volbu modelu a její dopad. Vyřešené otázky uchováváme s datem rozhodnutí a zdrojem.
 
+## Rychlý přehled
+
+Stav popisuje výkladovou otázku v projektu. Shodu s konkrétním formulářem uvádíme zvlášť
+v [přehledu ověření](overeni.md#pokrytí-podle-roku). Čísla odkazují na podrobné zdůvodnění níže.
+
+| Otázka | Stav | Dopad a další ověření |
+| --- | --- | --- |
+| [1. Příjmy pro bonus](#1-příjem-podle--6-nebo-7-pro-nárok-na-daňový-bonus--35c-odst-4) | Otevřeno | U směsi mzdy a podnikání model příjmy sčítá. Ověřit podmínku pro každou složku. |
+| [2. Úhrn prodejů](#2-co-se-počítá-do-limitu-100-000-kč-u-cenných-papírů-a-kryptoaktiv--4-odst-1-písm-t-a-zj) | Částečně vyřešeno | Pořadí testů je doloženo u cenných papírů. Zbývají kryptoaktiva a vyloučené převody. |
+| [3. Mez slev](#3-slevy-podle--35ba-snižují-daň-nejvýš-na-nulu) | Vyřešeno | Běžné slevy sníží daň nejvýše na nulu. |
+| [4. Limity darů](#4-základ-pro-2--a-30--u-darů--15-odst-1) | Vyřešeno | Podkladem je základ z řádku 42. Přesnost řeší otázka 9. |
+| [5. Ztráty z kryptoaktiv](#5-kryptoaktiva-jako-druh-příjmu-v--10) | Otevřeno | Model odděluje kryptoaktiva. Ověřit, které další převody tvoří stejný druh příjmu. |
+| [6. Znění roku 2026](#6-které-znění-platí-pro-rok-2026) | Vyřešeno | U změny důchodového minima se roční výpočet a předepsané zálohy řídí přechodným ustanovením. |
+| [7. Odkaz na zrušený strop](#7-osiřelý-odkaz-v--35c-odst-7) | Otevřeno | Strop bonusu se neuplatní. Zbývá dohledat, proč odkaz v zákoně zůstal. |
+| [8. Úroky ze dvou úvěrů](#8-souběh-starých-a-nových-úvěrů-na-bydlení--15-odst-4) | Částečně vyřešeno | Ověřit krácení společného stropu při souběhu dvou režimů po část roku. |
+| [9. Haléře v základu](#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2) | Otevřeno | Zaokrouhlení výdajů může změnit i účast na pojištění. Odlišit praxi EPO a výklad zákona. |
+| [10. Saldo v paušálním režimu](#10-roční-pojistné-v-paušálním-režimu) | Částečně vyřešeno | Při plné úhradě stejného pásma je saldo nulové. Zbývá přesné rozúčtování mezi pojistná. |
+| [11. Měsíce pro rozdělení](#11-rozdělení-základu-bez-započteného-měsíce) | Otevřeno | Při nenulovém základu a nulovém jmenovateli výpočet skončí chybou. |
+| [12. Zálohy na daň](#12-poslední-známá-daňová-povinnost-pro-zálohy--38a) | Otevřeno | Zvýhodnění na děti může změnit počet záloh. Zbývá mj. přirážka za rok 2027. |
+| [13. Splatnost zdravotního pojistného](#13-posun-splatnosti-zdravotního-pojistného-na-pracovní-den) | Otevřeno | Posun na pracovní den mění termín. Praxe pojišťoven posun podporuje. |
+| [14. Dohody v roce 2027](#14-příjmy-podle--6-odst-4-a-povinnost-podat-přiznání-od-roku-2027--38g) | Otevřeno | Zahrnutí některých příjmů do limitu může změnit povinnost podat přiznání. |
+
 ## 1. „Příjem podle § 6 nebo 7“ pro nárok na daňový bonus (§ 35c odst. 4)
 
 > Daňový bonus může uplatnit poplatník, který ve zdaňovacím období měl příjem podle § 6 nebo 7 alespoň ve výši
@@ -9,7 +31,7 @@ U otevřených otázek uvádíme volbu modelu a její dopad. Vyřešené otázky
 
 - **Čtení A (model):** součet příjmů podle § 6 a § 7.
 - **Čtení B:** šestinásobek musí dosáhnout příjem z jednoho z paragrafů.
-- **Dopad:** jen u smíšených příjmů, kdy je každá složka pod 134 400 Kč a součet činí alespoň 134 400 Kč. Při 67 200 Kč ze zaměstnání a 67 200 Kč ze živnosti model přizná roční bonus 15 204 Kč na jedno dítě. Věta
+- **Dopad:** v příkladu za rok 2026 u smíšených příjmů, kdy je každá složka pod 134 400 Kč a součet činí alespoň 134 400 Kč. Při 67 200 Kč ze zaměstnání a 67 200 Kč ze živnosti model přizná roční bonus 15 204 Kč na jedno dítě. Věta
   `bonus_threshold_cliff` platí podle obou čtení (počítá jen se zaměstnáním).
 
 ## 2. Co se počítá do limitu 100 000 Kč u cenných papírů a kryptoaktiv (§ 4 odst. 1 písm. t a zj)
