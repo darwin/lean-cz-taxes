@@ -1347,14 +1347,14 @@ class CommandLineTests(unittest.TestCase):
         general, separate, other, unknown = self.form_receipt(
             v, both, dict(v, ostatni={"cpPrijmy": 120000, "cpNaklady": 120000}),
             dict(v, kapital={}, osvc={"zivnost": 900000}), rok=2025)["varianty"]
-        ratio, advance = general["korekce"]
+        ratio, = general["korekce"]
         self.assertEqual((ratio["presne"], ratio["podleFormulare"]), ({"citatel": 333333, "jmenovatel": 10000},
                                                                     {"citatel": 3333, "jmenovatel": 100}))
-        self.assertEqual((advance["presne"], advance["podleFormulare"]), (119160, 69165))
+        self.assertEqual(general["platby"]["posledniZnamaDan"], 69165)
         self.assertEqual([(c["stat"], c["polozka"]) for c in separate["korekce"]], [("B", 1), ("C", 2)])
         self.assertEqual(separate["radky"]["zapocet § 38f: samostatny zaklad"], {"citatel": 99999, "jmenovatel": 20})
         for case in (separate, other, unknown):
-            self.assertTrue(case["omezeniKorekci"])
+            self.assertFalse(case["omezeniKorekci"])
             self.assertNotIn("formular.zalohy-po-zapoctu", [c["id"] for c in case["korekce"]])
 
     def test_form_mode_survives_recalculation(self):
@@ -1840,6 +1840,27 @@ class CommandLineTests(unittest.TestCase):
                 ({"osvc": {"zivnost": 800000}, "pausalniRezim": {"pasmo": 1}, "zapocetZahranicniDane": [item(1, "obecny")]},
                  "zapocetZahranicniDane je urcen pro bezny rezim")):
             self.assert_error(self.calculate({"varianty": [variant]}), 1, message)
+
+    def test_advance_after_foreign_credit(self):
+        general = dict(stat="A", prijem=400000, dan=80000, sazbaSmlouvy=20)
+        separate = dict(stat="B", prijem=100000, dan=10000, sazbaSmlouvy=15, zaklad="samostatny")
+        v = dict(zamestnani=200000, osvc={"zivnost": 1000000}, kapital={"ostatni": 400000},
+                 zapocetZahranicniDane=[general])
+        other = dict(v, ostatni={"prilezitostne": 100000}, samostatnyZaklad={"zahranicniDividendy": 100000})
+        mixed = dict(general, prijem=500000, dan=100000, prijem10=100000, dan10=20000)
+        only = dict(general, prijem=100000, dan=20000, prijem10=100000, dan10=20000)
+        zero = dict(zamestnani=333333, kapital={"ostatni": 666667},
+                    zapocetZahranicniDane=[dict(general, prijem=666667, dan=120000)])
+        for mode in ("zadne", "formulare"):
+            rows = self.table(v, dict(other, zapocetZahranicniDane=[mixed, separate]),
+                              dict(other, zapocetZahranicniDane=[only, separate]), zero, year=2025, mode=mode)
+            self.assertEqual(rows["zalohy § 38a: posledni znama povinnost"],
+                             ["59 160", "59 160", "119 160", "19 160" if mode == "zadne" else "19 155"])
+            self.assertEqual(rows["zalohy § 38a: pocet v dalsim obdobi"], ["2", "2", "2", "0"])
+            self.assertEqual(rows["zalohy § 38a: vyse jedne zalohy"], ["11 900", "11 900", "23 900", "-"])
+        for bad in (dict(mixed, prijem10=100001), dict(mixed, dan10=100001), dict(general, prijem10=1),
+                    dict(separate, prijem10=100000, dan10=10000), dict(only, dan10=1)):
+            self.assert_error(self.calculate({"varianty": [dict(other, zapocetZahranicniDane=[bad])]}), 1, "prijem10")
 
     def test_foreign_income_coverage(self):
         def credit(state, income):

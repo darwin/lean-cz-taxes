@@ -710,7 +710,7 @@ def parseObzp (p : Params) (j : InputObj) : Except String (Option (List Int)) :=
     CzLaw.ZdravotniPojistne.Obzp.monthlyPremium p resident (employee.contains m) (selfEmployed.contains m) (state.contains m))
 
 /-- Polozka zapoctu vcetne puvodu ve vstupnim seznamu pred rozdelenim podle zakladu. -/
-structure CreditSource extends ForeignIncome where
+structure CreditSource extends GeneralSource where
   state : String
   index : Nat
 
@@ -722,7 +722,6 @@ structure Variant where
   cooperation : Bool := false
   forms : Bool := false
   changes : List Change := []
-  limitation : Option String := none
   separateIncome : Int := 0
   taxpayer : Taxpayer
   flow : Option CashFlow
@@ -855,13 +854,12 @@ def Variant.assess (v : Variant) (p : Params) : Except String Assessment := do
   let ratios := if general then v.foreignGeneral.filterMap fun f =>
       ratioChange (taxBase withPayments) f.toForeignIncome f.state f.index
     else []
-  let limitation := if v.forms && credited then
-      advanceLimitation taxInput (v.foreignGeneral.map (·.income)).sum (v.separateIncome > 0 || !v.foreignSeparate.isEmpty)
-    else none
-  let change := if general && limitation.isNone then advanceChange p taxInput tax else none
-  let liability := if change.isSome then tax.taxComputed else lastKnownLiability p taxInput
+  -- Pri zmene zakladu po vylouceni § 10 nema prepocitany koeficient vlastni radek 324.
+  let ratio := if v.forms && partial10 taxInput == 0 && v.foreignGeneral.all (·.income10 == 0)
+    then roundedRatio else id
+  let liability := lastKnownLiability p taxInput (v.foreignGeneral.map (·.toGeneralSource)) ratio
   let advances := (liability, incomeTaxAdvances liability (v.employmentShare p taxInput))
-  let assessed := { v with changes := v.changes ++ ratios ++ change.toList, limitation }
+  let assessed := { v with changes := v.changes ++ ratios }
   return {
     credit := if credited then some (c.generalCredit, c.separateCredit, c.unclaimed) else none
     advances := some advances
@@ -1056,7 +1054,7 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
   let showSeparate := vs.any (·.variant.separateIncome > 0)
   let showSpouse := vs.any (·.variant.taxpayer.personal.spouseWithToddler)
   let showAdvances := vs.any fun r =>
-    r.advances.any (!·.2.isEmpty) || r.variant.changes.any (·.rule.id == advanceRule.id)
+    r.advances.any (!·.2.isEmpty) || !r.variant.foreignGeneral.isEmpty
   let showTransition := vs.any (·.variant.taxpayer.selfEmployed.transition.isSome)
   let transfers := transferKinds.filter fun (_, field, _) => vs.any fun a =>
     let s := field a.variant.taxpayer.other
@@ -1527,7 +1525,7 @@ def assessmentData (p : Params) (vs : List Assessment) : Json :=
           ("rozdilProtiZakladu", Json.mkObj [("odvody", toJson total), ("tokPoOdvodech", toJson cash)])]
       | none => []
     Json.mkObj ([("nazev", toJson r.variant.name), ("korekce", toJson (r.variant.changes.map (changeJson p))),
-      ("omezeniKorekci", toJson r.variant.limitation.toList), ("castky", r.amounts), ("platby", r.paymentAmounts p),
+      ("omezeniKorekci", Json.arr #[]), ("castky", r.amounts), ("platby", r.paymentAmounts p),
       ("skupiny", toJson (r.groups p)), ("meze", r.limits),
       ("hranice", toJson ((r.boundaries p).map Boundary.json)),
       ("radky", Json.mkObj ((keys.drop 1).zip (((columns.headD []).drop 1).map toJson)))] ++ base)))])
@@ -1542,7 +1540,7 @@ def parseForeign (j : InputObj) : Except String (List CreditSource × List Credi
   let mut separate := []
   let mut seen : List (String × String) := []
   for (value, i) in entries.toList.zipIdx do
-    let a ← inputObj s!"{j.path}.zapocetZahranicniDane[{i}]" value ["stat", "zaklad", "prijem", "dan", "sazbaSmlouvy"]
+    let a ← inputObj s!"{j.path}.zapocetZahranicniDane[{i}]" value ["stat", "zaklad", "prijem", "dan", "sazbaSmlouvy", "prijem10", "dan10"]
     let .str state := a.field "stat" .null | throw s!"{a.path}.stat musi byt text"
     let .str base := a.field "zaklad" (.str "obecny") | throw s!"{a.path}.zaklad musi byt obecny nebo samostatny"
     let state := state.trimAscii.toString
@@ -1553,7 +1551,13 @@ def parseForeign (j : InputObj) : Except String (List CreditSource × List Credi
     if (a.fields.get? "sazbaSmlouvy").isNone || rate > 100 then throw s!"{a.path}.sazbaSmlouvy musi byt procento 0 az 100"
     let f : CreditSource := {
       state, index := i, income := ← requiredAmount a "prijem",
-      taxPaid := ← requiredAmount a "dan", treatyRatePct := rate }
+      taxPaid := ← requiredAmount a "dan", treatyRatePct := rate
+      income10 := ← num a "prijem10", tax10 := ← num a "dan10" }
+    if (a.fields.get? "prijem10").isSome || (a.fields.get? "dan10").isSome then
+      if base != "obecny" || (a.fields.get? "prijem10").isNone || (a.fields.get? "dan10").isNone ||
+          f.income10 > f.income || f.tax10 > f.taxPaid || (f.income10 == 0 && f.tax10 > 0) ||
+          (f.income10 == f.income && f.tax10 != f.taxPaid) then
+        throw s!"{a.path}: prijem10 a dan10 musi spolecne vymezit cast obecneho zakladu a dane"
     match base with
     | "obecny" => general := general ++ [f]
     | "samostatny" => separate := separate ++ [f]
@@ -1709,9 +1713,11 @@ def parseVariants (value : Json) : Except String (Params × List Variant × Json
     -- samostatny zaklad nemohou pokryt zahranicni prijmy obecneho zakladu.
     for (v, k) in columns.zipIdx do
       let available := v.taxpayer.selfEmployed.income + otherTaxableIncome v.taxpayer
-      if (v.foreignGeneral.map (·.income)).sum > available then
+      let excluded := otherTaxableIncome { other := v.taxpayer.other }
+      let assigned := (v.foreignGeneral.map (·.income10)).sum
+      if assigned > excluded || (v.foreignGeneral.map (·.income)).sum - assigned > available - excluded then
         let source := if k == 0 then path else path ++ ".spoluprace.manzel"
-        throw s!"{source}.zapocetZahranicniDane: prijmy v obecnem zakladu presahuji zdanitelne prijmy § 7 az 10"
+        throw s!"{source}.zapocetZahranicniDane: prijmy v obecnem zakladu presahuji zdanitelne prijmy § 7 az 10 (overte prijem10 a dan10)"
     let linked := columns.zipIdx.map fun (v, k) =>
       { v with base := base.bind fun (first, count) => if k < count then some (first + k) else none }
     earlier := earlier ++ [((columns.head?.map (·.name)).getD "", input, variants.length, columns.length)]
@@ -1997,7 +2003,6 @@ def main (args : List String) : IO UInt32 := do
           let state := (c.state.map fun s => " / " ++ (toJson s).compress).getD ""
           let verified := if verifiedFor p c.rule then "" else " (neovereno pro toto obdobi)"
           IO.println s!"{i+1}. {c.rule.id} [{c.row}{state}]: {fmtAmount c.exact} -> {fmtAmount c.adjusted}{verified}"
-        for note in r.variant.limitation.toList do IO.println s!"{i+1}. {note}"
       if assessed.any (!·.variant.changes.isEmpty) then
         printRowChanges (parsed.toOption.getD input) p assessed
       IO.println ""

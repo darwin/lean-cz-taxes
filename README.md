@@ -9,7 +9,7 @@ Vlastnosti výpočtu ověřuje jádro Leanu a každá částka převzatá ze zá
 skript ověří proti otevřeným datům [e-Sbírky](https://opendata.eselpoint.cz/).
 
 **Roční výpočet standardně používá korekce podle EPO.** Samostatná knihovna [Formulare](Formulare/README.md)
-upraví procentní výdaje, koeficient zápočtu a za doložených podmínek i zálohy. Opírá se o
+upraví procentní výdaje a koeficient zápočtu. Opírá se o
 [záznamy za rok 2025](examples/formulare/dpfdp7-prilohy.json). V dalších letech a u odhadů označí výstup
 použité korekce jako neověřené. Pro čistý výpočet, k němuž se vztahují věty `CzLaw`, přidejte do kořene JSON
 `"korekce": "zadne"`. [Přepínač a příklad](doc/vstup.md#korekce-podle-formulářů) · [Doklad změn](doc/vstup.md#doklad-v-json)

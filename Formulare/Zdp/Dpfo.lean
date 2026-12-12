@@ -1,4 +1,3 @@
-import CzLaw.Zdp.Dpfo.Advances
 import CzLaw.Zdp.Dpfo.ForeignCredit
 
 /-! Pozorovani formulare EPO. Zmeny se zapisuji pri vypoctu, jeste pred zaokrouhlenim dane. -/
@@ -25,11 +24,7 @@ def ratioRule : Rule := {
   id := "formular.koeficient-zapoctu"
   reason := "EPO počítá na ř. 324 procentní podíl na dvě desetinná místa před určením stropu zápočtu." }
 
-def advanceRule : Rule := {
-  id := "formular.zalohy-po-zapoctu"
-  reason := "Stránka Zálohy v EPO vychází z daně po zápočtu zahraniční daně a slevách." }
-
-def rules : List Rule := [businessRule, rentRule, ratioRule, advanceRule]
+def rules : List Rule := [businessRule, rentRule, ratioRule]
 
 structure Change where
   rule : Rule
@@ -78,21 +73,5 @@ def ratioChange (base : Rat) (f : ForeignIncome) (state : String) (index : Nat) 
   let y := roundedRatio x
   guard (x != y)
   return { rule := ratioRule, row := "324 (%)", exact := x * 100, adjusted := y * 100, state, index }
-
-/-- Vstup nerozlisuje puvod jednotlivych zahranicnich prijmu. Pri vylouceni § 10
-nelze rozhodnout, ktere z nich by zustaly v zakladu pro zalohy. -/
-def advanceLimitation (t : Taxpayer) (foreignIncome : Int) (separate : Bool) : Option String :=
-  if separate || otherTaxableIncome { other := t.other } > 0 then
-    some "Zálohy zůstávají před zápočtem. Pro souběh s § 10 nebo samostatným základem chybí doklad EPO."
-  else if foreignIncome > partial8 t then
-    some "Zálohy zůstávají před zápočtem. Doložené běhy EPO pokrývají jen zahraniční příjmy z kapitálu."
-  else none
-
-/-- Dolozeny je zapocet v obecnem zakladu bez dalsich uprav posledni zname dane. -/
-def advanceChange (p : Params) (t : Taxpayer) (tax : Result) : Option Change :=
-  let exact := lastKnownLiability p t
-  if exact == tax.taxComputed then none else
-    some { rule := advanceRule, row := "zalohy § 38a: posledni znama povinnost",
-           exact, adjusted := tax.taxComputed }
 
 end Formulare.Zdp.Dpfo

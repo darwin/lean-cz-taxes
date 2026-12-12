@@ -1,4 +1,4 @@
-import CzLaw.Zdp.Dpfo.Model
+import CzLaw.Zdp.Dpfo.ForeignCredit
 import CzLaw.DanovyRad.Deadlines.Model
 
 /-!
@@ -27,19 +27,50 @@ structure Advance where
   amount : Int
   deriving Repr, DecidableEq
 
+/-- § 38a odst. 1 a § 38f odst. 8: cast prijmu a dane podle § 10 uvnitr jednoho statu. -/
+structure GeneralSource extends ForeignIncome where
+  income10 : Int := 0
+  tax10 : Int := 0
+  deriving Repr
+
+/-- § 38a odst. 1: ze zapoctu odstranime i dan pripadajici na vyloucene prijmy. -/
+def GeneralSource.forAdvances (f : GeneralSource) : ForeignIncome :=
+  { f.toForeignIncome with income := f.income - f.income10, taxPaid := f.taxPaid - f.tax10 }
+
 /-- § 38a odst. 1: posledni znama danova povinnost bez prijmu a vydaju podle § 10 a bez dane
 ze samostatneho zakladu podle § 16a. -/
 -- MODEL: [advances.liability] posledni znamou danovou povinnosti je dan po slevach § 35ba a po sleve na deti,
 -- vypoctena z tehoz vstupu bez § 10 a bez samostatneho zakladu. Danovy bonus ji nesnizuje pod nulu.
--- Cisty model vychazi z dane pred zapoctem. Vychozi vystup podle EPO za rok 2025 pouzije dan po zapoctu
--- u zahranicniho kapitalu bez zdanitelnych prijmu § 10 a bez samostatneho zakladu.
+-- Prosty zapocet podle § 38f snizuje danovou povinnost. Jeho strop pocitame znovu bez § 10.
+-- Podil prijmu a dane § 10 u kazdeho statu potvrzuje vstup. Smluvni sazba je pro obe casti stejna.
 -- Predpokladame radne priznani za cele zdanovaci obdobi, ktere je poslednim znamym.
-def taxForAdvances (p : Params) (t : Taxpayer) : Result :=
-  compute p { t with other := {} }
+def taxForAdvances (p : Params) (t : Taxpayer) (general : List GeneralSource := [])
+    (ratio : Rat → Rat := id) : Result :=
+  let base := { t with other := {} }
+  if general.isEmpty then compute p base
+  else (computeCredited p base none (general.map GeneralSource.forAdvances) [] ratio).result
 
-/-- § 38a odst. 1: bez prirazky zustane po prepoctu dan pred posouzenim § 38b. -/
-def lastKnownLiability (p : Params) (t : Taxpayer) : Int :=
-  (taxForAdvances p t).taxComputed
+/-- § 38a odst. 1 a § 38f odst. 2: dan po zapoctu a slevach pred posouzenim § 38b. -/
+def lastKnownLiability (p : Params) (t : Taxpayer) (general : List GeneralSource := [])
+    (ratio : Rat → Rat := id) : Int :=
+  (taxForAdvances p t general ratio).taxComputed
+
+/-- Vylouceni § 10 se tyka zakladu, zahranicnich prijmu i zaplacene dane. -/
+theorem liability_without_other (p : Params) [p.Enacted] (t : Taxpayer) (general : List GeneralSource) :
+    lastKnownLiability p t general =
+      (computeCredited p { t with other := {} } none (general.map GeneralSource.forAdvances) []).result.taxComputed := by
+  cases general with
+  | nil => simp [lastKnownLiability, taxForAdvances, computeCredited_nil]
+  | cons => rfl
+
+theorem credit_advance_example :
+    let t : Taxpayer := {
+      employment := 200000, selfEmployed := { trade := 1000000 }
+      capital := { other := 400000 }, other := { occasional := 100000 } }
+    let source : GeneralSource := {
+      income := 500000, taxPaid := 100000, treatyRatePct := 20
+      income10 := 100000, tax10 := 20000 }
+    lastKnownLiability p2025 t [source] = 59160 := by decide +kernel
 
 /-- § 38a odst. 5 a § 36 odst. 6 do konce roku 2026: z prijmu podle § 6 odst. 4 zahrnutych do priznani
 srazel platce dan zvlastni sazbou, zalohy podle § 38h z nich srazet nemel. Od roku 2027 jsou tyto prijmy
@@ -75,8 +106,8 @@ def incomeTaxAdvances (liability : Int) (share : Rat) : List Advance :=
     [3, 6, 9, 12].map fun month => ⟨month, DanovyRad.Rounding.roundAdvanceUp ((liability : Rat) / 4 * share)⟩
 
 /-- Zalohy na dalsi zalohove obdobi z rocniho vypoctu poplatnika. -/
-def nextAdvances (p : Params) (t : Taxpayer) : List Advance :=
-  incomeTaxAdvances (lastKnownLiability p t) (advanceShare t)
+def nextAdvances (p : Params) (t : Taxpayer) (general : List GeneralSource := []) : List Advance :=
+  incomeTaxAdvances (lastKnownLiability p t general) (advanceShare t)
 
 theorem advances_example :
     incomeTaxAdvances 59160 1 = [⟨6, 23700⟩, ⟨12, 23700⟩] ∧ incomeTaxAdvances 30000 1 = [] ∧
@@ -94,7 +125,7 @@ theorem advance_share_included_withholding :
     advanceShare { employment := 100000 } (withoutAdvanceDuty p2026 100000) = 0 := by decide +kernel
 
 attribute [law_rule] advanceExemptLimit advanceQuarterlyLimit advanceHalfYearPct advanceWaiverSharePct
-  advanceHalfSharePct Advance taxForAdvances lastKnownLiability withoutAdvanceDuty advanceShare incomeTaxAdvances
+  advanceHalfSharePct Advance GeneralSource.forAdvances taxForAdvances lastKnownLiability withoutAdvanceDuty advanceShare incomeTaxAdvances
   nextAdvances
 
 /-- § 38a odst. 3 a 4 ZDP a § 33 odst. 4 danoveho radu: zaloha je splatna do 15. dne uvedeneho mesice. -/
