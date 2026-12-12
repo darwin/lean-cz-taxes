@@ -59,6 +59,17 @@ a v nové variantě uvést jen to, co se změnilo. Po sestavení projektu zkuste
 [Tři ukázkové rozhovory](doc/pribehy.md) vysvětlují, jaké údaje potřebujete a jak číst výsledky.
 Své dokumenty a výstupy se skutečnými částkami ukládejte mimo repozitář.
 
+### S vlastním agentem
+
+Agentovi, který umí číst soubory a spouštět příkazy, stačí ukázat [návod pro agenta](skills/cz-taxes/SKILL.md).
+Začít můžete třeba takto.
+
+> Přečti si `skills/cz-taxes/SKILL.md`. Chci srovnat výdajový paušál a skutečné výdaje
+> za rok 2026. Zeptej se mě na chybějící údaje a scénář ulož do `~/moje-dane/2026.md`.
+> Kdybych dostal další zakázku, chci ji později porovnat s původním plánem.
+
+[Jak zapojit agenta a chránit vstupy](doc/scenare.md#práce-s-agentem)
+
 ## Co model pokrývá
 
 | Oblast | Předpis | Podrobnosti |

@@ -4,6 +4,22 @@ Do jednoho souboru můžete napsat otázku, předpoklady i vstupy výpočtu. Př
 bloky `dane`. Ostatní text zůstane pro vás a vašeho agenta. Výstupem překladu je běžný
 [vstupní JSON](vstup.md), který dál zpracuje stejný model v Leanu.
 
+## Práce s agentem
+
+Dejte agentovi přístup k místnímu projektu, k adresáři se scénáři a k příkazové řádce.
+Odkaz na [`skills/cz-taxes/SKILL.md`](../skills/cz-taxes/SKILL.md) mu stačí i bez instalace.
+Pokud váš nástroj podporuje skills, můžete mu zpřístupnit celý adresář `skills/cz-taxes/`
+včetně `references/`. U samostatné kopie mu sdělte i cestu k projektu.
+
+Při první návštěvě popište, jaké rozhodnutí řešíte. Při další stačí odkázat na uložený dokument.
+Například „V `2026.md` přidej variantu s další zakázkou. Do konce roku by mi přišlo 200 tisíc navíc
+ze stejné živnosti bez dalších výdajů. Kolik navíc mi zbude?“ Příkaz `diff` vám umožní změny
+zkontrolovat i bez agenta. [Další rozhovory a očekávané výsledky](pribehy.md)
+
+Výpočet probíhá na vašem počítači. To, které části rozhovoru, dokumentů a výstupů odejdou
+k poskytovateli agenta, závisí na jeho nastavení. Pro výpočet nepotřebujete identifikační údaje.
+Chcete-li částky ponechat jen u sebe, použijte příkazy přímo nebo pracujte s lokálním agentem.
+
 ## První srovnání
 
 Po [sestavení projektu](../README.md#jak-to-spustit) si zkuste některý ze [tří rozhovorů](pribehy.md).

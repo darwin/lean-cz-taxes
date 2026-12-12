@@ -1,0 +1,46 @@
+# Co je potřeba zjistit
+
+Uživatel může přijít s hotovým souborem, několika větami nebo jen změnou proti minulému roku.
+Při výběru otázek vycházej z toho, zda by jiná odpověď mohla ovlivnit požadovaný výsledek.
+Příklady rozhovorů s ověřenými syntetickými částkami jsou v `doc/pribehy.md`.
+
+## Chybějící údaj
+
+- „Nic jsem nezaplatil“ může znamenat známou nulu. „Částku zatím nemám“ zapiš jako `?` na pravé
+  straně potřebného přiřazení a poznamenej do prózy, z čeho se doplní.
+- Pole mimo řešenou otázku lze vynechat, pokud rozumíš jeho výchozí hodnotě. Pokud uživatel
+  chce znát jen roční daň, nepotřebuješ všechny již zaplacené zálohy. Bez nich nevyčísluj doplatek.
+- Pokud chybí podstatný údaj a uživatel chce prozkoumat rozsah, nech ho vymezit možné hodnoty.
+  Použij pro ně pojmenované hypotézy. V dokumentu s `?` nelze spustit ani ostatní varianty.
+- Pokud si odporuje próza a vstup, ukaž obě místa a ověř, co je aktuální. Nepřepisuj automaticky
+  dřívější skutečnost dnešním odhadem.
+
+## Podnikání
+
+„Paušál“ může být výdajový paušál v běžném přiznání nebo zvolené pásmo paušálního režimu.
+Zjisti druh činnosti, tržby, daňové výdaje a rozhodné měsíce. Skutečné daňové výdaje a zaplacené peníze
+vedeme odděleně. Při změně tržeb měň i `tok.prijato`, jen pokud se změnil skutečný příjem peněz.
+Zkontroluj, zda se se zakázkou nezměnily i náklady.
+
+U pojistného rozlišuj měsíce hlavní a vedlejší činnosti, doby bez minima a výjimky.
+Vynechané skupiny pojistného mohou znamenat, že se příslušné pojistné vůbec nespočítalo.
+Při přechodu mezi režimy ověř i jednorázové údaje a podmínky, které přebírá model ze vstupu.
+
+## Zaměstnání, domácnost a investice
+
+Roční `zamestnani` stačí pro řadu otázek k dani. Pro výpočet pojistného zaměstnance potřebuješ měsíční
+mzdy a relevantní informace k minimu. Nezapočítej tutéž mzdu dvakrát. Seznam `osobni.deti` obsahuje
+u jednoduchých hodnot příznak ZTP/P, takže `[false, false]` označuje dvě děti. Ověř pořadí,
+měsíce a rozdělení mezi rodiče.
+
+U úroků ověř režim úvěru, období, podíl domácnosti a způsobilou část úroků podle podkladu uživatele.
+U prodeje se ptej na celoroční úhrny, délku držby a pořizovací náklady. Prodejní cena a zisk jsou různé údaje.
+Při skoku ve výsledku se podívej na řádky osvobození a základu, které změnu způsobily.
+
+## Čas
+
+Pro dvě srovnatelné situace podle pravidel dvou let použij samostatné roční dokumenty se společným podkladem.
+Pro skutečné pokračování použij `roky`. Před odvozením dalšího roku projdi přenášená pole, zejména příjmy,
+rodinné okolnosti a prodeje, které se nemusejí opakovat. Příkaz `rok 2027` bez `z 2026` v řadě začíná
+nové zadání, ale přenos výsledků z předchozích let zůstává zapnutý. Pokud se částky mění jen do budoucna,
+uchovej dřívější období. Vždy rozlišuj odhad příjmů uživatele a odhad parametrů modelu.

@@ -49,6 +49,8 @@ hranice modelu drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
 - **[Scénáře v Markdownu](doc/scenare.md)** se překládají do stávajícího JSON. Rozbalení `zaklad`
   a rozdíly variant počítá Lean, přenosy mezi roky `tools/years.py`. Do překladače nepatří daňová pravidla.
   Ukázky v `examples/scenare/` jsou syntetické včetně prózy a vložených podkladů.
+- **Pro práci s uživatelovým scénářem** slouží [`skills/cz-taxes/SKILL.md`](skills/cz-taxes/SKILL.md).
+  Při změnách rozhraní udržuj jeho příklady a odkazy v souladu s příkazy a dokumentací.
 - **Identifikátory anglicky, komentáře v kódu česky bez diakritiky** (Lean doc-komentáře, Python docstringy
   i řádkové komentáře). Doslovné citace zákona v `Quotes.lean` zůstávají
   s diakritikou, protože se porovnávají s oficiálním textem. Dokumentace a report česky s diakritikou;
