@@ -1,0 +1,77 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Portál POHODA, povinné odvody SP a ZP podnikatele FO v příkladech, tabulky 1 až 3",
+    "url": "https://portal.pohoda.cz/pro-podnikatele/jak-zacit-podnikat/povinne-odvody-sp-a-zp-podnikatele-fo-v-prikladech/"
+  },
+  "radky": {
+    "zd": {"nazev": "Základ ze samostatné činnosti", "model": "dilci zaklad § 7"},
+    "vzSP": {"nazev": "Skutečný vyměřovací základ SP", "model": "duchodove: vymerovaci zaklad § 5b"},
+    "vzZP": {"nazev": "Skutečný vyměřovací základ ZP", "model": "zdravotni: vymerovaci zaklad § 3a"},
+    "sp": {"nazev": "Důchodové pojistné", "model": "duchodove: pojistne OSVC § 7/1"},
+    "zp": {"nazev": "Zdravotní pojistné", "model": "zdravotni: pojistne OSVC § 2"},
+    "celkem": {"nazev": "Celkem odvody SP a ZP", "model": {"plus": ["duchodove: pojistne OSVC § 7/1", "zdravotni: pojistne OSVC § 2"]}}
+  },
+  "priklady": [
+    {
+      "nazev": "Příklad 1, tabulka A",
+      "popis": "Celoroční hlavní činnost se zdravotním minimem.",
+      "obdobi": 2025,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 250000, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}},
+      "zadano": {"zd": 250000},
+      "hodnoty": {"zd": 250000, "vzSP": 195540, "vzZP": 279342, "sp": 57098, "zp": 37712, "celkem": 94810}
+    },
+    {
+      "nazev": "Příklad 1, tabulka B",
+      "popis": "Celoroční hlavní činnost se zdravotním minimem.",
+      "obdobi": 2025,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 550000, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}},
+      "zadano": {"zd": 550000},
+      "hodnoty": {"zd": 550000, "vzSP": 302500, "vzZP": 279342, "sp": 88330, "zp": 37712, "celkem": 126042}
+    },
+    {
+      "nazev": "Příklad 2, tabulka A",
+      "popis": "Celoroční vedlejší činnost při pobírání rodičovského příspěvku, bez zdravotního minima.",
+      "obdobi": 2025,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 110000, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 12, "zdravotniMinimumMesicu": 0}},
+      "zadano": {"zd": 110000},
+      "hodnoty": {"zd": 110000, "vzSP": 0, "vzZP": 55000, "sp": 0, "zp": 7425, "celkem": 7425}
+    },
+    {
+      "nazev": "Příklad 2, tabulka B",
+      "popis": "Celoroční vedlejší činnost při pobírání rodičovského příspěvku, bez zdravotního minima.",
+      "obdobi": 2025,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 250000, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 12, "zdravotniMinimumMesicu": 0}},
+      "zadano": {"zd": 250000},
+      "hodnoty": {"zd": 250000, "vzSP": 137500, "vzZP": 125000, "sp": 40150, "zp": 16875, "celkem": 57025}
+    },
+    {
+      "nazev": "Příklad 3, tabulka A",
+      "popis": "Narození dítěte 13. července, bez přerušení podnikání. Červenec se počítá jako vedlejší činnost, zdravotní minimum odpadá od srpna.",
+      "obdobi": 2025,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 200000, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveHlavniMesicu": 6, "duchodoveVedlejsiMesicu": 6, "zdravotniMinimumMesicu": 7}},
+      "zadano": {"zd": 200000},
+      "hodnoty": {"zd": 200000, "vzSP": 152770, "vzZP": 162949.5, "sp": 44609, "zp": 21999, "celkem": 66608}
+    },
+    {
+      "nazev": "Příklad 3, tabulka B",
+      "popis": "Narození dítěte 13. července, bez přerušení podnikání. Červenec se počítá jako vedlejší činnost, zdravotní minimum odpadá od srpna.",
+      "obdobi": 2025,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 400000, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveHlavniMesicu": 6, "duchodoveVedlejsiMesicu": 6, "zdravotniMinimumMesicu": 7}},
+      "zadano": {"zd": 400000},
+      "hodnoty": {"zd": 400000, "vzSP": 220000, "vzZP": 200000, "sp": 64240, "zp": 27000, "celkem": 91240}
+    }
+  ]
+}
