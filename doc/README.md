@@ -1,0 +1,24 @@
+# Dokumentace lean-cz-taxes
+
+[O projektu](../README.md) · [První vlastní výpočet](rychly-start.md) · [Návod pro agenta](../skills/cz-taxes/SKILL.md)
+
+## Co mohu spočítat
+
+- [Katalog výpočtů](../skills/cz-taxes/references/vypocty.md) pomůže vybrat příkaz podle otázky.
+- [Tři příběhy](pribehy.md) ukazují, jak s agentem porovnat režimy OSVČ, prodej cenných papírů a přenos ztráty.
+- [Scénáře v Markdownu](scenare.md) vysvětlují zápis, vkládání podkladů, dědění variant a propojení roků.
+- [Reference vstupního JSON](vstup.md) popisuje jednotlivá pole, výchozí hodnoty a další nástroje.
+- [Hranice modelu](hranice-modelu.md) upřesňují, jaké údaje předpokládáme a které situace výpočet vynechává.
+
+## Jak ověřím výsledek
+
+- [Příběh 40 haléřů](halere.md) spojuje konkrétní vstup, korekci podle formuláře a důkaz v Leanu.
+- [Výsledky a věty](vysledky.md) uvádějí meze, skoky a body zvratu.
+- [Ověření](overeni.md) popisuje kontroly citací a srovnání s formuláři i nezávislými příklady.
+- [Výkladové otázky](otazky.md) zachycují otevřené problémy i zdůvodnění zvolených postupů.
+
+## Jak je projekt postavený
+
+- [Vývoj a zdroje předpisů](vyvoj.md) · [CzLaw](../CzLaw/README.md) · [CzFixes](../CzFixes/README.md)
+- [Dopad návrhu zákona](aviza.md) · [Lexifina](lexifina.md) · [Sesterské projekty](sesterske-projekty.md)
+- [Pravidla pro přispěvatele](../AGENTS.md) · [Backlog](../BACKLOG.md)

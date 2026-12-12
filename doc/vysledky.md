@@ -8,7 +8,10 @@ Věty v `CzLaw` platí pro čistý model (`"korekce": "zadne"`). Výchozí ročn
 [korekce podle EPO](hranice-modelu.md#korekce-podle-formulářů) doložené pro období 2025 a 2026.
 [Samostatné věty](../CzFixes/Formulare/Zdp/Dpfo/Theorems.lean) dokazují, že celokorunové výdaje ve všech sazbách
 i nájmu ponechají poplatníka beze změny a že zaokrouhlení posune každou částku nejvýše o půl koruny.
-Věta `secondary_threshold_2025` ověřuje první řádek tabulky. Další dva hlídají testy CLI.
+[Spustitelná ukázka](halere.md) vysvětluje první řádek, který ověřuje věta `secondary_threshold_2025`.
+Pro oba příjmy z roku 2026 dokazuje `secondary_threshold_2026` základ a pojistné po korekci,
+pro vyšší příjem i hodnoty bez korekce. Oba případy hlídají také testy CLI.
+EPO v těchto případech dokládá základy, pojistné počítá model.
 
 | Celoroční vedlejší živnost, výdaje 60 % | Čistý základ § 7 | Čisté pojistné | Základ s korekcí | Pojistné s korekcí |
 | --- | ---: | ---: | ---: | ---: |

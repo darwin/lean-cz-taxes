@@ -1,140 +1,120 @@
 # lean-cz-taxes
 
-**Počítáme české daně v [Leanu 4](https://lean-lang.org).** Pro stejné příjmy a výdaje lze porovnat, kolik OSVČ
-zbude po dani a pojistném při uplatnění skutečných výdajů, při využití výdajového paušálu a v paušálním režimu.
+**Kolik mi po dani a pojistném zbude?** Popište svou situaci v Markdownu, přidejte variantu
+a porovnejte, co se změnilo. Scénář si můžete vést sami nebo [s vlastním agentem](#s-vlastním-agentem).
+Výpočet běží lokálně v [Leanu 4](https://lean-lang.org).
 
-[Knihovna CzLaw](CzLaw/README.md) převádí pravidla daně z příjmů fyzických osob a pojistného OSVČ pro roky
-2025 až 2027 na spustitelný výpočet.
-Vlastnosti výpočtu ověřuje jádro Leanu a každá částka převzatá ze zákona má doslovnou citaci ustanovení, kterou
-skript ověří proti otevřeným datům [e-Sbírky](https://opendata.eselpoint.cz/).
+Například živnostník za rok 2026 přijal 1 500 000 Kč a zaplatil 1 000 000 Kč uznatelných výdajů.
+V [jeho scénáři](examples/scenare/osvc.md) stačí k porovnání s výdajovým paušálem dva řádky.
 
-**Roční výpočet standardně používá korekce podle EPO.** Samostatná knihovna [CzFixes](CzFixes/README.md)
-upraví procentní výdaje a koeficient zápočtu. Opírá se o
-[záznamy za roky 2025 a 2026](examples/formulare/dpfdp7-prilohy.json). V dalších letech a u odhadů označí výstup
-použité korekce jako neověřené. Pro čistý výpočet, k němuž se vztahují věty `CzLaw`, přidejte do kořene JSON
-`"korekce": "zadne"`. [Přepínač a příklad](doc/vstup.md#korekce-podle-formulářů) · [Doklad změn](doc/vstup.md#doklad-v-json)
+```dane
+varianta "Skutečné výdaje" z "Výdajový paušál"
+    osvc.vydaje = "skutecne"
+```
 
-This Lean 4 model computes annual Czech personal income tax for 2025 through 2027 and the annual public health and pension
-insurance premiums of a self-employed person, including the flat-rate regime with its flat tax and monthly flat
-advances. Its proofs cover selected rules and thresholds. A command-line tool compares
-JSON scenarios, and the build checks statutory quotations against the official e-Sbírka texts and reference
-scenarios against rows of the official tax return and pension insurance forms and against published worked examples.
-The annual CLI applies corrections observed in the 2025 and 2026 electronic tax returns by default. Set `"korekce": "zadne"`
-at the JSON root to run the underlying legal model.
+**Se skutečnými výdaji mu zbude o 31 896 Kč víc.** V obou variantách odešla z účtu stejná částka.
+Liší se výdaje uplatněné při výpočtu daně a pojistného.
+
+[První vlastní výpočet](doc/rychly-start.md) · [Práce s agentem](#s-vlastním-agentem) ·
+[Katalog výpočtů](doc/README.md#co-mohu-spočítat) · [Ověření výsledku](#proč-výsledkům-věřit) ·
+[Vývoj modelu](doc/vyvoj.md)
+
+## Jak to spustit
+
+V kořeni projektu potřebujete Lean 4 s Lake a pro `cz-tax` Python 3.9 nebo novější.
+[Instalace pro macOS a Ubuntu](doc/rychly-start.md#instalace) popisuje i výběr správné verze Leanu.
+
+```bash
+lake build
+./cz-tax diff examples/scenare/osvc.md
+```
 
 ## Ukázka
 
-Živnost s příjmy 1 500 000 Kč, která za rok zaplatí na výdajích 1 000 000 Kč, ve třech variantách: výdajový paušál
-60 %, skutečné výdaje a paušální režim v prvním pásmu.
+První část výstupu porovnává skutečné výdaje s výdajovým paušálem.
 
-```bash
-lake exe dpfo examples/varianty.json
-```
-
+<!-- vysledek: osvc -->
 ```text
-Varianta                        | 1. OSVC pausal | 2. OSVC skutecne | 3. OSVC pausalni dan
-dilci zaklad § 7                |        600 000 |          500 000 |                    -
-predepsana dan § 38b            |         59 160 |           44 160 |                    -
-zdravotni: pojistne OSVC § 2    |         40 500 |           39 664 |                    -
-duchodove: pojistne OSVC § 7/1  |         96 360 |           80 300 |                    -
-pausalni: dan a pojistne za rok |              - |                - |              109 928
-penezni tok po DPFO a pojistnem |        303 980 |          335 876 |              390 072
+Skutečné výdaje proti variantě Výdajový paušál
+  osvc.vydaje: "pausal" → "skutecne"
+  rozdíl odvodů -31 896 Kč, rozdíl čistého toku 31 896 Kč
 ```
 
-Po dani a pojistném zbude 303 980 Kč s výdajovým paušálem, 335 876 Kč se skutečnými výdaji a 390 072 Kč
-v paušálním režimu. Výřez je zkrácený: celá tabulka má jedenáct variant a všechny mezivýsledky.
-[Stejné varianty v Markdownu](examples/scenare/varianty.md) · [Vstupní JSON](examples/varianty.json) · [Očekávaný výstup](examples/varianty.txt)
+Druhé srovnání předpokládá, že živnostník už od ledna splňuje podmínky prvního pásma paušálního režimu.
+[Všechny tři výsledky a jejich předpoklady](doc/pribehy.md)
 
 ## Vlastní scénář
 
-V [Markdownu](doc/scenare.md) můžete mezi výpočty zapisovat poznámky, sdílet údaje z více souborů
-a v nové variantě uvést jen to, co se změnilo. Po sestavení projektu zkuste následující příkazy.
-
-```bash
-./cz-tax diff examples/scenare/osvc.md
-./cz-tax show examples/scenare/domacnost.md
-./cz-tax years examples/scenare/roky.md
-```
-
-[Tři ukázkové rozhovory](doc/pribehy.md) vysvětlují, jaké údaje potřebujete a jak číst výsledky.
-Své dokumenty a výstupy se skutečnými částkami ukládejte mimo repozitář.
+V [rychlém startu](doc/rychly-start.md) přidáte zakázku za 200 000 Kč. Do dokumentu můžete psát
+poznámky, sdílet podklady mezi variantami a [propojit několik let](doc/scenare.md#nezávislé-roky-a-řada-let).
+Dokumenty a výstupy se skutečnými údaji ukládejte **mimo tento veřejný repozitář**.
 
 ### S vlastním agentem
 
-Agentovi, který umí číst soubory a spouštět příkazy, stačí ukázat [návod pro agenta](skills/cz-taxes/SKILL.md).
-Začít můžete třeba takto.
+Agentovi s přístupem k souborům a terminálu můžete dát rovnou tento úkol.
 
 > Přečti si `skills/cz-taxes/SKILL.md`. Chci srovnat výdajový paušál a skutečné výdaje
 > za rok 2026. Zeptej se mě na chybějící údaje a scénář ulož do `~/moje-dane/2026.md`.
 > Kdybych dostal další zakázku, chci ji později porovnat s původním plánem.
 
-[Jak zapojit agenta a chránit vstupy](doc/scenare.md#práce-s-agentem)
+[Návod pro agenta](skills/cz-taxes/SKILL.md) · [Soukromí a nastavení](doc/scenare.md#práce-s-agentem) ·
+[Ukázkové rozhovory](doc/pribehy.md)
 
 ## Co model pokrývá
 
-| Oblast | Předpis | Podrobnosti |
-| --- | --- | --- |
-| Daň z příjmů fyzických osob: příjmy podle § 6 až § 10, nezdanitelné části, slevy a zvýhodnění na děti, zálohy na další období | zákon č. 586/1992 Sb. | [Poplatník a příjmy](doc/hranice-modelu.md#poplatník-a-příjmy) |
-| Paušální režim: pásma, paušální daň a zálohy | zákon č. 586/1992 Sb. | [Paušální režim](doc/hranice-modelu.md#paušální-režim) |
-| Zdravotní pojistné OSVČ a OBZP | zákon č. 592/1992 Sb. | [Zdravotní pojistné OSVČ](doc/hranice-modelu.md#zdravotní-pojistné-osvč) |
-| Důchodové pojistné OSVČ | zákony č. 589/1992 Sb. a č. 155/1995 Sb. | [Důchodové pojistné OSVČ](doc/hranice-modelu.md#důchodové-pojistné-osvč) |
-| Den vzniku plátcovství DPH | zákon č. 235/2004 Sb. | [Obrat pro registraci k DPH](doc/hranice-modelu.md#obrat-pro-registraci-k-dph) |
+Roční výpočet pro daňového rezidenta podporuje **2025, 2026 a 2027**.
+Pro další roky lze [zadat předpoklady](doc/vstup.md#rok-bez-vyhlášených-parametrů).
 
-Roční výpočet pokrývá roky 2025 až 2027. Model počítá pro daňového
-rezidenta. Co přebírá ze vstupu a co vynechává, uvádí [Hranice modelu](doc/hranice-modelu.md).
+| Co řešíte | Co lze porovnat |
+| --- | --- |
+| [Podnikání](doc/hranice-modelu.md#poplatník-a-příjmy) | DPFO, zdravotní a důchodové pojistné OSVČ, skutečné výdaje, výdajový paušál a [paušální režim](doc/hranice-modelu.md#paušální-režim) |
+| [Mzda](doc/vstup.md#zaměstnání-a-dohody) a [domácnost](doc/vstup.md#rozdělení-v-domácnosti) | Měsíční mzdy a dohody, odpočty, slevy a zvýhodnění na děti |
+| [Kapitál, nájem a prodeje](doc/vstup.md#ostatní-příjmy) | Vybrané příjmy podle § 8 až § 10 včetně cenných papírů a kryptoaktiv |
+| [Plánování](doc/vstup.md#platební-kalendář) | Hranice, doplatky, zálohy, termíny a přenos ztráty mezi roky |
+| [Samostatné výpočty](doc/vstup.md#osvč-nebo-sro) | Výplata z jednočlenné s.r.o., srovnání s OSVČ a [vznik plátcovství DPH](doc/hranice-modelu.md#obrat-pro-registraci-k-dph) |
+
+Podmínky jednotlivých výpočtů a vynechané případy uvádějí [Hranice modelu](doc/hranice-modelu.md).
 
 ## Proč výsledkům věřit
 
-- **Věty.** Vlastnosti výpočtu dokazuje jádro Leanu. Například každých dalších 100 Kč základu zvýší daň podle § 16
-  nejvýše o 23 Kč. [Co model počítá a dokazuje](doc/vysledky.md)
-- **Citace.** Každé počítající pravidlo a každá částka ze zákona nese doslovný úryvek ustanovení. `just check` ho
-  ověří proti znění z otevřených dat e-Sbírky.
-- **Vnější případy.** Syntetické případy porovnáváme řádek po řádku s elektronickým přiznáním EPO, s přehledem ČSSZ
-  a s úředními, zkouškovými a výukovými příklady. Každý rozdíl musí mít zapsaný důvod.
-- **Vnější srovnání.** Samostatně lze spustit srovnání s 804 mzdovými scénáři OECD, s českým modelem Lexifiny a s [otevřenými kalkulačkami OSVČ a mezd](doc/overeni.md#otevřené-kalkulačky-osvč-a-mezd).
-  [Jak se model ověřuje](doc/overeni.md)
+[Jak může 40 haléřů rozhodnout o 17 948 Kč?](doc/halere.md) Spusťte příklad a sledujte jednu částku
+od vstupu přes ustanovení zákona a chování formuláře až po důkaz v Leanu.
 
-## Jak to spustit
+- **Pravidla a důkazy.** [CzLaw](CzLaw/README.md) obsahuje spustitelná pravidla a
+  [věty o jejich vlastnostech](doc/vysledky.md). Jejich důkazy ověřuje jádro Leanu.
+- **Citace.** Kontrola porovnává doslovné úryvky u pravidel a zákonných částek se zněními
+  z [otevřených dat e-Sbírky](https://opendata.eselpoint.cz/).
+- **Vnější ověření.** [Porovnání po řádcích](doc/overeni.md) zachycuje shody i vysvětlené odchylky
+  od formulářů a publikovaných příkladů. Samostatně lze výpočet srovnat s OECD, Lexifinou a otevřenými kalkulačkami.
 
-K sestavení potřebujete Lean 4 s Lake. Příkaz `just check` navíc používá `just`, Bash a Python 3.9 nebo novější
-(pouze standardní knihovnu). Verzi Leanu pro tento projekt vybere `elan` podle souboru `lean-toolchain`.
-
-- Na macOS s Homebrew nainstalujte nástroje příkazem `brew install elan-init just python`. [Balíček elan-init](https://formulae.brew.sh/formula/elan-init)
-- Na Ubuntu 24.04 nainstalujte `sudo apt install just python3 git curl`, potom spusťte instalátor elanu a v novém terminálu přejděte do adresáře projektu. [Instalace elanu](https://lean-lang.org/install/manual/), [balíčky just pro další systémy](https://just.systems/man/en/packages.html)
-
-```bash
-lake build
-just check
-lake exe dpfo examples/varianty.json
-```
+Roční výpočet standardně používá [korekce podle EPO](CzFixes/README.md) doložené pro roky 2025 a 2026.
+Pro další roky a odhady označí použité korekce jako neověřené. Pro čistý model nastavte v Markdownu
+za rok před první variantu `korekce = "zadne"`. [Volba v JSON a její dopady](doc/vstup.md#korekce-podle-formulářů)
 
 ## Dokumentace
 
-| Dokument | Obsah |
-| --- | --- |
-| [Scénáře v Markdownu](doc/scenare.md) | komentáře, společné podklady, odvozené varianty, návaznost let a příkazy `cz-tax` |
-| [Vstupní JSON](doc/vstup.md) | formát souboru s variantami, výchozí hodnoty a pravidla zadávání |
-| [Hranice modelu](doc/hranice-modelu.md) | co model předpokládá, co přebírá ze vstupu a co nepočítá |
-| [Co model počítá a dokazuje](doc/vysledky.md) | dokázané věty, konkrétní částky, skoky a body zvratu paušálního režimu |
-| [Jak se model ověřuje](doc/overeni.md) | citace, vnější případy a jejich pokrytí, testovací data pro roky 2025 a 2026, srovnání s OECD, Lexifinou a otevřenými kalkulačkami |
-| [Výkladové otázky](doc/otazky.md) | otevřené otázky a vyřešená výkladová rozhodnutí |
-| [Struktura repozitáře a zdrojové texty](doc/vyvoj.md) | moduly, přidání dalšího předpisu a texty z e-Sbírky |
-| [Sesterské projekty](doc/sesterske-projekty.md) | české i zahraniční příklady formalizace práva |
-| [Backlog](BACKLOG.md) | plánovaná rozšíření a jejich pořadí |
-| [AGENTS.md](AGENTS.md) | konvence citací, kódu a commitů |
+[Rozcestník](doc/README.md) · [Scénáře v Markdownu](doc/scenare.md) · [Reference JSON](doc/vstup.md) ·
+[Otevřené otázky](doc/otazky.md) · [Backlog](BACKLOG.md) · [Pravidla pro přispěvatele](AGENTS.md)
 
 ## Příbuzné projekty
 
-Český sesterský projekt **[thewulf7/lean-cz-law](https://github.com/thewulf7/lean-cz-law)** hledá v předpisech
-z e-Sbírky například odkazy na chybějící odstavce nebo duplicitní číslování. Jeho nálezy zveřejňuje
-**[Žurnálka](https://zurnalka.cz/)**.
+Český sesterský projekt [thewulf7/lean-cz-law](https://github.com/thewulf7/lean-cz-law) hledá
+v předpisech z e-Sbírky například chybějící odstavce nebo duplicitní číslování.
+Nálezy zveřejňuje [Žurnálka](https://zurnalka.cz/). Další inspirací byly [Catala](https://catala-lang.org)
+a [lean-canadian-law](https://github.com/richardsondx/lean-canadian-law).
+[České i zahraniční příklady formalizace práva](doc/sesterske-projekty.md)
 
-Projekt navazuje na úvahy o jazyce [Catala](https://catala-lang.org) (2023–2025) a na kanadský projekt
-[lean-canadian-law](https://github.com/richardsondx/lean-canadian-law). Ten vedle křížových odkazů ve federálních
-zákonech ověřuje i vlastnosti výpočtu dávky Canada Workers Benefit. České i zahraniční příklady formalizace práva
-a náměty pro tento model shrnuje [index sesterských projektů](doc/sesterske-projekty.md).
+## English overview
+
+Compare Czech personal income tax and insurance contributions for 2025–2027. Write a
+[Markdown scenario](examples/scenare/osvc.md) yourself or with [your agent](skills/cz-taxes/SKILL.md),
+derive alternatives and carry losses across years. Run `lake build` and then `./cz-tax diff examples/scenare/osvc.md`.
+The CLI compiles the document to JSON for a Lean 4 model with machine-checked proofs, statutory quotations
+and comparisons with published examples. Annual calculations apply form corrections observed in Czech
+electronic tax returns for 2025 and 2026 by default. Set `korekce = "zadne"` before the first variant
+to use the underlying model.
 
 ## Licence
 
-Kód je pod licencí [MIT](LICENSE). Texty předpisů v `sources/esbirka/` pocházejí z otevřených dat e-Sbírky; právní předpisy
-jsou úředními díly a autorskoprávní ochraně nepodléhají (§ 3 písm. a) zákona č. 121/2000 Sb., autorský zákon).
+Kód má licenci [MIT](LICENSE). Texty předpisů v `sources/esbirka/` pocházejí z otevřených dat e-Sbírky.
+Právní předpisy jsou úředními díly a autorskoprávní ochraně nepodléhají (§ 3 písm. a) zákona č. 121/2000 Sb.).
