@@ -15,7 +15,7 @@ Starší výstup může patřit jiné verzi scénáře. U `cz-tax` zkontrolujte
 | [Vyčíslit roční daň a pojistné](../../../doc/vystup.md) | `./cz-tax run examples/scenare/osvc.md --json` | Rozlišujte `castky` a `platby`. Pro vypořádání potřebujete zálohy. |
 | Porovnat varianty | `./cz-tax diff examples/scenare/osvc.md --ucel tok --json` | Porovnává se s přímým základem. Při změně počtu osob zkontrolujte, komu částky patří. |
 | [Připravit zprávu](../../../doc/nastroje.md#zpráva-o-variantách) | `./cz-tax report examples/scenare/osvc.md` | Vypíše Markdown, s `--html` stránku. Vyžaduje období bez odhadu parametrů. |
-| [Přenést nevyužitou ztrátu](../../../doc/vstup/roky.md#výpočet-přes-více-let) | `./cz-tax years examples/scenare/roky.md --json` | Jedna osoba, po sobě jdoucí roky. Čtěte `prenosy`, `vstup` a `poznamky`. |
+| [Přenést nevyužitou ztrátu](../../../doc/vstup/roky.md#výpočet-přes-více-let) | `./cz-tax years examples/scenare/roky.md --ucel dan --strict --json` | Jedna osoba, po sobě jdoucí roky. Čtěte `prenosy`, `ztraty`, `vstup` a `poznamky`. |
 | Předat zadání jinému programu | `./cz-tax compile examples/scenare/osvc.md` | Vstupní JSON uchová odkazy na základy a změny. |
 
 U výpočtu z hotového ročního JSON použijte `lake exe dpfo --json examples/varianty.json`.

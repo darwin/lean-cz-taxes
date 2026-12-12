@@ -6,6 +6,7 @@ jedné variantě nebo jedné osobě při spolupráci. Částky jsou v Kč.
 | Otázka | V dokladu hledejte | Jak výsledek číst |
 | --- | --- | --- |
 | Kolik vyšla daň za celý rok? | `castky.danPoBonusu` | Roční daň po započtení nároku na bonus, před vypořádáním plateb |
+| Kolik činí daň včetně srážek mimo přiznání? | `kontrola.polozky[].hodnota` s `--ucel dan-celkem` | Přičte daň z dohod a mezd, která zůstala mimo přiznání. [Příklad s DPP](../examples/zkousky/10/plan.md) |
 | Kolik zbývá doplatit? | `platby.doplatekDane` | Kladná částka je doplatek, záporná přeplatek. Pojistná mají vlastní vypořádání. |
 | Kolik zaplatím příště? | `platby.zalohyDalsiObdobi` | Budoucí zálohy jsou oddělené od zaplacených záloh. Zkontrolujte i [lhůtu](nastroje.md#platební-kalendář). |
 | Kolik mě stojí daň a pojistné dohromady? | `castky.odvody` | Součet jen těch složek, které v dané variantě model spočítal |
@@ -30,8 +31,8 @@ varianta "Znám sražené zálohy" z "Jen mzda"
 
 <!-- overit -->
 ```bash
-./cz-tax run doc/vystup.md
-./cz-tax diff doc/vystup.md --ucel dan
+./cz-tax run doc/vystup.md --ucel dan --strict
+./cz-tax diff doc/vystup.md --ucel dan --strict
 ```
 
 | Ve výstupu | Jen mzda | Znám sražené zálohy |
@@ -40,7 +41,7 @@ varianta "Znám sražené zálohy" z "Jen mzda"
 | Doplatek nebo přeplatek DPFO na řádku 91 | – | −840 Kč |
 
 Na zálohách už zaměstnanec odvedl o 840 Kč více. Proto se ve druhé variantě objeví přeplatek.
-Rozdíl ročních odvodů je **0 Kč**. Čistý tok nelze porovnat, protože v obou variantách chybí `tok`.
+Rozdíl roční daně je **0 Kč**. Čistý tok nelze porovnat, protože v obou variantách chybí `tok`.
 Roční `zamestnani` navíc neobsahuje podklady k výpočtu pojistného zaměstnance.
 Pro ně použijte [měsíční mzdy](vstup/prijmy.md#zaměstnání-a-dohody).
 
@@ -70,19 +71,21 @@ potřebujete stejný rozsah výpočtu. Výsledek přiřazuje odvody k roku, jeho
 1. `check` ověří zápis a přípustnost vstupů. Správnost částek ověřujete vy.
 2. `show` dohledá soubor a řádek každého zadaného pole před případnou korekcí.
 3. `diff` porovná změněná pole i výsledky s přímým základem. U samostatných variant použijte `run`.
-4. `run --json` přidá doklad. U řady let začněte `years --json` a projděte i `prenosy` a `poznamky`.
+4. `run --json` přidá doklad. U řady let začněte `years --json` a projděte i `prenosy`, `ztraty` a `poznamky`.
+5. Pro další návštěvu můžete [uložit snímek](podklady.md#snímek-výpočtu) včetně vstupu a verze modelu.
 
 <!-- overit -->
 ```bash
-./cz-tax check examples/scenare/domacnost.md --ucel dan
+./cz-tax check examples/scenare/domacnost.md --ucel dan --strict
 ./cz-tax show examples/scenare/domacnost.md
-./cz-tax diff examples/scenare/domacnost.md --ucel dan
-./cz-tax run examples/scenare/domacnost.md --json
+./cz-tax diff examples/scenare/domacnost.md --ucel dan --strict
+./cz-tax run examples/scenare/domacnost.md --ucel dan --strict --json
 ```
 
 U [prodeje cenných papírů](pribehy.md#2-zaměstnání-děti-hypotéka-a-prodej-cenných-papírů)
 uvidíte pod `puvod` stejné úroky i děti, ale dvě ceny. V `radky` si všimněte osvobozených příjmů
-a dílčího základu § 10. U druhé varianty bude `rozdilProtiZakladu.odvody` roven 7 500.
+a dílčího základu § 10. Příkaz `diff` ukáže u druhé ceny zvýšení daně o 7 500 Kč.
+Na srovnání všech odvodů chybějí měsíční mzdy.
 
 ## Co předat dalšímu programu
 
@@ -92,6 +95,7 @@ a dílčího základu § 10. U druhé varianty bude `rozdilProtiZakladu.odvody` 
 | Původ vstupu | `./cz-tax show scénář.md --json` | Rozbalená pole a jejich zdrojová místa |
 | Částky bez citací | `lake exe dpfo --data vstup.json` | Výsledky i rozbalený `vstup` |
 | Vysvětlení | `./cz-tax run scénář.md --json` nebo `lake exe dpfo --json vstup.json` | Roční doklad včetně pravidel |
+| Přepočet po aktualizaci | `./cz-tax compare snímek.json --json` | Rozdíly proti uloženému výsledku |
 | Čitelný souhrn | `./cz-tax report scénář.md` | Zpráva v Markdownu, s `--html` v HTML |
 
 ## Doklad v JSON
@@ -100,7 +104,12 @@ Roční doklad získáte příkazem `./cz-tax run examples/scenare/osvc.md --jso
 v JSON příkazem `lake exe dpfo --json examples/varianty.json`. Vzniká lokálně nad zdrojovými soubory
 repozitáře a celý se vypíše na standardní výstup.
 
-Začněte u `rok` a vyberte položku z `varianty` podle `nazev`. Každá položka propojuje výsledek
+Příkaz `cz-tax run --json` přidává k dokladu modelu [kontrolu rozsahu](scenare.md#stačí-údaje-pro-moji-otázku).
+Nejdřív si přečtěte `kontrola.ucel`, `kontrola.srovnatelne` a `kontrola.upozorneni`.
+Součty a rozdíly v dokladu zahrnují jen vypočtené složky. Pro srovnání zvolené veličiny použijte
+`diff` se stejným účelem. Přímo volané `dpfo --json` vrací samotný doklad.
+
+Zkontrolujte `rok` a vyberte položku z `varianty` podle `nazev`. Každá položka propojuje výsledek
 s pravidly a výklady pomocí dvou společných slovníků v kořeni dokladu.
 
 | Ve variantě | Co tam najdete |

@@ -69,8 +69,8 @@ protože chybí sražené zálohy. K zodpovězení otázky je uživatel nepotře
 <!-- overit -->
 ```bash
 ./cz-tax show examples/scenare/domacnost.md
-./cz-tax diff examples/scenare/domacnost.md --ucel dan
-./cz-tax run examples/scenare/domacnost.md
+./cz-tax diff examples/scenare/domacnost.md --ucel dan --strict
+./cz-tax run examples/scenare/domacnost.md --ucel dan --strict
 ```
 
 | Co sledujete | Prodej za 100 000 Kč | O korunu víc |
@@ -105,15 +105,18 @@ chybějí podklady k přehledům. Agent o tom ví z poznámek výpočtu.
 
 <!-- overit -->
 ```bash
-./cz-tax years examples/scenare/roky.md
+./cz-tax years examples/scenare/roky.md --ucel dan --strict
 ./cz-tax show examples/scenare/roky.md --json
 ```
 
-| Rok | Ztráta přenesená do roku | Daň po bonusu | Vypočtené odvody včetně pojistného OSVČ |
-| --- | ---: | ---: | ---: |
-| 2025 | žádná | 59 160 Kč | 59 160 Kč |
-| 2026 | 80 000 Kč | 59 160 Kč | 62 535 Kč |
-| 2027 | 30 000 Kč | 69 660 Kč | 76 410 Kč |
+| Rok | Přenesená ztráta | Skutečně uplatněno | Zbývá do dalšího roku | Daň po bonusu |
+| --- | ---: | ---: | ---: | ---: |
+| 2025 | žádná | — | 80 000 Kč | 59 160 Kč |
+| 2026 | 80 000 Kč | 50 000 Kč | 30 000 Kč | 59 160 Kč |
+| 2027 | 30 000 Kč | 30 000 Kč | 0 Kč | 69 660 Kč |
+
+Sloupec „Skutečně uplatněno“ odpovídá `roky[].ztraty[].uplatneno`. Pojistné ze zaměstnání
+v tomto příkladu chybí, protože známe jen roční mzdu.
 
 **Změna otázky.** „A kolik by za rok 2027 vyšlo při stejných příjmech bez předchozích let?“
 Agent připraví samostatný rok bez přenosů. Původní řadu ponechá, aby bylo zřejmé, co se změnilo.
