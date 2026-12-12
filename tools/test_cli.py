@@ -519,7 +519,9 @@ class CommandLineTests(unittest.TestCase):
         change, = result["hranice"]["zmeny"]
         self.assertEqual((change["vyhravaPo"], change["prijmyPo"] - change["prijmyPred"]), ("s.r.o.", 1))
         self.assertTrue(3030000 <= change["prijmyPo"] <= 3036000, change)
+        self.assertEqual(change["vyhravaPred"], "shoda" if change["pred"]["sro"] == change["pred"]["osvc"] else "OSVČ")
         self.assertLessEqual(change["pred"]["sro"], change["pred"]["osvc"])
+        self.assertEqual((change["krokMzdyPred"], change["krokMzdyPo"]), (1, 1))
         self.assertEqual(change["po"]["sro"] - change["po"]["osvc"], change["rozdilPo"])
         self.assertTrue(0 < change["rozdilPo"] < 700, change)
         # Stranu OSVC potvrdi rocni varianta se stejnymi prijmy.
@@ -528,6 +530,15 @@ class CommandLineTests(unittest.TestCase):
                            "pojistne": {"zdravotniMinimumMesicu": 12, "duchodoveHlavniMesicu": 12}})
         self.assertEqual(amount(rows["penezni tok po DPFO a pojistnem"][0]), change["po"]["osvc"])
 
+        result = compare(prijmy=2185400, vydaje=1185400, zdravotniPojisteniJinak=False)
+        self.assertTrue(result["presneMzdy"])
+        self.assertEqual(result["nejlepsi"], "s.r.o. nejvýhodnější mzda")
+        winner, = (r for r in result["formy"] if r["forma"] == result["nejlepsi"])
+        self.assertEqual((winner["mesicniMzda"], winner["cistaCastka"], winner["krokMzdy"]), (22422, 658271, 1))
+        self.assertEqual(next(r["cistaCastka"] for r in result["formy"] if r["forma"] == "OSVČ výdajový paušál"), 658259)
+        tie = compare(prijmy=2185400, vydaje=1185388, nakladySro=12, zdravotniPojisteniJinak=False)
+        self.assertEqual(tie["nejlepsi"], "shoda")
+        self.assertEqual(tie["nejlepsiFormy"], ["OSVČ výdajový paušál", "s.r.o. nejvýhodnější mzda"])
         result = compare(nakladySro=60000, zdravotniPojisteniJinak=False, **trade)
         rows = {r["forma"]: r["cistaCastka"] for r in result["formy"]}
         self.assertEqual((result["ziskSro"], rows["s.r.o. samá dividenda"], rows["OSVČ skutečné výdaje"]),

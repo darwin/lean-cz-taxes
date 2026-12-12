@@ -1791,10 +1791,13 @@ def companyCommand (data : Json) : Except String String := do
     if key == "obzp" && explicitZero then (key, value.setObjVal! "mzdaAZbylaDividenda" (toJson (CzLaw.Zdp.Dppo.uncoveredPremium p 0)))
     else (key, value)
   let search ← if !(← flag j "hledatMzdu") then pure [] else do
-    let step := ((← optionalAmount j "krokMzdy").getD 1).toNat
     let lo := p.minimumWage.toNat
+    let maxSteps := 500000
+    let step ← if j.field "krokMzdy" .null == .str "auto" then
+        pure ((affordable - lo) / (maxSteps + 1) + 1)
+      else pure ((← optionalAmount j "krokMzdy").getD 1).toNat
     if step = 0 then throw "$.krokMzdy musi byt kladny"
-    if (affordable - lo) / step > 500000 then throw "$.krokMzdy: pruchod by presahl 500 000 mezd, zvolte vetsi krok"
+    if (affordable - lo) / step > maxSteps then throw "$.krokMzdy: pruchod by presahl 500 000 mezd, zvolte vetsi krok"
     -- Kdyz rozpocet nestaci ani na minimalni mzdu, zbyva sama dividenda.
     let possible := lo ≤ affordable
     let (best, bestNet) := if possible then CzLaw.Zdp.Dppo.bestWage p profit months person covered lo affordable step

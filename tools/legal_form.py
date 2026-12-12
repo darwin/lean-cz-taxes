@@ -56,14 +56,14 @@ def company_request(business, income, steps):
     profit = income - business["vydaje"] - business["nakladySro"]
     request = {"rok": business["rok"], "zisk": profit, "mesicu": 12, "mesicniMzda": 0, "hledatMzdu": True,
                "zdravotniPojisteniJinak": business["jinak"],
-               # Nejvyssi mzda z rozpoctu nepresahne dvanactinu zisku, krok proto omezi pocet zkousenych mezd.
-               "krokMzdy": max(1, profit // 12 // steps)}
+               # Pro konecne srovnani urci nejmensi mozny krok model podle dostupne mzdy.
+               "krokMzdy": "auto" if steps is None else max(1, profit // 12 // steps)}
     if business["osobni"] is not None:
         request["osobni"] = business["osobni"]
     return request
 
 
-def forms(business, incomes, steps=20000):
+def forms(business, incomes, steps=None):
     """Pro kazdy prijem seznam forem s cistou castkou. Vsechny prijmy spocitaji dve volani modelu."""
     width = len(self_employed(business, 0))
     scenarios = [v for income in incomes for v in self_employed(business, income)]
@@ -88,7 +88,8 @@ def forms(business, incomes, steps=20000):
                 rows.append({"forma": "s.r.o. minimální mzda", "cistaCastka": point["cistaCastka"],
                              "mesicniMzda": point["mesicniMzda"]})
             if search["body"]:
-                rows.append({"forma": "s.r.o. nejvýhodnější mzda", "cistaCastka": search["cistaCastka"],
+                name = "s.r.o. nejvýhodnější mzda" if search["krok"] == 1 else "s.r.o. nejlepší vyzkoušená mzda"
+                rows.append({"forma": name, "cistaCastka": search["cistaCastka"],
                              "mesicniMzda": search["mesicniMzda"], "krokMzdy": search["krok"]})
         result.append(rows)
     return result
@@ -99,15 +100,21 @@ def best(rows, company):
     return max(amounts) if amounts else None
 
 
-def company_wins(rows):
+def leader(rows):
     own, firm = best(rows, False), best(rows, True)
-    return firm is not None and (own is None or firm > own)
+    if firm == own:
+        return "shoda"
+    return "s.r.o." if firm is not None and firm > own else "OSVČ"
+
+
+def wage_step(rows):
+    return next((r["krokMzdy"] for r in rows if "krokMzdy" in r), 1)
 
 
 def boundaries(business, lo, hi, step):
     """Sousedni prijmy, mezi kterymi se meni vyhodnejsi forma. Mezi body site hleda puleni po 63 bodech."""
     grid = list(range(lo, hi, step)) + [hi]
-    state = dict(zip(grid, map(company_wins, forms(business, grid, 200))))
+    state = dict(zip(grid, map(leader, forms(business, grid, 200))))
     found = []
     for a, b in zip(grid, grid[1:]):
         left, right = state[a], state[b]
@@ -116,15 +123,18 @@ def boundaries(business, lo, hi, step):
         while b - a > 1:
             inner = sorted({a + (b - a) * k // 64 for k in range(1, 64)} - {a, b})
             # Prvni bod, ve kterem se stav lisi od leveho kraje, zuzi interval.
-            for x, wins in zip(inner, map(company_wins, forms(business, inner, 200))):
+            for x, wins in zip(inner, map(leader, forms(business, inner, 200))):
                 if wins == left:
                     a = x
                 else:
                     b = x
                     break
         before, after = forms(business, [a, b])
+        if leader(before) == leader(after):
+            continue
         found.append({"prijmyPred": a, "prijmyPo": b, "ziskPo": b - business["vydaje"] - business["nakladySro"],
-                      "vyhravaPo": "s.r.o." if right else "OSVČ",
+                      "vyhravaPred": leader(before), "vyhravaPo": leader(after),
+                      "krokMzdyPred": wage_step(before), "krokMzdyPo": wage_step(after),
                       "rozdilPo": best(after, True) - best(after, False),
                       "pred": {"osvc": best(before, False), "sro": best(before, True)},
                       "po": {"osvc": best(after, False), "sro": best(after, True)}})
@@ -133,12 +143,14 @@ def boundaries(business, lo, hi, step):
 
 def compare(business, upto=None, step=50000):
     rows, = forms(business, [business["prijmy"]])
-    top = max(rows, key=lambda r: r["cistaCastka"])
+    top = max(r["cistaCastka"] for r in rows)
+    winners = [r["forma"] for r in rows if r["cistaCastka"] == top]
     result = {"rok": business["rok"], "prijmy": business["prijmy"], "vydaje": business["vydaje"],
               "ziskSro": business["prijmy"] - business["vydaje"] - business["nakladySro"],
-              "formy": rows, "nejlepsi": top["forma"], "predpoklady": ASSUMPTIONS}
+              "formy": rows, "nejlepsi": "shoda" if leader(rows) == "shoda" else winners[0],
+              "nejlepsiFormy": winners, "presneMzdy": wage_step(rows) == 1, "predpoklady": ASSUMPTIONS}
     if upto is not None:
-        result["hranice"] = {"od": business["prijmy"], "do": upto, "krok": step,
+        result["hranice"] = {"od": business["prijmy"], "do": upto, "krok": step, "priblizne": True,
                              "zmeny": boundaries(business, business["prijmy"], upto, step)}
     return result
 
@@ -153,15 +165,25 @@ def text(result):
     width = max(len(r["forma"]) for r in result["formy"])
     for r in sorted(result["formy"], key=lambda r: -r["cistaCastka"]):
         wage = f"  (mzda {amount(r['mesicniMzda'])} Kč měsíčně)" if r.get("mesicniMzda") else ""
+        if r.get("krokMzdy", 1) > 1:
+            wage += f"  (krok {amount(r['krokMzdy'])} Kč)"
         lines.append(f"{r['forma']:<{width}} | {amount(r['cistaCastka']):>12}{wage}")
-    lines += ["", f"Nejvíce zbude ve formě: {result['nejlepsi']}"]
+    qualifier = "" if result["presneMzdy"] else " při porovnání vyzkoušených mezd"
+    lines += ["", f"Nejvíce zbude{qualifier} u těchto možností – {', '.join(result['nejlepsiFormy'])}"]
     if "hranice" in result:
         span = result["hranice"]
         lines += ["", f"Změny výhodnější formy při příjmech {amount(span['od'])} až {amount(span['do'])} Kč a stejných výdajích:"]
-        lines += [f"- od příjmů {amount(c['prijmyPo'])} Kč (zisk {amount(c['ziskPo'])} Kč) vyhrává {c['vyhravaPo']}: "
-                  f"OSVČ {amount(c['po']['osvc'])} Kč, s.r.o. {amount(c['po']['sro'])} Kč" for c in span["zmeny"]]
+        lines.append("Přibližné hledání může minout další změny mezi body sítě.")
+        for c in span["zmeny"]:
+            detail = ""
+            if max(c["krokMzdyPred"], c["krokMzdyPo"]) > 1:
+                detail = (f" (jen vyzkoušené mzdy, krok před {amount(c['krokMzdyPred'])} Kč, "
+                          f"po {amount(c['krokMzdyPo'])} Kč)")
+            lines.append(f"- při příjmu {amount(c['prijmyPo'])} Kč (zisk {amount(c['ziskPo'])} Kč) "
+                         f"{c['vyhravaPred']} → {c['vyhravaPo']}{detail}, "
+                         f"OSVČ {amount(c['po']['osvc'])} Kč, s.r.o. {amount(c['po']['sro'])} Kč")
         if not span["zmeny"]:
-            lines.append("- v rozsahu se výhodnější forma nemění")
+            lines.append("- průchod nenašel změnu výhodnější formy")
     lines += ["", "Předpoklady srovnání:"] + [f"- {a}" for a in result["predpoklady"]]
     return "\n".join(lines)
 
