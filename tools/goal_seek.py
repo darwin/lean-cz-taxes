@@ -31,7 +31,7 @@ def seek(options, scenarios, path, amount, target, lo, hi, variant=0, against=No
     return {"rok": options["rok"], "varianta": series.names[variant], "pole": path, "castka": amount,
             "proti": None if against is None else series.names[against],
             "cil": target, "podminka": "nejvyse" if at_most else "alespon", "rozsah": [point(lo), point(hi)],
-            "intervaly": found}
+            "pruchod": series.coverage(lo, hi), "krok": step, "intervaly": found}
 
 
 def main():

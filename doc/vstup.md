@@ -257,7 +257,7 @@ Varianta `CP 100 000` má u cenných papírů rezervu 0 Kč a další koruna sn�
 
 `python3 tools/goal_seek.py vstup.json --pole osvc.zivnost --cil 600000 --do 1500000` najde hodnoty pole, při kterých sledovaná částka dosáhne cíle. Výchozí částkou je `tokPoOdvodech`, volba `--castka` nabízí i `odvody`, `danPoBonusu`, `zdravotni` a `duchodove`. Přepínač `--nejvyse` hledá hodnoty, při kterých částka cíl nepřekročí, a `--proti 2` sleduje rozdíl proti jiné variantě téhož souboru.
 
-Výstup uvádí souvislé intervaly s částkou na obou krajích a se sousední hodnotou za každým krajem. Čistý tok není všude rostoucí. Cíl proto může splnit víc oddělených intervalů a prázdný seznam znamená, že ho v rozsahu nesplní žádná hodnota. Celoroční hlavní živnost s 60% paušálem a s tokem rovným tržbám dosáhne za rok 2026 čistých 600 000 Kč poprvé při tržbách 711 570 Kč.
+Výstup uvádí souvislé intervaly s částkou na obou krajích a se sousední hodnotou za každým krajem. Čistý tok není všude rostoucí. Cíl proto může splnit víc oddělených intervalů. Položka `pruchod` uvádí `uplny`, pokud nástroj vyhodnotil každou korunu rozsahu, jinak `priblizny`. Jen při úplném průchodu prázdný seznam vylučuje řešení. Úplný průchod vynutí `--krok 1`. Celoroční hlavní živnost s 60% paušálem a s tokem rovným tržbám dosáhne za rok 2026 čistých 600 000 Kč poprvé při tržbách 711 570 Kč.
 
 ## Průběh odvodů přes rozsah příjmu
 
@@ -269,7 +269,7 @@ Výstup uvádí souvislé intervaly s částkou na obou krajích a se sousední 
 
 Kořenový seznam `pruseciky` uvádí hodnoty, od kterých se pořadí dvou variant podle odvodů obrátí. Přepínač `--csv` vypíše úseky jako tabulku.
 
-Změnu stavu každé hranice, kterou model u varianty měří, dohledá průchod na korunu při jakémkoli kroku. Ostatní skoky a změny sazby hledá podle odchylky od přímky mezi body kroku. Odchylku do 40 Kč neodliší od schodů, které do odvodů vnáší zaokrouhlení základu daně na stovky. Bod, ve kterém se mění jen sazba, proto zúží jen na okolí zlomu a mezi dva sousední úseky může vložit krátký přechodový úsek.
+Průchod nejdřív rozdělí rozsah tam, kde podíl příjmů změní mez paušálního pásma. Pak dohledá změny stavu mezi vzorky na korunu. Skoky a změny sazby hledá také podle odchylky od přímky mezi body kroku. Krátký úsek mezi vzorky může uniknout. Položky `pruchod` a `krok` mají stejný význam jako u zpětného výpočtu. U CSV se upozornění na přibližný průchod vypíše na chybový výstup. Odchylku do 40 Kč neodliší od schodů, které do odvodů vnáší zaokrouhlení základu daně na stovky. Bod, ve kterém se mění jen sazba, proto zúží jen na okolí zlomu a mezi dva sousední úseky může vložit krátký přechodový úsek.
 
 ## Zpráva o variantách
 

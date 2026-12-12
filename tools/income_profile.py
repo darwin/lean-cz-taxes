@@ -37,7 +37,7 @@ def profile(options, scenarios, path, lo, hi, step=1000, cash="auto", tolerance=
         for pair, item in steps.items():
             before, after = (series.status[x][i] for x in pair)
             flipped = sorted(name for name in before.keys() | after.keys() if before.get(name) != after.get(name))
-            item["hranice"] = [{k: series.boundaries[name][k] for k in ("id", "ustanoveni", "deklarace", "mez")}
+            item["hranice"] = [series.boundary(pair[1] if name in after else pair[0], i, name)
                                for name in flipped]
         ordered = [steps[pair] for pair in sorted(steps)]
         variants.append({"nazev": person["nazev"], "useky": parts, "skoky": ordered,
@@ -53,6 +53,7 @@ def profile(options, scenarios, path, lo, hi, step=1000, cash="auto", tolerance=
                     intersections.append({"pred": last, "od": last + 1, "drazsi": assessed[j]["nazev"], "levnejsi": assessed[i]["nazev"],
                                           "shoda": series.at(last + 1)[i]["odvody"] == series.at(last + 1)[j]["odvody"]})
     return {"rok": options["rok"], "pole": path, "od": lo, "do": hi, "tolerance": tolerance, "varianty": variants,
+            "pruchod": series.coverage(lo, hi), "krok": step,
             "pruseciky": sorted(intersections, key=lambda item: item["od"])}
 
 
@@ -76,6 +77,8 @@ def main():
         scenarios = [scenarios[index - 1] for index in args.varianta]
     result = profile(options, scenarios, args.pole, args.od, args.do, args.krok, args.tok)
     if args.csv:
+        if result["pruchod"] == "priblizny":
+            print("Přibližný průchod může minout krátké úseky. Pro úplný průchod použijte --krok 1.", file=sys.stderr)
         columns = ["varianta", "od", "do", "odvodyOd", "odvodyDo", "tokOd", "tokDo", "skok", "sazba"]
         writer = csv.DictWriter(sys.stdout, columns, lineterminator="\n")
         writer.writeheader()

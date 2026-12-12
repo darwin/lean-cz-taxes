@@ -427,6 +427,30 @@ class CommandLineTests(unittest.TestCase):
         self.assertGreater(separate[1]["od"]["pole"], 108000)
         self.assertEqual(json.loads(self.tool(*shares, "--cil", "9999999"))["intervaly"], [])
 
+    def test_short_interval_between_band_limits(self):
+        flat = {"osvc": {"jine": 250001, "remeslo": 749200}, "pausalniRezim": {"pasmo": 1}}
+        self.input.write_text(json.dumps({"varianty": [flat]}), encoding="utf-8")
+        for start in (749200, 749990):
+            args = [self.input, "--pole", "osvc.remeslo", "--od", str(start), "--do", "750200"]
+            for extra in ([], ["--nejvyse"]):
+                seek = ["goal_seek.py", *args, "--castka", "odvody", "--cil", "110000", *extra]
+                sampled = json.loads(self.tool(*seek))
+                exact = json.loads(self.tool(*seek, "--krok", "1"))
+                self.assertEqual((sampled["pruchod"], exact["pruchod"]), ("priblizny", "uplny"))
+                self.assertEqual(sampled["intervaly"], exact["intervaly"])
+                intervals = [(v["od"]["pole"], v["do"]["pole"]) for v in sampled["intervaly"]]
+                self.assertEqual(intervals, [(start, 749999), (750003, 750200)] if extra else [(750000, 750002)])
+                if not extra:
+                    self.assertEqual(sampled["intervaly"][0]["pred"], {"pole": 749999, "castka": 109928})
+                    self.assertEqual(sampled["intervaly"][0]["za"], {"pole": 750003, "castka": 109928})
+            profile = json.loads(self.tool("income_profile.py", *args))
+            self.assertEqual(profile["pruchod"], "priblizny")
+            jumps = profile["varianty"][0]["skoky"]
+            self.assertEqual([(j["pred"], j["po"], j["odvody"]) for j in jumps],
+                             [(749999, 750000, 3952), (750002, 750003, -3952)])
+            self.assertEqual([next(h["mez"] for h in j["hranice"] if h["id"] == "pasmo1")
+                              for j in jumps], [1000000, 2000000])
+
     def test_income_profile(self):
         def profile(*args):
             return json.loads(self.tool("income_profile.py", *args, "--krok", "10000"))

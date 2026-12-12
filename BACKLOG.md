@@ -8,7 +8,6 @@ V oddílu **Připraveno** jsou úkoly seřazené od nejvyšší priority. U kaž
 1. [Vypořádání jiného oznámeného pásma v platebním kalendáři](backlog/backlog_doplatek_pri_jinem_pasmu.md)
 1. [Červnová záloha na daň při šestiměsíční lhůtě přiznání](backlog/backlog_zacatek_zalohoveho_obdobi.md)
 1. [Den podání přehledu při nesplnění podmínek paušální daně](backlog/backlog_drivejsi_prehled_po_pausalu.md)
-1. [Tříkorunový interval při souběhu hranic paušálního pásma](backlog/backlog_kratky_interval_mezi_pasmy.md)
 1. [Vliv kroku hledání mzdy na volbu mezi OSVČ a s.r.o.](backlog/backlog_krok_mzdy_a_volba_formy.md)
 1. [Ověření přirážky podle § 16ab v poslední známé daňové povinnosti](backlog/backlog_prirazka_v_posledni_dani.md)
 1. [Přehled ČSSZ za rok 2025: změna činnosti, souběh, sleva a zálohy](backlog/backlog_cssz_prehled_kombinace.md)

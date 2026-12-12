@@ -2,8 +2,8 @@
 
 Castky modelu jsou po castech linearni funkce vstupu, do kterych zaokrouhleni vnasi drobne schody.
 Pruchod proto povazuje usek za primku, kdyz se hodnota uprostred lisi od primky nejvys o toleranci.
-Zmenu stavu hranice, kterou model u varianty meri, dohleda na korunu pri jakemkoli kroku. Jiny skok
-dohleda pulenim, jen kdyz ho odchylka od primky mezi body kroku prozradi. Zmenu sazby zuzi na usek,
+Pred hledanim zmen stavu hranic rozdeli rozsah v mistech, kde se meni mez pausalniho pasma.
+Mezi vzorky muze kratky usek prehlednout. Zmenu sazby zuzi na usek,
 na kterem uz odchylku od primky neodlisi od zaokrouhleni.
 """
 
@@ -35,6 +35,7 @@ class Series:
         self.key = key
         self.cache = {}
         self.status = {}
+        self.bands = {}
         self.boundaries = {}
         self.names = None
 
@@ -62,8 +63,18 @@ class Series:
                 self.cache[x] = row
                 people = assessed[j * width:(j + 1) * width]
                 self.status[x] = [{h["id"]: h["splneno"] for h in v["hranice"]} for v in people]
+                self.bands[x] = [{h["id"]: (h["mez"], h["deklarace"]) for h in v["hranice"]
+                                  if h["id"].startswith("pasmo")} for v in people]
                 for v in people:
                     self.boundaries.update((h["id"], h) for h in v["hranice"])
+
+    def boundary(self, x, variant, name):
+        info = self.boundaries[name]
+        limit, rule = self.bands[x][variant].get(name, (info["mez"], info["deklarace"]))
+        return {"id": name, "ustanoveni": info["ustanoveni"], "deklarace": rule, "mez": limit}
+
+    def coverage(self, lo, hi):
+        return "uplny" if len(self.cache) == hi - lo + 1 else "priblizny"
 
     def at(self, x):
         self.load([x])
@@ -175,14 +186,23 @@ def status_flips(series, points):
 def breakpoints(series, values, lo, hi, step, tolerance=TOLERANCE, extra=()):
     """Serazene body, mezi kterymi se zadna ze sledovanych castek neodchyli od primky o vic nez toleranci.
 
-    Sousedni body vzdalene o korunu oznacuji skok. Zmenu stavu hranice modelu dohleda na korunu pri jakemkoli
-    kroku. `extra` jsou dalsi hodnoty, ktere krok nesmi minout.
+    Sousedni body vzdalene o korunu mohou oznacovat skok. `extra` jsou dalsi hodnoty, ktere krok nesmi minout.
     """
     points = set(range(lo, hi, step)) | {hi}
     for x in extra:
         points.update(p for p in (x, x + 1) if lo <= p <= hi)
     points = sorted(points)
     series.load(points)
+    # Pri zmene jedne slozky prijmu muze splneni podilu zmenit samotnou mez
+    # pasma. Na obou stranach pak muze byt pasmo splneno, ale mezitim nikoli.
+    # Mez i pravidlo pro podil prebira pruchod z rocniho modelu.
+    pending = list(zip(points, points[1:]))
+    while pending:
+        splits = [(a, (a + b) // 2, b) for a, b in pending if b - a > 1 and series.bands[a] != series.bands[b]]
+        series.load(m for _, m, _ in splits)
+        points.extend(m for _, m, _ in splits)
+        pending = [pair for a, m, b in splits for pair in ((a, m), (m, b))]
+    points.sort()
     for x in status_flips(series, points):
         points += [x, x + 1]
     points = sorted(set(points))
