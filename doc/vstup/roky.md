@@ -1,0 +1,107 @@
+# Navazující roky a odhady
+
+[Reference JSON](../vstup.md) · [Scénáře](../scenare.md) · [Výsledky](../vystup.md) · [Dokumentace](../README.md)
+
+[Příklad v Markdownu](../../examples/scenare/roky.md) ·
+[Kdy propojit roky](../podklady.md#nový-rok-nebo-pokračování) ·
+[Odhad parametrů](../hranice-modelu.md#rok-bez-vyhlášených-parametrů)
+
+[Výpočet přes více let](#výpočet-přes-více-let) · [Rok bez vyhlášených parametrů](#rok-bez-vyhlášených-parametrů)
+
+## Výpočet přes více let
+
+`python3 tools/years.py roky.json` spočítá po sobě jdoucí roky a hodnoty, které jeden rok předává dalšímu,
+zapíše do vstupu následujícího roku. Vyzkoušejte následující zadání.
+
+<!-- overit: years -->
+```json
+{
+  "roky": [{"rok": 2025, "varianta": {"osvc": {"zivnost": 500000}}}, {"rok": 2026, "mesicPrehledu": 5, "zmeny": {"osvc": {"zivnost": 530000}}}]
+}
+```
+
+První rok nese celou variantu ve tvaru ročního výpočtu. Další rok ji uvede znovu, nebo zapíše jen `zmeny`
+proti předchozímu roku: objekty se spojují a hodnota `null` pole odebere. Znovu zadejte údaje vázané na
+jediný rok, pokud je chcete použít i v dalším roce.
+
+Nedědí se `osvc.prechod`, `pausalniRezim.oznamenePasmo`, `pausalniRezim.zaplaceneZalohy`, `drivejsiZtraty`,
+`platbyDane` ani oba rozpisy záloh v `pojistne`. Údaj `pojistne.zahajeniOsvc` se dědí, a snížené minimum po
+zahájení činnosti proto platí jen v letech, kterým náleží.
+
+Mezi roky nástroj přenáší:
+
+- nevyužitou ztrátu a zůstatky dřívějších ztrát do `drivejsiZtraty` v celých Kč (§ 34 odst. 1), pětiletá lhůta běží i v roce s daní rovnou paušální dani, kdy se ze ztráty nic nečerpá,
+- zálohy na daň podle § 38a do `platbyDane.ostatniDanoveZalohy` roku splatnosti podle stejného kalendáře. U každého záznamu v `roky` lze zadat `lhutaPriznani` za daný rok v měsících (3, 4 nebo 6, výchozí 3). Zálohy z daně před začátkem řady nástroj nezná, ručně zadaná částka za rok má přednost,
+- dílčí základ § 7 a zdravotní vyměřovací základ do `prehled` obou rozpisů záloh spolu s prosincovou zálohou jako `dosavadniZaloha`, je-li u roku uveden `mesicPrehledu`.
+
+Počet měsíců výkonu pro důchodové zálohy přebírá nástroj z `platby.duchodoveMesicuVykonu` v ročním výpočtu.
+Sčítá se hlavní i vedlejší činnost včetně měsíců vyloučených pro roční minimum. V roce s paušálním režimem
+se běžné zálohy podle § 38a do plateb automaticky nepřidají. Při nesplnění podmínek uveďte skutečné úhrady
+včetně případných `ostatniDanoveZalohy` v `pausalniRezim.zaplaceneZalohy`.
+
+### Výstup a přednost vlastních údajů
+
+Hodnotu zadanou ve vstupu roku nástroj nepřepíše a uvede to. U zaměstnání bez objektu `platbyDane` zálohy na
+daň nepřenese, protože nezná sražené zálohy. Výstup obsahuje tabulku po letech se součtem za období, u každé
+přenesené hodnoty rok původu a zdrojový řádek a v `--json` také úplný vstup každého roku.
+
+Ten lze spočítat samostatně a výsledek se shodne. Při mzdě 600 000 Kč a ztrátě ze samostatné činnosti 80 000
+Kč v roce 2025 se v roce 2026 se základem § 7 ve výši 50 000 Kč uplatní 50 000 Kč a 30 000 Kč zbude.
+
+### Přesun mezi roky
+
+Volba `--presun osvc.zivnost 100000 --z-roku 2025` přesune částku pole z uvedeného roku do následujícího a
+vypíše změnu odvodů v obou letech i celkem. Bez `--z-roku` přesouvá z prvního roku.
+[Předpoklady](../hranice-modelu.md#roční-daň-a-peněžní-tok)
+
+## Rok bez vyhlášených parametrů
+
+Rok, pro který ještě nevyšlo nařízení vlády o průměrné mzdě ani sdělení o minimální mzdě, spočítá roční
+výpočet s polem `odhad`.
+
+<!-- overit -->
+```json
+{
+  "rok": 2028,
+  "odhad": {"rustPrumerneMzdy": 5, "rustMinimalniMzdy": 10},
+  "varianty": [{"zamestnani": 600000}]
+}
+```
+
+Výpočet použije pravidla posledního zavedeného období (2027), jiné období určí `pravidlaRoku`.
+
+Každou mzdu zadejte buď ročním růstem v procentech (`rustPrumerneMzdy`,
+`rustMinimalniMzdy`), nebo přímo částkou (`prumernaMzda`, `minimalniMzda`). Růst se skládá po letech od
+vyhlášené hodnoty a výsledek se zaokrouhlí na celé Kč nahoru, takže 48 967 Kč období 2026 při 5 % dá za dva
+roky 53 987 Kč.
+
+Rozhodný příjem dohody o provedení práce se odvodí jako čtvrtina průměrné mzdy zaokrouhlená na pětisetkoruny
+dolů, jinou hodnotu zadá `rozhodnyPrijemDohody`.
+
+Tabulka začíná řádkem `ODHAD` s použitým předpokladem. Výstup `--data` i doklad `--json` nesou objekt
+`odhad` s rokem pravidel a všemi třemi částkami. Doklad cituje pravidla zvoleného období, vynechá citace
+vyhlášených hodnot, které předpoklad nahradil, a vyjmenuje je v `odhad.nahrazeneDeklarace`.
+
+Odhad s nulovým růstem má stejné parametry jako poslední vyhlášený rok. Víceletý výpočet přijme `odhad` u
+kteréhokoli roku a sloupec označí.
+
+### Zpětná zkouška odhadu
+
+`python3 tools/estimate.py vstup.json` provede zpětnou zkoušku na roce, který už vyhlášené parametry má.
+Tento příklad používá mzdu 600 000 Kč.
+
+<!-- overit: estimate -->
+```json
+{
+  "rok": 2026,
+  "odhad": {"pravidlaRoku": 2025, "prumernaMzda": 48967, "minimalniMzda": 22400},
+  "varianty": [{"zamestnani": 600000}]
+}
+```
+
+Nástroj spočítá rok 2026 podle pravidel období 2025 se skutečnými mzdami i podle vyhlášených pravidel.
+
+U každé varianty vypíše řádky, které se liší, a ustanovení, jejichž citace se mezi oběma obdobími změnila.
+Rozdíl bez změněného ustanovení ukončí nástroj chybou. Živnost s minimálními zálohami vyjde v obou výpočtech
+na 142 708 Kč, s rozpisem záloh se liší zálohy do června 2026 podle přechodného ustanovení zákona č. 90/2026
+Sb. [Předpoklady](../hranice-modelu.md#rok-bez-vyhlášených-parametrů)

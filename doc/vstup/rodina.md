@@ -1,0 +1,74 @@
+# Odpočty, slevy a děti
+
+[Reference JSON](../vstup.md) · [Scénáře](../scenare.md) · [Výsledky](../vystup.md) · [Dokumentace](../README.md)
+
+[Šablona domácnosti](../../examples/sablony/domacnost.md) ·
+[Rozdělení mezi manžele](../plany.md#rozdělení-v-domácnosti) ·
+[Hranice modelu](../hranice-modelu.md#slevy-a-zvýhodnění-na-děti)
+
+[Odpočty](#odpočty) · [Manžel a děti](#manžel-a-děti)
+
+## Odpočty
+
+Následující pole patří do objektu `odpocty`. Například `{"dary":10000,"uroky":48000,"urokyMesicu":12}`
+představuje vlastní poskytnuté dary a úroky za celý rok. [Přijaté dary](ostatni.md#přijaté-dary) patří do
+`ostatni`.
+
+### Úroky z úvěrů na bydlení
+
+`uroky` a `urokyMesicu` jsou úroky a měsíce placení pro bytové potřeby obstarané od 1. 1. 2021 (150 000 Kč
+ročně). U dříve obstarané bytové potřeby a jejího kvalifikovaného refinancování zadejte `urokyStare` a
+`urokyStareMesicu` (300 000 Kč ročně).
+
+Každý limit se krátí na dvanáctiny. Při souběhu lze celkem uplatnit až 300 000 Kč za domácnost.
+[Metodika Finanční správy, příklady souběhu](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace-ke-zmene-vyse-limitu-uhrnne-castky-uroku.pdf)
+
+Před zadáním úroků ověřte financovanou bytovou potřebu, vlastnictví či členství a trvalé bydlení osob podle
+§ 15 odst. 3 až 5. Při smíšeném užití zadejte poměrnou část připadající na bydlení. U úvěru bytového
+družstva patří do úhrnu částka zaplacená členem připadající na jeho podíl. Při spoluvlastnictví podílu nebo
+společném jmění uplatňuje odpočet jedna osoba nebo všechny stejným dílem.
+
+Úroky zadávejte v uznatelné výši za celou domácnost. Při jediném uplatňujícím se použije celý přípustný
+odpočet. Při dělení zadejte také `urokyPodilPoLimitu`, svůj podíl po omezení za domácnost. U jedné smlouvy
+uplatňuje odpočet jediný zletilý účastník nebo všichni rovným dílem. Při 200 000 Kč úroků z nového úvěru a
+dvou účastnících s rovným dílem uvede každý `{"uroky":200000,"urokyPodilPoLimitu":75000}`.
+
+### Spoření na stáří
+
+Do `sporeni` patří daňově způsobilá část příspěvků z potvrzení poskytovatelů. U dotčených penzijních
+produktů se posuzuje každý měsíc a část nad hranicí pro nejvyšší státní příspěvek (§ 15 odst. 7). Například
+potvrzených 18 000 Kč na spoření a 9 000 Kč na podporované pojištění dlouhodobé péče zadejte jako 27 000 Kč.
+Limit 48 000 Kč platí společně.
+
+## Manžel a děti
+
+Pole `osobni.deti` obsahuje seznam dětí. Při zápisu `[false, true]` se pořadí určí podle místa
+v seznamu. Druhé dítě má v tomto příkladu průkaz ZTP/P. Objekt `{"poradi": n, "ztpp": b}` určí pořadí dítěte v domácnosti, které rozhoduje
+o částce i tehdy, když si rodiče děti rozdělí (§ 35c odst. 1).
+Pořadí musí být kladné a v každém měsíci jedinečné. Samotné druhé či třetí dítě lze zadat objektem.
+
+### Měsíce nároku
+
+U manžela zadejte vedle potvrzení ostatních podmínek `osobni.mesiceManzela`. U dítěte lze zadat např.
+`{"poradi":1,"mesice":[7,8,9,10,11,12]}`. Měsíce se číslují od ledna jako 1. Vynechaný seznam znamená celý
+rok, prázdný žádný měsíc. Stejné pořadí lze použít v různých měsících.
+
+Příjem manžela se testuje za celý rok. Při narození 15. července náleží za červenec až prosinec na první
+dítě 7 602 Kč a na manžela od srpna 10 350 Kč. Při narození 1. července lze za splnění ostatních podmínek
+uplatnit i červenec na manžela, tedy 12 420 Kč.
+
+Slevu na manžela uvádí tabulka v řádku `sleva na manzela § 35bb`, je-li u některé varianty potvrzeno
+`manzelSDitetemDo3`.
+
+`manzelSDitetemDo3` potvrzuje v uplatněných měsících soužití s manželem (včetně partnera podle § 21e odst.
+3) a vyživovaným dítětem poplatníka do tří let. U vnuka vyžaduje § 35bb odst. 3 péči nahrazující péči
+rodičů. `prijemManzela` je zákonný vlastní příjem za rok po výlukách v § 35bb odst. 4, například po
+vyloučení rodičovského příspěvku.
+
+Peněžitá pomoc v mateřství se započítává. Příznaky ZTP/P potvrzují zákonný nárok na průkaz příslušné osoby.
+
+`deti` zahrnuje jen vyživované děti podle § 35c odst. 6 v jedné domácnosti v EU/EHP. Totéž dítě může za
+stejný měsíc uplatnit jen jeden poplatník. U vnuka musí jeho rodičům chybět dostatečný příjem k uplatnění
+nároku. Zletilé dítě do 26 let musí splnit podmínky přípravy na povolání či zdravotních překážek a nesmí mu
+být přiznán invalidní důchod třetího stupně. `invalidita` potvrzuje přiznaný invalidní důchod nebo
+příslušnou zákonnou alternativu, včetně souběhu se starobním důchodem (§ 35ba odst. 1 písm. c a d).

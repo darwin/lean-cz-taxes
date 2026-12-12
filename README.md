@@ -64,15 +64,15 @@ Agentovi s přístupem k souborům a terminálu můžete dát rovnou tento úkol
 ## Co model pokrývá
 
 Roční výpočet pro daňového rezidenta podporuje **2025, 2026 a 2027**.
-Pro další roky lze [zadat předpoklady](doc/vstup.md#rok-bez-vyhlášených-parametrů).
+Pro další roky lze [zadat předpoklady](doc/vstup/roky.md#rok-bez-vyhlášených-parametrů).
 
 | Co řešíte | Co lze porovnat |
 | --- | --- |
 | [Podnikání](doc/hranice-modelu.md#poplatník-a-příjmy) | DPFO, zdravotní a důchodové pojistné OSVČ, skutečné výdaje, výdajový paušál a [paušální režim](doc/hranice-modelu.md#paušální-režim) |
-| [Mzda](doc/vstup.md#zaměstnání-a-dohody) a [domácnost](doc/vstup.md#rozdělení-v-domácnosti) | Měsíční mzdy a dohody, odpočty, slevy a zvýhodnění na děti |
-| [Kapitál, nájem a prodeje](doc/vstup.md#ostatní-příjmy) | Vybrané příjmy podle § 8 až § 10 včetně cenných papírů a kryptoaktiv |
-| [Plánování](doc/vstup.md#platební-kalendář) | Hranice, doplatky, zálohy, termíny a přenos ztráty mezi roky |
-| [Samostatné výpočty](doc/vstup.md#osvč-nebo-sro) | Výplata z jednočlenné s.r.o., srovnání s OSVČ a [vznik plátcovství DPH](doc/hranice-modelu.md#obrat-pro-registraci-k-dph) |
+| [Mzda](doc/vstup/prijmy.md#zaměstnání-a-dohody) a [domácnost](doc/plany.md#rozdělení-v-domácnosti) | Měsíční mzdy a dohody, odpočty, slevy a zvýhodnění na děti |
+| [Kapitál, nájem a prodeje](doc/vstup/ostatni.md#ostatní-příjmy) | Vybrané příjmy podle § 8 až § 10 včetně cenných papírů a kryptoaktiv |
+| [Plánování](doc/nastroje.md#platební-kalendář) | Hranice, doplatky, zálohy, termíny a přenos ztráty mezi roky |
+| [Samostatné výpočty](doc/plany.md#osvč-nebo-sro) | Výplata z jednočlenné s.r.o., srovnání s OSVČ a [vznik plátcovství DPH](doc/hranice-modelu.md#obrat-pro-registraci-k-dph) |
 
 Podmínky jednotlivých výpočtů a vynechané případy uvádějí [Hranice modelu](doc/hranice-modelu.md).
 

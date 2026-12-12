@@ -36,7 +36,7 @@ postupu neověřené. Volba `"korekce": "zadne"` ponechá jen čistý model.
 
 ## Poplatník a příjmy
 
-Jak údaje zadat: [Zaměstnání a dohody](vstup.md#zaměstnání-a-dohody) · [Samostatná činnost](vstup.md#samostatná-činnost)
+Jak údaje zadat: [Zaměstnání a dohody](vstup/prijmy.md#zaměstnání-a-dohody) · [Samostatná činnost](vstup/prijmy.md#samostatná-činnost)
 
 Při nesplnění paušální daně se za rok 2025 důvod k podání přiznání vyhodnotí podle obecných podmínek § 38g. Pro rok 2026 zakládá povinnost přímo odstavec 7.
 
@@ -49,7 +49,7 @@ Při nesplnění paušální daně se za rok 2025 důvod k podání přiznání 
 
 ## Ostatní příjmy a osvobození
 
-Jak údaje zadat: [Ostatní příjmy](vstup.md#ostatní-příjmy)
+Jak údaje zadat: [Ostatní příjmy](vstup/ostatni.md#ostatní-příjmy)
 
 - Strop 40 mil. Kč se v roce 2025 po hodnotovém testu rozděluje poměrně mezi dlouhodobé převody cenných papírů, kryptoaktiv a podílů podle § 4 odst. 1 písm. q). Od roku 2026 se týká jen kryptoaktiv. Rozpis výdajů připíše ztrátové skupině nejvýše vlastní příjmy a zisk druhé skupiny téhož druhu.
 - U podílů bez cenného papíru model posuzuje překročení pěti let od přímého nabytí, bez dědictví, přeměn, dodatečných vkladů, obchodního majetku a budoucích převodů. Hodnotový test se nepoužije. U splátky po časovém testu se výdaj krátí podílem zdanitelné části splátky na ceně celého převodu podle [jarního klíče KDP](../examples/priklady/kdp-zkousky-2025-jaro.json). Model nevede historii splátek ani nevyčerpané výdaje z minulých let. Převod před 31. prosincem 2024 oceňuje ke dni převodu podle [podzimního klíče](../examples/priklady/kdp-zkousky-2025-podzim.json).
@@ -61,7 +61,7 @@ Jak údaje zadat: [Ostatní příjmy](vstup.md#ostatní-příjmy)
 
 ## Nezdanitelné části základu
 
-Jak údaje zadat: [Odpočty](vstup.md#odpočty)
+Jak údaje zadat: [Odpočty](vstup/rodina.md#odpočty)
 
 Úroky připadající na podíl v bytovém družstvu podle novely č. 176/2025 Sb. lze do uznatelného vstupu zahrnout od roku 2026. Za rok 2025 platí pro úroky § 15 odst. 3 a 4 a pro příspěvky na stáří § 15 odst. 5 a 6.
 
@@ -71,7 +71,7 @@ Jak údaje zadat: [Odpočty](vstup.md#odpočty)
 
 ## Slevy a zvýhodnění na děti
 
-Jak údaje zadat: [Manžel a děti](vstup.md#manžel-a-děti)
+Jak údaje zadat: [Manžel a děti](vstup/rodina.md#manžel-a-děti)
 
 - Před osobními slevami předpokládáme nulový odpočet na podporu výzkumu a vývoje i odborného vzdělávání (§ 34 odst. 4) a žádné slevy podle § 35, § 35a ani § 35b. Uplatnění slevy podle § 35a nebo § 35b navíc vylučuje zvýhodnění na dítě (§ 35c odst. 1).
 - Pro bonus vstupují do součtu § 6 a § 7 hrubé příjmy po výlukách v § 35c odst. 4. Vyřaďte osvobozené příjmy, příjmy vyňaté podle § 38f a příjmy zdaněné srážkou, ledaže se uplatní § 36 odst. 6 nebo 7. Zahraniční a zvláštní srážkové režimy vyžadující další výpočty model nepokrývá.
@@ -79,7 +79,7 @@ Jak údaje zadat: [Manžel a děti](vstup.md#manžel-a-děti)
 
 ## Roční daň a peněžní tok
 
-Jak údaje zadat: [Přiznání, platby a peněžní tok](vstup.md#přiznání-platby-a-peněžní-tok)
+Jak údaje zadat: [Přiznání, platby a peněžní tok](vstup/platby.md#přiznání-platby-a-peněžní-tok)
 
 - Posouzení povinnosti podat přiznání podle § 38g pokrývá tuzemské příjmy rezidenta, vykázanou ztrátu, zaměstnaneckou výjimku a paušální režim. Zvláštní povinnosti z důvodu zahraničních příjmů a dodanění dřívějších osvobození vyžadují samostatné posouzení.
 
@@ -91,7 +91,7 @@ Jak údaje zadat: [Přiznání, platby a peněžní tok](vstup.md#přiznání-pl
 
 ## Pojistné zaměstnance
 
-Jak údaje zadat: [Zaměstnání a dohody](vstup.md#zaměstnání-a-dohody)
+Jak údaje zadat: [Zaměstnání a dohody](vstup/prijmy.md#zaměstnání-a-dohody)
 
 - Pojistné zaměstnance a zaměstnavatele počítá model jen z `mzdyPoMesicich`. Z hrubé mzdy počítá běžné pojistné v pracovním poměru u jediného zaměstnavatele se sazbami 7,1 % a 24,8 % na sociálním pojištění (§ 7 odst. 1 zákona č. 589/1992 Sb.) a třetinou z 13,5 % na zdravotním (§ 9 odst. 2 zákona č. 48/1997 Sb.). Pojistné zaokrouhluje každý měsíc.
 - Sociální pojistné se platí do ročního maxima, které se načítá po měsících (§ 15a odst. 1 a 2). Při mzdě 400 000 Kč měsíčně zbývá v červnu 2026 základ 350 416 Kč a od července se sociální pojistné neplatí. Rozdělení maxima mezi více zaměstnavatelů a přeplatek zaměstnance model nepočítá.
@@ -104,13 +104,13 @@ Jak údaje zadat: [Zaměstnání a dohody](vstup.md#zaměstnání-a-dohody)
 
 ## Zdravotní pojistné OBZP
 
-Jak údaje zadat: [Zdravotní pojistné OBZP](vstup.md#zdravotní-pojistné-obzp)
+Jak údaje zadat: [Zdravotní pojistné OBZP](vstup/pojistne.md#zdravotní-pojistné-obzp)
 
 Za každý celý měsíc bez zaměstnání zakládajícího účast, samostatné činnosti nebo platby státem vyjde při trvalém pobytu v ČR v roce 2026 částka 3 024 Kč. Příjem z nájmu výsledek neurčuje. Roční součet pojistného OBZP se odečte od peněžního toku po pojistném. Při paušálním režimu po část roku se pojistné OBZP za zbývající měsíce promítne také do toku po úhradě paušálních záloh. [VZP k pojistnému OBZP](https://www.vzp.cz/platci/informace/obzp)
 
 ## Zdravotní pojistné OSVČ
 
-Jak údaje zadat: [Zdravotní pojistné OSVČ](vstup.md#zdravotní-pojistné-osvč)
+Jak údaje zadat: [Zdravotní pojistné OSVČ](vstup/pojistne.md#zdravotní-pojistné-osvč)
 
 - Model počítá pojistné OSVČ za zvolený kalendářní rok (§ 2, § 3a a § 4 odst. 2 zákona č. 592/1992 Sb.). Daňovým základem je dílčí základ § 7 z modelu DPFO, tedy jen tuzemské příjmy. Pojistné OSVČ, jejíž daň je rovna paušální dani, popisuje oddíl [Paušální režim](#paušální-režim). Kdo je OSVČ podle § 5 písm. b) zákona č. 48/1997 Sb., posoudí uživatel.
 - Počet měsíců s minimem určí model z rozpisu `zdravotniZalohy` nebo ze zadaného počtu `zdravotniMinimumMesicu`. Podle tohoto počtu krátí roční minimum (§ 3a odst. 4). Zda některá skutečnost podle § 3a odst. 3 a 4 nastala a trvala celý kalendářní měsíc, neposuzuje. Neporovnává ani počet měsíců s ostatními údaji varianty, například se mzdou ze zaměstnání.
@@ -121,7 +121,7 @@ Jak údaje zadat: [Zdravotní pojistné OSVČ](vstup.md#zdravotní-pojistné-osv
 
 ## Důchodové pojistné OSVČ
 
-Jak údaje zadat: [Důchodové pojistné OSVČ](vstup.md#důchodové-pojistné-osvč)
+Jak údaje zadat: [Důchodové pojistné OSVČ](vstup/pojistne.md#důchodové-pojistné-osvč)
 
 - Model počítá pojistné na důchodové pojištění a příspěvek na státní politiku zaměstnanosti OSVČ za zvolený kalendářní rok (§ 5b, § 6 odst. 2, § 7 odst. 1 písm. e) bod 1 a § 15a odst. 5 zákona č. 589/1992 Sb.). Daňovým základem je dílčí základ § 7 z modelu DPFO, tedy jen tuzemské příjmy. Pojistné OSVČ, jejíž daň je rovna paušální dani, popisuje oddíl [Paušální režim](#paušální-režim). Kdo je OSVČ podle § 9 zákona č. 155/1995 Sb., posoudí uživatel.
 - Druh činnosti a počet jejích měsíců přebírá model ze vstupu. Zda je činnost vedlejší podle § 9 odst. 6 zákona č. 155/1995 Sb. a které měsíce se započtou, neposuzuje. Při změně během roku rozdělí model dílčí základ § 7 podle započtených měsíců. Pro účast za vedlejší činnost použije měsíce podle § 10 odst. 2 a 3 zákona č. 155/1995 Sb., pro pojistné měsíce podle § 5b odst. 1 a 2 zákona č. 589/1992 Sb. Pokud po vyloučení nezbude pro některý z poměrů žádný měsíc, CLI umí rozdělit jen nulový základ. [Otázka k nulovému počtu měsíců](otazky.md#11-rozdělení-základu-bez-započteného-měsíce)
@@ -141,7 +141,7 @@ Jak údaje zadat: [Důchodové pojistné OSVČ](vstup.md#důchodové-pojistné-o
 
 ## Paušální režim
 
-Jak údaje zadat: [Paušální režim](vstup.md#paušální-režim) · [Měsíční paušální záloha](vstup.md#měsíční-paušální-záloha)
+Jak údaje zadat: [Paušální režim](vstup/pausalni-rezim.md#paušální-režim) · [Měsíční paušální záloha](vstup/pausalni-rezim.md#měsíční-paušální-záloha)
 
 Při nesplnění podmínek tabulka vypíše všechna posuzovaná pásma a jednotlivé důvody podle § 7a odst. 1. Překročení pásma, příjem ze zaměstnání a překročení úhrnu § 8 až 10 se vyhodnotí samostatně.
 
@@ -166,13 +166,13 @@ Výkladová rozhodnutí modelu (např. „příjem podle § 6 nebo 7“ jako sou
 
 ## Obrat pro registraci k DPH
 
-Jak údaje zadat: [Obrat pro registraci k DPH](vstup.md#obrat-pro-registraci-k-dph)
+Jak údaje zadat: [Obrat pro registraci k DPH](plany.md#obrat-pro-registraci-k-dph)
 
 Model pokrývá dosavadního neplátce se sídlem v tuzemsku, běžné tuzemské zdanitelné služby a jeden kalendářní rok. Ostatní druhy plnění, záporné opravy a jiné důvody registrace vyžadují zvláštní posouzení. [Finanční správa k obratu a vzniku plátcovství](https://financnisprava.gov.cz/cs/financni-sprava/novinky/novinky-2025/informace-ke-zmenam-v-platcovstvi-dph-2025)
 
 ## Lhůty a splatnost
 
-Jak údaje zadat: [Platební kalendář](vstup.md#platební-kalendář)
+Jak údaje zadat: [Platební kalendář](nastroje.md#platební-kalendář)
 
 - Poslední den lhůty, který připadne na sobotu, neděli nebo svátek, posouvá model na nejbližší pracovní den (§ 33 odst. 4 daňového řádu, § 23 odst. 3 zákona č. 589/1992 Sb.). Svátky bere ze zákona č. 245/2000 Sb. Velký pátek a Velikonoční pondělí zákon jen jmenuje, jejich den model počítá gregoriánským výpočtem Velikonoc (věta `easter_examples` pro roky 2025 až 2028).
 - Zákon č. 592/1992 Sb. posun splatnosti ani počítání lhůt neupravuje. Zdravotní zálohy, přehled a doplatek model posouvá podle § 607 občanského zákoníku a měsíční lhůtu přehledu počítá podle jeho § 605 odst. 2 ([otázka 13](otazky.md#13-posun-splatnosti-zdravotního-pojistného-na-pracovní-den)).
@@ -184,7 +184,7 @@ Jak údaje zadat: [Platební kalendář](vstup.md#platební-kalendář)
 
 ## Rok 2027
 
-Jak údaje zadat: [Paušální režim](vstup.md#paušální-režim) · [Zaměstnání a dohody](vstup.md#zaměstnání-a-dohody) · [Rok bez vyhlášených parametrů](vstup.md#rok-bez-vyhlášených-parametrů)
+Jak údaje zadat: [Paušální režim](vstup/pausalni-rezim.md#paušální-režim) · [Zaměstnání a dohody](vstup/prijmy.md#zaměstnání-a-dohody) · [Rok bez vyhlášených parametrů](vstup/roky.md#rok-bez-vyhlášených-parametrů)
 
 - Parametry roku: průměrná mzda 51 663 Kč (nařízení vlády č. 177/2026 Sb.), minimální mzda 24 900 Kč (nařízení vlády č. 171/2026 Sb.). Zvýšení odpočtu darů na 30 % podle zákona č. 128/2022 Sb. rokem 2026 končí, platí 15 % z § 15 odst. 1. Zákony č. 592/1992 Sb. a 48/1997 Sb. nemají k 1. 1. 2027 nové znění, použije se znění účinné od 1. 11. 2026.
 - Částku rozhodnou pro účast z dohody o provedení práce pro rok 2027, 12 500 Kč, vyhlásilo sdělení č. 184/2026 Sb. podle § 7a odst. 1 zákona č. 187/2006 Sb.
@@ -196,7 +196,7 @@ Jak údaje zadat: [Paušální režim](vstup.md#paušální-režim) · [Zaměstn
 
 ## Rok bez vyhlášených parametrů
 
-Jak údaje zadat: [Rok bez vyhlášených parametrů](vstup.md#rok-bez-vyhlášených-parametrů)
+Jak údaje zadat: [Rok bez vyhlášených parametrů](vstup/roky.md#rok-bez-vyhlášených-parametrů)
 
 - Odhad je výpočet podle pravidel zavedeného období s jinou průměrnou a minimální mzdou. Částky uvedené přímo v zákoně (slevy, limity, stropy paušálních výdajů) zůstávají v nominální výši a změny zákonů přijaté pro odhadovaný rok model nezná.
 - Předpoklad není právní pravidlo. Jeho hodnoty nenesou citaci a věty dokázané pro vyhlášená období se na odhad nevztahují. V dokladu ho označují výklady `estimate.assumption`, `estimate.growth`, `estimate.agreement` a `estimate.scope`.
@@ -206,7 +206,7 @@ Jak údaje zadat: [Rok bez vyhlášených parametrů](vstup.md#rok-bez-vyhláše
 
 ## Identifikátory výkladů v dokladu
 
-U procentních výdajů popisují přesnost mezivýsledků výklady `flat-expenses.precision` a `flat-rent.precision`. Daňovou uznatelnost skutečných výdajů označuje `actual-expenses.eligible`. Roční zaokrouhlení pojistného v paušálním režimu označuje `flat-tax.rounding` a vypořádání řádně uhrazených záloh stejného pásma `flat-paid.balance`. Stejné identifikátory jsou u příslušných komentářů v Leanu. [Formát dokladu](vstup.md#doklad-v-json)
+U procentních výdajů popisují přesnost mezivýsledků výklady `flat-expenses.precision` a `flat-rent.precision`. Daňovou uznatelnost skutečných výdajů označuje `actual-expenses.eligible`. Roční zaokrouhlení pojistného v paušálním režimu označuje `flat-tax.rounding` a vypořádání řádně uhrazených záloh stejného pásma `flat-paid.balance`. Stejné identifikátory jsou u příslušných komentářů v Leanu. [Formát dokladu](vystup.md#doklad-v-json)
 
 ## Mzda a dividenda jednočlenné s.r.o.
 

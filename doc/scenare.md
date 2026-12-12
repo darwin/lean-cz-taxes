@@ -28,6 +28,7 @@ Chcete-li částky ponechat jen u sebe, použijte příkazy přímo nebo pracujt
 Po [sestavení projektu](../README.md#jak-to-spustit) si zkuste některý ze [tří rozhovorů](pribehy.md).
 Příkazy níže spouštějte z kořene projektu. Používají Python 3.9 nebo novější a jeho standardní knihovnu.
 
+<!-- overit -->
 ```bash
 ./cz-tax check examples/scenare/osvc.md
 ./cz-tax diff examples/scenare/osvc.md
@@ -40,6 +41,7 @@ Peníze zaplacené za provoz zůstávají v obou variantách stejné. V části 
 
 Pro vlastní scénář si **mimo repozitář** uložte třeba soubor `2026.md`. Včetně nadpisu a poznámky může vypadat takto.
 
+<!-- overit -->
 ````markdown
 # Živnost v roce 2026
 
@@ -65,7 +67,7 @@ varianta "Skutečné výdaje" z "Paušální výdaje"
 
 Příkaz `./cz-tax diff ~/moje-dane/2026.md` ukáže rozdíl odvodů. Čistý tok v tomto kratším příkladu
 chybí, protože jsme nezadali `tok.prijato` a `tok.zaplaceno`. Daňové výdaje se mohou od skutečných
-plateb lišit. [Jak zadat peněžní tok](vstup.md#přiznání-platby-a-peněžní-tok)
+plateb lišit. [Jak zadat peněžní tok](vstup/platby.md#přiznání-platby-a-peněžní-tok)
 
 ## Jak se zapisují vstupy
 
@@ -124,6 +126,7 @@ s různým `rok`. Shodné vstupy můžete vložit z jednoho společného podklad
 Pro **pokračování podnikání** začněte dokument slovem `roky`. Následují alespoň dva po sobě jdoucí roky,
 pro každý jedna varianta jednoho poplatníka. [Úplný příklad s přenosem ztráty](../examples/scenare/roky.md)
 
+<!-- overit -->
 ```dane
 roky
 rok 2025
@@ -140,10 +143,10 @@ rok 2027
 `rok 2026 z 2025` předá nástroji [years.py](../tools/years.py) jen `zmeny`. Zápis `rok 2027` bez základu
 začne vlastní vstup znovu. **V obou případech řada dál přenáší použitelné ztráty a zálohy.**
 Rodinné poměry a příjmy, které se mají mezi roky změnit, upravte výslovně. Některé hodnoty, například
-zaplacené zálohy, se nedědí. Podrobnosti popisuje [výpočet přes více let](vstup.md#výpočet-přes-více-let).
+zaplacené zálohy, se nedědí. Podrobnosti popisuje [výpočet přes více let](vstup/roky.md#výpočet-přes-více-let).
 
 Volba `korekce` platí pro celou řadu a patří před první rok. Pole `lhutaPriznani`, `mesicPrehledu`
-a [odhad parametrů](vstup.md#rok-bez-vyhlášených-parametrů) patří pod příslušný rok.
+a [odhad parametrů](vstup/roky.md#rok-bez-vyhlášených-parametrů) patří pod příslušný rok.
 Odhad budoucích tržeb je běžný vstup. `odhad` použijte jen pro nevyhlášené parametry modelu.
 
 ## Příkazy
@@ -155,7 +158,7 @@ Odhad budoucích tržeb je běžný vstup. `odhad` použijte jen pro nevyhláše
 | `show` | Rozbalené vstupy se souborem, řádkem a sloupcem přiřazení. U řady let také původ přenesených částek. |
 | `diff` | Změněná pole a rozdíly odvodů a toku v odvozených ročních variantách. |
 | `run` | Roční tabulka. S `--json` celý [doklad s pravidly a korekcemi](vystup.md#doklad-v-json). |
-| `report` | [Zpráva o variantách](vstup.md#zpráva-o-variantách) v Markdownu, s `--html` v HTML. |
+| `report` | [Zpráva o variantách](nastroje.md#zpráva-o-variantách) v Markdownu, s `--html` v HTML. |
 | `years` | Výpočet řady let s přenosy a poznámkami k chybějícím podkladům. |
 
 Všechny příkazy čtou zdrojové soubory beze změny. Výsledky vypisují na standardní výstup.
@@ -170,9 +173,9 @@ se skutečnými částkami držte mimo veřejný repozitář.
 
 ## Další výpočty
 
-Jednoroční Markdown přijímají i [citlivost](vstup.md#citlivost-varianty), [rezervy](vstup.md#rezervy-do-zákonných-hranic),
-[zpětný výpočet](vstup.md#zpětný-výpočet), [profil příjmů](vstup.md#průběh-odvodů-přes-rozsah-příjmu),
-[platební kalendář](vstup.md#platební-kalendář) a `report.py`. Víceletý Markdown přijímá `years.py`.
+Jednoroční Markdown přijímají i [citlivost](nastroje.md#citlivost-varianty), [rezervy](nastroje.md#rezervy-do-zákonných-hranic),
+[zpětný výpočet](nastroje.md#zpětný-výpočet), [profil příjmů](nastroje.md#průběh-odvodů-přes-rozsah-příjmu),
+[platební kalendář](nastroje.md#platební-kalendář) a `report.py`. Víceletý Markdown přijímá `years.py`.
 Příklady samostatných nástrojů používají výchozí kořen podkladů. Potřebujete-li širší kořen,
 předejte jim výstup `compile --root …` uložený vedle soukromého dokumentu.
 
@@ -181,6 +184,6 @@ python3 -B tools/sensitivity.py examples/scenare/domacnost.md --varianta 1 --pol
 python3 -B tools/years.py examples/scenare/roky.md --presun osvc.zivnost 10000 --z-roku 2026
 ```
 
-Platí [omezení jednotlivých nástrojů](vstup.md). Například odhad parametrů roku zpracují `run`
+Platí [omezení jednotlivých nástrojů](nastroje.md). Například odhad parametrů roku zpracují `run`
 a `years`, zpráva s hranicemi ho nepodporuje. Příkazy se samostatným vstupním formátem jako `sro` nebo `dph`
 dál používají vlastní JSON.

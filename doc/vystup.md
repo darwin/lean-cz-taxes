@@ -7,7 +7,7 @@ jedné variantě nebo jedné osobě při spolupráci. Částky jsou v Kč.
 | --- | --- | --- |
 | Kolik vyšla daň za celý rok? | `castky.danPoBonusu` | Roční daň po započtení nároku na bonus, před vypořádáním plateb |
 | Kolik zbývá doplatit? | `platby.doplatekDane` | Kladná částka je doplatek, záporná přeplatek. Pojistná mají vlastní vypořádání. |
-| Kolik zaplatím příště? | `platby.zalohyDalsiObdobi` | Budoucí zálohy jsou oddělené od zaplacených záloh. Zkontrolujte i [lhůtu](vstup.md#platební-kalendář). |
+| Kolik zaplatím příště? | `platby.zalohyDalsiObdobi` | Budoucí zálohy jsou oddělené od zaplacených záloh. Zkontrolujte i [lhůtu](nastroje.md#platební-kalendář). |
 | Kolik mě stojí daň a pojistné dohromady? | `castky.odvody` | Součet jen těch složek, které v dané variantě model spočítal |
 | Kolik mi zbude? | `castky.tokPoOdvodech` | Přijaté peníze minus zaplacené peníze minus vypočtené roční odvody |
 
@@ -39,7 +39,7 @@ varianta "Znám sražené zálohy" z "Jen mzda"
 Na zálohách už zaměstnanec odvedl o 840 Kč více. Proto se ve druhé variantě objeví přeplatek.
 Rozdíl ročních odvodů je **0 Kč**. Čistý tok nelze porovnat, protože v obou variantách chybí `tok`.
 Roční `zamestnani` navíc neobsahuje podklady k výpočtu pojistného zaměstnance.
-Pro ně použijte [měsíční mzdy](vstup.md#zaměstnání-a-dohody).
+Pro ně použijte [měsíční mzdy](vstup/prijmy.md#zaměstnání-a-dohody).
 
 ## Kdy zbude víc peněz
 
@@ -49,7 +49,7 @@ Při výdajovém paušálu se v daňovém výpočtu změní výdaje, ale zaplace
 
 Zkontrolujte, které složky pojistného mají částku. Když porovnáváte různé varianty,
 potřebujete stejný rozsah výpočtu. Výsledek přiřazuje odvody k roku, jehož se týkají.
-[Platební kalendář](vstup.md#platební-kalendář) odpoví, kdy budou skutečně splatné.
+[Platební kalendář](nastroje.md#platební-kalendář) odpoví, kdy budou skutečně splatné.
 
 ## Nula, chybějící údaj a pomlčka
 

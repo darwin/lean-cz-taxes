@@ -61,7 +61,7 @@ má oporu v předpisu. Samotné chování formuláře ji nerozhoduje.
 ```
 
 V první variantě najdete `korekce` s oběma hodnotami a odkazem na doklad.
-K jednotlivým řádkům vedou [pravidla a citace](vstup.md#doklad-v-json). Pro vlastní pokus
+K jednotlivým řádkům vedou [pravidla a citace](vystup.md#doklad-v-json). Pro vlastní pokus
 si uložte kopii článku mimo repo a vložte za `rok 2025` řádek `korekce = "zadne"`.
 Po spuštění `run` s cestou ke kopii uvidíte v tabulce sloupec čistého modelu.
 

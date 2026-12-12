@@ -1,0 +1,102 @@
+# Pojistné OSVČ a OBZP
+
+[Reference JSON](../vstup.md) · [Scénáře](../scenare.md) · [Výsledky](../vystup.md) · [Dokumentace](../README.md)
+
+Roční pojistné OSVČ vybíráte zadáním příslušných měsíců v objektu `pojistne`. Pro obě pojistná rozhodují
+jiné okolnosti. Při běžném výpočtu bez rozpisu záloh znamená vynechání příslušných polí, že se tato složka
+nespočítá. [Příklad vedlejší činnosti](../halere.md)
+
+[Zdravotní pojistné OSVČ](#zdravotní-pojistné-osvč) · [Důchodové pojistné OSVČ](#důchodové-pojistné-osvč) · [Zdravotní pojistné OBZP](#zdravotní-pojistné-obzp)
+
+## Zdravotní pojistné OSVČ
+
+`zdravotniMinimumMesicu` je počet kalendářních měsíců roku, ve kterých pro OSVČ platil minimální vyměřovací
+základ (řádek 6 přehledu pro zdravotní pojišťovnu). Měsíc se nezapočte, pokud po celý kalendářní měsíc
+poplatník nebyl OSVČ, měl jako OSVČ nárok na nemocenské či peněžitou pomoc v mateřství (v roce 2026 také na
+dlouhodobé ošetřovné), anebo pro něj platila výjimka z minima.
+
+Výjimku má zaměstnanec, který ze zaměstnání odvádí pojistné aspoň z minimálního vyměřovacího základu
+zaměstnance, osoba, za kterou platí pojistné stát, držitel průkazu ZTP nebo ZTP/P a osoba v důchodovém věku
+bez nároku na důchod (§ 3a odst. 3 a 4 zákona č. 592/1992 Sb.).
+
+Hodnota 12 tedy znamená činnost po celý rok bez výjimky, hodnota 0 výjimku po celý rok. V roce 2025 lze do
+`jinaVyjimka` zahrnout i osobní celodenní péči splňující tehdejší § 3 odst. 8 písm. c). U varianty, která
+byla aspoň část roku v paušálním režimu a nesplnila § 7a, použije CLI vždy 12 měsíců (§ 3a odst. 7 věta
+druhá).
+
+Tabulka pak přidá roční pojistné a při zadaném objektu `tok` také peněžní tok po dani i pojistném.
+
+### Zdravotní zálohy
+
+Pro měsíční rozpis u jedné pojišťovny slouží `pojistne.zdravotniZalohy`. Seznam `cinnost` obsahuje měsíce
+výkonu (výchozí celý rok). Do `stat`, `zamestnaniSMinimem` a `jinaVyjimka` patří celé měsíce splňující
+odpovídající výjimku podle § 3a. Z nich model odvodí také počet měsíců s ročním minimem. Při `zahajeni:true`
+činí povinná měsíční záloha s minimem 3 143 Kč za rok 2025 a 3 306 Kč za rok 2026.
+
+U pokračující činnosti platí `dosavadniZaloha` alespoň v nové minimální výši do měsíce, za který již platí
+nový `prehled` s poli `mesic`, `vymerovaciZaklad` a `mesicuVykonu`. Do `mesic` patří měsíc podání nebo
+zákonné lhůty podle § 8 odst. 2. Případná individuálně povolená snížení záloh se neposuzují.
+
+Volitelné `zaplaceno` je skutečně započtená platba za rok.
+[VZP k výjimkám od roku 2026](https://www.vzp.cz/o-nas/tiskove-centrum/otazky-tydne/ktere-osvc-nemusi-hradit-zalohy-v-roce-2026)
+
+V roce 2025 u pokračující činnosti může mít státní pojištěnec nulové roční minimum a současně platit zálohu
+z předchozího přehledu. V prvním roce činnosti státní pojištěnec zálohy neplatí.
+
+Do `zamestnaniHlavniZdroj` zadejte měsíce souběhu se zaměstnáním, kdy SVČ nebyla hlavním zdrojem příjmů (§ 8
+odst. 3 v roce 2025). Pole `zamestnaniSMinimem` určuje roční minimum samostatně. Do `neschopnost` patří celé
+měsíce pracovní neschopnosti nebo karantény pro zproštění zálohy podle § 7 odst. 2.
+
+Nárok na dávku rozhodný pro krácení ročního minima se zadává v `jinaVyjimka`. V roce 2026 se zálohy neplatí
+ani v dalších měsících bez minima podle § 3a.
+
+## Důchodové pojistné OSVČ
+
+Pro šest měsíců hlavní a šest měsíců vedlejší činnosti bez vyloučení stačí zadat
+`"pojistne": {"duchodoveHlavniMesicu": 6, "duchodoveVedlejsiMesicu": 6}`. Každý měsíc výkonu patří k jednomu
+druhu. Pokud důvod pro vedlejší činnost trval alespoň po část doby výkonu v daném měsíci, počítá se měsíc
+jako vedlejší (§ 9 odst. 7 zákona č. 155/1995 Sb.).
+
+Měsíc se do minima nezapočte, pokud měla jako OSVČ po celou dobu výkonu činnosti v daném měsíci nárok na
+výplatu nemocenského, peněžité pomoci v mateřství nebo dlouhodobého ošetřovného (§ 5b odst. 2 zákona č.
+589/1992 Sb.). Vedlejší je činnost například při zaměstnání, při nároku na výplatu invalidního důchodu, po
+přiznání starobního důchodu, při osobní péči o dítě do 4 let a u nezaopatřeného dítěte (§ 9 odst. 6 zákona
+č. 155/1995 Sb.).
+
+Tabulka pak přidá účast na pojištění, vyměřovací základ a roční pojistné, u vedlejší činnosti také rozhodnou
+částku. Peněžní tok po dani a pojistném odečte ta pojistná, o která varianta žádá.
+
+Další pole objektu `pojistne` popisuje
+[Důchodové pojistné OSVČ](../hranice-modelu.md#důchodové-pojistné-osvč): `zahajeniOsvc` pro snížené minimum
+po zahájení činnosti, `zakladyZeZamestnani` pro souběh se zaměstnáním a `starobniDuchodMesicu` pro slevu při
+výplatě starobního důchodu.
+
+### Volitelné zvýšení pojistného
+
+Dobrovolné volby zadejte jako `pojistne.duchodovaPrihlaska` (přihláška k účasti při vedlejší činnosti pod
+rozhodnou částkou) a `pojistne.duchodovyUrcenyZaklad` (roční vyměřovací základ určený nad povinnou výši).
+Tabulka přidá řádek `duchodove: navic proti povinnemu`.
+
+Celoroční vedlejší činnost se základem 110 000 Kč zaplatí s přihláškou 18 877 Kč místo nuly. Hlavní činnost
+se základem 600 000 Kč a určeným základem 400 000 Kč zaplatí 116 800 Kč místo 96 360 Kč. Určený základ pod
+povinným základem, nad ročním maximem nebo bez účasti skončí chybou.
+
+Volby vyžadují jediný druh činnosti a běžný režim.
+
+### Důchodové zálohy
+
+Měsíční rozpis záloh přidá `pojistne.duchodoveZalohy`. Objekt `prehled` uvádí `mesic` podání přehledu v
+běžném roce, `danovyZaklad` předchozího roku a `mesicuVykonu`. Od následujícího měsíce platí záloha z 55 %
+průměrného měsíčního základu, do té doby `dosavadniZaloha`, vždy aspoň ve výši minimální zálohy daného
+měsíce.
+
+Při základu 600 000 Kč za dvanáct měsíců vychází 8 030 Kč. Seznam `mesice` omezí rozpis na měsíce, za které
+se záloha platí (výchozí celý rok). Volitelné `zaplaceno` doplní řádek doplatku nebo přeplatku proti ročnímu
+pojistnému. Rozpis vyžaduje jediný druh činnosti a běžný režim.
+[Předpoklady rozpisu](../hranice-modelu.md#důchodové-pojistné-osvč)
+
+## Zdravotní pojistné OBZP
+
+Objekt `obzp` obsahuje příznak `trvalyPobyt` v ČR a tři seznamy měsíců `zamestnani`, `osvc` a `stat`. Uveďte
+i prázdné seznamy. Do seznamu patří měsíc s alespoň jedním dnem zaměstnání zakládajícího účast, samostatné
+činnosti nebo platby státem.

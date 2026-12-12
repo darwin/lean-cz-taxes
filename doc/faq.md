@@ -23,7 +23,7 @@
 
 Pro příklad roční DPFO ano. Pokud chcete započítat i pojistné zaměstnance, použijte
 `mzdyPoMesicich` a ověřte doplatek do minima. Stejnou mzdu zadejte jen jednou.
-[Zaměstnání a dohody](vstup.md#zaměstnání-a-dohody)
+[Zaměstnání a dohody](vstup/prijmy.md#zaměstnání-a-dohody)
 
 ### Proč vidím u doplatku pomlčku?
 
@@ -36,7 +36,7 @@ se zadanými zálohami i bez nich.
 Do rozepsaného dokumentu můžete dát `?`. Známou část spočítáte v samostatném úplném scénáři.
 Chcete-li prozkoumat rozpětí, zadejte dvě pojmenované hypotézy. Při plánování tržeb
 pro podporovaný rok stačí běžné pole příjmu. `odhad` u ročního výpočtu slouží
-pro [nevyhlášené parametry roku](vstup.md#rok-bez-vyhlášených-parametrů).
+pro [nevyhlášené parametry roku](vstup/roky.md#rok-bez-vyhlášených-parametrů).
 
 ### Co je doložené, když kontrola projde?
 

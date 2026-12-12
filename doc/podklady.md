@@ -63,7 +63,7 @@ Jedna možnost pro člověka, který se s agentem vrací každý rok, vypadá ta
 | --- | --- | --- |
 | Co by totéž podnikání stálo podle pravidel dvou let? | Dva samostatné soubory s různým `rok` | Jen výslovně sdílené vstupy |
 | Jak se použije loňská ztráta při zcela novém zadání? | `roky` a nový `rok 2027` | Použitelné výsledky z předchozích let |
-| A když zároveň pokračuje stejná činnost? | `roky` a `rok 2027 z 2026` | Navíc děděné vstupy podle [pravidel přenosu](vstup.md#výpočet-přes-více-let) |
+| A když zároveň pokračuje stejná činnost? | `roky` a `rok 2027 z 2026` | Navíc děděné vstupy podle [pravidel přenosu](vstup/roky.md#výpočet-přes-více-let) |
 
 Pro výhled nad několika roky můžete v `vyhled.md` pod hlavičku roku vložit
 `pouzij "2026/podklady/rodina.md"`. Podklad smí obsahovat jen přiřazení a další `pouzij`.

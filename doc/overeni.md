@@ -120,7 +120,7 @@ Z 320 deklarací s oporou pravidla se varianty vnějších případů dotknou 27
 
 <!-- vnejsi-pripady:konec -->
 
-`just check` vypíše také seznam deklarací s oporou pravidla, kterých se žádný případ nedotkl, a druhů řádků tabulky, které žádný případ neporovnává. Dotčené deklarace se berou z [dokladu varianty](vstup.md#doklad-v-json), u ostatních příkazů ze seznamu v nástroji a z deklarací lhůt ve výstupu `terminy`. Doklad uvádí pravidla celé větve výpočtu. Deklarace je tedy „dotčená“, i když by se její chyba v porovnaném řádku neprojevila. Řádky s měsícem, plátcem, rokem ztráty nebo pořadím nemovité věci tvoří jeden druh.
+`just check` vypíše také seznam deklarací s oporou pravidla, kterých se žádný případ nedotkl, a druhů řádků tabulky, které žádný případ neporovnává. Dotčené deklarace se berou z [dokladu varianty](vystup.md#doklad-v-json), u ostatních příkazů ze seznamu v nástroji a z deklarací lhůt ve výstupu `terminy`. Doklad uvádí pravidla celé větve výpočtu. Deklarace je tedy „dotčená“, i když by se její chyba v porovnaném řádku neprojevila. Řádky s měsícem, plátcem, rokem ztráty nebo pořadím nemovité věci tvoří jeden druh.
 
 ### Které částky případy hlídají
 

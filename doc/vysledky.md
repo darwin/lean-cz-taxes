@@ -85,7 +85,7 @@ Tabulka uvádí výsledek čistého modelu pro celoroční hlavní činnost s b�
 | 2026 | 684 249 Kč | 109 920 Kč | 684 250 Kč | 109 935 Kč | 109 928 Kč |
 | 2027 | 692 499 Kč | 115 906 Kč | 692 500 Kč | 115 921 Kč | 115 918 Kč |
 
-`python3 tools/find_boundary.py --rok 2026` najde hranici průchodem celého pásma s vypnutými korekcemi a porovná ji s výsledkem Leanu. Průchod sdílí se [zpětným výpočtem](vstup.md#zpětný-výpočet). Věta `trade_flat_cheaper_iff` dokazuje ekvivalenci pro každý celokorunový příjem v rozsahu pásma v obou letech. Používá přesné zlomkové výdaje a roční zaokrouhlení pojistného. Výstup připojí použité výklady včetně `flat-expenses.precision` a `flat-tax.rounding`. [Důkaz hranice a monotonie](../CzLaw/Zdp/PausalniRezim/TradeBoundary.lean)
+`python3 tools/find_boundary.py --rok 2026` najde hranici průchodem celého pásma s vypnutými korekcemi a porovná ji s výsledkem Leanu. Průchod sdílí se [zpětným výpočtem](nastroje.md#zpětný-výpočet). Věta `trade_flat_cheaper_iff` dokazuje ekvivalenci pro každý celokorunový příjem v rozsahu pásma v obou letech. Používá přesné zlomkové výdaje a roční zaokrouhlení pojistného. Výstup připojí použité výklady včetně `flat-expenses.precision` a `flat-tax.rounding`. [Důkaz hranice a monotonie](../CzLaw/Zdp/PausalniRezim/TradeBoundary.lean)
 
 ## Skoky
 

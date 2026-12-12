@@ -1,0 +1,111 @@
+# Prodeje, dary a ostatní příjmy
+
+[Reference JSON](../vstup.md) · [Scénáře](../scenare.md) · [Výsledky](../vystup.md) · [Dokumentace](../README.md)
+
+[Podíly](ostatni.md#podíly-v-obchodních-korporacích) · [Akcie](ostatni.md#akcie-podle-data-nabytí) ·
+[Nemovitosti](ostatni.md#nemovitosti) · [Dary](ostatni.md#přijaté-dary) ·
+[Roční úhrny](ostatni.md#roční-úhrny-a-souhrnný-vstup)
+
+## Ostatní příjmy
+
+Všechny zdejší skupiny patří do objektu `ostatni`. Pro jediný krátkodobý prodej cenných papírů lze zadat
+například `{"cpPrijmy":100001,"cpNaklady":50000}`.
+[Příklad s rozdílem jedné koruny](../../examples/scenare/domacnost.md) ukazuje význam celoročního úhrnu.
+
+Pro příležitostné příjmy použijte `prilezitostne` a `prilezitostneNaklady`. Před zadáním zkontrolujte
+[rozsah a výjimky](../hranice-modelu.md#ostatní-příjmy-a-osvobození).
+
+### Podíly v obchodních korporacích
+
+Podíl v obchodní korporaci bez cenného papíru zadejte do seznamu `ostatni.podily`. Například
+`{"nabyti":"1993-01-01","prevod":"2024-09-09","cena":120000000,"prijato":58000000,"nabyvaciCena":100000,"trzniHodnotaPriPrevodu":100000000}`
+znamená splátku 58 mil.
+
+Kč v roce přiznání. Bez `prijato` se počítá celá kladná `cena`. Převod musí být nejpozději v roce příjmu.
+Splátku lze zadat po překročení pěti let držby. Pro příjem roku 2025 po tomto testu lze místo nabývací ceny
+zvolit tržní hodnotu celého podílu podle § 10 odst. 9.
+
+Při převodu před 31. prosincem 2024 použijte `trzniHodnotaPriPrevodu`, jinak `trzniHodnota2024`. Částky lze
+zadat na haléře.
+
+Tabulka uvádí za každý druh převodů osvobozenou část, zdanitelné příjmy a uznané výdaje po časovém testu a
+stejné dvě částky pro ostatní převody. Ztrátu lze započíst jen v rámci druhu.
+
+### Akcie podle data nabytí
+
+Přímo nabyté soukromé akcie lze zadat jako `ostatni.akcie`. Každý prodej obsahuje `nabyti`, `prevod` ve
+tvaru RRRR-MM-DD, `trzba`, `porizovaciCena` a volitelně další související `vydaje`. Model sečte všechny
+tržby za rok a poté vyloučí prodeje po třetím výročí nabytí.
+
+V den výročí ještě doba tří let překročena není. Seznam nahrazuje souhrnná pole `cp…`. Pokrývá běžné akcie
+držené výhradně v soukromém majetku, bez dědictví, přeměn a zaměstnaneckých opcí.
+
+### Nemovitosti
+
+Prodej nemovité věci ze soukromého majetku patří do seznamu `ostatni.nemovitosti`. Každý prodej obsahuje
+`nabyti` a `prodej` ve tvaru RRRR-MM-DD, `cena`, `nabyvaciCena` a volitelně další `vydaje` na technické
+zhodnocení, opravy a prodej. Pole `bydlisteOd` uvádí den, od kterého měl prodávající v rodinném domě nebo
+jednotce bydliště bez přerušení až do prodeje.
+
+Pole `bytovaPotreba` potvrzuje, že získané prostředky použije na vlastní bytovou potřebu za podmínek § 4b
+odst. 2. Model posoudí osvobození podle § 4 odst. 1 písm. a) a b) a zdanitelný rozdíl zahrne do § 10.
+Tabulka přidá příjem z prodeje, jeho osvobozenou část, základ a u každé nemovitosti první den, od kterého je
+prodej osvobozen i bez použití prostředků na bytovou potřebu.
+
+Byt nabytý 1. 6. 2021 bez bydliště prodávajícího je osvobozen od 2. 6. 2031 a při prodeji v roce 2026 za 6
+000 000 Kč s nabývací cenou 4 000 000 Kč vstoupí do § 10 základ 2 000 000 Kč. Věc nabytá před rokem 2021 se
+řídí dřívější dobou 5 let. `python3 tools/sensitivity.py vstup.json --pole 'ostatni.nemovitosti[0].prodej'`
+porovná poslední zdanitelný den s prvním osvobozeným.
+[Předpoklady](../hranice-modelu.md#ostatní-příjmy-a-osvobození)
+
+### Přijaté dary
+
+Soukromé peněžní dary obdarovaného rezidenta patří do `ostatni.prijateDary`. Každý obsahuje syntetické
+číselné označení `darce`, `castka`, příznak `prilezitostny` a případně `osvobozeni` podle § 10 odst. 3 písm.
+c) bodu 1 (`pribuzny`) nebo 2 (`domacnost`).
+
+Vstup potvrzuje všechny podmínky daného bodu. U ostatních příležitostných darů se limit 50 000 Kč posuzuje
+za každého dárce zvlášť. Zdanitelná část vstoupí do § 10 a do testu ostatních příjmů paušální daně.
+
+### Kryptoaktiva v roce 2025
+
+V roce 2025 lze zadat `ostatni.kryptoPrevody` s položkami `prevod` (datum), `prijmy`, `naklady` a
+`casovyTest` (potvrzené splnění podmínek držby). Příjem do 14. února včetně vstupuje do § 10. Teprve od 15.
+února se převody započítávají pro hodnotové a časové osvobození.
+
+U souhrnného vstupu patří starší převody do `kryptoBezTestu` a `kryptoNakladyBezTestu`. Do `kryptoUhrn`
+uveďte jen převody od účinnosti a všechny dlouhodobé z nich rozepište v `kryptoCasovyTest`.
+[Stanovisko GFŘ k roku 2025](https://financnisprava.gov.cz/assets/cs/prilohy/d-prispevky-kv-kdp/Zapis_KV_KDP_04_26.pdf#page=41)
+
+### Roční úhrny a souhrnný vstup
+
+`cpUhrn` a `kryptoUhrn` jsou samostatné roční úhrny pro hodnotový test, včetně převodů osvobozených dobou
+držby. Do `cpPrijmy` či `kryptoPrijmy` patří zbývající převody a do nákladů jen výdaje k nim. Při vynechání
+úhrnu jej tvoří samotné zadané příjmy.
+
+Při souhrnném vstupu splnění časového testu potvrzuje uživatel. Do `ostatni.kryptoCasovyTest` lze zadat
+seznam kvalifikovaných převodů s poli `prijmy` a `naklady`. Z převodů za 50 mil. Kč s náklady 10 mil. Kč
+model po uplatnění stropu zahrne do § 10 příjem 10 mil.
+
+Kč a výdaje 2 mil. Kč. Při současném zadání `kryptoUhrn` do něj zahrňte i tyto kvalifikované převody, jinak
+jej model sestaví ze zadaných částek. Každý převod patří pouze do jedné skupiny.
+
+Od roku 2026 lze rozpis dlouhodobých převodů vynechat, pokud rozdíl `kryptoUhrn − kryptoPrijmy` nepřesáhne
+40 milionů Kč. Nad touto hranicí musí `kryptoCasovyTest` pokrýt celý rozdíl a u každé položky musí být
+uvedeny i náklady, třeba nulové. Za rok 2025 je úplný rozpis nutný i pod hranicí kvůli společnému stropu s
+cennými papíry a podíly.
+
+U souhrnného vstupu představuje rozdíl `cpUhrn − cpPrijmy` příjem z dlouhodobých převodů. Jejich doložené
+výdaje patří do `cpNakladyCasovyTest`. U jednotlivé dlouhodobé akcie lze za rok 2025 zvolit
+`trzniHodnota2024` podle § 10 odst. 9 k 31. prosinci 2024.
+
+### Převody bez osvobození
+
+`cpBezTestu`, `kryptoBezTestu` a příslušné `cpNakladyBezTestu`, `kryptoNakladyBezTestu` patří zdanitelným
+převodům v § 10 bez nároku na hodnotové osvobození. Příkladem je krátkodobý převod elektronického peněžního
+tokenu. Token do `kryptoUhrn` nepatří.
+
+U obchodního majetku posuďte zařazení do § 7 a zákonné výluky po ukončení činnosti (§ 4 odst. 1 písm. t, u,
+zj a zk). Při souběhu vyplňte roční úhrn podle příslušného písmene. Každý zdanitelný převod zadejte jen
+jednou. Pro časový test kmenového listu platí pět let, u papírů nabytých uplatněním kvalifikované
+zaměstnanecké opce podle § 6a se osvobození podle písm. u) neuplatní.
