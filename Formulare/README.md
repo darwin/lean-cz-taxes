@@ -1,0 +1,51 @@
+# Proč mají formulářové korekce vlastní knihovnu
+
+Chceme umět vysvětlit, **co plyne z našeho výkladu zákona** a **jakou částku ukázal úřední formulář**.
+Tyto dvě odpovědi se mohou lišit už při zaokrouhlení jediného řádku. Z toho, jak elektronické přiznání
+EPO zaokrouhlilo výdaje, ještě neplyne, že zákon vyžaduje právě tento postup.
+
+Proto [`CzLaw`](../CzLaw.lean) obsahuje právní model s citacemi předpisů a [`Formulare`](../Formulare.lean)
+nad ním provádí korekce doložené [záznamy z formulářů](../examples/formulare/).
+
+**Závislost vede jen jedním směrem.** `Formulare` přebírá z `CzLaw` například sazby a stropy výdajů.
+Knihovna `CzLaw` žádnou korekci neimportuje a lze ji sestavit samostatně příkazem `lake build CzLaw`.
+Když se změní chování EPO, můžeme upravit korekci a dál ověřovat stejné věty
+o čistém výpočtu. Vlastnosti výpočtu s korekcemi dokazujeme zvlášť.
+
+## Proč záleží na 40 haléřích
+
+U živnosti s příjmem 279 339 Kč a výdaji 60 % za rok 2025 ukázalo EPO v příloze č. 1 na řádku 102
+výdaje 167 603 Kč. Při celoroční vedlejší činnosti stačí tento rozdíl k dosažení hranice účasti
+na důchodovém pojištění.
+
+| Výpočet | Výdaje | Dílčí základ § 7 | Důchodové pojistné |
+| --- | ---: | ---: | ---: |
+| Čistý model | 167 603,40 Kč | 111 735,60 Kč | 0 Kč |
+| Po korekci výdajů podle EPO | 167 603 Kč | 111 736 Kč | 17 948 Kč |
+
+[Záznam EPO](../examples/formulare/dpfdp7-prilohy.json) dokládá výdaje a základ daně. Pojistné v obou
+řádcích počítá stejná funkce z `CzLaw`. Aby se změna projevila i v pojistném, korekce se uplatní už
+při výpočtu výdajů. Její dopad dokazuje věta [`secondary_threshold_2025`](Zdp/Dpfo/Theorems.lean).
+
+## Jak obě varianty porovnat
+
+Roční výpočet v [`dpfo`](../Main.lean) používá obě knihovny.
+Spusťte [příklad ze vstupního návodu](../doc/vstup.md#korekce-podle-formulářů)
+jednou s výchozí volbou `"korekce": "formulare"` a podruhé s `"korekce": "zadne"`.
+V [dokladu JSON](../doc/vstup.md#doklad-v-json) má každá provedená změna původní a upravenou hodnotu,
+důvod a odkaz na zdroj. Příkaz `lake exe dpfo korekce` vypíše [všechny korekce](Zdp/Dpfo.lean)
+a období, pro která jsou doložené. Zatím jde o rok 2025. Pro další roky a odhady výstup označí
+použité korekce jako neověřené. Kdy se jednotlivé korekce uplatní, popisují
+[Hranice modelu](../doc/hranice-modelu.md#korekce-podle-formulářů).
+
+## Jak přidat korekci
+
+1. Uložte [záznam formuláře](../doc/overeni.md#formát-záznamu) pro syntetický vstup včetně období,
+   verze formuláře a data ověření. Do formuláře nezadávejte osobní údaje a nic neodesílejte.
+2. V `Formulare` přidejte pravidlo `Rule` se stálým ID, důvodem, cestou k záznamu a ověřenými obdobími.
+   Zařaďte ho do `rules` a při změně hodnoty vraťte `Change`. Deklarace v této knihovně nesmějí nést
+   `law_rule` ani citaci zákona. Hlídá to [`ExportQuotes.lean`](../ExportQuotes.lean).
+3. V záznamu propojte ID s dopočítaným řádkem přes `overujeKorekce`. Po přidání případu obnovte
+   přehled příkazem `python3 -BEs tools/external_cases.py --write-doc` a spusťte `just check`.
+   [Kontrola](../doc/overeni.md#ověření-formulářových-korekcí) pro každé ověřené období vyžaduje případ,
+   kdy se korekce skutečně použije, výsledek souhlasí s formulářem a čistý výpočet se na daném řádku liší.

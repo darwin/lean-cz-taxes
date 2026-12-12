@@ -30,6 +30,7 @@ Pro toho, kdo chce model číst, rozšiřovat nebo znovu sestavit jeho zdrojové
 | `CzLaw/Zdp/PausalniRezim/BreakEven.lean` | důkazy bodů zvratu pro všechna pásma a rodinné slevy |
 | `CzLaw/Zdp/PausalniRezim/Quotes.lean` | paušální režim: doslovné citace ustanovení |
 | `CzLaw/Dph/Registrace/` | obrat a den vzniku plátcovství podle § 4a a § 6 zákona č. 235/2004 Sb. |
+| [`Formulare/`](../Formulare/README.md) | korekce podle úředních formulářů, důvody oddělení od `CzLaw` a postup ověření nové korekce |
 | `Main.lean` | CLI `dpfo` pro varianty daně a pojistného |
 | `sources/esbirka/<předpis>/<znění>` | text znění vygenerovaný z otevřených dat e-Sbírky (needitovat, otisky hlídá `just check`) |
 | `tools/` | extrakce z e-Sbírky, kontrola citací, ověření nálezu, testy příkazů a porovnání s vnějšími případy |

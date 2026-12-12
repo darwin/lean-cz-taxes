@@ -7,7 +7,7 @@ Model pro roky 2025 až 2027 převádí pravidla daně z příjmů fyzických os
 Vlastnosti výpočtu ověřuje jádro Leanu a každá částka převzatá ze zákona má doslovnou citaci ustanovení, kterou
 skript ověří proti otevřeným datům [e-Sbírky](https://opendata.eselpoint.cz/).
 
-**Roční výpočet standardně používá korekce podle EPO.** Samostatná knihovna [Formulare](Formulare/Zdp/Dpfo.lean)
+**Roční výpočet standardně používá korekce podle EPO.** Samostatná knihovna [Formulare](Formulare/README.md)
 upraví procentní výdaje, koeficient zápočtu a za doložených podmínek i zálohy. Opírá se o
 [záznamy za rok 2025](examples/formulare/dpfdp7-prilohy.json). V dalších letech a u odhadů označí výstup
 použité korekce jako neověřené. Pro čistý výpočet, k němuž se vztahují věty `CzLaw`, přidejte do kořene JSON
