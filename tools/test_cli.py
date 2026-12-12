@@ -660,6 +660,13 @@ class CommandLineTests(unittest.TestCase):
         self.input.write_text(json.dumps({"roky": entries}))
         return json.loads(self.tool("years.py", self.input, "--json"))["roky"]
 
+    def test_years_obzp(self):
+        coverage = {"trvalyPobyt": True, "zamestnani": [], "osvc": [], "stat": []}
+        entries = self.years_result({"rok": 2025, "varianta": {"obzp": coverage}}, {"rok": 2026, "zmeny": {}})
+        self.assertEqual([y["castky"]["obzp"] for y in entries], [33696, 36288])
+        self.assertEqual(json.loads(self.tool("years.py", self.input, "--json"))["soucet"]["obzp"], 69984)
+        self.assertIn("zdravotní OBZP", self.tool("years.py", self.input))
+
     def test_years_one_time_fields(self):
         for old, new in (("skutecne", "pausal"), ("pausal", "skutecne")):
             business = {"zivnost": 1000000, "vydaje": old, "skutecneVydaje": 600000}
@@ -757,7 +764,7 @@ class CommandLineTests(unittest.TestCase):
             ("pojistne.zdravotniZalohy.prehled.vymerovaciZaklad", 279342, 2025), ("pojistne.zdravotniZalohy.dosavadniZaloha", 3143, 2025)})
         self.assertEqual(second["vstup"]["platbyDane"], {"srazeneZalohy": 0, "ostatniDanoveZalohy": 33000})
         manual = single(2026, second["vstup"])
-        self.assertEqual(manual["castky"], {k: v for k, v in second["castky"].items()} | {"obzp": None})
+        self.assertEqual(manual["castky"], second["castky"])
         self.assertEqual((manual["platby"]["doplatekDane"], manual["platby"]["duchodoveZalohy"][4:6]), (26160, [5720, 6424]))
         # Bez mesice podani prehledu se zalohy pojistneho neprenesou a vystup to rekne.
         second = years({"rok": 2025, "varianta": business}, {"rok": 2026, "zmeny": change})["roky"][1]
