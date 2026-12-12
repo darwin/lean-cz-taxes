@@ -39,8 +39,9 @@ ověřuje dopad na pojistné podle modelu. Přehled ČSSZ za rok 2026 zatím neb
 ## Jak obě varianty porovnat
 
 Roční výpočet v [`dpfo`](../Main.lean) používá obě knihovny.
-Spusťte [příklad ze vstupního návodu](../doc/vstup.md#korekce-podle-formulářů)
-jednou s výchozí volbou `"korekce": "formulare"` a podruhé s `"korekce": "zadne"`.
+[Spusťte přímo článek o 40 haléřích](../doc/halere.md) a v kopii vypněte korekce.
+Ve [vstupním JSON](../doc/vstup.md#korekce-podle-formulářů) k tomu místo výchozí volby
+`"korekce": "formulare"` zadejte `"korekce": "zadne"`.
 V [dokladu JSON](../doc/vystup.md#doklad-v-json) má každá provedená změna původní a upravenou hodnotu,
 důvod a odkaz na zdroj. Příkaz `lake exe dpfo korekce` vypíše [všechny korekce](Formulare/Zdp/Dpfo.lean)
 a období, pro která jsou doložené. Zatím jde o roky 2025 a 2026. Pro další roky a odhady výstup označí

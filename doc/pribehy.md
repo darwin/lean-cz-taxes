@@ -35,6 +35,10 @@ Sloupec rozdílu níže porovnává, kolik zbude ze stejného půlmilionu před 
 | Skutečné výdaje | 164 124 Kč | 335 876 Kč | +31 896 Kč |
 | První pásmo | 109 928 Kč | 390 072 Kč | +86 092 Kč |
 
+**Proč u prvního pásma vidím i 390 056 Kč?** Tabulka porovnává roční odvody podle modelu.
+Po zaplacení dvanácti záloh po 9 162 Kč odejde celkem 109 944 Kč a z půlmilionu zbude 390 056 Kč.
+Při řádné úhradě ve stejném pásmu je saldo nulové. [Odkud se bere rozdíl 16 Kč](otazky.md#10-roční-pojistné-v-paušálním-režimu)
+
 **Další návštěva.** „Co když získám zakázku za 200 tisíc navíc a letos mi ji celou zaplatí?“
 Agent ověří dodatečné výdaje a zvolený základ. Přidá odvozenou variantu, upraví tržby i příjem peněz
 a původní varianty ponechá. Při změně údajů znovu prověří předpoklady případného paušálního režimu.

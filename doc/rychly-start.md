@@ -85,4 +85,5 @@ Z dalších 200 000 Kč tedy po zvýšení odvodů o 69 706 Kč zbude **130 294 
 Pokud se částka liší, ověřte přes `./cz-tax show ~/moje-dane/2026/plan.md`, odkud se převzaly
 příjmy a výdaje. Příkaz `run` zobrazí i mezivýsledky.
 
-[Jak psát vlastní scénáře](scenare.md) · [Příběh jedné korekce](halere.md) · [Další návody](README.md)
+[Jak číst výsledky](vystup.md) · [Jak psát vlastní scénáře](scenare.md) ·
+[Příběh jedné korekce](halere.md) · [Další návody](README.md)

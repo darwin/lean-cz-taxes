@@ -93,17 +93,52 @@ a dílčího základu § 10. U druhé varianty bude `rozdilProtiZakladu.odvody` 
 
 ## Doklad v JSON
 
-Příkaz `lake exe dpfo --json examples/varianty.json` vrátí použitý rok a pro každou variantu částky, řádky, jména použitých deklarací a stálé identifikátory výkladů. Společný slovník `pravidla` obsahuje pro každou uvedenou deklaraci druh, ustanovení, znění, ELI uzlu a doslovný text. Slovník `vyklady` uvádí text komentáře a jeho umístění v kódu. U stejného uzlu použitého ve více letech odkazuje doklad na znění účinné pro daný rok. Přechodná ustanovení si ponechávají vlastní znění.
+Roční doklad získáte příkazem `./cz-tax run examples/scenare/osvc.md --json` nebo pro vstup
+v JSON příkazem `lake exe dpfo --json examples/varianty.json`. Vzniká lokálně nad zdrojovými soubory
+repozitáře a celý se vypíše na standardní výstup.
 
-Kořenové `korekce` uvádí zvolený režim. U každé varianty je `korekce` seznam skutečných změn, při shodě prázdný.
-Každá položka má `id`, `radek`, hodnoty `presne` a `podleFormulare`, `duvod`, cestu k záznamu `doklad`,
-seznam roků `overenoProObdobi` a příznak `overeno` pro aktuální výpočet. Necelé hodnoty mají tvar
-`{"citatel":838017,"jmenovatel":5}`. Částky jsou v Kč, koeficient řádku 324 v procentech. U něj `stat`
-a `polozka` odkazují na prvek `zapocetZahranicniDane` s indexem od nuly. Hodnoty popisují vždy jeden krok
-po předchozích úpravách. Celý výpočet bez všech úprav získáte volbou `"zadne"`. Pole `omezeniKorekci` zůstává pro kompatibilitu prázdné. Příkaz `lake exe dpfo korekce` vypíše seznam pravidel, záznamů a ověřených období.
+Začněte u `rok` a vyberte položku z `varianty` podle `nazev`. Každá položka propojuje výsledek
+s pravidly a výklady pomocí dvou společných slovníků v kořeni dokladu.
 
-Při změně pásma během vypořádání najdete v dokladu částky obou použitých pásem. Například u živnostníka s tržbami 1,6 milionu Kč, který platil zálohy prvního pásma a oznámil druhé pásmo, doklad propojí měsíční zálohy s částkami prvního pásma a roční povinnost s částkami druhého pásma.
+| Ve variantě | Co tam najdete |
+| --- | --- |
+| `castky` | Daň po bonusu, obě pojistná OSVČ, OBZP, pojistné zaměstnance z měsíčních mezd, součet odvodů a při zadání `tok` i čistý tok |
+| `platby` | Zálohy, měsíční platby a vypořádání podle vyplněných vstupů |
+| `radky` | Podrobný výpočet. Seznam názvů řádků vypíše `lake exe dpfo radky`. |
+| `rozdilProtiZakladu` | U odvozené varianty rozdíl odvodů a čistého toku proti přímému základu |
+| `deklarace` | Jména použitých deklarací. Pod stejným jménem v `pravidla` najdete druh citace, ustanovení, znění, ELI uzlu a doslovný text. |
+| `vyklady` | Stálé identifikátory výkladů. V kořenovém `vyklady` vedou k textu komentáře a jeho umístění v kódu. |
+| `korekce` | Jen skutečně provedené úpravy. Při shodě je seznam prázdný. |
 
-V `castky` je daň po bonusu, obě pojistná OSVČ, OBZP, pojistné zaměstnance z měsíčních mezd, součet odvodů a čistý tok při zadaném objektu `tok`. Neuplatněné pole má hodnotu `null`. Paušální režim používá roční částky vypočtené z jeho základů. Objekt `platby` obsahuje měsíční platby a zúčtování podle vyplněných vstupů. V `radky` jsou celé částky čísla, zlomky mají celočíselný `citatel` a `jmenovatel`. Doklad se vypíše na standardní výstup a vzniká lokálně nad zdrojovými soubory repozitáře.
+Neuplatněná částka má hodnotu `null`. V `radky` jsou celé částky čísla, zlomky mají celočíselný
+`citatel` a `jmenovatel`. U stejného uzlu použitého ve více letech odkazuje doklad na znění účinné
+pro daný rok. Přechodná ustanovení si ponechávají vlastní znění.
+
+### Jak dohledat korekci
+
+V kořeni dokladu udává `korekce` zvolený režim. U jednotlivých změn ve variantě hledejte následující údaje.
+
+- `id`, `radek` a `duvod` určují, která korekce se uplatnila a proč.
+- `presne` a `podleFormulare` zachycují hodnotu před změnou a po ní. V [příkladu s výdaji](halere.md)
+  znamená `{"citatel":838017,"jmenovatel":5}` částku 167 603,40 Kč.
+- `doklad` odkazuje na záznam formuláře. `overenoProObdobi` je seznam doložených roků,
+  `overeno` se týká právě počítaného roku.
+
+Částky jsou v Kč, koeficient řádku 324 v procentech. U něj `stat` a `polozka` odkazují na prvek
+`zapocetZahranicniDane` s indexem od nuly. Každá změna popisuje jediný krok po předchozích úpravách.
+Celý výpočet bez všech úprav získáte volbou [`"zadne"`](vstup.md#korekce-podle-formulářů).
+Pole `omezeniKorekci` zůstává pro kompatibilitu prázdné. Příkaz `lake exe dpfo korekce` vypíše seznam
+pravidel, záznamů a ověřených období.
+
+### Paušální režim a zálohy
+
+V [příkladu s prvním pásmem](pribehy.md#1-stejné-podnikání-tři-způsoby-výpočtu) vychází
+`castky.odvody` na 109 928 Kč podle ročních základů. Součet měsíčních záloh `platby.pausalniZalohy`
+činí 109 944 Kč. Pro zůstatek po jejich úhradě použijte v `radky` položku
+`penezni tok pri radne uhrade stejneho pasma`.
+
+Při změně pásma během vypořádání najdete částky obou použitých pásem. Například u živnostníka
+s tržbami 1,6 milionu Kč, který platil zálohy prvního pásma a oznámil druhé pásmo, doklad propojí
+měsíční zálohy s částkami prvního pásma a roční povinnost s částkami druhého pásma.
 
 [Zpět do reference](vstup.md) · [Katalog výpočtů](../skills/cz-taxes/references/vypocty.md)

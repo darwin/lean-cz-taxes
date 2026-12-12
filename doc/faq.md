@@ -17,7 +17,7 @@
 | EPO | Elektronická podání pro finanční správu. Projekt porovnává výpočty s uloženými záznamy, formuláře neodesílá. |
 | OBZP | Osoba bez zdanitelných příjmů pro účely zdravotního pojištění. [Předpoklady výpočtu](hranice-modelu.md#zdravotní-pojistné-obzp) |
 
-## Co se uživatelé často ptají
+## Na co se uživatelé často ptají
 
 ### Stačí mi roční hrubá mzda?
 
