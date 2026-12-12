@@ -105,10 +105,12 @@ Dva soubory porovnáte i bez sestaveného modelu.
 - **Změnila se částka?** Ve `vstupy` hledejte změněná pole, ve `vysledky` rozdíly částek, plateb,
   řádků, korekcí a použitých deklarací. Výsledky párujeme podle roku a jména. Přejmenování se projeví
   jako odebrání a přidání. Jména včetně spolupracujících osob proto musí být v daném roce jedinečná.
-  U řady let sledujte i `prenosy` a doklad každého roku.
+  U řady let sledujte i `prenosy` a doklad každého roku. Pole `prehled` odděluje změny součtů, lhůt,
+  předpokladů, čerpání ztrát a poznámek od změn v ročních dokladech.
 - **Změnil se i model?** Přepočítejte původní snímek samotný. Tím oddělíte změnu výpočtu od změny
   zadání. Porovnejte `model`, `predpisy`, `pravidla` a `vyklady`. Rozdíl otisků sám o sobě nedokazuje,
   že konkrétní novela změnila částku. U stejného vstupu lze zachytit i pouhou změnu citace.
+  Pokud se výsledek liší pouze mimo sledované položky, přesná místa změn najdete v `podrobnosti`.
 
 ### Co ve snímku zůstane
 

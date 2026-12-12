@@ -201,13 +201,23 @@ def references(result, section):
             for doc in result["doklady"] for name, detail in doc[section].items()}
 
 
+def summary_fields(result):
+    """Rozlisime zmenu prehledu let od zmeny jednotlivych dokladu."""
+    data = {f"soucet.{key}": value for key, value in result.get("soucet", {}).items()}
+    for year in result.get("roky", []):
+        for key in ("lhutaPriznani", "odhad", "poznamky", "ztraty"):
+            if key in year:
+                data[f"{year['rok']}.{key}"] = year[key]
+    return data
+
+
 def compare(old, new=None):
     replay = new is None
     if replay:
         # Ze snimku nikdy nespoustime prikaz ani necitame soubory podkladu.
         new = create(old["vstup"], {}, old["vysledek"]["kontrola"]["ucel"])
     a, b = old["vysledek"], new["vysledek"]
-    return {"prepocet": replay, "shodaVstupu": old["otiskVstupu"] == new["otiskVstupu"],
+    diff = {"prepocet": replay, "shodaVstupu": old["otiskVstupu"] == new["otiskVstupu"],
             "shodaVysledku": digest(a) == digest(b),
             "model": changes(old["model"], new["model"]),
             "podklady": None if replay else changes(old["podklady"], new["podklady"]),
@@ -216,9 +226,15 @@ def compare(old, new=None):
             "pravidla": changes(references(a, "pravidla"), references(b, "pravidla")),
             "vyklady": changes(references(a, "vyklady"), references(b, "vyklady")),
             "vysledky": amendments(a, b),
+            "prehled": changes(summary_fields(a), summary_fields(b)),
             "prenosy": changes({str(y["rok"]): y["prenosy"] for y in a.get("roky", [])},
                                {str(y["rok"]): y["prenosy"] for y in b.get("roky", [])}),
             "kontrola": changes(a["kontrola"], b["kontrola"])}
+    # I nova pole nebo pouhy posun radku vykladu musi jit ve vysledku najit.
+    reported = ("pravidla", "vyklady", "vysledky", "prehled", "prenosy", "kontrola")
+    if not diff["shodaVysledku"] and not any(diff[k] for k in reported):
+        diff["podrobnosti"] = changes(dict(fields(a)), dict(fields(b)))
+    return diff
 
 
 def explanation(diff):
@@ -245,6 +261,10 @@ def explanation(diff):
         lines.append("Model / " + show(entry))
     for entry in diff["vstupy"]:
         lines.append("Vstup / " + show(entry))
+    for entry in diff["prehled"]:
+        lines.append("Přehled let / " + show(entry))
+    for entry in diff.get("podrobnosti", []):
+        lines.append("Podrobnosti / " + show(entry))
     for section, label in (("podklady", "Podklady"), ("predpisy", "Znění předpisů"), ("pravidla", "Citace"),
                            ("vyklady", "Výklady"), ("prenosy", "Přenosy mezi roky"), ("kontrola", "Rozsah odpovědi")):
         if diff[section]:

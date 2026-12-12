@@ -200,6 +200,7 @@ class ScenarioTests(unittest.TestCase):
         self.assertEqual(diff["vysledky"], [])
 
     def test_snapshot_series_and_json(self):
+        from snapshots import compare, explanation, load
         source = self.root / "vstup.json"
         source.write_text(self.cli("compile", EXAMPLES / "roky.md"), encoding="utf-8")
         saved = self.root / "roky.json"
@@ -209,6 +210,15 @@ class ScenarioTests(unittest.TestCase):
         self.assertEqual(result["roky"][2]["prenosy"][0]["hodnota"], 30000)
         self.assertIn("dokladů se shoduje", self.cli("compare", saved))
         self.assertIn("formát snímku", self.cli("compare", source, error=True))
+        old, new = load(saved), load(saved)
+        used = old["vysledek"]["roky"][1].pop("ztraty")
+        diff = compare(old, new)
+        self.assertEqual(diff["vysledky"], [])
+        self.assertEqual(diff["prehled"], [{"pole": "2026.ztraty", "po": used}])
+        self.assertIn("Přehled let / 2026.ztraty", explanation(diff))
+        old["vysledek"]["roky"][1]["ztraty"] = used
+        new["vysledek"]["doklady"][0]["novyUdaj"] = 0
+        self.assertEqual(compare(old, new)["podrobnosti"], [{"pole": "doklady[0].novyUdaj", "po": 0}])
 
     def test_templates(self):
         """Kazda sablona vyzada skutecne udaje a po jejich doplneni projde modelem."""
