@@ -184,16 +184,15 @@ def execute(args, document):
         raise document.site.error("V repozitáři nejprve spusťte lake build.")
     try:
         if document.series:
-            records = years.compute(years.read_years(data))
-            result = years.summary(records)
-            control = review.series(records, args.ucel)
+            result = years.evaluate(years.read_years(data), args.ucel, document)
+            control = result["kontrola"]
         else:
             result = run_model(data, parse_float=Decimal)
             control = review.annual(result, args.ucel)
+            review.annotate(control, document.notes(), document.skipped)
     except ValueError as error:
         raise document.model_error(error) from None
 
-    review.annotate(control, document.notes(), document.skipped)
     if args.strict:
         review.require(control)
     if args.command == "compile":
@@ -205,13 +204,9 @@ def execute(args, document):
             return money_json(dict(run_model(data, "--json", parse_float=Decimal), kontrola=control))
         return review.present(model_output(data).rstrip("\n"), control)
     if args.command == "report":
-        receipt, _, parts = report.build_data(data, args.ucel, computed=result, control=control)
+        receipt, _, parts = report.build_data(data, result, control)
         return (report.html if args.html else report.markdown)(receipt["rok"], parts).rstrip("\n")
     if args.command == "years":
-        for row, section in zip(result["roky"], document.sections):
-            if section.imported:
-                row["prevzato"] = section.imported
-        result["kontrola"] = control
         return money_json(result) if args.json else review.present(years.text(result), control)
     if args.command == "diff":
         output = diff(document, result, control, args.json)

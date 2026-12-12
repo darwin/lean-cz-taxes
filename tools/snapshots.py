@@ -73,30 +73,29 @@ def read_input(path, root=None, names=(), ready=False):
     return document.data, files, document
 
 
-def calculate(data, purpose, strict):
+def calculate(data, purpose, strict, notes):
     """Zachyti take ucinnou podobu vstupu po vsech prenosech."""
     if isinstance(data, dict) and "roky" in data:
         entries = years.read_years(data)
         records = years.compute(entries)
         control = review.series(records, purpose)
-        if strict:
-            review.require(control)
         result = years.summary(records)
-        receipts = [run_model(years.annual_query(entry, row["vstup"]), "--json", parse_float=Decimal)
-                    for entry, row in zip(entries, records)]
+        inputs = [years.annual_query(entry, row["vstup"]) for entry, row in zip(entries, records)]
     else:
         expanded = run_model(data, parse_float=Decimal)
         control = review.annual(expanded, purpose)
-        if strict:
-            review.require(control)
         result = {"vstup": expanded["vstup"]}
-        receipts = [run_model(data, "--json", parse_float=Decimal)]
+        inputs = [data]
+    review.annotate(control, notes)
+    if strict:
+        review.require(control)
+    receipts = [run_model(query, "--json", parse_float=Decimal) for query in inputs]
     return dict(result, kontrola=control, doklady=receipts)
 
 
 def create(data, files, purpose="auto", strict=False, notes=None):
     model = version()
-    result = calculate(data, purpose, strict)
+    result = calculate(data, purpose, strict, notes)
     sources = {q["zneni"] for doc in result["doklady"] for quotes in doc["pravidla"].values() for q in quotes}
     laws = {}
     for source in sorted(sources):
@@ -109,7 +108,6 @@ def create(data, files, purpose="auto", strict=False, notes=None):
                "otiskVstupu": digest(data), "predpisy": laws, "vysledek": result}
     if notes and any(notes):
         payload["udaje"] = notes
-        review.annotate(result["kontrola"], notes)
     return dict(payload, otisk=digest(payload))
 
 

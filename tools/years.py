@@ -5,7 +5,7 @@ from pathlib import Path
 
 import review
 from cli_help import CliParser
-from model_cli import annual_options, cell_value, form_notes, money_json, read_input, run_model, single_person_batch
+from model_cli import annual_options, cell_value, form_notes, money_json, read_with_document, run_model, single_person_batch
 
 YEAR_KEYS = {"rok", "varianta", "zmeny", "mesicPrehledu", "odhad", "lhutaPriznani"}
 AMOUNTS = {
@@ -226,6 +226,20 @@ def summary(results):
     return {"roky": years, "soucet": total}
 
 
+def evaluate(entries, purpose, document):
+    """Stejny vystup a stejna upozorneni pro oba prikazy nad radou let."""
+    records = compute(entries)
+    result = summary(records)
+    control = review.series(records, purpose)
+    if document:
+        review.annotate(control, document.notes())
+        for row, section in zip(result["roky"], document.sections):
+            if section.imported:
+                row["prevzato"] = section.imported
+    result["kontrola"] = control
+    return result
+
+
 def shift(years, field, value, origin):
     """Presune castku pole z roku puvodu do roku nasledujiciho a porovna odvody obou let."""
     index = next((i for i, y in enumerate(years) if y["rok"] == origin), None)
@@ -302,12 +316,12 @@ def main():
     review.add_options(parser)
     args = parser.parse_args()
     try:
-        years = read_years(read_input(args.soubor))
-        records = compute(years)
-        control = review.series(records, args.ucel)
+        data, document = read_with_document(args.soubor)
+        years = read_years(data)
+        result = evaluate(years, args.ucel, document)
+        control = result["kontrola"]
         if args.strict:
             review.require(control)
-        result = dict(summary(records), kontrola=control)
         moved = None
         if args.presun:
             moved = shift(years, args.presun[0], int(args.presun[1]), args.z_roku if args.z_roku is not None else years[0]["rok"])

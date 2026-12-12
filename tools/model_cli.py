@@ -64,12 +64,17 @@ def annual_options(data):
     return {"rok": data.get("rok", 2026), "korekce": data.get("korekce", "formulare")}
 
 
-def read_input(path):
-    """Markdown prekladame jen pro nastroje se stejnym vstupnim formatem."""
+def read_with_document(path):
+    """U Markdownu zachovame i puvod a stav zadanych poli pro zpravu a radu let."""
     if path.suffix.lower() == ".md":
         from scenarios import compile_document
-        return compile_document(path).data
-    return json.loads(path.read_text(encoding="utf-8-sig"), parse_float=Decimal)
+        document = compile_document(path)
+        return document.data, document
+    return json.loads(path.read_text(encoding="utf-8-sig"), parse_float=Decimal), None
+
+
+def read_input(path):
+    return read_with_document(path)[0]
 
 
 def expand_scenarios(data, computed=None):

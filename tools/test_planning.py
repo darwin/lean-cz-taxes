@@ -4,6 +4,8 @@
 from decimal import Decimal
 import json
 import shutil
+import subprocess
+import sys
 import unittest
 
 from model_cli import ROOT
@@ -12,6 +14,10 @@ from test_scenarios import ScenarioCase
 
 
 class PlanningCase(ScenarioCase):
+    def standalone(self, tool, *args):
+        return subprocess.check_output([sys.executable, "-BEs", ROOT / "tools" / tool, *args],
+                                       cwd=self.root, text=True, encoding="utf-8", timeout=90)
+
     def result(self, *args, error=False):
         return json.loads(self.cli(*args, "--json", error=error), parse_float=Decimal)
 
@@ -40,7 +46,12 @@ varianta "Bez" z "Plán"
         control = self.result("check", path, *flags)["kontrola"]
         self.assertEqual([n["id"] for n in control["upozorneni"]], ["vstup.odhad"])
         self.assertEqual(control, self.result("run", path, *flags)["kontrola"])
-        self.assertIn("vstup.odhad", self.cli("report", path, *flags))
+        report = self.cli("report", path, *flags)
+        self.assertIn("vstup.odhad", report)
+        self.assertEqual(self.standalone("report.py", path, *flags), report)
+        strict = ("--ucel", "odvody", "--strict")
+        self.assertEqual(self.result("snapshot", path, *strict, error=True),
+                         self.result("check", path, *strict, error=True))
         raw = self.cli("compile", path)
         self.assertNotIn("zdroj", raw)
         self.assertNotIn("potvrzeno", raw)
@@ -245,6 +256,7 @@ class DiaryTests(PlanningCase):
         flags = ("--ucel", "odvody", "--strict")
         live = self.result("years", self.timeline, *flags)
         self.assertEqual(live["soucet"]["odvody"], 473082)
+        self.assertEqual(json.loads(self.standalone("years.py", self.timeline, *flags, "--json")), live)
         for year in live["roky"]:
             amounts = [crowns(year["castky"][k]) for k in ("danPoBonusu", "zdravotni", "duchodove", "odvody")]
             self.assertIn(f"| {year['rok']} | " + " | ".join(amounts) + " |", self.text)

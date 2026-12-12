@@ -6,7 +6,7 @@ import sys
 
 import review
 from cli_help import CliParser
-from model_cli import expand_scenarios, form_notes, read_input, run_model
+from model_cli import expand_scenarios, form_notes, read_with_document, run_model
 from reserves import amount, reserves
 
 LABELS = {"danPoBonusu": "daň po bonusu", "danDppMimoPriznani": "daň DPP mimo přiznání",
@@ -136,17 +136,20 @@ def html(year, parts):
             f"<title>Srovnání variant za rok {year}</title>\n</head>\n<body>\n" + "\n".join(body) + "\n</body>\n</html>\n")
 
 
-def build(source):
+def build(source, purpose="auto", strict=False):
     """Doklad, hranice se zmenou za nimi a oddily zpravy pro zadany soubor variant."""
-    return build_data(read_input(source))
-
-
-def build_data(data, purpose="auto", strict=False, computed=None, control=None):
-    computed = computed or run_model(data, parse_float=Decimal)
-    options, scenarios = expand_scenarios(data, computed)
-    control = control or review.annual(computed, purpose)
+    data, document = read_with_document(source)
+    computed = run_model(data, parse_float=Decimal)
+    control = review.annual(computed, purpose)
+    if document:
+        review.annotate(control, document.notes())
     if strict:
         review.require(control)
+    return build_data(data, computed, control)
+
+
+def build_data(data, computed, control):
+    options, scenarios = expand_scenarios(data, computed)
     # Doklad se pocita z puvodniho zapisu, aby znal zaklad odvozenych variant.
     receipt = run_model(data, "--json")
     receipt["kontrola"] = control
@@ -161,7 +164,7 @@ def main():
     parser.add_argument("--html", action="store_true", help="HTML místo Markdownu")
     review.add_options(parser)
     args = parser.parse_args()
-    receipt, _, parts = build_data(read_input(args.soubor), args.ucel, args.strict)
+    receipt, _, parts = build(args.soubor, args.ucel, args.strict)
     print((html if args.html else markdown)(receipt["rok"], parts), end="")
 
 
