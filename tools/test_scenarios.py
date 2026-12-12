@@ -85,11 +85,12 @@ class ScenarioTests(unittest.TestCase):
         self.assertEqual([x["uplne"] for x in scope["polozky"]], [True, True, True, False])
         self.assertEqual({n["id"] for n in scope["upozorneni"]}, {"osvc.zdravotni", "osvc.duchodove"})
         self.assertEqual(scope, json.loads(self.cli("run", path, "--json"))["kontrola"])
-        for command in ("check", "run", "diff", "show", "compile"):
+        for command in ("check", "run", "diff", "show", "compile", "snapshot"):
             error = json.loads(self.cli(command, path, "--strict", "--json", error=True))
             self.assertFalse(error["ok"])
             self.assertEqual(error["kontrola"], scope)
             self.assertEqual(error["chyby"][0]["soubor"], path.name)
+            self.assertEqual(error["chyby"][0]["radek"], text.count("\n") + 3)
         self.assertIn("důchodové", self.cli("report", path, "--strict", error=True))
         self.assertIn("V pořádku", self.cli("check", path, "--ucel", "dan", "--strict"))
         last = json.loads(self.cli("diff", path, "--json"))[-1]
@@ -230,6 +231,11 @@ class ScenarioTests(unittest.TestCase):
                 error = json.loads(self.cli("snapshot", source, "--out", target, "--json", error=True))
                 self.assertIn(f"roky[1].{message}", error["chyby"][0]["zprava"])
                 self.assertFalse(target.exists())
+        source.write_text(json.dumps({"rok": 2026, "varianty": [{"zamestnani": 600000}]}), encoding="utf-8")
+        error = json.loads(self.cli("snapshot", source, "--out", target, "--strict", "--json", error=True))
+        self.assertEqual(error["chyby"][0]["id"], "mzda.pojistne")
+        self.assertFalse(error["kontrola"]["srovnatelne"])
+        self.assertFalse(target.exists())
 
     def test_templates(self):
         """Kazda sablona vyzada skutecne udaje a po jejich doplneni projde modelem."""

@@ -84,6 +84,8 @@ mkdir -p ~/moje-dane/2026
 První příkaz `cz-tax` vytvoří nový soubor s přístupem jen pro vlastníka. Existující soubor
 nepřepíše. Bez `--out` vypíše celý snímek na standardní výstup. Přijímá i roční nebo víceletý
 vstupní JSON. U Markdownu použijte případně [volbu `--root`](scenare.md#sdílené-podklady-a-odvozené-varianty).
+Při neúplných údajích pro zvolený účel `snapshot --strict --json` vrátí na chybovém výstupu stejná
+pole `chyby` a `kontrola` jako [přísná kontrola](scenare.md#stačí-údaje-pro-moji-otázku). Snímek nevznikne.
 
 Příkaz `compare` s jedním souborem přepočítá původní zadání dnešním sestaveným programem.
 Původní Markdown ani Git k tomu nepotřebuje. Po změně zdrojového kódu nejprve spusťte `lake build`.

@@ -65,9 +65,10 @@ def parse(raw):
 def read_input(path, root=None):
     if path.suffix.lower() == ".json":
         raw = path.read_bytes()
-        return parse(raw), {path.name: hashlib.sha256(raw).hexdigest()}
+        return parse(raw), {path.name: hashlib.sha256(raw).hexdigest()}, None
     files = {}
-    return compile_document(path, root, files).data, files
+    document = compile_document(path, root, files)
+    return document.data, files, document
 
 
 def calculate(data, purpose, strict):
@@ -282,14 +283,15 @@ def explanation(diff):
     return "\n".join(lines)
 
 
-def execute_snapshot(args):
-    if args.command == "snapshot":
-        data, files = read_input(args.file, args.root)
-        result = create(data, files, args.ucel, args.strict)
-        if args.out is None:
-            return money_json(result)
-        save(args.out, result)
-        return money_json({"ok": True, "otisk": result["otisk"]}) if args.json else f"Snímek uložen do {args.out}."
+def execute_snapshot(args, data, files):
+    result = create(data, files, args.ucel, args.strict)
+    if args.out is None:
+        return money_json(result)
+    save(args.out, result)
+    return money_json({"ok": True, "otisk": result["otisk"]}) if args.json else f"Snímek uložen do {args.out}."
+
+
+def execute_compare(args):
     try:
         diff = compare(load(args.file), load(args.other) if args.other else None)
     except (KeyError, AttributeError, IndexError, TypeError):

@@ -128,6 +128,17 @@ def diff(document, computed, control, as_json):
     return "\n".join(lines) or "Žádná odvozená varianta."
 
 
+def incomplete_error(control, document, file):
+    """U Markdownu ukazeme oddil varianty, u hotoveho JSON zname jen soubor a pole."""
+    issues = []
+    for n in control["upozorneni"]:
+        if n["druh"] != "predpoklad":
+            section = control["polozky"][n["index"]]["oddil"]
+            site = document.sections[section].site if document else Source(file.name)
+            issues.append({**site.position(), **n, "zprava": f"{n['rok']} / {n['nazev']}: {n['zprava']}"})
+    return ScenarioError(*issues)
+
+
 def execute(args, document):
     data = document.data
     if document.series and args.command in ("run", "diff", "report"):
@@ -147,15 +158,8 @@ def execute(args, document):
     except ValueError as error:
         raise document.model_error(error) from None
 
-    if args.strict and not control["srovnatelne"]:
-        issues = []
-        for n in control["upozorneni"]:
-            if n["druh"] != "predpoklad":
-                site = document.sections[control["polozky"][n["index"]]["oddil"]].site
-                issues.append({**site.position(), **n, "zprava": f"{n['rok']} / {n['nazev']}: {n['zprava']}"})
-        error = ScenarioError(*issues)
-        error.control = control
-        raise error
+    if args.strict:
+        review.require(control)
     if args.command == "compile":
         return money_json(data)
     if args.command == "show":
@@ -219,20 +223,28 @@ def main():
     compare.add_argument("other", type=Path, nargs="?", metavar="NOVÝ.json", help="další snímek místo přepočtu")
     compare.add_argument("--json", action="store_true", help="strojový výstup a chyby")
     args = parser.parse_args()
+    doc = None
     try:
-        if args.command in ("snapshot", "compare"):
-            from snapshots import execute_snapshot
-            print(execute_snapshot(args))
+        if args.command == "compare":
+            from snapshots import execute_compare
+            print(execute_compare(args))
+        elif args.command == "snapshot":
+            from snapshots import execute_snapshot, read_input
+            data, files, doc = read_input(args.file, args.root)
+            print(execute_snapshot(args, data, files))
         else:
             doc = compile_document(args.file, args.root)
             print(execute(args, doc))
     except (ValueError, OSError, ArithmeticError, RecursionError, RuntimeError) as error:
-        if not isinstance(error, ScenarioError):
+        control = error.control if isinstance(error, review.Incomplete) else None
+        if control is not None:
+            error = incomplete_error(control, doc, args.file)
+        elif not isinstance(error, ScenarioError):
             error = Source(args.file.name).error(str(error))
         if getattr(args, "json", False):
             failure = {"ok": False, "chyby": list(error.issues)}
-            if hasattr(error, "control"):
-                failure["kontrola"] = error.control
+            if control is not None:
+                failure["kontrola"] = control
             print(money_json(failure), file=sys.stderr)
         else:
             print(error, file=sys.stderr)

@@ -119,9 +119,15 @@ def with_warnings(text, review):
     return "\n".join([title, *("- " + line for line in lines), "", text])
 
 
-def require(review):
-    if not review["srovnatelne"]:
-        raise ValueError("\n".join(warnings(review, blocking_only=True)))
+class Incomplete(ValueError):
+    def __init__(self, control):
+        self.control = control
+        super().__init__("\n".join(warnings(control, blocking_only=True)))
+
+
+def require(control):
+    if not control["srovnatelne"]:
+        raise Incomplete(control)
 
 
 def present(text, control):
