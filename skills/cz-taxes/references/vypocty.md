@@ -10,7 +10,8 @@ Starší výstup může patřit jiné verzi scénáře. U `cz-tax` zkontrolujte
 
 | Potřebuji | Příkaz nad Markdownem | Na co dát pozor |
 | --- | --- | --- |
-| [Ověřit vstupy](../../../doc/scenare.md) | `./cz-tax check examples/scenare/osvc.md --json` | Každé `?` vyžaduje doplnění. |
+| [Co zbývá potvrdit](../../../doc/scenare.md#odhady-a-chybějící-údaje) | `./cz-tax pending examples/sablony/osvc.md --json` | Pouze označené otazníky a odhady. |
+| [Ověřit vstupy](../../../doc/scenare.md) | `./cz-tax check examples/scenare/osvc.md --json` | Každé `?` ve vybraných variantách vyžaduje doplnění. |
 | Dohledat původ údaje | `./cz-tax show examples/scenare/domacnost.md --json` | `puvod` popisuje zadaná pole před korekcemi. |
 | [Vyčíslit roční daň a pojistné](../../../doc/vystup.md) | `./cz-tax run examples/scenare/osvc.md --json` | Rozlišujte `castky` a `platby`. Pro vypořádání potřebujete zálohy. |
 | Porovnat varianty | `./cz-tax diff examples/scenare/osvc.md --ucel tok --json` | Porovnává se s přímým základem. Při změně počtu osob zkontrolujte, komu částky patří. |

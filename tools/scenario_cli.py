@@ -25,6 +25,32 @@ def display(value):
     return money_json(value)
 
 
+def location(site, status=True):
+    details = [f"{site['soubor']}:{site['radek']}:{site['sloupec']}"]
+    if status and site.get("stav") == "odhad":
+        details.append("odhad")
+    if site.get("zdroj"):
+        details.append(site["zdroj"])
+    if site.get("potvrzeno"):
+        details.append("potvrzeno " + site["potvrzeno"])
+    return ", ".join(details)
+
+
+def pending(document, as_json):
+    entries = list(document.pending())
+    if as_json:
+        return money_json({"oddily": entries})
+    lines = []
+    for entry in entries:
+        lines.append(str(entry["rok"]) + (" / " + entry["nazev"] if "nazev" in entry else ""))
+        for key, label in (("chybi", "Chybí"), ("odhady", "Odhad")):
+            for site in entry[key]:
+                lines.append(f"  {label} – {site['pole']} ({location(site, status=False)})")
+        if not entry["chybi"] and not entry["odhady"]:
+            lines.append("  Bez označených odhadů a otazníků.")
+    return "\n".join(lines)
+
+
 def show(document, computed, as_json):
     """Hodnoty bere primo z rozbaleneho vstupu. Prenosy mezi roky maji vlastni doklad."""
     groups = []
@@ -42,17 +68,21 @@ def show(document, computed, as_json):
                            "puvod": positions({"nazev": section.site, **section.sources})})
         data = dict(computed["vstup"], varianty=groups)
     data["puvod"] = positions(root)
+    if document.skipped:
+        data["vynechane"] = document.skipped
     if as_json:
         return money_json(data)
 
     def fields(values, sources):
         for key, value in leaves(values):
             origin = sources.get(key)
-            suffix = f"  ({origin['soubor']}:{origin['radek']}:{origin['sloupec']})" if origin else ""
+            suffix = f"  ({location(origin)})" if origin else ""
             shown = str(value) if key in ("rok", "odhad.pravidlaRoku") else display(value)
             yield f"  {key} = {shown}{suffix}"
 
     lines = list(fields({k: data[k] for k in ("rok", "korekce", "odhad") if k in data}, data["puvod"]))
+    if document.skipped:
+        lines.append("Vynechané varianty – " + ", ".join(entry["nazev"] for entry in document.skipped))
     for group, section in zip(groups, document.sections):
         lines.append(f"Rok {section.name}" if document.series else section.name)
         values = {**section.options.as_object(), **group["vstup"]}
@@ -104,6 +134,7 @@ def diff(document, computed, control, as_json):
             changes.append({"nazev": person["nazev"], **delta})
         comparisons.append({"nazev": section.name, "zaklad": section.base, "zmeny": changed, "rozdily": changes,
                             "ucel": purpose, "srovnatelne": comparable,
+                            **({"vynechane": document.skipped} if document.skipped else {}),
                             "upozorneni": [n for n in control["upozorneni"] if n["index"] in indices]})
     if as_json:
         return money_json(comparisons)
@@ -158,6 +189,7 @@ def execute(args, document):
     except ValueError as error:
         raise document.model_error(error) from None
 
+    review.annotate(control, document.notes(), document.skipped)
     if args.strict:
         review.require(control)
     if args.command == "compile":
@@ -169,7 +201,7 @@ def execute(args, document):
             return money_json(dict(run_model(data, "--json", parse_float=Decimal), kontrola=control))
         return review.present(model_output(data).rstrip("\n"), control)
     if args.command == "report":
-        receipt, _, parts = report.build_data(data, args.ucel, computed=result)
+        receipt, _, parts = report.build_data(data, args.ucel, computed=result, control=control)
         return (report.html if args.html else report.markdown)(receipt["rok"], parts).rstrip("\n")
     if args.command == "years":
         result["kontrola"] = control
@@ -187,12 +219,21 @@ def execute(args, document):
     return review.with_warnings(prefix + summary, control)
 
 
+def selection(parser, allow_ready=True):
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--varianta", metavar="NÁZEV", action="append", default=[],
+                       help="jen pojmenovaná roční varianta, lze opakovat. U diff také její přímý základ")
+    if allow_ready:
+        group.add_argument("--ready", action="store_true", help="jen roční varianty bez nevyřešených otazníků")
+
+
 def main():
     parser = CliParser(description="Výpočet českých daní ze scénáře v Markdownu. Vstupní soubory zůstanou beze změny.",
                        epilog="Začněte příkazem ./cz-tax diff examples/scenare/osvc.md. "
                               "Návod najdete v doc/rychly-start.md.")
     commands = parser.add_subparsers(dest="command", title="Příkazy", metavar="PŘÍKAZ", required=True)
     for name, description in [
+            ("pending", "Vypsat otazníky a odhady po započtení děděných údajů"),
             ("check", "Ověřit zápis a vstupy v modelu"),
             ("compile", "Vypsat ověřený JSON se zachováním základů a změn"),
             ("show", "Ukázat rozbalené vstupy a jejich původ"),
@@ -205,7 +246,10 @@ def main():
                                   epilog=f"Příklad: ./cz-tax {name} examples/scenare/{sample}.md")
         sub.add_argument("file", type=Path, metavar="SCÉNÁŘ.md", help="cesta k hlavnímu dokumentu")
         sub.add_argument("--root", type=Path, metavar="ADRESÁŘ", help="kořen pro vložené podklady, výchozí je adresář scénáře")
-        review.add_options(sub)
+        if name != "years":
+            selection(sub, name != "pending")
+        if name != "pending":
+            review.add_options(sub)
         if name == "report":
             sub.add_argument("--html", action="store_true", help="HTML místo Markdownu")
         else:
@@ -216,6 +260,7 @@ def main():
     snapshot.add_argument("--root", type=Path, metavar="ADRESÁŘ", help="kořen pro vložené podklady")
     snapshot.add_argument("--out", type=Path, metavar="SNÍMEK.json", help="nový soukromý soubor, jinak standardní výstup")
     snapshot.add_argument("--json", action="store_true", help="strojové potvrzení a chyby")
+    selection(snapshot)
     review.add_options(snapshot)
     compare = commands.add_parser("compare", help="Přepočítat uložené zadání nebo porovnat dva snímky",
                                   epilog="Příklad: ./cz-tax compare ~/plan.json")
@@ -230,11 +275,13 @@ def main():
             print(execute_compare(args))
         elif args.command == "snapshot":
             from snapshots import execute_snapshot, read_input
-            data, files, doc = read_input(args.file, args.root)
-            print(execute_snapshot(args, data, files))
+            data, files, doc = read_input(args.file, args.root, args.varianta, args.ready)
+            print(execute_snapshot(args, data, files, doc))
         else:
-            doc = compile_document(args.file, args.root)
-            print(execute(args, doc))
+            listing = args.command == "pending"
+            doc = compile_document(args.file, args.root, names=getattr(args, "varianta", []),
+                                   ready=getattr(args, "ready", False), pending=listing, parents=args.command == "diff")
+            print(pending(doc, args.json) if listing else execute(args, doc))
     except (ValueError, OSError, ArithmeticError, RecursionError, RuntimeError) as error:
         control = error.control if isinstance(error, review.Incomplete) else None
         if control is not None:

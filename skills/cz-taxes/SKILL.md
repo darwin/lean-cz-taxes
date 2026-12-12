@@ -20,7 +20,9 @@ Výpočty prováděj lokálně, bez podání formulářů.
 ## Při první i další návštěvě
 
 1. Zjisti otázku, rok, čí situaci řešíš a co je skutečnost, plán či alternativa. Existující dokument
-   a jeho podklady přečti dřív, než se začneš ptát. Pokud uživatel chce jen výsledek, ponech je beze změny.
+   a jeho podklady přečti dřív, než se začneš ptát. Příkaz `./cz-tax pending CESTA.md --json` ukáže
+   po oddílech `chybi` a `odhady` včetně zdrojových míst. Ptej se jen na aktuální variantu. Když uživatel
+   chce jen výsledek, soubory ponech beze změny.
 2. Vyber jen údaje, které mohou změnit odpověď. [Rozhovor a časté záměny](references/rozhovor.md)
    pomohou u neúplných údajů. Význam polí dohledáš přes `doc/vstup.md`,
    šablony a postup pro další roky v `doc/podklady.md` a rozsah v `doc/hranice-modelu.md`.
@@ -34,7 +36,8 @@ Výpočty prováděj lokálně, bez podání formulářů.
    pojistné OSVČ, `odvody` pro součet včetně pojistného nebo `tok` pro čistý tok. Spusť například
    `./cz-tax check CESTA.md --ucel tok --strict --json`. Stejný účel použij i pro výpočet a srovnání.
    Čti `kontrola.upozorneni` a při chybě `chyby` na chybovém výstupu. Zeptej se na potřebné chybějící
-   hodnoty společně. U `?` čeká i výpočet ostatních variant. Když uživatel požádá o dílčí výpočet,
+   hodnoty společně. U rozpracovaného dokumentu použij `--varianta "Název"` nebo `--ready` a uveď,
+   které varianty zůstaly stranou. `--ready` dovoluje odhady. Když uživatel požádá o dílčí výpočet,
    vysvětli jeho rozsah. Při `srovnatelne = false` nevyvozuj úsporu ani pořadí ze surových částek.
    Neřeš chyby zahozením údaje, neověřenou nulou ani přepnutím režimu. Při nejasném dědění
    zkontroluj `./cz-tax show CESTA.md --json` a `puvod`.

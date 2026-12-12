@@ -49,7 +49,7 @@ def sections(receipt, limits):
         order.append((item["hodnota"], line))
     if skipped:
         result.append(("Mimo pořadí", skipped, False))
-    if control["upozorneni"]:
+    if control["upozorneni"] or control.get("vynechane"):
         result.append(("Rozsah a předpoklady", list(review.warnings(control)), False))
     ranked = [line for _, line in sorted(order, key=lambda x: x[0], reverse=purpose == "tok")]
     result.append((title, ranked or ["Pro toto srovnání chybějí úplné varianty."], bool(ranked)))
@@ -141,10 +141,10 @@ def build(source):
     return build_data(read_input(source))
 
 
-def build_data(data, purpose="auto", strict=False, computed=None):
+def build_data(data, purpose="auto", strict=False, computed=None, control=None):
     computed = computed or run_model(data, parse_float=Decimal)
     options, scenarios = expand_scenarios(data, computed)
-    control = review.annual(computed, purpose)
+    control = control or review.annual(computed, purpose)
     if strict:
         review.require(control)
     # Doklad se pocita z puvodniho zapisu, aby znal zaklad odvozenych variant.

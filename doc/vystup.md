@@ -60,7 +60,8 @@ potřebujete stejný rozsah výpočtu. Výsledek přiřazuje odvody k roku, jeho
 | Kde | Zápis | Význam |
 | --- | --- | --- |
 | Vstup | `0` | Znáte hodnotu a je nulová. Například nula měsíců zdravotního minima stále vyvolá výpočet pojistného OSVČ. |
-| Markdown | `?` | Čekáte na údaj. Kontrola vypíše všechna taková místa a výpočet celého dokumentu počká. |
+| Markdown | `?` | Čekáte na údaj. [Volba `--ready`](scenare.md#výběr-ročních-variant) umožní spočítat ostatní varianty. |
+| Markdown | `~36 000 Kč` | Odhad, se kterým se počítá. `pending` ho uvede mezi údaji k potvrzení. |
 | Vstup | vynechané pole | Může se zdědit, použít [výchozí hodnotu](vstup.md#výchozí-hodnoty) nebo vynechat část výpočtu. |
 | Odvozená varianta | `odeber tok` | Odstraní zděděný objekt. V JSON změn tomu odpovídá `"tok": null`. |
 | Výstup | pomlčka nebo `null` | Údaj se neuplatní nebo ho nelze určit. V seznamu změn může na jedné straně pole chybět. |

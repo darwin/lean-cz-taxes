@@ -33,7 +33,9 @@ se zadanými zálohami i bez nich.
 
 ### Musím znát všechny částky předem?
 
-Do rozepsaného dokumentu můžete dát `?`. Známou část spočítáte v samostatném úplném scénáři.
+Neznámý údaj označte `?` a odhad třeba `~36 000 Kč`. Příkaz `pending` oba druhy vypíše.
+Pomocí [`--ready` nebo `--varianta`](scenare.md#výběr-ročních-variant) spočítáte i dokončené varianty
+vedle rozpracovaných.
 Chcete-li prozkoumat rozpětí, zadejte dvě pojmenované hypotézy. Při plánování tržeb
 pro podporovaný rok stačí běžné pole příjmu. `odhad` u ročního výpočtu slouží
 pro [nevyhlášené parametry roku](vstup/roky.md#rok-bez-vyhlášených-parametrů).

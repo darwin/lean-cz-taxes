@@ -85,11 +85,63 @@ plateb lišit. [Jak zadat peněžní tok](vstup/platby.md#přiznání-platby-a-p
   Seznam a objekt lze rozložit na více řádků. Samostatnou částku lze psát i jako `100 000,01 Kč`.
   Uvnitř seznamů a objektů používejte `100000.01`. Desetinné hodnoty překladač uchová přesně.
   Zda dané pole přijímá haléře, zkontroluje model.
-- Neznámý údaj označte `?` na pravé straně přiřazení, třeba `odpocty.uroky = ?`. Překladač vypíše
-  všechny takto označené údaje a nic nespočítá. `0` je známá nula. Vynechané pole se řídí výchozím
-  chováním modelu. Pouhé vynechání často k vyvolání chyby nestačí.
+- Neznámý údaj označte `?` na pravé straně přiřazení, třeba `odpocty.uroky = ?`. `0` je známá nula.
+  Vynechané pole se řídí výchozím chováním modelu. Pouhé vynechání často k vyvolání chyby nestačí.
 - V jednom zadání se nesmí totéž pole objevit dvakrát ani současně s celým nadřazeným objektem.
   Překladač vypíše obě místa. Nevyhodnocuje výrazy, proměnné prostředí ani příkazy shellu.
+
+## Odhady a chybějící údaje
+
+```dane
+rok 2026
+varianta "Čekám na banku"
+    zamestnani = 600 000 Kč zdroj "Potvrzení zaměstnavatele" potvrzeno 2027-01-08
+    odpocty.urokyMesicu = 12
+    odpocty.uroky = ? zdroj "Potvrzení banky"
+
+varianta "Plán" z "Čekám na banku"
+    odpocty.uroky = ~36 000 Kč zdroj "Splátkový kalendář"
+
+varianta "Skutečnost" z "Plán"
+    odpocty.uroky = 34 500 Kč zdroj "Potvrzení banky" potvrzeno 2027-01-12
+```
+
+- **Známou hodnotu** zadejte jako dosud. **Odhad** označte `~` před hodnotou. Počítá se s ním
+  i při `--strict`, v upozorněních ho najdete pod `vstup.odhad`. **Neznámá hodnota** `?` zastaví
+  výpočet varianty, dokud ji nedoplníte nebo nenahradíte v odvozené variantě.
+- Za hodnotu lze připojit `zdroj "krátký popis"` a u známého údaje také `potvrzeno RRRR-MM-DD`.
+  Obě části jsou volitelné, v uvedeném pořadí. Komentář patří až za ně. Popis je jednořádkový text,
+  program podle něj neotevírá soubory. Datum označuje den potvrzení údaje, může tedy být i z dalšího roku.
+- Přiřazení nese i původ a stav své hodnoty. Dědí se společně. Nové přiřazení téhož pole v potomkovi
+  je nahradí i při stejné částce. U objektu se údaje vztahují na jeho zadaná pole, u seznamu na celek.
+- `pending --json` vrací v `oddily` pro každou variantu nebo rok zvlášť seznam `chybi` a `odhady`.
+  Zahrnuje i údaje ze sdílených podkladů. Čte označené údaje v zápisu. Věcnou úplnost a platnost
+  hodnot prověřte přes [`check` s účelem](#stačí-údaje-pro-moji-otázku).
+- `show --json` uvádí u přiřazení v `puvod` stav `znamy` nebo `odhad` a případné `zdroj` a `potvrzeno`.
+  Samotný `compile` předává Leanu čisté hodnoty bez těchto doplňků. [Snímek](podklady.md#snímek-výpočtu)
+  si údaje o zdrojích a odhadech ponechá.
+
+### Výběr ročních variant
+
+Bez výběru se zpracuje celý dokument. Pokud v něm zůstal otazník, vypíšou se chybějící údaje.
+U předchozího příkladu uloženého jako `plan.md` můžete pokračovat i během čekání na banku.
+
+```bash
+./cz-tax pending plan.md --json
+./cz-tax run plan.md --ready --ucel dan --strict
+./cz-tax show plan.md --varianta "Skutečnost"
+./cz-tax diff plan.md --varianta "Skutečnost" --ucel dan --strict
+```
+
+`--ready` vybere všechny varianty bez otazníků. K výpočtu připustí i plán s odhadem.
+U `check` a `run` najdete vynechané varianty v `kontrola.vynechane`. Zápis celého dokumentu
+a vstupy vybraných variant stále musejí být platné. Pokud nevyhoví žádná varianta, příkaz selže.
+
+`--varianta "Název"` vybere konkrétní variantu. Volbu lze opakovat. `diff` k ní přibere i přímý
+základ, aby mohl vyčíslit rozdíl. Když základ obsahuje nevyřešený otazník, samotného potomka
+lze spočítat pomocí `run`. Při výběru bez základu obsahuje přeložený JSON přímo zděděné hodnoty.
+`--ready` a `--varianta` se vzájemně vylučují. Řada let potřebuje souvislé roky a přenosy,
+proto se v ní žádný rok nepřeskakuje.
 
 ## Sdílené podklady a odvozené varianty
 
@@ -147,7 +199,7 @@ zaplacené zálohy, se nedědí. Podrobnosti popisuje [výpočet přes více let
 
 Volba `korekce` platí pro celou řadu a patří před první rok. Pole `lhutaPriznani`, `mesicPrehledu`
 a [odhad parametrů](vstup/roky.md#rok-bez-vyhlášených-parametrů) patří pod příslušný rok.
-Odhad budoucích tržeb je běžný vstup. `odhad` použijte jen pro nevyhlášené parametry modelu.
+Odhad budoucích tržeb označte třeba `osvc.zivnost = ~1 200 000 Kč`. `odhad` použijte jen pro nevyhlášené parametry modelu.
 
 ## Stačí údaje pro moji otázku?
 
@@ -176,7 +228,7 @@ skupiny ho může zcela vynechat. V úspěšném paušálním režimu už obě p
 
 - `check` přijme částečný výpočet a upozorní na omezení. S `--strict` skončí kódem `1`, když některý
   výsledek pro daný účel chybí nebo je nesrovnatelný. Předpoklady odhadu a neověřené korekce vypíše
-  i při úspěchu. Otazník `?` vždy zastaví výpočet.
+  i při úspěchu. Otazník `?` ve vybraných variantách vždy zastaví výpočet.
 - `diff` uvede změny polí. U nesrovnatelné dvojice nechá `rozdily` prázdné. `report` vyčlení dotčené
   varianty mimo pořadí. Při otázce na daň, doplatek nebo jedno pojistné se porovnává jen zvolená veličina.
 - `run` a `years` ponechají i dílčí částky a součty modelu. Bez `--strict`
@@ -197,10 +249,11 @@ nápověda s příkladem, třeba `./cz-tax run --help`. Stejně funguje krátká
 
 | Příkaz nad dokumentem | Výstup |
 | --- | --- |
+| `pending` | [Otazníky a odhady](#odhady-a-chybějící-údaje) pro každou variantu nebo rok. |
 | `check` | Ověření zápisu i vstupu v modelu. Neověřuje pravdivost zadaných předpokladů. |
 | `compile` | Původní JSON včetně `zaklad` nebo `zmeny`. Překlad projde stejnou kontrolou jako `check`. |
 | `show` | Rozbalené vstupy se souborem, řádkem a sloupcem přiřazení. U řady let také původ přenesených částek. |
-| `diff` | Změněná pole a rozdíly odvodů a toku v odvozených ročních variantách. |
+| `diff` | Změněná pole a rozdíly podle vybraného účelu v odvozených ročních variantách. |
 | `run` | Roční tabulka. S `--json` celý [doklad s pravidly a korekcemi](vystup.md#doklad-v-json). |
 | `report` | [Zpráva o variantách](nastroje.md#zpráva-o-variantách) v Markdownu, s `--html` v HTML. |
 | `years` | Výpočet řady let s přenosy a poznámkami k chybějícím podkladům. |

@@ -62,12 +62,14 @@ def parse(raw):
                       parse_constant=finite_number)
 
 
-def read_input(path, root=None):
+def read_input(path, root=None, names=(), ready=False):
     if path.suffix.lower() == ".json":
+        if names or ready:
+            raise ValueError("Výběr variant pro snímek vyžaduje scénář v Markdownu.")
         raw = path.read_bytes()
         return parse(raw), {path.name: hashlib.sha256(raw).hexdigest()}, None
     files = {}
-    document = compile_document(path, root, files)
+    document = compile_document(path, root, files, names=names, ready=ready)
     return document.data, files, document
 
 
@@ -92,7 +94,7 @@ def calculate(data, purpose, strict):
     return dict(result, kontrola=control, doklady=receipts)
 
 
-def create(data, files, purpose="auto", strict=False):
+def create(data, files, purpose="auto", strict=False, notes=None):
     model = version()
     result = calculate(data, purpose, strict)
     sources = {q["zneni"] for doc in result["doklady"] for quotes in doc["pravidla"].values() for q in quotes}
@@ -105,6 +107,9 @@ def create(data, files, purpose="auto", strict=False):
     rows(result)  # Jmena vystupnich osob musi byt jednoznacna uz pri ulozeni.
     payload = {"schema": SCHEMA, "model": model, "podklady": files, "vstup": data,
                "otiskVstupu": digest(data), "predpisy": laws, "vysledek": result}
+    if notes and any(notes):
+        payload["udaje"] = notes
+        review.annotate(result["kontrola"], notes)
     return dict(payload, otisk=digest(payload))
 
 
@@ -212,17 +217,23 @@ def summary_fields(result):
     return data
 
 
+def annotations(snapshot):
+    return {f"[{i}].{key}": note for i, group in enumerate(snapshot.get("udaje", []))
+            for key, note in group.items()}
+
+
 def compare(old, new=None):
     replay = new is None
     if replay:
         # Ze snimku nikdy nespoustime prikaz ani necitame soubory podkladu.
-        new = create(old["vstup"], {}, old["vysledek"]["kontrola"]["ucel"])
+        new = create(old["vstup"], {}, old["vysledek"]["kontrola"]["ucel"], notes=old.get("udaje"))
     a, b = old["vysledek"], new["vysledek"]
     diff = {"prepocet": replay, "shodaVstupu": old["otiskVstupu"] == new["otiskVstupu"],
             "shodaVysledku": digest(a) == digest(b),
             "model": changes(old["model"], new["model"]),
             "podklady": None if replay else changes(old["podklady"], new["podklady"]),
             "vstupy": changes(dict(fields(old["vstup"])), dict(fields(new["vstup"]))),
+            "udaje": changes(annotations(old), annotations(new)),
             "predpisy": changes(old["predpisy"], new["predpisy"]),
             "pravidla": changes(references(a, "pravidla"), references(b, "pravidla")),
             "vyklady": changes(references(a, "vyklady"), references(b, "vyklady")),
@@ -262,6 +273,8 @@ def explanation(diff):
         lines.append("Model / " + show(entry))
     for entry in diff["vstupy"]:
         lines.append("Vstup / " + show(entry))
+    for entry in diff["udaje"]:
+        lines.append("Původ a jistota / " + show(entry))
     for entry in diff["prehled"]:
         lines.append("Přehled let / " + show(entry))
     for entry in diff.get("podrobnosti", []):
@@ -283,8 +296,8 @@ def explanation(diff):
     return "\n".join(lines)
 
 
-def execute_snapshot(args, data, files):
-    result = create(data, files, args.ucel, args.strict)
+def execute_snapshot(args, data, files, document):
+    result = create(data, files, args.ucel, args.strict, document.notes() if document else None)
     if args.out is None:
         return money_json(result)
     save(args.out, result)

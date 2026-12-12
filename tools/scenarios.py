@@ -1,9 +1,11 @@
 """Preklad z Markdownu na puvodni JSON. Vypocet, odvozeni variant i prenosy zustavaji v modelu a years.py."""
 
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
+from decimal import Decimal
 import re
 
-from scenario_reader import ASSIGN, FIELD, QUOTED, ScenarioError, Source, literal, read_files
+from model_cli import run_model
+from scenario_reader import ASSIGN, FIELD, QUOTED, ScenarioError, Source, assigned_value, literal, read_files
 from years import YEARLY
 
 
@@ -77,6 +79,76 @@ class Document:
     data: dict
     sections: list = field(default_factory=list)
     options: Fields = field(default_factory=Fields)
+    skipped: list = field(default_factory=list)
+
+    def sites(self, part):
+        return {**self.options.positions(), **part.options.positions(), **part.sources}
+
+    def notes(self):
+        """Podklady k vysledkum v poradi variant nebo let, mimo cisty vstup modelu."""
+        return [{key: site.annotation() for key, site in self.sites(part).items()
+                 if site.status == "odhad" or site.origin or site.confirmed}
+                for part in self.sections]
+
+    def pending(self):
+        """Jen to, na co je treba se doptat. Nezname hodnoty nesmime poslat do vypoctu."""
+        for part in self.sections:
+            entry = {"rok": int(part.name) if self.series else self.data["rok"], "chybi": [], "odhady": []}
+            if not self.series:
+                entry["nazev"] = part.name
+            for key, site in self.sites(part).items():
+                if site.status in ("odhad", "chybi"):
+                    group = "odhady" if site.status == "odhad" else "chybi"
+                    entry[group].append({"pole": key, **site.position()})
+            yield entry
+
+    def select(self, names, ready, pending, parents):
+        """Pri vyberu zachovame odkazy mezi vybranymi variantami. Ostatni zaklady rozbali Lean."""
+        if self.series and (names or ready):
+            raise self.site.error("Výběr variant patří do ročního scénáře. Řada let musí zůstat souvislá.")
+        wanted = set(names)
+        for name in wanted:
+            if not any(s.name == name for s in self.sections):
+                raise self.site.error(f"Varianta {name!r} v tomto scénáři není.")
+        if parents and wanted:
+            wanted.update([s.base for s in self.sections if s.name in wanted and s.base])
+        kept = []
+        missing = {}
+        for part, entry in zip(self.sections, self.pending()):
+            if wanted and part.name not in wanted:
+                continue
+            if entry["chybi"] and ready:
+                self.skipped.append(entry)
+                continue
+            kept.append(part)
+            for problem in entry["chybi"]:
+                key = (problem["soubor"], problem["radek"], problem["sloupec"], problem["pole"])
+                missing[key] = dict(problem, druh="chybi", zprava="Doplňte chybějící údaj.")
+        if pending:
+            self.sections = kept
+            return
+        if not kept:
+            raise self.site.error("Žádná varianta není bez otazníků. Seznam údajů zobrazí příkaz pending.")
+        if missing:
+            raise ScenarioError(*missing.values())
+        if self.series or len(kept) == len(self.sections):
+            return
+        selected = {s.name for s in kept}
+        raw = self.data["varianty"]
+        detached = {s.name for s in kept if s.base and s.base not in selected}
+        expanded = {}
+        if detached:
+            try:
+                values = run_model({"varianty": raw}, "rozbal", parse_float=Decimal)
+            except ValueError as error:
+                raise self.model_error(error) from None
+            expanded = {v["nazev"]: v for v in values}
+        self.data["varianty"] = [expanded[v["nazev"]] if v["nazev"] in detached else v
+                                  for v in raw if v["nazev"] in selected]
+        self.sections = kept
+        for part in kept:
+            if part.name in detached:
+                part.base = ""
 
     def model_error(self, error):
         """Spoji cestu v chybe rocniho vypoctu s puvodnim prikazem vcetne prevzatych hodnot."""
@@ -117,7 +189,7 @@ VARIANT = re.compile(rf"varianta\s+({QUOTED})(?:\s+z\s+({QUOTED}))?")
 REMOVE = re.compile(rf"odeber\s+({FIELD})")
 
 
-def compile_document(path, root=None, fingerprints=None):
+def compile_document(path, root=None, fingerprints=None, *, names=(), ready=False, pending=False, parents=False):
     stream = iter(read_files(path, root, fingerprints))
     start, header, included = next(stream)
     series = header == "roky"
@@ -128,7 +200,6 @@ def compile_document(path, root=None, fingerprints=None):
     by_name = {}
     common = Fields()
     section = None
-    missing = {}
     for site, line, included in stream:
         year = YEAR.fullmatch(line)
         variant = VARIANT.fullmatch(line)
@@ -186,15 +257,10 @@ def compile_document(path, root=None, fingerprints=None):
             if not section or not section.base:
                 raise site.error("odeber lze použít jen ve změnách proti základu.", key)
             value = None
-        elif assignment[2] == "?":
-            missing[site] = site.issue("Doplňte chybějící údaj.", key, "chybi")
-            value = "?"
         else:
-            value = literal(assignment[2], replace(site, column=site.column + assignment.start(2)), key)
+            value, site = assigned_value(assignment, site)
         fields.put(key, value, site)
 
-    if missing:
-        raise ScenarioError(*missing.values())
     if not document.sections:
         raise start.error("Chybí rok." if series else 'Chybí varianta "Název".')
     data.update(document.options.as_object())
@@ -209,4 +275,5 @@ def compile_document(path, root=None, fingerprints=None):
             reference = {"zaklad": part.base} if part.base else {}
             data["varianty"].append({"nazev": part.name, **reference, **part.inputs.as_object()})
         part.sources = part.inputs.sources(inherited)
+    document.select(names, ready, pending, parents)
     return document

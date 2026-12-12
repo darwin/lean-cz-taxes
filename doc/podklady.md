@@ -117,7 +117,10 @@ Dva soubory porovnáte i bez sestaveného modelu.
 ### Co ve snímku zůstane
 
 Formát `cz-tax.snapshot/1` obsahuje přeložené zadání, rozbalené vstupy, zvolený rozsah a roční doklady.
-Ukládá relativní jména podkladů a jejich otisky. Původní Markdown, poznámky a doklady od zaměstnavatele
+Ukládá relativní jména podkladů a jejich otisky. Při zadání [zdrojů, dat potvrzení nebo odhadů](scenare.md#odhady-a-chybějící-údaje)
+obsahuje i `udaje` v pořadí variant nebo let. Příkaz `compare` ukáže změnu původu i při stejné částce.
+Z ročního Markdownu lze uložit jedinou variantu pomocí `--varianta "Název"` nebo všechny varianty bez
+otazníků pomocí `--ready`. Původní Markdown, poznámky a doklady od zaměstnavatele
 uchovávejte dál samostatně. Snímek neobsahuje binárku starého modelu.
 
 V `model` najdete revizi Gitu a příznak změn sledovaných zdrojů (bez Gitu `null`), verzi Leanu,

@@ -1,6 +1,7 @@
 """Cteni bloku dane, vlozenych podkladu a hodnot bez provadeni uzivatelskeho kodu."""
 
 from dataclasses import dataclass, replace
+from datetime import date
 from decimal import Decimal
 import hashlib
 import json
@@ -21,9 +22,22 @@ class Source:
     file: str
     line: int = 1
     column: int = 1
+    status: str = ""
+    origin: str = ""
+    confirmed: str = ""
+
+    def annotation(self):
+        result = {}
+        if self.status:
+            result["stav"] = self.status
+        if self.origin:
+            result["zdroj"] = self.origin
+        if self.confirmed:
+            result["potvrzeno"] = self.confirmed
+        return result
 
     def position(self):
-        return {"soubor": self.file, "radek": self.line, "sloupec": self.column}
+        return {"soubor": self.file, "radek": self.line, "sloupec": self.column, **self.annotation()}
 
     def issue(self, message, field=None, kind="zapis"):
         return dict(self.position(), druh=kind, zprava=message, **({"pole": field} if field else {}))
@@ -143,6 +157,35 @@ def literal(token, site, field=None):
 
     validate(value)
     return value
+
+
+def assigned_value(match, site):
+    """Udaje za hodnotou patri k mistu zapisu. Do vstupu modelu jde jen hodnota."""
+    key, token = match.groups()
+    confirmed = re.search(r"\s+potvrzeno\s+([0-9-]+)$", token)
+    if confirmed:
+        token = token[:confirmed.start()]
+        try:
+            if date.fromisoformat(confirmed[1]).isoformat() != confirmed[1]:
+                raise ValueError
+        except ValueError:
+            raise site.error("Za potvrzeno patří platné datum ve tvaru RRRR-MM-DD.", key) from None
+    source = re.search(rf"\s+zdroj\s+({QUOTED})$", token)
+    origin = ""
+    if source:
+        token = token[:source.start()]
+        origin = literal(source[1], site, key)
+        if not origin.strip() or len(origin.splitlines()) != 1 or origin != origin.strip():
+            raise site.error("Zdroj musí být neprázdný jednořádkový text bez krajních mezer.", key)
+    status = "chybi" if token == "?" else "odhad" if token.startswith("~") else "znamy"
+    if confirmed and status != "znamy":
+        raise site.error("Datum potvrzení patří jen ke známé hodnotě. Odstraňte ~ nebo doplňte ?.", key)
+    site = replace(site, status=status, origin=origin, confirmed=confirmed[1] if confirmed else "")
+    if status == "chybi":
+        return "?", site
+    value = token[1:].lstrip() if status == "odhad" else token
+    at = replace(site, column=site.column + match.start(2) + len(token) - len(value))
+    return literal(value, at, key), site
 
 
 def read_files(entry, root=None, fingerprints=None):

@@ -103,7 +103,26 @@ def series(results, purpose="auto"):
                      for i, r in enumerate(results)], purpose)
 
 
+def annotate(control, notes, skipped=()):
+    """Odhad vstupu je pouzitelny i pri prisne kontrole, ale nesmi splynout s jistou castkou."""
+    if skipped:
+        control["vynechane"] = list(skipped)
+    if not notes:
+        return
+    for i, item in enumerate(control["polozky"]):
+        for key, site in sorted(notes[item["oddil"]].items()):
+            if site.get("stav") != "odhad":
+                continue
+            control["upozorneni"].append({"id": "vstup.odhad", "druh": "predpoklad", "rok": item["rok"],
+                                          "nazev": item["nazev"], "index": i, "pole": key,
+                                          "zprava": "Vstupní údaj je odhad."})
+
+
 def warnings(review, blocking_only=False):
+    if not blocking_only:
+        for entry in review.get("vynechane", []):
+            fields = ", ".join(issue["pole"] for issue in entry["chybi"])
+            yield f"{entry['rok']} / {entry['nazev']} – vynecháno, chybí {fields}."
     for n in review["upozorneni"]:
         if blocking_only and n["druh"] == "predpoklad":
             continue
@@ -115,7 +134,8 @@ def with_warnings(text, review):
     if not lines:
         return text
     label = PURPOSES[review["ucel"]][1]
-    title = f"Omezené srovnání ({label})" if not review["srovnatelne"] else "Předpoklady výpočtu"
+    limited = not review["srovnatelne"] or review.get("vynechane")
+    title = f"Omezené srovnání ({label})" if limited else "Předpoklady výpočtu"
     return "\n".join([title, *("- " + line for line in lines), "", text])
 
 

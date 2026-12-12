@@ -7,11 +7,13 @@ Příklady rozhovorů s ověřenými syntetickými částkami jsou v `doc/pribeh
 ## Chybějící údaj
 
 - „Nic jsem nezaplatil“ může znamenat známou nulu. „Částku zatím nemám“ zapiš jako `?` na pravé
-  straně potřebného přiřazení a poznamenej do prózy, z čeho se doplní.
+  straně potřebného přiřazení. Je-li znám zdroj, použij třeba `odpocty.uroky = ? zdroj "Banka"`.
+- Odhad od uživatele zapiš jako `~36 000 Kč`. K potvrzené hodnotě lze přidat `zdroj "Banka" potvrzeno 2027-01-12`.
+  Datum potvrzení zjisti od uživatele nebo z jeho podkladu. Pokud ho neznáš, vynech ho.
 - Pole mimo řešenou otázku lze vynechat, pokud rozumíš jeho výchozí hodnotě. Pokud uživatel
   chce znát jen roční daň, nepotřebuješ všechny již zaplacené zálohy. Bez nich nevyčísluj doplatek.
 - Pokud chybí podstatný údaj a uživatel chce prozkoumat rozsah, nech ho vymezit možné hodnoty.
-  Použij pro ně pojmenované hypotézy. V dokumentu s `?` nelze spustit ani ostatní varianty.
+  Použij pro ně pojmenované hypotézy. S `--varianta` lze zvolit i potomka, který doplnil otazník předka.
 - Pokud si odporuje próza a vstup, ukaž obě místa a ověř, co je aktuální. Nepřepisuj automaticky
   dřívější skutečnost dnešním odhadem.
 

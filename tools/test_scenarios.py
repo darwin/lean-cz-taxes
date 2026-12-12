@@ -16,7 +16,7 @@ from scenarios import ScenarioError, compile_document
 EXAMPLES = ROOT / "examples/scenare"
 
 
-class ScenarioTests(unittest.TestCase):
+class ScenarioCase(unittest.TestCase):
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
@@ -35,6 +35,8 @@ class ScenarioTests(unittest.TestCase):
         self.assertEqual(result.stdout if error else result.stderr, "")
         return result.stderr if error else result.stdout
 
+
+class ScenarioTests(ScenarioCase):
     def test_help_and_usage(self):
         for command in ["check", "diff", "show", "run", "years", "compile", "report"]:
             help_text = self.cli(command, "--help")
