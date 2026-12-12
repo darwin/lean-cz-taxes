@@ -160,7 +160,7 @@ se obě přiznání shodla s tabulkou za rok 2025. Ani u těchto částek kontro
 Zachycený výpočet s celým darem přesahuje zákonný strop.
 
 Stejný dar a stejný základ vedly v EPO ke dvěma výsledkům podle rozhodnutí poplatníka.
-Žádný z těchto běhů proto nedokládá automatickou korekci stropu v knihovně `Formulare`.
+Žádný z těchto běhů proto nedokládá automatickou korekci stropu v modulu `CzFixes.Formulare`.
 Pro určení postupu správce daně hledáme jeho výslovný výklad nebo úřední příklad, ve kterém je známá
 hodnota daru, strop vychází na haléře a zdroj uvádí maximální odpočet nebo výslednou daň rozlišující obě čtení.
 

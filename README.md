@@ -8,7 +8,7 @@ zbude po dani a pojistném při uplatnění skutečných výdajů, při využit�
 Vlastnosti výpočtu ověřuje jádro Leanu a každá částka převzatá ze zákona má doslovnou citaci ustanovení, kterou
 skript ověří proti otevřeným datům [e-Sbírky](https://opendata.eselpoint.cz/).
 
-**Roční výpočet standardně používá korekce podle EPO.** Samostatná knihovna [Formulare](Formulare/README.md)
+**Roční výpočet standardně používá korekce podle EPO.** Samostatná knihovna [CzFixes](CzFixes/README.md)
 upraví procentní výdaje a koeficient zápočtu. Opírá se o
 [záznamy za roky 2025 a 2026](examples/formulare/dpfdp7-prilohy.json). V dalších letech a u odhadů označí výstup
 použité korekce jako neověřené. Pro čistý výpočet, k němuž se vztahují věty `CzLaw`, přidejte do kořene JSON

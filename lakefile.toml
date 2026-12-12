@@ -1,12 +1,12 @@
 name = "lean-cz-taxes"
 version = "0.1.0"
-defaultTargets = ["CzLaw", "Formulare", "dpfo"]
+defaultTargets = ["CzLaw", "CzFixes", "dpfo"]
 
 [[lean_lib]]
 name = "CzLaw"
 
 [[lean_lib]]
-name = "Formulare"
+name = "CzFixes"
 
 [[lean_exe]]
 name = "dpfo"

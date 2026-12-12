@@ -17,7 +17,7 @@ Předpoklady jednotlivých funkcí označuje v kódu komentář `-- MODEL:`.
 ## Korekce podle formulářů
 
 Právní model `CzLaw` počítá přesně podle výkladů popsaných níže. Při [výchozí volbě](vstup.md#korekce-podle-formulářů)
-`"korekce": "formulare"` používá roční výpočet navíc knihovnu `Formulare`. Její oporou jsou
+`"korekce": "formulare"` používá roční výpočet navíc modul [`CzFixes.Formulare`](../CzFixes/Formulare.lean). Korekce dokládají
 [běhy EPO za období 2025 a 2026](../examples/formulare/dpfdp7-prilohy.json). Pro jiné roky a odhady je použití stejného
 postupu neověřené. Volba `"korekce": "zadne"` ponechá jen čistý model.
 

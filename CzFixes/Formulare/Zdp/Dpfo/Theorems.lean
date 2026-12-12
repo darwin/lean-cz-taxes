@@ -1,7 +1,7 @@
-import Formulare.Zdp.Dpfo
+import CzFixes.Formulare.Zdp.Dpfo
 import CzLaw.SocialniPojistne.Osvc.Model
 
-namespace Formulare.Zdp.Dpfo
+namespace CzFixes.Formulare.Zdp.Dpfo
 
 open CzLaw.Zdp.Dpfo CzLaw.SocialniPojistne.Osvc
 
@@ -47,4 +47,4 @@ theorem secondary_threshold_2026 :
     partial7 (prepare b).1 = 117521 ∧ premium p2026 .secondary 12 (prepare b).1 = 18877 := by
   decide +kernel
 
-end Formulare.Zdp.Dpfo
+end CzFixes.Formulare.Zdp.Dpfo

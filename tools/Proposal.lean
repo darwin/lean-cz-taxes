@@ -52,7 +52,7 @@ partial def rebuild (space n : Name) : StateRefT Replacements TermElabM Name := 
   if let some previous := (← get)[n]? then return previous
   let env ← getEnv
   let mod := (env.getModuleIdxFor? n).map fun idx => env.header.moduleNames[idx.toNat]!
-  unless mod.isNone || mod == some `Main || mod.any (`CzLaw).isPrefixOf || mod.any (`Formulare).isPrefixOf do return n
+  unless mod.isNone || mod == some `Main || mod.any (`CzLaw).isPrefixOf || mod.any (`CzFixes).isPrefixOf do return n
   let some (.defnInfo d) := env.find? n | return n
   modify (·.insert n n)
   for dep in d.value.getUsedConstants do

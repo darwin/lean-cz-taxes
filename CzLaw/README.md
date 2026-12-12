@@ -6,7 +6,7 @@ její předpoklady. U každého pravidla lze dohledat ustanovení, ze kterého p
 
 Knihovnu lze použít přímo z Leanu. Čtení vstupního JSON a sestavení výsledné tabulky má na starosti
 [`Main.lean`](../Main.lean). Korekce podle chování úředních formulářů patří do samostatné knihovny
-[`Formulare`](../Formulare/README.md), takže změna formuláře nevyžaduje změnu právního modelu ani jeho důkazů.
+[`CzFixes`](../CzFixes/README.md), takže změna formuláře nevyžaduje změnu právního modelu ani jeho důkazů.
 
 ## Od výpočtu k předpisu a důkazu
 

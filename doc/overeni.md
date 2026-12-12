@@ -152,7 +152,7 @@ a kontrola roku upozornila na možnost podání až od 1. 1. 2027. Všechny vstu
   Zjednodušené přiznání jsme vyplnili v polích formuláře a spustili přepočet.
 - U mzdy 600 000 Kč jsme přidali do oddílu B přílohy č. 1 příjmy 293 801 Kč a 293 802 Kč a sazbu 60 %.
   V obou případech formulář doplnil výdaje 176 281 Kč. Základ 117 520 Kč, resp. 117 521 Kč na řádku 113
-  se přenesl do řádku 37. [Výpočet pojistného v modelu](../Formulare/Zdp/Dpfo/Theorems.lean) ještě čeká na ověření proti přehledu ČSSZ za rok 2026.
+  se přenesl do řádku 37. [Výpočet pojistného v modelu](../CzFixes/Formulare/Zdp/Dpfo/Theorems.lean) ještě čeká na ověření proti přehledu ČSSZ za rok 2026.
 - Přepočet potvrdil také výdaje z nájmu 120 002 Kč při příjmu 400 005 Kč a oba směry zaokrouhlení
   koeficientu na řádku 324 na 33,33 % a 66,67 %. Každá ze tří korekcí má doklad pro oba roky.
 - Šest běhů se stejnou mzdou a darem dokládá [rozdíl ručně zadaných odpočtů](otazky.md#strop-darů-v-přiznání-za-roky-2025-a-2026).

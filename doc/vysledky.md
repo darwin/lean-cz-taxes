@@ -6,7 +6,7 @@ Přehled rozsahu výpočtu, dokázaných vět a konkrétních částek, které z
 
 Věty v `CzLaw` platí pro čistý model (`"korekce": "zadne"`). Výchozí roční výstup používá
 [korekce podle EPO](hranice-modelu.md#korekce-podle-formulářů) doložené pro období 2025 a 2026.
-[Samostatné věty](../Formulare/Zdp/Dpfo/Theorems.lean) dokazují, že celokorunové výdaje ve všech sazbách
+[Samostatné věty](../CzFixes/Formulare/Zdp/Dpfo/Theorems.lean) dokazují, že celokorunové výdaje ve všech sazbách
 i nájmu ponechají poplatníka beze změny a že zaokrouhlení posune každou částku nejvýše o půl koruny.
 Věta `secondary_threshold_2025` ověřuje první řádek tabulky. Další dva hlídají testy CLI.
 

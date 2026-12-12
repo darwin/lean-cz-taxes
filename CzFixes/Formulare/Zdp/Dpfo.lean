@@ -2,7 +2,7 @@ import CzLaw.Zdp.Dpfo.ForeignCredit
 
 /-! Pozorovani formulare EPO. Zmeny se zapisuji pri vypoctu, jeste pred zaokrouhlenim dane. -/
 
-namespace Formulare.Zdp.Dpfo
+namespace CzFixes.Formulare.Zdp.Dpfo
 
 open CzLaw.Zdp.Dpfo
 
@@ -77,4 +77,4 @@ def ratioChange (base : Rat) (f : ForeignIncome) (state : String) (index : Nat) 
   guard (x != y)
   return { rule := ratioRule, row := "324 (%)", exact := x * 100, adjusted := y * 100, state, index }
 
-end Formulare.Zdp.Dpfo
+end CzFixes.Formulare.Zdp.Dpfo

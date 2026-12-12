@@ -1,13 +1,18 @@
-# Proč mají formulářové korekce vlastní knihovnu
+# CzFixes – korekce výpočtu
+
+Knihovna [`CzFixes`](../CzFixes.lean) sdružuje korekce výpočtu z [`CzLaw`](../CzLaw/README.md).
+Korekce členíme podle zdroje, který je dokládá. Zatím vycházíme z [úředních formulářů](../examples/formulare/).
+
+Knihovnu sestavíte příkazem `lake build CzFixes`. V Leanu použijte `import CzFixes` pro celou knihovnu
+nebo [`import CzFixes.Formulare`](Formulare.lean) pro korekce podle formulářů.
+
+## Proč oddělujeme korekce od právního modelu
 
 Chceme umět vysvětlit, **co plyne z našeho výkladu zákona** a **jakou částku ukázal úřední formulář**.
 Tyto dvě odpovědi se mohou lišit už při zaokrouhlení jediného řádku. Z toho, jak elektronické přiznání
 EPO zaokrouhlilo výdaje, ještě neplyne, že zákon vyžaduje právě tento postup.
 
-Proto [`CzLaw`](../CzLaw/README.md) obsahuje právní model s citacemi předpisů a [`Formulare`](../Formulare.lean)
-nad ním provádí korekce doložené [záznamy z formulářů](../examples/formulare/).
-
-**Závislost vede jen jedním směrem.** `Formulare` přebírá z `CzLaw` například sazby a stropy výdajů.
+**Závislost vede jen jedním směrem.** `CzFixes` přebírá z `CzLaw` například sazby a stropy výdajů.
 Knihovna `CzLaw` žádnou korekci neimportuje a lze ji sestavit samostatně příkazem `lake build CzLaw`.
 Když se změní chování EPO, můžeme upravit korekci a dál ověřovat stejné věty
 o čistém výpočtu. Vlastnosti výpočtu s korekcemi dokazujeme zvlášť.
@@ -25,10 +30,10 @@ na důchodovém pojištění.
 
 [Záznam EPO](../examples/formulare/dpfdp7-prilohy.json) dokládá výdaje a základ daně. Pojistné v obou
 řádcích počítá stejná funkce z `CzLaw`. Aby se změna projevila i v pojistném, korekce se uplatní už
-při výpočtu výdajů. Její dopad dokazuje věta [`secondary_threshold_2025`](Zdp/Dpfo/Theorems.lean).
+při výpočtu výdajů. Její dopad dokazuje věta [`secondary_threshold_2025`](Formulare/Zdp/Dpfo/Theorems.lean).
 
 Pro rok 2026 doložilo EPO při tržbách 293 801 Kč a 293 802 Kč výdaje shodně 176 281 Kč. Základy
-117 520 Kč a 117 521 Kč leží po obou stranách hranice účasti. [Věta `secondary_threshold_2026`](Zdp/Dpfo/Theorems.lean)
+117 520 Kč a 117 521 Kč leží po obou stranách hranice účasti. [Věta `secondary_threshold_2026`](Formulare/Zdp/Dpfo/Theorems.lean)
 ověřuje dopad na pojistné podle modelu. Přehled ČSSZ za rok 2026 zatím nebyl dostupný.
 
 ## Jak obě varianty porovnat
@@ -37,17 +42,18 @@ Roční výpočet v [`dpfo`](../Main.lean) používá obě knihovny.
 Spusťte [příklad ze vstupního návodu](../doc/vstup.md#korekce-podle-formulářů)
 jednou s výchozí volbou `"korekce": "formulare"` a podruhé s `"korekce": "zadne"`.
 V [dokladu JSON](../doc/vstup.md#doklad-v-json) má každá provedená změna původní a upravenou hodnotu,
-důvod a odkaz na zdroj. Příkaz `lake exe dpfo korekce` vypíše [všechny korekce](Zdp/Dpfo.lean)
+důvod a odkaz na zdroj. Příkaz `lake exe dpfo korekce` vypíše [všechny korekce](Formulare/Zdp/Dpfo.lean)
 a období, pro která jsou doložené. Zatím jde o roky 2025 a 2026. Pro další roky a odhady výstup označí
 použité korekce jako neověřené. Kdy se jednotlivé korekce uplatní, popisují
 [Hranice modelu](../doc/hranice-modelu.md#korekce-podle-formulářů).
 
-## Jak přidat korekci
+## Jak přidat korekci podle formuláře
 
 1. Uložte [záznam formuláře](../doc/overeni.md#formát-záznamu) pro syntetický vstup včetně období,
    verze formuláře a data ověření. Do formuláře nezadávejte osobní údaje a nic neodesílejte.
-2. V `Formulare` přidejte pravidlo `Rule` se stálým ID, důvodem, cestou k záznamu a ověřenými obdobími.
-   Zařaďte ho do `rules` a při změně hodnoty vraťte `Change`. Deklarace v této knihovně nesmějí nést
+2. V [`CzFixes.Formulare.Zdp.Dpfo`](Formulare/Zdp/Dpfo.lean) přidejte pravidlo `Rule` se stálým ID,
+   důvodem, cestou k záznamu a ověřenými obdobími. Zařaďte ho do `rules` a při změně hodnoty
+   vraťte `Change`. Deklarace v celé knihovně `CzFixes` nesmějí nést
    `law_rule` ani citaci zákona. Hlídá to [`ExportQuotes.lean`](../ExportQuotes.lean).
 3. V záznamu propojte ID s dopočítaným řádkem přes `overujeKorekce`. Po přidání případu obnovte
    přehled příkazem `python3 -BEs tools/external_cases.py --write-doc` a spusťte `just check`.

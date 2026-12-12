@@ -1,7 +1,7 @@
 import Lean.Data.Json
 import Std.Time.Format
 import CzLaw
-import Formulare
+import CzFixes
 
 /-!
 # dpfo — vypocet variant dane z prijmu fyzickych osob ze souboru JSON
@@ -19,7 +19,7 @@ Format popisuje `doc/vstup.md`, priklad je `examples/varianty.json`.
 Soubor se skutecnymi castkami patri mimo repozitar (viz AGENTS.md).
 -/
 
-open Lean CzLaw.Zdp.Dpfo Formulare.Zdp.Dpfo
+open Lean CzLaw.Zdp.Dpfo CzFixes.Formulare.Zdp.Dpfo
 open CzLaw.ZdravotniPojistne.Zamestnanec (TopUpPayer)
 open CzLaw.SocialniPojistne.Osvc (ActivityYear ActivityMonths)
 open CzLaw (ZdravotniPojistne.Osvc.Result ZdravotniPojistne.Osvc.compute
