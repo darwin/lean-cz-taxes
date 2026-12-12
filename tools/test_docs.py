@@ -1,0 +1,234 @@
+#!/usr/bin/env python3
+"""Mistni odkazy a oznacene spustitelne ukazky v projektove dokumentaci."""
+
+from functools import lru_cache
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+from urllib.parse import unquote, urlsplit
+
+from model_cli import DPFO, ROOT
+
+# Podporovane jsou radkove odkazy Markdownu, ATX nadpisy a pojmenovane kotvy.
+LINK = re.compile(r'\[[^\]]*\]\((<[^>]+>|(?:[^()\s]|\([^)]*\))+)(?:\s+"[^"]*")?\)')
+FENCE = re.compile(r" {0,3}(`{3,}|~{3,})(.*)")
+ANCHOR = re.compile(r'<a\s+(?:name|id)="([^"]+)"')
+MARKER = re.compile(r"<!-- overit(?:: (\w+))? -->")
+
+
+def documents():
+    yield from sorted(ROOT.glob("*.md"))
+    for folder in ("CzLaw", "CzFixes", "doc", "backlog", "examples", "skills"):
+        yield from sorted((ROOT / folder).rglob("*.md"))
+
+
+def blocks(text):
+    """Vraci cislo radku, jazyk a obsah. Prozu vraci po radcich s jazykem None."""
+    lines = iter(enumerate(text.splitlines(), 1))
+    for number, line in lines:
+        match = FENCE.fullmatch(line)
+        if not match:
+            yield number, None, line
+            continue
+        fence, tag = match.groups()
+        content = []
+        end = re.compile(r" {0,3}" + fence[0] + "{" + str(len(fence)) + r",}\s*")
+        for _, line in lines:
+            if end.fullmatch(line):
+                break
+            content.append(line)
+        else:
+            raise ValueError(f"Řádek {number}, neuzavřený blok {fence}")
+        yield number, tag.strip(), "\n".join(content)
+
+
+@lru_cache(maxsize=None)
+def anchors(path):
+    names = set()
+    for _, tag, line in blocks(path.read_text(encoding="utf-8")):
+        if tag is not None:
+            continue
+        names.update(ANCHOR.findall(line))
+        heading = re.match(r"^#{1,6}\s+(.+)", line)
+        if heading:
+            title = LINK.sub(lambda m: m[0][1:m[0].index("]")], heading[1]).strip()
+            base = re.sub(r"[^\w -]", "", title.lower()).replace(" ", "-")
+            name = base
+            index = 0
+            while name in names:
+                index += 1
+                name = f"{base}-{index}"
+            names.add(name)
+    return names
+
+
+def check_link(path, link):
+    url = urlsplit(link.strip("<>"))
+    if url.scheme or url.netloc:
+        return
+    target = (path.parent / unquote(url.path)).resolve() if url.path else path
+    if not target.is_relative_to(ROOT) or not target.exists():
+        raise ValueError("Chybí místní cíl")
+    fragment = unquote(url.fragment)
+    if not fragment:
+        return
+    if target.is_dir():
+        target = target / "README.md"
+    if not target.is_file():
+        raise ValueError("Chybí dokument s kotvou")
+    line = re.fullmatch(r"L(\d+)(?:-L(\d+))?", fragment)
+    if line:
+        with target.open(encoding="utf-8") as file:
+            if not 1 <= int(line[1]) <= int(line[2] or line[1]) <= sum(1 for _ in file):
+                raise ValueError("Rozsah řádků je mimo soubor")
+    elif fragment not in anchors(target):
+        raise ValueError("Chybí kotva")
+
+
+def example_command(line):
+    """Nikdy nespousti uzivatelsky shell. Povoleny je jen vycet mistnich prikazu nad priklady."""
+    if re.fullmatch(r"\./cz-tax (check|compile|show|diff|run|years|report) "
+                    r"(examples/scenare/[\w-]+|doc/(halere|vystup))\.md( --json)?", line):
+        return [ROOT / "cz-tax", *line.split()[1:]]
+    if line == ("python3 -B tools/sensitivity.py examples/scenare/domacnost.md "
+                "--varianta 1 --pole ostatni.cpPrijmy"):
+        return [sys.executable, *line.split()[1:]]
+    raise ValueError(f"Nepovolený příkaz v ukázce {line!r}")
+
+
+class DocumentationTests(unittest.TestCase):
+    def execute(self, args, stdin=None):
+        result = subprocess.run(args, cwd=ROOT, input=stdin, text=True, encoding="utf-8",
+                                capture_output=True, timeout=90)
+        self.assertEqual(result.returncode, 0, f"{args}\n{result.stderr}\n{result.stdout[:400]}")
+        return result.stdout
+
+    def scenario(self, text, command="check", *args):
+        # Vzdy soukroma kopie. Neni treba zapisovat do adresare ukazek.
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "scenar.md"
+            path.write_text(text, encoding="utf-8")
+            return self.execute([ROOT / "cz-tax", command, path, *args])
+
+    def test_links(self):
+        issues = []
+        count = 0
+        for path in documents():
+            for n, lang, line in blocks(path.read_text(encoding="utf-8")):
+                if lang is not None:
+                    continue
+                for match in LINK.finditer(line):
+                    try:
+                        check_link(path, match[1])
+                        count += 1
+                    except (ValueError, OSError) as error:
+                        issues.append(f"{path.relative_to(ROOT)}:{n}: {error} ({match[1]})")
+        self.assertGreater(count, 0)
+        self.assertFalse(issues, "\n".join(issues))
+
+    def json_example(self, command, body):
+        json.loads(body)
+        if command == "dph":
+            self.assertIn("2026-09-11", self.execute([DPFO, command, "-"], body))
+        elif command in (None, "sro", "terminy"):
+            json.loads(self.execute([DPFO, command or "--data", "-"], body))
+        else:
+            self.assertIn(command, {"estimate", "years", "share_lots", "household", "legal_form", "flat_regime"})
+            with tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "vstup.json"
+                path.write_text(body, encoding="utf-8")
+                self.execute([sys.executable, "-B", ROOT / "tools" / f"{command}.py", path])
+
+    def test_examples(self):
+        checked = set()
+        for path in documents():
+            pending = None
+            for n, lang, body in blocks(path.read_text(encoding="utf-8")):
+                if pending is None:
+                    if lang is None and body.startswith("<!-- overit"):
+                        match = MARKER.fullmatch(body)
+                        self.assertIsNotNone(match, f"{path}:{n}")
+                        pending = n
+                        command = match[1]
+                    continue
+                with self.subTest(path=path.relative_to(ROOT), line=pending):
+                    if command:
+                        self.assertEqual(lang, "json")
+                    if lang == "bash":
+                        self.assertTrue(body.strip())
+                        for line in body.splitlines():
+                            if line not in checked:
+                                self.execute(example_command(line))
+                                checked.add(line)
+                    elif lang == "json":
+                        self.json_example(command, body)
+                    elif lang in ("markdown", "dane"):
+                        self.scenario(body if lang == "markdown" else f"```dane\n{body}\n```")
+                    elif lang == "lean":
+                        output = self.execute(["lake", "env", "lean", "--stdin"], body)
+                        if path == ROOT / "CzLaw/README.md":
+                            self.assertIn("783", output.splitlines())
+                    else:
+                        self.fail(f"Za značkou overit chybí podporovaný blok")
+                    checked.add(lang)
+                pending = None
+            self.assertIsNone(pending, str(path))
+        self.assertTrue({"bash", "json", "dane", "markdown", "lean"} <= checked)
+
+    def test_readme_sample_matches_scenario(self):
+        """Ukazka zmeny i vysledek v README pochazeji z publikovaneho scenare."""
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        scenario = ROOT / "examples/scenare/osvc.md"
+        self.assertIn(readme.split("```dane\n", 1)[1].split("```", 1)[0], scenario.read_text(encoding="utf-8"))
+        sample = readme.split("<!-- vysledek: osvc -->\n```text\n", 1)[1].split("```", 1)[0]
+        self.assertEqual(len(sample.splitlines()), 3)
+        output = self.execute([ROOT / "cz-tax", "diff", scenario])
+        self.assertTrue(output.startswith(sample), output)
+        self.assertIn("31 896 Kč", sample)
+
+    def test_quick_start(self):
+        text = (ROOT / "doc/rychly-start.md").read_text(encoding="utf-8")
+        extra = text.split("<!-- pridat: examples/scenare/osvc.md -->\n````markdown\n")[1].split("````")[0]
+        expected = text.split("<!-- vysledek: zakazka -->\n```text\n")[1].split("```")[0]
+        base = (ROOT / "examples/scenare/osvc.md").read_text(encoding="utf-8")
+        result = self.scenario(base + "\n" + extra, "diff")
+        self.assertEqual(len(expected.splitlines()), 4)
+        self.assertTrue(result.endswith(expected), result)
+
+    def test_article_results(self):
+        def annual(page):
+            data = self.execute([ROOT / "cz-tax", "run", f"doc/{page}.md", "--json"])
+            return json.loads(data)["varianty"]
+
+        a, b = annual("vystup")
+        self.assertEqual([v["castky"]["danPoBonusu"] for v in (a, b)], [59160, 59160])
+        self.assertEqual([v["platby"]["doplatekDane"] for v in (a, b)], [None, -840])
+        corrected, = annual("halere")
+        self.assertEqual(corrected["korekce"][0]["id"], "formular.vydaje-7")
+        clean = (ROOT / "doc/halere.md").read_text(encoding="utf-8").replace(
+            "rok 2025\n", 'rok 2025\nkorekce = "zadne"\n')
+        original, = json.loads(self.scenario(clean, "run", "--json"))["varianty"]
+        self.assertEqual([v["castky"]["duchodove"] for v in (original, corrected)], [0, 17948])
+
+    def test_parser(self):
+        path = ROOT / "doc/README.md"
+        check_link(path, "vstup.md#doklad-v-json")
+        check_link(path, "vstup.md#v%C3%BDchoz%C3%AD-hodnoty")
+        for link in ("#neexistuje", "chybi.md", "vstup.md#L999999", "../.."):
+            with self.assertRaises(ValueError):
+                check_link(path, link)
+        for command in ("rm -rf .", "./cz-tax run /tmp/test.md", "./cz-tax run examples/scenare/a.md; id"):
+            with self.assertRaises(ValueError):
+                example_command(command)
+        self.assertEqual(list(blocks("````markdown\n```dane\n```\n````")),
+                         [(1, "markdown", "```dane\n```")])
+        with self.assertRaises(ValueError):
+            list(blocks("~~~dane\nrok 2026"))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -13,6 +13,7 @@ Knihovnu lze použít přímo z Leanu. Čtení vstupního JSON a sestavení výs
 Kolik doplatí na zdravotním pojištění zaměstnanec s měsíční mzdou 15 000 Kč v roce 2025?
 Předpokládáme, že pro něj platí celé měsíční minimum a doplatek hradí sám.
 
+<!-- overit -->
 ```lean
 import CzLaw
 

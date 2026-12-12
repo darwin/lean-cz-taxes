@@ -6,8 +6,12 @@ bulk := ".tmp/esel/.bulk"
 build:
     lake build
 
+# overi mistni odkazy, kotvy, prikazy a vysledky prikladu v dokumentaci
+check-docs: build
+    python3 -BEs tools/test_docs.py
+
 # overi model, prilozene texty, citace, historicka zneni, extrakci zdroju, rozhrani prikazu a shodu s vnejsimi pripady
-check: build
+check: check-docs
     python3 -BEs tools/source_manifest.py verify
     python3 -BEs tools/check_quotes.py
     python3 -BEs tools/test_check_quotes.py

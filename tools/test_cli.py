@@ -140,17 +140,6 @@ class CommandLineTests(unittest.TestCase):
                 ([{"nazev": "a"}, {"zaklad": "a", "osvc": {"neznamy": 1}}], "$.varianty[1].osvc.neznamy: neznamy klic")):
             self.assert_error(self.calculate({"varianty": variants}), 1, message)
 
-    def test_readme_sample_matches_scenario(self):
-        """Ukazka zmeny i vysledek v README pochazeji z publikovaneho scenare."""
-        readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        scenario = EXAMPLES / "scenare/osvc.md"
-        self.assertIn(readme.split("```dane\n", 1)[1].split("```", 1)[0], scenario.read_text(encoding="utf-8"))
-        sample = readme.split("<!-- vysledek: osvc -->\n```text\n", 1)[1].split("```", 1)[0]
-        self.assertEqual(len(sample.splitlines()), 3)
-        output = subprocess.check_output([ROOT / "cz-tax", "diff", scenario], text=True, encoding="utf-8")
-        self.assertTrue(output.startswith(sample), output)
-        self.assertIn("31 896 Kč", sample)
-
     def test_receipt_examples_and_evidence(self):
         result = invoke(DPFO, "--json", EXAMPLES / "varianty.json")
         self.assertEqual(result.returncode, 0, result.stderr)

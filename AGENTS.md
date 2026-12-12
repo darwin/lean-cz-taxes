@@ -106,7 +106,8 @@ Scope je oblast repa, ne typ změny.
 
 - `lake build` — sestaví model a ověří všechny věty.
 - `./cz-tax check examples/scenare/osvc.md` — ověří zápis i vstup v modelu.
-- `just check` — build + kontrola přiložených textů, citací a historických znění + testy nástrojů a CLI
+- `just check-docs` — sestavení, místní odkazy, kotvy a [spustitelné ukázky](doc/overeni.md#kontrola-dokumentace).
+- `just check` — build a kontrola dokumentace + kontrola přiložených textů, citací a historických znění + testy nástrojů a CLI
   + shoda s vnějšími případy v `examples/formulare/` a `examples/priklady/` s přehledem pokrytí.
 - `just fetch` — stáhne exporty e-Sbírky uvedené v manifestu do `.tmp/esel/.bulk` a ověří jejich velikost a SHA-256.
 - `just sources` — z ověřených exportů znovu vytvoří znění v `sources/esbirka/` a zapíše jejich otisky do manifestu (`tools/source_manifest.py build` a `record`).

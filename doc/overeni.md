@@ -12,6 +12,22 @@ Příkaz `just check` ověří každý úryvek z modulů `Quotes.lean` proti př
 
 Jak se znění vybírají pro jednotlivá období, popisuje [Zdroj dat](vyvoj.md#zdroj-dat).
 
+## Kontrola dokumentace
+
+`just check-docs` sestaví projekt a spustí [testy dokumentace](../tools/test_docs.py).
+Stejná kontrola je součástí `just check` i CI. Ověřuje místní řádkové odkazy Markdownu,
+kotvy nadpisů, pojmenované kotvy a rozsahy řádků. Odkazy na web při ní zůstávají bez kontroly.
+
+Chcete-li ověřit spustitelný příklad, na řádek těsně nad blok kódu vložte `<!-- overit -->`.
+Kontrola přijímá `dane`, celý dokument `markdown`, roční `json`, `lean` a vybrané příkazy `bash`.
+Pro samostatný formát uveďte i nástroj, například `<!-- overit: sro -->` před blokem `json`.
+Všechny vstupy musí být syntetické. Příkazy se volají přímo ze seznamu povolených tvarů bez shellu.
+Instalační příkazy, soukromé cesty a stahování dat do těchto ukázek nepatří.
+
+Zvlášť se porovnává výstup v README, doplnění zakázky v [rychlém startu](rychly-start.md),
+[přeplatek](vystup.md) a obě varianty [korekce výdajů](halere.md).
+Testy scénářů ověří [šablony](podklady.md) s otazníky i po doplnění syntetických částek.
+
 ## Překlad scénářů
 
 Příkaz `python3 -BEs tools/test_scenarios.py` je součástí `just check`. U všech jedenácti
