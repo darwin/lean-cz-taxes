@@ -5,7 +5,6 @@ V oddílu **Připraveno** jsou úkoly seřazené od nejvyšší priority. U kaž
 ## Připraveno
 
 1. [Srovnání s otevřenými kalkulačkami OSVČ a mezd](backlog/backlog_nezavisle_kalkulacky.md)
-1. [Daň společnosti a srážka z podílu proti formuláři a příkladům](backlog/backlog_dppo_formular.md)
 
 ## Sledovat
 

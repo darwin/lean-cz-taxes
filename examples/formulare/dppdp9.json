@@ -1,0 +1,44 @@
+{
+  "zdroj": {
+    "druh": "formular",
+    "nazev": "EPO, daň z příjmů právnických osob za rok 2025, II. oddíl",
+    "struktura": "DPPDP9 05.01.01 z 21. 10. 2025",
+    "url": "https://adisspr.mfcr.cz/pmd/epo/novy/DPP_DP9"
+  },
+  "prikaz": "sro",
+  "radky": {
+    "10": {"nazev": "Výsledek hospodaření", "model": "zisk"},
+    "200": {"nazev": "Základ daně", "model": "dividenda.profitAfterWages"},
+    "220": {"nazev": "Základ daně po úpravách"},
+    "250": {"nazev": "Základ po odpočtech"},
+    "270": {"nazev": "Zaokrouhlený základ", "model": "dividenda.corporateBase"},
+    "280": {"nazev": "Sazba v procentech"},
+    "290": {"nazev": "Daň", "model": "dividenda.corporateTax"},
+    "310": {"nazev": "Daň po slevách"},
+    "330": {"nazev": "Daň po zápočtu", "model": "dividenda.corporateTax"},
+    "340": {"nazev": "Celková daň", "model": "dividenda.corporateTax"},
+    "360": {"nazev": "Výsledná daň"}
+  },
+  "priklady": [
+    {
+      "nazev": "Koruna pod milionem",
+      "popis": "V běžném přiznání za kalendářní rok se do řádku 10 zadal zisk. Po přechodu na výpočet daně EPO doplnilo ostatní částky bez úprav, odpočtů, slev nebo zápočtu. Čistou výplatu společníka přiznání neuvádí.",
+      "obdobi": 2025,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2025,
+      "vstup": {"rok": 2025, "zisk": 999999, "mesicniMzda": 0},
+      "hodnoty": {"10": 999999, "200": 999999, "220": 999999, "250": 999999, "270": 999000, "280": 21, "290": 209790, "310": 209790, "330": 209790, "340": 209790, "360": 209790},
+      "zadano": {"10": 999999}
+    },
+    {
+      "nazev": "Přesně milion korun",
+      "popis": "V běžném přiznání za kalendářní rok se do řádku 10 zadal zisk. Po přechodu na výpočet daně EPO doplnilo ostatní částky bez úprav, odpočtů, slev nebo zápočtu. Čistou výplatu společníka přiznání neuvádí.",
+      "obdobi": 2025,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2025,
+      "vstup": {"rok": 2025, "zisk": 1000000, "mesicniMzda": 0},
+      "hodnoty": {"10": 1000000, "200": 1000000, "220": 1000000, "250": 1000000, "270": 1000000, "280": 21, "290": 210000, "310": 210000, "330": 210000, "340": 210000, "360": 210000},
+      "zadano": {"10": 1000000}
+    }
+  ]
+}

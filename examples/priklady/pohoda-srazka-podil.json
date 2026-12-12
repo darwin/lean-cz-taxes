@@ -1,0 +1,33 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Portál POHODA, srážková daň z podílu na zisku pro fyzické osoby, příklad společníka A",
+    "url": "https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dan-z-prijmu/srazkova-dan-z-podilu-na-zisku-pro-fyzicke-osoby/"
+  },
+  "prikaz": "sro",
+  "radky": {
+    "zaklad": {"nazev": "Základ daně společníka A", "model": "zakladSrazky"},
+    "dan": {"nazev": "Daň před zaokrouhlením uvedená v příkladu"},
+    "srazka": {"nazev": "Daň po zaokrouhlení", "model": "srazka"}
+  },
+  "priklady": [
+    {
+      "nazev": "Samostatný podíl 34 %",
+      "popis": "Z rozdělovaných 102 155 Kč činí výplata společníka A podle článku 34 732,70 Kč. Pro samostatný výpočet srážky vstupuje tato výplata přímo.",
+      "obdobi": 2024,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2025,
+      "vstup": {"rok": 2025, "vyplacenyPodil": 34732.7},
+      "hodnoty": {"zaklad": 34732.7, "dan": 5209.9, "srazka": 5209},
+      "zadano": {"zaklad": 34732.7},
+      "srovnatelnost": "Článek z 20. 5. 2024 neuvádí rok výplaty. Stejnou výplatu porovnáváme se sazbou 15 % v roce 2025 pouze pro ověření zaokrouhlení.",
+      "odchylky": {"duvod": "Článek ponechá základ v haléřích. Pro jediný podíl bez cenného papíru podle § 36 odst. 2 písm. b) model použije obecné zaokrouhlení základu dolů podle odst. 3. Konečná srážka se zde neliší.", "model": {"zaklad": 34732}}
+    }
+  ],
+  "mimoModel": [
+    {
+      "nazev": "Společník B se dvěma podíly",
+      "duvod": "Model neřeší souběh více podílů ani souhrnné zaokrouhlení jejich srážek."
+    }
+  ]
+}

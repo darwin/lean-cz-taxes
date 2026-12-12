@@ -1879,8 +1879,13 @@ def wageBreakpoints (p : Params) (profit : Int) (months : Nat) (person : Persona
 
 /-- Srovnani ze stejneho rozpoctu jednoho spolecnika bez dalsich prijmu. -/
 def companyCommand (data : Json) : Except String String := do
-  let j ← inputObj "$" data ["rok", "zisk", "mesicu", "mesicniMzda", "osobni", "zdravotniPojisteniJinak", "hledatMzdu", "krokMzdy"]
+  let standalone := (data.getObjVal? "vyplacenyPodil").isOk
+  let j ← inputObj "$" data <| if standalone then ["rok", "vyplacenyPodil"] else ["rok", "zisk", "mesicu", "mesicniMzda", "osobni", "zdravotniPojisteniJinak", "hledatMzdu", "krokMzdy"]
   let some p := Params.ofYear? ((← optionalAmount j "rok").getD p2026.year).toNat | throw "nepodporovany rok s.r.o."
+  if standalone then
+    let base := CzLaw.Zdp.Dppo.dividendBase (← centAmount j "vyplacenyPodil")
+    return (Json.mkObj [("rok", toJson p.year), ("zakladSrazky", toJson base),
+      ("srazka", toJson (CzLaw.Zdp.Dppo.dividendWithholding base))]).compress
   let profit ← requiredAmount j "zisk"
   let months ← monthsPaid j "mesicu"
   if months == 0 then throw "mesicu musi byt 1 az 12"

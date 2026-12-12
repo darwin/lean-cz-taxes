@@ -253,6 +253,11 @@ class CommandLineTests(unittest.TestCase):
             res = invoke(DPFO, "sro", self.input)
             self.assertEqual(res.returncode, 0, res.stderr)
             return json.loads(res.stdout)
+        for profit, base, tax, net in [(999999, 999000, 209790, 671678), (1000000, 1000000, 210000, 671500)]:
+            result = company(rok=2025, zisk=profit, mesicniMzda=0)["dividenda"]
+            self.assertEqual((result["corporateBase"], result["corporateTax"], result["net"]), (base, tax, net))
+        self.assertEqual(company(rok=2025, vyplacenyPodil=6.99), {"rok": 2025, "zakladSrazky": 6, "srazka": 0})
+        self.assertEqual(company(rok=2025, vyplacenyPodil=7)["srazka"], 1)
         case = company(zisk=1000000, mesicniMzda=50000)
         self.assertEqual(case["dividenda"]["net"], 671500)
         wage = case["mzdaAZbylaDividenda"]

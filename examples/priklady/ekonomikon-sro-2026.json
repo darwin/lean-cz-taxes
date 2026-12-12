@@ -1,0 +1,27 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Ekonomikon, společnost s ručením omezeným v roce 2026, rozdělení zisku a zdanění",
+    "url": "https://ekonomikon.cz/byznys/druhy-obch-spolecnosti/sro/#k8"
+  },
+  "prikaz": "sro",
+  "radky": {
+    "zisk": {"nazev": "Základ daně", "model": "zisk"},
+    "dan": {"nazev": "Daň společnosti", "model": "dividenda.corporateTax"},
+    "podil": {"nazev": "Zisk po zdanění", "model": "dividenda.dividend"},
+    "srazka": {"nazev": "Srážka z podílu", "model": "dividenda.withholding"},
+    "ciste": {"nazev": "Čistá výplata", "model": "dividenda.net"}
+  },
+  "priklady": [
+    {
+      "nazev": "Celý zisk jedinému společníkovi",
+      "popis": "Příklad ke dni 12. 11. 2026. Celý zisk se po zdanění rozdělí jedinému společníkovi bez mzdy.",
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "zisk": 1000000, "mesicniMzda": 0},
+      "hodnoty": {"zisk": 1000000, "dan": 210000, "podil": 790000, "srazka": 118500, "ciste": 671500},
+      "zadano": {"zisk": 1000000}
+    }
+  ]
+}

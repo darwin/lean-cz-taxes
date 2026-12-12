@@ -37,8 +37,10 @@ CASE_KEYS = {"nazev", "popis", "url", "obdobi", "overeno", "obdobiModelu", "srov
 FLAT, HEALTH, PENSION = receipt.FLAT, receipt.HEALTH, receipt.PENSION
 DEADLINES = "CzLaw.DanovyRad.Deadlines."
 # Deklarace, o ktere se opiraji prikazy bez dokladu. Rocni vypocet je uvadi v dokladu sam.
+COMPANY = "CzLaw.Zdp.Dppo."
+DISTRIBUTION = "corporateRate corporateRounding corporateBase corporateTax dividendRate dividendWithholding"
 COMMAND_RULES = {
-    "sro": [("CzLaw.Zdp.Dppo.", "corporateRate corporateRounding corporateTax dividendRate dividendWithholding payroll"),
+    "sro": [(COMPANY, DISTRIBUTION + " payroll"),
             ("CzLaw.SocialniPojistne.Zamestnanec.", "employerRate employeeRate month year"),
             ("CzLaw.ZdravotniPojistne.Zamestnanec.", "shares month")],
     "dph": [("CzLaw.Dph.Registrace.", "Registration.starts crossings immediateLimit turnoverLimit")],
@@ -257,6 +259,10 @@ def evaluate(command, cases):
     for i, case in enumerate(cases):
         data = case["vstup"]
         declared = names(COMMAND_RULES[command])
+        if command == "sro" and "vyplacenyPodil" in data:
+            declared = names([(COMPANY, "dividendBase dividendRate dividendWithholding")])
+        elif command == "sro" and data.get("mesicniMzda") == 0:
+            declared = names([(COMPANY, DISTRIBUTION)])
         arguments = command_arguments(command, data)
         if arguments is None:
             output = run(command, "-", data=data)

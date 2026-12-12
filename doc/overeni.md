@@ -66,13 +66,13 @@ Přehled sestavuje `tools/external_cases.py` ze záznamů a `just check` ověř�
 
 | Druh zdroje | Zdrojů | Případů | Porovnaných hodnot | Z toho dopočítal zdroj | Odchylek s důvodem | Částí mimo model |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| formulář | 6 | 46 | 347 | 322 | 7 | 4 |
+| formulář | 8 | 50 | 371 | 342 | 7 | 4 |
 | úřední příklad | 14 | 115 | 265 | 216 | 0 | 16 |
 | zkouška | 4 | 15 | 59 | 57 | 1 | 9 |
-| výuka | 4 | 26 | 140 | 134 | 10 | 1 |
-| **celkem** | **28** | **202** | **811** | **729** | **18** | **30** |
+| výuka | 6 | 28 | 147 | 139 | 11 | 2 |
+| **celkem** | **32** | **208** | **842** | **754** | **19** | **31** |
 
-Z 318 deklarací s oporou pravidla se varianty vnějších případů dotknou 272. Z 140 druhů řádků tabulky porovnávají případy 88.
+Z 320 deklarací s oporou pravidla se varianty vnějších případů dotknou 279. Z 140 druhů řádků tabulky porovnávají případy 88.
 
 | Zdroj | Druh | Příkaz | Případů | Hodnot | Odchylek | Záznam |
 | --- | --- | --- | ---: | ---: | ---: | --- |
@@ -82,11 +82,14 @@ Z 318 deklarací s oporou pravidla se varianty vnějších případů dotknou 27
 | [Přiznání k dani z příjmů fyzických osob, přílohy č. 1 až 4, slevy a stránka Zálohy elektronického formuláře „Daň z příjmů fyzických osob - od roku 2024 včetně“ na portálu MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_DP7) | formulář | `dpfo` | 20 | 216 | 0 | [dpfdp7-prilohy.json](../examples/formulare/dpfdp7-prilohy.json) |
 | [Přiznání k dani z příjmů fyzických osob, elektronický formulář „Daň z příjmů fyzických osob - od roku 2024 včetně“ na portálu MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_DP7) | formulář | `dpfo` | 2 | 16 | 6 | [dpfdp7.json](../examples/formulare/dpfdp7.json) |
 | [Přiznání k dani z příjmů fyzických osob pro poplatníky mající pouze příjmy ze závislé činnosti ze zdrojů na území České republiky, elektronický formulář na portálu MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_ZC2) | formulář | `dpfo` | 2 | 22 | 0 | [dpfzc2.json](../examples/formulare/dpfzc2.json) |
+| [EPO, daň z příjmů právnických osob za rok 2026, II. oddíl](https://adisspr.mfcr.cz/pmd/epo/novy/DPP_D10) | formulář | `sro` | 2 | 12 | 0 | [dppd10.json](../examples/formulare/dppd10.json) |
+| [EPO, daň z příjmů právnických osob za rok 2025, II. oddíl](https://adisspr.mfcr.cz/pmd/epo/novy/DPP_DP9) | formulář | `sro` | 2 | 12 | 0 | [dppdp9.json](../examples/formulare/dppdp9.json) |
 | [ACCA, zkouška TX-CZE, prosinec 2025, zpráva zkoušejícího, příklad 2](https://www.accaglobal.com/content/dam/acca/global/PDF-students/acca/f6/examreports/tx_cze_examiner_report_d25.pdf#page=4) | zkouška | `dpfo` | 1 | 4 | 0 | [acca-tx-cze-2025-12.json](../examples/priklady/acca-tx-cze-2025-12.json) |
 | [ACCA, Taxation – Czech (TX-CZE), zpráva zkoušejícího za červen 2026](https://www.accaglobal.com/content/dam/acca/global/PDF-students/acca/f6/examreports/tx_cze_examiner_report_j26.pdf) | zkouška | `dpfo` | 1 | 1 | 0 | [acca-tx-cze-2026-06.json](../examples/priklady/acca-tx-cze-2026-06.json) |
 | [ČSSZ, přehled o příjmech a výdajích OSVČ za rok 2025: lhůty podání](https://www.cssz.gov.cz/web/cz/prehled-o-prijmech-a-vydajich) | úřední příklad | `terminy` | 3 | 3 | 0 | [cssz-prehled-lhuty-2025.json](../examples/priklady/cssz-prehled-lhuty-2025.json) |
 | [ČSSZ, rozhodné částky pro účast OSVČ na důchodovém pojištění při vedlejší činnosti v roce 2025](https://www.cssz.gov.cz/documents/20143/3201321/OSVC25%2BRozhodn%C3%A9%2B%C4%8D%C3%A1stky.pdf/7cc1a387-fad8-bec3-520e-8a4a788f61ac) | úřední příklad | `dpfo` | 36 | 108 | 0 | [cssz-rozhodne-castky-2025.json](../examples/priklady/cssz-rozhodne-castky-2025.json) |
 | [ČSSZ, údaje důchodového a nemocenského pojištění pro rok 2027 (zveřejněno 9. 12. 2026)](https://www.cssz.gov.cz/web/cz/uvod/-/asset_publisher/GQ48v1KeNe0J/content/id/3375422) | úřední příklad | `dpfo` | 8 | 20 | 0 | [cssz-udaje-2027.json](../examples/priklady/cssz-udaje-2027.json) |
+| [Ekonomikon, společnost s ručením omezeným v roce 2026, rozdělení zisku a zdanění](https://ekonomikon.cz/byznys/druhy-obch-spolecnosti/sro/#k8) | výuka | `sro` | 1 | 5 | 0 | [ekonomikon-sro-2026.json](../examples/priklady/ekonomikon-sro-2026.json) |
 | [Finanční správa, daňový kalendář pro roky 2025 a 2026](https://financnisprava.gov.cz/cs/danovy-kalendar) | úřední příklad | `terminy` | 6 | 33 | 0 | [fs-danovy-kalendar.json](../examples/priklady/fs-danovy-kalendar.json) |
 | [Finanční správa, databáze dotazů veřejnosti k dani z příjmů fyzických osob](https://app.fs.gov.cz/dotazy-verejnosti/) | úřední příklad | `dpfo` | 6 | 7 | 0 | [fs-dotazy-verejnosti.json](../examples/priklady/fs-dotazy-verejnosti.json) |
 | [Generální finanční ředitelství, informace ke změnám v plátcovství DPH od 1. 1. 2025 (č. j. 11977/25/7100-30118-203500)](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/11977_25_Informace_ke_zmenam_v_platcovstv2025.pdf#page=3) | úřední příklad | `dph` | 4 | 4 | 0 | [fs-dph-platcovstvi-2025.json](../examples/priklady/fs-dph-platcovstvi-2025.json) |
@@ -99,6 +102,7 @@ Z 318 deklarací s oporou pravidla se varianty vnějších případů dotknou 27
 | [Komora daňových poradců ČR, kvalifikační zkoušky podzim 2025, příklad k dani z příjmů fyzických osob, klíč řešení](https://zkousky-archive.kdpcr.cz/cs/sdilej-aktivitu/1490edc-e722-4cdc-8834-44b70a7eb81) | zkouška | `dpfo` | 8 | 38 | 1 | [kdp-zkousky-2025-podzim.json](../examples/priklady/kdp-zkousky-2025-podzim.json) |
 | [Koordinační výbor GFŘ a KDP, zápis z 29. 4. 2026, příspěvek 625/30.04.25 k osvobození příjmů z úplatného převodu kryptoaktiv](https://financnisprava.gov.cz/assets/cs/prilohy/d-prispevky-kv-kdp/Zapis_KV_KDP_04_26.pdf#page=40) | úřední příklad | `dpfo` | 2 | 2 | 0 | [kv-kdp-2026-04-kryptoaktiva.json](../examples/priklady/kv-kdp-2026-04-kryptoaktiva.json) |
 | [Portál POHODA, povinné odvody SP a ZP podnikatele FO v příkladech, tabulky 1 až 3](https://portal.pohoda.cz/pro-podnikatele/jak-zacit-podnikat/povinne-odvody-sp-a-zp-podnikatele-fo-v-prikladech/) | výuka | `dpfo` | 6 | 36 | 0 | [pohoda-osvc-2025.json](../examples/priklady/pohoda-osvc-2025.json) |
+| [Portál POHODA, srážková daň z podílu na zisku pro fyzické osoby, příklad společníka A](https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dan-z-prijmu/srazkova-dan-z-podilu-na-zisku-pro-fyzicke-osoby/) | výuka | `sro` | 1 | 2 | 1 | [pohoda-srazka-podil.json](../examples/priklady/pohoda-srazka-podil.json) |
 | [Veterinární univerzita Brno, cvičení k sociálnímu a zdravotnímu pojištění 2026, řešený příklad OSVČ](https://cit.vfu.cz/ekonomika/cviceni/4%20SOCA%20ZDRA%202026%20_studenti%20s%20vysledky.pdf#page=41) | výuka | `dpfo` | 2 | 9 | 1 | [vetuni-pojistne-osvc-2025.json](../examples/priklady/vetuni-pojistne-osvc-2025.json) |
 | [Veterinární univerzita Brno, Ekonomika, cvičení 2: daň z příjmů, měsíční mzdy pro rok 2026 s výsledky](https://cit.vfu.cz/ekonomika/cviceni/2%20CVICENI%20DAN%20z%20PRIJMU%20_s%20vysledky.pdf) | výuka | `dpfo` | 14 | 49 | 8 | [vfu-mesicni-mzdy-2026.json](../examples/priklady/vfu-mesicni-mzdy-2026.json) |
 | [Veterinární univerzita Brno, Ekonomika, cvičení 3: roční zúčtování za rok 2025 s výsledky](https://cit.vfu.cz/ekonomika/cviceni/3%20CVICENI%20ROCNI%20ZUCTOVANI%20_s%20vysledky.pdf) | výuka | `dpfo` | 4 | 46 | 1 | [vfu-rocni-zuctovani-2025.json](../examples/priklady/vfu-rocni-zuctovani-2025.json) |
@@ -122,6 +126,17 @@ Nástroj změní každou číselnou konstantu s citací o nejmenší krok nahoru
 Dne 12. 12. 2026 zachytilo 172 případů obě změny u 49 ze 109 hodnot, jen jednu u 9 a žádnou u 51. Změnu sazby 15 % zachytí záznamy EPO i úřední příklady, změnu násobku rozhodné částky 39 případů ze záznamů ČSSZ. Hodnoty bez případu jsou seznamem toho, co má smysl doplnit.
 
 První dva případy přiznání zachycují dar nad 30% stropem při mzdě 300 142 Kč. Formulář strop nepočítá a řádek 46 přijme v celých Kč tak, jak ho poplatník zapíše. S 90 043 Kč vyjde daň stejně jako v modelu, s 90 042 Kč o 15 Kč vyšší ([otázka 9](otazky.md#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2)).
+
+## Přiznání s.r.o. a výplata podílu
+
+V [DPPDP9 za rok 2025](../examples/formulare/dppdp9.json) i [DPPD10 za rok 2026](../examples/formulare/dppd10.json) jsme 12. 12. 2026 zadali do řádku 10 pouze výsledek hospodaření. Ostatní řádky dopočítal formulář. Poslední dva sloupce tabulky pocházejí z příkazu `sro`.
+
+| Zisk v Kč | Ř. 270 | Ř. 290, 330 a 340 | Srážka | Čistá výplata |
+| ---: | ---: | ---: | ---: | ---: |
+| 999 999 | 999 000 | 209 790 | 118 531 | 671 678 |
+| 1 000 000 | 1 000 000 | 210 000 | 118 500 | 671 500 |
+
+Milionový vstup včetně čisté výplaty dokládá [příklad Ekonomikonu](../examples/priklady/ekonomikon-sro-2026.json). U [společníka A na portálu POHODA](../examples/priklady/pohoda-srazka-podil.json) se liší základ srážky o 70 haléřů. Srážka je shodně 5 209 Kč. Rozdíl mezi zaokrouhlením samotné daně a obou kroků kontroluje test s výplatou 6,99 Kč.
 
 ## Testovací data pro období 2025
 

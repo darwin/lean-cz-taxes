@@ -14,8 +14,16 @@ def dividendRate : Int := 15
 
 /-- § 23 odst. 2 pism. a) a § 21 odst. 1: bez uprav ucetniho zisku a bez odpoctu.
 -- MODEL: [company.profit] bezne ceske s.r.o. vede ucetnictvi v Kc, cely zisk po dani smi rozdelit jedinemu spolecnikovi. -/
+def corporateBase (profit : Int) : Int :=
+  pos profit / corporateRounding * corporateRounding
+
+/-- § 21 odst. 1: dan z upraveneho a zaokrouhleneho zakladu. -/
 def corporateTax (profit : Int) : Int :=
-  pos profit / corporateRounding * corporateRounding * corporateRate / 100
+  corporateBase profit * corporateRate / 100
+
+/-- § 36 odst. 2 pism. b) a odst. 3: zaklad jedne vyplaty podilu v s.r.o. v celych Kc dolu. -/
+-- MODEL: [company.interest] podil neni predstavovan cennym papirem, bez soubehu vice podilu.
+def dividendBase (amount : Rat) : Int := pos amount.floor
 
 /-- § 36 odst. 2 pism. b) a odst. 3: jedna vyplata v celych Kc, srazka zaokrouhlena dolu. -/
 def dividendWithholding (payout : Int) : Int := pos payout * dividendRate / 100
@@ -49,6 +57,7 @@ def Payroll.cost (w : Payroll) : Int := w.gross + w.companySocial + w.companyHea
 structure Payout where
   payroll : Payroll
   profitAfterWages : Int
+  corporateBase : Int
   corporateTax : Int
   dividend : Int
   withholding : Int
@@ -65,7 +74,7 @@ def payout (p : Dpfo.Params) (profit : Int) (w : Payroll) (person : Dpfo.Persona
   let dividend := remaining - company
   let withheld := dividendWithholding dividend
   let tax := (Dpfo.compute p { employment := w.gross, personal := person, withheld := w.withheldAdvances > 0 }).annualNet
-  ⟨w, remaining, company, dividend, withheld, tax, w.gross - w.employeeSocial - w.employeeHealth - tax + dividend - withheld⟩
+  ⟨w, remaining, corporateBase remaining, company, dividend, withheld, tax, w.gross - w.employeeSocial - w.employeeHealth - tax + dividend - withheld⟩
 
 /-- Nejvyssi shodna cela mesicni mzda, jejiz uplny naklad se vejde do rozpoctu. -/
 def affordableWage (p : Dpfo.Params) (months budget : Nat) : Nat :=
@@ -107,7 +116,7 @@ def bestWage (p : Dpfo.Params) (profit : Int) (months : Nat) (person : Dpfo.Pers
 /-- Pri stejne mzde kazdych dalsich 100 000 Kc rozdelitelneho zisku prinese 67 150 Kc cisteho. -/
 theorem distribution_period {profit : Int} (h : 0 ≤ profit) :
     netDistribution (profit + 100000) = netDistribution profit + 67150 := by
-  simp only [netDistribution, corporateTax, dividendWithholding, corporateRate, corporateRounding, dividendRate, pos]
+  simp only [netDistribution, corporateTax, corporateBase, dividendWithholding, corporateRate, corporateRounding, dividendRate, pos]
   omega
 
 /-- Pri zisku milion Kc a mzde 50 000 Kc po 12 mesicu plyne z ciste dividendy o 67 804 Kc vice. -/
@@ -115,6 +124,12 @@ theorem owner_salary_dividend_2026 :
     (payout Dpfo.p2026 1000000 {} {}).net =
       (payout Dpfo.p2026 1000000 (payroll Dpfo.p2026 12 50000) {}).net + 67804 := by decide +kernel
 
-attribute [law_rule] corporateRate corporateRounding dividendRate corporateTax dividendWithholding payroll
+/-- Prekroceni hranice tisicikoruny o korunu zvedne dan o 210 Kc. -/
+theorem corporate_boundary :
+    corporateBase 999999 = 999000 ∧ corporateTax 999999 = 209790 ∧ netDistribution 999999 = 671678 ∧
+    corporateBase 1000000 = 1000000 ∧ corporateTax 1000000 = 210000 ∧ netDistribution 1000000 = 671500 := by
+  decide +kernel
+
+attribute [law_rule] corporateBase dividendBase corporateRate corporateRounding dividendRate corporateTax dividendWithholding payroll
 
 end CzLaw.Zdp.Dppo

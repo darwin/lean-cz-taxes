@@ -1,6 +1,0 @@
-# [backlog_dppo_formular] Daň společnosti a srážka z podílu proti formuláři a příkladům
-
-- Srovnání mzdy a dividendy jednočlenné s.r.o. stojí na dani z příjmů právnických osob, srážce z podílu na zisku a pojistném zaměstnavatele. Žádnou z těchto částek neporovnává vnější případ. [Mzda a dividenda v hranicích modelu](../doc/hranice-modelu.md#mzda-a-dividenda-jednočlenné-sro)
-- Zaznamenat z elektronického přiznání právnických osob syntetické běhy: řádek 270 se základem zaokrouhleným na tisíce dolů, řádek 290 „Daň (ř. 270 x ř. 280) / 100“ a řádky 330 a 340. Pro rok 2025 slouží struktura DPPDP9, pro rok 2026 nová DPPD10 z 23. 9. 2026. Hraniční vstupy: základ 999 999 a 1 000 000 Kč. U srážky z podílu ověřit zaokrouhlení základu a daně na zveřejněném příkladu nebo na vyúčtování srážkové daně.
-- Pojistné zaměstnavatele a čistou mzdu společníka pokryjí položky `backlog_mesicni_mzdy_priklady` a `backlog_oecd_pojistne_a_pary`. Zde stačí propojit příkaz `sro` se záznamem: stejný zisk, řádky formuláře a výsledná čistá částka.
-- Zdroj položky je návrh Claude Fable 5.2 z 11. 12. 2026. Odhad pracnosti je malý. [Struktura DPPD10](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPPD10) · [Struktura DPPDP9](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPPDP9)
