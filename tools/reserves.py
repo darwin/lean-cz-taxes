@@ -11,9 +11,9 @@ from scan import Series, crossing, plain
 KINDS = {"strop": "strop", "mez": "mez", "prah": "práh"}
 
 
-def reserves(year, scenario, cash="auto"):
+def reserves(options, scenario, cash="auto"):
     """Hranice kazdeho poplatnika varianty. Zmenu za hranici dohleda po korune v prvnim poli, ktere velicinu meni."""
-    assessed = run_model({"rok": year, "varianty": [scenario]})["varianty"]
+    assessed = run_model(dict(options, varianty=[scenario]))["varianty"]
     result = []
     searched = {}
     for person in assessed:
@@ -22,7 +22,7 @@ def reserves(year, scenario, cash="auto"):
             row = dict(boundary)
             if len(assessed) == 1 and boundary["pole"]:
                 path = boundary["pole"][0]
-                series = searched.setdefault(path, Series(year, [scenario], path, cash))
+                series = searched.setdefault(path, Series(options, [scenario], path, cash))
                 found = crossing(series, 0, boundary)
                 if found:
                     before, after = found
@@ -69,16 +69,14 @@ def main():
     parser.add_argument("--tok", choices=("auto", "prijato", "zaplaceno", "beze-zmeny"), default="auto")
     parser.add_argument("--json", action="store_true", help="strojový výstup místo tabulky")
     args = parser.parse_args()
-    data = read_scenarios(args.soubor)
-    scenarios = data["varianty"]
+    options, scenarios = read_scenarios(args.soubor)
     if args.varianta is not None:
         if not 1 <= args.varianta <= len(scenarios):
             parser.error("--varianta označuje neexistující variantu")
         scenarios = [scenarios[args.varianta - 1]]
-    year = data.get("rok", 2026)
-    variants = [person for scenario in scenarios for person in reserves(year, scenario, args.tok)]
+    variants = [person for scenario in scenarios for person in reserves(options, scenario, args.tok)]
     if args.json:
-        print(money_json({"rok": year, "varianty": variants}))
+        print(money_json({"rok": options["rok"], "varianty": variants}))
     else:
         print(table(variants), end="")
 

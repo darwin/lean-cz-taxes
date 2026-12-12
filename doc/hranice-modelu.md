@@ -176,7 +176,7 @@ Jak údaje zadat: [Rok bez vyhlášených parametrů](vstup.md#rok-bez-vyhláše
 - Odhad je výpočet podle pravidel zavedeného období s jinou průměrnou a minimální mzdou. Částky uvedené přímo v zákoně (slevy, limity, stropy paušálních výdajů) zůstávají v nominální výši a změny zákonů přijaté pro odhadovaný rok model nezná.
 - Předpoklad není právní pravidlo. Jeho hodnoty nenesou citaci a věty dokázané pro vyhlášená období se na odhad nevztahují. V dokladu ho označují výklady `estimate.assumption`, `estimate.growth`, `estimate.agreement` a `estimate.scope`.
 - Přechodné ustanovení vázané na kalendářní rok se v odhadu nepoužije: odhad podle období 2026 počítá minimální zálohy na důchodové pojistné po celý rok podle znění účinného od července 2026. Pravidla, kterými se období liší od následujícího roku trvale, odhad přebírá.
-- Odhad přijímá jen roční výpočet a víceletý výpočet. Příkazy `sro`, `dph`, `terminy` a `pausalni-zaloha` a nástroje, které rok volají samy, počítají jen vyhlášená období.
+- Odhad přijímá roční výpočet, víceletý výpočet a zpětná zkouška odhadu. Zpráva, rezervy, citlivost, hledání cíle, profil příjmů a kalendář odhad parametrů odmítnou i pro rok, který už má vyhlášené hodnoty. Příkazy `sro`, `dph`, `terminy` a `pausalni-zaloha` a nástroje, které rok volají samy, počítají jen vyhlášená období.
 - Růst je nezáporný, nejvýše 100 % ročně a nejvýše deset let od roku pravidel. Zpětná zkouška posuzuje změněná ustanovení po variantách podle citací pravidel, která varianta použila, ne po jednotlivých řádcích.
 
 ## Identifikátory výkladů v dokladu

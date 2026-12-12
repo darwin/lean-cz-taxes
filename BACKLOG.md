@@ -16,7 +16,6 @@ V oddílu **Připraveno** jsou úkoly seřazené od nejvyšší priority. U kaž
 1. [Měsíce výkonu pro důchodové zálohy při přenosu přehledu](backlog/backlog_mesice_vykonu_mezi_roky.md)
 1. [Přenos záloh na daň při vstupu do paušálního režimu](backlog/backlog_zalohy_pri_vstupu_do_pausalu.md)
 1. [Konečná srážka z DPP v odvodech a čistém toku](backlog/backlog_srazka_dpp_v_toku.md)
-1. [Záměna parametrů odhadu za vyhlášené hodnoty ve zprávě](backlog/backlog_odhad_v_odvozenych_vypoctech.md)
 1. [Tříkorunový interval při souběhu hranic paušálního pásma](backlog/backlog_kratky_interval_mezi_pasmy.md)
 1. [Neúplná čísla v citacích zákonných konstant](backlog/backlog_cislo_na_hranici_citace.md)
 1. [Vliv kroku hledání mzdy na volbu mezi OSVČ a s.r.o.](backlog/backlog_krok_mzdy_a_volba_formy.md)

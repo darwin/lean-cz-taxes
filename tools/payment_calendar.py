@@ -109,11 +109,11 @@ def main():
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
     try:
-        data = read_scenarios(args.soubor)
-        if not 1 <= args.varianta <= len(data["varianty"]):
+        options, variants = read_scenarios(args.soubor)
+        if not 1 <= args.varianta <= len(variants):
             raise ValueError("--varianta je mimo rozsah")
-        variant = data["varianty"][args.varianta - 1]
-        outcome = run_model(dict(data, varianty=[variant]))
+        variant = variants[args.varianta - 1]
+        outcome = run_model(dict(options, varianty=[variant]))
         year, assessed = outcome["rok"], outcome["varianty"][0]
         result = calendar(year, variant, assessed, args.lhuta,
                           {"podaniPrehleduDuchodove": args.podani_prehledu_duchodove,

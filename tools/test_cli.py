@@ -306,6 +306,23 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(res.returncode, 0, res.stderr)
         return res.stdout
 
+    def test_derived_tools_reject_estimated_parameters(self):
+        """Zpetny odhad ve vyhlasenem roce se nesmi zmenit na vyhlasene parametry."""
+        for year in (2026, 2028):
+            data = {"rok": year, "odhad": {"pravidlaRoku": 2025, "prumernaMzda": 50000, "minimalniMzda": 30000},
+                    "varianty": [{"zamestnani": 100000, "osobni": {"deti": [False]}}]}
+            self.input.write_text(json.dumps(data))
+            result = json.loads(subprocess.check_output([DPFO, "--data", self.input]))
+            limits = {r["id"]: r["mez"] for r in result["varianty"][0]["hranice"]}
+            self.assertEqual((limits["prijemProBonus"], limits["vyssiSazba"]), (180000, 1800000))
+            scan = ("--pole", "zamestnani", "--do", "200000")
+            for tool, args in (("report", ()), ("reserves", ()), ("payment_calendar", ()),
+                               ("sensitivity", scan[:2]), ("goal_seek", (*scan, "--cil", "100")),
+                               ("income_profile", scan)):
+                with self.subTest(tool=tool, year=year):
+                    self.assert_error(invoke(sys.executable, ROOT / "tools" / (tool + ".py"), self.input, *args),
+                                      1, "nepodporuje odhad parametrů roku")
+
     def test_reserves_to_statutory_boundaries(self):
         def reserves(path, variant):
             rows = json.loads(self.tool("reserves.py", path, "--varianta", str(variant), "--json"))["varianty"][0]["hranice"]

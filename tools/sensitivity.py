@@ -42,8 +42,8 @@ def set_value(obj, path, value):
     parent[key] = value
 
 
-def amounts(year, scenario):
-    return run_model({"rok": year, "varianty": [scenario]})["varianty"]
+def amounts(options, scenario):
+    return run_model(dict(options, varianty=[scenario]))["varianty"]
 
 
 def changes(a, b):
@@ -73,8 +73,8 @@ def cash_change(path, key, change, cash):
     return {"prijato": change, "zaplaceno": -change, "beze-zmeny": 0}[cash]
 
 
-def compare_variant(year, scenario, args):
-    base = amounts(year, scenario)
+def compare_variant(options, scenario, args):
+    base = amounts(options, scenario)
     first = base[0]
     limits = first["meze"]
     result = {"nazev": first["nazev"], "vychozi": first["castky"], "zmeny": [], "hranice": []}
@@ -96,10 +96,10 @@ def compare_variant(year, scenario, args):
             changed = deepcopy(scenario)
             if isinstance(current, str):
                 set_value(changed, path, value)
-                return amounts(year, changed)
+                return amounts(options, changed)
             new = number(value)
             set_amount(changed, path, new)
-            assessed = amounts(year, changed)
+            assessed = amounts(options, changed)
             owner = 1 if path.startswith("spoluprace.manzel.") else 0
             balances = assessed[owner]["castky"]
             if balances["tokPoOdvodech"] is not None:
@@ -118,7 +118,7 @@ def compare_variant(year, scenario, args):
                 end = date.fromisoformat(limits["osvobozeniNemovitosti"][int(match[2])])
                 start = end - timedelta(days=1)
                 rule, law = "PropertySale.exempt", "§ 4 odst. 1 písm. a) a b)"
-            if start.year == end.year == year:
+            if start.year == end.year == options["rok"]:
                 candidates.append((start.isoformat(), end.isoformat(), DPFO + rule, law))
         else:
             cur = number(current)
@@ -173,7 +173,7 @@ def compare_variant(year, scenario, args):
         altered = deepcopy(scenario)
         set_value(altered, path, not parent[key])
         result["zmeny"].append({"podminka": path, "z": parent[key], "na": not parent[key],
-                                 "vysledky": changes(base, amounts(year, altered))})
+                                 "vysledky": changes(base, amounts(options, altered))})
     for source, target in args.presun:
         if source == target:
             raise ValueError("Zdroj a cíl přesunu musí být různé")
@@ -188,7 +188,7 @@ def compare_variant(year, scenario, args):
         existing = parent.get(key, 0) if isinstance(parent, dict) else parent[key]
         set_amount(altered, target, number(existing) + moved)
         result["zmeny"].append({"presun": [source, target], "castka": str(moved),
-                                 "vysledky": changes(base, amounts(year, altered))})
+                                 "vysledky": changes(base, amounts(options, altered))})
     return result
 
 
@@ -205,14 +205,12 @@ def main():
     args = parser.parse_args()
     if not args.krok.is_finite() or args.krok <= 0:
         parser.error("--krok musí být kladná částka")
-    data = read_scenarios(args.soubor)
-    variants = data["varianty"]
+    options, variants = read_scenarios(args.soubor)
     if args.varianta is not None:
         if not 1 <= args.varianta <= len(variants):
             parser.error("--varianta označuje neexistující variantu")
         variants = [variants[args.varianta-1]]
-    year = data.get("rok", 2026)
-    print(money_json({"rok": year, "varianty": [compare_variant(year, v, args) for v in variants]}))
+    print(money_json({"rok": options["rok"], "varianty": [compare_variant(options, v, args) for v in variants]}))
 
 
 if __name__ == "__main__":

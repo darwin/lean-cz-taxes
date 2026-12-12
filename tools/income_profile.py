@@ -10,9 +10,9 @@ from model_cli import money_json, read_scenarios, run_model
 from scan import TOLERANCE, Series, breakpoints, jumps, metric, plain, reached, segments
 
 
-def profile(year, scenarios, path, lo, hi, step=1000, cash="auto", tolerance=TOLERANCE):
-    series = Series(year, scenarios, path, cash)
-    assessed = run_model({"rok": year, "varianty": scenarios})["varianty"]
+def profile(options, scenarios, path, lo, hi, step=1000, cash="auto", tolerance=TOLERANCE):
+    series = Series(options, scenarios, path, cash)
+    assessed = run_model(dict(options, varianty=scenarios))["varianty"]
     if len(assessed) != len(scenarios):
         raise ValueError("Průchod nepodporuje varianty, které se rozpadají na více poplatníků")
     variants = []
@@ -54,7 +54,7 @@ def profile(year, scenarios, path, lo, hi, step=1000, cash="auto", tolerance=TOL
                 if last < hi:
                     intersections.append({"pred": last, "od": last + 1, "drazsi": assessed[j]["nazev"], "levnejsi": assessed[i]["nazev"],
                                           "shoda": series.at(last + 1)[i]["odvody"] == series.at(last + 1)[j]["odvody"]})
-    return {"rok": year, "pole": path, "od": lo, "do": hi, "tolerance": tolerance, "varianty": variants,
+    return {"rok": options["rok"], "pole": path, "od": lo, "do": hi, "tolerance": tolerance, "varianty": variants,
             "pruseciky": sorted(intersections, key=lambda item: item["od"])}
 
 
@@ -71,13 +71,12 @@ def main():
     args = parser.parse_args()
     if not 0 <= args.od < args.do or args.krok < 1:
         parser.error("rozsah musí být neprázdný a krok kladný")
-    data = read_scenarios(args.soubor)
-    scenarios = data["varianty"]
+    options, scenarios = read_scenarios(args.soubor)
     if args.varianta:
         if not all(1 <= index <= len(scenarios) for index in args.varianta):
             parser.error("--varianta označuje neexistující variantu")
         scenarios = [scenarios[index - 1] for index in args.varianta]
-    result = profile(data.get("rok", 2026), scenarios, args.pole, args.od, args.do, args.krok, args.tok)
+    result = profile(options, scenarios, args.pole, args.od, args.do, args.krok, args.tok)
     if args.csv:
         columns = ["varianta", "od", "do", "odvodyOd", "odvodyDo", "tokOd", "tokDo", "skok", "sazba"]
         writer = csv.DictWriter(sys.stdout, columns, lineterminator="\n")

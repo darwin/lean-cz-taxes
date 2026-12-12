@@ -105,11 +105,10 @@ def html(year, parts):
 
 def build(source):
     """Doklad, hranice se zmenou za nimi a oddily zpravy pro zadany soubor variant."""
-    expanded = read_scenarios(source)
-    year = expanded.get("rok", 2026)
+    options, scenarios = read_scenarios(source)
     # Doklad se pocita z puvodniho zapisu, aby znal zaklad odvozenych variant.
     receipt = run_model(json.loads(source.read_text(encoding="utf-8-sig"), parse_float=Decimal), "--json")
-    limits = [person for scenario in expanded["varianty"] for person in reserves(year, scenario)]
+    limits = [person for scenario in scenarios for person in reserves(options, scenario)]
     return receipt, limits, sections(receipt, limits)
 
 

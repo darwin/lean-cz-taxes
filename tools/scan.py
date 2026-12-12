@@ -25,8 +25,8 @@ EXACT_LIMIT = 20000
 class Series:
     """Castky vsech variant v zavislosti na jednom poli. Vysledky si pamatuje a model vola po davkach."""
 
-    def __init__(self, year, scenarios, path, cash="auto"):
-        self.year, self.scenarios, self.path, self.cash = year, scenarios, path, cash
+    def __init__(self, options, scenarios, path, cash="auto"):
+        self.options, self.scenarios, self.path, self.cash = options, scenarios, path, cash
         self.start = []
         for scenario in scenarios:
             parent, key = field(scenario, path, create=True)
@@ -48,7 +48,7 @@ class Series:
         for i in range(0, len(missing), BATCH):
             chunk = missing[i:i + BATCH]
             variants = [self.changed(s, start, x) for x in chunk for s, start in zip(self.scenarios, self.start)]
-            assessed = run_model({"rok": self.year, "varianty": variants})["varianty"]
+            assessed = run_model(dict(self.options, varianty=variants))["varianty"]
             if len(assessed) != len(variants):
                 raise ValueError("Průchod nepodporuje varianty, které se rozpadají na více poplatníků")
             if self.names is None:

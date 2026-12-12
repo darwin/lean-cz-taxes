@@ -18,7 +18,7 @@ def scenarios(receipts):
 
 def boundary(year):
     cert = json.loads(subprocess.check_output([DPFO, "hranice-zivnost", str(year)], text=True))
-    series = Series(year, scenarios(0), "osvc.zivnost")
+    series = Series({"rok": year}, scenarios(0), "osvc.zivnost")
     saving = metric(series, 0, "odvody", 1)
 
     def point(r):

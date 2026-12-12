@@ -10,9 +10,9 @@ from model_cli import money_json, read_scenarios
 from scan import AMOUNTS, Series, metric, plain, reached
 
 
-def seek(year, scenarios, path, amount, target, lo, hi, variant=0, against=None, at_most=False, step=1000, cash="auto"):
+def seek(options, scenarios, path, amount, target, lo, hi, variant=0, against=None, at_most=False, step=1000, cash="auto"):
     """Souvisle intervaly hodnot pole, na kterych castka cile dosahne, s hodnotami na obou stranach hranic."""
-    series = Series(year, scenarios, path, cash)
+    series = Series(options, scenarios, path, cash)
     value = metric(series, variant, amount, against)
     intervals = reached(series, value, target, lo, hi, step, at_most)
 
@@ -28,7 +28,7 @@ def seek(year, scenarios, path, amount, target, lo, hi, variant=0, against=None,
             item["za"] = point(last + 1)
         found.append(item)
     series.load([lo, hi])
-    return {"rok": year, "varianta": series.names[variant], "pole": path, "castka": amount,
+    return {"rok": options["rok"], "varianta": series.names[variant], "pole": path, "castka": amount,
             "proti": None if against is None else series.names[against],
             "cil": target, "podminka": "nejvyse" if at_most else "alespon", "rozsah": [point(lo), point(hi)],
             "intervaly": found}
@@ -50,12 +50,11 @@ def main():
     args = parser.parse_args()
     if not 0 <= args.od < args.do or args.krok < 1:
         parser.error("rozsah musí být neprázdný a krok kladný")
-    data = read_scenarios(args.soubor)
-    scenarios = data["varianty"]
+    options, scenarios = read_scenarios(args.soubor)
     for index in (args.varianta, args.proti):
         if index is not None and not 1 <= index <= len(scenarios):
             parser.error("pořadí označuje neexistující variantu")
-    result = seek(data.get("rok", 2026), scenarios, args.pole, args.castka, plain(args.cil), args.od, args.do,
+    result = seek(options, scenarios, args.pole, args.castka, plain(args.cil), args.od, args.do,
                   args.varianta - 1, None if args.proti is None else args.proti - 1, args.nejvyse, args.krok, args.tok)
     print(money_json(result))
 

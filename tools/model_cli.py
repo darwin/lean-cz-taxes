@@ -31,10 +31,14 @@ def run_model(data, command="--data", parse_float=None):
 
 
 def read_scenarios(path):
-    """Vrati vstup s variantami rozbalenymi ze zakladu, aby sly menit po jednotlivych polich."""
+    """Volby pro kazdy dalsi vypocet a varianty rozbalene ze zakladu pro zmeny jednotlivych poli."""
     data = json.loads(path.read_text(encoding="utf-8-sig"), parse_float=Decimal)
-    expanded = run_model(data, parse_float=Decimal)["vstup"]["varianty"]
-    return dict(data, varianty=expanded)
+    if isinstance(data, dict) and "odhad" in data:
+        raise ValueError("tento nástroj nepodporuje odhad parametrů roku, použijte roční nebo víceletý výpočet")
+    expanded = run_model(data, parse_float=Decimal)["vstup"]
+    options = {k: v for k, v in data.items() if k not in ("varianty", "popis")}
+    options["rok"] = expanded["rok"]
+    return options, expanded["varianty"]
 
 
 def differences(before, after):
