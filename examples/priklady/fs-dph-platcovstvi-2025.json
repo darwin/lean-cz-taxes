@@ -6,7 +6,7 @@
   },
   "prikaz": "dph",
   "radky": {
-    "platce": {"nazev": "Den, od kterého je osoba plátcem", "model": "Platcovstvi DPH"}
+    "platce": {"nazev": "Den, od kterého je osoba plátcem", "model": "Plátcovství DPH"}
   },
   "priklady": [
     {

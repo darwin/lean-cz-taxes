@@ -29,15 +29,15 @@ theorem split_conserves (o p : SelfEmployed) (share : Rat) :
 /-- § 13 odst. 1 az 4: jediny spolupracujici manzel, shodny podil na prijmech a vydajich. -/
 def cooperate (owner partner : Taxpayer) (share : Rat) (months : Nat) (deceased flat : Bool) :
     Except String (SelfEmployed × SelfEmployed) := do
-  if deceased then throw "§ 13/4: zemrely poplatnik"
-  if flat then throw "§ 13/4: dan rovna pausalni dani"
-  if spouseCredit owner.personal > 0 then throw "§ 13/4: uplatnena sleva na manzela"
-  if months < 1 || months > 12 then throw "pocet zapocatych mesicu musi byt 1 az 12"
-  if share < 0 || share > (spouseSharePercent : Rat) then throw "§ 13/3: podil mimo rozmezi 0 az 50 %"
+  if deceased then throw "§ 13/4: zemřelý poplatník"
+  if flat then throw "§ 13/4: daň rovná paušální dani"
+  if spouseCredit owner.personal > 0 then throw "§ 13/4: uplatněna sleva na manžela"
+  if months < 1 || months > 12 then throw "počet započatých měsíců musí být 1 až 12"
+  if share < 0 || share > (spouseSharePercent : Rat) then throw "§ 13/3: podíl mimo rozmezí 0 až 50 %"
   let i := percent share owner.selfEmployed.income
   let e := percent share owner.selfEmployed.expenses
-  if i - e > (spouseShareAnnualLimit : Rat) then throw "§ 13/3: prekrocen rocni limit"
-  if i - e > (spouseShareMonthlyLimit : Rat) * (months : Int) then throw "§ 13/3: prekrocen limit za mesice"
+  if i - e > (spouseShareAnnualLimit : Rat) then throw "§ 13/3: překročen roční limit"
+  if i - e > (spouseShareMonthlyLimit : Rat) * (months : Int) then throw "§ 13/3: překročen limit za měsíce"
   return splitActivity owner.selfEmployed partner.selfEmployed share
 
 attribute [law_rule] spouseSharePercent spouseShareAnnualLimit spouseShareMonthlyLimit splitActivity cooperate

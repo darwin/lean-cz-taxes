@@ -93,8 +93,8 @@ class RecordTests(unittest.TestCase):
         output = {"priznani": {"den": "2027-05-03"}, "zalohy": [{"den": "2027-02-08"}, {"den": "2027-03-08"}]}
         self.assertEqual(path_value(output, "priznani.den"), "2027-05-03")
         self.assertEqual(path_value(output, "zalohy[1].den"), "2027-03-08")
-        self.assertEqual(text_values("Obrat za rok 2025: 2 000 001 Kc\nPlatcovstvi DPH: nevznika\ncelkem: 8 716"),
-                         {"Obrat za rok 2025": 2000001, "Platcovstvi DPH": "nevznika", "celkem": 8716})
+        self.assertEqual(text_values("Obrat za rok 2025: 2 000 001 Kč\nPlátcovství DPH: nevzniká\ncelkem: 8 716"),
+                         {"Obrat za rok 2025": 2000001, "Plátcovství DPH": "nevzniká", "celkem": 8716})
         self.assertEqual(family("mzda 11: cista mzda"), "mzda N: cista mzda")
         self.assertEqual(family("DPP 2/12: srazka"), "DPP N/N: srazka")
         self.assertEqual(family("zdravotni: zaloha 7"), "zdravotni: zaloha N")

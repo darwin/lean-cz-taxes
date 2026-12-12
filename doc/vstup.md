@@ -2,7 +2,8 @@
 
 Nejjednodušší cestou k JSON je [scénář v Markdownu](scenare.md).
 Příkaz `./cz-tax compile examples/scenare/osvc.md` ukáže jeho překlad.
-Hotový JSON spustíte příkazem `lake exe dpfo examples/varianty.json`.
+Hotový JSON spustíte příkazem `lake exe dpfo examples/varianty.json`. Přehled příkazů a voleb
+zobrazíte pomocí `lake exe dpfo --help`.
 [Vstup jedenácti variant](../examples/varianty.json) · [Celá tabulka](../examples/varianty.txt)
 
 Soubor se skutečnými částkami držte mimo repozitář. Názvy polí jsou stejné v obou zápisech.

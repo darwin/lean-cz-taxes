@@ -19,9 +19,9 @@ Poplatnik jiz splnil podminky vstupu do zvoleneho pasma. -/
 def monthlyByYear (y : WageYear) (b : Band) (registration : Option Int := none) : Except String AdvanceParts := do
   let mut tax := taxAdvance b
   if let some previous := registration then
-    if y != .y2027 then throw "prirazka je dostupna od roku 2027"
-    if b != .first then throw "prirazka vyzaduje prvni pasmo"
-    if previous < 0 || previous > surchargeIncomeLimit then throw "prijmy predchoziho roku mimo rozsah § 2b"
+    if y != .y2027 then throw "přirážka je dostupná od roku 2027"
+    if b != .first then throw "přirážka vyžaduje první pásmo"
+    if previous < 0 || previous > surchargeIncomeLimit then throw "příjmy předchozího roku mimo rozsah § 2b"
     tax := tax + surchargeAmount
   let wage := y.averageWage
   let pension := match b with

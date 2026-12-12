@@ -1,7 +1,7 @@
-Dan z prijmu fyzickych osob za rok 2026 (zakon c. 586/1992 Sb., zneni od 1. 8. 2026), korekce: formulare
-Zdravotni pojistne OSVC za rok 2026 (zakon c. 592/1992 Sb., zneni od 1. 11. 2026)
-Duchodove pojistne OSVC za rok 2026 (zakony c. 589/1992 Sb. a c. 155/1995 Sb., zneni od 1. 11. 2026)
-Pausalni rezim za rok 2026 (§ 2a, § 7a a § 38lk zakona c. 586/1992 Sb., pojistne podle zakonu c. 589/1992 Sb. a c. 592/1992 Sb.)
+Daň z příjmů fyzických osob za rok 2026 (zákon č. 586/1992 Sb., znění od 1. 8. 2026), korekce: formulare
+Zdravotní pojistné OSVČ za rok 2026 (zákon č. 592/1992 Sb., znění od 1. 11. 2026)
+Důchodové pojistné OSVČ za rok 2026 (zákony č. 589/1992 Sb. a č. 155/1995 Sb., znění od 1. 11. 2026)
+Paušální režim za rok 2026 (§ 2a, § 7a a § 38lk zákona č. 586/1992 Sb., pojistné podle zákonů č. 589/1992 Sb. a č. 592/1992 Sb.)
 
 Varianta                                        |         1. OSVC pausal |       2. OSVC skutecne | 3. OSVC pausalni dan |       4. OSVC vedlejsi | 5. vedlejsi 117 520 | 6. vedlejsi 117 521 |       7. CP 100 000 |      8. CP 100 001 |    9. 2 deti 134399 |   10. 2 deti 134400 |     11. uroky 50 001
 dilci zaklad § 6                                |                      0 |                      0 |                    - |                      0 |             600 000 |             600 000 |             600 000 |            600 000 |             134 399 |             134 400 |                    0

@@ -133,11 +133,11 @@ class CommandLineTests(unittest.TestCase):
         res = invoke(sys.executable, ROOT / "tools/sensitivity.py", self.input, "--varianta", "2", "--pole", "osvc.zivnost")
         self.assertEqual(res.returncode, 0, res.stderr)
         for variants, message in (
-                ([{"zaklad": "chybi"}], "$.varianty[0].zaklad: drivejsi varianta chybi neexistuje"),
-                ([{"zaklad": "pozdejsi"}, {"nazev": "pozdejsi"}], "$.varianty[0].zaklad: drivejsi varianta pozdejsi neexistuje"),
-                ([{"nazev": "a"}, {"zaklad": 1}], "$.varianty[1].zaklad musi byt nazev drivejsi varianty"),
-                ([{"nazev": "a"}, {"nazev": "a"}, {"zaklad": "a"}], "$.varianty[2].zaklad: nazev a ma vice drivejsich variant"),
-                ([{"nazev": "a"}, {"zaklad": "a", "osvc": {"neznamy": 1}}], "$.varianty[1].osvc.neznamy: neznamy klic")):
+                ([{"zaklad": "chybi"}], "$.varianty[0].zaklad: dřívější varianta chybi neexistuje"),
+                ([{"zaklad": "pozdejsi"}, {"nazev": "pozdejsi"}], "$.varianty[0].zaklad: dřívější varianta pozdejsi neexistuje"),
+                ([{"nazev": "a"}, {"zaklad": 1}], "$.varianty[1].zaklad musí být název dřívější varianty"),
+                ([{"nazev": "a"}, {"nazev": "a"}, {"zaklad": "a"}], "$.varianty[2].zaklad: název a má více dřívějších variant"),
+                ([{"nazev": "a"}, {"zaklad": "a", "osvc": {"neznamy": 1}}], "$.varianty[1].osvc.neznamy: neznámý klíč")):
             self.assert_error(self.calculate({"varianty": variants}), 1, message)
 
     def test_receipt_examples_and_evidence(self):
@@ -280,8 +280,8 @@ class CommandLineTests(unittest.TestCase):
         self.assertGreaterEqual(exact["cistaCastka"], coarse)
         self.assertLess(exact["cistaCastka"] - coarse, 250)
         self.assertEqual(company(zisk=500000, mesicniMzda=exact["mesicniMzda"])["mzdaAZbylaDividenda"]["net"], exact["cistaCastka"])
-        for fields, message in ((dict(zisk=40000000, hledatMzdu=True), "pruchod by presahl 500 000 mezd"),
-                                (dict(zisk=1000000, hledatMzdu=True, krokMzdy=0), "$.krokMzdy musi byt kladny")):
+        for fields, message in ((dict(zisk=40000000, hledatMzdu=True), "průchod by přesáhl 500 000 mezd"),
+                                (dict(zisk=1000000, hledatMzdu=True, krokMzdy=0), "$.krokMzdy musí být kladný")):
             self.input.write_text(json.dumps(fields))
             self.assert_error(invoke(DPFO, "sro", self.input), 1, message)
         rows = self.table({"samostatnyZaklad": {"zahranicniDividendy": 100099}},
@@ -405,7 +405,7 @@ class CommandLineTests(unittest.TestCase):
         self.input.write_text(json.dumps(data), encoding="utf-8")
         for tool in ("report", "reserves"):
             self.assert_error(invoke(sys.executable, ROOT / f"tools/{tool}.py", self.input), 1,
-                              "duchodovyUrcenyZaklad vyzaduje ucast")
+                              "duchodovyUrcenyZaklad vyžaduje účast")
 
     def test_goal_seek(self):
         trade = {"osvc": {"zivnost": 0, "vydaje": "pausal"}, "tok": {"prijato": 0, "zaplaceno": 0},
@@ -609,7 +609,7 @@ class CommandLineTests(unittest.TestCase):
         both = plan(rok=2026, denProdeje="2026-12-15", trzba=380000, varianta=wage, nakupy=[lot("A", "2025-06-01", 50000, 80000), old])
         self.assertEqual((both["vyber"]["dan"], both["presKonecRoku"]["letos"], both["presKonecRoku"]["dan"]), (34500, ["stary"], 30000))
         late = plan(rok=2027, denProdeje="2027-12-15", trzba=80000, varianta=wage, nakupy=[lot("A", "2026-06-01", 50000, 80000)])
-        self.assertIn("nepodporovane obdobi 2028", late["presKonecRoku"]["chyba"])
+        self.assertIn("nepodporované období 2028", late["presKonecRoku"]["chyba"])
         # V den vyroci jeste osvobozeni neplati, den po nem ano.
         for day, met, tax in (("2026-06-10", False, 30000), ("2026-06-11", True, 0)):
             row, = plan(rok=2026, denProdeje=day, varianta=wage, nakupy=[lot("L", "2023-06-10", 100000, 300000)])["nakupy"]
@@ -903,9 +903,9 @@ class CommandLineTests(unittest.TestCase):
         direct = json.loads(dates({"rok": 2026, "lhutaPriznani": 6}).stdout)
         self.assertEqual((direct["priznani"]["den"], direct["prehledDuchodove"]["den"], direct["zalohyDane"][0]["den"]),
                          ("2027-07-01", "2027-08-02", "2028-03-15"))
-        self.assert_error(dates({"rok": 2026, "lhutaPriznani": 5}), 1, "lhutaPriznani musi byt 3, 4 nebo 6 mesicu")
-        self.assert_error(dates({"rok": 2031}), 1, "nepodporovane obdobi 2031 pro lhuty")
-        self.assert_error(dates({"rok": 2026, "podaniPrehleduDuchodove": "2027-06-30"}), 1, "nejpozdeji v posledni den lhuty")
+        self.assert_error(dates({"rok": 2026, "lhutaPriznani": 5}), 1, "lhutaPriznani musí být 3, 4 nebo 6 měsíců")
+        self.assert_error(dates({"rok": 2031}), 1, "nepodporované období 2031 pro lhůty")
+        self.assert_error(dates({"rok": 2026, "podaniPrehleduDuchodove": "2027-06-30"}), 1, "nejpozději v poslední den lhůty")
 
     def test_flat_regime_income_and_coverage(self):
         trade = {"zivnost": 1500000}
@@ -1006,8 +1006,8 @@ class CommandLineTests(unittest.TestCase):
         # Minimalni vymerovaci zaklady i hranice sazby rostou s prumernou mzdou.
         self.assertGreater(grown["varianty"][0]["castky"]["zdravotni"], enacted["varianty"][0]["castky"]["zdravotni"])
         table = model({"rok": 2028, "odhad": {"pravidlaRoku": 2026, "prumernaMzda": 54000, "minimalniMzda": 27000}, "varianty": [trade]}, None).stdout
-        self.assertIn("ODHAD: rok 2028 nema vyhlasene parametry. Predpoklad: prumerna mzda 54000 Kc, minimalni mzda 27000 Kc", table)
-        self.assertIn("Dan z prijmu fyzickych osob odhad roku 2028 podle pravidel obdobi 2026", table)
+        self.assertIn("ODHAD: rok 2028 nemá vyhlášené parametry. Předpoklad: průměrná mzda 54000 Kč, minimální mzda 27000 Kč", table)
+        self.assertIn("Daň z příjmů fyzických osob odhad roku 2028 podle pravidel období 2026", table)
         # Doklad cituje pravidla obdobi, ne vyhlasene hodnoty, ktere predpoklad nahradil.
         receipt = json.loads(model({"rok": 2026, "odhad": {"pravidlaRoku": 2025, "prumernaMzda": 48967, "minimalniMzda": 22400},
                                     "varianty": [trade]}, "--json").stdout)
@@ -1020,16 +1020,16 @@ class CommandLineTests(unittest.TestCase):
         self.assertFalse([t for t in texts if "20 800" in t or "43 682" in t])
         self.assertTrue(all(c["zneni"].split("_")[1] < "2026" for c in receipt["pravidla"]["CzLaw.Zdp.Dpfo.rateThreshold"]))
         bad = lambda estimate, year=2028: model({"rok": year, "odhad": estimate, "varianty": [trade]})
-        self.assert_error(model({"rok": 2028, "varianty": [trade]}), 1, "nepodporovane obdobi 2028 pro rocni DPFO")
+        self.assert_error(model({"rok": 2028, "varianty": [trade]}), 1, "nepodporované období 2028 pro roční DPFO")
         self.assert_error(bad({"prumernaMzda": 54000, "rustPrumerneMzdy": 5, "minimalniMzda": 27000}), 1,
-                          "$.odhad vyzaduje prave jedno z poli prumernaMzda a rustPrumerneMzdy")
-        self.assert_error(bad({"prumernaMzda": 54000}), 1, "$.odhad vyzaduje prave jedno z poli minimalniMzda a rustMinimalniMzdy")
+                          "$.odhad vyžaduje právě jedno z polí prumernaMzda a rustPrumerneMzdy")
+        self.assert_error(bad({"prumernaMzda": 54000}), 1, "$.odhad vyžaduje právě jedno z polí minimalniMzda a rustMinimalniMzdy")
         self.assert_error(bad({"pravidlaRoku": 2026, "prumernaMzda": 54000, "minimalniMzda": 27000}, 2026), 1,
-                          "rok 2026 musi nasledovat nejvyse deset let po roce pravidel 2026")
+                          "rok 2026 musí následovat nejvýše deset let po roce pravidel 2026")
         self.assert_error(bad({"rozhodnyPrijemDohody": 13000}, 2027), 1,
-                          "rok 2027 musi nasledovat nejvyse deset let po roce pravidel 2027")
-        self.assert_error(bad({"pravidlaRoku": 2024, "prumernaMzda": 54000, "minimalniMzda": 27000}), 1, "$.odhad.pravidlaRoku: nepodporovane obdobi 2024")
-        self.assert_error(bad({"rustPrumerneMzdy": 5.123, "minimalniMzda": 27000}), 1, "presnost nejvyse na setiny procenta")
+                          "rok 2027 musí následovat nejvýše deset let po roce pravidel 2027")
+        self.assert_error(bad({"pravidlaRoku": 2024, "prumernaMzda": 54000, "minimalniMzda": 27000}), 1, "$.odhad.pravidlaRoku: nepodporované období 2024")
+        self.assert_error(bad({"rustPrumerneMzdy": 5.123, "minimalniMzda": 27000}), 1, "přesnost nejvýše na setiny procenta")
 
     def test_estimate_backtest(self):
         """Zpetna zkouska: rok 2026 podle pravidel 2025 a skutecnych mezd se lisi jen ve zmenenych ustanovenich."""
@@ -1104,7 +1104,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual((best["podilSpoluprace"], best["odvody"], best["odstup"]), (30, 463770, 0))
         self.assertEqual({r["odvody"] for r in result["rozdeleni"] if r["podilSpoluprace"] == 0}, {583016, 598220})
         self.assertEqual({(r["podilSpoluprace"], r["chyba"]) for r in result["nepripustna"]},
-                         {(40, "spoluprace: § 13/3: prekrocen rocni limit")})
+                         {(40, "spoluprace: § 13/3: překročen roční limit")})
         text = self.tool("household.py", self.input, "--nejvyse", "2")
         self.assertIn("1. děti: zivnostnik; spolupráce 30 %: 463 770 (odstup 0)", text)
         self.assertIn("… a dalších 2 rozdělení", text)
@@ -1275,8 +1275,8 @@ class CommandLineTests(unittest.TestCase):
         for capital, error in [
                 ({"zapujcky": [{}]}, "zapujcky[0].uroky"),
                 ({"splaceni": [{"vyplaceno": 5}]}, "splaceni[0].nabyvaciCena"),
-                ({"zahranicniPlneni": None}, "zahranicniPlneni musi byt seznam"),
-                ({"ostatni": -2}, "ostatni musi byt nezaporne")]:
+                ({"zahranicniPlneni": None}, "zahranicniPlneni musí být seznam"),
+                ({"ostatni": -2}, "ostatni musí být nezáporné")]:
             with self.subTest(capital=capital):
                 self.assert_error(self.calculate({"varianty": [{"kapital": capital}]}), 1,
                                   "$.varianty[0].kapital." + error)
@@ -1302,7 +1302,7 @@ class CommandLineTests(unittest.TestCase):
             self.assertTrue(change["duvod"] and (ROOT / change["doklad"]).is_file())
             text = invoke(DPFO, self.input).stdout
             self.assertIn("korekce: formulare", text)
-            self.assertNotIn("neovereno pro toto obdobi", text)
+            self.assertNotIn("neověřeno pro toto období", text)
             if year == 2025:
                 self.assertIn("dilci zaklad § 7: 111 735,6 -> 111 736", text)
                 self.assertIn("duchodove: pojistne OSVC § 7/1: 0 -> 17 948", text)
@@ -1395,7 +1395,7 @@ class CommandLineTests(unittest.TestCase):
             {"osvc": dict(business, vydaje="skutecne", skutecneVydaje=1600000), "pojistne": {"zdravotniMinimumMesicu": 12}},
             {"osvc": {"zivnost": 3}, "pojistne": {"zdravotniMinimumMesicu": 12.0}},
             {"zamestnani": 600000, "pojistne": {}}]})
-        self.assertIn("zakon c. 592/1992 Sb.", result.stdout.splitlines()[1])
+        self.assertIn("zákon č. 592/1992 Sb.", result.stdout.splitlines()[1])
         rows = self.rows(result, 5)
         self.assertEqual(rows["dilci zaklad § 7"], ["600 000", "500 000", "-100 000", "1", "0"])
         self.assertEqual(rows["zdravotni: mesicu s minimem § 3a"], ["12"] * 4 + ["-"])
@@ -1443,7 +1443,7 @@ class CommandLineTests(unittest.TestCase):
              "pojistne": {"duchodoveHlavniMesicu": 6.0}},
             {"zamestnani": 600000, "pojistne": {}}]})
         header = result.stdout.splitlines()
-        self.assertIn("zakony c. 589/1992 Sb. a c. 155/1995 Sb.", header[1])
+        self.assertIn("zákony č. 589/1992 Sb. a č. 155/1995 Sb.", header[1])
         self.assertEqual(header[2], "")
         rows = self.rows(result, 5)
         self.assertEqual(rows["dilci zaklad § 7"], ["600 000", "500 000", "-100 000", "12 000 000", "0"])
@@ -1513,8 +1513,8 @@ class CommandLineTests(unittest.TestCase):
             {"osvc": business, "tok": flow},
             {"osvc": business, "pojistne": {"zdravotniMinimumMesicu": 12, "duchodoveHlavniMesicu": 12}}]})
         header = result.stdout.splitlines()
-        self.assertIn("zakon c. 592/1992 Sb.", header[1])
-        self.assertIn("zakony c. 589/1992 Sb. a c. 155/1995 Sb.", header[2])
+        self.assertIn("zákon č. 592/1992 Sb.", header[1])
+        self.assertIn("zákony č. 589/1992 Sb. a č. 155/1995 Sb.", header[2])
         self.assertEqual(header[3], "")
         rows = self.rows(result, 5)
         self.assertEqual(rows["zdravotni: pojistne OSVC § 2"], ["39 664", "39 664", "-", "-", "39 664"])
@@ -1575,12 +1575,12 @@ class CommandLineTests(unittest.TestCase):
         self.assertIn("pension-schedule.report", case["vyklady"])
         self.assertTrue(any("§ 14 odst. 6" in q["ustanoveni"] for q in data["pravidla"]["CzLaw.SocialniPojistne.Osvc.scheduledAdvance"]))
         for variant, message in (
-                ({"pojistne": {"duchodoveZalohy": {}}}, "$.varianty[0].pojistne.duchodoveZalohy vyzaduje jeden druh cinnosti"),
+                ({"pojistne": {"duchodoveZalohy": {}}}, "$.varianty[0].pojistne.duchodoveZalohy vyžaduje jeden druh činnosti"),
                 ({"pojistne": {"duchodoveHlavniMesicu": 6, "duchodoveVedlejsiMesicu": 6, "duchodoveZalohy": {}}},
-                 "$.varianty[0].pojistne.duchodoveZalohy vyzaduje jeden druh cinnosti"),
-                (schedule(prehled={"mesic": 13, "danovyZaklad": 1, "mesicuVykonu": 12}), "duchodoveZalohy.prehled: neplatne mesice"),
-                (schedule(prehled={"mesic": 4, "mesicuVykonu": 12}), "duchodoveZalohy.prehled.danovyZaklad je povinne"),
-                (dict(schedule(), pausalniRezim={"pasmo": 1}), "duchodoveZalohy jsou urceny pro bezny rezim")):
+                 "$.varianty[0].pojistne.duchodoveZalohy vyžaduje jeden druh činnosti"),
+                (schedule(prehled={"mesic": 13, "danovyZaklad": 1, "mesicuVykonu": 12}), "duchodoveZalohy.prehled: neplatné měsíce"),
+                (schedule(prehled={"mesic": 4, "mesicuVykonu": 12}), "duchodoveZalohy.prehled.danovyZaklad je povinné"),
+                (dict(schedule(), pausalniRezim={"pasmo": 1}), "duchodoveZalohy jsou určeny pro běžný režim")):
             self.assert_error(self.calculate({"varianty": [variant]}), 1, message)
 
     def test_voluntary_pension_choices(self):
@@ -1604,7 +1604,7 @@ class CommandLineTests(unittest.TestCase):
         def chosen(base, **extra):
             return {"osvc": {"zivnost": 1500000, "vydaje": "pausal"},
                     "pojistne": dict({"duchodoveHlavniMesicu": 12, "duchodovyUrcenyZaklad": base}, **extra)}
-        limit = "duchodovyUrcenyZaklad vyzaduje ucast na pojisteni a castku od povinneho zakladu do rocniho maxima"
+        limit = "duchodovyUrcenyZaklad vyžaduje účast na pojištění a částku od povinného základu do ročního maxima"
         self.assert_error(self.calculate({"varianty": [chosen(329999)]}), 1, "$.varianty[0].pojistne: " + limit)
         self.assert_error(self.calculate({"varianty": [chosen(2350417)]}), 1, limit)
         rows = self.table(chosen(330000), chosen(2350416))
@@ -1615,10 +1615,10 @@ class CommandLineTests(unittest.TestCase):
         without["pojistne"]["duchodovaPrihlaska"] = True
         self.assertEqual(self.table(without)["duchodove: pojistne OSVC § 7/1"], ["29 200"])
         mixed = {"pojistne": {"duchodoveHlavniMesicu": 6, "duchodoveVedlejsiMesicu": 6, "duchodovaPrihlaska": True}}
-        self.assert_error(self.calculate({"varianty": [mixed]}), 1, "vyzaduji jeden druh cinnosti")
+        self.assert_error(self.calculate({"varianty": [mixed]}), 1, "vyžadují jeden druh činnosti")
         flat = {"osvc": {"zivnost": 800000}, "pausalniRezim": {"pasmo": 1},
                 "pojistne": {"duchodoveHlavniMesicu": 12, "duchodovyUrcenyZaklad": 400000}}
-        self.assert_error(self.calculate({"varianty": [flat]}), 1, "duchodove volby jsou urceny pro bezny rezim")
+        self.assert_error(self.calculate({"varianty": [flat]}), 1, "důchodové volby jsou určeny pro běžný režim")
         self.input.write_text(json.dumps({"varianty": [main]}), encoding="utf-8")
         data = json.loads(subprocess.check_output([DPFO, "--json", self.input], text=True, encoding="utf-8"))
         self.assertIn("pension-choices.scope", data["varianty"][0]["vyklady"])
@@ -1749,10 +1749,10 @@ class CommandLineTests(unittest.TestCase):
         quotes = data["pravidla"]["CzLaw.Zdp.Dpfo.SelfEmployed.transitionAdjustment"]
         self.assertTrue(any("§ 23 odst. 8 písm. b bod 2" in q["ustanoveni"] for q in quotes))
         for variant, message in (
-                ({"osvc": {"zivnost": 1, "prechod": {"dluhy": 1}}}, "pri vydajich procentem z prijmu se zaklad upravuje jen o pohledavky"),
-                ({"osvc": {"zivnost": 1, "prechod": {"rezervy": 1}}}, "$.varianty[0].osvc.prechod.rezervy: neznamy klic"),
+                ({"osvc": {"zivnost": 1, "prechod": {"dluhy": 1}}}, "při výdajích procentem z příjmu se základ upravuje jen o pohledávky"),
+                ({"osvc": {"zivnost": 1, "prechod": {"rezervy": 1}}}, "$.varianty[0].osvc.prechod.rezervy: neznámý klíč"),
                 ({"osvc": {"zivnost": 800000, "prechod": {"pohledavky": 1}}, "pausalniRezim": {"pasmo": 1}},
-                 "osvc.prechod patri do roku pred zmenou")):
+                 "osvc.prechod patří do roku před změnou")):
             self.assert_error(self.calculate({"varianty": [variant]}), 1, message)
 
     def test_real_estate_sale(self):
@@ -1789,9 +1789,9 @@ class CommandLineTests(unittest.TestCase):
                              set(case["vyklady"]))
         self.assertTrue(any(q["zneni"] == "sb-2020-386_2021-01-01" and q["ustanoveni"] == "čl. 4 bod 2"
                             for q in data["pravidla"]["CzLaw.Zdp.Dpfo.PropertySale.legacy"]))
-        for fields, message in ((dict(prodej="2027-01-05"), "neplatne obdobi prodeje"),
-                                (dict(nabyti="2026-10-01"), "neplatne obdobi prodeje"),
-                                (dict(bydlisteOd="2026-09-02"), "bydlisteOd nesmi byt po dni prodeje"),
+        for fields, message in ((dict(prodej="2027-01-05"), "neplatné období prodeje"),
+                                (dict(nabyti="2026-10-01"), "neplatné období prodeje"),
+                                (dict(bydlisteOd="2026-09-02"), "bydlisteOd nesmí být po dni prodeje"),
                                 (dict(cena=None), "cena")):
             variant = sale(**fields)
             if fields.get("cena", 1) is None:
@@ -1826,12 +1826,12 @@ class CommandLineTests(unittest.TestCase):
         self.assertLessEqual({"foreign-credit.base", "foreign-credit.scope"}, set(case["vyklady"]))
         self.assertTrue(any("§ 38f odst. 8" in q["ustanoveni"] for q in data["pravidla"]["CzLaw.Zdp.Dpfo.foreignCredit"]))
         for variant, message in (
-                (dict(separate, zapocetZahranicniDane=[item(1, income=100001)]), "prijmy v samostatnem zakladu presahuji"),
-                (dict(separate, zapocetZahranicniDane=[item(1), item(1)]), "stat US je v zakladu samostatny uveden dvakrat"),
-                (dict(separate, zapocetZahranicniDane=[item(1, rate=101)]), "sazbaSmlouvy musi byt procento 0 az 100"),
-                (dict(separate, zapocetZahranicniDane=[item(1, base="jiny")]), "zaklad musi byt obecny nebo samostatny"),
+                (dict(separate, zapocetZahranicniDane=[item(1, income=100001)]), "příjmy v samostatném základu přesahují"),
+                (dict(separate, zapocetZahranicniDane=[item(1), item(1)]), "stát US je v základu samostatny uveden dvakrát"),
+                (dict(separate, zapocetZahranicniDane=[item(1, rate=101)]), "sazbaSmlouvy musí být procento 0 až 100"),
+                (dict(separate, zapocetZahranicniDane=[item(1, base="jiny")]), "zaklad musí být obecny nebo samostatny"),
                 ({"osvc": {"zivnost": 800000}, "pausalniRezim": {"pasmo": 1}, "zapocetZahranicniDane": [item(1, "obecny")]},
-                 "zapocetZahranicniDane je urcen pro bezny rezim")):
+                 "zapocetZahranicniDane je určen pro běžný režim")):
             self.assert_error(self.calculate({"varianty": [variant]}), 1, message)
 
     def test_advance_after_foreign_credit(self):
@@ -1865,7 +1865,7 @@ class CommandLineTests(unittest.TestCase):
                         {"ostatni": {"cpPrijmy": 100000}, "zapocetZahranicniDane": both},
                         {"osvc": {"zivnost": 1000000}, "spoluprace": {"podilProcent": 50, "mesicu": 12},
                          "zapocetZahranicniDane": one}):
-            self.assert_error(self.calculate({"varianty": [variant]}), 1, "prijmy v obecnem zakladu presahuji")
+            self.assert_error(self.calculate({"varianty": [variant]}), 1, "příjmy v obecném základu přesahují")
         # Ztrata z podnikani snizi zaklad, ale nesnizi prijem z kapitalu.
         result = self.table({"osvc": {"zivnost": 10000, "vydaje": "skutecne", "skutecneVydaje": 50000},
                              "kapital": {"ostatni": 100000}, "zapocetZahranicniDane": both})
@@ -1968,8 +1968,8 @@ class CommandLineTests(unittest.TestCase):
     def test_mixed_pension_month_validation(self):
         months = {"duchodoveHlavniMesicu": 6, "duchodoveVedlejsiMesicu": 6}
         for changes, error in [
-                ({"duchodoveVedlejsiMesicu": 7}, ": soucet mesicu vykonu"),
-                ({"duchodoveHlavniRozhodneMesicu": 7}, ": soucet mesicu vykonu"),
+                ({"duchodoveVedlejsiMesicu": 7}, ": součet měsíců výkonu"),
+                ({"duchodoveHlavniRozhodneMesicu": 7}, ": součet měsíců výkonu"),
                 ({"duchodoveHlavniVykonMesicu": 5}, ".duchodoveHlavniVykonMesicu"),
                 ({"duchodoveVedlejsiVykonMesicu": 6, "duchodoveRozhodneMesicu": 7}, ".duchodoveVedlejsiVykonMesicu"),
                 ({"duchodoveHlavniRozhodneMesicu": 13}, ".duchodoveHlavniRozhodneMesicu")]:
@@ -1984,7 +1984,7 @@ class CommandLineTests(unittest.TestCase):
                        dict(excluded, duchodoveHlavniMesicu=3, duchodoveHlavniRozhodneMesicu=0)):
             self.assertEqual(self.table({"pojistne": inputs})["duchodove: danovy zaklad hlavni § 5b"], ["0"])
             result = self.calculate({"varianty": [{}, {"osvc": {"zivnost": 100}, "pojistne": inputs}]})
-            self.assert_error(result, 1, "$.varianty[1].pojistne: nenulovy dilci zaklad")
+            self.assert_error(result, 1, "$.varianty[1].pojistne: nenulový dílčí základ")
 
     def test_pension_year_with_one_activity(self):
         business = {"zivnost": 500000}
@@ -2028,9 +2028,9 @@ class CommandLineTests(unittest.TestCase):
             flat(1, {"zivnost": 800000}, najem={"prijmy": 50000}, tok={"prijato": 850000, "zaplaceno": 0}),
             {"zamestnani": 600000, "tok": {"prijato": 600000, "zaplaceno": 0}}]})
         header = result.stdout.splitlines()
-        self.assertIn("Zdravotni pojistne OSVC", header[1])
-        self.assertIn("Duchodove pojistne OSVC", header[2])
-        self.assertIn("§ 2a, § 7a a § 38lk zakona c. 586/1992 Sb.", header[3])
+        self.assertIn("Zdravotní pojistné OSVČ", header[1])
+        self.assertIn("Důchodové pojistné OSVČ", header[2])
+        self.assertIn("§ 2a, § 7a a § 38lk zákona č. 586/1992 Sb.", header[3])
         rows = self.rows(result, 9)
         self.assertEqual(rows["dilci zaklad § 7"], ["-"] * 5 + ["320 000", "320 000", "-", "0"])
         self.assertEqual(rows["predepsana dan § 38b"], ["-"] * 5 + ["32 160", "22 410", "-", "59 160"])
@@ -2169,9 +2169,9 @@ class CommandLineTests(unittest.TestCase):
                   "spoluprace": {"podilProcent": 40, "mesicu": 12}}
         rows = self.rows(self.calculate({"varianty": [capped]}), 2)
         self.assertEqual(rows["dilci zaklad § 7"], ["720 000", "480 000"])
-        for variant, reason in [(joint(50, 6), "limit za mesice"), (joint(51, 12), "podil mimo"),
-                                (joint(45, 6, osobni={"manzelSDitetemDo3": True}), "sleva na manzela"),
-                                (joint(45, 6, pausalniRezim={"pasmo": 1}), "pausalni dani")]:
+        for variant, reason in [(joint(50, 6), "limit za měsíce"), (joint(51, 12), "podíl mimo"),
+                                (joint(45, 6, osobni={"manzelSDitetemDo3": True}), "sleva na manžela"),
+                                (joint(45, 6, pausalniRezim={"pasmo": 1}), "paušální dani")]:
             self.assert_error(self.calculate({"varianty": [variant]}), 1, reason)
 
     def test_received_gifts(self):
@@ -2428,21 +2428,21 @@ class CommandLineTests(unittest.TestCase):
         for invalid in (0, 4, 1.5, "1", True, None):
             with self.subTest(pasmo=invalid):
                 result = self.calculate({"varianty": [{"pausalniRezim": {"pasmo": invalid}}]})
-                self.assert_error(result, 1, "$.varianty[0].pausalniRezim.pasmo musi byt 1, 2 nebo 3")
+                self.assert_error(result, 1, "$.varianty[0].pausalniRezim.pasmo musí být 1, 2 nebo 3")
                 result = self.calculate({"varianty": [{"pausalniRezim": {"pasmo": 1, "oznamenePasmo": invalid}}]})
-                self.assert_error(result, 1, "$.varianty[0].pausalniRezim.oznamenePasmo musi byt 1, 2 nebo 3")
+                self.assert_error(result, 1, "$.varianty[0].pausalniRezim.oznamenePasmo musí být 1, 2 nebo 3")
         self.assert_error(self.calculate({"varianty": [{"pausalniRezim": {}}]}), 1,
-                          "$.varianty[0].pausalniRezim.pasmo musi byt 1, 2 nebo 3")
+                          "$.varianty[0].pausalniRezim.pasmo musí být 1, 2 nebo 3")
         for invalid in (0, 13, -1, 6.5, "12", None):
             with self.subTest(mesicu=invalid):
                 result = self.calculate({"varianty": [{"pausalniRezim": {"pasmo": 1, "mesicu": invalid}}]})
-                self.assert_error(result, 1, "$.varianty[0].pausalniRezim.mesicu musi byt pocet mesicu 1 az 12")
+                self.assert_error(result, 1, "$.varianty[0].pausalniRezim.mesicu musí být počet měsíců 1 až 12")
         self.assert_error(self.calculate({"varianty": [{"pausalniRezim": {"pasmo": 1, "pojistne": 1}}]}), 1,
-                          "$.varianty[0].pausalniRezim.pojistne: neznamy klic")
+                          "$.varianty[0].pausalniRezim.pojistne: neznámý klíč")
         self.assert_error(self.calculate({"varianty": [{"pausalniRezim": [1]}]}), 1,
-                          "$.varianty[0].pausalniRezim musi byt objekt")
-        for paid, error in [({"dan": 100}, ".duchodove je povinne"),
-                            ({"dan": None}, ".dan musi byt nezaporne"), (None, " musi byt objekt")]:
+                          "$.varianty[0].pausalniRezim musí být objekt")
+        for paid, error in [({"dan": 100}, ".duchodove je povinné"),
+                            ({"dan": None}, ".dan musí být nezáporné"), (None, " musí být objekt")]:
             regime = {"pasmo": 1, "zaplaceneZalohy": paid}
             self.assert_error(self.calculate({"varianty": [{"pausalniRezim": regime}]}), 1,
                               "$.varianty[0].pausalniRezim.zaplaceneZalohy" + error)
@@ -2513,8 +2513,8 @@ class CommandLineTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("celkem: " + total, result.stdout)
         self.assert_error(calc("2027", "1", "--eet-off", "1000001"), 1, "§ 2b")
-        self.assert_error(calc("2027", "2", "--eet-off", "0"), 1, "prvni pasmo")
-        self.assert_error(self.calculate({"rok": 2028, "varianty": [{}]}), 1, "nepodporovane obdobi")
+        self.assert_error(calc("2027", "2", "--eet-off", "0"), 1, "první pásmo")
+        self.assert_error(self.calculate({"rok": 2028, "varianty": [{}]}), 1, "nepodporované období")
         self.assertEqual(self.calculate({"rok": 2027, "varianty": [{}]}).returncode, 0)
 
     def test_year_2027(self):
@@ -2562,8 +2562,8 @@ class CommandLineTests(unittest.TestCase):
         receipt = data(case, command="--json")["varianty"][0]
         self.assertIn("CzLaw.Zdp.PausalniRezim.liabilityWithSurcharge", receipt["deklarace"])
         self.assertIn("surcharged-advances.liability", receipt["vyklady"])
-        for regime, year, message in (({"pasmo": 1, "prirazka": True}, 2026, "prirazka je dostupna od roku 2027"),
-                                      ({"pasmo": 2, "prirazka": True}, 2027, "prirazka vyzaduje prvni pasmo")):
+        for regime, year, message in (({"pasmo": 1, "prirazka": True}, 2026, "prirazka je dostupná od roku 2027"),
+                                      ({"pasmo": 2, "prirazka": True}, 2027, "prirazka vyžaduje první pásmo")):
             self.assert_error(self.calculate({"rok": year, "varianty": [flat(900000, **regime)]}), 1, message)
         self.assertNotIn("prirazka", self.calculate({"rok": 2026, "varianty": [flat(900000, pasmo=1)]}).stdout)
         # Dohoda bez prohlaseni: do roku 2026 srazka dolu, od roku 2027 samostatna zaloha nahoru (§ 6 odst. 4 a 18).
@@ -2611,11 +2611,11 @@ class CommandLineTests(unittest.TestCase):
             return result.stdout.splitlines()[-1]
         day = "2026-09-10"
         for value, early, expected in [(2536500, False, "2027-01-01"), (2536501, False, "2026-09-11"),
-                                       (2000000, True, "nevznika"), (2000000.01, True, "2026-09-11")]:
-            self.assertEqual(vat(early, (day, value)), "Platcovstvi DPH: " + expected)
+                                       (2000000, True, "nevzniká"), (2000000.01, True, "2026-09-11")]:
+            self.assertEqual(vat(early, (day, value)), "Plátcovství DPH: " + expected)
         later = ("2026-10-31", 600000)
-        self.assertEqual(vat(False, later, (day, 2000001)), "Platcovstvi DPH: 2026-11-01")
-        self.assertEqual(vat(True, later, (day, 2000001)), "Platcovstvi DPH: 2026-09-11")
+        self.assertEqual(vat(False, later, (day, 2000001)), "Plátcovství DPH: 2026-11-01")
+        self.assertEqual(vat(True, later, (day, 2000001)), "Plátcovství DPH: 2026-09-11")
 
     def test_2025_transfer_dates_and_shared_cap(self):
         def sale(day, amount, cost=0, held=False):
@@ -2668,11 +2668,20 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(self.table(income, year=2025)["dan § 16"], ["256 916"])
         self.assertEqual(self.table(income, year=2026)["dan § 16"], ["255 000"])
 
+    def test_help(self):
+        for arguments in [("--help",), ("-h",), ("sro", "--help"), ("dph", "-h")]:
+            result = invoke(DPFO, *arguments)
+            self.assertEqual((result.returncode, result.stderr), (0, ""))
+            for phrase in ("Použití", "--data", "--json", "korekce", "doc/vstup.md", "standardní vstup"):
+                self.assertIn(phrase, result.stdout)
+        for arguments in [("--json",), ("--data",), ("--preklep",), ("sro",), ("dph",), ("terminy",)]:
+            self.assert_error(invoke(DPFO, *arguments), 2, "Použití")
+
     def test_usage_and_file_errors(self):
-        self.assert_error(invoke(DPFO), 2, "pouziti")
+        self.assert_error(invoke(DPFO), 2, "Použití")
         self.assert_error(invoke(DPFO, self.input), 1, str(self.input))
         self.input.write_text("{", encoding="utf-8")
-        self.assert_error(invoke(DPFO, self.input), 1, "chyba")
+        self.assert_error(invoke(DPFO, self.input), 1, "neplatný JSON")
 
     def test_law_subtree(self):
         path = "norma/cast_1/par_16"

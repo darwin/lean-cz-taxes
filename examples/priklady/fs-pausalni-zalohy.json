@@ -6,9 +6,9 @@
   },
   "prikaz": "pausalni-zaloha",
   "radky": {
-    "dan": {"nazev": "Záloha na daň z příjmů", "model": "dan"},
-    "duchodove": {"nazev": "Záloha na důchodové pojistné", "model": "duchodove"},
-    "zdravotni": {"nazev": "Záloha na zdravotní pojistné", "model": "zdravotni"},
+    "dan": {"nazev": "Záloha na daň z příjmů", "model": "daň"},
+    "duchodove": {"nazev": "Záloha na důchodové pojistné", "model": "důchodové"},
+    "zdravotni": {"nazev": "Záloha na zdravotní pojistné", "model": "zdravotní"},
     "celkem": {"nazev": "Měsíční paušální záloha celkem", "model": "celkem"}
   },
   "priklady": [

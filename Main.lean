@@ -33,9 +33,9 @@ structure InputObj where
   fields : Std.TreeMap.Raw String Json compare
 
 def inputObj (path : String) (value : Json) (keys : List String) : Except String InputObj := do
-  let .ok fields := value.getObj? | throw s!"{path} musi byt objekt"
+  let .ok fields := value.getObj? | throw s!"{path} musí být objekt"
   for (key, _) in fields.toList do
-    unless keys.contains key do throw s!"{path}.{key}: neznamy klic"
+    unless keys.contains key do throw s!"{path}.{key}: neznámý klíč"
   return ⟨path, fields⟩
 
 def InputObj.field (o : InputObj) (key : String) (fallback : Json) : Json :=
@@ -59,31 +59,31 @@ def natValue : Json → Option Nat
 
 def num (o : InputObj) (key : String) : Except String Int := do
   let some i := natValue (o.field key (toJson (0 : Nat)))
-    | throw s!"{o.path}.{key} musi byt nezaporne cele cislo (castky v celych Kc)"
+    | throw s!"{o.path}.{key} musí být nezáporné celé číslo (částky v celých Kč)"
   return i
 
 def flag (o : InputObj) (key : String) : Except String Bool := do
-  let .bool b := o.field key (.bool false) | throw s!"{o.path}.{key} musi byt true/false"
+  let .bool b := o.field key (.bool false) | throw s!"{o.path}.{key} musí být true/false"
   return b
 
 def expMode (o : InputObj) (key : String) : Except String ExpenseMode :=
   match o.field key (.str "pausal") with
   | .str "pausal" => pure .flat
   | .str "skutecne" => pure .actual
-  | _ => throw s!"{o.path}.{key} musi byt pausal nebo skutecne"
+  | _ => throw s!"{o.path}.{key} musí být pausal nebo skutecne"
 
 def optionalAmount (o : InputObj) (key : String) : Except String (Option Int) :=
   if (o.fields.get? key).isSome then some <$> num o key else pure none
 
 def requiredAmount (o : InputObj) (key : String) : Except String Int := do
-  let some amount ← optionalAmount o key | throw s!"{o.path}.{key} je povinne"
+  let some amount ← optionalAmount o key | throw s!"{o.path}.{key} je povinné"
   return amount
 
 /-- § 8 odst. 2, 5 a 6: souvisejici uhrady se prirazuji k jednotlivym prijmum. -/
 def parseCapital (j : InputObj) : Except String Capital := do
   let c ← j.object "kapital" ["ostatni", "urokyPodnikatelskehoUctu", "zapujcky", "splaceni", "zahranicniPlneni"]
   let payments (key received cost : String) : Except String (List CapitalPayment) := do
-    let .arr a := c.field key (.arr #[]) | throw s!"{c.path}.{key} musi byt seznam"
+    let .arr a := c.field key (.arr #[]) | throw s!"{c.path}.{key} musí být seznam"
     a.toList.zipIdx.mapM fun (v, i) => do
       let item ← inputObj s!"{c.path}.{key}[{i}]" v [received, cost]
       return { received := ← requiredAmount item received, deduction := ← requiredAmount item cost }
@@ -98,103 +98,103 @@ opomenuti neznamenalo nulove vydaje. -/
 def expenses (o : InputObj) : Except String (ExpenseMode × Int) := do
   let mode ← expMode o "vydaje"
   if mode == .actual && (o.fields.get? "skutecneVydaje").isNone then
-    throw s!"{o.path}.skutecneVydaje je povinne pri volbe skutecne"
+    throw s!"{o.path}.skutecneVydaje je povinné při volbě skutecne"
   return (mode, ← num o "skutecneVydaje")
 
 /-- Presna castka v Kc s nejvyse dvema nenulovymi desetinnymi misty. -/
 def centAmount (o : InputObj) (key : String) : Except String Rat := do
-  let .num n := o.field key (toJson (0 : Nat)) | throw s!"{o.path}.{key} musi byt castka v Kc"
+  let .num n := o.field key (toJson (0 : Nat)) | throw s!"{o.path}.{key} musí být částka v Kč"
   let some cents := wholeValue (n.mantissa * 100) n.exponent
-    | throw s!"{o.path}.{key} vyzaduje presnost nejvyse na halere"
-  if cents < 0 then throw s!"{o.path}.{key} musi byt nezaporne"
+    | throw s!"{o.path}.{key} vyžaduje přesnost nejvýše na haléře"
+  if cents < 0 then throw s!"{o.path}.{key} musí být nezáporné"
   return (cents : Rat) / 100
 
 def requiredDate (a : InputObj) (key : String) : Except String Std.Time.PlainDate := do
-  let .str text := a.field key .null | throw s!"{a.path}.{key} musi byt datum RRRR-MM-DD"
-  let d ← Std.Time.PlainDate.fromLeanDateString text |>.mapError fun _ => s!"{a.path}.{key}: neplatne datum"
-  if toString d != text then throw s!"{a.path}.{key} musi byt datum RRRR-MM-DD"
+  let .str text := a.field key .null | throw s!"{a.path}.{key} musí být datum RRRR-MM-DD"
+  let d ← Std.Time.PlainDate.fromLeanDateString text |>.mapError fun _ => s!"{a.path}.{key}: neplatné datum"
+  if toString d != text then throw s!"{a.path}.{key} musí být datum RRRR-MM-DD"
   return d
 
 /-- § 4 odst. 1 pism. a) a b): datovane prodeje nemovitych veci z `ostatni.nemovitosti`. -/
 def parsePropertySales (p : Params) (j : InputObj) : Except String (List PropertySale) := do
   let some data := (j.fields.get? "ostatni").bind (·.getObjVal? "nemovitosti" |>.toOption) | return []
-  let .arr entries := data | throw s!"{j.path}.ostatni.nemovitosti musi byt seznam"
+  let .arr entries := data | throw s!"{j.path}.ostatni.nemovitosti musí být seznam"
   entries.toList.zipIdx.mapM fun (value, i) => do
     let a ← inputObj s!"{j.path}.ostatni.nemovitosti[{i}]" value
       ["nabyti", "prodej", "cena", "nabyvaciCena", "vydaje", "bydlisteOd", "bytovaPotreba"]
     let acquired ← requiredDate a "nabyti"
     let sold ← requiredDate a "prodej"
-    if sold.toEpochDay.val < acquired.toEpochDay.val || sold.year.toInt != (p.year : Int) then throw s!"{a.path}: neplatne obdobi prodeje"
+    if sold.toEpochDay.val < acquired.toEpochDay.val || sold.year.toInt != (p.year : Int) then throw s!"{a.path}: neplatné období prodeje"
     for key in ["cena", "nabyvaciCena"] do
-      if (a.fields.get? key).isNone then throw s!"{a.path}.{key} je povinne"
+      if (a.fields.get? key).isNone then throw s!"{a.path}.{key} je povinné"
     let residenceSince ← if (a.fields.get? "bydlisteOd").isNone then pure none else do
       let since ← requiredDate a "bydlisteOd"
-      if sold.toEpochDay.val < since.toEpochDay.val then throw s!"{a.path}.bydlisteOd nesmi byt po dni prodeje"
+      if sold.toEpochDay.val < since.toEpochDay.val then throw s!"{a.path}.bydlisteOd nesmí být po dni prodeje"
       pure (some since)
     return { acquired, sold, proceeds := ← centAmount a "cena", purchase := ← centAmount a "nabyvaciCena",
              expenses := ← centAmount a "vydaje", residenceSince, housingNeed := ← flag a "bytovaPotreba" }
 
 def parseShareSales (p : Params) (o : InputObj) (data : Json) : Except String HoldingGroup := do
-  let .arr entries := data | throw s!"{o.path}.akcie musi byt seznam"
+  let .arr entries := data | throw s!"{o.path}.akcie musí být seznam"
   for key in ["cpPrijmy", "cpNaklady", "cpUhrn", "cpBezTestu", "cpNakladyBezTestu", "cpNakladyCasovyTest"] do
     if (o.fields.get? key).isSome then throw s!"{o.path}.{key} nelze kombinovat se seznamem akcie"
   let sales ← entries.toList.zipIdx.mapM fun (value, i) => do
     let a ← inputObj s!"{o.path}.akcie[{i}]" value ["nabyti", "prevod", "trzba", "porizovaciCena", "vydaje", "trzniHodnota2024"]
     let acquired ← requiredDate a "nabyti"
     let transferred ← requiredDate a "prevod"
-    if transferred.toEpochDay.val < acquired.toEpochDay.val || transferred.year.toInt != (p.year : Int) then throw s!"{a.path}: neplatne obdobi prevodu"
+    if transferred.toEpochDay.val < acquired.toEpochDay.val || transferred.year.toInt != (p.year : Int) then throw s!"{a.path}: neplatné období převodu"
     for key in ["trzba", "porizovaciCena"] do
-      if (a.fields.get? key).isNone then throw s!"{a.path}.{key} je povinne"
+      if (a.fields.get? key).isNone then throw s!"{a.path}.{key} je povinné"
     let sale : ShareSale := {
       acquired, transferred, proceeds := ← centAmount a "trzba",
       purchase := ← centAmount a "porizovaciCena", expenses := ← centAmount a "vydaje" }
     if (a.fields.get? "trzniHodnota2024").isSome then
-      if p.period != .tax2025 || !sale.longHeld then throw s!"{a.path}.trzniHodnota2024 vyzaduje dlouhodoby prevod v roce 2025"
+      if p.period != .tax2025 || !sale.longHeld then throw s!"{a.path}.trzniHodnota2024 vyžaduje dlouhodobý převod v roce 2025"
       return { sale with marketValue2024 := some (← centAmount a "trzniHodnota2024") }
     return sale
   return shareSalesGroup p sales
 
 def parseInterests (p : Params) (o : InputObj) : Except String HoldingGroup := do
-  let .arr entries := o.field "podily" (.arr #[]) | throw s!"{o.path}.podily musi byt seznam"
+  let .arr entries := o.field "podily" (.arr #[]) | throw s!"{o.path}.podily musí být seznam"
   let sales ← entries.toList.zipIdx.mapM fun (value, i) => do
     let a ← inputObj s!"{o.path}.podily[{i}]" value
       ["nabyti", "prevod", "cena", "prijato", "nabyvaciCena", "trzniHodnota2024", "trzniHodnotaPriPrevodu"]
     let acquired ← requiredDate a "nabyti"
     let transferred ← requiredDate a "prevod"
     if transferred.toEpochDay.val < acquired.toEpochDay.val || transferred.year.toInt > (p.year : Int) then
-      throw s!"{a.path}: neplatne obdobi prevodu"
+      throw s!"{a.path}: neplatné období převodu"
     for key in ["cena", "nabyvaciCena"] do
-      if (a.fields.get? key).isNone then throw s!"{a.path}.{key} je povinne"
+      if (a.fields.get? key).isNone then throw s!"{a.path}.{key} je povinné"
     let price ← centAmount a "cena"
     let received ← if (a.fields.get? "prijato").isSome then centAmount a "prijato" else pure price
-    if received ≤ 0 || price < received then throw s!"{a.path}.prijato musi byt kladne a nejvyse cena"
+    if received ≤ 0 || price < received then throw s!"{a.path}.prijato musí být kladné a nejvýše cena"
     let sale : InterestSale := { acquired, transferred, price, received, purchase := ← centAmount a "nabyvaciCena" }
-    if !sale.longHeld && received != price then throw s!"{a.path}: splatky vyzaduji dlouhodoby podil"
+    if !sale.longHeld && received != price then throw s!"{a.path}: splátky vyžadují dlouhodobý podíl"
     let early := transferred.toEpochDay.val < (Std.Time.PlainDate.ofYearMonthDayClip 2024 12 31).toEpochDay.val
     let key := if early then "trzniHodnotaPriPrevodu" else "trzniHodnota2024"
     for k in ["trzniHodnota2024", "trzniHodnotaPriPrevodu"] do
       if (a.fields.get? k).isSome && (k != key || p.period != .tax2025 || !sale.longHeld) then
-        throw s!"{a.path}.{k}: oceneni neodpovida datu prevodu, dobe drzby nebo roku prijmu"
+        throw s!"{a.path}.{k}: ocenění neodpovídá datu převodu, době držby nebo roku příjmu"
     if (a.fields.get? key).isSome then return { sale with valuation := some (← centAmount a key) }
     return sale
   return interestSalesGroup p sales
 
 def parseHeldCrypto (p : Params) (o : InputObj) (short : Transfers) : Except String HoldingGroup := do
   let data := o.field "kryptoCasovyTest" (.arr #[])
-  let .arr entries := data | throw s!"{o.path}.kryptoCasovyTest musi byt seznam"
+  let .arr entries := data | throw s!"{o.path}.kryptoCasovyTest musí být seznam"
   let held ← entries.toList.zipIdx.mapM fun (value, i) => do
     let a ← inputObj s!"{o.path}.kryptoCasovyTest[{i}]" value ["prijmy", "naklady"]
     for key in ["prijmy", "naklady"] do
-      if (a.fields.get? key).isNone then throw s!"{a.path}.{key} je povinne"
+      if (a.fields.get? key).isNone then throw s!"{a.path}.{key} je povinné"
     return { proceeds := ← centAmount a "prijmy", cost := ← centAmount a "naklady" : HeldCrypto }
   let group := cryptoGroup short held
   if let some total := short.annualTotal then
     let longHeld := total - short.proceeds
     if longHeld < group.heldProceeds then
-      throw s!"{o.path}.kryptoUhrn je mensi nez uhrn zadanych prevodu"
+      throw s!"{o.path}.kryptoUhrn je menší než úhrn zadaných převodu"
     -- V roce 2025 se strop sdili i s cennymi papiry.
     if group.heldProceeds < longHeld && (p.period == .tax2025 || cryptoTaxableShare longHeld > 0) then
-      throw s!"{o.path}.kryptoCasovyTest musi zachytit dlouhodobe prevody zahrnute v kryptoUhrn vcetne nakladu"
+      throw s!"{o.path}.kryptoCasovyTest musí zachytit dlouhodobé převody zahrnuté v kryptoUhrn včetně nákladů"
   return group
 
 def parseTransfers (p : Params) (o : InputObj) (prefixKey : String) : Except String HoldingGroup := do
@@ -202,7 +202,7 @@ def parseTransfers (p : Params) (o : InputObj) (prefixKey : String) : Except Str
     if let some data := o.fields.get? "akcie" then return ← parseShareSales p o data
   if prefixKey == "krypto" then
     if let some data := o.fields.get? "kryptoPrevody" then
-      let .arr entries := data | throw s!"{o.path}.kryptoPrevody musi byt seznam"
+      let .arr entries := data | throw s!"{o.path}.kryptoPrevody musí být seznam"
       for key in ["kryptoPrijmy", "kryptoNaklady", "kryptoUhrn", "kryptoCasovyTest"] do
         if (o.fields.get? key).isSome then throw s!"{o.path}.{key} nelze kombinovat s kryptoPrevody"
       let mut group : HoldingGroup := { ordinary := {
@@ -210,8 +210,8 @@ def parseTransfers (p : Params) (o : InputObj) (prefixKey : String) : Except Str
       for (value, i) in entries.toList.zipIdx do
         let a ← inputObj s!"{o.path}.kryptoPrevody[{i}]" value ["prevod", "prijmy", "naklady", "casovyTest"]
         let date ← requiredDate a "prevod"
-        if date.year.toInt != (p.year : Int) then throw s!"{a.path}.prevod patri do jineho roku"
-        if (a.fields.get? "prijmy").isNone then throw s!"{a.path}.prijmy je povinne"
+        if date.year.toInt != (p.year : Int) then throw s!"{a.path}.prevod patří do jiného roku"
+        if (a.fields.get? "prijmy").isNone then throw s!"{a.path}.prijmy je povinné"
         group := group.addCrypto date (← flag a "casovyTest") (← centAmount a "prijmy") (← centAmount a "naklady")
       return group
   let amount (key : String) : Except String Rat :=
@@ -220,7 +220,7 @@ def parseTransfers (p : Params) (o : InputObj) (prefixKey : String) : Except Str
   let key := prefixKey ++ "Uhrn"
   let total ← if (o.fields.get? key).isSome then do
     let amount ← amount key
-    if amount < proceeds then throw s!"{o.path}.{key} je mensi nez {prefixKey}Prijmy"
+    if amount < proceeds then throw s!"{o.path}.{key} je menší než {prefixKey}Prijmy"
     pure (some amount)
   else pure none
   let transfers : Transfers := {
@@ -230,12 +230,12 @@ def parseTransfers (p : Params) (o : InputObj) (prefixKey : String) : Except Str
   if prefixKey == "krypto" then return ← parseHeldCrypto p o transfers
   let held := total.getD proceeds - proceeds
   if (o.fields.get? "cpNakladyCasovyTest").isSome && (p.period != .tax2025 || held == 0) then
-    throw s!"{o.path}.cpNakladyCasovyTest vyzaduje dlouhodobe prevody za rok 2025"
+    throw s!"{o.path}.cpNakladyCasovyTest vyžaduje dlouhodobé převody za rok 2025"
   return { ordinary := transfers, heldProceeds := held, heldCost := ← centAmount o "cpNakladyCasovyTest" }
 
 def monthsPaid (d : InputObj) (key : String) (fallback : Nat := 12) : Except String Nat := do
-  let some m := natValue (d.field key (toJson fallback)) | throw s!"{d.path}.{key} musi byt pocet mesicu 0 az 12"
-  if m > 12 then throw s!"{d.path}.{key} musi byt pocet mesicu 0 az 12"
+  let some m := natValue (d.field key (toJson fallback)) | throw s!"{d.path}.{key} musí být počet měsíců 0 až 12"
+  if m > 12 then throw s!"{d.path}.{key} musí být počet měsíců 0 až 12"
   return m
 
 /-- Uroky obou rezimu § 15 odst. 4. Pri soubehu jen po cast roku zavisi spolecny strop na prekryvu
@@ -243,7 +243,7 @@ obou obdobi, proto ho uzivatel musi zadat. -/
 def parseInterest (d : InputObj) : Except String Deductions := do
   let interestMonths (key : String) (amount : Int) : Except String Nat := do
     let m ← monthsPaid d key (if amount > 0 then 12 else 0)
-    if amount > 0 && m == 0 then throw s!"{d.path}.{key} musi byt pri kladnych urocich aspon 1"
+    if amount > 0 && m == 0 then throw s!"{d.path}.{key} musí být při kladných úrocích aspoň 1"
     return m
   let recent ← num d "uroky"
   let recentMonths ← interestMonths "urokyMesicu" recent
@@ -254,12 +254,12 @@ def parseInterest (d : InputObj) : Except String Deductions := do
   let household ← if (d.fields.get? key).isSome then do
     let m ← monthsPaid d key
     if m < max recentMonths legacyMonths then
-      throw s!"{d.path}.{key} je mensi nez pocet mesicu jednoho z rezimu"
+      throw s!"{d.path}.{key} je menší než počet měsíců jednoho z režimu"
     if recentMonths + legacyMonths < m then
-      throw s!"{d.path}.{key} je vetsi nez soucet mesicu obou rezimu"
+      throw s!"{d.path}.{key} je větší než součet měsíců obou režimů"
     pure (some m)
   else if 0 < recent && 0 < legacy && partYear recentMonths && partYear legacyMonths then
-    throw s!"{d.path}.{key} je povinne pri soubehu obou rezimu jen po cast roku"
+    throw s!"{d.path}.{key} je povinné při souběhu obou režimů jen po část roku"
   else pure none
   return {
     mortgageInterest := recent, mortgageMonths := recentMonths
@@ -268,16 +268,16 @@ def parseInterest (d : InputObj) : Except String Deductions := do
 
 def claimMonths (object : InputObj) (key : String) (monthly : Bool) : Except String ClaimMonths := do
   let some data := object.fields.get? key | return none
-  if monthly then throw s!"{object.path}.{key} patri pouze do rocniho prehledu naroku"
-  let .arr values := data | throw s!"{object.path}.{key} musi byt seznam mesicu"
+  if monthly then throw s!"{object.path}.{key} patří pouze do ročního přehledu nároku"
+  let .arr values := data | throw s!"{object.path}.{key} musí být seznam měsíců"
   let mut result := []
   for value in values do
-    let some n := natValue value | throw s!"{object.path}.{key} musi obsahovat mesice 1 az 12"
+    let some n := natValue value | throw s!"{object.path}.{key} musí obsahovat měsíce 1 až 12"
     if h : 0 < n ∧ n ≤ 12 then
       let m : Fin 12 := ⟨n - 1, by omega⟩
-      if result.contains m then throw s!"{object.path}.{key}: mesic se opakuje"
+      if result.contains m then throw s!"{object.path}.{key}: měsíc se opakuje"
       result := m :: result
-    else throw s!"{object.path}.{key} musi obsahovat mesice 1 az 12"
+    else throw s!"{object.path}.{key} musí obsahovat měsíce 1 až 12"
   return some result
 
 def parsePersonal (j : InputObj) (monthly : Bool := false) : Except String Personal := do
@@ -287,8 +287,8 @@ def parsePersonal (j : InputObj) (monthly : Bool := false) : Except String Perso
     | .str "zadna" => pure Invalidity.none
     | .str "1-2" => pure .firstOrSecond
     | .str "3" => pure .third
-    | _ => throw s!"{p.path}.invalidita musi byt zadna, 1-2 nebo 3"
-  let .arr a := p.field "deti" (.arr #[]) | throw s!"{p.path}.deti musi byt seznam"
+    | _ => throw s!"{p.path}.invalidita musí být zadna, 1-2 nebo 3"
+  let .arr a := p.field "deti" (.arr #[]) | throw s!"{p.path}.deti musí být seznam"
   let children ← a.toList.zipIdx.mapM fun (v, i) => do
     let path := s!"{p.path}.deti[{i}]"
     match v with
@@ -298,12 +298,12 @@ def parsePersonal (j : InputObj) (monthly : Bool := false) : Except String Perso
       let n ← num child "poradi"
       if h : 0 < n.toNat then
         pure { order := ⟨n.toNat, h⟩, ztpp := ← flag child "ztpp", months := ← claimMonths child "mesice" monthly }
-      else throw s!"{path}.poradi musi byt kladne cele cislo"
+      else throw s!"{path}.poradi musí být kladné celé číslo"
   let mut seen : List (Nat × Fin 12) := []
   for (child, i) in children.zipIdx do
     for m in child.months.getD (List.finRange 12) do
       if seen.contains (child.order.val, m) then
-        throw s!"{p.path}.deti[{i}].poradi: poradi {child.order.val} je pouzito dvakrat v mesici {m.val + 1}"
+        throw s!"{p.path}.deti[{i}].poradi: pořadí {child.order.val} je použito dvakrát v měsíci {m.val + 1}"
       seen := (child.order.val, m) :: seen
   return {
       spouseWithToddler := (← flag p "manzelSDitetemDo3")
@@ -315,26 +315,26 @@ def parsePersonal (j : InputObj) (monthly : Bool := false) : Except String Perso
       children }
 
 def parseLosses (p : Params) (j : InputObj) : Except String (List PriorLoss) := do
-  let .arr entries := j.field "drivejsiZtraty" (.arr #[]) | throw s!"{j.path}.drivejsiZtraty musi byt seznam"
+  let .arr entries := j.field "drivejsiZtraty" (.arr #[]) | throw s!"{j.path}.drivejsiZtraty musí být seznam"
   let mut losses := []
   for (value, i) in entries.toList.zipIdx do
     let a ← inputObj s!"{j.path}.drivejsiZtraty[{i}]" value ["rok", "zustatek", "uplatnit", "vzdani"]
     let year := (← requiredAmount a "rok").toNat
     if year = 0 || p.year ≤ year || losses.any (fun (l : PriorLoss) => l.year == year) then
-      throw s!"{a.path}.rok musi byt jedinecny drivejsi rok"
+      throw s!"{a.path}.rok musí být jedinečný dřívější rok"
     losses := { year, available := (← requiredAmount a "zustatek").toNat, requested := (← requiredAmount a "uplatnit").toNat,
                 waived := ← flag a "vzdani" } :: losses
   return losses.reverse
 
 def parseGifts (x : InputObj) : Except String (List ReceivedGift) := do
-  let .arr gifts := x.field "prijateDary" (.arr #[]) | throw s!"{x.path}.prijateDary musi byt seznam"
+  let .arr gifts := x.field "prijateDary" (.arr #[]) | throw s!"{x.path}.prijateDary musí být seznam"
   gifts.toList.zipIdx.mapM fun (value, i) => do
     let a ← inputObj s!"{x.path}.prijateDary[{i}]" value ["darce", "castka", "prilezitostny", "osvobozeni"]
     let exemption ← match a.field "osvobozeni" (.str "zadne") with
       | .str "zadne" => pure GiftExemption.none
       | .str "pribuzny" => pure .relative
       | .str "domacnost" => pure .household
-      | _ => throw s!"{a.path}.osvobozeni musi byt zadne, pribuzny nebo domacnost"
+      | _ => throw s!"{a.path}.osvobozeni musí být zadne, pribuzny nebo domacnost"
     return { donor := (← requiredAmount a "darce").toNat, amount := ← requiredAmount a "castka",
              occasional := ← flag a "prilezitostny", exemption }
 
@@ -354,7 +354,7 @@ def parseTaxpayer (p : Params) (j : InputObj) : Except String Taxpayer := do
     let a ← o.object "prechod" ["pohledavky", "dluhy", "zasoby"]
     let t : Transition := { receivables := ← num a "pohledavky", debts := ← num a "dluhy", stock := ← num a "zasoby" }
     if mode == .flat && (t.debts != 0 || t.stock != 0) then
-      throw s!"{a.path}: pri vydajich procentem z prijmu se zaklad upravuje jen o pohledavky (§ 23 odst. 8 pism. b) bod 3)"
+      throw s!"{a.path}: při výdajích procentem z příjmu se základ upravuje jen o pohledávky (§ 23 odst. 8 písm. b) bod 3)"
     pure (some t)
   let (rentMode, rentExpenses) ← expenses rj
   pure {
@@ -418,14 +418,14 @@ def parseActivityMonths (o : InputObj) (baseKey workedKey participationKey : Str
     Except String (Option ActivityMonths) := do
   if (o.fields.get? baseKey).isNone then
     for key in [workedKey, participationKey] do
-      if (o.fields.get? key).isSome then throw s!"{o.path}.{key} vyzaduje {baseKey}"
+      if (o.fields.get? key).isSome then throw s!"{o.path}.{key} vyžaduje {baseKey}"
     return none
   let forBase ← monthsPaid o baseKey
   let forParticipation ← monthsPaid o participationKey forBase
   let worked ← monthsPaid o workedKey (max forBase forParticipation)
   let months : ActivityMonths := { worked, forBase, forParticipation }
   unless months.coversCounts do
-    throw s!"{o.path}.{workedKey}: pocet mesicu vykonu musi pokryt mesice pro § 5b i § 10"
+    throw s!"{o.path}.{workedKey}: počet měsíců výkonu musí pokrýt měsíce pro § 5b i § 10"
   return some months
 
 /-- Rocni pojistne OSVC, o ktere varianta zada poctem kalendarnich mesicu. Zdravotni pojistne
@@ -454,10 +454,10 @@ def parseHealthSchedule (p : Params) (o : InputObj) (jobMonths : List (Fin 12) :
     let r ← a.object "prehled" ["mesic", "vymerovaciZaklad", "mesicuVykonu"]
     let since := (← requiredAmount r "mesic").toNat
     let worked := (← requiredAmount r "mesicuVykonu").toNat
-    if since < 1 || since > 12 || worked < 1 || worked > 12 then throw s!"{r.path}: neplatne mesice"
+    if since < 1 || since > 12 || worked < 1 || worked > 12 then throw s!"{r.path}: neplatné měsíce"
     pure (some (since, (⟨(← requiredAmount r "vymerovaciZaklad"), worked⟩ : CzLaw.ZdravotniPojistne.Osvc.PreviousReport)))
   else pure none
-  if start && (report.isSome || previous.isSome) then throw s!"{a.path}: pri zahajeni neni predchozi prehled"
+  if start && (report.isSome || previous.isSome) then throw s!"{a.path}: při zahájení není předchozí přehled"
   let advances ← (List.finRange 12).mapM fun m => do
     let advance := CzLaw.ZdravotniPojistne.Osvc.ordinaryAdvance p
     if !active.contains m then return 0
@@ -468,7 +468,7 @@ def parseHealthSchedule (p : Params) (o : InputObj) (jobMonths : List (Fin 12) :
     if start then return advance minimum none
     if let some (since, r) := report then
       if since ≤ m.val + 1 then return advance minimum (some r)
-    let some old := previous | throw s!"{a.path}.dosavadniZaloha je povinna pred pouzitim prehledu"
+    let some old := previous | throw s!"{a.path}.dosavadniZaloha je povinná před použitím přehledu"
     return max old (advance minimum none)
   return some { minimumMonths := required.length, advances, paid := ← optionalAmount a "zaplaceno" }
 
@@ -482,14 +482,14 @@ def parsePensionSchedule (p : Params) (o : InputObj) (pension : Option ActivityY
   if (o.fields.get? "duchodoveZalohy").isNone then return none
   let a ← o.object "duchodoveZalohy" ["mesice", "prehled", "dosavadniZaloha", "zaplaceno"]
   let some (.single activity _) := pension
-    | throw s!"{a.path} vyzaduje jeden druh cinnosti s poctem mesicu"
+    | throw s!"{a.path} vyžaduje jeden druh činnosti s počtem měsíců"
   let due := (← claimMonths a "mesice" false).getD (List.finRange 12)
   let previous := (← optionalAmount a "dosavadniZaloha").getD 0
   let report ← if (a.fields.get? "prehled").isSome then do
     let r ← a.object "prehled" ["mesic", "danovyZaklad", "mesicuVykonu"]
     let filed := (← requiredAmount r "mesic").toNat
     let worked := (← requiredAmount r "mesicuVykonu").toNat
-    if filed < 1 || filed > 12 || worked < 1 || worked > 12 then throw s!"{r.path}: neplatne mesice"
+    if filed < 1 || filed > 12 || worked < 1 || worked > 12 then throw s!"{r.path}: neplatné měsíce"
     pure (some (filed, (⟨(← requiredAmount r "danovyZaklad"), worked⟩ : CzLaw.SocialniPojistne.Osvc.PreviousReport)))
   else pure none
   let exempt := history.any (·.advanceExempt p false)
@@ -522,8 +522,8 @@ def parsePremiums (p : Params) (j : InputObj) (wageBase : Nat := 0) (jobMonths :
   let secondary ← parseActivityMonths o "duchodoveVedlejsiMesicu" "duchodoveVedlejsiVykonMesicu" "duchodoveRozhodneMesicu"
   let pension ← match main, secondary with
     | some m, some s => do
-      if m.worked + s.worked > 12 then throw s!"{o.path}: soucet mesicu vykonu hlavni a vedlejsi cinnosti presahuje 12"
-      if m.worked + s.worked = 0 then throw s!"{o.path}: u obou druhu cinnosti chybi mesice vykonu"
+      if m.worked + s.worked > 12 then throw s!"{o.path}: součet měsíců výkonu hlavní a vedlejší činnosti přesahuje 12"
+      if m.worked + s.worked = 0 then throw s!"{o.path}: u obou druhů činnosti chybí měsíce výkonu"
       if m.worked = 0 then pure (some (.single .secondary s))
       else if s.worked = 0 then pure (some (.single .main m))
       else pure (some (.mixed m s))
@@ -537,14 +537,14 @@ def parsePremiums (p : Params) (j : InputObj) (wageBase : Nat := 0) (jobMonths :
     let start := (← requiredAmount h "rok").toNat
     let previous := (← optionalAmount h "posledniPredchoziRok").map Int.toNat
     if start = 0 || p.year < start || previous.any (fun y => y = 0 || start ≤ y) then
-      throw s!"{h.path}: neplatne poradi roku cinnosti"
+      throw s!"{h.path}: neplatné pořadí roku činnosti"
     pure (some { startYear := start, previousYear := previous })
   else pure none
   let retirementMonths ← if (o.fields.get? "starobniDuchodMesicu").isSome then
     some <$> monthsPaid o "starobniDuchodMesicu" else pure none
   let healthSchedule ← parseHealthSchedule p o jobMonths
   if let some s := healthSchedule then
-    if health.any (· != s.minimumMonths) then throw s!"{o.path}.zdravotniMinimumMesicu nesouhlasi s prehledem mesicu"
+    if health.any (· != s.minimumMonths) then throw s!"{o.path}.zdravotniMinimumMesicu nesouhlasí s přehledem měsíců"
   let health := health.orElse fun _ => healthSchedule.map (·.minimumMonths)
   let pensionSchedule ← parsePensionSchedule p o pension startHistory
   let choices : CzLaw.SocialniPojistne.Osvc.Choices :=
@@ -552,7 +552,7 @@ def parsePremiums (p : Params) (j : InputObj) (wageBase : Nat := 0) (jobMonths :
   if choices != {} then
     match pension with
     | some (.single ..) => pure ()
-    | _ => throw s!"{o.path}: duchodovaPrihlaska a duchodovyUrcenyZaklad vyzaduji jeden druh cinnosti s poctem mesicu"
+    | _ => throw s!"{o.path}: duchodovaPrihlaska a duchodovyUrcenyZaklad vyžadují jeden druh činnosti s počtem měsíců"
   let given ← num o "zakladyZeZamestnani"
   let employeeBase := if (o.fields.get? "zakladyZeZamestnani").isSome then given.toNat else wageBase
   return { health, pension, startHistory, retirementMonths, healthSchedule, pensionSchedule, choices, employeeBase }
@@ -569,7 +569,7 @@ structure FlatRegime where
 def parseTaxPayments (a : InputObj) : Except String TaxPayments := do
   let withheld ← num a "srazeneZalohy"
   let refunded ← num a "vracenyPreplatek"
-  if refunded > withheld then throw s!"{a.path}.vracenyPreplatek presahuje srazene zalohy"
+  if refunded > withheld then throw s!"{a.path}.vracenyPreplatek přesahuje sražené zálohy"
   return { withheld, refunded, other := ← num a "ostatniDanoveZalohy", bonuses := ← num a "vyplaceneBonusy" }
 
 def parsePaidAdvances (o : InputObj) : Except String (Option CzLaw.Zdp.PausalniRezim.PaidAdvances) := do
@@ -590,14 +590,14 @@ def parseFlatRegime (p : Params) (j : InputObj) : Except String (Option FlatRegi
     | some 1 => pure Zdp.PausalniRezim.Band.first
     | some 2 => pure .second
     | some 3 => pure .third
-    | _ => throw s!"{o.path}.{key} musi byt 1, 2 nebo 3"
+    | _ => throw s!"{o.path}.{key} musí být 1, 2 nebo 3"
   let chosen ← band "pasmo"
   let notified ← if (o.fields.get? "oznamenePasmo").isSome then some <$> band "oznamenePasmo" else pure none
   let some months := (natValue (o.field "mesicu" (toJson 12))).filter (fun m => 1 ≤ m && m ≤ 12)
-    | throw s!"{o.path}.mesicu musi byt pocet mesicu 1 az 12"
+    | throw s!"{o.path}.mesicu musí být počet měsíců 1 až 12"
   let surcharge ← flag o "prirazka"
-  if surcharge && !p.period.from2027 then throw s!"{o.path}.prirazka je dostupna od roku 2027"
-  if surcharge && chosen != .first then throw s!"{o.path}.prirazka vyzaduje prvni pasmo"
+  if surcharge && !p.period.from2027 then throw s!"{o.path}.prirazka je dostupná od roku 2027"
+  if surcharge && chosen != .first then throw s!"{o.path}.prirazka vyžaduje první pásmo"
   return some { chosen, months, notified, paid := ← parsePaidAdvances o, surcharge }
 
 structure MonthlyWage where
@@ -649,48 +649,48 @@ def wageInsurance (p : Params) (wages : List MonthlyWage) : List WageInsurance :
 
 def parseWages (j : InputObj) : Except String (List MonthlyWage) := do
   let some data := j.fields.get? "mzdyPoMesicich" | return []
-  if (j.fields.get? "zamestnani").isSome then throw s!"{j.path}: mzdyPoMesicich a zamestnani zadavaji stejnou mzdu"
-  let .arr entries := data | throw s!"{j.path}.mzdyPoMesicich musi byt seznam"
+  if (j.fields.get? "zamestnani").isSome then throw s!"{j.path}: mzdyPoMesicich a zamestnani zadávají stejnou mzdu"
+  let .arr entries := data | throw s!"{j.path}.mzdyPoMesicich musí být seznam"
   let mut wages := []
   for (value, i) in entries.toList.zipIdx do
     let a ← inputObj s!"{j.path}.mzdyPoMesicich[{i}]" value
       ["mesic", "hrubaMzda", "osobni", "prohlaseni", "platce", "doplatekZdravotniho"]
     let m ← requiredAmount a "mesic"
     if m < 1 || m > 12 || wages.any (fun (w : MonthlyWage) => w.month = m.toNat) then
-      throw s!"{a.path}.mesic musi byt jedinecny mesic 1 az 12"
+      throw s!"{a.path}.mesic musí být jedinečný měsíc 1 až 12"
     let gross ← requiredAmount a "hrubaMzda"
     let healthTopUp ← match a.field "doplatekZdravotniho" (.str "zadny") with
       | .str "zadny" => pure TopUpPayer.none
       | .str "zamestnanec" => pure TopUpPayer.employee
       | .str "zamestnavatel" => pure TopUpPayer.employer
-      | _ => throw s!"{a.path}.doplatekZdravotniho musi byt zadny, zamestnanec nebo zamestnavatel"
+      | _ => throw s!"{a.path}.doplatekZdravotniho musí být zadny, zamestnanec nebo zamestnavatel"
     let signed ← if (a.fields.get? "prohlaseni").isSome then flag a "prohlaseni" else pure true
     let payer := (← optionalAmount a "platce").map Int.toNat
     wages := { month := m.toNat, gross, healthTopUp, payer, signed, personal := ← parsePersonal a true } :: wages
   return wages.reverse
 
 def parseAgreements (j : InputObj) (wages : List MonthlyWage) : Except String (List AgreementMonth) := do
-  let .arr entries := j.field "dpp" (.arr #[]) | throw s!"{j.path}.dpp musi byt seznam"
+  let .arr entries := j.field "dpp" (.arr #[]) | throw s!"{j.path}.dpp musí být seznam"
   let mut result := []
   for (value, i) in entries.toList.zipIdx do
     let a ← inputObj s!"{j.path}.dpp[{i}]" value ["platce", "mesic", "odmeny", "prohlaseni", "osobni"]
     let payer := (← requiredAmount a "platce").toNat
     let month := (← requiredAmount a "mesic").toNat
-    if month < 1 || month > 12 then throw s!"{a.path}.mesic musi byt 1 az 12"
+    if month < 1 || month > 12 then throw s!"{a.path}.mesic musí být 1 až 12"
     if result.any (fun (g : AgreementMonth) => g.payer == payer && g.month == month) then
-      throw s!"{a.path}: vsechny odmeny jednoho platce za mesic patri do jednoho seznamu"
+      throw s!"{a.path}: všechny odměny jednoho plátce za měsíc patří do jednoho seznamu"
     let wage := wages.find? (fun w => w.samePayer payer month)
     let signed ← if (a.fields.get? "prohlaseni").isSome then flag a "prohlaseni" else pure (wage.any (·.signed))
     if wage.any (fun w => w.signed != signed) then
-      throw s!"{a.path}.prohlaseni musi odpovidat prohlaseni u mzdy tehoz platce"
+      throw s!"{a.path}.prohlaseni musí odpovídat prohlášení u mzdy téhož plátce"
     if wage.isSome && (a.fields.get? "osobni").isSome then
-      throw s!"{a.path}.osobni: spolecne mesicni slevy zadejte u mzdy tehoz platce"
+      throw s!"{a.path}.osobni: společné měsíční slevy zadejte u mzdy téhož plátce"
     if signed && (result.any (fun (g : AgreementMonth) => g.signed && g.month == month) ||
         wages.any (fun w => w.signed && w.month == month && w.payer != some payer)) then
-      throw s!"{a.path}.prohlaseni je jiz u jineho platce v tomto mesici"
-    let .arr pay := a.field "odmeny" .null | throw s!"{a.path}.odmeny musi byt seznam"
+      throw s!"{a.path}.prohlaseni je již u jiného plátce v tomto měsíci"
+    let .arr pay := a.field "odmeny" .null | throw s!"{a.path}.odmeny musí být seznam"
     let earnings ← pay.toList.mapM fun v => do
-      let some n := natValue v | throw s!"{a.path}.odmeny musi byt v celych nezapornych Kc"
+      let some n := natValue v | throw s!"{a.path}.odmeny musí být v celých nezáporných Kč"
       pure (n : Int)
     result := { payer, month, earnings, signed, personal := ← parsePersonal a true } :: result
   return result.reverse
@@ -698,10 +698,10 @@ def parseAgreements (j : InputObj) (wages : List MonthlyWage) : Except String (L
 def parseObzp (p : Params) (j : InputObj) : Except String (Option (List Int)) := do
   if (j.fields.get? "obzp").isNone then return none
   let a ← j.object "obzp" ["trvalyPobyt", "zamestnani", "osvc", "stat"]
-  if (a.fields.get? "trvalyPobyt").isNone then throw s!"{a.path}.trvalyPobyt je povinne"
+  if (a.fields.get? "trvalyPobyt").isNone then throw s!"{a.path}.trvalyPobyt je povinné"
   let resident ← flag a "trvalyPobyt"
   let covered (key : String) : Except String (List (Fin 12)) := do
-    let some ms ← claimMonths a key false | throw s!"{a.path}.{key} je povinne i pro prazdny seznam"
+    let some ms ← claimMonths a key false | throw s!"{a.path}.{key} je povinné i pro prázdný seznam"
     return ms
   let employee ← covered "zamestnani"
   let selfEmployed ← covered "osvc"
@@ -806,12 +806,12 @@ def filingLabel (p : Params) (a : Assessment) : String := Id.run do
 def Variant.assess (v : Variant) (p : Params) : Except String Assessment := do
   let assessPension (year : ActivityYear) := do
     let eligible := v.premiums.retirementMonths.getD 0
-    if year.worked < eligible then throw "starobniDuchodMesicu presahuje pocet mesicu vykonu"
+    if year.worked < eligible then throw "starobniDuchodMesicu přesahuje počet měsíců výkonu"
     let some r := CzLaw.SocialniPojistne.Osvc.computeYear p year v.taxpayer v.premiums.startHistory v.premiums.employeeBase eligible
       (if v.premiums.choices == {} then none else some v.premiums.choices)
       | throw (if v.premiums.choices.chosenBase.isSome then
-          "duchodovyUrcenyZaklad vyzaduje ucast na pojisteni a castku od povinneho zakladu do rocniho maxima"
-        else "nenulovy dilci zaklad § 7 nelze rozdelit bez zapocteneho mesice pro § 10 nebo § 5b")
+          "duchodovyUrcenyZaklad vyžaduje účast na pojištění a částku od povinného základu do ročního maxima"
+        else "nenulový dílčí základ § 7 nelze rozdělit bez započteného měsíce pro § 10 nebo § 5b")
     pure (year, r)
   let withheld := if v.agreements.isEmpty then none else some (v.agreements.map (·.withheld p)).sum
   let wageWithheld := if v.wages.isEmpty then none else some (v.wages.map (·.withheld p)).sum
@@ -824,15 +824,15 @@ def Variant.assess (v : Variant) (p : Params) : Except String Assessment := do
     withheld := v.taxpayer.withheld || credit > 0 }
   let credited := !(v.foreignGeneral.isEmpty && v.foreignSeparate.isEmpty)
   if let some f := v.flat then
-    if credited then throw "zapocetZahranicniDane je urcen pro bezny rezim"
-    if v.premiums.healthSchedule.isSome then throw "zdravotniZalohy jsou urceny pro bezny rezim po cely rok"
-    if v.premiums.pensionSchedule.isSome then throw "duchodoveZalohy jsou urceny pro bezny rezim po cely rok"
+    if credited then throw "zapocetZahranicniDane je určen pro běžný režim"
+    if v.premiums.healthSchedule.isSome then throw "zdravotniZalohy jsou určeny pro běžný režim po celý rok"
+    if v.premiums.pensionSchedule.isSome then throw "duchodoveZalohy jsou určeny pro běžný režim po celý rok"
     let flat := Zdp.PausalniRezim.compute p f.chosen f.months
       { v.forIncomeTests with employment := v.taxpayer.employment + agreementWages v.agreements false p } f.notified f.surcharge
     let surcharge := if f.surcharge then CzLaw.Zdp.PausalniRezim.surchargeTotal f.months else 0
-    if flat.amounts.isSome && v.premiums.choices != {} then throw "duchodove volby jsou urceny pro bezny rezim"
+    if flat.amounts.isSome && v.premiums.choices != {} then throw "důchodové volby jsou určeny pro běžný režim"
     if flat.amounts.isSome && v.taxpayer.selfEmployed.transition.isSome then
-      throw "osvc.prechod patri do roku pred zmenou, ne do roku s dani rovnou pausalni dani"
+      throw "osvc.prechod patří do roku před změnou, ne do roku s dani rovnou paušální dani"
     if flat.amounts.isSome then return { variant := v, flat := some flat, agreementTax := withheld, wageTax := wageWithheld }
     -- MODEL: [failed-default.main] bez udaju pro prehled predpokladame hlavni cinnost v mesicich rezimu a zadne vyloucene mesice.
     let (year, pension) ← assessPension (v.premiums.pension.getD (.single .main { worked := f.months }))
@@ -844,7 +844,7 @@ def Variant.assess (v : Variant) (p : Params) : Except String Assessment := do
       variant := v, flat := some flat, agreementTax, wageTax, tax := some r.tax, pension := some (year, r.pension)
       health := some (CzLaw.ZdravotniPojistne.Osvc.minimumMultiple, r.health), balances := r.balances, taxBalance := r.balances.map (·.tax) }
   if v.premiums.retirementMonths.isSome && v.premiums.pension.isNone then
-    throw "starobniDuchodMesicu vyzaduje mesice duchodoveho pojisteni"
+    throw "starobniDuchodMesicu vyžaduje měsíce důchodového pojištění"
   let withPayments := { taxInput with withheld := taxInput.withheld || v.payments.any (·.withheld > 0) }
   let c := computeCredited p withPayments v.separateIncome
     (v.foreignGeneral.map (·.toForeignIncome)) (v.foreignSeparate.map (·.toForeignIncome))
@@ -1540,20 +1540,20 @@ def variantKeys : List String := ["zapocetZahranicniDane", "samostatnyZaklad", "
 /-- § 38f odst. 8 a 10: jedna polozka za stat a zaklad dane, do ktereho prijem patri. -/
 def parseForeign (j : InputObj) : Except String (List CreditSource × List CreditSource) := do
   let some data := j.fields.get? "zapocetZahranicniDane" | return ([], [])
-  let .arr entries := data | throw s!"{j.path}.zapocetZahranicniDane musi byt seznam"
+  let .arr entries := data | throw s!"{j.path}.zapocetZahranicniDane musí být seznam"
   let mut general := []
   let mut separate := []
   let mut seen : List (String × String) := []
   for (value, i) in entries.toList.zipIdx do
     let a ← inputObj s!"{j.path}.zapocetZahranicniDane[{i}]" value ["stat", "zaklad", "prijem", "dan", "sazbaSmlouvy", "prijem10", "dan10"]
-    let .str state := a.field "stat" .null | throw s!"{a.path}.stat musi byt text"
-    let .str base := a.field "zaklad" (.str "obecny") | throw s!"{a.path}.zaklad musi byt obecny nebo samostatny"
+    let .str state := a.field "stat" .null | throw s!"{a.path}.stat musí být text"
+    let .str base := a.field "zaklad" (.str "obecny") | throw s!"{a.path}.zaklad musí být obecny nebo samostatny"
     let state := state.trimAscii.toString
-    if state.isEmpty then throw s!"{a.path}.stat musi byt neprazdny"
-    if seen.contains (state, base) then throw s!"{a.path}: stat {state} je v zakladu {base} uveden dvakrat"
+    if state.isEmpty then throw s!"{a.path}.stat musí být neprázdný"
+    if seen.contains (state, base) then throw s!"{a.path}: stát {state} je v základu {base} uveden dvakrát"
     seen := (state, base) :: seen
     let rate ← centAmount a "sazbaSmlouvy"
-    if (a.fields.get? "sazbaSmlouvy").isNone || rate > 100 then throw s!"{a.path}.sazbaSmlouvy musi byt procento 0 az 100"
+    if (a.fields.get? "sazbaSmlouvy").isNone || rate > 100 then throw s!"{a.path}.sazbaSmlouvy musí být procento 0 až 100"
     let f : CreditSource := {
       state, index := i, income := ← requiredAmount a "prijem",
       taxPaid := ← requiredAmount a "dan", treatyRatePct := rate
@@ -1562,28 +1562,28 @@ def parseForeign (j : InputObj) : Except String (List CreditSource × List Credi
       if base != "obecny" || (a.fields.get? "prijem10").isNone || (a.fields.get? "dan10").isNone ||
           f.income10 > f.income || f.tax10 > f.taxPaid || (f.income10 == 0 && f.tax10 > 0) ||
           (f.income10 == f.income && f.tax10 != f.taxPaid) then
-        throw s!"{a.path}: prijem10 a dan10 musi spolecne vymezit cast obecneho zakladu a dane"
+        throw s!"{a.path}: prijem10 a dan10 musí společně vymezit část obecného základu a daně"
     match base with
     | "obecny" => general := general ++ [f]
     | "samostatny" => separate := separate ++ [f]
-    | _ => throw s!"{a.path}.zaklad musi byt obecny nebo samostatny"
+    | _ => throw s!"{a.path}.zaklad musí být obecny nebo samostatny"
   return (general, separate)
 
 def parseVariant (p : Params) (j : InputObj) (fallback : String) : Except String Variant := do
   let .str name := j.field "nazev" (.str fallback)
-    | throw s!"{j.path}.nazev musi byt text"
+    | throw s!"{j.path}.nazev musí být text"
   if name.trimAscii.isEmpty || name.toList.any (fun c =>
       c.toNat < 32 || (127 ≤ c.toNat && c.toNat ≤ 159) || c.toNat == 0x2028 || c.toNat == 0x2029) then
-    throw s!"{j.path}.nazev musi byt neprazdny jednoradkovy text"
+    throw s!"{j.path}.nazev musí být neprázdný jednořádkový text"
   let flow ← if (j.fields.get? "tok").isSome then do
     let f ← j.object "tok" ["prijato", "zaplaceno"]
     for key in ["prijato", "zaplaceno"] do
-      unless (f.fields.get? key).isSome do throw s!"{f.path}.{key} je povinne"
+      unless (f.fields.get? key).isSome do throw s!"{f.path}.{key} je povinné"
     pure (some (⟨← num f "prijato", ← num f "zaplaceno"⟩ : CashFlow))
   else pure none
   let flat ← parseFlatRegime p j
   let payments ← if (j.fields.get? "platbyDane").isSome then do
-    if flat.isSome then throw s!"{j.path}.platbyDane: u pausalniho rezimu patri platby do zaplaceneZalohy"
+    if flat.isSome then throw s!"{j.path}.platbyDane: u paušálního režimu patří platby do zaplaceneZalohy"
     let a ← j.object "platbyDane" ["srazeneZalohy", "vracenyPreplatek", "ostatniDanoveZalohy", "vyplaceneBonusy"]
     let _ ← requiredAmount a "srazeneZalohy"
     some <$> parseTaxPayments a
@@ -1593,7 +1593,7 @@ def parseVariant (p : Params) (j : InputObj) (fallback : String) : Except String
   let (foreignGeneral, foreignSeparate) ← parseForeign j
   let separateIncome ← num (← j.object "samostatnyZaklad" ["zahranicniDividendy"]) "zahranicniDividendy"
   if (foreignSeparate.map (·.income)).sum > separateIncome then
-    throw s!"{j.path}.zapocetZahranicniDane: prijmy v samostatnem zakladu presahuji samostatnyZaklad.zahranicniDividendy"
+    throw s!"{j.path}.zapocetZahranicniDane: příjmy v samostatném základu přesahují samostatnyZaklad.zahranicniDividendy"
   let t ← parseTaxpayer p j
   let filing ← j.object "priznani" ["soubezniPlatci", "prohlaseniUVsech"]
   let fact (key : String) : Except String (Option Bool) :=
@@ -1626,7 +1626,7 @@ def expandCooperation (p : Params) (j : InputObj) (owner : Variant) : Except Str
   let partner := partner.prepareForms p owner.forms
   let numerator ← requiredAmount a "podilProcent"
   let denominator := (← optionalAmount a "jmenovatelPodilu").getD 1
-  if denominator = 0 then throw s!"{a.path}.jmenovatelPodilu musi byt kladny"
+  if denominator = 0 then throw s!"{a.path}.jmenovatelPodilu musí být kladný"
   let result := cooperate owner.taxpayer partner.taxpayer ((numerator : Rat) / denominator)
     (← requiredAmount a "mesicu").toNat (← flag a "umrti") (owner.hasFlatTax p || partner.hasFlatTax p)
   let (fromActivity, toActivity) ← result.mapError fun e => s!"{a.path}: {e}"
@@ -1637,7 +1637,7 @@ def expandCooperation (p : Params) (j : InputObj) (owner : Variant) : Except Str
     cooperation := true
     changes := partner.changes ++ transferred
     taxpayer := { partner.taxpayer with selfEmployed := toActivity } }
-  if first.hasFlatTax p || second.hasFlatTax p then throw s!"{a.path}: § 13/4: dan rovna pausalni dani"
+  if first.hasFlatTax p || second.hasFlatTax p then throw s!"{a.path}: § 13/4: daň rovná paušální dani"
   return [first, second]
 
 /-- RFC 7396: objekty se slucuji do hloubky, klic s hodnotou null se odstrani, jina hodnota vcetne seznamu nahradi puvodni. -/
@@ -1657,7 +1657,7 @@ def expandBase (path : String) (value : Json) (earlier : List (String × Json ×
     Except String (Json × Option (Nat × Nat)) := do
   let .ok fields := value.getObj? | return (value, none)
   let some ref := fields.get? "zaklad" | return (value, none)
-  let .str name := ref | throw s!"{path}.zaklad musi byt nazev drivejsi varianty"
+  let .str name := ref | throw s!"{path}.zaklad musí být název dřívější varianty"
   match earlier.filter (·.1 == name) with
   | [(_, base, first, count)] =>
     let patch := Json.mkObj (fields.toList.filter (·.1 != "zaklad"))
@@ -1665,8 +1665,8 @@ def expandBase (path : String) (value : Json) (earlier : List (String × Json ×
       | .obj b => Json.mkObj (b.toList.filter (·.1 != "nazev"))
       | other => other
     return (mergePatch inherited patch, some (first, count))
-  | [] => throw s!"{path}.zaklad: drivejsi varianta {name} neexistuje"
-  | _ => throw s!"{path}.zaklad: nazev {name} ma vice drivejsich variant"
+  | [] => throw s!"{path}.zaklad: dřívější varianta {name} neexistuje"
+  | _ => throw s!"{path}.zaklad: název {name} má více dřívějších variant"
 
 /-- Rok bez vyhlasenych parametru: pravidla zavedeneho obdobi a predpoklad mezd ze vstupu. -/
 -- MODEL: [estimate.scope] predpoklad prijima jen rocni vypocet, ostatni prikazy pocitaji vyhlasena obdobi.
@@ -1675,16 +1675,16 @@ def parseEstimate (value : Json) (year : Nat) : Except String Params := do
     "rozhodnyPrijemDohody"]
   let latest := (Params.all.map (·.year)).foldl max 0
   let rules := ((← optionalAmount o "pravidlaRoku").getD latest).toNat
-  let some base := Params.ofYear? rules | throw s!"$.odhad.pravidlaRoku: nepodporovane obdobi {rules}"
-  if year ≤ rules || rules + 10 < year then throw s!"$.odhad: rok {year} musi nasledovat nejvyse deset let po roce pravidel {rules}"
+  let some base := Params.ofYear? rules | throw s!"$.odhad.pravidlaRoku: nepodporované období {rules}"
+  if year ≤ rules || rules + 10 < year then throw s!"$.odhad: rok {year} musí následovat nejvýše deset let po roce pravidel {rules}"
   let wage (amount growth : String) : Except String (Option Int × Rat) := do
     let fixed ← optionalAmount o amount
-    if fixed.isSome == (o.fields.get? growth).isSome then throw s!"$.odhad vyzaduje prave jedno z poli {amount} a {growth}"
-    if fixed == some 0 then throw s!"$.odhad.{amount} musi byt kladne"
-    let .num n := o.field growth (toJson (0 : Nat)) | throw s!"$.odhad.{growth} musi byt rocni rust v procentech"
+    if fixed.isSome == (o.fields.get? growth).isSome then throw s!"$.odhad vyžaduje právě jedno z polí {amount} a {growth}"
+    if fixed == some 0 then throw s!"$.odhad.{amount} musí být kladné"
+    let .num n := o.field growth (toJson (0 : Nat)) | throw s!"$.odhad.{growth} musí být roční růst v procentech"
     let some hundredths := wholeValue (n.mantissa * 100) n.exponent
-      | throw s!"$.odhad.{growth} vyzaduje presnost nejvyse na setiny procenta"
-    if hundredths < 0 || 10000 < hundredths then throw s!"$.odhad.{growth} musi byt 0 az 100"
+      | throw s!"$.odhad.{growth} vyžaduje přesnost nejvýše na setiny procenta"
+    if hundredths < 0 || 10000 < hundredths then throw s!"$.odhad.{growth} musí být 0 až 100"
     return (fixed, (hundredths : Rat) / 100)
   let (average, averageGrowth) ← wage "prumernaMzda" "rustPrumerneMzdy"
   let (minimum, minimumGrowth) ← wage "minimalniMzda" "rustMinimalniMzdy"
@@ -1695,16 +1695,16 @@ def parseVariants (value : Json) : Except String (Params × List Variant × Json
   let forms ← match root.field "korekce" (.str "formulare") with
     | .str "formulare" => pure true
     | .str "zadne" => pure false
-    | _ => throw "$.korekce musi byt formulare nebo zadne"
+    | _ => throw "$.korekce musí být formulare nebo zadne"
   let year := ((← optionalAmount root "rok").getD p2026.year).toNat
   let p ← match root.fields.get? "odhad", Params.ofYear? year with
     | some estimate, _ => parseEstimate estimate year
     | none, some p => pure p
-    | none, none => throw s!"nepodporovane obdobi {year} pro rocni DPFO"
+    | none, none => throw s!"nepodporované období {year} pro roční DPFO"
   if let some v := root.fields.get? "popis" then
-    unless v.getStr?.isOk do throw "$.popis musi byt text"
-  let some (.arr vs) := root.fields.get? "varianty" | throw "$.varianty musi byt seznam"
-  if vs.isEmpty then throw "$.varianty musi obsahovat alespon jednu variantu"
+    unless v.getStr?.isOk do throw "$.popis musí být text"
+  let some (.arr vs) := root.fields.get? "varianty" | throw "$.varianty musí být seznam"
+  if vs.isEmpty then throw "$.varianty musí obsahovat alespoň jednu variantu"
   let mut variants : List Variant := []
   let mut earlier : List (String × Json × Nat × Nat) := []
   let mut expanded : List Json := []
@@ -1722,7 +1722,7 @@ def parseVariants (value : Json) : Except String (Params × List Variant × Json
       let assigned := (v.foreignGeneral.map (·.income10)).sum
       if assigned > excluded || (v.foreignGeneral.map (·.income)).sum - assigned > available - excluded then
         let source := if k == 0 then path else path ++ ".spoluprace.manzel"
-        throw s!"{source}.zapocetZahranicniDane: prijmy v obecnem zakladu presahuji zdanitelne prijmy § 7 az 10 (overte prijem10 a dan10)"
+        throw s!"{source}.zapocetZahranicniDane: příjmy v obecném základu přesahují zdanitelné příjmy § 7 až 10 (ověřte prijem10 a dan10)"
     let linked := columns.zipIdx.map fun (v, k) =>
       { v with base := base.bind fun (first, count) => if k < count then some (first + k) else none }
     earlier := earlier ++ [((columns.head?.map (·.name)).getD "", input, variants.length, columns.length)]
@@ -1739,7 +1739,7 @@ def printRowChanges (input : Json) (p : Params) (vs : List Assessment) : IO Unit
     let (_, original, _) ← parseVariants (input.setObjVal! "korekce" (.str "zadne"))
     original.mapM (·.assess p)
   match baseline with
-  | .error msg => IO.println s!"Ciste srovnani neni dostupne: {msg}"
+  | .error msg => IO.println s!"Čisté srovnání není dostupné: {msg}"
   | .ok original =>
     let (labels, columns) := tableColumns p (original ++ vs)
     let cells (data : List Assessment) (cols : List (List String)) :=
@@ -1755,20 +1755,20 @@ def advanceCommand (year band : String) (args : List String) : Except String Str
     | "2025" => pure WageYear.y2025
     | "2026" => pure .y2026
     | "2027" => pure .y2027
-    | _ => throw s!"nepodporovane obdobi {year} pro pausalni zalohu"
+    | _ => throw s!"nepodporované období {year} pro paušální zálohu"
   let b ← match band with
     | "1" => pure Zdp.PausalniRezim.Band.first
     | "2" => pure .second
     | "3" => pure .third
-    | _ => throw "pasmo musi byt 1, 2 nebo 3"
+    | _ => throw "pásmo musí být 1, 2 nebo 3"
   let registration ← match args with
     | [] => pure none
     | ["--eet-off", v] => match v.toNat? with
       | some amount => pure (some (amount : Int))
-      | none => throw "prijmy predchoziho roku musi byt nezaporne cele Kc"
+      | none => throw "příjmy předchozího roku musí být nezáporné celé Kč"
     | _ => throw "volba: --eet-off <rozhodne-prijmy-predchoziho-roku>"
   let r ← CzLaw.Zdp.PausalniRezim.monthlyByYear y b registration
-  return s!"Pausalni zaloha {year}, pasmo {band} (Kc)\ndan: {fmt r.tax}\nduchodove: {fmt r.pension}\nzdravotni: {fmt r.health}\ncelkem: {fmt r.total}"
+  return s!"Paušální záloha {year}, pásmo {band} (Kč)\ndaň: {fmt r.tax}\ndůchodové: {fmt r.pension}\nzdravotní: {fmt r.health}\ncelkem: {fmt r.total}"
 
 /-- Lhuta ve vystupu: posledni den, den pred posunem a opora v predpisu. -/
 def deadlineJson (d : CzLaw.DanovyRad.Deadlines.Deadline) (rule : Name) (law : String) (extra : List (String × Json) := []) : Json :=
@@ -1785,23 +1785,23 @@ def deadlinesCommand (data : Json) : Except String String := do
   let p ← match root.fields.get? "odhad", Params.ofYear? year with
     | some estimate, _ => parseEstimate estimate year
     | none, some p => pure p
-    | none, none => throw s!"nepodporovane obdobi {year} pro lhuty"
+    | none, none => throw s!"nepodporované období {year} pro lhůty"
   let months := ((← optionalAmount root "lhutaPriznani").getD 3).toNat
-  if !([3, 4, 6].contains months) then throw "$.lhutaPriznani musi byt 3, 4 nebo 6 mesicu"
+  if !([3, 4, 6].contains months) then throw "$.lhutaPriznani musí být 3, 4 nebo 6 měsíců"
   let nextMonths := ((← optionalAmount root "dalsiLhutaPriznani").getD months).toNat
-  if !([3, 4, 6].contains nextMonths) then throw "$.dalsiLhutaPriznani musi byt 3, 4 nebo 6 mesicu"
+  if !([3, 4, 6].contains nextMonths) then throw "$.dalsiLhutaPriznani musí být 3, 4 nebo 6 měsíců"
   let y : Int := year
   let filing := CzLaw.DanovyRad.Deadlines.filingDeadline y months
   let noReturn ← flag root "bezPriznani"
   let failedFlat ← flag root "nesplneniPausalu"
-  if noReturn && failedFlat then throw "nesplneniPausalu vyzaduje priznani"
+  if noReturn && failedFlat then throw "nesplneniPausalu vyžaduje přiznání"
   let pensionReport := CzLaw.SocialniPojistne.Osvc.reportDeadline filing.last noReturn
   let healthReport := CzLaw.ZdravotniPojistne.Osvc.reportDeadline filing.last noReturn
   let filed (key : String) (deadline : CzLaw.DanovyRad.Deadlines.Deadline) : Except String Std.Time.PlainDate := do
     if (root.fields.get? key).isNone then return deadline.last
     let day ← requiredDate root key
     if day.year.toInt != y + 1 || deadline.last.toEpochDay.val < day.toEpochDay.val then
-      throw s!"$.{key} musi byt den roku {year + 1} nejpozdeji v posledni den lhuty {deadline.last}"
+      throw s!"$.{key} musí být den roku {year + 1} nejpozději v poslední den lhůty {deadline.last}"
     return day
   let pensionFiled ← filed "podaniPrehleduDuchodove" pensionReport
   let healthFiled ← filed "podaniPrehleduZdravotni" healthReport
@@ -1849,18 +1849,18 @@ def deadlinesCommand (data : Json) : Except String String := do
 def vatCommand (data : Json) : Except String String := do
   let root ← inputObj "$" data ["rok", "drivejsiPlatcovstvi", "plneni"]
   let year := (← requiredAmount root "rok").toNat
-  if (Params.ofYear? year).isNone then throw s!"nepodporovane obdobi {year} pro obrat DPH"
+  if (Params.ofYear? year).isNone then throw s!"nepodporované období {year} pro obrat DPH"
   let early ← flag root "drivejsiPlatcovstvi"
-  let .arr entries := root.field "plneni" .null | throw "$.plneni musi byt seznam"
+  let .arr entries := root.field "plneni" .null | throw "$.plneni musí být seznam"
   let supplies ← entries.toList.zipIdx.mapM fun (value, i) => do
     let a ← inputObj s!"$.plneni[{i}]" value ["datum", "uplata"]
     let date ← requiredDate a "datum"
-    if date.year.toInt != (year : Int) then throw s!"{a.path}.datum patri do jineho roku"
-    if (a.fields.get? "uplata").isNone then throw s!"{a.path}.uplata je povinna"
+    if date.year.toInt != (year : Int) then throw s!"{a.path}.datum patří do jiného roku"
+    if (a.fields.get? "uplata").isNone then throw s!"{a.path}.uplata je povinná"
     return { date, amount := ← centAmount a "uplata" : CzLaw.Dph.Registrace.Supply }
   let r := CzLaw.Dph.Registrace.crossings year supplies
-  let day := ((r.starts early).map toString).getD "nevznika"
-  return s!"Obrat za rok {year}: {fmtAmount r.turnover} Kc\nPlatcovstvi DPH: {day}"
+  let day := ((r.starts early).map toString).getD "nevzniká"
+  return s!"Obrat za rok {year}: {fmtAmount r.turnover} Kč\nPlátcovství DPH: {day}"
 
 /-- Body, ve kterych se meni sklon ciste castky podle mesicni mzdy, serazene podle mzdy. -/
 def wageBreakpoints (p : Params) (profit : Int) (months : Nat) (person : Personal) (lo hi : Nat) : List (String × Nat) :=
@@ -1886,21 +1886,21 @@ def wageBreakpoints (p : Params) (profit : Int) (months : Nat) (person : Persona
 def companyCommand (data : Json) : Except String String := do
   let standalone := (data.getObjVal? "vyplacenyPodil").isOk
   let j ← inputObj "$" data <| if standalone then ["rok", "vyplacenyPodil"] else ["rok", "zisk", "mesicu", "mesicniMzda", "osobni", "zdravotniPojisteniJinak", "hledatMzdu", "krokMzdy"]
-  let some p := Params.ofYear? ((← optionalAmount j "rok").getD p2026.year).toNat | throw "nepodporovany rok s.r.o."
+  let some p := Params.ofYear? ((← optionalAmount j "rok").getD p2026.year).toNat | throw "nepodporovaný rok s.r.o."
   if standalone then
     let base := CzLaw.Zdp.Dppo.dividendBase (← centAmount j "vyplacenyPodil")
     return (Json.mkObj [("rok", toJson p.year), ("zakladSrazky", toJson base),
       ("srazka", toJson (CzLaw.Zdp.Dppo.dividendWithholding base))]).compress
   let profit ← requiredAmount j "zisk"
   let months ← monthsPaid j "mesicu"
-  if months == 0 then throw "mesicu musi byt 1 az 12"
+  if months == 0 then throw "$.mesicu musí být 1 až 12"
   let affordable := CzLaw.Zdp.Dppo.affordableWage p months profit.toNat
   let wage := (← optionalAmount j "mesicniMzda").getD affordable
   -- Vyslovne zadana nulova mzda znamena samou dividendu i ve mzdove vetvi.
   let explicitZero := (j.fields.get? "mesicniMzda").isSome && wage == 0
-  if wage < p.minimumWage && !explicitZero then throw "rozpocet nebo zadana mzda nedosahuje minimalni mzdy za plny mesic"
+  if wage < p.minimumWage && !explicitZero then throw "rozpočet nebo zadaná mzda nedosahuje minimální mzdy za plný měsíc"
   let pay := if explicitZero then {} else CzLaw.Zdp.Dppo.payroll p months wage
-  if profit < pay.cost then throw "mzda a odvody firmy prevysuji zisk"
+  if profit < pay.cost then throw "mzda a odvody firmy převyšují zisk"
   let person ← parsePersonal j
   let coveredFlag ← flag j "zdravotniPojisteniJinak"
   let covered := (j.fields.get? "zdravotniPojisteniJinak").isNone || coveredFlag
@@ -1920,8 +1920,8 @@ def companyCommand (data : Json) : Except String String := do
     let step ← if j.field "krokMzdy" .null == .str "auto" then
         pure ((affordable - lo) / (maxSteps + 1) + 1)
       else pure ((← optionalAmount j "krokMzdy").getD 1).toNat
-    if step = 0 then throw "$.krokMzdy musi byt kladny"
-    if (affordable - lo) / step > maxSteps then throw "$.krokMzdy: pruchod by presahl 500 000 mezd, zvolte vetsi krok"
+    if step = 0 then throw "$.krokMzdy musí být kladný"
+    if (affordable - lo) / step > maxSteps then throw "$.krokMzdy: průchod by přesáhl 500 000 mezd, zvolte větší krok"
     -- Kdyz rozpocet nestaci ani na minimalni mzdu, zbyva sama dividenda.
     let possible := lo ≤ affordable
     let (best, bestNet) := if possible then CzLaw.Zdp.Dppo.bestWage p profit months person covered lo affordable step
@@ -1947,12 +1947,47 @@ def readJsonFile (path : String) : IO (Except String Json) := do
   let input ← read.toBaseIO
   -- Uvodni znacka BOM z editoru neni soucasti JSON, RFC 8259 ji dovoluje ignorovat.
   let text := input.map fun s => if s.startsWith "\uFEFF" then (s.drop 1).toString else s
-  return (text.mapError (fun e => s!"nelze precist soubor {path}: {e}")) >>= Json.parse
+  return (text.mapError (fun e => s!"nelze přečíst soubor {path}: {e}")) >>= fun content =>
+    (Json.parse content).mapError fun e => s!"{path}: neplatný JSON ({e})"
+
+/-- Stejna napoveda pri chybe pouziti i na vyslovnou zadost. -/
+def usage : String := "\
+Použití: lake exe dpfo [--json | --data] SOUBOR.json
+         lake exe dpfo PŘÍKAZ [ARGUMENTY]
+
+Roční výpočet
+  Bez volby vypíše tabulku. Místo souboru lze uvést - pro standardní vstup.
+  --json  Doklad s částkami, použitými pravidly, citacemi a korekcemi
+  --data  Částky a rozbalený vstup bez citací
+
+Další výpočty
+  sro SOUBOR.json          Mzda a dividenda v jednočlenné s.r.o.
+  dph SOUBOR.json          Obrat a vznik plátcovství DPH
+  terminy SOUBOR.json      Lhůty přiznání, přehledů a plateb
+  pausalni-zaloha ROK PÁSMO [--eet-off PŘÍJMY]
+                           Měsíční záloha ve zvoleném pásmu
+  hranice-zivnost ROK      Bod zvratu pro živnost a první pásmo
+  radky                    Názvy řádků ročního výpočtu
+  korekce                  Přehled korekcí a ověřených období
+  -h, --help               Tato nápověda
+
+Příklad: lake exe dpfo examples/varianty.json
+Pro Markdown použijte ./cz-tax --help. Popis polí najdete v doc/vstup.md."
 
 def main (args : List String) : IO UInt32 := do
+  let commands := ["sro", "terminy", "dph", "hranice-zivnost", "pausalni-zaloha", "radky", "korekce"]
   match args with
+  | ["--help"] | ["-h"] =>
+    IO.println usage
+    return 0
+  | [command, "--help"] | [command, "-h"] =>
+    if commands.contains command then
+      IO.println usage
+      return 0
+    IO.eprintln usage
+    return 2
   | ["hranice-zivnost", year] =>
-    let some p := year.toNat?.bind Params.ofYear? | IO.eprintln "nepodporovany rok"; return 1
+    let some p := year.toNat?.bind Params.ofYear? | IO.eprintln s!"chyba: nepodporovaný rok {year}"; return 1
     IO.println (Json.mkObj [("maximum", toJson CzLaw.Zdp.PausalniRezim.firstBandFlatRateLimit),
       ("hranice", toJson (CzLaw.Zdp.PausalniRezim.tradeCut p)),
       ("veta", toJson (toString ``CzLaw.Zdp.PausalniRezim.trade_flat_cheaper_iff))]).compress
@@ -1976,6 +2011,13 @@ def main (args : List String) : IO UInt32 := do
     | .ok result => IO.println result; return 0
     | .error e => IO.eprintln s!"chyba: {e}"; return 1
   | [path] | ["--json", path] | ["--data", path] =>
+    if path.startsWith "-" && path != "-" || args.length == 1 && commands.contains path then
+      if ["--json", "--data"].contains path || commands.contains path then
+        IO.eprintln s!"chyba: za {path} chybí argument"
+      else
+        IO.eprintln s!"chyba: neznámá volba {path}"
+      IO.eprintln usage
+      return 2
     let parsed ← readJsonFile path
     let result : Except String (Params × List Assessment × Json) := do
       let (p, vs, input) ← parsed >>= parseVariants
@@ -1997,21 +2039,21 @@ def main (args : List String) : IO UInt32 := do
         | .tax2025 => ("1. 10. 2025", "1. 7. 2025", "1. 7. a 1. 9. 2025")
         | .tax2026 => ("1. 8. 2026", "1. 11. 2026", "1. 11. 2026")
         | .tax2027 => ("1. 1. 2027", "1. 11. 2026", "1. 1. 2027")
-      let period := if p.assumed.isSome then s!"odhad roku {p.year} podle pravidel obdobi {p.period.year}" else s!"za rok {p.year}"
+      let period := if p.assumed.isSome then s!"odhad roku {p.year} podle pravidel období {p.period.year}" else s!"za rok {p.year}"
       if let some a := p.assumed then
-        IO.println s!"ODHAD: rok {p.year} nema vyhlasene parametry. Predpoklad: prumerna mzda {a.averageWage} Kc, minimalni mzda {a.minimumWage} Kc, rozhodny prijem dohody {a.agreementThreshold} Kc."
+        IO.println s!"ODHAD: rok {p.year} nemá vyhlášené parametry. Předpoklad: průměrná mzda {a.averageWage} Kč, minimální mzda {a.minimumWage} Kč, rozhodný příjem dohody {a.agreementThreshold} Kč."
       let mode := if assessed.any (·.variant.forms) then "formulare" else "zadne"
-      IO.println s!"Dan z prijmu fyzickych osob {period} (zakon c. 586/1992 Sb., zneni od {taxVersion}), korekce: {mode}"
+      IO.println s!"Daň z příjmů fyzických osob {period} (zákon č. 586/1992 Sb., znění od {taxVersion}), korekce: {mode}"
       if assessed.any (·.health.isSome) then
-        IO.println s!"Zdravotni pojistne OSVC {period} (zakon c. 592/1992 Sb., zneni od {healthVersion})"
+        IO.println s!"Zdravotní pojistné OSVČ {period} (zákon č. 592/1992 Sb., znění od {healthVersion})"
       if assessed.any (·.pension.isSome) then
-        IO.println s!"Duchodove pojistne OSVC {period} (zakony c. 589/1992 Sb. a c. 155/1995 Sb., zneni od {pensionVersion})"
+        IO.println s!"Důchodové pojistné OSVČ {period} (zákony č. 589/1992 Sb. a č. 155/1995 Sb., znění od {pensionVersion})"
       if assessed.any (·.flat.isSome) then
-        IO.println s!"Pausalni rezim {period} (§ 2a, § 7a a § 38lk zakona c. 586/1992 Sb., pojistne podle zakonu c. 589/1992 Sb. a c. 592/1992 Sb.)"
+        IO.println s!"Paušální režim {period} (§ 2a, § 7a a § 38lk zákona č. 586/1992 Sb., pojistné podle zákonů č. 589/1992 Sb. a č. 592/1992 Sb.)"
       for (r, i) in assessed.zipIdx do
         for c in r.variant.changes do
           let state := (c.state.map fun s => " / " ++ (toJson s).compress).getD ""
-          let verified := if verifiedFor p c.rule then "" else " (neovereno pro toto obdobi)"
+          let verified := if verifiedFor p c.rule then "" else " (neověřeno pro toto období)"
           IO.println s!"{i+1}. {c.rule.id} [{c.row}{state}]: {fmtAmount c.exact} -> {fmtAmount c.adjusted}{verified}"
       if assessed.any (!·.variant.changes.isEmpty) then
         printRowChanges (parsed.toOption.getD input) p assessed
@@ -2022,5 +2064,5 @@ def main (args : List String) : IO UInt32 := do
       IO.eprintln s!"chyba: {e}"
       return 1
   | _ =>
-    IO.eprintln "pouziti: lake exe dpfo [--json] <soubor.json> | sro <soubor.json> | dph <soubor.json> | terminy <soubor.json> | pausalni-zaloha <rok> <pasmo> [--eet-off <prijmy>] | hranice-zivnost <rok> | radky | korekce"
+    IO.eprintln usage
     return 2

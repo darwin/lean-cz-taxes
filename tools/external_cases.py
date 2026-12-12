@@ -195,7 +195,7 @@ def text_values(output):
     for line in output.splitlines():
         label, separator, value = line.partition(": ")
         if separator:
-            value = value.removesuffix(" Kc")
+            value = value.removesuffix(" Kč")
             values[label] = int(value.replace(" ", "")) if re.fullmatch(r"-?\d[\d ]*", value) else value
     return values
 
