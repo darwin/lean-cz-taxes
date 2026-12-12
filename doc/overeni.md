@@ -192,15 +192,18 @@ Rozklad mezd OECD obsahuje za Česko 804 bodů v korunách. Jde o čtyři skupin
 
 Tabulky domácností OECD přidávají osm domácností, z toho tři páry se dvěma výdělky: 100 % a 67 % průměrné mzdy bez dětí a se dvěma dětmi a dvakrát 100 % se dvěma dětmi. [CSV domácností](https://sdmx.oecd.org/public/rest/data/OECD.CTP.TPS,DSD_TAX_WAGES_COU@DF_TW_COU,/CZE.........?startPeriod=2025&dimensionAtObservation=AllDimensions&format=csvfilewithlabels)
 
-Stažená CSV lze porovnat s veřejným CLI.
+Stažená CSV lze porovnat s veřejným CLI. Volba `--rok` vybírá rok příjmů v obou souborech i v modelu.
+Výchozí je rok 2025. S volbou `--domacnosti` musí soubor obsahovat přesně osm uvedených typů domácností.
+Skript je připravený i na `--rok 2026`. Dne 12. 12. 2026 vrátily oba dotazy OECD pro tento rok `NoRecordsFound`.
+Výsledky níže platí pro rok 2025.
 
 ```bash
-python3 tools/compare_oecd.py /cesta/k/rozklad-mezd-2025.csv --domacnosti /cesta/k/domacnosti.csv
+python3 -B tools/compare_oecd.py --rok 2025 /cesta/k/rozklad-mezd-2025.csv --domacnosti /cesta/k/domacnosti.csv
 ```
 
 **Daň.** Porovnává se daň po slevách snížená o roční bonus na dítě, před rozhodnutím o předepsání malé daně podle § 38b. OECD vykazuje odvedenou daň se záporným znaménkem. Skript převede hrubou mzdu na celé koruny dolů. Model dále zaokrouhlí základ podle § 16 na stovky dolů. Při 15% sazbě tomu odpovídá rozdíl od nuly do necelých 15 Kč. Ve všech 804 případech se výsledek do tohoto rozsahu vešel. Největší rozdíl po zaokrouhlení na haléře byl 14,82 Kč. Například u jednotlivce bez dětí na 100 % průměrné mzdy vychází v OECD daň 56 871,55 Kč a v modelu 56 865 Kč.
 
-**Pojistné, čistá mzda a náklad práce.** OECD počítá pojistné z roční mzdy a nezaokrouhluje. Skript rozdělí roční mzdu na dvanáct stejných měsíčních mezd v celých korunách dolů a model zaokrouhlí pojistné každý měsíc nahoru. Meze rozdílu skript odvozuje ze zaokrouhlovacích pravidel a ověřuje u všech bodů. Všech 804 bodů se do nich 11. 12. 2026 vešlo.
+**Pojistné, čistá mzda a náklad práce.** OECD počítá pojistné z roční mzdy a nezaokrouhluje. Skript rozdělí roční mzdu na dvanáct stejných měsíčních mezd v celých korunách dolů a model zaokrouhlí pojistné každý měsíc nahoru. Meze rozdílu skript odvozuje ze zaokrouhlovacích pravidel a ověřuje u všech bodů. Všech 804 bodů se do nich při opakovaném běhu 12. 12. 2026 vešlo.
 
 | Veličina | Mez rozdílu OECD minus model | Zjištěný rozsah |
 | --- | --- | --- |

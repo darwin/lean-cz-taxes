@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Porovna ceske mzdove scenare OECD Taxing Wages za rok 2025 s rocni dani, pojistnym a cistou mzdou modelu.
+"""Porovna ceske mzdove scenare OECD Taxing Wages za zvoleny rok prijmu s rocni dani, pojistnym a cistou mzdou modelu.
 
 OECD pocita v halerich a nezaokrouhluje. Model zaokrouhluje zaklad dane na stovky dolu a pojistne kazdy mesic
 nahoru. Rozdil proto musi lezet v mezich, ktere skript odvodi ze zaokrouhlovacich pravidel, a to u vsech bodu.
@@ -15,8 +15,13 @@ import subprocess
 from test_cli import ROOT, amount, variant_table
 
 
-YEAR = "2025"
 HOUSEHOLDS = ("S_C0", "S_C2", "C_C0", "C_C2")
+# Osm standardnich domacnosti v DF_TW_COU, vcetne tri paru se dvema vydelky.
+HOUSEHOLD_KEYS = {
+    ("S_C0", "AW67", "_Z"), ("S_C0", "AW100", "_Z"), ("S_C0", "AW167", "_Z"),
+    ("S_C2", "AW67", "_Z"), ("C_C2", "AW100", "NOEARN_UNEMP"),
+    ("C_C0", "AW100", "AW67"), ("C_C2", "AW100", "AW67"), ("C_C2", "AW100", "AW100"),
+}
 WAGES = range(50, 251)
 MEASURES = ("GWE", "IT_CG", "EESSC", "ERSSC", "NWE", "LC", "CB")
 MONTHS = 12
@@ -69,10 +74,10 @@ BOUNDS["NWE"] = SHORTFALL - BOUNDS["EESSC"] - MONTHLY_TAX
 BOUNDS["LC"] = SHORTFALL + BOUNDS["ERSSC"]
 
 
-def rows(path, period=YEAR):
+def rows(path, year):
     with path.open(encoding="utf-8-sig", newline="") as file:
         for row in csv.DictReader(file):
-            if (row["REF_AREA"], row["TIME_PERIOD"], row["FREQ"], row["UNIT_MEASURE"]) != ("CZE", period, "A", "XDC"):
+            if (row["REF_AREA"], row["TIME_PERIOD"], row["FREQ"], row["UNIT_MEASURE"]) != ("CZE", str(year), "A", "XDC"):
                 continue
             if row["UNIT_MULT"] != "0":
                 raise ValueError("Neočekávaná jednotka pozorování")
@@ -82,9 +87,9 @@ def rows(path, period=YEAR):
             yield row, Fraction(value)
 
 
-def observations(path):
+def observations(path, year):
     points = {}
-    for row, value in rows(path):
+    for row, value in rows(path, year):
         household, level, measure = row["HOUSEHOLD_TYPE"], row["INCOME_PRINCIPAL"], row["MEASURE"]
         if row["INCOME_SPOUSE"] != "_Z" or household not in HOUSEHOLDS or measure not in MEASURES:
             continue
@@ -98,7 +103,7 @@ def observations(path):
         for wage in WAGES:
             for measure in MEASURES:
                 if (household, wage, measure) not in points:
-                    raise ValueError(f"Chybí {measure} pro {household}, {wage} % průměrné mzdy")
+                    raise ValueError(f"Rok {year} – chybí {measure} pro {household}, {wage} % průměrné mzdy")
     return points
 
 
@@ -135,13 +140,13 @@ class Report:
                   f"{float(max(values)):.2f} Kč, mez {bounds[measure]}")
 
 
-def compare(points, report):
+def compare(points, report, year):
     for household in HOUSEHOLDS:
         children = [False, False] if household.endswith("C2") else []
         annual = variant_table([{"nazev": f"{household} AW{w}", "zamestnani": int(points[household, w, "GWE"]),
-                                 "osobni": {"deti": children}} for w in WAGES], int(YEAR))
+                                 "osobni": {"deti": children}} for w in WAGES], year)
         monthly = variant_table([monthly_variant(f"{household} AW{w}", points[household, w, "GWE"], children)
-                                 for w in WAGES], int(YEAR))
+                                 for w in WAGES], year)
         differences = {}
         for column, wage in enumerate(WAGES):
             label = f"{household} AW{wage}"
@@ -160,19 +165,21 @@ def compare(points, report):
         report.summary(household, differences, BOUNDS)
 
 
-def household_observations(path):
+def household_observations(path, year):
     households = {}
-    for row, value in rows(path):
+    for row, value in rows(path, year):
         key = row["HOUSEHOLD_TYPE"], row["INCOME_PRINCIPAL"], row["INCOME_SPOUSE"]
         if row["MEASURE"] in households.setdefault(key, {}):
             raise ValueError(f"Duplicitní pozorování {key} {row['MEASURE']}")
         households[key][row["MEASURE"]] = value
-    if not households:
-        raise ValueError(f"Soubor domácností neobsahuje české hodnoty za rok {YEAR}")
+    if missing := HOUSEHOLD_KEYS - households.keys():
+        raise ValueError(f"Rok {year} – chybí domácnosti {sorted(missing)}")
+    if extra := households.keys() - HOUSEHOLD_KEYS:
+        raise ValueError(f"Rok {year} – neznámé domácnosti {sorted(extra)}")
     return households
 
 
-def compare_households(households, report):
+def compare_households(households, report, year):
     """Kazdy vydelek je samostatna varianta. Zvyhodneni na deti uplatnuje hlavni vydelek, stejne jako u OECD."""
     wages = {level: values["GEBT"] for (household, level, spouse), values in households.items()
              if (household, spouse) == ("S_C0", "_Z")}
@@ -189,7 +196,7 @@ def compare_households(households, report):
         earners.append(range(len(variants), len(variants) + len(levels)))
         variants += [monthly_variant(f"{household} {principal} {spouse} {i}", wages[level], children if i == 0 else [])
                      for i, level in enumerate(levels)]
-    table = variant_table(variants, int(YEAR))
+    table = variant_table(variants, year)
     measures = {"CGITFP": ("IT", MONTHLY_TAX), "EECSSC": ("EESSC", BOUNDS["EESSC"]), "ERCSSC": ("ERSSC", BOUNDS["ERSSC"]),
                 "THP": ("NWE", BOUNDS["NWE"]), "LC": ("LC", BOUNDS["LC"])}
     differences, bounds = {}, {}
@@ -212,14 +219,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("csv", type=Path, help="rozklad mezd OECD (DF_TW_DECOMP) v českých korunách")
     parser.add_argument("--domacnosti", type=Path, help="tabulky domácností OECD (DF_TW_COU) v českých korunách")
+    parser.add_argument("--rok", type=int, choices=(2025, 2026), default=2025, help="rok příjmů (výchozí 2025)")
     args = parser.parse_args()
-    points = observations(args.csv)
-    households = household_observations(args.domacnosti) if args.domacnosti else None
+    points = observations(args.csv, args.rok)
+    households = household_observations(args.domacnosti, args.rok) if args.domacnosti else None
     subprocess.run(["lake", "build", "dpfo"], cwd=ROOT, check=True)
     report = Report()
-    compare(points, report)
+    print(f"Rok příjmů {args.rok}, {len(HOUSEHOLDS) * len(WAGES)} mzdových scénářů")
+    compare(points, report, args.rok)
     if households:
-        count = compare_households(households, report)
+        count = compare_households(households, report, args.rok)
         print(f"domácnosti: {count} domácností")
     return int(report.outside != 0)
 
