@@ -69,7 +69,7 @@ protože chybí sražené zálohy. K zodpovězení otázky je uživatel nepotře
 <!-- overit -->
 ```bash
 ./cz-tax show examples/scenare/domacnost.md
-./cz-tax diff examples/scenare/domacnost.md
+./cz-tax diff examples/scenare/domacnost.md --ucel dan
 ./cz-tax run examples/scenare/domacnost.md
 ```
 

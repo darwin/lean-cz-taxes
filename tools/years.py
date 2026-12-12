@@ -3,6 +3,7 @@ import copy
 from fractions import Fraction
 from pathlib import Path
 
+import review
 from cli_help import CliParser
 from model_cli import annual_options, form_notes, money_json, read_input, run_model, single_person_batch
 
@@ -269,10 +270,15 @@ def main():
     parser.add_argument("--json", action="store_true", help="výsledek v JSON")
     parser.add_argument("--presun", nargs=2, metavar=("POLE", "CASTKA"), help="např. osvc.zivnost 100000")
     parser.add_argument("--z-roku", type=int, help="rok, ze kterého se částka přesouvá do roku následujícího")
+    review.add_options(parser)
     args = parser.parse_args()
     try:
         years = read_years(read_input(args.soubor))
-        result = summary(compute(years))
+        records = compute(years)
+        control = review.series(records, args.ucel)
+        if args.strict:
+            review.require(control)
+        result = dict(summary(records), kontrola=control)
         moved = None
         if args.presun:
             moved = shift(years, args.presun[0], int(args.presun[1]), args.z_roku if args.z_roku is not None else years[0]["rok"])
@@ -281,7 +287,7 @@ def main():
     if args.json:
         print(money_json(dict(result, presun=moved) if moved else result))
     else:
-        print(text(result, moved))
+        print(review.with_warnings(text(result, moved), control))
 
 
 if __name__ == "__main__":

@@ -29,8 +29,12 @@ Výpočty prováděj lokálně, bez podání formulářů.
    názvy, zdroje údajů a historii. U oprav změň jen dotčená pole. Pro „co kdyby“ přidej variantu
    `varianta "Nová" z "Původní"`. Změna společného podkladu ovlivní všechny jeho uživatele.
    Do sdíleného souboru patří oprava společného údaje, výjimka patří do odvozené varianty.
-4. Spusť `./cz-tax check CESTA.md --json`. Při chybě čti `chyby` na standardním chybovém výstupu.
-   `druh = chybi` označuje výslovné `?`. Zeptej se na potřebné chybějící hodnoty společně.
+4. Zvol účel podle otázky. Použij `--ucel dan` pro roční daň po bonusu, `doplatek` pro vypořádání DPFO,
+   `odvody` pro součet včetně pojistného nebo `tok` pro čistý tok. Spusť například
+   `./cz-tax check CESTA.md --ucel tok --strict --json`. Stejný účel použij i pro výpočet a srovnání.
+   Čti `kontrola.upozorneni` a při chybě `chyby` na chybovém výstupu. Zeptej se na potřebné chybějící
+   hodnoty společně. U `?` čeká i výpočet ostatních variant. Když uživatel požádá o dílčí výpočet,
+   vysvětli jeho rozsah. Při `srovnatelne = false` nevyvozuj úsporu ani pořadí ze surových částek.
    Neřeš chyby zahozením údaje, neověřenou nulou ani přepnutím režimu. Při nejasném dědění
    zkontroluj `./cz-tax show CESTA.md --json` a `puvod`.
 5. [Vyber výpočet](references/vypocty.md) podle otázky. U ročních variant použij

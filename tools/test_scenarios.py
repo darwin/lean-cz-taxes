@@ -74,6 +74,63 @@ class ScenarioTests(unittest.TestCase):
                 self.assertIn(f"{option}: zadejte částku", p.stderr)
                 self.assertNotIn("Traceback", p.stderr)
 
+    def test_incomplete_business_never_wins(self):
+        path = self.root / "plan.md"
+        text = (EXAMPLES / "osvc.md").read_text(encoding="utf-8")
+        path.write_text(text + '\n```dane\nvarianta "Bez měsíců" z "Výdajový paušál"\n    odeber pojistne\n```\n',
+                        encoding="utf-8")
+        scope = json.loads(self.cli("check", path, "--json"))["kontrola"]
+        self.assertEqual(scope["ucel"], "tok")
+        self.assertEqual([x["uplne"] for x in scope["polozky"]], [True, True, True, False])
+        self.assertEqual({n["id"] for n in scope["upozorneni"]}, {"osvc.zdravotni", "osvc.duchodove"})
+        self.assertEqual(scope, json.loads(self.cli("run", path, "--json"))["kontrola"])
+        for command in ("check", "run", "diff", "show", "compile"):
+            error = json.loads(self.cli(command, path, "--strict", "--json", error=True))
+            self.assertFalse(error["ok"])
+            self.assertEqual(error["kontrola"], scope)
+            self.assertEqual(error["chyby"][0]["soubor"], path.name)
+        self.assertIn("důchodové", self.cli("report", path, "--strict", error=True))
+        self.assertIn("V pořádku", self.cli("check", path, "--ucel", "dan", "--strict"))
+        last = json.loads(self.cli("diff", path, "--json"))[-1]
+        self.assertFalse(last["srovnatelne"])
+        self.assertEqual(last["rozdily"], [])
+        self.assertNotIn("136 860", self.cli("diff", path))
+        for flags in ([], ["--html"]):
+            report = self.cli("report", path, *flags)
+            self.assertIn("Mimo pořadí", report)
+            self.assertIn("Bez měsíců", report)
+            self.assertIn("První pásmo: čistý tok 390 072 Kč", report)
+            self.assertNotIn("440 840", report)
+            self.assertNotIn("136 860", report)
+
+    def test_scope_by_purpose(self):
+        path = self.write('rok 2026\nvarianta "A"\nzamestnani = 600000\n'
+                          'varianta "B" z "A"\nplatbyDane.srazeneZalohy = 60000')
+        self.assertIn("daň po bonusu, rozdíl 0 Kč", self.cli("diff", path, "--ucel", "dan", "--strict"))
+        self.assertIn("mzdyPoMesicich", self.cli("check", path, "--ucel", "odvody", "--strict", error=True))
+        self.assertIn("tok.prijato", self.cli("check", path, "--ucel", "tok", "--strict", error=True))
+        check = json.loads(self.cli("check", path, "--ucel", "doplatek", "--json"))["kontrola"]
+        self.assertEqual([v["hodnota"] for v in check["polozky"]], [None, -840])
+        self.assertEqual([n["id"] for n in check["upozorneni"]], ["dan.zalohy"])
+        self.assertIn("doplatek daně -840 Kč", self.cli("report", path, "--ucel", "doplatek"))
+        path = self.write('rok 2025\nvarianta "A"\nosvc.zivnost = 10000\n'
+                          'pojistne.zdravotniMinimumMesicu = 0\npojistne.duchodoveVedlejsiMesicu = 12')
+        self.assertIn("V pořádku", self.cli("check", path, "--strict"))
+        path = self.write('rok 2026\nvarianta "Na dohodu"\n'
+                          'dpp = [{"platce":1,"mesic":1,"odmeny":[15000],"prohlaseni":false}]')
+        self.assertIn("z DPP", self.cli("check", path, "--strict", error=True))
+
+    def test_years_review_and_assumptions(self):
+        path = self.write('roky\nrok 2026\nzamestnani = 600000\nrok 2027 z 2026\n'
+                          'platbyDane.srazeneZalohy = 0')
+        error = json.loads(self.cli("years", path, "--ucel", "doplatek", "--strict", "--json", error=True))
+        self.assertEqual([issue["rok"] for issue in error["chyby"]], [2026])
+        self.assertTrue(json.loads(self.cli("years", path, "--ucel", "dan", "--strict", "--json"))["kontrola"]["uplne"])
+        path = self.write('rok 2028\nodhad.rustPrumerneMzdy = 3\nodhad.rustMinimalniMzdy = 4\n'
+                          'varianta "Odhad"\nosvc.zivnost = 279339')
+        scope = json.loads(self.cli("check", path, "--ucel", "dan", "--strict", "--json"))["kontrola"]
+        self.assertEqual({n["id"] for n in scope["upozorneni"]}, {"rok.odhad", "korekce.neoverena"})
+
     def test_templates(self):
         """Kazda sablona vyzada skutecne udaje a po jejich doplneni projde modelem."""
         samples = {"zamestnani": 600000, "osvc.zivnost": 300000, "osvc.skutecneVydaje": 100000,

@@ -5,6 +5,7 @@ from pathlib import Path
 import sys
 
 import report
+import review
 import years
 from cli_help import CliParser
 from model_cli import DPFO, model_output, money_json, run_model
@@ -64,24 +65,41 @@ def show(document, computed, as_json):
     return "\n".join(lines)
 
 
-def diff(document, computed, as_json):
+def diff(document, computed, control, as_json):
     """Zmeny skutecnych vstupu proti rodici a rozdily spocitane Leanem za kazdou osobu."""
     variants = computed["vstup"]["varianty"]
     by_name = {v["nazev"]: dict(leaves(v)) for v in variants}
-    results = iter(computed["varianty"])
+    results = iter(enumerate(computed["varianty"]))
+    seen = {}
+    purpose = control["ucel"]
+    field, label = review.PURPOSES[purpose]
     comparisons = []
     for section, variant in zip(document.sections, variants):
         people = [next(results)]
         if "spoluprace" in variant:
             people.append(next(results))
+        seen[section.name] = people
         if not section.base:
             continue
+        base = seen[section.base]
         before, after = by_name[section.base], by_name[section.name]
         changed = [{"pole": key, "pred": before.get(key), "po": after.get(key)}
                    for key in sorted(before.keys() | after.keys())
                    if key != "nazev" and before.get(key) != after.get(key)]
-        amounts = [{"nazev": p["nazev"], **p["rozdilProtiZakladu"]} for p in people if "rozdilProtiZakladu" in p]
-        comparisons.append({"nazev": section.name, "zaklad": section.base, "zmeny": changed, "rozdily": amounts})
+        indices = [i for i, _ in base + people]
+        comparable = all(control["polozky"][i]["srovnatelne"] for i in indices)
+        changes = []
+        if comparable:
+            i, person = people[0]
+            if purpose in ("dan", "doplatek"):
+                value = control["polozky"][i]["hodnota"] - control["polozky"][base[0][0]]["hodnota"]
+                delta = {field: value}
+            else:
+                delta = person["rozdilProtiZakladu"]
+            changes.append({"nazev": person["nazev"], **delta})
+        comparisons.append({"nazev": section.name, "zaklad": section.base, "zmeny": changed, "rozdily": changes,
+                            "ucel": purpose, "srovnatelne": comparable,
+                            "upozorneni": [n for n in control["upozorneni"] if n["index"] in indices]})
     if as_json:
         return money_json(comparisons)
     lines = []
@@ -89,11 +107,17 @@ def diff(document, computed, as_json):
         lines.append(f"{c['nazev']} proti variantě {c['zaklad']}")
         for change in c["zmeny"]:
             lines.append(f"  {change['pole']}: {display(change['pred'])} → {display(change['po'])}")
-        for person in c["rozdily"]:
-            label = f"{person['nazev']} – " if len(c["rozdily"]) > 1 else ""
-            cash = person["tokPoOdvodech"]
+        if not c["srovnatelne"]:
+            lines.append("  Odvody ani čistý tok nelze porovnat." if purpose in ("odvody", "tok")
+                         else f"  Nelze porovnat ({label}).")
+            continue
+        delta = c["rozdily"][0]
+        if purpose in ("dan", "doplatek"):
+            lines.append(f"  {label}, rozdíl {report.money(delta[field])}")
+        else:
+            cash = delta["tokPoOdvodech"]
             detail = "čistý tok nelze porovnat" if cash is None else f"rozdíl čistého toku {report.money(cash)}"
-            lines.append(f"  {label}rozdíl odvodů {report.money(person['odvody'])}, {detail}")
+            lines.append(f"  rozdíl odvodů {report.money(delta['odvody'])}, {detail}")
     return "\n".join(lines) or "Žádná odvozená varianta."
 
 
@@ -106,32 +130,50 @@ def execute(args, document):
     if not DPFO.is_file():
         raise document.site.error("V repozitáři nejprve spusťte lake build.")
     try:
-        if args.command == "run":
-            return model_output(data, "--json" if args.json else None).rstrip("\n")
-        if args.command == "report":
-            receipt, _, parts = report.build_data(data)
-            return (report.html if args.html else report.markdown)(receipt["rok"], parts).rstrip("\n")
         if document.series:
-            result = years.summary(years.compute(years.read_years(data)))
+            records = years.compute(years.read_years(data))
+            result = years.summary(records)
+            control = review.series(records, args.ucel)
         else:
             result = run_model(data, parse_float=Decimal)
+            control = review.annual(result, args.ucel)
     except ValueError as error:
         raise document.model_error(error) from None
 
+    if args.strict and not control["srovnatelne"]:
+        issues = []
+        for n in control["upozorneni"]:
+            if n["druh"] != "predpoklad":
+                site = document.sections[control["polozky"][n["index"]]["oddil"]].site
+                issues.append({**site.position(), **n, "zprava": f"{n['rok']} / {n['nazev']}: {n['zprava']}"})
+        error = ScenarioError(*issues)
+        error.control = control
+        raise error
     if args.command == "compile":
         return money_json(data)
-    if args.command == "years":
-        return money_json(result) if args.json else years.text(result)
     if args.command == "show":
         return show(document, result, args.json)
+    if args.command == "run":
+        if args.json:
+            return money_json(dict(run_model(data, "--json", parse_float=Decimal), kontrola=control))
+        return review.with_warnings(model_output(data).rstrip("\n"), control)
+    if args.command == "report":
+        receipt, _, parts = report.build_data(data, args.ucel, computed=result)
+        return (report.html if args.html else report.markdown)(receipt["rok"], parts).rstrip("\n")
+    if args.command == "years":
+        result["kontrola"] = control
+        return money_json(result) if args.json else review.with_warnings(years.text(result), control)
     if args.command == "diff":
-        return diff(document, result, args.json)
+        output = diff(document, result, control, args.json)
+        return output if args.json else review.with_warnings(output, control)
     info = {"roky": [r["rok"] for r in data["roky"]]} if document.series else {
         "rok": data["rok"], "varianty": [s.name for s in document.sections]}
     if args.json:
-        return money_json({"ok": True, **info})
-    return "V pořádku. " + ("Roky " + ", ".join(map(str, info["roky"])) if document.series else
-                            f"Rok {info['rok']}, počet variant {len(info['varianty'])}.")
+        return money_json({"ok": True, **info, "kontrola": control})
+    prefix = "V pořádku. " if control["srovnatelne"] else "Vstup lze spočítat jen v omezeném rozsahu. "
+    summary = "Roky " + ", ".join(map(str, info["roky"])) if document.series else (
+        f"Rok {info['rok']}, počet variant {len(info['varianty'])}.")
+    return review.with_warnings(prefix + summary, control)
 
 
 def main():
@@ -152,6 +194,7 @@ def main():
                                   epilog=f"Příklad: ./cz-tax {name} examples/scenare/{sample}.md")
         sub.add_argument("file", type=Path, metavar="SCÉNÁŘ.md", help="cesta k hlavnímu dokumentu")
         sub.add_argument("--root", type=Path, metavar="ADRESÁŘ", help="kořen pro vložené podklady, výchozí je adresář scénáře")
+        review.add_options(sub)
         if name == "report":
             sub.add_argument("--html", action="store_true", help="HTML místo Markdownu")
         else:
@@ -164,7 +207,10 @@ def main():
         if not isinstance(error, ScenarioError):
             error = Source(args.file.name).error(str(error))
         if getattr(args, "json", False):
-            print(money_json({"ok": False, "chyby": list(error.issues)}), file=sys.stderr)
+            failure = {"ok": False, "chyby": list(error.issues)}
+            if hasattr(error, "control"):
+                failure["kontrola"] = error.control
+            print(money_json(failure), file=sys.stderr)
         else:
             print(error, file=sys.stderr)
         sys.exit(1)

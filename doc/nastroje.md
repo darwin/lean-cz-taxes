@@ -120,7 +120,8 @@ na okolí zlomu a mezi dva sousední úseky může vložit krátký přechodový
 `python3 tools/report.py examples/scenare/osvc.md` sestaví z dokladu srovnání variant v Markdownu.
 S přepínačem `--html` dostanete samostatnou stránku. Ve zprávě najdete
 
-- pořadí variant podle čistého toku a varianty bez toku podle odvodů,
+- pořadí podle [účelu srovnání](scenare.md#stačí-údaje-pro-moji-otázku), neúplné varianty mimo pořadí
+  a upozornění na předpoklady. Volby `--ucel` a `--strict` přijímá i samostatný `report.py`,
 - složení odvodů a rozdíly proti základu, které spočítal model,
 - pravidla, která nepoužily všechny varianty, s citací a zněním,
 - podmínky převzaté ze vstupu a použité výklady,

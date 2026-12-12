@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
+from decimal import Decimal
 from html import escape
 from pathlib import Path
 import sys
 
+import review
 from cli_help import CliParser
 from model_cli import expand_scenarios, form_notes, read_input, run_model
 from reserves import amount, reserves
@@ -27,16 +29,28 @@ def citation(quote):
 def sections(receipt, limits):
     """Zprava jako seznam oddilu. Kazdy oddil ma nadpis a odstavce nebo odrazky slozene jen z udaju dokladu."""
     variants = receipt["varianty"]
-    by_flow = sorted((v for v in variants if v["castky"]["tokPoOdvodech"] is not None),
-                     key=lambda v: -v["castky"]["tokPoOdvodech"])
-    without_flow = sorted((v for v in variants if v["castky"]["tokPoOdvodech"] is None), key=lambda v: v["castky"]["odvody"])
+    control = receipt["kontrola"]
+    purpose = control["ucel"]
+    title = {"tok": "Pořadí podle čistého toku", "odvody": "Pořadí podle odvodů",
+             "dan": "Pořadí podle roční daně po bonusu", "doplatek": "Vypořádání daně podle výše doplatku"}[purpose]
+    label = review.PURPOSES[purpose][1]
     result = []
-    order = [f"{v['nazev']}: čistý tok {money(v['castky']['tokPoOdvodech'])}, odvody {money(v['castky']['odvody'])}"
-             for v in by_flow]
-    result.append(("Pořadí podle čistého toku", order or ["Žádná varianta nezadává peněžní tok."], bool(by_flow)))
-    if without_flow:
-        result.append(("Varianty bez peněžního toku podle odvodů",
-                       [f"{v['nazev']}: odvody {money(v['castky']['odvody'])}" for v in without_flow], True))
+    order = []
+    skipped = []
+    for v, item in zip(variants, control["polozky"]):
+        if not item["srovnatelne"]:
+            skipped.append(v["nazev"])
+            continue
+        line = f"{v['nazev']}: {label} {money(item['hodnota'])}"
+        if purpose == "tok":
+            line += f", odvody {money(v['castky']['odvody'])}"
+        order.append((item["hodnota"], line))
+    if skipped:
+        result.append(("Mimo pořadí", skipped, False))
+    if control["upozorneni"]:
+        result.append(("Rozsah a předpoklady", list(review.warnings(control)), False))
+    ranked = [line for _, line in sorted(order, key=lambda x: x[0], reverse=purpose == "tok")]
+    result.append((title, ranked or ["Pro toto srovnání chybějí úplné varianty."], bool(ranked)))
     parts = [f"{v['nazev']}: " + ", ".join(f"{LABELS[k]} {money(v['castky'][k])}" for k in LABELS
                                           if k not in ("odvody", "tokPoOdvodech") and v["castky"][k] is not None)
              for v in variants]
@@ -44,11 +58,22 @@ def sections(receipt, limits):
     changes = [f"{v['nazev']} – {note}" for v in variants for note in form_notes(v)]
     status = "Čistý výpočet bez korekcí." if receipt["korekce"] == "zadne" else "Zapnuté korekce žádnou hodnotu nezměnily."
     result.append(("Korekce podle formulářů", changes or [status], False))
-    based = [v for v in variants if "zaklad" in v]
-    if based:
-        result.append(("Rozdíly proti základu", [
-            f"{v['nazev']} proti variantě {v['zaklad']}: odvody {money(v['rozdilProtiZakladu']['odvody'])}, "
-            f"čistý tok {money(v['rozdilProtiZakladu']['tokPoOdvodech'])}" for v in based], False))
+    changes = []
+    seen = {}
+    for v, item in zip(variants, control["polozky"]):
+        if "zaklad" in v:
+            base = seen.get(v["zaklad"])
+            prefix = f"{v['nazev']} proti variantě {v['zaklad']}"
+            if not (item["srovnatelne"] and base and base["srovnatelne"]):
+                changes.append(f"{prefix}: různé nebo neúplné podklady, rozdíl neuvádíme.")
+            elif purpose == "tok":
+                delta = v["rozdilProtiZakladu"]
+                changes.append(f"{prefix}: odvody {money(delta['odvody'])}, čistý tok {money(delta['tokPoOdvodech'])}")
+            else:
+                changes.append(f"{prefix}: {label} {money(item['hodnota'] - base['hodnota'])}")
+        seen[v["nazev"]] = item
+    if changes:
+        result.append(("Rozdíly proti základu", changes, False))
     shared = set.intersection(*(set(v["deklarace"]) for v in variants))
     differing = []
     for name in sorted({name for v in variants for name in v["deklarace"]} - shared):
@@ -114,10 +139,15 @@ def build(source):
     return build_data(read_input(source))
 
 
-def build_data(data):
-    options, scenarios = expand_scenarios(data)
+def build_data(data, purpose="auto", strict=False, computed=None):
+    computed = computed or run_model(data, parse_float=Decimal)
+    options, scenarios = expand_scenarios(data, computed)
+    control = review.annual(computed, purpose)
+    if strict:
+        review.require(control)
     # Doklad se pocita z puvodniho zapisu, aby znal zaklad odvozenych variant.
     receipt = run_model(data, "--json")
+    receipt["kontrola"] = control
     limits = [person for scenario in scenarios for person in reserves(options, scenario)]
     return receipt, limits, sections(receipt, limits)
 
@@ -127,8 +157,9 @@ def main():
                        epilog="Podrobnosti najdete v doc/nastroje.md.")
     parser.add_argument("soubor", type=Path, metavar="SOUBOR", help="roční scénář v Markdownu nebo JSON")
     parser.add_argument("--html", action="store_true", help="HTML místo Markdownu")
+    review.add_options(parser)
     args = parser.parse_args()
-    receipt, _, parts = build(args.soubor)
+    receipt, _, parts = build_data(read_input(args.soubor), args.ucel, args.strict)
     print((html if args.html else markdown)(receipt["rok"], parts), end="")
 
 

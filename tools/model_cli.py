@@ -59,13 +59,13 @@ def read_input(path):
     return json.loads(path.read_text(encoding="utf-8-sig"), parse_float=Decimal)
 
 
-def expand_scenarios(data):
+def expand_scenarios(data, computed=None):
     """Volby pro kazdy dalsi vypocet a varianty rozbalene ze zakladu pro zmeny jednotlivych poli."""
     if isinstance(data, dict) and "roky" in data:
         raise ValueError("pro řadu let použijte cz-tax years")
     if isinstance(data, dict) and "odhad" in data:
         raise ValueError("tento nástroj nepodporuje odhad parametrů roku, použijte roční nebo víceletý výpočet")
-    expanded = run_model(data, parse_float=Decimal)["vstup"]
+    expanded = (computed or run_model(data, parse_float=Decimal))["vstup"]
     return annual_options(expanded), expanded["varianty"]
 
 

@@ -11,6 +11,9 @@ jedné variantě nebo jedné osobě při spolupráci. Částky jsou v Kč.
 | Kolik mě stojí daň a pojistné dohromady? | `castky.odvody` | Součet jen těch složek, které v dané variantě model spočítal |
 | Kolik mi zbude? | `castky.tokPoOdvodech` | Přijaté peníze minus zaplacené peníze minus vypočtené roční odvody |
 
+Před porovnáním ověřte [úplnost pro vybranou otázku](scenare.md#stačí-údaje-pro-moji-otázku).
+Například `./cz-tax check doc/vystup.md --ucel doplatek` u první varianty níže upozorní na chybějící zálohy.
+
 ## Proč přeplatek nesnižuje roční daň
 
 Tento návod lze přímo spustit. Zaměstnanec má roční hrubou mzdu 600 000 Kč.
@@ -28,7 +31,7 @@ varianta "Znám sražené zálohy" z "Jen mzda"
 <!-- overit -->
 ```bash
 ./cz-tax run doc/vystup.md
-./cz-tax diff doc/vystup.md
+./cz-tax diff doc/vystup.md --ucel dan
 ```
 
 | Ve výstupu | Jen mzda | Znám sražené zálohy |
@@ -71,9 +74,9 @@ potřebujete stejný rozsah výpočtu. Výsledek přiřazuje odvody k roku, jeho
 
 <!-- overit -->
 ```bash
-./cz-tax check examples/scenare/domacnost.md
+./cz-tax check examples/scenare/domacnost.md --ucel dan
 ./cz-tax show examples/scenare/domacnost.md
-./cz-tax diff examples/scenare/domacnost.md
+./cz-tax diff examples/scenare/domacnost.md --ucel dan
 ./cz-tax run examples/scenare/domacnost.md --json
 ```
 

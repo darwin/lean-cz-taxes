@@ -3,7 +3,8 @@
 Příkazy spouštějte z kořene projektu po `lake build`. Ukázky používají syntetická data.
 Pro vlastní výpočty nahraďte cestu k příkladu cestou k soukromému dokumentu.
 Při chybě zkontrolujte návratový kód a [diagnostiku](../../../doc/faq.md#řešení-problémů).
-Starší výstup může patřit jiné verzi scénáře.
+Starší výstup může patřit jiné verzi scénáře. U `cz-tax` zkontrolujte
+[účel a rozsah](../../../doc/scenare.md#stačí-údaje-pro-moji-otázku), například `--ucel tok --strict`.
 
 ## Od scénáře k výsledku
 
@@ -12,7 +13,7 @@ Starší výstup může patřit jiné verzi scénáře.
 | [Ověřit vstupy](../../../doc/scenare.md) | `./cz-tax check examples/scenare/osvc.md --json` | Každé `?` vyžaduje doplnění. |
 | Dohledat původ údaje | `./cz-tax show examples/scenare/domacnost.md --json` | `puvod` popisuje zadaná pole před korekcemi. |
 | [Vyčíslit roční daň a pojistné](../../../doc/vystup.md) | `./cz-tax run examples/scenare/osvc.md --json` | Rozlišujte `castky` a `platby`. Pro vypořádání potřebujete zálohy. |
-| Porovnat varianty | `./cz-tax diff examples/scenare/osvc.md --json` | Porovnává se s přímým základem. Při změně počtu osob zkontrolujte, komu částky patří. |
+| Porovnat varianty | `./cz-tax diff examples/scenare/osvc.md --ucel tok --json` | Porovnává se s přímým základem. Při změně počtu osob zkontrolujte, komu částky patří. |
 | [Připravit zprávu](../../../doc/nastroje.md#zpráva-o-variantách) | `./cz-tax report examples/scenare/osvc.md` | Vypíše Markdown, s `--html` stránku. Vyžaduje období bez odhadu parametrů. |
 | [Přenést nevyužitou ztrátu](../../../doc/vstup/roky.md#výpočet-přes-více-let) | `./cz-tax years examples/scenare/roky.md --json` | Jedna osoba, po sobě jdoucí roky. Čtěte `prenosy`, `vstup` a `poznamky`. |
 | Předat zadání jinému programu | `./cz-tax compile examples/scenare/osvc.md` | Vstupní JSON uchová odkazy na základy a změny. |

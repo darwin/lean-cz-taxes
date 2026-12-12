@@ -149,6 +149,45 @@ Volba `korekce` platí pro celou řadu a patří před první rok. Pole `lhutaPr
 a [odhad parametrů](vstup/roky.md#rok-bez-vyhlášených-parametrů) patří pod příslušný rok.
 Odhad budoucích tržeb je běžný vstup. `odhad` použijte jen pro nevyhlášené parametry modelu.
 
+## Stačí údaje pro moji otázku?
+
+Zápis může být správný i v situaci, kdy z výsledku nelze určit, kolik vám zbude.
+Pro kontrolu zvolte účel. Stejnou volbu použijte i při porovnání a sestavení zprávy.
+
+| Volba | Co porovnáváme | Častý důvod omezení |
+| --- | --- | --- |
+| `--ucel dan` | Roční daň po bonusu | Jedna ze spolupracujících osob sama nereprezentuje celou domácnost. Daň mimo roční přiznání sledujte zvlášť. |
+| `--ucel doplatek` | Doplatek nebo přeplatek DPFO | Chybějí skutečné zálohy nebo se daň vypořádá v paušálním režimu. Pojistné má vlastní vypořádání. |
+| `--ucel odvody` | Daň a pojistná | U OSVČ chybí počet měsíců, u zaměstnance máte jen roční mzdu nebo model nepočítá pojistné z DPP s účastí. |
+| `--ucel tok` | Čistý tok po ročních odvodech | Navíc potřebujete `tok.prijato` i `tok.zaplaceno`. |
+| `--ucel auto` | Výchozí volba | Je-li aspoň u jedné varianty nebo roku zadaný tok, použije se `tok` pro všechny. Jinak se použijí `odvody`. |
+
+<!-- overit -->
+```bash
+./cz-tax check examples/scenare/domacnost.md --ucel dan --strict --json
+./cz-tax diff examples/scenare/domacnost.md --ucel dan
+```
+
+V tomto příkladu roční mzda stačí k porovnání daně. Pro výpočet odvodů zaměstnance chybí měsíční mzdy.
+Při zadání nuly měsíců zdravotního minima model zdravotní pojistné OSVČ **spočítá**. Při vynechání
+skupiny ho může zcela vynechat. V úspěšném paušálním režimu už obě pojistná vyplývají z pásma.
+
+- `check` přijme částečný výpočet a upozorní na omezení. S `--strict` skončí kódem `1`, když některý
+  výsledek pro daný účel chybí nebo je nesrovnatelný. Předpoklady odhadu a neověřené korekce vypíše
+  i při úspěchu. Otazník `?` vždy zastaví výpočet.
+- `diff` uvede změny polí. U nesrovnatelné dvojice nechá `rozdily` prázdné. `report` vyčlení dotčené
+  varianty mimo pořadí. Pro `dan` a `doplatek` se porovnává jen zvolená veličina.
+- `run` a `years` ponechají i dílčí částky, součty a původní řádky modelu. Bez `--strict`
+  je před interpretací zkontrolujte. U `show` a `compile` můžete přísnou kontrolou podmínit výstup,
+  formát překladu se nemění.
+- V JSON pro `check`, `run` a `years` čtěte `kontrola.ucel`, `uplne`, `srovnatelne`, `polozky` a `upozorneni`.
+  Úspěšné `ok` říká, že scénář lze zpracovat. Každé upozornění má stálé `id`, `druh`, `rok`, `nazev`,
+  `pole` a `zprava`. `index` odkazuje na položku výsledku a `oddil` na vstupní variantu nebo rok, od nuly.
+  U `diff --json` jsou upozornění přímo u dvojice.
+
+Kontrola posuzuje rozsah podle zadaných činností. Nedokáže odhalit zcela opomenutý příjem, ověřit splnění
+podmínek, konzistenci prózy ani to, že dvě varianty zachycují tutéž situaci. [Hranice modelu](hranice-modelu.md)
+
 ## Příkazy
 
 Přehled příkazů zobrazíte pomocí `./cz-tax --help`. Pro jednotlivé příkazy je k dispozici
