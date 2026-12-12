@@ -2,6 +2,7 @@
 """Smlouva mezi scenarem, puvodnim JSON, vypoctem a odpovedmi pro agenta."""
 
 from decimal import Decimal
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -130,6 +131,70 @@ class ScenarioTests(unittest.TestCase):
                           'varianta "Odhad"\nosvc.zivnost = 279339')
         scope = json.loads(self.cli("check", path, "--ucel", "dan", "--strict", "--json"))["kontrola"]
         self.assertEqual({n["id"] for n in scope["upozorneni"]}, {"rok.odhad", "korekce.neoverena"})
+
+    def test_snapshot_replay_without_sources(self):
+        main = self.write('rok 2026\npouzij "zdroje/cena.md"\nvarianta "Prodej"\nzamestnani = 600000')
+        child = self.write('ostatni.cpPrijmy = 100 000,01 Kč\nostatni.cpNaklady = 50000', "zdroje/cena.md")
+        saved = self.root / "snímek.json"
+        status = json.loads(self.cli("snapshot", main, "--out", saved, "--ucel", "dan", "--strict", "--json"))
+        raw = saved.read_bytes()
+        doc = json.loads(raw, parse_float=Decimal)
+        self.assertEqual(status["otisk"], doc["otisk"])
+        self.assertEqual(doc["vstup"]["varianty"][0]["ostatni"]["cpPrijmy"], Decimal("100000.01"))
+        self.assertEqual(doc["podklady"]["zdroje/cena.md"], hashlib.sha256(child.read_bytes()).hexdigest())
+        self.assertEqual(saved.stat().st_mode & 0o077, 0)
+        self.assertNotIn(str(self.root), raw.decode("utf-8"))
+        self.assertTrue(doc["predpisy"])
+        self.assertEqual(len(doc["model"]["program"]), 64)
+        self.assertIn("už existuje", self.cli("snapshot", main, "--out", saved, error=True))
+        self.assertEqual(raw, saved.read_bytes())
+        main.unlink()
+        child.unlink()
+        replay = json.loads(self.cli("compare", saved, "--json"))
+        self.assertTrue(replay["prepocet"] and replay["shodaVysledku"])
+        self.assertEqual(replay["vysledky"], [])
+        self.assertIsNone(replay["podklady"])
+        saved.write_bytes(raw.replace(b"100000.01", b"100000.02", 1))
+        self.assertIn("Otisk", self.cli("compare", saved, error=True))
+
+    def test_compare_inputs_laws_and_results(self):
+        from snapshots import compare, load
+        main = self.write('rok 2026\nvarianta "Mzda"\nzamestnani = 600000')
+        a, b, c = [self.root / name for name in ("a.json", "b.json", "c.json")]
+        self.cli("snapshot", main, "--out", a)
+        main.write_text(main.read_text(encoding="utf-8") + "\nJiná poznámka.\n", encoding="utf-8")
+        self.cli("snapshot", main, "--out", b)
+        diff = json.loads(self.cli("compare", a, b, "--json"))
+        self.assertTrue(diff["shodaVstupu"] and diff["shodaVysledku"])
+        self.assertEqual(diff["podklady"][0]["pole"], main.name)
+        main.write_text(main.read_text(encoding="utf-8").replace("600000", "700000"), encoding="utf-8")
+        self.cli("snapshot", main, "--out", c)
+        diff = json.loads(self.cli("compare", a, c, "--json"))
+        self.assertEqual(diff["vstupy"], [{"pole": "varianty[0].zamestnani", "pred": 600000, "po": 700000}])
+        self.assertIn({"pole": "danPoBonusu", "pred": 59160, "po": 74160}, diff["vysledky"][0]["castky"])
+        self.assertIn("danPoBonusu", self.cli("compare", a, c))
+        # Simulace zmeny verze a citace nad totoznym zadanim.
+        other = load(b)
+        other["model"]["revize"] = "odlisna"
+        other["predpisy"][next(iter(other["predpisy"]))] = "odlisny"
+        rules = other["vysledek"]["doklady"][0]["pravidla"]
+        next(iter(rules.values()))[0]["text"] = "odlišná citace"
+        diff = compare(load(a), other)
+        self.assertTrue(diff["model"] and diff["predpisy"] and diff["pravidla"])
+        self.assertTrue(diff["shodaVstupu"])
+        self.assertFalse(diff["shodaVysledku"])
+        self.assertEqual(diff["vysledky"], [])
+
+    def test_snapshot_series_and_json(self):
+        source = self.root / "vstup.json"
+        source.write_text(self.cli("compile", EXAMPLES / "roky.md"), encoding="utf-8")
+        saved = self.root / "roky.json"
+        self.cli("snapshot", source, "--out", saved, "--ucel", "dan", "--strict")
+        result = json.loads(saved.read_bytes())["vysledek"]
+        self.assertEqual([d["rok"] for d in result["doklady"]], [2025, 2026, 2027])
+        self.assertEqual(result["roky"][2]["prenosy"][0]["hodnota"], 30000)
+        self.assertIn("dokladů se shoduje", self.cli("compare", saved))
+        self.assertIn("formát snímku", self.cli("compare", source, error=True))
 
     def test_templates(self):
         """Kazda sablona vyzada skutecne udaje a po jejich doplneni projde modelem."""

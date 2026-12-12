@@ -15,6 +15,7 @@
 ## Každodenní práce
 
 - [Šablony a soukromé podklady](podklady.md) pro plán, skutečnost a další roky
+- [Snímek výpočtu](podklady.md#snímek-výpočtu) pro porovnání výsledků po změně podkladu nebo modelu
 - [Slovníček a časté otázky](faq.md) včetně [řešení problémů](faq.md#řešení-problémů)
 - [Jak číst výsledky](vystup.md) od roční tabulky po doklad v JSON
 

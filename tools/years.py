@@ -78,12 +78,16 @@ def read_years(data):
     return result
 
 
-def assess(entry, variant):
-    """Rok bez vyhlasenych parametru se pocita s predpokladem a vysledek ho nese."""
+def annual_query(entry, variant):
     query = dict(annual_options(entry), varianty=[variant])
     if entry["odhad"] is not None:
         query["odhad"] = entry["odhad"]
-    data = single_person_batch(query)
+    return query
+
+
+def assess(entry, variant):
+    """Rok bez vyhlasenych parametru se pocita s predpokladem a vysledek ho nese."""
+    data = single_person_batch(annual_query(entry, variant))
     return dict(data["varianty"][0], odhad=data.get("odhad"))
 
 

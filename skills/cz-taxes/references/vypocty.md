@@ -58,6 +58,14 @@ Název `vstup.json` níže zastupuje soubor s příslušným obsahem.
 
 [Dopad návrhu zákona](../../../doc/aviza.md) lze samostatně vyhodnotit nad ročním JSON a místními podklady.
 
+## Přepočet po změně podkladů nebo modelu
+
+Chce-li uživatel uložit výsledek pro příští návštěvu, použij `./cz-tax snapshot CESTA.md --out NOVÝ.json`
+se stejnou volbou `--ucel` a případně `--root`. [Snímek](../../../doc/podklady.md#snímek-výpočtu)
+obsahuje soukromá čísla, patří k uživatelovým souborům. `./cz-tax compare STARÝ.json --json`
+přepočítá původní zadání. Při porovnání `./cz-tax compare STARÝ.json NOVÝ.json --json` čti také
+změny zadání, přenosů, korekcí a pravidel. Příčinu změny částky ověř na řádcích obou dokladů.
+
 ## Soukromé soubory
 
 U podkladů v nadřazeném adresáři použijte u `cz-tax` volbu `--root` s nejmenším společným adresářem.

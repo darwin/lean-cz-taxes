@@ -203,7 +203,9 @@ nápověda s příkladem, třeba `./cz-tax run --help`. Stejně funguje krátká
 | `report` | [Zpráva o variantách](nastroje.md#zpráva-o-variantách) v Markdownu, s `--html` v HTML. |
 | `years` | Výpočet řady let s přenosy a poznámkami k chybějícím podkladům. |
 
-Všechny příkazy čtou zdrojové soubory beze změny. Výsledky vypisují na standardní výstup.
+Původní soubory zůstávají beze změny. Výsledky se vypisují na standardní výstup.
+Pro [uložení výsledku a pozdější přepočet](podklady.md#snímek-výpočtu) slouží
+`snapshot` a `compare`. Jedině `snapshot --out` vytvoří nový soubor.
 Návratový kód `0` znamená úspěch, `1` chybu při zpracování scénáře a `2` chybné zadání příkazu.
 Diagnostika jde na chybový výstup.
 

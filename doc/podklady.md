@@ -54,8 +54,7 @@ Jedna možnost pro člověka, který se s agentem vrací každý rok, vypadá ta
   nebo pořiďte samostatnou kopii podkladu pro skutečnost.
 - **Uzavření roku.** Do `skutecnost.md` dejte potvrzené údaje včetně plateb.
   Příkazem `show` ověřte, že žádný odkaz nesměřuje na průběžně měněný plán.
-  Chcete-li výsledek zopakovat i po aktualizaci projektu, uchovejte také výstup `compile`,
-  roční doklad a označení verze modelu z `git rev-parse HEAD`. Ukládejte je vedle soukromých vstupů.
+  Pro pozdější přepočet uložte [snímek výpočtu](#snímek-výpočtu) vedle soukromých vstupů.
 
 ## Nový rok, nebo pokračování?
 
@@ -69,6 +68,61 @@ Pro výhled nad několika roky můžete v `vyhled.md` pod hlavičku roku vložit
 `pouzij "2026/podklady/rodina.md"`. Podklad smí obsahovat jen přiřazení a další `pouzij`.
 Do souboru s řadou let nevkládejte celý roční scénář s jeho hlavičkou.
 Při sdílení mezi sousedními adresáři zvolte [nejmenší společný kořen](scenare.md#sdílené-podklady-a-odvozené-varianty).
+
+## Snímek výpočtu
+
+Snímek uchová vstup a výsledek i po změně sdíleného podkladu nebo aktualizaci modelu.
+**Obsahuje částky v otevřeném textu.** Ukládejte ho mimo repozitář a zacházejte s ním stejně
+jako s původním scénářem.
+
+```bash
+mkdir -p ~/moje-dane/2026
+./cz-tax snapshot examples/scenare/osvc.md --ucel tok --strict --out ~/moje-dane/2026/leden.json
+./cz-tax compare ~/moje-dane/2026/leden.json
+```
+
+První příkaz `cz-tax` vytvoří nový soubor s přístupem jen pro vlastníka. Existující soubor
+nepřepíše. Bez `--out` vypíše celý snímek na standardní výstup. Přijímá i roční nebo víceletý
+vstupní JSON. U Markdownu použijte případně [volbu `--root`](scenare.md#sdílené-podklady-a-odvozené-varianty).
+
+Příkaz `compare` s jedním souborem přepočítá původní zadání dnešním sestaveným programem.
+Původní Markdown ani Git k tomu nepotřebuje. Po změně zdrojového kódu nejprve spusťte `lake build`.
+Při shodě uvidíte zprávu „Výsledek včetně dokladů se shoduje.“ Rozdílná revize může dát shodný výsledek.
+
+### Co se od ledna změnilo
+
+Pro porovnání dvou uložených stavů připravte nový snímek, například z [plánu s další zakázkou](rychly-start.md).
+Dva soubory porovnáte i bez sestaveného modelu.
+
+```bash
+./cz-tax snapshot ~/moje-dane/2026/plan.md --ucel tok --out ~/moje-dane/2026/unor.json
+./cz-tax compare ~/moje-dane/2026/leden.json ~/moje-dane/2026/unor.json
+```
+
+- **Změnila se jen próza?** `podklady` sledují SHA-256 skutečně načtených souborů včetně vnořených
+  podkladů. `otiskVstupu` sleduje přeložený JSON, u kterého pořadí klíčů nehraje roli. Při shodném
+  překladu změna poznámky výpočet neovlivní. U přepočtu bez původních souborů se jejich otisky neporovnávají.
+- **Změnila se částka?** Ve `vstupy` hledejte změněná pole, ve `vysledky` rozdíly částek, plateb,
+  řádků, korekcí a použitých deklarací. Výsledky párujeme podle roku a jména. Přejmenování se projeví
+  jako odebrání a přidání. Jména včetně spolupracujících osob proto musí být v daném roce jedinečná.
+  U řady let sledujte i `prenosy` a doklad každého roku.
+- **Změnil se i model?** Přepočítejte původní snímek samotný. Tím oddělíte změnu výpočtu od změny
+  zadání. Porovnejte `model`, `predpisy`, `pravidla` a `vyklady`. Rozdíl otisků sám o sobě nedokazuje,
+  že konkrétní novela změnila částku. U stejného vstupu lze zachytit i pouhou změnu citace.
+
+### Co ve snímku zůstane
+
+Formát `cz-tax.snapshot/1` obsahuje přeložené zadání, rozbalené vstupy, zvolený rozsah a roční doklady.
+Ukládá relativní jména podkladů a jejich otisky. Původní Markdown, poznámky a doklady od zaměstnavatele
+uchovávejte dál samostatně. Snímek neobsahuje binárku starého modelu.
+
+V `model` najdete revizi Gitu a příznak změn sledovaných zdrojů (bez Gitu `null`), verzi Leanu,
+samostatné otisky SHA-256 sestaveného `dpfo`, zdrojů a manifestu. V `predpisy` jsou otisky přiložených
+souborů JSONL pro znění citovaná v dokladech. Otisk celého snímku pomůže odhalit poškození souboru.
+Kdokoli s přístupem k zápisu ho může přepočítat, původ autora tedy nezaručuje.
+
+Volba `compare --json` vrací rozdíly strojově. Kód `0` znamená dokončené porovnání i při rozdílech.
+Při poškozeném snímku nebo neplatném vstupu skončí příkaz s chybou.
 
 ## Jak navázat s agentem
 

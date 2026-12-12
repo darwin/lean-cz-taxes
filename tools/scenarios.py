@@ -117,8 +117,8 @@ VARIANT = re.compile(rf"varianta\s+({QUOTED})(?:\s+z\s+({QUOTED}))?")
 REMOVE = re.compile(rf"odeber\s+({FIELD})")
 
 
-def compile_document(path, root=None):
-    stream = iter(read_files(path, root))
+def compile_document(path, root=None, fingerprints=None):
+    stream = iter(read_files(path, root, fingerprints))
     start, header, included = next(stream)
     series = header == "roky"
     if included or (not series and not re.fullmatch(r"rok\s+[0-9]{4}", header)):

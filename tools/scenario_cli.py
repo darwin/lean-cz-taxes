@@ -199,10 +199,26 @@ def main():
             sub.add_argument("--html", action="store_true", help="HTML místo Markdownu")
         else:
             sub.add_argument("--json", action="store_true", help="strojový výstup a chyby v JSON")
+    snapshot = commands.add_parser("snapshot", help="Uložit soukromý snímek vstupu, dokladů a verze modelu",
+                                   epilog="Příklad: ./cz-tax snapshot examples/scenare/osvc.md --out ~/plan.json")
+    snapshot.add_argument("file", type=Path, metavar="SCÉNÁŘ", help="Markdown nebo vstupní JSON, roční i víceletý")
+    snapshot.add_argument("--root", type=Path, metavar="ADRESÁŘ", help="kořen pro vložené podklady")
+    snapshot.add_argument("--out", type=Path, metavar="SNÍMEK.json", help="nový soukromý soubor, jinak standardní výstup")
+    snapshot.add_argument("--json", action="store_true", help="strojové potvrzení a chyby")
+    review.add_options(snapshot)
+    compare = commands.add_parser("compare", help="Přepočítat uložené zadání nebo porovnat dva snímky",
+                                  epilog="Příklad: ./cz-tax compare ~/plan.json")
+    compare.add_argument("file", type=Path, metavar="SNÍMEK.json", help="výchozí snímek")
+    compare.add_argument("other", type=Path, nargs="?", metavar="NOVÝ.json", help="další snímek místo přepočtu")
+    compare.add_argument("--json", action="store_true", help="strojový výstup a chyby")
     args = parser.parse_args()
     try:
-        doc = compile_document(args.file, args.root)
-        print(execute(args, doc))
+        if args.command in ("snapshot", "compare"):
+            from snapshots import execute_snapshot
+            print(execute_snapshot(args))
+        else:
+            doc = compile_document(args.file, args.root)
+            print(execute(args, doc))
     except (ValueError, OSError, ArithmeticError, RecursionError, RuntimeError) as error:
         if not isinstance(error, ScenarioError):
             error = Source(args.file.name).error(str(error))

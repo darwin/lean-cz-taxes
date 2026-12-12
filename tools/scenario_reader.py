@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass, replace
 from decimal import Decimal
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -144,7 +145,7 @@ def literal(token, site, field=None):
     return value
 
 
-def read_files(entry, root=None):
+def read_files(entry, root=None, fingerprints=None):
     """Povolime jen mistni podklady v adresari scenare, i po rozbaleni symbolickych odkazu."""
     path = Path(entry).resolve()
     root = Path(root).resolve() if root else path.parent
@@ -161,7 +162,12 @@ def read_files(entry, root=None):
         try:
             if not path.is_file():
                 raise requested.error(f"Podklad {name} není dostupný soubor.")
-            text = path.read_text(encoding="utf-8-sig")
+            raw = path.read_bytes()
+            text = raw.decode("utf-8-sig")
+            if fingerprints is not None:
+                digest = hashlib.sha256(raw).hexdigest()
+                if fingerprints.setdefault(name, digest) != digest:
+                    raise requested.error(f"Podklad {name} se během překladu změnil.")
         except (OSError, UnicodeError):
             raise requested.error(f"Nelze přečíst {name} jako UTF-8.") from None
         count = 0

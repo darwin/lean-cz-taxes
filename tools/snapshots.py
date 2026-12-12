@@ -1,0 +1,277 @@
+"""Soukrome snimky vypoctu a jejich porovnani bez cteni cest prevzatych ze snimku."""
+
+from decimal import Decimal
+import hashlib
+import json
+import os
+import subprocess
+
+from model_cli import DPFO, ROOT, money_json, run_model
+import review
+from scenario_reader import finite_number, unique_object
+from scenarios import compile_document
+import years
+
+SCHEMA = "cz-tax.snapshot/1"
+
+
+def canonical(value):
+    """Poradi klicu objektu nema vliv na otisk. Poradi seznamu je soucasti vstupu."""
+    if isinstance(value, dict):
+        return {k: canonical(value[k]) for k in sorted(value)}
+    if isinstance(value, list):
+        return [canonical(v) for v in value]
+    return value
+
+
+def digest(value):
+    return hashlib.sha256(money_json(canonical(value)).encode("utf-8")).hexdigest()
+
+
+def file_digest(path):
+    checksum = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            checksum.update(chunk)
+    return checksum.hexdigest()
+
+
+def version():
+    """Revize muze chybet. Otisk spusteneho souboru vedeme oddelene od zdroju."""
+    paths = [ROOT / "Main.lean", ROOT / "CzLaw.lean", ROOT / "CzFixes.lean", ROOT / "cz-tax"]
+    for folder in ("CzLaw", "CzFixes"):
+        paths.extend((ROOT / folder).rglob("*.lean"))
+    paths.extend(p for p in (ROOT / "tools").glob("*.py") if not p.name.startswith("test_"))
+    files = {p.relative_to(ROOT).as_posix(): file_digest(p) for p in paths}
+
+    def git(*args):
+        return subprocess.check_output(["git", "-C", ROOT, *args], stderr=subprocess.DEVNULL,
+                                       text=True, timeout=10).strip()
+    try:
+        revision = git("rev-parse", "HEAD")
+        dirty = bool(git("status", "--porcelain", "--", *files, "sources/manifest.json", "lean-toolchain"))
+    except (OSError, subprocess.SubprocessError):
+        revision, dirty = None, None
+    return {"revize": revision, "pracovniZmeny": dirty,
+            "lean": (ROOT / "lean-toolchain").read_text(encoding="utf-8").strip(),
+            "program": file_digest(DPFO), "kod": digest(files), "manifest": file_digest(ROOT / "sources/manifest.json")}
+
+
+def parse(raw):
+    return json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique_object, parse_float=finite_number,
+                      parse_constant=finite_number)
+
+
+def read_input(path, root=None):
+    if path.suffix.lower() == ".json":
+        raw = path.read_bytes()
+        return parse(raw), {path.name: hashlib.sha256(raw).hexdigest()}
+    files = {}
+    return compile_document(path, root, files).data, files
+
+
+def calculate(data, purpose, strict):
+    """Zachyti take ucinnou podobu vstupu po vsech prenosech."""
+    if isinstance(data, dict) and "roky" in data:
+        entries = years.read_years(data)
+        records = years.compute(entries)
+        control = review.series(records, purpose)
+        if strict:
+            review.require(control)
+        result = years.summary(records)
+        receipts = [run_model(years.annual_query(entry, row["vstup"]), "--json", parse_float=Decimal)
+                    for entry, row in zip(entries, records)]
+    else:
+        expanded = run_model(data, parse_float=Decimal)
+        control = review.annual(expanded, purpose)
+        if strict:
+            review.require(control)
+        result = {"vstup": expanded["vstup"]}
+        receipts = [run_model(data, "--json", parse_float=Decimal)]
+    return dict(result, kontrola=control, doklady=receipts)
+
+
+def create(data, files, purpose="auto", strict=False):
+    model = version()
+    result = calculate(data, purpose, strict)
+    sources = {q["zneni"] for doc in result["doklady"] for quotes in doc["pravidla"].values() for q in quotes}
+    laws = {}
+    for source in sorted(sources):
+        act, day = source.split("_")
+        laws[source] = file_digest(ROOT / "sources/esbirka" / act / (day + ".jsonl"))
+    if model != version():
+        raise ValueError("Model se během výpočtu změnil. Zopakujte výpočet nad jednou verzí.")
+    rows(result)  # Jmena vystupnich osob musi byt jednoznacna uz pri ulozeni.
+    payload = {"schema": SCHEMA, "model": model, "podklady": files, "vstup": data,
+               "otiskVstupu": digest(data), "predpisy": laws, "vysledek": result}
+    return dict(payload, otisk=digest(payload))
+
+
+def save(path, snapshot):
+    # Vyhradni vytvoreni odmitne i existujici symbolicky odkaz.
+    text = money_json(snapshot) + "\n"
+    try:
+        stream = open(path, "x", encoding="utf-8", opener=lambda name, flags: os.open(name, flags, 0o600))
+    except FileExistsError:
+        raise ValueError("Cíl už existuje. Pro nový snímek zvolte jiný název.") from None
+    try:
+        with stream:
+            stream.write(text)
+    except OSError:
+        path.unlink(missing_ok=True)
+        raise
+
+
+def load(path):
+    data = parse(path.read_bytes())
+    if not isinstance(data, dict) or data.get("schema") != SCHEMA:
+        raise ValueError("Nepodporovaný formát snímku.")
+    checksum = data.pop("otisk", None)
+    if checksum != digest(data) or digest(data.get("vstup")) != data.get("otiskVstupu"):
+        raise ValueError("Otisk snímku nesouhlasí. Použijte původní soubor.")
+    return data
+
+
+def changes(a, b):
+    """Dvojice hodnot se stabilnim klicem. Vynechane pole neni nula ani null."""
+    result = []
+    for key in sorted(set(a) | set(b)):
+        if key in a and key in b and money_json(canonical(a[key])) == money_json(canonical(b[key])):
+            continue
+        record = {"pole": key}
+        if key in a:
+            record["pred"] = a[key]
+        if key in b:
+            record["po"] = b[key]
+        result.append(record)
+    return result
+
+
+def fields(obj, prefix=""):
+    """Vnorenou zmenu ukazeme az na uroven polozky seznamu."""
+    if isinstance(obj, dict) and obj:
+        for key, value in obj.items():
+            yield from fields(value, f"{prefix}.{key}" if prefix else key)
+    elif isinstance(obj, list) and obj:
+        for i, value in enumerate(obj):
+            yield from fields(value, f"{prefix}[{i}]")
+    else:
+        yield prefix, obj
+
+
+def rows(result):
+    indexed = {}
+    for doc in result["doklady"]:
+        for variant in doc["varianty"]:
+            key = (doc["rok"], variant["nazev"])
+            if key in indexed:
+                raise ValueError("Porovnání vyžaduje jednoznačné názvy osob a variant v každém roce.")
+            indexed[key] = variant
+    return indexed
+
+
+def values(variant, section):
+    part = variant.get(section, {})
+    if section in ("deklarace", "vyklady"):
+        return {name: True for name in part}
+    if section == "korekce":
+        return {str(i): change for i, change in enumerate(part)}
+    return part
+
+
+def amendments(a, b):
+    """Oddelime zmenu vypoctu, citace a vykladu. Posun radku komentare nemeni jeho vyznam."""
+    before, after = rows(a), rows(b)
+    result = []
+    for key in sorted(set(before) | set(after)):
+        item = {"rok": key[0], "nazev": key[1]}
+        if key not in before or key not in after:
+            item["stav"] = "pridano" if key in after else "odebrano"
+        for section in ("castky", "platby", "radky", "korekce", "deklarace", "vyklady"):
+            changed = changes(values(before.get(key, {}), section), values(after.get(key, {}), section))
+            if changed:
+                item[section] = changed
+        if len(item) > 2:
+            result.append(item)
+    return result
+
+
+def references(result, section):
+    return {f"{doc['rok']} / {name}": detail if section == "pravidla" else detail["text"]
+            for doc in result["doklady"] for name, detail in doc[section].items()}
+
+
+def compare(old, new=None):
+    replay = new is None
+    if replay:
+        # Ze snimku nikdy nespoustime prikaz ani necitame soubory podkladu.
+        new = create(old["vstup"], {}, old["vysledek"]["kontrola"]["ucel"])
+    a, b = old["vysledek"], new["vysledek"]
+    return {"prepocet": replay, "shodaVstupu": old["otiskVstupu"] == new["otiskVstupu"],
+            "shodaVysledku": digest(a) == digest(b),
+            "model": changes(old["model"], new["model"]),
+            "podklady": None if replay else changes(old["podklady"], new["podklady"]),
+            "vstupy": changes(dict(fields(old["vstup"])), dict(fields(new["vstup"]))),
+            "predpisy": changes(old["predpisy"], new["predpisy"]),
+            "pravidla": changes(references(a, "pravidla"), references(b, "pravidla")),
+            "vyklady": changes(references(a, "vyklady"), references(b, "vyklady")),
+            "vysledky": amendments(a, b),
+            "prenosy": changes({str(y["rok"]): y["prenosy"] for y in a.get("roky", [])},
+                               {str(y["rok"]): y["prenosy"] for y in b.get("roky", [])}),
+            "kontrola": changes(a["kontrola"], b["kontrola"])}
+
+
+def explanation(diff):
+    lines = ["Přepočet uloženého vstupu" if diff["prepocet"] else "Porovnání dvou snímků"]
+    lines.append("Přeložený vstup se shoduje." if diff["shodaVstupu"] else "Přeložený vstup se změnil.")
+    lines.append("Výsledek včetně dokladů se shoduje." if diff["shodaVysledku"]
+                 else "Výsledek nebo doklad se změnil.")
+    if diff["shodaVstupu"] and not diff["shodaVysledku"]:
+        if any("castky" in v or "platby" in v for v in diff["vysledky"]):
+            lines.append("Při stejném zadání se změnily částky nebo platby. Porovnejte níže uvedené řádky a pravidla.")
+        else:
+            lines.append("Částky i platby zůstaly stejné. Rozdíl je v podrobnostech výsledku nebo dokladu.")
+    if diff["model"] and not diff["shodaVstupu"]:
+        lines.append("Změnil se i model. Pro oddělení jeho vlivu přepočítejte původní snímek příkazem compare bez druhého souboru.")
+    if diff["podklady"] and diff["shodaVstupu"]:
+        lines.append("Změnily se podklady, ale přeložené údaje zůstaly stejné.")
+
+    def show(item):
+        def side(key):
+            return money_json(item[key]) if key in item else "—"
+        return f"{item['pole']}  {side('pred')} → {side('po')}"
+
+    for entry in diff["model"]:
+        lines.append("Model / " + show(entry))
+    for entry in diff["vstupy"]:
+        lines.append("Vstup / " + show(entry))
+    for section, label in (("podklady", "Podklady"), ("predpisy", "Znění předpisů"), ("pravidla", "Citace"),
+                           ("vyklady", "Výklady"), ("prenosy", "Přenosy mezi roky"), ("kontrola", "Rozsah odpovědi")):
+        if diff[section]:
+            lines.append(label + "  " + ", ".join(item["pole"] for item in diff[section]))
+    for v in diff["vysledky"]:
+        status = {"pridano": " (přidáno)", "odebrano": " (odebráno)"}.get(v.get("stav"), "")
+        lines.append(f"{v['rok']} / {v['nazev']}{status}")
+        for section, title in (("castky", "Částky v Kč"), ("platby", "Platby"), ("radky", "Řádky"),
+                               ("korekce", "Korekce"), ("deklarace", "Deklarace"), ("vyklady", "Výklady")):
+            for entry in v.get(section, []):
+                change = ""
+                if section == "castky" and all(type(entry.get(k)) is int for k in ("pred", "po")):
+                    change = f" ({entry['po'] - entry['pred']:+d} Kč)"
+                lines.append(f"  {title} / {show(entry)}{change}")
+    return "\n".join(lines)
+
+
+def execute_snapshot(args):
+    if args.command == "snapshot":
+        data, files = read_input(args.file, args.root)
+        result = create(data, files, args.ucel, args.strict)
+        if args.out is None:
+            return money_json(result)
+        save(args.out, result)
+        return money_json({"ok": True, "otisk": result["otisk"]}) if args.json else f"Snímek uložen do {args.out}."
+    try:
+        diff = compare(load(args.file), load(args.other) if args.other else None)
+    except (KeyError, AttributeError, IndexError, TypeError):
+        raise ValueError("Snímek nemá požadovanou strukturu.") from None
+    return money_json(diff) if args.json else explanation(diff)
