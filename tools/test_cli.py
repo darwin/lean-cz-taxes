@@ -746,7 +746,7 @@ class CommandLineTests(unittest.TestCase):
             self.input.write_text(json.dumps(query), encoding="utf-8")
             return invoke(DPFO, *([command] if command else []), self.input)
         # Nulovy rust: parametry i vysledek jsou stejne jako v poslednim vyhlasenem roce.
-        # Rozhodny prijem dohody neni pro rok 2027 vyhlasen, odhad ho odvodi: 51 663 / 4 = 12 915,75, dolu na 12 500 Kc.
+        # Odhad pro rok 2028 odvozuje rozhodny prijem dohody z prumerne mzdy: 51 663 / 4 = 12 915,75, dolu na 12 500 Kc.
         still = json.loads(model({"rok": 2028, "odhad": {"rustPrumerneMzdy": 0, "rustMinimalniMzdy": 0}, "varianty": [trade]}).stdout)
         enacted = json.loads(model({"rok": 2027, "varianty": [trade]}).stdout)
         self.assertEqual(still["odhad"], {"pravidlaRoku": 2027, "prumernaMzda": 51663, "minimalniMzda": 24900, "rozhodnyPrijemDohody": 12500})

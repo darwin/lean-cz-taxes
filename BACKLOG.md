@@ -27,7 +27,6 @@ V oddílu **Připraveno** jsou úkoly seřazené od nejvyšší priority. U kaž
 1. [Mzda bez prohlášení pod rozhodnou částkou](backlog/backlog_mala_mzda_bez_prohlaseni.md)
 1. [Zálohy podle § 38a z daně po zápočtu zahraniční daně](backlog/backlog_zalohy_po_zapoctu.md)
 1. [První mzda zasažená vyšší sazbou v přehledu s.r.o.](backlog/backlog_bod_vyssi_sazby_u_mzdy.md)
-1. [Rozsah roku 2027 v přehledu modelu a návodu k akciím](backlog/backlog_rozsah_roku_2027_v_navodech.md)
 
 ## Sledovat
 

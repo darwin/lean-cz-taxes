@@ -9,7 +9,7 @@ Roční výpočet DPFO, pojistného OSVČ, OBZP, paušálního režimu a obratu 
 | Průměrná mzda pro zákonné limity | 46 557 Kč | 48 967 Kč | 51 663 Kč |
 | Měsíční minimální mzda | 20 800 Kč | 22 400 Kč | 24 900 Kč |
 | Roční hranice vyšší sazby DPFO | 1 676 052 Kč | 1 762 812 Kč | 1 859 868 Kč |
-| Měsíční hranice účasti u DPP | 11 500 Kč | 12 000 Kč | nevyhlášena |
+| Měsíční hranice účasti u DPP | 11 500 Kč | 12 000 Kč | [12 500 Kč](../sources/esbirka/sb-2026-184/2026-10-13.md) |
 | Paušální záloha prvního pásma po vypořádání změn během roku | 8 716 Kč | 9 162 Kč | 9 661 Kč |
 
 Předpoklady jednotlivých funkcí označuje v kódu komentář `-- MODEL:`.
