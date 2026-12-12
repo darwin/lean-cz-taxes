@@ -12,6 +12,7 @@ import unittest
 from urllib.parse import unquote, urlsplit
 
 from model_cli import DPFO, ROOT
+from report import money
 
 # Podporovane jsou radkove odkazy Markdownu, ATX nadpisy a pojmenovane kotvy.
 LINK = re.compile(r'\[[^\]]*\]\((<[^>]+>|(?:[^()\s]|\([^)]*\))+)(?:\s+"[^"]*")?\)')
@@ -94,8 +95,8 @@ def example_command(line):
     if re.fullmatch(r"\./cz-tax (check|compile|show|diff|run|years|report) "
                     r"(examples/scenare/[\w-]+|doc/(halere|vystup))\.md( --json)?", line):
         return [ROOT / "cz-tax", *line.split()[1:]]
-    if line == ("python3 -B tools/sensitivity.py examples/scenare/domacnost.md "
-                "--varianta 1 --pole ostatni.cpPrijmy"):
+    if re.fullmatch(r"python3 -B tools/(sensitivity|goal_seek|income_profile)\.py "
+                    r"examples/scenare/[\w-]+\.md(?: --[a-z-]+ [\w.]+)*", line):
         return [sys.executable, *line.split()[1:]]
     raise ValueError(f"Nepovolený příkaz v ukázce {line!r}")
 
@@ -143,11 +144,29 @@ class DocumentationTests(unittest.TestCase):
                 path.write_text(body, encoding="utf-8")
                 self.execute([sys.executable, "-B", ROOT / "tools" / f"{command}.py", path])
 
+    def command_example(self, line, check, text):
+        output = self.execute(example_command(line))
+        if check is None:
+            return
+        self.assertIn(check, {"cil", "skok"})
+        data = json.loads(output)
+        self.assertEqual(data["pruchod"], "uplny")
+        if check == "cil":
+            interval, = data["intervaly"]
+            for key in ("pred", "od", "do"):
+                point = interval[key]
+                self.assertIn(f"| `{key}` | {money(point['pole'])} | {money(point['castka'])} |", text)
+        elif check == "skok":
+            drop, = data["varianty"][2]["poklesyToku"]
+            self.assertIn(f"{money(drop['pred'])} a {money(drop['po'])}", text)
+            self.assertIn(f"**{money(-drop['tokPoOdvodech'])}**", text)
+
     def test_examples(self):
         checked = set()
         for path in documents():
             pending = None
-            for n, lang, body in blocks(path.read_text(encoding="utf-8")):
+            text = path.read_text(encoding="utf-8")
+            for n, lang, body in blocks(text):
                 if pending is None:
                     if lang is None and body.startswith("<!-- overit"):
                         match = MARKER.fullmatch(body)
@@ -157,13 +176,13 @@ class DocumentationTests(unittest.TestCase):
                     continue
                 with self.subTest(path=path.relative_to(ROOT), line=pending):
                     if command:
-                        self.assertEqual(lang, "json")
+                        self.assertIn(lang, {"json", "bash"})
                     if lang == "bash":
                         self.assertTrue(body.strip())
                         for line in body.splitlines():
-                            if line not in checked:
-                                self.execute(example_command(line))
-                                checked.add(line)
+                            if command or line not in checked:
+                                self.command_example(line, command, text)
+                                checked.add(command or line)
                     elif lang == "json":
                         self.json_example(command, body)
                     elif lang in ("markdown", "dane"):
@@ -177,7 +196,7 @@ class DocumentationTests(unittest.TestCase):
                     checked.add(lang)
                 pending = None
             self.assertIsNone(pending, str(path))
-        self.assertTrue({"bash", "json", "dane", "markdown", "lean"} <= checked)
+        self.assertTrue({"bash", "json", "dane", "markdown", "lean", "cil", "skok"} <= checked)
 
     def test_readme_sample_matches_scenario(self):
         """Ukazka zmeny i vysledek v README pochazeji z publikovaneho scenare."""
@@ -221,7 +240,9 @@ class DocumentationTests(unittest.TestCase):
         for link in ("#neexistuje", "chybi.md", "vstup.md#L999999", "../.."):
             with self.assertRaises(ValueError):
                 check_link(path, link)
-        for command in ("rm -rf .", "./cz-tax run /tmp/test.md", "./cz-tax run examples/scenare/a.md; id"):
+        for command in ("rm -rf .", "./cz-tax run /tmp/test.md", "./cz-tax run examples/scenare/a.md; id",
+                        "python3 -B tools/goal_seek.py ../vlastni.md --cil 100",
+                        "python3 -B tools/other.py examples/scenare/osvc.md"):
             with self.assertRaises(ValueError):
                 example_command(command)
         self.assertEqual(list(blocks("````markdown\n```dane\n```\n````")),

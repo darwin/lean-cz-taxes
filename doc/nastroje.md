@@ -54,8 +54,25 @@ hlídá už kontrola vstupu. Přepínač `--json` vrátí stejné údaje strojov
 
 ## Zpětný výpočet
 
-`python3 tools/goal_seek.py vstup.json --pole osvc.zivnost --cil 600000 --do 1500000` najde hodnoty pole,
-při kterých sledovaná částka dosáhne cíle. Výchozí částkou je `tokPoOdvodech`, volba `--castka` nabízí i
+Při jakých tržbách zbude [živnostníkovi s výdajovým paušálem](../examples/scenare/osvc.md)
+alespoň 300 000 Kč? V [katalogu](../skills/cz-taxes/references/vypocty.md#co-se-změní) najdete první
+průchod širším rozsahem. Okolí nalezené hranice můžete projít po koruně.
+
+<!-- overit: cil -->
+```bash
+python3 -B tools/goal_seek.py examples/scenare/osvc.md --pole osvc.zivnost --cil 300000 --od 1495300 --do 1495320 --krok 1
+```
+
+| Záznam v `intervaly[0]` | Tržby | Čistý tok |
+| --- | ---: | ---: |
+| `pred` | 1 495 307 Kč | 299 999 Kč |
+| `od` | 1 495 308 Kč | 300 000 Kč |
+| `do` | 1 495 320 Kč | 300 011 Kč |
+
+V tomto rozsahu tedy první vyhovující tržby činí **1 495 308 Kč**. Poslední řádek leží na horní
+mezi hledání. O vyšších tržbách tento konkrétní průchod nic neříká.
+
+Výchozí částkou je `tokPoOdvodech`, volba `--castka` nabízí i
 `odvody`, `danPoBonusu`, `zdravotni` a `duchodove`. Přepínač `--nejvyse` hledá hodnoty, při kterých částka
 cíl nepřekročí, a `--proti 2` sleduje rozdíl proti jiné variantě téhož souboru.
 
@@ -63,18 +80,29 @@ Výstup uvádí souvislé intervaly s částkou na obou krajích a se sousední 
 není všude rostoucí. Cíl proto může splnit víc oddělených intervalů. Položka `pruchod` uvádí `uplny`, pokud
 nástroj vyhodnotil každou korunu rozsahu, jinak `priblizny`.
 
-Jen při úplném průchodu prázdný seznam vylučuje řešení. Úplný průchod vynutí `--krok 1`. Celoroční hlavní
-živnost s 60% paušálem a s tokem rovným tržbám dosáhne za rok 2026 čistých 600 000 Kč poprvé při tržbách 711
-570 Kč.
+Jen při úplném průchodu prázdný seznam vylučuje řešení. Úplný průchod vynutí `--krok 1`.
+Záleží i na tom, kolik peněz skutečně odešlo. Například celoroční hlavní živnost s 60% paušálem
+a s tokem rovným tržbám dosáhne za rok 2026 čistých 600 000 Kč poprvé při tržbách 711 570 Kč.
 
 ## Průběh odvodů přes rozsah příjmu
 
-`python3 tools/income_profile.py vstup.json --pole osvc.zivnost --do 1500000` projde pole po kroku `--krok`
-(výchozí 1 000 Kč) a vrátí pro každou variantu:
+Stejný scénář má tři varianty. Zkuste u každé z nich zvýšit tržby z 1 499 999 Kč na 1 500 002 Kč.
+Krok `--krok 1` projde každou korunu, výchozí krok je 1 000 Kč.
 
-- `useky` se stálou sazbou změny odvodů v procentech pole, s odvody a čistým tokem na obou krajích,
-- `skoky` mezi sousedními korunami s hranicí modelu, která při nich změnila stav,
-- `poklesyToku`, tedy skoky, při kterých čistý tok klesne.
+<!-- overit: skok -->
+```bash
+python3 -B tools/income_profile.py examples/scenare/osvc.md --pole osvc.zivnost --od 1499999 --do 1500002 --krok 1
+```
+
+U varianty „První pásmo“ se mezi 1 500 000 Kč a 1 500 001 Kč zvýší roční odvody ze 109 928 Kč
+na 196 020 Kč. Při překročení hranice model v tomto scénáři přejde na běžný výpočet. Po přičtení
+jedné koruny tržeb klesne čistý tok o **86 091 Kč**. [Předpoklady paušálního režimu](vstup/pausalni-rezim.md)
+
+| Ve variantě | Co sledovat |
+| --- | --- |
+| `useky` | Úseky se stálou sazbou změny odvodů v procentech pole, s odvody a čistým tokem na obou krajích |
+| `skoky` | Sousední koruny s velkou změnou a hranice modelu, které při ní změnily stav |
+| `poklesyToku` | Skoky, při kterých čistý tok klesne |
 
 Kořenový seznam `pruseciky` uvádí hodnoty, od kterých se pořadí dvou variant podle odvodů obrátí. Přepínač
 `--csv` vypíše úseky jako tabulku.
@@ -89,8 +117,8 @@ na okolí zlomu a mezi dva sousední úseky může vložit krátký přechodový
 
 ## Zpráva o variantách
 
-`python3 tools/report.py vstup.json` sestaví z dokladu srovnání variant v Markdownu, s přepínačem `--html`
-jako samostatnou stránku. Zpráva uvádí:
+`python3 tools/report.py examples/scenare/osvc.md` sestaví z dokladu srovnání variant v Markdownu.
+S přepínačem `--html` dostanete samostatnou stránku. Ve zprávě najdete
 
 - pořadí variant podle čistého toku a varianty bez toku podle odvodů,
 - složení odvodů a rozdíly proti základu, které spočítal model,
@@ -103,9 +131,9 @@ dva běhy nad stejným vstupem dají stejný soubor. Zpráva nad skutečnými č
 
 ## Platební kalendář
 
-`python3 tools/payment_calendar.py vstup.json --varianta 1 --lhuta 4` sestaví chronologický seznam plateb a
-podání jedné varianty. Volba `--lhuta` je lhůta přiznání v měsících podle § 136 daňového řádu: 3 (výchozí),
-4 při pozdějším elektronickém podání nebo 6 při podání poradcem.
+`python3 tools/payment_calendar.py examples/scenare/osvc.md --varianta 1 --lhuta 4` sestaví chronologický
+seznam plateb a podání jedné varianty. Volba `--lhuta` udává lhůtu přiznání v měsících podle § 136
+daňového řádu. Výchozí hodnota je 3. Při pozdějším elektronickém podání zadejte 4, při podání poradcem 6.
 
 Každý řádek uvádí den, událost, částku, příjemce a ustanovení. Den, který připadl na sobotu, neděli nebo
 svátek, je posunut na nejbližší pracovní den a řádek vypíše i původní den.
