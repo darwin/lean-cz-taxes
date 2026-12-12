@@ -24,8 +24,7 @@ def evaluateCase (case : Json) : Except String Json := do
     let (p, variants, _) ← parseVariants input
     let columns ← variants.mapM fun v => do
       let r ← v.assess p
-      let (keys, cells) := tableColumns p [r]
-      return Json.mkObj ((keys.drop 1).zip (((cells.headD []).drop 1).map toJson))
+      return r.rowsJson p
     return toJson columns
   | "sro" => return toJson (← companyBatch input)
   | "terminy" => return toJson (← deadlinesCommand input)

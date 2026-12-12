@@ -100,6 +100,14 @@ class RecordTests(unittest.TestCase):
         self.assertEqual(family("zdravotni: zaloha 7"), "zdravotni: zaloha N")
         self.assertEqual(family("dilci zaklad § 7"), "dilci zaklad § 7")
 
+    def test_zero_advances_without_other_variants(self):
+        case = {"obdobiModelu": 2026, "varianta": {"osvc": {"zivnost": 1500000},
+                                                   "osobni": {"deti": [False, False]}}}
+        lookup, _, _ = evaluate("dpfo", [case])[0]
+        self.assertEqual(lookup("zalohy § 38a: posledni znama povinnost"), 21636)
+        self.assertEqual(lookup("zalohy § 38a: pocet v dalsim obdobi"), 0)
+        self.assertIsNone(lookup("zalohy § 38a: vyse jedne zalohy"))
+
     def test_other_commands(self):
         record = {"zdroj": {"druh": "uredni-priklad", "nazev": "lhuty", "url": "https://example.org/"}, "prikaz": "terminy",
                   "radky": {"priznani": {"nazev": "Lhuta priznani", "model": "priznani.den"}},

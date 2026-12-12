@@ -1043,7 +1043,8 @@ def allRowLabels (p : Params) : List String :=
 Varianta bez udaje ma v takovem radku pomlcku. Penezni tok po pojistnem odecita ta pojistna,
 o ktera varianta zada. Je-li dan varianty rovna pausalni dani, maji radky bezne DPFO pomlcku
 a penezni tok odecita pausalni dan a pausalni pojistna. -/
-def tableColumns (p : Params) (vs : List Assessment) : List String × List (List String) := Id.run do
+def tableColumns (p : Params) (vs : List Assessment) (includeZeroAdvances : Bool := false) :
+    List String × List (List String) := Id.run do
   let months := (List.range' 1 12).filter fun m => vs.any fun a => a.variant.wages.any (·.month == m)
   let wageRows := months.flatMap wageLabels
   let lossYears := (vs.flatMap fun a => a.variant.taxpayer.priorLosses.map (·.year)).eraseDups
@@ -1054,7 +1055,7 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
   let showSeparate := vs.any (·.variant.separateIncome > 0)
   let showSpouse := vs.any (·.variant.taxpayer.personal.spouseWithToddler)
   let showAdvances := vs.any fun r =>
-    r.advances.any (!·.2.isEmpty) || !r.variant.foreignGeneral.isEmpty
+    r.advances.any (fun a => includeZeroAdvances || !a.2.isEmpty) || !r.variant.foreignGeneral.isEmpty
   let showTransition := vs.any (·.variant.taxpayer.selfEmployed.transition.isSome)
   let transfers := transferKinds.filter fun (_, field, _) => vs.any fun a =>
     let s := field a.variant.taxpayer.other
@@ -1516,10 +1517,14 @@ def changeJson (p : Params) (c : Change) : Json :=
     ("overeno", toJson (verifiedFor p c.rule))] ++
     c.state.toList.map (("stat", toJson ·)) ++ c.index.toList.map (("polozka", toJson ·)))
 
+/-- Strojove srovnani potrebuje i nulovy pocet zaloh, ktery se v kratke tabulce nezobrazuje. -/
+def Assessment.rowsJson (r : Assessment) (p : Params) : Json :=
+  let (keys, columns) := tableColumns p [r] (includeZeroAdvances := true)
+  Json.mkObj ((keys.drop 1).zip (((columns.headD []).drop 1).map toJson))
+
 def assessmentData (p : Params) (vs : List Assessment) : Json :=
   Json.mkObj ([("korekce", toJson (if vs.any (·.variant.forms) then "formulare" else "zadne"))] ++
     (estimateJson p).toList.map (("odhad", ·)) ++ [("rok", toJson p.year), ("varianty", toJson (vs.map fun r =>
-    let (keys, columns) := tableColumns p [r]
     let base := match baseDifference vs r with
       | some (name, total, cash) => [("zaklad", toJson name),
           ("rozdilProtiZakladu", Json.mkObj [("odvody", toJson total), ("tokPoOdvodech", toJson cash)])]
@@ -1528,7 +1533,7 @@ def assessmentData (p : Params) (vs : List Assessment) : Json :=
       ("omezeniKorekci", Json.arr #[]), ("castky", r.amounts), ("platby", r.paymentAmounts p),
       ("skupiny", toJson (r.groups p)), ("meze", r.limits),
       ("hranice", toJson ((r.boundaries p).map Boundary.json)),
-      ("radky", Json.mkObj ((keys.drop 1).zip (((columns.headD []).drop 1).map toJson)))] ++ base)))])
+      ("radky", r.rowsJson p)] ++ base)))])
 
 def variantKeys : List String := ["zapocetZahranicniDane", "samostatnyZaklad", "nazev", "tok", "zamestnani", "vybranoSrazkou", "osvc", "kapital", "najem", "ostatni", "odpocty", "osobni", "pojistne", "pausalniRezim", "platbyDane", "mzdyPoMesicich", "dpp", "zahrnoutSrazkuDpp", "priznani", "drivejsiZtraty", "obzp"]
 
