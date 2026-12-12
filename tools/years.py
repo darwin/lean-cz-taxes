@@ -10,7 +10,7 @@ from pathlib import Path
 from model_cli import annual_options, form_notes, money_json, run_model, single_person_batch
 
 YEAR_KEYS = {"rok", "varianta", "zmeny", "mesicPrehledu", "odhad", "lhutaPriznani"}
-AMOUNTS = ("danPoBonusu", "danDppMimoPriznani", "zdravotni", "duchodove", "socialniZamestnance", "zdravotniZamestnance", "odvody", "tokPoOdvodech")
+AMOUNTS = ("danPoBonusu", "danDppMimoPriznani", "danMzdyMimoPriznani", "zdravotni", "duchodove", "socialniZamestnance", "zdravotniZamestnance", "odvody", "tokPoOdvodech")
 # Pole, ktera patri jen svemu roku. Do dalsiho roku se nededi, plni je prenos nebo vstup toho roku.
 YEARLY = (("drivejsiZtraty",), ("platbyDane",), ("osvc", "prechod"),
           ("pausalniRezim", "zaplaceneZalohy"), ("pausalniRezim", "oznamenePasmo"),
@@ -224,7 +224,8 @@ def cell(value):
 
 def text(result, moved=None):
     years = result["roky"]
-    labels = {"danPoBonusu": "daň po bonusu", "danDppMimoPriznani": "daň DPP mimo přiznání", "zdravotni": "zdravotní OSVČ", "duchodove": "důchodové OSVČ",
+    labels = {"danPoBonusu": "daň po bonusu", "danDppMimoPriznani": "daň DPP mimo přiznání",
+              "danMzdyMimoPriznani": "daň ze mzdy mimo přiznání", "zdravotni": "zdravotní OSVČ", "duchodove": "důchodové OSVČ",
               "socialniZamestnance": "sociální zaměstnance", "zdravotniZamestnance": "zdravotní zaměstnance",
               "odvody": "odvody celkem", "tokPoOdvodech": "tok po odvodech"}
     width = max(len(v) for v in labels.values())

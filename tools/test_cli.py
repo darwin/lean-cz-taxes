@@ -2192,6 +2192,42 @@ class CommandLineTests(unittest.TestCase):
                               for m in (1, 2)]}
         self.assertEqual(self.table(sequential)["podat priznani § 38g"], ["ne (vyjimka zamestnance)"])
 
+    def test_small_wage_without_declaration(self):
+        def wage(gross, signed=False, **other):
+            return {"mzdyPoMesicich": [{"mesic": 1, "platce": 1, "hrubaMzda": gross, "prohlaseni": signed}], **other}
+
+        for year, threshold, kind, tax in ((2025, 4500, "srazka", "674"), (2026, 4500, "srazka", "674"),
+                                           (2027, 5000, "samostatna zaloha", "750")):
+            rows = self.table(wage(threshold - 1), wage(threshold), wage(threshold - 1, True), year=year)
+            self.assertEqual(rows["mzda 1: druh dane"], [kind, "zaloha", "zaloha"])
+            self.assertEqual(rows["mzda 1: srazka"], [tax, "0", "0"])
+            self.assertEqual(list(map(amount, rows["dilci zaklad § 6"])), [0, threshold, threshold - 1])
+            for premium in ("socialni", "zdravotni"):
+                cells = rows[f"mzda 1: {premium} zamestnance"]
+                self.assertEqual(cells[0], cells[2])
+
+        def combined(pay):
+            return wage(2000, dpp=[{"mesic": 1, "platce": 1, "odmeny": [pay]}])
+
+        base = dict(combined(10000), tok={"prijato": 12000, "zaplaceno": 0}, platbyDane={"srazeneZalohy": 0})
+        included = dict(base, zahrnoutSrazkuDpp=True)
+        rows = self.table(base, included, combined(12000))
+        self.assertEqual(rows["mzda 1: srazka"], ["300"] * 3)
+        self.assertEqual(rows["DPP 1/1: srazka"], ["1 500", "1 500", "0"])
+        self.assertEqual(rows["DPP 1/1: zaloha"][2], "1 800")
+        self.assertEqual(rows["mzdy a DPP: uhrn srazek"], ["1 800", "1 800", "300"])
+        self.assertEqual(rows["dilci zaklad § 6"], ["0", "12 000", "12 000"])
+        self.assertEqual(rows["doplatek/preplatek DPFO (r. 91)"][:2], ["0", "-1 800"])
+        self.assertEqual(rows["mzda 1: cista mzda"], ["1 468"] * 3)
+        self.input.write_text(json.dumps({"varianty": [base, included]}))
+        people = json.loads(invoke(DPFO, "--data", self.input).stdout)["varianty"]
+        self.assertEqual([v["castky"]["danMzdyMimoPriznani"] for v in people], [300, 0])
+        self.assertEqual([v["castky"]["tokPoOdvodech"] for v in people], [9968, 11768])
+        self.assertEqual([v["platby"]["mzda[1].srazka"] for v in people], [300, 300])
+        flat = wage(3500, pausalniRezim={"pasmo": 1}, osvc={"zivnost": 800000})
+        self.assertEqual(self.table(flat)["pausalni: dan rovna pausalni § 7a/1"], ["ano"])
+        self.assertIn("CzLaw.Zdp.Dpfo.wageThreshold", invoke(DPFO, "--json", self.input).stdout)
+
     def test_monthly_wages(self):
         def month(m, wage, children=None):
             return {"mesic": m, "hrubaMzda": wage, "osobni": {"deti": children or []}}

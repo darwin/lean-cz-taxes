@@ -5,6 +5,9 @@
     "url": "https://app.fs.gov.cz/dotazy-verejnosti/"
   },
   "radky": {
+    "mzda": {"nazev": "Zúčtovaná mzda za měsíc"},
+    "limitMzdy": {"nazev": "Nejvyšší měsíční mzda pro srážku"},
+    "zdaneniMzdy": {"nazev": "Způsob zdanění mzdy bez prohlášení", "model": "mzda 1: druh dane"},
     "mesicuSlevy": {"nazev": "Měsíce s nárokem na slevu na manžela"},
     "mesicniSleva": {"nazev": "Sleva na manžela za měsíc"},
     "slevaManzel": {"nazev": "Sleva na manžela za rok", "model": "sleva na manzela § 35bb"},
@@ -18,6 +21,17 @@
     "osvobozeno": {"nazev": "Osvobozený příjem z prodeje", "model": "nemovitosti: osvobozeny prijem"}
   },
   "priklady": [
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "nazev": "Č. 457: mzda 3 500 Kč bez prohlášení se daní srážkou",
+      "url": "https://app.fs.gov.cz/dotazy-verejnosti/dotaz/pouziti-dane-vybirane-srazkou-podle-zvlastni-sazby-dane-pri-nizkem-prijmu-s-odvodem-zdravotniho-a-socialni-pojisteni-4600",
+      "popis": "Při pracovní neschopnosti rozhoduje zúčtovaný příjem za dva dny, i když činí sjednaná mzda 35 000 Kč a z příjmu se odvádí pojistné. Odpověď z 29. 6. 2026 uvádí druh daně a limit. Měsíc volíme leden.",
+      "varianta": {"mzdyPoMesicich": [{"mesic": 1, "hrubaMzda": 3500, "prohlaseni": false}]},
+      "zadano": {"mzda": 3500},
+      "hodnoty": {"mzda": 3500, "limitMzdy": 4499, "zdaneniMzdy": "srazka"}
+    },
     {
       "obdobi": 2025,
       "overeno": "2026-12-11",
@@ -75,10 +89,6 @@
     }
   ],
   "mimoModel": [
-    {
-      "nazev": "Č. 457: mzda 3 500 Kč bez prohlášení se daní srážkou",
-      "duvod": "Srážku z příjmu pod rozhodnou částkou podle § 6 odst. 4 písm. b) model nepočítá. Mzdu z mzdyPoMesicich daní vždy zálohou."
-    },
     {
       "nazev": "Č. 454: snížení zálohy prvního pásma z 9 984 Kč na 9 162 Kč a přeplatek 4 932 Kč",
       "duvod": "Příkaz pausalni-zaloha vypisuje jen zálohu po novele, kterou porovnává záznam měsíčních záloh. Původní zálohu ani přeplatek nevypisuje."

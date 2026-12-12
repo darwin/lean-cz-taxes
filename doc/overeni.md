@@ -67,12 +67,12 @@ Přehled sestavuje `tools/external_cases.py` ze záznamů a `just check` ověř�
 | Druh zdroje | Zdrojů | Případů | Porovnaných hodnot | Z toho dopočítal zdroj | Odchylek s důvodem | Částí mimo model |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | formulář | 5 | 30 | 283 | 270 | 7 | 2 |
-| úřední příklad | 14 | 111 | 261 | 212 | 0 | 18 |
+| úřední příklad | 14 | 113 | 263 | 214 | 0 | 16 |
 | zkouška | 4 | 11 | 38 | 36 | 2 | 10 |
 | výuka | 3 | 20 | 104 | 104 | 10 | 1 |
-| **celkem** | **26** | **172** | **686** | **622** | **19** | **31** |
+| **celkem** | **26** | **174** | **688** | **624** | **19** | **29** |
 
-Z 306 deklarací s oporou pravidla se varianty vnějších případů dotknou 252. Z 119 druhů řádků tabulky porovnávají případy 65.
+Z 312 deklarací s oporou pravidla se varianty vnějších případů dotknou 258. Z 123 druhů řádků tabulky porovnávají případy 67.
 
 | Zdroj | Druh | Příkaz | Případů | Hodnot | Odchylek | Záznam |
 | --- | --- | --- | ---: | ---: | ---: | --- |
@@ -87,12 +87,12 @@ Z 306 deklarací s oporou pravidla se varianty vnějších případů dotknou 25
 | [ČSSZ, rozhodné částky pro účast OSVČ na důchodovém pojištění při vedlejší činnosti v roce 2025](https://www.cssz.gov.cz/documents/20143/3201321/OSVC25%2BRozhodn%C3%A9%2B%C4%8D%C3%A1stky.pdf/7cc1a387-fad8-bec3-520e-8a4a788f61ac) | úřední příklad | `dpfo` | 36 | 108 | 0 | [cssz-rozhodne-castky-2025.json](../examples/priklady/cssz-rozhodne-castky-2025.json) |
 | [ČSSZ, údaje důchodového a nemocenského pojištění pro rok 2027 (zveřejněno 9. 12. 2026)](https://www.cssz.gov.cz/web/cz/uvod/-/asset_publisher/GQ48v1KeNe0J/content/id/3375422) | úřední příklad | `dpfo` | 8 | 20 | 0 | [cssz-udaje-2027.json](../examples/priklady/cssz-udaje-2027.json) |
 | [Finanční správa, daňový kalendář pro roky 2025 a 2026](https://financnisprava.gov.cz/cs/danovy-kalendar) | úřední příklad | `terminy` | 6 | 33 | 0 | [fs-danovy-kalendar.json](../examples/priklady/fs-danovy-kalendar.json) |
-| [Finanční správa, databáze dotazů veřejnosti k dani z příjmů fyzických osob](https://app.fs.gov.cz/dotazy-verejnosti/) | úřední příklad | `dpfo` | 5 | 6 | 0 | [fs-dotazy-verejnosti.json](../examples/priklady/fs-dotazy-verejnosti.json) |
+| [Finanční správa, databáze dotazů veřejnosti k dani z příjmů fyzických osob](https://app.fs.gov.cz/dotazy-verejnosti/) | úřední příklad | `dpfo` | 6 | 7 | 0 | [fs-dotazy-verejnosti.json](../examples/priklady/fs-dotazy-verejnosti.json) |
 | [Generální finanční ředitelství, informace ke změnám v plátcovství DPH od 1. 1. 2025 (č. j. 11977/25/7100-30118-203500)](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/11977_25_Informace_ke_zmenam_v_platcovstv2025.pdf#page=3) | úřední příklad | `dph` | 4 | 4 | 0 | [fs-dph-platcovstvi-2025.json](../examples/priklady/fs-dph-platcovstvi-2025.json) |
 | [Finanční správa, tiskové zprávy k lhůtám přiznání za rok 2025 a k oznámením o paušálním režimu pro roky 2025 až 2027](https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2026/pausalni-dan-2027-nove-zalohy-a-moznost-eet-off) | úřední příklad | `terminy` | 6 | 7 | 0 | [fs-lhuty-tiskove-zpravy.json](../examples/priklady/fs-lhuty-tiskove-zpravy.json) |
 | [Finanční správa, dotazy a odpovědi k paušální dani](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/dotazy-a-odpovedi/dotazy-a-odpovedi-k-pausalni-dani) | úřední příklad | `dpfo` | 9 | 15 | 0 | [fs-pausalni-dan-dotazy.json](../examples/priklady/fs-pausalni-dan-dotazy.json) |
 | [Finanční správa, informace k institutu paušální daně pro rok 2025, 2026 a 2027, měsíční zálohy podle pásma](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/informace-k-institutu-pausalni-dane-pro-rok) | úřední příklad | `pausalni-zaloha` | 10 | 40 | 0 | [fs-pausalni-zalohy.json](../examples/priklady/fs-pausalni-zalohy.json) |
-| [Finanční správa, příklady měsíční zálohy na daň ze mzdy a souběhu pracovněprávních vztahů u jednoho zaměstnavatele](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/zamestnanci-zamestnavatele/obecne-informace) | úřední příklad | `dpfo` | 6 | 7 | 0 | [fs-zalohy-ze-mzdy.json](../examples/priklady/fs-zalohy-ze-mzdy.json) |
+| [Finanční správa, příklady měsíční zálohy na daň ze mzdy a souběhu pracovněprávních vztahů u jednoho zaměstnavatele](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/zamestnanci-zamestnavatele/obecne-informace) | úřední příklad | `dpfo` | 7 | 8 | 0 | [fs-zalohy-ze-mzdy.json](../examples/priklady/fs-zalohy-ze-mzdy.json) |
 | [Generální finanční ředitelství, informace ke změně výše limitu úhrnné částky úroků z úvěrů na bydlení](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace-ke-zmene-vyse-limitu-uhrnne-castky-uroku.pdf) | úřední příklad | `dpfo` | 5 | 5 | 0 | [gfr-uroky-z-uveru.json](../examples/priklady/gfr-uroky-z-uveru.json) |
 | [Komora daňových poradců ČR, kvalifikační zkoušky jaro 2025, příklad k dani z příjmů fyzických osob (pan Veselý), klíč řešení](https://zkousky-archive.kdpcr.cz/cs/sdilej-aktivitu/b617836-fd8c-47f4-935b-9cccf2c8431) | zkouška | `dpfo` | 4 | 10 | 1 | [kdp-zkousky-2025-jaro.json](../examples/priklady/kdp-zkousky-2025-jaro.json) |
 | [Komora daňových poradců ČR, kvalifikační zkoušky podzim 2025, příklad k dani z příjmů fyzických osob, klíč řešení](https://zkousky-archive.kdpcr.cz/cs/sdilej-aktivitu/1490edc-e722-4cdc-8834-44b70a7eb81) | zkouška | `dpfo` | 5 | 23 | 1 | [kdp-zkousky-2025-podzim.json](../examples/priklady/kdp-zkousky-2025-podzim.json) |

@@ -5,6 +5,7 @@
     "url": "https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/zamestnanci-zamestnavatele/obecne-informace"
   },
   "radky": {
+    "srazky": {"nazev": "Srážková daň z pracovního poměru a dohody", "model": "mzdy a DPP: uhrn srazek"},
     "mzda": {"nazev": "Hrubá mzda"},
     "dohoda": {"nazev": "Odměna z dohody o provedení práce"},
     "zakladZalohy": {"nazev": "Základ pro výpočet zálohy"},
@@ -13,6 +14,17 @@
     "srazka": {"nazev": "Srážková daň z dohody", "model": "DPP 1/1: srazka"}
   },
   "priklady": [
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "nazev": "Odpověď č. 504, př. 4: pracovní poměr 2 000 Kč a dohoda 10 000 Kč bez prohlášení",
+      "url": "https://app.fs.gov.cz/dotazy-verejnosti/dotaz/soubeh-pracovnepravnich-vztahu-u-jednoho-zamestnavatele-v-jmhz-4958",
+      "popis": "U téhož plátce jsou oba příjmy pod příslušnou hranicí. Úhrnnou srážku uvádí atribut 10309. Odpověď vyšla 31. 7. 2026, měsíc volíme leden.",
+      "varianta": {"mzdyPoMesicich": [{"mesic": 1, "hrubaMzda": 2000, "platce": 1, "prohlaseni": false}], "dpp": [{"platce": 1, "mesic": 1, "odmeny": [10000]}]},
+      "zadano": {"mzda": 2000, "dohoda": 10000},
+      "hodnoty": {"mzda": 2000, "dohoda": 10000, "zakladSrazky": 12000, "srazky": 1800}
+    },
     {
       "obdobi": 2026,
       "overeno": "2026-12-11",
@@ -81,11 +93,7 @@
   "mimoModel": [
     {
       "nazev": "Odpověď č. 504, př. 2 a 3: pracovní poměr s dohodou o pracovní činnosti bez prohlášení (5 000 Kč se zálohou 750 Kč, 3 000 Kč se srážkou 450 Kč)",
-      "duvod": "Dva pracovněprávní vztahy u jednoho plátce mimo dohodu o provedení práce model nesčítá a srážku podle § 6 odst. 4 písm. b) nepočítá."
-    },
-    {
-      "nazev": "Odpověď č. 504, př. 4: pracovní poměr 2 000 Kč a dohoda 10 000 Kč bez prohlášení, srážková daň 1 800 Kč ze základu 12 000 Kč",
-      "duvod": "Mzdu pod rozhodnou částkou bez prohlášení model daní zálohou 300 Kč, srážku podle § 6 odst. 4 písm. b) nepočítá. Součet 1 800 Kč vychází stejně."
+      "duvod": "Dva pracovněprávní vztahy u jednoho plátce mimo dohodu o provedení práce model nezadává samostatně. Rozpis hlášení pro více vztahů nepočítá."
     },
     {
       "nazev": "Více služebních vozidel, ocenění předškolního zařízení a další nepeněžní plnění",

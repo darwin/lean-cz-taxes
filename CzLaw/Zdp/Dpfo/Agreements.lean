@@ -48,14 +48,38 @@ def AgreementMonth.insured (a : AgreementMonth) (p : Params := p2026) : Bool := 
 /-- § 6 odst. 4 pism. a): druh dane se posuzuje pred volbou rezidenta podle § 36 odst. 6. -/
 def AgreementMonth.finalWithholding (a : AgreementMonth) (p : Params := p2026) : Bool := !a.signed && !(a.insured p)
 
+/-- § 6 odst. 2 zakona c. 187/2006 Sb.: jedna desetina soucinu. -/
+def wageThresholdDivisor : Int := 10
+
+/-- § 6 odst. 2 zakona c. 187/2006 Sb.: zaokrouhleni na celou petisetkorunu dolu. -/
+def wageThresholdUnit : Int := 500
+
+/-- § 6 odst. 2 zakona c. 187/2006 Sb.: rozhodny prijem pro mzdu mimo DPP. -/
+-- MODEL: [small-wage.threshold] v podporovanych letech castka neklesa. U odhadu pouzijeme predpokladanou mzdu,
+-- nejmene vsak hranici obdobi, jehoz pravidla prebirame.
+def wageThreshold (p : Params) : Int :=
+  let product := (p.assessmentBase * p.conversionCoefficient).floor
+  max product (p.assumed.map (·.averageWage) |>.getD 0) / wageThresholdDivisor / wageThresholdUnit * wageThresholdUnit
+
+/-- § 6 odst. 4 pism. b): rozhoduje skutecne zuctovana mzda za mesic u jednoho platce. -/
+def separateWage (p : Params) (gross : Int) (signed : Bool) : Bool :=
+  !signed && 0 < gross && gross < wageThreshold p
+
+/-- § 36 odst. 6 a od roku 2027 § 38h odst. 10: spolecna volba pro prijmy podle § 6 odst. 4. -/
+def wageForReturn (p : Params) (gross : Int) (signed includeWithholding : Bool) : Int :=
+  if includeWithholding || !separateWage p gross signed then gross else 0
+
 /-- § 36 odst. 2 a 3 do konce roku 2026: srazka z uhrnu odmen v celem mesici, zaokrouhlena dolu.
 § 6 odst. 4 a 18 a § 38h odst. 2 od roku 2027: zaloha zakladni sazbou ze samostatneho zakladu,
 zaokrouhlena na cele Kc nahoru. -/
 -- MODEL: [agreements.rate] uhrn pod rozhodnou castkou nedosahne hranice vyssi mesicni sazby, zaloha se pocita zakladni sazbou.
+def separateWageTax (p : Params) (gross : Int) : Int :=
+  if p.period.from2027 then (percent rateBasic gross).ceil
+  else gross * agreementWithholdingRate / 100
+
+/-- § 6 odst. 4 pism. a): srazka nebo samostatna zaloha ze vsech DPP platce za mesic. -/
 def AgreementMonth.withheld (a : AgreementMonth) (p : Params := p2026) : Int :=
-  if !a.finalWithholding p then 0
-  else if p.period.from2027 then (percent rateBasic a.earnings.sum).ceil
-  else a.earnings.sum * agreementWithholdingRate / 100
+  if a.finalWithholding p then separateWageTax p a.earnings.sum else 0
 
 /-- § 38h a § 35d: DPP podrobena zalohove dani. -/
 def AgreementMonth.slip (a : AgreementMonth) (p : Params := p2026) : Payslip :=
@@ -71,6 +95,10 @@ def AgreementMonth.slipWithWage (a : AgreementMonth) (wage : Int) (personal : Pe
 def agreementWages (months : List AgreementMonth) (includeWithholding : Bool) (p : Params := p2026) : Int :=
   ((months.filter fun a => includeWithholding || !(a.finalWithholding p)).map fun a => a.earnings.sum).sum
 
+theorem wage_thresholds : [p2025, p2026, p2027].map wageThreshold = [4500, 4500, 5000] := by
+  decide +kernel
+
+attribute [law_rule] wageThresholdDivisor wageThresholdUnit wageThreshold separateWage wageForReturn separateWageTax
 attribute [law_rule] agreementThreshold AgreementYear.threshold agreementThreshold2026
   agreementWithholdingRate AgreementMonth.insured
   AgreementMonth.finalWithholding AgreementMonth.withheld AgreementMonth.slip
