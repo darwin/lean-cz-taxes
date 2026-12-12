@@ -1947,6 +1947,34 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(rows["podat priznani § 38g"], ["chybi soubeh platcu", "ne (vyjimka zamestnance)",
                          "ano (dalsi prijmy)", "ano (danova ztrata)", "ano (soubeh platcu)", "chybi prohlaseni"])
 
+    def test_agreement_tax_in_cash_flow(self):
+        def agreement(payer, pay):
+            return {"platce": payer, "mesic": 1, "odmeny": [pay]}
+        def with_cash(*agreements):
+            return {"dpp": agreements, "tok": {"prijato": sum(a["odmeny"][0] for a in agreements), "zaplaceno": 0}}
+        base = with_cash(agreement(1, 10000))
+        included = dict(base, zahrnoutSrazkuDpp=True, platbyDane={"srazeneZalohy": 0})
+        more = with_cash(agreement(1, 10000), agreement(2, 6000), agreement(3, 12000))
+        no_flow = {"dpp": base["dpp"]}
+        rows = self.table(base, included, more, no_flow)
+        self.assertEqual(rows["DPP: dan mimo rocni DPFO"], ["1 500", "0", "2 400", "1 500"])
+        self.assertEqual(rows["penezni tok po rocni DPFO"], ["8 500", "10 000", "25 600", "-"])
+        self.assertEqual(rows["dilci zaklad § 6"], ["0", "10 000", "12 000", "0"])
+        self.assertEqual(rows["doplatek/preplatek DPFO (r. 91)"][1], "-1 500")
+        self.input.write_text(json.dumps({"varianty": [base, included, more, no_flow]}))
+        for mode in ("--json", "--data"):
+            cases = json.loads(subprocess.check_output([DPFO, mode, self.input]))["varianty"]
+            for key, expected in (("odvody", [1500, 0, 2400, 1500]), ("danPoBonusu", [0] * 4),
+                                  ("danDppMimoPriznani", [1500, 0, 2400, 1500]), ("tokPoOdvodech", [8500, 10000, 25600, None])):
+                self.assertEqual([v["castky"][key] for v in cases], expected)
+        flat = dict(base, pausalniRezim={"pasmo": 1}, osvc={"zivnost": 900000})
+        rows = self.table(flat, dict(flat, dpp=[]))
+        for row in ("penezni tok po rocni DPFO", "penezni tok po DPFO a pojistnem", "penezni tok pri radne uhrade stejneho pasma"):
+            self.assertEqual(amount(rows[row][1]) - amount(rows[row][0]), 1500)
+        separate = with_cash(agreement(1, 10001))
+        self.assertEqual(self.table(separate, dict(separate, zahrnoutSrazkuDpp=True), year=2027)["penezni tok po rocni DPFO"],
+                         ["8 500", "10 001"])
+
     def test_agreements_by_payer(self):
         def group(payer, *wages, signed=False):
             return {"platce": payer, "mesic": 1, "odmeny": wages, "prohlaseni": signed}

@@ -706,6 +706,8 @@ structure Assessment where
   variant : Variant
   tax : Option Result := none
   taxBalance : Option Int := none
+  /-- Srazka nebo samostatna zaloha nezahrnuta do rocni dane. -/
+  agreementTax : Option Int := none
   health : Option (Nat × ZdravotniPojistne.Osvc.Result) := none
   pension : Option (ActivityYear × SocialniPojistne.Osvc.Result) := none
   flat : Option Zdp.PausalniRezim.Result := none
@@ -755,7 +757,9 @@ def Variant.assess (v : Variant) (p : Params) : Except String Assessment := do
           "duchodovyUrcenyZaklad vyzaduje ucast na pojisteni a castku od povinneho zakladu do rocniho maxima"
         else "nenulovy dilci zaklad § 7 nelze rozdelit bez zapocteneho mesice pro § 10 nebo § 5b")
     pure (year, r)
-  let credit := if v.includeWithholding then (v.agreements.map (·.withheld p)).sum else 0
+  let withheld := if v.agreements.isEmpty then none else some (v.agreements.map (·.withheld p)).sum
+  let credit := if v.includeWithholding then withheld.getD 0 else 0
+  let agreementTax := withheld.map (· - credit)
   let taxInput := { v.taxpayer with
     employment := v.taxpayer.employment + agreementWages v.agreements v.includeWithholding p,
     withheld := v.taxpayer.withheld || credit > 0 }
@@ -770,13 +774,13 @@ def Variant.assess (v : Variant) (p : Params) : Except String Assessment := do
     if flat.amounts.isSome && v.premiums.choices != {} then throw "duchodove volby jsou urceny pro bezny rezim"
     if flat.amounts.isSome && v.taxpayer.selfEmployed.transition.isSome then
       throw "osvc.prechod patri do roku pred zmenou, ne do roku s dani rovnou pausalni dani"
-    if flat.amounts.isSome then return { variant := v, flat := some flat }
+    if flat.amounts.isSome then return { variant := v, flat := some flat, agreementTax := withheld }
     -- MODEL: [failed-default.main] bez udaju pro prehled predpokladame hlavni cinnost v mesicich rezimu a zadne vyloucene mesice.
     let (year, pension) ← assessPension (v.premiums.pension.getD (.single .main { worked := f.months }))
     let r := CzLaw.Zdp.PausalniRezim.settleAfterFlat p taxInput pension (f.paid.map fun a => { a with otherTax := a.otherTax + credit }) v.separateIncome surcharge
     return {
       advances := some (lastKnownLiability p taxInput, nextAdvances p taxInput)
-      variant := v, flat := some flat, tax := some r.tax, pension := some (year, r.pension)
+      variant := v, flat := some flat, agreementTax, tax := some r.tax, pension := some (year, r.pension)
       health := some (CzLaw.ZdravotniPojistne.Osvc.minimumMultiple, r.health), balances := r.balances, taxBalance := r.balances.map (·.tax) }
   if v.premiums.retirementMonths.isSome && v.premiums.pension.isNone then
     throw "starobniDuchodMesicu vyzaduje mesice duchodoveho pojisteni"
@@ -799,7 +803,7 @@ def Variant.assess (v : Variant) (p : Params) : Except String Assessment := do
   return {
     credit := if credited then some (c.generalCredit, c.separateCredit, c.unclaimed) else none
     advances := some advances
-    variant := assessed, tax := some tax, taxBalance := v.payments.map (fun a => a.balance tax.annualNet - credit)
+    variant := assessed, agreementTax, tax := some tax, taxBalance := v.payments.map (fun a => a.balance tax.annualNet - credit)
     health := v.premiums.health.map fun m => (m, ZdravotniPojistne.Osvc.compute p m v.taxpayer)
     pension := ← v.premiums.pension.mapM assessPension }
 
@@ -951,6 +955,7 @@ def startLabels : List String := ["duchodove: zprosteni zaloh za zahajeni § 14/
 def choiceLabels : List String := ["duchodove: prihlaska k ucasti § 10/4", "duchodove: urceny zaklad § 5b/1",
   "duchodove: navic proti povinnemu"]
 def obzpLabels : List String := (List.range' 1 12).map (fun m => s!"OBZP: mesic {m}") ++ ["OBZP: rok"]
+def agreementTaxLabels := ["DPP: dan mimo rocni DPFO"]
 def flowLabels : List String := ["penezni tok po rocni DPFO"]
 def netLabels : List String := ["penezni tok po DPFO a pojistnem"]
 def paidCashLabels : List String := ["penezni tok pri radne uhrade stejneho pasma"]
@@ -959,7 +964,7 @@ def paidCashLabels : List String := ["penezni tok pri radne uhrade stejneho pasm
 Slouzi prehledu, ktere radky porovnava aspon jeden vnejsi pripad. -/
 def allRowLabels (p : Params) : List String :=
   rows.map Prod.fst ++ balanceLabels ++ spouseLabels ++ separateLabels ++ advanceLabels ++ transitionLabels ++ propertyLabels 1
-    ++ creditLabels ++ lossLabels p.year ++ wageLabels 1 ++ agreementLabels 1 1 ++ wageTotalLabels
+    ++ creditLabels ++ lossLabels p.year ++ wageLabels 1 ++ agreementLabels 1 1 ++ agreementTaxLabels ++ wageTotalLabels
     ++ healthMonthsLabel :: healthRows.map Prod.fst ++ scheduleLabels "zdravotni" ++ (pensionRows true).map Prod.fst
     ++ discountLabels ++ startLabels ++ choiceLabels ++ scheduleLabels "duchodove" ++ obzpLabels
     ++ (flatRows p).map Prod.fst ++ balanceRows.map Prod.fst ++ flowLabels ++ netLabels ++ paidCashLabels
@@ -999,14 +1004,14 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
     let flow ← r.variant.flow
     let f ← r.variant.flat
     let cost ← (← r.flat).costIfPaidInFull f.chosen
-    return flow.receipts - flow.payments - cost - (r.variant.obzp.getD []).sum
+    return flow.receipts - flow.payments - cost - (r.variant.obzp.getD []).sum - r.agreementTax.getD 0
   let showPaidCash := vs.any fun r => (paidCash r).isSome
   let shown (condition : Bool) (labels : List String) : List String := if condition then labels else []
   let labels := ["Varianta"] ++ rows.map Prod.fst ++ balanceLabels ++ shown showSpouse spouseLabels
     ++ shown showSeparate separateLabels
     ++ shown showAdvances advanceLabels ++ shown showTransition transitionLabels
     ++ shown (propertyCount > 0) (propertyLabels propertyCount) ++ shown showCredit creditLabels
-    ++ lossRows ++ wageRows ++ agreementRows ++ shown (!months.isEmpty) wageTotalLabels
+    ++ lossRows ++ wageRows ++ agreementRows ++ shown (!groups.isEmpty) agreementTaxLabels ++ shown (!months.isEmpty) wageTotalLabels
     ++ shown showHealth (healthMonthsLabel :: healthRows.map Prod.fst)
     ++ shown showHealthSchedule (scheduleLabels "zdravotni")
     ++ shown showPension (pensionFields.map Prod.fst)
@@ -1061,6 +1066,7 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
     let afterTax := v.flow.bind fun f => match flatAmounts with
       | some a => some (Zdp.PausalniRezim.cashAfterTax f a)
       | none => r.tax.map f.afterTax
+    let afterTax := afterTax.map (· - r.agreementTax.getD 0)
     let premiums := match flatAmounts with
       | some a => [a.pension, a.health]
       | none => r.health.toList.map (ZdravotniPojistne.Osvc.Result.premium ∘ Prod.snd) ++
@@ -1115,7 +1121,8 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
         else [])
       ++ (if showCredit then match r.credit with
         | some (general, separate, unclaimed) => [fmtAmount general, fmtAmount separate, fmtAmount unclaimed]
-        | none => ["-", "-", "-"] else []) ++ lossCells ++ wageCells ++ agreementCells ++ wageTotals ++ health ++ schedule ++ pension ++ discount ++ exemption ++ choices ++ pensionSchedule ++ obzp ++ flat ++ balances ++ flow ++ net
+        | none => ["-", "-", "-"] else []) ++ lossCells ++ wageCells ++ agreementCells
+      ++ (if groups.isEmpty then [] else [(r.agreementTax.map fmt).getD "-"]) ++ wageTotals ++ health ++ schedule ++ pension ++ discount ++ exemption ++ choices ++ pensionSchedule ++ obzp ++ flat ++ balances ++ flow ++ net
       ++ (if showPaidCash then [((paidCash r).map fmt).getD "-"] else [])
     columns := columns.push cells
   return (labels, columns.toList)
@@ -1126,7 +1133,7 @@ def Assessment.totals (r : Assessment) : Int × Option Int := Id.run do
   let tax := (a.map (·.tax)).orElse fun _ => r.tax.map (·.annualNet)
   let health := (a.map (·.health)).orElse fun _ => r.health.map (·.2.premium)
   let pension := (a.map (·.pension)).orElse fun _ => r.pension.map (·.2.premium)
-  let total := tax.getD 0 + health.getD 0 + pension.getD 0 + (r.variant.obzp.map List.sum).getD 0
+  let total := tax.getD 0 + r.agreementTax.getD 0 + health.getD 0 + pension.getD 0 + (r.variant.obzp.map List.sum).getD 0
     + (r.variant.insurance.map (·.employee)).sum
   return (total, r.variant.flow.map fun f => f.receipts - f.payments - total)
 
@@ -1139,7 +1146,8 @@ def Assessment.amounts (r : Assessment) : Json := Id.run do
   let (total, cash) := r.totals
   let employee (field : WageInsurance → Int) : Json :=
     if r.variant.insurance.isEmpty then .null else toJson (r.variant.insurance.map field).sum
-  return Json.mkObj [("danPoBonusu", toJson tax), ("zdravotni", toJson health), ("duchodove", toJson pension),
+  return Json.mkObj [("danPoBonusu", toJson tax), ("danDppMimoPriznani", toJson r.agreementTax),
+    ("zdravotni", toJson health), ("duchodove", toJson pension),
     ("obzp", toJson (r.variant.obzp.map List.sum)),
     ("socialniZamestnance", employee (·.employeeSocial)), ("zdravotniZamestnance", employee (·.employeeHealth)),
     ("odvody", toJson total), ("tokPoOdvodech", toJson cash)]

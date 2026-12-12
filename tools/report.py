@@ -11,7 +11,7 @@ import sys
 from model_cli import form_notes, read_scenarios, run_model
 from reserves import amount, reserves
 
-LABELS = {"danPoBonusu": "daň po bonusu", "zdravotni": "zdravotní pojistné", "duchodove": "důchodové pojistné",
+LABELS = {"danPoBonusu": "daň po bonusu", "danDppMimoPriznani": "daň DPP mimo přiznání", "zdravotni": "zdravotní pojistné", "duchodove": "důchodové pojistné",
           "obzp": "pojistné OBZP", "socialniZamestnance": "sociální pojistné zaměstnance",
           "zdravotniZamestnance": "zdravotní pojistné zaměstnance", "odvody": "odvody", "tokPoOdvodech": "čistý tok"}
 KINDS = {"strop": "strop", "mez": "mez", "prah": "práh"}
