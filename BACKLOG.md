@@ -22,7 +22,6 @@ V oddílu **Připraveno** jsou úkoly seřazené od nejvyšší priority. U kaž
 1. [Ověření přirážky podle § 16ab v poslední známé daňové povinnosti](backlog/backlog_prirazka_v_posledni_dani.md)
 1. [Přehled ČSSZ za rok 2025: změna činnosti, souběh, sleva a zálohy](backlog/backlog_cssz_prehled_kombinace.md)
 1. [Přehled OSVČ pro zdravotní pojišťovnu za rok 2025](backlog/backlog_zdravotni_prehled_formular.md)
-1. [Přiřazení výsledků k variantám se spolupracujícím manželem](backlog/backlog_vice_osob_v_davce.md)
 1. [Sestavení zprávy při ručně zvýšeném důchodovém základu](backlog/backlog_report_pri_urcenem_zakladu.md)
 1. [Směr změny příjmu u haléřového překročení hranice](backlog/backlog_smer_rezervy_v_halerich.md)
 1. [Přesné sčítání haléřů při výběru nákupů akcií](backlog/backlog_soucet_trzeb_nakupu.md)

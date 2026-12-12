@@ -4,7 +4,7 @@
 import argparse
 from pathlib import Path
 
-from model_cli import money_json, read_scenarios, run_model
+from model_cli import money_json, read_scenarios, run_model, single_person_batch
 
 TAX, PENSION, HEALTH = "správce daně", "správa sociálního zabezpečení", "zdravotní pojišťovna"
 
@@ -113,7 +113,7 @@ def main():
         if not 1 <= args.varianta <= len(variants):
             raise ValueError("--varianta je mimo rozsah")
         variant = variants[args.varianta - 1]
-        outcome = run_model(dict(options, varianty=[variant]))
+        outcome = single_person_batch(dict(options, varianty=[variant]))
         year, assessed = outcome["rok"], outcome["varianty"][0]
         result = calendar(year, variant, assessed, args.lhuta,
                           {"podaniPrehleduDuchodove": args.podani_prehledu_duchodove,

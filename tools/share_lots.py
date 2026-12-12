@@ -8,7 +8,7 @@ from itertools import product
 import json
 from pathlib import Path
 
-from model_cli import money_json, run_model
+from model_cli import money_json, single_person_batch
 
 KEYS = {"rok", "denProdeje", "denDalsihoRoku", "trzba", "nakupy", "varianta"}
 LOT_KEYS = {"nazev", "nabyti", "porizovaciCena", "trzniCena", "vydaje"}
@@ -68,7 +68,7 @@ def subset_taxes(plan, year, day, keep_existing):
     subsets = list(product((False, True), repeat=len(lots)))
     variants = [with_sales(plan["varianta"], [lot for lot, sold in zip(lots, s) if sold], day, keep_existing)
                 for s in subsets]
-    assessed = run_model({"rok": year, "varianty": variants})["varianty"]
+    assessed = single_person_batch({"rok": year, "varianty": variants})["varianty"]
     base = assessed[0]["castky"]["odvody"]
     return {s: v["castky"]["odvody"] - base for s, v in zip(subsets, assessed)}, assessed
 

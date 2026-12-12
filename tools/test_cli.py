@@ -452,6 +452,28 @@ class CommandLineTests(unittest.TestCase):
             self.input.write_text(json.dumps(fields), encoding="utf-8")
             self.assert_error(invoke(sys.executable, ROOT / "tools/legal_form.py", self.input), 1, message)
 
+    def test_cooperation_in_batches(self):
+        """Manzel ma vlastni sloupec, dalsi varianta patri az do tretiho."""
+        owner = {"nazev": "A", "osvc": {"zivnost": 279339},
+                 "spoluprace": {"podilProcent": 50, "mesicu": 12, "manzel": {}}}
+        solo = {"nazev": "B", "osvc": {"zivnost": 1000000}}
+        batch = {"rok": 2025, "varianty": [owner, solo]}
+        self.input.write_text(json.dumps(batch))
+        result = json.loads(subprocess.check_output([DPFO, "--data", self.input]))
+        self.assertEqual([(v["nazev"], v["radky"]["dilci zaklad § 7"]) for v in result["varianty"]],
+                         [("A", "55 867,8"), ("A (manzel)", "55 867,8"), ("B", "400 000")])
+        shares = {"rok": 2026, "denProdeje": "2026-12-15", "trzba": 300000, "varianta": owner,
+                  "nakupy": [{"nabyti": "2025-01-01", "porizovaciCena": 0, "trzniCena": 300000}]}
+        years = {"roky": [{"rok": 2025, "varianta": owner}, {"rok": 2026, "varianta": solo}]}
+        for name, data in (("share_lots", shares), ("years", years), ("payment_calendar", batch),
+                           ("flat_regime", {"predchoziRok": solo, "odhad": owner})):
+            self.input.write_text(json.dumps(data))
+            res = invoke(sys.executable, ROOT / "tools" / (name + ".py"), self.input)
+            self.assert_error(res, 1, "nepodporuje spolupráci")
+        self.input.write_text(json.dumps(batch))
+        calendar = json.loads(self.tool("payment_calendar.py", self.input, "--varianta", "2", "--json"))
+        self.assertEqual(calendar["nazev"], "B")
+
     def test_share_lots_plan(self):
         """Drzene nakupy akcii: den osvobozeni, vyber s nejnizsi dani a rozdeleni prodeje pres konec roku."""
         def plan(**fields):

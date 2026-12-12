@@ -6,15 +6,13 @@ import csv
 from pathlib import Path
 import sys
 
-from model_cli import money_json, read_scenarios, run_model
+from model_cli import money_json, read_scenarios, single_person_batch
 from scan import TOLERANCE, Series, breakpoints, jumps, metric, plain, reached, segments
 
 
 def profile(options, scenarios, path, lo, hi, step=1000, cash="auto", tolerance=TOLERANCE):
     series = Series(options, scenarios, path, cash)
-    assessed = run_model(dict(options, varianty=scenarios))["varianty"]
-    if len(assessed) != len(scenarios):
-        raise ValueError("Průchod nepodporuje varianty, které se rozpadají na více poplatníků")
+    assessed = single_person_batch(dict(options, varianty=scenarios))["varianty"]
     variants = []
     values = []
     for i, person in enumerate(assessed):

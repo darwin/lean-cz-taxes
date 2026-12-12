@@ -30,6 +30,16 @@ def run_model(data, command="--data", parse_float=None):
     return json.loads(proc.stdout, parse_float=parse_float)
 
 
+def single_person_batch(data):
+    """Pro nastroje, ktere jedne vstupni variante prirazuji prave jednu osobu."""
+    if any(isinstance(v, dict) and "spoluprace" in v for v in data["varianty"]):
+        raise ValueError("tento nástroj nepodporuje spolupráci, vyžaduje jednoho poplatníka na variantu")
+    result = run_model(data)
+    if len(result["varianty"]) != len(data["varianty"]):
+        raise ValueError("počet výsledků neodpovídá počtu vstupních variant")
+    return result
+
+
 def read_scenarios(path):
     """Volby pro kazdy dalsi vypocet a varianty rozbalene ze zakladu pro zmeny jednotlivych poli."""
     data = json.loads(path.read_text(encoding="utf-8-sig"), parse_float=Decimal)

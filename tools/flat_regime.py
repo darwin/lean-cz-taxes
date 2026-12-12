@@ -6,7 +6,7 @@ import copy
 import json
 from pathlib import Path
 
-from model_cli import money_json, run_model
+from model_cli import money_json, run_model, single_person_batch
 
 KEYS = {"rok", "predchoziRok", "odhad", "skutecneVydaje"}
 ALLOWED = "pausalni: pripustna pasma § 2a/5"
@@ -52,7 +52,7 @@ def options(plan, bands, estimate=None, actual=None):
         regime = copy.deepcopy(flat)
         regime["pausalniRezim"] = {"pasmo": band}
         variants.append((f"paušální režim, {band}. pásmo", regime))
-    assessed = run_model({"rok": plan["rok"], "varianty": [dict(v, nazev=name) for name, v in variants]})["varianty"]
+    assessed = single_person_batch({"rok": plan["rok"], "varianty": [dict(v, nazev=name) for name, v in variants]})["varianty"]
     result = []
     for (name, _), outcome in zip(variants, assessed):
         rows = outcome["radky"]

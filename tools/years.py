@@ -7,7 +7,7 @@ from decimal import Decimal
 import json
 from pathlib import Path
 
-from model_cli import money_json, run_model
+from model_cli import money_json, single_person_batch
 
 YEAR_KEYS = {"rok", "varianta", "zmeny", "mesicPrehledu", "odhad"}
 AMOUNTS = ("danPoBonusu", "zdravotni", "duchodove", "socialniZamestnance", "zdravotniZamestnance", "odvody", "tokPoOdvodech")
@@ -72,7 +72,7 @@ def assess(year, variant, estimate=None):
     query = {"rok": year, "varianty": [variant]}
     if estimate is not None:
         query["odhad"] = estimate
-    data = run_model(query)
+    data = single_person_batch(query)
     return dict(data["varianty"][0], odhad=data.get("odhad"))
 
 

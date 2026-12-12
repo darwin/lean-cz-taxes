@@ -11,7 +11,7 @@ from copy import deepcopy
 from decimal import Decimal
 from fractions import Fraction
 
-from model_cli import run_model
+from model_cli import single_person_batch
 from sensitivity import cash_change, field, number, set_amount
 
 AMOUNTS = ("odvody", "tokPoOdvodech", "danPoBonusu", "zdravotni", "duchodove")
@@ -48,9 +48,7 @@ class Series:
         for i in range(0, len(missing), BATCH):
             chunk = missing[i:i + BATCH]
             variants = [self.changed(s, start, x) for x in chunk for s, start in zip(self.scenarios, self.start)]
-            assessed = run_model(dict(self.options, varianty=variants))["varianty"]
-            if len(assessed) != len(variants):
-                raise ValueError("Průchod nepodporuje varianty, které se rozpadají na více poplatníků")
+            assessed = single_person_batch(dict(self.options, varianty=variants))["varianty"]
             if self.names is None:
                 self.names = [v["nazev"] for v in assessed[:len(self.scenarios)]]
             width = len(self.scenarios)
