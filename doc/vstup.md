@@ -4,6 +4,30 @@ Příkaz `lake exe dpfo <soubor.json>` vypíše tabulku výpočtu pro několik v
 
 Soubor se skutečnými částkami držte mimo repozitář.
 
+## Korekce podle formulářů
+
+Pole `korekce` v kořeni platí pro všechny varianty i obě osoby při spolupráci. Výchozí `"formulare"` používá
+postup pozorovaný v elektronickém přiznání EPO za rok 2025. Hodnota `"zadne"` spustí čistý model.
+Jiné hodnoty příkaz odmítne.
+
+```json
+{"rok":2025,"korekce":"formulare","varianty":[
+  {"osvc":{"zivnost":279339},"pojistne":{"duchodoveVedlejsiMesicu":12}}
+]}
+```
+
+Výdaje 167 603,40 Kč se zaokrouhlí na 167 603 Kč. Základ 111 736 Kč zakládá účast na důchodovém pojištění
+a pojistné je 17 948 Kč. Při `"zadne"` zůstane základ 111 735,60 Kč a pojistné je nulové. Záhlaví tabulky uvádí
+režim. Před tabulkou najdete podle čísla sloupce provedené korekce i změněné řádky včetně dopadů na pojistné.
+Šipka vede od původní hodnoty k nové. Pro roky 2026, 2027 i každý odhad platí stejné korekce s upozorněním,
+že pro dané období nejsou ověřené. [Rozsah a omezení](hranice-modelu.md#korekce-podle-formulářů)
+
+Volba platí i při přepočtech ve zprávě, citlivosti, rezervách, profilu příjmů, zpětném výpočtu a platebním
+kalendáři. Plány domácnosti, prodeje akcií, právní formy a paušálního režimu přijímají stejné kořenové pole
+pro své roční výpočty DPFO. V posloupnosti let ho zadejte jednou vedle `roky`. Zpětná zkouška odhadu ho
+použije pro obě porovnávané varianty parametrů. Nástroj `find_boundary.py` ověřuje větu čistého modelu
+a korekce vždy vypíná.
+
 ## Příklad
 
 Například `{"rok":2025,"varianty":[{"zamestnani":600000}]}` spočítá mzdu za rok 2025. Následující příklad používá výchozí rok 2026.
@@ -81,8 +105,9 @@ Pořadí musí být kladné a v každém měsíci jedinečné. Samotné druhé �
 
 ## Zaokrouhlení a předepsání daně
 
-Paušály i další mezivýsledky jsou přesné zlomky koruny. Celý snížený základ se zaokrouhlí na stovky dolů (§ 16 odst. 2).
-Přiznání uvádí každý řádek v celých Kč. Základ se proto může od formuláře lišit o jednu stovku a daň podle § 16 o 15 Kč, v horním pásmu o 23 Kč ([otázka 9](otazky.md#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2)).
+Čistý model zachová přesné zlomky koruny. Výchozí režim zaokrouhluje procentní výdaje § 7 po sazbách a § 9
+na celé koruny, od poloviny nahoru. Strop darů zůstává přesný v obou režimech. Snížený základ se zaokrouhlí
+na stovky dolů (§ 16 odst. 2). Rozdíl jedné stovky znamená na dani podle § 16 rozdíl 15 Kč, v horním pásmu 23 Kč ([otázka 9](otazky.md#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2)).
 
 Daň podle § 16ab je roční vypočtená daň. Při dani do 200 Kč včetně nebo celkových zdanitelných příjmech do 50 000 Kč včetně se podle § 38b daň nepředepíše. Pole `vybranoSrazkou: true` označuje výjimku, kdy byla z těchto příjmů skutečně vybrána daň nebo záloha srážkou.
 
@@ -144,7 +169,7 @@ U manžela zadejte vedle potvrzení ostatních podmínek `osobni.mesiceManzela`.
 
 Pro řádek 91 běžného přiznání zadejte `platbyDane` s částkou `srazeneZalohy` před vrácením přeplatku, případně `vracenyPreplatek`, `ostatniDanoveZalohy` a `vyplaceneBonusy`. Vynechané volitelné částky činí nula. Při mzdě 600 000 Kč a zálohách 60 000 Kč vychází přeplatek 840 Kč. Výslovná nula znamená známou nulovou platbu, vynechaný objekt ponechá řádek neurčený. Při nesplnění paušální daně patří stejné údaje do `pausalniRezim.zaplaceneZalohy`.
 
-Řádky `zalohy § 38a` uvádějí poslední známou daňovou povinnost z tohoto výpočtu, počet záloh v dalším zálohovém období a výši jedné zálohy. Tabulka je vypíše, jakmile aspoň jedné variantě zálohy vzniknou. Při dani 59 160 Kč jde o dvě zálohy po 23 700 Kč se splatností 15. června a 15. prosince. Výstup `--data` a doklad je uvádějí v `platby.posledniZnamaDan` a `platby.zalohyDalsiObdobi` s měsícem splatnosti. Varianta s daní rovnou paušální dani má pomlčky. [Předpoklady výpočtu záloh](hranice-modelu.md#roční-daň-a-peněžní-tok)
+Řádky `zalohy § 38a` uvádějí poslední známou daňovou povinnost z tohoto výpočtu, počet záloh v dalším zálohovém období a výši jedné zálohy. Tabulka je vypíše, jakmile aspoň jedné variantě zálohy vzniknou nebo se změní poslední známá povinnost po zápočtu. V takovém případě může být počet záloh i nulový. Při dani 59 160 Kč bez příjmů ze zaměstnání jde o dvě zálohy po 23 700 Kč se splatností 15. června a 15. prosince. Výstup `--data` a doklad je uvádějí v `platby.posledniZnamaDan` a `platby.zalohyDalsiObdobi` s měsícem splatnosti. Varianta s daní rovnou paušální dani má pomlčky. [Předpoklady výpočtu záloh](hranice-modelu.md#roční-daň-a-peněžní-tok)
 
 Volitelný objekt `tok` obsahuje obě částky `prijato` a `zaplaceno` za rok v Kč, před DPFO. U mzdy vyjděte z peněžní částky před sraženou DPFO, u mezd zadaných v `mzdyPoMesicich` z hrubé mzdy. Do plateb zahrňte i peněžní dary, zaplacené úroky a letošní nákupy. Směna či dřívější pořizovací cena do letošních plateb nevstupují. Tabulka odečte od tohoto toku roční daň po zohlednění nároku na bonus. Při mzdě 600 000 Kč a peněžním daru 10 000 Kč dá `{"prijato":600000,"zaplaceno":10000}` po roční DPFO 532 340 Kč. Výsledek časově přiřazuje daň k roku výpočtu. Bez objektu `tok` částku nelze určit.
 
@@ -194,6 +219,14 @@ Příkaz `lake exe dpfo dph <soubor.json>` vypíše roční obrat a den vzniku p
 ## Doklad v JSON
 
 Příkaz `lake exe dpfo --json examples/varianty.json` vrátí použitý rok a pro každou variantu částky, řádky, jména použitých deklarací a stálé identifikátory výkladů. Společný slovník `pravidla` obsahuje pro každou uvedenou deklaraci druh, ustanovení, znění, ELI uzlu a doslovný text. Slovník `vyklady` uvádí text komentáře a jeho umístění v kódu. U stejného uzlu použitého v obou letech odkazuje doklad na znění účinné pro daný rok. Přechodná ustanovení si ponechávají vlastní znění.
+
+Kořenové `korekce` uvádí zvolený režim. U každé varianty je `korekce` seznam skutečných změn, při shodě prázdný.
+Každá položka má `id`, `radek`, hodnoty `presne` a `podleFormulare`, `duvod`, cestu k záznamu `doklad`,
+seznam roků `overenoProObdobi` a příznak `overeno` pro aktuální výpočet. Necelé hodnoty mají tvar
+`{"citatel":838017,"jmenovatel":5}`. Částky jsou v Kč, koeficient řádku 324 v procentech. U něj `stat`
+a `polozka` odkazují na prvek `zapocetZahranicniDane` s indexem od nuly. Hodnoty popisují vždy jeden krok
+po předchozích úpravách. Celý výpočet bez všech úprav získáte volbou `"zadne"`. Důvody vynechání korekce záloh
+uvádí `omezeniKorekci`. Příkaz `lake exe dpfo korekce` vypíše seznam pravidel, záznamů a ověřených období.
 
 Při změně pásma během vypořádání najdete v dokladu částky obou použitých pásem. Například u živnostníka s tržbami 1,6 milionu Kč, který platil zálohy prvního pásma a oznámil druhé pásmo, doklad propojí měsíční zálohy s částkami prvního pásma a roční povinnost s částkami druhého pásma.
 

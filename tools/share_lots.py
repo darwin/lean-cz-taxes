@@ -8,9 +8,9 @@ from itertools import product
 import json
 from pathlib import Path
 
-from model_cli import money_json, single_person_batch
+from model_cli import annual_options, money_json, single_person_batch
 
-KEYS = {"rok", "denProdeje", "denDalsihoRoku", "trzba", "nakupy", "varianta"}
+KEYS = {"rok", "korekce", "denProdeje", "denDalsihoRoku", "trzba", "nakupy", "varianta"}
 LOT_KEYS = {"nazev", "nabyti", "porizovaciCena", "trzniCena", "vydaje"}
 # Vyber zkousi kazdou podmnozinu nakupu, pocet proto omezujeme.
 MAX_LOTS = 10
@@ -44,7 +44,7 @@ def read_plan(data):
     target = data.get("trzba", 0)
     if not isinstance(target, int) or isinstance(target, bool) or target < 0:
         raise ValueError("trzba musí být nezáporné celé Kč")
-    return {"rok": year, "den": day, "pozdeji": later, "trzba": target, "nakupy": lots, "nazvy": names,
+    return {**annual_options(data), "den": day, "pozdeji": later, "trzba": target, "nakupy": lots, "nazvy": names,
             "varianta": data.get("varianta", {})}
 
 
@@ -68,7 +68,7 @@ def subset_taxes(plan, year, day, keep_existing):
     subsets = list(product((False, True), repeat=len(lots)))
     variants = [with_sales(plan["varianta"], [lot for lot, sold in zip(lots, s) if sold], day, keep_existing)
                 for s in subsets]
-    assessed = single_person_batch({"rok": year, "varianty": variants})["varianty"]
+    assessed = single_person_batch(dict(annual_options(plan), rok=year, varianty=variants))["varianty"]
     base = assessed[0]["castky"]["odvody"]
     return {s: v["castky"]["odvody"] - base for s, v in zip(subsets, assessed)}, assessed
 

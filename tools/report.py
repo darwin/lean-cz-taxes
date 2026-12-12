@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 import sys
 
-from model_cli import read_scenarios, run_model
+from model_cli import form_notes, read_scenarios, run_model
 from reserves import amount, reserves
 
 LABELS = {"danPoBonusu": "daň po bonusu", "zdravotni": "zdravotní pojistné", "duchodove": "důchodové pojistné",
@@ -44,6 +44,9 @@ def sections(receipt, limits):
                                           if k not in ("odvody", "tokPoOdvodech") and v["castky"][k] is not None)
              for v in variants]
     result.append(("Složení odvodů", parts, False))
+    changes = [f"{v['nazev']} – {note}" for v in variants for note in form_notes(v)]
+    status = "Čistý výpočet bez korekcí." if receipt["korekce"] == "zadne" else "Zapnuté korekce žádnou hodnotu nezměnily."
+    result.append(("Korekce podle formulářů", changes or [status], False))
     based = [v for v in variants if "zaklad" in v]
     if based:
         result.append(("Rozdíly proti základu", [

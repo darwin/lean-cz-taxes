@@ -18,7 +18,8 @@ def scenarios(receipts):
 
 def boundary(year):
     cert = json.loads(subprocess.check_output([DPFO, "hranice-zivnost", str(year)], text=True))
-    series = Series({"rok": year}, scenarios(0), "osvc.zivnost")
+    options = {"rok": year, "korekce": "zadne"}
+    series = Series(options, scenarios(0), "osvc.zivnost")
     saving = metric(series, 0, "odvody", 1)
 
     def point(r):
@@ -30,8 +31,8 @@ def boundary(year):
     hi = intervals[0][0]
     if hi != cert["hranice"]:
         raise ValueError(f"Nález {hi} Kč nesouhlasí s větou {cert['veta']}")
-    inputs = run_model({"rok": year, "varianty": scenarios(hi)}, "--json")
-    if "flat-tax" not in run_model({"rok": year, "varianty": scenarios(cert["maximum"])})["varianty"][1]["skupiny"]:
+    inputs = run_model(dict(options, varianty=scenarios(hi)), "--json")
+    if "flat-tax" not in run_model(dict(options, varianty=scenarios(cert["maximum"])))["varianty"][1]["skupiny"]:
         raise ValueError(f"První pásmo není přípustné při {cert['maximum']} Kč")
     return {"rok": year, "pred": point(hi-1), "od": point(hi), "do": cert["maximum"], "veta": cert["veta"],
             "vyklady": {name: note["text"] for name, note in inputs["vyklady"].items()}}

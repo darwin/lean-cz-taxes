@@ -32,7 +32,7 @@ COMMANDS = ("dpfo", "sro", "dph", "terminy", "pausalni-zaloha")
 RECORD_KEYS = {"zdroj", "prikaz", "radky", "priklady", "mimoModel"}
 SOURCE_KEYS = {"druh", "nazev", "url", "struktura", "popisStruktury"}
 CASE_KEYS = {"nazev", "popis", "url", "obdobi", "overeno", "obdobiModelu", "srovnatelnost", "varianta", "odhad",
-             "vstup", "zadano", "hodnoty", "odchylky"}
+             "vstup", "zadano", "hodnoty", "odchylky", "korekce", "duvodKorekci", "overujeKorekce"}
 
 FLAT, HEALTH, PENSION = receipt.FLAT, receipt.HEALTH, receipt.PENSION
 DEADLINES = "CzLaw.DanovyRad.Deadlines."
@@ -123,6 +123,15 @@ def check_case(record, command, selectors, case):
     required = {"nazev", "popis", "obdobi", "overeno", "obdobiModelu", "hodnoty", "varianta" if command == "dpfo" else "vstup"}
     require(required <= set(case) <= CASE_KEYS, "Neznama nebo chybejici pole pripadu.")
     require(command == "dpfo" or not {"varianta", "odhad"} & set(case), "Variantu a odhad prijima jen rocni vypocet.")
+    require(command == "dpfo" or not {"korekce", "duvodKorekci", "overujeKorekce"} & set(case),
+            "Korekce prijima jen rocni vypocet.")
+    mode = case.get("korekce", "formulare")
+    require(mode in ("formulare", "zadne"), "Neznamy rezim korekci.")
+    if mode == "zadne":
+        why = case.get("duvodKorekci")
+        require(isinstance(why, str) and why.strip(), "Vypnuti korekci potrebuje duvod.")
+    else:
+        require("duvodKorekci" not in case, "Duvod se uvadi jen pri vypnuti korekci.")
     require(command != "dpfo" or "vstup" not in case, "Rocni vypocet cte variantu, ne vstup.")
     require(case["popis"].strip(), "Chybi popis pripadu.")
     try:
@@ -144,6 +153,13 @@ def check_case(record, command, selectors, case):
     require(set(values) <= set(record["radky"]), "Hodnota odkazuje na neznamy radek.")
     require(given.items() <= values.items(), "Zadane radky nejsou mezi odectenymi hodnotami.")
     require(set(model) <= compared, "Odchylka se tyka radku, ktery se neporovnava.")
+    if "overujeKorekce" in case:
+        targets = case["overujeKorekce"]
+        require(form and not different_years and "odhad" not in case and mode == "formulare",
+                "Korekce doklada jen formular z obdobi modelu bez odhadu.")
+        require(isinstance(targets, dict) and targets and
+                all(isinstance(row, str) and row in compared - given.keys() - model.keys() for row in targets.values()),
+                "Doklad korekce potrebuje porovnany radek dopocitany formularem bez odchylky.")
     for row in compared:
         require(model.get(row) != values[row], f"Radek {row}: zapsana odchylka se nelisi od zdroje.")
     return compared
@@ -217,26 +233,26 @@ def command_arguments(command, data):
 
 
 def annual_input(case):
-    data = {"rok": case["obdobiModelu"], "varianty": [case["varianta"]]}
+    data = {"rok": case["obdobiModelu"], "korekce": case.get("korekce", "formulare"), "varianty": [case["varianta"]]}
     if "odhad" in case:
         data["odhad"] = case["odhad"]
     return data
 
 
 def evaluate(command, cases):
-    """Spocita pripady jednoho zaznamu. Vrati pro kazdy funkci selektor -> hodnota a mnozinu dotcenych deklaraci."""
+    """Spocita pripady jednoho zaznamu. Vrati cteni hodnot, mnozinu deklaraci a provedene korekce."""
     results = [None] * len(cases)
     if command == "dpfo":
         batches = defaultdict(list)
         for i, case in enumerate(cases):
-            batches[(case["obdobiModelu"], money_json(case.get("odhad")))].append(i)
+            batches[(case["obdobiModelu"], money_json(case.get("odhad")), case.get("korekce", "formulare"))].append(i)
         for indexes in batches.values():
             data = dict(annual_input(cases[indexes[0]]), varianty=[cases[i]["varianta"] for i in indexes])
             receipt_data = json.loads(run("--json", "-", data=data))
             if len(receipt_data["varianty"]) != len(indexes):
                 raise CaseError("Varianta pripadu se rozpadla na vice sloupcu, napr. spolupraci. Zapis kazdou osobu zvlast.")
             for i, variant in zip(indexes, receipt_data["varianty"]):
-                results[i] = (row_lookup(variant["radky"]), set(variant["deklarace"]))
+                results[i] = (row_lookup(variant["radky"]), set(variant["deklarace"]), variant["korekce"])
         return results
     for i, case in enumerate(cases):
         data = case["vstup"]
@@ -249,7 +265,7 @@ def evaluate(command, cases):
             declared |= names(receipt.BAND_RULES[("band-first", "band-second", "band-third")[data["pasmo"] - 1]])
             if "eetOff" in data:
                 declared |= names(SURCHARGE_RULES)
-        results[i] = (output_lookup(command, output, declared), declared)
+        results[i] = (output_lookup(command, output, declared), declared, [])
     return results
 
 
@@ -284,9 +300,39 @@ def rule_declarations():
     return {name for quote in data["quotes"] if quote["kind"] == "rule" for name in quote["ids"]}
 
 
+def required_evidence(rules):
+    """Kazde pravidlo musi mit vlastni doklad pro kazde deklarovane obdobi."""
+    required = set()
+    seen = set()
+    for rule in rules:
+        key = rule["id"]
+        require(key not in seen and rule["overenoProObdobi"], f"Nejedinecna korekce nebo chybejici obdobi: {key}")
+        seen.add(key)
+        required.update((key, rule["doklad"], year) for year in rule["overenoProObdobi"])
+    return required
+
+
+def evidence(name, case, selectors, changes, original):
+    """Doklad musi zmenit i skutecne porovnany radek proti cistemu vypoctu."""
+    found = set()
+    for key, row in case["overujeKorekce"].items():
+        year = case["obdobi"]
+        require(any(c["id"] == key and c["overeno"] and year in c["overenoProObdobi"] and c["doklad"] == name
+                    and cell(c["presne"]) != cell(c["podleFormulare"]) for c in changes),
+                f"{key}: korekce chybi v dokladu nebo nezmenila hodnotu.")
+        require(original(selectors[row]) != Fraction(case["hodnoty"][row]),
+                f"{key}: radek {row} se shoduje i bez korekci.")
+        found.add((key, name, year))
+    return found
+
+
 def collect(paths=None):
     """Projde vsechny zaznamy. Vrati souhrn po zdrojich, dotcene deklarace, porovnane radky a chyby."""
     sources, touched, rows, errors = [], set(), set(), []
+    found = set()
+    rules = json.loads(run("korekce"))
+    required = required_evidence(rules)
+    known = {r["id"] for r in rules}
     for path in record_paths() if paths is None else paths:
         name = str(path.relative_to(ROOT))
         try:
@@ -295,15 +341,21 @@ def collect(paths=None):
             for case in record["priklady"]:
                 check_case(record, command, selectors, case)
             outcomes = evaluate(command, record["priklady"])
+            probes = {i: dict(case, korekce="zadne") for i, case in enumerate(record["priklady"]) if "overujeKorekce" in case}
+            originals = dict(zip(probes, evaluate(command, list(probes.values()))))
         except (CaseError, ValueError, KeyError) as error:
             errors.append(f"{name}: {error}")
             continue
         entry = {"soubor": name, "druh": record["zdroj"]["druh"], "nazev": record["zdroj"]["nazev"], "url": record["zdroj"]["url"],
                  "prikaz": command, "pripady": 0, "hodnoty": 0, "dopocitane": 0, "odchylky": 0, "mimoModel": len(record.get("mimoModel", []))}
-        for case, (lookup, declared) in zip(record["priklady"], outcomes):
+        for i, (case, (lookup, declared, changes)) in enumerate(zip(record["priklady"], outcomes)):
             try:
                 compared, deviations = compare(record, command, selectors, case, lookup)
-            except CaseError as error:
+                for change in changes:
+                    require(change["id"] in known, f"Neznama korekce {change['id']}.")
+                if i in originals:
+                    found.update(evidence(name, case, selectors, changes, originals[i][0]))
+            except (CaseError, KeyError) as error:
                 errors.append(f"{name}: {case['nazev']}: {error}")
                 continue
             used = set(case["hodnoty"]) & set(selectors)
@@ -318,6 +370,9 @@ def collect(paths=None):
                     labels = selector.get("plus", []) + selector.get("minus", []) if isinstance(selector, dict) else [selector]
                     rows.update(family(label) for label in labels)
         sources.append(entry)
+    if paths is None:
+        errors.extend(f"Chybi doklad korekce {key} v {name} za rok {year}." for key, name, year in sorted(required - found))
+        errors.extend(f"Neznama korekce {key} v {name} za rok {year}." for key, name, year in sorted(found - required))
     return sources, touched, rows, errors
 
 

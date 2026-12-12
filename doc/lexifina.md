@@ -4,6 +4,12 @@ Ověřeno 11. prosince 2026 na českém projektu `lexifina/lean-tax-models` v re
 
 ## Kde se výsledky rozcházejí
 
+Skript porovnává čistý model (`"korekce": "zadne"`). Tabulky zachovávají výsledky tohoto porovnání.
+S [výchozími korekcemi podle EPO](vstup.md#korekce-podle-formulářů) jsou při tržbách 293 801 Kč výdaje
+176 281 Kč a základ 117 520 Kč. Rozdíl v pojistném **18 877 Kč** proti Lexifině tedy zůstává. Při 293 802 Kč už
+výchozí výpočet dává základ 117 521 Kč a pojistné 18 877 Kč, stejně jako Lexifina. Pro rok 2026 ještě postup
+EPO ověřený nemáme.
+
 | Syntetický vstup | První rozdíl | Dopad |
 | --- | --- | --- |
 | Mzda 1 000 000 Kč, uznatelný dar 300 000 Kč | `dpfo` odečte 300 000 Kč, Lexifina 150 000 Kč. | Daň po slevě na poplatníka 74 160 Kč a 96 660 Kč. Rozdíl 22 500 Kč. |
@@ -12,7 +18,7 @@ Ověřeno 11. prosince 2026 na českém projektu `lexifina/lean-tax-models` v re
 
 U daru lze určit, které pravidlo pro rok 2026 platí. Lexifina omezuje odpočet na 15 % základu. § 1 odst. 1 zákona č. 128/2022 Sb. zvyšuje strop pro fyzické osoby za roky 2022 až 2026 na 30 %. S menším darem 10 000 Kč při mzdě 600 000 Kč oba programy odečtou celou částku. [Výpočet Lexifiny](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/global/europe/cz/lean/CzGlobal/Y2026/Pit/Tax.lean#L45-L48) · [Znění zvláštního zákona](../sources/esbirka/sb-2022-128/2025-02-11.md#-1) · [Výklad Finanční správy](https://financnisprava.gov.cz/cs/financni-sprava/novinky/novinky-2025/dary-a-dane-zvyseny-odpocet-prodlouzen)
 
-U nájmu a živnosti ponecháváme výdaje přesné, Lexifina při výpočtu procentních výdajů dělí celočíselně. Rozdíl v pojistném lze izolovat. Zadáme-li přímo celoroční zisk vedlejší OSVČ 117 520 Kč, oba programy vrátí nulu. Při 117 521 Kč oba vrátí 18 877 Kč. ČSSZ potvrzuje hranici účasti. Otevřený zůstává způsob přenosu zlomkové částky do přiznání a přehledu. [Procentní výdaje v Lexifině](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/global/europe/cz/lean/CzGlobal/Y2026/Pit/Tax.lean#L38-L43) · [ČSSZ k účasti OSVČ](https://www.cssz.gov.cz/duchodove-pojisteni-osvc-povinna-ucast) · [Naše výkladová otázka a dosavadní pozorování ve formulářích](otazky.md#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2)
+U nájmu a živnosti ponechává čistý model výdaje přesné, Lexifina při výpočtu procentních výdajů dělí celočíselně. Rozdíl v pojistném lze izolovat. Zadáme-li přímo celoroční zisk vedlejší OSVČ 117 520 Kč, oba programy vrátí nulu. Při 117 521 Kč oba vrátí 18 877 Kč. ČSSZ potvrzuje hranici účasti. Otevřený zůstává způsob přenosu zlomkové částky do přiznání a přehledu. [Procentní výdaje v Lexifině](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/global/europe/cz/lean/CzGlobal/Y2026/Pit/Tax.lean#L38-L43) · [ČSSZ k účasti OSVČ](https://www.cssz.gov.cz/duchodove-pojisteni-osvc-povinna-ucast) · [Naše výkladová otázka a dosavadní pozorování ve formulářích](otazky.md#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2)
 
 ## Co přesně test porovnává
 

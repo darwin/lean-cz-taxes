@@ -5,10 +5,10 @@ import argparse
 import json
 from pathlib import Path
 
-from model_cli import money_json, run_model
+from model_cli import annual_options, money_json, run_model
 
 ACTIVITIES = ("zivnost", "remeslo", "jine", "najemObchodni")
-KEYS = {"rok", "prijmy", "vydaje", "cinnost", "osobni", "nakladySro", "zdravotniPojisteniJinak"}
+KEYS = {"rok", "korekce", "prijmy", "vydaje", "cinnost", "osobni", "nakladySro", "zdravotniPojisteniJinak"}
 ASSUMPTIONS = [
     "OSVČ vykonává hlavní činnost po celý rok a platí zdravotní minimum ve všech měsících.",
     "Výdaje jsou daňově uznatelné v obou formách a v paušálním režimu se jen platí.",
@@ -23,7 +23,7 @@ def read_business(data):
     unknown = set(data) - KEYS
     if unknown:
         raise ValueError(f"neznámé klíče: {', '.join(sorted(unknown))}")
-    business = {"rok": data.get("rok", 2026), "cinnost": data.get("cinnost", "zivnost"), "osobni": data.get("osobni"),
+    business = {**annual_options(data), "cinnost": data.get("cinnost", "zivnost"), "osobni": data.get("osobni"),
                 "nakladySro": data.get("nakladySro", 0), "jinak": data.get("zdravotniPojisteniJinak", True)}
     if business["cinnost"] not in ACTIVITIES:
         raise ValueError(f"cinnost musí být jedna z: {', '.join(ACTIVITIES)}")
@@ -67,7 +67,7 @@ def forms(business, incomes, steps=20000):
     """Pro kazdy prijem seznam forem s cistou castkou. Vsechny prijmy spocitaji dve volani modelu."""
     width = len(self_employed(business, 0))
     scenarios = [v for income in incomes for v in self_employed(business, income)]
-    assessed = run_model({"rok": business["rok"], "varianty": scenarios})["varianty"]
+    assessed = run_model({**annual_options(business), "varianty": scenarios})["varianty"]
     profitable = [x for x in incomes if x - business["vydaje"] - business["nakladySro"] >= 0]
     companies = dict(zip(profitable, run_model([company_request(business, x, steps) for x in profitable], "sro")))
     result = []

@@ -37,7 +37,7 @@ def amount(cell):
 def variant_table(variants, year):
     with tempfile.TemporaryDirectory() as directory:
         path = Path(directory) / "varianty.json"
-        path.write_text(json.dumps({"rok": year, "varianty": variants}), encoding="utf-8")
+        path.write_text(json.dumps({"rok": year, "korekce": "zadne", "varianty": variants}), encoding="utf-8")
         output = subprocess.check_output([DPFO, path], text=True, encoding="utf-8")
     rows = {}
     for line in table_lines(output):
@@ -69,8 +69,10 @@ class CommandLineTests(unittest.TestCase):
         self.input.write_text(text, encoding=encoding)
         return invoke(DPFO, self.input)
 
-    def table(self, *variants, year=None):
+    def table(self, *variants, year=None, mode=None):
         data = {"varianty": variants}
+        if mode is not None:
+            data["korekce"] = mode
         if year is not None:
             data["rok"] = year
         return self.rows(self.calculate(data), len(variants))
@@ -366,10 +368,10 @@ class CommandLineTests(unittest.TestCase):
         charges = json.loads(self.tool("goal_seek.py", self.input, "--pole", "osvc.zivnost", "--castka", "odvody",
                                        "--cil", "111570", "--nejvyse", "--do", "1500000", "--krok", "10000"))
         # Do dalsiho schodu dane po 250 Kc trzeb se odvody nemeni.
-        self.assertEqual(charges["intervaly"][-1]["do"], {"pole": 711749, "castka": 111570})
+        self.assertEqual(charges["intervaly"][-1]["do"], {"pole": 711748, "castka": 111570})
         saving = json.loads(self.tool("goal_seek.py", self.input, "--pole", "osvc.zivnost", "--castka", "odvody",
                                       "--proti", "2", "--cil", "1", "--do", "1500000", "--krok", "10000"))
-        self.assertEqual([i["od"]["pole"] for i in saving["intervaly"]], [684250])
+        self.assertEqual([i["od"]["pole"] for i in saving["intervaly"]], [684249])
         shares = ["goal_seek.py", EXAMPLES / "varianty.json", "--varianta", "7", "--pole", "ostatni.cpPrijmy", "--do", "300000", "--krok", "10000"]
         separate = json.loads(self.tool(*shares, "--cil", "640840"))["intervaly"]
         self.assertEqual([(i["od"]["pole"], i["do"]["pole"]) for i in separate][0], (100000, 100000))
@@ -395,7 +397,7 @@ class CommandLineTests(unittest.TestCase):
         employee = {"nazev": "zamestnanec", "zamestnani": 0, "tok": {"prijato": 0, "zaplaceno": 0}}
         self.input.write_text(json.dumps({"varianty": [trade, flat, employee]}), encoding="utf-8")
         both = profile(self.input, "--varianta", "1", "--varianta", "2", "--pole", "osvc.zivnost", "--do", "1600000")
-        self.assertEqual(both["pruseciky"][0], {"pred": 684249, "od": 684250, "drazsi": "bezne", "levnejsi": "pasmo"})
+        self.assertEqual(both["pruseciky"][0], {"pred": 684248, "od": 684249, "drazsi": "bezne", "levnejsi": "pasmo"})
         drop, = both["varianty"][1]["poklesyToku"]
         self.assertEqual((drop["pred"], drop["po"], drop["odvody"]), (1500000, 1500001, 91008))
         self.assertEqual([h["id"] for h in both["varianty"][0]["skoky"][0]["hranice"]], ["nepredepsanaDan"])
@@ -457,11 +459,16 @@ class CommandLineTests(unittest.TestCase):
         owner = {"nazev": "A", "osvc": {"zivnost": 279339},
                  "spoluprace": {"podilProcent": 50, "mesicu": 12, "manzel": {}}}
         solo = {"nazev": "B", "osvc": {"zivnost": 1000000}}
-        batch = {"rok": 2025, "varianty": [owner, solo]}
+        batch = {"rok": 2025, "korekce": "zadne", "varianty": [owner, solo]}
         self.input.write_text(json.dumps(batch))
         result = json.loads(subprocess.check_output([DPFO, "--data", self.input]))
         self.assertEqual([(v["nazev"], v["radky"]["dilci zaklad § 7"]) for v in result["varianty"]],
                          [("A", "55 867,8"), ("A (manzel)", "55 867,8"), ("B", "400 000")])
+        self.input.write_text(json.dumps(dict(batch, korekce="formulare")))
+        columns = json.loads(subprocess.check_output([DPFO, "--json", self.input]))["varianty"]
+        self.assertEqual([v["radky"]["dilci zaklad § 7"] for v in columns], [55868, 55868, 400000])
+        self.assertEqual([[c["id"] for c in v["korekce"]] for v in columns],
+                         [["formular.vydaje-7"], ["formular.vydaje-7"], []])
         shares = {"rok": 2026, "denProdeje": "2026-12-15", "trzba": 300000, "varianta": owner,
                   "nakupy": [{"nabyti": "2025-01-01", "porizovaciCena": 0, "trzniCena": 300000}]}
         years = {"roky": [{"rok": 2025, "varianta": owner}, {"rok": 2026, "varianta": solo}]}
@@ -656,7 +663,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(options["paušální režim, 2. pásmo"]["rozdilProtiNejlepsi"], 200936 - 95540)
         income, expenses = result["odstupy"]
         self.assertEqual((income["pole"], income["nahoru"]["odstup"], income["nahoru"]["potom"]),
-                         ("osvc.zivnost", 115859, "paušální režim, 1. pásmo"))
+                         ("osvc.zivnost", 115858, "paušální režim, 1. pásmo"))
         self.assertEqual((expenses["pole"], expenses["dolu"], expenses["nahoru"]["odstup"], expenses["nahoru"]["potom"]),
                          ("skutecneVydaje", None, 46344, "skutečné výdaje"))
         # Odstup odpovida rocnimu vypoctu: na hranici pausal vydaju jeste nevyhrava nad pasmem o korunu dal.
@@ -980,12 +987,94 @@ class CommandLineTests(unittest.TestCase):
                 self.assert_error(self.calculate({"varianty": [{"kapital": capital}]}), 1,
                                   "$.varianty[0].kapital." + error)
 
+    def form_receipt(self, *variants, **options):
+        self.input.write_text(json.dumps(dict(options, varianty=variants)), encoding="utf-8")
+        return json.loads(subprocess.check_output([DPFO, "--json", self.input]))
+
+    def test_form_thresholds(self):
+        for year, income, exact, adjusted, premium in [(2025, 279339, 558678, 111736, 17948),
+                                                        (2026, 293801, 587602, 117520, 0),
+                                                        (2026, 293802, 587604, 117521, 18877)]:
+            v = {"osvc": {"zivnost": income}, "pojistne": {"duchodoveVedlejsiMesicu": 12}}
+            result = self.form_receipt(v, rok=year)
+            self.assertEqual(result["korekce"], "formulare")
+            person, = result["varianty"]
+            self.assertEqual((person["radky"]["dilci zaklad § 7"], person["castky"]["duchodove"]), (adjusted, premium))
+            change, = person["korekce"]
+            self.assertEqual((change["id"], change["overeno"], change["overenoProObdobi"]),
+                             ("formular.vydaje-7", year == 2025, [2025]))
+            self.assertEqual(change["presne"], {"citatel": income * 3, "jmenovatel": 5})
+            self.assertEqual(change["podleFormulare"], income - adjusted)
+            self.assertTrue(change["duvod"] and (ROOT / change["doklad"]).is_file())
+            text = invoke(DPFO, self.input).stdout
+            self.assertIn("korekce: formulare", text)
+            self.assertEqual("neovereno pro toto obdobi" in text, year != 2025)
+            if year == 2025:
+                self.assertIn("dilci zaklad § 7: 111 735,6 -> 111 736", text)
+                self.assertIn("duchodove: pojistne OSVC § 7/1: 0 -> 17 948", text)
+            clean = self.form_receipt(v, rok=year, korekce="zadne")["varianty"][0]
+            self.assertEqual(clean["radky"]["dilci zaklad § 7"], {"citatel": exact, "jmenovatel": 5})
+            self.assertEqual((clean["castky"]["duchodove"], clean["korekce"]), (0, []))
+            self.assertIn("korekce: zadne", invoke(DPFO, self.input).stdout)
+        for settings in ({"rok": 2027}, {"rok": 2026, "odhad": {"pravidlaRoku": 2025, "prumernaMzda": 48967, "minimalniMzda": 22400}}):
+            self.assertFalse(self.form_receipt(v, **settings)["varianty"][0]["korekce"][0]["overeno"])
+        for invalid in ("vypnuto", None, True, 1, []):
+            self.assert_error(self.calculate({"korekce": invalid, "varianty": [v]}), 1, "$.korekce")
+
+    def test_form_expense_lines(self):
+        rent, cancel, each, capped, actual, flat, failed = self.form_receipt(
+            {"najem": {"prijmy": 400005}}, {"osvc": {"zivnost": 1, "jine": 1}},
+            {"osvc": {"zivnost": 4, "jine": 1}}, {"osvc": {"zivnost": 2000001}},
+            {"osvc": {"zivnost": 1, "vydaje": "skutecne", "skutecneVydaje": 1}},
+            {"osvc": {"zivnost": 279339}, "pausalniRezim": {"pasmo": 1}},
+            {"osvc": {"zivnost": 279339}, "pausalniRezim": {"pasmo": 1}, "zamestnani": 500000},
+            rok=2025)["varianty"]
+        self.assertIn("CzLaw.Zdp.Dpfo.flatRentPct", rent["deklarace"])
+        self.assertEqual((rent["radky"]["dilci zaklad § 9"], rent["korekce"][0]["podleFormulare"]), (280003, 120002))
+        self.assertEqual([c["podleFormulare"] for c in cancel["korekce"]], [1, 0])
+        self.assertEqual((cancel["radky"]["dilci zaklad § 7"], each["radky"]["dilci zaklad § 7"]), (1, 3))
+        self.assertEqual([v["korekce"] for v in (capped, actual, flat)], [[], [], []])
+        self.assertEqual(failed["radky"]["dilci zaklad § 7"], 111736)
+
+    def test_form_credit_limits(self):
+        def credit(state, income):
+            return {"stat": state, "prijem": income, "dan": 60000, "sazbaSmlouvy": 25}
+        v = {"zamestnani": 666667, "kapital": {"ostatni": 333333}, "zapocetZahranicniDane": [credit("A", 333333)]}
+        both = dict(v, zapocetZahranicniDane=[dict(credit("A", 33333), zaklad="samostatny"),
+                                              credit("B", 222222), credit("C", 111111)],
+                    samostatnyZaklad={"zahranicniDividendy": 100000})
+        general, separate, other, unknown = self.form_receipt(
+            v, both, dict(v, ostatni={"cpPrijmy": 120000, "cpNaklady": 120000}),
+            dict(v, kapital={}, osvc={"zivnost": 900000}), rok=2025)["varianty"]
+        ratio, advance = general["korekce"]
+        self.assertEqual((ratio["presne"], ratio["podleFormulare"]), ({"citatel": 333333, "jmenovatel": 10000},
+                                                                    {"citatel": 3333, "jmenovatel": 100}))
+        self.assertEqual((advance["presne"], advance["podleFormulare"]), (119160, 69165))
+        self.assertEqual([(c["stat"], c["polozka"]) for c in separate["korekce"]], [("B", 1), ("C", 2)])
+        self.assertEqual(separate["radky"]["zapocet § 38f: samostatny zaklad"], {"citatel": 99999, "jmenovatel": 20})
+        for case in (separate, other, unknown):
+            self.assertTrue(case["omezeniKorekci"])
+            self.assertNotIn("formular.zalohy-po-zapoctu", [c["id"] for c in case["korekce"]])
+
+    def test_form_mode_survives_recalculation(self):
+        v = {"osvc": {"zivnost": 279339}, "pojistne": {"duchodoveVedlejsiMesicu": 12}}
+        for mode, threshold, due in [("formulare", 279339, 17948), ("zadne", 279340, 0)]:
+            self.input.write_text(json.dumps({"rok": 2025, "korekce": mode, "varianty": [v]}))
+            result = json.loads(self.tool("sensitivity.py", self.input))["varianty"][0]
+            self.assertEqual(result["vychozi"]["duchodove"], due)
+            self.assertEqual(result["hranice"][0]["po"], threshold)
+            self.assertEqual("formular.vydaje-7" in self.tool("report.py", self.input), mode == "formulare")
+            years = [{"rok": 2025, "varianta": v}, {"rok": 2026, "zmeny": {"osvc": {"zivnost": 293802}}}]
+            self.input.write_text(json.dumps({"korekce": mode, "roky": years}))
+            results = json.loads(self.tool("years.py", self.input, "--json"))["roky"]
+            self.assertEqual([y["castky"]["duchodove"] for y in results], [due, 18877 if due else 0])
+
     def test_income_and_rounding(self):
         rows = self.table(
             {"ostatni": {"cpUhrn": 110000, "cpPrijmy": 20000, "cpNaklady": 12000}},
             {"ostatni": {"kryptoBezTestu": 20000, "kryptoNakladyBezTestu": 12000}},
             {"zamestnani": 300099, "osvc": {"remeslo": 1, "zivnost": 2}},
-            {"najem": {"prijmy": 7}})
+            {"najem": {"prijmy": 7}}, mode="zadne")
         self.assertEqual(rows["dilci zaklad § 10"], ["8 000", "8 000", "0", "0"])
         self.assertEqual(rows["dilci zaklad § 7"][2], "1")
         self.assertEqual(rows["zaklad zaokr. § 16/2"][2], "300 100")
@@ -1014,9 +1103,9 @@ class CommandLineTests(unittest.TestCase):
             {"zamestnani": 600000, "pojistne": {}}]})
         self.assertIn("zakon c. 592/1992 Sb.", result.stdout.splitlines()[1])
         rows = self.rows(result, 5)
-        self.assertEqual(rows["dilci zaklad § 7"], ["600 000", "500 000", "-100 000", "1,2", "0"])
+        self.assertEqual(rows["dilci zaklad § 7"], ["600 000", "500 000", "-100 000", "1", "0"])
         self.assertEqual(rows["zdravotni: mesicu s minimem § 3a"], ["12"] * 4 + ["-"])
-        self.assertEqual(rows["zdravotni: 50 % zakladu § 7"], ["300 000", "250 000", "-50 000", "0,6", "-"])
+        self.assertEqual(rows["zdravotni: 50 % zakladu § 7"], ["300 000", "250 000", "-50 000", "0,5", "-"])
         self.assertEqual(rows["zdravotni: minimalni zaklad § 3a"], ["293 802"] * 4 + ["-"])
         self.assertEqual(rows["zdravotni: vymerovaci zaklad § 3a"], ["300 000"] + ["293 802"] * 3 + ["-"])
         self.assertEqual(rows["zdravotni: pojistne OSVC § 2"], ["40 500"] + ["39 664"] * 3 + ["-"])
@@ -1378,7 +1467,7 @@ class CommandLineTests(unittest.TestCase):
         general = {"zamestnani": 600000, "kapital": {"ostatni": 100000}}
         rows = self.table(dict(separate, zapocetZahranicniDane=[item(15000)]), dict(separate, zapocetZahranicniDane=[item(30000)]),
                           dict(general, zapocetZahranicniDane=[item(20000, "obecny", rate=25)]), separate, general,
-                          dict(separate, zapocetZahranicniDane=[item(10000)]))
+                          dict(separate, zapocetZahranicniDane=[item(10000)]), mode="zadne")
         self.assertEqual(rows["zapocet § 38f: samostatny zaklad"], ["15 000", "15 000", "0", "-", "-", "10 000"])
         self.assertEqual(rows["zapocet § 38f: obecny zaklad"], ["0", "0", "15 000", "-", "-", "0"])
         self.assertEqual(rows["zapocet § 38f: nezapocteno"], ["0", "15 000", "5 000", "-", "-", "0"])

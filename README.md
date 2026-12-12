@@ -7,11 +7,19 @@ Model pro roky 2025 až 2027 převádí pravidla daně z příjmů fyzických os
 Vlastnosti výpočtu ověřuje jádro Leanu a každá částka převzatá ze zákona má doslovnou citaci ustanovení, kterou
 skript ověří proti otevřeným datům [e-Sbírky](https://opendata.eselpoint.cz/).
 
-This Lean 4 model computes annual Czech personal income tax for 2025 and 2026 and the annual public health and pension
+**Roční výpočet standardně používá korekce podle EPO.** Samostatná knihovna [Formulare](Formulare/Zdp/Dpfo.lean)
+upraví procentní výdaje, koeficient zápočtu a za doložených podmínek i zálohy. Opírá se o
+[záznamy za rok 2025](examples/formulare/dpfdp7-prilohy.json). V dalších letech a u odhadů označí výstup
+použité korekce jako neověřené. Pro čistý výpočet, k němuž se vztahují věty `CzLaw`, přidejte do kořene JSON
+`"korekce": "zadne"`. [Přepínač a příklad](doc/vstup.md#korekce-podle-formulářů) · [Doklad změn](doc/vstup.md#doklad-v-json)
+
+This Lean 4 model computes annual Czech personal income tax for 2025 through 2027 and the annual public health and pension
 insurance premiums of a self-employed person, including the flat-rate regime with its flat tax and monthly flat
 advances. Its proofs cover selected rules and thresholds. A command-line tool compares
 JSON scenarios, and the build checks statutory quotations against the official e-Sbírka texts and reference
 scenarios against rows of the official tax return and pension insurance forms and against published worked examples.
+The annual CLI applies corrections observed in the 2025 electronic tax return by default. Set `"korekce": "zadne"`
+at the JSON root to run the underlying legal model.
 
 ## Ukázka
 

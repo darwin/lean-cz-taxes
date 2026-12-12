@@ -6,9 +6,9 @@ import copy
 import json
 from pathlib import Path
 
-from model_cli import money_json, run_model, single_person_batch
+from model_cli import annual_options, money_json, run_model, single_person_batch
 
-KEYS = {"rok", "predchoziRok", "odhad", "skutecneVydaje"}
+KEYS = {"rok", "korekce", "predchoziRok", "odhad", "skutecneVydaje"}
 ALLOWED = "pausalni: pripustna pasma § 2a/5"
 # Odstup hledame nejvyse do teto zmeny odhadu, dal uz o stejny odhad nejde.
 SEARCH_LIMIT = 2_000_000
@@ -25,14 +25,14 @@ def read_plan(data):
     actual = data.get("skutecneVydaje")
     if actual is not None and (not isinstance(actual, int) or isinstance(actual, bool) or actual < 0):
         raise ValueError("skutecneVydaje musí být nezáporné celé Kč")
-    return {"rok": data.get("rok", 2026), "predchozi": data["predchoziRok"], "odhad": data["odhad"], "skutecne": actual}
+    return {**annual_options(data), "predchozi": data["predchoziRok"], "odhad": data["odhad"], "skutecne": actual}
 
 
-def admissible(year, previous):
+def admissible(plan, previous):
     """§ 2a odst. 1 pism. b) a odst. 4: pasma, jejichz rozhodne prijmy predchozi rok neprekrocil."""
     incomes = {k: v for k, v in previous["osvc"].items() if k not in ("vydaje", "skutecneVydaje", "prechod")}
     probe = {"osvc": incomes, "pausalniRezim": {"pasmo": 3}}
-    row = run_model({"rok": year, "varianty": [probe]})["varianty"][0]["radky"][ALLOWED]
+    row = run_model(dict(annual_options(plan), varianty=[probe]))["varianty"][0]["radky"][ALLOWED]
     return [] if row == "-" else [int(band) for band in row.split(", ")]
 
 
@@ -52,7 +52,7 @@ def options(plan, bands, estimate=None, actual=None):
         regime = copy.deepcopy(flat)
         regime["pausalniRezim"] = {"pasmo": band}
         variants.append((f"paušální režim, {band}. pásmo", regime))
-    assessed = single_person_batch({"rok": plan["rok"], "varianty": [dict(v, nazev=name) for name, v in variants]})["varianty"]
+    assessed = single_person_batch({**annual_options(plan), "varianty": [dict(v, nazev=name) for name, v in variants]})["varianty"]
     result = []
     for (name, _), outcome in zip(variants, assessed):
         rows = outcome["radky"]
@@ -109,7 +109,7 @@ def margin(plan, bands, field, winner):
 
 
 def decide(plan):
-    bands = admissible(plan["rok"], plan["predchozi"])
+    bands = admissible(plan, plan["predchozi"])
     entries = options(plan, bands)
     winner = best(entries)
     lowest = next(e["odvody"] for e in entries if e["nazev"] == winner)

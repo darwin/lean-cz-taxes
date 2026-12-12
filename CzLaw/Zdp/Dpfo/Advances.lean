@@ -31,6 +31,8 @@ structure Advance where
 ze samostatneho zakladu podle § 16a. -/
 -- MODEL: [advances.liability] posledni znamou danovou povinnosti je dan po slevach § 35ba a po sleve na deti,
 -- vypoctena z tehoz vstupu bez § 10 a bez samostatneho zakladu. Danovy bonus ji nesnizuje pod nulu.
+-- Cisty model vychazi z dane pred zapoctem. Vychozi vystup podle EPO za rok 2025 pouzije dan po zapoctu
+-- u zahranicniho kapitalu bez zdanitelnych prijmu § 10 a bez samostatneho zakladu.
 -- Predpokladame radne priznani za cele zdanovaci obdobi, ktere je poslednim znamym.
 def lastKnownLiability (p : Params) (t : Taxpayer) : Int :=
   (compute p { t with other := {} }).taxComputed

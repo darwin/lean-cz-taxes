@@ -113,7 +113,7 @@
       "varianta": {"osvc": {"zivnost": 279339}, "platbyDane": {"srazeneZalohy": 0}},
       "zadano": {"64": 30840, "příjmy hlavní činnosti": 279339, "sazba hlavní činnosti": 60},
       "hodnoty": {"101": 279339, "102": 167603, "104": 111736, "113": 111736, "37": 111736, "41": 111736, "42": 111736, "45": 111736, "55": 111736, "56": 111700, "57": 16755, "58": 16755, "60": 16755, "64": 30840, "70": 30840, "71": 0, "74": 0, "75": 0, "77": 0, "91": 0, "77a": 0, "příjmy hlavní činnosti": 279339, "sazba hlavní činnosti": 60, "výdaje hlavní činnosti": 167603},
-      "odchylky": {"duvod": "Model nechává výdaje procentem přesné až do zaokrouhlení základu na stovky (otázka 9). Zaokrouhlený základ, daň i doplatek se shodují.", "model": {"37": 111735.6, "113": 111735.6, "42": 111735.6}}
+      "overujeKorekce": {"formular.vydaje-7": "113"}
     },
     {
       "nazev": "Příloha č. 1: živnost 279 338 Kč, výdaje 60 %",
@@ -124,7 +124,7 @@
       "varianta": {"osvc": {"zivnost": 279338}, "platbyDane": {"srazeneZalohy": 0}},
       "zadano": {"64": 30840, "příjmy hlavní činnosti": 279338, "sazba hlavní činnosti": 60},
       "hodnoty": {"101": 279338, "102": 167603, "104": 111735, "113": 111735, "37": 111735, "41": 111735, "42": 111735, "45": 111735, "55": 111735, "56": 111700, "57": 16755, "58": 16755, "60": 16755, "64": 30840, "70": 30840, "71": 0, "74": 0, "75": 0, "77": 0, "91": 0, "77a": 0, "příjmy hlavní činnosti": 279338, "sazba hlavní činnosti": 60, "výdaje hlavní činnosti": 167603},
-      "odchylky": {"duvod": "Model nechává výdaje procentem přesné až do zaokrouhlení základu na stovky (otázka 9). Zaokrouhlený základ, daň i doplatek se shodují.", "model": {"37": 111735.2, "113": 111735.2, "42": 111735.2}}
+      "overujeKorekce": {"formular.vydaje-7": "113"}
     },
     {
       "nazev": "Příloha č. 1: tři činnosti se sazbami 60, 80 a 40 %",
@@ -135,7 +135,7 @@
       "varianta": {"osvc": {"zivnost": 700000, "remeslo": 500000, "jine": 300001}, "platbyDane": {"srazeneZalohy": 0}},
       "zadano": {"64": 30840, "příjmy hlavní činnosti": 700000, "sazba hlavní činnosti": 60, "příjmy 2. činnosti": 500000, "sazba 2. činnosti": 80, "příjmy 3. činnosti": 300001, "sazba 3. činnosti": 40},
       "hodnoty": {"101": 1500001, "102": 940000, "104": 560001, "113": 560001, "37": 560001, "41": 560001, "42": 560001, "45": 560001, "55": 560001, "56": 560000, "57": 84000, "58": 84000, "60": 84000, "64": 30840, "70": 30840, "71": 53160, "74": 53160, "75": 53160, "77": 53160, "91": 53160, "77a": 0, "příjmy hlavní činnosti": 700000, "sazba hlavní činnosti": 60, "výdaje hlavní činnosti": 420000, "příjmy 2. činnosti": 500000, "sazba 2. činnosti": 80, "výdaje 2. činnosti": 400000, "příjmy 3. činnosti": 300001, "sazba 3. činnosti": 40, "výdaje 3. činnosti": 120000},
-      "odchylky": {"duvod": "Model nechává výdaje procentem přesné až do zaokrouhlení základu na stovky (otázka 9). Zaokrouhlený základ, daň i doplatek se shodují.", "model": {"37": 560000.6, "113": 560000.6, "42": 560000.6}}
+      "overujeKorekce": {"formular.vydaje-7": "113"}
     },
     {
       "nazev": "Příloha č. 1: strop výdajů u 80 %, zaplacené zálohy a zálohy na další období",
@@ -196,7 +196,7 @@
       "varianta": {"zamestnani": 500000, "najem": {"prijmy": 400005}, "platbyDane": {"srazeneZalohy": 0}},
       "zadano": {"31": 500000, "64": 30840, "201": 400005},
       "hodnoty": {"31": 500000, "34": 500000, "36": 500000, "201": 400005, "202": 120002, "203": 280003, "206": 280003, "39": 280003, "42": 780003, "45": 780003, "55": 780003, "56": 780000, "57": 117000, "58": 117000, "60": 117000, "64": 30840, "70": 30840, "71": 86160, "74": 86160, "75": 86160, "77": 86160, "91": 86160, "77a": 0},
-      "odchylky": {"duvod": "Model nechává výdaje procentem přesné až do zaokrouhlení základu na stovky (otázka 9). Zaokrouhlený základ, daň i doplatek se shodují.", "model": {"39": 280003.5, "206": 280003.5, "42": 780003.5}}
+      "overujeKorekce": {"formular.vydaje-9": "206"}
     },
     {
       "nazev": "Slevy na manžela, invaliditu a ZTP/P, tři děti po měsících a daňový bonus",
@@ -237,7 +237,7 @@
       "varianta": {"zamestnani": 666667, "kapital": {"ostatni": 333333}, "zapocetZahranicniDane": [{"stat": "DE", "prijem": 333333, "dan": 60000, "sazbaSmlouvy": 20}], "platbyDane": {"srazeneZalohy": 0}},
       "zadano": {"31": 666667, "38": 333333, "64": 30840, "321": 333333, "322": 0, "323": 60000},
       "hodnoty": {"31": 666667, "34": 666667, "36": 666667, "38": 333333, "42": 1000000, "45": 1000000, "55": 1000000, "56": 1000000, "57": 150000, "321": 333333, "322": 0, "323": 60000, "324": 33.33, "325": 49995, "326": 49995, "328": 49995, "327": 10005, "329": 10005, "330": 100005, "58": 100005, "60": 100005, "64": 30840, "70": 30840, "71": 69165, "74": 69165, "75": 69165, "77": 69165, "91": 69165, "77a": 0},
-      "odchylky": {"duvod": "Formulář počítá koeficient zápočtu v procentech na dvě desetinná místa a zaokrouhluje ho matematicky. Model bere přesný podíl zahraničních příjmů na základu daně. Uzná proto 49 999,95 Kč a daň vyjde o 4 Kč nižší.", "model": {"326": 49999.95, "329": 10000.05, "71": 69161, "75": 69161, "91": 69161}}
+      "overujeKorekce": {"formular.koeficient-zapoctu": "326"}
     },
     {
       "nazev": "Příloha č. 3: prostý zápočet, koeficient 66,67 %, a zálohy po zápočtu",
@@ -248,7 +248,7 @@
       "varianta": {"zamestnani": 333333, "kapital": {"ostatni": 666667}, "zapocetZahranicniDane": [{"stat": "DE", "prijem": 666667, "dan": 120000, "sazbaSmlouvy": 20}], "platbyDane": {"srazeneZalohy": 0}},
       "zadano": {"31": 333333, "38": 666667, "64": 30840, "321": 666667, "322": 0, "323": 120000},
       "hodnoty": {"31": 333333, "34": 333333, "36": 333333, "38": 666667, "42": 1000000, "45": 1000000, "55": 1000000, "56": 1000000, "57": 150000, "321": 666667, "322": 0, "323": 120000, "324": 66.67, "325": 100005, "326": 100005, "328": 100005, "327": 19995, "329": 19995, "330": 49995, "58": 49995, "60": 49995, "64": 30840, "70": 30840, "71": 19155, "74": 19155, "75": 19155, "77": 19155, "91": 19155, "77a": 0, "zálohy: počet": 0},
-      "odchylky": {"duvod": "Formulář počítá koeficient zápočtu v procentech na dvě desetinná místa a zaokrouhluje ho matematicky. Model bere přesný podíl zahraničních příjmů na základu daně. Uzná proto 100 000,05 Kč a daň vyjde o 5 Kč vyšší. Zálohy podle § 38a počítá model z daně před zápočtem (119 160 Kč), formulář z daně po zápočtu.", "model": {"326": 100000.05, "329": 19999.95, "71": 19160, "75": 19160, "91": 19160, "zálohy: počet": 2}}
+      "overujeKorekce": {"formular.koeficient-zapoctu": "326", "formular.zalohy-po-zapoctu": "zálohy: počet"}
     },
     {
       "nazev": "Příloha č. 3: zápočet s koeficientem 40,00 % a poloviční zálohy po zápočtu",
@@ -259,7 +259,7 @@
       "varianta": {"zamestnani": 200000, "osvc": {"zivnost": 1000000}, "kapital": {"ostatni": 400000}, "zapocetZahranicniDane": [{"stat": "DE", "prijem": 400000, "dan": 80000, "sazbaSmlouvy": 20}], "platbyDane": {"srazeneZalohy": 0}},
       "zadano": {"31": 200000, "38": 400000, "64": 30840, "321": 400000, "322": 0, "323": 80000, "příjmy hlavní činnosti": 1000000, "sazba hlavní činnosti": 60},
       "hodnoty": {"31": 200000, "34": 200000, "36": 200000, "101": 1000000, "102": 600000, "104": 400000, "113": 400000, "37": 400000, "38": 400000, "42": 1000000, "45": 1000000, "55": 1000000, "56": 1000000, "57": 150000, "321": 400000, "322": 0, "323": 80000, "324": 40.00, "325": 60000, "326": 60000, "328": 60000, "327": 20000, "329": 20000, "330": 90000, "58": 90000, "60": 90000, "64": 30840, "70": 30840, "71": 59160, "74": 59160, "75": 59160, "77": 59160, "91": 59160, "77a": 0, "příjmy hlavní činnosti": 1000000, "sazba hlavní činnosti": 60, "výdaje hlavní činnosti": 600000, "zálohy: počet": 2, "zálohy: výše": 11900},
-      "odchylky": {"duvod": "Zálohy podle § 38a počítá model z daně před zápočtem (119 160 Kč), formulář z daně po zápočtu (59 160 Kč).", "model": {"zálohy: výše": 23900}}
+      "overujeKorekce": {"formular.zalohy-po-zapoctu": "zálohy: výše"}
     },
     {
       "nazev": "Příloha č. 4: samostatný základ daně se zápočtem zahraniční daně",

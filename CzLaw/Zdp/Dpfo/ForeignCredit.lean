@@ -44,7 +44,9 @@ structure CreditedResult where
 /-- § 16ab, § 35ba, § 35c, § 38b a § 38f: rocni vypocet se zapoctem dane zaplacene v zahranici. Zapocet snizuje
 dan podle § 16 pred slevami a dan podle § 16a pred odectem nevycerpaneho bonusu. -/
 -- MODEL: [foreign-credit.base] danovou povinnosti pro strop je dan podle § 16 pred slevami, v samostatnem zakladu dan
--- podle § 16a. Podil se pocita presne, dan po zapoctu se zaokrouhli na cele koruny nahoru (§ 146 odst. 1 danoveho radu).
+-- podle § 16a. Cisty model pocita podil presne. Vychozi vystup zaokrouhli procentni podil v obecnem zakladu
+-- na dve desetinna mista podle EPO za rok 2025. Dan po zapoctu zaokrouhli oba na cele koruny nahoru
+-- (§ 146 odst. 1 danoveho radu).
 -- MODEL: [foreign-credit.scope] prijem po souvisejicich vydajich, zaplacenou dan a smluvni sazbu prebirame ze vstupu.
 -- Metodu vynetí, staty bez smlouvy, zahranicni prijmy ze zamestnani (§ 38f odst. 4) a pozdejsi uplatneni
 -- nezapoctene dane jako vydaje nepocitame.

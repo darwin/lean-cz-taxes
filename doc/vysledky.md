@@ -2,6 +2,20 @@
 
 Přehled rozsahu výpočtu, dokázaných vět a konkrétních částek, které z nich plynou. Předpoklady a vynechané případy uvádí [Hranice modelu](hranice-modelu.md).
 
+## Čistý výpočet a výpočet podle formuláře
+
+Věty v `CzLaw` platí pro čistý model (`"korekce": "zadne"`). Výchozí roční výstup používá
+[korekce podle EPO](hranice-modelu.md#korekce-podle-formulářů) doložené jen pro období 2025.
+[Samostatné věty](../Formulare/Zdp/Dpfo/Theorems.lean) dokazují, že celokorunové výdaje ve všech sazbách
+i nájmu ponechají poplatníka beze změny a že zaokrouhlení posune každou částku nejvýše o půl koruny.
+Věta `secondary_threshold_2025` ověřuje první řádek tabulky. Další dva hlídají testy CLI.
+
+| Celoroční vedlejší živnost, výdaje 60 % | Čistý základ § 7 | Čisté pojistné | Základ s korekcí | Pojistné s korekcí |
+| --- | ---: | ---: | ---: | ---: |
+| 2025, příjem 279 339 Kč | 111 735,60 Kč | 0 Kč | 111 736 Kč | 17 948 Kč |
+| 2026, příjem 293 801 Kč | 117 520,40 Kč | 0 Kč | 117 520 Kč | 0 Kč |
+| 2026, příjem 293 802 Kč | 117 520,80 Kč | 0 Kč | 117 521 Kč | 18 877 Kč |
+
 ## Rozsah výpočtu
 
 Výpočet za roky 2025 až 2027 pro daňového rezidenta: dílčí základy § 6, § 7 (paušál i skutečné výdaje), § 8 (kapitálový majetek), § 9, vybrané § 10 s osvobozením do limitu (cenné papíry, kryptoaktiva, příležitostné příjmy), skladba základu podle § 5, nezdanitelné části § 15 (dary, úroky, spoření na stáří), daň § 16 se zaokrouhlením, slevy § 35ba a § 35bb, daňové zvýhodnění a bonus § 35c a předepsanou daň podle § 38b.
@@ -56,11 +70,11 @@ Pro celoroční hlavní OSVČ s obecným minimem, bez dalších příjmů a odpo
 | Manžel a dvě děti | 526 300 / 526 395 | 777 970 / 777 986 | 1 107 846 / 1 107 852 |
 | Manžel a tři děti | 610 900 / 610 928 | 851 600 / 851 600 | 1 181 497 / 1 181 500 |
 
-Bez rodinných slev a při zisku 613 000 Kč se roční částka druhého pásma právě rovná běžným odvodům. Při příjmu 1 500 000 Kč přestává mít první pásmo výhodu v ročním srovnání od skutečných výdajů 1 226 301 Kč. Při 60% výdajovém paušálu překročí běžné odvody roční částku prvního pásma při příjmu 684 250 Kč.
+Bez rodinných slev a při zisku 613 000 Kč se roční částka druhého pásma právě rovná běžným odvodům. Při příjmu 1 500 000 Kč přestává mít první pásmo výhodu v ročním srovnání od skutečných výdajů 1 226 301 Kč. Při 60% výdajovém paušálu překročí běžné odvody roční částku prvního pásma v čistém modelu při příjmu 684 250 Kč. Výchozí režim za rok 2026 posune tuto hranici na 684 249 Kč.
 
 ## První pásmo proti živnosti s 60% výdaji
 
-Celoroční hlavní OSVČ s běžnými minimy, pouze s příjmy z této živnosti a základní slevou má v prvním pásmu přísně nižší součet roční daně a obou pojistných od následujících tržeb až po 1 500 000 Kč včetně.
+Tabulka uvádí výsledek čistého modelu pro celoroční hlavní činnost s běžnými minimy, jedinou živností a základní slevou. Od uvedené hranice až po 1 500 000 Kč tržeb včetně je v prvním pásmu součet roční daně a obou pojistných přísně nižší.
 
 | Rok | Poslední tržby před hranicí | Běžné odvody před hranicí | První výhodnější tržby | Běžné odvody na hranici | Roční odvody prvního pásma |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -68,7 +82,7 @@ Celoroční hlavní OSVČ s běžnými minimy, pouze s příjmy z této živnost
 | 2026 | 684 249 Kč | 109 920 Kč | 684 250 Kč | 109 935 Kč | 109 928 Kč |
 | 2027 | 692 499 Kč | 115 906 Kč | 692 500 Kč | 115 921 Kč | 115 918 Kč |
 
-`python3 tools/find_boundary.py --rok 2026` najde hranici průchodem celého pásma nad spustitelným modelem a porovná ji s výsledkem Leanu. Průchod sdílí se [zpětným výpočtem](vstup.md#zpětný-výpočet). Věta `trade_flat_cheaper_iff` dokazuje ekvivalenci pro každý celokorunový příjem v rozsahu pásma v obou letech. Používá přesné zlomkové výdaje a roční zaokrouhlení pojistného. Výstup připojí použité výklady včetně `flat-expenses.precision` a `flat-tax.rounding`. [Důkaz hranice a monotonie](../CzLaw/Zdp/PausalniRezim/TradeBoundary.lean)
+`python3 tools/find_boundary.py --rok 2026` najde hranici průchodem celého pásma s vypnutými korekcemi a porovná ji s výsledkem Leanu. Průchod sdílí se [zpětným výpočtem](vstup.md#zpětný-výpočet). Věta `trade_flat_cheaper_iff` dokazuje ekvivalenci pro každý celokorunový příjem v rozsahu pásma v obou letech. Používá přesné zlomkové výdaje a roční zaokrouhlení pojistného. Výstup připojí použité výklady včetně `flat-expenses.precision` a `flat-tax.rounding`. [Důkaz hranice a monotonie](../CzLaw/Zdp/PausalniRezim/TradeBoundary.lean)
 
 ## Skoky
 

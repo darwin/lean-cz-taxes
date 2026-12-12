@@ -34,6 +34,8 @@ Jeden soubor JSON popisuje jeden zdroj a jeho případy.
 | `prikaz` | Příkaz, kterým se případy počítají: `dpfo` (výchozí), `sro`, `dph`, `terminy` nebo `pausalni-zaloha`. |
 | `radky` | Řádky zdroje podle čísla nebo krátkého klíče. `model` říká, s čím se hodnota porovnává. Řádky bez něj se jen uchovávají. |
 | `priklady[].varianta` | Syntetický vstup ročního výpočtu ve [formátu variant](vstup.md). Volitelný `odhad` doplní předpoklad pro rok bez vyhlášených parametrů. |
+| `priklady[].korekce`, `duvodKorekci` | U ročního výpočtu výchozí `formulare`. Volba `zadne` vyžaduje neprázdný důvod. |
+| `priklady[].overujeKorekce` | U formuláře přiřadí identifikátoru korekce číslo porovnávaného řádku, na kterém je vidět její dopad. |
 | `priklady[].vstup` | Vstup ostatních příkazů. U `pausalni-zaloha` má pole `rok`, `pasmo` a volitelně `eetOff`. |
 | `priklady[].obdobi`, `overeno` | Období, ke kterému zdroj hodnoty uvádí, a den, kdy jsme je ve zdroji ověřili. |
 | `priklady[].obdobiModelu`, `srovnatelnost` | Rok, za který počítá model. Liší-li se od období zdroje, `srovnatelnost` uvádí, proč lze případ přesto porovnat. |
@@ -45,6 +47,17 @@ Jeden soubor JSON popisuje jeden zdroj a jeho případy.
 
 Selektor `model` je u ročního výpočtu název řádku tabulky `dpfo`, nebo objekt se seznamem `plus`, `minus` nebo oběma pro součet a rozdíl řádků. U příkazů `sro` a `terminy` je to cesta ve výstupním JSON, například `priznani.den` nebo `zdravotniZalohy[0].den`. U příkazů `dph` a `pausalni-zaloha` je to název řádku textového výstupu před dvojtečkou. Každý případ musí porovnat aspoň jednu hodnotu, kterou zdroj dopočítal.
 
+### Ověření formulářových korekcí
+
+Roční případy se počítají po dávkách se stejným rokem, odhadem a režimem korekcí. Režim případu platí i při
+ověření změn konstant. Samostatná porovnání s Lexifinou a OECD používají čistý model.
+
+Pro každou dvojici pravidla a období z `lake exe dpfo korekce` vyžaduje `just check` alespoň jeden běh
+v uvedeném souboru `examples/formulare/`. Období zdroje a výpočtu se musí shodovat a nesmí jít o odhad.
+Například `"overujeKorekce": {"formular.vydaje-7":"113"}` ověřuje, že doklad uvádí skutečnou změnu výdajů
+a řádek 113 souhlasí s formulářem. Druhý výpočet s vypnutými korekcemi musí na tomtéž řádku dát jinou hodnotu.
+Ručně zadaná hodnota ani zaznamenaná odchylka nemohou sloužit jako doklad korekce.
+
 ### Přehled a pokrytí
 
 Přehled sestavuje `tools/external_cases.py` ze záznamů a `just check` ověří, že tabulky níže záznamům odpovídají. Po přidání nebo odebrání případu je obnoví `python3 -BEs tools/external_cases.py --write-doc`.
@@ -53,11 +66,11 @@ Přehled sestavuje `tools/external_cases.py` ze záznamů a `just check` ověř�
 
 | Druh zdroje | Zdrojů | Případů | Porovnaných hodnot | Z toho dopočítal zdroj | Odchylek s důvodem | Částí mimo model |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| formulář | 5 | 30 | 283 | 270 | 31 | 2 |
+| formulář | 5 | 30 | 283 | 270 | 7 | 2 |
 | úřední příklad | 14 | 111 | 261 | 212 | 0 | 18 |
 | zkouška | 4 | 11 | 38 | 36 | 2 | 10 |
 | výuka | 3 | 20 | 104 | 104 | 10 | 1 |
-| **celkem** | **26** | **172** | **686** | **622** | **43** | **31** |
+| **celkem** | **26** | **172** | **686** | **622** | **19** | **31** |
 
 Z 301 deklarací s oporou pravidla se varianty vnějších případů dotknou 251. Z 118 druhů řádků tabulky porovnávají případy 65.
 
@@ -65,7 +78,7 @@ Z 301 deklarací s oporou pravidla se varianty vnějších případů dotknou 25
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | [Přehled o příjmech a výdajích OSVČ za rok 2025, ePortál ČSSZ](https://eportal.cssz.gov.cz/tiskopis-osvc-2025) | formulář | `dpfo` | 5 | 20 | 0 | [cssz-osvc.json](../examples/formulare/cssz-osvc.json) |
 | [Přiznání k dani z příjmů fyzických osob, elektronický formulář „Daň z příjmů fyzických osob - od roku 2024 včetně“ na portálu MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_DP7) | formulář | `dpfo` | 1 | 9 | 1 | [dpfdp7-pausal.json](../examples/formulare/dpfdp7-pausal.json) |
-| [Přiznání k dani z příjmů fyzických osob, přílohy č. 1 až 4, slevy a stránka Zálohy elektronického formuláře „Daň z příjmů fyzických osob - od roku 2024 včetně“ na portálu MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_DP7) | formulář | `dpfo` | 20 | 216 | 24 | [dpfdp7-prilohy.json](../examples/formulare/dpfdp7-prilohy.json) |
+| [Přiznání k dani z příjmů fyzických osob, přílohy č. 1 až 4, slevy a stránka Zálohy elektronického formuláře „Daň z příjmů fyzických osob - od roku 2024 včetně“ na portálu MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_DP7) | formulář | `dpfo` | 20 | 216 | 0 | [dpfdp7-prilohy.json](../examples/formulare/dpfdp7-prilohy.json) |
 | [Přiznání k dani z příjmů fyzických osob, elektronický formulář „Daň z příjmů fyzických osob - od roku 2024 včetně“ na portálu MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_DP7) | formulář | `dpfo` | 2 | 16 | 6 | [dpfdp7.json](../examples/formulare/dpfdp7.json) |
 | [Přiznání k dani z příjmů fyzických osob pro poplatníky mající pouze příjmy ze závislé činnosti ze zdrojů na území České republiky, elektronický formulář na portálu MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_ZC2) | formulář | `dpfo` | 2 | 22 | 0 | [dpfzc2.json](../examples/formulare/dpfzc2.json) |
 | [ACCA, zkouška TX-CZE, prosinec 2025, zpráva zkoušejícího, příklad 2](https://www.accaglobal.com/content/dam/acca/global/PDF-students/acca/f6/examreports/tx_cze_examiner_report_d25.pdf#page=4) | zkouška | `dpfo` | 1 | 4 | 0 | [acca-tx-cze-2025-12.json](../examples/priklady/acca-tx-cze-2025-12.json) |
@@ -116,7 +129,7 @@ Dne 9. 12. 2026 jsme porovnali model s živými formuláři za **období 2025**.
 
 - Dvě zadání téže mzdy a daru ukazují, co způsobí posun řádku 46 o korunu. Třetí případ ověřuje i § 8 a vyúčtování paušálních záloh. Při dani 675 Kč a zaplacené daňové části 1 200 Kč ukázalo EPO na řádku 91 částku −525 Kč. [Příklady darů](../examples/formulare/dpfdp7.json), [příklad vypořádání](../examples/formulare/dpfdp7-pausal.json)
 - Pět běhů přehledu ČSSZ zachycuje celoroční hlavní i vedlejší činnost. Při základu 373 953 Kč ukázal formulář vyměřovací základ 205 675 Kč a pojistné 60 058 Kč, shodně s modelem. Další příklady zachycují obě strany hranice účasti pro každý rok. Rozhodná částka je 111 736 Kč pro rok 2025 a 117 521 Kč pro rok 2026. Při výpočtu za rok 2025 souhlasí všechny porovnávané řádky ČSSZ. [Řádky přehledu](../examples/formulare/cssz-osvc.json), [ČSSZ – povinná účast](https://www.cssz.gov.cz/duchodove-pojisteni-osvc-povinna-ucast)
-- Dne 12. 12. 2026 přibylo dvacet běhů plného přiznání s přílohami č. 1 až 4 a dva běhy zjednodušeného přiznání zaměstnance DPFZC2. Pokrývají výdaje procentem z příjmů u jedné i tří činností včetně stropu, úpravy podle § 23 odst. 8, ztrátu běžného roku i ztrátu z minulých let, nájem, druhy příjmů § 10 se ztrátou jednoho z nich, slevy na manžela, invaliditu a ZTP/P, děti po měsících s bonusem, odpočty, prostý zápočet, samostatný základ a zálohy podle § 38a. Formulář dopočítává výdaje procentem, slevy a zvýhodnění z měsíců, koeficient zápočtu i všechny součtové řádky. Zadávají se příjmy, sazby, měsíce, řádky 107 a 108 spolupráce a řádek 406 přílohy č. 4. Budoucí zálohy uvádí stránka Zálohy textem. Model se liší ve třech věcech, které záznam vede jako odchylky s důvodem: výdaje procentem zapisuje formulář v celých Kč, koeficient zápočtu počítá na dvě desetinná místa a zálohy bere z daně po zápočtu. [Přílohy a zálohy](../examples/formulare/dpfdp7-prilohy.json), [zjednodušené přiznání](../examples/formulare/dpfzc2.json), [otázka 9](otazky.md#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2), [hranice u zápočtu](hranice-modelu.md)
+- Dne 12. 12. 2026 přibylo dvacet běhů plného přiznání s přílohami č. 1 až 4 a dva běhy zjednodušeného přiznání zaměstnance DPFZC2. Pokrývají výdaje procentem z příjmů u jedné i tří činností včetně stropu, úpravy podle § 23 odst. 8, ztrátu běžného roku i ztrátu z minulých let, nájem, druhy příjmů § 10 se ztrátou jednoho z nich, slevy na manžela, invaliditu a ZTP/P, děti po měsících s bonusem, odpočty, prostý zápočet, samostatný základ a zálohy podle § 38a. Formulář dopočítává výdaje procentem, slevy a zvýhodnění z měsíců, koeficient zápočtu i všechny součtové řádky. Zadávají se příjmy, sazby, měsíce, řádky 107 a 108 spolupráce a řádek 406 přílohy č. 4. Budoucí zálohy uvádí stránka Zálohy textem. S výchozími korekcemi souhlasí všech dvacet běhů plného přiznání s přílohami na všech porovnávaných řádcích. Sedm z nich dokládá zaokrouhlení výdajů podle § 7 a § 9, přesnost koeficientu nebo zálohy po zápočtu. U darů v dřívějších záznamech zůstávají odchylky. [Přílohy a zálohy](../examples/formulare/dpfdp7-prilohy.json), [zjednodušené přiznání](../examples/formulare/dpfzc2.json), [otázka 9](otazky.md#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2), [hranice u zápočtu](hranice-modelu.md)
 
 ### Řešené a úřední příklady
 

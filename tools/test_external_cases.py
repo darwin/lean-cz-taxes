@@ -10,7 +10,7 @@ import subprocess
 import sys
 
 from external_cases import (CaseError, EXAMPLES, ROOT, check_case, check_record, collect, compare, evaluate, family,
-                            form_number, path_value, read_record, record_paths, text_values)
+                            evidence, form_number, required_evidence, path_value, read_record, record_paths, text_values)
 from mutate_constants import mutations, step_size
 
 
@@ -52,7 +52,7 @@ class RecordTests(unittest.TestCase):
 
     def test_difference_needs_recorded_reason(self):
         case = self.form["priklady"][0]
-        lookup, declared = evaluate(self.command, [case])[0]
+        lookup, declared, _ = evaluate(self.command, [case])[0]
         self.assertEqual(compare(self.form, self.command, self.selectors, case, lookup), (8, 1))
         self.assertIn("CzLaw.Zdp.Dpfo.giftDeduction", declared)
         unexplained = {k: v for k, v in case.items() if k != "odchylky"}
@@ -61,6 +61,28 @@ class RecordTests(unittest.TestCase):
         stale = dict(case, odchylky={"duvod": "uz neplati", "model": {"54": Decimal("90042.6"), "60": 1}})
         with self.assertRaisesRegex(CaseError, "radek 60.*podle zapsane odchylky"):
             compare(self.form, self.command, self.selectors, stale, lookup)
+
+    def test_form_evidence_and_separate_modes(self):
+        path = EXAMPLES / "formulare" / "dpfdp7-prilohy.json"
+        record = read_record(path)
+        case = record["priklady"][0]
+        command, selectors = check_record(record)
+        exact = {k: v for k, v in case.items() if k != "overujeKorekce"}
+        exact.update(korekce="zadne", duvodKorekci="Zkouška přesné hodnoty")
+        check_case(record, command, selectors, exact)
+        self.rejected(record, dict(exact, duvodKorekci=" "))
+        self.rejected(record, dict(case, korekce="neznama"))
+        self.rejected(record, dict(case, overujeKorekce={"x": "64"}))
+        self.rejected(record, dict(case, odhad={}))
+        (form, _, changes), (original, _, none) = evaluate(command, [case, exact])
+        self.assertEqual((form(selectors["113"]), original(selectors["113"]), none), (111736, Fraction(558678, 5), []))
+        name = str(path.relative_to(ROOT))
+        self.assertEqual(evidence(name, case, selectors, changes, original), {("formular.vydaje-7", name, 2025)})
+        for source, applied, baseline in [(name, [], original), (name, changes, form), ("jiny.json", changes, original)]:
+            with self.assertRaises(CaseError):
+                evidence(source, case, selectors, applied, baseline)
+        self.assertEqual(required_evidence([{"id": "x", "doklad": name, "overenoProObdobi": [2025, 2026]}]),
+                         {("x", name, 2025), ("x", name, 2026)})
 
     def test_numbers_stay_exact(self):
         self.assertEqual(json.dumps(form_number("9007199254740993.0")), "9007199254740993")
@@ -85,7 +107,7 @@ class RecordTests(unittest.TestCase):
                                 "overeno": "2026-12-11", "obdobiModelu": 2026, "vstup": {"rok": 2026, "lhutaPriznani": 4},
                                 "hodnoty": {"priznani": "2027-05-03"}}]}
         command, selectors = check_record(record, "priklady")
-        lookup, declared = evaluate(command, record["priklady"])[0]
+        lookup, declared, _ = evaluate(command, record["priklady"])[0]
         self.assertEqual(compare(record, command, selectors, record["priklady"][0], lookup), (1, 0))
         self.assertIn("CzLaw.DanovyRad.Deadlines.filingDeadline", declared)
         self.assertNotIn("CzLaw.DanovyRad.Deadlines.taxDueDay", declared)

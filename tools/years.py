@@ -7,7 +7,7 @@ from decimal import Decimal
 import json
 from pathlib import Path
 
-from model_cli import money_json, single_person_batch
+from model_cli import annual_options, form_notes, money_json, single_person_batch
 
 YEAR_KEYS = {"rok", "varianta", "zmeny", "mesicPrehledu", "odhad"}
 AMOUNTS = ("danPoBonusu", "zdravotni", "duchodove", "socialniZamestnance", "zdravotniZamestnance", "odvody", "tokPoOdvodech")
@@ -45,7 +45,7 @@ def inherited(variant):
 
 def read_years(data):
     years = data.get("roky") if isinstance(data, dict) else None
-    if not isinstance(years, list) or len(years) < 2 or set(data) != {"roky"}:
+    if not isinstance(years, list) or len(years) < 2 or set(data) - {"roky", "korekce"}:
         raise ValueError("vstup musí být objekt s polem roky o aspoň dvou letech")
     result = []
     for i, entry in enumerate(years):
@@ -63,15 +63,16 @@ def read_years(data):
         own = entry["varianta"] if "varianta" in entry else merge(inherited(result[-1]["vlastni"]), entry["zmeny"])
         if not isinstance(own, dict):
             raise ValueError(f"roky[{i}].varianta musí být objekt")
-        result.append({"rok": entry["rok"], "vlastni": own, "mesicPrehledu": month, "odhad": entry.get("odhad")})
+        result.append({**annual_options(data), "rok": entry["rok"], "vlastni": own,
+                       "mesicPrehledu": month, "odhad": entry.get("odhad")})
     return result
 
 
-def assess(year, variant, estimate=None):
+def assess(entry, variant):
     """Rok bez vyhlasenych parametru se pocita s predpokladem a vysledek ho nese."""
-    query = {"rok": year, "varianty": [variant]}
-    if estimate is not None:
-        query["odhad"] = estimate
+    query = dict(annual_options(entry), varianty=[variant])
+    if entry["odhad"] is not None:
+        query["odhad"] = entry["odhad"]
     data = single_person_batch(query)
     return dict(data["varianty"][0], odhad=data.get("odhad"))
 
@@ -157,7 +158,7 @@ def compute(years):
         if results:
             carried, notes, pending = carry(results[-1], variant, entry["rok"], entry["mesicPrehledu"], pending)
         try:
-            outcome = assess(entry["rok"], variant, entry["odhad"])
+            outcome = assess(entry, variant)
         except ValueError as error:
             raise ValueError(f"rok {entry['rok']}: {str(error).removeprefix('chyba: ')}") from None
         results.append({"rok": entry["rok"], "vstup": variant, "prenosy": carried, "poznamky": notes, "vysledek": outcome})
@@ -166,6 +167,7 @@ def compute(years):
 
 def summary(results):
     years = [{"rok": r["rok"], "castky": {k: r["vysledek"]["castky"].get(k) for k in AMOUNTS},
+              "korekce": r["vysledek"]["korekce"], "omezeniKorekci": r["vysledek"]["omezeniKorekci"],
               "prenosy": r["prenosy"], "poznamky": r["poznamky"], "vstup": r["vstup"],
               **({"odhad": r["vysledek"]["odhad"]} if r["vysledek"].get("odhad") else {})} for r in results]
     total = {}
@@ -217,13 +219,14 @@ def text(result, moved=None):
         lines.append(" | ".join([label.ljust(width)] + [cell(y["castky"][key]).rjust(12) for y in years]
                                 + [cell(result["soucet"][key]).rjust(12)]))
     for y in years:
-        if y["prenosy"] or y["poznamky"] or y.get("odhad"):
+        if y["prenosy"] or y["poznamky"] or y.get("odhad") or y["korekce"] or y["omezeniKorekci"]:
             lines += ["", f"Rok {y['rok']}"]
         if y.get("odhad"):
             e = y["odhad"]
             lines.append(f"- odhad podle pravidel období {e['pravidlaRoku']}: průměrná mzda {cell(e['prumernaMzda'])} Kč, "
                          f"minimální mzda {cell(e['minimalniMzda'])} Kč (předpoklad)")
         lines += [f"- {c['pole']} = {cell(c['hodnota'])} Kč, původ rok {c['puvod']} ({c['zdroj']})" for c in y["prenosy"]]
+        lines += [f"- {note}" for note in form_notes(y)]
         lines += [f"- {note}" for note in y["poznamky"]]
     if moved:
         lines += ["", f"Přesun {cell(moved['castka'])} Kč v poli {moved['pole']} z roku {moved['zRoku']} do roku {moved['zRoku'] + 1}"]

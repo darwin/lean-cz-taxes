@@ -1,6 +1,7 @@
 import Lean.Data.Json
 import Std.Time.Format
 import CzLaw
+import Formulare
 
 /-!
 # dpfo — vypocet variant dane z prijmu fyzickych osob ze souboru JSON
@@ -18,7 +19,7 @@ Format popisuje `doc/vstup.md`, priklad je `examples/varianty.json`.
 Soubor se skutecnymi castkami patri mimo repozitar (viz AGENTS.md).
 -/
 
-open Lean CzLaw.Zdp.Dpfo
+open Lean CzLaw.Zdp.Dpfo Formulare.Zdp.Dpfo
 open CzLaw.SocialniPojistne.Osvc (ActivityYear ActivityMonths)
 open CzLaw (ZdravotniPojistne.Osvc.Result ZdravotniPojistne.Osvc.compute
   SocialniPojistne.Osvc.Result SocialniPojistne.Osvc.compute SocialniPojistne.Osvc.Activity
@@ -675,6 +676,9 @@ structure Variant where
   /-- Sloupec zakladni varianty, proti ktere tabulka vypise rozdil. -/
   base : Option Nat := none
   cooperation : Bool := false
+  forms : Bool := false
+  changes : List Change := []
+  limitation : Option String := none
   separateIncome : Int := 0
   taxpayer : Taxpayer
   flow : Option CashFlow
@@ -776,11 +780,23 @@ def Variant.assess (v : Variant) (p : Params) : Except String Assessment := do
   let withPayments := { taxInput with withheld := taxInput.withheld || v.payments.any (·.withheld > 0) }
   let c := computeCredited p withPayments v.separateIncome
     (v.foreignGeneral.map (·.toForeignIncome)) (v.foreignSeparate.map (·.toForeignIncome))
+    (if v.forms then roundedRatio else id)
   let tax := if credited then c.result else compute p withPayments v.separateIncome
+  let general := v.forms && !v.foreignGeneral.isEmpty
+  let ratios := if general then v.foreignGeneral.filterMap fun f =>
+      ratioChange (taxBase withPayments) f.toForeignIncome f.state f.index
+    else []
+  let limitation := if v.forms && credited then
+      advanceLimitation taxInput (v.foreignGeneral.map (·.income)).sum (v.separateIncome > 0 || !v.foreignSeparate.isEmpty)
+    else none
+  let change := if general && limitation.isNone then advanceChange p taxInput tax else none
+  let liability := if change.isSome then tax.taxComputed else lastKnownLiability p taxInput
+  let advances := (liability, incomeTaxAdvances liability (advanceShare taxInput))
+  let assessed := { v with changes := v.changes ++ ratios ++ change.toList, limitation }
   return {
     credit := if credited then some (c.generalCredit, c.separateCredit, c.unclaimed) else none
-    advances := some (lastKnownLiability p taxInput, nextAdvances p taxInput)
-    variant := v, tax := some tax, taxBalance := v.payments.map (fun a => a.balance tax.annualNet - credit)
+    advances := some advances
+    variant := assessed, tax := some tax, taxBalance := v.payments.map (fun a => a.balance tax.annualNet - credit)
     health := v.premiums.health.map fun m => (m, ZdravotniPojistne.Osvc.compute p m v.taxpayer)
     pension := ← v.premiums.pension.mapM assessPension }
 
@@ -959,7 +975,8 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
   let showObzp := vs.any (·.variant.obzp.isSome)
   let showSeparate := vs.any (·.variant.separateIncome > 0)
   let showSpouse := vs.any (·.variant.taxpayer.personal.spouseWithToddler)
-  let showAdvances := vs.any fun r => r.advances.any (!·.2.isEmpty)
+  let showAdvances := vs.any fun r =>
+    r.advances.any (!·.2.isEmpty) || r.variant.changes.any (·.rule.id == advanceRule.id)
   let showTransition := vs.any (·.variant.taxpayer.selfEmployed.transition.isSome)
   let showCredit := vs.any (·.credit.isSome)
   let propertyCount := (vs.map (·.variant.properties.length)).foldl max 0
@@ -1130,14 +1147,19 @@ def baseDifference (vs : List Assessment) (r : Assessment) : Option (String × I
   let (baseTotal, baseCash) := b.totals
   return (b.variant.name, total - baseTotal, do return (← cash) - (← baseCash))
 
+def differenceLabels := ["zaklad varianty", "rozdil odvodu proti zakladu", "rozdil toku proti zakladu"]
+
+def differenceCells (vs : List Assessment) (r : Assessment) : List String :=
+  match baseDifference vs r with
+    | some (name, total, cash) => [name, fmt total, (cash.map fmt).getD "-"]
+    | none => ["-", "-", "-"]
+
 def table (p : Params) (vs : List Assessment) : String := Id.run do
   let (labels, columns) := tableColumns p vs
   let showBase := vs.any (·.variant.base.isSome)
-  let labels := labels ++ (if showBase then ["zaklad varianty", "rozdil odvodu proti zakladu", "rozdil toku proti zakladu"] else [])
+  let labels := labels ++ (if showBase then differenceLabels else [])
   let columns := if !showBase then columns else (columns.zip vs).map fun (cells, r) =>
-    cells ++ match baseDifference vs r with
-      | some (name, total, cash) => [name, fmt total, (cash.map fmt).getD "-"]
-      | none => ["-", "-", "-"]
+    cells ++ differenceCells vs r
   let width (cells : List String) := (cells.map displayWidth).foldl max 0
   let mut lines := labels.map (padR (width labels))
   for cells in columns do
@@ -1382,14 +1404,30 @@ def estimateJson (p : Params) : Option Json :=
   p.assumed.map fun a => Json.mkObj [("pravidlaRoku", toJson p.period.year), ("prumernaMzda", toJson a.averageWage),
     ("minimalniMzda", toJson a.minimumWage), ("rozhodnyPrijemDohody", toJson a.agreementThreshold)]
 
+def exactNumber (x : Rat) : Json :=
+  if x.den == 1 then toJson x.num else Json.mkObj [("citatel", toJson x.num), ("jmenovatel", toJson x.den)]
+
+def verifiedFor (p : Params) (rule : Rule) : Bool :=
+  p.assumed.isNone && rule.periods.contains p.year
+
+def changeJson (p : Params) (c : Change) : Json :=
+  Json.mkObj ([("id", toJson c.rule.id), ("radek", toJson c.row), ("presne", exactNumber c.exact),
+    ("podleFormulare", exactNumber c.adjusted), ("duvod", toJson c.rule.reason),
+    ("doklad", toJson c.rule.evidence), ("overenoProObdobi", toJson c.rule.periods),
+    ("overeno", toJson (verifiedFor p c.rule))] ++
+    c.state.toList.map (("stat", toJson ·)) ++ c.index.toList.map (("polozka", toJson ·)))
+
 def assessmentData (p : Params) (vs : List Assessment) : Json :=
-  Json.mkObj ((estimateJson p).toList.map (("odhad", ·)) ++ [("rok", toJson p.year), ("varianty", toJson (vs.map fun r =>
+  Json.mkObj ([("korekce", toJson (if vs.any (·.variant.forms) then "formulare" else "zadne"))] ++
+    (estimateJson p).toList.map (("odhad", ·)) ++ [("rok", toJson p.year), ("varianty", toJson (vs.map fun r =>
     let (keys, columns) := tableColumns p [r]
     let base := match baseDifference vs r with
       | some (name, total, cash) => [("zaklad", toJson name),
           ("rozdilProtiZakladu", Json.mkObj [("odvody", toJson total), ("tokPoOdvodech", toJson cash)])]
       | none => []
-    Json.mkObj ([("nazev", toJson r.variant.name), ("castky", r.amounts), ("platby", r.paymentAmounts p), ("skupiny", toJson (r.groups p)), ("meze", r.limits),
+    Json.mkObj ([("nazev", toJson r.variant.name), ("korekce", toJson (r.variant.changes.map (changeJson p))),
+      ("omezeniKorekci", toJson r.variant.limitation.toList), ("castky", r.amounts), ("platby", r.paymentAmounts p),
+      ("skupiny", toJson (r.groups p)), ("meze", r.limits),
       ("hranice", toJson ((r.boundaries p).map Boundary.json)),
       ("radky", Json.mkObj ((keys.drop 1).zip (((columns.headD []).drop 1).map toJson)))] ++ base)))])
 
@@ -1464,10 +1502,17 @@ def Variant.hasFlatTax (v : Variant) (p : Params) : Bool :=
     let t := { v.forIncomeTests with employment := v.taxpayer.employment + agreementWages v.agreements false p }
     (CzLaw.Zdp.PausalniRezim.flatTaxBand t f.chosen f.notified).isSome
 
+/-- Pausalni dan bez priznani formulare nepouziva. -/
+def Variant.prepareForms (v : Variant) (p : Params) (forms : Bool) : Variant :=
+  if !forms || v.hasFlatTax p then { v with forms } else
+    let (taxpayer, changes) := prepare v.taxpayer
+    { v with forms, taxpayer, changes }
+
 def expandCooperation (p : Params) (j : InputObj) (owner : Variant) : Except String (List Variant) := do
   let some data := j.fields.get? "spoluprace" | return [owner]
   let a ← inputObj (j.path ++ ".spoluprace") data ["podilProcent", "jmenovatelPodilu", "mesicu", "umrti", "manzel"]
   let partner ← parseVariant p (← a.object "manzel" variantKeys) (owner.name ++ " (manzel)")
+  let partner := partner.prepareForms p owner.forms
   let numerator ← requiredAmount a "podilProcent"
   let denominator := (← optionalAmount a "jmenovatelPodilu").getD 1
   if denominator = 0 then throw s!"{a.path}.jmenovatelPodilu musi byt kladny"
@@ -1475,7 +1520,12 @@ def expandCooperation (p : Params) (j : InputObj) (owner : Variant) : Except Str
     (← requiredAmount a "mesicu").toNat (← flag a "umrti") (owner.hasFlatTax p || partner.hasFlatTax p)
   let (fromActivity, toActivity) ← result.mapError fun e => s!"{a.path}: {e}"
   let first := { owner with cooperation := true, taxpayer := { owner.taxpayer with selfEmployed := fromActivity } }
-  let second := { partner with cooperation := true, taxpayer := { partner.taxpayer with selfEmployed := toActivity } }
+  let transferred := if numerator == 0 then [] else
+    (owner.changes.filter (·.rule.id == businessRule.id)).map fun c => { c with row := "pred rozdelenim / " ++ c.row }
+  let second := { partner with
+    cooperation := true
+    changes := partner.changes ++ transferred
+    taxpayer := { partner.taxpayer with selfEmployed := toActivity } }
   if first.hasFlatTax p || second.hasFlatTax p then throw s!"{a.path}: § 13/4: dan rovna pausalni dani"
   return [first, second]
 
@@ -1530,7 +1580,11 @@ def parseEstimate (value : Json) (year : Nat) : Except String Params := do
   return base.estimate year average minimum averageGrowth minimumGrowth (← optionalAmount o "rozhodnyPrijemDohody")
 
 def parseVariants (value : Json) : Except String (Params × List Variant × Json) := do
-  let root ← inputObj "$" value ["popis", "varianty", "rok", "odhad"]
+  let root ← inputObj "$" value ["popis", "varianty", "rok", "odhad", "korekce"]
+  let forms ← match root.field "korekce" (.str "formulare") with
+    | .str "formulare" => pure true
+    | .str "zadne" => pure false
+    | _ => throw "$.korekce musi byt formulare nebo zadne"
   let year := ((← optionalAmount root "rok").getD p2026.year).toNat
   let p ← match root.fields.get? "odhad", Params.ofYear? year with
     | some estimate, _ => parseEstimate estimate year
@@ -1547,7 +1601,8 @@ def parseVariants (value : Json) : Except String (Params × List Variant × Json
     let path := s!"$.varianty[{i}]"
     let (input, base) ← expandBase path value earlier
     let j ← inputObj path input ("spoluprace" :: variantKeys)
-    let columns ← expandCooperation p j (← parseVariant p j s!"varianta {i + 1}")
+    let v ← parseVariant p j s!"varianta {i + 1}"
+    let columns ← expandCooperation p j (v.prepareForms p forms)
     -- Horni mez po rozdeleni spoluprace, pred vydaji a ztratami. Tuzemske mzdy ani
     -- samostatny zaklad nemohou pokryt zahranicni prijmy obecneho zakladu.
     for (v, k) in columns.zipIdx do
@@ -1560,8 +1615,27 @@ def parseVariants (value : Json) : Except String (Params × List Variant × Json
     earlier := earlier ++ [((columns.head?.map (·.name)).getD "", input, variants.length, columns.length)]
     expanded := expanded ++ [input]
     variants := variants ++ linked
-  return (p, variants, Json.mkObj ([("rok", toJson p.year), ("varianty", toJson expanded)]
+  return (p, variants, Json.mkObj ([("rok", toJson p.year), ("varianty", toJson expanded),
+    ("korekce", toJson (if forms then "formulare" else "zadne"))]
     ++ (root.fields.get? "odhad").toList.map (("odhad", ·))))
+
+/-- Ciste hodnoty pro porovnani pocitame z puvodniho vstupu vcetne spoluprace.
+Ciselne bunky zustavaji bez znacek pro dalsi zpracovani. -/
+def printRowChanges (input : Json) (p : Params) (vs : List Assessment) : IO Unit := do
+  let baseline : Except String (List Assessment) := do
+    let (_, original, _) ← parseVariants (input.setObjVal! "korekce" (.str "zadne"))
+    original.mapM (·.assess p)
+  match baseline with
+  | .error msg => IO.println s!"Ciste srovnani neni dostupne: {msg}"
+  | .ok original =>
+    let (labels, columns) := tableColumns p (original ++ vs)
+    let cells (data : List Assessment) (cols : List (List String)) :=
+      (cols.zip data).map fun (col, r) => col ++ differenceCells data r
+    let before := cells original (columns.take vs.length)
+    let after := cells vs (columns.drop vs.length)
+    for ((old, new), i) in (before.zip after).zipIdx do
+      for (label, (a, b)) in (labels ++ differenceLabels).zip (old.zip new) do
+        if label != "Varianta" && a != b then IO.println s!"{i+1}. {label}: {a} -> {b}"
 
 def advanceCommand (year band : String) (args : List String) : Except String String := do
   let y ← match year with
@@ -1741,6 +1815,10 @@ def main (args : List String) : IO UInt32 := do
       ("hranice", toJson (CzLaw.Zdp.PausalniRezim.tradeCut p)),
       ("veta", toJson (toString ``CzLaw.Zdp.PausalniRezim.trade_flat_cheaper_iff))]).compress
     return 0
+  | ["korekce"] =>
+    IO.println (toJson (rules.map fun r => Json.mkObj [("id", toJson r.id),
+      ("doklad", toJson r.evidence), ("overenoProObdobi", toJson r.periods)])).compress
+    return 0
   | ["radky"] =>
     IO.println (toJson (allRowLabels p2027)).compress
     return 0
@@ -1780,13 +1858,22 @@ def main (args : List String) : IO UInt32 := do
       let period := if p.assumed.isSome then s!"odhad roku {p.year} podle pravidel obdobi {p.period.year}" else s!"za rok {p.year}"
       if let some a := p.assumed then
         IO.println s!"ODHAD: rok {p.year} nema vyhlasene parametry. Predpoklad: prumerna mzda {a.averageWage} Kc, minimalni mzda {a.minimumWage} Kc, rozhodny prijem dohody {a.agreementThreshold} Kc."
-      IO.println s!"Dan z prijmu fyzickych osob {period} (zakon c. 586/1992 Sb., zneni od {taxVersion})"
+      let mode := if assessed.any (·.variant.forms) then "formulare" else "zadne"
+      IO.println s!"Dan z prijmu fyzickych osob {period} (zakon c. 586/1992 Sb., zneni od {taxVersion}), korekce: {mode}"
       if assessed.any (·.health.isSome) then
         IO.println s!"Zdravotni pojistne OSVC {period} (zakon c. 592/1992 Sb., zneni od {healthVersion})"
       if assessed.any (·.pension.isSome) then
         IO.println s!"Duchodove pojistne OSVC {period} (zakony c. 589/1992 Sb. a c. 155/1995 Sb., zneni od {pensionVersion})"
       if assessed.any (·.flat.isSome) then
         IO.println s!"Pausalni rezim {period} (§ 2a, § 7a a § 38lk zakona c. 586/1992 Sb., pojistne podle zakonu c. 589/1992 Sb. a c. 592/1992 Sb.)"
+      for (r, i) in assessed.zipIdx do
+        for c in r.variant.changes do
+          let state := (c.state.map fun s => " / " ++ (toJson s).compress).getD ""
+          let verified := if verifiedFor p c.rule then "" else " (neovereno pro toto obdobi)"
+          IO.println s!"{i+1}. {c.rule.id} [{c.row}{state}]: {fmtAmount c.exact} -> {fmtAmount c.adjusted}{verified}"
+        for note in r.variant.limitation.toList do IO.println s!"{i+1}. {note}"
+      if assessed.any (!·.variant.changes.isEmpty) then
+        printRowChanges (parsed.toOption.getD input) p assessed
       IO.println ""
       IO.print (table p assessed)
       return 0
@@ -1794,5 +1881,5 @@ def main (args : List String) : IO UInt32 := do
       IO.eprintln s!"chyba: {e}"
       return 1
   | _ =>
-    IO.eprintln "pouziti: lake exe dpfo [--json] <soubor.json> | sro <soubor.json> | dph <soubor.json> | terminy <soubor.json> | pausalni-zaloha <rok> <pasmo> [--eet-off <prijmy>] | hranice-zivnost <rok> | radky"
+    IO.eprintln "pouziti: lake exe dpfo [--json] <soubor.json> | sro <soubor.json> | dph <soubor.json> | terminy <soubor.json> | pausalni-zaloha <rok> <pasmo> [--eet-off <prijmy>] | hranice-zivnost <rok> | radky | korekce"
     return 2

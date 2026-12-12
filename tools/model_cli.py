@@ -40,15 +40,31 @@ def single_person_batch(data):
     return result
 
 
+def annual_options(data):
+    """Rocni volby i pro samostatne plany, jejichz odhad muze znamenat ocekavane trzby."""
+    return {"rok": data.get("rok", 2026), "korekce": data.get("korekce", "formulare")}
+
+
 def read_scenarios(path):
     """Volby pro kazdy dalsi vypocet a varianty rozbalene ze zakladu pro zmeny jednotlivych poli."""
     data = json.loads(path.read_text(encoding="utf-8-sig"), parse_float=Decimal)
     if isinstance(data, dict) and "odhad" in data:
         raise ValueError("tento nástroj nepodporuje odhad parametrů roku, použijte roční nebo víceletý výpočet")
     expanded = run_model(data, parse_float=Decimal)["vstup"]
-    options = {k: v for k, v in data.items() if k not in ("varianty", "popis")}
-    options["rok"] = expanded["rok"]
-    return options, expanded["varianty"]
+    return annual_options(expanded), expanded["varianty"]
+
+
+def form_notes(variant):
+    """Presne hodnoty z dokladu pro lidsky citelne zpravy."""
+    def exact(n):
+        return f"{n['citatel']}/{n['jmenovatel']}" if isinstance(n, dict) else str(n)
+
+    for c in variant["korekce"]:
+        source = f" ({c['stat']})" if "stat" in c else ""
+        status = "" if c["overeno"] else " Pro toto období neověřeno."
+        yield (f"{c['radek']}{source} ({c['id']}) {exact(c['presne'])} → {exact(c['podleFormulare'])}. "
+               f"{c['duvod']}{status}")
+    yield from variant["omezeniKorekci"]
 
 
 def differences(before, after):

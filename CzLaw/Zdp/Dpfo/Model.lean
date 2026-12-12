@@ -243,8 +243,8 @@ def partial6 (t : Taxpayer) : Int := pos t.employment
 def SelfEmployed.income (s : SelfEmployed) : Rat := s.craft + s.trade + s.bizRent + s.other
 
 /-- § 7 odst. 7: pausalni vydaje, kazde pismeno se svym stropem. -/
--- MODEL: [flat-expenses.precision] vydaje a dilci zaklady zustavaji presne zlomky koruny az do § 16 odst. 2. Priznani
--- v celych Kc se muze lisit o jednu stovku zakladu (doc/otazky.md, otazka 9).
+-- MODEL: [flat-expenses.precision] cisty model zachova presne vydaje az do § 16 odst. 2. Vychozi vystup
+-- zaokrouhli procentni vydaje kazde sazby na cele Kc podle EPO za rok 2025 (doc/otazky.md, otazka 9).
 def SelfEmployed.flatExpenses (s : SelfEmployed) : Rat :=
   s.originalFlatExpenses.getD <|
     min (percent flatCraftPct s.craft) flatCraftCap +
@@ -289,6 +289,8 @@ def partial8 (t : Taxpayer) : Int :=
   c.income - (c.loans.map applied).sum - (c.benefits.map applied).sum
 
 /-- § 9 odst. 3 a 4: skutecne nebo pausalni vydaje. -/
+-- MODEL: [flat-rent.precision] cisty model zachova presne procentni vydaje. Vychozi vystup je zaokrouhli
+-- na cele Kc podle prilohy c. 2 EPO za rok 2025.
 -- MODEL: [rent.marital] prijmy z najmu spolecneho jmeni zahrnuje jediny z manzelu (§ 9 odst. 2).
 def Rent.expenses (r : Rent) : Rat :=
   match r.mode with

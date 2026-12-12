@@ -8,10 +8,10 @@ import json
 from pathlib import Path
 import re
 
-from model_cli import money_json, run_model
+from model_cli import annual_options, money_json, run_model
 from report import citation
 
-KEYS = {"rok", "osoby", "deti", "uroky", "spoluprace"}
+KEYS = {"rok", "korekce", "osoby", "deti", "uroky", "spoluprace"}
 INTEREST = ("uroky", "urokyMesicu", "urokyStare", "urokyStareMesicu", "urokyDomacnostMesicu")
 EQUAL = "rovným dílem"
 
@@ -42,7 +42,7 @@ def read_household(data):
     names = [p.get("nazev", f"osoba {i + 1}") for i, p in enumerate(people)]
     if names[0] == names[1]:
         raise ValueError("osoby musí mít různé názvy")
-    return {"rok": data.get("rok", 2026), "osoby": people, "nazvy": names, "deti": children, "uroky": interest,
+    return {**annual_options(data), "osoby": people, "nazvy": names, "deti": children, "uroky": interest,
             "spoluprace": cooperation}
 
 
@@ -53,7 +53,7 @@ def row_amount(text):
 def allowed_interest(household):
     """Odpocet uroku jedineho uplatnujiciho po zakonnem omezeni. Urci ho model ze dvou pomocnych variant."""
     wage = 10 ** 8
-    with_interest, without = run_model({"rok": household["rok"], "varianty": [
+    with_interest, without = run_model({**annual_options(household), "varianty": [
         {"zamestnani": wage, "odpocty": household["uroky"]}, {"zamestnani": wage}]})["varianty"]
     label = "nezdanitelne casti § 15"
     return row_amount(with_interest["radky"][label]) - row_amount(without["radky"][label])
@@ -103,7 +103,7 @@ def assess(household):
         group = [o for o in options if o["podil"] == share]
         variants = [v for o in group for v in scenario(household, o, limit)]
         try:
-            assessed = run_model({"rok": household["rok"], "varianty": variants})["varianty"]
+            assessed = run_model({**annual_options(household), "varianty": variants})["varianty"]
         except ValueError as error:
             # Poradi varianty v davce je vnitrni udaj, zprava modelu zustava.
             reason = re.sub(r"^chyba: (\$\.varianty\[\d+\]\.)?", "", str(error))
@@ -130,7 +130,7 @@ def describe(household, option):
 
 def conditions(household, option, limit):
     """Podminky, ktere nejlepsi rozdeleni prebira ze vstupu, podle dokladu modelu."""
-    receipt = run_model({"rok": household["rok"], "varianty": scenario(household, option, limit)}, "--json")
+    receipt = run_model({**annual_options(household), "varianty": scenario(household, option, limit)}, "--json")
     found = []
     for name in sorted({name for v in receipt["varianty"] for name in v["deklarace"]}):
         users = ", ".join(v["nazev"] for v in receipt["varianty"] if name in v["deklarace"])
