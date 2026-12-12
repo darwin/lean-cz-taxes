@@ -229,6 +229,24 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(case["hranice"][0]["vysledky"][0]["rozdil"]["danPoBonusu"], -15000)
         self.assertEqual(case["zmeny"][-1]["vysledky"][0]["rozdil"]["danPoBonusu"], -7500)
 
+    def test_company_higher_rate(self):
+        for year in (2025, 2026, 2027):
+            for months in (1, 7, 12):
+                request = {"rok": year, "zisk": 3500000, "mesicu": months, "hledatMzdu": True, "krokMzdy": 50000}
+                self.input.write_text(json.dumps(request))
+                points = json.loads(invoke(DPFO, "sro", self.input).stdout)["hledani"]["body"]
+                wage, = (b["mesicniMzda"] for b in points if b["bod"] == "vyssi sazba dane")
+                if year == 2026 and months == 12:
+                    self.assertEqual(wage, 146909)
+                self.input.write_text(json.dumps({"rok": year, "varianty": [
+                    {"zamestnani": w * months} for w in (wage - 1, wage)]}))
+                people = json.loads(invoke(DPFO, "--data", self.input).stdout)["varianty"]
+                self.assertEqual([b["splneno"] for person in people for b in person["hranice"]
+                                  if b["id"] == "vyssiSazba"], [True, False])
+                self.input.write_text(json.dumps(dict(request, zisk=1000000)))
+                points = json.loads(invoke(DPFO, "sro", self.input).stdout)["hledani"]["body"]
+                self.assertNotIn("vyssi sazba dane", [b["bod"] for b in points])
+
     def test_company_wage_and_dividends(self):
         def company(**fields):
             self.input.write_text(json.dumps(fields))

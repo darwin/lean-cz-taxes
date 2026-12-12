@@ -1746,19 +1746,21 @@ def vatCommand (data : Json) : Except String String := do
 /-- Body, ve kterych se meni sklon ciste castky podle mesicni mzdy, serazene podle mzdy. -/
 def wageBreakpoints (p : Params) (profit : Int) (months : Nat) (person : Personal) (lo hi : Nat) : List (String × Nat) :=
   let taxed (w : Nat) := 0 < (CzLaw.Zdp.Dppo.payoutAt p profit months w person).personalTaxAfterBonus
-  -- Rocni dan po bonusu s mzdou neklesa, prvni mzdu s kladnou dani proto najde puleni.
-  let rec search (a b : Nat) : Nat :=
+  let higher (w : Nat) : Bool :=
+    decide (rateThreshold p < reducedBase { employment := (w * months : Nat), personal := person } p)
+  -- Rocni dan i zaokrouhleny zaklad s mzdou neklesaji. Prvni mzdu najde puleni.
+  let rec search (test : Nat → Bool) (a b : Nat) : Nat :=
     if h : a < b then
       let mid := (a + b) / 2
-      if taxed mid then search a mid else search (mid + 1) b
+      if test mid then search test a mid else search test (mid + 1) b
     else a
     termination_by b - a
     decreasing_by all_goals omega
-  let higherRate := (rateThreshold p).toNat / months + 1
   let maximum := ((CzLaw.SocialniPojistne.Osvc.maximumBase p).toNat + months - 1) / months
   let points := [("minimalni mzda", lo)]
-    ++ (if taxed hi && !taxed lo then [("dan prevysi slevy a zvyhodneni", search lo hi)] else [])
-    ++ [("vyssi sazba dane", higherRate), ("maximalni vymerovaci zaklad", maximum), ("nejvyssi mzda z rozpoctu", hi)]
+    ++ (if taxed hi && !taxed lo then [("dan prevysi slevy a zvyhodneni", search taxed lo hi)] else [])
+    ++ (if higher hi then [("vyssi sazba dane", search higher lo hi)] else [])
+    ++ [("maximalni vymerovaci zaklad", maximum), ("nejvyssi mzda z rozpoctu", hi)]
   (points.filter fun (_, w) => lo ≤ w && w ≤ hi).mergeSort fun a b => a.2 ≤ b.2
 
 /-- Srovnani ze stejneho rozpoctu jednoho spolecnika bez dalsich prijmu. -/

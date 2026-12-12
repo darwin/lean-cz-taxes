@@ -17,7 +17,6 @@ V oddílu **Připraveno** jsou úkoly seřazené od nejvyšší priority. U kaž
 1. [Podíl v obchodní korporaci ve stropu osvobození 40 mil. Kč](backlog/backlog_podil_ve_stropu_osvobozeni.md)
 1. [Mzda bez prohlášení pod rozhodnou částkou](backlog/backlog_mala_mzda_bez_prohlaseni.md)
 1. [Zálohy podle § 38a z daně po zápočtu zahraniční daně](backlog/backlog_zalohy_po_zapoctu.md)
-1. [První mzda zasažená vyšší sazbou v přehledu s.r.o.](backlog/backlog_bod_vyssi_sazby_u_mzdy.md)
 
 ## Sledovat
 
