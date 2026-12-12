@@ -123,7 +123,7 @@ pokud jeho limit poplatnik splnuje. Jinak se posoudi zvolene pasmo. -/
 -- pism. a, c a d). Neni platcem DPH ani spolecnikem (§ 7a odst. 1 pism. c a d) a nevylucuje dvoji
 -- zdaneni (§ 7a odst. 5).
 -- MODEL: [flat.notice] vstupem je pasmo z vcasne podaneho oznameni (§ 38ldb odst. 1 az 3). Bez takoveho
--- oznameni lze pouzit jen zvolene pasmo. Lhutu model sam nepocita.
+-- oznameni lze pouzit jen zvolene pasmo. Lhutu uvadi kalendar, skutecne podani neoveruje.
 def flatTaxBand (t : Taxpayer) (chosen : Band) (notified : Option Band := none) : Option Band :=
   if onlyMinorOtherIncome t then incomeBand t chosen notified else none
 

@@ -1717,6 +1717,10 @@ def deadlinesCommand (data : Json) : Except String String := do
       ``CzLaw.Zdp.PausalniRezim.notificationDeadline "§ 38lc odst. 1 a § 38lda odst. 1"),
     ("oznameniPausalnihoRezimuDalsiRok", deadlineJson (CzLaw.Zdp.PausalniRezim.notificationDeadline (y + 1))
       ``CzLaw.Zdp.PausalniRezim.notificationDeadline "§ 38lc odst. 1 a § 38lda odst. 1"),
+    ("oznameniJineVyse", deadlineJson (CzLaw.Zdp.PausalniRezim.otherAmountDeadline y)
+      ``CzLaw.Zdp.PausalniRezim.otherAmountDeadline "§ 38ldb odst. 1"),
+    ("vyporadaniPausalniDane", deadlineJson (CzLaw.Zdp.PausalniRezim.settlementDeadline y)
+      ``CzLaw.Zdp.PausalniRezim.settlementDeadline "§ 38lh odst. 1, § 38li a § 38lj odst. 1"),
     ("pausalniZalohy", monthly ``CzLaw.Zdp.PausalniRezim.advanceDueDay "§ 38lk odst. 5"
       (CzLaw.Zdp.PausalniRezim.advanceDueDay y)),
     ("duchodoveZalohy", monthly ``CzLaw.SocialniPojistne.Osvc.advanceDueDay "§ 14a odst. 1 zákona č. 589/1992 Sb."

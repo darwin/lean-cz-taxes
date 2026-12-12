@@ -774,6 +774,29 @@ class CommandLineTests(unittest.TestCase):
             self.input.write_text(json.dumps({"roky": entries}), encoding="utf-8")
             self.assert_error(invoke(sys.executable, ROOT / "tools" / "years.py", self.input), 1, message)
 
+    def test_payment_calendar_different_band(self):
+        for chosen, notified, income in ((1, 2, 1500001), (2, 1, 900000), (2, 1, 1500001), (1, 2, 2000001)):
+            case = {"osvc": {"zivnost": income}, "pausalniRezim": {"pasmo": chosen, "oznamenePasmo": notified}}
+            self.input.write_text(json.dumps({"rok": 2026, "varianty": [case]}))
+            plan = json.loads(self.tool("payment_calendar.py", self.input, "--json", "--lhuta", "6"))
+            events = plan["udalosti"]
+            self.assertEqual(len([e for e in events if e["udalost"].startswith("paušální záloha")]), 12)
+            special = [e for e in events if "zaRok" in e]
+            if income > 2000000 or chosen == 2 and income > 1500000:
+                self.assertEqual(special, [])
+                self.assertEqual(any(e["udalost"] == "daňové přiznání" for e in events), income > 2000000)
+                continue
+            notice, settlement = special
+            self.assertEqual((notice["den"], notice["zaRok"]), ("2027-01-11", 2026))
+            self.assertIn("§ 38ldb", notice["ustanoveni"])
+            self.assertEqual((settlement["den"], settlement["zaRok"], settlement["castka"]), ("2027-04-01", 2026, None))
+            self.assertEqual((settlement["zvolenePasmo"], settlement["vyslednePasmo"]), (chosen, notified))
+            self.assertIn("Přesná částka není známa", settlement["poznamka"])
+            self.assertIn("splatnost doplatku" if chosen == 1 else "vyměření po snížení", settlement["udalost"])
+            text = self.tool("payment_calendar.py", self.input)
+            self.assertIn("oznámení o jiné výši paušální daně za rok 2026", text)
+            self.assertIn("pro rok 2027", text)
+
     def test_payment_calendar_tax_period(self):
         def schedule(year, business, term, following=None):
             self.input.write_text(json.dumps({"rok": year, "varianty": [business]}))

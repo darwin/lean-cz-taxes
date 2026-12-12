@@ -52,6 +52,20 @@ def calendar(year, variant, assessed, filing_months, filed, next_filing=None):
             events += [event(d, f"paušální záloha za {d['mesic']}. měsíc", TAX, monthly) for d in dates["pausalniZalohy"]]
         else:
             notes.append("Paušální zálohy nejsou rozepsány, režim netrval celý rok.")
+        chosen = whole(rows["pausalni: zvolene pasmo § 2a/1"])
+        final = whole(rows.get("pausalni: pasmo pausalni dane § 7a/6"))
+        if flat_tax and final != chosen:
+            change = f"za rok {year} ({chosen}. → {final}. pásmo)"
+            notice = event(dates["oznameniJineVyse"], f"oznámení o jiné výši paušální daně {change}", TAX)
+            kind = "splatnost doplatku paušální daně a pojistných" if final > chosen else "vyměření po snížení pásma"
+            note = ("Přesná částka není známa. Rozdíl ročního výpočtu a záloh závisí na zaokrouhlení. "
+                    "Ověřte předpis a skutečné platby u správce daně.")
+            if final < chosen:
+                note += " Den vyměření neurčuje den vrácení případného přeplatku."
+            settlement = event(dates["vyporadaniPausalniDane"], f"{kind} {change}", TAX, note=note)
+            for item in (notice, settlement):
+                item.update(zaRok=year, zvolenePasmo=chosen, vyslednePasmo=final)
+                events.append(item)
     for key, recipient, label in (("duchodoveZalohy", PENSION, "záloha na důchodové pojistné"),
                                   ("zdravotniZalohy", HEALTH, "záloha na zdravotní pojistné")):
         schedule = payments.get(key)

@@ -70,6 +70,15 @@ theorem notification_deadline_examples :
      DanovyRad.Deadlines.ymd (advanceDueDay 2027 6).last) = ((2027, 1, 11), (2026, 1, 12), (2027, 6, 21)) := by
   decide +kernel
 
-attribute [law_rule] advanceDueDay notificationDeadline
+/-- § 38ldb odst. 1: oznameni za uplynuly rok do desateho dne nasledujiciho obdobi. -/
+def otherAmountDeadline (year : Int) : DanovyRad.Deadlines.Deadline :=
+  notificationDeadline (year + 1)
+
+/-- § 38lh odst. 1, § 38li a § 38lj odst. 1: vymereni a splatnost dane a obou pojistnych. -/
+-- MODEL: [calendar.flat-settlement] bez skutecneho priznani pocitame zakladni trimesicni lhutu podle § 136 odst. 1 DR.
+def settlementDeadline (year : Int) : DanovyRad.Deadlines.Deadline :=
+  DanovyRad.Deadlines.taxDueDay year 3
+
+attribute [law_rule] advanceDueDay notificationDeadline otherAmountDeadline settlementDeadline
 
 end CzLaw.Zdp.PausalniRezim
