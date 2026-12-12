@@ -93,7 +93,7 @@ def check_link(path, link):
 def example_command(line):
     """Nikdy nespousti uzivatelsky shell. Povoleny je jen vycet mistnich prikazu nad priklady."""
     if re.fullmatch(r"\./cz-tax (check|compile|show|diff|run|years|report) "
-                    r"(examples/scenare/[\w-]+|doc/(halere|vystup))\.md( --ucel (dan|odvody|tok|doplatek))?( --strict)?( --json)?", line):
+                    r"(examples/scenare/[\w-]+|doc/(halere|vystup))\.md( --ucel (dan|dan-celkem|odvody|tok|doplatek|duchodove|zdravotni))?( --strict)?( --json)?", line):
         return [ROOT / "cz-tax", *line.split()[1:]]
     if re.fullmatch(r"python3 -B tools/(sensitivity|goal_seek|income_profile)\.py "
                     r"examples/scenare/[\w-]+\.md(?: --[a-z-]+ [\w.]+)*", line):

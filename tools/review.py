@@ -1,6 +1,9 @@
 """Rozsah odpovedi podle vysledku modelu. Nerozhoduje o naroku ani nedoplnuje chybejici castky."""
 
-PURPOSES = {"dan": ("danPoBonusu", "daň po bonusu"), "odvody": ("odvody", "odvody"),
+PURPOSES = {"dan-celkem": ("danCelkem", "daň včetně částek mimo přiznání"),
+            "zdravotni": ("zdravotni", "zdravotní pojistné OSVČ"),
+            "duchodove": ("duchodove", "důchodové pojistné OSVČ"),
+            "dan": ("danPoBonusu", "daň po bonusu"), "odvody": ("odvody", "odvody"),
             "tok": ("tokPoOdvodech", "čistý tok"), "doplatek": ("doplatekDane", "doplatek daně")}
 
 
@@ -19,7 +22,11 @@ def evaluate(records, purpose):
     items, notices = [], []
     for index, (year, section, source, result, joint, estimate) in enumerate(records):
         amounts = result["castky"]
-        value = result["platby"][key] if purpose == "doplatek" else amounts[key]
+        outside = (amounts["danDppMimoPriznani"] or 0) + (amounts["danMzdyMimoPriznani"] or 0)
+        if purpose == "dan-celkem":
+            value = amounts["danPoBonusu"] + outside
+        else:
+            value = result["platby"][key] if purpose == "doplatek" else amounts[key]
         item = {"rok": year, "nazev": result["nazev"], "oddil": section, "hodnota": value,
                 "uplne": True, "srovnatelne": True}
         items.append(item)
@@ -32,16 +39,21 @@ def evaluate(records, purpose):
             if kind != "predpoklad":
                 item["srovnatelne"] = False
 
+        if purpose == "dan" and outside:
+            note("dan.mimo", "danPoBonusu",
+                 f"Mimo roční přiznání zbývá daň {outside} Kč. Pro celkovou daň použijte --ucel dan-celkem.",
+                 "predpoklad")
+        # Pausalni dan obsahuje obe pojistna i bez objektu pojistne. Nula je vysledek.
+        business = joint or "osvc" in source or "pausalniRezim" in source
+        both = purpose in ("odvody", "tok") and business
+        if (both or purpose == "zdravotni") and amounts["zdravotni"] is None:
+            note("osvc.zdravotni", "pojistne.zdravotniMinimumMesicu",
+                 "Chybí zdravotní pojistné OSVČ. Doplňte počet měsíců minima, i když je nulový.")
+        if (both or purpose == "duchodove") and amounts["duchodove"] is None:
+            note("osvc.duchodove", "pojistne",
+                 "Chybí důchodové pojistné OSVČ. Ověřte druh činnosti a doplňte "
+                 "duchodoveHlavniMesicu nebo duchodoveVedlejsiMesicu.")
         if purpose in ("odvody", "tok"):
-            # Pausalni dan obsahuje obe pojistna i bez objektu pojistne. Nula je vysledek.
-            if joint or "osvc" in source or "pausalniRezim" in source:
-                if amounts["zdravotni"] is None:
-                    note("osvc.zdravotni", "pojistne.zdravotniMinimumMesicu",
-                         "Chybí zdravotní pojistné OSVČ. Doplňte počet měsíců minima, i když je nulový.")
-                if amounts["duchodove"] is None:
-                    note("osvc.duchodove", "pojistne",
-                         "Chybí důchodové pojistné OSVČ. Ověřte druh činnosti a doplňte "
-                         "duchodoveHlavniMesicu nebo duchodoveVedlejsiMesicu.")
             if source.get("zamestnani") and amounts["socialniZamestnance"] is None:
                 note("mzda.pojistne", "zamestnani",
                      "Roční mzda nezahrnuje výpočet pojistného zaměstnance. Pro něj zadejte mzdyPoMesicich místo roční mzdy.")
@@ -110,3 +122,14 @@ def with_warnings(text, review):
 def require(review):
     if not review["srovnatelne"]:
         raise ValueError("\n".join(warnings(review, blocking_only=True)))
+
+
+def present(text, control):
+    """I v textu uvedeme vybranou castku, ktera nemusi mit v zakladni tabulce vlastni radek."""
+    if control["ucel"] in ("dan-celkem", "doplatek", "duchodove", "zdravotni"):
+        label = PURPOSES[control["ucel"]][1]
+        for item in control["polozky"]:
+            if item["hodnota"] is not None:
+                value = format(item["hodnota"], ",d").replace(",", " ")
+                text += f"\n{item['rok']} / {item['nazev']} – {label} {value} Kč"
+    return with_warnings(text, control)

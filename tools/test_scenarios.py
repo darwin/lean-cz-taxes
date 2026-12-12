@@ -132,6 +132,20 @@ class ScenarioTests(unittest.TestCase):
         scope = json.loads(self.cli("check", path, "--ucel", "dan", "--strict", "--json"))["kontrola"]
         self.assertEqual({n["id"] for n in scope["upozorneni"]}, {"rok.odhad", "korekce.neoverena"})
 
+    def test_outside_tax_and_selected_premium(self):
+        path = self.write('rok 2026\nvarianta "Mimo"\n'
+                          'dpp = [{"platce":1,"mesic":1,"odmeny":[10000],"prohlaseni":false}]\n'
+                          'varianta "Uvnitř" z "Mimo"\nzahrnoutSrazkuDpp = true')
+        self.assertIn("dan.mimo", self.cli("check", path, "--ucel", "dan"))
+        self.assertIn("-1 500 Kč", self.cli("diff", path, "--ucel", "dan-celkem", "--strict"))
+        self.assertIn("daň včetně částek mimo přiznání 1 500 Kč", self.cli("run", path, "--ucel", "dan-celkem"))
+        path = self.write('rok 2025\nvarianta "Nad"\nosvc.zivnost = 279339\n'
+                          'pojistne.duchodoveVedlejsiMesicu = 12\nvarianta "Pod" z "Nad"\nosvc.zivnost = 279338')
+        self.assertIn("zdravotní", self.cli("check", path, "--ucel", "zdravotni", "--strict", error=True))
+        pair, = json.loads(self.cli("diff", path, "--ucel", "duchodove", "--strict", "--json"))
+        self.assertEqual(pair["rozdily"][0]["ucast"], {"pred": "ano", "po": "ne"})
+        self.assertEqual(pair["rozdily"][0]["duchodove"], -17948)
+
     def test_snapshot_replay_without_sources(self):
         main = self.write('rok 2026\npouzij "zdroje/cena.md"\nvarianta "Prodej"\nzamestnani = 600000')
         child = self.write('ostatni.cpPrijmy = 100 000,01 Kč\nostatni.cpNaklady = 50000', "zdroje/cena.md")
@@ -264,6 +278,9 @@ class ScenarioTests(unittest.TestCase):
         self.assertEqual([y["castky"]["danPoBonusu"] for y in result["roky"]], [59160, 59160, 69660])
         self.assertEqual([(t["puvod"], t["hodnota"]) for y in result["roky"] for t in y["prenosy"]],
                          [(2025, 80000), (2025, 30000)])
+        self.assertEqual([r["ztraty"] for r in result["roky"]],
+                         [[], [{"rok": 2025, "uplatneno": 50000, "proDalsiRok": 30000}],
+                          [{"rok": 2025, "uplatneno": 30000, "proDalsiRok": 0}]])
         self.assertTrue(result["roky"][1]["poznamky"])
         self.assertIsNone(result["soucet"]["tokPoOdvodech"])
         for entry in result["roky"]:

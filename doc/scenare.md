@@ -157,6 +157,8 @@ Pro kontrolu zvolte účel. Stejnou volbu použijte i při porovnání a sestave
 | Volba | Co porovnáváme | Častý důvod omezení |
 | --- | --- | --- |
 | `--ucel dan` | Roční daň po bonusu | Jedna ze spolupracujících osob sama nereprezentuje celou domácnost. Daň mimo roční přiznání sledujte zvlášť. |
+| `--ucel dan-celkem` | Daň po bonusu včetně daně z DPP a mezd mimo přiznání | Samotná roční daň může být nulová i při srážce z dohody. |
+| `--ucel duchodove` nebo `--ucel zdravotni` | Vybrané pojistné OSVČ | Potřebujete měsíce pro vybrané pojistné. Změnu účasti na důchodovém pojištění uvede i `diff`. |
 | `--ucel doplatek` | Doplatek nebo přeplatek DPFO | Chybějí skutečné zálohy nebo se daň vypořádá v paušálním režimu. Pojistné má vlastní vypořádání. |
 | `--ucel odvody` | Daň a pojistná | U OSVČ chybí počet měsíců, u zaměstnance máte jen roční mzdu nebo model nepočítá pojistné z DPP s účastí. |
 | `--ucel tok` | Čistý tok po ročních odvodech | Navíc potřebujete `tok.prijato` i `tok.zaplaceno`. |
@@ -176,8 +178,8 @@ skupiny ho může zcela vynechat. V úspěšném paušálním režimu už obě p
   výsledek pro daný účel chybí nebo je nesrovnatelný. Předpoklady odhadu a neověřené korekce vypíše
   i při úspěchu. Otazník `?` vždy zastaví výpočet.
 - `diff` uvede změny polí. U nesrovnatelné dvojice nechá `rozdily` prázdné. `report` vyčlení dotčené
-  varianty mimo pořadí. Pro `dan` a `doplatek` se porovnává jen zvolená veličina.
-- `run` a `years` ponechají i dílčí částky, součty a původní řádky modelu. Bez `--strict`
+  varianty mimo pořadí. Při otázce na daň, doplatek nebo jedno pojistné se porovnává jen zvolená veličina.
+- `run` a `years` ponechají i dílčí částky a součty modelu. Bez `--strict`
   je před interpretací zkontrolujte. U `show` a `compile` můžete přísnou kontrolou podmínit výstup,
   formát překladu se nemění.
 - V JSON pro `check`, `run` a `years` čtěte `kontrola.ucel`, `uplne`, `srovnatelne`, `polozky` a `upozorneni`.

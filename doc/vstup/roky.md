@@ -45,7 +45,9 @@ Hodnotu zadanou ve vstupu roku nástroj nepřepíše a uvede to. U zaměstnání
 daň nepřenese, protože nezná sražené zálohy. Výstup obsahuje tabulku po letech se součtem za období, u každé
 přenesené hodnoty rok původu a zdrojový řádek a v `--json` také úplný vstup každého roku.
 
-Ten lze spočítat samostatně a výsledek se shodne. Při mzdě 600 000 Kč a ztrátě ze samostatné činnosti 80 000
+Z každého ročního vstupu lze zopakovat samostatný výpočet. Pro dřívější ztráty čtěte v `roky[].ztraty`
+rok vzniku, skutečné `uplatneno` a zůstatek `proDalsiRok`. Vstupní `uplatnit` je požadovaná částka.
+V [příkladu s vedlejší činností](../../examples/scenare/roky.md) se liší od skutečného odpočtu. Při mzdě 600 000 Kč a ztrátě ze samostatné činnosti 80 000
 Kč v roce 2025 se v roce 2026 se základem § 7 ve výši 50 000 Kč uplatní 50 000 Kč a 30 000 Kč zbude.
 
 ### Přesun mezi roky

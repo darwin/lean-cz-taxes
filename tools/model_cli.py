@@ -3,10 +3,23 @@
 from decimal import Decimal
 import json
 from pathlib import Path
+import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 DPFO = ROOT / ".lake/build/bin/dpfo"
+
+
+def cell_value(value):
+    if value == "-":
+        return None
+    if re.fullmatch(r"-?\d[\d ]*", value):
+        return int(value.replace(" ", ""))
+    if re.fullmatch(r"-?\d[\d ]*[,/]\d[\d ]*", value):
+        from fractions import Fraction
+        n = Fraction(value.replace(" ", "").replace(",", "."))
+        return {"citatel": n.numerator, "jmenovatel": n.denominator}
+    return value
 
 
 def money_json(value):

@@ -91,9 +91,14 @@ def diff(document, computed, control, as_json):
         changes = []
         if comparable:
             i, person = people[0]
-            if purpose in ("dan", "doplatek"):
+            if purpose not in ("tok", "odvody"):
                 value = control["polozky"][i]["hodnota"] - control["polozky"][base[0][0]]["hodnota"]
                 delta = {field: value}
+                if purpose == "duchodove":
+                    row = "duchodove: ucast na pojisteni § 10"
+                    before_status, after_status = (v["radky"].get(row) for v in (base[0][1], person))
+                    if before_status != after_status:
+                        delta["ucast"] = {"pred": before_status, "po": after_status}
             else:
                 delta = person["rozdilProtiZakladu"]
             changes.append({"nazev": person["nazev"], **delta})
@@ -112,8 +117,10 @@ def diff(document, computed, control, as_json):
                          else f"  Nelze porovnat ({label}).")
             continue
         delta = c["rozdily"][0]
-        if purpose in ("dan", "doplatek"):
+        if purpose not in ("tok", "odvody"):
             lines.append(f"  {label}, rozdíl {report.money(delta[field])}")
+            if "ucast" in delta:
+                lines.append(f"  účast na pojištění {delta['ucast']['pred'] or '—'} → {delta['ucast']['po'] or '—'}")
         else:
             cash = delta["tokPoOdvodech"]
             detail = "čistý tok nelze porovnat" if cash is None else f"rozdíl čistého toku {report.money(cash)}"
@@ -156,13 +163,13 @@ def execute(args, document):
     if args.command == "run":
         if args.json:
             return money_json(dict(run_model(data, "--json", parse_float=Decimal), kontrola=control))
-        return review.with_warnings(model_output(data).rstrip("\n"), control)
+        return review.present(model_output(data).rstrip("\n"), control)
     if args.command == "report":
         receipt, _, parts = report.build_data(data, args.ucel, computed=result)
         return (report.html if args.html else report.markdown)(receipt["rok"], parts).rstrip("\n")
     if args.command == "years":
         result["kontrola"] = control
-        return money_json(result) if args.json else review.with_warnings(years.text(result), control)
+        return money_json(result) if args.json else review.present(years.text(result), control)
     if args.command == "diff":
         output = diff(document, result, control, args.json)
         return output if args.json else review.with_warnings(output, control)

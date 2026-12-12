@@ -5,7 +5,7 @@ from pathlib import Path
 
 import review
 from cli_help import CliParser
-from model_cli import annual_options, form_notes, money_json, read_input, run_model, single_person_batch
+from model_cli import annual_options, cell_value, form_notes, money_json, read_input, run_model, single_person_batch
 
 YEAR_KEYS = {"rok", "varianta", "zmeny", "mesicPrehledu", "odhad", "lhutaPriznani"}
 AMOUNTS = {
@@ -91,6 +91,19 @@ def assess(entry, variant):
     return dict(data["varianty"][0], odhad=data.get("odhad"))
 
 
+def prior_losses(rows):
+    """Skutecne vyuziti i zustatek cteme z vysledku, nikoli z pozadavku uplatnit."""
+    for label, value in rows.items():
+        if label.startswith("ztrata ") and label.endswith(": pro dalsi rok"):
+            year = int(label.split()[1].rstrip(":"))
+            yield year, label, value, rows[f"ztrata {year}: uplatneno"]
+
+
+def losses(rows):
+    return [{"rok": year, "uplatneno": cell_value(used), "proDalsiRok": cell_value(remaining)}
+            for year, _, remaining, used in prior_losses(rows)]
+
+
 def carry(previous, variant, year, month, pending, term):
     """Doplni do varianty hodnoty z predchoziho roku. Vraci seznam prenosu a poznamky, co prenest neslo."""
     carried, notes = [], []
@@ -107,10 +120,7 @@ def carry(previous, variant, year, month, pending, term):
         return value
 
     # § 34 odst. 1: zustatky drivejsich ztrat a letosni ztrata, v poradi od nejstarsi.
-    losses = []
-    for label, cell in rows.items():
-        if label.startswith("ztrata ") and label.endswith(": pro dalsi rok") and amount(cell):
-            losses.append((int(label.split()[1].rstrip(":")), amount(cell), label))
+    losses = [(year, amount(value), label) for year, label, value, _ in prior_losses(rows) if amount(value)]
     if amount(rows.get("nevyuzita letosni ztrata")):
         losses.append((source, amount(rows["nevyuzita letosni ztrata"]), "nevyuzita letosni ztrata"))
     if losses and "drivejsiZtraty" in variant:
@@ -200,6 +210,7 @@ def compute(years):
 
 def summary(results):
     years = [{"rok": r["rok"], "lhutaPriznani": r["lhutaPriznani"], "castky": {k: r["vysledek"]["castky"].get(k) for k in AMOUNTS},
+              "ztraty": losses(r["vysledek"]["radky"]),
               "korekce": r["vysledek"]["korekce"], "omezeniKorekci": r["vysledek"]["omezeniKorekci"],
               "prenosy": r["prenosy"], "poznamky": r["poznamky"], "vstup": r["vstup"],
               **({"odhad": r["vysledek"]["odhad"]} if r["vysledek"].get("odhad") else {})} for r in results]
@@ -235,6 +246,8 @@ def shift(years, field, value, origin):
 
 
 def cell(value):
+    if isinstance(value, dict):
+        return f"{value['citatel']}/{value['jmenovatel']}"
     return "-" if value is None else f"{value:,}".replace(",", " ")
 
 
@@ -250,13 +263,15 @@ def text(result, moved=None):
                                 + [cell(result["soucet"][key]).rjust(12)]))
     lines.append("Lhůty přiznání v měsících – " + ", ".join(f"{y['rok']} ({y['lhutaPriznani']})" for y in years))
     for y in years:
-        if y["prenosy"] or y["poznamky"] or y.get("odhad") or y["korekce"] or y["omezeniKorekci"]:
+        if y["ztraty"] or y["prenosy"] or y["poznamky"] or y.get("odhad") or y["korekce"] or y["omezeniKorekci"]:
             lines += ["", f"Rok {y['rok']}"]
         if y.get("odhad"):
             e = y["odhad"]
             lines.append(f"- odhad podle pravidel období {e['pravidlaRoku']}: průměrná mzda {cell(e['prumernaMzda'])} Kč, "
                          f"minimální mzda {cell(e['minimalniMzda'])} Kč (předpoklad)")
         lines += [f"- {c['pole']} = {cell(c['hodnota'])} Kč, původ rok {c['puvod']} ({c['zdroj']})" for c in y["prenosy"]]
+        lines += [f"- Ztráta {loss['rok']}, uplatněno {cell(loss['uplatneno'])} Kč, "
+                  f"do dalšího roku {cell(loss['proDalsiRok'])} Kč" for loss in y["ztraty"]]
         lines += [f"- {note}" for note in form_notes(y)]
         lines += [f"- {note}" for note in y["poznamky"]]
     if moved:
@@ -291,7 +306,7 @@ def main():
     if args.json:
         print(money_json(dict(result, presun=moved) if moved else result))
     else:
-        print(review.with_warnings(text(result, moved), control))
+        print(review.present(text(result, moved), control))
 
 
 if __name__ == "__main__":

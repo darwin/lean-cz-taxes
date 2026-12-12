@@ -32,6 +32,8 @@ def sections(receipt, limits):
     control = receipt["kontrola"]
     purpose = control["ucel"]
     title = {"tok": "Pořadí podle čistého toku", "odvody": "Pořadí podle odvodů",
+             "dan-celkem": "Pořadí podle celkové daně", "duchodove": "Pořadí podle důchodového pojistného OSVČ",
+             "zdravotni": "Pořadí podle zdravotního pojistného OSVČ",
              "dan": "Pořadí podle roční daně po bonusu", "doplatek": "Vypořádání daně podle výše doplatku"}[purpose]
     label = review.PURPOSES[purpose][1]
     result = []

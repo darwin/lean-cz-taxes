@@ -9,6 +9,7 @@ import re
 import sys
 
 from check_quotes import normalized, provision
+from model_cli import cell_value
 from source_batch import manifest, period_versions, version_key
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -184,18 +185,6 @@ def witnesses(quotes, batch, year):
                          for part in path.split("/") if part.startswith(("par_", "odst_", "pism_", "bod_", "cl_")))
         yield q["ids"], {"druh": q["kind"], "ustanoveni": label or path, "zneni": source,
                          "eli": sources[source] + "/" + path, "text": q["text"]}
-
-
-def cell_value(value):
-    if value == "-":
-        return None
-    if re.fullmatch(r"-?\d[\d ]*", value):
-        return int(value.replace(" ", ""))
-    if re.fullmatch(r"-?\d[\d ]*[,/]\d[\d ]*", value):
-        from fractions import Fraction
-        n = Fraction(value.replace(" ", "").replace(",", "."))
-        return {"citatel": n.numerator, "jmenovatel": n.denominator}
-    return value
 
 
 # Vyhlasene parametry roku, ktere predpoklad nahrazuje.
