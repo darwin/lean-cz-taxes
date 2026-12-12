@@ -85,7 +85,7 @@ class Document:
     skipped: list = field(default_factory=list)
 
     def sites(self, part):
-        return {**self.options.positions(), **part.options.positions(), **part.sources}
+        return {**self.options.sources({}), **part.options.sources({}), **part.sources}
 
     def notes(self):
         """Podklady k vysledkum v poradi variant nebo let, mimo cisty vstup modelu."""

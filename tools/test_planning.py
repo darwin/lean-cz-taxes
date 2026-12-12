@@ -183,12 +183,19 @@ varianta "Bez daru" z "Čekám"
         self.assertIn("Otisk", self.cli("check", path, error=True))
 
     def test_estimate_and_corrections(self):
-        self.write('rok 2028\nkorekce = "zadne"\nodhad.rustPrumerneMzdy = 3\nodhad.rustMinimalniMzdy = 4\n'
-                   'varianta "B"\nzamestnani = 600000', "b.md")
+        annual = self.write('rok 2028\nkorekce = "zadne"\n'
+                            'odhad = ~{"rustPrumerneMzdy":3,"rustMinimalniMzdy":4} zdroj "Prognóza"\n'
+                            'varianta "B"\nzamestnani = 600000', "b.md")
         code = 'roky\nrok 2027\nzamestnani = 600000\nrok 2028\nprevezmi "b.md" variantu "B"'
         self.assertIn("korekcí", self.cli("years", self.write(code), error=True))
-        path = self.write(code.replace("roky\n", 'roky\nkorekce = "zadne"\n'))
-        self.assertEqual(self.result("years", path)["roky"][1]["odhad"]["pravidlaRoku"], 2027)
+        code = code.replace("roky\n", 'roky\nkorekce = "zadne"\n')
+        self.cli("snapshot", annual, "--out", self.root / "b.json")
+        for source in ("b.md", "b.json"):
+            path = self.write(code.replace("b.md", source))
+            self.assertEqual(self.result("years", path)["roky"][1]["odhad"]["pravidlaRoku"], 2027)
+            notes = self.result("pending", path)["oddily"][1]["odhady"]
+            self.assertEqual({n["pole"] for n in notes}, {"odhad.rustPrumerneMzdy", "odhad.rustMinimalniMzdy"})
+            self.assertEqual({(n["soubor"], n["zdroj"]) for n in notes}, {(source, "Prognóza")})
 
     def test_scope_and_conflicts(self):
         self.write('rok 2025\nvarianta "A"\nzamestnani = 600000', "a.md")
