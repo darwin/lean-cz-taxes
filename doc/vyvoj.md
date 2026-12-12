@@ -2,69 +2,147 @@
 
 Pro toho, kdo chce model číst, rozšiřovat nebo znovu sestavit jeho zdrojové texty. Závazné konvence citací, kódu a commitů drží [AGENTS.md](../AGENTS.md).
 
+[Architektura](#od-scénáře-k-dokladu) · [Kde začít](#struktura) ·
+[Nové pravidlo](#jak-přidat-pravidlo) · [Další období](#jak-přidat-zdaňovací-období) ·
+[Nový předpis](#jak-přidat-další-předpis) · [e-Sbírka](#zdroj-dat)
+
+## Od scénáře k dokladu
+
+```mermaid
+flowchart TD
+    md["Markdown a vložené podklady"] --> compile["cz-tax"]
+    compile --> json["Vstupní JSON"]
+    json -->|roční varianty| cli["dpfo · Main.lean"]
+    json -->|řada let| years["years.py"]
+    years -->|po jednom roce| cli
+    cli --> engine["Roční výpočet v CzLaw"]
+    cli -->|režim formulare| fixes["CzFixes"]
+    fixes -->|korekce výdajů a koeficientu| engine
+    engine --> rows["Částky, řádky a provedené změny"]
+    rows -->|výsledek roku| years
+    rows --> table["Tabulka nebo výstup --data"]
+    rows --> receipt["receipt.py"]
+    quotes["Citace a výklady modelu"] --> receipt
+    receipt --> proof["Doklad --json"]
+    proof --> report["report.py"]
+    rows --> cases["Porovnání s vnějšími případy"]
+    records["Formuláře a příklady"] --> cases
+    quotes --> check["Kontrola citací"]
+    law["Znění z e-Sbírky"] --> check
+```
+
+Šipky ukazují tok dat. Knihovny mají jediný povolený směr závislosti.
+[`CzFixes`](../CzFixes/README.md) smí importovat [`CzLaw`](../CzLaw/README.md).
+Roční výpočet obě knihovny skládá v `Main.lean`. Korekce mohou změnit už základ,
+ze kterého se vypočítá pojistné. [Příklad s důkazem](halere.md)
+
+`cz-tax compile` ověřuje i vstup v modelu, ale vrací JSON se zachovanými odkazy na základy.
+U řady let předá `years.py` každému ročnímu výpočtu i použitelné výsledky předchozích let.
+Pro dohledání původu hodnoty použijte `show`, pro vysvětlení výsledku [roční doklad](vystup.md#doklad-v-json).
+
 ## Struktura
 
-| cesta | obsah |
+| Co chcete změnit | Kde začít |
 | --- | --- |
-| [`CzLaw/`](../CzLaw/README.md) | právní model v Leanu, ukázka výpočtu s citacemi a důkazem, přehled témat |
-| `CzLaw/Basic.lean` | přesné racionální částky v Kč a společné zaokrouhlení |
-| `CzLaw/Quote.lean` | struktura a druh citace, export číselných hodnot ke kontrole (společné) |
-| `CzLaw/DanovyRad/Rounding/` | pravidla a citace, zákon č. 280/2009 Sb.: zaokrouhlení daně (§ 146) |
-| `CzLaw/Zdp/Dpfo/Params.lean` | období (`Period`), parametry roku (`Params`) vyhlášené nebo zadané předpokladem a částky ze zákona |
-| `CzLaw/Zdp/Dpfo/Estimate.lean` | rok bez vyhlášených parametrů: předpoklad mezd odvozený z růstu, bez `law_rule` |
-| `CzLaw/Zdp/Dpfo/Model.lean` | DPFO: výpočet (`compute`), peníze po dani (`cash`) a po pojistném (`cashAfterPremiums`) |
-| `CzLaw/Zdp/Dpfo/Theorems.lean` | obecné vlastnosti výpočtu a konkrétní první kladná daň zaměstnance |
-| `CzLaw/Zdp/Dpfo/Cliffs.lean` | skoky, pásmo do bodu zvratu a početní regrese |
-| `CzLaw/Zdp/Dpfo/Quotes.lean` | DPFO: doslovné citace ustanovení |
-| `CzLaw/ZdravotniPojistne/Osvc/Model.lean` | zdravotní pojistné OSVČ, zákon č. 592/1992 Sb.: vyměřovací základ, minimum a roční pojistné (§ 2 a § 3a), v paušálním režimu základ pásma a záloha (§ 3a odst. 5 až 7 a § 8a) |
-| `CzLaw/ZdravotniPojistne/Osvc/Advances.lean` | měsíční zálohy běžné OSVČ a vypořádání zaplaceného pojistného |
-| `CzLaw/ZdravotniPojistne/Osvc/Theorems.lean` | vlastnosti pojistného, hranice minima a částky roku 2026 |
-| `CzLaw/ZdravotniPojistne/Osvc/Quotes.lean` | zdravotní pojistné OSVČ: doslovné citace ustanovení |
-| `CzLaw/ZdravotniPojistne/Obzp/` | měsíční pojistné osoby bez zdanitelných příjmů podle § 3b |
-| `CzLaw/SocialniPojistne/Osvc/Model.lean` | důchodové pojistné OSVČ, zákony č. 589/1992 Sb. a č. 155/1995 Sb.: účast na pojištění, rozhodná částka, vyměřovací základ, roční pojistné, minimální zálohy a roční vypořádání, v paušálním režimu základ pásma, záloha a pojistné (§ 5b odst. 3 a § 14 odst. 3) |
-| `CzLaw/SocialniPojistne/Osvc/Theorems.lean` | vlastnosti pojistného, hranice účasti při vedlejší činnosti, minimální zálohy pro oba roky a vypořádání podle zákona č. 90/2026 Sb. |
-| `CzLaw/SocialniPojistne/Osvc/Quotes.lean` | důchodové pojistné OSVČ: doslovné citace ustanovení včetně obou podob § 14 odst. 5 |
-| `CzLaw/Zdp/PausalniRezim/Band.lean` | pásmo paušálního režimu, které sdílí model režimu s oběma modely pojistného |
-| `CzLaw/Zdp/PausalniRezim/Model.lean` | paušální režim, zákon č. 586/1992 Sb.: rozhodné příjmy a přípustná pásma (§ 2a), paušální daň (§ 7a), paušální zálohy (§ 38lk) a roční částka |
-| `CzLaw/Zdp/PausalniRezim/Theorems.lean` | vlastnosti pásem, vypořádání záloh, zálohy a roční částky roku 2026 a srovnání s běžným zdaněním |
-| `CzLaw/Zdp/PausalniRezim/Advance.lean` | paušální záloha podle roku a pásma včetně přirážky EET OFF od roku 2027 |
-| `CzLaw/Zdp/PausalniRezim/BreakEven.lean` | důkazy bodů zvratu pro všechna pásma a rodinné slevy |
-| `CzLaw/Zdp/PausalniRezim/Quotes.lean` | paušální režim: doslovné citace ustanovení |
-| `CzLaw/Dph/Registrace/` | obrat a den vzniku plátcovství podle § 4a a § 6 zákona č. 235/2004 Sb. |
-| [`CzFixes/`](../CzFixes/README.md) | korekce výpočtu, důvody oddělení od `CzLaw` a postup přidání korekce podle [úředních formulářů](../CzFixes/Formulare/) |
-| `Main.lean` | CLI `dpfo` pro varianty daně a pojistného |
-| [`cz-tax`](../cz-tax) | [scénáře v Markdownu](scenare.md), čtení bloků v `tools/scenario_reader.py`, překlad v `tools/scenarios.py`, výstupy v `tools/scenario_cli.py` |
-| `sources/esbirka/<předpis>/<znění>` | text znění vygenerovaný z otevřených dat e-Sbírky (needitovat, otisky hlídá `just check`) |
-| `tools/` | extrakce z e-Sbírky, kontrola citací, ověření nálezu, testy příkazů a porovnání s vnějšími případy |
-| `examples/` | syntetické varianty s očekávaným výstupem a vnější případy k porovnání s modelem: řádky oficiálních formulářů (`formulare/`) a úřední, zkouškové a výukové příklady (`priklady/`) |
-| `doc/` | dokumentace, rozcestník je v [README](../README.md#dokumentace) |
+| Zápis a diagnostika Markdownu | [Čtení souborů](../tools/scenario_reader.py), [překlad](../tools/scenarios.py), [příkazy](../tools/scenario_cli.py) |
+| Vstupní JSON, slučování variant, řádky výstupu | [Main.lean](../Main.lean) včetně `expandBase`, `parseVariants` a `assessmentData` |
+| Roční parametry a odhady | [Params.lean](../CzLaw/Zdp/Dpfo/Params.lean) a [Estimate.lean](../CzLaw/Zdp/Dpfo/Estimate.lean) |
+| Pravidlo a jeho důkaz | [Mapa předpisů a témat](../CzLaw/README.md#kde-hledat-další-pravidla), [částky a zaokrouhlení](../CzLaw/Basic.lean), [citace](../CzLaw/Quote.lean) |
+| Mzdy, dohody, zahraniční příjmy | [Payroll](../CzLaw/Zdp/Dpfo/Payroll.lean), [Agreements](../CzLaw/Zdp/Dpfo/Agreements.lean), [ForeignCredit](../CzLaw/Zdp/Dpfo/ForeignCredit.lean) |
+| Firma, termíny, DPH | [DPPO](../CzLaw/Zdp/Dppo/), [lhůty](../CzLaw/DanovyRad/Deadlines/), [registrace](../CzLaw/Dph/Registrace/) |
+| Formulářová korekce | [Jak přidat korekci](../CzFixes/README.md#jak-přidat-korekci-podle-formuláře) a [doklady](../examples/formulare/) |
+| Přenosy, doklad, zpráva | [years.py](../tools/years.py), [receipt.py](../tools/receipt.py), [report.py](../tools/report.py) |
+| Kontroly | [justfile](../justfile), [ověření modelu](overeni.md) a [testy dokumentace](overeni.md#kontrola-dokumentace) |
+| Návody | [Rozcestník](README.md), [instrukce pro agenta](../skills/cz-taxes/SKILL.md) a [katalog výpočtů](../skills/cz-taxes/references/vypocty.md) |
+
+## Jak přidat pravidlo
+
+Příkladem je výpočet rozhodné částky pro vedlejší činnost. V
+[modulu OSVČ](../CzLaw/SocialniPojistne/Osvc/Model.lean) najdete `annualDecisiveAmount`,
+v [citacích](../CzLaw/SocialniPojistne/Osvc/Quotes.lean) jeho oporu a ve
+[větách](../CzLaw/SocialniPojistne/Osvc/Theorems.lean) případy kolem hranice.
+
+1. **Vymezte působnost.** Určete předpis, téma a období. Oddělte údaje převzaté od uživatele,
+   pravidlo výpočtu a vynechané situace. Pokud chybí předpis, postupujte podle
+   [návodu níže](#jak-přidat-další-předpis).
+2. **Zapište funkci.** V doc-komentáři uveďte ustanovení. Zákonnou částku pojmenujte a označte
+   `law_rule`. Odvozené veličiny počítejte z pojmenovaných hodnot. Přesné částky uchovejte v `Rat`
+   až do místa, kde se mají zaokrouhlit.
+3. **Propojte citaci.** Do `Quotes.lean` přidejte doslovný úryvek, ELI a jména deklarací.
+   Výpočet s `law_rule` potřebuje `.rule`. Převzatou podmínku označte `.input`, vyloučený případ
+   `.excluded`. Výklad označte `-- MODEL:` a popište v [hranicích](hranice-modelu.md).
+   Nevyřešenou otázku přidejte do [rejstříku](otazky.md).
+4. **Dokažte vlastnost.** Uveďte předpoklady. Ověřte také konkrétní vstupy pod hranicí,
+   na ní a nad ní. Při změně výsledku pro starší rok doložte důvod.
+5. **Zapojte rozhraní.** Zkontrolujte povinná pole, jednotky, výchozí hodnoty a diagnostiku.
+   Pro roční doklad propojte skupiny pravidel v `Main.lean` a `tools/receipt.py`. Při přidání částky
+   projděte i rozdíly variant, přenos mezi roky a zprávu. Do překladače Markdownu daňová pravidla nepatří.
+6. **Ověřte příklad.** Doplňte test CLI a [návod k zadání](vstup.md). Pokud je k dispozici nezávislý
+   výsledek, přidejte [vnější případ](overeni.md#formát-záznamu). Nakonec spusťte `just check`.
+
+## Jak přidat zdaňovací období
+
+Při práci s budoucím rokem rozlišujte pracovní [odhad](vstup/roky.md#rok-bez-vyhlášených-parametrů)
+a období s vyhlášenými hodnotami. Model umí pro odhad použít pravidla staršího období.
+Předpoklady patří do `Assumption` bez citací a bez `law_rule`.
+
+- [ ] **Znění.** V [manifestu](../sources/manifest.json) doplňte `periods` včetně změn účinných
+  během roku, prováděcích předpisů a přechodných ustanovení. Obnovte [zdrojové texty](#zdroj-dat).
+- [ ] **Parametry.** V `Params.lean` projděte `Period`, `WageYear`, `Params.all`, volbu podle roku,
+  instance `Enacted` a `Params.enacted_cases`. Doplňte citace `.ruleFor` pro nový rok.
+- [ ] **Pravidla.** Projděte změny v každém dotčeném tématu včetně pojistného, dohod, záloh,
+  přechodů mezi obdobími a termínů následujícího roku. Zvlášť zkontrolujte větve pro nejnovější
+  rok a výchozí období odhadů. Doplňte důkazy vyžadující `[p.Enacted]` a spusťte `lake build`.
+- [ ] **Výstupy.** V `Main.lean` ověřte hlavičky se zněními, příkaz `radky` a volbu roku
+  u samostatných výpočtů. Vyzkoušejte změnu roku v Markdownu, JSON i v navazující řadě.
+  Přidání období samo o sobě nevyžaduje změnu výchozího roku JSON.
+- [ ] **Vnější ověření.** K ověřeným obdobím každé korekce přidejte rok až s odpovídajícím
+  [záznamem formuláře](overeni.md#ověření-formulářových-korekcí). Nedostupné podklady evidujte
+  v [backlogu](../BACKLOG.md#sledovat).
+- [ ] **Regrese a návody.** Porovnejte starší období, nový rok a odhad následujícího roku.
+  Aktualizujte [rozsah](../README.md#co-model-pokrývá), [parametry](hranice-modelu.md#parametry-jednotlivých-let),
+  [ověření podle roku](overeni.md#pokrytí-podle-roku), příklady a instrukce pro agenta.
+  Spusťte `just check-docs` a poté `just check`.
 
 ## Jak přidat další předpis
 
-Číselný parametr období nese rok použití prostřednictvím `LawPeriod`. Úryvek dokládající jeho hodnotu se označuje `.ruleFor 2026` nebo příslušným jiným ročníkem. Datum účinnosti zdrojového předpisu může patřit do předchozího roku. Kontrola ověřuje hodnotu pro každý ročník samostatně.
+Pro předpis zvolte zažitou zkratku nebo krátký název. Cestu `CzLaw/<předpis>/<téma>/` kopíruje
+jmenný prostor. K zákonu o daních z příjmů tak patří například `CzLaw.Zdp.Dpfo` a `CzLaw.Zdp.PausalniRezim`.
 
-Struktura je `CzLaw/<předpis>/<téma>/` a jmenný prostor ji kopíruje (`CzLaw.Zdp.Dpfo`). Předpis se jmenuje
-zažitou zkratkou nebo krátkým názvem (`Zdp` = zákon o daních z příjmů, `DanovyRad`, `ZdravotniPojistne` = zákon
-o pojistném na veřejné zdravotní pojištění, `SocialniPojistne` = zákon o pojistném na sociální zabezpečení,
-`Dph` = zákon o dani z přidané hodnoty); pod ním téma, protože jeden zákon může nést víc samostatných výpočtů (`Zdp/Dpfo`,
-`Zdp/PausalniRezim`, `ZdravotniPojistne/Osvc`).
+1. Přidejte znění do [manifestu](../sources/manifest.json). Předpis, jehož pravidla model používá
+   pro celé období, zapište také do `periods.<rok>.acts` se všemi zněními účinnými v tomto období.
+   Obnovte [přiložené texty](#zdroj-dat) příkazem `just sources`.
+2. V adresáři tématu založte modul s pravidly, `Quotes.lean` a modul s větami.
+   Postupujte podle [návodu k pravidlu](#jak-přidat-pravidlo).
+3. Přidejte importy nových modulů včetně vět do [CzLaw.lean](../CzLaw.lean) a seznam citací tématu
+   do `CzLaw.allQuotes`. Lake pak téma sestaví a exportér předá všechny jeho citace ke kontrole.
+4. Spusťte `just check`.
 
-1. Přidejte znění do `sources/manifest.json` a obnovte přiložené texty příkazem `just sources`. Předpis, jehož pravidla model používá pro celé období, zapište také do `periods.<rok>.acts` se všemi zněními účinnými v tomto období.
-2. Přidejte modul s pravidly a modul `Quotes.lean` ve stejném tématu. Právně významné deklarace označte atributem `law_rule`. V citaci uveďte druh (`.rule`, `.input`, `.excluded`), jména deklarací, znění, cestu ELI a doslovný úryvek. Částku ze zákona zaveďte jako samostatnou číselnou konstantu `law_rule`, její citace musí částku obsahovat.
-3. Přidejte importy nových modulů (včetně vět) do kořene `CzLaw.lean` a seznam citací tématu do `CzLaw.allQuotes`. Tím Lake téma při sestavení zpracuje a exportér předá všechny jeho citace ke kontrole.
-4. Spusťte `just check`. Samostatné téma s pravidly a citacemi ukazuje `CzLaw/DanovyRad/Rounding/`, téma navazující na jiný předpis `CzLaw/ZdravotniPojistne/Osvc/`. Téma, jehož ustanovení se během období změnilo, ukazuje `CzLaw/SocialniPojistne/Osvc/`.
+Samostatné téma s pravidly a citacemi ukazuje [zaokrouhlování](../CzLaw/DanovyRad/Rounding/).
+Na jiný předpis navazuje [zdravotní pojistné](../CzLaw/ZdravotniPojistne/Osvc/).
+Změnu ustanovení během období ukazuje [důchodové pojistné](../CzLaw/SocialniPojistne/Osvc/).
 
 ## Zdroj dat
 
-[Manifest dávky](../sources/manifest.json) uvádí vydání, URL, velikost a SHA-256 každého exportu, původní ELI, účinnost a očekávaný počet uzlů každého znění. Příkaz `just fetch` ověří tři archivy (cca 1,8 GB) před nahrazením místních souborů. `just sources` ověří jejich totožnost, účinnost nedatovaného sdělení podle metadat a propojení fragmentů před zveřejněním celé sady. Vede-li export totéž znění ve dvou dokumentech, přijme ho jen při shodě textu všech uzlů po odstranění značek a mezer a použije kopii s nižším číslem dokumentu. Počet uzlů v manifestu je počet uzlů této kopie. Znění zákona č. 592/1992 Sb. účinné od 1. 1. 2026 vede export část čtvrtou pod přílohou 2. Kontrola citací její paragrafy řadí k normě, takže úryvek z jiného znění téhož paragrafu pokrývá i tuto podobu.
+[Manifest dávky](../sources/manifest.json) uvádí vydání, URL, velikost a SHA-256 každého exportu, původní ELI, účinnost a očekávaný počet uzlů každého znění. Příkaz `just fetch` ověří tři archivy (cca 1,8 GB) před nahrazením místních souborů. `just sources` ověří jejich totožnost, účinnost nedatovaného sdělení podle metadat a propojení fragmentů před zveřejněním celé sady.
 
-Klíč `periods` obsahuje pro každý ročník začátek, konec a předpisy použité v tomto období. `just sources` pro každý předpis vybere poslední znění účinné k začátku období a všechny změny do jeho konce. Datum účinnosti u nedatovaného ELI ověří v metadatech. `just check` porovná roky s výčtem `Params.all` v Leanu. Rok s předpokladem (`Params.assumed`) mezi ně nepatří: přebírá pravidla období `Params.period`, věty s podmínkou `[p.Enacted]` se na něj nevztahují a sestavení odmítne deklaraci pod `Assumption`, která nese `law_rule` nebo citaci. U společného pravidla stačí jeden úryvek, pokud má celý příslušný uzel stejné znění i v druhém roce. Přeřazení paragrafu pod novou hlavu zachová jeho identitu. Změněný text potřebuje citaci každé podoby, přečíslovaný odstavec citaci pro každý příslušný rok. `.inYear` vymezuje roční působnost, `.effectiveFrom` začátek pravidla a `.effectiveUntil` jeho konec: citace platí pro znění účinná od uvedeného dne, respektive nejpozději k němu. Pravidlo, které novela nahradila, tak nese konec platnosti a jeho nástupce začátek (vzor: limity § 38g v `CzLaw/Zdp/Dpfo/Quotes.lean`). U každé věty `law_rule` s prvním parametrem typu `Params` kontrola vyžaduje právní oporu ve všech ročnících. Takto je ověřena například věta `tax16_mono` o neklesající dani podle § 16.
+Vede-li export totéž znění ve dvou dokumentech, přijme ho jen při shodě textu všech uzlů po odstranění značek a mezer a použije kopii s nižším číslem dokumentu. Počet uzlů v manifestu je počet uzlů této kopie. Znění zákona č. 592/1992 Sb. účinné od 1. 1. 2026 vede export část čtvrtou pod přílohou 2. Kontrola citací její paragrafy řadí k normě, takže úryvek z jiného znění téhož paragrafu pokrývá i tuto podobu.
+
+Klíč `periods` obsahuje pro každý ročník začátek, konec a předpisy použité v tomto období. `just sources` pro každý předpis vybere poslední znění účinné k začátku období a všechny změny do jeho konce. Datum účinnosti u nedatovaného ELI ověří v metadatech. `just check` porovná roky s výčtem `Params.all` v Leanu. Rok s předpokladem (`Params.assumed`) mezi ně nepatří. Přebírá pravidla období `Params.period`, věty s podmínkou `[p.Enacted]` se na něj nevztahují a sestavení odmítne deklaraci pod `Assumption`, která nese `law_rule` nebo citaci.
+
+### Platnost citací
+
+Číselný parametr období nese rok použití prostřednictvím `LawPeriod`. Úryvek dokládající jeho hodnotu se označuje `.ruleFor 2026` nebo příslušným jiným ročníkem. Datum účinnosti zdrojového předpisu může patřit do předchozího roku. Kontrola ověřuje hodnotu pro každý ročník samostatně.
+
+U společného pravidla stačí jeden úryvek, pokud má celý příslušný uzel stejné znění ve všech dotčených letech. Přeřazení paragrafu pod novou hlavu zachová jeho identitu. Změněný text potřebuje citaci každé podoby, přečíslovaný odstavec citaci pro každý příslušný rok.
+
+`.inYear` vymezuje roční působnost, `.effectiveFrom` začátek pravidla a `.effectiveUntil` jeho konec. Citace platí pro znění účinná od uvedeného dne, respektive nejpozději k němu. Pravidlo, které novela nahradila, tak nese konec platnosti a jeho nástupce začátek (vzor: limity § 38g v `CzLaw/Zdp/Dpfo/Quotes.lean`). U každé věty `law_rule` s prvním parametrem typu `Params` kontrola vyžaduje právní oporu ve všech ročnících. Takto je ověřena například věta `tax16_mono` o neklesající dani podle § 16.
 
 Po obnově zapíše `just sources` do manifestu SHA-256 každého přiloženého souboru. `just check` ověřuje otisky i to, že každé deklarované znění má právě soubory JSONL a Markdown, takže ruční úprava textu znění, chybějící nebo přebytečný soubor kontrolou neprojde. Nezávislé sestavení jinam porovná s manifestem `python3 -BEs tools/source_manifest.py verify --out <adresář>`.
 
 Adresy vydavatele poskytují denní export. Pokud už obsahují novější dávku, použijte archivované soubory odpovídající hashům, např. `just bulk=/cesta/k/davce sources`. Pro běžný `just check` jsou potřebná znění přiložena v repozitáři.
 
-Jedno ustanovení včetně jeho podřízených uzlů zobrazíte takto:
+Znění § 16 včetně podřízených uzlů zobrazíte následujícím příkazem.
 
 ```bash
 python3 tools/law_show.py sources/esbirka/sb-1992-586/2026-08-01.jsonl norma/cast_1/par_16
