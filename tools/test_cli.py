@@ -642,6 +642,35 @@ class CommandLineTests(unittest.TestCase):
         self.assert_error(dates({"rok": 2031}), 1, "nepodporovane obdobi 2031 pro lhuty")
         self.assert_error(dates({"rok": 2026, "podaniPrehleduDuchodove": "2027-06-30"}), 1, "nejpozdeji v posledni den lhuty")
 
+    def test_flat_regime_income_and_coverage(self):
+        trade = {"zivnost": 1500000}
+        insurance = {"zdravotniMinimumMesicu": 12, "duchodoveHlavniMesicu": 12}
+        def write(premiums, **previous):
+            plan = {"predchoziRok": dict(osvc=trade, **previous), "odhad": {"osvc": trade, "pojistne": premiums}}
+            self.input.write_text(json.dumps(plan))
+        for capital, winner in [({"urokyPodnikatelskehoUctu": 0}, 1), ({"urokyPodnikatelskehoUctu": 1}, 2),
+                                ({"ostatni": 1}, 1)]:
+            row = self.table({"osvc": trade, "kapital": capital, "pausalniRezim": {"pasmo": 3}})
+            write(insurance, kapital=capital)
+            result = json.loads(self.tool("flat_regime.py", self.input, "--json"))
+            self.assertEqual(result["pripustnaPasma"], [int(x) for x in row["pausalni: pripustna pasma § 2a/5"][0].split(", ")])
+            self.assertEqual(result["volby"][0]["odvody"], 196020)
+            self.assertEqual(result["nejlepsi"], "výdaje paušálem" if winner == 2 else "paušální režim, 1. pásmo")
+            if winner == 2:
+                self.assertEqual(result["volby"][1]["odvody"], 200936)
+                self.assertNotIn("1. pásmo", str(result))
+        write(insurance, jine=1)
+        self.assert_error(invoke(sys.executable, ROOT / "tools/flat_regime.py", self.input), 1, "predchoziRok")
+        for partial, message in [({}, "zdravotniMinimumMesicu"), ({"duchodoveHlavniMesicu": 12}, "zdravotniMinimumMesicu"),
+                                 ({"zdravotniMinimumMesicu": 12}, "duchodoveHlavniMesicu")]:
+            write(partial)
+            for args in ([], ["--json"]):
+                self.assert_error(invoke(sys.executable, ROOT / "tools/flat_regime.py", self.input, *args), 1, message)
+        trade["zivnost"] = 100000
+        write({"zdravotniMinimumMesicu": 0, "duchodoveVedlejsiMesicu": 12})
+        self.assertEqual(json.loads(self.tool("flat_regime.py", self.input, "--json"))["volby"][0]["odvody"], 2700)
+        self.assertIn("2 700 Kč", self.tool("flat_regime.py", self.input))
+
     def test_flat_regime_decision(self):
         """Pausalni rezim na dalsi rok: pripustna pasma z prijmu predchoziho roku, poradi voleb, odstup a lhuta."""
         def decide(previous, estimate, actual=None, year=2026):

@@ -20,6 +20,8 @@ def read_plan(data):
     for key in ("predchoziRok", "odhad"):
         if not isinstance(data.get(key), dict) or not isinstance(data[key].get("osvc"), dict):
             raise ValueError(f"{key}.osvc je povinný objekt s příjmy ze samostatné činnosti")
+    if set(data["predchoziRok"]) - {"nazev", "osvc", "kapital"}:
+        raise ValueError("predchoziRok smí obsahovat jen nazev, osvc a kapital")
     if "pausalniRezim" in data["odhad"]:
         raise ValueError("odhad nesmí obsahovat pausalniRezim, pásma zkouší nástroj sám")
     actual = data.get("skutecneVydaje")
@@ -31,7 +33,7 @@ def read_plan(data):
 def admissible(plan, previous):
     """§ 2a odst. 1 pism. b) a odst. 4: pasma, jejichz rozhodne prijmy predchozi rok neprekrocil."""
     incomes = {k: v for k, v in previous["osvc"].items() if k not in ("vydaje", "skutecneVydaje", "prechod")}
-    probe = {"osvc": incomes, "pausalniRezim": {"pasmo": 3}}
+    probe = {**previous, "osvc": incomes, "pausalniRezim": {"pasmo": 3}}
     row = run_model(dict(annual_options(plan), varianty=[probe]))["varianty"][0]["radky"][ALLOWED]
     return [] if row == "-" else [int(band) for band in row.split(", ")]
 
@@ -55,6 +57,12 @@ def options(plan, bands, estimate=None, actual=None):
     assessed = single_person_batch({**annual_options(plan), "varianty": [dict(v, nazev=name) for name, v in variants]})["varianty"]
     result = []
     for (name, _), outcome in zip(variants, assessed):
+        # I nulove pojistne musi byt vysledkem vypoctu, jinak srovnavame ruzne soucty.
+        missing = [field for key, field in (("zdravotni", "zdravotniMinimumMesicu"),
+                                           ("duchodove", "duchodoveHlavniMesicu nebo duchodoveVedlejsiMesicu"))
+                   if outcome["castky"][key] is None]
+        if missing:
+            raise ValueError("pro srovnání odvodů doplňte do odhad.pojistne " + " a ".join(missing))
         rows = outcome["radky"]
         entry = {"nazev": name, "odvody": outcome["castky"]["odvody"]}
         if name.startswith("paušální režim"):
@@ -115,7 +123,8 @@ def decide(plan):
     lowest = next(e["odvody"] for e in entries if e["nazev"] == winner)
     for e in entries:
         e["rozdilProtiNejlepsi"] = e["odvody"] - lowest
-    fields = [f"osvc.{k}" for k, v in plan["odhad"]["osvc"].items() if isinstance(v, int) and not isinstance(v, bool) and v > 0]
+    fields = [f"osvc.{k}" for k in ("zivnost", "remeslo", "jine", "najemObchodni")
+              if plan["odhad"]["osvc"].get(k, 0) > 0]
     if plan["skutecne"] is not None:
         fields.append("skutecneVydaje")
     notice = run_model({"rok": plan["rok"]}, "terminy")["oznameniPausalnihoRezimu"]
