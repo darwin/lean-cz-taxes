@@ -12,6 +12,15 @@ Příkaz `just check` ověří každý úryvek z modulů `Quotes.lean` proti př
 
 Jak se znění vybírají pro jednotlivá období, popisuje [Zdroj dat](vyvoj.md#zdroj-dat).
 
+## Překlad scénářů
+
+Příkaz `python3 -BEs tools/test_scenarios.py` je součástí `just check`. U všech jedenácti
+[variant v Markdownu](../examples/scenare/varianty.md) porovná rozbalené vstupy s [původním JSON](../examples/varianty.json)
+a znovu sestaví [očekávanou tabulku](../examples/varianty.txt). U [tří rozhovorů](pribehy.md) ověří
+rozdíly částek, původ údajů i shodu jednotlivých let se samostatným výpočtem po přenosu ztráty.
+Další testy kontrolují například neznámou částku, kolizi polí, cyklus v podkladech a odkaz mimo adresář.
+Tyto příklady ověřují práci se vstupem. Do počtu vnějších případů je nezahrnujeme.
+
 ## Vnější případy
 
 Vnější případ je syntetický vstup s hodnotami, které pro něj ukázal zdroj mimo tento repozitář. `just check` každý případ spočítá modelem a porovná řádek po řádku. Rozdíl musí mít zapsaný důvod, jinak kontrola neprojde. Neprojde ani tehdy, když zapsaná odchylka přestala platit.

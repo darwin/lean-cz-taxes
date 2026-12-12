@@ -33,6 +33,7 @@ Pro toho, kdo chce model číst, rozšiřovat nebo znovu sestavit jeho zdrojové
 | `CzLaw/Dph/Registrace/` | obrat a den vzniku plátcovství podle § 4a a § 6 zákona č. 235/2004 Sb. |
 | [`CzFixes/`](../CzFixes/README.md) | korekce výpočtu, důvody oddělení od `CzLaw` a postup přidání korekce podle [úředních formulářů](../CzFixes/Formulare/) |
 | `Main.lean` | CLI `dpfo` pro varianty daně a pojistného |
+| [`cz-tax`](../cz-tax) | [scénáře v Markdownu](scenare.md), čtení bloků v `tools/scenario_reader.py`, překlad v `tools/scenarios.py`, výstupy v `tools/scenario_cli.py` |
 | `sources/esbirka/<předpis>/<znění>` | text znění vygenerovaný z otevřených dat e-Sbírky (needitovat, otisky hlídá `just check`) |
 | `tools/` | extrakce z e-Sbírky, kontrola citací, ověření nálezu, testy příkazů a porovnání s vnějšími případy |
 | `examples/` | syntetické varianty s očekávaným výstupem a vnější případy k porovnání s modelem: řádky oficiálních formulářů (`formulare/`) a úřední, zkouškové a výukové příklady (`priklady/`) |

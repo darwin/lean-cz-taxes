@@ -43,7 +43,21 @@ penezni tok po DPFO a pojistnem |        303 980 |          335 876 |           
 
 Po dani a pojistném zbude 303 980 Kč s výdajovým paušálem, 335 876 Kč se skutečnými výdaji a 390 072 Kč
 v paušálním režimu. Výřez je zkrácený: celá tabulka má jedenáct variant a všechny mezivýsledky.
-[Vstupní JSON](examples/varianty.json) · [Očekávaný výstup](examples/varianty.txt)
+[Stejné varianty v Markdownu](examples/scenare/varianty.md) · [Vstupní JSON](examples/varianty.json) · [Očekávaný výstup](examples/varianty.txt)
+
+## Vlastní scénář
+
+V [Markdownu](doc/scenare.md) můžete mezi výpočty zapisovat poznámky, sdílet údaje z více souborů
+a v nové variantě uvést jen to, co se změnilo. Po sestavení projektu zkuste následující příkazy.
+
+```bash
+./cz-tax diff examples/scenare/osvc.md
+./cz-tax show examples/scenare/domacnost.md
+./cz-tax years examples/scenare/roky.md
+```
+
+[Tři ukázkové rozhovory](doc/pribehy.md) vysvětlují, jaké údaje potřebujete a jak číst výsledky.
+Své dokumenty a výstupy se skutečnými částkami ukládejte mimo repozitář.
 
 ## Co model pokrývá
 
@@ -87,6 +101,7 @@ lake exe dpfo examples/varianty.json
 
 | Dokument | Obsah |
 | --- | --- |
+| [Scénáře v Markdownu](doc/scenare.md) | komentáře, společné podklady, odvozené varianty, návaznost let a příkazy `cz-tax` |
 | [Vstupní JSON](doc/vstup.md) | formát souboru s variantami, výchozí hodnoty a pravidla zadávání |
 | [Hranice modelu](doc/hranice-modelu.md) | co model předpokládá, co přebírá ze vstupu a co nepočítá |
 | [Co model počítá a dokazuje](doc/vysledky.md) | dokázané věty, konkrétní částky, skoky a body zvratu paušálního režimu |

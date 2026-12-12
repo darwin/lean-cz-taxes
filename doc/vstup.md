@@ -2,7 +2,8 @@
 
 Příkaz `lake exe dpfo <soubor.json>` vypíše tabulku výpočtu pro několik variant vedle sebe. Tento dokument popisuje formát souboru. Co model z těchto údajů počítá, co předpokládá a co vynechává, uvádí [Hranice modelu](hranice-modelu.md). [Příklad vstupu](../examples/varianty.json) · [Očekávaný výstup](../examples/varianty.txt)
 
-Soubor se skutečnými částkami držte mimo repozitář.
+Soubor se skutečnými částkami držte mimo repozitář. JSON lze vytvořit také
+[překladem scénáře z Markdownu](scenare.md) pomocí `./cz-tax compile`.
 
 ## Korekce podle formulářů
 

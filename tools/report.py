@@ -2,13 +2,11 @@
 """Sestavi z dokladu slovni srovnani variant: poradi, rozdily, rozdilna pravidla, podminky, vyklady a hranice."""
 
 import argparse
-from decimal import Decimal
 from html import escape
-import json
 from pathlib import Path
 import sys
 
-from model_cli import form_notes, read_scenarios, run_model
+from model_cli import expand_scenarios, form_notes, read_input, run_model
 from reserves import amount, reserves
 
 LABELS = {"danPoBonusu": "daň po bonusu", "danDppMimoPriznani": "daň DPP mimo přiznání",
@@ -115,9 +113,13 @@ def html(year, parts):
 
 def build(source):
     """Doklad, hranice se zmenou za nimi a oddily zpravy pro zadany soubor variant."""
-    options, scenarios = read_scenarios(source)
+    return build_data(read_input(source))
+
+
+def build_data(data):
+    options, scenarios = expand_scenarios(data)
     # Doklad se pocita z puvodniho zapisu, aby znal zaklad odvozenych variant.
-    receipt = run_model(json.loads(source.read_text(encoding="utf-8-sig"), parse_float=Decimal), "--json")
+    receipt = run_model(data, "--json")
     limits = [person for scenario in scenarios for person in reserves(options, scenario)]
     return receipt, limits, sections(receipt, limits)
 

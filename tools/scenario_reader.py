@@ -1,0 +1,188 @@
+"""Cteni bloku dane, vlozenych podkladu a hodnot bez provadeni uzivatelskeho kodu."""
+
+from dataclasses import dataclass, replace
+from decimal import Decimal
+import json
+from pathlib import Path
+import re
+
+
+class ScenarioError(ValueError):
+    def __init__(self, *issues):
+        self.issues = issues
+        super().__init__("\n".join(
+            f"{e['soubor']}:{e['radek']}:{e['sloupec']}: "
+            + (e["pole"] + ": " if e.get("pole") else "") + e["zprava"] for e in issues))
+
+
+@dataclass(frozen=True)
+class Source:
+    file: str
+    line: int = 1
+    column: int = 1
+
+    def position(self):
+        return {"soubor": self.file, "radek": self.line, "sloupec": self.column}
+
+    def issue(self, message, field=None, kind="zapis"):
+        return dict(self.position(), druh=kind, zprava=message, **({"pole": field} if field else {}))
+
+    def error(self, message, field=None):
+        return ScenarioError(self.issue(message, field))
+
+
+QUOTED = r'"(?:[^"\\]|\\.)*"'
+KEY = r"[A-Za-z][A-Za-z0-9_]*"
+FIELD = rf"{KEY}(?:\.{KEY})*"
+ASSIGN = re.compile(rf"({FIELD})\s*=\s*(.*)", re.S)
+AMOUNT = re.compile(r"((?:[0-9]{1,3}(?:[ \u00a0\u202f][0-9]{3})+|[0-9]+)(?:[.,][0-9]+)?)(?:\s+Kč)?")
+FENCE = re.compile(r" {0,3}(`{3,}|~{3,})(.*)")
+
+
+def blocks(text, name):
+    """Cizi blok preskocime cely, vcetne ukazek dane uvnitr delsi ohradky."""
+    fence = None
+    opened = None
+    found = False
+    for number, line in enumerate(text.splitlines(), 1):
+        marker = FENCE.fullmatch(line)
+        if fence is None:
+            if marker:
+                fence, info = marker.groups()
+                body = []
+                if info.strip() == "dane":
+                    opened = Source(name, number)
+                    found = True
+                elif info.split()[:1] == ["dane"]:
+                    raise Source(name, number).error("Za značkou dane už nic neuvádějte.")
+            continue
+        if marker and marker[1].startswith(fence) and not marker[2].strip():
+            if opened:
+                yield opened, body
+            opened = fence = None
+        elif opened:
+            body.append((Source(name, number), line))
+    if opened:
+        raise opened.error("Blok dane nemá koncovou ohrádku.")
+    if not found:
+        raise Source(name).error("Chybí blok dane.")
+
+
+def statements(body):
+    """Komentare a zavorky rozpoznavame jen mimo retezce. Hodnotu pak cte parser JSON."""
+    lines = []
+    level = 0
+    for site, line in body:
+        for token in re.finditer(QUOTED + r"|[#{}\[\]]", line):
+            if token[0] == "#":
+                line = line[:token.start()]
+                break
+            if token[0] in ("[", "{"):
+                level += 1
+            if token[0] in ("]", "}"):
+                level -= 1
+        if not lines:
+            if not line.strip():
+                continue
+            start = replace(site, column=len(line) - len(line.lstrip()) + 1)
+            line = line.lstrip()
+        lines.append(line.rstrip())
+        if level <= 0:
+            yield start, "\n".join(lines)
+            lines = []
+            level = 0
+    if lines:
+        raise start.error("Neukončený seznam nebo objekt v bloku dane.")
+
+
+def unique_object(items):
+    result = {}
+    for key, value in items:
+        if key in result:
+            raise ValueError(f"Opakovaný klíč {key}.")
+        result[key] = value
+    return result
+
+
+def finite_number(token):
+    number = Decimal(token)
+    if not number.is_finite() or abs(number.as_tuple().exponent) > 1000:
+        raise ValueError("Částka musí být konečné číslo v běžném zápisu.")
+    return number
+
+
+def literal(token, site, field=None):
+    """Mimo objekty a seznamy prijimame take cesky zapis castky."""
+    match = AMOUNT.fullmatch(token)
+    if match:
+        token = "".join(match[1].split()).replace(",", ".")
+    try:
+        value = json.loads(token, parse_float=finite_number, parse_constant=finite_number,
+                           object_pairs_hook=unique_object)
+    except json.JSONDecodeError as error:
+        at = replace(site, line=site.line + error.lineno - 1,
+                     column=error.colno + (site.column - 1 if error.lineno == 1 else 0))
+        raise at.error("Očekávám částku, hodnotu JSON nebo ? pro chybějící údaj.", field) from None
+    except (ValueError, ArithmeticError, RecursionError) as error:
+        raise site.error(str(error), field) from None
+
+    def validate(v):
+        if v is None:
+            raise site.error("Pro odstranění pole použijte odeber, pro chybějící údaj ?.", field)
+        if isinstance(v, str) and re.search(r"[\ud800-\udfff]", v):
+            raise site.error("Neplatný znak v řetězci.", field)
+        if isinstance(v, dict):
+            for key, child in v.items():
+                if not re.fullmatch(KEY, key):
+                    raise site.error("Klíč objektu musí být jméno pole.", field)
+                validate(child)
+        if isinstance(v, list):
+            for child in v:
+                validate(child)
+
+    validate(value)
+    return value
+
+
+def read_files(entry, root=None):
+    """Povolime jen mistni podklady v adresari scenare, i po rozbaleni symbolickych odkazu."""
+    path = Path(entry).resolve()
+    root = Path(root).resolve() if root else path.parent
+    if not path.is_relative_to(root):
+        raise Source(path.name).error("Vstup je mimo zvolený kořen scénářů.")
+
+    def visit(path, stack, requested):
+        name = path.relative_to(root).as_posix()
+        if path in stack:
+            chain = " → ".join(p.relative_to(root).as_posix() for p in (*stack, path))
+            raise requested.error(f"Cyklus v podkladech: {chain}")
+        if len(stack) >= 32:
+            raise requested.error("Příliš hluboké vnoření podkladů.")
+        try:
+            if not path.is_file():
+                raise requested.error(f"Podklad {name} není dostupný soubor.")
+            text = path.read_text(encoding="utf-8-sig")
+        except (OSError, UnicodeError):
+            raise requested.error(f"Nelze přečíst {name} jako UTF-8.") from None
+        count = 0
+        for _, body in blocks(text, name):
+            for site, line in statements(body):
+                count += 1
+                include = re.fullmatch(rf"pouzij\s+({QUOTED})", line)
+                if not include:
+                    yield site, line, bool(stack)
+                    continue
+                target = literal(include[1], site)
+                if not target or Path(target).is_absolute() or ":" in target or "\x00" in target:
+                    raise site.error("pouzij vyžaduje relativní cestu k místnímu souboru.")
+                try:
+                    child = (path.parent / target).resolve()
+                except (OSError, RuntimeError):
+                    raise site.error("Cestu k podkladu nelze rozbalit.") from None
+                if not child.is_relative_to(root) or child.suffix.lower() != ".md":
+                    raise site.error("Podklad musí být soubor .md uvnitř kořene scénářů.")
+                yield from visit(child, (*stack, path), site)
+        if not count:
+            raise Source(name).error("Bloky dane neobsahují žádné zadání.")
+
+    yield from visit(path, (), Source(path.name))

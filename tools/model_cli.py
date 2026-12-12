@@ -22,12 +22,18 @@ def money_json(value):
     return json.dumps(value, ensure_ascii=False, allow_nan=False)
 
 
-def run_model(data, command="--data", parse_float=None):
-    proc = subprocess.run([DPFO, command, "-"], input=money_json(data),
+def model_output(data, command=None):
+    """Tabulka i strojove vystupy prijimaji vstup na stdin bez pomocneho souboru."""
+    args = [DPFO, command, "-"] if command else [DPFO, "-"]
+    proc = subprocess.run(args, input=money_json(data),
                           text=True, encoding="utf-8", capture_output=True)
     if proc.returncode:
         raise ValueError(proc.stderr.strip())
-    return json.loads(proc.stdout, parse_float=parse_float)
+    return proc.stdout
+
+
+def run_model(data, command="--data", parse_float=None):
+    return json.loads(model_output(data, command), parse_float=parse_float)
 
 
 def single_person_batch(data):
@@ -45,13 +51,26 @@ def annual_options(data):
     return {"rok": data.get("rok", 2026), "korekce": data.get("korekce", "formulare")}
 
 
-def read_scenarios(path):
+def read_input(path):
+    """Markdown prekladame jen pro nastroje se stejnym vstupnim formatem."""
+    if path.suffix.lower() == ".md":
+        from scenarios import compile_document
+        return compile_document(path).data
+    return json.loads(path.read_text(encoding="utf-8-sig"), parse_float=Decimal)
+
+
+def expand_scenarios(data):
     """Volby pro kazdy dalsi vypocet a varianty rozbalene ze zakladu pro zmeny jednotlivych poli."""
-    data = json.loads(path.read_text(encoding="utf-8-sig"), parse_float=Decimal)
+    if isinstance(data, dict) and "roky" in data:
+        raise ValueError("pro řadu let použijte cz-tax years")
     if isinstance(data, dict) and "odhad" in data:
         raise ValueError("tento nástroj nepodporuje odhad parametrů roku, použijte roční nebo víceletý výpočet")
     expanded = run_model(data, parse_float=Decimal)["vstup"]
     return annual_options(expanded), expanded["varianty"]
+
+
+def read_scenarios(path):
+    return expand_scenarios(read_input(path))
 
 
 def form_notes(variant):

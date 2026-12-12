@@ -3,11 +3,10 @@
 
 import argparse
 import copy
-import json
 from fractions import Fraction
 from pathlib import Path
 
-from model_cli import annual_options, form_notes, money_json, run_model, single_person_batch
+from model_cli import annual_options, form_notes, money_json, read_input, run_model, single_person_batch
 
 YEAR_KEYS = {"rok", "varianta", "zmeny", "mesicPrehledu", "odhad", "lhutaPriznani"}
 AMOUNTS = {
@@ -46,7 +45,9 @@ def inherited(variant):
         parent = result
         for key in path[:-1]:
             parent = parent.get(key, {})
-        parent.pop(path[-1], None)
+        # Chybny typ skupiny ponechame rocni kontrole s cestou k poli.
+        if isinstance(parent, dict):
+            parent.pop(path[-1], None)
     return result
 
 
@@ -68,7 +69,7 @@ def read_years(data):
         if type(term) is not int or term not in (3, 4, 6):
             raise ValueError(f"roky[{i}].lhutaPriznani musí být 3, 4 nebo 6 měsíců")
         month = entry.get("mesicPrehledu")
-        if month is not None and month not in range(1, 13):
+        if month is not None and (type(month) is not int or month not in range(1, 13)):
             raise ValueError(f"roky[{i}].mesicPrehledu musí být měsíc 1 až 12")
         own = entry["varianta"] if "varianta" in entry else merge(inherited(result[-1]["vlastni"]), entry["zmeny"])
         if not isinstance(own, dict):
@@ -94,6 +95,13 @@ def carry(previous, variant, year, month, pending, term):
 
     def record(field, value, origin, row):
         carried.append({"pole": field, "hodnota": value, "puvod": origin, "zdroj": row})
+
+    def group(parent, key, prefix=""):
+        # Pri prenosu cteme tyto objekty jeste pred kontrolou rocniho vstupu.
+        value = parent.get(key, {})
+        if not isinstance(value, dict):
+            raise ValueError(f"rok {year}: $.varianty[0].{prefix}{key} musí být objekt")
+        return value
 
     # § 34 odst. 1: zustatky drivejsich ztrat a letosni ztrata, v poradi od nejstarsi.
     losses = []
@@ -126,7 +134,7 @@ def carry(previous, variant, year, month, pending, term):
                 target.append((source, amounts[m], m))
     if advances:
         employed = any(key in variant for key in ("zamestnani", "mzdyPoMesicich"))
-        paid = variant.get("platbyDane")
+        paid = group(variant, "platbyDane") if "platbyDane" in variant else None
         if "pausalniRezim" in variant:
             notes.append(f"Zálohy podle § 38a za {year} se do paušálního režimu nepřenášejí. "
                          "Při nesplnění § 7a zadejte skutečné úhrady v pausalniRezim.zaplaceneZalohy.")
@@ -143,7 +151,7 @@ def carry(previous, variant, year, month, pending, term):
 
     # Prehledy za predchozi rok urcuji zalohy obou pojistnych od mesice po podani.
     business = "osvc" in variant and "pausalniRezim" not in variant
-    insurance = variant.get("pojistne", {})
+    insurance = group(variant, "pojistne")
     worked = payments["duchodoveMesicuVykonu"]
     schedules = (
         ("duchodoveZalohy", "danovyZaklad", "dilci zaklad § 7", "duchodoveZalohy", worked),
@@ -153,7 +161,7 @@ def carry(previous, variant, year, month, pending, term):
         base = amount(rows.get(row))
         if not business or base is None or not months:
             continue
-        if "prehled" in insurance.get(key, {}):
+        if "prehled" in group(insurance, key, "pojistne."):
             notes.append(f"pojistne.{key}.prehled je zadán ručně, základ z roku {source} se nepřenáší")
             continue
         if month is None:
@@ -264,7 +272,7 @@ def main():
     parser.add_argument("--z-roku", type=int, help="rok, ze kterého se částka přesouvá do roku následujícího")
     args = parser.parse_args()
     try:
-        years = read_years(json.loads(args.soubor.read_text(encoding="utf-8-sig")))
+        years = read_years(read_input(args.soubor))
         result = summary(compute(years))
         moved = None
         if args.presun:

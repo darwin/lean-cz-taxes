@@ -46,6 +46,9 @@ hranice modelu drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
 - **Žádná osobní data v repu.** Repo je určené ke zveřejnění a nese jen syntetické scénáře. Soubor se
   skutečnými částkami drží uživatel mimo repo a nástroji ho předává cestou (`lake exe dpfo <soubor.json>`);
   do repa, commitů ani reportů se jeho obsah nepropisuje.
+- **[Scénáře v Markdownu](doc/scenare.md)** se překládají do stávajícího JSON. Rozbalení `zaklad`
+  a rozdíly variant počítá Lean, přenosy mezi roky `tools/years.py`. Do překladače nepatří daňová pravidla.
+  Ukázky v `examples/scenare/` jsou syntetické včetně prózy a vložených podkladů.
 - **Identifikátory anglicky, komentáře v kódu česky bez diakritiky** (Lean doc-komentáře, Python docstringy
   i řádkové komentáře). Doslovné citace zákona v `Quotes.lean` zůstávají
   s diakritikou, protože se porovnávají s oficiálním textem. Dokumentace a report česky s diakritikou;
@@ -100,6 +103,7 @@ Scope je oblast repa, ne typ změny.
 ## Příkazy
 
 - `lake build` — sestaví model a ověří všechny věty.
+- `./cz-tax check examples/scenare/osvc.md` — ověří zápis i vstup v modelu.
 - `just check` — build + kontrola přiložených textů, citací a historických znění + testy nástrojů a CLI
   + shoda s vnějšími případy v `examples/formulare/` a `examples/priklady/` s přehledem pokrytí.
 - `just fetch` — stáhne exporty e-Sbírky uvedené v manifestu do `.tmp/esel/.bulk` a ověří jejich velikost a SHA-256.

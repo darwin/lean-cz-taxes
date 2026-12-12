@@ -1,0 +1,167 @@
+# Daňové scénáře v Markdownu
+
+Do jednoho souboru můžete napsat otázku, předpoklady i vstupy výpočtu. Příkaz `cz-tax` přečte označené
+bloky `dane`. Ostatní text zůstane pro vás a vašeho agenta. Výstupem překladu je běžný
+[vstupní JSON](vstup.md), který dál zpracuje stejný model v Leanu.
+
+## První srovnání
+
+Po [sestavení projektu](../README.md#jak-to-spustit) si zkuste některý ze [tří rozhovorů](pribehy.md).
+Příkazy níže spouštějte z kořene projektu. Používají Python 3.9 nebo novější a jeho standardní knihovnu.
+
+```bash
+./cz-tax check examples/scenare/osvc.md
+./cz-tax diff examples/scenare/osvc.md
+./cz-tax run examples/scenare/osvc.md
+```
+
+V [příkladu s podnikáním](../examples/scenare/osvc.md) přechod na skutečné výdaje mění jediné pole.
+Peníze zaplacené za provoz zůstávají v obou variantách stejné. V části `diff` proto uvidíte změnu
+`osvc.vydaje`, pokles odvodů o 31 896 Kč a stejný nárůst čistého toku.
+
+Pro vlastní scénář si **mimo repozitář** uložte třeba soubor `2026.md`. Včetně nadpisu a poznámky může vypadat takto.
+
+````markdown
+# Živnost v roce 2026
+
+Chci porovnat roční odvody při stejných tržbách a nákladech.
+
+```dane
+rok 2026
+varianta "Paušální výdaje"
+    osvc.zivnost = 1 500 000 Kč
+    osvc.vydaje = "pausal"
+    osvc.skutecneVydaje = 1 000 000 Kč  # doložené výdaje pro druhou variantu
+    pojistne.zdravotniMinimumMesicu = 12
+    pojistne.duchodoveHlavniMesicu = 12
+```
+
+## Mám všechny doklady
+
+```dane
+varianta "Skutečné výdaje" z "Paušální výdaje"
+    osvc.vydaje = "skutecne"
+```
+````
+
+Příkaz `./cz-tax diff ~/moje-dane/2026.md` ukáže rozdíl odvodů. Čistý tok v tomto kratším příkladu
+chybí, protože jsme nezadali `tok.prijato` a `tok.zaplaceno`. Daňové výdaje se mohou od skutečných
+plateb lišit. [Jak zadat peněžní tok](vstup.md#přiznání-platby-a-peněžní-tok)
+
+## Jak se zapisují vstupy
+
+- Dokument je v UTF-8. Označte blok kódu třemi zpětnými apostrofy a slovem `dane`.
+  Přípustné jsou také vlnovky. Blok uzavřete na samostatném řádku stejnou značkou.
+  Překladač čte bloky shora dolů. Nový blok pokračuje v poslední variantě nebo roce.
+  Nadpisy v próze ani odsazení příkazů uvnitř bloku nemění výpočet. Za `#` mimo řetězec je komentář.
+- Jednu variantu otevírá `varianta "Název"`. Název musí být v dokumentu jedinečný.
+  Rok je povinný i u jediného výpočtu. Za `rok 2026` lze před první variantou uvést
+  `korekce = "zadne"` pro čistý výpočet. Výchozí režim je `"formulare"`.
+- Každá tečka v `osvc.zivnost = 1 500 000` znamená krok do objektu. Jména, hodnoty, jednotky i
+  [výchozí hodnoty polí](vstup.md#výchozí-hodnoty) se řídí JSON rozhraním. Výdajový paušál a paušální režim
+  jsou různé volby. [Všech jedenáct variant v Markdownu](../examples/scenare/varianty.md)
+- Hodnotou může být číslo, text v dvojitých uvozovkách, `true`, `false`, seznam či objekt v zápisu JSON.
+  Seznam a objekt lze rozložit na více řádků. Samostatnou částku lze psát i jako `100 000,01 Kč`.
+  Uvnitř seznamů a objektů používejte `100000.01`. Desetinné hodnoty překladač uchová přesně.
+  Zda dané pole přijímá haléře, zkontroluje model.
+- Neznámý údaj označte `?` na pravé straně přiřazení, třeba `odpocty.uroky = ?`. Překladač vypíše
+  všechny takto označené údaje a nic nespočítá. `0` je známá nula. Vynechané pole se řídí výchozím
+  chováním modelu. Pouhé vynechání často k vyvolání chyby nestačí.
+- V jednom zadání se nesmí totéž pole objevit dvakrát ani současně s celým nadřazeným objektem.
+  Překladač vypíše obě místa. Nevyhodnocuje výrazy, proměnné prostředí ani příkazy shellu.
+
+## Sdílené podklady a odvozené varianty
+
+[Domácnost](../examples/scenare/domacnost.md) vkládá [děti](../examples/scenare/spolecne/rodina.md)
+a [hypotéku](../examples/scenare/spolecne/hypoteka.md) příkazem `pouzij "spolecne/hypoteka.md"`.
+Podklad je další Markdown s bloky `dane`. Patří do něj přiřazení polí, případně vnořené `pouzij`.
+Rok, název varianty a volby výpočtu patří do hlavního souboru.
+
+**Před první variantou** platí zadaná pole pro všechny samostatné varianty. **Uvnitř varianty** platí jen
+v ní a v jejích potomcích. Rozporná zadání se neřeší pořadím souborů. Změnu společné hodnoty vyjádřete
+odvozenou variantou. Při opravě společného souboru se změna projeví ve všech dokumentech, které ho používají.
+Podklad platný jen pro jeden rok proto pojmenujte podle roku nebo ho uložte do příslušného adresáře.
+
+Cesta je relativní vůči dokumentu, který ji uvádí. Všechny podklady musí být místní soubory `.md`
+uvnitř adresáře hlavního dokumentu nebo výslovně zvoleného kořene. Kontrola zahrnuje i symbolické odkazy.
+Cyklus nebo víc než 32 úrovní vyvolá chybu. Pro sdílení mezi ročními složkami použijte
+`pouzij "../spolecne/rodina.md"` a například následující příkaz.
+
+```bash
+./cz-tax show ~/moje-dane/2026/varianty.md --root ~/moje-dane
+```
+
+**Odvozená varianta** smí odkázat na dřívější variantu v témže dokumentu. Do JSON přechází pouze změny
+a jméno rodiče v poli `zaklad`. Vnořené objekty se doplní, seznam se vymění celý. Příkaz `odeber pojistne`
+odstraní zděděný objekt a `odeber odpocty.dary` jen jedno pole. Překladač odmítne odstranění neexistujícího
+pole. [Pravidla sloučení](vstup.md#varianta-ze-základu) i výpočet rozdílů obstarává Lean.
+`show` ukáže původ převzaté hodnoty, `diff` porovná každou změnu s jejím přímým základem.
+
+## Nezávislé roky a řada let
+
+Pokud chcete použít **stejné příjmy podle pravidel dvou období**, vytvořte dva samostatné dokumenty
+s různým `rok`. Shodné vstupy můžete vložit z jednoho společného podkladu. Mezi dokumenty se nic nepřenáší.
+
+Pro **pokračování podnikání** začněte dokument slovem `roky`. Následují alespoň dva po sobě jdoucí roky,
+pro každý jedna varianta jednoho poplatníka. [Úplný příklad s přenosem ztráty](../examples/scenare/roky.md)
+
+```dane
+roky
+rok 2025
+    zamestnani = 600 000
+    osvc.zivnost = 120 000
+    osvc.vydaje = "skutecne"
+    osvc.skutecneVydaje = 200 000
+rok 2026 z 2025
+    osvc.zivnost = 250 000
+rok 2027
+    zamestnani = 650 000
+```
+
+`rok 2026 z 2025` předá nástroji [years.py](../tools/years.py) jen `zmeny`. Zápis `rok 2027` bez základu
+začne vlastní vstup znovu. **V obou případech řada dál přenáší použitelné ztráty a zálohy.**
+Rodinné poměry a příjmy, které se mají mezi roky změnit, upravte výslovně. Některé hodnoty, například
+zaplacené zálohy, se nedědí. Podrobnosti popisuje [výpočet přes více let](vstup.md#výpočet-přes-více-let).
+
+Volba `korekce` platí pro celou řadu a patří před první rok. Pole `lhutaPriznani`, `mesicPrehledu`
+a [odhad parametrů](vstup.md#rok-bez-vyhlášených-parametrů) patří pod příslušný rok.
+Odhad budoucích tržeb je běžný vstup. `odhad` použijte jen pro nevyhlášené parametry modelu.
+
+## Příkazy
+
+| Příkaz nad dokumentem | Výstup |
+| --- | --- |
+| `check` | Ověření zápisu i vstupu v modelu. Neověřuje pravdivost zadaných předpokladů. |
+| `compile` | Původní JSON včetně `zaklad` nebo `zmeny`. Překlad projde stejnou kontrolou jako `check`. |
+| `show` | Rozbalené vstupy se souborem, řádkem a sloupcem přiřazení. U řady let také původ přenesených částek. |
+| `diff` | Změněná pole a rozdíly odvodů a toku v odvozených ročních variantách. |
+| `run` | Roční tabulka. S `--json` celý [doklad s pravidly a korekcemi](vstup.md#doklad-v-json). |
+| `report` | [Zpráva o variantách](vstup.md#zpráva-o-variantách) v Markdownu, s `--html` v HTML. |
+| `years` | Výpočet řady let s přenosy a poznámkami k chybějícím podkladům. |
+
+Všechny příkazy čtou zdrojové soubory beze změny. Výsledky vypisují na standardní výstup.
+S výjimkou `report` podporují `--json`. Při chybě skončí s nenulovým kódem a diagnostiku zapíšou
+na chybový výstup. S `--json` má chyba scénáře pole `chyby` se záznamy `druh`, `soubor`, `radek`,
+`sloupec`, `zprava` a podle dostupnosti `pole`. U seznamů a objektů odkazuje původ na začátek přiřazení.
+`show` zachycuje zadaná a převzatá pole před výpočtem, interní výchozí hodnoty modelu nemají zdrojový řádek.
+
+Příkazy pracují i mimo adresář projektu, když uvedete cestu k `cz-tax`. Překlad a výpočet používají
+standardní vstup modelu bez ukládání pomocného souboru. Vlastní dokumenty, přesměrované výstupy a zprávy
+se skutečnými částkami držte mimo veřejný repozitář.
+
+## Další výpočty
+
+Jednoroční Markdown přijímají i [citlivost](vstup.md#citlivost-varianty), [rezervy](vstup.md#rezervy-do-zákonných-hranic),
+[zpětný výpočet](vstup.md#zpětný-výpočet), [profil příjmů](vstup.md#průběh-odvodů-přes-rozsah-příjmu),
+[platební kalendář](vstup.md#platební-kalendář) a `report.py`. Víceletý Markdown přijímá `years.py`.
+Příklady samostatných nástrojů používají výchozí kořen podkladů. Potřebujete-li širší kořen,
+předejte jim výstup `compile --root …` uložený vedle soukromého dokumentu.
+
+```bash
+python3 -B tools/sensitivity.py examples/scenare/domacnost.md --varianta 1 --pole ostatni.cpPrijmy
+python3 -B tools/years.py examples/scenare/roky.md --presun osvc.zivnost 10000 --z-roku 2026
+```
+
+Platí [omezení jednotlivých nástrojů](vstup.md). Například odhad parametrů roku zpracují `run`
+a `years`, zpráva s hranicemi ho nepodporuje. Příkazy se samostatným vstupním formátem jako `sro` nebo `dph`
+dál používají vlastní JSON.
