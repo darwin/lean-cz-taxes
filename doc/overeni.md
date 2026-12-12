@@ -66,16 +66,17 @@ Přehled sestavuje `tools/external_cases.py` ze záznamů a `just check` ověř�
 
 | Druh zdroje | Zdrojů | Případů | Porovnaných hodnot | Z toho dopočítal zdroj | Odchylek s důvodem | Částí mimo model |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| formulář | 5 | 38 | 314 | 294 | 7 | 3 |
+| formulář | 6 | 46 | 347 | 322 | 7 | 4 |
 | úřední příklad | 14 | 115 | 265 | 216 | 0 | 16 |
 | zkouška | 4 | 15 | 59 | 57 | 1 | 9 |
 | výuka | 4 | 26 | 140 | 134 | 10 | 1 |
-| **celkem** | **27** | **194** | **778** | **701** | **18** | **29** |
+| **celkem** | **28** | **202** | **811** | **729** | **18** | **30** |
 
-Z 318 deklarací s oporou pravidla se varianty vnějších případů dotknou 272. Z 140 druhů řádků tabulky porovnávají případy 87.
+Z 318 deklarací s oporou pravidla se varianty vnějších případů dotknou 272. Z 140 druhů řádků tabulky porovnávají případy 88.
 
 | Zdroj | Druh | Příkaz | Případů | Hodnot | Odchylek | Záznam |
 | --- | --- | --- | ---: | ---: | ---: | --- |
+| [ČPZP, přehled OSVČ za rok 2025 pro neregistrované uživatele](https://portal.cpzp.cz/app/prehled-osvc-pro-neprihlasene/2025/) | formulář | `dpfo` | 8 | 33 | 0 | [cpzp-osvc.json](../examples/formulare/cpzp-osvc.json) |
 | [Přehled o příjmech a výdajích OSVČ za rok 2025, ePortál ČSSZ](https://eportal.cssz.gov.cz/tiskopis-osvc-2025) | formulář | `dpfo` | 13 | 51 | 0 | [cssz-osvc.json](../examples/formulare/cssz-osvc.json) |
 | [Přiznání k dani z příjmů fyzických osob, elektronický formulář „Daň z příjmů fyzických osob - od roku 2024 včetně“ na portálu MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_DP7) | formulář | `dpfo` | 1 | 9 | 1 | [dpfdp7-pausal.json](../examples/formulare/dpfdp7-pausal.json) |
 | [Přiznání k dani z příjmů fyzických osob, přílohy č. 1 až 4, slevy a stránka Zálohy elektronického formuláře „Daň z příjmů fyzických osob - od roku 2024 včetně“ na portálu MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_DP7) | formulář | `dpfo` | 20 | 216 | 0 | [dpfdp7-prilohy.json](../examples/formulare/dpfdp7-prilohy.json) |
@@ -129,6 +130,24 @@ Pro kontrolu na korunu používáme řádky českých formulářů, řešené p�
 Dne 9. 12. 2026 jsme porovnali model s živými formuláři za **období 2025**. Finanční správa už vydala přiznání za rok 2026 a jeho pokyny. PDF tiskopis 25 5405 vzor 30 řádky nedopočítává. Elektronické přiznání DPFDP7 v této verzi připouští pouze roky 2024 a 2025. Nejnovější dostupný roční přehled ePortálu ČSSZ byl za rok 2025. U záznamů formulářů proto porovnáváme stejný rok příjmů a zachováváme hodnoty, které formulář při ověření ukázal. [Tiskopisy FS pro rok 2026](https://financnisprava.gov.cz/cs/dane/danove-tiskopisy?rok=2026), [struktura EPO](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFDP7), [přehled ČSSZ](https://eportal.cssz.gov.cz/tiskopis-osvc-2025)
 
 - Dvě zadání téže mzdy a daru ukazují, co způsobí posun řádku 46 o korunu. Třetí případ ověřuje i § 8 a vyúčtování paušálních záloh. Při dani 675 Kč a zaplacené daňové části 1 200 Kč ukázalo EPO na řádku 91 částku −525 Kč. [Příklady darů](../examples/formulare/dpfdp7.json), [příklad vypořádání](../examples/formulare/dpfdp7-pausal.json)
+- [Přehled ČPZP](../examples/formulare/cpzp-osvc.json) dopočítal v pěti bězích pojistné a přeplatek nebo doplatek. Při základu 200 000 Kč kleslo pojistné z 37 712 Kč na 21 999 Kč při sedmi měsících s minimem a na 13 500 Kč bez minima. Řádek 43 má proti tabulce modelu opačné znaménko. Tři případy oddílu 6 ověřují výslednou zálohu pro rok 2026. Volbu minima 3 306 Kč, výpočtu nebo nuly provádí uživatel.
+- Na stejných vstupech dávají výpočetní skripty v PDF [VZP](https://www.vzp.cz/formulare/prehled-osvc-2025.pdf), [OZP](https://www.ozp.cz/web/files/formulare/OSVC_2025_OZP_web.pdf) a [VoZP](https://www.vozp.cz/assets/prehled-osvc-za-rok-2025-%28elektronicky-pdf-formular-pro-vyplneni-na-pc%29.pdf) stejné řádky 9, 14, 16, 43 a doporučení 51 jako ČPZP. Dne 12. 12. 2026 jsme spustili aritmetiku skriptů s dosazenými poli. Tato kontrola nezahrnuje uživatelské rozhraní PDF.
+
+### Haléře v přehledu za rok 2025
+
+Při dvanácti měsících činnosti, pojištění i minima vyšlo v ČPZP a ve skriptech PDF následující pojistné a doporučení před volbou typu zálohy. [Věta v Leanu](../CzLaw/ZdravotniPojistne/Osvc/Theorems.lean) používá pro zálohu rok 2026. U těchto základů minimum výpočet nezmění.
+
+| Řádek 3 v Kč | ČPZP ř. 16 / 51 | Všechna tři PDF ř. 16 / 51 | Model – pojistné / záloha |
+| ---: | ---: | ---: | ---: |
+| 800 000,00 | 54 000 / 4 500 | 54 000 / 4 500 | 54 000 / 4 500 |
+| 800 000,01 | 54 001 / 4 500 | 54 000 / 4 500 | 54 001 / 4 501 |
+| 800 000,02 | 54 001 / 4 500 | 54 001 / 4 500 | 54 001 / 4 501 |
+| 800 000,15 | 54 001 / 4 501 | 54 001 / 4 500 | 54 001 / 4 501 |
+
+ČPZP při základu 800 000,01 Kč zobrazila na řádku 14 částku 400 000,01 Kč. Skripty počítají s 400 000,005 Kč. VZP a OZP před zaokrouhlením nahoru odečítají 0,001 Kč. VoZP odřízne místa za tisícinami. Model zaokrouhluje přesný výsledek nahoru. U řádku 16 se navíc v PDF násobí poměrem řádku 5 k řádku 4, zde vždy jedna.
+
+### Přehled ČSSZ a přílohy přiznání
+
 - Prvních pět běhů přehledu ČSSZ zachycuje celoroční hlavní i vedlejší činnost. Při základu 373 953 Kč ukázal formulář vyměřovací základ 205 675 Kč a pojistné 60 058 Kč, shodně s modelem. Další příklady zachycují obě strany hranice účasti pro každý rok. Rozhodná částka je 111 736 Kč pro rok 2025 a 117 521 Kč pro rok 2026. Při výpočtu za rok 2025 souhlasí všechny porovnávané řádky ČSSZ. [Řádky přehledu](../examples/formulare/cssz-osvc.json), [ČSSZ – povinná účast](https://www.cssz.gov.cz/duchodove-pojisteni-osvc-povinna-ucast)
 - Dalších šest [běhů ČSSZ](../examples/formulare/cssz-osvc.json) ověřuje rozdělení roku, vyloučené měsíce, souběh se zaměstnáním, slevu a přehled po překročení pásma. Oddíl F je u dvou z nich samostatným případem roku 2026. Vstupem zálohy je základ předchozího roku. U vedlejší činnosti má řádek 22 devět měsíců, pro zálohu se použije všech dvanáct z řádku 21. Záloha činí 1 574 Kč. U přechodu mezi činnostmi je záloha na hlavní činnost 8 030 Kč.
 - [Zadání ČSSZ pro programátory, str. 2 až 9](https://www.cssz.gov.cz/documents/20143/3201321/OSVC25+Zad%C3%A1n%C3%AD+pro+program%C3%A1tory.pdf/6a916774-8f0a-31a0-c914-26d0e545c1ea#page=2) odpovídá modelu v rozdělení podle měsíců řádku 22, použití 55 % na řádku 25, omezení řádku 31 zbytkem do maxima s dolní mezí nula a ve slevě z poměrného základu podle řádku 21. U vedlejší činnosti na str. 5 vztahuje popis řádku 27 rozhodnou částku k řádku 25. Formulář i model posuzují daňový základ, jak ukazuje vznik účasti při 111 736 Kč. Maximum 2 234 726 Kč na str. 8 u řádku 28 je překlep. Pro řádek 31 platí 2 234 736 Kč. U běžné hlavní činnosti platila minimální záloha 5 720 Kč jen do června 2026.

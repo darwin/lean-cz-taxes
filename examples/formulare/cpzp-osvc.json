@@ -1,0 +1,110 @@
+{
+  "zdroj": {
+    "druh": "formular",
+    "nazev": "ČPZP, přehled OSVČ za rok 2025 pro neregistrované uživatele",
+    "struktura": "Webový přehled 2025, výpočetní skript 2025.js?v=1v2.172.0",
+    "url": "https://portal.cpzp.cz/app/prehled-osvc-pro-neprihlasene/2025/"
+  },
+  "radky": {
+    "3": {"nazev": "Daňový základ", "model": "dilci zaklad § 7"},
+    "4": {"nazev": "Měsíce činnosti"},
+    "5": {"nazev": "Měsíce pojištění u ČPZP"},
+    "6": {"nazev": "Měsíce s minimem", "model": "zdravotni: mesicu s minimem § 3a"},
+    "9": {"nazev": "Minimální vyměřovací základ", "model": "zdravotni: minimalni zaklad § 3a"},
+    "14": {"nazev": "Vyměřovací základ", "model": "zdravotni: vymerovaci zaklad § 3a"},
+    "16": {"nazev": "Pojistné", "model": "zdravotni: pojistne OSVC § 2"},
+    "41": {"nazev": "Zaplacené zálohy"},
+    "43": {"nazev": "Přeplatek nebo záporný doplatek", "model": {"minus": ["zdravotni: doplatek/preplatek"]}},
+    "51": {"nazev": "Doporučená záloha před volbou typu"},
+    "nová": {"nazev": "Nová výše zálohy podle zvoleného typu", "model": "zdravotni: zaloha 4"},
+    "3 pro zálohu": {"nazev": "Řádek 3 předchozího roku"}
+  },
+  "priklady": [
+    {
+      "nazev": "Celoroční minimum a doplatek",
+      "popis": "Dvanáct měsíců činnosti i pojištění. Bez výjimek z minima. Řádek 6 se vyplnil automaticky. Na řádku 43 má doplatek záporné znaménko.",
+      "obdobi": 2025,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 200000, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"zdravotniZalohy": {"dosavadniZaloha": 0, "zaplaceno": 30000, "zamestnaniSMinimem": []}}},
+      "zadano": {"3": 200000, "4": 12, "5": 12, "41": 30000},
+      "hodnoty": {"3": 200000, "4": 12, "5": 12, "6": 12, "9": 279342, "14": 279342, "16": 37712, "41": 30000, "43": -7712, "51": 1125}
+    },
+    {
+      "nazev": "Záloha 2026 – celoroční minimum a doplatek",
+      "popis": "Oddíl 6 přehledu za rok 2025. Ručně zvolený typ zálohy 3 306 Kč. Formulář doplnil novou výši. Pro model volíme duben jako měsíc podání.",
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "varianta": {"pojistne": {"zdravotniZalohy": {"dosavadniZaloha": 0, "prehled": {"mesic": 4, "vymerovaciZaklad": 279342, "mesicuVykonu": 12}}}},
+      "zadano": {"3 pro zálohu": 200000, "4": 12},
+      "hodnoty": {"3 pro zálohu": 200000, "4": 12, "51": 1125, "nová": 3306}
+    },
+    {
+      "nazev": "Pět měsíců bez minima a přeplatek",
+      "popis": "Dvanáct měsíců činnosti i pojištění. Výjimka z minima kvůli zaměstnání od 8. měsíce do prosince. Řádek 6 se vyplnil automaticky. Na řádku 43 má doplatek záporné znaménko.",
+      "obdobi": 2025,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 200000, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"zdravotniZalohy": {"dosavadniZaloha": 0, "zaplaceno": 30000, "zamestnaniSMinimem": [8, 9, 10, 11, 12]}}},
+      "zadano": {"3": 200000, "4": 12, "5": 12, "41": 30000},
+      "hodnoty": {"3": 200000, "4": 12, "5": 12, "6": 7, "9": 162949.5, "14": 162949.5, "16": 21999, "41": 30000, "43": 8001, "51": 1125}
+    },
+    {
+      "nazev": "Zaměstnání po celý rok",
+      "popis": "Dvanáct měsíců činnosti i pojištění. Výjimka z minima kvůli zaměstnání od 1. měsíce do prosince. Řádek 6 se vyplnil automaticky. Na řádku 43 má doplatek záporné znaménko.",
+      "obdobi": 2025,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 200000, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"zdravotniZalohy": {"dosavadniZaloha": 0, "zaplaceno": 0, "zamestnaniSMinimem": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "zamestnaniHlavniZdroj": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}}},
+      "zadano": {"3": 200000, "4": 12, "5": 12, "41": 0},
+      "hodnoty": {"3": 200000, "4": 12, "5": 12, "6": 0, "9": 0, "14": 100000, "16": 13500, "41": 0, "43": -13500, "51": 1125}
+    },
+    {
+      "nazev": "Záloha 2026 – zaměstnání po celý rok",
+      "popis": "Oddíl 6 přehledu za rok 2025. Ručně zvolený typ zálohy 0 Kč. Formulář doplnil novou výši. Pro model volíme duben jako měsíc podání.",
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "varianta": {"pojistne": {"zdravotniZalohy": {"dosavadniZaloha": 0, "prehled": {"mesic": 4, "vymerovaciZaklad": 100000, "mesicuVykonu": 12}, "zamestnaniSMinimem": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}}},
+      "zadano": {"3 pro zálohu": 200000, "4": 12},
+      "hodnoty": {"3 pro zálohu": 200000, "4": 12, "51": 1125, "nová": 0}
+    },
+    {
+      "nazev": "Ztráta při celoročním minimu",
+      "popis": "Dvanáct měsíců činnosti i pojištění. Bez výjimek z minima. Řádek 6 se vyplnil automaticky. Na řádku 43 má doplatek záporné znaménko.",
+      "obdobi": 2025,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 0, "vydaje": "skutecne", "skutecneVydaje": 20000}, "pojistne": {"zdravotniZalohy": {"dosavadniZaloha": 0, "zaplaceno": 40000, "zamestnaniSMinimem": []}}},
+      "zadano": {"3": -20000, "4": 12, "5": 12, "41": 40000},
+      "hodnoty": {"3": -20000, "4": 12, "5": 12, "6": 12, "9": 279342, "14": 279342, "16": 37712, "41": 40000, "43": 2288, "51": 0}
+    },
+    {
+      "nazev": "Základ nad minimem",
+      "popis": "Dvanáct měsíců činnosti i pojištění. Bez výjimek z minima. Řádek 6 se vyplnil automaticky. Na řádku 43 má doplatek záporné znaménko.",
+      "obdobi": 2025,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2025,
+      "varianta": {"osvc": {"zivnost": 800000, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"zdravotniZalohy": {"dosavadniZaloha": 0, "zaplaceno": 60000, "zamestnaniSMinimem": []}}},
+      "zadano": {"3": 800000, "4": 12, "5": 12, "41": 60000},
+      "hodnoty": {"3": 800000, "4": 12, "5": 12, "6": 12, "9": 279342, "14": 400000, "16": 54000, "41": 60000, "43": 6000, "51": 4500}
+    },
+    {
+      "nazev": "Záloha 2026 – základ nad minimem",
+      "popis": "Oddíl 6 přehledu za rok 2025. Ručně zvolený typ zálohy výpočet. Formulář doplnil novou výši. Pro model volíme duben jako měsíc podání.",
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "varianta": {"pojistne": {"zdravotniZalohy": {"dosavadniZaloha": 0, "prehled": {"mesic": 4, "vymerovaciZaklad": 400000, "mesicuVykonu": 12}}}},
+      "zadano": {"3 pro zálohu": 800000, "4": 12},
+      "hodnoty": {"3 pro zálohu": 800000, "4": 12, "51": 4500, "nová": 4500}
+    }
+  ],
+  "mimoModel": [
+    {
+      "nazev": "Změna pojišťovny během roku",
+      "duvod": "Model nekrátí pojistné poměrem řádku 5 k řádku 4. Všechny běhy mají oba údaje shodné."
+    }
+  ]
+}

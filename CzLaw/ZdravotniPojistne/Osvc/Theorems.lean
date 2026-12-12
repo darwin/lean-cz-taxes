@@ -1,4 +1,4 @@
-import CzLaw.ZdravotniPojistne.Osvc.Model
+import CzLaw.ZdravotniPojistne.Osvc.Advances
 import CzLaw.Zdp.Dpfo.Theorems
 
 /-!
@@ -243,6 +243,16 @@ theorem flat_vs_actual_cash_2026 :
     cashAfterPremiums p2026 tradeFlat ⟨1500000, 1000000⟩ [premium p2026 12 tradeFlat] = 400340 ∧
     cashAfterPremiums p2026 tradeActual ⟨1500000, 1000000⟩ [premium p2026 12 tradeActual] = 416176 ∧
     cashAfterPremiums p2026 tradeActual ⟨1500000, 1000000⟩ [premium p2026 0 tradeActual] = 422090 := by
+  decide +kernel
+
+/-- § 2 a § 8: uz jediny haler nad hranici zvedne rocni pojistne i zalohu.
+Vypocet nepouziva toleranci tisiciny z vyplnitelnych PDF. -/
+theorem report_cent_boundary :
+    let annual (x : Rat) := premiumFor CzLaw.Zdp.Dpfo.p2025 12 x
+    let advance (x : Rat) := ordinaryAdvance p2026 true (some ⟨assessmentBase x, 12⟩)
+    annual 800000 = 54000 ∧ advance 800000 = 4500 ∧
+    annual (800000 + 1/100) = 54001 ∧ advance (800000 + 1/100) = 4501 ∧
+    annual (800000 + 2/100) = 54001 ∧ advance (800000 + 15/100) = 4501 := by
   decide +kernel
 
 end CzLaw.ZdravotniPojistne.Osvc
