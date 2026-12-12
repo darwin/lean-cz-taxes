@@ -4,7 +4,7 @@ V oddílu **Připraveno** jsou úkoly seřazené od nejvyšší priority. U kaž
 
 ## Připraveno
 
-1. [Srovnání s otevřenými kalkulačkami OSVČ a mezd](backlog/backlog_nezavisle_kalkulacky.md)
+Všechny připravené položky jsou hotové.
 
 ## Sledovat
 

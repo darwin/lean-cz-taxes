@@ -66,7 +66,7 @@ rezidenta. Co přebírá ze vstupu a co vynechává, uvádí [Hranice modelu](do
   ověří proti znění z otevřených dat e-Sbírky.
 - **Vnější případy.** Syntetické případy porovnáváme řádek po řádku s elektronickým přiznáním EPO, s přehledem ČSSZ
   a s úředními, zkouškovými a výukovými příklady. Každý rozdíl musí mít zapsaný důvod.
-- **Vnější srovnání.** Samostatně lze spustit srovnání s 804 mzdovými scénáři OECD a s českým modelem Lexifiny.
+- **Vnější srovnání.** Samostatně lze spustit srovnání s 804 mzdovými scénáři OECD, s českým modelem Lexifiny a s [otevřenými kalkulačkami OSVČ a mezd](doc/overeni.md#otevřené-kalkulačky-osvč-a-mezd).
   [Jak se model ověřuje](doc/overeni.md)
 
 ## Jak to spustit
@@ -90,7 +90,7 @@ lake exe dpfo examples/varianty.json
 | [Vstupní JSON](doc/vstup.md) | formát souboru s variantami, výchozí hodnoty a pravidla zadávání |
 | [Hranice modelu](doc/hranice-modelu.md) | co model předpokládá, co přebírá ze vstupu a co nepočítá |
 | [Co model počítá a dokazuje](doc/vysledky.md) | dokázané věty, konkrétní částky, skoky a body zvratu paušálního režimu |
-| [Jak se model ověřuje](doc/overeni.md) | citace, vnější případy a jejich pokrytí, testovací data pro rok 2025, srovnání s OECD a s Lexifinou |
+| [Jak se model ověřuje](doc/overeni.md) | citace, vnější případy a jejich pokrytí, testovací data pro rok 2025, srovnání s OECD, Lexifinou a otevřenými kalkulačkami |
 | [Výkladové otázky](doc/otazky.md) | otevřené otázky a vyřešená výkladová rozhodnutí |
 | [Struktura repozitáře a zdrojové texty](doc/vyvoj.md) | moduly, přidání dalšího předpisu a texty z e-Sbírky |
 | [Sesterské projekty](doc/sesterske-projekty.md) | české i zahraniční příklady formalizace práva |

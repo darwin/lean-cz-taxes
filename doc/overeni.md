@@ -1,6 +1,6 @@
 # Jak se model ověřuje
 
-Příkaz `just check` sestaví model a spustí všechny kontroly popsané níže kromě srovnání s OECD a s Lexifinou, která se spouštějí samostatně.
+Příkaz `just check` sestaví model a spustí všechny kontroly popsané níže kromě srovnání s OECD, Lexifinou a otevřenými kalkulačkami, která se spouštějí samostatně.
 
 ## Věty
 
@@ -50,7 +50,7 @@ Selektor `model` je u ročního výpočtu název řádku tabulky `dpfo`, nebo ob
 ### Ověření formulářových korekcí
 
 Roční případy se počítají po dávkách se stejným rokem, odhadem a režimem korekcí. Režim případu platí i při
-ověření změn konstant. Samostatná porovnání s Lexifinou a OECD používají čistý model.
+ověření změn konstant. Samostatná porovnání s Lexifinou, OECD a otevřenými kalkulačkami používají čistý model.
 
 Pro každou dvojici pravidla a období z `lake exe dpfo korekce` vyžaduje `just check` alespoň jeden běh
 v uvedeném souboru `examples/formulare/`. Období zdroje a výpočtu se musí shodovat a nesmí jít o odhad.
@@ -222,3 +222,53 @@ Tabulky parametrů OECD se jako zdroj hodnot nehodí: hranici vyšší sazby pro
 ## Porovnání s Lexifinou
 
 Příkaz `python3 -B tools/compare_lexifina.py ../lean-tax-models` porovná syntetické případy roku 2026 s českým modelem Lexifiny. U mzdy, OSVČ, paušálních pásem a prodejů akcií kontroluje odpovídající částky v obou programech. [Získání porovnávané revize, výsledky a příčiny rozdílů](lexifina.md)
+
+## Otevřené kalkulačky OSVČ a mezd
+
+Z kořene projektu spusťte `PYTHONDONTWRITEBYTECODE=1 uv run tools/compare_calculators.py`. Při prvním běhu
+`uv` stáhne Python 3.12 a potřebné balíčky, pokud v systému chybějí. [Skript](../tools/compare_calculators.py)
+sestaví `dpfo`, vypne formulářové korekce a pro stejné syntetické vstupy zavolá obě knihovny v připnutých
+revizích. Pro každou známou odchylku kontroluje přesnou dvojici hodnot. Nová, změněná i zmizelá odchylka
+způsobí nenulový návratový kód.
+
+Výsledek běhu 12. 12. 2026 na revizi modelu `d118f88` zahrnuje 292 případů a 1 494 hodnot.
+
+| Program a období | Případů | Shodných hodnot | Odchylek |
+| --- | ---: | ---: | ---: |
+| [osvc-kalkulacka](https://github.com/fertek/osvc-kalkulacka/tree/77b69f94a65b34ac4be6cd3647afde5dce7a4953), 2025 | 81 | 437 | 10 |
+| osvc-kalkulacka, 2026 | 82 | 440 | 10 |
+| [OpenFisca Czechia](https://github.com/vlki/openfisca-czechia/tree/9ed947e8c008ecc9abdbdc0dfb43564a75746a02), říjen 2026 | 129 | 597 | 0 |
+
+**OSVČ.** Přímé zadání zisku ověřuje obě roční pojistná a účast při hlavní a vedlejší činnosti po celý rok.
+Vedle mřížky po 100 000 Kč prochází skript po koruně okolí rozhodné částky i míst, kde nejprve roste základ
+nad minimum a potom samotná platba. Shodují se i minima záloh ve všech dvanácti měsících, včetně poklesu
+důchodové zálohy z 5 720 Kč v červnu na 5 005 Kč v červenci 2026. U živnosti se 60% výdaji test navíc
+sleduje základ § 7, daň před slevami a po nich a bonus na jedno dítě. Vstupy zahrnují hranice příjmu pro
+bonus, stropu výdajů, vyšší sazby i první stovky, u které se vyšší sazba projeví.
+
+Všech 20 rozdílů začíná u [zaokrouhlení výdajů na celé koruny](https://github.com/fertek/osvc-kalkulacka/blob/77b69f94a65b34ac4be6cd3647afde5dce7a4953/osvc_kalkulacka/core.py).
+Z toho 12 připadá na základ § 7, čtyři na daň, dvě na účast a dvě na pojistné. Čistý model zachovává haléře.
+V tabulce je vždy první jeho výsledek.
+
+| Roční tržba | Základ § 7 v Kč | Dopad |
+| --- | --- | --- |
+| 1 999 999 Kč v obou letech | 799 999,60 a 800 000 | Daň po slevě 89 145 a 89 160 Kč. |
+| 279 339 Kč vedlejší v roce 2025 | 111 735,60 a 111 736 | Důchodové pojistné 0 a 17 948 Kč. |
+| 293 802 Kč vedlejší v roce 2026 | 117 520,80 a 117 521 | Důchodové pojistné 0 a 18 877 Kč. |
+
+Při tržbě 293 801 Kč vychází v obou programech nulové důchodové pojistné. [Lexifina](lexifina.md#kde-se-výsledky-rozcházejí)
+už tady vrací 18 877 Kč. O postupu EPO a ČSSZ za rok 2026 rozhodne [ověření ve formulářích](otazky.md#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2).
+
+**Mzdy a dohody.** Každá domácnost má jediný říjnový příjem, bez prohlášení, s prohlášením nebo s prohlášením
+a jedním dítětem. OpenFisca vykazuje bonus také jako zápornou zálohu, proto zvlášť porovnáváme nezápornou
+zálohu, bonus a srážku. U pracovního poměru bez doplatku do zdravotního minima ověřujeme také obě pojistná
+zaměstnance. Při podepsaném prohlášení bez dítěte dává mzda 50 000 Kč zálohu 4 930 Kč a mzda 200 000 Kč
+zálohu 31 678 Kč. U DPP ověřujeme i účast kolem 12 000 Kč. U DPČ kolem 4 500 Kč porovnáváme jen daňové
+řádky prostřednictvím `mzdyPoMesicich`. Další trojice vstupů pokrývají nástup a konec bonusu i vyšší sazbu.
+
+**Výběr zdrojů.** [Záznamy kalkulačky Ministerstva financí pro paušální daň 2025](https://github.com/lexifina/tax-calculator-search)
+ukazují při zisku 2 000 000 Kč daň 269 160 Kč bez vyšší sazby a u minima součet dvanácti záloh místo ročního
+pojistného. Pro roční pojistné za rok 2026 jsme podle rešerše z 11. 12. 2026 vyřadili i daňové tabulky ACCA
+a kalkulačky se starým minimem před novelou č. 90/2026 Sb. To se netýká jednotlivých zkouškových příkladů
+slev. Zkoumané verze knihoven Legalios a Procezor končily rokem 2022. U EUROMOD sledujeme
+[stabilní vydání s aktualizovaným českým minimem](../backlog/backlog_euromod_cz_2026.md).
