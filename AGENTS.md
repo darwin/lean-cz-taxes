@@ -14,6 +14,10 @@ hranice modelu drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
   `ZdravotniPojistne/Osvc`, `SocialniPojistne/Osvc`). Jmenný prostor
   kopíruje cestu (`CzLaw.Zdp.Dpfo`); společné věci (peníze, citace) leží přímo v `CzLaw/`. Názvy modulů
   UpperCamelCase podle konvence Leanu.
+- **Korekce podle formulářů** patří do samostatné knihovny `Formulare/`. Ta smí importovat `CzLaw`.
+  Opačný import je zakázaný. Korekce nemají `law_rule` ani citace předpisu. Každá má stálé ID, důvod,
+  přesné hodnoty před úpravou a po ní a záznam v `examples/formulare/`, který ji pro dané období dokládá.
+  Čistý výpočet a jeho věty nezávisí na chování formuláře.
 - **Každé ustanovení v modelu nese citaci.** Definice má v doc-komentáři odkaz na paragraf (`§ 16 odst. 1`)
   a v `Quotes.lean` svého tématu doslovný úryvek; `tools/check_quotes.py` ho ověří proti textu
   znění v `sources/esbirka/`. Úryvek, který v textu není, je chyba buildu (`just check`).
@@ -69,6 +73,7 @@ Scope je oblast repa, ne typ změny.
   | `zdravotni` | témata v `CzLaw/ZdravotniPojistne/` (pojistné OSVČ, věty, citace) |
   | `socialni` | témata v `CzLaw/SocialniPojistne/` (důchodové pojistné OSVČ, účast na pojištění, věty, citace) |
   | `law` | společné moduly `CzLaw/Basic.lean`, `CzLaw/Quote.lean`, kořen `CzLaw.lean` |
+  | `formulare` | korekce podle úředních formulářů, jejich doklady a ověření |
   | `cli` | uživatelské rozhraní příkazu `dpfo`, vstup, diagnostika a výstup |
   | `tools` | skripty v `tools/` |
   | `sources` | texty předpisů v `sources/esbirka/` |

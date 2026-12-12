@@ -23,13 +23,14 @@ def ForeignIncome.eligibleTax (f : ForeignIncome) : Rat :=
 
 /-- § 38f odst. 2: prosty zapocet za jeden stat. Strop je soucin danove povinnosti a podilu prijmu ze zdroju
 v zahranici na zakladu dane. -/
-def simpleCredit (liability : Int) (base : Rat) (f : ForeignIncome) : Rat :=
-  if base ≤ 0 then 0 else min f.eligibleTax ((liability : Rat) * ((f.income : Rat) / base))
+def simpleCredit (liability : Int) (base : Rat) (f : ForeignIncome) (ratio : Rat → Rat := id) : Rat :=
+  if base ≤ 0 then 0 else min f.eligibleTax ((liability : Rat) * ratio ((f.income : Rat) / base))
 
 /-- § 38f odst. 2 a 8: zapocet se provede samostatne za kazdy stat a nejvyse do vzniklé danove povinnosti. -/
-def foreignCredit (liability : Int) (base : Rat) : List ForeignIncome → Rat
+def foreignCredit (liability : Int) (base : Rat) (sources : List ForeignIncome) (ratio : Rat → Rat := id) : Rat :=
+  match sources with
   | [] => 0
-  | fs => min (liability : Rat) (fs.map (simpleCredit liability base)).sum
+  | fs => min (liability : Rat) (fs.map fun f => simpleCredit liability base f ratio).sum
 
 /-- Rocni vypocet se zapoctem a jeho casti: zapocet v obecnem a v samostatnem zakladu a dan zaplacena
 v zahranici, kterou zapocist nelze. -/
@@ -48,10 +49,10 @@ dan podle § 16 pred slevami a dan podle § 16a pred odectem nevycerpaneho bonus
 -- Metodu vynetí, staty bez smlouvy, zahranicni prijmy ze zamestnani (§ 38f odst. 4) a pozdejsi uplatneni
 -- nezapoctene dane jako vydaje nepocitame.
 def computeCredited (p : Params) (t : Taxpayer) (separateIncome : Option Int)
-    (general separate : List ForeignIncome) : CreditedResult :=
+    (general separate : List ForeignIncome) (generalRatio : Rat → Rat := id) : CreditedResult :=
   let rb := reducedBase t p
   let d16 := tax16 p rb
-  let generalCredit := foreignCredit d16 (taxBase t) general
+  let generalCredit := foreignCredit d16 (taxBase t) general generalRatio
   let c := credits35ba t.personal
   let after := pos (((d16 : Rat) - generalCredit).ceil - c)
   let cb := childBenefit t.personal

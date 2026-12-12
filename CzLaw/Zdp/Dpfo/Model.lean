@@ -93,6 +93,8 @@ structure Rent where
   income : Int := 0
   mode : ExpenseMode := .flat
   actualExpenses : Int := 0
+  /-- Volitelne predane vydaje procentem, stejne jako u samostatne cinnosti. -/
+  originalFlatExpenses : Option Rat := none
   deriving Repr
 
 /-- § 4 odst. 1 pism. t a zj: hodnotovy test pred posouzenim doby drzby. -/
@@ -290,7 +292,7 @@ def partial8 (t : Taxpayer) : Int :=
 -- MODEL: [rent.marital] prijmy z najmu spolecneho jmeni zahrnuje jediny z manzelu (§ 9 odst. 2).
 def Rent.expenses (r : Rent) : Rat :=
   match r.mode with
-  | .flat => min (percent flatRentPct r.income) flatRentCap
+  | .flat => r.originalFlatExpenses.getD (min (percent flatRentPct r.income) flatRentCap)
   | .actual => r.actualExpenses
 
 /-- § 9: dilci zaklad dane; muze byt zaporny (ztrata, § 5 odst. 3). -/

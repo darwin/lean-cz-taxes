@@ -45,6 +45,8 @@ def lawValues : List (String × List SourceValue) := law_values%
 vyhlasenych parametru pravidlem neni: nesmi nest `law_rule` ani citaci. -/
 def checkLawRules : Lean.CoreM Unit := do
   let env ← Lean.getEnv
+  if env.header.moduleNames.any (`Formulare).isPrefixOf then
+    throwError "CzLaw nesmi zaviset na formularich"
   let mut covered : Lean.NameSet := {}
   let mut supported : Lean.NameSet := {}
   for q in allQuotes do
