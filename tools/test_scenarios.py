@@ -220,6 +220,17 @@ class ScenarioTests(unittest.TestCase):
         new["vysledek"]["doklady"][0]["novyUdaj"] = 0
         self.assertEqual(compare(old, new)["podrobnosti"], [{"pole": "doklady[0].novyUdaj", "po": 0}])
 
+    def test_snapshot_invalid_year(self):
+        source, target = self.root / "vstup.json", self.root / "snimek.json"
+        for entry, message in [({"rok": 2026, "zmeny": []}, "zmeny musí být objekt"),
+                               ({"rok": 2026, "varianta": []}, "varianta musí být objekt"),
+                               ({"rok": True, "varianta": {}}, "rok musí být celé číslo")]:
+            with self.subTest(entry=entry):
+                source.write_text(json.dumps({"roky": [{"rok": 2025, "varianta": {}}, entry]}), encoding="utf-8")
+                error = json.loads(self.cli("snapshot", source, "--out", target, "--json", error=True))
+                self.assertIn(f"roky[1].{message}", error["chyby"][0]["zprava"])
+                self.assertFalse(target.exists())
+
     def test_templates(self):
         """Kazda sablona vyzada skutecne udaje a po jejich doplneni projde modelem."""
         samples = {"zamestnani": 600000, "osvc.zivnost": 300000, "osvc.skutecneVydaje": 100000,

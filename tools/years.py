@@ -56,12 +56,17 @@ def read_years(data):
         raise ValueError("vstup musí být objekt s polem roky o aspoň dvou letech")
     result = []
     for i, entry in enumerate(years):
-        if not isinstance(entry, dict) or set(entry) - YEAR_KEYS or not isinstance(entry.get("rok"), int):
+        if not isinstance(entry, dict) or set(entry) - YEAR_KEYS:
             raise ValueError(f"roky[{i}] smí obsahovat jen: {', '.join(sorted(YEAR_KEYS))}")
+        if type(entry.get("rok")) is not int:
+            raise ValueError(f"roky[{i}].rok musí být celé číslo")
         if ("varianta" in entry) == ("zmeny" in entry):
             raise ValueError(f"roky[{i}] musí obsahovat právě jedno z polí varianta a zmeny")
         if i == 0 and "zmeny" in entry:
             raise ValueError("první rok musí obsahovat pole varianta")
+        key = "varianta" if "varianta" in entry else "zmeny"
+        if not isinstance(entry[key], dict):
+            raise ValueError(f"roky[{i}].{key} musí být objekt")
         if i and entry["rok"] != years[i - 1]["rok"] + 1:
             raise ValueError("roky musí následovat bezprostředně po sobě")
         term = entry.get("lhutaPriznani", 3)
@@ -71,8 +76,6 @@ def read_years(data):
         if month is not None and (type(month) is not int or month not in range(1, 13)):
             raise ValueError(f"roky[{i}].mesicPrehledu musí být měsíc 1 až 12")
         own = entry["varianta"] if "varianta" in entry else merge(inherited(result[-1]["vlastni"]), entry["zmeny"])
-        if not isinstance(own, dict):
-            raise ValueError(f"roky[{i}].varianta musí být objekt")
         result.append({**annual_options(data), "rok": entry["rok"], "vlastni": own,
                        "mesicPrehledu": month, "lhutaPriznani": term, "odhad": entry.get("odhad")})
     return result
