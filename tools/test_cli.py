@@ -551,6 +551,73 @@ class CommandLineTests(unittest.TestCase):
         res = invoke(sys.executable, ROOT / "tools" / "share_lots.py", self.input)
         self.assert_error(res, 1, "denProdeje patří do roku výpočtu")
 
+    def years_result(self, *entries):
+        self.input.write_text(json.dumps({"roky": entries}))
+        return json.loads(self.tool("years.py", self.input, "--json"))["roky"]
+
+    def test_years_one_time_fields(self):
+        for old, new in (("skutecne", "pausal"), ("pausal", "skutecne")):
+            business = {"zivnost": 1000000, "vydaje": old, "skutecneVydaje": 600000}
+            insurance = {"duchodoveHlavniMesicu": 12, "zahajeniOsvc": {"rok": 2025}}
+            start = {"rok": 2025, "varianta": {"osvc": dict(business, prechod={"pohledavky": 200000}), "pojistne": insurance}}
+            next_ = {"rok": 2026, "zmeny": {"osvc": {"vydaje": new}}}
+            second = self.years_result(start, next_)[1]
+            manual = self.years_result(start, {"rok": 2026, "varianta": {"osvc": dict(business, vydaje=new), "pojistne": insurance}})[1]
+            self.assertEqual(second, manual)
+            self.assertEqual(second["castky"]["danPoBonusu"], 29160)
+            next_["zmeny"]["osvc"]["prechod"] = {"pohledavky": 100000}
+            self.assertEqual(self.years_result(start, next_)[1]["castky"]["danPoBonusu"], 44160)
+        flat = {"pasmo": 1, "oznamenePasmo": 2, "zaplaceneZalohy": {"dan": 1200, "duchodove": 0, "zdravotni": 0}}
+        next_ = self.years_result({"rok": 2025, "varianta": {"osvc": {"zivnost": 1500001}, "pausalniRezim": flat}},
+                                  {"rok": 2026, "zmeny": {}})[1]
+        self.assertEqual(next_["vstup"]["pausalniRezim"], {"pasmo": 1})
+
+    def test_years_flat_loss_balance(self):
+        def loss(year, value, **extra):
+            return dict(rok=year, zustatek=value, uplatnit=value, **extra)
+        start = {"rok": 2025, "varianta": {"osvc": {"zivnost": 500000, "vydaje": "skutecne", "skutecneVydaje": 800000}}}
+        flat = {"rok": 2026, "varianta": {"osvc": {"zivnost": 900000}, "pausalniRezim": {"pasmo": 1}}}
+        end = {"rok": 2027, "varianta": {"osvc": {"zivnost": 1500000}}}
+        carried = self.years_result(start, flat, end)[2]
+        self.assertEqual(carried["vstup"]["drivejsiZtraty"], [loss(2025, 300000)])
+        self.assertEqual(carried["castky"]["danPoBonusu"], 14160)
+        manual = dict(end, varianta=dict(end["varianta"], drivejsiZtraty=[loss(2025, 300000)]))
+        self.assertEqual(carried["castky"], self.years_result(start, flat, manual)[2]["castky"])
+        flat["varianta"]["drivejsiZtraty"] = [loss(2021, 200), loss(2022, 300), loss(2023, 400, vzdani=True), loss(2024, 500)]
+        self.assertEqual(self.years_result(start, flat, end)[2]["vstup"]["drivejsiZtraty"], [loss(2022, 300), loss(2024, 500)])
+        flat["varianta"].update(drivejsiZtraty=[loss(2025, 800000)], osvc={"zivnost": 1600000})
+        self.assertEqual(self.years_result(start, flat, end)[2]["vstup"]["drivejsiZtraty"], [loss(2025, 160000)])
+
+    def test_years_activity_months(self):
+        end = {"rok": 2026, "varianta": {"osvc": {"zivnost": 1500000}, "pojistne": {"duchodoveHlavniMesicu": 12}}}
+        for insurance in ({"duchodoveHlavniMesicu": 11, "duchodoveHlavniVykonMesicu": 12},
+                          {"duchodoveHlavniMesicu": 6, "duchodoveVedlejsiMesicu": 6},
+                          {"duchodoveVedlejsiMesicu": 12}):
+            start = {"rok": 2025, "varianta": {"osvc": {"zivnost": 1500000}, "pojistne": insurance}}
+            self.assertNotIn("duchodoveZalohy", self.years_result(start, end)[1]["vstup"]["pojistne"])
+            variant = self.years_result(start, dict(end, mesicPrehledu=5))[1]["vstup"]
+            self.assertEqual(variant["pojistne"]["duchodoveZalohy"]["prehled"]["mesicuVykonu"], 12)
+            self.assertEqual(self.form_receipt(variant, rok=2026)["varianty"][0]["platby"]["duchodoveZalohy"][5], 8030)
+
+    def test_years_entering_flat_regime(self):
+        start = {"rok": 2025, "varianta": {"osvc": {"zivnost": 1500000}}}
+        change = {"pausalniRezim": {"pasmo": 1}}
+        middle = {"rok": 2026, "zmeny": change}
+        end = {"rok": 2027, "zmeny": {"pausalniRezim": None}}
+        _, current, last = self.years_result(start, middle, end)
+        self.assertNotIn("platbyDane", current["vstup"])
+        self.assertTrue(any("§ 38a" in n for n in current["poznamky"]))
+        self.assertNotIn("platbyDane", last["vstup"])
+        self.assertEqual(current, self.years_result(start, {"rok": 2026, "varianta": {**start["varianta"], **change}})[1])
+        paid = {"dan": 1200, "duchodove": 0, "zdravotni": 0, "ostatniDanoveZalohy": 1234}
+        failed = {"rok": 2026, "varianta": {"osvc": {"zivnost": 1600000}, "pausalniRezim": {"pasmo": 1, "zaplaceneZalohy": paid}}}
+        self.assertEqual(self.years_result(start, failed)[1]["vstup"], failed["varianta"])
+        start["varianta"]["osvc"]["zivnost"] = 3000000
+        middle = {"rok": 2026, "varianta": {"osvc": {"zivnost": 10000}}}
+        last = self.years_result(start, middle, {"rok": 2027, "zmeny": change})[2]
+        self.assertNotIn("platbyDane", last["vstup"])
+        self.assertTrue(any("§ 38a" in n for n in last["poznamky"]))
+
     def test_years_carry_state(self):
         """Vicelety vypocet: ztrata, zalohy na dan a zaklady pro zalohy pojistneho prechazeji do dalsiho roku."""
         def years(*entries, args=()):

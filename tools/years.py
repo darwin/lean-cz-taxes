@@ -3,7 +3,7 @@
 
 import argparse
 import copy
-from decimal import Decimal
+from fractions import Fraction
 import json
 from pathlib import Path
 
@@ -12,12 +12,14 @@ from model_cli import annual_options, form_notes, money_json, single_person_batc
 YEAR_KEYS = {"rok", "varianta", "zmeny", "mesicPrehledu", "odhad"}
 AMOUNTS = ("danPoBonusu", "zdravotni", "duchodove", "socialniZamestnance", "zdravotniZamestnance", "odvody", "tokPoOdvodech")
 # Pole, ktera patri jen svemu roku. Do dalsiho roku se nededi, plni je prenos nebo vstup toho roku.
-YEARLY = (("drivejsiZtraty",), ("platbyDane",), ("pojistne", "duchodoveZalohy"), ("pojistne", "zdravotniZalohy"))
+YEARLY = (("drivejsiZtraty",), ("platbyDane",), ("osvc", "prechod"),
+          ("pausalniRezim", "zaplaceneZalohy"), ("pausalniRezim", "oznamenePasmo"),
+          ("pojistne", "duchodoveZalohy"), ("pojistne", "zdravotniZalohy"))
 
 
 def amount(cell):
     """Castka z radku tabulky. Pomlcka znamena, ze radek pro variantu neplati."""
-    return None if cell in (None, "-") else Decimal(cell.replace(" ", "").replace(",", "."))
+    return None if cell in (None, "-") else Fraction(cell.replace(" ", "").replace(",", "."))
 
 
 def merge(base, patch):
@@ -109,7 +111,10 @@ def carry(previous, variant, year, month, pending):
     if advances:
         employed = any(key in variant for key in ("zamestnani", "mzdyPoMesicich"))
         paid = variant.get("platbyDane")
-        if paid is not None and "ostatniDanoveZalohy" in paid:
+        if "pausalniRezim" in variant:
+            notes.append(f"Zálohy podle § 38a za {year} se do paušálního režimu nepřenášejí. "
+                         "Při nesplnění § 7a zadejte skutečné úhrady v pausalniRezim.zaplaceneZalohy.")
+        elif paid is not None and "ostatniDanoveZalohy" in paid:
             notes.append("platbyDane.ostatniDanoveZalohy jsou zadány ručně, zálohy podle § 38a se nepřenášejí")
         elif paid is None and employed:
             notes.append("zálohy podle § 38a nepřeneseny: u zaměstnání chybí platbyDane.srazeneZalohy")
@@ -123,11 +128,11 @@ def carry(previous, variant, year, month, pending):
     # Prehledy za predchozi rok urcuji zalohy obou pojistnych od mesice po podani.
     business = "osvc" in variant and "pausalniRezim" not in variant
     insurance = variant.get("pojistne", {})
-    worked = amount(rows.get("duchodove: mesicu cinnosti § 5b"))
+    worked = payments["duchodoveMesicuVykonu"]
     schedules = (
         ("duchodoveZalohy", "danovyZaklad", "dilci zaklad § 7", "duchodoveZalohy", worked),
         ("zdravotniZalohy", "vymerovaciZaklad", "zdravotni: vymerovaci zaklad § 3a", "zdravotniZalohy",
-         Decimal(len(previous["vstup"].get("pojistne", {}).get("zdravotniZalohy", {}).get("cinnost", range(12))))))
+         len(previous["vstup"].get("pojistne", {}).get("zdravotniZalohy", {}).get("cinnost", range(12)))))
     for key, base_key, row, paid_key, months in schedules:
         base = amount(rows.get(row))
         if not business or base is None or not months:

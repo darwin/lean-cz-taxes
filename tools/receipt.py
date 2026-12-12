@@ -55,6 +55,7 @@ RULES = {
     "retirement": (DPFO, "Deductions.retirement retirementCap"),
     "mortgage": (DPFO, "Deductions.interest Deductions.allocatedInterest Deductions.householdMonths mortgageCap mortgageInterestCap legacyMortgageCap"),
     "loss": (DPFO, "applyLosses lossUses"),
+    "loss-carry": (DPFO, "applyLosses"),
     "separate": (DPFO, "separateRate separateTax offsetSeparate"),
     "payment": (DPFO, "TaxPayments.balance"),
     "cooperation": (DPFO, "cooperate splitActivity spouseShareAnnualLimit spouseShareMonthlyLimit spouseSharePercent"),

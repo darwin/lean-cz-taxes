@@ -1069,11 +1069,12 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
     let flow := if showFlow then [(afterTax.map fmt).getD "-"] else []
     let net := if !showNet then [] else
       [if premiums.isEmpty then "-" else (afterTax.map fun n => fmt (n - premiums.sum)).getD "-"]
-    let uses := lossUses p v.taxpayer
+    -- Pri dani rovne pausalni se nic neodecita, ale lhuta ztraty bezi dal.
+    let uses := if r.tax.isSome then lossUses p v.taxpayer else applyLosses p.year 0 v.taxpayer.priorLosses
     let lossCells := lossYears.flatMap fun y =>
-      match r.tax, uses.find? (·.year == y) with
-      | some _, some u => [fmtAmount u.used, fmtAmount u.nextYear]
-      | _, _ => ["-", "-"]
+      match uses.find? (·.year == y) with
+      | some u => [if r.tax.isSome then fmtAmount u.used else "-", fmtAmount u.nextYear]
+      | none => ["-", "-"]
     let slips := v.wages.map fun w => (w.month, w.slip p v.agreements)
     -- Cista mzda mesice se spolecnou zalohou z dohody by michala dva prijmy, proto ma pomlcku.
     let netWage (i : WageInsurance) : Option Int := do
@@ -1195,6 +1196,7 @@ def Assessment.paymentAmounts (r : Assessment) (p : Params) : Json := Id.run do
     return [withheld, (key ++ ".zaloha", toJson slip.advance), (key ++ ".bonus", toJson slip.bonus)]
   return Json.mkObj <| [("pausalniZalohy", toJson (r.flat.map (·.advances))),
       ("doplatekDane", toJson r.taxBalance), ("doplatekDuchodove", toJson ((r.balances.map (·.pension)).orElse fun _ => ordinaryPensionBalance)),
+      ("duchodoveMesicuVykonu", toJson (r.pension.map (·.1.worked))),
       ("duchodoveZalohy", toJson (v.premiums.pensionSchedule.map (·.advances))),
       ("doplatekZdravotni", toJson ((r.balances.map (·.health)).orElse fun _ => ordinaryHealthBalance)),
       ("zdravotniZalohy", toJson (v.premiums.healthSchedule.map (·.advances))), ("obzpPoMesicich", toJson v.obzp),
@@ -1246,7 +1248,7 @@ def Assessment.groups (r : Assessment) (p : Params) : List String := Id.run do
     ("gifts", has other "prijateDary"), ("gift", ordinary && t.deductions.gifts > 0),
     ("retirement", ordinary && t.deductions.retirement > 0), ("mortgage", ordinary && mort),
     ("mortgage-mixed", ordinary && t.deductions.legacyInterest > 0 && t.deductions.mortgageInterest > 0),
-    ("loss", ordinary && !t.priorLosses.isEmpty), ("payment", r.taxBalance.isSome),
+    ("loss", ordinary && !t.priorLosses.isEmpty), ("loss-carry", !ordinary && !t.priorLosses.isEmpty), ("payment", r.taxBalance.isSome),
     ("cooperation", v.cooperation), ("flat", v.flat.isSome), ("flat-tax", successful),
     ("band-first", bands.contains .first), ("band-second", bands.contains .second), ("band-third", bands.contains .third),
     ("craft-limit", v.flat.isSome && mostlyCraft), ("trade-limit", v.flat.isSome && !mostlyCraft && mostlyTrade),

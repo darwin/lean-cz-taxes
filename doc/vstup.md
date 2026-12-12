@@ -302,13 +302,15 @@ Do kalendáře patří zálohy na důchodové pojistné splatné do konce měsí
 
 ## Výpočet přes více let
 
-`python3 tools/years.py roky.json` spočítá po sobě jdoucí roky a hodnoty, které jeden rok předává dalšímu, zapíše do vstupu následujícího roku. Vstup má podobu `{"roky":[{"rok":2025,"varianta":{…}},{"rok":2026,"mesicPrehledu":5,"zmeny":{"osvc":{"zivnost":530000}}}]}`. První rok nese celou variantu ve tvaru ročního výpočtu. Další rok ji uvede znovu, nebo zapíše jen `zmeny` proti předchozímu roku: objekty se spojují a hodnota `null` pole odebere. Pole svázaná s jedním rokem se nedědí, tedy `drivejsiZtraty`, `platbyDane` a oba rozpisy záloh v `pojistne`. Údaj `pojistne.zahajeniOsvc` se dědí, a snížené minimum po zahájení činnosti proto platí jen v letech, kterým náleží.
+`python3 tools/years.py roky.json` spočítá po sobě jdoucí roky a hodnoty, které jeden rok předává dalšímu, zapíše do vstupu následujícího roku. Vstup má podobu `{"roky":[{"rok":2025,"varianta":{…}},{"rok":2026,"mesicPrehledu":5,"zmeny":{"osvc":{"zivnost":530000}}}]}`. První rok nese celou variantu ve tvaru ročního výpočtu. Další rok ji uvede znovu, nebo zapíše jen `zmeny` proti předchozímu roku: objekty se spojují a hodnota `null` pole odebere. Znovu zadejte údaje vázané na jediný rok, pokud je chcete použít i v dalším roce. Nedědí se `osvc.prechod`, `pausalniRezim.oznamenePasmo`, `pausalniRezim.zaplaceneZalohy`, `drivejsiZtraty`, `platbyDane` ani oba rozpisy záloh v `pojistne`. Údaj `pojistne.zahajeniOsvc` se dědí, a snížené minimum po zahájení činnosti proto platí jen v letech, kterým náleží.
 
 Mezi roky nástroj přenáší:
 
-- nevyužitou ztrátu a zůstatky dřívějších ztrát do `drivejsiZtraty` v celých Kč (§ 34 odst. 1), pětiletou lhůtu hlídá model,
+- nevyužitou ztrátu a zůstatky dřívějších ztrát do `drivejsiZtraty` v celých Kč (§ 34 odst. 1), pětiletá lhůta běží i v roce s daní rovnou paušální dani, kdy se ze ztráty nic nečerpá,
 - zálohy na daň podle § 38a splatné v následujícím roce do `platbyDane.ostatniDanoveZalohy`, březnovou zálohu čtvrtletního plátce až do roku dalšího,
 - dílčí základ § 7 a zdravotní vyměřovací základ do `prehled` obou rozpisů záloh spolu s prosincovou zálohou jako `dosavadniZaloha`, je-li u roku uveden `mesicPrehledu`.
+
+Počet měsíců výkonu pro důchodové zálohy přebírá nástroj z `platby.duchodoveMesicuVykonu` v ročním výpočtu. Sčítá se hlavní i vedlejší činnost včetně měsíců vyloučených pro roční minimum. V roce s paušálním režimem se běžné zálohy podle § 38a do plateb automaticky nepřidají. Při nesplnění podmínek uveďte skutečné úhrady včetně případných `ostatniDanoveZalohy` v `pausalniRezim.zaplaceneZalohy`.
 
 Hodnotu zadanou ve vstupu roku nástroj nepřepíše a uvede to. U zaměstnání bez objektu `platbyDane` zálohy na daň nepřenese, protože nezná sražené zálohy. Výstup obsahuje tabulku po letech se součtem za období, u každé přenesené hodnoty rok původu a zdrojový řádek a v `--json` také úplný vstup každého roku. Ten lze spočítat samostatně a výsledek se shodne. Při mzdě 600 000 Kč a ztrátě ze samostatné činnosti 80 000 Kč v roce 2025 se v roce 2026 se základem § 7 ve výši 50 000 Kč uplatní 50 000 Kč a 30 000 Kč zbude.
 
