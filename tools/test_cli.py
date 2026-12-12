@@ -774,6 +774,35 @@ class CommandLineTests(unittest.TestCase):
             self.input.write_text(json.dumps({"roky": entries}), encoding="utf-8")
             self.assert_error(invoke(sys.executable, ROOT / "tools" / "years.py", self.input), 1, message)
 
+    def test_payment_calendar_tax_period(self):
+        def schedule(year, business, term, following=None):
+            self.input.write_text(json.dumps({"rok": year, "varianty": [business]}))
+            extra = [] if following is None else ["--dalsi-lhuta", str(following)]
+            plan = json.loads(self.tool("payment_calendar.py", self.input, "--json", "--lhuta", str(term), *extra))
+            self.assertEqual(plan["dalsiLhutaPriznani"], following or term)
+            return [(e["den"], e["castka"]) for e in plan["udalosti"] if e["udalost"].startswith("záloha na daň")]
+
+        half, quarter = ({"osvc": {"zivnost": n}} for n in (1500000, 3000000))
+        for term in (3, 4, 6):
+            june = "2027-06-15" if term == 6 else "2026-06-15"
+            self.assertEqual(schedule(2025, half, term), sorted([(june, 23700), ("2026-12-15", 23700)]))
+            self.assertEqual([d for d, _ in schedule(2025, quarter, term)],
+                             sorted([june, "2026-09-15", "2026-12-15", "2027-03-15"]))
+        for first, second in ((3, 6), (6, 4)):
+            old = schedule(2025, quarter, first, second)
+            new = schedule(2026, half, second, first)
+            self.assertEqual([d for d, _ in old if "-06-" in d],
+                             ["2026-06-15", "2027-06-15"] if first == 3 else [])
+            self.assertEqual([d for d, _ in new if "-06-" in d],
+                             ["2027-06-15", "2028-06-15"] if first == 6 else [])
+            results = self.years_result({"rok": 2025, "varianta": quarter, "lhutaPriznani": first},
+                                        {"rok": 2026, "varianta": half, "lhutaPriznani": second},
+                                        {"rok": 2027, "zmeny": {}, "lhutaPriznani": first})
+            for entry in results[1:]:
+                paid = sum(amount for d, amount in old + new if d.startswith(str(entry["rok"])))
+                self.assertEqual(entry["vstup"]["platbyDane"]["ostatniDanoveZalohy"], paid)
+            self.assertEqual({p["puvod"] for p in results[2]["prenosy"]}, {2025, 2026})
+
     def test_payment_calendar_report_exceptions(self):
         def plan(year, variant, *args):
             self.input.write_text(json.dumps({"rok": year, "varianty": [variant]}))

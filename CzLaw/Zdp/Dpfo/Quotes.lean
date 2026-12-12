@@ -28,9 +28,11 @@ pocitajici deklarace `law_rule` potrebuje aspon jednu citaci druhu `.rule`.
 namespace CzLaw.Zdp.Dpfo
 
 def quotes : List Quote := [
-  ⟨.rule, [``advanceDueDay], "sb-1992-586_2026-08-01", "norma/cast_3/par_38a/odst_3",
+  ⟨.rule, [``advanceDates], "sb-1992-586_2026-08-01", "norma/cast_3/par_38a/odst_1",
+    "Zálohové období je období od prvního dne následujícího po uplynutí posledního dne lhůty pro podání daňového přiznání za minulé zdaňovací období do posledního dne lhůty pro podání daňového přiznání v následujícím zdaňovacím období."⟩,
+  ⟨.rule, [``advanceDueDay, ``advanceDates], "sb-1992-586_2026-08-01", "norma/cast_3/par_38a/odst_3",
     "První záloha je splatná do 15. dne šestého měsíce zdaňovacího období a druhá je splatná do 15. dne dvanáctého měsíce zdaňovacího období."⟩,
-  ⟨.rule, [``advanceDueDay], "sb-1992-586_2026-08-01", "norma/cast_3/par_38a/odst_4",
+  ⟨.rule, [``advanceDueDay, ``advanceDates], "sb-1992-586_2026-08-01", "norma/cast_3/par_38a/odst_4",
     "První záloha je splatná do 15. dne třetího měsíce zdaňovacího období, druhá záloha je splatná do 15. dne šestého měsíce zdaňovacího období, třetí záloha je splatná do 15. dne devátého měsíce zdaňovacího období a čtvrtá záloha je splatná do 15. dne dvanáctého měsíce zdaňovacího období."⟩,
   ⟨.rule, [``advanceDueDay], "sb-2009-280_2026-01-01", "norma/cast_2/hlava_2/par_33/odst_4",
     "Připadne-li poslední den lhůty na sobotu, neděli nebo svátek, je posledním dnem lhůty nejblíže následující pracovní den"⟩,

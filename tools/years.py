@@ -7,9 +7,9 @@ from fractions import Fraction
 import json
 from pathlib import Path
 
-from model_cli import annual_options, form_notes, money_json, single_person_batch
+from model_cli import annual_options, form_notes, money_json, run_model, single_person_batch
 
-YEAR_KEYS = {"rok", "varianta", "zmeny", "mesicPrehledu", "odhad"}
+YEAR_KEYS = {"rok", "varianta", "zmeny", "mesicPrehledu", "odhad", "lhutaPriznani"}
 AMOUNTS = ("danPoBonusu", "danDppMimoPriznani", "zdravotni", "duchodove", "socialniZamestnance", "zdravotniZamestnance", "odvody", "tokPoOdvodech")
 # Pole, ktera patri jen svemu roku. Do dalsiho roku se nededi, plni je prenos nebo vstup toho roku.
 YEARLY = (("drivejsiZtraty",), ("platbyDane",), ("osvc", "prechod"),
@@ -59,6 +59,9 @@ def read_years(data):
             raise ValueError("první rok musí obsahovat pole varianta")
         if i and entry["rok"] != years[i - 1]["rok"] + 1:
             raise ValueError("roky musí následovat bezprostředně po sobě")
+        term = entry.get("lhutaPriznani", 3)
+        if type(term) is not int or term not in (3, 4, 6):
+            raise ValueError(f"roky[{i}].lhutaPriznani musí být 3, 4 nebo 6 měsíců")
         month = entry.get("mesicPrehledu")
         if month is not None and month not in range(1, 13):
             raise ValueError(f"roky[{i}].mesicPrehledu musí být měsíc 1 až 12")
@@ -66,7 +69,7 @@ def read_years(data):
         if not isinstance(own, dict):
             raise ValueError(f"roky[{i}].varianta musí být objekt")
         result.append({**annual_options(data), "rok": entry["rok"], "vlastni": own,
-                       "mesicPrehledu": month, "odhad": entry.get("odhad")})
+                       "mesicPrehledu": month, "lhutaPriznani": term, "odhad": entry.get("odhad")})
     return result
 
 
@@ -79,7 +82,7 @@ def assess(entry, variant):
     return dict(data["varianty"][0], odhad=data.get("odhad"))
 
 
-def carry(previous, variant, year, month, pending):
+def carry(previous, variant, year, month, pending, term):
     """Doplni do varianty hodnoty z predchoziho roku. Vraci seznam prenosu a poznamky, co prenest neslo."""
     carried, notes = [], []
     source, rows, payments = previous["rok"], previous["vysledek"]["radky"], previous["vysledek"]["platby"]
@@ -104,10 +107,18 @@ def carry(previous, variant, year, month, pending):
             variant["drivejsiZtraty"].append({"rok": origin, "zustatek": whole, "uplatnit": whole})
             record(f"drivejsiZtraty[{len(variant['drivejsiZtraty']) - 1}].zustatek", whole, origin, label)
 
-    # § 38a odst. 3 a 4: zalohy splatne v tomto roce. Breznova zaloha ctvrtletniho platce patri az dalsimu roku.
-    advances = [(source, a["castka"], a["mesic"]) for a in payments.get("zalohyDalsiObdobi") or [] if a["mesic"] > 3]
-    advances += pending
-    later = [(source, a["castka"], a["mesic"]) for a in payments.get("zalohyDalsiObdobi") or [] if a["mesic"] <= 3]
+    # Stejne obdobi jako v platebnim kalendari. Pozdejsi splatnosti pockaji na dalsi rok.
+    advances, later = list(pending), []
+    amounts = {a["mesic"]: a["castka"] for a in payments.get("zalohyDalsiObdobi") or []}
+    if amounts:
+        query = {"rok": source, "lhutaPriznani": previous["lhutaPriznani"], "dalsiLhutaPriznani": term}
+        if previous["vysledek"].get("odhad"):
+            query["odhad"] = previous["vysledek"]["odhad"]
+        for due in run_model(query, "terminy")["zalohyDane"]:
+            m = due["mesic"]
+            if m in amounts:
+                target = advances if int(due["den"][:4]) == year else later
+                target.append((source, amounts[m], m))
     if advances:
         employed = any(key in variant for key in ("zamestnani", "mzdyPoMesicich"))
         paid = variant.get("platbyDane")
@@ -161,17 +172,18 @@ def compute(years):
         variant = copy.deepcopy(entry["vlastni"])
         carried, notes = [], []
         if results:
-            carried, notes, pending = carry(results[-1], variant, entry["rok"], entry["mesicPrehledu"], pending)
+            carried, notes, pending = carry(results[-1], variant, entry["rok"], entry["mesicPrehledu"], pending, entry["lhutaPriznani"])
         try:
             outcome = assess(entry, variant)
         except ValueError as error:
             raise ValueError(f"rok {entry['rok']}: {str(error).removeprefix('chyba: ')}") from None
-        results.append({"rok": entry["rok"], "vstup": variant, "prenosy": carried, "poznamky": notes, "vysledek": outcome})
+        results.append({"rok": entry["rok"], "lhutaPriznani": entry["lhutaPriznani"],
+                        "vstup": variant, "prenosy": carried, "poznamky": notes, "vysledek": outcome})
     return results
 
 
 def summary(results):
-    years = [{"rok": r["rok"], "castky": {k: r["vysledek"]["castky"].get(k) for k in AMOUNTS},
+    years = [{"rok": r["rok"], "lhutaPriznani": r["lhutaPriznani"], "castky": {k: r["vysledek"]["castky"].get(k) for k in AMOUNTS},
               "korekce": r["vysledek"]["korekce"], "omezeniKorekci": r["vysledek"]["omezeniKorekci"],
               "prenosy": r["prenosy"], "poznamky": r["poznamky"], "vstup": r["vstup"],
               **({"odhad": r["vysledek"]["odhad"]} if r["vysledek"].get("odhad") else {})} for r in results]
@@ -223,6 +235,7 @@ def text(result, moved=None):
             continue
         lines.append(" | ".join([label.ljust(width)] + [cell(y["castky"][key]).rjust(12) for y in years]
                                 + [cell(result["soucet"][key]).rjust(12)]))
+    lines.append("Lhůty přiznání v měsících – " + ", ".join(f"{y['rok']} ({y['lhutaPriznani']})" for y in years))
     for y in years:
         if y["prenosy"] or y["poznamky"] or y.get("odhad") or y["korekce"] or y["omezeniKorekci"]:
             lines += ["", f"Rok {y['rok']}"]

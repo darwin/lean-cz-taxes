@@ -30,7 +30,7 @@ def event(deadline, kind, recipient, amount=None, note=None):
     return result
 
 
-def calendar(year, variant, assessed, filing_months, filed):
+def calendar(year, variant, assessed, filing_months, filed, next_filing=None):
     """Platby a podani jedne varianty: zalohy behem roku, priznani, prehledy a doplatky po jeho skonceni."""
     amounts, payments, rows = assessed["castky"], assessed["platby"], assessed["radky"]
     events, notes = [], []
@@ -40,6 +40,8 @@ def calendar(year, variant, assessed, filing_months, filed):
     no_return = duty.startswith("ne (")
     query = {"rok": year, "lhutaPriznani": filing_months,
              "bezPriznani": no_return and not flat_tax, "nesplneniPausalu": in_regime and not flat_tax}
+    if next_filing is not None:
+        query["dalsiLhutaPriznani"] = next_filing
     if not flat_tax:
         query.update({key: day for key, day in filed.items() if day})
     dates = run_model(query, "terminy")
@@ -84,10 +86,15 @@ def calendar(year, variant, assessed, filing_months, filed):
                 events.append(event(dates[due], f"doplatek na {label}" if balance > 0 else f"přeplatek na {label}",
                                     recipient, balance))
     advances = {a["mesic"]: a["castka"] for a in payments.get("zalohyDalsiObdobi") or []}
+    if advances:
+        notes.append(f"Zálohy vycházejí z daně za rok {year}. Lhůta přiznání za rok {year + 1} "
+                     f"je v modelu {dates['dalsiLhutaPriznani']} měsíců. Před začátkem období může být splatná "
+                     "záloha podle starší daně, kterou tento kalendář nezná.")
     events += [event(d, f"záloha na daň podle poslední známé daňové povinnosti ({d['mesic']}. měsíc)", TAX, advances[d["mesic"]])
                for d in dates["zalohyDane"] if d["mesic"] in advances]
     events.sort(key=lambda e: e["den"])
-    return {"rok": year, "nazev": assessed["nazev"], "lhutaPriznani": filing_months, "udalosti": events, "poznamky": notes,
+    return {"rok": year, "nazev": assessed["nazev"], "lhutaPriznani": filing_months,
+            "dalsiLhutaPriznani": dates["dalsiLhutaPriznani"], "udalosti": events, "poznamky": notes,
             "oznameniPausalnihoRezimuDalsiRok": dates["oznameniPausalnihoRezimuDalsiRok"]}
 
 
@@ -113,6 +120,7 @@ def main():
     parser.add_argument("soubor", type=Path)
     parser.add_argument("--varianta", type=int, default=1, help="pořadí vstupní varianty od 1")
     parser.add_argument("--lhuta", type=int, choices=(3, 4, 6), default=3, help="lhůta přiznání v měsících (§ 136 daňového řádu)")
+    parser.add_argument("--dalsi-lhuta", type=int, choices=(3, 4, 6), help="lhůta za další rok, výchozí jako --lhuta")
     parser.add_argument("--podani-prehledu-duchodove", metavar="RRRR-MM-DD")
     parser.add_argument("--podani-prehledu-zdravotni", metavar="RRRR-MM-DD")
     parser.add_argument("--json", action="store_true")
@@ -126,7 +134,7 @@ def main():
         year, assessed = outcome["rok"], outcome["varianty"][0]
         result = calendar(year, variant, assessed, args.lhuta,
                           {"podaniPrehleduDuchodove": args.podani_prehledu_duchodove,
-                           "podaniPrehleduZdravotni": args.podani_prehledu_zdravotni})
+                           "podaniPrehleduZdravotni": args.podani_prehledu_zdravotni}, args.dalsi_lhuta)
     except ValueError as error:
         parser.exit(1, f"chyba: {str(error).removeprefix('chyba: ')}\n")
     print(money_json(result) if args.json else text(result))

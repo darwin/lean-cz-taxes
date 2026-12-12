@@ -1679,12 +1679,17 @@ def deadlineJson (d : CzLaw.DanovyRad.Deadlines.Deadline) (rule : Name) (law : S
 a doplatky po jeho skonceni a zalohy na dan v dalsim zalohovem obdobi. -/
 -- MODEL: [calendar.law] lhuty po skonceni roku pocitame podle zneni ucinneho v obdobi modelu.
 def deadlinesCommand (data : Json) : Except String String := do
-  let root ← inputObj "$" data ["rok", "lhutaPriznani", "bezPriznani", "nesplneniPausalu",
+  let root ← inputObj "$" data ["rok", "odhad", "lhutaPriznani", "dalsiLhutaPriznani", "bezPriznani", "nesplneniPausalu",
     "podaniPrehleduDuchodove", "podaniPrehleduZdravotni"]
   let year := (← requiredAmount root "rok").toNat
-  if (Params.ofYear? year).isNone then throw s!"nepodporovane obdobi {year} pro lhuty"
+  let p ← match root.fields.get? "odhad", Params.ofYear? year with
+    | some estimate, _ => parseEstimate estimate year
+    | none, some p => pure p
+    | none, none => throw s!"nepodporovane obdobi {year} pro lhuty"
   let months := ((← optionalAmount root "lhutaPriznani").getD 3).toNat
   if !([3, 4, 6].contains months) then throw "$.lhutaPriznani musi byt 3, 4 nebo 6 mesicu"
+  let nextMonths := ((← optionalAmount root "dalsiLhutaPriznani").getD months).toNat
+  if !([3, 4, 6].contains nextMonths) then throw "$.dalsiLhutaPriznani musi byt 3, 4 nebo 6 mesicu"
   let y : Int := year
   let filing := CzLaw.DanovyRad.Deadlines.filingDeadline y months
   let noReturn ← flag root "bezPriznani"
@@ -1706,8 +1711,8 @@ def deadlinesCommand (data : Json) : Except String String := do
   let monthly (rule : Name) (law : String) (due : Nat → CzLaw.DanovyRad.Deadlines.Deadline) : Json :=
     toJson ((List.range 12).map fun i => deadlineJson (due (i + 1)) rule law [("mesic", toJson (i + 1))])
   let filingLaw := "§ 136 odst. 1 a 2 daňového řádu"
-  return (Json.mkObj [
-    ("rok", toJson year), ("lhutaPriznani", toJson months),
+  return (Json.mkObj <| (estimateJson p).toList.map (("odhad", ·)) ++ [
+    ("rok", toJson year), ("lhutaPriznani", toJson months), ("dalsiLhutaPriznani", toJson nextMonths),
     ("oznameniPausalnihoRezimu", deadlineJson (CzLaw.Zdp.PausalniRezim.notificationDeadline y)
       ``CzLaw.Zdp.PausalniRezim.notificationDeadline "§ 38lc odst. 1 a § 38lda odst. 1"),
     ("oznameniPausalnihoRezimuDalsiRok", deadlineJson (CzLaw.Zdp.PausalniRezim.notificationDeadline (y + 1))
@@ -1733,9 +1738,8 @@ def deadlinesCommand (data : Json) : Except String String := do
       ``CzLaw.ZdravotniPojistne.Osvc.balanceDueDay
       (if failedFlat then "§ 8 odst. 5 a § 24 odst. 2 zákona č. 592/1992 Sb." else "§ 8 odst. 5 zákona č. 592/1992 Sb.")
       (dates healthFiled healthReport)),
-    -- § 38a odst. 3 a 4: zalohy dalsiho zalohoveho obdobi. Breznova zaloha ctvrtletniho platce pripada az na rok po nem.
-    ("zalohyDane", toJson ([3, 6, 9, 12].map fun m =>
-      deadlineJson (advanceDueDay (if m == 3 then y + 2 else y + 1) m) ``advanceDueDay "§ 38a odst. 3 a 4" [("mesic", toJson m)]))
+    ("zalohyDane", toJson ((advanceDates y months nextMonths).map fun (m, due) =>
+      deadlineJson due ``advanceDates "§ 38a odst. 1, 3 a 4" [("mesic", toJson m)]))
   ]).compress
 
 def vatCommand (data : Json) : Except String String := do

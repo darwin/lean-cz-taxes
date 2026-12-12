@@ -82,6 +82,17 @@ theorem advance_due_2027 :
     [6, 12].map (fun m => DanovyRad.Deadlines.ymd (advanceDueDay 2027 m).last) = [(2027, 6, 15), (2027, 12, 15)] := by
   decide +kernel
 
-attribute [law_rule] advanceDueDay
+/-- § 38a odst. 1, 3 a 4: terminy mezi dvema lhutami priznani. Pri zmene lhuty mohou
+do jednoho zalohoveho obdobi spadat dva cervny nebo zadny. -/
+def advanceDates (year : Int) (months nextMonths : Nat) : List (Nat × DanovyRad.Deadlines.Deadline) :=
+  let first := (DanovyRad.Deadlines.filingDeadline year months).last.toEpochDay.val
+  let last := (DanovyRad.Deadlines.filingDeadline (year + 1) nextMonths).last.toEpochDay.val
+  [3, 6, 9, 12].flatMap fun m =>
+    [year + 1, year + 2].filterMap fun y =>
+      let due := advanceDueDay y m
+      let day := due.last.toEpochDay.val
+      if first < day && day ≤ last then some (m, due) else none
+
+attribute [law_rule] advanceDueDay advanceDates
 
 end CzLaw.Zdp.Dpfo
