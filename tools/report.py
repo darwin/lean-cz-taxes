@@ -71,17 +71,23 @@ def sections(receipt, limits):
         users = ", ".join(v["nazev"] for v in variants if key in v["vyklady"])
         notes.append(f"`{key}` ({users}): {receipt['vyklady'][key]['text']}")
     result.append(("Použité výklady", notes or ["Doklad neuvádí žádný výklad."], False))
-    near = []
+    near, restrictions = [], []
     for person in limits:
+        restrictions.extend(f"{person['nazev']} – `{b['id']}` – {b['omezeni']}"
+                            for b in person["hranice"] if "omezeni" in b)
         rows = sorted(person["hranice"], key=lambda b: (abs(b["rezerva"]), b["id"]))[:NEAREST]
         for b in rows:
             text = (f"{person['nazev']}: {KINDS[b['druh']]} `{b['id']}` {money(b['mez'])} podle {b['ustanoveni']}, "
                     f"hodnota {money(b['hodnota'])}, rezerva {money(b['rezerva'])}")
             if "rozdil" in b:
-                text += (f"; mezi {money(b['pred'])} a {money(b['po'])} v poli `{b['menenePole']}` se odvody změní o "
-                         f"{money(b['rozdil']['odvody'])} a čistý tok o {money(b['rozdil']['tokPoOdvodech'])}")
+                text += (f". Změna pole o {money(b['zmenaPole'])} překročí hranici. Mezi {money(b['pred'])} a {money(b['po'])} v poli `{b['menenePole']}` se odvody změní o "
+                         f"{money(b['rozdil']['odvody'])}")
+                if b["rozdil"]["tokPoOdvodech"] is not None:
+                    text += f" a čistý tok o {money(b['rozdil']['tokPoOdvodech'])}"
             near.append(text + f" (`{b['deklarace']}`)")
     result.append(("Nejbližší hranice", near or ["Model u variant neměří žádnou hranici."], False))
+    if restrictions:
+        result.append(("Omezení hledání hranic", restrictions, False))
     return result
 
 

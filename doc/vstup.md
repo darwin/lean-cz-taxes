@@ -248,7 +248,8 @@ U cenných papírů hledá přepínač `--krok 0.01` sousední příjmy po halé
 
 - `druh` rozlišuje strop (nad ním se částka dál nezapočte), mez (překročením se mění režim) a práh (výhoda vznikne až jeho dosažením).
 - `rezerva` je vzdálenost veličiny od hranice na straně, na které podmínka platí. Záporná rezerva znamená, že je veličina na druhé straně.
-- `zmenaPole` říká, o kolik korun se musí změnit první pole vstupu, které veličinu ovlivňuje, aby hranice změnila stav. Sloupce za hranicí porovnávají dvě sousední koruny, mezi kterými ke změně dojde.
+- `zmenaPole` říká, o kolik korun se musí změnit první pole vstupu, které veličinu ovlivňuje, aby hranice změnila stav. Sloupce za hranicí porovnávají sousední hodnoty. U cenných papírů s haléřovou částí v `cpPrijmy` nebo `cpUhrn` je krok jeden haléř, jinak jedna koruna. O stejnou částku se posouvá i zadaný úhrn.
+- Když změně brání pevný `duchodovyUrcenyZaklad`, u hranice se zobrazí `omezeni`. Zpráva uvede všechny takové hranice zvlášť.
 
 Varianta `CP 100 000` má u cenných papírů rezervu 0 Kč a další koruna sníží čistý tok o 7 499 Kč. Obrat pro DPH nástroj odhaduje příjmy ze samostatné činnosti a dopad registrace nepočítá. Limity spolupráce podle § 13 hlídá už kontrola vstupu. Přepínač `--json` vrátí stejné údaje strojově.
 

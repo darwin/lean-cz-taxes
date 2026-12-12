@@ -70,43 +70,64 @@ class Series:
         return self.cache[x]
 
 
+class UnreachableBoundary(ValueError):
+    """Platny vstup, od ktereho nelze pri pevnem zakladu dojit k hranici."""
+
+
 def crossing(series, variant, boundary, limit=10 ** 10):
-    """Sousedni hodnoty pole, mezi kterymi hranice zmeni stav. Hleda od vychozi hodnoty smerem k hranici."""
-    def met(x):
-        series.load([x])
-        return series.status[x][variant].get(boundary["id"])
-    start = int(series.start[variant])
-    state = met(start)
+    """Hleda zmenu stavu od skutecne vychozi hodnoty po korunach nebo halerich."""
+    start = series.start[variant]
+    cents = series.key == "cpPrijmy" and (start % 1 or number(boundary["hodnota"]) % 1)
+    scale = 100 if cents else 1
+    series.load([start])
+    state = series.status[start][variant].get(boundary["id"])
     if state is None:
         return None
     up = state != (boundary["druh"] == "prah")
-    step = max(1, abs(int(boundary["rezerva"])))
-    # Cely zdvojovany vejir spocita jedno volani modelu.
-    offsets, total = [], 0
-    while total < limit:
-        total += step
-        offsets.append(total)
-        step *= 2
-    ladder = [start + o for o in offsets if start + o <= limit] if up else sorted({max(0, start - o) for o in offsets}, reverse=True)
-    series.load(ladder)
-    lo = hi = start
-    for x in ladder:
-        if met(x) != state:
-            lo, hi = (lo, x) if up else (x, hi)
-            break
-        lo, hi = (x, x) if up else (x, x)
-    else:
+    maximum = int(((limit - start) if up else start) * scale)
+
+    def point(offset):
+        return start + Decimal(offset if up else -offset) / scale
+
+    def changed(offset):
+        return series.status[point(offset)][variant].get(boundary["id"]) != state
+
+    def bracket(offsets, lo):
+        # Pri neplatnem pokusu puvodni zaklad nemenime. Zuzime hledani k prvni
+        # zmene nebo k prvnimu nepripustnemu kroku, podle toho, co prijde driv.
+        try:
+            series.load(point(o) for o in offsets)
+        except ValueError as error:
+            if "duchodovyUrcenyZaklad vyzaduje ucast" not in str(error):
+                raise
+            if len(offsets) == 1:
+                return lo, offsets[0], True
+            mid = len(offsets) // 2
+            return bracket(offsets[:mid], lo) or bracket(offsets[mid:], offsets[mid - 1])
+        for offset in offsets:
+            if changed(offset):
+                return lo, offset, False
+            lo = offset
         return None
+
+    step = max(1, int(abs(number(boundary["rezerva"])) * scale))
+    ladder, total = [], 0
+    while total < maximum:
+        total = min(maximum, total + step)
+        ladder.append(total)
+        step *= 2
+    found = bracket(ladder, 0)
+    if not found:
+        return None
+    lo, hi, blocked = found
     while hi - lo > 1:
-        # Jedno volani modelu spocita cely vejir bodu, takze hledani skonci po nekolika volanich.
-        inner = sorted({lo + (hi - lo) * k // 64 for k in range(1, 64)} - {lo, hi})
-        series.load(inner)
-        for mid in inner:
-            if (met(mid) == state) == up:
-                lo = max(lo, mid)
-            else:
-                hi = min(hi, mid)
-    return lo, hi
+        # Pod pevnym zakladem muze byt cely konec davky neplatny. Tam pulime po jednom.
+        count = 2 if blocked else min(64, hi - lo)
+        inner = [lo + (hi - lo) * k // count for k in range(1, count)]
+        lo, hi, blocked = bracket(inner, lo) or (inner[-1], hi, blocked)
+    if blocked:
+        raise UnreachableBoundary("Hranice je mimo přípustný rozsah při zadaném duchodovyUrcenyZaklad.")
+    return tuple(sorted((plain(point(lo)), plain(point(hi)))))
 
 
 def metric(series, variant, amount, against=None):

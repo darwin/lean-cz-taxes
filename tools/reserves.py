@@ -6,13 +6,13 @@ from pathlib import Path
 import sys
 
 from model_cli import differences, money_json, read_scenarios, run_model
-from scan import Series, crossing, plain
+from scan import Series, UnreachableBoundary, crossing, plain
 
 KINDS = {"strop": "strop", "mez": "mez", "prah": "práh"}
 
 
 def reserves(options, scenario, cash="auto"):
-    """Hranice kazdeho poplatnika varianty. Zmenu za hranici dohleda po korune v prvnim poli, ktere velicinu meni."""
+    """Hranice kazdeho poplatnika varianty. Zmenu za hranici dohleda v prvnim poli, ktere velicinu meni."""
     assessed = run_model(dict(options, varianty=[scenario]))["varianty"]
     result = []
     searched = {}
@@ -23,12 +23,16 @@ def reserves(options, scenario, cash="auto"):
             if len(assessed) == 1 and boundary["pole"]:
                 path = boundary["pole"][0]
                 series = searched.setdefault(path, Series(options, [scenario], path, cash))
-                found = crossing(series, 0, boundary)
+                try:
+                    found = crossing(series, 0, boundary)
+                except UnreachableBoundary as error:
+                    row["omezeni"] = str(error)
+                    found = None
                 if found:
                     before, after = found
-                    start = int(series.start[0])
+                    start = series.start[0]
                     row.update(menenePole=path, pred=before, po=after,
-                               zmenaPole=(after if start <= before else before) - start,
+                               zmenaPole=plain((after if start <= before else before) - start),
                                rozdil={k: (None if v is None else plain(v))
                                        for k, v in differences(series.at(before)[0], series.at(after)[0]).items()})
             rows.append(row)
@@ -58,6 +62,7 @@ def table(variants):
         for row in rows:
             cells = [cell.ljust(w) if i in (0, 1, 2, 6) else cell.rjust(w) for i, (cell, w) in enumerate(zip(row, widths))]
             lines.append("  " + " | ".join(cells).rstrip())
+        lines.extend(f"  {b['id']} – {b['omezeni']}" for b in variant["hranice"] if "omezeni" in b)
         lines.append("")
     return "\n".join(lines)
 

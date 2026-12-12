@@ -356,6 +356,53 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(employee["prijemManzela"]["rozdil"]["odvody"], 24840)
         self.assertIn("| § 4 odst. 1 písm. t) | mez  | 100 000 |", self.tool("reserves.py", example, "--varianta", "7"))
 
+    def test_reserves_cents(self):
+        def scenario(total, separate):
+            sales = {"cpPrijmy": 80000 if separate else float(total), "cpNaklady": 50000}
+            if separate:
+                sales["cpUhrn"] = float(total)
+            return {"ostatni": sales, "zamestnani": 600000}
+
+        cases = [(Decimal(value), separate) for separate in (False, True)
+                 for value in ("99999.99", "100000", "100000.01")]
+        variants = [scenario(total, separate) for total, separate in cases]
+        self.input.write_text(json.dumps({"varianty": variants}), encoding="utf-8")
+        rows = json.loads(self.tool("reserves.py", self.input, "--json"), parse_float=Decimal)["varianty"]
+        self.assertIn("Změna pole o -0,01 Kč", self.tool("report.py", self.input))
+        for (total, separate), variant, row in zip(cases, variants, rows):
+            b, = (h for h in row["hranice"] if h["id"] == "cennePapiry")
+            change = b["zmenaPole"]
+            self.assertEqual(change, Decimal("0.02") if total < 100000 else 1 if total == 100000 else Decimal("-0.01"))
+            for key in ("cpPrijmy", "cpUhrn") if separate else ("cpPrijmy",):
+                sales = variant["ostatni"]
+                sales[key] = float(Decimal(str(sales[key])) + change)
+        self.input.write_text(json.dumps({"varianty": variants}), encoding="utf-8")
+        changed = json.loads(invoke(DPFO, "--data", self.input).stdout)["varianty"]
+        for (total, _), v in zip(cases, changed):
+            b, = (h for h in v["hranice"] if h["id"] == "cennePapiry")
+            self.assertEqual(b["splneno"], total > 100000)
+
+    def test_reserves_fixed_pension_base(self):
+        insurance = {"duchodoveHlavniMesicu": 12, "duchodovyUrcenyZaklad": 230000}
+        data = {"varianty": [{"osvc": {"zivnost": 1000000}, "pojistne": insurance}]}
+        self.input.write_text(json.dumps(data), encoding="utf-8")
+        rows = json.loads(self.tool("reserves.py", self.input, "--json"))["varianty"][0]["hranice"]
+        by_id = {h["id"]: h for h in rows}
+        self.assertIn("rozdil", by_id["nepredepsanaDan"])
+        self.assertIn("duchodovyUrcenyZaklad", by_id["vyssiSazba"]["omezeni"])
+        self.assertNotIn("rozdil", by_id["vyssiSazba"])
+        self.assertIn("obratDph – Hranice je mimo", self.tool("reserves.py", self.input))
+        for flags in ([], ["--html"]):
+            report = self.tool("report.py", self.input, *flags)
+            self.assertIn("důchodové pojistné 67 160 Kč", report)
+            self.assertIn("maximalniZaklad", report)
+            self.assertIn("Hranice je mimo", report)
+        insurance["duchodovyUrcenyZaklad"] = 219999
+        self.input.write_text(json.dumps(data), encoding="utf-8")
+        for tool in ("report", "reserves"):
+            self.assert_error(invoke(sys.executable, ROOT / f"tools/{tool}.py", self.input), 1,
+                              "duchodovyUrcenyZaklad vyzaduje ucast")
+
     def test_goal_seek(self):
         trade = {"osvc": {"zivnost": 0, "vydaje": "pausal"}, "tok": {"prijato": 0, "zaplaceno": 0},
                  "pojistne": {"zdravotniMinimumMesicu": 12, "duchodoveHlavniMesicu": 12}}
@@ -955,8 +1002,8 @@ class CommandLineTests(unittest.TestCase):
                          ["OSVC pausalni dan", "OSVC skutecne", "OSVC pausal"])
         for cash in ("390 072", "335 876", "303 980"):
             self.assertIn(f"čistý tok {cash} Kč", flow)
-        self.assertIn("- CP 100 001: mez `cennePapiry` 100 000 Kč podle § 4 odst. 1 písm. t), hodnota 100 001 Kč, rezerva -1 Kč; "
-                      "mezi 100 000 Kč a 100 001 Kč v poli `ostatni.cpPrijmy` se odvody změní o 7 500 Kč a čistý tok o -7 499 Kč "
+        self.assertIn("- CP 100 001: mez `cennePapiry` 100 000 Kč podle § 4 odst. 1 písm. t), hodnota 100 001 Kč, rezerva -1 Kč. "
+                      "Změna pole o -1 Kč překročí hranici. Mezi 100 000 Kč a 100 001 Kč v poli `ostatni.cpPrijmy` se odvody změní o 7 500 Kč a čistý tok o -7 499 Kč "
                       "(`CzLaw.Zdp.Dpfo.securitiesExemptLimit`)", text)
         self.assertIn("`CzLaw.Zdp.Dpfo.securitiesExemptLimit` (CP 100 000, CP 100 001): § 4 odst. 1 písm. t (sb-1992-586_2026-08-01)", text)
         self.assertIn("`flat-expenses.precision` (OSVC pausal", text)
