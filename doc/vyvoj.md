@@ -6,6 +6,7 @@ Pro toho, kdo chce model číst, rozšiřovat nebo znovu sestavit jeho zdrojové
 
 | cesta | obsah |
 | --- | --- |
+| [`CzLaw/`](../CzLaw/README.md) | právní model v Leanu, ukázka výpočtu s citacemi a důkazem, přehled témat |
 | `CzLaw/Basic.lean` | přesné racionální částky v Kč a společné zaokrouhlení |
 | `CzLaw/Quote.lean` | struktura a druh citace, export číselných hodnot ke kontrole (společné) |
 | `CzLaw/DanovyRad/Rounding/` | pravidla a citace, zákon č. 280/2009 Sb.: zaokrouhlení daně (§ 146) |

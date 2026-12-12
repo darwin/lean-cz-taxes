@@ -3,7 +3,8 @@
 **Počítáme české daně v [Leanu 4](https://lean-lang.org).** Pro stejné příjmy a výdaje lze porovnat, kolik OSVČ
 zbude po dani a pojistném při uplatnění skutečných výdajů, při využití výdajového paušálu a v paušálním režimu.
 
-Model pro roky 2025 až 2027 převádí pravidla daně z příjmů fyzických osob a pojistného OSVČ na spustitelný výpočet.
+[Knihovna CzLaw](CzLaw/README.md) převádí pravidla daně z příjmů fyzických osob a pojistného OSVČ pro roky
+2025 až 2027 na spustitelný výpočet.
 Vlastnosti výpočtu ověřuje jádro Leanu a každá částka převzatá ze zákona má doslovnou citaci ustanovení, kterou
 skript ověří proti otevřeným datům [e-Sbírky](https://opendata.eselpoint.cz/).
 

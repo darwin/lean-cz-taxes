@@ -4,7 +4,7 @@ Chceme umět vysvětlit, **co plyne z našeho výkladu zákona** a **jakou čás
 Tyto dvě odpovědi se mohou lišit už při zaokrouhlení jediného řádku. Z toho, jak elektronické přiznání
 EPO zaokrouhlilo výdaje, ještě neplyne, že zákon vyžaduje právě tento postup.
 
-Proto [`CzLaw`](../CzLaw.lean) obsahuje právní model s citacemi předpisů a [`Formulare`](../Formulare.lean)
+Proto [`CzLaw`](../CzLaw/README.md) obsahuje právní model s citacemi předpisů a [`Formulare`](../Formulare.lean)
 nad ním provádí korekce doložené [záznamy z formulářů](../examples/formulare/).
 
 **Závislost vede jen jedním směrem.** `Formulare` přebírá z `CzLaw` například sazby a stropy výdajů.
