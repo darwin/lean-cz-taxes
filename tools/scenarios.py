@@ -2,10 +2,12 @@
 
 from dataclasses import dataclass, field
 from decimal import Decimal
+from pathlib import Path
 import re
 
 from model_cli import run_model
-from scenario_reader import ASSIGN, FIELD, QUOTED, ScenarioError, Source, assigned_value, literal, read_files
+from scenario_reader import (ASSIGN, FIELD, QUOTED, ScenarioError, Source, assigned_value, literal,
+                             read_files, read_local, reference)
 from years import YEARLY
 
 
@@ -70,6 +72,7 @@ class Section:
     inputs: Fields = field(default_factory=Fields)
     options: Fields = field(default_factory=Fields)
     sources: dict = field(default_factory=dict)
+    imported: dict = field(default_factory=dict)
 
 
 @dataclass
@@ -96,6 +99,8 @@ class Document:
             entry = {"rok": int(part.name) if self.series else self.data["rok"], "chybi": [], "odhady": []}
             if not self.series:
                 entry["nazev"] = part.name
+            if part.imported:
+                entry["prevzato"] = part.imported
             for key, site in self.sites(part).items():
                 if site.status in ("odhad", "chybi"):
                     group = "odhady" if site.status == "odhad" else "chybi"
@@ -104,8 +109,6 @@ class Document:
 
     def select(self, names, ready, pending, parents):
         """Pri vyberu zachovame odkazy mezi vybranymi variantami. Ostatni zaklady rozbali Lean."""
-        if self.series and (names or ready):
-            raise self.site.error("Výběr variant patří do ročního scénáře. Řada let musí zůstat souvislá.")
         wanted = set(names)
         for name in wanted:
             if not any(s.name == name for s in self.sections):
@@ -124,12 +127,9 @@ class Document:
             for problem in entry["chybi"]:
                 key = (problem["soubor"], problem["radek"], problem["sloupec"], problem["pole"])
                 missing[key] = dict(problem, druh="chybi", zprava="Doplňte chybějící údaj.")
-        if pending:
-            self.sections = kept
-            return
         if not kept:
             raise self.site.error("Žádná varianta není bez otazníků. Seznam údajů zobrazí příkaz pending.")
-        if missing:
+        if missing and not pending:
             raise ScenarioError(*missing.values())
         if self.series or len(kept) == len(self.sections):
             return
@@ -188,11 +188,77 @@ YEAR = re.compile(r"rok\s+([0-9]{4})(?:\s+z\s+([0-9]{4}))?")
 VARIANT = re.compile(rf"varianta\s+({QUOTED})(?:\s+z\s+({QUOTED}))?")
 REMOVE = re.compile(rf"odeber\s+({FIELD})")
 
+IMPORT = re.compile(rf"prevezmi\s+({QUOTED})\s+variantu\s+({QUOTED})")
+
+
+def frozen_variant(raw, site, name):
+    """Cteme jen rozbalene rocni zadani z overeneho snimku. Jeho odkazy nesledujeme."""
+    from snapshots import load_bytes
+    try:
+        snapshot = load_bytes(raw)
+        result = snapshot["vysledek"]
+        if "roky" in result:
+            raise ValueError("Převzít lze pouze roční snímek.")
+        data = result["vstup"]
+        if type(data.get("rok")) is not int:
+            raise ValueError("Chybí rok převzatého snímku.")
+        matches = [(i, v) for i, v in enumerate(data["varianty"]) if v.get("nazev") == name]
+        if len(matches) != 1:
+            raise ValueError(f"Snímek musí obsahovat právě jednu variantu {name!r}.")
+        i, variant = matches[0]
+        notes = snapshot["udaje"][i] if "udaje" in snapshot else {}
+        sources = {}
+        for key, info in notes.items():
+            status = info["stav"]
+            if status not in ("znamy", "odhad"):
+                raise ValueError(f"Neplatný stav údaje {key} ve snímku.")
+            sources[key] = Source(site.file, status=status, origin=info.get("zdroj", ""),
+                                  confirmed=info.get("potvrzeno", ""))
+        return data, variant, sources
+    except (ValueError, ArithmeticError) as error:
+        raise site.error(str(error)) from None
+    except (KeyError, AttributeError, IndexError, TypeError):
+        raise site.error("Snímek nemá požadovanou strukturu.") from None
+
+
+def take_year(section, site, match, root, fingerprints, corrections):
+    path = reference(root, site, literal(match[1], site), "prevezmi")
+    name = literal(match[2], site)
+    relative = path.relative_to(root).as_posix()
+    frozen = path.suffix.lower() == ".json"
+    fallback = Source(relative, status="znamy")
+    if frozen:
+        data, variant, sources = frozen_variant(read_local(path, root, site, fingerprints), fallback, name)
+    else:
+        # Otazniky vsech prevzatych roku hlasime spolecne az po sestaveni rady.
+        doc = compile_document(path, root, fingerprints, names=[name], pending=True)
+        data = doc.data
+        variant, = data["varianty"]
+        sources = doc.sites(doc.sections[0])
+    if data["rok"] != int(section.name):
+        raise site.error(f"Soubor {relative} je pro rok {data['rok']}, očekávám rok {section.name}.")
+    if "?" not in (data.get("korekce"), corrections) and data.get("korekce", "formulare") != corrections:
+        raise site.error(f"Soubor {relative} a řada let mají různé nastavení korekcí.")
+    if data.get("korekce") == "?":
+        raise ScenarioError(sources["korekce"].issue("Doplňte volbu korekcí v ročním scénáři.", "korekce", "chybi"))
+    if "spoluprace" in variant:
+        raise site.error("V řadě let lze převzít jen jednu osobu bez spolupráce.")
+    for key, value in leaves(variant):
+        if key != "nazev":
+            section.inputs.put(key, value, sources.get(key, fallback))
+    if "odhad" in data:
+        for key, value in leaves(data["odhad"], "odhad"):
+            section.options.put(key, value, sources.get(key, fallback))
+    section.imported = {"soubor": relative, "varianta": name, "typ": "snimek" if frozen else "scenar"}
+
 
 def compile_document(path, root=None, fingerprints=None, *, names=(), ready=False, pending=False, parents=False):
+    root = Path(root).resolve() if root else Path(path).resolve().parent
     stream = iter(read_files(path, root, fingerprints))
     start, header, included = next(stream)
     series = header == "roky"
+    if series and (names or ready):
+        raise start.error("Výběr variant vyžaduje roční scénář. Řada let musí zůstat souvislá.")
     if included or (not series and not re.fullmatch(r"rok\s+[0-9]{4}", header)):
         raise start.error("Začněte řádkem rok 2026 nebo slovem roky pro navazující období.")
     data = {"roky": []} if series else {"rok": int(header.split()[1]), "varianty": []}
@@ -232,12 +298,24 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
             by_name[name] = section
             continue
 
+        take = IMPORT.fullmatch(line)
+        if take:
+            if included or not series or not section or section.base:
+                raise site.error("prevezmi patří přímo pod samostatný rok řady bez odkazu z.")
+            if section.imported or section.inputs.entries or "odhad" in section.options.as_object():
+                raise site.error("Pro rok už bylo zadáno převzetí, vlastní vstup nebo odhad parametrů.")
+            corrections = document.options.as_object().get("korekce", "formulare")
+            take_year(section, site, take, root, fingerprints, corrections)
+            continue
+
         remove = REMOVE.fullmatch(line)
         assignment = ASSIGN.fullmatch(line)
         if not (remove or assignment):
-            raise site.error("Očekávám variantu, rok, pouzij, odeber nebo pole = hodnota.")
+            raise site.error("Očekávám variantu, rok, pouzij, prevezmi, odeber nebo pole = hodnota.")
         key = (remove or assignment)[1]
         top = key.split(".")[0]
+        if section and section.imported and top not in {"mesicPrehledu", "lhutaPriznani"}:
+            raise site.error("K převzaté variantě lze přidat jen mesicPrehledu a lhutaPriznani.", key)
         if top in {"nazev", "zaklad", "rok", "varianty", "varianta", "zmeny", "roky"}:
             raise site.error("Pro jméno, základ nebo rok použijte hlavičku.", key)
         if top == "korekce" or (top == "odhad" and not series):

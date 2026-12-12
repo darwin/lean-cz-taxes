@@ -201,6 +201,37 @@ Volba `korekce` platí pro celou řadu a patří před první rok. Pole `lhutaPr
 a [odhad parametrů](vstup/roky.md#rok-bez-vyhlášených-parametrů) patří pod příslušný rok.
 Odhad budoucích tržeb označte třeba `osvc.zivnost = ~1 200 000 Kč`. `odhad` použijte jen pro nevyhlášené parametry modelu.
 
+### Převzetí roční varianty
+
+Máte-li pro jednotlivé roky už hotové scénáře, vyberte z každého jednu variantu.
+V následujícím výhledu je rok 2025 uzavřen ve snímku. Rok 2026 se řídí aktuálním plánem.
+
+```dane
+roky
+rok 2025
+    prevezmi "2025/uzavreno.json" variantu "Finální"
+rok 2026
+    prevezmi "2026/plan.md" variantu "Se zakázkou"
+rok 2027 z 2026
+    osvc.zivnost = ~1 450 000 Kč
+```
+
+- **Roční Markdown** se při každém překladu načte znovu, včetně společných podkladů.
+  Název vybírá přesně jednu variantu, i když jiná zůstala rozpracovaná. Odvozená varianta
+  převezme i údaje ze základu. Otazník v převzatých údajích blokuje výpočet řady.
+- **Roční [snímek](podklady.md#snímek-výpočtu)** v souboru `.json` poskytne uložené rozbalené
+  vstupy pojmenované varianty. Příkaz ověří otisk snímku. Původní soubory už nepotřebuje.
+  Obyčejný vstupní JSON ani snímek celé řady se sem nehodí.
+- **V obou případech se rok znovu spočítá dnešním modelem** včetně přenosů z dřívějších let řady.
+  Původní výsledek najdete v samotném snímku. Rok a volba `korekce` musí odpovídat řadě.
+  Případné parametry `odhad` se přebírají spolu s variantou.
+- Pod `rok RRRR` použijte jedno `prevezmi`. K němu lze doplnit `mesicPrehledu` a `lhutaPriznani`.
+  Změny samotného zadání patří do nové varianty v ročním souboru. Příkaz nelze kombinovat
+  s `rok … z …` ve stejném roce. Navazující rok může z převzatých údajů běžně dědit.
+- [Stejně jako u `pouzij`](#sdílené-podklady-a-odvozené-varianty) platí omezení kořene a relativní
+  cesty. `prevezmi` patří do hlavního souboru řady. `show` dohledá jednotlivá přiřazení, u snímku
+  odkazuje přímo na soubor snímku. V `show --json` i `years --json` čtěte `roky[].prevzato`.
+
 ## Stačí údaje pro moji otázku?
 
 Zápis může být správný i v situaci, kdy z výsledku nelze určit, kolik vám zbude.

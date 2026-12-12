@@ -20,6 +20,9 @@ zapíše do vstupu následujícího roku. Vyzkoušejte následující zadání.
 }
 ```
 
+V Markdownu můžete [převzít jednu variantu](../scenare.md#převzetí-roční-varianty) z ročního dokumentu
+nebo snímku. Překlad ji vloží jako `varianta`. Přenosy a přednost ručně zadaných údajů zůstávají stejné.
+
 První rok nese celou variantu ve tvaru ročního výpočtu. Další rok ji uvede znovu, nebo zapíše jen `zmeny`
 proti předchozímu roku: objekty se spojují a hodnota `null` pole odebere. Znovu zadejte údaje vázané na
 jediný rok, pokud je chcete použít i v dalším roce.

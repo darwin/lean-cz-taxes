@@ -9,10 +9,12 @@ from scenarios import ScenarioError, compile_document
 from test_scenarios import ScenarioCase
 
 
-class PlanningTests(ScenarioCase):
+class PlanningCase(ScenarioCase):
     def result(self, *args, error=False):
         return json.loads(self.cli(*args, "--json", error=error), parse_float=Decimal)
 
+
+class PlanningTests(PlanningCase):
     def test_evidence_and_confirmation(self):
         self.write('odpocty.dary = ~10 000 Kč zdroj "Plán #1"  # poznámka', "zdroje/dary.md")
         path = self.write('''rok 2026
@@ -111,6 +113,90 @@ rok 2026 z 2025
         self.assertTrue(changes["shodaVstupu"])
         self.assertEqual(changes["vysledky"], [])
         self.assertEqual(changes["udaje"][0]["po"]["potvrzeno"], "2027-01-10")
+
+
+class ImportTests(PlanningCase):
+    def test_select_annual_and_inherit(self):
+        self.write('zamestnani = 600000 zdroj "Firma" potvrzeno 2026-01-08', "2025/mzda.md")
+        self.write('''rok 2025
+pouzij "mzda.md"
+varianta "Čekám"
+    odpocty.dary = ?
+varianta "Bez daru" z "Čekám"
+    odeber odpocty.dary
+    platbyDane.srazeneZalohy = 60000
+    ostatni.cpPrijmy = 100 000,01 Kč
+    ostatni.cpNaklady = 50000''', "2025/prvni.md")
+        path = self.write('roky\nrok 2025\nprevezmi "2025/prvni.md" variantu "Bez daru"\n'
+                          'rok 2026 z 2025\nodeber ostatni\nzamestnani = ~620000')
+        data = self.result("compile", path)
+        first = data["roky"][0]["varianta"]
+        self.assertEqual(first["ostatni"]["cpPrijmy"], Decimal("100000.01"))
+        self.assertNotIn("nazev", first)
+        self.assertNotIn("zaklad", first)
+        self.assertNotIn("dary", first.get("odpocty", {}))
+        a, b = self.result("show", path)["roky"]
+        self.assertEqual(a["prevzato"], {"soubor": "2025/prvni.md", "varianta": "Bez daru", "typ": "scenar"})
+        self.assertEqual(a["puvod"]["zamestnani"]["soubor"], "2025/mzda.md")
+        self.assertEqual(a["puvod"]["zamestnani"]["potvrzeno"], "2026-01-08")
+        self.assertNotIn("platbyDane", b["vstup"])
+        self.assertNotIn("ostatni", b["vstup"])
+        pending = self.result("pending", path)["oddily"]
+        self.assertEqual(pending[1]["odhady"][0]["pole"], "zamestnani")
+        self.assertIn("Převzato – scénář 2025/prvni.md", self.cli("years", path))
+        path = self.write('roky\nrok 2025\nprevezmi "2025/prvni.md" variantu "Čekám"\nrok 2026 z 2025')
+        self.assertEqual(self.result("pending", path)["oddily"][0]["chybi"][0]["pole"], "odpocty.dary")
+        issue, = self.result("years", path, error=True)["chyby"]
+        self.assertEqual(issue["soubor"], "2025/prvni.md")
+
+    def test_frozen_inputs(self):
+        annual = self.write('rok 2026\nvarianta "Základ"\nzamestnani = 600000\n'
+                            'varianta "Plán" z "Základ"\nodpocty.dary = ~10 000 zdroj "Rozpočet"', "plan.md")
+        frozen = self.root / "rok.json"
+        self.cli("snapshot", annual, "--ucel", "dan", "--out", frozen)
+        code = 'roky\nrok 2026\nprevezmi "rok.json" variantu "Plán"\nrok 2027 z 2026\nodeber odpocty.dary'
+        path = self.write(code)
+        annual.unlink()
+        a, b = self.result("show", path)["roky"]
+        self.assertEqual(a["vstup"]["zamestnani"], 600000)
+        self.assertEqual(a["prevzato"]["typ"], "snimek")
+        self.assertEqual(a["puvod"]["odpocty.dary"]["zdroj"], "Rozpočet")
+        self.assertEqual(a["puvod"]["odpocty.dary"]["soubor"], "rok.json")
+        self.assertNotIn("odpocty.dary", b["puvod"])
+        result = self.result("years", path, "--ucel", "dan", "--strict")
+        self.assertEqual([x["hodnota"] for x in result["kontrola"]["polozky"]], [57660, 59160])
+        self.assertEqual([n["id"] for n in result["kontrola"]["upozorneni"]], ["vstup.odhad"])
+        frozen.write_bytes(frozen.read_bytes().replace(b"600000", b"600001", 1))
+        self.assertIn("Otisk", self.cli("check", path, error=True))
+
+    def test_estimate_and_corrections(self):
+        self.write('rok 2028\nkorekce = "zadne"\nodhad.rustPrumerneMzdy = 3\nodhad.rustMinimalniMzdy = 4\n'
+                   'varianta "B"\nzamestnani = 600000', "b.md")
+        code = 'roky\nrok 2027\nzamestnani = 600000\nrok 2028\nprevezmi "b.md" variantu "B"'
+        self.assertIn("korekcí", self.cli("years", self.write(code), error=True))
+        path = self.write(code.replace("roky\n", 'roky\nkorekce = "zadne"\n'))
+        self.assertEqual(self.result("years", path)["roky"][1]["odhad"]["pravidlaRoku"], 2027)
+
+    def test_scope_and_conflicts(self):
+        self.write('rok 2025\nvarianta "A"\nzamestnani = 600000', "a.md")
+        entry = 'prevezmi "a.md" variantu "A"'
+        code = f'roky\nrok 2025\n{entry}\nrok 2026 z 2025'
+        self.write(entry, "odkaz.md")
+        self.write(code, "rada.md")
+        for invalid in [code.replace("a.md", "rada.md"), code.replace('"A"', '"B"'),
+                        code.replace("2026", "2027").replace("2025", "2026"),
+                        code.replace(entry, 'pouzij "odkaz.md"'), code.replace(entry, entry + "\n" + entry),
+                        code.replace(entry, entry + "\nzamestnani = 10"), code.replace(entry, "odpocty.dary = 0\n" + entry),
+                        code + "\n" + entry, 'rok 2025\nvarianta "B"\n' + entry]:
+            with self.subTest(code=invalid), self.assertRaises(ScenarioError):
+                compile_document(self.write(invalid))
+        path = self.write(code.replace("a.md", "../a.md"), "scenar/roky.md")
+        self.assertIn("kořene", self.cli("check", path, error=True))
+        self.assertEqual(self.result("check", path, "--root", self.root)["roky"], [2025, 2026])
+        (path.parent / "a.md").symlink_to(self.root / "a.md")
+        for target in ["a.md", "https://example.org/a.md", str(self.root / "a.md"), "neco.txt"]:
+            with self.subTest(target=target), self.assertRaises(ScenarioError):
+                compile_document(self.write(code.replace("a.md", target), "scenar/roky.md"))
 
 
 if __name__ == "__main__":

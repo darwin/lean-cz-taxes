@@ -188,6 +188,36 @@ def assigned_value(match, site):
     return literal(value, at, key), site
 
 
+def reference(root, site, target, command):
+    """Cestu vyhodnotime vuci souboru prikazu a zkontrolujeme skutecny cil odkazu."""
+    if not target or Path(target).is_absolute() or ":" in target or "\x00" in target:
+        raise site.error(f"{command} vyžaduje relativní cestu k místnímu souboru.")
+    try:
+        child = ((root / site.file).parent / target).resolve()
+    except (OSError, RuntimeError):
+        raise site.error("Cestu k podkladu nelze rozbalit.") from None
+    suffixes = (".md", ".json") if command == "prevezmi" else (".md",)
+    if not child.is_relative_to(root) or child.suffix.lower() not in suffixes:
+        raise site.error(f"Podklad musí být soubor {' nebo '.join(suffixes)} uvnitř kořene scénářů.")
+    return child
+
+
+def read_local(path, root, requested, fingerprints):
+    """Otisk pocitame z tech samych bajtu, ktere se zpracuji."""
+    name = path.relative_to(root).as_posix()
+    try:
+        if not path.is_file():
+            raise requested.error(f"Podklad {name} není dostupný soubor.")
+        raw = path.read_bytes()
+    except OSError:
+        raise requested.error(f"Nelze přečíst {name}.") from None
+    if fingerprints is not None:
+        digest = hashlib.sha256(raw).hexdigest()
+        if fingerprints.setdefault(name, digest) != digest:
+            raise requested.error(f"Podklad {name} se během překladu změnil.")
+    return raw
+
+
 def read_files(entry, root=None, fingerprints=None):
     """Povolime jen mistni podklady v adresari scenare, i po rozbaleni symbolickych odkazu."""
     path = Path(entry).resolve()
@@ -203,15 +233,8 @@ def read_files(entry, root=None, fingerprints=None):
         if len(stack) >= 32:
             raise requested.error("Příliš hluboké vnoření podkladů.")
         try:
-            if not path.is_file():
-                raise requested.error(f"Podklad {name} není dostupný soubor.")
-            raw = path.read_bytes()
-            text = raw.decode("utf-8-sig")
-            if fingerprints is not None:
-                digest = hashlib.sha256(raw).hexdigest()
-                if fingerprints.setdefault(name, digest) != digest:
-                    raise requested.error(f"Podklad {name} se během překladu změnil.")
-        except (OSError, UnicodeError):
+            text = read_local(path, root, requested, fingerprints).decode("utf-8-sig")
+        except UnicodeError:
             raise requested.error(f"Nelze přečíst {name} jako UTF-8.") from None
         count = 0
         for _, body in blocks(text, name):
@@ -221,15 +244,7 @@ def read_files(entry, root=None, fingerprints=None):
                 if not include:
                     yield site, line, bool(stack)
                     continue
-                target = literal(include[1], site)
-                if not target or Path(target).is_absolute() or ":" in target or "\x00" in target:
-                    raise site.error("pouzij vyžaduje relativní cestu k místnímu souboru.")
-                try:
-                    child = (path.parent / target).resolve()
-                except (OSError, RuntimeError):
-                    raise site.error("Cestu k podkladu nelze rozbalit.") from None
-                if not child.is_relative_to(root) or child.suffix.lower() != ".md":
-                    raise site.error("Podklad musí být soubor .md uvnitř kořene scénářů.")
+                child = reference(root, site, literal(include[1], site), "pouzij")
                 yield from visit(child, (*stack, path), site)
         if not count:
             raise Source(name).error("Bloky dane neobsahují žádné zadání.")

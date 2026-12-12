@@ -254,6 +254,11 @@ def cell(value):
     return "-" if value is None else f"{value:,}".replace(",", " ")
 
 
+def reference_label(info):
+    kind = "snímek" if info["typ"] == "snimek" else "scénář"
+    return f"Převzato – {kind} {info['soubor']}, varianta {info['varianta']}"
+
+
 def text(result, moved=None):
     years = result["roky"]
     width = max(len(v) for v in AMOUNTS.values())
@@ -266,8 +271,10 @@ def text(result, moved=None):
                                 + [cell(result["soucet"][key]).rjust(12)]))
     lines.append("Lhůty přiznání v měsících – " + ", ".join(f"{y['rok']} ({y['lhutaPriznani']})" for y in years))
     for y in years:
-        if y["ztraty"] or y["prenosy"] or y["poznamky"] or y.get("odhad") or y["korekce"] or y["omezeniKorekci"]:
+        if any(y.get(k) for k in ("prevzato", "ztraty", "prenosy", "poznamky", "odhad", "korekce", "omezeniKorekci")):
             lines += ["", f"Rok {y['rok']}"]
+        if "prevzato" in y:
+            lines.append("- " + reference_label(y["prevzato"]))
         if y.get("odhad"):
             e = y["odhad"]
             lines.append(f"- odhad podle pravidel období {e['pravidlaRoku']}: průměrná mzda {cell(e['prumernaMzda'])} Kč, "

@@ -42,7 +42,8 @@ def pending(document, as_json):
         return money_json({"oddily": entries})
     lines = []
     for entry in entries:
-        lines.append(str(entry["rok"]) + (" / " + entry["nazev"] if "nazev" in entry else ""))
+        title = entry.get("nazev") or entry.get("prevzato", {}).get("varianta")
+        lines.append(str(entry["rok"]) + (" / " + title if title else ""))
         for key, label in (("chybi", "Chybí"), ("odhady", "Odhad")):
             for site in entry[key]:
                 lines.append(f"  {label} – {site['pole']} ({location(site, status=False)})")
@@ -59,7 +60,8 @@ def show(document, computed, as_json):
         for section, result in zip(document.sections, computed["roky"]):
             sources = {"rok": section.site, **section.options.sources({}), **section.sources}
             groups.append({"rok": result["rok"], **section.options.as_object(), "vstup": result["vstup"],
-                           "prenosy": result["prenosy"], "poznamky": result["poznamky"], "puvod": positions(sources)})
+                           "prenosy": result["prenosy"], "poznamky": result["poznamky"], "puvod": positions(sources),
+                           **({"prevzato": section.imported} if section.imported else {})})
         data = {"roky": groups, "korekce": document.data.get("korekce", "formulare")}
     else:
         root["rok"] = document.site
@@ -85,6 +87,8 @@ def show(document, computed, as_json):
         lines.append("Vynechané varianty – " + ", ".join(entry["nazev"] for entry in document.skipped))
     for group, section in zip(groups, document.sections):
         lines.append(f"Rok {section.name}" if document.series else section.name)
+        if section.imported:
+            lines.append("  " + years.reference_label(section.imported))
         values = {**section.options.as_object(), **group["vstup"]}
         values.pop("nazev", None)
         if values:
@@ -204,6 +208,9 @@ def execute(args, document):
         receipt, _, parts = report.build_data(data, args.ucel, computed=result, control=control)
         return (report.html if args.html else report.markdown)(receipt["rok"], parts).rstrip("\n")
     if args.command == "years":
+        for row, section in zip(result["roky"], document.sections):
+            if section.imported:
+                row["prevzato"] = section.imported
         result["kontrola"] = control
         return money_json(result) if args.json else review.present(years.text(result), control)
     if args.command == "diff":

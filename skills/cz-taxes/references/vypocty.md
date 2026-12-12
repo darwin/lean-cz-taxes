@@ -37,7 +37,8 @@ Následující příkazy přijímají roční Markdown nebo roční JSON bez odh
 | [Kde se pořadí obrátí?](../../../doc/nastroje.md#průběh-odvodů-přes-rozsah-příjmu) | `python3 -B tools/income_profile.py examples/scenare/osvc.md --pole osvc.zivnost --od 1490000 --do 1510000` | Vzorkování může přeskočit krátký úsek. |
 | [Kdy zaplatím?](../../../doc/nastroje.md#platební-kalendář) | `python3 -B tools/payment_calendar.py examples/scenare/osvc.md --varianta 1 --lhuta 4 --json` | Ověřte lhůtu, podání přehledů a údaje o zálohách. |
 
-Pro přesun příjmů mezi roky použijte víceletý Markdown nebo JSON a
+Pro [převzetí roční varianty](../../../doc/scenare.md#převzetí-roční-varianty) zkontrolujte
+rok, nastavení korekcí a původ v `show`. Pro přesun příjmů mezi roky použijte víceletý Markdown nebo JSON a
 `python3 -B tools/years.py examples/scenare/roky.md --presun osvc.zivnost 10000 --z-roku 2026`.
 
 ## Samostatné vstupy

@@ -66,7 +66,9 @@ Jedna možnost pro člověka, který se s agentem vrací každý rok, vypadá ta
 
 Pro výhled nad několika roky můžete v `vyhled.md` pod hlavičku roku vložit
 `pouzij "2026/podklady/rodina.md"`. Podklad smí obsahovat jen přiřazení a další `pouzij`.
-Do souboru s řadou let nevkládejte celý roční scénář s jeho hlavičkou.
+Pro celý roční scénář vyberte [variantu příkazem `prevezmi`](scenare.md#převzetí-roční-varianty).
+U živého plánu použijte třeba `prevezmi "2026/plan.md" variantu "Se zakázkou"`.
+Po uzavření roku můžete v řadě odkazovat na snímek uložený vedle podkladů.
 Při sdílení mezi sousedními adresáři zvolte [nejmenší společný kořen](scenare.md#sdílené-podklady-a-odvozené-varianty).
 
 ## Snímek výpočtu

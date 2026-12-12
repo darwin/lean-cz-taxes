@@ -129,7 +129,11 @@ def save(path, snapshot):
 
 
 def load(path):
-    data = parse(path.read_bytes())
+    return load_bytes(path.read_bytes())
+
+
+def load_bytes(raw):
+    data = parse(raw)
     if not isinstance(data, dict) or data.get("schema") != SCHEMA:
         raise ValueError("Nepodporovaný formát snímku.")
     checksum = data.pop("otisk", None)
