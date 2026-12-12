@@ -127,6 +127,15 @@ k příloze č. 2. Směr zaokrouhlení jednotlivých řádků neurčují. [§ 16
   Částka 90 043 Kč přesný strop o 40 haléřů překračuje, částka 90 042 Kč ho o 60 haléřů nevyužije. Oba běhy
   formuláře uchovává [`examples/formulare/dpfdp7.json`](../examples/formulare/dpfdp7.json) a `just check` je
   porovnává s modelem řádek po řádku.
+- **Výdaje procentem z příjmů ve formuláři** (ověřeno 12. 12. 2026 na období 2025): přílohy č. 1 a č. 2 dopočítávají výdaje samy a zapisují je v celých Kč, zaokrouhlené matematicky. Dílčí základ pak vychází v celých Kč. U výdajů procentem tedy formulář postupuje podle čtení B. [Záznam běhů](../examples/formulare/dpfdp7-prilohy.json)
+
+  | Příjmy a sazba | Přesné výdaje | Výdaje ve formuláři | Dílčí základ ve formuláři | Dílčí základ v modelu |
+  | --- | ---: | ---: | ---: | ---: |
+  | živnost 279 339 Kč, 60 % | 167 603,40 Kč | 167 603 Kč | 111 736 Kč | 111 735,60 Kč |
+  | živnost 279 338 Kč, 60 % | 167 602,80 Kč | 167 603 Kč | 111 735 Kč | 111 735,20 Kč |
+  | nájem 400 005 Kč, 30 % | 120 001,50 Kč | 120 002 Kč | 280 003 Kč | 280 003,50 Kč |
+
+  Základ 111 736 Kč je rozhodnou částkou vedlejší činnosti roku 2025. Přehled ČSSZ z něj podle tabulky níže vyměří pojistné 17 948 Kč, kdežto model s přesným základem 111 735,60 Kč účast nezakládá. U příkladu roku 2026 s příjmy 293 801 Kč by totéž zaokrouhlení dalo výdaje 176 281 Kč a základ 117 520 Kč, tedy pod rozhodnou částkou stejně jako v modelu. O účasti tak mezi oběma čteními rozhodují haléře výdajů, a to oběma směry.
 - Pokyny k přiznání za rok 2026 vyžadují na řádku 46 uplatněný dar do 30 % řádku 42 a na řádku 56 celé stovky dolů. Pokyny pro oddíly přiznání uvádějí celé Kč a pro mezivýpočty přesnost na dvě desetinná místa. Tiskopis vzor 30 je statické PDF. U plného i zjednodušeného elektronického přiznání omezuje kontrola pole `rok` období na 2024 a 2025. [Pokyny vzor 34, str. 2–3](https://financnisprava.gov.cz/assets/tiskopisy/5405-1_34.pdf), [tiskopis vzor 30](https://financnisprava.gov.cz/assets/tiskopisy/5405_30.pdf), [struktura DPFDP7](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFDP7), [struktura DPFZC2](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFZC2)
 - Ověření v živém přehledu ČSSZ za rok 2025 (OSVC_2025 v1.04, 9. 12. 2026) ukázalo následující hodnoty. Při přepnutí modelu na rok 2025 souhlasí všechny porovnávané řádky. Poslední sloupec zachovává srovnání stejného vstupu s rokem 2026. Řádky 31 a 32.1 obsahují vyměřovací základ a pojistné. [Záznam vstupů a řádků](../examples/formulare/cssz-osvc.json), [přehled ČSSZ](https://eportal.cssz.gov.cz/tiskopis-osvc-2025)
 
@@ -176,6 +185,7 @@ Otevřeno. Podle § 38a odst. 1 se výše a periodicita záloh určí z posledn�
 - **Čtení A (model):** daň po slevách podle § 35ba a po slevě na děti, tedy částka odpovídající dani poplatníka bez samostatného základu. Daňový bonus ji nesnižuje pod nulu.
 - **Čtení B:** daň po slevách podle § 35ba před slevou na děti.
 - **Dopad:** jen u poplatníků se zvýhodněním na děti. Při dani 59 160 Kč a dvou dětech (37 524 Kč) vychází podle čtení A 21 636 Kč a zálohy nevzniknou. Podle čtení B by vznikly dvě zálohy po 23 700 Kč.
+- **Elektronický formulář** (ověřeno 12. 12. 2026 na období 2025): stránka Zálohy přiznání odpovídá čtení A. Při dani 59 160 Kč po slevách podle § 35ba a dvou dětech, tedy 21 636 Kč po slevě na děti, uvádí, že poslední známá daňová povinnost nepřesáhla 30 000 Kč a zálohy se neplatí. Příjmy § 10 vylučuje a při mzdě od 15 % do 50 % základu dává poloviční zálohy shodně s modelem. Při zápočtu zahraniční daně vychází z daně po zápočtu, model z daně před ním. [Záznam běhů](../examples/formulare/dpfdp7-prilohy.json), [hranice u zápočtu](hranice-modelu.md)
 
 ## 13. Posun splatnosti zdravotního pojistného na pracovní den
 

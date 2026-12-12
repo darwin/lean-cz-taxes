@@ -1,0 +1,61 @@
+{
+  "zdroj": {
+    "druh": "formular",
+    "nazev": "Přiznání k dani z příjmů fyzických osob pro poplatníky mající pouze příjmy ze závislé činnosti ze zdrojů na území České republiky, elektronický formulář na portálu MOJE daně",
+    "struktura": "DPFZC2, přípustná zdaňovací období 2024 a 2025",
+    "url": "https://adisspr.mfcr.cz/pmd/epo/novy/DPF_ZC2",
+    "popisStruktury": "https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFZC2"
+  },
+  "radky": {
+    "22": {"nazev": "Úhrn příjmů od všech zaměstnavatelů"},
+    "24": {"nazev": "Základ daně ze závislé činnosti (ř. 22)", "model": "dilci zaklad § 6"},
+    "25": {"nazev": "§ 15 odst. 1 zákona (hodnota bezúplatného plnění - daru/darů)"},
+    "26": {"nazev": "§ 15 odst. 3 a 4 zákona (odečet úroků)"},
+    "26 měsíců": {"nazev": "Počet měsíců k řádku 26"},
+    "27": {"nazev": "§ 15a odst. 1 písm. a), b) a c) zákona (penzijní připojištění, doplňkové penzijní spoření a penzijní pojištění)"},
+    "31": {"nazev": "Úhrn nezdanitelných částí základu daně (ř. 25 + ř. 26 + ř. 27 + ř. 28 + ř. 29 + ř. 30)", "model": "nezdanitelne casti § 15"},
+    "32": {"nazev": "Základ daně snížený o nezdanitelné části základu daně (ř. 24 - ř. 31) zaokrouhlený na celá sta Kč dolů", "model": "zaklad zaokr. § 16/2"},
+    "33": {"nazev": "Daň podle § 16 zákona"},
+    "34": {"nazev": "Daň celkem zaokrouhlená na celé Kč nahoru (ř. 33)", "model": "dan § 16"},
+    "36": {"nazev": "§ 35ba odst. 1 písm. a) zákona (základní sleva na poplatníka)"},
+    "37": {"nazev": "§ 35ba odst. 1 písm. b) zákona (sleva na manželku/manžela)", "model": "sleva na manzela § 35bb"},
+    "37 měsíců": {"nazev": "Počet měsíců k řádku 37"},
+    "39": {"nazev": "§ 35ba odst. 1 písm. c) zákona (základní sleva na invaliditu)"},
+    "39 měsíců": {"nazev": "Počet měsíců k řádku 39"},
+    "44": {"nazev": "Úhrn slev na dani (ř. 35 + ř. 36 + ř. 37 + ř. 38 + ř. 39 + ř. 40 + ř. 41)", "model": "narok na slevy § 35ba"},
+    "45": {"nazev": "Daň po uplatnění slev podle § 35ba zákona (ř. 34 - ř. 44)", "model": "dan po slevach § 35ba"},
+    "děti: 1. dítě, měsíců": {"nazev": "Tabulka dětí, počet měsíců v pořadí prvního dítěte"},
+    "děti: 2. dítě, měsíců": {"nazev": "Tabulka dětí, počet měsíců v pořadí druhého dítěte"},
+    "děti: 3. dítě, měsíců": {"nazev": "Tabulka dětí, počet měsíců v pořadí třetího a dalšího dítěte"},
+    "46": {"nazev": "Daňové zvýhodnění na vyživované dítě", "model": "narok na zvyhodneni § 35c"},
+    "47": {"nazev": "Sleva na dani (částka z ř. 46, uplatněná maximálně do výše daně na ř. 45)", "model": "uplatnena sleva na dite"},
+    "48": {"nazev": "Daň po uplatnění slevy podle § 35c zákona (ř. 45 - ř. 47)", "model": "dan poplatnika § 16ab"},
+    "49": {"nazev": "Daňový bonus (ř. 46 - ř. 47)", "model": "rocni narok na bonus"},
+    "50": {"nazev": "Úhrn vyplacených měsíčních daňových bonusů"},
+    "51": {"nazev": "Rozdíl na daňovém bonusu (ř. 49 - ř. 50)"},
+    "52": {"nazev": "Úhrn sražených záloh na daň z příjmů ze závislé činnosti (po slevách na dani)"},
+    "55": {"nazev": "Zbývá doplatit (ř. 48 - ř. 51 - ř. 52 - ř. 53 - ř. 54): (+) zbývá doplatit, (-) zaplaceno více", "model": "doplatek/preplatek DPFO (r. 91)"}
+  },
+  "priklady": [
+    {
+      "nazev": "Zjednodušené přiznání: odpočty, sleva na manžela a invaliditu, jedno dítě",
+      "popis": "Mzda 600 000 Kč, dar 50 000 Kč, úroky 100 000 Kč za 12 měsíců, penzijní produkty 24 000 Kč, sleva na manžela za 5 měsíců, základní sleva na invaliditu za 12 měsíců, jedno dítě 12 měsíců a sražené zálohy 20 000 Kč. Částky slev a zvýhodnění dopočítal formulář z měsíců. Hodnoty se zapsaly přímo do polí formuláře, řádky dopočítal „Přepočet“.",
+      "obdobi": 2025,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2025,
+      "varianta": {"zamestnani": 600000, "odpocty": {"dary": 50000, "uroky": 100000, "sporeni": 24000}, "osobni": {"manzelSDitetemDo3": true, "mesiceManzela": [8, 9, 10, 11, 12], "invalidita": "1-2", "deti": [{"poradi": 1}]}, "platbyDane": {"srazeneZalohy": 20000}},
+      "zadano": {"22": 600000, "25": 50000, "26": 100000, "27": 24000, "36": 30840, "52": 20000, "26 měsíců": 12, "37 měsíců": 5, "39 měsíců": 12, "děti: 1. dítě, měsíců": 12},
+      "hodnoty": {"22": 600000, "24": 600000, "25": 50000, "26": 100000, "27": 24000, "31": 174000, "32": 426000, "33": 63900, "34": 63900, "36": 30840, "37": 10350, "39": 2520, "44": 43710, "45": 20190, "46": 15204, "47": 15204, "48": 4986, "49": 0, "51": 0, "52": 20000, "55": -15014, "26 měsíců": 12, "37 měsíců": 5, "39 měsíců": 12, "děti: 1. dítě, měsíců": 12}
+    },
+    {
+      "nazev": "Zjednodušené přiznání: tři děti, daňový bonus a vyplacené měsíční bonusy",
+      "popis": "Mzda 300 142 Kč, tři děti po 12 měsících a vyplacené měsíční bonusy 10 000 Kč. Základ formulář zaokrouhlil na 300 100 Kč. Hodnoty se zapsaly přímo do polí formuláře, řádky dopočítal „Přepočet“.",
+      "obdobi": 2025,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2025,
+      "varianta": {"zamestnani": 300142, "osobni": {"deti": [{"poradi": 1}, {"poradi": 2}, {"poradi": 3}]}, "platbyDane": {"srazeneZalohy": 0, "vyplaceneBonusy": 10000}},
+      "zadano": {"22": 300142, "36": 30840, "50": 10000, "děti: 1. dítě, měsíců": 12, "děti: 2. dítě, měsíců": 12, "děti: 3. dítě, měsíců": 12},
+      "hodnoty": {"22": 300142, "24": 300142, "32": 300100, "33": 45015, "34": 45015, "36": 30840, "44": 30840, "45": 14175, "46": 65364, "47": 14175, "48": 0, "49": 51189, "50": 10000, "51": 41189, "55": -41189, "děti: 1. dítě, měsíců": 12, "děti: 2. dítě, měsíců": 12, "děti: 3. dítě, měsíců": 12}
+    }
+  ]
+}
