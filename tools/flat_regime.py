@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
-"""Porovna pro odhad roku vydaje pausalem, skutecne vydaje a kazde pripustne pasmo pausalniho rezimu."""
-
-import argparse
 import copy
 import json
 from pathlib import Path
 
+from cli_help import CliParser
 from model_cli import annual_options, money_json, run_model, single_person_batch
 
 KEYS = {"rok", "korekce", "predchoziRok", "odhad", "skutecneVydaje"}
@@ -159,13 +157,14 @@ def text(result):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("soubor", type=Path)
-    parser.add_argument("--json", action="store_true")
+    parser = CliParser(description="Porovnat výdaje procentem, skutečné výdaje a přípustná pásma paušálního režimu pro další rok.",
+                       epilog="Podrobnosti najdete v doc/vstup/pausalni-rezim.md.")
+    parser.add_argument("soubor", type=Path, metavar="SOUBOR", help="samostatné zadání v JSON")
+    parser.add_argument("--json", action="store_true", help="výsledek v JSON")
     args = parser.parse_args()
     try:
         result = decide(read_plan(json.loads(args.soubor.read_text(encoding="utf-8-sig"))))
-    except ValueError as error:
+    except (ValueError, OSError) as error:
         parser.exit(1, f"chyba: {str(error).removeprefix('chyba: ')}\n")
     print(money_json(result) if args.json else text(result))
 

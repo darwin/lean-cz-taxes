@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-"""Polozi vedle sebe cistou castku ze stejneho podnikani jako OSVC a jako jednoclenna s.r.o."""
-
-import argparse
 import json
 from pathlib import Path
 
+from cli_help import CliParser
 from model_cli import annual_options, money_json, run_model
 
 ACTIVITIES = ("zivnost", "remeslo", "jine", "najemObchodni")
@@ -189,18 +187,19 @@ def text(result):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("soubor", type=Path)
+    parser = CliParser(description="Porovnat čistý výsledek stejného podnikání jako OSVČ a jako jednočlenná s.r.o.",
+                       epilog="Podrobnosti najdete v doc/plany.md.")
+    parser.add_argument("soubor", type=Path, metavar="SOUBOR", help="samostatné zadání v JSON")
     parser.add_argument("--hranice-do", type=int, help="nejvyšší příjmy, do kterých se hledá změna výhodnější formy")
     parser.add_argument("--krok", type=int, default=50000, help="krok sítě příjmů pro hledání změn")
-    parser.add_argument("--json", action="store_true")
+    parser.add_argument("--json", action="store_true", help="výsledek v JSON")
     args = parser.parse_args()
     try:
         business = read_business(json.loads(args.soubor.read_text(encoding="utf-8-sig")))
         if args.hranice_do is not None and (args.hranice_do <= business["prijmy"] or args.krok < 1):
             raise ValueError("--hranice-do musí převyšovat příjmy a krok musí být kladný")
         result = compare(business, args.hranice_do, args.krok)
-    except ValueError as error:
+    except (ValueError, OSError) as error:
         parser.exit(1, f"chyba: {error}\n")
     print(money_json(result) if args.json else text(result))
 

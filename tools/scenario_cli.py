@@ -1,12 +1,12 @@
 """Prikazy nad zdrojovymi dokumenty. Zadny prikaz nemeni vstupni soubory."""
 
-import argparse
 from decimal import Decimal
 from pathlib import Path
 import sys
 
 import report
 import years
+from cli_help import CliParser
 from model_cli import DPFO, model_output, money_json, run_model
 from scenarios import ScenarioError, Source, compile_document, leaves
 
@@ -135,8 +135,10 @@ def execute(args, document):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Scénáře českých daní v Markdownu. Výstup se zapisuje na stdout.")
-    commands = parser.add_subparsers(dest="command", required=True)
+    parser = CliParser(description="Výpočet českých daní ze scénáře v Markdownu. Vstupní soubory zůstanou beze změny.",
+                       epilog="Začněte příkazem ./cz-tax diff examples/scenare/osvc.md. "
+                              "Návod najdete v doc/rychly-start.md.")
+    commands = parser.add_subparsers(dest="command", title="Příkazy", metavar="PŘÍKAZ", required=True)
     for name, description in [
             ("check", "Ověřit zápis a vstupy v modelu"),
             ("compile", "Vypsat ověřený JSON se zachováním základů a změn"),
@@ -145,9 +147,11 @@ def main():
             ("run", "Spočítat roční varianty"),
             ("report", "Sestavit zprávu o ročních variantách"),
             ("years", "Spočítat řadu navazujících let")]:
-        sub = commands.add_parser(name, help=description, description=description)
-        sub.add_argument("file", type=Path, metavar="SCÉNÁŘ.md")
-        sub.add_argument("--root", type=Path, help="kořen pro vložené podklady, výchozí je adresář scénáře")
+        sample = "roky" if name == "years" else "osvc"
+        sub = commands.add_parser(name, help=description, description=description,
+                                  epilog=f"Příklad: ./cz-tax {name} examples/scenare/{sample}.md")
+        sub.add_argument("file", type=Path, metavar="SCÉNÁŘ.md", help="cesta k hlavnímu dokumentu")
+        sub.add_argument("--root", type=Path, metavar="ADRESÁŘ", help="kořen pro vložené podklady, výchozí je adresář scénáře")
         if name == "report":
             sub.add_argument("--html", action="store_true", help="HTML místo Markdownu")
         else:

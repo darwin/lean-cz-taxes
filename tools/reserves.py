@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-"""Vypise zakonne hranice, ktere se tykaji varianty, s rezervou a se zmenou castek za hranici."""
-
-import argparse
 from pathlib import Path
 import sys
 
+from cli_help import CliParser
 from model_cli import differences, money_json, read_scenarios, run_model
 from scan import Series, UnreachableBoundary, crossing, plain
 
@@ -68,10 +66,11 @@ def table(variants):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("soubor", type=Path)
+    parser = CliParser(description="Změřit vzdálenost k zákonným hranicím a rozdíl částek po jejich překročení.",
+                       epilog="Podrobnosti najdete v doc/nastroje.md.")
+    parser.add_argument("soubor", type=Path, metavar="SOUBOR", help="roční scénář v Markdownu nebo JSON")
     parser.add_argument("--varianta", type=int, help="pořadí vstupní varianty od 1")
-    parser.add_argument("--tok", choices=("auto", "prijato", "zaplaceno", "beze-zmeny"), default="auto")
+    parser.add_cash_option()
     parser.add_argument("--json", action="store_true", help="strojový výstup místo tabulky")
     args = parser.parse_args()
     options, scenarios = read_scenarios(args.soubor)

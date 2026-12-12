@@ -1,7 +1,4 @@
 #!/usr/bin/env python3
-"""Pro drzene nakupy akcii najde den osvobozeni, dan pri prodeji a vyber nakupu s nejnizsi dani pro danou trzbu."""
-
-import argparse
 import copy
 from datetime import date, timedelta
 from decimal import Decimal
@@ -9,6 +6,7 @@ from itertools import product
 import json
 from pathlib import Path
 
+from cli_help import CliParser
 from model_cli import annual_options, money_json, single_person_batch
 
 KEYS = {"rok", "korekce", "denProdeje", "denDalsihoRoku", "trzba", "nakupy", "varianta"}
@@ -157,13 +155,14 @@ def text(result):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("soubor", type=Path)
-    parser.add_argument("--json", action="store_true")
+    parser = CliParser(description="Zjistit, kdy jsou akcie osvobozené, a porovnat daň z prodeje různých nákupů.",
+                       epilog="Podrobnosti najdete v doc/plany.md.")
+    parser.add_argument("soubor", type=Path, metavar="SOUBOR", help="samostatné zadání v JSON")
+    parser.add_argument("--json", action="store_true", help="výsledek v JSON")
     args = parser.parse_args()
     try:
         result = plan_sales(read_plan(json.loads(args.soubor.read_text(encoding="utf-8-sig"), parse_float=Decimal)))
-    except ValueError as error:
+    except (ValueError, OSError) as error:
         parser.exit(1, f"chyba: {str(error).removeprefix('chyba: ')}\n")
     print(money_json(result) if args.json else text(result))
 

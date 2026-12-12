@@ -5,6 +5,7 @@ from decimal import Decimal
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -32,6 +33,46 @@ class ScenarioTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1 if error else 0, result.stderr)
         self.assertEqual(result.stdout if error else result.stderr, "")
         return result.stderr if error else result.stdout
+
+    def test_help_and_usage(self):
+        for command in ["check", "diff", "show", "run", "years", "compile", "report"]:
+            help_text = self.cli(command, "--help")
+            self.assertEqual(help_text.count("Použití:"), 1)
+            self.assertIn(f"./cz-tax {command} examples/scenare/", help_text)
+            self.assertIn("--root", help_text)
+            self.assertIn("--html" if command == "report" else "--json", help_text)
+        self.assertIn("doc/rychly-start.md", self.cli("-h"))
+        for args in [["preklep"], ["run"], ["diff", "soubor.md", "--root"]]:
+            p = subprocess.run([ROOT / "cz-tax", *args], cwd=self.root, capture_output=True, text=True)
+            self.assertEqual((p.returncode, p.stdout), (2, ""))
+            self.assertIn("chyba:", p.stderr)
+            self.assertNotIn("Traceback", p.stderr)
+
+    def test_tools_help(self):
+        for name in ["sensitivity", "reserves", "goal_seek", "income_profile", "payment_calendar", "report",
+                     "years", "estimate", "flat_regime", "share_lots", "household", "legal_form"]:
+            with self.subTest(tool=name):
+                tool = [sys.executable, "-B", ROOT / "tools" / f"{name}.py"]
+                help_text = subprocess.check_output([*tool, "--help"], cwd=self.root, text=True)
+                self.assertIn("Použití:", help_text)
+                self.assertIn("doc/", help_text)
+                options = ["--pole", "zamestnani", "--do", "100"] if name in ("goal_seek", "income_profile") else []
+                if name == "goal_seek":
+                    options.extend(["--cil", "10"])
+                p = subprocess.run([*tool, "chybi.json", *options], cwd=self.root, capture_output=True, text=True)
+                self.assertEqual(p.returncode, 1)
+                self.assertIn("chybi.json", p.stderr)
+                self.assertNotIn("Traceback", p.stderr)
+
+    def test_bad_amount(self):
+        for name, option, bad in [("goal_seek", "--cil", "x"), ("sensitivity", "--krok", "NaN"),
+                                  ("sensitivity", "--castka-presunu", "inf")]:
+            with self.subTest(option=option):
+                p = subprocess.run([sys.executable, "-B", ROOT / "tools" / f"{name}.py", EXAMPLES / "osvc.md",
+                                    "--pole", "osvc.zivnost", option, bad], capture_output=True, text=True)
+                self.assertEqual((p.returncode, p.stdout), (2, ""))
+                self.assertIn(f"{option}: zadejte částku", p.stderr)
+                self.assertNotIn("Traceback", p.stderr)
 
     def test_templates(self):
         """Kazda sablona vyzada skutecne udaje a po jejich doplneni projde modelem."""

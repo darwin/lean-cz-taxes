@@ -1,11 +1,8 @@
 #!/usr/bin/env python3
-"""Najde hodnoty jednoho pole varianty, pri kterych sledovana castka dosahne zadaneho cile."""
-
-import argparse
-from decimal import Decimal
 from pathlib import Path
 import sys
 
+from cli_help import CliParser, decimal_amount
 from model_cli import money_json, read_scenarios
 from scan import AMOUNTS, Series, metric, plain, reached
 
@@ -35,18 +32,18 @@ def seek(options, scenarios, path, amount, target, lo, hi, variant=0, against=No
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("soubor", type=Path)
+    parser = CliParser(description="Najít hodnoty vstupního pole, při kterých výsledek dosáhne cíle.",
+                       epilog="Podrobnosti najdete v doc/nastroje.md.")
+    parser.add_argument("soubor", type=Path, metavar="SOUBOR", help="roční scénář v Markdownu nebo JSON")
     parser.add_argument("--varianta", type=int, default=1, help="pořadí vstupní varianty od 1")
     parser.add_argument("--proti", type=int, help="pořadí varianty, jejíž částka se odečte")
     parser.add_argument("--pole", required=True, help="např. osvc.zivnost")
-    parser.add_argument("--castka", choices=AMOUNTS, default="tokPoOdvodech")
-    parser.add_argument("--cil", type=Decimal, required=True)
+    parser.add_argument("--castka", choices=AMOUNTS, default="tokPoOdvodech",
+                        help="sledovaná částka, výchozí je čistý tok po odvodech")
+    parser.add_argument("--cil", type=decimal_amount, required=True, help="cílová částka v Kč")
     parser.add_argument("--nejvyse", action="store_true", help="hledat hodnoty, při kterých částka cíl nepřekročí")
-    parser.add_argument("--od", type=int, default=0)
-    parser.add_argument("--do", type=int, required=True)
-    parser.add_argument("--krok", type=int, default=1000)
-    parser.add_argument("--tok", choices=("auto", "prijato", "zaplaceno", "beze-zmeny"), default="auto")
+    parser.add_scan_range()
+    parser.add_cash_option()
     args = parser.parse_args()
     if not 0 <= args.od < args.do or args.krok < 1:
         parser.error("rozsah musí být neprázdný a krok kladný")

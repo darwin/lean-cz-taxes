@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
-"""Sestavi chronologicky seznam plateb a podani varianty s castkou, prijemcem a oporou v predpisu."""
-
-import argparse
 from pathlib import Path
 
+from cli_help import CliParser
 from model_cli import money_json, read_scenarios, run_model, single_person_batch
 
 TAX, PENSION, HEALTH = "správce daně", "správa sociálního zabezpečení", "zdravotní pojišťovna"
@@ -130,14 +128,17 @@ def text(result):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("soubor", type=Path)
+    parser = CliParser(description="Sestavit platební kalendář jedné varianty s daty, částkami, příjemci a právní oporou.",
+                       epilog="Podrobnosti najdete v doc/nastroje.md.")
+    parser.add_argument("soubor", type=Path, metavar="SOUBOR", help="roční scénář v Markdownu nebo JSON")
     parser.add_argument("--varianta", type=int, default=1, help="pořadí vstupní varianty od 1")
     parser.add_argument("--lhuta", type=int, choices=(3, 4, 6), default=3, help="lhůta přiznání v měsících (§ 136 daňového řádu)")
     parser.add_argument("--dalsi-lhuta", type=int, choices=(3, 4, 6), help="lhůta za další rok, výchozí jako --lhuta")
-    parser.add_argument("--podani-prehledu-duchodove", metavar="RRRR-MM-DD")
-    parser.add_argument("--podani-prehledu-zdravotni", metavar="RRRR-MM-DD")
-    parser.add_argument("--json", action="store_true")
+    parser.add_argument("--podani-prehledu-duchodove", metavar="RRRR-MM-DD",
+                        help="skutečný den podání přehledu pro ČSSZ")
+    parser.add_argument("--podani-prehledu-zdravotni", metavar="RRRR-MM-DD",
+                        help="skutečný den podání přehledu pro zdravotní pojišťovnu")
+    parser.add_argument("--json", action="store_true", help="výsledek v JSON")
     args = parser.parse_args()
     try:
         options, variants = read_scenarios(args.soubor)
@@ -149,7 +150,7 @@ def main():
         result = calendar(year, variant, assessed, args.lhuta,
                           {"podaniPrehleduDuchodove": args.podani_prehledu_duchodove,
                            "podaniPrehleduZdravotni": args.podani_prehledu_zdravotni}, args.dalsi_lhuta)
-    except ValueError as error:
+    except (ValueError, OSError) as error:
         parser.exit(1, f"chyba: {str(error).removeprefix('chyba: ')}\n")
     print(money_json(result) if args.json else text(result))
 

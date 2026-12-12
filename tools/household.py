@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
-"""Projde pripustna rozdeleni deti, uroku a spoluprace mezi dva manzele a seradi je podle odvodu domacnosti."""
-
-import argparse
 import copy
 from itertools import product
 import json
 from pathlib import Path
 import re
 
+from cli_help import CliParser
 from model_cli import annual_options, money_json, run_model
 from report import citation
 
@@ -179,14 +177,15 @@ def text(result, limit=None):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("soubor", type=Path)
-    parser.add_argument("--json", action="store_true")
+    parser = CliParser(description="Porovnat odvody při různém rozdělení dětí, úroků a spolupráce mezi manžele.",
+                       epilog="Podrobnosti najdete v doc/plany.md.")
+    parser.add_argument("soubor", type=Path, metavar="SOUBOR", help="samostatné zadání v JSON")
+    parser.add_argument("--json", action="store_true", help="výsledek v JSON")
     parser.add_argument("--nejvyse", type=int, help="počet vypsaných rozdělení v textovém výstupu")
     args = parser.parse_args()
     try:
         result = split(read_household(json.loads(args.soubor.read_text(encoding="utf-8-sig"))))
-    except ValueError as error:
+    except (ValueError, OSError) as error:
         parser.exit(1, f"chyba: {error}\n")
     print(money_json(result) if args.json else text(result, args.nejvyse))
 

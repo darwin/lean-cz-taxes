@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
-"""Sestavi z dokladu slovni srovnani variant: poradi, rozdily, rozdilna pravidla, podminky, vyklady a hranice."""
-
-import argparse
 from html import escape
 from pathlib import Path
 import sys
 
+from cli_help import CliParser
 from model_cli import expand_scenarios, form_notes, read_input, run_model
 from reserves import amount, reserves
 
@@ -125,8 +123,9 @@ def build_data(data):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("soubor", type=Path)
+    parser = CliParser(description="Sestavit zprávu s výsledky, rozdíly variant, pravidly a nejbližšími hranicemi.",
+                       epilog="Podrobnosti najdete v doc/nastroje.md.")
+    parser.add_argument("soubor", type=Path, metavar="SOUBOR", help="roční scénář v Markdownu nebo JSON")
     parser.add_argument("--html", action="store_true", help="HTML místo Markdownu")
     args = parser.parse_args()
     receipt, _, parts = build(args.soubor)

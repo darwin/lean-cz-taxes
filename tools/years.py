@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
-"""Spocita posloupnost let a hodnoty, ktere jeden rok predava dalsimu, zapise do vstupu nasledujiciho roku."""
-
-import argparse
 import copy
 from fractions import Fraction
 from pathlib import Path
 
+from cli_help import CliParser
 from model_cli import annual_options, form_notes, money_json, read_input, run_model, single_person_batch
 
 YEAR_KEYS = {"rok", "varianta", "zmeny", "mesicPrehledu", "odhad", "lhutaPriznani"}
@@ -265,9 +263,10 @@ def text(result, moved=None):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("soubor", type=Path)
-    parser.add_argument("--json", action="store_true")
+    parser = CliParser(description="Spočítat navazující roky včetně přenesených ztrát a záloh.",
+                       epilog="Podrobnosti najdete v doc/vstup/roky.md.")
+    parser.add_argument("soubor", type=Path, metavar="SOUBOR", help="řada let v Markdownu nebo JSON")
+    parser.add_argument("--json", action="store_true", help="výsledek v JSON")
     parser.add_argument("--presun", nargs=2, metavar=("POLE", "CASTKA"), help="např. osvc.zivnost 100000")
     parser.add_argument("--z-roku", type=int, help="rok, ze kterého se částka přesouvá do roku následujícího")
     args = parser.parse_args()
@@ -277,7 +276,7 @@ def main():
         moved = None
         if args.presun:
             moved = shift(years, args.presun[0], int(args.presun[1]), args.z_roku if args.z_roku is not None else years[0]["rok"])
-    except ValueError as error:
+    except (ValueError, OSError) as error:
         parser.exit(1, f"chyba: {str(error).removeprefix('chyba: ')}\n")
     if args.json:
         print(money_json(dict(result, presun=moved) if moved else result))

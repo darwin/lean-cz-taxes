@@ -1,7 +1,4 @@
 #!/usr/bin/env python3
-"""Porovna zmenu castky, zarazeni prijmu nebo podminky vstupu pomoci rocniho modelu."""
-
-import argparse
 from copy import deepcopy
 from datetime import date, timedelta
 from decimal import Decimal
@@ -9,6 +6,7 @@ from pathlib import Path
 import re
 import sys
 
+from cli_help import CliParser, decimal_amount
 from model_cli import differences, money_json, read_scenarios, run_model
 
 RECEIPTS = {"zamestnani", "zivnost", "remeslo", "jine", "najemObchodni", "prijmy", "cpPrijmy",
@@ -193,17 +191,22 @@ def compare_variant(options, scenario, args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("soubor", type=Path)
+    parser = CliParser(description="Porovnat změnu částky, zařazení příjmu nebo podmínky ročního výpočtu.",
+                       epilog="Podrobnosti najdete v doc/nastroje.md.")
+    parser.add_argument("soubor", type=Path, metavar="SOUBOR", help="roční scénář v Markdownu nebo JSON")
     parser.add_argument("--varianta", type=int, help="pořadí vstupní varianty od 1")
     parser.add_argument("--pole", action="append", help="např. osvc.zivnost nebo ostatni.akcie[0].prevod")
-    parser.add_argument("--krok", type=Decimal, default=Decimal(1))
-    parser.add_argument("--podminka", action="append", default=[])
-    parser.add_argument("--presun", nargs=2, action="append", default=[])
-    parser.add_argument("--castka-presunu", type=Decimal)
-    parser.add_argument("--tok", choices=("auto", "prijato", "zaplaceno", "beze-zmeny"), default="auto")
+    parser.add_argument("--krok", type=decimal_amount, default=Decimal(1),
+                        help="změna v Kč, výchozí 1. Pro haléře zadejte 0.01.")
+    parser.add_argument("--podminka", action="append", default=[], metavar="POLE",
+                        help="obrátit zadanou podmínku, lze opakovat")
+    parser.add_argument("--presun", nargs=2, action="append", default=[], metavar=("ODKUD", "KAM"),
+                        help="přesunout příjem mezi dvěma poli, lze opakovat")
+    parser.add_argument("--castka-presunu", type=decimal_amount, metavar="KČ",
+                        help="přesunout jen tuto část příjmu, výchozí je celý příjem")
+    parser.add_cash_option()
     args = parser.parse_args()
-    if not args.krok.is_finite() or args.krok <= 0:
+    if args.krok <= 0:
         parser.error("--krok musí být kladná částka")
     options, variants = read_scenarios(args.soubor)
     if args.varianta is not None:

@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
-"""Projde rozsah jednoho pole a vypise useky se sazbou odvodu, skoky castek a body, kde se varianty protnou."""
-
-import argparse
 import csv
 from pathlib import Path
 import sys
 
+from cli_help import CliParser
 from model_cli import money_json, read_scenarios, single_person_batch
 from scan import TOLERANCE, Series, breakpoints, jumps, metric, plain, reached, segments
 
@@ -58,14 +56,13 @@ def profile(options, scenarios, path, lo, hi, step=1000, cash="auto", tolerance=
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("soubor", type=Path)
+    parser = CliParser(description="Ukázat vývoj odvodů, skoky a změny pořadí variant v zadaném rozsahu příjmu.",
+                       epilog="Podrobnosti najdete v doc/nastroje.md.")
+    parser.add_argument("soubor", type=Path, metavar="SOUBOR", help="roční scénář v Markdownu nebo JSON")
     parser.add_argument("--varianta", type=int, action="append", help="pořadí vstupní varianty od 1, lze opakovat")
     parser.add_argument("--pole", required=True, help="např. osvc.zivnost")
-    parser.add_argument("--od", type=int, default=0)
-    parser.add_argument("--do", type=int, required=True)
-    parser.add_argument("--krok", type=int, default=1000)
-    parser.add_argument("--tok", choices=("auto", "prijato", "zaplaceno", "beze-zmeny"), default="auto")
+    parser.add_scan_range()
+    parser.add_cash_option()
     parser.add_argument("--csv", action="store_true", help="úseky jako CSV místo JSON")
     args = parser.parse_args()
     if not 0 <= args.od < args.do or args.krok < 1:

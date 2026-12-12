@@ -151,6 +151,9 @@ Odhad budoucích tržeb je běžný vstup. `odhad` použijte jen pro nevyhláše
 
 ## Příkazy
 
+Přehled příkazů zobrazíte pomocí `./cz-tax --help`. Pro jednotlivé příkazy je k dispozici
+nápověda s příkladem, třeba `./cz-tax run --help`. Stejně funguje krátká volba `-h`.
+
 | Příkaz nad dokumentem | Výstup |
 | --- | --- |
 | `check` | Ověření zápisu i vstupu v modelu. Neověřuje pravdivost zadaných předpokladů. |
@@ -162,9 +165,12 @@ Odhad budoucích tržeb je běžný vstup. `odhad` použijte jen pro nevyhláše
 | `years` | Výpočet řady let s přenosy a poznámkami k chybějícím podkladům. |
 
 Všechny příkazy čtou zdrojové soubory beze změny. Výsledky vypisují na standardní výstup.
-S výjimkou `report` podporují `--json`. Při chybě skončí s nenulovým kódem a diagnostiku zapíšou
-na chybový výstup. S `--json` má chyba scénáře pole `chyby` se záznamy `druh`, `soubor`, `radek`,
-`sloupec`, `zprava` a podle dostupnosti `pole`. U seznamů a objektů odkazuje původ na začátek přiřazení.
+Návratový kód `0` znamená úspěch, `1` chybu při zpracování scénáře a `2` chybné zadání příkazu.
+Diagnostika jde na chybový výstup.
+
+S výjimkou `report` podporují příkazy `--json`. V tomto režimu má chyba scénáře pole `chyby`
+se záznamy `druh`, `soubor`, `radek`, `sloupec`, `zprava` a podle dostupnosti `pole`.
+U seznamů a objektů odkazuje původ na začátek přiřazení.
 `show` zachycuje zadaná a převzatá pole před výpočtem, interní výchozí hodnoty modelu nemají zdrojový řádek.
 
 Příkazy pracují i mimo adresář projektu, když uvedete cestu k `cz-tax`. Překlad a výpočet používají

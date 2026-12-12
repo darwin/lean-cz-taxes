@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-"""Zpetna zkouska odhadu: vyhlaseny rok spocita i podle pravidel drivejsiho obdobi a zadanych mezd."""
-
-import argparse
 import json
 from pathlib import Path
 
+from cli_help import CliParser
 from model_cli import money_json, run_model
 
 
@@ -70,13 +68,14 @@ def text(result):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("soubor", type=Path)
-    parser.add_argument("--json", action="store_true")
+    parser = CliParser(description="Zpětně porovnat odhad se zavedenými pravidly téhož roku.",
+                       epilog="Podrobnosti najdete v doc/vstup/roky.md.")
+    parser.add_argument("soubor", type=Path, metavar="SOUBOR", help="samostatné zadání v JSON")
+    parser.add_argument("--json", action="store_true", help="výsledek v JSON")
     args = parser.parse_args()
     try:
         result = backtest(json.loads(args.soubor.read_text(encoding="utf-8-sig")))
-    except ValueError as error:
+    except (ValueError, OSError) as error:
         parser.exit(1, f"chyba: {str(error).removeprefix('chyba: ')}\n")
     print(money_json(result) if args.json else text(result))
 
