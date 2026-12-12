@@ -4,7 +4,6 @@ V oddílu **Připraveno** jsou úkoly seřazené od nejvyšší priority. U kaž
 
 ## Připraveno
 
-1. [Neúplný úhrn dlouhodobých převodů kryptoaktiv nad 40 mil. Kč](backlog/backlog_krypto_uhrn_nad_stropem.md)
 1. [Lhůty obou přehledů OSVČ bez povinnosti podat přiznání](backlog/backlog_prehledy_bez_priznani.md)
 1. [Úrok z podnikatelského účtu při výběru paušálního pásma](backlog/backlog_pasma_urok_predchoziho_roku.md)
 1. [Doporučení režimu při chybějícím pojistném OSVČ](backlog/backlog_srovnani_rezimu_bez_pojistneho.md)

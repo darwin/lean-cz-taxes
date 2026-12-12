@@ -161,11 +161,14 @@ def parseHeldCrypto (p : Params) (o : InputObj) (short : Transfers) : Except Str
     for key in ["prijmy", "naklady"] do
       if (a.fields.get? key).isNone then throw s!"{a.path}.{key} je povinne"
     return { proceeds := ← centAmount a "prijmy", cost := ← centAmount a "naklady" : HeldCrypto }
-  if short.annualTotal.any (· < short.proceeds + (held.map (·.proceeds)).sum) then
-    throw s!"{o.path}.kryptoUhrn je mensi nez uhrn zadanych prevodu"
   let group := cryptoGroup short held
-  if p.period == .tax2025 && short.annualTotal.any (· > short.proceeds + group.heldProceeds) then
-    throw s!"{o.path}.kryptoCasovyTest musi zachytit dlouhodobe prevody zahrnute v kryptoUhrn"
+  if let some total := short.annualTotal then
+    let longHeld := total - short.proceeds
+    if longHeld < group.heldProceeds then
+      throw s!"{o.path}.kryptoUhrn je mensi nez uhrn zadanych prevodu"
+    -- V roce 2025 se strop sdili i s cennymi papiry.
+    if group.heldProceeds < longHeld && (p.period == .tax2025 || cryptoTaxableShare longHeld > 0) then
+      throw s!"{o.path}.kryptoCasovyTest musi zachytit dlouhodobe prevody zahrnute v kryptoUhrn vcetne nakladu"
   return group
 
 def parseTransfers (p : Params) (o : InputObj) (prefixKey : String) : Except String HoldingGroup := do

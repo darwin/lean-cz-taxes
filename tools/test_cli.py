@@ -1736,6 +1736,21 @@ class CommandLineTests(unittest.TestCase):
                           scenario((10000000, 4500000), (40000000, 5500000)))
         self.assertEqual(rows["dilci zaklad § 10"], ["8 000 000", "0", "8 000 000"])
 
+    def test_crypto_aggregate_must_cover_taxable_transfers(self):
+        def sale(total, short=0, *held):
+            return {"ostatni": {"kryptoUhrn": total, "kryptoPrijmy": short,
+                                "kryptoCasovyTest": [{"prijmy": n, "naklady": 0} for n in held]}}
+        for year, tax in [(2026, "2 128 136"), (2027, "2 120 371")]:
+            for bad in (sale(50000000), sale(50000000, 0, 40000000), sale(50000000, 9999999, 1),
+                        {"ostatni": {"kryptoCasovyTest": [{"prijmy": 50000000}]}}):
+                self.assert_error(self.calculate({"rok": year, "varianty": [bad]}), 1, "kryptoCasovyTest")
+            rows = self.table(sale(40000000), sale(50000000, 10000000), sale(50000000, 0, 50000000),
+                              sale(50000000, 1000000, 20000000, 29000000), year=year)
+            self.assertEqual(rows["dilci zaklad § 10"], ["0"] + ["10 000 000"] * 3)
+            self.assertEqual(rows["predepsana dan § 38b"], ["0"] + [tax] * 3)
+            self.assertTrue(rows["podat priznani § 38g"][2].startswith("ano"))
+        self.assert_error(self.calculate({"rok": 2025, "varianty": [sale(40000000)]}), 1, "kryptoCasovyTest")
+
     def test_dated_share_sales(self):
         def sale(day, amount, purchase=80000):
             return {"nabyti": "2023-03-16", "prevod": "2026-03-" + day, "trzba": amount, "porizovaciCena": purchase}
