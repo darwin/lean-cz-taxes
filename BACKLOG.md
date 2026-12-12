@@ -21,7 +21,6 @@ V oddílu **Připraveno** jsou úkoly seřazené od nejvyšší priority. U kaž
 1. [Přehled OSVČ pro zdravotní pojišťovnu za rok 2025](backlog/backlog_zdravotni_prehled_formular.md)
 1. [Sestavení zprávy při ručně zvýšeném důchodovém základu](backlog/backlog_report_pri_urcenem_zakladu.md)
 1. [Směr změny příjmu u haléřového překročení hranice](backlog/backlog_smer_rezervy_v_halerich.md)
-1. [Přesné sčítání haléřů při výběru nákupů akcií](backlog/backlog_soucet_trzeb_nakupu.md)
 1. [Srovnání s otevřenými kalkulačkami OSVČ a mezd](backlog/backlog_nezavisle_kalkulacky.md)
 1. [Daň společnosti a srážka z podílu proti formuláři a příkladům](backlog/backlog_dppo_formular.md)
 1. [Podíl v obchodní korporaci ve stropu osvobození 40 mil. Kč](backlog/backlog_podil_ve_stropu_osvobozeni.md)

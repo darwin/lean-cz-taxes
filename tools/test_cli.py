@@ -481,6 +481,26 @@ class CommandLineTests(unittest.TestCase):
         calendar = json.loads(self.tool("payment_calendar.py", self.input, "--varianta", "2", "--json"))
         self.assertEqual(calendar["nazev"], "B")
 
+    def test_share_lots_exact_cents(self):
+        lots = [{"nabyti": "2025-01-01", "porizovaciCena": 15000, "trzniCena": price, "nazev": name}
+                for name, price in zip("ABC", [43093.02, 35560.28, 21347.70])]
+        def sell(items):
+            self.input.write_text(json.dumps({"rok": 2026, "denProdeje": "2026-12-15", "trzba": 100001, "nakupy": items}))
+            return json.loads(self.tool("share_lots.py", self.input, "--json"), parse_float=Decimal)
+        for items in (lots, lots[::-1]):
+            result = sell(items)
+            for key in ("vseNajednou", "vyber", "presKonecRoku"):
+                self.assertEqual(result[key]["trzba"], 100001)
+            self.assertCountEqual(result["vyber"]["nakupy"], list("ABC"))
+            split = result["presKonecRoku"]
+            self.assertCountEqual(split["letos"] + split["pristiRok"], list("ABC"))
+            self.assertIn("tržba 100 001 Kč", self.tool("share_lots.py", self.input))
+        lots[-1]["trzniCena"] = 21347.69
+        short = sell(lots)
+        self.assertEqual(short["vseNajednou"]["trzba"], Decimal("100000.99"))
+        self.assertIsNone(short["vyber"])
+        self.assertIn("100 000,99 Kč", self.tool("share_lots.py", self.input))
+
     def test_share_lots_plan(self):
         """Drzene nakupy akcii: den osvobozeni, vyber s nejnizsi dani a rozdeleni prodeje pres konec roku."""
         def plan(**fields):

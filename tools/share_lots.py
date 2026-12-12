@@ -4,6 +4,7 @@
 import argparse
 import copy
 from datetime import date, timedelta
+from decimal import Decimal
 from itertools import product
 import json
 from pathlib import Path
@@ -125,7 +126,8 @@ def plan_sales(plan):
 
 
 def amount(value):
-    return f"{value:,}".replace(",", " ")
+    text = f"{int(value):,}" if value == int(value) else f"{value:,.2f}"
+    return text.replace(",", " ").replace(".", ",")
 
 
 def text(result):
@@ -160,7 +162,7 @@ def main():
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
     try:
-        result = plan_sales(read_plan(json.loads(args.soubor.read_text(encoding="utf-8-sig"))))
+        result = plan_sales(read_plan(json.loads(args.soubor.read_text(encoding="utf-8-sig"), parse_float=Decimal)))
     except ValueError as error:
         parser.exit(1, f"chyba: {str(error).removeprefix('chyba: ')}\n")
     print(money_json(result) if args.json else text(result))
