@@ -7,7 +7,7 @@ Soubor se skutečnými částkami držte mimo repozitář.
 ## Korekce podle formulářů
 
 Pole `korekce` v kořeni platí pro všechny varianty i obě osoby při spolupráci. Výchozí `"formulare"` používá
-postup pozorovaný v elektronickém přiznání EPO za rok 2025. Hodnota `"zadne"` spustí čistý model.
+postup pozorovaný v elektronickém přiznání EPO za roky 2025 a 2026. Hodnota `"zadne"` spustí čistý model.
 Jiné hodnoty příkaz odmítne.
 
 ```json
@@ -19,7 +19,7 @@ Jiné hodnoty příkaz odmítne.
 Výdaje 167 603,40 Kč se zaokrouhlí na 167 603 Kč. Základ 111 736 Kč zakládá účast na důchodovém pojištění
 a pojistné je 17 948 Kč. Při `"zadne"` zůstane základ 111 735,60 Kč a pojistné je nulové. Záhlaví tabulky uvádí
 režim. Před tabulkou najdete podle čísla sloupce provedené korekce i změněné řádky včetně dopadů na pojistné.
-Šipka vede od původní hodnoty k nové. Pro roky 2026, 2027 i každý odhad platí stejné korekce s upozorněním,
+Šipka vede od původní hodnoty k nové. Pro rok 2027 i každý odhad platí stejné korekce s upozorněním,
 že pro dané období nejsou ověřené. [Rozsah a omezení](hranice-modelu.md#korekce-podle-formulářů)
 
 Volba platí i při přepočtech ve zprávě, citlivosti, rezervách, profilu příjmů, zpětném výpočtu a platebním

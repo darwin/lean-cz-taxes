@@ -2,7 +2,7 @@
   "zdroj": {
     "druh": "formular",
     "nazev": "Přiznání k dani z příjmů fyzických osob pro poplatníky mající pouze příjmy ze závislé činnosti ze zdrojů na území České republiky, elektronický formulář na portálu MOJE daně",
-    "struktura": "DPFZC2, přípustná zdaňovací období 2024 a 2025",
+    "struktura": "DPFZC2, popis struktury 01.01.02 ze dne 23. 9. 2025 pro roky 2024 a 2025. Běhy za rok 2026 v EPO 52.2.1.13292 ze dne 4. 12. 2026.",
     "url": "https://adisspr.mfcr.cz/pmd/epo/novy/DPF_ZC2",
     "popisStruktury": "https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFZC2"
   },
@@ -56,6 +56,59 @@
       "varianta": {"zamestnani": 300142, "osobni": {"deti": [{"poradi": 1}, {"poradi": 2}, {"poradi": 3}]}, "platbyDane": {"srazeneZalohy": 0, "vyplaceneBonusy": 10000}},
       "zadano": {"22": 300142, "36": 30840, "50": 10000, "děti: 1. dítě, měsíců": 12, "děti: 2. dítě, měsíců": 12, "děti: 3. dítě, měsíců": 12},
       "hodnoty": {"22": 300142, "24": 300142, "32": 300100, "33": 45015, "34": 45015, "36": 30840, "44": 30840, "45": 14175, "46": 65364, "47": 14175, "48": 0, "49": 51189, "50": 10000, "51": 41189, "55": -41189, "děti: 1. dítě, měsíců": 12, "děti: 2. dítě, měsíců": 12, "děti: 3. dítě, měsíců": 12}
+    },
+    {
+      "nazev": "2026 – Zjednodušené přiznání: odpočty, sleva na manžela a invaliditu, jedno dítě",
+      "popis": "Mzda 600 000 Kč, dar 50 000 Kč, úroky 100 000 Kč za 12 měsíců, penzijní produkty 24 000 Kč, sleva na manžela za 5 měsíců, základní sleva na invaliditu za 12 měsíců, jedno dítě 12 měsíců a sražené zálohy 20 000 Kč. Částky slev a zvýhodnění dopočítal formulář z měsíců. Hodnoty se zapsaly přímo do polí formuláře, řádky dopočítal „Přepočet“.",
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "varianta": {"zamestnani": 600000, "odpocty": {"dary": 50000, "uroky": 100000, "sporeni": 24000}, "osobni": {"manzelSDitetemDo3": true, "mesiceManzela": [8, 9, 10, 11, 12], "invalidita": "1-2", "deti": [{"poradi": 1}]}, "platbyDane": {"srazeneZalohy": 20000}},
+      "zadano": {"22": 600000, "25": 50000, "26": 100000, "27": 24000, "36": 30840, "52": 20000, "26 měsíců": 12, "37 měsíců": 5, "39 měsíců": 12, "děti: 1. dítě, měsíců": 12},
+      "hodnoty": {"22": 600000, "24": 600000, "25": 50000, "26": 100000, "27": 24000, "31": 174000, "32": 426000, "33": 63900, "34": 63900, "36": 30840, "37": 10350, "39": 2520, "44": 43710, "45": 20190, "46": 15204, "47": 15204, "48": 4986, "49": 0, "51": 0, "52": 20000, "55": -15014, "26 měsíců": 12, "37 měsíců": 5, "39 měsíců": 12, "děti: 1. dítě, měsíců": 12}
+    },
+    {
+      "nazev": "2026 – Zjednodušené přiznání: tři děti, daňový bonus a vyplacené měsíční bonusy",
+      "popis": "Mzda 300 142 Kč, tři děti po 12 měsících a vyplacené měsíční bonusy 10 000 Kč. Základ formulář zaokrouhlil na 300 100 Kč. Hodnoty se zapsaly přímo do polí formuláře, řádky dopočítal „Přepočet“.",
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "varianta": {"zamestnani": 300142, "osobni": {"deti": [{"poradi": 1}, {"poradi": 2}, {"poradi": 3}]}, "platbyDane": {"srazeneZalohy": 0, "vyplaceneBonusy": 10000}},
+      "zadano": {"22": 300142, "36": 30840, "50": 10000, "děti: 1. dítě, měsíců": 12, "děti: 2. dítě, měsíců": 12, "děti: 3. dítě, měsíců": 12},
+      "hodnoty": {"22": 300142, "24": 300142, "32": 300100, "33": 45015, "34": 45015, "36": 30840, "44": 30840, "45": 14175, "46": 65364, "47": 14175, "48": 0, "49": 51189, "50": 10000, "51": 41189, "55": -41189, "děti: 1. dítě, měsíců": 12, "děti: 2. dítě, měsíců": 12, "děti: 3. dítě, měsíců": 12}
+    },
+    {
+      "nazev": "2026 – dar, zadaný odpočet 100 000 Kč",
+      "popis": "Mzda 300 142 Kč, dar 100 000 Kč, strop 90 042,60 Kč. Řádek 25 vyplněn přímo ve formuláři. Přepočet převzal částku beze změny. Kontrola stránky u odpočtu nezobrazila upozornění.",
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "varianta": {"zamestnani": 300142, "odpocty": {"dary": 100000}, "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"22": 300142, "25": 100000, "36": 30840},
+      "hodnoty": {"22": 300142, "24": 300142, "25": 100000, "31": 100000, "32": 200100, "33": 30015, "34": 30015, "36": 30840, "44": 30840, "45": 0, "48": 0, "55": 0},
+      "odchylky": {"duvod": "Model uplatní přesný strop daru. EPO použilo celou částku zadanou poplatníkem v celých Kč. Ruční zadání nedokládá zaokrouhlení stropu formulářem.", "model": {"31": 90042.6, "32": 210000, "34": 31500, "45": 660, "48": 660, "55": 660}}
+    },
+    {
+      "nazev": "2026 – dar, zadaný odpočet 90 042 Kč",
+      "popis": "Mzda 300 142 Kč, dar 100 000 Kč, strop 90 042,60 Kč. Řádek 25 vyplněn přímo ve formuláři. Přepočet převzal částku beze změny. Kontrola stránky u odpočtu nezobrazila upozornění.",
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "varianta": {"zamestnani": 300142, "odpocty": {"dary": 100000}, "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"22": 300142, "25": 90042, "36": 30840},
+      "hodnoty": {"22": 300142, "24": 300142, "25": 90042, "31": 90042, "32": 210100, "33": 31515, "34": 31515, "36": 30840, "44": 30840, "45": 675, "48": 675, "55": 675},
+      "odchylky": {"duvod": "Model uplatní přesný strop daru. EPO použilo celou částku zadanou poplatníkem v celých Kč. Ruční zadání nedokládá zaokrouhlení stropu formulářem.", "model": {"31": 90042.6, "32": 210000, "34": 31500, "45": 660, "48": 660, "55": 660}}
+    },
+    {
+      "nazev": "2026 – dar, zadaný odpočet 90 043 Kč",
+      "popis": "Mzda 300 142 Kč, dar 100 000 Kč, strop 90 042,60 Kč. Řádek 25 vyplněn přímo ve formuláři. Přepočet převzal částku beze změny. Kontrola stránky u odpočtu nezobrazila upozornění.",
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "varianta": {"zamestnani": 300142, "odpocty": {"dary": 100000}, "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"22": 300142, "25": 90043, "36": 30840},
+      "hodnoty": {"22": 300142, "24": 300142, "25": 90043, "31": 90043, "32": 210000, "33": 31500, "34": 31500, "36": 30840, "44": 30840, "45": 660, "48": 660, "55": 660},
+      "odchylky": {"duvod": "Model uplatní přesný strop daru. EPO použilo celou částku zadanou poplatníkem v celých Kč. Ruční zadání nedokládá zaokrouhlení stropu formulářem.", "model": {"31": 90042.6}}
     }
   ]
 }

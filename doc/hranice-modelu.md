@@ -18,7 +18,7 @@ Předpoklady jednotlivých funkcí označuje v kódu komentář `-- MODEL:`.
 
 Právní model `CzLaw` počítá přesně podle výkladů popsaných níže. Při [výchozí volbě](vstup.md#korekce-podle-formulářů)
 `"korekce": "formulare"` používá roční výpočet navíc knihovnu `Formulare`. Její oporou jsou
-[běhy EPO za období 2025](../examples/formulare/dpfdp7-prilohy.json). Pro jiné roky a odhady je použití stejného
+[běhy EPO za období 2025 a 2026](../examples/formulare/dpfdp7-prilohy.json). Pro jiné roky a odhady je použití stejného
 postupu neověřené. Volba `"korekce": "zadne"` ponechá jen čistý model.
 
 - `formular.vydaje-7` a `formular.vydaje-9` zaokrouhlí výdaje po uplatnění stropu na celé koruny od poloviny nahoru.
@@ -31,7 +31,8 @@ postupu neověřené. Volba `"korekce": "zadne"` ponechá jen čistý model.
 - `formular.koeficient-zapoctu` upraví řádek 324 pro každý stát v obecném základu na dvě desetinná místa
   v procentech před výpočtem stropu. V samostatném základu zůstává přesný podíl.
   Při přepočtu záloh se zaokrouhlení použije jen při nezměněném základu a zahraničním příjmu.
-  Pro nový podíl po vyloučení § 10 chybí doklad EPO, proto ho oba režimy počítají přesně.
+  Nový podíl po vyloučení § 10 počítají oba režimy přesně. Výše zálohy odpovídá
+  [dvěma hraničním běhům EPO za rok 2026](otazky.md#12-poslední-známá-daňová-povinnost-pro-zálohy--38a).
 
 ## Poplatník a příjmy
 

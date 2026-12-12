@@ -1308,13 +1308,13 @@ class CommandLineTests(unittest.TestCase):
             self.assertEqual((person["radky"]["dilci zaklad § 7"], person["castky"]["duchodove"]), (adjusted, premium))
             change, = person["korekce"]
             self.assertEqual((change["id"], change["overeno"], change["overenoProObdobi"]),
-                             ("formular.vydaje-7", year == 2025, [2025]))
+                             ("formular.vydaje-7", True, [2025, 2026]))
             self.assertEqual(change["presne"], {"citatel": income * 3, "jmenovatel": 5})
             self.assertEqual(change["podleFormulare"], income - adjusted)
             self.assertTrue(change["duvod"] and (ROOT / change["doklad"]).is_file())
             text = invoke(DPFO, self.input).stdout
             self.assertIn("korekce: formulare", text)
-            self.assertEqual("neovereno pro toto obdobi" in text, year != 2025)
+            self.assertNotIn("neovereno pro toto obdobi", text)
             if year == 2025:
                 self.assertIn("dilci zaklad § 7: 111 735,6 -> 111 736", text)
                 self.assertIn("duchodove: pojistne OSVC § 7/1: 0 -> 17 948", text)

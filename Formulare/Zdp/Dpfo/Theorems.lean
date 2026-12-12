@@ -38,4 +38,13 @@ theorem secondary_threshold_2025 :
     partial7 (prepare t).1 = 111736 ∧ premium p2025 .secondary 12 (prepare t).1 = 17948 := by
   decide +kernel
 
+/-- EPO 2026 potvrzuje oba zaklady. Ucast a pojistne zde pocita model. -/
+theorem secondary_threshold_2026 :
+    let a : Taxpayer := { selfEmployed := { trade := 293801 } }
+    let b : Taxpayer := { selfEmployed := { trade := 293802 } }
+    partial7 (prepare a).1 = 117520 ∧ premium p2026 .secondary 12 (prepare a).1 = 0 ∧
+    partial7 b = 117520.8 ∧ premium p2026 .secondary 12 b = 0 ∧
+    partial7 (prepare b).1 = 117521 ∧ premium p2026 .secondary 12 (prepare b).1 = 18877 := by
+  decide +kernel
+
 end Formulare.Zdp.Dpfo

@@ -7,8 +7,8 @@ Ověřeno 11. prosince 2026 na českém projektu `lexifina/lean-tax-models` v re
 Skript porovnává čistý model (`"korekce": "zadne"`). Tabulky zachovávají výsledky tohoto porovnání.
 S [výchozími korekcemi podle EPO](vstup.md#korekce-podle-formulářů) jsou při tržbách 293 801 Kč výdaje
 176 281 Kč a základ 117 520 Kč. Rozdíl v pojistném **18 877 Kč** proti Lexifině tedy zůstává. Při 293 802 Kč už
-výchozí výpočet dává základ 117 521 Kč a pojistné 18 877 Kč, stejně jako Lexifina. Pro rok 2026 ještě postup
-EPO ověřený nemáme.
+výchozí výpočet dává základ 117 521 Kč a pojistné 18 877 Kč, stejně jako Lexifina. Oba základy potvrdilo
+[EPO za rok 2026](../examples/formulare/dpfdp7-prilohy.json). Ověření přenosu do přehledu ČSSZ zatím chybí.
 
 | Syntetický vstup | První rozdíl | Dopad |
 | --- | --- | --- |

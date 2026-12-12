@@ -27,6 +27,10 @@ na důchodovém pojištění.
 řádcích počítá stejná funkce z `CzLaw`. Aby se změna projevila i v pojistném, korekce se uplatní už
 při výpočtu výdajů. Její dopad dokazuje věta [`secondary_threshold_2025`](Zdp/Dpfo/Theorems.lean).
 
+Pro rok 2026 doložilo EPO při tržbách 293 801 Kč a 293 802 Kč výdaje shodně 176 281 Kč. Základy
+117 520 Kč a 117 521 Kč leží po obou stranách hranice účasti. [Věta `secondary_threshold_2026`](Zdp/Dpfo/Theorems.lean)
+ověřuje dopad na pojistné podle modelu. Přehled ČSSZ za rok 2026 zatím nebyl dostupný.
+
 ## Jak obě varianty porovnat
 
 Roční výpočet v [`dpfo`](../Main.lean) používá obě knihovny.
@@ -34,7 +38,7 @@ Spusťte [příklad ze vstupního návodu](../doc/vstup.md#korekce-podle-formul�
 jednou s výchozí volbou `"korekce": "formulare"` a podruhé s `"korekce": "zadne"`.
 V [dokladu JSON](../doc/vstup.md#doklad-v-json) má každá provedená změna původní a upravenou hodnotu,
 důvod a odkaz na zdroj. Příkaz `lake exe dpfo korekce` vypíše [všechny korekce](Zdp/Dpfo.lean)
-a období, pro která jsou doložené. Zatím jde o rok 2025. Pro další roky a odhady výstup označí
+a období, pro která jsou doložené. Zatím jde o roky 2025 a 2026. Pro další roky a odhady výstup označí
 použité korekce jako neověřené. Kdy se jednotlivé korekce uplatní, popisují
 [Hranice modelu](../doc/hranice-modelu.md#korekce-podle-formulářů).
 

@@ -1,10 +1,16 @@
-# [backlog_formulare_2026] Řádky elektronických formulářů přímo za rok 2026
+# [backlog_formulare_2026] Přehled ČSSZ za rok 2026
 
-- Dosavadní záznamy pocházejí z formulářů pro rok 2025. Při ověření 9. 12. 2026 připouštěla zveřejněná struktura plného přiznání EPO roky 2024 a 2025 a ČSSZ veřejně nabízela přehled za rok 2025. [Příklady v repu](../examples/formulare/) · [Dostupná struktura EPO](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFDP7) · [Katalog ČSSZ](https://eportal.cssz.gov.cz/tiskopisy)
-- Každý formulář ověřit samostatně po otevření období 2026. U ČSSZ porovnat vedlejší činnost se základem § 7 ve výši 117 520 a 117 521 Kč a hlavní činnost se základem 373 953 Kč.
-- U darů ověřit plné přiznání (ř. 46) i zjednodušené (ř. 25). Při mzdě 300 142 Kč a daru 100 000 Kč nejprve zjistit, zda EPO samo omezí odpočet na 30 % a jak naloží s přesným stropem 90 042,60 Kč. Zvlášť zapsat výsledky ručního zadání 90 042 a 90 043 Kč a případná upozornění. Ručně zvolená částka nedokládá automatickou korekci. [Pokyny pro obě přiznání a otevřená otázka](../doc/otazky.md#strop-darů-v-přiznání-za-roky-2025-a-2026)
-- V příloze č. 1 EPO zadat také příjmy z vedlejší živnosti 293 801 Kč s 60% výdaji při roční mzdě 600 000 Kč. Zapsat, které částky ve výdajích a dílčím základu skutečně spočítá formulář a které zadává poplatník. Do přehledu za 12 měsíců vedlejší činnosti přenést zjištěný základ a zaznamenat vznik účasti a pojistné. Způsob přenosu může rozhodnout o 18 877 Kč. [Porovnání s Lexifinou](../doc/lexifina.md#kde-se-výsledky-rozcházejí)
-- Za období 2025 formulář výdaje procentem zaokrouhlil matematicky na celé Kč a běhy příloh č. 1 až 4, slev, zápočtu a stránky Zálohy jsou zaznamenané. Po otevření období 2026 je zopakovat stejným postupem, tedy nahráním syntetického souboru volbou „Načíst ze souboru“ a přepočtem. Zjednodušené přiznání DPFZC2 se plní přímo do polí. [Běhy za období 2025](../examples/formulare/dpfdp7-prilohy.json) · [Zjednodušené přiznání](../examples/formulare/dpfzc2.json)
-- Znovu ověřit každou ze tří [korekcí](../Formulare/Zdp/Dpfo.lean) zvlášť. Pro `formular.vydaje-7` doplnit i 293 802 Kč, pro `formular.vydaje-9` nájem na půlkoruně, pro `formular.koeficient-zapoctu` oba směry zaokrouhlení řádku 324. Vedle korekcí ověřit znovu nulové i poloviční zálohy po zápočtu. Rok 2026 přidat k ověřeným obdobím každého pravidla až po zápisu běhu a řádku do `overujeKorekce`. Samostatně zjistit postup při souběhu zápočtu s § 10.
-- Záznam v repu obsahuje období 2026, den, verzi a skutečně zobrazené řádky pro syntetický vstup, případně odchylku s důvodem.
-- Zdroj položky je bod 13 rešerše z 9. 12. 2026. Odhad pracnosti je malý po zveřejnění. [Dosavadní porovnání a otevřené otázky](../doc/otazky.md) · [ČSSZ k rozhodné částce](https://www.cssz.gov.cz/duchodove-pojisteni-osvc-povinna-ucast)
+Dne 12. 12. 2026 byl v [katalogu ČSSZ](https://eportal.cssz.gov.cz/tiskopisy) nejnovější přehled
+[za rok 2025](https://eportal.cssz.gov.cz/tiskopis-osvc-2025). Adresa pro rok 2026 vracela HTTP 404.
+[Obě elektronická přiznání za rok 2026](../doc/overeni.md#přiznání-fyzických-osob-za-rok-2026) už jsou
+ověřená včetně příloh, darů, všech tří korekcí a záloh po zápočtu i při souběhu s § 10.
+
+Po zveřejnění přehledu ČSSZ za rok 2026 zbývají tři syntetické běhy.
+
+- Přenést do přehledu za 12 měsíců vedlejší činnosti základy 117 520 a 117 521 Kč z řádku 113
+  [přílohy č. 1 EPO](../examples/formulare/dpfdp7-prilohy.json). Vstupy byly mzda 600 000 Kč, živnost
+  293 801 nebo 293 802 Kč a sazba 60 %. Zaznamenat vznik účasti a pojistné. Model čeká 0 a 18 877 Kč.
+  [ČSSZ k rozhodné částce](https://www.cssz.gov.cz/duchodove-pojisteni-osvc-povinna-ucast)
+- Ověřit 12 měsíců hlavní činnosti se základem 373 953 Kč.
+- Do `examples/formulare/` uložit skutečně zobrazené řádky, období, datum, verzi a případné odchylky
+  s důvodem. Nepoužívat osobní údaje a nic neodesílat.

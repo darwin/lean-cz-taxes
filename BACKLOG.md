@@ -9,7 +9,7 @@ Všechny připravené položky jsou hotové.
 ## Sledovat
 
 - [Přirážka a zálohy v přiznání za rok 2027](backlog/backlog_epo_prirazka_2027.md) — čeká na zpřístupnění přiznání za rok 2027 v EPO.
-- [Řádky elektronických formulářů přímo za rok 2026](backlog/backlog_formulare_2026.md) — každý formulář ověřit, jakmile ho EPO nebo ČSSZ zpřístupní pro rok 2026.
+- [Přehled ČSSZ za rok 2026](backlog/backlog_formulare_2026.md) — ověřit pojistné po zpřístupnění přehledu. Obě přiznání v EPO už jsou ověřená.
 - [Srovnání s OECD za rok příjmů 2026](backlog/backlog_oecd_rok_2026.md) — čeká na vydání *Taxing Wages 2027*.
 - [Termíny roku 2027 podle daňového kalendáře Finanční správy](backlog/backlog_kalendar_fs_2027.md) — čeká, až Finanční správa kalendář na rok 2027 naplní.
 - [Hrubé srovnání s modelem EUROMOD](backlog/backlog_euromod_cz_2026.md) — čeká na stabilní vydání se systémem `CZ_2026` a minimem po novele č. 90/2026 Sb.

@@ -66,11 +66,11 @@ Přehled sestavuje `tools/external_cases.py` ze záznamů a `just check` ověř�
 
 | Druh zdroje | Zdrojů | Případů | Porovnaných hodnot | Z toho dopočítal zdroj | Odchylek s důvodem | Částí mimo model |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| formulář | 8 | 50 | 371 | 342 | 7 | 4 |
+| formulář | 8 | 84 | 756 | 717 | 33 | 4 |
 | úřední příklad | 14 | 115 | 265 | 216 | 0 | 16 |
 | zkouška | 4 | 15 | 59 | 57 | 1 | 9 |
 | výuka | 6 | 28 | 147 | 139 | 11 | 2 |
-| **celkem** | **32** | **208** | **842** | **754** | **19** | **31** |
+| **celkem** | **32** | **242** | **1227** | **1129** | **45** | **31** |
 
 Z 320 deklarací s oporou pravidla se varianty vnějších případů dotknou 279. Z 140 druhů řádků tabulky porovnávají případy 88.
 
@@ -79,9 +79,9 @@ Z 320 deklarací s oporou pravidla se varianty vnějších případů dotknou 27
 | [ČPZP, přehled OSVČ za rok 2025 pro neregistrované uživatele](https://portal.cpzp.cz/app/prehled-osvc-pro-neprihlasene/2025/) | formulář | `dpfo` | 8 | 33 | 0 | [cpzp-osvc.json](../examples/formulare/cpzp-osvc.json) |
 | [Přehled o příjmech a výdajích OSVČ za rok 2025, ePortál ČSSZ](https://eportal.cssz.gov.cz/tiskopis-osvc-2025) | formulář | `dpfo` | 13 | 51 | 0 | [cssz-osvc.json](../examples/formulare/cssz-osvc.json) |
 | [Přiznání k dani z příjmů fyzických osob, elektronický formulář „Daň z příjmů fyzických osob - od roku 2024 včetně“ na portálu MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_DP7) | formulář | `dpfo` | 1 | 9 | 1 | [dpfdp7-pausal.json](../examples/formulare/dpfdp7-pausal.json) |
-| [Přiznání k dani z příjmů fyzických osob, přílohy č. 1 až 4, slevy a stránka Zálohy elektronického formuláře „Daň z příjmů fyzických osob - od roku 2024 včetně“ na portálu MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_DP7) | formulář | `dpfo` | 20 | 216 | 0 | [dpfdp7-prilohy.json](../examples/formulare/dpfdp7-prilohy.json) |
+| [Přiznání k dani z příjmů fyzických osob, přílohy č. 1 až 4, slevy a stránka Zálohy elektronického formuláře „Daň z příjmů fyzických osob - od roku 2024 včetně“ na portálu MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_DP7) | formulář | `dpfo` | 49 | 555 | 13 | [dpfdp7-prilohy.json](../examples/formulare/dpfdp7-prilohy.json) |
 | [Přiznání k dani z příjmů fyzických osob, elektronický formulář „Daň z příjmů fyzických osob - od roku 2024 včetně“ na portálu MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_DP7) | formulář | `dpfo` | 2 | 16 | 6 | [dpfdp7.json](../examples/formulare/dpfdp7.json) |
-| [Přiznání k dani z příjmů fyzických osob pro poplatníky mající pouze příjmy ze závislé činnosti ze zdrojů na území České republiky, elektronický formulář na portálu MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_ZC2) | formulář | `dpfo` | 2 | 22 | 0 | [dpfzc2.json](../examples/formulare/dpfzc2.json) |
+| [Přiznání k dani z příjmů fyzických osob pro poplatníky mající pouze příjmy ze závislé činnosti ze zdrojů na území České republiky, elektronický formulář na portálu MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_ZC2) | formulář | `dpfo` | 7 | 68 | 13 | [dpfzc2.json](../examples/formulare/dpfzc2.json) |
 | [EPO, daň z příjmů právnických osob za rok 2026, II. oddíl](https://adisspr.mfcr.cz/pmd/epo/novy/DPP_D10) | formulář | `sro` | 2 | 12 | 0 | [dppd10.json](../examples/formulare/dppd10.json) |
 | [EPO, daň z příjmů právnických osob za rok 2025, II. oddíl](https://adisspr.mfcr.cz/pmd/epo/novy/DPP_DP9) | formulář | `sro` | 2 | 12 | 0 | [dppdp9.json](../examples/formulare/dppdp9.json) |
 | [ACCA, zkouška TX-CZE, prosinec 2025, zpráva zkoušejícího, příklad 2](https://www.accaglobal.com/content/dam/acca/global/PDF-students/acca/f6/examreports/tx_cze_examiner_report_d25.pdf#page=4) | zkouška | `dpfo` | 1 | 4 | 0 | [acca-tx-cze-2025-12.json](../examples/priklady/acca-tx-cze-2025-12.json) |
@@ -123,7 +123,7 @@ python3 -BEs tools/mutate_constants.py
 
 Nástroj změní každou číselnou konstantu s citací o nejmenší krok nahoru i dolů (korunu, procentní bod, jeden násobek, poslední desetinné místo) a přepočte všechny vnější případy. Změnu zachytí případ, kterému se změní aspoň jedna porovnávaná hodnota. Upravený výpočet sestaví v dočasném prostředí Leanu stejně jako [dopad sněmovního tisku](aviza.md). Hodnotu s rokem mění jen v tomto roce. Volba `--deklarace <jméno>` omezí běh na vybrané konstanty a `--json` vypíše u každé změny případy, které ji zachytily. Celý běh trvá desítky sekund a do `just check` nepatří.
 
-Dne 12. 12. 2026 zachytilo 172 případů obě změny u 49 ze 109 hodnot, jen jednu u 9 a žádnou u 51. Změnu sazby 15 % zachytí záznamy EPO i úřední příklady, změnu násobku rozhodné částky 39 případů ze záznamů ČSSZ. Hodnoty bez případu jsou seznamem toho, co má smysl doplnit.
+Dne 12. 12. 2026 zachytilo 242 případů obě změny u 56 ze 111 hodnot, jen jednu u 10 a žádnou u 45. Změnu sazby 15 % zachytily záznamy EPO i úřední příklady. Zvýšení násobku rozhodné částky z 2,4 na 2,5 zachytilo 39 případů, snížení na 2,3 jich zachytilo 40.
 
 První dva případy přiznání zachycují dar nad 30% stropem při mzdě 300 142 Kč. Formulář strop nepočítá a řádek 46 přijme v celých Kč tak, jak ho poplatník zapíše. S 90 043 Kč vyjde daň stejně jako v modelu, s 90 042 Kč o 15 Kč vyšší ([otázka 9](otazky.md#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2)).
 
@@ -138,11 +138,32 @@ V [DPPDP9 za rok 2025](../examples/formulare/dppdp9.json) i [DPPD10 za rok 2026]
 
 Milionový vstup včetně čisté výplaty dokládá [příklad Ekonomikonu](../examples/priklady/ekonomikon-sro-2026.json). U [společníka A na portálu POHODA](../examples/priklady/pohoda-srazka-podil.json) se liší základ srážky o 70 haléřů. Srážka je shodně 5 209 Kč. Rozdíl mezi zaokrouhlením samotné daně a obou kroků kontroluje test s výplatou 6,99 Kč.
 
+## Přiznání fyzických osob za rok 2026
+
+Dne 12. 12. 2026 jsme přepočítali 29 [plných přiznání DPFDP7](../examples/formulare/dpfdp7-prilohy.json)
+a pět [zjednodušených DPFZC2](../examples/formulare/dpfzc2.json) v EPO 52.2.1.13292. Zveřejněné popisy
+struktur uváděly jen období 2024 a 2025. Formulář po přenosu údajů zobrazil období od 1. 1. do 31. 12. 2026
+a kontrola roku upozornila na možnost podání až od 1. 1. 2027. Všechny vstupy byly syntetické, bez osobních
+údajů a bez odeslání přiznání.
+
+- Zopakovali jsme dvacet plných a dvě zjednodušená přiznání za rok 2025 se změněným obdobím.
+  Všechny dříve zaznamenané částky se shodly. Plné přiznání jsme načetli ze souboru XML, otevřeli ve formuláři
+  a přepočítali. U více činností je třeba vyplnit i kódy činností, jinak v našem běhu chyběly výdaje dalších řádků.
+  Zjednodušené přiznání jsme vyplnili v polích formuláře a spustili přepočet.
+- U mzdy 600 000 Kč jsme přidali do oddílu B přílohy č. 1 příjmy 293 801 Kč a 293 802 Kč a sazbu 60 %.
+  V obou případech formulář doplnil výdaje 176 281 Kč. Základ 117 520 Kč, resp. 117 521 Kč na řádku 113
+  se přenesl do řádku 37. [Výpočet pojistného v modelu](../Formulare/Zdp/Dpfo/Theorems.lean) ještě čeká na ověření proti přehledu ČSSZ za rok 2026.
+- Přepočet potvrdil také výdaje z nájmu 120 002 Kč při příjmu 400 005 Kč a oba směry zaokrouhlení
+  koeficientu na řádku 324 na 33,33 % a 66,67 %. Každá ze tří korekcí má doklad pro oba roky.
+- Šest běhů se stejnou mzdou a darem dokládá [rozdíl ručně zadaných odpočtů](otazky.md#strop-darů-v-přiznání-za-roky-2025-a-2026).
+  U všech šesti se odpočet liší od přesného stropu, v dalších řádcích se rozdíl může projevit opakovaně.
+  Čtyři běhy s příležitostným příjmem ověřují [zálohy po zápočtu a vyloučení § 10](otazky.md#12-poslední-známá-daňová-povinnost-pro-zálohy--38a).
+
 ## Testovací data pro období 2025
 
 Pro kontrolu na korunu používáme řádky českých formulářů, řešené příklady a zveřejněné hranice účasti na pojištění. OECD poskytuje 804 mzdových scénářů s očekávanou daní pro čtyři typy domácností. Rozhodující je rok příjmů. Například publikace *Taxing Wages 2026* uvádí české výpočty za rok 2025. [Česká kapitola OECD](https://www.oecd.org/en/publications/taxing-wages-2026_3a5169ef-en/full-report/czechia_f8f85811.html)
 
-Dne 9. 12. 2026 jsme porovnali model s živými formuláři za **období 2025**. Finanční správa už vydala přiznání za rok 2026 a jeho pokyny. PDF tiskopis 25 5405 vzor 30 řádky nedopočítává. Elektronické přiznání DPFDP7 v této verzi připouští pouze roky 2024 a 2025. Nejnovější dostupný roční přehled ePortálu ČSSZ byl za rok 2025. U záznamů formulářů proto porovnáváme stejný rok příjmů a zachováváme hodnoty, které formulář při ověření ukázal. [Tiskopisy FS pro rok 2026](https://financnisprava.gov.cz/cs/dane/danove-tiskopisy?rok=2026), [struktura EPO](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFDP7), [přehled ČSSZ](https://eportal.cssz.gov.cz/tiskopis-osvc-2025)
+Dne 9. 12. 2026 jsme porovnali model s živými formuláři za **období 2025**. Finanční správa už vydala přiznání za rok 2026 a jeho pokyny. PDF tiskopis 25 5405 vzor 30 řádky nedopočítává. Zveřejněný popis struktury DPFDP7 tehdy uváděl pouze roky 2024 a 2025. Nejnovější dostupný roční přehled ePortálu ČSSZ byl za rok 2025. U záznamů formulářů proto porovnáváme stejný rok příjmů a zachováváme hodnoty, které formulář při ověření ukázal. [Tiskopisy FS pro rok 2026](https://financnisprava.gov.cz/cs/dane/danove-tiskopisy?rok=2026), [struktura EPO](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFDP7), [přehled ČSSZ](https://eportal.cssz.gov.cz/tiskopis-osvc-2025)
 
 - Dvě zadání téže mzdy a daru ukazují, co způsobí posun řádku 46 o korunu. Třetí případ ověřuje i § 8 a vyúčtování paušálních záloh. Při dani 675 Kč a zaplacené daňové části 1 200 Kč ukázalo EPO na řádku 91 částku −525 Kč. [Příklady darů](../examples/formulare/dpfdp7.json), [příklad vypořádání](../examples/formulare/dpfdp7-pausal.json)
 - [Přehled ČPZP](../examples/formulare/cpzp-osvc.json) dopočítal v pěti bězích pojistné a přeplatek nebo doplatek. Při základu 200 000 Kč kleslo pojistné z 37 712 Kč na 21 999 Kč při sedmi měsících s minimem a na 13 500 Kč bez minima. Řádek 43 má proti tabulce modelu opačné znaménko. Tři případy oddílu 6 ověřují výslednou zálohu pro rok 2026. Volbu minima 3 306 Kč, výpočtu nebo nuly provádí uživatel.
@@ -260,7 +281,7 @@ V tabulce je vždy první jeho výsledek.
 | 293 802 Kč vedlejší v roce 2026 | 117 520,80 a 117 521 | Důchodové pojistné 0 a 18 877 Kč. |
 
 Při tržbě 293 801 Kč vychází v obou programech nulové důchodové pojistné. [Lexifina](lexifina.md#kde-se-výsledky-rozcházejí)
-už tady vrací 18 877 Kč. O postupu EPO a ČSSZ za rok 2026 rozhodne [ověření ve formulářích](otazky.md#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2).
+už tady vrací 18 877 Kč. [EPO za rok 2026](#přiznání-fyzických-osob-za-rok-2026) potvrdilo oba dílčí základy. Na přehled ČSSZ se čeká.
 
 **Mzdy a dohody.** Každá domácnost má jediný říjnový příjem, bez prohlášení, s prohlášením nebo s prohlášením
 a jedním dítětem. OpenFisca vykazuje bonus také jako zápornou zálohu, proto zvlášť porovnáváme nezápornou
@@ -274,4 +295,4 @@ ukazují při zisku 2 000 000 Kč daň 269 160 Kč bez vyšší sazby a u minima
 pojistného. Pro roční pojistné za rok 2026 jsme podle rešerše z 11. 12. 2026 vyřadili i daňové tabulky ACCA
 a kalkulačky se starým minimem před novelou č. 90/2026 Sb. To se netýká jednotlivých zkouškových příkladů
 slev. Zkoumané verze knihoven Legalios a Procezor končily rokem 2022. U EUROMOD sledujeme
-[stabilní vydání s aktualizovaným českým minimem](../backlog/backlog_euromod_cz_2026.md).
+[stabilní vydání s aktualizovaným českým minimem](https://euromod-web.jrc.ec.europa.eu/download-euromod).

@@ -10,18 +10,21 @@ structure Rule where
   id : String
   reason : String
   evidence : String := "examples/formulare/dpfdp7-prilohy.json"
-  periods : List Nat := [2025]
+  periods : List Nat
 
 def businessRule : Rule := {
   id := "formular.vydaje-7"
+  periods := [2025, 2026]
   reason := "EPO zaokrouhluje procentní výdaje každé činnosti na celé koruny před součtem na ř. 102." }
 
 def rentRule : Rule := {
   id := "formular.vydaje-9"
+  periods := [2025, 2026]
   reason := "EPO na ř. 202 zaokrouhluje procentní výdaje z nájmu na celé koruny." }
 
 def ratioRule : Rule := {
   id := "formular.koeficient-zapoctu"
+  periods := [2025, 2026]
   reason := "EPO počítá na ř. 324 procentní podíl na dvě desetinná místa před určením stropu zápočtu." }
 
 def rules : List Rule := [businessRule, rentRule, ratioRule]

@@ -10,7 +10,7 @@ skript ověří proti otevřeným datům [e-Sbírky](https://opendata.eselpoint.
 
 **Roční výpočet standardně používá korekce podle EPO.** Samostatná knihovna [Formulare](Formulare/README.md)
 upraví procentní výdaje a koeficient zápočtu. Opírá se o
-[záznamy za rok 2025](examples/formulare/dpfdp7-prilohy.json). V dalších letech a u odhadů označí výstup
+[záznamy za roky 2025 a 2026](examples/formulare/dpfdp7-prilohy.json). V dalších letech a u odhadů označí výstup
 použité korekce jako neověřené. Pro čistý výpočet, k němuž se vztahují věty `CzLaw`, přidejte do kořene JSON
 `"korekce": "zadne"`. [Přepínač a příklad](doc/vstup.md#korekce-podle-formulářů) · [Doklad změn](doc/vstup.md#doklad-v-json)
 
@@ -19,7 +19,7 @@ insurance premiums of a self-employed person, including the flat-rate regime wit
 advances. Its proofs cover selected rules and thresholds. A command-line tool compares
 JSON scenarios, and the build checks statutory quotations against the official e-Sbírka texts and reference
 scenarios against rows of the official tax return and pension insurance forms and against published worked examples.
-The annual CLI applies corrections observed in the 2025 electronic tax return by default. Set `"korekce": "zadne"`
+The annual CLI applies corrections observed in the 2025 and 2026 electronic tax returns by default. Set `"korekce": "zadne"`
 at the JSON root to run the underlying legal model.
 
 ## Ukázka
@@ -90,7 +90,7 @@ lake exe dpfo examples/varianty.json
 | [Vstupní JSON](doc/vstup.md) | formát souboru s variantami, výchozí hodnoty a pravidla zadávání |
 | [Hranice modelu](doc/hranice-modelu.md) | co model předpokládá, co přebírá ze vstupu a co nepočítá |
 | [Co model počítá a dokazuje](doc/vysledky.md) | dokázané věty, konkrétní částky, skoky a body zvratu paušálního režimu |
-| [Jak se model ověřuje](doc/overeni.md) | citace, vnější případy a jejich pokrytí, testovací data pro rok 2025, srovnání s OECD, Lexifinou a otevřenými kalkulačkami |
+| [Jak se model ověřuje](doc/overeni.md) | citace, vnější případy a jejich pokrytí, testovací data pro roky 2025 a 2026, srovnání s OECD, Lexifinou a otevřenými kalkulačkami |
 | [Výkladové otázky](doc/otazky.md) | otevřené otázky a vyřešená výkladová rozhodnutí |
 | [Struktura repozitáře a zdrojové texty](doc/vyvoj.md) | moduly, přidání dalšího předpisu a texty z e-Sbírky |
 | [Sesterské projekty](doc/sesterske-projekty.md) | české i zahraniční příklady formalizace práva |

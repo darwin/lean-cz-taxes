@@ -2,7 +2,7 @@
   "zdroj": {
     "druh": "formular",
     "nazev": "Přiznání k dani z příjmů fyzických osob, přílohy č. 1 až 4, slevy a stránka Zálohy elektronického formuláře „Daň z příjmů fyzických osob - od roku 2024 včetně“ na portálu MOJE daně",
-    "struktura": "DPFDP7, popis struktury verze 01.01.02 ze dne 23. 9. 2025, přípustná zdaňovací období 2024 a 2025",
+    "struktura": "DPFDP7, popis struktury 01.01.02 ze dne 23. 9. 2025 pro roky 2024 a 2025. Běhy za rok 2026 v EPO 52.2.1.13292 ze dne 4. 12. 2026.",
     "url": "https://adisspr.mfcr.cz/pmd/epo/novy/DPF_DP7",
     "popisStruktury": "https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFDP7"
   },
@@ -309,6 +309,307 @@
       "varianta": {"osvc": {"zivnost": 1500000}, "osobni": {"deti": [{"poradi": 1}, {"poradi": 2}]}, "platbyDane": {"srazeneZalohy": 0}},
       "zadano": {"64": 30840, "příjmy hlavní činnosti": 1500000, "sazba hlavní činnosti": 60, "děti: 1. dítě, měsíců": 12, "děti: 2. dítě, měsíců": 12},
       "hodnoty": {"101": 1500000, "102": 900000, "104": 600000, "113": 600000, "37": 600000, "41": 600000, "42": 600000, "45": 600000, "55": 600000, "56": 600000, "57": 90000, "58": 90000, "60": 90000, "64": 30840, "70": 30840, "71": 59160, "72": 37524, "73": 37524, "74": 21636, "75": 21636, "77": 21636, "91": 21636, "76": 0, "77a": 0, "příjmy hlavní činnosti": 1500000, "sazba hlavní činnosti": 60, "výdaje hlavní činnosti": 900000, "děti: 1. dítě, měsíců": 12, "děti: 2. dítě, měsíců": 12}
+    },
+    {
+      "nazev": "2026 – Příloha č. 1: živnost 279 339 Kč, výdaje 60 %, základ na rozhodné částce roku 2025",
+      "popis": "Přesné výdaje jsou 167 603,40 Kč a přesný dílčí základ 111 735,60 Kč. Formulář zapsal výdaje v celých Kč a základ 111 736 Kč. Soubor s údaji se nahrál volbou „Načíst ze souboru“, řádky dopočítal „Přepočet“.",
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "varianta": {"osvc": {"zivnost": 279339}, "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"64": 30840, "příjmy hlavní činnosti": 279339, "sazba hlavní činnosti": 60},
+      "hodnoty": {"101": 279339, "102": 167603, "104": 111736, "113": 111736, "37": 111736, "41": 111736, "42": 111736, "45": 111736, "55": 111736, "56": 111700, "57": 16755, "58": 16755, "60": 16755, "64": 30840, "70": 30840, "71": 0, "74": 0, "75": 0, "77": 0, "91": 0, "77a": 0, "příjmy hlavní činnosti": 279339, "sazba hlavní činnosti": 60, "výdaje hlavní činnosti": 167603},
+      "overujeKorekce": {"formular.vydaje-7": "113"}
+    },
+    {
+      "nazev": "2026 – Příloha č. 1: živnost 279 338 Kč, výdaje 60 %",
+      "popis": "Přesné výdaje jsou 167 602,80 Kč. Formulář je zapsal jako 167 603 Kč, tedy zaokrouhlené nahoru, a základ 111 735 Kč. Soubor s údaji se nahrál volbou „Načíst ze souboru“, řádky dopočítal „Přepočet“.",
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "varianta": {"osvc": {"zivnost": 279338}, "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"64": 30840, "příjmy hlavní činnosti": 279338, "sazba hlavní činnosti": 60},
+      "hodnoty": {"101": 279338, "102": 167603, "104": 111735, "113": 111735, "37": 111735, "41": 111735, "42": 111735, "45": 111735, "55": 111735, "56": 111700, "57": 16755, "58": 16755, "60": 16755, "64": 30840, "70": 30840, "71": 0, "74": 0, "75": 0, "77": 0, "91": 0, "77a": 0, "příjmy hlavní činnosti": 279338, "sazba hlavní činnosti": 60, "výdaje hlavní činnosti": 167603},
+      "overujeKorekce": {"formular.vydaje-7": "113"}
+    },
+    {
+      "nazev": "2026 – Příloha č. 1: tři činnosti se sazbami 60, 80 a 40 %",
+      "popis": "Živnost 700 000 Kč, řemeslo 500 000 Kč a jiná činnost 300 001 Kč. Výdaje poslední činnosti 120 000,40 Kč zapsal formulář jako 120 000 Kč. Soubor s údaji se nahrál volbou „Načíst ze souboru“, řádky dopočítal „Přepočet“. V XML byly vyplněné kódy činností 62010, 96020 a 69100. Bez kódů dalších činností zůstaly jejich výdaje při přepočtu prázdné.",
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "varianta": {"osvc": {"zivnost": 700000, "remeslo": 500000, "jine": 300001}, "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"64": 30840, "příjmy hlavní činnosti": 700000, "sazba hlavní činnosti": 60, "příjmy 2. činnosti": 500000, "sazba 2. činnosti": 80, "příjmy 3. činnosti": 300001, "sazba 3. činnosti": 40},
+      "hodnoty": {"101": 1500001, "102": 940000, "104": 560001, "113": 560001, "37": 560001, "41": 560001, "42": 560001, "45": 560001, "55": 560001, "56": 560000, "57": 84000, "58": 84000, "60": 84000, "64": 30840, "70": 30840, "71": 53160, "74": 53160, "75": 53160, "77": 53160, "91": 53160, "77a": 0, "příjmy hlavní činnosti": 700000, "sazba hlavní činnosti": 60, "výdaje hlavní činnosti": 420000, "příjmy 2. činnosti": 500000, "sazba 2. činnosti": 80, "výdaje 2. činnosti": 400000, "příjmy 3. činnosti": 300001, "sazba 3. činnosti": 40, "výdaje 3. činnosti": 120000},
+      "overujeKorekce": {"formular.vydaje-7": "113"}
+    },
+    {
+      "nazev": "2026 – Příloha č. 1: strop výdajů u 80 %, zaplacené zálohy a zálohy na další období",
+      "popis": "Řemeslo 2 100 000 Kč a jiná činnost 300 000 Kč. Výdaje řemesla omezil formulář na 1 600 000 Kč. Na řádku 85 jsou zaplacené zálohy 50 000 Kč. Stránka Zálohy uvádí pásmo nad 30 000 Kč do 150 000 Kč a dvě zálohy po 28 500 Kč se splatností v šestém a dvanáctém měsíci. Soubor s údaji se nahrál volbou „Načíst ze souboru“, řádky dopočítal „Přepočet“. V XML byly vyplněné kódy činností 96020 a 69100. Bez kódů dalších činností zůstaly jejich výdaje při přepočtu prázdné.",
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "varianta": {"osvc": {"remeslo": 2100000, "jine": 300000}, "platbyDane": {"srazeneZalohy": 0, "ostatniDanoveZalohy": 50000}},
+      "zadano": {"64": 30840, "85": 50000, "příjmy hlavní činnosti": 2100000, "sazba hlavní činnosti": 80, "příjmy 2. činnosti": 300000, "sazba 2. činnosti": 40},
+      "hodnoty": {"101": 2400000, "102": 1720000, "104": 680000, "113": 680000, "37": 680000, "41": 680000, "42": 680000, "45": 680000, "55": 680000, "56": 680000, "57": 102000, "58": 102000, "60": 102000, "64": 30840, "70": 30840, "71": 71160, "74": 71160, "75": 71160, "77": 71160, "77a": 0, "85": 50000, "91": 21160, "příjmy hlavní činnosti": 2100000, "sazba hlavní činnosti": 80, "výdaje hlavní činnosti": 1600000, "příjmy 2. činnosti": 300000, "sazba 2. činnosti": 40, "výdaje 2. činnosti": 120000, "zálohy: počet": 2, "zálohy: výše": 28500}
+    },
+    {
+      "nazev": "2026 – Příloha č. 1: výdaje 60 % a zvýšení o pohledávky (ř. 105)",
+      "popis": "Živnost 1 000 000 Kč s výdaji procentem. V tabulce úprav zvyšujících rozdíl je jedna položka 200 000 Kč, formulář ji sečetl na řádek 105. Soubor s údaji se nahrál volbou „Načíst ze souboru“, řádky dopočítal „Přepočet“.",
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "varianta": {"osvc": {"zivnost": 1000000, "prechod": {"pohledavky": 200000}}, "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"64": 30840, "105": 200000, "příjmy hlavní činnosti": 1000000, "sazba hlavní činnosti": 60},
+      "hodnoty": {"101": 1000000, "102": 600000, "104": 400000, "105": 200000, "113": 600000, "37": 600000, "41": 600000, "42": 600000, "45": 600000, "55": 600000, "56": 600000, "57": 90000, "58": 90000, "60": 90000, "64": 30840, "70": 30840, "71": 59160, "74": 59160, "75": 59160, "77": 59160, "91": 59160, "77a": 0, "příjmy hlavní činnosti": 1000000, "sazba hlavní činnosti": 60, "výdaje hlavní činnosti": 600000}
+    },
+    {
+      "nazev": "2026 – Příloha č. 1: skutečné výdaje s úpravami zvyšujícími i snižujícími (ř. 105 a 106)",
+      "popis": "Příjmy 1 000 000 Kč a skutečné výdaje 500 000 Kč. V tabulkách úprav je zvýšení 200 000 Kč a snížení 50 000 Kč. V modelu jde o pohledávky a dluhy při změně způsobu uplatňování výdajů. Soubor s údaji se nahrál volbou „Načíst ze souboru“, řádky dopočítal „Přepočet“.",
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "varianta": {"osvc": {"zivnost": 1000000, "vydaje": "skutecne", "skutecneVydaje": 500000, "prechod": {"pohledavky": 200000, "dluhy": 50000, "zasoby": 0}}, "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"64": 30840, "101": 1000000, "102": 500000, "105": 200000, "106": 50000},
+      "hodnoty": {"101": 1000000, "102": 500000, "104": 500000, "105": 200000, "106": 50000, "113": 650000, "37": 650000, "41": 650000, "42": 650000, "45": 650000, "55": 650000, "56": 650000, "57": 97500, "58": 97500, "60": 97500, "64": 30840, "70": 30840, "71": 66660, "74": 66660, "75": 66660, "77": 66660, "91": 66660, "77a": 0}
+    },
+    {
+      "nazev": "2026 – Příloha č. 1: ztráta z podnikání vedle mzdy",
+      "popis": "Mzda 300 000 Kč, živnost s příjmy 200 000 Kč a skutečnými výdaji 350 000 Kč. Ztrátu formulář do základu daně nezapočetl a uvedl ji na řádku 61. Soubor s údaji se nahrál volbou „Načíst ze souboru“, řádky dopočítal „Přepočet“.",
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "varianta": {"zamestnani": 300000, "osvc": {"zivnost": 200000, "vydaje": "skutecne", "skutecneVydaje": 350000}, "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"31": 300000, "64": 30840, "101": 200000, "102": 350000},
+      "hodnoty": {"31": 300000, "34": 300000, "36": 300000, "101": 200000, "102": 350000, "104": -150000, "113": -150000, "37": -150000, "41": -150000, "42": 300000, "45": 300000, "55": 300000, "56": 300000, "57": 45000, "58": 45000, "60": 45000, "61": 150000, "64": 30840, "70": 30840, "71": 14160, "74": 14160, "75": 14160, "77": 14160, "91": 14160, "77a": 0}
+    },
+    {
+      "nazev": "2026 – Příloha č. 2: nájem s výdaji 30 % a dva druhy příjmů § 10, jeden ve ztrátě",
+      "popis": "Mzda 500 000 Kč, nájem 400 000 Kč s výdaji procentem, příležitostná činnost 100 000 Kč s výdaji 130 000 Kč a prodej cenných papírů 200 000 Kč s výdaji 150 000 Kč. Ztrátu jednoho druhu formulář nezapočetl proti druhému: na řádek 208 vzal výdaje nejvýše do příjmů každého druhu. Soubor s údaji se nahrál volbou „Načíst ze souboru“, řádky dopočítal „Přepočet“.",
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "varianta": {"zamestnani": 500000, "najem": {"prijmy": 400000}, "ostatni": {"prilezitostne": 100000, "prilezitostneNaklady": 130000, "cpPrijmy": 200000, "cpNaklady": 150000}, "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"31": 500000, "64": 30840, "201": 400000, "§ 10 druh A: příjmy": 100000, "§ 10 druh A: výdaje": 130000, "§ 10 druh D: příjmy": 200000, "§ 10 druh D: výdaje": 150000},
+      "hodnoty": {"31": 500000, "34": 500000, "36": 500000, "201": 400000, "202": 120000, "203": 280000, "206": 280000, "39": 280000, "207": 300000, "208": 250000, "209": 50000, "40": 50000, "42": 830000, "45": 830000, "55": 830000, "56": 830000, "57": 124500, "58": 124500, "60": 124500, "64": 30840, "70": 30840, "71": 93660, "74": 93660, "75": 93660, "77": 93660, "91": 93660, "77a": 0, "§ 10 druh A: příjmy": 100000, "§ 10 druh A: výdaje": 130000, "§ 10 druh A: rozdíl": -30000, "§ 10 druh D: příjmy": 200000, "§ 10 druh D: výdaje": 150000, "§ 10 druh D: rozdíl": 50000}
+    },
+    {
+      "nazev": "2026 – Příloha č. 2: nájem 400 005 Kč, výdaje 30 % končí na padesáti haléřích",
+      "popis": "Přesné výdaje jsou 120 001,50 Kč. Formulář je zapsal jako 120 002 Kč, polovinu koruny tedy zaokrouhlil nahoru. Soubor s údaji se nahrál volbou „Načíst ze souboru“, řádky dopočítal „Přepočet“.",
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "varianta": {"zamestnani": 500000, "najem": {"prijmy": 400005}, "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"31": 500000, "64": 30840, "201": 400005},
+      "hodnoty": {"31": 500000, "34": 500000, "36": 500000, "201": 400005, "202": 120002, "203": 280003, "206": 280003, "39": 280003, "42": 780003, "45": 780003, "55": 780003, "56": 780000, "57": 117000, "58": 117000, "60": 117000, "64": 30840, "70": 30840, "71": 86160, "74": 86160, "75": 86160, "77": 86160, "91": 86160, "77a": 0},
+      "overujeKorekce": {"formular.vydaje-9": "206"}
+    },
+    {
+      "nazev": "2026 – Slevy na manžela, invaliditu a ZTP/P, tři děti po měsících a daňový bonus",
+      "popis": "Mzda 600 000 Kč a sražené zálohy 20 000 Kč. Sleva na manžela za 5 měsíců, základní sleva na invaliditu a sleva na držitele průkazu ZTP/P za 12 měsíců. První dítě 12 měsíců, druhé 6 měsíců, třetí s průkazem ZTP/P 12 měsíců. Děti nesou jen syntetické jméno, bez rodného čísla. Částky slev a zvýhodnění dopočítal formulář z měsíců. Soubor s údaji se nahrál volbou „Načíst ze souboru“, řádky dopočítal „Přepočet“.",
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "varianta": {"zamestnani": 600000, "osobni": {"manzelSDitetemDo3": true, "mesiceManzela": [8, 9, 10, 11, 12], "invalidita": "1-2", "ztpp": true, "deti": [{"poradi": 1}, {"poradi": 2, "mesice": [7, 8, 9, 10, 11, 12]}, {"poradi": 3, "ztpp": true}]}, "platbyDane": {"srazeneZalohy": 20000}},
+      "zadano": {"31": 600000, "64": 30840, "84": 20000, "65a měsíců": 5, "66 měsíců": 12, "68 měsíců": 12, "děti: 1. dítě, měsíců": 12, "děti: 2. dítě, měsíců": 6, "děti: 3. dítě se ZTP/P, měsíců": 12},
+      "hodnoty": {"31": 600000, "34": 600000, "36": 600000, "42": 600000, "45": 600000, "55": 600000, "56": 600000, "57": 90000, "58": 90000, "60": 90000, "64": 30840, "65a": 10350, "66": 2520, "68": 16140, "70": 59850, "71": 30150, "72": 82044, "73": 30150, "74": 0, "75": 0, "77": 0, "76": 51894, "77a": 51894, "84": 20000, "91": -71894, "65a měsíců": 5, "66 měsíců": 12, "68 měsíců": 12, "děti: 1. dítě, měsíců": 12, "děti: 2. dítě, měsíců": 6, "děti: 3. dítě se ZTP/P, měsíců": 12}
+    },
+    {
+      "nazev": "2026 – Nezdanitelné části: dar, úroky, penzijní produkty, životní pojištění a DIP",
+      "popis": "Mzda 1 200 000 Kč, dar 50 000 Kč, úroky 150 000 Kč za 12 měsíců, penzijní produkty 24 000 Kč, životní pojištění 12 000 Kč a dlouhodobý investiční produkt 12 000 Kč. Model bere produkty spoření na stáří jednou částkou 48 000 Kč. Soubor s údaji se nahrál volbou „Načíst ze souboru“, řádky dopočítal „Přepočet“.",
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "varianta": {"zamestnani": 1200000, "odpocty": {"dary": 50000, "uroky": 150000, "sporeni": 48000}, "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"31": 1200000, "46": 50000, "47": 150000, "48": 24000, "49": 12000, "50": 12000, "64": 30840, "47 měsíců": 12},
+      "hodnoty": {"31": 1200000, "34": 1200000, "36": 1200000, "42": 1200000, "45": 1200000, "46": 50000, "47": 150000, "48": 24000, "49": 12000, "50": 12000, "54": 248000, "55": 952000, "56": 952000, "57": 142800, "58": 142800, "60": 142800, "64": 30840, "70": 30840, "71": 111960, "74": 111960, "75": 111960, "77": 111960, "91": 111960, "77a": 0, "47 měsíců": 12}
+    },
+    {
+      "nazev": "2026 – Ztráta z roku 2023 uplatněná na řádku 44",
+      "popis": "Živnost 1 000 000 Kč s výdaji 60 % a ztráta 150 000 Kč stanovená za rok 2023, zapsaná i v příloze k § 34 odst. 1. Soubor s údaji se nahrál volbou „Načíst ze souboru“, řádky dopočítal „Přepočet“.",
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "varianta": {"osvc": {"zivnost": 1000000}, "drivejsiZtraty": [{"rok": 2023, "zustatek": 150000, "uplatnit": 150000}], "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"44": 150000, "64": 30840, "příjmy hlavní činnosti": 1000000, "sazba hlavní činnosti": 60},
+      "hodnoty": {"101": 1000000, "102": 600000, "104": 400000, "113": 400000, "37": 400000, "41": 400000, "42": 400000, "44": 150000, "45": 250000, "55": 250000, "56": 250000, "57": 37500, "58": 37500, "60": 37500, "64": 30840, "70": 30840, "71": 6660, "74": 6660, "75": 6660, "77": 6660, "91": 6660, "77a": 0, "příjmy hlavní činnosti": 1000000, "sazba hlavní činnosti": 60, "výdaje hlavní činnosti": 600000}
+    },
+    {
+      "nazev": "2026 – Příloha č. 3: prostý zápočet, koeficient 33,33 %",
+      "popis": "Mzda 666 667 Kč a zahraniční kapitálový příjem 333 333 Kč se zahraniční daní 60 000 Kč. Přesný podíl je 33,3333 %, formulář počítá s 33,33 % a k zápočtu uznal 49 995 Kč. Soubor s údaji se nahrál volbou „Načíst ze souboru“, řádky dopočítal „Přepočet“.",
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "varianta": {"zamestnani": 666667, "kapital": {"ostatni": 333333}, "zapocetZahranicniDane": [{"stat": "DE", "prijem": 333333, "dan": 60000, "sazbaSmlouvy": 20}], "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"31": 666667, "38": 333333, "64": 30840, "321": 333333, "322": 0, "323": 60000},
+      "hodnoty": {"31": 666667, "34": 666667, "36": 666667, "38": 333333, "42": 1000000, "45": 1000000, "55": 1000000, "56": 1000000, "57": 150000, "321": 333333, "322": 0, "323": 60000, "324": 33.33, "325": 49995, "326": 49995, "328": 49995, "327": 10005, "329": 10005, "330": 100005, "58": 100005, "60": 100005, "64": 30840, "70": 30840, "71": 69165, "74": 69165, "75": 69165, "77": 69165, "91": 69165, "77a": 0, "zálohy: počet": 0},
+      "overujeKorekce": {"formular.koeficient-zapoctu": "326"}
+    },
+    {
+      "nazev": "2026 – Příloha č. 3: prostý zápočet, koeficient 66,67 %, a zálohy po zápočtu",
+      "popis": "Mzda 333 333 Kč a zahraniční kapitálový příjem 666 667 Kč se zahraniční daní 120 000 Kč. Přesný podíl je 66,6667 %, formulář počítá s 66,67 % a k zápočtu uznal 100 005 Kč, tedy o 4,95 Kč víc, než dává přesný podíl. Stránka Zálohy uvádí, že poslední známá daňová povinnost nepřesáhla 30 000 Kč a zálohy se neplatí. Soubor s údaji se nahrál volbou „Načíst ze souboru“, řádky dopočítal „Přepočet“.",
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "varianta": {"zamestnani": 333333, "kapital": {"ostatni": 666667}, "zapocetZahranicniDane": [{"stat": "DE", "prijem": 666667, "dan": 120000, "sazbaSmlouvy": 20}], "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"31": 333333, "38": 666667, "64": 30840, "321": 666667, "322": 0, "323": 120000},
+      "hodnoty": {"31": 333333, "34": 333333, "36": 333333, "38": 666667, "42": 1000000, "45": 1000000, "55": 1000000, "56": 1000000, "57": 150000, "321": 666667, "322": 0, "323": 120000, "324": 66.67, "325": 100005, "326": 100005, "328": 100005, "327": 19995, "329": 19995, "330": 49995, "58": 49995, "60": 49995, "64": 30840, "70": 30840, "71": 19155, "74": 19155, "75": 19155, "77": 19155, "91": 19155, "77a": 0, "zálohy: počet": 0},
+      "overujeKorekce": {"formular.koeficient-zapoctu": "326"}
+    },
+    {
+      "nazev": "2026 – Příloha č. 3: zápočet s koeficientem 40,00 % a poloviční zálohy po zápočtu",
+      "popis": "Mzda 200 000 Kč, živnost 1 000 000 Kč s výdaji 60 % a zahraniční kapitálový příjem 400 000 Kč se zahraniční daní 80 000 Kč. Koeficient vychází přesně, zápočet 60 000 Kč je v obou výpočtech stejný. Stránka Zálohy uvádí dvě zálohy po 11 900 Kč: 40 % z daně po zápočtu 59 160 Kč v poloviční výši, protože mzda tvoří 20 % základu. Soubor s údaji se nahrál volbou „Načíst ze souboru“, řádky dopočítal „Přepočet“.",
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "varianta": {"zamestnani": 200000, "osvc": {"zivnost": 1000000}, "kapital": {"ostatni": 400000}, "zapocetZahranicniDane": [{"stat": "DE", "prijem": 400000, "dan": 80000, "sazbaSmlouvy": 20}], "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"31": 200000, "38": 400000, "64": 30840, "321": 400000, "322": 0, "323": 80000, "příjmy hlavní činnosti": 1000000, "sazba hlavní činnosti": 60},
+      "hodnoty": {"31": 200000, "34": 200000, "36": 200000, "101": 1000000, "102": 600000, "104": 400000, "113": 400000, "37": 400000, "38": 400000, "42": 1000000, "45": 1000000, "55": 1000000, "56": 1000000, "57": 150000, "321": 400000, "322": 0, "323": 80000, "324": 40, "325": 60000, "326": 60000, "328": 60000, "327": 20000, "329": 20000, "330": 90000, "58": 90000, "60": 90000, "64": 30840, "70": 30840, "71": 59160, "74": 59160, "75": 59160, "77": 59160, "91": 59160, "77a": 0, "příjmy hlavní činnosti": 1000000, "sazba hlavní činnosti": 60, "výdaje hlavní činnosti": 600000, "zálohy: počet": 2, "zálohy: výše": 11900}
+    },
+    {
+      "nazev": "2026 – Příloha č. 4: samostatný základ daně se zápočtem zahraniční daně",
+      "popis": "Mzda 600 000 Kč a zahraniční dividendy 100 000 Kč se zahraniční daní 10 000 Kč. Řádek 406 se zadává: bez něj formulář řádky 409 a 410 nedopočítal a daň ze samostatného základu vyšla nulová. Soubor s údaji se nahrál volbou „Načíst ze souboru“, řádky dopočítal „Přepočet“.",
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "varianta": {"zamestnani": 600000, "samostatnyZaklad": {"zahranicniDividendy": 100000}, "zapocetZahranicniDane": [{"stat": "US", "zaklad": "samostatny", "prijem": 100000, "dan": 10000, "sazbaSmlouvy": 15}], "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"31": 600000, "64": 30840, "401a": 100000, "406": 100000, "411": 100000, "412": 10000},
+      "hodnoty": {"31": 600000, "34": 600000, "36": 600000, "42": 600000, "45": 600000, "55": 600000, "56": 600000, "57": 90000, "58": 90000, "60": 90000, "64": 30840, "70": 30840, "71": 59160, "74": 59160, "74a": 5000, "75": 64160, "77": 64160, "91": 64160, "77a": 0, "401a": 100000, "406": 100000, "409": 100000, "411": 100000, "410": 15000, "412": 10000, "413": 10000, "414": 5000}
+    },
+    {
+      "nazev": "2026 – Příloha č. 4: samostatný základ 100 099 Kč zaokrouhlený na stovky, zálohy při mzdě nad polovinu základu",
+      "popis": "Mzda 600 000 Kč a zahraniční dividendy 100 099 Kč bez zahraniční daně. Formulář zaokrouhlil součet na řádku 409 na 100 000 Kč. Stránka Zálohy uvádí, že se zálohy podle § 38a odst. 5 neplatí. Model v tom případě řádky záloh nevypisuje, do porovnání proto nevstupují. Soubor s údaji se nahrál volbou „Načíst ze souboru“, řádky dopočítal „Přepočet“.",
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "varianta": {"zamestnani": 600000, "samostatnyZaklad": {"zahranicniDividendy": 100099}, "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"31": 600000, "64": 30840, "401a": 100099, "406": 100099},
+      "hodnoty": {"31": 600000, "34": 600000, "36": 600000, "42": 600000, "45": 600000, "55": 600000, "56": 600000, "57": 90000, "58": 90000, "60": 90000, "64": 30840, "70": 30840, "71": 59160, "74": 59160, "74a": 15000, "75": 74160, "77": 74160, "91": 74160, "77a": 0, "401a": 100099, "406": 100099, "409": 100000, "410": 15000, "414": 15000}
+    },
+    {
+      "nazev": "2026 – Zálohy: poloviční výše při mzdě 30 % základu a vyloučení příjmů § 10",
+      "popis": "Mzda 300 000 Kč, živnost 1 500 000 Kč s výdaji 60 % a prodej cenných papírů 200 000 Kč s výdaji 100 000 Kč. Stránka Zálohy uvádí dvě zálohy po 20 900 Kč. Odpovídá to 40 % z daně 104 160 Kč bez příjmů § 10, v poloviční výši a po zaokrouhlení na stovky nahoru. Soubor s údaji se nahrál volbou „Načíst ze souboru“, řádky dopočítal „Přepočet“.",
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "varianta": {"zamestnani": 300000, "osvc": {"zivnost": 1500000}, "ostatni": {"cpPrijmy": 200000, "cpNaklady": 100000}, "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"31": 300000, "64": 30840, "příjmy hlavní činnosti": 1500000, "sazba hlavní činnosti": 60, "§ 10 druh D: příjmy": 200000, "§ 10 druh D: výdaje": 100000},
+      "hodnoty": {"31": 300000, "34": 300000, "36": 300000, "101": 1500000, "102": 900000, "104": 600000, "113": 600000, "37": 600000, "207": 200000, "208": 100000, "209": 100000, "40": 100000, "42": 1000000, "45": 1000000, "55": 1000000, "56": 1000000, "57": 150000, "58": 150000, "60": 150000, "64": 30840, "70": 30840, "71": 119160, "74": 119160, "75": 119160, "77": 119160, "91": 119160, "77a": 0, "příjmy hlavní činnosti": 1500000, "sazba hlavní činnosti": 60, "výdaje hlavní činnosti": 900000, "§ 10 druh D: příjmy": 200000, "§ 10 druh D: výdaje": 100000, "§ 10 druh D: rozdíl": 100000, "zálohy: počet": 2, "zálohy: výše": 20900}
+    },
+    {
+      "nazev": "2026 – Zálohy: čtvrtletní při dani nad 150 000 Kč",
+      "popis": "Živnost s příjmy 2 000 000 Kč a skutečnými výdaji 500 000 Kč. Stránka Zálohy uvádí pásmo nad 150 000 Kč a čtyři zálohy po 48 600 Kč se splatností ve třetím, šestém, devátém a dvanáctém měsíci. Soubor s údaji se nahrál volbou „Načíst ze souboru“, řádky dopočítal „Přepočet“.",
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "varianta": {"osvc": {"zivnost": 2000000, "vydaje": "skutecne", "skutecneVydaje": 500000}, "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"64": 30840, "101": 2000000, "102": 500000},
+      "hodnoty": {"101": 2000000, "102": 500000, "104": 1500000, "113": 1500000, "37": 1500000, "41": 1500000, "42": 1500000, "45": 1500000, "55": 1500000, "56": 1500000, "57": 225000, "58": 225000, "60": 225000, "64": 30840, "70": 30840, "71": 194160, "74": 194160, "75": 194160, "77": 194160, "91": 194160, "77a": 0, "zálohy: počet": 4, "zálohy: výše": 48600}
+    },
+    {
+      "nazev": "2026 – Zálohy: daň po slevě na dvě děti pod 30 000 Kč",
+      "popis": "Živnost 1 500 000 Kč s výdaji 60 % a dvě děti po 12 měsících. Daň po slevách podle § 35ba je 59 160 Kč, po slevě na děti 21 636 Kč. Stránka Zálohy uvádí, že poslední známá daňová povinnost nepřesáhla 30 000 Kč a zálohy se neplatí. Formulář tedy vychází z daně po slevě na děti (otázka 12). Model v tom případě řádky záloh nevypisuje, do porovnání proto nevstupují. Soubor s údaji se nahrál volbou „Načíst ze souboru“, řádky dopočítal „Přepočet“.",
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "varianta": {"osvc": {"zivnost": 1500000}, "osobni": {"deti": [{"poradi": 1}, {"poradi": 2}]}, "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"64": 30840, "příjmy hlavní činnosti": 1500000, "sazba hlavní činnosti": 60, "děti: 1. dítě, měsíců": 12, "děti: 2. dítě, měsíců": 12},
+      "hodnoty": {"101": 1500000, "102": 900000, "104": 600000, "113": 600000, "37": 600000, "41": 600000, "42": 600000, "45": 600000, "55": 600000, "56": 600000, "57": 90000, "58": 90000, "60": 90000, "64": 30840, "70": 30840, "71": 59160, "72": 37524, "73": 37524, "74": 21636, "75": 21636, "77": 21636, "91": 21636, "76": 0, "77a": 0, "příjmy hlavní činnosti": 1500000, "sazba hlavní činnosti": 60, "výdaje hlavní činnosti": 900000, "děti: 1. dítě, měsíců": 12, "děti: 2. dítě, měsíců": 12, "zálohy: počet": 0}
+    },
+    {
+      "nazev": "2026 – vedlejší živnost, příjmy 293 801 Kč",
+      "popis": "V souboru je mzda 600 000 Kč, příjem z živnosti, sazba 60 % a sleva na poplatníka. Výdaje v oddílu B, řádky 102 a 113 i základ v přiznání vyplnil přepočet EPO. Záznam ověřuje pouze přiznání k dani.",
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "varianta": {"zamestnani": 600000, "osvc": {"zivnost": 293801}, "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"31": 600000, "64": 30840, "příjmy hlavní činnosti": 293801, "sazba hlavní činnosti": 60},
+      "hodnoty": {"31": 600000, "34": 600000, "36": 600000, "37": 117520, "41": 117520, "42": 717520, "45": 717520, "55": 717520, "56": 717500, "57": 107625, "58": 107625, "60": 107625, "61": 0, "64": 30840, "70": 30840, "71": 76785, "74": 76785, "75": 76785, "77": 76785, "77a": 0, "91": 76785, "101": 293801, "102": 176281, "104": 117520, "113": 117520, "příjmy hlavní činnosti": 293801, "sazba hlavní činnosti": 60, "výdaje hlavní činnosti": 176281},
+      "overujeKorekce": {"formular.vydaje-7": "113"}
+    },
+    {
+      "nazev": "2026 – vedlejší živnost, příjmy 293 802 Kč",
+      "popis": "V souboru je mzda 600 000 Kč, příjem z živnosti, sazba 60 % a sleva na poplatníka. Výdaje v oddílu B, řádky 102 a 113 i základ v přiznání vyplnil přepočet EPO. Záznam ověřuje pouze přiznání k dani.",
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "varianta": {"zamestnani": 600000, "osvc": {"zivnost": 293802}, "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"31": 600000, "64": 30840, "příjmy hlavní činnosti": 293802, "sazba hlavní činnosti": 60},
+      "hodnoty": {"31": 600000, "34": 600000, "36": 600000, "37": 117521, "41": 117521, "42": 717521, "45": 717521, "55": 717521, "56": 717500, "57": 107625, "58": 107625, "60": 107625, "61": 0, "64": 30840, "70": 30840, "71": 76785, "74": 76785, "75": 76785, "77": 76785, "77a": 0, "91": 76785, "101": 293802, "102": 176281, "104": 117521, "113": 117521, "příjmy hlavní činnosti": 293802, "sazba hlavní činnosti": 60, "výdaje hlavní činnosti": 176281},
+      "overujeKorekce": {"formular.vydaje-7": "113"}
+    },
+    {
+      "nazev": "2026 – dar, zadaný odpočet 100 000 Kč",
+      "popis": "Mzda 300 142 Kč, dar 100 000 Kč, strop 90 042,60 Kč. Řádek 46 vyplněn v nahraném XML. Přepočet převzal částku beze změny. Kontrola stránky u odpočtu nezobrazila upozornění.",
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "varianta": {"zamestnani": 300142, "odpocty": {"dary": 100000}, "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"31": 300142, "46": 100000, "64": 30840},
+      "hodnoty": {"31": 300142, "34": 300142, "36": 300142, "42": 300142, "45": 300142, "46": 100000, "54": 100000, "55": 200142, "56": 200100, "57": 30015, "58": 30015, "60": 30015, "64": 30840, "70": 30840, "71": 0, "74": 0, "75": 0, "77": 0, "77a": 0, "91": 0},
+      "odchylky": {"duvod": "Model uplatní přesný strop daru. EPO použilo celou částku zadanou poplatníkem v celých Kč. Ruční zadání nedokládá zaokrouhlení stropu formulářem.", "model": {"54": 90042.6, "56": 210000, "57": 31500, "71": 660, "75": 660, "91": 660}}
+    },
+    {
+      "nazev": "2026 – dar, zadaný odpočet 90 042 Kč",
+      "popis": "Mzda 300 142 Kč, dar 100 000 Kč, strop 90 042,60 Kč. Řádek 46 vyplněn v nahraném XML. Přepočet převzal částku beze změny. Kontrola stránky u odpočtu nezobrazila upozornění.",
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "varianta": {"zamestnani": 300142, "odpocty": {"dary": 100000}, "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"31": 300142, "46": 90042, "64": 30840},
+      "hodnoty": {"31": 300142, "34": 300142, "36": 300142, "42": 300142, "45": 300142, "46": 90042, "54": 90042, "55": 210100, "56": 210100, "57": 31515, "58": 31515, "60": 31515, "64": 30840, "70": 30840, "71": 675, "74": 675, "75": 675, "77": 675, "77a": 0, "91": 675},
+      "odchylky": {"duvod": "Model uplatní přesný strop daru. EPO použilo celou částku zadanou poplatníkem v celých Kč. Ruční zadání nedokládá zaokrouhlení stropu formulářem.", "model": {"54": 90042.6, "56": 210000, "57": 31500, "71": 660, "75": 660, "91": 660}}
+    },
+    {
+      "nazev": "2026 – dar, zadaný odpočet 90 043 Kč",
+      "popis": "Mzda 300 142 Kč, dar 100 000 Kč, strop 90 042,60 Kč. Řádek 46 vyplněn v nahraném XML. Přepočet převzal částku beze změny. Kontrola stránky u odpočtu nezobrazila upozornění.",
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "varianta": {"zamestnani": 300142, "odpocty": {"dary": 100000}, "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"31": 300142, "46": 90043, "64": 30840},
+      "hodnoty": {"31": 300142, "34": 300142, "36": 300142, "42": 300142, "45": 300142, "46": 90043, "54": 90043, "55": 210099, "56": 210000, "57": 31500, "58": 31500, "60": 31500, "64": 30840, "70": 30840, "71": 660, "74": 660, "75": 660, "77": 660, "77a": 0, "91": 660},
+      "odchylky": {"duvod": "Model uplatní přesný strop daru. EPO použilo celou částku zadanou poplatníkem v celých Kč. Ruční zadání nedokládá zaokrouhlení stropu formulářem.", "model": {"54": 90042.6}}
+    },
+    {
+      "nazev": "2026 – zápočet a § 10, řádek 321 ve výši 400 000 Kč",
+      "popis": "Živnost 1 000 000 Kč s výdaji 60 %, mzda a kapitál. V příloze č. 2 je dalších 100 000 Kč příležitostného příjmu. Zahraniční příjem je pouze v § 8. Po přepočtu EPO ukazuje stránka Zálohy dvě platby po 11 900 Kč. Samotnou částku poslední známé daně nezobrazuje.",
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "varianta": {"zamestnani": 200000, "osvc": {"zivnost": 1000000}, "kapital": {"ostatni": 400000}, "ostatni": {"prilezitostne": 100000}, "zapocetZahranicniDane": [{"stat": "DE", "prijem": 400000, "dan": 80000, "sazbaSmlouvy": 20}], "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"31": 200000, "38": 400000, "64": 30840, "321": 400000, "322": 0, "323": 80000, "příjmy hlavní činnosti": 1000000, "sazba hlavní činnosti": 60, "§ 10 druh A: příjmy": 100000, "§ 10 druh A: výdaje": 0},
+      "hodnoty": {"31": 200000, "34": 200000, "36": 200000, "37": 400000, "38": 400000, "40": 100000, "41": 900000, "42": 1100000, "45": 1100000, "55": 1100000, "56": 1100000, "57": 165000, "58": 105006, "60": 105006, "61": 0, "64": 30840, "70": 30840, "71": 74166, "74": 74166, "75": 74166, "77": 74166, "77a": 0, "91": 74166, "101": 1000000, "102": 600000, "104": 400000, "113": 400000, "207": 100000, "208": 0, "209": 100000, "321": 400000, "322": 0, "323": 80000, "324": 36.36, "325": 59994, "326": 59994, "327": 20006, "328": 59994, "329": 20006, "330": 105006, "příjmy hlavní činnosti": 1000000, "sazba hlavní činnosti": 60, "výdaje hlavní činnosti": 600000, "§ 10 druh A: příjmy": 100000, "§ 10 druh A: výdaje": 0, "§ 10 druh A: rozdíl": 100000, "§ 10 druh D: příjmy": 100000, "§ 10 druh D: výdaje": 0, "§ 10 druh D: rozdíl": 100000, "zálohy: počet": 2, "zálohy: výše": 11900}
+    },
+    {
+      "nazev": "2026 – zápočet a § 10, řádek 321 ve výši 500 000 Kč",
+      "popis": "Živnost 1 000 000 Kč s výdaji 60 %, mzda a kapitál. V příloze č. 2 je dalších 100 000 Kč příležitostného příjmu. Soubor v příloze č. 3 zahrnuje do řádku 321 i tento příjem a do řádku 323 jeho daň 20 000 Kč. Rozpis kc_10prij, kc_10vyd a kc_10dan byl v XML, v příloze se samostatně nezobrazil. Po přepočtu EPO ukazuje stránka Zálohy dvě platby po 11 900 Kč. Samotnou částku poslední známé daně nezobrazuje.",
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "varianta": {"zamestnani": 200000, "osvc": {"zivnost": 1000000}, "kapital": {"ostatni": 400000}, "ostatni": {"prilezitostne": 100000}, "zapocetZahranicniDane": [{"stat": "DE", "prijem": 500000, "dan": 100000, "sazbaSmlouvy": 20, "prijem10": 100000, "dan10": 20000}], "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"31": 200000, "38": 400000, "64": 30840, "321": 500000, "322": 0, "323": 100000, "příjmy hlavní činnosti": 1000000, "sazba hlavní činnosti": 60, "§ 10 druh A: příjmy": 100000, "§ 10 druh A: výdaje": 0},
+      "hodnoty": {"31": 200000, "34": 200000, "36": 200000, "37": 400000, "38": 400000, "40": 100000, "41": 900000, "42": 1100000, "45": 1100000, "55": 1100000, "56": 1100000, "57": 165000, "58": 90007.50, "60": 90008, "61": 0, "64": 30840, "70": 30840, "71": 59168, "74": 59168, "75": 59168, "77": 59168, "77a": 0, "91": 59168, "101": 1000000, "102": 600000, "104": 400000, "113": 400000, "207": 100000, "208": 0, "209": 100000, "321": 500000, "322": 0, "323": 100000, "324": 45.45, "325": 74992.50, "326": 74992.50, "327": 25007.50, "328": 74992.50, "329": 25007.50, "330": 90007.50, "příjmy hlavní činnosti": 1000000, "sazba hlavní činnosti": 60, "výdaje hlavní činnosti": 600000, "§ 10 druh A: příjmy": 100000, "§ 10 druh A: výdaje": 0, "§ 10 druh A: rozdíl": 100000, "§ 10 druh D: příjmy": 100000, "§ 10 druh D: výdaje": 0, "§ 10 druh D: rozdíl": 100000, "zálohy: počet": 2, "zálohy: výše": 11900}
+    },
+    {
+      "nazev": "2026 – zápočet a § 10, řádek 321 ve výši 401 066 Kč",
+      "popis": "Živnost 1 000 000 Kč s výdaji 60 %, mzda a kapitál. V příloze č. 2 je dalších 100 000 Kč příležitostného příjmu. Zahraniční příjem je pouze v § 8. Po přepočtu EPO ukazuje stránka Zálohy dvě platby po 11 900 Kč. Samotnou částku poslední známé daně nezobrazuje.",
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "varianta": {"zamestnani": 190000, "osvc": {"zivnost": 1000000}, "kapital": {"ostatni": 410000}, "ostatni": {"prilezitostne": 100000}, "zapocetZahranicniDane": [{"stat": "DE", "prijem": 401066, "dan": 80000, "sazbaSmlouvy": 20}], "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"31": 190000, "38": 410000, "64": 30840, "321": 401066, "322": 0, "323": 80000, "příjmy hlavní činnosti": 1000000, "sazba hlavní činnosti": 60, "§ 10 druh A: příjmy": 100000, "§ 10 druh A: výdaje": 0},
+      "hodnoty": {"31": 190000, "34": 190000, "36": 190000, "37": 400000, "38": 410000, "40": 100000, "41": 910000, "42": 1100000, "45": 1100000, "55": 1100000, "56": 1100000, "57": 165000, "58": 104841, "60": 104841, "61": 0, "64": 30840, "70": 30840, "71": 74001, "74": 74001, "75": 74001, "77": 74001, "77a": 0, "91": 74001, "101": 1000000, "102": 600000, "104": 400000, "113": 400000, "207": 100000, "208": 0, "209": 100000, "321": 401066, "322": 0, "323": 80000, "324": 36.46, "325": 60159, "326": 60159, "327": 19841, "328": 60159, "329": 19841, "330": 104841, "příjmy hlavní činnosti": 1000000, "sazba hlavní činnosti": 60, "výdaje hlavní činnosti": 600000, "§ 10 druh A: příjmy": 100000, "§ 10 druh A: výdaje": 0, "§ 10 druh A: rozdíl": 100000, "§ 10 druh D: příjmy": 100000, "§ 10 druh D: výdaje": 0, "§ 10 druh D: rozdíl": 100000, "zálohy: počet": 2, "zálohy: výše": 11900}
+    },
+    {
+      "nazev": "2026 – zápočet a § 10, řádek 321 ve výši 397 734 Kč",
+      "popis": "Živnost 1 000 000 Kč s výdaji 60 %, mzda a kapitál. V příloze č. 2 je dalších 100 000 Kč příležitostného příjmu. Zahraniční příjem je pouze v § 8. Po přepočtu EPO ukazuje stránka Zálohy dvě platby po 11 900 Kč. Samotnou částku poslední známé daně nezobrazuje.",
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "varianta": {"zamestnani": 190000, "osvc": {"zivnost": 1000000}, "kapital": {"ostatni": 410000}, "ostatni": {"prilezitostne": 100000}, "zapocetZahranicniDane": [{"stat": "DE", "prijem": 397734, "dan": 80000, "sazbaSmlouvy": 20}], "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"31": 190000, "38": 410000, "64": 30840, "321": 397734, "322": 0, "323": 80000, "příjmy hlavní činnosti": 1000000, "sazba hlavní činnosti": 60, "§ 10 druh A: příjmy": 100000, "§ 10 druh A: výdaje": 0},
+      "hodnoty": {"31": 190000, "34": 190000, "36": 190000, "37": 400000, "38": 410000, "40": 100000, "41": 910000, "42": 1100000, "45": 1100000, "55": 1100000, "56": 1100000, "57": 165000, "58": 105336, "60": 105336, "61": 0, "64": 30840, "70": 30840, "71": 74496, "74": 74496, "75": 74496, "77": 74496, "77a": 0, "91": 74496, "101": 1000000, "102": 600000, "104": 400000, "113": 400000, "207": 100000, "208": 0, "209": 100000, "321": 397734, "322": 0, "323": 80000, "324": 36.16, "325": 59664, "326": 59664, "327": 20336, "328": 59664, "329": 20336, "330": 105336, "příjmy hlavní činnosti": 1000000, "sazba hlavní činnosti": 60, "výdaje hlavní činnosti": 600000, "§ 10 druh A: příjmy": 100000, "§ 10 druh A: výdaje": 0, "§ 10 druh A: rozdíl": 100000, "§ 10 druh D: příjmy": 100000, "§ 10 druh D: výdaje": 0, "§ 10 druh D: rozdíl": 100000, "zálohy: počet": 2, "zálohy: výše": 11900}
     }
   ],
   "mimoModel": [
