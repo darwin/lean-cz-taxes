@@ -2,7 +2,12 @@
 """Regrese hledani ciselnych hodnot v citacich."""
 
 from fractions import Fraction
+import json
+import subprocess
 import unittest
+from unittest.mock import patch
+
+import check_quotes
 
 from check_quotes import check_period, provision, stated_values, value_errors as check_values
 from source_batch import period_versions
@@ -42,6 +47,27 @@ class StatedValuesTests(unittest.TestCase):
         for text, expected in cases:
             with self.subTest(text=text):
                 self.assertEqual(stated_values(text), expected)
+
+    def test_amount_needs_whole_number_in_source(self):
+        for excerpt, node in (("600 000 Kč", "1 600 000 Kč"), ("5 %", "15 %"), ("5 %", "13,5 %"),
+                              ("1,05", "1,0581"), ("5 Kč", "−5 Kč"), ("5 Kč", "- 5 Kč"),
+                              ("šestinásob", "třicetišestinásobek")):
+            with self.subTest(excerpt=excerpt, node=node):
+                self.assertEqual(stated_values(excerpt, node), set())
+                self.assertEqual(stated_values(excerpt, f"{node} nebo {excerpt}."), stated_values(excerpt))
+        self.assertEqual(stated_values("− 1 200 Kč", "rozdíl − 1 200 Kč"), {-1200})
+        self.assertEqual(stated_values("5 % a 5 %", "15 % a 5 % nebo 5 % a 15 %"), set())
+
+    def test_clipped_cap_in_model_export(self):
+        data = json.loads(subprocess.check_output(["lake", "exe", "lawQuotes"], cwd=check_quotes.ROOT, text=True))
+        name = "CzLaw.Zdp.Dpfo.flatCraftCap"
+        data["values"][name][0]["amount"] = "600000"
+        for quote in data["quotes"]:
+            if name in quote["ids"]:
+                quote["text"] = "600 000 Kč"
+        with patch("check_quotes.subprocess.check_output", return_value=json.dumps(data)):
+            with self.assertRaisesRegex(SystemExit, "flatCraftCap.*600000"):
+                check_quotes.main()
 
     def test_references_are_not_values(self):
         for text in ("příjem podle § 6 nebo 7", "se použijí § 15 odst. 3 a 4", "let 2022 až 2026",
@@ -135,6 +161,10 @@ class StatedValuesTests(unittest.TestCase):
             return period_errors([current, q], source.__getitem__, "act", dates[:1], dates, 2025, {"cap": 100})
         self.assertEqual(errors(prior), [])
         self.assertTrue(errors(dict(prior, text="puvodni strop")))
+        source["act_2025-01-01"]["a"] = "puvodni strop 1 100 Kč"
+        self.assertTrue(errors(prior))
+        source["act_2025-01-01"]["a"] += " a vedlejsi strop 100 Kč"
+        self.assertEqual(errors(prior), [])
 
     def test_part_misfiled_under_appendix(self):
         """Cast zakona, kterou export v jednom zneni vede pod prilohou, patri k norme. Skutecna priloha ne."""

@@ -8,7 +8,7 @@ Příkaz `just check` sestaví model a spustí všechny kontroly popsané níže
 
 ## Citace
 
-Příkaz `just check` ověří každý úryvek z modulů `Quotes.lean` proti příslušnému uzlu znění v `sources/esbirka/` a vypíše počet citací, pokrytých deklarací a číselných hodnot. Každá citace nese druh: opora pravidla, podmínka přenesená na vstup, nebo ustanovení mimo model. Počítající deklarace musí mít aspoň jednu oporu a výpis uvádí počty podle druhu. Ke každé číselné konstantě patří alespoň jeden úryvek s jedinou číselnou hodnotou. Kontrola ji rozpozná jako částku v Kč, procento, násobek, díl (dvanáctinu) nebo desetinné číslo. Průměrná mzda a hranice sazby a bonusu se z takto ověřených konstant počítají.
+Příkaz `just check` ověří každý úryvek z modulů `Quotes.lean` proti příslušnému uzlu znění v `sources/esbirka/` a vypíše počet citací, pokrytých deklarací a číselných hodnot. Každá citace nese druh: opora pravidla, podmínka přenesená na vstup, nebo ustanovení mimo model. Počítající deklarace musí mít aspoň jednu oporu a výpis uvádí počty podle druhu. Ke každé číselné konstantě patří alespoň jeden úryvek s jedinou číselnou hodnotou. Kontrola ji rozpozná jako částku v Kč, procento, násobek, díl (dvanáctinu) nebo desetinné číslo. Číslo musí být celé i v původním ustanovení včetně znaménka a všech skupin tisíců. Například samotný konec částky 1 600 000 Kč nedokládá částku 600 000 Kč. Stejná kontrola platí pro historická znění. Průměrná mzda a hranice sazby a bonusu se z takto ověřených konstant počítají.
 
 Jak se znění vybírají pro jednotlivá období, popisuje [Zdroj dat](vyvoj.md#zdroj-dat).
 

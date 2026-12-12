@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # Cislo plati za hodnotu jen jako castka v Kc, procento, nasobek nebo desetinne cislo.
 # Cisla paragrafu, odstavcu a roku se tak za hodnotu nepocitaji.
 INTEGER = r"(?:\d{1,3}(?: \d{3})+|\d+)"
-STATED = re.compile(rf"(?<![\d,])[-−]?{INTEGER}(?:,\d+|(?= ?(?:Kč|%|násob)))")
+STATED = re.compile(rf"(?<![\d,])(?:[-−+] ?)?{INTEGER}(?:,\d+|(?= ?(?:Kč|%|násob)))")
 # Nasobky a dily, ktere predpis pise slovem.
 WORDS = {"celé tisíce kč": 1000, "třetin": 3, "šestinásob": 6, "dvanáctin": 12, "třicetišestinásob": 36, "čtyřicetiosminásob": 48}
 SPELLED = re.compile(r"\b(?:" + "|".join(WORDS) + ")", re.IGNORECASE)
@@ -32,16 +32,35 @@ def normalized(text):
     return " ".join(text.split())
 
 
-def stated_values(text):
-    """Vrati cisla, ktera text uvadi jako castku, procento, nasobek nebo desetinne cislo."""
+def value_spans(text):
+    """S cislem uchovame obe jeho hranice vcetne znamenka a oddelenych tisicu."""
+    for match in SPELLED.finditer(text):
+        yield match.span(), Fraction(WORDS[match.group().lower()])
+    for match in STATED.finditer(text):
+        number = match.group().replace(" ", "").replace(",", ".").replace("−", "-")
+        yield match.span(), Fraction(number)
+
+
+def stated_values(text, node=None):
+    """Vsechna cisla uryvku museji byt cela v tomtez vyskytu v uzlu."""
     text = normalized(text)
-    values = {Fraction(WORDS[word.lower()]) for word in SPELLED.findall(text)}
-    for number in STATED.findall(text):
-        values.add(Fraction(number.replace(" ", "").replace(",", ".").replace("−", "-")))
-    return values
+    tokens = list(value_spans(text))
+    if not tokens:
+        return set()
+    if node is not None:
+        source = normalized(node)
+        full = dict(value_spans(source))
+        start = source.find(text)
+        while start >= 0:
+            if all(full.get((start + a, start + b)) == n for (a, b), n in tokens):
+                break
+            start = source.find(text, start + 1)
+        else:
+            return set()
+    return {n for _, n in tokens}
 
 
-def value_errors(quotes, values):
+def value_errors(quotes, values, nodes=None):
     """Kazda hodnota potrebuje vlastni jednoznacny uryvek. Delsi citace mohou dokladat kontext."""
     errors = []
     for name, numbers in sorted(values.items()):
@@ -50,7 +69,8 @@ def value_errors(quotes, values):
             stated = set()
             for quote in quotes:
                 if name in quote["ids"] and quote["kind"] == "rule" and (year is None or quote.get("year") == year):
-                    candidates = stated_values(quote["text"])
+                    node = nodes(quote["source"]).get(quote["path"], "") if nodes else None
+                    candidates = stated_values(quote["text"], node)
                     if len(candidates) == 1:
                         stated.update(candidates)
             if Fraction(number) not in stated:
@@ -126,7 +146,7 @@ def check_period(quotes, nodes, act, versions, all_versions=None, year=None, con
                     rules.update(q["ids"])
                     if constants:
                         evidenced.update(name for name in q["ids"] if name in numeric and
-                                         stated_values(q["text"]) == {constants[name]})
+                                         stated_values(q["text"], actual) == {constants[name]})
         if year is not None:
             for name, kind in sorted(expected - supported):
                 errors.append(f"{name}: {act} {path} nema v roce {year} citaci druhu {kind}")
@@ -156,7 +176,7 @@ def main():
         excerpt = normalized(q["text"])
         if not excerpt or node is None or excerpt not in node or q["kind"] not in KINDS:
             errors.append(f"{q['ids']}: {q['source']} {q['path']} — {q['text']}")
-    errors += value_errors(entries, values)
+    errors += value_errors(entries, values, nodes)
     batch = manifest()
     periods = batch["periods"]
     if {str(y) for y in data["periods"]} != set(periods):
