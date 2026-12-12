@@ -5,6 +5,7 @@ from functools import lru_cache
 import json
 from pathlib import Path
 import re
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -92,10 +93,12 @@ def check_link(path, link):
 
 def example_command(line):
     """Nikdy nespousti uzivatelsky shell. Povoleny je jen vycet mistnich prikazu nad priklady."""
-    if re.fullmatch(r"\./cz-tax (check|compile|show|diff|run|years|report) "
-                    r"(examples/scenare/[\w-]+|examples/zkousky/[0-9]{2}/plan|doc/(halere|vystup))\.md"
+    if re.fullmatch(r"\./cz-tax (pending|check|compile|show|diff|run|years|report) "
+                    r"(examples/scenare/[\w-]+|examples/zkousky/[0-9]{2}/plan|doc/(halere|vystup)"
+                    r"|examples/denik/(vyhled|2025/skutecnost|2026/plan))\.md"
+                    r'( --ready| --varianta "[\w -]+")?'
                     r"( --ucel (dan|dan-celkem|odvody|tok|doplatek|duchodove|zdravotni))?( --strict)?( --json)?", line):
-        return [ROOT / "cz-tax", *line.split()[1:]]
+        return [ROOT / "cz-tax", *shlex.split(line)[1:]]
     if re.fullmatch(r"python3 -B tools/(sensitivity|goal_seek|income_profile)\.py "
                     r"examples/scenare/[\w-]+\.md(?: --[a-z-]+ [\w.]+)*", line):
         return [sys.executable, *line.split()[1:]]
@@ -241,7 +244,10 @@ class DocumentationTests(unittest.TestCase):
         for link in ("#neexistuje", "chybi.md", "vstup.md#L999999", "../.."):
             with self.assertRaises(ValueError):
                 check_link(path, link)
+        self.assertEqual(example_command('./cz-tax pending examples/denik/2026/plan.md --varianta "Čekám na dar"')[-1],
+                         "Čekám na dar")
         for command in ("rm -rf .", "./cz-tax run /tmp/test.md", "./cz-tax run examples/scenare/a.md; id",
+                        './cz-tax pending examples/denik/2026/plan.md --varianta "$(id)"',
                         "python3 -B tools/goal_seek.py ../vlastni.md --cil 100",
                         "python3 -B tools/other.py examples/scenare/osvc.md"):
             with self.assertRaises(ValueError):

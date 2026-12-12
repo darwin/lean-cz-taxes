@@ -15,6 +15,8 @@
 
 ## Každodenní práce
 
+- [Jeden živnostník ve třech letech](../examples/denik/README.md) od lednového plánu přes zakázku a narození dítěte po uzavření roku
+- [Odhady a chybějící údaje](scenare.md#odhady-a-chybějící-údaje) a [převzetí varianty do výhledu](scenare.md#převzetí-roční-varianty)
 - [Šablony a soukromé podklady](podklady.md) pro plán, skutečnost a další roky
 - [Snímek výpočtu](podklady.md#snímek-výpočtu) pro porovnání výsledků po změně podkladu nebo modelu
 - [Slovníček a časté otázky](faq.md) včetně [řešení problémů](faq.md#řešení-problémů)

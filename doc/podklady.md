@@ -135,6 +135,10 @@ Při poškozeném snímku nebo neplatném vstupu skončí příkaz s chybou.
 
 ## Jak navázat s agentem
 
+V [ukázkové složce jednoho živnostníka](../examples/denik/README.md) stačí při návratu otevřít
+`vyhled.md`. Příkaz `pending` zohlední, kterou variantu jste pro každý rok vybrali. Při návratu
+k celému plánu se v něm mohou objevit i staré odhady a otázky z dřívějších variant.
+
 > Přečti si `skills/cz-taxes/SKILL.md` a můj plán v `~/moje-dane/2026/plan.md`.
 > Potvrzené úroky se změnily. Zachovej lednový odhad, přidej variantu s potvrzenou
 > částkou a ukaž rozdíl v roční dani. Pokud chybí podklad, zeptej se mě.

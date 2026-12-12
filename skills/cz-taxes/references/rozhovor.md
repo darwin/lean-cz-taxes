@@ -4,6 +4,17 @@ Uživatel může přijít s hotovým souborem, několika větami nebo jen změno
 Při výběru otázek vycházej z toho, zda by jiná odpověď mohla ovlivnit požadovaný výsledek.
 Příklady rozhovorů s ověřenými syntetickými částkami jsou v `doc/pribehy.md`.
 
+## Návrat ke složce po roce
+
+1. Začni u dokumentu, který uživatel označil jako výhled nebo skutečnost. Zjisti z `show` a `prevzato`,
+   odkud jednotlivé roky přebírají údaje. Pokud výpočet čeká na otazníky, začni příkazem `pending`.
+2. Na vybrané řadě nebo pojmenované variantě projdi `pending --json`. Stejný údaj ze společného
+   podkladu stačí ověřit jednou. U otevřeného odhadu sděl, na jakém předpokladu výsledek stojí.
+3. V [příběhu živnostníka](../../../examples/denik/README.md) zůstal dotaz na dar v prosincovém plánu.
+   Výhled už přebírá potvrzenou skutečnost. Na starý dotaz se při uzavření roku znovu neptej.
+4. Při srovnání řekni, zda jde o původní plán nebo jeho pozdější úpravu. `diff` porovnává s přímým
+   základem. Pro dvě vzdálenější varianty použij `run` se dvěma volbami `--varianta` a stejným `--ucel`.
+
 ## Chybějící údaj
 
 - „Nic jsem nezaplatil“ může znamenat známou nulu. „Částku zatím nemám“ zapiš jako `?` na pravé

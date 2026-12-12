@@ -61,6 +61,9 @@ Agentovi s přístupem k souborům a terminálu můžete dát rovnou tento úkol
 > za rok 2026. Zeptej se mě na chybějící údaje a scénář ulož do `~/moje-dane/2026.md`.
 > Kdybych dostal další zakázku, chci ji později porovnat s původním plánem.
 
+Jak se k plánu vrátit za rok, ukazuje [jeden živnostník ve třech letech](examples/denik/README.md).
+Příkaz `./cz-tax pending examples/denik/vyhled.md` dohledá, co ještě čeká na potvrzení.
+
 [Návod pro agenta](skills/cz-taxes/SKILL.md) · [Soukromí a nastavení](doc/scenare.md#práce-s-agentem) ·
 [Ukázkové rozhovory](doc/pribehy.md) · [Deset scénářů při další návštěvě](examples/zkousky/README.md)
 

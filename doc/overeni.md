@@ -142,6 +142,11 @@ Další testy kontrolují například neznámou částku, kolizi polí, cyklus v
 U [snímků](podklady.md#snímek-výpočtu) ověřují i přepočet bez původních souborů, rozlišení změny poznámky
 od změny částky a odmítnutí poškozeného souboru.
 
+Příkaz `python3 -BEs tools/test_planning.py` prochází [příběh jednoho živnostníka](../examples/denik/README.md)
+po návštěvách, porovnává tabulky s výpočtem a hlídá, že se při doplnění dokladů nezměnil dřívější plán.
+V dočasné kopii upraví zdrojový dokument a porovná živý odkaz s převzetím uloženého snímku.
+Ověří i to, že u vybraného roku nezůstanou otazníky a odhady z jiné varianty.
+
 ### Předání scénáře dalšímu agentovi
 
 U [deseti zadání ve dvou návštěvách](../examples/zkousky/README.md) zaznamenáváme otázky agentů,

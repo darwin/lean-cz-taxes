@@ -3,8 +3,10 @@
 
 from decimal import Decimal
 import json
+import shutil
 import unittest
 
+from model_cli import ROOT
 from scenarios import ScenarioError, compile_document
 from test_scenarios import ScenarioCase
 
@@ -197,6 +199,82 @@ varianta "Bez daru" z "Čekám"
         for target in ["a.md", "https://example.org/a.md", str(self.root / "a.md"), "neco.txt"]:
             with self.subTest(target=target), self.assertRaises(ScenarioError):
                 compile_document(self.write(code.replace("a.md", target), "scenar/roky.md"))
+
+
+def crowns(n):
+    return f"{n:,} Kč".replace(",", " ")
+
+
+class DiaryTests(PlanningCase):
+    def setUp(self):
+        super().setUp()
+        shutil.copytree(ROOT / "examples/denik", self.root, dirs_exist_ok=True)
+        self.text = (self.root / "README.md").read_text(encoding="utf-8")
+        self.plan = self.root / "2026/plan.md"
+        self.timeline = self.root / "vyhled.md"
+
+    def test_visits(self):
+        flags = ("--ucel", "odvody", "--strict")
+        parts = self.plan.read_text(encoding="utf-8").split("\n## ")
+        self.assertEqual(len(parts), 6)
+        previous = []
+        for i in range(1, len(parts)):
+            self.plan.write_text("\n## ".join(parts[:i + 1]), encoding="utf-8")
+            check = self.result("check", self.plan, "--ready", *flags)["kontrola"]
+            self.assertEqual(check["polozky"][:len(previous)], previous)
+            self.assertEqual(len(check.get("vynechane", [])), int(i >= 4))
+            previous = check["polozky"]
+        self.assertEqual([x["hodnota"] for x in previous], [152512, 171148, 163546, 158244])
+        pending = self.result("pending", self.plan)["oddily"]
+        self.assertEqual([(len(x["chybi"]), len(x["odhady"])) for x in pending],
+                         [(0, 2), (0, 2), (0, 2), (1, 2), (0, 0)])
+        differences = self.result("diff", self.plan, "--ready", *flags)
+        changes = [pair["rozdily"][0]["odvody"] for pair in differences]
+        self.assertEqual(changes, [18636, -7602, -5302])
+        self.assertEqual(sum(changes), 5732)
+        self.assertIn(crowns(sum(changes)), self.text)
+        for item, delta in zip(previous, [None, *changes]):
+            amount = "—" if delta is None else ("+" if delta > 0 else "−") + crowns(abs(delta))
+            self.assertIn(f"| {item['nazev']} | {crowns(item['hodnota'])} | {amount} |", self.text)
+        for path, name, due in [(self.root / "2025/skutecnost.md", "Finální", 5160), (self.plan, "Skutečnost", 5583)]:
+            control = self.result("check", path, "--varianta", name, "--ucel", "doplatek", "--strict")["kontrola"]
+            self.assertEqual(control["polozky"][0]["hodnota"], due)
+            self.assertIn(crowns(due), self.text)
+
+    def test_live_and_frozen(self):
+        flags = ("--ucel", "odvody", "--strict")
+        live = self.result("years", self.timeline, *flags)
+        self.assertEqual(live["soucet"]["odvody"], 473082)
+        for year in live["roky"]:
+            amounts = [crowns(year["castky"][k]) for k in ("danPoBonusu", "zdravotni", "duchodove", "odvody")]
+            self.assertIn(f"| {year['rok']} | " + " | ".join(amounts) + " |", self.text)
+        _, closed, future = live["roky"]
+        self.assertEqual(closed["vstup"]["platbyDane"]["ostatniDanoveZalohy"], 28200)
+        self.assertFalse(closed["prenosy"])
+        self.assertEqual([row["hodnota"] for row in future["prenosy"]], [13600, 13600])
+        self.assertNotIn("dary", future["vstup"]["odpocty"])
+        self.assertEqual(future["vstup"]["osobni"]["deti"], [False])
+        self.assertEqual([(n["rok"], n["pole"]) for n in live["kontrola"]["upozorneni"]],
+                         [(2027, "odpocty.uroky"), (2027, "osvc.zivnost")])
+        history, frozen = self.root / "vyhled.json", self.plan.with_name("uzavreno.json")
+        self.cli("snapshot", self.timeline, *flags, "--out", history)
+        self.assertEqual(set(json.loads(history.read_bytes())["podklady"]),
+                         {"vyhled.md", "2025/skutecnost.md", "2026/plan.md", "2026/uver.md"})
+        self.cli("snapshot", self.plan, "--varianta", "Skutečnost", *flags, "--out", frozen)
+        self.plan.write_text(self.plan.read_text(encoding="utf-8").replace("1 320 000", "1 420 000"), encoding="utf-8")
+        self.assertNotEqual(self.result("years", self.timeline, *flags)["soucet"], live["soucet"])
+        self.timeline.write_text(self.timeline.read_text(encoding="utf-8").replace("2026/plan.md", "2026/uzavreno.json"),
+                                 encoding="utf-8")
+        self.plan.unlink()
+        self.plan.with_name("uver.md").unlink()
+        after = self.result("years", self.timeline, *flags)
+        self.assertEqual(after["soucet"], live["soucet"])
+        self.assertEqual(after["roky"][1]["prevzato"]["typ"], "snimek")
+        self.assertEqual(after["roky"][1]["vstup"], closed["vstup"])
+        self.assertTrue(self.result("compare", history)["shodaVysledku"])
+        self.timeline.write_text('```dane\nroky\nrok 2025\nprevezmi "vyhled.json" variantu "Finální"\nrok 2026\n```\n',
+                                 encoding="utf-8")
+        self.assertIn("pouze roční", self.cli("check", self.timeline, error=True))
 
 
 if __name__ == "__main__":

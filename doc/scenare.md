@@ -203,6 +203,7 @@ Odhad budoucích tržeb označte třeba `osvc.zivnost = ~1 200 000 Kč`. `odhad`
 
 ### Převzetí roční varianty
 
+Vyzkoušejte si [výhled jednoho živnostníka](../examples/denik/README.md) nad [třemi roky](../examples/denik/vyhled.md).
 Máte-li pro jednotlivé roky už hotové scénáře, vyberte z každého jednu variantu.
 V následujícím výhledu je rok 2025 uzavřen ve snímku. Rok 2026 se řídí aktuálním plánem.
 
