@@ -14,7 +14,7 @@
     "zakladSocialni": {"nazev": "Tabulka č. 12: vyměřovací základ, představenstvo"},
     "socialniZamestnance": {"nazev": "Tabulka č. 12: pojistné zaměstnance, představenstvo", "model": "mzda 1: socialni zamestnance"},
     "socialniZamestnavatele": {"nazev": "Tabulka č. 12: pojistné zaměstnavatele, představenstvo", "model": "mzdy: socialni zamestnavatele"},
-    "zakladZdravotni": {"nazev": "Tabulka č. 11: vyměřovací základ, představenstvo"},
+    "zakladZdravotni": {"nazev": "Tabulka č. 11: vyměřovací základ, představenstvo", "model": "mzda 1: zdravotni zaklad"},
     "zdravotniZamestnance": {"nazev": "Tabulka č. 11: pojistné zaměstnance, představenstvo", "model": "mzda 1: zdravotni zamestnance"},
     "zdravotniZamestnavatele": {"nazev": "Tabulka č. 11: pojistné zaměstnavatele, představenstvo", "model": "mzdy: zdravotni zamestnavatele"}
   },
@@ -52,10 +52,9 @@
       "obdobi": 2025,
       "overeno": "2026-12-11",
       "obdobiModelu": 2025,
-      "varianta": {"mzdyPoMesicich": [{"mesic": 1, "hrubaMzda": 15000}]},
+      "varianta": {"mzdyPoMesicich": [{"mesic": 1, "hrubaMzda": 15000, "doplatekZdravotniho": "zamestnanec"}]},
       "zadano": {"zakladSocialni": 15000},
-      "hodnoty": {"zakladSocialni": 15000, "socialniZamestnance": 1065, "socialniZamestnavatele": 3720, "zakladZdravotni": 20800, "zdravotniZamestnance": 1458, "zdravotniZamestnavatele": 1350},
-      "odchylky": {"duvod": "Klíč přičítá zaměstnanci doplatek zdravotního pojistného do minimálního vyměřovacího základu: 13,5 % z rozdílu 20 800 − 15 000 Kč je 783 Kč. Model tento doplatek u mzdy pod minimální mzdou nepočítá a uvádí jen třetinu pojistného z hrubé mzdy.", "model": {"zdravotniZamestnance": 675}}
+      "hodnoty": {"zakladSocialni": 15000, "socialniZamestnance": 1065, "socialniZamestnavatele": 3720, "zakladZdravotni": 20800, "zdravotniZamestnance": 1458, "zdravotniZamestnavatele": 1350}
     }
   ],
   "mimoModel": [

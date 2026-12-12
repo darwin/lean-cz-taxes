@@ -80,7 +80,7 @@ def premiumFor (p : Params) (months : Nat) (taxBase : Rat) : Int :=
 
 /-- § 3a odst. 1: danovym zakladem je dilci zaklad dane z prijmu ze samostatne cinnosti. -/
 -- MODEL: [health.regime] OSVC, jejiz dan je rovna pausalni dani, pocita `flatPremium`. Dilci zaklad prebirame
--- presny vcetne zlomku koruny (doc/otazky.md, otazka 9). Pojistne ze zamestnani (§ 3) nepocitame.
+-- presny vcetne zlomku koruny (doc/otazky.md, otazka 9). Pojistne ze zamestnani (§ 3) pocitame z mesicnich mezd zvlast.
 -- MODEL: [health.expenses] skutecne vydaje v dilcim zakladu neobsahuji pojistne OSVC (§ 25 odst. 1 pism. g ZDP),
 -- pojistne proto dilci zaklad zpetne nemeni.
 -- MODEL: [health.year] pojistne priradime roku, za ktery se plati. Zalohy, doplatek a preplatek (§ 7 a § 8)

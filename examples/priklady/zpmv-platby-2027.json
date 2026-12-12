@@ -7,7 +7,8 @@
   "radky": {
     "minimalniZaklad": {"nazev": "Minimální měsíční vyměřovací základ OSVČ", "model": "zdravotni: minimalni zaklad § 3a"},
     "zaloha": {"nazev": "Minimální měsíční záloha OSVČ", "model": "zdravotni: zaloha 1"},
-    "obzp": {"nazev": "Měsíční pojistné osoby bez zdanitelných příjmů", "model": "OBZP: mesic 1"}
+    "obzp": {"nazev": "Měsíční pojistné osoby bez zdanitelných příjmů", "model": "OBZP: mesic 1"},
+    "minimumZamestnance": {"nazev": "Minimální měsíční zdravotní pojištění u zaměstnanců", "model": {"plus": ["mzda 1: zdravotni zamestnance", "mzdy: zdravotni zamestnavatele"]}}
   },
   "priklady": [
     {
@@ -36,12 +37,30 @@
       "popis": "Pojištěnec s trvalým pobytem, za kterého pojistné neplatí zaměstnavatel ani stát a který není OSVČ.",
       "varianta": {"obzp": {"trvalyPobyt": true, "zamestnani": [], "osvc": [], "stat": []}},
       "hodnoty": {"obzp": 3362}
+    },
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2026,
+      "nazev": "Minimální pojistné za zaměstnance před zvýšením minimální mzdy",
+      "popis": "Oddíl Zaměstnavatelé uvádí dosavadní minimum. Při mzdě 22 400 Kč za celý měsíc porovnáváme součet obou podílů.",
+      "varianta": {"mzdyPoMesicich": [{"mesic": 1, "hrubaMzda": 22400, "doplatekZdravotniho": "zamestnanec"}]},
+      "hodnoty": {"minimumZamestnance": 3024}
+    },
+    {
+      "obdobi": 2027,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2027,
+      "nazev": "Minimální pojistné za zaměstnance po zvýšení minimální mzdy",
+      "popis": "Oddíl Zaměstnavatelé uvádí nové minimum při minimální mzdě 24 900 Kč. V syntetickém vstupu ponecháváme mzdu na úrovni roku 2026 a uplatňujeme celé minimum. Zdroj uvádí jen celkový odvod, rozdělení mezi zaměstnance a zaměstnavatele neporovnáváme.",
+      "varianta": {"mzdyPoMesicich": [{"mesic": 1, "hrubaMzda": 22400, "doplatekZdravotniho": "zamestnanec"}]},
+      "hodnoty": {"minimumZamestnance": 3362}
     }
   ],
   "mimoModel": [
     {
-      "nazev": "Minimální pojistné zaměstnance 3 362 Kč, rozhodné příjmy dohod a platba státu",
-      "duvod": "Doplatek do minimálního vyměřovacího základu zaměstnance, pojistné z dohod ani platbu státu model nepočítá."
+      "nazev": "Rozhodné příjmy dohod a platba státu",
+      "duvod": "Pojistné z dohod ani platbu státu model nepočítá."
     }
   ]
 }

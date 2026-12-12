@@ -1685,6 +1685,51 @@ class CommandLineTests(unittest.TestCase):
                            "pojistne": {"zdravotniZalohy": dict(schedule, zamestnaniSMinimem=[])}})
         self.assertEqual(rows["zdravotni: mesicu s minimem § 3a"], ["6", "12"])
 
+    def test_employee_health_minimum(self):
+        """§ 3 odst. 10: doplatek jde cely za urcenou stranou a nemeni dan ani socialni pojistne."""
+        def wage(gross, payer, month=1):
+            return {"mesic": month, "hrubaMzda": gross, "doplatekZdravotniho": payer}
+
+        variants = [{"mzdyPoMesicich": [wage(15000, payer)], "tok": {"prijato": 15000, "zaplaceno": 0}}
+                    for payer in ("zadny", "zamestnanec", "zamestnavatel")]
+        rows = self.table(*variants, year=2025)
+        self.assertEqual(rows["mzda 1: zdravotni zaklad"], ["15 000", "20 800", "20 800"])
+        self.assertEqual(rows["mzda 1: doplatek zdravotniho"], ["0", "783", "783"])
+        self.assertEqual(rows["mzda 1: zdravotni zamestnance"], ["675", "1 458", "675"])
+        self.assertEqual(rows["mzdy: zdravotni zamestnavatele"], ["1 350", "1 350", "2 133"])
+        self.assertEqual(rows["mzda 1: socialni zamestnance"], ["1 065"] * 3)
+        self.assertEqual(rows["dilci zaklad § 6"], ["15 000"] * 3)
+        self.assertEqual(rows["mzda 1: naklad zamestnavatele"], ["20 070", "20 070", "20 853"])
+        for label in ("mzda 1: cista mzda", "penezni tok po DPFO a pojistnem"):
+            self.assertEqual(rows[label], ["13 260", "12 477", "13 260"])
+
+        data = json.loads(subprocess.check_output([DPFO, "--json", self.input], text=True, encoding="utf-8"))
+        basic, employee, company = data["varianty"]
+        rule = "CzLaw.ZdravotniPojistne.Zamestnanec.withMinimum"
+        self.assertNotIn(rule, basic["deklarace"])
+        self.assertIn(rule, employee["deklarace"])
+        self.assertIn("CzLaw.Zdp.Dpfo.Params.minimumWage", employee["deklarace"])
+        self.assertIn("health-minimum.rounding", company["vyklady"])
+        self.assertEqual(employee["platby"]["mzda[1].zdravotniZamestnance"], 1458)
+        self.assertEqual(company["platby"]["mzda[1].pojistneZamestnavatele"], 5853)
+        self.assertEqual(employee["castky"]["odvody"], 2523)
+
+        # Doplatek z jedne koruny se zaokrouhli nahoru, i kdyz pojistne ze mzdy uz dosahuje 3 024 Kc.
+        rows = self.table({"mzdyPoMesicich": [wage(g, "zamestnanec", m) for m, g in
+                                              [(3, 22401), (1, 22399), (2, 22400)]]}, year=2026)
+        self.assertEqual([rows[f"mzda {m}: doplatek zdravotniho"][0] for m in (1, 2, 3)], ["1", "0", "0"])
+        self.assertEqual(rows["mzda 1: zdravotni zamestnance"], ["1 009"])
+        self.assertEqual(rows["mzda 3: zdravotni zaklad"], ["22 401"])
+        self.assert_error(self.calculate({"varianty": [{"mzdyPoMesicich": [wage(15000, True)]}]}),
+                          1, "mzdyPoMesicich[0].doplatekZdravotniho")
+
+        # Doplatek pokryje zdravotni minimum pro soubeh s OSVC. Vyslovny rozpis ma prednost.
+        wages = [wage(15000, payer, m) for m, payer in enumerate(("zamestnanec", "zadny", "zamestnavatel"), 1)]
+        both = {"mzdyPoMesicich": wages, "osvc": {"zivnost": 100000}}
+        rows = self.table(*(dict(both, pojistne={"zdravotniZalohy": dict(zahajeni=True, **schedule)})
+                            for schedule in ({}, {"zamestnaniSMinimem": []})), year=2026)
+        self.assertEqual(rows["zdravotni: mesicu s minimem § 3a"], ["10", "12"])
+
     def test_transition_between_expense_methods(self):
         """§ 23 odst. 8 pism. b): uprava zakladu roku pred zmenou zpusobu uplatnovani vydaju."""
         premiums = {"zdravotniMinimumMesicu": 12, "duchodoveHlavniMesicu": 12}

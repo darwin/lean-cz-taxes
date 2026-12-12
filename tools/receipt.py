@@ -90,6 +90,7 @@ RULES = {
     "obzp": ("CzLaw.ZdravotniPojistne.Obzp.", "liable monthlyPremium"),
     "employee-insurance": ("CzLaw.SocialniPojistne.Zamestnanec.", "employerRate employeeRate month year"),
     "salary": ("CzLaw.ZdravotniPojistne.Zamestnanec.", "shares month"),
+    "health-minimum": ("CzLaw.ZdravotniPojistne.Zamestnanec.", "withMinimum"),
 }
 
 BAND_RULES = {
@@ -229,6 +230,8 @@ def receipt(data, quotes):
                 ids.update(ns + name for name in names.split())
         if "ordinary" in groups:
             ids.add("CzLaw.DanovyRad.Rounding.roundUpFromHalere")
+        if "health-minimum" in groups:
+            ids.add(DPFO + "Params.minimumWage")
         if "advances" in groups:
             ids.add("CzLaw.DanovyRad.Rounding.roundAdvanceUp")
             if "surcharged-advances" in groups:
