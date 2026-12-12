@@ -1,6 +1,0 @@
-# [backlog_podil_mzdy_se_srazkou] Podíl mzdy pro zálohy při zahrnutí srážky do přiznání
-
-- [Výpočet podílu](../CzLaw/Zdp/Dpfo/Advances.lean) předpokládá, že plátce ze všech příjmů podle § 6 srážel zálohy. Volba `zahrnoutSrazkuDpp` však do stejného základu přidává i příjmy zdaněné do roku 2026 srážkou. [§ 38a odst. 5](../sources/esbirka/sb-1992-586/2026-08-01.md) při testu podílu odkazuje na povinnost plátce podle § 38h.
-- Ověřený běh `dpfo --data` z 12. 12. 2026 pro každý z roků 2025 až 2027 má deset měsíčních DPP po 10 000 Kč u plátce 1 bez prohlášení, `zahrnoutSrazkuDpp: true` a `kapital.ostatni` 500 000 Kč. Poslední známá daň činí 59 160 Kč. Ze 100 000 Kč vůči 600 000 Kč vychází dvě poloviční zálohy po 11 900 Kč. Pokud by se do čitatele započetly jen běžně zálohované mzdy, vyšly by dvě plné zálohy po 23 700 Kč.
-- Ověřit výklad v pokynech a na stránce záloh EPO. Rozlišit dobrovolné zahrnutí srážkové daně podle § 36 odst. 6 a od roku 2027 samostatnou zálohu podle § 6 odst. 4 a § 38h odst. 10. U obou let zachovat zahrnutý příjem v celkovém základu daně. Podle výsledku upravit čitatel, předpoklad `advances.employment`, doklad a otázku 12.
-- Otestovat souběh s běžnou mzdou těsně pod 15 % a 50 % i přímo na obou hranicích, včetně nízké mzdy místo DPP. Bez roční volby musí příjem podle § 6 odst. 4 zůstat mimo výpočet.

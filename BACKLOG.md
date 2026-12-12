@@ -4,7 +4,6 @@ V oddílu **Připraveno** jsou úkoly seřazené od nejvyšší priority. U kaž
 
 ## Připraveno
 
-1. [Podíl mzdy pro zálohy při zahrnutí srážky do přiznání](backlog/backlog_podil_mzdy_se_srazkou.md)
 1. [Přehled ČSSZ za rok 2025: změna činnosti, souběh, sleva a zálohy](backlog/backlog_cssz_prehled_kombinace.md)
 1. [Přehled OSVČ pro zdravotní pojišťovnu za rok 2025](backlog/backlog_zdravotni_prehled_formular.md)
 1. [Srovnání s otevřenými kalkulačkami OSVČ a mezd](backlog/backlog_nezavisle_kalkulacky.md)

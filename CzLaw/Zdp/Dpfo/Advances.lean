@@ -41,12 +41,22 @@ def taxForAdvances (p : Params) (t : Taxpayer) : Result :=
 def lastKnownLiability (p : Params) (t : Taxpayer) : Int :=
   (taxForAdvances p t).taxComputed
 
-/-- § 38a odst. 5: cast zaloh podle podilu dilciho zakladu ze zavisle cinnosti na zakladu dane. -/
--- MODEL: [advances.employment] ze vsech prijmu § 6 ve vstupu mel platce povinnost srazit zalohy (§ 38h).
--- Prijmy ze zavisle cinnosti ze zahranici podle § 38a odst. 9 jsou mimo vypocet.
-def advanceShare (t : Taxpayer) : Rat :=
-  let wages : Rat := partial6 t
-  if wages ≤ 0 then 1
+/-- § 38a odst. 5 a § 36 odst. 6 do konce roku 2026: z prijmu podle § 6 odst. 4 zahrnutych do priznani
+srazel platce dan zvlastni sazbou, zalohy podle § 38h z nich srazet nemel. Od roku 2027 jsou tyto prijmy
+samostatnym zakladem pro vypocet zalohy podle § 38h a v podilu zustavaji. -/
+def withoutAdvanceDuty (p : Params) (included : Int) : Int :=
+  if p.period.from2027 then 0 else included
+
+/-- § 38a odst. 5 a 9: cast zaloh podle podilu dilciho zakladu ze zavisle cinnosti, ze ktereho mel platce
+povinnost srazit zalohy, na zakladu dane. `withoutDuty` je cast prijmu § 6 bez teto povinnosti (r. 35 priznani).
+Bez jinych dilcich zakladu nez § 6 se zalohy neplati. -/
+-- MODEL: [advances.employment] ze vsech prijmu § 6 ve vstupu mimo `withoutDuty` mel platce povinnost srazit
+-- zalohy (§ 38h). Prijmy ze zavisle cinnosti ze zahranici podle § 38a odst. 9 jsou mimo vypocet. Jine prijmy
+-- podle odst. 9 posuzujeme podle kladneho souctu ostatnich dilcich zakladu.
+def advanceShare (t : Taxpayer) (withoutDuty : Int := 0) : Rat :=
+  let wages : Rat := partial6 t - withoutDuty
+  if 0 < partial6 t ∧ taxBase t ≤ partial6 t then 0
+  else if wages ≤ 0 then 1
   else if percent advanceWaiverSharePct (taxBase t) ≤ wages then 0
   else if percent advanceHalfSharePct (taxBase t) ≤ wages then 1 / 2
   else 1
@@ -74,8 +84,18 @@ theorem advances_example :
     incomeTaxAdvances 150001 1 = [⟨3, 37600⟩, ⟨6, 37600⟩, ⟨9, 37600⟩, ⟨12, 37600⟩] ∧
     incomeTaxAdvances 59160 (1 / 2) = [⟨6, 11900⟩, ⟨12, 11900⟩] := by decide +kernel
 
+/-- DPP 100 000 Kc zahrnute do priznani a kapitalovy prijem 500 000 Kc: do roku 2026 jde o prijem bez
+povinnosti srazit zalohy a zalohy se plati v plne vysi, od roku 2027 v polovicni. Jen s prijmy § 6 se
+zalohy neplati. -/
+theorem advance_share_included_withholding :
+    let t : Taxpayer := { employment := 100000, capital := { other := 500000 } }
+    advanceShare t (withoutAdvanceDuty p2025 100000) = 1 ∧ advanceShare t (withoutAdvanceDuty p2026 100000) = 1 ∧
+    advanceShare t (withoutAdvanceDuty p2027 100000) = 1 / 2 ∧
+    advanceShare { employment := 100000 } (withoutAdvanceDuty p2026 100000) = 0 := by decide +kernel
+
 attribute [law_rule] advanceExemptLimit advanceQuarterlyLimit advanceHalfYearPct advanceWaiverSharePct
-  advanceHalfSharePct Advance taxForAdvances lastKnownLiability advanceShare incomeTaxAdvances nextAdvances
+  advanceHalfSharePct Advance taxForAdvances lastKnownLiability withoutAdvanceDuty advanceShare incomeTaxAdvances
+  nextAdvances
 
 /-- § 38a odst. 3 a 4 ZDP a § 33 odst. 4 danoveho radu: zaloha je splatna do 15. dne uvedeneho mesice. -/
 def advanceDueDay (year : Int) (month : Nat) : DanovyRad.Deadlines.Deadline :=

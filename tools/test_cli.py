@@ -2273,6 +2273,46 @@ class CommandLineTests(unittest.TestCase):
         self.assertTrue(any("§ 38a odst. 4" in q["ustanoveni"] and "1/4" in q["text"] for q in rounding))
         self.assertTrue(data["pravidla"]["CzLaw.DanovyRad.Rounding.roundAdvanceUp"])
 
+    def test_advance_share_with_included_withholding(self):
+        """§ 38a odst. 5: prijmy podle § 6 odst. 4 zahrnute do priznani jsou do roku 2026 mimo podil zamestnani."""
+        advance_rows = ("zalohy § 38a: posledni znama povinnost", "zalohy § 38a: pocet v dalsim obdobi",
+                        "zalohy § 38a: vyse jedne zalohy")
+        dpp = [{"platce": 9, "mesic": m, "odmeny": [10000]} for m in range(1, 11)]
+
+        def agreements(wage, other, included=True):
+            return {"zamestnani": wage, "kapital": {"ostatni": other}, "dpp": dpp, "zahrnoutSrazkuDpp": included}
+
+        def small(regular, other, included=True, months=range(1, 7)):
+            wages = [{"mesic": m, "platce": 2, "hrubaMzda": 4000, "prohlaseni": False} for m in months]
+            wages += [{"mesic": m, "platce": 1, "hrubaMzda": regular, "prohlaseni": True} for m in range(7, 13)]
+            return {"mzdyPoMesicich": wages, "kapital": {"ostatni": other}, "zahrnoutSrazkuDpp": included}
+
+        for year in (2025, 2026, 2027):
+            # Od roku 2027 plati platce z prijmu podle § 6 odst. 4 samostatnou zalohu podle § 38h.
+            counted = year == 2027
+            # Zaklad dane 1 000 000 Kc s DPP 100 000 Kc: mzda pod hranici, presne na ni a nad ni.
+            cases = [agreements(wage, 900000 - wage) for limit in (150000, 500000) for step in (-1, 0, 1)
+                     for wage in [limit + step - (100000 if counted else 0)]]
+            rows = self.table(*cases, year=year)
+            self.assertEqual(rows[advance_rows[0]], ["119 160"] * 6)
+            self.assertEqual(rows[advance_rows[1]], ["2", "2", "2", "2", "0", "0"])
+            self.assertEqual(rows[advance_rows[2]], ["47 700", "23 900", "23 900", "23 900", "-", "-"])
+            # Zaklad 1 200 000 Kc s nizkou mzdou 24 000 Kc bez prohlaseni a beznou mzdou v sesti mesicich.
+            cases = [small(regular, 1176000 - 6 * regular) for limit in (180000, 600000) for step in (-1, 0, 1)
+                     for regular in [limit // 6 + step - (4000 if counted else 0)]]
+            rows = self.table(*cases, year=year)
+            self.assertEqual(rows[advance_rows[0]], ["149 160"] * 6)
+            self.assertEqual(rows[advance_rows[1]], ["2", "2", "2", "2", "0", "0"])
+            self.assertEqual(rows[advance_rows[2]], ["59 700", "29 900", "29 900", "29 900", "-", "-"])
+            # Bez rocni volby zustava prijem podle § 6 odst. 4 mimo zaklad i podil.
+            pairs = [(agreements(wage, other, included=False), {"zamestnani": wage, "kapital": {"ostatni": other}})
+                     for wage, other in ((75000, 425000), (250000, 250000), (449999, 450001))]
+            pairs.append((small(30000, 1020000, included=False), small(30000, 1020000, included=False, months=())))
+            rows = self.table(*(v for pair in pairs for v in pair), year=year)
+            for row in advance_rows + ("dilci zaklad § 6",):
+                self.assertEqual(rows[row][0::2], rows[row][1::2], row)
+            self.assertEqual(rows[advance_rows[1]][0::2], ["2", "0", "2", "2"])
+
     def test_withheld_advance_in_return(self):
         def variant(withheld):
             return {"zamestnani": 205700, "pausalniRezim": {"pasmo": 1, "zaplaceneZalohy":

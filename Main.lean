@@ -729,9 +729,18 @@ structure Assessment where
 
 def Assessment.outsideTax (r : Assessment) : Int := r.agreementTax.getD 0 + r.wageTax.getD 0
 
+/-- § 6 odst. 4: mzdy a DPP se srazkou nebo samostatnou zalohou zahrnute rocni volbou do priznani. -/
+def Variant.includedSeparate (v : Variant) (p : Params) : Int :=
+  if v.includeWithholding then
+    ((v.wages.filter (·.separate p)).map (·.gross)).sum + agreementWages v.agreements true p - agreementWages v.agreements false p
+  else 0
+
 def Variant.annualEmployment (v : Variant) (p : Params) : Int :=
-  let extra := if v.includeWithholding then ((v.wages.filter (·.separate p)).map (·.gross)).sum else 0
-  v.taxpayer.employment + extra + agreementWages v.agreements v.includeWithholding p
+  v.taxpayer.employment + agreementWages v.agreements false p + v.includedSeparate p
+
+/-- § 38a odst. 5: podil zamestnani pro zalohy bez prijmu, ze kterych platce nemel srazet zalohy. -/
+def Variant.employmentShare (v : Variant) (p : Params) (t : Taxpayer) : Rat :=
+  advanceShare t (withoutAdvanceDuty p (v.includedSeparate p))
 
 /-- § 38g a § 7a: prijmy v samostatnem zakladu zustavaji zdanitelnymi prijmy § 8. -/
 def Variant.forIncomeTests (v : Variant) : Taxpayer :=
@@ -800,7 +809,7 @@ def Variant.assess (v : Variant) (p : Params) : Except String Assessment := do
     let liability := if f.surcharge then CzLaw.Zdp.PausalniRezim.liabilityWithSurcharge p taxInput surcharge
       else lastKnownLiability p taxInput
     return {
-      advances := some (liability, incomeTaxAdvances liability (advanceShare taxInput))
+      advances := some (liability, incomeTaxAdvances liability (v.employmentShare p taxInput))
       variant := v, flat := some flat, agreementTax, wageTax, tax := some r.tax, pension := some (year, r.pension)
       health := some (CzLaw.ZdravotniPojistne.Osvc.minimumMultiple, r.health), balances := r.balances, taxBalance := r.balances.map (·.tax) }
   if v.premiums.retirementMonths.isSome && v.premiums.pension.isNone then
@@ -819,7 +828,7 @@ def Variant.assess (v : Variant) (p : Params) : Except String Assessment := do
     else none
   let change := if general && limitation.isNone then advanceChange p taxInput tax else none
   let liability := if change.isSome then tax.taxComputed else lastKnownLiability p taxInput
-  let advances := (liability, incomeTaxAdvances liability (advanceShare taxInput))
+  let advances := (liability, incomeTaxAdvances liability (v.employmentShare p taxInput))
   let assessed := { v with changes := v.changes ++ ratios ++ change.toList, limitation }
   return {
     credit := if credited then some (c.generalCredit, c.separateCredit, c.unclaimed) else none
