@@ -62,7 +62,7 @@ Agentovi s přístupem k souborům a terminálu můžete dát rovnou tento úkol
 > Kdybych dostal další zakázku, chci ji později porovnat s původním plánem.
 
 [Návod pro agenta](skills/cz-taxes/SKILL.md) · [Soukromí a nastavení](doc/scenare.md#práce-s-agentem) ·
-[Ukázkové rozhovory](doc/pribehy.md)
+[Ukázkové rozhovory](doc/pribehy.md) · [Deset scénářů při další návštěvě](examples/zkousky/README.md)
 
 ## Co model pokrývá
 

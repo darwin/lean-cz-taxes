@@ -139,6 +139,15 @@ Příkaz `python3 -BEs tools/test_scenarios.py` je součástí `just check`. U v
 a znovu sestaví [očekávanou tabulku](../examples/varianty.txt). U [tří rozhovorů](pribehy.md) ověří
 rozdíly částek, původ údajů i shodu jednotlivých let se samostatným výpočtem po přenosu ztráty.
 Další testy kontrolují například neznámou částku, kolizi polí, cyklus v podkladech a odkaz mimo adresář.
+U [snímků](podklady.md#snímek-výpočtu) ověřují i přepočet bez původních souborů, rozlišení změny poznámky
+od změny částky a odmítnutí poškozeného souboru.
+
+### Předání scénáře dalšímu agentovi
+
+U [deseti zadání ve dvou návštěvách](../examples/zkousky/README.md) zaznamenáváme otázky agentů,
+doplněné údaje i výsledné scénáře. Příkaz `python3 -BEs tools/test_visits.py` v rámci `just check`
+ověří výpočty bez volání agentů. Při doplnění nové varianty nebo roku musí zůstat původní vstup
+i výsledek shodný. Zvlášť sledujeme původ úroků, účast na pojištění, čerpání ztráty a označení odhadu.
 Tyto příklady ověřují práci se vstupem. Do počtu vnějších případů je nezahrnujeme.
 
 ## Vnější případy

@@ -6,6 +6,7 @@
 
 - [Katalog výpočtů](../skills/cz-taxes/references/vypocty.md) pomůže vybrat příkaz podle otázky.
 - [Tři příběhy](pribehy.md) ukazují, jak s agentem porovnat režimy OSVČ, prodej cenných papírů a přenos ztráty.
+- [Deset scénářů při dvou návštěvách](../examples/zkousky/README.md) vede od dotazů na chybějící údaje po výpočet nové varianty nebo dalšího roku.
 - [Scénáře v Markdownu](scenare.md) vysvětlují zápis, vkládání podkladů, dědění variant a propojení roků.
 - [Reference vstupního JSON](vstup.md) popisuje jednotlivá pole a výchozí hodnoty.
 - [Rozbor variant a termíny](nastroje.md) pokrývají citlivost, hranice, hledání cíle, zprávu a platební kalendář.
