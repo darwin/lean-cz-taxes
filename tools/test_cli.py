@@ -97,6 +97,21 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout, (EXAMPLES / "varianty.txt").read_text(encoding="utf-8"))
 
+    def test_expand_named(self):
+        def expand(*variants):
+            self.input.write_text(json.dumps({"varianty": variants}), encoding="utf-8")
+            return invoke(DPFO, "rozbal", self.input)
+
+        base = {"nazev": "A", "odpocty": {"dary": "?", "uroky": 32000}, "osobni": {"deti": [False]}}
+        patch = {"nazev": "B", "zaklad": "A", "odpocty": {"dary": 5000}, "osobni": None}
+        last = {"nazev": "C", "zaklad": "B", "odpocty": {"uroky": None}}
+        result = json.loads(expand(base, patch, last).stdout)
+        self.assertEqual(result, [base, {"nazev": "B", "odpocty": {"dary": 5000, "uroky": 32000}},
+                                  {"nazev": "C", "odpocty": {"dary": 5000}}])
+        self.assert_error(expand(patch), 1, "zaklad")
+        self.assert_error(expand(base, base), 1, "nazev")
+        self.assert_error(expand({}), 1, "nazev")
+
     def test_variant_from_base(self):
         """Varianta zapsana jako zmena proti zakladu da stejne radky jako varianta zapsana cela."""
         def patch(base, target):

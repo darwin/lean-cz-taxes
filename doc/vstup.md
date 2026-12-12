@@ -126,6 +126,11 @@ varianty. Výstup `--data` uvádí u varianty `zaklad` a `rozdilProtiZakladu` a 
 vstup po rozbalení. Odkaz na neznámou nebo pozdější variantu a název, který má víc dřívějších variant,
 skončí chybou s cestou k poli.
 
+Samotné dědění lze spustit příkazem `lake exe dpfo rozbal SOUBOR.json`. Přijímá objekt s jediným
+polem `varianty` jako v příkladu výše. Potřebuje jedinečné názvy a vrací seznam rozbalených variant.
+Překladač tak může vybrat i dokončenou variantu odvozenou z rozpracované. Částky a přípustnost
+vstupů ověří až běžný výpočet.
+
 ## Korekce podle formulářů
 
 Pole `korekce` v kořeni platí pro všechny varianty i obě osoby při spolupráci. Výchozí `"formulare"` používá
