@@ -664,6 +664,11 @@ def parseObzp (p : Params) (j : InputObj) : Except String (Option (List Int)) :=
   return some ((List.finRange 12).map fun m =>
     CzLaw.ZdravotniPojistne.Obzp.monthlyPremium p resident (employee.contains m) (selfEmployed.contains m) (state.contains m))
 
+/-- Polozka zapoctu vcetne puvodu ve vstupnim seznamu pred rozdelenim podle zakladu. -/
+structure CreditSource extends ForeignIncome where
+  state : String
+  index : Nat
+
 structure Variant where
   name : String
   input : Json
@@ -684,8 +689,8 @@ structure Variant where
   /-- § 4 odst. 1 pism. a) a b): datovane prodeje nemovitych veci pro vypis dne osvobozeni. -/
   properties : List PropertySale := []
   /-- § 38f: zahranicni prijmy pro prosty zapocet v obecnem a v samostatnem zakladu dane. -/
-  foreignGeneral : List ForeignIncome := []
-  foreignSeparate : List ForeignIncome := []
+  foreignGeneral : List CreditSource := []
+  foreignSeparate : List CreditSource := []
   obzp : Option (List Int)
   concurrent : Option Bool
   signed : Option Bool
@@ -769,7 +774,8 @@ def Variant.assess (v : Variant) (p : Params) : Except String Assessment := do
   if v.premiums.retirementMonths.isSome && v.premiums.pension.isNone then
     throw "starobniDuchodMesicu vyzaduje mesice duchodoveho pojisteni"
   let withPayments := { taxInput with withheld := taxInput.withheld || v.payments.any (·.withheld > 0) }
-  let c := computeCredited p withPayments v.separateIncome v.foreignGeneral v.foreignSeparate
+  let c := computeCredited p withPayments v.separateIncome
+    (v.foreignGeneral.map (·.toForeignIncome)) (v.foreignSeparate.map (·.toForeignIncome))
   let tax := if credited then c.result else compute p withPayments v.separateIncome
   return {
     credit := if credited then some (c.generalCredit, c.separateCredit, c.unclaimed) else none
@@ -1390,7 +1396,7 @@ def assessmentData (p : Params) (vs : List Assessment) : Json :=
 def variantKeys : List String := ["zapocetZahranicniDane", "samostatnyZaklad", "nazev", "tok", "zamestnani", "vybranoSrazkou", "osvc", "kapital", "najem", "ostatni", "odpocty", "osobni", "pojistne", "pausalniRezim", "platbyDane", "mzdyPoMesicich", "dpp", "zahrnoutSrazkuDpp", "priznani", "drivejsiZtraty", "obzp"]
 
 /-- § 38f odst. 8 a 10: jedna polozka za stat a zaklad dane, do ktereho prijem patri. -/
-def parseForeign (j : InputObj) : Except String (List ForeignIncome × List ForeignIncome) := do
+def parseForeign (j : InputObj) : Except String (List CreditSource × List CreditSource) := do
   let some data := j.fields.get? "zapocetZahranicniDane" | return ([], [])
   let .arr entries := data | throw s!"{j.path}.zapocetZahranicniDane musi byt seznam"
   let mut general := []
@@ -1400,12 +1406,15 @@ def parseForeign (j : InputObj) : Except String (List ForeignIncome × List Fore
     let a ← inputObj s!"{j.path}.zapocetZahranicniDane[{i}]" value ["stat", "zaklad", "prijem", "dan", "sazbaSmlouvy"]
     let .str state := a.field "stat" .null | throw s!"{a.path}.stat musi byt text"
     let .str base := a.field "zaklad" (.str "obecny") | throw s!"{a.path}.zaklad musi byt obecny nebo samostatny"
-    if state.trimAscii.isEmpty then throw s!"{a.path}.stat musi byt neprazdny"
+    let state := state.trimAscii.toString
+    if state.isEmpty then throw s!"{a.path}.stat musi byt neprazdny"
     if seen.contains (state, base) then throw s!"{a.path}: stat {state} je v zakladu {base} uveden dvakrat"
     seen := (state, base) :: seen
     let rate ← centAmount a "sazbaSmlouvy"
     if (a.fields.get? "sazbaSmlouvy").isNone || rate > 100 then throw s!"{a.path}.sazbaSmlouvy musi byt procento 0 az 100"
-    let f : ForeignIncome := { income := ← requiredAmount a "prijem", taxPaid := ← requiredAmount a "dan", treatyRatePct := rate }
+    let f : CreditSource := {
+      state, index := i, income := ← requiredAmount a "prijem",
+      taxPaid := ← requiredAmount a "dan", treatyRatePct := rate }
     match base with
     | "obecny" => general := general ++ [f]
     | "samostatny" => separate := separate ++ [f]
@@ -1539,6 +1548,13 @@ def parseVariants (value : Json) : Except String (Params × List Variant × Json
     let (input, base) ← expandBase path value earlier
     let j ← inputObj path input ("spoluprace" :: variantKeys)
     let columns ← expandCooperation p j (← parseVariant p j s!"varianta {i + 1}")
+    -- Horni mez po rozdeleni spoluprace, pred vydaji a ztratami. Tuzemske mzdy ani
+    -- samostatny zaklad nemohou pokryt zahranicni prijmy obecneho zakladu.
+    for (v, k) in columns.zipIdx do
+      let available := v.taxpayer.selfEmployed.income + otherTaxableIncome v.taxpayer
+      if (v.foreignGeneral.map (·.income)).sum > available then
+        let source := if k == 0 then path else path ++ ".spoluprace.manzel"
+        throw s!"{source}.zapocetZahranicniDane: prijmy v obecnem zakladu presahuji zdanitelne prijmy § 7 az 10"
     let linked := columns.zipIdx.map fun (v, k) =>
       { v with base := base.bind fun (first, count) => if k < count then some (first + k) else none }
     earlier := earlier ++ [((columns.head?.map (·.name)).getD "", input, variants.length, columns.length)]

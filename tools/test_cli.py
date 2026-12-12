@@ -1367,6 +1367,22 @@ class CommandLineTests(unittest.TestCase):
                  "zapocetZahranicniDane je urcen pro bezny rezim")):
             self.assert_error(self.calculate({"varianty": [variant]}), 1, message)
 
+    def test_foreign_income_coverage(self):
+        def credit(state, income):
+            return {"stat": state, "prijem": income, "dan": 1000, "sazbaSmlouvy": 15}
+        one = [credit("A", 600000)]
+        both = [credit("A", 60000), credit("B", 40000)]
+        for variant in ({"zamestnani": 600000, "zapocetZahranicniDane": one},
+                        {"kapital": {"ostatni": 99999}, "zapocetZahranicniDane": both},
+                        {"ostatni": {"cpPrijmy": 100000}, "zapocetZahranicniDane": both},
+                        {"osvc": {"zivnost": 1000000}, "spoluprace": {"podilProcent": 50, "mesicu": 12},
+                         "zapocetZahranicniDane": one}):
+            self.assert_error(self.calculate({"varianty": [variant]}), 1, "prijmy v obecnem zakladu presahuji")
+        # Ztrata z podnikani snizi zaklad, ale nesnizi prijem z kapitalu.
+        result = self.table({"osvc": {"zivnost": 10000, "vydaje": "skutecne", "skutecneVydaje": 50000},
+                             "kapital": {"ostatni": 100000}, "zapocetZahranicniDane": both})
+        self.assertEqual(result["zapocet § 38f: obecny zaklad"], ["2 000"])
+
     def test_obzp(self):
         def variant(state, employee=None):
             return {"najem": {"prijmy": 300000}, "obzp": {"trvalyPobyt": True,

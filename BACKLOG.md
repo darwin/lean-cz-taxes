@@ -8,7 +8,6 @@ V oddílu **Připraveno** jsou úkoly seřazené od nejvyšší priority. U kaž
 1. [Lhůty obou přehledů OSVČ bez povinnosti podat přiznání](backlog/backlog_prehledy_bez_priznani.md)
 1. [Úrok z podnikatelského účtu při výběru paušálního pásma](backlog/backlog_pasma_urok_predchoziho_roku.md)
 1. [Doporučení režimu při chybějícím pojistném OSVČ](backlog/backlog_srovnani_rezimu_bez_pojistneho.md)
-1. [Zápočet zahraniční daně bez odpovídajícího příjmu v obecném základu](backlog/backlog_zapocet_bez_prijmu.md)
 1. [Vypořádání jiného oznámeného pásma v platebním kalendáři](backlog/backlog_doplatek_pri_jinem_pasmu.md)
 1. [Červnová záloha na daň při šestiměsíční lhůtě přiznání](backlog/backlog_zacatek_zalohoveho_obdobi.md)
 1. [Den podání přehledu při nesplnění podmínek paušální daně](backlog/backlog_drivejsi_prehled_po_pausalu.md)
