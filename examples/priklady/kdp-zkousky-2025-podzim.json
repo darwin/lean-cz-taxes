@@ -14,7 +14,20 @@
     "slevy": {"nazev": "Tabulka č. 6: slevy na dani", "model": "narok na slevy § 35ba"},
     "samostatny": {"nazev": "Tabulka č. 5: samostatný základ daně podle § 16a", "model": "samostatny zaklad § 16a"},
     "zapocitatelna": {"nazev": "Tabulka č. 5: započitatelná daň", "model": "zapocet § 38f: samostatny zaklad"},
-    "danSamostatny": {"nazev": "Tabulka č. 6: daň ze samostatného základu daně", "model": {"plus": ["dan ze samostatneho zakladu § 16a"], "minus": ["zapocet § 38f: samostatny zaklad"]}}
+    "danSamostatny": {"nazev": "Tabulka č. 6: daň ze samostatného základu daně", "model": {"plus": ["dan ze samostatneho zakladu § 16a"], "minus": ["zapocet § 38f: samostatny zaklad"]}},
+    "podilyOsvobozeno": {"nazev": "Podíl Bach – osvobozená část", "model": "podily: osvobozeno"},
+    "podilyDlouhe": {"nazev": "Podíl Bach – zdanitelná část po časovém testu", "model": "podily: po testu prijmy"},
+    "podilyVydajeDlouhe": {"nazev": "Podíl Bach – výdaje po časovém testu", "model": "podily: po testu vydaje"},
+    "CPOsvobozeno": {"nazev": "Akcie Beethoven a Mozart – osvobozená část", "model": "CP: osvobozeno"},
+    "CPDlouhe": {"nazev": "Akcie Beethoven a Mozart – zdanitelná část po časovém testu", "model": "CP: po testu prijmy"},
+    "CPVydajeDlouhe": {"nazev": "Akcie Beethoven a Mozart – výdaje po časovém testu", "model": "CP: po testu vydaje"},
+    "CPOstatni": {"nazev": "Akcie Beethoven a Mozart – ostatní příjmy", "model": "CP: ostatni prijmy"},
+    "CPVydajeOstatni": {"nazev": "Akcie Beethoven a Mozart – uznané výdaje ostatních převodů", "model": "CP: ostatni vydaje"},
+    "kryptoOsvobozeno": {"nazev": "Bitcoin – osvobozená část", "model": "krypto: osvobozeno"},
+    "kryptoDlouhe": {"nazev": "Bitcoin – zdanitelná část po časovém testu", "model": "krypto: po testu prijmy"},
+    "kryptoVydajeDlouhe": {"nazev": "Bitcoin – výdaje po časovém testu", "model": "krypto: po testu vydaje"},
+    "kryptoOstatni": {"nazev": "Krátkodobý převod kryptoměny – ostatní příjmy", "model": "krypto: ostatni prijmy"},
+    "kryptoVydajeOstatni": {"nazev": "Krátkodobý převod kryptoměny – uznané výdaje ostatních převodů", "model": "krypto: ostatni vydaje"}
   },
   "priklady": [
     {
@@ -63,6 +76,33 @@
       "varianta": {"samostatnyZaklad": {"zahranicniDividendy": 100000}, "zapocetZahranicniDane": [{"stat": "Z", "zaklad": "samostatny", "prijem": 100000, "dan": 15000, "sazbaSmlouvy": 15}]},
       "zadano": {"samostatny": 100000},
       "hodnoty": {"samostatny": 100000, "zapocitatelna": 15000, "danSamostatny": 0}
+    },
+    {
+      "nazev": "Společný strop a omezení ztráty z akcií",
+      "popis": "Tabulky č. 7 a 8. Podíl Bach převedený v prosinci 2024 byl zaplacen v březnu 2025. Tržní hodnota ke dni převodu činila 45 mil. Kč. U akcií Beethoven je výhodnější pořizovací cena. Z výdajů 25 mil. Kč na akcie Mozart zbývá po omezení ztráty 23 mil. Kč. U nabytí bez přesného dne používáme začátek uvedeného měsíce nebo roku. Dva další krátkodobé převody kryptoměn ověřujeme zvlášť.",
+      "obdobi": 2025,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2025,
+      "varianta": {"ostatni": {"podily": [{"nabyti": "2009-01-01", "prevod": "2024-12-06", "cena": 60000000, "nabyvaciCena": 1000000, "trzniHodnotaPriPrevodu": 45000000}], "akcie": [{"nabyti": "2024-04-01", "prevod": "2025-11-22", "trzba": 20000000, "porizovaciCena": 25000000}, {"nabyti": "2018-02-01", "prevod": "2025-03-12", "trzba": 30000000, "porizovaciCena": 25000000}], "kryptoPrevody": [{"prevod": "2025-05-20", "prijmy": 10000000, "naklady": 5000000, "casovyTest": true}]}},
+      "hodnoty": {"podilyOsvobozeno": 24000000, "podilyDlouhe": 36000000, "podilyVydajeDlouhe": 27000000, "CPOsvobozeno": 12000000, "CPDlouhe": 18000000, "CPVydajeDlouhe": 15000000, "CPOstatni": 20000000, "CPVydajeOstatni": 23000000, "kryptoOsvobozeno": 4000000, "kryptoDlouhe": 6000000, "kryptoVydajeDlouhe": 3000000}
+    },
+    {
+      "nazev": "Ethereum ve stejném roce jako Bitcoin",
+      "popis": "Tabulka č. 8. Z ostatních převodů ponecháváme Bitcoin pro hodnotový test, druhou krátkodobou kryptoměnu vynecháváme, aby šlo číst výsledek samostatně.",
+      "obdobi": 2025,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2025,
+      "varianta": {"ostatni": {"kryptoPrevody": [{"prevod": "2025-05-20", "prijmy": 10000000, "naklady": 5000000, "casovyTest": true}, {"prevod": "2025-01-20", "prijmy": 75000, "naklady": 50000, "casovyTest": false}]}},
+      "hodnoty": {"kryptoOstatni": 75000, "kryptoVydajeOstatni": 50000}
+    },
+    {
+      "nazev": "Solana ve stejném roce jako Bitcoin",
+      "popis": "Tabulka č. 8. Z ostatních převodů ponecháváme Bitcoin pro hodnotový test, druhou krátkodobou kryptoměnu vynecháváme, aby šlo číst výsledek samostatně.",
+      "obdobi": 2025,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2025,
+      "varianta": {"ostatni": {"kryptoPrevody": [{"prevod": "2025-05-20", "prijmy": 10000000, "naklady": 5000000, "casovyTest": true}, {"prevod": "2025-10-01", "prijmy": 75000, "naklady": 25000, "casovyTest": false}]}},
+      "hodnoty": {"kryptoOstatni": 75000, "kryptoVydajeOstatni": 25000}
     }
   ],
   "mimoModel": [
@@ -75,16 +115,16 @@
       "duvod": "Model počítá jen prostý zápočet. Sazbu celkového daňového zatížení 16,3 %, daň 163 000 Kč ze základu po vynětí ani zápočet 100 000 Kč proti ní nepočítá."
     },
     {
-      "nazev": "Tabulky č. 7 a 8: strop 40 mil. Kč u prodeje kryptoaktiv, akcií a podílu",
-      "duvod": "Podíl ve společnosti s ručením omezeným za 60 000 000 Kč model do stropu nezahrnuje, poměr 60 % ke zdanění proto nevyjde. Bez podílu by kryptoaktiva za 10 000 000 Kč a akcie za 30 000 000 Kč strop právě vyčerpaly a byly osvobozeny celé. Klíč navíc uvádí příjmy a výdaje po transakcích bez dílčího základu, omezuje ztrátu z jedněch akcií ziskem z jiných a u derivátů uvádí výdaje vyšší než příjmy."
-    },
-    {
       "nazev": "Tabulky č. 7 a 8: starobní důchody z České republiky a Německa",
       "duvod": "Osvobození pravidelně vyplácených důchodů do 36násobku minimální mzdy model nepočítá."
     },
     {
       "nazev": "Tabulka č. 9: úroky z úvěrů na bydlení dcery a syna",
       "duvod": "Klíč rozhoduje, který úvěr financuje bytovou potřebu podle § 15 odst. 3. Tuto podmínku model přebírá ze vstupu a uznanou částku 100 000 Kč jen omezuje ročním limitem."
+    },
+    {
+      "nazev": "Tabulka č. 8, deriváty",
+      "duvod": "Deriváty model nepřijímá. Klíč uvádí výdaje převyšující příjem."
     }
   ]
 }

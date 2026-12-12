@@ -110,6 +110,9 @@ structure Transfers where
   /-- Zdanitelne prevody tehoz druhu bez naroku na hodnotove osvobozeni. -/
   excludedProceeds : Rat := 0
   excludedCost : Rat := 0
+  /-- Z toho pripada na dlouhodobe prevody po pomernem kraceni podle § 4 odst. 3. -/
+  heldTaxable : Rat := 0
+  heldExpense : Rat := 0
   deriving Repr
 
 /-- Oddelene castky po hodnotovem a casovem testu, pred uplatnenim rocniho stropu § 4 odst. 3. -/
@@ -133,6 +136,7 @@ def PropertyIncome.gain (x : PropertyIncome) : Rat := max (x.proceeds - x.cost) 
 structure Other where
   securities : Transfers := {}
   crypto : Transfers := {}
+  interests : Transfers := {}
   /-- § 10 odst. 1 pism. a): prilezitostne cinnosti a prilezitostny najem movitych veci. -/
   -- MODEL: [occasional.agriculture] bez zvlastniho vypoctu prijmu vcelare a vydaju zemedelske vyroby.
   occasional : Int := 0
@@ -324,7 +328,7 @@ osvobozene dobou drzby.
 def partial10 (t : Taxpayer) : Rat :=
   t.other.securities.gain securitiesExemptLimit + t.other.crypto.gain cryptoExemptLimit +
   (exemptUpTo otherIncomeExemptLimit t.other.occasional t.other.occasionalCost + taxableGifts t.other.gifts) +
-  t.other.property.gain
+  t.other.property.gain + t.other.interests.gain 0
 
 /-- § 5 odst. 2 a 3: zaklad dane je soucet dilcich zakladu; ztrata z § 7 a § 9
 snizuje jen uhrn dilcich zakladu § 7 az § 10, nikoli § 6.
@@ -442,7 +446,7 @@ def otherTaxableIncome (t : Taxpayer) : Rat :=
   t.capital.income + t.rent.income + proceeds t.other.securities securitiesExemptLimit +
     proceeds t.other.crypto cryptoExemptLimit +
     ((if t.other.occasional ≤ otherIncomeExemptLimit then 0 else t.other.occasional) + taxableGifts t.other.gifts) +
-    t.other.property.proceeds
+    t.other.property.proceeds + proceeds t.other.interests 0
 
 /-- § 38b: celkove zdanitelne prijmy pred odectenim vydaju. -/
 def taxableIncome (t : Taxpayer) : Rat := partial6 t + t.selfEmployed.income + otherTaxableIncome t

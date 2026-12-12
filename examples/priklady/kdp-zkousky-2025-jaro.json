@@ -16,7 +16,12 @@
     "socialniZamestnavatele": {"nazev": "Tabulka č. 12: pojistné zaměstnavatele, představenstvo", "model": "mzdy: socialni zamestnavatele"},
     "zakladZdravotni": {"nazev": "Tabulka č. 11: vyměřovací základ, představenstvo", "model": "mzda 1: zdravotni zaklad"},
     "zdravotniZamestnance": {"nazev": "Tabulka č. 11: pojistné zaměstnance, představenstvo", "model": "mzda 1: zdravotni zamestnance"},
-    "zdravotniZamestnavatele": {"nazev": "Tabulka č. 11: pojistné zaměstnavatele, představenstvo", "model": "mzdy: zdravotni zamestnavatele"}
+    "zdravotniZamestnavatele": {"nazev": "Tabulka č. 11: pojistné zaměstnavatele, představenstvo", "model": "mzdy: zdravotni zamestnavatele"},
+    "podilyOsvobozeno": {"nazev": "Podíl ve společnosti – osvobozená část", "model": "podily: osvobozeno"},
+    "podilyDlouhe": {"nazev": "Podíl ve společnosti – zdanitelná část po časovém testu", "model": "podily: po testu prijmy"},
+    "podilyVydajeDlouhe": {"nazev": "Podíl ve společnosti – výdaje po časovém testu", "model": "podily: po testu vydaje"},
+    "CPOstatni": {"nazev": "Americké akcie – ostatní příjmy", "model": "CP: ostatni prijmy"},
+    "CPVydajeOstatni": {"nazev": "Americké akcie – uznané výdaje ostatních převodů", "model": "CP: ostatni vydaje"}
   },
   "priklady": [
     {
@@ -55,6 +60,15 @@
       "varianta": {"mzdyPoMesicich": [{"mesic": 1, "hrubaMzda": 15000, "doplatekZdravotniho": "zamestnanec"}]},
       "zadano": {"zakladSocialni": 15000},
       "hodnoty": {"zakladSocialni": 15000, "socialniZamestnance": 1065, "socialniZamestnavatele": 3720, "zakladZdravotni": 20800, "zdravotniZamestnance": 1458, "zdravotniZamestnavatele": 1350}
+    },
+    {
+      "nazev": "Druhá splátka za podíl a prodej akcií",
+      "popis": "Tabulky č. 1 a 8. V roce 2024 bylo zaplaceno 62 mil. Kč, v únoru 2025 zbývajících 58 mil. Kč. Z ocenění ke dni převodu 100 mil. Kč připadá na zdanitelný příjem 18/120. Zadání uvádí jen rok nabytí podílu, začátek roku nákupu a konec roku prodeje akcií. Zvolené dny výsledek testů neovlivní.",
+      "obdobi": 2025,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2025,
+      "varianta": {"ostatni": {"podily": [{"nabyti": "1993-01-01", "prevod": "2024-09-09", "cena": 120000000, "prijato": 58000000, "nabyvaciCena": 100000, "trzniHodnotaPriPrevodu": 100000000}], "akcie": [{"nabyti": "2024-01-01", "prevod": "2025-12-31", "trzba": 4000000, "porizovaciCena": 2500000}]}},
+      "hodnoty": {"podilyOsvobozeno": 40000000, "podilyDlouhe": 18000000, "podilyVydajeDlouhe": 15000000, "CPOstatni": 4000000, "CPVydajeOstatni": 2500000}
     }
   ],
   "mimoModel": [
@@ -63,12 +77,8 @@
       "duvod": "Model příjmy netřídí. Prodej zděděného pozemku, dar chaty, příjmy z chovu včel, odměnu člena volební komise, zděděný autorský honorář, cestovní náhrady a autorský honorář zdaněný srážkou do vstupu nepřijímá."
     },
     {
-      "nazev": "Tabulky č. 4, 5 a 8: příjmy a výdaje podle jednotlivých transakcí",
-      "duvod": "Klíč uvádí příjmy a výdaje transakcí bez dílčích základů daně, základu daně a daně. Tabulka modelu uvádí jen dílčí základy, příjmy 900 000 Kč po přechodu na skutečné výdaje, postoupenou pohledávku 500 000 Kč, příjem znalce 50 320 Kč a prodej akcií za 4 000 000 Kč s výdaji 2 500 000 Kč proto nelze porovnat po řádcích."
-    },
-    {
-      "nazev": "Tabulky č. 1 a 8: prodej podílu ve společnosti s ručením omezeným za 120 000 000 Kč",
-      "duvod": "Podíl v obchodní korporaci nepředstavovaný cenným papírem model do stropu 40 mil. Kč nezahrnuje. Osvobozenou část 40 000 000 Kč, zdanitelný příjem 18 000 000 Kč ani výdaje 15 000 000 Kč nepočítá."
+      "nazev": "Tabulky č. 4 a 5, příjmy a výdaje podle jednotlivých transakcí",
+      "duvod": "Klíč uvádí příjmy a výdaje transakcí bez dílčích základů daně, základu daně a daně. Tabulka modelu uvádí jen dílčí základy, příjmy 900 000 Kč po přechodu na skutečné výdaje, postoupenou pohledávku 500 000 Kč, příjem znalce 50 320 Kč proto nelze porovnat po řádcích."
     },
     {
       "nazev": "Tabulky č. 11 a 12: pojistné z dohod o provedení práce a z odměny člena dozorčí komise",

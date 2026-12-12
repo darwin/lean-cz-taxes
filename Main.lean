@@ -154,6 +154,31 @@ def parseShareSales (p : Params) (o : InputObj) (data : Json) : Except String Ho
     return sale
   return shareSalesGroup p sales
 
+def parseInterests (p : Params) (o : InputObj) : Except String HoldingGroup := do
+  let .arr entries := o.field "podily" (.arr #[]) | throw s!"{o.path}.podily musi byt seznam"
+  let sales ← entries.toList.zipIdx.mapM fun (value, i) => do
+    let a ← inputObj s!"{o.path}.podily[{i}]" value
+      ["nabyti", "prevod", "cena", "prijato", "nabyvaciCena", "trzniHodnota2024", "trzniHodnotaPriPrevodu"]
+    let acquired ← requiredDate a "nabyti"
+    let transferred ← requiredDate a "prevod"
+    if transferred.toEpochDay.val < acquired.toEpochDay.val || transferred.year.toInt > (p.year : Int) then
+      throw s!"{a.path}: neplatne obdobi prevodu"
+    for key in ["cena", "nabyvaciCena"] do
+      if (a.fields.get? key).isNone then throw s!"{a.path}.{key} je povinne"
+    let price ← centAmount a "cena"
+    let received ← if (a.fields.get? "prijato").isSome then centAmount a "prijato" else pure price
+    if received ≤ 0 || price < received then throw s!"{a.path}.prijato musi byt kladne a nejvyse cena"
+    let sale : InterestSale := { acquired, transferred, price, received, purchase := ← centAmount a "nabyvaciCena" }
+    if !sale.longHeld && received != price then throw s!"{a.path}: splatky vyzaduji dlouhodoby podil"
+    let early := transferred.toEpochDay.val < (Std.Time.PlainDate.ofYearMonthDayClip 2024 12 31).toEpochDay.val
+    let key := if early then "trzniHodnotaPriPrevodu" else "trzniHodnota2024"
+    for k in ["trzniHodnota2024", "trzniHodnotaPriPrevodu"] do
+      if (a.fields.get? k).isSome && (k != key || p.period != .tax2025 || !sale.longHeld) then
+        throw s!"{a.path}.{k}: oceneni neodpovida datu prevodu, dobe drzby nebo roku prijmu"
+    if (a.fields.get? key).isSome then return { sale with valuation := some (← centAmount a key) }
+    return sale
+  return interestSalesGroup p sales
+
 def parseHeldCrypto (p : Params) (o : InputObj) (short : Transfers) : Except String HoldingGroup := do
   let data := o.field "kryptoCasovyTest" (.arr #[])
   let .arr entries := data | throw s!"{o.path}.kryptoCasovyTest musi byt seznam"
@@ -318,10 +343,11 @@ def parseTaxpayer (p : Params) (j : InputObj) : Except String Taxpayer := do
   let rj ← j.object "najem" ["prijmy", "vydaje", "skutecneVydaje"]
   let x ← j.object "ostatni" ["cpPrijmy", "cpNaklady", "cpUhrn", "kryptoPrijmy", "kryptoNaklady", "kryptoUhrn",
     "cpBezTestu", "cpNakladyBezTestu", "kryptoBezTestu", "kryptoNakladyBezTestu",
-    "prilezitostne", "prilezitostneNaklady", "prijateDary", "akcie", "nemovitosti", "cpNakladyCasovyTest", "kryptoCasovyTest", "kryptoPrevody"]
+    "prilezitostne", "prilezitostneNaklady", "prijateDary", "akcie", "podily", "nemovitosti", "cpNakladyCasovyTest", "kryptoCasovyTest", "kryptoPrevody"]
   let d ← j.object "odpocty" ["dary", "uroky", "urokyMesicu", "urokyStare", "urokyStareMesicu",
     "urokyDomacnostMesicu", "urokyPodilPoLimitu", "sporeni"]
-  let (securities, crypto) := holdingTransfers p (← parseTransfers p x "cp") (← parseTransfers p x "krypto")
+  let (securities, crypto, interests) := holdingTransfers p (← parseTransfers p x "cp")
+    (← parseTransfers p x "krypto") (← parseInterests p x)
   let interest ← parseInterest d
   let (mode, actualExpenses) ← expenses o
   let transition ← if (o.fields.get? "prechod").isNone then pure none else do
@@ -344,7 +370,7 @@ def parseTaxpayer (p : Params) (j : InputObj) : Except String Taxpayer := do
       mode, actualExpenses, transition }
     rent := { income := (← num rj "prijmy"), mode := rentMode, actualExpenses := rentExpenses }
     other := {
-      securities, crypto
+      securities, crypto, interests
       occasional := (← num x "prilezitostne")
       occasionalCost := (← num x "prilezitostneNaklady"), gifts := ← parseGifts x
       property := propertySales (← parsePropertySales p j) }
@@ -971,6 +997,14 @@ def transitionLabels : List String := ["uprava zakladu § 23/8"]
 def propertyLabels (count : Nat) : List String :=
   ["nemovitosti: prijem z prodeje", "nemovitosti: osvobozeny prijem", "nemovitosti: zaklad § 10"]
     ++ (List.range count).map (fun i => s!"nemovitost {i + 1}: osvobozeno od")
+def transferKinds : List (String × (Other → Transfers) × Int) :=
+  [("CP", Other.securities, securitiesExemptLimit), ("krypto", Other.crypto, cryptoExemptLimit),
+   ("podily", Other.interests, 0)]
+
+def transferLabels (kind : String) : List String :=
+  ["osvobozeno", "po testu prijmy", "po testu vydaje", "ostatni prijmy", "ostatni vydaje"].map
+    fun field => s!"{kind}: {field}"
+
 def creditLabels : List String :=
   ["zapocet § 38f: obecny zaklad", "zapocet § 38f: samostatny zaklad", "zapocet § 38f: nezapocteno"]
 def lossLabels (year : Nat) : List String := [s!"ztrata {year}: uplatneno", s!"ztrata {year}: pro dalsi rok"]
@@ -1002,7 +1036,7 @@ def paidCashLabels : List String := ["penezni tok pri radne uhrade stejneho pasm
 Slouzi prehledu, ktere radky porovnava aspon jeden vnejsi pripad. -/
 def allRowLabels (p : Params) : List String :=
   rows.map Prod.fst ++ balanceLabels ++ spouseLabels ++ separateLabels ++ advanceLabels ++ transitionLabels ++ propertyLabels 1
-    ++ creditLabels ++ lossLabels p.year ++ wageLabels 1 ++ agreementLabels 1 1 ++ agreementTaxLabels ++ wageTotalLabels
+    ++ transferKinds.flatMap (transferLabels ·.1) ++ creditLabels ++ lossLabels p.year ++ wageLabels 1 ++ agreementLabels 1 1 ++ agreementTaxLabels ++ wageTotalLabels
     ++ healthMonthsLabel :: healthRows.map Prod.fst ++ scheduleLabels "zdravotni" ++ (pensionRows true).map Prod.fst
     ++ discountLabels ++ startLabels ++ choiceLabels ++ scheduleLabels "duchodove" ++ obzpLabels
     ++ (flatRows p).map Prod.fst ++ balanceRows.map Prod.fst ++ flowLabels ++ netLabels ++ paidCashLabels
@@ -1024,6 +1058,9 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
   let showAdvances := vs.any fun r =>
     r.advances.any (!·.2.isEmpty) || r.variant.changes.any (·.rule.id == advanceRule.id)
   let showTransition := vs.any (·.variant.taxpayer.selfEmployed.transition.isSome)
+  let transfers := transferKinds.filter fun (_, field, _) => vs.any fun a =>
+    let s := field a.variant.taxpayer.other
+    s.annualTotal.getD s.proceeds > 0 || s.excludedProceeds > 0
   let showCredit := vs.any (·.credit.isSome)
   let propertyCount := (vs.map (·.variant.properties.length)).foldl max 0
   let showFlow := vs.any (·.variant.flow.isSome)
@@ -1048,7 +1085,8 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
   let labels := ["Varianta"] ++ rows.map Prod.fst ++ balanceLabels ++ shown showSpouse spouseLabels
     ++ shown showSeparate separateLabels
     ++ shown showAdvances advanceLabels ++ shown showTransition transitionLabels
-    ++ shown (propertyCount > 0) (propertyLabels propertyCount) ++ shown showCredit creditLabels
+    ++ shown (propertyCount > 0) (propertyLabels propertyCount)
+    ++ transfers.flatMap (transferLabels ·.1) ++ shown showCredit creditLabels
     ++ lossRows ++ wageRows ++ agreementRows ++ shown (!groups.isEmpty) agreementTaxLabels ++ shown (!months.isEmpty) wageTotalLabels
     ++ shown showHealth (healthMonthsLabel :: healthRows.map Prod.fst)
     ++ shown showHealthSchedule (scheduleLabels "zdravotni")
@@ -1162,6 +1200,7 @@ def tableColumns (p : Params) (vs : List Assessment) : List String × List (List
           | some sale => toString sale.firstExemptDay
           | none => "-"
         else [])
+      ++ transfers.flatMap (fun (_, field, limit) => ((field v.taxpayer.other).breakdown limit).map fmtAmount)
       ++ (if showCredit then match r.credit with
         | some (general, separate, unclaimed) => [fmtAmount general, fmtAmount separate, fmtAmount unclaimed]
         | none => ["-", "-", "-"] else []) ++ lossCells ++ wageCells ++ agreementCells
@@ -1297,7 +1336,8 @@ def Assessment.groups (r : Assessment) (p : Params) : List String := Id.run do
     ("capital", has v.input "kapital"), ("securities", sec), ("crypto", crypto),
     ("aggregate", (sec && !has other "akcie") || (crypto && !has other "kryptoPrevody")),
     ("shares", has other "akcie"), ("dated-crypto", has other "kryptoPrevody"),
-    ("cap2025", p.period == .tax2025 && (sec || crypto)), ("occasional", has other "prilezitostne"),
+    ("interests", has other "podily"),
+    ("cap2025", p.period == .tax2025 && (sec || crypto || has other "podily")), ("occasional", has other "prilezitostne"),
     ("gifts", has other "prijateDary"), ("gift", ordinary && t.deductions.gifts > 0),
     ("retirement", ordinary && t.deductions.retirement > 0), ("mortgage", ordinary && mort),
     ("mortgage-mixed", ordinary && t.deductions.legacyInterest > 0 && t.deductions.mortgageInterest > 0),

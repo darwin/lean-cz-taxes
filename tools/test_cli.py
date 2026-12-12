@@ -2075,6 +2075,19 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(rows["vyporadani: doplatek/preplatek zdravotni"], ["-", "-", "36 258", "39 664", "-"])
         self.assertEqual(rows["penezni tok po DPFO a pojistnem"][1:4], ["109 940"] * 3)
 
+    def test_interest_cap(self):
+        def sale(**kw):
+            item = {"nabyti": "2020-06-01", "prevod": "2025-06-02", "cena": 50000000, "nabyvaciCena": 10000000}
+            return {"ostatni": {"podily": [dict(item, **kw)]}}
+        rows = self.table(sale(prevod="2025-06-01"), sale(), sale(trzniHodnota2024=30000000),
+                          sale(cena=40000000), sale(cena=5000, nabyvaciCena=1000, prevod="2025-06-01"), year=2025)
+        self.assertEqual(rows["dilci zaklad § 10"], ["40 000 000", "8 000 000", "4 000 000", "0", "4 000"])
+        self.assertEqual(self.table(sale(), year=2026)["podily: osvobozeno"], ["50 000 000"])
+        for bad in (sale(cena=0), sale(prijato=50000001), sale(prevod="2026-01-01"),
+                    sale(trzniHodnotaPriPrevodu=1), sale(prevod="2025-06-01", trzniHodnota2024=1),
+                    sale(prevod="2025-06-01", prijato=1000)):
+            self.assert_error(self.calculate({"rok": 2025, "varianty": [bad]}), 1, "podily")
+
     def test_crypto_annual_cap(self):
         def scenario(*pairs):
             return {"ostatni": {"kryptoCasovyTest": [{"prijmy": p, "naklady": c} for p, c in pairs]}}
