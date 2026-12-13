@@ -43,6 +43,7 @@ def version():
     for folder in ("CzLaw", "CzFixes"):
         paths.extend((ROOT / folder).rglob("*.lean"))
     paths.extend(p for p in (ROOT / "tools").glob("*.py") if not p.name.startswith("test_"))
+    paths.extend(ROOT / "tools" / name for name in ("report.css", "report.js"))
     files = {p.relative_to(ROOT).as_posix(): file_digest(p) for p in paths}
 
     def git(*args):

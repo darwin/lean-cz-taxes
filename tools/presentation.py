@@ -1,0 +1,179 @@
+"""Spolecna prezentace vypoctu. Strojove nazvy zustavaji soucasti dokladu."""
+
+from decimal import Decimal
+import re
+import unicodedata
+
+import review
+from model_cli import cell_value, exact_value, money_json
+
+LABELS = {"danPoBonusu": "daň po bonusu", "danDppMimoPriznani": "daň DPP mimo přiznání",
+          "danMzdyMimoPriznani": "daň ze mzdy mimo přiznání", "zdravotni": "zdravotní pojistné", "duchodove": "důchodové pojistné",
+          "obzp": "pojistné OBZP", "socialniZamestnance": "sociální pojistné zaměstnance",
+          "zdravotniZamestnance": "zdravotní pojistné zaměstnance", "odvody": "odvody", "tokPoOdvodech": "čistý tok"}
+
+HEADERS = {"danPoBonusu": "Daň", "danDppMimoPriznani": "Daň DPP mimo přiznání",
+           "danMzdyMimoPriznani": "Daň ze mzdy mimo přiznání",
+           "zdravotni": "Zdravotní", "duchodove": "Důchodové", "obzp": "OBZP",
+           "socialniZamestnance": "Soc. zam.", "zdravotniZamestnance": "Zdrav. zam.",
+           "odvody": "Odvody", "tokPoOdvodech": "Čistý tok", "danCelkem": "Daň celkem",
+           "doplatekDane": "Doplatek DPFO"}
+
+
+def display(value):
+    """Cisla zobrazi stejne jako v zapisu scenare, vcetne presnych haleru."""
+    if value is None:
+        return "—"
+    if type(value) in (int, Decimal):
+        return format(value, ",f" if isinstance(value, Decimal) else ",d").replace(",", " ").replace(".", ",")
+    return money_json(value)
+
+
+def signed(value):
+    if value is None:
+        return "—"
+    return ("+" if value > 0 else "") + display(value).replace("-", "−")
+
+
+def correction_value(value):
+    """Desetinne zobrazeni bez zaokrouhleni. Delka zapisu koeficientu muze vyzadovat zlomek."""
+    if not isinstance(value, dict):
+        return display(value)
+    numerator, denominator = value["citatel"], value["jmenovatel"]
+    for places in (2, 4, 6):
+        scale = 10 ** places
+        scaled, remainder = divmod(abs(numerator) * scale, denominator)
+        if not remainder:
+            whole, fraction = divmod(scaled, scale)
+            sign = "−" if numerator < 0 else ""
+            return f"{sign}{display(whole)},{fraction:0{places}d}"
+    return exact_value(value)
+
+
+def purpose_label(control):
+    text = review.PURPOSES[control["ucel"]][1]
+    return text[0].upper() + text[1:]
+
+
+# Poradi je soucasti prezentace. Vzory s # zastupuji rok, mesic, platce nebo poradi.
+GROUPS = {
+    "Daň z příjmů": [
+        *(f"dílčí základ § {i}" for i in range(6, 11)),
+        "úprava základu § 23/8", "nevyužitá letošní ztráta", "ztráta #: uplatněno", "ztráta #: pro další rok",
+        "základ daně § 5", "nezdanitelné části § 15", "základ zaokr. § 16/2", "daň § 16",
+        "samostatný základ § 16a", "daň ze samostatného základu § 16a", "zápočet § 38f: obecný základ",
+        "zápočet § 38f: samostatný základ", "zápočet § 38f: nezapočteno", "sleva na manžela § 35bb",
+        "nárok na slevy § 35ba", "uplatněné slevy § 35ba", "daň po slevách § 35ba",
+        "nárok na zvýhodnění § 35c", "uplatněná sleva na dítě", "roční nárok na bonus",
+        "daň poplatníka § 16ab", "předepsaná daň § 38b", "roční daň minus nárok na bonus", "podat přiznání § 38g"],
+    "Ostatní příjmy": [
+        "nemovitosti: příjem z prodeje", "nemovitosti: osvobozený příjem", "nemovitosti: základ § 10",
+        "nemovitost #: osvobozeno od",
+        *(f"{kind}: {name}" for kind in ("CP", "krypto", "podíly") for name in
+          ("osvobozeno", "po testu příjmy", "po testu výdaje", "ostatní příjmy", "ostatní výdaje"))],
+    "Mzdy a dohody": [
+        "mzda #: záloha před slevami", "mzda #: záloha po slevách", "mzda #: bonus na dítě",
+        "mzda #: sociální zaměstnance", "mzda #: zdravotní základ", "mzda #: doplatek zdravotního",
+        "mzda #: zdravotní zaměstnance", "mzda #: čistá mzda", "mzda #: náklad zaměstnavatele",
+        "mzda #: druh daně", "mzda #: srážka", "DPP #/#: účast", "DPP #/#: druh daně", "DPP #/#: srážka",
+        "DPP #/#: záloha", "DPP #/#: bonus", "mzdy: úhrn záloh", "mzdy: úhrn bonusů",
+        "mzdy: sociální zaměstnance", "mzdy: zdravotní zaměstnance", "mzdy: úhrn čistých mezd",
+        "mzdy: sociální zaměstnavatele", "mzdy: zdravotní zaměstnavatele", "mzdy: pojistné zaměstnavatele",
+        "mzdy: náklad zaměstnavatele", "mzdy: daň mimo roční DPFO", "DPP: daň mimo roční DPFO",
+        "mzdy a DPP: úhrn srážek"],
+    "Paušální režim": [
+        "paušální: rozhodné příjmy § 2a/5", "paušální: přípustná pásma § 2a/5", "paušální: zvolené pásmo § 2a/1",
+        "paušální: oznámené pásmo § 38ldb", "paušální: měsíců v režimu § 7a/6", "paušální: měsíční záloha § 38lk",
+        "paušální: přirážka za rok § 2b a § 16ab/4", "paušální: úhrn záloh § 38lk",
+        "paušální: daň rovna paušální § 7a/1", "paušální: posuzovaná pásma § 7a", "paušální: důvody § 7a",
+        "paušální: pásmo paušální daně § 7a/6", "paušální: paušální daň § 7a/6",
+        "paušální: důchodové pojistné § 5b/3", "paušální: zdravotní pojistné § 3a/5",
+        "paušální: daň a pojistné za rok", "paušální: rozdíl ročního modelu proti zálohám",
+        "paušální: saldo při řádné úhradě stejného pásma"],
+    "Zdravotní pojistné": [
+        "zdravotní: měsíců s minimem § 3a", "zdravotní: 50 % základu § 7", "zdravotní: minimální základ § 3a",
+        "zdravotní: vyměřovací základ § 3a", "zdravotní: pojistné OSVČ § 2", "zdravotní: záloha #",
+        "zdravotní: součet povinných záloh", "zdravotní: doplatek/přeplatek", "OBZP: měsíc #", "OBZP: rok"],
+    "Důchodové pojistné": [
+        "důchodové: druh činnosti § 9", "důchodové: měsíců činnosti § 5b", "důchodové: měsíců pro účast § 10",
+        "důchodové: měsíců výkonu § 9", "důchodové: příjem vedlejší pro účast § 10",
+        "důchodové: daňový základ hlavní § 5b", "důchodové: daňový základ vedlejší § 5b",
+        "důchodové: rozhodná částka § 10", "důchodové: účast na pojištění § 10", "důchodové: přihláška k účasti § 10/4",
+        "důchodové: 55 % základu § 7", "důchodové: minimální základ § 5b", "důchodové: určený základ § 5b/1",
+        "důchodové: vyměřovací základ § 5b", "důchodové: před slevou", "důchodové: poměrný základ § 14bb",
+        "důchodové: sleva § 14bb", "důchodové: pojistné OSVČ § 7/1", "důchodové: navíc proti povinnému",
+        "důchodové: zproštění záloh za zahájení § 14/9", "důchodové: záloha #", "důchodové: součet povinných záloh",
+        "důchodové: doplatek/přeplatek"],
+    "Vypořádání a zálohy": [
+        "z paušálních záloh: daň (ř. 86)", "z paušálních záloh: důchodové", "z paušálních záloh: zdravotní",
+        "vypořádání: doplatek/přeplatek DPFO", "vypořádání: doplatek/přeplatek důchodové",
+        "vypořádání: doplatek/přeplatek zdravotní", "doplatek/přeplatek DPFO (ř. 91)",
+        "zálohy § 38a: poslední známá povinnost", "zálohy § 38a: počet v dalším období", "zálohy § 38a: výše jedné zálohy"],
+    "Peněžní tok": [
+        "peněžní tok po roční DPFO", "peněžní tok po DPFO a pojistném", "peněžní tok při řádné úhradě stejného pásma"],
+}
+
+
+def plain_key(text):
+    return "".join(c for c in unicodedata.normalize("NFD", text) if not unicodedata.combining(c))
+
+
+ROWS = {plain_key(label): (group, i, label) for group, labels in GROUPS.items() for i, label in enumerate(labels)}
+INDEX = re.compile(r"(?<=mzda )\d+|(?<=ztrata )\d+|(?<=nemovitost )\d+|(?<=zaloha )\d+$|(?<=mesic )\d+$|(?<=DPP )\d+|(?<=/)\d+(?=:)")
+WORDS = {plain_key(w): w for w in "hlavní vedlejší výjimka zaměstnance paušální daň daňová ztráta příjmy další souběh plátců prohlášení nesplnění chybí srážka záloha samostatná mzdě písm pásmo zaměstnání úhrn až".split()}
+
+
+def row_value(key, value):
+    if isinstance(value, str):
+        return re.sub("[a-z]+", lambda m: WORDS.get(m[0], m[0]), value)
+    number = correction_value(value)
+    if ": mesicu " in key or ": pocet " in key or ": pasmo " in key or " pasmo §" in key or " pasma §" in key:
+        return number
+    return number + " Kč"
+
+
+def calculation(record, complete=True):
+    """Neprislusne radky jsou null. Nulu zachovame i pro nulovy bonus ci zalohu."""
+    groups = {g: [] for g in GROUPS}
+    for key, value in record["radky"].items():
+        if isinstance(value, str):
+            value = cell_value(value)
+        if value is None or (not complete and key.startswith("penezni tok")):
+            continue
+        pattern = INDEX.sub("#", key)
+        group, rank, label = ROWS.get(pattern, ("Další údaje", 0, pattern))
+        numbers = INDEX.findall(key)
+        for n in numbers:
+            label = label.replace("#", n, 1)
+        if label.startswith(("zdravotní: ", "důchodové: ", "paušální: ")):
+            label = label.split(": ", 1)[1]
+        if key == "penezni tok po rocni DPFO":
+            label = "Tok po roční DPFO před pojistným"
+        if ": mesicu " in key:
+            label = label.replace("měsíců", "počet měsíců", 1)
+        label = label[0].upper() + label[1:]
+        groups.setdefault(group, []).append((rank, tuple(map(int, numbers)), label, row_value(key, value)))
+    for group, rows in groups.items():
+        if rows:
+            yield group, [(label, value) for _, _, label, value in sorted(rows)]
+
+
+def settlement(record, source):
+    """Rozpis jen pro dolozene platby a pouze pri shode s vysledkem Leanu."""
+    paid = source.get("platbyDane")
+    balance = record["platby"]["doplatekDane"]
+    if not paid or balance is None:
+        return []
+    tax = record["castky"]["danPoBonusu"]
+    payments = paid["srazeneZalohy"] + paid.get("ostatniDanoveZalohy", 0)
+    items = [("Roční daň po bonusu", tax)]
+    for name, value in (("Vyplacené bonusy", paid.get("vyplaceneBonusy")),
+                        ("Vrácený přeplatek", paid.get("vracenyPreplatek")),
+                        ("Zaplacené zálohy", -payments)):
+        if value:
+            items.append((name, value))
+    if sum(value for _, value in items) != balance:
+        return []
+    result = "Zbývá doplatit" if balance > 0 else "Přeplatek" if balance < 0 else "Vyrovnáno"
+    return [(label, (signed(value) if i else display(value)) + " Kč") for i, (label, value) in enumerate(items)] + [
+        (result, "= " + display(balance).replace("-", "−") + " Kč")]

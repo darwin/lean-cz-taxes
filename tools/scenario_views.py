@@ -1,20 +1,10 @@
 """Terminalove prehledy pro cz-tax nad stejnymi daty jako strojove vystupy."""
 
-from decimal import Decimal
-
 import review
 import years
-from model_cli import exact_value, form_notes, money_json
+from model_cli import form_notes
+from presentation import HEADERS, calculation, correction_value, display, purpose_label, settlement, signed
 from scenarios import leaves
-
-
-def display(value):
-    """Cisla zobrazi stejne jako v zapisu scenare, vcetne presnych haleru."""
-    if value is None:
-        return "—"
-    if type(value) in (int, Decimal):
-        return format(value, ",f" if isinstance(value, Decimal) else ",d").replace(",", " ").replace(".", ",")
-    return money_json(value)
 
 
 def position(site):
@@ -156,42 +146,11 @@ def show(term, data, groups, document):
     return "\n\n".join(blocks)
 
 
-def signed(value):
-    if value is None:
-        return "—"
-    return ("+" if value > 0 else "") + display(value).replace("-", "−")
-
-
-def correction_value(value):
-    """Desetinne zobrazeni bez zaokrouhleni. Delka zapisu koeficientu muze vyzadovat zlomek."""
-    if not isinstance(value, dict):
-        return display(value)
-    numerator, denominator = value["citatel"], value["jmenovatel"]
-    for places in (2, 4, 6):
-        scale = 10 ** places
-        scaled, remainder = divmod(abs(numerator) * scale, denominator)
-        if not remainder:
-            whole, fraction = divmod(scaled, scale)
-            sign = "−" if numerator < 0 else ""
-            return f"{sign}{display(whole)},{fraction:0{places}d}"
-    return exact_value(value)
-
-
-def purpose_label(control):
-    text = review.PURPOSES[control["ucel"]][1]
-    return text[0].upper() + text[1:]
-
-
 def summary_table(term, records, control, totals=None):
     """Hlavni sloupec vybira kontrola ucelu. Neuplne odvody ani tok nevydavame za vysledek."""
     series = totals is not None
     target = review.PURPOSES[control["ucel"]][0]
-    amounts = {"danPoBonusu": "Daň", "danDppMimoPriznani": "Daň DPP mimo přiznání",
-               "danMzdyMimoPriznani": "Daň ze mzdy mimo přiznání",
-               "zdravotni": "Zdravotní", "duchodove": "Důchodové", "obzp": "OBZP",
-               "socialniZamestnance": "Soc. zam.", "zdravotniZamestnance": "Zdrav. zam.",
-               "odvody": "Odvody", "tokPoOdvodech": "Čistý tok", "danCelkem": "Daň celkem",
-               "doplatekDane": "Doplatek DPFO"}
+    amounts = HEADERS
     combined = target in ("odvody", "tokPoOdvodech")
     keys = [k for k in amounts if k == target or (combined and any(v["castky"].get(k) is not None for v in records))]
     estimates = {n["index"] for n in control["upozorneni"] if n["id"] in ("vstup.odhad", "rok.odhad")}
@@ -230,8 +189,9 @@ def summary_table(term, records, control, totals=None):
                       total=series and target in totals, styles=styles)
 
 
-def amount_details(term, amounts):
-    rows = [[label, display(amounts[key])] for key, label in years.AMOUNTS.items() if amounts[key] is not None]
+def amount_details(term, amounts, complete=True):
+    rows = [[label, display(amounts[key])] for key, label in years.AMOUNTS.items()
+            if amounts[key] is not None and (complete or key not in ("odvody", "tokPoOdvodech"))]
     return term.table(["Položka", "Kč"], rows, right=(1,))
 
 
@@ -249,15 +209,24 @@ def run(term, result, control, detail):
         for note in form_notes(v, correction_value):
             blocks.append(term.pair(v["nazev"], note, "warn"))
     blocks.append(term.line(mode + ("" if detail else "  ·  Rozpis přes --detail"), "dim"))
-    if detail:
-        for v in records:
-            lines = [term.line(v["nazev"], "accent"), amount_details(term, v["castky"])]
-            if "zaklad" in v:
+    coverage = review.annual(result, "odvody")["polozky"] if detail else control["polozky"]
+    for v, item, scope in zip(records, control["polozky"], coverage):
+        source = result["vstup"]["varianty"][item["oddil"]]
+        if (detail or control["ucel"] == "doplatek") and "spoluprace" not in source:
+            rows = settlement(v, source)
+            if rows:
+                blocks.append(term.line(v["nazev"], "accent") + "\n" +
+                              term.table(["Vypořádání DPFO", "Částka"], rows, right=(1,), total=True))
+        if detail:
+            lines = [term.line(v["nazev"], "accent"), amount_details(term, v["castky"], scope["uplne"])]
+            if "zaklad" in v and scope["srovnatelne"] and any(
+                    b["nazev"] == v["zaklad"] and b["srovnatelne"] for b in coverage):
                 delta = v["rozdilProtiZakladu"]
                 lines.append(term.pair("Proti variantě", v["zaklad"]))
                 lines.append(term.pair("Rozdíl odvodů v Kč", signed(delta["odvody"])))
                 lines.append(term.pair("Rozdíl čistého toku v Kč", signed(delta["tokPoOdvodech"])))
-            lines.append(term.table(["Řádek výpočtu", "Hodnota"], list(v["radky"].items()), right=(1,)))
+            for group, rows in calculation(v, scope["uplne"]):
+                lines.append(term.table([group, "Hodnota"], rows, right=(1,)))
             blocks.append("\n".join(lines))
     return "\n\n".join(filter(None, blocks))
 

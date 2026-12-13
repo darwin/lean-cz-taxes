@@ -1159,7 +1159,7 @@ class CommandLineTests(unittest.TestCase):
         evidence = numbers(json.dumps([receipt, limits], ensure_ascii=False))
         body = re.sub(r"(?m)^\d+\. ", "", text)
         self.assertEqual(numbers(body) - evidence, set())
-        self.assertIn("<li>OSVC pausalni dan: čistý tok 390 072 Kč, odvody 109 928 Kč</li>", report.html(receipt["rok"], parts))
+        self.assertIn("<li>OSVC pausalni dan: čistý tok 390 072 Kč, odvody 109 928 Kč</li>", report.html(receipt, parts))
         derived = {"varianty": [{"nazev": "a", "mzdyPoMesicich": [{"mesic": 1, "hrubaMzda": 600000}],
                                  "tok": {"prijato": 600000, "zaplaceno": 0}},
                                 {"nazev": "b", "zaklad": "a", "odpocty": {"sporeni": 48000}}]}

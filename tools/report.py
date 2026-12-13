@@ -1,19 +1,16 @@
 #!/usr/bin/env python3
 from decimal import Decimal
-from html import escape
 from pathlib import Path
 import sys
 
 import review
 from cli_help import CliParser
 from model_cli import expand_scenarios, form_notes, read_with_document, run_model
+from presentation import LABELS, correction_value, settlement
 from progress import silent, track
+from report_html import html
 from reserves import amount, reserves
 
-LABELS = {"danPoBonusu": "daň po bonusu", "danDppMimoPriznani": "daň DPP mimo přiznání",
-              "danMzdyMimoPriznani": "daň ze mzdy mimo přiznání", "zdravotni": "zdravotní pojistné", "duchodove": "důchodové pojistné",
-          "obzp": "pojistné OBZP", "socialniZamestnance": "sociální pojistné zaměstnance",
-          "zdravotniZamestnance": "zdravotní pojistné zaměstnance", "odvody": "odvody", "tokPoOdvodech": "čistý tok"}
 KINDS = {"strop": "strop", "mez": "mez", "prah": "práh"}
 # Kolik nejblizsich hranic zprava u varianty uvede.
 NEAREST = 3
@@ -58,7 +55,15 @@ def sections(receipt, limits):
                                           if k not in ("odvody", "tokPoOdvodech") and v["castky"][k] is not None)
              for v in variants]
     result.append(("Složení odvodů", parts, False))
-    changes = [f"{v['nazev']} – {note}" for v in variants for note in form_notes(v)]
+    balances = []
+    for v, item in zip(variants, control["polozky"]):
+        source = receipt["vstup"]["varianty"][item["oddil"]]
+        rows = settlement(v, source) if "spoluprace" not in source else []
+        if rows:
+            balances.append(v["nazev"] + " · " + ", ".join(f"{key} {value}" for key, value in rows))
+    if balances:
+        result.append(("Vypořádání DPFO", balances, False))
+    changes = [f"{v['nazev']} – {note}" for v in variants for note in form_notes(v, correction_value)]
     status = "Čistý výpočet bez korekcí." if receipt["korekce"] == "zadne" else "Zapnuté korekce žádnou hodnotu nezměnily."
     result.append(("Korekce podle formulářů", changes or [status], False))
     changes = []
@@ -125,16 +130,8 @@ def markdown(year, parts):
     return "\n".join(lines)
 
 
-def html(year, parts):
-    def inline(text):
-        pieces = escape(text).split("`")
-        return "".join(f"<code>{piece}</code>" if i % 2 else piece for i, piece in enumerate(pieces))
-    body = [f"<h1>Srovnání variant za rok {year}</h1>"]
-    for title, items, numbered in parts:
-        tag = "ol" if numbered else "ul"
-        body += [f"<h2>{escape(title)}</h2>", f"<{tag}>"] + [f"<li>{inline(item)}</li>" for item in items] + [f"</{tag}>"]
-    return ("<!DOCTYPE html>\n<html lang=\"cs\">\n<head>\n<meta charset=\"utf-8\">\n"
-            f"<title>Srovnání variant za rok {year}</title>\n</head>\n<body>\n" + "\n".join(body) + "\n</body>\n</html>\n")
+def render(receipt, parts, as_html):
+    return html(receipt, parts) if as_html else markdown(receipt["rok"], parts)
 
 
 def build(source, purpose="auto", strict=False):
@@ -146,15 +143,16 @@ def build(source, purpose="auto", strict=False):
         review.annotate(control, document.notes())
     if strict:
         review.require(control)
-    return build_data(data, computed, control)
+    return build_data(data, computed, control, notes=document.notes() if document else None)
 
 
-def build_data(data, computed, control, notify=silent):
+def build_data(data, computed, control, notify=silent, notes=None):
     options, scenarios = expand_scenarios(data, computed)
     # Doklad se pocita z puvodniho zapisu, aby znal zaklad odvozenych variant.
     notify("Připravuji doklad")
     receipt = run_model(data, "--json")
-    receipt["kontrola"] = control
+    receipt.update(kontrola=control, vstup=computed["vstup"], podklady=notes,
+                   pokryti=review.annual(computed, "odvody")["polozky"])
     limits = [person for scenario in track(scenarios, "Hledám hranice", notify) for person in reserves(options, scenario)]
     notify("Sestavuji zprávu")
     return receipt, limits, sections(receipt, limits)
@@ -168,7 +166,7 @@ def main():
     review.add_options(parser)
     args = parser.parse_args()
     receipt, _, parts = build(args.soubor, args.ucel, args.strict)
-    print((html if args.html else markdown)(receipt["rok"], parts), end="")
+    print(render(receipt, parts, args.html), end="")
 
 
 if __name__ == "__main__":

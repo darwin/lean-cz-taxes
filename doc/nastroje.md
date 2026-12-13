@@ -118,7 +118,20 @@ na okolí zlomu a mezi dva sousední úseky může vložit krátký přechodový
 ## Zpráva o variantách
 
 `python3 tools/report.py examples/scenare/osvc.md` sestaví z dokladu srovnání variant v Markdownu.
-S přepínačem `--html` dostanete samostatnou stránku. Ve zprávě najdete
+Stejný výstup pro Markdown dává `./cz-tax report examples/scenare/osvc.md`. S přepínačem
+`--html` dostanete samostatnou stránku pro prohlížeč.
+
+```bash
+./cz-tax report examples/scenare/osvc.md --html > ~/srovnani.html
+./cz-tax report examples/denik/2026/plan.md --varianta Skutečnost --ucel doplatek --html > ~/doplatek.html
+```
+
+V horní části vyberte variantu. Pod přehledem rozbalte výpočet a přes **Ukázat podklady** přejděte
+na hodnoty, jejich zdroje a data potvrzení. Šipka u vstupu ukazuje změnu proti základu.
+Přes **Použitá ustanovení** se dostanete k citacím. Výběr varianty mění horní karty a zvýraznění v tabulce.
+Tisk na A4 a uložení do PDF zahrnou přehled a otevřené oddíly. Stránka funguje bez připojení k síti.
+
+V obou formátech najdete
 
 - pořadí podle [účelu srovnání](scenare.md#stačí-údaje-pro-moji-otázku), neúplné varianty mimo pořadí
   a upozornění na předpoklady. Volby `--ucel` a `--strict` přijímá i samostatný `report.py`,
@@ -127,8 +140,9 @@ S přepínačem `--html` dostanete samostatnou stránku. Ve zprávě najdete
 - podmínky převzaté ze vstupu a použité výklady,
 - tři nejbližší hranice každé varianty se změnou odvodů a toku za hranicí.
 
-Text je šablona nad daty. Každé číslo zprávy stojí v dokladu nebo v přepočtu hranic z `tools/reserves.py` a
-dva běhy nad stejným vstupem dají stejný soubor. Zpráva nad skutečnými částkami patří mimo repozitář.
+Zpráva vychází ze vstupu, dokladu a přepočtu hranic z `tools/reserves.py`. Dva běhy stejné verze
+nad stejným vstupem dají stejný soubor. **HTML obsahuje i rozbalené vstupy a názvy podkladů**,
+včetně zavřených oddílů. Zprávu se skutečnými údaji ukládejte mimo repozitář.
 
 ## Platební kalendář
 

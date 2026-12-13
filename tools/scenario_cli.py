@@ -197,8 +197,8 @@ def execute(args, document, term, notify):
             return views.run(term, result, control, args.detail)
         return review.present(model_output(data).rstrip("\n"), control)
     if args.command == "report":
-        receipt, _, parts = report.build_data(data, result, control, notify)
-        return (report.html if args.html else report.markdown)(receipt["rok"], parts).rstrip("\n")
+        receipt, _, parts = report.build_data(data, result, control, notify, document.notes())
+        return report.render(receipt, parts, args.html).rstrip("\n")
     if args.command == "years":
         if term:
             return views.series(term, result, args.detail)

@@ -105,7 +105,10 @@ class ScenarioTests(ScenarioCase):
             self.assertIn("Mimo pořadí", report)
             self.assertIn("Bez měsíců", report)
             self.assertIn("První pásmo: čistý tok 390 072 Kč", report)
-            self.assertNotIn("440 840", report)
+            # Stejna castka je mezivysledek pred pojistnym u uplne varianty.
+            self.assertEqual(report.count("440 840"), 1 if flags else 0)
+            if flags:
+                self.assertIn("Tok po roční DPFO před pojistným</th><td>440 840 Kč", report)
             self.assertNotIn("136 860", report)
 
     def test_scope_by_purpose(self):
