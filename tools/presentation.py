@@ -158,6 +158,24 @@ def calculation(record, complete=True):
             yield group, [(label, value) for _, _, label, value in sorted(rows)]
 
 
+def component_changes(base, variant):
+    """Rozdil rozepiseme jen tehdy, kdyz muzeme porovnat vsechny jeho slozky."""
+    rows = []
+    total = 0
+    before, after = base["castky"], variant["castky"]
+    for key in LABELS:
+        if key in ("odvody", "tokPoOdvodech") or before[key] == after[key]:
+            continue
+        if before[key] is None or after[key] is None:
+            return []
+        delta = after[key] - before[key]
+        rows.append((HEADERS[key], display(before[key]), display(after[key]), signed(delta)))
+        total += delta
+    if not rows or total != variant["rozdilProtiZakladu"]["odvody"]:
+        return []
+    return rows + [("Odvody", display(before["odvody"]), display(after["odvody"]), signed(total))]
+
+
 def settlement(record, source):
     """Rozpis jen pro dolozene platby a pouze pri shode s vysledkem Leanu."""
     paid = source.get("platbyDane")

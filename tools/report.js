@@ -22,10 +22,18 @@ if (picker) {
 }
 function reveal() {
   const target = document.getElementById(location.hash.slice(1));
-  if (target && target.matches("details")) {
-    target.open = true;
-    target.scrollIntoView();
+  const panel = target?.closest("details");
+  if (!panel) return;
+  if (picker && panel.id.startsWith("result-")) {
+    picker.value = panel.id.slice(7);
+    picker.onchange();
   }
+  panel.open = true;
+  target.scrollIntoView();
 }
 window.addEventListener("hashchange", reveal);
+document.addEventListener("click", event => {
+  const link = event.target.closest("a");
+  if (link && link.hash === location.hash) reveal();
+});
 reveal();

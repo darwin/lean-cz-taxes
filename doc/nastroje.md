@@ -128,9 +128,12 @@ Stejný výstup pro Markdown dává `./cz-tax report examples/scenare/osvc.md`. 
 
 ![Porovnání tří variant OSVČ a složení odvodů v prvním pásmu](obrazky/zprava.png)
 
-V horní části vyberte variantu. Pod přehledem rozbalte výpočet a přes **Ukázat podklady** přejděte
+V horní části vyberte variantu. Kliknutím na její název v tabulce otevřete rozpis výpočtu.
+Pokud lze porovnat všechny složky odvodů se základem, uvidíte, kolik k rozdílu přispěla daň
+a každé z pojistných. Přes **Ukázat podklady** přejděte
 na hodnoty, jejich zdroje a data potvrzení. Šipka u vstupu ukazuje změnu proti základu.
-Přes **Použitá ustanovení** se dostanete k citacím. Výběr varianty mění horní karty a zvýraznění v tabulce.
+Kliknutím na paragraf pod názvem oddílu otevřete odpovídající citaci. Přes **Použitá ustanovení**
+zobrazíte celý seznam. Výběr varianty mění horní karty a zvýraznění v tabulce.
 Tisk na A4 a uložení do PDF zahrnou přehled a otevřené oddíly. Stránka funguje bez připojení k síti.
 
 V obou formátech najdete

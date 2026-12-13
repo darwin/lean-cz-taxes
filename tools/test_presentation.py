@@ -8,7 +8,7 @@ import unittest
 
 from model_cli import DPFO
 from presentation import INDEX, ROWS, calculation, settlement
-from test_terminal import PLAN, TerminalCase
+from test_terminal import OSVC, PLAN, TerminalCase
 
 
 class Page(HTMLParser):
@@ -49,6 +49,15 @@ class PresentationTests(TerminalCase):
         self.assertEqual(settlement(record, source), [])
         self.assertEqual(settlement(record, {}), [])
 
+    def test_explain_difference(self):
+        tty, _ = self.tty("diff", OSVC, "--detail")
+        html = self.cli("report", OSVC, "--html")
+        for text in (tty, html):
+            for amount in ("−15 000", "−836", "−16 060", "−31 896"):
+                self.assertIn(amount, text)
+        self.assertIn('href="#result-1"', html)
+        self.assertIn("Změna odvodů proti variantě Výdajový paušál", html)
+
     def test_settlement_report(self):
         args = (PLAN, "--varianta", "Skutečnost", "--ucel", "doplatek")
         tty, _ = self.tty("run", *args, columns=48)
@@ -58,6 +67,10 @@ class PresentationTests(TerminalCase):
                 self.assertIn(word, text)
         for word in ("Dohoda rodičů", "2026-07-20", "TaxPayments.balance", "@page", "prefers-color-scheme"):
             self.assertIn(word, html)
+        page = Page()
+        page.feed(html)
+        self.assertTrue(any(link.startswith("#rule-") for link in page.links))
+        self.assertTrue(all(link[1:] in page.ids for link in page.links))
         self.assertNotIn(str(PLAN.parent), html)
 
     def test_html_is_local(self):
@@ -75,6 +88,7 @@ class PresentationTests(TerminalCase):
         self.assertIn("&lt;img src=x&gt;", html)
         self.assertLess(html.index("vynecháno"), html.index('<div class="hero"'))
         self.assertIn("Vstupní údaj je odhad", html)
+        self.assertIn("Roční mzda nezahrnuje výpočet pojistného zaměstnance", html)
         self.assertEqual(html, self.cli("report", path, "--html", "--ready", "--ucel", "dan"))
 
 

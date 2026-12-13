@@ -1,11 +1,12 @@
 """Samostatna HTML zprava. Data jsou vzdy text, skript a styly pochazeji jen z repozitare."""
 
+from collections import defaultdict
 from html import escape
 from pathlib import Path
 
 import review
 from model_cli import form_notes
-from presentation import HEADERS, LABELS, calculation, correction_value, display, purpose_label, settlement, signed
+from presentation import HEADERS, LABELS, calculation, component_changes, correction_value, display, purpose_label, settlement, signed
 from scenarios import leaves
 
 HEADER = """
@@ -43,7 +44,12 @@ def table(headers, rows):
     return f'<table><thead><tr>{head}</tr></thead><tbody>{"".join(body)}</tbody></table>'
 
 
-def composition(amounts, complete):
+def composition(amounts, coverage, index, purpose):
+    complete = coverage["polozky"][index]["uplne"]
+    notes = ""
+    if not complete and purpose not in ("tok", "odvody"):
+        notes = "".join(f'<p class="small">{escape(n["zprava"])}</p>' for n in coverage["upozorneni"]
+                        if n["index"] == index and n["druh"] == "chybi")
     parts = [(COLORS.get(k, "other"), name[0].upper() + name[1:], amounts[k]) for k, name in LABELS.items()
              if k not in ("odvody", "tokPoOdvodech") and amounts[k] is not None]
     positive = complete and all(x >= 0 for _, _, x in parts) and sum(x for _, _, x in parts) == amounts["odvody"]
@@ -57,7 +63,7 @@ def composition(amounts, complete):
     total = display(amounts["odvody"]) + " Kč" if complete else "Neúplné"
     bar = f'<div class="stack" aria-hidden="true">{"".join(segments)}</div>' if segments else ""
     return (f'<div class="card"><div class="split"><h3>Složení odvodů</h3><span class="total">{total}</span></div>'
-            f'{bar}<dl>{"".join(legend)}</dl></div>')
+            f'{bar}<dl>{"".join(legend)}</dl>{notes}</div>')
 
 
 def overview(receipt):
@@ -102,7 +108,7 @@ def overview(receipt):
         body.append(f'<div class="hero" data-index="{i}"{hidden}><div class="card lead">'
                     f'<h3>{escape(item["nazev"])}</h3><div><span class="small">{label}</span>'
                     f'<strong>{total}</strong></div><p class="small">{note}</p></div>'
-                    f'{composition(record["castky"], receipt["pokryti"][i]["uplne"])}</div>')
+                    f'{composition(record["castky"], receipt["pokryti"], i, purpose)}</div>')
     body.append("</div>")
     if multi:
         keys = [k for k in ("danPoBonusu", "zdravotni", "duchodove", "odvody")
@@ -114,10 +120,10 @@ def overview(receipt):
             item = items[i]
             name = escape(item["nazev"]) + ("" if item["srovnatelne"] else " · mimo pořadí")
             style = ' class="chosen"' if i == order[0] else ""
-            body.append(f'<tr data-index="{i}"{style}><th scope="row">{name}</th>')
+            body.append(f'<tr data-index="{i}"{style}><th scope="row"><a href="#result-{i}">{name}</a></th>')
             for k in keys:
                 value = item["hodnota"] if k == target else records[i]["castky"][k]
-                if (not item["uplne"] and k == target) or (k == "odvody" and not receipt["pokryti"][i]["uplne"]):
+                if (not item["uplne"] and k == target) or (k == "odvody" and not receipt["pokryti"]["polozky"][i]["uplne"]):
                     value = None
                 css = "num focus" if k == target else "num"
                 body.append(f'<td data-label="{HEADERS[k]}" class="{css}">{display(value)}</td>')
@@ -149,19 +155,46 @@ def evidence(receipt):
         yield details(name, content, subtitle, f"source-{i}")
 
 
-def breakdown(receipt):
+# Odkaz smi vest jen na citaci, kterou doklad skutecne pouzil pro danou variantu.
+REFERENCES = {
+    "Vypořádání DPFO": "CzLaw.Zdp.Dpfo.TaxPayments.balance",
+    "Daň z příjmů": "CzLaw.Zdp.Dpfo.tax16",
+    "Zdravotní pojistné": "CzLaw.ZdravotniPojistne.Osvc.premium",
+    "Důchodové pojistné": "CzLaw.SocialniPojistne.Osvc.premiumFor",
+    "Paušální režim": "CzLaw.Zdp.PausalniRezim.flatTax",
+}
+
+
+def heading(group, variant, links):
+    rule = REFERENCES.get(group)
+    title = f"<h3>{escape(group)}</h3>"
+    if rule not in variant["deklarace"] or not links.get(rule):
+        return title
+    return title + '<p class="references">' + " · ".join(links[rule]) + "</p>"
+
+
+def breakdown(receipt, links):
     items = receipt["kontrola"]["polozky"]
+    bases = {}
     for i, (v, item) in enumerate(zip(receipt["varianty"], items)):
         index = item["oddil"]
         source = receipt["vstup"]["varianty"][index]
         parts = [f'<p class="links"><a href="#source-{index}">Ukázat podklady</a> · <a href="#laws">Použitá ustanovení</a></p>']
+        if item["srovnatelne"] and receipt["pokryti"]["polozky"][i]["srovnatelne"]:
+            base = bases.get(v.get("zaklad"))
+            if base:
+                changes = component_changes(base, v)
+                if changes:
+                    parts.append(f'<h3>Změna odvodů proti variantě {escape(base["nazev"])}</h3>'
+                                 + table(["Složka v Kč", "Před", "Po", "Rozdíl"], changes))
+            bases[v["nazev"]] = v
         rows = settlement(v, source) if "spoluprace" not in source else []
         if rows:
-            parts.append('<h3>Vypořádání DPFO</h3>' + table(["Položka", "Částka"], rows))
+            parts.append(heading("Vypořádání DPFO", v, links) + table(["Položka", "Částka"], rows))
         for note in form_notes(v, correction_value):
             parts.append(f'<p class="notice">{escape(note)}</p>')
-        for group, rows in calculation(v, receipt["pokryti"][i]["uplne"]):
-            parts.append(f"<h3>{group}</h3>" + table(["Řádek výpočtu", "Hodnota"], rows))
+        for group, rows in calculation(v, receipt["pokryti"]["polozky"][i]["uplne"]):
+            parts.append(heading(group, v, links) + table(["Řádek výpočtu", "Hodnota"], rows))
         yield details(v["nazev"], "".join(parts), "Rozpis částek", f"result-{i}", len(items) == 1)
 
 
@@ -174,11 +207,14 @@ def laws(receipt):
                 key = (q["zneni"], q["ustanoveni"], q["text"])
                 sources.setdefault(key, []).append(name)
     lines = []
-    for (version, section, text), names in sorted(sources.items()):
+    links = defaultdict(list)
+    for i, ((version, section, text), names) in enumerate(sorted(sources.items())):
+        for name in names:
+            links[name].append(f'<a href="#rule-{i}">{escape(section)}</a>')
         people = ", ".join(v["nazev"] for v in receipt["varianty"] if set(names).intersection(v["deklarace"]))
-        lines.append(f'<li><b>{escape(section)}</b> · {escape(version)} · {escape(people)}<br>'
+        lines.append(f'<li id="rule-{i}"><b>{escape(section)}</b> · {escape(version)} · {escape(people)}<br>'
                      f'„{escape(text)}“<br><code>{escape(", ".join(names))}</code></li>')
-    return details("Použitá ustanovení", '<ul>' + "".join(lines) + '</ul>', str(len(lines)), "laws")
+    return details("Použitá ustanovení", '<ul>' + "".join(lines) + '</ul>', str(len(lines)), "laws"), links
 
 
 def appendix(title, items, numbered):
@@ -195,10 +231,11 @@ def html(receipt, parts):
     year = int(receipt["rok"])
     css = Path(__file__).with_name("report.css").read_text(encoding="utf-8")
     script = Path(__file__).with_name("report.js").read_text(encoding="utf-8")
+    citations, links = laws(receipt)
     body = [HEADER, '<main id="overview">', overview(receipt),
-            '<section id="calculation"><h2>Jak vyšel výsledek</h2>', *breakdown(receipt), '</section>',
+            '<section id="calculation"><h2>Jak vyšel výsledek</h2>', *breakdown(receipt, links), '</section>',
             '<section id="inputs"><h2>Podklady a změny vstupů</h2>', *evidence(receipt), '</section>',
-            '<section id="rules"><h2>Pravidla a podrobnosti</h2>', laws(receipt)]
+            '<section id="rules"><h2>Pravidla a podrobnosti</h2>', citations]
     body.extend(appendix(*part) for part in parts if part[0] != "Rozsah a předpoklady")
     body.append('</section></main><footer><span>cz-tax · Výpočet podle zadaných podkladů</span>'
                 '<a href="#top">Nahoru ↑</a></footer>')

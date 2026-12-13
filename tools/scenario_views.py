@@ -3,7 +3,7 @@
 import review
 import years
 from model_cli import form_notes
-from presentation import HEADERS, calculation, correction_value, display, purpose_label, settlement, signed
+from presentation import HEADERS, calculation, component_changes, correction_value, display, purpose_label, settlement, signed
 from scenario_reader import pointer
 from scenarios import leaves
 
@@ -235,7 +235,9 @@ def run(term, result, control, detail):
     return "\n\n".join(filter(None, blocks))
 
 
-def diff(term, year, comparisons, control, detail):
+def diff(term, computed, comparisons, control, detail):
+    year = computed["rok"]
+    records = {v["nazev"]: v for v in computed["varianty"]}
     target = review.PURPOSES[control["ucel"]][0]
     keys = ["odvody", "tokPoOdvodech"] if target in ("odvody", "tokPoOdvodech") and any(
         c["rozdily"] and c["rozdily"][0]["tokPoOdvodech"] is not None for c in comparisons) else [target]
@@ -260,6 +262,11 @@ def diff(term, year, comparisons, control, detail):
             fields = [[c["pole"], display(c["pred"]), display(c["po"])] for c in change["zmeny"]]
             extra.append(term.line(f"{name} proti variantě {base}", "bold") + "\n"
                          + (term.table(["Pole", "Před", "Po"], fields, right=(1, 2)) or "Žádné změny polí."))
+            if change["srovnatelne"] and control["ucel"] in ("tok", "odvody"):
+                breakdown = component_changes(records[base], records[name])
+                if breakdown:
+                    extra.append(term.table(["Složka v Kč", "Před", "Po", "Rozdíl"], breakdown,
+                                            right=(1, 2, 3), focus=3, total=True))
     blocks = [term.line(f"Rozdíly {year}  ·  {purpose_label(control)}  ·  v Kč", "bold"),
               term.table(headers, rows, right=(2, 3), focus=focus, compact=() if detail else (0, 1, focus), styles=styles)
               or "Žádná odvozená varianta.", notices(term, control), *extra]

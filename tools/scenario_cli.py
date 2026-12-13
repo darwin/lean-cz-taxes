@@ -133,7 +133,7 @@ def diff(document, computed, control, args, term):
     if args.json:
         return money_json(comparisons)
     if term:
-        return views.diff(term, computed["rok"], comparisons, control, args.detail)
+        return views.diff(term, computed, comparisons, control, args.detail)
     lines = []
     for c in comparisons:
         lines.append(f"{c['nazev']} proti variantě {c['zaklad']}")

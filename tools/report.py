@@ -150,7 +150,7 @@ def build_data(computed, quotes, control, notify=silent, notes=None):
     notify("Připravuji doklad")
     receipt = build_receipt(computed, quotes)
     receipt.update(kontrola=control, vstup=computed["vstup"], podklady=notes,
-                   pokryti=review.annual(computed, "odvody")["polozky"])
+                   pokryti=review.annual(computed, "odvody"))
     people = [[] for _ in scenarios]
     for item, record in zip(control["polozky"], computed["varianty"]):
         people[item["oddil"]].append(record)
