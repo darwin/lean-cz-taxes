@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import Mock, patch
 
 from model_cli import ROOT, model_output, read_scenarios, run_model
 from scenarios import ScenarioError, compile_document
@@ -148,6 +149,22 @@ class ScenarioTests(ScenarioCase):
         pair, = json.loads(self.cli("diff", path, "--ucel", "duchodove", "--strict", "--json"))
         self.assertEqual(pair["rozdily"][0]["ucast"], {"pred": "ano", "po": "ne"})
         self.assertEqual(pair["rozdily"][0]["duchodove"], -17948)
+
+    def test_interrupted_snapshot(self):
+        from snapshots import save
+        path = self.root / "snimek.json"
+
+        def interrupt(*args, **kwargs):
+            stream = open(*args, **kwargs)
+            stream.write("{")
+            stream.write = Mock(side_effect=KeyboardInterrupt)
+            return stream
+
+        with patch("snapshots.open", interrupt, create=True), self.assertRaises(KeyboardInterrupt):
+            save(path, {"rok": 2026})
+        self.assertFalse(path.exists())
+        save(path, {"rok": 2026})
+        self.assertEqual(json.loads(path.read_text(encoding="utf-8")), {"rok": 2026})
 
     def test_snapshot_replay_without_sources(self):
         main = self.write('rok 2026\npouzij "zdroje/cena.md"\nvarianta "Prodej"\nzamestnani = 600000')

@@ -126,7 +126,7 @@ def save(path, snapshot):
     try:
         with stream:
             stream.write(text)
-    except OSError:
+    except (OSError, KeyboardInterrupt):
         path.unlink(missing_ok=True)
         raise
 
