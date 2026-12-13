@@ -4,7 +4,7 @@ from decimal import Decimal
 
 import review
 import years
-from model_cli import form_notes, money_json
+from model_cli import exact_value, form_notes, money_json
 from scenarios import leaves
 
 
@@ -32,8 +32,22 @@ def location(site, status=True):
     return ", ".join(details)
 
 
-def diagnostic(term, error):
+def diagnostic(term, error, control=None):
     blocks = []
+    if control:
+        # Pri prisne kontrole zachovame vsechna mista, ale spolecny duvod vysvetlime jednou.
+        grouped = {}
+        blocking = (n for n in control["upozorneni"] if n["druh"] != "predpoklad")
+        for issue, note in zip(error.issues, blocking):
+            owner = f"{note['rok']} / {note['nazev']}"
+            grouped.setdefault((note["zprava"], note["pole"]), []).append(f"{owner} · {position(issue)}")
+        for (message, field), places in grouped.items():
+            lines = [term.pair("Chyba", message, "error"), term.pair("Pole", field, "dim")]
+            lines.extend(term.pair("Místo", place, "dim", "accent") for place in places)
+            blocks.append("\n".join(lines))
+        assumptions = [n for n in control["upozorneni"] if n["druh"] == "predpoklad"]
+        blocks.append(notices(term, dict(control, upozorneni=assumptions)))
+        return "\n\n".join(filter(None, blocks))
     for i, issue in enumerate(error.issues):
         field = issue.get("pole")
         missing = issue["druh"] == "chybi" and error.owners
@@ -106,13 +120,17 @@ def check(term, info, control):
 
 
 def show(term, data, groups, document):
+    labels = {"osvc": "Samostatná činnost", "pojistne": "Pojistné", "odpocty": "Odpočty",
+              "platbyDane": "Platby daně", "osobni": "Osobní údaje", "tok": "Peněžní tok",
+              "pausalniRezim": "Paušální režim", "odhad": "Parametry roku"}
+
     def fields(values, sources):
         topics = {}
         for key, value in leaves(values):
             topic = key.partition(".")[0] if "." in key else "Základní údaje"
             topics.setdefault(topic, []).append((key, value, sources.get(key)))
         for topic, entries in topics.items():
-            lines = [term.line(topic, "bold")]
+            lines = [term.line(labels.get(topic, topic), "bold")]
             for key, value, site in entries:
                 shown = str(value) if key in ("rok", "odhad.pravidlaRoku") else display(value)
                 estimate = site and site.get("stav") == "odhad"
@@ -144,6 +162,21 @@ def signed(value):
     return ("+" if value > 0 else "") + display(value).replace("-", "−")
 
 
+def correction_value(value):
+    """Desetinne zobrazeni bez zaokrouhleni. Delka zapisu koeficientu muze vyzadovat zlomek."""
+    if not isinstance(value, dict):
+        return display(value)
+    numerator, denominator = value["citatel"], value["jmenovatel"]
+    for places in (2, 4, 6):
+        scale = 10 ** places
+        scaled, remainder = divmod(abs(numerator) * scale, denominator)
+        if not remainder:
+            whole, fraction = divmod(scaled, scale)
+            sign = "−" if numerator < 0 else ""
+            return f"{sign}{display(whole)},{fraction:0{places}d}"
+    return exact_value(value)
+
+
 def purpose_label(control):
     text = review.PURPOSES[control["ucel"]][1]
     return text[0].upper() + text[1:]
@@ -153,7 +186,10 @@ def summary_table(term, records, control, totals=None):
     """Hlavni sloupec vybira kontrola ucelu. Neuplne odvody ani tok nevydavame za vysledek."""
     series = totals is not None
     target = review.PURPOSES[control["ucel"]][0]
-    amounts = {"danPoBonusu": "Daň", "zdravotni": "Zdravotní", "duchodove": "Důchodové",
+    amounts = {"danPoBonusu": "Daň", "danDppMimoPriznani": "Daň DPP mimo přiznání",
+               "danMzdyMimoPriznani": "Daň ze mzdy mimo přiznání",
+               "zdravotni": "Zdravotní", "duchodove": "Důchodové", "obzp": "OBZP",
+               "socialniZamestnance": "Soc. zam.", "zdravotniZamestnance": "Zdrav. zam.",
                "odvody": "Odvody", "tokPoOdvodech": "Čistý tok", "danCelkem": "Daň celkem",
                "doplatekDane": "Doplatek DPFO"}
     combined = target in ("odvody", "tokPoOdvodech")
@@ -210,7 +246,7 @@ def run(term, result, control, detail):
                                 f"minimální mzda {display(estimate['minimalniMzda'])} Kč, "
                                 f"rozhodný příjem dohody {display(estimate['rozhodnyPrijemDohody'])} Kč", "warn"))
     for v in records:
-        for note in form_notes(v):
+        for note in form_notes(v, correction_value):
             blocks.append(term.pair(v["nazev"], note, "warn"))
     blocks.append(term.line(mode + ("" if detail else "  ·  Rozpis přes --detail"), "dim"))
     if detail:
@@ -252,7 +288,7 @@ def diff(term, year, comparisons, control, detail):
             extra.append(term.line(f"{name} proti variantě {base}", "bold") + "\n"
                          + (term.table(["Pole", "Před", "Po"], fields, right=(1, 2)) or "Žádné změny polí."))
     blocks = [term.line(f"Rozdíly {year}  ·  {purpose_label(control)}  ·  v Kč", "bold"),
-              term.table(headers, rows, right=(2, 3), focus=focus, compact=(0, 1, focus), styles=styles)
+              term.table(headers, rows, right=(2, 3), focus=focus, compact=() if detail else (0, 1, focus), styles=styles)
               or "Žádná odvozená varianta.", notices(term, control), *extra]
     if not detail and comparisons:
         blocks.append(term.line("Změny jednotlivých polí zobrazí --detail.", "dim"))
@@ -278,7 +314,7 @@ def series(term, result, detail):
             for (field, year, value), count in transfers.items():
                 multiple = f"{count} × " if count > 1 else ""
                 lines.append(term.pair(f"Přenos z roku {year}", f"{field} · {multiple}{value} Kč"))
-            lines.extend(term.line(note, "warn") for note in form_notes(record))
+        lines.extend(term.line(note, "warn") for note in form_notes(record, correction_value))
         lines.extend(term.line(note, "warn") for note in record["poznamky"])
         if lines:
             blocks.append("\n".join([term.line(f"Rok {record['rok']}", "bold"), *lines]))

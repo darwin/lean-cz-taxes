@@ -285,7 +285,6 @@ def details(y):
     lines += [f"- {c['pole']} = {cell(c['hodnota'])} Kč, původ rok {c['puvod']} ({c['zdroj']})" for c in y["prenosy"]]
     lines += [f"- Ztráta {loss['rok']}, uplatněno {cell(loss['uplatneno'])} Kč, "
               f"do dalšího roku {cell(loss['proDalsiRok'])} Kč" for loss in y["ztraty"]]
-    lines += [f"- {note}" for note in form_notes(y)]
     return lines
 
 
@@ -304,6 +303,7 @@ def text(result, moved=None):
         if any(y.get(k) for k in ("prevzato", "ztraty", "prenosy", "poznamky", "odhad", "korekce", "omezeniKorekci")):
             lines += ["", f"Rok {y['rok']}"]
         lines.extend(details(y))
+        lines += [f"- {note}" for note in form_notes(y)]
         lines += [f"- {note}" for note in y["poznamky"]]
     if moved:
         lines += ["", f"Přesun {cell(moved['castka'])} Kč v poli {moved['pole']} z roku {moved['zRoku']} do roku {moved['zRoku'] + 1}"]

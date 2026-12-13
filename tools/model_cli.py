@@ -91,11 +91,12 @@ def read_scenarios(path):
     return expand_scenarios(read_input(path))
 
 
-def form_notes(variant):
-    """Presne hodnoty z dokladu pro lidsky citelne zpravy."""
-    def exact(n):
-        return f"{n['citatel']}/{n['jmenovatel']}" if isinstance(n, dict) else str(n)
+def exact_value(n):
+    return f"{n['citatel']}/{n['jmenovatel']}" if isinstance(n, dict) else str(n)
 
+
+def form_notes(variant, exact=exact_value):
+    """Presne hodnoty z dokladu pro lidsky citelne zpravy."""
     for c in variant["korekce"]:
         source = f" ({c['stat']})" if "stat" in c else ""
         status = "" if c["overeno"] else " Pro toto období neověřeno."

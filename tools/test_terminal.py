@@ -169,10 +169,23 @@ class TerminalTests(TerminalCase):
         self.assertIn("−5 302", output)
         self.assertIn("Vynecháno", output)
         self.assertEqual(output.count("odpocty.uroky"), 1)
-        details, _ = self.tty("diff", OSVC, "--detail")
+        details, _ = self.tty("diff", OSVC, "--detail", columns=48)
+        self.fits(details, 48)
         self.assertIn("osvc.vydaje", details)
         self.assertIn("−31 896", details)
         self.assertIn("+31 896", details)
+
+    def test_components_and_corrections(self):
+        from scenario_views import correction_value
+        agreement, _ = self.tty("run", ROOT / "examples/zkousky/10/plan.md", "--ucel", "odvody")
+        self.assertIn("Daň DPP mimo přiznání", agreement)
+        self.assertIn("1 500", agreement)
+        corrected, _ = self.tty("run", ROOT / "doc/halere.md", "--ucel", "duchodove", "--strict")
+        self.assertIn("167 603,40", corrected)
+        self.assertEqual(correction_value({"citatel": 1, "jmenovatel": 3}), "1/3")
+        errors, _ = self.tty("check", EXAMPLES / "roky.md", "--strict", stderr=True, status=1)
+        self.assertEqual(errors.count("mzdyPoMesicich"), 1)
+        self.assertEqual(errors.count("roky.md:"), 3)
 
     def test_series(self):
         output, _ = self.tty("years", YEARS, "--ucel", "odvody", columns=48)

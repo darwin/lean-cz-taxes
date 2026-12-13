@@ -8,8 +8,8 @@ PURPOSES = {"dan-celkem": ("danCelkem", "daň včetně částek mimo přiznání
 
 
 def add_options(parser):
-    parser.add_argument("--ucel", choices=("auto", *PURPOSES), default="auto",
-                        help="co má být úplné, výchozí je tok při jeho zadání, jinak odvody")
+    parser.add_argument("--ucel", choices=("auto", *PURPOSES), default="auto", metavar="ÚČEL",
+                        help="co má být úplné. Volby jsou %(choices)s. Výchozí auto použije tok při jeho zadání, jinak odvody.")
     parser.add_argument("--strict", action="store_true",
                         help="při neúplném rozsahu nebo nesrovnatelných osobách skončit chybou")
 

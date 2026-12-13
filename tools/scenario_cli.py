@@ -305,5 +305,5 @@ def main():
                 failure["kontrola"] = control
             print(money_json(failure), file=sys.stderr)
         else:
-            print(views.diagnostic(errors, error) if errors else error, file=sys.stderr)
+            print(views.diagnostic(errors, error, control) if errors else error, file=sys.stderr)
         sys.exit(1)
