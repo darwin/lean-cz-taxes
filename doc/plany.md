@@ -1,6 +1,6 @@
 # Samostatné výpočty s vlastním JSON
 
-[Reference JSON](vstup.md) · [Scénáře](scenare.md) · [Výsledky](vystup.md) · [Dokumentace](README.md)
+[Dokumentace](README.md) · [Tahák](tahak.md) · [Scénáře](scenare.md) · [Vstupy](vstup.md) · [Výsledky](vystup.md)
 
 Každý příkaz níže má vlastní strukturu vstupu. Ukázkový objekt uložte samostatně do souboru a jeho cestu
 předejte danému nástroji. [Katalog výpočtů](../skills/cz-taxes/references/vypocty.md) shrnuje i příkazy nad

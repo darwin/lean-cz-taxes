@@ -1,5 +1,7 @@
 # Tři rozhovory nad daňovými scénáři
 
+[Dokumentace](README.md) · [Tahák](tahak.md) · [Scénáře](scenare.md) · [Vstupy](vstup.md) · [Výsledky](vystup.md)
+
 Jde o syntetické příklady pro ověření zápisu a práce s agentem. Výsledky pocházejí z lokálního modelu.
 Vždy lze otevřít zdrojový dokument, přečíst si předpoklady a změnit jediný údaj.
 

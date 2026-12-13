@@ -1,5 +1,7 @@
 # Jak může 40 haléřů rozhodnout o 17 948 Kč?
 
+[Dokumentace](README.md) · [Jak číst výsledky](vystup.md) · [Hranice modelu](hranice-modelu.md) · [Ověření](overeni.md) · [Výkladové otázky](otazky.md)
+
 Živnostník v roce 2025 utržil 279 339 Kč. Činnost byla vedlejší po všech dvanáct měsíců,
 k důchodovému pojištění se dobrovolně nepřihlásil. Uplatňuje výdaje ve výši 60 %.
 Podle toho, kdy zaokrouhlíme výdaje na celé koruny, vyjde v modelu důchodové pojistné buď **0 Kč**,

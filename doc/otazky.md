@@ -1,5 +1,7 @@
 # Výkladové otázky a rozhodnutí
 
+[Dokumentace](README.md) · [Jak číst výsledky](vystup.md) · [Hranice modelu](hranice-modelu.md) · [Ověření](overeni.md)
+
 U otevřených otázek uvádíme volbu modelu a její dopad. Vyřešené otázky uchováváme s datem rozhodnutí a zdrojem.
 
 ## Rychlý přehled

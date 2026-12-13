@@ -1,5 +1,7 @@
 # Jak číst výsledky
 
+[Dokumentace](README.md) · [První výpočet](rychly-start.md) · [Tahák](tahak.md) · [Scénáře](scenare.md) · [Vstupy](vstup.md)
+
 Nejdřív si ujasněte, na kterou otázku hledáte odpověď. V [terminálu](scenare.md#výstup-v-terminálu)
 má každá varianta nebo spolupracující osoba v přehledu `cz-tax run` vlastní řádek.
 Ve výpisu `--plain` a v tabulce `dpfo` má vlastní sloupec. Částky jsou v Kč.
@@ -46,6 +48,21 @@ Na zálohách už zaměstnanec odvedl o 840 Kč více. Proto se ve druhé varian
 Rozdíl roční daně je **0 Kč**. Čistý tok nelze porovnat, protože v obou variantách chybí `tok`.
 Roční `zamestnani` navíc neobsahuje podklady k výpočtu pojistného zaměstnance.
 Pro ně použijte [měsíční mzdy](vstup/prijmy.md#zaměstnání-a-dohody).
+
+## Jak vznikl doplatek
+
+V [uzavřeném plánu živnostníka](../examples/denik/2026/plan.md) vyjde roční daň po bonusu
+33 783 Kč. Na zálohách už zaplatil 28 200 Kč. **Zbývá doplatit 5 583 Kč.**
+
+<!-- overit -->
+```bash
+./cz-tax run examples/denik/2026/plan.md --varianta "Skutečnost" --ucel doplatek --strict
+```
+
+V terminálu uvidíte vedle výsledku i rozpis. V [HTML zprávě](nastroje.md#zpráva-o-variantách)
+otevřete **Jak vyšel výsledek**. Pod odkazem **Ukázat podklady** najdete k zadaným částkám
+zdroj a datum potvrzení, pokud jste je uvedli. Rozpis se zobrazí jen tehdy, když z podkladů
+lze doložit celé saldo. Případné doplatky zdravotního a důchodového pojistného se řeší zvlášť.
 
 ## Kdy zbude víc peněz
 

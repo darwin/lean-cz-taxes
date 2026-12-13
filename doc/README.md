@@ -1,6 +1,13 @@
 # Dokumentace lean-cz-taxes
 
-[O projektu](../README.md) · [První vlastní výpočet](rychly-start.md) · [Návod pro agenta](../skills/cz-taxes/SKILL.md)
+[O projektu](../README.md) · [První vlastní výpočet](rychly-start.md) · [Práce s agentem](s-agentem.md) · [Tahák](tahak.md)
+
+| Co chci udělat | Kde začít |
+| --- | --- |
+| Mám vlastní částky a svého agenta | [První rozhovor](s-agentem.md#první-návštěva) a [instrukce přímo pro agenta](../skills/cz-taxes/SKILL.md) |
+| Chci si výpočet spustit sám | [Instalace](rychly-start.md#instalace) a [první srovnání](rychly-start.md#1-porovnejte-tři-varianty) |
+| Chci zjistit, proč mi vyšel doplatek | [Rozpis daně a záloh](vystup.md#jak-vznikl-doplatek) a [zpráva v HTML](nastroje.md#zpráva-o-variantách) |
+| Chci upravit existující scénář | [Tahák pro zápis](tahak.md) a [příklady polí](vstup.md#kde-hledat-jednotlivá-pole) |
 
 ## Co mohu spočítat
 

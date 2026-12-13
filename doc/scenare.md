@@ -1,27 +1,20 @@
 # Daňové scénáře v Markdownu
 
+[Dokumentace](README.md) · [První výpočet](rychly-start.md) · [Tahák](tahak.md) · [Vstupy](vstup.md) · [Výsledky](vystup.md)
+
 Do jednoho souboru můžete napsat otázku, předpoklady i vstupy výpočtu. Příkaz `cz-tax` přečte označené
 bloky `dane`. Ostatní text zůstane pro vás a vašeho agenta. Výstupem překladu je běžný
 [vstupní JSON](vstup.md), který dál zpracuje stejný model v Leanu.
 
-[Rychlý start](rychly-start.md) · [Šablony pro vlastní údaje](podklady.md) ·
+[Šablony](podklady.md) · [Práce s agentem](#práce-s-agentem) ·
 [Příkazy](#příkazy) · [Výstup v terminálu](#výstup-v-terminálu) · [Řešení problémů](faq.md#řešení-problémů)
 
 ## Práce s agentem
 
-Dejte agentovi přístup k místnímu projektu, k adresáři se scénáři a k příkazové řádce.
-Odkaz na [`skills/cz-taxes/SKILL.md`](../skills/cz-taxes/SKILL.md) mu stačí i bez instalace.
-Pokud váš nástroj podporuje skills, můžete mu zpřístupnit celý adresář `skills/cz-taxes/`
-včetně `references/`. U samostatné kopie mu sdělte i cestu k projektu.
-
-Při první návštěvě popište, jaké rozhodnutí řešíte. Při další stačí odkázat na uložený dokument.
-Například „V `2026.md` přidej variantu s další zakázkou. Do konce roku by mi přišlo 200 tisíc navíc
-ze stejné živnosti bez dalších výdajů. Kolik navíc mi zbude?“ Příkaz `diff` vám umožní změny
-zkontrolovat i bez agenta. [Další rozhovory a očekávané výsledky](pribehy.md)
-
-Výpočet probíhá na vašem počítači. To, které části rozhovoru, dokumentů a výstupů odejdou
-k poskytovateli agenta, závisí na jeho nastavení. Pro výpočet nepotřebujete identifikační údaje.
-Chcete-li částky ponechat jen u sebe, použijte příkazy přímo nebo pracujte s lokálním agentem.
+[První rozhovor, změna plánu a uzavření roku](s-agentem.md) obsahuje tři zadání, která můžete
+poslat vlastnímu agentovi. Agentovi stačí místní [instrukce](../skills/cz-taxes/SKILL.md).
+Pokud používáte samostatnou kopii, přiložte i `references/` a cestu k projektu.
+[Příklady rozhovorů s výsledky](pribehy.md)
 
 ## První srovnání
 

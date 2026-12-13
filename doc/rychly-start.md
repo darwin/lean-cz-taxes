@@ -1,5 +1,7 @@
 # První vlastní výpočet
 
+[Dokumentace](README.md) · [Tahák](tahak.md) · [Scénáře](scenare.md) · [Vstupy](vstup.md) · [Výsledky](vystup.md)
+
 Zjistíte, kolik živnostníkovi zbude ze zakázky za 200 000 Kč navíc. Použijete syntetický
 [příklad OSVČ](../examples/scenare/osvc.md). Otevřete terminál v kořeni projektu, kde leží `cz-tax`.
 
@@ -52,6 +54,10 @@ Skript nabízí příkazy, jejich volby a účely. Soubory doplňuje shell.
 První srovnání mění způsob uplatnění výdajů. Při stejných tržbách a nákladech vycházejí
 skutečné výdaje o **31 896 Kč** lépe. Druhé srovnání předpokládá první pásmo paušálního
 režimu už od ledna. [Co jsme o živnostníkovi předpokládali](pribehy.md)
+
+Celé částky zobrazí `./cz-tax run examples/scenare/osvc.md`.
+
+![Terminál s roční daní, oběma pojistnými, odvody a čistým tokem](obrazky/terminal.png)
 
 ## 2. Uložte vlastní kopii
 

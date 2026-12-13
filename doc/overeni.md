@@ -1,5 +1,7 @@
 # Jak se model ověřuje
 
+[Dokumentace](README.md) · [Jak číst výsledky](vystup.md) · [Hranice modelu](hranice-modelu.md) · [Výkladové otázky](otazky.md)
+
 Jakou oporu má konkrétní částka? [Průchod příkladem](halere.md) vede od vstupu přes
 výpočet a záznam EPO až k důkazu. Při kontrole vlastního výsledku začněte
 [ročním dokladem](vystup.md#doklad-v-json).

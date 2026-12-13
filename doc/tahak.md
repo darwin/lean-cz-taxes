@@ -1,0 +1,60 @@
+# Tahák pro scénáře
+
+[Dokumentace](README.md) · [První výpočet](rychly-start.md) · [Podrobný zápis](scenare.md) · [Pole vstupu](vstup.md)
+
+## Jedna otázka a dvě varianty
+
+Uložte následující text jako `plan.md` mimo repozitář. Příkazy patří do bloků `dane`.
+Text okolo nich může vysvětlovat, proč jste se rozhodli právě takhle.
+
+<!-- overit -->
+````markdown
+# Co změní potvrzený dar?
+
+```dane
+rok 2026
+varianta "Bez daru"
+    zamestnani = 600 000 Kč
+    platbyDane.srazeneZalohy = 60 000 Kč zdroj "Potvrzení od zaměstnavatele"
+
+varianta "S darem" z "Bez daru"
+    odpocty.dary = 12 000 Kč zdroj "Potvrzení spolku" potvrzeno 2027-01-08
+```
+````
+
+V kořeni projektu spusťte `./cz-tax diff ~/moje-dane/plan.md --ucel doplatek --strict`.
+Cestu přizpůsobte umístění souboru. Kladné saldo znamená doplatek, záporné přeplatek.
+
+## Zápis v bloku `dane`
+
+| Záměr | Zápis |
+| --- | --- |
+| [Přiznat neznámou částku](scenare.md#odhady-a-chybějící-údaje) | `odpocty.uroky = ?` |
+| Zapsat známou nulu | `odpocty.uroky = 0 Kč` |
+| Označit odhad a jeho původ | `osvc.zivnost = ~1 300 000 Kč zdroj "Rozpočet"` |
+| Přidat poznámku | `osvc.vydaje = "pausal" # výdaje procentem` |
+| [Vložit podklad](scenare.md#sdílené-podklady-a-odvozené-varianty) | `pouzij "spolecne/rodina.md"` |
+| Odstranit zděděné pole | `odeber odpocty.dary` |
+| [Zahájit řadu let](scenare.md#nezávislé-roky-a-řada-let) | `roky` a na dalším řádku `rok 2026` |
+| [Převzít hotovou variantu](scenare.md#převzetí-roční-varianty) | `prevezmi "2026/plan.md" variantu "Skutečnost"` |
+| Navázat na předchozí rok | `rok 2027 z 2026` |
+
+Vnořený objekt se doplňuje po polích. Seznam se nahrazuje celý. [Příklad s vloženými podklady](../examples/scenare/domacnost.md) ·
+[Příklad přes tři roky](../examples/denik/vyhled.md)
+
+## Který příkaz potřebuji
+
+Po `./cz-tax` následuje příkaz, cesta k dokumentu a případné volby.
+
+| Potřebuji | Příkaz | Užitečná volba |
+| --- | --- | --- |
+| Najít otazníky a odhady | `pending` | `--varianta "S darem"` |
+| Ověřit úplnost pro svou otázku | `check` | `--ucel doplatek --strict` |
+| Dohledat původ údaje | `show` | `--varianta "S darem"` |
+| Vidět roční výpočet nebo rozdíl | `run` nebo `diff` | `--detail` |
+| Spočítat navazující roky | `years` | `--ucel odvody` |
+| Uložit přehled pro prohlížeč | `report` | `--html > ~/prehled.html` |
+| Získat vstup nebo doklad | `compile` nebo `run` | `compile` vrací JSON vždy, u `run` přidejte `--json` |
+
+[Účel výpočtu](scenare.md#stačí-údaje-pro-moji-otázku) držte stejný u kontroly i výpočtu.
+`--ready` přeskočí roční varianty s otazníkem. **Odhady zůstanou zahrnuté.**

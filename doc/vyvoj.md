@@ -1,5 +1,7 @@
 # Struktura repozitáře a zdrojové texty
 
+[Dokumentace](README.md) · [Ověření](overeni.md) · [Návrhy zákonů](aviza.md) · [Sesterské projekty](sesterske-projekty.md)
+
 Pro toho, kdo chce model číst, rozšiřovat nebo znovu sestavit jeho zdrojové texty. Závazné konvence citací, kódu a commitů drží [AGENTS.md](../AGENTS.md).
 
 [Architektura](#od-scénáře-k-dokladu) · [Kde začít](#struktura) ·

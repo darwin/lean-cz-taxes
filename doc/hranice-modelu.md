@@ -1,5 +1,7 @@
 # Hranice modelu
 
+[Dokumentace](README.md) · [Jak číst výsledky](vystup.md) · [Ověření](overeni.md) · [Výkladové otázky](otazky.md)
+
 Co model předpokládá, co přebírá ze vstupu a co nepočítá. Formát vstupního souboru a jednotlivá pole popisuje [Vstupní JSON](vstup.md), výkladová rozhodnutí [Výkladové otázky](otazky.md).
 
 Roční výpočet DPFO, pojistného OSVČ, OBZP, paušálního režimu a obratu pro DPH pokrývá roky 2025, 2026 a 2027. Co se v roce 2027 liší, shrnuje [Rok 2027](#rok-2027). Číselné příklady níže bez vyznačeného roku odpovídají výchozímu období 2026.

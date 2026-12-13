@@ -1,6 +1,6 @@
 # Rozbor variant a termíny
 
-[Reference JSON](vstup.md) · [Scénáře](scenare.md) · [Výsledky](vystup.md) · [Dokumentace](README.md)
+[Dokumentace](README.md) · [Tahák](tahak.md) · [Scénáře](scenare.md) · [Vstupy](vstup.md) · [Výsledky](vystup.md)
 
 [Katalog příkazů s ukázkami](../skills/cz-taxes/references/vypocty.md) uvádí podporované formáty. Roční
 nástroje níže pracují s variantami po rozbalení základů. Číslování variant začíná jedničkou. Soukromé
@@ -125,6 +125,8 @@ Stejný výstup pro Markdown dává `./cz-tax report examples/scenare/osvc.md`. 
 ./cz-tax report examples/scenare/osvc.md --html > ~/srovnani.html
 ./cz-tax report examples/denik/2026/plan.md --varianta Skutečnost --ucel doplatek --html > ~/doplatek.html
 ```
+
+![Porovnání tří variant OSVČ a složení odvodů v prvním pásmu](obrazky/zprava.png)
 
 V horní části vyberte variantu. Pod přehledem rozbalte výpočet a přes **Ukázat podklady** přejděte
 na hodnoty, jejich zdroje a data potvrzení. Šipka u vstupu ukazuje změnu proti základu.

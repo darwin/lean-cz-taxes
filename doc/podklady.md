@@ -1,8 +1,10 @@
 # Soukromé scénáře v průběhu let
 
+[Dokumentace](README.md) · [Tahák](tahak.md) · [Scénáře](scenare.md) · [Vstupy](vstup.md) · [Výsledky](vystup.md)
+
 Scénář je záznam rozhodnutí. K číslům si poznamenejte, ke kterému období patří, z čeho pocházejí
 a co ještě čeká na potvrzení. Veřejný projekt obsahuje jen syntetické příklady. Vlastní dokumenty
-a výsledky mějte mimo jeho adresář. [Co může vidět váš agent](scenare.md#práce-s-agentem)
+a výsledky mějte mimo jeho adresář. [Co může vidět váš agent](s-agentem.md#první-návštěva)
 
 ## Začněte šablonou
 

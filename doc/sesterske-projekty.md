@@ -1,5 +1,7 @@
 # Sesterské projekty
 
+[Dokumentace](README.md) · [Vývoj](vyvoj.md) · [Ověření](overeni.md) · [Návrhy zákonů](aviza.md)
+
 Výběr veřejných projektů, které převádějí konkrétní předpisy do kódu. U každého je ukázka pravidla,
 důkazu nebo testu a námět pro český model. Zdroje ověřeny 11. prosince 2026.
 

@@ -15,7 +15,7 @@ varianta "Skutečné výdaje" z "Výdajový paušál"
 **Se skutečnými výdaji mu zbude o 31 896 Kč víc.** V obou variantách odešla z účtu stejná částka.
 Liší se výdaje uplatněné při výpočtu daně a pojistného.
 
-[První vlastní výpočet](doc/rychly-start.md) · [Práce s agentem](#s-vlastním-agentem) ·
+[První vlastní výpočet](doc/rychly-start.md) · [S agentem](doc/s-agentem.md) · [Tahák](doc/tahak.md) ·
 [Katalog výpočtů](doc/README.md#co-mohu-spočítat) · [Ověření výsledku](#proč-výsledkům-věřit) ·
 [Vývoj modelu](doc/vyvoj.md)
 
@@ -47,6 +47,18 @@ Druhé srovnání předpokládá, že živnostník už od ledna splňuje podmín
 Volba `--detail` ukáže i změny vstupů. [Výstup v terminálu](doc/scenare.md#výstup-v-terminálu)
 se přizpůsobí šířce okna a respektuje `NO_COLOR`. Pro strojové zpracování použijte `--json`.
 
+Pro celkové částky spusťte `./cz-tax run examples/scenare/osvc.md`. Stejné výsledky si můžete
+[otevřít jako samostatnou zprávu](doc/nastroje.md#zpráva-o-variantách) s podklady, výpočtem a citacemi.
+
+<details>
+<summary>Porovnat náhledy terminálu a HTML zprávy</summary>
+
+![Terminál se složením odvodů a čistým tokem tří variant OSVČ](doc/obrazky/terminal.png)
+
+![Zpráva za rok 2026 s vybraným prvním pásmem a rozdílem proti výdajovému paušálu](doc/obrazky/zprava.png)
+
+</details>
+
 ## Vlastní scénář
 
 V [rychlém startu](doc/rychly-start.md) přidáte zakázku za 200 000 Kč. Pro vlastní údaje si můžete
@@ -65,10 +77,11 @@ Agentovi s přístupem k souborům a terminálu můžete dát rovnou tento úkol
 > za rok 2026. Zeptej se mě na chybějící údaje a scénář ulož do `~/moje-dane/2026.md`.
 > Kdybych dostal další zakázku, chci ji později porovnat s původním plánem.
 
+[Návod pro práci s agentem](doc/s-agentem.md) vás provede od prvních otázek po uzavření roku.
 Jak se k plánu vrátit za rok, ukazuje [jeden živnostník ve třech letech](examples/denik/README.md).
 Příkaz `./cz-tax pending examples/denik/vyhled.md` dohledá, co ještě čeká na potvrzení.
 
-[Návod pro agenta](skills/cz-taxes/SKILL.md) · [Soukromí a nastavení](doc/scenare.md#práce-s-agentem) ·
+[Návod pro agenta](skills/cz-taxes/SKILL.md) · [Soukromí a nastavení](doc/s-agentem.md#první-návštěva) ·
 [Ukázkové rozhovory](doc/pribehy.md) · [Deset scénářů při další návštěvě](examples/zkousky/README.md)
 
 ## Co model pokrývá

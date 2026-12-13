@@ -1,6 +1,6 @@
 # Časté otázky a řešení problémů
 
-[První výpočet](rychly-start.md) · [Šablony](podklady.md) · [Jak číst výsledky](vystup.md) · [Řešení problémů](#řešení-problémů)
+[Dokumentace](README.md) · [První výpočet](rychly-start.md) · [Šablony](podklady.md) · [Jak číst výsledky](vystup.md) · [Řešení problémů](#řešení-problémů)
 
 ## Slovníček
 
@@ -47,6 +47,10 @@ pro [nevyhlášené parametry roku](vstup/roky.md#rok-bez-vyhlášených-paramet
 vysvětluje, co navíc dokládají citace, věty a porovnání s formuláři.
 
 ## Řešení problémů
+
+Jestli selhává i dodaný příklad, spusťte `./cz-tax doctor`. Předávaný výpis
+`./cz-tax --version` určí verzi projektu a konkrétní sestavení bez údajů ze scénáře.
+[Instalace](rychly-start.md#instalace)
 
 Spusťte `./cz-tax check CESTA.md`. V terminálu hledejte u chyby položku `Místo` se souborem,
 řádkem a sloupcem. V [původním výpisu](scenare.md#výstup-v-terminálu) jsou na začátku zprávy.

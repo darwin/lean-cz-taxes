@@ -1,5 +1,7 @@
 # Co model počítá a dokazuje
 
+[Dokumentace](README.md) · [Jak číst výsledky](vystup.md) · [Hranice modelu](hranice-modelu.md) · [Ověření](overeni.md) · [Výkladové otázky](otazky.md)
+
 Přehled rozsahu výpočtu, dokázaných vět a konkrétních částek, které z nich plynou. Předpoklady a vynechané případy uvádí [Hranice modelu](hranice-modelu.md).
 
 [Změna příjmu](#věty-o-změně-příjmu) · [Zdravotní](#zdravotní-pojistné-osvč-za-roky-2025-až-2027) · [Důchodové](#důchodové-pojistné-osvč-za-roky-2025-až-2027) · [Paušální režim](#paušální-režim-za-roky-2025-až-2027) · [Body zvratu](#kdy-se-paušální-režim-vyplatí) · [Skoky](#skoky)
