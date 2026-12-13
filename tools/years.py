@@ -89,9 +89,9 @@ def annual_query(entry, variant):
     return query
 
 
-def assess(entry, variant):
+def assess(entry, variant, calculate=run_model):
     """Rok bez vyhlasenych parametru se pocita s predpokladem a vysledek ho nese."""
-    data = single_person_batch(annual_query(entry, variant))
+    data = single_person_batch(annual_query(entry, variant), calculate)
     return dict(data["varianty"][0], odhad=data.get("odhad"))
 
 
@@ -196,7 +196,7 @@ def carry(previous, variant, year, month, pending, term):
     return carried, notes, later
 
 
-def compute(years, notify=silent):
+def compute(years, notify=silent, calculate=run_model):
     results, pending = [], []
     for entry in track(years, "Počítám roky", notify):
         variant = copy.deepcopy(entry["vlastni"])
@@ -204,7 +204,7 @@ def compute(years, notify=silent):
         if results:
             carried, notes, pending = carry(results[-1], variant, entry["rok"], entry["mesicPrehledu"], pending, entry["lhutaPriznani"])
         try:
-            outcome = assess(entry, variant)
+            outcome = assess(entry, variant, calculate)
         except ValueError as error:
             raise ValueError(f"rok {entry['rok']}: {str(error).removeprefix('chyba: ')}") from None
         results.append({"rok": entry["rok"], "lhutaPriznani": entry["lhutaPriznani"],

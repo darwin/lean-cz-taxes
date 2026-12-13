@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-from decimal import Decimal
 from pathlib import Path
 import sys
 
 import review
 from cli_help import CliParser
-from model_cli import expand_scenarios, form_notes, read_with_document, run_model
+from model_cli import build_receipt, expand_scenarios, form_notes, read_with_document, with_quotes
 from presentation import LABELS, correction_value, settlement
 from progress import silent, track
 from report_html import html
@@ -137,23 +136,27 @@ def render(receipt, parts, as_html):
 def build(source, purpose="auto", strict=False):
     """Doklad, hranice se zmenou za nimi a oddily zpravy pro zadany soubor variant."""
     data, document = read_with_document(source)
-    computed = run_model(data, parse_float=Decimal)
+    computed, quotes = with_quotes(data)
     control = review.annual(computed, purpose)
     if document:
         review.annotate(control, document.notes())
     if strict:
         review.require(control)
-    return build_data(data, computed, control, notes=document.notes() if document else None)
+    return build_data(computed, quotes, control, notes=document.notes() if document else None)
 
 
-def build_data(data, computed, control, notify=silent, notes=None):
-    options, scenarios = expand_scenarios(data, computed)
-    # Doklad se pocita z puvodniho zapisu, aby znal zaklad odvozenych variant.
+def build_data(computed, quotes, control, notify=silent, notes=None):
+    options, scenarios = expand_scenarios(computed["vstup"], computed)
     notify("Připravuji doklad")
-    receipt = run_model(data, "--json")
+    receipt = build_receipt(computed, quotes)
     receipt.update(kontrola=control, vstup=computed["vstup"], podklady=notes,
                    pokryti=review.annual(computed, "odvody")["polozky"])
-    limits = [person for scenario in track(scenarios, "Hledám hranice", notify) for person in reserves(options, scenario)]
+    people = [[] for _ in scenarios]
+    for item, record in zip(control["polozky"], computed["varianty"]):
+        people[item["oddil"]].append(record)
+    limits = []
+    for i, scenario in enumerate(track(scenarios, "Hledám hranice", notify)):
+        limits.extend(reserves(options, scenario, assessed=people[i]))
     notify("Sestavuji zprávu")
     return receipt, limits, sections(receipt, limits)
 

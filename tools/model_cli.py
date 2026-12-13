@@ -49,11 +49,25 @@ def run_model(data, command="--data", parse_float=None):
     return json.loads(model_output(data, command), parse_float=parse_float)
 
 
-def single_person_batch(data):
+def with_quotes(data):
+    """Jeden rocni vypocet pro kontrolu rozsahu i pro doklad s citacemi."""
+    bundle = run_model(data, "--bundle", parse_float=Decimal)
+    return dict(bundle["data"], vstup=bundle["vstup"]), bundle["quotes"]
+
+
+def build_receipt(computed, quotes):
+    # Doklad upravuje radky a vynecha interni skupiny. Puvodni data zustanou pro hledani hranic.
+    from receipt import receipt
+    data = {k: v for k, v in computed.items() if k != "vstup"}
+    data["varianty"] = [dict(record) for record in computed["varianty"]]
+    return receipt(data, quotes)
+
+
+def single_person_batch(data, calculate=run_model):
     """Pro nastroje, ktere jedne vstupni variante prirazuji prave jednu osobu."""
     if any(isinstance(v, dict) and "spoluprace" in v for v in data["varianty"]):
         raise ValueError("tento nástroj nepodporuje spolupráci, vyžaduje jednoho poplatníka na variantu")
-    result = run_model(data)
+    result = calculate(data)
     if len(result["varianty"]) != len(data["varianty"]):
         raise ValueError("počet výsledků neodpovídá počtu vstupních variant")
     return result

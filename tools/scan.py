@@ -50,23 +50,26 @@ class Series:
             chunk = missing[i:i + BATCH]
             variants = [self.changed(s, start, x) for x in chunk for s, start in zip(self.scenarios, self.start)]
             assessed = single_person_batch(dict(self.options, varianty=variants))["varianty"]
-            if self.names is None:
-                self.names = [v["nazev"] for v in assessed[:len(self.scenarios)]]
             width = len(self.scenarios)
             for j, x in enumerate(chunk):
-                row = []
-                for start, v in zip(self.start, assessed[j * width:(j + 1) * width]):
-                    amounts = dict(v["castky"])
-                    if amounts["tokPoOdvodech"] is not None:
-                        amounts["tokPoOdvodech"] += cash_change(self.path, self.key, Decimal(x) - start, self.cash)
-                    row.append(amounts)
-                self.cache[x] = row
-                people = assessed[j * width:(j + 1) * width]
-                self.status[x] = [{h["id"]: h["splneno"] for h in v["hranice"]} for v in people]
-                self.bands[x] = [{h["id"]: (h["mez"], h["deklarace"]) for h in v["hranice"]
-                                  if h["id"].startswith("pasmo")} for v in people]
-                for v in people:
-                    self.boundaries.update((h["id"], h) for h in v["hranice"])
+                self.record(x, assessed[j * width:(j + 1) * width])
+
+    def record(self, x, people):
+        """Jedna hodnota pole pro vsechny varianty, vcetne jiz spocitaneho vychoziho bodu."""
+        if self.names is None:
+            self.names = [v["nazev"] for v in people]
+        row = []
+        for start, v in zip(self.start, people):
+            amounts = dict(v["castky"])
+            if amounts["tokPoOdvodech"] is not None:
+                amounts["tokPoOdvodech"] += cash_change(self.path, self.key, Decimal(x) - start, self.cash)
+            row.append(amounts)
+        self.cache[x] = row
+        self.status[x] = [{h["id"]: h["splneno"] for h in v["hranice"]} for v in people]
+        self.bands[x] = [{h["id"]: (h["mez"], h["deklarace"]) for h in v["hranice"]
+                          if h["id"].startswith("pasmo")} for v in people]
+        for v in people:
+            self.boundaries.update((h["id"], h) for h in v["hranice"])
 
     def boundary(self, x, variant, name):
         info = self.boundaries[name]
@@ -123,12 +126,15 @@ def crossing(series, variant, boundary, limit=10 ** 10):
         return None
 
     step = max(1, int(abs(number(boundary["rezerva"])) * scale))
-    ladder, total = [], 0
+    # Kdyz pole meni sledovanou velicinu primo, sousedni body kolem rezervy
+    # uz v prvni davce rozlisi dosazeni meze a jeji prekroceni.
+    ladder = [o for o in (step - 1, step, step + 1) if 0 < o <= maximum]
+    total = 0
     while total < maximum:
         total = min(maximum, total + step)
         ladder.append(total)
         step *= 2
-    found = bracket(ladder, 0)
+    found = bracket(sorted(set(ladder)), 0)
     if not found:
         return None
     lo, hi, blocked = found

@@ -6,7 +6,7 @@ import json
 import os
 import subprocess
 
-from model_cli import DPFO, ROOT, money_json, run_model
+from model_cli import DPFO, ROOT, build_receipt, money_json, run_model, with_quotes
 from progress import silent, track
 import review
 from scenario_reader import finite_number, unique_object
@@ -78,23 +78,33 @@ def read_input(path, root=None, names=(), ready=False):
 
 def calculate(data, purpose, strict, notes, notify):
     """Zachyti take ucinnou podobu vstupu po vsech prenosech."""
+    computed = []
+    quotes = None
+
+    def capture(query):
+        # Vsechny roky snimku pouzivaji stejny sestaveny model a soubor citaci.
+        nonlocal quotes
+        if quotes is None:
+            result, quotes = with_quotes(query)
+        else:
+            result = run_model(query, parse_float=Decimal)
+        computed.append(result)
+        return result
+
     if isinstance(data, dict) and "roky" in data:
         entries = years.read_years(data)
-        records = years.compute(entries, notify)
+        records = years.compute(entries, notify, capture)
         control = review.series(records, purpose)
         result = years.summary(records)
-        inputs = [years.annual_query(entry, row["vstup"]) for entry, row in zip(entries, records)]
     else:
         notify("Počítám varianty")
-        expanded = run_model(data, parse_float=Decimal)
+        expanded = capture(data)
         control = review.annual(expanded, purpose)
         result = {"vstup": expanded["vstup"]}
-        inputs = [data]
     review.annotate(control, notes)
     if strict:
         review.require(control)
-    receipts = [run_model(query, "--json", parse_float=Decimal)
-                for query in track(inputs, "Připravuji doklady", notify)]
+    receipts = [build_receipt(row, quotes) for row in track(computed, "Připravuji doklady", notify)]
     return dict(result, kontrola=control, doklady=receipts)
 
 

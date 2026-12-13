@@ -1138,6 +1138,7 @@ class CommandLineTests(unittest.TestCase):
         sys.path.insert(0, str(ROOT / "tools"))
         self.addCleanup(sys.path.remove, str(ROOT / "tools"))
         import report
+        from model_cli import money_json
         source = EXAMPLES / "varianty.json"
         receipt, limits, parts = report.build(source)
         text = report.markdown(receipt["rok"], parts)
@@ -1156,7 +1157,7 @@ class CommandLineTests(unittest.TestCase):
 
         def numbers(value):
             return set(re.findall(r"\d+", re.sub(r"(?<=\d) (?=\d)", "", value)))
-        evidence = numbers(json.dumps([receipt, limits], ensure_ascii=False))
+        evidence = numbers(money_json([receipt, limits]))
         body = re.sub(r"(?m)^\d+\. ", "", text)
         self.assertEqual(numbers(body) - evidence, set())
         self.assertIn("<li>OSVC pausalni dan: čistý tok 390 072 Kč, odvody 109 928 Kč</li>", report.html(receipt, parts))

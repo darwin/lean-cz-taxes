@@ -9,9 +9,10 @@ from scan import Series, UnreachableBoundary, crossing, plain
 KINDS = {"strop": "strop", "mez": "mez", "prah": "práh"}
 
 
-def reserves(options, scenario, cash="auto"):
+def reserves(options, scenario, cash="auto", assessed=None):
     """Hranice kazdeho poplatnika varianty. Zmenu za hranici dohleda v prvnim poli, ktere velicinu meni."""
-    assessed = run_model(dict(options, varianty=[scenario]))["varianty"]
+    if assessed is None:
+        assessed = run_model(dict(options, varianty=[scenario]))["varianty"]
     result = []
     searched = {}
     for person in assessed:
@@ -20,7 +21,11 @@ def reserves(options, scenario, cash="auto"):
             row = dict(boundary)
             if len(assessed) == 1 and boundary["pole"]:
                 path = boundary["pole"][0]
-                series = searched.setdefault(path, Series(options, [scenario], path, cash))
+                if path not in searched:
+                    series = Series(options, [scenario], path, cash)
+                    series.record(series.start[0], assessed)
+                    searched[path] = series
+                series = searched[path]
                 try:
                     found = crossing(series, 0, boundary)
                 except UnreachableBoundary as error:

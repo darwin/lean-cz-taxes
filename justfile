@@ -10,6 +10,16 @@ build:
 check-docs: build
     python3 -BEs tools/test_docs.py
 
+# rychla zpetna vazba pri praci na rozhrani, scenarich nebo dokumentaci
+check-fast: build
+    python3 -BEs tools/test_docs.py DocumentationTests.test_links
+    python3 -BEs tools/test_scenarios.py ScenarioTests.test_published_variants ScenarioTests.test_model_diagnostics ScenarioTests.test_receipt_reuse
+    python3 -BEs tools/test_presentation.py
+
+# zmeri samostatne behy CLI nad prilozenymi scenari
+bench: build
+    python3 -BEs tools/benchmark.py
+
 # overi model, prilozene texty, citace, historicka zneni, extrakci zdroju, rozhrani prikazu a shodu s vnejsimi pripady
 check: check-docs
     python3 -BEs tools/source_manifest.py verify

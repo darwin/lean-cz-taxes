@@ -64,6 +64,19 @@ Pro dohledání původu hodnoty použijte `show`, pro vysvětlení výsledku [ro
 | Kontroly | [justfile](../justfile), [ověření modelu](overeni.md) a [testy dokumentace](overeni.md#kontrola-dokumentace) |
 | Návody | [Rozcestník](README.md), [instrukce pro agenta](../skills/cz-taxes/SKILL.md) a [katalog výpočtů](../skills/cz-taxes/references/vypocty.md) |
 
+## Kontrola při vývoji
+
+- `just check-fast` sestaví model, projde místní odkazy a ověří vzorové varianty, diagnostiku,
+  shodu dokladů, terminál a HTML. Hodí se po malé změně rozhraní.
+- `just check-docs` navíc vůči samotné kontrole odkazů spouští označené příklady v dokumentaci.
+- `just check` spustí úplnou kontrolu včetně zdrojových znění, citací a vnějších případů.
+- `just bench` změří medián ze tří samostatných běhů každého příkazu na syntetických scénářích.
+  Porovnávejte na stejném stroji. Měření zahrnuje start procesů a sestavení výstupu, který se neukládá.
+
+`dpfo --bundle` předá nástrojům rozbalený vstup, výsledky a citace najednou. `cz-tax` z nich sestaví
+stejný doklad jako `dpfo --json`. Při hledání hranic se znovu použije výchozí výsledek, další body
+propočítá model po dávkách. Snímek řady let používá jednu sadu citací a pro každý rok vybere účinné znění.
+
 ## Jak přidat pravidlo
 
 Příkladem je výpočet rozhodné částky pro vedlejší činnost. V

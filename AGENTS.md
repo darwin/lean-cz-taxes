@@ -108,6 +108,8 @@ Scope je oblast repa, ne typ změny.
 
 - `lake build` — sestaví model a ověří všechny věty.
 - `./cz-tax check examples/scenare/osvc.md` — ověří zápis i vstup v modelu.
+- `just check-fast` — sestavení, odkazy a vybrané testy scénářů, rozhraní a dokladu.
+- `just bench` — medián běhů CLI nad syntetickými příklady.
 - `just check-docs` — sestavení, místní odkazy, kotvy a [spustitelné ukázky](doc/overeni.md#kontrola-dokumentace).
 - `just check` — build a kontrola dokumentace + kontrola přiložených textů, citací a historických znění + testy nástrojů a CLI
   + shoda s vnějšími případy v `examples/formulare/` a `examples/priklady/` s přehledem pokrytí.

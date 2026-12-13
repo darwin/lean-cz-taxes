@@ -293,6 +293,18 @@ class ScenarioTests(ScenarioCase):
         self.assertEqual(model_output(expanded), (ROOT / "examples/varianty.txt").read_text(encoding="utf-8"))
         self.assertEqual(read_scenarios(path)[1], expected["varianty"])
 
+    def test_receipt_reuse(self):
+        from model_cli import build_receipt, with_quotes
+        data = compile_document(EXAMPLES / "osvc.md").data
+        expected = run_model(data, "--json", parse_float=Decimal)
+        raw = run_model(data, parse_float=Decimal)
+        with patch("subprocess.run", wraps=subprocess.run) as runs:
+            computed, quotes = with_quotes(data)
+            self.assertEqual(build_receipt(computed, quotes), expected)
+        self.assertEqual(runs.call_count, 1)
+        self.assertEqual(computed, raw)
+        self.assertNotIn("vstup", expected)
+
     def test_business(self):
         path = EXAMPLES / "osvc.md"
         doc = compile_document(path)

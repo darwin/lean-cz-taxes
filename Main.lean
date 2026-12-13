@@ -54,6 +54,7 @@ Roční výpočet
   Bez volby vypíše tabulku. Místo souboru lze uvést - pro standardní vstup.
   --json  Doklad s částkami, použitými pravidly, citacemi a korekcemi
   --data  Částky a rozbalený vstup bez citací
+  --bundle  Data a citace pro sestavení dokladu v cz-tax
   rozbal SOUBOR.json       Jen dědění pojmenovaných variant bez kontroly částek
 
 Další výpočty
@@ -107,9 +108,9 @@ def main (args : List String) : IO UInt32 := do
     match advanceCommand year band rest with
     | .ok result => IO.println result; return 0
     | .error e => IO.eprintln s!"chyba: {e}"; return 1
-  | [path] | ["--json", path] | ["--data", path] =>
+  | [path] | ["--json", path] | ["--data", path] | ["--bundle", path] =>
     if path.startsWith "-" && path != "-" || args.length == 1 && commands.contains path then
-      if ["--json", "--data"].contains path || commands.contains path then
+      if ["--json", "--data", "--bundle"].contains path || commands.contains path then
         IO.eprintln s!"chyba: za {path} chybí argument"
       else
         IO.eprintln s!"chyba: neznámá volba {path}"
@@ -125,10 +126,12 @@ def main (args : List String) : IO UInt32 := do
       if args.length == 2 then
         let data := assessmentData p assessed
         if args.head? == some "--data" then IO.println (data.setObjVal! "vstup" input).compress; return 0
+        let bundle := Json.mkObj [("data", data), ("quotes", toJson CzLaw.allQuotes)]
+        if args.head? == some "--bundle" then IO.println (bundle.setObjVal! "vstup" input).compress; return 0
         let bin := (← IO.appPath).parent.getD "."
         let script := bin / ".." / ".." / ".." / "tools" / "receipt.py"
         let result ← IO.Process.output { cmd := "python3", args := #["-B", script.toString] }
-          (some (Json.mkObj [("data", data), ("quotes", toJson CzLaw.allQuotes)]).compress)
+          (some bundle.compress)
         if result.exitCode != 0 then IO.eprint result.stderr; return result.exitCode
         IO.print result.stdout
         return 0

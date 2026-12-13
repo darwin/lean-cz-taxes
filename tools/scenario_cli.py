@@ -9,7 +9,7 @@ import review
 import scenario_views as views
 import years
 from cli_help import ScenarioParser
-from model_cli import DPFO, model_output, money_json, run_model
+from model_cli import DPFO, build_receipt, model_output, money_json, run_model, with_quotes
 from progress import Progress
 from scenarios import ScenarioError, Source, compile_document, leaves
 from terminal import terminal
@@ -178,7 +178,10 @@ def execute(args, document, term, notify):
             control = result["kontrola"]
         else:
             notify("Počítám varianty")
-            result = run_model(data, parse_float=Decimal)
+            if args.command == "report" or (args.command == "run" and args.json):
+                result, quotes = with_quotes(data)
+            else:
+                result = run_model(data, parse_float=Decimal)
             control = review.annual(result, args.ucel)
             review.annotate(control, document.notes(), document.skipped)
     except ValueError as error:
@@ -192,12 +195,12 @@ def execute(args, document, term, notify):
         return show(document, result, args.json, term)
     if args.command == "run":
         if args.json:
-            return money_json(dict(run_model(data, "--json", parse_float=Decimal), kontrola=control))
+            return money_json(dict(build_receipt(result, quotes), kontrola=control))
         if term:
             return views.run(term, result, control, args.detail)
         return review.present(model_output(data).rstrip("\n"), control)
     if args.command == "report":
-        receipt, _, parts = report.build_data(data, result, control, notify, document.notes())
+        receipt, _, parts = report.build_data(result, quotes, control, notify, document.notes())
         return report.render(receipt, parts, args.html).rstrip("\n")
     if args.command == "years":
         if term:
