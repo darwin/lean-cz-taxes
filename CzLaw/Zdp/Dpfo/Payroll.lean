@@ -42,7 +42,7 @@ theorem twelve_advances_2026 (w : Int) (h : 0 ≤ w) :
     let diff := 12 * grossAdvance p2026 w - tax16 p2026 (roundDown100 (12 * w))
     0 ≤ diff ∧ diff ≤ 312 := by
   have hm : p2026.averageWage = 48967 := by decide +kernel
-  unfold grossAdvance tax16 roundDown100 DanovyRad.Rounding.roundUpFromHalere rateThreshold
+  unfold grossAdvance tax16 tax16Halere roundDown100 DanovyRad.Rounding.roundUpFromHalere rateThreshold
   simp only [monthlyRoundingUnit, monthlyRateMultiple, rateThresholdMultiple, hm, rateBasic, rateHigh, pos]
   by_cases low : w ≤ 100 <;> simp only [low, ite_true, ite_false] <;> omega
 

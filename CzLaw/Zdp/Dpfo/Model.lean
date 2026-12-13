@@ -391,11 +391,15 @@ def reducedBase (t : Taxpayer) (p : Params := p2026) : Int := roundDown100 (base
 
 /-! ## Dan § 16 -/
 
-/-- § 16: 15 % do hranice, 23 % nad ni; vysledek zaokrouhlen na cele Kc nahoru
-(§ 146 odst. 1 danoveho radu). Pocita se v halerich, takze je presny. -/
+/-- § 16 odst. 1: dan v halerich pred zaokrouhlenim, pro radek 57 priznani. -/
+def tax16Halere (p : Params) (b : Int) : Int :=
+  rateBasic * min b (rateThreshold p) + rateHigh * pos (b - rateThreshold p)
+
+attribute [law_rule] tax16Halere
+
+/-- § 16: vysledek zaokrouhlen na cele Kc nahoru (§ 146 odst. 1 danoveho radu). -/
 def tax16 (p : Params) (b : Int) : Int :=
-  DanovyRad.Rounding.roundUpFromHalere
-    (rateBasic * min b (rateThreshold p) + rateHigh * pos (b - rateThreshold p))
+  DanovyRad.Rounding.roundUpFromHalere (tax16Halere p b)
 
 /-- § 16a odst. 1: samostatna sazba pro volbu podle § 8 odst. 8. -/
 def separateRate : Int := 15

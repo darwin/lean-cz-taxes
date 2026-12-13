@@ -181,6 +181,7 @@ class CommandLineTests(unittest.TestCase):
             result = invoke(DPFO, "--json", self.input)
             self.assertEqual(result.returncode, 0, result.stderr)
             data = json.loads(result.stdout)
+            self.assertIn("CzLaw.Zdp.Dpfo.tax16Halere", data["pravidla"])
             citations = data["pravidla"]["CzLaw.Zdp.Dpfo.tax16"]
             self.assertTrue(any(f"/{year}-" in q["eli"] and "§ 16" in q["ustanoveni"]
                                 and q["druh"] == "rule" for q in citations))
