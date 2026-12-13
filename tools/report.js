@@ -6,29 +6,81 @@ function setTheme(dark) {
 }
 setTheme(window.matchMedia("(prefers-color-scheme: dark)").matches);
 theme.onclick = () => setTheme(!root.classList.contains("dark"));
-document.querySelector("#print").onclick = () => window.print();
-const picker = document.querySelector("#variant");
-if (picker) {
-  function choose() {
-    for (const card of document.querySelectorAll(".hero")) {
-      card.hidden = card.dataset.index !== picker.value;
-    }
-    for (const row of document.querySelectorAll("tr[data-index]")) {
-      row.classList.toggle("chosen", row.dataset.index === picker.value);
-    }
+const printButton = document.querySelector("#print");
+printButton.onclick = () => window.print();
+theme.hidden = printButton.hidden = false;
+
+const cards = document.querySelectorAll(".hero");
+const rows = document.querySelectorAll("tr[data-index]");
+const results = document.querySelectorAll("#calculation article");
+const sources = document.querySelectorAll("#inputs details");
+
+function choose(index) {
+  const result = document.getElementById("result-" + index);
+  for (const card of cards) card.hidden = card.dataset.index !== index;
+  for (const article of results) article.hidden = article !== result;
+  for (const source of sources) source.hidden = source.id !== "source-" + result.dataset.source;
+  for (const row of rows) {
+    const active = row.dataset.index === index;
+    row.classList.toggle("chosen", active);
+    row.querySelector("input").checked = active;
   }
-  picker.onchange = choose;
-  choose();
 }
+
+// Bez skriptu vede nazev primo na rozpis. S nim lze prepinat i sipkami.
+for (const row of rows) {
+  const link = row.querySelector("a");
+  const radio = document.createElement("input");
+  radio.type = "radio";
+  radio.name = "variant";
+  radio.value = row.dataset.index;
+  radio.setAttribute("aria-controls", link.hash.slice(1));
+  radio.onchange = () => choose(radio.value);
+  const label = document.createElement("label");
+  label.append(radio, ...link.childNodes);
+  link.replaceWith(label);
+  row.onclick = event => {
+    if (!event.target.closest("label") && !window.getSelection().toString()) {
+      radio.focus({preventScroll:true});
+      radio.click();
+    }
+  };
+}
+choose(cards[0].dataset.index);
+
+const search = document.querySelector(".search");
+const input = search.querySelector("input");
+const citations = document.querySelectorAll("#laws li");
+function normalize(text) {
+  return text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/\s+/g, " ").trim();
+}
+function filterCitations() {
+  const query = normalize(input.value);
+  let count = 0;
+  for (const citation of citations) {
+    citation.hidden = query !== "" && !normalize(citation.textContent).includes(query);
+    if (!citation.hidden) count++;
+  }
+  search.querySelector("output").textContent = count ? count + " z " + citations.length : "Žádné shody";
+}
+input.oninput = filterCitations;
+filterCitations();
+search.hidden = false;
+
 function reveal() {
   const target = document.getElementById(location.hash.slice(1));
-  const panel = target?.closest("details");
-  if (!panel) return;
-  if (picker && panel.id.startsWith("result-")) {
-    picker.value = panel.id.slice(7);
-    picker.onchange();
+  if (!target) return;
+  if (target.id.startsWith("result-")) choose(target.id.slice(7));
+  if (target.id.startsWith("source-") && target.hidden) {
+    const result = Array.from(results).find(item => "source-" + item.dataset.source === target.id);
+    choose(result.id.slice(7));
   }
-  panel.open = true;
+  if (target.id.startsWith("rule-") && target.hidden) {
+    input.value = "";
+    filterCitations();
+  }
+  const panel = target.id === "inputs" ? target.querySelector("details:not([hidden])") : target.closest("details");
+  if (panel) panel.open = true;
   target.scrollIntoView();
 }
 window.addEventListener("hashchange", reveal);

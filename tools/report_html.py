@@ -10,17 +10,18 @@ from presentation import HEADERS, LABELS, calculation, component_changes, correc
 from scenarios import leaves
 
 HEADER = """
-<header id="top"><div class="bar">
+<header><div class="bar">
 <div class="brand"><svg aria-hidden="true" viewBox="0 0 32 32">
 <rect width="32" height="32" rx="8" fill="#08745b"/>
 <path d="M8 24v-7m8 7V12m8 12V7" stroke="white" stroke-width="4"/></svg>cz-tax</div>
-<nav><a href="#overview">Přehled</a><a href="#calculation">Výpočet</a>
+<h1>Daňový přehled <span>{year}</span></h1>
+<nav aria-label="Oddíly zprávy"><a href="#overview">Přehled</a><a href="#calculation">Výpočet</a>
 <a href="#inputs">Podklady</a><a href="#rules">Pravidla</a></nav>
 <div class="actions">
-<button id="theme" aria-label="Tmavý režim" title="Tmavý režim" aria-pressed="false">
+<button id="theme" hidden aria-label="Tmavý režim" title="Tmavý režim" aria-pressed="false">
 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
 <circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg></button>
-<button id="print" title="Vytisknout přehled a otevřené oddíly">
+<button id="print" hidden title="Vytisknout přehled a otevřené oddíly">
 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
 <path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM16 11h2"/></svg>Tisk / PDF</button>
 </div></div></header>"""
@@ -35,12 +36,13 @@ def details(title, content, subtitle="", anchor="", opened=False):
             f'<div class="inside">{content}</div></details>')
 
 
-def table(headers, rows):
+def table(headers, rows, highlight=()):
     head = "".join(f'<th scope="col">{escape(h)}</th>' for h in headers)
     body = []
     for key, *cells in rows:
         rest = "".join(f"<td>{escape(v)}</td>" for v in cells)
-        body.append(f'<tr><th scope="row">{escape(key)}</th>{rest}</tr>')
+        attr = ' class="highlight"' if key in highlight else ""
+        body.append(f'<tr{attr}><th scope="row">{escape(key)}</th>{rest}</tr>')
     return f'<table><thead><tr>{head}</tr></thead><tbody>{"".join(body)}</tbody></table>'
 
 
@@ -62,97 +64,162 @@ def composition(amounts, coverage, index, purpose):
                       f'<dd>{display(value)} Kč</dd></div>')
     total = display(amounts["odvody"]) + " Kč" if complete else "Neúplné"
     bar = f'<div class="stack" aria-hidden="true">{"".join(segments)}</div>' if segments else ""
-    return (f'<div class="card"><div class="split"><h3>Složení odvodů</h3><span class="total">{total}</span></div>'
+    amount = "" if purpose == "odvody" else f'<strong>{total}</strong>'
+    return (f'<div class="composition"><div class="split"><h2>Složení odvodů</h2>{amount}</div>'
             f'{bar}<dl>{"".join(legend)}</dl>{notes}</div>')
 
 
-def overview(receipt):
+def warnings(control):
+    """Duvody vynechani jsou viditelne i pri sbalenem seznamu odhadu."""
+    lines = []
+    skipped = control.get("vynechane", [])
+    for entry in skipped:
+        fields = ", ".join(f'<code>{escape(issue["pole"])}</code>' for issue in entry["chybi"])
+        lines.append(f'<li>Ze srovnání je vynecháno zadání „{escape(entry["nazev"])}“. Doplňte {fields}.</li>')
+    grouped = defaultdict(list)
+    estimates = defaultdict(list)
+    for n in control["upozorneni"]:
+        if n["id"] == "vstup.odhad":
+            estimates[n["index"]].append(n["pole"])
+        else:
+            grouped[n["zprava"], n["id"], n["pole"]].append(n["nazev"])
+    for (message, code, field), names in grouped.items():
+        who = "" if len(names) == len(control["polozky"]) else f"<b>{escape(', '.join(names))}</b> · "
+        lines.append(f"<li>{who}{escape(message)} <code>{escape(code)} · {escape(field)}</code></li>")
+    if estimates:
+        fields = "".join(f'<li>{escape(control["polozky"][i]["nazev"])} · {escape(", ".join(keys))}</li>'
+                         for i, keys in estimates.items())
+        count = len(estimates)
+        unit = "varianta" if count == 1 else "varianty" if count < 5 else "variant"
+        lines.append(f'<li><details><summary>Odhadované vstupy ({count} {unit})'
+                     f'</summary><ul>{fields}</ul></details></li>')
+    if not lines:
+        return ""
+    limited = not control["srovnatelne"] or skipped
+    title = "Omezené srovnání" if limited else "Předpoklady výpočtu"
+    return f'<aside class="notice"><b>{title}</b><ul>{"".join(lines)}</ul></aside>'
+
+
+def comparison(receipt, order, bases, estimates):
     control, records = receipt["kontrola"], receipt["varianty"]
     items, purpose = control["polozky"], control["ucel"]
     target = review.PURPOSES[purpose][0]
-    ranked = sorted((i for i, p in enumerate(items) if p["srovnatelne"]),
-                    key=lambda i: items[i]["hodnota"], reverse=purpose == "tok")
-    order = ranked + [i for i, p in enumerate(items) if not p["srovnatelne"]]
-    bases = {items[i]["nazev"]: items[i] for i in ranked}
-    multi = len(items) > 1
-    picker = ""
-    if multi:
-        options = "".join(f'<option value="{i}">{escape(items[i]["nazev"])}</option>' for i in order)
-        picker = f'<select id="variant" aria-label="Zobrazit variantu">{options}</select>'
-    title = "Srovnání variant" if multi else "Výsledek výpočtu"
-    mode = "Korekce podle formulářů" if receipt["korekce"] == "formulare" else "Bez korekcí"
-    body = [f'<div class="eyebrow">Daňový přehled · {receipt["rok"]}</div>',
-            f'<div class="split"><h1>{title}</h1>{picker}</div>']
-    warnings = list(review.warnings(control))
-    if warnings:
-        text = "".join(f"<li>{escape(w)}</li>" for w in warnings)
-        limited = not control["srovnatelne"] or control.get("vynechane")
-        body.append('<div class="notice"><b>' + ("Omezené srovnání" if limited else "Předpoklady výpočtu")
-                    + f'</b><ul>{text}</ul></div>')
-    body.append('<div aria-live="polite">')
+    keys = [k for k in ("danPoBonusu", "zdravotni", "duchodove", "odvody")
+            if k != target and any(v["castky"][k] is not None for v in records)] + [target]
+    origins = set(bases.values())
+    common = len(origins) == 1
+    hint = ""
+    if common:
+        origin, = origins
+        hint = f'Rozdíl vůči variantě „{escape(items[origin]["nazev"])}“'
+    elif origins:
+        hint = "Každý rozdíl se vztahuje k uvedené výchozí variantě."
+    body = ['<section class="comparison"><div class="split"><h2>Srovnání variant <small>v Kč</small></h2>',
+            f'<small>{hint}</small></div><div class="panel"><table><thead><tr><th scope="col">Varianta</th>']
+    for k in keys:
+        if k != target:
+            body.append(f'<th scope="col" class="component">{HEADERS[k]}</th>')
+        elif items[order[0]]["srovnatelne"]:
+            direction, arrow = ("descending", "↓") if purpose == "tok" else ("ascending", "↑")
+            body.append(f'<th scope="col" aria-sort="{direction}">{HEADERS[k]}&nbsp;<span aria-hidden="true">{arrow}</span></th>')
+        else:
+            body.append(f'<th scope="col">{HEADERS[k]}</th>')
+    if bases:
+        body.append('<th scope="col">Rozdíl</th>')
+    body.append("</tr></thead><tbody>")
     for i in order:
-        item, record = items[i], records[i]
+        item = items[i]
+        name = escape(item["nazev"])
+        tag = estimates.get(i, "")
+        if not item["srovnatelne"]:
+            tag += ' <small class="flag">mimo pořadí</small>'
+        style = ' class="chosen"' if i == order[0] else ""
+        body.append(f'<tr data-index="{i}"{style}><th scope="row"><a href="#result-{i}">{name}</a>{tag}</th>')
+        for k in keys:
+            value = item["hodnota"] if k == target else records[i]["castky"][k]
+            if (not item["uplne"] and k == target) or (k == "odvody" and not receipt["pokryti"]["polozky"][i]["uplne"]):
+                value = None
+            css = "focus" if k == target else "component"
+            body.append(f'<td class="{css}">{display(value)}</td>')
+        if bases:
+            diff = '<small>základ</small>' if i in origins else "—"
+            if i in bases:
+                base = items[bases[i]]
+                diff = signed(item["hodnota"] - base["hodnota"])
+                if not common:
+                    diff += f'<small>vůči „{escape(base["nazev"])}“</small>'
+                if bases[i] in estimates and i not in estimates:
+                    diff += '<small class="flag">rozdíl je odhad</small>'
+            body.append(f'<td class="delta">{diff}</td>')
+        body.append("</tr>")
+    body.append("</tbody></table></div></section>")
+    return "".join(body)
+
+
+def overview(receipt, order, bases, mode):
+    control, records = receipt["kontrola"], receipt["varianty"]
+    items, purpose = control["polozky"], control["ucel"]
+    estimates = {n["index"]: f' <small class="flag" title="{escape(n["zprava"])}">odhad</small>'
+                 for n in control["upozorneni"] if n["id"] in ("vstup.odhad", "rok.odhad")}
+    body = [warnings(control), '<div aria-live="polite" aria-atomic="true">']
+    for i in order:
+        item = items[i]
         value, label = item["hodnota"], purpose_label(control)
         if purpose == "doplatek" and value is not None:
             label = "Přeplatek DPFO" if value < 0 else "Doplatek DPFO"
             value = abs(value)
         total = f'{display(value)} <span>Kč</span>' if item["uplne"] else "Neúplné"
-        base = bases.get(record.get("zaklad"))
         note = mode if item["srovnatelne"] else "Mimo pořadí"
-        if base and item["srovnatelne"]:
+        if i in bases:
+            base = items[bases[i]]
             delta = item["hodnota"] - base["hodnota"]
-            note = f'<b>{signed(delta)} Kč</b> proti variantě {escape(base["nazev"])}'
+            note = f'<b>{signed(delta)} Kč</b> vůči variantě „{escape(base["nazev"])}“'
             if purpose == "doplatek":
                 note = "Změna salda " + note
+            if bases[i] in estimates and i not in estimates:
+                note += " (rozdíl je odhad)"
+        tag = estimates.get(i, "")
         hidden = "" if i == order[0] else " hidden"
-        body.append(f'<div class="hero" data-index="{i}"{hidden}><div class="card lead">'
-                    f'<h3>{escape(item["nazev"])}</h3><div><span class="small">{label}</span>'
-                    f'<strong>{total}</strong></div><p class="small">{note}</p></div>'
-                    f'{composition(record["castky"], receipt["pokryti"], i, purpose)}</div>')
+        body.append(f'<div class="hero" data-index="{i}"{hidden}><div class="lead">'
+                    f'<h2>{escape(item["nazev"])}{tag} <span>· {label}</span></h2>'
+                    f'<strong>{total}</strong><p>{note}</p></div>'
+                    f'{composition(records[i]["castky"], receipt["pokryti"], i, purpose)}</div>')
     body.append("</div>")
-    if multi:
-        keys = [k for k in ("danPoBonusu", "zdravotni", "duchodove", "odvody")
-                if k != target and any(v["castky"][k] is not None for v in records)] + [target]
-        headers = "".join(f'<th scope="col">{HEADERS[k]}</th>' for k in keys)
-        body.append(f'<section><div class="split"><h2>Roční částky</h2><small>v Kč</small></div>'
-                    f'<div class="panel"><table><thead><tr><th scope="col">Varianta</th>{headers}</tr></thead><tbody>')
-        for i in order:
-            item = items[i]
-            name = escape(item["nazev"]) + ("" if item["srovnatelne"] else " · mimo pořadí")
-            style = ' class="chosen"' if i == order[0] else ""
-            body.append(f'<tr data-index="{i}"{style}><th scope="row"><a href="#result-{i}">{name}</a></th>')
-            for k in keys:
-                value = item["hodnota"] if k == target else records[i]["castky"][k]
-                if (not item["uplne"] and k == target) or (k == "odvody" and not receipt["pokryti"]["polozky"][i]["uplne"]):
-                    value = None
-                css = "num focus" if k == target else "num"
-                body.append(f'<td data-label="{HEADERS[k]}" class="{css}">{display(value)}</td>')
-            body.append("</tr>")
-        body.append(f'</tbody></table></div><p class="small">{mode} · Řazení podle sloupce „{HEADERS[target]}“.</p></section>')
+    if len(items) > 1:
+        body.append(comparison(receipt, order, bases, estimates))
     return "".join(body)
 
 
-def evidence(receipt):
+def evidence(receipt, order):
     inputs = receipt["vstup"]["varianty"]
     notes = receipt.get("podklady")
     seen = {}
+    sources = []
     for i, variant in enumerate(inputs):
         values = dict(leaves(variant))
         record = next(v for v, item in zip(receipt["varianty"], receipt["kontrola"]["polozky"]) if item["oddil"] == i)
         name = variant.get("nazev", record["nazev"])
         base = seen.get(record.get("zaklad"))
         rows = []
-        for field in sorted((values.keys() | (base or {}).keys()) - {"nazev"}):
+        fields = (values.keys() | (base or {}).keys()) - {"nazev"}
+        changed = {key for key in fields if base is not None and base.get(key) != values.get(key)}
+        for field in sorted(changed) + sorted(fields - changed):
             site = notes[i].get(field, {}) if notes else {}
             origin = [site.get("zdroj"), site.get("potvrzeno"), "odhad" if site.get("stav") == "odhad" else ""]
             value = display(values.get(field))
-            if base and base.get(field) != values.get(field):
+            if field in changed:
                 value = display(base.get(field)) + " → " + value
-            rows.append((field, value, " · ".join(filter(None, origin)) or "—"))
+            rows.append((field, value, " · ".join(filter(None, origin))))
         seen[name] = values
         subtitle = f'Změny proti variantě {record["zaklad"]}' if base else ""
-        content = table(["Pole", "Hodnota", "Podklad a potvrzení"], rows) if rows else "Bez zadaných polí."
-        yield details(name, content, subtitle, f"source-{i}")
+        headers = ["Pole", "Hodnota", "Podklad a potvrzení"]
+        if not any(row[-1] for row in rows):
+            headers.pop()
+            rows = [row[:2] for row in rows]
+        content = table(headers, rows, changed) if rows else "Bez zadaných polí."
+        sources.append(details(name, content, subtitle, f"source-{i}"))
+    for index in dict.fromkeys(receipt["kontrola"]["polozky"][i]["oddil"] for i in order):
+        yield sources[index]
 
 
 # Odkaz smi vest jen na citaci, kterou doklad skutecne pouzil pro danou variantu.
@@ -165,37 +232,67 @@ REFERENCES = {
 }
 
 
-def heading(group, variant, links):
+def cash_note(record):
+    """Rozdil vysvetlime jen pri shode obou toku s rocnim vysledkem a uhrnem zaloh."""
+    data = record["radky"]
+    delta = data.get("pausalni: rozdil rocniho modelu proti zaloham")
+    paid = data.get("pausalni: uhrn zaloh § 38lk")
+    cash = data.get("penezni tok pri radne uhrade stejneho pasma")
+    net = record["castky"]["tokPoOdvodech"]
+    if not delta or None in (paid, cash, net):
+        return ""
+    if cash - net != delta or record["castky"]["odvody"] - paid != delta:
+        return ""
+    direction = "vyšší" if delta < 0 else "nižší"
+    return (f'<p class="small">Paušální zálohy ({display(paid)} Kč) jsou o {display(abs(delta))} Kč '
+            f'{direction} než roční odvody.</p>')
+
+
+def group_table(group, rows, variant, links):
     rule = REFERENCES.get(group)
-    title = f"<h3>{escape(group)}</h3>"
-    if rule not in variant["deklarace"] or not links.get(rule):
-        return title
-    return title + '<p class="references">' + " · ".join(links[rule]) + "</p>"
+    refs = ""
+    if rule in variant["deklarace"] and links.get(rule):
+        refs = '<p class="references">' + " · ".join(links[rule]) + "</p>"
+    count = len(rows)
+    unit = "řádek" if count == 1 else "řádky" if count < 5 else "řádků"
+    highlight, note = (), ""
+    if group == "Peněžní tok":
+        highlight = ("Peněžní tok po DPFO a pojistném",)
+        note = cash_note(variant)
+    elif group == "Vypořádání DPFO":
+        highlight = (rows[-1][0],)
+    content = refs + table(["Řádek výpočtu", "Hodnota"], rows, highlight) + note
+    return details(group, content, f"{count} {unit}", opened=bool(highlight))
 
 
-def breakdown(receipt, links):
+def breakdown(receipt, links, order, bases):
     items = receipt["kontrola"]["polozky"]
-    bases = {}
-    for i, (v, item) in enumerate(zip(receipt["varianty"], items)):
-        index = item["oddil"]
+    coverage = receipt["pokryti"]["polozky"]
+    for i in order:
+        v = receipt["varianty"][i]
+        index = items[i]["oddil"]
         source = receipt["vstup"]["varianty"][index]
-        parts = [f'<p class="links"><a href="#source-{index}">Ukázat podklady</a> · <a href="#laws">Použitá ustanovení</a></p>']
-        if item["srovnatelne"] and receipt["pokryti"]["polozky"][i]["srovnatelne"]:
-            base = bases.get(v.get("zaklad"))
-            if base:
-                changes = component_changes(base, v)
-                if changes:
-                    parts.append(f'<h3>Změna odvodů proti variantě {escape(base["nazev"])}</h3>'
-                                 + table(["Složka v Kč", "Před", "Po", "Rozdíl"], changes))
-            bases[v["nazev"]] = v
+        parts = [f'<article id="result-{i}" data-source="{index}"><div class="split">'
+                 f'<h2>Jak vyšel výsledek <span>· {escape(v["nazev"])}</span></h2>'
+                 f'<p class="links"><a href="#source-{index}">Ukázat podklady</a><a href="#laws">Použitá ustanovení</a></p></div>']
+        parts.extend(f'<p class="notice">{escape(note)}</p>' for note in form_notes(v, correction_value))
+        primary, other = [], []
         rows = settlement(v, source) if "spoluprace" not in source else []
         if rows:
-            parts.append(heading("Vypořádání DPFO", v, links) + table(["Položka", "Částka"], rows))
-        for note in form_notes(v, correction_value):
-            parts.append(f'<p class="notice">{escape(note)}</p>')
-        for group, rows in calculation(v, receipt["pokryti"]["polozky"][i]["uplne"]):
-            parts.append(heading(group, v, links) + table(["Řádek výpočtu", "Hodnota"], rows))
-        yield details(v["nazev"], "".join(parts), "Rozpis částek", f"result-{i}", len(items) == 1)
+            primary.append(group_table("Vypořádání DPFO", rows, v, links))
+        if i in bases and coverage[i]["srovnatelne"] and coverage[bases[i]]["srovnatelne"]:
+            base = receipt["varianty"][bases[i]]
+            changes = component_changes(base, v)
+            if changes:
+                primary.append(details(f'Změna odvodů proti variantě {base["nazev"]}',
+                                       table(["Složka v Kč", "Před", "Po", "Rozdíl"], changes, ("Odvody",)), opened=True))
+        for group, rows in calculation(v, coverage[i]["uplne"]):
+            column = primary if group == "Peněžní tok" else other
+            column.append(group_table(group, rows, v, links))
+        columns = "paired" if len(primary) == 1 and other else "stacked"
+        parts.append(f'<div class="{columns}"><div class="highlights">{"".join(primary)}</div>'
+                     f'<div class="groups">{"".join(other)}</div></div></article>')
+        yield "".join(parts)
 
 
 def laws(receipt):
@@ -214,7 +311,10 @@ def laws(receipt):
         people = ", ".join(v["nazev"] for v in receipt["varianty"] if set(names).intersection(v["deklarace"]))
         lines.append(f'<li id="rule-{i}"><b>{escape(section)}</b> · {escape(version)} · {escape(people)}<br>'
                      f'„{escape(text)}“<br><code>{escape(", ".join(names))}</code></li>')
-    return details("Použitá ustanovení", '<ul>' + "".join(lines) + '</ul>', str(len(lines)), "laws"), links
+    search = ('<div class="search" hidden><label for="find">Hledat v citacích</label>'
+              '<input type="search" id="find" placeholder="Paragraf, text nebo varianta" autocomplete="off">'
+              '<output for="find" aria-live="polite"></output></div>')
+    return details("Použitá ustanovení", search + '<ul>' + "".join(lines) + '</ul>', str(len(lines)), "laws"), links
 
 
 def appendix(title, items, numbered):
@@ -224,7 +324,8 @@ def appendix(title, items, numbered):
         pieces = escape(item).split("`")
         text = "".join(f"<code>{piece}</code>" if i % 2 else piece for i, piece in enumerate(pieces))
         lines.append(f"<li>{text}</li>")
-    return details(title, f'<{tag}>{"".join(lines)}</{tag}>', str(len(items)))
+    anchor = "corrections" if title == "Korekce podle formulářů" else ""
+    return details(title, f'<{tag}>{"".join(lines)}</{tag}>', str(len(items)), anchor)
 
 
 def html(receipt, parts):
@@ -232,14 +333,24 @@ def html(receipt, parts):
     css = Path(__file__).with_name("report.css").read_text(encoding="utf-8")
     script = Path(__file__).with_name("report.js").read_text(encoding="utf-8")
     citations, links = laws(receipt)
-    body = [HEADER, '<main id="overview">', overview(receipt),
-            '<section id="calculation"><h2>Jak vyšel výsledek</h2>', *breakdown(receipt, links), '</section>',
-            '<section id="inputs"><h2>Podklady a změny vstupů</h2>', *evidence(receipt), '</section>',
+    control = receipt["kontrola"]
+    items = control["polozky"]
+    ranked = sorted((i for i, p in enumerate(items) if p["srovnatelne"]),
+                    key=lambda i: items[i]["hodnota"], reverse=control["ucel"] == "tok")
+    order = ranked + [i for i, p in enumerate(items) if not p["srovnatelne"]]
+    names = {items[i]["nazev"]: i for i in ranked}
+    bases = {i: names[v["zaklad"]] for i, v in enumerate(receipt["varianty"])
+             if items[i]["srovnatelne"] and v.get("zaklad") in names}
+    mode = "Korekce podle formulářů" if receipt["korekce"] == "formulare" else "Bez korekcí"
+    mode_link = f'<a href="#corrections">{mode}</a>'
+    body = [HEADER.format(year=year), '<main id="overview">', overview(receipt, order, bases, mode_link),
+            '<section id="calculation">', *breakdown(receipt, links, order, bases), '</section>',
+            '<section id="inputs"><h2>Podklady a změny vstupů</h2>', *evidence(receipt, order), '</section>',
             '<section id="rules"><h2>Pravidla a podrobnosti</h2>', citations]
     body.extend(appendix(*part) for part in parts if part[0] != "Rozsah a předpoklady")
-    body.append('</section></main><footer><span>cz-tax · Výpočet podle zadaných podkladů</span>'
+    body.append(f'</section></main><footer><span>cz-tax · Výpočet podle zadaných podkladů · {mode_link}</span>'
                 '<a href="#top">Nahoru ↑</a></footer>')
     return (f'<!DOCTYPE html>\n<html lang="cs"><head><meta charset="utf-8">\n'
             f'<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-            f'<title>Daňový přehled za rok {year} · cz-tax</title>\n<style>{css}</style></head>\n<body>\n'
+            f'<title>Daňový přehled za rok {year} · cz-tax</title>\n<style>{css}</style></head>\n<body id="top">\n'
             + "\n".join(body) + f'\n<script>{script}</script>\n</body></html>\n')

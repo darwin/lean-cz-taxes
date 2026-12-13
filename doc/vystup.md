@@ -60,7 +60,7 @@ V [uzavřeném plánu živnostníka](../examples/denik/2026/plan.md) vyjde ročn
 ```
 
 V terminálu uvidíte vedle výsledku i rozpis. V [HTML zprávě](nastroje.md#zpráva-o-variantách)
-otevřete **Jak vyšel výsledek**. Pod odkazem **Ukázat podklady** najdete k zadaným částkám
+ho najdete pod **Jak vyšel výsledek** v tabulce **Vypořádání DPFO**. Přes **Ukázat podklady** zjistíte
 zdroj a datum potvrzení, pokud jste je uvedli. Rozpis se zobrazí jen tehdy, když z podkladů
 lze doložit celé saldo. Případné doplatky zdravotního a důchodového pojistného se řeší zvlášť.
 

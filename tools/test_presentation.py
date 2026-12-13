@@ -8,6 +8,7 @@ import unittest
 
 from model_cli import DPFO
 from presentation import INDEX, ROWS, calculation, settlement
+from report_html import cash_note
 from test_terminal import OSVC, PLAN, TerminalCase
 
 
@@ -55,8 +56,42 @@ class PresentationTests(TerminalCase):
         for text in (tty, html):
             for amount in ("−15 000", "−836", "−16 060", "−31 896"):
                 self.assertIn(amount, text)
-        self.assertIn('href="#result-1"', html)
+        page = Page()
+        page.feed(html)
+        for prefix in ("result-", "source-"):
+            self.assertEqual([x for x in page.ids if x.startswith(prefix)], [prefix + i for i in "210"])
+        self.assertEqual([x for x in page.links if x.startswith("#result-")],
+                         ["#result-2", "#result-1", "#result-0"])
+        self.assertIn('aria-sort="descending"', html)
+        self.assertIn("Rozdíl vůči variantě „Výdajový paušál“", html)
+        self.assertIn('<td class="delta">+31 896</td>', html)
         self.assertIn("Změna odvodů proti variantě Výdajový paušál", html)
+        self.assertIn('class="highlight"><th scope="row">Peněžní tok po DPFO a pojistném</th><td>390 072 Kč', html)
+        self.assertIn("Paušální zálohy (109 944 Kč) jsou o 16 Kč vyšší", html)
+
+    def test_paid_cash_requires_matching_balances(self):
+        record = {"castky": {"odvody": 100, "tokPoOdvodech": 200}, "radky": {
+            "pausalni: uhrn zaloh § 38lk": 98, "pausalni: rozdil rocniho modelu proti zaloham": 2,
+            "penezni tok pri radne uhrade stejneho pasma": 202}}
+        self.assertIn("o 2 Kč nižší", cash_note(record))
+        record["castky"]["tokPoOdvodech"] = 199
+        self.assertEqual(cash_note(record), "")
+        record["castky"]["tokPoOdvodech"] = 200
+        record["castky"]["odvody"] = 101
+        self.assertEqual(cash_note(record), "")
+
+    def test_estimates_and_chained_bases(self):
+        html = self.cli("report", PLAN, "--ready", "--ucel", "odvody", "--html")
+        self.assertIn("Odhadované vstupy (3 varianty)", html)
+        self.assertIn("vynecháno zadání „Čekám na dar“", html)
+        self.assertIn('aria-sort="ascending"', html)
+        self.assertIn('−5 302<small>vůči „Po narození“</small>', html)
+        self.assertIn('−7 602<small>vůči „Se zakázkou“</small>', html)
+        self.assertIn("rozdíl je odhad", html)
+        self.assertEqual(html.count('class="delta"'), 4)
+        source = html.split('id="source-3"', 1)[1].split('</details>', 1)[0]
+        self.assertLess(source.index("osvc.zivnost"), source.index("osvc.vydaje"))
+        self.assertIn("1 350 000 → 1 320 000", source)
 
     def test_settlement_report(self):
         args = (PLAN, "--varianta", "Skutečnost", "--ucel", "doplatek")
@@ -70,6 +105,8 @@ class PresentationTests(TerminalCase):
         page = Page()
         page.feed(html)
         self.assertTrue(any(link.startswith("#rule-") for link in page.links))
+        self.assertIn('type="search"', html)
+        self.assertNotIn('class="comparison"', html)
         self.assertTrue(all(link[1:] in page.ids for link in page.links))
         self.assertNotIn(str(PLAN.parent), html)
 
