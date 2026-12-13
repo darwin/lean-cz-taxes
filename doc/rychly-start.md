@@ -15,14 +15,32 @@ knihovnu. Správnou verzi Leanu vybere `elan` podle [lean-toolchain](../lean-too
 
 ```bash
 lake build
+./cz-tax doctor
 ./cz-tax check examples/scenare/osvc.md
 ```
 
-Po prvním sestavení má kontrola potvrdit rok 2026 a tři varianty.
+Příkaz `doctor` zkontroluje verzi Pythonu, dostupnost nástrojů Lean a Lake
+a sestavení zkušebního dokladu s citacemi. Nic neinstaluje. Samotné `./cz-tax --version`
+ukáže verzi projektu, revizi zdrojů a začátek otisku programu `dpfo`. Funguje i před sestavením.
+
+U ukázky OSVČ má `check` potvrdit rok 2026 a tři varianty.
 [Zobrazení v terminálu](scenare.md#výstup-v-terminálu) můžete upravit volbami `--no-color` nebo `--plain`.
 Při dalších úpravách scénáře stačí spouštět `cz-tax`. Po změně zdrojů Leanu zopakujte `lake build`.
 Vývojáři navíc potřebují Bash a [just](https://just.systems/man/en/packages.html) pro úplnou
 [kontrolu projektu](overeni.md) příkazem `just check`.
+
+### Doplňování příkazů
+
+Pro aktuální terminál stačí načíst skript z kořene projektu. Vyberte řádek podle shellu.
+
+| Shell | Příkaz |
+| --- | --- |
+| fish | `./cz-tax completion fish \| source` |
+| zsh se zapnutým doplňováním (`compinit`) | `source <(./cz-tax completion zsh)` |
+| Bash | `source <(./cz-tax completion bash)` |
+
+Po `./cz-tax run examples/scenare/osvc.md --ucel dop` stiskněte Tab. Shell doplní `doplatek`.
+Skript nabízí příkazy, jejich volby a účely. Soubory doplňuje shell.
 
 ## 1. Porovnejte tři varianty
 

@@ -4,6 +4,8 @@ from decimal import Decimal
 from pathlib import Path
 import sys
 
+import completion
+import doctor
 import report
 import review
 import scenario_views as views
@@ -228,10 +230,11 @@ def selection(parser, allow_ready=True):
         group.add_argument("--ready", action="store_true", help="jen roční varianty bez nevyřešených otazníků")
 
 
-def main():
+def command_parser():
     parser = ScenarioParser(description="Výpočet českých daní ze scénáře v Markdownu. Vstupní soubory zůstanou beze změny.",
                             epilog="Začněte příkazem ./cz-tax diff examples/scenare/osvc.md. "
                                    "Návod najdete v doc/rychly-start.md.")
+    parser.add_argument("--version", nargs=0, action=doctor.Version, help="verze, revize zdrojů a otisk sestaveného modelu")
     commands = parser.add_subparsers(dest="command", title="Příkazy", metavar="PŘÍKAZ", required=True)
     for name, description in [
             ("pending", "Vypsat otazníky a odhady po započtení děděných údajů"),
@@ -271,13 +274,27 @@ def main():
     compare.add_argument("other", type=Path, nargs="?", metavar="NOVÝ.json", help="další snímek místo přepočtu")
     compare.add_argument("--detail", action="store_true", help="v terminálu vypsat i jednotlivé změny")
     compare.add_argument("--json", action="store_true", help="strojový výstup a chyby")
+    diagnostics = commands.add_parser("doctor", help="Ověřit místní instalaci a zkušební výpočet")
+    diagnostics.add_argument("--json", action="store_true", help="kontroly v JSON")
+    shell = commands.add_parser("completion", help="Vypsat skript pro doplňování příkazů v shellu")
+    shell.add_argument("shell", choices=completion.SHELLS, help="shell, ve kterém příkaz používáte")
+    return parser, commands.choices
+
+
+def main():
+    parser, commands = command_parser()
     args = parser.parse_args()
+    if args.command == "completion":
+        print(completion.script(args.shell, parser, commands))
+        return
     machine = getattr(args, "json", False) or args.command == "compile" or (
         args.command == "snapshot" and not args.out)
     plain = machine or getattr(args, "plain", False)
     no_color = getattr(args, "no_color", False)
     term = terminal(sys.stdout, plain=plain, no_color=no_color)
     errors = terminal(sys.stderr, plain=plain, no_color=no_color)
+    if args.command == "doctor":
+        sys.exit(doctor.run(args.json, term))
     doc = None
     try:
         with Progress(None if getattr(args, "no_progress", False) else errors) as notify:

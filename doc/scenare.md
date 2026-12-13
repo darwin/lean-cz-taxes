@@ -276,6 +276,10 @@ podmínek, konzistenci prózy ani to, že dvě varianty zachycují tutéž situa
 
 ## Příkazy
 
+Pro kontrolu instalace bez scénáře slouží `./cz-tax doctor`. Volba `--json` vrátí výsledky kontrol
+a verzi modelu. Samotnou verzi vypíše `./cz-tax --version`.
+[Doplňování pro fish, zsh a Bash](rychly-start.md#doplňování-příkazů) zapnete příkazem `completion`.
+
 Přehled příkazů zobrazíte pomocí `./cz-tax --help`. Pro jednotlivé příkazy je k dispozici
 nápověda s příkladem, třeba `./cz-tax run --help`. Stejně funguje krátká volba `-h`.
 
@@ -296,7 +300,7 @@ Pro [uložení výsledku a pozdější přepočet](podklady.md#snímek-výpočtu
 Návratový kód `0` znamená úspěch, `1` chybu při zpracování scénáře a `2` chybné zadání příkazu.
 Diagnostika jde na chybový výstup.
 
-S výjimkou `report` podporují příkazy `--json`. V tomto režimu má chyba scénáře pole `chyby`
+S výjimkou `report` podporují příkazy nad dokumentem `--json`. V tomto režimu má chyba scénáře pole `chyby`
 se záznamy `druh`, `soubor`, `radek`, `sloupec`, `zprava` a podle dostupnosti `pole`.
 U seznamů a objektů odkazuje původ na začátek přiřazení.
 `show` zachycuje zadaná a převzatá pole před výpočtem, interní výchozí hodnoty modelu nemají zdrojový řádek.
@@ -304,6 +308,10 @@ U seznamů a objektů odkazuje původ na začátek přiřazení.
 Příkazy pracují i mimo adresář projektu, když uvedete cestu k `cz-tax`. Překlad a výpočet používají
 standardní vstup modelu bez ukládání pomocného souboru. Vlastní dokumenty, přesměrované výstupy a zprávy
 se skutečnými částkami držte mimo veřejný repozitář.
+
+Při překlepu v poli označí příkaz problematickou část cesty. Například u `osvc.zivnsot`
+navrhne `zivnost`. Opravu zkontrolujte ve zdrojovém souboru, který je uveden u chyby.
+Příkaz vstup neupravuje. U více možných klíčů se stejnou vzdáleností návrh vynechá.
 
 ## Výstup v terminálu
 

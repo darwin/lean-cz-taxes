@@ -15,6 +15,7 @@ check-fast: build
     python3 -BEs tools/test_docs.py DocumentationTests.test_links
     python3 -BEs tools/test_scenarios.py ScenarioTests.test_published_variants ScenarioTests.test_model_diagnostics ScenarioTests.test_receipt_reuse
     python3 -BEs tools/test_presentation.py
+    python3 -BEs tools/test_environment.py
 
 # zmeri samostatne behy CLI nad prilozenymi scenari
 bench: build
@@ -31,6 +32,7 @@ check: check-docs
     python3 -BEs tools/test_scenarios.py
     python3 -BEs tools/test_terminal.py
     python3 -BEs tools/test_presentation.py
+    python3 -BEs tools/test_environment.py
     python3 -BEs tools/test_planning.py
     python3 -BEs tools/test_visits.py
     python3 -BEs tools/test_external_cases.py

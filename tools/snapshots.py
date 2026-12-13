@@ -37,16 +37,17 @@ def file_digest(path):
     return checksum.hexdigest()
 
 
-def version():
-    """Revize muze chybet. Otisk spusteneho souboru vedeme oddelene od zdroju."""
+def model_paths():
     paths = [ROOT / "Main.lean", ROOT / "lakefile.toml", ROOT / "cz-tax"]
     for folder in ("CzLaw", "CzFixes", "CzTax"):
         paths.append(ROOT / f"{folder}.lean")
         paths.extend((ROOT / folder).rglob("*.lean"))
     paths.extend(p for p in (ROOT / "tools").glob("*.py") if not p.name.startswith("test_"))
     paths.extend(ROOT / "tools" / name for name in ("report.css", "report.js"))
-    files = {p.relative_to(ROOT).as_posix(): file_digest(p) for p in paths}
+    return paths
 
+
+def repository(files):
     def git(*args):
         return subprocess.check_output(["git", "-C", ROOT, *args], stderr=subprocess.DEVNULL,
                                        text=True, timeout=10).strip()
@@ -55,6 +56,13 @@ def version():
         dirty = bool(git("status", "--porcelain", "--", *files, "sources/manifest.json", "lean-toolchain"))
     except (OSError, subprocess.SubprocessError):
         revision, dirty = None, None
+    return revision, dirty
+
+
+def version():
+    """Revize muze chybet. Otisk spusteneho souboru vedeme oddelene od zdroju."""
+    files = {p.relative_to(ROOT).as_posix(): file_digest(p) for p in model_paths()}
+    revision, dirty = repository(files)
     return {"revize": revision, "pracovniZmeny": dirty,
             "lean": (ROOT / "lean-toolchain").read_text(encoding="utf-8").strip(),
             "program": file_digest(DPFO), "kod": digest(files), "manifest": file_digest(ROOT / "sources/manifest.json")}
