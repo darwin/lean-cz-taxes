@@ -138,6 +138,22 @@ Testy scénářů ověří [šablony](podklady.md) s otazníky i po doplnění s
 a s přesměrovanými proudy. Ověřují také vypnutí barev, podrobné rozpisy, průběh a čisté výstupy pro agenty.
 Ukázky v README a rychlém startu se porovnávají s tabulkou při šířce 80 sloupců bez barev.
 
+### Kontrola HTML zprávy
+
+Příkaz `just check-report` sestaví projekt a otevře [syntetické zprávy](nastroje.md#zpráva-o-variantách)
+v Chromu bez přístupu k síti. Potřebujete Google Chrome a `uv`. Pro jinou instalaci Chromu
+nebo Chromia nastavte `CHROME_BIN` na cestu ke spustitelnému souboru. Při prvním běhu
+si `uv` obstará Playwright a pypdf v samostatném prostředí. Běžný výpočet a `just check`
+tyto závislosti nepotřebují. V CI běží kontrola prohlížeče v samostatném kroku.
+
+[Testy v prohlížeči](../tools/test_report.py) kontrolují šířku tabulek a zalamování částek
+od 320 do 1 220 px, výběr myší i šipkami, světlý a tmavý režim, podklady, hledání v citacích
+i odkazy bez JavaScriptu. Z vytištěného PDF ověří formát A4 a obsah pro vybranou variantu.
+
+Po změně vzhledu spusťte `just update-previews`. Po úspěšných testech přepíše
+[náhled zprávy](obrazky/zprava.png) a [náhled terminálu](obrazky/terminal.png)
+podle [příkladu OSVČ](../examples/scenare/osvc.md). Samotná kontrola obrázky nemění.
+
 ### Překlad scénářů
 
 Příkaz `python3 -BEs tools/test_scenarios.py` je součástí `just check`. U všech jedenácti

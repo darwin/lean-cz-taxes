@@ -16,3 +16,7 @@ jobs:
           use-mathlib-cache: 'false'
       - run: sudo apt-get update && sudo apt-get install -y just
       - run: just check
+      - name: HTML zprávy v Chromu
+        run: |
+          if ! command -v uv >/dev/null; then pipx install uv; fi
+          just check-report

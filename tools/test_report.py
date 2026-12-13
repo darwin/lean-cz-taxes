@@ -1,0 +1,199 @@
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["playwright==1.66.0", "pypdf==7.3.1"]
+# ///
+"""Kontrola skutecne stranky v Chromu. Zavislosti potrebuje pouze tento test."""
+
+import html
+from io import BytesIO
+import os
+import re
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from playwright.sync_api import expect, sync_playwright
+from pypdf import PdfReader
+
+from model_cli import ROOT
+from terminal import Terminal
+from test_terminal import COLOR, OSVC, PLAN, TerminalCase
+
+DESKTOP = {"width": 1220, "height": 930}
+MOBILE = {"width": 390, "height": 844}
+PREVIEWS = ROOT / "doc/obrazky"
+
+
+def terminal_page(text):
+    """Barvy ANSI prevedeme na styly az po osetreni textu z terminalu."""
+    colors = {"bold": "font-weight:bold;color:#f6faf8", "dim": "color:#9bb2bf",
+              "accent": "font-weight:bold;color:#7ebdff", "ok": "color:#56dbaf",
+              "warn": "color:#ffdc91", "error": "color:#ff958b"}
+    styles = {Terminal.STYLES[name]: style for name, style in colors.items()}
+
+    def span(match):
+        code = match[0][2:-1]
+        return "</span>" if code == "0" else f'<span style="{styles[code]}">'
+
+    body = COLOR.sub(span, html.escape(text.rstrip()))
+    return """<!doctype html><meta charset="UTF-8"><style>
+* {margin:0} body{background:#10222b} main{background:#10222b;display:inline-block;padding:31px 38px 35px;color:#deebe9;font:20px/1.5 Menlo,monospace;white-space:pre}
+b{color:#56dbaf} pre{font:inherit;margin-top:18px}</style>
+<main><b>❯</b> ./cz-tax run examples/scenare/osvc.md<pre>""" + body + "</pre></main>"
+
+
+# Cely radek muze byt vyssi kvuli nazvu varianty. Merime jen text castky.
+LAYOUT = """() => {
+  const issues = [];
+  for (const el of document.querySelectorAll("body,header,.hero,.panel,details,table")) {
+    if (el.scrollWidth > el.clientWidth + 1) issues.push(el.tagName + "." + el.className);
+  }
+  for (const cell of document.querySelectorAll(".panel td")) {
+    if (!cell.getClientRects().length || cell.firstChild?.nodeType !== Node.TEXT_NODE) continue;
+    const range = new Range();
+    range.selectNodeContents(cell.firstChild);
+    if (range.getClientRects().length > 1) issues.push(cell.firstChild.data);
+  }
+  return issues;
+}"""
+
+
+class ReportTests(TerminalCase):
+    previews = {}
+
+    @classmethod
+    def setUpClass(cls):
+        engine = sync_playwright().start()
+        cls.addClassCleanup(engine.stop)
+        chrome = os.environ.get("CHROME_BIN")
+        cls.browser = engine.chromium.launch(executable_path=chrome) if chrome else engine.chromium.launch(channel="chrome")
+        cls.addClassCleanup(cls.browser.close)
+        directory = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(directory.cleanup)
+        cls.folder = Path(directory.name)
+
+    def visit(self, name="osvc", *args, dark=False, script=True):
+        path = self.folder / (name + ".html")
+        if not path.exists():
+            path.write_text(self.cli("report", *(args or (OSVC,)), "--html"), encoding="utf-8")
+        page = self.browser.new_page(viewport=DESKTOP, color_scheme="dark" if dark else "light",
+                                     java_script_enabled=script, offline=True)
+        page.set_default_timeout(5000)
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        self.addCleanup(self.assertEqual, errors, [])
+        self.addCleanup(page.close)
+        page.goto(path.as_uri())
+        return page
+
+    def test_sizes(self):
+        long_names = self.write('rok 2026\nvarianta "Plán s rezervou na listopad a několik dalších měsíců"\n'
+                                'zamestnani = 55000000\nvarianta "VelmiDlouhýNázevBezJedinéMezery" '
+                                'z "Plán s rezervou na listopad a několik dalších měsíců"\nzamestnani = 119000000')
+        for name, args in [
+                ("osvc", (OSVC,)),
+                ("dlouhe", (long_names, "--ucel", "dan")),
+                ("doplatek", (PLAN, "--varianta", "Skutečnost", "--ucel", "doplatek")),
+                ("odhady", (PLAN, "--ready", "--ucel", "odvody")),
+                ("varianty", (OSVC.with_name("varianty.md"),))]:
+            page = self.visit(name, *args)
+            page.evaluate("document.querySelectorAll('details').forEach(el => el.open = true)")
+            for width in (320, 390, 730, 731, 768, 850, 851, 1024, 1220):
+                with self.subTest(scenario=name, width=width):
+                    page.set_viewport_size({"width": width, "height": 844})
+                    self.assertEqual(page.evaluate(LAYOUT), [])
+                    if name == "osvc":
+                        panel = page.locator(".panel").bounding_box()
+                        self.assertLess(panel["y"] + panel["height"], 720)
+
+    def test_navigation(self):
+        page = self.visit()
+        expect(page.locator("tr.chosen")).to_contain_text("První pásmo")
+        page.locator("input:checked").press("ArrowDown")
+        expect(page.locator("tr.chosen")).to_contain_text("Skutečné výdaje")
+        expect(page.locator(".hero:visible")).to_contain_text("335 876")
+        expect(page.locator("article:visible")).to_contain_text("−31 896")
+        page.get_by_role("link", name="Ukázat podklady").click()
+        expect(page.locator("#source-1")).to_have_js_property("open", True)
+        expect(page.locator("#source-1 tbody tr").first).to_contain_text("osvc.vydaje")
+        page.locator("nav a[href='#overview']").click()
+        page.get_by_role("cell", name="390 072", exact=True).first.click()
+        expect(page.locator("#result-2")).to_be_visible()
+        page.locator("nav a[href='#inputs']").click()
+        expect(page.locator("#source-2")).to_have_js_property("open", True)
+        expect(page.locator("#source-1")).to_be_hidden()
+        page.locator("footer a[href='#top']").click()
+        page.wait_for_function("scrollY === 0")
+
+    def test_references(self):
+        page = self.visit()
+        page.set_viewport_size(MOBILE)
+        page.get_by_role("link", name="Použitá ustanovení").click()
+        search = page.get_by_role("searchbox")
+        search.fill("duchodov")
+        expect(page.locator("#laws li:visible").first).to_contain_text(re.compile("důchodov", re.I))
+        self.assertGreater(page.locator("#laws li[hidden]").count(), 0)
+        search.fill("neexistující-ustanovení")
+        expect(page.locator("output")).to_have_text("Žádné shody")
+        page.locator("nav a[href='#calculation']").click()
+        page.locator("article:visible summary").filter(has_text="Paušální režim").click()
+        link = page.locator("article:visible .references a").first
+        target = page.locator(link.get_attribute("href"))
+        link.click()
+        expect(target).to_be_in_viewport()
+        expect(search).to_have_value("")
+        self.assertGreaterEqual(target.bounding_box()["y"], page.locator("header").bounding_box()["height"])
+
+    def test_theme_and_print(self):
+        page = self.visit(dark=True)
+        page.set_viewport_size(MOBILE)
+        theme = page.get_by_role("button", name="Tmavý režim")
+        expect(theme).to_have_attribute("aria-pressed", "true")
+        dark = page.locator("body").evaluate("el => getComputedStyle(el).backgroundColor")
+        theme.click()
+        expect(theme).to_have_attribute("aria-pressed", "false")
+        self.assertNotEqual(dark, page.locator("body").evaluate("el => getComputedStyle(el).backgroundColor"))
+        theme.click()
+        page.locator("input:checked").press("ArrowDown")
+        page.locator("nav a[href='#inputs']").click()
+        expect(page.locator("#source-1 table")).to_be_visible()
+        pdf = PdfReader(BytesIO(page.pdf(prefer_css_page_size=True, print_background=True)))
+        self.assertEqual(len(pdf.pages), 1)
+        sheet = pdf.pages[0]
+        self.assertAlmostEqual(float(sheet.mediabox.width), 595, delta=2)
+        self.assertAlmostEqual(float(sheet.mediabox.height), 842, delta=2)
+        text = " ".join(sheet.extract_text().split())
+        for part in ("První pásmo", "Skutečné výdaje", "Výdajový paušál", "osvc.vydaje"):
+            self.assertIn(part, text)
+        self.assertIn("31896", text.replace(" ", ""))
+        self.assertNotIn("pausalniRezim.pasmo", text)
+        self.assertNotIn("Tisk / PDF", text)
+
+    def test_without_script(self):
+        page = self.visit(script=False)
+        expect(page.locator("#theme")).to_be_hidden()
+        expect(page.locator(".panel a")).to_have_count(3)
+        page.locator(".panel a[href='#result-1']").click()
+        expect(page.locator("#result-1")).to_be_in_viewport()
+        expect(page.locator("article:visible")).to_have_count(3)
+
+    def test_previews(self):
+        page = self.visit()
+        self.previews["zprava.png"] = page.screenshot()
+        output, error = self.tty("run", OSVC, columns=90)
+        self.assertFalse(error)
+        page.set_content(terminal_page(output))
+        self.previews["terminal.png"] = page.locator("main").screenshot()
+
+
+if __name__ == "__main__":
+    write = "--write-previews" in sys.argv
+    if write:
+        sys.argv.remove("--write-previews")
+    result = unittest.main(exit=False).result
+    if write and result.wasSuccessful():
+        for name, data in ReportTests.previews.items():
+            (PREVIEWS / name).write_bytes(data)
+            print(f"Obnoven náhled doc/obrazky/{name}")
+    sys.exit(not result.wasSuccessful())

@@ -10,6 +10,14 @@ build:
 check-docs: build
     python3 -BEs tools/test_docs.py
 
+# otevri synteticke HTML zpravy v Chromu a over i tisk na A4
+check-report: build
+    uv run --script tools/test_report.py
+
+# po uspesne kontrole obnov oba nahledy v dokumentaci
+update-previews: build
+    uv run --script tools/test_report.py --write-previews
+
 # rychla zpetna vazba pri praci na rozhrani, scenarich nebo dokumentaci
 check-fast: build
     python3 -BEs tools/test_docs.py DocumentationTests.test_links

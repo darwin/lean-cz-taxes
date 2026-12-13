@@ -71,6 +71,8 @@ Pro dohledání původu hodnoty použijte `show`, pro vysvětlení výsledku [ro
 - `just check-fast` sestaví model, projde místní odkazy a ověří vzorové varianty, diagnostiku,
   shodu dokladů, terminál a HTML. Hodí se po malé změně rozhraní.
 - `just check-docs` navíc vůči samotné kontrole odkazů spouští označené příklady v dokumentaci.
+- `just check-report` ověří [ovládání a tisk HTML zpráv v Chromu](overeni.md#kontrola-html-zprávy).
+  Příkaz `just update-previews` po stejné kontrole obnoví náhledy zprávy a terminálu.
 - `just check` spustí úplnou kontrolu včetně zdrojových znění, citací a vnějších případů.
 - `just bench` změří medián ze tří samostatných běhů každého příkazu na syntetických scénářích.
   Porovnávejte na stejném stroji. Měření zahrnuje start procesů a sestavení výstupu, který se neukládá.
