@@ -7,6 +7,7 @@ import sys
 import review
 from cli_help import CliParser
 from model_cli import expand_scenarios, form_notes, read_with_document, run_model
+from progress import silent, track
 from reserves import amount, reserves
 
 LABELS = {"danPoBonusu": "daň po bonusu", "danDppMimoPriznani": "daň DPP mimo přiznání",
@@ -148,12 +149,14 @@ def build(source, purpose="auto", strict=False):
     return build_data(data, computed, control)
 
 
-def build_data(data, computed, control):
+def build_data(data, computed, control, notify=silent):
     options, scenarios = expand_scenarios(data, computed)
     # Doklad se pocita z puvodniho zapisu, aby znal zaklad odvozenych variant.
+    notify("Připravuji doklad")
     receipt = run_model(data, "--json")
     receipt["kontrola"] = control
-    limits = [person for scenario in scenarios for person in reserves(options, scenario)]
+    limits = [person for scenario in track(scenarios, "Hledám hranice", notify) for person in reserves(options, scenario)]
+    notify("Sestavuji zprávu")
     return receipt, limits, sections(receipt, limits)
 
 

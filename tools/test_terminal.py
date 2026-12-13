@@ -4,15 +4,19 @@
 from concurrent.futures import ThreadPoolExecutor
 import errno
 import fcntl
+import io
 import json
 import os
 import re
 import struct
 import subprocess
 import termios
+import threading
 import unittest
+from unittest.mock import patch
 
 from model_cli import ROOT
+from progress import Progress, track
 from terminal import Terminal, width
 from test_scenarios import EXAMPLES, ScenarioCase
 
@@ -198,6 +202,53 @@ class TerminalTests(ScenarioCase):
         self.assertIn("varianty[0].zamestnani", detail)
         self.assertEqual(self.tty("compare", old, new, "--plain")[0], self.cli("compare", old, new))
         self.assertEqual(self.tty("compare", old, new, "--json")[0], self.cli("compare", old, new, "--json"))
+
+    def test_artifacts(self):
+        for flags in [(), ("--html", "--no-progress")]:
+            progress, report = self.tty("report", OSVC, *flags, stderr=True, NO_COLOR="1")
+            self.assertEqual(report, self.cli("report", OSVC, *flags))
+            self.assertNotIn("\033", progress)
+            if flags:
+                self.assertEqual(progress, "")
+            elif progress:
+                self.assertTrue(progress.endswith("\r"))
+        for flags in [(), ("--json",)]:
+            progress, raw = self.tty("snapshot", OSVC, *flags, stderr=True)
+            self.assertEqual(progress, "")
+            self.assertEqual(json.loads(raw)["schema"], "cz-tax.snapshot/1")
+
+    def test_progress(self):
+        steps = []
+        self.assertEqual(list(track([1, 2, 3], "Roky", lambda *args: steps.append(args))), [1, 2, 3])
+        self.assertEqual(steps, [("Roky", n, 3) for n in range(4)])
+        painted = threading.Event()
+        advanced = threading.Event()
+
+        class Stream(io.StringIO):
+            def write(self, text):
+                size = super().write(text)
+                painted.set()
+                if "2/3" in text:
+                    advanced.set()
+                return size
+
+        with patch("sys.stderr", Stream()) as stream, patch.dict(os.environ, {"COLUMNS": "40"}):
+            with Progress(Terminal(40, True)):
+                pass
+            self.assertEqual(stream.getvalue(), "")
+            progress = Progress(Terminal(40, True))
+            progress.delay = 0.01
+            with self.assertRaises(KeyboardInterrupt), progress as notify:
+                self.assertTrue(painted.wait(2))
+                self.assertIn("Čtu podklady", stream.getvalue())
+                notify("Počítám roky", 2, 3)
+                self.assertTrue(advanced.wait(2))
+                raise KeyboardInterrupt
+            self.assertIn("2/3", stream.getvalue())
+            self.assertIn("█", stream.getvalue())
+            self.assertRegex(stream.getvalue(), r"\r +\r$")
+            self.assertFalse(progress.thread.is_alive())
+            self.assertLessEqual(len(progress.frame(0, 7)), 7)
 
 
 if __name__ == "__main__":

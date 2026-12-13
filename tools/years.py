@@ -6,6 +6,7 @@ from pathlib import Path
 import review
 from cli_help import CliParser
 from model_cli import annual_options, cell_value, form_notes, money_json, read_with_document, run_model, single_person_batch
+from progress import silent, track
 
 YEAR_KEYS = {"rok", "varianta", "zmeny", "mesicPrehledu", "odhad", "lhutaPriznani"}
 AMOUNTS = {
@@ -195,9 +196,9 @@ def carry(previous, variant, year, month, pending, term):
     return carried, notes, later
 
 
-def compute(years):
+def compute(years, notify=silent):
     results, pending = [], []
-    for entry in years:
+    for entry in track(years, "Počítám roky", notify):
         variant = copy.deepcopy(entry["vlastni"])
         carried, notes = [], []
         if results:
@@ -226,9 +227,9 @@ def summary(results):
     return {"roky": years, "soucet": total}
 
 
-def evaluate(entries, purpose, document):
+def evaluate(entries, purpose, document, notify=silent):
     """Stejny vystup a stejna upozorneni pro oba prikazy nad radou let."""
-    records = compute(entries)
+    records = compute(entries, notify)
     result = summary(records)
     control = review.series(records, purpose)
     if document:

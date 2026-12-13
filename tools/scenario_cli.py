@@ -10,6 +10,7 @@ import scenario_views as views
 import years
 from cli_help import ScenarioParser
 from model_cli import DPFO, model_output, money_json, run_model
+from progress import Progress
 from scenarios import ScenarioError, Source, compile_document, leaves
 from terminal import terminal
 
@@ -163,7 +164,7 @@ def incomplete_error(control, document, file):
     return ScenarioError(*issues)
 
 
-def execute(args, document, term):
+def execute(args, document, term, notify):
     data = document.data
     if document.series and args.command in ("run", "diff", "report"):
         raise document.site.error("Pro tuto řadu let použijte příkaz years.")
@@ -173,9 +174,10 @@ def execute(args, document, term):
         raise document.site.error("V repozitáři nejprve spusťte lake build.")
     try:
         if document.series:
-            result = years.evaluate(years.read_years(data), args.ucel, document)
+            result = years.evaluate(years.read_years(data), args.ucel, document, notify)
             control = result["kontrola"]
         else:
+            notify("Počítám varianty")
             result = run_model(data, parse_float=Decimal)
             control = review.annual(result, args.ucel)
             review.annotate(control, document.notes(), document.skipped)
@@ -195,7 +197,7 @@ def execute(args, document, term):
             return views.run(term, result, control, args.detail)
         return review.present(model_output(data).rstrip("\n"), control)
     if args.command == "report":
-        receipt, _, parts = report.build_data(data, result, control)
+        receipt, _, parts = report.build_data(data, result, control, notify)
         return (report.html if args.html else report.markdown)(receipt["rok"], parts).rstrip("\n")
     if args.command == "years":
         if term:
@@ -275,18 +277,22 @@ def main():
     errors = terminal(sys.stderr, plain=plain, no_color=no_color)
     doc = None
     try:
-        if args.command == "compare":
-            from snapshots import execute_compare
-            print(execute_compare(args, term))
-        elif args.command == "snapshot":
-            from snapshots import execute_snapshot, read_input
-            data, files, doc = read_input(args.file, args.root, args.varianta, args.ready)
-            print(execute_snapshot(args, data, files, doc, term))
-        else:
-            listing = args.command == "pending"
-            doc = compile_document(args.file, args.root, names=getattr(args, "varianta", []),
-                                   ready=getattr(args, "ready", False), pending=listing, parents=args.command == "diff")
-            print(pending(doc, args.json, term) if listing else execute(args, doc, term))
+        with Progress(None if getattr(args, "no_progress", False) else errors) as notify:
+            if args.command == "compare":
+                from snapshots import execute_compare
+                output = execute_compare(args, term, notify)
+            elif args.command == "snapshot":
+                from snapshots import execute_snapshot, read_input
+                data, files, doc = read_input(args.file, args.root, args.varianta, args.ready)
+                output = execute_snapshot(args, data, files, doc, term, notify)
+            else:
+                listing = args.command == "pending"
+                doc = compile_document(args.file, args.root, names=getattr(args, "varianta", []),
+                                       ready=getattr(args, "ready", False), pending=listing, parents=args.command == "diff")
+                output = pending(doc, args.json, term) if listing else execute(args, doc, term, notify)
+        print(output)
+    except KeyboardInterrupt:
+        sys.exit(130)
     except (ValueError, OSError, ArithmeticError, RecursionError, RuntimeError) as error:
         control = error.control if isinstance(error, review.Incomplete) else None
         if control is not None:

@@ -7,6 +7,7 @@ import os
 import subprocess
 
 from model_cli import DPFO, ROOT, money_json, run_model
+from progress import silent, track
 import review
 from scenario_reader import finite_number, unique_object
 from scenarios import compile_document
@@ -73,15 +74,16 @@ def read_input(path, root=None, names=(), ready=False):
     return document.data, files, document
 
 
-def calculate(data, purpose, strict, notes):
+def calculate(data, purpose, strict, notes, notify):
     """Zachyti take ucinnou podobu vstupu po vsech prenosech."""
     if isinstance(data, dict) and "roky" in data:
         entries = years.read_years(data)
-        records = years.compute(entries)
+        records = years.compute(entries, notify)
         control = review.series(records, purpose)
         result = years.summary(records)
         inputs = [years.annual_query(entry, row["vstup"]) for entry, row in zip(entries, records)]
     else:
+        notify("Počítám varianty")
         expanded = run_model(data, parse_float=Decimal)
         control = review.annual(expanded, purpose)
         result = {"vstup": expanded["vstup"]}
@@ -89,13 +91,16 @@ def calculate(data, purpose, strict, notes):
     review.annotate(control, notes)
     if strict:
         review.require(control)
-    receipts = [run_model(query, "--json", parse_float=Decimal) for query in inputs]
+    receipts = [run_model(query, "--json", parse_float=Decimal)
+                for query in track(inputs, "Připravuji doklady", notify)]
     return dict(result, kontrola=control, doklady=receipts)
 
 
-def create(data, files, purpose="auto", strict=False, notes=None):
+def create(data, files, purpose="auto", strict=False, notes=None, notify=silent):
+    notify("Ověřuji verzi modelu")
     model = version()
-    result = calculate(data, purpose, strict, notes)
+    result = calculate(data, purpose, strict, notes, notify)
+    notify("Ověřuji otisky")
     sources = {q["zneni"] for doc in result["doklady"] for quotes in doc["pravidla"].values() for q in quotes}
     laws = {}
     for source in sorted(sources):
@@ -224,11 +229,13 @@ def annotations(snapshot):
             for key, note in group.items()}
 
 
-def compare(old, new=None):
+def compare(old, new=None, notify=silent):
     replay = new is None
     if replay:
         # Ze snimku nikdy nespoustime prikaz ani necitame soubory podkladu.
-        new = create(old["vstup"], {}, old["vysledek"]["kontrola"]["ucel"], notes=old.get("udaje"))
+        new = create(old["vstup"], {}, old["vysledek"]["kontrola"]["ucel"],
+                     notes=old.get("udaje"), notify=notify)
+    notify("Porovnávám snímky")
     a, b = old["vysledek"], new["vysledek"]
     diff = {"prepocet": replay, "shodaVstupu": old["otiskVstupu"] == new["otiskVstupu"],
             "shodaVysledku": digest(a) == digest(b),
@@ -308,10 +315,11 @@ def explanation(diff):
     return "\n".join(introduction(diff) + details(diff))
 
 
-def execute_snapshot(args, data, files, document, term=None):
-    result = create(data, files, args.ucel, args.strict, document.notes() if document else None)
+def execute_snapshot(args, data, files, document, term, notify):
+    result = create(data, files, args.ucel, args.strict, document.notes() if document else None, notify)
     if args.out is None:
         return money_json(result)
+    notify("Ukládám snímek")
     save(args.out, result)
     if term:
         from scenario_views import notices
@@ -322,9 +330,10 @@ def execute_snapshot(args, data, files, document, term=None):
     return money_json({"ok": True, "otisk": result["otisk"]}) if args.json else f"Snímek uložen do {args.out}."
 
 
-def execute_compare(args, term=None):
+def execute_compare(args, term, notify):
+    notify("Ověřuji snímky")
     try:
-        diff = compare(load(args.file), load(args.other) if args.other else None)
+        diff = compare(load(args.file), load(args.other) if args.other else None, notify)
     except (KeyError, AttributeError, IndexError, TypeError):
         raise ValueError("Snímek nemá požadovanou strukturu.") from None
     if term:

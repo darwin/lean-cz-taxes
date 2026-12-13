@@ -74,6 +74,7 @@ class ScenarioParser(CliParser):
         group = self.add_argument_group("Terminál")
         for flag, text in [
                 ("--plain", "původní text bez úprav pro terminál"),
+                ("--no-progress", "nezobrazovat průběh na chybovém výstupu"),
                 ("--no-color", "bez barev a zvýraznění, stejně jako neprázdné NO_COLOR")]:
             group.add_argument(flag, action="store_true", default=argparse.SUPPRESS, help=text)
 
