@@ -1,5 +1,7 @@
 """Doplnovani prikazu a voleb ze stejne definice jako napoveda argparse."""
 
+import argparse
+
 SHELLS = ("fish", "zsh", "bash")
 
 
@@ -7,13 +9,27 @@ def options(parser):
     return [flag for action in parser._actions for flag in action.option_strings if flag.startswith("--")]
 
 
+def branches(commands):
+    for name, child in commands.items():
+        yield name, child
+        for action in child._actions:
+            if isinstance(action, argparse._SubParsersAction):
+                for sub, parser in action.choices.items():
+                    yield name + ":" + sub, parser
+
+
 def fish(parser, commands):
     names = " ".join(commands)
     root = f"complete -c cz-tax -n 'not __fish_seen_subcommand_from {names}'"
     lines = [f"{root} -f -a '{names}'"]
     lines.extend(f"{root} -l {flag[2:]}" for flag in options(parser))
-    for name, child in commands.items():
-        prefix = f"complete -c cz-tax -n '__fish_seen_subcommand_from {name}'"
+    nested = [name.split(":")[0] for name, _ in branches(commands) if ":" in name]
+    for name, child in branches(commands):
+        path = name.split(":")
+        condition = " && ".join(f"__fish_seen_subcommand_from {part}" for part in path)
+        if len(path) == 1 and path[0] not in nested and nested:
+            condition += " && not __fish_seen_subcommand_from " + " ".join(dict.fromkeys(nested))
+        prefix = f"complete -c cz-tax -n '{condition}'"
         for action in child._actions:
             if action.choices and not action.option_strings:
                 lines.append(f"{prefix} -f -a '{' '.join(action.choices)}'")
@@ -32,7 +48,10 @@ def script(shell, parser, commands):
     names = " ".join(commands)
     # Vlastni doplnovani nabizi jen pevne retezce z parseru, soubory doplni shell.
     cases = []
-    for name, child in commands.items():
+    nested = []
+    for name, child in branches(commands):
+        if ":" in name:
+            nested.append(f'      {name}) command_name={name}; break ;;')
         cases.append(f'    {name}) candidates="{" ".join(options(child))}"')
         for action in child._actions:
             if not action.choices:
@@ -57,5 +76,7 @@ compdef _cz_tax cz-tax ./cz-tax''')
         "_cz_tax() {", start, "  local arg command_name=''",
         f'  local candidates="{names} {" ".join(options(parser))}"',
         '  for arg in "${words[@]}"; do',
-        f'    case "$arg" in {names.replace(" ", "|")}) command_name=$arg; break ;; esac',
+        '    case "$command_name:$arg" in', *nested,
+        f'      :{names.replace(" ", "|:")}) command_name=$arg ;;',
+        '    esac',
         '  done', '  case "$command_name" in', *cases, '  esac', end])

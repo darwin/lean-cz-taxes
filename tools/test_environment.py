@@ -52,7 +52,8 @@ class EnvironmentTests(ScenarioCase):
                 if shell == "zsh":
                     # Bez interaktivniho editoru zachytime kandidaty pred jejich filtrovanim.
                     setup = 'compdef() { :; }; compadd() { print -l -- "$@"; }\n' + setup
-                for fragment, expected in (("run --ucel dop", "doplatek"), ("init --sablona zam", "zamestnani")):
+                for fragment, expected in (("run --ucel dop", "doplatek"), ("init --sablona zam", "zamestnani"),
+                                           ("epo export --na", "--nace"), ("epo check --fo", "--formular")):
                     query = command.format(args=fragment)
                     actual = subprocess.check_output([shell, flag, "-c", setup + "\n" + query], text=True)
                     self.assertIn(expected, actual.split())

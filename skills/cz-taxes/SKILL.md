@@ -1,6 +1,6 @@
 ---
 name: cz-taxes
-description: Sestav, aktualizuj a porovnej soukromé scénáře české daně z příjmů a pojistného v projektu lean-cz-taxes. Použij při práci s příjmy, výdaji, výběrem režimu OSVČ, rodinnými údaji nebo návazností zdaňovacích období, když uživatel chce výpočet nad svými či hypotetickými údaji.
+description: Sestav, aktualizuj a porovnej soukromé scénáře české daně z příjmů a pojistného v projektu lean-cz-taxes. Použij při práci s příjmy, výdaji, výběrem režimu OSVČ, rodinnými údaji nebo návazností zdaňovacích období, když uživatel chce výpočet nad svými či hypotetickými údaji. Pomoz také s přípravou a kontrolou pracovního XML přiznání EPO.
 ---
 
 # Česká daň a pojistné nad scénářem
@@ -64,6 +64,22 @@ vrátí například `./cz-tax init --sablona osvc --rok 2026 --json` v poli `mar
 v próze šablony. Pokud uživatel chce scénář uložit, přidej `--out CESTA.md` s cestou mimo repozitář.
 Po úspěchu použij `./cz-tax pending CESTA.md --json`. Otazníky nahrazuj jen doloženými hodnotami
 nebo výslovně označenými odhady. Pokud soubor již existuje, nejdřív ho přečti a zachovej jeho historii.
+
+## Přiznání v EPO
+
+Použij [návod k EPO](../../doc/epo.md). Vyber roční scénář, variantu a ověřené podklady.
+Pracovní XML předej příkazu místní cestou. Nevypisuj obsah XML, identifikační údaje ani přílohy.
+
+- Pro porovnání spusť `./cz-tax epo check SCÉNÁŘ.md PŘIZNÁNÍ.xml --varianta "Skutečnost" --json`.
+  Při kódu `1` zpracuj i výsledek na standardním výstupu. Začni neshodou vstupního řádku, uveď
+  soubor a řádek podkladu, rozdíl EPO minus scénář a dopad na doplatek. Rozliš odchylku a neověřený řádek.
+- Pro postup použij `./cz-tax epo guide SCÉNÁŘ.md --varianta "Skutečnost" --html --out CESTA.html`.
+  U zjednodušeného přiznání zaměstnance přidej `--formular DPFZC2`. Pro vlastní rozbor zvol `--json` místo HTML.
+- Pro přípravu XML spusť `./cz-tax epo export SCÉNÁŘ.md --varianta "Skutečnost" --out NOVÉ.xml --json`.
+  Existující pracovní soubor lze doplnit přes `--base PŮVODNÍ.xml`. Kódy úřadu a činností nehádej.
+  Uveď `omezeni`, `poznamky` a zbývající ruční kroky. Nepřeváděj odhady přes JSON kvůli exportu.
+- Připomeň uživateli přepočet a kontrolu chyb v EPO. Pro kontrolu výsledku použij nově uložený pracovní
+  soubor po přepočtu. Shoda pokrytých řádků neprokazuje správnost celého přiznání. Nic nepodávej.
 
 ## Jak odpovědět
 

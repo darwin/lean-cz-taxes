@@ -87,6 +87,58 @@ class ReportTests(TerminalCase):
         page.goto(path.as_uri())
         return page
 
+    def test_epo(self):
+        path = self.folder / "epo.html"
+        self.cli("epo", "guide", PLAN, "--varianta", "Skutečnost", "--html", "--out", path)
+        page = self.browser.new_page(offline=True)
+        self.addCleanup(page.close)
+        page.set_default_timeout(5000)
+        page.goto(path.as_uri())
+        for width in (320, 720, 1280):
+            page.set_viewport_size({"width": width, "height": 780})
+            self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+        page.locator("summary", has_text="Příjem ·").first.click()
+        self.assertIn("plan.md:", page.locator("details[open]").inner_text())
+        page.evaluate("navigator.clipboard.writeText = async value => { window.copied = value }")
+        page.locator(".copy").first.click()
+        self.assertEqual(page.evaluate("window.copied"), "1320000")
+        self.assertIn("1320000", page.locator("#message").inner_text())
+        page.locator("#filter").check()
+        self.assertEqual(page.locator(".result:visible").count(), 0)
+        page.locator("#pending").check()
+        page.locator(".input:visible input").first.check()
+        self.assertIn("1 /", page.locator("#count").inner_text())
+        self.assertEqual(page.locator(".done:visible").count(), 0)
+        page.emulate_media(media="print")
+        self.assertGreater(page.locator(".result:visible").count(), 0)
+        self.assertEqual(page.locator(".copy:visible").count(), 0)
+        self.assertTrue(page.pdf(format="A4").startswith(b"%PDF"))
+        page.emulate_media(media="screen", color_scheme="dark")
+        page.reload()
+        self.assertIn("0 /", page.locator("#count").inner_text())
+
+    def test_epo_comparison(self):
+        plan = self.write('rok 2025\nvarianta "Mzda"\nzamestnani = 600000\nplatbyDane.srazeneZalohy = 60000')
+        xml = self.root / "mzda.xml"
+        path = self.root / "kontrola.html"
+        self.cli("epo", "export", plan, "--out", xml)
+        raw = xml.read_text(encoding="utf-8")
+        xml.write_text(raw.replace('kc_zalzavc="60000"', 'kc_zalzavc="59000"')
+                       .replace('kc_zbyvpred="-840"', 'kc_zbyvpred="160"'), encoding="utf-8")
+        self.tty("epo", "check", plan, xml, "--html", "--out", path, status=1)
+        page = self.browser.new_page(offline=True, viewport=MOBILE, color_scheme="dark")
+        self.addCleanup(page.close)
+        page.goto(path.as_uri())
+        page.locator("#filter").check()
+        self.assertEqual(page.locator(".task:visible").count(), 2)
+        self.assertIn("ř. 84", page.locator(".rozdil").last.inner_text())
+        self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), MOBILE["width"])
+        plain = self.browser.new_page(offline=True, java_script_enabled=False)
+        self.addCleanup(plain.close)
+        plain.goto(path.as_uri())
+        self.assertIn("59 000 Kč", plain.locator("body").inner_text())
+        self.assertFalse(plain.locator("#bar").is_visible())
+
     def test_sizes(self):
         long_names = self.write('rok 2026\nvarianta "Plán s rezervou na listopad a několik dalších měsíců"\n'
                                 'zamestnani = 55000000\nvarianta "VelmiDlouhýNázevBezJedinéMezery" '

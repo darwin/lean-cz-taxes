@@ -140,6 +140,20 @@ Ověří otazníky i výpočet po doplnění syntetických částek.
 a s přesměrovanými proudy. Ověřují také vypnutí barev, podrobné rozpisy, průběh a čisté výstupy pro agenty.
 Ukázky v README a rychlém startu se porovnávají s tabulkou při šířce 80 sloupců bez barev.
 
+### Kontrola pracovního XML
+
+[Příkazy EPO](epo.md) mají společnou [mapu řádků](../tools/epo_fields.py).
+V `just check` porovnávají [testy EPO](../tools/test_epo.py) její hodnoty s uloženými příklady
+obou přiznání. Samostatně zkoušejí zpětné čtení XML, záměrný rozdíl v zálohách, zachování
+příloh a ochranu původního souboru. Příklady s odchylkou u daru vyžadují ruční volbu.
+
+Navíc `just check-epo` stáhne přes `curl` schémata
+[DPFDP7](https://adisspr.mfcr.cz/adis/jepo/schema/dpfdp7_epo2.xsd) a
+[DPFZC2](https://adisspr.mfcr.cz/adis/jepo/schema/dpfzc2_epo2.xsd). Ověří jejich SHA-256,
+existenci atributů a pomocí `xmllint --nonet` i strukturu syntetických exportů s kódem úřadu.
+Věcnou kontrolu je potřeba spustit přímo v EPO. Prohlížečový test `just check-report`
+ověřuje také filtrování, kopírování částek a tisk návodu.
+
 ### Kontrola HTML zprávy
 
 Příkaz `just check-report` sestaví projekt a otevře [syntetické zprávy](nastroje.md#zpráva-o-variantách)

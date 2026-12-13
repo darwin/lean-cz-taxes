@@ -14,7 +14,7 @@
 | Základ daně | Částka, ze které se po příslušných úpravách počítá daň. `zaklad` u varianty má jiný význam, odkazuje na jejího rodiče. |
 | Vyměřovací základ | Částka pro výpočet pojistného. Mohou ji změnit například minima. [Ukázka na 40 haléřích](halere.md) |
 | Odpočet, sleva a bonus | Odpočet snižuje základ daně. Sleva snižuje daň. Nárok na bonus může ovlivnit výsledek i po vyčerpání daně. |
-| EPO | Elektronická podání pro finanční správu. Projekt porovnává výpočty s uloženými záznamy, formuláře neodesílá. |
+| EPO | Elektronická podání pro finanční správu. [Příkazy EPO](epo.md) porovnají pracovní XML se scénářem, připraví návod i nové XML. Nic neodesílají. |
 | OBZP | Osoba bez zdanitelných příjmů pro účely zdravotního pojištění. [Předpoklady výpočtu](hranice-modelu.md#zdravotní-pojistné-obzp) |
 
 ## Na co se uživatelé často ptají

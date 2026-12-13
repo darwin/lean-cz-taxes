@@ -1,0 +1,125 @@
+"""Prikazy pro mistni praci s priznanim fyzickych osob."""
+
+from itertools import groupby
+from pathlib import Path
+
+import epo_transfer
+import epo_xml
+from epo_fields import from_scenario
+from epo_transfer import STATES
+from model_cli import money_json
+from presentation import display, signed
+from private_files import write_private
+from terminal import Terminal
+
+STYLES = {"shoda": "ok", "rozdil": "error", "odchylka": "warn", "neovereno": "warn"}
+
+
+def add_command(commands):
+    group = commands.add_parser("epo", help="Porovnat nebo připravit pracovní přiznání EPO",
+                                description="Práce s místním XML pro jednu roční variantu bez odesílání.")
+    actions = group.add_subparsers(dest="operation", title="Příkazy EPO", metavar="PŘÍKAZ", required=True)
+    for name, title in [("check", "Porovnat vyplněné XML se scénářem"),
+                        ("guide", "Vypsat postup vyplnění a kontrolní částky"),
+                        ("export", "Připravit nový pracovní soubor XML")]:
+        sub = actions.add_parser(name, help=title, description=title,
+                                 epilog="Návod, podporovaná období a omezení najdete v doc/epo.md.")
+        sub.add_argument("file", type=Path, metavar="SCÉNÁŘ", help="roční scénář v Markdownu nebo JSON")
+        if name == "check":
+            sub.add_argument("xml", type=Path, metavar="SOUBOR.xml", help="pracovní XML uložené v EPO")
+        sub.add_argument("--varianta", metavar="NÁZEV", help="při více variantách vyberte jednu")
+        sub.add_argument("--root", type=Path, metavar="ADRESÁŘ", help="kořen pro vložené podklady")
+        sub.add_argument("--formular", type=str.upper, choices=tuple(epo_xml.ORDER),
+                         help="druh přiznání, výchozí podle XML, bez něj DPFDP7")
+        sub.add_argument("--out", type=Path, metavar="SOUBOR", required=name == "export",
+                         help="nový soukromý soubor, existující soubor nelze přepsat")
+        formats = sub.add_mutually_exclusive_group()
+        formats.add_argument("--json", action="store_true", help="výsledek nebo potvrzení exportu v JSON")
+        if name != "export":
+            formats.add_argument("--html", action="store_true", help="samostatná stránka pro prohlížeč a tisk")
+        else:
+            sub.add_argument("--base", type=Path, metavar="SOUBOR.xml", help="výchozí pracovní XML stejného roku")
+            sub.add_argument("--fu", metavar="ČÍSLO", help="číslo cílového finančního úřadu")
+            sub.add_argument("--nace", metavar="KÓD", action="append", default=[],
+                             help="kód činnosti, opakujte v pořadí podle návodu")
+
+
+def formatted(row, key):
+    value = row[key]
+    if value is None:
+        return "—"
+    if isinstance(value, str):
+        return {"A": "Ano", "N": "Ne"}[value]
+    return (display(value).replace("-", "−") + " " + row["jednotka"]).rstrip()
+
+
+def render(data, term):
+    term = term or Terminal(150, False)
+    check = "pocty" in data
+    lines = [term.line(f"{data['formular']} · {data['rok']} · {data['varianta']}", "bold")]
+    if "zapsano" in data:
+        lines.append(term.line(f"Pracovní XML uloženo. Počet změněných polí je {data['zapsano']}.", "ok"))
+    if check:
+        title = "Pokryté řádky souhlasí" if data["ok"] else "Přiznání vyžaduje kontrolu"
+        lines.append(term.line(title, "ok" if data["ok"] else "warn"))
+        lines.append(term.line("  ·  ".join(f"{label} {data['pocty'][key]}" for key, label in STATES.items())))
+    for notice in data["omezeni"] + data["poznamky"]:
+        lines.append(term.pair("!", notice, "warn"))
+    if check:
+        headers = ["Ř.", "Položka", "Scénář", "EPO", "Rozdíl", "Stav"]
+        if data["pocty"]["rozdil"] or data["pocty"]["odchylka"]:
+            lines.append(term.line("Rozdíl = EPO − scénář", "dim"))
+    else:
+        headers = ["Ř.", "Položka", "Hodnota", "Postup"]
+    for section, items in groupby(data.get("radky", []), lambda row: row["oddil"]):
+        rows, notes, styles = [], [], {}
+        for i, row in enumerate(items):
+            cells = [row["radek"], row["nazev"], formatted(row, "scenar")]
+            if check:
+                cells.extend([formatted(row, "epo"), signed(row["rozdil"]), STATES[row["stav"]]])
+                styles[i, 5] = STYLES[row["stav"]]
+                if row["stav"] != "shoda":
+                    notes.append(term.pair("ř. " + row["radek"],
+                                           " · ".join(filter(None, (row["duvod"], row["puvod"], row["xml"])))))
+            else:
+                cells.append(row["akce"])
+                if row["puvod"]:
+                    notes.append(term.pair("ř. " + row["radek"], row["puvod"], "dim"))
+            rows.append(cells)
+        # Pri shode staci v uzkem terminalu jeden sloupec s castkou.
+        compact = (0, 1, 2, 5) if check and not notes else ()
+        table = term.table(headers, rows, right=(2, 3, 4) if check else (2,), compact=compact, styles=styles)
+        lines.extend(["", term.line(section, "accent"), table])
+        lines.extend(dict.fromkeys(notes))
+    lines += ["", term.line("Ruční kontrola", "bold")]
+    lines.extend(term.pair("·", item) for item in data["rucne"])
+    return "\n".join(lines)
+
+
+def execute(args, term, notify):
+    notify("Načítám přiznání")
+    source = args.xml if args.operation == "check" else getattr(args, "base", None)
+    base = epo_xml.read(source) if source else None
+    if base is not None and args.formular and base.tag != args.formular:
+        raise ValueError("Formulář v XML neodpovídá volbě --formular.")
+    form = base.tag if base is not None else args.formular or epo_xml.FULL
+    year = int(base.find("VetaD").get("rok")) if base is not None else None
+    notify("Počítám vybranou variantu")
+    plan = from_scenario(args.file, args.root, args.varianta, form, year)
+    notify("Připravuji řádky přiznání")
+    if args.operation == "export":
+        xml, data = epo_transfer.export(plan, base, args.fu, args.nace)
+        write_private(args.out, xml)
+    elif args.operation == "check":
+        data = epo_transfer.compare(plan, base)
+    else:
+        data = epo_transfer.guide(plan)
+    if getattr(args, "html", False):
+        import epo_html
+        output = epo_html.render(data)
+    else:
+        output = money_json(data) if args.json else render(data, None if args.out else term)
+    if args.out and args.operation != "export":
+        write_private(args.out, output + "\n")
+        output = money_json({"ok": data.get("ok", True)}) if args.json else "Přehled EPO uložen."
+    return output, 0 if data.get("ok", True) else 1

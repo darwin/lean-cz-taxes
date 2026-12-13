@@ -16,6 +16,7 @@ Běžné příkazy [`cz-tax`](../cz-tax) vystačí s Pythonem 3.9 a jeho standar
 | Volání výpočtu | [model_cli.py](model_cli.py) předá JSON programu `dpfo`. Odvození variant a vlastní výpočet patří do [CzTax](../CzTax/README.md) a [CzLaw](../CzLaw/README.md). [years.py](years.py) spojuje roční výpočty a přenáší zůstatky. |
 | Odpověď na otázku uživatele | [review.py](review.py) hodnotí úplnost pro zvolený účel. [receipt.py](receipt.py) připojí k výsledku citace a výklady. [snapshots.py](snapshots.py) uchová a porovná snímky. |
 | Terminál | [presentation.py](presentation.py) sjednocuje názvy a formáty pro více výstupů. [scenario_views.py](scenario_views.py) skládá přehledy pomocí [terminal.py](terminal.py). Průběh na chybovém výstupu řídí [progress.py](progress.py). |
+| EPO | [epo.py](epo.py) řídí příkazy. [epo_fields.py](epo_fields.py) mapuje částky z [Leanu](../CzTax/Epo.lean) na řádky obou přiznání. [epo_transfer.py](epo_transfer.py) používá stejnou mapu pro srovnání, návod i export do [XML](epo_xml.py). [epo_html.py](epo_html.py) vloží [styly](epo.css) a [ovládání](epo.js) do samostatné stránky. |
 | Zpráva | [report.py](report.py) sestaví zprávu nad výsledky a hranicemi. [report_html.py](report_html.py) vloží [styly](report.css) a [ovládání](report.js) přímo do souboru HTML. |
 
 ## Jak vybrat výpočet
@@ -46,12 +47,15 @@ Běžné příkazy [`cz-tax`](../cz-tax) vystačí s Pythonem 3.9 a jeho standar
 Po malé úpravě spusťte `just check-fast`. Jednu sadu lze spustit přímo, například
 `python3 -BEs tools/test_scenarios.py`. [Úplná kontrola](../justfile) `just check` zahrnuje tyto oblasti.
 
-- **Vstupy a výpočty** pokrývají [CLI modelu](test_cli.py), [scénáře](test_scenarios.py),
+- **Vstupy a výpočty** pokrývají [CLI modelu](test_cli.py), [scénáře](test_scenarios.py), [přiznání EPO](test_epo.py),
   [plánování](test_planning.py) a [opakované návštěvy s agentem](test_visits.py).
 - **Rozhraní** ověřují [instalace a doplňování](test_environment.py), [terminál](test_terminal.py),
   [prezentace a obsah HTML](test_presentation.py) a [spustitelné ukázky v dokumentaci](test_docs.py).
 - **Podklady modelu** hlídají testy [obnovy znění](test_esel_extract.py),
   [citací](test_check_quotes.py) a [vnějších případů](test_external_cases.py).
+
+Kontrola `just check-epo` přidá k místním testům stažení dvou oficiálních XSD přes `curl`, kontrolu
+jejich otisků a ověření syntetických XML pomocí `xmllint`.
 
 Zvlášť běží `just check-report` pro [ovládání a tisk](test_report.py) v Chromu
 s [vlastními závislostmi](../doc/overeni.md#kontrola-html-zprávy). Rychlost příkazů

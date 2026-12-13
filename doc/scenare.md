@@ -297,11 +297,13 @@ U existujícího scénáře použijte některý z následujících příkazů.
 | `run` | Roční tabulka. S `--json` celý [doklad s pravidly a korekcemi](vystup.md#doklad-v-json). |
 | `report` | [Zpráva o variantách](nastroje.md#zpráva-o-variantách) v Markdownu, s `--html` v HTML. |
 | `years` | Výpočet řady let s přenosy a poznámkami k chybějícím podkladům. |
+| [`epo guide`, `epo export`, `epo check`](epo.md) | Návod, pracovní XML nebo srovnání s přiznáním za jednu roční variantu. |
 
 Původní soubory zůstávají beze změny. Výsledky se vypisují na standardní výstup.
 Pro [uložení výsledku a pozdější přepočet](podklady.md#snímek-výpočtu) slouží
-`snapshot` a `compare`. Nový soubor vytváří `init` s cestou nebo `snapshot --out`.
+`snapshot` a `compare`. Nový soubor vytváří `init` s cestou, `snapshot --out` a příkazy `epo` s `--out`.
 Návratový kód `0` znamená úspěch, `1` chybu při zpracování scénáře a `2` chybné zadání příkazu.
+U [`epo check`](epo.md#kontrola-xml) znamená `1` také výsledek s rozdílem nebo neúplným ověřením.
 Diagnostika jde na chybový výstup. S volbou `--json` najdete zprávu v `chyby[].zprava`.
 Chyba při zakládání má druh `init` a chyba v argumentech příkazu druh `prikaz`.
 

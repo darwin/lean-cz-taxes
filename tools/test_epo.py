@@ -1,0 +1,264 @@
+#!/usr/bin/env python3
+"""Regrese porovnani, navodu a pracovniho XML nad syntetickymi scenari."""
+
+from decimal import Decimal
+import hashlib
+import json
+import subprocess
+import sys
+import unittest
+import xml.etree.ElementTree as ET
+
+from epo_fields import FULL, SHORT, project
+from epo_transfer import compare, export
+from epo_xml import read
+from model_cli import ROOT, run_model
+from test_terminal import PLAN, TerminalCase
+
+SALARY = ROOT / "doc/vystup.md"
+KNOWN = ("--varianta", "Znám sražené zálohy")
+ACTUAL = ("--varianta", "Skutečnost")
+XSD = "--xsd" in sys.argv
+HASHES = {
+    FULL: "31da46eee620bd8d72f136345f3387ddaf9ea4ad8be53df6f457370b6d9b8870",
+    SHORT: "1f265b785ffccb64f562dc872b0813bada039d671a125cab2880a632de4309cb",
+}
+
+
+def archived_row(field):
+    if field.tag == "VetaA":
+        return "děti: " + field.label + ", měsíců"
+    if field.row.startswith("B."):
+        activity = "hlavní" if field.row == "B.1" else field.row[2:] + "."
+        part = "sazba" if field.unit == "%" else "příjmy" if field.label.startswith("Příjem") else "výdaje"
+        return f"{part} {activity} činnosti"
+    return field.row + (" měsíců" if field.unit == "měs." else "")
+
+
+class EpoTests(TerminalCase):
+    def validate(self, plan, path):
+        # Site pouzije jen samostatny recept. Do site neodchazi obsah XML.
+        schema = self.root / (plan.form + ".xsd")
+        if not schema.exists():
+            url = "https://adisspr.mfcr.cz/adis/jepo/schema/" + plan.form.lower() + "_epo2.xsd"
+            raw = subprocess.check_output(["curl", "-q", "--fail", "--silent", "--show-error", "--max-time", "40", url])
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), HASHES[plan.form], "Zkontrolujte novou verzi XSD.")
+            schema.write_bytes(raw)
+        x = "{http://www.w3.org/2001/XMLSchema}"
+        root = ET.parse(schema).getroot()
+        for field in plan.fields:
+            node = root.find(f".//{x}element[@name='{field.tag}']/{x}complexType/{x}attribute[@name='{field.attr}']")
+            self.assertIsNotNone(node, field.xml)
+        result = subprocess.run(["xmllint", "--noout", "--nonet", "--schema", schema, path],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_records(self):
+        # Porovname hodnoty zobrazenych radku nezavisle na zpetnem cteni vlastniho XML.
+        count = matches = 0
+        for path in sorted((ROOT / "examples/formulare").glob("dpf*.json")):
+            form = SHORT if path.stem == "dpfzc2" else FULL
+            records = json.loads(path.read_text(encoding="utf-8"), parse_float=Decimal)
+            for case in records["priklady"]:
+                count += 1
+                with self.subTest(case=case["nazev"]):
+                    year, variant = case["obdobi"], case["varianta"]
+                    data = run_model({"rok": year, "varianty": [variant]}, "--epo", parse_float=Decimal)
+                    result, = data["vysledky"]
+                    plan = project(form, year, variant, result, {})
+                    self.assertEqual(len(plan.fields), len({f.key for f in plan.fields}))
+                    amounts = {**case["zadano"], **case["hodnoty"]}
+                    expected = case.get("odchylky", {}).get("model", {})
+                    seen = 0
+                    for field in plan.fields:
+                        row = archived_row(field)
+                        if row not in amounts or field.expected is None:
+                            continue
+                        # U daru ma EPO jiny odpocet i navazujici soucty. Doklad uvadi
+                        # model jen u nekterych radku. Ostatni odvozene radky nehadame.
+                        if expected and row not in expected and row in {"25", "33", "46", "55", "57", "58", "60", "74", "77"}:
+                            continue
+                        self.assertEqual(field.expected, expected.get(row, amounts[row]), row)
+                        seen += 1
+                    self.assertGreater(seen, 3)
+                    matches += seen
+                    if expected:
+                        with self.assertRaisesRegex(ValueError, "zaokrouhlení"):
+                            export(plan, None, "451", [])
+                        continue
+                    codes = ["12345"] * len(result["cinnosti"])
+                    xml, _ = export(plan, None, "451", codes)
+                    out = self.root / "export.xml"
+                    out.write_text(xml, encoding="utf-8")
+                    if XSD:
+                        self.validate(plan, out)
+                    checked = compare(plan, read(out))
+                    self.assertEqual(checked["omezeni"], plan.gaps)
+                    self.assertEqual(checked["ok"], not plan.gaps)
+                    self.assertFalse(checked["pocty"]["rozdil"])
+        self.assertGreaterEqual(count, 59)
+        self.assertGreaterEqual(matches, 1200)
+
+    def mismatch(self, scenario, xml, *params):
+        proc = subprocess.run([ROOT / "cz-tax", "epo", "check", scenario, xml, *params, "--json"],
+                              cwd=self.root, capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual((proc.returncode, proc.stderr), (1, ""))
+        result = json.loads(proc.stdout)
+        self.assertFalse(result["ok"])
+        return result
+
+    def test_roundtrip(self):
+        for form, row, end in [(FULL, "84", "91"), (SHORT, "52", "55")]:
+            with self.subTest(form=form):
+                path = self.root / (form + ".xml")
+                result = self.cli("epo", "export", SALARY, *KNOWN, "--formular", form, "--out", path, "--json")
+                self.assertIn("--fu", result)
+                self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+                ok = json.loads(self.cli("epo", "check", SALARY, path, *KNOWN, "--json"))
+                self.assertTrue(ok["ok"])
+                self.assertEqual(ok["formular"], form)
+                tree = ET.parse(path)
+                header = tree.find(form + "/VetaD")
+                self.assertEqual(header.get("kc_zbyvpred"), "-840")
+                header.set("kc_zalzavc", "59000")
+                header.set("kc_zbyvpred", "160")
+                tree.write(path, encoding="utf-8")
+                result = self.mismatch(SALARY, path, *KNOWN)
+                terminal, _ = self.tty("epo", "check", SALARY, path, *KNOWN, status=1)
+                self.assertIn("\033[1;31mRozdíl", terminal)
+                self.fits(terminal, 80)
+                issues = [r for r in result["radky"] if r["stav"] == "rozdil"]
+                self.assertEqual([(r["radek"], r["rozdil"]) for r in issues], [(row, -1000), (end, 1000)])
+                self.assertIn("vystup.md:", issues[0]["puvod"])
+                self.assertIn("ř. " + row, issues[1]["duvod"])
+                unknown = self.mismatch(SALARY, path, "--varianta", "Jen mzda")
+                self.assertGreaterEqual(unknown["pocty"]["neovereno"], 2)
+                del header.attrib["kc_zbyvpred"]
+                tree.write(path, encoding="utf-8")
+                missing = self.mismatch(SALARY, path, *KNOWN)
+                self.assertEqual(missing["pocty"]["neovereno"], 1)
+
+    def test_base(self):
+        base, out = self.root / "start.xml", self.root / "end.xml"
+        self.cli("epo", "export", PLAN, *ACTUAL, "--fu", "451", "--nace", "12345", "--out", base)
+        tree = ET.parse(base)
+        form = tree.find(FULL)
+        form.find("VetaD").set("kc_zbyvpred", "1")
+        form.find("VetaA").set("vyzdite_jmeno", "SYNTHETIC")
+        ET.SubElement(form, "VetaP", prijmeni="SYNTHETIC")
+        ET.SubElement(form, "VetaN", zvp_pbu="SYNTHETIC")
+        ET.SubElement(ET.SubElement(form, "Prilohy"), "ObecnaPriloha", cislo="1").text = "U1lOVEhFVElD"
+        ET.SubElement(tree.getroot(), "Kontrola", kod="X")
+        tree.write(base, encoding="utf-8")
+        original = base.read_bytes()
+        args = ("epo", "export", PLAN, *ACTUAL, "--base", base, "--json")
+        self.assertIn("existuje", self.cli(*args, "--out", base, error=True))
+        self.assertIn("liší", self.cli(*args, "--fu", "452", "--out", out, error=True))
+        self.assertFalse(out.exists())
+        exported = self.cli(*args, "--out", out)
+        self.assertNotIn("SYNTHETIC", exported)
+        self.assertEqual(json.loads(exported)["zapsano"], 1)
+        self.assertEqual(original, base.read_bytes())
+        self.assertIsNone(ET.parse(out).find("Kontrola"))
+        corrected = read(out)
+        self.assertEqual(corrected.find("VetaD").get("kc_zbyvpred"), "5583")
+        self.assertEqual(corrected.find("VetaD").get("c_ufo_cil"), "451")
+        self.assertEqual(corrected.find("VetaA").get("vyzdite_jmeno"), "SYNTHETIC")
+        self.assertEqual(corrected.find("VetaP").get("prijmeni"), "SYNTHETIC")
+        self.assertEqual(corrected.find("VetaN").get("zvp_pbu"), "SYNTHETIC")
+        self.assertEqual(corrected.findtext("Prilohy/ObecnaPriloha"), "U1lOVEhFVElD")
+        for flag in ["--html", "--json", "--plain"]:
+            checked = self.cli("epo", "check", PLAN, out, *ACTUAL, flag)
+            self.assertNotIn("SYNTHETIC", checked)
+            self.assertNotIn("U1lOVEhFVElD", checked)
+
+    def test_decimal_and_encoding(self):
+        plan = self.write('rok 2026\nvarianta "Mzda"\nzamestnani = 2500000\nplatbyDane.srazeneZalohy = 300000')
+        path = self.root / "mzda.xml"
+        for form, row, rounded in [(FULL, "57", "60"), (SHORT, "33", "34")]:
+            original = self.root / (form + ".xml")
+            self.cli("epo", "export", plan, "--formular", form, "--out", original)
+            xml = original.read_text(encoding="utf-8").replace("<VetaO", '<VetaP prijmeni="TEST čř"/><VetaO')
+            for encoding in ("utf-8", "windows-1250", "iso-8859-2"):
+                path.write_bytes(xml.replace("utf-8", encoding).encode(encoding))
+                self.assertEqual(read(path).find("VetaP").get("prijmeni"), "TEST čř")
+                checked = self.cli("epo", "check", plan, path, "--json")
+                self.assertNotIn("TEST", checked)
+                values = {r["radek"]: r["epo"] for r in json.loads(checked, parse_float=Decimal)["radky"]}
+                self.assertEqual(values[row], Decimal("433975.04"))
+                self.assertEqual(values[rounded], 433976)
+
+    def test_bad_input(self):
+        path = self.root / "bad.xml"
+        for xml, reason in [
+                ("<Pisemnost>", "Nelze načíst"),
+                ('<!DOCTYPE Pisemnost [<!ENTITY x "SYNTHETIC">]><Pisemnost>&x;</Pisemnost>', "DTD"),
+                ("<Pisemnost><DPPD10/></Pisemnost>", "DPFDP7"),
+                ('<Pisemnost><DPFDP7 verzePis="00"><VetaD rok="2026"/></DPFDP7></Pisemnost>', "verze"),
+                ('<Pisemnost><DPFDP7><VetaD rok="2025"/></DPFDP7></Pisemnost>', "Nesouhlasí rok"),
+                ('<Pisemnost><DPFDP7><VetaD rok="2026"/><VetaD rok="2026"/></DPFDP7></Pisemnost>', "opakuje"),
+                ('<Pisemnost><DPFDP7><VetaD rok="2026" dap_typ="D"/></DPFDP7></Pisemnost>', "řádné"),
+                ('<Pisemnost><DPFDP7><VetaD rok="2026" zdobd_od="1.2.2026"/></DPFDP7></Pisemnost>', "Období"),
+                ('<Pisemnost><DPFDP7><VetaD rok="2026" kc_zbyvpred="SYNTHETIC"/></DPFDP7></Pisemnost>', "kc_zbyvpred")]:
+            with self.subTest(reason=reason):
+                path.write_text(xml, encoding="utf-8")
+                error = self.cli("epo", "check", SALARY, path, *KNOWN, "--json", error=True)
+                self.assertIn(reason, json.loads(error)["chyby"][0]["zprava"])
+                self.assertNotIn("SYNTHETIC", error)
+        path.write_text('<Pisemnost><DPFDP7><VetaD rok="2026" kc_sleva_exe="1"/></DPFDP7></Pisemnost>')
+        self.assertIn("VetaD", str(self.mismatch(SALARY, path, *KNOWN)["omezeni"]))
+        out = self.root / "new.xml"
+        self.assertIn("nemapované", self.cli("epo", "export", SALARY, *KNOWN, "--base", path, "--out", out, error=True))
+        self.assertFalse(out.exists())
+
+    def test_selection(self):
+        self.assertIn("varianta", self.cli("epo", "guide", SALARY, error=True))
+        self.assertIn("DPFDP7", self.cli("epo", "guide", PLAN, *ACTUAL, "--formular", SHORT, error=True))
+        self.assertIn("odhady", self.cli("epo", "export", PLAN, "--varianta", "Leden",
+                                         "--out", self.root / "x.xml", error=True))
+        self.assertIn("odhadované", self.cli("epo", "guide", PLAN, "--varianta", "Leden"))
+        json_file = self.root / "vstup.json"
+        json_file.write_text(self.cli("compile", SALARY), encoding="utf-8")
+        guide = json.loads(self.cli("epo", "guide", json_file, *KNOWN, "--json"))
+        self.assertEqual(guide["radky"][-1]["scenar"], -840)
+        md = json.loads(self.cli("epo", "guide", SALARY, *KNOWN, "--json"))
+        self.assertIn("vystup.md:", md["radky"][0]["puvod"])
+        self.assertEqual([r["scenar"] for r in md["radky"]], [r["scenar"] for r in guide["radky"]])
+        data = json.loads(json_file.read_text())
+        for change, message in [({"rok": 2027}, "2025"), ({"korekce": "zadne"}, "formulare")]:
+            json_file.write_text(json.dumps({**data, **change}))
+            self.assertIn(message, self.cli("epo", "guide", json_file, *KNOWN, error=True))
+
+    def test_gift(self):
+        path = self.write('rok 2025\nvarianta "Dar"\nzamestnani = 300142\nodpocty.dary = 100000')
+        base = self.root / "dar.xml"
+        base.write_text('<Pisemnost><DPFDP7><VetaD rok="2025"/><VetaS kc_op15_8="90043"/></DPFDP7></Pisemnost>')
+        result = self.mismatch(path, base)
+        gift, = [r for r in result["radky"] if r["radek"] == "46"]
+        self.assertEqual((gift["stav"], gift["scenar"], gift["rozdil"]), ("odchylka", 90042.6, 0.4))
+        self.assertIn("zaokrouhlení", self.cli("epo", "export", path, "--out", self.root / "b.xml", error=True))
+
+    def test_guide(self):
+        html = self.root / "navod.html"
+        scenario = self.root / "data.json"
+        content = {"rok": 2025, "varianty": [{"nazev": "</title><script>test()</script>", "zamestnani": 600000}]}
+        scenario.write_text(json.dumps(content))
+        self.cli("epo", "guide", scenario, "--html", "--out", html)
+        self.assertEqual(html.stat().st_mode & 0o777, 0o600)
+        page = html.read_text(encoding="utf-8")
+        self.assertIn("&lt;script&gt;", page)
+        self.assertNotIn("<script>test()", page)
+        self.assertIn("default-src 'none'", page)
+        self.assertIn('data-copy="600000"', page)
+        self.assertNotIn("localStorage", page)
+        self.assertIn("existuje", self.cli("epo", "guide", scenario, "--html", "--out", html, error=True))
+        tty, _ = self.tty("epo", "guide", PLAN, *ACTUAL, columns=43, NO_COLOR="1")
+        self.assertNotIn("\033", tty)
+        self.fits(tty, 43)
+        self.assertIn("5 583", tty)
+
+
+if __name__ == "__main__":
+    if XSD:
+        sys.argv.remove("--xsd")
+    unittest.main()

@@ -55,6 +55,9 @@ Pro práci s ním za `./cz-tax` uveďte příkaz, cestu a případné volby.
 | Vidět roční výpočet nebo rozdíl | `run` nebo `diff` | `--detail` |
 | Spočítat navazující roky | `years` | `--ucel odvody` |
 | Uložit přehled pro prohlížeč | `report` | `--html > ~/prehled.html` |
+| Vyplnit [EPO](epo.md) po řádcích | `epo guide` | `--html --out ~/navod.html` |
+| Připravit pracovní XML | `epo export` | `--base ~/rozepsane.xml --out ~/nove.xml` |
+| Zkontrolovat přiznání | `epo check` | Za scénář doplňte cestu k XML z EPO. |
 | Získat vstup nebo doklad | `compile` nebo `run` | `compile` vrací JSON vždy, u `run` přidejte `--json` |
 
 [Účel výpočtu](scenare.md#stačí-údaje-pro-moji-otázku) držte stejný u kontroly i výpočtu.

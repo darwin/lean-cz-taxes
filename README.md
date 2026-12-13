@@ -71,6 +71,17 @@ Příkaz `./cz-tax check examples/scenare/osvc.md --ucel tok --strict` hlídá i
 [Snímek výpočtu](doc/podklady.md#snímek-výpočtu) umožní po aktualizaci modelu zopakovat původní zadání.
 Dokumenty a výstupy se skutečnými údaji ukládejte **mimo tento veřejný repozitář**.
 
+### Ze scénáře do EPO a zpět
+
+[Průvodce EPO](doc/epo.md) ukáže, co zadat a co po přepočtu zkontrolovat.
+Příkaz `epo export` připraví nové pracovní XML nebo doplní kopii rozepsaného přiznání.
+Pomocí `epo check` pak porovnáte soubor uložený v EPO s vybranou variantou. Nic se neodesílá.
+
+<!-- overit -->
+```bash
+./cz-tax epo guide examples/denik/2026/plan.md --varianta "Skutečnost"
+```
+
 ### S vlastním agentem
 
 Agentovi s přístupem k souborům a terminálu můžete dát rovnou tento úkol.

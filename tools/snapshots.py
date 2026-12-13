@@ -43,7 +43,7 @@ def model_paths():
         paths.append(ROOT / f"{folder}.lean")
         paths.extend((ROOT / folder).rglob("*.lean"))
     paths.extend(p for p in (ROOT / "tools").glob("*.py") if not p.name.startswith("test_"))
-    paths.extend(ROOT / "tools" / name for name in ("report.css", "report.js"))
+    paths.extend(ROOT / "tools" / name for name in ("report.css", "report.js", "epo.css", "epo.js"))
     return paths
 
 

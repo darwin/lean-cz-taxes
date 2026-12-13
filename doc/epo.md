@@ -1,0 +1,124 @@
+# Přiznání v EPO
+
+[Dokumentace](README.md) · [Scénáře](scenare.md) · [Jak číst výsledky](vystup.md) · [Ověření](overeni.md#přiznání-fyzických-osob-za-rok-2026)
+
+Máte v EPO rozepsané přiznání? **Uložte pracovní soubor XML** a [porovnejte ho se scénářem](#kontrola-xml).
+Pokud začínáte scénářem, otevřete si [návod k vyplnění](#návod-k-vyplnění) nebo
+[připravte pracovní XML](#pracovní-xml-ze-scénáře) a načtěte ho do EPO.
+
+Všechny tři příkazy počítají místně. Nic nepodávají. **Vlastní XML, scénáře i výstupy držte mimo repozitář.**
+Přehled obsahuje částky, název varianty a odkazy na podklady. Kopie rozpracovaného XML může obsahovat
+i osobní údaje, bankovní spojení a vložené přílohy.
+
+## Návod k vyplnění
+
+Ukažme si [živnostníka s dítětem, úroky a darem](../examples/denik/2026/plan.md). Vybereme jeho konečné údaje.
+
+<!-- overit -->
+```bash
+./cz-tax epo guide examples/denik/2026/plan.md --varianta "Skutečnost"
+```
+
+Začněte přílohou 1. V oddílu B vyberte výdaje procentem, zadejte příjem **1 320 000 Kč**
+a sazbu **60 %**. Po přepočtu má být na ř. 102 částka 792 000 Kč a na ř. 113 základ 528 000 Kč.
+Návod pokračuje na hlavním listu až k doplatku **5 583 Kč** na ř. 91.
+
+```bash
+./cz-tax epo guide examples/denik/2026/plan.md --varianta "Skutečnost" --html --out ~/navod-epo.html
+```
+
+Stránku otevřete v prohlížeči. Filtr **Jen k vyplnění** skryje výsledky přepočtu.
+Tlačítko **Kopírovat** vloží do schránky číslo bez mezer a jednotky. Kliknutím na název řádku
+zobrazíte XML pole a u vstupů i původ. Splněné kroky si můžete odškrtnout.
+Po obnovení stránky se stav vymaže. Tisk zahrnuje i řádky skryté filtrem.
+
+## Pracovní XML ze scénáře
+
+Připravte nový soubor nebo doplňte kopii již rozepsaného přiznání. U následujících příkazů
+nahraďte cesty a název varianty svými. U jediné varianty můžete `--varianta` vynechat.
+
+```bash
+./cz-tax epo export ~/plan.md --varianta "Skutečnost" --out ~/navrh.xml
+./cz-tax epo export ~/plan.md --varianta "Skutečnost" --base ~/rozpracovane.xml --out ~/doplneno.xml
+```
+
+- **Nové přiznání** vychází z řádného přiznání bez poradce a povinného auditu. Zkontrolujte hlavičku.
+  Číslo finančního úřadu lze přidat přes `--fu ČÍSLO`. Bez něj dostanete pracovní návrh s upozorněním.
+  Ve zveřejněném XSD je `VetaD.c_ufo_cil` povinné. Doplňte ho v EPO nebo použijte `--base` s vybraným úřadem.
+- **S volbou `--base`** se změní mapované hodnoty. Osobní údaje, přílohy a žádost o vrácení přeplatku
+  zůstanou v kopii. Zkontrolujte je znovu, zejména částku žádosti a pořadí dětí. Původní protokol
+  `Kontrola` pro upravený soubor neplatí a do kopie se nepřenáší. Při nesouladu roku, typu,
+  počtu dětí nebo neznámých dalších výpočtech se export zastaví. Použijte návod.
+- **Více činností** vyžaduje kódy `--nace KÓD` v pořadí podle návodu, od nejvyššího příjmu.
+  Volbu opakujte pro každou činnost, pokud kódy už nejsou ve výchozím XML. U jedné činnosti
+  lze kód doplnit až v EPO. Správnost kódu ani čísla úřadu v číselníku příkaz neověřuje.
+- **Výstupní cesta musí být nová.** Volba `--out` vytvoří soubor s oprávněním jen pro vlastníka.
+  U exportu je povinná. Volba `--json` při exportu vypíše potvrzení, omezení a počet změněných polí.
+
+V EPO zvolte [Načtení ze souboru → Procházet → Úprava ve formuláři](https://podpora.mojedane.gov.cz/cs/seznam-okruhu/navody-pro-praci-v-aplikaci-epo/jak-nacist-rozpracovane-podani-z-pracovn-4485).
+Doplňte údaje podle seznamu v návodu, spusťte **Přepočet** a kontrolu chyb.
+Znovu uložte pracovní XML a porovnejte ho s původním scénářem. Kontrola přímo po exportu
+ověří jen přenos hodnot. Až uložený přepočet ukáže, co s nimi udělalo EPO.
+
+## Kontrola XML
+
+```bash
+./cz-tax epo check ~/plan.md ~/priznani.xml --varianta "Skutečnost"
+./cz-tax epo check ~/plan.md ~/priznani.xml --varianta "Skutečnost" --html --out ~/kontrola.html
+```
+
+Například [zaměstnanec s potvrzením](vystup.md#proč-přeplatek-nesnižuje-roční-daň) má při mzdě
+600 000 Kč a sražených zálohách 60 000 Kč přeplatek 840 Kč. Co uvidí, když do plného přiznání
+opíše zálohy o tisíc korun nižší a nechá EPO přepočítat výsledek?
+
+| Řádek | Položka | Scénář | EPO | EPO − scénář |
+| --- | --- | ---: | ---: | ---: |
+| 84 | Sražené zálohy | 60 000 Kč | 59 000 Kč | −1 000 Kč |
+| 91 | Doplatek (+) / přeplatek (−) | −840 Kč | 160 Kč | +1 000 Kč |
+
+Zkontrolujte nejdřív ř. 84 a odpovídající řádek podkladu `platbyDane.srazeneZalohy`.
+Když tyto dvě změny přesně odpovídají jedna druhé a ostatní řádky souhlasí, kontrola je propojí.
+U zjednodušeného přiznání jde o řádky 52 a 55.
+
+| Stav | Význam |
+| --- | --- |
+| Shoda | Obě hodnoty se rovnají. |
+| Rozdíl | Částky nebo volby se liší. Kladný rozdíl znamená vyšší hodnotu v XML. |
+| Odchylka | U daru s přesným stropem mezi dvěma korunami se některý z řádků liší o méně než korunu. Zkontrolujte i výslednou daň. |
+| Nelze ověřit | Chybí podklad ve scénáři nebo potřebná hodnota ve formuláři. Prázdné pole za nulu nedosazujeme. |
+
+**Pro agenta** přidejte `--json`. Výsledek obsahuje `formular`, `rok`, `varianta`, `pocty`,
+`radky`, `omezeni`, `rucne` a `poznamky`. U každého řádku najdete `stav`, `scenar`, `epo`,
+`rozdil`, `duvod`, `puvod` a cestu `xml`. `uplne` se vztahuje na mapované hodnoty.
+`ok` vyžaduje úplné srovnání bez rozdílů i odchylek. Ruční kontrola údajů a příloh zůstává vždy.
+
+- `0` znamená shodu pokrytých řádků nebo úspěšné vytvoření návodu či návrhu.
+- `1` s výsledkem kontroly znamená neshodu nebo neúplné ověření. Při chybě zpracování je místo něj
+  na chybovém výstupu diagnostika `chyby`. S `--out` najdete přehled ve zvoleném souboru.
+- `2` znamená chybné zadání příkazu.
+
+## Co přenášíme
+
+Použijte roční [Markdown](scenare.md) nebo [vstupní JSON](vstup.md) pro jednoho poplatníka, rok
+**2025 nebo 2026** a výchozí korekce `formulare`. U podkladů v jiném adresáři pomůže `--root`.
+Řady let, spolupráce, daň rovná paušální dani a dodatečná přiznání se nepodporují.
+Odstraňte otazníky a před exportem potvrďte odhady v Markdownu. Přeložený JSON příznaky odhadu
+a zdrojové řádky neobsahuje.
+
+| Formulář | Kdy ho zvolit |
+| --- | --- |
+| [DPFDP7](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFDP7) | Výchozí plné přiznání. Zaměstnání, podnikání včetně přílohy 1, kapitál, nájem v příloze 2, souhrn dalších příjmů, odpočty, slevy, děti a platby. |
+| [DPFZC2](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFZC2) | Zjednodušené přiznání pro tuzemské zaměstnání. U návodu nebo nového XML použijte `--formular DPFZC2`. |
+
+U načítaného XML se typ zjistí ze souboru. Podporujeme nepodepsané pracovní XML do 32 MiB
+v UTF-8, Windows-1250 nebo ISO-8859-2. Popisy struktury verze 01.01.02 uvádějí roky 2024 a 2025.
+Pro rok 2026 máme [záznamy z obou živých formulářů](overeni.md#přiznání-fyzických-osob-za-rok-2026).
+Při změně verze použijte návod a ověřte čísla řádků.
+
+**Co zbývá ručně** závisí na variantě. Typicky jde o identifikaci osob, údaje o činnosti,
+přílohy a žádost o přeplatek. Součet spoření rozdělte podle potvrzení na jednotlivé produkty.
+Rozpis § 10, ztrát z předchozích let, zahraničních zápočtů a samostatného základu vyžaduje
+další údaje. V takové situaci návrh přenese známé součty a vypíše, co ještě chybí.
+Při nejednoznačném [zaokrouhlení daru](otazky.md#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2)
+nabídne částky návod, export se zastaví. Kontrola neověřuje povinnost přiznání, osobní údaje,
+obsah příloh ani podmínky nároků. [Hranice modelu](hranice-modelu.md)

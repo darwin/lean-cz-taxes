@@ -6,6 +6,7 @@ import sys
 
 import completion
 import doctor
+import epo
 import report
 import review
 import scenario_init
@@ -238,6 +239,7 @@ def command_parser():
     parser.add_argument("--version", nargs=0, action=doctor.Version, help="verze, revize zdrojů a otisk sestaveného modelu")
     commands = parser.add_subparsers(dest="command", title="Příkazy", metavar="PŘÍKAZ", required=True)
     scenario_init.add_command(commands)
+    epo.add_command(commands)
     for name, description in [
             ("pending", "Vypsat otazníky a odhady po započtení děděných údajů"),
             ("check", "Ověřit zápis a vstupy v modelu"),
@@ -289,8 +291,9 @@ def main():
     if args.command == "completion":
         print(completion.script(args.shell, parser, commands))
         return
-    machine = getattr(args, "json", False) or args.command == "compile" or (
-        args.command == "snapshot" and not args.out)
+    machine = (getattr(args, "json", False) or args.command == "compile" or
+               (args.command == "epo" and getattr(args, "html", False)) or
+               (args.command == "snapshot" and not args.out))
     plain = machine or getattr(args, "plain", False)
     no_color = getattr(args, "no_color", False)
     term = terminal(sys.stdout, plain=plain, no_color=no_color)
@@ -300,9 +303,12 @@ def main():
     if args.command == "doctor":
         sys.exit(doctor.run(args.json, term))
     doc = None
+    status = 0
     try:
         with Progress(None if getattr(args, "no_progress", False) else errors) as notify:
-            if args.command == "compare":
+            if args.command == "epo":
+                output, status = epo.execute(args, term, notify)
+            elif args.command == "compare":
                 from snapshots import execute_compare
                 output = execute_compare(args, term, notify)
             elif args.command == "snapshot":
@@ -315,6 +321,8 @@ def main():
                                        ready=getattr(args, "ready", False), pending=listing, parents=args.command == "diff")
                 output = pending(doc, args.json, term) if listing else execute(args, doc, term, notify)
         print(output)
+        if status:
+            sys.exit(status)
     except KeyboardInterrupt:
         sys.exit(130)
     except (ValueError, OSError, ArithmeticError, RecursionError, RuntimeError) as error:
