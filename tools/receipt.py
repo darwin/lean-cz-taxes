@@ -110,7 +110,9 @@ NOTE_GROUPS = {"ordinary.separate": "separate", "pension-counts.worked": "defaul
 
 def model_notes():
     notes = {}
-    paths = sorted((ROOT / "CzLaw").rglob("*.lean")) + [ROOT / "Main.lean"]
+    paths = [ROOT / "Main.lean"]
+    for folder in ("CzLaw", "CzTax"):
+        paths.extend(sorted((ROOT / folder).rglob("*.lean")))
     for path in paths:
         lines = path.read_text(encoding="utf-8").splitlines()
         inside = False

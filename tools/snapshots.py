@@ -39,8 +39,9 @@ def file_digest(path):
 
 def version():
     """Revize muze chybet. Otisk spusteneho souboru vedeme oddelene od zdroju."""
-    paths = [ROOT / "Main.lean", ROOT / "CzLaw.lean", ROOT / "CzFixes.lean", ROOT / "cz-tax"]
-    for folder in ("CzLaw", "CzFixes"):
+    paths = [ROOT / "Main.lean", ROOT / "lakefile.toml", ROOT / "cz-tax"]
+    for folder in ("CzLaw", "CzFixes", "CzTax"):
+        paths.append(ROOT / f"{folder}.lean")
         paths.extend((ROOT / folder).rglob("*.lean"))
     paths.extend(p for p in (ROOT / "tools").glob("*.py") if not p.name.startswith("test_"))
     paths.extend(ROOT / "tools" / name for name in ("report.css", "report.js"))

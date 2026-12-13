@@ -8,6 +8,9 @@ name = "CzLaw"
 [[lean_lib]]
 name = "CzFixes"
 
+[[lean_lib]]
+name = "CzTax"
+
 [[lean_exe]]
 name = "dpfo"
 root = "Main"

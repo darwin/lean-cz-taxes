@@ -6,7 +6,7 @@ profily poplatniku (dopad navrhu) nebo vnejsi pripady vsech prikazu (ktere castk
 
 namespace Proposal
 
-open Lean Meta Elab Term
+open Lean Meta Elab Term CzTax
 
 def evaluateProfiles (data : Json) : Except String Json := do
   let (p, variants, _) ← parseVariants data
@@ -52,7 +52,8 @@ partial def rebuild (space n : Name) : StateRefT Replacements TermElabM Name := 
   if let some previous := (← get)[n]? then return previous
   let env ← getEnv
   let mod := (env.getModuleIdxFor? n).map fun idx => env.header.moduleNames[idx.toNat]!
-  unless mod.isNone || mod == some `Main || mod.any (`CzLaw).isPrefixOf || mod.any (`CzFixes).isPrefixOf do return n
+  unless mod.isNone || mod == some `Main || mod.any (`CzTax).isPrefixOf
+      || mod.any (`CzLaw).isPrefixOf || mod.any (`CzFixes).isPrefixOf do return n
   let some (.defnInfo d) := env.find? n | return n
   modify (·.insert n n)
   for dep in d.value.getUsedConstants do

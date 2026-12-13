@@ -1,0 +1,198 @@
+import CzTax.Profile
+
+/-! Odvozeni variant, spoluprace, korekce a volba roku. -/
+
+namespace CzTax
+
+open Lean CzLaw.Zdp.Dpfo CzFixes.Formulare.Zdp.Dpfo
+
+def variantKeys : List String := ["zapocetZahranicniDane", "samostatnyZaklad", "nazev", "tok", "zamestnani", "vybranoSrazkou", "osvc", "kapital", "najem", "ostatni", "odpocty", "osobni", "pojistne", "pausalniRezim", "platbyDane", "mzdyPoMesicich", "dpp", "zahrnoutSrazkuDpp", "priznani", "drivejsiZtraty", "obzp"]
+
+/-- § 38f odst. 8 a 10: jedna polozka za stat a zaklad dane, do ktereho prijem patri. -/
+def parseForeign (j : InputObj) : Except String (List CreditSource × List CreditSource) := do
+  let some data := j.fields.get? "zapocetZahranicniDane" | return ([], [])
+  let .arr entries := data | throw s!"{j.path}.zapocetZahranicniDane musí být seznam"
+  let mut general := []
+  let mut separate := []
+  let mut seen : List (String × String) := []
+  for (value, i) in entries.toList.zipIdx do
+    let a ← inputObj s!"{j.path}.zapocetZahranicniDane[{i}]" value ["stat", "zaklad", "prijem", "dan", "sazbaSmlouvy", "prijem10", "dan10"]
+    let .str state := a.field "stat" .null | throw s!"{a.path}.stat musí být text"
+    let .str base := a.field "zaklad" (.str "obecny") | throw s!"{a.path}.zaklad musí být obecny nebo samostatny"
+    let state := state.trimAscii.toString
+    if state.isEmpty then throw s!"{a.path}.stat musí být neprázdný"
+    if seen.contains (state, base) then throw s!"{a.path}: stát {state} je v základu {base} uveden dvakrát"
+    seen := (state, base) :: seen
+    let rate ← centAmount a "sazbaSmlouvy"
+    if (a.fields.get? "sazbaSmlouvy").isNone || rate > 100 then throw s!"{a.path}.sazbaSmlouvy musí být procento 0 až 100"
+    let f : CreditSource := {
+      state, index := i, income := ← requiredAmount a "prijem",
+      taxPaid := ← requiredAmount a "dan", treatyRatePct := rate
+      income10 := ← num a "prijem10", tax10 := ← num a "dan10" }
+    if (a.fields.get? "prijem10").isSome || (a.fields.get? "dan10").isSome then
+      if base != "obecny" || (a.fields.get? "prijem10").isNone || (a.fields.get? "dan10").isNone ||
+          f.income10 > f.income || f.tax10 > f.taxPaid || (f.income10 == 0 && f.tax10 > 0) ||
+          (f.income10 == f.income && f.tax10 != f.taxPaid) then
+        throw s!"{a.path}: prijem10 a dan10 musí společně vymezit část obecného základu a daně"
+    match base with
+    | "obecny" => general := general ++ [f]
+    | "samostatny" => separate := separate ++ [f]
+    | _ => throw s!"{a.path}.zaklad musí být obecny nebo samostatny"
+  return (general, separate)
+
+def parseVariant (p : Params) (j : InputObj) (fallback : String) : Except String Variant := do
+  let .str name := j.field "nazev" (.str fallback)
+    | throw s!"{j.path}.nazev musí být text"
+  if name.trimAscii.isEmpty || name.toList.any (fun c =>
+      c.toNat < 32 || (127 ≤ c.toNat && c.toNat ≤ 159) || c.toNat == 0x2028 || c.toNat == 0x2029) then
+    throw s!"{j.path}.nazev musí být neprázdný jednořádkový text"
+  let flow ← if (j.fields.get? "tok").isSome then do
+    let f ← j.object "tok" ["prijato", "zaplaceno"]
+    for key in ["prijato", "zaplaceno"] do
+      unless (f.fields.get? key).isSome do throw s!"{f.path}.{key} je povinné"
+    pure (some (⟨← num f "prijato", ← num f "zaplaceno"⟩ : CashFlow))
+  else pure none
+  let flat ← parseFlatRegime p j
+  let payments ← if (j.fields.get? "platbyDane").isSome then do
+    if flat.isSome then throw s!"{j.path}.platbyDane: u paušálního režimu patří platby do zaplaceneZalohy"
+    let a ← j.object "platbyDane" ["srazeneZalohy", "vracenyPreplatek", "ostatniDanoveZalohy", "vyplaceneBonusy"]
+    let _ ← requiredAmount a "srazeneZalohy"
+    some <$> parseTaxPayments a
+  else pure none
+  let wages ← parseWages j
+  let insurance := wageInsurance p wages
+  let (foreignGeneral, foreignSeparate) ← parseForeign j
+  let separateIncome ← num (← j.object "samostatnyZaklad" ["zahranicniDividendy"]) "zahranicniDividendy"
+  if (foreignSeparate.map (·.income)).sum > separateIncome then
+    throw s!"{j.path}.zapocetZahranicniDane: příjmy v samostatném základu přesahují samostatnyZaklad.zahranicniDividendy"
+  let t ← parseTaxpayer p j
+  let filing ← j.object "priznani" ["soubezniPlatci", "prohlaseniUVsech"]
+  let fact (key : String) : Except String (Option Bool) :=
+    if (filing.fields.get? key).isSome then some <$> flag filing key else pure none
+  let taxpayer := { t with employment := t.employment + (wages.map fun w => wageForReturn p w.gross w.signed false).sum }
+  return {
+    name, input := .obj j.fields, separateIncome, foreignGeneral, foreignSeparate, properties := ← parsePropertySales p j, taxpayer, flow,
+    premiums := ← parsePremiums p j (wages.map fun w => (max w.gross 0).toNat).sum
+      ((List.finRange 12).filter fun m => insurance.any fun i => i.month == m.val + 1 && p.minimumWage ≤ i.health.base),
+    flat, payments, wages, insurance,
+    agreements := ← parseAgreements j wages
+    includeWithholding := ← flag j "zahrnoutSrazkuDpp"
+    concurrent := ← fact "soubezniPlatci", signed := ← fact "prohlaseniUVsech", obzp := ← parseObzp p j }
+
+def Variant.hasFlatTax (v : Variant) (p : Params) : Bool :=
+  v.flat.any fun f =>
+    let t := { v.forIncomeTests with employment := v.taxpayer.employment + agreementWages v.agreements false p }
+    (CzLaw.Zdp.PausalniRezim.flatTaxBand t f.chosen f.notified).isSome
+
+/-- Pausalni dan bez priznani formulare nepouziva. -/
+def Variant.prepareForms (v : Variant) (p : Params) (forms : Bool) : Variant :=
+  if !forms || v.hasFlatTax p then { v with forms } else
+    let (taxpayer, changes) := prepare v.taxpayer
+    { v with forms, taxpayer, changes }
+
+def expandCooperation (p : Params) (j : InputObj) (owner : Variant) : Except String (List Variant) := do
+  let some data := j.fields.get? "spoluprace" | return [owner]
+  let a ← inputObj (j.path ++ ".spoluprace") data ["podilProcent", "jmenovatelPodilu", "mesicu", "umrti", "manzel"]
+  let partner ← parseVariant p (← a.object "manzel" variantKeys) (owner.name ++ " (manzel)")
+  let partner := partner.prepareForms p owner.forms
+  let numerator ← requiredAmount a "podilProcent"
+  let denominator := (← optionalAmount a "jmenovatelPodilu").getD 1
+  if denominator = 0 then throw s!"{a.path}.jmenovatelPodilu musí být kladný"
+  let result := cooperate owner.taxpayer partner.taxpayer ((numerator : Rat) / denominator)
+    (← requiredAmount a "mesicu").toNat (← flag a "umrti") (owner.hasFlatTax p || partner.hasFlatTax p)
+  let (fromActivity, toActivity) ← result.mapError fun e => s!"{a.path}: {e}"
+  let first := { owner with cooperation := true, taxpayer := { owner.taxpayer with selfEmployed := fromActivity } }
+  let transferred := if numerator == 0 then [] else
+    (owner.changes.filter (·.rule.id == businessRule.id)).map fun c => { c with row := "pred rozdelenim / " ++ c.row }
+  let second := { partner with
+    cooperation := true
+    changes := partner.changes ++ transferred
+    taxpayer := { partner.taxpayer with selfEmployed := toActivity } }
+  if first.hasFlatTax p || second.hasFlatTax p then throw s!"{a.path}: § 13/4: daň rovná paušální dani"
+  return [first, second]
+
+/-- RFC 7396: objekty se slucuji do hloubky, klic s hodnotou null se odstrani, jina hodnota vcetne seznamu nahradi puvodni. -/
+partial def mergePatch (base patch : Json) : Json :=
+  match patch with
+  | .obj fields =>
+    let start := match base with
+      | .obj b => b.toList
+      | _ => []
+    Json.mkObj <| fields.toList.foldl (init := start) fun acc (key, value) =>
+      let rest := acc.filter (·.1 != key)
+      if value.isNull then rest else rest ++ [(key, mergePatch ((acc.lookup key).getD .null) value)]
+  | other => other
+
+/-- Varianta s klicem `zaklad` prevezme vstup drivejsi varianty a zmeni jen uvedena pole. -/
+def expandBase (path : String) (value : Json) (earlier : List (String × Json × Nat × Nat)) :
+    Except String (Json × Option (Nat × Nat)) := do
+  let .ok fields := value.getObj? | return (value, none)
+  let some ref := fields.get? "zaklad" | return (value, none)
+  let .str name := ref | throw s!"{path}.zaklad musí být název dřívější varianty"
+  match earlier.filter (·.1 == name) with
+  | [(_, base, first, count)] =>
+    let patch := Json.mkObj (fields.toList.filter (·.1 != "zaklad"))
+    let inherited := match base with
+      | .obj b => Json.mkObj (b.toList.filter (·.1 != "nazev"))
+      | other => other
+    return (mergePatch inherited patch, some (first, count))
+  | [] => throw s!"{path}.zaklad: dřívější varianta {name} neexistuje"
+  | _ => throw s!"{path}.zaklad: název {name} má více dřívějších variant"
+
+/-- Samotne dedeni pro vyber varianty z rozepsaneho dokumentu. Teprve vybrane
+vstupy projdou kontrolou a vypoctem, podklad muze jeste obsahovat otaznik. -/
+def expandNamed (value : Json) : Except String String := do
+  let root ← inputObj "$" value ["varianty"]
+  let .arr vs := root.field "varianty" .null | throw "$.varianty musí být seznam"
+  let mut earlier : List (String × Json × Nat × Nat) := []
+  for (v, i) in vs.toList.zipIdx do
+    let path := s!"$.varianty[{i}]"
+    let .ok (.str name) := v.getObjVal? "nazev" | throw s!"{path}.nazev musí být text"
+    if earlier.any (·.1 == name) then throw s!"{path}.nazev se opakuje"
+    let (expanded, _) ← expandBase path v earlier
+    earlier := earlier ++ [(name, expanded, i, 1)]
+  return (toJson (earlier.map (·.2.1))).compress
+
+def parseVariants (value : Json) : Except String (Params × List Variant × Json) := do
+  let root ← inputObj "$" value ["popis", "varianty", "rok", "odhad", "korekce"]
+  let forms ← match root.field "korekce" (.str "formulare") with
+    | .str "formulare" => pure true
+    | .str "zadne" => pure false
+    | _ => throw "$.korekce musí být formulare nebo zadne"
+  let year := ((← optionalAmount root "rok").getD p2026.year).toNat
+  let p ← match root.fields.get? "odhad", Params.ofYear? year with
+    | some estimate, _ => parseEstimate estimate year
+    | none, some p => pure p
+    | none, none => throw s!"nepodporované období {year} pro roční DPFO"
+  if let some v := root.fields.get? "popis" then
+    unless v.getStr?.isOk do throw "$.popis musí být text"
+  let some (.arr vs) := root.fields.get? "varianty" | throw "$.varianty musí být seznam"
+  if vs.isEmpty then throw "$.varianty musí obsahovat alespoň jednu variantu"
+  let mut variants : List Variant := []
+  let mut earlier : List (String × Json × Nat × Nat) := []
+  let mut expanded : List Json := []
+  for (value, i) in vs.toList.zipIdx do
+    let path := s!"$.varianty[{i}]"
+    let (input, base) ← expandBase path value earlier
+    let j ← inputObj path input ("spoluprace" :: variantKeys)
+    let v ← parseVariant p j s!"varianta {i + 1}"
+    let columns ← expandCooperation p j (v.prepareForms p forms)
+    -- Horni mez po rozdeleni spoluprace, pred vydaji a ztratami. Tuzemske mzdy ani
+    -- samostatny zaklad nemohou pokryt zahranicni prijmy obecneho zakladu.
+    for (v, k) in columns.zipIdx do
+      let available := v.taxpayer.selfEmployed.income + otherTaxableIncome v.taxpayer
+      let excluded := otherTaxableIncome { other := v.taxpayer.other }
+      let assigned := (v.foreignGeneral.map (·.income10)).sum
+      if assigned > excluded || (v.foreignGeneral.map (·.income)).sum - assigned > available - excluded then
+        let source := if k == 0 then path else path ++ ".spoluprace.manzel"
+        throw s!"{source}.zapocetZahranicniDane: příjmy v obecném základu přesahují zdanitelné příjmy § 7 až 10 (ověřte prijem10 a dan10)"
+    let linked := columns.zipIdx.map fun (v, k) =>
+      { v with base := base.bind fun (first, count) => if k < count then some (first + k) else none }
+    earlier := earlier ++ [((columns.head?.map (·.name)).getD "", input, variants.length, columns.length)]
+    expanded := expanded ++ [input]
+    variants := variants ++ linked
+  return (p, variants, Json.mkObj ([("rok", toJson p.year), ("varianty", toJson expanded),
+    ("korekce", toJson (if forms then "formulare" else "zadne"))]
+    ++ (root.fields.get? "odhad").toList.map (("odhad", ·))))
+
+end CzTax
