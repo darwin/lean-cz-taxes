@@ -25,7 +25,7 @@ MARKER = re.compile(r"<!-- overit(?:: (\w+))? -->")
 
 def documents():
     yield from sorted(ROOT.glob("*.md"))
-    for folder in ("CzLaw", "CzFixes", "doc", "backlog", "examples", "skills"):
+    for folder in ("CzLaw", "CzFixes", "CzTax", "doc", "backlog", "examples", "skills"):
         yield from sorted((ROOT / folder).rglob("*.md"))
 
 

@@ -1,0 +1,82 @@
+# CzTax – od vstupního JSON k výsledku
+
+Knihovna [`CzTax`](../CzTax.lean) v Leanu 4 načte [roční vstup](../doc/vstup.md), rozbalí odvozené
+varianty a pro každou osobu sestaví výpočet z pravidel [`CzLaw`](../CzLaw/README.md). Ve výchozím
+režimu zapojí i [korekce podle formulářů](../CzFixes/README.md). Ze stejného výsledku vzniká
+tabulka příkazu [`dpfo`](../Main.lean) i data pro [doklad s citacemi](../doc/vystup.md#doklad-v-json).
+
+## Jak výpočet spustit
+
+Z kořene repozitáře spusťte `lake build`. Máte-li už [JSON s variantami](../examples/varianty.json),
+předejte ho přímo příkazu `dpfo`. [Scénář v Markdownu](../examples/scenare/osvc.md) nejprve přeloží
+`cz-tax compile`. S pomlčkou místo cesty k souboru čte `dpfo` JSON ze standardního vstupu.
+
+```bash
+lake exe dpfo examples/varianty.json
+./cz-tax compile examples/scenare/osvc.md | .lake/build/bin/dpfo -
+```
+
+| Co chcete zjistit | Jaký výstup použít |
+| --- | --- |
+| Jak se liší jednotlivé řádky výpočtu? | Bez přepínače dostanete [tabulku](../examples/varianty.txt) se sloupcem pro každou osobu. |
+| Jaké hodnoty převzala varianta ze základu? | `dpfo --data` vrátí rozbalený `vstup`, vypočtené částky a u odvozené varianty i `rozdilProtiZakladu`. |
+| O která ustanovení se výsledek opírá? | `dpfo --json` předá data a citace [nástroji pro sestavení dokladu](../tools/receipt.py). |
+
+Pro kontrolu, zda jsou údaje pro zamýšlené srovnání úplné, použijte
+[`cz-tax check` s volbami `--ucel` a `--strict`](../doc/scenare.md#stačí-údaje-pro-moji-otázku).
+Například pojistné, které model pro daný vstup nepočítal, má v `castky` hodnotu `null`
+a do součtu odvodů nevstoupí.
+
+## Proč se změnil čistý tok, když odvody zůstaly stejné?
+
+Živnostník uplatňuje výdaje procentem z příjmů. V evidenci plateb našel dalších 10 000 Kč,
+které už zaplatil. V [odvozené variantě](../doc/vstup.md#varianta-ze-základu) proto opraví jen
+`tok.zaplaceno`. Příjmy, způsob uplatnění výdajů i údaje pro pojistné převezme z plánu.
+Příklad můžete uložit do souboru `Platby.lean` a spustit příkazem `lake env lean Platby.lean`.
+
+<!-- overit -->
+```lean
+import CzTax
+
+open Lean CzTax
+
+def comparePayments : Except String (String × Int × Option Int) := do
+  let input := json% {
+    "rok": 2026,
+    "varianty": [
+      {"nazev": "Plán",
+       "osvc": {"zivnost": 1500000, "vydaje": "pausal"},
+       "pojistne": {"zdravotniMinimumMesicu": 12, "duchodoveHlavniMesicu": 12},
+       "tok": {"prijato": 1500000, "zaplaceno": 1000000}},
+      {"nazev": "Po opravě", "zaklad": "Plán", "tok": {"zaplaceno": 1010000}}
+    ]}
+  let (p, variants, _) ← parseVariants input
+  let results ← variants.mapM (·.assess p)
+  let [_, second] := results | throw "Očekávám dvě varianty."
+  let some change := baseDifference results second | throw "Chybí základ."
+  return change
+
+#eval comparePayments
+#guard comparePayments.toOption == some ("Plán", 0, some (-10000))
+```
+
+Funkce `baseDifference` vrátí název základu, změnu odvodů a změnu čistého toku.
+Oproti plánu zůstaly odvody stejné a čistý tok klesl o **10 000 Kč**.
+Pokud by některá varianta neměla zadaný tok, na místě posledního údaje by bylo `none`.
+Příkaz `#guard` ověří výsledek při každém běhu [`just check-docs`](../doc/overeni.md#kontrola-dokumentace).
+
+## Kde hledat v kódu
+
+| Modul | Co v něm najdete |
+| --- | --- |
+| [`Input.lean`](Input.lean) | Kontrolu polí JSON, načtení částek, údajů poplatníka a parametrů odhadu. |
+| [`Profile.lean`](Profile.lean) | Strukturu `Variant`, mzdy a dohody, pojistné, paušální režim a zaplacené zálohy. |
+| [`Variants.lean`](Variants.lean) | `parseVariants` vybírá rok, rozbaluje `zaklad`, připravuje korekce a při spolupráci rozdělí jeden vstup mezi dvě osoby. |
+| [`Assessment.lean`](Assessment.lean) | `Variant.assess` sestaví roční výsledek. `Assessment.totals` vrací odvody a čistý tok, `baseDifference` je porovná se základem. |
+| [`Rows.lean`](Rows.lean) | Názvy a hodnoty řádků pro tabulku i JSON. Jejich seznam vypíše `lake exe dpfo radky`. |
+| [`Format.lean`](Format.lean) | Zápis částek a zarovnání sloupců v textové tabulce. |
+| [`Data.lean`](Data.lean) | `assessmentData` spojí částky, platby, hranice, skupiny pravidel a provedené korekce. |
+| [`Commands.lean`](Commands.lean) | Samostatné příkazy pro paušální zálohy, lhůty, DPH a s.r.o. |
+
+Samotnou knihovnu sestavíte příkazem `lake build CzTax`. Jak na roční výpočet navazují
+[přenosy mezi roky, doklad a zpráva](../doc/vyvoj.md#od-scénáře-k-dokladu), ukazuje schéma projektu.

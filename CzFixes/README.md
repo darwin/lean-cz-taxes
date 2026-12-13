@@ -38,7 +38,7 @@ ověřuje dopad na pojistné podle modelu. Přehled ČSSZ za rok 2026 zatím neb
 
 ## Jak obě varianty porovnat
 
-Roční výpočet v [`CzTax.Assessment`](../CzTax/Assessment.lean) používá obě knihovny.
+[Roční výpočet](../CzTax/README.md) v [`CzTax.Assessment`](../CzTax/Assessment.lean) používá obě knihovny.
 [Spusťte přímo článek o 40 haléřích](../doc/halere.md) a v kopii vypněte korekce.
 Ve [vstupním JSON](../doc/vstup.md#korekce-podle-formulářů) k tomu místo výchozí volby
 `"korekce": "formulare"` zadejte `"korekce": "zadne"`.

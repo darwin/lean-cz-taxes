@@ -39,6 +39,6 @@
 
 ## Jak je projekt postavený
 
-- [Vývoj a zdroje předpisů](vyvoj.md) · [CzLaw](../CzLaw/README.md) · [CzFixes](../CzFixes/README.md)
+- [Vývoj a zdroje předpisů](vyvoj.md) · [CzLaw](../CzLaw/README.md) · [CzFixes](../CzFixes/README.md) · [CzTax](../CzTax/README.md)
 - [Dopad návrhu zákona](aviza.md) · [Lexifina](lexifina.md) · [Sesterské projekty](sesterske-projekty.md)
 - [Pravidla pro přispěvatele](../AGENTS.md) · [Backlog](../BACKLOG.md)

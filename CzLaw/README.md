@@ -5,7 +5,7 @@ Stejnou funkci můžeme spustit pro konkrétní vstup a dokázat o ní větu pro
 její předpoklady. U každého pravidla lze dohledat ustanovení, ze kterého při výpočtu vycházíme.
 
 Knihovnu lze použít přímo z Leanu. Čtení vstupního JSON a sestavení výsledné tabulky má na starosti
-[`CzTax`](../CzTax.lean). Korekce podle chování úředních formulářů patří do samostatné knihovny
+[`CzTax`](../CzTax/README.md). Korekce podle chování úředních formulářů patří do samostatné knihovny
 [`CzFixes`](../CzFixes/README.md), takže změna formuláře nevyžaduje změnu právního modelu ani jeho důkazů.
 
 ## Od výpočtu k předpisu a důkazu

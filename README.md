@@ -112,7 +112,8 @@ od vstupu přes ustanovení zákona a chování formuláře až po důkaz v Lean
 - **Vnější ověření.** [Porovnání po řádcích](doc/overeni.md) zachycuje shody i vysvětlené odchylky
   od formulářů a publikovaných příkladů. Samostatně lze výpočet srovnat s OECD, Lexifinou a otevřenými kalkulačkami.
 
-Roční výpočet standardně používá [korekce podle EPO](CzFixes/README.md) doložené pro roky 2025 a 2026.
+[Roční výpočet v CzTax](CzTax/README.md) standardně používá [korekce podle EPO](CzFixes/README.md)
+doložené pro roky 2025 a 2026.
 Pro další roky a odhady označí použité korekce jako neověřené. Pro čistý model nastavte v Markdownu
 za rok před první variantu `korekce = "zadne"`. [Volba v JSON a její dopady](doc/vstup.md#korekce-podle-formulářů)
 

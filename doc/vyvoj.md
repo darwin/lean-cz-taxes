@@ -41,7 +41,7 @@ flowchart TD
 
 Šipky ukazují tok dat. Knihovny mají jediný povolený směr závislosti.
 [`CzFixes`](../CzFixes/README.md) smí importovat [`CzLaw`](../CzLaw/README.md).
-Roční výpočet obě knihovny skládá v [`CzTax`](../CzTax.lean). Korekce mohou změnit už základ,
+Roční výpočet obě knihovny skládá v [`CzTax`](../CzTax/README.md). Korekce mohou změnit už základ,
 ze kterého se vypočítá pojistné. [Příklad s důkazem](halere.md)
 
 `cz-tax compile` ověřuje i vstup v modelu, ale vrací JSON se zachovanými odkazy na základy.
