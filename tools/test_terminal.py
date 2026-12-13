@@ -179,6 +179,26 @@ class TerminalTests(ScenarioCase):
         self.assertIn("původ rok 2026", detail)
         self.assertEqual(self.tty("years", YEARS, "--plain")[0], self.cli("years", YEARS))
 
+    def test_comparison(self):
+        old, new = self.root / "plan.json", self.root / "nakonec.json"
+        for value, target in [(600000, old), (700000, new)]:
+            source = self.write(f'rok 2026\nvarianta "A"\nzamestnani = {value}')
+            output, _ = self.tty("snapshot", source, "--out", target, "--ucel", "dan")
+            self.assertIn("✓ Uloženo", output)
+            self.assertTrue(target.is_file())
+        same, _ = self.tty("compare", old)
+        self.assertIn("včetně dokladů se shoduje", same)
+        changes, _ = self.tty("compare", old, new, columns=48)
+        self.fits(changes, 48)
+        self.assertIn("Vstupní pole", changes)
+        self.assertIn("+15 000", changes)
+        self.assertIn("daň po bonusu", changes)
+        detail, _ = self.tty("compare", old, new, "--detail")
+        self.assertIn("danPoBonusu", detail)
+        self.assertIn("varianty[0].zamestnani", detail)
+        self.assertEqual(self.tty("compare", old, new, "--plain")[0], self.cli("compare", old, new))
+        self.assertEqual(self.tty("compare", old, new, "--json")[0], self.cli("compare", old, new, "--json"))
+
 
 if __name__ == "__main__":
     unittest.main()

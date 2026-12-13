@@ -287,3 +287,36 @@ def series(term, result, detail):
     else:
         blocks.append(term.line("Lhůty, ztráty a zdroje přenosů zobrazí --detail.", "dim"))
     return "\n\n".join(filter(None, blocks))
+
+
+def comparison(term, diff, intro, details):
+    lines = [term.line(intro[0], "bold")]
+    for message, key in zip(intro[1:3], ("shodaVstupu", "shodaVysledku")):
+        lines.append(term.line(message, "ok" if diff[key] else "warn"))
+    lines.extend(term.line(note, "warn") for note in intro[3:])
+    blocks = ["\n".join(lines)]
+    groups = {"vstupy": "Vstupní pole", "udaje": "Původ a jistota", "vysledky": "Výsledky osob",
+              "prehled": "Přehled let", "prenosy": "Přenosy", "kontrola": "Rozsah odpovědi",
+              "model": "Model", "podklady": "Podklady", "predpisy": "Znění předpisů",
+              "pravidla": "Citace", "vyklady": "Výklady", "podrobnosti": "Podrobnosti"}
+    counts = [[title, str(len(diff[key]))] for key, title in groups.items() if diff.get(key)]
+    if counts:
+        blocks.append(term.table(["Oblast", "Změněné položky"], counts, right=(1,)))
+    if details is not None:
+        blocks.extend(term.line(line) for line in details)
+    else:
+        for record in diff["vysledky"]:
+            state = {"pridano": " · přidáno", "odebrano": " · odebráno"}.get(record.get("stav"), "")
+            blocks.append(term.line(f"{record['rok']} / {record['nazev']}{state}", "bold"))
+            if not state:
+                rows = []
+                for item in record.get("castky", []):
+                    before, after = item.get("pred"), item.get("po")
+                    delta = after - before if type(before) is int and type(after) is int else None
+                    rows.append([years.AMOUNTS.get(item["pole"], item["pole"]),
+                                 display(before), display(after), signed(delta)])
+                if rows:
+                    blocks.append(term.table(["Částka v Kč", "Před", "Po", "Rozdíl"], rows, right=(1, 2, 3), focus=3))
+        if counts:
+            blocks.append(term.line("Všechny změny zobrazí --detail.", "dim"))
+    return "\n\n".join(blocks)

@@ -264,6 +264,7 @@ def main():
                                   epilog="Příklad: ./cz-tax compare ~/plan.json")
     compare.add_argument("file", type=Path, metavar="SNÍMEK.json", help="výchozí snímek")
     compare.add_argument("other", type=Path, nargs="?", metavar="NOVÝ.json", help="další snímek místo přepočtu")
+    compare.add_argument("--detail", action="store_true", help="v terminálu vypsat i jednotlivé změny")
     compare.add_argument("--json", action="store_true", help="strojový výstup a chyby")
     args = parser.parse_args()
     machine = getattr(args, "json", False) or args.command == "compile" or (
@@ -276,11 +277,11 @@ def main():
     try:
         if args.command == "compare":
             from snapshots import execute_compare
-            print(execute_compare(args))
+            print(execute_compare(args, term))
         elif args.command == "snapshot":
             from snapshots import execute_snapshot, read_input
             data, files, doc = read_input(args.file, args.root, args.varianta, args.ready)
-            print(execute_snapshot(args, data, files, doc))
+            print(execute_snapshot(args, data, files, doc, term))
         else:
             listing = args.command == "pending"
             doc = compile_document(args.file, args.root, names=getattr(args, "varianta", []),

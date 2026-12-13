@@ -251,7 +251,7 @@ def compare(old, new=None):
     return diff
 
 
-def explanation(diff):
+def introduction(diff):
     lines = ["Přepočet uloženého vstupu" if diff["prepocet"] else "Porovnání dvou snímků"]
     lines.append("Přeložený vstup se shoduje." if diff["shodaVstupu"] else "Přeložený vstup se změnil.")
     lines.append("Výsledek včetně dokladů se shoduje." if diff["shodaVysledku"]
@@ -265,6 +265,12 @@ def explanation(diff):
         lines.append("Změnil se i model. Pro oddělení jeho vlivu přepočítejte původní snímek příkazem compare bez druhého souboru.")
     if diff["podklady"] and diff["shodaVstupu"]:
         lines.append("Změnily se podklady, ale přeložené údaje zůstaly stejné.")
+
+    return lines
+
+
+def details(diff):
+    lines = []
 
     def show(item):
         def side(key):
@@ -295,20 +301,33 @@ def explanation(diff):
                 if section == "castky" and all(type(entry.get(k)) is int for k in ("pred", "po")):
                     change = f" ({entry['po'] - entry['pred']:+d} Kč)"
                 lines.append(f"  {title} / {show(entry)}{change}")
-    return "\n".join(lines)
+    return lines
 
 
-def execute_snapshot(args, data, files, document):
+def explanation(diff):
+    return "\n".join(introduction(diff) + details(diff))
+
+
+def execute_snapshot(args, data, files, document, term=None):
     result = create(data, files, args.ucel, args.strict, document.notes() if document else None)
     if args.out is None:
         return money_json(result)
     save(args.out, result)
+    if term:
+        from scenario_views import notices
+        summary = result["vysledek"]["kontrola"]
+        if document and document.skipped:
+            summary = dict(summary, vynechane=document.skipped)
+        return "\n\n".join(filter(None, (term.pair("✓ Uloženo", args.out, "ok"), notices(term, summary))))
     return money_json({"ok": True, "otisk": result["otisk"]}) if args.json else f"Snímek uložen do {args.out}."
 
 
-def execute_compare(args):
+def execute_compare(args, term=None):
     try:
         diff = compare(load(args.file), load(args.other) if args.other else None)
     except (KeyError, AttributeError, IndexError, TypeError):
         raise ValueError("Snímek nemá požadovanou strukturu.") from None
+    if term:
+        from scenario_views import comparison
+        return comparison(term, diff, introduction(diff), details(diff) if args.detail else None)
     return money_json(diff) if args.json else explanation(diff)
