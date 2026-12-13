@@ -121,6 +121,64 @@ class TerminalTests(ScenarioCase):
         self.assertIn("2027-01-11", output)
         self.assertIn("uver.md:8:1", output)
 
+    def test_run_width_and_detail(self):
+        for size in (32, 48, 80, 110):
+            table, err = self.tty("run", OSVC, columns=size)
+            self.fits(table, size)
+            self.assertEqual(err, "")
+            self.assertIn("390 072", table)
+            self.assertIn("109 928", table)
+            self.assertEqual("Zdravotní" in table, size >= 80)
+            self.assertNotIn("§ 35ba", table)
+        detail, _ = self.tty("run", OSVC, "--detail", columns=48)
+        self.fits(detail, 48)
+        self.assertIn("§ 35ba", detail)
+        self.assertIn("Rozdíl odvodů", detail)
+        self.assertEqual(self.tty("run", OSVC, "--plain")[0], self.cli("run", OSVC))
+        for args in [("run", OSVC, "--json"), ("compile", OSVC), ("years", YEARS, "--json")]:
+            self.assertEqual(self.tty(*args), (self.cli(*args), ""))
+
+    def test_purpose_and_incomplete(self):
+        path = self.write('rok 2026\nvarianta "A"\nzamestnani = 600000\n'
+                          'varianta "B" z "A"\nplatbyDane.srazeneZalohy = 60000')
+        output, _ = self.tty("run", path, "--ucel", "doplatek")
+        self.assertIn("Doplatek DPFO", output)
+        self.assertIn("-840", output)
+        self.assertIn("Omezení", output)
+        err, _ = self.tty("run", path, "--strict", stderr=True, status=1)
+        self.assertIn("mzdyPoMesicich", err)
+        self.assertNotIn("Traceback", err)
+        diff, _ = self.tty("diff", path, "--ucel", "odvody")
+        self.assertIn("Nesrovnatelné", diff)
+        self.assertNotIn("Rozdíl  0", diff)
+        diff, _ = self.tty("diff", path, "--ucel", "dan")
+        self.assertIn("Daň po bonusu", diff)
+        self.assertIn("  0", COLOR.sub("", diff))
+
+    def test_differences(self):
+        output, _ = self.tty("diff", PLAN, "--ready", "--ucel", "odvody", columns=48)
+        self.fits(output, 48)
+        self.assertIn("Proti variantě", output)
+        self.assertIn("+18 636", output)
+        self.assertIn("−5 302", output)
+        self.assertIn("Vynecháno", output)
+        self.assertEqual(output.count("odpocty.uroky"), 1)
+        details, _ = self.tty("diff", OSVC, "--detail")
+        self.assertIn("osvc.vydaje", details)
+        self.assertIn("−31 896", details)
+        self.assertIn("+31 896", details)
+
+    def test_series(self):
+        output, _ = self.tty("years", YEARS, "--ucel", "odvody", columns=48)
+        self.fits(output, 48)
+        for label in ("473 082", "S odhadem", "Skutečnost", "13 600", "mesicPrehledu"):
+            self.assertIn(label, output)
+        detail, _ = self.tty("years", YEARS, "--detail")
+        self.assertIn("2026/plan.md", detail)
+        self.assertIn("Lhůta", detail)
+        self.assertIn("původ rok 2026", detail)
+        self.assertEqual(self.tty("years", YEARS, "--plain")[0], self.cli("years", YEARS))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -2,8 +2,9 @@
 
 from decimal import Decimal
 
+import review
 import years
-from model_cli import money_json
+from model_cli import form_notes, money_json
 from scenarios import leaves
 
 
@@ -135,3 +136,154 @@ def show(term, data, groups, document):
             blocks.append(term.pair(transfer["pole"], f"z roku {transfer['puvod']} · {transfer['zdroj']}", "dim"))
         blocks.extend(term.line(note, "warn") for note in group.get("poznamky", []))
     return "\n\n".join(blocks)
+
+
+def signed(value):
+    if value is None:
+        return "—"
+    return ("+" if value > 0 else "") + display(value).replace("-", "−")
+
+
+def purpose_label(control):
+    text = review.PURPOSES[control["ucel"]][1]
+    return text[0].upper() + text[1:]
+
+
+def summary_table(term, records, control, totals=None):
+    """Hlavni sloupec vybira kontrola ucelu. Neuplne odvody ani tok nevydavame za vysledek."""
+    series = totals is not None
+    target = review.PURPOSES[control["ucel"]][0]
+    amounts = {"danPoBonusu": "Daň", "zdravotni": "Zdravotní", "duchodove": "Důchodové",
+               "odvody": "Odvody", "tokPoOdvodech": "Čistý tok", "danCelkem": "Daň celkem",
+               "doplatekDane": "Doplatek DPFO"}
+    combined = target in ("odvody", "tokPoOdvodech")
+    keys = [k for k in amounts if k == target or (combined and any(v["castky"].get(k) is not None for v in records))]
+    estimates = {n["index"] for n in control["upozorneni"] if n["id"] in ("vstup.odhad", "rok.odhad")}
+    labeled = series and (estimates or any(v.get("prevzato") for v in records))
+    headers = (["Rok"] if series else []) + (["Varianta"] if not series or labeled else [])
+    headers += [amounts[k] for k in keys]
+    first = len(headers) - len(keys)
+    focus = first + keys.index(target)
+    rows, styles = [], {}
+
+    def cells(values, complete):
+        return [display(values.get(k)) if complete or k not in ("odvody", "tokPoOdvodech") else "—" for k in keys]
+
+    for i, (record, item) in enumerate(zip(records, control["polozky"])):
+        if series:
+            label = record.get("prevzato", {}).get("varianta", "")
+            if i in estimates:
+                label = label + " · odhad" if label else "Odhad"
+                styles[i, 1] = "warn"
+            prefix = [str(record["rok"])] + ([label or "—"] if labeled else [])
+        else:
+            prefix = [item["nazev"]]
+        values = {**record["castky"], target: item["hodnota"]}
+        rows.append(prefix + cells(values, item["uplne"]))
+    if series and target in totals:
+        if estimates:
+            styles[len(rows), 1] = "warn"
+        prefix = ["Celkem"] + (["S odhadem" if estimates else ""] if labeled else [])
+        rows.append(prefix + cells(totals, control["uplne"]))
+    compact = [*range(first), focus]
+    if target == "tokPoOdvodech" and "odvody" in keys:
+        compact.insert(-1, first + keys.index("odvody"))
+    if combined and not control["uplne"] and "danPoBonusu" in keys:
+        compact.insert(first, first + keys.index("danPoBonusu"))
+    return term.table(headers, rows, right=range(first, len(headers)), focus=focus, compact=compact,
+                      total=series and target in totals, styles=styles)
+
+
+def amount_details(term, amounts):
+    rows = [[label, display(amounts[key])] for key, label in years.AMOUNTS.items() if amounts[key] is not None]
+    return term.table(["Položka", "Kč"], rows, right=(1,))
+
+
+def run(term, result, control, detail):
+    records = result["varianty"]
+    mode = "Korekce podle formulářů" if result["korekce"] == "formulare" else "Bez korekcí"
+    blocks = [term.line(f"Rok {result['rok']}  ·  {purpose_label(control)}  ·  v Kč", "bold"),
+              summary_table(term, records, control), notices(term, control)]
+    if result.get("odhad"):
+        estimate = result["odhad"]
+        blocks.append(term.pair("Parametry odhadu", f"průměrná mzda {display(estimate['prumernaMzda'])} Kč, "
+                                f"minimální mzda {display(estimate['minimalniMzda'])} Kč, "
+                                f"rozhodný příjem dohody {display(estimate['rozhodnyPrijemDohody'])} Kč", "warn"))
+    for v in records:
+        for note in form_notes(v):
+            blocks.append(term.pair(v["nazev"], note, "warn"))
+    blocks.append(term.line(mode + ("" if detail else "  ·  Rozpis přes --detail"), "dim"))
+    if detail:
+        for v in records:
+            lines = [term.line(v["nazev"], "accent"), amount_details(term, v["castky"])]
+            if "zaklad" in v:
+                delta = v["rozdilProtiZakladu"]
+                lines.append(term.pair("Proti variantě", v["zaklad"]))
+                lines.append(term.pair("Rozdíl odvodů v Kč", signed(delta["odvody"])))
+                lines.append(term.pair("Rozdíl čistého toku v Kč", signed(delta["tokPoOdvodech"])))
+            lines.append(term.table(["Řádek výpočtu", "Hodnota"], list(v["radky"].items()), right=(1,)))
+            blocks.append("\n".join(lines))
+    return "\n\n".join(filter(None, blocks))
+
+
+def diff(term, year, comparisons, control, detail):
+    target = review.PURPOSES[control["ucel"]][0]
+    keys = ["odvody", "tokPoOdvodech"] if target in ("odvody", "tokPoOdvodech") and any(
+        c["rozdily"] and c["rozdily"][0]["tokPoOdvodech"] is not None for c in comparisons) else [target]
+    headers = ["Varianta", "Proti variantě"] + (["Δ odvody", "Δ čistý tok"] if len(keys) == 2 else ["Rozdíl"])
+    focus = 2 + keys.index(target)
+    rows, styles, extra = [], {}, []
+    for i, change in enumerate(comparisons):
+        name, base = change["nazev"], change["zaklad"]
+        row = [name, base]
+        if change["srovnatelne"]:
+            delta = change["rozdily"][0]
+            row.extend(signed(delta[key]) for key in keys)
+            if "ucast" in delta:
+                status = delta["ucast"]
+                extra.append(term.pair(name, f"účast na pojištění {status['pred'] or '—'} → {status['po'] or '—'}"))
+        else:
+            row.extend(["—"] * len(keys))
+            row[focus] = "Nesrovnatelné"
+            styles[i, focus] = "warn"
+        rows.append(row)
+        if detail:
+            fields = [[c["pole"], display(c["pred"]), display(c["po"])] for c in change["zmeny"]]
+            extra.append(term.line(f"{name} proti variantě {base}", "bold") + "\n"
+                         + (term.table(["Pole", "Před", "Po"], fields, right=(1, 2)) or "Žádné změny polí."))
+    blocks = [term.line(f"Rozdíly {year}  ·  {purpose_label(control)}  ·  v Kč", "bold"),
+              term.table(headers, rows, right=(2, 3), focus=focus, compact=(0, 1, focus), styles=styles)
+              or "Žádná odvozená varianta.", notices(term, control), *extra]
+    if not detail and comparisons:
+        blocks.append(term.line("Změny jednotlivých polí zobrazí --detail.", "dim"))
+    return "\n\n".join(filter(None, blocks))
+
+
+def series(term, result, detail):
+    records, control = result["roky"], result["kontrola"]
+    period = f"{records[0]['rok']}–{records[-1]['rok']}"
+    blocks = [term.line(f"Roky {period}  ·  {purpose_label(control)}  ·  v Kč", "bold"),
+              summary_table(term, records, control, result["soucet"]), notices(term, control)]
+    for record in records:
+        lines = []
+        if detail:
+            lines.append(amount_details(term, record["castky"]))
+            lines.append(term.pair("Lhůta přiznání v měsících", str(record["lhutaPriznani"])))
+            lines.extend(term.line(line) for line in years.details(record))
+        else:
+            transfers = {}
+            for entry in record["prenosy"]:
+                key = (entry["pole"], entry["puvod"], years.cell(entry["hodnota"]))
+                transfers[key] = transfers.get(key, 0) + 1
+            for (field, year, value), count in transfers.items():
+                multiple = f"{count} × " if count > 1 else ""
+                lines.append(term.pair(f"Přenos z roku {year}", f"{field} · {multiple}{value} Kč"))
+            lines.extend(term.line(note, "warn") for note in form_notes(record))
+        lines.extend(term.line(note, "warn") for note in record["poznamky"])
+        if lines:
+            blocks.append("\n".join([term.line(f"Rok {record['rok']}", "bold"), *lines]))
+    if detail:
+        blocks.append(term.line("Součet za celé období", "bold") + "\n" + amount_details(term, result["soucet"]))
+    else:
+        blocks.append(term.line("Lhůty, ztráty a zdroje přenosů zobrazí --detail.", "dim"))
+    return "\n\n".join(filter(None, blocks))

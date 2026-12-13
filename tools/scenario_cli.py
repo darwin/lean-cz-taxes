@@ -86,7 +86,7 @@ def show(document, computed, as_json, term):
     return "\n".join(lines)
 
 
-def diff(document, computed, control, as_json):
+def diff(document, computed, control, args, term):
     """Zmeny skutecnych vstupu proti rodici a rozdily spocitane Leanem za kazdou osobu."""
     variants = computed["vstup"]["varianty"]
     by_name = {v["nazev"]: dict(leaves(v)) for v in variants}
@@ -127,8 +127,10 @@ def diff(document, computed, control, as_json):
                             "ucel": purpose, "srovnatelne": comparable,
                             **({"vynechane": document.skipped} if document.skipped else {}),
                             "upozorneni": [n for n in control["upozorneni"] if n["index"] in indices]})
-    if as_json:
+    if args.json:
         return money_json(comparisons)
+    if term:
+        return views.diff(term, computed["rok"], comparisons, control, args.detail)
     lines = []
     for c in comparisons:
         lines.append(f"{c['nazev']} proti variantě {c['zaklad']}")
@@ -147,7 +149,7 @@ def diff(document, computed, control, as_json):
             cash = delta["tokPoOdvodech"]
             detail = "čistý tok nelze porovnat" if cash is None else f"rozdíl čistého toku {report.money(cash)}"
             lines.append(f"  rozdíl odvodů {report.money(delta['odvody'])}, {detail}")
-    return "\n".join(lines) or "Žádná odvozená varianta."
+    return review.with_warnings("\n".join(lines) or "Žádná odvozená varianta.", control)
 
 
 def incomplete_error(control, document, file):
@@ -189,15 +191,18 @@ def execute(args, document, term):
     if args.command == "run":
         if args.json:
             return money_json(dict(run_model(data, "--json", parse_float=Decimal), kontrola=control))
+        if term:
+            return views.run(term, result, control, args.detail)
         return review.present(model_output(data).rstrip("\n"), control)
     if args.command == "report":
         receipt, _, parts = report.build_data(data, result, control)
         return (report.html if args.html else report.markdown)(receipt["rok"], parts).rstrip("\n")
     if args.command == "years":
+        if term:
+            return views.series(term, result, args.detail)
         return money_json(result) if args.json else review.present(years.text(result), control)
     if args.command == "diff":
-        output = diff(document, result, control, args.json)
-        return output if args.json else review.with_warnings(output, control)
+        return diff(document, result, control, args, term)
     info = {"roky": [r["rok"] for r in data["roky"]]} if document.series else {
         "rok": data["rok"], "varianty": [s.name for s in document.sections]}
     if args.json:
@@ -237,6 +242,8 @@ def main():
                                   epilog=f"Příklad: ./cz-tax {name} examples/scenare/{sample}.md")
         sub.add_argument("file", type=Path, metavar="SCÉNÁŘ.md", help="cesta k hlavnímu dokumentu")
         sub.add_argument("--root", type=Path, metavar="ADRESÁŘ", help="kořen pro vložené podklady, výchozí je adresář scénáře")
+        if name in ("run", "diff", "years"):
+            sub.add_argument("--detail", action="store_true", help="v terminálu doplnit podrobný rozpis")
         if name != "years":
             selection(sub, name != "pending")
         if name != "pending":

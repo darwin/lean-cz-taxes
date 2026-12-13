@@ -273,6 +273,21 @@ def reference_label(info):
     return f"Převzato – {kind} {info['soubor']}, varianta {info['varianta']}"
 
 
+def details(y):
+    lines = []
+    if "prevzato" in y:
+        lines.append("- " + reference_label(y["prevzato"]))
+    if y.get("odhad"):
+        e = y["odhad"]
+        lines.append(f"- odhad podle pravidel období {e['pravidlaRoku']}: průměrná mzda {cell(e['prumernaMzda'])} Kč, "
+                     f"minimální mzda {cell(e['minimalniMzda'])} Kč (předpoklad)")
+    lines += [f"- {c['pole']} = {cell(c['hodnota'])} Kč, původ rok {c['puvod']} ({c['zdroj']})" for c in y["prenosy"]]
+    lines += [f"- Ztráta {loss['rok']}, uplatněno {cell(loss['uplatneno'])} Kč, "
+              f"do dalšího roku {cell(loss['proDalsiRok'])} Kč" for loss in y["ztraty"]]
+    lines += [f"- {note}" for note in form_notes(y)]
+    return lines
+
+
 def text(result, moved=None):
     years = result["roky"]
     width = max(len(v) for v in AMOUNTS.values())
@@ -287,16 +302,7 @@ def text(result, moved=None):
     for y in years:
         if any(y.get(k) for k in ("prevzato", "ztraty", "prenosy", "poznamky", "odhad", "korekce", "omezeniKorekci")):
             lines += ["", f"Rok {y['rok']}"]
-        if "prevzato" in y:
-            lines.append("- " + reference_label(y["prevzato"]))
-        if y.get("odhad"):
-            e = y["odhad"]
-            lines.append(f"- odhad podle pravidel období {e['pravidlaRoku']}: průměrná mzda {cell(e['prumernaMzda'])} Kč, "
-                         f"minimální mzda {cell(e['minimalniMzda'])} Kč (předpoklad)")
-        lines += [f"- {c['pole']} = {cell(c['hodnota'])} Kč, původ rok {c['puvod']} ({c['zdroj']})" for c in y["prenosy"]]
-        lines += [f"- Ztráta {loss['rok']}, uplatněno {cell(loss['uplatneno'])} Kč, "
-                  f"do dalšího roku {cell(loss['proDalsiRok'])} Kč" for loss in y["ztraty"]]
-        lines += [f"- {note}" for note in form_notes(y)]
+        lines.extend(details(y))
         lines += [f"- {note}" for note in y["poznamky"]]
     if moved:
         lines += ["", f"Přesun {cell(moved['castka'])} Kč v poli {moved['pole']} z roku {moved['zRoku']} do roku {moved['zRoku'] + 1}"]
