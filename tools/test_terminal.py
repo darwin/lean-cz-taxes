@@ -46,7 +46,7 @@ def read_terminal(master):
 
 
 class TerminalCase(ScenarioCase):
-    def tty(self, *args, columns=80, stderr=False, status=0, **env):
+    def tty(self, *args, columns=80, stderr=False, status=0, answers=None, **env):
         environment = dict(os.environ, TERM="xterm-256color")
         for key in ("NO_COLOR", "COLUMNS", "FORCE_COLOR"):
             environment.pop(key, None)
@@ -57,9 +57,12 @@ class TerminalCase(ScenarioCase):
         with ThreadPoolExecutor(1) as pool:
             result = pool.submit(read_terminal, master)
             try:
+                if answers is not None:
+                    os.write(master, answers.encode("utf-8"))
                 proc = subprocess.run([ROOT / "cz-tax", *args], cwd=self.root, env=environment,
+                                      stdin=slave if answers is not None else subprocess.DEVNULL,
                                       stdout=subprocess.PIPE if stderr else slave,
-                                      stderr=slave if stderr else subprocess.PIPE, timeout=90)
+                                      stderr=slave if stderr else subprocess.PIPE, timeout=8 if answers is not None else 90)
             finally:
                 os.close(slave)
             output = result.result(timeout=5)
@@ -72,6 +75,38 @@ class TerminalCase(ScenarioCase):
 
 
 class TerminalTests(TerminalCase):
+    def test_init(self):
+        menu, err = self.tty("init", "--list", columns=80)
+        self.assertFalse(err)
+        self.assertRegex(menu, COLOR)
+        self.assertIn("zamestnani", menu)
+        self.fits(menu, 80)
+        # Chybna sablona i rok se daji opravit. Prazdna cesta potvrdi navrzene umisteni.
+        output, error = self.tty("init", answers="nic\n1\n2019\n2025\n\n", HOME=str(self.root))
+        self.assertFalse(error)
+        self.assertEqual(output.count("Vyberte jednu"), 2)
+        self.assertIn("pending", output)
+        path = self.root / "moje-dane/2025/osvc.md"
+        self.assertIn("# Živnost v roce 2025", path.read_text(encoding="utf-8"))
+        self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        output, error = self.tty("init", "--rok", "2026", "dva roky.md", answers="roky\n", NO_COLOR="1")
+        self.assertFalse(error)
+        self.assertNotRegex(output, COLOR)
+        self.assertIn("pending 'dva roky.md'", output)
+        self.assertIn("rok 2027 z 2026", (self.root / "dva roky.md").read_text(encoding="utf-8"))
+
+    def test_init_noninteractive(self):
+        # Ani pri pripojenem terminalu nesmi agent cekat na odpoved.
+        output, error = self.tty("init", "--json", answers="", status=1)
+        self.assertFalse(output)
+        self.assertIn("--sablona", json.loads(error)["chyby"][0]["zprava"])
+        output, error = self.tty("init", "--rok", "2026", "--sablona", "osvc", answers="")
+        self.assertFalse(error)
+        self.assertEqual(output, (ROOT / "examples/sablony/osvc.md").read_text(encoding="utf-8"))
+        _, error = self.tty("init", "nový.md", "--sablona", "osvc", answers="\x04", status=1)
+        self.assertIn("přerušeno", error)
+        self.assertFalse((self.root / "nový.md").exists())
+
     def test_styles_and_redirection(self):
         for args in [("check", OSVC), ("pending", PLAN), ("show", OSVC), ("--help",), ("run", "--help")]:
             styled, err = self.tty(*args)

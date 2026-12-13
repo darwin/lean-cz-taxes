@@ -55,8 +55,15 @@ Výpočty prováděj lokálně, bez podání formulářů.
    Skutečné čerpání ztráty je v `roky[].ztraty[].uplatneno`, zadání `uplatnit` může být vyšší.
    Po změně scénáře ověř, že se změnilo právě to, co uživatel zamýšlel.
 
-Pokud se výpočet zastaví, zkontroluj `doc/faq.md`. Pro první scénář můžeš vyjít
-z `examples/sablony/`. Ověř i předpoklady uvedené v próze šablony a uprav je pro danou situaci.
+Pokud se výpočet zastaví, zkontroluj `doc/faq.md`.
+
+## První soubor
+
+Pro nový scénář zjisti dostupné situace a roky přes `./cz-tax init --list --json`. Náhled bez zápisu
+vrátí například `./cz-tax init --sablona osvc --rok 2026 --json` v poli `markdown`. Ověř i předpoklady
+v próze šablony. Pokud uživatel chce scénář uložit, přidej `--out CESTA.md` s cestou mimo repozitář.
+Po úspěchu použij `./cz-tax pending CESTA.md --json`. Otazníky nahrazuj jen doloženými hodnotami
+nebo výslovně označenými odhady. Pokud soubor již existuje, nejdřív ho přečti a zachovej jeho historii.
 
 ## Jak odpovědět
 

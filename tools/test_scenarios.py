@@ -163,7 +163,7 @@ class ScenarioTests(ScenarioCase):
             stream.write = Mock(side_effect=KeyboardInterrupt)
             return stream
 
-        with patch("snapshots.open", interrupt, create=True), self.assertRaises(KeyboardInterrupt):
+        with patch("private_files.open", interrupt, create=True), self.assertRaises(KeyboardInterrupt):
             save(path, {"rok": 2026})
         self.assertFalse(path.exists())
         save(path, {"rok": 2026})
@@ -267,19 +267,81 @@ class ScenarioTests(ScenarioCase):
                    "pojistne.duchodoveVedlejsiMesicu": 12, "odpocty.uroky": 48000,
                    "odpocty.urokyMesicu": 12, "platbyDane.srazeneZalohy": 60000}
         paths = sorted((ROOT / "examples/sablony").glob("*.md"))
-        self.assertGreaterEqual(len(paths), 4)
-        for path in paths:
-            with self.subTest(template=path.name):
-                lines = path.read_text(encoding="utf-8").splitlines()
-                issues = json.loads(self.cli("check", path, "--json", error=True))["chyby"]
+        catalogue = json.loads(self.cli("init", "--list", "--json"))["sablony"]
+        choices = {item["sablona"]: item["roky"] for item in catalogue}
+        self.assertEqual(set(choices), {p.stem for p in paths})
+        self.assertEqual(choices["roky"], [2025, 2026])
+        self.assertEqual(choices["zamestnani"], [2025, 2026, 2027])
+        for path, year in ((p, y) for p in paths for y in choices[p.stem]):
+            with self.subTest(template=path.name, year=year):
+                args = ["init", "--sablona", path.stem, "--rok", str(year)]
+                text = self.cli(*args)
+                if year == 2026:
+                    self.assertEqual(text, path.read_text(encoding="utf-8"))
+                if path.stem == "domacnost":
+                    self.assertIn("od roku 2021", text)
+                if path.stem == "roky":
+                    self.assertIn(f"rok {year + 1} z {year}\n", text)
+                lines = text.splitlines()
+                filled = self.root / path.name
+                filled.write_text(text, encoding="utf-8")
+                pending = json.loads(self.cli("pending", filled, "--json"))["oddily"]
+                self.assertEqual(pending[0]["rok"], year)
+                self.assertTrue(all(entry["chybi"] for entry in pending))
+                issues = json.loads(self.cli("check", filled, "--json", error=True))["chyby"]
                 self.assertEqual(len(issues), sum("= ?" in line for line in lines))
                 for issue in issues:
                     self.assertEqual(issue["druh"], "chybi")
                     i = issue["radek"] - 1
                     lines[i] = lines[i].replace("?", json.dumps(samples[issue["pole"]]), 1)
-                filled = self.root / path.name
                 filled.write_text("\n".join(lines), encoding="utf-8")
-                self.assertTrue(json.loads(self.cli("check", filled, "--json"))["ok"])
+                outcome = json.loads(self.cli("check", filled, "--json"))
+                self.assertTrue(outcome["ok"])
+                if path.stem == "roky":
+                    self.assertEqual(outcome["roky"], [year, year + 1])
+                else:
+                    self.assertEqual(outcome["rok"], year)
+
+    def test_init(self):
+        args = ["init", "--sablona", "osvc", "--rok", "2027", "--json"]
+        preview = json.loads(self.cli(*args))
+        self.assertIn("rok 2027", preview["markdown"])
+        self.assertEqual(list(self.root.iterdir()), [])
+        relative = Path("moje údaje") / "scénář.md"
+        target = self.root / relative
+        created = json.loads(self.cli(*args, "--out", relative))
+        self.assertEqual(created, {"ok": True, "rok": 2027, "sablona": "osvc", "soubor": str(relative)})
+        self.assertEqual(target.read_text(encoding="utf-8"), preview["markdown"])
+        self.assertEqual(target.stat().st_mode & 0o777, 0o600)
+        target.write_text("Původní plán", encoding="utf-8")
+        link = self.root / "odkaz.md"
+        link.symlink_to(target)
+        missing = self.root / "chybí.md"
+        broken = self.root / "jiný.md"
+        broken.symlink_to(missing)
+        for path in (relative, link, broken):
+            failure = json.loads(self.cli(*args, path, error=True))
+            self.assertFalse(failure["ok"])
+            self.assertIn("už existuje", failure["chyby"][0]["zprava"])
+        self.assertEqual(target.read_text(encoding="utf-8"), "Původní plán")
+        self.assertTrue(link.is_symlink() and broken.is_symlink())
+        self.assertFalse(missing.exists())
+
+    def test_init_errors(self):
+        for args in [[], ["--sablona", "osvc"], ["--rok", "2026"], ["--list"],
+                     ["--sablona", "roky", "--rok", "2027"], ["--sablona", "zamestnani", "--rok", "x"]]:
+            error = json.loads(self.cli("init", "nový.md", *args, "--json", error=True))
+            self.assertFalse(error["ok"])
+            self.assertEqual(error["chyby"][0]["druh"], "init")
+        self.assertIn("init --list", self.cli("init", error=True))
+        for args, hint in [(["--sablona", "../cizí"], "--sablona"), (["a.md", "--out", "b.md"], "zároveň")]:
+            result = subprocess.run([ROOT / "cz-tax", "init", *args, "--json"], cwd=self.root,
+                                    capture_output=True, text=True)
+            self.assertEqual((result.returncode, result.stdout), (2, ""))
+            issue = json.loads(result.stderr)["chyby"][0]
+            self.assertEqual(issue["druh"], "prikaz")
+            self.assertIn(hint, issue["zprava"])
+        self.assertEqual(list(self.root.iterdir()), [])
 
     def test_published_variants(self):
         path = EXAMPLES / "varianty.md"

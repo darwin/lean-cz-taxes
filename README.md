@@ -61,9 +61,11 @@ Pro celkové částky spusťte `./cz-tax run examples/scenare/osvc.md`. Stejné 
 
 ## Vlastní scénář
 
-V [rychlém startu](doc/rychly-start.md) přidáte zakázku za 200 000 Kč. Pro vlastní údaje si můžete
-[vybrat šablonu](doc/podklady.md#začněte-šablonou). Do dokumentu můžete psát
-poznámky, sdílet podklady mezi variantami a [propojit několik let](doc/scenare.md#nezávislé-roky-a-řada-let).
+Spusťte **`./cz-tax init`**. Průvodce vám pomůže [vybrat šablonu a rok](doc/podklady.md#začněte-šablonou)
+a založí soukromý soubor s místy pro vaše údaje. Co ještě chybí, ukáže `./cz-tax pending CESTA.md`.
+V [rychlém startu](doc/rychly-start.md) si můžete nejdřív vyzkoušet přidání zakázky za 200 000 Kč.
+
+Do dokumentu můžete psát poznámky, sdílet podklady mezi variantami a [propojit několik let](doc/scenare.md#nezávislé-roky-a-řada-let).
 Před rozhodnutím zkontrolujte, [zda máte podklady pro svou otázku](doc/scenare.md#stačí-údaje-pro-moji-otázku).
 Příkaz `./cz-tax check examples/scenare/osvc.md --ucel tok --strict` hlídá i vynechané pojistné.
 [Snímek výpočtu](doc/podklady.md#snímek-výpočtu) umožní po aktualizaci modelu zopakovat původní zadání.

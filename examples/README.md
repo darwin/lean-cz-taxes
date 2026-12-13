@@ -31,8 +31,9 @@ Pro výpočet hotové části rozpracovaného plánu použijte [`--ready`](../do
 
 ## Začínám s vlastními údaji
 
-[Šablony](sablony/) ponechávají neznámé údaje jako `?`. Vyberte si
-[hlavní činnost](sablony/osvc.md), [vedlejší činnost](sablony/vedlejsi.md),
+[Průvodce `./cz-tax init`](../doc/podklady.md#začněte-šablonou) vytvoří scénář s otazníky `?` pro neznámé údaje.
+Vyberte si [hlavní činnost](sablony/osvc.md), [mzdu a zálohy](sablony/zamestnani.md),
+[vedlejší činnost](sablony/vedlejsi.md),
 [děti a úroky](sablony/domacnost.md) nebo [dva navazující roky](sablony/roky.md).
 [Deset rozhovorů s agentem](zkousky/README.md) ukazuje, které otázky položit
 při první návštěvě a jak při další návštěvě zachovat původní plán.

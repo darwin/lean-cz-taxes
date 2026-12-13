@@ -44,7 +44,8 @@ Vnořený objekt se doplňuje po polích. Seznam se nahrazuje celý. [Příklad 
 
 ## Který příkaz potřebuji
 
-Po `./cz-tax` následuje příkaz, cesta k dokumentu a případné volby.
+[Průvodce `./cz-tax init`](podklady.md#začněte-šablonou) založí nový dokument.
+Pro práci s ním za `./cz-tax` uveďte příkaz, cestu a případné volby.
 
 | Potřebuji | Příkaz | Užitečná volba |
 | --- | --- | --- |

@@ -107,6 +107,7 @@ Scope je oblast repa, ne typ změny.
 ## Příkazy
 
 - `lake build` — sestaví model a ověří všechny věty.
+- `./cz-tax init --list --json` — nabídka [šablon a období](doc/podklady.md#začněte-šablonou) pro nový scénář.
 - `./cz-tax check examples/scenare/osvc.md` — ověří zápis i vstup v modelu.
 - `just check-fast` — sestavení, odkazy a vybrané testy scénářů, rozhraní a dokladu.
 - `just bench` — medián běhů CLI nad syntetickými příklady.

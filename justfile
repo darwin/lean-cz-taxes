@@ -21,7 +21,7 @@ update-previews: build
 # rychla zpetna vazba pri praci na rozhrani, scenarich nebo dokumentaci
 check-fast: build
     python3 -BEs tools/test_docs.py DocumentationTests.test_links
-    python3 -BEs tools/test_scenarios.py ScenarioTests.test_published_variants ScenarioTests.test_model_diagnostics ScenarioTests.test_receipt_reuse
+    python3 -BEs tools/test_scenarios.py ScenarioTests.test_init ScenarioTests.test_published_variants ScenarioTests.test_model_diagnostics ScenarioTests.test_receipt_reuse
     python3 -BEs tools/test_presentation.py
     python3 -BEs tools/test_environment.py
 

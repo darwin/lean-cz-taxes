@@ -133,7 +133,8 @@ Zvlášť se porovnává výstup v README, doplnění zakázky v [rychlém start
 [nalezené tržby](nastroje.md#zpětný-výpočet) a [skok odvodů](nastroje.md#průběh-odvodů-přes-rozsah-příjmu).
 Poslední dva příkazy mají vlastní značku `<!-- overit: cil -->` a `<!-- overit: skok -->`, aby kontrola
 porovnala výsledek i s tabulkou a částkami v textu.
-Testy scénářů ověří [šablony](podklady.md) s otazníky i po doplnění syntetických částek.
+Testy scénářů založí přes `init` každou [šablonu](podklady.md) pro všechny nabízené roky.
+Ověří otazníky i výpočet po doplnění syntetických částek.
 
 [Testy terminálu](../tools/test_terminal.py) spouštějí `cz-tax` na pseudoterminálu při různých šířkách
 a s přesměrovanými proudy. Ověřují také vypnutí barev, podrobné rozpisy, průběh a čisté výstupy pro agenty.

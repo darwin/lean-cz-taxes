@@ -40,9 +40,9 @@ class EnvironmentTests(ScenarioCase):
 
     def test_options(self):
         examples = {
-            "fish": ('--no-config', 'complete -C "./cz-tax run --ucel dop"'),
-            "bash": ('--noprofile', 'COMP_WORDS=(cz-tax run --ucel dop); COMP_CWORD=3; _cz_tax; echo "$COMPREPLY"'),
-            "zsh": ('-f', 'words=(cz-tax run --ucel dop); CURRENT=4; _cz_tax'),
+            "fish": ('--no-config', 'complete -C "./cz-tax {args}"'),
+            "bash": ('--noprofile', 'COMP_WORDS=(cz-tax {args}); COMP_CWORD=3; _cz_tax; echo "$COMPREPLY"'),
+            "zsh": ('-f', 'words=(cz-tax {args}); CURRENT=4; _cz_tax'),
         }
         for shell, (flag, command) in examples.items():
             if not shutil.which(shell):
@@ -52,9 +52,11 @@ class EnvironmentTests(ScenarioCase):
                 if shell == "zsh":
                     # Bez interaktivniho editoru zachytime kandidaty pred jejich filtrovanim.
                     setup = 'compdef() { :; }; compadd() { print -l -- "$@"; }\n' + setup
-                actual = subprocess.check_output([shell, flag, "-c", setup + "\n" + command], text=True)
-                self.assertIn("doplatek", actual.split())
-                self.assertNotIn("--detail", actual)
+                for fragment, expected in (("run --ucel dop", "doplatek"), ("init --sablona zam", "zamestnani")):
+                    query = command.format(args=fragment)
+                    actual = subprocess.check_output([shell, flag, "-c", setup + "\n" + query], text=True)
+                    self.assertIn(expected, actual.split())
+                    self.assertNotIn("--detail", actual)
 
 
 if __name__ == "__main__":

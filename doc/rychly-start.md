@@ -42,7 +42,7 @@ Pro aktuální terminál stačí načíst skript z kořene projektu. Vyberte ř�
 | Bash | `source <(./cz-tax completion bash)` |
 
 Po `./cz-tax run examples/scenare/osvc.md --ucel dop` stiskněte Tab. Shell doplní `doplatek`.
-Skript nabízí příkazy, jejich volby a účely. Soubory doplňuje shell.
+Podobně `./cz-tax init --sablona zam` doplní název šablony `zamestnani`. Soubory doplňuje shell.
 
 ## 1. Porovnejte tři varianty
 
@@ -60,6 +60,9 @@ Celé částky zobrazí `./cz-tax run examples/scenare/osvc.md`.
 ![Terminál s roční daní, oběma pojistnými, odvody a čistým tokem](obrazky/terminal.png)
 
 ## 2. Uložte vlastní kopii
+
+Pokračujeme s vyplněnou ukázkou. Pro vlastní údaje můžete kdykoli spustit
+[`./cz-tax init`](podklady.md#začněte-šablonou) a získat scénář s otazníky.
 
 Vytvořte si soukromou složku mimo projekt. Pokud v ní soubor `plan.md` už máte,
 vyberte jiné jméno. Příkaz `cp -n` existující soubor zachová.

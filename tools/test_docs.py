@@ -96,6 +96,8 @@ def check_link(path, link):
 
 def example_command(line):
     """Nikdy nespousti uzivatelsky shell. Povoleny je jen vycet mistnich prikazu nad priklady."""
+    if re.fullmatch(r"\./cz-tax init (--list|--sablona [a-z]+ --rok [0-9]{4})( --json)?", line):
+        return [ROOT / "cz-tax", *shlex.split(line)[1:]]
     if re.fullmatch(r"\./cz-tax (pending|check|compile|show|diff|run|years|report) "
                     r"(examples/scenare/[\w-]+|examples/zkousky/[0-9]{2}/plan|doc/(halere|vystup)"
                     r"|examples/denik/(vyhled|2025/skutecnost|2026/plan))\.md"

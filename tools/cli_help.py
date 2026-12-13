@@ -2,6 +2,7 @@
 
 import argparse
 from decimal import Decimal, InvalidOperation
+import json
 import re
 import sys
 
@@ -52,6 +53,9 @@ class CliParser(argparse.ArgumentParser):
             if reason.startswith("invalid choice: "):
                 value = reason.removeprefix("invalid choice: ").partition(" (")[0]
                 message = f"Neplatná volba {value} pro {name}. Možnosti zobrazíte pomocí --help."
+            elif reason.startswith("not allowed with argument "):
+                other = reason.removeprefix("not allowed with argument ")
+                message = f"Nelze zadat zároveň {name.removeprefix('argument ')} a {other}."
             elif reason == "expected one argument":
                 message = f"{name} vyžaduje hodnotu"
             elif reason == "expected 2 arguments":
@@ -99,6 +103,9 @@ class ScenarioParser(CliParser):
                              lambda m: term.paint(m[0], "accent"), term.line(line)), file=file)
 
     def usage_error(self, message):
+        if "--json" in sys.argv[1:]:
+            issue = {"druh": "prikaz", "zprava": message}
+            self.exit(2, json.dumps({"ok": False, "chyby": [issue]}, ensure_ascii=False) + "\n")
         term = self.output(sys.stderr)
         if not term:
             return super().usage_error(message)

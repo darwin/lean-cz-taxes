@@ -276,6 +276,17 @@ a verzi modelu. Samotnou verzi vypíše `./cz-tax --version`.
 Přehled příkazů zobrazíte pomocí `./cz-tax --help`. Pro jednotlivé příkazy je k dispozici
 nápověda s příkladem, třeba `./cz-tax run --help`. Stejně funguje krátká volba `-h`.
 
+Nový scénář založí [`./cz-tax init`](podklady.md#začněte-šablonou). Příkaz se na nic neptá,
+pokud zadáte `--json` nebo přesměrujete vstup či výstup. Agent může použít tři podoby.
+
+| Příkaz | Co vrátí |
+| --- | --- |
+| `init --list --json` | V `sablony` je pro každou situaci název `sablona`, popis a podporované počáteční `roky`. |
+| `init --sablona osvc --rok 2026 --json` | Náhled v poli `markdown` bez zápisu na disk. |
+| `init --sablona osvc --rok 2026 --out CESTA.md --json` | Potvrzení `ok`, `sablona`, `rok` a `soubor`. Cestu můžete zadat i bez `--out`. |
+
+U existujícího scénáře použijte některý z následujících příkazů.
+
 | Příkaz nad dokumentem | Výstup |
 | --- | --- |
 | `pending` | [Otazníky a odhady](#odhady-a-chybějící-údaje) pro každou variantu nebo rok. |
@@ -289,9 +300,10 @@ nápověda s příkladem, třeba `./cz-tax run --help`. Stejně funguje krátká
 
 Původní soubory zůstávají beze změny. Výsledky se vypisují na standardní výstup.
 Pro [uložení výsledku a pozdější přepočet](podklady.md#snímek-výpočtu) slouží
-`snapshot` a `compare`. Jedině `snapshot --out` vytvoří nový soubor.
+`snapshot` a `compare`. Nový soubor vytváří `init` s cestou nebo `snapshot --out`.
 Návratový kód `0` znamená úspěch, `1` chybu při zpracování scénáře a `2` chybné zadání příkazu.
-Diagnostika jde na chybový výstup.
+Diagnostika jde na chybový výstup. S volbou `--json` najdete zprávu v `chyby[].zprava`.
+Chyba při zakládání má druh `init` a chyba v argumentech příkazu druh `prikaz`.
 
 S výjimkou `report` podporují příkazy nad dokumentem `--json`. V tomto režimu má chyba scénáře pole `chyby`
 se záznamy `druh`, `soubor`, `radek`, `sloupec`, `zprava` a podle dostupnosti `pole`.

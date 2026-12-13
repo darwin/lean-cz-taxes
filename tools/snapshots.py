@@ -3,10 +3,10 @@
 from decimal import Decimal
 import hashlib
 import json
-import os
 import subprocess
 
 from model_cli import DPFO, ROOT, build_receipt, money_json, run_model, with_quotes
+from private_files import write_private
 from progress import silent, track
 import review
 from scenario_reader import finite_number, unique_object
@@ -137,18 +137,7 @@ def create(data, files, purpose="auto", strict=False, notes=None, notify=silent)
 
 
 def save(path, snapshot):
-    # Vyhradni vytvoreni odmitne i existujici symbolicky odkaz.
-    text = money_json(snapshot) + "\n"
-    try:
-        stream = open(path, "x", encoding="utf-8", opener=lambda name, flags: os.open(name, flags, 0o600))
-    except FileExistsError:
-        raise ValueError("Cíl už existuje. Pro nový snímek zvolte jiný název.") from None
-    try:
-        with stream:
-            stream.write(text)
-    except (OSError, KeyboardInterrupt):
-        path.unlink(missing_ok=True)
-        raise
+    write_private(path, money_json(snapshot) + "\n")
 
 
 def load(path):

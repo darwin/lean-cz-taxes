@@ -33,13 +33,16 @@ def script(shell, parser, commands):
     # Vlastni doplnovani nabizi jen pevne retezce z parseru, soubory doplni shell.
     cases = []
     for name, child in commands.items():
-        actions = {a.dest: a for a in child._actions if a.choices}
         cases.append(f'    {name}) candidates="{" ".join(options(child))}"')
-        if "ucel" in actions:
-            choices = " ".join(actions["ucel"].choices)
-            cases.append(f'      if [[ $previous == --ucel ]]; then candidates="{choices}"; fi')
-        if "shell" in actions:
-            cases.append(f'      candidates="$candidates {" ".join(actions["shell"].choices)}"')
+        for action in child._actions:
+            if not action.choices:
+                continue
+            choices = " ".join(action.choices)
+            if action.option_strings:
+                for flag in action.option_strings:
+                    cases.append(f'      if [[ $previous == {flag} ]]; then candidates="{choices}"; fi')
+            else:
+                cases.append(f'      candidates="$candidates {choices}"')
         cases.append("      ;;")
     start = ('  local current="${COMP_WORDS[COMP_CWORD]}" previous="${COMP_WORDS[COMP_CWORD-1]}"\n'
              '  local -a words=("${COMP_WORDS[@]}")' if shell == "bash" else

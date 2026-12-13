@@ -8,6 +8,7 @@ import completion
 import doctor
 import report
 import review
+import scenario_init
 import scenario_views as views
 import years
 from cli_help import ScenarioParser
@@ -236,6 +237,7 @@ def command_parser():
                                    "Návod najdete v doc/rychly-start.md.")
     parser.add_argument("--version", nargs=0, action=doctor.Version, help="verze, revize zdrojů a otisk sestaveného modelu")
     commands = parser.add_subparsers(dest="command", title="Příkazy", metavar="PŘÍKAZ", required=True)
+    scenario_init.add_command(commands)
     for name, description in [
             ("pending", "Vypsat otazníky a odhady po započtení děděných údajů"),
             ("check", "Ověřit zápis a vstupy v modelu"),
@@ -293,6 +295,8 @@ def main():
     no_color = getattr(args, "no_color", False)
     term = terminal(sys.stdout, plain=plain, no_color=no_color)
     errors = terminal(sys.stderr, plain=plain, no_color=no_color)
+    if args.command == "init":
+        sys.exit(scenario_init.run(args, term, errors))
     if args.command == "doctor":
         sys.exit(doctor.run(args.json, term))
     doc = None

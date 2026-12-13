@@ -8,25 +8,49 @@ a výsledky mějte mimo jeho adresář. [Co může vidět váš agent](s-agentem
 
 ## Začněte šablonou
 
-Zkopírujte si vybraný soubor a upravte úvodní předpoklady i rok. Každé `?` nahraďte známou
-hodnotou. Když se vás celá část netýká, zkontrolujte [výchozí chování](vstup.md#výchozí-hodnoty)
-a teprve poté ji vynechte.
+Spusťte v terminálu **`./cz-tax init`**. Vyberete situaci a rok, pak potvrdíte nebo změníte
+nabídnutou cestu mimo repozitář. Příkaz vytvoří chybějící adresáře a nový soubor s oprávněním
+jen pro vás. Existující soubor ani symbolický odkaz nepřepíše. K založení scénáře stačí Python.
 
-| Výchozí situace | Co připravit | Hotový příklad |
+| Šablona | Co připravit | Hotový příklad |
 | --- | --- | --- |
-| [Hlavní živnost](../examples/sablony/osvc.md) | Příjmy, daňové výdaje, pohyb peněz, měsíce pojistného | [Tři režimy](../examples/scenare/osvc.md) |
-| [Zaměstnání a vedlejší činnost](../examples/sablony/vedlejsi.md) | Roční mzda, tržby, měsíce činnosti a minima | [Vedlejší činnost v čase](../examples/scenare/roky.md) |
-| [Děti a úroky](../examples/sablony/domacnost.md) | Potvrzení zaměstnavatele a banky, pořadí dětí a podíl na odpočtu | [Dvě ceny prodeje](../examples/scenare/domacnost.md) |
-| [Navazující roky](../examples/sablony/roky.md) | Uzavřený rok a změny pro další období | [Přenos ztráty](pribehy.md#3-ztráta-z-vedlejší-činnosti-ve-třech-letech) |
+| [`osvc` · hlavní živnost](../examples/sablony/osvc.md) | Příjmy, daňové výdaje, pohyb peněz, měsíce pojistného | [Tři režimy](../examples/scenare/osvc.md) |
+| [`zamestnani` · mzda a zálohy](../examples/sablony/zamestnani.md) | Roční hrubá mzda a sražené zálohy z potvrzení | [Doplatek a přeplatek](vystup.md#jak-vznikl-doplatek) |
+| [`vedlejsi` · živnost při zaměstnání](../examples/sablony/vedlejsi.md) | Roční mzda, tržby, měsíce činnosti a minima | [Vedlejší činnost v čase](../examples/scenare/roky.md) |
+| [`domacnost` · děti a úroky](../examples/sablony/domacnost.md) | Potvrzení zaměstnavatele a banky, pořadí dětí a podíl na odpočtu | [Dvě ceny prodeje](../examples/scenare/domacnost.md) |
+| [`roky` · dva navazující roky](../examples/sablony/roky.md) | Uzavřený rok a změny pro další období | [Přenos ztráty](pribehy.md#3-ztráta-z-vedlejší-činnosti-ve-třech-letech) |
 
+### Nejdřív si prohlédněte šablonu
+
+`--list` vypíše dostupné roky pro každou situaci. U šablony `roky` vybíráte první rok dvojice.
+Když zadáte šablonu i rok bez cesty, dostanete pouze náhled Markdownu.
+
+<!-- overit -->
 ```bash
-mkdir -p ~/moje-dane/2026
-cp -n examples/sablony/osvc.md ~/moje-dane/2026/zivnost.md
-./cz-tax check ~/moje-dane/2026/zivnost.md
+./cz-tax init --list
+./cz-tax init --sablona osvc --rok 2026
 ```
 
-V nové kopii se nejprve ohlásí šest chybějících údajů. To je očekávaný výsledek.
-Po doplnění znovu spusťte `check` a pak `diff`. [Když kontrola neprojde](faq.md#řešení-problémů)
+### Uložte vlastní plán
+
+```bash
+./cz-tax init --sablona osvc --rok 2026 --out ~/moje-dane/2026/zivnost.md
+./cz-tax pending ~/moje-dane/2026/zivnost.md
+```
+
+V tomto plánu čeká na doplnění šest údajů. `pending` je ukáže u obou variant, protože
+skutečné výdaje dědí údaje z první varianty. Každé místo označené `?` stačí doplnit jednou.
+Upravte i výchozí předpoklady v próze. Neznámé údaje nechte označené, známou nulu zapište
+jako `0`. Než celou část vynecháte, zkontrolujte [výchozí chování](vstup.md#výchozí-hodnoty).
+
+Po doplnění a [sestavení modelu](rychly-start.md#instalace) ověřte, zda lze porovnat čistý tok.
+
+```bash
+./cz-tax check ~/moje-dane/2026/zivnost.md --ucel tok --strict
+./cz-tax diff ~/moje-dane/2026/zivnost.md --ucel tok
+```
+
+[Když kontrola neprojde](faq.md#řešení-problémů) · [Založení scénáře pro agenta](scenare.md#příkazy)
 
 ## Uspořádání podkladů
 
