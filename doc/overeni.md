@@ -132,6 +132,10 @@ Poslední dva příkazy mají vlastní značku `<!-- overit: cil -->` a `<!-- ov
 porovnala výsledek i s tabulkou a částkami v textu.
 Testy scénářů ověří [šablony](podklady.md) s otazníky i po doplnění syntetických částek.
 
+[Testy terminálu](../tools/test_terminal.py) spouštějí `cz-tax` na pseudoterminálu při různých šířkách
+a s přesměrovanými proudy. Ověřují také vypnutí barev, podrobné rozpisy, průběh a čisté výstupy pro agenty.
+Ukázky v README a rychlém startu se porovnávají s tabulkou při šířce 80 sloupců bez barev.
+
 ### Překlad scénářů
 
 Příkaz `python3 -BEs tools/test_scenarios.py` je součástí `just check`. U všech jedenácti

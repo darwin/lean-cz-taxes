@@ -14,6 +14,7 @@ from urllib.parse import unquote, urlsplit
 
 from model_cli import DPFO, ROOT
 from report import money
+from test_terminal import TerminalCase
 
 # Podporovane jsou radkove odkazy Markdownu, ATX nadpisy a pojmenovane kotvy.
 LINK = re.compile(r'\[[^\]]*\]\((<[^>]+>|(?:[^()\s]|\([^)]*\))+)(?:\s+"[^"]*")?\)')
@@ -97,7 +98,8 @@ def example_command(line):
                     r"(examples/scenare/[\w-]+|examples/zkousky/[0-9]{2}/plan|doc/(halere|vystup)"
                     r"|examples/denik/(vyhled|2025/skutecnost|2026/plan))\.md"
                     r'( --ready| --varianta "[\w -]+")?'
-                    r"( --ucel (dan|dan-celkem|odvody|tok|doplatek|duchodove|zdravotni))?( --strict)?( --json)?", line):
+                    r"( --ucel (dan|dan-celkem|odvody|tok|doplatek|duchodove|zdravotni))?( --strict)?( --json)?"
+                    r"( --(detail|no-color|no-progress|plain))?", line):
         return [ROOT / "cz-tax", *shlex.split(line)[1:]]
     if re.fullmatch(r"python3 -B tools/(sensitivity|goal_seek|income_profile)\.py "
                     r"examples/scenare/[\w-]+\.md(?: --[a-z-]+ [\w.]+)*", line):
@@ -105,7 +107,7 @@ def example_command(line):
     raise ValueError(f"Nepovolený příkaz v ukázce {line!r}")
 
 
-class DocumentationTests(unittest.TestCase):
+class DocumentationTests(TerminalCase):
     def execute(self, args, stdin=None):
         result = subprocess.run(args, cwd=ROOT, input=stdin, text=True, encoding="utf-8",
                                 capture_output=True, timeout=90)
@@ -208,19 +210,20 @@ class DocumentationTests(unittest.TestCase):
         scenario = ROOT / "examples/scenare/osvc.md"
         self.assertIn(readme.split("```dane\n", 1)[1].split("```", 1)[0], scenario.read_text(encoding="utf-8"))
         sample = readme.split("<!-- vysledek: osvc -->\n```text\n", 1)[1].split("```", 1)[0]
-        self.assertEqual(len(sample.splitlines()), 3)
-        output = self.execute([ROOT / "cz-tax", "diff", scenario])
-        self.assertTrue(output.startswith(sample), output)
-        self.assertIn("31 896 Kč", sample)
+        output, _ = self.tty("diff", scenario, "--no-color")
+        self.assertEqual(output.split("\n\n")[1] + "\n", sample)
+        self.assertIn("+31 896", sample)
 
     def test_quick_start(self):
         text = (ROOT / "doc/rychly-start.md").read_text(encoding="utf-8")
         extra = text.split("<!-- pridat: examples/scenare/osvc.md -->\n````markdown\n")[1].split("````")[0]
         expected = text.split("<!-- vysledek: zakazka -->\n```text\n")[1].split("```")[0]
         base = (ROOT / "examples/scenare/osvc.md").read_text(encoding="utf-8")
-        result = self.scenario(base + "\n" + extra, "diff")
-        self.assertEqual(len(expected.splitlines()), 4)
-        self.assertTrue(result.endswith(expected), result)
+        path = self.root / "plan.md"
+        path.write_text(base + "\n" + extra, encoding="utf-8")
+        result, _ = self.tty("diff", path, "--no-color")
+        self.assertEqual(result.split("\n\n")[1] + "\n", expected)
+        self.assertIn("+130 294", expected)
 
     def test_article_results(self):
         def annual(page):

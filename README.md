@@ -31,17 +31,21 @@ lake build
 
 ## Ukázka
 
-První část výstupu porovnává skutečné výdaje s výdajovým paušálem.
+V terminálu uvidíte rozdíly v Kč. Obě varianty porovnáváme s výdajovým paušálem.
 
 <!-- vysledek: osvc -->
 ```text
-Skutečné výdaje proti variantě Výdajový paušál
-  osvc.vydaje: "pausal" → "skutecne"
-  rozdíl odvodů -31 896 Kč, rozdíl čistého toku 31 896 Kč
+Varianta         Proti variantě   Δ odvody  Δ čistý tok
+───────────────────────────────────────────────────────
+Skutečné výdaje  Výdajový paušál   −31 896      +31 896
+První pásmo      Výdajový paušál   −86 092      +86 092
 ```
 
 Druhé srovnání předpokládá, že živnostník už od ledna splňuje podmínky prvního pásma paušálního režimu.
 [Všechny tři výsledky a jejich předpoklady](doc/pribehy.md)
+
+Volba `--detail` ukáže i změny vstupů. [Výstup v terminálu](doc/scenare.md#výstup-v-terminálu)
+se přizpůsobí šířce okna a respektuje `NO_COLOR`. Pro strojové zpracování použijte `--json`.
 
 ## Vlastní scénář
 

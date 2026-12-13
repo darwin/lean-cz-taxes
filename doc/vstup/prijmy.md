@@ -122,7 +122,7 @@ výdaji 600 000 Kč za rok 2025 zaplatí při pohledávkách 200 000 Kč a dluz�
 ### Spolupráce manželů
 
 Spolupracuje-li výhradně manžel, lze zadat původní činnost do `osvc` a připojit např.
-`"spoluprace":{"podilProcent":45,"mesicu":6,"manzel":{}}`. Výstup má sloupec pro každou osobu. Plán prodeje
+`"spoluprace":{"podilProcent":45,"mesicu":6,"manzel":{}}`. Výstup uvádí každou osobu zvlášť. Plán prodeje
 akcií, víceletý výpočet, platební kalendář, výběr paušálního režimu, hledání cíle a profil příjmu vyžadují
 jedinou osobu v každé zpracovávané variantě. Variantu se spoluprací odmítnou.
 

@@ -1,7 +1,8 @@
 # Jak číst výsledky
 
-Nejdřív si ujasněte, na kterou otázku hledáte odpověď. Každý sloupec roční tabulky patří
-jedné variantě nebo jedné osobě při spolupráci. Částky jsou v Kč.
+Nejdřív si ujasněte, na kterou otázku hledáte odpověď. V [terminálu](scenare.md#výstup-v-terminálu)
+má každá varianta nebo spolupracující osoba v přehledu `cz-tax run` vlastní řádek.
+Ve výpisu `--plain` a v tabulce `dpfo` má vlastní sloupec. Částky jsou v Kč.
 
 | Otázka | V dokladu hledejte | Jak výsledek číst |
 | --- | --- | --- |
@@ -32,6 +33,7 @@ varianta "Znám sražené zálohy" z "Jen mzda"
 <!-- overit -->
 ```bash
 ./cz-tax run doc/vystup.md --ucel dan --strict
+./cz-tax run doc/vystup.md --ucel doplatek
 ./cz-tax diff doc/vystup.md --ucel dan --strict
 ```
 
@@ -71,7 +73,7 @@ potřebujete stejný rozsah výpočtu. Výsledek přiřazuje odvody k roku, jeho
 
 1. `check` ověří zápis a přípustnost vstupů. Správnost částek ověřujete vy.
 2. `show` dohledá soubor a řádek každého zadaného pole před případnou korekcí.
-3. `diff` porovná změněná pole i výsledky s přímým základem. U samostatných variant použijte `run`.
+3. `diff --detail` porovná změněná pole i výsledky s přímým základem. U samostatných variant použijte `run`.
 4. `run --json` přidá doklad. U řady let začněte `years --json` a projděte i `prenosy`, `ztraty` a `poznamky`.
 5. Pro další návštěvu můžete [uložit snímek](podklady.md#snímek-výpočtu) včetně vstupu a verze modelu.
 

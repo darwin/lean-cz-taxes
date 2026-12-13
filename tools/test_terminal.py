@@ -45,7 +45,7 @@ def read_terminal(master):
         os.close(master)
 
 
-class TerminalTests(ScenarioCase):
+class TerminalCase(ScenarioCase):
     def tty(self, *args, columns=80, stderr=False, status=0, **env):
         environment = dict(os.environ, TERM="xterm-256color")
         for key in ("NO_COLOR", "COLUMNS", "FORCE_COLOR"):
@@ -70,6 +70,8 @@ class TerminalTests(ScenarioCase):
         for line in COLOR.sub("", output).splitlines():
             self.assertLessEqual(width(line), columns, line)
 
+
+class TerminalTests(TerminalCase):
     def test_styles_and_redirection(self):
         for args in [("check", OSVC), ("pending", PLAN), ("show", OSVC), ("--help",), ("run", "--help")]:
             styled, err = self.tty(*args)

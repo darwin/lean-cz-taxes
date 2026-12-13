@@ -5,7 +5,7 @@ bloky `dane`. Ostatní text zůstane pro vás a vašeho agenta. Výstupem překl
 [vstupní JSON](vstup.md), který dál zpracuje stejný model v Leanu.
 
 [Rychlý start](rychly-start.md) · [Šablony pro vlastní údaje](podklady.md) ·
-[Příkazy](#příkazy) · [Řešení problémů](faq.md#řešení-problémů)
+[Příkazy](#příkazy) · [Výstup v terminálu](#výstup-v-terminálu) · [Řešení problémů](faq.md#řešení-problémů)
 
 ## Práce s agentem
 
@@ -36,8 +36,8 @@ Příkazy níže spouštějte z kořene projektu. Používají Python 3.9 nebo n
 ```
 
 V [příkladu s podnikáním](../examples/scenare/osvc.md) přechod na skutečné výdaje mění jediné pole.
-Peníze zaplacené za provoz zůstávají v obou variantách stejné. V části `diff` proto uvidíte změnu
-`osvc.vydaje`, pokles odvodů o 31 896 Kč a stejný nárůst čistého toku.
+Peníze zaplacené za provoz zůstávají v obou variantách stejné. V tabulce `diff` proto uvidíte pokles odvodů
+o 31 896 Kč a stejný nárůst čistého toku. S `--detail` dohledáte i změnu pole `osvc.vydaje`.
 
 Pro vlastní scénář si **mimo repozitář** uložte třeba soubor `2026.md`. Včetně nadpisu a poznámky může vypadat takto.
 
@@ -261,10 +261,10 @@ skupiny ho může zcela vynechat. V úspěšném paušálním režimu už obě p
 - `check` přijme částečný výpočet a upozorní na omezení. S `--strict` skončí kódem `1`, když některý
   výsledek pro daný účel chybí nebo je nesrovnatelný. Předpoklady odhadu a neověřené korekce vypíše
   i při úspěchu. Otazník `?` ve vybraných variantách vždy zastaví výpočet.
-- `diff` uvede změny polí. U nesrovnatelné dvojice nechá `rozdily` prázdné. `report` vyčlení dotčené
+- `diff --detail` uvede změny polí. U nesrovnatelné dvojice nechá `diff --json` pole `rozdily` prázdné. `report` vyčlení dotčené
   varianty mimo pořadí. Při otázce na daň, doplatek nebo jedno pojistné se porovnává jen zvolená veličina.
-- `run` a `years` ponechají i dílčí částky a součty modelu. Bez `--strict`
-  je před interpretací zkontrolujte. U `show` a `compile` můžete přísnou kontrolou podmínit výstup,
+- `run` a `years` v terminálovém souhrnu označí neúplné odvody a tok pomlčkou. Podrobný
+  rozpis i JSON obsahují také dílčí součty modelu. Bez `--strict` je před interpretací zkontrolujte. U `show` a `compile` můžete přísnou kontrolou podmínit výstup,
   formát překladu se nemění.
 - V JSON pro `check`, `run` a `years` čtěte `kontrola.ucel`, `uplne`, `srovnatelne`, `polozky` a `upozorneni`.
   Úspěšné `ok` říká, že scénář lze zpracovat. Každé upozornění má stálé `id`, `druh`, `rok`, `nazev`,
@@ -285,7 +285,7 @@ nápověda s příkladem, třeba `./cz-tax run --help`. Stejně funguje krátká
 | `check` | Ověření zápisu i vstupu v modelu. Neověřuje pravdivost zadaných předpokladů. |
 | `compile` | Původní JSON včetně `zaklad` nebo `zmeny`. Překlad projde stejnou kontrolou jako `check`. |
 | `show` | Rozbalené vstupy se souborem, řádkem a sloupcem přiřazení. U řady let také původ přenesených částek. |
-| `diff` | Změněná pole a rozdíly podle vybraného účelu v odvozených ročních variantách. |
+| `diff` | Rozdíly proti přímému základu podle vybraného účelu. S `--detail` i změněná pole. |
 | `run` | Roční tabulka. S `--json` celý [doklad s pravidly a korekcemi](vystup.md#doklad-v-json). |
 | `report` | [Zpráva o variantách](nastroje.md#zpráva-o-variantách) v Markdownu, s `--html` v HTML. |
 | `years` | Výpočet řady let s přenosy a poznámkami k chybějícím podkladům. |
@@ -304,6 +304,38 @@ U seznamů a objektů odkazuje původ na začátek přiřazení.
 Příkazy pracují i mimo adresář projektu, když uvedete cestu k `cz-tax`. Překlad a výpočet používají
 standardní vstup modelu bez ukládání pomocného souboru. Vlastní dokumenty, přesměrované výstupy a zprávy
 se skutečnými částkami držte mimo veřejný repozitář.
+
+## Výstup v terminálu
+
+Tabulka se přizpůsobí šířce okna. Při zúžení zůstane v přehledu výsledek pro [vybraný účel](#stačí-údaje-pro-moji-otázku).
+Pokud se nevejde ani krátká tabulka, nástroj vypíše každou položku na samostatné řádky.
+Modrá zvýrazní vybranou částku, zelená úspěch, žlutá odhady a omezení, červená chyby.
+Význam zůstává čitelný i bez barev. Znaménko rozdílu udává směr změny.
+
+<!-- overit -->
+```bash
+./cz-tax run examples/scenare/osvc.md --detail
+./cz-tax diff examples/denik/2026/plan.md --ready --ucel odvody --no-color
+./cz-tax years examples/denik/vyhled.md --no-progress
+./cz-tax check examples/scenare/osvc.md --plain
+```
+
+| Volba | Chování |
+| --- | --- |
+| `--detail` | U `run` přidá řádky výpočtu, u `diff` změny polí, u `years` rozpis let a přenosů a u `compare` jednotlivé změny snímku. |
+| `--no-color` | Ponechá tabulky bez barev a zvýraznění. Stejně funguje neprázdná proměnná prostředí `NO_COLOR`. |
+| `--no-progress` | Vypne ukazatel průběhu i animaci. |
+| `--plain` | Použije původní textový výpis bez přizpůsobení šířce, barev a průběhu. Stejně se chová terminál s `TERM=dumb`. |
+
+Volby `--plain`, `--no-color` a `--no-progress` lze uvést před příkazem i za ním.
+Na interaktivním chybovém výstupu se po 0,4 sekundy objeví aktuální krok. U let, dokladů
+a hledání hranic uvidíte počet hotových položek. Po skončení nebo přerušení se řádek smaže.
+Přerušení výpočtu klávesami Ctrl+C vrací kód `130`.
+
+Při přesměrování do souboru nebo do jiného příkazu dostanete na standardním výstupu původní formát.
+Nástroj posuzuje oba výstupy zvlášť. Například při ukládání `report` do souboru můžete dál sledovat
+průběh v terminálu. Zpráva zůstane čistým Markdownem nebo HTML.
+`--json`, `compile` a `snapshot` bez `--out` vypnou průběh i barvy a zachovají strojový výstup.
 
 ## Další výpočty
 

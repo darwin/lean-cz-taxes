@@ -18,7 +18,8 @@ lake build
 ./cz-tax check examples/scenare/osvc.md
 ```
 
-Po prvním sestavení uvidíte `V pořádku. Rok 2026, počet variant 3.`
+Po prvním sestavení má kontrola potvrdit rok 2026 a tři varianty.
+[Zobrazení v terminálu](scenare.md#výstup-v-terminálu) můžete upravit volbami `--no-color` nebo `--plain`.
 Při dalších úpravách scénáře stačí spouštět `cz-tax`. Po změně zdrojů Leanu zopakujte `lake build`.
 Vývojáři navíc potřebují Bash a [just](https://just.systems/man/en/packages.html) pro úplnou
 [kontrolu projektu](overeni.md) příkazem `just check`.
@@ -71,19 +72,21 @@ Zadáváte **nové roční součty**. Pole `osvc.zivnost` určuje příjmy pro v
 ./cz-tax diff ~/moje-dane/2026/plan.md
 ```
 
-Kontrola teď ohlásí čtyři varianty. Na konci srovnání najdete tento výsledek.
+Kontrola teď ohlásí čtyři varianty. V posledním řádku tabulky jsou změny v Kč
+proti variantě „Skutečné výdaje“. Na úzkém terminálu zůstane vidět rozdíl čistého toku.
 
 <!-- vysledek: zakazka -->
 ```text
-Další zakázka proti variantě Skutečné výdaje
-  osvc.zivnost: 1 500 000 → 1 700 000
-  tok.prijato: 1 500 000 → 1 700 000
-  rozdíl odvodů 69 706 Kč, rozdíl čistého toku 130 294 Kč
+Varianta         Proti variantě   Δ odvody  Δ čistý tok
+───────────────────────────────────────────────────────
+Skutečné výdaje  Výdajový paušál   −31 896      +31 896
+První pásmo      Výdajový paušál   −86 092      +86 092
+Další zakázka    Skutečné výdaje   +69 706     +130 294
 ```
 
 Z dalších 200 000 Kč tedy po zvýšení odvodů o 69 706 Kč zbude **130 294 Kč navíc**.
 Pokud se částka liší, ověřte přes `./cz-tax show ~/moje-dane/2026/plan.md`, odkud se převzaly
-příjmy a výdaje. Příkaz `run` zobrazí i mezivýsledky.
+příjmy a výdaje. Volba `--detail` zobrazí u `diff` změny jednotlivých polí a u `run` mezivýsledky.
 
 [Jak číst výsledky](vystup.md) · [Jak psát vlastní scénáře](scenare.md) ·
 [Příběh jedné korekce](halere.md) · [Další návody](README.md)

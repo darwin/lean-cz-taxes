@@ -48,7 +48,8 @@ vysvětluje, co navíc dokládají citace, věty a porovnání s formuláři.
 
 ## Řešení problémů
 
-Spusťte `./cz-tax check CESTA.md`. První tři části zprávy udávají soubor, řádek a sloupec.
+Spusťte `./cz-tax check CESTA.md`. V terminálu hledejte u chyby položku `Místo` se souborem,
+řádkem a sloupcem. V [původním výpisu](scenare.md#výstup-v-terminálu) jsou na začátku zprávy.
 Při použití `--json` čtěte pole `chyby` na standardním chybovém výstupu.
 
 | Co vidíte | Co zkontrolovat |

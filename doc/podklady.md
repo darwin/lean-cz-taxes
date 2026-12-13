@@ -130,7 +130,8 @@ samostatné otisky SHA-256 sestaveného `dpfo`, zdrojů a manifestu. V `predpisy
 souborů JSONL pro znění citovaná v dokladech. Otisk celého snímku pomůže odhalit poškození souboru.
 Kdokoli s přístupem k zápisu ho může přepočítat, původ autora tedy nezaručuje.
 
-Volba `compare --json` vrací rozdíly strojově. Kód `0` znamená dokončené porovnání i při rozdílech.
+V [terminálu](scenare.md#výstup-v-terminálu) ukáže `compare` počty změn podle oblasti a rozdíly částek.
+Volba `--detail` doplní jednotlivá pole a řádky. Volba `compare --json` vrací rozdíly strojově. Kód `0` znamená dokončené porovnání i při rozdílech.
 Při poškozeném snímku nebo neplatném vstupu skončí příkaz s chybou.
 
 ## Jak navázat s agentem

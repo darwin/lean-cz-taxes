@@ -44,6 +44,9 @@ Výpočty prováděj lokálně, bez podání formulářů.
 5. [Vyber výpočet](references/vypocty.md) podle otázky. U ročních variant použij
    `./cz-tax run CESTA.md --json`, pro rozdíly `./cz-tax diff CESTA.md --json`.
    U navazujících let použij `./cz-tax years CESTA.md --json`. Cesty s mezerami uzavři do uvozovek.
+   Částky a omezení čti z JSON. V terminálu se tabulka přizpůsobuje šířce a zvolenému účelu.
+   Pro uživatele, který chce vidět změněná pole, uveď `./cz-tax diff CESTA.md --detail`.
+   Další volby najdeš v části „Výstup v terminálu“ v `doc/scenare.md`.
    Hotové roční scénáře propoj v řadě pomocí `prevezmi "2026/plan.md" variantu "Skutečnost"`.
    Pro uzavřený rok můžeš použít soukromý roční snímek, pokud chce uživatel zachovat tehdejší vstupy.
    Ověř v `roky[].prevzato` vybraný soubor a variantu. Výpočet vždy používá dnešní model a přenosy řady.

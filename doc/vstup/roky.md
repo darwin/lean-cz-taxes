@@ -88,7 +88,7 @@ Tabulka začíná řádkem `ODHAD` s použitým předpokladem. Výstup `--data` 
 vyhlášených hodnot, které předpoklad nahradil, a vyjmenuje je v `odhad.nahrazeneDeklarace`.
 
 Odhad s nulovým růstem má stejné parametry jako poslední vyhlášený rok. Víceletý výpočet přijme `odhad` u
-kteréhokoli roku a sloupec označí.
+kteréhokoli roku a označí ho jako odhad. V terminálu `cz-tax years` označí i součet s odhadem.
 
 ### Zpětná zkouška odhadu
 
