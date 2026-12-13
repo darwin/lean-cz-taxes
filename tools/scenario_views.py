@@ -4,6 +4,7 @@ import review
 import years
 from model_cli import form_notes
 from presentation import HEADERS, calculation, correction_value, display, purpose_label, settlement, signed
+from scenario_reader import pointer
 from scenarios import leaves
 
 
@@ -43,7 +44,10 @@ def diagnostic(term, error, control=None):
         missing = issue["druh"] == "chybi" and error.owners
         message = f"Chybí hodnota {field}" if missing else issue["zprava"]
         lines = [term.pair("Chyba", message, "error")]
-        if field and not missing:
+        mark = pointer(issue)
+        if mark and len(mark[0]) <= term.columns:
+            lines.extend([term.line(mark[0], "bold"), term.line(mark[1], "error")])
+        elif field and not missing:
             lines.append(term.pair("Pole", field, "dim"))
         if error.owners:
             lines.append(term.pair("Oddíl", ", ".join(error.owners[i]), "dim"))

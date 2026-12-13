@@ -1,4 +1,5 @@
 import Lean.Data.Json
+import Lean.Data.EditDistance
 import Std.Time.Format
 import CzLaw
 import CzFixes
@@ -14,10 +15,24 @@ structure InputObj where
   path : String
   fields : Std.TreeMap.Raw String Json compare
 
+/-- Navrh vybirame jen mezi klici konkretniho objektu. Pri shode vzdalenosti nehadame. -/
+private def keyHint (key : String) (keys : List String) : String := Id.run do
+  let cutoff := if key.length < 5 then 1 else 2
+  let mut best := cutoff + 1
+  let mut found : Option String := none
+  for candidate in keys do
+    let some distance := EditDistance.levenshtein key candidate cutoff | continue
+    if distance < best then
+      best := distance
+      found := some candidate
+    else if distance == best then
+      found := none
+  return (found.map fun k => s!". Možná jste mysleli `{k}`.").getD ""
+
 def inputObj (path : String) (value : Json) (keys : List String) : Except String InputObj := do
   let .ok fields := value.getObj? | throw s!"{path} musí být objekt"
   for (key, _) in fields.toList do
-    unless keys.contains key do throw s!"{path}.{key}: neznámý klíč"
+    unless keys.contains key do throw s!"{path}.{key}: neznámý klíč{keyHint key keys}"
   return ⟨path, fields⟩
 
 def InputObj.field (o : InputObj) (key : String) (fallback : Json) : Json :=

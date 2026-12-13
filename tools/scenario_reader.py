@@ -3,10 +3,30 @@
 from dataclasses import dataclass, replace
 from datetime import date
 from decimal import Decimal
+from difflib import get_close_matches
 import hashlib
 import json
 from pathlib import Path
 import re
+
+
+def pointer(issue):
+    """Ukazeme jen cestu k poli, bez cisel a poznamek z radku se soukromymi udaji."""
+    if issue["druh"] not in ("model", "zapis"):
+        return None
+    field = re.sub(r"^(?:\$\.(?:varianty\[\d+\]\.)?|roky\[\d+\]\.)", "", issue.get("pole", ""))
+    if not field or len(field) > 160 or not re.fullmatch(r"[a-zA-Z0-9_.\[\]]+", field):
+        return None
+    start = field.rfind(".") + 1
+    return field, " " * start + "^" * (len(field) - start)
+
+
+def statement_error(site, line, message, commands):
+    word = line.split()[0]
+    matches = get_close_matches(word, commands, n=1, cutoff=0.75)
+    if matches and matches[0] != word:
+        return site.error(f"Neznámý příkaz. Možná jste mysleli `{matches[0]}`.", word)
+    return site.error(message)
 
 
 class ScenarioError(ValueError):
@@ -16,7 +36,8 @@ class ScenarioError(ValueError):
         self.ready = ready
         super().__init__("\n".join(
             f"{e['soubor']}:{e['radek']}:{e['sloupec']}: "
-            + (e["pole"] + ": " if e.get("pole") else "") + e["zprava"] for e in issues))
+            + (e["pole"] + ": " if e.get("pole") else "") + e["zprava"]
+            + ("\n" + "\n".join(mark) if (mark := pointer(e)) else "") for e in issues))
 
 
 @dataclass(frozen=True)

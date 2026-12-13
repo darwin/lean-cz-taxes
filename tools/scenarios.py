@@ -7,7 +7,7 @@ import re
 
 from model_cli import run_model
 from scenario_reader import (ASSIGN, FIELD, QUOTED, ScenarioError, Source, assigned_value, literal,
-                             read_files, read_local, reference)
+                             read_files, read_local, reference, statement_error)
 from years import YEARLY
 
 
@@ -266,7 +266,8 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
     if series and (names or ready):
         raise start.error("Výběr variant vyžaduje roční scénář. Řada let musí zůstat souvislá.")
     if included or (not series and not re.fullmatch(r"rok\s+[0-9]{4}", header)):
-        raise start.error("Začněte řádkem rok 2026 nebo slovem roky pro navazující období.")
+        raise statement_error(start, header, "Začněte řádkem rok 2026 nebo slovem roky pro navazující období.",
+                              ("rok", "roky"))
     data = {"roky": []} if series else {"rok": int(header.split()[1]), "varianty": []}
     document = Document(start, series, data)
     by_name = {}
@@ -317,7 +318,8 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
         remove = REMOVE.fullmatch(line)
         assignment = ASSIGN.fullmatch(line)
         if not (remove or assignment):
-            raise site.error("Očekávám variantu, rok, pouzij, prevezmi, odeber nebo pole = hodnota.")
+            raise statement_error(site, line, "Očekávám variantu, rok, pouzij, prevezmi, odeber nebo pole = hodnota.",
+                                  ("varianta", "rok", "pouzij", "prevezmi", "odeber"))
         key = (remove or assignment)[1]
         top = key.split(".")[0]
         if section and section.imported and top not in {"mesicPrehledu", "lhutaPriznani"}:

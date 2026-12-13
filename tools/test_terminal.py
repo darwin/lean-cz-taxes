@@ -106,6 +106,23 @@ class TerminalTests(TerminalCase):
         syntax, _ = self.tty("preklep", stderr=True, status=2)
         self.assertIn("--help", syntax)
 
+    def test_unknown_field(self):
+        path = self.write('rok 2026\nvarianta "A"\npouzij "udaje.md"')
+        self.write("    osvc.zivnsot = 987654", "udaje.md")
+        error, _ = self.tty("check", path, stderr=True, columns=48, status=1)
+        self.fits(error, 48)
+        self.assertIn("osvc.zivnsot\n     ^^^^^^^", COLOR.sub("", error))
+        self.assertIn("udaje.md:4:5", error)
+        self.assertIn("`zivnost`", error)
+        self.assertNotIn("987654", error)
+        issue, = json.loads(self.cli("check", path, "--json", error=True))["chyby"]
+        self.assertEqual(issue["pole"], "$.varianty[0].osvc.zivnsot")
+        self.assertIn("`zivnost`", issue["zprava"])
+        self.assertNotIn("^", issue["zprava"])
+        self.write("osvc.xyz = 1", "udaje.md")
+        self.assertNotIn("Možná", self.cli("check", path, error=True))
+        self.assertIn("`varianta`", self.cli("check", self.write('rok 2026\nvarinata "A"'), error=True))
+
     def test_safe_and_narrow(self):
         path = self.write('rok 2026\nvarianta "Široká 界\\u001b[0m"\nodpocty.dary = ? zdroj "Spolek"\n'
                           'varianta "Stejná" z "Široká 界\\u001b[0m"')
