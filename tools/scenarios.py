@@ -117,6 +117,8 @@ class Document:
             wanted.update([s.base for s in self.sections if s.name in wanted and s.base])
         kept = []
         missing = {}
+        owners = {}
+        complete = False
         for part, entry in zip(self.sections, self.pending()):
             if wanted and part.name not in wanted:
                 continue
@@ -124,13 +126,17 @@ class Document:
                 self.skipped.append(entry)
                 continue
             kept.append(part)
+            if not entry["chybi"]:
+                complete = True
             for problem in entry["chybi"]:
                 key = (problem["soubor"], problem["radek"], problem["sloupec"], problem["pole"])
                 missing[key] = dict(problem, druh="chybi", zprava="Doplňte chybějící údaj.")
+                owners.setdefault(key, []).append(("Rok " if self.series else "") + part.name)
         if not kept:
             raise self.site.error("Žádná varianta není bez otazníků. Seznam údajů zobrazí příkaz pending.")
         if missing and not pending:
-            raise ScenarioError(*missing.values())
+            raise ScenarioError(*missing.values(), owners=list(owners.values()),
+                                ready=complete and not self.series and not names)
         if self.series or len(kept) == len(self.sections):
             return
         selected = {s.name for s in kept}

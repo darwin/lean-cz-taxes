@@ -2,6 +2,7 @@
 
 import argparse
 from decimal import Decimal, InvalidOperation
+import re
 import sys
 
 
@@ -57,5 +58,48 @@ class CliParser(argparse.ArgumentParser):
                 message = f"{name} vyžaduje dvě hodnoty"
             elif reason.startswith("invalid int value: "):
                 message = f"{name} vyžaduje celé číslo"
+        self.usage_error(message)
+
+    def usage_error(self, message):
         self.print_usage(sys.stderr)
         self.exit(2, f"{self.prog}: chyba: {message}\n")
+
+
+class ScenarioParser(CliParser):
+    """Volby terminalu plati pred prikazem i za nim. Podprikaz nesmi prepsat volbu rodice."""
+
+    def __init__(self, **options):
+        super().__init__(**options)
+        self.color = False  # Vlastni pravidla barev i v Pythonu s barevnym argparse.
+        group = self.add_argument_group("Terminál")
+        for flag, text in [
+                ("--plain", "původní text bez úprav pro terminál"),
+                ("--no-color", "bez barev a zvýraznění, stejně jako neprázdné NO_COLOR")]:
+            group.add_argument(flag, action="store_true", default=argparse.SUPPRESS, help=text)
+
+    def output(self, stream):
+        # Napovedu a syntakticke chyby tiskne argparse jeste pred dokoncenim rozboru.
+        from terminal import terminal
+        args = sys.argv[1:]
+        return terminal(stream, plain="--plain" in args or "--json" in args, no_color="--no-color" in args)
+
+    def print_help(self, file=None):
+        file = file or sys.stdout
+        term = self.output(file)
+        if not term:
+            return super().print_help(file)
+        for line in self.format_help().splitlines():
+            if line.endswith(":") or line.startswith("Použití:"):
+                print(term.line(line, "bold"), file=file)
+            elif "./cz-tax" in line:
+                print(term.line(line, "ok"), file=file)
+            else:
+                print(re.sub(r"(?<!\w)--?[a-z][-a-z]*|^    [a-z]+\b",
+                             lambda m: term.paint(m[0], "accent"), term.line(line)), file=file)
+
+    def usage_error(self, message):
+        term = self.output(sys.stderr)
+        if not term:
+            return super().usage_error(message)
+        print(term.pair("Chyba", message, "error"), file=sys.stderr)
+        self.exit(2, term.line(f"Nápověda pro příkaz {self.prog} je dostupná přes --help.", "dim") + "\n")

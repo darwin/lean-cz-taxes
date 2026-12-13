@@ -6,53 +6,37 @@ import sys
 
 import report
 import review
+import scenario_views as views
 import years
-from cli_help import CliParser
+from cli_help import ScenarioParser
 from model_cli import DPFO, model_output, money_json, run_model
 from scenarios import ScenarioError, Source, compile_document, leaves
+from terminal import terminal
 
 
 def positions(sources):
     return {key: site.position() for key, site in sources.items()}
 
 
-def display(value):
-    """Cisla zobrazi stejne jako v zapisu scenare, vcetne presnych haleru."""
-    if value is None:
-        return "—"
-    if type(value) in (int, Decimal):
-        return format(value, ",f" if isinstance(value, Decimal) else ",d").replace(",", " ").replace(".", ",")
-    return money_json(value)
-
-
-def location(site, status=True):
-    details = [f"{site['soubor']}:{site['radek']}:{site['sloupec']}"]
-    if status and site.get("stav") == "odhad":
-        details.append("odhad")
-    if site.get("zdroj"):
-        details.append(site["zdroj"])
-    if site.get("potvrzeno"):
-        details.append("potvrzeno " + site["potvrzeno"])
-    return ", ".join(details)
-
-
-def pending(document, as_json):
+def pending(document, as_json, term):
     entries = list(document.pending())
     if as_json:
         return money_json({"oddily": entries})
+    if term:
+        return views.pending(term, entries)
     lines = []
     for entry in entries:
         title = entry.get("nazev") or entry.get("prevzato", {}).get("varianta")
         lines.append(str(entry["rok"]) + (" / " + title if title else ""))
         for key, label in (("chybi", "Chybí"), ("odhady", "Odhad")):
             for site in entry[key]:
-                lines.append(f"  {label} – {site['pole']} ({location(site, status=False)})")
+                lines.append(f"  {label} – {site['pole']} ({views.location(site, status=False)})")
         if not entry["chybi"] and not entry["odhady"]:
             lines.append("  Bez označených odhadů a otazníků.")
     return "\n".join(lines)
 
 
-def show(document, computed, as_json):
+def show(document, computed, as_json, term):
     """Hodnoty bere primo z rozbaleneho vstupu. Prenosy mezi roky maji vlastni doklad."""
     groups = []
     root = document.options.sources({})
@@ -75,11 +59,14 @@ def show(document, computed, as_json):
     if as_json:
         return money_json(data)
 
+    if term:
+        return views.show(term, data, groups, document)
+
     def fields(values, sources):
         for key, value in leaves(values):
             origin = sources.get(key)
-            suffix = f"  ({location(origin)})" if origin else ""
-            shown = str(value) if key in ("rok", "odhad.pravidlaRoku") else display(value)
+            suffix = f"  ({views.location(origin)})" if origin else ""
+            shown = str(value) if key in ("rok", "odhad.pravidlaRoku") else views.display(value)
             yield f"  {key} = {shown}{suffix}"
 
     lines = list(fields({k: data[k] for k in ("rok", "korekce", "odhad") if k in data}, data["puvod"]))
@@ -146,7 +133,7 @@ def diff(document, computed, control, as_json):
     for c in comparisons:
         lines.append(f"{c['nazev']} proti variantě {c['zaklad']}")
         for change in c["zmeny"]:
-            lines.append(f"  {change['pole']}: {display(change['pred'])} → {display(change['po'])}")
+            lines.append(f"  {change['pole']}: {views.display(change['pred'])} → {views.display(change['po'])}")
         if not c["srovnatelne"]:
             lines.append("  Odvody ani čistý tok nelze porovnat." if purpose in ("odvody", "tok")
                          else f"  Nelze porovnat ({label}).")
@@ -174,7 +161,7 @@ def incomplete_error(control, document, file):
     return ScenarioError(*issues)
 
 
-def execute(args, document):
+def execute(args, document, term):
     data = document.data
     if document.series and args.command in ("run", "diff", "report"):
         raise document.site.error("Pro tuto řadu let použijte příkaz years.")
@@ -198,7 +185,7 @@ def execute(args, document):
     if args.command == "compile":
         return money_json(data)
     if args.command == "show":
-        return show(document, result, args.json)
+        return show(document, result, args.json, term)
     if args.command == "run":
         if args.json:
             return money_json(dict(run_model(data, "--json", parse_float=Decimal), kontrola=control))
@@ -215,6 +202,8 @@ def execute(args, document):
         "rok": data["rok"], "varianty": [s.name for s in document.sections]}
     if args.json:
         return money_json({"ok": True, **info, "kontrola": control})
+    if term:
+        return views.check(term, info, control)
     prefix = "V pořádku. " if control["srovnatelne"] else "Vstup lze spočítat jen v omezeném rozsahu. "
     summary = "Roky " + ", ".join(map(str, info["roky"])) if document.series else (
         f"Rok {info['rok']}, počet variant {len(info['varianty'])}.")
@@ -230,9 +219,9 @@ def selection(parser, allow_ready=True):
 
 
 def main():
-    parser = CliParser(description="Výpočet českých daní ze scénáře v Markdownu. Vstupní soubory zůstanou beze změny.",
-                       epilog="Začněte příkazem ./cz-tax diff examples/scenare/osvc.md. "
-                              "Návod najdete v doc/rychly-start.md.")
+    parser = ScenarioParser(description="Výpočet českých daní ze scénáře v Markdownu. Vstupní soubory zůstanou beze změny.",
+                            epilog="Začněte příkazem ./cz-tax diff examples/scenare/osvc.md. "
+                                   "Návod najdete v doc/rychly-start.md.")
     commands = parser.add_subparsers(dest="command", title="Příkazy", metavar="PŘÍKAZ", required=True)
     for name, description in [
             ("pending", "Vypsat otazníky a odhady po započtení děděných údajů"),
@@ -270,6 +259,12 @@ def main():
     compare.add_argument("other", type=Path, nargs="?", metavar="NOVÝ.json", help="další snímek místo přepočtu")
     compare.add_argument("--json", action="store_true", help="strojový výstup a chyby")
     args = parser.parse_args()
+    machine = getattr(args, "json", False) or args.command == "compile" or (
+        args.command == "snapshot" and not args.out)
+    plain = machine or getattr(args, "plain", False)
+    no_color = getattr(args, "no_color", False)
+    term = terminal(sys.stdout, plain=plain, no_color=no_color)
+    errors = terminal(sys.stderr, plain=plain, no_color=no_color)
     doc = None
     try:
         if args.command == "compare":
@@ -283,7 +278,7 @@ def main():
             listing = args.command == "pending"
             doc = compile_document(args.file, args.root, names=getattr(args, "varianta", []),
                                    ready=getattr(args, "ready", False), pending=listing, parents=args.command == "diff")
-            print(pending(doc, args.json) if listing else execute(args, doc))
+            print(pending(doc, args.json, term) if listing else execute(args, doc, term))
     except (ValueError, OSError, ArithmeticError, RecursionError, RuntimeError) as error:
         control = error.control if isinstance(error, review.Incomplete) else None
         if control is not None:
@@ -296,5 +291,5 @@ def main():
                 failure["kontrola"] = control
             print(money_json(failure), file=sys.stderr)
         else:
-            print(error, file=sys.stderr)
+            print(views.diagnostic(errors, error) if errors else error, file=sys.stderr)
         sys.exit(1)

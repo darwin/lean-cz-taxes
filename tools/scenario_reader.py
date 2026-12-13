@@ -10,8 +10,10 @@ import re
 
 
 class ScenarioError(ValueError):
-    def __init__(self, *issues):
+    def __init__(self, *issues, owners=(), ready=False):
         self.issues = issues
+        self.owners = owners
+        self.ready = ready
         super().__init__("\n".join(
             f"{e['soubor']}:{e['radek']}:{e['sloupec']}: "
             + (e["pole"] + ": " if e.get("pole") else "") + e["zprava"] for e in issues))

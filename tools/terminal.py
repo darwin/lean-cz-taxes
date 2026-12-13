@@ -1,0 +1,120 @@
+"""Vystup pro interaktivni terminal. Sirku merime pred pridanim barev."""
+
+import os
+import unicodedata
+
+
+def safe(text):
+    """Jmena, soubory a zdroje ze scenare nesmeji ridit terminal."""
+    return "".join(c if c.isprintable() or c in "\u00a0\u202f" else ascii(c)[1:-1] for c in str(text))
+
+
+def width(text):
+    return sum(0 if unicodedata.combining(c) else 2 if unicodedata.east_asian_width(c) in "WF" else 1
+               for c in text)
+
+
+def wrap(text, columns):
+    """Zalomime i dlouhe cesty, kombinacni znamenka nechame u predchoziho pismene."""
+    if width(text) <= columns:
+        return [text]
+    lines = []
+    start = space = used = 0
+    for i, c in enumerate(text):
+        if c == " ":
+            space = i
+        size = width(c)
+        if used + size > columns and start < i:
+            if space > start:
+                lines.append(text[start:space])
+                start = space + 1
+                used = width(text[start:i])
+                if space == i:
+                    continue
+            else:
+                lines.append(text[start:i])
+                start = i
+                used = 0
+        used += size
+    if start < len(text):
+        lines.append(text[start:])
+    return lines
+
+
+def columns(stream):
+    try:
+        n = int(os.environ.get("COLUMNS", "0"))
+        if n > 0:
+            return n
+    except ValueError:
+        pass
+    try:
+        return os.get_terminal_size(stream.fileno()).columns or 80
+    except (AttributeError, OSError, ValueError):
+        return 80
+
+
+def terminal(stream, *, plain=False, no_color=False):
+    if plain or not stream.isatty() or os.environ.get("TERM") == "dumb":
+        return None
+    return Terminal(columns(stream), not (no_color or os.environ.get("NO_COLOR")))
+
+
+class Terminal:
+    STYLES = {"accent": "1;34", "ok": "1;32", "warn": "1;33", "error": "1;31", "dim": "2", "bold": "1"}
+
+    def __init__(self, columns, color):
+        self.columns = columns
+        self.color = color
+
+    def paint(self, text, style):
+        if self.color and style and text:
+            return f"\033[{self.STYLES[style]}m{text}\033[0m"
+        return text
+
+    def line(self, text, style=""):
+        return "\n".join(self.paint(part, style) for part in wrap(safe(text), self.columns))
+
+    def pair(self, label, value, style="bold", value_style=""):
+        label = safe(label)
+        prefix = width(label) + 2
+        if self.columns - prefix < 16:
+            return self.line(label, style) + "\n" + self.line(value, value_style)
+        lines = wrap(safe(value), self.columns - prefix)
+        start = self.paint(label, style) + "  "
+        return start + ("\n" + " " * prefix).join(self.paint(part, value_style) for part in lines)
+
+    def table(self, headers, rows, *, right=(), focus=None, compact=(), total=False, styles=None):
+        """Sloupce podle obsahu, uzsi vyber nebo svisle zaznamy bez zkraceni hodnot."""
+        if not rows:
+            return ""
+        rows = [[safe(cell) for cell in row] for row in rows]
+        sizes = [max(width(header), *(width(row[i]) for row in rows)) for i, header in enumerate(headers)]
+        styles = styles or {}
+
+        def style(r, i):
+            default = "accent" if i == focus else "bold" if r == -1 or (total and r == len(rows) - 1) else ""
+            return styles.get((r, i), default)
+
+        def length(indices):
+            return sum(sizes[i] for i in indices) + 2 * (len(indices) - 1)
+
+        indices = range(len(headers))
+        if length(indices) > self.columns and compact:
+            indices = compact
+        if length(indices) > self.columns:
+            return "\n\n".join("\n".join(self.pair(headers[i], row[i], "dim", style(r, i))
+                                         for i in indices) for r, row in enumerate(rows))
+
+        def cell(r, i, value):
+            space = " " * (sizes[i] - width(value))
+            text = self.paint(value, style(r, i))
+            return space + text if i in right else text + space
+
+        bar = self.paint("─" * length(indices), "dim")
+        lines = []
+        for r, row in enumerate([headers, *rows], -1):
+            if r == 0 or (total and r == len(rows) - 1):
+                lines.append(bar)
+            lines.append("  ".join(cell(r, i, row[i]) for i in indices).rstrip())
+        return "\n".join(lines)

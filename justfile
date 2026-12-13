@@ -19,6 +19,7 @@ check: check-docs
     python3 -BEs tools/findings.py
     python3 -I tools/test_cli.py
     python3 -BEs tools/test_scenarios.py
+    python3 -BEs tools/test_terminal.py
     python3 -BEs tools/test_planning.py
     python3 -BEs tools/test_visits.py
     python3 -BEs tools/test_external_cases.py
