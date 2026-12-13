@@ -25,8 +25,10 @@ MARKER = re.compile(r"<!-- overit(?:: (\w+))? -->")
 
 def documents():
     yield from sorted(ROOT.glob("*.md"))
-    for folder in ("CzLaw", "CzFixes", "CzTax", "doc", "backlog", "examples", "skills"):
+    for folder in ("CzLaw", "CzFixes", "CzTax", "doc", "backlog", "examples", "skills", "tools"):
         yield from sorted((ROOT / folder).rglob("*.md"))
+    # Generovane texty predpisu v sources/esbirka nejsou dokumentace.
+    yield from sorted((ROOT / "sources").glob("*.md"))
 
 
 def blocks(text):
@@ -136,6 +138,12 @@ class DocumentationTests(TerminalCase):
                         issues.append(f"{path.relative_to(ROOT)}:{n}: {error} ({match[1]})")
         self.assertGreater(count, 0)
         self.assertFalse(issues, "\n".join(issues))
+
+    def test_tools_index(self):
+        folder = ROOT / "tools"
+        index = (folder / "README.md").read_text(encoding="utf-8")
+        files = {path.name for path in folder.iterdir() if path.suffix in {".py", ".lean", ".js", ".css"}}
+        self.assertEqual(files - set(LINK.findall(index)), set(), "Doplňte odkazy v tools/README.md")
 
     def json_example(self, command, body):
         json.loads(body)

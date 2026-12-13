@@ -50,6 +50,8 @@ Pro dohledání původu hodnoty použijte `show`, pro vysvětlení výsledku [ro
 
 ## Struktura
 
+[Mapa nástrojů](../tools/README.md) · [Příklady podle situace](../examples/README.md) · [Zdrojová znění předpisů](../sources/README.md)
+
 | Co chcete změnit | Kde začít |
 | --- | --- |
 | Zápis a diagnostika Markdownu | [Čtení souborů](../tools/scenario_reader.py), [překlad](../tools/scenarios.py), [příkazy](../tools/scenario_cli.py) |

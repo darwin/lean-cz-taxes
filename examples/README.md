@@ -1,0 +1,46 @@
+# Příklady podle situace
+
+[Rychlý start](../doc/rychly-start.md) · [Práce s agentem](../doc/s-agentem.md) · [Zápis scénáře](../doc/scenare.md) · [Katalog výpočtů](../skills/cz-taxes/references/vypocty.md)
+
+Všechny osobní příběhy a podklady jsou smyšlené. Hotové scénáře můžete spustit přímo z kořene projektu
+po `lake build`. Pro vlastní údaje si [založte scénář mimo repozitář](../doc/podklady.md#začněte-šablonou).
+
+## Co se změní, když…
+
+| Moje otázka | Hotový scénář | Co v něm najdu |
+| --- | --- | --- |
+| Jaké výdaje mám uplatnit? | [Hlavní živnost](scenare/osvc.md) | Tři varianty se stejnými příjmy i platbami, porovnání čistého toku |
+| Vyplatí se přijmout další práci? | [Zakázka](zkousky/01/plan.md) a [zvýšení mzdy od července](zkousky/08/plan.md) | Náklady zakázky nebo měsíce před zvýšením a po něm |
+| Co udělá s daní prodej akcií? | [Zaměstnání a prodej](scenare/domacnost.md) | Dvě ceny lišící se o korunu, společné podklady pro [děti](scenare/spolecne/rodina.md) a [úroky](scenare/spolecne/hypoteka.md) |
+| Jaký bude doplatek? | [Dary](zkousky/02/plan.md) a [hypotéka](zkousky/07/plan.md) | Zaplacené zálohy, změna odpočtu, nahrazení odhadu potvrzením |
+| Co když při zaměstnání podnikám nebo pronajímám byt? | [Vedlejší živnost](zkousky/04/plan.md) a [nájem](zkousky/05/plan.md) | Účast na pojištění nebo volba výdajů z nájmu |
+| Jak se využije ztráta z minulého roku? | [Dva roky podnikání](scenare/roky.md) a [čerpání ve třech letech](zkousky/06/plan.md) | Přenos zůstatku, jeho uplatnění a další rok |
+| Co když znám jen část údajů? | [Deník OSVČ](denik/README.md) | Od lednového plánu přes uzavření roku až po výhled na další rok |
+
+<!-- overit -->
+```bash
+./cz-tax diff examples/scenare/osvc.md
+./cz-tax diff examples/scenare/domacnost.md --ucel dan
+./cz-tax pending examples/denik/2026/plan.md
+./cz-tax years examples/denik/vyhled.md
+```
+
+`diff` ukáže rozdíl proti výchozí variantě. `pending` vypíše otazníky a odhady.
+Pro výpočet hotové části rozpracovaného plánu použijte [`--ready`](../doc/scenare.md#odhady-a-chybějící-údaje).
+`years` spočítá propojené roky.
+
+## Začínám s vlastními údaji
+
+[Šablony](sablony/) ponechávají neznámé údaje jako `?`. Vyberte si
+[hlavní činnost](sablony/osvc.md), [vedlejší činnost](sablony/vedlejsi.md),
+[děti a úroky](sablony/domacnost.md) nebo [dva navazující roky](sablony/roky.md).
+[Deset rozhovorů s agentem](zkousky/README.md) ukazuje, které otázky položit
+při první návštěvě a jak při další návštěvě zachovat původní plán.
+
+## Ověřuji model
+
+- Jedenáct variant můžete porovnat jako [Markdown](scenare/varianty.md), [vstupní JSON](varianty.json)
+  a [výstup programu `dpfo`](varianty.txt).
+- [Záznamy z formulářů](formulare/) a [zveřejněné příklady](priklady/) obsahují i původ a očekávané
+  výsledky. Jejich [vlastní formát](../doc/overeni.md#formát-záznamu) čte [external_cases.py](../tools/external_cases.py).
+- [Sněmovní tisk](navrhy/tisk-11.json) slouží k [výpočtu dopadu návrhu](../doc/aviza.md).

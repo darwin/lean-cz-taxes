@@ -120,6 +120,7 @@ Jak se znění vybírají pro jednotlivá období, popisuje [Zdroj dat](vyvoj.md
 `just check-docs` sestaví projekt a spustí [testy dokumentace](../tools/test_docs.py).
 Stejná kontrola je součástí `just check` i CI. Ověřuje místní řádkové odkazy Markdownu,
 kotvy nadpisů, pojmenované kotvy a rozsahy řádků. Odkazy na web při ní zůstávají bez kontroly.
+U [mapy nástrojů](../tools/README.md) také vyžaduje odkaz na každý modul, skript a styl v `tools/`.
 
 Chcete-li ověřit spustitelný příklad, na řádek těsně nad blok kódu vložte `<!-- overit -->`.
 Kontrola přijímá `dane`, celý dokument `markdown`, roční `json`, `lean` a vybrané příkazy `bash`.

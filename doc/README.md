@@ -12,6 +12,7 @@
 ## Co mohu spočítat
 
 - [Katalog výpočtů](../skills/cz-taxes/references/vypocty.md) pomůže vybrat příkaz podle otázky.
+- [Příklady podle situace](../examples/README.md) vedou od hotových scénářů k vlastní šabloně.
 - [Tři příběhy](pribehy.md) ukazují, jak s agentem porovnat režimy OSVČ, prodej cenných papírů a přenos ztráty.
 - [Deset scénářů při dvou návštěvách](../examples/zkousky/README.md) vede od dotazů na chybějící údaje po výpočet nové varianty nebo dalšího roku.
 - [Scénáře v Markdownu](scenare.md) vysvětlují zápis, vkládání podkladů, dědění variant a propojení roků.
@@ -40,5 +41,6 @@
 ## Jak je projekt postavený
 
 - [Vývoj a zdroje předpisů](vyvoj.md) · [CzLaw](../CzLaw/README.md) · [CzFixes](../CzFixes/README.md) · [CzTax](../CzTax/README.md)
+- [Mapa nástrojů](../tools/README.md) · [Zdrojová znění předpisů](../sources/README.md)
 - [Dopad návrhu zákona](aviza.md) · [Lexifina](lexifina.md) · [Sesterské projekty](sesterske-projekty.md)
 - [Pravidla pro přispěvatele](../AGENTS.md) · [Backlog](../BACKLOG.md)
