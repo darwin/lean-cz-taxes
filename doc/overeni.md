@@ -152,7 +152,7 @@ Navíc `just check-epo` stáhne přes `curl` schémata
 [DPFZC2](https://adisspr.mfcr.cz/adis/jepo/schema/dpfzc2_epo2.xsd). Ověří jejich SHA-256,
 existenci atributů a pomocí `xmllint --nonet` i strukturu syntetických exportů s kódem úřadu.
 Věcnou kontrolu je potřeba spustit přímo v EPO. Prohlížečový test `just check-report`
-ověřuje také filtrování, kopírování částek a tisk návodu.
+ověřuje také rozmístění polí, přechod na další neshodu, kopírování částek a tisk obou pohledů.
 
 ### Kontrola HTML zprávy
 
@@ -168,7 +168,8 @@ i odkazy bez JavaScriptu. Z vytištěného PDF ověří formát A4 a obsah pro v
 
 Po změně vzhledu spusťte `just update-previews`. Po úspěšných testech přepíše
 [náhled zprávy](obrazky/zprava.png) a [náhled terminálu](obrazky/terminal.png)
-podle [příkladu OSVČ](../examples/scenare/osvc.md). Samotná kontrola obrázky nemění.
+podle [příkladu OSVČ](../examples/scenare/osvc.md). Obnoví také [náhled kontroly EPO](obrazky/epo.png)
+se syntetickým rozdílem v zálohách. Samotná kontrola obrázky nemění.
 
 ### Překlad scénářů
 

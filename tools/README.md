@@ -16,7 +16,7 @@ Běžné příkazy [`cz-tax`](../cz-tax) vystačí s Pythonem 3.9 a jeho standar
 | Volání výpočtu | [model_cli.py](model_cli.py) předá JSON programu `dpfo`. Odvození variant a vlastní výpočet patří do [CzTax](../CzTax/README.md) a [CzLaw](../CzLaw/README.md). [years.py](years.py) spojuje roční výpočty a přenáší zůstatky. |
 | Odpověď na otázku uživatele | [review.py](review.py) hodnotí úplnost pro zvolený účel. [receipt.py](receipt.py) připojí k výsledku citace a výklady. [snapshots.py](snapshots.py) uchová a porovná snímky. |
 | Terminál | [presentation.py](presentation.py) sjednocuje názvy a formáty pro více výstupů. [scenario_views.py](scenario_views.py) skládá přehledy pomocí [terminal.py](terminal.py). Průběh na chybovém výstupu řídí [progress.py](progress.py). |
-| EPO | [epo.py](epo.py) řídí příkazy. [epo_fields.py](epo_fields.py) mapuje částky z [Leanu](../CzTax/Epo.lean) na řádky obou přiznání. [epo_transfer.py](epo_transfer.py) používá stejnou mapu pro srovnání, návod i export do [XML](epo_xml.py). [epo_html.py](epo_html.py) vloží [styly](epo.css) a [ovládání](epo.js) do samostatné stránky. |
+| EPO | [epo.py](epo.py) řídí příkazy. [epo_fields.py](epo_fields.py) mapuje částky z [Leanu](../CzTax/Epo.lean) na řádky obou přiznání. [epo_transfer.py](epo_transfer.py) používá stejnou mapu pro srovnání, návod i export do [XML](epo_xml.py). [epo_html.py](epo_html.py) spojí přehled a [sazbu přiznání](epo_form.py) se styly [přehledu](epo.css) a [formuláře](epo_form.css) i s [ovládáním](epo.js) do samostatné stránky. |
 | Zpráva | [report.py](report.py) sestaví zprávu nad výsledky a hranicemi. [report_html.py](report_html.py) vloží [styly](report.css) a [ovládání](report.js) přímo do souboru HTML. |
 
 ## Jak vybrat výpočet

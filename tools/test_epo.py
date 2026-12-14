@@ -4,13 +4,15 @@
 from decimal import Decimal
 import hashlib
 import json
+import re
 import subprocess
 import sys
 import unittest
 import xml.etree.ElementTree as ET
 
 from epo_fields import FULL, SHORT, project
-from epo_transfer import compare, export
+from epo_form import Form
+from epo_transfer import compare, export, guide
 from epo_xml import read
 from model_cli import ROOT, run_model
 from test_terminal import PLAN, TerminalCase
@@ -53,6 +55,14 @@ class EpoTests(TerminalCase):
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
 
+    def check_fields(self, data):
+        # I u vice cinnosti, deti nebo dvou policek se stejnym cislem radku
+        # musi mit kazda polozka prehledu prave jednu bunku v nahledu.
+        _, markup = Form(data).render()
+        fields = re.findall(r'data-field="(\d+)" data-xml="([^"]+)"', markup)
+        self.assertCountEqual([(int(i), xml) for i, xml in fields],
+                              [(i, row["xml"]) for i, row in enumerate(data["radky"])])
+
     def test_records(self):
         # Porovname hodnoty zobrazenych radku nezavisle na zpetnem cteni vlastniho XML.
         count = matches = 0
@@ -66,6 +76,7 @@ class EpoTests(TerminalCase):
                     data = run_model({"rok": year, "varianty": [variant]}, "--epo", parse_float=Decimal)
                     result, = data["vysledky"]
                     plan = project(form, year, variant, result, {})
+                    self.check_fields(guide(plan))
                     self.assertEqual(len(plan.fields), len({f.key for f in plan.fields}))
                     amounts = {**case["zadano"], **case["hodnoty"]}
                     expected = case.get("odchylky", {}).get("model", {})
@@ -93,6 +104,7 @@ class EpoTests(TerminalCase):
                     if XSD:
                         self.validate(plan, out)
                     checked = compare(plan, read(out))
+                    self.check_fields(checked)
                     self.assertEqual(checked["omezeni"], plan.gaps)
                     self.assertEqual(checked["ok"], not plan.gaps)
                     self.assertFalse(checked["pocty"]["rozdil"])

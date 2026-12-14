@@ -1,0 +1,255 @@
+/* Vypoctove strany podle elektronickeho EPO. Svetle barvy zustavaji i v tmavem rezimu. */
+:root { --raspberry: #bd1646; --salmon: #f7c8ae; --top: 66px; --jump: 84px }
+.interactive .copy { display: inline-block }
+#toolbar:not([hidden]) {
+  display: flex; align-items: center; gap: 1rem; position: sticky; top: 0; z-index: 4;
+  padding: 0 2.5%; min-height: var(--top); background: white; color: #171717;
+  box-shadow: 0 1px 8px #0001; font-family: Roboto, Arial, sans-serif;
+}
+#toolbar button, .dialog-top button {
+  background: white; color: #1a1a1a; padding: 0 16px; height: 36px; border-radius: 6px;
+  font: 600 13px/1 Roboto, Arial, sans-serif; text-transform: uppercase; border: 1px solid #e8ab8a;
+}
+#toolbar button:hover, .dialog-top button:hover { background: #fff1ea }
+#toolbar .brand { white-space: nowrap; color: var(--raspberry); font: 800 24px/1 system-ui; letter-spacing: -.05em }
+.brand span { color: #737373; font-size: 19px }
+.views { display: flex }
+#toolbar .views button:first-child { border-radius: 6px 0 0 6px }
+#toolbar .views button:last-child { border-radius: 0 6px 6px 0; margin-left: -1px }
+#toolbar [aria-pressed=true] { background: #f8c7ad; border-color: #e8ab8a }
+.variant { min-width: 0; margin-right: auto; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.variant a { display: none }
+.form-mode .variant a { display: inline; margin-right: .8rem; color: var(--amber); font-weight: bold }
+#warnings { scroll-margin-top: 144px }
+#toolbar #next-field { color: var(--raspberry); border-color: transparent; white-space: nowrap }
+#toolbar #next-field:disabled { opacity: .5; cursor: default }
+#bar { top: var(--top) }
+body.form-mode {
+  --bg: #ececec; --paper: #fff; --ink: #1a1a1a; --dim: #555; --line: #dedede; --accent: #006955;
+  --amber: #7d4109; --cream: #fff1cb; --red: #a42f26; --rose: #fee9e7; --soft: #dff3ea; color-scheme: light;
+  font: 14px/20px Roboto, Arial, sans-serif; color: var(--ink); background: var(--bg); min-height: 100vh;
+}
+.form-mode main { max-width: 1680px; padding: 22px 14px; --nav: clamp(226px, 19.5vw, 300px) }
+#worksheet:not([hidden]) { display: grid; grid-template-columns: var(--nav) minmax(0, 1fr); gap: 14px }
+#worksheet nav {
+  align-self: start; position: sticky; top: var(--jump); max-height: calc(100vh - var(--jump) - 10px);
+  overflow: auto; background: white; scrollbar-width: thin;
+}
+.nav-title { font: 500 18px/1.2 system-ui; padding: 18px 14px; border-bottom: 1px solid #ececec }
+#links { padding: 9px 0 }
+#links a {
+  display: flex; align-items: flex-start; gap: 9px; color: inherit; text-decoration: none;
+  padding: 10px 12px; font-size: 16px;
+}
+#links a::before { content: ""; flex: 0 0 17px; height: 17px; border: 2px solid #ddd }
+#links a[aria-current] { font-weight: bold }
+#links a[aria-current]::before { background: black; border-color: black }
+#links a:hover { background: #fff2eb }
+#links .issue-count { font: bold 13px/21px Arial; color: #fff; background: #a72523; min-width: 21px;
+  text-align: center; border-radius: 50%; margin-left: auto }
+.key { padding: 14px; border-top: 1px solid #ececec }
+.key b { color: var(--raspberry); font-size: 16px }
+.key p { margin: .65rem 0 }
+.note { font-size: .88rem }
+#worksheet .note { border-left: 3px solid var(--salmon); padding-left: 9px }
+.form-title { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; margin-bottom: 13px }
+.form-title h1 { font: 800 20px/1.25 system-ui; margin: 0 }
+.form-title span { flex-shrink: 0; color: #575757; font-weight: 500 }
+.print-title { display: none }
+.form-mode #manual, .form-mode footer { margin-left: calc(var(--nav) + 14px) }
+article, #manual, .box { scroll-margin-top: var(--jump) }
+.paper { background: #fde0dc; border: 1px solid #6b6b6b; padding: 13px; color: #121212 }
+.paper article + article { margin-top: 16px }
+.paper h2 { font: 700 20px/24px Roboto, Arial, sans-serif; padding: 0; margin: 0 0 9px; color: black }
+.full article:not([id^=priloha]) h2 { text-align: center }
+.paper h3 { font-size: 14px; line-height: 20px; margin: 10px 0 1px; color: black; break-after: avoid }
+.ledger, .method { border: 2px solid #000; border-radius: 10px; overflow: hidden; margin-bottom: 10px }
+.ledger:last-child { margin-bottom: 0 }
+.paper button { color: inherit; font: inherit; border: 0; padding: 0; background: none; text-align: left }
+.paper button:focus-visible, .paper a:focus-visible { outline: 3px solid #255ba5; outline-offset: -3px }
+.entry, .pupil, .activity { display: grid; grid-template-columns: 8fr 2fr 2fr }
+.entry.months { grid-template-columns: 7fr 1fr 2fr 2fr }
+.entry.wide, .short .entry { grid-template-columns: 10fr 2fr }
+.entry > *, .pupil > *, .activity > * {
+  min-width: 0; display: flex; align-items: center; justify-content: center;
+  min-height: 36px; padding: 2px 5px;
+}
+.ledger > * + * { border-top: 1px solid black }
+.ledger .entry > * + *, .ledger .pupil > * + *, .ledger .activity > * + * { border-left: 1px solid black }
+.ledger > .entry + .entry > .margin { margin-top: -1px; background: #fde0dc }
+.ledger .entry .caption { padding: 5px; justify-content: flex-start; gap: 6px }
+.ledger button.caption:hover { text-decoration: underline; text-underline-offset: 3px }
+.caption i {
+  flex: none; text-align: center; background: #080808; color: white; width: 15px; height: 15px;
+  border-radius: 50%; font: bold italic 11px/15px Georgia, serif;
+}
+.entry.labels > * { min-height: 20px; text-align: center; padding: 1px 5px }
+.entry.labels > :first-child { justify-content: flex-start }
+.entry > .margin { padding: 0 }
+.margin a, .paper .margin button {
+  font: 600 12px/1.25 Roboto, Arial, sans-serif; text-transform: uppercase;
+  text-align: center; display: grid; place-items: center; color: black; text-decoration: none;
+  padding: 4px; background: var(--salmon); border-radius: 6px; border: 1px solid #737373;
+  width: 100%; height: 100%; min-height: 38px;
+}
+.margin a:hover, .paper .margin button:hover { background: #ffb389 }
+.paper .box {
+  display: flex; align-items: stretch; justify-content: flex-end; text-align: right;
+  font: 16px/1.3 Roboto, Arial, sans-serif; font-variant-numeric: tabular-nums; color: #21262b;
+  min-width: 0; padding: 0;
+}
+.paper .box.white { background: white }
+.paper .box.calc { background: #f8fde3 }
+.paper button.box:hover { box-shadow: inset 0 0 0 2px var(--raspberry) }
+.box .figures { display: flex; flex-direction: column; min-width: 0; align-self: center; padding: 4px 9px }
+.box .currency { font-size: 14px; align-content: center; background: #f8f9fa; border-left: 1px solid #ddd; padding: 0 5px }
+.box .mark { align-self: center; color: #005548; padding-left: 6px; margin-right: auto; font-size: 16px }
+.box.marked .figures { color: #48635e }
+.box.marked::before { content: "✓"; align-self: center; color: #006955; padding-left: 5px; margin-right: auto }
+.box.marked .mark { display: none }
+.paper .box:is(.rozdil,.neovereno,.odchylka,.manual) {
+  background: #fff3da; color: #7a4200; box-shadow: inset 0 0 0 2px #b46816; font-weight: 700;
+}
+.paper .box.rozdil { background: #fff4f3; color: #a01828; box-shadow: inset 0 0 0 2px #bb1e34 }
+.paper .box:is(.rozdil,.neovereno,.odchylka,.manual) .mark { font-weight: 800; color: inherit }
+.paper .box.pointed { outline: 3px solid #a01944; outline-offset: -3px }
+.paper .entry:has(.pointed) .caption { background: #ffcbbb; font-weight: bold }
+.box .plan-value { color: #363843; font-size: 14px; font-weight: 500 }
+.box small { display: inline; font-size: 11px; font-weight: normal; color: inherit }
+.short .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.short .pair .entry { grid-template-columns: 4fr 2fr }
+.short .pair .entry + .entry { border-left: 1px solid black }
+.short .pair .entry.months { grid-template-columns: 3fr 1fr 2fr }
+.identity { display: grid; grid-template-columns: 1.2fr 3.8fr 1.2fr 3.8fr .7fr 1.3fr }
+.identity > span, .personal span {
+  display: grid; align-items: center; padding: 2px 6px; min-height: 36px;
+}
+.identity > * + *, .personal span + span { border-left: 1px solid }
+.identity > :nth-child(even), .personal.empty { background: white }
+.identity:last-child > :last-child { border-right: 1px solid }
+.pupil > .personal { display: grid; grid-template-columns: repeat(4, 1fr); align-items: stretch; padding: 0 }
+.pupil { grid-template-columns: 5fr repeat(6, minmax(0, 1fr)); text-align: center }
+.pupil.headings { grid-template-columns: 5fr repeat(3, minmax(0, 2fr)) }
+.pupil > :first-child { justify-content: start }
+.pupil .figures, .entry.months > :nth-child(2) .figures { padding: 3px }
+.activity { grid-template-columns: 5fr 2fr 2fr 2fr }
+.activity > :first-child { justify-content: start }
+.method { display: flex; gap: 1rem; align-items: center; padding: 4px 7px; width: fit-content }
+.method > .box { border: 1px solid #6b6b6b; border-radius: 5px; min-height: 34px }
+#detail { width: min(94vw, 680px); border: none; padding: 0; color: var(--ink); background: var(--paper);
+  border-radius: 10px; box-shadow: 0 14px 60px #0003; overflow-wrap: anywhere }
+#detail::backdrop { background: #14162250 }
+.dialog-top { display: flex; justify-content: space-between; align-items: center; padding-right: 1rem; background: #fde0dc }
+#detail .task { grid-template-columns: 22px 1fr auto }
+#detail .number { display: none }
+#detail .field { grid-column: 2 / -1; grid-row: 1 }
+#detail .amount { grid-column: 2; justify-content: start; text-align: left }
+#detail .badge { grid-column: 3; grid-row: 2 }
+#detail small { margin-top: 4px }
+#detail #message:not(:empty) { position: static; transform: none; border-radius: 0; text-align: center }
+
+@media screen and (min-width: 941px) {
+  .form-mode article { scroll-margin-top: 144px }
+  .form-title {
+    position: sticky; top: var(--top); z-index: 2; background: var(--bg);
+    margin: -22px 0 0; padding: 22px 0 13px;
+  }
+}
+@media screen and (max-width: 940px) {
+  :root { --top: 54px; --jump: 112px }
+  #toolbar:not([hidden]) { gap: .5rem; padding: 0 10px }
+  #toolbar button { font-size: 12px; padding: 0 9px }
+  .form-mode main { padding: 0 .65rem 1rem }
+  #worksheet:not([hidden]) { display: flex; flex-direction: column; gap: .65rem }
+  #worksheet nav { position: static; width: 100%; max-height: none; overflow: visible }
+  .nav-title { display: none }
+  #links { display: flex; white-space: nowrap; overflow-x: auto; scrollbar-width: thin; padding: 0 }
+  #links a { padding: .65rem; font-size: 14px; align-items: center }
+  #links a::before { display: none }
+  #links a[aria-current] { border-bottom: 3px solid var(--raspberry) }
+  .key { padding: .6rem .7rem }
+  .key p { margin: .25rem 0; font-size: 13px; line-height: 1.35 }
+  .form-mode #manual, .form-mode footer { margin-left: 0 }
+  .paper { padding: 9px }
+  .ledger .entry .caption { gap: 4px }
+  .box .figures { padding: 4px 5px }
+  .paper .box { font-size: 15px }
+  .identity { grid-template-columns: 1.4fr 2fr 1.4fr 2fr .85fr 1fr }
+  .pupil > .personal { display: flex; padding: 0 }
+  .personal span { display: none }
+  .personal:not(.empty)::before { content: "Údaje dítěte" }
+  .pupil { grid-template-columns: 2fr repeat(6, minmax(0, 1fr)) }
+  .pupil.headings { grid-template-columns: 2fr repeat(3, minmax(0, 2fr)) }
+  .activity { grid-template-columns: 3fr 2fr 3fr 3fr }
+}
+@media screen and (max-width: 740px) {
+  :root { --top: 86px; --jump: 100px }
+  #toolbar:not([hidden]) {
+    display: grid; grid-template-columns: auto 1fr auto; gap: 2px 6px; padding: 4px 9px;
+  }
+  #toolbar .brand { font-size: 20px; grid-column: 1 }
+  .brand span { display: none }
+  .variant { grid-column: 2 / -1; width: 100%; text-align: right; font-size: 13px }
+  .views { grid-column: 1 / 3; grid-row: 2 }
+  #toolbar #next-field { grid-column: 3; grid-row: 2; padding: 0 2px }
+  #toolbar #print { display: none }
+  #toolbar button { font-size: 11px; height: 33px; padding: 0 8px }
+  .form-title { align-items: start; flex-direction: column; gap: 2px; margin-bottom: 7px }
+  .form-title h1 { font-size: 17px }
+  .paper { padding: 7px }
+  .paper h2 { font-size: 17px; line-height: 1.3 }
+  .paper .entry, .short .pair .entry { grid-template-columns: 1fr minmax(105px, 30%) }
+  .paper .entry.months, .short .pair .entry.months { grid-template-columns: 1fr 14% minmax(100px, 30%) }
+  .short .pair { display: block }
+  .short .pair .entry + .entry { border-left: none; border-top: 1px solid }
+  .entry .margin { display: none }
+  .ledger .entry .margin:has(a) { display: flex; grid-column: 1/-1; margin: 0; border: 0; padding: 5px }
+  .entry .margin a { min-height: 30px }
+  .paper .box { font-size: 14px }
+  .entry .currency { font-size: 12px; padding: 0 2px }
+  .entry .caption, .labels, .activity, .pupil { font-size: 13px; line-height: 1.3 }
+  .caption i { display: none }
+  .box .mark, .box.marked::before { padding-left: 3px; font-size: 13px }
+  .pupil > *, .activity > * { padding: 3px 1px }
+  .entry.labels > span:last-child { display: none }
+  .identity { display: none }
+  .ledger:has(.identity) { border: none }
+  .ledger:has(.identity)::after { content: "Údaje doplňte v EPO." }
+  .pupil { grid-template-columns: 42px repeat(6, 1fr) }
+  .pupil.headings { grid-template-columns: 42px repeat(3, 1fr) }
+  .pupil > span:first-child { font-size: 11px }
+  .pupil:first-child > :first-child, .pupil:nth-child(2) > :first-child { color: transparent; font-size: 0 }
+  .pupil .box, .activity .box, .entry.months > :nth-child(2) { flex-wrap: wrap; justify-content: center; align-content: center }
+  .pupil .box .mark, .pupil .box.marked::before { margin: 0 }
+  .pupil .figures, .activity .figures, .box .plan-value { font-size: 13px }
+  .box .figures { padding: 5px 3px }
+  .activity .box .currency { padding: 0 1px }
+  .box:is(.rozdil,.neovereno,.odchylka) .mark { display: none }
+  .box:is(.rozdil,.neovereno,.odchylka) .figures { padding: 4px }
+  .box small { display: block }
+  .activity { grid-template-columns: 1.15fr .8fr 1fr 1fr }
+  #detail .amount { grid-column: 2 / -1 }
+  #detail .badge { grid-row: 3; grid-column: 2 / -1; justify-self: start }
+}
+@media print {
+  @page { size: A4; margin: 11mm }
+  #toolbar, #worksheet nav, #detail, .caption i, #message, #bar { display: none !important }
+  #worksheet:not([hidden]) { display: block }
+  .form-mode main { padding: 0 }
+  .form-mode #manual, .form-mode footer { margin-left: 0 }
+  .form-mode #worksheet, .paper .box, .box .plan-value { font-size: 9pt; line-height: 1.22 }
+  .paper h2 { font-size: 12pt; line-height: 1.2 }
+  .paper h3 { font-size: 10pt }
+  .paper, .ledger { padding: 0; overflow: visible; border: 0; border-radius: 0 }
+  .ledger { border: 1pt solid black }
+  .paper .box { box-shadow: none !important; outline: none !important }
+  .paper .box:is(.rozdil,.neovereno,.odchylka,.manual) { outline: 1.5pt solid black !important; outline-offset: -2px }
+  .entry, .pair, .activity, .pupil { break-inside: avoid }
+  .entry > *, .pupil > *, .activity > * { min-height: 19pt }
+  .ledger .entry .caption, .box .figures { padding: 2pt }
+  .paper .margin button, .paper .margin a { min-height: 0; padding: 1pt; font-size: 7pt }
+  .print-title { display: block; margin: 0 0 8pt }
+  .short .pair .entry { grid-template-columns: 3.5fr 2fr }
+  .short .pair .entry.months { grid-template-columns: 2.6fr .9fr 2fr }
+  .box .currency { padding: 0 2px; font-size: 8pt }
+}

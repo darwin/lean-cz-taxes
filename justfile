@@ -18,7 +18,7 @@ check-epo: build
 check-report: build
     uv run --script tools/test_report.py
 
-# po uspesne kontrole obnov oba nahledy v dokumentaci
+# po uspesne kontrole obnov nahledy v dokumentaci
 update-previews: build
     uv run --script tools/test_report.py --write-previews
 

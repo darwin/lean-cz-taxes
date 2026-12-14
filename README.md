@@ -73,7 +73,8 @@ Dokumenty a výstupy se skutečnými údaji ukládejte **mimo tento veřejný re
 
 ### Ze scénáře do EPO a zpět
 
-[Průvodce EPO](doc/epo.md) ukáže, co zadat a co po přepočtu zkontrolovat.
+[Průvodce EPO](doc/epo.md) ukáže částky přímo v [barevném náhledu přiznání](doc/obrazky/epo.png).
+Kliknutím na pole dohledáte vstup nebo vysvětlení rozdílu.
 Příkaz `epo export` připraví nové pracovní XML nebo doplní kopii rozepsaného přiznání.
 Pomocí `epo check` pak porovnáte soubor uložený v EPO s vybranou variantou. Nic se neodesílá.
 

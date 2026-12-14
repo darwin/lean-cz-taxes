@@ -74,6 +74,7 @@ Pracovní XML předej příkazu místní cestou. Nevypisuj obsah XML, identifika
   Při kódu `1` zpracuj i výsledek na standardním výstupu. Začni neshodou vstupního řádku, uveď
   soubor a řádek podkladu, rozdíl EPO minus scénář a dopad na doplatek. Rozliš odchylku a neověřený řádek.
 - Pro postup použij `./cz-tax epo guide SCÉNÁŘ.md --varianta "Skutečnost" --html --out CESTA.html`.
+  Zobrazení **Formulář** zachová polohu řádků v EPO. **Přehled** umožní filtrovat a odškrtávat kroky.
   U zjednodušeného přiznání zaměstnance přidej `--formular DPFZC2`. Pro vlastní rozbor zvol `--json` místo HTML.
 - Pro přípravu XML spusť `./cz-tax epo export SCÉNÁŘ.md --varianta "Skutečnost" --out NOVÉ.xml --json`.
   Existující pracovní soubor lze doplnit přes `--base PŮVODNÍ.xml`. Kódy úřadu a činností nehádej.

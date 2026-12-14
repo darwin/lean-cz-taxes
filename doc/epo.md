@@ -27,10 +27,24 @@ Návod pokračuje na hlavním listu až k doplatku **5 583 Kč** na ř. 91.
 ./cz-tax epo guide examples/denik/2026/plan.md --varianta "Skutečnost" --html --out ~/navod-epo.html
 ```
 
-Stránku otevřete v prohlížeči. Filtr **Jen k vyplnění** skryje výsledky přepočtu.
-Tlačítko **Kopírovat** vloží do schránky číslo bez mezer a jednotky. Kliknutím na název řádku
-zobrazíte XML pole a u vstupů i původ. Splněné kroky si můžete odškrtnout.
-Po obnovení stránky se stav vymaže. Tisk zahrnuje i řádky skryté filtrem.
+### Formulář a přehled
+
+HTML otevřete v prohlížeči. **Formulář** zobrazí částky v barevných polích podle
+[plného přiznání](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_DP7) nebo
+[zjednodušeného přiznání](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_ZC2).
+Jde o místní náhled výpočtových oddílů. Funguje i bez sítě. Osobní údaje zůstanou v náhledu prázdné.
+Úpravy přiznání proveďte v EPO.
+
+- **Další vstup** přejde na další hodnotu k vyplnění. Tužka označuje vstup, otazník údaj k ručnímu ověření.
+  Prázdné okolní buňky slouží k orientaci. Částka nula se vypíše jako `0`.
+- Klikněte na hodnotu nebo popisek s ikonou **i**. Detail ukáže pole XML a dostupný původ ve scénáři.
+  U číselných vstupů tlačítko **Kopírovat** vloží do schránky číslo bez mezer a jednotky.
+  Splněný krok můžete odškrtnout. Detail zavřete i klávesou Esc.
+- Mezi oddíly přejdete v nabídce vlevo, na telefonu nahoře. Z ř. 37 se dostanete přímo do přílohy 1
+  a z ř. 39 do přílohy 2, pokud je scénář používá.
+- **Přehled** ponechá jen sledované řádky. Filtr **Jen k vyplnění** skryje výsledky přepočtu.
+  Zaškrtnutí platí pro oba pohledy až do obnovení stránky. Tiskne se vybraný pohled včetně
+  řádků skrytých filtrem. Při vypnutém JavaScriptu zůstává k dispozici celý přehled.
 
 ## Pracovní XML ze scénáře
 
@@ -75,6 +89,12 @@ opíše zálohy o tisíc korun nižší a nechá EPO přepočítat výsledek?
 | --- | --- | ---: | ---: | ---: |
 | 84 | Sražené zálohy | 60 000 Kč | 59 000 Kč | −1 000 Kč |
 | 91 | Doplatek (+) / přeplatek (−) | −840 Kč | 160 Kč | +1 000 Kč |
+
+V HTML se **Formulář** otevře u první neshody. V označeném poli vidíte nahoře částku z XML a pod ní
+částku ze scénáře. Tlačítko **Další neshoda** prochází i odchylky a neověřené údaje.
+V **Přehledu** můžete zapnout filtr **Jen neshody**.
+
+![Kontrola v náhledu EPO se zvýrazněnými řádky 84 a 91](obrazky/epo.png)
 
 Zkontrolujte nejdřív ř. 84 a odpovídající řádek podkladu `platbyDane.srazeneZalohy`.
 Když tyto dvě změny přesně odpovídají jedna druhé a ostatní řádky souhlasí, kontrola je propojí.
