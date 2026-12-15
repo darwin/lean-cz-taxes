@@ -3,6 +3,7 @@
 Počítám čistý tok po roční dani a obou pojistných. Celý rok podnikám jako hlavní OSVČ s oběma minimy. Všechny tržby jsem dostal. Výdaje pro daň počítám 60 % z tržeb, za provoz jsem zaplatil 350 000 Kč. Jsem český rezident s jediným příjmem a se základní slevou na poplatníka.
 
 ```dane
+verze 1
 rok 2026
 varianta "Hlavní živnost s výdaji 60 %"
     osvc.zivnost = 1 200 000 Kč

@@ -5,6 +5,7 @@ Jde o jediný prodej za rok, podmínku délky držby nesplňuji.
 Podklady k dětem a k úrokům platí pro obě ceny.
 
 ```dane
+verze 1
 rok 2026
 pouzij "spolecne/rodina.md"
 pouzij "spolecne/hypoteka.md"

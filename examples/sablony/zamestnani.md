@@ -6,6 +6,7 @@ Obě roční částky opíšu z potvrzení zaměstnavatele. Pro výpočet čist�
 bych potřeboval měsíční rozpis.
 
 ```dane
+verze 1
 rok 2026
 varianta "Moje přiznání"
     zamestnani = ?                     # roční hrubá mzda

@@ -7,6 +7,7 @@ Běžná živnost celý rok hlavní, výdaje 60 %, dvanáct měsíců obou minim
 Jde o roční tržby před výdaji, jen se základní slevou na poplatníka. Růst obou mezd je předpoklad pro rok 2028.
 
 ```dane
+verze 1
 rok 2028
 odhad.pravidlaRoku = 2027
 odhad.rustPrumerneMzdy = 5

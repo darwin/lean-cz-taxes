@@ -5,6 +5,7 @@ a stejný počet měsíců v dalším roce. Změny zapíšu do druhého roku.
 Pro přenos ztráty ověřím, jaká část mi skutečně zbývá k uplatnění.
 
 ```dane
+verze 1
 roky
 rok 2026
     osvc.zivnost = ?

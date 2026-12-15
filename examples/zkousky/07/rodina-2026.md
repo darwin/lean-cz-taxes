@@ -4,6 +4,7 @@ Obě děti ve společné domácnosti uplatňuji výlučně já po celý rok.
 První ani druhé dítě nemá průkaz ZTP/P.
 
 ```dane
+verze 1
 osobni.deti = [false, false]
 ```
 

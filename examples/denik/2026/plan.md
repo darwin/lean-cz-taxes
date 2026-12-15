@@ -6,6 +6,7 @@ Zůstávám u běžné živnosti a výdajů procentem. Počítám roční daň a
 Všech dvanáct měsíců jde o hlavní činnost s běžnými minimy.
 
 ```dane
+verze 1
 rok 2026
 pouzij "uver.md"
 varianta "Leden"

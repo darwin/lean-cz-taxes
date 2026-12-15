@@ -127,11 +127,11 @@ class TerminalTests(TerminalCase):
         pending, _ = self.tty("pending", PLAN, columns=48)
         self.fits(pending, 48)
         self.assertLess(pending.index("Čekám na dar"), pending.index("Leden"))
-        self.assertIn("plan.md:42:5", pending)
+        self.assertIn("plan.md:43:5", pending)
         self.assertIn("Potvrzení od spolku", pending)
         err, output = self.tty("check", PLAN, stderr=True, status=1)
         self.assertEqual(output, "")
-        for part in ("Čekám na dar", "odpocty.dary", "plan.md:42:5", "--ready", "\033[1;31m"):
+        for part in ("Čekám na dar", "odpocty.dary", "plan.md:43:5", "--ready", "\033[1;31m"):
             self.assertIn(part, err)
         self.assertEqual(self.tty("check", PLAN, "--plain", stderr=True, status=1)[0],
                          self.cli("check", PLAN, error=True))
@@ -177,7 +177,8 @@ class TerminalTests(TerminalCase):
         self.fits(output, 48)
         self.assertIn("odpocty.uroky", output)
         self.assertIn("2027-01-11", output)
-        self.assertIn("uver.md:8:1", output)
+        self.assertIn("Verze scénáře 1", output)
+        self.assertIn("uver.md:9:1", output)
 
     def test_run_width_and_detail(self):
         for size in (32, 48, 80, 110):

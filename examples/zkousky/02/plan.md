@@ -3,6 +3,7 @@
 Zajímá mě případný doplatek daně z příjmů. Jsem český rezident, uplatňuji jen základní slevu na poplatníka. Celoroční hrubá mzda je můj jediný příjem. Z potvrzení zaměstnavatele přebírám skutečně sražené zálohy.
 
 ```dane
+verze 1
 rok 2026
 varianta "Mzda se zálohami podle potvrzení"
     zamestnani = 600 000 Kč

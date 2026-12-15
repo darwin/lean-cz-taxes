@@ -3,6 +3,7 @@
 Jak zaokrouhlení výdajů podle formuláře ovlivní účast na pojištění a roční pojistné? Pro srovnání používá [čistý model](cisty.md) totožné [údaje o živnosti](zivnost.md).
 
 ```dane
+verze 1
 rok 2025
 korekce = "formulare"
 varianta "Vedlejší živnost"

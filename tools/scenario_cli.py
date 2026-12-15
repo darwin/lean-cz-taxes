@@ -26,7 +26,7 @@ def positions(sources):
 def pending(document, as_json, term):
     entries = list(document.pending())
     if as_json:
-        return money_json({"oddily": entries})
+        return money_json({"verzeScenare": document.version, "oddily": entries})
     if term:
         return views.pending(term, entries)
     lines = []
@@ -58,6 +58,7 @@ def show(document, computed, as_json, term):
             groups.append({"nazev": section.name, "vstup": variant,
                            "puvod": positions({"nazev": section.site, **section.sources})})
         data = dict(computed["vstup"], varianty=groups)
+    data["verzeScenare"] = document.version
     data["puvod"] = positions(root)
     if document.skipped:
         data["vynechane"] = document.skipped
@@ -74,7 +75,8 @@ def show(document, computed, as_json, term):
             shown = str(value) if key in ("rok", "odhad.pravidlaRoku") else views.display(value)
             yield f"  {key} = {shown}{suffix}"
 
-    lines = list(fields({k: data[k] for k in ("rok", "korekce", "odhad") if k in data}, data["puvod"]))
+    lines = [f"Verze scénáře {document.version}"]
+    lines.extend(fields({k: data[k] for k in ("rok", "korekce", "odhad") if k in data}, data["puvod"]))
     if document.skipped:
         lines.append("Vynechané varianty – " + ", ".join(entry["nazev"] for entry in document.skipped))
     for group, section in zip(groups, document.sections):
@@ -251,7 +253,7 @@ def execute(args, document, term, notify):
     info = {"roky": [r["rok"] for r in data["roky"]]} if document.series else {
         "rok": data["rok"], "varianty": [s.name for s in document.sections]}
     if args.json:
-        return money_json({"ok": True, **info, "kontrola": control})
+        return money_json({"ok": True, "verzeScenare": document.version, **info, "kontrola": control})
     if term:
         return views.check(term, info, control)
     prefix = "V pořádku. " if control["srovnatelne"] else "Vstup lze spočítat jen v omezeném rozsahu. "
@@ -287,7 +289,7 @@ def command_parser():
             ("pending", "Vypsat otazníky a odhady po započtení děděných údajů"),
             ("check", "Ověřit zápis a vstupy v modelu"),
             ("compile", "Vypsat ověřený JSON se zachováním základů a změn"),
-            ("show", "Ukázat rozbalené vstupy a jejich původ"),
+            ("show", "Ukázat verzi scénáře, rozbalené vstupy a jejich původ"),
             ("diff", "Porovnat odvozené varianty s jejich základy"),
             ("run", "Spočítat roční varianty"),
             ("report", "Sestavit zprávu o ročních variantách"),

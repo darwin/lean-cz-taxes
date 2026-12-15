@@ -133,7 +133,8 @@ def show(term, data, groups, document):
                     lines.append(term.line("  ↳ " + location(site), "warn" if estimate else "dim"))
             yield "\n".join(lines)
 
-    blocks = list(fields({k: data[k] for k in ("rok", "korekce", "odhad") if k in data}, data["puvod"]))
+    blocks = [term.line(f"Verze scénáře {document.version}", "dim")]
+    blocks.extend(fields({k: data[k] for k in ("rok", "korekce", "odhad") if k in data}, data["puvod"]))
     if document.skipped:
         blocks.append(term.line("Vynechané varianty · " + ", ".join(e["nazev"] for e in document.skipped), "warn"))
     for group, section in zip(groups, document.sections):

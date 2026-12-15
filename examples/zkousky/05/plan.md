@@ -5,6 +5,7 @@ Způsob uplatnění výdajů se mezi roky nemění. Počítám roční daň
 se základní slevou na poplatníka, provozní platby neřeším.
 
 ```dane
+verze 1
 rok 2026
 varianta "Nájem s výdaji procentem"
     najem.prijmy = 360 000

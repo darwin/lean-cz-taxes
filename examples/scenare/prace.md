@@ -4,6 +4,7 @@ V lednu si k běžné mzdě přivydělám 12 000 Kč na dvou DPP. Celý rok podn
 a v lednu mám výjimku ze zdravotního minima OSVČ. Částky i čísla jsou smyšlené.
 
 ```dane
+verze 1
 rok 2026
 varianta "Stejný plátce"
     prace.osoba = 1

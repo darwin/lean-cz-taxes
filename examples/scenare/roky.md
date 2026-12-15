@@ -6,6 +6,7 @@ Měsíční rozpis záloh zatím neřeším.
 ## Uzavřený rok 2025
 
 ```dane
+verze 1
 roky
 rok 2025
     zamestnani = 600 000

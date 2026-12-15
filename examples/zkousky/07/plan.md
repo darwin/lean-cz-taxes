@@ -5,6 +5,7 @@ děti a úroky ze sdíleného [podkladu domácnosti](rodina-2026.md).
 Výše úroků je zatím odhad.
 
 ```dane
+verze 1
 rok 2026
 pouzij "rodina-2026.md"
 

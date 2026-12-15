@@ -5,6 +5,7 @@ Milion jsem skutečně zaplatil a celý ho mohu uplatnit jako výdaj.
 Všechny tři možnosti proto porovnávám se stejným pohybem peněz.
 
 ```dane
+verze 1
 rok 2026
 
 varianta "Výdajový paušál"

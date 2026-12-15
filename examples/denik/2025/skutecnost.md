@@ -5,6 +5,7 @@ V roce 2025 ještě neuplatňuji žádné úroky ani děti. Na zálohách na da�
 30 000 Kč. Chci ověřit roční daň a doplatek. Všechny údaje v příběhu jsou smyšlené.
 
 ```dane
+verze 1
 rok 2025
 varianta "Finální"
     osvc.zivnost = 1 100 000 Kč zdroj "Evidence tržeb" potvrzeno 2026-01-09

@@ -5,6 +5,7 @@ S darem zatím nepočítám. Úroky a tržby vycházejí z nového plánu.
 Pro všechny tři roky mě zajímají roční odvody. Měsíce podání přehledů zatím neřeším.
 
 ```dane
+verze 1
 roky
 rok 2025
     prevezmi "2025/skutecnost.md" variantu "Finální"

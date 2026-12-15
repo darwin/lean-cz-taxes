@@ -276,6 +276,7 @@ class ScenarioTests(ScenarioCase):
             with self.subTest(template=path.name, year=year):
                 args = ["init", "--sablona", path.stem, "--rok", str(year)]
                 text = self.cli(*args)
+                self.assertIn("```dane\nverze 1\n", text)
                 if year == 2026:
                     self.assertEqual(text, path.read_text(encoding="utf-8"))
                 if path.stem == "domacnost":
@@ -494,6 +495,73 @@ varianta "Test #1"  # poznámka
         self.assertIn("plán.md:8:1", self.cli("years", path, error=True))
         path = self.write("roky\nrok 2025\nrok 2026 z 2025\nmesicPrehledu = true")
         self.assertIn("plán.md:7:1", self.cli("years", path, error=True))
+
+    def test_scenario_version(self):
+        annual = 'rok 2026\nvarianta "A"\nzamestnani = 120000'
+        legacy = self.write(annual, "stary.md")
+        path = self.write('# Komentář\n\n  verze 1 # Pro celý soubor\n```\nText\n```dane\n' + annual)
+        self.assertEqual(self.cli("compile", path), self.cli("compile", legacy))
+        self.assertEqual(compile_document(path).site.line, 10)
+        for file in (path, legacy):
+            for command in ("pending", "show", "check"):
+                self.assertEqual(json.loads(self.cli(command, file, "--json"))["verzeScenare"], 1)
+        self.assertIn("Verze scénáře 1", self.cli("show", path))
+        self.assertNotIn("verzeScenare", compile_document(path).data)
+        self.assertEqual(self.cli("run", path, "--json"), self.cli("run", legacy, "--json"))
+
+    def test_invalid_scenario_version(self):
+        annual = 'rok 2026\nvarianta "A"'
+        for header in ("verze", "verze 0", "verze 01", "verze -1", "verze 1.0", "verze 1 2",
+                       "verze = 1", "verze 1\nverze 1", "verze 1\n```\n```dane\nverze 1"):
+            with self.subTest(header=header), self.assertRaises(ScenarioError):
+                compile_document(self.write(header + "\n" + annual))
+        for code in ("verze 1", annual + "\nverze 1", 'verze 1\n' + annual + "\n```\n```dane\nverze 1"):
+            with self.subTest(code=code), self.assertRaises(ScenarioError):
+                compile_document(self.write(code))
+        path = self.write('  verze 2\n' + annual)
+        issue, = json.loads(self.cli("pending", path, "--json", error=True))["chyby"]
+        self.assertEqual((issue["druh"], issue["radek"], issue["sloupec"]), ("verze", 4, 3))
+        self.assertIn("Nepodporovaná verze scénáře 2", issue["zprava"])
+
+    def test_versions_across_files(self):
+        timeline = self.write('verze 1\nroky\nrok 2025\nprevezmi "rok.md" variantu "A"\nrok 2026 z 2025')
+        year = 'rok 2025\nvarianta "A"\npouzij "a.md"'
+        self.write(year, "rok.md")
+        self.write('verze 1\npouzij "b.md"', "a.md")
+        self.write("zamestnani = 300000", "b.md")
+        doc = compile_document(timeline)
+        self.assertEqual(doc.data["roky"][0]["varianta"]["zamestnani"], 300000)
+        self.assertEqual(doc.version, 1)
+        self.write("verze 2\nzamestnani = 300000", "b.md")
+        issue, = json.loads(self.cli("pending", timeline, "--json", error=True))["chyby"]
+        self.assertEqual((issue["druh"], issue["soubor"], issue["radek"]), ("verze", "b.md", 4))
+        for part in ("a.md:5", "verzi 2", "verzi 1", "migrací"):
+            self.assertIn(part, issue["zprava"])
+        self.write("verze 2\n" + year, "rok.md")
+        # Konflikt musi zustat chybou, i az ctecka rozpozna obe verze.
+        with patch("scenario_reader.SUPPORTED_VERSIONS", (1, 2)):
+            with self.assertRaisesRegex(ScenarioError, "rok.md:4:1.*plán.md:7"):
+                compile_document(timeline)
+            self.write('verze 2\nroky\nrok 2025\nprevezmi "rok.md" variantu "A"\nrok 2026 z 2025')
+            with self.assertRaisesRegex(ScenarioError, "a.md:4:1.*rok.md:7"):
+                compile_document(timeline)
+            self.write('pouzij "b.md"', "a.md")
+            with self.assertRaisesRegex(ScenarioError, "verzi 1 .*bez uvedené verze"):
+                compile_document(timeline)
+            self.write('verze 2\npouzij "b.md"', "a.md")
+            self.assertEqual(compile_document(timeline).version, 2)
+
+    def test_version_conflict_before_selection(self):
+        path = self.write('verze 1\nrok 2026\nvarianta "A"\nzamestnani = 120000\n'
+                          'varianta "B"\npouzij "podklad.md"')
+        child = self.write("verze 2\nzamestnani = ?", "podklad.md")
+        original = child.read_bytes()
+        for args in (("check", "--ready"), ("compile", "--varianta", "A"), ("snapshot", "--ready")):
+            with self.subTest(command=args[0]):
+                error = self.cli(args[0], path, *args[1:], error=True)
+                self.assertIn("podklad.md:4:1", error)
+                self.assertIn("plán.md:9", error)
+                self.assertEqual(child.read_bytes(), original)
 
     def test_scoped_includes(self):
         path = self.write('rok 2026\nvarianta "A"\npouzij "../spolecne/a.md"', "2026/rok.md")

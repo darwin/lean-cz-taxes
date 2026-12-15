@@ -5,6 +5,7 @@ na bytovou potřebu obstaranou od roku 2021. Ověřím svůj podíl na odpočtu.
 Děti zapíšu v pořadí, například [false, false] pro dvě děti bez průkazu ZTP/P.
 
 ```dane
+verze 1
 rok 2026
 varianta "Moje přiznání"
     zamestnani = ?

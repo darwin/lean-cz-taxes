@@ -7,6 +7,7 @@ Rok 2026, běžný pracovní poměr u jediného zaměstnavatele, hrubého 50 000
 Počítám jen se základní slevou na poplatníka. Do přijatých peněz vstupuje součet hrubých mezd. Daň a pojistné zaměstnance se odečtou ve výpočtu.
 
 ```dane
+verze 1
 rok 2026
 varianta "Celoroční pracovní poměr"
     mzdyPoMesicich = [

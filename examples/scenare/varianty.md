@@ -6,6 +6,7 @@ hranice mění jen příjem a odpovídající peněžní tok.
 ## Hlavní živnost a změna režimu
 
 ```dane
+verze 1
 rok 2026
 
 varianta "OSVC pausal"

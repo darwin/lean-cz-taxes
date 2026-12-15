@@ -80,6 +80,7 @@ class Document:
     site: Source
     series: bool
     data: dict
+    version: int
     sections: list = field(default_factory=list)
     options: Fields = field(default_factory=Fields)
     skipped: list = field(default_factory=list)
@@ -227,7 +228,7 @@ def frozen_variant(raw, site, name):
         raise site.error("Snímek nemá požadovanou strukturu.") from None
 
 
-def take_year(section, site, match, root, fingerprints, corrections):
+def take_year(section, site, match, root, fingerprints, corrections, version):
     path = reference(root, site, literal(match[1], site), "prevezmi")
     name = literal(match[2], site)
     relative = path.relative_to(root).as_posix()
@@ -237,7 +238,7 @@ def take_year(section, site, match, root, fingerprints, corrections):
         data, variant, sources = frozen_variant(read_local(path, root, site, fingerprints), fallback, name)
     else:
         # Otazniky vsech prevzatych roku hlasime spolecne az po sestaveni rady.
-        doc = compile_document(path, root, fingerprints, names=[name], pending=True)
+        doc = compile_document(path, root, fingerprints, names=[name], pending=True, imported_from=(version, site))
         data = doc.data
         variant, = data["varianty"]
         sources = doc.sites(doc.sections[0])
@@ -258,18 +259,19 @@ def take_year(section, site, match, root, fingerprints, corrections):
     section.imported = {"soubor": relative, "varianta": name, "typ": "snimek" if frozen else "scenar"}
 
 
-def compile_document(path, root=None, fingerprints=None, *, names=(), ready=False, pending=False, parents=False):
+def compile_document(path, root=None, fingerprints=None, *, names=(), ready=False, pending=False, parents=False,
+                     imported_from=None):
     root = Path(root).resolve() if root else Path(path).resolve().parent
-    stream = iter(read_files(path, root, fingerprints))
+    version, stream = read_files(path, root, fingerprints, imported_from=imported_from)
     start, header, included = next(stream)
     series = header == "roky"
     if series and (names or ready):
         raise start.error("Výběr variant vyžaduje roční scénář. Řada let musí zůstat souvislá.")
     if included or (not series and not re.fullmatch(r"rok\s+[0-9]{4}", header)):
-        raise statement_error(start, header, "Začněte řádkem rok 2026 nebo slovem roky pro navazující období.",
-                              ("rok", "roky"))
+        raise statement_error(start, header, "Uveďte rok 2026 nebo roky pro navazující období. Před nimi může být verze 1.",
+                              ("rok", "roky", "verze"))
     data = {"roky": []} if series else {"rok": int(header.split()[1]), "varianty": []}
-    document = Document(start, series, data)
+    document = Document(start, series, data, version)
     by_name = {}
     common = Fields()
     section = None
@@ -281,7 +283,7 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
                 raise site.error("Vložený podklad smí obsahovat jen údaje a další pouzij.")
             if year:
                 if not series:
-                    raise site.error("Pro více navazujících let začněte dokument slovem roky.")
+                    raise site.error("Pro více navazujících let uveďte před prvním rokem příkaz roky.")
                 name, base = year.groups()
                 if section and int(name) != int(section.name) + 1:
                     raise site.error("Roky musejí následovat bezprostředně po sobě.")
@@ -312,7 +314,7 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
             if section.imported or section.inputs.entries or "odhad" in section.options.as_object():
                 raise site.error("Pro rok už bylo zadáno převzetí, vlastní vstup nebo odhad parametrů.")
             corrections = document.options.as_object().get("korekce", "formulare")
-            take_year(section, site, take, root, fingerprints, corrections)
+            take_year(section, site, take, root, fingerprints, corrections, version)
             continue
 
         remove = REMOVE.fullmatch(line)

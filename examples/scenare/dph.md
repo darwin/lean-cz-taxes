@@ -6,6 +6,7 @@ Chci vědět, co se stane, pokud zákazník trvá na původní konečné ceně.
 Všechny doklady a skutečné platby v tomto příběhu jsou smyšlené.
 
 ```dane
+verze 1
 rok 2026
 varianta "Stejná konečná cena"
     dph.rozhodnuti = "2026-05-31"

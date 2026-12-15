@@ -5,6 +5,7 @@ Mzdu zadávám ročně, takže pojistné zaměstnance se zde nepočítá.
 Ověřím podmínky vedlejší činnosti a měsíce, kdy pro mě platí zdravotní minimum.
 
 ```dane
+verze 1
 rok 2026
 varianta "Při zaměstnání"
     zamestnani = ?                     # roční hrubá mzda

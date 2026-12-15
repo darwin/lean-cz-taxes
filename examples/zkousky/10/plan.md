@@ -7,6 +7,7 @@ Jde o jedinou DPP za leden 2026, jeden zaměstnavatel, 10 000 Kč hrubého, bez 
 Pro roční výpočet platí jen základní sleva na poplatníka. Do celkové daně započítám i daň z DPP mimo roční přiznání.
 
 ```dane
+verze 1
 rok 2026
 varianta "DPP mimo přiznání"
     dpp = [{"platce": 1, "mesic": 1, "odmeny": [10000], "prohlaseni": false}]

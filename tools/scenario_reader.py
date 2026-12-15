@@ -5,6 +5,7 @@ from datetime import date
 from decimal import Decimal
 from difflib import get_close_matches
 import hashlib
+from itertools import chain
 import json
 from pathlib import Path
 import re
@@ -241,14 +242,52 @@ def read_local(path, root, requested, fingerprints):
     return raw
 
 
-def read_files(entry, root=None, fingerprints=None):
+# Chybejici hlavicka ma vzdy vyznam verze 1, i po pridani dalsich verzi.
+SUPPORTED_VERSIONS = (1,)
+VERSION = re.compile(r"verze\s+([1-9][0-9]*)")
+
+
+def versioned_commands(text, name, expected, requested):
+    """Verze patri jednomu souboru. Overime ji pred rozbalenim prvniho pouzij."""
+    commands = (item for _, body in blocks(text, name) for item in statements(body))
+    first = next(commands, None)
+    if first is None:
+        raise Source(name).error("Bloky dane neobsahují žádné zadání.")
+    site, line = first
+    header = VERSION.fullmatch(line)
+    if header:
+        number = header[1]
+    else:
+        if re.match(r"verze\b", line):
+            raise site.error("Použijte verze a kladné celé číslo bez úvodních nul, například verze 1.")
+        number = "1"
+
+    versions = tuple(map(str, SUPPORTED_VERSIONS))
+    if expected is not None and number != str(expected):
+        origin = "" if header else " (bez uvedené verze)"
+        message = (f"Soubor {name} používá verzi {number}{origin}. Odkaz v {requested.file}:{requested.line} "
+                   f"vyžaduje verzi {expected}. Sjednoťte verze propojených souborů migrací.")
+        raise ScenarioError(site.issue(message, kind="verze"))
+    if number not in versions:
+        supported = ", ".join(f"verzi {v}" for v in versions)
+        message = (f"Nepodporovaná verze scénáře {number}. Toto vydání cz-tax podporuje {supported}. "
+                   "Použijte kompatibilní vydání cz-tax.")
+        raise ScenarioError(site.issue(message, kind="verze"))
+    if header:
+        first = next(commands, None)
+        if first is None:
+            raise site.error("Za verzí chybí zadání v bloku dane.")
+    return int(number), chain([first], commands)
+
+
+def read_files(entry, root=None, fingerprints=None, *, imported_from=None):
     """Povolime jen mistni podklady v adresari scenare, i po rozbaleni symbolickych odkazu."""
     path = Path(entry).resolve()
     root = Path(root).resolve() if root else path.parent
     if not path.is_relative_to(root):
         raise Source(path.name).error("Vstup je mimo zvolený kořen scénářů.")
 
-    def visit(path, stack, requested):
+    def visit(path, stack, requested, expected):
         name = path.relative_to(root).as_posix()
         if path in stack:
             chain = " → ".join(p.relative_to(root).as_posix() for p in (*stack, path))
@@ -259,17 +298,20 @@ def read_files(entry, root=None, fingerprints=None):
             text = read_local(path, root, requested, fingerprints).decode("utf-8-sig")
         except UnicodeError:
             raise requested.error(f"Nelze přečíst {name} jako UTF-8.") from None
-        count = 0
-        for _, body in blocks(text, name):
-            for site, line in statements(body):
-                count += 1
-                include = re.fullmatch(rf"pouzij\s+({QUOTED})", line)
-                if not include:
-                    yield site, line, bool(stack)
-                    continue
-                child = reference(root, site, literal(include[1], site), "pouzij")
-                yield from visit(child, (*stack, path), site)
-        if not count:
-            raise Source(name).error("Bloky dane neobsahují žádné zadání.")
+        version, commands = versioned_commands(text, name, expected, requested)
+        return version, expand((*stack, path), commands, version)
 
-    yield from visit(path, (), Source(path.name))
+    def expand(stack, commands, version):
+        for site, line in commands:
+            if re.match(r"verze\b", line):
+                raise site.error("Verze smí být uvedena jen jednou jako první příkaz souboru.")
+            include = re.fullmatch(rf"pouzij\s+({QUOTED})", line)
+            if not include:
+                yield site, line, len(stack) > 1
+                continue
+            child = reference(root, site, literal(include[1], site), "pouzij")
+            _, nested = visit(child, stack, site, version)
+            yield from nested
+
+    version, requested = imported_from or (None, Source(path.name))
+    return visit(path, (), requested, version)
