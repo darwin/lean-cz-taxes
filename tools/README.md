@@ -47,7 +47,7 @@ Běžné příkazy [`cz-tax`](../cz-tax) vystačí s Pythonem 3.9 a jeho standar
 Po malé úpravě spusťte `just check-fast`. Jednu sadu lze spustit přímo, například
 `python3 -BEs tools/test_scenarios.py`. [Úplná kontrola](../justfile) `just check` zahrnuje tyto oblasti.
 
-- **Vstupy a výpočty** pokrývají [CLI modelu](test_cli.py), [firmy](test_business.py), [scénáře](test_scenarios.py), [přiznání EPO](test_epo.py),
+- **Vstupy a výpočty** pokrývají [CLI modelu](test_cli.py), [firmy](test_business.py), [DPH](test_vat.py), [scénáře](test_scenarios.py), [přiznání EPO](test_epo.py),
   [plánování](test_planning.py) a [opakované návštěvy s agentem](test_visits.py).
 - **Rozhraní** ověřují [instalace a doplňování](test_environment.py), [terminál](test_terminal.py),
   [prezentace a obsah HTML](test_presentation.py) a [spustitelné ukázky v dokumentaci](test_docs.py).

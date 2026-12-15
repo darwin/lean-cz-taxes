@@ -1,0 +1,15 @@
+{
+  "rok": 2026,
+  "platceOd": "2026-02-15",
+  "prodeje": [
+    {"id": "servis", "druh": "sluzba", "datum": "2026-02-24", "vystaveno": "2026-02-25",
+     "sazba": 21, "zarazeni": "Servis počítače", "puvod": "Objednávka A",
+     "sDani": false, "cena": 10000, "platby": [{"datum": "2026-03-03", "castka": 12100}]}
+  ],
+  "nakupy": [
+    {"id": "dily", "datum": "2026-02-17", "doruceno": "2026-02-18", "ucel": "plny",
+     "zaklad": 4000, "dan": 840, "sazba": 21, "zaplaceno": "2026-02-19",
+     "uplatneni": [{"obdobi": "2026-02-28", "castka": 840}]}
+  ],
+  "vyporadani": [{"obdobi": "2026-02-28", "datum": "2026-03-25", "odvod": 1260}]
+}

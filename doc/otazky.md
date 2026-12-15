@@ -25,6 +25,7 @@ v [přehledu ověření](overeni.md#pokrytí-podle-roku). Čísla odkazují na p
 | [12. Zálohy na daň](#12-poslední-známá-daňová-povinnost-pro-zálohy--38a) | Otevřeno | Zvýhodnění na děti může změnit počet záloh. Zbývá mj. přirážka za rok 2027. |
 | [13. Splatnost zdravotního pojistného](#13-posun-splatnosti-zdravotního-pojistného-na-pracovní-den) | Otevřeno | Posun na pracovní den mění termín. Praxe pojišťoven posun podporuje. |
 | [14. Dohody v roce 2027](#14-příjmy-podle--6-odst-4-a-povinnost-podat-přiznání-od-roku-2027--38g) | Otevřeno | Zahrnutí některých příjmů do limitu může změnit povinnost podat přiznání. |
+| [15. Přechod na DPH](#15-zaokrouhlení-a-přechod-na-plátcovství-dph) | Otevřeno | Rozdělení DPH mezi dílčí úhrady a přenos haléřů do ročního výsledku. |
 
 ## 1. „Příjem podle § 6 nebo 7“ pro nárok na daňový bonus (§ 35c odst. 4)
 
@@ -289,3 +290,13 @@ Do roku 2026 se příjem podle § 6 odst. 4 danil srážkou a § 38g odst. 1 ho 
 - **Dopad:** jen řádek `podat priznani § 38g` za rok 2027 u poplatníka s dohodami bez prohlášení. Dvanáct odměn po 12 000 Kč podle čtení A přiznání nevyžaduje, podle čtení B ano. Daň se neliší. Varianty označuje výklad `annual.filing-separate`.
 
 K otázkám 9, 10 a 12 uvádí strojový doklad u dotčených variant výklady `gift.precision`, `flat-expenses.precision`, `flat-rent.precision`, `flat-tax.rounding`, `flat-paid.balance`, `foreign-credit.base` a `advances.liability`. Seznam `korekce` odděleně popisuje změněné hodnoty, jejich důvod a doklad za dané období. [Formát dokladu](vystup.md#doklad-v-json)
+
+## 15. Zaokrouhlení a přechod na plátcovství DPH
+
+U zálohy před registrací zůstává do plnění celé inkaso příjmem. Pokud dílčí platby
+pokračují i po uskutečnění, přiřazuje jim [srovnání](dph.md#porovnání-s-podnikáním)
+daň z doplatku poměrně podle kumulativního inkasa. Při úplném předplacení vyrovná rozdíl
+při uskutečnění. Ověřit postup pro OSVČ s platbami rozloženými přes konec roku a s pozdějším
+vrácením přeplatku. Roční přenos zaokrouhlí až celkové příjmy a výdaje, viz také
+[otázku 9](#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2).
+[Ověření v EPO](../examples/formulare/dphdp3.json) se týká součtů celých korun.

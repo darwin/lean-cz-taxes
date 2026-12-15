@@ -1,0 +1,157 @@
+# Tuzemská DPH z dokladů
+
+[Ukázka evidence](../examples/dph.json) · [Dvě ceny stejné služby](../examples/scenare/dph.md) · [Hranice modelu](hranice-modelu.md#obrat-pro-registraci-k-dph)
+
+```sh
+lake exe dpfo dph examples/dph.json
+./cz-tax dph examples/scenare/dph.md
+./cz-tax dph examples/scenare/dph.md --formy --json
+```
+
+První příkaz vrátí JSON za rok 2026. Plátce začíná 15. února, do konce měsíce prodá služby
+za 10 000 Kč bez daně a uplatní odpočet z dílů za 4 000 Kč bez daně. Na výstupu má 2 100 Kč,
+na vstupu 840 Kč. Přiznání a platba 1 260 Kč připadají na 25. března. Při záměně cen
+vznikne nadměrný odpočet 1 260 Kč. Stejné výsledky dopočítal [formulář EPO](../examples/formulare/dphdp3.json).
+
+Druhý a třetí příkaz vycházejí ze zálohy 2 000 Kč přijaté před registrací. Zbytek je zaplacen po
+dokončení služby. Jak se liší možnosti po úhradě dodavateli a finančnímu úřadu?
+
+| Při původní ceně 12 100 Kč | Faktura včetně DPH | DPH na výstupu | Odpočet | Skutečný odvod | Tok před daní z příjmů a pojistným |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Zachovám koncovou cenu | 12 100 | 2 100 | 840 | 1 260 | 6 000 |
+| Zachovám cenu bez daně | 14 641 | 2 541 | 840 | 1 701 | 8 100 |
+
+## Jeden doklad
+
+Příkaz `dph` rozliší [původní seznam plnění](plany.md#obrat-pro-registraci-k-dph) se stejným textovým
+výstupem, samotný `doklad` plátce a roční evidenci. Vždy uveďte `rok` od 2025 do 2027.
+Částky jsou v Kč s přesností na haléře a data ve tvaru RRRR-MM-DD.
+
+```json
+{
+  "rok": 2026,
+  "doklad": {
+    "hotove": true,
+    "polozky": [
+      {"cena": 1210, "sDani": true, "sazba": 21, "zarazeni": "Servis", "puvod": "Objednávka A"},
+      {"cena": 1000, "sDani": false, "sazba": 12, "zarazeni": "Ubytování", "puvod": "Objednávka B"}
+    ]
+  }
+}
+```
+
+Každá položka potřebuje sazbu, její věcné `zarazeni` a `puvod`. `vedlejsi` výdaje a `sleva` se zadávají
+stejně jako hlavní cena, s daní nebo bez ní. Slevou lze cenu snížit až na nulu.
+Výstup uvádí přesný výpočet jako celé číslo nebo zlomek, částky po sazbách a konečnou úhradu.
+`hotove` zaokrouhlí až součet s daní na celé Kč. Rozdíl zůstane mimo základ a daň.
+
+## Roční evidence a registrace
+
+Pro celý výpočet lze zadat seznamy `prodeje`, `nakupy`, `opravy` a `vyporadani`. První tři mají
+společný prostor pro jedinečná textová ID. V Markdownu patří evidence do `dph` pod pojmenovanou
+variantou, rok zůstává v hlavičce. Odvozená varianta nahradí vždy celý změněný seznam.
+Volba `--varianta` umožňuje počítat jen jeden případ.
+
+- Dřívější vznik plátcovství doložte dnem `platceOd`. Pro dobrovolnou registraci zadejte místo toho
+  den oznámení rozhodnutí `rozhodnuti`. Plátcovství pak začíná následující den.
+- U dosavadního neplátce se sečtou uskutečněná plnění za každý kalendářní rok zvlášť. Pro přechod
+  do ledna ponechte v evidenci i předchozí rok. Obrat se vynuluje, stav plátce se zachová.
+  `keDni` vybere den pro přehled `registrace`. Odděleně se vrací `konecRoku` a celoroční přiznání.
+- Po překročení 2 000 000 Kč počítáme se začátkem příštího roku. Pro dřívější vznik uveďte
+  v `volba` datum přihlášky s touto volbou. Kontroluje se lhůta deseti pracovních dnů.
+  Po překročení 2 536 500 Kč vznikne plátcovství další den. Pole `prihlaskaDo` a případně
+  `druhaPrihlaskaDo` uvádějí lhůty. Rovnost nestačí. Pro samotná plnění bez nároku
+  se uplatní zvláštní postup podle § 6 odst. 3.
+- Výchozí `rezim` prodeje je `zdanitelne`. Pro osvobozená plnění vynechte sazbu a uveďte
+  `osvobozenoSNarokem`, `osvobozenoObrat` pro § 4a odst. 1 písm. c), `prilezitostneDoplnkove`
+  nebo `osvobozenoOstatni`. `mimoradnyProdejMajetku: true` značí dlouhodobý majetek mimo
+  obvyklou činnost. U každého prodeje uvidíte příspěvek do obratu a důvod.
+
+## Uskutečnění a zálohy
+
+Jeden prodej obsahuje pole jedné cenové položky, `id`, `datum` a `druh`. Více sazeb téže zakázky
+rozdělte na samostatné identifikovatelné položky. Den vystavení běžného dokladu je `vystaveno`.
+
+| Druh | Rozhodný den |
+| --- | --- |
+| `zbozi` | Dodání |
+| `sluzba` | Dřívější z poskytnutí služby a vystavení daňového dokladu |
+| `dilci` | Den dílčího plnění uvedený ve smlouvě |
+| `dilo` | Převzetí díla, u dílčí části případně dřívější `smluvniDen` |
+
+Do `platby` patří skutečné inkaso včetně daně s poli `datum` a `castka`.
+U zálohy uveďte `urcite`, zda byl znám předmět, místo a sazba, a případně tehdejší `sazba`.
+Záloha před registrací či při neurčitém plnění je jen příjmem peněz. Zdaněné zálohy se objeví
+v příslušných přiznáních a v poli `jizPriznano`. Do `vyuctovani` vstupuje zbytek. Při přeplatku
+se částky odečtou od poslední zálohy v původních sazbách. Záporné `zbyvaUhradit` vyjadřuje přeplatek.
+Do obratu vstupuje celé uskutečněné plnění bez daně jen jednou.
+
+## Odpočty a přiznání
+
+U nákupu uveďte `id`, den vzniku povinnosti dodavatele `datum`, `zaklad`, `sazba`, `dan` z dokladu
+a `ucel` s hodnotou `plny`, `bezNaroku` či `reprezentace`. Smíšené využití `smiseny` výpočet odmítne.
+Dále lze uvést `vystaveno`, `doruceno`, `zaplaceno` a příznak pořízení `majetek`.
+Chybějící den doručení znamená chybějící doklad. Nárok může existovat i v takovém případě.
+
+Skutečné čerpání je seznam `uplatneni`. Zadejte za každé období jedinou `castka` a libovolný
+den `obdobi` uvnitř něj. Volitelné `podano` označuje skutečné podání. U čerpání v minulém roce
+doložte i `ctvrtletne`. Pro nárok z roku 2024 je povinné `puvodneCtvrtletne` kvůli tříleté lhůtě.
+Čerpání jednoho dokladu se sčítá včetně předchozích let, odpočet nad zbývající nárok výpočet odmítne.
+Uplatnění za část nároku rozdělí základ poměrně.
+
+U [květnového nákupu z příkladu GFŘ](../examples/priklady/fs-dph-odpocet-2025.json) došel doklad
+3. července 2025. Nejčasnějším obdobím je červenec nebo třetí čtvrtletí. Poslední možností
+je listopad nebo třetí čtvrtletí 2027, přiznání musí být podáno do 31. prosince 2027.
+[Metodika GFŘ, příklad 2](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/94497_Novela_2025_Informace_zmeny_naroku_odpocet_dane.pdf#page=3)
+
+Měsíc je výchozí. Pro čtvrtletí nastavte `ctvrtletne: true`, `minulyObrat` a datum změny `oznameno`
+nebo `pokracovani: true`. Ověřuje se obrat do 15 milionů Kč, včasnost oznámení, příznak `skupina`,
+den `nespolehlivyOd` a rok registrace. Pro další rok po registraci je nutná doložená `vyjimka`.
+Po vzniku nespolehlivosti se od následujícího čtvrtletí počítá po měsících.
+
+Každé období v `priznani` uvádí začátek a konec, řádky 1, 2, 40 a 41 s jednotlivými doklady,
+součty 46 a 62 až 65, lhůtu podání a úhrady s posunem na pracovní den. I prázdné období
+má přiznání. Do `vyporadani` patří skutečné platby s dnem uvnitř příslušného `obdobi`,
+dnem platby `datum` a buď částkou `odvod`, nebo `vratka`. Platba za prosinec může přijít
+v lednu. U přiznání je přiřazená prosinci, v toku připadne na leden.
+
+## Opravy
+
+```json
+{
+  "id": "dobropis", "puvodni": "servis", "duvod": "sleva", "zaklad": 1000,
+  "datum": "2026-04-30", "vystaveno": "2026-05-01", "usili": "2026-05-01",
+  "zjisteno": "2026-04-30", "doruceno": "2026-05-04", "zaplaceno": "2026-05-11"
+}
+```
+
+Takový záznam v seznamu `opravy` sníží prodej z [ukázky](../examples/dph.json) o 1 000 Kč
+a daň o 210 Kč. Dodavatel vyvine úsilí k předání dokladu v květnu. Odběratel o slevě ví už v dubnu.
+Při měsíčním režimu proto strany upraví různá přiznání. Pro druhou stranu lze uvést
+`protistranaCtvrtletne`. Do vlastních řádků vstoupí pouze oprava odpovídající směru původního dokladu.
+
+- U `sleva`, `vraceni` a `zvyseni` uveďte kladnou velikost změny základu. `storno` ruší celý
+  zbývající základ. Opravy stejného dokladu řaďte chronologicky. `datum` je den rozhodné skutečnosti,
+  `usili` den doložené snahy dostat doklad k příjemci a `zjisteno` den, kdy se o změně dozvěděl
+  nebo dozvědět měl a mohl. U zvýšení je doručení nejčasnější možností ke zvýšení odpočtu.
+- `chyba` se `spravnaSazba` opraví chybně zdaněný původní základ. Rozpis zachová původní položku,
+  odúčtuje ji a vloží správnou. `predOpravouChyb` a `zmenaDodatecnym` oddělí původní saldo
+  od rozdílu. Pro chybu použijte samostatnou opravu bez souběžných změn ceny.
+
+## Porovnání s podnikáním
+
+`./cz-tax dph --formy` a [porovnání OSVČ a s.r.o.](plany.md#osvč-nebo-sro) používají stejnou evidenci.
+V JSON pro `tools/legal_form.py` ponechte rok nahoře a místo `prijmy` a `vydaje` zadejte objekt
+`dph` s evidencí bez vlastního roku. Variantu bez DPH lze zadat jako dřív. Pro jinou cenovou politiku
+změňte konkrétní doklady a skutečné platby. Vyhledávání hranice podle pouhého ročního součtu
+není pro doklady dostupné.
+
+Výstup `penize` rozliší fakturaci, příjmy a výdaje OSVČ podle plateb, výnosy a náklady firmy
+podle uskutečnění a pořizovací cenu majetku. Nárokovatelná daň z nákupu nevstupuje do ceny.
+Peníze před přímými daněmi a pojistným odpovídají inkasu včetně DPH sníženému o platby
+dodavatelům a skutečné odvody a zvýšenému o přijaté vratky. Přenos `proRocniModel`
+zaokrouhlí až roční součty. Řádek firmy ukazuje také tok po dani a výplatě. Záporný tok
+upozorňuje na potřebu dalších peněz i při účetním zisku.
+
+`pausalMoznyDleDph` posuzuje jen podmínku DPH. Pokud plátcovství nebo registrační povinnost
+vylučují paušální daň, srovnání vynechá její pásma. Výdajový paušál zůstává samostatnou možností.

@@ -1,0 +1,27 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "Generální finanční ředitelství, změny v nároku na odpočet DPH, příklad 2 na straně 3",
+    "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/94497_Novela_2025_Informace_zmeny_naroku_odpocet_dane.pdf#page=3"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "vznik": {"nazev": "Vznik nároku", "model": "nakupy[0].datum"},
+    "doklad": {"nazev": "Doručení dokladu", "model": "nakupy[0].doruceno"},
+    "konec": {"nazev": "Poslední den k podání přiznání s odpočtem", "model": "nakupy[0].lhuta"}
+  },
+  "priklady": [
+    {
+      "nazev": "Nákup zboží v květnu a doručení dokladu v červenci 2025",
+      "popis": "Příklad uvádí dny uskutečnění a doručení i konec lhůty. Částka nákupu a začátek plátcovství jsou zvolené pro běh modelu. Metodika rovněž uvádí jako první období červenec či třetí čtvrtletí 2025 a jako poslední listopad či třetí čtvrtletí 2027.",
+      "obdobi": 2025,
+      "overeno": "2026-12-15",
+      "obdobiModelu": 2025,
+      "vstup": {"rok": 2025, "platceOd": "2022-01-01", "nakupy": [
+        {"id": "zbozi", "datum": "2025-05-26", "doruceno": "2025-07-03", "ucel": "plny", "sazba": 21, "zaklad": 1000, "dan": 210}
+      ]},
+      "hodnoty": {"vznik": "2025-05-26", "doklad": "2025-07-03", "konec": "2027-12-31"},
+      "zadano": {"vznik": "2025-05-26", "doklad": "2025-07-03"}
+    }
+  ]
+}

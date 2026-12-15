@@ -47,13 +47,13 @@ Přehled sestavuje `tools/external_cases.py` ze záznamů a `just check` ověř�
 
 | Druh zdroje | Zdrojů | Případů | Porovnaných hodnot | Z toho dopočítal zdroj | Odchylek s důvodem | Částí mimo model |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| formulář | 8 | 84 | 756 | 717 | 33 | 4 |
-| úřední příklad | 14 | 115 | 265 | 216 | 0 | 16 |
+| formulář | 9 | 89 | 801 | 742 | 33 | 4 |
+| úřední příklad | 15 | 116 | 268 | 217 | 0 | 16 |
 | zkouška | 4 | 15 | 59 | 57 | 1 | 9 |
 | výuka | 6 | 28 | 151 | 143 | 11 | 2 |
-| **celkem** | **32** | **242** | **1231** | **1133** | **45** | **31** |
+| **celkem** | **34** | **248** | **1279** | **1159** | **45** | **31** |
 
-Z 359 deklarací s oporou pravidla se varianty vnějších případů dotknou 293. Z 146 druhů řádků tabulky porovnávají případy 90.
+Z 388 deklarací s oporou pravidla se varianty vnějších případů dotknou 311. Z 146 druhů řádků tabulky porovnávají případy 90.
 
 <details>
 <summary>Jednotlivé zdroje a odkazy na záznamy</summary>
@@ -66,6 +66,7 @@ Z 359 deklarací s oporou pravidla se varianty vnějších případů dotknou 29
 | [Přiznání k dani z příjmů fyzických osob, přílohy č. 1 až 4, slevy a stránka Zálohy elektronického formuláře „Daň z příjmů fyzických osob - od roku 2024 včetně“ na portálu MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_DP7) | formulář | `dpfo` | 49 | 555 | 13 | [dpfdp7-prilohy.json](../examples/formulare/dpfdp7-prilohy.json) |
 | [Přiznání k dani z příjmů fyzických osob, elektronický formulář „Daň z příjmů fyzických osob - od roku 2024 včetně“ na portálu MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_DP7) | formulář | `dpfo` | 2 | 16 | 6 | [dpfdp7.json](../examples/formulare/dpfdp7.json) |
 | [Přiznání k dani z příjmů fyzických osob pro poplatníky mající pouze příjmy ze závislé činnosti ze zdrojů na území České republiky, elektronický formulář na portálu MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_ZC2) | formulář | `dpfo` | 7 | 68 | 13 | [dpfzc2.json](../examples/formulare/dpfzc2.json) |
+| [EPO, přiznání k dani z přidané hodnoty za rok 2026, oddíl C](https://adisspr.mfcr.cz/pmd/epo/novy/DPH_DP3) | formulář | `dph` | 5 | 45 | 0 | [dphdp3.json](../examples/formulare/dphdp3.json) |
 | [EPO, daň z příjmů právnických osob za rok 2026, II. oddíl](https://adisspr.mfcr.cz/pmd/epo/novy/DPP_D10) | formulář | `sro` | 2 | 12 | 0 | [dppd10.json](../examples/formulare/dppd10.json) |
 | [EPO, daň z příjmů právnických osob za rok 2025, II. oddíl](https://adisspr.mfcr.cz/pmd/epo/novy/DPP_DP9) | formulář | `sro` | 2 | 12 | 0 | [dppdp9.json](../examples/formulare/dppdp9.json) |
 | [ACCA, zkouška TX-CZE, prosinec 2025, zpráva zkoušejícího, příklad 2](https://www.accaglobal.com/content/dam/acca/global/PDF-students/acca/f6/examreports/tx_cze_examiner_report_d25.pdf#page=4) | zkouška | `dpfo` | 1 | 4 | 0 | [acca-tx-cze-2025-12.json](../examples/priklady/acca-tx-cze-2025-12.json) |
@@ -76,6 +77,7 @@ Z 359 deklarací s oporou pravidla se varianty vnějších případů dotknou 29
 | [Ekonomikon, společnost s ručením omezeným v roce 2026, rozdělení zisku a zdanění](https://ekonomikon.cz/byznys/druhy-obch-spolecnosti/sro/#k8) | výuka | `sro` | 1 | 5 | 0 | [ekonomikon-sro-2026.json](../examples/priklady/ekonomikon-sro-2026.json) |
 | [Finanční správa, daňový kalendář pro roky 2025 a 2026](https://financnisprava.gov.cz/cs/danovy-kalendar) | úřední příklad | `terminy` | 6 | 33 | 0 | [fs-danovy-kalendar.json](../examples/priklady/fs-danovy-kalendar.json) |
 | [Finanční správa, databáze dotazů veřejnosti k dani z příjmů fyzických osob](https://app.fs.gov.cz/dotazy-verejnosti/) | úřední příklad | `dpfo` | 6 | 7 | 0 | [fs-dotazy-verejnosti.json](../examples/priklady/fs-dotazy-verejnosti.json) |
+| [Generální finanční ředitelství, změny v nároku na odpočet DPH, příklad 2 na straně 3](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/94497_Novela_2025_Informace_zmeny_naroku_odpocet_dane.pdf#page=3) | úřední příklad | `dph` | 1 | 3 | 0 | [fs-dph-odpocet-2025.json](../examples/priklady/fs-dph-odpocet-2025.json) |
 | [Generální finanční ředitelství, informace ke změnám v plátcovství DPH od 1. 1. 2025 (č. j. 11977/25/7100-30118-203500)](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/11977_25_Informace_ke_zmenam_v_platcovstv2025.pdf#page=3) | úřední příklad | `dph` | 4 | 4 | 0 | [fs-dph-platcovstvi-2025.json](../examples/priklady/fs-dph-platcovstvi-2025.json) |
 | [Finanční správa, tiskové zprávy k lhůtám přiznání za rok 2025 a k oznámením o paušálním režimu pro roky 2025 až 2027](https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2026/pausalni-dan-2027-nove-zalohy-a-moznost-eet-off) | úřední příklad | `terminy` | 6 | 7 | 0 | [fs-lhuty-tiskove-zpravy.json](../examples/priklady/fs-lhuty-tiskove-zpravy.json) |
 | [Finanční správa, dotazy a odpovědi k paušální dani](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/dotazy-a-odpovedi/dotazy-a-odpovedi-k-pausalni-dani) | úřední příklad | `dpfo` | 9 | 15 | 0 | [fs-pausalni-dan-dotazy.json](../examples/priklady/fs-pausalni-dan-dotazy.json) |

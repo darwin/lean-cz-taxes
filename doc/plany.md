@@ -10,6 +10,10 @@ Markdownem.
 
 ## Obrat pro registraci k DPH
 
+Pro [sazby, zálohy, odpočty a přiznání](dph.md) slouží stejný příkaz s evidencí dokladů.
+`./cz-tax dph examples/scenare/dph.md --formy` porovná dvě ceny při přechodu na plátcovství.
+Následující krátké zadání stačí k samotnému obratu.
+
 Příkaz `lake exe dpfo dph <soubor.json>` vypíše roční obrat a den vzniku plátcovství podle § 4a a § 6 zákona
 č. 235/2004 Sb. Vyzkoušejte následující zadání.
 
@@ -183,7 +187,8 @@ společnosti a `zdravotniPojisteniJinak:false` přičte společníkovi bez mzdy 
 příjmů. Výstup uvádí výdajový paušál, skutečné výdaje, každé pásmo paušálního režimu, ve kterém je daň rovna
 paušální dani, a s.r.o. se samou dividendou, s minimální mzdou a s nejvýhodnější mzdou.
 
-Řádky OSVČ počítá roční model, řádky s.r.o. příkaz `sro`.
+Řádky OSVČ počítá roční model, řádky s.r.o. příkaz `sro`. Místo ročních příjmů a výdajů lze
+použít [evidenci DPH](dph.md#porovnání-s-podnikáním).
 
 Ukázková živnost vychází 390 072 Kč v prvním pásmu paušálního režimu, 335 876 Kč se skutečnými výdaji, 303
 980 Kč s výdajovým paušálem a 335 750 Kč jako s.r.o. se samou dividendou. Volba `--hranice-do 8000000`

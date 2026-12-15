@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+from decimal import Decimal
 import json
 from pathlib import Path
 
@@ -7,7 +8,7 @@ from model_cli import annual_options, money_json, run_model
 
 ACTIVITIES = ("zivnost", "remeslo", "jine", "najemObchodni")
 COMPANY = {"kRozdeleni", "vyplatitNejvyse", "polozky", "majetek", "ztraty"}
-KEYS = COMPANY | {"rok", "korekce", "prijmy", "vydaje", "cinnost", "osobni", "nakladySro", "zdravotniPojisteniJinak"}
+KEYS = COMPANY | {"dph", "rok", "korekce", "prijmy", "vydaje", "cinnost", "osobni", "nakladySro", "zdravotniPojisteniJinak"}
 ASSUMPTIONS = [
     "OSVČ vykonává hlavní činnost po celý rok a platí zdravotní minimum ve všech měsících.",
     "Výdaje jsou daňově uznatelné v obou formách a v paušálním režimu se jen platí.",
@@ -18,14 +19,28 @@ ASSUMPTIONS = [
 ]
 
 
-def read_business(data):
+def read_business(data, vat=None):
     unknown = set(data) - KEYS
     if unknown:
         raise ValueError(f"neznámé klíče: {', '.join(sorted(unknown))}")
-    business = {**annual_options(data), "firma": {k: data[k] for k in sorted(COMPANY & data.keys())}, "cinnost": data.get("cinnost", "zivnost"), "osobni": data.get("osobni"),
+    business = {**annual_options(data), "firma": {k: data[k] for k in sorted(COMPANY & data.keys())},
+                "cinnost": data.get("cinnost", "zivnost"), "osobni": data.get("osobni"),
                 "nakladySro": data.get("nakladySro", 0), "jinak": data.get("zdravotniPojisteniJinak", True)}
     if business["cinnost"] not in ACTIVITIES:
         raise ValueError(f"cinnost musí být jedna z: {', '.join(ACTIVITIES)}")
+    if "dph" in data:
+        if "prijmy" in data or "vydaje" in data:
+            raise ValueError("Při zadání dph se příjmy i výdaje odvodí z dokladů. Vynechte roční součty.")
+        evidence = data["dph"]
+        if not isinstance(evidence, dict) or set(evidence) & {"rok", "plneni", "doklad"}:
+            raise ValueError("dph musí být evidence plnění bez vlastního roku")
+        if vat is None:
+            vat = run_model({**evidence, "rok": business["rok"]}, "dph", parse_float=Decimal)
+        if any(s["rezim"] != "zdanitelne" for s in vat["prodeje"]):
+            raise ValueError("Srovnání právních forem vyžaduje jen běžné tuzemské prodeje.")
+        cash = vat["penize"]["proRocniModel"]
+        data = {**data, "prijmy": cash["prijmy"], "vydaje": cash["vydaje"]}
+        business["dph"] = vat
     for key in ("prijmy", "vydaje"):
         if not isinstance(data.get(key), int) or isinstance(data[key], bool) or data[key] < 0:
             raise ValueError(f"{key} musí být nezáporné celé Kč")
@@ -44,15 +59,25 @@ def self_employed(business, income):
         return fields
     activity = business["cinnost"]
     premiums = {"zdravotniMinimumMesicu": 12, "duchodoveHlavniMesicu": 12}
-    return [variant("OSVČ výdajový paušál", {activity: income, "vydaje": "pausal"}, pojistne=premiums),
+    ordinary = [variant("OSVČ výdajový paušál", {activity: income, "vydaje": "pausal"}, pojistne=premiums),
             variant("OSVČ skutečné výdaje", {activity: income, "vydaje": "skutecne", "skutecneVydaje": business["vydaje"]},
-                    pojistne=premiums)] + [
+                    pojistne=premiums)]
+    if "dph" in business and not business["dph"]["pausalMoznyDleDph"]:
+        return ordinary
+    return ordinary + [
         variant(f"OSVČ paušální režim, {band}. pásmo", {activity: income}, pausalniRezim={"pasmo": band})
         for band in (1, 2, 3)]
 
 
+def company_profit(business, income):
+    if "dph" in business:
+        cash = business["dph"]["penize"]["proRocniModel"]
+        return cash["vynosy"] - cash["naklady"] - business["nakladySro"]
+    return income - business["vydaje"] - business["nakladySro"]
+
+
 def company_request(business, income, steps):
-    profit = income - business["vydaje"] - business["nakladySro"]
+    profit = company_profit(business, income)
     request = {**business["firma"], "rok": business["rok"], "zisk": profit, "mesicu": 12, "mesicniMzda": 0, "hledatMzdu": True,
                "zdravotniPojisteniJinak": business["jinak"],
                # Pro konecne srovnani urci nejmensi mozny krok model podle dostupne mzdy.
@@ -67,7 +92,7 @@ def forms(business, incomes, steps=None):
     width = len(self_employed(business, 0))
     scenarios = [v for income in incomes for v in self_employed(business, income)]
     assessed = run_model({**annual_options(business), "varianty": scenarios})["varianty"]
-    profitable = [x for x in incomes if x - business["vydaje"] - business["nakladySro"] >= 0]
+    profitable = [x for x in incomes if company_profit(business, x) >= 0]
     companies = dict(zip(profitable, run_model([company_request(business, x, steps) for x in profitable], "sro")))
     result = []
     for i, income in enumerate(incomes):
@@ -92,6 +117,14 @@ def forms(business, incomes, steps=None):
                 rows.append({"forma": name, "cistaCastka": search["cistaCastka"],
                              "mesicniMzda": search["mesicniMzda"], "krokMzdy": search["krok"],
                              "ponechano": search["vysledek"]["retained"]})
+        if "dph" in business:
+            cash = business["dph"]["penize"]
+            for row in rows:
+                if "ponechano" in row:
+                    row["tokFirmyPoDaniAVyplate"] = cash["tok"] - company_profit(business, income) - business["nakladySro"] + row["ponechano"]
+                else:
+                    # Nahradime cisty zaklad penezniho toku skutecnymi platbami, vcetne DPH jen jednou.
+                    row["cistaCastka"] += cash["tok"] - (income - business["vydaje"])
         result.append(rows)
     return result
 
@@ -143,13 +176,26 @@ def boundaries(business, lo, hi, step):
 
 
 def compare(business, upto=None, step=50000):
+    if upto is not None and "dph" in business:
+        raise ValueError("Pro různé příjmy s konkrétními doklady porovnejte samostatné varianty bez --hranice-do.")
     rows, = forms(business, [business["prijmy"]])
     top = max(r["cistaCastka"] for r in rows)
     winners = [r["forma"] for r in rows if r["cistaCastka"] == top]
     result = {"rok": business["rok"], "prijmy": business["prijmy"], "vydaje": business["vydaje"],
-              "ziskSro": business["prijmy"] - business["vydaje"] - business["nakladySro"],
+              "ziskSro": company_profit(business, business["prijmy"]),
               "formy": rows, "nejlepsi": "shoda" if leader(rows) == "shoda" else winners[0],
               "nejlepsiFormy": winners, "presneMzdy": wage_step(rows) == 1, "predpoklady": ASSUMPTIONS}
+    if "dph" in business:
+        vat = business["dph"]
+        result["dph"] = {k: vat[k] for k in ("konecRoku", "pausalMoznyDleDph", "penize")}
+        result["predpoklady"] = ASSUMPTIONS[:-1] + [
+            "Obě formy mají stejnou historii plátcovství a stejná plnění. OSVČ používá inkaso a firma výnosy.",
+            "Podíl je účetně rozdělitelný. Případný nedostatek peněz ukáže tok firmy po dani a výplatě.",
+            "Jen tuzemská DPH. Ručení a budoucí důchodové nároky zůstávají mimo srovnání."]
+        if any(value != vat["penize"][key] for key, value in vat["penize"]["proRocniModel"].items()):
+            result["predpoklady"].append("Roční daňový model zaokrouhluje součty na celé Kč. Tok zůstává v haléřích.")
+        if not vat["pausalMoznyDleDph"]:
+            result["predpoklady"].append("Plátcovství nebo registrační povinnost vylučuje paušální daň.")
     if upto is not None:
         result["hranice"] = {"od": business["prijmy"], "do": upto, "krok": step, "priblizne": True,
                              "zmeny": boundaries(business, business["prijmy"], upto, step)}
@@ -163,11 +209,18 @@ def amount(value):
 def text(result):
     lines = [f"Rok {result['rok']}, příjmy {amount(result['prijmy'])} Kč, výdaje {amount(result['vydaje'])} Kč, "
              f"zisk s.r.o. před mzdou {amount(result['ziskSro'])} Kč", ""]
+    if "dph" in result:
+        cash = result["dph"]["penize"]
+        lines += [f"Fakturace {amount(cash['fakturace'])} Kč, inkaso {amount(cash['inkaso'])} Kč, "
+                  f"odvod DPH {amount(cash['odvedeno'])} Kč, vratka {amount(cash['vraceno'])} Kč, "
+                  f"tok před daní z příjmů a pojistným {amount(cash['tok'])} Kč", ""]
     width = max(len(r["forma"]) for r in result["formy"])
     for r in sorted(result["formy"], key=lambda r: -r["cistaCastka"]):
         wage = f"  (mzda {amount(r['mesicniMzda'])} Kč měsíčně)" if r.get("mesicniMzda") else ""
         if r.get("ponechano"):
             wage += f"  (ve firmě {amount(r['ponechano'])} Kč)"
+        if "tokFirmyPoDaniAVyplate" in r:
+            wage += f"  (tok firmy {amount(r['tokFirmyPoDaniAVyplate'])} Kč)"
         if r.get("krokMzdy", 1) > 1:
             wage += f"  (krok {amount(r['krokMzdy'])} Kč)"
         lines.append(f"{r['forma']:<{width}} | {amount(r['cistaCastka']):>12}{wage}")
@@ -200,7 +253,7 @@ def main():
     parser.add_argument("--json", action="store_true", help="výsledek v JSON")
     args = parser.parse_args()
     try:
-        business = read_business(json.loads(args.soubor.read_text(encoding="utf-8-sig")))
+        business = read_business(json.loads(args.soubor.read_text(encoding="utf-8-sig"), parse_float=Decimal))
         if args.hranice_do is not None and (args.hranice_do <= business["prijmy"] or args.krok < 1):
             raise ValueError("--hranice-do musí převyšovat příjmy a krok musí být kladný")
         result = compare(business, args.hranice_do, args.krok)

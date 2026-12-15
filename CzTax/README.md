@@ -77,7 +77,7 @@ Příkaz `#guard` ověří výsledek při každém běhu [`just check-docs`](../
 | [`Format.lean`](Format.lean) | Zápis částek a zarovnání sloupců v textové tabulce. |
 | [`Data.lean`](Data.lean) | `assessmentData` spojí částky, platby, hranice, skupiny pravidel a provedené korekce. |
 | [`Epo.lean`](Epo.lean) | `dpfo --epo` vrací částky z ročního výsledku pro [mapu řádků](../tools/epo_fields.py). [Příkazy EPO](../doc/epo.md) řeší výběr varianty, XML i návod. |
-| [`Commands.lean`](Commands.lean) | Samostatné příkazy pro paušální zálohy, lhůty, DPH a s.r.o. |
+| [`Commands.lean`](Commands.lean) | Samostatné příkazy pro paušální zálohy, lhůty, [DPH](Vat.lean), [DPPO](Company.lean) a s.r.o. |
 
 Samotnou knihovnu sestavíte příkazem `lake build CzTax`. Jak na roční výpočet navazují
 [přenosy mezi roky, doklad a zpráva](../doc/vyvoj.md#od-scénáře-k-dokladu), ukazuje schéma projektu.

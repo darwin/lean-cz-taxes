@@ -213,7 +213,7 @@ def row_lookup(rows):
 
 def output_lookup(command, output, declared=None):
     """Selektor ostatnich prikazu nad jejich vystupem: cesta v JSON, nebo nazev radku textu."""
-    if command in ("dph", "pausalni-zaloha"):
+    if command == "pausalni-zaloha" or (command == "dph" and not output.lstrip().startswith("{")):
         return text_values(output).__getitem__
     data = json.loads(output, parse_float=form_number)
 
@@ -263,6 +263,17 @@ def evaluate(command, cases):
             declared = names([(COMPANY, "dividendBase dividendRate dividendWithholding")])
         elif command == "sro" and data.get("mesicniMzda") == 0:
             declared = names([(COMPANY, DISTRIBUTION)])
+        if command == "dph" and "plneni" not in data:
+            rules = "periods quarterlyAt deadline line balance status"
+            if data.get("prodeje"):
+                rules += " included price taxPoint advances settle remaining"
+            if data.get("nakupy"):
+                rules += " entitlement claimLimit latestPeriod"
+                if any(x.get("uplatneni") for x in data["nakupy"]):
+                    rules += " permitted"
+            if data.get("ctvrtletne"):
+                rules += " quarterLimit admissible"
+            declared |= names([("CzLaw.Dph.Tuzemsko.", rules)])
         arguments = command_arguments(command, data)
         if arguments is None:
             output = run(command, "-", data=data)

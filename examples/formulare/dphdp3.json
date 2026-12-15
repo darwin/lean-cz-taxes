@@ -1,0 +1,337 @@
+{
+  "zdroj": {
+    "druh": "formular",
+    "nazev": "EPO, přiznání k dani z přidané hodnoty za rok 2026, oddíl C",
+    "struktura": "DPHDP3 03.01.04 z 11. 8. 2026",
+    "url": "https://adisspr.mfcr.cz/pmd/epo/novy/DPH_DP3"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "1z": {
+      "nazev": "Řádek 1, základ",
+      "model": "priznani[0].radky.1.zaklad"
+    },
+    "1d": {
+      "nazev": "Řádek 1, daň",
+      "model": "priznani[0].radky.1.dan"
+    },
+    "40z": {
+      "nazev": "Řádek 40, základ",
+      "model": "priznani[0].radky.40.zaklad"
+    },
+    "40d": {
+      "nazev": "Řádek 40, plný odpočet",
+      "model": "priznani[0].radky.40.dan"
+    },
+    "46": {
+      "nazev": "Celkový plný odpočet",
+      "model": "priznani[0].radky.46"
+    },
+    "62": {
+      "nazev": "Daň na výstupu",
+      "model": "priznani[0].radky.62"
+    },
+    "63": {
+      "nazev": "Odpočet daně",
+      "model": "priznani[0].radky.63"
+    },
+    "64": {
+      "nazev": "Vlastní daň",
+      "model": "priznani[0].radky.64"
+    },
+    "65": {
+      "nazev": "Nadměrný odpočet",
+      "model": "priznani[0].radky.65"
+    }
+  },
+  "priklady": [
+    {
+      "nazev": "Únor, vlastní daň",
+      "popis": "Do oddílu C se zadaly oba základy a částky daně. Volba Přepočet doplnila řádky 46 a 62 až 65. EPO nerozhoduje o zařazení jednotlivých dokladů do období.",
+      "obdobi": 2026,
+      "overeno": "2026-12-15",
+      "obdobiModelu": 2026,
+      "vstup": {
+        "rok": 2026,
+        "platceOd": "2026-02-01",
+        "prodeje": [
+          {
+            "id": "servis",
+            "druh": "sluzba",
+            "datum": "2026-02-24",
+            "vystaveno": "2026-02-25",
+            "sazba": 21,
+            "zarazeni": "Servis počítače",
+            "puvod": "Objednávka A",
+            "sDani": false,
+            "cena": 10000
+          }
+        ],
+        "nakupy": [
+          {
+            "id": "dily",
+            "datum": "2026-02-17",
+            "doruceno": "2026-02-18",
+            "ucel": "plny",
+            "zaklad": 4000,
+            "dan": 840,
+            "sazba": 21,
+            "zaplaceno": "2026-02-19",
+            "uplatneni": [
+              {
+                "obdobi": "2026-02-28",
+                "castka": 840
+              }
+            ]
+          }
+        ]
+      },
+      "hodnoty": {
+        "1z": 10000,
+        "1d": 2100,
+        "40z": 4000,
+        "40d": 840,
+        "46": 840,
+        "62": 2100,
+        "63": 840,
+        "64": 1260,
+        "65": 0
+      },
+      "zadano": {
+        "1z": 10000,
+        "1d": 2100,
+        "40z": 4000,
+        "40d": 840
+      }
+    },
+    {
+      "nazev": "Únor, nadměrný odpočet",
+      "popis": "Do oddílu C se zadaly oba základy a částky daně. Volba Přepočet doplnila řádky 46 a 62 až 65. EPO nerozhoduje o zařazení jednotlivých dokladů do období.",
+      "obdobi": 2026,
+      "overeno": "2026-12-15",
+      "obdobiModelu": 2026,
+      "vstup": {
+        "rok": 2026,
+        "platceOd": "2026-02-01",
+        "prodeje": [
+          {
+            "id": "servis",
+            "druh": "sluzba",
+            "datum": "2026-02-24",
+            "vystaveno": "2026-02-25",
+            "sazba": 21,
+            "zarazeni": "Servis počítače",
+            "puvod": "Objednávka A",
+            "sDani": false,
+            "cena": 4000
+          }
+        ],
+        "nakupy": [
+          {
+            "id": "dily",
+            "datum": "2026-02-17",
+            "doruceno": "2026-02-18",
+            "ucel": "plny",
+            "zaklad": 10000,
+            "dan": 2100,
+            "sazba": 21,
+            "zaplaceno": "2026-02-19",
+            "uplatneni": [
+              {
+                "obdobi": "2026-02-28",
+                "castka": 2100
+              }
+            ]
+          }
+        ]
+      },
+      "hodnoty": {
+        "1z": 4000,
+        "1d": 840,
+        "40z": 10000,
+        "40d": 2100,
+        "46": 2100,
+        "62": 840,
+        "63": 2100,
+        "64": 0,
+        "65": 1260
+      },
+      "zadano": {
+        "1z": 4000,
+        "1d": 840,
+        "40z": 10000,
+        "40d": 2100
+      }
+    },
+    {
+      "nazev": "Únor, stejné částky",
+      "popis": "Do oddílu C se zadaly oba základy a částky daně. Volba Přepočet doplnila řádky 46 a 62 až 65. EPO nerozhoduje o zařazení jednotlivých dokladů do období.",
+      "obdobi": 2026,
+      "overeno": "2026-12-15",
+      "obdobiModelu": 2026,
+      "vstup": {
+        "rok": 2026,
+        "platceOd": "2026-02-01",
+        "prodeje": [
+          {
+            "id": "servis",
+            "druh": "sluzba",
+            "datum": "2026-02-24",
+            "vystaveno": "2026-02-25",
+            "sazba": 21,
+            "zarazeni": "Servis počítače",
+            "puvod": "Objednávka A",
+            "sDani": false,
+            "cena": 4000
+          }
+        ],
+        "nakupy": [
+          {
+            "id": "dily",
+            "datum": "2026-02-17",
+            "doruceno": "2026-02-18",
+            "ucel": "plny",
+            "zaklad": 4000,
+            "dan": 840,
+            "sazba": 21,
+            "zaplaceno": "2026-02-19",
+            "uplatneni": [
+              {
+                "obdobi": "2026-02-28",
+                "castka": 840
+              }
+            ]
+          }
+        ]
+      },
+      "hodnoty": {
+        "1z": 4000,
+        "1d": 840,
+        "40z": 4000,
+        "40d": 840,
+        "46": 840,
+        "62": 840,
+        "63": 840,
+        "64": 0,
+        "65": 0
+      },
+      "zadano": {
+        "1z": 4000,
+        "1d": 840,
+        "40z": 4000,
+        "40d": 840
+      }
+    },
+    {
+      "nazev": "První období od 15. února",
+      "popis": "Do oddílu C se zadaly oba základy a částky daně. Volba Přepočet doplnila řádky 46 a 62 až 65. EPO nerozhoduje o zařazení jednotlivých dokladů do období.",
+      "obdobi": 2026,
+      "overeno": "2026-12-15",
+      "obdobiModelu": 2026,
+      "vstup": {
+        "rok": 2026,
+        "platceOd": "2026-02-15",
+        "prodeje": [
+          {
+            "id": "servis",
+            "druh": "sluzba",
+            "datum": "2026-02-24",
+            "vystaveno": "2026-02-25",
+            "sazba": 21,
+            "zarazeni": "Servis počítače",
+            "puvod": "Objednávka A",
+            "sDani": false,
+            "cena": 10000
+          }
+        ],
+        "nakupy": [
+          {
+            "id": "dily",
+            "datum": "2026-02-17",
+            "doruceno": "2026-02-18",
+            "ucel": "plny",
+            "zaklad": 4000,
+            "dan": 840,
+            "sazba": 21,
+            "zaplaceno": "2026-02-19",
+            "uplatneni": [
+              {
+                "obdobi": "2026-02-28",
+                "castka": 840
+              }
+            ]
+          }
+        ]
+      },
+      "hodnoty": {
+        "1z": 10000,
+        "1d": 2100,
+        "40z": 4000,
+        "40d": 840,
+        "46": 840,
+        "62": 2100,
+        "63": 840,
+        "64": 1260,
+        "65": 0
+      },
+      "zadano": {
+        "1z": 10000,
+        "1d": 2100,
+        "40z": 4000,
+        "40d": 840
+      }
+    },
+    {
+      "nazev": "První čtvrtletí se zálohou",
+      "popis": "Do oddílu C se zadaly oba základy a částky daně. Volba Přepočet doplnila řádky 46 a 62 až 65. EPO nerozhoduje o zařazení jednotlivých dokladů do období. V modelu odpovídá řádek 1 přijaté záloze na dubnovou službu.",
+      "obdobi": 2026,
+      "overeno": "2026-12-15",
+      "obdobiModelu": 2026,
+      "vstup": {
+        "rok": 2026,
+        "platceOd": "2023-01-01",
+        "prodeje": [
+          {
+            "id": "servis",
+            "druh": "sluzba",
+            "datum": "2026-04-15",
+            "vystaveno": "2026-04-15",
+            "sazba": 21,
+            "zarazeni": "Servis počítače",
+            "puvod": "Objednávka A",
+            "sDani": false,
+            "cena": 5000,
+            "platby": [
+              {
+                "datum": "2026-02-20",
+                "urcite": true,
+                "castka": 3630
+              }
+            ]
+          }
+        ],
+        "nakupy": [],
+        "ctvrtletne": true,
+        "minulyObrat": 1500000,
+        "pokracovani": true
+      },
+      "hodnoty": {
+        "1z": 3000,
+        "1d": 630,
+        "40z": 0,
+        "40d": 0,
+        "46": 0,
+        "62": 630,
+        "63": 0,
+        "64": 630,
+        "65": 0
+      },
+      "zadano": {
+        "1z": 3000,
+        "1d": 630,
+        "40z": 0,
+        "40d": 0
+      }
+    }
+  ]
+}

@@ -168,15 +168,51 @@ def incomplete_error(control, document, file):
     return ScenarioError(*issues)
 
 
+def vat_scenarios(data, args):
+    from legal_form import compare, read_business, text
+    if "odhad" in data or "rok" not in data:
+        raise ValueError("DPH vyžaduje vyhlášený rok bez odhadu.")
+    inputs = run_model({"varianty": data["varianty"]}, "rozbal", parse_float=Decimal)
+    result, lines = [], []
+    for item in inputs:
+        name = item.pop("nazev")
+        if not isinstance(item.get("dph"), dict) or set(item["dph"]) & {"rok", "plneni", "doklad"}:
+            raise ValueError(f"{name} vyžaduje evidenci v poli dph bez vlastního roku.")
+        if not args.formy and set(item) != {"dph"}:
+            raise ValueError(f"{name} obsahuje pole mimo dph. Pro porovnání právních forem použijte --formy.")
+        vat = run_model({"rok": data["rok"], **item["dph"]}, "dph", parse_float=Decimal)
+        variant = {"nazev": name, **vat}
+        state, cash = vat["konecRoku"], vat["penize"]
+        start = state["platceOd"] or "nevzniká"
+        lines += [name, f"Obrat {state['obrat']} Kč, plátcovství od {start}",
+                  f"Fakturace {cash['fakturace']} Kč, inkaso {cash['inkaso']} Kč, tok {cash['tok']} Kč"]
+        for period in vat["priznani"]:
+            lines.append(f"{period['od']} až {period['do']}  výstup {period['vystup']} Kč  "
+                         f"odpočet {period['odpocet']} Kč  daň {period['vlastniDan']} Kč  "
+                         f"nadměrný odpočet {period['nadmernyOdpocet']} Kč  lhůta {period['lhuta']['den']}")
+            for number in ("1", "2", "40", "41"):
+                for entry in period["radky"][number]["doklady"]:
+                    lines.append(f"  ř. {number}  {entry['id']}  {entry['druh']}  "
+                                 f"základ {entry['zaklad']} Kč  DPH {entry['dan']} Kč")
+        if args.formy:
+            variant["srovnani"] = compare(read_business({"rok": data["rok"], **item}, vat))
+            lines.append(text(variant["srovnani"]))
+        lines.append("")
+        result.append(variant)
+    return money_json({"rok": data["rok"], "varianty": result}) if args.json else "\n".join(lines).rstrip()
+
+
 def execute(args, document, term, notify):
     data = document.data
-    if document.series and args.command in ("run", "diff", "report"):
+    if document.series and args.command in ("run", "diff", "report", "dph"):
         raise document.site.error("Pro tuto řadu let použijte příkaz years.")
     if not document.series and args.command == "years":
         raise document.site.error("Pro tento roční scénář použijte příkaz run.")
     if not DPFO.is_file():
         raise document.site.error("V repozitáři nejprve spusťte lake build.")
     try:
+        if args.command == "dph":
+            return vat_scenarios(data, args)
         if document.series:
             result = years.evaluate(years.read_years(data), args.ucel, document, notify)
             control = result["kontrola"]
@@ -238,6 +274,13 @@ def command_parser():
                                    "Návod najdete v doc/rychly-start.md.")
     parser.add_argument("--version", nargs=0, action=doctor.Version, help="verze, revize zdrojů a otisk sestaveného modelu")
     commands = parser.add_subparsers(dest="command", title="Příkazy", metavar="PŘÍKAZ", required=True)
+    vat = commands.add_parser("dph", help="Vyčíslit tuzemskou DPH z dokladů a porovnat inkaso",
+                              epilog="Příklad: ./cz-tax dph examples/scenare/dph.md --formy")
+    vat.add_argument("file", type=Path, metavar="SCÉNÁŘ.md", help="cesta k hlavnímu dokumentu")
+    vat.add_argument("--root", type=Path, metavar="ADRESÁŘ", help="kořen pro vložené podklady")
+    vat.add_argument("--formy", action="store_true", help="porovnat OSVČ a s.r.o. ze stejné evidence")
+    vat.add_argument("--json", action="store_true", help="strojový výstup a chyby")
+    selection(vat)
     scenario_init.add_command(commands)
     epo.add_command(commands)
     for name, description in [

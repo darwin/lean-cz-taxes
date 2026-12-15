@@ -50,11 +50,11 @@
   "mimoModel": [
     {
       "nazev": "Bod 1.3: plátcovství po zrušení registrace ode dne dalšího zdanitelného plnění",
-      "duvod": "Model nezná zrušení registrace ani stav plátce na začátku roku."
+      "duvod": "Model nepodporuje návrat po zrušení registrace pro ukončení činnosti."
     },
     {
       "nazev": "Přechodná ustanovení: překročení 2 000 000 Kč v prosinci 2024 s plátcovstvím od 1. 2. 2025",
-      "duvod": "Obrat se v roce 2024 počítal za dvanáct po sobě jdoucích měsíců podle dřívějšího znění, které model nenese."
+      "duvod": "Obrat se v roce 2024 počítal za dvanáct po sobě jdoucích měsíců podle dřívějšího znění. Výpočet registrace začíná rokem 2025."
     }
   ]
 }

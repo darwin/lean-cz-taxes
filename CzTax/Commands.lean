@@ -1,5 +1,6 @@
 import CzTax.Format
 import CzTax.Company
+import CzTax.Vat
 
 /-! Samostatne prikazy pro pausalni zalohy, terminy, DPH a s.r.o. -/
 
@@ -99,6 +100,7 @@ def deadlinesCommand (data : Json) : Except String String := do
   ]).compress
 
 def vatCommand (data : Json) : Except String String := do
+  if !(data.getObjVal? "plneni").isOk && !(data.getObjVal? "drivejsiPlatcovstvi").isOk then return ← Vat.command data
   let root ← inputObj "$" data ["rok", "drivejsiPlatcovstvi", "plneni"]
   let year := (← requiredAmount root "rok").toNat
   if (Params.ofYear? year).isNone then throw s!"nepodporované období {year} pro obrat DPH"

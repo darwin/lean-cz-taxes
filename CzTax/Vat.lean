@@ -1,0 +1,102 @@
+import CzTax.Vat.Returns
+
+namespace CzTax.Vat
+
+open Lean (Json toJson)
+open Std.Time CzLaw.Dph.Tuzemsko CzLaw.DanovyRad.Deadlines
+
+/-- Prirazeni inkasa pro srovnani pravnich forem.
+-- MODEL: [vat.cash] zadane platby jsou skutecna inkasa vcetne DPH. Zalohy s povinnosti
+-- priznat dan nesou svou dan, u ostatnich inkas delime dan doplatku pomerne.
+-- Uplata pred registraci vstupuje do prijmu cela, DPH se vylouci pri vyuctovani. -/
+def receivedNet (year : Int) (start : Option PlainDate) (b : Bill) : Rat := Id.run do
+  let s := b.sale
+  let order := s.payments.mergeSort (fun a c => day a.date ≤ day c.date)
+  let early := order.filter (day ·.date < day s.point)
+  let oldTax := ((b.entries.filter (·.source == "zaloha")).map (·.amount.tax)).sum
+  let rest := b.amount.gross - (early.map (·.paid)).sum
+  let finalTax := b.amount.tax - oldTax
+  let mut result := if rest ≤ 0 && s.point.year.toInt == year then -finalTax else 0
+  let mut settled : Rat := 0
+  for p in order do
+    let mut tax : Rat := 0
+    if day p.date < day s.point then
+      if p.certain && active start p.date && b.taxable then tax := cents (price p.rate true p.paid 0 0).tax
+    else if rest > 0 then
+      let proportion (v : Rat) := cents (finalTax * min v rest / rest)
+      tax := proportion (settled + p.paid) - proportion settled
+      settled := settled + p.paid
+    if p.date.year.toInt == year then result := result + p.paid - tax
+  return result
+
+def flow (year : Int) (start : Option PlainDate) (bills : List Bill) (purchases : List Purchase)
+    (changes : List Adjustment) (payments : List Transfer) : Json :=
+  let during (d : PlainDate) := d.year.toInt == year
+  let outgoing := changes.filter (fun c => !c.input)
+  let incoming := changes.filter (·.input)
+  let paid := purchases.filter (fun p => p.paid.any during)
+  let costs (p : Purchase) := p.amount.gross - p.entitlement
+  let expense (c : Adjustment) := if c.deductible then c.delta.base else c.delta.gross
+  let goods := purchases.filter (fun p => during p.date)
+  let cashIn := (((bills.flatMap (·.sale.payments)).filter (during ·.date)).map (·.paid)).sum +
+    ((outgoing.filter (·.received.any during)).map (·.delta.gross)).sum
+  let cashOut := (paid.map (·.amount.gross)).sum + ((incoming.filter (·.received.any during)).map (·.delta.gross)).sum
+  let taxPayments := payments.filter (during ·.date)
+  let sent := (taxPayments.map (·.paid)).sum
+  let received := (taxPayments.map (·.refund)).sum
+  let netCash := cashIn - cashOut - sent + received
+  let billed := bills.filter (fun b => during (b.sale.invoice.getD b.sale.point))
+  let supplied := bills.filter (fun b => during b.sale.point)
+  let adjusted := outgoing.filter (during ·.fact)
+  let companyRevenue := (supplied.map (·.amount.base)).sum + (adjusted.map (·.delta.base)).sum
+  let companyExpense := ((goods.filter (!·.capital)).map costs).sum +
+    ((incoming.filter (fun c => !c.capital && during c.fact)).map expense).sum
+  let capital := ((goods.filter (·.capital)).map costs).sum +
+    ((incoming.filter (fun c => c.capital && during c.fact)).map expense).sum
+  let selfIncome := (bills.map (receivedNet year start)).sum +
+    ((outgoing.filter (·.received.any during)).map (·.delta.base)).sum
+  let selfExpense := ((paid.filter (!·.capital)).map costs).sum +
+    ((incoming.filter (fun c => !c.capital && c.received.any during)).map expense).sum
+  Json.mkObj [("fakturace", money ((billed.map (·.amount.gross)).sum + (adjusted.map (·.delta.gross)).sum)),
+    ("inkaso", money cashIn), ("uhrazenoDodavatelum", money cashOut), ("odvedeno", money sent),
+    ("vraceno", money received), ("tok", money netCash), ("prijmy", money selfIncome), ("vydaje", money selfExpense),
+    ("vynosy", money companyRevenue), ("naklady", money companyExpense), ("porizovaciCena", money capital),
+    -- MODEL: [vat.annual] do celokorunoveho rozhrani prevadime az rocni soucty. Presny tok zustava v halerich.
+    ("proRocniModel", Json.mkObj [("prijmy", toJson (rounded selfIncome)), ("vydaje", toJson (rounded selfExpense)),
+      ("vynosy", toJson (rounded companyRevenue)), ("naklady", toJson (rounded companyExpense))])]
+
+def keys := ["rok", "keDni", "platceOd", "rozhodnuti", "volba", "ctvrtletne", "pokracovani", "minulyObrat",
+  "oznameno", "nespolehlivyOd", "vyjimka", "skupina", "prodeje", "nakupy", "opravy", "vyporadani"]
+
+def command (data : Json) : Except String String := do
+  let single := (data.getObjVal? "doklad").isOk
+  let a ← inputObj "$" data (if single then ["rok", "doklad"] else keys)
+  let year := (← requiredAmount a "rok").toNat
+  if (CzLaw.Zdp.Dpfo.Params.ofYear? year).isNone then throw s!"nepodporované období {year} pro DPH"
+  if single then return (← invoice (← a.object "doklad" ["polozky", "hotove"])).compress
+  let atDate := (← optionalDate a "keDni").getD (dayOf year 12 31)
+  if atDate.year.toInt != (year : Int) then throw "$.keDni: očekávám datum ze zvoleného roku"
+  let sales ← (← a.entries "prodeje" saleKeys).mapM sale
+  -- Az do dne prekroceni vcetne neni rozdil mezi uplatou neplatce a obratem.
+  let initial ← register a year (sales.map (fun s => (s.bill none).turn))
+  let bills := sales.map (·.bill initial.start)
+  let schedule ← regime a year initial.start
+  let purchases ← (← a.entries "nakupy" purchaseKeys).mapM (purchase schedule initial.start atDate)
+  let changes ← corrections schedule a (references bills purchases)
+  uniqueIds a.path (sales.map (·.id) ++ purchases.map (·.id) ++ changes.map (·.id))
+  let turns := bills.map (·.turn) ++ changes.filterMap (·.turn)
+  let final ← register a year turns
+  if final.start != initial.start then throw "Evidence neodpovídá doloženému vzniku plátcovství"
+  let today ← register a year (turns.filter (day ·.date ≤ day atDate))
+  let movements ← transfers a
+  let records := bills.flatMap (·.entries) ++ purchases.flatMap (·.entries) ++ changes.flatMap (·.entries)
+  let returns := (periods schedule final.start).map (returnJson records movements)
+  return (Json.mkObj [
+    ("rok", toJson year), ("registrace", statusJson today atDate),
+    ("konecRoku", statusJson final (dayOf year 12 31)),
+    ("pausalMoznyDleDph", toJson (flatAllowed final year)),
+    ("prodeje", toJson (bills.map Bill.json)), ("nakupy", toJson (purchases.map (·.details))),
+    ("opravy", toJson (changes.map (·.details))), ("priznani", toJson returns),
+    ("penize", flow year final.start bills purchases changes movements)]).compress
+
+end CzTax.Vat

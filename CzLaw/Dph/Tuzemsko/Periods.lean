@@ -1,0 +1,146 @@
+import CzLaw.Dph.Tuzemsko.Model
+
+namespace CzLaw.Dph.Tuzemsko
+
+open Std.Time DanovyRad.Deadlines
+
+structure Period where
+  start : PlainDate
+  finish : PlainDate
+  deriving Repr
+
+def Period.contains (p : Period) (d : PlainDate) : Bool := day p.start ≤ day d && day d ≤ day p.finish
+
+def containing (d : PlainDate) (quarterly : Bool) : Period :=
+  let width := if quarterly then 3 else 1
+  let m := (d.month.val.toNat - 1) / width * width + 1
+  let start := monthDay d.year.toInt m 1
+  ⟨start, (start.addMonthsClip (Month.Offset.ofNat width)).addDays (-1)⟩
+
+/-- § 99a odst. 1 pism. a). -/
+def quarterLimit : Int := 15000000
+
+structure Regime where
+  year : Int
+  quarterly : Bool := false
+  turnover : Rat := 0
+  notified : Option PlainDate := none
+  kept : Bool := false
+  group : Bool := false
+  unreliable : Option PlainDate := none
+  exception : Bool := false
+
+/-- § 99a odst. 1 az 4. Rozhodnuti o vyjimce doklada vstup. -/
+def admissible (regime : Regime) (registered : PlainDate) : Bool :=
+  let y := regime.year
+  !regime.quarterly || (regime.turnover ≤ (quarterLimit : Rat) && !regime.group &&
+    (regime.kept || regime.notified.any (day · ≤ day (lastDay (dayOf y 1 31)))) &&
+    (registered.year.toInt + 1 < y || (regime.exception && registered.year.toInt + 1 == y)) &&
+    !(regime.unreliable.any (day · < day (dayOf y 1 1))))
+
+/-- § 99 a § 99a odst. 4. Po vzniku nespolehlivosti zmena od pristiho ctvrtleti. -/
+def quarterlyAt (r : Regime) (d : PlainDate) : Bool :=
+  r.quarterly && !(r.unreliable.any fun u => day (containing u true).finish < day d)
+
+/-- § 99 az 101. Pocet priznani se ridi dobou platcovstvi, ne poctem dokladu. -/
+def periods (r : Regime) (start : Option PlainDate) : List Period :=
+  (List.range 12).filterMap fun m => do
+    let d := monthDay r.year (m + 1) 1
+    let p := containing d (quarterlyAt r d)
+    let s ← start
+    guard (p.start == d && day s ≤ day p.finish)
+    return { p with start := later s d }
+
+/-- § 136 odst. 4 a § 135 odst. 3 danoveho radu. -/
+def deadline (p : Period) : Deadline := .of (p.finish.addDays 25)
+
+/-- § 73 odst. 3 a cl. II bod 1 zakona c. 461/2024 Sb.
+-- MODEL: [vat.claim] jen tuzemska plneni od jineho platce, bez samovymereni.
+-- U naroku z roku 2024 je rozhodna tehdejsi delka zdanovaciho obdobi. -/
+def claimLimit (taxDay : PlainDate) (oldQuarter : Bool) : PlainDate :=
+  if taxDay.year.toInt < 2025 then
+    lastDay (((containing taxDay oldQuarter).finish.addDays 1).addMonthsClip 36)
+  else dayOf (taxDay.year.toInt + 2) 12 31
+
+/-- § 73 odst. 2 a 3. Radne priznani lze podat az po konci obdobi.
+U pozdejsiho podani overujeme i den skutecneho uplatneni. -/
+def latestPeriod (limit : PlainDate) (quarter : Bool) : Period :=
+  containing ((containing limit quarter).start.addDays (-1)) quarter
+
+/-- § 72 odst. 1, 5 a 6 a § 73 odst. 1, 2 a 6. -/
+def entitlement (start : Option PlainDate) (d : PlainDate) (eligible : Bool) (tax charged : Rat) : Rat :=
+  if active start d && eligible then min tax charged else 0
+
+/-- § 73 odst. 1 az 3. Pozde doruceny doklad nesmi zalozit drivejsi uplatneni. -/
+def permitted (p : Period) (limit : PlainDate) (document submitted : Option PlainDate) : Bool :=
+  document.any (day · ≤ day p.finish) && day p.finish < day limit &&
+  submitted.all (fun d => day p.finish < day d && day d ≤ day limit)
+
+/-- § 42 odst. 1, 3, 5 az 8, § 43 a § 74. U chyby puvodni obdobi,
+u zmeny ceny odlisne dny dodavatele a odberatele.
+-- MODEL: [vat.correction] tuzemske doklady mezi platci, povinnost vystavit opravny doklad.
+-- Snizeni odpoctu podle dne, kdy se o zmene odberatel dozvedel ci dozvedet mel a mohl. -/
+def correctionDates (original fact effort learned receipt : PlainDate) (error decrease : Bool) :
+    PlainDate × PlainDate :=
+  if error then (original, original)
+  else if decrease then (effort, learned) else (fact, receipt)
+
+/-- § 43 odst. 4, § 141 odst. 1 danoveho radu. U snizeni chybne priznane
+dane rozhoduje lhuta od konce puvodniho obdobi. U zvyseni dane je rozhodne zjisteni chyby. -/
+def errorLimit (original : Period) (discovered : PlainDate) (higher : Bool) : Deadline :=
+  if higher then .of ((containing discovered false).finish.addMonthsClip 1 |>
+    fun d => (containing d false).finish)
+  else .of (original.finish.addMonthsClip 36)
+
+/-- § 73 odst. 6. Pri chybne nizke castce se zvyseni odpoctu doklada opravenym dokladem. -/
+def inputCorrectionDay (original received : PlainDate) (increase : Bool) :=
+  if increase then received else original
+
+/-- § 42 odst. 5. -/
+def effortLimit (fact : PlainDate) : Deadline := .of (fact.addDays 15)
+
+/-- § 42 odst. 7 pism. a), § 43 odst. 3. Pri stornu se vrati i halerovy zbytek. -/
+def correction (rate : Int) (openAmount : Amount) (value : Rat) (decrease : Bool) : Amount :=
+  let change := invoiced false (price rate false value 0 0)
+  if !decrease then change else if value == openAmount.base then openAmount.neg else change.neg
+
+structure Record extends Posting where
+  id : String
+  input : Bool := false
+  original : Option String := none
+  deriving Repr
+
+/-- § 100 a § 101. Vazba na radky 1, 2, 40 a 41 tuzemskeho priznani.
+-- MODEL: [vat.lines] vstup pouze s plnym odpoctem, samostatne soucty po sazbach.
+-- Cele koruny podle pokynu k priznani DPHDP3, matematicky po secteni radku. -/
+def line (r : Record) : Nat :=
+  (if r.input then 40 else 1) + (if r.rate == reducedRate then 1 else 0)
+
+def lineAmount (rs : List Record) (n : Nat) : Amount :=
+  sum ((rs.filter (fun r => line r == n)).map (·.amount))
+
+structure Balance where
+  output : Int
+  deducted : Int
+  own : Int
+  excess : Int
+
+/-- § 4 odst. 1, § 72 a § 101. Rady 62 az 65. -/
+def balance (rs : List Record) : Balance :=
+  let vat (n : Nat) := rounded (lineAmount rs n).tax
+  let output := vat 1 + vat 2
+  let deducted := vat 40 + vat 41
+  ⟨output, deducted, pos (output - deducted), pos (deducted - output)⟩
+
+theorem exclusive (rs : List Record) : (balance rs).own = 0 ∨ (balance rs).excess = 0 := by
+  simp only [balance, pos]
+  omega
+
+/-- § 2a odst. 1 pism. a) bod 3 a § 7a odst. 1 pism. c) ZDP. Jen tuzemska registrace k DPH. -/
+def flatAllowed (s : Status) (year : Int) : Bool :=
+  !active s.start (dayOf year 12 31) && s.first.isNone
+
+attribute [law_rule] quarterLimit admissible quarterlyAt periods deadline claimLimit latestPeriod
+  entitlement permitted correctionDates errorLimit inputCorrectionDay effortLimit correction line balance flatAllowed
+
+end CzLaw.Dph.Tuzemsko

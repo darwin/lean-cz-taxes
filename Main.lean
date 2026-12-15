@@ -61,7 +61,7 @@ Roční výpočet
 Další výpočty
   dppo SOUBOR.json         Daň firmy, odpisy, ztráty a zálohy
   sro SOUBOR.json          Mzda a dividenda v jednočlenné s.r.o.
-  dph SOUBOR.json          Obrat a vznik plátcovství DPH
+  dph SOUBOR.json          DPH, doklady, registrace a přiznání
   terminy SOUBOR.json      Lhůty přiznání, přehledů a plateb
   pausalni-zaloha ROK PÁSMO [--eet-off PŘÍJMY]
                            Měsíční záloha ve zvoleném pásmu

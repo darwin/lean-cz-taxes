@@ -207,7 +207,34 @@ Výkladová rozhodnutí modelu (např. „příjem podle § 6 nebo 7“ jako sou
 
 Vstupy · [Obrat pro registraci k DPH](plany.md#obrat-pro-registraci-k-dph)
 
-Model pokrývá dosavadního neplátce se sídlem v tuzemsku, běžné tuzemské zdanitelné služby a jeden kalendářní rok. Ostatní druhy plnění, záporné opravy a jiné důvody registrace vyžadují zvláštní posouzení. [Finanční správa k obratu a vzniku plátcovství](https://financnisprava.gov.cz/cs/financni-sprava/novinky/novinky-2025/informace-ke-zmenam-v-platcovstvi-dph-2025)
+Krátký vstup `plneni` počítá obrat dosavadního neplátce z tuzemských zdanitelných služeb za jeden rok.
+[Evidence dokladů](dph.md) sleduje tuzemskou osobu v letech 2025–2027 včetně přechodu mezi roky.
+Předchozí stav a rozhodnutí o dobrovolné registraci přebíráme ze vstupu. Neřešíme zrušení registrace,
+návrat po ukončení činnosti ani přeshraniční režimy. Zahrnutí osvobozených plnění a mimořádného
+prodeje majetku řešíme pro obrat. [Finanční správa k plátcovství](https://financnisprava.gov.cz/cs/financni-sprava/novinky/novinky-2025/informace-ke-zmenam-v-platcovstvi-dph-2025)
+
+### Doklady, odpočet a platby
+
+- Jen běžné tuzemské prodeje v Kč s doloženým zařazením do sazby a nákupy od jiného plátce.
+  Sazbu neodvozujeme z popisu zboží. Zaokrouhlujeme daň jedné položky matematicky na haléře
+  a každý součet řádku na koruny. Zaokrouhlení hotovosti patří k úhradě. Při různých sazbách
+  zúčtujeme zálohy v původních sazbách a doplatek v sazbě při uskutečnění.
+- Uplatnění plného nároku lze rozložit. Dřívější čerpání je nutné doložit. Z roku 2024 přebíráme jen
+  vznik nároku a tehdejší období. Bez údaje o podání předpokládáme podání po konci období do uplynutí
+  lhůty. Mimo model zůstává poměrný a krácený odpočet, omezení vybraných vozidel, změny nároku
+  při registraci, neuhrazené pohledávky a vstupy se samovyměřením. Nabídka přiznání pokrývá
+  řádky 1, 2, 40, 41, 46 a 62 až 65. Nezahrnuje doplňující řádky majetku, osvobození ani hlášení.
+- Oprava navazuje na uskutečněné plnění od roku 2025 s jednou sazbou. U nákupu se předpokládá
+  celý odpočet v jediném období nebo žádný nárok. Oprava chybné sazby se týká celé položky.
+  Předpokládáme povinnost vystavit opravný doklad, u zvýšení čerpání v nejčasnějším období.
+  Pro druhou stranu vycházíme ze stejného původního období a bez další volby z měsíčního režimu.
+  Časové omezení pro cenu po sedmi letech v podporovaných obdobích nenastane.
+- [Srovnání forem](dph.md#porovnání-s-podnikáním) předpokládá stejné plátcovství obou forem,
+  doložené inkaso včetně záloh a běžné daňově uznatelné provozní výdaje. U majetku oddělí
+  pořizovací cenu, jeho odpisy se z nákupů samy nevytvoří. Nákup se platí najednou.
+  U dílčích inkas rozdělujeme zbývající DPH poměrně. Přímé daně počítáme z ročních částek
+  zaokrouhlených na koruny, skutečné platby zůstávají v haléřích. Výplata může vyžadovat
+  financování z jiných peněz. [Otevřené otázky](otazky.md#15-zaokrouhlení-a-přechod-na-plátcovství-dph)
 
 ## Lhůty a splatnost
 
@@ -263,4 +290,4 @@ Srovnává se stejný zisk před mzdou společníka. V dividendové variantě fi
 
 Model předpokládá účetnictví v Kč se zadanými úpravami základu, bez stropu celý zisk po dani rozdělitelný, jednu výplatu podílu, jediného zaměstnavatele v běžné sazbě a bez údaje ve vstupu zdravotní pojištění pokryté i bez mzdy. Bez jiného pokrytí přičte za měsíce bez mzdy pojistné osoby bez zdanitelných příjmů (§ 3b zákona č. 592/1992 Sb.), tedy 3 024 Kč měsíčně v roce 2026. Hrubá mzda za plný měsíc dosahuje alespoň měsíčního minima. Pojistné se zaokrouhluje každý měsíc. U sociálního pojištění se vyčerpává společný roční strop u tohoto zaměstnavatele, u zdravotního hradí zaměstnanec třetinu nahoru a zaměstnavatel zbytek. Poplatník uplatňuje měsíčně jen základní slevu a rodinné údaje vypořádá v roční dani. Jiné příjmy, mimořádné slevy na pojistném, náklady správy firmy a čas mezi tvorbou a výplatou zisku se nezadávají. Hledání mzdy je úplný průchod celých korun mezi minimální mzdou a nejvyšší mzdou z rozpočtu. Zaokrouhlení základu daně firmy na tisíce dolů a měsíční zaokrouhlení pojistného tvoří drobné zuby, optimum proto může ležet několik korun nad minimální mzdou: při zisku 1 000 000 Kč je to 22 422 Kč s čistou částkou 658 271 Kč proti 658 178 Kč při minimální mzdě. Zvýhodnění na děti se vyplatí jako bonus už při minimální mzdě, vyšší mzda ho jen spotřebuje na daň. Se dvěma dětmi proto vychází nejlépe minimální mzda s 695 702 Kč proti 671 500 Kč ze samé dividendy.
 
-Srovnání s OSVČ (`tools/legal_form.py`) bere stejné příjmy a výdaje v obou formách. OSVČ počítá jako hlavní činnost po celý rok se zdravotním minimem ve všech měsících, u s.r.o. odečte od zisku zadané roční náklady na vedení společnosti a rozdělí zisk po dani do zadaných mezí v témže roce. DPH, ručení, pozdější výplata podílu a rozdílné důchodové nároky zůstávají mimo srovnání. [ČSSZ – sazby](https://www.cssz.gov.cz/web/cz/vyse-a-sazba) · [VZP – výpočet a rozdělení pojistného](https://www.vzp.cz/platci/informace/zamestnavatel/vymerovaci-zaklad-a-vypocet-pojistneho/vypocet-pojistneho)
+Srovnání s OSVČ (`tools/legal_form.py`) bez evidence DPH bere stejné příjmy a výdaje v obou formách. [S evidencí DPH](dph.md#porovnání-s-podnikáním) rozlišuje platby a výnosy. OSVČ počítá jako hlavní činnost po celý rok se zdravotním minimem ve všech měsících, u s.r.o. odečte od zisku zadané roční náklady na vedení společnosti a rozdělí zisk po dani do zadaných mezí v témže roce. Ručení, pozdější výplata podílu a rozdílné důchodové nároky zůstávají mimo srovnání. [ČSSZ – sazby](https://www.cssz.gov.cz/web/cz/vyse-a-sazba) · [VZP – výpočet a rozdělení pojistného](https://www.vzp.cz/platci/informace/zamestnavatel/vymerovaci-zaklad-a-vypocet-pojistneho/vypocet-pojistneho)

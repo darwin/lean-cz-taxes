@@ -4,23 +4,12 @@
 
 ## Připraveno
 
-Začni první zbývající položkou. Úkoly v etapách A až C na sebe navazují.
-
-### DPH
-
-[Etapa C](doc/rozvoj.md#c-tuzemská-dph) · Co se změní, když se stanu plátcem a zákazníkům nechám stejnou cenu?
-
-1. [Základ a DPH z ceny bez daně i s daní](backlog/backlog_dph_cena.md)
-1. [Obrat, přihláška a změna plátcovství během roku](backlog/backlog_dph_platce.md)
-1. [Vznik povinnosti přiznat DPH, zálohy a vyúčtování](backlog/backlog_dph_zalohy.md)
-1. [Odpočet na vstupu a období jeho uplatnění](backlog/backlog_dph_narok.md)
-1. [Měsíční a čtvrtletní přiznání k DPH a splatnost](backlog/backlog_dph_priznani.md)
-1. [Dobropisy, vrácení zboží a opravy chybné daně](backlog/backlog_dph_opravy.md)
-1. [Dopad plátcovství na ceny a peněžní tok OSVČ a firmy](backlog/backlog_dph_scenare.md#tuzemské-plátcovství) — případ identifikované osoby posoudíme později.
+Všechny připravené úkoly z etap A až C jsou hotové. [Výsledky a příklady](doc/rozvoj.md#proč-v-tomto-pořadí)
+ukazují, co lze porovnat. Zbývající části dvou zadání jsou níže mezi dalšími případy DPPO a DPH.
 
 ## K posouzení
 
-Tato zadání už mají popsaný rozsah. Po etapě C [vyhodnotíme přínos a náklady](doc/rozvoj.md#jak-vybrat-další-rozšíření)
+Tato zadání už mají popsaný rozsah. Před další etapou [vyhodnotíme přínos a náklady](doc/rozvoj.md#jak-vybrat-další-rozšíření)
 a vybrané úkoly přesuneme do oddílu [Připraveno](#připraveno).
 
 ### Daň z nemovitých věcí
@@ -56,6 +45,7 @@ Jako první zvážíme běžný byt, dům nebo pozemek s doloženými místními
 
 ### Další případy DPH
 
+- [Identifikovaná osoba a paušální režim](backlog/backlog_dph_scenare.md)
 - [Smíšené použití, osvobození a roční vypořádání odpočtu](backlog/backlog_dph_kraceni.md)
 - [Změny odpočtu u majetku a při registraci či jejím zrušení](backlog/backlog_dph_majetek.md)
 - [DPH u neuhrazených a nedobytných pohledávek](backlog/backlog_dph_pohledavky.md)

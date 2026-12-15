@@ -4,6 +4,7 @@ import CzLaw.DanovyRad.Rounding.Quotes
 import CzLaw.DanovyRad.Deadlines.Quotes
 import CzLaw.DanovyRad
 import CzLaw.Dph.Registrace.Quotes
+import CzLaw.Dph.Tuzemsko.Quotes
 import CzLaw.Zdp.Dpfo.Params
 import CzLaw.Zdp.Dpfo.Model
 import CzLaw.Zdp.Dpfo.Theorems
@@ -37,7 +38,7 @@ namespace CzLaw
 
 def allQuotes : List Quote :=
   DanovyRad.Rounding.quotes ++ DanovyRad.Deadlines.quotes ++ Zdp.Dpfo.quotes ++ ZdravotniPojistne.Osvc.quotes
-    ++ SocialniPojistne.Osvc.quotes ++ Zdp.PausalniRezim.quotes ++ ZdravotniPojistne.Obzp.quotes ++ Dph.Registrace.quotes
+    ++ SocialniPojistne.Osvc.quotes ++ Zdp.PausalniRezim.quotes ++ ZdravotniPojistne.Obzp.quotes ++ Dph.Registrace.quotes ++ Dph.Tuzemsko.quotes
     ++ Zdp.Odpisy.quotes ++ Zdp.Mzdy.quotes ++ Zdp.Dppo.quotes ++ SocialniPojistne.Zamestnanec.quotes ++ ZdravotniPojistne.Zamestnanec.quotes
 
 /-- Hodnoty ciselnych deklaraci `law_rule`, ktere `tools/check_quotes.py` hleda v jejich citacich. -/

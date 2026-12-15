@@ -110,7 +110,7 @@ Pro další roky lze [zadat předpoklady](doc/vstup/roky.md#rok-bez-vyhlášený
 | [Mzda](doc/vstup/prijmy.md#zaměstnání-a-dohody) a [domácnost](doc/plany.md#rozdělení-v-domácnosti) | Měsíční mzdy a dohody, odpočty, slevy a zvýhodnění na děti |
 | [Kapitál, nájem a prodeje](doc/vstup/ostatni.md#ostatní-příjmy) | Vybrané příjmy podle § 8 až § 10 včetně cenných papírů a kryptoaktiv |
 | [Plánování](doc/nastroje.md#platební-kalendář) | Hranice, doplatky, zálohy, termíny a přenos ztráty mezi roky |
-| [Samostatné výpočty](doc/plany.md#osvč-nebo-sro) | [DPPO, odpisy, ztráty](doc/dppo.md), výplata z jednočlenné s.r.o., srovnání s OSVČ a [vznik plátcovství DPH](doc/hranice-modelu.md#obrat-pro-registraci-k-dph) |
+| [Samostatné výpočty](doc/plany.md#osvč-nebo-sro) | [DPPO, odpisy, ztráty](doc/dppo.md), výplata z jednočlenné s.r.o., srovnání s OSVČ a [tuzemská DPH z dokladů](doc/dph.md) |
 
 Podmínky jednotlivých výpočtů a vynechané případy uvádějí [Hranice modelu](doc/hranice-modelu.md).
 
