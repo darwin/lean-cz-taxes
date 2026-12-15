@@ -11,7 +11,9 @@
     "zakladZalohy": {"nazev": "Základ pro výpočet zálohy"},
     "zaloha": {"nazev": "Záloha na daň před slevami", "model": "mzda 1: zaloha pred slevami"},
     "zakladSrazky": {"nazev": "Základ pro srážkovou daň"},
-    "srazka": {"nazev": "Srážková daň z dohody", "model": "DPP 1/1: srazka"}
+    "srazka": {"nazev": "Srážková daň z dohody", "model": "DPP 1/1: srazka"},
+    "dpc": {"nazev": "Odměna z DPČ"},
+    "srazkaPomerDpc": {"nazev": "Srážková daň z úhrnu poměru a DPČ", "model": "mzda 1: srazka"}
   },
   "priklady": [
     {
@@ -88,12 +90,34 @@
       "varianta": {"mzdyPoMesicich": [{"mesic": 1, "hrubaMzda": 30000, "platce": 1, "prohlaseni": false}], "dpp": [{"platce": 1, "mesic": 1, "odmeny": [10000]}]},
       "zadano": {"mzda": 30000, "dohoda": 10000},
       "hodnoty": {"mzda": 30000, "dohoda": 10000, "zakladZalohy": 30000, "zaloha": 4500, "zakladSrazky": 10000, "srazka": 1500}
+    },
+    {
+      "obdobiModelu": 2026,
+      "overeno": "2026-12-15",
+      "obdobi": 2026,
+      "nazev": "Odpověď č. 504, př. 2 – souběh poměru a DPČ u jednoho plátce",
+      "url": "https://app.fs.gov.cz/dotazy-verejnosti/dotaz/soubeh-pracovnepravnich-vztahu-u-jednoho-zamestnavatele-v-jmhz-4958",
+      "popis": "Příjmy ze zaměstnání bez prohlášení se pro daň posuzují společně. Zvolený leden, počátek poměru a sjednaná mzda slouží jen k sestavení vstupu. Ověřujeme daň z úhrnu, dílčí vykazování do JMHZ nesrovnáváme.",
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "pomer", "prohlaseni": false, "castka": 3000, "od": 28, "sjednano": 25000}, {"platce": 1, "vztah": 2, "mesic": 1, "druh": "dpc", "prohlaseni": false, "castka": 2000, "sjednano": null}]}},
+      "zadano": {"mzda": 3000, "dpc": 2000},
+      "hodnoty": {"mzda": 3000, "dpc": 2000, "zakladZalohy": 5000, "zaloha": 750}
+    },
+    {
+      "obdobiModelu": 2026,
+      "overeno": "2026-12-15",
+      "obdobi": 2026,
+      "nazev": "Odpověď č. 504, př. 3 – souběh poměru a DPČ u jednoho plátce",
+      "url": "https://app.fs.gov.cz/dotazy-verejnosti/dotaz/soubeh-pracovnepravnich-vztahu-u-jednoho-zamestnavatele-v-jmhz-4958",
+      "popis": "Příjmy ze zaměstnání bez prohlášení se pro daň posuzují společně. Zvolený leden, počátek poměru a sjednaná mzda slouží jen k sestavení vstupu. Ověřujeme daň z úhrnu, dílčí vykazování do JMHZ nesrovnáváme.",
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "pomer", "prohlaseni": false, "castka": 2000, "od": 28, "sjednano": 25000}, {"platce": 1, "vztah": 2, "mesic": 1, "druh": "dpc", "prohlaseni": false, "castka": 1000, "sjednano": null}]}},
+      "zadano": {"mzda": 2000, "dpc": 1000},
+      "hodnoty": {"mzda": 2000, "dpc": 1000, "zakladSrazky": 3000, "srazkaPomerDpc": 450}
     }
   ],
   "mimoModel": [
     {
-      "nazev": "Odpověď č. 504, př. 2 a 3: pracovní poměr s dohodou o pracovní činnosti bez prohlášení (5 000 Kč se zálohou 750 Kč, 3 000 Kč se srážkou 450 Kč)",
-      "duvod": "Dva pracovněprávní vztahy u jednoho plátce mimo dohodu o provedení práce model nezadává samostatně. Rozpis hlášení pro více vztahů nepočítá."
+      "nazev": "Vykazování jednotlivých atributů pracovních vztahů v JMHZ",
+      "duvod": "Výpočet určí společnou zálohu či srážku. Rozdělení údajů mezi primární a další vztah do hlášení zůstává mimo model."
     },
     {
       "nazev": "Více služebních vozidel, ocenění předškolního zařízení a další nepeněžní plnění",

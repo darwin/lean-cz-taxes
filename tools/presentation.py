@@ -77,6 +77,7 @@ GROUPS = {
         "mzda #: zdravotní zaměstnance", "mzda #: čistá mzda", "mzda #: náklad zaměstnavatele",
         "mzda #: druh daně", "mzda #: srážka", "DPP #/#: účast", "DPP #/#: druh daně", "DPP #/#: srážka",
         "DPP #/#: záloha", "DPP #/#: bonus", "DPP #/#: pojistné", "DPP #/#: čistá odměna", "DPP #/#: náklad",
+        "mzdy: rozhodný příjem DPP", "mzdy: rozhodný příjem DPČ",
         "mzdy: sociální základy", "mzdy: přeplatek", "mzdy: vráceno", "mzdy: úhrn záloh", "mzdy: úhrn bonusů",
         "mzdy: sociální zaměstnance", "mzdy: zdravotní zaměstnance", "mzdy: úhrn čistých mezd",
         "mzdy: sociální zaměstnavatele", "mzdy: zdravotní zaměstnavatele", "mzdy: pojistné zaměstnavatele",

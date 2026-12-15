@@ -48,12 +48,12 @@ Přehled sestavuje `tools/external_cases.py` ze záznamů a `just check` ověř�
 | Druh zdroje | Zdrojů | Případů | Porovnaných hodnot | Z toho dopočítal zdroj | Odchylek s důvodem | Částí mimo model |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | formulář | 9 | 89 | 801 | 742 | 33 | 4 |
-| úřední příklad | 15 | 116 | 268 | 217 | 0 | 16 |
-| zkouška | 4 | 15 | 59 | 57 | 1 | 9 |
+| úřední příklad | 15 | 119 | 272 | 221 | 0 | 16 |
+| zkouška | 4 | 15 | 63 | 61 | 1 | 9 |
 | výuka | 6 | 28 | 151 | 143 | 11 | 2 |
-| **celkem** | **34** | **248** | **1279** | **1159** | **45** | **31** |
+| **celkem** | **34** | **251** | **1287** | **1167** | **45** | **31** |
 
-Z 388 deklarací s oporou pravidla se varianty vnějších případů dotknou 311. Z 146 druhů řádků tabulky porovnávají případy 90.
+Z 388 deklarací s oporou pravidla se varianty vnějších případů dotknou 312. Z 148 druhů řádků tabulky porovnávají případy 95.
 
 <details>
 <summary>Jednotlivé zdroje a odkazy na záznamy</summary>
@@ -82,9 +82,9 @@ Z 388 deklarací s oporou pravidla se varianty vnějších případů dotknou 31
 | [Finanční správa, tiskové zprávy k lhůtám přiznání za rok 2025 a k oznámením o paušálním režimu pro roky 2025 až 2027](https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2026/pausalni-dan-2027-nove-zalohy-a-moznost-eet-off) | úřední příklad | `terminy` | 6 | 7 | 0 | [fs-lhuty-tiskove-zpravy.json](../examples/priklady/fs-lhuty-tiskove-zpravy.json) |
 | [Finanční správa, dotazy a odpovědi k paušální dani](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/dotazy-a-odpovedi/dotazy-a-odpovedi-k-pausalni-dani) | úřední příklad | `dpfo` | 9 | 15 | 0 | [fs-pausalni-dan-dotazy.json](../examples/priklady/fs-pausalni-dan-dotazy.json) |
 | [Finanční správa, informace k institutu paušální daně pro rok 2025, 2026 a 2027, měsíční zálohy podle pásma](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/informace-k-institutu-pausalni-dane-pro-rok) | úřední příklad | `pausalni-zaloha` | 10 | 40 | 0 | [fs-pausalni-zalohy.json](../examples/priklady/fs-pausalni-zalohy.json) |
-| [Finanční správa, příklady měsíční zálohy na daň ze mzdy a souběhu pracovněprávních vztahů u jednoho zaměstnavatele](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/zamestnanci-zamestnavatele/obecne-informace) | úřední příklad | `dpfo` | 7 | 8 | 0 | [fs-zalohy-ze-mzdy.json](../examples/priklady/fs-zalohy-ze-mzdy.json) |
+| [Finanční správa, příklady měsíční zálohy na daň ze mzdy a souběhu pracovněprávních vztahů u jednoho zaměstnavatele](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/zamestnanci-zamestnavatele/obecne-informace) | úřední příklad | `dpfo` | 9 | 10 | 0 | [fs-zalohy-ze-mzdy.json](../examples/priklady/fs-zalohy-ze-mzdy.json) |
 | [Generální finanční ředitelství, informace ke změně výše limitu úhrnné částky úroků z úvěrů na bydlení](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace-ke-zmene-vyse-limitu-uhrnne-castky-uroku.pdf) | úřední příklad | `dpfo` | 5 | 5 | 0 | [gfr-uroky-z-uveru.json](../examples/priklady/gfr-uroky-z-uveru.json) |
-| [Komora daňových poradců ČR, kvalifikační zkoušky jaro 2025, příklad k dani z příjmů fyzických osob (pan Veselý), klíč řešení](https://zkousky-archive.kdpcr.cz/cs/sdilej-aktivitu/b617836-fd8c-47f4-935b-9cccf2c8431) | zkouška | `dpfo` | 5 | 16 | 0 | [kdp-zkousky-2025-jaro.json](../examples/priklady/kdp-zkousky-2025-jaro.json) |
+| [Komora daňových poradců ČR, kvalifikační zkoušky jaro 2025, příklad k dani z příjmů fyzických osob (pan Veselý), klíč řešení](https://zkousky-archive.kdpcr.cz/cs/sdilej-aktivitu/b617836-fd8c-47f4-935b-9cccf2c8431) | zkouška | `dpfo` | 5 | 20 | 0 | [kdp-zkousky-2025-jaro.json](../examples/priklady/kdp-zkousky-2025-jaro.json) |
 | [Komora daňových poradců ČR, kvalifikační zkoušky podzim 2025, příklad k dani z příjmů fyzických osob, klíč řešení](https://zkousky-archive.kdpcr.cz/cs/sdilej-aktivitu/1490edc-e722-4cdc-8834-44b70a7eb81) | zkouška | `dpfo` | 8 | 38 | 1 | [kdp-zkousky-2025-podzim.json](../examples/priklady/kdp-zkousky-2025-podzim.json) |
 | [Koordinační výbor GFŘ a KDP, zápis z 29. 4. 2026, příspěvek 625/30.04.25 k osvobození příjmů z úplatného převodu kryptoaktiv](https://financnisprava.gov.cz/assets/cs/prilohy/d-prispevky-kv-kdp/Zapis_KV_KDP_04_26.pdf#page=40) | úřední příklad | `dpfo` | 2 | 2 | 0 | [kv-kdp-2026-04-kryptoaktiva.json](../examples/priklady/kv-kdp-2026-04-kryptoaktiva.json) |
 | [Portál POHODA, povinné odvody SP a ZP podnikatele FO v příkladech, tabulky 1 až 3](https://portal.pohoda.cz/pro-podnikatele/jak-zacit-podnikat/povinne-odvody-sp-a-zp-podnikatele-fo-v-prikladech/) | výuka | `dpfo` | 6 | 36 | 0 | [pohoda-osvc-2025.json](../examples/priklady/pohoda-osvc-2025.json) |
@@ -93,7 +93,7 @@ Z 388 deklarací s oporou pravidla se varianty vnějších případů dotknou 31
 | [Veterinární univerzita Brno, Ekonomika, cvičení 2: daň z příjmů, měsíční mzdy pro rok 2026 s výsledky](https://cit.vfu.cz/ekonomika/cviceni/2%20CVICENI%20DAN%20z%20PRIJMU%20_s%20vysledky.pdf) | výuka | `dpfo` | 14 | 53 | 8 | [vfu-mesicni-mzdy-2026.json](../examples/priklady/vfu-mesicni-mzdy-2026.json) |
 | [Veterinární univerzita Brno, Ekonomika, cvičení 3: roční zúčtování za rok 2025 s výsledky](https://cit.vfu.cz/ekonomika/cviceni/3%20CVICENI%20ROCNI%20ZUCTOVANI%20_s%20vysledky.pdf) | výuka | `dpfo` | 4 | 46 | 1 | [vfu-rocni-zuctovani-2025.json](../examples/priklady/vfu-rocni-zuctovani-2025.json) |
 | [Zdravotní pojišťovny VZP, ČPZP a ZP MV: termíny přehledu OSVČ a splatnost záloh](https://www.vzp.cz/platci/informace/osvc/prehled-o-vysi-danoveho-zakladu-osvc-a-doplatek-pojistneho/aktualni-terminy-pro-podani-prehledu) | úřední příklad | `terminy` | 8 | 8 | 0 | [zp-prehled-a-zalohy.json](../examples/priklady/zp-prehled-a-zalohy.json) |
-| [Zdravotní pojišťovna ministerstva vnitra ČR, souhrn změn v platbách pojistného od 1. 1. 2027](https://www.zpmvcr.cz/o-nas/aktuality/souhrn-zmen-v-platbach-pojistneho-od-112027) | úřední příklad | `dpfo` | 5 | 5 | 0 | [zpmv-platby-2027.json](../examples/priklady/zpmv-platby-2027.json) |
+| [Zdravotní pojišťovna ministerstva vnitra ČR, souhrn změn v platbách pojistného od 1. 1. 2027](https://www.zpmvcr.cz/o-nas/aktuality/souhrn-zmen-v-platbach-pojistneho-od-112027) | úřední příklad | `dpfo` | 6 | 7 | 0 | [zpmv-platby-2027.json](../examples/priklady/zpmv-platby-2027.json) |
 
 </details>
 

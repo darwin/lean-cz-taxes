@@ -63,7 +63,7 @@ def Assessment.groups (r : Assessment) (p : Params) : List String := Id.run do
     ("transition", ordinary && t.selfEmployed.transition.isSome),
     ("foreign-credit", r.credit.isSome), ("property", !v.properties.isEmpty),
     ("employee-insurance", !v.insurance.isEmpty), ("salary", !v.insurance.isEmpty),
-    ("employment", !v.insurance.isEmpty), ("holiday-limit", v.employment.person.isSome && p.period.from2027),
+    ("payroll-bases", !v.insurance.isEmpty), ("agreement-limits", v.employment.person.isSome), ("holiday-limit", v.employment.person.isSome && p.period.from2027),
     ("health-minimum", v.wages.any (·.healthTopUp != .none)),
     ("pension-choices", r.pension.isSome && v.premiums.choices != {}),
     ("pension", r.pension.isSome), ("secondary", secondary), ("mixed", r.pension.any (·.2.mixed.isSome)),

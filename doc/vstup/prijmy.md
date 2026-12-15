@@ -79,6 +79,7 @@ zda srážky zahrnete do přiznání.
   nebo `neplaceneVolno`. Poslední důvod počet dnů minima nesnižuje.
 - K ověření lze přidat `prace.potvrzeni`, seznam dvojic `platce` a `zaklad` za rok.
   Ruční `pojistne.zakladyZeZamestnani` se musí s úplným rozpisem shodovat.
+  Tabulka ukáže rozhodný příjem pro DPP i DPČ v daném roce.
   V JSON obsahuje `prace.vyplaty` měsíční rozpis po plátcích, vztazích a složkách ve vstupním pořadí
   daného měsíce. Do `tok.prijato` zahrňte peněžní plnění před odvody. Skutečně přijatý přeplatek
   sociálního pojištění uveďte jen v `prace.vraceno`. Samotný nárok tok nemění.

@@ -8,7 +8,9 @@
     "minimalniZaklad": {"nazev": "Minimální měsíční vyměřovací základ OSVČ", "model": "zdravotni: minimalni zaklad § 3a"},
     "zaloha": {"nazev": "Minimální měsíční záloha OSVČ", "model": "zdravotni: zaloha 1"},
     "obzp": {"nazev": "Měsíční pojistné osoby bez zdanitelných příjmů", "model": "OBZP: mesic 1"},
-    "minimumZamestnance": {"nazev": "Minimální měsíční zdravotní pojištění u zaměstnanců", "model": {"plus": ["mzda 1: zdravotni zamestnance", "mzdy: zdravotni zamestnavatele"]}}
+    "minimumZamestnance": {"nazev": "Minimální měsíční zdravotní pojištění u zaměstnanců", "model": {"plus": ["mzda 1: zdravotni zamestnance", "mzdy: zdravotni zamestnavatele"]}},
+    "dpp": {"nazev": "Rozhodný příjem z DPP", "model": "mzdy: rozhodny prijem DPP"},
+    "dpc": {"nazev": "Rozhodný příjem z DPČ", "model": "mzdy: rozhodny prijem DPC"}
   },
   "priklady": [
     {
@@ -55,12 +57,21 @@
       "popis": "Oddíl Zaměstnavatelé uvádí nové minimum při minimální mzdě 24 900 Kč. V syntetickém vstupu ponecháváme mzdu na úrovni roku 2026 a uplatňujeme celé minimum. Zdroj uvádí jen celkový odvod, rozdělení mezi zaměstnance a zaměstnavatele neporovnáváme.",
       "varianta": {"mzdyPoMesicich": [{"mesic": 1, "hrubaMzda": 22400, "doplatekZdravotniho": "zamestnanec"}]},
       "hodnoty": {"minimumZamestnance": 3362}
+    },
+    {
+      "obdobiModelu": 2027,
+      "overeno": "2026-12-15",
+      "obdobi": 2027,
+      "nazev": "Rozhodné příjmy dohod od 1. ledna 2027",
+      "popis": "ZP MV uvádí obě částky v oddílu o zaměstnancích. Výše odměn a měsíc jsou zvolené, srovnáváme jen rozhodné příjmy.",
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "dpp", "prohlaseni": false, "castka": 10000}, {"platce": 1, "vztah": 2, "mesic": 1, "druh": "dpc", "prohlaseni": false, "castka": 4000, "sjednano": null}]}},
+      "hodnoty": {"dpp": 12500, "dpc": 5000}
     }
   ],
   "mimoModel": [
     {
-      "nazev": "Rozhodné příjmy dohod a platba státu",
-      "duvod": "Pojistné z dohod ani platbu státu model nepočítá."
+      "nazev": "Platba státu",
+      "duvod": "Model sleduje dobu, kdy je plátcem stát. Výši jeho platby nepočítá."
     }
   ]
 }

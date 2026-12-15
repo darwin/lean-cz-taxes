@@ -21,7 +21,11 @@
     "podilyDlouhe": {"nazev": "Podíl ve společnosti – zdanitelná část po časovém testu", "model": "podily: po testu prijmy"},
     "podilyVydajeDlouhe": {"nazev": "Podíl ve společnosti – výdaje po časovém testu", "model": "podily: po testu vydaje"},
     "CPOstatni": {"nazev": "Americké akcie – ostatní příjmy", "model": "CP: ostatni prijmy"},
-    "CPVydajeOstatni": {"nazev": "Americké akcie – uznané výdaje ostatních převodů", "model": "CP: ostatni vydaje"}
+    "CPVydajeOstatni": {"nazev": "Americké akcie – uznané výdaje ostatních převodů", "model": "CP: ostatni vydaje"},
+    "dppSocialni": {"nazev": "Tabulka č. 12, pojistné zaměstnance z DPP", "model": "mzdy: socialni zamestnance"},
+    "dppSocialniFirma": {"nazev": "Tabulka č. 12, pojistné zaměstnavatele z DPP", "model": "mzdy: socialni zamestnavatele"},
+    "dppZdravotni": {"nazev": "Tabulka č. 11, pojistné zaměstnance z DPP", "model": "mzdy: zdravotni zamestnance"},
+    "dppZdravotniFirma": {"nazev": "Tabulka č. 11, pojistné zaměstnavatele z DPP", "model": "mzdy: zdravotni zamestnavatele"}
   },
   "priklady": [
     {
@@ -44,12 +48,12 @@
     },
     {
       "nazev": "Dvě dohody o provedení práce u jednoho plátce v květnu",
-      "popis": "Operace 4. Odměny 6 000 a 8 000 Kč bez prohlášení v úhrnu přesahují rozhodnou částku, nejde proto o příjem zdaněný srážkou a klíč je řadí do příjmů ze závislé činnosti v přiznání.",
+      "popis": "Operace 4. Odměny 6 000 a 8 000 Kč bez prohlášení v úhrnu přesahují rozhodnou částku, nejde proto o příjem zdaněný srážkou a klíč je řadí do příjmů ze závislé činnosti v přiznání. Tabulky č. 11 a 12 uvádějí odvody obou stran za obě dohody dohromady. Doplatek do minima v zadání odvádí jiný plátce.",
       "obdobi": 2025,
-      "overeno": "2026-12-11",
+      "overeno": "2026-12-15",
       "obdobiModelu": 2025,
       "varianta": {"dpp": [{"platce": 1, "mesic": 5, "odmeny": [6000, 8000], "prohlaseni": false}]},
-      "hodnoty": {"dohody": 14000}
+      "hodnoty": {"dohody": 14000, "dppSocialni": 994, "dppSocialniFirma": 3472, "dppZdravotni": 630, "dppZdravotniFirma": 1260}
     },
     {
       "nazev": "Pojistné z měsíční odměny člena představenstva 15 000 Kč",
@@ -81,8 +85,8 @@
       "duvod": "Klíč uvádí příjmy a výdaje transakcí bez dílčích základů daně, základu daně a daně. Tabulka modelu uvádí jen dílčí základy, příjmy 900 000 Kč po přechodu na skutečné výdaje, postoupenou pohledávku 500 000 Kč, příjem znalce 50 320 Kč proto nelze porovnat po řádcích."
     },
     {
-      "nazev": "Tabulky č. 11 a 12: pojistné z dohod o provedení práce a z odměny člena dozorčí komise",
-      "duvod": "Pojistné z dohod model nepočítá, udává jen účast na nemocenském pojištění. Zaměstnání malého rozsahu s odměnou 4 200 Kč bez účasti na sociálním pojištění nezná."
+      "nazev": "Tabulky č. 11 a 12: pojistné z odměny člena dozorčí komise",
+      "duvod": "Výkon funkce člena dozorčí komise není mezi podporovanými druhy pracovních vztahů."
     }
   ]
 }
