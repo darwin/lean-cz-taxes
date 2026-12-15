@@ -109,6 +109,10 @@ u manžela 59 160 Kč.
 
 ## Výplata ze s.r.o. společníkovi
 
+Pro mzdy od více plátců a výplaty ze staršího zisku použijte
+[plán společníka ve více firmách](spolecnik.md). Následující srovnání mzdy a dividendy
+předpokládá jednočlennou s.r.o.
+
 Pro samostatnou [daň z příjmů firmy](dppo.md) slouží příkaz `dppo`. Také `sro` a srovnání s OSVČ přijímají
 [úpravy základu, majetek a ztráty](dppo.md#úpravy-účtovaného-výsledku) pro kalendářní rok.
 Při každé mzdě se znovu spočítá daň firmy, zisk po dani, strop k rozdělení, výplata i zůstatek.

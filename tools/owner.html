@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="cs">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Společník ve více firmách · cz-tax</title>
+<style>
+:root{--ink:#132f3d;--muted:#496171;--line:#d9e3e3;--green:#006955;--accent:#a7f2ce;--paper:#f3f6f5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1160px;margin:auto;padding:0 28px 44px}
+header,.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:66px;border-bottom:1px solid var(--line);font-size:14px}
+.brand{font-weight:780;letter-spacing:-.03em;font-size:20px;color:var(--green)}
+.eyebrow{font-size:12px;font-weight:720;letter-spacing:.08em;text-transform:uppercase}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(29px,4vw,44px);line-height:1.13;letter-spacing:-.045em;margin:28px 0 8px}
+h2{font-size:18px;letter-spacing:-.025em}
+h3{font-size:16px}
+.sub,small,.note{color:var(--muted)}
+small,.note{font-size:13px}
+.grid{display:grid;grid-template-columns: minmax(320px, .87fr) minmax(0,1.4fr);gap:22px;align-items:start;margin-top:24px}
+.box,details{border:1px solid var(--line);background:white;border-radius:16px;padding:21px 23px}
+.box+.box,details{margin-top:14px}
+.choices h2,.split{min-width:0;overflow-wrap:anywhere}
+.chip{display:inline-block;background:#e2f5ee;color:var(--green);font-size:13px;padding:4px 10px;border-radius:7px;white-space:nowrap;font-weight:650}
+label{display:block;font-weight:600;margin:15px 0 5px;font-size:14px}
+select,button{font:inherit;color:inherit;line-height:1.3;background:white;border-radius:8px;cursor:pointer}
+select{width:100%;padding:11px 9px;border:1px solid #aebebe;font-weight:550;margin-bottom:3px}
+button{border:1px solid #adbfbd;padding:9px 13px;font-size:14px;font-weight:650}
+button:hover,select:hover{border-color:var(--green);background:#f0faf6}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #b78420;outline-offset:3px}
+.primary,.primary:hover{color:white;background:var(--green);border-color:transparent}
+.actions{justify-content:flex-start;flex-wrap:wrap;margin-top:15px}
+div.foreign{background:#eef3f8;border-color:#ccdce2}
+.foreign label{display:flex;gap:10px;align-items:center;font-size:16px;margin:0 0 8px;cursor:pointer}
+input{width:20px;height:20px;accent-color:var(--green);margin:0}
+.hero{background:#103443;color:white;border:0;padding:24px 26px}
+.hero .eyebrow{color:var(--accent)}
+.big{font-size:clamp(32px,4vw,47px);letter-spacing:-.045em;font-weight:720;line-height:1.3;margin:4px 0}
+#change{font-weight:600;color:var(--accent);font-size:16px}
+#caption{color:#d2e7ec;margin-top:9px;font-size:14px}
+#chart{display:grid;grid-template-columns:62px 1fr max-content;gap:7px 12px;font-size:13px;align-items:center;margin-top:19px}
+.track{height:9px;background:#325362;border-radius:3px;overflow:hidden}
+.bar{height:100%;background:#a5c1ca}
+#now{background:var(--accent)}
+#chart span:nth-child(3n){text-align:right}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:9px 0 0}
+td,th{padding:7px 0;text-align:right;border-bottom:1px solid #e8eded;white-space:nowrap}
+th{font-size:12px;font-weight:600;color:var(--muted)}
+td:first-child,th:first-child{text-align:left;white-space:normal;padding-right:5px}
+td+td,th+th{padding-left:8px}
+tr:last-child td{border-bottom:0}
+.total td{font-weight:720;border-top:2px solid #acc1be}
+.up{color:#006955}.down{color:#9e422d}
+.split{border-top:1px solid var(--line);padding-top:15px;margin-top:14px}
+summary{cursor:pointer;font-weight:650}
+details p{margin:10px 0 0;color:var(--muted);max-width:88ch}
+footer{margin-top:19px;font-size:13px;color:var(--muted)}
+#mobile{display:none}
+[hidden]{display:none!important}
+@media(max-width:900px){
+ main{padding:0 16px 70px}.grid{grid-template-columns:minmax(0,1fr);gap:14px}header{height:56px}
+ #mobile{display:flex;position:fixed;bottom:0;left:0;right:0;background:#103443;color:white;justify-content:space-between;gap:4px;align-items:center;padding:11px 16px;font-size:14px;flex-wrap:wrap}
+ #mobile a{color:var(--accent)}.box,details{padding:16px}.actions{gap:7px}
+}
+@media(max-width:520px){
+ table{font-size:12px}th{font-size:11px}td+td,th+th{padding-left:4px}
+ .eyebrow,.note,small{font-size:12px}header .note{font-size:11px}td:first-child{max-width:115px}
+ .box,details{padding:14px}main{padding-left:10px;padding-right:10px}
+ #chart{grid-template-columns:54px 1fr max-content;font-size:12px}
+}
+@media print{
+ main{padding:0}body{background:white;font-size:12px}.actions,header button,#mobile,#chart,details:not([open]){display:none}
+ .hero,.hero .eyebrow,#change,#caption{color:var(--ink);background:white}.box,details,.split{break-inside:avoid}
+ .grid{display:block}.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}.box{padding:12px}
+ .choices .box{margin:0}h1{font-size:24px;margin-top:12px}select,table{font-size:12px}td,th{padding:3px 0}
+}
+</style>
+<main>
+<header><span class="brand">cz-tax</span><span id="year" class="note"></span><button id="print">Vytisknout</button></header>
+<h1>Mzda, nebo podíl na zisku?</h1>
+<p class="sub">Změňte výplatu v jedné firmě a sledujte, kolik získáte vy, kolik ostatní a co zůstane ve firmě.</p>
+<noscript>Pro přepínání předpočítaných výsledků otevřete soubor v prohlížeči se zapnutým JavaScriptem.</noscript>
+<div class="actions" id="demo" hidden>
+<button id="try">Porovnat stejný příjem ze dvou firem</button>
+<small>Vyzkoušejte, co při stejném čistém podílu zbude ostatním.</small>
+</div>
+<div class="grid">
+<aside>
+<div class="choices" id="choices"></div>
+<div class="actions"><button id="pin" class="primary">Porovnávat s touto volbou</button><button id="reset">Obnovit</button></div>
+</aside>
+<section id="result">
+<div class="box hero" aria-live="polite">
+<div class="row eyebrow"><span>Váš čistý příjem za rok</span><span id="number"></span></div>
+<div class="big" id="net"></div>
+<div id="change"></div>
+<div id="chart">
+<span>Základ</span><div class="track"><div class="bar" id="then"></div></div><span id="baseAmount"></span>
+<span>Volba</span><div class="track"><div class="bar" id="now"></div></div><span id="nowAmount"></span>
+</div>
+<p id="caption"></p>
+</div>
+<div class="box">
+<h2>Co dostanete vy</h2>
+<p class="note">Mzdy od všech zaměstnavatelů vstupují do jediného výpočtu. Částky v Kč.</p>
+<div id="person"></div>
+<p id="overpayment" class="note"></p>
+</div>
+<div class="box">
+<h2>Co se změní ve firmách</h2>
+<p class="note">Výsledek za letošek a rozdělení staršího zisku sledujeme zvlášť. Částky v Kč.</p>
+<div id="companies"></div>
+</div>
+</section>
+</div>
+<details><summary>Jak se výsledek počítá a kde má meze</summary>
+<p>Roční plán pro českého daňového rezidenta. U každé firmy zadáváme hrubou mzdu z běžného pracovního poměru a plný měsíc. Nulová mzda znamená, že v daném pololetí pracovní poměr není. Prohlášení a měsíční sleva jsou u první firmy. Nepočítáme odměnu jednatele, rodinné slevy ani další příjmy mimo zobrazené volby.</p>
+<p>Od letošního výsledku před mzdou odečteme náklad zaměstnavatele včetně pojistného a daň firmy. Počítáme s včasným placením a bez dalších účetních úprav. Výsledek po dani se nemusí rovnat penězům na účtu.</p>
+<p>U každé české s.r.o. předpokládáme nejvýše jednu výplatu ze staršího zisku. Podíl na rozdělované částce i částku k rozdělení jsme zadali předem. Způsobilost výplaty, schválení a dostatek hotovosti model neověřuje. Srážku počítá jen u vašeho podílu bez cenného papíru. U ostatních vidíte hrubou částku celkem.</p>
+<p id="foreignNote"></p>
+<p>Prohlížeč porovnává varianty předem spočítané v Leanu. Rozdíly zahrnují i změnu nákladu firmy a částky rozdělené mezi společníky. Nejvyšší příjem osoby sám o sobě neurčuje nejvýhodnější variantu. Jde o pracovní srovnání, výsledek si před rozhodnutím ověřte s poradcem.</p>
+</details>
+<details><summary>Co byste chtěli vyzkoušet dál?</summary>
+<p>Zapište si čísla porovnávaných variant a otázku, na kterou vám ukázka neodpověděla. Pomůže i údaj, který jste nemohli zadat, nebo řádek, kde jste očekávali jiný výsledek. Zpětnou vazbu můžete předat bez jmen a skutečných částek.</p>
+</details>
+<footer id="foot"></footer>
+<div id="mobile"><b id="mini"></b><a href="#result">Rozpis ↓</a><a href="#choices">Volby ↑</a></div>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const {zadani: plan, varianty: rows, ukazka} = JSON.parse($("data").textContent);
+const firms = plan.firmy, foreign = plan.zahranicniDividenda;
+const fmt = new Intl.NumberFormat("cs-CZ");
+const n = v => fmt.format(v);
+const money = v => n(v) + " Kč";
+const delta = v => (v > 0 ? "+" : "") + n(v);
+const same = (a,b) => a.every((v,i) => v === b[i]);
+function node(parent,tag,value,cls) {
+  const el=document.createElement(tag);
+  if(value!==undefined) el.textContent=value;
+  if(cls) el.className=cls;
+  parent.append(el);
+  return el;
+}
+function select(box,id,label,options) {
+  node(box,"label",label).htmlFor=id;
+  const control=node(box,"select");
+  control.id=id;
+  for (const option of options) node(control,"option",option);
+  return control;
+}
+const wageText = ([a,b]) => a===b ? (a ? money(a)+" celý rok" : "Bez pracovního poměru")
+  : n(a)+" → "+money(b)+" od července";
+const choices=firms.map((f,i)=>{
+  const box=node($("choices"),"div",undefined,"box");
+  const heading=node(box,"div",undefined,"row");
+  node(heading,"h2",f.nazev);
+  node(heading,"span",f.podilNaZisku+" % z výplaty","chip");
+  const wage=select(box,"w"+i,"Moje hrubá mzda za měsíc",f.mzdyPoPololeti.map(wageText));
+  const payout=select(box,"d"+i,"Firma rozdělí všem společníkům",f.vyplaty.map(v=>v ? money(v) : "Letos bez výplaty"));
+  const hint=node(box,"small");
+  return {wage,payout,hint};
+});
+let check;
+if(foreign){
+  const box=node($("choices"),"div",undefined,"box foreign");
+  const label=node(box,"label");
+  check=node(label,"input");
+  check.type="checkbox";
+  check.id="abroad";
+  node(label,"span","Přidat zahraniční dividendu");
+  node(box,"small",foreign.stat+" · "+money(foreign.prijem)+" hrubého, v zahraničí sraženo "+money(foreign.dan)+".");
+  $("foreignNote").textContent="U zahraniční dividendy předpokládáme samostatný základ a doložený smluvní limit "+foreign.sazbaSmlouvy+" %. Daň po zápočtu je zahrnuta v roční dani. Zařazení příjmu, smlouvu ani režim konkrétního fondu program neposuzuje.";
+}
+let base=rows[0], current=base;
+const id = r=>"#"+(rows.indexOf(r)+1);
+function table(parent,entries){
+  const t=node(parent,"table");
+  const head=node(t,"tr");
+  for(const name of ["","Základ","Volba","Rozdíl"]) node(head,"th",name);
+  for(const [name,get,total] of entries){
+    const row=node(t,"tr",undefined,total?"total":"");
+    const a=get(base), b=get(current);
+    node(row,"td",name);
+    node(row,"td",n(a));
+    node(row,"td",n(b));
+    node(row,"td",delta(b-a),b>a?"up":b<a?"down":"");
+  }
+}
+function draw(){
+  const wages=choices.map(c=>c.wage.selectedIndex), payouts=choices.map(c=>c.payout.selectedIndex);
+  current=rows.find(r=>same(wages,r.mzdy)&&same(payouts,r.vyplaty)&&r.zahranici===Boolean(check?.checked));
+  const a=base.cistyPrijem, b=current.cistyPrijem, max=Math.max(a,b,1);
+  $("number").textContent=id(current);
+  $("net").textContent=money(b);
+  $("change").textContent=(a===b ? "Beze změny" : delta(b-a)+" Kč")+" oproti základu "+id(base);
+  $("baseAmount").textContent=money(a);
+  $("nowAmount").textContent=money(b);
+  $("then").style.width=(100*a/max)+"%";
+  $("now").style.width=(100*b/max)+"%";
+  $("mini").textContent=money(b)+" · "+delta(b-a);
+  $("caption").textContent="Základ "+id(base)+(base.zahranici?" se zahraniční dividendou":"")+" · "+
+    firms.map((f,i)=>f.nazev+" – mzda "+wageText(f.mzdyPoPololeti[base.mzdy[i]])+", rozděleno "+money(f.vyplaty[base.vyplaty[i]])).join(". ")+".";
+
+  const personal=[
+    ["Hrubé mzdy",r=>r.hrubaMzda],
+    ["Sociální pojištění",r=>-r.socialni],
+    ["Zdravotní pojištění",r=>-r.zdravotni],
+    ["Roční daň po zápočtu",r=>-r.danOsoby]
+  ];
+  if(base.danMimoPriznani || current.danMimoPriznani) personal.push(["Srážka ze mzdy",r=>-r.danMimoPriznani]);
+  personal.push(["Čisté podíly z ČR",r=>r.cistePodily]);
+  if(foreign) personal.push(["Zahraničí po srážce",r=>r.zahraniciPoSrazce]);
+  personal.push(["Čistý příjem",r=>r.cistyPrijem,true]);
+  $("person").replaceChildren();
+  table($("person"),personal);
+  $("overpayment").textContent=(current.zahranici ? "Zápočet "+money(current.zapocet)+" už snižuje roční daň. " : "")+
+    (current.preplatek ? "Přeplatek na sociálním pojištění "+money(current.preplatek)+" zatím nebyl vrácen." : "");
+  $("companies").replaceChildren();
+  firms.forEach((f,i)=>{
+    const c=current.firmy[i];
+    choices[i].hint.textContent="Váš podíl po srážce "+money(c.hrubyPodil-c.srazka);
+    const section=node($("companies"),"div",undefined,"split");
+    node(section,"h3",f.nazev);
+    node(section,"small","Před vaší mzdou "+money(f.vysledekPredMzdou)+" · starší zisk "+money(f.starsiZisk));
+    const attrs=[["Náklad na mzdu","naklad"],["Daň firmy","dan"],["Letošní zisk po dani","poDani",true],
+      ["Váš hrubý podíl","hrubyPodil"],["Srážka z podílu","srazka"],["Ostatním hrubého","ostatnimHrube"],["Zbývá ze staršího zisku","nerozdeleno",true]];
+    table(section,attrs.map(([title,key,total])=>[title,r=>r.firmy[i][key],total]));
+  });
+}
+$("year").textContent=plan.rok+(ukazka?" · Smyšlený příklad":" · Soukromý plán");
+$("demo").hidden=!ukazka;
+$("foot").textContent="cz-tax · "+rows.length+" předpočítaných variant · Funguje bez připojení. Soubor obsahuje i vstupní částky. Nic neodesílá.";
+$("choices").addEventListener("change",draw);
+$("pin").onclick=()=>{base=current;draw()};
+function reset(){
+  base=rows[0];
+  for(const c of choices) c.wage.selectedIndex=c.payout.selectedIndex=0;
+  if(check)check.checked=false;
+  draw();
+}
+$("reset").onclick=reset;
+$("try").onclick=()=>{
+  reset();
+  choices[0].payout.selectedIndex=1;
+  draw();
+  base=current;
+  choices[0].payout.selectedIndex=0;
+  choices[1].payout.selectedIndex=1;
+  draw();
+  $("companies").scrollIntoView({block:"start"});
+};
+$("print").onclick=()=>window.print();
+draw();
+</script>
+</html>

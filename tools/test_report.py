@@ -87,6 +87,27 @@ class ReportTests(TerminalCase):
         page.goto(path.as_uri())
         return page
 
+    def test_owner(self):
+        import owner
+        import json
+        inputs = json.loads((ROOT / "examples/spolecnik.json").read_text())
+        (self.folder / "owner.html").write_text(owner.page(owner.compare(inputs)), encoding="utf-8")
+        page = self.visit("owner")
+        expect(page.locator("#net")).to_have_text("823 560 Kč")
+        page.locator("#try").click()
+        expect(page.locator("#net")).to_have_text("951 060 Kč")
+        expect(page.locator("#change")).to_contain_text("Beze změny")
+        page.locator("#pin").click()
+        page.locator("#abroad").check()
+        expect(page.locator("#change")).to_contain_text("+85 000 Kč")
+        page.locator("#w0").select_option(index=1)
+        expect(page.locator("#net")).to_have_text("1 168 180 Kč")
+        for width in (320, 390, 950, 1220):
+            page.set_viewport_size({"width": width, "height": 780})
+            self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+        page.locator("#reset").click()
+        expect(page.locator("#net")).to_have_text("823 560 Kč")
+
     def test_epo(self):
         path = self.folder / "epo.html"
         self.cli("epo", "guide", PLAN, "--varianta", "Skutečnost", "--html", "--out", path)

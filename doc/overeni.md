@@ -191,6 +191,9 @@ tyto závislosti nepotřebují. V CI běží kontrola prohlížeče v samostatn�
 od 320 do 1 220 px, výběr myší i šipkami, světlý a tmavý režim, podklady, hledání v citacích
 i odkazy bez JavaScriptu. Z vytištěného PDF ověří formát A4 a obsah pro vybranou variantu.
 
+U [plánu společníka](spolecnik.md) testy ověřují také změnu mzdy a výplaty, výběr základu
+pro porovnání a zapnutí zahraniční dividendy.
+
 Po změně vzhledu spusťte `just update-previews`. Po úspěšných testech přepíše
 [náhled zprávy](obrazky/zprava.png) a [náhled terminálu](obrazky/terminal.png)
 podle [příkladu OSVČ](../examples/scenare/osvc.md). Obnoví také [náhled kontroly EPO](obrazky/epo.png)

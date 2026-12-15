@@ -27,6 +27,7 @@ Běžné příkazy [`cz-tax`](../cz-tax) vystačí s Pythonem 3.9 a jeho standar
 | Otázka | Nástroje |
 | --- | --- |
 | Kde se mění výsledek? | Nad společným průchodem [scan.py](scan.py) pracují [citlivost](sensitivity.py), [profil příjmů](income_profile.py), [vzdálenost od hranic](reserves.py) a [hledání cíle](goal_seek.py). [find_boundary.py](find_boundary.py) srovnává konkrétní hranici živnosti s větou v Leanu. |
+| Jak se dělí příjem z více firem? | [Plán společníka](owner.py) a [samostatná stránka pro porovnání](owner.html) |
 | Kterou možnost porovnat? | [Paušální režim](flat_regime.py), [živnost a s. r. o.](legal_form.py), [rozdělení v domácnosti](household.py) a [výběr akcií k prodeji](share_lots.py) |
 | Jak promítnout DPH do ceny a plateb? | [Příkaz `cz-tax dph`](scenario_cli.py) předá evidenci [modelu DPH](../CzTax/Vat.lean). Pro `--formy` připojí [srovnání s OSVČ](legal_form.py). |
 | Kdy budu platit a co je zatím odhad? | [Kalendář plateb](payment_calendar.py) pro DPFO i [DPPO](../doc/dppo.md) a [porovnání odhadu s vyhlášeným rokem](estimate.py) |

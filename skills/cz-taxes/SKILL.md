@@ -30,7 +30,9 @@ a vysvětli dopady migrace. Nepřepisuj číslo kvůli průchodu kontrolou.
   `--formy`. Rozlišuj přiznanou daň a skutečné platby. Volby `--ucel` a `--strict` patří k DPFO.
 - U [daně firmy](../../doc/dppo.md) použij `lake exe dpfo dppo CESTA.json` a pro kalendář
   `python3 -B tools/payment_calendar.py CESTA.json --dppo --json`. Pro porovnání mzdy a podílu
-  na zisku slouží [příkaz `sro`](../../doc/plany.md#výplata-ze-sro) se samostatným vstupem.
+  na zisku v jednočlenné s.r.o. slouží [příkaz `sro`](../../doc/plany.md#výplata-ze-sro).
+  Pro souběh více firem použij [plán společníka](../../doc/spolecnik.md).
+  Ověř poměr pro výplatu zisku a upozorni, že výsledné HTML obsahuje všechna zadání.
 
 ## Při první i další návštěvě
 

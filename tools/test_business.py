@@ -4,6 +4,7 @@ import json
 import unittest
 
 from model_cli import ROOT, run_model
+import owner
 
 
 def term(year):
@@ -15,6 +16,42 @@ def company(profit, year=2026, **fields):
 
 
 class CompanyTests(unittest.TestCase):
+    def test_owner(self):
+        plan = json.loads((ROOT / "examples/spolecnik.json").read_text())
+        rows = owner.compare(plan)["varianty"]
+        self.assertEqual(len(rows), 288)
+        for row in rows:
+            self.assertEqual(row["cistyPrijem"], row["hrubaMzda"] + row["cistePodily"]
+                             + row["zahraniciPoSrazce"] - row["danOsoby"] - row["danMimoPriznani"]
+                             - row["socialni"] - row["zdravotni"])
+            for firm, out in zip(plan["firmy"], row["firmy"]):
+                self.assertEqual(out["poDani"] + out["dan"] + out["naklad"], firm["vysledekPredMzdou"])
+                self.assertEqual(out["hrubyPodil"] + out["ostatnimHrube"] + out["nerozdeleno"], firm["starsiZisk"])
+
+        base, second, first, foreign = rows[0], rows[1], rows[3], rows[9]
+        self.assertEqual((base["hrubaMzda"], base["danOsoby"], base["cistyPrijem"]), (1080000, 131160, 823560))
+        self.assertEqual((first["cistyPrijem"], second["cistyPrijem"]), (951060, 951060))
+        self.assertEqual(first["firmy"][0]["ostatnimHrube"], 350000)
+        self.assertEqual(second["firmy"][1]["ostatnimHrube"], 150000)
+        self.assertEqual((foreign["zapocet"], foreign["cistyPrijem"]), (10000, 908560))
+        self.assertEqual(rows[72]["hrubaMzda"] - base["hrubaMzda"], 6 * 30000)
+        self.assertEqual(rows[72]["firmy"][1], base["firmy"][1])
+        self.assertEqual(rows[18]["firmy"][1]["naklad"], 0)
+
+    def test_owner_limits(self):
+        data = json.loads((ROOT / "examples/spolecnik.json").read_text())
+        firm = data["firmy"][0]
+        for patch in ({"vyplaty": [1000001]}, {"vyplaty": [1]}, {"podilNaZisku": 101},
+                      {"mzdyPoPololeti": [[0, 0]]}, {"starsiZisk": True}, {"fond": True}):
+            with self.subTest(patch=patch), self.assertRaises(ValueError):
+                owner.compare(dict(data, firmy=[dict(firm, **patch)]))
+        with self.assertRaises(ValueError):
+            owner.compare(dict(data, firmy=[firm, firm]))
+        single = dict(firm, nazev="</script><script>1</script>", vyplaty=[0], mzdyPoPololeti=[[60000, 60000]])
+        result = owner.compare({"rok": 2026, "firmy": [single]})
+        self.assertEqual(len(result["varianty"]), 1)
+        self.assertNotIn(single["nazev"], owner.page(result))
+
     def test_base(self):
         for name in ("dppdp9", "dppd10"):
             cases = json.loads((ROOT / "examples/formulare" / (name + ".json")).read_text())

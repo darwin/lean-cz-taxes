@@ -179,7 +179,7 @@ class DocumentationTests(TerminalCase):
 
     def test_tools_index(self):
         folder = ROOT / "tools"
-        self.check_index(folder, (p for p in folder.iterdir() if p.suffix in {".py", ".lean", ".js", ".css"}))
+        self.check_index(folder, (p for p in folder.iterdir() if p.suffix in {".py", ".lean", ".js", ".css", ".html"}))
 
     def test_cztax_index(self):
         folder = ROOT / "CzTax"

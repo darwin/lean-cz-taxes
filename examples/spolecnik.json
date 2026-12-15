@@ -1,0 +1,27 @@
+{
+  "rok": 2026,
+  "firmy": [
+    {
+      "nazev": "Ateliér",
+      "podilNaZisku": 30,
+      "vysledekPredMzdou": 2400000,
+      "mzdyPoPololeti": [[60000, 60000], [60000, 90000], [90000, 90000], [120000, 120000]],
+      "starsiZisk": 1000000,
+      "vyplaty": [0, 500000, 1000000]
+    },
+    {
+      "nazev": "Dílna",
+      "podilNaZisku": 50,
+      "vysledekPredMzdou": 1400000,
+      "mzdyPoPololeti": [[30000, 30000], [0, 0], [30000, 50000], [50000, 50000]],
+      "starsiZisk": 600000,
+      "vyplaty": [0, 300000, 600000]
+    }
+  ],
+  "zahranicniDividenda": {
+    "stat": "Modelový stát",
+    "prijem": 100000,
+    "dan": 10000,
+    "sazbaSmlouvy": 15
+  }
+}

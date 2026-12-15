@@ -595,6 +595,23 @@ sazby bez zvýšení prvního odpisu, prodej či likvidaci celé věci. Neřeš�
 od roku 2024 předpokládáme nepřerušené odpisování po minimální dobu. U mimořádných odpisů se zhodnocení zadává zvlášť.
 Karta funguje nezávisle na účtování firmy, do výdajů OSVČ se výsledek nepřenáší automaticky.
 
+## Společník ve více firmách
+
+[Roční plán společníka](spolecnik.md) spojuje běžné pracovní poměry českého rezidenta
+s přímými podíly v českých s.r.o. Prohlášení a měsíční sleva jsou u první firmy,
+kde pracuje celý rok. Bez dalších příjmů kromě volitelné zahraniční dividendy
+v samostatném základu, bez rodinných slev a odměn jednatele. Případný přeplatek
+sociálního pojistného ukazujeme zvlášť jako dosud nevrácený.
+
+Firma má kalendářní rok, včas hradí pojistné a nemá další úpravy základu ani ztráty
+z předchozích let. Každá firma vyplácí témuž příjemci nejvýše jeden podíl ze staršího
+zisku bez cenného papíru. Poměr rozdělení a dostupná částka jsou vstupy.
+Schválení výplaty, podmínky [rozdělení zisku](https://www.zakonyprolidi.cz/cs/2012-90#p34)
+a [práva společníků](https://www.zakonyprolidi.cz/cs/2012-90#p161) zůstávají na uživateli.
+[Zdanění příjmu](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/fyzicke-osoby/kapitalove-prijmy)
+ostatních příjemců, holding, režim fondů, kurzový přepočet a převod zisků do dalších let
+plán neřeší.
+
 <a name="mzda-a-dividenda-jednočlenné-sro"></a>
 
 ## Mzda a dividenda v jednočlenné společnosti

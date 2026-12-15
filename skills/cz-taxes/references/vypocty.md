@@ -57,6 +57,7 @@ Název `vstup.json` níže zastupuje soubor s příslušným obsahem.
 | [DPH a peníze](../../../doc/dph.md#porovnání-s-podnikáním) | `./cz-tax dph examples/scenare/dph.md --formy --json` | Rozlišujte inkaso, přiznanou daň a skutečné platby. |
 | [Samotné lhůty](../../../doc/nastroje.md#platební-kalendář) | `lake exe dpfo terminy vstup.json` | Rok, lhůtu a případné výjimky |
 | [DPPO](../../../doc/dppo.md) | `lake exe dpfo dppo vstup.json`, `python3 -B tools/payment_calendar.py vstup.json --dppo` | Období, výsledek, úpravy, odpisy a zaplacené zálohy |
+| [Společník ve více firmách](../../../doc/spolecnik.md) | `python3 -B tools/owner.py vstup.json --html plan.html` | Mzdy po pololetích, poměr rozdělení a výplaty ze staršího zisku |
 | [Mzda či dividenda](../../../doc/plany.md#výplata-ze-sro) | `lake exe dpfo sro vstup.json` | Rozpočet jednočlenné s.r.o. nebo samostatnou výplatu |
 | [OSVČ či s.r.o.](../../../doc/plany.md#osvč-nebo-sro) | `python3 -B tools/legal_form.py vstup.json` | Porovnatelné příjmy, výdaje a druh činnosti |
 | [Zpětná zkouška odhadu](../../../doc/vstup/roky.md#rok-bez-vyhlášených-parametrů) | `python3 -B tools/estimate.py vstup.json` | Známý rok a předpokládané parametry |
