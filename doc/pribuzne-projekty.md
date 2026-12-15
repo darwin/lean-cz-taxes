@@ -1,4 +1,4 @@
-# Sesterské projekty
+# Příbuzné projekty
 
 [Dokumentace](README.md) · [Vývoj](vyvoj.md) · [Ověření](overeni.md) · [Návrhy zákonů](aviza.md)
 

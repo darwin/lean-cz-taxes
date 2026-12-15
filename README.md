@@ -138,11 +138,11 @@ za rok před první variantu `korekce = "zadne"`. [Volba v JSON a její dopady](
 
 ## Příbuzné projekty
 
-Český sesterský projekt [thewulf7/lean-cz-law](https://github.com/thewulf7/lean-cz-law) hledá
+Český projekt [thewulf7/lean-cz-law](https://github.com/thewulf7/lean-cz-law) hledá
 v předpisech z e-Sbírky například chybějící odstavce nebo duplicitní číslování.
 Nálezy zveřejňuje [Žurnálka](https://zurnalka.cz/). Další inspirací byly [Catala](https://catala-lang.org)
 a [lean-canadian-law](https://github.com/richardsondx/lean-canadian-law).
-[České i zahraniční příklady formalizace práva](doc/sesterske-projekty.md)
+[České i zahraniční příklady formalizace práva](doc/pribuzne-projekty.md)
 
 ## English overview
 

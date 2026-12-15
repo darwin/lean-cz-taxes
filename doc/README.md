@@ -43,5 +43,5 @@
 
 - [Vývoj a zdroje předpisů](vyvoj.md) · [CzLaw](../CzLaw/README.md) · [CzFixes](../CzFixes/README.md) · [CzTax](../CzTax/README.md)
 - [Mapa nástrojů](../tools/README.md) · [Zdrojová znění předpisů](../sources/README.md)
-- [Dopad návrhu zákona](aviza.md) · [Lexifina](lexifina.md) · [Sesterské projekty](sesterske-projekty.md)
+- [Dopad návrhu zákona](aviza.md) · [Lexifina](lexifina.md) · [Příbuzné projekty](pribuzne-projekty.md)
 - [Rozvoj modelu](rozvoj.md) · [Backlog](../BACKLOG.md) · [Pravidla pro přispěvatele](../AGENTS.md)

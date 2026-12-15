@@ -1,6 +1,6 @@
 # Dopad sněmovního tisku na konkrétní variantu
 
-[Dokumentace](README.md) · [Vývoj](vyvoj.md) · [Ověření](overeni.md) · [Sesterské projekty](sesterske-projekty.md)
+[Dokumentace](README.md) · [Vývoj](vyvoj.md) · [Ověření](overeni.md) · [Příbuzné projekty](pribuzne-projekty.md)
 
 Nástroj `tools/proposals.py` přepočte stejné poplatníky ve stejném roce podle dvou znění. Každý řádek standardního výstupu je jeden JSON pro variantu, u které se změnila alespoň jedna peněžní částka. Obsahuje číslo tisku a verzi, odkaz na zdroj, ustanovení, původní a novou částku a rozdíl v Kč. U varianty se stejnými odvody, čistým tokem a platbami nevznikne žádný řádek.
 
