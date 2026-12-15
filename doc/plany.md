@@ -101,6 +101,11 @@ u manžela 59 160 Kč.
 
 ## Výplata ze s.r.o.
 
+Pro samostatnou [daň z příjmů firmy](dppo.md) slouží příkaz `dppo`. Také `sro` a srovnání s OSVČ přijímají
+[úpravy základu, majetek a ztráty](dppo.md#úpravy-účtovaného-výsledku) pro kalendářní rok.
+Při každé mzdě se znovu spočítá daň firmy, zisk po dani, strop k rozdělení, výplata i zůstatek.
+Pole `kRozdeleni` a `vyplatitNejvyse` jsou volitelná. Bez nich se vyplatí veškerý zisk po dani.
+
 `lake exe dpfo sro <soubor.json>` přijme například následující zadání.
 
 <!-- overit: sro -->

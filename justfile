@@ -41,6 +41,7 @@ check: check-docs
     python3 -BEs tools/test_esel_extract.py
     python3 -BEs tools/findings.py
     python3 -I tools/test_cli.py
+    python3 -BEs tools/test_business.py
     python3 -BEs tools/test_scenarios.py
     python3 -BEs tools/test_epo.py
     python3 -BEs tools/test_terminal.py

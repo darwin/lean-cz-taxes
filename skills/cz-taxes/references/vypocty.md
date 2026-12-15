@@ -55,6 +55,7 @@ Název `vstup.json` níže zastupuje soubor s příslušným obsahem.
 | [Měsíční paušální záloha](../../../doc/vstup/pausalni-rezim.md#měsíční-paušální-záloha) | `lake exe dpfo pausalni-zaloha 2027 1` | Rok a pásmo přímo na příkazové řádce |
 | [Vznik plátcovství DPH](../../../doc/plany.md#obrat-pro-registraci-k-dph) | `lake exe dpfo dph vstup.json` | Plnění s daty, pouze výpočet registrace |
 | [Samotné lhůty](../../../doc/nastroje.md#platební-kalendář) | `lake exe dpfo terminy vstup.json` | Rok, lhůtu a případné výjimky |
+| [DPPO](../../../doc/dppo.md) | `lake exe dpfo dppo vstup.json`, `python3 -B tools/payment_calendar.py vstup.json --dppo` | Období, výsledek, úpravy, odpisy a zaplacené zálohy |
 | [Mzda či dividenda](../../../doc/plany.md#výplata-ze-sro) | `lake exe dpfo sro vstup.json` | Rozpočet jednočlenné s.r.o. nebo samostatnou výplatu |
 | [OSVČ či s.r.o.](../../../doc/plany.md#osvč-nebo-sro) | `python3 -B tools/legal_form.py vstup.json` | Porovnatelné příjmy, výdaje a druh činnosti |
 | [Zpětná zkouška odhadu](../../../doc/vstup/roky.md#rok-bez-vyhlášených-parametrů) | `python3 -B tools/estimate.py vstup.json` | Známý rok a předpokládané parametry |

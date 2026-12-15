@@ -6,17 +6,6 @@
 
 Začni první zbývající položkou. Úkoly v etapách A až C na sebe navazují.
 
-### Daň z příjmů právnických osob
-
-[Etapa B](doc/rozvoj.md#b-daň-z-příjmů-běžné-sro) · Kolik dostanu jako společník s.r.o. a kolik zůstane ve firmě?
-
-1. [Samostatný výpočet DPPO z výsledku hospodaření](backlog/backlog_dppo_zaklad.md)
-1. [Zdanitelné výnosy, uznatelné náklady a úpravy základu](backlog/backlog_dppo_upravy.md)
-1. [Daňové odpisy a zůstatková cena majetku](backlog/backlog_dppo_odpisy.md)
-1. [Vznik ztráty firmy a její uplatnění v obou směrech](backlog/backlog_dppo_ztraty.md)
-1. [Přiznání firmy, vyúčtování, zálohy a kalendář](backlog/backlog_dppo_zalohy.md)
-1. [Výplata a ponechání zisku po úpravách](backlog/backlog_dppo_priznani.md#výplata-a-ponechání-zisku) — propojení s řádky EPO posoudíme později.
-
 ### DPH
 
 [Etapa C](doc/rozvoj.md#c-tuzemská-dph) · Co se změní, když se stanu plátcem a zákazníkům nechám stejnou cenu?
@@ -56,6 +45,7 @@ Jako první zvážíme běžný byt, dům nebo pozemek s doloženými místními
 
 ### Další případy DPPO
 
+- [Řádky přiznání DPPO a srovnání s EPO](backlog/backlog_dppo_priznani.md)
 - [Tvorba, čerpání a zrušení rezervy na opravu](backlog/backlog_dppo_rezervy.md)
 - [Opravné položky a daňový odpis pohledávek](backlog/backlog_dppo_pohledavky.md)
 - [Úroky mezi spojenými osobami a limit výpůjčních výdajů](backlog/backlog_dppo_financovani.md)

@@ -1,0 +1,21 @@
+{
+  "druh": "sro", "rezident": true, "od": "2026-04-01", "do": "2027-03-31",
+  "vysledek": 1000000,
+  "polozky": [
+    {"id": "setkani", "duvod": "reprezentace", "castka": 25000},
+    {"id": "prosinec", "duvod": "pojistneFirmy", "castka": 10000, "zaplaceno": "2027-05-04"}
+  ],
+  "majetek": [
+    {"id": "server", "druh": "vec", "zarazeno": "2026-06-01", "skupina": 1,
+     "zatrideni": "CZ-CPA 26.20", "nadRok": true, "metoda": "zrychlena",
+     "cena": 120000, "ucetniOdpis": 20000}
+  ],
+  "ztraty": [
+    {"od": "2025-04-01", "do": "2026-03-31", "poradi": 1, "stanovena": 150000, "pozadovano": 100000}
+  ],
+  "zalohy": [
+    {"splatnost": "2026-09-15", "zaplaceno": "2026-09-10", "castka": 60000},
+    {"splatnost": "2027-03-15", "zaplaceno": "2027-03-12", "castka": 60000}
+  ],
+  "predchoziDan": 150000, "podani": "elektronicky", "podano": "2027-07-14"
+}

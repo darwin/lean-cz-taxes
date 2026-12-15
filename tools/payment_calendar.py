@@ -2,7 +2,7 @@
 from pathlib import Path
 
 from cli_help import CliParser
-from model_cli import money_json, read_scenarios, run_model, single_person_batch
+from model_cli import money_json, read_input, read_scenarios, run_model, single_person_batch
 
 TAX, PENSION, HEALTH = "správce daně", "správa sociálního zabezpečení", "zdravotní pojišťovna"
 
@@ -110,8 +110,20 @@ def calendar(year, variant, assessed, filing_months, filed, next_filing=None):
             "oznameniPausalnihoRezimuDalsiRok": dates["oznameniPausalnihoRezimuDalsiRok"]}
 
 
+def corporate(data):
+    result = run_model(data, "dppo")
+    term, amounts = result["obdobi"], result["vyuctovani"]
+    events = [event(amounts["lhuta"], "Přiznání a doplatek DPPO", TAX, amounts["doplatek"])]
+    events.extend(event(d, "Záloha DPPO", TAX, d["castka"],
+                        None if d["nova"] else "Dosavadní poslední známá daň.") for d in amounts["zalohy"])
+    return {"nazev": f"DPPO {term['od']} až {term['do']}", "obdobi": term,
+            "udalosti": sorted(events, key=lambda x: x["den"]), "preplatek": amounts["preplatek"],
+            "poznamky": ["Přeplatek nemá předpokládané datum vrácení."] if amounts["preplatek"] else []}
+
+
 def text(result):
-    lines = [f"Platební kalendář: {result['nazev']}, rok {result['rok']}, lhůta přiznání {result['lhutaPriznani']} měsíce"
+    lines = [f"Platební kalendář {result['nazev']}", ""] if "obdobi" in result else [
+             f"Platební kalendář: {result['nazev']}, rok {result['rok']}, lhůta přiznání {result['lhutaPriznani']} měsíce"
              if result["lhutaPriznani"] < 5 else
              f"Platební kalendář: {result['nazev']}, rok {result['rok']}, lhůta přiznání {result['lhutaPriznani']} měsíců", ""]
     for e in result["udalosti"]:
@@ -121,6 +133,8 @@ def text(result):
         if "poznamka" in e:
             lines.append(f"            {e['poznamka']}")
     lines += [""] + result["poznamky"] if result["poznamky"] else []
+    if "obdobi" in result:
+        return "\n".join(lines)
     notice = result["oznameniPausalnihoRezimuDalsiRok"]
     lines += ["", f"Oznámení o vstupu do paušálního režimu nebo o změně pásma pro rok {result['rok'] + 1}: do {notice['den']} "
                   f"({notice['ustanoveni']})"]
@@ -131,6 +145,7 @@ def main():
     parser = CliParser(description="Sestavit platební kalendář jedné varianty s daty, částkami, příjemci a právní oporou.",
                        epilog="Podrobnosti najdete v doc/nastroje.md.")
     parser.add_argument("soubor", type=Path, metavar="SOUBOR", help="roční scénář v Markdownu nebo JSON")
+    parser.add_argument("--dppo", action="store_true", help="firemní JSON se způsobem a dnem podání")
     parser.add_argument("--varianta", type=int, default=1, help="pořadí vstupní varianty od 1")
     parser.add_argument("--lhuta", type=int, choices=(3, 4, 6), default=3, help="lhůta přiznání v měsících (§ 136 daňového řádu)")
     parser.add_argument("--dalsi-lhuta", type=int, choices=(3, 4, 6), help="lhůta za další rok, výchozí jako --lhuta")
@@ -141,6 +156,10 @@ def main():
     parser.add_argument("--json", action="store_true", help="výsledek v JSON")
     args = parser.parse_args()
     try:
+        if args.dppo:
+            result = corporate(read_input(args.soubor))
+            print(money_json(result) if args.json else text(result))
+            return
         options, variants = read_scenarios(args.soubor)
         if not 1 <= args.varianta <= len(variants):
             raise ValueError("--varianta je mimo rozsah")

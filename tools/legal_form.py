@@ -6,14 +6,15 @@ from cli_help import CliParser
 from model_cli import annual_options, money_json, run_model
 
 ACTIVITIES = ("zivnost", "remeslo", "jine", "najemObchodni")
-KEYS = {"rok", "korekce", "prijmy", "vydaje", "cinnost", "osobni", "nakladySro", "zdravotniPojisteniJinak"}
+COMPANY = {"kRozdeleni", "vyplatitNejvyse", "polozky", "majetek", "ztraty"}
+KEYS = COMPANY | {"rok", "korekce", "prijmy", "vydaje", "cinnost", "osobni", "nakladySro", "zdravotniPojisteniJinak"}
 ASSUMPTIONS = [
     "OSVČ vykonává hlavní činnost po celý rok a platí zdravotní minimum ve všech měsících.",
     "Výdaje jsou daňově uznatelné v obou formách a v paušálním režimu se jen platí.",
     "Společnost má jediného společníka, který je jejím jediným zaměstnancem a nemá jiné příjmy.",
-    "Celý zisk společnosti po dani se vyplatí v témže roce jako podíl na zisku.",
+    "Podíl na zisku se vyplatí ve stejném roce do zadaných mezí a zadržený zisk zůstává firmě.",
     "Roční náklady na vedení společnosti snižují její zisk před mzdou.",
-    "DPH, ručení, zadržený zisk a budoucí důchodové nároky zůstávají mimo srovnání.",
+    "DPH, ručení a budoucí důchodové nároky zůstávají mimo srovnání.",
 ]
 
 
@@ -21,7 +22,7 @@ def read_business(data):
     unknown = set(data) - KEYS
     if unknown:
         raise ValueError(f"neznámé klíče: {', '.join(sorted(unknown))}")
-    business = {**annual_options(data), "cinnost": data.get("cinnost", "zivnost"), "osobni": data.get("osobni"),
+    business = {**annual_options(data), "firma": {k: data[k] for k in sorted(COMPANY & data.keys())}, "cinnost": data.get("cinnost", "zivnost"), "osobni": data.get("osobni"),
                 "nakladySro": data.get("nakladySro", 0), "jinak": data.get("zdravotniPojisteniJinak", True)}
     if business["cinnost"] not in ACTIVITIES:
         raise ValueError(f"cinnost musí být jedna z: {', '.join(ACTIVITIES)}")
@@ -52,7 +53,7 @@ def self_employed(business, income):
 
 def company_request(business, income, steps):
     profit = income - business["vydaje"] - business["nakladySro"]
-    request = {"rok": business["rok"], "zisk": profit, "mesicu": 12, "mesicniMzda": 0, "hledatMzdu": True,
+    request = {**business["firma"], "rok": business["rok"], "zisk": profit, "mesicu": 12, "mesicniMzda": 0, "hledatMzdu": True,
                "zdravotniPojisteniJinak": business["jinak"],
                # Pro konecne srovnani urci nejmensi mozny krok model podle dostupne mzdy.
                "krokMzdy": "auto" if steps is None else max(1, profit // 12 // steps)}
@@ -81,14 +82,16 @@ def forms(business, incomes, steps=None):
         company = companies.get(income)
         if company:
             search = company["hledani"]
-            rows.append({"forma": "s.r.o. samá dividenda", "cistaCastka": search["samaDividenda"], "mesicniMzda": 0})
+            rows.append({"forma": "s.r.o. samá dividenda", "cistaCastka": search["samaDividenda"], "mesicniMzda": 0,
+                         "ponechano": company["dividenda"]["retained"]})
             for point in search["body"][:1]:
                 rows.append({"forma": "s.r.o. minimální mzda", "cistaCastka": point["cistaCastka"],
-                             "mesicniMzda": point["mesicniMzda"]})
+                             "mesicniMzda": point["mesicniMzda"], "ponechano": point["ponechano"]})
             if search["body"]:
                 name = "s.r.o. nejvýhodnější mzda" if search["krok"] == 1 else "s.r.o. nejlepší vyzkoušená mzda"
                 rows.append({"forma": name, "cistaCastka": search["cistaCastka"],
-                             "mesicniMzda": search["mesicniMzda"], "krokMzdy": search["krok"]})
+                             "mesicniMzda": search["mesicniMzda"], "krokMzdy": search["krok"],
+                             "ponechano": search["vysledek"]["retained"]})
         result.append(rows)
     return result
 
@@ -163,6 +166,8 @@ def text(result):
     width = max(len(r["forma"]) for r in result["formy"])
     for r in sorted(result["formy"], key=lambda r: -r["cistaCastka"]):
         wage = f"  (mzda {amount(r['mesicniMzda'])} Kč měsíčně)" if r.get("mesicniMzda") else ""
+        if r.get("ponechano"):
+            wage += f"  (ve firmě {amount(r['ponechano'])} Kč)"
         if r.get("krokMzdy", 1) > 1:
             wage += f"  (krok {amount(r['krokMzdy'])} Kč)"
         lines.append(f"{r['forma']:<{width}} | {amount(r['cistaCastka']):>12}{wage}")

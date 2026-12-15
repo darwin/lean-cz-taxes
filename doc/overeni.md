@@ -53,7 +53,7 @@ Přehled sestavuje `tools/external_cases.py` ze záznamů a `just check` ověř�
 | výuka | 6 | 28 | 151 | 143 | 11 | 2 |
 | **celkem** | **32** | **242** | **1231** | **1133** | **45** | **31** |
 
-Z 335 deklarací s oporou pravidla se varianty vnějších případů dotknou 293. Z 146 druhů řádků tabulky porovnávají případy 90.
+Z 359 deklarací s oporou pravidla se varianty vnějších případů dotknou 293. Z 146 druhů řádků tabulky porovnávají případy 90.
 
 <details>
 <summary>Jednotlivé zdroje a odkazy na záznamy</summary>

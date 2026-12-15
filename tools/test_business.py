@@ -1,0 +1,116 @@
+"""Regrese samostatnych firemnich vypoctu nad stejnymi vstupy jako CLI."""
+
+import json
+import unittest
+
+from model_cli import ROOT, run_model
+
+
+def term(year):
+    return {"od": f"{year}-01-01", "do": f"{year}-12-31"}
+
+
+def company(profit, year=2026, **fields):
+    return run_model({"druh": "sro", "rezident": True, **term(year), "vysledek": profit, **fields}, "dppo")
+
+
+class CompanyTests(unittest.TestCase):
+    def test_base(self):
+        for name in ("dppdp9", "dppd10"):
+            cases = json.loads((ROOT / "examples/formulare" / (name + ".json")).read_text())
+            for case in cases["priklady"]:
+                result = company(case["zadano"]["10"], case["obdobi"])
+                self.assertEqual(result["zaokrouhleno"], case["hodnoty"]["270"])
+                self.assertEqual(result["dan"], case["hodnoty"]["340"])
+                self.assertEqual(result["vyplaceno"], 0)
+        self.assertEqual(company(0)["dan"], 0)
+        self.assertEqual(company(-1000)["ztraty"]["vznikla"], 1000)
+        for kwargs in ({"druh": "fond"}, {"rezident": False}, {"do": "2026-10-25"}):
+            with self.assertRaises(ValueError):
+                company(0, **kwargs)
+
+    def test_reconciliation(self):
+        costs = [{"id": "dar", "duvod": "osvobozeno", "castka": 5000},
+                 {"id": "doprava", "duvod": "souvisejici", "vynos": "dar", "castka": 500},
+                 {"id": "vecere", "duvod": "reprezentace", "castka": 7000}]
+        for entries in (costs, costs[::-1]):
+            self.assertEqual(company(-500, polozky=entries)["poUpravach"], 2000)
+        self.assertEqual(company(1000, polozky=costs[:2])["ztraty"]["vznikla"], 3500)
+        self.assertEqual(company(5000, polozky=[dict(costs[0], duvod="samostatnyZaklad")])["dan"], 750)
+        for wrong in (costs + costs, costs[1:]):
+            with self.assertRaises(ValueError):
+                company(0, polozky=wrong)
+        insurance = {"id": "prosinec", "duvod": "pojistneFirmy", "castka": 5000, "zaplaceno": "2026-02-01"}
+        self.assertEqual(company(0, 2025, polozky=[insurance])["upravy"], 5000)
+        self.assertEqual(company(0, 2025, polozky=[dict(insurance, zaplaceno="2026-01-31")])["upravy"], 0)
+        self.assertEqual(company(0, polozky=[dict(insurance, puvodniKonec="2025-12-31")])["upravy"], -5000)
+
+    def test_assets(self):
+        card = {"id": "server", "druh": "vec", "zarazeno": "2024-01-01", "skupina": 1,
+                "zatrideni": "CZ-CPA 26.20", "nadRok": True, "metoda": "rovnomerna", "cena": 120000,
+                "ucetniOdpis": 48000, "odepsano": 72000, "let": 2}
+
+        def asset(**fields):
+            return company(0, majetek=[{**card, **fields}])["majetek"][0]
+
+        self.assertEqual(company(0, majetek=[card])["upravy"], 0)
+        self.assertEqual(asset()["zustatek"], 0)
+        self.assertEqual(asset(metoda="zrychlena", odepsano=93334)["zustatek"], 0)
+        self.assertEqual(asset(prerusit=True)["dalsi"]["let"], 2)
+        self.assertEqual(asset(zhodnoceni=90000)["odpis"], 69930)
+        sold = asset(vyrazeni="2026-04-04")
+        self.assertEqual((sold["odpis"], sold["uznanyZustatek"], sold["dalsi"]), (24000, 24000, None))
+        self.assertFalse(asset(cena=80000, odepsano=0)["zpusobile"])
+        car = dict(druh="m1", skupina=2, zatrideni="CZ-CPA 29.10.2", zarazeno="2026-03-01",
+                   cena=3000000, odepsano=0, let=0)
+        self.assertEqual(asset(**car)["uznanyOdpis"], 220000)
+        special = asset(**car, metoda="mimoradna", prvniOdpisovatel=True, bezemisni=True)
+        self.assertEqual((special["odpis"], special["uznanyOdpis"]), (1350000, 900000))
+        with self.assertRaises(ValueError):
+            asset(zatrideni="")
+
+    def test_loss(self):
+        oldest = {**term(2021), "poradi": 5, "stanovena": 5000, "pouzito": 2000, "pozadovano": 4500}
+        other = {**oldest, **term(2025), "poradi": 1, "zmena": {"hlasy": 26, "stejnaCinnost": 80}}
+        rows = company(4000, ztraty=[oldest, other])["ztraty"]["drivejsi"]
+        self.assertEqual([(r["uplatneno"], r["dalsi"]) for r in rows], [(3000, 0), (1000, 2000)])
+        for fields in ({"vzdani": True}, {"zmena": {"hlasy": 26, "stejnaCinnost": 79}}, {**term(2020), "poradi": 6}):
+            self.assertEqual(company(5000, ztraty=[dict(other, **fields)])["odecetZtrat"], 0)
+        with self.assertRaises(ValueError):
+            company(5000, ztraty=[dict(oldest, poradi=1)])
+        back = [{**term(2026 - n), "poradi": n, "zaklad": 20000000, "pozadovano": 20000000} for n in [2, 1]]
+        loss = company(-32000000, stanovenaZtrata=32000000, zpet=back)["ztraty"]
+        self.assertEqual(loss["zpetCelkem"], 30000000)
+        self.assertEqual(loss["dostupna"], 2000000)
+        self.assertEqual(loss["zpet"][1]["snizeniDane"], 2100000)
+        self.assertTrue(company(-1000, soucasne=True, zpet=back)["ztraty"]["cekaNaStanoveni"])
+
+    def test_fiscal(self):
+        data = json.loads((ROOT / "examples/dppo.json").read_text())
+        r = run_model(data, "dppo")
+        s = r["vyuctovani"]
+        self.assertEqual((r["obdobi"]["druh"], r["zaklad"], r["dan"]), ("hospodarsky", 915000, 192150))
+        self.assertEqual((s["lhuta"]["den"], s["doplatek"]), ("2027-08-02", 72150))
+        self.assertEqual(s["saldo"] + s["zapocteneZalohy"] + s["zapoctenaSrazka"], r["dan"])
+        self.assertEqual(s["zalohy"][0]["castka"], 48100)
+        self.assertEqual(company(100000, do="2026-06-30", podani="audit")["vyuctovani"]["posledniZnamaDan"], 42000)
+        for tax, first in [(30000, 0), (30001, 12100), (150000, 60000), (150001, 37600)]:
+            dues = company(0, predchoziDan=tax, podani="audit")["vyuctovani"]["zalohy"]
+            self.assertEqual(dues[0]["castka"] if dues else 0, first)
+        s = company(0, zapoctenaSrazka=50, predchoziDan=160000, podani="poradce", podano="2027-02-01")["vyuctovani"]
+        self.assertEqual((s["lhuta"]["den"], s["preplatek"], len(s["zalohy"])), ("2027-04-01", 50, 1))
+
+    def test_dividend(self):
+        data = {"rok": 2026, "zisk": 1000000, "mesicniMzda": 0}
+        limited = dict(data, kRozdeleni=600000, vyplatitNejvyse=500000)
+        rows = run_model([data, limited, dict(limited, hledatMzdu=True, krokMzdy=5000,
+                          polozky=[{"id": "vecere", "duvod": "reprezentace", "castka": 100000}])], "sro")
+        full, part, adjusted = [r["dividenda"] for r in rows]
+        self.assertEqual((full["dividend"], part["dividend"], part["retained"]), (790000, 500000, 290000))
+        self.assertLess(adjusted["profitAfterTax"], part["profitAfterTax"])
+        winner = rows[2]["hledani"]["vysledek"]
+        self.assertEqual(winner["corporateTax"], (winner["profitAfterWages"] + 100000) // 1000 * 210)
+
+
+if __name__ == "__main__":
+    unittest.main()

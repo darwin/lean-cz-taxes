@@ -1,0 +1,119 @@
+import CzLaw.Basic
+import CzLaw.Quote
+
+namespace CzLaw.Zdp.Odpisy
+
+structure Schedule where
+  years : Nat
+  first : Rat
+  later : Rat
+  improved : Rat
+  deriving Inhabited
+
+/-- § 30 odst. 1, § 31 odst. 1 pism. a) a § 32 odst. 1. Ze stejnych radku
+sestavujeme i citace vsech tri tabulek. -/
+def schedules : List Schedule :=
+  [⟨3, 20, 40, 33.3⟩, ⟨5, 11, 22.25, 20⟩, ⟨10, 5.5, 10.5, 10⟩,
+   ⟨20, 2.15, 5.15, 5⟩, ⟨30, 1.4, 3.4, 3.4⟩, ⟨50, 1.02, 2.02, 2⟩]
+
+/-- § 26 odst. 2 pism. a) a § 33 odst. 1. -/
+def threshold : Int := 80000
+/-- § 30e odst. 2. -/
+def vehicleLimit : Int := 2000000
+/-- § 30a odst. 1. -/
+def earlyRate : Int := 60
+/-- § 30a odst. 1. -/
+def lateRate : Int := 40
+
+inductive Method where
+  | linear | accelerated | emissionFree
+  deriving BEq
+
+structure Card where
+  schedule : Schedule
+  method : Method
+  building : Bool
+  longLife : Bool
+  price : Int
+  costs : Int
+  improvement : Int
+  depreciated : Int
+  years : Nat
+  improved : Bool
+  suspended : Bool
+  vehicle : Bool
+  allowedBefore : Rat
+  sale : Bool
+  opening : Bool
+  monthsBefore : Nat
+  months : Nat
+  short : Bool
+
+/-- § 26 odst. 2 a § 29 odst. 1 pism. a). Porizovaci cena zahrnuje vedlejsi
+naklady. U staveb neuplatnujeme hranici pro samostatne movite veci. -/
+def eligible (c : Card) : Bool :=
+  c.building || (c.price + c.costs > threshold && c.longLife)
+
+/-- § 31 odst. 7 az 9, § 32 odst. 2, 3 a 5. Koeficient pro dalsi roky je
+doba odpisovani plus jedna, pro zvysenou cenu odpovida dobe odpisovani.
+§ 30a odst. 1 a 2: u bezemisnich vozidel presne mesice od mesice po zarazeni. -/
+def annual (c : Card) (price left : Int) : Int :=
+  let s := c.schedule
+  let improved := c.improvement > 0 || c.improved
+  match c.method with
+  | .linear => (percent (if improved then s.improved else if c.years == 0 then s.first else s.later) price).ceil
+  | .accelerated =>
+    let years := if c.improvement > 0 then 0 else c.years
+    if !improved && years == 0 then ((price : Rat) / s.years).ceil
+    else ((2 * (left : Rat)) / max 1 (s.years + (if improved then 0 else 1) - years)).ceil
+  | .emissionFree =>
+    let first := min c.months (12 - c.monthsBefore)
+    let second := min (c.months - first) (24 - c.monthsBefore - first)
+    ((percent earlyRate price * first + percent lateRate price * second) / 12).ceil
+
+/-- § 30 odst. 3: ani posledni zaokrouhleni nemuze prekrocit vstupni cenu. -/
+def bounded (left amount : Int) : Int := min (pos left) (pos amount)
+
+structure Charge where
+  price : Int
+  amount : Int
+  allowed : Rat
+  residual : Int
+  deductibleResidual : Int
+  nextYears : Nat
+
+/-- § 26 odst. 6 az 8, § 29 odst. 2 a 3, § 30e, § 30g a § 24 odst. 2 pism. b).
+-- MODEL: [asset.scope] koupe majetku pro zdanitelne prijmy, bez zvyseni prvniho odpisu.
+-- Prodej nebo likvidace celeho majetku. U M1 vyzadujeme neprerusovanou historii.
+-- Zhodnoceni u mimoradnych odpisu vyzaduje samostatnou kartu podle § 30a odst. 3. -/
+def charge (c : Card) : Charge :=
+  let price := c.price + c.costs + c.improvement
+  let left := price - c.depreciated
+  let full := annual c price left
+  let partialYear := c.short || c.sale
+  let amount := bounded left (if c.suspended || !eligible c then 0
+    else if c.method == .emissionFree || !partialYear then full
+    else if c.opening then (full + 1) / 2 else 0)
+  let ratio := if c.vehicle && left > 0 then
+    min 1 (max 0 ((vehicleLimit - c.allowedBefore) / left)) else 1
+  let rest := left - amount
+  ⟨price, amount, amount * ratio, rest, if c.sale && eligible c then rest else 0,
+    (if c.improvement > 0 then 0 else c.years) + (if amount > 0 then 1 else 0)⟩
+
+/-- Libovolny sled rocnich odpisu vcetne preruseni, bez zvyseni ceny. -/
+def total (left : Int) : List Int → Int
+  | [] => 0
+  | a :: xs => bounded left a + total (left - bounded left a) xs
+
+theorem total_le_price (price : Int) (h : 0 ≤ price) (xs : List Int) : total price xs ≤ price := by
+  induction xs generalizing price with
+  | nil => exact h
+  | cons a xs ih =>
+    rw [total]
+    have h' : bounded price a ≤ price := by unfold bounded pos; omega
+    specialize ih (price - bounded price a) (by omega)
+    omega
+
+attribute [law_rule] schedules threshold vehicleLimit earlyRate lateRate eligible annual bounded charge
+
+end CzLaw.Zdp.Odpisy

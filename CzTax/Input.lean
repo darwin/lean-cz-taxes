@@ -419,4 +419,23 @@ def requiredFlag (o : InputObj) (key : String) : Except String Bool := do
   if (o.fields.get? key).isNone then throw s!"{o.path}.{key} je povinné"
   flag o key
 
+/-- Lhuta ve vystupu: posledni den, den pred posunem a opora v predpisu. -/
+def deadlineJson (d : CzLaw.DanovyRad.Deadlines.Deadline) (rule : Name) (law : String) (extra : List (String × Json) := []) : Json :=
+  Json.mkObj (extra ++ [("den", toJson (toString d.last)), ("puvodni", toJson (toString d.nominal)),
+    ("posun", toJson (toString d.last != toString d.nominal)), ("ustanoveni", toJson law), ("deklarace", toJson rule.toString)])
+
+def optionalDate (a : InputObj) (key : String) : Except String (Option Std.Time.PlainDate) :=
+  if (a.fields.get? key).isSome then some <$> requiredDate a key else pure none
+
+def signedAmount (a : InputObj) (key : String) : Except String Int := do
+  let .num n := a.field key .null | throw s!"{a.path}.{key} musí být částka se znaménkem"
+  let some i := wholeValue n.mantissa n.exponent | throw s!"{a.path}.{key} musí být v celých Kč"
+  return i
+
+def uniqueIds (path : String) (ids : List String) : Except String Unit := do
+  let mut seen := []
+  for id in ids do
+    if seen.contains id then throw s!"{path}: duplicitní položka {id}"
+    seen := id :: seen
+
 end CzTax

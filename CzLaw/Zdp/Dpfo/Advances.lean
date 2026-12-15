@@ -98,12 +98,16 @@ jinak ctyri po ctvrtine se splatnosti ve tretim, sestem, devatem a dvanactem mes
 -- MODEL: [advances.changes] bez zmeny posledni zname danove povinnosti behem obdobi (§ 38a odst. 7), bez ukonceni
 -- cinnosti (odst. 8) a bez stanoveni zaloh jinak podle § 174 danoveho radu. Rok s dani rovnou pausalni dani
 -- zalohy podle § 38a nezaklada, plati se pausalni zalohy.
-def incomeTaxAdvances (liability : Int) (share : Rat) : List Advance :=
+def incomeTaxAdvancesExact (liability share : Rat) : List Advance :=
   if liability ≤ advanceExemptLimit ∨ share = 0 then []
   else if liability ≤ advanceQuarterlyLimit then
     [6, 12].map fun month => ⟨month, DanovyRad.Rounding.roundAdvanceUp (percent advanceHalfYearPct liability * share)⟩
   else
     [3, 6, 9, 12].map fun month => ⟨month, DanovyRad.Rounding.roundAdvanceUp ((liability : Rat) / 4 * share)⟩
+
+/-- § 38a odst. 2 az 5: posledni znama dan fyzicke osoby v celych Kc. -/
+def incomeTaxAdvances (liability : Int) (share : Rat) : List Advance :=
+  incomeTaxAdvancesExact liability share
 
 /-- Zalohy na dalsi zalohove obdobi z rocniho vypoctu poplatnika. -/
 def nextAdvances (p : Params) (t : Taxpayer) (general : List GeneralSource := []) : List Advance :=
@@ -124,7 +128,7 @@ theorem advance_share_included_withholding :
     advanceShare t (withoutAdvanceDuty p2027 100000) = 1 / 2 ∧
     advanceShare { employment := 100000 } (withoutAdvanceDuty p2026 100000) = 0 := by decide +kernel
 
-attribute [law_rule] advanceExemptLimit advanceQuarterlyLimit advanceHalfYearPct advanceWaiverSharePct
+attribute [law_rule] incomeTaxAdvancesExact advanceExemptLimit advanceQuarterlyLimit advanceHalfYearPct advanceWaiverSharePct
   advanceHalfSharePct Advance GeneralSource.forAdvances taxForAdvances lastKnownLiability withoutAdvanceDuty advanceShare incomeTaxAdvances
   nextAdvances
 

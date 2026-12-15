@@ -1,5 +1,5 @@
 import CzTax.Format
-import CzTax.Input
+import CzTax.Company
 
 /-! Samostatne prikazy pro pausalni zalohy, terminy, DPH a s.r.o. -/
 
@@ -26,11 +26,6 @@ def advanceCommand (year band : String) (args : List String) : Except String Str
     | _ => throw "volba: --eet-off <rozhodne-prijmy-predchoziho-roku>"
   let r ← CzLaw.Zdp.PausalniRezim.monthlyByYear y b registration
   return s!"Paušální záloha {year}, pásmo {band} (Kč)\ndaň: {fmt r.tax}\ndůchodové: {fmt r.pension}\nzdravotní: {fmt r.health}\ncelkem: {fmt r.total}"
-
-/-- Lhuta ve vystupu: posledni den, den pred posunem a opora v predpisu. -/
-def deadlineJson (d : CzLaw.DanovyRad.Deadlines.Deadline) (rule : Name) (law : String) (extra : List (String × Json) := []) : Json :=
-  Json.mkObj (extra ++ [("den", toJson (toString d.last)), ("puvodni", toJson (toString d.nominal)),
-    ("posun", toJson (toString d.last != toString d.nominal)), ("ustanoveni", toJson law), ("deklarace", toJson rule.toString)])
 
 /-- Lhuty a dny splatnosti k roku vypoctu: oznameni pausalniho rezimu, zalohy behem roku, priznani, prehledy
 a doplatky po jeho skonceni a zalohy na dan v dalsim zalohovem obdobi. -/
@@ -142,13 +137,15 @@ def wageBreakpoints (p : Params) (profit : Int) (months : Nat) (person : Persona
 /-- Srovnani ze stejneho rozpoctu jednoho spolecnika bez dalsich prijmu. -/
 def companyCommand (data : Json) : Except String String := do
   let standalone := (data.getObjVal? "vyplacenyPodil").isOk
-  let j ← inputObj "$" data <| if standalone then ["rok", "vyplacenyPodil"] else ["rok", "zisk", "mesicu", "mesicniMzda", "osobni", "zdravotniPojisteniJinak", "hledatMzdu", "krokMzdy"]
+  let j ← inputObj "$" data <| if standalone then ["rok", "vyplacenyPodil"] else Company.policyKeys ++ ["rok", "zisk", "mesicu", "mesicniMzda", "osobni", "zdravotniPojisteniJinak", "hledatMzdu", "krokMzdy"]
   let some p := Params.ofYear? ((← optionalAmount j "rok").getD p2026.year).toNat | throw "nepodporovaný rok s.r.o."
   if standalone then
     let base := CzLaw.Zdp.Dppo.dividendBase (← centAmount j "vyplacenyPodil")
     return (Json.mkObj [("rok", toJson p.year), ("zakladSrazky", toJson base),
       ("srazka", toJson (CzLaw.Zdp.Dppo.dividendWithholding base))]).compress
   let profit ← requiredAmount j "zisk"
+  let detail ← Company.policy (Company.calendarTerm p.year) j
+  let policy := detail.policy
   let months ← monthsPaid j "mesicu"
   if months == 0 then throw "$.mesicu musí být 1 až 12"
   let affordable := CzLaw.Zdp.Dppo.affordableWage p months profit.toNat
@@ -161,9 +158,9 @@ def companyCommand (data : Json) : Except String String := do
   let person ← parsePersonal j
   let coveredFlag ← flag j "zdravotniPojisteniJinak"
   let covered := (j.fields.get? "zdravotniPojisteniJinak").isNone || coveredFlag
-  let d := CzLaw.Zdp.Dppo.payout p profit {} person
-  let w := CzLaw.Zdp.Dppo.payout p profit pay person
-  let net := fun (x : Int) => CzLaw.Zdp.Dppo.netAfterCoverage p profit months x person covered
+  let d := CzLaw.Zdp.Dppo.payout p profit {} person policy
+  let w := CzLaw.Zdp.Dppo.payout p profit pay person policy
+  let net := fun (x : Int) => CzLaw.Zdp.Dppo.netAfterCoverage p profit months x person covered policy
   let coverage := if covered then [] else
     [("obzp", Json.mkObj [("dividenda", toJson (CzLaw.Zdp.Dppo.uncoveredPremium p 0)),
         ("mzdaAZbylaDividenda", toJson (CzLaw.Zdp.Dppo.uncoveredPremium p months))]),
@@ -181,14 +178,16 @@ def companyCommand (data : Json) : Except String String := do
     if (affordable - lo) / step > maxSteps then throw "$.krokMzdy: průchod by přesáhl 500 000 mezd, zvolte větší krok"
     -- Kdyz rozpocet nestaci ani na minimalni mzdu, zbyva sama dividenda.
     let possible := lo ≤ affordable
-    let (best, bestNet) := if possible then CzLaw.Zdp.Dppo.bestWage p profit months person covered lo affordable step
+    let (best, bestNet) := if possible then CzLaw.Zdp.Dppo.bestWage p profit months person covered lo affordable step policy
       else (0, net 0)
+    let breakdown (x : Nat) := CzLaw.Zdp.Dppo.payoutAt p profit months x person policy
     let points := (if possible then wageBreakpoints p profit months person lo affordable else []).map fun (name, x) =>
-      Json.mkObj [("bod", toJson name), ("mesicniMzda", toJson x), ("cistaCastka", toJson (net x))]
+      Json.mkObj [("bod", toJson name), ("mesicniMzda", toJson x), ("cistaCastka", toJson (net x)), ("ponechano", toJson (breakdown x).retained)]
     pure [("hledani", Json.mkObj [("od", toJson lo), ("do", toJson affordable), ("krok", toJson step),
-      ("mesicniMzda", toJson best), ("cistaCastka", toJson bestNet), ("samaDividenda", toJson (net 0)),
+      ("mesicniMzda", toJson best), ("vysledek", toJson (breakdown best)), ("cistaCastka", toJson bestNet), ("samaDividenda", toJson (net 0)),
       ("nejlepsi", toJson (if net 0 < bestNet then "mzda" else "dividenda")), ("body", toJson points)])]
   return (Json.mkObj ([("rok", toJson p.year), ("zisk", toJson profit), ("mesicu", toJson months),
+    ("upravy", exactNumber policy.adjustment), ("polozky", toJson detail.entries), ("majetek", toJson detail.assets),
     ("mesicniMzda", toJson wage), ("dividenda", toJson d), ("mzdaAZbylaDividenda", toJson w),
     ("rozdilCisteho", toJson (net wage - net 0))] ++ coverage ++ search)).compress
 

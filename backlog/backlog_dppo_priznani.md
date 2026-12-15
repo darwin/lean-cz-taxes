@@ -1,11 +1,4 @@
-# [backlog_dppo_priznani] Řádky přiznání DPPO a výplata zisku po úpravách
-
-## Výplata a ponechání zisku
-
-- V příkazu `sro` rozlišit účetní zisk po dani, doloženou částku k rozdělení, skutečnou výplatu a zisk ponechaný ve firmě. Při hledání mzdy pokaždé přepočítat i změněnou daň.
-- Propojit výsledek s [porovnáním právních forem](../tools/legal_form.py). Porovnat úplnou a částečnou výplatu ze stejného zisku. Přidat případ, kdy vyšší základ daně nezvyšuje částku dostupnou společníkovi.
-
-## K posouzení po etapě C
+# [backlog_dppo_priznani] Řádky přiznání DPPO a srovnání s EPO
 
 [Doložené běhy EPO](../doc/overeni.md#přiznání-sro-a-výplata-podílu) začínají jedinou částkou na řádku 10. Propojit celý firemní výpočet s přiznáním.
 

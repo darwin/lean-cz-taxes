@@ -59,6 +59,7 @@ Roční výpočet
   rozbal SOUBOR.json       Jen dědění pojmenovaných variant bez kontroly částek
 
 Další výpočty
+  dppo SOUBOR.json         Daň firmy, odpisy, ztráty a zálohy
   sro SOUBOR.json          Mzda a dividenda v jednočlenné s.r.o.
   dph SOUBOR.json          Obrat a vznik plátcovství DPH
   terminy SOUBOR.json      Lhůty přiznání, přehledů a plateb
@@ -73,7 +74,7 @@ Příklad: lake exe dpfo examples/varianty.json
 Pro Markdown použijte ./cz-tax --help. Popis polí najdete v doc/vstup.md."
 
 def main (args : List String) : IO UInt32 := do
-  let commands := ["sro", "terminy", "dph", "rozbal", "hranice-zivnost", "pausalni-zaloha", "radky", "korekce"]
+  let commands := ["dppo", "sro", "terminy", "dph", "rozbal", "hranice-zivnost", "pausalni-zaloha", "radky", "korekce"]
   match args with
   | ["--help"] | ["-h"] =>
     IO.println usage
@@ -97,9 +98,10 @@ def main (args : List String) : IO UInt32 := do
   | ["radky"] =>
     IO.println (toJson (allRowLabels p2027)).compress
     return 0
-  | ["sro", path] | ["dph", path] | ["terminy", path] | ["rozbal", path] =>
+  | ["dppo", path] | ["sro", path] | ["dph", path] | ["terminy", path] | ["rozbal", path] =>
     match (← readJsonFile path) >>= (match args.head? with
       | some "rozbal" => expandNamed
+      | some "dppo" => Company.command
       | some "sro" => companyBatch
       | some "terminy" => deadlinesCommand
       | _ => vatCommand) with
