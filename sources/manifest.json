@@ -264,6 +264,11 @@
       "fragments": 39
     },
     {
+      "eli": "/eli/cz/sb/2004/235/2024-01-01/dokument",
+      "effective": "2024-01-01",
+      "fragments": 3433
+    },
+    {
       "eli": "/eli/cz/sb/2004/235/2025-01-01/dokument",
       "effective": "2025-01-01",
       "fragments": 3874
@@ -467,6 +472,11 @@
       "eli": "/eli/cz/sb/2026/90/2026-07-01/dokument",
       "effective": "2026-07-01",
       "fragments": 26
+    },
+    {
+      "eli": "/eli/cz/sb/2024/461/2025-01-01/dokument",
+      "effective": "2025-01-01",
+      "fragments": 1530
     }
   ],
   "bonusHistory": {
@@ -643,6 +653,8 @@
     "sb-2000-245/2025-01-01.md": "b127d6e407a246c57bf7b22d9c8769455cf9cb897d49009900b133e230ef5369",
     "sb-2000-245/2026-05-13.jsonl": "8789723822ee3775a6ac483c1bd7ea3905285d9c094c97dfa8db2fede3728c60",
     "sb-2000-245/2026-05-13.md": "32a2b80645153ab6bce7e6246fa10e5e17683f195b84f3c0aeb31ce8c2137b91",
+    "sb-2004-235/2024-01-01.jsonl": "b6f64c448c9dc6a4070432433d3a0df89a2972b93bc0124f864748cf9adcd546",
+    "sb-2004-235/2024-01-01.md": "53890f145f38f193ed6719e3ab1ac1bb794082600ba8941b13908c49274b6110",
     "sb-2004-235/2025-01-01.jsonl": "8a73cf8a783dca6a586ac0a6b3ab42828ae10c90052efc2a18a7443e20675a65",
     "sb-2004-235/2025-01-01.md": "f76cca864aa5af1902f318afbaeed170f1d4052c81d6912581f0d7230ce78819",
     "sb-2004-235/2025-07-01.jsonl": "6f961423d3637c06c312195892cc9692f64beaa1e38e803e6771f658b3fa7734",
@@ -695,6 +707,8 @@
     "sb-2024-286/2024-09-30.md": "f2fd4f016a9589c8f0b5b203e24932bc06afe42ae49b90d7045edaf1b0715e8c",
     "sb-2024-436/2025-01-01.jsonl": "334f8a24be4cc0e9806ae51115dd74c3327e9db510d3ce96ba15e1dc1f4af3cc",
     "sb-2024-436/2025-01-01.md": "f4afdaec81a2c0cfaec1bfb60f43a1e311aeaa69b782a5e41d2f5af28c632bea",
+    "sb-2024-461/2025-01-01.jsonl": "9554e57c95e6b435d2f9556222d013508c0e6d2edfce0666f53b6b61ccd85c7e",
+    "sb-2024-461/2025-01-01.md": "1a4e55a07c110d8e4893559b15f333be4e7894e911226a8afa9c06b896db0bd6",
     "sb-2024-476/2024-12-27.jsonl": "47474306a4b161cac46d728080001ba7c38ca8f997fc5248f32ab1ff36fdd00e",
     "sb-2024-476/2024-12-27.md": "22d43eda19a296e09b61520c98f4637a720349ce4faa39ada6529a2263ddf0dd",
     "sb-2025-176/2026-01-01.jsonl": "46c3272c76d34ce22c8262dbb8017c4e8b6cce52939d04e4ff7c7542949ede4b",
