@@ -17,6 +17,13 @@ flowchart TD
     json -->|roční varianty| cli["dpfo · CzTax.Variants"]
     json -->|řada let| years["years.py"]
     years -->|po jednom roce| cli
+    json -->|dph| vat["CzTax.Vat"]
+    companyInput["JSON firmy"] -->|dppo| company["CzTax.Company"]
+    company --> calendar["payment_calendar.py --dppo"]
+    payoutInput["JSON výplaty zisku"] -->|sro| payout["CzTax.Commands a CzTax.Company"]
+    vat -->|srovnání forem| forms["legal_form.py"]
+    payout --> forms
+    cli -->|OSVČ| forms
     cli --> assess["CzTax.Assessment"]
     assess --> engine["Roční výpočet v CzLaw"]
     cli -->|režim formulare| fixes["CzFixes"]
@@ -44,9 +51,13 @@ flowchart TD
 Roční výpočet obě knihovny skládá v [`CzTax`](../CzTax/README.md). Korekce mohou změnit už základ,
 ze kterého se vypočítá pojistné. [Příklad s důkazem](halere.md)
 
-`cz-tax compile` ověřuje i vstup v modelu, ale vrací JSON se zachovanými odkazy na základy.
+U DPFO `cz-tax compile` ověřuje i vstup v modelu, ale vrací JSON se zachovanými odkazy na základy.
 U řady let předá `years.py` každému ročnímu výpočtu i použitelné výsledky předchozích let.
 Pro dohledání původu hodnoty použijte `show`, pro vysvětlení výsledku [roční doklad](vystup.md#doklad-v-json).
+
+[Scénář s evidencí DPH](dph.md) čte přímo `cz-tax dph`. Volba `--formy` přidá srovnání OSVČ se s.r.o.
+Příkazy [`dpfo dppo`](dppo.md) a [`dpfo sro`](plany.md#výplata-ze-sro) mají každý vlastní JSON.
+Sdílejí pole pro úpravy základu, odpisy, ztráty a omezení výplaty.
 
 ## Struktura
 
@@ -55,7 +66,10 @@ Pro dohledání původu hodnoty použijte `show`, pro vysvětlení výsledku [ro
 | Co chcete změnit | Kde začít |
 | --- | --- |
 | Zápis a diagnostika Markdownu | [Čtení souborů](../tools/scenario_reader.py), [překlad](../tools/scenarios.py), [příkazy](../tools/scenario_cli.py) |
-| Vstupní JSON a varianty | [Vstupní pole](../CzTax/Input.lean), [pojistné a mzdy](../CzTax/Profile.lean), [odvození a výběr roku](../CzTax/Variants.lean) |
+| Vstupní JSON a varianty | [Vstupní pole](../CzTax/Input.lean), [profil a pojistné](../CzTax/Profile.lean), [odvození a výběr roku](../CzTax/Variants.lean) |
+| Mzdy a dohody | [Načtení rozpisu](../CzTax/Employment.lean) a [pravidla souběhů](../CzLaw/Zdp/Mzdy/) |
+| DPPO a výplata zisku | [Vstup firmy](../CzTax/Company.lean), [daň a ztráty](../CzLaw/Zdp/Dppo/), [odpisy](../CzLaw/Zdp/Odpisy/) |
+| Tuzemská DPH | [Evidence dokladů](../CzTax/Vat.lean), [vstupy a přiznání](../CzTax/Vat/), [výpočet](../CzLaw/Dph/Tuzemsko/) |
 | Roční výpočet a výstup | [Sestavení výpočtu](../CzTax/Assessment.lean), [řádky](../CzTax/Rows.lean), [formát čísel](../CzTax/Format.lean), [data dokladu](../CzTax/Data.lean) |
 | Příkazy `dpfo` | [Vstupní bod](../Main.lean), [samostatné výpočty](../CzTax/Commands.lean) |
 | Zobrazení výsledků | [Názvy a jednotky](../tools/presentation.py), [terminál](../tools/scenario_views.py), [HTML](../tools/report_html.py) |
@@ -121,8 +135,9 @@ Předpoklady patří do `Assumption` bez citací a bez `law_rule`.
 - [ ] **Pravidla.** Projděte změny v každém dotčeném tématu včetně pojistného, dohod, záloh,
   přechodů mezi obdobími a termínů následujícího roku. Zvlášť zkontrolujte větve pro nejnovější
   rok a výchozí období odhadů. Doplňte důkazy vyžadující `[p.Enacted]` a spusťte `lake build`.
-- [ ] **Výstupy.** V `Main.lean` ověřte hlavičky se zněními a příkaz `radky`. V `CzTax/Commands.lean`
-  ověřte volbu roku u samostatných výpočtů. Vyzkoušejte změnu roku v Markdownu, JSON i v navazující řadě.
+- [ ] **Výstupy.** V `Main.lean` ověřte hlavičky se zněními a příkaz `radky`. U samostatných výpočtů
+  ověřte volbu roku v `CzTax/Commands.lean`, `CzTax/Company.lean` a `CzTax/Vat.lean`.
+  V `CzTax/Vat/` zkontrolujte i meze dat plnění, nákupů a oprav. Vyzkoušejte změnu roku v Markdownu, JSON i v navazující řadě.
   Přidání období samo o sobě nevyžaduje změnu výchozího roku JSON.
 - [ ] **Vnější ověření.** K ověřeným obdobím každé korekce přidejte rok až s odpovídajícím
   [záznamem formuláře](overeni.md#ověření-formulářových-korekcí). Nedostupné podklady evidujte

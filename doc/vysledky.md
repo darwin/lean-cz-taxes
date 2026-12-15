@@ -4,11 +4,11 @@
 
 Přehled rozsahu výpočtu, dokázaných vět a konkrétních částek, které z nich plynou. Předpoklady a vynechané případy uvádí [Hranice modelu](hranice-modelu.md).
 
-[Změna příjmu](#věty-o-změně-příjmu) · [Zdravotní](#zdravotní-pojistné-osvč-za-roky-2025-až-2027) · [Důchodové](#důchodové-pojistné-osvč-za-roky-2025-až-2027) · [Paušální režim](#paušální-režim-za-roky-2025-až-2027) · [Body zvratu](#kdy-se-paušální-režim-vyplatí) · [Skoky](#skoky)
+[Mzdy, DPPO a DPH](#mzdy-dppo-a-dph) · [Změna příjmu](#věty-o-změně-příjmu) · [Zdravotní](#zdravotní-pojistné-osvč-za-roky-2025-až-2027) · [Důchodové](#důchodové-pojistné-osvč-za-roky-2025-až-2027) · [Paušální režim](#paušální-režim-za-roky-2025-až-2027) · [Body zvratu](#kdy-se-paušální-režim-vyplatí) · [Skoky](#skoky)
 
 ## Čistý výpočet a výpočet podle formuláře
 
-Věty v `CzLaw` platí pro čistý model (`"korekce": "zadne"`). Výchozí roční výstup používá
+Věty v `CzLaw` platí pro čistý model (`"korekce": "zadne"`). Výchozí roční výstup DPFO používá
 [korekce podle EPO](hranice-modelu.md#korekce-podle-formulářů) doložené pro období 2025 a 2026.
 [Samostatné věty](../CzFixes/Formulare/Zdp/Dpfo/Theorems.lean) dokazují, že celokorunové výdaje ve všech sazbách
 i nájmu ponechají poplatníka beze změny a že zaokrouhlení posune každou částku nejvýše o půl koruny.
@@ -25,7 +25,26 @@ EPO v těchto případech dokládá základy, pojistné počítá model.
 
 ## Rozsah výpočtu
 
-Výpočet za roky 2025 až 2027 pro daňového rezidenta: dílčí základy § 6, § 7 (paušál i skutečné výdaje), § 8 (kapitálový majetek), § 9, vybrané § 10 s osvobozením do limitu (cenné papíry, kryptoaktiva, příležitostné příjmy), skladba základu podle § 5, nezdanitelné části § 15 (dary, úroky, spoření na stáří), daň § 16 se zaokrouhlením, slevy § 35ba a § 35bb, daňové zvýhodnění a bonus § 35c a předepsanou daň podle § 38b.
+Roční výpočet DPFO za roky 2025 až 2027 pro daňového rezidenta zahrnuje dílčí základy § 6, § 7 (paušál i skutečné výdaje), § 8 (kapitálový majetek), § 9, vybrané § 10 s osvobozením do limitu (cenné papíry, kryptoaktiva, příležitostné příjmy), skladba základu podle § 5, nezdanitelné části § 15 (dary, úroky, spoření na stáří), daň § 16 se zaokrouhlením, slevy § 35ba a § 35bb, daňové zvýhodnění a bonus § 35c a předepsanou daň podle § 38b.
+
+## Mzdy, DPPO a DPH
+
+- U [souběžných zaměstnání](vstup/prijmy.md#více-vztahů-a-dpč) model přiřadí společný doplatek
+  zdravotního pojistného jednomu z plátců. Věta [`allocate_once`](../CzLaw/Zdp/Mzdy/Model.lean)
+  dokazuje, že při platném výběru plátce je součet přidělených částek roven jednomu doplatku.
+- U [daně firmy](dppo.md) dává výpočet bez úprav a odpočtů stejnou daň jako samotná funkce
+  `corporateTax` ([`unchanged`](../CzLaw/Zdp/Dppo/Model.lean)). [Věty o ztrátách](../CzLaw/Zdp/Dppo/Periods.lean)
+  omezují součet uplatněných částek dostupným základem (`forward_bound`) a při zpětném uplatnění
+  dostupnou ztrátou (`backward_bound`). [`total_le_price`](../CzLaw/Zdp/Odpisy/Model.lean)
+  omezuje součet odpisů vstupní cenou, pokud se cena v průběhu odpisování nezvýší.
+- U [tuzemské DPH](dph.md) se při stejné sazbě daň ze záloh a doplatku před zaokrouhlením
+  sečte na daň z celé zakázky ([`tax_once`](../CzLaw/Dph/Tuzemsko/Model.lean)).
+  Pokud zálohy nepřesáhnou celkový základ, po vyúčtování se součet základů rovná základu zakázky
+  (`settled_base`). V jednom [přiznání](../CzLaw/Dph/Tuzemsko/Periods.lean) nemohou současně
+  vyjít kladná vlastní daň a kladný nadměrný odpočet (`exclusive`).
+
+Rozsah jednotlivých vět je užší než celý výpočet. [Porovnání s formuláři a příklady](overeni.md#pokrytí-podle-roku)
+uvádí zvlášť, která čísla jsme ověřili na vnějších podkladech.
 
 ## Věty o změně příjmu
 

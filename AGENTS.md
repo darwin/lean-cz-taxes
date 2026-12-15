@@ -1,17 +1,18 @@
 # AGENTS.md — lean-cz-taxes
 
-České právo jako formální model v Lean 4, zatím daň z příjmů fyzických osob (zákon č. 586/1992 Sb.) včetně
-paušálního režimu, zdravotní pojistné OSVČ (zákon č. 592/1992 Sb.) a důchodové pojistné OSVČ (zákon č. 589/1992
-Sb.): výpočet jako spustitelná funkce, vlastnosti zákona jako věty ověřené jádrem Leanu a doslovné citace
-ustanovení strojově kontrolované proti otevřeným datům e-Sbírky. Co projekt umí, shrnuje [README.md](README.md),
+České právo jako formální model v Leanu 4. Projekt pokrývá vybrané části daní z příjmů fyzických
+a právnických osob, paušální režim, mzdy a dohody, pojistné zaměstnanců a OSVČ, zdravotní pojistné
+OBZP, tuzemskou DPH a lhůty. Výpočty jsou spustitelné funkce, vlastnosti zákona ověřuje jádro Leanu
+a doslovné citace ustanovení se strojově kontrolují proti otevřeným datům e-Sbírky.
+Co projekt umí, shrnuje [README.md](README.md),
 hranice modelu drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
 
 ## Pravidla
 
 - **Struktura `CzLaw/<předpis>/<téma>/`.** Kořen `CzLaw` je české právo, pod ním předpis podle zažité
-  zkratky nebo krátkého názvu (`Zdp` = 586/1992 Sb., `DanovyRad` = 280/2009 Sb., `ZdravotniPojistne` =
-  592/1992 Sb., `SocialniPojistne` = 589/1992 Sb.) a pod ním téma (`Zdp/Dpfo`, `Zdp/PausalniRezim`,
-  `ZdravotniPojistne/Osvc`, `SocialniPojistne/Osvc`). Jmenný prostor
+  zkratky nebo krátkého názvu (`Zdp` = 586/1992 Sb., `Dph` = 235/2004 Sb., `DanovyRad` = 280/2009 Sb., `ZdravotniPojistne` =
+  592/1992 Sb., `SocialniPojistne` = 589/1992 Sb.) a pod ním téma (`Zdp/Dpfo`, `Zdp/Dppo`, `Zdp/Mzdy`,
+  `Zdp/PausalniRezim`, `Dph/Tuzemsko`, `ZdravotniPojistne/Osvc`, `SocialniPojistne/Osvc`). Jmenný prostor
   kopíruje cestu (`CzLaw.Zdp.Dpfo`); společné věci (peníze, citace) leží přímo v `CzLaw/`. Názvy modulů
   UpperCamelCase podle konvence Leanu.
 - **Korekce** patří do samostatné knihovny [`CzFixes/`](CzFixes/README.md). Ta smí importovat `CzLaw`.
@@ -75,11 +76,13 @@ Scope je oblast repa, ne typ změny.
 
   | scope | oblast |
   | --- | --- |
-  | `dpfo` | model DPFO v `CzLaw/Zdp/Dpfo/` (pravidla, věty, skoky, citace) |
+  | `dpfo` | model DPFO v `CzLaw/Zdp/Dpfo/` a mzdy v `CzLaw/Zdp/Mzdy/` |
+  | `dppo` | daň firmy, odpisy a výplata zisku (`CzLaw/Zdp/Dppo/` a `CzLaw/Zdp/Odpisy/`) |
+  | `dph` | registrace a tuzemská plnění v `CzLaw/Dph/` |
   | `pausal` | paušální režim v `CzLaw/Zdp/PausalniRezim/` (pásma, paušální daň, zálohy, věty, citace) |
   | `rad` | témata v `CzLaw/DanovyRad/` |
-  | `zdravotni` | témata v `CzLaw/ZdravotniPojistne/` (pojistné OSVČ, věty, citace) |
-  | `socialni` | témata v `CzLaw/SocialniPojistne/` (důchodové pojistné OSVČ, účast na pojištění, věty, citace) |
+  | `zdravotni` | témata v `CzLaw/ZdravotniPojistne/` (OSVČ, zaměstnanci a OBZP) |
+  | `socialni` | témata v `CzLaw/SocialniPojistne/` (OSVČ, zaměstnanci a účast na pojištění) |
   | `law` | společné moduly `CzLaw/Basic.lean`, `CzLaw/Quote.lean`, kořen `CzLaw.lean` |
   | `formulare` | korekce podle úředních formulářů v `CzFixes/Formulare/`, jejich doklady a ověření |
   | `cli` | uživatelské rozhraní příkazu `dpfo`, vstup, diagnostika a výstup |
@@ -88,7 +91,7 @@ Scope je oblast repa, ne typ změny.
   | `docs` | `README.md`, `doc/`, `AGENTS.md` |
   | `build` | `lakefile.toml`, `lean-toolchain`, `lake-manifest.json`, `justfile`, CI |
 
-  Nový předpis nebo téma dostane jednoslovný scope odvozený od svého adresáře (`dppo`, `dph`).
+  Nový předpis nebo téma dostane jednoslovný scope odvozený od svého adresáře.
 - **Tělo** odděl od předmětu prázdným řádkem. Napiš ho česky bez diakritiky v celých větách.
   Každá věta začíná velkým písmenem a končí tečkou. Vysvětli důvod změny a podle potřeby přidej
   ustanovení zákona, konkrétní scénář nebo ověřený výsledek. U triviální opravy lze tělo vynechat.
@@ -109,6 +112,8 @@ Scope je oblast repa, ne typ změny.
 - `lake build` — sestaví model a ověří všechny věty.
 - `./cz-tax init --list --json` — nabídka [šablon a období](doc/podklady.md#začněte-šablonou) pro nový scénář.
 - `./cz-tax check examples/scenare/osvc.md` — ověří zápis i vstup v modelu.
+- `./cz-tax dph examples/scenare/dph.md --formy --json` — spočítá DPH z dokladů a porovná právní formy.
+- `lake exe dpfo dppo examples/dppo.json` — spočítá daň firmy a její vypořádání.
 - `just check-fast` — sestavení, odkazy a vybrané testy scénářů, rozhraní a dokladu.
 - `just bench` — medián běhů CLI nad syntetickými příklady.
 - `just check-docs` — sestavení, místní odkazy, kotvy a [spustitelné ukázky](doc/overeni.md#kontrola-dokumentace).

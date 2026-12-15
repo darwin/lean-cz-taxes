@@ -5,6 +5,9 @@ varianty a pro každou osobu sestaví výpočet z pravidel [`CzLaw`](../CzLaw/RE
 režimu zapojí i [korekce podle formulářů](../CzFixes/README.md). Ze stejného výsledku vzniká
 tabulka příkazu [`dpfo`](../Main.lean) i data pro [doklad s citacemi](../doc/vystup.md#doklad-v-json).
 
+Knihovna také načítá samostatné vstupy pro [DPPO](../doc/dppo.md), [výplatu zisku](../doc/plany.md#výplata-ze-sro)
+a [DPH](../doc/dph.md). Pro evidenci DPH v Markdownu použijte `cz-tax dph`.
+
 ## Jak výpočet spustit
 
 Z kořene repozitáře spusťte `lake build`. Máte-li už [JSON s variantami](../examples/varianty.json),
@@ -20,7 +23,7 @@ lake exe dpfo examples/varianty.json
 | --- | --- |
 | Jak se liší jednotlivé řádky výpočtu? | Bez přepínače dostanete [tabulku](../examples/varianty.txt) se sloupcem pro každou osobu. |
 | Jaké hodnoty převzala varianta ze základu? | `dpfo --data` vrátí rozbalený `vstup`, vypočtené částky a u odvozené varianty i `rozdilProtiZakladu`. |
-| O která ustanovení se výsledek opírá? | `dpfo --json` předá data a citace [nástroji pro sestavení dokladu](../tools/receipt.py). |
+| O která ustanovení se výsledek opírá? | `dpfo --json` vrátí [doklad sestavený z dat a citací](../tools/receipt.py). Pro přímý přístup k oběma podkladům slouží `--bundle`. |
 
 Pro kontrolu, zda jsou údaje pro zamýšlené srovnání úplné, použijte
 [`cz-tax check` s volbami `--ucel` a `--strict`](../doc/scenare.md#stačí-údaje-pro-moji-otázku).
@@ -70,14 +73,17 @@ Příkaz `#guard` ověří výsledek při každém běhu [`just check-docs`](../
 | Modul | Co v něm najdete |
 | --- | --- |
 | [`Input.lean`](Input.lean) | Kontrolu polí JSON, načtení částek, údajů poplatníka a parametrů odhadu. |
-| [`Profile.lean`](Profile.lean) | Strukturu `Variant`, mzdy a dohody, pojistné, paušální režim a zaplacené zálohy. |
+| [`Profile.lean`](Profile.lean) | Strukturu `Variant`, pojistné, paušální režim a zaplacené zálohy. |
+| [`Employment.lean`](Employment.lean) | Mzdy, DPP a rozpis pracovních vztahů, souběhy a podklady pro pojistné. |
 | [`Variants.lean`](Variants.lean) | `parseVariants` vybírá rok, rozbaluje `zaklad`, připravuje korekce a při spolupráci rozdělí jeden vstup mezi dvě osoby. |
 | [`Assessment.lean`](Assessment.lean) | `Variant.assess` sestaví roční výsledek. `Assessment.totals` vrací odvody a čistý tok, `baseDifference` je porovná se základem. |
 | [`Rows.lean`](Rows.lean) | Názvy a hodnoty řádků pro tabulku i JSON. Jejich seznam vypíše `lake exe dpfo radky`. |
 | [`Format.lean`](Format.lean) | Zápis částek a zarovnání sloupců v textové tabulce. |
 | [`Data.lean`](Data.lean) | `assessmentData` spojí částky, platby, hranice, skupiny pravidel a provedené korekce. |
 | [`Epo.lean`](Epo.lean) | `dpfo --epo` vrací částky z ročního výsledku pro [mapu řádků](../tools/epo_fields.py). [Příkazy EPO](../doc/epo.md) řeší výběr varianty, XML i návod. |
-| [`Commands.lean`](Commands.lean) | Samostatné příkazy pro paušální zálohy, lhůty, [DPH](Vat.lean), [DPPO](Company.lean) a s.r.o. |
+| [`Commands.lean`](Commands.lean) | Paušální zálohy, lhůty a výpočet `sro` včetně hledání mzdy. |
+| [`Company.lean`](Company.lean) | Vstup a výsledek `dppo` včetně úprav a odpisů společných s `sro`. |
+| [`Vat.lean`](Vat.lean) | Evidence DPH a peněžní tok. Podmoduly načítají [doklady](Vat/Input.lean), [nákupy](Vat/Purchases.lean) a [opravy](Vat/Corrections.lean) a sestavují [přiznání](Vat/Returns.lean). |
 
 Samotnou knihovnu sestavíte příkazem `lake build CzTax`. Jak na roční výpočet navazují
 [přenosy mezi roky, doklad a zpráva](../doc/vyvoj.md#od-scénáře-k-dokladu), ukazuje schéma projektu.
