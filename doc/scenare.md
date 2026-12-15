@@ -237,7 +237,7 @@ Pro kontrolu zvolte účel. Stejnou volbu použijte i při porovnání a sestave
 | `--ucel dan-celkem` | Daň po bonusu včetně daně z DPP a mezd mimo přiznání | Samotná roční daň může být nulová i při srážce z dohody. |
 | `--ucel duchodove` nebo `--ucel zdravotni` | Vybrané pojistné OSVČ | Potřebujete měsíce pro vybrané pojistné. Změnu účasti na důchodovém pojištění uvede i `diff`. |
 | `--ucel doplatek` | Doplatek nebo přeplatek DPFO | Chybějí skutečné zálohy nebo se daň vypořádá v paušálním režimu. Pojistné má vlastní vypořádání. |
-| `--ucel odvody` | Daň a pojistná | U OSVČ chybí počet měsíců, u zaměstnance máte jen roční mzdu nebo model nepočítá pojistné z DPP s účastí. |
+| `--ucel odvody` | Daň a pojistná | U OSVČ chybí počet měsíců, u zaměstnance máte jen roční mzdu nebo chybí podklady k minimu u DPP s účastí. |
 | `--ucel tok` | Čistý tok po ročních odvodech | Navíc potřebujete `tok.prijato` i `tok.zaplaceno`. |
 | `--ucel auto` | Výchozí volba | Je-li aspoň u jedné varianty nebo roku zadaný tok, použije se `tok` pro všechny. Jinak se použijí `odvody`. |
 

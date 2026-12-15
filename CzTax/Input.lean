@@ -403,4 +403,20 @@ def estimateJson (p : Params) : Option Json :=
   p.assumed.map fun a => Json.mkObj [("pravidlaRoku", toJson p.period.year), ("prumernaMzda", toJson a.averageWage),
     ("minimalniMzda", toJson a.minimumWage), ("rozhodnyPrijemDohody", toJson a.agreementThreshold)]
 
+def exactNumber (x : Rat) : Json :=
+  if x.den == 1 then toJson x.num else Json.mkObj [("citatel", toJson x.num), ("jmenovatel", toJson x.den)]
+
+def InputObj.entries (o : InputObj) (key : String) (keys : List String) : Except String (List InputObj) := do
+  let .arr xs := o.field key (.arr #[]) | throw s!"{o.path}.{key} musí být seznam"
+  xs.toList.zipIdx.mapM fun (x, i) => inputObj s!"{o.path}.{key}[{i}]" x keys
+
+def requiredText (o : InputObj) (key : String) : Except String String := do
+  let .str value := o.field key .null | throw s!"{o.path}.{key} musí být text"
+  if value.trimAscii.isEmpty then throw s!"{o.path}.{key} nesmí být prázdné"
+  return value.trimAscii.toString
+
+def requiredFlag (o : InputObj) (key : String) : Except String Bool := do
+  if (o.fields.get? key).isNone then throw s!"{o.path}.{key} je povinné"
+  flag o key
+
 end CzTax

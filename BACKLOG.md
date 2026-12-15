@@ -6,17 +6,6 @@
 
 Začni první zbývající položkou. Úkoly v etapách A až C na sebe navazují.
 
-### Mzdové odvody
-
-[Etapa A](doc/rozvoj.md#a-mzdy-a-dohody) · Kolik mi zbude při souběhu zaměstnání, dohod a podnikání?
-
-1. [Pracovní vztahy, souběhy a prohlášení u více plátců](backlog/backlog_mzdy_soubehy.md)
-1. [Zdanitelná mzda a oba vyměřovací základy](backlog/backlog_mzdy_zaklady.md)
-1. [Zdravotní a sociální pojistné z DPP](backlog/backlog_mzdy_dpp.md)
-1. [DPČ a zaměstnání malého rozsahu](backlog/backlog_mzdy_dpc.md)
-1. [Zdravotní minimum za část měsíce a při více zaměstnáních](backlog/backlog_mzdy_zdravotni_minimum.md)
-1. [Roční maximum, přeplatek zaměstnance a souběh s OSVČ](backlog/backlog_mzdy_socialni_strop.md)
-
 ### Daň z příjmů právnických osob
 
 [Etapa B](doc/rozvoj.md#b-daň-z-příjmů-běžné-sro) · Kolik dostanu jako společník s.r.o. a kolik zůstane ve firmě?

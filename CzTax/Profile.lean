@@ -1,4 +1,4 @@
-import CzTax.Input
+import CzTax.Employment
 
 /-! Pojisteni, pausalni rezim, mzdy, dohody a vstup jednoho poplatnika. -/
 
@@ -197,102 +197,7 @@ def parseFlatRegime (p : Params) (j : InputObj) : Except String (Option FlatRegi
   if surcharge && chosen != .first then throw s!"{o.path}.prirazka vyžaduje první pásmo"
   return some { chosen, months, notified, paid := ← parsePaidAdvances o, surcharge }
 
-structure MonthlyWage where
-  month : Nat
-  gross : Int
-  healthTopUp : TopUpPayer
-  payer : Option Nat
-  personal : Personal
-  signed : Bool
-
-def MonthlyWage.samePayer (w : MonthlyWage) (payer month : Nat) : Bool :=
-  w.month == month && w.payer == some payer
-
-def MonthlyWage.separate (w : MonthlyWage) (p : Params) : Bool := separateWage p w.gross w.signed
-
-def MonthlyWage.withheld (w : MonthlyWage) (p : Params) : Int :=
-  if w.separate p then separateWageTax p w.gross else 0
-
-def MonthlyWage.joint (w : MonthlyWage) (p : Params) (g : AgreementMonth) : Bool :=
-  w.samePayer g.payer g.month && !w.separate p && !g.finalWithholding p
-
-def MonthlyWage.slip (w : MonthlyWage) (p : Params) (agreements : List AgreementMonth) : Payslip :=
-  if w.separate p then ⟨0, 0, 0⟩ else
-  match agreements.find? (w.joint p) with
-  | some g => g.slipWithWage w.gross w.personal p
-  | none => payslip p w.gross w.signed w.personal
-
-/-- Pojistne z jedne mesicni mzdy: cast zamestnavatele a cast zamestnance na socialnim a zdravotnim pojisteni. -/
-structure WageInsurance where
-  month : Nat
-  gross : Int
-  companySocial : Int
-  employeeSocial : Int
-  health : CzLaw.ZdravotniPojistne.Zamestnanec.Contribution
-
-def WageInsurance.employee (w : WageInsurance) : Int := w.employeeSocial + w.health.employee
-def WageInsurance.company (w : WageInsurance) : Int := w.companySocial + w.health.employer
-def WageInsurance.cost (w : WageInsurance) : Int := w.gross + w.company
-
-/-- § 5 a § 15a zakona c. 589/1992 Sb., § 2 a § 3 zakona c. 592/1992 Sb.: pojistne z mezd v poradi mesicu. -/
--- MODEL: [employee-insurance.scope] pojistne zamestnance pocitame jen z `mzdyPoMesicich` jako u jedineho zamestnavatele
--- v beznem pracovnim pomeru. Doplatek zdravotniho do minima za cely mesic pocitame jen pri zadani platce.
--- Rocni `zamestnani`, dohody, slevy na pojistnem a rozdeleni maxima mezi vice zamestnavatelu nepocitame.
-def wageInsurance (p : Params) (wages : List MonthlyWage) : List WageInsurance :=
-  let sorted := wages.mergeSort (fun a b => a.month ≤ b.month)
-  let social := CzLaw.SocialniPojistne.Zamestnanec.year p (sorted.map (·.gross))
-  (sorted.zip social).map fun (w, cs, es) =>
-    ⟨w.month, w.gross, cs, es, CzLaw.ZdravotniPojistne.Zamestnanec.withMinimum p w.gross w.healthTopUp⟩
-
-def parseWages (j : InputObj) : Except String (List MonthlyWage) := do
-  let some data := j.fields.get? "mzdyPoMesicich" | return []
-  if (j.fields.get? "zamestnani").isSome then throw s!"{j.path}: mzdyPoMesicich a zamestnani zadávají stejnou mzdu"
-  let .arr entries := data | throw s!"{j.path}.mzdyPoMesicich musí být seznam"
-  let mut wages := []
-  for (value, i) in entries.toList.zipIdx do
-    let a ← inputObj s!"{j.path}.mzdyPoMesicich[{i}]" value
-      ["mesic", "hrubaMzda", "osobni", "prohlaseni", "platce", "doplatekZdravotniho"]
-    let m ← requiredAmount a "mesic"
-    if m < 1 || m > 12 || wages.any (fun (w : MonthlyWage) => w.month = m.toNat) then
-      throw s!"{a.path}.mesic musí být jedinečný měsíc 1 až 12"
-    let gross ← requiredAmount a "hrubaMzda"
-    let healthTopUp ← match a.field "doplatekZdravotniho" (.str "zadny") with
-      | .str "zadny" => pure TopUpPayer.none
-      | .str "zamestnanec" => pure TopUpPayer.employee
-      | .str "zamestnavatel" => pure TopUpPayer.employer
-      | _ => throw s!"{a.path}.doplatekZdravotniho musí být zadny, zamestnanec nebo zamestnavatel"
-    let signed ← if (a.fields.get? "prohlaseni").isSome then flag a "prohlaseni" else pure true
-    let payer := (← optionalAmount a "platce").map Int.toNat
-    wages := { month := m.toNat, gross, healthTopUp, payer, signed, personal := ← parsePersonal a true } :: wages
-  return wages.reverse
-
-def parseAgreements (j : InputObj) (wages : List MonthlyWage) : Except String (List AgreementMonth) := do
-  let .arr entries := j.field "dpp" (.arr #[]) | throw s!"{j.path}.dpp musí být seznam"
-  let mut result := []
-  for (value, i) in entries.toList.zipIdx do
-    let a ← inputObj s!"{j.path}.dpp[{i}]" value ["platce", "mesic", "odmeny", "prohlaseni", "osobni"]
-    let payer := (← requiredAmount a "platce").toNat
-    let month := (← requiredAmount a "mesic").toNat
-    if month < 1 || month > 12 then throw s!"{a.path}.mesic musí být 1 až 12"
-    if result.any (fun (g : AgreementMonth) => g.payer == payer && g.month == month) then
-      throw s!"{a.path}: všechny odměny jednoho plátce za měsíc patří do jednoho seznamu"
-    let wage := wages.find? (fun w => w.samePayer payer month)
-    let signed ← if (a.fields.get? "prohlaseni").isSome then flag a "prohlaseni" else pure (wage.any (·.signed))
-    if wage.any (fun w => w.signed != signed) then
-      throw s!"{a.path}.prohlaseni musí odpovídat prohlášení u mzdy téhož plátce"
-    if wage.isSome && (a.fields.get? "osobni").isSome then
-      throw s!"{a.path}.osobni: společné měsíční slevy zadejte u mzdy téhož plátce"
-    if signed && (result.any (fun (g : AgreementMonth) => g.signed && g.month == month) ||
-        wages.any (fun w => w.signed && w.month == month && w.payer != some payer)) then
-      throw s!"{a.path}.prohlaseni je již u jiného plátce v tomto měsíci"
-    let .arr pay := a.field "odmeny" .null | throw s!"{a.path}.odmeny musí být seznam"
-    let earnings ← pay.toList.mapM fun v => do
-      let some n := natValue v | throw s!"{a.path}.odmeny musí být v celých nezáporných Kč"
-      pure (n : Int)
-    result := { payer, month, earnings, signed, personal := ← parsePersonal a true } :: result
-  return result.reverse
-
-def parseObzp (p : Params) (j : InputObj) : Except String (Option (List Int)) := do
+def parseObzp (p : Params) (j : InputObj) (work : Employment) : Except String (Option (List Int)) := do
   if (j.fields.get? "obzp").isNone then return none
   let a ← j.object "obzp" ["trvalyPobyt", "zamestnani", "osvc", "stat"]
   if (a.fields.get? "trvalyPobyt").isNone then throw s!"{a.path}.trvalyPobyt je povinné"
@@ -304,7 +209,10 @@ def parseObzp (p : Params) (j : InputObj) : Except String (Option (List Int)) :=
   let selfEmployed ← covered "osvc"
   let state ← covered "stat"
   return some ((List.finRange 12).map fun m =>
-    CzLaw.ZdravotniPojistne.Obzp.monthlyPremium p resident (employee.contains m) (selfEmployed.contains m) (state.contains m))
+    CzLaw.ZdravotniPojistne.Obzp.monthlyPremium p resident (employee.contains m || work.insurance.any (fun i =>
+      i.month == m.val + 1 && !i.covered.isEmpty)) (selfEmployed.contains m || work.coverage.any (fun c =>
+      c.month == m.val + 1 && c.business)) (state.contains m || work.coverage.any (fun c =>
+      c.month == m.val + 1 && !c.state.isEmpty)))
 
 /-- Polozka zapoctu vcetne puvodu ve vstupnim seznamu pred rozdelenim podle zakladu. -/
 structure CreditSource extends GeneralSource where
@@ -325,10 +233,7 @@ structure Variant where
   premiums : Premiums
   flat : Option FlatRegime
   payments : Option TaxPayments
-  wages : List MonthlyWage
-  /-- Pojistne z `mzdyPoMesicich`, prazdne pri rocnim udaji `zamestnani`. -/
-  insurance : List WageInsurance := []
-  agreements : List AgreementMonth
+  employment : Employment
   includeWithholding : Bool
   /-- § 4 odst. 1 pism. a) a b): datovane prodeje nemovitych veci pro vypis dne osvobozeni. -/
   properties : List PropertySale := []
@@ -338,6 +243,10 @@ structure Variant where
   obzp : Option (List Int)
   concurrent : Option Bool
   signed : Option Bool
+
+def Variant.wages (v : Variant) := v.employment.wages
+def Variant.agreements (v : Variant) := v.employment.agreements
+def Variant.insurance (v : Variant) := v.employment.insurance
 
 /-- § 6 odst. 4: mzdy a DPP se srazkou nebo samostatnou zalohou zahrnute rocni volbou do priznani. -/
 def Variant.includedSeparate (v : Variant) (p : Params) : Int :=

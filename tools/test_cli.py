@@ -2232,6 +2232,96 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(rows["podat priznani § 38g"], ["chybi soubeh platcu", "ne (vyjimka zamestnance)",
                          "ano (dalsi prijmy)", "ano (danova ztrata)", "ano (soubeh platcu)", "chybi prohlaseni"])
 
+    def test_payroll_by_payer(self):
+        def job(payer, contract=1, **fields):
+            return dict({"platce": payer, "vztah": contract, "mesic": 1, "druh": "pomer", "sjednano": 30000,
+                         "castka": 30000, "prohlaseni": True}, **fields)
+
+        def work(*jobs, **options):
+            return {"prace": dict(osoba=1, vztahy=jobs, **options)}
+
+        a, b = job(1, slevy=True), job(2)
+        old = {"mzdyPoMesicich": [{"mesic": 1, "hrubaMzda": 60000}]}
+        rows = self.table(old, work(a, job(1, 2)), work(a, dict(b, prohlaseni=False)),
+                          work(dict(a, do=15), dict(b, od=16)))
+        for key in ("mzda 1: zaloha po slevach", "mzdy: uhrn cistych mezd", "mzdy: naklad zamestnavatele"):
+            self.assertEqual(rows[key][0], rows[key][1])
+        self.assertEqual(rows["podat priznani § 38g"][2:], ["ano (soubeh platcu)", "ne (vyjimka zamestnance)"])
+        for bad in [work(a, b), work(dict(a, do=15), dict(b, od=16, slevy=True))]:
+            self.assert_error(self.calculate({"varianty": [bad]}), 1, "prohlášení")
+        parts = [{"druh": k, "castka": v, "doklad": "podklad"} for k, v in
+                 [("mzda", 30000), ("odstupne", 20000), ("zdravi", 48967), ("sporeni", 50000),
+                  ("nepenezni", 100), ("odmena", 1500)]]
+        parts.append({"druh": "nemoc", "castka": 2000, "doklad": "náhrada", "narok": 1900})
+        first = dict(a, slozky=parts)
+        del first["castka"]
+        late = dict(first, mesic=2, poSkonceni=1, slevy=False, slozky=[dict(parts[2], castka=1)])
+        case = self.payroll(work(late, first))
+        first_pay, second = case["vyplaty"]
+        self.assertEqual([first_pay[k] for k in ("zdanitelne", "socialniZaklad", "zdravotniZaklad", "penezni")],
+                         [51700, 31700, 31700, 53500])
+        self.assertEqual([second[k] for k in ("zdanitelne", "penezni", "spolecneMinimum")], [1, 0, 0])
+        parts[0]["druh"] = "neznama"
+        self.assert_error(self.calculate({"varianty": [work(first)]}), 1, "neznámá složka")
+
+    def payroll(self, variant, year=2026):
+        self.input.write_text(json.dumps({"rok": year, "varianty": [variant]}))
+        return json.loads(subprocess.check_output([DPFO, "--data", self.input]))["varianty"][0]["prace"]
+
+    def test_agreement_insurance(self):
+        for year, dpp, dpc in [(2025, 11500, 4500), (2026, 12000, 4500), (2027, 12500, 5000)]:
+            for kind, threshold in [("dpp", dpp), ("dpc", dpc)]:
+                for diff in (-1, 0, 1):
+                    job = dict(mesic=1, platce=1, vztah=1, druh=kind, castka=threshold+diff, prohlaseni=False)
+                    if kind == "dpc":
+                        job["sjednano"] = None
+                    pay = self.payroll({"prace": {"osoba": 1, "vztahy": [job]}}, year)["vyplaty"][0]
+                    self.assertEqual(pay["vztahy"][0]["socialni"], diff >= 0)
+                    self.assertEqual(pay["vztahy"][0]["zdravotni"], diff >= 0)
+        job = dict(mesic=1, platce=1, vztah=1, druh="dpc", castka=3000, sjednano=None, prohlaseni=False)
+        def one(*jobs):
+            return self.payroll({"prace": {"osoba": 1, "vztahy": jobs}})["vyplaty"][0]
+        self.assertEqual(one(job, dict(job, vztah=2))["socialniZaklad"], 6000)
+        self.assertEqual(one(job)["socialniZaklad"], 0)
+        assured = one(dict(job, sjednano=5000))
+        self.assertEqual((assured["socialniZaklad"], assured["zdravotniZaklad"], assured["srazka"]), (3000, 0, 450))
+        dpp = dict(mesic=1, platce=1, vztah=2, druh="dpp", castka=11000, prohlaseni=False)
+        self.assertEqual(one(job, dpp)["socialniZaklad"], 0)
+        d = {"mesic": 1, "platce": 1, "odmeny": [6000]}
+        v = {"dpp": [dict(d, odmeny=[6000, 6000])]}
+        two = {"dpp": [d, dict(d, platce=2)]}
+        self.assertEqual(self.payroll(v)["socialniZaklady"], 12000)
+        self.assertEqual(self.payroll(two)["socialniZaklady"], 0)
+        self.assertEqual(self.payroll(v), self.payroll(dict(v, zahrnoutSrazkuDpp=True)))
+        rows = self.table(dict(v, obzp=dict(zamestnani=[], osvc=[], stat=[], trvalyPobyt=True)))
+        self.assertEqual(rows["OBZP: mesic 1"], ["0"])
+
+    def test_joint_minimum_and_maximum(self):
+        job = dict(mesic=2, platce=1, vztah=1, druh="pomer", castka=5000, sjednano=25000, prohlaseni=False)
+
+        def work(*jobs, **opts):
+            return {"prace": dict(osoba=1, vztahy=jobs, **opts)}
+        periods = [{"duvod": d, "od": 1, "do": 7} for d in ("nemoc", "stat")]
+        partial = self.payroll(work(dict(job, do=21), zdravotni=[dict(mesic=2, doby=periods)]))
+        self.assertEqual(partial["vyplaty"][0]["spolecneMinimum"], 11200)
+        longer = self.payroll(work(dict(job, mesic=3, do=14)))["vyplaty"][0]
+        self.assertEqual(longer["spolecneMinimum"], {"citatel": 313600, "jmenovatel": 31})
+        a, b = job, dict(job, platce=2)
+        rows = self.payroll(work(a, b, zdravotni=[dict(mesic=2, presPlatce=2, prekazkaZamestnavatele=True)]))["vyplaty"]
+        self.assertEqual([x["doplatek"] for x in rows], [0, 1674])
+        self.assertEqual(rows[1]["zdravotniZamestnavatele"], 2124)
+        self.assertEqual(sum(r["doplatek"] for r in self.payroll(work(a, dict(b, castka=18000)))["vyplaty"]), 0)
+        self.assertEqual(self.payroll(work(dict(a, castka=15000)), 2025)["vyplaty"][0]["doplatek"], 783)
+        high = dict(a, castka=2000000)
+        first = self.payroll(work(high, dict(high, mesic=3)))["vyplaty"]
+        self.assertEqual(first[1]["socialniZaklad"], 350416)
+        large = work(high, dict(b, castka=500000), potvrzeni=[{"platce": 1, "zaklad": 2000000}])
+        large.update(osvc={"zivnost": 1000000}, pojistne={"duchodoveVedlejsiMesicu": 12})
+        annual = self.payroll(large)
+        self.assertEqual((annual["preplatek"], annual["vraceno"], annual["zbyvaProOsvc"]), (10621, 0, 0))
+        large["pojistne"]["zakladyZeZamestnani"] = 1
+        self.assert_error(self.calculate({"varianty": [large]}), 1, "nesouhlasí")
+
     def test_agreement_tax_in_cash_flow(self):
         def agreement(payer, pay):
             return {"platce": payer, "mesic": 1, "odmeny": [pay]}
@@ -2249,8 +2339,8 @@ class CommandLineTests(unittest.TestCase):
         self.input.write_text(json.dumps({"varianty": [base, included, more, no_flow]}))
         for mode in ("--json", "--data"):
             cases = json.loads(subprocess.check_output([DPFO, mode, self.input]))["varianty"]
-            for key, expected in (("odvody", [1500, 0, 2400, 1500]), ("danPoBonusu", [0] * 4),
-                                  ("danDppMimoPriznani", [1500, 0, 2400, 1500]), ("tokPoOdvodech", [8500, 10000, 25600, None])):
+            for key, expected in (("odvody", [1500, 0, 3792, 1500]), ("danPoBonusu", [0] * 4),
+                                  ("danDppMimoPriznani", [1500, 0, 2400, 1500]), ("tokPoOdvodech", [8500, 10000, 24208, None])):
                 self.assertEqual([v["castky"][key] for v in cases], expected)
         flat = dict(base, pausalniRezim={"pasmo": 1}, osvc={"zivnost": 900000})
         rows = self.table(flat, dict(flat, dpp=[]))

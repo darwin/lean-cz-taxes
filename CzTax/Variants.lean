@@ -6,7 +6,7 @@ namespace CzTax
 
 open Lean CzLaw.Zdp.Dpfo CzFixes.Formulare.Zdp.Dpfo
 
-def variantKeys : List String := ["zapocetZahranicniDane", "samostatnyZaklad", "nazev", "tok", "zamestnani", "vybranoSrazkou", "osvc", "kapital", "najem", "ostatni", "odpocty", "osobni", "pojistne", "pausalniRezim", "platbyDane", "mzdyPoMesicich", "dpp", "zahrnoutSrazkuDpp", "priznani", "drivejsiZtraty", "obzp"]
+def variantKeys : List String := ["zapocetZahranicniDane", "samostatnyZaklad", "nazev", "tok", "zamestnani", "vybranoSrazkou", "osvc", "kapital", "najem", "ostatni", "odpocty", "osobni", "pojistne", "pausalniRezim", "platbyDane", "mzdyPoMesicich", "prace", "dpp", "zahrnoutSrazkuDpp", "priznani", "drivejsiZtraty", "obzp"]
 
 /-- § 38f odst. 8 a 10: jedna polozka za stat a zaklad dane, do ktereho prijem patri. -/
 def parseForeign (j : InputObj) : Except String (List CreditSource × List CreditSource) := do
@@ -59,8 +59,8 @@ def parseVariant (p : Params) (j : InputObj) (fallback : String) : Except String
     let _ ← requiredAmount a "srazeneZalohy"
     some <$> parseTaxPayments a
   else pure none
-  let wages ← parseWages j
-  let insurance := wageInsurance p wages
+  let work ← parseEmployment p j
+  let wages := work.wages
   let (foreignGeneral, foreignSeparate) ← parseForeign j
   let separateIncome ← num (← j.object "samostatnyZaklad" ["zahranicniDividendy"]) "zahranicniDividendy"
   if (foreignSeparate.map (·.income)).sum > separateIncome then
@@ -70,14 +70,24 @@ def parseVariant (p : Params) (j : InputObj) (fallback : String) : Except String
   let fact (key : String) : Except String (Option Bool) :=
     if (filing.fields.get? key).isSome then some <$> flag filing key else pure none
   let taxpayer := { t with employment := t.employment + (wages.map fun w => wageForReturn p w.gross w.signed false).sum }
+  let premiums ← parsePremiums p j work.base.toNat (work.jobMonths p)
+  let detailed := work.person.isSome
+  if detailed && premiums.employeeBase != work.base.toNat then
+    throw s!"{j.path}.pojistne.zakladyZeZamestnani nesouhlasí s výpočtem {work.base} Kč"
+  let overlap := CzLaw.Zdp.Mzdy.concurrent p (work.insurance.map (·.toGroup))
+  let concurrent ← fact "soubezniPlatci"
+  let signed ← fact "prohlaseniUVsech"
+  let declared := !work.wages.any (fun w => !w.signed && !w.separate p && w.gross > 0) &&
+    !work.agreements.any (fun g => !g.signed && !g.finalWithholding p)
+  if detailed && (concurrent.any (· != overlap) || signed.any (· != declared)) then
+    throw s!"{filing.path}: nesouhlasí s pracovními vztahy"
   return {
     name, input := .obj j.fields, separateIncome, foreignGeneral, foreignSeparate, properties := ← parsePropertySales p j, taxpayer, flow,
-    premiums := ← parsePremiums p j (wages.map fun w => (max w.gross 0).toNat).sum
-      ((List.finRange 12).filter fun m => insurance.any fun i => i.month == m.val + 1 && p.minimumWage ≤ i.health.base),
-    flat, payments, wages, insurance,
-    agreements := ← parseAgreements j wages
+    premiums, flat, payments, employment := work
     includeWithholding := ← flag j "zahrnoutSrazkuDpp"
-    concurrent := ← fact "soubezniPlatci", signed := ← fact "prohlaseniUVsech", obzp := ← parseObzp p j }
+    concurrent := if detailed then some overlap else concurrent
+    signed := if detailed then some declared else signed
+    obzp := ← parseObzp p j work }
 
 def Variant.hasFlatTax (v : Variant) (p : Params) : Bool :=
   v.flat.any fun f =>

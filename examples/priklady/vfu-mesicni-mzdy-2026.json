@@ -17,8 +17,9 @@
     "cistaPoSrazkach": {"nazev": "Čistá mzda po srážce výživného nebo se stipendiem"},
     "srazka": {"nazev": "Srážková daň z dohody", "model": "DPP 1/1: srazka"},
     "zalohaDohody": {"nazev": "Záloha z dohody po slevě na poplatníka", "model": "DPP 1/8: zaloha"},
-    "pojistneDohody": {"nazev": "Pojistné zaměstnance z dohody"},
-    "cistaOdmena": {"nazev": "Čistá odměna z dohody"}
+    "pojistneDohody": {"nazev": "Pojistné zaměstnance z dohody", "model": "DPP 1/8: pojistne"},
+    "cistaOdmena": {"nazev": "Čistá odměna z dohody", "model": "DPP 1/1: cista odmena"},
+    "srpen": {"nazev": "Čistá odměna z dohody v srpnu", "model": "DPP 1/8: cista odmena"}
   },
   "priklady": [
     {
@@ -165,7 +166,7 @@
       "popis": "Odměna nad rozhodnou částkou se daní zálohou po slevě na poplatníka.",
       "varianta": {"dpp": [{"platce": 1, "mesic": 8, "odmeny": [35000], "prohlaseni": true}]},
       "zadano": {"odmena": 35000},
-      "hodnoty": {"odmena": 35000, "zalohaDohody": 2680, "pojistneDohody": 4060, "cistaOdmena": 28260}
+      "hodnoty": {"odmena": 35000, "zalohaDohody": 2680, "pojistneDohody": 4060, "srpen": 28260}
     },
     {
       "obdobi": 2026,
@@ -182,8 +183,8 @@
   ],
   "mimoModel": [
     {
-      "nazev": "Srážka výživného ze mzdy, stipendium a pojistné z dohody o provedení práce nad rozhodnou částkou",
-      "duvod": "Srážky ze mzdy mimo daň a pojistné ani jiné příjmy rodiny model nepočítá. Pojistné počítá jen z mezd zadaných v mzdyPoMesicich, z dohod ne."
+      "nazev": "Srážka výživného ze mzdy a stipendium",
+      "duvod": "Srážky ze mzdy mimo daň a pojistné ani jiné příjmy rodiny model nepočítá."
     }
   ]
 }

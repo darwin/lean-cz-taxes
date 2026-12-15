@@ -40,6 +40,7 @@ structure AgreementMonth where
   earnings : List Int
   signed : Bool
   personal : Personal := {}
+  credits : Bool := true
   deriving Repr
 
 /-- § 7a odst. 1 a 3 zakona c. 187/2006 Sb.: uhrn vsech DPP u tehoz zamestnavatele. -/
@@ -83,13 +84,13 @@ def AgreementMonth.withheld (a : AgreementMonth) (p : Params := p2026) : Int :=
 
 /-- § 38h a § 35d: DPP podrobena zalohove dani. -/
 def AgreementMonth.slip (a : AgreementMonth) (p : Params := p2026) : Payslip :=
-  if a.finalWithholding p then ⟨0, 0, 0⟩ else payslip p a.earnings.sum a.signed a.personal
+  if a.finalWithholding p then ⟨0, 0, 0⟩ else payslip p a.earnings.sum (a.signed && a.credits) a.personal
 
 /-- § 38h odst. 1: pri soubehu s beznou mzdou u tehoz platce se do mesicniho zakladu
 prictou jen odmeny podlehajici zaloze. Naroky z prohlaseni se pouziji jednou. -/
 def AgreementMonth.slipWithWage (a : AgreementMonth) (wage : Int) (personal : Personal) (p : Params := p2026) : Payslip :=
   let base := wage + if a.finalWithholding p then 0 else a.earnings.sum
-  payslip p base a.signed personal
+  payslip p base (a.signed && a.credits) personal
 
 /-- § 36 odst. 6: jedina rocni volba pro vsechny podporovane prijmy podle § 6 odst. 4. -/
 def agreementWages (months : List AgreementMonth) (includeWithholding : Bool) (p : Params := p2026) : Int :=

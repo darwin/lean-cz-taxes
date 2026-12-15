@@ -113,14 +113,33 @@ Vstupy · [Přiznání, platby a peněžní tok](vstup/platby.md#přiznání-pla
 
 Vstupy · [Zaměstnání a dohody](vstup/prijmy.md#zaměstnání-a-dohody)
 
-- Pojistné zaměstnance a zaměstnavatele počítá model jen z `mzdyPoMesicich`. Z hrubé mzdy počítá běžné pojistné v pracovním poměru u jediného zaměstnavatele se sazbami 7,1 % a 24,8 % na sociálním pojištění (§ 7 odst. 1 zákona č. 589/1992 Sb.) a třetinou z 13,5 % na zdravotním (§ 9 odst. 2 zákona č. 48/1997 Sb.). Pojistné zaokrouhluje každý měsíc.
-- Sociální pojistné se platí do ročního maxima, které se načítá po měsících (§ 15a odst. 1 a 2). Při mzdě 400 000 Kč měsíčně zbývá v červnu 2026 základ 350 416 Kč a od července se sociální pojistné neplatí. Rozdělení maxima mezi více zaměstnavatelů a přeplatek zaměstnance model nepočítá.
-- Dohodu o pracovní činnosti s příjmem aspoň ve výši rozhodné částky lze zadat jako mzdu, daní se i pojišťuje stejně. Dva pracovněprávní vztahy u jednoho plátce model sčítá jen u mzdy s dohodou o provedení práce.
-- Mzdu bez prohlášení pod rozhodnou částkou model daní srážkou a od roku 2027 samostatnou zálohou (§ 6 odst. 4 písm. b). Měsíční částka 4 500 Kč v letech 2025 a 2026 a 5 000 Kč v roce 2027 vychází z desetiny součinu všeobecného vyměřovacího základu a přepočítacího koeficientu zaokrouhlené na pětisetkoruny dolů (§ 6 odst. 2 zákona č. 187/2006 Sb.). U odhadu použijeme předpokládanou mzdu a zachováme alespoň hranici výchozího období. Za měsíc přijímáme jediný úhrn mimo DPP. Rozhoduje zúčtovaná částka, pojistné se nadále počítá z celé mzdy. [Finanční správa, dotaz č. 457](https://app.fs.gov.cz/dotazy-verejnosti/dotaz/pouziti-dane-vybirane-srazkou-podle-zvlastni-sazby-dane-pri-nizkem-prijmu-s-odvodem-zdravotniho-a-socialni-pojisteni-4600)
-- Při mzdě pod minimem přebírá model z pole `doplatekZdravotniho`, zda se u tohoto zaměstnavatele uplatní celé měsíční minimum a kdo doplatek hradí. Zaměstnanec doplácí 13,5 % z rozdílu mezi minimální a skutečnou mzdou. Při překážkách na straně zaměstnavatele hradí celý rozdíl zaměstnavatel. Důvod výjimky z minima model nezjišťuje. Bez zadání počítá jen pojistné ze skutečné mzdy. [§ 3 odst. 4, 6 a 8 až 10 zákona č. 592/1992 Sb.](../sources/esbirka/sb-1992-592/2026-11-01.md#-3) · [Výklad VZP](https://www.vzp.cz/platci/informace/zamestnavatel/vymerovaci-zaklad-a-vypocet-pojistneho/kdy-se-provadi-doplatek-do-minimalniho-vymerovaciho-zakladu)
+- Pojistné zaměstnance a zaměstnavatele počítá model z `mzdyPoMesicich`, `dpp` a `prace`. Z hrubé mzdy počítá běžné pojistné v pracovním poměru u jediného zaměstnavatele se sazbami 7,1 % a 24,8 % na sociálním pojištění (§ 7 odst. 1 zákona č. 589/1992 Sb.) a třetinou z 13,5 % na zdravotním (§ 9 odst. 2 zákona č. 48/1997 Sb.). Pojistné zaokrouhluje každý měsíc.
+- Sociální pojistné se platí do ročního maxima, které se načítá po měsících (§ 15a odst. 1 a 2). Při mzdě 400 000 Kč měsíčně zbývá v červnu 2026 základ 350 416 Kč a od července se sociální pojistné neplatí.
+- Mzdu bez prohlášení pod rozhodnou částkou model daní srážkou a od roku 2027 samostatnou zálohou (§ 6 odst. 4 písm. b). Měsíční částka 4 500 Kč v letech 2025 a 2026 a 5 000 Kč v roce 2027 vychází z desetiny součinu všeobecného vyměřovacího základu a přepočítacího koeficientu zaokrouhlené na pětisetkoruny dolů (§ 6 odst. 2 zákona č. 187/2006 Sb.). U odhadu použijeme předpokládanou mzdu a zachováme alespoň hranici výchozího období. Ve zkráceném zápisu mezd počítáme s pojištěným pracovním poměrem. [Finanční správa, dotaz č. 457](https://app.fs.gov.cz/dotazy-verejnosti/dotaz/pouziti-dane-vybirane-srazkou-podle-zvlastni-sazby-dane-pri-nizkem-prijmu-s-odvodem-zdravotniho-a-socialni-pojisteni-4600)
+- U `mzdyPoMesicich` při mzdě pod minimem přebírá model z pole `doplatekZdravotniho`, zda se u tohoto zaměstnavatele uplatní celé měsíční minimum a kdo doplatek hradí. Zaměstnanec doplácí 13,5 % z rozdílu mezi minimální a skutečnou mzdou. Při překážkách na straně zaměstnavatele hradí celý rozdíl zaměstnavatel. Důvod výjimky z minima model nezjišťuje. Bez zadání počítá jen pojistné ze skutečné mzdy. [§ 3 odst. 4, 6 a 8 až 10 zákona č. 592/1992 Sb.](../sources/esbirka/sb-1992-592/2026-11-01.md#-3) · [Výklad VZP](https://www.vzp.cz/platci/informace/zamestnavatel/vymerovaci-zaklad-a-vypocet-pojistneho/kdy-se-provadi-doplatek-do-minimalniho-vymerovaciho-zakladu)
 - Pojistné ze mzdy a doplatek z rozdílu základů zaokrouhlujeme podle § 2 odst. 2 každý zvlášť nahoru. Součet tak může o korunu překročit pojistné vypočtené přímo z minima. U mzdy 22 399 Kč v roce 2026 vychází běžné pojistné 3 024 Kč a doplatek z jedné koruny 1 Kč. [Příklad samostatného zaokrouhlení v časopise Poradce](https://www.i-poradce.cz/dokument/zamestnavani/160159)
-- Mimo výpočet zůstávají pojistné z DPP, roční údaj `zamestnani`, poměrné snížení minima za část měsíce, součet základů u více zaměstnavatelů, slevy na pojistném, neplacené volno a riziková práce.
-- Při souběhu s OSVČ odvodí model z mezd výchozí úhrn vyměřovacích základů pro společné maximum (§ 15a odst. 6) a pro rozpis zdravotních záloh měsíce, ve kterých zdravotní vyměřovací základ po případném doplatku dosahuje minimální mzdy (§ 3 odst. 6 a § 3a odst. 3 písm. b) zákona č. 592/1992 Sb.). Zda zaměstnání trvalo celý měsíc, neposuzuje.
+- Při souběhu s OSVČ odvodí model z mezd výchozí úhrn vyměřovacích základů pro společné maximum (§ 15a odst. 6) a pro rozpis zdravotních záloh měsíce, ve kterých zdravotní vyměřovací základ po případném doplatku dosahuje minimální mzdy (§ 3 odst. 6 a § 3a odst. 3 písm. b) zákona č. 592/1992 Sb.). Zaměstnání musí pokrýt celý měsíc.
+- [Rozpis vztahů](vstup/prijmy.md#více-vztahů-a-dpč) počítá jednoho tuzemského zaměstnance ve variantě.
+  V letech 2025–2027 sčítá v měsíci po plátcích DPP samostatně, pro zdravotní pojištění DPČ
+  samostatně a pro sociální všechna zaměstnání malého rozsahu společně. Daň mimo DPP
+  vychází ze zúčtovaného příjmu, účast na sociálním pojištění závisí i na sjednané částce.
+  U navazujících zaměstnání lze podepsat dvě prohlášení a použít jen jednu měsíční slevu
+  ([pokyn GFŘ D-59](https://financnisprava.gov.cz/assets/cs/prilohy/d-sprava-dani-a-poplatku/Pokyn_GFR-D-59.pdf#page=42)).
+- Zákonný nárok, ocenění a splnění podmínek benefitů podle § 6 odst. 9 přebíráme z dokladu.
+  Čerpání u plátce začíná v lednu. U rekreace a zájezdů sledujeme do roku 2026 polovinu
+  průměrné mzdy, od roku 2027 samostatných 20 000 Kč. Podporujeme jen uvedené druhy benefitů.
+  Zlomek z limitu ponecháme v rozpisu a pro celočíselnou mzdu zaokrouhlíme měsíční základ
+  nahoru. Ocenění je současně nákladem plátce. Dodatečná odměna v témže roce se pro test
+  účasti z dohody nebo malého rozsahu přiřadí měsíci skončení. Výplata zůstane v měsíci zúčtování.
+- Zdravotní minimum vychází ze sjednocení pojištěných dnů po odečtení výjimek. Zohlední i
+  celé měsíce státu v rozpisu záloh OSVČ. Překážku zaměstnavatele zadávejte, pokud vysvětluje
+  celý nedoplatek. Při více příčinách ho nedělíme. OBZP vyžaduje samostatný vstup, dny
+  pojištěných zaměstnání a státu z rozpisu blokují souběžný předpis.
+- Sociální maximum sledujeme po plátcích. Ze součtu sražených základů určujeme prostor pro OSVČ
+  a přeplatek zaměstnance, který vyžaduje žádost s potvrzeními
+  ([postup ČSSZ](https://www.cssz.gov.cz/web/cz/maximalni-vymerovaci-zaklad)).
+  Počítáme standardní sazby bez slev a rizikové práce. Roční částku `zamestnani` nerozepisujeme.
+  Zkrácený zápis `dpp` počítá pojistné ze skutečného základu, bez samostatného předpisu minima.
 
 ## Zdravotní pojistné OBZP
 

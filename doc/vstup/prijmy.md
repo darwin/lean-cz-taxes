@@ -39,12 +39,55 @@ Dvanáct mezd po 50 000 Kč za rok 2026 dává 42 600 Kč sociálního a 27 000 
 59 160 Kč zbude 471 240 Kč a náklad zaměstnavatele činí 802 800 Kč. Roční údaj `zamestnani` měsíce nezná a
 pojistné z něj tabulka nepočítá.
 
+### Více vztahů a DPČ
+
+Pro roky 2025–2027 použijte místo všech tří polí `zamestnani`, `mzdyPoMesicich` a `dpp`
+[rozpis jedné osoby](../../examples/scenare/prace.md). V příkladu má stejný plátce dvě DPP po
+6 000 Kč. V lednu srazí pojistné 1 392 Kč, čistá odměna je 8 808 Kč a náklad 16 056 Kč.
+U dvou různých plátců vyjde čistá odměna dvakrát 5 100 Kč. Roční rozdíl záleží i na tom,
+zda srážky zahrnete do přiznání.
+
+```json
+{
+  "prace": {
+    "osoba": 1,
+    "vztahy": [
+      {"platce": 1, "vztah": 1, "mesic": 2, "do": 14, "druh": "pomer", "sjednano": 30000,
+       "prohlaseni": true, "slevy": true, "castka": 15000},
+      {"platce": 2, "vztah": 1, "mesic": 2, "od": 15, "druh": "dpc", "sjednano": null,
+       "prohlaseni": true, "castka": 5000}
+    ],
+    "zdravotni": [{"mesic": 2, "presPlatce": 2, "doby": [{"od": 15, "do": 16, "duvod": "nemoc"}]}]
+  }
+}
+```
+
+- Čísla osoby, plátce a vztahu jsou místní identifikátory. Každý vztah u plátce má jeden záznam
+  za měsíc zúčtování, i při nulové odměně. `od` a `do` jsou čísla dnů včetně, výchozí je celý měsíc.
+  Při dodatečném příjmu uveďte místo dnů `poSkonceni` s číslem dřívějšího měsíce,
+  ve kterém tentýž vztah skončil. U `pomer` a `dpc` je `sjednano` měsíční částka, případně
+  `null` pro nesjednaný příjem. U `dpp` ji vynechte.
+- `prohlaseni` platí pro celého plátce. `slevy = true` a případné měsíční `osobni` zadejte jednou
+  za měsíc. U navazujících zaměstnání mohou být prohlášení dvě.
+- Místo hrubé `castka` můžete vypsat `slozky` se členy `druh` a `castka` v celých Kč.
+  Kromě `mzda` a `odmena` vyžadují text `doklad` o nároku a ocenění. Vybírejte ze zákonného
+  `odstupne`, náhrady `nemoc` (doplňte zákonný `narok` v Kč), zdanitelného `nepenezni`,
+  osvobozených benefitů `zdravi` a `rekreace` a příspěvku `sporeni`. Zadejte celý rok od ledna.
+- Při doplatku u více plátců vyberte jednoho přes `presPlatce`. Pro překážku na jeho straně
+  slouží `prekazkaZamestnavatele`, pro souběh s minimálními zálohami OSVČ celý měsíc
+  `osvcMinimum`. Do `doby` patří `nemoc`, `osobniPrekazka`, `stat`, `vyjimka` podle § 3 odst. 8
+  nebo `neplaceneVolno`. Poslední důvod počet dnů minima nesnižuje.
+- K ověření lze přidat `prace.potvrzeni`, seznam dvojic `platce` a `zaklad` za rok.
+  Ruční `pojistne.zakladyZeZamestnani` se musí s úplným rozpisem shodovat.
+  V JSON obsahuje `prace.vyplaty` měsíční rozpis po plátcích, vztazích a složkách ve vstupním pořadí
+  daného měsíce. Do `tok.prijato` zahrňte peněžní plnění před odvody. Skutečně přijatý přeplatek
+  sociálního pojištění uveďte jen v `prace.vraceno`. Samotný nárok tok nemění.
+
 ### Zdravotní minimum a souběh s OSVČ
 
 U každé mzdy lze zadat `doplatekZdravotniho`. Je-li potřeba dodržet celé měsíční minimum, zadejte
 `"zamestnanec"`, při překážkách na straně zaměstnavatele `"zamestnavatel"`. Při výjimce z minima zadejte
-`"zadny"`. **Bez tohoto pole model doplatek nepočítá.** Poměrné minimum za část měsíce ani rozdělení mezi
-více zaměstnavatelů nepodporuje.
+`"zadny"`. **Bez tohoto pole model doplatek nepočítá.** Pro část měsíce nebo více zaměstnavatelů slouží `prace`.
 
 Například `{"mesic":1,"hrubaMzda":15000,"doplatekZdravotniho":"zamestnanec"}` za rok 2025 dá na řádku
 `mzda 1: zdravotni zaklad` částku 20 800 Kč. Řádek `mzda 1: doplatek zdravotniho` ukáže 783 Kč. Doplatek je
@@ -60,7 +103,7 @@ mzdy i s případným doplatkem. Zadaná hodnota má přednost.
 Tuzemské DPP se zadávají do seznamu `dpp`. Pro každého plátce a měsíc uveďte jediný záznam, např.
 `{"platce":1,"mesic":1,"odmeny":[6000,6000],"prohlaseni":false}`. Číselné označení plátce je syntetické. Pro
 podepsané prohlášení lze zadat měsíční `osobni`. Tabulka ukáže účast na nemocenském pojištění, srážku,
-zálohu a bonus.
+zálohu, bonus, pojistné, čistou odměnu a náklad. Při souběhu u stejného plátce je společná výplata u mzdy.
 
 Příjem bez prohlášení pod rozhodnou částkou se do roku 2026 daní srážkou 15 % zaokrouhlenou dolů, od roku
 2027 je samostatným základem pro zálohu zaokrouhlenou nahoru (§ 6 odst. 4 a 18) a řádek `druh dane` uvádí

@@ -64,6 +64,8 @@ RULES = {
     "small-wage": (DPFO, "wageThresholdDivisor wageThresholdUnit wageThreshold separateWage wageForReturn separateWageTax"),
     "agreements": (DPFO, "separateWageTax agreementThreshold agreementWages AgreementMonth.insured AgreementMonth.finalWithholding AgreementMonth.withheld AgreementMonth.slip"),
     "agreements-withholding": (DPFO, "agreementWithholdingRate"),
+    "employment": ("CzLaw.Zdp.Mzdy.", "exempt savingsLimit component small social health declarations groups concurrent minimum supplement contributions overpayment"),
+    "holiday-limit": ("CzLaw.Zdp.Mzdy.", "holidayLimit"),
     "payroll": (DPFO, "payslip grossAdvance monthlyRoundingUnit monthlyRateMultiple monthlyBonusMinimum"),
     "joint-wage": (DPFO, "AgreementMonth.slipWithWage"),
     "flat": (FLAT, "activityForBands admissibleBands withinBand incomeLimit mostly qualifyingSharePct thirdBandLimit failedConditions incomeBand flatTaxBand onlyMinorOtherIncome otherIncomeLimit flatAdvance advancesTotal taxAdvance"),

@@ -50,10 +50,10 @@ Přehled sestavuje `tools/external_cases.py` ze záznamů a `just check` ověř�
 | formulář | 8 | 84 | 756 | 717 | 33 | 4 |
 | úřední příklad | 14 | 115 | 265 | 216 | 0 | 16 |
 | zkouška | 4 | 15 | 59 | 57 | 1 | 9 |
-| výuka | 6 | 28 | 147 | 139 | 11 | 2 |
-| **celkem** | **32** | **242** | **1227** | **1129** | **45** | **31** |
+| výuka | 6 | 28 | 151 | 143 | 11 | 2 |
+| **celkem** | **32** | **242** | **1231** | **1133** | **45** | **31** |
 
-Z 321 deklarací s oporou pravidla se varianty vnějších případů dotknou 280. Z 140 druhů řádků tabulky porovnávají případy 88.
+Z 335 deklarací s oporou pravidla se varianty vnějších případů dotknou 293. Z 146 druhů řádků tabulky porovnávají případy 90.
 
 <details>
 <summary>Jednotlivé zdroje a odkazy na záznamy</summary>
@@ -88,7 +88,7 @@ Z 321 deklarací s oporou pravidla se varianty vnějších případů dotknou 28
 | [Portál POHODA, povinné odvody SP a ZP podnikatele FO v příkladech, tabulky 1 až 3](https://portal.pohoda.cz/pro-podnikatele/jak-zacit-podnikat/povinne-odvody-sp-a-zp-podnikatele-fo-v-prikladech/) | výuka | `dpfo` | 6 | 36 | 0 | [pohoda-osvc-2025.json](../examples/priklady/pohoda-osvc-2025.json) |
 | [Portál POHODA, srážková daň z podílu na zisku pro fyzické osoby, příklad společníka A](https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dan-z-prijmu/srazkova-dan-z-podilu-na-zisku-pro-fyzicke-osoby/) | výuka | `sro` | 1 | 2 | 1 | [pohoda-srazka-podil.json](../examples/priklady/pohoda-srazka-podil.json) |
 | [Veterinární univerzita Brno, cvičení k sociálnímu a zdravotnímu pojištění 2026, řešený příklad OSVČ](https://cit.vfu.cz/ekonomika/cviceni/4%20SOCA%20ZDRA%202026%20_studenti%20s%20vysledky.pdf#page=41) | výuka | `dpfo` | 2 | 9 | 1 | [vetuni-pojistne-osvc-2025.json](../examples/priklady/vetuni-pojistne-osvc-2025.json) |
-| [Veterinární univerzita Brno, Ekonomika, cvičení 2: daň z příjmů, měsíční mzdy pro rok 2026 s výsledky](https://cit.vfu.cz/ekonomika/cviceni/2%20CVICENI%20DAN%20z%20PRIJMU%20_s%20vysledky.pdf) | výuka | `dpfo` | 14 | 49 | 8 | [vfu-mesicni-mzdy-2026.json](../examples/priklady/vfu-mesicni-mzdy-2026.json) |
+| [Veterinární univerzita Brno, Ekonomika, cvičení 2: daň z příjmů, měsíční mzdy pro rok 2026 s výsledky](https://cit.vfu.cz/ekonomika/cviceni/2%20CVICENI%20DAN%20z%20PRIJMU%20_s%20vysledky.pdf) | výuka | `dpfo` | 14 | 53 | 8 | [vfu-mesicni-mzdy-2026.json](../examples/priklady/vfu-mesicni-mzdy-2026.json) |
 | [Veterinární univerzita Brno, Ekonomika, cvičení 3: roční zúčtování za rok 2025 s výsledky](https://cit.vfu.cz/ekonomika/cviceni/3%20CVICENI%20ROCNI%20ZUCTOVANI%20_s%20vysledky.pdf) | výuka | `dpfo` | 4 | 46 | 1 | [vfu-rocni-zuctovani-2025.json](../examples/priklady/vfu-rocni-zuctovani-2025.json) |
 | [Zdravotní pojišťovny VZP, ČPZP a ZP MV: termíny přehledu OSVČ a splatnost záloh](https://www.vzp.cz/platci/informace/osvc/prehled-o-vysi-danoveho-zakladu-osvc-a-doplatek-pojistneho/aktualni-terminy-pro-podani-prehledu) | úřední příklad | `terminy` | 8 | 8 | 0 | [zp-prehled-a-zalohy.json](../examples/priklady/zp-prehled-a-zalohy.json) |
 | [Zdravotní pojišťovna ministerstva vnitra ČR, souhrn změn v platbách pojistného od 1. 1. 2027](https://www.zpmvcr.cz/o-nas/aktuality/souhrn-zmen-v-platbach-pojistneho-od-112027) | úřední příklad | `dpfo` | 5 | 5 | 0 | [zpmv-platby-2027.json](../examples/priklady/zpmv-platby-2027.json) |

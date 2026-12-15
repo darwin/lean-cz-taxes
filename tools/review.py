@@ -54,12 +54,12 @@ def evaluate(records, purpose):
                  "Chybí důchodové pojistné OSVČ. Ověřte druh činnosti a doplňte "
                  "duchodoveHlavniMesicu nebo duchodoveVedlejsiMesicu.")
         if purpose in ("odvody", "tok"):
-            if source.get("zamestnani") and amounts["socialniZamestnance"] is None:
+            if source.get("zamestnani"):
                 note("mzda.pojistne", "zamestnani",
                      "Roční mzda nezahrnuje výpočet pojistného zaměstnance. Pro něj zadejte mzdyPoMesicich místo roční mzdy.")
-            if any(k.startswith("DPP ") and k.endswith(": ucast") and v == "ano" for k, v in result["radky"].items()):
-                note("dpp.pojistne", "dpp",
-                     "Model uvádí účast z DPP, ale výši pojistného z dohody nepočítá. Ověřte ji samostatně.")
+            if source.get("dpp") and any(k.startswith("DPP ") and k.endswith(": ucast") and v == "ano" for k, v in result["radky"].items()):
+                note("dpp.minimum", "dpp",
+                     "U pojistného z DPP ověřte minimum. Pro výpočet podle dnů použijte prace.")
             if any("doplatekZdravotniho" not in m for m in source.get("mzdyPoMesicich", [])):
                 note("mzda.minimum", "mzdyPoMesicich",
                      "U mzdy bez doplatekZdravotniho se nepočítá případný doplatek do minima.", "predpoklad")

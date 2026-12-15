@@ -63,6 +63,7 @@ def Assessment.groups (r : Assessment) (p : Params) : List String := Id.run do
     ("transition", ordinary && t.selfEmployed.transition.isSome),
     ("foreign-credit", r.credit.isSome), ("property", !v.properties.isEmpty),
     ("employee-insurance", !v.insurance.isEmpty), ("salary", !v.insurance.isEmpty),
+    ("employment", !v.insurance.isEmpty), ("holiday-limit", v.employment.person.isSome && p.period.from2027),
     ("health-minimum", v.wages.any (·.healthTopUp != .none)),
     ("pension-choices", r.pension.isSome && v.premiums.choices != {}),
     ("pension", r.pension.isSome), ("secondary", secondary), ("mixed", r.pension.any (·.2.mixed.isSome)),
@@ -209,9 +210,6 @@ def Boundary.json (b : Boundary) : Json :=
     ("druh", toJson b.kind), ("hodnota", amountJson b.quantity), ("mez", amountJson b.limit), ("rezerva", amountJson reserve),
     ("splneno", toJson b.met), ("pole", toJson b.fields)]
 
-def exactNumber (x : Rat) : Json :=
-  if x.den == 1 then toJson x.num else Json.mkObj [("citatel", toJson x.num), ("jmenovatel", toJson x.den)]
-
 def verifiedFor (p : Params) (rule : Rule) : Bool :=
   p.assumed.isNone && rule.periods.contains p.year
 
@@ -233,6 +231,6 @@ def assessmentData (p : Params) (vs : List Assessment) : Json :=
       ("omezeniKorekci", Json.arr #[]), ("castky", r.amounts), ("platby", r.paymentAmounts p),
       ("skupiny", toJson (r.groups p)), ("meze", r.limits),
       ("hranice", toJson ((r.boundaries p).map Boundary.json)),
-      ("radky", r.rowsJson p)] ++ base)))])
+      ("radky", r.rowsJson p)] ++ (if r.variant.insurance.isEmpty then [] else [("prace", r.variant.payrollJson p)]) ++ base)))])
 
 end CzTax

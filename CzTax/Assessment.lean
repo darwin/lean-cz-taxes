@@ -27,6 +27,48 @@ structure Assessment where
 
 def Assessment.outsideTax (r : Assessment) : Int := r.agreementTax.getD 0 + r.wageTax.getD 0
 
+def Variant.slip (v : Variant) (p : Params) (i : WageInsurance) : Payslip :=
+  let w := v.wages.find? fun w => w.month == i.month && w.payer == i.payer
+  let g := v.agreements.find? fun g => g.month == i.month && some g.payer == i.payer
+  match w, g with
+  | some a, some b => if a.separate p then b.slip p else a.slip p [b]
+  | some a, none => a.slip p []
+  | none, some b => b.slip p
+  | _, _ => ⟨0, 0, 0⟩
+
+def Variant.netPay (v : Variant) (p : Params) (i : WageInsurance) : Int :=
+  let s := v.slip p i
+  let wage := v.wages.find? fun w => w.month == i.month && w.payer == i.payer
+  let dpp := v.agreements.find? fun g => g.month == i.month && some g.payer == i.payer
+  i.cash - i.employee - s.advance + s.bonus - (wage.map (·.withheld p)).getD 0 - (dpp.map (·.withheld p)).getD 0
+
+def Variant.payrollJson (v : Variant) (p : Params) : Json := Id.run do
+  let all := v.insurance.flatMap (·.lines)
+  let detail (e : CzLaw.Zdp.Mzdy.Earnings) :=
+    let social := CzLaw.Zdp.Mzdy.social p all e
+    let health := CzLaw.Zdp.Mzdy.health p all e
+    Json.mkObj [("vztah", toJson e.contract), ("socialni", toJson social), ("zdravotni", toJson health),
+      ("malyRozsah", toJson (CzLaw.Zdp.Mzdy.small p e.toJob)), ("dny", toJson e.days),
+      ("slozky", toJson (e.parts.map fun a => Json.mkObj [
+        ("hodnota", toJson a.value), ("osvobozeno", exactNumber a.free), ("zdanitelne", exactNumber a.taxable),
+        ("socialniZaklad", exactNumber (if social then a.base else 0)),
+        ("zdravotniZaklad", exactNumber (if health then a.base else 0)), ("penezni", toJson a.cash)]))]
+  let pays := v.insurance.map fun i =>
+    let s := v.slip p i
+    Json.mkObj [("mesic", toJson i.month), ("platce", toJson i.payer), ("vztahy", toJson (i.lines.map detail)),
+      ("zdanitelne", toJson (i.wage + i.agreement)), ("penezni", toJson i.cash), ("slevy", toJson i.claim),
+      ("zaloha", toJson s.advance), ("bonus", toJson s.bonus),
+      ("srazka", toJson (i.cash - i.employee - s.advance + s.bonus - v.netPay p i)),
+      ("socialniZaklad", toJson i.socialCharged), ("socialniPredStropem", toJson i.socialBase),
+      ("socialniZamestnance", toJson i.employeeSocial), ("socialniZamestnavatele", toJson i.companySocial),
+      ("zdravotniZaklad", toJson i.healthBase), ("spolecneMinimum", exactNumber i.minimumBase),
+      ("doplatek", toJson i.health.topUp), ("zdravotniZamestnance", toJson i.health.employee),
+      ("zdravotniZamestnavatele", toJson i.health.employer), ("ciste", toJson (v.netPay p i)), ("naklad", toJson i.cost)]
+  return Json.mkObj [("osoba", toJson v.employment.person), ("vyplaty", toJson pays),
+    ("socialniZaklady", toJson v.employment.base), ("pouziteProOsvc", toJson v.premiums.employeeBase),
+    ("zbyvaProOsvc", toJson (CzLaw.pos (CzLaw.SocialniPojistne.Osvc.maximumBase p - v.premiums.employeeBase))),
+    ("preplatek", toJson (CzLaw.Zdp.Mzdy.overpayment p v.insurance)), ("vraceno", toJson v.employment.refunded)]
+
 def filingLabel (p : Params) (a : Assessment) : String := Id.run do
   let v := a.variant
   let agreements := v.agreements.filter fun g => !(g.finalWithholding p) && 0 < g.earnings.sum
@@ -125,7 +167,7 @@ def Assessment.totals (r : Assessment) : Int × Option Int := Id.run do
   let pension := (a.map (·.pension)).orElse fun _ => r.pension.map (·.2.premium)
   let total := tax.getD 0 + r.outsideTax + health.getD 0 + pension.getD 0 + (r.variant.obzp.map List.sum).getD 0
     + (r.variant.insurance.map (·.employee)).sum
-  return (total, r.variant.flow.map fun f => f.receipts - f.payments - total)
+  return (total, r.variant.flow.map fun f => f.receipts - f.payments - total + r.variant.employment.refunded)
 
 /-- Penezni castky z tehoz vymereni pro strojove porovnani scenaru. Neuplatnene pojistne zustane null. -/
 def Assessment.amounts (r : Assessment) : Json := Id.run do
@@ -162,12 +204,15 @@ def Assessment.paymentAmounts (r : Assessment) (p : Params) : Json := Id.run do
     let paid ← v.premiums.pensionSchedule.bind (·.paid)
     return CzLaw.SocialniPojistne.Osvc.settlement annual.premium paid 0
   let wages := v.wages.flatMap fun w =>
+    let key := if v.employment.person.isSome then s!"mzda[{w.payer.getD 0}/{w.month}]" else s!"mzda[{w.month}]"
     let slip := w.slip p v.agreements
-    [(s!"mzda[{w.month}].zaloha", toJson slip.advance), (s!"mzda[{w.month}].bonus", toJson slip.bonus),
-     (s!"mzda[{w.month}].srazka", toJson (w.withheld p))]
+    [(s!"{key}.zaloha", toJson slip.advance), (s!"{key}.bonus", toJson slip.bonus),
+     (s!"{key}.srazka", toJson (w.withheld p))]
   let wages := wages ++ v.insurance.flatMap fun i =>
-    [(s!"mzda[{i.month}].socialniZamestnance", toJson i.employeeSocial), (s!"mzda[{i.month}].zdravotniZamestnance", toJson i.health.employee),
-     (s!"mzda[{i.month}].pojistneZamestnavatele", toJson i.company)]
+    let key := if !i.hasWage then s!"dpp[{i.payer.getD 0}/{i.month}]" else
+      if v.employment.person.isSome then s!"mzda[{i.payer.getD 0}/{i.month}]" else s!"mzda[{i.month}]"
+    [(s!"{key}.socialniZamestnance", toJson i.employeeSocial), (s!"{key}.zdravotniZamestnance", toJson i.health.employee),
+     (s!"{key}.pojistneZamestnavatele", toJson i.company)]
   let agreements := v.agreements.flatMap fun g => Id.run do
     let key := s!"dpp[{g.payer}/{g.month}]"
     let withheld := (key ++ ".srazka", toJson (g.withheld p))
