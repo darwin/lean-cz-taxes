@@ -34,10 +34,10 @@ def amount(cell):
     return Decimal(cell.replace(" ", "").replace(",", "."))
 
 
-def variant_table(variants, year):
+def variant_table(variants, year, *, mode="zadne"):
     with tempfile.TemporaryDirectory() as directory:
         path = Path(directory) / "varianty.json"
-        path.write_text(json.dumps({"rok": year, "korekce": "zadne", "varianty": variants}), encoding="utf-8")
+        path.write_text(json.dumps({"rok": year, "korekce": mode, "varianty": variants}), encoding="utf-8")
         output = subprocess.check_output([DPFO, path], text=True, encoding="utf-8")
     rows = {}
     for line in table_lines(output):
@@ -1302,6 +1302,16 @@ class CommandLineTests(unittest.TestCase):
     def form_receipt(self, *variants, **options):
         self.input.write_text(json.dumps(dict(options, varianty=variants)), encoding="utf-8")
         return json.loads(subprocess.check_output([DPFO, "--json", self.input]))
+
+    def test_variant_table_modes(self):
+        variants = [{"nazev": "hranice", "osvc": {"zivnost": 293802},
+                     "pojistne": {"duchodoveVedlejsiMesicu": 12}}]
+        clean = variant_table(variants, 2026)
+        forms = variant_table(variants, 2026, mode="formulare")
+        self.assertEqual(amount(clean["dilci zaklad § 7"][0]), Decimal("117520.8"))
+        self.assertEqual(amount(forms["dilci zaklad § 7"][0]), 117521)
+        self.assertEqual(clean["duchodove: ucast na pojisteni § 10"], ["ne"])
+        self.assertEqual(forms["duchodove: ucast na pojisteni § 10"], ["ano"])
 
     def test_form_thresholds(self):
         for year, income, exact, adjusted, premium in [(2025, 279339, 558678, 111736, 17948),

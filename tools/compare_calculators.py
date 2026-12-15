@@ -7,7 +7,7 @@
 #   "numpy==2.4.6",
 # ]
 # ///
-"""Porovna cisty model s osvc-kalkulacka a OpenFisca Czechia na syntetickych vstupech."""
+"""Porovna oba rezimy korekci s osvc-kalkulacka a OpenFisca Czechia na syntetickych vstupech."""
 
 from decimal import Decimal
 import subprocess
@@ -133,9 +133,9 @@ def employment_cases():
         yield variant, rows
 
 
-def compare(source, year, cases):
+def compare(source, year, cases, *, mode):
     variants, results = zip(*cases)
-    table = variant_table(variants, year)
+    table = variant_table(variants, year, mode=mode)
     differences = {}
     for column, (variant, rows) in enumerate(zip(variants, results)):
         for label, external in rows.items():
@@ -149,7 +149,7 @@ def compare(source, year, cases):
 
 
 # Zaokrouhleni procentnich vydaju. Vzdy dvojice (cisty model, osvc-kalkulacka).
-KNOWN = {
+KNOWN_WITHOUT_CORRECTIONS = {
     (2025, "primary-trzba-1999999", "dilci zaklad § 7"): (Decimal("799999.6"), 800000),
     (2025, "primary-trzba-1999999", "dan § 16"): (119985, 120000),
     (2025, "primary-trzba-1999999", "dan poplatnika § 16ab"): (89145, 89160),
@@ -173,18 +173,28 @@ KNOWN = {
 }
 
 
+def check(batches, *, mode, expected):
+    differences = {}
+    for source, year, cases in batches:
+        differences.update(compare(source, year, cases, mode=mode))
+    for key in sorted(differences.keys() | expected.keys()):
+        if differences.get(key) != expected.get(key):
+            print(f"{key} (model, kalkulačka) – očekáváno {expected.get(key, 'shoda')}, "
+                  f"zjištěno {differences.get(key, 'shoda')}")
+    return differences == expected
+
+
 def main():
     subprocess.run(["lake", "build", "dpfo"], cwd=ROOT, check=True)
     rules = load_builtin_year_rules()
-    differences = {}
-    for year in (2025, 2026):
-        differences.update(compare("osvc-kalkulacka", year, business_cases(year, rules[year])))
-    differences.update(compare("OpenFisca Czechia", 2026, employment_cases()))
-    for key in sorted(differences.keys() | KNOWN.keys()):
-        if differences.get(key) != KNOWN.get(key):
-            print(f"{key} (model, kalkulačka) – očekáváno {KNOWN.get(key, 'shoda')}, "
-                  f"zjištěno {differences.get(key, 'shoda')}")
-    return int(differences != KNOWN)
+    # Oba rezimy porovname s tymiz vysledky vnejsich kalkulacek.
+    batches = [("osvc-kalkulacka", year, list(business_cases(year, rules[year]))) for year in (2025, 2026)]
+    batches.append(("OpenFisca Czechia", 2026, list(employment_cases())))
+    print("S formulářovými korekcemi")
+    forms_ok = check(batches, mode="formulare", expected={})
+    print("Kontrola známých odchylek čistého modelu bez korekcí")
+    clean_ok = check(batches, mode="zadne", expected=KNOWN_WITHOUT_CORRECTIONS)
+    return int(not (forms_ok and clean_ok))
 
 
 if __name__ == "__main__":

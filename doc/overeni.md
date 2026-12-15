@@ -232,7 +232,8 @@ Selektor `model` je u ročního výpočtu název řádku tabulky `dpfo`, nebo ob
 ### Ověření formulářových korekcí
 
 Roční případy se počítají po dávkách se stejným rokem, odhadem a režimem korekcí. Režim případu platí i při
-ověření změn konstant. Samostatná porovnání s Lexifinou, OECD a otevřenými kalkulačkami používají čistý model.
+ověření změn konstant. Samostatná porovnání s Lexifinou a OECD používají čistý model.
+U [otevřených kalkulaček](#otevřené-kalkulačky-osvč-a-mezd) ověřujeme oba režimy.
 
 Pro každou dvojici pravidla a období z `lake exe dpfo korekce` vyžaduje `just check` alespoň jeden běh
 v uvedeném souboru `examples/formulare/`. Období zdroje a výpočtu se musí shodovat a nesmí jít o odhad.
@@ -378,17 +379,18 @@ Příkaz `python3 -B tools/compare_lexifina.py ../lean-tax-models` porovná synt
 
 Z kořene projektu spusťte `PYTHONDONTWRITEBYTECODE=1 uv run tools/compare_calculators.py`. Při prvním běhu
 `uv` stáhne Python 3.12 a potřebné balíčky, pokud v systému chybějí. [Skript](../tools/compare_calculators.py)
-sestaví `dpfo`, vypne formulářové korekce a pro stejné syntetické vstupy zavolá obě knihovny v připnutých
-revizích. Pro každou známou odchylku kontroluje přesnou dvojici hodnot. Nová, změněná i zmizelá odchylka
-způsobí nenulový návratový kód.
+sestaví `dpfo` a pro syntetické vstupy získá výsledky obou knihoven v připnutých revizích.
+Se stejnými výsledky porovná nejprve výpočet s [formulářovými korekcemi](../CzFixes/README.md)
+(`formulare`) a poté čistý model (`zadne`). S korekcemi vyžaduje úplnou shodu. Bez korekcí kontroluje
+přesnou dvojici hodnot u každé známé odchylky. Nová, změněná i zmizelá odchylka způsobí nenulový návratový kód.
 
-Výsledek běhu 12. 12. 2026 na revizi modelu `d118f88` zahrnuje 292 případů a 1 494 hodnot.
+Při ověření 15. 12. 2026 se s korekcemi shodovalo **všech 1 494 hodnot ve 292 případech**.
 
-| Program a období | Případů | Shodných hodnot | Odchylek |
-| --- | ---: | ---: | ---: |
-| [osvc-kalkulacka](https://github.com/fertek/osvc-kalkulacka/tree/77b69f94a65b34ac4be6cd3647afde5dce7a4953), 2025 | 81 | 437 | 10 |
-| osvc-kalkulacka, 2026 | 82 | 440 | 10 |
-| [OpenFisca Czechia](https://github.com/vlki/openfisca-czechia/tree/9ed947e8c008ecc9abdbdc0dfb43564a75746a02), říjen 2026 | 129 | 597 | 0 |
+| Program a období | Případů | Hodnot | Odchylek s korekcemi | Odchylek bez korekcí |
+| --- | ---: | ---: | ---: | ---: |
+| [osvc-kalkulacka](https://github.com/fertek/osvc-kalkulacka/tree/77b69f94a65b34ac4be6cd3647afde5dce7a4953), 2025 | 81 | 447 | 0 | 10 |
+| osvc-kalkulacka, 2026 | 82 | 450 | 0 | 10 |
+| [OpenFisca Czechia](https://github.com/vlki/openfisca-czechia/tree/9ed947e8c008ecc9abdbdc0dfb43564a75746a02), říjen 2026 | 129 | 597 | 0 | 0 |
 
 **OSVČ.** Přímé zadání zisku ověřuje obě roční pojistná a účast při hlavní a vedlejší činnosti po celý rok.
 Vedle mřížky po 100 000 Kč prochází skript po koruně okolí rozhodné částky i míst, kde nejprve roste základ
@@ -397,15 +399,16 @@ důchodové zálohy z 5 720 Kč v červnu na 5 005 Kč v červenci 2026. U živn
 sleduje základ § 7, daň před slevami a po nich a bonus na jedno dítě. Vstupy zahrnují hranice příjmu pro
 bonus, stropu výdajů, vyšší sazby i první stovky, u které se vyšší sazba projeví.
 
-Všech 20 rozdílů začíná u [zaokrouhlení výdajů na celé koruny](https://github.com/fertek/osvc-kalkulacka/blob/77b69f94a65b34ac4be6cd3647afde5dce7a4953/osvc_kalkulacka/core.py).
-Z toho 12 připadá na základ § 7, čtyři na daň, dvě na účast a dvě na pojistné. Čistý model zachovává haléře.
-V tabulce je vždy první jeho výsledek.
+V každém roce se [korekce `formular.vydaje-7`](../CzFixes/Formulare/Zdp/Dpfo.lean) uplatnila v šesti případech.
+Stejně jako [osvc-kalkulacka](https://github.com/fertek/osvc-kalkulacka/blob/77b69f94a65b34ac4be6cd3647afde5dce7a4953/osvc_kalkulacka/core.py)
+zaokrouhlí procentní výdaje na celé koruny ještě před výpočtem základu § 7. Čistý model zachovává haléře.
+Z jeho 20 odchylek za oba roky připadá 12 na základ § 7, čtyři na daň, dvě na účast a dvě na pojistné.
 
-| Roční tržba | Základ § 7 v Kč | Dopad |
-| --- | --- | --- |
-| 1 999 999 Kč v obou letech | 799 999,60 a 800 000 | Daň po slevě 89 145 a 89 160 Kč. |
-| 279 339 Kč vedlejší v roce 2025 | 111 735,60 a 111 736 | Důchodové pojistné 0 a 17 948 Kč. |
-| 293 802 Kč vedlejší v roce 2026 | 117 520,80 a 117 521 | Důchodové pojistné 0 a 18 877 Kč. |
+| Roční tržba | Základ § 7 bez korekcí | Základ § 7 s korekcí | Dopad korekce |
+| --- | ---: | ---: | --- |
+| 1 999 999 Kč v obou letech | 799 999,60 Kč | 800 000 Kč | Daň po slevě 89 145 → 89 160 Kč |
+| 279 339 Kč při vedlejší činnosti v roce 2025 | 111 735,60 Kč | 111 736 Kč | Důchodové pojistné 0 → 17 948 Kč |
+| 293 802 Kč při vedlejší činnosti v roce 2026 | 117 520,80 Kč | 117 521 Kč | Důchodové pojistné 0 → 18 877 Kč |
 
 Při tržbě 293 801 Kč vychází v obou programech nulové důchodové pojistné. [Lexifina](lexifina.md#kde-se-výsledky-rozcházejí)
 už tady vrací 18 877 Kč. [EPO za rok 2026](#přiznání-fyzických-osob-za-rok-2026) potvrdilo oba dílčí základy. Na přehled ČSSZ se čeká.
