@@ -18,7 +18,7 @@ Například zápisu `osvc.zivnost = 100 000 Kč` odpovídá uvnitř jedné varia
 
 | Oblast | Pole varianty nebo volba | Ukázka |
 | --- | --- | --- |
-| <a name="zaměstnání-a-dohody"></a>[Zaměstnání a dohody](vstup/prijmy.md#zaměstnání-a-dohody) | `zamestnani`, `mzdyPoMesicich`, `dpp` | [Mzdy](../examples/zkousky/08/plan.md) · [DPP](../examples/zkousky/10/plan.md) |
+| <a name="zaměstnání-a-dohody"></a>[Zaměstnání a dohody](vstup/prijmy.md#zaměstnání-a-dohody) | `zamestnani`, `mzdyPoMesicich`, `dpp`, `prace` | [Souběhy](../examples/scenare/prace.md) · [Mzdy](../examples/zkousky/08/plan.md) · [DPP](../examples/zkousky/10/plan.md) |
 | <a name="samostatná-činnost"></a>[Samostatná činnost](vstup/prijmy.md#samostatná-činnost) | `osvc`, `najem`, `drivejsiZtraty`, `spoluprace` | [Živnost](../examples/scenare/osvc.md) · [nájem](../examples/zkousky/05/plan.md) |
 | <a name="ostatní-příjmy"></a>[Ostatní příjmy](vstup/ostatni.md#ostatní-příjmy) | `ostatni` včetně akcií, podílů, nemovitostí, kryptoaktiv a darů | [Prodej akcií](../examples/zkousky/03/plan.md) |
 | <a name="odpočty"></a>[Odpočty](vstup/rodina.md#odpočty) | `odpocty` pro dary, úroky a spoření | [Úroky](../examples/scenare/spolecne/hypoteka.md) · [dar](../examples/zkousky/02/plan.md) |
@@ -45,6 +45,7 @@ najdete u příslušných polí.
 - <a name="průběh-odvodů-přes-rozsah-příjmu"></a>[Průběh odvodů přes rozsah příjmu](nastroje.md#průběh-odvodů-přes-rozsah-příjmu) · <a name="platební-kalendář"></a>[Platební kalendář](nastroje.md#platební-kalendář)
 - <a name="měsíční-paušální-záloha"></a>[Měsíční paušální záloha](vstup/pausalni-rezim.md#měsíční-paušální-záloha) · <a name="paušální-režim-na-další-rok"></a>[Paušální režim na další rok](vstup/pausalni-rezim.md#paušální-režim-na-další-rok)
 - <a name="prodej-akcií-po-jednotlivých-nákupech"></a>[Prodej akcií po jednotlivých nákupech](plany.md#prodej-akcií-po-jednotlivých-nákupech) · <a name="rozdělení-v-domácnosti"></a>[Rozdělení v domácnosti](plany.md#rozdělení-v-domácnosti)
+- [DPPO a vyúčtování firmy](dppo.md) · [Tuzemská DPH z dokladů](dph.md)
 - <a name="obrat-pro-registraci-k-dph"></a>[Obrat pro registraci k DPH](plany.md#obrat-pro-registraci-k-dph) · <a name="výplata-ze-sro-a-samostatný-základ-dpfo"></a>[Výplata ze s.r.o.](plany.md#výplata-ze-sro) · <a name="osvč-nebo-sro"></a>[OSVČ, nebo s.r.o.](plany.md#osvč-nebo-sro)
 
 ## Příklad
@@ -75,8 +76,8 @@ Následující příklad používá výchozí rok 2026.
 Neznámý klíč, chybný typ nebo výslovné `null` ukončí výpočet chybou s cestou k poli. Výjimkou je `null` ve
 variantě se základem, které pole odstraní.
 
-Částky se zadávají jako nezáporná čísla v Kč. U vybraných polí lze zadat i haléře, například u cenných
-papírů, převodů v `kryptoCasovyTest` a úplat pro obrat DPH. Platný zápis je `100000.01`. Ostatní částky se
+V roční variantě DPFO se částky zadávají jako nezáporná čísla v Kč. [Výsledek hospodaření firmy](dppo.md#vstup-a-výsledek) může být záporný. U vybraných polí lze zadat i haléře, například u cenných
+papírů, převodů v `kryptoCasovyTest` a částek na [dokladech DPH](dph.md#jeden-doklad). Platný zápis je `100000.01`. Ostatní částky se
 zadávají v celých Kč, například jako `1000`, `1000.0` nebo `1e3`. Úvodní značku BOM CLI přeskočí.
 
 ## Výchozí hodnoty

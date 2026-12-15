@@ -2,7 +2,8 @@
 
 [Ukázka evidence](../examples/dph.json) · [Dvě ceny stejné služby](../examples/scenare/dph.md) · [Hranice modelu](hranice-modelu.md#obrat-pro-registraci-k-dph)
 
-```sh
+<!-- overit -->
+```bash
 lake exe dpfo dph examples/dph.json
 ./cz-tax dph examples/scenare/dph.md
 ./cz-tax dph examples/scenare/dph.md --formy --json
@@ -27,6 +28,7 @@ Příkaz `dph` rozliší [původní seznam plnění](plany.md#obrat-pro-registra
 výstupem, samotný `doklad` plátce a roční evidenci. Vždy uveďte `rok` od 2025 do 2027.
 Částky jsou v Kč s přesností na haléře a data ve tvaru RRRR-MM-DD.
 
+<!-- overit: dph -->
 ```json
 {
   "rok": 2026,

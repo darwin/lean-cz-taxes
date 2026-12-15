@@ -11,6 +11,9 @@ po `lake build`. Pro vlastní údaje si [založte scénář mimo repozitář](..
 | --- | --- | --- |
 | Jaké výdaje mám uplatnit? | [Hlavní živnost](scenare/osvc.md) | Tři varianty se stejnými příjmy i platbami, porovnání čistého toku |
 | Vyplatí se přijmout další práci? | [Zakázka](zkousky/01/plan.md) a [zvýšení mzdy od července](zkousky/08/plan.md) | Náklady zakázky nebo měsíce před zvýšením a po něm |
+| Jak se liší dvě DPP u jednoho a dvou plátců? | [Mzda, dohody a živnost](scenare/prace.md) | Čistá odměna v měsíci a roční dopad srážkové daně |
+| Kolik má doplatit s.r.o.? | [Hospodářský rok](dppo.json) | [Výpočet DPPO](../doc/dppo.md) po odpisu, ztrátě a zaplacených zálohách |
+| Co se stane s cenou po registraci k DPH? | [Servis se zálohou](scenare/dph.md) | [Dvě ceny](../doc/dph.md), odpočet z dílů a skutečný odvod |
 | Co udělá s daní prodej akcií? | [Zaměstnání a prodej](scenare/domacnost.md) | Dvě ceny lišící se o korunu, společné podklady pro [děti](scenare/spolecne/rodina.md) a [úroky](scenare/spolecne/hypoteka.md) |
 | Jaký bude doplatek? | [Dary](zkousky/02/plan.md) a [hypotéka](zkousky/07/plan.md) | Zaplacené zálohy, změna odpočtu, nahrazení odhadu potvrzením |
 | Co když při zaměstnání podnikám nebo pronajímám byt? | [Vedlejší živnost](zkousky/04/plan.md) a [nájem](zkousky/05/plan.md) | Účast na pojištění nebo volba výdajů z nájmu |
@@ -20,6 +23,8 @@ po `lake build`. Pro vlastní údaje si [založte scénář mimo repozitář](..
 <!-- overit -->
 ```bash
 ./cz-tax diff examples/scenare/osvc.md
+./cz-tax diff examples/scenare/prace.md
+./cz-tax dph examples/scenare/dph.md
 ./cz-tax diff examples/scenare/domacnost.md --ucel dan
 ./cz-tax pending examples/denik/2026/plan.md
 ./cz-tax years examples/denik/vyhled.md

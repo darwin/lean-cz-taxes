@@ -366,5 +366,12 @@ python3 -B tools/years.py examples/scenare/roky.md --presun osvc.zivnost 10000 -
 ```
 
 Platí [omezení jednotlivých nástrojů](nastroje.md). Například odhad parametrů roku zpracují `run`
-a `years`, zpráva s hranicemi ho nepodporuje. Příkazy se samostatným vstupním formátem jako `sro` nebo `dph`
-dál používají vlastní JSON.
+a `years`, zpráva s hranicemi ho nepodporuje. Příkazy `sro` a [`dppo`](dppo.md) používají vlastní JSON.
+
+Pro [tuzemskou DPH](dph.md) lze vedle JSON použít také Markdown. Každá varianta obsahuje
+evidenci v poli `dph`. Volba `--formy` porovná OSVČ se s.r.o. nad stejnými doklady.
+
+<!-- overit -->
+```bash
+./cz-tax dph examples/scenare/dph.md --formy --json
+```

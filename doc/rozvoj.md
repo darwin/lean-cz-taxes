@@ -4,63 +4,70 @@
 
 **Kolik mi po dani a pojistném zbude, když změním způsob práce nebo podnikání?** Přednost mají
 výpočty, které mohou změnit rozhodnutí zaměstnance, OSVČ nebo společníka malé firmy.
-Počet pokrytých paragrafů měří šíři záběru. Přínos každé etapy ověříme na konkrétním
-srovnání, ke kterému dnes chybí část výpočtu.
+Každou ze tří dokončených etap si můžete vyzkoušet na syntetickém příkladu.
 
 ## Proč v tomto pořadí
 
 ### A. Mzdy a dohody
 
-U dvou [dohod o provedení práce](vstup/prijmy.md#dohody-o-provedení-práce) po 6 000 Kč
-v jednom měsíci roku 2026 model u jediného plátce hlásí účast na pojištění, u dvou různých
-plátců ji nehlásí. K porovnání čistých odměn ještě chybí [výše pojistného z dohod](hranice-modelu.md#pojistné-zaměstnance).
-Proto začínáme rozlišením zaměstnavatelů a pracovních vztahů v rámci měsíce.
+V [příkladu se mzdou a živností](../examples/scenare/prace.md) dostane zaměstnanec v lednu 2026
+navíc dvě odměny po 6 000 Kč na DPP bez prohlášení. Zdravotní minimum už pokrývá mzda.
 
-Výsledek etapy ověříme na souběhu mzdy, dohody a podnikání. Ukážeme čistou částku zaměstnance
-i náklad zaměstnavatele. U ročního maxima sociálního pojištění ověříme, že se při výpočtu
-zbývajícího základu pro OSVČ započítal každý základ ze zaměstnání právě jednou.
+| Dvě dohody | Pojistné zaměstnance | Čistá odměna v lednu | Náklady plátců dohod |
+| --- | ---: | ---: | ---: |
+| U stejného plátce | 1 392 Kč | 8 808 Kč | 16 056 Kč |
+| U dvou plátců | 0 Kč | 10 200 Kč | 12 000 Kč |
+
+Roční srovnání vychází obráceně. V prvním případě pokryje daň sleva na poplatníka.
+Ve druhém zůstávají srážky 1 800 Kč mimo přiznání, a tak zaměstnanci se dvěma plátci
+zbude za rok o 408 Kč méně. Volba [zahrnout srážku](vstup/prijmy.md#dohody-o-provedení-práce)
+mění daň, pojistné je v obou volbách stejné.
+
+[Rozpis zaměstnání](vstup/prijmy.md#více-vztahů-a-dpč) zachytí i DPČ, složky mzdy,
+zdravotní minimum za část měsíce a společný roční strop pro zaměstnání a OSVČ.
+Zvlášť ukazuje nárok na vrácení pojistného a skutečně vrácenou částku.
 
 ### B. Daň z příjmů běžné s.r.o.
 
-Náklad na mzdu využijeme při [porovnání OSVČ se s.r.o.](plany.md#osvč-nebo-sro).
-Vycházíme z výsledku hospodaření, který dodá firma. Model má vysvětlit, jak úpravy základu,
-odpisy a ztráty ovlivní daň firmy a jak se zaplacené zálohy promítnou do vyúčtování.
+Náklad na mzdu vstupuje do [porovnání OSVČ se s.r.o.](plany.md#osvč-nebo-sro).
+U [firmy s hospodářským rokem](../examples/dppo.json) výpočet začíná ziskem 1 000 000 Kč.
+Po úpravách za reprezentaci a pozdě zaplacené pojistné, výměně účetních odpisů za daňové
+a odečtení starší ztráty je základ 915 000 Kč. Daň činí 192 150 Kč. Po zálohách zbývá
+[2. srpna 2027 doplatit 72 150 Kč](dppo.md).
 
-Porovnáme stejnou firmu při výplatě zisku a při ponechání části zisku ve firmě.
-Zvlášť ukážeme základ daně, zisk po dani, doloženou částku k rozdělení a peníze, které
-společník skutečně dostal. Vyšší základ daně může vzniknout i bez dalšího příjmu peněz.
+Při stejném milionovém zisku **bez úprav** zbude po dani 790 000 Kč. Při úplné výplatě
+dostane společník po srážce 671 500 Kč. Pokud firma smí rozdělit 600 000 Kč a vyplatí
+500 000 Kč, společník dostane 425 000 Kč a firmě zůstane 290 000 Kč.
+[Volba výplaty](dppo.md#vyúčtování-a-výplata) platí i při hledání mzdy.
 
 ### C. Tuzemská DPH
 
-Dosavadní [výpočet obratu](hranice-modelu.md#obrat-pro-registraci-k-dph) pomáhá určit den
-vzniku plátcovství. Dopad na OSVČ i firmu zjistíme až z jednotlivých plnění, záloh, odpočtů a oprav.
-Potřebujeme proto sledovat, ke kterému dokladu a období každá částka patří.
+U [stejné zakázky](../examples/scenare/dph.md) se dodavatel stane plátcem mezi zálohou
+a dokončením služby. Při zachování konečné ceny 12 100 Kč mu po zaplacení dílů a odvodu DPH
+zbude 6 000 Kč. Pokud zachová původní cenu bez daně, zákazník zaplatí 14 641 Kč
+a dodavateli zbude 8 100 Kč. Obě částky jsou před daní z příjmů a pojistným.
 
-U zakázky, během níž se dodavatel stane plátcem, porovnáme zachování konečné ceny pro zákazníka
-se zachováním ceny bez daně. Na prosincové faktuře zaplacené v lednu ověříme, že výpočet
-rozlišuje období přiznání a den platby a že se DPH z peněžního toku neodečte dvakrát.
+[Evidence DPH](dph.md) propojí přiznání s doklady, zálohami, odpočty a opravami.
+Prosincová služba uhrazená v lednu tak může vstoupit do prosincového přiznání a výnosů
+firmy, zatímco v peněžním toku a příjmech OSVČ se projeví v lednu.
 
 ## Jak propojit výpočty
 
-Zachováme samostatné výpočty v [CzLaw](../CzLaw/README.md). U osoby skládáme měsíční mzdy
-do ročního výsledku, u firmy potřebujeme začátek a konec jejího období a u DPH rozhodné dny
-jednotlivých plnění. Do společného scénáře budeme předávat výsledné částky s údajem,
-komu patří, za jaké období a z čeho vznikly.
+[Pravidla v Leanu](../CzLaw/README.md) skládáme podle toho, komu částka patří, kdy vznikla
+a kdy se skutečně zaplatila.
 
 - **Účetnictví vede firma.** Do modelu přebíráme doložené údaje potřebné pro výpočet.
-  Pokud chybí rozhodný údaj, [kontrola úplnosti](scenare.md#stačí-údaje-pro-moji-otázku)
-  má pojmenovat mezeru. Potvrzená nula a neznámá částka mají různé důsledky pro porovnání.
-- **Úpravy nezávislé na mzdě stačí spočítat jednou.** [Hledání mzdy](plany.md#hledání-mzdy)
-  může projít desítky tisíc částek. Pro každou mzdu znovu určíme její náklad,
-  navazující daň firmy a čistý příjem společníka. Vedle [běžných měření](vyvoj.md#kontrola-při-vývoji)
-  proto porovnáme čas výpočtu stejné firmy s hledáním mzdy i bez něj.
-- **Důkaz v Leanu platí za uvedených předpokladů.** Zda vstup odpovídá danému
-  případu a zda jsme zachytili podstatné výjimky, prověřujeme také na
+  Potvrzená nula a [neznámá částka](scenare.md#stačí-údaje-pro-moji-otázku) mají různé důsledky.
+- **Úpravy nezávislé na mzdě stačí spočítat jednou.** Při [hledání mzdy](plany.md#hledání-mzdy)
+  se pro každou mzdu znovu určí její náklad, navazující daň firmy a čistý příjem společníka.
+  U milionového zisku v roce 2026 trvalo srovnání bez hledání 0,029 s a s hledáním po korunách
+  3,47 s. Jde o mediány tří místních běhů příkazu `sro` z 15. 12. 2026.
+- **Důkaz v Leanu platí za uvedených předpokladů.** Výsledky prověřujeme také na
   [vnějších příkladech](overeni.md#vnější-případy). Omezení zapisujeme do [hranic modelu](hranice-modelu.md).
 
 ## Jak vybrat další rozšíření
 
-Po tuzemské DPH znovu posoudíme přínos a náklady dalších oblastí. U každého návrhu si položíme čtyři otázky.
+Další témata jsou [v backlogu k posouzení](../BACKLOG.md#k-posouzení). U každého návrhu si položíme čtyři otázky.
 
 1. Mezi kterými **variantami** se člověk rozhoduje a který výsledek mu dnes chybí?
 2. Dokáže potřebné údaje získat z **dokladů**, které má k dispozici?

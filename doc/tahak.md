@@ -53,6 +53,7 @@ Pro práci s ním za `./cz-tax` uveďte příkaz, cestu a případné volby.
 | Ověřit úplnost pro svou otázku | `check` | `--ucel doplatek --strict` |
 | Dohledat původ údaje | `show` | `--varianta "S darem"` |
 | Vidět roční výpočet nebo rozdíl | `run` nebo `diff` | `--detail` |
+| Porovnat [ceny a platby s DPH](dph.md) | `dph` | `--formy --json` |
 | Spočítat navazující roky | `years` | `--ucel odvody` |
 | Uložit přehled pro prohlížeč | `report` | `--html > ~/prehled.html` |
 | Vyplnit [EPO](epo.md) po řádcích | `epo guide` | `--html --out ~/navod.html` |

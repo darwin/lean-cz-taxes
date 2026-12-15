@@ -96,6 +96,12 @@ def check_link(path, link):
 
 def example_command(line):
     """Nikdy nespousti uzivatelsky shell. Povoleny je jen vycet mistnich prikazu nad priklady."""
+    if model := re.fullmatch(r"lake exe dpfo (dppo|dph) (examples/\1\.json)", line):
+        return [DPFO, *model.groups()]
+    if line == "python3 -B tools/payment_calendar.py examples/dppo.json --dppo":
+        return [sys.executable, *line.split()[1:]]
+    if re.fullmatch(r"\./cz-tax dph examples/scenare/[\w-]+\.md( --formy)?( --json)?", line):
+        return [ROOT / "cz-tax", *shlex.split(line)[1:]]
     if re.fullmatch(r"\./cz-tax init (--list|--sablona [a-z]+ --rok [0-9]{4})( --json)?", line):
         return [ROOT / "cz-tax", *shlex.split(line)[1:]]
     if re.fullmatch(r"\./cz-tax (pending|check|compile|show|diff|run|years|report|epo guide) "
@@ -148,10 +154,10 @@ class DocumentationTests(TerminalCase):
         self.assertEqual(files - set(LINK.findall(index)), set(), "Doplňte odkazy v tools/README.md")
 
     def json_example(self, command, body):
-        json.loads(body)
-        if command == "dph":
+        data = json.loads(body)
+        if command == "dph" and "plneni" in data:
             self.assertIn("2026-09-11", self.execute([DPFO, command, "-"], body))
-        elif command in (None, "sro", "terminy"):
+        elif command in (None, "sro", "terminy", "dph", "dppo"):
             json.loads(self.execute([DPFO, command or "--data", "-"], body))
         else:
             self.assertIn(command, {"estimate", "years", "share_lots", "household", "legal_form", "flat_regime"})
@@ -260,6 +266,7 @@ class DocumentationTests(TerminalCase):
         self.assertEqual(example_command('./cz-tax pending examples/denik/2026/plan.md --varianta "Čekám na dar"')[-1],
                          "Čekám na dar")
         for command in ("rm -rf .", "./cz-tax run /tmp/test.md", "./cz-tax run examples/scenare/a.md; id",
+                        "./cz-tax dph ../vlastni.md --formy", "lake exe dpfo dppo ../vlastni.json",
                         './cz-tax pending examples/denik/2026/plan.md --varianta "$(id)"',
                         "python3 -B tools/goal_seek.py ../vlastni.md --cil 100",
                         "python3 -B tools/other.py examples/scenare/osvc.md"):

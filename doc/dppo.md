@@ -1,6 +1,7 @@
 # Daň z příjmů s.r.o.
 
-```sh
+<!-- overit -->
+```bash
 lake exe dpfo dppo examples/dppo.json
 python3 -B tools/payment_calendar.py examples/dppo.json --dppo
 ```

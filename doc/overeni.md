@@ -257,6 +257,29 @@ Dne 12. 12. 2026 zachytilo 242 případů obě změny u 56 ze 111 hodnot, jen je
 
 První dva případy přiznání zachycují dar nad 30% stropem při mzdě 300 142 Kč. Formulář strop nepočítá a řádek 46 přijme v celých Kč tak, jak ho poplatník zapíše. S 90 043 Kč vyjde daň stejně jako v modelu, s 90 042 Kč o 15 Kč vyšší ([otázka 9](otazky.md#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2)).
 
+## Mzdy a dohody u jednoho plátce
+
+[Příklady 2 a 3 z odpovědi č. 504](../examples/priklady/fs-zalohy-ze-mzdy.json) ověřují
+společné zdanění pracovního poměru a DPČ bez prohlášení. Z 5 000 Kč vychází záloha 750 Kč,
+z 3 000 Kč srážka 450 Kč. [Klíč jarní zkoušky 2025](../examples/priklady/kdp-zkousky-2025-jaro.json)
+v tabulkách 11 a 12 uvádí pojistné zaměstnance i zaměstnavatele ze dvou DPP za 6 000 a 8 000 Kč.
+[ZP MV](../examples/priklady/zpmv-platby-2027.json) dokládá rozhodné příjmy dohod pro rok 2027.
+
+## DPH z tuzemských dokladů
+
+Dne 15. 12. 2026 jsme v [EPO DPHDP3](../examples/formulare/dphdp3.json) za rok 2026 ověřili
+pět přiznání. V každém jsme do řádků 1 a 40 zadali základ a daň. Formulář po přepočtu
+dopočítal řádky 46 a 62 až 65. Všech 25 vypočtených hodnot souhlasí.
+Výběr sazby a přiřazení dokladů k období ověřují [samostatné testy](../tools/test_vat.py).
+
+| Případ | Vlastní daň | Nadměrný odpočet |
+| --- | ---: | ---: |
+| Měsíc s prodejem za 10 000 Kč a nákupem za 4 000 Kč bez daně | 1 260 Kč | 0 Kč |
+| Stejné částky v opačném pořadí | 0 Kč | 1 260 Kč |
+| Prodej a nákup ve stejné výši | 0 Kč | 0 Kč |
+| [První období od 15. února](../examples/dph.json) | 1 260 Kč | 0 Kč |
+| První čtvrtletí se zálohou | 630 Kč | 0 Kč |
+
 ## Přiznání s.r.o. a výplata podílu
 
 V [DPPDP9 za rok 2025](../examples/formulare/dppdp9.json) i [DPPD10 za rok 2026](../examples/formulare/dppd10.json) jsme 12. 12. 2026 zadali do řádku 10 pouze výsledek hospodaření. Ostatní řádky dopočítal formulář. Poslední dva sloupce tabulky pocházejí z příkazu `sro`.
