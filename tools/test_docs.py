@@ -14,6 +14,7 @@ from urllib.parse import unquote, urlsplit
 
 from model_cli import DPFO, ROOT
 from report import money
+from reserves import amount
 from test_terminal import TerminalCase
 
 # Podporovane jsou radkove odkazy Markdownu, ATX nadpisy a pojmenovane kotvy.
@@ -147,15 +148,29 @@ class DocumentationTests(TerminalCase):
         self.assertGreater(count, 0)
         self.assertFalse(issues, "\n".join(issues))
 
+    def check_index(self, folder, paths):
+        index = (folder / "README.md").read_text(encoding="utf-8")
+        files = {path.relative_to(folder).as_posix() for path in paths}
+        self.assertEqual(files - set(LINK.findall(index)), set(), f"Doplňte odkazy v {folder.name}/README.md")
+
     def test_tools_index(self):
         folder = ROOT / "tools"
-        index = (folder / "README.md").read_text(encoding="utf-8")
-        files = {path.name for path in folder.iterdir() if path.suffix in {".py", ".lean", ".js", ".css"}}
-        self.assertEqual(files - set(LINK.findall(index)), set(), "Doplňte odkazy v tools/README.md")
+        self.check_index(folder, (p for p in folder.iterdir() if p.suffix in {".py", ".lean", ".js", ".css"}))
+
+    def test_cztax_index(self):
+        folder = ROOT / "CzTax"
+        self.check_index(folder, folder.rglob("*.lean"))
 
     def json_example(self, command, body):
         data = json.loads(body)
-        if command == "dph" and "plneni" in data:
+        if command == "dobropis":
+            evidence = json.loads((ROOT / "examples/dph.json").read_text(encoding="utf-8"))
+            evidence["opravy"] = [data]
+            credit, = json.loads(self.execute([DPFO, "dph", "-"], json.dumps(evidence)))["opravy"]
+            self.assertEqual((credit["zaklad"], credit["dan"]), (-1000, -210))
+            self.assertEqual(credit["obdobiDodavatele"]["do"], "2026-05-31")
+            self.assertEqual(credit["obdobiOdberatele"]["do"], "2026-04-30")
+        elif command == "dph" and "plneni" in data:
             self.assertIn("2026-09-11", self.execute([DPFO, command, "-"], body))
         elif command in (None, "sro", "terminy", "dph", "dppo"):
             json.loads(self.execute([DPFO, command or "--data", "-"], body))
@@ -255,6 +270,40 @@ class DocumentationTests(TerminalCase):
             "rok 2025\n", 'rok 2025\nkorekce = "zadne"\n')
         original, = json.loads(self.scenario(clean, "run", "--json"))["varianty"]
         self.assertEqual([v["castky"]["duchodove"] for v in (original, corrected)], [0, 17948])
+
+    def test_payroll_table(self):
+        article = (ROOT / "doc/rozvoj.md").read_text(encoding="utf-8")
+        output = self.execute([ROOT / "cz-tax", "run", "examples/scenare/prace.md", "--json"])
+        same, different = json.loads(output)["varianty"]
+        for label, variant in (("U stejného plátce", same), ("U dvou plátců", different)):
+            # Platce 1 vyplaci beznou mzdu, ostatni dohody.
+            slips = [p for p in variant["prace"]["vyplaty"] if p["platce"] != 1]
+            premium = sum(p["socialniZamestnance"] + p["zdravotniZamestnance"] for p in slips)
+            pay = sum(p["ciste"] for p in slips)
+            cost = sum(p["naklad"] for p in slips)
+            self.assertIn(f"| {label} | {money(premium)} | {money(pay)} | {money(cost)} |", article)
+        difference = same["castky"]["tokPoOdvodech"] - different["castky"]["tokPoOdvodech"]
+        self.assertIn(f"o {money(difference)} méně", article)
+
+    def test_vat_table(self):
+        article = (ROOT / "doc/dph.md").read_text(encoding="utf-8")
+        output = self.execute([ROOT / "cz-tax", "dph", "examples/scenare/dph.md", "--json"])
+        first, second = json.loads(output)["varianty"]
+        for label, variant in (("Zachovám koncovou cenu", first), ("Zachovám cenu bez daně", second)):
+            cash = variant["penize"]
+            june = variant["priznani"][0]
+            values = cash["fakturace"], june["vystup"], june["odpocet"], cash["odvedeno"], cash["tok"]
+            self.assertIn(f"| {label} | " + " | ".join(map(amount, values)) + " |", article)
+
+    def test_company_settlement(self):
+        company = json.loads(self.execute([DPFO, "dppo", "examples/dppo.json"]))
+        settlement = company["vyuctovani"]
+        self.assertEqual(settlement["lhuta"]["den"], "2027-08-02")
+        for page in ("dppo", "rozvoj"):
+            article = (ROOT / f"doc/{page}.md").read_text(encoding="utf-8")
+            for value in (company["zaklad"], company["dan"], settlement["doplatek"]):
+                self.assertIn(money(value), article)
+            self.assertIn("2. srpna 2027", article)
 
     def test_parser(self):
         path = ROOT / "doc/README.md"

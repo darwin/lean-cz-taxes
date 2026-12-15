@@ -19,10 +19,12 @@ shodu všech řádků s formulářem ani pokrytí všech změn zákona.
 | Oblast | 2025 | 2026 | 2027 |
 | --- | --- | --- | --- |
 | DPFO a korekce | [EPO včetně příloh](../examples/formulare/dpfdp7-prilohy.json) | [Plné i zkrácené přiznání](#přiznání-fyzických-osob-za-rok-2026) | Korekce neověřené, [čekáme na EPO](../BACKLOG.md#sledovat) |
+| Mzdy a dohody | [Pojistné z DPP ve zkoušce KDP](../examples/priklady/kdp-zkousky-2025-jaro.json) | [Pracovní poměr a DPČ u jednoho plátce](#mzdy-a-dohody-u-jednoho-plátce) | [Hranice DPP a DPČ a zdravotní minimum](../examples/priklady/zpmv-platby-2027.json) |
 | Důchodové pojistné OSVČ | [Přehled ČSSZ](../examples/formulare/cssz-osvc.json) | Zálohy z oddílu F přehledu za 2025. Na roční přehled čekáme. | [Vybrané hodnoty ČSSZ](../examples/priklady/cssz-udaje-2027.json) |
 | Zdravotní pojistné OSVČ | [Přehled ČPZP](../examples/formulare/cpzp-osvc.json) | Zálohy z přehledu za 2025 | [Vybrané platby ZP MV](../examples/priklady/zpmv-platby-2027.json) |
 | Paušální režim | [Měsíční zálohy](../examples/priklady/fs-pausalni-zalohy.json) | Zálohy podle pásem | Zálohy podle pásem, přirážka čeká na ověření v EPO |
-| Výplata z firmy | [II. oddíl EPO](../examples/formulare/dppdp9.json) | [II. oddíl EPO](../examples/formulare/dppd10.json) | Bez porovnání s přiznáním |
+| [DPPO bez úprav základu](#přiznání-sro-a-výplata-podílu) | [II. oddíl EPO](../examples/formulare/dppdp9.json) | [II. oddíl EPO](../examples/formulare/dppd10.json) | Bez porovnání s přiznáním |
+| Tuzemská DPH | [Registrace](../examples/priklady/fs-dph-platcovstvi-2025.json) a [lhůta odpočtu](../examples/priklady/fs-dph-odpocet-2025.json) | [Pět přiznání v EPO](#dph-z-tuzemských-dokladů) | Bez porovnání s přiznáním |
 | Termíny v daném kalendářním roce | [Daňový kalendář](../examples/priklady/fs-danovy-kalendar.json) | Daňový kalendář | [Čekáme na naplnění kalendáře](../BACKLOG.md#sledovat) |
 
 [Rok 2027](hranice-modelu.md#rok-2027) má například vlastní limity, některé nové slevy model vynechává.
@@ -99,7 +101,7 @@ Z 388 deklarací s oporou pravidla se varianty vnějších případů dotknou 31
 
 <!-- vnejsi-pripady:konec -->
 
-`just check` vypíše také seznam deklarací s oporou pravidla, kterých se žádný případ nedotkl, a druhů řádků tabulky, které žádný případ neporovnává. Dotčené deklarace se berou z [dokladu varianty](vystup.md#doklad-v-json), u ostatních příkazů ze seznamu v nástroji a z deklarací lhůt ve výstupu `terminy`. Doklad uvádí pravidla celé větve výpočtu. Deklarace je tedy „dotčená“, i když by se její chyba v porovnaném řádku neprojevila. Řádky s měsícem, plátcem, rokem ztráty nebo pořadím nemovité věci tvoří jeden druh.
+`just check` vypíše také seznam deklarací s oporou pravidla, kterých se žádný případ nedotkl, a druhů řádků tabulky, které žádný případ neporovnává. Dotčené deklarace se berou z [dokladu varianty](vystup.md#doklad-v-json), u ostatních příkazů ze seznamu v nástroji a z deklarací u porovnávaných lhůt v JSON. Doklad uvádí pravidla celé větve výpočtu. Deklarace je tedy „dotčená“, i když by se její chyba v porovnaném řádku neprojevila. Řádky s měsícem, plátcem, rokem ztráty nebo pořadím nemovité věci tvoří jeden druh.
 
 ## Co spouští kontrola projektu
 
@@ -123,10 +125,13 @@ Jak se znění vybírají pro jednotlivá období, popisuje [Zdroj dat](vyvoj.md
 Stejná kontrola je součástí `just check` i CI. Ověřuje místní řádkové odkazy Markdownu,
 kotvy nadpisů, pojmenované kotvy a rozsahy řádků. Odkazy na web při ní zůstávají bez kontroly.
 U [mapy nástrojů](../tools/README.md) také vyžaduje odkaz na každý modul, skript a styl v `tools/`.
+[Mapa rozhraní](../CzTax/README.md) musí odkazovat na každý modul v `CzTax/`.
 
 Chcete-li ověřit spustitelný příklad, na řádek těsně nad blok kódu vložte `<!-- overit -->`.
 Kontrola přijímá `dane`, celý dokument `markdown`, roční `json`, `lean` a vybrané příkazy `bash`.
 Pro samostatný formát uveďte i nástroj, například `<!-- overit: sro -->` před blokem `json`.
+Značka `<!-- overit: dobropis -->` vloží opravu do [evidence DPH](../examples/dph.json)
+a ověří částky i období obou stran.
 Všechny vstupy musí být syntetické. Příkazy se volají přímo ze seznamu povolených tvarů bez shellu.
 Instalační příkazy, soukromé cesty a stahování dat do těchto ukázek nepatří.
 
@@ -135,6 +140,8 @@ Zvlášť se porovnává výstup v README, doplnění zakázky v [rychlém start
 [nalezené tržby](nastroje.md#zpětný-výpočet) a [skok odvodů](nastroje.md#průběh-odvodů-přes-rozsah-příjmu).
 Poslední dva příkazy mají vlastní značku `<!-- overit: cil -->` a `<!-- overit: skok -->`, aby kontrola
 porovnala výsledek i s tabulkou a částkami v textu.
+S výpočtem se porovnávají i [odměny ze dvou DPP](rozvoj.md), [vyúčtování firmy](dppo.md)
+a [dvě cenové varianty po registraci k DPH](dph.md).
 Testy scénářů založí přes `init` každou [šablonu](podklady.md) pro všechny nabízené roky.
 Ověří otazníky i výpočet po doplnění syntetických částek.
 
@@ -229,7 +236,16 @@ Jeden soubor JSON popisuje jeden zdroj a jeho případy.
 | `priklady[].odchylky` | Hodnoty modelu na řádcích, kde se od zdroje liší (`model`), a důvod rozdílu (`duvod`). |
 | `mimoModel` | Části zdroje, které model nepočítá, s názvem a důvodem. |
 
-Selektor `model` je u ročního výpočtu název řádku tabulky `dpfo`, nebo objekt se seznamem `plus`, `minus` nebo oběma pro součet a rozdíl řádků. U příkazů `sro` a `terminy` je to cesta ve výstupním JSON, například `priznani.den` nebo `zdravotniZalohy[0].den`. U příkazů `dph` a `pausalni-zaloha` je to název řádku textového výstupu před dvojtečkou. Každý případ musí porovnat aspoň jednu hodnotu, kterou zdroj dopočítal.
+Selektor `model` závisí na výstupu příkazu.
+
+- Pro roční DPFO použijte název řádku tabulky `dpfo` nebo objekt se seznamem `plus`, `minus`
+  nebo oběma pro součet a rozdíl řádků.
+- U `sro`, `terminy` a JSON z `dph` zadejte cestu ve výstupu, například `priznani.den`,
+  `zdravotniZalohy[0].den`, `priznani[0].radky.64` nebo `nakupy[0].lhuta`.
+- Pro `pausalni-zaloha` a krátký výpočet registrace `dph` se seznamem `plneni` použijte název
+  řádku textového výstupu před dvojtečkou.
+
+Každý případ musí porovnat aspoň jednu hodnotu, kterou zdroj dopočítal.
 
 ### Ověření formulářových korekcí
 
@@ -253,9 +269,12 @@ python3 -BEs tools/mutate_constants.py
 
 Nástroj změní každou číselnou konstantu s citací o nejmenší krok nahoru i dolů (korunu, procentní bod, jeden násobek, poslední desetinné místo) a přepočte všechny vnější případy. Změnu zachytí případ, kterému se změní aspoň jedna porovnávaná hodnota. Upravený výpočet sestaví v dočasném prostředí Leanu stejně jako [dopad sněmovního tisku](aviza.md). Hodnotu s rokem mění jen v tomto roce. Volba `--deklarace <jméno>` omezí běh na vybrané konstanty a `--json` vypíše u každé změny případy, které ji zachytily. Celý běh trvá desítky sekund a do `just check` nepatří.
 
-Dne 12. 12. 2026 zachytilo 242 případů obě změny u 56 ze 111 hodnot, jen jednu u 10 a žádnou u 45. Změnu sazby 15 % zachytily záznamy EPO i úřední příklady. Zvýšení násobku rozhodné částky z 2,4 na 2,5 zachytilo 39 případů, snížení na 2,3 jich zachytilo 40.
+Dne 15. 12. 2026 zachytilo 251 případů obě změny u 59 ze 124 hodnot, jen jednu u 10 a žádnou u 55.
+Všech 248 změněných výpočtů se podařilo sestavit. Změnu základní sazby DPFO z 15 % na 16 % zachytilo
+85 případů, stejně jako změnu na 14 %. Zvýšení násobku rozhodné částky z 2,4 na 2,5 zachytilo 39 případů,
+snížení na 2,3 jich zachytilo 40.
 
-První dva případy přiznání zachycují dar nad 30% stropem při mzdě 300 142 Kč. Formulář strop nepočítá a řádek 46 přijme v celých Kč tak, jak ho poplatník zapíše. S 90 043 Kč vyjde daň stejně jako v modelu, s 90 042 Kč o 15 Kč vyšší ([otázka 9](otazky.md#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2)).
+[První dva případy DPFDP7 za rok 2025](../examples/formulare/dpfdp7.json) zachycují dar nad 30% stropem při mzdě 300 142 Kč. Formulář strop nepočítá a řádek 46 přijme v celých Kč tak, jak ho poplatník zapíše. S 90 043 Kč vyjde daň stejně jako v modelu, s 90 042 Kč o 15 Kč vyšší ([otázka 9](otazky.md#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2)).
 
 ## Mzdy a dohody u jednoho plátce
 
@@ -282,7 +301,9 @@ Výběr sazby a přiřazení dokladů k období ověřují [samostatné testy](.
 
 ## Přiznání s.r.o. a výplata podílu
 
-V [DPPDP9 za rok 2025](../examples/formulare/dppdp9.json) i [DPPD10 za rok 2026](../examples/formulare/dppd10.json) jsme 12. 12. 2026 zadali do řádku 10 pouze výsledek hospodaření. Ostatní řádky dopočítal formulář. Poslední dva sloupce tabulky pocházejí z příkazu `sro`.
+V [DPPDP9 za rok 2025](../examples/formulare/dppdp9.json) i [DPPD10 za rok 2026](../examples/formulare/dppd10.json) jsme 12. 12. 2026 zadali do řádku 10 pouze výsledek hospodaření. Řádky s uvedeným základem a daní dopočítal formulář. Poslední dva sloupce tabulky pocházejí z příkazu `sro`.
+Toto porovnání se týká výpočtu daně ze zisku bez úprav. [Odpisy, ztráty a vyúčtování](dppo.md)
+příkazu `dppo` mají [samostatné testy](../tools/test_business.py).
 
 | Zisk v Kč | Ř. 270 | Ř. 290, 330 a 340 | Srážka | Čistá výplata |
 | ---: | ---: | ---: | ---: | ---: |
@@ -442,7 +463,7 @@ už tady vrací 18 877 Kč. [EPO za rok 2026](#přiznání-fyzických-osob-za-ro
 a jedním dítětem. OpenFisca vykazuje bonus také jako zápornou zálohu, proto zvlášť porovnáváme nezápornou
 zálohu, bonus a srážku. U pracovního poměru bez doplatku do zdravotního minima ověřujeme také obě pojistná
 zaměstnance. Při podepsaném prohlášení bez dítěte dává mzda 50 000 Kč zálohu 4 930 Kč a mzda 200 000 Kč
-zálohu 31 678 Kč. U DPP ověřujeme i účast kolem 12 000 Kč. U DPČ kolem 4 500 Kč porovnáváme jen daňové
+zálohu 31 678 Kč. U DPP ověřujeme i účast kolem 12 000 Kč. U DPČ kolem 4 500 Kč v tomto srovnání ověřujeme jen daňové
 řádky prostřednictvím `mzdyPoMesicich`. Další trojice vstupů pokrývají nástup a konec bonusu i vyšší sazbu.
 
 **Výběr zdrojů.** [Záznamy kalkulačky Ministerstva financí pro paušální daň 2025](https://github.com/lexifina/tax-calculator-search)

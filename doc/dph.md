@@ -119,6 +119,7 @@ v lednu. U přiznání je přiřazená prosinci, v toku připadne na leden.
 
 ## Opravy
 
+<!-- overit: dobropis -->
 ```json
 {
   "id": "dobropis", "puvodni": "servis", "duvod": "sleva", "zaklad": 1000,
@@ -146,7 +147,8 @@ Při měsíčním režimu proto strany upraví různá přiznání. Pro druhou s
 V JSON pro `tools/legal_form.py` ponechte rok nahoře a místo `prijmy` a `vydaje` zadejte objekt
 `dph` s evidencí bez vlastního roku. Variantu bez DPH lze zadat jako dřív. Pro jinou cenovou politiku
 změňte konkrétní doklady a skutečné platby. Vyhledávání hranice podle pouhého ročního součtu
-není pro doklady dostupné.
+není pro doklady dostupné. Srovnání vyžaduje, aby všechny prodeje byly v režimu `zdanitelne`.
+Ve výstupu `cz-tax dph --formy --json` je výsledek za každou variantu v `varianty[].srovnani`.
 
 Výstup `penize` rozliší fakturaci, příjmy a výdaje OSVČ podle plateb, výnosy a náklady firmy
 podle uskutečnění a pořizovací cenu majetku. Nárokovatelná daň z nákupu nevstupuje do ceny.
