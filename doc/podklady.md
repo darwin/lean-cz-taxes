@@ -11,6 +11,8 @@ a výsledky mějte mimo jeho adresář. [Co může vidět váš agent](s-agentem
 Spusťte v terminálu **`./cz-tax init`**. Vyberete situaci a rok, pak potvrdíte nebo změníte
 nabídnutou cestu mimo repozitář. Příkaz vytvoří chybějící adresáře a nový soubor s oprávněním
 jen pro vás. Existující soubor ani symbolický odkaz nepřepíše. K založení scénáře stačí Python.
+Šablony už obsahují [`verze 1`](scenare.md#verze-zápisu). Při přidání dalšího roku měňte `rok`,
+číslo verze zápisu zůstává stejné.
 
 | Šablona | Co připravit | Hotový příklad |
 | --- | --- | --- |

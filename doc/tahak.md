@@ -12,6 +12,7 @@ Text okolo nich může vysvětlovat, proč jste se rozhodli právě takhle.
 # Co změní potvrzený dar?
 
 ```dane
+verze 1
 rok 2026
 varianta "Bez daru"
     zamestnani = 600 000 Kč
@@ -29,6 +30,7 @@ Cestu přizpůsobte umístění souboru. Kladné saldo znamená doplatek, zápor
 
 | Záměr | Zápis |
 | --- | --- |
+| [Určit verzi zápisu](scenare.md#verze-zápisu) | `verze 1` jednou na začátku každého souboru včetně podkladů |
 | [Přiznat neznámou částku](scenare.md#odhady-a-chybějící-údaje) | `odpocty.uroky = ?` |
 | Zapsat známou nulu | `odpocty.uroky = 0 Kč` |
 | Označit odhad a jeho původ | `osvc.zivnost = ~1 300 000 Kč zdroj "Rozpočet"` |

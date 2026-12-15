@@ -15,6 +15,7 @@ from urllib.parse import unquote, urlsplit
 from model_cli import DPFO, ROOT
 from report import money
 from reserves import amount
+from scenario_reader import SUPPORTED_VERSIONS
 from test_terminal import TerminalCase
 
 # Podporovane jsou radkove odkazy Markdownu, ATX nadpisy a pojmenovane kotvy.
@@ -26,7 +27,7 @@ MARKER = re.compile(r"<!-- overit(?:: (\w+))? -->")
 
 def documents():
     yield from sorted(ROOT.glob("*.md"))
-    for folder in ("CzLaw", "CzFixes", "CzTax", "doc", "backlog", "examples", "skills", "tools"):
+    for folder in ("CzLaw", "CzFixes", "CzTax", "adrs", "doc", "backlog", "examples", "skills", "tools"):
         yield from sorted((ROOT / folder).rglob("*.md"))
     # Generovane texty predpisu v sources/esbirka nejsou dokumentace.
     yield from sorted((ROOT / "sources").glob("*.md"))
@@ -152,6 +153,20 @@ class DocumentationTests(TerminalCase):
         index = (folder / "README.md").read_text(encoding="utf-8")
         files = {path.relative_to(folder).as_posix() for path in paths}
         self.assertEqual(files - set(LINK.findall(index)), set(), f"Doplňte odkazy v {folder.name}/README.md")
+
+    def test_adr_index(self):
+        folder = ROOT / "adrs"
+        self.check_index(folder, (p for p in folder.glob("*.md") if p.name != "README.md"))
+
+    def test_example_versions(self):
+        headers = {f"verze {version}" for version in SUPPORTED_VERSIONS}
+        for path in (ROOT / "examples").rglob("*.md"):
+            text = path.read_text(encoding="utf-8")
+            lines = (line.split("#", 1)[0].strip() for _, lang, body in blocks(text)
+                     if lang == "dane" for line in body.splitlines())
+            first = next(filter(bool, lines), None)
+            if first:
+                self.assertIn(first, headers, str(path))
 
     def test_tools_index(self):
         folder = ROOT / "tools"

@@ -25,6 +25,7 @@ Tento návod lze přímo spustit. Zaměstnanec má roční hrubou mzdu 600 000 K
 Sledujeme jen daň a její vypořádání. Do druhé varianty doplníme údaj z potvrzení zaměstnavatele.
 
 ```dane
+verze 1
 rok 2026
 varianta "Jen mzda"
     zamestnani = 600 000 Kč

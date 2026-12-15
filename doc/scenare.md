@@ -6,7 +6,7 @@ Do jednoho souboru můžete napsat otázku, předpoklady i vstupy výpočtu. Př
 bloky `dane`. Ostatní text zůstane pro vás a vašeho agenta. Výstupem překladu je běžný
 [vstupní JSON](vstup.md), který dál zpracuje stejný model v Leanu.
 
-[Šablony](podklady.md) · [Práce s agentem](#práce-s-agentem) ·
+[Šablony](podklady.md) · [Verze zápisu](#verze-zápisu) · [Práce s agentem](#práce-s-agentem) ·
 [Příkazy](#příkazy) · [Výstup v terminálu](#výstup-v-terminálu) · [Řešení problémů](faq.md#řešení-problémů)
 
 ## Práce s agentem
@@ -41,6 +41,7 @@ Pro vlastní scénář si **mimo repozitář** uložte třeba soubor `2026.md`. 
 Chci porovnat roční odvody při stejných tržbách a nákladech.
 
 ```dane
+verze 1
 rok 2026
 varianta "Paušální výdaje"
     osvc.zivnost = 1 500 000 Kč
@@ -61,6 +62,38 @@ varianta "Skutečné výdaje" z "Paušální výdaje"
 Příkaz `./cz-tax diff ~/moje-dane/2026.md` ukáže rozdíl odvodů. Čistý tok v tomto kratším příkladu
 chybí, protože jsme nezadali `tok.prijato` a `tok.zaplaceno`. Daňové výdaje se mohou od skutečných
 plateb lišit. [Jak zadat peněžní tok](vstup/platby.md#přiznání-platby-a-peněžní-tok)
+
+## Verze zápisu
+
+Jako první příkaz v každém souboru uveďte **`verze 1`**. Platí pro všechny jeho bloky `dane`.
+Před příkazem může být próza, prázdné řádky i komentáře. V dalším bloku už verzi neopakujte.
+Číslo je kladné celé bez teček a úvodních nul. Nyní je podporována verze 1.
+**Starší soubor bez hlavičky má vždy verzi 1.** Můžete ho dál používat beze změny.
+
+| Soubor | Co následuje po `verze 1` |
+| --- | --- |
+| [Roční scénář](../examples/scenare/osvc.md) včetně [DPH](../examples/scenare/dph.md) | `rok 2026` a zadání variant |
+| [Řada let](../examples/denik/vyhled.md) | `roky` a jednotlivé roky |
+| [Sdílený podklad](../examples/scenare/spolecne/rodina.md) | Přiřazení polí nebo další `pouzij` |
+
+Všechny propojené Markdownové soubory musí mít **stejnou verzi**. Kontrola zahrnuje i vnořené
+`pouzij` a roční dokumenty převzaté přes `prevezmi`. Probíhá před výběrem variant.
+Verzi zjistíte také u rozpracovaného scénáře nebo evidence DPH.
+
+<!-- overit -->
+```bash
+./cz-tax pending examples/denik/vyhled.md --json
+```
+
+Ve výstupu najdete `verzeScenare`. Stejné pole vracejí `check --json` a `show --json` u DPFO.
+Příkaz `compile` dál předává modelu samotná daňová data. `rok` vybírá zdaňovací období.
+Verzi programu zjistíte přes `./cz-tax --version`. [Snímek](podklady.md#snímek-výpočtu)
+uchovává výsledek a má vlastní schéma JSON.
+
+Při rozdílu verzí se načítání zastaví. Chyba označí podklad i místo, odkud se načítá.
+Před migrací ověřte, které další roky podklad používají a co by změna znamenala pro jejich vstupy.
+Pouhá změna čísla v hlavičce může změnit význam údajů. Automatický převod při načítání neprobíhá.
+[Důvody rozhodnutí](../adrs/2026-12-15-verze-scenaru.md)
 
 ## Jak se zapisují vstupy
 
@@ -87,6 +120,7 @@ plateb lišit. [Jak zadat peněžní tok](vstup/platby.md#přiznání-platby-a-p
 ## Odhady a chybějící údaje
 
 ```dane
+verze 1
 rok 2026
 varianta "Čekám na banku"
     zamestnani = 600 000 Kč zdroj "Potvrzení zaměstnavatele" potvrzeno 2027-01-08
@@ -141,7 +175,7 @@ proto se v ní žádný rok nepřeskakuje.
 
 [Domácnost](../examples/scenare/domacnost.md) vkládá [děti](../examples/scenare/spolecne/rodina.md)
 a [hypotéku](../examples/scenare/spolecne/hypoteka.md) příkazem `pouzij "spolecne/hypoteka.md"`.
-Podklad je další Markdown s bloky `dane`. Patří do něj přiřazení polí, případně vnořené `pouzij`.
+Podklad je další Markdown s bloky `dane`. Po [verzi zápisu](#verze-zápisu) následují přiřazení polí, případně vnořené `pouzij`.
 Rok, název varianty a volby výpočtu patří do hlavního souboru.
 
 **Před první variantou** platí zadaná pole pro všechny samostatné varianty. **Uvnitř varianty** platí jen
@@ -169,11 +203,12 @@ pole. [Pravidla sloučení](vstup.md#varianta-ze-základu) i výpočet rozdílů
 Pokud chcete použít **stejné příjmy podle pravidel dvou období**, vytvořte dva samostatné dokumenty
 s různým `rok`. Shodné vstupy můžete vložit z jednoho společného podkladu. Mezi dokumenty se nic nepřenáší.
 
-Pro **pokračování podnikání** začněte dokument slovem `roky`. Následují alespoň dva po sobě jdoucí roky,
+Pro **pokračování podnikání** uveďte po verzi zápisu příkaz `roky`. Následují alespoň dva po sobě jdoucí roky,
 pro každý jedna varianta jednoho poplatníka. [Úplný příklad s přenosem ztráty](../examples/scenare/roky.md)
 
 <!-- overit -->
 ```dane
+verze 1
 roky
 rok 2025
     zamestnani = 600 000
@@ -202,6 +237,7 @@ Máte-li pro jednotlivé roky už hotové scénáře, vyberte z každého jednu 
 V následujícím výhledu je rok 2025 uzavřen ve snímku. Rok 2026 se řídí aktuálním plánem.
 
 ```dane
+verze 1
 roky
 rok 2025
     prevezmi "2025/uzavreno.json" variantu "Finální"
@@ -308,6 +344,7 @@ Návratový kód `0` znamená úspěch, `1` chybu při zpracování scénáře a
 U [`epo check`](epo.md#kontrola-xml) znamená `1` také výsledek s rozdílem nebo neúplným ověřením.
 Diagnostika jde na chybový výstup. S volbou `--json` najdete zprávu v `chyby[].zprava`.
 Chyba při zakládání má druh `init` a chyba v argumentech příkazu druh `prikaz`.
+Nepodporovaná nebo nesouhlasící verze má druh `verze`, chybný zápis hlavičky má druh `zapis`.
 
 S výjimkou `report` podporují příkazy nad dokumentem `--json`. V tomto režimu má chyba scénáře pole `chyby`
 se záznamy `druh`, `soubor`, `radek`, `sloupec`, `zprava` a podle dostupnosti `pole`.

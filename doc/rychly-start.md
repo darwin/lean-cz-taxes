@@ -26,6 +26,8 @@ a sestavení zkušebního dokladu s citacemi. Nic neinstaluje. Samotné `./cz-ta
 ukáže verzi projektu, revizi zdrojů a začátek otisku programu `dpfo`. Funguje i před sestavením.
 
 U ukázky OSVČ má `check` potvrdit rok 2026 a tři varianty.
+První příkaz `verze 1` v souboru určuje [zápis scénáře](scenare.md#verze-zápisu).
+Při změně roku nebo přidání varianty jej ponechte beze změny.
 [Zobrazení v terminálu](scenare.md#výstup-v-terminálu) můžete upravit volbami `--no-color` nebo `--plain`.
 Při dalších úpravách scénáře stačí spouštět `cz-tax`. Po změně zdrojů Leanu zopakujte `lake build`.
 Vývojáři navíc potřebují Bash a [just](https://just.systems/man/en/packages.html) pro úplnou

@@ -13,6 +13,7 @@ Tento soubor je zároveň spustitelný [scénář](scenare.md). Sledujeme pouze 
 pojistné OSVČ. Nezadáváme měsíce pro zdravotní pojistné ani údaje pro peněžní tok.
 
 ```dane
+verze 1
 rok 2025
 varianta "Celoroční vedlejší živnost"
     osvc.zivnost = 279 339 Kč

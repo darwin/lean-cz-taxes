@@ -12,7 +12,7 @@ Běžné příkazy [`cz-tax`](../cz-tax) vystačí s Pythonem 3.9 a jeho standar
 | --- | --- |
 | Příkaz, volby, nápověda | [scenario_cli.py](scenario_cli.py) řídí jednotlivé příkazy. [cli_help.py](cli_help.py) upravuje nápovědu a [completion.py](completion.py) z definic voleb vytváří doplňování pro shell. [doctor.py](doctor.py) ověřuje místní instalaci. |
 | Nový scénář | [scenario_init.py](scenario_init.py) vybere [šablonu](../examples/sablony/) a nastaví rok. Se snímky sdílí [private_files.py](private_files.py) pro vytvoření souboru bez přepsání původního. |
-| Zápis a diagnostika | [scenario_reader.py](scenario_reader.py) načte bloky `dane` a vložené podklady. [scenarios.py](scenarios.py) přeloží scénář do [JSON](../doc/vstup.md) a zachová původ údajů. |
+| Zápis a diagnostika | [scenario_reader.py](scenario_reader.py) načte bloky `dane` a při každém vložení ověří [shodu verzí](../doc/scenare.md#verze-zápisu). [scenarios.py](scenarios.py) přeloží scénář do [JSON](../doc/vstup.md) a zachová původ údajů. |
 | Volání výpočtu | [model_cli.py](model_cli.py) předá JSON programu `dpfo`. Odvození variant a vlastní výpočet patří do [CzTax](../CzTax/README.md) a [CzLaw](../CzLaw/README.md). [years.py](years.py) spojuje roční výpočty a přenáší zůstatky. |
 | Odpověď na otázku uživatele | [review.py](review.py) hodnotí úplnost pro zvolený účel. [receipt.py](receipt.py) připojí k výsledku citace a výklady. [snapshots.py](snapshots.py) uchová a porovná snímky. |
 | Terminál | [presentation.py](presentation.py) sjednocuje názvy a formáty pro více výstupů. [scenario_views.py](scenario_views.py) skládá přehledy pomocí [terminal.py](terminal.py). Průběh na chybovém výstupu řídí [progress.py](progress.py). |

@@ -9,6 +9,9 @@ hranice modelu drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
 
 ## Pravidla
 
+- **[Rozhodnutí o architektuře](adrs/README.md)** eviduj v `adrs/` s datem a odkazem z indexu.
+  U změn zápisu dodržuj [pravidla verzování scénářů](adrs/2026-12-15-verze-scenaru.md).
+
 - **Struktura `CzLaw/<předpis>/<téma>/`.** Kořen `CzLaw` je české právo, pod ním předpis podle zažité
   zkratky nebo krátkého názvu (`Zdp` = 586/1992 Sb., `Dph` = 235/2004 Sb., `DanovyRad` = 280/2009 Sb., `ZdravotniPojistne` =
   592/1992 Sb., `SocialniPojistne` = 589/1992 Sb.) a pod ním téma (`Zdp/Dpfo`, `Zdp/Dppo`, `Zdp/Mzdy`,
@@ -88,7 +91,7 @@ Scope je oblast repa, ne typ změny.
   | `cli` | uživatelské rozhraní příkazu `dpfo`, vstup, diagnostika a výstup |
   | `tools` | skripty v `tools/` |
   | `sources` | texty předpisů v `sources/esbirka/` |
-  | `docs` | `README.md`, `doc/`, `AGENTS.md` |
+  | `docs` | `README.md`, `doc/`, `adrs/`, `AGENTS.md` |
   | `build` | `lakefile.toml`, `lean-toolchain`, `lake-manifest.json`, `justfile`, CI |
 
   Nový předpis nebo téma dostane jednoslovný scope odvozený od svého adresáře.

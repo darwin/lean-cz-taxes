@@ -8,6 +8,10 @@ Pro toho, kdo chce model číst, rozšiřovat nebo znovu sestavit jeho zdrojové
 [Nové pravidlo](#jak-přidat-pravidlo) · [Další období](#jak-přidat-zdaňovací-období) ·
 [Nový předpis](#jak-přidat-další-předpis) · [e-Sbírka](#zdroj-dat)
 
+Důvody dlouhodobých rozhodnutí najdete v [indexu ADR](../adrs/README.md).
+Při změně překladače ověřte [pravidla verzování](../adrs/2026-12-15-verze-scenaru.md)
+a aktualizujte [specifikaci zápisu](scenare.md#verze-zápisu).
+
 ## Od scénáře k dokladu
 
 ```mermaid
