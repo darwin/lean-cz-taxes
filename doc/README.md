@@ -45,5 +45,6 @@
 - [Vývoj a zdroje předpisů](vyvoj.md) · [CzLaw](../CzLaw/README.md) · [CzFixes](../CzFixes/README.md) · [CzTax](../CzTax/README.md)
 - [Mapa nástrojů](../tools/README.md) · [Zdrojová znění předpisů](../sources/README.md)
 - [Dopad návrhu zákona](aviza.md) · [Lexifina](lexifina.md) · [Příbuzné projekty](pribuzne-projekty.md)
-- [Rozhodnutí o architektuře](../adrs/README.md) vysvětlují mimo jiné [verzování scénářů](scenare.md#verze-zápisu).
+- [Rozhodnutí o architektuře](../adrs/README.md) vysvětlují například [oddělení korekcí](../adrs/0011-2026-12-12-korekce-formularu.md),
+  [uchování výsledku](../adrs/0014-2026-12-12-snimky-vypoctu.md) a [verzování scénářů](../adrs/0017-2026-12-15-verze-scenaru.md).
 - [Rozvoj modelu](rozvoj.md) · [Backlog](../BACKLOG.md) · [Pravidla pro přispěvatele](../AGENTS.md)

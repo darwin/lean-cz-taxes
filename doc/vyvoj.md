@@ -8,8 +8,9 @@ Pro toho, kdo chce model číst, rozšiřovat nebo znovu sestavit jeho zdrojové
 [Nové pravidlo](#jak-přidat-pravidlo) · [Další období](#jak-přidat-zdaňovací-období) ·
 [Nový předpis](#jak-přidat-další-předpis) · [e-Sbírka](#zdroj-dat)
 
-Důvody dlouhodobých rozhodnutí najdete v [indexu ADR](../adrs/README.md).
-Při změně překladače ověřte [pravidla verzování](../adrs/2026-12-15-verze-scenaru.md)
+[Rozhodnutí o architektuře](../adrs/README.md) vysvětlují, proč [výpočet a důkazy sdílejí stejné funkce](../adrs/0001-2026-12-09-model-v-leanu.md),
+jak [ověřujeme citace](../adrs/0006-2026-12-09-citace-pravidel.md) a proč [skládáme řadu let z ročních výpočtů](../adrs/0010-2026-12-11-rada-let.md).
+Při změně překladače ověřte [pravidla verzování](../adrs/0017-2026-12-15-verze-scenaru.md)
 a aktualizujte [specifikaci zápisu](scenare.md#verze-zápisu).
 
 ## Od scénáře k dokladu

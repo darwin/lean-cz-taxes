@@ -9,8 +9,8 @@ hranice modelu drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
 
 ## Pravidla
 
-- **[Rozhodnutí o architektuře](adrs/README.md)** eviduj v `adrs/` s datem a odkazem z indexu.
-  U změn zápisu dodržuj [pravidla verzování scénářů](adrs/2026-12-15-verze-scenaru.md).
+- **[Rozhodnutí o architektuře](adrs/README.md)** eviduj v `adrs/` se stálým číslem, datem a odkazem z indexu.
+  U změn zápisu dodržuj [pravidla verzování scénářů](adrs/0017-2026-12-15-verze-scenaru.md).
 
 - **Struktura `CzLaw/<předpis>/<téma>/`.** Kořen `CzLaw` je české právo, pod ním předpis podle zažité
   zkratky nebo krátkého názvu (`Zdp` = 586/1992 Sb., `Dph` = 235/2004 Sb., `DanovyRad` = 280/2009 Sb., `ZdravotniPojistne` =

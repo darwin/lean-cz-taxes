@@ -2,6 +2,42 @@
 
 [Dokumentace](../doc/README.md) · [Vývoj](../doc/vyvoj.md) · [Pravidla projektu](../AGENTS.md)
 
+## Index
+
+| ADR | Datum | Rozhodnutí |
+| --- | --- | --- |
+| 0001 | 2026-12-09 | [Stejné funkce pro výpočet a důkazy v Leanu](0001-2026-12-09-model-v-leanu.md) |
+| 0002 | 2026-12-09 | [Soukromé podklady mimo veřejný projekt](0002-2026-12-09-soukrome-podklady.md) |
+| 0003 | 2026-12-09 | [Společné období pravidel a výslovné předpoklady](0003-2026-12-09-obdobi-pravidel.md) |
+| 0004 | 2026-12-09 | [Přesné částky až do kroku zaokrouhlení](0004-2026-12-09-presnost-castek.md) |
+| 0005 | 2026-12-09 | [Reprodukovatelný výběr znění z e-Sbírky](0005-2026-12-09-zneni-predpisu.md) |
+| 0006 | 2026-12-09 | [Strojově ověřitelné citace podle role v modelu](0006-2026-12-09-citace-pravidel.md) |
+| 0007 | 2026-12-09 | [Vnější případy se zachováním odchylek](0007-2026-12-09-vnejsi-pripady.md) |
+| 0008 | 2026-12-11 | [Jeden roční výpočet pro tabulku, doklad a zprávu](0008-2026-12-11-rocni-doklad.md) |
+| 0009 | 2026-12-11 | [Spustitelné ukázky v dokumentaci](0009-2026-12-11-spustitelne-ukazky.md) |
+| 0010 | 2026-12-11 | [Řada let jako posloupnost ročních výpočtů](0010-2026-12-11-rada-let.md) |
+| 0011 | 2026-12-12 | [Korekce podle formulářů v samostatné knihovně](0011-2026-12-12-korekce-formularu.md) |
+| 0012 | 2026-12-12 | [Čitelný scénář v Markdownu nad vstupním JSON](0012-2026-12-12-scenare-v-markdownu.md) |
+| 0013 | 2026-12-12 | [Úplnost a srovnatelnost podle účelu výpočtu](0013-2026-12-12-uplnost-vstupu.md) |
+| 0014 | 2026-12-12 | [Snímek uchovává zadání i tehdejší výsledek](0014-2026-12-12-snimky-vypoctu.md) |
+| 0015 | 2026-12-13 | [Jedna mapa řádků pro práci s EPO](0015-2026-12-13-pracovni-xml.md) |
+| 0016 | 2026-12-15 | [Oddělené výpočty mezd, daně firmy a DPH](0016-2026-12-15-propojeni-vypoctu.md) |
+| 0017 | 2026-12-15 | [Jedna verze zápisu pro propojené scénáře](0017-2026-12-15-verze-scenaru.md) |
+
+## Jak vznikla první sada
+
+ADR 0001 až 0016 jsme sepsali zpětně 15. 12. 2026 podle projektových rozhovorů,
+historie Gitu a dnešní struktury kódu. Každé rozhodnutí jsme zařadili podle prvního
+commitu uvedeného v oddílu Historie. První dvě pocházejí ze stejné revize.
+Text zachycuje dnešní podobu rozhodnutí a v historii uvádíme i pozdější změny.
+
+Rozhovory z 12. 12. objasnily například volbu výchozího režimu korekcí a požadavek,
+aby se ke scénáři mohl vrátit jiný agent. Z rozhovoru z 13. 12. vychází práce s EPO
+v obou směrech. U starších rozhodnutí jsme důvody rekonstruovali také z popisů chyb
+v Gitu. Uvedené alternativy proto zahrnují i zpětné srovnání možností.
+
+ADR 0017 o verzování scénářů vzniklo při zavedení této sbírky.
+
 ## Kdy napsat ADR
 
 Zapište rozhodnutí, ke kterému se bude další autor potřebovat vrátit. Patří sem například změna
@@ -14,11 +50,13 @@ Plánovaná práce patří do [backlogu](../BACKLOG.md).
 
 ## Formát
 
-Použijte datum rozhodnutí a krátký název bez diakritiky ve tvaru `YYYY-MM-DD-<slug>.md`.
-Přidejte odkaz do indexu a ze záznamu odkažte na příslušnou specifikaci.
+Dalšímu rozhodnutí přidělte číslo o jedna vyšší než nejvyšší dosud použité číslo.
+Soubor pojmenujte `NNNN-YYYY-MM-DD-<slug>.md` podle čísla, data rozhodnutí a krátkého
+názvu bez diakritiky. Přidejte řádek na konec indexu. Ze záznamu odkažte na příslušnou
+specifikaci nebo část kódu.
 
 ```markdown
-# Titulek rozhodnutí
+# ADR NNNN – Titulek rozhodnutí
 
 Datum: YYYY-MM-DD · Status: accepted
 
@@ -37,13 +75,12 @@ Jaké jiné možnosti jsme zvažovali a proč jsme je nepřijali?
 ## Dopady
 
 Jaká omezení a povinnosti z rozhodnutí plynou?
+
+## Historie
+
+Které dřívější změny rozhodnutí dokládají? U nového rozhodnutí lze oddíl vynechat.
 ```
 
 ADR zachycuje platné rozhodnutí. Když se změní, upravte záznam a zachovejte zdůvodnění
-zamítnutých alternativ. Překonané rozhodnutí odstraňte i z indexu. Historii uchovává Git.
-
-## Index
-
-| Datum | Rozhodnutí |
-| --- | --- |
-| 2026-12-15 | [Jedna verze zápisu pro propojené scénáře](2026-12-15-verze-scenaru.md) |
+zamítnutých alternativ. Překonané rozhodnutí odstraňte i z indexu. Jeho číslo zůstává
+obsazené a ostatní záznamy si ponechají svá čísla. Historii uchovává Git.

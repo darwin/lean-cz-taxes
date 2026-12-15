@@ -156,7 +156,23 @@ class DocumentationTests(TerminalCase):
 
     def test_adr_index(self):
         folder = ROOT / "adrs"
-        self.check_index(folder, (p for p in folder.glob("*.md") if p.name != "README.md"))
+        index = (folder / "README.md").read_text(encoding="utf-8")
+        # Cisla vyrazenych rozhodnuti mohou v rade chybet.
+        expected = []
+        previous = 0
+        for path in sorted(folder.glob("*.md")):
+            if path.name == "README.md":
+                continue
+            match = re.fullmatch(r"([0-9]{4})-([0-9]{4}-[0-9]{2}-[0-9]{2})-[a-z0-9]+(?:-[a-z0-9]+)*\.md", path.name)
+            self.assertIsNotNone(match, path.name)
+            number, date = match.groups()
+            self.assertGreater(int(number), previous, path.name)
+            previous = int(number)
+            text = path.read_text(encoding="utf-8")
+            heading = re.match(rf"# ADR {number} – (.+)\n\nDatum: {date} · Status: ", text)
+            self.assertIsNotNone(heading, path.name)
+            expected.append(f"| {number} | {date} | [{heading[1]}]({path.name}) |")
+        self.assertEqual([line for line in index.splitlines() if re.match(r"\| [0-9]", line)], expected)
 
     def test_example_versions(self):
         headers = {f"verze {version}" for version in SUPPORTED_VERSIONS}

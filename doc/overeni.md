@@ -125,8 +125,9 @@ Jak se znění vybírají pro jednotlivá období, popisuje [Zdroj dat](vyvoj.md
 Stejná kontrola je součástí `just check` i CI. Ověřuje místní řádkové odkazy Markdownu,
 kotvy nadpisů, pojmenované kotvy a rozsahy řádků. Odkazy na web při ní zůstávají bez kontroly.
 U [mapy nástrojů](../tools/README.md) také vyžaduje odkaz na každý modul, skript a styl v `tools/`.
-[Mapa rozhraní](../CzTax/README.md) musí odkazovat na každý modul v `CzTax/` a [index ADR](../adrs/README.md)
-na každé rozhodnutí. U scénářů a podkladů v `examples/` kontrolujeme výslovnou [verzi zápisu](scenare.md#verze-zápisu).
+[Mapa rozhraní](../CzTax/README.md) musí odkazovat na každý modul v `CzTax/`. U [rozhodnutí o architektuře](../adrs/README.md)
+ověřujeme jedinečnost čísel a shodu indexu s názvy souborů, daty a titulky v pořadí podle čísla.
+U scénářů a podkladů v `examples/` kontrolujeme výslovnou [verzi zápisu](scenare.md#verze-zápisu).
 
 Chcete-li ověřit spustitelný příklad, na řádek těsně nad blok kódu vložte `<!-- overit -->`.
 Kontrola přijímá `dane`, celý dokument `markdown`, roční `json`, `lean` a vybrané příkazy `bash`.

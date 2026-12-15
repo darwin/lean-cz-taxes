@@ -93,7 +93,7 @@ uchovává výsledek a má vlastní schéma JSON.
 Při rozdílu verzí se načítání zastaví. Chyba označí podklad i místo, odkud se načítá.
 Před migrací ověřte, které další roky podklad používají a co by změna znamenala pro jejich vstupy.
 Pouhá změna čísla v hlavičce může změnit význam údajů. Automatický převod při načítání neprobíhá.
-[Důvody rozhodnutí](../adrs/2026-12-15-verze-scenaru.md)
+[ADR 0017 o společné verzi zápisu](../adrs/0017-2026-12-15-verze-scenaru.md)
 
 ## Jak se zapisují vstupy
 
