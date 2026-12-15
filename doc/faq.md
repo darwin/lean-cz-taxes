@@ -7,6 +7,8 @@
 | Pojem | Význam při zadávání scénáře |
 | --- | --- |
 | DPFO | Daň z příjmů fyzických osob. Roční doklad uvádí zvlášť daň i pojistné. |
+| DPPO | [Daň z příjmů právnických osob](dppo.md). Pro samostatný výpočet firmy použijte `dpfo dppo`. |
+| DPH | Daň z přidané hodnoty. [Evidence tuzemských dokladů](dph.md) má vlastní příkaz `cz-tax dph`. |
 | OSVČ | Osoba samostatně výdělečně činná. Pro pojistné záleží také na druhu činnosti a počtu měsíců. |
 | Výdajový paušál | Výdaje určené procentem z příjmu. Pro podnikání zvolte `osvc.vydaje = "pausal"`. |
 | Paušální režim | Volba pásma a měsíčních záloh. Zadejte `pausalniRezim.pasmo` a ověřte [předpoklady](hranice-modelu.md#paušální-režim). |
@@ -14,15 +16,16 @@
 | Základ daně | Částka, ze které se po příslušných úpravách počítá daň. `zaklad` u varianty má jiný význam, odkazuje na jejího rodiče. |
 | Vyměřovací základ | Částka pro výpočet pojistného. Mohou ji změnit například minima. [Ukázka na 40 haléřích](halere.md) |
 | Odpočet, sleva a bonus | Odpočet snižuje základ daně. Sleva snižuje daň. Nárok na bonus může ovlivnit výsledek i po vyčerpání daně. |
-| EPO | Elektronická podání pro finanční správu. [Příkazy EPO](epo.md) porovnají pracovní XML se scénářem, připraví návod i nové XML. Nic neodesílají. |
+| EPO | Elektronická podání pro finanční správu. [Příkazy EPO](epo.md) porovnají pracovní XML přiznání fyzické osoby se scénářem, připraví návod i nové XML. Nic neodesílají. |
 | OBZP | Osoba bez zdanitelných příjmů pro účely zdravotního pojištění. [Předpoklady výpočtu](hranice-modelu.md#zdravotní-pojistné-obzp) |
 
 ## Na co se uživatelé často ptají
 
 ### Stačí mi roční hrubá mzda?
 
-Pro příklad roční DPFO ano. Pokud chcete započítat i pojistné zaměstnance, použijte
-`mzdyPoMesicich` a ověřte doplatek do minima. Stejnou mzdu zadejte jen jednou.
+Pro roční daň z běžné mzdy ano. Pro pojistné u jednoho zaměstnavatele zadejte `mzdyPoMesicich`
+a ověřte doplatek do minima. Samostatnou DPP lze zadat přes `dpp`. Pro DPČ, souběh plátců
+nebo část měsíce použijte `prace`. Stejnou mzdu zadejte jen jednou.
 [Zaměstnání a dohody](vstup/prijmy.md#zaměstnání-a-dohody)
 
 ### Proč vidím u doplatku pomlčku?

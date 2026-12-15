@@ -18,7 +18,8 @@ Povinná pole jsou `druh` s hodnotou `sro`, `rezident` s hodnotou `true`, data `
 a účetní `vysledek` před daní se znaménkem v celých Kč. Podporujeme začátek v letech 2025–2027,
 kalendářní a hospodářský rok a kratší přechod při změně roku, vždy celé měsíce.
 Výstupem je JSON. Odděluje výsledek `poUpravach`, `odecetZtrat`, `zaklad`, částku `zaokrouhleno`
-na tisíce Kč dolů a daň obecnou a ze samostatného základu. Zlomek má pole `citatel` a `jmenovatel`.
+na tisíce Kč dolů a daň z obecného (`danObecna`) i samostatného základu (`danSamostatna`).
+Pole `dan` je jejich součet. Zlomek má pole `citatel` a `jmenovatel`.
 
 ## Úpravy účtovaného výsledku
 
@@ -77,10 +78,14 @@ odpočet `zpet` za dvě předchozí období do souhrnných 30 milionů Kč. Kaž
 - `predchoziDan` je poslední známá povinnost před změnou, výchozí nula. U zkráceného období
   lze upřesnit `mesicuPrijmu` pro roční přepočet. Samostatný základ do záloh nevstupuje.
   `zalohy` obsahují `splatnost`, `zaplaceno` a `castka`. `zapoctenaSrazka` je doložená částka
-  k zápočtu. Kladné `saldo` znamená doplatek, záporné přeplatek.
+  k zápočtu. Ve výstupu `vyuctovani` znamená kladné `saldo` doplatek, záporné přeplatek.
+  Částku k úhradě najdete v `doplatek`, splatnost v `lhuta.den` a kalendář záloh v `zalohy`.
 - Bez další volby `dppo` ponechá vše ve firmě, [srovnání mzdy a podílu](plany.md#výplata-ze-sro)
   vyplatí celý dostupný zisk. Obě rozhraní i `tools/legal_form.py` přijmou stejná pole
   `polozky`, `majetek`, `ztraty`, doložený strop `kRozdeleni` a volbu `vyplatitNejvyse`.
+  Výstup `dppo` ukazuje v `kRozdeleni` dostupnou část zisku po dani omezenou zadaným stropem.
+  Hrubá výplata `vyplaceno` nepřesáhne ani tuto částku, ani `vyplatitNejvyse`.
+  Od `vyplaceno` odečtěte `srazka` pro čistou částku společníka. Ve firmě zbude `ponechano`.
   Při zisku milion Kč bez úprav zbude po dani 790 000 Kč. Se stropem 600 000 Kč a výplatou
   500 000 Kč zůstane firmě 290 000 Kč a společník dostane po srážce 425 000 Kč.
   Přičtení reprezentace 100 000 Kč zvýší daň o 21 000 Kč a o tutéž částku sníží zisk po dani.

@@ -20,7 +20,7 @@ navíc dvě odměny po 6 000 Kč na DPP bez prohlášení. Zdravotní minimum u�
 
 Roční srovnání vychází obráceně. V prvním případě pokryje daň sleva na poplatníka.
 Ve druhém zůstávají srážky 1 800 Kč mimo přiznání, a tak zaměstnanci se dvěma plátci
-zbude za rok o 408 Kč méně. Volba [zahrnout srážku](vstup/prijmy.md#dohody-o-provedení-práce)
+zbude za rok o 408 Kč méně. Volba [zahrnout srážku](vstup/prijmy.md#zahrnutí-srážky-do-přiznání)
 mění daň, pojistné je v obou volbách stejné.
 
 [Rozpis zaměstnání](vstup/prijmy.md#více-vztahů-a-dpč) zachytí i DPČ, složky mzdy,

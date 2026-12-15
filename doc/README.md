@@ -16,6 +16,7 @@
 - [Tři příběhy](pribehy.md) ukazují, jak s agentem porovnat režimy OSVČ, prodej cenných papírů a přenos ztráty.
 - [Deset scénářů při dvou návštěvách](../examples/zkousky/README.md) vede od dotazů na chybějící údaje po výpočet nové varianty nebo dalšího roku.
 - [Scénáře v Markdownu](scenare.md) vysvětlují zápis, vkládání podkladů, dědění variant a propojení roků.
+- [Zaměstnání a dohody](vstup/prijmy.md#zaměstnání-a-dohody) vysvětlují, jak zadat mzdu, DPP a DPČ u jednoho i více plátců.
 - [Reference vstupního JSON](vstup.md) popisuje jednotlivá pole a výchozí hodnoty.
 - [Rozbor variant a termíny](nastroje.md) pokrývají citlivost, hranice, hledání cíle, zprávu a platební kalendář.
 - [Samostatné vstupy](plany.md) použijte pro domácnost, [daň firmy](dppo.md), výplatu zisku, výběr akcií a [tuzemskou DPH](dph.md).
@@ -26,7 +27,7 @@
 - [Jeden živnostník ve třech letech](../examples/denik/README.md) od lednového plánu přes zakázku a narození dítěte po uzavření roku
 - [Odhady a chybějící údaje](scenare.md#odhady-a-chybějící-údaje) a [převzetí varianty do výhledu](scenare.md#převzetí-roční-varianty)
 - [Šablony a soukromé podklady](podklady.md) pro plán, skutečnost a další roky
-- [Přiznání v EPO](epo.md) s návodem k vyplnění, přípravou XML a kontrolou proti scénáři
+- [Přiznání fyzických osob v EPO za roky 2025 a 2026](epo.md) s návodem k vyplnění, přípravou XML a kontrolou proti scénáři
 - [Snímek výpočtu](podklady.md#snímek-výpočtu) pro porovnání výsledků po změně podkladu nebo modelu
 - [Slovníček a časté otázky](faq.md) včetně [řešení problémů](faq.md#řešení-problémů)
 - [Jak číst výsledky](vystup.md) od roční tabulky po doklad v JSON

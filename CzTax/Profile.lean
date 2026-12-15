@@ -108,7 +108,7 @@ structure Premiums where
   pensionSchedule : Option PensionSchedule := none
   choices : CzLaw.SocialniPojistne.Osvc.Choices := {}
 
--- MODEL: [employee-insurance.concurrent] bez udaje ve vstupu odvodime z `mzdyPoMesicich` uhrn vymerovacich zakladu
+-- MODEL: [employee-insurance.concurrent] bez udaje ve vstupu odvodime z rozpisu mezd a dohod uhrn vymerovacich zakladu
 -- ze zamestnani pro spolecne maximum (§ 15a odst. 6 zakona c. 589/1992 Sb.) a pro rozpis zdravotnich zaloh mesice,
 -- ve kterych zaklad vcetne doplatku dosahuje minimalni mzdy (§ 3 odst. 6 a § 3a odst. 3 pism. b) zakona c. 592/1992 Sb.).
 def parsePremiums (p : Params) (j : InputObj) (wageBase : Nat := 0) (jobMonths : List (Fin 12) := []) : Except String Premiums := do

@@ -12,8 +12,9 @@ Ve výpisu `--plain` a v tabulce `dpfo` má vlastní sloupec. Částky jsou v K�
 | Kolik činí daň včetně srážek mimo přiznání? | `kontrola.polozky[].hodnota` s `--ucel dan-celkem` | Přičte daň z dohod a mezd, která zůstala mimo přiznání. [Příklad s DPP](../examples/zkousky/10/plan.md) |
 | Kolik zbývá doplatit? | `platby.doplatekDane` | Kladná částka je doplatek, záporná přeplatek. Pojistná mají vlastní vypořádání. |
 | Kolik zaplatím příště? | `platby.zalohyDalsiObdobi` | Budoucí zálohy jsou oddělené od zaplacených záloh. Zkontrolujte i [lhůtu](nastroje.md#platební-kalendář). |
+| Kolik mi vyplatí jednotliví zaměstnavatelé? | `prace.vyplaty[].ciste` | [Rozpis za měsíc a plátce](vstup/prijmy.md#více-vztahů-a-dpč) uvádí i daň, pojistné a náklad zaměstnavatele. |
 | Kolik mě stojí daň a pojistné dohromady? | `castky.odvody` | Součet jen těch složek, které v dané variantě model spočítal |
-| Kolik mi zbude? | `castky.tokPoOdvodech` | Přijaté peníze minus zaplacené peníze minus vypočtené roční odvody |
+| Kolik mi zbude? | `castky.tokPoOdvodech` | Přijaté peníze minus zaplacené peníze a roční odvody plus `prace.vraceno` |
 
 Před porovnáním ověřte [úplnost pro vybranou otázku](scenare.md#stačí-údaje-pro-moji-otázku).
 Například `./cz-tax check doc/vystup.md --ucel doplatek` u první varianty níže upozorní na chybějící zálohy.
@@ -73,6 +74,11 @@ Při výdajovém paušálu se v daňovém výpočtu změní výdaje, ale zaplace
 Zkontrolujte, které složky pojistného mají částku. Když porovnáváte různé varianty,
 potřebujete stejný rozsah výpočtu. Výsledek přiřazuje odvody k roku, jehož se týkají.
 [Platební kalendář](nastroje.md#platební-kalendář) odpoví, kdy budou skutečně splatné.
+
+U [dvou DPP](../examples/scenare/prace.md) porovnejte lednové výplaty s ročním tokem.
+V `castky.odvody` je i daň ponechaná mimo přiznání (`danDppMimoPriznani` a `danMzdyMimoPriznani`).
+U sociálního pojištění zaměstnance rozlišujte vypočtený přeplatek `prace.preplatek` a přijatou
+vratku `prace.vraceno`. Jen přijatá částka zvýší tok. [Co zadat do příjmů](vstup/platby.md#přijaté-a-zaplacené-peníze)
 
 ## Nula, chybějící údaj a pomlčka
 
@@ -134,15 +140,16 @@ s pravidly a výklady pomocí dvou společných slovníků v kořeni dokladu.
 
 | Ve variantě | Co tam najdete |
 | --- | --- |
-| `castky` | Daň po bonusu, obě pojistná OSVČ, OBZP, pojistné zaměstnance z měsíčních mezd, součet odvodů a při zadání `tok` i čistý tok |
+| `castky` | Daň po bonusu, daň mimo přiznání, obě pojistná OSVČ, OBZP, pojistné zaměstnance ze mzdy a dohod, součet odvodů a při zadání `tok` i čistý tok |
 | `platby` | Zálohy, měsíční platby a vypořádání podle vyplněných vstupů |
+| `prace` | U měsíčního rozpisu mzdy či dohod obsahuje `vyplaty` po měsících a plátcích, sociální základy a případný přeplatek. Samotné roční `zamestnani` tento objekt nevytvoří. |
 | `radky` | Podrobný výpočet. Seznam názvů řádků vypíše `lake exe dpfo radky`. |
 | `rozdilProtiZakladu` | U odvozené varianty rozdíl odvodů a čistého toku proti přímému základu |
 | `deklarace` | Jména použitých deklarací. Pod stejným jménem v `pravidla` najdete druh citace, ustanovení, znění, ELI uzlu a doslovný text. |
 | `vyklady` | Stálé identifikátory výkladů. V kořenovém `vyklady` vedou k textu komentáře a jeho umístění v kódu. |
 | `korekce` | Jen skutečně provedené úpravy. Při shodě je seznam prázdný. |
 
-Neuplatněná částka má hodnotu `null`. V `radky` jsou celé částky čísla, zlomky mají celočíselný
+Nevypočtenou částku poznáte podle `null`. [Známá nula](#nula-chybějící-údaj-a-pomlčka) zůstává číslem. V `radky` jsou celé částky čísla, zlomky mají celočíselný
 `citatel` a `jmenovatel`. U stejného uzlu použitého ve více letech odkazuje doklad na znění účinné
 pro daný rok. Přechodná ustanovení si ponechávají vlastní znění.
 

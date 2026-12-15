@@ -73,7 +73,8 @@ Dokumenty a výstupy se skutečnými údaji ukládejte **mimo tento veřejný re
 
 ### Ze scénáře do EPO a zpět
 
-[Průvodce EPO](doc/epo.md) ukáže částky přímo v [barevném náhledu přiznání](doc/obrazky/epo.png).
+[Průvodce EPO](doc/epo.md) pro fyzické osoby za roky 2025 a 2026 ukáže částky přímo
+v [barevném náhledu přiznání](doc/obrazky/epo.png).
 Kliknutím na pole dohledáte vstup nebo vysvětlení rozdílu.
 Příkaz `epo export` připraví nové pracovní XML nebo doplní kopii rozepsaného přiznání.
 Pomocí `epo check` pak porovnáte soubor uložený v EPO s vybranou variantou. Nic se neodesílá.
@@ -107,7 +108,7 @@ Pro další roky lze [zadat předpoklady](doc/vstup/roky.md#rok-bez-vyhlášený
 | Co řešíte | Co lze porovnat |
 | --- | --- |
 | [Podnikání](doc/hranice-modelu.md#poplatník-a-příjmy) | DPFO, zdravotní a důchodové pojistné OSVČ, skutečné výdaje, výdajový paušál a [paušální režim](doc/hranice-modelu.md#paušální-režim) |
-| [Mzda](doc/vstup/prijmy.md#zaměstnání-a-dohody) a [domácnost](doc/plany.md#rozdělení-v-domácnosti) | Měsíční mzdy a dohody, odpočty, slevy a zvýhodnění na děti |
+| [Mzda](doc/vstup/prijmy.md#zaměstnání-a-dohody) a [domácnost](doc/plany.md#rozdělení-v-domácnosti) | Měsíční mzdy, [souběhy DPP a DPČ](doc/vstup/prijmy.md#více-vztahů-a-dpč), odpočty, slevy a zvýhodnění na děti |
 | [Kapitál, nájem a prodeje](doc/vstup/ostatni.md#ostatní-příjmy) | Vybrané příjmy podle § 8 až § 10 včetně cenných papírů a kryptoaktiv |
 | [Plánování](doc/nastroje.md#platební-kalendář) | Hranice, doplatky, zálohy, termíny a přenos ztráty mezi roky |
 | [Samostatné výpočty](doc/plany.md#osvč-nebo-sro) | [DPPO, odpisy, ztráty](doc/dppo.md), výplata z jednočlenné s.r.o., srovnání s OSVČ a [tuzemská DPH z dokladů](doc/dph.md) |
@@ -126,7 +127,7 @@ od vstupu přes ustanovení zákona a chování formuláře až po důkaz v Lean
 - **Vnější ověření.** [Porovnání po řádcích](doc/overeni.md) zachycuje shody i vysvětlené odchylky
   od formulářů a publikovaných příkladů. Samostatně lze výpočet srovnat s OECD, Lexifinou a otevřenými kalkulačkami.
 
-[Roční výpočet v CzTax](CzTax/README.md) standardně používá [korekce podle EPO](CzFixes/README.md)
+[Roční výpočet DPFO v CzTax](CzTax/README.md) standardně používá [korekce podle EPO](CzFixes/README.md)
 doložené pro roky 2025 a 2026.
 Pro další roky a odhady označí použité korekce jako neověřené. Pro čistý model nastavte v Markdownu
 za rok před první variantu `korekce = "zadne"`. [Volba v JSON a její dopady](doc/vstup.md#korekce-podle-formulářů)
@@ -150,7 +151,8 @@ Compare Czech personal income tax and insurance contributions for 2025–2027. W
 [Markdown scenario](examples/scenare/osvc.md) yourself or with [your agent](skills/cz-taxes/SKILL.md),
 derive alternatives and carry losses across years. Run `lake build` and then `./cz-tax diff examples/scenare/osvc.md`.
 The CLI compiles the document to JSON for a Lean 4 model with machine-checked proofs, statutory quotations
-and comparisons with published examples. Annual calculations apply form corrections observed in Czech
+and comparisons with published examples. Separate commands cover [corporate income tax](doc/dppo.md)
+and [domestic VAT](doc/dph.md). Personal income tax calculations apply corrections observed in Czech
 electronic tax returns for 2025 and 2026 by default. Set `korekce = "zadne"` before the first variant
 to use the underlying model.
 

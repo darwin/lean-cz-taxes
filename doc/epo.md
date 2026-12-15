@@ -2,6 +2,10 @@
 
 [Dokumentace](README.md) · [Scénáře](scenare.md) · [Jak číst výsledky](vystup.md) · [Ověření](overeni.md#přiznání-fyzických-osob-za-rok-2026)
 
+Příkazy `cz-tax epo` podporují přiznání fyzických osob za roky **2025 a 2026** (DPFDP7 a DPFZC2).
+U [daně firmy](dppo.md) a [tuzemské DPH](dph.md) slouží vybrané výsledky z EPO
+[k ověření výpočtu](overeni.md#pokrytí-podle-roku). XML pro tato přiznání nástroje nevytvářejí.
+
 Máte v EPO rozepsané přiznání? **Uložte pracovní soubor XML** a [porovnejte ho se scénářem](#kontrola-xml).
 Pokud začínáte scénářem, otevřete si [návod k vyplnění](#návod-k-vyplnění) nebo
 [připravte pracovní XML](#pracovní-xml-ze-scénáře) a načtěte ho do EPO.
@@ -26,6 +30,11 @@ Návod pokračuje na hlavním listu až k doplatku **5 583 Kč** na ř. 91.
 ```bash
 ./cz-tax epo guide examples/denik/2026/plan.md --varianta "Skutečnost" --html --out ~/navod-epo.html
 ```
+
+U [podrobného rozpisu práce](vstup/prijmy.md#více-vztahů-a-dpč) vede odkaz u příjmů ze zaměstnání
+na `prace.vztahy`. Sražené zálohy doplňte [podle potvrzení](vstup/platby.md#zaplacené-zálohy).
+Už vrácený přeplatek na dani (`vracenyPreplatek`) snižuje tyto zálohy. Vrácené sociální pojistné
+(`prace.vraceno`) patří jen do peněžního toku.
 
 ### Formulář a přehled
 

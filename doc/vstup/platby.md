@@ -28,6 +28,10 @@ rozdílem příjmů a uznatelných výdajů. Vratky vyžadující záporný vstu
 žádném měsíci nepřekrývají, CLI rozpozná postupná zaměstnání. Při chybějících údajích tabulka pojmenuje
 potřebný údaj.
 
+V [rozpisu `prace`](prijmy.md#více-vztahů-a-dpč) určí model souběh podle jednotlivých dnů
+a prohlášení podle vztahů. U navazujících zaměstnání v jednom měsíci tedy záleží na `od` a `do`.
+Pokud uvedete i příznaky v `priznani`, musí odpovídat rozpisu.
+
 ### Zaplacené zálohy
 
 Pro řádek 91 běžného přiznání zadejte `platbyDane` s částkou `srazeneZalohy` před vrácením přeplatku,
@@ -54,11 +58,15 @@ dani má pomlčky. [Předpoklady výpočtu záloh](../hranice-modelu.md#roční-
 
 ### Přijaté a zaplacené peníze
 
-Volitelný objekt `tok` obsahuje obě částky `prijato` a `zaplaceno` za rok v Kč, před DPFO. U DPP zadejte
-hrubou odměnu. U mzdy vyjděte z peněžní částky před sraženou DPFO, u mezd zadaných v `mzdyPoMesicich` z
-hrubé mzdy. Do plateb zahrňte i peněžní dary, zaplacené úroky a letošní nákupy. Směna či dřívější pořizovací
+Volitelný objekt `tok` obsahuje obě částky `prijato` a `zaplaceno` za rok v Kč, před DPFO. U ročního
+`zamestnani` vyjděte z peněžní částky před sraženou DPFO. U `mzdyPoMesicich`, `dpp` a `prace` uveďte
+peněžní plnění před daní i pojistným. Nepeněžní benefity do `prijato` nepatří. Do plateb zahrňte i peněžní dary, zaplacené úroky a letošní nákupy. Směna či dřívější pořizovací
 cena do letošních plateb nevstupují.
 
 Tabulka odečte od tohoto toku roční daň po zohlednění nároku na bonus. Při mzdě 600 000 Kč a peněžním daru
 10 000 Kč dá `{"prijato":600000,"zaplaceno":10000}` po roční DPFO 532 340 Kč. Výsledek časově přiřazuje daň
 k roku výpočtu. Bez objektu `tok` částku nelze určit.
+
+Do `castky.tokPoOdvodech` se promítne také daň z mezd a dohod mimo přiznání a vypočtené pojistné.
+Vratku sociálního pojistného zaměstnance uveďte výhradně v `prace.vraceno`. Přičte se k toku,
+`castky.odvody` zůstanou stejné.

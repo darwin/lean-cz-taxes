@@ -100,3 +100,8 @@ pojistnému. Rozpis vyžaduje jediný druh činnosti a běžný režim.
 Objekt `obzp` obsahuje příznak `trvalyPobyt` v ČR a tři seznamy měsíců `zamestnani`, `osvc` a `stat`. Uveďte
 i prázdné seznamy. Do seznamu patří měsíc s alespoň jedním dnem zaměstnání zakládajícího účast, samostatné
 činnosti nebo platby státem.
+
+Model připojí také měsíce s pojištěným zaměstnáním z měsíčních mezd, dohod či rozpisu `prace`.
+Z `prace.zdravotni` zohlední `osvcMinimum` a dny s důvodem `stat`. Při použití `prace` započte
+také celé měsíce v `pojistne.zdravotniZalohy.stat`. Samotné zadání práce
+výpočet OBZP nezapne, k tomu slouží objekt `obzp`.

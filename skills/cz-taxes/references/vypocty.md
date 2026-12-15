@@ -3,7 +3,7 @@
 Příkazy spouštějte z kořene projektu po `lake build`. Ukázky používají syntetická data.
 Pro vlastní výpočty nahraďte cestu k příkladu cestou k soukromému dokumentu.
 Při chybě zkontrolujte návratový kód a [diagnostiku](../../../doc/faq.md#řešení-problémů).
-Starší výstup může patřit jiné verzi scénáře. U `cz-tax` zkontrolujte
+Starší výstup může patřit jiné verzi scénáře. U scénářů DPFO zkontrolujte
 [účel a rozsah](../../../doc/scenare.md#stačí-údaje-pro-moji-otázku), například `--ucel tok --strict`.
 
 ## Od scénáře k výsledku

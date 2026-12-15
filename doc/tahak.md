@@ -61,5 +61,8 @@ Pro práci s ním za `./cz-tax` uveďte příkaz, cestu a případné volby.
 | Zkontrolovat přiznání | `epo check` | Za scénář doplňte cestu k XML z EPO. |
 | Získat vstup nebo doklad | `compile` nebo `run` | `compile` vrací JSON vždy, u `run` přidejte `--json` |
 
-[Účel výpočtu](scenare.md#stačí-údaje-pro-moji-otázku) držte stejný u kontroly i výpočtu.
+Pro [evidenci DPH](scenare.md#další-výpočty) použijte `pending` a `dph`.
+Příkazy EPO pracují s přiznáním fyzické osoby za rok 2025 nebo 2026.
+
+U DPFO [účel výpočtu](scenare.md#stačí-údaje-pro-moji-otázku) držte stejný u kontroly i výpočtu.
 `--ready` přeskočí roční varianty s otazníkem. **Odhady zůstanou zahrnuté.**

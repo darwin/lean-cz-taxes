@@ -6,7 +6,7 @@ Každý příkaz níže má vlastní strukturu vstupu. Ukázkový objekt uložte
 předejte danému nástroji. [Katalog výpočtů](../skills/cz-taxes/references/vypocty.md) shrnuje i příkazy nad
 Markdownem.
 
-[Obrat pro registraci k DPH](#obrat-pro-registraci-k-dph) · [Prodej akcií po jednotlivých nákupech](#prodej-akcií-po-jednotlivých-nákupech) · [Rozdělení v domácnosti](#rozdělení-v-domácnosti) · [Výplata ze s.r.o.](#výplata-ze-sro) · [OSVČ, nebo s.r.o.](#osvč-nebo-sro)
+[DPH z dokladů](dph.md) · [Obrat pro registraci k DPH](#obrat-pro-registraci-k-dph) · [DPPO](dppo.md) · [Prodej akcií po jednotlivých nákupech](#prodej-akcií-po-jednotlivých-nákupech) · [Rozdělení v domácnosti](#rozdělení-v-domácnosti) · [Výplata ze s.r.o.](#výplata-ze-sro) · [OSVČ, nebo s.r.o.](#osvč-nebo-sro)
 
 ## Obrat pro registraci k DPH
 
@@ -121,15 +121,17 @@ Pole `kRozdeleni` a `vyplatitNejvyse` jsou volitelná. Bez nich se vyplatí veš
 }
 ```
 
-Příkaz najde nejvyšší rovnoměrnou měsíční mzdu, na kterou firma má včetně svých odvodů. Volitelná `mesicniMzda` určí
+Zadejte nezáporný `zisk` před mzdou společníka a počet měsíců `mesicu` od 1 do 12.
+Pro ztrátu nebo hospodářský rok slouží `dppo`. Příkaz `sro` najde nejvyšší rovnoměrnou měsíční mzdu, na kterou firma má včetně svých odvodů. Volitelná `mesicniMzda` určí
 částku přímo. Výstup uvádí u každé varianty hrubé mzdy, obě části pojistného, daň firmy, hrubou dividendu,
 srážku, roční osobní daň po bonusu a čistou částku.
 
 Kladné `rozdilCisteho` znamená, že mzda s dividendou ze zbytku zisku vynese více. Objekt `osobni` má stejný
 formát jako v ročním přiznání. [Předpoklady srovnání](hranice-modelu.md#mzda-a-dividenda-jednočlenné-sro)
 
-Obě varianty vypisují v `corporateBase` základ zaokrouhlený na tisíce dolů (řádek 270) a v `corporateTax`
-daň (řádek 290). Pro kontrolu samotné srážky z jedné výplaty použijte stejný příkaz se samostatným vstupem.
+Obě varianty vypisují v `corporateBase` obecný základ zaokrouhlený na tisíce dolů a v `corporateTax`
+celkovou daň firmy včetně případné daně ze samostatného základu. V [příkladech bez úprav](overeni.md#přiznání-sro-a-výplata-podílu)
+odpovídají tyto hodnoty řádkům 270 a 290. Pro kontrolu samotné srážky z jedné výplaty použijte stejný příkaz se samostatným vstupem.
 
 <!-- overit: sro -->
 ```json
@@ -185,13 +187,15 @@ Pole `cinnost` je `zivnost`, `remeslo`, `jine` nebo `najemObchodni`.
 Volitelný objekt `osobni` má stejný formát jako v ročním přiznání, `nakladySro` jsou roční náklady na vedení
 společnosti a `zdravotniPojisteniJinak:false` přičte společníkovi bez mzdy pojistné osoby bez zdanitelných
 příjmů. Výstup uvádí výdajový paušál, skutečné výdaje, každé pásmo paušálního režimu, ve kterém je daň rovna
-paušální dani, a s.r.o. se samou dividendou, s minimální mzdou a s nejvýhodnější mzdou.
+paušální dani, a podle rozpočtu i s.r.o. se samou dividendou, s minimální mzdou a s nejlepší
+vyzkoušenou mzdou. Je-li ve výstupu `presneMzdy` rovno `false`, hledání některé mzdy přeskočilo.
+U výsledku zkontrolujte `krokMzdy`.
 
 Řádky OSVČ počítá roční model, řádky s.r.o. příkaz `sro`. Místo ročních příjmů a výdajů lze
 použít [evidenci DPH](dph.md#porovnání-s-podnikáním).
 
-Ukázková živnost vychází 390 072 Kč v prvním pásmu paušálního režimu, 335 876 Kč se skutečnými výdaji, 303
-980 Kč s výdajovým paušálem a 335 750 Kč jako s.r.o. se samou dividendou. Volba `--hranice-do 8000000`
+Ukázková živnost vychází 390 072 Kč v prvním pásmu paušálního režimu, 335 876 Kč se skutečnými výdaji,
+303 980 Kč s výdajovým paušálem a 335 750 Kč jako s.r.o. se samou dividendou. Volba `--hranice-do 8000000`
 projde příjmy od zadaných po uvedené při stejných výdajích (síť `--krok`, výchozí 50 000 Kč) a vypíše
 sousední příjmy, mezi kterými se mění výhodnější forma.
 

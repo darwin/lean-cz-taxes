@@ -161,6 +161,13 @@ včetně zavřených oddílů. Zprávu se skutečnými údaji ukládejte mimo re
 
 ## Platební kalendář
 
+Pro [daň firmy](dppo.md) použijte `python3 -B tools/payment_calendar.py examples/dppo.json --dppo`.
+Kalendář převezme období i způsob podání z firemního JSON. Zobrazí přiznání, doplatek a zálohy.
+V `--json` najdete události v `udalosti` a případný `preplatek` zvlášť bez data vrácení.
+Lhůty [DPH](dph.md) najdete přímo ve výstupu `dph` v `priznani[].lhuta.den`.
+
+### Přiznání a zálohy fyzické osoby
+
 `python3 tools/payment_calendar.py examples/scenare/osvc.md --varianta 1 --lhuta 4` sestaví chronologický
 seznam plateb a podání jedné varianty. Volba `--lhuta` udává lhůtu přiznání v měsících podle § 136
 daňového řádu. Výchozí hodnota je 3. Při pozdějším elektronickém podání zadejte 4, při podání poradcem 6.
@@ -203,7 +210,8 @@ příkaz `terminy` přijímá pro tyto výjimky přepínače `bezPriznani` a `ne
 června 2027. Součet záloh a doplatku se rovná roční částce varianty.
 
 Samotné lhůty bez částek vypíše `lake exe dpfo terminy soubor.json` se vstupem
-`{"rok":2026,"lhutaPriznani":4}`. [Předpoklady](hranice-modelu.md#lhůty-a-splatnost)
+`{"rok":2026,"lhutaPriznani":4}`. Samotný příkaz `terminy` přijme i [odhad roku](vstup/roky.md#rok-bez-vyhlášených-parametrů).
+Platební kalendář potřebuje rok s vyhlášenými parametry. [Předpoklady](hranice-modelu.md#lhůty-a-splatnost)
 
 ## Další příkazy
 

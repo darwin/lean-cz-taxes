@@ -73,8 +73,10 @@ Následující příklad používá výchozí rok 2026.
 
 ## Částky a kontrola vstupu
 
-Neznámý klíč, chybný typ nebo výslovné `null` ukončí výpočet chybou s cestou k poli. Výjimkou je `null` ve
-variantě se základem, které pole odstraní.
+Neznámý klíč nebo chybný typ ukončí výpočet chybou s cestou k poli. Hodnota `null` má v ročním vstupu
+dva zvláštní významy. V [odvozené variantě](#varianta-ze-základu) odebírá pole ze základu.
+Uvnitř seznamu [pracovních vztahů](vstup/prijmy.md#více-vztahů-a-dpč) znamená `"sjednano": null`,
+že u pracovního poměru nebo DPČ nebyla sjednána částka. U DPP se pole vynechává.
 
 V roční variantě DPFO se částky zadávají jako nezáporná čísla v Kč. [Výsledek hospodaření firmy](dppo.md#vstup-a-výsledek) může být záporný. U vybraných polí lze zadat i haléře, například u cenných
 papírů, převodů v `kryptoCasovyTest` a částek na [dokladech DPH](dph.md#jeden-doklad). Platný zápis je `100000.01`. Ostatní částky se
@@ -82,14 +84,16 @@ zadávají v celých Kč, například jako `1000`, `1000.0` nebo `1e3`. Úvodní
 
 ## Výchozí hodnoty
 
-Kořenový objekt musí mít neprázdný seznam `varianty`. Pole `rok` vybere období pro všechny varianty. Přijímá
-2025, 2026 a 2027, při vynechání se počítá rok 2026. Volitelný text `popis` slouží jako poznámka. V každé variantě
+Kořenový objekt pro DPFO musí mít neprázdný seznam `varianty`. Pole `rok` vybere období pro všechny
+varianty. Bez [odhadu](vstup/roky.md#rok-bez-vyhlášených-parametrů) lze zvolit 2025, 2026 a 2027.
+Při vynechání roku se počítá rok 2026. Volitelný text `popis` slouží jako poznámka. V každé variantě
 lze vynechat celé skupiny údajů. Pro vynechaná pole platí tyto výchozí hodnoty.
 
 | Pole | Výchozí hodnota |
 | --- | --- |
 | `nazev` | `varianta 1`, `varianta 2` atd. Zadaný název musí být neprázdný jednořádkový text. |
 | Vynechané volitelné částky a příznaky bez zvláštního pravidla | 0 Kč a `false`, včetně `vybranoSrazkou`. |
+| [Prohlášení u zaměstnavatele](vstup/prijmy.md#zaměstnání-a-dohody) | U `mzdyPoMesicich` je výchozí `true`, u samostatné `dpp` je to `false`. U `prace.vztahy` je `prohlaseni` povinné a `slevy` mají výchozí hodnotu `false`. |
 | `osvc.vydaje`, `najem.vydaje` | `pausal`. Při volbě `skutecne` je pole `skutecneVydaje` povinné. |
 | `kapital.ostatni`, `kapital.urokyPodnikatelskehoUctu` | 0 Kč. První pole zahrnuje ostatní zdanitelné výnosy podle § 8 bez výdajů, druhé jen úrok z účtu určeného bankou k podnikání. |
 | `kapital.zapujcky`, `kapital.splaceni`, `kapital.zahranicniPlneni` | Prázdné seznamy. Každá položka uvádí obě částky včetně případné nuly. Zápůjčka nebo úvěr má pole `uroky` a `zaplaceneUroky`, splacený dluhopis nebo vkladní list `vyplaceno` a `nabyvaciCena`, zahraniční penzijní nebo pojistné plnění `vyplaceno` a `snizeni`. |
@@ -99,7 +103,7 @@ lze vynechat celé skupiny údajů. Pro vynechaná pole platí tyto výchozí ho
 | `urokyPodilPoLimitu` | Celý uznatelný odpočet domácnosti připadá tomuto poplatníkovi. |
 | `osobni.invalidita`, `osobni.deti` | `zadna` a prázdný seznam. Další možnosti invalidity jsou `1-2` a `3`. |
 | `tok` | Peněžní tok se neurčuje. Při zadání objektu jsou povinná obě pole `prijato` a `zaplaceno`. |
-| `pojistne.zdravotniMinimumMesicu` | Zdravotní pojistné OSVČ se nepočítá. Zadává se počet měsíců 0 až 12. |
+| `pojistne.zdravotniMinimumMesicu` | Počet měsíců (0 až 12) se odvodí z `pojistne.zdravotniZalohy`. Bez obou údajů se zdravotní pojistné OSVČ nepočítá. |
 | `pojistne.duchodoveHlavniMesicu`, `pojistne.duchodoveVedlejsiMesicu` | Počet měsíců příslušného druhu započtených pro vyměřovací základ podle § 5b. Při změně během roku zadejte obě pole. Bez obou údajů se v běžné variantě důchodové pojistné nepočítá. |
 | `pojistne.duchodoveRozhodneMesicu`, `pojistne.duchodoveHlavniRozhodneMesicu` | Výchozí je počet měsíců příslušného druhu pro § 5b. První pole udává vedlejší měsíce pro rozhodnou částku. Při změně druhu činnosti obě pole určují také poměr pro výpočet příjmu z vedlejší činnosti podle § 10 odst. 2. |
 | `pojistne.duchodoveHlavniVykonMesicu`, `pojistne.duchodoveVedlejsiVykonMesicu` | Skutečný počet měsíců výkonu před vyloučením. Pro každý druh použije CLI jako výchozí vyšší z počtů pro § 5b a § 10. Pokud skutečný počet tuto hodnotu převyšuje, zadejte jej zde. Tak lze uvést i druh činnosti, u kterého byly všechny měsíce vyloučeny z obou výpočtů. Součet měsíců výkonu smí být nejvýše 12. |

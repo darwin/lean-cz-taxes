@@ -42,7 +42,12 @@ Při přechodu mezi režimy ověř i jednorázové údaje a podmínky, které p�
 ## Zaměstnání, domácnost a investice
 
 Roční `zamestnani` stačí pro řadu otázek k dani. Pro výpočet pojistného zaměstnance potřebuješ měsíční
-mzdy a relevantní informace k minimu. Nezapočítej tutéž mzdu dvakrát. Seznam `osobni.deti` obsahuje
+mzdy a relevantní informace k minimu. Pro DPČ, souběhy a část měsíce použij
+[`prace`](../../../doc/vstup/prijmy.md#více-vztahů-a-dpč). Ověř plátce, data, prohlášení a uplatnění slev.
+Tento rozpis nahrazuje `zamestnani`, `mzdyPoMesicich` i `dpp`. U přeplatku pojistného rozlišuj nárok
+a skutečnou vratku. Pro doplatek daně zkontroluj sražené zálohy podle potvrzení.
+
+Seznam `osobni.deti` obsahuje
 u jednoduchých hodnot příznak ZTP/P, takže `[false, false]` označuje dvě děti. Ověř pořadí,
 měsíce a rozdělení mezi rodiče.
 

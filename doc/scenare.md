@@ -69,7 +69,7 @@ plateb lišit. [Jak zadat peněžní tok](vstup/platby.md#přiznání-platby-a-p
   Překladač čte bloky shora dolů. Nový blok pokračuje v poslední variantě nebo roce.
   Nadpisy v próze ani odsazení příkazů uvnitř bloku nemění výpočet. Za `#` mimo řetězec je komentář.
 - Jednu variantu otevírá `varianta "Název"`. Název musí být v dokumentu jedinečný.
-  Rok je povinný i u jediného výpočtu. Za `rok 2026` lze před první variantou uvést
+  Rok je povinný i u jediného výpočtu. U DPFO lze za `rok 2026` před první variantou uvést
   `korekce = "zadne"` pro čistý výpočet. Výchozí režim je `"formulare"`.
 - Každá tečka v `osvc.zivnost = 1 500 000` znamená krok do objektu. Jména, hodnoty, jednotky i
   [výchozí hodnoty polí](vstup.md#výchozí-hodnoty) se řídí JSON rozhraním. Výdajový paušál a paušální režim
@@ -77,7 +77,8 @@ plateb lišit. [Jak zadat peněžní tok](vstup/platby.md#přiznání-platby-a-p
 - Hodnotou může být číslo, text v dvojitých uvozovkách, `true`, `false`, seznam či objekt v zápisu JSON.
   Seznam a objekt lze rozložit na více řádků. Samostatnou částku lze psát i jako `100 000,01 Kč`.
   Uvnitř seznamů a objektů používejte `100000.01`. Desetinné hodnoty překladač uchová přesně.
-  Zda dané pole přijímá haléře, zkontroluje model.
+  Zda dané pole přijímá haléře, zkontroluje model. V seznamu [pracovních vztahů](vstup/prijmy.md#více-vztahů-a-dpč)
+  znamená `"sjednano": null` příjem bez sjednané částky.
 - Neznámý údaj označte `?` na pravé straně přiřazení, třeba `odpocty.uroky = ?`. `0` je známá nula.
   Vynechané pole se řídí výchozím chováním modelu. Pouhé vynechání často k vyvolání chyby nestačí.
 - V jednom zadání se nesmí totéž pole objevit dvakrát ani současně s celým nadřazeným objektem.
@@ -285,7 +286,8 @@ pokud zadáte `--json` nebo přesměrujete vstup či výstup. Agent může použ
 | `init --sablona osvc --rok 2026 --json` | Náhled v poli `markdown` bez zápisu na disk. |
 | `init --sablona osvc --rok 2026 --out CESTA.md --json` | Potvrzení `ok`, `sablona`, `rok` a `soubor`. Cestu můžete zadat i bez `--out`. |
 
-U existujícího scénáře použijte některý z následujících příkazů.
+Pro roční DPFO a řadu let použijte následující příkazy. U [evidence DPH](#další-výpočty)
+lze stejně vyhledat chybějící údaje pomocí `pending`, samotnou evidenci ověří a spočítá `dph`.
 
 | Příkaz nad dokumentem | Výstup |
 | --- | --- |
@@ -297,7 +299,7 @@ U existujícího scénáře použijte některý z následujících příkazů.
 | `run` | Roční tabulka. S `--json` celý [doklad s pravidly a korekcemi](vystup.md#doklad-v-json). |
 | `report` | [Zpráva o variantách](nastroje.md#zpráva-o-variantách) v Markdownu, s `--html` v HTML. |
 | `years` | Výpočet řady let s přenosy a poznámkami k chybějícím podkladům. |
-| [`epo guide`, `epo export`, `epo check`](epo.md) | Návod, pracovní XML nebo srovnání s přiznáním za jednu roční variantu. |
+| [`epo guide`, `epo export`, `epo check`](epo.md) | Návod, pracovní XML nebo srovnání s přiznáním fyzické osoby za rok 2025 nebo 2026. |
 
 Původní soubory zůstávají beze změny. Výsledky se vypisují na standardní výstup.
 Pro [uložení výsledku a pozdější přepočet](podklady.md#snímek-výpočtu) slouží
@@ -354,7 +356,7 @@ průběh v terminálu. Zpráva zůstane čistým Markdownem nebo HTML.
 
 ## Další výpočty
 
-Jednoroční Markdown přijímají i [citlivost](nastroje.md#citlivost-varianty), [rezervy](nastroje.md#rezervy-do-zákonných-hranic),
+Jednoroční scénáře DPFO přijímají i [citlivost](nastroje.md#citlivost-varianty), [rezervy](nastroje.md#rezervy-do-zákonných-hranic),
 [zpětný výpočet](nastroje.md#zpětný-výpočet), [profil příjmů](nastroje.md#průběh-odvodů-přes-rozsah-příjmu),
 [platební kalendář](nastroje.md#platební-kalendář) a `report.py`. Víceletý Markdown přijímá `years.py`.
 Příklady samostatných nástrojů používají výchozí kořen podkladů. Potřebujete-li širší kořen,
@@ -368,8 +370,11 @@ python3 -B tools/years.py examples/scenare/roky.md --presun osvc.zivnost 10000 -
 Platí [omezení jednotlivých nástrojů](nastroje.md). Například odhad parametrů roku zpracují `run`
 a `years`, zpráva s hranicemi ho nepodporuje. Příkazy `sro` a [`dppo`](dppo.md) používají vlastní JSON.
 
-Pro [tuzemskou DPH](dph.md) lze vedle JSON použít také Markdown. Každá varianta obsahuje
-evidenci v poli `dph`. Volba `--formy` porovná OSVČ se s.r.o. nad stejnými doklady.
+Pro [tuzemskou DPH](dph.md) zadejte rok ve společné hlavičce a do každé varianty vložte
+evidenci v jediném poli `dph` bez dalšího roku. Použijte přímo `./cz-tax dph`. Výběr pomocí
+`--varianta` nebo `--ready` funguje stejně jako u DPFO. Příkaz nepřijímá `--ucel` ani `--strict`.
+S volbou `--formy` můžete doplnit [údaje pro srovnání OSVČ a s.r.o.](plany.md#osvč-nebo-sro).
+Příjmy a výdaje se pak odvodí z dokladů.
 
 <!-- overit -->
 ```bash
