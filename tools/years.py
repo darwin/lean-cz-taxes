@@ -5,7 +5,8 @@ from pathlib import Path
 
 import review
 from cli_help import CliParser
-from model_cli import annual_options, cell_value, form_notes, money_json, read_with_document, run_model, single_person_batch
+from model_cli import (EMPLOYMENT_INPUTS, annual_options, cell_value, form_notes, money_json,
+                       read_with_document, run_model, single_person_batch)
 from progress import silent, track
 
 YEAR_KEYS = {"rok", "varianta", "zmeny", "mesicPrehledu", "odhad", "lhutaPriznani"}
@@ -17,6 +18,7 @@ AMOUNTS = {
 }
 # Pole, ktera patri jen svemu roku. Do dalsiho roku se nededi, plni je prenos nebo vstup toho roku.
 YEARLY = (("drivejsiZtraty",), ("platbyDane",), ("osvc", "prechod"),
+          ("prace", "potvrzeni"), ("prace", "vraceno"),
           ("pausalniRezim", "zaplaceneZalohy"), ("pausalniRezim", "oznamenePasmo"),
           ("pojistne", "duchodoveZalohy"), ("pojistne", "zdravotniZalohy"))
 
@@ -150,7 +152,7 @@ def carry(previous, variant, year, month, pending, term):
                 target = advances if int(due["den"][:4]) == year else later
                 target.append((source, amounts[m], m))
     if advances:
-        employed = any(key in variant for key in ("zamestnani", "mzdyPoMesicich"))
+        employed = any(key in variant for key in EMPLOYMENT_INPUTS)
         paid = group(variant, "platbyDane") if "platbyDane" in variant else None
         if "pausalniRezim" in variant:
             notes.append(f"Zálohy podle § 38a za {year} se do paušálního režimu nepřenášejí. "

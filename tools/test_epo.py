@@ -241,6 +241,26 @@ class EpoTests(TerminalCase):
             json_file.write_text(json.dumps({**data, **change}))
             self.assertIn(message, self.cli("epo", "guide", json_file, *KNOWN, error=True))
 
+    def test_income_sources(self):
+        guide = json.loads(self.cli("epo", "guide", ROOT / "examples/scenare/prace.md",
+                                    "--varianta", "Stejný plátce", "--json"))
+        row, = [r for r in guide["radky"] if r["radek"] == "31"]
+        self.assertIn("prace.vztahy · prace.md:", row["puvod"])
+        path = self.write('''rok 2026
+varianta "Zálohy"
+zamestnani = 300000
+pausalniRezim.pasmo = 1
+pausalniRezim.zaplaceneZalohy.dan = 1200
+pausalniRezim.zaplaceneZalohy.zdravotni = 39672
+pausalniRezim.zaplaceneZalohy.duchodove = 69072
+pausalniRezim.zaplaceneZalohy.srazeneZalohy = 15000
+pausalniRezim.zaplaceneZalohy.vracenyPreplatek = 500''')
+        guide = json.loads(self.cli("epo", "guide", path, "--json"))
+        row, = [r for r in guide["radky"] if r["radek"] == "84"]
+        self.assertEqual(row["scenar"], 14500)
+        for field in ("srazeneZalohy", "vracenyPreplatek"):
+            self.assertIn("pausalniRezim.zaplaceneZalohy." + field, row["puvod"])
+
     def test_gift(self):
         path = self.write('rok 2025\nvarianta "Dar"\nzamestnani = 300142\nodpocty.dary = 100000')
         base = self.root / "dar.xml"

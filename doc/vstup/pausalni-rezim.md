@@ -34,11 +34,12 @@ Při nesplnění § 7a můžete do `pausalniRezim` doplnit například
 daňová část paušálních záloh pro řádek 86 přiznání. Obě pojistné částky převezměte z evidence příslušného
 příjemce.
 
-Volitelná pole `srazeneZalohy`, `ostatniDanoveZalohy` a `vyplaceneBonusy` odpovídají řádkům 84, 85 a 89.
+Na řádku 84 model odečte od `srazeneZalohy` už vrácený přeplatek `vracenyPreplatek`.
+Pole `ostatniDanoveZalohy` a `vyplaceneBonusy` odpovídají řádkům 85 a 89.
 Kladné `srazeneZalohy` současně aktivují výjimku podle § 38b. Do `ostatniDuchodoveZalohy` a
 `ostatniZdravotniZalohy` patří ostatní zálohy započitatelné za stejný rok po případných vratkách.
 
-Všech pět volitelných polí má výchozí hodnotu 0 Kč. Kladný výsledek je doplatek, záporný je přeplatek nebo
+Vynechané volitelné částky mají hodnotu 0 Kč. Kladný výsledek je doplatek, záporný je přeplatek nebo
 částka k výplatě po započtení bonusu. Peněžní tok odečte celou roční povinnost jednou.
 [Pokyny k přiznání za rok 2026, 7. oddíl](https://financnisprava.gov.cz/assets/tiskopisy/5405-1_34.pdf)
 

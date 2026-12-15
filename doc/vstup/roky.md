@@ -28,8 +28,9 @@ proti předchozímu roku: objekty se spojují a hodnota `null` pole odebere. Zno
 jediný rok, pokud je chcete použít i v dalším roce.
 
 Nedědí se `osvc.prechod`, `pausalniRezim.oznamenePasmo`, `pausalniRezim.zaplaceneZalohy`, `drivejsiZtraty`,
-`platbyDane` ani oba rozpisy záloh v `pojistne`. Údaj `pojistne.zahajeniOsvc` se dědí, a snížené minimum po
-zahájení činnosti proto platí jen v letech, kterým náleží.
+`platbyDane`, `prace.potvrzeni`, `prace.vraceno` ani oba rozpisy záloh v `pojistne`.
+Samotný rozpis pracovních vztahů a výjimek se dědí. Při změně v dalším roce nahraďte příslušný seznam.
+Údaj `pojistne.zahajeniOsvc` se dědí a model posoudí nárok na snížené minimum pro každý rok zvlášť.
 
 Mezi roky nástroj přenáší:
 
@@ -44,8 +45,10 @@ včetně případných `ostatniDanoveZalohy` v `pausalniRezim.zaplaceneZalohy`.
 
 ### Výstup a přednost vlastních údajů
 
-Hodnotu zadanou ve vstupu roku nástroj nepřepíše a uvede to. U zaměstnání bez objektu `platbyDane` zálohy na
-daň nepřenese, protože nezná sražené zálohy. Výstup obsahuje tabulku po letech se součtem za období, u každé
+Hodnotu zadanou ve vstupu roku nástroj nepřepíše a uvede to. Při zadání `zamestnani`, `mzdyPoMesicich`,
+`dpp` nebo `prace` bez objektu `platbyDane` nepřenese zálohy na daň, protože nezná sražené zálohy.
+Ověřenou nulu zapište jako `"platbyDane": {"srazeneZalohy": 0}`.
+Výstup obsahuje tabulku po letech se součtem za období, u každé
 přenesené hodnoty rok původu a zdrojový řádek a v `--json` také úplný vstup každého roku.
 
 Z každého ročního vstupu lze zopakovat samostatný výpočet. Pro dřívější ztráty čtěte v `roky[].ztraty`

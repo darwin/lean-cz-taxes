@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 
 from epo_xml import FULL, SHORT
-from model_cli import run_model
+from model_cli import EMPLOYMENT_INPUTS, run_model
 from scenarios import compile_document
 
 INCOME = "Příjmy a základ daně"
@@ -140,8 +140,9 @@ def income(plan, data, r):
         add(RENT, 203, "V.kc_rozdil9", "Rozdíl příjmů a výdajů", r["najem"], active=True)
         add(RENT, 206, "V.kc_zd9p", "Základ z nájmu", r["najem"], active=True)
         plan.manual.append("Doplňte podíl příjmů z nájmu nemovitostí na ř. 201a a ověřte společné jmění.")
+    sources = ["prace.vztahy" if key == "prace" else key for key in EMPLOYMENT_INPUTS if key in data]
     add(INCOME, (31, 22), "O.kc_prij6", "Příjmy ze zaměstnání", r["zamestnani"],
-        " ".join(key for key in ("zamestnani", "mzdyPoMesicich", "dpp") if key in data) or "zamestnani")
+        " ".join(sources) or "zamestnani")
     add(INCOME, (34, None), "O.kc_zd6p", "Základ ze zaměstnání", r["zamestnani"])
     add(INCOME, (36, 24), "O.kc_zd6", "Dílčí základ ze zaměstnání", r["zamestnani"])
     add(INCOME, (37, None), "O.kc_zd7", "Samostatná činnost", r["podnikani"])
@@ -222,7 +223,9 @@ def credits(plan, data, r):
 
 def payments(plan, data, r):
     p = r["platby"]
-    prefix = "pausalniRezim.zaplaceneZalohy." if "pausalniRezim" in data else "platbyDane."
+    flat = "pausalniRezim" in data
+    prefix = "pausalniRezim.zaplaceneZalohy." if flat else "platbyDane."
+    paid = data["pausalniRezim"].get("zaplaceneZalohy", {}) if flat else data.get("platbyDane", {})
     add = plan.add
     if p["zalohy"] is None:
         plan.gaps.append("Chybí skutečně zaplacené zálohy. Doplňte platby ve scénáři pro kontrolu salda.")
@@ -230,7 +233,7 @@ def payments(plan, data, r):
         add(PAYMENTS, 50, "D.kc_vyplbonus", "Vyplacené bonusy", p["bonusy"], prefix + "vyplaceneBonusy")
         add(PAYMENTS, 51, "D.kc_rozdbonus", "Rozdíl bonusu", None if p["bonusy"] is None else r["bonus"] - p["bonusy"])
     add(PAYMENTS, (84, 52), "D.kc_zalzavc", "Sražené zálohy", p["zalohy"],
-        prefix + "srazeneZalohy" + (" " + prefix + "vracenyPreplatek" if "vracenyPreplatek" in data.get("platbyDane", {}) else ""),
+        prefix + "srazeneZalohy" + (" " + prefix + "vracenyPreplatek" if "vracenyPreplatek" in paid else ""),
         active=bool(r["zamestnani"] or p["zalohy"]))
     add(PAYMENTS, (85, None), "D.kc_zalpred", "Další zaplacené zálohy", p["ostatni"], prefix + "ostatniDanoveZalohy")
     add(PAYMENTS, (86, None), "D.kc_pausal", "Paušální zálohy na daň", p["pausal"], prefix + "dan")

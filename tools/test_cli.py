@@ -768,10 +768,19 @@ class CommandLineTests(unittest.TestCase):
         self.assertNotIn("duchodoveZalohy", second["vstup"]["pojistne"])
         self.assertIn("pojistne.duchodoveZalohy nepřeneseny: chybí mesicPrehledu roku 2026", second["poznamky"])
         # U zamestnance bez zadanych plateb dane se zalohy neprenesou, srazene zalohy tool nezna.
-        mixed = dict(business, zamestnani=300000)
-        second = years({"rok": 2025, "varianta": mixed}, {"rok": 2026, "mesicPrehledu": 5, "zmeny": {}})["roky"][1]
-        self.assertNotIn("platbyDane", second["vstup"])
-        self.assertTrue(any("chybí platbyDane.srazeneZalohy" in note for note in second["poznamky"]))
+        job = dict(mesic=1, platce=1, vztah=1, druh="pomer", sjednano=30000, castka=30000, prohlaseni=True)
+        work = dict(osoba=1, vztahy=[job], potvrzeni=[{"platce": 1, "zaklad": 30000}], vraceno=0)
+        for field, value in [("zamestnani", 300000), ("mzdyPoMesicich", [{"mesic": 1, "hrubaMzda": 30000}]),
+                             ("dpp", [{"mesic": 1, "platce": 1, "odmeny": [30000]}]), ("prace", work)]:
+            with self.subTest(field=field):
+                second = years({"rok": 2025, "varianta": business},
+                               {"rok": 2026, "varianta": {field: value}})["roky"][1]
+                self.assertNotIn("platbyDane", second["vstup"])
+                self.assertTrue(any("chybí platbyDane.srazeneZalohy" in note for note in second["poznamky"]))
+        second = years({"rok": 2025, "varianta": {"osvc": business["osvc"], "prace": work}},
+                       {"rok": 2026, "zmeny": {"platbyDane": {"srazeneZalohy": 0}}})["roky"][1]
+        self.assertEqual(second["vstup"]["prace"], dict(osoba=1, vztahy=[job]))
+        self.assertGreater(second["vstup"]["platbyDane"]["ostatniDanoveZalohy"], 0)
         moved = years({"rok": 2025, "varianta": business}, {"rok": 2026, "mesicPrehledu": 5, "zmeny": change},
                       args=("--presun", "osvc.zivnost", "100000"))["presun"]
         self.assertEqual([(r["rok"], r["rozdil"]) for r in moved["roky"]], [(2025, -12424), (2026, 15124)])

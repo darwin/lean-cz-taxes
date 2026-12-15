@@ -8,6 +8,7 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 DPFO = ROOT / ".lake/build/bin/dpfo"
+EMPLOYMENT_INPUTS = ("zamestnani", "mzdyPoMesicich", "dpp", "prace")
 
 
 def cell_value(value):
