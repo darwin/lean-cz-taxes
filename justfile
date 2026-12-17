@@ -1,13 +1,22 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
 bulk := ".tmp/esel/.bulk"
+rumdl_version := "0.4.2"
 
 # sestavi model a overi vsechny vety
 build:
     lake build
 
-# overi mistni odkazy, kotvy, prikazy a vysledky prikladu v dokumentaci
-check-docs: build
+# zkontroluje Markdown bez sestaveni modelu
+rumdl:
+    python3 -BEs tools/check_markdown.py {{rumdl_version}}
+
+# zalomi dlouhe odstavce a znovu zkontroluje dokumentaci
+rumdl-fmt:
+    python3 -BEs tools/check_markdown.py {{rumdl_version}} --fmt
+
+# overi Markdown, mistni odkazy, kotvy, prikazy a vysledky prikladu v dokumentaci
+check-docs: rumdl build
     python3 -BEs tools/test_docs.py
 
 # over i strukturu pracovnich XML proti obema zverejnenym schematum
@@ -23,7 +32,7 @@ update-previews: build
     uv run --script tools/test_report.py --write-previews
 
 # rychla zpetna vazba pri praci na rozhrani, scenarich nebo dokumentaci
-check-fast: build
+check-fast: rumdl build
     python3 -BEs tools/test_docs.py DocumentationTests.test_links
     python3 -BEs tools/test_scenarios.py ScenarioTests.test_init ScenarioTests.test_published_variants ScenarioTests.test_model_diagnostics ScenarioTests.test_receipt_reuse
     python3 -BEs tools/test_presentation.py

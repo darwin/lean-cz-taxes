@@ -1,4 +1,4 @@
-# Daň z příjmů s.r.o.
+# Daň z příjmů s.r.o. (DPPO)
 
 <!-- overit -->
 ```bash

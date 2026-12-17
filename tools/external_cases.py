@@ -420,7 +420,7 @@ def summary(sources, touched, rows):
     lines += ["  " + name for name in bare_rules]
     lines.append(f"Radky tabulky: {len(table)} druhu, pripady porovnavaji {len(table) - len(bare_rows)}. Bez porovnani {len(bare_rows)}:")
     lines += ["  " + label for label in bare_rows]
-    doc += ["", f"Z {len(rules)} deklarací s oporou pravidla se varianty vnějších případů dotknou {len(rules & touched)}. "
+    doc += ["", f"Z {len(rules)} deklarací s oporou pravidla se varianty vnějších případů dotknou {len(rules & touched)}.",
             f"Z {len(table)} druhů řádků tabulky porovnávají případy {len(table) - len(bare_rows)}.", "",
             "<details>", "<summary>Jednotlivé zdroje a odkazy na záznamy</summary>", "",
             "| Zdroj | Druh | Příkaz | Případů | Hodnot | Odchylek | Záznam |", "| --- | --- | --- | ---: | ---: | ---: | --- |"]

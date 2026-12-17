@@ -58,10 +58,10 @@ dani má pomlčky. [Předpoklady výpočtu záloh](../hranice-modelu.md#roční-
 
 ### Přijaté a zaplacené peníze
 
-Volitelný objekt `tok` obsahuje obě částky `prijato` a `zaplaceno` za rok v Kč, před DPFO. U ročního
-`zamestnani` vyjděte z peněžní částky před sraženou DPFO. U `mzdyPoMesicich`, `dpp` a `prace` uveďte
-peněžní plnění před daní i pojistným. Nepeněžní benefity do `prijato` nepatří. Do plateb zahrňte i peněžní dary, zaplacené úroky a letošní nákupy. Směna či dřívější pořizovací
-cena do letošních plateb nevstupují.
+Volitelný objekt `tok` obsahuje obě částky `prijato` a `zaplaceno` za rok v Kč, před DPFO. U ročního `zamestnani`
+vyjděte z peněžní částky před sraženou DPFO. U `mzdyPoMesicich`, `dpp` a `prace` uveďte peněžní plnění před daní i
+pojistným. Nepeněžní benefity do `prijato` nepatří. Do plateb zahrňte i peněžní dary, zaplacené úroky a letošní nákupy.
+Směna či dřívější pořizovací cena do letošních plateb nevstupují.
 
 Tabulka odečte od tohoto toku roční daň po zohlednění nároku na bonus. Při mzdě 600 000 Kč a peněžním daru
 10 000 Kč dá `{"prijato":600000,"zaplaceno":10000}` po roční DPFO 532 340 Kč. Výsledek časově přiřazuje daň

@@ -150,9 +150,9 @@ s pravidly a výklady pomocí dvou společných slovníků v kořeni dokladu.
 | `vyklady` | Stálé identifikátory výkladů. V kořenovém `vyklady` vedou k textu komentáře a jeho umístění v kódu. |
 | `korekce` | Jen skutečně provedené úpravy. Při shodě je seznam prázdný. |
 
-Nevypočtenou částku poznáte podle `null`. [Známá nula](#nula-chybějící-údaj-a-pomlčka) zůstává číslem. V `radky` jsou celé částky čísla, zlomky mají celočíselný
-`citatel` a `jmenovatel`. U stejného uzlu použitého ve více letech odkazuje doklad na znění účinné
-pro daný rok. Přechodná ustanovení si ponechávají vlastní znění.
+Nevypočtenou částku poznáte podle `null`. [Známá nula](#nula-chybějící-údaj-a-pomlčka) zůstává číslem. V `radky` jsou celé částky čísla, zlomky mají
+celočíselný `citatel` a `jmenovatel`. U stejného uzlu použitého ve více letech odkazuje doklad na znění účinné pro daný
+rok. Přechodná ustanovení si ponechávají vlastní znění.
 
 ### Jak dohledat korekci
 

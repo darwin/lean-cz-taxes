@@ -2,7 +2,8 @@
 
 Zkus mi odhadnout odvody pro rok 2028 při příjmu 900 tisíc.
 
-Běžná živnost celý rok hlavní, výdaje 60 %, dvanáct měsíců obou minim. Pravidla 2027, předpokládám růst průměrné mzdy 5 % a minimální 3 %. Jde mi o součet roční daně a obou pojistných.
+Běžná živnost celý rok hlavní, výdaje 60 %, dvanáct měsíců obou minim. Pravidla 2027, předpokládám růst průměrné mzdy 5
+% a minimální 3 %. Jde mi o součet roční daně a obou pojistných.
 
 Jde o roční tržby před výdaji, jen se základní slevou na poplatníka. Růst obou mezd je předpoklad pro rok 2028.
 

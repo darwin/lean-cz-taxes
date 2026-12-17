@@ -34,9 +34,13 @@ Samotný rozpis pracovních vztahů a výjimek se dědí. Při změně v další
 
 Mezi roky nástroj přenáší:
 
-- nevyužitou ztrátu a zůstatky dřívějších ztrát do `drivejsiZtraty` v celých Kč (§ 34 odst. 1), pětiletá lhůta běží i v roce s daní rovnou paušální dani, kdy se ze ztráty nic nečerpá,
-- zálohy na daň podle § 38a do `platbyDane.ostatniDanoveZalohy` roku splatnosti podle stejného kalendáře. U každého záznamu v `roky` lze zadat `lhutaPriznani` za daný rok v měsících (3, 4 nebo 6, výchozí 3). Zálohy z daně před začátkem řady nástroj nezná, ručně zadaná částka za rok má přednost,
-- dílčí základ § 7 a zdravotní vyměřovací základ do `prehled` obou rozpisů záloh spolu s prosincovou zálohou jako `dosavadniZaloha`, je-li u roku uveden `mesicPrehledu`.
+- nevyužitou ztrátu a zůstatky dřívějších ztrát do `drivejsiZtraty` v celých Kč (§ 34 odst. 1), pětiletá lhůta běží i v
+  roce s daní rovnou paušální dani, kdy se ze ztráty nic nečerpá,
+- zálohy na daň podle § 38a do `platbyDane.ostatniDanoveZalohy` roku splatnosti podle stejného kalendáře. U každého
+  záznamu v `roky` lze zadat `lhutaPriznani` za daný rok v měsících (3, 4 nebo 6, výchozí 3). Zálohy z daně před
+  začátkem řady nástroj nezná, ručně zadaná částka za rok má přednost,
+- dílčí základ § 7 a zdravotní vyměřovací základ do `prehled` obou rozpisů záloh spolu s prosincovou zálohou jako
+  `dosavadniZaloha`, je-li u roku uveden `mesicPrehledu`.
 
 Počet měsíců výkonu pro důchodové zálohy přebírá nástroj z `platby.duchodoveMesicuVykonu` v ročním výpočtu.
 Sčítá se hlavní i vedlejší činnost včetně měsíců vyloučených pro roční minimum. V roce s paušálním režimem
@@ -51,10 +55,10 @@ Ověřenou nulu zapište jako `"platbyDane": {"srazeneZalohy": 0}`.
 Výstup obsahuje tabulku po letech se součtem za období, u každé
 přenesené hodnoty rok původu a zdrojový řádek a v `--json` také úplný vstup každého roku.
 
-Z každého ročního vstupu lze zopakovat samostatný výpočet. Pro dřívější ztráty čtěte v `roky[].ztraty`
-rok vzniku, skutečné `uplatneno` a zůstatek `proDalsiRok`. Vstupní `uplatnit` je požadovaná částka.
-V [příkladu s vedlejší činností](../../examples/scenare/roky.md) se liší od skutečného odpočtu. Při mzdě 600 000 Kč a ztrátě ze samostatné činnosti 80 000
-Kč v roce 2025 se v roce 2026 se základem § 7 ve výši 50 000 Kč uplatní 50 000 Kč a 30 000 Kč zbude.
+Z každého ročního vstupu lze zopakovat samostatný výpočet. Pro dřívější ztráty čtěte v `roky[].ztraty` rok vzniku,
+skutečné `uplatneno` a zůstatek `proDalsiRok`. Vstupní `uplatnit` je požadovaná částka. V [příkladu s vedlejší činností](../../examples/scenare/roky.md)
+se liší od skutečného odpočtu. Při mzdě 600 000 Kč a ztrátě ze samostatné činnosti 80 000 Kč v roce 2025 se v roce 2026
+se základem § 7 ve výši 50 000 Kč uplatní 50 000 Kč a 30 000 Kč zbude.
 
 ### Přesun mezi roky
 

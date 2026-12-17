@@ -12,6 +12,7 @@ import tempfile
 import unittest
 from urllib.parse import unquote, urlsplit
 
+from check_markdown import documents
 from model_cli import DPFO, ROOT
 from report import money
 from reserves import amount
@@ -23,14 +24,6 @@ LINK = re.compile(r'\[[^\]]*\]\((<[^>]+>|(?:[^()\s]|\([^)]*\))+)(?:\s+"[^"]*")?\
 FENCE = re.compile(r" {0,3}(`{3,}|~{3,})(.*)")
 ANCHOR = re.compile(r'<a\s+(?:name|id)="([^"]+)"')
 MARKER = re.compile(r"<!-- overit(?:: (\w+))? -->")
-
-
-def documents():
-    yield from sorted(ROOT.glob("*.md"))
-    for folder in ("CzLaw", "CzFixes", "CzTax", "adrs", "doc", "backlog", "examples", "skills", "tools"):
-        yield from sorted((ROOT / folder).rglob("*.md"))
-    # Generovane texty predpisu v sources/esbirka nejsou dokumentace.
-    yield from sorted((ROOT / "sources").glob("*.md"))
 
 
 def blocks(text):

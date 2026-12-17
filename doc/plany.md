@@ -6,7 +6,8 @@ Každý příkaz níže má vlastní strukturu vstupu. Ukázkový objekt uložte
 předejte danému nástroji. [Katalog výpočtů](../skills/cz-taxes/references/vypocty.md) shrnuje i příkazy nad
 Markdownem.
 
-[DPH z dokladů](dph.md) · [Obrat pro registraci k DPH](#obrat-pro-registraci-k-dph) · [DPPO](dppo.md) · [Prodej akcií po jednotlivých nákupech](#prodej-akcií-po-jednotlivých-nákupech) · [Rozdělení v domácnosti](#rozdělení-v-domácnosti) · [Výplata ze s.r.o.](#výplata-ze-sro) · [OSVČ, nebo s.r.o.](#osvč-nebo-sro)
+[DPH z dokladů](dph.md) · [Obrat pro registraci k DPH](#obrat-pro-registraci-k-dph) · [DPPO](dppo.md) · [Prodej akcií po jednotlivých nákupech](#prodej-akcií-po-jednotlivých-nákupech) ·
+[Rozdělení v domácnosti](#rozdělení-v-domácnosti) · [Výplata ze s.r.o.](#výplata-ze-sro) · [OSVČ, nebo s.r.o.](#osvč-nebo-sro)
 
 ## Obrat pro registraci k DPH
 
@@ -34,7 +35,8 @@ odst. 2 písm. a).
 
 ## Prodej akcií po jednotlivých nákupech
 
-`python3 tools/share_lots.py akcie.json` vyhodnotí držené nákupy akcií ke zvolenému dni prodeje. Vyzkoušejte následující zadání.
+`python3 tools/share_lots.py akcie.json` vyhodnotí držené nákupy akcií ke zvolenému dni prodeje. Vyzkoušejte následující
+zadání.
 
 <!-- overit: share_lots -->
 ```json
@@ -103,7 +105,9 @@ u manžela 59 160 Kč.
 `--json` vrátí výsledek strojově, `--nejvyse` zkrátí textový výpis.
 [Předpoklady](hranice-modelu.md#slevy-a-zvýhodnění-na-děti)
 
-## Výplata ze s.r.o.
+<a name="výplata-ze-sro"></a>
+
+## Výplata ze s.r.o. společníkovi
 
 Pro samostatnou [daň z příjmů firmy](dppo.md) slouží příkaz `dppo`. Také `sro` a srovnání s OSVČ přijímají
 [úpravy základu, majetek a ztráty](dppo.md#úpravy-účtovaného-výsledku) pro kalendářní rok.
@@ -121,17 +125,17 @@ Pole `kRozdeleni` a `vyplatitNejvyse` jsou volitelná. Bez nich se vyplatí veš
 }
 ```
 
-Zadejte nezáporný `zisk` před mzdou společníka a počet měsíců `mesicu` od 1 do 12.
-Pro ztrátu nebo hospodářský rok slouží `dppo`. Příkaz `sro` najde nejvyšší rovnoměrnou měsíční mzdu, na kterou firma má včetně svých odvodů. Volitelná `mesicniMzda` určí
-částku přímo. Výstup uvádí u každé varianty hrubé mzdy, obě části pojistného, daň firmy, hrubou dividendu,
-srážku, roční osobní daň po bonusu a čistou částku.
+Zadejte nezáporný `zisk` před mzdou společníka a počet měsíců `mesicu` od 1 do 12. Pro ztrátu nebo hospodářský rok
+slouží `dppo`. Příkaz `sro` najde nejvyšší rovnoměrnou měsíční mzdu, na kterou firma má včetně svých odvodů. Volitelná
+`mesicniMzda` určí částku přímo. Výstup uvádí u každé varianty hrubé mzdy, obě části pojistného, daň firmy, hrubou
+dividendu, srážku, roční osobní daň po bonusu a čistou částku.
 
 Kladné `rozdilCisteho` znamená, že mzda s dividendou ze zbytku zisku vynese více. Objekt `osobni` má stejný
 formát jako v ročním přiznání. [Předpoklady srovnání](hranice-modelu.md#mzda-a-dividenda-jednočlenné-sro)
 
-Obě varianty vypisují v `corporateBase` obecný základ zaokrouhlený na tisíce dolů a v `corporateTax`
-celkovou daň firmy včetně případné daně ze samostatného základu. V [příkladech bez úprav](overeni.md#přiznání-sro-a-výplata-podílu)
-odpovídají tyto hodnoty řádkům 270 a 290. Pro kontrolu samotné srážky z jedné výplaty použijte stejný příkaz se samostatným vstupem.
+Obě varianty vypisují v `corporateBase` obecný základ zaokrouhlený na tisíce dolů a v `corporateTax` celkovou daň firmy
+včetně případné daně ze samostatného základu. V [příkladech bez úprav](overeni.md#přiznání-sro-a-výplata-podílu) odpovídají tyto hodnoty řádkům 270 a 290. Pro
+kontrolu samotné srážky z jedné výplaty použijte stejný příkaz se samostatným vstupem.
 
 <!-- overit: sro -->
 ```json
@@ -167,7 +171,7 @@ seznam výsledků z jediného volání.
 Pro [samostatný základ a zápočet zahraniční daně](vstup/prijmy.md#zahraniční-příjmy-a-zápočet) použijte
 roční variantu.
 
-## OSVČ, nebo s.r.o.
+## OSVČ, nebo s.r.o.?
 
 `python3 tools/legal_form.py podnikani.json` položí vedle sebe čistou částku ze stejného podnikání ve všech
 formách. Vyzkoušejte následující zadání.

@@ -34,14 +34,22 @@ v [přehledu ověření](overeni.md#pokrytí-podle-roku). Čísla odkazují na p
 
 - **Čtení A (model):** součet příjmů podle § 6 a § 7.
 - **Čtení B:** šestinásobek musí dosáhnout příjem z jednoho z paragrafů.
-- **Dopad:** v příkladu za rok 2026 u smíšených příjmů, kdy je každá složka pod 134 400 Kč a součet činí alespoň 134 400 Kč. Při 67 200 Kč ze zaměstnání a 67 200 Kč ze živnosti model přizná roční bonus 15 204 Kč na jedno dítě. Věta
+- **Dopad:** v příkladu za rok 2026 u smíšených příjmů, kdy je každá složka pod 134 400 Kč a součet činí alespoň 134 400
+  Kč. Při 67 200 Kč ze zaměstnání a 67 200 Kč ze živnosti model přizná roční bonus 15 204 Kč na jedno dítě. Věta
   `bonus_threshold_cliff` platí podle obou čtení (počítá jen se zaměstnáním).
 
 ## 2. Co se počítá do limitu 100 000 Kč u cenných papírů a kryptoaktiv (§ 4 odst. 1 písm. t a zj)
 
-**Cenné papíry: vyřešeno 9. 12. 2026.** Finanční správa u příjmu z převodu cenného papíru „nejprve posuzuje výši příjmu a následně dobu držby (časový test)“ a obě osvobození nedovoluje kombinovat. Do ročního úhrnu proto patří i prodeje, které by jinak osvobodila doba držby. U dlouhodobého prodeje za 90 000 Kč a krátkodobého za 20 000 Kč se testuje 110 000 Kč. Při pořizovací ceně krátkodobé pozice 12 000 Kč vstoupí do § 10 její zisk 8 000 Kč. Věty o jediném prodeji mají v obou testech stejné vstupy. [Finanční správa, Ostatní příjmy](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/fyzicke-osoby/ostatni)
+**Cenné papíry: vyřešeno 9. 12. 2026.** Finanční správa u příjmu z převodu cenného papíru „nejprve posuzuje výši příjmu
+a následně dobu držby (časový test)“ a obě osvobození nedovoluje kombinovat. Do ročního úhrnu proto patří i prodeje,
+které by jinak osvobodila doba držby. U dlouhodobého prodeje za 90 000 Kč a krátkodobého za 20 000 Kč se testuje 110 000
+Kč. Při pořizovací ceně krátkodobé pozice 12 000 Kč vstoupí do § 10 její zisk 8 000 Kč. Věty o jediném prodeji mají v
+obou testech stejné vstupy. [Finanční správa, Ostatní příjmy](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/fyzicke-osoby/ostatni)
 
-**Kryptoaktiva: analogie modelu, otevřeno.** Písm. zj) a zk) mají stejnou stavbu jako písm. t) a u), včetně slov „jejich úhrn u poplatníka“. Pořadí testů ale Finanční správa u kryptoaktiv neuvádí. Článek Komory daňových poradců z 5. 2. 2026 dokládá tříletý test, limit 100 000 Kč počítaný z příjmů a strop 40 mil. Kč. Pořadí testů ani započtení dlouhodobých prodejů do úhrnu neřeší. [Komora daňových poradců](https://www.kdpcr.cz/pro-media/temata-a-komentare/prodali-jste-kryptomeny-jak-se-pocita-casovy-test-pro-danove-osvobozeni)
+**Kryptoaktiva: analogie modelu, otevřeno.** Písm. zj) a zk) mají stejnou stavbu jako písm. t) a u), včetně slov „jejich
+úhrn u poplatníka“. Pořadí testů ale Finanční správa u kryptoaktiv neuvádí. Článek Komory daňových poradců z 5. 2. 2026
+dokládá tříletý test, limit 100 000 Kč počítaný z příjmů a strop 40 mil. Kč. Pořadí testů ani započtení dlouhodobých
+prodejů do úhrnu neřeší. [Komora daňových poradců](https://www.kdpcr.cz/pro-media/temata-a-komentare/prodali-jste-kryptomeny-jak-se-pocita-casovy-test-pro-danove-osvobozeni)
 
 - **Čtení A (model):** do úhrnu kryptoaktiv patří i převody osvobozené dobou držby, stejně jako u cenných papírů.
 - **Čtení B:** dlouhodobé převody se do úhrnu nepočítají.
@@ -60,30 +68,64 @@ převodů. Elektronický peněžní token vyjímá písm. zj) přímo z kryptoak
 
 ## 3. Slevy podle § 35ba snižují daň nejvýš na nulu
 
-Vyřešeno 9. 12. 2026. Podle § 35c odst. 2 se sleva na dítě uplatní do výše daně po předchozích slevách. Pokyny k přiznání za rok 2026 pro řádek 71 výslovně předepisují při záporném rozdílu nulu. To odpovídá výpočtu `max(daň § 16 − slevy, 0)`. [§ 35c odst. 2](../sources/esbirka/sb-1992-586/2026-08-01.md), [pokyny, ř. 71](https://www.zakonyprolidi.cz/disk/cs/file/2025/2025c386z0386p002u002.pdf)
+Vyřešeno 9. 12. 2026. Podle § 35c odst. 2 se sleva na dítě uplatní do výše daně po předchozích slevách. Pokyny k
+přiznání za rok 2026 pro řádek 71 výslovně předepisují při záporném rozdílu nulu. To odpovídá výpočtu
+`max(daň § 16 − slevy, 0)`. [§ 35c odst. 2](../sources/esbirka/sb-1992-586/2026-08-01.md), [pokyny, ř. 71](https://www.zakonyprolidi.cz/disk/cs/file/2025/2025c386z0386p002u002.pdf)
 
 ## 4. Základ pro 2 % a 30 % u darů (§ 15 odst. 1)
 
-Vyřešeno 9. 12. 2026. § 15 odst. 1 vztahuje dolní hranici darů k základu daně. Podle řádku 46 se obě procentní hranice počítají ze základu na řádku 42, včetně zaměstnání a před dalšími odpočty. Zvýšený strop pro rok 2026 stanoví zákon č. 128/2022 Sb. [§ 15 odst. 1](../sources/esbirka/sb-1992-586/2026-08-01.md), [§ 1 zvláštního zákona](../sources/esbirka/sb-2022-128/2025-02-11.md), [pokyny, ř. 46](https://www.zakonyprolidi.cz/disk/cs/file/2025/2025c386z0386p002u002.pdf)
+Vyřešeno 9. 12. 2026. § 15 odst. 1 vztahuje dolní hranici darů k základu daně. Podle řádku 46 se obě procentní hranice
+počítají ze základu na řádku 42, včetně zaměstnání a před dalšími odpočty. Zvýšený strop pro rok 2026 stanoví zákon č.
+128/2022 Sb. [§ 15 odst. 1](../sources/esbirka/sb-1992-586/2026-08-01.md), [§ 1 zvláštního zákona](../sources/esbirka/sb-2022-128/2025-02-11.md), [pokyny, ř. 46](https://www.zakonyprolidi.cz/disk/cs/file/2025/2025c386z0386p002u002.pdf)
 
 ## 5. Kryptoaktiva jako druh příjmu v § 10
 
-GFŘ řadí soukromý převod kryptoměny mimo podnikání mezi úplatné převody jiné věci podle § 10 odst. 1 písm. b) bodu 3 a výdaje připouští „pouze do výše tohoto příjmu“. Informace je z 30. 3. 2022. Je starší než osvobození podle § 4 odst. 1 písm. zj) a zk) a zmiňuje ještě dřívější limit 30 000 Kč. Dokládá zařazení příjmu, ne způsob sčítání. [Informace GFŘ k transakcím s kryptoměnami, část 3](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Info_kryptomeny_GFR.pdf)
+GFŘ řadí soukromý převod kryptoměny mimo podnikání mezi úplatné převody jiné věci podle § 10 odst. 1 písm. b) bodu 3 a
+výdaje připouští „pouze do výše tohoto příjmu“. Informace je z 30. 3. 2022. Je starší než osvobození podle § 4 odst. 1
+písm. zj) a zk) a zmiňuje ještě dřívější limit 30 000 Kč. Dokládá zařazení příjmu, ne způsob sčítání.
+[Informace GFŘ k transakcím s kryptoměnami, část 3](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Info_kryptomeny_GFR.pdf)
 
-Sčítání popisují pokyny k příloze č. 2 přiznání za rok 2026: „Každý jednotlivý druh příjmů se uvádí v tabulce samostatně. Jestliže jste ve zdaňovacím období prodal např. dva obytné domy a současně několik cenných papírů, jedná se o dva druhy příjmů, z nichž se každý posuzuje samostatně.“ Úhrn je součet kladných rozdílů, „protože případnou ztrátu z jednoho druhu příjmu nelze kompenzovat s jiným druhem příjmů“. Model proto za rok sečte příjmy a uznatelné výdaje všech zdanitelných převodů kryptoaktiv a až potom omezí ztrátu podle § 10 odst. 4. Cenné papíry jsou samostatný druh podle bodu 2, v příloze s označením D. [Pokyny k příloze č. 2, oddíl 2](https://www.zakonyprolidi.cz/disk/cs/file/2025/2025c386z0386p002u004.pdf)
+Sčítání popisují pokyny k příloze č. 2 přiznání za rok 2026: „Každý jednotlivý druh příjmů se uvádí v tabulce
+samostatně. Jestliže jste ve zdaňovacím období prodal např. dva obytné domy a současně několik cenných papírů, jedná se
+o dva druhy příjmů, z nichž se každý posuzuje samostatně.“ Úhrn je součet kladných rozdílů, „protože případnou ztrátu z
+jednoho druhu příjmu nelze kompenzovat s jiným druhem příjmů“. Model proto za rok sečte příjmy a uznatelné výdaje všech
+zdanitelných převodů kryptoaktiv a až potom omezí ztrátu podle § 10 odst. 4. Cenné papíry jsou samostatný druh podle
+bodu 2, v příloze s označením D. [Pokyny k příloze č. 2, oddíl 2](https://www.zakonyprolidi.cz/disk/cs/file/2025/2025c386z0386p002u004.pdf)
 
-**Otevřeno.** Které další zdanitelné převody jiných věcí patří pro § 10 odst. 4 do téhož druhu příjmu? Příloha č. 2 rozlišuje druhy A až H a kryptoaktiva mezi nimi zvlášť neuvádí. Pro převody věcí má vedle prodeje nemovitostí (B) a cenných papírů (D) jen prodej movitých věcí (C). Model v této skupině přijímá pouze kryptoaktiva. Při budoucím rozšíření je třeba rozhodnout rozsah skupiny před započtením výdajů. Samostatné omezení ztráty na každé jednotlivé věci může změnit základ.
+**Otevřeno.** Které další zdanitelné převody jiných věcí patří pro § 10 odst. 4 do téhož druhu příjmu? Příloha č. 2
+rozlišuje druhy A až H a kryptoaktiva mezi nimi zvlášť neuvádí. Pro převody věcí má vedle prodeje nemovitostí (B) a
+cenných papírů (D) jen prodej movitých věcí (C). Model v této skupině přijímá pouze kryptoaktiva. Při budoucím rozšíření
+je třeba rozhodnout rozsah skupiny před započtením výdajů. Samostatné omezení ztráty na každé jednotlivé věci může
+změnit základ.
 
 ## 6. Které znění platí pro rok 2026
 
 Vyřešeno 9. 12. 2026 pro kalendářní rok 2026.
 
-- Během roku 2026 byla účinná tři znění zákona č. 586/1992 Sb.: od 1. 1., od 1. 4. a od 1. 8. Liší se jen v § 15b, § 38h, § 39, § 41 a § 42, které model nepočítá. Citace odkazují na znění od 1. 8. 2026. `just check` ověřuje, že každý citovaný uzel má ve všech třech zněních stejný text. Období a předpisy, které se na něj vážou, vymezuje klíč `period` v manifestu. `just sources` vyžaduje všechna jejich znění, která v něm byla účinná. [Znění od 1. 1.](../sources/esbirka/sb-1992-586/2026-01-01.md), [od 1. 4.](../sources/esbirka/sb-1992-586/2026-04-01.md), [od 1. 8.](../sources/esbirka/sb-1992-586/2026-08-01.md)
-- Zákon č. 592/1992 Sb. měl během roku 2026 také tři znění: od 1. 1., od 27. 5. a od 1. 11. Liší se jen v § 21b o měsíčních platbách z přerozdělování pojistného a v § 22a o státních zaměstnancích. Ustanovení o pojistném OSVČ (§ 2, § 3a, § 4, § 7 a § 8) mají ve všech stejný text. Citace odkazují na znění od 1. 11. 2026 a `just check` jejich shodu ověřuje stejně jako u zákona o daních z příjmů. [Znění od 1. 1.](../sources/esbirka/sb-1992-592/2026-01-01.md), [od 27. 5.](../sources/esbirka/sb-1992-592/2026-05-27.md), [od 1. 11.](../sources/esbirka/sb-1992-592/2026-11-01.md)
-- Zákon č. 589/1992 Sb. měl během roku 2026 tři znění: od 1. 1., od 1. 7. a od 1. 11. Zákon č. 90/2026 Sb. od 1. 7. snížil v § 14 odst. 5 nejnižší měsíční vyměřovací základ OSVČ s hlavní činností ze 40 % na 35 % průměrné mzdy. Změna od 1. 11. se týká státních zaměstnanců v § 3. Průměrná mzda podle § 23b má ve všech zněních stejný text. Model důchodového pojistného cituje obě podoby § 14 odst. 5. Roční vyměřovací základ za rok 2026 počítá ve všech měsících z 35 % průměrné mzdy, protože tak stanoví čl. II bod 5 zákona č. 90/2026 Sb. Minimální zálohy za leden až červen počítá podle čl. II bodu 1 ze 40 % průměrné mzdy. Ostatní citované uzly mají ve všech třech zněních stejný text. [Znění od 1. 1.](../sources/esbirka/sb-1992-589/2026-01-01.md), [od 1. 7.](../sources/esbirka/sb-1992-589/2026-07-01.md), [od 1. 11.](../sources/esbirka/sb-1992-589/2026-11-01.md), [zákon č. 90/2026 Sb.](../sources/esbirka/sb-2026-90/2026-07-01.md)
-- Zákon č. 155/1995 Sb. měl během roku 2026 dvě znění: od 1. 1. a od 1. 11. Liší se v § 5, § 6, části páté, § 109 a § 110. Ustanovení o účasti OSVČ na pojištění (§ 9 a § 10) mají v obou stejný text. [Znění od 1. 1.](../sources/esbirka/sb-1995-155/2026-01-01.md), [od 1. 11.](../sources/esbirka/sb-1995-155/2026-11-01.md)
-- Zákon č. 180/2026 Sb. mění mimo jiné § 16ab a přidává slevy podle § 35ba odst. 1 písm. f) až h). Účinnost těchto změn nastává 1. 1. 2027. Podle § 31 bodu 1 se na dříve započaté období použije dosavadní znění. Výpočet za rok 2026 proto používá původní slevy. [Přechodné ustanovení a § 36](../sources/esbirka/sb-2026-180/2027-01-01.md)
-- Změnu § 35c odst. 4 přináší zákon č. 360/2025 Sb., čl. VI bod 33. Čl. XXXIV písm. f) váže tento bod na 1. 1. 2027. Pro příjmový test bonusu za rok 2026 platí dosavadní výjimka pro postup podle § 36 odst. 6 nebo 7. [Novelizační bod a účinnost](../sources/esbirka/sb-2025-360/2027-01-01.md)
+- Během roku 2026 byla účinná tři znění zákona č. 586/1992 Sb.: od 1. 1., od 1. 4. a od 1. 8. Liší se jen v § 15b, §
+  38h, § 39, § 41 a § 42, které model nepočítá. Citace odkazují na znění od 1. 8. 2026. `just check` ověřuje, že každý
+  citovaný uzel má ve všech třech zněních stejný text. Období a předpisy, které se na něj vážou, vymezuje klíč `period`
+  v manifestu. `just sources` vyžaduje všechna jejich znění, která v něm byla účinná. [Znění od 1. 1.](../sources/esbirka/sb-1992-586/2026-01-01.md), [od 1. 4.](../sources/esbirka/sb-1992-586/2026-04-01.md),
+  [od 1. 8.](../sources/esbirka/sb-1992-586/2026-08-01.md)
+- Zákon č. 592/1992 Sb. měl během roku 2026 také tři znění: od 1. 1., od 27. 5. a od 1. 11. Liší se jen v § 21b o
+  měsíčních platbách z přerozdělování pojistného a v § 22a o státních zaměstnancích. Ustanovení o pojistném OSVČ (§ 2, §
+  3a, § 4, § 7 a § 8) mají ve všech stejný text. Citace odkazují na znění od 1. 11. 2026 a `just check` jejich shodu
+  ověřuje stejně jako u zákona o daních z příjmů. [Znění od 1. 1.](../sources/esbirka/sb-1992-592/2026-01-01.md), [od 27. 5.](../sources/esbirka/sb-1992-592/2026-05-27.md), [od 1. 11.](../sources/esbirka/sb-1992-592/2026-11-01.md)
+- Zákon č. 589/1992 Sb. měl během roku 2026 tři znění: od 1. 1., od 1. 7. a od 1. 11. Zákon č. 90/2026 Sb. od 1. 7.
+  snížil v § 14 odst. 5 nejnižší měsíční vyměřovací základ OSVČ s hlavní činností ze 40 % na 35 % průměrné mzdy. Změna
+  od 1. 11. se týká státních zaměstnanců v § 3. Průměrná mzda podle § 23b má ve všech zněních stejný text. Model
+  důchodového pojistného cituje obě podoby § 14 odst. 5. Roční vyměřovací základ za rok 2026 počítá ve všech měsících z
+  35 % průměrné mzdy, protože tak stanoví čl. II bod 5 zákona č. 90/2026 Sb. Minimální zálohy za leden až červen počítá
+  podle čl. II bodu 1 ze 40 % průměrné mzdy. Ostatní citované uzly mají ve všech třech zněních stejný text.
+  [Znění od 1. 1.](../sources/esbirka/sb-1992-589/2026-01-01.md), [od 1. 7.](../sources/esbirka/sb-1992-589/2026-07-01.md), [od 1. 11.](../sources/esbirka/sb-1992-589/2026-11-01.md), [zákon č. 90/2026 Sb.](../sources/esbirka/sb-2026-90/2026-07-01.md)
+- Zákon č. 155/1995 Sb. měl během roku 2026 dvě znění: od 1. 1. a od 1. 11. Liší se v § 5, § 6, části páté, § 109 a §
+  110. Ustanovení o účasti OSVČ na pojištění (§ 9 a § 10) mají v obou stejný text. [Znění od 1. 1.](../sources/esbirka/sb-1995-155/2026-01-01.md), [od 1. 11.](../sources/esbirka/sb-1995-155/2026-11-01.md)
+- Zákon č. 180/2026 Sb. mění mimo jiné § 16ab a přidává slevy podle § 35ba odst. 1 písm. f) až h). Účinnost těchto změn
+  nastává 1. 1. 2027. Podle § 31 bodu 1 se na dříve započaté období použije dosavadní znění. Výpočet za rok 2026 proto
+  používá původní slevy. [Přechodné ustanovení a § 36](../sources/esbirka/sb-2026-180/2027-01-01.md)
+- Změnu § 35c odst. 4 přináší zákon č. 360/2025 Sb., čl. VI bod 33. Čl. XXXIV písm. f) váže tento bod na 1. 1. 2027. Pro
+  příjmový test bonusu za rok 2026 platí dosavadní výjimka pro postup podle § 36 odst. 6 nebo 7.
+  [Novelizační bod a účinnost](../sources/esbirka/sb-2025-360/2027-01-01.md)
 
 ## 7. Osiřelý odkaz v § 35c odst. 7
 
@@ -95,9 +137,10 @@ Model bonus neomezuje. Zabývala se osiřelým odkazem například důvodová zp
 
 ## 8. Souběh starých a nových úvěrů na bydlení (§ 15 odst. 4)
 
-Přechodné ustanovení zákona č. 386/2020 Sb. ponechává bytovým potřebám obstaraným před 1. 1. 2021 dosavadní limit
-300 000 Kč. Souběh s novým úvěrem výslovně neřeší. Podle metodiky Finanční správy se nejdřív uplatní nové úvěry do
-150 000 Kč a součet úroků ze všech úvěrů do 300 000 Kč. Model tento postup přebírá. [Informace Finanční správy](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace-ke-zmene-vyse-limitu-uhrnne-castky-uroku.pdf), [čl. IV body 3 a 4](../sources/esbirka/sb-2020-386/2021-01-01.md)
+Přechodné ustanovení zákona č. 386/2020 Sb. ponechává bytovým potřebám obstaraným před 1. 1. 2021 dosavadní limit 300
+000 Kč. Souběh s novým úvěrem výslovně neřeší. Podle metodiky Finanční správy se nejdřív uplatní nové úvěry do 150 000
+Kč a součet úroků ze všech úvěrů do 300 000 Kč. Model tento postup přebírá. [Informace Finanční správy](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace-ke-zmene-vyse-limitu-uhrnne-castky-uroku.pdf),
+[čl. IV body 3 a 4](../sources/esbirka/sb-2020-386/2021-01-01.md)
 
 **Otevřeno.** Jak se společný strop krátí, když domácnost platila úroky jen po část roku? Metodika uvádí jen
 celoroční příklady. Dosavadní § 15 odst. 4 krátí „tuto maximální částku“ na dvanáctiny „za každý měsíc placení
@@ -191,7 +234,9 @@ hodnota daru, strop vychází na haléře a zdroj uvádí maximální odpočet n
 
 ### Výdaje procentem a dopad na pojistné
 
-- **Výdaje procentem z příjmů ve formuláři** (ověřeno 12. 12. 2026 na obdobích 2025 a 2026). Přílohy č. 1 a č. 2 dopočítávají výdaje samy a zapisují je v celých Kč, zaokrouhlené matematicky. Dílčí základ pak vychází v celých Kč. U výdajů procentem tedy formulář postupuje podle čtení B. [Záznam běhů](../examples/formulare/dpfdp7-prilohy.json)
+- **Výdaje procentem z příjmů ve formuláři** (ověřeno 12. 12. 2026 na obdobích 2025 a 2026). Přílohy č. 1 a č. 2
+  dopočítávají výdaje samy a zapisují je v celých Kč, zaokrouhlené matematicky. Dílčí základ pak vychází v celých Kč. U
+  výdajů procentem tedy formulář postupuje podle čtení B. [Záznam běhů](../examples/formulare/dpfdp7-prilohy.json)
 
   | Příjmy a sazba | Přesné výdaje | Výdaje ve formuláři | Dílčí základ ve formuláři | Dílčí základ v čistém modelu |
   | --- | ---: | ---: | ---: | ---: |
@@ -199,8 +244,15 @@ hodnota daru, strop vychází na haléře a zdroj uvádí maximální odpočet n
   | živnost 279 338 Kč, 60 % | 167 602,80 Kč | 167 603 Kč | 111 735 Kč | 111 735,20 Kč |
   | nájem 400 005 Kč, 30 % | 120 001,50 Kč | 120 002 Kč | 280 003 Kč | 280 003,50 Kč |
 
-  Základ 111 736 Kč je rozhodnou částkou vedlejší činnosti roku 2025. Přehled ČSSZ z něj podle tabulky níže vyměří pojistné 17 948 Kč, kdežto model s přesným základem 111 735,60 Kč účast nezakládá. Při příjmech 293 801 Kč v roce 2026 dá výchozí režim výdaje 176 281 Kč a základ 117 520 Kč, tedy bez účasti stejně jako čistý model. Při 293 802 Kč už vyjde 117 521 Kč a pojistné 18 877 Kč. Čistý základ 117 520,80 Kč účast nezakládá. Při mzdě 600 000 Kč potvrdila příloha č. 1 EPO za rok 2026 oba základy. Ověřit ještě zbývá přenos částek do přehledu ČSSZ za tentýž rok.
-- Ověření v živém přehledu ČSSZ za rok 2025 (OSVC_2025 v1.04, 9. 12. 2026) ukázalo následující hodnoty. Při přepnutí modelu na rok 2025 souhlasí všechny porovnávané řádky. Poslední sloupec zachovává srovnání stejného vstupu s rokem 2026. Řádky 31 a 32.1 obsahují vyměřovací základ a pojistné. [Záznam vstupů a řádků](../examples/formulare/cssz-osvc.json), [přehled ČSSZ](https://eportal.cssz.gov.cz/tiskopis-osvc-2025)
+  Základ 111 736 Kč je rozhodnou částkou vedlejší činnosti roku 2025. Přehled ČSSZ z něj podle tabulky níže vyměří
+  pojistné 17 948 Kč, kdežto model s přesným základem 111 735,60 Kč účast nezakládá. Při příjmech 293 801 Kč v roce 2026
+  dá výchozí režim výdaje 176 281 Kč a základ 117 520 Kč, tedy bez účasti stejně jako čistý model. Při 293 802 Kč už
+  vyjde 117 521 Kč a pojistné 18 877 Kč. Čistý základ 117 520,80 Kč účast nezakládá. Při mzdě 600 000 Kč potvrdila
+  příloha č. 1 EPO za rok 2026 oba základy. Ověřit ještě zbývá přenos částek do přehledu ČSSZ za tentýž rok.
+
+- Ověření v živém přehledu ČSSZ za rok 2025 (OSVC_2025 v1.04, 9. 12. 2026) ukázalo následující hodnoty. Při přepnutí
+  modelu na rok 2025 souhlasí všechny porovnávané řádky. Poslední sloupec zachovává srovnání stejného vstupu s rokem
+  2026. Řádky 31 a 32.1 obsahují vyměřovací základ a pojistné. [Záznam vstupů a řádků](../examples/formulare/cssz-osvc.json), [přehled ČSSZ](https://eportal.cssz.gov.cz/tiskopis-osvc-2025)
 
   | Činnost po celý rok | Dílčí základ § 7 | Ř. 31 v roce 2025 | Ř. 32.1 v roce 2025 | Pojistné v modelu 2026 |
   | --- | ---: | ---: | ---: | ---: |
@@ -210,24 +262,30 @@ hodnota daru, strop vychází na haléře a zdroj uvádí maximální odpočet n
   | Vedlejší | 117 520 Kč | 64 636 Kč | 18 874 Kč | 0 Kč |
   | Vedlejší | 117 521 Kč | 64 637 Kč | 18 875 Kč | 18 877 Kč |
 
-  V roce 2026 vstupuje u vedlejší činnosti do pojistného nejméně 64 644 Kč za celý rok účasti. V roce 2025 činilo minimum 61 464 Kč a účast vznikala od 111 736 Kč. Hranici 117 521 Kč pro rok 2026 potvrzuje přímo ČSSZ. [ČSSZ – povinná účast](https://www.cssz.gov.cz/duchodove-pojisteni-osvc-povinna-ucast)
+  V roce 2026 vstupuje u vedlejší činnosti do pojistného nejméně 64 644 Kč za celý rok účasti. V roce 2025 činilo
+  minimum 61 464 Kč a účast vznikala od 111 736 Kč. Hranici 117 521 Kč pro rok 2026 potvrzuje přímo ČSSZ.
+  [ČSSZ – povinná účast](https://www.cssz.gov.cz/duchodove-pojisteni-osvc-povinna-ucast)
 
 ### Další ověření
 
-Po zveřejnění [přehledu ČSSZ za rok 2026](../BACKLOG.md#sledovat) zbývá ověřit pojistné při hlavní činnosti
-a na obou stranách hranice účasti při vedlejší činnosti. V EPO zůstává otevřené, zda překročení stropu darů vyvolá propustnou chybu.
-Protokol ji vypisuje až po odstranění kritických chyb včetně chybějící identifikace poplatníka.
+Po zveřejnění [přehledu ČSSZ za rok 2026](../BACKLOG.md#sledovat) zbývá ověřit pojistné při hlavní činnosti a na obou stranách hranice účasti
+při vedlejší činnosti. V EPO zůstává otevřené, zda překročení stropu darů vyvolá propustnou chybu. Protokol ji vypisuje
+až po odstranění kritických chyb včetně chybějící identifikace poplatníka.
 
 ## 10. Roční pojistné v paušálním režimu
 
-Paušální záloha obsahuje zálohy na obě pojistná. Každá se zaokrouhluje nahoru, i když zákon o pojistném
-na zdravotní pojištění zaokrouhlení zálohy výslovně neupravuje (§ 2 odst. 2 a § 8a zákona č. 592/1992 Sb.).
-Je-li daň rovna paušální dani, určí se pojistné z ročního vyměřovacího základu pásma (§ 5b odst. 3 a § 7 odst. 1
-písm. e) bod 1 a odst. 3 zákona č. 589/1992 Sb., § 3a odst. 5 až 7 a § 2 zákona č. 592/1992 Sb.). Jako vyměřené
-pojistné ho evidují § 38la odst. 3 a § 38lj zákona o daních z příjmů. Se „částí záloh převyšující pojistné“
-poplatníků, jejichž daň je rovna paušální dani, počítá § 20 odst. 2 písm. d) zákona č. 592/1992 Sb. Finanční správa zveřejnila výši měsíčních záloh i postup pro poplatníka, který splní podmínky režimu. [FS – obecné informace, placení paušálních záloh](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/obecne-informace), [ČSSZ – OSVČ v paušálním režimu](https://www.cssz.gov.cz/osvc-v-pausalnim-rezimu)
+Paušální záloha obsahuje zálohy na obě pojistná. Každá se zaokrouhluje nahoru, i když zákon o pojistném na zdravotní
+pojištění zaokrouhlení zálohy výslovně neupravuje (§ 2 odst. 2 a § 8a zákona č. 592/1992 Sb.). Je-li daň rovna paušální
+dani, určí se pojistné z ročního vyměřovacího základu pásma (§ 5b odst. 3 a § 7 odst. 1 písm. e) bod 1 a odst. 3 zákona
+č. 589/1992 Sb., § 3a odst. 5 až 7 a § 2 zákona č. 592/1992 Sb.). Jako vyměřené pojistné ho evidují § 38la odst. 3 a §
+38lj zákona o daních z příjmů. Se „částí záloh převyšující pojistné“ poplatníků, jejichž daň je rovna paušální dani,
+počítá § 20 odst. 2 písm. d) zákona č. 592/1992 Sb. Finanční správa zveřejnila výši měsíčních záloh i postup pro
+poplatníka, který splní podmínky režimu. [FS – obecné informace, placení paušálních záloh](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/obecne-informace),
+[ČSSZ – OSVČ v paušálním režimu](https://www.cssz.gov.cz/osvc-v-pausalnim-rezimu)
 
-**Pro poplatníka je výsledek při stejném pásmu a řádné úhradě všech předepsaných záloh 0 Kč.** Finanční správa při splnění těchto podmínek uvádí, že na konci roku nevzniká doplatek ani přeplatek. Takto dopad plateb popisuje i důvodová zpráva k zavedení tří pásem. [Finanční správa – placení záloh](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/obecne-informace), [Ministerstvo financí, důvodová zpráva, str. 8](https://mf.gov.cz/assets/attachments/2022-05-09_Duvodova-zprava-MPR-danove-zakony.pdf#page=8)
+**Pro poplatníka je výsledek při stejném pásmu a řádné úhradě všech předepsaných záloh 0 Kč.** Finanční správa při
+splnění těchto podmínek uvádí, že na konci roku nevzniká doplatek ani přeplatek. Takto dopad plateb popisuje i důvodová
+zpráva k zavedení tří pásem. [Finanční správa – placení záloh](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/obecne-informace), [Ministerstvo financí, důvodová zpráva, str. 8](https://mf.gov.cz/assets/attachments/2022-05-09_Duvodova-zprava-MPR-danove-zakony.pdf#page=8)
 
 | Pásmo v roce 2026 | Roční daň a pojistná podle modelu | Dvanáct záloh | Rozdíl ročního modelu proti zálohám | Saldo při řádné úhradě stejného pásma podle FS |
 | --- | ---: | ---: | ---: | ---: |
@@ -235,27 +293,62 @@ poplatníků, jejichž daň je rovna paušální dani, počítá § 20 odst. 2 p
 | II | 200 936 Kč | 200 940 Kč | −4 Kč | 0 Kč |
 | III | 325 666 Kč | 325 668 Kč | −2 Kč | 0 Kč |
 
-V prvním pásmu se při výpočtu z ročního základu zaokrouhlí důchodové pojistné na 69 064 Kč a zdravotní na 39 664 Kč. Zálohy ve výši 5 756 Kč a 3 306 Kč dají za dvanáct měsíců 69 072 Kč a 39 672 Kč. Při stejné délce účasti v témže pásmu je rozdíl obou postupů menší než 2 Kč za měsíc (věta `settlement_bounds`). Tabulka CLI také porovná zůstatek peněz po ročních modelových částkách se zůstatkem po zaplacení předepsaných záloh.
+V prvním pásmu se při výpočtu z ročního základu zaokrouhlí důchodové pojistné na 69 064 Kč a zdravotní na 39 664 Kč.
+Zálohy ve výši 5 756 Kč a 3 306 Kč dají za dvanáct měsíců 69 072 Kč a 39 672 Kč. Při stejné délce účasti v témže pásmu
+je rozdíl obou postupů menší než 2 Kč za měsíc (věta `settlement_bounds`). Tabulka CLI také porovná zůstatek peněz po
+ročních modelových částkách se zůstatkem po zaplacení předepsaných záloh.
 
-Otevřené zůstává přesné rozúčtování zaokrouhlení mezi obě pojistná v evidenci správce daně. Podklady pro poplatníka neuvádějí samostatné roční předpisy. Při oznámení jiné výše daně se vypořádá rozdíl mezi pásmy. Při vyšší úhradě po zpětné červencové změně prvního pásma FS samostatně potvrdila přeplatek 4 932 Kč za šest měsíců. Při nesplnění § 7a se skutečné zálohy zúčtují v přiznání a obou přehledech. [FS – oznámení jiné výše daně](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/informace-k-institutu-pausalni-dane-pro-rok), [FS – změna záloh od 1. 7. 2026](https://app.fs.gov.cz/dotazy-verejnosti/dotaz/zmena-pausalnich-zaloh-pro-prvni-pasmo-od-1-7-2026-4578)
+Otevřené zůstává přesné rozúčtování zaokrouhlení mezi obě pojistná v evidenci správce daně. Podklady pro poplatníka
+neuvádějí samostatné roční předpisy. Při oznámení jiné výše daně se vypořádá rozdíl mezi pásmy. Při vyšší úhradě po
+zpětné červencové změně prvního pásma FS samostatně potvrdila přeplatek 4 932 Kč za šest měsíců. Při nesplnění § 7a se
+skutečné zálohy zúčtují v přiznání a obou přehledech. [FS – oznámení jiné výše daně](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/informace-k-institutu-pausalni-dane-pro-rok), [FS – změna záloh od 1. 7. 2026](https://app.fs.gov.cz/dotazy-verejnosti/dotaz/zmena-pausalnich-zaloh-pro-prvni-pasmo-od-1-7-2026-4578)
 
 ## 11. Rozdělení základu bez započteného měsíce
 
-Při hlavní i vedlejší činnosti v témže roce se základ dělí podle počtu započtených měsíců. Co použít, pokud se pro účast podle § 10 odst. 2 nebo pro pojistné podle § 5b odst. 1 a 2 vyloučily všechny měsíce a OSVČ přesto vykázala nenulový dílčí základ § 7? Obě ustanovení předepisují dělení počtem měsíců. Pokyny ČSSZ k řádku 23 přehledu za rok 2025 popisují tentýž podíl. [§ 10 zákona č. 155/1995 Sb.](../sources/esbirka/sb-1995-155/2026-11-01.md#-10) · [§ 5b zákona č. 589/1992 Sb.](../sources/esbirka/sb-1992-589/2026-11-01.md#-5b) · [Pokyny ČSSZ, řádky 22 až 24](https://eportal.cssz.cz/documents/20122/35805/OSVC_2025_Pokyny%2Bk%2Bvypln%C4%9Bn%C3%AD.pdf#page=2)
+Při hlavní i vedlejší činnosti v témže roce se základ dělí podle počtu započtených měsíců. Co použít, pokud se pro účast
+podle § 10 odst. 2 nebo pro pojistné podle § 5b odst. 1 a 2 vyloučily všechny měsíce a OSVČ přesto vykázala nenulový
+dílčí základ § 7? Obě ustanovení předepisují dělení počtem měsíců. Pokyny ČSSZ k řádku 23 přehledu za rok 2025 popisují
+tentýž podíl. [§ 10 zákona č. 155/1995 Sb.](../sources/esbirka/sb-1995-155/2026-11-01.md#-10) · [§ 5b zákona č. 589/1992 Sb.](../sources/esbirka/sb-1992-589/2026-11-01.md#-5b) · [Pokyny ČSSZ, řádky 22 až 24](https://eportal.cssz.cz/documents/20122/35805/OSVC_2025_Pokyny%2Bk%2Bvypln%C4%9Bn%C3%AD.pdf#page=2)
 
-Nulový základ model přiřadí oběma druhům jako nulu. U nenulového základu a nulového jmenovatele CLI označí dotčenou variantu chybou. Pro určení podílů v tomto případě zbývá ověřit postup ČSSZ.
+Nulový základ model přiřadí oběma druhům jako nulu. U nenulového základu a nulového jmenovatele CLI označí dotčenou
+variantu chybou. Pro určení podílů v tomto případě zbývá ověřit postup ČSSZ.
 
 ## 12. Poslední známá daňová povinnost pro zálohy (§ 38a)
 
-Otevřeno. Podle § 38a odst. 1 se výše a periodicita záloh určí z poslední známé daňové povinnosti. Poplatník z ní vyloučí příjmy a výdaje podle § 10 a nezahrnuje do ní daň ze samostatného základu podle § 16a. Zákon neříká, zda jde o daň před slevou na děti, nebo po ní. Pokyn Finanční správy, který by ji přiřadil k řádku přiznání, jsme nedohledali.
+Otevřeno. Podle § 38a odst. 1 se výše a periodicita záloh určí z poslední známé daňové povinnosti. Poplatník z ní
+vyloučí příjmy a výdaje podle § 10 a nezahrnuje do ní daň ze samostatného základu podle § 16a. Zákon neříká, zda jde o
+daň před slevou na děti, nebo po ní. Pokyn Finanční správy, který by ji přiřadil k řádku přiznání, jsme nedohledali.
 
-- **Čtení A (model):** daň po slevách podle § 35ba a po slevě na děti, tedy částka odpovídající dani poplatníka bez samostatného základu. Daňový bonus ji nesnižuje pod nulu.
+- **Čtení A (model):** daň po slevách podle § 35ba a po slevě na děti, tedy částka odpovídající dani poplatníka bez
+  samostatného základu. Daňový bonus ji nesnižuje pod nulu.
 - **Čtení B:** daň po slevách podle § 35ba před slevou na děti.
-- **Dopad:** jen u poplatníků se zvýhodněním na děti. Při dani 59 160 Kč a dvou dětech (37 524 Kč) vychází podle čtení A 21 636 Kč a zálohy nevzniknou. Podle čtení B by vznikly dvě zálohy po 23 700 Kč.
-- **Elektronický formulář** (ověřeno 12. 12. 2026 na období 2025): stránka Zálohy přiznání odpovídá čtení A. Při dani 59 160 Kč po slevách podle § 35ba a dvou dětech, tedy 21 636 Kč po slevě na děti, uvádí, že poslední známá daňová povinnost nepřesáhla 30 000 Kč a zálohy se neplatí. Příjmy § 10 vylučuje a při mzdě od 15 % do 50 % základu dává poloviční zálohy shodně s modelem. Při zápočtu zahraniční daně vychází stejně jako model z daně po zápočtu.
-- **Podíl příjmů ze zaměstnání.** Test 15 % a 50 % podle [§ 38a odst. 5](../sources/esbirka/sb-1992-586/2026-08-01.md#-38a) počítá jen s dílčím základem, ze kterého měl plátce povinnost srazit zálohy podle § 38h. Pokyny k řádku 35 přiznání za roky 2025 a 2026 tam řadí část příjmů z řádku 31, u které plátce tuto povinnost neměl, a uvádějí, že tento úhrn slouží ke stanovení záloh podle § 38a. Příjmy podle § 6 odst. 4 zahrnuté do přiznání podle § 36 odst. 6 zdanil plátce do roku 2026 srážkou, model je proto z čitatele vylučuje a ve jmenovateli ponechá. Od roku 2027 jsou podle [§ 6 odst. 4](../sources/esbirka/sb-1992-586/2027-01-01.md#-6) samostatným základem pro zálohu podle § 38h, kterou § 38h odst. 10 započte na daň, a v čitateli zůstávají. Při deseti DPP po 10 000 Kč zahrnutých do přiznání, kapitálovém příjmu 500 000 Kč a dani 59 160 Kč vycházejí za roky 2025 a 2026 dvě plné zálohy po 23 700 Kč, za rok 2027 dvě poloviční po 11 900 Kč. Stránku Zálohy elektronického formuláře jsme pro tuto kombinaci neověřili, řádek 35 v něm vyplňuje poplatník. [Pokyny za rok 2025, str. 2](https://financnisprava.gov.cz/assets/tiskopisy/5405-1_33.pdf#page=2), [pokyny za rok 2026, str. 2](https://financnisprava.gov.cz/assets/tiskopisy/5405-1_34.pdf#page=2)
-- **Přirážka od roku 2027 po nesplnění § 7a.** Model započítává přirážku podle [§ 16ab odst. 4 až 6](../sources/esbirka/sb-1992-586/2027-01-01.md#L1438-L1442) i při výpočtu záloh. [§ 38a odst. 1](../sources/esbirka/sb-1992-586/2027-01-01.md#L4697) vychází z daně vypočtené v přiznání a přirážku z ní nevylučuje. Po vyloučení § 10 a samostatného základu se nejprve znovu určí bonus. Z přirážky se do daně dostane jen část, kterou bonus nepokryl. Při dani 24 660 Kč a celoroční přirážce 16 800 Kč je tak poslední známá daň 41 460 Kč a vycházejí dvě zálohy po 16 600 Kč. Při zvýhodnění na dvě děti vychází 3 936 Kč a zálohy nevzniknou. Bez zahrnutí přirážky by v prvním příkladu nevznikly zálohy vůbec. Výklad čeká na ověření proti formuláři za rok 2027.
-- **Zápočet zahraniční daně.** [§ 38f odst. 2](../sources/esbirka/sb-1992-586/2025-02-15.md#-38f) snižuje přímo daňovou povinnost. [§ 38a odst. 1](../sources/esbirka/sb-1992-586/2025-02-15.md#-38a) bere částku vypočtenou v přiznání a neukládá zápočet přičíst zpět. Model proto znovu vypočte daň i strop zápočtu po vyloučení § 10 včetně zahraničních příjmů a daně tohoto druhu. Samostatný základ podle § 16a i jeho zápočet vynechá. V [obou bězích EPO](../examples/formulare/dpfdp7-prilohy.json) vycházejí i v čistém modelu nulové zálohy a dvě zálohy po 11 900 Kč. V prvním případě dává přesný koeficient povinnost 19 160 Kč, zaokrouhlený 19 155 Kč. Při souběhu s § 10 zobrazuje stránka Zálohy jen pásmo poslední známé daně, periodicitu a výši platby.
+- **Dopad:** jen u poplatníků se zvýhodněním na děti. Při dani 59 160 Kč a dvou dětech (37 524 Kč) vychází podle čtení A
+  21 636 Kč a zálohy nevzniknou. Podle čtení B by vznikly dvě zálohy po 23 700 Kč.
+- **Elektronický formulář** (ověřeno 12. 12. 2026 na období 2025): stránka Zálohy přiznání odpovídá čtení A. Při dani 59
+  160 Kč po slevách podle § 35ba a dvou dětech, tedy 21 636 Kč po slevě na děti, uvádí, že poslední známá daňová
+  povinnost nepřesáhla 30 000 Kč a zálohy se neplatí. Příjmy § 10 vylučuje a při mzdě od 15 % do 50 % základu dává
+  poloviční zálohy shodně s modelem. Při zápočtu zahraniční daně vychází stejně jako model z daně po zápočtu.
+- **Podíl příjmů ze zaměstnání.** Test 15 % a 50 % podle [§ 38a odst. 5](../sources/esbirka/sb-1992-586/2026-08-01.md#-38a) počítá jen s dílčím základem, ze kterého měl
+  plátce povinnost srazit zálohy podle § 38h. Pokyny k řádku 35 přiznání za roky 2025 a 2026 tam řadí část příjmů z
+  řádku 31, u které plátce tuto povinnost neměl, a uvádějí, že tento úhrn slouží ke stanovení záloh podle § 38a. Příjmy
+  podle § 6 odst. 4 zahrnuté do přiznání podle § 36 odst. 6 zdanil plátce do roku 2026 srážkou, model je proto z
+  čitatele vylučuje a ve jmenovateli ponechá. Od roku 2027 jsou podle [§ 6 odst. 4](../sources/esbirka/sb-1992-586/2027-01-01.md#-6) samostatným základem pro zálohu
+  podle § 38h, kterou § 38h odst. 10 započte na daň, a v čitateli zůstávají. Při deseti DPP po 10 000 Kč zahrnutých do
+  přiznání, kapitálovém příjmu 500 000 Kč a dani 59 160 Kč vycházejí za roky 2025 a 2026 dvě plné zálohy po 23 700 Kč,
+  za rok 2027 dvě poloviční po 11 900 Kč. Stránku Zálohy elektronického formuláře jsme pro tuto kombinaci neověřili,
+  řádek 35 v něm vyplňuje poplatník. [Pokyny za rok 2025, str. 2](https://financnisprava.gov.cz/assets/tiskopisy/5405-1_33.pdf#page=2), [pokyny za rok 2026, str. 2](https://financnisprava.gov.cz/assets/tiskopisy/5405-1_34.pdf#page=2)
+- **Přirážka od roku 2027 po nesplnění § 7a.** Model započítává přirážku podle [§ 16ab odst. 4 až 6](../sources/esbirka/sb-1992-586/2027-01-01.md#-16ab) i při výpočtu
+  záloh. [§ 38a odst. 1](../sources/esbirka/sb-1992-586/2027-01-01.md#-38a) vychází z daně vypočtené v přiznání a přirážku z ní nevylučuje. Po vyloučení § 10 a
+  samostatného základu se nejprve znovu určí bonus. Z přirážky se do daně dostane jen část, kterou bonus nepokryl. Při
+  dani 24 660 Kč a celoroční přirážce 16 800 Kč je tak poslední známá daň 41 460 Kč a vycházejí dvě zálohy po 16 600 Kč.
+  Při zvýhodnění na dvě děti vychází 3 936 Kč a zálohy nevzniknou. Bez zahrnutí přirážky by v prvním příkladu nevznikly
+  zálohy vůbec. Výklad čeká na ověření proti formuláři za rok 2027.
+- **Zápočet zahraniční daně.** [§ 38f odst. 2](../sources/esbirka/sb-1992-586/2025-02-15.md#-38f) snižuje přímo daňovou povinnost. [§ 38a odst. 1](../sources/esbirka/sb-1992-586/2025-02-15.md#-38a) bere částku vypočtenou v
+  přiznání a neukládá zápočet přičíst zpět. Model proto znovu vypočte daň i strop zápočtu po vyloučení § 10 včetně
+  zahraničních příjmů a daně tohoto druhu. Samostatný základ podle § 16a i jeho zápočet vynechá. V [obou bězích EPO](../examples/formulare/dpfdp7-prilohy.json)
+  vycházejí i v čistém modelu nulové zálohy a dvě zálohy po 11 900 Kč. V prvním případě dává přesný koeficient povinnost
+  19 160 Kč, zaokrouhlený 19 155 Kč. Při souběhu s § 10 zobrazuje stránka Zálohy jen pásmo poslední známé daně,
+  periodicitu a výši platby.
 
 **Jakou přesnost potřebuje přepočet po vyloučení § 10.** Ve dvou [bězích EPO za rok 2026](../examples/formulare/dpfdp7-prilohy.json)
 byla mzda 190 000 Kč, základ ze živnosti 400 000 Kč, kapitál 410 000 Kč a příležitostný příjem 100 000 Kč.
@@ -274,22 +367,40 @@ přestože na řádku 326 ročního přiznání vyšlo 59 994 Kč a 74 992,50 K�
 
 ## 13. Posun splatnosti zdravotního pojistného na pracovní den
 
-Otevřeno. Zákon č. 592/1992 Sb. stanoví splatnost zálohy do osmého dne následujícího měsíce (§ 7 odst. 2), přehled do jednoho měsíce od uplynutí lhůty přiznání (§ 24 odst. 2) a doplatek do 8 dnů po podání přehledu (§ 8 odst. 5). Pravidlo pro den, který připadne na sobotu, neděli nebo svátek, ani pro počítání lhůt neobsahuje. Zákon č. 589/1992 Sb. je má v § 23 a daňový řád v § 33.
+Otevřeno. Zákon č. 592/1992 Sb. stanoví splatnost zálohy do osmého dne následujícího měsíce (§ 7 odst. 2), přehled do
+jednoho měsíce od uplynutí lhůty přiznání (§ 24 odst. 2) a doplatek do 8 dnů po podání přehledu (§ 8 odst. 5). Pravidlo
+pro den, který připadne na sobotu, neděli nebo svátek, ani pro počítání lhůt neobsahuje. Zákon č. 589/1992 Sb. je má v §
+23 a daňový řád v § 33.
 
-- **Čtení A (model):** použije se obecné pravidlo § 607 občanského zákoníku a lhůty se počítají podle jeho § 605. Zdravotní pojišťovny posun na nejbližší pracovní den ve svých informacích uvádějí.
+- **Čtení A (model):** použije se obecné pravidlo § 607 občanského zákoníku a lhůty se počítají podle jeho § 605.
+  Zdravotní pojišťovny posun na nejbližší pracovní den ve svých informacích uvádějí.
 - **Čtení B:** lhůta končí v uvedený den bez posunu.
-- **Dopad:** jen den splatnosti v kalendáři, částky se nemění. Záloha za duben 2026 je podle čtení A splatná v pondělí 11. května, podle čtení B v pátek 8. května.
-- **Praxe pojišťoven (ověřeno 11. 12. 2026):** odpovídá čtení A. ZP MV i ČPZP uvádějí splatnost zálohy za leden 2026 do pondělí 9. února, protože 8. únor je neděle. ČPZP uvádí pro přehled za rok 2026 pondělí 3. května a 2. srpna 2027, kdy měsíční lhůta končí v sobotu 1. května a v neděli 1. srpna. VZP pravidlo píše výslovně: připadne-li splatnost na sobotu, neděli nebo svátek, je termínem následující pracovní den. Dny jsou zapsané jako [úřední případy](../examples/priklady/zp-prehled-a-zalohy.json). Zákon pravidlo dál neobsahuje, otázka proto zůstává otevřená.
+- **Dopad:** jen den splatnosti v kalendáři, částky se nemění. Záloha za duben 2026 je podle čtení A splatná v pondělí
+  11. května, podle čtení B v pátek 8. května.
+- **Praxe pojišťoven (ověřeno 11. 12. 2026):** odpovídá čtení A. ZP MV i ČPZP uvádějí splatnost zálohy za leden 2026 do
+  pondělí 9. února, protože 8. únor je neděle. ČPZP uvádí pro přehled za rok 2026 pondělí 3. května a 2. srpna 2027, kdy
+  měsíční lhůta končí v sobotu 1. května a v neděli 1. srpna. VZP pravidlo píše výslovně: připadne-li splatnost na
+  sobotu, neděli nebo svátek, je termínem následující pracovní den. Dny jsou zapsané jako [úřední případy](../examples/priklady/zp-prehled-a-zalohy.json). Zákon
+  pravidlo dál neobsahuje, otázka proto zůstává otevřená.
 
 ## 14. Příjmy podle § 6 odst. 4 a povinnost podat přiznání od roku 2027 (§ 38g)
 
-Do roku 2026 se příjem podle § 6 odst. 4 danil srážkou a § 38g odst. 1 ho z limitu pro podání přiznání výslovně vylučoval. Od 1. 1. 2027 je samostatným základem pro zálohu a do základu daně nepatří, pokud ho poplatník do přiznání nezahrne (§ 5 odst. 5, § 38h odst. 10). Výjimka v § 38g odst. 1 dál jmenuje jen příjmy osvobozené a příjmy zdaněné srážkou. Odstavec 2 naproti tomu příjmy podle § 6 odst. 4 nově jmenuje vedle nich.
+Do roku 2026 se příjem podle § 6 odst. 4 danil srážkou a § 38g odst. 1 ho z limitu pro podání přiznání výslovně
+vylučoval. Od 1. 1. 2027 je samostatným základem pro zálohu a do základu daně nepatří, pokud ho poplatník do přiznání
+nezahrne (§ 5 odst. 5, § 38h odst. 10). Výjimka v § 38g odst. 1 dál jmenuje jen příjmy osvobozené a příjmy zdaněné
+srážkou. Odstavec 2 naproti tomu příjmy podle § 6 odst. 4 nově jmenuje vedle nich.
 
-- **Čtení A (model):** příjem podle § 6 odst. 4, který poplatník do přiznání nezahrne, se do limitu 100 000 Kč nepočítá a souběh plátců nezakládá. Odpovídá to úpravě odstavce 2 a tomu, že takový příjem do základu daně nevstupuje.
-- **Čtení B:** podle slov odstavce 1 se příjem do limitu počítá, protože není osvobozen ani zdaněn srážkou. Kdo má takových příjmů přes 100 000 Kč, podává přiznání, i když v něm žádný základ daně nevykáže.
-- **Dopad:** jen řádek `podat priznani § 38g` za rok 2027 u poplatníka s dohodami bez prohlášení. Dvanáct odměn po 12 000 Kč podle čtení A přiznání nevyžaduje, podle čtení B ano. Daň se neliší. Varianty označuje výklad `annual.filing-separate`.
+- **Čtení A (model):** příjem podle § 6 odst. 4, který poplatník do přiznání nezahrne, se do limitu 100 000 Kč nepočítá
+  a souběh plátců nezakládá. Odpovídá to úpravě odstavce 2 a tomu, že takový příjem do základu daně nevstupuje.
+- **Čtení B:** podle slov odstavce 1 se příjem do limitu počítá, protože není osvobozen ani zdaněn srážkou. Kdo má
+  takových příjmů přes 100 000 Kč, podává přiznání, i když v něm žádný základ daně nevykáže.
+- **Dopad:** jen řádek `podat priznani § 38g` za rok 2027 u poplatníka s dohodami bez prohlášení. Dvanáct odměn po 12
+  000 Kč podle čtení A přiznání nevyžaduje, podle čtení B ano. Daň se neliší. Varianty označuje výklad
+  `annual.filing-separate`.
 
-K otázkám 9, 10 a 12 uvádí strojový doklad u dotčených variant výklady `gift.precision`, `flat-expenses.precision`, `flat-rent.precision`, `flat-tax.rounding`, `flat-paid.balance`, `foreign-credit.base` a `advances.liability`. Seznam `korekce` odděleně popisuje změněné hodnoty, jejich důvod a doklad za dané období. [Formát dokladu](vystup.md#doklad-v-json)
+K otázkám 9, 10 a 12 uvádí strojový doklad u dotčených variant výklady `gift.precision`, `flat-expenses.precision`,
+`flat-rent.precision`, `flat-tax.rounding`, `flat-paid.balance`, `foreign-credit.base` a `advances.liability`. Seznam
+`korekce` odděleně popisuje změněné hodnoty, jejich důvod a doklad za dané období. [Formát dokladu](vystup.md#doklad-v-json)
 
 ## 15. Zaokrouhlení a přechod na plátcovství DPH
 

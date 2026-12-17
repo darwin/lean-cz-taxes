@@ -50,8 +50,10 @@ Po malé úpravě spusťte `just check-fast`. Jednu sadu lze spustit přímo, na
 
 - **Vstupy a výpočty** pokrývají [CLI modelu](test_cli.py), [firmy](test_business.py), [DPH](test_vat.py), [scénáře](test_scenarios.py), [přiznání EPO](test_epo.py),
   [plánování](test_planning.py) a [opakované návštěvy s agentem](test_visits.py).
-- **Rozhraní** ověřují [instalace a doplňování](test_environment.py), [terminál](test_terminal.py),
-  [prezentace a obsah HTML](test_presentation.py) a [spustitelné ukázky v dokumentaci](test_docs.py).
+- **Rozhraní** ověřují [instalace a doplňování](test_environment.py), [terminál](test_terminal.py)
+  a [prezentace a obsah HTML](test_presentation.py).
+- **Dokumentaci** kontroluje [rumdl](check_markdown.py) spolu s [testy odkazů a spustitelných ukázek](test_docs.py).
+  Příkazy pro [kontrolu a zalomení](../doc/vyvoj.md#kontrola-markdownu) fungují i bez sestaveného modelu.
 - **Podklady modelu** hlídají testy [obnovy znění](test_esel_extract.py),
   [citací](test_check_quotes.py) a [vnějších případů](test_external_cases.py).
 

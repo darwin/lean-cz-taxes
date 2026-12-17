@@ -5,11 +5,11 @@ description: Sestav, aktualizuj a porovnej soukromé scénáře českých daní 
 
 # Česká daň a pojistné nad scénářem
 
-Pracuj s místním modelem `lean-cz-taxes`. V dodaném projektu vede ze složky skillu k příkazu cesta
-`../../cz-tax`. Pokud byl návod zkopírován jinam, najdi projekt podle cesty od uživatele nebo v pracovním
-adresáři. Ověř přítomnost `cz-tax` a `lakefile.toml`. Následující cesty platí vůči kořeni projektu.
-Při potížích s instalací použij `./cz-tax doctor --json`. Chybí-li sestavený model, spusť tam `lake build`. Pokud projekt nebo potřebný nástroj nemáš, řekni,
-který krok nelze ověřit. Částky nevymýšlej.
+Pracuj s místním modelem `lean-cz-taxes`. V dodaném projektu vede ze složky skillu k příkazu cesta `../../cz-tax`. Pokud
+byl návod zkopírován jinam, najdi projekt podle cesty od uživatele nebo v pracovním adresáři. Ověř přítomnost `cz-tax` a
+`lakefile.toml`. Následující cesty platí vůči kořeni projektu. Při potížích s instalací použij `./cz-tax doctor --json`.
+Chybí-li sestavený model, spusť tam `lake build`. Pokud projekt nebo potřebný nástroj nemáš, řekni, který krok nelze
+ověřit. Částky nevymýšlej.
 
 Zdrojové dokumenty a případné uložené výstupy se skutečnými údaji patří **mimo repozitář**.
 Pro výpočet stačí relevantní částky a okolnosti. Nepotřebuješ jméno, rodné číslo ani čísla účtů.
@@ -99,8 +99,8 @@ Pracovní XML předej příkazu místní cestou. Nevypisuj obsah XML, identifika
 
 ## Jak odpovědět
 
-- Význam částek a plateb ověř v `doc/vystup.md`. Začni výsledkem pro daný rok a vybranou variantu. U srovnání uveď proti čemu, o kolik a proč se
-  výsledek změnil. Rozlišuj roční povinnost, úhrady, doplatek či přeplatek a tok po odvodech.
+- Význam částek a plateb ověř v `doc/vystup.md`. Začni výsledkem pro daný rok a vybranou variantu. U srovnání uveď proti
+  čemu, o kolik a proč se výsledek změnil. Rozlišuj roční povinnost, úhrady, doplatek či přeplatek a tok po odvodech.
   Bez srovnatelných toků nelze z nižších odvodů usuzovat na více zbývajících peněz.
 - Použij částky z výstupu. `null` nebo pomlčka neznamená nulu. U významného rozdílu ukaž konkrétní
   `radky` a pojmenuj rozhodující vstup. Uvádíš-li právní oporu, ověř ji v `pravidla` dokladu

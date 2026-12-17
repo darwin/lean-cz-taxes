@@ -6,7 +6,8 @@
 nástroje níže pracují s variantami po rozbalení základů. Číslování variant začíná jedničkou. Soukromé
 soubory i výsledky ukládejte mimo projekt.
 
-[Citlivost varianty](#citlivost-varianty) · [Rezervy do zákonných hranic](#rezervy-do-zákonných-hranic) · [Zpětný výpočet](#zpětný-výpočet) · [Průběh odvodů přes rozsah příjmu](#průběh-odvodů-přes-rozsah-příjmu) · [Zpráva o variantách](#zpráva-o-variantách) · [Platební kalendář](#platební-kalendář) · [Další příkazy](#další-příkazy)
+[Citlivost varianty](#citlivost-varianty) · [Rezervy do zákonných hranic](#rezervy-do-zákonných-hranic) · [Zpětný výpočet](#zpětný-výpočet) · [Průběh odvodů přes rozsah příjmu](#průběh-odvodů-přes-rozsah-příjmu) ·
+[Zpráva o variantách](#zpráva-o-variantách) · [Platební kalendář](#platební-kalendář) · [Další příkazy](#další-příkazy)
 
 ## Citlivost varianty
 
@@ -43,10 +44,15 @@ vedlejší činnosti, maximální vyměřovací základ a obrat pro DPH.
 
 Hodnoty mezí pocházejí z konstant modelu a výstup `--data` je uvádí u každé varianty v seznamu `hranice`.
 
-- `druh` rozlišuje strop (nad ním se částka dál nezapočte), mez (překročením se mění režim) a práh (výhoda vznikne až jeho dosažením).
-- `rezerva` je vzdálenost veličiny od hranice na straně, na které podmínka platí. Záporná rezerva znamená, že je veličina na druhé straně.
-- `zmenaPole` říká, o kolik korun se musí změnit první pole vstupu, které veličinu ovlivňuje, aby hranice změnila stav. Sloupce za hranicí porovnávají sousední hodnoty. U cenných papírů s haléřovou částí v `cpPrijmy` nebo `cpUhrn` je krok jeden haléř, jinak jedna koruna. O stejnou částku se posouvá i zadaný úhrn.
-- Když změně brání pevný `duchodovyUrcenyZaklad`, u hranice se zobrazí `omezeni`. Zpráva uvede všechny takové hranice zvlášť.
+- `druh` rozlišuje strop (nad ním se částka dál nezapočte), mez (překročením se mění režim) a práh (výhoda vznikne až
+  jeho dosažením).
+- `rezerva` je vzdálenost veličiny od hranice na straně, na které podmínka platí. Záporná rezerva znamená, že je
+  veličina na druhé straně.
+- `zmenaPole` říká, o kolik korun se musí změnit první pole vstupu, které veličinu ovlivňuje, aby hranice změnila stav.
+  Sloupce za hranicí porovnávají sousední hodnoty. U cenných papírů s haléřovou částí v `cpPrijmy` nebo `cpUhrn` je krok
+  jeden haléř, jinak jedna koruna. O stejnou částku se posouvá i zadaný úhrn.
+- Když změně brání pevný `duchodovyUrcenyZaklad`, u hranice se zobrazí `omezeni`. Zpráva uvede všechny takové hranice
+  zvlášť.
 
 Varianta `CP 100 000` má u cenných papírů rezervu 0 Kč a další koruna sníží čistý tok o 7 499 Kč. Obrat pro
 DPH nástroj odhaduje příjmy ze samostatné činnosti a dopad registrace nepočítá. Limity spolupráce podle § 13
@@ -215,5 +221,7 @@ Platební kalendář potřebuje rok s vyhlášenými parametry. [Předpoklady](h
 
 ## Další příkazy
 
-- `python3 tools/proposals.py <soubor.json>` porovná zadané profily s místními verzemi sněmovních tisků. [Výběr tisku a čtení avíza](aviza.md)
-- `lake exe dpfo radky` vypíše jako seznam JSON všechny řádky, které tabulka umí zobrazit, s jedním zástupcem za měsíc, plátce, rok ztráty a nemovitou věc. Z něj se počítá, které řádky porovnává některý [vnější případ](overeni.md#přehled-a-pokrytí).
+- `python3 tools/proposals.py <soubor.json>` porovná zadané profily s místními verzemi sněmovních tisků.
+  [Výběr tisku a čtení avíza](aviza.md)
+- `lake exe dpfo radky` vypíše jako seznam JSON všechny řádky, které tabulka umí zobrazit, s jedním zástupcem za měsíc,
+  plátce, rok ztráty a nemovitou věc. Z něj se počítá, které řádky porovnává některý [vnější případ](overeni.md#přehled-a-pokrytí).

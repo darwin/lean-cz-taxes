@@ -2,9 +2,10 @@
 
 [Dokumentace](README.md) · [Ověření](overeni.md) · [Návrhy zákonů](aviza.md) · [Příbuzné projekty](pribuzne-projekty.md)
 
-Pro toho, kdo chce model číst, rozšiřovat nebo znovu sestavit jeho zdrojové texty. Závazné konvence citací, kódu a commitů drží [AGENTS.md](../AGENTS.md).
+Pro toho, kdo chce model číst, rozšiřovat nebo znovu sestavit jeho zdrojové texty. Závazné konvence citací, kódu a
+commitů drží [AGENTS.md](../AGENTS.md).
 
-[Architektura](#od-scénáře-k-dokladu) · [Kde začít](#struktura) ·
+[Architektura](#od-scénáře-k-dokladu) · [Kde začít](#struktura) · [Kontroly](#kontrola-při-vývoji) ·
 [Nové pravidlo](#jak-přidat-pravidlo) · [Další období](#jak-přidat-zdaňovací-období) ·
 [Nový předpis](#jak-přidat-další-předpis) · [e-Sbírka](#zdroj-dat)
 
@@ -89,9 +90,10 @@ Sdílejí pole pro úpravy základu, odpisy, ztráty a omezení výplaty.
 
 ## Kontrola při vývoji
 
-- `just check-fast` sestaví model, projde místní odkazy a ověří vzorové varianty, diagnostiku,
+- `just check-fast` zkontroluje Markdown, sestaví model, projde místní odkazy a ověří vzorové varianty, diagnostiku,
   shodu dokladů, terminál a HTML. Hodí se po malé změně rozhraní.
-- `just check-docs` navíc vůči samotné kontrole odkazů spouští označené příklady v dokumentaci.
+- `just check-docs` ověří [formát Markdownu](#kontrola-markdownu), sestaví model, projde odkazy
+  a spustí označené příklady v dokumentaci.
 - `just check-report` ověří [ovládání a tisk HTML zpráv v Chromu](overeni.md#kontrola-html-zprávy).
   Příkaz `just update-previews` po stejné kontrole obnoví náhledy zprávy a terminálu.
 - `just check` spustí úplnou kontrolu včetně zdrojových znění, citací a vnějších případů.
@@ -101,6 +103,30 @@ Sdílejí pole pro úpravy základu, odpisy, ztráty a omezení výplaty.
 `dpfo --bundle` předá nástrojům rozbalený vstup, výsledky a citace najednou. `cz-tax` z nich sestaví
 stejný doklad jako `dpfo --json`. Při hledání hranic se znovu použije výchozí výsledek, další body
 propočítá model po dávkách. Snímek řady let používá jednu sadu citací a pro každý rok vybere účinné znění.
+
+### Kontrola Markdownu
+
+Pro vývoj potřebujete vedle Leanu, Pythonu a nástroje `just` také `rumdl` v `PATH`.
+Verzi určuje `rumdl_version` v [justfile](../justfile). Z kořene repozitáře ji nainstalujete
+stejně jako v CI pomocí `uv`.
+
+```bash
+uv tool install "rumdl==$(just --evaluate rumdl_version)"
+```
+
+- `just rumdl` zkontroluje formát dokumentace bez sestavení modelu a bez přístupu k síti.
+  Stejná kontrola je součástí `just check-fast`, `just check-docs` a `just check`.
+- `just rumdl-fmt` zalomí dlouhé odstavce v souborech s nálezem `MD013` a zopakuje kontrolu.
+  Při zalamování se mohou v dotčených souborech posunout i odkazy. Projděte `git diff` a ostatní
+  nálezy opravte ručně.
+
+[Pravidla Markdownu](../.rumdl.toml) počítají s řádky do 120 znaků v próze a nadpisech.
+Tabulky a bloky kódu si ponechávají šířku. Z HTML používáme pojmenované kotvy a rozbalovací
+ukázky (`a`, `details`, `summary`).
+
+Rumdl a [testy dokumentace](overeni.md#kontrola-dokumentace) sdílejí
+[výběr souborů](../tools/check_markdown.py) včetně příkladů a pokynů pro agenta.
+Generovaná znění v `sources/esbirka/` ověřuje [kontrola otisků](../sources/README.md#jak-ověřit-původ-a-úplnost).
 
 ## Jak přidat pravidlo
 
@@ -140,10 +166,10 @@ Předpoklady patří do `Assumption` bez citací a bez `law_rule`.
 - [ ] **Pravidla.** Projděte změny v každém dotčeném tématu včetně pojistného, dohod, záloh,
   přechodů mezi obdobími a termínů následujícího roku. Zvlášť zkontrolujte větve pro nejnovější
   rok a výchozí období odhadů. Doplňte důkazy vyžadující `[p.Enacted]` a spusťte `lake build`.
-- [ ] **Výstupy.** V `Main.lean` ověřte hlavičky se zněními a příkaz `radky`. U samostatných výpočtů
-  ověřte volbu roku v `CzTax/Commands.lean`, `CzTax/Company.lean` a `CzTax/Vat.lean`.
-  V `CzTax/Vat/` zkontrolujte i meze dat plnění, nákupů a oprav. Vyzkoušejte změnu roku v Markdownu, JSON i v navazující řadě.
-  Přidání období samo o sobě nevyžaduje změnu výchozího roku JSON.
+- [ ] **Výstupy.** V `Main.lean` ověřte hlavičky se zněními a příkaz `radky`. U samostatných výpočtů ověřte volbu roku v
+      `CzTax/Commands.lean`, `CzTax/Company.lean` a `CzTax/Vat.lean`. V `CzTax/Vat/` zkontrolujte i meze dat plnění,
+      nákupů a oprav. Vyzkoušejte změnu roku v Markdownu, JSON i v navazující řadě. Přidání období samo o sobě
+      nevyžaduje změnu výchozího roku JSON.
 - [ ] **Vnější ověření.** K ověřeným obdobím každé korekce přidejte rok až s odpovídajícím
   [záznamem formuláře](overeni.md#ověření-formulářových-korekcí). Nedostupné podklady evidujte
   v [backlogu](../BACKLOG.md#sledovat).
@@ -172,23 +198,44 @@ Změnu ustanovení během období ukazuje [důchodové pojistné](../CzLaw/Socia
 
 ## Zdroj dat
 
-[Manifest dávky](../sources/manifest.json) uvádí vydání, URL, velikost a SHA-256 každého exportu, původní ELI, účinnost a očekávaný počet uzlů každého znění. Příkaz `just fetch` ověří tři archivy (cca 1,8 GB) před nahrazením místních souborů. `just sources` ověří jejich totožnost, účinnost nedatovaného sdělení podle metadat a propojení fragmentů před zveřejněním celé sady.
+[Manifest dávky](../sources/manifest.json) uvádí vydání, URL, velikost a SHA-256 každého exportu, původní ELI, účinnost a očekávaný počet uzlů
+každého znění. Příkaz `just fetch` ověří tři archivy (cca 1,8 GB) před nahrazením místních souborů. `just sources` ověří
+jejich totožnost, účinnost nedatovaného sdělení podle metadat a propojení fragmentů před zveřejněním celé sady.
 
-Vede-li export totéž znění ve dvou dokumentech, přijme ho jen při shodě textu všech uzlů po odstranění značek a mezer a použije kopii s nižším číslem dokumentu. Počet uzlů v manifestu je počet uzlů této kopie. Znění zákona č. 592/1992 Sb. účinné od 1. 1. 2026 vede export část čtvrtou pod přílohou 2. Kontrola citací její paragrafy řadí k normě, takže úryvek z jiného znění téhož paragrafu pokrývá i tuto podobu.
+Vede-li export totéž znění ve dvou dokumentech, přijme ho jen při shodě textu všech uzlů po odstranění značek a mezer a
+použije kopii s nižším číslem dokumentu. Počet uzlů v manifestu je počet uzlů této kopie. Znění zákona č. 592/1992 Sb.
+účinné od 1. 1. 2026 vede export část čtvrtou pod přílohou 2. Kontrola citací její paragrafy řadí k normě, takže úryvek
+z jiného znění téhož paragrafu pokrývá i tuto podobu.
 
-Klíč `periods` obsahuje pro každý ročník začátek, konec a předpisy použité v tomto období. `just sources` pro každý předpis vybere poslední znění účinné k začátku období a všechny změny do jeho konce. Datum účinnosti u nedatovaného ELI ověří v metadatech. `just check` porovná roky s výčtem `Params.all` v Leanu. Rok s předpokladem (`Params.assumed`) mezi ně nepatří. Přebírá pravidla období `Params.period`, věty s podmínkou `[p.Enacted]` se na něj nevztahují a sestavení odmítne deklaraci pod `Assumption`, která nese `law_rule` nebo citaci.
+Klíč `periods` obsahuje pro každý ročník začátek, konec a předpisy použité v tomto období. `just sources` pro každý
+předpis vybere poslední znění účinné k začátku období a všechny změny do jeho konce. Datum účinnosti u nedatovaného ELI
+ověří v metadatech. `just check` porovná roky s výčtem `Params.all` v Leanu. Rok s předpokladem (`Params.assumed`) mezi
+ně nepatří. Přebírá pravidla období `Params.period`, věty s podmínkou `[p.Enacted]` se na něj nevztahují a sestavení
+odmítne deklaraci pod `Assumption`, která nese `law_rule` nebo citaci.
 
 ### Platnost citací
 
-Číselný parametr období nese rok použití prostřednictvím `LawPeriod`. Úryvek dokládající jeho hodnotu se označuje `.ruleFor 2026` nebo příslušným jiným ročníkem. Datum účinnosti zdrojového předpisu může patřit do předchozího roku. Kontrola ověřuje hodnotu pro každý ročník samostatně.
+Číselný parametr období nese rok použití prostřednictvím `LawPeriod`. Úryvek dokládající jeho hodnotu se označuje
+`.ruleFor 2026` nebo příslušným jiným ročníkem. Datum účinnosti zdrojového předpisu může patřit do předchozího roku.
+Kontrola ověřuje hodnotu pro každý ročník samostatně.
 
-U společného pravidla stačí jeden úryvek, pokud má celý příslušný uzel stejné znění ve všech dotčených letech. Přeřazení paragrafu pod novou hlavu zachová jeho identitu. Změněný text potřebuje citaci každé podoby, přečíslovaný odstavec citaci pro každý příslušný rok.
+U společného pravidla stačí jeden úryvek, pokud má celý příslušný uzel stejné znění ve všech dotčených letech. Přeřazení
+paragrafu pod novou hlavu zachová jeho identitu. Změněný text potřebuje citaci každé podoby, přečíslovaný odstavec
+citaci pro každý příslušný rok.
 
-`.inYear` vymezuje roční působnost, `.effectiveFrom` začátek pravidla a `.effectiveUntil` jeho konec. Citace platí pro znění účinná od uvedeného dne, respektive nejpozději k němu. Pravidlo, které novela nahradila, tak nese konec platnosti a jeho nástupce začátek (vzor: limity § 38g v `CzLaw/Zdp/Dpfo/Quotes.lean`). U každé věty `law_rule` s prvním parametrem typu `Params` kontrola vyžaduje právní oporu ve všech ročnících. Takto je ověřena například věta `tax16_mono` o neklesající dani podle § 16.
+`.inYear` vymezuje roční působnost, `.effectiveFrom` začátek pravidla a `.effectiveUntil` jeho konec. Citace platí pro
+znění účinná od uvedeného dne, respektive nejpozději k němu. Pravidlo, které novela nahradila, tak nese konec platnosti
+a jeho nástupce začátek (vzor: limity § 38g v `CzLaw/Zdp/Dpfo/Quotes.lean`). U každé věty `law_rule` s prvním parametrem
+typu `Params` kontrola vyžaduje právní oporu ve všech ročnících. Takto je ověřena například věta `tax16_mono` o
+neklesající dani podle § 16.
 
-Po obnově zapíše `just sources` do manifestu SHA-256 každého přiloženého souboru. `just check` ověřuje otisky i to, že každé deklarované znění má právě soubory JSONL a Markdown, takže ruční úprava textu znění, chybějící nebo přebytečný soubor kontrolou neprojde. Nezávislé sestavení jinam porovná s manifestem `python3 -BEs tools/source_manifest.py verify --out <adresář>`.
+Po obnově zapíše `just sources` do manifestu SHA-256 každého přiloženého souboru. `just check` ověřuje otisky i to, že
+každé deklarované znění má právě soubory JSONL a Markdown, takže ruční úprava textu znění, chybějící nebo přebytečný
+soubor kontrolou neprojde. Nezávislé sestavení jinam porovná s manifestem
+`python3 -BEs tools/source_manifest.py verify --out <adresář>`.
 
-Adresy vydavatele poskytují denní export. Pokud už obsahují novější dávku, použijte archivované soubory odpovídající hashům, např. `just bulk=/cesta/k/davce sources`. Pro běžný `just check` jsou potřebná znění přiložena v repozitáři.
+Adresy vydavatele poskytují denní export. Pokud už obsahují novější dávku, použijte archivované soubory odpovídající
+hashům, např. `just bulk=/cesta/k/davce sources`. Pro běžný `just check` jsou potřebná znění přiložena v repozitáři.
 
 Znění § 16 včetně podřízených uzlů zobrazíte následujícím příkazem.
 

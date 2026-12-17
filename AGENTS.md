@@ -11,13 +11,14 @@ hranice modelu drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
 
 - **[Rozhodnutí o architektuře](adrs/README.md)** eviduj v `adrs/` se stálým číslem, datem a odkazem z indexu.
   U změn zápisu dodržuj [pravidla verzování scénářů](adrs/0017-2026-12-15-verze-scenaru.md).
-
-- **Struktura `CzLaw/<předpis>/<téma>/`.** Kořen `CzLaw` je české právo, pod ním předpis podle zažité
-  zkratky nebo krátkého názvu (`Zdp` = 586/1992 Sb., `Dph` = 235/2004 Sb., `DanovyRad` = 280/2009 Sb., `ZdravotniPojistne` =
-  592/1992 Sb., `SocialniPojistne` = 589/1992 Sb.) a pod ním téma (`Zdp/Dpfo`, `Zdp/Dppo`, `Zdp/Mzdy`,
-  `Zdp/PausalniRezim`, `Dph/Tuzemsko`, `ZdravotniPojistne/Osvc`, `SocialniPojistne/Osvc`). Jmenný prostor
-  kopíruje cestu (`CzLaw.Zdp.Dpfo`); společné věci (peníze, citace) leží přímo v `CzLaw/`. Názvy modulů
-  UpperCamelCase podle konvence Leanu.
+- **Markdown** zalamuj na 120 znaků podle [.rumdl.toml](.rumdl.toml). Formátuj jen přes `just rumdl-fmt`
+  a projdi diff včetně odkazů, ukázek a bloků `dane`. Výběr dokumentů sdílí rumdl s testy dokumentace.
+  Generovaná znění v `sources/esbirka/` ověřuje manifest.
+- **Struktura `CzLaw/<předpis>/<téma>/`.** Kořen `CzLaw` je české právo, pod ním předpis podle zažité zkratky nebo
+  krátkého názvu (`Zdp` = 586/1992 Sb., `Dph` = 235/2004 Sb., `DanovyRad` = 280/2009 Sb., `ZdravotniPojistne` = 592/1992
+  Sb., `SocialniPojistne` = 589/1992 Sb.) a pod ním téma (`Zdp/Dpfo`, `Zdp/Dppo`, `Zdp/Mzdy`, `Zdp/PausalniRezim`,
+  `Dph/Tuzemsko`, `ZdravotniPojistne/Osvc`, `SocialniPojistne/Osvc`). Jmenný prostor kopíruje cestu (`CzLaw.Zdp.Dpfo`);
+  společné věci (peníze, citace) leží přímo v `CzLaw/`. Názvy modulů UpperCamelCase podle konvence Leanu.
 - **Korekce** patří do samostatné knihovny [`CzFixes/`](CzFixes/README.md). Ta smí importovat `CzLaw`.
   Opačný import je zakázaný. Korekce nemají `law_rule` ani citace předpisu. Korekce podle formulářů
   patří do `CzFixes/Formulare/`. Každá má stálé ID, důvod, přesné hodnoty před úpravou a po ní
@@ -31,9 +32,9 @@ hranice modelu drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
   jednu citaci `.rule`. Konstrukce modelu bez opory v předpisu atribut `law_rule` nenese.
 - **Předpoklad není pravidlo.** Parametr roku, který ještě nebyl vyhlášen, nese struktura `Assumption` bez
   `law_rule` a bez citace. Věta platná po jednotlivých obdobích vyžaduje `[p.Enacted]`.
-- **Částka ze zákona je pojmenovaná konstanta `law_rule`**, ne číslo uvnitř pravidla. Kontrola hledá její
-  hodnotu v citaci jako částku v Kč, procento, násobek nebo díl (dvanáctinu). Hodnotu odvozenou výpočtem (průměrná mzda) definuj
-  z takových konstant bez vlastního čísla.
+- **Částka ze zákona je pojmenovaná konstanta `law_rule`**, ne číslo uvnitř pravidla. Kontrola hledá její hodnotu v
+  citaci jako částku v Kč, procento, násobek nebo díl (dvanáctinu). Hodnotu odvozenou výpočtem (průměrná mzda) definuj z
+  takových konstant bez vlastního čísla.
 - **Ustanovení změněné během období cituj v každé podobě**, která v období platila, a doplň přechodné
   ustanovení, které mezi nimi rozhoduje (vzor: § 14 odst. 5 v `CzLaw/SocialniPojistne/Osvc/Quotes.lean`).
 - **Interpretace a zjednodušení se nepřikrývají.** Kde model zákon zužuje nebo vykládá, stojí to v komentáři
@@ -71,6 +72,7 @@ Scope je oblast repa, ne typ změny.
   Celý první řádek včetně scope má nejvýše 72 znaků.
   Zkratky a vlastní jména drží přirozené psaní (`DPFO`, `CLI`, `Lean`, `JSON`). Jediný povolený ne-ASCII znak
   je `§`. Rozkazovací způsob jako dosud (`over rozsah mesicu`, `pridej vetu o …`).
+
 - **Scope** je jednoslovný lowercase slug podle hlavního důvodu změny. Oprava výpočtu nebo důkazu DPFO má scope
   `dpfo`, i když vyžaduje nové pole JSON, úpravu příkladu, citaci nebo doplnění návodu. Scope `cli`
   použij, když je cílem samotné rozhraní, například validace JSON, hlášení chyby nebo zobrazení tabulky.
@@ -95,19 +97,25 @@ Scope je oblast repa, ne typ změny.
   | `build` | `lakefile.toml`, `lean-toolchain`, `lake-manifest.json`, `justfile`, CI |
 
   Nový předpis nebo téma dostane jednoslovný scope odvozený od svého adresáře.
+
 - **Tělo** odděl od předmětu prázdným řádkem. Napiš ho česky bez diakritiky v celých větách.
   Každá věta začíná velkým písmenem a končí tečkou. Vysvětli důvod změny a podle potřeby přidej
   ustanovení zákona, konkrétní scénář nebo ověřený výsledek. U triviální opravy lze tělo vynechat.
+
 - **Trailery** odděl od těla prázdným řádkem. U práce vytvořené modelem uveď `Model: <varianta> (<effort>)`
   s úplným názvem varianty modelu a nastavením effortu, např. `Model: GPT-6 Astra (max)`. Effort neodhaduj,
   přečti ho z nastavení session: Claude Code ho má v `$CLAUDE_EFFORT`, Codex v `model_reasoning_effort`
   (`~/.codex/config.toml`, pokud ho session nepřepsala). Při zapracování číslované revize přidej
   `Revize: <číslo>/<počet>`. Zachovej původní spoluautorství.
+
 - **Jeden commit, jeden logický celek.** Oprava nad rámec úkolu jde do vlastního commitu. Commit nesmí
   rozbít `just check`.
+
 - **Commituj jen explicitní cesty** (`git commit -- <cesty>` nebo `git add <cesty>`), nikdy `git add -A` ani
   `git commit -a`: v repu může souběžně pracovat víc agentů.
+
 - **Žádná osobní data** v popisu ani těle (viz Pravidla). Repo je veřejné.
+
 - **Nepushuj bez výslovné žádosti.** Historie na GitHubu se nepřepisuje.
 
 ## Příkazy
@@ -117,12 +125,16 @@ Scope je oblast repa, ne typ změny.
 - `./cz-tax check examples/scenare/osvc.md` — ověří zápis i vstup v modelu.
 - `./cz-tax dph examples/scenare/dph.md --formy --json` — spočítá DPH z dokladů a porovná právní formy.
 - `lake exe dpfo dppo examples/dppo.json` — spočítá daň firmy a její vypořádání.
-- `just check-fast` — sestavení, odkazy a vybrané testy scénářů, rozhraní a dokladu.
+- `just rumdl` — [kontrola Markdownu](doc/vyvoj.md#kontrola-markdownu) bez sestavení a bez sítě.
+- `just rumdl-fmt` — zalomení dlouhých odstavců a nová kontrola.
+- `just check-fast` — kontrola Markdownu, sestavení, odkazy a vybrané testy scénářů, rozhraní a dokladu.
 - `just bench` — medián běhů CLI nad syntetickými příklady.
-- `just check-docs` — sestavení, místní odkazy, kotvy a [spustitelné ukázky](doc/overeni.md#kontrola-dokumentace).
+- `just check-docs` — Markdown, sestavení, místní odkazy, kotvy a [spustitelné ukázky](doc/overeni.md#kontrola-dokumentace).
 - `just check-epo` — ověří [pracovní XML](doc/overeni.md#kontrola-pracovního-xml) proti oběma XSD z webu Finanční správy. Běžné testy pracují bez sítě.
-- `just check-report` — [HTML zprávy v Chromu](doc/overeni.md#kontrola-html-zprávy) včetně tisku. `just update-previews` navíc obnoví náhledy zprávy a terminálu.
-- `just check` — build a kontrola dokumentace + kontrola přiložených textů, citací a historických znění + testy nástrojů a CLI
-  + shoda s vnějšími případy v `examples/formulare/` a `examples/priklady/` s přehledem pokrytí.
+- `just check-report` — [HTML zprávy v Chromu](doc/overeni.md#kontrola-html-zprávy) včetně tisku. `just update-previews` navíc obnoví náhledy zprávy a
+  terminálu.
+- `just check` — sestavení, kontrola dokumentace, přiložených textů, citací a historických znění, testy nástrojů a CLI
+  a shoda s vnějšími případy v `examples/formulare/` a `examples/priklady/` s přehledem pokrytí.
 - `just fetch` — stáhne exporty e-Sbírky uvedené v manifestu do `.tmp/esel/.bulk` a ověří jejich velikost a SHA-256.
-- `just sources` — z ověřených exportů znovu vytvoří znění v `sources/esbirka/` a zapíše jejich otisky do manifestu (`tools/source_manifest.py build` a `record`).
+- `just sources` — z ověřených exportů znovu vytvoří znění v `sources/esbirka/` a zapíše jejich otisky do manifestu
+  (`tools/source_manifest.py build` a `record`).

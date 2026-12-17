@@ -27,7 +27,7 @@ mění daň, pojistné je v obou volbách stejné.
 zdravotní minimum za část měsíce a společný roční strop pro zaměstnání a OSVČ.
 Zvlášť ukazuje nárok na vrácení pojistného a skutečně vrácenou částku.
 
-### B. Daň z příjmů běžné s.r.o.
+### B. Daň z příjmů běžné společnosti s ručením omezeným
 
 Náklad na mzdu vstupuje do [porovnání OSVČ se s.r.o.](plany.md#osvč-nebo-sro).
 U [firmy s hospodářským rokem](../examples/dppo.json) výpočet začíná ziskem 1 000 000 Kč.

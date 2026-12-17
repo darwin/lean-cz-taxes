@@ -1,6 +1,8 @@
 # Roční daň při přijetí nabídky za akcie v roce 2026
 
-Při přijetí nabídky dostanu v roce 2026 za krátce držené soukromé akcie přesně 100 000 Kč. Časový test nesplním. Jde o jediný prodej cenných papírů za rok, vedle pořizovací ceny nemám žádné další výdaje. Mám ještě hrubou mzdu. Jsem český rezident a uplatňuji jen základní slevu na poplatníka. Zajímá mě pouze roční daň z příjmů.
+Při přijetí nabídky dostanu v roce 2026 za krátce držené soukromé akcie přesně 100 000 Kč. Časový test nesplním. Jde o
+jediný prodej cenných papírů za rok, vedle pořizovací ceny nemám žádné další výdaje. Mám ještě hrubou mzdu. Jsem český
+rezident a uplatňuji jen základní slevu na poplatníka. Zajímá mě pouze roční daň z příjmů.
 
 ```dane
 verze 1

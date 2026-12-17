@@ -226,9 +226,9 @@ začne vlastní vstup znovu. **V obou případech řada dál přenáší použit
 Rodinné poměry a příjmy, které se mají mezi roky změnit, upravte výslovně. Některé hodnoty, například
 zaplacené zálohy, se nedědí. Podrobnosti popisuje [výpočet přes více let](vstup/roky.md#výpočet-přes-více-let).
 
-Volba `korekce` platí pro celou řadu a patří před první rok. Pole `lhutaPriznani`, `mesicPrehledu`
-a [odhad parametrů](vstup/roky.md#rok-bez-vyhlášených-parametrů) patří pod příslušný rok.
-Odhad budoucích tržeb označte třeba `osvc.zivnost = ~1 200 000 Kč`. `odhad` použijte jen pro nevyhlášené parametry modelu.
+Volba `korekce` platí pro celou řadu a patří před první rok. Pole `lhutaPriznani`, `mesicPrehledu` a [odhad parametrů](vstup/roky.md#rok-bez-vyhlášených-parametrů)
+patří pod příslušný rok. Odhad budoucích tržeb označte třeba `osvc.zivnost = ~1 200 000 Kč`. `odhad` použijte jen pro
+nevyhlášené parametry modelu.
 
 ### Převzetí roční varianty
 
@@ -291,11 +291,11 @@ skupiny ho může zcela vynechat. V úspěšném paušálním režimu už obě p
 - `check` přijme částečný výpočet a upozorní na omezení. S `--strict` skončí kódem `1`, když některý
   výsledek pro daný účel chybí nebo je nesrovnatelný. Předpoklady odhadu a neověřené korekce vypíše
   i při úspěchu. Otazník `?` ve vybraných variantách vždy zastaví výpočet.
-- `diff --detail` uvede změny polí. U nesrovnatelné dvojice nechá `diff --json` pole `rozdily` prázdné. `report` vyčlení dotčené
-  varianty mimo pořadí. Při otázce na daň, doplatek nebo jedno pojistné se porovnává jen zvolená veličina.
-- `run` a `years` v terminálovém souhrnu označí neúplné odvody a tok pomlčkou. Podrobný
-  rozpis i JSON obsahují také dílčí součty modelu. Bez `--strict` je před interpretací zkontrolujte. U `show` a `compile` můžete přísnou kontrolou podmínit výstup,
-  formát překladu se nemění.
+- `diff --detail` uvede změny polí. U nesrovnatelné dvojice nechá `diff --json` pole `rozdily` prázdné. `report` vyčlení
+  dotčené varianty mimo pořadí. Při otázce na daň, doplatek nebo jedno pojistné se porovnává jen zvolená veličina.
+- `run` a `years` v terminálovém souhrnu označí neúplné odvody a tok pomlčkou. Podrobný rozpis i JSON obsahují také
+  dílčí součty modelu. Bez `--strict` je před interpretací zkontrolujte. U `show` a `compile` můžete přísnou kontrolou
+  podmínit výstup, formát překladu se nemění.
 - V JSON pro `check`, `run` a `years` čtěte `kontrola.ucel`, `uplne`, `srovnatelne`, `polozky` a `upozorneni`.
   Úspěšné `ok` říká, že scénář lze zpracovat. Každé upozornění má stálé `id`, `druh`, `rok`, `nazev`,
   `pole` a `zprava`. `index` odkazuje na položku výsledku a `oddil` na vstupní variantu nebo rok, od nuly.

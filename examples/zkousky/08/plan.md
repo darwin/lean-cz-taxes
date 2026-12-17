@@ -2,9 +2,11 @@
 
 Mám padesát tisíc měsíčně v práci, kolik mi zbude za rok?
 
-Rok 2026, běžný pracovní poměr u jediného zaměstnavatele, hrubého 50 000 Kč v každém z dvanácti měsíců. Podepsané prohlášení, bez doplatku do minima. Chci čistý tok po dani a pojistném zaměstnance, žádné další pohyby peněz.
+Rok 2026, běžný pracovní poměr u jediného zaměstnavatele, hrubého 50 000 Kč v každém z dvanácti měsíců. Podepsané
+prohlášení, bez doplatku do minima. Chci čistý tok po dani a pojistném zaměstnance, žádné další pohyby peněz.
 
-Počítám jen se základní slevou na poplatníka. Do přijatých peněz vstupuje součet hrubých mezd. Daň a pojistné zaměstnance se odečtou ve výpočtu.
+Počítám jen se základní slevou na poplatníka. Do přijatých peněz vstupuje součet hrubých mezd. Daň a pojistné
+zaměstnance se odečtou ve výpočtu.
 
 ```dane
 verze 1

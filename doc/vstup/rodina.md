@@ -42,10 +42,10 @@ Limit 48 000 Kč platí společně.
 
 ## Manžel a děti
 
-Pole `osobni.deti` obsahuje seznam dětí. Při zápisu `[false, true]` se pořadí určí podle místa
-v seznamu. Druhé dítě má v tomto příkladu průkaz ZTP/P. Objekt `{"poradi": n, "ztpp": b}` určí pořadí dítěte v domácnosti, které rozhoduje
-o částce i tehdy, když si rodiče děti rozdělí (§ 35c odst. 1).
-Pořadí musí být kladné a v každém měsíci jedinečné. Samotné druhé či třetí dítě lze zadat objektem.
+Pole `osobni.deti` obsahuje seznam dětí. Při zápisu `[false, true]` se pořadí určí podle místa v seznamu. Druhé dítě má
+v tomto příkladu průkaz ZTP/P. Objekt `{"poradi": n, "ztpp": b}` určí pořadí dítěte v domácnosti, které rozhoduje o
+částce i tehdy, když si rodiče děti rozdělí (§ 35c odst. 1). Pořadí musí být kladné a v každém měsíci jedinečné. Samotné
+druhé či třetí dítě lze zadat objektem.
 
 ### Měsíce nároku
 

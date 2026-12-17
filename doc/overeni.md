@@ -43,7 +43,8 @@ formuláře jen zopakují zadanou částku.
 - **Pokrytí** pod tabulkou rozlišuje použití deklarace ve výpočtu a skutečné porovnání řádku.
   I použitá sazba může být pro konkrétní výsledek bez vlivu. To zkoušíme [změnou konstant](#které-částky-případy-hlídají).
 
-Přehled sestavuje `tools/external_cases.py` ze záznamů a `just check` ověří, že tabulky níže záznamům odpovídají. Po přidání nebo odebrání případu je obnoví `python3 -BEs tools/external_cases.py --write-doc`.
+Přehled sestavuje `tools/external_cases.py` ze záznamů a `just check` ověří, že tabulky níže záznamům odpovídají. Po
+přidání nebo odebrání případu je obnoví `python3 -BEs tools/external_cases.py --write-doc`.
 
 <!-- vnejsi-pripady:zacatek -->
 
@@ -55,7 +56,8 @@ Přehled sestavuje `tools/external_cases.py` ze záznamů a `just check` ověř�
 | výuka | 6 | 28 | 151 | 143 | 11 | 2 |
 | **celkem** | **34** | **251** | **1287** | **1167** | **45** | **31** |
 
-Z 388 deklarací s oporou pravidla se varianty vnějších případů dotknou 312. Z 148 druhů řádků tabulky porovnávají případy 95.
+Z 388 deklarací s oporou pravidla se varianty vnějších případů dotknou 312.
+Z 148 druhů řádků tabulky porovnávají případy 95.
 
 <details>
 <summary>Jednotlivé zdroje a odkazy na záznamy</summary>
@@ -101,7 +103,11 @@ Z 388 deklarací s oporou pravidla se varianty vnějších případů dotknou 31
 
 <!-- vnejsi-pripady:konec -->
 
-`just check` vypíše také seznam deklarací s oporou pravidla, kterých se žádný případ nedotkl, a druhů řádků tabulky, které žádný případ neporovnává. Dotčené deklarace se berou z [dokladu varianty](vystup.md#doklad-v-json), u ostatních příkazů ze seznamu v nástroji a z deklarací u porovnávaných lhůt v JSON. Doklad uvádí pravidla celé větve výpočtu. Deklarace je tedy „dotčená“, i když by se její chyba v porovnaném řádku neprojevila. Řádky s měsícem, plátcem, rokem ztráty nebo pořadím nemovité věci tvoří jeden druh.
+`just check` vypíše také seznam deklarací s oporou pravidla, kterých se žádný případ nedotkl, a druhů řádků tabulky,
+které žádný případ neporovnává. Dotčené deklarace se berou z [dokladu varianty](vystup.md#doklad-v-json), u ostatních příkazů ze seznamu v
+nástroji a z deklarací u porovnávaných lhůt v JSON. Doklad uvádí pravidla celé větve výpočtu. Deklarace je tedy
+„dotčená“, i když by se její chyba v porovnaném řádku neprojevila. Řádky s měsícem, plátcem, rokem ztráty nebo pořadím
+nemovité věci tvoří jeden druh.
 
 ## Co spouští kontrola projektu
 
@@ -111,17 +117,25 @@ Zvlášť se spouští zkouška změnou konstant i srovnání s [OECD](#hromadn�
 
 ### Věty
 
-`lake build` ověří jádrem Leanu všechny věty modelu. Jejich přehled s konkrétními částkami uvádí [Co model počítá a dokazuje](vysledky.md).
+`lake build` ověří jádrem Leanu všechny věty modelu. Jejich přehled s konkrétními částkami uvádí
+[Co model počítá a dokazuje](vysledky.md).
 
 ### Citace
 
-Příkaz `just check` ověří každý úryvek z modulů `Quotes.lean` proti příslušnému uzlu znění v `sources/esbirka/` a vypíše počet citací, pokrytých deklarací a číselných hodnot. Každá citace nese druh: opora pravidla, podmínka přenesená na vstup, nebo ustanovení mimo model. Počítající deklarace musí mít aspoň jednu oporu a výpis uvádí počty podle druhu. Ke každé číselné konstantě patří alespoň jeden úryvek s jedinou číselnou hodnotou. Kontrola ji rozpozná jako částku v Kč, procento, násobek, díl (dvanáctinu) nebo desetinné číslo. Číslo musí být celé i v původním ustanovení včetně znaménka a všech skupin tisíců. Například samotný konec částky 1 600 000 Kč nedokládá částku 600 000 Kč. Stejná kontrola platí pro historická znění. Průměrná mzda a hranice sazby a bonusu se z takto ověřených konstant počítají.
+Příkaz `just check` ověří každý úryvek z modulů `Quotes.lean` proti příslušnému uzlu znění v `sources/esbirka/` a vypíše
+počet citací, pokrytých deklarací a číselných hodnot. Každá citace nese druh: opora pravidla, podmínka přenesená na
+vstup, nebo ustanovení mimo model. Počítající deklarace musí mít aspoň jednu oporu a výpis uvádí počty podle druhu. Ke
+každé číselné konstantě patří alespoň jeden úryvek s jedinou číselnou hodnotou. Kontrola ji rozpozná jako částku v Kč,
+procento, násobek, díl (dvanáctinu) nebo desetinné číslo. Číslo musí být celé i v původním ustanovení včetně znaménka a
+všech skupin tisíců. Například samotný konec částky 1 600 000 Kč nedokládá částku 600 000 Kč. Stejná kontrola platí pro
+historická znění. Průměrná mzda a hranice sazby a bonusu se z takto ověřených konstant počítají.
 
 Jak se znění vybírají pro jednotlivá období, popisuje [Zdroj dat](vyvoj.md#zdroj-dat).
 
 ### Kontrola dokumentace
 
-`just check-docs` sestaví projekt a spustí [testy dokumentace](../tools/test_docs.py).
+`just check-docs` zkontroluje [formát Markdownu](vyvoj.md#kontrola-markdownu), sestaví projekt
+a spustí [testy dokumentace](../tools/test_docs.py).
 Stejná kontrola je součástí `just check` i CI. Ověřuje místní řádkové odkazy Markdownu,
 kotvy nadpisů, pojmenované kotvy a rozsahy řádků. Odkazy na web při ní zůstávají bez kontroly.
 U [mapy nástrojů](../tools/README.md) také vyžaduje odkaz na každý modul, skript a styl v `tools/`.
@@ -207,7 +221,9 @@ Tyto příklady ověřují práci se vstupem. Do počtu vnějších případů j
 
 ## Vnější případy
 
-Vnější případ je syntetický vstup s hodnotami, které pro něj ukázal zdroj mimo tento repozitář. `just check` každý případ spočítá modelem a porovná řádek po řádku. Rozdíl musí mít zapsaný důvod, jinak kontrola neprojde. Neprojde ani tehdy, když zapsaná odchylka přestala platit.
+Vnější případ je syntetický vstup s hodnotami, které pro něj ukázal zdroj mimo tento repozitář. `just check` každý
+případ spočítá modelem a porovná řádek po řádku. Rozdíl musí mít zapsaný důvod, jinak kontrola neprojde. Neprojde ani
+tehdy, když zapsaná odchylka přestala platit.
 
 | Druh zdroje | Co se zaznamenává | Adresář |
 | --- | --- | --- |
@@ -263,20 +279,28 @@ Ručně zadaná hodnota ani zaznamenaná odchylka nemohou sloužit jako doklad k
 
 ### Které částky případy hlídají
 
-Kontrola citací ověřuje každou částku ze zákona proti jeho textu. I správně citovanou částku může model chybně použít. Vnější případy pomáhají takovou chybu odhalit. Které hodnoty některý případ skutečně hlídá, zjistí samostatně spouštěný nástroj:
+Kontrola citací ověřuje každou částku ze zákona proti jeho textu. I správně citovanou částku může model chybně použít.
+Vnější případy pomáhají takovou chybu odhalit. Které hodnoty některý případ skutečně hlídá, zjistí samostatně spouštěný
+nástroj:
 
 ```bash
 python3 -BEs tools/mutate_constants.py
 ```
 
-Nástroj změní každou číselnou konstantu s citací o nejmenší krok nahoru i dolů (korunu, procentní bod, jeden násobek, poslední desetinné místo) a přepočte všechny vnější případy. Změnu zachytí případ, kterému se změní aspoň jedna porovnávaná hodnota. Upravený výpočet sestaví v dočasném prostředí Leanu stejně jako [dopad sněmovního tisku](aviza.md). Hodnotu s rokem mění jen v tomto roce. Volba `--deklarace <jméno>` omezí běh na vybrané konstanty a `--json` vypíše u každé změny případy, které ji zachytily. Celý běh trvá desítky sekund a do `just check` nepatří.
+Nástroj změní každou číselnou konstantu s citací o nejmenší krok nahoru i dolů (korunu, procentní bod, jeden násobek,
+poslední desetinné místo) a přepočte všechny vnější případy. Změnu zachytí případ, kterému se změní aspoň jedna
+porovnávaná hodnota. Upravený výpočet sestaví v dočasném prostředí Leanu stejně jako [dopad sněmovního tisku](aviza.md). Hodnotu s
+rokem mění jen v tomto roce. Volba `--deklarace <jméno>` omezí běh na vybrané konstanty a `--json` vypíše u každé změny
+případy, které ji zachytily. Celý běh trvá desítky sekund a do `just check` nepatří.
 
 Dne 15. 12. 2026 zachytilo 251 případů obě změny u 59 ze 124 hodnot, jen jednu u 10 a žádnou u 55.
 Všech 248 změněných výpočtů se podařilo sestavit. Změnu základní sazby DPFO z 15 % na 16 % zachytilo
 85 případů, stejně jako změnu na 14 %. Zvýšení násobku rozhodné částky z 2,4 na 2,5 zachytilo 39 případů,
 snížení na 2,3 jich zachytilo 40.
 
-[První dva případy DPFDP7 za rok 2025](../examples/formulare/dpfdp7.json) zachycují dar nad 30% stropem při mzdě 300 142 Kč. Formulář strop nepočítá a řádek 46 přijme v celých Kč tak, jak ho poplatník zapíše. S 90 043 Kč vyjde daň stejně jako v modelu, s 90 042 Kč o 15 Kč vyšší ([otázka 9](otazky.md#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2)).
+[První dva případy DPFDP7 za rok 2025](../examples/formulare/dpfdp7.json) zachycují dar nad 30% stropem při mzdě 300 142 Kč. Formulář strop nepočítá a
+řádek 46 přijme v celých Kč tak, jak ho poplatník zapíše. S 90 043 Kč vyjde daň stejně jako v modelu, s 90 042 Kč o 15
+Kč vyšší ([otázka 9](otazky.md#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2)).
 
 ## Mzdy a dohody u jednoho plátce
 
@@ -303,16 +327,18 @@ Výběr sazby a přiřazení dokladů k období ověřují [samostatné testy](.
 
 ## Přiznání s.r.o. a výplata podílu
 
-V [DPPDP9 za rok 2025](../examples/formulare/dppdp9.json) i [DPPD10 za rok 2026](../examples/formulare/dppd10.json) jsme 12. 12. 2026 zadali do řádku 10 pouze výsledek hospodaření. Řádky s uvedeným základem a daní dopočítal formulář. Poslední dva sloupce tabulky pocházejí z příkazu `sro`.
-Toto porovnání se týká výpočtu daně ze zisku bez úprav. [Odpisy, ztráty a vyúčtování](dppo.md)
-příkazu `dppo` mají [samostatné testy](../tools/test_business.py).
+V [DPPDP9 za rok 2025](../examples/formulare/dppdp9.json) i [DPPD10 za rok 2026](../examples/formulare/dppd10.json) jsme 12. 12. 2026 zadali do řádku 10 pouze výsledek hospodaření. Řádky s
+uvedeným základem a daní dopočítal formulář. Poslední dva sloupce tabulky pocházejí z příkazu `sro`. Toto porovnání se
+týká výpočtu daně ze zisku bez úprav. [Odpisy, ztráty a vyúčtování](dppo.md) příkazu `dppo` mají [samostatné testy](../tools/test_business.py).
 
 | Zisk v Kč | Ř. 270 | Ř. 290, 330 a 340 | Srážka | Čistá výplata |
 | ---: | ---: | ---: | ---: | ---: |
 | 999 999 | 999 000 | 209 790 | 118 531 | 671 678 |
 | 1 000 000 | 1 000 000 | 210 000 | 118 500 | 671 500 |
 
-Milionový vstup včetně čisté výplaty dokládá [příklad Ekonomikonu](../examples/priklady/ekonomikon-sro-2026.json). U [společníka A na portálu POHODA](../examples/priklady/pohoda-srazka-podil.json) se liší základ srážky o 70 haléřů. Srážka je shodně 5 209 Kč. Rozdíl mezi zaokrouhlením samotné daně a obou kroků kontroluje test s výplatou 6,99 Kč.
+Milionový vstup včetně čisté výplaty dokládá [příklad Ekonomikonu](../examples/priklady/ekonomikon-sro-2026.json). U [společníka A na portálu POHODA](../examples/priklady/pohoda-srazka-podil.json) se liší základ
+srážky o 70 haléřů. Srážka je shodně 5 209 Kč. Rozdíl mezi zaokrouhlením samotné daně a obou kroků kontroluje test s
+výplatou 6,99 Kč.
 
 ## Přiznání fyzických osob za rok 2026
 
@@ -337,17 +363,31 @@ a kontrola roku upozornila na možnost podání až od 1. 1. 2027. Všechny vstu
 
 ## Testovací data pro období 2025
 
-Pro kontrolu na korunu používáme řádky českých formulářů, řešené příklady a zveřejněné hranice účasti na pojištění. OECD poskytuje 804 mzdových scénářů s očekávanou daní pro čtyři typy domácností. Rozhodující je rok příjmů. Například publikace *Taxing Wages 2026* uvádí české výpočty za rok 2025. [Česká kapitola OECD](https://www.oecd.org/en/publications/taxing-wages-2026_3a5169ef-en/full-report/czechia_f8f85811.html)
+Pro kontrolu na korunu používáme řádky českých formulářů, řešené příklady a zveřejněné hranice účasti na pojištění. OECD
+poskytuje 804 mzdových scénářů s očekávanou daní pro čtyři typy domácností. Rozhodující je rok příjmů. Například
+publikace *Taxing Wages 2026* uvádí české výpočty za rok 2025. [Česká kapitola OECD](https://www.oecd.org/en/publications/taxing-wages-2026_3a5169ef-en/full-report/czechia_f8f85811.html)
 
-Dne 9. 12. 2026 jsme porovnali model s živými formuláři za **období 2025**. Finanční správa už vydala přiznání za rok 2026 a jeho pokyny. PDF tiskopis 25 5405 vzor 30 řádky nedopočítává. Zveřejněný popis struktury DPFDP7 tehdy uváděl pouze roky 2024 a 2025. Nejnovější dostupný roční přehled ePortálu ČSSZ byl za rok 2025. U záznamů formulářů proto porovnáváme stejný rok příjmů a zachováváme hodnoty, které formulář při ověření ukázal. [Tiskopisy FS pro rok 2026](https://financnisprava.gov.cz/cs/dane/danove-tiskopisy?rok=2026), [struktura EPO](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFDP7), [přehled ČSSZ](https://eportal.cssz.gov.cz/tiskopis-osvc-2025)
+Dne 9. 12. 2026 jsme porovnali model s živými formuláři za **období 2025**. Finanční správa už vydala přiznání za rok
+2026 a jeho pokyny. PDF tiskopis 25 5405 vzor 30 řádky nedopočítává. Zveřejněný popis struktury DPFDP7 tehdy uváděl
+pouze roky 2024 a 2025. Nejnovější dostupný roční přehled ePortálu ČSSZ byl za rok 2025. U záznamů formulářů proto
+porovnáváme stejný rok příjmů a zachováváme hodnoty, které formulář při ověření ukázal. [Tiskopisy FS pro rok 2026](https://financnisprava.gov.cz/cs/dane/danove-tiskopisy?rok=2026),
+[struktura EPO](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFDP7), [přehled ČSSZ](https://eportal.cssz.gov.cz/tiskopis-osvc-2025)
 
-- Dvě zadání téže mzdy a daru ukazují, co způsobí posun řádku 46 o korunu. Třetí případ ověřuje i § 8 a vyúčtování paušálních záloh. Při dani 675 Kč a zaplacené daňové části 1 200 Kč ukázalo EPO na řádku 91 částku −525 Kč. [Příklady darů](../examples/formulare/dpfdp7.json), [příklad vypořádání](../examples/formulare/dpfdp7-pausal.json)
-- [Přehled ČPZP](../examples/formulare/cpzp-osvc.json) dopočítal v pěti bězích pojistné a přeplatek nebo doplatek. Při základu 200 000 Kč kleslo pojistné z 37 712 Kč na 21 999 Kč při sedmi měsících s minimem a na 13 500 Kč bez minima. Řádek 43 má proti tabulce modelu opačné znaménko. Tři případy oddílu 6 ověřují výslednou zálohu pro rok 2026. Volbu minima 3 306 Kč, výpočtu nebo nuly provádí uživatel.
-- Na stejných vstupech dávají výpočetní skripty v PDF [VZP](https://www.vzp.cz/formulare/prehled-osvc-2025.pdf), [OZP](https://www.ozp.cz/web/files/formulare/OSVC_2025_OZP_web.pdf) a [VoZP](https://www.vozp.cz/assets/prehled-osvc-za-rok-2025-%28elektronicky-pdf-formular-pro-vyplneni-na-pc%29.pdf) stejné řádky 9, 14, 16, 43 a doporučení 51 jako ČPZP. Dne 12. 12. 2026 jsme spustili aritmetiku skriptů s dosazenými poli. Tato kontrola nezahrnuje uživatelské rozhraní PDF.
+- Dvě zadání téže mzdy a daru ukazují, co způsobí posun řádku 46 o korunu. Třetí případ ověřuje i § 8 a vyúčtování
+  paušálních záloh. Při dani 675 Kč a zaplacené daňové části 1 200 Kč ukázalo EPO na řádku 91 částku −525 Kč.
+  [Příklady darů](../examples/formulare/dpfdp7.json), [příklad vypořádání](../examples/formulare/dpfdp7-pausal.json)
+- [Přehled ČPZP](../examples/formulare/cpzp-osvc.json) dopočítal v pěti bězích pojistné a přeplatek nebo doplatek. Při základu 200 000 Kč kleslo pojistné z 37
+  712 Kč na 21 999 Kč při sedmi měsících s minimem a na 13 500 Kč bez minima. Řádek 43 má proti tabulce modelu opačné
+  znaménko. Tři případy oddílu 6 ověřují výslednou zálohu pro rok 2026. Volbu minima 3 306 Kč, výpočtu nebo nuly provádí
+  uživatel.
+- Na stejných vstupech dávají výpočetní skripty v PDF [VZP](https://www.vzp.cz/formulare/prehled-osvc-2025.pdf), [OZP](https://www.ozp.cz/web/files/formulare/OSVC_2025_OZP_web.pdf) a [VoZP](https://www.vozp.cz/assets/prehled-osvc-za-rok-2025-%28elektronicky-pdf-formular-pro-vyplneni-na-pc%29.pdf) stejné řádky 9, 14, 16, 43 a doporučení 51
+  jako ČPZP. Dne 12. 12. 2026 jsme spustili aritmetiku skriptů s dosazenými poli. Tato kontrola nezahrnuje uživatelské
+  rozhraní PDF.
 
 ### Haléře v přehledu za rok 2025
 
-Při dvanácti měsících činnosti, pojištění i minima vyšlo v ČPZP a ve skriptech PDF následující pojistné a doporučení před volbou typu zálohy. [Věta v Leanu](../CzLaw/ZdravotniPojistne/Osvc/Theorems.lean) používá pro zálohu rok 2026. U těchto základů minimum výpočet nezmění.
+Při dvanácti měsících činnosti, pojištění i minima vyšlo v ČPZP a ve skriptech PDF následující pojistné a doporučení
+před volbou typu zálohy. [Věta v Leanu](../CzLaw/ZdravotniPojistne/Osvc/Theorems.lean) používá pro zálohu rok 2026. U těchto základů minimum výpočet nezmění.
 
 | Řádek 3 v Kč | ČPZP ř. 16 / 51 | Všechna tři PDF ř. 16 / 51 | Model – pojistné / záloha |
 | ---: | ---: | ---: | ---: |
@@ -356,38 +396,99 @@ Při dvanácti měsících činnosti, pojištění i minima vyšlo v ČPZP a ve 
 | 800 000,02 | 54 001 / 4 500 | 54 001 / 4 500 | 54 001 / 4 501 |
 | 800 000,15 | 54 001 / 4 501 | 54 001 / 4 500 | 54 001 / 4 501 |
 
-ČPZP při základu 800 000,01 Kč zobrazila na řádku 14 částku 400 000,01 Kč. Skripty počítají s 400 000,005 Kč. VZP a OZP před zaokrouhlením nahoru odečítají 0,001 Kč. VoZP odřízne místa za tisícinami. Model zaokrouhluje přesný výsledek nahoru. U řádku 16 se navíc v PDF násobí poměrem řádku 5 k řádku 4, zde vždy jedna.
+ČPZP při základu 800 000,01 Kč zobrazila na řádku 14 částku 400 000,01 Kč. Skripty počítají s 400 000,005 Kč. VZP a OZP
+před zaokrouhlením nahoru odečítají 0,001 Kč. VoZP odřízne místa za tisícinami. Model zaokrouhluje přesný výsledek
+nahoru. U řádku 16 se navíc v PDF násobí poměrem řádku 5 k řádku 4, zde vždy jedna.
 
 ### Přehled ČSSZ a přílohy přiznání
 
-- Prvních pět běhů přehledu ČSSZ zachycuje celoroční hlavní i vedlejší činnost. Při základu 373 953 Kč ukázal formulář vyměřovací základ 205 675 Kč a pojistné 60 058 Kč, shodně s modelem. Další příklady zachycují obě strany hranice účasti pro každý rok. Rozhodná částka je 111 736 Kč pro rok 2025 a 117 521 Kč pro rok 2026. Při výpočtu za rok 2025 souhlasí všechny porovnávané řádky ČSSZ. [Řádky přehledu](../examples/formulare/cssz-osvc.json), [ČSSZ – povinná účast](https://www.cssz.gov.cz/duchodove-pojisteni-osvc-povinna-ucast)
-- Dalších šest [běhů ČSSZ](../examples/formulare/cssz-osvc.json) ověřuje rozdělení roku, vyloučené měsíce, souběh se zaměstnáním, slevu a přehled po překročení pásma. Oddíl F je u dvou z nich samostatným případem roku 2026. Vstupem zálohy je základ předchozího roku. U vedlejší činnosti má řádek 22 devět měsíců, pro zálohu se použije všech dvanáct z řádku 21. Záloha činí 1 574 Kč. U přechodu mezi činnostmi je záloha na hlavní činnost 8 030 Kč.
-- [Zadání ČSSZ pro programátory, str. 2 až 9](https://www.cssz.gov.cz/documents/20143/3201321/OSVC25+Zad%C3%A1n%C3%AD+pro+program%C3%A1tory.pdf/6a916774-8f0a-31a0-c914-26d0e545c1ea#page=2) odpovídá modelu v rozdělení podle měsíců řádku 22, použití 55 % na řádku 25, omezení řádku 31 zbytkem do maxima s dolní mezí nula a ve slevě z poměrného základu podle řádku 21. U vedlejší činnosti na str. 5 vztahuje popis řádku 27 rozhodnou částku k řádku 25. Formulář i model posuzují daňový základ, jak ukazuje vznik účasti při 111 736 Kč. Maximum 2 234 726 Kč na str. 8 u řádku 28 je překlep. Pro řádek 31 platí 2 234 736 Kč. U běžné hlavní činnosti platila minimální záloha 5 720 Kč jen do června 2026.
-- [Šest řešení portálu POHODA](../examples/priklady/pohoda-osvc-2025.json) porovnává oba vyměřovací základy, obě pojistná a součet. Při narození dítěte 13. července a základu 200 000 Kč vychází důchodové pojistné 44 609 Kč a zdravotní 21 999 Kč. V těchto případech nemá vliv, že článek popisuje zaokrouhlení až po sečtení obou základů, zatímco model zaokrouhluje každou část zvlášť.
-- Dne 12. 12. 2026 přibylo dvacet běhů plného přiznání s přílohami č. 1 až 4 a dva běhy zjednodušeného přiznání zaměstnance DPFZC2. Pokrývají výdaje procentem z příjmů u jedné i tří činností včetně stropu, úpravy podle § 23 odst. 8, ztrátu běžného roku i ztrátu z minulých let, nájem, druhy příjmů § 10 se ztrátou jednoho z nich, slevy na manžela, invaliditu a ZTP/P, děti po měsících s bonusem, odpočty, prostý zápočet, samostatný základ a zálohy podle § 38a. Formulář dopočítává výdaje procentem, slevy a zvýhodnění z měsíců, koeficient zápočtu i všechny součtové řádky. Zadávají se příjmy, sazby, měsíce, řádky 107 a 108 spolupráce a řádek 406 přílohy č. 4. Budoucí zálohy uvádí stránka Zálohy textem. S výchozími korekcemi souhlasí všech dvacet běhů plného přiznání s přílohami na všech porovnávaných řádcích. Sedm z nich dokládá zaokrouhlení výdajů podle § 7 a § 9, přesnost koeficientu nebo zálohy po zápočtu. U darů v dřívějších záznamech zůstávají odchylky. [Přílohy a zálohy](../examples/formulare/dpfdp7-prilohy.json), [zjednodušené přiznání](../examples/formulare/dpfzc2.json), [otázka 9](otazky.md#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2), [hranice u zápočtu](hranice-modelu.md)
+- Prvních pět běhů přehledu ČSSZ zachycuje celoroční hlavní i vedlejší činnost. Při základu 373 953 Kč ukázal formulář
+  vyměřovací základ 205 675 Kč a pojistné 60 058 Kč, shodně s modelem. Další příklady zachycují obě strany hranice
+  účasti pro každý rok. Rozhodná částka je 111 736 Kč pro rok 2025 a 117 521 Kč pro rok 2026. Při výpočtu za rok 2025
+  souhlasí všechny porovnávané řádky ČSSZ. [Řádky přehledu](../examples/formulare/cssz-osvc.json), [ČSSZ – povinná účast](https://www.cssz.gov.cz/duchodove-pojisteni-osvc-povinna-ucast)
+- Dalších šest [běhů ČSSZ](../examples/formulare/cssz-osvc.json) ověřuje rozdělení roku, vyloučené měsíce, souběh se zaměstnáním, slevu a přehled po
+  překročení pásma. Oddíl F je u dvou z nich samostatným případem roku 2026. Vstupem zálohy je základ předchozího roku.
+  U vedlejší činnosti má řádek 22 devět měsíců, pro zálohu se použije všech dvanáct z řádku 21. Záloha činí 1 574 Kč. U
+  přechodu mezi činnostmi je záloha na hlavní činnost 8 030 Kč.
+- [Zadání ČSSZ pro programátory, str. 2 až 9](https://www.cssz.gov.cz/documents/20143/3201321/OSVC25+Zad%C3%A1n%C3%AD+pro+program%C3%A1tory.pdf/6a916774-8f0a-31a0-c914-26d0e545c1ea#page=2) odpovídá modelu v rozdělení podle měsíců řádku 22, použití 55 % na řádku
+  25, omezení řádku 31 zbytkem do maxima s dolní mezí nula a ve slevě z poměrného základu podle řádku 21. U vedlejší
+  činnosti na str. 5 vztahuje popis řádku 27 rozhodnou částku k řádku 25. Formulář i model posuzují daňový základ, jak
+  ukazuje vznik účasti při 111 736 Kč. Maximum 2 234 726 Kč na str. 8 u řádku 28 je překlep. Pro řádek 31 platí 2 234
+  736 Kč. U běžné hlavní činnosti platila minimální záloha 5 720 Kč jen do června 2026.
+- [Šest řešení portálu POHODA](../examples/priklady/pohoda-osvc-2025.json) porovnává oba vyměřovací základy, obě pojistná a součet. Při narození dítěte 13. července
+  a základu 200 000 Kč vychází důchodové pojistné 44 609 Kč a zdravotní 21 999 Kč. V těchto případech nemá vliv, že
+  článek popisuje zaokrouhlení až po sečtení obou základů, zatímco model zaokrouhluje každou část zvlášť.
+- Dne 12. 12. 2026 přibylo dvacet běhů plného přiznání s přílohami č. 1 až 4 a dva běhy zjednodušeného přiznání
+  zaměstnance DPFZC2. Pokrývají výdaje procentem z příjmů u jedné i tří činností včetně stropu, úpravy podle § 23 odst.
+  8, ztrátu běžného roku i ztrátu z minulých let, nájem, druhy příjmů § 10 se ztrátou jednoho z nich, slevy na manžela,
+  invaliditu a ZTP/P, děti po měsících s bonusem, odpočty, prostý zápočet, samostatný základ a zálohy podle § 38a.
+  Formulář dopočítává výdaje procentem, slevy a zvýhodnění z měsíců, koeficient zápočtu i všechny součtové řádky.
+  Zadávají se příjmy, sazby, měsíce, řádky 107 a 108 spolupráce a řádek 406 přílohy č. 4. Budoucí zálohy uvádí stránka
+  Zálohy textem. S výchozími korekcemi souhlasí všech dvacet běhů plného přiznání s přílohami na všech porovnávaných
+  řádcích. Sedm z nich dokládá zaokrouhlení výdajů podle § 7 a § 9, přesnost koeficientu nebo zálohy po zápočtu. U darů
+  v dřívějších záznamech zůstávají odchylky. [Přílohy a zálohy](../examples/formulare/dpfdp7-prilohy.json), [zjednodušené přiznání](../examples/formulare/dpfzc2.json), [otázka 9](otazky.md#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2),
+  [hranice u zápočtu](hranice-modelu.md)
 
 ### Řešené a úřední příklady
 
 Zdroje jsme znovu otevřeli 11. 12. 2026 a zapsali do [`examples/priklady/`](../examples/priklady/).
 
-- **Tabulka ČSSZ.** Pro 1 až 12 měsíců vedlejší činnosti uvádí ČSSZ přesné rozhodné částky. U každé porovnáváme základ o korunu nižší, přesně na hranici a o korunu vyšší. Za celý rok je hranicí 111 736 Kč, za jediný měsíc 9 304 Kč.
-- **Veterinární univerzita Brno.** OSVČ s příjmy 860 000 Kč a skutečnými výdaji 250 000 Kč má po základní slevě daň 60 660 Kč, zdravotní pojistné 41 175 Kč a důchodové pojistné 97 966 Kč. Při zaplacených zdravotních zálohách 31 524 Kč činí doplatek 9 651 Kč. Novou zálohu na důchodové pojistné cvičení počítá jako dvanáctinu ročního pojistného, 8 164 Kč. Model ji počítá z měsíčního vyměřovacího základu a vychází 8 165 Kč.
-- **ACCA, zkouška TX-CZE z prosince 2025.** Při roční mzdě 1 200 000 Kč, manželovi bez příjmů a prvním dítěti s průkazem ZTP/P, které v listopadu dovršilo čtyři roky, dosáhnou slevy a zvýhodnění dohromady 61 248 Kč.
-- **Zkoušky daňových poradců 2025.** Komora daňových poradců zveřejnila zadání a klíč jarního a podzimního příkladu k dani z příjmů fyzických osob. Z jarního porovnáváme slevu na manželku za pět měsíců 10 350 Kč, zvýhodnění na děti 15 204 a 13 020 Kč, zařazení dvou dohod v úhrnu 14 000 Kč do přiznání a pojistné z odměny 15 000 Kč. Z podzimního tři základy daně osoby spravující pozůstalost, daň 325 915,84 Kč ze základu 2 000 000 Kč před vynětím a zápočet daně z podílu na zisku. U odměny se shoduje zdravotní základ 20 800 Kč, pojistné zaměstnance 1 458 Kč včetně doplatku a pojistné zaměstnavatele 1 350 Kč. Jarní splátka za podíl ověřuje osvobození 40 mil. Kč, zdanitelný příjem 18 mil. Kč a výdaje 15 mil. Kč. Podzimní kombinace podílu, akcií a kryptoměny ověřuje 60% podíl ke zdanění i omezení ztráty z akcií. Vynětí s výhradou progrese, osvobození důchodů a lhůty přiznání po úmrtí zůstávají mimo model.
-- **Koordinační výbor GFŘ a KDP.** Lednový příjem z kryptoaktiv 50 000 Kč podléhá zdanění. Dubnových 80 000 Kč splní hodnotový test, i když oba příjmy dohromady přesáhly 100 000 Kč. V prvním příkladu činí dubnový příjem 30 000 Kč.
-- **Úřady k roku 2027.** ČSSZ zveřejnila 9. 12. 2026 maximální vyměřovací základ 2 479 824 Kč, rozhodnou částku vedlejší činnosti 123 991 Kč, roční minima 216 996, 68 196 a 154 992 Kč, minimální zálohy 5 281, 1 660 a 3 772 Kč a rozhodný příjem z dohody o provedení práce 12 500 Kč. ZP MV uvádí minimální měsíční základ 25 831,50 Kč, zálohu 3 488 Kč a pojistné osoby bez zdanitelných příjmů 3 362 Kč. U zaměstnance porovnáváme se ZP MV také součet zdravotního pojistného obou stran před zvýšením minimální mzdy (3 024 Kč) a po něm (3 362 Kč). U vedlejší činnosti a u dohody porovnáváme částku o korunu pod hranicí a přesně na ní.
-- **Finanční správa.** Měsíční paušální zálohy všech tří pásem za roky 2025 až 2027 včetně rozpadu na daň a obě pojistná a první pásmo roku 2027 s přirážkou 1 400 Kč. Pro DPH jsou zveřejněny konkrétní dny překročení obratu a vzniku plátcovství včetně dobrovolné volby dřívějšího dne.
-- **Úřední příklady Finanční správy.** Pět kombinací starého a nového úvěru z informace GFŘ k odpočtu úroků, odpovědi k paušální dani (přípustná pásma podle skladby příjmů, oznámení nižšího a vyššího pásma po skončení roku, limit 50 000 Kč pro příjmy podle § 8 až 10, dohoda se srážkovou daní) a pět odpovědí z databáze dotazů veřejnosti: sleva na manžela 5 × 2 070 Kč, důchodce s nájmem 30 000 Kč bez povinnosti podat přiznání, dohoda u druhého plátce, dohoda studentky pod rozhodnou částkou a osvobozený prodej zděděného pozemku. Databázi jsme prošli celou (187 odpovědí k dani z příjmů fyzických osob), odpovědi bez číselného závěru a ty, které model nepočítá, jsou v záznamu jako části mimo model.
-- **Měsíční mzdy.** Finanční správa uvádí zálohu ze mezd 45 810 a 165 615 Kč pro rok 2026 a ze mzdy 180 000 Kč pro rok 2025 a v odpovědi č. 504 souběh pracovního poměru s dohodou u jednoho plátce. Zpráva zkoušejícího ACCA z června 2026 dává měsíční slevy 5 697 Kč. Cvičení Veterinární univerzity Brno má čtrnáct mezd a dohod pro rok 2026 s čistou mzdou a čtyři roční zúčtování za rok 2025. Tři mzdy se liší o korunu, protože cvičení zaokrouhluje obě pojistná najednou, a u mzdy 160 000 Kč zaokrouhlí zálohu 25 047,92 Kč dolů. Cvičení jsme četli v prohlížeči 12. 12. 2026.
-- **Termíny úřadů.** Příkaz `terminy` porovnáváme s daňovým kalendářem Finanční správy pro roky 2025 a 2026 (přiznání a úhrada daně za rok 2025, zálohy na daň od června 2026 a všech 24 paušálních záloh), s tiskovými zprávami k lhůtám přiznání a k oznámení o paušálním režimu pro roky 2025 až 2027, s lhůtami přehledu ČSSZ za rok 2025 a s termíny VZP, ČPZP a ZP MV pro přehled a zálohy. Texty událostí kalendáře jsou z jeho exportu uloženého ve Wayback Machine, živý přehled 11. 12. 2026 uváděl ve stejných dnech jen druh daně. Rok 2027 kalendář neobsahoval.
+- **Tabulka ČSSZ.** Pro 1 až 12 měsíců vedlejší činnosti uvádí ČSSZ přesné rozhodné částky. U každé porovnáváme základ o
+  korunu nižší, přesně na hranici a o korunu vyšší. Za celý rok je hranicí 111 736 Kč, za jediný měsíc 9 304 Kč.
+- **Veterinární univerzita Brno.** OSVČ s příjmy 860 000 Kč a skutečnými výdaji 250 000 Kč má po základní slevě daň 60
+  660 Kč, zdravotní pojistné 41 175 Kč a důchodové pojistné 97 966 Kč. Při zaplacených zdravotních zálohách 31 524 Kč
+  činí doplatek 9 651 Kč. Novou zálohu na důchodové pojistné cvičení počítá jako dvanáctinu ročního pojistného, 8 164
+  Kč. Model ji počítá z měsíčního vyměřovacího základu a vychází 8 165 Kč.
+- **ACCA, zkouška TX-CZE z prosince 2025.** Při roční mzdě 1 200 000 Kč, manželovi bez příjmů a prvním dítěti s průkazem
+  ZTP/P, které v listopadu dovršilo čtyři roky, dosáhnou slevy a zvýhodnění dohromady 61 248 Kč.
+- **Zkoušky daňových poradců 2025.** Komora daňových poradců zveřejnila zadání a klíč jarního a podzimního příkladu k
+  dani z příjmů fyzických osob. Z jarního porovnáváme slevu na manželku za pět měsíců 10 350 Kč, zvýhodnění na děti 15
+  204 a 13 020 Kč, zařazení dvou dohod v úhrnu 14 000 Kč do přiznání a pojistné z odměny 15 000 Kč. Z podzimního tři
+  základy daně osoby spravující pozůstalost, daň 325 915,84 Kč ze základu 2 000 000 Kč před vynětím a zápočet daně z
+  podílu na zisku. U odměny se shoduje zdravotní základ 20 800 Kč, pojistné zaměstnance 1 458 Kč včetně doplatku a
+  pojistné zaměstnavatele 1 350 Kč. Jarní splátka za podíl ověřuje osvobození 40 mil. Kč, zdanitelný příjem 18 mil. Kč a
+  výdaje 15 mil. Kč. Podzimní kombinace podílu, akcií a kryptoměny ověřuje 60% podíl ke zdanění i omezení ztráty z
+  akcií. Vynětí s výhradou progrese, osvobození důchodů a lhůty přiznání po úmrtí zůstávají mimo model.
+- **Koordinační výbor GFŘ a KDP.** Lednový příjem z kryptoaktiv 50 000 Kč podléhá zdanění. Dubnových 80 000 Kč splní
+  hodnotový test, i když oba příjmy dohromady přesáhly 100 000 Kč. V prvním příkladu činí dubnový příjem 30 000 Kč.
+- **Úřady k roku 2027.** ČSSZ zveřejnila 9. 12. 2026 maximální vyměřovací základ 2 479 824 Kč, rozhodnou částku vedlejší
+  činnosti 123 991 Kč, roční minima 216 996, 68 196 a 154 992 Kč, minimální zálohy 5 281, 1 660 a 3 772 Kč a rozhodný
+  příjem z dohody o provedení práce 12 500 Kč. ZP MV uvádí minimální měsíční základ 25 831,50 Kč, zálohu 3 488 Kč a
+  pojistné osoby bez zdanitelných příjmů 3 362 Kč. U zaměstnance porovnáváme se ZP MV také součet zdravotního pojistného
+  obou stran před zvýšením minimální mzdy (3 024 Kč) a po něm (3 362 Kč). U vedlejší činnosti a u dohody porovnáváme
+  částku o korunu pod hranicí a přesně na ní.
+- **Finanční správa.** Měsíční paušální zálohy všech tří pásem za roky 2025 až 2027 včetně rozpadu na daň a obě pojistná
+  a první pásmo roku 2027 s přirážkou 1 400 Kč. Pro DPH jsou zveřejněny konkrétní dny překročení obratu a vzniku
+  plátcovství včetně dobrovolné volby dřívějšího dne.
+- **Úřední příklady Finanční správy.** Pět kombinací starého a nového úvěru z informace GFŘ k odpočtu úroků, odpovědi k
+  paušální dani (přípustná pásma podle skladby příjmů, oznámení nižšího a vyššího pásma po skončení roku, limit 50 000
+  Kč pro příjmy podle § 8 až 10, dohoda se srážkovou daní) a pět odpovědí z databáze dotazů veřejnosti: sleva na manžela
+  5 × 2 070 Kč, důchodce s nájmem 30 000 Kč bez povinnosti podat přiznání, dohoda u druhého plátce, dohoda studentky pod
+  rozhodnou částkou a osvobozený prodej zděděného pozemku. Databázi jsme prošli celou (187 odpovědí k dani z příjmů
+  fyzických osob), odpovědi bez číselného závěru a ty, které model nepočítá, jsou v záznamu jako části mimo model.
+- **Měsíční mzdy.** Finanční správa uvádí zálohu ze mezd 45 810 a 165 615 Kč pro rok 2026 a ze mzdy 180 000 Kč pro rok
+  2025 a v odpovědi č. 504 souběh pracovního poměru s dohodou u jednoho plátce. Zpráva zkoušejícího ACCA z června 2026
+  dává měsíční slevy 5 697 Kč. Cvičení Veterinární univerzity Brno má čtrnáct mezd a dohod pro rok 2026 s čistou mzdou a
+  čtyři roční zúčtování za rok 2025. Tři mzdy se liší o korunu, protože cvičení zaokrouhluje obě pojistná najednou, a u
+  mzdy 160 000 Kč zaokrouhlí zálohu 25 047,92 Kč dolů. Cvičení jsme četli v prohlížeči 12. 12. 2026.
+- **Termíny úřadů.** Příkaz `terminy` porovnáváme s daňovým kalendářem Finanční správy pro roky 2025 a 2026 (přiznání a
+  úhrada daně za rok 2025, zálohy na daň od června 2026 a všech 24 paušálních záloh), s tiskovými zprávami k lhůtám
+  přiznání a k oznámení o paušálním režimu pro roky 2025 až 2027, s lhůtami přehledu ČSSZ za rok 2025 a s termíny VZP,
+  ČPZP a ZP MV pro přehled a zálohy. Texty událostí kalendáře jsou z jeho exportu uloženého ve Wayback Machine, živý
+  přehled 11. 12. 2026 uváděl ve stejných dnech jen druh daně. Rok 2027 kalendář neobsahoval.
 
 Samostatně lze spustit srovnání s 804 mzdovými scénáři OECD.
 
 ### Hromadné srovnání mezd s OECD
 
-Rozklad mezd OECD obsahuje za Česko 804 bodů v korunách. Jde o čtyři skupiny s jedním výdělkem, jednotlivce a páry, vždy bez dětí nebo se dvěma dětmi. Každá skupina má 201 bodů od 50 do 250 % průměrné mzdy OECD po jednom procentním bodě. Ke každé hrubé mzdě (`GWE`) uvádí daň ústřední vlády (`IT_CG`), pojistné zaměstnance (`EESSC`) a zaměstnavatele (`ERSSC`), čistou mzdu (`NWE`), náklad práce (`LC`) a dávky (`CB`). V české kapitole je nejmladšímu dítěti šest let. Všechny mzdy této řady leží pod hranicí vyšší sazby. [CSV se všemi vstupy a výsledky](https://sdmx.oecd.org/public/rest/v1/data/OECD.CTP.TPS,DSD_TAX_WAGES_DECOMP@DF_TW_DECOMP,2.1/CZE..XDC....A?startPeriod=2025&endPeriod=2025&format=csvfilewithlabels) · [Parametry a rovnice pro Česko](https://www.oecd.org/en/publications/taxing-wages-2026_3a5169ef-en/full-report/czechia_f8f85811.html)
+Rozklad mezd OECD obsahuje za Česko 804 bodů v korunách. Jde o čtyři skupiny s jedním výdělkem, jednotlivce a páry, vždy
+bez dětí nebo se dvěma dětmi. Každá skupina má 201 bodů od 50 do 250 % průměrné mzdy OECD po jednom procentním bodě. Ke
+každé hrubé mzdě (`GWE`) uvádí daň ústřední vlády (`IT_CG`), pojistné zaměstnance (`EESSC`) a zaměstnavatele (`ERSSC`),
+čistou mzdu (`NWE`), náklad práce (`LC`) a dávky (`CB`). V české kapitole je nejmladšímu dítěti šest let. Všechny mzdy
+této řady leží pod hranicí vyšší sazby. [CSV se všemi vstupy a výsledky](https://sdmx.oecd.org/public/rest/v1/data/OECD.CTP.TPS,DSD_TAX_WAGES_DECOMP@DF_TW_DECOMP,2.1/CZE..XDC....A?startPeriod=2025&endPeriod=2025&format=csvfilewithlabels) · [Parametry a rovnice pro Česko](https://www.oecd.org/en/publications/taxing-wages-2026_3a5169ef-en/full-report/czechia_f8f85811.html)
 
-Tabulky domácností OECD přidávají osm domácností, z toho tři páry se dvěma výdělky: 100 % a 67 % průměrné mzdy bez dětí a se dvěma dětmi a dvakrát 100 % se dvěma dětmi. [CSV domácností](https://sdmx.oecd.org/public/rest/data/OECD.CTP.TPS,DSD_TAX_WAGES_COU@DF_TW_COU,/CZE.........?startPeriod=2025&dimensionAtObservation=AllDimensions&format=csvfilewithlabels)
+Tabulky domácností OECD přidávají osm domácností, z toho tři páry se dvěma výdělky: 100 % a 67 % průměrné mzdy bez dětí
+a se dvěma dětmi a dvakrát 100 % se dvěma dětmi. [CSV domácností](https://sdmx.oecd.org/public/rest/data/OECD.CTP.TPS,DSD_TAX_WAGES_COU@DF_TW_COU,/CZE.........?startPeriod=2025&dimensionAtObservation=AllDimensions&format=csvfilewithlabels)
 
 Stažená CSV lze porovnat s veřejným CLI. Volba `--rok` vybírá rok příjmů v obou souborech i v modelu.
 Výchozí je rok 2025. S volbou `--domacnosti` musí soubor obsahovat přesně osm uvedených typů domácností.
@@ -398,9 +499,16 @@ Výsledky níže platí pro rok 2025.
 python3 -B tools/compare_oecd.py --rok 2025 /cesta/k/rozklad-mezd-2025.csv --domacnosti /cesta/k/domacnosti.csv
 ```
 
-**Daň.** Porovnává se daň po slevách snížená o roční bonus na dítě, před rozhodnutím o předepsání malé daně podle § 38b. OECD vykazuje odvedenou daň se záporným znaménkem. Skript převede hrubou mzdu na celé koruny dolů. Model dále zaokrouhlí základ podle § 16 na stovky dolů. Při 15% sazbě tomu odpovídá rozdíl od nuly do necelých 15 Kč. Ve všech 804 případech se výsledek do tohoto rozsahu vešel. Největší rozdíl po zaokrouhlení na haléře byl 14,82 Kč. Například u jednotlivce bez dětí na 100 % průměrné mzdy vychází v OECD daň 56 871,55 Kč a v modelu 56 865 Kč.
+**Daň.** Porovnává se daň po slevách snížená o roční bonus na dítě, před rozhodnutím o předepsání malé daně podle § 38b.
+OECD vykazuje odvedenou daň se záporným znaménkem. Skript převede hrubou mzdu na celé koruny dolů. Model dále zaokrouhlí
+základ podle § 16 na stovky dolů. Při 15% sazbě tomu odpovídá rozdíl od nuly do necelých 15 Kč. Ve všech 804 případech
+se výsledek do tohoto rozsahu vešel. Největší rozdíl po zaokrouhlení na haléře byl 14,82 Kč. Například u jednotlivce bez
+dětí na 100 % průměrné mzdy vychází v OECD daň 56 871,55 Kč a v modelu 56 865 Kč.
 
-**Pojistné, čistá mzda a náklad práce.** OECD počítá pojistné z roční mzdy a nezaokrouhluje. Skript rozdělí roční mzdu na dvanáct stejných měsíčních mezd v celých korunách dolů a model zaokrouhlí pojistné každý měsíc nahoru. Meze rozdílu skript odvozuje ze zaokrouhlovacích pravidel a ověřuje u všech bodů. Všech 804 bodů se do nich při opakovaném běhu 12. 12. 2026 vešlo.
+**Pojistné, čistá mzda a náklad práce.** OECD počítá pojistné z roční mzdy a nezaokrouhluje. Skript rozdělí roční mzdu
+na dvanáct stejných měsíčních mezd v celých korunách dolů a model zaokrouhlí pojistné každý měsíc nahoru. Meze rozdílu
+skript odvozuje ze zaokrouhlovacích pravidel a ověřuje u všech bodů.
+Všech 804 bodů se do nich při opakovaném běhu 12. 12. 2026 vešlo.
 
 | Veličina | Mez rozdílu OECD minus model | Zjištěný rozsah |
 | --- | --- | --- |
@@ -409,19 +517,29 @@ python3 -B tools/compare_oecd.py --rok 2025 /cesta/k/rozklad-mezd-2025.csv --dom
 | čistá mzda bez dávek | −18,19 až 40,00 Kč | −7,45 až 24,13 Kč |
 | náklad práce | −24,00 až 32,06 Kč | −12,59 až 18,30 Kč |
 
-Na 100 % průměrné mzdy uvádí OECD mzdu 584 743,64 Kč, pojistné zaměstnance 67 830,26 Kč a zaměstnavatele 197 643,35 Kč. Model z dvanácti mezd po 48 728 Kč počítá 67 836 Kč a 197 652 Kč.
+Na 100 % průměrné mzdy uvádí OECD mzdu 584 743,64 Kč, pojistné zaměstnance 67 830,26 Kč a zaměstnavatele 197 643,35 Kč.
+Model z dvanácti mezd po 48 728 Kč počítá 67 836 Kč a 197 652 Kč.
 
-**Domácnosti.** Každý výdělek je samostatná varianta a zvýhodnění na děti uplatňuje hlavní výdělek, stejně jako u OECD. Meze se u páru sčítají. Pár se dvěma dětmi a mzdami 100 % a 67 % průměrné mzdy má podle OECD daň 47 274,28 Kč, model 47 256 Kč. Všech osm domácností leží v mezích.
+**Domácnosti.** Každý výdělek je samostatná varianta a zvýhodnění na děti uplatňuje hlavní výdělek, stejně jako u OECD.
+Meze se u páru sčítají. Pár se dvěma dětmi a mzdami 100 % a 67 % průměrné mzdy má podle OECD daň 47 274,28 Kč, model 47
+256 Kč. Všech osm domácností leží v mezích.
 
-Tabulky parametrů OECD se jako zdroj hodnot nehodí: hranici vyšší sazby pro rok 2025 uvádějí jako 48násobek průměrné mzdy místo 36násobku. [Porovnávací skript](../tools/compare_oecd.py)
+Tabulky parametrů OECD se jako zdroj hodnot nehodí: hranici vyšší sazby pro rok 2025 uvádějí jako 48násobek průměrné
+mzdy místo 36násobku. [Porovnávací skript](../tools/compare_oecd.py)
 
 ### Další zdroje pro vytvoření případů
 
-ČSSZ zveřejňuje pro OSVČ 2025 jednu vzorovou datovou větu XML, schéma XSD, popis polí a výpočetní kontroly. Nové kombinace měsíců hlavní a vedlejší činnosti, souběhu se zaměstnáním a slevy pracujícího důchodce lze zaznamenat přímo z přehledu. VZP nabízí formulář pro zdravotní přehled a EPO popisuje strukturu DPFDP7. Pro další záznam v repozitáři se použije syntetický vstup, skutečně zobrazené řádky a verze formuláře. [ČSSZ pro vývojáře](https://www.cssz.gov.cz/definice-e-podani-osvc) · [Přehled ČSSZ 2025](https://eportal.cssz.gov.cz/tiskopis-osvc-2025) · [Formuláře VZP](https://www.vzp.cz/platci/formulare/prehled-o-vysi-danoveho-zakladu-osvc) · [Struktura EPO DPFDP7](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFDP7)
+ČSSZ zveřejňuje pro OSVČ 2025 jednu vzorovou datovou větu XML, schéma XSD, popis polí a výpočetní kontroly. Nové
+kombinace měsíců hlavní a vedlejší činnosti, souběhu se zaměstnáním a slevy pracujícího důchodce lze zaznamenat přímo z
+přehledu. VZP nabízí formulář pro zdravotní přehled a EPO popisuje strukturu DPFDP7. Pro další záznam v repozitáři se
+použije syntetický vstup, skutečně zobrazené řádky a verze formuláře. [ČSSZ pro vývojáře](https://www.cssz.gov.cz/definice-e-podani-osvc) · [Přehled ČSSZ 2025](https://eportal.cssz.gov.cz/tiskopis-osvc-2025) ·
+[Formuláře VZP](https://www.vzp.cz/platci/formulare/prehled-o-vysi-danoveho-zakladu-osvc) · [Struktura EPO DPFDP7](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFDP7)
 
 ## Porovnání s Lexifinou
 
-Příkaz `python3 -B tools/compare_lexifina.py ../lean-tax-models` porovná syntetické případy roku 2026 s českým modelem Lexifiny. U mzdy, OSVČ, paušálních pásem a prodejů akcií kontroluje odpovídající částky v obou programech. [Získání porovnávané revize, výsledky a příčiny rozdílů](lexifina.md)
+Příkaz `python3 -B tools/compare_lexifina.py ../lean-tax-models` porovná syntetické případy roku 2026 s českým modelem
+Lexifiny. U mzdy, OSVČ, paušálních pásem a prodejů akcií kontroluje odpovídající částky v obou programech.
+[Získání porovnávané revize, výsledky a příčiny rozdílů](lexifina.md)
 
 ## Otevřené kalkulačky OSVČ a mezd
 

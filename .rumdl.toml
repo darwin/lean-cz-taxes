@@ -1,0 +1,26 @@
+[global]
+respect-gitignore = true
+cache = false
+# Pri primem spusteni nad stromem chranime i data overovana podle SHA-256.
+exclude = ["sources/esbirka/**"]
+
+# Zalamujeme prozu a nadpisy, tabulky a spustitelne priklady si nechavaji sirku.
+[MD013]
+line-length = 120
+code-blocks = false
+tables = false
+headings = true
+stern = true
+reflow = false
+reflow-length-exemptions = true
+
+# Pojmenovane kotvy a rozbalovaci bloky na GitHubu.
+[MD033]
+allowed-elements = ["a", "details", "summary"]
+
+# Poskozene kodovani a neviditelne znaky.
+[MD083]
+enabled = true
+
+[MD084]
+enabled = true
