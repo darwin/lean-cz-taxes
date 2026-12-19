@@ -30,7 +30,7 @@ Podněty z vnější zkoušky modelu na případu investora s opcemi a futures u
 
 - [Deriváty jako samostatný druh příjmu v § 10](backlog/backlog_dpfo_derivaty.md)
 - [Události z výpisu brokera jako podklad ročních součtů](backlog/backlog_dpfo_udalosti.md)
-- [Obecné věty o zápočtu zahraniční daně a volbě samostatného základu](backlog/backlog_dpfo_zapocet_vety.md)
+- [Kdy samostatný základ změní daň z dividendy](backlog/backlog_dpfo_zapocet_vety.md)
 
 ### Doklad výpočtu
 

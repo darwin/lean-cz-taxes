@@ -1881,6 +1881,17 @@ class CommandLineTests(unittest.TestCase):
                     dict(separate, prijem10=100000, dan10=10000), dict(only, dan10=1)):
             self.assert_error(self.calculate({"varianty": [dict(other, zapocetZahranicniDane=[bad])]}), 1, "prijem10")
 
+    def test_dividend_choice_2026(self):
+        source = {"stat": "A", "prijem": 200000, "dan": 30000, "sazbaSmlouvy": 15}
+        general = {"kapital": {"ostatni": 200000}}
+        separate = {"samostatnyZaklad": {"zahranicniDividendy": 200000}}
+        for mode in ("zadne", "formulare"):
+            rows = self.table(
+                dict(general, zamestnani=2400000, zapocetZahranicniDane=[source]),
+                dict(separate, zamestnani=2400000, zapocetZahranicniDane=[dict(source, zaklad="samostatny")]),
+                general, separate, year=2026, mode=mode)
+            self.assertEqual(rows["rocni dan minus narok na bonus"], ["396 136", "380 136", "0", "30 000"])
+
     def test_foreign_credit_amounts(self):
         source = {"stat": "A", "prijem": 10000.0, "dan": 1000.0, "sazbaSmlouvy": 12.25}
         for field in ("prijem", "dan", "prijem10", "dan10"):

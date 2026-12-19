@@ -59,6 +59,31 @@ Modul [`CzLaw/Zdp/Dpfo/Theorems.lean`](../CzLaw/Zdp/Dpfo/Theorems.lean).
   dani. Přechodem přes stovku může tok klesnout nejvýše o 22 Kč. Této meze dosáhne zvýšení mzdy z 2 000 099 na 2 000 100
   Kč.
 
+## Zápočet zahraniční daně a volba základu
+
+V [modulu pro § 38f](../CzLaw/Zdp/Dpfo/ForeignCredit.lean) věta `simpleCredit_bounds` omezuje zápočet za stát
+zdola nulou a shora zaplacenou daní i českou daní připadající na daný příjem. Předpokládá nezápornou daň,
+příjem a smluvní sazbu. Při nekladném základu je zápočet nulový. U zaokrouhleného podílu musí úprava zachovat
+nezápornost a český strop se počítá s týmž upraveným podílem.
+
+Podle `foreignCredit_le_paid` nepřekročí zápočet za všechny státy úhrn zaplacených daní.
+Věta `computeCredited_unclaimed_nonneg` dokazuje nezápornost nezapočtené částky za oba základy dohromady.
+Pro tyto dvě meze stačí nezáporné zahraniční daně bez ohledu na způsob úpravy podílu.
+
+Věta `dividend_choice_2026` porovnává [obě volby základu](vstup/prijmy.md#zahraniční-příjmy-a-zápočet)
+u hrubé zahraniční dividendy 200 000 Kč při pouhé základní slevě na poplatníka.
+Tabulka uvádí roční českou daň v Kč před vypořádáním záloh. Rozdíl je samostatný základ minus obecný.
+
+| Mzda v Kč | Zahraniční srážka v Kč | Obecný základ | Samostatný základ | Rozdíl |
+| ---: | ---: | ---: | ---: | ---: |
+| 2 400 000 | 30 000 | 396 136 | 380 136 | −16 000 |
+| 0 | 0 | 0 | 30 000 | +30 000 |
+
+V prvním případě se při smluvní sazbě 15 % v obou variantách započte celá srážka. Přesun dividendy
+z pásma 23 % do samostatného základu se sazbou 15 % ušetří osm procentních bodů z dividendy.
+Ve druhém případě pokryje základní sleva celou daň v obecném základu. Proti dani ze samostatného základu
+se sleva neuplatní.
+
 ## Zdravotní pojistné OSVČ za roky 2025 až 2027
 
 Modul [`CzLaw/ZdravotniPojistne/Osvc/`](../CzLaw/ZdravotniPojistne/Osvc/). Vyměřovacím základem je 50 % dílčího základu § 7, nejméně však minimální

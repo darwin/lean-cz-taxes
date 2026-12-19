@@ -88,6 +88,86 @@ theorem computeCredited_nil (p : Params) [p.Enacted] (t : Taxpayer) (s : Option 
     exact Rat.ceil_intCast x
   cases s <;> simp [computeCredited, compute, foreignCredit, whole]
 
+/-- § 38f odst. 2 a 3: za jeden stat nelze zapocist vice nez skutecne zaplacenou dan.
+Pro tuto mez nezalezi na zpusobu zaokrouhleni podilu. -/
+theorem simpleCredit_le_paid (liability : Int) (base : Rat) (f : ForeignIncome) (ratio : Rat → Rat)
+    (ht : 0 ≤ f.taxPaid) : simpleCredit liability base f ratio ≤ (f.taxPaid : Rat) := by
+  have := Rat.intCast_nonneg.mpr ht
+  unfold simpleCredit ForeignIncome.eligibleTax
+  split <;> grind
+
+/-- § 38f odst. 2 a 3: zapocet za stat je nezaporny a neprevysi zaplacenou dan ani cesky strop.
+Pri nekladnem zakladu je cesky strop nulovy. Podil muze byt i zaokrouhleny, zachova-li nezapornost. -/
+theorem simpleCredit_bounds (liability : Int) (base : Rat) (f : ForeignIncome)
+    (hl : 0 ≤ liability) (hi : 0 ≤ f.income) (ht : 0 ≤ f.taxPaid) (hr : 0 ≤ f.treatyRatePct)
+    (ratio : Rat → Rat := id) (h : ∀ x, 0 ≤ x → 0 ≤ ratio x := by intro x hx; exact hx) :
+    let cap := if base ≤ 0 then 0 else (liability : Rat) * ratio ((f.income : Rat) / base)
+    0 ≤ simpleCredit liability base f ratio ∧
+      simpleCredit liability base f ratio ≤ min (f.taxPaid : Rat) cap := by
+  have paid := Rat.intCast_nonneg.mpr ht
+  have income := Rat.intCast_nonneg.mpr hi
+  have treaty : 0 ≤ percent f.treatyRatePct (f.income : Rat) := by
+    rw [percent, Rat.div_def]
+    exact Rat.mul_nonneg (Rat.mul_nonneg income hr) (by decide +kernel)
+  unfold simpleCredit ForeignIncome.eligibleTax
+  split
+  · grind
+  · next hb =>
+    have share : 0 ≤ (f.income : Rat) / base := by
+      rw [Rat.div_def]
+      exact Rat.mul_nonneg income (Rat.le_of_lt (Rat.inv_pos.mpr (Rat.not_le.mp hb)))
+    have := Rat.mul_nonneg (Rat.intCast_nonneg.mpr hl) (h _ share)
+    grind
+
+/-- § 38f odst. 2 a 8: soucet po omezeni ceskou dani neprevysi dan zaplacenou ve vsech statech. -/
+theorem foreignCredit_le_paid (liability : Int) (base : Rat) (fs : List ForeignIncome)
+    (ratio : Rat → Rat) (ht : ∀ f ∈ fs, 0 ≤ f.taxPaid) :
+    foreignCredit liability base fs ratio ≤ ((fs.map (·.taxPaid)).sum : Rat) := by
+  have upper : (fs.map fun f => simpleCredit liability base f ratio).sum ≤
+      ((fs.map (·.taxPaid)).sum : Rat) := by
+    induction fs with
+    | nil => simp
+    | cons f fs ih =>
+      have first := simpleCredit_le_paid liability base f ratio (ht f (by simp))
+      have rest := ih fun g hg => ht g (by simp [hg])
+      simp only [List.map_cons, List.sum_cons]
+      grind
+  cases fs <;> simp only [foreignCredit] <;> grind
+
+/-- Nezapoctena cast za oba zaklady dohromady neni zaporna ani pri korekci podilu. -/
+theorem computeCredited_unclaimed_nonneg (p : Params) (t : Taxpayer) (s : Option Int)
+    (general separate : List ForeignIncome) (ratio : Rat → Rat)
+    (hg : ∀ f ∈ general, 0 ≤ f.taxPaid) (hs : ∀ f ∈ separate, 0 ≤ f.taxPaid) :
+    0 ≤ (computeCredited p t s general separate ratio).unclaimed := by
+  have g := foreignCredit_le_paid (tax16 p (reducedBase t p)) (taxBase t) general ratio hg
+  simp only [computeCredited, List.map_append, List.sum_append]
+  cases s with
+  | none =>
+    have z : 0 ≤ ((separate.map (·.taxPaid)).sum : Rat) := by
+      induction separate with
+      | nil => simp
+      | cons f fs ih =>
+        rw [List.map_cons, List.sum_cons]
+        have first := Rat.intCast_nonneg.mpr (hs f (by simp))
+        have rest := ih fun a ha => hs a (by simp [ha])
+        grind
+    grind
+  | some amount =>
+    have := foreignCredit_le_paid (separateTax amount) (amount : Rat) separate id hs
+    grind
+
+/-- § 16a a § 38f: presun teze dividendy muze rocni dan snizit i zvysit. -/
+theorem dividend_choice_2026 :
+    let f : ForeignIncome := ⟨200000, 30000, 15⟩
+    let withWage : Taxpayer := { employment := 2400000 }
+    let dividend : Capital := { other := 200000 }
+    let a := computeCredited p2026 { withWage with capital := dividend } none [f] []
+    let b := computeCredited p2026 withWage (some 200000) [] [f]
+    let c := computeCredited p2026 { capital := dividend } none [] []
+    let d := computeCredited p2026 {} (some 200000) [] []
+    b.result.annualNet - a.result.annualNet = -16000 ∧
+    d.result.annualNet - c.result.annualNet = 30000 := by decide +kernel
+
 /-- § 38f odst. 2: dividenda 100 000 Kc v samostatnem zakladu se srazenou dani 15 000 Kc ma ceskou dan po
 zapoctu nulovou. Ze srazenych 30 000 Kc se pri smluvni sazbe 15 % zapocte 15 000 Kc a zbytek zustane. -/
 theorem separate_credit_example :
