@@ -65,6 +65,17 @@ a kdy se skutečně zaplatila.
 - **Důkaz v Leanu platí za uvedených předpokladů.** Výsledky prověřujeme také na
   [vnějších příkladech](overeni.md#vnější-případy). Omezení zapisujeme do [hranic modelu](hranice-modelu.md).
 
+## CzViews
+
+Při volbě mezi mzdou a výplatou zisku se může změnit osobní daň, i když pro uživatele vyjde nejlépe
+stále stejná možnost. Chceme proto umět odpovědět na dvě otázky. O kolik změní výklad výsledek?
+Změní také rozhodnutí při daném cíli?
+
+[CzViews](../adrs/0025-2026-12-20-czviews.md) má soustředit spustitelné výklady vedle formulářových
+korekcí. [Plán implementace](../backlog/backlog_czviews.md) začíná dvěma skupinami příjmů a výdajů
+v jediném roce. Na nich lze ověřit celý postup až po porovnání výplat ze tří firem.
+Zpracování jednotlivých kontraktů vyžaduje další podklady k [výkladu opcí a futures](../BACKLOG.md#výklad-opcí-a-futures).
+
 ## Jak vybrat další rozšíření
 
 Další témata jsou [v backlogu k posouzení](../BACKLOG.md#k-posouzení). U každého návrhu si položíme čtyři otázky.

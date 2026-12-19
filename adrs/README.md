@@ -30,6 +30,7 @@
 | 0022 | 2026-12-19 | [Oddělení testů, ukázek a nezávislých podkladů](0022-2026-12-19-testy-a-overeni.md) |
 | 0023 | 2026-12-19 | [Výpis brokera v ročním výpočtu](0023-2026-12-19-vypis-brokera.md) |
 | 0024 | 2026-12-20 | [Výpis a peněžní tok osoby v propojeném plánu](0024-2026-12-20-tok-brokera.md) |
+| 0025 | 2026-12-20 | [Spustitelné výklady práva v knihovně CzViews](0025-2026-12-20-czviews.md) |
 
 ## Jak vznikla první sada
 

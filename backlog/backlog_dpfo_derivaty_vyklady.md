@@ -1,7 +1,9 @@
 # [backlog_dpfo_derivaty_vyklady] Opce a futures ve více druzích a obdobích
 
 [Roční součet](../doc/vstup/ostatni.md#deriváty) už předpokládá rozhodnutí o druhu, roce a ceně podkladu.
-Ze dvou celkových částek nelze tato rozhodnutí zpětně změnit. Před návrhem přepínačů vyřešit
+Ze dvou celkových částek nelze tato rozhodnutí zpětně změnit. [Plán CzViews](backlog_czviews.md)
+proto začíná porovnáním dopadu dvou hypotéz nad již vymezenými skupinami.
+Před přiřazením výkladu konkrétnímu typu obchodu posoudit
 [otázku 17](../doc/otazky.md#17-deriváty-v--10) pro každý případ samostatně.
 U každého dohledat aktuální oporu pro roky 2025–2027 a číselný příklad s doloženým vypořádáním.
 

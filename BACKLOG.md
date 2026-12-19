@@ -4,7 +4,8 @@
 
 ## Připraveno
 
-Žádný další úkol zatím není vybraný. [Výklad jednotlivých obchodů](#výklad-opcí-a-futures) zůstává k posouzení.
+Žádný další úkol zatím není vybraný. [Plán CzViews a výklad jednotlivých obchodů](#výklad-opcí-a-futures)
+jsou k posouzení.
 
 ## K posouzení
 
@@ -25,6 +26,8 @@ Jako první zvážíme běžný byt, dům nebo pozemek s doloženými místními
 
 ### Výklad opcí a futures
 
+- [CzViews – plán implementace](backlog/backlog_czviews.md) začíná porovnáním dvou způsobů seskupení
+  týchž částek. Každý se spočítá s korekcemi i bez nich. Cílem je zjistit také to, zda se změní volba výplaty.
 - [Opce a futures ve více druzích a obdobích](backlog/backlog_dpfo_derivaty_vyklady.md) vyžadují
   doložit seskupení obchodů, rok uzavření pozice a zacházení s prémií při vypořádání akciemi.
 
