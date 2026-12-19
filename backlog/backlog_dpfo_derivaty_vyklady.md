@@ -61,7 +61,8 @@ ve všech třech bodech. Volby proto musí zůstat výslovné a podložené.
   po jednotlivých opcích, takže ztrátu propadlé koupené opce nezapočte proti jiným obchodům.
 - Související vada znění: § 10 odst. 4 i od roku 2026 řadí kurzový zisk z účtu v cizí měně pod
   [písm. q)](../sources/esbirka/sb-1992-586/2026-01-01.md#-10), které nyní upravuje kvalifikované zaměstnanecké
-  opce. Výjimka pro směnu na regulovaném trhu tento zisk z písmene vyjímá. Patří do samostatné otázky.
+  opce. Výjimka pro směnu na regulovaném trhu tento zisk z písmene vyjímá. Řeší ji
+  [otázka 18](../doc/otazky.md#18-odkaz-na-písm-q-u-kurzového-zisku--10-odst-4).
 
 ### Rok vypsané opce
 
