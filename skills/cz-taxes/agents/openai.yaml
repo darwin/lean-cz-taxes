@@ -1,4 +1,4 @@
 interface:
   display_name: "České daně"
-  short_description: "Scénáře českých daní a pojistného v Leanu"
-  default_prompt: "Použij $cz-taxes a porovnej se mnou varianty podnikání za zvolený rok."
+  short_description: "Porovnání čistých příjmů, daní a výplat z firem"
+  default_prompt: "Použij $cz-taxes a pomoz mi porovnat, kolik mi v různých variantách zůstane po dani a pojistném."

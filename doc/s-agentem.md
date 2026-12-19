@@ -4,6 +4,7 @@
 
 Agent potřebuje přístup k tomuto projektu, k soukromé složce se scénáři a k terminálu.
 Stačí mu ukázat [instrukce projektu](../skills/cz-taxes/SKILL.md). Příkazy může spouštět za vás.
+Vyberte si začátek rozhovoru pro [živnost](#první-návštěva) nebo [více firem](#když-máte-podíly-ve-více-firmách).
 
 Předání si můžete vyzkoušet na [smyšlených zadáních bez výsledků](../tests/zkousky/README.md#zkouškové-rozhovory).
 Začněte třeba [rozdělením měsíců mezi rodiče](../tests/zkousky/zadani/11.md)
@@ -38,3 +39,22 @@ i skutečně přijaté peníze. [Stejnou otázku si můžete projít krok za kro
 V odpovědi hledejte rok, variantu, předpoklady a konkrétní chybějící údaje.
 Roční daň, doplatek a budoucí zálohy jsou [tři různé částky](vystup.md).
 [Příklad přes tři roky](../examples/denik/README.md) ukazuje, které údaje se převzaly a které je třeba zadat znovu.
+
+## Když máte podíly ve více firmách
+
+> Přečti si `skills/cz-taxes/SKILL.md`. Mám podíly v několika firmách a rozhoduji se, odkud a kolik
+> si letos vyplatit. Mám i investice v zahraničí. Pomoz mi ujasnit si možnosti a ptej se postupně.
+> Ukaž mi dopad na můj příjem, na každou firmu i na ostatní společníky.
+
+Firmám můžete říkat A, B a C. Důležité je, jestli „300 tisíc“ znamená částku, kterou chcete dostat na účet,
+váš hrubý podíl, nebo částku, kterou firma rozdělí všem. Pokud zatím nemáte podklady k zahraniční investici,
+můžete začít samotnými výplatami z českých firem.
+
+Pro první pokus bez vlastních údajů požádejte agenta o [interaktivní ukázku dvou firem](spolecnik.md).
+Zkuste najít dvě možnosti, při kterých dostanete stejně a každá firma rozdělí jinou částku.
+
+Pokud si chcete porovnání ponechat, zvolte soukromou složku. Při další návštěvě pak stačí doplnit změnu.
+
+> Přečti si `skills/cz-taxes/SKILL.md` a můj plán `~/moje-dane/firmy.md`. Přidej možnost, že firma B
+> rozdělí mezi všechny společníky 400 tisíc Kč a firma A letos nic. Mzdy zůstanou stejné.
+> Kolik dostanu navíc oproti původnímu plánu? Které údaje o zahraniční investici ještě chybí?

@@ -46,6 +46,7 @@ rok, nastavení korekcí a původ v `show`. Pro přesun příjmů mezi roky pou�
 
 V [Markdownu se subjekty](../../../doc/scenare.md#propojený-plán) se při výpočtu zachovají všechny vazby.
 Příkaz `./cz-tax diff examples/scenare/dite.md --subjekt rodina --ucel dan --strict` posoudí součet daní.
+U [společníka](spolecnik.md) rozliš příjem z podílů po srážkách a celoroční tok včetně mezd.
 Pro [výplaty](../../../doc/fond-a-holding.md) použij `--ucel vyplaty`, pro daň jedné firmy `--ucel dppo`.
 Pro výsledek po dani použij `--ucel vysledek`. U průzkumu vybírá žebříček dvojice `subjekt` a `cil`
 z dokumentu. `--subjekt` a `--ucel` mění rozsah kontroly. Spusť například

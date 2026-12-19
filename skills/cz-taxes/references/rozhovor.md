@@ -58,8 +58,8 @@ Při skoku ve výsledku se podívej na řádky osvobození a základu, které zm
 ## Více příjemců
 
 U [manželů](../../../doc/propojene-scenare.md) zjisti členy domácnosti, oprávněné rodiče a měsíce nároku.
-Ověř, zda chtějí porovnat daň celé rodiny nebo peněžní tok konkrétního člena. U každé firmy odděl mzdu,
-starší zisk a rozhodnutí o jeho rozdělení. Identifikuj plátce s podepsaným prohlášením.
+Ověř, zda chtějí porovnat daň celé rodiny nebo peněžní tok konkrétního člena.
+U [společníka více firem](spolecnik.md) vyjasni, jakou částku má dostat sám a kolik firma rozdělí všem.
 U [fondu a holdingu](../../../doc/fond-a-holding.md) ověř skutečného příjemce, termíny, podmínky
 osvobození a původ majetku. Přijetí peněz firmou nebo fondem samo nezvyšuje osobní příjem.
 
