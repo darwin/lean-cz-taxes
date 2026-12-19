@@ -1,6 +1,6 @@
 # Zadání pro dvě návštěvy bez výsledků
 
-Čísla 11–20 navazují na [první sadu](../README.md). Všechna zadání jsou smyšlená. Pro návštěvu
+Čísla 11–20 navazují na [první sadu](../2026-12-12-osobni/README.md). Všechna zadání jsou smyšlená. Pro návštěvu
 s vlastním agentem použijte českou rezidenci, u osob základní slevu a jen příjmy a další slevy
 uvedené v zadání. Zahraniční subjekty mají výslovně zadanou rezidenci.
 

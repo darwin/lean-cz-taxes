@@ -13,6 +13,10 @@ from model_cli import ROOT, run_model
 from scenarios import compile_document
 
 CASES = ROOT / "examples/zkousky"
+ORIGINAL = CASES / "2026-12-12-osobni"
+REPEAT = CASES / "2026-12-19-opakovani"
+LINKED = CASES / "2026-12-19-propojene"
+
 # Ocekavane vysledky syntetickych prikladu v poradi variant nebo let.
 VISITS = {
     "01": ("tok", [692088, 769664]),
@@ -54,7 +58,7 @@ def first_visit(path):
 
 class VisitTests(unittest.TestCase):
     def test_published_results(self):
-        table = (CASES / "README.md").read_text(encoding="utf-8").splitlines()
+        table = (ORIGINAL / "README.md").read_text(encoding="utf-8").splitlines()
         for name, (purpose, values) in VISITS.items():
             with self.subTest(case=name):
                 row, = [line for line in table if line.startswith(f"| [{name} ")]
@@ -81,17 +85,17 @@ class VisitTests(unittest.TestCase):
             self.assertEqual(doc.sections[-1].base, doc.sections[0].name)
             self.assertEqual(current["varianty"][-1]["zaklad"], items[0]["nazev"])
         if name == "04":
-            clean = calculate(path.with_name("cisty.md" if root == CASES else "model.md"), purpose, "check")
+            clean = calculate(path.with_name("cisty.md" if root == ORIGINAL else "model.md"), purpose, "check")
             self.assertEqual(clean["kontrola"]["polozky"][0]["hodnota"], 0)
             pair, = calculate(path, purpose, "diff")
             self.assertEqual(pair["rozdily"][0]["ucast"], {"pred": "ano", "po": "ne"})
         if name == "07":
-            source = "rodina-2026.md" if root == CASES else "rodina.md"
+            source = "rodina-2026.md" if root == ORIGINAL else "rodina.md"
             self.assertEqual(doc.sections[0].sources["odpocty.uroky"].file, source)
             self.assertEqual(doc.sections[1].sources["odpocty.uroky"].file, "plan.md")
             before, after = query(path, "pending")["oddily"]
             # V prvni serii byl odhad pouze v proze, v opakovani i primo u hodnoty.
-            estimates = [] if root == CASES else [("odpocty.uroky", source)]
+            estimates = [] if root == ORIGINAL else [("odpocty.uroky", source)]
             self.assertEqual([(x["pole"], x["soubor"]) for x in before["odhady"]], estimates)
             self.assertEqual(after["odhady"], [])
         if name == "09":
@@ -99,7 +103,7 @@ class VisitTests(unittest.TestCase):
             self.assertIn("rok.odhad", [n["id"] for n in current["kontrola"]["upozorneni"]])
 
     def test_returning_clients(self):
-        for root in (CASES, CASES / "opakovani"):
+        for root in (ORIGINAL, REPEAT):
             self.assertEqual({p.parent.name for p in root.glob("*/plan.md")}, set(VISITS))
             for name in VISITS:
                 with self.subTest(root=root.name, case=name):
@@ -107,7 +111,7 @@ class VisitTests(unittest.TestCase):
 
 
 class ExtendedVisitTests(unittest.TestCase):
-    root = CASES / "propojene"
+    root = LINKED
 
     def both(self, number, *args, command="run"):
         """Zopakuje prvni navstevu i navrat a zkontroluje puvodni cast vysledku."""

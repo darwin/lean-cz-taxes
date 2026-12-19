@@ -1,8 +1,10 @@
 # Stejných deset zadání po vydání katalogu
 
+[Všechny zkoušky](../README.md)
+
 Dne 19. prosince 2026 jsme po [revizi dokumentace](../../../doc/revize-2026-12-19.md) zopakovali
-[původní zkoušku](../README.md) s novými agenty. Ve všech deseti případech se shodly částky z první
-i druhé návštěvy s [původní tabulkou](../README.md#co-vyšlo). Při návratu zůstala zachována všechna
+[původní zkoušku](../2026-12-12-osobni/README.md) s novými agenty. Ve všech deseti případech se shodly částky z první
+i druhé návštěvy s [původní tabulkou](../2026-12-12-osobni/README.md#co-vyšlo). Při návratu zůstala zachována všechna
 dříve zadaná data a všechny sdílené soubory. Největší rozdíl v zápisu ukázala hypotéka.
 
 ## Co ověřit při čtení plánů
@@ -20,7 +22,7 @@ dříve zadaná data a všechny sdílené soubory. Největší rozdíl v zápisu
 | [09 Výhled](09/plan.md) | Jak porostou parametry a ze kterých pravidel se vychází? | `pending` vrací prázdné odhady vstupů. `check` hlásí `rok.odhad` u obou variant. |
 | [10 Dohoda](10/plan.md) | O jakou dohodu jde a bylo podepsáno prohlášení? | `dan-celkem` zachytí i srážku mimo přiznání. Výše vratky je samostatná otázka. |
 
-V [původním podkladu](../07/rodina-2026.md) se odhad poznal jen z průvodní věty. Nový zápis
+V [původním podkladu](../2026-12-12-osobni/07/rodina-2026.md) se odhad poznal jen z průvodní věty. Nový zápis
 `odpocty.uroky = ~36 000 Kč` jej ukáže i přes `pending`. První agent doporučil později přepsat
 odhad přímo v podkladu. Tím by se změnil i původní plán. Při návratu dostal jiný agent výslovný
 požadavek na zachování odhadu a skutečnost zapsal zvlášť. Tento postup jsme doplnili

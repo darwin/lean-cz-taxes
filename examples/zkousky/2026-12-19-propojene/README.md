@@ -1,5 +1,7 @@
 # Rodina, firmy a DPH při dvou návštěvách
 
+[Všechny zkoušky](../README.md)
+
 Co když se v červenci vystřídáme při uplatnění dcery? Co se dostane k vlastnici firmy, když dcera
 vyplatí zisk matce? A změní květnový dobropis už spočítanou březnovou DPH? V každém z deseti
 syntetických plánů najdete původní situaci a novou otázku, kterou dostal jiný agent při návratu.
@@ -28,17 +30,17 @@ V kořeni sestaveného projektu zvolte, koho se otázka týká a kterou hodnotu 
 Příklady pracují s místními soubory. Kontrola DPPO Vlny má úmyslně vybranou jen variantu se smlouvou.
 
 ```sh
-./cz-tax run examples/zkousky/propojene/11/plan.md --subjekt rodina --ucel dan --strict
-./cz-tax run examples/zkousky/propojene/12/plan.md --subjekt rodina --ucel dan --strict
-./cz-tax run examples/zkousky/propojene/13/plan.md --subjekt radek --ucel tok --strict
-./cz-tax run examples/zkousky/propojene/14/plan.md --subjekt koruna --subjekt list --subjekt dana --ucel vyplaty --strict
-./cz-tax run examples/zkousky/propojene/15/plan.md --subjekt tomas --ucel vyplaty --strict
-./cz-tax run examples/zkousky/propojene/16/plan.md --subjekt vlna --ucel dppo --varianta "Doložená smlouva XY" --strict
-./cz-tax dph examples/zkousky/propojene/17/plan.md --json
-./cz-tax run examples/zkousky/propojene/18/plan.md --subjekt kruh --ucel dppo --strict
-./cz-tax years examples/zkousky/propojene/19/plan.md --subjekt jerab --ucel dppo --strict
-./cz-tax run examples/zkousky/propojene/20/plan.md --pruzkum "Jen výplaty" --subjekt simona --ucel vyplaty --strict --json
-./cz-tax run examples/zkousky/propojene/20/plan.md --pruzkum "Výplaty obou firem" --subjekt simona --ucel tok --strict --json
+./cz-tax run examples/zkousky/2026-12-19-propojene/11/plan.md --subjekt rodina --ucel dan --strict
+./cz-tax run examples/zkousky/2026-12-19-propojene/12/plan.md --subjekt rodina --ucel dan --strict
+./cz-tax run examples/zkousky/2026-12-19-propojene/13/plan.md --subjekt radek --ucel tok --strict
+./cz-tax run examples/zkousky/2026-12-19-propojene/14/plan.md --subjekt koruna --subjekt list --subjekt dana --ucel vyplaty --strict
+./cz-tax run examples/zkousky/2026-12-19-propojene/15/plan.md --subjekt tomas --ucel vyplaty --strict
+./cz-tax run examples/zkousky/2026-12-19-propojene/16/plan.md --subjekt vlna --ucel dppo --varianta "Doložená smlouva XY" --strict
+./cz-tax dph examples/zkousky/2026-12-19-propojene/17/plan.md --json
+./cz-tax run examples/zkousky/2026-12-19-propojene/18/plan.md --subjekt kruh --ucel dppo --strict
+./cz-tax years examples/zkousky/2026-12-19-propojene/19/plan.md --subjekt jerab --ucel dppo --strict
+./cz-tax run examples/zkousky/2026-12-19-propojene/20/plan.md --pruzkum "Jen výplaty" --subjekt simona --ucel vyplaty --strict --json
+./cz-tax run examples/zkousky/2026-12-19-propojene/20/plan.md --pruzkum "Výplaty obou firem" --subjekt simona --ucel tok --strict --json
 ```
 
 ### Rodina
@@ -123,4 +125,5 @@ ověří částky v tabulce a zkontroluje i očekávaná odmítnutí. [Test](../
 běží bez agentů. Ověřuje práci s modelem za těchto předpokladů. [Nezávislé ověření](../../../doc/overeni.md)
 používá jiné případy.
 
-[Původní zadání 01–10](../README.md) · [Jejich opakování s katalogem](../opakovani/README.md)
+[Původní zadání 01–10](../2026-12-12-osobni/README.md) ·
+[Jejich opakování s katalogem](../2026-12-19-opakovani/README.md)

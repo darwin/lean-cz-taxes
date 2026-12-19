@@ -14,8 +14,9 @@
 - [Katalog výpočtů](../skills/cz-taxes/references/vypocty.md) pomůže vybrat příkaz podle otázky.
 - [Příklady podle situace](../examples/README.md) vedou od hotových scénářů k vlastní šabloně.
 - [Tři příběhy](pribehy.md) ukazují, jak s agentem porovnat režimy OSVČ, prodej cenných papírů a přenos ztráty.
-- [Deset scénářů při dvou návštěvách](../examples/zkousky/README.md) vede od dotazů na chybějící údaje po výpočet nové varianty nebo dalšího roku.
-- [Rodina, firmy a DPH](../examples/zkousky/propojene/README.md) přidávají deset příkladů včetně výplat
+- [Deset scénářů při dvou návštěvách](../examples/zkousky/2026-12-12-osobni/README.md) vede od dotazů
+  na chybějící údaje po výpočet nové varianty nebo dalšího roku.
+- [Rodina, firmy a DPH](../examples/zkousky/2026-12-19-propojene/README.md) přidávají deset příkladů včetně výplat
   z holdingu, svěřenského fondu, načtení CSV a průzkumu možností.
 - [Scénáře v Markdownu](scenare.md) vysvětlují zápis, vkládání podkladů, dědění variant a propojení roků.
 - [Gramatika scénářů](gramatika/v1.md) doplňuje [EBNF](gramatika/v1.ebnf) o [katalog polí v JSON](gramatika/katalog-v1.json)

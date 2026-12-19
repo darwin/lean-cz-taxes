@@ -72,19 +72,19 @@ pro spuštění průzkumu. Propojený vstup ověřuje i samotný příkaz `dpfo 
 
 | Oblast | Pole varianty nebo volba | Ukázka |
 | --- | --- | --- |
-| <a name="zaměstnání-a-dohody"></a>[Zaměstnání a dohody](vstup/prijmy.md#zaměstnání-a-dohody) | `zamestnani`, `mzdyPoMesicich`, `dpp`, `prace` | [Souběhy](../examples/scenare/prace.md) · [Mzdy](../examples/zkousky/08/plan.md) · [DPP](../examples/zkousky/10/plan.md) |
-| <a name="samostatná-činnost"></a>[Samostatná činnost](vstup/prijmy.md#samostatná-činnost) | `osvc`, `najem`, `drivejsiZtraty`, `spoluprace` | [Živnost](../examples/scenare/osvc.md) · [nájem](../examples/zkousky/05/plan.md) |
-| <a name="ostatní-příjmy"></a>[Ostatní příjmy](vstup/ostatni.md#ostatní-příjmy) | `ostatni` včetně akcií, podílů, nemovitostí, kryptoaktiv a darů | [Prodej akcií](../examples/zkousky/03/plan.md) |
-| <a name="odpočty"></a>[Odpočty](vstup/rodina.md#odpočty) | `odpocty` pro dary, úroky a spoření | [Úroky](../examples/scenare/spolecne/hypoteka.md) · [dar](../examples/zkousky/02/plan.md) |
+| <a name="zaměstnání-a-dohody"></a>[Zaměstnání a dohody](vstup/prijmy.md#zaměstnání-a-dohody) | `zamestnani`, `mzdyPoMesicich`, `dpp`, `prace` | [Souběhy](../examples/scenare/prace.md) · [Mzdy](../examples/zkousky/2026-12-12-osobni/08/plan.md) · [DPP](../examples/zkousky/2026-12-12-osobni/10/plan.md) |
+| <a name="samostatná-činnost"></a>[Samostatná činnost](vstup/prijmy.md#samostatná-činnost) | `osvc`, `najem`, `drivejsiZtraty`, `spoluprace` | [Živnost](../examples/scenare/osvc.md) · [nájem](../examples/zkousky/2026-12-12-osobni/05/plan.md) |
+| <a name="ostatní-příjmy"></a>[Ostatní příjmy](vstup/ostatni.md#ostatní-příjmy) | `ostatni` včetně akcií, podílů, nemovitostí, kryptoaktiv a darů | [Prodej akcií](../examples/zkousky/2026-12-12-osobni/03/plan.md) |
+| <a name="odpočty"></a>[Odpočty](vstup/rodina.md#odpočty) | `odpocty` pro dary, úroky a spoření | [Úroky](../examples/scenare/spolecne/hypoteka.md) · [dar](../examples/zkousky/2026-12-12-osobni/02/plan.md) |
 | <a name="manžel-a-děti"></a>[Manžel a děti](vstup/rodina.md#manžel-a-děti) | `osobni` a měsíce nároku | [Děti](../examples/scenare/spolecne/rodina.md) |
-| <a name="zdravotní-pojistné-osvč"></a>[Zdravotní pojistné OSVČ](vstup/pojistne.md#zdravotní-pojistné-osvč) | `pojistne.zdravotniMinimumMesicu`, `pojistne.zdravotniZalohy` | [Hlavní činnost](../examples/zkousky/01/plan.md) |
+| <a name="zdravotní-pojistné-osvč"></a>[Zdravotní pojistné OSVČ](vstup/pojistne.md#zdravotní-pojistné-osvč) | `pojistne.zdravotniMinimumMesicu`, `pojistne.zdravotniZalohy` | [Hlavní činnost](../examples/zkousky/2026-12-12-osobni/01/plan.md) |
 | <a name="důchodové-pojistné-osvč"></a>[Důchodové pojistné OSVČ](vstup/pojistne.md#důchodové-pojistné-osvč) | `pojistne.duchodoveHlavniMesicu`, `pojistne.duchodoveVedlejsiMesicu` a rozpis záloh | [Vedlejší činnost](halere.md) |
 | <a name="zdravotní-pojistné-obzp"></a>[Zdravotní pojistné OBZP](vstup/pojistne.md#zdravotní-pojistné-obzp) | `obzp` a měsíce jiného krytí | [Příklad ZP MV](../examples/priklady/zpmv-platby-2027.json) |
 | <a name="paušální-režim"></a>[Paušální režim](vstup/pausalni-rezim.md#paušální-režim) | `pausalniRezim` včetně vypořádání | [První pásmo](../examples/scenare/osvc.md#co-kdybych-byl-od-ledna-v-paušálním-režimu) |
 | <a name="zaokrouhlení-a-předepsání-daně"></a>[Zaokrouhlení a předepsání daně](vstup/platby.md#zaokrouhlení-a-předepsání-daně) | Daň podle § 16ab a § 38b | [Tabulka DPFO](../examples/varianty.txt) |
 | <a name="přiznání-platby-a-peněžní-tok"></a>[Přiznání, platby a peněžní tok](vstup/platby.md#přiznání-platby-a-peněžní-tok) | `priznani`, `platbyDane`, `tok` | [Zaplacené zálohy](vystup.md#proč-přeplatek-nesnižuje-roční-daň) · [tok](../examples/scenare/osvc.md) |
 | <a name="výpočet-přes-více-let"></a>[Výpočet přes více let](vstup/roky.md#výpočet-přes-více-let) | `roky`, `varianta`, `zmeny`, `mesicPrehledu` a `lhutaPriznani` | [Přenos ztráty](../examples/scenare/roky.md) |
-| <a name="rok-bez-vyhlášených-parametrů"></a>[Rok bez vyhlášených parametrů](vstup/roky.md#rok-bez-vyhlášených-parametrů) | `odhad` a zpětná zkouška | [Výhled na rok 2028](../examples/zkousky/09/plan.md) |
+| <a name="rok-bez-vyhlášených-parametrů"></a>[Rok bez vyhlášených parametrů](vstup/roky.md#rok-bez-vyhlášených-parametrů) | `odhad` a zpětná zkouška | [Výhled na rok 2028](../examples/zkousky/2026-12-12-osobni/09/plan.md) |
 | [Kapitál a zahraniční příjmy](vstup/prijmy.md#kapitálové-příjmy) | `kapital`, `samostatnyZaklad`, [`zapocetZahranicniDane`](vstup/prijmy.md#zahraniční-příjmy-a-zápočet) | [Zápůjčky](../examples/scenare/varianty.md) · [zápočet](../examples/formulare/dpfdp7-prilohy.json) |
 
 <a name="výdaje-a-děti"></a>Podrobnosti k volbě [výdajů](vstup/prijmy.md#výdaje) a [pořadí dětí](vstup/rodina.md#manžel-a-děti)

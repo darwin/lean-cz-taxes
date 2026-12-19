@@ -222,7 +222,7 @@ a daň o 210 Kč. Dodavatel vyvine úsilí k předání dokladu v květnu. Odbě
 Při měsíčním režimu proto strany upraví různá přiznání. Pro druhou stranu lze uvést
 `protistranaCtvrtletne`. Do vlastních řádků vstoupí pouze oprava odpovídající směru původního dokladu.
 
-V [ukázce s CSV a dobropisem](../examples/zkousky/propojene/17/plan.md) se datum vrácení peněz zákazníkovi
+V [ukázce s CSV a dobropisem](../examples/zkousky/2026-12-19-propojene/17/plan.md) se datum vrácení peněz zákazníkovi
 liší od data předání dokladu. V `dph --json` čtěte u opravy `obdobiDodavatele`, `obdobiOdberatele` a částku
 `celkem`. Datum úhrady `zaplaceno` ověřte ve vstupu přes `show --json`. Vrácené peníze zákazníkovi
 snižují `penize.inkaso`. Položka `penize.vraceno` patří k vypořádání s finančním úřadem.

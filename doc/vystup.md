@@ -9,7 +9,7 @@ Ve výpisu `--plain` a v tabulce `dpfo` má vlastní sloupec. Částky jsou v K�
 | Otázka | V dokladu hledejte | Jak výsledek číst |
 | --- | --- | --- |
 | Kolik vyšla daň za celý rok? | `castky.danPoBonusu` | Roční daň po započtení nároku na bonus, před vypořádáním plateb |
-| Kolik činí daň včetně srážek mimo přiznání? | `kontrola.polozky[].hodnota` s `--ucel dan-celkem` | Přičte daň z dohod a mezd, která zůstala mimo přiznání. [Příklad s DPP](../examples/zkousky/10/plan.md) |
+| Kolik činí daň včetně srážek mimo přiznání? | `kontrola.polozky[].hodnota` s `--ucel dan-celkem` | Přičte daň z dohod a mezd, která zůstala mimo přiznání. [Příklad s DPP](../examples/zkousky/2026-12-12-osobni/10/plan.md) |
 | Kolik zbývá doplatit? | `platby.doplatekDane` | Kladná částka je doplatek, záporná přeplatek. Pojistná mají vlastní vypořádání. |
 | Kolik zaplatím příště? | `platby.zalohyDalsiObdobi` | Budoucí zálohy jsou oddělené od zaplacených záloh. Zkontrolujte i [lhůtu](nastroje.md#platební-kalendář). |
 | Kolik mi vyplatí jednotliví zaměstnavatelé? | `prace.vyplaty[].ciste` | [Rozpis za měsíc a plátce](vstup/prijmy.md#více-vztahů-a-dpč) uvádí i daň, pojistné a náklad zaměstnavatele. |
@@ -192,7 +192,7 @@ Tam najdete roční `vstup` včetně měsíčních vztahů, `castky`, `platby`, 
 Opakovaný vstup téže osoby sdílí jeden doklad. `platci` překládá ID zaměstnavatelů na čísla v rozpisu mezd.
 Bez podkladů k roční DPFO je doklad `null`. Evidence dítěte sama nevytváří přiznání.
 
-U [dvou hypoték](../examples/zkousky/propojene/12/plan.md) zůstane ze 170 000 Kč úroků za byt po započtení
+U [dvou hypoték](../examples/zkousky/2026-12-19-propojene/12/plan.md) zůstane ze 170 000 Kč úroků za byt po započtení
 domu v `hypoteky.byt.poLimitu` částka 90 000 Kč. Rozdíl 80 000 Kč přesahuje strop. Pole `podily` rozdělí
 zbývajících 90 000 Kč mezi žadatele. V `neuplatneno` je jen zbytek po tomto dělení na celé koruny,
 v obou variantách tedy nula. Dopad odpočtu na daň každého z manželů ověřte v jeho dokladu.

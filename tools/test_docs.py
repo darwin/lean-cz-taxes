@@ -27,6 +27,7 @@ LINK = re.compile(r'\[[^\]]*\]\((<[^>]+>|(?:[^()\s]|\([^)]*\))+)(?:\s+"[^"]*")?\
 FENCE = re.compile(r" {0,3}(`{3,}|~{3,})(.*)")
 ANCHOR = re.compile(r'<a\s+(?:name|id)="([^"]+)"')
 MARKER = re.compile(r"<!-- overit(?:: (\w+))? -->")
+VISIT_FOLDER = r"[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9]+(?:-[a-z0-9]+)*"
 
 
 def blocks(text):
@@ -105,7 +106,8 @@ def example_command(line):
     if re.fullmatch(r"\./cz-tax init (--list|--sablona [a-z]+ --rok [0-9]{4})( --json)?", line):
         return [ROOT / "cz-tax", *shlex.split(line)[1:]]
     if re.fullmatch(r"\./cz-tax (pending|check|compile|show|diff|run|years|report|epo guide) "
-                    r"(examples/scenare/[\w-]+|examples/zkousky/[0-9]{2}/plan|doc/(halere|vystup)"
+                    r"(examples/scenare/[\w-]+|doc/(halere|vystup)"
+                    rf"|examples/zkousky/{VISIT_FOLDER}/[0-9]{{2}}/plan"
                     r"|examples/denik/(vyhled|2025/skutecnost|2026/plan))\.md"
                     r'( --ready| --varianta "[\w -]+")?'
                     r"( --ucel (dan|dan-celkem|odvody|tok|doplatek|duchodove|zdravotni))?( --strict)?( --json)?"
@@ -231,6 +233,13 @@ class DocumentationTests(TerminalCase):
     def test_tools_index(self):
         folder = ROOT / "tools"
         self.check_index(folder, (p for p in folder.iterdir() if p.suffix in {".py", ".lean", ".js", ".css", ".html"}))
+
+    def test_visit_index(self):
+        folder = ROOT / "examples/zkousky"
+        batches = [p for p in folder.iterdir() if p.is_dir() and not p.name.startswith(".")]
+        for batch in batches:
+            self.assertIsNotNone(re.fullmatch(VISIT_FOLDER, batch.name), batch.name)
+        self.check_index(folder, (batch / "README.md" for batch in batches))
 
     def test_cztax_index(self):
         folder = ROOT / "CzTax"
