@@ -1,5 +1,7 @@
 import CzTax.Epo
 import CzTax.Linked.People
+import CzTax.Linked.Trusts
+import CzTax.Linked.International
 import CzTax.Linked.Survey
 
 /-! Propojene rocni scenare. Identita nezavisi na popisku, poradi ani roli subjektu. -/
@@ -25,14 +27,19 @@ def evaluate (p : Plan) (params : Params) (forms : Bool) (cache : Cache) :
   let homes ← families p adults
   let work ← jobs p adults
   let firms ← distributions p adults
-  let shares := firms.flatMap (·.payments)
-  let (funds, paid) ← trusts p adults shares
+  let cross ← international p adults
+  let shares := firms.flatMap (·.payments) ++ cross
+  let accrued := firms.flatMap (·.accrued) ++ cross
+  let ids := shares.map fun t => (t.payer, t.event, t.recipient)
+  if ids.eraseDups.length != ids.length then throw s!"{p.data.path}: opakovaný převod"
+  let (funds, paid) ← trusts p adults shares accrued
   let payments := shares ++ paid
   let mut store := cache
   let mut people := []
   let mut costs := []
-  let prepared ← adults.zipIdx.mapM fun (id, index) =>
-    prepare p homes id (index + 1) (work.filter (·.person == id))
+  let prepared ← adults.zipIdx.mapM fun (id, index) => do
+    let a ← prepare p homes id (index + 1) (work.filter (·.person == id))
+    return { a with data := ← personalForeign id a.data cross }
   for a in prepared do
     let id := a.id
     let (next, answer) ← person params forms homes prepared a (receipts payments id) store
@@ -44,11 +51,20 @@ def evaluate (p : Plan) (params : Params) (forms : Bool) (cache : Cache) :
     let o ← p.get firm.id
     let (cost, change, months) ← payroll o (costs.filter (·.firm == firm.id))
     let incoming := receipts payments firm.id
-    let details ← performance o incoming change
+    let details ← performance p.year o (receipts accrued firm.id) change
+    let abroad := cross.filter (·.payer == firm.id)
+    let extra := (abroad.map (·.gross)).sum
+    if extra > firm.retained then throw s!"{o.path}: zahraniční výplata přesahuje zbývající starší zisk"
+    let sent := firm.payments ++ abroad
+    let recipients := (sent.map (·.recipient)).eraseDups.map fun who =>
+      let list := receipts sent who
+      match list with
+      | [one] => (who, one.json)
+      | _ => (who, Json.mkObj [("platby", toJson (list.map Transfer.json)), ("hrube", toJson (list.map (·.gross)).sum),
+          ("srazka", toJson ((list.mapM Transfer.withheld).map List.sum))])
     let row := Json.mkObj (details ++ months ++ cash incoming ++ [("naklad", toJson cost),
-      ("vyplaceno", toJson firm.amount), ("nerozdeleno", toJson firm.retained),
-      ("ostatnimHrube", toJson firm.others), ("prijemci", Json.mkObj (firm.payments.map fun t =>
-        (t.recipient, t.json)))])
+      ("vyplaceno", toJson (firm.amount + extra)), ("nerozdeleno", toJson (firm.retained - extra)),
+      ("ostatnimHrube", toJson firm.others), ("platby", toJson firm.schedule), ("prijemci", Json.mkObj recipients)])
     companies := (firm.id, row) :: companies
   let mortgages := homes.flatMap (·.mortgages)
   return (store, ⟨people, homes.flatMap (familyRow · people), companies, funds, mortgages, payments⟩)
@@ -64,7 +80,7 @@ private def differences (before after : Result) : Json :=
   Json.mkObj (after.groups.map fun (name, rows) =>
     let keys := match name with
       | "firmy" => ["naklad", "dan", "poDani", "nerozdeleno", "vyplaceno", "ostatnimHrube", "hrubePodily", "vyplaty", "srazka"]
-      | "fondy" => ["vyplaceno", "hrubePodily", "vyplaty", "srazka", "zbyvaZisk", "zbyvaMajetek"]
+      | "fondy" => ["dan", "poDani", "vyplaceno", "hrubePodily", "vyplaty", "srazka", "zbyvaZisk", "zbyvaMajetek"]
       | "hypoteky" => ["poLimitu", "neuplatneno"]
       | _ => personalKeys
     let old := (before.groups.lookup name).getD []

@@ -374,6 +374,10 @@ class LinkedTests(ScenarioCase):
         self.assertEqual(payment()["rezim"], "osvobozeno")
         stake.update(drzbaSplnena=False)
         self.assertIn("§ 38s", payment()["postup"])
+        stake.update(dodatecneSrazeno=False)
+        failed = payment()
+        self.assertEqual((failed["zaklad38s"], failed["danPlatce"], failed["ciste"]), (352941, 52941, 300000))
+        self.assertEqual(failed["odvodDo"], "2026-09-30")
         stake.update(dodatecneSrazeno=True)
         self.assertEqual(payment()["srazka"], 45000)
         inputs["most"]["ucast"] = {"dilna": {"podilNaZisku": 100}}
@@ -413,6 +417,83 @@ class LinkedTests(ScenarioCase):
         f["plneni"]["zari"]["prijemce"] = "petra"
         with self.assertRaisesRegex(ValueError, "obmyšlený"):
             compute(data)
+
+    def test_decisions(self):
+        plan = example("ucasti")
+        row, = compute(plan)["varianty"]
+        parent, firm = row["firmy"]["most"], row["firmy"]["dcera"]
+        self.assertEqual((parent["osvobozeno"], parent["odecetZtrat"], parent["dan"]), (180000, 40000, 58590))
+        self.assertEqual([x["hrube"] for x in firm["prijemci"]["most"]["platby"]], [80000, 100000])
+        for pay in firm["platby"]:
+            gross = sum(item["hrube"] for item in pay["prijemci"])
+            self.assertEqual(pay["castka"], gross + pay["zbytek"] + pay["ostatnimHrube"])
+        self.assertEqual(firm["platby"][1]["zbytek"], 1)
+        self.assertEqual(firm["nerozdeleno"], 200000)
+        values = plan["varianty"][0]["udaje"]
+        values["dcera"]["ucast"]["most"][1]["podminkyOsvobozeni"] = False
+        parent = compute(plan)["varianty"][0]["firmy"]["most"]
+        self.assertEqual((parent["zdanenoSrazkou"], parent["srazka"]), (100000, 15000))
+        values["dcera"]["ucast"]["most"][1]["platnostOd"] = "2026-06-30"
+        with self.assertRaisesRegex(ValueError, "překryv"):
+            compute(plan)
+
+    def test_trust_sources(self):
+        plan = example("vklady")
+        fund = plan["varianty"][0]["udaje"]["studium"]
+        row, = compute(plan)["varianty"]
+        self.assertEqual(row["fondy"]["studium"]["zustatky"], dict(prvni=0, druhy=50000))
+        one, two = row["prevody"]
+        self.assertEqual((one["id"], two["zeZisku"], two["osvobozenyMajetek"]), ("b", 100000, 80000))
+        self.assertEqual(two["hrube"], two["zeZisku"] + sum(x["castka"] for x in two["rozpis"].values()))
+        fund["plneni"] = dict(reversed(list(fund["plneni"].items())))
+        self.assertEqual(compute(plan)["varianty"][0]["prevody"], [one, two])
+        fund["majetek"]["druhy"]["zpusob"] = "neznamy"
+        self.assertEqual(compute(plan)["varianty"][0]["prevody"][1]["majetekKPosouzeni"], 30000)
+        fund["majetek"]["druhy"]["zustatek"] = 29999
+        with self.assertRaisesRegex(ValueError, "zůstatek"):
+            compute(plan)
+        fund["platnost"]["obmysleni"]["filip"]["od"] = "2026-10-01"
+        with self.assertRaisesRegex(ValueError, "obmyšlený"):
+            compute(plan)
+
+    def test_trust_tax(self):
+        plan = example("fond-a-holding", names=["Vyplácí také Most"])
+        fund = plan["varianty"][0]["udaje"]["studium"]
+        fund.update(ceskyFond=True, vynosy=150000, naklady=50000, primeNaklady=0, vynosyZahrnuty=False)
+        def yearly():
+            return compute(plan)["varianty"][0]
+        empty = yearly()
+        self.assertEqual(empty["fondy"]["studium"]["dan"], 23100)
+        self.assertEqual(empty["osoby"]["filip"]["vyplaty"], 0)
+        fund["plneni"] = dict(pred=dict(den="2026-08-08", castka=50000, prijemce="filip", ziskPred=120000),
+                              po=dict(den="2026-10-10", castka=80000, prijemce="filip", ziskPred=70000))
+        both = yearly()
+        self.assertEqual(both["osoby"]["hana"], empty["osoby"]["hana"])
+        self.assertEqual(both["osoby"]["filip"]["vyplaty"], 112000)
+        result = both["fondy"]["studium"]
+        self.assertEqual((result["dan"], result["zbyvaZisk"], result["zbyvaMajetek"]), (23100, 0, 490000))
+        del fund["plneni"]["po"]["ziskPred"]
+        self.assertIsNone(yearly()["fondy"]["studium"]["zustatky"])
+        self.assertIsNone(yearly()["osoby"]["filip"]["vyplaty"])
+
+    def test_cross_border(self):
+        plan = example("zahranici")
+        a, b = linked.calculate(plan, "auto", [], False, detailed=True)["varianty"]
+        parent = a["firmy"]["most"]
+        self.assertEqual((parent["zaklad"], parent["danObecna"], parent["danSamostatna"]), (300000, 63000, 5000))
+        self.assertEqual((parent["srazka"], parent["zapocet"], parent["nerozdeleno"]), (20000, 10000, 80000))
+        self.assertEqual(parent["prijemci"]["matka"]["ciste"], 108000)
+        self.assertEqual((a["osoby"]["hana"]["zapocet"], a["osoby"]["hana"]["danPoBonusu"]), (2500, 64160))
+        self.assertEqual(a["firmy"], b["firmy"])
+        self.assertEqual(b["osoby"]["hana"]["vyplaty"], 132500)
+        self.assertIsNone(b["osoby"]["hana"]["danPoBonusu"])
+        with self.assertRaises(ValueError):
+            linked.calculate(plan, "dan", ["hana"], True)
+        plan["pruzkumy"] = [dict(nazev="Test", zaklad="Podklad od správce", subjekt="hana", cil="nejnizsiDan",
+                                  volby=[dict(pole="fond.klasifikace", hodnoty=["neurcena", "podilNaZisku"])])]
+        plan["pruzkum"] = "Test"
+        group, = linked.calculate(plan, "dan", ["hana"], False)["skupiny"]
+        self.assertEqual((group["platne"], group["nepripustne"], group["nejlepsi"]), (1, 1, ["Test 2"]))
 
     def test_survey_limits(self):
         data = example("spolecnik", survey="Výplaty")

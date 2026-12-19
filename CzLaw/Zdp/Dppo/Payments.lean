@@ -1,4 +1,5 @@
 import CzLaw.Zdp.Dppo.Model
+import CzLaw.Zdp.Dpfo.ForeignCredit
 
 /-! Podily uvnitr skupiny a postupne cerpani penez ze sverenskeho fondu. -/
 
@@ -17,7 +18,7 @@ inductive Relief where
   deriving BEq, Inhabited
 
 /-- § 19 odst. 1 pism. ze), odst. 2 az 4, 6, 9 a 11 ZDP.
--- MODEL: [holding.domestic] stala prima ucast, bezna ceska s.r.o., prijemce je ceska s.r.o.
+-- MODEL: [holding.domestic] prima ucast k rozhodnemu dni, bezna ceska s.r.o., prijemce je ceska s.r.o.
 -- nebo sverensky fond. Skutecne vlastnictvi a ostatni podminky prebirame z podkladu.
 -- Budouci splneni nelze predpokladat. Vcasne uplatneni je vyslovna volba platce. -/
 def parentRelief (capital : Option Int) (since recordDay : Option PlainDate)
@@ -47,6 +48,27 @@ def withholdingDay (approved decided paid : PlainDate) : PlainDate :=
   let last := (PlainDate.ofYearMonthDayClip start.year start.month 1 |>.addMonthsClip 4).addDays (-1)
   if paid.toEpochDay.val ≤ last.toEpochDay.val then paid else last
 
+/-- § 38d odst. 3 ZDP a § 33 odst. 4 danoveho radu. Bez priznani behem obdobi. -/
+def remittanceDue (day : PlainDate) : PlainDate :=
+  DanovyRad.Deadlines.lastDay ((PlainDate.ofYearMonthDayClip day.year day.month 1 |>.addMonthsClip 2).addDays (-1))
+
+/-- § 38s a § 36 odst. 3 ZDP. U cele vyplacene castky v Kc zaokrouhlime zaklad dolu.
+-- MODEL: [holding.gross] bez dodatecne srazky, jedna tuzemska vyplata bez cenneho papiru. -/
+def restoredBase (paid : Int) : Int := pos paid * 100 / (100 - dividendRate)
+
+/-- § 17 odst. 1 pism. f), § 20b odst. 1, § 23 odst. 4, § 38f odst. 2 a 8 ZDP.
+-- MODEL: [holding.foreign] vstup doklada osvobozeni nebo samostatny zaklad, smluvni sazbu
+-- a zaplacenou dan. Pro samostatny zaklad bez souvisejicich vydaju pocitame prosty zapocet po statech. -/
+def linkedAssessment (profit : Int) (policy : Policy) (excluded : Int) (costs : Rat)
+    (foreign : List Dpfo.ForeignIncome) : Assessment × Rat :=
+  let separate := (foreign.map (·.income)).sum
+  let r := assess profit { policy with
+    adjustment := policy.adjustment + costs - excluded
+    separate := policy.separate + separate }
+  let credit := Dpfo.foreignCredit r.separate (policy.separate + separate) foreign
+  let due := ((r.separate : Rat) - credit).ceil
+  ({ r with separate := due, tax := r.ordinary + due }, credit)
+
 /-- § 21c odst. 1 ZDP. Cast plneni ze zisku pred cerpanim ostatniho majetku. -/
 def trustProfit (balance payment : Nat) : Nat := min balance payment
 
@@ -59,11 +81,12 @@ theorem trust_conservation (balance payment : Nat) :
 /-- § 8 odst. 1 pism. i), § 36 odst. 2 pism. a) a odst. 3 ZDP, ceska fyzicka osoba. -/
 def trustWithholding (profit : Nat) : Int := dividendWithholding profit
 
-/-- § 10 odst. 3 pism. c) body 1 a 3 ZDP.
--- MODEL: [trust.origin] jeden dolozeny penezi tvoreny vklad za zivota. Overujeme jen vlastni
--- vklad a primou vazbu rodic-dite. Jine vztahy vyzaduji dalsi posouzeni. -/
-def trustFree (owner recipient : String) (parents ofOwner : List String) : Bool :=
-  owner == recipient || parents.contains owner || ofOwner.contains recipient
+/-- § 4a pism. b) a § 10 odst. 3 pism. c) body 1 az 3 ZDP.
+-- MODEL: [trust.origin] kazdou cast majetku sledujeme k dolozenemu vkladateli.
+-- Dalsi pribuzenske vztahy a peci ve spolecne domacnosti doklada uzivatel. -/
+def trustFree (owner recipient : String) (parents ofOwner : List String)
+    (death relative household : Bool) : Bool :=
+  death || owner == recipient || parents.contains owner || ofOwner.contains recipient || relative || household
 
 /-- § 1454 obcanskeho zakoniku. Spolecne jednani dokladaji spravci. -/
 def validManagers (founder : String) (beneficiaries managers : List String) (joint : Bool) : Bool :=
@@ -71,6 +94,6 @@ def validManagers (founder : String) (beneficiaries managers : List String) (joi
   !managers.any interested || (joint && managers.any (!interested ·))
 
 attribute [law_rule] minimumParticipation holdingAnniversary parentRelief indirectRate holdingCosts
-  withholdingDay trustProfit trustWithholding trustFree validManagers
+  remittanceDue restoredBase linkedAssessment withholdingDay trustProfit trustWithholding trustFree validManagers
 
 end CzLaw.Zdp.Dppo

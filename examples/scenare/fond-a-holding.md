@@ -2,7 +2,7 @@
 
 Všechny firmy jsou běžné české s.r.o. Předpokládáme doložené ostatní podmínky osvobození,
 včetně skutečného vlastnictví příjmu. Závěrku schvalují ve stejný den jako rozdělení zisku.
-Český fond je příjemcem podílu v Mostu. Obmyšleným letos nic nevyplácí.
+Český fond je příjemcem podílu v Mostu. V poslední variantě vyplácí Filipovi dvě plnění.
 
 ```dane
 verze 1
@@ -61,4 +61,19 @@ varianta "Vyplácí také Most" z "Vyplácejí jen dcery"
     most.zaverkaDne = "2026-09-01"
     most.rozhodnutoDne = "2026-09-01"
     most.vyplacenoDne = "2026-09-15"
+
+varianta "Před inkasem a po něm" z "Vyplácí také Most"
+    studium.ceskyFond = true
+    studium.vynosy = 150 000 Kč
+    studium.naklady = 50 000 Kč
+    studium.vynosyZahrnuty = false
+    studium.primeNaklady = 0 Kč
+    studium.plneni.pred.den = "2026-08-08"
+    studium.plneni.pred.prijemce = "filip"
+    studium.plneni.pred.castka = 50 000 Kč
+    studium.plneni.pred.ziskPred = 120 000 Kč
+    studium.plneni.po.den = "2026-10-10"
+    studium.plneni.po.prijemce = "filip"
+    studium.plneni.po.castka = 80 000 Kč
+    studium.plneni.po.ziskPred = 70 000 Kč
 ```

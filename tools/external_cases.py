@@ -28,7 +28,7 @@ DOC_START, DOC_END = "<!-- vnejsi-pripady:zacatek -->", "<!-- vnejsi-pripady:kon
 KINDS = {"formular": ("formulář", "formulare"), "uredni-priklad": ("úřední příklad", "priklady"),
          "zkouska": ("zkouška", "priklady"), "vyuka": ("výuka", "priklady"),
          "nezavisly-model": ("nezávislý model", "priklady")}
-COMMANDS = ("dpfo", "sro", "dph", "terminy", "pausalni-zaloha")
+COMMANDS = ("dpfo", "propojene", "sro", "dph", "terminy", "pausalni-zaloha")
 RECORD_KEYS = {"zdroj", "prikaz", "radky", "priklady", "mimoModel"}
 SOURCE_KEYS = {"druh", "nazev", "url", "struktura", "popisStruktury"}
 CASE_KEYS = {"nazev", "popis", "url", "obdobi", "overeno", "obdobiModelu", "srovnatelnost", "varianta", "odhad",
@@ -40,6 +40,7 @@ DEADLINES = "CzLaw.DanovyRad.Deadlines."
 COMPANY = "CzLaw.Zdp.Dppo."
 DISTRIBUTION = "corporateRate corporateRounding corporateBase corporateTax dividendRate dividendWithholding"
 COMMAND_RULES = {
+    "propojene": [],
     "sro": [(COMPANY, DISTRIBUTION + " payroll"),
             ("CzLaw.SocialniPojistne.Zamestnanec.", "employerRate employeeRate month year"),
             ("CzLaw.ZdravotniPojistne.Zamestnanec.", "shares month")],
@@ -217,7 +218,27 @@ def output_lookup(command, output, declared=None):
         return text_values(output).__getitem__
     data = json.loads(output, parse_float=form_number)
 
+    if command == "propojene":
+        require(len(data["varianty"]) == 1, "Vnejsi pripad vyzaduje jedinou variantu.")
+        data = data["varianty"][0]
+        index = {}
+        for item in data["prevody"]:
+            key = (item["platce"], item["id"], item["prijemce"])
+            require(key not in index, "Opakovany prevod v propojenem vypoctu.")
+            index[key] = item
+
     def lookup(selector):
+        if command == "propojene":
+            if selector.startswith("prevod."):
+                _, payer, payment, recipient, path = selector.split(".", 4)
+                row = index[payer, payment, recipient]
+                if declared is not None and row["rezim"] == "plneniFondu":
+                    declared.add(COMPANY + "trustProfit")
+                    if path == "osvobozenyMajetek":
+                        declared.add(COMPANY + "trustFree")
+                return path_value(row, path)
+            if declared is not None and selector.endswith((".souvisejici", ".osvobozeno")):
+                declared.add(COMPANY + ("holdingCosts" if selector.endswith(".souvisejici") else "parentRelief"))
         # Lhuta nese vlastni deklaraci, proto se dotcena pravidla ctou az u porovnane polozky.
         parent = path_value(data, selector.rpartition(".")[0]) if "." in selector else data
         if declared is not None and isinstance(parent, dict) and "deklarace" in parent:
@@ -258,6 +279,8 @@ def evaluate(command, cases):
         return results
     for i, case in enumerate(cases):
         data = case["vstup"]
+        if command == "propojene":
+            require(data["rok"] == case["obdobiModelu"], "Nesouhlasi rok propojeneho vstupu.")
         declared = names(COMMAND_RULES[command])
         if command == "sro" and "vyplacenyPodil" in data:
             declared = names([(COMPANY, "dividendBase dividendRate dividendWithholding")])

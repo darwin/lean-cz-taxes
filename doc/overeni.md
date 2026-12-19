@@ -53,10 +53,10 @@ přidání nebo odebrání případu je obnoví `python3 -BEs tools/external_cas
 | formulář | 9 | 89 | 801 | 742 | 33 | 4 |
 | úřední příklad | 15 | 119 | 272 | 221 | 0 | 16 |
 | zkouška | 4 | 15 | 63 | 61 | 1 | 9 |
-| výuka | 6 | 28 | 151 | 143 | 11 | 2 |
-| **celkem** | **34** | **251** | **1287** | **1167** | **45** | **31** |
+| výuka | 8 | 30 | 155 | 146 | 11 | 4 |
+| **celkem** | **36** | **253** | **1291** | **1170** | **45** | **33** |
 
-Z 400 deklarací s oporou pravidla se varianty vnějších případů dotknou 312.
+Z 403 deklarací s oporou pravidla se varianty vnějších případů dotknou 316.
 Z 148 druhů řádků tabulky porovnávají případy 95.
 
 <details>
@@ -91,8 +91,10 @@ Z 148 druhů řádků tabulky porovnávají případy 95.
 | [Komora daňových poradců ČR, kvalifikační zkoušky jaro 2025, příklad k dani z příjmů fyzických osob (pan Veselý), klíč řešení](https://zkousky-archive.kdpcr.cz/cs/sdilej-aktivitu/b617836-fd8c-47f4-935b-9cccf2c8431) | zkouška | `dpfo` | 5 | 20 | 0 | [kdp-zkousky-2025-jaro.json](../examples/priklady/kdp-zkousky-2025-jaro.json) |
 | [Komora daňových poradců ČR, kvalifikační zkoušky podzim 2025, příklad k dani z příjmů fyzických osob, klíč řešení](https://zkousky-archive.kdpcr.cz/cs/sdilej-aktivitu/1490edc-e722-4cdc-8834-44b70a7eb81) | zkouška | `dpfo` | 8 | 38 | 1 | [kdp-zkousky-2025-podzim.json](../examples/priklady/kdp-zkousky-2025-podzim.json) |
 | [Koordinační výbor GFŘ a KDP, zápis z 29. 4. 2026, příspěvek 625/30.04.25 k osvobození příjmů z úplatného převodu kryptoaktiv](https://financnisprava.gov.cz/assets/cs/prilohy/d-prispevky-kv-kdp/Zapis_KV_KDP_04_26.pdf#page=40) | úřední příklad | `dpfo` | 2 | 2 | 0 | [kv-kdp-2026-04-kryptoaktiva.json](../examples/priklady/kv-kdp-2026-04-kryptoaktiva.json) |
+| [Podnikmag, Svěřenský fond pro podnikatele, modelová čísla pro plnění dceři](https://www.podnikmag.cz/sverensky-fond-podnikatel/#:~:text=Modelov%C3%A1%20%C4%8D%C3%ADsla) | výuka | `propojene` | 1 | 2 | 0 | [podnikmag-fond.json](../examples/priklady/podnikmag-fond.json) |
 | [Portál POHODA, povinné odvody SP a ZP podnikatele FO v příkladech, tabulky 1 až 3](https://portal.pohoda.cz/pro-podnikatele/jak-zacit-podnikat/povinne-odvody-sp-a-zp-podnikatele-fo-v-prikladech/) | výuka | `dpfo` | 6 | 36 | 0 | [pohoda-osvc-2025.json](../examples/priklady/pohoda-osvc-2025.json) |
 | [Portál POHODA, srážková daň z podílu na zisku pro fyzické osoby, příklad společníka A](https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dan-z-prijmu/srazkova-dan-z-podilu-na-zisku-pro-fyzicke-osoby/) | výuka | `sro` | 1 | 2 | 1 | [pohoda-srazka-podil.json](../examples/priklady/pohoda-srazka-podil.json) |
+| [Poradce, Podíl na zisku, příklad Neuznané náklady závisí na výši podílu na zisku](https://www.i-poradce.cz/dokument/podil-na-zisku/165702#:~:text=Neuznan%C3%A9%20n%C3%A1klady) | výuka | `propojene` | 1 | 2 | 0 | [poradce-holding.json](../examples/priklady/poradce-holding.json) |
 | [Veterinární univerzita Brno, cvičení k sociálnímu a zdravotnímu pojištění 2026, řešený příklad OSVČ](https://cit.vfu.cz/ekonomika/cviceni/4%20SOCA%20ZDRA%202026%20_studenti%20s%20vysledky.pdf#page=41) | výuka | `dpfo` | 2 | 9 | 1 | [vetuni-pojistne-osvc-2025.json](../examples/priklady/vetuni-pojistne-osvc-2025.json) |
 | [Veterinární univerzita Brno, Ekonomika, cvičení 2: daň z příjmů, měsíční mzdy pro rok 2026 s výsledky](https://cit.vfu.cz/ekonomika/cviceni/2%20CVICENI%20DAN%20z%20PRIJMU%20_s%20vysledky.pdf) | výuka | `dpfo` | 14 | 53 | 8 | [vfu-mesicni-mzdy-2026.json](../examples/priklady/vfu-mesicni-mzdy-2026.json) |
 | [Veterinární univerzita Brno, Ekonomika, cvičení 3: roční zúčtování za rok 2025 s výsledky](https://cit.vfu.cz/ekonomika/cviceni/3%20CVICENI%20ROCNI%20ZUCTOVANI%20_s%20vysledky.pdf) | výuka | `dpfo` | 4 | 46 | 1 | [vfu-rocni-zuctovani-2025.json](../examples/priklady/vfu-rocni-zuctovani-2025.json) |
@@ -226,8 +228,10 @@ Na stejném stroji trval jeden běh `python3 -B tools/owner.py examples/spolecni
 0,53 s a po něm 0,16 s. Nejvyšší obsazení paměti měřené přes `/usr/bin/time -l` se změnilo
 z 50 na 55 MB. Výsledný JSON měl v obou případech shodných 156 826 bajtů.
 
-U [fondu a holdingu](fond-a-holding.md) sledujeme zdroj každé platby, hranice výše a doby účasti,
-neúplné doklady a vnitřní převody. Zprávu s průzkumem zkoušíme přes `just check-report` i při tisku.
+U [fondu a holdingu](fond-a-holding.md) sledujeme zdroj každé platby, hranice výše a doby účasti, neúplné doklady a vnitřní převody.
+[Podnikmag](../examples/priklady/podnikmag-fond.json) dokládá rozdělení 300 000 Kč na zisk a ostatní majetek, výši srážky v Kč neuvádí. [Poradce](../examples/priklady/poradce-holding.json) dokládá úpravu
+režie o 50 000 Kč při přijetí osvobozeného milionu. Změnu očekávání o korunu zachytí test každého záznamu. Zprávu s
+průzkumem zkoušíme přes `just check-report` i při tisku.
 
 ### Předání scénáře dalšímu agentovi
 
@@ -258,7 +262,7 @@ Jeden soubor JSON popisuje jeden zdroj a jeho případy.
 | Pole | Význam |
 | --- | --- |
 | `zdroj` | Druh zdroje (`druh`), název (`nazev`) a adresa včetně strany (`url`). Formulář uvádí navíc označení a verzi struktury (`struktura`). |
-| `prikaz` | Příkaz, kterým se případy počítají: `dpfo` (výchozí), `sro`, `dph`, `terminy` nebo `pausalni-zaloha`. |
+| `prikaz` | Příkaz, kterým se případy počítají: `dpfo` (výchozí), `propojene`, `sro`, `dph`, `terminy` nebo `pausalni-zaloha`. |
 | `radky` | Řádky zdroje podle čísla nebo krátkého klíče. `model` říká, s čím se hodnota porovnává. Řádky bez něj se jen uchovávají. |
 | `priklady[].varianta` | Syntetický vstup ročního výpočtu ve [formátu variant](vstup.md). Volitelný `odhad` doplní předpoklad pro rok bez vyhlášených parametrů. |
 | `priklady[].korekce`, `duvodKorekci` | U ročního výpočtu výchozí `formulare`. Volba `zadne` vyžaduje neprázdný důvod. |
@@ -276,6 +280,8 @@ Selektor `model` závisí na výstupu příkazu.
 
 - Pro roční DPFO použijte název řádku tabulky `dpfo` nebo objekt se seznamem `plus`, `minus`
   nebo oběma pro součet a rozdíl řádků.
+- U `propojene` zadejte cestu v jediné variantě, například `firmy.matka.souvisejici`. Pro převod
+  použijte `prevod.<plátce>.<platba>.<příjemce>.<pole>`. Všechna tři ID musí určit jediný převod.
 - U `sro`, `terminy` a JSON z `dph` zadejte cestu ve výstupu, například `priznani.den`,
   `zdravotniZalohy[0].den`, `priznani[0].radky.64` nebo `nakupy[0].lhuta`.
 - Pro `pausalni-zaloha` a krátký výpočet registrace `dph` se seznamem `plneni` použijte název

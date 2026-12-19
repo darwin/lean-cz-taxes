@@ -9,7 +9,7 @@ from scenarios import leaves, within
 
 
 GROUPS = {"osoba": "osoby", "firma": "firmy", "domacnost": "domacnosti",
-          "sverenskyFond": "fondy", "hypoteka": "hypoteky"}
+          "sverenskyFond": "fondy", "hypoteka": "hypoteky", "zahranicniSubjekt": "zahranici"}
 PURPOSES = {**review.PURPOSES, "vyplaty": ("vyplaty", "přijato po srážkách"),
             "dppo": ("dan", "daň firmy"), "vysledek": ("poDani", "výsledek po dani")}
 
@@ -45,11 +45,9 @@ def chosen_purpose(kind, rows, purpose):
     def available(field):
         return any(row.get(field) is not None for row in rows)
 
-    if kind == "firma":
+    if kind in ("firma", "sverenskyFond"):
         allowed = ("vyplaty", "dppo", "vysledek")
         auto = "dppo" if available("dan") else "vyplaty"
-    elif kind == "sverenskyFond":
-        allowed, auto = ("vyplaty",), "vyplaty"
     else:
         allowed = (*review.PURPOSES, "vyplaty")
         auto = "tok" if available("tokPoOdvodech") else "dan" if available("danPoBonusu") else "vyplaty"
@@ -81,9 +79,11 @@ def check(result, purpose, keys, notes=None, skipped=()):
             members = who.get("clenove", [key])
             timeline = who.get("clenstvi", members)
             same = membership.setdefault(key, timeline) == timeline
+            pending = any(t["kPosouzeni"] and "statZdroje" in t and (t["prijemce"] in members or
+                          t["platce"] == key) for t in variant["prevody"])
             item = dict(rok=result["rok"], nazev=variant["nazev"], subjekt=key, ucel=question, hodnota=amount,
                         oddil=0 if result["pruzkum"] else index, uplne=amount is not None,
-                        srovnatelne=amount is not None and same)
+                        srovnatelne=amount is not None and same and not pending)
             items.append(item)
 
             def notice(message, code, severity):
@@ -101,6 +101,8 @@ def check(result, purpose, keys, notes=None, skipped=()):
                         reasons.extend(f"{member} – {message}" for message in record.get("upozorneni", []))
                 notice(f"Nelze určit {description}. " + (" ".join(reasons) or "Ověřte podklady a režim plateb."),
                        "subjekt.chybi", "chybi")
+            if pending:
+                notice("Doložte zahraniční převod před porovnáním.", "zahranici.chybi", "nesrovnatelne")
             if not same:
                 notice("Změnilo se složení domácnosti.", "domacnost.clenove", "nesrovnatelne")
             for t in variant["prevody"]:
@@ -156,8 +158,12 @@ def survey_groups(result):
         if "chyba" in trial:
             group["nepripustne"] += 1
             continue
-        group["platne"] += 1
         row = subject(result, trial, plan["subjekt"])
+        recipients = row.get("clenove", [plan["subjekt"]])
+        if any(t["kPosouzeni"] and t["prijemce"] in recipients and "statZdroje" in t for t in trial["prevody"]):
+            group["nepripustne"] += 1
+            continue
+        group["platne"] += 1
         if row.get(field) is None or group.setdefault("clenstvi", row.get("clenstvi")) != row.get("clenstvi"):
             group["duvod"] = "Chybí srovnatelné výsledky pro všechny přípustné volby."
             continue
@@ -206,17 +212,20 @@ def derived_sources(row):
     payments = {}
     for i, t in enumerate(row["prevody"]):
         payer, recipient = t["platce"], t["prijemce"]
-        if payer in row["fondy"]:
+        if "statZdroje" in t:
+            link(f"prevody[{i}]", f"{t['zahranicniSubjekt']}.platby.{t['id']}",
+                 f"{t['zahranicniSubjekt']}.klasifikace")
+        elif payer in row["fondy"]:
             previous = payments.setdefault(payer, [])
             previous.append(f"{payer}.plneni.{t['id']}")
-            asset = f"{payer}.majetek.{t['zdroj']}"
+            asset = f"{payer}.majetek" + ("." + t["zdroj"] if t.get("zdroj") else "")
             owner = fields.get(asset + ".vyclenil")
             link(f"prevody[{i}]", *previous, asset, f"{payer}.ziskKPlneni", f"{payer}.obmysleni",
                  f"{recipient}.rodice", *([f"{owner}.rodice"] if owner else []))
         else:
             common = [f"{payer}.{k}" for k in ("vyplataZisku", "starsiZisk", "rozhodnyDen", "rozhodnutoDne",
                                                "vyplacenoDne", "zaverkaDne")]
-            link(f"prevody[{i}]", f"{payer}.ucast.{recipient}", *common)
+            link(f"prevody[{i}]", f"{payer}.ucast.{recipient}", f"{payer}.rozhodnuti.{t.get('rozhodnuti')}", *common)
     return sources
 
 
@@ -227,14 +236,18 @@ def attach_receipts(result, quotes):
     result["pravidla"], result["vyklady"] = docs["pravidla"], docs["vyklady"]
     rules, notes = set(), set()
     for trial in result["varianty"]:
-        for firm in trial.get("firmy", {}).values():
+        for firm in chain(trial.get("firmy", {}).values(), trial.get("fondy", {}).values()):
             if firm["dan"] is not None:
-                rules.update(("assess", "corporateRate", "corporateBase", "corporateRounding", "corporateTax"))
+                rules.update(("linkedAssessment", "assess", "corporateRate", "corporateBase", "corporateRounding", "corporateTax"))
             if firm.get("osvobozeno"):
                 rules.update(("holdingCosts", "indirectRate", "adjustment"))
         if trial.get("fondy"):
             rules.add("validManagers")
         for t in trial.get("prevody", []):
+            if "statZdroje" in t:
+                if t["rezim"] == "zahranicniPodil":
+                    notes.add("holding.foreign")
+                continue
             if t["rezim"] == "plneniFondu":
                 rules.update(("trustProfit", "trustFree", "trustWithholding"))
                 notes.add("trust.origin")
@@ -242,7 +255,10 @@ def attach_receipts(result, quotes):
                 rules.update(("parentRelief", "minimumParticipation", "holdingAnniversary"))
                 notes.add("holding.domestic")
             if t.get("srazkaDne"):
-                rules.add("withholdingDay")
+                rules.update(("withholdingDay", "remittanceDue"))
+            if t.get("zaklad38s"):
+                rules.add("restoredBase")
+                notes.add("holding.gross")
             if t["srazka"] is not None and t["rezim"] in ("srazka", "dodatecnaSrazka", "plneniFondu"):
                 rules.update(("dividendWithholding", "dividendRate"))
     if rules:

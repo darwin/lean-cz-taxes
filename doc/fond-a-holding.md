@@ -230,3 +230,59 @@ Případné osvobození tohoto příjmu se posuzuje odděleně od budoucích pln
 z uvedených plateb nedostanou nic. Pro výplatu z fondu by bylo potřeba zadat další plnění
 a doložit stav zisku fondu k jeho datu. Částku přijatou od Mostu nelze rovnou přičíst k zisku
 z minulých let v první ukázce.
+
+V poslední variantě `Před inkasem a po něm` dostane Filip ze dvou plnění čistých 112 000 Kč.
+Fond samostatně vykáže daň 23 100 Kč. Uveďte `ceskyFond = true`, `vynosy`, `naklady` a pro každý
+takový souběh `plneni.<id>.ziskPred`. Bez doloženého mezistavu zůstane hrubá částka známá, rozpis
+a zůstatky od tohoto plnění budou neznámé. Přijetí podílu, jeho zaúčtování a změnu disponibilního zisku
+můžete ověřit odděleně v `prevody`, `fondy` a `zmenaZisku`.
+
+## Dva vkladatelé
+
+V [příkladu vkladů](../examples/scenare/vklady.md) určuje `poradi` první platbu v témže dni.
+Příjemce a správce lze omezit přes `platnost.obmysleni.filip.od` nebo `platnost.spravci.spravce.do`
+včetně uvedeného dne. U více zdrojů vyplňte u každého `nabytoDne`, `vyclenil`, `zustatek` a
+`zpusob` jako `zaZivota`, `proPripadSmrti` nebo `neznamy`. U jediného původního vkladu bez údajů
+o nabytí předpokládáme počáteční stav za života.
+
+Částky `cerpani.<id>` rozepisují jen část plnění po spotřebování zisku. Ověřte v `rozpis`
+50 000 Kč z prvního zdroje, 30 000 Kč z druhého a 50 000 Kč zbývajícího majetku.
+K doloženému vkladateli lze přidat `vztah.<obmyšlený>` s hodnotou `pribuzny` pro podmínky
+[§ 10 odst. 3 písm. c) bodu 1](../sources/esbirka/sb-1992-586/2026-08-01.md#-10)
+nebo `domacnost` při splnění všech podmínek bodu 2. U pořízení pro případ smrti ověřte
+[§ 4a písm. b)](../sources/esbirka/sb-1992-586/2026-08-01.md#-4a).
+
+## Více rozhodnutí a plateb
+
+V [příkladu se změnou účasti](../examples/scenare/ucasti.md) přiřadí `ucast.most` rozhodnému dni
+právě platnou účast. V seznamu období jsou obě meze `platnostOd` a `platnostDo` včetně.
+`drzbaOd` je doložený počátek nepřetržité držby potřebné účasti. Uveďte procenta s nejvýše dvěma
+desetinnými místy nebo zlomek celku `{"citatel":1,"jmenovatel":3}`. Výchozí režim vyžaduje celé Kč
+na osobu. Při doloženém `zaokrouhleni = "dolu"` zaokrouhlí plán podíly i souhrn ostatních dolů,
+zbytek vykáže u platby a ponechá ho ve firmě.
+
+Pod `rozhodnuti.<id>` zadejte `zaverkaDne`, `rozhodnutoDne`, volitelně `rozhodnyDen`, `zauctovanoDne`
+a vlastní úplnou `ucast`. Obě volitelná data jinak odpovídají dni rozhodnutí.
+Každá položka `platby.<id>` má `den` a `castka`. U příjemce použijte `vynosyZahrnuty = false`, pokud mají
+být přijaté podíly teprve připočteny k výsledku. Zadejte `true`, pokud už v něm jsou. Do `dppo.polozky`,
+`dppo.majetek` a `dppo.ztraty` patří [ostatní úpravy](dppo.md). Používají je firmy i české fondy.
+
+U tuzemské srážky zkontrolujte `srazkaDne` a `odvodDo` podle
+[§ 38d ZDP](../sources/esbirka/sb-1992-586/2026-08-01.md#-38d). Při `drzbaSplnena = false` může být
+`dodatecneSrazeno` pravda, nepravda nebo chybět. Při nepravdě u už vyplacených 300 000 Kč vychází
+`zaklad38s` 352 941 Kč a `danPlatce` 52 941 Kč. Chybějící potvrzení nechá postup otevřený.
+
+## Zahraniční převody
+
+V [ukázce tří zemí](../examples/scenare/zahranici.md) má `zahranicniSubjekt` povinnou `rezidence`, `forma`
+a `role`. Role `matka` přijímá samostatně zadanou platbu české firmy, `dcera` a `fond` platí české
+protistraně. Pro zahraniční fond vyžadujeme posouzení `klasifikace = "podilNaZisku"`.
+Pokud chybí, zůstane vidět samostatný tuzemský převod a známá srážka, neúplná volba se nezařadí do pořadí.
+
+Každá `platby.<id>` určuje českou `protistrana`, `skutecnyPrijemce`, `den`, `statZdroje`, `mena`, `kurz`
+v Kč za jednotku a v této měně `castka` i `srazka`. Při zlomku koruny potvrďte `castkaKc` či `srazkaKc`.
+Doložte `smlouva` a `sazbaSmlouvy`, pro firmy též `osvobozeno`. Údaje z ukázky jsou smyšlené.
+Most dostane 80 000 Kč po zahraniční srážce. Z hrubých 100 000 Kč určí českou daň v samostatném základu,
+po zápočtu 10 000 Kč zbývá 5 000 Kč. Viz [§ 20b](../sources/esbirka/sb-1992-586/2026-08-01.md#-20b)
+a [§ 38f](../sources/esbirka/sb-1992-586/2026-08-01.md#-38f). U Hany se stejnou cestou jako
+[u samostatné DPFO](vstup/prijmy.md#zahraniční-příjmy-a-zápočet) ověří zápočet 2 500 Kč.

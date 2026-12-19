@@ -19,6 +19,18 @@ class RecordTests(unittest.TestCase):
         self.form = read_record(EXAMPLES / "formulare" / "dpfdp7.json")
         self.command, self.selectors = check_record(self.form, "formulare")
 
+    def test_linked_sources(self):
+        for file, field in [("podnikmag-fond", "majetek"), ("poradce-holding", "rezie")]:
+            record = read_record(EXAMPLES / "priklady" / (file + ".json"))
+            command, selectors = check_record(record, "priklady")
+            case, = record["priklady"]
+            lookup, declared, _ = evaluate(command, [case])[0]
+            compare(record, command, selectors, case, lookup)
+            self.assertTrue(declared)
+            case["hodnoty"][field] += 1
+            with self.assertRaisesRegex(CaseError, "ocekavano"):
+                compare(record, command, selectors, case, lookup)
+
     def rejected(self, record=None, case=None):
         record = record or self.form
         with self.assertRaises(CaseError):

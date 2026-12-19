@@ -15,6 +15,7 @@ structure Transfer where
   mode : String
   details : Fields := []
   unresolved : Bool := false
+  foreign : Option (String × CzLaw.Zdp.Dpfo.ForeignIncome) := none
   deriving Inhabited
 
 def Transfer.json (t : Transfer) : Json := Json.mkObj ([
@@ -34,13 +35,8 @@ def dateInYear (o : InputObj) (k : String) (year : Nat) : Except String (Option 
   if d.any (·.year.toInt != (year : Int)) then throw s!"{o.path}.{k} musí patřit do roku plánu"
   return d
 
-def participationKeys := ["podilNaZisku", "podilNaKapitalu", "drzbaOd", "podminkyOsvobozeni",
-  "uplatnitPredem", "drzbaSplnena", "dodatecneSrazeno"]
-
-def percent (o : InputObj) (k : String) : Except String Int := do
-  let n ← requiredAmount o k
-  if n == 0 || n > 100 then throw s!"{o.path}.{k}: uveďte 1 až 100 celých procent"
-  return n
+def participationKeys := ["podilNaZisku", "podilNaKapitalu", "drzbaOd", "platnostOd", "platnostDo",
+  "podminkyOsvobozeni", "uplatnitPredem", "drzbaSplnena", "dodatecneSrazeno"]
 
 private def optionalFlag (o : InputObj) (key : String) : Except String (Option Bool) :=
   if has o key then some <$> flag o key else pure none
@@ -67,6 +63,10 @@ private def parentPayment (a : InputObj) (capital : Option Int) (day : Option Pl
     | .taxable => ("srazka", some (dividendWithholding gross), [])
     | .unknown => ("chybiPodklady", none, [])
     | .breached => if extra == some true then ("dodatecnaSrazka", some (dividendWithholding gross), check)
+      else if extra == some false then
+        let base := restoredBase gross
+        ("danPlatce", some 0, [("zaklad38s", toJson base), ("danPlatce", toJson (dividendWithholding base)),
+          ("postup", .str "§ 38s – daň nese plátce, čistá výplata se nemění.")] ++ check)
       else ("poruseniDrzby", none, ("postup", .str "Ověřte dodatečnou srážku u plátce a postup podle § 38s.") :: check)
 
 -- Hledame pouze cykly ucasti. Pracovni pomer ani prohlaseni u zamestnavatele nejsou ucasti.
@@ -81,141 +81,204 @@ private partial def visit (edges : List (String × String)) (trail done : List S
 
 structure Distribution where
   id : String
-  amount : Int
+  amount : Int := 0
   retained : Int
-  others : Int
-  payments : List Transfer
+  others : Int := 0
+  payments : List Transfer := []
+  accrued : List Transfer := []
+  schedule : List Json := []
   deriving Inhabited
 
-def distributions (p : Plan) (adults : List String) : Except String (List Distribution) := do
-  let mut out := []
-  let mut edges := []
-  for id in p.list "firma" do
-    let o ← p.get id
-    let total ← requiredAmount o "vyplataZisku"
-    let available ← requiredAmount o "starsiZisk"
-    if total > available then throw s!"{o.path}.vyplataZisku přesahuje starsiZisk"
+structure Payment where
+  id : String
+  decision : String
+  amount : Int
+  vote : Option PlainDate
+  pay : Option PlainDate
+  approved : Option PlainDate
+  day : Option PlainDate
+  booked : Option PlainDate
+  stakes : Fields
+  roundDown : Bool
+  deriving Inhabited
+
+private def schedule (p : Plan) (id : String) (o : InputObj) : Except String (List Payment) := do
+  let dates := ["zaverkaDne", "rozhodnutoDne", "rozhodnyDen"]
+  let common ← entries o "ucast"
+  if !has o "rozhodnuti" then
     let vote ← dateInYear o "rozhodnutoDne" p.year
     let pay ← dateInYear o "vyplacenoDne" p.year
     let approved ← optionalDate o "zaverkaDne"
     let recordDay ← optionalDate o "rozhodnyDen"
     if vote.isSome != pay.isSome || (vote.isNone && (approved.isSome || recordDay.isSome)) then
       throw s!"{o.path}.rozhodnutoDne: zadejte rozhodnutí a výplatu společně"
-    if let some d := vote then
-      if pay.any (·.toEpochDay.val < d.toEpochDay.val) || approved.any (·.toEpochDay.val > d.toEpochDay.val) ||
-          recordDay.any (·.toEpochDay.val > d.toEpochDay.val) then
-        throw s!"{o.path}.rozhodnutoDne: ověřte pořadí závěrky, rozhodnutí a výplaty"
-    let day := recordDay.orElse (fun _ => vote)
-    let withheldDay : Option PlainDate := do return withholdingDay (← approved) (← vote) (← pay)
-    let mut capital := 0
-    let mut shares := 0
-    let mut others := total
-    let mut transfers := []
-    for (who, stake) in ← entries o "ucast" do
-      let path := o.path ++ ".ucast." ++ who
-      let person := adults.contains who
-      unless person || (p.list "firma").contains who || (p.list "sverenskyFond").contains who do
-        throw s!"{path}: příjemce musí být osoba s výpočtem, firma nebo fond"
-      let a ← inputObj path stake (if person then participationKeys.take 3 else participationKeys)
-      let share ← percent a "podilNaZisku"
-      let pct ← if has a "podilNaKapitalu" then some <$> percent a "podilNaKapitalu" else pure none
-      shares := shares + share
-      capital := capital + pct.getD 0
-      if shares > 100 then throw s!"{path}.podilNaZisku: součet přesahuje 100 %"
-      if capital > 100 then throw s!"{path}.podilNaKapitalu: součet přesahuje 100 %"
-      if total * share % 100 != 0 then throw s!"{o.path}.vyplataZisku: každý podíl musí vyjít na celé Kč"
-      let gross := total * share / 100
-      others := others - gross
-      let (mode, tax, info) ← if person then do
-          let since ← optionalDate a "drzbaOd"
-          if day.any (fun d => since.any (·.toEpochDay.val > d.toEpochDay.val)) then
-            throw s!"{a.path}.drzbaOd: účast vznikla až po rozhodném dni"
-          pure ("srazka", some (dividendWithholding gross), [])
-        else parentPayment a pct day gross
-      if !person then edges := (id, who) :: edges
-      let details := [("rozhodnyDen", toJson (day.map toString)), ("vyplacenoDne", toJson (pay.map toString)),
-        ("srazkaDne", toJson (if mode == "srazka" && gross > 0 then withheldDay.map toString else none))]
-      let transfer : Transfer := {
-        payer := id, event := s!"{id}.{p.year}.podil", recipient := who, gross, withheld := tax
-        mode, details := details ++ info, unresolved := tax.isNone }
-      transfers := transfer :: transfers
-    out := ({ id, amount := total, retained := available - total, others, payments := transfers.reverse } :
-      Distribution) :: out
+    return [⟨s!"{id}.{p.year}.podil", "podil", ← requiredAmount o "vyplataZisku", vote, pay, approved,
+      recordDay.orElse (fun _ => vote), vote, common, false⟩]
+  if ("vyplataZisku" :: "vyplacenoDne" :: dates).any (has o) then
+    throw s!"{o.path}: rozhodnutí nahrazují jednoduchou výplatu"
+  let mut result : List Payment := []
+  for (decision, input) in ← entries o "rozhodnuti" do
+    let d ← inputObj (o.path ++ ".rozhodnuti." ++ decision) input
+      (dates ++ ["platby", "zaokrouhleni", "ucast", "zauctovanoDne"])
+    let vote ← requiredDate d "rozhodnutoDne"
+    let day := (← optionalDate d "rozhodnyDen").getD vote
+    let approved ← requiredDate d "zaverkaDne"
+    let booked := (← optionalDate d "zauctovanoDne").getD vote
+    let stakes ← if has d "ucast" then entries d "ucast" else pure common
+    let roundDown := has d "zaokrouhleni"
+    if roundDown && d.field "zaokrouhleni" .null != .str "dolu" then throw s!"{d.path}: očekávám dolu"
+    let payments ← entries d "platby"
+    if payments.isEmpty then throw s!"{d.path}: chybí platby"
+    for (key, value) in payments do
+      let a ← inputObj (d.path ++ ".platby." ++ key) value ["den", "castka"]
+      if result.any (·.id == key) then throw s!"{a.path}: ID platby se opakuje"
+      let pay ← requiredDate a "den"
+      if vote.year.toInt > p.year || pay.year.toInt < p.year || booked.toEpochDay.val < vote.toEpochDay.val ||
+          booked.toEpochDay.val > pay.toEpochDay.val then throw s!"{a.path}: ověřte roky a datum zaúčtování"
+      result := ⟨key, decision, ← requiredAmount a "castka", some vote, some pay, some approved, some day,
+        some booked, stakes, roundDown⟩ :: result
+  return result.reverse
+
+private def effective (path : String) (raw : Json) (person : Bool) (date : Option PlainDate) :
+    Except String (Option InputObj) := do
+  let values := match raw with | .arr items => items.toList | _ => [raw]
+  let mut selected := none
+  let mut ranges := []
+  for v in values do
+    let a ← inputObj path v (if person then participationKeys.take 5 else participationKeys)
+    let start ← optionalDate a "platnostOd"
+    let finish ← optionalDate a "platnostDo"
+    if date.isNone && (start.isSome || finish.isSome) then throw s!"{path}: chybí rozhodný den"
+    let first := (start.map (·.toEpochDay.val)).getD (-1000000000)
+    let last := (finish.map (·.toEpochDay.val)).getD 1000000000
+    if first > last || ranges.any (fun (lo, hi) => lo ≤ last && first ≤ hi) then
+      throw s!"{path}: překryv nebo chybné pořadí platnosti podílů"
+    ranges := (first, last) :: ranges
+    if date.all (fun d => first ≤ d.toEpochDay.val && d.toEpochDay.val ≤ last) then selected := some a
+  return selected
+
+private def fraction (a : InputObj) (key : String) : Except String Rat := do
+  let value ← match a.field key .null with
+    | .obj _ => do
+      let f ← a.object key ["citatel", "jmenovatel"]
+      let d ← requiredAmount f "jmenovatel"
+      if d == 0 then throw s!"{f.path}: nulový jmenovatel"
+      pure (((← requiredAmount f "citatel") : Rat) / d)
+    | _ => pure ((← centAmount a key) / 100)
+  if value ≤ 0 || value > 1 then throw s!"{a.path}.{key}: očekávám kladný podíl nejvýše 100 %"
+  return value
+
+private def splitPayment (p : Plan) (adults : List String) (id : String) (x : Payment) :
+    Except String (List Transfer × Int × Int) := do
+  let path := s!"{p.data.path}.{id}"
+  if let some d := x.vote then
+    if x.pay.any (·.toEpochDay.val < d.toEpochDay.val) || x.approved.any (·.toEpochDay.val > d.toEpochDay.val) ||
+        x.day.any (·.toEpochDay.val > d.toEpochDay.val) then
+      throw s!"{path}.rozhodnutoDne: ověřte pořadí závěrky, rozhodnutí a výplaty"
+  let withheldDay : Option PlainDate := do return withholdingDay (← x.approved) (← x.vote) (← x.pay)
+  let mut capital : Rat := 0
+  let mut shares : Rat := 0
+  let mut transfers : List Transfer := []
+  for (who, stake) in x.stakes do
+    let ref := path ++ ".ucast." ++ who
+    let person := adults.contains who
+    unless person || (p.list "firma").contains who || (p.list "sverenskyFond").contains who do
+      throw s!"{ref}: příjemce musí být osoba s výpočtem, firma nebo fond"
+    let some a ← effective ref stake person x.day | continue
+    let share ← fraction a "podilNaZisku"
+    let pct ← if has a "podilNaKapitalu" then some <$> fraction a "podilNaKapitalu" else pure none
+    shares := shares + share
+    capital := capital + pct.getD 0
+    if shares > 1 then throw s!"{ref}.podilNaZisku: součet přesahuje 100 %"
+    if capital > 1 then throw s!"{ref}.podilNaKapitalu: součet přesahuje 100 %"
+    let exact := x.amount * share
+    if exact.den != 1 && !x.roundDown then throw s!"{path}.vyplataZisku: doložte zaokrouhlení na celé Kč"
+    let gross := exact.floor
+    let (mode, tax, info) ← if person then do
+        let since ← optionalDate a "drzbaOd"
+        if x.day.any (fun d => since.any (·.toEpochDay.val > d.toEpochDay.val)) then
+          throw s!"{a.path}.drzbaOd: účast vznikla až po rozhodném dni"
+        pure ("srazka", some (dividendWithholding gross), [])
+      else parentPayment a (pct.map fun n => (100 * n).floor) x.day gross
+    let due := if gross > 0 && ["srazka", "dodatecnaSrazka", "danPlatce", "poruseniDrzby"].contains mode
+      then withheldDay else none
+    let details := [("rozhodnuti", toJson x.decision), ("rozhodnyDen", toJson (x.day.map toString)),
+      ("podilNaZisku", exactNumber (share*100)), ("podilNaKapitalu", (pct.map fun n => exactNumber (n*100)).getD .null),
+      ("predZaokrouhlenim", exactNumber exact), ("zauctovanoDne", toJson (x.booked.map toString)),
+      ("vyplacenoDne", toJson (x.pay.map toString)), ("srazkaDne", toJson (due.map toString)),
+      ("odvodDo", toJson (due.map fun d => toString (remittanceDue d)))]
+    transfers := { payer := id, event := x.id, recipient := who, gross, withheld := tax
+                   mode, details := details ++ info, unresolved := tax.isNone } :: transfers
+  let others := ((1 - shares) * x.amount).floor
+  return (transfers.reverse, others, x.amount - others - (transfers.map (·.gross)).sum)
+
+def distributions (p : Plan) (adults : List String) : Except String (List Distribution) := do
+  let mut out := []
+  let mut edges := []
+  for id in p.list "firma" do
+    let o ← p.get id
+    let mut r : Distribution := { id, retained := ← requiredAmount o "starsiZisk" }
+    for x in ← schedule p id o do
+      let (ts, other, rest) ← splitPayment p adults id x
+      edges := (ts.map fun t => (id, t.recipient)) ++ edges
+      let now := x.pay.all (·.year.toInt == (p.year : Int))
+      let row := Json.mkObj [("id", toJson x.id), ("rozhodnuti", toJson x.decision), ("castka", toJson x.amount),
+        ("ostatnimHrube", toJson other), ("zbytek", toJson rest), ("zaplaceno", toJson now),
+        ("prijemci", toJson (ts.map Transfer.json))]
+      r := { r with schedule := r.schedule ++ [row] }
+      if x.vote.all (·.year.toInt == (p.year : Int)) then
+        if x.amount > r.retained then throw s!"{o.path}.vyplataZisku přesahuje starsiZisk"
+        r := { r with retained := r.retained - x.amount + rest }
+      if x.booked.all (·.year.toInt == (p.year : Int)) then r := { r with accrued := r.accrued ++ ts }
+      if now then
+        r := { r with amount := r.amount + x.amount - rest, others := r.others + other, payments := r.payments ++ ts }
+    out := r :: out
   let mut done := []
   for id in p.list "firma" do
     done ← (visit edges [] done id).mapError fun e => s!"{p.data.path}.{id}.ucast: {e}"
   return out.reverse
 
-def performance (o : InputObj) (incoming : List Transfer) (cost : Int) : Except String Fields := do
+def foreignTotals (ts : List Transfer) : Except String (List (String × CzLaw.Zdp.Dpfo.ForeignIncome)) := do
+  let mut result : List (String × CzLaw.Zdp.Dpfo.ForeignIncome) := []
+  for (country, f) in ts.filterMap (·.foreign) do
+    if let some prev := result.lookup country then
+      if prev.treatyRatePct != f.treatyRatePct then throw s!"{country}: různé smluvní sazby pro stejný základ"
+      let both := { f with income := prev.income + f.income, taxPaid := prev.taxPaid + f.taxPaid }
+      result := (country, both) :: result.filter (·.1 != country)
+    else result := (country, f) :: result
+  return result
+
+def performance (year : Nat) (o : InputObj) (incoming : List Transfer) (cost : Int) (fund := false) :
+    Except String Fields := do
   let included ← optionalFlag o "vynosyZahrnuty"
   let direct ← optionalAmount o "primeNaklady"
   let proven ← optionalAmount o "prokazanaRezie"
-  let profit ← if has o "vysledekPredMzdou" then some <$> signedAmount o "vysledekPredMzdou" else pure none
+  let detail ← Company.policy (Company.calendarTerm year) (← o.object "dppo" ["polozky", "majetek", "ztraty"])
+  let profit ← if fund then do
+      if has o "naklady" || has o "vynosy" || has o "dppo" then
+        unless ← requiredFlag o "ceskyFond" do throw s!"{o.path}: ověřte český fond podle § 17"
+        pure (some ((← requiredAmount o "vynosy") - (← requiredAmount o "naklady")))
+      else pure none
+    else if has o "vysledekPredMzdou" then some <$> signedAmount o "vysledekPredMzdou" else pure none
   let missing := [("dan", Json.null), ("poDani", Json.null)]
-  if incoming.isEmpty && (included.isSome || direct.isSome || proven.isSome) then
-    throw s!"{o.path}: úpravy držby vyžadují účast v dceři"
-  let some gross := profit | return ("duvod", .str "Chybí výsledek před mzdou.") :: missing
+  let some gross := profit | return ("duvod", .str (if fund then "Doložte výnosy a náklady fondu."
+    else "Chybí výsledek před mzdou.")) :: missing
   let nonzero := incoming.filter (·.gross != 0)
-  if !incoming.isEmpty && (direct.isNone || (!nonzero.isEmpty && (included != some true ||
-      nonzero.any (fun t => !["osvobozeno", "podminene"].contains t.mode)))) then
-    return ("duvod", .str "Pro DPPO matky doložte osvobození, zahrnutí výnosů a přímé náklady.") :: missing
+  let exempt := ((nonzero.filter fun t => ["osvobozeno", "podminene", "zahranicniOsvobozeni"].contains t.mode).map (·.gross)).sum
+  if nonzero.any (·.unresolved) || (!nonzero.isEmpty && included.isNone) || (exempt > 0 && direct.isNone) then
+    return ("duvod", .str "Pro DPPO doložte režim a zaúčtování výnosů a přímé náklady držby.") :: missing
   let income := (incoming.map (·.gross)).sum
-  let adjustment := holdingCosts income (direct.getD 0) proven
-  let result := assess (gross - cost) { adjustment := adjustment - income }
-  return [("vysledek", toJson (gross - cost)), ("osvobozeno", toJson income), ("souvisejici", exactNumber adjustment),
-    ("zaklad", exactNumber result.base), ("zaokrouhleno", toJson result.rounded),
-    ("dan", toJson result.tax), ("poDani", toJson (gross - cost - result.tax))]
-
-def trusts (p : Plan) (adults : List String) (payments : List Transfer) : Except String (Fields × List Transfer) := do
-  let mut funds := []
-  let mut paid := []
-  for id in p.list "sverenskyFond" do
-    let f ← p.get id
-    let people := p.list "osoba"
-    let founder ← label f "zakladatel"
-    unless people.contains founder do throw s!"{f.path}.zakladatel: neznámá osoba"
-    let managers ← references f "spravci" people
-    let recipients ← references f "obmysleni" adults
-    if managers.isEmpty || !validManagers founder recipients managers (← flag f "jednajiSpolecne") then
-      throw s!"{f.path}.spravci: ověřte nezávislého správce a společné jednání podle § 1454"
-    let mut profit := (← requiredAmount f "ziskKPlneni").toNat
-    let [(source, money)] ← entries f "majetek" | throw s!"{f.path}.majetek: doložte právě jeden zdroj"
-    let asset ← inputObj (f.path ++ ".majetek." ++ source) money ["vyclenil", "zustatek"]
-    let owner ← if has asset "vyclenil" then some <$> label asset "vyclenil" else pure none
-    if owner.any (!people.contains ·) then throw s!"{asset.path}.vyclenil: neznámá osoba"
-    let mut balance ← requiredAmount asset "zustatek"
-    let events ← (← entries f "plneni").mapM fun (event, data) => do
-      let a ← inputObj (f.path ++ ".plneni." ++ event) data ["den", "prijemce", "castka"]
-      let some d ← dateInYear a "den" p.year | throw s!"{a.path}.den je povinný"
-      return (d, event, a)
-    let received := receipts payments id
-    if !events.isEmpty && received.any (·.gross > 0) then
-      throw s!"{f.path}.plneni: plnění a nové podíly v témže roce vyžadují průběžnou evidenci zisku"
-    let mut previous := none
-    let mut total := 0
-    for (date, event, a) in events.mergeSort (fun a b => a.1.toEpochDay.val ≤ b.1.toEpochDay.val) do
-      if previous == some date then throw s!"{a.path}.den: pořadí více plnění v jeden den není určeno"
-      previous := some date
-      let who ← label a "prijemce"
-      unless recipients.contains who do throw s!"{a.path}.prijemce: příjemce není obmyšlený"
-      let amount ← requiredAmount a "castka"
-      let part := trustProfit profit amount.toNat
-      let rest := amount - part
-      if rest > balance then throw s!"{a.path}.castka: nestačí zůstatek fondu"
-      let free ← match owner with
-        | some name => pure (trustFree name who (← p.parents who) (← p.parents name))
-        | none => pure false
-      let info := [("den", toJson (toString date)), ("zeZisku", toJson part), ("zMajetku", toJson rest),
-        ("zdroj", toJson source), ("osvobozenyMajetek", toJson (if free then some rest else none))]
-      let transfer : Transfer := {
-        payer := id, event, recipient := who, gross := amount, withheld := some (trustWithholding part)
-        mode := "plneniFondu", details := info, unresolved := rest > 0 && !free }
-      paid := transfer :: paid
-      profit := profit - part
-      balance := balance - rest
-      total := total + amount
-    funds := (id, Json.mkObj (cash received ++ [("zbyvaZisk", toJson profit), ("zbyvaMajetek", toJson balance),
-      ("vyplaceno", toJson total)])) :: funds
-  return (funds, paid.reverse)
+  let adjustment := holdingCosts exempt (direct.getD 0) proven
+  let booked := gross - cost + (if included == some true then 0 else income)
+  let abroad ← foreignTotals nonzero
+  let (r, credit) := linkedAssessment booked detail.policy income adjustment (abroad.map Prod.snd)
+  let foreignGross := (abroad.map (·.2.income)).sum
+  return [("vysledek", toJson booked), ("osvobozeno", toJson exempt), ("souvisejici", exactNumber adjustment),
+    ("zdanenoSrazkou", toJson (income - exempt - foreignGross)), ("polozky", toJson detail.entries),
+    ("upravy", exactNumber (r.adjusted - booked)), ("poUpravach", exactNumber r.adjusted),
+    ("odecetZtrat", exactNumber r.deduction), ("ztrata", exactNumber r.loss),
+    ("zaklad", exactNumber r.base), ("zaokrouhleno", toJson r.rounded), ("danObecna", toJson r.ordinary),
+    ("zahranicniPodily", toJson foreignGross), ("zapocet", exactNumber credit), ("danSamostatna", toJson r.separate),
+    ("dan", toJson r.tax), ("poDani", toJson (booked - r.tax))]
 
 end CzTax.Linked

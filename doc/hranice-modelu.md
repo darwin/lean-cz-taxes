@@ -615,7 +615,7 @@ plán neřeší.
 ## Propojené roční plány
 
 [Scénáře s ID](propojene-scenare.md) a [výplaty](fond-a-holding.md) pokrývají kalendářní roky 2025 až 2027
-bez odhadu pravidel. Vycházejí z českých rezidentů a předpokládají doložené oprávnění k jednotlivým volbám.
+bez odhadu pravidel. Počítají českou daň a předpokládají doložené oprávnění k jednotlivým volbám.
 Pro propojené výplaty jsou použita shodná pravidla ve všech třech obdobích.
 
 - Členství je měsíční. Roční součet domácnosti se měnícím se členstvím poplatníků nevyčíslujeme.
@@ -627,24 +627,28 @@ Pro propojené výplaty jsou použita shodná pravidla ve všech třech obdobíc
   U dalších zaměstnanců v účetnictví může samostatné zaokrouhlení změnit náklad.
   Mzda v části měsíce je zadaná skutečná částka. Přeplatek pojistného se automaticky nevrací.
   Pro souběh se živností je třeba doplnit další tok a pojistné. Roční mzda sama nestačí k určení čistého toku.
-- Každá firma je běžná česká s.r.o. s jednou hrubou výplatou staršího zisku bez cenného papíru,
-  v celých korunách pro každého uvedeného příjemce. Podíly jsou přímé a stálé. Rozdělitelný zisk
-  a přípustnost výplaty dokládá uživatel. U neuvedených příjemců známe jen společnou hrubou částku.
-  Změny vlastnictví v období, kruhové účasti, účetní konsolidaci a automatický převod mezi roky neřešíme.
+- Firma je běžná česká s.r.o. s přímými účastmi bez cenného papíru. Přípustnost rozdělení zisku
+  a způsob vypořádání zlomků dokládá uživatel. U neuvedených příjemců známe jen společnou hrubou částku.
+  Účetní konsolidaci a kruhové účasti nepokrýváme.
 - **holding.domestic** · Příjemce dokládá právní formu, daňový režim, skutečné vlastnictví příjmu
-  a ostatní podmínky včetně výluk § 19 ZDP. Model kontroluje velikost a dobu držby k rozhodnému dni.
-  Při předčasném uplatnění hlídá datum další kontroly. Pokud plátce nesrazí daň ani dodatečně,
-  vypíše odkaz na § 38s a částku ponechá otevřenou. Den srážky podle § 38d odst. 2 vyčíslí jen
-  s daty závěrky, rozhodnutí a výplaty. Lhůtu odvodu a sankce zde nepočítá.
-  U matky počítá DPPO při zahrnutí osvobozených výnosů a souvisejících nákladů v účetním výsledku.
-  Přímé náklady, případně prokázanou nižší režii, uživatel dodá v úhrnu. Jiné úpravy základu,
-  ztráty z minulých let a přijaté zdaněné podíly vyžadují [samostatný výpočet](dppo.md).
-- **trust.origin** · Český svěřenský fond má jeden peněžní vklad za života, zisk po zdanění před
-  první výplatou a stálé role. Uživatel ověří statut, určení obmyšlených a podmínky každého plnění.
-  Při souběhu rolí musí být další nezávislý správce a doloženo společné jednání. Každé plnění je
-  v jiný den. U ostatního majetku řešíme jen původ od příjemce samého nebo přímou vazbu rodiče
-  a dítěte na vkladatele. Jinak zůstane otevřená roční daň. Příjem podílu a další plnění v jednom
-  roce vyžadují samostatnou evidenci. DPPO fondu, zahraniční struktury ani dědění zde nepočítáme.
+  a další podmínky § 19 ZDP včetně počátku nepřetržité držby. Kontrolujeme výši účasti a výročí.
+  Při zaúčtování více výnosů zadejte stejný způsob zahrnutí všech výnosů. Přímé náklady a případnou
+  nižší režii k osvobozeným podílům doložte v úhrnu. Do dalších úprav už převody nezadávejte.
+- **holding.gross** · U nesplněné držby rozlišujeme dodatečně sraženou daň a daň nesenou plátcem.
+  Pro § 38s počítáme jednu původně nezdaněnou částku v celých Kč. Splatnost předpokládá běžný rok
+  bez přiznání během období. Sankce a případnou náhradu od příjemce nepočítáme.
+- **trust.origin** · Příjemce, původ, hodnotu v Kč a čerpání ze zdrojů dokládá správce.
+  Dokládá také statut, podmínky plnění a společné jednání při souběhu rolí. Vedle vazby rodič a dítě
+  přijímáme potvrzení vztahů podle § 10 odst. 3 písm. c) bodů 1 a 2 a pořízení pro případ smrti
+  podle § 4a písm. b). U ostatního původu zůstává daň otevřená. Vlastní daň českého fondu vychází
+  z doložených výnosů, nákladů a zadaných úprav. Disponibilní zisk se dokládá samostatně.
+- **holding.foreign** · Zahraniční článek je v evidenci bez výpočtu jeho místních daní.
+  Uživatel dokládá klasifikaci fondu, rezidenci, skutečného příjemce, rozhodný kurz, smluvní režim,
+  srážku a výsledek posouzení osvobození. Obsah smluv a místní právo států neověřujeme.
+  U zdanitelných podílů bez souvisejících výdajů předpokládáme prostý zápočet v samostatném základu,
+  pro každý stát jedinou sazbu. Používáme potvrzené částky v celých Kč a platbu i zúčtování v témže roce.
+  Srážku v zahraničí vykazujeme zvlášť od zbývající české daně. Čistý výsledek po všech zahraničních daních
+  a činnost zahraniční stálé provozovny vyžadují další posouzení.
 
 <a name="mzda-a-dividenda-jednočlenné-sro"></a>
 

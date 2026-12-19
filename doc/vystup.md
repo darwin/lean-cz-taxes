@@ -206,7 +206,7 @@ domácnosti z porovnání. Pro konkrétní otázku zvolte `--subjekt ID` a `--uc
 | `dan-celkem` | Česká daň včetně částek mimo přiznání a srážek z uvedených výplat. |
 | `vyplaty` | Přijaté podíly a plnění po srážkách. Případná další roční daň příjemce se zde neodečítá. |
 | `tok` | Čistý tok po dani a pojistném. Mzdy a výplaty jsou zahrnuté jednou. Nedoložené další příjmy či pojistné mohou srovnání vyloučit. |
-| `dppo`, `vysledek` | Daň zadané firmy a její letošní výsledek po dani. Vyplacený starší zisk se sleduje zvlášť. |
+| `dppo`, `vysledek` | Daň firmy nebo českého fondu a letošní výsledek po dani. Vyplacený starší zisk se sleduje zvlášť. |
 
 Další osobní účely jsou `odvody`, `doplatek`, `zdravotni` a `duchodove`. Výchozí `auto` zvolí pro každý
 subjekt jeden účel přes všechny varianty. Chcete-li vynutit konkrétní rozsah, použijte `--strict` s výslovným účelem.

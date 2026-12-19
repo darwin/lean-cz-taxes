@@ -26,6 +26,7 @@ def evaluateCase (case : Json) : Except String Json := do
       let r ← v.assess p
       return r.rowsJson p
     return toJson columns
+  | "propojene" => return toJson (← Linked.command input)
   | "sro" => return toJson (← companyBatch input)
   | "terminy" => return toJson (← deadlinesCommand input)
   | "dph" => return toJson (← vatCommand input)

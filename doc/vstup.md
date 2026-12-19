@@ -43,8 +43,9 @@ Volba `korekce` platí pro celý plán.
 | `osoba` | Pole jediné varianty DPFO bez jména, základu a spolupráce. `pouzeEvidence` dovolí jen evidenci a případné `rodice`. `prohlaseniU` je ID firmy nebo měsíce podle ID. |
 | `domacnost` | `clenove` jsou ID osob. Dále `clenstvi.<id>` a `spoluprace`. Volitelná dvojice `manzele` a `deti.<id>` s povinnými `rodice`, `uplatnuje`, `poradi` a volitelnými `ztpp` a `mesice` podle [rodiny](vstup/rodina.md). |
 | `hypoteka` | `domacnost`, seznam `dluznici`, `obstaranoDne`, `poradi`, `uroky` v celých Kč, případně `urokyMesicu` nebo `mesice`, `uplatnuje` jako ID jednoho dlužníka či `"rovnymDilem"`. |
-| `firma` | Povinné `starsiZisk` a `vyplataZisku` jsou v celých Kč. Pro DPPO doplňte `vysledekPredMzdou` se znaménkem. `mzda.<id>` je částka, dvojice pro pololetí nebo [12 měsíců](propojene-scenare.md#dva-zaměstnanci). Nula znamená období bez vztahu. |
-| `sverenskyFond` | `zakladatel`, seznamy `spravci` a `obmysleni`, při souběhu rolí `jednajiSpolecne`. Dále `ziskKPlneni`, jeden `majetek.<id>` se `zustatek` a původem `vyclenil`. Každé `plneni.<id>` má `den`, `prijemce` a `castka`. |
+| `firma` | `starsiZisk` a `vyplataZisku` v Kč nebo více výplat v `rozhodnuti`. Pro DPPO doplňte `vysledekPredMzdou` se znaménkem. `mzda.<id>` je částka, dvojice pro pololetí nebo [12 měsíců](propojene-scenare.md#dva-zaměstnanci). Nula znamená období bez vztahu. |
+| `sverenskyFond` | `zakladatel`, seznamy `spravci` a `obmysleni`, při souběhu rolí `jednajiSpolecne`. Dále `ziskKPlneni`, zdroje `majetek.<id>` se `zustatek` a původem `vyclenil`. Každé `plneni.<id>` má `den`, `prijemce` a `castka`. |
+| `zahranicniSubjekt` | `rezidence`, `forma`, `role`, `platby` a u fondu `klasifikace` podle [příkladů](fond-a-holding.md#zahraniční-převody). |
 
 Společné odpočty a děti vynechte v osobních polích. Mzdy z propojených firem nahrazují všechny jiné
 zdroje zaměstnání. U `zahranicniDividenda` zadejte `stat`, `prijem`, `dan`, `sazbaSmlouvy` a přepínač
@@ -52,13 +53,13 @@ zdroje zaměstnání. U `zahranicniDividenda` zadejte `stat`, `prijem`, `dan`, `
 a zahraniční dividendě připojte jen další platby přes `dalsiTok.prijato` a `dalsiTok.zaplaceno`.
 Při samostatném výpočtu bez těchto vazeb použijte obvyklý celkový `tok`.
 
-U `ucast.<id>` určete `podilNaZisku` a případný `podilNaKapitalu` v celých procentech od 1 do 100.
+U `ucast.<id>` určete `podilNaZisku` a případný `podilNaKapitalu` v procentech nebo zlomkem.
 Příjemcem je osoba, firma nebo fond. U posledních dvou doložte pro osvobození také `drzbaOd`
 a `podminkyOsvobozeni`. Předčasné uplatnění vyžaduje `uplatnitPredem = true`. Výsledek následné
 kontroly uveďte v `drzbaSplnena`, při porušení též `dodatecneSrazeno`.
 Na úrovni plátce zadejte společně `rozhodnutoDne` a `vyplacenoDne`, případně zvláštní `rozhodnyDen`
 a pro den srážky `zaverkaDne`. Datum má tvar `"2026-08-11"`. U matky vyžaduje výpočet daně
-`primeNaklady`, při přijatých podílech i `vynosyZahrnuty = true`. Lze doplnit `prokazanaRezie`.
+`primeNaklady` k osvobození a volbu `vynosyZahrnuty`. Lze doplnit `prokazanaRezie`.
 [Podmínky a příklady](fond-a-holding.md)
 
 Volitelný seznam `pruzkumy` obsahuje objekty `nazev`, `zaklad`, `subjekt`, `cil`, případné `seskupitPodle`

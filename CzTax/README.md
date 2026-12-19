@@ -14,6 +14,8 @@ Příkaz `dpfo propojene` v [Linked.lean](Linked.lean) rozbalí varianty a páru
 [Inputs.lean](Linked/Inputs.lean) ověří deklarace a odkazy.
 [Households.lean](Linked/Households.lean) rozdělí měsíce nároků a úroky mezi členy domácností.
 [Payments.lean](Linked/Payments.lean) propojí příjemce s plátci a předá výsledek po mzdách do DPPO.
+[International.lean](Linked/International.lean) přiřadí přeshraniční převod a srážku příjemci.
+[Trusts.lean](Linked/Trusts.lean) sleduje role, zisk a jednotlivé zdroje ostatního majetku fondu.
 [People.lean](Linked/People.lean) sestaví zaměstnání, zavolá roční výpočet a vrátí plátcům náklady.
 [Survey.lean](Linked/Survey.lean) rozvine nabídky průzkumu do variant nad stejným základem.
 Vstup připraví `./cz-tax compile examples/scenare/spolecnik.md`.

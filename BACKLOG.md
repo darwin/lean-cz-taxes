@@ -18,11 +18,6 @@ Další práce vychází z [omezení ročních plánů](doc/hranice-modelu.md#pr
 Zadání navazují na příklady [manželů a společníka](doc/propojene-scenare.md) a [fondu a holdingu](doc/fond-a-holding.md).
 
 - [Propojené scénáře ve více letech](backlog/backlog_scenare_roky.md)
-- [Více výplat a změny podílů v holdingu](backlog/backlog_scenare_holding.md)
-- [Více vkladatelů a zdrojů majetku svěřenského fondu](backlog/backlog_fond_majetek.md)
-- [Vlastní DPPO fondu a plnění obmyšleným ve stejném roce](backlog/backlog_fond_dppo.md)
-- [Zahraniční holdingy a fondy v plánu českého rezidenta](backlog/backlog_scenare_zahranici.md)
-- [Nezávislé číselné ověření fondu a holdingu](backlog/backlog_scenare_overeni.md)
 - [Oddělené evidence DPH jednotlivých plátců](backlog/backlog_scenare_dph.md)
 
 ### Daň z nemovitých věcí

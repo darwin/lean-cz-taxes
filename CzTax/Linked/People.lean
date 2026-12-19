@@ -183,7 +183,7 @@ def person (params : Params) (forms : Bool) (homes : List Family) (prepared : Li
   let pay := cash income
   let unresolved := income.any (·.unresolved)
   let mut reasons := []
-  if unresolved then reasons := ["Ověřte zdroj ostatního majetku fondu a zdanění příjemce."]
+  if unresolved then reasons := ["Doložte původ plnění a zdanění příjemce."]
   if annual == Json.mkObj [] && pair.isNone then
     let missing := (personalKeys.filter (fun k => (pay.lookup k).isNone)).map (·, Json.null)
     let row := Json.mkObj (pay ++ missing ++ [("doklad", .null),
@@ -200,6 +200,7 @@ def person (params : Params) (forms : Bool) (homes : List Family) (prepared : Li
   let tax := intField amounts "danPoBonusu"
   let withheld := (income.filterMap (·.withheld)).sum
   let net := (income.map (·.gross)).sum - withheld
+  let domestic := ((income.filter (·.foreign.isNone)).filterMap (·.withheld)).sum
   let salary := (← num o "zamestnani") + (r.variant.insurance.map (·.cash)).sum
   let limited := incomplete params o r
   let needsFlow := ["osvc", "kapital", "najem", "ostatni", "pausalniRezim", "samostatnyZaklad",
@@ -218,7 +219,7 @@ def person (params : Params) (forms : Bool) (homes : List Family) (prepared : Li
     ("zahraniciPoSrazce", toJson (abroad.getD 0)), ("zapocet", exactNumber ((r.credit.map (·.2.1)).getD 0)),
     ("platci", Json.mkObj (work.map fun job => (job.company, toJson job.payer))),
     ("danPoBonusu", if unresolved then .null else toJson tax),
-    ("danCelkem", if unresolved then .null else toJson (tax.map (· + r.outsideTax + withheld))),
+    ("danCelkem", if unresolved then .null else toJson (tax.map (· + r.outsideTax + domestic))),
     ("odvody", if known then toJson total else .null), ("tokPoOdvodech", if known then toJson after else .null),
     ("doplatekDane", if unresolved then .null else toJson (intField (r.paymentAmounts params) "doplatekDane"))]
   let insurance := ["zdravotni", "duchodove", "socialniZamestnance", "zdravotniZamestnance"]

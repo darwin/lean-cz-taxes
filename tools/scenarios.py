@@ -215,7 +215,7 @@ class Document:
 YEAR = re.compile(r"rok\s+([0-9]{4})(?:\s+z\s+([0-9]{4}))?")
 VARIANT = re.compile(rf"varianta\s+({QUOTED})(?:\s+z\s+({QUOTED}))?")
 REMOVE = re.compile(rf"odeber\s+({FIELD})")
-DECLARE = re.compile(rf"(osoba|domacnost|hypoteka|firma|sverenskyFond)\s+({KEY})\s+({QUOTED})")
+DECLARE = re.compile(rf"(osoba|domacnost|hypoteka|firma|sverenskyFond|zahranicniSubjekt)\s+({KEY})\s+({QUOTED})")
 SURVEY = re.compile(rf"prozkoumej\s+({QUOTED})\s+z\s+({QUOTED})")
 SURVEY_OPTIONS = {"subjekt", "cil", "seskupitPodle"}
 

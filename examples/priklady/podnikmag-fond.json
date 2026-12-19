@@ -1,0 +1,39 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Podnikmag, Svěřenský fond pro podnikatele, modelová čísla pro plnění dceři",
+    "url": "https://www.podnikmag.cz/sverensky-fond-podnikatel/#:~:text=Modelov%C3%A1%20%C4%8D%C3%ADsla"
+  },
+  "prikaz": "propojene",
+  "radky": {
+    "zisk": {"nazev": "Zisk fondu"},
+    "plneni": {"nazev": "Plnění dceři"},
+    "kapital": {"nazev": "Část ze zisku", "model": "prevod.fond.vyplata.dcera.zeZisku"},
+    "majetek": {"nazev": "Osvobozená část z majetku rodičů", "model": "prevod.fond.vyplata.dcera.osvobozenyMajetek"}
+  },
+  "priklady": [{
+    "nazev": "Plnění dceři ze zisku a majetku rodičů",
+    "popis": "Článek ze 14. 2. 2026, odstavec Modelová čísla, web bez stránkování. Rok výpočtu volíme podle vydání. Pro test vazby stačí jeden rodič, technické datum a nejnižší zůstatek umožňující plnění. Tyto údaje neověřujeme.",
+    "obdobi": 2026, "obdobiModelu": 2026, "overeno": "2026-12-19",
+    "zadano": {"zisk": 100000, "plneni": 300000},
+    "hodnoty": {"zisk": 100000, "plneni": 300000, "kapital": 100000, "majetek": 200000},
+    "vstup": {
+      "druh": "propojeny", "rok": 2026,
+      "subjekty": {
+        "fond": {"druh": "sverenskyFond", "nazev": "Fond"},
+        "rodic": {"druh": "osoba", "nazev": "Rodič"},
+        "dcera": {"druh": "osoba", "nazev": "Dcera"},
+        "spravce": {"druh": "osoba", "nazev": "Správce"}
+      },
+      "varianty": [{"nazev": "Dcera", "udaje": {
+        "dcera": {"rodice": ["rodic"]},
+        "fond": {
+          "zakladatel": "rodic", "obmysleni": ["dcera"], "spravci": ["spravce"], "ziskKPlneni": 100000,
+          "majetek": {"podil": {"vyclenil": "rodic", "zustatek": 200000}},
+          "plneni": {"vyplata": {"prijemce": "dcera", "den": "2026-02-14", "castka": 300000}}
+        }
+      }}]
+    }
+  }],
+  "mimoModel": [{"nazev": "Ocenění podílu a výše srážky", "duvod": "Zdroj rozlišuje zdanitelnou a osvobozenou část. Neuvádí hodnotu celé účasti ani vypočtenou srážku v Kč."}]
+}

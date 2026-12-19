@@ -1,0 +1,30 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Poradce, Podíl na zisku, příklad Neuznané náklady závisí na výši podílu na zisku",
+    "url": "https://www.i-poradce.cz/dokument/podil-na-zisku/165702#:~:text=Neuznan%C3%A9%20n%C3%A1klady"
+  },
+  "prikaz": "propojene",
+  "radky": {
+    "prijato": {"nazev": "Přijatý podíl na zisku"},
+    "vylouceno": {"nazev": "Řádek 110, vyloučený osvobozený výnos", "model": "firmy.matka.osvobozeno"},
+    "rezie": {"nazev": "Řádek 40, neuznaná režie", "model": "firmy.matka.souvisejici"}
+  },
+  "priklady": [{
+    "nazev": "Úpravy u mateřské společnosti",
+    "popis": "Web bez stránkování, příklad Neuznané náklady závisí na výši podílu na zisku. Osvobození je předpokladem příkladu. Technicky zadáváme jedinou plně vlastněnou dceru po splnění doby držby. Ostatní položky výsledku a přímé náklady vynecháváme.",
+    "obdobi": 2026, "obdobiModelu": 2026, "overeno": "2026-12-19",
+    "zadano": {"prijato": 1000000, "vylouceno": 1000000},
+    "hodnoty": {"prijato": 1000000, "vylouceno": 1000000, "rezie": 50000},
+    "vstup": {
+      "druh": "propojeny", "rok": 2026,
+      "subjekty": {"matka": {"druh": "firma", "nazev": "Matka"}, "dcera": {"druh": "firma", "nazev": "Dcera"}},
+      "varianty": [{"nazev": "Režie", "udaje": {
+        "matka": {"starsiZisk": 0, "vyplataZisku": 0, "vysledekPredMzdou": 1000000, "vynosyZahrnuty": true, "primeNaklady": 0},
+        "dcera": {"starsiZisk": 1000000, "vyplataZisku": 1000000, "rozhodnutoDne": "2026-06-01", "vyplacenoDne": "2026-06-01",
+          "ucast": {"matka": {"podilNaZisku": 100, "podilNaKapitalu": 100, "drzbaOd": "2024-01-01", "podminkyOsvobozeni": true}}}
+      }}]
+    }
+  }],
+  "mimoModel": [{"nazev": "Celková DPPO", "duvod": "Článek vyčísluje jen úpravy základu u výnosu z účasti."}]
+}

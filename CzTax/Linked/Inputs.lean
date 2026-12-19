@@ -13,11 +13,13 @@ def ids (r : Registry) (kind : String) : List String := (r.filter (·.2 == kind)
 def keys : String → List String
   | "osoba" => variantKeys.erase "nazev" ++
     ["pouzeEvidence", "prohlaseniU", "rodice", "zahranicniDividenda", "dalsiTok"]
-  | "firma" => ["vysledekPredMzdou", "starsiZisk", "vyplataZisku", "ucast", "mzda", "zauctovaneMzdy", "rozhodnutoDne",
+  | "firma" => ["vysledekPredMzdou", "starsiZisk", "vyplataZisku", "ucast", "rozhodnuti", "dppo", "mzda", "zauctovaneMzdy", "rozhodnutoDne",
       "vyplacenoDne", "zaverkaDne", "rozhodnyDen", "vynosyZahrnuty", "primeNaklady", "prokazanaRezie"]
+  | "zahranicniSubjekt" => ["rezidence", "forma", "role", "klasifikace", "platby"]
   | "domacnost" => ["clenove", "clenstvi", "manzele", "deti", "spoluprace"]
   | "hypoteka" => ["domacnost", "dluznici", "uroky", "urokyMesicu", "uplatnuje", "obstaranoDne", "poradi", "mesice"]
-  | "sverenskyFond" => ["zakladatel", "spravci", "obmysleni", "ziskKPlneni", "majetek", "plneni", "jednajiSpolecne"]
+  | "sverenskyFond" => ["zakladatel", "spravci", "obmysleni", "ziskKPlneni", "majetek", "plneni", "jednajiSpolecne",
+      "platnost", "vynosyZahrnuty", "primeNaklady", "prokazanaRezie", "dppo", "vynosy", "naklady", "ceskyFond"]
   | _ => []
 
 def identifier (s : String) : Bool :=

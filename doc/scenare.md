@@ -219,7 +219,8 @@ varianta "Delší úvazek" z "Kratší úvazek"
     eva.zamestnani = 144 000 Kč
 ```
 
-1. Hlavičku tvoří druh `osoba`, `firma`, `domacnost`, `hypoteka` nebo `sverenskyFond`, potom ID a popisek
+1. Hlavičku tvoří druh `osoba`, `firma`, `domacnost`, `hypoteka`, `sverenskyFond` nebo `zahranicniSubjekt`,
+   potom ID a popisek
    v uvozovkách. ID začíná písmenem anglické abecedy, dál dovoluje i číslice a podtržítko. Rozlišuje velikost
    písmen a musí být jedinečné napříč druhy. Řídicí slova, kořenová pole DPFO a `rovnymDilem` jsou vyhrazená.
    Popisky se smějí opakovat. Ve vazbách používejte ID, třeba `prohlaseniU = "atelier"`, i pro pozdější deklaraci.

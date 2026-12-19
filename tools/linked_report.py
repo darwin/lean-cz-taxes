@@ -19,8 +19,9 @@ LABEL = dict(danPoBonusu="Daň po bonusu", danCelkem="Daň celkem v ČR", odvody
 HEADLINES = {"osoba": ("danPoBonusu", "vyplaty", "tokPoOdvodech"),
              "domacnost": ("danPoBonusu", "vyplaty", "tokPoOdvodech"),
              "firma": ("naklad", "dan", "poDani", "nerozdeleno", "ostatnimHrube", "vyplaty"),
-             "sverenskyFond": ("vyplaty", "vyplaceno", "zbyvaZisk", "zbyvaMajetek")}
-MODE = dict(srazka="srážka", bezVyplaty="bez výplaty", osvobozeno="osvobozeno",
+             "sverenskyFond": ("dan", "poDani", "vyplaty", "vyplaceno", "zbyvaZisk", "zbyvaMajetek")}
+MODE = dict(zahranicniPodil="zahraniční podíl", zahranicniMatka="platba zahraniční matce",
+            zahranicniOsvobozeni="doložené osvobození", danPlatce="daň plátce podle § 38s", srazka="srážka", bezVyplaty="bez výplaty", osvobozeno="osvobozeno",
             podminene="podmíněné osvobození", chybiPodklady="chybí podklady k osvobození",
             dodatecnaSrazka="dodatečná srážka", poruseniDrzby="porušení držby, ověřte § 38s",
             plneniFondu="plnění z fondu")
@@ -55,10 +56,14 @@ def transfers(row):
             path += f" · {t['den']} · ze zisku {money(t['zeZisku'])}, z majetku {money(t['zMajetku'])}"
         line = (f"{path} · {MODE[t['rezim']]} · hrubého {money(t['hrube'])}, "
                 f"srážka {money(t['srazka'])}, čistého {money(t['ciste'])}")
+        if "statZdroje" in t:
+            line += f" · zdroj {t['statZdroje']} · {t['mena']} kurzem {t['kurz']}"
         if t.get("overitDne"):
             line += " · kontrola držby " + t["overitDne"]
         if t.get("srazkaDne"):
-            line += " · den srážky " + t["srazkaDne"]
+            line += " · den srážky " + t["srazkaDne"] + " · odvod do " + t["odvodDo"]
+        if t.get("zaklad38s"):
+            line += f" · základ {money(t['zaklad38s'])}, daň plátce {money(t['danPlatce'])}"
         if t.get("kPosouzeni"):
             line += " · vyžaduje doložení"
         yield line
