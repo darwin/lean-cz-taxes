@@ -1,11 +1,21 @@
 # Backlog
 
-[Proč v tomto pořadí](doc/rozvoj.md) · [K posouzení](#k-posouzení) · [Sledovat](#sledovat) · [Plánováno](#plánováno) · [Správa položek](#správa-položek)
+[Proč v tomto pořadí](doc/rozvoj.md) · [Připraveno](#připraveno) · [K posouzení](#k-posouzení) · [Sledovat](#sledovat) · [Plánováno](#plánováno) · [Správa položek](#správa-položek)
 
 ## Připraveno
 
-Všechny připravené úkoly z etap A až C jsou hotové. [Výsledky a příklady](doc/rozvoj.md#proč-v-tomto-pořadí)
-ukazují, co lze porovnat. Zbývající části dvou zadání jsou níže mezi dalšími případy DPPO a DPH.
+### Zahraniční investice a deriváty
+
+Následující čtyři návrhy čekají na schválení. První dva lze řešit nezávisle.
+Prodeje akcií navážou na zpracování dividend. [Výklad jednotlivých obchodů](#výklad-opcí-a-futures)
+zůstává k posouzení.
+
+| Pořadí | Zadání | Co půjde ověřit |
+| --- | --- | --- |
+| 1 | [Roční součet zdanitelných obchodů s deriváty](backlog/backlog_dpfo_derivaty.md) | Jak se doložený výsledek projeví v § 10 bez smíchání se ztrátou z akcií? |
+| 2 | [Kdy samostatný základ změní daň z dividendy](backlog/backlog_dpfo_zapocet_vety.md) | Kdy rozdíl sazeb převáží nad nevyužitou slevou nebo změnou zápočtu? |
+| 3 | [Dividendy a srážky z výpisu brokera](backlog/backlog_dpfo_udalosti.md) | Odpovídá součet za každý stát výplatám v Markdownu nebo CSV? |
+| 4 | [Spárované prodeje akcií z výpisu brokera](backlog/backlog_dpfo_udalosti_akcie.md) | Dají tržby a náklady po jednotlivých nákupech stejný výsledek jako roční scénář? |
 
 ## K posouzení
 
@@ -24,13 +34,10 @@ Jako první zvážíme běžný byt, dům nebo pozemek s doloženými místními
 - [Výpočtové listy, spoluvlastnictví a celková daň](backlog/backlog_dnv_listy.md)
 - [Změny mezi roky, přiznání a splátky daně z nemovitých věcí](backlog/backlog_dnv_priznani.md)
 
-### Zahraniční investice a deriváty
+### Výklad opcí a futures
 
-Podněty z vnější zkoušky modelu na případu investora s opcemi a futures u zahraničního brokera.
-
-- [Deriváty jako samostatný druh příjmu v § 10](backlog/backlog_dpfo_derivaty.md)
-- [Události z výpisu brokera jako podklad ročních součtů](backlog/backlog_dpfo_udalosti.md)
-- [Kdy samostatný základ změní daň z dividendy](backlog/backlog_dpfo_zapocet_vety.md)
+- [Opce a futures ve více druzích a obdobích](backlog/backlog_dpfo_derivaty_vyklady.md) vyžadují
+  doložit seskupení obchodů, rok uzavření pozice a zacházení s prémií při vypořádání akciemi.
 
 ### Doklad výpočtu
 

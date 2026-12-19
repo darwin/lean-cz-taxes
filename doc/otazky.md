@@ -27,6 +27,7 @@ v [přehledu ověření](overeni.md#pokrytí-podle-roku). Čísla odkazují na p
 | [14. Dohody v roce 2027](#14-příjmy-podle--6-odst-4-a-povinnost-podat-přiznání-od-roku-2027--38g) | Otevřeno | Zahrnutí některých příjmů do limitu může změnit povinnost podat přiznání. |
 | [15. Přechod na DPH](#15-zaokrouhlení-a-přechod-na-plátcovství-dph) | Otevřeno | Rozdělení DPH mezi dílčí úhrady a přenos haléřů do ročního výsledku. |
 | [16. Zahraniční zápočet](#16-celé-koruny-u-zahraničního-zápočtu) | Otevřeno | Jak z přepočtených částek s haléři určit celé Kč pro příjmy, výdaje a zaplacenou daň? |
+| [17. Deriváty v § 10](#17-deriváty-v--10) | Otevřeno | Které obchody lze spojit, kdy uplatnit výdaj a kam patří prémie při vypořádání akciemi? |
 
 ## 1. „Příjem podle § 6 nebo 7“ pro nárok na daňový bonus (§ 35c odst. 4)
 
@@ -433,3 +434,29 @@ z rozdílu, nebo z již celokorunových úhrnů příjmů a výdajů. Obojí mů
 Model očekává [potvrzené roční částky v celých Kč](vstup/prijmy.md#částky-po-přepočtu-měny).
 K rozhodnutí potřebujeme metodiku nebo úřední příklad s původní měnou, kurzem a výslednými řádky.
 Korekce koeficientu na řádku 324 v `CzFixes` řeší až následující krok.
+
+## 17. Deriváty v § 10
+
+[§ 10 odst. 4 ZDP](../sources/esbirka/sb-1992-586/2026-08-01.md#-10) omezuje uplatnění výdajů po druzích
+příjmů. Pokyny k příloze č. 2 za [2025](https://financnisprava.gov.cz/assets/tiskopisy/5405-P2_21.pdf#page=2)
+a [2026](https://financnisprava.gov.cz/assets/tiskopisy/5405-P2_22.pdf#page=2) v oddílu 2 vysvětlují
+oddělené posouzení druhů. Zařazení jednotlivých derivátových kontraktů z nich nevyplývá.
+
+Na [koordinačním výboru 29. 5. 2002](https://financnisprava.gov.cz/assets/cs/prilohy/d-prispevky-kv-kdp/29052002.pdf#page=7)
+souhlasil odbor 53 MF u fyzické osoby nepodnikatele s bodem 3 písm. b) příspěvku o derivátech
+(strany 7–8). Předkladatelé připustili vzájemné započtení zisků a ztrát z derivátů v témže období.
+Stanovisko se vztahovalo k tehdejší úpravě.
+[Zkouška KDP z podzimu 2025](https://zkousky-archive.kdpcr.cz/cs/sdilej-aktivitu/1490edc-e722-4cdc-8834-44b70a7eb81)
+v tabulce 8 uvádí jeden prodej derivátů se ztrátou. Neřeší souběh více nástrojů.
+
+1. Tvoří dnes obchodované opce a futures jeden druh příjmu? Před posouzením osvobození podle § 10 odst. 3
+   písm. a) je třeba ověřit zařazení konkrétního plnění. Zbytková kategorie v § 10 odst. 1 byla
+   [v roce 2025](../sources/esbirka/sb-1992-586/2025-10-01.md#-10) pod písm. q). Od
+   [roku 2026](../sources/esbirka/sb-1992-586/2026-01-01.md#-10) má písmeno r).
+   Písmeno q) nyní výslovně řeší kvalifikované zaměstnanecké opce.
+2. Když investor zaplatí za uzavření vypsané opce až v dalším roce, ve kterém období může výdaj uplatnit?
+3. Při vypořádání akciemi se prémie posoudí samostatně, nebo vstoupí do pořizovací či prodejní ceny akcií?
+
+[Model deriváty nepočítá](hranice-modelu.md#ostatní-příjmy-a-osvobození). Záměna s cennými papíry by mohla
+změnit základ i o celou ztrátu z akcií. K rozhodnutí potřebujeme současné stanovisko nebo případ s popsaným
+kontraktem, daty obou plnění a přiřazením částek k jednotlivým druhům a rokům.

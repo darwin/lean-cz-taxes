@@ -8,8 +8,9 @@ pomocí sazeb, nevyužité slevy a skutečně uplatněného zápočtu. Vstup ani
 ## Rozsah důkazu
 
 - Pro vyhlášené parametry `[p.Enacted]` porovnat dvě volání `computeCredited` u českého rezidenta se mzdou
-  a jednou hrubou dividendou. Ta je jediným příjmem podle [§ 8 odst. 8](../sources/esbirka/sb-1992-586/2026-08-01.md#-8).
-  Stejnou položku zápočtu přesunout spolu s dividendou. Připustit i nulovou srážku.
+  a jednou hrubou dividendou. Ta je jediným příjmem podle
+  [§ 8 odst. 8](../sources/esbirka/sb-1992-586/2026-08-01.md#-8). Stejnou položku zápočtu přesunout spolu
+  s dividendou. Připustit i nulovou srážku.
 - Jen základní sleva, bez dětí, dalších příjmů a odpočtů. Vymezit předpoklad, že v obou variantách
   [§ 38b](../sources/esbirka/sb-1992-586/2026-08-01.md#-38b) ponechá vypočtenou daň beze změny.
   Porovnávat `annualNet`. Výši doplatku ani peněžní tok věta neřeší.
@@ -33,6 +34,7 @@ pomocí sazeb, nevyužité slevy a skutečně uplatněného zápočtu. Vstup ani
 
 Pro roky 2025–2027 prověřit poslední celý stokorunový základ pod hranicí, přechod přes ni, první nad ní
 a dividendy s posledními dvěma číslicemi 00, 01 a 99. Ověřit i případ zásahu § 38b mimo předpoklady.
-Zachovat výsledky −16 000 a +30 000 Kč a doplnit ukázku shody. Na [přílohách 3 a 4](../validation/formulare/dpfdp7-prilohy.json)
-za roky 2025 a 2026 odlišit zaokrouhlený koeficient v `CzFixes`. Pro rok 2027 neodvozovat chování formuláře.
+Zachovat výsledky −16 000 a +30 000 Kč a doplnit ukázku shody. Na
+[přílohách 3 a 4](../validation/formulare/dpfdp7-prilohy.json) za roky 2025 a 2026 odlišit zaokrouhlený
+koeficient v `CzFixes`. Pro rok 2027 neodvozovat chování formuláře.
 U výsledků výslovně uvést, co platí při odlišném zápočtu nebo při bonusu na děti.

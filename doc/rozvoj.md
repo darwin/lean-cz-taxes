@@ -75,7 +75,14 @@ Další témata jsou [v backlogu k posouzení](../BACKLOG.md#k-posouzení). U ka
 4. Co bude při [přidání dalšího roku](vyvoj.md#jak-přidat-zdaňovací-období)
    potřeba aktualizovat a jak ověříme, že starší scénáře stále vycházejí správně?
 
-První možností je **daň z nemovitých věcí** pro běžný byt, dům nebo pozemek. Místní koeficient
+U [zahraničních investic a derivátů](../BACKLOG.md#zahraniční-investice-a-deriváty) ukázala
+[zkouška s investorem](../tests/zkousky/behy/2026-12-19-derivaty/README.md), kterou část portfolia už umíme
+oddělit. Navrhujeme začít ročními součty derivátů a zobecnit
+[dva příklady volby základu](vysledky.md#zápočet-zahraniční-daně-a-volba-základu).
+Obojí lze ověřit bez načítání výpisů. U výpisů mají přednost dividendy, protože k prodejům akcií je navíc
+potřeba spolehlivě přiřadit pořizovací cenu a den nabytí.
+
+Další možností je **daň z nemovitých věcí** pro běžný byt, dům nebo pozemek. Místní koeficient
 bychom nejdřív převzali jako doložený vstup pro konkrétní místo a rok. Automatický výběr
 z obecních vyhlášek by měl vlastní náklady na získávání a údržbu dat. O něm i o specializovaných
 režimech mezd, DPPO a DPH rozhodneme podle konkrétních případů. Spotřební a energetické
