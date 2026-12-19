@@ -11,43 +11,19 @@ import tempfile
 import unicodedata
 import unittest
 
-ROOT = Path(__file__).resolve().parents[1]
-DPFO = ROOT / ".lake/build/bin/dpfo"
+# V izolovanem rezimu Pythonu pridame jen adresar nastroju projektu.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+from model_cli import DPFO, ROOT, amount, money_json, table_lines, variant_table
+
 EXAMPLES = ROOT / "examples"
 LAW_SHOW = [sys.executable, "-I", ROOT / "tools/law_show.py",
             ROOT / "sources/esbirka/sb-1992-586/2026-08-01.jsonl"]
 EXAMPLE_TRADE = {"osvc": {"zivnost": 1500000, "vydaje": "pausal"},
                  "pojistne": {"zdravotniMinimumMesicu": 12, "duchodoveHlavniMesicu": 12}}
 
+
 def invoke(*args):
     return subprocess.run(args, capture_output=True, text=True, encoding="utf-8")
-
-
-def table_lines(output):
-    """Radky tabulky za zahlavim, ktere konci prvnim prazdnym radkem."""
-    lines = output.splitlines()
-    return lines[lines.index("") + 1:]
-
-
-def amount(cell):
-    """Castka z bunky tabulky jako presne desetinne cislo."""
-    return Decimal(cell.replace(" ", "").replace(",", "."))
-
-
-def variant_table(variants, year, *, mode="zadne"):
-    with tempfile.TemporaryDirectory() as directory:
-        path = Path(directory) / "varianty.json"
-        path.write_text(json.dumps({"rok": year, "korekce": mode, "varianty": variants}), encoding="utf-8")
-        output = subprocess.check_output([DPFO, path], text=True, encoding="utf-8")
-    rows = {}
-    for line in table_lines(output):
-        label, *cells = (cell.strip() for cell in line.split(" | "))
-        if label in rows or len(cells) != len(variants):
-            raise ValueError(f"Neplatný řádek dpfo {label!r}")
-        rows[label] = cells
-    if rows["Varianta"] != [f"{i}. {v['nazev']}" for i, v in enumerate(variants, 1)]:
-        raise ValueError("Nesouhlasí názvy nebo pořadí variant dpfo")
-    return rows
 
 
 def display_width(text):
@@ -1145,10 +1121,7 @@ class CommandLineTests(unittest.TestCase):
 
     def test_report_from_receipt(self):
         """Zprava je sablona nad dokladem: kazde cislo v ni stoji v dokladu nebo v prepoctu hranic."""
-        sys.path.insert(0, str(ROOT / "tools"))
-        self.addCleanup(sys.path.remove, str(ROOT / "tools"))
         import report
-        from model_cli import money_json
         source = EXAMPLES / "varianty.json"
         receipt, limits, parts = report.build(source)
         text = report.markdown(receipt["rok"], parts)

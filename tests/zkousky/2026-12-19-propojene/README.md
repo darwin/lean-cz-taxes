@@ -30,17 +30,17 @@ V kořeni sestaveného projektu zvolte, koho se otázka týká a kterou hodnotu 
 Příklady pracují s místními soubory. Kontrola DPPO Vlny má úmyslně vybranou jen variantu se smlouvou.
 
 ```sh
-./cz-tax run examples/zkousky/2026-12-19-propojene/11/plan.md --subjekt rodina --ucel dan --strict
-./cz-tax run examples/zkousky/2026-12-19-propojene/12/plan.md --subjekt rodina --ucel dan --strict
-./cz-tax run examples/zkousky/2026-12-19-propojene/13/plan.md --subjekt radek --ucel tok --strict
-./cz-tax run examples/zkousky/2026-12-19-propojene/14/plan.md --subjekt koruna --subjekt list --subjekt dana --ucel vyplaty --strict
-./cz-tax run examples/zkousky/2026-12-19-propojene/15/plan.md --subjekt tomas --ucel vyplaty --strict
-./cz-tax run examples/zkousky/2026-12-19-propojene/16/plan.md --subjekt vlna --ucel dppo --varianta "Doložená smlouva XY" --strict
-./cz-tax dph examples/zkousky/2026-12-19-propojene/17/plan.md --json
-./cz-tax run examples/zkousky/2026-12-19-propojene/18/plan.md --subjekt kruh --ucel dppo --strict
-./cz-tax years examples/zkousky/2026-12-19-propojene/19/plan.md --subjekt jerab --ucel dppo --strict
-./cz-tax run examples/zkousky/2026-12-19-propojene/20/plan.md --pruzkum "Jen výplaty" --subjekt simona --ucel vyplaty --strict --json
-./cz-tax run examples/zkousky/2026-12-19-propojene/20/plan.md --pruzkum "Výplaty obou firem" --subjekt simona --ucel tok --strict --json
+./cz-tax run tests/zkousky/2026-12-19-propojene/11/plan.md --subjekt rodina --ucel dan --strict
+./cz-tax run tests/zkousky/2026-12-19-propojene/12/plan.md --subjekt rodina --ucel dan --strict
+./cz-tax run tests/zkousky/2026-12-19-propojene/13/plan.md --subjekt radek --ucel tok --strict
+./cz-tax run tests/zkousky/2026-12-19-propojene/14/plan.md --subjekt koruna --subjekt list --subjekt dana --ucel vyplaty --strict
+./cz-tax run tests/zkousky/2026-12-19-propojene/15/plan.md --subjekt tomas --ucel vyplaty --strict
+./cz-tax run tests/zkousky/2026-12-19-propojene/16/plan.md --subjekt vlna --ucel dppo --varianta "Doložená smlouva XY" --strict
+./cz-tax dph tests/zkousky/2026-12-19-propojene/17/plan.md --json
+./cz-tax run tests/zkousky/2026-12-19-propojene/18/plan.md --subjekt kruh --ucel dppo --strict
+./cz-tax years tests/zkousky/2026-12-19-propojene/19/plan.md --subjekt jerab --ucel dppo --strict
+./cz-tax run tests/zkousky/2026-12-19-propojene/20/plan.md --pruzkum "Jen výplaty" --subjekt simona --ucel vyplaty --strict --json
+./cz-tax run tests/zkousky/2026-12-19-propojene/20/plan.md --pruzkum "Výplaty obou firem" --subjekt simona --ucel tok --strict --json
 ```
 
 ### Rodina
@@ -120,8 +120,8 @@ Pro publikaci jsme oddělili nový zápis do dalšího bloku, připojili otázku
 V případu 20 agent při návratu doplnil doloženou nulu přímo k osobě, což změnilo původní vstup.
 Zde jsme ji přesunuli do odvozené varianty a ponechali i první průzkum, aby šly oba stavy zopakovat.
 
-Příkaz `python3 -BEs tools/test_visits.py` porovná rozbalená data a výsledky obou návštěv,
-ověří částky v tabulce a zkontroluje i očekávaná odmítnutí. [Test](../../../tools/test_visits.py)
+Příkaz `python3 -BEs tests/test_visits.py` porovná rozbalená data a výsledky obou návštěv,
+ověří částky v tabulce a zkontroluje i očekávaná odmítnutí. [Test](../../../tests/test_visits.py)
 běží bez agentů. Ověřuje práci s modelem za těchto předpokladů. [Nezávislé ověření](../../../doc/overeni.md)
 používá jiné případy.
 

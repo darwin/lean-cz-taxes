@@ -7,9 +7,10 @@ import subprocess
 import unittest
 from unittest.mock import patch
 
+from fixtures.scenario import ScenarioCase
+
 import doctor
 from scenario_cli import command_parser
-from test_scenarios import ScenarioCase
 
 
 class EnvironmentTests(ScenarioCase):

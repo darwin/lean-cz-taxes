@@ -13,41 +13,23 @@ import tempfile
 import unittest
 from urllib.parse import unquote, urlsplit
 
+from fixtures import ROOT
+from fixtures.console import TerminalCase
+from fixtures.markdown import blocks, scenario_documents
+
 from check_markdown import documents
-from model_cli import DPFO, ROOT
+from model_cli import DPFO
 from report import money
 from reserves import amount
 from scenario_cli import command_parser
 from scenario_init import TEMPLATES
 from scenario_reader import SUPPORTED_VERSIONS
-from test_terminal import TerminalCase
 
 # Podporovane jsou radkove odkazy Markdownu, ATX nadpisy a pojmenovane kotvy.
 LINK = re.compile(r'\[[^\]]*\]\((<[^>]+>|(?:[^()\s]|\([^)]*\))+)(?:\s+"[^"]*")?\)')
-FENCE = re.compile(r" {0,3}(`{3,}|~{3,})(.*)")
 ANCHOR = re.compile(r'<a\s+(?:name|id)="([^"]+)"')
 MARKER = re.compile(r"<!-- overit(?:: (\w+))? -->")
 VISIT_FOLDER = r"[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9]+(?:-[a-z0-9]+)*"
-
-
-def blocks(text):
-    """Vraci cislo radku, jazyk a obsah. Prozu vraci po radcich s jazykem None."""
-    lines = iter(enumerate(text.splitlines(), 1))
-    for number, line in lines:
-        match = FENCE.fullmatch(line)
-        if not match:
-            yield number, None, line
-            continue
-        fence, tag = match.groups()
-        content = []
-        end = re.compile(r" {0,3}" + fence[0] + "{" + str(len(fence)) + r",}\s*")
-        for _, line in lines:
-            if end.fullmatch(line):
-                break
-            content.append(line)
-        else:
-            raise ValueError(f"Řádek {number}, neuzavřený blok {fence}")
-        yield number, tag.strip(), "\n".join(content)
 
 
 @lru_cache(maxsize=None)
@@ -107,7 +89,7 @@ def example_command(line):
         return [ROOT / "cz-tax", *shlex.split(line)[1:]]
     if re.fullmatch(r"\./cz-tax (pending|check|compile|show|diff|run|years|report|epo guide) "
                     r"(examples/scenare/[\w-]+|doc/(halere|vystup)"
-                    rf"|examples/zkousky/{VISIT_FOLDER}/[0-9]{{2}}/plan"
+                    rf"|tests/zkousky/{VISIT_FOLDER}/[0-9]{{2}}/plan"
                     r"|examples/denik/(vyhled|2025/skutecnost|2026/plan))\.md"
                     r'( --ready| --varianta "[\w -]+")?'
                     r"( --ucel (dan|dan-celkem|odvody|tok|doplatek|duchodove|zdravotni))?( --strict)?( --json)?"
@@ -222,7 +204,7 @@ class DocumentationTests(TerminalCase):
 
     def test_example_versions(self):
         headers = {f"verze {version}" for version in SUPPORTED_VERSIONS}
-        for path in (ROOT / "examples").rglob("*.md"):
+        for _, path in scenario_documents():
             text = path.read_text(encoding="utf-8")
             lines = (line.split("#", 1)[0].strip() for _, lang, body in blocks(text)
                      if lang == "dane" for line in body.splitlines())
@@ -234,8 +216,12 @@ class DocumentationTests(TerminalCase):
         folder = ROOT / "tools"
         self.check_index(folder, (p for p in folder.iterdir() if p.suffix in {".py", ".lean", ".js", ".css", ".html"}))
 
+    def test_suite_index(self):
+        folder = ROOT / "tests"
+        self.check_index(folder, folder.rglob("*.py"))
+
     def test_visit_index(self):
-        folder = ROOT / "examples/zkousky"
+        folder = ROOT / "tests/zkousky"
         batches = [p for p in folder.iterdir() if p.is_dir() and not p.name.startswith(".")]
         for batch in batches:
             self.assertIsNotNone(re.fullmatch(VISIT_FOLDER, batch.name), batch.name)

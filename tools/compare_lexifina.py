@@ -9,7 +9,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-from test_cli import ROOT, amount, variant_table
+from model_cli import ROOT, amount, variant_table
 
 
 ORDINARY = (

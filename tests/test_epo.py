@@ -10,12 +10,14 @@ import sys
 import unittest
 import xml.etree.ElementTree as ET
 
+from fixtures import ROOT
+from fixtures.console import PLAN, TerminalCase
+
 from epo_fields import FULL, SHORT, from_scenario, project
 from epo_form import Form
 from epo_transfer import compare, export, guide
 from epo_xml import read
-from model_cli import ROOT, run_model
-from test_terminal import PLAN, TerminalCase
+from model_cli import run_model
 
 SALARY = ROOT / "doc/vystup.md"
 KNOWN = ("--varianta", "Znám sražené zálohy")

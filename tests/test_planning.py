@@ -8,9 +8,10 @@ import subprocess
 import sys
 import unittest
 
-from model_cli import ROOT
+from fixtures import ROOT
+from fixtures.scenario import ScenarioCase
+
 from scenarios import ScenarioError, compile_document
-from test_scenarios import ScenarioCase
 
 
 class PlanningCase(ScenarioCase):

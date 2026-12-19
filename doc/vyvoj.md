@@ -88,7 +88,7 @@ Sdílejí pole pro úpravy základu, odpisy, ztráty a omezení výplaty.
 | Formulářová korekce | [Jak přidat korekci](../CzFixes/README.md#jak-přidat-korekci-podle-formuláře) a [doklady](../validation/formulare/) |
 | Nezávislé ověření | [Vnější případy](../validation/README.md), [formát záznamu](overeni.md#formát-záznamu) a [porovnání s modelem](../tools/external_cases.py) |
 | Přenosy, doklad, zpráva | [years.py](../tools/years.py), [receipt.py](../tools/receipt.py), [report.py](../tools/report.py) |
-| Kontroly | [justfile](../justfile), [ověření modelu](overeni.md) a [testy dokumentace](overeni.md#kontrola-dokumentace) |
+| Kontroly | [Přehled testů](../tests/README.md), [zkoušky s agenty](../tests/zkousky/README.md), [justfile](../justfile) a [ověření modelu](overeni.md) |
 | Návody | [Rozcestník](README.md), [instrukce pro agenta](../skills/cz-taxes/SKILL.md) a [katalog výpočtů](../skills/cz-taxes/references/vypocty.md) |
 
 ## Kontrola při vývoji

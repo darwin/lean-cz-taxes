@@ -16,9 +16,10 @@ from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 from pypdf import PdfReader
 
-from model_cli import ROOT
+from fixtures import ROOT
+from fixtures.console import COLOR, OSVC, PLAN, TerminalCase
+
 from terminal import Terminal
-from test_terminal import COLOR, OSVC, PLAN, TerminalCase
 
 DESKTOP = {"width": 1220, "height": 930}
 MOBILE = {"width": 390, "height": 844}

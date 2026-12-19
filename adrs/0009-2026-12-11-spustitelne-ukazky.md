@@ -21,7 +21,7 @@ každého bloku by zahrnulo i pokyny pro instalaci nebo práci se soukromými so
 
 ## Dopady
 
-[Test dokumentace](../tools/test_docs.py) používá syntetická data a povolené tvary
+[Test dokumentace](../tests/test_docs.py) používá syntetická data a povolené tvary
 příkazů spouští bez shellu. Nový druh ukázky potřebuje obsluhu v testu.
 Správnost neoznačené prózy a cíle webových odkazů zůstávají na autorovi.
 

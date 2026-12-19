@@ -5,12 +5,14 @@ from copy import deepcopy
 import json
 import unittest
 
+from fixtures import ROOT
+from fixtures.scenario import EXAMPLES, ScenarioCase
+
 import household
 import linked
 import linked_years
-from model_cli import ROOT, run_model, money_json
+from model_cli import run_model, money_json
 from scenarios import compile_document, ScenarioError
-from test_scenarios import EXAMPLES, ScenarioCase
 
 
 def example(name, **kwargs):

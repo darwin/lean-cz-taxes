@@ -4,12 +4,13 @@
 from decimal import Decimal
 from fractions import Fraction
 import json
-import unittest
-
 import subprocess
 import sys
+import unittest
 
-from external_cases import (CaseError, VALIDATION, ROOT, check_case, check_record, collect, compare, evaluate, family,
+from fixtures import ROOT
+
+from external_cases import (CaseError, VALIDATION, check_case, check_record, collect, compare, evaluate, family,
                             evidence, form_number, required_evidence, path_value, read_record, record_paths, text_values)
 from mutate_constants import mutations, step_size
 

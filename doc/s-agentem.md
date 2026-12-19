@@ -5,7 +5,7 @@
 Agent potřebuje přístup k tomuto projektu, k soukromé složce se scénáři a k terminálu.
 Stačí mu ukázat [instrukce projektu](../skills/cz-taxes/SKILL.md). Příkazy může spouštět za vás.
 
-Předání si můžete vyzkoušet na [smyšleném zadání bez výsledků](../examples/zkousky/2026-12-19-propojene/zadani.md).
+Předání si můžete vyzkoušet na [smyšleném zadání bez výsledků](../tests/zkousky/2026-12-19-propojene/zadani.md).
 Začněte třeba rozdělením měsíců mezi rodiče nebo změnou mzdy ve firmě se dvěma zaměstnanci.
 
 ## První návštěva

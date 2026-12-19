@@ -2,9 +2,9 @@
 
 import gzip
 import json
-import tempfile
 import unittest
-from pathlib import Path
+
+from fixtures import temporary_directory
 
 from esel_extract import extract, items
 from law_text import convert
@@ -13,9 +13,7 @@ from source_manifest import attachment_errors, file_digests, integrity_errors
 
 class ExportTest(unittest.TestCase):
     def setUp(self):
-        temp = tempfile.TemporaryDirectory()
-        self.addCleanup(temp.cleanup)
-        self.directory = Path(temp.name)
+        self.directory = temporary_directory(self)
 
     def write(self, name, data):
         path = self.directory / name

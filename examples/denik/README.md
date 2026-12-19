@@ -133,4 +133,4 @@ v `show`, odkud podklady pocházejí. Příkaz `compare` nad snímkem pak samost
 zda by stejný roční vstup po aktualizaci modelu dal stejný výsledek.
 
 [Zápis scénářů](../../doc/scenare.md) · [Návod pro agenta](../../skills/cz-taxes/SKILL.md) ·
-[Jak příběh ověřujeme](../../tools/test_planning.py)
+[Jak příběh ověřujeme](../../tests/test_planning.py)

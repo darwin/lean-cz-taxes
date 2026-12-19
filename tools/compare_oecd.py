@@ -12,7 +12,7 @@ from fractions import Fraction
 from pathlib import Path
 import subprocess
 
-from test_cli import ROOT, amount, variant_table
+from model_cli import ROOT, amount, variant_table
 
 
 HOUSEHOLDS = ("S_C0", "S_C2", "C_C0", "C_C2")

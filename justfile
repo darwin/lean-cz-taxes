@@ -17,28 +17,28 @@ rumdl-fmt:
 
 # overi Markdown, mistni odkazy, kotvy, prikazy a vysledky prikladu v dokumentaci
 check-docs: rumdl build
-    python3 -BEs tools/test_docs.py
-    python3 -BEs tools/test_grammar.py
+    python3 -BEs tests/test_docs.py
+    python3 -BEs tests/test_grammar.py
 
 # over i strukturu pracovnich XML proti obema zverejnenym schematum
 check-epo: build
-    python3 -BEs tools/test_epo.py --xsd
+    python3 -BEs tests/test_epo.py --xsd
 
 # otevri synteticke HTML zpravy v Chromu a over i tisk na A4
 check-report: build
-    uv run --script tools/test_report.py
+    uv run --script tests/test_report.py
 
 # po uspesne kontrole obnov nahledy v dokumentaci
 update-previews: build
-    uv run --script tools/test_report.py --write-previews
+    uv run --script tests/test_report.py --write-previews
 
 # rychla zpetna vazba pri praci na rozhrani, scenarich nebo dokumentaci
 check-fast: rumdl build
-    python3 -BEs tools/test_docs.py DocumentationTests.test_links
-    python3 -BEs tools/test_linked.py LinkedTests.test_family LinkedTests.test_owner
-    python3 -BEs tools/test_scenarios.py ScenarioTests.test_init ScenarioTests.test_published_variants ScenarioTests.test_model_diagnostics ScenarioTests.test_receipt_reuse
-    python3 -BEs tools/test_presentation.py
-    python3 -BEs tools/test_environment.py
+    python3 -BEs tests/test_docs.py DocumentationTests.test_links
+    python3 -BEs tests/test_linked.py LinkedTests.test_family LinkedTests.test_owner
+    python3 -BEs tests/test_scenarios.py ScenarioTests.test_init ScenarioTests.test_published_variants ScenarioTests.test_model_diagnostics ScenarioTests.test_receipt_reuse
+    python3 -BEs tests/test_presentation.py
+    python3 -BEs tests/test_environment.py
 
 # zmeri samostatne behy CLI nad prilozenymi scenari
 bench: build
@@ -48,21 +48,21 @@ bench: build
 check: check-docs
     python3 -BEs tools/source_manifest.py verify
     python3 -BEs tools/check_quotes.py
-    python3 -BEs tools/test_check_quotes.py
-    python3 -BEs tools/test_esel_extract.py
+    python3 -BEs tests/test_check_quotes.py
+    python3 -BEs tests/test_esel_extract.py
     python3 -BEs tools/findings.py
-    python3 -I tools/test_cli.py
-    python3 -BEs tools/test_business.py
-    python3 -BEs tools/test_linked.py
-    python3 -BEs tools/test_vat.py
-    python3 -BEs tools/test_scenarios.py
-    python3 -BEs tools/test_epo.py
-    python3 -BEs tools/test_terminal.py
-    python3 -BEs tools/test_presentation.py
-    python3 -BEs tools/test_environment.py
-    python3 -BEs tools/test_planning.py
-    python3 -BEs tools/test_visits.py
-    python3 -BEs tools/test_external_cases.py
+    python3 -I tests/test_cli.py
+    python3 -BEs tests/test_business.py
+    python3 -BEs tests/test_linked.py
+    python3 -BEs tests/test_vat.py
+    python3 -BEs tests/test_scenarios.py
+    python3 -BEs tests/test_epo.py
+    python3 -BEs tests/test_terminal.py
+    python3 -BEs tests/test_presentation.py
+    python3 -BEs tests/test_environment.py
+    python3 -BEs tests/test_planning.py
+    python3 -BEs tests/test_visits.py
+    python3 -BEs tests/test_external_cases.py
     python3 -BEs tools/external_cases.py
 
 # stahne a overi vsechny exporty vydani v manifestu

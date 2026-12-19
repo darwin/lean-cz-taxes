@@ -18,7 +18,7 @@ from osvc_kalkulacka.config import load_builtin_year_rules
 from osvc_kalkulacka.core import compute, compute_insurance
 from osvc_kalkulacka.models import Inputs, Section7Item
 
-from test_cli import ROOT, amount, variant_table
+from model_cli import ROOT, amount, variant_table
 
 
 def around(*bounds):

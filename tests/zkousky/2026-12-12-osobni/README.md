@@ -49,9 +49,9 @@ Vyzkoušejte si tři z těchto situací z kořene sestaveného projektu.
 
 <!-- overit -->
 ```bash
-./cz-tax diff examples/zkousky/2026-12-12-osobni/10/plan.md --ucel dan-celkem --strict
-./cz-tax diff examples/zkousky/2026-12-12-osobni/04/plan.md --ucel duchodove --strict
-./cz-tax years examples/zkousky/2026-12-12-osobni/06/plan.md --ucel dan --strict
+./cz-tax diff tests/zkousky/2026-12-12-osobni/10/plan.md --ucel dan-celkem --strict
+./cz-tax diff tests/zkousky/2026-12-12-osobni/04/plan.md --ucel duchodove --strict
+./cz-tax years tests/zkousky/2026-12-12-osobni/06/plan.md --ucel dan --strict
 ```
 
 ## Jak zkouška probíhala
@@ -67,9 +67,9 @@ ze sdílených souborů. Zkouška prověřila předání práce mezi agenty stej
 Vypovídá jen o těchto zadáních. Správnost vůči formulářům a dalším nezávislým podkladům
 sledujeme [samostatně](../../../doc/overeni.md).
 
-Příkaz `python3 -BEs tools/test_visits.py` zopakuje výpočty obou návštěv bez volání agentů.
+Příkaz `python3 -BEs tests/test_visits.py` zopakuje výpočty obou návštěv bez volání agentů.
 V každém `plan.md` odděluje původní obsah od doplnění dodatečně vložená značka
-`<!-- dalsi-navsteva -->`. [Test](../../../tools/test_visits.py) porovná původní vstup a výsledek
+`<!-- dalsi-navsteva -->`. [Test](../../../tests/test_visits.py) porovná původní vstup a výsledek
 s odpovídající částí rozšířeného scénáře a ověří částky v tabulce.
 
 ## Jak zkoušku zopakovat s vlastním agentem

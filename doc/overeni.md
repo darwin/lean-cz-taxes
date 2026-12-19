@@ -138,18 +138,19 @@ Jak se znění vybírají pro jednotlivá období, popisuje [Zdroj dat](vyvoj.md
 ### Kontrola dokumentace
 
 `just check-docs` zkontroluje [formát Markdownu](vyvoj.md#kontrola-markdownu), sestaví projekt
-a spustí [testy dokumentace](../tools/test_docs.py).
+a spustí [testy dokumentace](../tests/test_docs.py).
 Stejná kontrola je součástí `just check` i CI. Ověřuje místní řádkové odkazy Markdownu,
 kotvy nadpisů, pojmenované kotvy a rozsahy řádků. Odkazy na web při ní zůstávají bez kontroly.
 U [mapy nástrojů](../tools/README.md) také vyžaduje odkaz na každý modul, skript a styl v `tools/`.
+[Přehled testů](../tests/README.md) musí odkazovat na všechny testovací skripty a sdílené pomocné moduly.
 [Mapa rozhraní](../CzTax/README.md) musí odkazovat na každý modul v `CzTax/`. U [rozhodnutí o architektuře](../adrs/README.md)
 ověřujeme jedinečnost čísel a shodu indexu s názvy souborů, daty a titulky v pořadí podle čísla.
-U scénářů a podkladů v `examples/` kontrolujeme výslovnou [verzi zápisu](scenare.md#verze-zápisu).
+U scénářů a podkladů v `examples/` a `tests/zkousky/` kontrolujeme výslovnou [verzi zápisu](scenare.md#verze-zápisu).
 Uvedené názvy příkazů a dlouhých voleb `./cz-tax` porovnáváme s parserem CLI také v běžném textu
 a ukázkách shellu bez jejich spuštění. Nabídku šablon kontrolujeme proti souborům a [návodu](podklady.md).
 [Revize dokumentace z 19. 12. 2026](revize-2026-12-19.md) uvádí konkrétní zjištění i meze kontrol.
 
-[Kontrola gramatiky a katalogu](../tools/test_grammar.py) ověřuje stavbu a odkazy pravidel
+[Kontrola gramatiky a katalogu](../tests/test_grammar.py) ověřuje stavbu a odkazy pravidel
 [EBNF](gramatika/v1.ebnf), porovnává seznamy polí v [katalogu](gramatika/katalog-v1.json) s Leanem,
 Pythonem a sloupci CSV a prochází cesty a typy v ukázkových scénářích. V [příkladech zápisu](gramatika/priklady.md)
 označte záměrnou chybu například `<!-- chyba: zapis platné datum -->`. Skutečný příkaz `check --json`
@@ -173,14 +174,14 @@ a [dvě cenové varianty po registraci k DPH](dph.md).
 Testy scénářů založí přes `init` každou [šablonu](podklady.md) pro všechny nabízené roky.
 Ověří otazníky i výpočet po doplnění syntetických částek.
 
-[Testy terminálu](../tools/test_terminal.py) spouštějí `cz-tax` na pseudoterminálu při různých šířkách
+[Testy terminálu](../tests/test_terminal.py) spouštějí `cz-tax` na pseudoterminálu při různých šířkách
 a s přesměrovanými proudy. Ověřují také vypnutí barev, podrobné rozpisy, průběh a čisté výstupy pro agenty.
 Ukázky v README a rychlém startu se porovnávají s tabulkou při šířce 80 sloupců bez barev.
 
 ### Kontrola pracovního XML
 
 [Příkazy EPO](epo.md) mají společnou [mapu řádků](../tools/epo_fields.py).
-V `just check` porovnávají [testy EPO](../tools/test_epo.py) její hodnoty s uloženými příklady
+V `just check` porovnávají [testy EPO](../tests/test_epo.py) její hodnoty s uloženými příklady
 obou přiznání. Samostatně zkoušejí zpětné čtení XML, záměrný rozdíl v zálohách, zachování
 příloh a ochranu původního souboru. Příklady s odchylkou u daru vyžadují ruční volbu.
 
@@ -199,7 +200,7 @@ nebo Chromia nastavte `CHROME_BIN` na cestu ke spustitelnému souboru. Při prvn
 si `uv` obstará Playwright a pypdf v samostatném prostředí. Běžný výpočet a `just check`
 tyto závislosti nepotřebují. V CI běží kontrola prohlížeče v samostatném kroku.
 
-[Testy v prohlížeči](../tools/test_report.py) kontrolují šířku tabulek a zalamování částek
+[Testy v prohlížeči](../tests/test_report.py) kontrolují šířku tabulek a zalamování částek
 od 320 do 1 220 px, výběr myší i šipkami, světlý a tmavý režim, podklady, hledání v citacích
 i odkazy bez JavaScriptu. Z vytištěného PDF ověří formát A4 a obsah pro vybranou variantu.
 
@@ -213,7 +214,7 @@ se syntetickým rozdílem v zálohách. Samotná kontrola obrázky nemění.
 
 ### Překlad scénářů
 
-Příkaz `python3 -BEs tools/test_scenarios.py` je součástí `just check`. U všech jedenácti
+Příkaz `python3 -BEs tests/test_scenarios.py` je součástí `just check`. U všech jedenácti
 [variant v Markdownu](../examples/scenare/varianty.md) porovná rozbalené vstupy s [původním JSON](../examples/varianty.json)
 a znovu sestaví [očekávanou tabulku](../examples/varianty.txt). U [tří rozhovorů](pribehy.md) ověří
 rozdíly částek, původ údajů i shodu jednotlivých let se samostatným výpočtem po přenosu ztráty.
@@ -223,14 +224,14 @@ U DPH se ověřuje shoda [ručního zápisu](../examples/scenare/dph.md) s
 U [snímků](podklady.md#snímek-výpočtu) ověřují i přepočet bez původních souborů, rozlišení změny poznámky
 od změny částky a odmítnutí poškozeného souboru.
 
-Příkaz `python3 -BEs tools/test_planning.py` prochází [příběh jednoho živnostníka](../examples/denik/README.md)
+Příkaz `python3 -BEs tests/test_planning.py` prochází [příběh jednoho živnostníka](../examples/denik/README.md)
 po návštěvách, porovnává tabulky s výpočtem a hlídá, že se při doplnění dokladů nezměnil dřívější plán.
 V dočasné kopii upraví zdrojový dokument a porovná živý odkaz s převzetím uloženého snímku.
 Ověří i to, že u vybraného roku nezůstanou otazníky a odhady z jiné varianty.
 
 ### Propojené roční plány
 
-[Testy propojení](../tools/test_linked.py) porovnávají
+[Testy propojení](../tests/test_linked.py) porovnávají
 [18 rozdělení mezi rodiče](propojene-scenare.md#co-změní-společná-hypotéka)
 s výpočty nástroje pro domácnost. U [společníka](spolecnik.md) kontrolují všech 288 kombinací,
 včetně výsledků před sjednocením obou cest. K výpočtu stačí 32 různých osobních zadání.
@@ -253,15 +254,15 @@ průzkumem zkoušíme přes `just check-report` i při tisku.
 
 ### Předání scénáře dalšímu agentovi
 
-U [deseti zadání ve dvou návštěvách](../examples/zkousky/2026-12-12-osobni/README.md) zaznamenáváme otázky agentů,
-doplněné údaje i výsledné scénáře. [Opakování po vydání katalogu](../examples/zkousky/2026-12-19-opakovani/README.md)
-má vlastní plány a používá stejné očekávané částky. Příkaz `python3 -BEs tools/test_visits.py` v rámci `just check`
+U [deseti zadání ve dvou návštěvách](../tests/zkousky/2026-12-12-osobni/README.md) zaznamenáváme otázky agentů,
+doplněné údaje i výsledné scénáře. [Opakování po vydání katalogu](../tests/zkousky/2026-12-19-opakovani/README.md)
+má vlastní plány a používá stejné očekávané částky. Příkaz `python3 -BEs tests/test_visits.py` v rámci `just check`
 ověří výpočty bez volání agentů. Při doplnění nové varianty nebo roku musí zůstat původní vstup
 i výsledek shodný. Zvlášť sledujeme původ úroků, účast na pojištění, čerpání ztráty a označení odhadu.
 
-[Dalších deset zadání](../examples/zkousky/2026-12-19-propojene/zadani.md) pokrývá rodiny, firmy, fond,
+[Dalších deset zadání](../tests/zkousky/2026-12-19-propojene/zadani.md) pokrývá rodiny, firmy, fond,
 zahraniční platbu, dobropis nad CSV, řadu let a průzkum. Stejný test porovná
-[výsledky obou návštěv](../examples/zkousky/2026-12-19-propojene/README.md)
+[výsledky obou návštěv](../tests/zkousky/2026-12-19-propojene/README.md)
 a ověří také odmítnutí neúplných podkladů, přepočet ročního snímku a vliv potvrzené nulové mzdy na pořadí možností.
 Tyto příklady ověřují práci se vstupem. Do počtu vnějších případů je nezahrnujeme.
 
@@ -363,7 +364,7 @@ v tabulkách 11 a 12 uvádí pojistné zaměstnance i zaměstnavatele ze dvou DP
 Dne 15. 12. 2026 jsme v [EPO DPHDP3](../validation/formulare/dphdp3.json) za rok 2026 ověřili
 pět přiznání. V každém jsme do řádků 1 a 40 zadali základ a daň. Formulář po přepočtu
 dopočítal řádky 46 a 62 až 65. Všech 25 vypočtených hodnot souhlasí.
-Výběr sazby a přiřazení dokladů k období ověřují [samostatné testy](../tools/test_vat.py).
+Výběr sazby a přiřazení dokladů k období ověřují [samostatné testy](../tests/test_vat.py).
 
 | Případ | Vlastní daň | Nadměrný odpočet |
 | --- | ---: | ---: |
@@ -377,7 +378,7 @@ Výběr sazby a přiřazení dokladů k období ověřují [samostatné testy](.
 
 V [DPPDP9 za rok 2025](../validation/formulare/dppdp9.json) i [DPPD10 za rok 2026](../validation/formulare/dppd10.json) jsme 12. 12. 2026 zadali do řádku 10 pouze výsledek hospodaření. Řádky s
 uvedeným základem a daní dopočítal formulář. Poslední dva sloupce tabulky pocházejí z příkazu `sro`. Toto porovnání se
-týká výpočtu daně ze zisku bez úprav. [Odpisy, ztráty a vyúčtování](dppo.md) příkazu `dppo` mají [samostatné testy](../tools/test_business.py).
+týká výpočtu daně ze zisku bez úprav. [Odpisy, ztráty a vyúčtování](dppo.md) příkazu `dppo` mají [samostatné testy](../tests/test_business.py).
 
 | Zisk v Kč | Ř. 270 | Ř. 290, 330 a 340 | Srážka | Čistá výplata |
 | ---: | ---: | ---: | ---: | ---: |

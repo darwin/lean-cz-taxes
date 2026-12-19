@@ -29,7 +29,7 @@ Tuto informaci chceme dohledat i bez přístupu k soukromému dokumentu.
 
 ## Dopady
 
-Při změně rozhraní se aktualizuje příslušná část specifikace. [Automatická kontrola](../tools/test_grammar.py)
+Při změně rozhraní se aktualizuje příslušná část specifikace. [Automatická kontrola](../tests/test_grammar.py)
 porovnává publikovaná jména s rozhraním v Leanu a Pythonu a ověřuje cesty na syntetických scénářích.
 Změnu významu při zachování názvu musí autor posoudit a doložit příkladem. Samotné doplnění dokumentace
 zachovává verzi 1 i chování dříve zapsaných scénářů.

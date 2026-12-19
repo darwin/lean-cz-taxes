@@ -5,8 +5,10 @@ import json
 import subprocess
 import unittest
 
+from fixtures import ROOT
+
 from legal_form import compare, read_business
-from model_cli import ROOT, run_model
+from model_cli import run_model
 
 
 def vat(**fields):

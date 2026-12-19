@@ -27,6 +27,7 @@
 | 0019 | 2026-12-19 | [Pojmenované doklady v Markdownu a CSV](0019-2026-12-19-pojmenovane-doklady.md) |
 | 0020 | 2026-12-19 | [Ruční zápis hodnot a seznamů v blocích dane](0020-2026-12-19-rucni-zapis.md) |
 | 0021 | 2026-12-19 | [Gramatika a katalog polí scénářů](0021-2026-12-19-gramatika-a-katalog.md) |
+| 0022 | 2026-12-19 | [Oddělení testů, ukázek a nezávislých podkladů](0022-2026-12-19-testy-a-overeni.md) |
 
 ## Jak vznikla první sada
 

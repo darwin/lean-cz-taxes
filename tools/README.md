@@ -15,7 +15,7 @@ Běžné příkazy [`cz-tax`](../cz-tax) vystačí s Pythonem 3.9 a jeho standar
 | Zápis a diagnostika | [scenario_reader.py](scenario_reader.py) načte bloky `dane` a při každém vložení ověří [shodu verzí](../doc/scenare.md#verze-zápisu). [scenario_values.py](scenario_values.py) čte hodnoty a rozbaluje seznamy. [scenarios.py](scenarios.py) přeloží scénář do [JSON](../doc/vstup.md) a zachová původ údajů. |
 | Katalog polí | [scenario_catalog.py](scenario_catalog.py) vyhledá cestu od zvoleného kontextu v [katalogu JSON](../doc/gramatika/katalog-v1.json) pro [aktuální gramatiku](../doc/gramatika/v1.md). |
 | Volání výpočtu | [model_cli.py](model_cli.py) předá JSON programu `dpfo`. Odvození variant a vlastní výpočet patří do [CzTax](../CzTax/README.md) a [CzLaw](../CzLaw/README.md). [years.py](years.py) spojuje roční výpočty a přenáší zůstatky. |
-| Propojené subjekty | [linked.py](linked.py) vybírá ID, kontroluje úplnost a seskupuje průzkumy. [linked_years.py](linked_years.py) přenáší stav podle ID. [linked_report.py](linked_report.py) připraví společné výpisy i [offline zprávu](linked_report.html). [test_linked.py](test_linked.py) ověřuje vazby, částky a snímky. |
+| Propojené subjekty | [linked.py](linked.py) vybírá ID, kontroluje úplnost a seskupuje průzkumy. [linked_years.py](linked_years.py) přenáší stav podle ID. [linked_report.py](linked_report.py) připraví společné výpisy i [offline zprávu](linked_report.html). [test_linked.py](../tests/test_linked.py) ověřuje vazby, částky a snímky. |
 | Odpověď na otázku uživatele | [review.py](review.py) hodnotí úplnost pro zvolený účel. [receipt.py](receipt.py) připojí k výsledku citace a výklady. [snapshots.py](snapshots.py) uchová a porovná snímky. |
 | Terminál | [presentation.py](presentation.py) sjednocuje názvy a formáty pro více výstupů. [scenario_views.py](scenario_views.py) skládá přehledy pomocí [terminal.py](terminal.py). Průběh na chybovém výstupu řídí [progress.py](progress.py). |
 | EPO pro DPFO | [epo.py](epo.py) řídí příkazy. [epo_fields.py](epo_fields.py) mapuje částky z [Leanu](../CzTax/Epo.lean) na řádky obou přiznání. [epo_transfer.py](epo_transfer.py) používá stejnou mapu pro srovnání, návod i export do [XML](epo_xml.py). [epo_html.py](epo_html.py) spojí přehled a [sazbu přiznání](epo_form.py) se styly [přehledu](epo.css) a [formuláře](epo_form.css) i s [ovládáním](epo.js) do samostatné stránky. |
@@ -48,22 +48,8 @@ Běžné příkazy [`cz-tax`](../cz-tax) vystačí s Pythonem 3.9 a jeho standar
 
 ## Jak změnu ověřit
 
-Po malé úpravě spusťte `just check-fast`. Jednu sadu lze spustit přímo, například
-`python3 -BEs tools/test_scenarios.py`. [Úplná kontrola](../justfile) `just check` zahrnuje tyto oblasti.
-
-- **Vstupy a výpočty** pokrývají [CLI modelu](test_cli.py), [firmy](test_business.py), [DPH](test_vat.py), [scénáře](test_scenarios.py), [přiznání EPO](test_epo.py),
-  [plánování](test_planning.py) a [opakované návštěvy s agentem](test_visits.py).
-- **Rozhraní** ověřují [instalace a doplňování](test_environment.py), [terminál](test_terminal.py)
-  a [prezentace a obsah HTML](test_presentation.py).
-- **Dokumentaci** kontroluje [rumdl](check_markdown.py) spolu s [testy odkazů a spustitelných ukázek](test_docs.py).
-  [Testy gramatiky a katalogu](test_grammar.py) navíc porovnávají pole se vstupy modelu a ověřují chybné příklady.
-  Příkazy pro [kontrolu a zalomení](../doc/vyvoj.md#kontrola-markdownu) fungují i bez sestaveného modelu.
-- **Podklady modelu** hlídají testy [obnovy znění](test_esel_extract.py),
-  [citací](test_check_quotes.py) a [vnějších případů](test_external_cases.py).
-
-Kontrola `just check-epo` přidá k místním testům stažení dvou oficiálních XSD přes `curl`, kontrolu
-jejich otisků a ověření syntetických XML pomocí `xmllint`.
-
-Zvlášť běží `just check-report` pro [ovládání a tisk](test_report.py) v Chromu
-s [vlastními závislostmi](../doc/overeni.md#kontrola-html-zprávy). Rychlost příkazů
-na syntetických datech změří `just bench` pomocí [benchmark.py](benchmark.py).
+Po malé úpravě spusťte `just check-fast`. Úplnou kontrolu spustíte příkazem `just check`.
+[Přehled testů](../tests/README.md) ukazuje, které sady ověřují jednotlivé nástroje
+a jak je spustit samostatně. [Kontrola Markdownu](../doc/vyvoj.md#kontrola-markdownu)
+používá [check_markdown.py](check_markdown.py) i bez sestaveného modelu.
+Rychlost příkazů na syntetických datech změří `just bench` pomocí [benchmark.py](benchmark.py).

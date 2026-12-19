@@ -9,10 +9,12 @@ import subprocess
 import tempfile
 import unittest
 
-from model_cli import ROOT, run_model
+from fixtures import ROOT
+
+from model_cli import run_model
 from scenarios import compile_document
 
-CASES = ROOT / "examples/zkousky"
+CASES = ROOT / "tests/zkousky"
 ORIGINAL = CASES / "2026-12-12-osobni"
 REPEAT = CASES / "2026-12-19-opakovani"
 LINKED = CASES / "2026-12-19-propojene"

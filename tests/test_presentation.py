@@ -6,10 +6,11 @@ import json
 import subprocess
 import unittest
 
+from fixtures.console import OSVC, PLAN, TerminalCase
+
 from model_cli import DPFO
 from presentation import INDEX, ROWS, calculation, settlement
 from report_html import cash_note
-from test_terminal import OSVC, PLAN, TerminalCase
 
 
 class Page(HTMLParser):

@@ -7,35 +7,14 @@ import json
 from pathlib import Path
 import subprocess
 import sys
-import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
-from model_cli import ROOT, model_output, read_scenarios, run_model
+from fixtures import ROOT
+from fixtures.scenario import EXAMPLES, ScenarioCase
+
+from model_cli import model_output, read_scenarios, run_model
 from scenarios import ScenarioError, compile_document
-
-EXAMPLES = ROOT / "examples/scenare"
-
-
-class ScenarioCase(unittest.TestCase):
-    def setUp(self):
-        directory = tempfile.TemporaryDirectory()
-        self.addCleanup(directory.cleanup)
-        self.root = Path(directory.name)
-
-    def write(self, code, name="plán.md"):
-        path = self.root / name
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(f"# Podklady\n\n```dane\n{code}\n```\n", encoding="utf-8")
-        return path
-
-    def cli(self, *args, error=False):
-        result = subprocess.run([ROOT / "cz-tax", *args], cwd=self.root, capture_output=True,
-                                text=True, encoding="utf-8")
-        self.assertEqual(result.returncode, 1 if error else 0, result.stderr)
-        self.assertEqual(result.stdout if error else result.stderr, "")
-        return result.stderr if error else result.stdout
-
 
 class ScenarioTests(ScenarioCase):
     def test_help_and_usage(self):

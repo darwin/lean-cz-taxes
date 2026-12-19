@@ -43,7 +43,7 @@ do [návodu pro agenta](../../../skills/cz-taxes/SKILL.md#při-první-i-další-
    oddělili nový zápis do dalšího bloku a vložili mezi ně zadání druhé návštěvy a značku
    `<!-- dalsi-navsteva -->`.
 
-Příkaz `python3 -BEs tools/test_visits.py` přepočítá obě části záznamů bez volání agentů.
-[Původní i nové zápisy](../../../tools/test_visits.py) porovnává se stejnými očekávanými výsledky.
+Příkaz `python3 -BEs tests/test_visits.py` přepočítá obě části záznamů bez volání agentů.
+[Původní i nové zápisy](../../../tests/test_visits.py) porovnává se stejnými očekávanými výsledky.
 Shoda měří opakovatelnost práce s modelem. [Ověření proti nezávislým podkladům](../../../doc/overeni.md)
 má jiné zdroje.

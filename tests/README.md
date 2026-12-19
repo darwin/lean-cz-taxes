@@ -1,0 +1,40 @@
+# Testy projektu
+
+[Vývoj](../doc/vyvoj.md) · [Nástroje](../tools/README.md) · [Zkoušky s agenty](zkousky/README.md) ·
+[Vnější případy](../validation/README.md)
+
+Z kořene projektu spusťte `just check-fast` pro rychlou kontrolu nebo `just check` pro všechny místní testy
+včetně sestavení modelu, kontroly citací a porovnání s vnějšími případy.
+[Přesné příkazy](../justfile) používá i [CI](../.github/workflows/check.yml).
+
+Po `lake build` můžete spustit jednu sadu nebo jediný test.
+
+```bash
+python3 -BEs tests/test_visits.py
+python3 -BEs tests/test_scenarios.py ScenarioTests.test_published_variants
+python3 -I tests/test_cli.py
+```
+
+## Kterou sadu vybrat
+
+| Oblast | Testy |
+| --- | --- |
+| Výpočty | [Příkazy modelu](test_cli.py), [firmy](test_business.py), [DPH](test_vat.py) a [propojené subjekty](test_linked.py) |
+| Scénáře | [Zápis a výsledky](test_scenarios.py), [plánování a snímky](test_planning.py) a [předání mezi návštěvami](test_visits.py) |
+| Rozhraní | [Instalace a doplňování](test_environment.py), [terminál](test_terminal.py), [formátování a obsah HTML](test_presentation.py) a [pracovní XML pro EPO](test_epo.py) |
+| Podklady modelu | [Obnova znění](test_esel_extract.py), [citace](test_check_quotes.py) a [vnější případy](test_external_cases.py) |
+| Dokumentace | [Odkazy a spustitelné ukázky](test_docs.py) a [gramatika a katalog polí](test_grammar.py) |
+| Prohlížeč | [Ovládání a tisk HTML zpráv](test_report.py) |
+
+`just check-docs` spustí kontrolu dokumentace včetně Markdownu. `just check-epo` navíc oproti místním
+testům EPO stáhne obě zveřejněná schémata XSD a ověří proti nim syntetické XML.
+[Kontrola v Chromu](../doc/overeni.md#kontrola-html-zprávy) má vlastní závislosti a běží zvlášť přes `just check-report`.
+
+## Sdílené podklady
+
+- [Společné nastavení](fixtures/__init__.py) zpřístupní moduly z `tools/` při přímém spuštění testů
+  a zajistí úklid dočasných adresářů. Test CLI běží samostatně v izolovaném režimu Pythonu.
+- [Scénáře](fixtures/scenario.py) připravují vstup mimo repozitář a spouštějí `cz-tax`.
+  [Pseudoterminál](fixtures/console.py) umožňuje otestovat barvy, šířku výstupu i odpovědi na dotazy.
+- [Čtení Markdownu](fixtures/markdown.py) prochází [uživatelské příklady](../examples/README.md)
+  i [záznamy zkoušek](zkousky/README.md). Uložené plány přepočítáváme bez volání agentů.

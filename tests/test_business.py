@@ -3,7 +3,9 @@
 import json
 import unittest
 
-from model_cli import ROOT, run_model
+from fixtures import ROOT
+
+from model_cli import run_model
 import owner
 
 

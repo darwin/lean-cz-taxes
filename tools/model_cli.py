@@ -46,6 +46,31 @@ def model_output(data, command=None):
     return proc.stdout
 
 
+def table_lines(output):
+    """Radky tabulky za zahlavim, ktere konci prvnim prazdnym radkem."""
+    lines = output.splitlines()
+    return lines[lines.index("") + 1:]
+
+
+def amount(cell):
+    """Castka z bunky tabulky jako presne desetinne cislo."""
+    return Decimal(cell.replace(" ", "").replace(",", "."))
+
+
+def variant_table(variants, year, *, mode="zadne"):
+    """Nacte tabulku dpfo pro porovnani s nezavislymi vypocty ve stejnem poradi variant."""
+    output = model_output({"rok": year, "korekce": mode, "varianty": variants})
+    rows = {}
+    for line in table_lines(output):
+        label, *cells = (cell.strip() for cell in line.split(" | "))
+        if label in rows or len(cells) != len(variants):
+            raise ValueError(f"Neplatný řádek dpfo {label!r}")
+        rows[label] = cells
+    if rows["Varianta"] != [f"{i}. {v['nazev']}" for i, v in enumerate(variants, 1)]:
+        raise ValueError("Nesouhlasí názvy nebo pořadí variant dpfo")
+    return rows
+
+
 def run_model(data, command="--data", parse_float=None):
     return json.loads(model_output(data, command), parse_float=parse_float)
 

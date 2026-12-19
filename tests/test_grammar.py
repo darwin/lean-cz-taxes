@@ -8,15 +8,16 @@ import re
 import subprocess
 import unittest
 
+from fixtures import ROOT
+from fixtures.markdown import blocks, scenario_documents
+from fixtures.scenario import ScenarioCase
+
 import legal_form
-from model_cli import ROOT
 from scenario_catalog import DIRECTORY, VERSION, fields, load_catalog, lookup, references, variants
 from scenario_reader import ASSIGN, GROUP, REMOVE, SUPPORTED_VERSIONS, VERSION as VERSION_COMMAND, versioned_commands
 from scenario_values import FLAGS, KEY, PERCENT_FIELDS
 from scenario_vat import COLUMNS, CSV, PARENTS
 from scenarios import DECLARE, IMPORT, SUBJECT_KINDS, SURVEY, SURVEY_OPTIONS, VARIANT, YEAR, compile_document
-from test_docs import blocks
-from test_scenarios import ScenarioCase
 from years import YEAR_KEYS, YEARLY
 
 
@@ -314,9 +315,8 @@ class CatalogTests(unittest.TestCase):
                 self.check_fields(context, row, path + "[]")
 
     def test_examples(self):
-        root = ROOT / "examples"
         checked = set()
-        for path in sorted(root.rglob("*.md")):
+        for root, path in scenario_documents():
             text = path.read_text(encoding="utf-8")
             if not any(lang == "dane" for _, lang, _ in blocks(text)):
                 continue
