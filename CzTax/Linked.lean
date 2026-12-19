@@ -1,3 +1,4 @@
+import CzTax.Epo
 import CzTax.Linked.People
 import CzTax.Linked.Survey
 
@@ -77,7 +78,7 @@ private def evaluateInput (params : Params) (forms : Bool) (registry : Registry)
   let obj ← inputObj (path ++ ".udaje") data (registry.map Prod.fst)
   evaluate ⟨registry, obj, params.year⟩ params forms cache
 
-def run (data : Json) : Except String Json := do
+def run (data : Json) (epo : Bool := false) : Except String Json := do
   let root ← inputObj "$" data ["druh", "rok", "korekce", "subjekty", "varianty", "pruzkumy", "pruzkum"]
   unless root.field "druh" .null == .str "propojeny" do throw "$.druh: očekávám propojeny"
   let _ ← requiredAmount root "rok"
@@ -126,6 +127,10 @@ def run (data : Json) : Except String Json := do
       | .ok (next, res) =>
         cache := next
         rows := rows.push ((res.json name trial (some (s.base, original))).setObjVal! "volby" options)
+  if epo then
+    let docs := cache.assessed.zipWith (fun a raw =>
+      Json.mkObj [("vstup", raw), ("epo", a.epo params)]) cache.inputs
+    return Json.mkObj [("varianty", .arr rows), ("doklady", .arr docs)]
   let receipts := assessmentData params cache.assessed.toList
   let .ok (.arr records) := receipts.getObjVal? "varianty" | throw "Chybí doklady osob"
   let docs := records.zipWith (fun recd raw => recd.setObjVal! "vstup" raw) cache.inputs
@@ -135,6 +140,8 @@ def run (data : Json) : Except String Json := do
     ("varianty", .arr rows), ("doklady", .arr docs)] ++ extra)
 
 def command (data : Json) : Except String String := do return (← run data).compress
+
+def formsCommand (data : Json) : Except String String := do return (← run data true).compress
 
 def bundle (data : Json) : Except String String := do
   return (Json.mkObj [("data", ← run data), ("quotes", toJson CzLaw.allQuotes)]).compress

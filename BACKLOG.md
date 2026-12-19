@@ -25,7 +25,6 @@ Zadání navazují na příklady [manželů a společníka](doc/propojene-scenar
 - [Vlastní DPPO fondu a plnění obmyšleným ve stejném roce](backlog/backlog_fond_dppo.md)
 - [Zahraniční holdingy a fondy v plánu českého rezidenta](backlog/backlog_scenare_zahranici.md)
 - [Nezávislé číselné ověření fondu a holdingu](backlog/backlog_scenare_overeni.md)
-- [Přiznání vybrané osoby v EPO](backlog/backlog_scenare_epo.md)
 - [Oddělené evidence DPH jednotlivých plátců](backlog/backlog_scenare_dph.md)
 
 ### Daň z nemovitých věcí

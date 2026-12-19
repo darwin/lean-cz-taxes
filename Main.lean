@@ -102,10 +102,11 @@ def main (args : List String) : IO UInt32 := do
     IO.println (toJson (allRowLabels p2027)).compress
     return 0
   | ["dppo", path] | ["sro", path] | ["dph", path] | ["terminy", path] | ["rozbal", path]
-  | ["propojene", path] | ["--linked-bundle", path] | ["uroky", path] =>
+  | ["propojene", path] | ["--linked-epo", path] | ["--linked-bundle", path] | ["uroky", path] =>
     match (← readJsonFile path) >>= (match args.head? with
       | some "rozbal" => expandNamed
       | some "propojene" => Linked.command
+      | some "--linked-epo" => Linked.formsCommand
       | some "--linked-bundle" => Linked.bundle
       | some "uroky" => Linked.interestCommand
       | some "dppo" => Company.command

@@ -9,6 +9,8 @@ pouzij "spolecne/novakovi.md"
 
 varianta "Klárku uplatňuje Jan"
     jan.zamestnani = 600 000 Kč
+    jan.platbyDane.srazeneZalohy = 59 160 Kč
+    eva.platbyDane.srazeneZalohy = 0 Kč
     eva.zamestnani = 120 000 Kč
     rodina.deti.klara.uplatnuje = "jan"
 

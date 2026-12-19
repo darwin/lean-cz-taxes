@@ -27,7 +27,8 @@ def add_command(commands):
         sub.add_argument("file", type=Path, metavar="SCÉNÁŘ", help="roční scénář v Markdownu nebo JSON")
         if name == "check":
             sub.add_argument("xml", type=Path, metavar="SOUBOR.xml", help="pracovní XML uložené v EPO")
-        sub.add_argument("--varianta", metavar="NÁZEV", help="při více variantách vyberte jednu")
+        sub.add_argument("--subjekt", action="append", metavar="ID", help="jedna osoba v propojeném plánu")
+        sub.add_argument("--varianta", action="append", metavar="NÁZEV", help="při více variantách vyberte jednu")
         sub.add_argument("--root", type=Path, metavar="ADRESÁŘ", help="kořen pro vložené podklady")
         sub.add_argument("--formular", type=str.upper, choices=tuple(epo_xml.ORDER),
                          help="druh přiznání, výchozí podle XML, bez něj DPFDP7")
@@ -105,7 +106,10 @@ def execute(args, term, notify):
     form = base.tag if base is not None else args.formular or epo_xml.FULL
     year = int(base.find("VetaD").get("rok")) if base is not None else None
     notify("Počítám vybranou variantu")
-    plan = from_scenario(args.file, args.root, args.varianta, form, year)
+    if len(args.varianta or []) > 1 or len(args.subjekt or []) > 1:
+        raise ValueError("Pro EPO vyberte právě jednu variantu a nejvýše jednu osobu.")
+    plan = from_scenario(args.file, args.root, (args.varianta or [None])[0], form, year,
+                         (args.subjekt or [None])[0])
     notify("Připravuji řádky přiznání")
     if args.operation == "export":
         xml, data = epo_transfer.export(plan, base, args.fu, args.nace)

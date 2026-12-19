@@ -10,7 +10,7 @@ import sys
 import unittest
 import xml.etree.ElementTree as ET
 
-from epo_fields import FULL, SHORT, project
+from epo_fields import FULL, SHORT, from_scenario, project
 from epo_form import Form
 from epo_transfer import compare, export, guide
 from epo_xml import read
@@ -240,6 +240,33 @@ class EpoTests(TerminalCase):
         for change, message in [({"rok": 2027}, "2025"), ({"korekce": "zadne"}, "formulare")]:
             json_file.write_text(json.dumps({**data, **change}))
             self.assertIn(message, self.cli("epo", "guide", json_file, *KNOWN, error=True))
+
+    def test_linked_selection(self):
+        path = ROOT / "examples/scenare/dite.md"
+        for parent in ("Jan", "Eva"):
+            variant = "Klárku uplatňuje " + parent
+            choice = ("--varianta", variant)
+            for person, salary, advances in [("jan", 600000, 59160), ("eva", 120000, 0)]:
+                claims = person == parent.lower()
+                args = (*choice, "--subjekt", person)
+                ordinary = dict(nazev=person, zamestnani=salary, platbyDane=dict(srazeneZalohy=advances))
+                if claims:
+                    ordinary["osobni"] = dict(deti=[dict(poradi=1)])
+                single = self.root / "single.json"
+                single.write_text(json.dumps(dict(rok=2026, varianty=[ordinary])))
+                plan = from_scenario(path, None, variant, FULL, subject=person)
+                reference = from_scenario(single, None, None, FULL)
+                self.assertEqual(export(plan, None, "1", [])[0], export(reference, None, "1", [])[0])
+                xml = self.root / (person + parent + ".xml")
+                self.cli("epo", "export", path, *args, "--out", xml, "--fu", "1")
+                self.assertEqual(len(read(xml).findall("VetaA")), int(claims))
+                self.assertNotIn(str(720000 - salary), xml.read_bytes().decode("latin-1"))
+                self.assertTrue(json.loads(self.cli("epo", "check", path, xml, *args, "--json"))["ok"])
+                if XSD:
+                    self.validate(plan, xml)
+        for args in [choice, ("--subjekt", "jan"), (*choice, "--subjekt", "klara"),
+                     (*choice, "--subjekt", "rodina"), (*choice, "--subjekt", "jan", "--subjekt", "eva")]:
+            self.assertIn("EPO", self.cli("epo", "guide", path, *args, error=True))
 
     def test_income_sources(self):
         guide = json.loads(self.cli("epo", "guide", ROOT / "examples/scenare/prace.md",

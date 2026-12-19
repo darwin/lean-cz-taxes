@@ -126,6 +126,19 @@ U zjednodušeného přiznání jde o řádky 52 a 55.
   na chybovém výstupu diagnostika `chyby`. S `--out` najdete přehled ve zvoleném souboru.
 - `2` znamená chybné zadání příkazu.
 
+## Jedna osoba z propojeného plánu
+
+U [rodičů](../examples/scenare/dite.md) zadejte u všech tří příkazů právě jednou ID osoby a název varianty.
+
+```sh
+./cz-tax epo guide examples/scenare/dite.md --subjekt jan --varianta "Klárku uplatňuje Eva"
+```
+
+Příkaz vezme řádky z Janova ročního dokladu po rozdělení nároků a spojení zaměstnání. Do nového XML
+se nedostanou příjmy Evy ani její nárok na dítě. U `--base` zkontrolujte, že jde o XML stejné osoby.
+Vyberte poplatníka s úplným dokladem včetně záloh. Předem potvrďte odhady v celé vybrané variantě.
+Domácnost ani osoba pouze v evidenci nemá vlastní přiznání.
+
 ## Co přenášíme
 
 Použijte roční [Markdown](scenare.md) nebo [vstupní JSON](vstup.md) pro jednoho poplatníka, rok

@@ -35,7 +35,7 @@ a vysvětli dopady migrace. Nepřepisuj číslo kvůli průchodu kontrolou.
   Ponech každému subjektu stálé ID. Ověř, koho se otázka týká, a použij `--subjekt ID` a odpovídající `--ucel`.
   Rozliš podíl na kapitálu, podíl na zisku a jednotlivé převody. U [fondu a holdingu](../../doc/fond-a-holding.md)
   výslovně uveď nedoložené podmínky. Filtr ID nechrání soukromí ostatních subjektů v HTML, JSON ani snímku.
-  Propojený plán zatím nepodporuje export EPO, DPH ani řadu let.
+  Pro EPO vyber jediného poplatníka pomocí `--subjekt ID --varianta NÁZEV` a ověř úplnost včetně záloh.
 
 ## Při první i další návštěvě
 

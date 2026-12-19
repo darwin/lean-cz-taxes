@@ -274,7 +274,7 @@ def project(form, year, data, r, sites):
     return plan
 
 
-def from_scenario(path, root, name, form, year=None):
+def from_scenario(path, root, name, form, year=None, subject=None):
     """Vyber jedne osoby a roku. Derivace, opravy i pripadne odhady prenechame modelu."""
     document = None
     if path.suffix.lower() == ".json":
@@ -291,8 +291,11 @@ def from_scenario(path, root, name, form, year=None):
     else:
         document = compile_document(path, root, names=[name] if name is not None else [])
         data = document.data
-    if data.get("druh") == "propojeny":
-        raise ValueError("EPO vyžaduje samostatný roční scénář jedné osoby. Propojený plán nelze exportovat.")
+    linked = data.get("druh") == "propojeny"
+    if linked and (not subject or not name or "pruzkum" in data):
+        raise ValueError("Pro EPO vyberte jedinou osobu a variantu pomocí --subjekt a --varianta.")
+    if not linked and subject:
+        raise ValueError("--subjekt patří jen k propojenému plánu.")
     if "roky" in data:
         raise ValueError("Pro přiznání vyberte samostatný roční scénář.")
     if "odhad" in data or data.get("rok") not in (2025, 2026):
@@ -304,6 +307,21 @@ def from_scenario(path, root, name, form, year=None):
     if not isinstance(data.get("varianty"), list) or len(data["varianty"]) != 1:
         raise ValueError("Zvolte jednu roční variantu pomocí --varianta.")
     try:
+        if linked:
+            result = run_model(dict(data, pruzkumy=[]), "--linked-epo", parse_float=Decimal)
+            person = result["varianty"][0]["osoby"].get(subject)
+            if not person or person["doklad"] is None or person["danPoBonusu"] is None:
+                raise ValueError("EPO vyžaduje ID osoby s úplným ročním výpočtem daně.")
+            record = result["doklady"][person["doklad"]]
+            sites = document.sites(document.sections[0]) if document else {}
+            if any(site.status == "odhad" for site in sites.values()):
+                raise ValueError("Před přenosem do EPO potvrďte odhady ve vybrané variantě.")
+            sites = {k.removeprefix(subject + "."): v for k, v in sites.items() if k.startswith(subject + ".")}
+            personal = dict(record["vstup"], nazev=subject)
+            plan = project(form, data["rok"], personal, record["epo"], sites)
+            if plan.gaps:
+                raise ValueError("Neúplný podklad pro EPO. " + " ".join(plan.gaps))
+            return plan
         output = run_model(data, "--epo", parse_float=Decimal)
     except ValueError as error:
         if document:
