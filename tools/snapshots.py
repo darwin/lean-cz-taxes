@@ -244,7 +244,13 @@ def rows(result):
                     i = row.get("doklad")
                     record = result["doklady"][i] if i is not None else {}
                     values = {k: v for k, v in row.items() if k != "doklad"}
-                    indexed[result["rok"], f"{name} / {group}.{key}"] = dict(record, castky=dict(fields(values)))
+                    if isinstance(values.get("dph"), dict):
+                        vat = vat_rows(values.pop("dph"), "dph.")
+                        record = dict(record, radky={**record.get("radky", {}), **vat["radky"]},
+                                      castky={**dict(fields(values)), **vat["castky"]})
+                    else:
+                        record = dict(record, castky=dict(fields(values)))
+                    indexed[result["rok"], f"{name} / {group}.{key}"] = record
             for t in variant.get("prevody", []):
                 indexed[result["rok"], f"{name} / {t['platce']}.{t['id']}.{t['prijemce']}"] = {"platby": t}
         return indexed

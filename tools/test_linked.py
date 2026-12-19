@@ -668,6 +668,18 @@ class LinkedTests(ScenarioCase):
         self.assertTrue(replay["shodaVysledku"])
         self.assertFalse(replay["prenosy"])
 
+    def test_vat_snapshot_units(self):
+        from snapshots import create, compare, details
+        text = (EXAMPLES / "obchod.md").read_text()
+        reduced = text.replace("21 %", "12 %").replace("12 100 Kč", "11 200 Kč").replace("2 100 Kč", "1 200 Kč")
+        path = self.root / "snizena.md"
+        path.write_text(reduced)
+        change = compare(create(example("obchod"), {}), create(compile_document(path).data, {}))
+        seller = next(v for v in change["vysledky"] if v["nazev"] == "Úhrada v lednu / firmy.atelier")
+        self.assertIn({"pole": "dph.prodeje[0].sazba", "pred": 21, "po": 12}, seller["radky"])
+        self.assertIn({"pole": "dph.penize.fakturace", "pred": 12100, "po": 11200}, seller["castky"])
+        self.assertFalse(any("(-9 Kč)" in line for line in details(change)))
+
     def test_snapshot(self):
         from snapshots import create, compare
         path = self.root / "plan.md"
