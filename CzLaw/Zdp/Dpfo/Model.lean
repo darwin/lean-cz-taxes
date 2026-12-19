@@ -132,6 +132,17 @@ structure PropertyIncome where
 /-- § 10 odst. 4: k vydajum prevysujicim prijem z prodeje nemovitych veci se neprihlizi. -/
 def PropertyIncome.gain (x : PropertyIncome) : Rat := max (x.proceeds - x.cost) 0
 
+/-- § 10 odst. 1 a 4: rocni uhrny zdanitelnych soukromych obchodu jednoho druhu. -/
+-- MODEL: [derivatives.scope] Vstup potvrzuje samostatny druh, rok, posouzeni osvobozeni a vydaje
+-- vztahujici se ke zdanitelnym prijmum. Jednotlive kontrakty, premie ani zamestnanecke opce neposuzujeme.
+structure DerivativeIncome where
+  proceeds : Rat := 0
+  cost : Rat := 0
+  deriving Repr
+
+/-- § 10 odst. 4: ztratu z derivatu nelze odecist od zisku jineho druhu. -/
+def DerivativeIncome.gain (d : DerivativeIncome) : Rat := max (d.proceeds - d.cost) 0
+
 /-- Ostatni prijmy § 10 (vybrane druhy). -/
 structure Other where
   securities : Transfers := {}
@@ -143,6 +154,7 @@ structure Other where
   occasionalCost : Int := 0
   gifts : List ReceivedGift := []
   property : PropertyIncome := {}
+  derivatives : DerivativeIncome := {}
   deriving Repr
 
 /-- Nezdanitelne casti zakladu dane § 15. -/
@@ -328,7 +340,19 @@ osvobozene dobou drzby.
 def partial10 (t : Taxpayer) : Rat :=
   t.other.securities.gain securitiesExemptLimit + t.other.crypto.gain cryptoExemptLimit +
   (exemptUpTo otherIncomeExemptLimit t.other.occasional t.other.occasionalCost + taxableGifts t.other.gifts) +
-  t.other.property.gain + t.other.interests.gain 0
+  t.other.property.gain + t.other.interests.gain 0 + t.other.derivatives.gain
+
+theorem derivative_gain_nonneg (d : DerivativeIncome) : 0 ≤ d.gain := by
+  unfold DerivativeIncome.gain
+  grind
+
+/-- Rozdil v § 10 je stejny pro libovolne portfolio vcetne ztrat z akcii i krypta. -/
+theorem derivative_contribution (t : Taxpayer) (d : DerivativeIncome) :
+    partial10 { t with other.derivatives := d } - partial10 { t with other.derivatives := {} } =
+      d.gain := by
+  have zero : ({} : DerivativeIncome).gain = 0 := by decide +kernel
+  simp only [partial10, zero]
+  grind
 
 /-- § 5 odst. 2 a 3: zaklad dane je soucet dilcich zakladu; ztrata z § 7 a § 9
 snizuje jen uhrn dilcich zakladu § 7 az § 10, nikoli § 6.
@@ -450,7 +474,7 @@ def otherTaxableIncome (t : Taxpayer) : Rat :=
   t.capital.income + t.rent.income + proceeds t.other.securities securitiesExemptLimit +
     proceeds t.other.crypto cryptoExemptLimit +
     ((if t.other.occasional ≤ otherIncomeExemptLimit then 0 else t.other.occasional) + taxableGifts t.other.gifts) +
-    t.other.property.proceeds + proceeds t.other.interests 0
+    t.other.property.proceeds + proceeds t.other.interests 0 + t.other.derivatives.proceeds
 
 /-- § 38b: celkove zdanitelne prijmy pred odectenim vydaju. -/
 def taxableIncome (t : Taxpayer) : Rat := partial6 t + t.selfEmployed.income + otherTaxableIncome t
@@ -562,7 +586,7 @@ def cashAfterPremiums (p : Params) (t : Taxpayer) (flow : CashFlow) (premiums : 
 attribute [law_rule]
   Child Deductions.allocatedInterest Deductions.householdMonths Deductions.interest
   Deductions.retirement
-  Other Other.occasional Personal Personal.children Personal.invalidity Personal.spouseIncome
+  DerivativeIncome DerivativeIncome.gain Other Other.occasional Personal Personal.children Personal.invalidity Personal.spouseIncome
   Rent Rent.expenses Result.annualBonus SelfEmployed SelfEmployed.expenses
   SelfEmployed.flatExpenses SelfEmployed.other Transfers.cost Transfers.excludedProceeds
   Transfers.gain assessedTax bonusIncome childAmount childBenefit compute credits35ba exemptUpTo

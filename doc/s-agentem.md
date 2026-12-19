@@ -50,7 +50,8 @@ Firmám můžete říkat A, B a C. Důležité je, jestli „300 tisíc“ zname
 váš hrubý podíl, nebo částku, kterou firma rozdělí všem. Pokud zatím nemáte podklady k zahraniční investici,
 můžete začít samotnými výplatami z českých firem.
 
-U brokera stačí nejprve uvést, co jste obchodovali. Opce, futures ani CFD model nepočítá.
+U brokera stačí nejprve uvést, co jste obchodovali. Z jednotlivých opcí, futures ani CFD model daň neurčí.
+Lze zadat [posouzené roční příjmy a výdaje](vstup/ostatni.md#deriváty).
 Agent vám pomůže oddělit například dividendy a vysvětlí, co v dílčím výsledku chybí.
 Celý výpis neposílejte.
 

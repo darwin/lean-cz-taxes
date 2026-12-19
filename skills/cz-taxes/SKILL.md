@@ -11,7 +11,8 @@ Uživatel může začít jedinou větou. Zjisti, co chce rozhodnout, za který r
 Pokud už má plán, přečti ho i s podklady. Na známé údaje se znovu neptej. Když lze rovnou počítat, počítej.
 
 - Zmíní-li uživatel obchodování s opcemi, futures, CFD či jinými deriváty, ještě před žádostí o podklady řekni,
-  že jejich zdanění model nepočítá. Nabídni dílčí výpočet podle
+  že lze zahrnout pouze posouzené roční příjmy a výdaje jednoho druhu. Jednotlivé obchody model nezařadí.
+  Ujasni, zda tyto úhrny existují. Nabídni dílčí výpočet podle
   [návodu pro investice](references/rozhovor.md#zaměstnání-domácnost-a-investice).
 - Při nejasném cíli nabídni konkrétní možnosti jeho slovy. V prvním kole polož jen několik krátkých otázek,
   které rozhodnou o dalším postupu. Částky potřebné pro zvolenou možnost si vyžádej společně.

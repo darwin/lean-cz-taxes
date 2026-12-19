@@ -225,7 +225,7 @@ class CatalogTests(unittest.TestCase):
 
     def test_group_fields(self):
         for module, names in [
-                ("Input", "osvc prechod najem kapital osobni ostatni odpocty"),
+                ("Input", "osvc prechod najem kapital osobni ostatni derivaty odpocty"),
                 ("Profile", "pojistne zahajeniOsvc zdravotniZalohy duchodoveZalohy pausalniRezim zaplaceneZalohy obzp"),
                 ("Variants", "priznani samostatnyZaklad platbyDane tok"),
                 ("Employment", "prace vztahy slozky zdravotni doby potvrzeni"),

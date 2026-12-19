@@ -52,6 +52,7 @@ RULES = {
     "dated-crypto": (DPFO, "HoldingGroup.addCrypto cryptoExemptionStart"),
     "cap2025": (DPFO, "cryptoHoldingCap cryptoTaxableShare holdingTransfers HoldingGroup.taxable"),
     "occasional": (DPFO, "Other.occasional exemptUpTo otherIncomeExemptLimit"),
+    "derivatives": (DPFO, "DerivativeIncome DerivativeIncome.gain"),
     "gifts": (DPFO, "taxableGifts occasionalGiftLimit"),
     "gift": (DPFO, "Deductions.gifts giftDeduction Params.giftMaxPct giftMinPct giftMinAmount"),
     "retirement": (DPFO, "Deductions.retirement retirementCap"),

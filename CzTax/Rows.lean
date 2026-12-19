@@ -138,6 +138,12 @@ def transitionLabels : List String := ["uprava zakladu § 23/8"]
 def propertyLabels (count : Nat) : List String :=
   ["nemovitosti: prijem z prodeje", "nemovitosti: osvobozeny prijem", "nemovitosti: zaklad § 10"]
     ++ (List.range count).map (fun i => s!"nemovitost {i + 1}: osvobozeno od")
+def derivativeLabels : List String :=
+  ["derivaty: prijmy", "derivaty: vydaje", "derivaty: neuplatnene vydaje", "derivaty: zaklad § 10"]
+
+def Variant.hasDerivatives (v : Variant) : Bool :=
+  ((v.input.getObjVal? "ostatni").bind (·.getObjVal? "derivaty")).isOk
+
 def transferKinds : List (String × (Other → Transfers) × Int) :=
   [("CP", Other.securities, securitiesExemptLimit), ("krypto", Other.crypto, cryptoExemptLimit),
    ("podily", Other.interests, 0)]
@@ -206,6 +212,7 @@ def tableColumns (p : Params) (vs : List Assessment) (includeZeroAdvances : Bool
   let transfers := transferKinds.filter fun (_, field, _) => vs.any fun a =>
     let s := field a.variant.taxpayer.other
     s.annualTotal.getD s.proceeds > 0 || s.excludedProceeds > 0
+  let showDerivatives := vs.any (·.variant.hasDerivatives)
   let showCredit := vs.any (·.credit.isSome)
   let propertyCount := (vs.map (·.variant.properties.length)).foldl max 0
   let showFlow := vs.any (·.variant.flow.isSome)
@@ -231,7 +238,7 @@ def tableColumns (p : Params) (vs : List Assessment) (includeZeroAdvances : Bool
     ++ shown showSeparate separateLabels
     ++ shown showAdvances advanceLabels ++ shown showTransition transitionLabels
     ++ shown (propertyCount > 0) (propertyLabels propertyCount)
-    ++ transfers.flatMap (transferLabels ·.1) ++ shown showCredit creditLabels
+    ++ transfers.flatMap (transferLabels ·.1) ++ shown showDerivatives derivativeLabels ++ shown showCredit creditLabels
     ++ lossRows ++ wageRows ++ agreementRows ++ shown (!groups.isEmpty) agreementTaxLabels ++ shown showThresholds thresholdLabels ++ shown showPayroll wageTotalLabels
     ++ shown showHealth (healthMonthsLabel :: healthRows.map Prod.fst)
     ++ shown showHealthSchedule (scheduleLabels "zdravotni")
@@ -375,6 +382,9 @@ def tableColumns (p : Params) (vs : List Assessment) (includeZeroAdvances : Bool
           | none => "-"
         else [])
       ++ transfers.flatMap (fun (_, field, limit) => ((field v.taxpayer.other).breakdown limit).map fmtAmount)
+      ++ (if !showDerivatives then [] else if !v.hasDerivatives then List.replicate derivativeLabels.length "-" else
+        let d := v.taxpayer.other.derivatives
+        [d.proceeds, d.cost, max (d.cost - d.proceeds) 0, d.gain].map fmtAmount)
       ++ (if showCredit then match r.credit with
         | some (general, separate, unclaimed) => [fmtAmount general, fmtAmount separate, fmtAmount unclaimed]
         | none => ["-", "-", "-"] else []) ++ lossCells ++ wageCells ++ agreementCells

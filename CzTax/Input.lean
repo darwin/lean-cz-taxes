@@ -341,9 +341,14 @@ def parseTaxpayer (p : Params) (j : InputObj) : Except String Taxpayer := do
   let rj ← j.object "najem" ["prijmy", "vydaje", "skutecneVydaje"]
   let x ← j.object "ostatni" ["cpPrijmy", "cpNaklady", "cpUhrn", "kryptoPrijmy", "kryptoNaklady", "kryptoUhrn",
     "cpBezTestu", "cpNakladyBezTestu", "kryptoBezTestu", "kryptoNakladyBezTestu",
-    "prilezitostne", "prilezitostneNaklady", "prijateDary", "akcie", "podily", "nemovitosti", "cpNakladyCasovyTest", "kryptoCasovyTest", "kryptoPrevody"]
+    "prilezitostne", "prilezitostneNaklady", "prijateDary", "derivaty", "akcie", "podily", "nemovitosti", "cpNakladyCasovyTest", "kryptoCasovyTest", "kryptoPrevody"]
   let d ← j.object "odpocty" ["dary", "uroky", "urokyMesicu", "urokyStare", "urokyStareMesicu",
     "urokyDomacnostMesicu", "urokyPodilPoLimitu", "sporeni"]
+  let derivatives ← if (x.fields.get? "derivaty").isNone then pure ({} : DerivativeIncome) else do
+    let a ← x.object "derivaty" ["prijmy", "vydaje"]
+    for key in ["prijmy", "vydaje"] do
+      unless a.fields.contains key do throw s!"{a.path}.{key} je povinné"
+    pure { proceeds := ← centAmount a "prijmy", cost := ← centAmount a "vydaje" }
   let (securities, crypto, interests) := holdingTransfers p (← parseTransfers p x "cp")
     (← parseTransfers p x "krypto") (← parseInterests p x)
   let interest ← parseInterest d
@@ -368,7 +373,7 @@ def parseTaxpayer (p : Params) (j : InputObj) : Except String Taxpayer := do
       mode, actualExpenses, transition }
     rent := { income := (← num rj "prijmy"), mode := rentMode, actualExpenses := rentExpenses }
     other := {
-      securities, crypto, interests
+      securities, crypto, interests, derivatives
       occasional := (← num x "prilezitostne")
       occasionalCost := (← num x "prilezitostneNaklady"), gifts := ← parseGifts x
       property := propertySales (← parsePropertySales p j) }

@@ -457,6 +457,6 @@ v tabulce 8 uvádí jeden prodej derivátů se ztrátou. Neřeší souběh více
 2. Když investor zaplatí za uzavření vypsané opce až v dalším roce, ve kterém období může výdaj uplatnit?
 3. Při vypořádání akciemi se prémie posoudí samostatně, nebo vstoupí do pořizovací či prodejní ceny akcií?
 
-[Model deriváty nepočítá](hranice-modelu.md#ostatní-příjmy-a-osvobození). Záměna s cennými papíry by mohla
+Model přijímá pouze [posouzené roční úhrny](vstup/ostatni.md#deriváty). Záměna s cennými papíry by mohla
 změnit základ i o celou ztrátu z akcií. K rozhodnutí potřebujeme současné stanovisko nebo případ s popsaným
 kontraktem, daty obou plnění a přiřazením částek k jednotlivým druhům a rokům.

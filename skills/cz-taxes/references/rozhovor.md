@@ -41,10 +41,12 @@ Při přechodu mezi režimy ověř i jednorázové údaje a podmínky, které p�
 
 ## Zaměstnání, domácnost a investice
 
-U obchodovaných opcí, futures a CFD začni vysvětlením, že [deriváty jsou mimo model](../../../doc/hranice-modelu.md#ostatní-příjmy-a-osvobození).
-Nevyžaduj jejich částky ani celý výpis. Zjisti, jestli lze oddělit například dividendy nebo prodeje akcií
-nezávislé na vypořádání opcí. Pokud prémie může ovlivnit cenu akcií, nech dotčený obchod stranou do vyjasnění.
-Výsledek z derivátů nezadávej do `ostatni.cpBezTestu`, mezi náklady cenných papírů ani do jiného náhradního pole.
+U opcí, futures a CFD nejprve vysvětli [rozsah výpočtu](../../../doc/vstup/ostatni.md#deriváty).
+Má uživatel posouzené zdanitelné příjmy a výdaje jednoho druhu za daný rok? Teprve po potvrzení druhu,
+roku, osvobození a souvisejících výdajů použij `ostatni.derivaty.prijmy` a `ostatni.derivaty.vydaje`.
+Čistý výsledek ani výpis nestačí. Nepřiřazuj sám náklady mezi roky ani prémii do ceny akcií.
+Nežádej celý výpis. Výsledek derivátů nikdy nevkládej do `ostatni.cpBezTestu` ani do nákladů cenných papírů.
+Chybí-li posouzení, nabídni oddělitelnou část, například dividendy a obchody nezávislé na vypořádání opce.
 V plánu i odpovědi pojmenuj vynechané obchody. Z dílčího výpočtu nevyvozuj celkovou daň ani doplatek.
 
 U zahraničního zápočtu si nech za stát a základ potvrdit

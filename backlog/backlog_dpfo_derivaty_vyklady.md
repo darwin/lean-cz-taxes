@@ -1,6 +1,6 @@
 # [backlog_dpfo_derivaty_vyklady] Opce a futures ve více druzích a obdobích
 
-[Roční součet](backlog_dpfo_derivaty.md) už předpokládá rozhodnutí o druhu, roce a ceně podkladu.
+[Roční součet](../doc/vstup/ostatni.md#deriváty) už předpokládá rozhodnutí o druhu, roce a ceně podkladu.
 Ze dvou celkových částek nelze tato rozhodnutí zpětně změnit. Před návrhem přepínačů vyřešit
 [otázku 17](../doc/otazky.md#17-deriváty-v--10) pro každý případ samostatně.
 U každého dohledat aktuální oporu pro roky 2025–2027 a číselný příklad s doloženým vypořádáním.
@@ -40,7 +40,7 @@ ve všech třech bodech. Volby proto musí zůstat výslovné a podložené.
   K § 10 odst. 4 pokyn jen opakuje, že druhy odpovídají § 10 odst. 1 a posuzují se samostatně.
 - Do stejného druhu by pak patřila i kryptoaktiva a další jiné věci. Model je dnes vede
   jako samostatný případ bodu 3 ([otázka 5](../doc/otazky.md#5-kryptoaktiva-jako-druh-příjmu-v--10)).
-  Věta „příspěvek derivátů nezávisí na výsledku kryptoaktiv“ z [ročního součtu](backlog_dpfo_derivaty.md)
+  Věta „příspěvek derivátů nezávisí na výsledku kryptoaktiv“ z [ročního součtu](../doc/vstup/ostatni.md#deriváty)
   by při tomto čtení neplatila.
 - Uplynutí vypsané opce, finanční vypořádání futures ani denní vyrovnání marže není převodem věci.
   Pro tato plnění zbývá zbytkové písm. q) v roce 2025 a písm. r) od roku 2026. Jedno portfolio se tak může

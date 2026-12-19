@@ -1808,12 +1808,44 @@ class CommandLineTests(unittest.TestCase):
                 del variant["ostatni"]["nemovitosti"][0]["cena"]
             self.assert_error(self.calculate({"varianty": [variant]}), 1, message)
 
+    def test_derivatives(self):
+        def trades(income, cost, **other):
+            return {"ostatni": dict(other, derivaty={"prijmy": income, "vydaje": cost})}
+        gain = trades(500000, 0, cpPrijmy=200000, cpNaklady=400000)
+        loss = trades(150000, 160000)
+        for year in (2025, 2026, 2027):
+            rows = self.table(gain, loss, trades(100, 100), trades(0.01, 0), trades(0, 0.01),
+                              trades(100000, 300000, kryptoPrijmy=600000, kryptoNaklady=100000), {}, year=year)
+            self.assertEqual(rows["dilci zaklad § 10"], ["500 000", "0", "0", "0,01", "0", "500 000", "0"])
+            self.assertEqual(rows["derivaty: neuplatnene vydaje"], ["0", "10 000", "0", "0", "0,01", "200 000", "-"])
+            self.assertEqual(rows["podat priznani § 38g"][1], "ano (prijmy nad limit)")
+            self.assertEqual(rows["derivaty: zaklad § 10"][5], "0")
+        small = trades(205700, 0)
+        rows = self.table(small, dict(small, vybranoSrazkou=True))
+        self.assertEqual(rows["predepsana dan § 38b"], ["0", "15"])
+        rows = self.table(dict(loss, osvc={"zivnost": 800000}, pausalniRezim={"pasmo": 1}),
+                          dict(gain, najem={"prijmy": 600000}))
+        self.assertEqual(rows["pausalni: duvody § 7a"][0], "uhrn § 8 az 10")
+        self.assertEqual(rows["zalohy § 38a: posledni znama povinnost"][1], "32 160")
+        for bad, message in (({}, "prijmy je povinné"), ({"prijmy": 1}, "vydaje je povinné"),
+                             ({"prijmy": -1, "vydaje": 1}, "musí být nezáporné"),
+                             ({"prijmy": 1, "vydaje": 1.001}, "nejvýše na haléře")):
+            self.assert_error(self.calculate({"varianty": [{"ostatni": {"derivaty": bad}}]}), 1, message)
+        years = self.years_result({"rok": 2025, "varianta": gain}, {"rok": 2026, "zmeny": {}})
+        self.assertNotIn("derivaty", years[1]["vstup"].get("ostatni", {}))
+        self.input.write_text(json.dumps({"varianty": [loss, {}]}), encoding="utf-8")
+        data = json.loads(invoke(DPFO, "--json", self.input).stdout)
+        a, b = data["varianty"]
+        self.assertIn("derivatives.scope", a["vyklady"])
+        self.assertNotIn("derivatives.scope", b["vyklady"])
+        self.assertIn("CzLaw.Zdp.Dpfo.DerivativeIncome.gain", data["pravidla"])
+
     def test_unknown_investment_keys(self):
         result = self.calculate({"varianty": [
-            {"nazev": "A", "ostatni": {"derivaty": 500000, "cpPrijm": 200000}, "kapital": {"fond": 10}},
-            {"zaklad": "A", "ostatni": {"derivaty": None}, "zapocetZahranicniDane": [{"kurz": 25}]},
+            {"nazev": "A", "ostatni": {"futures": 500000, "cpPrijm": 200000}, "kapital": {"fond": 10}},
+            {"zaklad": "A", "ostatni": {"futures": None}, "zapocetZahranicniDane": [{"kurz": 25}]},
         ]})
-        self.assert_error(result, 1, "$.varianty[0].ostatni.derivaty: neznámý klíč")
+        self.assert_error(result, 1, "$.varianty[0].ostatni.futures: neznámý klíč")
         self.assertIn("$.varianty[0].ostatni.cpPrijm: neznámý klíč. Možná jste mysleli `cpPrijmy`.", result.stderr)
         self.assertIn("$.varianty[0].kapital.fond: neznámý klíč", result.stderr)
         self.assertIn("$.varianty[1].zapocetZahranicniDane[0].kurz: neznámý klíč", result.stderr)

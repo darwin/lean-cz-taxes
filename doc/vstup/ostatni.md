@@ -99,6 +99,21 @@ U souhrnného vstupu představuje rozdíl `cpUhrn − cpPrijmy` příjem z dlouh
 výdaje patří do `cpNakladyCasovyTest`. U jednotlivé dlouhodobé akcie lze za rok 2025 zvolit
 `trzniHodnota2024` podle § 10 odst. 9 k 31. prosinci 2024.
 
+### Deriváty
+
+Máte-li posouzené roční úhrny zdanitelných soukromých obchodů jednoho samostatného druhu v § 10,
+uveďte je v Kč na haléře. Například při příjmech 150 000 Kč a výdajích 160 000 Kč zadejte
+`"ostatni":{"derivaty":{"prijmy":150000,"vydaje":160000}}`. Obě částky jsou povinné, i když některá vyšla nula.
+
+Model uvede 10 000 Kč neuplatněných výdajů a k základu přičte nulu. Tato ztráta nesníží zisk z akcií
+ani krypta. Pro povinnost podat přiznání a podmínky paušální daně se počítá příjem před výdaji.
+Při výpočtu záloh na daň se § 10 vynechává. Do dalšího roku se tyto úhrny nedědí.
+
+Zadáním potvrzujete rok, samostatný druh, vyřešené osvobození a výdaje k těmto zdanitelným příjmům.
+Z obchodního výpisu nebo samotného čistého zisku tyto údaje nelze odvodit. Při nejasném zařazení
+opcí a futures, přelomu let či přiřazení prémie k akciím nechte údaje otevřené
+([otázka 17](../otazky.md#17-deriváty-v--10)). Zaměstnanecké opce sem nepatří.
+
 ### Převody bez osvobození
 
 `cpBezTestu`, `kryptoBezTestu` a příslušné `cpNakladyBezTestu`, `kryptoNakladyBezTestu` patří zdanitelným
@@ -108,7 +123,7 @@ tokenu. Token do `kryptoUhrn` nepatří.
 Do `cpBezTestu` a `cpNakladyBezTestu` patří výhradně příjmy a výdaje z převodů cenných papírů.
 Kdybyste do `cpBezTestu` zapsali zisk z futures 500 000 Kč, model by proti němu uplatnil i ztrátu
 200 000 Kč ze zdanitelných prodejů akcií a vykázal základ 300 000 Kč. Takový výsledek je chybný.
-[Deriváty](../hranice-modelu.md#ostatní-příjmy-a-osvobození) ponechte mimo výpočet.
+Posouzené úhrny zadejte zvlášť jako [deriváty](#deriváty).
 
 U obchodního majetku posuďte zařazení do § 7 a zákonné výluky po ukončení činnosti (§ 4 odst. 1 písm. t, u,
 zj a zk). Při souběhu vyplňte roční úhrn podle příslušného písmene. Každý zdanitelný převod zadejte jen

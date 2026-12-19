@@ -34,7 +34,7 @@
     "den": {"json": "integer", "minimum": 1, "maximum": 31, "popis": "Den v příslušném měsíci."}
   },
   "znakProcenta": ["podilNaKapitalu", "podilNaZisku", "podilProcent", "sazba", "sazbaSmlouvy", "spravnaSazba"],
-  "neprenasiSe": ["drivejsiZtraty", "platbyDane", "osvc.prechod", "prace.potvrzeni", "prace.vraceno", "pausalniRezim.zaplaceneZalohy", "pausalniRezim.oznamenePasmo", "pojistne.duchodoveZalohy", "pojistne.zdravotniZalohy"],
+  "neprenasiSe": ["drivejsiZtraty", "platbyDane", "osvc.prechod", "ostatni.derivaty", "prace.potvrzeni", "prace.vraceno", "pausalniRezim.zaplaceneZalohy", "pausalniRezim.oznamenePasmo", "pojistne.duchodoveZalohy", "pojistne.zdravotniZalohy"],
   "csv": {
     "prodeje": {"povinne": ["id"], "sloupce": ["druh", "datum", "vystaveno", "smluvniDen", "rezim", "mimoradnyProdejMajetku", "sazba", "zarazeni", "puvod", "cena", "sDani", "vedlejsi", "sleva"]},
     "nakupy": {"povinne": ["id"], "sloupce": ["datum", "vystaveno", "doruceno", "zaklad", "dan", "sazba", "ucel", "zaplaceno", "majetek", "puvodneCtvrtletne"]},
@@ -265,9 +265,18 @@
         "mesice": {"typ": {"seznam": "mesic"}, "vychozi": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "popis": "Pouze v ročním zadání.", "jedinecne": true}
       }
     },
+    "derivaty": {
+      "zdroj": "CzTax/Input.lean",
+      "pravidlo": "Jeden potvrzený druh zdanitelných soukromých obchodů v § 10 za daný rok po posouzení osvobození. Bez zaměstnaneckých opcí.",
+      "pole": {
+        "prijmy": {"typ": "halere", "povinne": true, "popis": "Roční zdanitelné příjmy před výdaji."},
+        "vydaje": {"typ": "halere", "povinne": true, "popis": "Prokazatelné výdaje k těmto příjmům před omezením ztráty."}
+      }
+    },
     "ostatni": {
       "zdroj": "CzTax/Input.lean",
       "pole": {
+        "derivaty": {"typ": "derivaty", "priVynechani": "Bez derivátů.", "popis": "Posouzené roční úhrny jednoho druhu v § 10. Jednotlivé obchody model nezařazuje."},
         "cpPrijmy": {"typ": "halere", "vychozi": 0},
         "cpNaklady": {"typ": "halere", "vychozi": 0},
         "cpBezTestu": {"typ": "halere", "vychozi": 0, "popis": "Pouze zdanitelné příjmy z převodů cenných papírů bez nároku na hodnotové osvobození. Opce, futures ani jiné deriváty sem nepatří."},

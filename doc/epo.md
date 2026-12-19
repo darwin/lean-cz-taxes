@@ -161,6 +161,8 @@ Při změně verze použijte návod a ověřte čísla řádků.
 přílohy a žádost o přeplatek. Součet spoření rozdělte podle potvrzení na jednotlivé produkty.
 Rozpis § 10, ztrát z předchozích let, zahraničních zápočtů a samostatného základu vyžaduje
 další údaje. V takové situaci návrh přenese známé součty a vypíše, co ještě chybí.
+U [derivátů](vstup/ostatni.md#deriváty) zkontrolujte součet na řádku 40 a v příloze 2 doplňte samostatný
+druh a příslušné výdaje. Kód podle charakteru obchodů určete ručně.
 Při nejednoznačném [zaokrouhlení daru](otazky.md#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2)
 nabídne částky návod, export se zastaví. Kontrola neověřuje povinnost přiznání, osobní údaje,
 obsah příloh ani podmínky nároků. [Hranice modelu](hranice-modelu.md)

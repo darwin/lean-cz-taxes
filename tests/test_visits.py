@@ -278,6 +278,10 @@ class InvestorVisitTests(LinkedVisitCase):
         self.assertEqual(second["zapocetZahranicniDane"], [dict(source, dan=10000)])
 
 
+class AnnualInvestorVisitTests(InvestorVisitTests):
+    root = CASES / "2026-12-19-rocni-derivaty"
+
+
 class OwnerVisitTests(LinkedVisitCase):
     root = CASES / "2026-12-19-spolecnik"
 

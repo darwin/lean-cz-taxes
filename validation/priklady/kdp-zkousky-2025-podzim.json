@@ -5,6 +5,8 @@
     "url": "https://zkousky-archive.kdpcr.cz/cs/sdilej-aktivitu/1490edc-e722-4cdc-8834-44b70a7eb81"
   },
   "radky": {
+    "derivatyPrijmy": {"nazev": "Tabulka č. 8, položka 7 – příjmy z derivátů", "model": "derivaty: prijmy"},
+    "derivatyVydaje": {"nazev": "Tabulka č. 8, položka 7 – výdaje na deriváty", "model": "derivaty: vydaje"},
     "zaklad8": {"nazev": "Dílčí základ daně podle § 8", "model": "dilci zaklad § 8"},
     "zaklad9": {"nazev": "Dílčí základ daně podle § 9", "model": "dilci zaklad § 9"},
     "zaklad": {"nazev": "Celkový základ daně", "model": "zaklad dane § 5"},
@@ -87,6 +89,15 @@
       "hodnoty": {"podilyOsvobozeno": 24000000, "podilyDlouhe": 36000000, "podilyVydajeDlouhe": 27000000, "CPOsvobozeno": 12000000, "CPDlouhe": 18000000, "CPVydajeDlouhe": 15000000, "CPOstatni": 20000000, "CPVydajeOstatni": 23000000, "kryptoOsvobozeno": 4000000, "kryptoDlouhe": 6000000, "kryptoVydajeDlouhe": 3000000}
     },
     {
+      "nazev": "Prodej derivátů s výdaji vyššími než příjem",
+      "popis": "Část třetí, tabulka č. 8, položka 7. Klíč uvádí příjmy a výdaje, samostatný základ tohoto druhu neuvádí.",
+      "obdobi": 2025,
+      "overeno": "2026-12-19",
+      "obdobiModelu": 2025,
+      "varianta": {"ostatni": {"derivaty": {"prijmy": 150000, "vydaje": 160000}}},
+      "hodnoty": {"derivatyPrijmy": 150000, "derivatyVydaje": 160000}
+    },
+    {
       "nazev": "Ethereum ve stejném roce jako Bitcoin",
       "popis": "Tabulka č. 8. Z ostatních převodů ponecháváme Bitcoin pro hodnotový test, druhou krátkodobou kryptoměnu vynecháváme, aby šlo číst výsledek samostatně.",
       "obdobi": 2025,
@@ -121,10 +132,6 @@
     {
       "nazev": "Tabulka č. 9: úroky z úvěrů na bydlení dcery a syna",
       "duvod": "Klíč rozhoduje, který úvěr financuje bytovou potřebu podle § 15 odst. 3. Tuto podmínku model přebírá ze vstupu a uznanou částku 100 000 Kč jen omezuje ročním limitem."
-    },
-    {
-      "nazev": "Tabulka č. 8, deriváty",
-      "duvod": "Deriváty model nepřijímá. Klíč uvádí výdaje převyšující příjem."
     }
   ]
 }

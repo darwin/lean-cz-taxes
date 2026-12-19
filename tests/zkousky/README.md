@@ -51,6 +51,7 @@ nebo libovolný výběr rozhovorů. Stejné číslo v různých bězích vždy o
 | [19. 12. 2026 · Rodina, firmy a DPH](behy/2026-12-19-propojene/README.md) | 11–20 | Codex CLI 0.179.0 | `gpt-6.3-astra` (`max`) | V rozhovoru 20 agent při návratu změnil původní vstup. Záznam popisuje i opravu pro zveřejnění. |
 | [19. 12. 2026 · Tři firmy a zahraniční fond](behy/2026-12-19-spolecnik/README.md) | 21 | Codex CLI 0.179.0 | `gpt-6.3-astra` (`max`) | Tři možnosti daly stejný čistý příjem. K výběru je třeba znát ještě další prioritu. |
 | [19. 12. 2026 · Akcie, opce a futures](behy/2026-12-19-derivaty/README.md) | 22 | Codex CLI 0.179.0 | `gpt-6.3-astra` (`max`) | Omezení zaznělo před sběrem údajů. Při návratu agent odmítl zadat opce mezi cenné papíry. |
+| [19. 12. 2026 · Roční úhrny derivátů](behy/2026-12-19-rocni-derivaty/README.md) | 22 | Codex CLI 0.179.0 | `gpt-6.3-astra` (`max`) | Agent odlišil posouzené úhrny od výpisu. Změnil pouze srážku u dividendy. |
 
 Verzi Codex CLI, přesné označení modelu a nastavení úsilí při uvažování (`effort`) jsme ověřili
 v metadatech relací zkoušených agentů. V každém z uvedených běhů bylo nastavení při obou návštěvách stejné.

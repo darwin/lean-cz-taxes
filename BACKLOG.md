@@ -6,13 +6,12 @@
 
 ### Zahraniční investice a deriváty
 
-Následující čtyři návrhy čekají na schválení. První dva lze řešit nezávisle.
+[Roční úhrny derivátů](doc/vstup/ostatni.md#deriváty) už model přijímá.
 Prodeje akcií navážou na zpracování dividend. [Výklad jednotlivých obchodů](#výklad-opcí-a-futures)
 zůstává k posouzení.
 
 | Pořadí | Zadání | Co půjde ověřit |
 | --- | --- | --- |
-| 1 | [Roční součet zdanitelných obchodů s deriváty](backlog/backlog_dpfo_derivaty.md) | Jak se doložený výsledek projeví v § 10 bez smíchání se ztrátou z akcií? |
 | 2 | [Kdy samostatný základ změní daň z dividendy](backlog/backlog_dpfo_zapocet_vety.md) | Kdy rozdíl sazeb převáží nad nevyužitou slevou nebo změnou zápočtu? |
 | 3 | [Dividendy a srážky z výpisu brokera](backlog/backlog_dpfo_udalosti.md) | Odpovídá součet za každý stát výplatám v Markdownu nebo CSV? |
 | 4 | [Spárované prodeje akcií z výpisu brokera](backlog/backlog_dpfo_udalosti_akcie.md) | Dají tržby a náklady po jednotlivých nákupech stejný výsledek jako roční scénář? |
