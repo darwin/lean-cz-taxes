@@ -90,6 +90,17 @@ def check(result, purpose, keys, notes=None, skipped=()):
                 notices.append(dict(id=code, druh=severity, rok=result["rok"], nazev=variant["nazev"],
                                     index=len(items)-1, pole=f"{key}.{field}", zprava=message))
 
+            if "odhad" in result:
+                estimate = result["odhad"]
+                notice(f"Použita pravidla roku {estimate['pravidlaRoku']}. "
+                       f"Předpoklady v Kč – průměrná mzda {estimate['prumernaMzda']}, "
+                       f"minimální mzda {estimate['minimalniMzda']}, rozhodný příjem dohody "
+                       f"{estimate['rozhodnyPrijemDohody']}.", "pravidla.odhad", "predpoklad")
+            for control in who.get("kontrolyDrzby", []):
+                if control["rezim"] in ("podminene", "poruseniDrzby"):
+                    notice(f"Platba {control['id']} → {control['prijemce']}. " +
+                           control.get("postup", f"Ověřte držbu k {control['overitDne']}."),
+                           "drzba.kontrola", "predpoklad")
             if question == "dan" and amount is not None and who.get("danCelkem") not in (amount, None):
                 notice("Část daně je mimo roční přiznání. Pro celkovou daň použijte --ucel dan-celkem.",
                        "dan.mimo", "predpoklad")
@@ -231,19 +242,31 @@ def derived_sources(row):
 
 def attach_receipts(result, quotes):
     from receipt import model_notes, witnesses, manifest
-    docs = build_receipt({"rok": result["rok"], "varianty": result["doklady"]}, quotes)
+    options = {k: result[k] for k in ("rok", "odhad") if k in result}
+    docs = build_receipt(dict(options, varianty=result["doklady"]), quotes)
     result["doklady"] = docs["varianty"]
     result["pravidla"], result["vyklady"] = docs["pravidla"], docs["vyklady"]
-    rules, notes = set(), set()
+    rules, notes, requested = set(), set(), set()
     for trial in result["varianty"]:
+        if trial.get("hypoteky"):
+            requested.add("CzLaw.Zdp.Dpfo.legacyHousing")
         for firm in chain(trial.get("firmy", {}).values(), trial.get("fondy", {}).values()):
             if firm["dan"] is not None:
                 rules.update(("linkedAssessment", "assess", "corporateRate", "corporateBase", "corporateRounding", "corporateTax"))
+                rules.update(("filing", "knownTax", "installments", "credited"))
+                if firm["evidenceZtrat"]["drivejsi"]:
+                    rules.update(("forward", "continuity", "ownershipLimit", "activityLimit"))
+            if firm.get("mzdoveMesice"):
+                requested.add("CzLaw.SocialniPojistne.Zamestnanec.employerMonth")
+                notes.add("salary.employer")
             if firm.get("osvobozeno"):
                 rules.update(("holdingCosts", "indirectRate", "adjustment"))
         if trial.get("fondy"):
             rules.add("validManagers")
-        for t in trial.get("prevody", []):
+        outstanding = (t for firm in trial.get("firmy", {}).values() for p in firm["platby"]
+                       if not p["zaplaceno"] for t in p["prijemci"])
+        checks = (t for firm in trial.get("firmy", {}).values() for t in firm["kontrolyDrzby"])
+        for t in chain(trial.get("prevody", []), outstanding, checks):
             if "statZdroje" in t:
                 if t["rezim"] == "zahranicniPodil":
                     notes.add("holding.foreign")
@@ -261,15 +284,15 @@ def attach_receipts(result, quotes):
                 notes.add("holding.gross")
             if t["srazka"] is not None and t["rezim"] in ("srazka", "dodatecnaSrazka", "plneniFondu"):
                 rules.update(("dividendWithholding", "dividendRate"))
-    if rules:
-        requested = {"CzLaw.Zdp.Dppo." + rule for rule in rules}
-        for names, cite in witnesses(quotes, manifest(), result["rok"]):
+    requested.update("CzLaw.Zdp.Dppo." + rule for rule in rules)
+    if requested:
+        for names, cite in witnesses(quotes, manifest(), result.get("odhad", {}).get("pravidlaRoku", result["rok"])):
             for name in requested.intersection(names):
                 group = result["pravidla"].setdefault(name, [])
                 if cite not in group:
                     group.append(cite)
         if requested - result["pravidla"].keys():
-            raise ValueError("Chybí časově příslušné citace pro propojené výplaty.")
+            raise ValueError(f"Chybí časově příslušné citace pro {sorted(requested - result['pravidla'].keys())}.")
         result["pravidla"] = dict(sorted(result["pravidla"].items()))
         result["vyklady"].update({key: model_notes()[key] for key in sorted(notes)})
 
@@ -281,6 +304,11 @@ def calculate(data, purpose, subjects, strict, notes=None, skipped=(), *, detail
         attach_receipts(result, bundle["quotes"])
     else:
         result = run_model(data, "propojene", parse_float=Decimal)
+    if "odhad" in result:
+        for variant in result["varianty"]:
+            for group in ("osoby", "firmy", "fondy", "domacnosti"):
+                for record in variant.get(group, {}).values():
+                    record["odhad"] = result["odhad"]
     keys = selected(result, subjects)
     result["vyber"] = keys
     result["kontrola"] = check(result, purpose, keys, notes, skipped)
@@ -338,6 +366,9 @@ def vat_command(data, args):
 
 def execute(args, document, notify):
     from linked_report import render, text
+    if document.series:
+        import linked_years
+        return linked_years.execute(args, document, notify)
     if args.command == "dph":
         return vat_command(document.data, args)
     if args.command == "years":

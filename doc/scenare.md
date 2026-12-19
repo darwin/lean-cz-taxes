@@ -244,7 +244,7 @@ výlučné. Příkaz `diff` porovnává s přímým základem. `--subjekt ID` lz
 i `--strict`. Výběr omezuje přehled a kontrolu úplnosti. Zdrojová data ostatních subjektů zůstávají
 ve výpočtu, JSON, zprávě i snímku. [Jak číst výsledky](vystup.md#výsledky-propojeného-plánu)
 
-Propojený plán pokrývá jediný rok 2025 až 2027, bez `odhad` parametrů, řady let a `prevezmi`.
+Z ročních plánů lze sestavit [propojenou řadu let](#propojená-řada-let), včetně odhadu budoucích parametrů.
 [DPH](dph.md#evidence-v-propojeném-plánu) zadejte u jednotlivých plátců. Spolupráci podle § 13 přiřaďte
 manželům v domácnosti. Odhady vstupů se značkou `~` zůstávají dostupné.
 Pro [EPO](epo.md#jedna-osoba-z-propojeného-plánu) vyberte `--subjekt ID --varianta NÁZEV`.
@@ -309,10 +309,32 @@ rok 2027 z 2026
   Případné parametry `odhad` se přebírají spolu s variantou.
 - Pod `rok RRRR` použijte jedno `prevezmi`. K němu lze doplnit `mesicPrehledu` a `lhutaPriznani`.
   Změny samotného zadání patří do nové varianty v ročním souboru. Příkaz nelze kombinovat
-  s `rok … z …` ve stejném roce. Navazující rok může z převzatých údajů běžně dědit.
+  s `rok … z …` ve stejném roce. U jednoho implicitního poplatníka může navazující rok dědit.
 - [Stejně jako u `pouzij`](#sdílené-podklady-a-odvozené-varianty) platí omezení kořene a relativní
   cesty. `prevezmi` patří do hlavního souboru řady. `show` dohledá jednotlivá přiřazení, u snímku
   odkazuje přímo na soubor snímku. V `show --json` i `years --json` čtěte `roky[].prevzato`.
+
+### Propojená řada let
+
+V [holdingu přes tři roky](../examples/scenare/roky-holdingu.md) se Most přejmenuje. Podle ID `most` poznáme,
+komu patří lednová platba i loňská daň. Změnou ID vznikne nový subjekt, i kdyby se jmenoval stejně.
+Stejné ID nelze později přidělit jinému druhu subjektu.
+
+```sh
+./cz-tax years examples/scenare/roky-holdingu.md --detail
+./cz-tax years examples/scenare/roky-holdingu.md --subjekt dilna --ucel dppo --json
+./cz-tax show examples/scenare/roky-holdingu.md
+```
+
+V každém roce použijte `prevezmi` s názvem jedné varianty propojeného ročního plánu. Kombinovat lze Markdown
+a [roční snímky](podklady.md#snímek-výpočtu). Všechny roky musejí mít označené subjekty. Při výběru
+`--subjekt` se jeho ID musí vyskytovat v každém roce. Pojmenovanou variantu lze převzít i ze souboru
+s průzkumy, snímek spuštěného průzkumu k tomu použít nelze.
+
+Při samostatném spuštění má rok jen své vlastní vstupy. V řadě se k nim přidají
+[přenosy z předchozího roku](vstup/roky.md#přenosy-podle-id). Rozbalený roční vstup po všech přenosech
+najdete v `roky[].vstup`. Použijte ho s `lake exe dpfo propojene SOUBOR.json` pro samostatné přepočítání.
+Při [odhadu](vstup/roky.md#rok-bez-vyhlášených-parametrů) najdete předpokládané parametry i u jednotlivých subjektů.
 
 ## Stačí údaje pro moji otázku?
 

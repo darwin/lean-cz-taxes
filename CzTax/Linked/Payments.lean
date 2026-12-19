@@ -57,9 +57,11 @@ private def parentPayment (a : InputObj) (capital : Option Int) (day : Option Pl
     throw s!"{a.path}.dodatecneSrazeno patří jen k porušení podmínky držby"
   if gross == 0 then return ("bezVyplaty", some 0, [])
   let check := [("overitDne", toJson (start.map fun d => toString (holdingAnniversary d)))]
+  let original := Json.mkObj [("drzbaOd", a.field "drzbaOd" .null), ("rozhodnyDen", toJson (day.map toString)),
+    ("podilNaKapitalu", a.field "podilNaKapitalu" .null), ("hrube", toJson gross)]
   return match status with
     | .exempt => ("osvobozeno", some 0, [])
-    | .conditional => ("podminene", some 0, check)
+    | .conditional => ("podminene", some 0, ("vstupKontroly", original) :: check)
     | .taxable => ("srazka", some (dividendWithholding gross), [])
     | .unknown => ("chybiPodklady", none, [])
     | .breached => if extra == some true then ("dodatecnaSrazka", some (dividendWithholding gross), check)
@@ -67,7 +69,8 @@ private def parentPayment (a : InputObj) (capital : Option Int) (day : Option Pl
         let base := restoredBase gross
         ("danPlatce", some 0, [("zaklad38s", toJson base), ("danPlatce", toJson (dividendWithholding base)),
           ("postup", .str "§ 38s – daň nese plátce, čistá výplata se nemění.")] ++ check)
-      else ("poruseniDrzby", none, ("postup", .str "Ověřte dodatečnou srážku u plátce a postup podle § 38s.") :: check)
+      else ("poruseniDrzby", none, ("vstupKontroly", original.setObjVal! "drzbaSplnena" (.bool false)) ::
+        ("postup", .str "Ověřte dodatečnou srážku u plátce a postup podle § 38s.") :: check)
 
 -- Hledame pouze cykly ucasti. Pracovni pomer ani prohlaseni u zamestnavatele nejsou ucasti.
 private partial def visit (edges : List (String × String)) (trail done : List String) (id : String) :
@@ -168,6 +171,28 @@ private def fraction (a : InputObj) (key : String) : Except String Rat := do
   if value ≤ 0 || value > 1 then throw s!"{a.path}.{key}: očekávám kladný podíl nejvýše 100 %"
   return value
 
+/-- Pozdejsi dolozeni jiz vyplaceneho podilu. Kontrola sama nevytvari druhou platbu. -/
+def holdingChecks (p : Plan) (o : InputObj) (id : String) : Except String Json := do
+  let mut records := #[]
+  for (payment, raw) in ← entries o "kontrolyDrzby" do
+    let path := s!"{o.path}.kontrolyDrzby.{payment}"
+    let byRecipient ← inputObj path raw (((p.list "firma").erase id) ++ p.list "sverenskyFond")
+    for (who, item) in byRecipient.fields.toList do
+      let terms := ["drzbaOd", "rozhodnyDen", "podilNaKapitalu", "hrube"]
+      let base ← inputObj (path ++ "." ++ who) item (terms ++ ["drzbaSplnena", "dodatecneSrazeno"])
+      let day ← requiredDate base "rozhodnyDen"
+      let start ← requiredDate base "drzbaOd"
+      let amount ← requiredAmount base "hrube"
+      let capital := (100 * (← fraction base "podilNaKapitalu")).floor
+      if day.year.toInt ≥ (p.year : Int) || amount == 0 ||
+          parentRelief (some capital) (some start) (some day) (some true) true none != .conditional then
+        throw s!"{base.path}: očekávám dřívější podmíněně osvobozenou platbu"
+      let a := { base with fields := (base.fields.insert "podminkyOsvobozeni" (.bool true)).insert "uplatnitPredem" (.bool true) }
+      let (mode, withheld, info) ← parentPayment a (some capital) (some day) amount
+      records := records.push (Json.mkObj ([("id", toJson payment), ("prijemce", toJson who),
+        ("puvodni", only base terms), ("rezim", toJson mode), ("srazka", toJson withheld)] ++ info))
+  return .arr records
+
 private def splitPayment (p : Plan) (adults : List String) (id : String) (x : Payment) :
     Except String (List Transfer × Int × Int) := do
   let path := s!"{p.data.path}.{id}"
@@ -253,7 +278,10 @@ def performance (year : Nat) (o : InputObj) (incoming : List Transfer) (cost : I
   let included ← optionalFlag o "vynosyZahrnuty"
   let direct ← optionalAmount o "primeNaklady"
   let proven ← optionalAmount o "prokazanaRezie"
-  let detail ← Company.policy (Company.calendarTerm year) (← o.object "dppo" ["polozky", "majetek", "ztraty"])
+  let term := Company.calendarTerm year
+  let options ← o.object "dppo" ["polozky", "majetek", "ztraty", "stanovenaZtrata", "vzdani", "predchoziDan",
+    "podani", "dalsiPodani", "podano", "zalohy", "zapoctenaSrazka"]
+  let detail ← Company.policy term options
   let profit ← if fund then do
       if has o "naklady" || has o "vynosy" || has o "dppo" then
         unless ← requiredFlag o "ceskyFond" do throw s!"{o.path}: ověřte český fond podle § 17"
@@ -276,6 +304,8 @@ def performance (year : Nat) (o : InputObj) (incoming : List Transfer) (cost : I
   return [("vysledek", toJson booked), ("osvobozeno", toJson exempt), ("souvisejici", exactNumber adjustment),
     ("zdanenoSrazkou", toJson (income - exempt - foreignGross)), ("polozky", toJson detail.entries),
     ("upravy", exactNumber (r.adjusted - booked)), ("poUpravach", exactNumber r.adjusted),
+    ("evidenceZtrat", ← Company.lossesJson term options detail.policy r),
+    ("vyuctovani", ← Company.settlement term options r),
     ("odecetZtrat", exactNumber r.deduction), ("ztrata", exactNumber r.loss),
     ("zaklad", exactNumber r.base), ("zaokrouhleno", toJson r.rounded), ("danObecna", toJson r.ordinary),
     ("zahranicniPodily", toJson foreignGross), ("zapocet", exactNumber credit), ("danSamostatna", toJson r.separate),

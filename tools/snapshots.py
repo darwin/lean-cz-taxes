@@ -15,6 +15,7 @@ import years
 
 SCHEMA = "cz-tax.snapshot/1"
 LINKED_SCHEMA = "cz-tax.snapshot/linked/1"
+LINKED_YEARS_SCHEMA = "cz-tax.snapshot/linked-years/1"
 
 
 def canonical(value):
@@ -123,14 +124,17 @@ def create(data, files, purpose="auto", strict=False, notes=None, notify=silent,
     model = version()
     linked = isinstance(data, dict) and data.get("druh") == "propojeny"
     if linked:
-        from linked import calculate as calculate_linked
+        if "roky" in data:
+            from linked_years import calculate as calculate_linked
+        else:
+            from linked import calculate as calculate_linked
         result = calculate_linked(data, purpose, subjects, strict, notes, detailed=True)
     else:
         if subjects or purpose in review.LINKED_PURPOSES:
             raise ValueError("Tento výběr vyžaduje propojený plán.")
         result = calculate(data, purpose, strict, notes, notify)
     notify("Ověřuji otisky")
-    sources = {q["zneni"] for doc in ([result] if linked else result["doklady"])
+    sources = {q["zneni"] for doc in documents(result)
                for quotes in doc["pravidla"].values() for q in quotes}
     laws = {}
     for source in sorted(sources):
@@ -142,7 +146,7 @@ def create(data, files, purpose="auto", strict=False, notes=None, notify=silent,
     payload = {"schema": SCHEMA, "model": model, "podklady": files, "vstup": data,
                "otiskVstupu": digest(data), "predpisy": laws, "vysledek": result}
     if linked:
-        payload.update(schema=LINKED_SCHEMA, subjekty=list(subjects))
+        payload.update(schema=LINKED_YEARS_SCHEMA if "roky" in data else LINKED_SCHEMA, subjekty=list(subjects))
     if notes and any(notes):
         payload["udaje"] = notes
     return dict(payload, otisk=digest(payload))
@@ -158,7 +162,7 @@ def load(path):
 
 def load_bytes(raw):
     data = parse(raw)
-    if not isinstance(data, dict) or data.get("schema") not in (SCHEMA, LINKED_SCHEMA):
+    if not isinstance(data, dict) or data.get("schema") not in (SCHEMA, LINKED_SCHEMA, LINKED_YEARS_SCHEMA):
         raise ValueError("Nepodporovaný formát snímku.")
     checksum = data.pop("otisk", None)
     if checksum != digest(data) or digest(data.get("vstup")) != data.get("otiskVstupu"):
@@ -193,8 +197,18 @@ def fields(obj, prefix=""):
         yield prefix, obj
 
 
+def documents(result):
+    if result.get("druh") == "propojeneRoky":
+        return [r["vysledek"] for r in result["roky"]]
+    return [result] if result.get("druh") == "propojeny" else result["doklady"]
+
+
 def rows(result):
     indexed = {}
+    if result.get("druh") == "propojeneRoky":
+        for doc in documents(result):
+            indexed.update(rows(doc))
+        return indexed
     if result.get("druh") == "propojeny":
         from linked import GROUPS
         for variant in result["varianty"]:
@@ -247,7 +261,7 @@ def amendments(a, b):
 
 def references(result, section):
     return {f"{doc['rok']} / {name}": detail if section == "pravidla" else detail["text"]
-            for doc in ([result] if result.get("druh") == "propojeny" else result["doklady"])
+            for doc in documents(result)
             for name, detail in doc[section].items()}
 
 
@@ -290,9 +304,11 @@ def compare(old, new=None, notify=silent):
             "prenosy": changes({str(y["rok"]): y["prenosy"] for y in a.get("roky", [])},
                                {str(y["rok"]): y["prenosy"] for y in b.get("roky", [])}),
             "kontrola": changes(a["kontrola"], b["kontrola"])}
-    if old["schema"] == LINKED_SCHEMA:
-        diff["popisky"] = changes({k: v["nazev"] for k, v in a["subjekty"].items()},
-                                  {k: v["nazev"] for k, v in b["subjekty"].items()})
+    if old["schema"] in (LINKED_SCHEMA, LINKED_YEARS_SCHEMA):
+        def labels(result):
+            return {(str(doc["rok"]) + "." if "roky" in result else "") + k: v["nazev"]
+                    for doc in documents(result) for k, v in doc["subjekty"].items()}
+        diff["popisky"] = changes(labels(a), labels(b))
         diff["vazby"] = [c for c in diff["vstupy"] if any(key in c["pole"].split(".") for key in
                          ("ucast", "mzda", "clenove", "rodice", "obmysleni", "uplatnuje", "prijemce", "prohlaseniU"))]
     # I nova pole nebo pouhy posun radku vykladu musi jit ve vysledku najit.

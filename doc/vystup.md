@@ -192,6 +192,11 @@ Tam najdete roční `vstup` včetně měsíčních vztahů, `castky`, `platby`, 
 Opakovaný vstup téže osoby sdílí jeden doklad. `platci` překládá ID zaměstnavatelů na čísla v rozpisu mezd.
 Bez podkladů k roční DPFO je doklad `null`. Evidence dítěte sama nevytváří přiznání.
 
+`mzdoveMesice` rozepíše měsíční náklady firmy a mzdy podle ID. `platby` zahrnují i plánované výplaty,
+v `prevody` najdete jen uskutečněné. `kontrolyDrzby` se vztahují k již vyplaceným podílům.
+U vlastní DPPO čtěte `evidenceZtrat` a `vyuctovani`. U fondu ukazuje `zustatky` zbývající část každého
+vkladu. [Při přenosu do dalšího roku](vstup/roky.md#přenosy-podle-id) ověřte stavy označené `kPotvrzeni`.
+
 V `show --json` a `run --json` ukazuje `odvozeno` každé varianty, ze kterých polí vznikl například
 osobní odpočet úroků. U cest `dum.uroky` a `dum.uplatnuje` v [plánu manželů](../examples/scenare/uroky.md)
 hledejte v `puvod` potvrzení banky a volbu rozdělení. U polí přepsaných průzkumem platí `puvodVoleb`.

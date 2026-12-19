@@ -25,7 +25,11 @@ YEARLY = (("drivejsiZtraty",), ("platbyDane",), ("osvc", "prechod"),
 
 def amount(cell):
     """Castka z radku tabulky. Pomlcka znamena, ze radek pro variantu neplati."""
-    return None if cell in (None, "-") else Fraction(cell.replace(" ", "").replace(",", "."))
+    if cell in (None, "-"):
+        return None
+    if isinstance(cell, dict):
+        return Fraction(cell["citatel"], cell["jmenovatel"])
+    return Fraction(cell.replace(" ", "").replace(",", ".") if isinstance(cell, str) else cell)
 
 
 def merge(base, patch):
@@ -110,7 +114,7 @@ def losses(rows):
             for year, _, remaining, used in prior_losses(rows)]
 
 
-def carry(previous, variant, year, month, pending, term):
+def carry(previous, variant, year, month, pending, term, *, employer=False):
     """Doplni do varianty hodnoty z predchoziho roku. Vraci seznam prenosu a poznamky, co prenest neslo."""
     carried, notes = [], []
     source, rows, payments = previous["rok"], previous["vysledek"]["radky"], previous["vysledek"]["platby"]
@@ -152,7 +156,7 @@ def carry(previous, variant, year, month, pending, term):
                 target = advances if int(due["den"][:4]) == year else later
                 target.append((source, amounts[m], m))
     if advances:
-        employed = any(key in variant for key in EMPLOYMENT_INPUTS)
+        employed = employer or any(key in variant for key in EMPLOYMENT_INPUTS)
         paid = group(variant, "platbyDane") if "platbyDane" in variant else None
         if "pausalniRezim" in variant:
             notes.append(f"Zálohy podle § 38a za {year} se do paušálního režimu nepřenášejí. "

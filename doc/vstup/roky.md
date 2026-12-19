@@ -66,6 +66,31 @@ Volba `--presun osvc.zivnost 100000 --z-roku 2025` přesune částku pole z uved
 vypíše změnu odvodů v obou letech i celkem. Bez `--z-roku` přesouvá z prvního roku.
 [Předpoklady](../hranice-modelu.md#roční-daň-a-peněžní-tok)
 
+## Přenosy podle ID
+
+Pro [propojenou řadu](../scenare.md#propojená-řada-let) použijte `./cz-tax years`. V překladu má řada
+`druh = "propojeny"` a každá položka `roky` nese `varianta` s poli `nazev`, `subjekty` a `udaje`.
+[Přenosy](../../tools/linked_years.py) se týkají sousedních roků. Pokud subjekt v jednom roce chybí,
+návaznost skončí a v `poznamky` najdete upozornění. Při jeho návratu zadejte počáteční stav znovu.
+
+- **Osoba** přebírá ztráty, předpokládané zálohy na daň a podklady pro přehledy jako u jednoho
+  poplatníka. Měsíc přehledu a lhůta platí pro osobní výpočty daného roku. Skutečné zálohy mají přednost.
+- **Firma nebo český fond** s vlastním výpočtem DPPO může zadat `dppo.stanovenaZtrata`.
+  Přenáší se použitelný zůstatek po uplatnění a poslední známá daň pro výpočet záloh.
+  Při změně podmínek uplatnění zadejte vlastní `dppo.ztraty`. Předpis splátky sám úhradu nedokládá.
+  Skutečné úhrady patří do `dppo.zalohy` podle [vypořádání DPPO](../dppo.md).
+- **Starší zisk firmy** vychází z `nerozdeleno` po rozhodnutí, **zisk fondu** ze `zbyvaZisk`.
+  Nový roční výsledek se automaticky nepřičítá. Ostatní majetek fondu pokračuje po zdrojích
+  `majetek.<id>.zustatek`. Chybí-li známý konečný stav, doložte novou počáteční hodnotu.
+- **Rozhodnutí o rozdělení** si do výplaty zachová příjemce i částky. Při vlastním zápisu stejného
+  rozhodnutí musí zbývající platby souhlasit. Už vyplacený podíl může mít
+  [otevřenou kontrolu držby](../fond-a-holding.md#kontrola-v-dalším-roce).
+
+U každého `prenosy[]` se uvádí subjekt, cesta k poli, hodnota, důvod a rok původu.
+`automaticky` označuje výpočet, `zadano` vlastní vstup a `kPotvrzeni` stav k ověření.
+Stav potvrzený v účetnictví označte u částky datem `potvrzeno RRRR-MM-DD`. Ve výstupu pak uvidíte
+`potvrzeno` a můžete porovnat `predchozi` stav s novou hodnotou. Za správnost podkladů odpovídá uživatel.
+
 ## Rok bez vyhlášených parametrů
 
 Rok, pro který ještě nevyšlo nařízení vlády o průměrné mzdě ani sdělení o minimální mzdě, spočítá roční

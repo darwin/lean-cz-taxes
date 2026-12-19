@@ -36,6 +36,8 @@ a vysvětli dopady migrace. Nepřepisuj číslo kvůli průchodu kontrolou.
   Rozliš podíl na kapitálu, podíl na zisku a jednotlivé převody. U [fondu a holdingu](../../doc/fond-a-holding.md)
   výslovně uveď nedoložené podmínky. Filtr ID nechrání soukromí ostatních subjektů v HTML, JSON ani snímku.
   DPH ověř přes `./cz-tax dph CESTA.md --subjekt ID`. Zjisti, co je už ve výsledku či v příjmech živnosti.
+  U [propojené řady](../../doc/scenare.md#propojená-řada-let) vyber pro každý rok variantu přes `prevezmi`.
+  Spusť `./cz-tax years CESTA.md --subjekt ID --json`. Ověř `prenosy`, účetní stavy a otevřené kontroly držby.
   Pro EPO vyber jediného poplatníka pomocí `--subjekt ID --varianta NÁZEV` a ověř úplnost včetně záloh.
 
 ## Při první i další návštěvě

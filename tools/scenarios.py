@@ -73,6 +73,7 @@ class Section:
     options: Fields = field(default_factory=Fields)
     sources: dict = field(default_factory=dict)
     imported: dict = field(default_factory=dict)
+    subjects: dict = field(default_factory=dict)
 
 
 @dataclass
@@ -244,9 +245,15 @@ def frozen_variant(raw, site, name):
     try:
         snapshot = load_bytes(raw)
         result = snapshot["vysledek"]
-        if "roky" in result or snapshot["vstup"].get("druh") == "propojeny":
+        if "roky" in result:
             raise ValueError("Převzít lze pouze roční snímek.")
-        data = result["vstup"]
+        if snapshot["vstup"].get("druh") == "propojeny":
+            data = snapshot["vstup"]
+            if data.get("pruzkum"):
+                raise ValueError("Převzít lze pojmenovanou variantu ročního plánu bez průzkumu.")
+            data = dict(data, varianty=run_model({"varianty": data["varianty"]}, "rozbal", parse_float=Decimal))
+        else:
+            data = result["vstup"]
         if type(data.get("rok")) is not int:
             raise ValueError("Chybí rok převzatého snímku.")
         matches = [(i, v) for i, v in enumerate(data["varianty"]) if v.get("nazev") == name]
@@ -280,8 +287,6 @@ def take_year(section, site, match, root, fingerprints, corrections, version):
         # Otazniky vsech prevzatych roku hlasime spolecne az po sestaveni rady.
         doc = compile_document(path, root, fingerprints, names=[name], pending=True, imported_from=(version, site))
         data = doc.data
-        if doc.linked:
-            raise site.error("Propojený plán nelze převzít do řady let.")
         variant, = data["varianty"]
         sources = doc.sites(doc.sections[0])
     if data["rok"] != int(section.name):
@@ -290,10 +295,13 @@ def take_year(section, site, match, root, fingerprints, corrections, version):
         raise site.error(f"Soubor {relative} a řada let mají různé nastavení korekcí.")
     if data.get("korekce") == "?":
         raise ScenarioError(sources["korekce"].issue("Doplňte volbu korekcí v ročním scénáři.", "korekce", "chybi"))
-    if "spoluprace" in variant:
+    if data.get("druh") == "propojeny":
+        section.subjects = data["subjekty"]
+        variant = variant["udaje"]
+    elif "spoluprace" in variant:
         raise site.error("V řadě let lze převzít jen jednu osobu bez spolupráce.")
     for key, value in leaves(variant):
-        if key != "nazev":
+        if key and (key != "nazev" or section.subjects):
             section.inputs.put(key, value, sources.get(key, fallback))
     if "odhad" in data:
         for key, value in leaves(data["odhad"], "odhad"):
@@ -449,13 +457,21 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
     if not document.sections:
         raise start.error("Chybí rok." if series else 'Chybí varianta "Název".')
     data.update(document.options.as_object())
+    if series and any(part.subjects for part in document.sections):
+        for part in document.sections:
+            if not part.subjects:
+                raise part.site.error("V propojené řadě převezměte pro každý rok variantu se subjekty přes prevezmi.")
+        data["druh"] = "propojeny"
     for part in document.sections:
         inherited = by_name[part.base].sources if part.base else {}
         if series:
             inherited = {key: site for key, site in inherited.items()
                          if not any(within(key, ".".join(p)) for p in YEARLY)}
             payload = "zmeny" if part.base else "varianta"
-            data["roky"].append({"rok": int(part.name), **part.options.as_object(), payload: part.inputs.as_object()})
+            values = part.inputs.as_object()
+            if part.subjects:
+                values = dict(subjekty=part.subjects, nazev=part.imported["varianta"], udaje=values)
+            data["roky"].append({"rok": int(part.name), **part.options.as_object(), payload: values})
         else:
             reference = {"zaklad": part.base} if part.base else {}
             values = part.inputs.as_object()

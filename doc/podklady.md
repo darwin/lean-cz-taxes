@@ -158,6 +158,8 @@ uchovávejte dál samostatně. Snímek neobsahuje binárku starého modelu.
 Pro [propojený plán](scenare.md#propojený-plán) se použije `cz-tax.snapshot/linked/1`.
 Zachová i vazby mezi ID, výběr subjektů, případný průzkum a převody. I při výběru jediného člověka
 jsou ve snímku také podklady ostatních. Příkaz `compare` umí výpočet zopakovat bez původních souborů.
+[Propojená řada let](scenare.md#propojená-řada-let) má vlastní schéma `cz-tax.snapshot/linked-years/1`.
+Zahrnuje vybraná roční zadání, přenosy i doklady. Při přepočtu nepotřebujete ani vložené snímky.
 
 V `model` najdete revizi Gitu a příznak změn sledovaných zdrojů (bez Gitu `null`), verzi Leanu,
 samostatné otisky SHA-256 sestaveného `dpfo`, zdrojů a manifestu. V `predpisy` jsou otisky přiložených

@@ -25,7 +25,9 @@ Z [plánu v Markdownu](scenare.md#propojený-plán) vytvoříte JSON i přímo p
 Kořen vyžaduje `druh` s hodnotou `"propojeny"`, `rok`, slovník `subjekty` a neprázdný seznam `varianty`.
 Každý subjekt má jedinečné ID jako klíč, hodnotou je objekt `druh` a `nazev`. Každá varianta má `nazev`,
 volitelný `zaklad` a `udaje` podle ID. Změny se slučují jako u [běžných variant](#varianta-ze-základu).
-Volba `korekce` platí pro celý plán.
+Volba `korekce` platí pro celý plán. Volitelný `odhad` používá stejné
+[parametry](vstup/roky.md#rok-bez-vyhlášených-parametrů) jako u jednoho poplatníka.
+V [řadě let](vstup/roky.md#přenosy-podle-id) má každý rok vlastní seznam subjektů.
 
 ```json
 {

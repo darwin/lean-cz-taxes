@@ -67,6 +67,7 @@ def evaluate (p : Plan) (params : Params) (forms : Bool) (cache : Cache) :
           ("srazka", toJson ((list.mapM Transfer.withheld).map List.sum))])
     let row := Json.mkObj (details ++ months ++ ledgerFields books firm.id ++ cash incoming ++ [("dopadEvidence", toJson impact), ("naklad", toJson cost),
       ("vyplaceno", toJson (firm.amount + extra)), ("nerozdeleno", toJson (firm.retained - extra)),
+      ("kontrolyDrzby", ← holdingChecks p o firm.id),
       ("ostatnimHrube", toJson firm.others), ("platby", toJson firm.schedule), ("prijemci", Json.mkObj recipients)])
     companies := (firm.id, row) :: companies
   let mortgages := homes.flatMap (·.mortgages)
@@ -100,7 +101,7 @@ private def evaluateInput (params : Params) (forms : Bool) (registry : Registry)
   evaluate ⟨registry, obj, params.year⟩ params forms cache
 
 def run (data : Json) (epo : Bool := false) : Except String Json := do
-  let root ← inputObj "$" data ["druh", "rok", "korekce", "subjekty", "varianty", "pruzkumy", "pruzkum"]
+  let root ← inputObj "$" data ["druh", "rok", "odhad", "korekce", "subjekty", "varianty", "pruzkumy", "pruzkum"]
   unless root.field "druh" .null == .str "propojeny" do throw "$.druh: očekávám propojeny"
   let _ ← requiredAmount root "rok"
   let (params, forms) ← annualParams root
@@ -158,7 +159,7 @@ def run (data : Json) (epo : Bool := false) : Except String Json := do
   return Json.mkObj ([("druh", .str "propojeny"), ("rok", toJson params.year),
     ("korekce", toJson (if forms then "formulare" else "zadne")), ("subjekty", root.field "subjekty" .null),
     ("pruzkumy", root.field "pruzkumy" (.arr #[])), ("pruzkum", root.field "pruzkum" .null),
-    ("varianty", .arr rows), ("doklady", .arr docs)] ++ extra)
+    ("varianty", .arr rows), ("doklady", .arr docs)] ++ (estimateJson params).toList.map (("odhad", ·)) ++ extra)
 
 def command (data : Json) : Except String String := do return (← run data).compress
 

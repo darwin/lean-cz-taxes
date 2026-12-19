@@ -12,13 +12,6 @@ ukazují, co lze porovnat. Zbývající části dvou zadání jsou níže mezi d
 Tato zadání už mají popsaný rozsah. Před další etapou [vyhodnotíme přínos a náklady](doc/rozvoj.md#jak-vybrat-další-rozšíření)
 a vybrané úkoly přesuneme do oddílu [Připraveno](#připraveno).
 
-### Propojené scénáře v Markdownu
-
-Další práce vychází z [omezení ročních plánů](doc/hranice-modelu.md#propojené-roční-plány).
-Zadání navazují na příklady [manželů a společníka](doc/propojene-scenare.md) a [fondu a holdingu](doc/fond-a-holding.md).
-
-- [Propojené scénáře ve více letech](backlog/backlog_scenare_roky.md)
-
 ### Daň z nemovitých věcí
 
 Jako první zvážíme běžný byt, dům nebo pozemek s doloženými místními koeficienty.

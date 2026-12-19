@@ -18,10 +18,16 @@ spočítáme každé osobní zadání se všemi zaměstnavateli. Z téhož výsl
 Každý převod má jediný rozpis pro oba konce. Domácnost sčítá osobní výsledky započtených členů.
 Výběr firem ukáže vnitřní platby zvlášť. Průzkum používá stejný postup jako výslovná varianta.
 
+V [řadě let](../doc/scenare.md#propojená-řada-let) vybereme pro každý rok celou pojmenovanou variantu.
+Na [roční výpočty](0010-2026-12-11-rada-let.md) navážeme stav jen přes shodná ID. Dřívější rozhodnutí
+si ponechá tehdejší příjemce a podíly. Otevřenou kontrolu držby vedeme odděleně od uskutečněné platby.
+
 ## Zamítnuté alternativy
 
 - **Kopie společníka v každé firmě.** Sloučení podle jména by mohlo spojit dva lidi nebo dvakrát
   uplatnit osobní slevu. Přejmenování by měnilo identitu.
+- **Dědění celé sítě mezi roky.** Zopakovala by se už uskutečněná rozhodnutí a nové podíly by mohly
+  změnit příjemce prosincového rozhodnutí. Účetní stav navíc vyžaduje samostatné potvrzení.
 - **Samostatný jazyk domácnosti a firmy.** Při změně mzdy v rodinné firmě by bylo nutné přenášet
   údaje mezi dvěma dokumenty a hlídat jejich shodu.
 

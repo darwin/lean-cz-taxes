@@ -222,6 +222,8 @@ Ověří i to, že u vybraného roku nezůstanou otazníky a odhady z jiné vari
 [18 rozdělení mezi rodiče](propojene-scenare.md#co-změní-společná-hypotéka)
 s výpočty nástroje pro domácnost. U [společníka](spolecnik.md) kontrolují všech 288 kombinací,
 včetně výsledků před sjednocením obou cest. K výpočtu stačí 32 různých osobních zadání.
+[Tři roky holdingu](../examples/scenare/roky-holdingu.md) ověřují jednotlivé roky, přenosy ztrát,
+jediné inkaso podílu, změnu jména i ID a přepočet snímku po odstranění podkladů.
 Jde o kontroly shody modelu při různém zadání. Vnější příklady jsou vedeny samostatně.
 
 Na stejném stroji trval jeden běh `python3 -B tools/owner.py examples/spolecnik.json` před sjednocením

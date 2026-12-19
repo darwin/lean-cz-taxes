@@ -76,7 +76,8 @@ Dokumenty a výstupy se skutečnými údaji ukládejte **mimo tento veřejný re
 V [plánu manželů](doc/propojene-scenare.md#kdo-uplatní-klárku) zjistíte, komu se vyplatí uplatnit dítě.
 [Společník ve dvou firmách](doc/propojene-scenare.md#ze-které-firmy-vyplatit-zisk) porovná mzdy
 a podíly na zisku. U [fondu a holdingu](doc/fond-a-holding.md) sledujte, kdy peníze dostane člověk.
-Všechny tyto příklady můžete měnit přímo v Markdownu.
+[Tři roky holdingu](examples/scenare/roky-holdingu.md) ukazují, co se stane, když o výplatě rozhodnete
+v prosinci a peníze odejdou v lednu. Všechny tyto příklady můžete měnit přímo v Markdownu.
 
 ### Ze scénáře do EPO a zpět
 

@@ -272,6 +272,18 @@ U tuzemské srážky zkontrolujte `srazkaDne` a `odvodDo` podle
 `dodatecneSrazeno` pravda, nepravda nebo chybět. Při nepravdě u už vyplacených 300 000 Kč vychází
 `zaklad38s` 352 941 Kč a `danPlatce` 52 941 Kč. Chybějící potvrzení nechá postup otevřený.
 
+### Kontrola v dalším roce
+
+V [tříleté ukázce](../examples/scenare/roky-holdingu.md) vznikne v prosinci 2025 závazek 500 000 Kč.
+Most zaúčtuje svůj podíl 400 000 Kč už v prosinci. V lednu 2026 přijme těchto 400 000 Kč
+a Hana dostane 85 000 Kč po srážce. Ve [třetím roce](../examples/scenare/holding/2027.md) Dílna
+doloží splnění podmínky. Další příjem Mostu tím nevznikne.
+
+`kontrolyDrzby.<platba>.<prijemce>` nese původní `rozhodnyDen`, `drzbaOd`, `podilNaKapitalu` a `hrube`.
+Pro jednoduchou výplatu použijte ID `podil` s rokem, například `podil2026`. Řada doplní původní hodnoty
+z otevřené kontroly a ověří jejich shodu. Pro samostatný rok je vypište všechny. Výsledek se řídí
+`drzbaSplnena` a při porušení také `dodatecneSrazeno`. Bez odpovědi kontrola zůstane otevřená.
+
 ## Zahraniční převody
 
 V [ukázce tří zemí](../examples/scenare/zahranici.md) má `zahranicniSubjekt` povinnou `rezidence`, `forma`

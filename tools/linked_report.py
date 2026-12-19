@@ -49,7 +49,7 @@ def origins(result, row):
         yield target + "  ←  " + ", ".join(paths)
 
 
-def transfers(row):
+def transfers(row, detail=False):
     for t in row["prevody"]:
         path = f"{t['platce']} → {t['prijemce']} · {t['id']}"
         if "den" in t:
@@ -58,6 +58,10 @@ def transfers(row):
                 f"srážka {money(t['srazka'])}, čistého {money(t['ciste'])}")
         if "statZdroje" in t:
             line += f" · zdroj {t['statZdroje']} · {t['mena']} kurzem {t['kurz']}"
+        if t.get("vyplacenoDne"):
+            line += " · výplata " + t["vyplacenoDne"]
+        if t.get("zauctovanoDne"):
+            line += " · zaúčtováno " + t["zauctovanoDne"]
         if t.get("overitDne"):
             line += " · kontrola držby " + t["overitDne"]
         if t.get("srazkaDne"):
@@ -67,6 +71,30 @@ def transfers(row):
         if t.get("kPosouzeni"):
             line += " · vyžaduje doložení"
         yield line
+        for source, part in t.get("rozpis", {}).items():
+            yield (f"{t['platce']} · {t['id']} · ze zdroje {source} {money(part['castka'])} · "
+                   f"zůstatek {money(part['zustatek'])}")
+    for key, firm in row["firmy"].items():
+        for p in firm["platby"]:
+            if not p["zaplaceno"]:
+                due = row["udaje"][key]["rozhodnuti"][p["rozhodnuti"]]["platby"][p["id"]]["den"]
+                yield f"{key} · {p['id']} · čeká na výplatu {due} · {money(p['castka'])}"
+            if p["zbytek"]:
+                yield f"{key} · {p['id']} · zbytek po zaokrouhlení {money(p['zbytek'])}"
+        for c in firm["kontrolyDrzby"]:
+            line = f"{key} → {c['prijemce']} · kontrola {c['id']} · {MODE[c['rezim']]}"
+            if c["srazka"]:
+                line += " · srážka " + money(c["srazka"])
+            if "danPlatce" in c:
+                line += " · daň plátce " + money(c["danPlatce"])
+            yield line
+        if detail and firm["mzdoveMesice"]:
+            yield (f"{key} · mzdy včetně odvodů {money(firm['naklad'])} · "
+                   f"již zaúčtováno {money(firm['zauctovaneMzdy'])} · změna {money(firm['zmenaNakladu'])}")
+            for m in firm["mzdoveMesice"]:
+                staff = ", ".join(f"{who} {money(amount)}" for who, amount in m["mzdy"].items())
+                yield (f"{key} · {m['mesic']}. měsíc · {staff} · sociální firmy {money(m['socialniFirmy'])} · "
+                       f"zdravotní firmy {money(m['zdravotniFirmy'])} · náklad {money(m['naklad'])}")
     for key, info in {**row["osoby"], **row["firmy"]}.items():
         if info.get("dph") is not None:
             state = "již zahrnuto" if info["dphZahrnuto"] else "přeneseno do výpočtu"
@@ -76,7 +104,7 @@ def transfers(row):
         yield f"{key} · po limitu {money(info['poLimitu'])} · {shares} · neuplatněno {money(info['neuplatneno'])}"
     for who, info in row["osoby"].items():
         for k, i in info.get("platci", {}).items():
-            yield f"{who} · plátce {i} = {k} · roční náklad {money(row['firmy'][k]['naklad'])}"
+            yield f"{who} · plátce {i} = {k}"
     if group := row.get("skupinaFirem"):
         yield (f"Skupina firem · vnitřní převody hrubého {money(group['vnitrniHrube'])} · "
                f"zvenčí čistého {money(group['prijatoCiste'])} · ven čistého {money(group['vyplacenoCiste'])} · "
@@ -154,7 +182,7 @@ def text(result, command, detail=False):
                     delta = "  Δ " + money(diff[k], True) if k in diff else ""
                     lines.append(f"    {LABEL[k]}  {money(value)}{delta}")
             if command in ("show", "report") or detail or "skupinaFirem" in row:
-                lines.extend("  " + line for line in transfers(row))
+                lines.extend("  " + line for line in transfers(row, detail or command == "report"))
     if command == "check":
         lines.append("V pořádku." if result["kontrola"]["srovnatelne"] else "Omezené srovnání.")
     for warning in result["kontrola"]["upozorneni"]:
@@ -187,7 +215,7 @@ def render(result, html):
         if "chyba" in row:
             item["error"] = row["chyba"]
             continue
-        item["lines"] = list(transfers(row))
+        item["lines"] = list(transfers(row, detail=not result["pruzkum"]))
         item["source"] = list(origins(result, row))
         item["subjects"] = [dict(key=k, name=name, values={f: str(n) if n is not None else None
                                                           for f, n in values.items()},

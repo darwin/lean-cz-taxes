@@ -13,7 +13,7 @@ def ids (r : Registry) (kind : String) : List String := (r.filter (·.2 == kind)
 def keys : String → List String
   | "osoba" => variantKeys.erase "nazev" ++
     ["dph", "pouzeEvidence", "prohlaseniU", "rodice", "zahranicniDividenda", "dalsiTok"]
-  | "firma" => ["dph", "vysledekPredMzdou", "starsiZisk", "vyplataZisku", "ucast", "rozhodnuti", "dppo", "mzda", "zauctovaneMzdy", "rozhodnutoDne",
+  | "firma" => ["dph", "vysledekPredMzdou", "starsiZisk", "vyplataZisku", "ucast", "rozhodnuti", "kontrolyDrzby", "dppo", "mzda", "zauctovaneMzdy", "rozhodnutoDne",
       "vyplacenoDne", "zaverkaDne", "rozhodnyDen", "vynosyZahrnuty", "primeNaklady", "prokazanaRezie"]
   | "zahranicniSubjekt" => ["rezidence", "forma", "role", "klasifikace", "platby"]
   | "domacnost" => ["clenove", "clenstvi", "manzele", "deti", "spoluprace"]

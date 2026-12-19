@@ -180,7 +180,7 @@ private def filingMode (a : InputObj) (key : String) (fallback : Filing) : Excep
   | some (.str "audit") => pure .audit
   | _ => throw s!"{a.path}.{key}: čekám radne, elektronicky, poradce nebo audit"
 
-private def settlement (t : Term) (a : InputObj) (r : Assessment) : Except String Json := do
+def settlement (t : Term) (a : InputObj) (r : Assessment) : Except String Json := do
   let mode ← filingMode a "podani" .ordinary
   let submitted ← optionalDate a "podano"
   if submitted.any (·.toEpochDay.val ≤ t.finish.toEpochDay.val) then throw "$.podano musí být po konci období"
@@ -210,7 +210,7 @@ private def settlement (t : Term) (a : InputObj) (r : Assessment) : Except Strin
     ("zalohy", toJson (dues.map fun (d, amount, current) =>
       deadlineJson d ``installments "§ 38a ZDP" [("castka", toJson amount), ("nova", toJson current)]))]
 
-private def lossesJson (t : Term) (a : InputObj) (options : Policy) (r : Assessment) : Except String Json := do
+def lossesJson (t : Term) (a : InputObj) (options : Policy) (r : Assessment) : Except String Json := do
   let used := forward (max r.adjusted 0) options.losses
   let assessed ← optionalAmount a "stanovenaZtrata"
   if assessed.any (· > r.loss.ceil) then throw "$.stanovenaZtrata přesahuje vzniklou ztrátu"

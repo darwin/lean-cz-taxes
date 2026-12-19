@@ -275,8 +275,12 @@ def selection(parser, allow_ready=True, linked=False):
         group.add_argument("--ready", action="store_true", help="jen roční varianty bez nevyřešených otazníků")
     if linked:
         group.add_argument("--pruzkum", metavar="NÁZEV", help="propojený plán, všechny volby jednoho průzkumu")
-        parser.add_argument("--subjekt", action="append", default=[], metavar="ID",
-                            help="zobrazení a kontrola účelu pro zvolené ID, lze opakovat")
+        subject_option(parser)
+
+
+def subject_option(parser):
+    parser.add_argument("--subjekt", action="append", default=[], metavar="ID",
+                        help="zobrazení a kontrola účelu pro zvolené ID, lze opakovat")
 
 
 def command_parser():
@@ -313,8 +317,10 @@ def command_parser():
             sub.add_argument("--detail", action="store_true", help="v terminálu doplnit podrobný rozpis")
         if name != "years":
             selection(sub, name != "pending", linked=name != "pending")
+        else:
+            subject_option(sub)
         if name != "pending":
-            review.add_options(sub, linked=name != "years")
+            review.add_options(sub, linked=True)
         if name == "report":
             sub.add_argument("--html", action="store_true", help="HTML místo Markdownu")
         else:

@@ -7,6 +7,7 @@ import unittest
 
 import household
 import linked
+import linked_years
 from model_cli import ROOT, run_model, money_json
 from scenarios import compile_document, ScenarioError
 from test_scenarios import EXAMPLES, ScenarioCase
@@ -555,6 +556,117 @@ class LinkedTests(ScenarioCase):
         family = example("uroky", survey="Rozdělení v rodině")
         family["pruzkumy"][0]["cil"] = "nejvyssiCistyPrijem"
         self.assertFalse(any(g["nejlepsi"] for g in linked.calculate(family, "auto", [], False)["skupiny"]))
+
+    def test_linked_years(self):
+        source = EXAMPLES / "roky-holdingu.md"
+        result = json.loads(self.cli("years", source, "--json", "--strict"))
+        first, second, third = result["roky"]
+        rows = [r["vysledek"]["varianty"][0] for r in result["roky"]]
+        for r, row in zip(result["roky"], rows):
+            separate = compute(example("holding/" + str(r["rok"]), names=[row["nazev"]]))["varianty"][0]
+            self.assertEqual(row["prevody"], separate["prevody"])
+            repeated = compute(r["vstup"])["varianty"][0]
+            for group in ("firmy", "osoby", "prevody"):
+                self.assertEqual(row[group], repeated[group])
+        self.assertEqual([x["firmy"]["dilna"]["vyplaceno"] for x in rows], [0, 500000, 0])
+        self.assertEqual([x["firmy"]["dilna"]["nerozdeleno"] for x in rows], [400000]*3)
+        self.assertEqual([x["osoby"]["hana"]["vyplaty"] for x in rows], [0, 85000, 0])
+        self.assertEqual([x["firmy"]["most"]["vyplaty"] for x in rows], [0, 400000, 0])
+        self.assertEqual([x["firmy"]["most"]["osvobozeno"] for x in rows], [400000, 0, 0])
+        self.assertEqual([x["firmy"]["dilna"]["odecetZtrat"] for x in rows], [0, 40000, 20000])
+        self.assertEqual(rows[1]["udaje"]["most"]["dppo"]["predchoziDan"], 46200)
+        self.assertEqual(rows[1]["firmy"]["most"]["vyuctovani"]["zapocteneZalohy"], 0)
+        self.assertEqual(rows[2]["udaje"]["hana"]["drivejsiZtraty"][0]["zustatek"], 30000)
+        self.assertEqual(rows[2]["firmy"]["dilna"]["kontrolyDrzby"][0]["rezim"], "osvobozeno")
+        self.assertEqual({t["stav"] for t in second["prenosy"]},
+                         {"automaticky", "zadano", "potvrzeno", "kPotvrzeni"})
+        self.assertTrue(all(y["prevzato"]["typ"] == "scenar" for y in (first, second, third)))
+        self.assertIn("Dílna [dilna]", self.cli("years", source, "--subjekt", "dilna", "--ucel", "dppo"))
+        self.assertIn("holding/2025.md", self.cli("show", source))
+        self.assertEqual(json.loads(self.cli("compile", source)), example("roky-holdingu"))
+        self.assertIn("years", self.cli("run", source, error=True))
+
+    def test_year_boundaries(self):
+        data = example("roky-holdingu")
+        annual = data["roky"][1]["varianta"]
+        del annual["udaje"]["dilna"]["rozhodnuti"]
+        annual["udaje"]["dilna"]["vyplataZisku"] = 0
+        last = data["roky"][2]["varianta"]
+        del last["udaje"]["dilna"]["kontrolyDrzby"]
+        last["subjekty"]["nova"] = last["subjekty"].pop("hana")
+        last["udaje"]["nova"] = last["udaje"].pop("hana")
+        result = linked_years.calculate(data, "auto", [], False)
+        _, second, third = result["roky"]
+        self.assertEqual(second["vysledek"]["varianty"][0]["firmy"]["most"]["vyplaty"], 400000)
+        trial = third["vysledek"]["varianty"][0]
+        self.assertNotIn("drivejsiZtraty", trial["udaje"]["nova"])
+        self.assertEqual(trial["firmy"]["dilna"]["kontrolyDrzby"][0]["rezim"], "podminene")
+        last["udaje"]["dilna"]["kontrolyDrzby"] = {"leden": {"most": {
+            "drzbaSplnena": False, "dodatecneSrazeno": True}}}
+        result = linked_years.calculate(data, "auto", [], False)
+        trial = result["roky"][2]["vysledek"]["varianty"][0]
+        self.assertEqual(trial["firmy"]["dilna"]["kontrolyDrzby"][0]["srazka"], 60000)
+        self.assertFalse(trial["prevody"])
+        last["subjekty"]["most"]["druh"] = "osoba"
+        with self.assertRaisesRegex(ValueError, "mění druh"):
+            linked_years.calculate(data, "auto", [], False)
+        data = example("roky-holdingu")
+        data["roky"][1]["varianta"]["udaje"]["dilna"]["rozhodnuti"]["zima"]["platby"]["leden"]["castka"] += 1
+        with self.assertRaisesRegex(ValueError, "mění dosud"):
+            linked_years.calculate(data, "auto", [], False)
+        data = example("roky-holdingu")
+        for entry in data["roky"][:2]:
+            entry["varianta"]["udaje"]["dilna"]["rozhodnuti"]["zima"]["ucast"]["most"]["drzbaSplnena"] = False
+        last = data["roky"][2]["varianta"]["udaje"]["dilna"]
+        last["kontrolyDrzby"] = {"leden": {"most": {"dodatecneSrazeno": False}}}
+        result = linked_years.calculate(data, "auto", [], False)
+        check, = result["roky"][2]["vysledek"]["varianty"][0]["firmy"]["dilna"]["kontrolyDrzby"]
+        self.assertEqual((check["danPlatce"], check["srazka"]), (70588, 0))
+
+    def test_trust_years(self):
+        plan = example("vklady")
+        first = dict(plan["varianty"][0], subjekty=plan["subjekty"])
+        second = deepcopy(first)
+        fund = second["udaje"]["studium"]
+        for key in ("majetek", "plneni", "ziskKPlneni"):
+            del fund[key]
+        data = dict(druh="propojeny", roky=[dict(rok=2026, varianta=first), dict(rok=2027, varianta=second)])
+        after = linked_years.calculate(data, "auto", [], False)["roky"][1]
+        result = after["vysledek"]["varianty"][0]["fondy"]["studium"]
+        self.assertEqual((result["zbyvaZisk"], result["zustatky"]), (0, {"druhy": 50000}))
+        self.assertTrue(any(t["pole"] == "studium.majetek.druhy.zustatek" and t["stav"] == "kPotvrzeni"
+                            for t in after["prenosy"]))
+        fund["majetek"] = {"druhy": {"vyclenil": "hana"}}
+        with self.assertRaisesRegex(ValueError, "původ"):
+            linked_years.calculate(data, "auto", [], False)
+
+    def test_year_snapshot(self):
+        from shutil import copytree, rmtree
+        copytree(EXAMPLES / "holding", self.root / "holding")
+        path = self.root / "holding/2027.md"
+        path.write_text(path.read_text().replace("rok 2027", "rok 2027\nodhad.pravidlaRoku = 2026\n"
+                                                 "odhad.rustPrumerneMzdy = 3\nodhad.rustMinimalniMzdy = 2"))
+        annual = self.root / "2026.json"
+        self.cli("snapshot", self.root / "holding/2026.md", "--out", annual)
+        (self.root / "holding/2026.md").unlink()
+        series = self.root / "roky.md"
+        series.write_text((EXAMPLES / "roky-holdingu.md").read_text().replace('"holding/2026.md" variantu "Výplata"',
+                                                                              '"2026.json" variantu "Vyšší tržby"'))
+        proof = self.root / "roky.json"
+        rows = json.loads(self.cli("years", series, "--json"))["roky"]
+        self.assertEqual(rows[1]["prevzato"]["typ"], "snimek")
+        self.assertEqual(rows[1]["vstup"]["varianty"][0]["udaje"]["hana"]["osvc"]["zivnost"], 1800000)
+        last = rows[2]["vysledek"]["varianty"][0]
+        for group, key in [("osoby", "hana"), ("firmy", "most")]:
+            self.assertEqual(last[group][key]["odhad"]["pravidlaRoku"], 2026)
+        self.assertGreater(last["udaje"]["hana"]["platbyDane"]["ostatniDanoveZalohy"], 0)
+        self.cli("snapshot", series, "--out", proof)
+        annual.unlink()
+        series.unlink()
+        rmtree(self.root / "holding")
+        replay = json.loads(self.cli("compare", proof, "--json"))
+        self.assertTrue(replay["shodaVysledku"])
+        self.assertFalse(replay["prenosy"])
 
     def test_snapshot(self):
         from snapshots import create, compare
