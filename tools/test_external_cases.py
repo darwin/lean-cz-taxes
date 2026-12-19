@@ -9,19 +9,19 @@ import unittest
 import subprocess
 import sys
 
-from external_cases import (CaseError, EXAMPLES, ROOT, check_case, check_record, collect, compare, evaluate, family,
+from external_cases import (CaseError, VALIDATION, ROOT, check_case, check_record, collect, compare, evaluate, family,
                             evidence, form_number, required_evidence, path_value, read_record, record_paths, text_values)
 from mutate_constants import mutations, step_size
 
 
 class RecordTests(unittest.TestCase):
     def setUp(self):
-        self.form = read_record(EXAMPLES / "formulare" / "dpfdp7.json")
+        self.form = read_record(VALIDATION / "formulare" / "dpfdp7.json")
         self.command, self.selectors = check_record(self.form, "formulare")
 
     def test_linked_sources(self):
         for file, field in [("podnikmag-fond", "majetek"), ("poradce-holding", "rezie"), ("pohoda-fond", "srazka")]:
-            record = read_record(EXAMPLES / "priklady" / (file + ".json"))
+            record = read_record(VALIDATION / "priklady" / (file + ".json"))
             command, selectors = check_record(record, "priklady")
             case, = record["priklady"]
             lookup, declared, _ = evaluate(command, [case])[0]
@@ -75,7 +75,7 @@ class RecordTests(unittest.TestCase):
             compare(self.form, self.command, self.selectors, stale, lookup)
 
     def test_form_evidence_and_separate_modes(self):
-        path = EXAMPLES / "formulare" / "dpfdp7-prilohy.json"
+        path = VALIDATION / "formulare" / "dpfdp7-prilohy.json"
         record = read_record(path)
         case = record["priklady"][0]
         command, selectors = check_record(record)

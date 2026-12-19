@@ -9,7 +9,7 @@ open CzLaw.Zdp.Dpfo
 structure Rule where
   id : String
   reason : String
-  evidence : String := "examples/formulare/dpfdp7-prilohy.json"
+  evidence : String := "validation/formulare/dpfdp7-prilohy.json"
   periods : List Nat
 
 def businessRule : Rule := {

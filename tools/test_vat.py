@@ -82,7 +82,7 @@ class VatTests(unittest.TestCase):
         self.assertEqual(payer(prodeje=[sale(mimoradnyProdejMajetku=True)])["registrace"]["obrat"], 0)
 
     def test_fs(self):
-        cases = json.loads((ROOT / "examples/priklady/fs-dph-platcovstvi-2025.json").read_text())
+        cases = json.loads((ROOT / "validation/priklady/fs-dph-platcovstvi-2025.json").read_text())
         for case in cases["priklady"]:
             data = case["vstup"]
             rows = [sale(str(i), x["datum"], x["uplata"]) for i, x in enumerate(data["plneni"])]
@@ -174,7 +174,7 @@ class VatTests(unittest.TestCase):
         self.assertEqual((p["radky"]["1"]["dan"], p["radky"]["2"]["dan"]), (0, 120))
 
     def test_examples_and_cents(self):
-        record = json.loads((ROOT / "examples/priklady/fs-dph-odpocet-2025.json").read_text())
+        record = json.loads((ROOT / "validation/priklady/fs-dph-odpocet-2025.json").read_text())
         data = record["priklady"][0]["vstup"]
         for q, end in [(False, "2025-07-31"), (True, "2025-09-30")]:
             result = vat(**data, ctvrtletne=q, pokracovani=q, minulyObrat=100000)["nakupy"][0]

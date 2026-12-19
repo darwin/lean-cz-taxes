@@ -43,7 +43,7 @@ na řádku 102 přílohy č. 1. Sledujte změny až k poslednímu řádku pojist
 
 1. **Výdaje.** [Čistý výpočet](../CzLaw/Zdp/Dpfo/Model.lean) odečte od příjmů přesných 60 %.
    Funkce `partial7` tak vrátí základ o 40 haléřů nižší, než je rozhodná částka.
-2. **Formulář.** V [záznamu EPO](../examples/formulare/dpfdp7-prilohy.json) vyhledejte `279339`
+2. **Formulář.** V [záznamu EPO](../validation/formulare/dpfdp7-prilohy.json) vyhledejte `279339`
    pro rok 2025. Na řádku 102 vidíme 167 603 Kč, na řádku 104 už 111 736 Kč.
    [CzFixes](../CzFixes/Formulare/Zdp/Dpfo.lean) upraví výdaje ještě před výpočtem základu.
 3. **Účast.** V [modelu pojištění](../CzLaw/SocialniPojistne/Osvc/Model.lean) porovná funkce

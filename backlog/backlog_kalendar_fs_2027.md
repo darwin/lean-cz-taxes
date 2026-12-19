@@ -6,7 +6,7 @@
   měsíčních exportů obsahovaly jen záhlaví. Totéž vrátil kontrolní export za rok 2026, takže dostupnost termínů pro rok
   2027 nelze z této odpovědi určit. Při dalším pokusu nejprve ověřit, že funguje kontrolní rok.
 - Po naplnění kalendáře porovnat s příkazem `terminy` lhůty přiznání za rok 2026, splatnost záloh na daň, paušálních
-  záloh a lhůtu oznámení k paušálnímu režimu. Dny doplnit do záznamu [`fs-danovy-kalendar.json`](../examples/priklady/fs-danovy-kalendar.json), který nese roky 2025 a
+  záloh a lhůtu oznámení k paušálnímu režimu. Dny doplnit do záznamu [`fs-danovy-kalendar.json`](../validation/priklady/fs-danovy-kalendar.json), který nese roky 2025 a
   2026.
 - Větu o kalendáři třetí strany v hranicích modelu nahradit odkazem na úřední kalendář a dnem ověření.
 - Zdroj položky je návrh Claude Fable 5.2 z 11. 12. 2026. Odhad pracnosti je malý po zveřejnění. [Daňový kalendář](https://financnisprava.gov.cz/cs/danovy-kalendar)

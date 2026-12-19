@@ -85,7 +85,8 @@ Sdílejí pole pro úpravy základu, odpisy, ztráty a omezení výplaty.
 | Pravidlo a jeho důkaz | [Mapa předpisů a témat](../CzLaw/README.md#kde-hledat-další-pravidla), [částky a zaokrouhlení](../CzLaw/Basic.lean), [citace](../CzLaw/Quote.lean) |
 | Mzdy, dohody, zahraniční příjmy | [Payroll](../CzLaw/Zdp/Dpfo/Payroll.lean), [Agreements](../CzLaw/Zdp/Dpfo/Agreements.lean), [ForeignCredit](../CzLaw/Zdp/Dpfo/ForeignCredit.lean) |
 | Firma, termíny, DPH | [DPPO](../CzLaw/Zdp/Dppo/), [lhůty](../CzLaw/DanovyRad/Deadlines/), [registrace](../CzLaw/Dph/Registrace/) |
-| Formulářová korekce | [Jak přidat korekci](../CzFixes/README.md#jak-přidat-korekci-podle-formuláře) a [doklady](../examples/formulare/) |
+| Formulářová korekce | [Jak přidat korekci](../CzFixes/README.md#jak-přidat-korekci-podle-formuláře) a [doklady](../validation/formulare/) |
+| Nezávislé ověření | [Vnější případy](../validation/README.md), [formát záznamu](overeni.md#formát-záznamu) a [porovnání s modelem](../tools/external_cases.py) |
 | Přenosy, doklad, zpráva | [years.py](../tools/years.py), [receipt.py](../tools/receipt.py), [report.py](../tools/report.py) |
 | Kontroly | [justfile](../justfile), [ověření modelu](overeni.md) a [testy dokumentace](overeni.md#kontrola-dokumentace) |
 | Návody | [Rozcestník](README.md), [instrukce pro agenta](../skills/cz-taxes/SKILL.md) a [katalog výpočtů](../skills/cz-taxes/references/vypocty.md) |

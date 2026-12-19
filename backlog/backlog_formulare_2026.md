@@ -8,9 +8,9 @@ ověřená včetně příloh, darů, všech tří korekcí a záloh po zápočtu
 Po zveřejnění přehledu ČSSZ za rok 2026 zbývají tři syntetické běhy.
 
 - Přenést do přehledu za 12 měsíců vedlejší činnosti základy 117 520 a 117 521 Kč z řádku 113
-  [přílohy č. 1 EPO](../examples/formulare/dpfdp7-prilohy.json). Vstupy byly mzda 600 000 Kč, živnost
+  [přílohy č. 1 EPO](../validation/formulare/dpfdp7-prilohy.json). Vstupy byly mzda 600 000 Kč, živnost
   293 801 nebo 293 802 Kč a sazba 60 %. Zaznamenat vznik účasti a pojistné. Model čeká 0 a 18 877 Kč.
   [ČSSZ k rozhodné částce](https://www.cssz.gov.cz/duchodove-pojisteni-osvc-povinna-ucast)
 - Ověřit 12 měsíců hlavní činnosti se základem 373 953 Kč.
-- Do `examples/formulare/` uložit skutečně zobrazené řádky, období, datum, verzi a případné odchylky
+- Do `validation/formulare/` uložit skutečně zobrazené řádky, období, datum, verzi a případné odchylky
   s důvodem. Nepoužívat osobní údaje a nic neodesílat.

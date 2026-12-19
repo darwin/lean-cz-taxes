@@ -12,7 +12,7 @@ lake exe dpfo dph examples/dph.json
 První příkaz vrátí JSON za rok 2026. Plátce začíná 15. února, do konce měsíce prodá služby
 za 10 000 Kč bez daně a uplatní odpočet z dílů za 4 000 Kč bez daně. Na výstupu má 2 100 Kč,
 na vstupu 840 Kč. Přiznání a platba 1 260 Kč připadají na 25. března. Při záměně cen
-vznikne nadměrný odpočet 1 260 Kč. Stejné výsledky dopočítal [formulář EPO](../examples/formulare/dphdp3.json).
+vznikne nadměrný odpočet 1 260 Kč. Stejné výsledky dopočítal [formulář EPO](../validation/formulare/dphdp3.json).
 
 Druhý a třetí příkaz vycházejí ze zálohy 2 000 Kč přijaté před registrací. Zbytek je zaplacen po
 dokončení služby. Jak se liší možnosti po úhradě dodavateli a finančnímu úřadu?
@@ -190,7 +190,7 @@ doložte i `ctvrtletne`. Pro nárok z roku 2024 je povinné `puvodneCtvrtletne` 
 Čerpání jednoho dokladu se sčítá včetně předchozích let, odpočet nad zbývající nárok výpočet odmítne.
 Uplatnění za část nároku rozdělí základ poměrně.
 
-U [květnového nákupu z příkladu GFŘ](../examples/priklady/fs-dph-odpocet-2025.json) došel doklad
+U [květnového nákupu z příkladu GFŘ](../validation/priklady/fs-dph-odpocet-2025.json) došel doklad
 3. července 2025. Nejčasnějším obdobím je červenec nebo třetí čtvrtletí. Poslední možností
 je listopad nebo třetí čtvrtletí 2027, přiznání musí být podáno do 31. prosince 2027.
 [Metodika GFŘ, příklad 2](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/94497_Novela_2025_Informace_zmeny_naroku_odpocet_dane.pdf#page=3)

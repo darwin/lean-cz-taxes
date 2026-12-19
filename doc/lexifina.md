@@ -13,7 +13,7 @@ Skript porovnává čistý model (`"korekce": "zadne"`). Tabulky zachovávají v
 S [výchozími korekcemi podle EPO](vstup.md#korekce-podle-formulářů) jsou při tržbách 293 801 Kč výdaje
 176 281 Kč a základ 117 520 Kč. Rozdíl v pojistném **18 877 Kč** proti Lexifině tedy zůstává. Při 293 802 Kč už
 výchozí výpočet dává základ 117 521 Kč a pojistné 18 877 Kč, stejně jako Lexifina. Oba základy potvrdilo
-[EPO za rok 2026](../examples/formulare/dpfdp7-prilohy.json). Ověření přenosu do přehledu ČSSZ zatím chybí.
+[EPO za rok 2026](../validation/formulare/dpfdp7-prilohy.json). Ověření přenosu do přehledu ČSSZ zatím chybí.
 
 | Syntetický vstup | První rozdíl | Dopad |
 | --- | --- | --- |
@@ -79,7 +79,7 @@ rok 2027 vlastní parametry měsíční paušální záloha. Roční výpočet D
 Lexifina pro srovnání různých zemí popisuje oddělení vývojových a kontrolních dat a přesnost do jedné jednotky měny. Zde
 má význam uložit i odchylku jediného haléře v základu, pokud změní daň nebo účast. V pořadí nových položek proto dostalo
 přednost procházení okolí zákonných hranic. Pro kontrolu skutečného přenosu zaokrouhlených částek slouží záznamy EPO a
-ČSSZ. [Metodika testování Lexifiny](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/TESTING.md) · [Backlog](../BACKLOG.md) · [Záznamy formulářů](../examples/formulare/)
+ČSSZ. [Metodika testování Lexifiny](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/TESTING.md) · [Backlog](../BACKLOG.md) · [Záznamy formulářů](../validation/formulare/)
 
 ## Jak měření zopakovat
 

@@ -2,8 +2,8 @@
 """Porovna vnejsi pripady s modelem a vypise, ktera pravidla a radky tabulky nektery pripad hlida.
 
 Vnejsi pripad je synteticky vstup s hodnotami, ktere ukazal zdroj mimo tento repozitar: formular uradu,
-uredni priklad, zkouska, vyukovy priklad nebo nezavisly model. Zaznamy lezi v examples/formulare/
-a examples/priklady/ a maji spolecny format popsany v doc/overeni.md.
+uredni priklad, zkouska, vyukovy priklad nebo nezavisly model. Zaznamy lezi v validation/formulare/
+a validation/priklady/ a maji spolecny format popsany v doc/overeni.md.
 """
 
 from collections import defaultdict
@@ -20,7 +20,7 @@ from model_cli import DPFO, money_json
 import receipt
 
 ROOT = Path(__file__).resolve().parents[1]
-EXAMPLES = ROOT / "examples"
+VALIDATION = ROOT / "validation"
 DOC = ROOT / "doc" / "overeni.md"
 DOC_START, DOC_END = "<!-- vnejsi-pripady:zacatek -->", "<!-- vnejsi-pripady:konec -->"
 
@@ -87,7 +87,7 @@ def read_record(path):
 
 
 def record_paths():
-    return sorted(path for directory in ("formulare", "priklady") for path in (EXAMPLES / directory).glob("*.json"))
+    return sorted(path for directory in ("formulare", "priklady") for path in (VALIDATION / directory).glob("*.json"))
 
 
 def check_record(record, directory=None):

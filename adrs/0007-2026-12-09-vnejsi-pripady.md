@@ -28,6 +28,6 @@ pomáhá rozlišit pravidla použitá ve výpočtu a skutečně porovnané výsl
 
 ## Historie
 
-Commit `483bfee` zaznamenal [oba průchody formulářem](../examples/formulare/dpfdp7.json).
+Commit `483bfee` zaznamenal [oba průchody formulářem](../validation/formulare/dpfdp7.json).
 Commit `b1aaa69` zpřesnil kontrolu dopočítaných řádků a `ce3aa75` sjednotil záznamy
 formulářů a dalších příkladů.

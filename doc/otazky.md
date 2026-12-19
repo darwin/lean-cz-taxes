@@ -207,7 +207,7 @@ mají pro uplatněný odpočet pole `kc_op15_8` s nulou desetinných míst. Dne 
 popis verze 01.01.02 v poli `rok` jen roky 2024 a 2025. Samotné EPO už počítalo také rok 2026. [Tiskopis pro rok 2026](https://financnisprava.gov.cz/assets/tiskopisy/5405_30.pdf)
 je statické PDF.
 
-V [příkladu za rok 2025](../examples/formulare/dpfdp7.json) dostává model základ 300 142 Kč a hodnotu
+V [příkladu za rok 2025](../validation/formulare/dpfdp7.json) dostává model základ 300 142 Kč a hodnotu
 daru 100 000 Kč. V obou režimech korekcí odečte 90 042,60 Kč a po slevě vyjde daň 660 Kč.
 
 **Plné přiznání v EPO za rok 2025** (ověřeno 9. 12. 2026).
@@ -221,11 +221,11 @@ nehlásil a protokol ho neuvedl mezi kritickými chybami. Po ruční úpravě ř
 | 90 042 Kč | 210 100 Kč | 210 100 Kč | 31 515 Kč | 675 Kč | o 15 Kč více |
 
 Částka 90 043 Kč přesný strop o 40 haléřů překračuje, částka 90 042 Kč ho o 60 haléřů nevyužije. Oba běhy
-porovnává `just check` s modelem řádek po řádku. V [přiznání po nesplnění paušální daně](../examples/formulare/dpfdp7-pausal.json)
+porovnává `just check` s modelem řádek po řádku. V [přiznání po nesplnění paušální daně](../validation/formulare/dpfdp7-pausal.json)
 se odpočet liší o 90 haléřů, základ po zaokrouhlení je v obou výpočtech 210 100 Kč.
 
 **Obě přiznání v EPO za rok 2026** (ověřeno 12. 12. 2026). Základ před darem byl opět 300 142 Kč.
-[Plné přiznání, řádek 46](../examples/formulare/dpfdp7-prilohy.json) i [zjednodušené, řádek 25](../examples/formulare/dpfzc2.json)
+[Plné přiznání, řádek 46](../validation/formulare/dpfdp7-prilohy.json) i [zjednodušené, řádek 25](../validation/formulare/dpfzc2.json)
 převzaly 100 000 Kč beze změny. Upozornění na překročení stropu při kontrole stránky chybělo. Zdanily
 200 100 Kč, daň před slevou činila 30 015 Kč a po slevě 0 Kč. Při ručním zadání 90 042 Kč a 90 043 Kč
 se obě přiznání shodla s tabulkou za rok 2025. Ani u těchto částek kontrola stránky odpočet neoznačila.
@@ -240,7 +240,7 @@ hodnota daru, strop vychází na haléře a zdroj uvádí maximální odpočet n
 
 - **Výdaje procentem z příjmů ve formuláři** (ověřeno 12. 12. 2026 na obdobích 2025 a 2026). Přílohy č. 1 a č. 2
   dopočítávají výdaje samy a zapisují je v celých Kč, zaokrouhlené matematicky. Dílčí základ pak vychází v celých Kč. U
-  výdajů procentem tedy formulář postupuje podle čtení B. [Záznam běhů](../examples/formulare/dpfdp7-prilohy.json)
+  výdajů procentem tedy formulář postupuje podle čtení B. [Záznam běhů](../validation/formulare/dpfdp7-prilohy.json)
 
   | Příjmy a sazba | Přesné výdaje | Výdaje ve formuláři | Dílčí základ ve formuláři | Dílčí základ v čistém modelu |
   | --- | ---: | ---: | ---: | ---: |
@@ -256,7 +256,7 @@ hodnota daru, strop vychází na haléře a zdroj uvádí maximální odpočet n
 
 - Ověření v živém přehledu ČSSZ za rok 2025 (OSVC_2025 v1.04, 9. 12. 2026) ukázalo následující hodnoty. Při přepnutí
   modelu na rok 2025 souhlasí všechny porovnávané řádky. Poslední sloupec zachovává srovnání stejného vstupu s rokem
-  2026. Řádky 31 a 32.1 obsahují vyměřovací základ a pojistné. [Záznam vstupů a řádků](../examples/formulare/cssz-osvc.json), [přehled ČSSZ](https://eportal.cssz.gov.cz/tiskopis-osvc-2025)
+  2026. Řádky 31 a 32.1 obsahují vyměřovací základ a pojistné. [Záznam vstupů a řádků](../validation/formulare/cssz-osvc.json), [přehled ČSSZ](https://eportal.cssz.gov.cz/tiskopis-osvc-2025)
 
   | Činnost po celý rok | Dílčí základ § 7 | Ř. 31 v roce 2025 | Ř. 32.1 v roce 2025 | Pojistné v modelu 2026 |
   | --- | ---: | ---: | ---: | ---: |
@@ -349,12 +349,12 @@ daň před slevou na děti, nebo po ní. Pokyn Finanční správy, který by ji 
   zálohy vůbec. Výklad čeká na ověření proti formuláři za rok 2027.
 - **Zápočet zahraniční daně.** [§ 38f odst. 2](../sources/esbirka/sb-1992-586/2025-02-15.md#-38f) snižuje přímo daňovou povinnost. [§ 38a odst. 1](../sources/esbirka/sb-1992-586/2025-02-15.md#-38a) bere částku vypočtenou v
   přiznání a neukládá zápočet přičíst zpět. Model proto znovu vypočte daň i strop zápočtu po vyloučení § 10 včetně
-  zahraničních příjmů a daně tohoto druhu. Samostatný základ podle § 16a i jeho zápočet vynechá. V [obou bězích EPO](../examples/formulare/dpfdp7-prilohy.json)
+  zahraničních příjmů a daně tohoto druhu. Samostatný základ podle § 16a i jeho zápočet vynechá. V [obou bězích EPO](../validation/formulare/dpfdp7-prilohy.json)
   vycházejí i v čistém modelu nulové zálohy a dvě zálohy po 11 900 Kč. V prvním případě dává přesný koeficient povinnost
   19 160 Kč, zaokrouhlený 19 155 Kč. Při souběhu s § 10 zobrazuje stránka Zálohy jen pásmo poslední známé daně,
   periodicitu a výši platby.
 
-**Jakou přesnost potřebuje přepočet po vyloučení § 10.** Ve dvou [bězích EPO za rok 2026](../examples/formulare/dpfdp7-prilohy.json)
+**Jakou přesnost potřebuje přepočet po vyloučení § 10.** Ve dvou [bězích EPO za rok 2026](../validation/formulare/dpfdp7-prilohy.json)
 byla mzda 190 000 Kč, základ ze živnosti 400 000 Kč, kapitál 410 000 Kč a příležitostný příjem 100 000 Kč.
 Po vyloučení příležitostného příjmu zbývá základ 1 000 000 Kč, sazba daně 15 % a poloviční zálohy.
 Zahraniční daň byla 80 000 Kč. V obou případech EPO uvedlo dvě platby po 11 900 Kč.
@@ -384,7 +384,7 @@ pro den, který připadne na sobotu, neděli nebo svátek, ani pro počítání 
 - **Praxe pojišťoven (ověřeno 11. 12. 2026):** odpovídá čtení A. ZP MV i ČPZP uvádějí splatnost zálohy za leden 2026 do
   pondělí 9. února, protože 8. únor je neděle. ČPZP uvádí pro přehled za rok 2026 pondělí 3. května a 2. srpna 2027, kdy
   měsíční lhůta končí v sobotu 1. května a v neděli 1. srpna. VZP pravidlo píše výslovně: připadne-li splatnost na
-  sobotu, neděli nebo svátek, je termínem následující pracovní den. Dny jsou zapsané jako [úřední případy](../examples/priklady/zp-prehled-a-zalohy.json). Zákon
+  sobotu, neděli nebo svátek, je termínem následující pracovní den. Dny jsou zapsané jako [úřední případy](../validation/priklady/zp-prehled-a-zalohy.json). Zákon
   pravidlo dál neobsahuje, otázka proto zůstává otevřená.
 
 ## 14. Příjmy podle § 6 odst. 4 a povinnost podat přiznání od roku 2027 (§ 38g)
@@ -414,4 +414,4 @@ daň z doplatku poměrně podle kumulativního inkasa. Při úplném předplacen
 při uskutečnění. Ověřit postup pro OSVČ s platbami rozloženými přes konec roku a s pozdějším
 vrácením přeplatku. Roční přenos zaokrouhlí až celkové příjmy a výdaje, viz také
 [otázku 9](#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2).
-[Ověření v EPO](../examples/formulare/dphdp3.json) se týká součtů celých korun.
+[Ověření v EPO](../validation/formulare/dphdp3.json) se týká součtů celých korun.

@@ -63,6 +63,6 @@ při první návštěvě a jak při další návštěvě zachovat původní plá
 
 - Jedenáct variant můžete porovnat jako [Markdown](scenare/varianty.md), [vstupní JSON](varianty.json)
   a [výstup programu `dpfo`](varianty.txt).
-- [Záznamy z formulářů](formulare/) a [zveřejněné příklady](priklady/) obsahují i původ a očekávané
-  výsledky. Jejich [vlastní formát](../doc/overeni.md#formát-záznamu) čte [external_cases.py](../tools/external_cases.py).
+- [Vnější případy](../validation/README.md) obsahují řádky formulářů a hodnoty z publikovaných příkladů.
+  Jejich [vlastní formát](../doc/overeni.md#formát-záznamu) čte [external_cases.py](../tools/external_cases.py).
 - [Sněmovní tisk](navrhy/tisk-11.json) slouží k [výpočtu dopadu návrhu](../doc/aviza.md).

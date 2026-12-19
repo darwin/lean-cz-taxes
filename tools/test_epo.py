@@ -66,7 +66,7 @@ class EpoTests(TerminalCase):
     def test_records(self):
         # Porovname hodnoty zobrazenych radku nezavisle na zpetnem cteni vlastniho XML.
         count = matches = 0
-        for path in sorted((ROOT / "examples/formulare").glob("dpf*.json")):
+        for path in sorted((ROOT / "validation/formulare").glob("dpf*.json")):
             form = SHORT if path.stem == "dpfzc2" else FULL
             records = json.loads(path.read_text(encoding="utf-8"), parse_float=Decimal)
             for case in records["priklady"]:

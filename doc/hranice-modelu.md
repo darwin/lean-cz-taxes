@@ -44,7 +44,7 @@ Předpoklady jednotlivých funkcí označuje v kódu komentář `-- MODEL:`.
 
 Právní model `CzLaw` počítá přesně podle výkladů popsaných níže. Při [výchozí volbě](vstup.md#korekce-podle-formulářů)
 `"korekce": "formulare"` používá roční výpočet DPFO navíc modul [`CzFixes.Formulare`](../CzFixes/Formulare.lean). Korekce dokládají
-[běhy EPO za období 2025 a 2026](../examples/formulare/dpfdp7-prilohy.json). Pro jiné roky a odhady je použití stejného
+[běhy EPO za období 2025 a 2026](../validation/formulare/dpfdp7-prilohy.json). Pro jiné roky a odhady je použití stejného
 postupu neověřené. Volba `"korekce": "zadne"` ponechá jen čistý model.
 
 - `formular.vydaje-7` a `formular.vydaje-9` zaokrouhlí výdaje po uplatnění stropu na celé koruny od poloviny nahoru.
@@ -87,7 +87,7 @@ zakládá povinnost přímo odstavec 7.
   základu daň podle § 16a, čistý model počítá podíl přesně a daň po zápočtu zaokrouhlí na celé koruny nahoru. Formulář
   přiznání počítá koeficient zápočtu v procentech na dvě desetinná místa a zaokrouhluje ho matematicky, výsledek se
   proto liší o koruny oběma směry: při podílu 33,3333 % uznal formulář o 4,95 Kč méně než čistý model, při 66,6667 % o
-  4,95 Kč více ([záznam běhů](../examples/formulare/dpfdp7-prilohy.json)). Metodu vynětí, státy bez smlouvy, zahraniční příjmy ze zaměstnání (§ 38f odst. 4), úplný
+  4,95 Kč více ([záznam běhů](../validation/formulare/dpfdp7-prilohy.json)). Metodu vynětí, státy bez smlouvy, zahraniční příjmy ze zaměstnání (§ 38f odst. 4), úplný
   zápočet a pozdější uplatnění nezapočtené daně jako výdaje (§ 24 odst. 2 písm. ch)) model nepočítá. Zálohy počítají oba
   režimy po zápočtu. U každého státu uživatel oddělí příjmy a daň podle § 10, jinak model předpokládá, že vše patří do §
   7 až 9. Obě části mají stejnou smluvní sazbu. [Výklad § 38a](otazky.md#12-poslední-známá-daňová-povinnost-pro-zálohy--38a).
@@ -118,8 +118,8 @@ Vstupy · [Ostatní příjmy](vstup/ostatni.md#ostatní-příjmy)
   skupině nejvýše vlastní příjmy a zisk druhé skupiny téhož druhu.
 - U podílů bez cenného papíru model posuzuje překročení pěti let od přímého nabytí, bez dědictví, přeměn, dodatečných
   vkladů, obchodního majetku a budoucích převodů. Hodnotový test se nepoužije. U splátky po časovém testu se výdaj krátí
-  podílem zdanitelné části splátky na ceně celého převodu podle [jarního klíče KDP](../examples/priklady/kdp-zkousky-2025-jaro.json). Model nevede historii splátek ani
-  nevyčerpané výdaje z minulých let. Převod před 31. prosincem 2024 oceňuje ke dni převodu podle [podzimního klíče](../examples/priklady/kdp-zkousky-2025-podzim.json).
+  podílem zdanitelné části splátky na ceně celého převodu podle [jarního klíče KDP](../validation/priklady/kdp-zkousky-2025-jaro.json). Model nevede historii splátek ani
+  nevyčerpané výdaje z minulých let. Převod před 31. prosincem 2024 oceňuje ke dni převodu podle [podzimního klíče](../validation/priklady/kdp-zkousky-2025-podzim.json).
 - Příjem z podílů připadajících na podílové listy při zrušení podílového fondu má v § 4 odst. 1 písm. t) vlastní limit
   100 000 Kč. Model ho nepočítá a do `cpPrijmy` ani `cpUhrn` nepatří. Pořadí obou testů dokládá Finanční správa jen pro
   cenné papíry, u kryptoaktiv jde o analogii modelu. Zda do úhrnu patří i převody bez nároku na osvobození, zůstává
@@ -159,7 +159,7 @@ Vstupy · [Odpočty](vstup/rodina.md#odpočty)
   ponechává procentní strop přesný až do zaokrouhlení sníženého základu podle § 16 odst. 2. Při základu 300 142 Kč je 30
   % přesně 90 042,60 Kč. Po maximálním odpočtu se zdaní 210 000 Kč. Řádek 46 přiznání je v celých Kč a elektronický
   formulář strop sám nepočítá ani jeho překročení při zápisu nehlásí. S 90 042 Kč vyjde základ 210 100 Kč a daň o 15 Kč
-  vyšší než v modelu, s 90 043 Kč vyjde daň stejně ([otázka 9](otazky.md#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2), [řádky formuláře](../examples/formulare/dpfdp7.json)).
+  vyšší než v modelu, s 90 043 Kč vyjde daň stejně ([otázka 9](otazky.md#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2), [řádky formuláře](../validation/formulare/dpfdp7.json)).
 - Společný strop 300 000 Kč model krátí podle `urokyDomacnostMesicu`, počtu měsíců, ve kterých domácnost platila úroky z
   kteréhokoli úvěru. Při šesti měsících nového úvěru s úroky 75 000 Kč a šesti měsících starého s úroky 150 000 Kč lze
   uplatnit 150 000 Kč, pokud se měsíce kryjí (`"urokyDomacnostMesicu": 6`), a 225 000 Kč, pokud na sebe navazují
@@ -291,7 +291,7 @@ Vstupy · [Zdravotní pojistné OSVČ](vstup/pojistne.md#zdravotní-pojistné-os
 - CLI vypočte roční pojistné. Při zadání skutečných plateb v běžném rozpisu záloh nebo v přehledu po nesplnění § 7a
   ukáže i doplatek či přeplatek. [Pojistné ze souběžného zaměstnání](#pojistné-zaměstnance) počítá z měsíčních mezd zvlášť. Změnu pojišťovny
   během roku, při které přehled dělí pojistné podle měsíců pojištění (řádek 5), model nepočítá.
-- Řádky tabulky odpovídají [přehledu ČPZP](../examples/formulare/cpzp-osvc.json). Odchylky o korunu u zlomků koruny popisuje
+- Řádky tabulky odpovídají [přehledu ČPZP](../validation/formulare/cpzp-osvc.json). Odchylky o korunu u zlomků koruny popisuje
   [porovnání se skripty tří pojišťoven](overeni.md#haléře-v-přehledu-za-rok-2025). Dílčí základ § 7 je řádek 3 přehledu (řádek 37 přiznání a řádek 113 přílohy č.
   1), počet měsíců s minimem řádek 6, minimální základ řádek 9, vyměřovací základ řádek 14 a pojistné řádek 16. Výpočet
   přebírá dílčí základ ze zvoleného režimu. Při zlomku koruny může být pojistné v přehledu o korunu jiné ([otázka 9](otazky.md#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2)).
@@ -661,7 +661,7 @@ Pro propojené výplaty jsou použita shodná pravidla ve všech třech obdobíc
 
 Srážka se týká jedné výplaty podílu, který není představován cenným papírem. Podle § 36 odst. 2 písm. b) a odst. 3 model
 zaokrouhlí základ a poté daň na celé koruny dolů. Výjimku pro cenné papíry ani souběh více podílů neřeší.
-[Příklad portálu POHODA](../examples/priklady/pohoda-srazka-podil.json) pro společníka A ponechává základ v haléřích, srážka přesto vyjde shodně.
+[Příklad portálu POHODA](../validation/priklady/pohoda-srazka-podil.json) pro společníka A ponechává základ v haléřích, srážka přesto vyjde shodně.
 
 Srovnává se stejný zisk před mzdou společníka. V dividendové variantě firma zdaní zisk po zaokrouhlení na tisíce a
 vyplatí zvolenou část zisku českému rezidentovi. Ve mzdové variantě odečte od původního zisku hrubé mzdy a včas

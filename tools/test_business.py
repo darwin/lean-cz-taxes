@@ -54,7 +54,7 @@ class CompanyTests(unittest.TestCase):
 
     def test_base(self):
         for name in ("dppdp9", "dppd10"):
-            cases = json.loads((ROOT / "examples/formulare" / (name + ".json")).read_text())
+            cases = json.loads((ROOT / "validation/formulare" / (name + ".json")).read_text())
             for case in cases["priklady"]:
                 result = company(case["zadano"]["10"], case["obdobi"])
                 self.assertEqual(result["zaokrouhleno"], case["hodnoty"]["270"])

@@ -11,7 +11,7 @@ from model_cli import ROOT
 
 def documents():
     yield from sorted(ROOT.glob("*.md"))
-    for folder in ("CzLaw", "CzFixes", "CzTax", "adrs", "doc", "backlog", "examples", "skills", "tools"):
+    for folder in ("CzLaw", "CzFixes", "CzTax", "adrs", "doc", "backlog", "examples", "skills", "tools", "validation"):
         yield from sorted((ROOT / folder).rglob("*.md"))
     # Generovana zneni v sources/esbirka overuje source_manifest.py podle SHA-256.
     yield from sorted((ROOT / "sources").glob("*.md"))

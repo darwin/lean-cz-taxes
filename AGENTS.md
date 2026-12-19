@@ -22,7 +22,7 @@ hranice modelu drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
 - **Korekce** patří do samostatné knihovny [`CzFixes/`](CzFixes/README.md). Ta smí importovat `CzLaw`.
   Opačný import je zakázaný. Korekce nemají `law_rule` ani citace předpisu. Korekce podle formulářů
   patří do `CzFixes/Formulare/`. Každá má stálé ID, důvod, přesné hodnoty před úpravou a po ní
-  a záznam v `examples/formulare/`, který ji pro dané období dokládá.
+  a záznam v `validation/formulare/`, který ji pro dané období dokládá.
   Čistý výpočet a jeho věty nezávisí na chování formuláře.
 - **Každé ustanovení v modelu nese citaci.** Definice má v doc-komentáři odkaz na paragraf (`§ 16 odst. 1`)
   a v `Quotes.lean` svého tématu doslovný úryvek; `tools/check_quotes.py` ho ověří proti textu
@@ -40,9 +40,9 @@ hranice modelu drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
 - **Interpretace a zjednodušení se nepřikrývají.** Kde model zákon zužuje nebo vykládá, stojí to v komentáři
   jako `-- MODEL:` a v `doc/hranice-modelu.md`. Otevřené výkladové otázky patří do `doc/otazky.md`.
 - **Parametry roku** (průměrná mzda, minimální mzda) mají vlastní citaci prováděcího předpisu.
-- **Vnější případ je záznam, ne odhad.** Do `examples/formulare/` patří jen hodnoty, které oficiální
+- **Vnější případ je záznam, ne odhad.** Do `validation/formulare/` patří jen hodnoty, které oficiální
   formulář pro syntetický vstup skutečně zobrazil, s obdobím, dnem ověření a verzí formuláře. Do
-  `examples/priklady/` patří jen částky a dny, které úřední příklad, zkouška, výukový podklad nebo nezávislý
+  `validation/priklady/` patří jen částky a dny, které úřední příklad, zkouška, výukový podklad nebo nezávislý
   model skutečně uvádí, s adresou včetně strany a dnem ověření. Kde se model liší, zapiš jeho hodnotu a důvod
   do `odchylky`; hodnoty zdroje neupravuj. Část zdroje, kterou model nepočítá, zapiš s důvodem do `mimoModel`.
   Do formuláře nezadávej osobní údaje a nic neodesílej. Formát popisuje
@@ -137,7 +137,7 @@ Scope je oblast repa, ne typ změny.
 - `just check-report` — [HTML zprávy v Chromu](doc/overeni.md#kontrola-html-zprávy) včetně tisku. `just update-previews` navíc obnoví náhledy zprávy a
   terminálu.
 - `just check` — sestavení, kontrola dokumentace, přiložených textů, citací a historických znění, testy nástrojů a CLI
-  a shoda s vnějšími případy v `examples/formulare/` a `examples/priklady/` s přehledem pokrytí.
+  a shoda s vnějšími případy v `validation/formulare/` a `validation/priklady/` s přehledem pokrytí.
 - `just fetch` — stáhne exporty e-Sbírky uvedené v manifestu do `.tmp/esel/.bulk` a ověří jejich velikost a SHA-256.
 - `just sources` — z ověřených exportů znovu vytvoří znění v `sources/esbirka/` a zapíše jejich otisky do manifestu
   (`tools/source_manifest.py build` a `record`).

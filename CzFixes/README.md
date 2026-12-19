@@ -1,7 +1,7 @@
 # CzFixes – korekce výpočtu
 
 Knihovna [`CzFixes`](../CzFixes.lean) sdružuje korekce výpočtu z [`CzLaw`](../CzLaw/README.md).
-Korekce členíme podle zdroje, který je dokládá. Zatím vycházíme z [úředních formulářů](../examples/formulare/).
+Korekce členíme podle zdroje, který je dokládá. Zatím vycházíme z [úředních formulářů](../validation/formulare/).
 
 Knihovnu sestavíte příkazem `lake build CzFixes`. V Leanu použijte `import CzFixes` pro celou knihovnu
 nebo [`import CzFixes.Formulare`](Formulare.lean) pro korekce podle formulářů.
@@ -28,7 +28,7 @@ na důchodovém pojištění.
 | Čistý model | 167 603,40 Kč | 111 735,60 Kč | 0 Kč |
 | Po korekci výdajů podle EPO | 167 603 Kč | 111 736 Kč | 17 948 Kč |
 
-[Záznam EPO](../examples/formulare/dpfdp7-prilohy.json) dokládá výdaje a základ daně. Pojistné v obou
+[Záznam EPO](../validation/formulare/dpfdp7-prilohy.json) dokládá výdaje a základ daně. Pojistné v obou
 řádcích počítá stejná funkce z `CzLaw`. Aby se změna projevila i v pojistném, korekce se uplatní už
 při výpočtu výdajů. Její dopad dokazuje věta [`secondary_threshold_2025`](Formulare/Zdp/Dpfo/Theorems.lean).
 
