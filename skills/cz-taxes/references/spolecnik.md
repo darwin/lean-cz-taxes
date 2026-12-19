@@ -44,6 +44,8 @@ U [holdingu](../../../doc/fond-a-holding.md) sleduj každý převod až ke kone�
   rezidenci, datum, měnu, hrubou částku, srážku, kurz a doložený smluvní režim. U firmy ověř i osvobození.
   `klasifikace = "podilNaZisku"` u zahraničního fondu vyžaduje doložené posouzení.
   Sazbu, klasifikaci ani nárok na zápočet neodvozuj z názvu fondu nebo sídla brokera.
+  Pokud investor dostal výplatu v cizí měně nebo na stejném účtu obchodoval s deriváty, použij také
+  [pokyny k zápočtu a oddělení obchodů](rozhovor.md#zaměstnání-domácnost-a-investice).
 - Pokud chybí podklad, pojmenuj přesně, co má uživatel zjistit u správce nebo poradce.
   Samostatně lze porovnat třeba tuzemské podíly po srážce. V plánu uveď, která platba čeká na posouzení
   a ve kterých výsledcích tedy chybí. Při návratu zkontroluj i tyto poznámky.

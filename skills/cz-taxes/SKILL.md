@@ -1,6 +1,6 @@
 ---
 name: cz-taxes
-description: Sestav, aktualizuj a porovnej soukromé scénáře českých daní, pojistného a tuzemské DPH v lean-cz-taxes. Použij i pro rozhodování společníka o mzdě a výplatě zisku z více firem, zahraniční investice včetně vymezení podpory derivátů, volbu režimu OSVČ, rodinné finance, návaznost let a kontrolu či přípravu pracovního XML pro EPO.
+description: Sestav, aktualizuj a porovnej soukromé scénáře českých daní, pojistného a tuzemské DPH v lean-cz-taxes. Použij i pro rozhodování společníka o mzdě a výplatě zisku z více firem, příjmy z fondů, zahraniční investice včetně vymezení podpory derivátů, volbu režimu OSVČ, rodinné finance, návaznost let a kontrolu či přípravu pracovního XML pro EPO.
 ---
 
 # Česká daň a pojistné nad scénářem
