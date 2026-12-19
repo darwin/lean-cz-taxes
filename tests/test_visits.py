@@ -112,9 +112,7 @@ class VisitTests(unittest.TestCase):
                     self.two_visits(root, name)
 
 
-class ExtendedVisitTests(unittest.TestCase):
-    root = LINKED
-
+class LinkedVisitCase(unittest.TestCase):
     def both(self, number, *args, command="run"):
         """Zopakuje prvni navstevu i navrat a zkontroluje puvodni cast vysledku."""
         path = self.root / str(number) / "plan.md"
@@ -128,6 +126,10 @@ class ExtendedVisitTests(unittest.TestCase):
         current = query(path, command, *args)
         self.assertEqual(initial[key], current[key][:-1])
         return current
+
+
+class ExtendedVisitTests(LinkedVisitCase):
+    root = LINKED
 
     def published(self, number, before, after):
         # Hodnoty z vypoctu i pripadny neurceny vysledek patri do stejneho radku navodu.
@@ -260,6 +262,31 @@ class ExtendedVisitTests(unittest.TestCase):
                 self.published(20, base["kontrola"]["polozky"][0]["hodnota"], group["hodnota"])
                 best, = [v for v in result["varianty"] if v["nazev"] in group["nejlepsi"]]
                 self.assertEqual(best["volby"], {"vlna.vyplataZisku": 60000, "nitka.vyplataZisku": 60000})
+
+
+class OwnerVisitTests(LinkedVisitCase):
+    root = CASES / "2026-12-19-spolecnik"
+
+    def test_equal_net_payouts(self):
+        result = self.both(21, "--subjekt", "ja", "--ucel", "vyplaty", "--strict")
+        rows = result["varianty"]
+        self.assertEqual([v["osoby"]["ja"]["vyplaty"] for v in rows], [0, 306000, 306000, 255000, 306000])
+        self.assertEqual([v["firmy"]["c"]["nerozdeleno"] for v in rows], [310000, 310000, 310000, 10000, 10000])
+        self.assertEqual(rows[-1]["firmy"]["b"]["nerozdeleno"], 680000)
+
+        table = (self.root / "README.md").read_text(encoding="utf-8").splitlines()
+        for label, row in zip(("Bez výplaty", "A", "B", "C", "B + C"), rows):
+            with self.subTest(case=label):
+                owner = row["osoby"]["ja"]
+                firms = row["firmy"]
+                total = sum(row["udaje"][key]["vyplataZisku"] for key in firms)
+                others = sum(firm["ostatnimHrube"] for firm in firms.values())
+                values = (total, owner["hrubePodily"], owner["vyplaty"], others)
+                self.assertIn(f"| {label} | " + " | ".join(f"{n:,}".replace(",", " ") for n in values) + " |", table)
+                self.assertIsNone(owner["tokPoOdvodech"])
+
+        errors = query(self.root / "21/plan.md", "run", "--subjekt", "ja", "--ucel", "tok", "--strict", error=True)
+        self.assertIn("subjekt.chybi", [e["id"] for e in errors["chyby"]])
 
 
 if __name__ == "__main__":
