@@ -14,7 +14,7 @@ from fixtures import ROOT
 from model_cli import run_model
 from scenarios import compile_document
 
-CASES = ROOT / "tests/zkousky"
+CASES = ROOT / "tests/zkousky/behy"
 ORIGINAL = CASES / "2026-12-12-osobni"
 REPEAT = CASES / "2026-12-19-opakovani"
 LINKED = CASES / "2026-12-19-propojene"

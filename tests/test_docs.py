@@ -89,7 +89,7 @@ def example_command(line):
         return [ROOT / "cz-tax", *shlex.split(line)[1:]]
     if re.fullmatch(r"\./cz-tax (pending|check|compile|show|diff|run|years|report|epo guide) "
                     r"(examples/scenare/[\w-]+|doc/(halere|vystup)"
-                    rf"|tests/zkousky/{VISIT_FOLDER}/[0-9]{{2}}/plan"
+                    rf"|tests/zkousky/behy/{VISIT_FOLDER}/[0-9]{{2}}/plan"
                     r"|examples/denik/(vyhled|2025/skutecnost|2026/plan))\.md"
                     r'( --ready| --varianta "[\w -]+")?'
                     r"( --ucel (dan|dan-celkem|odvody|tok|doplatek|duchodove|zdravotni))?( --strict)?( --json)?"
@@ -222,10 +222,32 @@ class DocumentationTests(TerminalCase):
 
     def test_visit_index(self):
         folder = ROOT / "tests/zkousky"
-        batches = [p for p in folder.iterdir() if p.is_dir() and not p.name.startswith(".")]
-        for batch in batches:
-            self.assertIsNotNone(re.fullmatch(VISIT_FOLDER, batch.name), batch.name)
-        self.check_index(folder, (batch / "README.md" for batch in batches))
+        runs = [p for p in (folder / "behy").iterdir() if p.is_dir() and not p.name.startswith(".")]
+        self.check_index(folder, (run / "README.md" for run in runs))
+        cards = {p.stem: p for p in (folder / "zadani").glob("*.md")}
+        plans = {number: [] for number in cards}
+        for run in runs:
+            self.assertIsNotNone(re.fullmatch(VISIT_FOLDER, run.name), run.name)
+            cases = [p for p in run.iterdir() if p.is_dir() and not p.name.startswith(".")]
+            self.assertTrue(cases, run.name)
+            self.check_index(run, (case / "plan.md" for case in cases))
+            links = LINK.findall((run / "README.md").read_text(encoding="utf-8"))
+            for case in cases:
+                self.assertIn(case.name, cards, run.name)
+                self.assertIn(f"../../zadani/{case.name}.md", links, run.name)
+                plans[case.name].append(f"behy/{run.name}/{case.name}/plan.md")
+
+        # Kazdy radek odkazuje jen na behy, kterych se rozhovor skutecne zucastnil.
+        index = (folder / "README.md").read_text(encoding="utf-8").splitlines()
+        for number, card in cards.items():
+            with self.subTest(case=number):
+                self.assertRegex(number, r"^[0-9]{2}$")
+                title = card.read_text(encoding="utf-8").splitlines()[0].removeprefix("# ")
+                self.assertTrue(title.startswith(f"{number} · "), title)
+                link = f"zadani/{card.name}"
+                rows = [line for line in index if line.startswith(f"| [{title}]({link})")]
+                self.assertEqual(len(rows), 1, title)
+                self.assertCountEqual(LINK.findall(rows[0]), [link, *plans[number]])
 
     def test_cztax_index(self):
         folder = ROOT / "CzTax"

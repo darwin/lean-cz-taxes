@@ -254,15 +254,16 @@ průzkumem zkoušíme přes `just check-report` i při tisku.
 
 ### Předání scénáře dalšímu agentovi
 
-U [deseti zadání ve dvou návštěvách](../tests/zkousky/2026-12-12-osobni/README.md) zaznamenáváme otázky agentů,
-doplněné údaje i výsledné scénáře. [Opakování po vydání katalogu](../tests/zkousky/2026-12-19-opakovani/README.md)
+[Seznam rozhovorů](../tests/zkousky/README.md) spojuje zadání bez výsledků se záznamy jednotlivých běhů.
+U [rozhovorů 01–10](../tests/zkousky/behy/2026-12-12-osobni/README.md) zaznamenáváme otázky agentů,
+doplněné údaje i výsledné scénáře. [Opakování po vydání katalogu](../tests/zkousky/behy/2026-12-19-opakovani/README.md)
 má vlastní plány a používá stejné očekávané částky. Příkaz `python3 -BEs tests/test_visits.py` v rámci `just check`
 ověří výpočty bez volání agentů. Při doplnění nové varianty nebo roku musí zůstat původní vstup
 i výsledek shodný. Zvlášť sledujeme původ úroků, účast na pojištění, čerpání ztráty a označení odhadu.
 
-[Dalších deset zadání](../tests/zkousky/2026-12-19-propojene/zadani.md) pokrývá rodiny, firmy, fond,
-zahraniční platbu, dobropis nad CSV, řadu let a průzkum. Stejný test porovná
-[výsledky obou návštěv](../tests/zkousky/2026-12-19-propojene/README.md)
+Rozhovory 11–20 pokrývají rodiny, firmy, fond, zahraniční platbu, [dobropis nad CSV](../tests/zkousky/zadani/17.md),
+řadu let a průzkum. Stejný test porovná
+[výsledky obou návštěv](../tests/zkousky/behy/2026-12-19-propojene/README.md)
 a ověří také odmítnutí neúplných podkladů, přepočet ročního snímku a vliv potvrzené nulové mzdy na pořadí možností.
 Tyto příklady ověřují práci se vstupem. Do počtu vnějších případů je nezahrnujeme.
 

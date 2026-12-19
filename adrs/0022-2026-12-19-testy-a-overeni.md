@@ -12,7 +12,9 @@ Při úpravě modelu je důležité vědět, odkud každá očekávaná hodnota 
 
 - [Příklady](../examples/README.md) slouží uživatelům. Testy je čtou přímo, aby ověřily zveřejněný postup.
 - [Testy](../tests/README.md) mají společné pomocné funkce v `tests/fixtures/`.
-  [Zkoušky s agenty](../tests/zkousky/README.md) seskupujeme podle data a tématu ve složkách `YYYY-MM-DD-slug`.
+  U [zkoušek s agenty](../tests/zkousky/README.md) má každý rozhovor stálé číslo a zadání v `zadani/NN.md`.
+  Každý běh má vlastní záznam v `behy/YYYY-MM-DD-slug/` a pod původními čísly plány vybraných rozhovorů.
+  Můžeme tak zopakovat libovolnou část sady a porovnat ji s předchozími běhy.
 - [Vnější případy](../validation/README.md) uchovávají výsledky nezávislých zdrojů podle [ADR 0007](0007-2026-12-09-vnejsi-pripady.md).
   Na tyto soubory odkazují také [doklady korekcí](../CzFixes/README.md).
 - [Nástroje](../tools/README.md) lze spouštět bez importu testů. Důkazy v Leanu zůstávají u příslušných modelů.

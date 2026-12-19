@@ -10,15 +10,15 @@ po `lake build`. Pro vlastní údaje si [založte scénář mimo repozitář](..
 | Moje otázka | Hotový scénář | Co v něm najdu |
 | --- | --- | --- |
 | Jaké výdaje mám uplatnit? | [Hlavní živnost](scenare/osvc.md) | Tři varianty se stejnými příjmy i platbami, porovnání čistého toku |
-| Vyplatí se přijmout další práci? | [Zakázka](../tests/zkousky/2026-12-12-osobni/01/plan.md) a [zvýšení mzdy od července](../tests/zkousky/2026-12-12-osobni/08/plan.md) | Náklady zakázky nebo měsíce před zvýšením a po něm |
+| Vyplatí se přijmout další práci? | [Zakázka](../tests/zkousky/behy/2026-12-12-osobni/01/plan.md) a [zvýšení mzdy od července](../tests/zkousky/behy/2026-12-12-osobni/08/plan.md) | Náklady zakázky nebo měsíce před zvýšením a po něm |
 | Jak se liší dvě DPP u jednoho a dvou plátců? | [Mzda, dohody a živnost](scenare/prace.md) | Čistá odměna v měsíci a roční dopad srážkové daně |
 | Kolik dostanu z několika firem? | [Dvě s.r.o.](spolecnik.json) | [Porovnání v HTML](../doc/spolecnik.md) se změnou mzdy a výplatou staršího zisku |
 | Kolik má doplatit s.r.o.? | [Hospodářský rok](dppo.json) | [Výpočet DPPO](../doc/dppo.md) po odpisu, ztrátě a zaplacených zálohách |
 | Co se stane s cenou po registraci k DPH? | [Servis se zálohou](scenare/dph.md) | [Dvě ceny](../doc/dph.md), odpočet z dílů a skutečný odvod |
 | Co udělá s daní prodej akcií? | [Zaměstnání a prodej](scenare/domacnost.md) | Dvě ceny lišící se o korunu, společné podklady pro [děti](scenare/spolecne/rodina.md) a [úroky](scenare/spolecne/hypoteka.md) |
-| Jaký bude doplatek? | [Dary](../tests/zkousky/2026-12-12-osobni/02/plan.md) a [hypotéka](../tests/zkousky/2026-12-12-osobni/07/plan.md) | Zaplacené zálohy, změna odpočtu, nahrazení odhadu potvrzením |
-| Co když při zaměstnání podnikám nebo pronajímám byt? | [Vedlejší živnost](../tests/zkousky/2026-12-12-osobni/04/plan.md) a [nájem](../tests/zkousky/2026-12-12-osobni/05/plan.md) | Účast na pojištění nebo volba výdajů z nájmu |
-| Jak se využije ztráta z minulého roku? | [Dva roky podnikání](scenare/roky.md) a [čerpání ve třech letech](../tests/zkousky/2026-12-12-osobni/06/plan.md) | Přenos zůstatku, jeho uplatnění a další rok |
+| Jaký bude doplatek? | [Dary](../tests/zkousky/behy/2026-12-12-osobni/02/plan.md) a [hypotéka](../tests/zkousky/behy/2026-12-12-osobni/07/plan.md) | Zaplacené zálohy, změna odpočtu, nahrazení odhadu potvrzením |
+| Co když při zaměstnání podnikám nebo pronajímám byt? | [Vedlejší živnost](../tests/zkousky/behy/2026-12-12-osobni/04/plan.md) a [nájem](../tests/zkousky/behy/2026-12-12-osobni/05/plan.md) | Účast na pojištění nebo volba výdajů z nájmu |
+| Jak se využije ztráta z minulého roku? | [Dva roky podnikání](scenare/roky.md) a [čerpání ve třech letech](../tests/zkousky/behy/2026-12-12-osobni/06/plan.md) | Přenos zůstatku, jeho uplatnění a další rok |
 | Co když znám jen část údajů? | [Deník OSVČ](denik/README.md) | Od lednového plánu přes uzavření roku až po výhled na další rok |
 
 <!-- overit -->
@@ -53,11 +53,10 @@ Vyberte si [hlavní činnost](sablony/osvc.md), [mzdu a zálohy](sablony/zamestn
 [vedlejší činnost](sablony/vedlejsi.md),
 [děti a úroky](sablony/domacnost.md), [manžele](sablony/manzele.md),
 [společníka dvou firem](sablony/spolecnik.md) nebo [dva navazující roky](sablony/roky.md).
-[Deset rozhovorů s agentem](../tests/zkousky/2026-12-12-osobni/README.md) ukazuje, které otázky položit
-při první návštěvě a jak při další návštěvě zachovat původní plán.
-[Přehled zkoušek](../tests/zkousky/README.md) zahrnuje i opakování stejných rozhovorů po vydání katalogu.
-[Dalších deset zadání](../tests/zkousky/2026-12-19-propojene/zadani.md) si můžete projít bez nápovědy a potom porovnat
-[výsledky pro rodinu, firmy a DPH](../tests/zkousky/2026-12-19-propojene/README.md).
+
+Chcete si vyzkoušet předání plánu jinému agentovi? Vyberte si [rozhovor](../tests/zkousky/README.md),
+třeba [hypotéku s odhadem úroků](../tests/zkousky/zadani/07.md) nebo [slevu po úhradě služby](../tests/zkousky/zadani/17.md).
+Po druhé návštěvě můžete výsledek porovnat se [záznamy běhů](../tests/zkousky/README.md#záznamy-běhů).
 
 ## Ověřuji model
 

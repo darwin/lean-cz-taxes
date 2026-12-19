@@ -37,4 +37,5 @@ testům EPO stáhne obě zveřejněná schémata XSD a ověří proti nim syntet
 - [Scénáře](fixtures/scenario.py) připravují vstup mimo repozitář a spouštějí `cz-tax`.
   [Pseudoterminál](fixtures/console.py) umožňuje otestovat barvy, šířku výstupu i odpovědi na dotazy.
 - [Čtení Markdownu](fixtures/markdown.py) prochází [uživatelské příklady](../examples/README.md)
-  i [záznamy zkoušek](zkousky/README.md). Uložené plány přepočítáváme bez volání agentů.
+  i [záznamy běhů](zkousky/README.md#záznamy-běhů). [Zadání rozhovorů](zkousky/README.md#zkouškové-rozhovory)
+  lze znovu použít při zkoušce s agenty. Uložené plány přepočítáváme bez volání agentů.

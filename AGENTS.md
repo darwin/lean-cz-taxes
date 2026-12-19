@@ -15,7 +15,9 @@ hranice modelu drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
   a projdi diff včetně odkazů, ukázek a bloků `dane`. Výběr dokumentů sdílí rumdl s testy dokumentace.
   Generovaná znění v `sources/esbirka/` ověřuje manifest.
 - **[Testy](tests/README.md)** patří do `tests/`, sdílené pomocné funkce do `tests/fixtures/`.
-  [Zkoušky s agenty](tests/zkousky/README.md) ukládej do `tests/zkousky/YYYY-MM-DD-slug/` podle data zkoušky.
+  U [zkoušek s agenty](tests/zkousky/README.md) patří zadání bez výsledků do `tests/zkousky/zadani/NN.md`.
+  Běh celé sady nebo její části ulož do `tests/zkousky/behy/YYYY-MM-DD-slug/`. Zachovej čísla rozhovorů
+  a doplň odkazy na běh i jednotlivé plány do přehledu.
   Ukázky pro uživatele v `examples/` ověřuj přímo podle [ADR 0022](adrs/0022-2026-12-19-testy-a-overeni.md).
 - **Struktura `CzLaw/<předpis>/<téma>/`.** Kořen `CzLaw` je české právo, pod ním předpis podle zažité zkratky nebo
   krátkého názvu (`Zdp` = 586/1992 Sb., `Dph` = 235/2004 Sb., `DanovyRad` = 280/2009 Sb., `ZdravotniPojistne` = 592/1992
