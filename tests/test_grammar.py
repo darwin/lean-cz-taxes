@@ -228,7 +228,11 @@ class CatalogTests(unittest.TestCase):
             return lean_keys("Broker", "def " + group + "Keys")
         self.assertEqual(self.keys("udalostBrokera"), keys("payment") | keys("event") | keys("dividend") | keys("sale"))
         self.assertEqual(self.keys("nakladBrokera"), keys("payment") | {"metodaKurzu"})
-        self.assertEqual(lookup(self.catalog, "varianta", "broker.poplatky")["csv"]["povinne"], ["id", "prodej"])
+        for context in ("varianta", "osoba"):
+            self.assertEqual(lookup(self.catalog, context, "broker.poplatky")["csv"]["povinne"], ["id", "prodej"])
+        self.assertEqual(self.keys("pohyby"), lean_keys("Linked/People", "o.object field"))
+        for key in ("tokBrokera", "dalsiTok"):
+            self.assertEqual(lookup(self.catalog, "osoba", key + ".prijato")["definice"]["typ"], "halere")
 
     def test_group_fields(self):
         for module, names in [

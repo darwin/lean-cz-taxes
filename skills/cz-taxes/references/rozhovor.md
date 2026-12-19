@@ -53,6 +53,8 @@ U potvrzených zahraničních dividend jednotlivce nabídni [výpis brokera](../
 v Markdownu nebo místním CSV. Stačí potřebné řádky bez osobních údajů. Ověř stát zdroje, hrubou částku,
 srážku v téže měně, kurz a jeho jednotky, metodu za rok, použití prostého zápočtu a smluvní limit.
 Obě volby porovnej změnou `broker.zaklad`. Odvozené součty už ručně nepřidávej.
+U [osoby v propojeném plánu](spolecnik.md#když-má-společník-soukromý-výpis) připoj výpis přímo k ní.
+Původ řádku pak hledej přes `odvozeno` a `puvod` příslušné varianty.
 
 U [spárovaných prodejů akcií](../../../doc/vstup/prijmy.md#spárované-prodeje-akcií) ověř přímé nabytí,
 prodanou část, cenu nákupu, tržbu, poplatky, příslušné kurzy a zahrnutí všech brokerů. Nevybírej sám

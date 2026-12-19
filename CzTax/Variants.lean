@@ -176,18 +176,42 @@ private def expandedValues (value : Json) : Except String (List Json) := do
 def expandNamed (value : Json) : Except String String := do
   return (toJson (← expandedValues value)).compress
 
+/-- Vypis rozbalime az po dedeni. Do vypoctu vstupuji rocni polozky, do dokladu i puvodni radky. -/
+def expandBroker (year : Nat) (path : String) (input : Json) : Except String (Json × Option Broker.Prepared) := do
+  let .obj fields := input | return (input, none)
+  unless fields.contains "broker" do return (input, none)
+  let r ← Broker.prepare year path input
+  if let some item := r.missing.head? then
+    let key := (item.getObjValAs? String "pole").toOption.getD "broker"
+    throw s!"{path}.{key}: potvrďte roční součet v celých Kč"
+  return (mergePatch (.obj (fields.erase "broker")) r.patch, some r)
+
+private def missingFor (year : Nat) (path : String) (v : Json) (linked : Bool) : Except String (List Json) := do
+  let entries ← if linked then do
+      let .ok (.obj people) := v.getObjVal? "udaje" | throw s!"{path}.udaje: chybí vstup"
+      pure people.toList
+    else pure [("", v)]
+  let mut missing := #[]
+  for (id, data) in entries do
+    unless (data.getObjVal? "broker").isOk do continue
+    let whereAt := if linked then s!"{path}.udaje.{id}" else path
+    let result ← Broker.prepare year whereAt data
+    for item in result.missing do
+      let key := (item.getObjValAs? String "pole").toOption.getD "broker"
+      missing := missing.push (if linked then item.setObjVal! "pole" (.str s!"{id}.{key}") else item)
+  return missing.toList
+
 /-- Pred vyberem uplnych variant zjistime, ktere uhrny jeste vyzaduji potvrzeni.
 Neuplnost ci chybu jedne varianty nesmime prenaset na ostatni. -/
 def brokerPending (value : Json) : Except String String := do
-  let root ← inputObj "$" value ["rok", "varianty"]
+  let root ← inputObj "$" value ["rok", "varianty", "druh"]
+  let linked := root.field "druh" .null == .str "propojeny"
   let year := (← requiredAmount root "rok").toNat
   let vs ← expandedValues (Json.mkObj [("varianty", root.field "varianty" .null)])
   return (toJson (vs.zipIdx.map fun (v, i) =>
-    if (v.getObjVal? "broker").isOk then
-      match Broker.prepare year s!"$.varianty[{i}]" v with
-      | .ok result => toJson result.missing
-      | .error msg => .str msg
-    else Json.arr #[])).compress
+    match missingFor year s!"$.varianty[{i}]" v linked with
+    | .ok items => toJson items
+    | .error msg => .str msg)).compress
 
 def annualParams (root : InputObj) : Except String (Params × Bool) := do
   let forms ← match root.field "korekce" (.str "formulare") with
@@ -260,6 +284,13 @@ private def annualKeyErrors (value : Json) (error : String) : String := Id.run d
       errors := errors ++ (collectKeyErrors groups s!"$.varianty[{i}]" (.str "varianta") patch).toArray
   return if errors.contains error then String.intercalate "\n" errors.toList else error
 
+def parseAnnualColumns (p : Params) (forms : Bool) (j : InputObj) (name : String)
+    (broker : Option Broker.Prepared) : Except String (List Variant) :=
+  (parseColumns p forms j name).mapError fun msg =>
+    match broker with
+    | some r => r.sourceError j.path msg
+    | none => msg
+
 private def parseAnnual (value : Json) : Except String (Params × List Variant × Json) := do
   let root ← inputObj "$" value annualKeys
   let (p, forms) ← annualParams root
@@ -273,21 +304,9 @@ private def parseAnnual (value : Json) : Except String (Params × List Variant �
   for (value, i) in vs.toList.zipIdx do
     let path := s!"$.varianty[{i}]"
     let (input, base) ← expandBase path value earlier
-    let prepared ← if (input.getObjVal? "broker").isOk then do
-        let result ← Broker.prepare p.year path input
-        if let some item := result.missing.head? then
-          let key := (item.getObjValAs? String "pole").toOption.getD "broker"
-          throw s!"{path}.{key}: potvrďte roční součet v celých Kč"
-        pure (some result)
-      else pure none
-    let annual := match prepared, input with
-      | some r, .obj fields => mergePatch (.obj (fields.erase "broker")) r.patch
-      | _, _ => input
+    let (annual, prepared) ← expandBroker p.year path input
     let j ← inputObj path annual ("spoluprace" :: variantKeys)
-    let columns ← (parseColumns p forms j s!"varianta {i + 1}").mapError fun msg =>
-      match prepared with
-      | some r => r.sourceError path msg
-      | none => msg
+    let columns ← parseAnnualColumns p forms j s!"varianta {i + 1}" prepared
     let linked := columns.zipIdx.map fun (v, k) =>
       { v with broker := prepared.map (·.audit), base := base.bind fun (first, count) => if k < count then some (first + k) else none }
     earlier := earlier ++ [((columns.head?.map (·.name)).getD "", input, variants.length, columns.length)]

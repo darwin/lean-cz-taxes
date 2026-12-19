@@ -197,6 +197,13 @@ Bez podkladů k roční DPFO je doklad `null`. Evidence dítěte sama nevytvář
 `osoby.<id>.zapocet` sčítá uplatněný zápočet v obecném i samostatném základu. Pokud není celočíselný,
 vrací se přesný zlomek s poli `citatel` a `jmenovatel`. Rozpis obou částí najdete v `radky` ročního dokladu.
 
+U [osoby s výpisem](propojene-scenare.md#jak-připojit-soukromý-výpis) najdete v `doklady[i].broker` také
+`tokPodleVypisu`. Ukazuje dividendy po srážce, tržby, nákupy a poplatky daného roku před českou daní.
+Hodnota `osoby.<id>.tokBrokera` odpovídá potvrzenému toku z těchto operací. Může se od přepočtu lišit.
+Bez potvrzení jsou tato hodnota a `tokPoOdvodech` neurčené. Pole `zahraniciPoSrazce` patří jen ke zkratce
+`zahranicniDividenda`. V `odvozeno` dané varianty dohledáte vstupy pro jednotlivé zápočty a prodeje,
+v `puvod` jejich umístění v podkladech.
+
 U [dvou hypoték](../tests/zkousky/behy/2026-12-19-propojene/12/plan.md) zůstane ze 170 000 Kč úroků za byt po započtení
 domu v `hypoteky.byt.poLimitu` částka 90 000 Kč. Rozdíl 80 000 Kč přesahuje strop. Pole `podily` rozdělí
 zbývajících 90 000 Kč mezi žadatele. V `neuplatneno` je jen zbytek po tomto dělení na celé koruny,

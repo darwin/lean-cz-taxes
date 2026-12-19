@@ -164,11 +164,14 @@ class Document:
     def sites(self, part):
         return detailed({**self.options.sources({}), **part.options.sources({}), **part.sources})
 
+    def broker_field(self, key, prefix="broker."):
+        return (key.partition(".")[2] if self.linked else key).startswith(prefix)
+
     def notes(self):
         """Podklady k vysledkum v poradi variant nebo let, mimo cisty vstup modelu."""
-        return [{key: site.position() if key.startswith("broker.") else site.annotation()
+        return [{key: site.position() if self.broker_field(key) else site.annotation()
                  for key, site in self.sites(part).items()
-                 if key.startswith("broker.") or site.status == "odhad" or site.origin or site.confirmed}
+                 if self.broker_field(key) or site.status == "odhad" or site.origin or site.confirmed}
                 for part in self.sections]
 
     def pending(self):
@@ -192,10 +195,11 @@ class Document:
             yield entry
 
     def broker_pending(self, pending, names):
-        if self.linked or self.series or not any("broker" in v for v in self.data["varianty"]):
+        if self.series or not any(self.broker_field(k) for part in self.sections for k in part.sources):
             return
+        data = {k: self.data[k] for k in ("rok", "varianty", "druh") if k in self.data}
         try:
-            checks = run_model({k: self.data[k] for k in ("rok", "varianty")}, "broker", parse_float=Decimal)
+            checks = run_model(data, "broker", parse_float=Decimal)
         except ValueError as error:
             raise self.model_error(error) from None
         for part, result in zip(self.sections, checks):
@@ -588,9 +592,10 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
             value = None
         else:
             value, site = assignment_value(command, assignment, key)
-        if key.startswith("broker.udalosti."):
+        if document.broker_field(key, "broker.udalosti."):
             parts = key.split(".")
-            event = ".".join(parts[:5] if parts[3:4] == ["poplatky"] else parts[:3])
+            end = 4 if document.linked else 3
+            event = ".".join(parts[:end + 2] if parts[end:end + 1] == ["poplatky"] else parts[:end])
             if event in fields.csv_sites:
                 raise site.error("Stejné ID je už v CSV této varianty.", key)
         fields.put(key, value, site)

@@ -125,7 +125,7 @@ def table_rows(raw, name, table):
 def import_csv(fields, key, site, token, root, fingerprints, linked):
     ledger, _, table = key.rpartition(".")
     if table in BROKER_TABLES:
-        allowed = not linked and ledger == "broker"
+        allowed = re.fullmatch(rf"{KEY}\.broker" if linked else "broker", ledger)
     else:
         allowed = table in COLUMNS and re.fullmatch(rf"{KEY}\.dph" if linked else "dph", ledger)
     if not allowed:

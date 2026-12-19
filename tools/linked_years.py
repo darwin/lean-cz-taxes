@@ -273,7 +273,7 @@ def execute(args, document, notify):
         outcome = record["vysledek"]
         if args.command == "show":
             trial = outcome["varianty"][0]
-            trial["odvozeno"] = linked.derived_sources(trial)
+            trial["odvozeno"] = linked.derived_sources(trial, outcome["doklady"])
             outcome["puvod"] = {trial["nazev"]: {k: v.position() for k, v in document.sites(section).items()}}
             if section.vat_names:
                 outcome["jmenaRadku"] = {trial["nazev"]: section.vat_names}

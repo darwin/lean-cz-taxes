@@ -75,8 +75,9 @@ def evaluate (p : Plan) (params : Params) (forms : Bool) (cache : Cache) :
 
 private def delta (before after : Json) (metrics : List String) : Json :=
   let changed := (before.getObjVal? "clenstvi").toOption != (after.getObjVal? "clenstvi").toOption
-  let diff (k : String) : Option Int := do
-    if changed then none else return (← intField after k) - (← intField before k)
+  let metrics := if (after.getObjVal? "tokBrokera").isOk then "tokBrokera" :: metrics else metrics
+  let diff (k : String) : Option Json := do
+    if changed then none else return amountJson ((← moneyField after k) - (← moneyField before k))
   Json.mkObj ((if changed then [("duvod", .str "Změnilo se složení domácnosti.")] else []) ++
     metrics.map fun k => (k, toJson (diff k)))
 

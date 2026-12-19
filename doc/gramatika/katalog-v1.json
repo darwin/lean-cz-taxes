@@ -618,9 +618,18 @@
         "pouzeEvidence": {"typ": "priznak", "vychozi": false, "popis": "Při ano je dovoleno jen další pole rodice. Pro osobu se nepočítá přiznání."},
         "rodice": {"typ": {"seznam": "id"}, "vychozi": [], "popis": "Jiné deklarované osoby.", "jedinecne": true},
         "prohlaseniU": {"typ": ["id", {"mapa": {"seznam": "mesic"}, "klic": "firma"}], "priVynechani": "Při mzdě z firmy v plánu je povinné.", "popis": "Jeden plátce pro celý rok nebo seznamy měsíců podle firem. Prázdný objekt znamená žádné prohlášení."},
+        "broker": {"typ": "broker", "priVynechani": "Bez výpisu.", "vylucuje": ["tok"], "popis": "Výpis této osoby bez spolupráce manželů. Odvozené částky nezadávejte také ručně. K osobnímu toku je třeba tokBrokera."},
+        "tokBrokera": {"typ": ["text", "pohyby"], "priVynechani": "S výpisem lze určit daň, osobní tok chybí.", "vyzaduje": ["broker"], "popis": "Hodnota podleVypisu potvrzuje datum a korunovou hodnotu každého pohybu. Jinak zadejte obě skutečné částky za rok pouze za tento výpis."},
         "zahranicniDividenda": {"typ": "dividenda", "priVynechani": "Nezadáno.", "vylucuje": ["samostatnyZaklad", "zapocetZahranicniDane"]},
-        "dalsiTok": {"typ": "tok", "priVynechani": "Další tok není doložen.", "vylucuje": ["tok"], "popis": "Pouze s automatickými příjmy."},
+        "dalsiTok": {"typ": "pohyby", "priVynechani": "Další tok není doložen.", "vylucuje": ["tok"], "popis": "Pouze s automatickými příjmy. Vynechte vše zahrnuté do tokBrokera."},
         "dph": {"typ": "dphPlanu", "priVynechani": "Nezadáno."}
+      }
+    },
+    "pohyby": {
+      "zdroj": "CzTax/Linked/People.lean",
+      "pole": {
+        "prijato": {"typ": "halere", "povinne": true},
+        "zaplaceno": {"typ": "halere", "povinne": true}
       }
     },
     "dividenda": {

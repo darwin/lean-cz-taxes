@@ -6,7 +6,7 @@ za rok 2026. Příkazy spouštějte z kořene projektu po `lake build`.
 
 [Jeden živnostník](#kdy-stačí-jeden-člověk) · [Dítě](#kdo-uplatní-klárku) ·
 [Hypotéka](#co-změní-společná-hypotéka) · [Dvě firmy](#ze-které-firmy-vyplatit-zisk) ·
-[Mzdy a živnost](#co-když-jan-navíc-podniká) ·
+[Soukromý výpis](#jak-připojit-soukromý-výpis) · [Mzdy a živnost](#co-když-jan-navíc-podniká) ·
 [Společná firma](#když-jsou-manželé-také-společníci) · [Fond a holding](fond-a-holding.md)
 
 [Rodina a Ateliér](../examples/scenare/rucne.md) spojuje v jednom dokumentu mzdy, volbu rodiče,
@@ -232,6 +232,37 @@ Tyto volby už dnes najdete v [interaktivním srovnání](spolecnik.md#vyzkouše
 nad [vstupem v JSON](../examples/spolecnik.json). Pro tabulku nechte zahraniční dividendu vypnutou.
 Potom ji zkuste zapnout u současného stavu. Při modelovém příjmu 100 000 Kč, zahraniční srážce 10 000 Kč
 a zadaném smluvním limitu 15 % vyjde zápočet 10 000 Kč a čistý příjem 908 560 Kč.
+
+## Jak připojit soukromý výpis
+
+[Eva porovnává mzdu a podíl z Dílny](../examples/scenare/investor.md). Do stejného plánu si k osobě
+`eva` přidala [výpis brokera](vstup/prijmy.md#výpis-brokera). Z účtu doložila, že částky v Kč po přepočtu
+i data odpovídají skutečným platbám. Proto zadala `tokBrokera = podleVypisu`.
+
+- Z dividend jí po zahraniční srážce zůstalo 121 000 Kč.
+- Letos prodala akcie za 200 000 Kč, zaplatila za ně 150 000 Kč a na poplatcích dalších 1 000 Kč.
+  Kdyby nákup uhradila loni, do letošního toku by vstoupila jen tržba a letošní poplatky.
+- Z výpisu tedy přibylo 170 000 Kč před českou daní. Čistý roční tok včetně mzdy činí 631 884 Kč.
+  Po rozdělení zisku Dílny vzroste na 801 884 Kč.
+
+Ve třetí variantě stačí opravit `eva.broker.udalosti.rijen.srazka`. Eva tehdy skutečně dostala o 2 500 Kč víc.
+Po přepočtu zápočtu vyšla česká daň vyšší o 2 494 Kč. Celkem zůstalo 801 890 Kč.
+Původní CSV i první dvě varianty se zachovaly.
+
+```bash
+./cz-tax diff examples/scenare/investor.md --subjekt eva --ucel tok --strict --detail
+./cz-tax show examples/scenare/investor.md --json
+./cz-tax katalog osoba tokBrokera --json
+```
+
+**Když skutečné platby nesouhlasí s daňovým přepočtem**, zadejte místo `podleVypisu` celkové přijaté
+a vydané Kč za tyto obchody v daném roce do `tokBrokera.prijato` a `tokBrokera.zaplaceno`.
+Obě částky uveďte na haléře. U dividend odečtěte zahraniční srážku jen jednou.
+Po změně výpisu ověřte, zda se změnily i tyto částky. Bez doložení toku lze stále spočítat daň.
+
+Mzdu a podíly z firem plán přidá sám. Jiné pohyby, třeba skutečné platby za zvlášť posouzené
+[deriváty](vstup/ostatni.md#deriváty), patří do `dalsiTok` také na haléře. Daňové příjmy a výdaje derivátů zadejte
+samostatně přes `ostatni.derivaty`. Ověřte, že se žádná platba v těchto údajích o toku neopakuje.
 
 ## Co když Jan navíc podniká
 

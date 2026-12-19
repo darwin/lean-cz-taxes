@@ -84,6 +84,10 @@ zakládá povinnost přímo odstavec 7.
   bez souvisejících výdajů. Druh příjmu, datum, kurz, stát a použití smlouvy potvrzuje uživatel.
   Přepočet se kontroluje na haléře. [Směr zaokrouhlení](otazky.md#16-celé-koruny-u-zahraničního-zápočtu)
   úhrnů za stát na celé Kč zůstává na vstupu.
+  [U osoby ve společném plánu](propojene-scenare.md#jak-připojit-soukromý-výpis) se výpis nekombinuje se
+  spoluprací manželů. Pro výpočet toku uživatel potvrzuje skutečná data a korunové částky nebo zadává
+  skutečné příjmy a platby zvlášť. Výpis zahrnuje jen uvedené dividendy a uzavřené prodeje včetně
+  přiřazených nákupů a poplatků. Jiné pohyby na účtu včetně nákupů dosud držených akcií doplní uživatel.
   [Spárované prodeje](vstup/prijmy.md#spárované-prodeje-akcií) vyžadují úplný výpis za rok, přímé nabytí,
   přiřazené náklady a nulovou zahraniční srážku. Výběr kusů, přeměny a vazby na opce model neřeší.
 - Zápočet zahraniční daně (§ 38f) počítá model jen jako prostý zápočet ze zadaných položek `zapocetZahranicniDane`.

@@ -10,10 +10,10 @@ from scenarios import displayed_fields
 from terminal import safe
 
 LABEL = dict(danPoBonusu="Daň po bonusu", danCelkem="Daň celkem v ČR", odvody="Odvody v ČR",
-             tokPoOdvodech="Čistý tok", hrubaMzda="Hrubá mzda", vyplaty="Přijato po srážkách",
+             tokPoOdvodech="Čistý tok", tokBrokera="Tok z výpisu brokera", hrubaMzda="Hrubá mzda", vyplaty="Přijato po srážkách",
              hrubePodily="Přijato hrubého", srazka="Srážka z příjmů", socialniZamestnance="Sociální ze mzdy",
              zdravotniZamestnance="Zdravotní ze mzdy", zdravotni="Zdravotní OSVČ", duchodove="Důchodové OSVČ",
-             doplatekDane="Doplatek", zahraniciPoSrazce="Ze zahraničí", naklad="Náklady na mzdy", dan="DPPO",
+             doplatekDane="Doplatek", zahraniciPoSrazce="Samostatně zadaná dividenda po srážce", naklad="Náklady na mzdy", dan="DPPO",
              poDani="Výsledek po dani", nerozdeleno="Zbývá ze staršího zisku", ostatnimHrube="Ostatním hrubého",
              vyplaceno="Vyplaceno hrubého", zbyvaZisk="Zbývá ze zisku", zbyvaMajetek="Zbývá z majetku")
 HEADLINES = {"osoba": ("danPoBonusu", "vyplaty", "tokPoOdvodech"),
@@ -30,7 +30,7 @@ MODE = dict(zahranicniPodil="zahraniční podíl", zahranicniMatka="platba zahra
 def money(value, sign=False):
     if value is None:
         return "—"
-    return ("+" if sign and value > 0 else "") + f"{value:,}".replace(",", " ") + " Kč"
+    return ("+" if sign and value > 0 else "") + f"{value:,}".replace(",", " ").replace(".", ",") + " Kč"
 
 
 def choice(value):

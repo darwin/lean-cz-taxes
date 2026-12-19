@@ -5,7 +5,7 @@ from itertools import chain
 
 from model_cli import build_receipt, money_json, run_model
 import review
-from scenarios import leaves, within
+from scenarios import ancestors, leaves, within
 
 
 GROUPS = {"osoba": "osoby", "firma": "firmy", "domacnost": "domacnosti",
@@ -191,19 +191,40 @@ def survey_groups(result):
     return list(groups.values())
 
 
-def derived_sources(row):
+def derived_sources(row, docs):
     """Propojime odvozene polozky dokladu s cestami skutecnych podkladu v teto variante."""
     data = row["udaje"]
     fields = dict(leaves(data))
+    # Jeden pruchod i pro dlouhy vypis, kazdy prodej ma vlastni odkaz na radek.
+    by_path = {}
+    for key in fields:
+        for path in (key, *ancestors(key)):
+            by_path.setdefault(path, []).append(key)
     sources = {}
 
     def link(target, *paths):
-        sources[target] = sorted(set(sources.get(target, [])) | {k for k in fields if any(within(k, path) for path in paths)})
+        sources[target] = sorted(set(sources.get(target, [])) | {k for path in paths for k in by_path.get(path, ())})
 
     for who, person in row["osoby"].items():
         if person["doklad"] is None:
             continue
         prefix = f"doklady[{person['doklad']}].vstup."
+        if audit := docs[person["doklad"]].get("broker"):
+            base = f"{who}.broker."
+            method = base + "metodaKurzu"
+            for index, key in enumerate(audit["prodeje"]):
+                link(prefix + f"ostatni.akcie[{index}]", method, base + "vsechnyProdeje", base + "udalosti." + key)
+            for index, total in enumerate(audit["soucty"]):
+                paths = [method, base + "zaklad", base + "potvrzeni." + total["stat"]]
+                paths.extend(base + "udalosti." + key for key in total["udalosti"])
+                link(prefix + f"zapocetZahranicniDane[{index}]", *paths)
+                target = "kapital.ostatni" if "kapital" in audit["vstup"] else "samostatnyZaklad.zahranicniDividendy"
+                link(prefix + target, *paths)
+            if person["tokBrokera"] is not None:
+                paths = [f"{who}.tokBrokera"]
+                if data[who]["tokBrokera"] == "podleVypisu":
+                    paths.extend([method, base + "udalosti"])
+                link(f"osoby.{who}.tokBrokera", *paths)
         if employers := person.get("platci"):
             wages = [f"{firm}.mzda.{who}" for firm in employers]
             link(prefix + "prace", f"{who}.prohlaseniU", *wages)
@@ -393,7 +414,7 @@ def execute(args, document, notify):
     if args.command in ("show", "report") or (args.command == "run" and args.json):
         for row in chain(result["varianty"], [result.get("zakladPruzkumu")]):
             if row and "chyba" not in row:
-                row["odvozeno"] = derived_sources(row)
+                row["odvozeno"] = derived_sources(row, result["doklady"])
     result["oddeleno"] = document.detached
     if args.command == "report":
         return render(result, args.html)

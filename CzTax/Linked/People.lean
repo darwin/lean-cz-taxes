@@ -119,30 +119,46 @@ structure Annual where
   abroad : Option Int
   work : List Job
   input : InputObj
+  broker : Option Broker.Prepared
 
 def prepare (p : Plan) (homes : List Family) (id : String) (index : Nat) (work : List Job) : Except String Annual := do
   let o ← p.get id
-  let mut data ← applyFamilies homes id o (only o variantKeys)
+  let mut data ← applyFamilies homes id o (only o ("broker" :: variantKeys))
   if !work.isEmpty then data := data.setObjVal! "prace" (← contracts index o work)
   else if has o "prohlaseniU" then throw s!"{o.path}.prohlaseniU: firma nevyplácí mzdu"
-  let (annual, abroad) ← foreignDividend o data
-  return ⟨id, annual, abroad, work, o⟩
+  let (raw, broker) ← expandBroker p.year o.path data
+  if has o "zahranicniDividenda" && broker.any (fun b => (b.patch.getObjVal? "zapocetZahranicniDane").isOk) then
+    throw s!"{o.path}.zahranicniDividenda: dividendy už vyplývají z výpisu"
+  if broker.isSome && homes.any (fun h => h.cooperation.any fun (src, dst, _) => id == src || id == dst) then
+    throw s!"{o.path}.broker: výpis zatím nelze spojit se spoluprací manželů"
+  let (annual, abroad) ← foreignDividend o raw
+  return ⟨id, annual, abroad, work, o, broker⟩
 
-def Cache.add (cache : Cache) (params : Params) (forms : Bool) (path id : String) (data : Json)
+def Cache.add (cache : Cache) (params : Params) (forms : Bool) (a : Annual)
     (pair : Option (Json × Nat)) : Except String (Cache × Nat × Assessment) := do
+  let ⟨id, data, _, _, o, broker⟩ := a
+  let path := o.path
   let (source, column) := pair.getD (data, 0)
-  let key := id ++ "." ++ toString column ++ "." ++ source.compress
+  -- Stejne rocni soucty mohou pochazet z ruznych radku vypisu.
+  let original := if broker.isSome then source.setObjVal! "broker" (o.field "broker" .null) else source
+  let key := id ++ "." ++ toString column ++ "." ++ original.compress
   if let some i := cache.indices.get? key then
     if let some r := cache.assessed[i]? then return (cache, i, r)
   let j ← inputObj path source ("spoluprace" :: variantKeys)
-  let columns ← parseColumns params forms j id
+  let columns ← parseAnnualColumns params forms j id broker
   let some item := columns[column]? | throw s!"{path}: chybí poplatník"
-  let v := { item with name := id }
+  let audit := broker.map fun b => b.audit.setObjVal! "tokPodleVypisu" b.flow.json
+  let v := { item with name := id, broker := audit }
   let r ← (v.assess params).mapError fun e => s!"{path}.pojistne: {e}"
   let i := cache.assessed.size
   return (⟨cache.indices.insert key i, cache.assessed.push r, cache.inputs.push data⟩, i, r)
 
 def intField (row : Json) (key : String) : Option Int := (row.getObjVal? key >>= Json.getInt?).toOption
+
+def moneyField (row : Json) (key : String) : Option Rat := do
+  let .num n ← (row.getObjVal? key).toOption | none
+  let cents ← wholeValue (n.mantissa * 100) n.exponent
+  return (cents : Rat) / 100
 
 def personalKeys := ["danPoBonusu", "danCelkem", "odvody", "tokPoOdvodech", "hrubePodily", "vyplaty", "srazka",
   "hrubaMzda", "zahraniciPoSrazce", "zdravotni", "duchodove", "socialniZamestnance", "zdravotniZamestnance",
@@ -158,13 +174,30 @@ private def incomplete (params : Params) (o : InputObj) (r : Assessment) : Optio
     return some "Ověřte pojistné a minimum u DPP přes prace."
   return none
 
+private def cashBalance (o : InputObj) (field : String) : Except String Rat := do
+  let a ← o.object field ["prijato", "zaplaceno"]
+  for k in ["prijato", "zaplaceno"] do
+    unless has a k do throw s!"{a.path}.{k}: chybí skutečná částka"
+  return (← centAmount a "prijato") - (← centAmount a "zaplaceno")
+
+/-- Danovy kurz ani datum obchodu samy nepotvrzuji pohyb na uctu. -/
+private def brokerCash (o : InputObj) (broker : Option Broker.Prepared) : Except String (Option Rat) := do
+  let some b := broker | do
+    if has o "tokBrokera" then throw s!"{o.path}.tokBrokera: chybí výpis brokera"
+    return some 0
+  unless has o "tokBrokera" do return none
+  match o.field "tokBrokera" .null with
+  | .str "podleVypisu" => return some b.flow.net
+  | .obj _ => return some (← cashBalance o "tokBrokera")
+  | _ => throw s!"{o.path}.tokBrokera: potvrďte podleVypisu nebo zadejte prijato a zaplaceno"
+
 structure Person where
   row : Json
   costs : List Pay
 
 def person (params : Params) (forms : Bool) (homes : List Family) (prepared : List Annual)
     (a : Annual) (income : List Transfer) (cache : Cache) : Except String (Cache × Person) := do
-  let ⟨id, annual, abroad, work, o⟩ := a
+  let ⟨id, annual, abroad, work, o, broker⟩ := a
   let mut pair := none
   for (src, dst, spec) in homes.filterMap (·.cooperation) do
     if id != src && id != dst then continue
@@ -172,14 +205,11 @@ def person (params : Params) (forms : Bool) (homes : List Family) (prepared : Li
     let some partner := prepared.find? (·.id == dst) | throw s!"{o.path}: chybí manžel"
     let source := owner.data.setObjVal! "spoluprace" (spec.setObjVal! "manzel" partner.data)
     pair := some (source, if id == src then 0 else 1)
-  let auto := !work.isEmpty || !income.isEmpty || abroad.isSome
+  let portfolio ← brokerCash o broker
+  let auto := !work.isEmpty || !income.isEmpty || abroad.isSome || broker.isSome
   if auto && has o "tok" then throw s!"{o.path}.tok: další platby patří do dalsiTok"
   if !auto && has o "dalsiTok" then throw s!"{o.path}.dalsiTok: bez automatických příjmů použijte tok"
-  let extra ← o.object "dalsiTok" ["prijato", "zaplaceno"]
-  let other ← if has o "dalsiTok" then do
-      let got ← requiredAmount extra "prijato"
-      pure (got - (← requiredAmount extra "zaplaceno"))
-    else pure 0
+  let other ← if has o "dalsiTok" then cashBalance o "dalsiTok" else pure 0
   let pay := cash income
   let unresolved := income.any (·.unresolved)
   let mut reasons := []
@@ -189,7 +219,7 @@ def person (params : Params) (forms : Bool) (homes : List Family) (prepared : Li
     let row := Json.mkObj (pay ++ missing ++ [("doklad", .null),
       ("upozorneni", toJson ("Chybí údaje pro roční daň osoby." :: reasons))])
     return (cache, ⟨row, []⟩)
-  let (next, i, r) ← cache.add params forms o.path id annual pair
+  let (next, i, r) ← cache.add params forms a pair
   let costs : List Pay := work.flatMap fun job =>
     let rows := r.variant.insurance.filter (·.payer == some job.payer)
     rows.map fun i =>
@@ -207,20 +237,25 @@ def person (params : Params) (forms : Bool) (homes : List Family) (prepared : Li
                     "prace", "dpp", "mzdyPoMesicich"].any (has o)
   let (dues, flow) := r.totals
   let total := dues + withheld
-  let mut after := flow
+  let mut after := flow.map fun n => (n : Rat)
   if auto then
+    if portfolio.isNone then
+      reasons := "Potvrďte tokBrokera = podleVypisu nebo zadejte tokBrokera.prijato a tokBrokera.zaplaceno." :: reasons
     if needsFlow && !has o "dalsiTok" then
       reasons := "Doplňte dalsiTok.prijato a dalsiTok.zaplaceno mimo automatické příjmy." :: reasons
     else
-      after := some ((if work.isEmpty then 0 else salary) + abroad.getD 0 + net + other - dues + r.variant.employment.refunded)
+      let base := (if work.isEmpty then 0 else salary) + abroad.getD 0 + net - dues + r.variant.employment.refunded
+      after := portfolio.map fun amount => base + other + amount
   if let some why := limited then reasons := why :: reasons
   let known := !unresolved && limited.isNone
-  let info := [("spoluprace", toJson pair.isSome), ("doklad", toJson i), ("upozorneni", toJson reasons), ("hrubaMzda", toJson salary),
+  let flowInfo := broker.toList.map fun _ => ("tokBrokera", toJson (portfolio.map amountJson))
+  let info := flowInfo ++ [("spoluprace", toJson pair.isSome), ("doklad", toJson i),
+    ("upozorneni", toJson reasons), ("hrubaMzda", toJson salary),
     ("zahraniciPoSrazce", toJson (abroad.getD 0)), ("zapocet", exactNumber ((r.credit.map fun c => c.1 + c.2.1).getD 0)),
     ("platci", Json.mkObj (work.map fun job => (job.company, toJson job.payer))),
     ("danPoBonusu", if unresolved then .null else toJson tax),
     ("danCelkem", if unresolved then .null else toJson (tax.map (· + r.outsideTax + domestic))),
-    ("odvody", if known then toJson total else .null), ("tokPoOdvodech", if known then toJson after else .null),
+    ("odvody", if known then toJson total else .null), ("tokPoOdvodech", if known then toJson (after.map amountJson) else .null),
     ("doplatekDane", if unresolved then .null else toJson (intField (r.paymentAmounts params) "doplatekDane"))]
   let insurance := ["zdravotni", "duchodove", "socialniZamestnance", "zdravotniZamestnance"]
   return (next, ⟨Json.mkObj (info ++ pay ++ insurance.map fun k => (k, toJson (intField amounts k))), costs⟩)
@@ -230,8 +265,8 @@ def familyRow (f : Family) (people : Fields) : Fields := Id.run do
   let rows := f.members.filterMap (fun id => people.lookup id)
   let complete := f.timeline.all fun (who, ms) => !f.members.contains who || ms.length == 12
   let sums := personalKeys.map fun k =>
-    let values := rows.mapM fun row => intField row k
-    (k, if complete then toJson (values.map List.sum) else .null)
+    let values := rows.mapM fun row => moneyField row k
+    (k, if complete then toJson (values.map fun vs => amountJson vs.sum) else .null)
   let details := [("clenove", toJson f.members), ("clenstvi", Json.mkObj (f.timeline.map fun (who, ms) =>
     (who, monthNumbers ms))), ("manzele", toJson f.spouses)]
   let reason := if complete then [] else [("duvod", .str "Členství poplatníků trvá jen část roku.")]

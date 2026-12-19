@@ -250,5 +250,137 @@ class BrokerTests(ScenarioCase):
             self.assertIn(patch.split()[0], self.cli("check", path, error=True))
 
 
+class LinkedBrokerTests(ScenarioCase):
+    def setUp(self):
+        super().setUp()
+        self.csv = self.root / "vypis.csv"
+        self.original = (EXAMPLES / "broker/dividendy.csv").read_text()
+        self.csv.write_text(self.original)
+        self.code = ('rok 2026\nosoba ja "Já"\nbroker.metodaKurzu = jednotny\n'
+                     'broker.zaklad = obecny\nbroker.udalosti = csv vypis.csv\n')
+        self.flow = ("--subjekt", "ja", "--ucel", "tok", "--strict")
+
+    def test_company_and_audit(self):
+        path = EXAMPLES / "investor.md"
+        result = json.loads(self.cli("run", path, "--json", "--subjekt", "eva", "--ucel", "tok", "--strict"))
+        rows = result["varianty"]
+        self.assertEqual([v["osoby"]["eva"]["tokPoOdvodech"] for v in rows], [631884, 801884, 801890])
+        self.assertEqual([v["osoby"]["eva"]["doklad"] for v in rows], [0, 0, 1])
+        self.assertEqual([v["osoby"]["eva"]["vyplaty"] for v in rows], [0, 170000, 170000])
+        before, after = result["doklady"]
+        self.assertEqual(before["broker"]["tokPodleVypisu"],
+                         dict(dividendyPoSrazce=121000, trzby=200000, nakupy=150000, poplatky=1000, celkem=170000))
+        self.assertEqual(before["vstup"]["kapital"]["ostatni"], 140000)
+        self.assertEqual(before["vstup"]["ostatni"]["akcie"], manual_variants()[2]["ostatni"]["akcie"])
+        self.assertNotIn("broker", before["vstup"])
+        self.assertEqual(after["broker"]["soucty"][0]["danKc"], 12500)
+        paths = rows[-1]["odvozeno"]
+        field = "eva.broker.udalosti.rijen.srazka"
+        self.assertIn(field, paths["doklady[1].vstup.zapocetZahranicniDane[0]"])
+        self.assertNotIn(field, paths["doklady[1].vstup.zapocetZahranicniDane[1]"])
+        self.assertIn("eva.broker.udalosti.leto.poplatky.vstup.castka", paths["doklady[1].vstup.ostatni.akcie[0]"])
+        sources = [result["puvod"][v["nazev"]][field] for v in rows]
+        self.assertEqual([p["soubor"] for p in sources], ["broker/dividendy.csv", "broker/dividendy.csv", path.name])
+        self.assertEqual(rows[-1]["rozdily"]["osoby"]["eva"]["tokBrokera"], 2500)
+
+    def test_confirmed_flow_and_snapshot(self):
+        path = self.write(self.code + 'varianta A')
+        self.cli("check", path, "--ucel", "dan", "--strict")
+        self.assertIn("tokBrokera", self.cli("run", path, *self.flow, error=True))
+        path = self.write(self.code + 'varianta A\ntokBrokera.prijato = 120000,20\ntokBrokera.zaplaceno = 10,05\n'
+                          'varianta B z A\ntokBrokera = podleVypisu\nvarianta C z B\nbroker.zaklad = samostatny')
+        result = json.loads(self.cli("run", path, *self.flow, "--json"))
+        a, b, c = result["varianty"]
+        self.assertEqual([v["osoby"]["ja"]["tokBrokera"] for v in (a, b, c)], [119990.15, 121000, 121000])
+        self.assertEqual([v["osoby"]["ja"]["doklad"] for v in (a, b, c)], [0, 0, 1])
+        self.assertEqual(b["rozdily"]["osoby"]["ja"]["tokPoOdvodech"], 1009.85)
+        self.assertNotIn("kapital", result["doklady"][1]["vstup"])
+        self.assertEqual(a["odvozeno"]["osoby.ja.tokBrokera"], ["ja.tokBrokera.prijato", "ja.tokBrokera.zaplaceno"])
+        saved = self.root / "snimek.json"
+        self.cli("snapshot", path, "--out", saved, *self.flow)
+        data = json.loads(saved.read_text())
+        self.assertEqual(data["udaje"][0]["ja.broker.udalosti.duben.castka"]["radek"], 2)
+        self.csv.unlink()
+        self.assertTrue(json.loads(self.cli("compare", saved, "--json"))["shodaVysledku"])
+
+    def test_pending_by_person_and_variant(self):
+        self.csv.write_text(self.original.replace("2000;300;25;1", "4002,4;600,4;25;100"))
+        path = self.write(self.code + 'tokBrokera = podleVypisu\nosoba eva "Eva"\nzamestnani = 0\n'
+                          'varianta A\nvarianta B z A\nja.broker.potvrzeni.A.prijem = 2001\n'
+                          'ja.broker.potvrzeni.A.dan = 301')
+        a, b = json.loads(self.cli("pending", path, "--json"))["oddily"]
+        self.assertEqual([(x["pole"], x["moznosti"]) for x in a["chybi"]],
+                         [("ja.broker.potvrzeni.A.prijem", [2001, 2002]), ("ja.broker.potvrzeni.A.dan", [300, 301])])
+        self.assertEqual(b["chybi"], [])
+        row, = json.loads(self.cli("run", path, "--json", "--ready", *self.flow))["varianty"]
+        self.assertEqual((row["nazev"], row["osoby"]["ja"]["tokBrokera"]), ("B", 37701))
+
+    def test_old_purchase_exempt_sale_and_household(self):
+        trade = dict(share("2019-08-03", "2026-03-19", 200000.01, 150000),
+                     poplatky=dict(tehdy=payment("2019-08-03", 400), letos=payment("2026-03-19", 200.08)),
+                     bezPoplatku=False)
+        person = dict(sales(stare=trade), tokBrokera="podleVypisu")
+        other = dict(sales(stare=share("2026-01-01", "2026-01-15", 10, 90.15)), tokBrokera="podleVypisu")
+        people = {k: dict(druh="osoba", nazev=k) for k in ("jan", "eva")}
+        people["dum"] = dict(druh="domacnost", nazev="Domov")
+        first = dict(jan=person, eva=other, dum=dict(clenove=["jan", "eva"]))
+        fees = dict(letos=dict(castka=201.11))
+        second = dict(jan=dict(broker=dict(udalosti=dict(stare=dict(poplatky=fees)))))
+        result = run_model(dict(druh="propojeny", rok=2026, subjekty=people, varianty=[
+            dict(nazev="A", udaje=first), dict(nazev="B", zaklad="A", udaje=second)]), "propojene")
+        a, b = result["varianty"]
+        self.assertEqual(a["osoby"]["jan"]["tokPoOdvodech"], 199799.93)
+        self.assertEqual(a["osoby"]["eva"]["tokPoOdvodech"], -80.15)
+        self.assertEqual(a["domacnosti"]["dum"]["tokPoOdvodech"], 199719.78)
+        self.assertEqual(b["rozdily"]["domacnosti"]["dum"]["tokPoOdvodech"], -1.03)
+
+    def test_distinct_statements_with_same_totals(self):
+        path = self.write(self.code + 'varianta A\nvarianta B z A\nbroker.udalosti.duben.srazka = 200\n'
+                          'broker.udalosti.rijen.srazka = 400')
+        docs = json.loads(self.cli("show", path, "--json"))["doklady"]
+        a, b = docs
+        self.assertEqual(a["vstup"], b["vstup"])
+        self.assertEqual([d["broker"]["prepocet"]["rijen"]["srazkaKc"] for d in docs], [7500, 10000])
+
+    def test_distinguish_annual_and_other_cash(self):
+        path = self.write(self.code + 'tokBrokera = podleVypisu\nvarianta A\nostatni.derivaty.prijmy = 120000\n'
+                          'ostatni.derivaty.vydaje = 80000')
+        self.cli("check", path, "--ucel", "dan", "--strict")
+        self.assertIn("dalsiTok", self.cli("check", path, *self.flow, error=True))
+        code = self.code + 'tokBrokera = podleVypisu\nvarianta A\ndalsiTok.prijato = 120000,05\ndalsiTok.zaplaceno = 80000,17'
+        row, = json.loads(self.cli("run", self.write(code), *self.flow, "--json"))["varianty"]
+        self.assertEqual(row["osoby"]["ja"]["tokPoOdvodech"], 160999.88)
+        path = self.write('rok 2026\nosoba ja Já\nvarianta A\ntokBrokera = podleVypisu')
+        self.assertIn("tokBrokera", self.cli("check", path, error=True))
+
+    def test_no_second_dividend_and_no_spouse(self):
+        data = compile_document(self.write(self.code + 'varianta A')).data
+        inputs = data["varianty"][0]["udaje"]
+        shortcut = dict(stat="A", prijem=100000, dan=15000, sazbaSmlouvy=15, zahrnout=True)
+        inputs["ja"]["zahranicniDividenda"] = shortcut
+        with self.assertRaisesRegex(ValueError, "ja.zahranicniDividenda"):
+            run_model(data, "propojene")
+        del inputs["ja"]["zahranicniDividenda"]
+        data["subjekty"].update(eva=dict(druh="osoba", nazev="Eva"), domov=dict(druh="domacnost", nazev="Domov"))
+        inputs["domov"] = dict(clenove=["ja", "eva"], manzele=["ja", "eva"],
+                               spoluprace=dict(podnikatel="eva", manzel="ja", podilProcent=20, mesicu=12))
+        with self.assertRaisesRegex(ValueError, "ja.broker.*spoluprací"):
+            run_model(data, "propojene")
+
+    def test_linked_errors(self):
+        for extra, field in [("tok.prijato = 0", "tok"), ("tokBrokera = ano", "tokBrokera"),
+                             ("tokBrokera.prijato = 0", "zaplaceno"), ("kapital.ostatni = 0", "kapital.ostatni"),
+                             ("zapocetZahranicniDane = []", "zapocetZahranicniDane"),
+                             ("broker.udalosti.duben.castka = 0", "Stejné ID")]:
+            with self.subTest(extra=extra):
+                path = self.write(self.code + extra + "\nvarianta A")
+                self.assertIn(field, self.cli("check", path, error=True))
+        path = self.write(self.code + 'varianta A\nvarianta B z A\nbroker.udalosti.duben.castka = 900')
+        self.csv.write_text(self.original.replace(";300;25;", ";;25;"))
+        error = self.cli("check", path, "--varianta", "B", error=True)
+        self.assertIn("vypis.csv:2:7", error)
+        self.assertIn("ja.broker.udalosti.duben.srazka", error)
+
+
 if __name__ == "__main__":
     unittest.main()

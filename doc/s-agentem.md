@@ -53,7 +53,9 @@ můžete začít samotnými výplatami z českých firem.
 U brokera stačí nejprve uvést, co jste obchodovali. Z jednotlivých opcí, futures ani CFD model daň neurčí.
 Lze zadat [posouzené roční příjmy a výdaje](vstup/ostatni.md#deriváty).
 Agent vám pomůže oddělit například dividendy a vysvětlí, co v dílčím výsledku chybí.
-Celý výpis neposílejte.
+[Ve společném plánu](propojene-scenare.md#jak-připojit-soukromý-výpis) můžete opravit jedinou platbu
+a porovnat, jak se změní osobní tok při stejné mzdě a stejných výplatách zisku.
+Připravte jen potřebné řádky bez osobních údajů. Celý výpis neposílejte.
 
 Pro první pokus bez vlastních údajů požádejte agenta o [interaktivní ukázku dvou firem](spolecnik.md).
 Zkuste najít dvě možnosti, při kterých dostanete stejně a každá firma rozdělí jinou částku.

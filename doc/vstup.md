@@ -53,6 +53,8 @@ Společné odpočty a děti vynechte v osobních polích. Mzdy z propojených fi
 zdroje zaměstnání. U `zahranicniDividenda` zadejte `stat`, `prijem`, `dan`, `sazbaSmlouvy` a přepínač
 `zahrnout`. Tato zkratka obsadí samostatný základ a zápočet. K automaticky zahrnutým mzdám, podílům
 a zahraniční dividendě připojte jen další platby přes `dalsiTok.prijato` a `dalsiTok.zaplaceno`.
+[Soukromý výpis](propojene-scenare.md#jak-připojit-soukromý-výpis) patří do `broker` příslušné osoby.
+Tok z něj doložte přes `tokBrokera` a jeho pohyby z `dalsiTok` vynechte.
 Při samostatném výpočtu bez těchto vazeb použijte obvyklý celkový `tok`.
 
 U `ucast.<id>` určete `podilNaZisku` a případný `podilNaKapitalu` v procentech nebo zlomkem.
