@@ -8,12 +8,11 @@
 
 Model přijímá [roční úhrny derivátů](doc/vstup/ostatni.md#deriváty).
 Lean dokazuje [rozdíl mezi základy u dividendy](doc/vysledky.md#jak-vysvětlit-rozdíl).
-Prodeje akcií navážou na zpracování dividend. [Výklad jednotlivých obchodů](#výklad-opcí-a-futures)
+Na [výpis dividend](examples/scenare/broker.md) navážou prodeje akcií. [Výklad jednotlivých obchodů](#výklad-opcí-a-futures)
 zůstává k posouzení.
 
 | Pořadí | Zadání | Co půjde ověřit |
 | --- | --- | --- |
-| 3 | [Dividendy a srážky z výpisu brokera](backlog/backlog_dpfo_udalosti.md) | Odpovídá součet za každý stát výplatám v Markdownu nebo CSV? |
 | 4 | [Spárované prodeje akcií z výpisu brokera](backlog/backlog_dpfo_udalosti_akcie.md) | Dají tržby a náklady po jednotlivých nákupech stejný výsledek jako roční scénář? |
 
 ## K posouzení

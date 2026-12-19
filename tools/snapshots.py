@@ -119,7 +119,8 @@ def calculate(data, purpose, strict, notes, notify):
     review.annotate(control, notes)
     if strict:
         review.require(control)
-    receipts = [build_receipt(row, quotes) for row in track(computed, "Připravuji doklady", notify)]
+    receipts = [build_receipt(row, quotes, notes[i:i+1] if notes and "roky" in data else notes)
+                for i, row in enumerate(track(computed, "Připravuji doklady", notify))]
     return dict(result, kontrola=control, doklady=receipts)
 
 

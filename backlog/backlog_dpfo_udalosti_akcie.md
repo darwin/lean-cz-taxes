@@ -1,6 +1,6 @@
 # [backlog_dpfo_udalosti_akcie] Spárované prodeje akcií z výpisu brokera
 
-Navázat na [dividendy a srážky](backlog_dpfo_udalosti.md). Investor může mít ve stejném výpisu
+Navázat na [dividendy a srážky](../doc/vstup/prijmy.md#výpis-brokera). Investor může mít ve stejném výpisu
 i prodeje. Pouhá výše prodejní ceny nestačí k určení zisku ani osvobození. Práci navíc představuje
 vazba na nákup a převod podkladů do [existujícího seznamu akcií](../doc/vstup/ostatni.md#akcie-podle-data-nabytí).
 
@@ -19,7 +19,7 @@ vazba na nákup a převod podkladů do [existujícího seznamu akcií](../doc/vs
 
 ## Ověření
 
-1. K [příkladu se dvěma státy](backlog_dpfo_udalosti.md#ověření) přidat nákup 2. 1. 2026 za 150 000 Kč,
+1. K [příkladu se dvěma státy](../examples/scenare/broker.md) přidat nákup 2. 1. 2026 za 150 000 Kč,
    prodej 8. 7. 2026 za 200 000 Kč a výdaje 1 000 Kč. Příspěvek k § 10 je 49 000 Kč.
    Na ručním vstupu vychází bez korekcí česká daň 68 510 Kč v obou variantách. S korekcemi činí
    68 516 Kč v obecném a 68 510 Kč v samostatném základu. Porovnat Markdown, CSV, původ částek a návod EPO.

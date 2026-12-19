@@ -222,6 +222,7 @@ structure CreditSource extends GeneralSource where
 structure Variant where
   name : String
   input : Json
+  broker : Option Json := none
   /-- Sloupec zakladni varianty, proti ktere tabulka vypise rozdil. -/
   base : Option Nat := none
   cooperation : Bool := false

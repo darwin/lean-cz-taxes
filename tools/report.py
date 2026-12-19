@@ -148,7 +148,7 @@ def build(source, purpose="auto", strict=False):
 def build_data(computed, quotes, control, notify=silent, notes=None):
     options, scenarios = expand_scenarios(computed["vstup"], computed)
     notify("Připravuji doklad")
-    receipt = build_receipt(computed, quotes)
+    receipt = build_receipt(computed, quotes, notes)
     receipt.update(kontrola=control, vstup=computed["vstup"], podklady=notes,
                    pokryti=review.annual(computed, "odvody"))
     people = [[] for _ in scenarios]

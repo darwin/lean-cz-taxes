@@ -259,6 +259,8 @@ def project(form, year, data, r, sites):
             ("samostatnyZaklad", "Doplňte samostatný základ v příloze 4 a zkontrolujte započtení bonusu.")]:
         if data.get(key):
             plan.gaps.append(note)
+    if any(item.get("zaklad", "obecny") == "obecny" for item in data.get("zapocetZahranicniDane", [])):
+        plan.manual.append("V příloze 3 doplňte příjmy, zahraniční daň a limit zápočtu za každý stát.")
     if "derivaty" in data.get("ostatni", {}):
         plan.manual.append("Deriváty uveďte samostatně v příloze 2. Ověřte druh a kód podle doložených obchodů.")
     if len(r["deti"]) > 99:

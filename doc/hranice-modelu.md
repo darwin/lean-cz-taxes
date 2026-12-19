@@ -80,6 +80,10 @@ zakládá povinnost přímo odstavec 7.
   § 38f popisuje následující odrážka. Obecné slevy se uplatní proti dani podle § 16, zbývající roční bonus může snížit
   daň podle § 16a (§ 16ab odst. 2 a 3). Zvláštní sazbu podle § 36 model počítá u tuzemských DPP zadaných do seznamu
   `dpp`.
+- [Výpis brokera](vstup/prijmy.md#výpis-brokera) přijímá za roky 2025–2027 soukromé dividendy jednoho rezidenta
+  bez souvisejících výdajů. Druh příjmu, datum, kurz, stát a použití smlouvy potvrzuje uživatel.
+  Přepočet se kontroluje na haléře. [Směr zaokrouhlení](otazky.md#16-celé-koruny-u-zahraničního-zápočtu)
+  úhrnů za stát na celé Kč zůstává na vstupu.
 - Zápočet zahraniční daně (§ 38f) počítá model jen jako prostý zápočet ze zadaných položek `zapocetZahranicniDane`.
   Příjem po souvisejících výdajích, zaplacenou daň a smluvní sazbu přebírá ze vstupu. CLI odmítne součet zahraničních
   příjmů v obecném základu přesahující zdanitelné příjmy § 7 až 10 před výdaji. Zda jednotlivé částky skutečně patří do

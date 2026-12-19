@@ -62,6 +62,19 @@ def diagnostic(term, error, control=None):
     return "\n\n".join(blocks)
 
 
+def pending_label(site):
+    if choices := site.get("moznosti"):
+        return f"{site['pole']} · z {display(site['uhrn'])} Kč potvrďte {choices[0]} nebo {choices[1]} Kč"
+    return site["pole"]
+
+
+def broker_totals(group):
+    for total in group.get("broker", {}).get("soucty", []):
+        ids = ", ".join(total["udalosti"])
+        yield (f"Stát {total['stat']} · {ids} · příjem {display(total['prijemKc'])} Kč"
+               f" · srážka {display(total['danKc'])} Kč")
+
+
 def pending(term, entries):
     blocks = []
     # Nejprve oddily s otaznikem, pak odhady a nakonec uzavrene oddily.
@@ -73,7 +86,7 @@ def pending(term, entries):
             for site in entry[key]:
                 styles[len(rows), 0] = style
                 styles[len(rows), 2] = "dim"
-                rows.append([label, site["pole"], position(site), site.get("zdroj", "—")])
+                rows.append([label, pending_label(site), position(site), site.get("zdroj", "—")])
         if not rows:
             blocks.append(term.pair(heading, "Bez označených odhadů a otazníků.", "bold", "ok"))
         else:
@@ -145,6 +158,7 @@ def show(term, data, groups, document):
         values = {**section.options.as_object(), **group["vstup"]}
         values.pop("nazev", None)
         blocks.extend(fields(values, group["puvod"], section.vat_names))
+        blocks.extend(term.line(text, "accent") for text in broker_totals(group))
         for transfer in group.get("prenosy", []):
             blocks.append(term.pair(transfer["pole"], f"z roku {transfer['puvod']} · {transfer['zdroj']}", "dim"))
         blocks.extend(term.line(note, "warn") for note in group.get("poznamky", []))

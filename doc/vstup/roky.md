@@ -27,7 +27,7 @@ První rok nese celou variantu ve tvaru ročního výpočtu. Další rok ji uved
 proti předchozímu roku: objekty se spojují a hodnota `null` pole odebere. Znovu zadejte údaje vázané na
 jediný rok, pokud je chcete použít i v dalším roce.
 
-Nedědí se `ostatni.derivaty`, `osvc.prechod`, `pausalniRezim.oznamenePasmo`, `pausalniRezim.zaplaceneZalohy`,
+Nedědí se `broker`, `ostatni.derivaty`, `osvc.prechod`, `pausalniRezim.oznamenePasmo`, `pausalniRezim.zaplaceneZalohy`,
 `drivejsiZtraty`, `platbyDane`, `prace.potvrzeni`, `prace.vraceno` ani oba rozpisy záloh v `pojistne`.
 Samotný rozpis pracovních vztahů a výjimek se dědí. Při změně v dalším roce nahraďte příslušný seznam.
 Údaj `pojistne.zahajeniOsvc` se dědí a model posoudí nárok na snížené minimum pro každý rok zvlášť.

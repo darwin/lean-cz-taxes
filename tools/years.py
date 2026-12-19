@@ -17,7 +17,7 @@ AMOUNTS = {
     "zdravotniZamestnance": "zdravotní zaměstnance", "odvody": "odvody celkem", "tokPoOdvodech": "tok po odvodech",
 }
 # Pole, ktera patri jen svemu roku. Do dalsiho roku se nededi, plni je prenos nebo vstup toho roku.
-YEARLY = (("drivejsiZtraty",), ("platbyDane",), ("osvc", "prechod"), ("ostatni", "derivaty"),
+YEARLY = (("broker",), ("drivejsiZtraty",), ("platbyDane",), ("osvc", "prechod"), ("ostatni", "derivaty"),
           ("prace", "potvrzeni"), ("prace", "vraceno"),
           ("pausalniRezim", "zaplaceneZalohy"), ("pausalniRezim", "oznamenePasmo"),
           ("pojistne", "duchodoveZalohy"), ("pojistne", "zdravotniZalohy"))

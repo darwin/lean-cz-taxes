@@ -8,7 +8,8 @@ import re
 from model_cli import run_model
 from scenario_reader import ASSIGN, REMOVE, ScenarioError, Source, read_files, read_local, reference, statement_error
 from scenario_values import KEY, LABEL, PATH, TITLE, assigned_value, text_value
-from scenario_vat import CSV, ROW, import_csv, lower_tables, named_path, row_names, standalone
+from scenario_csv import CSV, import_csv
+from scenario_vat import ROW, lower_tables, named_path, row_names, standalone
 from years import YEARLY
 
 
@@ -140,6 +141,7 @@ class Section:
     imported: dict = field(default_factory=dict)
     subjects: dict = field(default_factory=dict)
     vat_names: dict = field(default_factory=dict)
+    confirmations: list = field(default_factory=list)
 
 
 @dataclass
@@ -164,8 +166,9 @@ class Document:
 
     def notes(self):
         """Podklady k vysledkum v poradi variant nebo let, mimo cisty vstup modelu."""
-        return [{key: site.annotation() for key, site in self.sites(part).items()
-                 if site.status == "odhad" or site.origin or site.confirmed}
+        return [{key: site.position() if key.startswith("broker.") else site.annotation()
+                 for key, site in self.sites(part).items()
+                 if key.startswith("broker.") or site.status == "odhad" or site.origin or site.confirmed}
                 for part in self.sections]
 
     def pending(self):
@@ -180,7 +183,27 @@ class Document:
                 if site.status in ("odhad", "chybi"):
                     group = "odhady" if site.status == "odhad" else "chybi"
                     entry[group].append({"pole": key, **site.position()})
+            for item in part.confirmations:
+                where = next((x for x in entry["chybi"] if x["pole"] == item["pole"]), None)
+                if where is None:
+                    where = dict(part.site.position(), stav="chybi")
+                    entry["chybi"].append(where)
+                where.update(item)
             yield entry
+
+    def broker_pending(self, pending, names):
+        if self.linked or self.series or not any("broker" in v for v in self.data["varianty"]):
+            return
+        try:
+            checks = run_model({k: self.data[k] for k in ("rok", "varianty")}, "broker", parse_float=Decimal)
+        except ValueError as error:
+            raise self.model_error(error) from None
+        for part, result in zip(self.sections, checks):
+            if isinstance(result, list):
+                part.confirmations = result
+            elif pending and (not names or part.name in names):
+                if not any(site.status == "chybi" for site in part.sources.values()):
+                    raise self.model_error(result)
 
     def select(self, names, ready, pending, parents):
         """Pri vyberu zachovame odkazy mezi vybranymi variantami. Ostatni zaklady rozbali Lean."""
@@ -564,6 +587,10 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
             value = None
         else:
             value, site = assignment_value(command, assignment, key)
+        if key.startswith("broker.udalosti."):
+            event = ".".join(key.split(".")[:3])
+            if event in fields.csv_sites:
+                raise site.error("Stejné ID je už v CSV této varianty.", key)
         fields.put(key, value, site)
 
     if not document.sections:
@@ -610,5 +637,6 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
             raise start.error("Průzkum v zadání chybí. Dostupné průzkumy – " + ", ".join(document.surveys))
         names = [document.surveys[survey].base]
         data["pruzkum"] = survey
+    document.broker_pending(pending, names)
     document.select(names, ready, pending, parents)
     return document

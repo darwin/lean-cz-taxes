@@ -49,6 +49,11 @@ Nežádej celý výpis. Výsledek derivátů nikdy nevkládej do `ostatni.cpBezT
 Chybí-li posouzení, nabídni oddělitelnou část, například dividendy a obchody nezávislé na vypořádání opce.
 V plánu i odpovědi pojmenuj vynechané obchody. Z dílčího výpočtu nevyvozuj celkovou daň ani doplatek.
 
+U potvrzených zahraničních dividend jednotlivce nabídni [výpis brokera](../../../doc/vstup/prijmy.md#výpis-brokera)
+v Markdownu nebo místním CSV. Stačí potřebné řádky bez osobních údajů. Ověř stát zdroje, hrubou částku,
+srážku v téže měně, kurz a jeho jednotky, metodu za rok, použití prostého zápočtu a smluvní limit.
+Obě volby porovnej změnou `broker.zaklad`. Odvozené součty už ručně nepřidávej.
+
 U zahraničního zápočtu si nech za stát a základ potvrdit
 [celé Kč po přepočtu](../../../doc/vstup/prijmy.md#částky-po-přepočtu-měny).
 Směr zaokrouhlení nevybírej za uživatele. Má-li jen haléřové výsledky, nech částky otevřené

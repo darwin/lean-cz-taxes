@@ -107,6 +107,29 @@ def centAmount (o : InputObj) (key : String) : Except String Rat := do
   if cents < 0 then throw s!"{o.path}.{key} musí být nezáporné"
   return (cents : Rat) / 100
 
+/-- Castka v Kc jako cislo JSON, halere na dve desetinna mista. -/
+def amountJson (x : Rat) : Json :=
+  if x.den == 1 then toJson x.num else .num ⟨(x * 100).floor, 2⟩
+
+/-- Puvodni castka bez pruchodu pres Float. -/
+def preciseAmount (a : InputObj) (key : String) : Except String Rat := do
+  let .num n := a.field key .null | throw s!"{a.path}.{key}: chybí číslo"
+  let some units := wholeValue (n.mantissa * 1000000) n.exponent
+    | throw s!"{a.path}.{key}: nejvýše šest desetinných míst"
+  if units < 0 then throw s!"{a.path}.{key}: očekávám nezápornou částku"
+  return (units : Rat) / 1000000
+
+/-- Kurz za jednotku meny, popripade s kotaci za vice jednotek. -/
+def exchangeRate (a : InputObj) (currency : String) (units : Int := 1) : Except String Rat := do
+  if units ≤ 0 then throw s!"{a.path}.jednotek: očekávám kladný počet jednotek"
+  let rate ← preciseAmount a "kurz"
+  if rate ≤ 0 || (currency == "CZK" && (rate != 1 || units != 1)) then
+    throw s!"{a.path}.kurz: neplatný kurz"
+  return rate / units
+
+def checkConversion (path : String) (value : Rat) (confirmed : Int) : Except String Unit := do
+  if confirmed != value.floor && confirmed != value.ceil then throw s!"{path}: částka neodpovídá kurzu"
+
 def requiredDate (a : InputObj) (key : String) : Except String Std.Time.PlainDate := do
   let .str text := a.field key .null | throw s!"{a.path}.{key} musí být datum RRRR-MM-DD"
   let d ← Std.Time.PlainDate.fromLeanDateString text |>.mapError fun _ => s!"{a.path}.{key}: neplatné datum"

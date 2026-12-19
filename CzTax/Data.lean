@@ -117,10 +117,6 @@ structure Boundary where
 
 def Boundary.met (b : Boundary) : Bool := if b.kind == "prah" then b.limit ≤ b.quantity else b.quantity ≤ b.limit
 
-/-- Castka v Kc jako cislo JSON, halere na dve desetinna mista. -/
-def amountJson (x : Rat) : Json :=
-  if x.den == 1 then toJson x.num else .num ⟨(x * 100).floor, 2⟩
-
 /-- Hranice z konstant modelu, ktere se tykaji zadane varianty, s velicinou z tehoz vymereni. -/
 def Assessment.boundaries (r : Assessment) (p : Params) : List Boundary := Id.run do
   let v := r.variant
@@ -231,6 +227,6 @@ def assessmentData (p : Params) (vs : List Assessment) : Json :=
       ("omezeniKorekci", Json.arr #[]), ("castky", r.amounts), ("platby", r.paymentAmounts p),
       ("skupiny", toJson (r.groups p)), ("meze", r.limits),
       ("hranice", toJson ((r.boundaries p).map Boundary.json)),
-      ("radky", r.rowsJson p)] ++ (if r.variant.insurance.isEmpty then [] else [("prace", r.variant.payrollJson p)]) ++ base)))])
+      ("radky", r.rowsJson p)] ++ r.variant.broker.toList.map (("broker", ·)) ++ (if r.variant.insurance.isEmpty then [] else [("prace", r.variant.payrollJson p)]) ++ base)))])
 
 end CzTax

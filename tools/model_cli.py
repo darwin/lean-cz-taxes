@@ -81,11 +81,23 @@ def with_quotes(data):
     return dict(bundle["data"], vstup=bundle["vstup"]), bundle["quotes"]
 
 
-def build_receipt(computed, quotes):
+def broker_sources(variants, inputs, notes):
+    """Doklad spoji stabilni ID Leanu s misty v puvodnich souborech. Bez znamych mist nic nepridava."""
+    if not notes or not any("broker" in v for v in variants):
+        return
+    by_name = {v.get("nazev"): {k: site for k, site in sources.items() if k.startswith("broker.")}
+               for v, sources in zip(inputs["varianty"], notes) if "broker" in v}
+    for v in variants:
+        if "broker" in v and (origin := by_name.get(v["nazev"])):
+            v["broker"] = dict(v["broker"], puvod=origin)
+
+
+def build_receipt(computed, quotes, notes=None):
     # Doklad upravuje radky a vynecha interni skupiny. Puvodni data zustanou pro hledani hranic.
     from receipt import receipt
     data = {k: v for k, v in computed.items() if k != "vstup"}
     data["varianty"] = [dict(record) for record in computed["varianty"]]
+    broker_sources(data["varianty"], computed.get("vstup"), notes)
     return receipt(data, quotes)
 
 

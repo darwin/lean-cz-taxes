@@ -227,6 +227,49 @@ nulový doplatek. Ze sražených 30 000 Kč se při smluvní sazbě 15 % započt
 nezapočteno. Obě volby základu lze položit vedle sebe jako dvě varianty.
 [Předpoklady](../hranice-modelu.md#poplatník-a-příjmy)
 
+### Výpis brokera
+
+[Ruční zápis](../../examples/scenare/broker.md) a [stejné dividendy z CSV](../../examples/scenare/broker-csv.md)
+ukazují roční výpočet jednoho českého rezidenta bez spolupráce za roky 2025–2027.
+Připravte místní tabulku ve [společném formátu](../../examples/scenare/broker/dividendy.csv).
+Nepředávejte celý původní výpis s čísly účtů. Příklady mají smyšlené kurzy i smlouvy.
+
+```bash
+./cz-tax show examples/scenare/broker-csv.md
+./cz-tax run examples/scenare/broker-csv.md --ucel dan --strict --json
+./cz-tax katalog varianta broker.udalosti.duben.srazka --json
+```
+
+Zvolte `broker.metodaKurzu` pro celé období (`denni` nebo `jednotny`). Podle [pravidel přepočtu](#částky-po-přepočtu-měny)
+doložte kurz u každé platby. Model ověří shodu kurzu téže měny za den nebo rok, sazby nevyhledává.
+V poli `broker.udalosti` má každý řádek stálé ID začínající písmenem. V CSV je to sloupec `id`.
+Přiřazení `broker.udalosti = csv broker/dividendy.csv` používá [stejné cesty jako doklady DPH](../dph.md#doklady-z-csv).
+V odvozené variantě lze opravit jen `broker.udalosti.rijen.srazka = 200`.
+
+**Dividendy.** Každou výplatu zadejte jako `druh = dividenda` s těmito údaji.
+
+| Pole | Co doložit |
+| --- | --- |
+| `den`, `statZdroje` | Den výplaty v daném roce a zahraniční stát velkými písmeny. Sídlo brokera k určení státu nestačí. |
+| `mena`, `castka`, `srazka` | Třípísmenný kód, kladnou hrubou dividendu a skutečnou srážku v téže měně, i nulovou. Samotná čistá výplata nestačí. |
+| `kurz`, `jednotek` | Kolik Kč stojí daný počet jednotek měny. Částka, srážka i kurz mají až šest desetinných míst. Pro CZK zadejte obě pole 1. |
+| `castkaKc`, `srazkaKc` | Doložený přepočet na haléře. U přesného výsledku jej lze vynechat. Při zlomku haléře potvrďte jeden ze sousedních haléřů. |
+| `prostyZapocet`, `sazbaSmlouvy` | Potvrzení `ano` u dividend bez výdajů a smluvní limit v procentech. Odlišné sazby v jednom státě vyžadují zvláštní posouzení. |
+
+Pro všechny způsobilé příjmy podle [§ 8 odst. 8](../../sources/esbirka/sb-1992-586/2026-08-01.md#-8) zvolte společný
+`broker.zaklad`. Výpis předpokládá, že tyto příjmy tvoří jen doložené dividendy. Volba `obecny` vytvoří
+`kapital.ostatni`, volba `samostatny` vytvoří `samostatnyZaklad.zahranicniDividendy`. Zápočet se přesune
+spolu s dividendami. Žádné z obou polí ani `zapocetZahranicniDane` současně nezadávejte, ani v základu varianty.
+
+Sčítají se haléře za stát. Například dvě výplaty po 1 000,60 Kč mají součet 2 001,20 Kč. Příkaz `pending`
+ukáže pro `broker.potvrzeni.A.prijem` možnosti 2 001 a 2 002 Kč. Obdobně řešte `broker.potvrzeni.A.dan`.
+Potvrzení doplňte se [zdrojem](../podklady.md), třeba `broker.potvrzeni.A.prijem = 2001 zdroj "Potvrzení A"`.
+Do té doby nelze variantu spočítat. Při změně výplaty zkontrolujte i zděděné potvrzení.
+
+V `show --json` a dokladu z `run --json` najdete u varianty `broker.soucty` s ID plateb,
+`broker.prepocet` v Kč a `broker.vstup` pro roční výpočet. Uvedená ID vyhledejte v `puvod` u varianty v `show`
+nebo přímo v `broker.puvod` v dokladu. Snímek uchovává hodnoty i otisky souborů.
+
 ### Částky po přepočtu měny
 
 1. Připravte příjmy, související výdaje a zaplacenou daň v Kč. U běžné soukromé investice mimo účetnictví

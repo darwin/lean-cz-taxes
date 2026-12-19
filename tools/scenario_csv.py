@@ -1,0 +1,151 @@
+"""Mistni tabulky CSV pro pojmenovane doklady a udalosti brokera."""
+
+import csv
+from dataclasses import replace
+import io
+import re
+
+from scenario_reader import Source, read_local, reference
+from scenario_values import AMOUNT, FLAGS, KEY, PATH, amount_text, calendar_date, finite_number, text_value
+
+
+CSV = re.compile(rf"csv\s+({PATH})")
+COLUMNS = {
+    "udalosti": "druh den mena kurz jednotek castka castkaKc statZdroje srazka srazkaKc sazbaSmlouvy prostyZapocet",
+    "prodeje": "druh datum vystaveno smluvniDen rezim mimoradnyProdejMajetku "
+               "sazba zarazeni puvod cena sDani vedlejsi sleva",
+    "nakupy": "datum vystaveno doruceno zaklad dan sazba ucel zaplaceno majetek puvodneCtvrtletne",
+    "opravy": "puvodni duvod datum zaklad vystaveno usili zjisteno doruceno spravnaSazba "
+              "zaplaceno protistranaCtvrtletne",
+    "vyporadani": "obdobi datum odvod vratka",
+    "platby": "datum castka urcite sazba",
+    "uplatneni": "obdobi castka podano ctvrtletne",
+}
+PARENTS = {"platby": ("prodeje", "prodej"), "uplatneni": ("nakupy", "nakup")}
+CHILDREN = {table: child for child, (table, _) in PARENTS.items()}
+AMOUNTS = {"castkaKc", "srazka", "srazkaKc", "jednotek", "kurz", "sazbaSmlouvy",
+           "cena", "vedlejsi", "sleva", "zaklad", "dan", "castka", "odvod", "vratka"}
+FLAG_COLUMNS = {"prostyZapocet", "sDani", "urcite", "majetek", "puvodneCtvrtletne", "ctvrtletne",
+                "mimoradnyProdejMajetku", "protistranaCtvrtletne"}
+DATES = {"den", "datum", "vystaveno", "smluvniDen", "doruceno", "zaplaceno", "usili", "zjisteno", "obdobi", "podano"}
+
+
+def cell(column, text, site, key):
+    """Textove sloupce zustanou textem i u hodnot, ktere pripominaji cislo."""
+    if text == "?":
+        return text, replace(site, status="chybi")
+    status = "odhad" if text.startswith("~") else "znamy"
+    if status == "odhad":
+        text = text[1:].lstrip()
+        if not text or text == "?":
+            raise site.error("Za ~ zadejte odhadnutou hodnotu.", key)
+    if column == "sazbaSmlouvy":
+        text = text.removesuffix("%").rstrip()
+    if column in AMOUNTS:
+        amount = AMOUNT.fullmatch(text)
+        if not amount:
+            raise site.error("Očekávám částku s desetinnou čárkou nebo tečkou.", key)
+        try:
+            value = finite_number(amount_text(amount))
+        except ValueError as error:
+            raise site.error(str(error), key) from None
+    elif column in ("sazba", "spravnaSazba"):
+        rate = re.fullmatch(r"([0-9]+)\s*%?", text)
+        if not rate:
+            raise site.error("Očekávám celé číslo v procentech.", key)
+        value = int(rate[1])
+    elif column in FLAG_COLUMNS:
+        if text not in FLAGS:
+            raise site.error("Očekávám ano, ne, true nebo false.", key)
+        value = FLAGS[text]
+    elif column in DATES:
+        value = calendar_date(text, site, key)
+    else:
+        value = text
+    return value, replace(site, status=status)
+
+
+def table_rows(raw, name, table):
+    """Cislo radku je fyzicky zacatek zaznamu. Sloupec je poradi bunky od jednicky."""
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeError:
+        raise Source(name).error("Tabulka musí být v UTF-8.") from None
+    first = text.lstrip("\r\n").partition("\n")[0]
+    reader = csv.reader(io.StringIO(text, newline=""), delimiter=";" if ";" in first else ",", strict=True)
+    required = ["id"]
+    if table in PARENTS:
+        required.append(PARENTS[table][1])
+    allowed = set(COLUMNS[table].split() + required)
+    header = []
+    count = 0
+    try:
+        while True:
+            start = Source(name, reader.line_num + 1)
+            row = next(reader, None)
+            if row is None:
+                break
+            if not row:
+                continue
+            if not header:
+                for i, label in enumerate(row, 1):
+                    column = label.strip()
+                    site = replace(start, column=i)
+                    if column not in allowed:
+                        raise site.error(f"Neznámý nebo prázdný sloupec v tabulce {table}.")
+                    if column in header:
+                        raise site.error("Opakovaný sloupec v hlavičce CSV.", column)
+                    header.append(column)
+                for key in required:
+                    if key not in header:
+                        raise start.error("Chybí povinný sloupec v hlavičce CSV.", key)
+                continue
+            if len(row) != len(header):
+                raise replace(start, column=min(len(row), len(header)) + 1).error(
+                    f"Řádek CSV má {len(row)} polí, hlavička má {len(header)}.")
+            cells = {key: (token.strip(), replace(start, column=i))
+                     for i, (key, token) in enumerate(zip(header, row), 1)}
+            for key in required:
+                value, site = cells[key]
+                if not re.fullmatch(KEY, value):
+                    raise site.error("ID začíná písmenem a obsahuje jen písmena bez diakritiky, číslice a _.", key)
+            count += 1
+            yield cells
+    except csv.Error:
+        raise start.error("Neplatný zápis CSV. Zkontrolujte uvozovky a délku polí.") from None
+    if not count:
+        raise Source(name).error("CSV musí mít hlavičku a alespoň jeden datový řádek.")
+
+
+def import_csv(fields, key, site, token, root, fingerprints, linked):
+    ledger, _, table = key.rpartition(".")
+    vat = table != "udalosti" and re.fullmatch(rf"{KEY}\.dph" if linked else "dph", ledger)
+    if table not in COLUMNS or not (vat or (not linked and key == "broker.udalosti")):
+        raise site.error("CSV patří do evidence DPH nebo do broker.udalosti.", key)
+    path = reference(root, site, text_value(token, site, key), "csv")
+    raw = read_local(path, root, site, fingerprints)
+    for cells in table_rows(raw, path.relative_to(root).as_posix(), table):
+        prefix = ledger
+        name, position = cells.pop("id")
+        if table in PARENTS:
+            parent, column = PARENTS[table]
+            target, link = cells.pop(column)
+            prefix += f".{parent}.{target}"
+            fields.csv_links.setdefault(prefix, link)
+        record = f"{prefix}.{table}.{name}"
+        if record in fields.csv_sites:
+            previous = fields.csv_sites[record]
+            raise position.error(f"Stejné ID je už v {previous.file}:{previous.line}.", record)
+        fields.csv_sites[record] = position
+        if table == "udalosti" and record in fields.branches:
+            raise position.error("Stejné ID je už v této variantě.", record)
+        if not any(text for text, _ in cells.values()):
+            raise position.error("Kromě ID zadejte alespoň jeden údaj.", record)
+        for column, (text, location) in cells.items():
+            field = f"{record}.{column}"
+            if text:
+                value, source = cell(column, text, location, field)
+                fields.put(field, value, source)
+            else:
+                # Prazdna bunka nic neprepise. Kdyz model pole vyzaduje, ukazeme na ni.
+                fields.csv_sites[field] = location

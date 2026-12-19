@@ -85,6 +85,7 @@ pro spuštění průzkumu. Propojený vstup ověřuje i samotný příkaz `dpfo 
 | <a name="přiznání-platby-a-peněžní-tok"></a>[Přiznání, platby a peněžní tok](vstup/platby.md#přiznání-platby-a-peněžní-tok) | `priznani`, `platbyDane`, `tok` | [Zaplacené zálohy](vystup.md#proč-přeplatek-nesnižuje-roční-daň) · [tok](../examples/scenare/osvc.md) |
 | <a name="výpočet-přes-více-let"></a>[Výpočet přes více let](vstup/roky.md#výpočet-přes-více-let) | `roky`, `varianta`, `zmeny`, `mesicPrehledu` a `lhutaPriznani` | [Přenos ztráty](../examples/scenare/roky.md) |
 | <a name="rok-bez-vyhlášených-parametrů"></a>[Rok bez vyhlášených parametrů](vstup/roky.md#rok-bez-vyhlášených-parametrů) | `odhad` a zpětná zkouška | [Výhled na rok 2028](../tests/zkousky/behy/2026-12-12-osobni/09/plan.md) |
+| [Výpis brokera](vstup/prijmy.md#výpis-brokera) | `broker.udalosti`, `broker.metodaKurzu`, `broker.zaklad`, `broker.potvrzeni` | [Markdown](../examples/scenare/broker.md) · [CSV](../examples/scenare/broker-csv.md) |
 | [Kapitál a zahraniční příjmy](vstup/prijmy.md#kapitálové-příjmy) | `kapital`, `samostatnyZaklad`, [`zapocetZahranicniDane`](vstup/prijmy.md#zahraniční-příjmy-a-zápočet) | [Zápůjčky](../examples/scenare/varianty.md) · [zápočet](../validation/formulare/dpfdp7-prilohy.json) |
 
 <a name="výdaje-a-děti"></a>Podrobnosti k volbě [výdajů](vstup/prijmy.md#výdaje) a [pořadí dětí](vstup/rodina.md#manžel-a-děti)

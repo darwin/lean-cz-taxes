@@ -1,0 +1,4 @@
+id;druh;den;statZdroje;mena;castka;srazka;kurz;jednotek;sazbaSmlouvy;prostyZapocet
+duben;dividenda;2026-04-15;A;EUR;2000;300;25;1;15;ano
+rijen;dividenda;2026-10-15;A;EUR;2000;300;25;1;15;ano
+kveten;dividenda;2026-05-01;B;USD;2000;200;20;1;10;ano

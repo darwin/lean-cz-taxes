@@ -100,7 +100,8 @@ def lookup(catalog, context, path):
         if part is None:
             break
         entry, named = step(catalog, current, part, named)
-        if kind in ("dph", "dphPlanu") and part in catalog["csv"] and index == len(parts) - 1:
+        csv = kind == "broker" if part == "udalosti" else kind in ("dph", "dphPlanu")
+        if csv and part in catalog["csv"] and index == len(parts) - 1:
             result["csv"] = catalog["csv"][part]
             if entry is None:
                 # Platby a uplatneni v CSV se zapisuji primo pod dph. V datech patri pod doklad.

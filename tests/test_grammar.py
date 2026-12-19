@@ -16,7 +16,7 @@ import legal_form
 from scenario_catalog import DIRECTORY, VERSION, fields, load_catalog, lookup, references, variants
 from scenario_reader import ASSIGN, GROUP, REMOVE, SUPPORTED_VERSIONS, VERSION as VERSION_COMMAND, versioned_commands
 from scenario_values import FLAGS, KEY, PERCENT_FIELDS
-from scenario_vat import COLUMNS, CSV, PARENTS
+from scenario_csv import COLUMNS, CSV, PARENTS
 from scenarios import DECLARE, IMPORT, SUBJECT_KINDS, SURVEY, SURVEY_OPTIONS, VARIANT, YEAR, compile_document
 from years import YEAR_KEYS, YEARLY
 
@@ -202,7 +202,7 @@ class CatalogTests(unittest.TestCase):
         dpfo = lean_keys("Variants", "def variantKeys")
         self.assertEqual(self.keys("dpfo"), dpfo - {"nazev"})
         self.assertEqual(self.keys("partner"), dpfo)
-        self.assertEqual(self.keys("varianta"), dpfo - {"nazev"} | {"spoluprace"})
+        self.assertEqual(self.keys("varianta"), dpfo - {"nazev"} | {"spoluprace", "broker"})
         for subject in SUBJECT_KINDS:
             expected = lean_keys("Linked/Inputs", f'| "{subject}" =>')
             if subject == "osoba":
@@ -225,6 +225,7 @@ class CatalogTests(unittest.TestCase):
 
     def test_group_fields(self):
         for module, names in [
+                ("Broker", "broker"),
                 ("Input", "osvc prechod najem kapital osobni ostatni derivaty odpocty"),
                 ("Profile", "pojistne zahajeniOsvc zdravotniZalohy duchodoveZalohy pausalniRezim zaplaceneZalohy obzp"),
                 ("Variants", "priznani samostatnyZaklad platbyDane tok"),
@@ -245,6 +246,8 @@ class CatalogTests(unittest.TestCase):
                 ("prodejPodilu", "Input", '.podily[{i}]" value'), ("nemovitost", "Input", '.nemovitosti[{i}]" value'),
                 ("drzeneKrypto", "Input", '.kryptoCasovyTest[{i}]" value'),
                 ("prevodKrypta", "Input", '.kryptoPrevody[{i}]" value'),
+                ("udalostBrokera", "Broker", "inputObj loc value"),
+                ("potvrzeniBrokera", "Broker", "confirmations.object state"),
                 ("zapocet", "Variants", '.zapocetZahranicniDane[{i}]" value'),
                 ("spoluprace", "Variants", '".spoluprace") data'),
                 ("mesicniMzda", "Employment", '.mzdyPoMesicich[{i}]" value'),

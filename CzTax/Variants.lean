@@ -1,4 +1,5 @@
 import CzTax.Profile
+import CzTax.Broker
 
 /-! Odvozeni variant, spoluprace, korekce a volba roku. -/
 
@@ -160,7 +161,7 @@ def expandBase (path : String) (value : Json) (earlier : List (String × Json ×
 
 /-- Samotne dedeni pro vyber varianty z rozepsaneho dokumentu. Teprve vybrane
 vstupy projdou kontrolou a vypoctem, podklad muze jeste obsahovat otaznik. -/
-def expandNamed (value : Json) : Except String String := do
+private def expandedValues (value : Json) : Except String (List Json) := do
   let root ← inputObj "$" value ["varianty"]
   let .arr vs := root.field "varianty" .null | throw "$.varianty musí být seznam"
   let mut earlier : List (String × Json × Nat × Nat) := []
@@ -170,7 +171,23 @@ def expandNamed (value : Json) : Except String String := do
     if earlier.any (·.1 == name) then throw s!"{path}.nazev se opakuje"
     let (expanded, _) ← expandBase path v earlier
     earlier := earlier ++ [(name, expanded, i, 1)]
-  return (toJson (earlier.map (·.2.1))).compress
+  return earlier.map (·.2.1)
+
+def expandNamed (value : Json) : Except String String := do
+  return (toJson (← expandedValues value)).compress
+
+/-- Pred vyberem uplnych variant zjistime, ktere uhrny jeste vyzaduji potvrzeni.
+Neuplnost ci chybu jedne varianty nesmime prenaset na ostatni. -/
+def brokerPending (value : Json) : Except String String := do
+  let root ← inputObj "$" value ["rok", "varianty"]
+  let year := (← requiredAmount root "rok").toNat
+  let vs ← expandedValues (Json.mkObj [("varianty", root.field "varianty" .null)])
+  return (toJson (vs.zipIdx.map fun (v, i) =>
+    if (v.getObjVal? "broker").isOk then
+      match Broker.prepare year s!"$.varianty[{i}]" v with
+      | .ok result => toJson result.missing
+      | .error msg => .str msg
+    else Json.arr #[])).compress
 
 def annualParams (root : InputObj) : Except String (Params × Bool) := do
   let forms ← match root.field "korekce" (.str "formulare") with
@@ -256,10 +273,20 @@ private def parseAnnual (value : Json) : Except String (Params × List Variant �
   for (value, i) in vs.toList.zipIdx do
     let path := s!"$.varianty[{i}]"
     let (input, base) ← expandBase path value earlier
-    let j ← inputObj path input ("spoluprace" :: variantKeys)
+    let prepared ← if (input.getObjVal? "broker").isOk then do
+        let result ← Broker.prepare p.year path input
+        if let some item := result.missing.head? then
+          let key := (item.getObjValAs? String "pole").toOption.getD "broker"
+          throw s!"{path}.{key}: potvrďte roční součet v celých Kč"
+        pure (some result)
+      else pure none
+    let annual := match prepared, input with
+      | some r, .obj fields => mergePatch (.obj (fields.erase "broker")) r.patch
+      | _, _ => input
+    let j ← inputObj path annual ("spoluprace" :: variantKeys)
     let columns ← parseColumns p forms j s!"varianta {i + 1}"
     let linked := columns.zipIdx.map fun (v, k) =>
-      { v with base := base.bind fun (first, count) => if k < count then some (first + k) else none }
+      { v with broker := prepared.map (·.audit), base := base.bind fun (first, count) => if k < count then some (first + k) else none }
     earlier := earlier ++ [((columns.head?.map (·.name)).getD "", input, variants.length, columns.length)]
     expanded := expanded ++ [input]
     variants := variants ++ linked

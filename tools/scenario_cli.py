@@ -37,7 +37,7 @@ def pending(document, as_json, term):
         lines.append(str(entry["rok"]) + (" / " + title if title else ""))
         for key, label in (("chybi", "Chybí"), ("odhady", "Odhad")):
             for site in entry[key]:
-                lines.append(f"  {label} – {site['pole']} ({views.location(site, status=False)})")
+                lines.append(f"  {label} – {views.pending_label(site)} ({views.location(site, status=False)})")
         if not entry["chybi"] and not entry["odhady"]:
             lines.append("  Bez označených odhadů a otazníků.")
     return "\n".join(lines)
@@ -56,9 +56,12 @@ def show(document, computed, as_json, term):
         data = {"roky": groups, "korekce": document.data.get("korekce", "formulare")}
     else:
         root["rok"] = document.site
+        audits = {v["nazev"]: v["broker"] for v in computed.get("varianty", []) if "broker" in v}
         for section, variant in zip(document.sections, computed["vstup"]["varianty"]):
             groups.append({"nazev": section.name, "vstup": variant,
                            "puvod": positions({"nazev": section.site, **section.sources})})
+            if section.name in audits:
+                groups[-1]["broker"] = audits[section.name]
             if section.vat_names:
                 groups[-1]["jmenaRadku"] = section.vat_names
         data = dict(computed["vstup"], varianty=groups)
@@ -91,6 +94,7 @@ def show(document, computed, as_json, term):
         values.pop("nazev", None)
         if values:
             lines.extend(fields(values, group["puvod"], section.vat_names))
+        lines.extend("  " + text for text in views.broker_totals(group))
         for transfer in group.get("prenosy", []):
             lines.append(f"  ↳ {transfer['pole']} z roku {transfer['puvod']} ({transfer['zdroj']})")
         lines.extend(f"  {note}" for note in group.get("poznamky", []))
@@ -244,7 +248,7 @@ def execute(args, document, term, notify):
         return show(document, result, args.json, term)
     if args.command == "run":
         if args.json:
-            return money_json(dict(build_receipt(result, quotes), kontrola=control))
+            return money_json(dict(build_receipt(result, quotes, document.notes()), kontrola=control))
         if term:
             return views.run(term, result, control, args.detail)
         return review.present(model_output(data).rstrip("\n"), control)

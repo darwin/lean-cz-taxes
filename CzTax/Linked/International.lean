@@ -11,7 +11,7 @@ private def exchange (a : InputObj) (field : String) (rate : Rat) : Except Strin
   let key := field ++ "Kc"
   let confirmed ← optionalAmount a key
   if let some czk := confirmed then
-    if czk != value.floor && czk != value.ceil then throw s!"{a.path}.{key}: částka neodpovídá kurzu"
+    checkConversion s!"{a.path}.{key}" value czk
     return czk
   if value.den != 1 then throw s!"{a.path}.{key}: potvrďte přepočet na celé Kč"
   return value.floor
@@ -39,10 +39,7 @@ def international (p : Plan) (adults : List String) : Except String (List Transf
       let source ← label a "statZdroje"
       if source != (if outgoing then "CZ" else state) then throw s!"{a.path}: ověřte stát zdroje a směr platby"
       let currency ← label a "mena"
-      let .num n := a.field "kurz" .null | throw s!"{a.path}: chybí kurz"
-      let some units := wholeValue (n.mantissa * 1000000) n.exponent | throw s!"{a.path}: nejvýše šest míst kurzu"
-      let rate := (units : Rat) / 1000000
-      if rate ≤ 0 || (currency == "CZK" && rate != 1) then throw s!"{a.path}: neplatný kurz"
+      let rate ← exchangeRate a currency
       let gross ← exchange a "castka" rate
       let tax ← if has a "srazka" then some <$> exchange a "srazka" rate else pure none
       if tax.any (· > gross) then throw s!"{a.path}: srážka převyšuje příjem"

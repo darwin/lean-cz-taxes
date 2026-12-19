@@ -101,10 +101,11 @@ def main (args : List String) : IO UInt32 := do
   | ["radky"] =>
     IO.println (toJson (allRowLabels p2027)).compress
     return 0
-  | ["dppo", path] | ["sro", path] | ["dph", path] | ["terminy", path] | ["rozbal", path]
+  | ["dppo", path] | ["sro", path] | ["dph", path] | ["terminy", path] | ["rozbal", path] | ["broker", path]
   | ["propojene", path] | ["--linked-epo", path] | ["--linked-bundle", path] | ["uroky", path] =>
     match (← readJsonFile path) >>= (match args.head? with
       | some "rozbal" => expandNamed
+      | some "broker" => brokerPending
       | some "propojene" => Linked.command
       | some "--linked-epo" => Linked.formsCommand
       | some "--linked-bundle" => Linked.bundle
@@ -136,6 +137,9 @@ def main (args : List String) : IO UInt32 := do
     | .ok (p, assessed, input) =>
       if args.length == 2 then
         if args.head? == some "--epo" then
+          let input := if assessed.any (·.variant.broker.isSome) then
+              input.setObjVal! "varianty" (toJson (assessed.map (·.variant.input)))
+            else input
           let data := Json.mkObj [("vstup", input), ("vysledky", toJson (assessed.map (·.epo p)))]
           IO.println data.compress
           return 0
