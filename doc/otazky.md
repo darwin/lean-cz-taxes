@@ -19,7 +19,7 @@ v [přehledu ověření](overeni.md#pokrytí-podle-roku). Čísla odkazují na p
 | [6. Znění roku 2026](#6-které-znění-platí-pro-rok-2026) | Vyřešeno | U změny důchodového minima se roční výpočet a předepsané zálohy řídí přechodným ustanovením. |
 | [7. Odkaz na zrušený strop](#7-osiřelý-odkaz-v--35c-odst-7) | Otevřeno | Strop bonusu se neuplatní. Zbývá dohledat, proč odkaz v zákoně zůstal. |
 | [8. Úroky ze dvou úvěrů](#8-souběh-starých-a-nových-úvěrů-na-bydlení--15-odst-4) | Částečně vyřešeno | Ověřit krácení společného stropu při souběhu dvou režimů po část roku. |
-| [9. Haléře v základu](#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2) | Otevřeno | Zaokrouhlení výdajů může změnit i účast na pojištění. Odlišit praxi EPO a výklad zákona. |
+| [9. Haléře v základu](#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2) | Částečně vyřešeno | `CzFixes` zaokrouhluje procentní výdaje podle EPO. Zbývá určit, jak zaokrouhlit strop odpočtu darů. |
 | [10. Saldo v paušálním režimu](#10-roční-pojistné-v-paušálním-režimu) | Částečně vyřešeno | Při plné úhradě stejného pásma je saldo nulové. Zbývá přesné rozúčtování mezi pojistná. |
 | [11. Měsíce pro rozdělení](#11-rozdělení-základu-bez-započteného-měsíce) | Otevřeno | Při nenulovém základu a nulovém jmenovateli výpočet skončí chybou. |
 | [12. Zálohy na daň](#12-poslední-známá-daňová-povinnost-pro-zálohy--38a) | Otevřeno | Zvýhodnění na děti může změnit počet záloh. Zbývá mj. přirážka za rok 2027. |
@@ -166,24 +166,28 @@ stanoví pro výpočty s ukazateli přesnost na dvě desetinná místa a zakazuj
 [k příloze č. 2](https://financnisprava.gov.cz/assets/tiskopisy/5405-P2_22.pdf#page=2) zároveň vyžadují
 uvádět částky v celých Kč.
 
-**Otevřeno.**
+**Částečně vyřešeno 19. 12. 2026.** U procentních výdajů podle § 7 a § 9 máme pro roky 2025 a 2026
+[doložený postup EPO](#výdaje-procentem-a-dopad-na-pojistné). Podle [ADR 0011](../adrs/0011-2026-12-12-korekce-formularu.md)
+ho reprodukují [korekce `formular.vydaje-7` a `formular.vydaje-9`](../CzFixes/Formulare/Zdp/Dpfo.lean).
+U [stropu odpočtu darů](#strop-darů-v-přiznání-za-roky-2025-a-2026) zůstává otevřené, jak převést haléře
+na celé koruny. Částku zadává poplatník a EPO ji v ověřených případech převzalo beze změny.
 
 - **Čtení A (čistý model):** mezivýsledky zůstávají přesné zlomky koruny až do zaokrouhlení sníženého základu na stovky.
 - **Čtení B (celé koruny):** každý řádek přiznání se uvede v celých Kč, tedy i výdaje procentem z příjmů a odpočet
   darů.
-- **Výchozí výpočet** používá čtení B u procentních výdajů § 7 a § 9 podle EPO za roky 2025 a 2026. U stropu darů
-  ponechává čtení A, protože řádek 46 vyplňuje poplatník. Chování formuláře samo právní otázku neuzavírá.
-  Čistý výpočet získáte volbou `"korekce": "zadne"`.
+- **Výchozí výpočet** používá čtení B u procentních výdajů a čtení A u stropu darů. Volbou `"korekce": "zadne"`
+  zachováte přesné částky i u výdajů. Samotné chování EPO neurčuje, jaké zaokrouhlení vyžaduje zákon.
 - **Dopad:** snížený základ se může lišit o jednu stovku, daň podle § 16 tedy o 15 Kč (v horním pásmu o 23 Kč),
   a to oběma směry. Při mzdě 300 142 Kč a daru 100 000 Kč odečte model 90 042,60 Kč a zdaní 210 000 Kč. V celých
   Kč strop dodrží nejvýše 90 042 Kč, základ pak vyjde 210 100 Kč a daň o 15 Kč vyšší (věta `fractional_gift_cap`).
-  Při mzdě 300 097 Kč, živnosti 4 Kč a nájmu 2 Kč dá model základ 300 100 Kč. S výdaji zaokrouhlenými na koruny
-  nahoru vyjde 300 000 Kč a daň o 15 Kč nižší (věta `combined_business_and_rent`).
+  Při mzdě 300 097 Kč, živnosti 4 Kč a nájmu 2 Kč dá čistý model základ 300 100 Kč (věta `combined_business_and_rent`).
+  Kdyby se oba výdaje zaokrouhlily nahoru, vyšel by základ 300 000 Kč a daň o 15 Kč nižší.
 - **Dopad na pojistné OSVČ:** zdravotní i důchodové pojistné se liší nejvýše o 1 Kč. Výjimkou je účast na
   důchodovém pojištění při vedlejší činnosti, o které rozhoduje jediná koruna dílčího základu § 7. Živnost
   s příjmy 293 801 Kč a paušálem 60 % má přesný dílčí základ 117 520,40 Kč, pod rozhodnou částkou 117 521 Kč, a
-  pojistné nulové. S výdaji zaokrouhlenými na koruny dolů vyjde základ 117 521 Kč a pojistné 18 877 Kč (věta
-  `fractional_base_below_threshold_2026`).
+  pojistné nulové. Při zaokrouhlení výdajů dolů by vyšel základ 117 521 Kč a pojistné 18 877 Kč (věta
+  `fractional_base_below_threshold_2026`). S korekcí podle EPO dosáhne živnost této hranice až při příjmech
+  293 802 Kč (věta [`secondary_threshold_2026`](../CzFixes/Formulare/Zdp/Dpfo/Theorems.lean)).
 
 ### Strop darů v přiznání za roky 2025 a 2026
 
