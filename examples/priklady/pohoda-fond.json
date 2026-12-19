@@ -1,0 +1,43 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Portál POHODA, Svěřenský fond v účetnictví a daních, výplata obmyšlenému",
+    "url": "https://portal.pohoda.cz/dane-ucetnictvi-mzdy/ucetnictvi/sverenecky-fond-v-ucetnictvi-a-danich/#:~:text=Vybran%C3%A9%20%C3%BA%C4%8Detn%C3%AD%20z%C3%A1pisy"
+  },
+  "prikaz": "propojene",
+  "radky": {
+    "vysledek": {"nazev": "Zisk před zdaněním"},
+    "zaklad": {"nazev": "Základ daně fondu", "model": "fondy.fond.zaklad"},
+    "dan": {"nazev": "Daň fondu", "model": "fondy.fond.dan"},
+    "poDani": {"nazev": "Čistý výsledek fondu", "model": "fondy.fond.poDani"},
+    "hrube": {"nazev": "Částka přiznaná jednomu obmyšlenému"},
+    "srazka": {"nazev": "Sražená daň", "model": "prevod.fond.vyplata.prijemce.srazka"},
+    "ciste": {"nazev": "Čistá výplata", "model": "prevod.fond.vyplata.prijemce.ciste"}
+  },
+  "priklady": [{
+    "nazev": "Zdanění výsledku fondu a jednotlivé výplaty",
+    "popis": "Odstavec před tabulkou Vybrané účetní zápisy a tabulka, web bez stránkování. Zadaný výsledek nahrazujeme stejně vysokými výnosy s nulovými náklady. Správce má podle příkladu dost zisku pro jednu výplatu. Čas výplaty a složení rolí jsou technické vstupy.",
+    "obdobi": 2024, "obdobiModelu": 2025, "overeno": "2026-12-19",
+    "srovnatelnost": "Zdroj počítá se základem rovným účetnímu zisku za rok 2024. V modelu roku 2025 porovnáváme jen daň ze stejného základu, výsledek po této dani a srážku i čistou výplatu při shodných sazbách. Rok výplaty článek neurčuje.",
+    "zadano": {"vysledek": 100000, "zaklad": 100000, "hrube": 30000},
+    "hodnoty": {"vysledek": 100000, "zaklad": 100000, "hrube": 30000, "dan": 21000, "poDani": 79000, "srazka": 4500, "ciste": 25500},
+    "vstup": {
+      "druh": "propojeny", "rok": 2025,
+      "subjekty": {
+        "fond": {"druh": "sverenskyFond", "nazev": "Fond"},
+        "zakladatel": {"druh": "osoba", "nazev": "Zakladatel"},
+        "prijemce": {"druh": "osoba", "nazev": "Příjemce"},
+        "spravce": {"druh": "osoba", "nazev": "Správce"}
+      },
+      "varianty": [{"nazev": "Rozdělení zisku", "udaje": {
+        "fond": {
+          "ceskyFond": true, "vynosy": 100000, "naklady": 0,
+          "zakladatel": "zakladatel", "obmysleni": ["prijemce"], "spravci": ["spravce"],
+          "ziskKPlneni": 79000,
+          "plneni": {"vyplata": {"prijemce": "prijemce", "den": "2025-08-01", "castka": 30000, "ziskPred": 79000}}
+        }
+      }}]
+    }
+  }],
+  "mimoModel": [{"nazev": "Účtování a časové zařazení", "duvod": "Zdroj uvádí účetní souvztažnosti a částku pro každého obmyšleného. Ověřujeme částky pro jednoho příjemce bez sestavení účetního deníku."}]
+}

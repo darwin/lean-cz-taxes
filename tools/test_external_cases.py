@@ -20,7 +20,7 @@ class RecordTests(unittest.TestCase):
         self.command, self.selectors = check_record(self.form, "formulare")
 
     def test_linked_sources(self):
-        for file, field in [("podnikmag-fond", "majetek"), ("poradce-holding", "rezie")]:
+        for file, field in [("podnikmag-fond", "majetek"), ("poradce-holding", "rezie"), ("pohoda-fond", "srazka")]:
             record = read_record(EXAMPLES / "priklady" / (file + ".json"))
             command, selectors = check_record(record, "priklady")
             case, = record["priklady"]

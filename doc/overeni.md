@@ -53,8 +53,8 @@ přidání nebo odebrání případu je obnoví `python3 -BEs tools/external_cas
 | formulář | 9 | 89 | 801 | 742 | 33 | 4 |
 | úřední příklad | 15 | 119 | 272 | 221 | 0 | 16 |
 | zkouška | 4 | 15 | 63 | 61 | 1 | 9 |
-| výuka | 8 | 30 | 155 | 146 | 11 | 4 |
-| **celkem** | **36** | **253** | **1291** | **1170** | **45** | **33** |
+| výuka | 9 | 31 | 160 | 150 | 11 | 5 |
+| **celkem** | **37** | **254** | **1296** | **1174** | **45** | **34** |
 
 Z 403 deklarací s oporou pravidla se varianty vnějších případů dotknou 316.
 Z 148 druhů řádků tabulky porovnávají případy 95.
@@ -92,6 +92,7 @@ Z 148 druhů řádků tabulky porovnávají případy 95.
 | [Komora daňových poradců ČR, kvalifikační zkoušky podzim 2025, příklad k dani z příjmů fyzických osob, klíč řešení](https://zkousky-archive.kdpcr.cz/cs/sdilej-aktivitu/1490edc-e722-4cdc-8834-44b70a7eb81) | zkouška | `dpfo` | 8 | 38 | 1 | [kdp-zkousky-2025-podzim.json](../examples/priklady/kdp-zkousky-2025-podzim.json) |
 | [Koordinační výbor GFŘ a KDP, zápis z 29. 4. 2026, příspěvek 625/30.04.25 k osvobození příjmů z úplatného převodu kryptoaktiv](https://financnisprava.gov.cz/assets/cs/prilohy/d-prispevky-kv-kdp/Zapis_KV_KDP_04_26.pdf#page=40) | úřední příklad | `dpfo` | 2 | 2 | 0 | [kv-kdp-2026-04-kryptoaktiva.json](../examples/priklady/kv-kdp-2026-04-kryptoaktiva.json) |
 | [Podnikmag, Svěřenský fond pro podnikatele, modelová čísla pro plnění dceři](https://www.podnikmag.cz/sverensky-fond-podnikatel/#:~:text=Modelov%C3%A1%20%C4%8D%C3%ADsla) | výuka | `propojene` | 1 | 2 | 0 | [podnikmag-fond.json](../examples/priklady/podnikmag-fond.json) |
+| [Portál POHODA, Svěřenský fond v účetnictví a daních, výplata obmyšlenému](https://portal.pohoda.cz/dane-ucetnictvi-mzdy/ucetnictvi/sverenecky-fond-v-ucetnictvi-a-danich/#:~:text=Vybran%C3%A9%20%C3%BA%C4%8Detn%C3%AD%20z%C3%A1pisy) | výuka | `propojene` | 1 | 5 | 0 | [pohoda-fond.json](../examples/priklady/pohoda-fond.json) |
 | [Portál POHODA, povinné odvody SP a ZP podnikatele FO v příkladech, tabulky 1 až 3](https://portal.pohoda.cz/pro-podnikatele/jak-zacit-podnikat/povinne-odvody-sp-a-zp-podnikatele-fo-v-prikladech/) | výuka | `dpfo` | 6 | 36 | 0 | [pohoda-osvc-2025.json](../examples/priklady/pohoda-osvc-2025.json) |
 | [Portál POHODA, srážková daň z podílu na zisku pro fyzické osoby, příklad společníka A](https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dan-z-prijmu/srazkova-dan-z-podilu-na-zisku-pro-fyzicke-osoby/) | výuka | `sro` | 1 | 2 | 1 | [pohoda-srazka-podil.json](../examples/priklady/pohoda-srazka-podil.json) |
 | [Poradce, Podíl na zisku, příklad Neuznané náklady závisí na výši podílu na zisku](https://www.i-poradce.cz/dokument/podil-na-zisku/165702#:~:text=Neuznan%C3%A9%20n%C3%A1klady) | výuka | `propojene` | 1 | 2 | 0 | [poradce-holding.json](../examples/priklady/poradce-holding.json) |
@@ -231,7 +232,11 @@ Na stejném stroji trval jeden běh `python3 -B tools/owner.py examples/spolecni
 z 50 na 55 MB. Výsledný JSON měl v obou případech shodných 156 826 bajtů.
 
 U [fondu a holdingu](fond-a-holding.md) sledujeme zdroj každé platby, hranice výše a doby účasti, neúplné doklady a vnitřní převody.
-[Podnikmag](../examples/priklady/podnikmag-fond.json) dokládá rozdělení 300 000 Kč na zisk a ostatní majetek, výši srážky v Kč neuvádí. [Poradce](../examples/priklady/poradce-holding.json) dokládá úpravu
+[Podnikmag](../examples/priklady/podnikmag-fond.json) dokládá rozdělení 300 000 Kč na zisk a ostatní majetek.
+Výši srážky v Kč neuvádí.
+[Portál POHODA](../examples/priklady/pohoda-fond.json) rozepisuje daň fondu a z výplaty 30 000 Kč
+uvádí srážku 4 500 Kč a čistou částku 25 500 Kč. Částky příkladu za rok 2024 ověřujeme na shodných
+sazbách modelu 2025. [Poradce](../examples/priklady/poradce-holding.json) dokládá úpravu
 režie o 50 000 Kč při přijetí osvobozeného milionu. Změnu očekávání o korunu zachytí test každého záznamu. Zprávu s
 průzkumem zkoušíme přes `just check-report` i při tisku.
 
