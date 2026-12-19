@@ -531,7 +531,10 @@ structure TaxPayments where
 def TaxPayments.balance (a : TaxPayments) (annualNet : Int) : Int :=
   annualNet + a.bonuses - (a.withheld - a.refunded) - a.other
 
-attribute [law_rule] TaxPayments.balance prorate baseAfterLoss lossUses
+/-- Cl. IV body 3 a 4 zakona c. 386/2020 Sb., § 15 odst. 3 a 4 pred zmenou. -/
+def legacyHousing (year : Int) : Bool := year < 2021
+
+attribute [law_rule] legacyHousing TaxPayments.balance prorate baseAfterLoss lossUses
 
 /-- Skutecne prijate a zaplacene penize za rok, pred modelovanou DPFO. -/
 structure CashFlow where

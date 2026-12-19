@@ -244,7 +244,7 @@ i `--strict`. Výběr omezuje přehled a kontrolu úplnosti. Zdrojová data osta
 ve výpočtu, JSON, zprávě i snímku. [Jak číst výsledky](vystup.md#výsledky-propojeného-plánu)
 
 Propojený plán pokrývá jediný rok 2025 až 2027, bez `odhad` parametrů, řady let, `prevezmi`,
-DPH a spolupráce podle § 13. Odhady vstupů se značkou `~` zůstávají dostupné.
+DPH. Spolupráci podle § 13 přiřaďte manželům v domácnosti. Odhady vstupů se značkou `~` zůstávají dostupné.
 Pro [EPO](epo.md#jedna-osoba-z-propojeného-plánu) vyberte `--subjekt ID --varianta NÁZEV`.
 
 ## Nezávislé roky a řada let

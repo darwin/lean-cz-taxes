@@ -40,10 +40,10 @@ Volba `korekce` platí pro celý plán.
 
 | Druh | Údaje pod ID subjektu |
 | --- | --- |
-| `osoba` | Pole jediné varianty DPFO bez jména, základu a spolupráce. `pouzeEvidence` dovolí jen evidenci a případné `rodice`. `prohlaseniU` vybírá celoročního plátce. |
-| `domacnost` | `clenove` jsou ID dvou počítaných osob a případných dětí. Volitelná dvojice `manzele` a `deti.<id>` s povinnými `rodice`, `uplatnuje`, `poradi` a volitelnými `ztpp` a `mesice` podle [rodiny](vstup/rodina.md). |
-| `hypoteka` | `domacnost`, dvojice `dluznici`, `uroky` v celých Kč, případně `urokyMesicu`, `uplatnuje` jako ID jednoho dlužníka či `"rovnymDilem"`. |
-| `firma` | Povinné `starsiZisk` a `vyplataZisku` jsou v celých Kč. Pro DPPO doplňte `vysledekPredMzdou` se znaménkem. `mzda.<id>` je hrubá měsíční částka nebo dvojice pro pololetí. Nula znamená období bez vztahu. |
+| `osoba` | Pole jediné varianty DPFO bez jména, základu a spolupráce. `pouzeEvidence` dovolí jen evidenci a případné `rodice`. `prohlaseniU` je ID firmy nebo měsíce podle ID. |
+| `domacnost` | `clenove` jsou ID osob. Dále `clenstvi.<id>` a `spoluprace`. Volitelná dvojice `manzele` a `deti.<id>` s povinnými `rodice`, `uplatnuje`, `poradi` a volitelnými `ztpp` a `mesice` podle [rodiny](vstup/rodina.md). |
+| `hypoteka` | `domacnost`, seznam `dluznici`, `obstaranoDne`, `poradi`, `uroky` v celých Kč, případně `urokyMesicu` nebo `mesice`, `uplatnuje` jako ID jednoho dlužníka či `"rovnymDilem"`. |
+| `firma` | Povinné `starsiZisk` a `vyplataZisku` jsou v celých Kč. Pro DPPO doplňte `vysledekPredMzdou` se znaménkem. `mzda.<id>` je částka, dvojice pro pololetí nebo [12 měsíců](propojene-scenare.md#dva-zaměstnanci). Nula znamená období bez vztahu. |
 | `sverenskyFond` | `zakladatel`, seznamy `spravci` a `obmysleni`, při souběhu rolí `jednajiSpolecne`. Dále `ziskKPlneni`, jeden `majetek.<id>` se `zustatek` a původem `vyclenil`. Každé `plneni.<id>` má `den`, `prijemce` a `castka`. |
 
 Společné odpočty a děti vynechte v osobních polích. Mzdy z propojených firem nahrazují všechny jiné

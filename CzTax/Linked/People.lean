@@ -1,3 +1,4 @@
+import CzTax.Linked.Households
 import CzTax.Linked.Payments
 import CzTax.Data
 
@@ -10,41 +11,85 @@ structure Job where
   person : String
   company : String
   payer : Nat
-  first : Nat
-  second : Nat
+  months : List (Nat × Json)
+
+private def salary (path : String) (m : Nat) (v : Json) : Except String (Option (Nat × Json)) := do
+  if let some n := natValue v then
+    if n == 0 then return none
+    return some (m, Json.mkObj [("castka", v), ("sjednano", v)])
+  let w ← inputObj s!"{path}[{m-1}]" v ["od", "do", "castka", "sjednano"]
+  let _ ← requiredAmount w "castka"
+  return some (m, v.setObjVal! "sjednano" (w.field "sjednano" (w.field "castka" .null)))
 
 def jobs (p : Plan) (people : List String) : Except String (List Job) := do
   let mut result := []
   for (id, index) in (p.list "firma").zipIdx do
     let o ← p.get id
-    let wages ← entries o "mzda"
-    if wages.length > 1 then throw s!"{o.path}.mzda: zatím lze zadat jednoho zaměstnance na firmu"
-    for (who, v) in wages do
+    for (who, v) in ← entries o "mzda" do
       let path := s!"{o.path}.mzda.{who}"
       unless people.contains who do throw s!"{path}: očekávám osobu s vlastním výpočtem"
-      let (a, b) := match v with
-        | .arr #[a, b] => (a, b)
-        | _ => (v, v)
-      let some first := natValue a | throw s!"{path}: očekávám mzdu nebo dvě mzdy za pololetí v celých Kč"
-      let some second := natValue b | throw s!"{path}: očekávám druhou mzdu v celých Kč"
-      result := (⟨who, id, index + 1, first, second⟩ : Job) :: result
+      let values ← match v with
+        | .arr #[a, b] => pure (List.replicate 6 a ++ List.replicate 6 b)
+        | .arr a => do
+          if a.size != 12 then throw s!"{path}: uveďte dvě pololetí nebo dvanáct měsíců"
+          pure a.toList
+        | _ => pure (List.replicate 12 v)
+      let months ← values.zipIdx.filterMapM fun (value, i) => salary path (i+1) value
+      result := (⟨who, id, index + 1, months⟩ : Job) :: result
   return result.reverse
 
 private def contracts (person : Nat) (o : InputObj) (work : List Job) : Except String Json := do
-  let signed ← label o "prohlaseniU"
-  unless work.any (fun w => w.company == signed && w.first > 0 && w.second > 0) do
-    throw s!"{o.path}.prohlaseniU: zvolte jednoho celoročního zaměstnavatele"
+  let declarations ← match o.field "prohlaseniU" .null with
+    | .str text => pure [(text, allMonths)]
+    | .obj _ => monthMap o "prohlaseniU" (work.map (·.company))
+    | _ => throw s!"{o.path}.prohlaseniU: uveďte plátce nebo seznamy měsíců podle ID"
+  let mut signed := []
+  for (company, months) in declarations do
+    for m in months do
+      if signed.contains m then throw s!"{o.path}.prohlaseniU: souběžné prohlášení v měsíci {m.val+1}"
+      unless work.any (fun w => w.company == company && (w.months.lookup (m.val+1)).isSome) do
+        throw s!"{o.path}.prohlaseniU: u plátce {company} chybí vztah v měsíci {m.val+1}"
+      signed := m :: signed
   for key in ["zamestnani", "dpp", "mzdyPoMesicich", "prace"] do
     if has o key then throw s!"{o.path}.{key}: mzdy již zadávají firmy"
   let mut items := #[]
   for job in work do
-    for m in [1:13] do
-      let wage := if m ≤ 6 then job.first else job.second
-      if wage == 0 then continue
-      items := items.push (Json.mkObj [("platce", toJson job.payer), ("vztah", toJson 1), ("mesic", toJson m),
-        ("druh", .str "pomer"), ("sjednano", toJson wage), ("castka", toJson wage),
-        ("prohlaseni", toJson (job.company == signed)), ("slevy", toJson (job.company == signed))])
+    for (m, wage) in job.months do
+      let claim := ((declarations.lookup job.company).getD []).any (·.val + 1 == m)
+      let item := Json.mkObj [("platce", toJson job.payer), ("vztah", toJson 1), ("mesic", toJson m),
+        ("druh", .str "pomer"), ("prohlaseni", toJson claim), ("slevy", toJson claim)]
+      items := items.push (mergePatch wage item)
   return Json.mkObj [("osoba", toJson person), ("vztahy", .arr items)]
+
+structure Pay where
+  firm : String
+  employee : String
+  insurance : WageInsurance
+  advance : Int
+  withholding : Int
+
+def payroll (o : InputObj) (rows : List Pay) : Except String (Int × Int × Fields) := do
+  let mut months := #[]
+  let mut cost := 0
+  for m in [1:13] do
+    let payments := rows.filter (·.insurance.month == m)
+    if payments.isEmpty then continue
+    let wages := payments.map (·.insurance)
+    let gross := (wages.map (·.value)).sum
+    let social := CzLaw.SocialniPojistne.Zamestnanec.employerMonth (wages.map (·.socialCharged))
+    let health := (wages.map (·.health.employer)).sum
+    let amount := gross + social + health
+    cost := cost + amount
+    months := months.push <| Json.mkObj [("mesic", toJson m), ("hrube", toJson gross), ("naklad", toJson amount),
+      ("socialniFirmy", toJson social), ("zdravotniFirmy", toJson health),
+      ("socialniLidi", toJson (wages.map (·.employeeSocial)).sum),
+      ("zdravotniLidi", toJson (wages.map (·.health.employee)).sum),
+      ("zalohy", toJson (payments.map (·.advance)).sum), ("srazky", toJson (payments.map (·.withholding)).sum),
+      ("mzdy", Json.mkObj (payments.map fun a => (a.employee, toJson a.insurance.value)))]
+  let booked ← num o "zauctovaneMzdy"
+  if booked > 0 && !has o "vysledekPredMzdou" then throw s!"{o.path}: k zaúčtovaným mzdám doložte výsledek"
+  return (cost, cost - booked, [("mzdoveMesice", .arr months), ("zauctovaneMzdy", toJson booked),
+    ("zmenaNakladu", toJson (cost - booked))])
 
 private def foreignDividend (o : InputObj) (data : Json) : Except String (Json × Option Int) := do
   unless has o "zahranicniDividenda" do return (data, none)
@@ -68,13 +113,31 @@ structure Cache where
   assessed : Array Assessment := #[]
   inputs : Array Json := #[]
 
-def Cache.add (cache : Cache) (params : Params) (forms : Bool) (path id : String) (data : Json) :
-    Except String (Cache × Nat × Assessment) := do
-  let key := id ++ "." ++ data.compress
+structure Annual where
+  id : String
+  data : Json
+  abroad : Option Int
+  work : List Job
+  input : InputObj
+
+def prepare (p : Plan) (homes : List Family) (id : String) (index : Nat) (work : List Job) : Except String Annual := do
+  let o ← p.get id
+  let mut data ← applyFamilies homes id o (only o variantKeys)
+  if !work.isEmpty then data := data.setObjVal! "prace" (← contracts index o work)
+  else if has o "prohlaseniU" then throw s!"{o.path}.prohlaseniU: firma nevyplácí mzdu"
+  let (annual, abroad) ← foreignDividend o data
+  return ⟨id, annual, abroad, work, o⟩
+
+def Cache.add (cache : Cache) (params : Params) (forms : Bool) (path id : String) (data : Json)
+    (pair : Option (Json × Nat)) : Except String (Cache × Nat × Assessment) := do
+  let (source, column) := pair.getD (data, 0)
+  let key := id ++ "." ++ toString column ++ "." ++ source.compress
   if let some i := cache.indices.get? key then
     if let some r := cache.assessed[i]? then return (cache, i, r)
-  let j ← inputObj path data variantKeys
-  let [v] ← parseColumns params forms j id | throw s!"{path}: očekávám jediného poplatníka"
+  let j ← inputObj path source ("spoluprace" :: variantKeys)
+  let columns ← parseColumns params forms j id
+  let some item := columns[column]? | throw s!"{path}: chybí poplatník"
+  let v := { item with name := id }
   let r ← (v.assess params).mapError fun e => s!"{path}.pojistne: {e}"
   let i := cache.assessed.size
   return (⟨cache.indices.insert key i, cache.assessed.push r, cache.inputs.push data⟩, i, r)
@@ -97,16 +160,18 @@ private def incomplete (params : Params) (o : InputObj) (r : Assessment) : Optio
 
 structure Person where
   row : Json
-  costs : List (String × Int)
+  costs : List Pay
 
-def person (p : Plan) (params : Params) (forms : Bool) (f : Family) (id : String) (index : Nat)
-    (work : List Job) (income : List Transfer) (cache : Cache) : Except String (Cache × Person) := do
-  let o ← p.get id
-  let basic := only o variantKeys
-  let mut data ← f.apply id o basic
-  if !work.isEmpty then data := data.setObjVal! "prace" (← contracts index o work)
-  else if has o "prohlaseniU" then throw s!"{o.path}.prohlaseniU: firma nevyplácí mzdu"
-  let (annual, abroad) ← foreignDividend o data
+def person (params : Params) (forms : Bool) (homes : List Family) (prepared : List Annual)
+    (a : Annual) (income : List Transfer) (cache : Cache) : Except String (Cache × Person) := do
+  let ⟨id, annual, abroad, work, o⟩ := a
+  let mut pair := none
+  for (src, dst, spec) in homes.filterMap (·.cooperation) do
+    if id != src && id != dst then continue
+    let some owner := prepared.find? (·.id == src) | throw s!"{o.path}: chybí podnikatel"
+    let some partner := prepared.find? (·.id == dst) | throw s!"{o.path}: chybí manžel"
+    let source := owner.data.setObjVal! "spoluprace" (spec.setObjVal! "manzel" partner.data)
+    pair := some (source, if id == src then 0 else 1)
   let auto := !work.isEmpty || !income.isEmpty || abroad.isSome
   if auto && has o "tok" then throw s!"{o.path}.tok: další platby patří do dalsiTok"
   if !auto && has o "dalsiTok" then throw s!"{o.path}.dalsiTok: bez automatických příjmů použijte tok"
@@ -119,15 +184,18 @@ def person (p : Plan) (params : Params) (forms : Bool) (f : Family) (id : String
   let unresolved := income.any (·.unresolved)
   let mut reasons := []
   if unresolved then reasons := ["Ověřte zdroj ostatního majetku fondu a zdanění příjemce."]
-  if annual == Json.mkObj [] then
+  if annual == Json.mkObj [] && pair.isNone then
     let missing := (personalKeys.filter (fun k => (pay.lookup k).isNone)).map (·, Json.null)
     let row := Json.mkObj (pay ++ missing ++ [("doklad", .null),
       ("upozorneni", toJson ("Chybí údaje pro roční daň osoby." :: reasons))])
     return (cache, ⟨row, []⟩)
-  let (next, i, r) ← cache.add params forms o.path id annual
-  let costs := work.map fun job =>
+  let (next, i, r) ← cache.add params forms o.path id annual pair
+  let costs : List Pay := work.flatMap fun job =>
     let rows := r.variant.insurance.filter (·.payer == some job.payer)
-    (job.company, (rows.map (·.cost)).sum)
+    rows.map fun i =>
+      let wage := r.variant.wages.find? fun w => w.payer == some job.payer && w.month == i.month
+      let advance := (wage.map fun w => (w.slip params []).advance).getD 0
+      ⟨job.company, id, i, advance, (wage.map (·.withheld params)).getD 0⟩
   let amounts := r.amounts
   let tax := intField amounts "danPoBonusu"
   let withheld := (income.filterMap (·.withheld)).sum
@@ -146,7 +214,7 @@ def person (p : Plan) (params : Params) (forms : Bool) (f : Family) (id : String
       after := some ((if work.isEmpty then 0 else salary) + abroad.getD 0 + net + other - dues + r.variant.employment.refunded)
   if let some why := limited then reasons := why :: reasons
   let known := !unresolved && limited.isNone
-  let info := [("doklad", toJson i), ("upozorneni", toJson reasons), ("hrubaMzda", toJson salary),
+  let info := [("spoluprace", toJson pair.isSome), ("doklad", toJson i), ("upozorneni", toJson reasons), ("hrubaMzda", toJson salary),
     ("zahraniciPoSrazce", toJson (abroad.getD 0)), ("zapocet", exactNumber ((r.credit.map (·.2.1)).getD 0)),
     ("platci", Json.mkObj (work.map fun job => (job.company, toJson job.payer))),
     ("danPoBonusu", if unresolved then .null else toJson tax),
@@ -159,9 +227,13 @@ def person (p : Plan) (params : Params) (forms : Bool) (f : Family) (id : String
 def familyRow (f : Family) (people : Fields) : Fields := Id.run do
   if f.id.isEmpty then return []
   let rows := f.members.filterMap (fun id => people.lookup id)
+  let complete := f.timeline.all fun (who, ms) => !f.members.contains who || ms.length == 12
   let sums := personalKeys.map fun k =>
     let values := rows.mapM fun row => intField row k
-    (k, toJson (values.map List.sum))
-  return [(f.id, Json.mkObj (("clenove", toJson f.members) :: sums))]
+    (k, if complete then toJson (values.map List.sum) else .null)
+  let details := [("clenove", toJson f.members), ("clenstvi", Json.mkObj (f.timeline.map fun (who, ms) =>
+    (who, monthNumbers ms))), ("manzele", toJson f.spouses)]
+  let reason := if complete then [] else [("duvod", .str "Členství poplatníků trvá jen část roku.")]
+  return [(f.id, Json.mkObj (details ++ reason ++ sums))]
 
 end CzTax.Linked

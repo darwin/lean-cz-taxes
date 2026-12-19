@@ -312,6 +312,8 @@ def from_scenario(path, root, name, form, year=None, subject=None):
             person = result["varianty"][0]["osoby"].get(subject)
             if not person or person["doklad"] is None or person["danPoBonusu"] is None:
                 raise ValueError("EPO vyžaduje ID osoby s úplným ročním výpočtem daně.")
+            if person.get("spoluprace"):
+                raise ValueError("EPO nepokrývá rozdělení spolupráce podle § 13.")
             record = result["doklady"][person["doklad"]]
             sites = document.sites(document.sections[0]) if document else {}
             if any(site.status == "odhad" for site in sites.values()):

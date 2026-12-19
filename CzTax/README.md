@@ -11,7 +11,8 @@ a [DPH](../doc/dph.md). Pro evidenci DPH v Markdownu použijte `cz-tax dph`.
 ## Propojené subjekty
 
 Příkaz `dpfo propojene` v [Linked.lean](Linked.lean) rozbalí varianty a páruje výsledky podle ID.
-[Inputs.lean](Linked/Inputs.lean) ověří deklarace a rozdělí děti a úroky.
+[Inputs.lean](Linked/Inputs.lean) ověří deklarace a odkazy.
+[Households.lean](Linked/Households.lean) rozdělí měsíce nároků a úroky mezi členy domácností.
 [Payments.lean](Linked/Payments.lean) propojí příjemce s plátci a předá výsledek po mzdách do DPPO.
 [People.lean](Linked/People.lean) sestaví zaměstnání, zavolá roční výpočet a vrátí plátcům náklady.
 [Survey.lean](Linked/Survey.lean) rozvine nabídky průzkumu do variant nad stejným základem.

@@ -146,6 +146,42 @@ class LinkedTests(ScenarioCase):
             with self.subTest(patch=patch), self.assertRaises(ValueError):
                 compute(dict(data, varianty=data["varianty"] + [dict(nazev="B", zaklad=data["varianty"][0]["nazev"], udaje=patch)]))
 
+    def test_shared_contracts_and_months(self):
+        plan = example("stehovani")
+        result = compute(plan)
+        first, pair = result["varianty"]
+        self.assertEqual(first["hypoteky"]["dum"]["poLimitu"], 220000)
+        self.assertEqual(first["hypoteky"]["byt"]["podily"], {"jan": 40000, "eva": 40000})
+        single = {}
+        for person, start in [("jan", 1), ("eva", 7)]:
+            single[person] = result["doklady"][first["osoby"][person]["doklad"]]["vstup"]
+            self.assertEqual(single[person]["osobni"]["deti"][0]["mesice"], list(range(start, start + 6)))
+        ref = dict(single["jan"], spoluprace=dict(manzel=single["eva"], mesicu=12, podilProcent=20))
+        checks = run_model(dict(rok=2026, varianty=[ref]))["varianty"]
+        for person, check in zip(["jan", "eva"], checks):
+            self.assertEqual(pair["osoby"][person]["danPoBonusu"], check["castky"]["danPoBonusu"])
+        self.assertEqual(pair["domacnosti"]["rodina"]["danPoBonusu"],
+                         sum(v["castky"]["danPoBonusu"] for v in checks))
+        plan["varianty"][0]["udaje"]["rodina"]["deti"]["klara"]["uplatnuje"]["eva"].append(6)
+        with self.assertRaisesRegex(ValueError, "překryv"):
+            compute(plan)
+
+    def test_membership(self):
+        plan = example("dite", names=["Klárku uplatňuje Jan"])
+        plan["subjekty"].update(druha=dict(druh="domacnost", nazev="Druhá domácnost"))
+        home = plan["varianty"][0]["udaje"]
+        home["rodina"]["clenstvi"] = {"eva": list(range(1, 7))}
+        home["druha"] = dict(clenove=["eva"], clenstvi=dict(eva=list(range(7, 13))))
+        row = compute(plan)["varianty"][0]
+        self.assertIsNone(row["domacnosti"]["rodina"]["danPoBonusu"])
+        home["jan"]["osobni"] = dict(manzelSDitetemDo3=True, mesiceManzela=[7], prijemManzela=120000)
+        with self.assertRaisesRegex(ValueError, "členství"):
+            compute(plan)
+        home["jan"]["osobni"]["mesiceManzela"] = [5]
+        home["druha"]["clenstvi"]["eva"].append(6)
+        with self.assertRaisesRegex(ValueError, "souběžné"):
+            compute(plan)
+
     def test_interest(self):
         data = example("uroky", survey="Rozdělení v rodině")
         result = linked.calculate(data, "dan", ["rodina"], True)
@@ -282,8 +318,27 @@ class LinkedTests(ScenarioCase):
                 duplicate["varianty"][0]["udaje"]["jan"][key] = value
                 compute(duplicate)
         fields["atelier"]["mzda"]["dalsi"] = 200
-        with self.assertRaisesRegex(ValueError, "jednoho"):
+        with self.assertRaisesRegex(ValueError, "vlastním výpočtem"):
             compute(data)
+
+    def test_monthly_staff(self):
+        plan = example("atelier")
+        a, b = compute(plan)["varianty"]
+        self.assertEqual(len(a["osoby"]), 2)
+        firm = a["firmy"]["atelier"]
+        march = firm["mzdoveMesice"][2]
+        self.assertEqual(march["mzdy"], {"jan": 40001, "eva": 36001})
+        self.assertEqual(march["socialniFirmy"], 18849)  # oddelene 9921 + 8929
+        self.assertEqual(sum(m["naklad"] for m in firm["mzdoveMesice"]), firm["naklad"])
+        self.assertEqual(a["osoby"]["jan"]["hrubaMzda"], 12 * 70001)
+        self.assertEqual(b["domacnosti"]["rodina"]["tokPoOdvodech"] - a["domacnosti"]["rodina"]["tokPoOdvodech"], 44040)
+        values = plan["varianty"][0]["udaje"]
+        values["atelier"].update(zauctovaneMzdy=firm["naklad"], vysledekPredMzdou=firm["vysledek"])
+        booked = compute(plan)["varianty"][1]["firmy"]["atelier"]
+        self.assertEqual(booked["dan"], b["firmy"]["atelier"]["dan"])
+        values["jan"]["prohlaseniU"]["dilna"].append(6)
+        with self.assertRaisesRegex(ValueError, "souběžné"):
+            compute(plan)
 
     def test_holdings(self):
         data = example("holding")

@@ -79,7 +79,8 @@ def check(result, purpose, keys, notes=None, skipped=()):
             field, description = PURPOSES[question]
             amount = who.get(field)
             members = who.get("clenove", [key])
-            same = membership.setdefault(key, members) == members
+            timeline = who.get("clenstvi", members)
+            same = membership.setdefault(key, timeline) == timeline
             item = dict(rok=result["rok"], nazev=variant["nazev"], subjekt=key, ucel=question, hodnota=amount,
                         oddil=0 if result["pruzkum"] else index, uplne=amount is not None,
                         srovnatelne=amount is not None and same)
@@ -157,7 +158,7 @@ def survey_groups(result):
             continue
         group["platne"] += 1
         row = subject(result, trial, plan["subjekt"])
-        if row.get(field) is None or group.setdefault("clenove", row.get("clenove")) != row.get("clenove"):
+        if row.get(field) is None or group.setdefault("clenstvi", row.get("clenstvi")) != row.get("clenstvi"):
             group["duvod"] = "Chybí srovnatelné výsledky pro všechny přípustné volby."
             continue
         value = row[field]
@@ -180,7 +181,7 @@ def derived_sources(row):
     sources = {}
 
     def link(target, *paths):
-        sources[target] = sorted(k for k in fields if any(within(k, path) for path in paths))
+        sources[target] = sorted(set(sources.get(target, [])) | {k for k in fields if any(within(k, path) for path in paths)})
 
     for who, person in row["osoby"].items():
         if person["doklad"] is None:
@@ -196,7 +197,7 @@ def derived_sources(row):
             link(prefix + "zapocetZahranicniDane", f"{who}.zahranicniDividenda")
         for home in row["domacnosti"]:
             children = [f"{home}.deti.{child}" for child, claim in data[home].get("deti", {}).items()
-                        if claim["uplatnuje"] == who]
+                        if claim["uplatnuje"] == who or isinstance(claim["uplatnuje"], dict) and who in claim["uplatnuje"]]
             if children:
                 link(prefix + "osobni.deti", f"{home}.clenove", *children)
         for loan, split in row["hypoteky"].items():

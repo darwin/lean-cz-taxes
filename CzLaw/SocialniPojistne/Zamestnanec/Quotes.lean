@@ -3,11 +3,13 @@ import CzLaw.SocialniPojistne.Zamestnanec.Model
 namespace CzLaw.SocialniPojistne.Zamestnanec
 
 def quotes : List Quote := [
-  ⟨.rule, [``employerRate, ``month], "sb-1992-589_2026-11-01", "norma/par_7/odst_1/pism_a",
+  ⟨.rule, [``employerMonth], "sb-1992-589_2026-11-01", "norma/par_5a/odst_1/pism_a",
+    "částka odpovídající úhrnu vyměřovacích základů jeho zaměstnanců uvedených v § 3 odst. 3"⟩,
+  ⟨.rule, [``employerRate, ``month, ``employerMonth], "sb-1992-589_2026-11-01", "norma/par_7/odst_1/pism_a",
     "u zaměstnavatele 24,8 %"⟩,
   ⟨.rule, [``employeeRate, ``month], "sb-1992-589_2026-11-01", "norma/par_7/odst_1/pism_d",
     "u zaměstnance 7,1 %"⟩,
-  ⟨.rule, [``month], "sb-1992-589_2026-11-01", "norma/par_7/odst_3",
+  ⟨.rule, [``month, ``employerMonth], "sb-1992-589_2026-11-01", "norma/par_7/odst_3",
     "Pojistné se zaokrouhluje na celé koruny směrem nahoru."⟩,
   ⟨.rule, [``month], "sb-1992-589_2026-11-01", "norma/par_15a/odst_1",
     "částka ve výši čtyřicetiosminásobku průměrné mzdy"⟩,

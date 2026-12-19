@@ -22,7 +22,7 @@ def Result.groups (r : Result) : List (String × Fields) :=
 def evaluate (p : Plan) (params : Params) (forms : Bool) (cache : Cache) :
     Except String (Cache × Result) := do
   let adults ← p.adults
-  let h ← family p adults
+  let homes ← families p adults
   let work ← jobs p adults
   let firms ← distributions p adults
   let shares := firms.flatMap (·.payments)
@@ -31,28 +31,30 @@ def evaluate (p : Plan) (params : Params) (forms : Bool) (cache : Cache) :
   let mut store := cache
   let mut people := []
   let mut costs := []
-  for (id, index) in adults.zipIdx do
-    let (next, answer) ← person p params forms h id (index + 1) (work.filter (·.person == id))
-      (receipts payments id) store
+  let prepared ← adults.zipIdx.mapM fun (id, index) =>
+    prepare p homes id (index + 1) (work.filter (·.person == id))
+  for a in prepared do
+    let id := a.id
+    let (next, answer) ← person params forms homes prepared a (receipts payments id) store
     store := next
     people := (id, answer.row) :: people
     costs := answer.costs ++ costs
   let mut companies := []
   for firm in firms do
     let o ← p.get firm.id
-    let cost := (costs.lookup firm.id).getD 0
+    let (cost, change, months) ← payroll o (costs.filter (·.firm == firm.id))
     let incoming := receipts payments firm.id
-    let details ← performance o incoming cost
-    let row := Json.mkObj (details ++ cash incoming ++ [("naklad", toJson cost),
+    let details ← performance o incoming change
+    let row := Json.mkObj (details ++ months ++ cash incoming ++ [("naklad", toJson cost),
       ("vyplaceno", toJson firm.amount), ("nerozdeleno", toJson firm.retained),
       ("ostatnimHrube", toJson firm.others), ("prijemci", Json.mkObj (firm.payments.map fun t =>
         (t.recipient, t.json)))])
     companies := (firm.id, row) :: companies
-  let mortgages := if h.mortgage.isEmpty then [] else [(h.mortgage, h.allocation)]
-  return (store, ⟨people, familyRow h people, companies, funds, mortgages, payments⟩)
+  let mortgages := homes.flatMap (·.mortgages)
+  return (store, ⟨people, homes.flatMap (familyRow · people), companies, funds, mortgages, payments⟩)
 
 private def delta (before after : Json) (metrics : List String) : Json :=
-  let changed := (before.getObjVal? "clenove").toOption != (after.getObjVal? "clenove").toOption
+  let changed := (before.getObjVal? "clenstvi").toOption != (after.getObjVal? "clenstvi").toOption
   let diff (k : String) : Option Int := do
     if changed then none else return (← intField after k) - (← intField before k)
   Json.mkObj ((if changed then [("duvod", .str "Změnilo se složení domácnosti.")] else []) ++

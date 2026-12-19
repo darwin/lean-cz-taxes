@@ -18,8 +18,6 @@ Další práce vychází z [omezení ročních plánů](doc/hranice-modelu.md#pr
 Zadání navazují na příklady [manželů a společníka](doc/propojene-scenare.md) a [fondu a holdingu](doc/fond-a-holding.md).
 
 - [Propojené scénáře ve více letech](backlog/backlog_scenare_roky.md)
-- [Více zaměstnanců jedné firmy a změny mezd během roku](backlog/backlog_scenare_mzdy.md)
-- [Členové domácnosti, střídání rodičů a více úvěrů](backlog/backlog_scenare_vztahy.md)
 - [Více výplat a změny podílů v holdingu](backlog/backlog_scenare_holding.md)
 - [Více vkladatelů a zdrojů majetku svěřenského fondu](backlog/backlog_fond_majetek.md)
 - [Vlastní DPPO fondu a plnění obmyšleným ve stejném roce](backlog/backlog_fond_dppo.md)

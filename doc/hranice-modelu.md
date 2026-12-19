@@ -618,15 +618,15 @@ plán neřeší.
 bez odhadu pravidel. Vycházejí z českých rezidentů a předpokládají doložené oprávnění k jednotlivým volbám.
 Pro propojené výplaty jsou použita shodná pravidla ve všech třech obdobích.
 
-- Jedna domácnost má dva dospělé s vlastním výpočtem, případné děti pouze v evidenci.
-  Nárok na dítě, měsíce a pořadí zadává uživatel. Pro tytéž měsíce model neodvozuje slevu na manžela.
-  U jednoho úvěru na bytovou potřebu od roku 2021 mají oba dlužníci nárok na odpočet.
-  Při dělení po uplatnění stropu zůstane lichá koruna nevyužita.
-- Firma může v plánu počítat mzdu jediného člověka. Při více plátcích má zaměstnanec prohlášení
-  u jedné firmy celý rok. Základní sleva se použije u ní. Mzdy jsou běžné pracovní poměry
-  s pevnou měsíční částkou v pololetí, bez částečných měsíců. Přeplatek pojistného se automaticky nevrací.
-  Mzdové náklady ostatních zaměstnanců jsou součástí výchozího výsledku. Pro souběh se živností
-  je třeba doplnit skutečný další tok a pojistné. Roční mzda sama nestačí k určení čistého toku.
+- Členství je měsíční. Roční součet domácnosti se měnícím se členstvím poplatníků nevyčíslujeme.
+  Oprávnění rodičů, pořadí dětí, příjem manžela a splnění podmínek slevy dokládá uživatel.
+  Úroky při více smlouvách omezujeme společně. Pořadí čerpání volí uživatel, zbytek při dělení
+  na celé Kč neuplatníme. Při stěhování nelze v obou domácnostech zároveň rozdělit úroky téže osobě.
+- **salary.employer** · Běžné pracovní poměry bez slev na pojistném mají jednu sazbu zaměstnavatele.
+  Sociální pojistné se počítá z úhrnu základů zaměstnanců uvedených v plánu za měsíc a firmu.
+  U dalších zaměstnanců v účetnictví může samostatné zaokrouhlení změnit náklad.
+  Mzda v části měsíce je zadaná skutečná částka. Přeplatek pojistného se automaticky nevrací.
+  Pro souběh se živností je třeba doplnit další tok a pojistné. Roční mzda sama nestačí k určení čistého toku.
 - Každá firma je běžná česká s.r.o. s jednou hrubou výplatou staršího zisku bez cenného papíru,
   v celých korunách pro každého uvedeného příjemce. Podíly jsou přímé a stálé. Rozdělitelný zisk
   a přípustnost výplaty dokládá uživatel. U neuvedených příjemců známe jen společnou hrubou částku.

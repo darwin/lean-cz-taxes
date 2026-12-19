@@ -148,6 +148,34 @@ oproti uplatnění všech úroků Janem rozdíl 3 840 Kč.
 
 </details>
 
+## Předání nároku a dvě smlouvy
+
+V [příkladu s domem a bytem](../examples/scenare/stehovani.md) má Jan prvních šest měsíců a Eva zbylé.
+Cesty `deti.klara.uplatnuje.jan` a `deti.klara.uplatnuje.eva` musí pokrýt zadané měsíce právě jednou.
+Seznam `rodice` určuje oprávněné osoby. `clenove` zahrnuje i členy bez výpočtu. U každé domácnosti lze
+omezit členství pomocí `clenstvi.eva = [1,2,3,4,5,6]`. Jedna osoba může mít v měsíci jedinou domácnost.
+
+Volba `manzele` dokládá vazbu pro `spoluprace.podnikatel` a `spoluprace.manzel`. Každý má i po rozdělení
+příjmů a výdajů podle § 13 jeden roční výpočet. Pro slevu na manžela potvrďte samostatně
+[osobní podmínky](vstup/rodina.md#měsíce-nároku) a jeho roční příjem. Program ověřuje společné měsíce,
+příjem pro tuto slevu z přiznání neodhaduje.
+
+Každá smlouva má vlastní ID a seznam dlužníků. U více smluv uveďte `obstaranoDne`, pořadí čerpání `poradi`
+a při části roku seznam `mesice`. U jediné smlouvy bez data platí novější režim. Po odečtení 220 000 Kč na dům
+zbývá ze společného limitu na byt 80 000 Kč. Při volbě `rovnymDilem` dostane každý 40 000 Kč.
+
+## Dva zaměstnanci
+
+V [Ateliéru](../examples/scenare/atelier.md) má Jan dvě souběžná zaměstnání. `prohlaseniU.atelier` a
+`prohlaseniU.dilna` jsou disjunktní seznamy měsíců. Prázdný objekt znamená žádné prohlášení.
+V seznamu dvanácti mezd použijte nulu pro měsíc bez smlouvy, částku za celý měsíc nebo objekt
+`{"od":15,"castka":18000,"sjednano":36001}`. Pole `od` a `do` jsou dny včetně obou mezí.
+
+Řádky `mzdoveMesice` ukazují hrubé mzdy, odvody obou stran, zálohy, srážky a náklad firmy.
+Pokud už v `vysledekPredMzdou` leží některé z těchto nákladů, uveďte jejich původní částku
+v `zauctovaneMzdy` včetně odvodů zaměstnavatele. Do výsledku vstoupí pouze `zmenaNakladu`.
+Skutečně sražené zálohy pro přiznání dál dokládá poplatník.
+
 ## Ze které firmy vyplatit zisk
 
 > Pracuji pro dvě české společnosti. Z rozdělovaného zisku Ateliéru mi náleží 30 %, z Dílny 50 %.
