@@ -1,14 +1,13 @@
 """Cteni bloku dane, vlozenych podkladu a hodnot bez provadeni uzivatelskeho kodu."""
 
 from dataclasses import dataclass, replace
-from datetime import date
-from decimal import Decimal
 from difflib import get_close_matches
 import hashlib
 from itertools import chain
-import json
 from pathlib import Path
 import re
+
+from scenario_values import FIELD, PATH, QUOTED, text_value
 
 
 def pointer(issue):
@@ -49,6 +48,7 @@ class Source:
     status: str = ""
     origin: str = ""
     confirmed: str = ""
+    children: tuple = ()
 
     def annotation(self):
         result = {}
@@ -74,13 +74,10 @@ class Source:
         return ScenarioError(self.issue(message, field))
 
 
-QUOTED = r'"(?:[^"\\]|\\.)*"'
-KEY = r"[A-Za-z][A-Za-z0-9_]*"
-FIELD = rf"{KEY}(?:\.{KEY})*"
-ASSIGN = re.compile(rf"({FIELD})\s*=\s*(.*)", re.S)
-GROUP = re.compile(rf"({FIELD}):")
+ASSIGN = re.compile(rf"({FIELD})\s*(=|:)\s*(.*)", re.S)
+GROUP = re.compile(rf"({FIELD})\s*:")
 REMOVE = re.compile(rf"odeber\s+({FIELD})")
-AMOUNT = re.compile(r"((?:[0-9]{1,3}(?:[ \u00a0\u202f][0-9]{3})+|[0-9]+)(?:[.,][0-9]+)?)(?:\s+Kč)?")
+ITEM = re.compile(r"-[ \t]+(.+)", re.S)
 FENCE = re.compile(r" {0,3}(`{3,}|~{3,})(.*)")
 
 
@@ -114,7 +111,7 @@ def blocks(text, name):
 
 
 def statements(body):
-    """Komentare a zavorky rozpoznavame jen mimo retezce. Hodnotu pak cte parser JSON."""
+    """Komentare a zavorky rozpoznavame jen mimo retezce."""
     lines = []
     level = 0
     for site, line in body:
@@ -140,10 +137,40 @@ def statements(body):
         raise start.error("Neukončený seznam nebo objekt v bloku dane.")
 
 
-def grouped(body):
+@dataclass(frozen=True)
+class Command:
+    site: Source
+    line: str
+    prefix: str = ""
+    rows: tuple = ()
+
+
+def object_rows(lines, index, parent):
+    """Pomlcka zacina novy objekt, dalsi pole zarovname s prvnim za pomlckou."""
+    indent = lines[index][0].column
+    rows = []
+    while index < len(lines) and lines[index][0].column > parent.column:
+        site, line = lines[index]
+        item = ITEM.fullmatch(line)
+        if not item or site.column != indent:
+            raise site.error("Další objekt začněte stejně odsazenou pomlčkou a prvním polem.")
+        first = replace(site, column=site.column + item.start(1))
+        row = [(first, item[1])]
+        index += 1
+        while index < len(lines) and lines[index][0].column > indent:
+            row.append(lines[index])
+            index += 1
+        rows.append(tuple(grouped(row, first.column)))
+    return tuple(rows), index
+
+
+def grouped(lines, row_indent=None):
     """Odsazeni ma vyznam jen pod hlavickou skupiny v tomtez bloku dane."""
     stack = []
-    for site, line in statements(body):
+    index = 0
+    while index < len(lines):
+        site, line = lines[index]
+        index += 1
         while stack and site.column <= stack[-1][0].column:
             header, prefix, indent = stack.pop()
             if indent is None:
@@ -155,94 +182,21 @@ def grouped(body):
                 stack[-1] = header, prefix, site.column
             elif site.column != indent:
                 raise site.error(f"Pole stejné skupiny zarovnejte na sloupec {indent}.", prefix[:-1])
+        elif row_indent and site.column != row_indent:
+            raise site.error(f"Další pole objektu zarovnejte na sloupec {row_indent}.")
         group = GROUP.fullmatch(line)
         if group:
-            stack.append((site, prefix + group[1] + ".", None))
+            if index < len(lines) and lines[index][0].column > site.column and ITEM.fullmatch(lines[index][1]):
+                rows, index = object_rows(lines, index, site)
+                yield Command(site, line, prefix, rows)
+            else:
+                stack.append((site, prefix + group[1] + ".", None))
+        elif line.startswith("-"):
+            raise site.error("Pomlčka s polem patří pod název seznamu zakončený dvojtečkou.")
         else:
-            yield site, line, prefix
+            yield Command(site, line, prefix)
     if stack and stack[-1][2] is None:
         raise stack[-1][0].error("Pod skupinu odsaďte alespoň jedno pole.", stack[-1][1][:-1])
-
-
-def unique_object(items):
-    result = {}
-    for key, value in items:
-        if key in result:
-            raise ValueError(f"Opakovaný klíč {key}.")
-        result[key] = value
-    return result
-
-
-def finite_number(token):
-    number = Decimal(token)
-    if not number.is_finite() or abs(number.as_tuple().exponent) > 1000:
-        raise ValueError("Částka musí být konečné číslo v běžném zápisu.")
-    return number
-
-
-def literal(token, site, field=None):
-    """Mimo objekty a seznamy prijimame take cesky zapis castky."""
-    match = AMOUNT.fullmatch(token)
-    if match:
-        token = "".join(match[1].split()).replace(",", ".")
-    try:
-        value = json.loads(token, parse_float=finite_number, parse_constant=finite_number,
-                           object_pairs_hook=unique_object)
-    except json.JSONDecodeError as error:
-        at = replace(site, line=site.line + error.lineno - 1,
-                     column=error.colno + (site.column - 1 if error.lineno == 1 else 0))
-        raise at.error("Očekávám částku, hodnotu JSON nebo ? pro chybějící údaj.", field) from None
-    except (ValueError, ArithmeticError, RecursionError) as error:
-        raise site.error(str(error), field) from None
-
-    def validate(v):
-        if v is None:
-            raise site.error("Pro odstranění pole použijte odeber, pro chybějící údaj ?.", field)
-        if isinstance(v, str) and re.search(r"[\ud800-\udfff]", v):
-            raise site.error("Neplatný znak v řetězci.", field)
-        if isinstance(v, dict):
-            for key, child in v.items():
-                if not re.fullmatch(KEY, key):
-                    raise site.error("Klíč objektu musí být jméno pole.", field)
-                validate(child)
-        if isinstance(v, list):
-            for child in v:
-                validate(child)
-
-    validate(value)
-    return value
-
-
-def assigned_value(match, site, key):
-    """Udaje za hodnotou patri k mistu zapisu. Do vstupu modelu jde jen hodnota."""
-    token = match[2]
-    confirmed = re.search(r"\s+potvrzeno\s+([0-9-]+)$", token)
-    if confirmed:
-        token = token[:confirmed.start()]
-        try:
-            if date.fromisoformat(confirmed[1]).isoformat() != confirmed[1]:
-                raise ValueError
-        except ValueError:
-            raise site.error("Za potvrzeno patří platné datum ve tvaru RRRR-MM-DD.", key) from None
-    source = re.search(rf"\s+zdroj\s+({QUOTED})$", token)
-    origin = ""
-    if source:
-        token = token[:source.start()]
-        origin = literal(source[1], site, key)
-        if not origin.strip() or len(origin.splitlines()) != 1 or origin != origin.strip():
-            raise site.error("Zdroj musí být neprázdný jednořádkový text bez krajních mezer.", key)
-    status = "chybi" if token == "?" else "odhad" if token.startswith("~") else "znamy"
-    if confirmed and status != "znamy":
-        raise site.error("Datum potvrzení patří jen ke známé hodnotě. Odstraňte ~ nebo doplňte ?.", key)
-    site = replace(site, status=status, origin=origin, confirmed=confirmed[1] if confirmed else "")
-    if status == "chybi":
-        return "?", site
-    value = token[1:].lstrip() if status == "odhad" else token
-    percent = re.fullmatch(r"([0-9]+)\s*%", value)
-    if percent and key.split(".")[-1] in ("podilNaZisku", "podilNaKapitalu", "sazbaSmlouvy", "sazba", "spravnaSazba"):
-        return int(percent[1]), site
-    at = replace(site, column=site.column + match.start(2) + len(token) - len(value))
-    return literal(value, at, key), site
 
 
 def reference(root, site, target, command):
@@ -282,13 +236,13 @@ VERSION = re.compile(r"verze\s+([1-9][0-9]*)")
 
 def versioned_commands(text, name, expected, requested):
     """Verze patri jednomu souboru. Overime ji pred rozbalenim prvniho pouzij."""
-    commands = (item for _, body in blocks(text, name) for item in grouped(body))
+    commands = (item for _, body in blocks(text, name) for item in grouped(list(statements(body))))
     first = next(commands, None)
     if first is None:
         raise Source(name).error("Bloky dane neobsahují žádné zadání.")
-    site, line, prefix = first
+    site, line = first.site, first.line
     header = VERSION.fullmatch(line)
-    if header and prefix:
+    if header and first.prefix:
         raise site.error("Verze patří na začátek souboru před všechny skupiny.")
     if header:
         number = header[1]
@@ -337,22 +291,26 @@ def read_files(entry, root=None, fingerprints=None, *, imported_from=None):
         return version, expand((*stack, path), commands, version, scope)
 
     def expand(stack, commands, version, scope):
-        for site, line, local in commands:
-            prefix = scope + local
+        for command in commands:
+            site, line = command.site, command.line
+            prefix = scope + command.prefix
             if re.match(r"verze\b", line):
                 raise site.error("Verze smí být uvedena jen jednou jako první příkaz souboru.")
-            include = re.fullmatch(rf"pouzij\s+({QUOTED})", line)
+            include = re.fullmatch(rf"pouzij\s+({PATH})", line)
             if not include:
+                if re.match(r"pouzij\s", line):
+                    raise site.error('Za pouzij uveďte cestu. Cestu s mezerami uzavřete do uvozovek.')
                 if prefix and not (ASSIGN.fullmatch(line) or REMOVE.fullmatch(line)):
                     raise site.error("Do skupiny patří pole, podskupina, pouzij nebo odeber.", prefix[:-1])
-                yield site, line, len(stack) > 1, prefix
+                yield replace(command, prefix=prefix), len(stack) > 1
                 continue
-            child = reference(root, site, literal(include[1], site), "pouzij")
+            child = reference(root, site, text_value(include[1], site), "pouzij")
             _, nested = visit(child, stack, site, version, prefix)
             # Hranice volani udrzuji rozsah hlavicek i pri opakovanem vlozeni tehoz souboru.
-            yield site, None, True, ""
+            boundary = Command(site, "")
+            yield boundary, True
             yield from nested
-            yield site, None, False, ""
+            yield boundary, False
 
     version, requested = imported_from or (None, Source(path.name))
     return visit(path, (), requested, version)

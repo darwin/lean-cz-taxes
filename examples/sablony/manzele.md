@@ -1,7 +1,7 @@
 # Kdo uplatní dítě v roce 2026?
 
 Doplňte roční příjmy z potvrzení zaměstnavatelů. Ověřte společnou domácnost, podmínky pro oba
-rodiče a pořadí dítěte. Do pole `rodice` patří seznam oprávněných osob, například `["a", "b"]`.
+rodiče a pořadí dítěte. Do pole `rodice` patří seznam oprávněných osob, třeba `[a b]`.
 Pokud nárok netrvá celý rok, doplňte také `deti.dite.mesice`. Odstraňte variantu bez nároku.
 
 ```dane
@@ -13,11 +13,11 @@ osoba a "První rodič"
 osoba b "Druhý rodič"
     zamestnani = ?
 osoba dite "Dítě"
-    pouzeEvidence = true
+    pouzeEvidence = ano
 
 domacnost rodina "Domácnost"
-    clenove = ["a", "b", "dite"]
-    manzele = ["a", "b"]
+    clenove: a b dite
+    manzele: a b
     deti.dite.rodice = ?
     deti.dite.poradi = ?
 

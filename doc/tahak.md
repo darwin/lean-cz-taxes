@@ -14,12 +14,12 @@ Text okolo nich může vysvětlovat, proč jste se rozhodli právě takhle.
 ```dane
 verze 1
 rok 2026
-varianta "Bez daru"
-    zamestnani = 600 000 Kč
-    platbyDane.srazeneZalohy = 60 000 Kč zdroj "Potvrzení od zaměstnavatele"
+varianta Bez daru
+    zamestnani = 600 000
+    platbyDane.srazeneZalohy = 60 000 Kč zdroj Potvrzení od zaměstnavatele
 
-varianta "S darem" z "Bez daru"
-    odpocty.dary = 12 000 Kč zdroj "Potvrzení spolku" potvrzeno 2027-01-08
+varianta S darem z Bez daru
+    odpocty.dary = 12 000 zdroj Potvrzení spolku potvrzeno 8.1.2027
 ```
 ````
 
@@ -33,15 +33,22 @@ Cestu přizpůsobte umístění souboru. Kladné saldo znamená doplatek, zápor
 | [Určit verzi zápisu](scenare.md#verze-zápisu) | `verze 1` jednou na začátku každého souboru včetně podkladů |
 | [Přiznat neznámou částku](scenare.md#odhady-a-chybějící-údaje) | `odpocty.uroky = ?` |
 | Zapsat známou nulu | `odpocty.uroky = 0 Kč` |
-| Označit odhad a jeho původ | `osvc.zivnost = ~1 300 000 Kč zdroj "Rozpočet"` |
-| Přidat poznámku | `osvc.vydaje = "pausal" # výdaje procentem` |
-| [Vložit podklad](scenare.md#sdílené-podklady-a-odvozené-varianty) | `pouzij "spolecne/rodina.md"` |
+| Označit odhad a jeho původ | `osvc.zivnost = ~1 300 000 Kč zdroj Rozpočet` |
+| Přidat poznámku | `osvc.vydaje = pausal # výdaje procentem` |
+| [Vypsat členy domácnosti](scenare.md#seznamy-hodnot) | `clenove: jan eva klara` |
+| Vybrat leden až červen | `prohlaseniU.atelier: 1..6` |
+| Zadat zvýšení mzdy od července | `mzda.jan: 6x60000 6x90000` |
+| [Vložit podklad](scenare.md#sdílené-podklady-a-odvozené-varianty) | `pouzij spolecne/rodina.md` |
 | Odstranit zděděné pole | `odeber odpocty.dary` |
 | [Zahájit řadu let](scenare.md#nezávislé-roky-a-řada-let) | `roky` a na dalším řádku `rok 2026` |
-| [Převzít hotovou variantu](scenare.md#převzetí-roční-varianty) | `prevezmi "2026/plan.md" variantu "Skutečnost"` |
+| [Převzít hotovou variantu](scenare.md#převzetí-roční-varianty) | `prevezmi 2026/plan.md variantu Skutečnost` |
 | Navázat na předchozí rok | `rok 2027 z 2026` |
 
-Vnořený objekt se doplňuje po polích. Seznam se nahrazuje celý. [Příklad s vloženými podklady](../examples/scenare/domacnost.md) ·
+[Ruční zápis](scenare.md#ruční-zápis) dovoluje i `ano` a `ne`. Text s významem příznaku, čísla nebo data
+uzavřete do uvozovek. V seznamu oddělujte částky s mezerami nebo desetinnou čárkou středníkem.
+Vnořený objekt se doplňuje po polích. Seznam se nahrazuje celý.
+
+[Rodina a Ateliér](../examples/scenare/rucne.md) · [Příklad s vloženými podklady](../examples/scenare/domacnost.md) ·
 [Příklad přes tři roky](../examples/denik/vyhled.md)
 
 ## Který příkaz potřebuji

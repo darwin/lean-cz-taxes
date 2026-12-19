@@ -22,6 +22,12 @@ zachovej [verzi zápisu](../../doc/scenare.md#verze-zápisu). Bez hlavičky plat
 Při chybě `verze` popiš konflikt mezi soubory, zkontroluj sdílení podkladů s dalšími roky
 a vysvětli dopady migrace. Nepřepisuj číslo kvůli průchodu kontrolou.
 
+Při [ručním zápisu](../../doc/scenare.md#ruční-zápis) zachovej styl dokumentu. Můžeš použít
+`15.3.2026`, `ano` a `ne`, částky s volitelným `Kč` a jednoduché názvy bez uvozovek.
+Pro seznam použij třeba `clenove: jan eva`, `mesice: 1..6` nebo `mzda.jan: 6x60000 6x90000`.
+Částky s mezerami nebo desetinnou čárkou odděluj středníkem. U objektů s pomlčkami udržuj zdroje
+u jednotlivých polí. Při změně varianty přepiš celý seznam. Příklad je v [Ateliéru](../../examples/scenare/rucne.md).
+
 ## Výběr vstupu
 
 - U DPFO, mezd, dohod a pojistného postupuj podle ročního scénáře nebo řady let níže.

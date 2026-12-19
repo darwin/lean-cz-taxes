@@ -10,7 +10,7 @@ from private_files import write_private
 from progress import silent, track
 import review
 import scenario_vat
-from scenario_reader import finite_number, unique_object
+from scenario_values import finite_number, unique_object
 from scenarios import compile_document
 import years
 

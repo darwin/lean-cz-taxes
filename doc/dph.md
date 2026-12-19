@@ -31,26 +31,26 @@ V [ručním zápisu](../examples/scenare/dph.md) má prodej jméno `servis` a je
 ```dane
 verze 1
 rok 2026
-varianta "Objednávka"
-    dph.rozhodnuti = "2026-05-31"
+varianta Objednávka
+    dph.rozhodnuti = 31.05.2026
     dph.prodeje.servis:
-        druh = "sluzba"
-        datum = "2026-06-10"
+        druh = sluzba
+        datum = 10.06.2026
         cena = 12 100 Kč
-        sDani = true
+        sDani = ano
         sazba = 21 %
-        zarazeni = "Servis počítače"
-        puvod = "Objednávka A"
+        zarazeni = Servis počítače
+        puvod = Objednávka A
         platby.zaloha:
-            datum = "2026-05-20"
+            datum = 20.05.2026
             castka = 2 000 Kč
-            urcite = true
+            urcite = ano
         platby.doplatek:
-            datum = "2026-06-18"
+            datum = 18.06.2026
             castka = 10 100 Kč
 
-varianta "Pozdější úhrada" z "Objednávka"
-    dph.prodeje.servis.platby.doplatek.datum = "2026-07-01"
+varianta Pozdější úhrada z Objednávka
+    dph.prodeje.servis.platby.doplatek.datum = 01.07.2026
 ```
 
 - Jméno za `prodeje`, `nakupy` nebo `opravy` určuje `id` dokladu. Uvnitř ho už neopakujte.
@@ -61,8 +61,8 @@ varianta "Pozdější úhrada" z "Objednávka"
 - Stejně funguje `dph.nakupy.dily.uplatneni.cerven.castka = 840 Kč`. V odvozené variantě
   `odeber dph.prodeje.servis.platby.doplatek` zruší druhou platbu a ponechá zálohu.
   [Pravidla odsazení](scenare.md#skupiny-polí) platí i pro skupinu `dph:`.
-- Původní seznamy JSON nadále fungují. Vyměňují se celé. Pokud chcete upravit jednotlivý řádek,
-  pojmenujte řádky už v základní variantě nebo je načtěte z CSV.
+- Seznamy v JSON i [řádky s pomlčkami](scenare.md#seznamy-objektů) se vyměňují celé.
+  Pokud chcete upravit jednotlivý řádek, pojmenujte řádky už v základní variantě nebo je načtěte z CSV.
 
 ## Doklady z CSV
 
@@ -83,23 +83,25 @@ Například v [tabulce plateb](../examples/scenare/dph/platby.csv) je doplatek n
 
 ```csv
 prodej;id;datum;castka;urcite
-servis;zaloha;2026-05-20;2000,00;true
-servis;doplatek;2026-06-18;10100,00;
+servis;zaloha;20.05.2026;2000,00;ano
+servis;doplatek;18.06.2026;10100,00;
 ```
 
 | Přiřazení uvnitř varianty nebo u plátce | Co obsahuje řádek kromě `id` |
 | --- | --- |
-| [`dph.prodeje = csv "dph/prodeje.csv"`](../examples/scenare/dph/prodeje.csv) | [Prodej](#uskutečnění-a-zálohy) včetně ceny, sazby a původu |
-| [`dph.platby = csv "dph/platby.csv"`](../examples/scenare/dph/platby.csv) | `prodej`, `datum`, `castka`, případně `urcite` a `sazba` |
-| [`dph.nakupy = csv "dph/nakupy.csv"`](../examples/scenare/dph/nakupy.csv) | [Nákup](#odpočty-a-přiznání) s údaji o dokladu a použití |
-| [`dph.uplatneni = csv "dph/uplatneni.csv"`](../examples/scenare/dph/uplatneni.csv) | `nakup`, `obdobi`, `castka`, případně `podano` a `ctvrtletne` |
-| `dph.opravy = csv "dph/opravy.csv"` | [Oprava](#opravy) s odkazem `puvodni` na ID dokladu |
-| `dph.vyporadani = csv "dph/vyporadani.csv"` | `obdobi`, `datum` a právě jedno z polí `odvod`, `vratka` |
+| [`dph.prodeje = csv dph/prodeje.csv`](../examples/scenare/dph/prodeje.csv) | [Prodej](#uskutečnění-a-zálohy) včetně ceny, sazby a původu |
+| [`dph.platby = csv dph/platby.csv`](../examples/scenare/dph/platby.csv) | `prodej`, `datum`, `castka`, případně `urcite` a `sazba` |
+| [`dph.nakupy = csv dph/nakupy.csv`](../examples/scenare/dph/nakupy.csv) | [Nákup](#odpočty-a-přiznání) s údaji o dokladu a použití |
+| [`dph.uplatneni = csv dph/uplatneni.csv`](../examples/scenare/dph/uplatneni.csv) | `nakup`, `obdobi`, `castka`, případně `podano` a `ctvrtletne` |
+| `dph.opravy = csv dph/opravy.csv` | [Oprava](#opravy) s odkazem `puvodni` na ID dokladu |
+| `dph.vyporadani = csv dph/vyporadani.csv` | `obdobi`, `datum` a právě jedno z polí `odvod`, `vratka` |
 
 První řádek obsahuje názvy polí, pořadí sloupců je volné. Soubor uložte v UTF-8. Oddělovačem může být
 středník nebo čárka. Částka může mít desetinnou čárku i tečku. Při oddělování čárkou vložte částku
-s desetinnou čárkou do dvojitých uvozovek. Pravdivostní hodnoty pište `true` a `false`, sazbu jako `21`
-nebo `21 %`. Prázdná buňka pole vynechá, v potomkovi tak zůstane zděděná hodnota.
+s desetinnou čárkou do dvojitých uvozovek. Platí i [ruční zápis](scenare.md#ruční-zápis) částek a dat.
+Například `20.5.2026` a `2026-05-20` jsou tentýž den. Pravdivostní hodnoty pište `ano` a `ne` nebo
+`true` a `false`, sazbu jako `21` či `21 %`. Textové sloupce se vždy čtou jako text.
+Prázdná buňka pole vynechá, v potomkovi tak zůstane zděděná hodnota.
 Nulu zapište `0`, neznámou hodnotu `?` a odhad třeba `~1200,50`.
 
 Cesta k souboru `.csv` je místní, relativní vůči Markdownu s příkazem a omezená stejným
@@ -113,7 +115,7 @@ V samostatné evidenci je najdete u každé varianty, v propojeném plánu pod n
 
 Příkaz `dph` rozliší [původní seznam plnění](plany.md#obrat-pro-registraci-k-dph) se stejným textovým
 výstupem, samotný `doklad` plátce a roční evidenci. Vždy uveďte `rok` od 2025 do 2027.
-Částky jsou v Kč s přesností na haléře a data ve tvaru RRRR-MM-DD.
+Přímo v JSON jsou částky v Kč s přesností na haléře a data ve tvaru RRRR-MM-DD.
 
 <!-- overit: dph -->
 ```json

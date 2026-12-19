@@ -2,7 +2,7 @@
 
 Počítám daň jednoho zaměstnance. Uplatňuji děti celý rok a úroky z úvěru
 na bytovou potřebu obstaranou od roku 2021. Ověřím svůj podíl na odpočtu.
-Děti zapíšu v pořadí, například [false, false] pro dvě děti bez průkazu ZTP/P.
+Děti zapíšu v pořadí, například `[ne ne]` pro dvě děti bez průkazu ZTP/P.
 
 ```dane
 verze 1

@@ -5,7 +5,7 @@ import years
 from model_cli import form_notes
 from presentation import HEADERS, calculation, component_changes, correction_value, display, purpose_label, settlement, signed
 from scenario_reader import pointer
-from scenarios import leaves
+from scenarios import displayed_fields
 
 
 def position(site):
@@ -120,7 +120,7 @@ def show(term, data, groups, document):
 
     def fields(values, sources, names=None):
         topics = {}
-        for key, value in leaves(values, names=names):
+        for key, value in displayed_fields(values, sources, names):
             topic = key.partition(".")[0] if "." in key else "Základní údaje"
             topics.setdefault(topic, []).append((key, value, sources.get(key)))
         for topic, entries in topics.items():

@@ -71,7 +71,7 @@ Sdílejí pole pro úpravy základu, odpisy, ztráty a omezení výplaty.
 
 | Co chcete změnit | Kde začít |
 | --- | --- |
-| Zápis a diagnostika Markdownu | [Čtení souborů](../tools/scenario_reader.py), [překlad](../tools/scenarios.py), [příkazy](../tools/scenario_cli.py) |
+| Zápis a diagnostika Markdownu | [Čtení souborů](../tools/scenario_reader.py), [hodnoty a seznamy](../tools/scenario_values.py), [překlad](../tools/scenarios.py), [příkazy](../tools/scenario_cli.py) |
 | Vstupní JSON a varianty | [Vstupní pole](../CzTax/Input.lean), [profil a pojistné](../CzTax/Profile.lean), [odvození a výběr roku](../CzTax/Variants.lean) |
 | Mzdy a dohody | [Načtení rozpisu](../CzTax/Employment.lean) a [pravidla souběhů](../CzLaw/Zdp/Mzdy/) |
 | DPPO a výplata zisku | [Vstup firmy](../CzTax/Company.lean), [daň a ztráty](../CzLaw/Zdp/Dppo/), [odpisy](../CzLaw/Zdp/Odpisy/) |

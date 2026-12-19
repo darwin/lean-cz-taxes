@@ -1,7 +1,7 @@
 # Mzdy a starší zisk dvou firem v roce 2026
 
 Pro české s.r.o. doplňte hrubou měsíční mzdu, výsledek před nákladem na tuto mzdu a dostupný
-starší zisk podle účetních podkladů. Do `prohlaseniU` patří ID celoročního zaměstnavatele v uvozovkách.
+starší zisk podle účetních podkladů. Zadejte ID celoročního zaměstnavatele, třeba `prohlaseniU = prvni`.
 Podíly ověřte ve společenské smlouvě. Podle rozhodnutí o rozdělení zisku zadejte celou výplatu
 všem společníkům každé firmy, případně výslovnou nulu.
 

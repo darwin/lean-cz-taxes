@@ -615,6 +615,206 @@ varianta "C" z "B"
         self.assertNotEqual(a["puvod"]["odpocty.dary"], c["puvod"]["odpocty.dary"])
 
 
+class HandwrittenTests(ScenarioCase):
+    def plan(self, body, **options):
+        return compile_document(self.write("verze 1\nrok 2026\nvarianta Základ\n" + body), **options)
+
+    def test_scalars(self):
+        for text in ["15.03.2026", "15.3.2026", "15. 3. 2026", "2026-03-15", '"2026-03-15"']:
+            with self.subTest(date=text):
+                self.assertEqual(self.plan("datum = " + text).data["varianty"][0]["datum"], "2026-03-15")
+        for text in ["12500", "12 500", "12_500", "12 500 Kč", "12\u00a0500", "12\u202f500"]:
+            with self.subTest(amount=text):
+                self.assertEqual(self.plan("cena = " + text).data["varianty"][0]["cena"], 12500)
+        data, = self.plan('''datum = 29.2.2024
+puvod = Objednávka A
+zarazeni = Servis počítače
+vydaje = pausal
+castka = -12 500,50 Kč
+cena = 12500.50
+sazba = 21%
+podilNaZisku = 21 %
+hlas = ano
+dalsi = ne
+text = "ano"
+cislo = "1.3.2026"
+nazevDokladu = "Objednávka #1 zdroj potvrzeno" # komentář''').data["varianty"]
+        self.assertEqual(data, dict(nazev="Základ", datum="2024-02-29", puvod="Objednávka A",
+                                    zarazeni="Servis počítače", vydaje="pausal", castka=Decimal("-12500.50"),
+                                    cena=Decimal("12500.50"), sazba=21, podilNaZisku=21, hlas=True, dalsi=False,
+                                    text="ano", cislo="1.3.2026", nazevDokladu="Objednávka #1 zdroj potvrzeno"))
+
+    def test_lists(self):
+        for text in ['= ["jan", "eva", "klara"]', "= [jan, eva, klara]", "= [jan eva klara]",
+                     ": jan eva klara", ": jan, eva, klara", "= [\njan eva # rodiče\nklara\n]"]:
+            with self.subTest(text=text):
+                self.assertEqual(self.plan("clenove" + text).data["varianty"][0]["clenove"], ["jan", "eva", "klara"])
+        doc = self.plan('''spravci: petra
+mesice: 1..3 5 7..12
+mzda.jan: 6x60000 6x90000
+mzda.eva: 60 000; 90 000
+castky: 100,50; 200,25
+hodnota = 1,2
+polozky = [1,2]
+dalsi = []
+dny: 1.1.2026 15.3.2026
+priznaky: ano ne false true
+nazvy: "Jan Novák" "ABC, s.r.o." "A; B" "zdroj"
+volby = [60000 [60000 90000] 120000]
+mesic = [0 {"od":15, "castka":18000} 10x36001]
+ceny = [12 000 Kč, 1_000, 6x8000]''')
+        row, = doc.data["varianty"]
+        self.assertEqual(row["spravci"], ["petra"])
+        self.assertEqual(row["mesice"], [1, 2, 3, 5, 7, 8, 9, 10, 11, 12])
+        self.assertEqual(row["mzda"], dict(jan=[60000] * 6 + [90000] * 6, eva=[60000, 90000]))
+        self.assertEqual(row["castky"], [Decimal("100.50"), Decimal("200.25")])
+        self.assertEqual((row["hodnota"], row["polozky"], row["dalsi"]), (Decimal("1.2"), [1, 2], []))
+        self.assertEqual(row["dny"], ["2026-01-01", "2026-03-15"])
+        self.assertEqual(row["priznaky"], [True, False, False, True])
+        self.assertEqual(row["nazvy"], ["Jan Novák", "ABC, s.r.o.", "A; B", "zdroj"])
+        self.assertEqual(row["volby"], [60000, [60000, 90000], 120000])
+        self.assertEqual(row["mesic"], [0, {"od": 15, "castka": 18000}] + [36001] * 10)
+        self.assertEqual(row["ceny"], [12000, 1000] + [8000] * 6)
+
+    def test_metadata(self):
+        doc = self.plan('''zamestnani = 600 000 zdroj Zaměstnavatel potvrzeno 15. 2. 2027
+odpocty.uroky = ~36 000 zdroj Banka
+odpocty.dary = ? zdroj "Doklad #3"
+mesice: 1..6 zdroj Výkaz práce potvrzeno 2026-07-01''', pending=True)
+        self.assertEqual(doc.notes(), [{"zamestnani": dict(stav="znamy", zdroj="Zaměstnavatel", potvrzeno="2027-02-15"),
+                                        "odpocty.uroky": dict(stav="odhad", zdroj="Banka"),
+                                        "odpocty.dary": dict(stav="chybi", zdroj="Doklad #3"),
+                                        "mesice": dict(stav="znamy", zdroj="Výkaz práce", potvrzeno="2026-07-01")}])
+        self.assertEqual(doc.data["varianty"][0]["odpocty"], {"uroky": 36000, "dary": "?"})
+
+    def test_names_and_references(self):
+        self.write("verze 1\ndary = 100 zdroj Spolek", "sdilene/dary.md")
+        self.write('''rok 2026
+osoba jan Jan Novák
+    odpocty:
+        pouzij sdilene/dary.md
+varianta Základ
+    zamestnani = 600 000
+varianta "Příjem z práce" z Základ
+    zamestnani = 720 000
+varianta Vyšší mzda z "Příjem z práce"
+    zamestnani = 840 000
+prozkoumej Různé mzdy z Vyšší mzda
+    zamestnani: 840 000; 900 000
+    subjekt = jan
+    cil = nejnizsiDan''', "rok.md")
+        data = compile_document(self.root / "rok.md").data
+        self.assertEqual(data["subjekty"]["jan"]["nazev"], "Jan Novák")
+        self.assertEqual(data["varianty"][-1]["zaklad"], "Příjem z práce")
+        self.assertEqual(data["pruzkumy"], [dict(nazev="Různé mzdy", zaklad="Vyšší mzda", subjekt="jan",
+                                                cil="nejnizsiDan", volby=[dict(pole="jan.zamestnani",
+                                                                              hodnoty=[840000, 900000])])])
+        yearly = compile_document(self.write("roky\nrok 2026\nprevezmi rok.md variantu Vyšší mzda"))
+        self.assertEqual(yearly.data["roky"][0]["varianta"]["udaje"]["jan"], dict(zamestnani=840000, odpocty={"dary": 100}))
+        self.assertEqual(yearly.notes()[0]["jan.odpocty.dary"]["zdroj"], "Spolek")
+
+    def test_malformed(self):
+        for bad in ["= 29.2.2026", "= 2026-13-01", "= 31.4.2026", "= 1.1.26", "= 12_34", "= 1 00 Kč",
+                    "= 10 000 %", "= 21%", "= 2x100", "= 1..12", "= ~?", '= 1 zdroj ""', "= 1 zdroj", "= zdroj Banka",
+                    "= ? potvrzeno 1.1.2026", "= ~1 potvrzeno 1.1.2026", "= 1 potvrzeno 31.2.2026",
+                    "= 1 zdroj A zdroj B", "= 1 potvrzeno 2.2.2026 zdroj A", '= "neukončeno',
+                    "= [1,,2]", "= [1,]", "= [1, null]", "= [ne true, ano]", '= [{"x":1,"x":2}]',
+                    ": 1;;2", ": 1..13", ": 4..1", ": 0..1", ": 0x1", ": 10001x1", ": 10000x1 2",
+                    ": 2x3x4", ": 2x[1,2]", ": 1..", ": 60 000 90 000", ": 6x60 500", ": 1 000", ": 1 + 2"]:
+            with self.subTest(bad=bad), self.assertRaises(ScenarioError):
+                self.plan("cena" + bad)
+        for bad in ["varianta A z B z C", "varianta A z", "dph.prodeje = csv moje data.csv",
+                    "pouzij moje data.md", "odeber pole", "- id = a", "x:\n  - id = a\n    id = b",
+                    "x:\n  - id = a\n  id = b", "x:\n  - id = a\n     castka = 1", "x:\n  - odeber id"]:
+            with self.subTest(bad=bad), self.assertRaises(ScenarioError):
+                self.plan(bad)
+
+    def test_nested_objects(self):
+        body = '''dph.prodeje:
+    - id = servis
+      druh = sluzba
+      datum = 10.6.2026
+      cena = 5000
+      sDani = ne
+      sazba = 21%
+      zarazeni = Servis počítače
+      puvod = Objednávka A
+      platby:
+        - datum = 12.6.2026
+          castka = ~2000 zdroj Odhad
+        - datum = 14.6.2026
+          castka = ? zdroj Objednávka
+varianta Kopie z Základ
+varianta Bez prodeje z Základ
+    dph.prodeje = []'''
+        doc = self.plan(body, pending=True)
+        a, b, c = doc.pending()
+        self.assertEqual(a["chybi"], b["chybi"])
+        self.assertEqual(a["chybi"][0]["pole"], "dph.prodeje[0].platby[1].castka")
+        self.assertEqual(a["chybi"][0]["radek"], 20)
+        self.assertEqual(a["odhady"][0]["pole"], "dph.prodeje[0].platby[0].castka")
+        self.assertEqual((c["chybi"], c["odhady"]), ([], []))
+        with self.assertRaises(ScenarioError):
+            self.plan(body)
+        self.assertEqual(self.plan(body, ready=True).data["varianty"], [{"nazev": "Bez prodeje", "dph": {"prodeje": []}}])
+        self.plan(body.replace("? zdroj", "500,001 zdroj"))
+        problem, = json.loads(self.cli("check", self.root / "plán.md", "--json", error=True))["chyby"]
+        self.assertEqual((problem["radek"], problem["sloupec"]), (20, 11))
+        self.assertEqual(problem["pole"], "$.varianty[0].dph.prodeje[0].platby[1].castka")
+
+    def test_positions_in_object_list(self):
+        body = '''dpp:
+    - platce = 1
+      mesic = 1
+      odmeny: 3000 10000
+      prohlaseni = ano
+    - platce = 1
+      mesic = 2
+      odmeny: ~3000 10000 zdroj Dohody
+      prohlaseni = ano'''
+        doc = self.plan(body)
+        key = "dpp[1].odmeny"
+        issue, = doc.model_error(ValueError(f"$.varianty[0].{key}[1]: chyba")).issues
+        self.assertEqual((issue["radek"], issue["sloupec"]), (14, 7))
+        with self.assertRaises(ScenarioError) as error:
+            self.plan(body + "\n      mesic = 3")
+        self.assertEqual(error.exception.issues[0]["pole"], "dpp[1].mesic")
+        self.plan(body)
+        self.cli("snapshot", self.root / "plán.md", "--out", self.root / "dohody.json")
+        series = self.write("roky\nrok 2025\nzamestnani = 250000\nrok 2026\nprevezmi dohody.json variantu Základ")
+        output = self.cli("show", series)
+        self.assertIn(f"{key} = [3000,10000]  (dohody.json:1:1, odhad, Dohody)", output)
+
+    def test_example_and_snapshot(self):
+        path = EXAMPLES / "rucne.md"
+        self.cli("check", path)
+        a, b, c = json.loads(self.cli("compile", path))["varianty"]
+        self.assertEqual(a["udaje"]["atelier"]["dppo"]["polozky"],
+                         [dict(id="jaro", duvod="reprezentace", castka=10000),
+                          dict(id="podzim", duvod="reprezentace", castka=5000)])
+        self.assertEqual(b["udaje"]["atelier"]["mzda"]["jan"], [60000] * 6 + [90000] * 6)
+        self.assertEqual(c["udaje"]["rodina"]["deti"]["klara"]["uplatnuje"], "eva")
+        key = "atelier.dppo.polozky[1].castka"
+        origins = json.loads(self.cli("show", path, "--json"))["puvod"]
+        self.assertEqual(origins["Základ"][key]["zdroj"], "Podzimní setkání")
+        self.assertEqual(origins["Základ"][key], origins["Vyšší mzda"][key])
+        self.assertIn(key, self.cli("show", path))
+        snapshot = self.root / "snimek.json"
+        self.cli("snapshot", path, "--out", snapshot)
+        series = compile_document(self.write("roky\nrok 2026\nprevezmi snimek.json variantu Základ"))
+        self.assertEqual(series.notes()[0][key]["zdroj"], "Podzimní setkání")
+
+    def test_csv_cells(self):
+        path = self.root / "prodeje.csv"
+        header = "id;druh;datum;cena;sDani;sazba;zarazeni;puvod\n"
+        path.write_text(header + "a;sluzba;1. 3. 2026;12_500,50 Kč;ano;21%;01.02.2026;ne\n"
+                        + "b;sluzba;2.3.2026;1200;ne;21;;", encoding="utf-8")
+        a, b = self.plan("dph.prodeje = csv prodeje.csv").data["varianty"][0]["dph"]["prodeje"]
+        self.assertEqual(a, dict(id="a", druh="sluzba", datum="2026-03-01", cena=Decimal("12500.50"),
+                                 sDani=True, sazba=21, zarazeni="01.02.2026", puvod="ne"))
+        self.assertIs(b["sDani"], False)
+
+
 class EvidenceTests(ScenarioCase):
     def csv(self, text, name="data.csv"):
         path = self.root / name
@@ -663,7 +863,7 @@ varianta "B" z "A"
             with self.subTest(body=body), self.assertRaises(ScenarioError):
                 compile_document(self.write('rok 2026\nvarianta "A"\n' + body))
         with self.assertRaises(ScenarioError) as error:
-            compile_document(self.write('rok 2026\nvarianta "A"\nosvc:\n    zivnost = x'))
+            compile_document(self.write('rok 2026\nvarianta "A"\nosvc:\n    zivnost = !'))
         issue, = error.exception.issues
         self.assertEqual((issue["pole"], issue["sloupec"]), ("osvc.zivnost", 15))
 
@@ -764,7 +964,8 @@ varianta "Odhad" z "Čekám"
             ("id;cena;cena", (1, 3)), ("id;castka", (1, 2)), ("id;cena\n;x", (2, 1)),
             ("id;cena\nbad.id;2", (2, 1)), ("id;cena\nx;", (2, 1)), ("id;cena\nx", (2, 2)),
             ("id;cena\nx;2;3", (2, 3)), ('id;cena\nx;"12', (2, 1)), ("id;cena\nx;1\nx;2", (3, 1)),
-            ("id;cena\nx;neveřejné", (2, 2)), ("id;sDani\nx;ano", (2, 2)),
+            ("id;cena\nx;neveřejné", (2, 2)), ("id;sDani\nx;možná", (2, 2)),
+            ("id;datum\nx;2026-02-31", (2, 2)), ("id;datum\nx;31.2.2026", (2, 2)),
             ('id;puvod;cena\nx;"A\nB";10\ny;C;neveřejné', (4, 3))]:
             with self.subTest(table=table):
                 self.csv(table)
@@ -837,7 +1038,7 @@ varianta "Odhad" z "Čekám"
 
     def test_csv_child_order_and_diagnostics(self):
         self.csv("prodej;id;datum;castka\n"
-                 "a;platba;2026-03-05;500\nz;platba;2026-03-05;500\nz;dalsi;2026-02-31;500")
+                 "a;platba;2026-03-05;500\nz;platba;2026-03-05;500\nz;dalsi;06.03.2026;500,001")
         self.csv("id;druh;datum;cena;sDani;sazba;zarazeni;puvod\n"
                  "z;sluzba;2026-03-01;1000;true;21;Servis;Dílna\n"
                  "a;sluzba;2026-03-01;500;true;21;Servis;Dílna", "prodeje.csv")
@@ -848,8 +1049,8 @@ varianta "Odhad" z "Čekám"
             sales = (first["udaje"]["f"] if prefix else first)["dph"]["prodeje"]
             self.assertEqual([sale["id"] for sale in sales], ["z", "a"])
             issue, = json.loads(self.cli("dph", path, "--json", error=True))["chyby"]
-            self.assertEqual((issue["soubor"], issue["radek"], issue["sloupec"]), ("data.csv", 4, 3))
-            self.assertEqual(issue["pole"], f"$.varianty[0].{prefix}dph.prodeje.z.platby.dalsi.datum")
+            self.assertEqual((issue["soubor"], issue["radek"], issue["sloupec"]), ("data.csv", 4, 4))
+            self.assertEqual(issue["pole"], f"$.varianty[0].{prefix}dph.prodeje.z.platby.dalsi.castka")
 
     def test_linked_sources_in_years(self):
         path = self.write('''rok 2026

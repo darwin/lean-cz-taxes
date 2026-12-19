@@ -12,48 +12,48 @@ variantě změnit cenu s daní na cenu bez daně, uvést novou objednávku a upr
 verze 1
 rok 2026
 
-varianta "Stejná konečná cena"
-    dph.rozhodnuti = "2026-05-31"
+varianta Stejná konečná cena
+    dph.rozhodnuti = 31.05.2026
 
     dph.prodeje.servis:
-        druh = "sluzba"
-        datum = "2026-06-10"
+        druh = sluzba
+        datum = 10.06.2026
         cena = 12 100 Kč
-        sDani = true
+        sDani = ano
         sazba = 21 %
-        zarazeni = "Servis počítače"
-        puvod = "Objednávka A"
+        zarazeni = Servis počítače
+        puvod = Objednávka A
 
         platby.zaloha:
-            datum = "2026-05-20"
+            datum = 20.05.2026
             castka = 2 000 Kč
-            urcite = true
+            urcite = ano
 
         platby.doplatek:
-            datum = "2026-06-18"
+            datum = 18.06.2026
             castka = 10 100 Kč
 
     dph.nakupy.dily:
-        datum = "2026-06-03"
-        doruceno = "2026-06-04"
-        ucel = "plny"
+        datum = 03.06.2026
+        doruceno = 04.06.2026
+        ucel = plny
         sazba = 21 %
         zaklad = 4 000 Kč
         dan = 840 Kč
-        zaplaceno = "2026-06-05"
+        zaplaceno = 05.06.2026
 
         uplatneni.cerven:
-            obdobi = "2026-06-30"
+            obdobi = 30.06.2026
             castka = 840 Kč
 
     dph.vyporadani.cerven:
-        obdobi = "2026-06-30"
-        datum = "2026-07-27"
+        obdobi = 30.06.2026
+        datum = 27.07.2026
         odvod = 1 260 Kč
 
-varianta "Stejná cena bez daně" z "Stejná konečná cena"
-    dph.prodeje.servis.sDani = false
-    dph.prodeje.servis.puvod = "Objednávka B"
+varianta Stejná cena bez daně z Stejná konečná cena
+    dph.prodeje.servis.sDani = ne
+    dph.prodeje.servis.puvod = Objednávka B
     dph.prodeje.servis.platby.doplatek.castka = 12 641 Kč
     dph.vyporadani.cerven.odvod = 1 701 Kč
 ```

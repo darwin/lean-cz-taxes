@@ -1,25 +1,34 @@
 """Preklad z Markdownu na puvodni JSON. Vypocet, odvozeni variant i prenosy zustavaji v modelu a years.py."""
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from pathlib import Path
 import re
 
 from model_cli import run_model
-from scenario_reader import (ASSIGN, KEY, QUOTED, REMOVE, ScenarioError, Source, assigned_value, literal,
-                             read_files, read_local, reference, statement_error)
+from scenario_reader import ASSIGN, REMOVE, ScenarioError, Source, read_files, read_local, reference, statement_error
+from scenario_values import KEY, LABEL, PATH, TITLE, assigned_value, text_value
 from scenario_vat import CSV, ROW, import_csv, lower_tables, named_path, row_names, standalone
 from years import YEARLY
 
 
-def leaves(value, path="", names=None):
-    """Seznam je jedna hodnota. Pri vypisu pojmenovane evidence vratime puvodni cesty."""
+def displayed_fields(value, positions, names=None):
+    """Ve snimku jsou mista jen u polozek s poznamkou. Prvni radek ji mit nemusi."""
+    indexed = {key[:m.start()] for key in positions for m in re.finditer(r"\[\d+\]", key)}
+    return leaves(value, names=names, indexed=indexed)
+
+
+def leaves(value, path="", names=None, indexed=()):
+    """Seznam je jedna hodnota. Pri vypisu vratime puvodni cesty k pojmenovanym i pomlckovym radkum."""
     if isinstance(value, dict) and value:
         for key, child in value.items():
-            yield from leaves(child, f"{path}.{key}" if path else key, names)
+            yield from leaves(child, f"{path}.{key}" if path else key, names, indexed)
     elif isinstance(value, list) and names and path in names and len(names[path]) == len(value):
         for name, row in zip(names[path], value):
-            yield from leaves({k: v for k, v in row.items() if k != "id"}, f"{path}.{name}", names)
+            yield from leaves({k: v for k, v in row.items() if k != "id"}, f"{path}.{name}", names, indexed)
+    elif isinstance(value, list) and path in indexed:
+        for i, row in enumerate(value):
+            yield from leaves(row, f"{path}[{i}]", names, indexed)
     else:
         yield path, value
 
@@ -34,6 +43,16 @@ def ancestors(path):
         yield path
 
 
+def detailed(sites):
+    """Seznam se dedi jako celek, ale u pomlckovych radku zname i mista jednotlivych poli."""
+    result = {}
+    for key, site in sites.items():
+        result[key] = site
+        for suffix, child in site.children:
+            result[key + suffix] = child
+    return result
+
+
 @dataclass
 class Fields:
     entries: dict = field(default_factory=dict)
@@ -41,14 +60,14 @@ class Fields:
     csv_sites: dict = field(default_factory=dict)
     csv_links: dict = field(default_factory=dict)
 
-    def put(self, path, value, site):
+    def put(self, path, value, site, scope=""):
         # Pri nacitani evidence neprochazime pro kazdou bunku vsechny dosavadni radky.
         other = self.branches.get(path, path)
         if other not in self.entries:
             other = next((p for p in ancestors(path) if p in self.entries), None)
         if other:
             previous = self.entries[other][1]
-            raise site.error(f"Kolize s polem {other} z {previous.file}:{previous.line}.", path)
+            raise site.error(f"Kolize s polem {scope}{other} z {previous.file}:{previous.line}.", scope + path)
         self.entries[path] = value, site
         for parent in ancestors(path):
             self.branches.setdefault(parent, path)
@@ -90,6 +109,26 @@ class Fields:
         return sites
 
 
+def assignment_value(command, match, key):
+    if not command.rows:
+        return assigned_value(match, command.site, key)
+    values, children = [], []
+    for i, row in enumerate(command.rows):
+        fields = Fields()
+        scope = f"{key}[{i}]."
+        children.append((f"[{i}]", row[0].site))
+        for item in row:
+            entry = ASSIGN.fullmatch(item.line)
+            if not entry:
+                raise item.site.error("Do objektu v seznamu patří jen pole a skupiny polí.", f"{key}[{i}]")
+            name = item.prefix + entry[1]
+            value, source = assignment_value(item, entry, scope + name)
+            fields.put(name, value, source, scope)
+        values.append(fields.as_object())
+        children.extend((f"[{i}].{name}", site) for name, site in detailed(fields.sources({})).items())
+    return values, replace(command.site, status="znamy", children=tuple(children))
+
+
 @dataclass
 class Section:
     site: Source
@@ -121,7 +160,7 @@ class Document:
         return self.data.get("druh") == "propojeny"
 
     def sites(self, part):
-        return {**self.options.sources({}), **part.options.sources({}), **part.sources}
+        return detailed({**self.options.sources({}), **part.options.sources({}), **part.sources})
 
     def notes(self):
         """Podklady k vysledkum v poradi variant nebo let, mimo cisty vstup modelu."""
@@ -212,8 +251,7 @@ class Document:
             section = None
         if section:
             site = section.site
-            root = {**root, **section.options.positions(), **section.inputs.csv_sites, **section.sources,
-                    **section.inputs.positions()}
+            root = {**section.inputs.csv_sites, **self.sites(section), **section.inputs.positions()}
         if survey and int(survey[1]) < len(self.data.get("pruzkumy", [])):
             plan = self.data["pruzkumy"][int(survey[1])]
             definition = self.surveys[plan["nazev"]]
@@ -233,11 +271,13 @@ class Document:
                 if key != logical:
                     path = path.removesuffix(key) + logical
                     key = logical
-            key = key.split("[")[0]
             while key:
                 if key in root:
                     site = root[key]
                     break
+                if key.endswith("]"):
+                    key = key.rpartition("[")[0]
+                    continue
                 nearby = {where for name, where in root.items() if within(name, key)}
                 if len(nearby) == 1:
                     site, = nearby
@@ -249,9 +289,10 @@ class Document:
 
 
 YEAR = re.compile(r"rok\s+([0-9]{4})(?:\s+z\s+([0-9]{4}))?")
-VARIANT = re.compile(rf"varianta\s+({QUOTED})(?:\s+z\s+({QUOTED}))?")
-DECLARE = re.compile(rf"(osoba|domacnost|hypoteka|firma|sverenskyFond|zahranicniSubjekt)\s+({KEY})\s+({QUOTED})")
-SURVEY = re.compile(rf"prozkoumej\s+({QUOTED})\s+z\s+({QUOTED})")
+VARIANT = re.compile(rf"varianta\s+({TITLE})(?:\s+z\s+({TITLE}))?")
+SUBJECT = r"(osoba|domacnost|hypoteka|firma|sverenskyFond|zahranicniSubjekt)\s+"
+DECLARE = re.compile(rf"{SUBJECT}({KEY})\s+({LABEL})")
+SURVEY = re.compile(rf"prozkoumej\s+({TITLE})\s+z\s+({TITLE})")
 SURVEY_OPTIONS = {"subjekt", "cil", "seskupitPodle"}
 
 
@@ -270,7 +311,7 @@ def scoped_path(document, key, site):
         return f"{first}.{key}"
     raise site.error(f"Neznámé ID nebo chybějící označení subjektu. Začněte např. {first}.", key)
 
-IMPORT = re.compile(rf"prevezmi\s+({QUOTED})\s+variantu\s+({QUOTED})")
+IMPORT = re.compile(rf"prevezmi\s+({PATH})\s+variantu\s+({LABEL})")
 
 
 def frozen_variant(raw, site, name):
@@ -310,8 +351,8 @@ def frozen_variant(raw, site, name):
 
 
 def take_year(section, site, match, root, fingerprints, corrections, version):
-    path = reference(root, site, literal(match[1], site), "prevezmi")
-    name = literal(match[2], site)
+    path = reference(root, site, text_value(match[1], site), "prevezmi")
+    name = text_value(match[2], site)
     relative = path.relative_to(root).as_posix()
     frozen = path.suffix.lower() == ".json"
     fallback = Source(relative, status="znamy")
@@ -342,7 +383,11 @@ def take_year(section, site, match, root, fingerprints, corrections, version):
         raise site.error("V řadě let lze převzít jen jednu osobu bez spolupráce.")
     for key, value in leaves(variant):
         if key and (key != "nazev" or section.subjects):
-            section.inputs.put(key, value, sources.get(key, fallback))
+            source = sources.get(key, fallback)
+            if frozen and isinstance(value, list):
+                children = tuple((path[len(key):], s) for path, s in sources.items() if path.startswith(key + "["))
+                source = replace(source, children=children)
+            section.inputs.put(key, value, source)
     if "odhad" in data:
         for key, value in leaves(data["odhad"], "odhad"):
             section.options.put(key, value, sources.get(key, fallback))
@@ -353,7 +398,10 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
                      imported_from=None, survey=None):
     root = Path(root).resolve() if root else Path(path).resolve().parent
     version, stream = read_files(path, root, fingerprints, imported_from=imported_from)
-    start, header, included, _ = next(stream)
+    first, included = next(stream)
+    if not first.line:
+        raise first.site.error("Před pouzij uveďte rok nebo roky.")
+    start, header = first.site, first.line
     series = header == "roky"
     if series and (names or ready or survey):
         raise start.error("Výběr variant vyžaduje roční scénář. Řada let musí zůstat souvislá.")
@@ -368,13 +416,14 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
     subject = None
     stack = []
     exploring = False
-    for site, line, included, prefix in stream:
-        if line is None:
+    for command, included in stream:
+        if not command.line:
             if included:
                 stack.append(subject)
             else:
                 subject = stack.pop()
             continue
+        site, line = command.site, command.line
         declaration = DECLARE.fullmatch(line)
         if declaration:
             if section or series or (stack and stack[-1]):
@@ -387,13 +436,13 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
                 raise site.error(f"Stejné ID je už v {previous.file}:{previous.line}.", subject)
             document.declarations[subject] = site
             data["druh"] = "propojeny"
-            data.setdefault("subjekty", {})[subject] = {"druh": kind, "nazev": literal(label, site)}
+            data.setdefault("subjekty", {})[subject] = {"druh": kind, "nazev": text_value(label, site)}
             continue
         explore = SURVEY.fullmatch(line)
         if explore:
             if included or not document.linked:
                 raise site.error("Průzkum patří na konec hlavního propojeného scénáře.")
-            name, base = (literal(token, site) for token in explore.groups())
+            name, base = (text_value(token, site) for token in explore.groups())
             if base not in by_name or name in document.surveys or not name.strip():
                 raise site.error("Průzkum vyžaduje jedinečný název a existující základ.")
             section = Section(site, name, base)
@@ -419,12 +468,13 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
             else:
                 if series:
                     raise site.error("V řadě začněte nový rok příkazem rok, každý má jednu variantu.")
-                name = literal(variant[1], site)
-                base = literal(variant[2], site) if variant[2] else None
+                name = text_value(variant[1], site)
+                base = text_value(variant[2], site) if variant[2] else None
                 if not name.strip() or len(name.splitlines()) != 1 or name != name.strip():
                     raise site.error("Název musí být neprázdný jednořádkový text bez krajních mezer.")
                 if base is not None and base not in by_name:
-                    raise site.error(f"Základ {base!r} není dřívější varianta.")
+                    hint = "" if variant[1].startswith('"') else " Patří-li z do názvu, uzavřete název do uvozovek."
+                    raise site.error(f"Základ {base!r} není dřívější varianta.{hint}")
             if name in by_name:
                 raise site.error(f"Opakovaný název {name!r}.")
             section = Section(site, name, base or "")
@@ -447,14 +497,20 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
         remove = REMOVE.fullmatch(line)
         assignment = ASSIGN.fullmatch(line)
         if not (remove or assignment):
+            if re.match(r"(varianta|prozkoumej)\s", line):
+                raise site.error('Nejasný název uzavřete do uvozovek, například varianta "Příjem z práce" z Základ.')
+            if re.match(r"prevezmi\s", line):
+                raise site.error('Uveďte soubor a variantu, například prevezmi "plán firmy.md" variantu Základ.')
+            if re.match(SUBJECT, line):
+                raise site.error('Uveďte ID a název. Název s interpunkcí uzavřete do uvozovek, třeba firma a "A, s.r.o.".')
             raise statement_error(site, line, "Očekávám variantu, rok, pouzij, prevezmi, odeber nebo pole = hodnota.",
                                   ("varianta", "rok", "pouzij", "prevezmi", "odeber"))
-        key = prefix + (remove or assignment)[1]
+        key = command.prefix + (remove or assignment)[1]
         if exploring:
             if remove or included:
                 raise site.error("V průzkumu uveďte přímo seznamy možností a jejich porovnání.")
-            value, site = assigned_value(assignment, site, key)
-            if site.status != "znamy":
+            value, site = assignment_value(command, assignment, key)
+            if site.status != "znamy" or any(child.status in ("odhad", "chybi") for _, child in site.children):
                 raise site.error("V průzkumu uveďte konkrétní možnosti.", key)
             if key in SURVEY_OPTIONS:
                 section.options.put(key, value, site)
@@ -486,7 +542,10 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
                 else:
                     raise site.error("Společné údaje patří pod hlavičku subjektu.", key)
 
-        if assignment and (csv := CSV.fullmatch(assignment[2])):
+        if assignment and assignment[2] == "=" and re.match(r"csv\s", assignment[3]):
+            csv = CSV.fullmatch(assignment[3])
+            if not csv:
+                raise site.error('Za csv uveďte cestu. Cestu s mezerami uzavřete do uvozovek.', key)
             if series:
                 raise site.error("CSV s doklady načtěte v ročním scénáři.", key)
             import_csv(fields, key, site, csv[1], root, fingerprints, document.linked)
@@ -496,7 +555,7 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
                 raise site.error("odeber lze použít jen ve změnách proti základu.", key)
             value = None
         else:
-            value, site = assigned_value(assignment, site, key)
+            value, site = assignment_value(command, assignment, key)
         fields.put(key, value, site)
 
     if not document.sections:

@@ -7,10 +7,11 @@ import io
 import re
 
 from model_cli import run_model
-from scenario_reader import AMOUNT, KEY, QUOTED, Source, finite_number, literal, read_local, reference
+from scenario_reader import Source, read_local, reference
+from scenario_values import AMOUNT, FLAGS, KEY, PATH, amount_text, calendar_date, finite_number, text_value
 
 
-CSV = re.compile(rf"csv\s+({QUOTED})")
+CSV = re.compile(rf"csv\s+({PATH})")
 COLUMNS = {
     "prodeje": "druh datum vystaveno smluvniDen rezim mimoradnyProdejMajetku "
                "sazba zarazeni puvod cena sDani vedlejsi sleva",
@@ -24,8 +25,9 @@ COLUMNS = {
 PARENTS = {"platby": ("prodeje", "prodej"), "uplatneni": ("nakupy", "nakup")}
 CHILDREN = {table: child for child, (table, _) in PARENTS.items()}
 AMOUNTS = {"cena", "vedlejsi", "sleva", "zaklad", "dan", "castka", "odvod", "vratka"}
-FLAGS = {"sDani", "urcite", "majetek", "puvodneCtvrtletne", "ctvrtletne",
-         "mimoradnyProdejMajetku", "protistranaCtvrtletne"}
+FLAG_COLUMNS = {"sDani", "urcite", "majetek", "puvodneCtvrtletne", "ctvrtletne",
+                "mimoradnyProdejMajetku", "protistranaCtvrtletne"}
+DATES = {"datum", "vystaveno", "smluvniDen", "doruceno", "zaplaceno", "usili", "zjisteno", "obdobi", "podano"}
 
 
 def cell(column, text, site, key):
@@ -42,7 +44,7 @@ def cell(column, text, site, key):
         if not amount:
             raise site.error("Očekávám částku s desetinnou čárkou nebo tečkou.", key)
         try:
-            value = finite_number("".join(amount[1].split()).replace(",", "."))
+            value = finite_number(amount_text(amount))
         except ValueError as error:
             raise site.error(str(error), key) from None
     elif column in ("sazba", "spravnaSazba"):
@@ -50,10 +52,12 @@ def cell(column, text, site, key):
         if not rate:
             raise site.error("Očekávám celé číslo v procentech.", key)
         value = int(rate[1])
-    elif column in FLAGS:
-        if text not in ("true", "false"):
-            raise site.error("Očekávám true nebo false.", key)
-        value = text == "true"
+    elif column in FLAG_COLUMNS:
+        if text not in FLAGS:
+            raise site.error("Očekávám ano, ne, true nebo false.", key)
+        value = FLAGS[text]
+    elif column in DATES:
+        value = calendar_date(text, site, key)
     else:
         value = text
     return value, replace(site, status=status)
@@ -115,7 +119,7 @@ def import_csv(fields, key, site, token, root, fingerprints, linked):
     ledger, _, table = key.rpartition(".")
     if table not in COLUMNS or not re.fullmatch(rf"{KEY}\.dph" if linked else "dph", ledger):
         raise site.error("CSV patří do evidence DPH. Podporované tabulky jsou " + ", ".join(COLUMNS) + ".", key)
-    path = reference(root, site, literal(token, site, key), "csv")
+    path = reference(root, site, text_value(token, site, key), "csv")
     raw = read_local(path, root, site, fingerprints)
     for cells in table_rows(raw, path.relative_to(root).as_posix(), table):
         prefix = ledger

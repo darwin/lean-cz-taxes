@@ -9,6 +9,9 @@ za rok 2026. Příkazy spouštějte z kořene projektu po `lake build`.
 [Mzdy a živnost](#co-když-jan-navíc-podniká) ·
 [Společná firma](#když-jsou-manželé-také-společníci) · [Fond a holding](fond-a-holding.md)
 
+[Rodina a Ateliér](../examples/scenare/rucne.md) spojuje v jednom dokumentu mzdy, volbu rodiče,
+firemní výdaje a doklady DPH. Podrobnosti najdete v [pravidlech ručního zápisu](scenare.md#ruční-zápis).
+
 ## Kdy stačí jeden člověk
 
 Jan chce vědět, zda se mu vyplatí doložit skutečné výdaje. V [dnešním scénáři](../examples/scenare/osvc.md)
@@ -49,8 +52,8 @@ V souboru `spolecne/novakovi.md` stačí Klárku uvést jednou. V tomto příbě
 Pořadí dítěte je společné pro domácnost. Volbu rodiče necháme až na jednotlivé varianty.
 
 [Otevřete společný podklad Novákových](../examples/scenare/spolecne/novakovi.md).
-Pod hlavičkou `domacnost rodina "Novákovi"` je `deti.klara.poradi = 1` a
-`deti.klara.rodice = ["jan", "eva"]`. U Klárky je `pouzeEvidence = true`.
+Pod hlavičkou `domacnost rodina Novákovi` je `deti.klara.poradi = 1` a
+`deti.klara.rodice: jan eva`. U Klárky je `pouzeEvidence = ano`.
 
 ### Dvě rozhodnutí pro rok 2026
 

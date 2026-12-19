@@ -6,7 +6,7 @@ Do jednoho souboru můžete napsat otázku, předpoklady i vstupy výpočtu. Př
 bloky `dane`. Ostatní text zůstane pro vás a vašeho agenta. Výstupem překladu je běžný
 [vstupní JSON](vstup.md), který dál zpracuje stejný model v Leanu.
 
-[Šablony](podklady.md) · [Verze zápisu](#verze-zápisu) · [Práce s agentem](#práce-s-agentem) ·
+[Šablony](podklady.md) · [Ruční zápis](#ruční-zápis) · [Verze zápisu](#verze-zápisu) · [Práce s agentem](#práce-s-agentem) ·
 [Příkazy](#příkazy) · [Výstup v terminálu](#výstup-v-terminálu) · [Řešení problémů](faq.md#řešení-problémů)
 
 ## Práce s agentem
@@ -43,9 +43,9 @@ Chci porovnat roční odvody při stejných tržbách a nákladech.
 ```dane
 verze 1
 rok 2026
-varianta "Paušální výdaje"
+varianta Paušální výdaje
     osvc.zivnost = 1 500 000 Kč
-    osvc.vydaje = "pausal"
+    osvc.vydaje = pausal
     osvc.skutecneVydaje = 1 000 000 Kč  # doložené výdaje pro druhou variantu
     pojistne.zdravotniMinimumMesicu = 12
     pojistne.duchodoveHlavniMesicu = 12
@@ -54,8 +54,8 @@ varianta "Paušální výdaje"
 ## Mám všechny doklady
 
 ```dane
-varianta "Skutečné výdaje" z "Paušální výdaje"
-    osvc.vydaje = "skutecne"
+varianta Skutečné výdaje z Paušální výdaje
+    osvc.vydaje = skutecne
 ```
 ````
 
@@ -101,22 +101,78 @@ Pouhá změna čísla v hlavičce může změnit význam údajů. Automatický p
 - Dokument je v UTF-8. Označte blok kódu třemi zpětnými apostrofy a slovem `dane`.
   Přípustné jsou také vlnovky. Blok uzavřete na samostatném řádku stejnou značkou.
   Překladač čte bloky shora dolů. Nový blok pokračuje v poslední variantě nebo roce.
-  Odsazení má význam jen uvnitř [skupin polí](#skupiny-polí). Za `#` mimo řetězec je komentář.
-- Jednu variantu otevírá `varianta "Název"`. Název musí být v dokumentu jedinečný.
+  Odsazení určuje [skupiny polí](#skupiny-polí) a [řádky seznamů](#seznamy-objektů).
+  Za `#` mimo uvozovky je komentář.
+- Jednu variantu otevírá `varianta Název`. Název musí být v dokumentu jedinečný.
   Rok je povinný i u jediného výpočtu. U DPFO lze za `rok 2026` před první variantou uvést
   `korekce = "zadne"` pro čistý výpočet. Výchozí režim je `"formulare"`.
 - Každá tečka v `osvc.zivnost = 1 500 000` znamená krok do objektu. Jména, hodnoty, jednotky i
   [výchozí hodnoty polí](vstup.md#výchozí-hodnoty) se řídí JSON rozhraním. Výdajový paušál a paušální režim
   jsou různé volby. [Všech jedenáct variant v Markdownu](../examples/scenare/varianty.md)
-- Hodnotou může být číslo, text v dvojitých uvozovkách, `true`, `false`, seznam či objekt v zápisu JSON.
-  Seznam a objekt lze rozložit na více řádků. Samostatnou částku lze psát i jako `100 000,01 Kč`.
-  Uvnitř seznamů a objektů používejte `100000.01`. Desetinné hodnoty překladač uchová přesně.
-  Zda dané pole přijímá haléře, zkontroluje model. V seznamu [pracovních vztahů](vstup/prijmy.md#více-vztahů-a-dpč)
-  znamená `"sjednano": null` příjem bez sjednané částky.
+- Za `=` napište jednu hodnotu. Můžete použít i seznam nebo objekt v JSON přes více řádků.
+  V objektu se složenými závorkami platí pravidla JSON včetně uvozovek a desetinné tečky.
+  Pro odstranění pole použijte `odeber`. Překladač v bloku `dane` odmítne `null` i uvnitř objektu.
 - Neznámý údaj označte `?` na pravé straně přiřazení, třeba `odpocty.uroky = ?`. `0` je známá nula.
   Vynechané pole se řídí výchozím chováním modelu. Pouhé vynechání často k vyvolání chyby nestačí.
 - V jednom zadání se nesmí totéž pole objevit dvakrát ani současně s celým nadřazeným objektem.
   Překladač vypíše obě místa. Nevyhodnocuje výrazy, proměnné prostředí ani příkazy shellu.
+
+### Ruční zápis
+
+V [ukázce Rodina a Ateliér](../examples/scenare/rucne.md) zadáte dvě mzdy, členy domácnosti, podíl
+na firmě a dvě položky z účetnictví. Doklady DPH přicházejí z CSV. Příkaz `show` ukáže hodnoty po
+rozbalení zkratek i místo, odkud se převzaly.
+
+<!-- overit -->
+```bash
+./cz-tax check examples/scenare/rucne.md
+./cz-tax show examples/scenare/rucne.md --json
+```
+
+| Údaj | Příklady zápisu téže hodnoty |
+| --- | --- |
+| Datum | `15.03.2026`, `15.3.2026`, `15. 3. 2026`, `2026-03-15`, `"2026-03-15"` |
+| Koruny | `12500`, `12 500`, `12_500`, `12 500 Kč` |
+| Haléře | `12 500,50 Kč`, `12500.50` |
+| Sazba nebo procentní podíl | `21%`, `21 %`, `21` |
+| Pravdivostní hodnota | `ano` nebo `true` pro souhlas, `ne` nebo `false` pro nesouhlas |
+| Text | `zarazeni = Servis počítače`, `zarazeni = "Servis počítače"` |
+
+Datum bez uvozovek musí existovat v kalendáři. Do JSON se převede na `RRRR-MM-DD`. Překladač uchová
+desetinné hodnoty přesně. Zda konkrétní pole přijímá haléře, zkontroluje model.
+
+Bez uvozovek lze napsat `vydaje = pausal`, `puvod = Objednávka A` i `firma atelier Ateliér`.
+Text hodnoty začněte písmenem. Uvnitř slov můžete použít i číslice, tečku, podtržítko a spojovník.
+**Dvojité uvozovky vždy vynutí text.** Použijte je například u `"ano"`, `"15.3.2026"`,
+`"Faktura #42"` nebo u textu obsahujícího samostatné slovo `zdroj` či `potvrzeno`.
+
+V `varianta Vyšší mzda z Základ` odděluje samostatné `z` název od základu. Pokud patří do názvu,
+pište `varianta "Příjem z práce" z Základ`. Stejné pravidlo platí pro [průzkum](../examples/scenare/uroky.md).
+Jednoduché cesty stačí psát jako `pouzij spolecne/novakovi.md`, `prevezmi plan.md variantu Základ`
+nebo `dph.prodeje = csv dph/prodeje.csv`. Cesty s mezerami uzavřete do uvozovek.
+
+### Seznamy hodnot
+
+Za dvojtečkou na stejném řádku je vždy seznam. Například `spravci: petra` má jedinou položku.
+Prázdný seznam zapište `spravci = []`. Samotné `spravci:` očekává odsazené řádky pod sebou.
+
+| Co chcete zadat | Zápis |
+| --- | --- |
+| Tři členy domácnosti | `clenove: jan eva klara` |
+| Totéž v závorkách | `clenove = [jan eva klara]`, `clenove = [jan, eva, klara]` nebo `clenove = ["jan", "eva", "klara"]` |
+| Měsíce včetně obou mezí | `mesice: 1..3 5 7..12` |
+| Dvě částky se skupinami tisíců | `mzda.jan: 60 000; 90 000` |
+| Dvanáct měsíčních částek | `mzda.jan: 6x60000 6x90000` |
+
+Mezerami oddělujte jednoduché hodnoty. U textu s mezerami použijte uvozovky nebo středník.
+**Čárka v seznamu odděluje položky.** Zápis `cena = 1,2` je jedna částka, `ceny = [1,2]` jsou dvě.
+Při oddělení středníkem můžete v částkách zachovat desetinnou čárku, například `ceny: 100,50; 200,25`.
+U jedné částky v seznamu pomůže desetinná tečka a podtržítko, třeba `ceny: 1_000.50`.
+
+Rozsah `1..12` se rozbalí na čísla měsíců ve vzestupném pořadí. Zápis `6x60000` opakuje jednoduchou
+hodnotu šestkrát. Obě zkratky fungují i v hranatých závorkách. Po rozbalení zkratek smí mít seznam
+nejvýše 10 000 položek. [Dvě mzdy v Ateliéru](../examples/scenare/atelier.md) ukazují, jak mezi
+opakované měsíce vložit objekt s podrobnostmi o nástupu nebo skončení pracovního poměru.
 
 ### Skupiny polí
 
@@ -127,11 +183,11 @@ v [propojeném plánu](#propojený-plán) lze společně zapsat Janův podíl a 
 ```dane
 verze 1
 rok 2026
-osoba jan "Jan"
-    prohlaseniU = "atelier"
-osoba eva "Eva"
-    prohlaseniU = "atelier"
-firma atelier "Ateliér"
+osoba jan Jan
+    prohlaseniU = atelier
+osoba eva Eva
+    prohlaseniU = atelier
+firma atelier Ateliér
     ucast.jan:
         podilNaKapitalu = 30 %
         podilNaZisku = 40 %
@@ -154,13 +210,34 @@ Uvnitř skupiny lze použít i `odeber` a `pouzij`. Vložená pole dostanou stej
 U [evidence DPH](dph.md#pojmenované-doklady) tak lze zapsat doklad i jednotlivé platby
 nebo převzít údaje z [místních souborů CSV](dph.md#doklady-z-csv).
 
+### Seznamy objektů
+
+Každý objekt začněte pomlčkou a prvním polem. Další pole zarovnejte s tímto prvním polem.
+Uvnitř lze opět použít skupiny a seznamy. Takto jsou v [Ateliéru](../examples/scenare/rucne.md)
+zapsané dvě akce pro klienty.
+
+```dane
+dppo.polozky:
+    - id = jaro
+      duvod = reprezentace
+      castka = 10 000 zdroj Jarní setkání
+    - id = podzim
+      duvod = reprezentace
+      castka = 5 000 zdroj Podzimní setkání
+```
+
+Příkaz `show` rozliší původ každého pole, třeba `dppo.polozky[1].castka` u druhé akce.
+Ve variantě se nahrazuje **celý seznam**, včetně všech zdrojů a odhadů. U DPH můžete pro změnu
+jednotlivých polí využít [pojmenované doklady](dph.md#pojmenované-doklady).
+[Dvě výplaty po změně účasti](../examples/scenare/ucasti.md) ukazují seznamy s vnořenými podíly.
+
 ## Odhady a chybějící údaje
 
 ```dane
 verze 1
 rok 2026
 varianta "Čekám na banku"
-    zamestnani = 600 000 Kč zdroj "Potvrzení zaměstnavatele" potvrzeno 2027-01-08
+    zamestnani = 600 000 zdroj Potvrzení zaměstnavatele potvrzeno 8.1.2027
     odpocty.urokyMesicu = 12
     odpocty.uroky = ? zdroj "Potvrzení banky"
 
@@ -174,11 +251,12 @@ varianta "Skutečnost" z "Plán"
 - **Známou hodnotu** zadejte jako dosud. **Odhad** označte `~` před hodnotou. Počítá se s ním
   i při `--strict`, v upozorněních ho najdete pod `vstup.odhad`. **Neznámá hodnota** `?` zastaví
   výpočet varianty, dokud ji nedoplníte nebo nenahradíte v odvozené variantě.
-- Za hodnotu lze připojit `zdroj "krátký popis"` a u známého údaje také `potvrzeno RRRR-MM-DD`.
+- Za hodnotu lze připojit `zdroj Krátký popis` a u známého údaje také `potvrzeno 15.2.2027` nebo `potvrzeno 2027-02-15`.
   Obě části jsou volitelné, v uvedeném pořadí. Komentář patří až za ně. Popis je jednořádkový text,
   program podle něj neotevírá soubory. Datum označuje den potvrzení údaje, může tedy být i z dalšího roku.
 - Přiřazení nese i původ a stav své hodnoty. Dědí se společně. Nové přiřazení téhož pole v potomkovi
-  je nahradí i při stejné částce. U objektu se údaje vztahují na jeho zadaná pole, u seznamu na celek.
+  je nahradí i při stejné částce. U objektu se údaje vztahují na jeho zadaná pole, u seznamu na jednom
+  řádku nebo v závorkách na celek. U řádků s pomlčkami má každé přiřazení vlastní původ a stav.
 - `pending --json` vrací v `oddily` pro každou variantu nebo rok zvlášť seznam `chybi` a `odhady`.
   Zahrnuje i údaje ze sdílených podkladů. Čte označené údaje v zápisu. Věcnou úplnost a platnost
   hodnot prověřte přes [`check` s účelem](#stačí-údaje-pro-moji-otázku).
@@ -258,8 +336,7 @@ varianta "Delší úvazek" z "Kratší úvazek"
 ```
 
 1. Hlavičku tvoří druh `osoba`, `firma`, `domacnost`, `hypoteka`, `sverenskyFond` nebo `zahranicniSubjekt`,
-   potom ID a popisek
-   v uvozovkách. ID začíná písmenem anglické abecedy, dál dovoluje i číslice a podtržítko. Rozlišuje velikost
+   potom ID a popisek. ID začíná písmenem anglické abecedy, dál dovoluje i číslice a podtržítko. Rozlišuje velikost
    písmen a musí být jedinečné napříč druhy. Řídicí slova, kořenová pole DPFO a `rovnymDilem` jsou vyhrazená.
    Popisky se smějí opakovat. Ve vazbách používejte ID, třeba `prohlaseniU = "atelier"`, i pro pozdější deklaraci.
 2. Společná pole pod hlavičkou náležejí tomuto subjektu až do další hlavičky nebo varianty.
@@ -460,7 +537,8 @@ Nepodporovaná nebo nesouhlasící verze má druh `verze`, chybný zápis hlavi�
 S výjimkou `report` podporují příkazy nad dokumentem `--json`. V tomto režimu má chyba scénáře pole `chyby`
 se záznamy `druh`, `soubor`, `radek`, `sloupec`, `zprava` a podle dostupnosti `pole`.
 U seznamů a objektů zadaných přímo v JSON odkazuje původ na začátek přiřazení.
-U pojmenovaných dokladů odkazuje na jednotlivá pole, v CSV na řádek a pořadí sloupce od jedničky.
+U pojmenovaných dokladů a [řádků s pomlčkami](#seznamy-objektů) odkazuje na jednotlivá pole,
+v CSV na řádek a pořadí sloupce od jedničky.
 `show` zachycuje zadaná a převzatá pole před výpočtem, interní výchozí hodnoty modelu nemají zdrojový řádek.
 
 Příkazy pracují i mimo adresář projektu, když uvedete cestu k `cz-tax`. Překlad a výpočet používají

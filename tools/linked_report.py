@@ -6,7 +6,7 @@ import re
 from linked import GROUPS, PURPOSES, active_survey, subject
 from model_cli import money_json
 from scenario_views import location
-from scenarios import leaves
+from scenarios import displayed_fields
 from terminal import safe
 
 LABEL = dict(danPoBonusu="Daň po bonusu", danCelkem="Daň celkem v ČR", odvody="Odvody v ČR",
@@ -41,7 +41,7 @@ def origins(result, row):
     base = result.get("zakladPruzkumu", row)
     positions = result["puvod"].get(base["nazev"], {})
     names = result.get("jmenaRadku", {}).get(base["nazev"])
-    for path, value in leaves(row["udaje"], names=names):
+    for path, value in displayed_fields(row["udaje"], positions, names):
         source = positions.get(path)
         if path in row.get("volby", {}):
             source = result.get("puvodVoleb", {}).get(path)

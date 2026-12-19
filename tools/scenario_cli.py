@@ -16,12 +16,12 @@ import years
 from cli_help import ScenarioParser
 from model_cli import DPFO, build_receipt, model_output, money_json, run_model, with_quotes
 from progress import Progress
-from scenarios import ScenarioError, Source, compile_document, leaves
+from scenarios import ScenarioError, Source, compile_document, detailed, displayed_fields, leaves
 from terminal import terminal
 
 
 def positions(sources):
-    return {key: site.position() for key, site in sources.items()}
+    return {key: site.position() for key, site in detailed(sources).items()}
 
 
 def pending(document, as_json, term):
@@ -72,7 +72,7 @@ def show(document, computed, as_json, term):
         return views.show(term, data, groups, document)
 
     def fields(values, sources, names=None):
-        for key, value in leaves(values, names=names):
+        for key, value in displayed_fields(values, sources, names):
             origin = sources.get(key)
             suffix = f"  ({views.location(origin)})" if origin else ""
             shown = str(value) if key in ("rok", "odhad.pravidlaRoku") else views.display(value)
