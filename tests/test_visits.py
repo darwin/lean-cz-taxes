@@ -304,6 +304,32 @@ class OwnerInvestorVisitTests(LinkedVisitCase):
             self.assertEqual((firms["b"]["poDani"], firms["c"]["poDani"]), (474000, 237000))
 
 
+class LinkedStatementVisitTests(OwnerInvestorVisitTests):
+    root = CASES / "2026-12-20-investor"
+
+    def test_statement_matches_original_transfer(self):
+        def calculate_plan(folder):
+            return run_model(compile_document(folder / "23/plan.md").data, "propojene")
+
+        previous = calculate_plan(OwnerInvestorVisitTests.root)
+        current = calculate_plan(self.root)
+        self.assertEqual(len(current["doklady"]), 4)
+        self.assertEqual([{k: v for k, v in doc.items() if k != "broker"} for doc in current["doklady"]],
+                         previous["doklady"])
+        for i, (a, b) in enumerate(zip(previous["varianty"], current["varianty"])):
+            with self.subTest(variant=b["nazev"]):
+                self.assertEqual(a["firmy"], b["firmy"])
+                owner = b["osoby"]["ja"]
+                self.assertEqual(owner, dict(a["osoby"]["ja"], tokBrokera=284000 if i < 3 else 289000))
+                data = b["udaje"]["ja"]
+                self.assertEqual(data["broker"]["udalosti"]["rijen"]["srazka"], 300 if i < 3 else 100)
+                self.assertNotIn("zapocetZahranicniDane", data)
+                self.assertNotIn("akcie", data.get("ostatni", {}))
+        first = current["varianty"][0]["osoby"]["ja"]
+        self.assertEqual(first["zapocet"], dict(citatel=599949, jmenovatel=40))
+        self.assertEqual(current["varianty"][3]["osoby"]["ja"]["zapocet"], 10000)
+
+
 class OwnerVisitTests(LinkedVisitCase):
     root = CASES / "2026-12-19-spolecnik"
 
