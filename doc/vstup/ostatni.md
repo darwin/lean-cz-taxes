@@ -39,6 +39,7 @@ tržby za rok a poté vyloučí prodeje po třetím výročí nabytí.
 
 V den výročí ještě doba tří let překročena není. Seznam nahrazuje souhrnná pole `cp…`. Pokrývá běžné akcie
 držené výhradně v soukromém majetku, bez dědictví, přeměn a zaměstnaneckých opcí.
+Seznam umí sestavit také [výpis se spárovanými prodeji](prijmy.md#spárované-prodeje-akcií).
 
 ### Nemovitosti
 

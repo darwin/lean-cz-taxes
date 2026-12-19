@@ -223,6 +223,13 @@ class CatalogTests(unittest.TestCase):
             self.assertEqual(entry.get("rodic"), parent)
             self.assertEqual(entry["povinne"], ["id", key] if key else ["id"])
 
+    def test_broker_fields(self):
+        def keys(group):
+            return lean_keys("Broker", "def " + group + "Keys")
+        self.assertEqual(self.keys("udalostBrokera"), keys("payment") | keys("event") | keys("dividend") | keys("sale"))
+        self.assertEqual(self.keys("nakladBrokera"), keys("payment") | {"metodaKurzu"})
+        self.assertEqual(lookup(self.catalog, "varianta", "broker.poplatky")["csv"]["povinne"], ["id", "prodej"])
+
     def test_group_fields(self):
         for module, names in [
                 ("Broker", "broker"),
@@ -246,7 +253,6 @@ class CatalogTests(unittest.TestCase):
                 ("prodejPodilu", "Input", '.podily[{i}]" value'), ("nemovitost", "Input", '.nemovitosti[{i}]" value'),
                 ("drzeneKrypto", "Input", '.kryptoCasovyTest[{i}]" value'),
                 ("prevodKrypta", "Input", '.kryptoPrevody[{i}]" value'),
-                ("udalostBrokera", "Broker", "inputObj loc value"),
                 ("potvrzeniBrokera", "Broker", "confirmations.object state"),
                 ("zapocet", "Variants", '.zapocetZahranicniDane[{i}]" value'),
                 ("spoluprace", "Variants", '".spoluprace") data'),

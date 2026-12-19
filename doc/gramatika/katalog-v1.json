@@ -38,7 +38,8 @@
   "znakProcenta": ["podilNaKapitalu", "podilNaZisku", "podilProcent", "sazba", "sazbaSmlouvy", "spravnaSazba"],
   "neprenasiSe": ["broker", "drivejsiZtraty", "platbyDane", "osvc.prechod", "ostatni.derivaty", "prace.potvrzeni", "prace.vraceno", "pausalniRezim.zaplaceneZalohy", "pausalniRezim.oznamenePasmo", "pojistne.duchodoveZalohy", "pojistne.zdravotniZalohy"],
   "csv": {
-    "udalosti": {"povinne": ["id"], "sloupce": ["druh", "den", "mena", "kurz", "jednotek", "castka", "castkaKc", "statZdroje", "srazka", "srazkaKc", "sazbaSmlouvy", "prostyZapocet"]},
+    "udalosti": {"povinne": ["id"], "sloupce": ["druh", "den", "mena", "kurz", "jednotek", "castka", "castkaKc", "statZdroje", "srazka", "srazkaKc", "sazbaSmlouvy", "prostyZapocet", "prodanaCast", "primeNabyti", "prirazeno", "bezPoplatku", "trzniHodnota2024", "nakup.den", "nakup.mena", "nakup.kurz", "nakup.jednotek", "nakup.castka", "nakup.castkaKc", "nakup.metodaKurzu"]},
+    "poplatky": {"povinne": ["id", "prodej"], "sloupce": ["den", "mena", "kurz", "jednotek", "castka", "castkaKc", "metodaKurzu"], "rodic": "udalosti"},
     "prodeje": {"povinne": ["id"], "sloupce": ["druh", "datum", "vystaveno", "smluvniDen", "rezim", "mimoradnyProdejMajetku", "sazba", "zarazeni", "puvod", "cena", "sDani", "vedlejsi", "sleva"]},
     "nakupy": {"povinne": ["id"], "sloupce": ["datum", "vystaveno", "doruceno", "zaklad", "dan", "sazba", "ucel", "zaplaceno", "majetek", "puvodneCtvrtletne"]},
     "opravy": {"povinne": ["id"], "sloupce": ["puvodni", "duvod", "datum", "zaklad", "vystaveno", "usili", "zjisteno", "doruceno", "spravnaSazba", "zaplaceno", "protistranaCtvrtletne"]},
@@ -212,7 +213,8 @@
       "pravidlo": "Jeden způsob přepočtu za období. U dividend jeden základ, jedna sazba smlouvy za stát a žádné ruční součty.",
       "pole": {
         "metodaKurzu": {"typ": "text", "hodnoty": ["denni", "jednotny"], "povinne": true},
-        "zaklad": {"typ": "text", "hodnoty": ["obecny", "samostatny"], "povinne": true},
+        "zaklad": {"typ": "text", "hodnoty": ["obecny", "samostatny"], "priVynechani": "Povinné u dividend. U samotných prodejů vynechte."},
+        "vsechnyProdeje": {"typ": "priznak", "priVynechani": "Při prodeji akcií potvrďte úplnost včetně jiných brokerů."},
         "udalosti": {"typ": {"mapa": "udalostBrokera", "klic": "id"}, "povinne": true, "popis": "Stálé ID ve výpisu nebo v CSV."},
         "potvrzeni": {"typ": {"mapa": "potvrzeniBrokera", "klic": "stát"}, "priVynechani": "Necelé úhrny vypíše pending."}
       }
@@ -220,18 +222,37 @@
     "udalostBrokera": {
       "zdroj": "CzTax/Broker.lean",
       "pole": {
-        "druh": {"typ": "text", "hodnoty": ["dividenda"], "povinne": true},
+        "druh": {"typ": "text", "hodnoty": ["dividenda", "prodejAkcie"], "povinne": true},
         "den": {"typ": "datum", "povinne": true},
         "mena": {"typ": "text", "povinne": true, "popis": "Tři velká písmena. Srážka ve stejné měně."},
         "kurz": {"typ": "kotace", "povinne": true},
         "jednotek": {"typ": "kladne", "povinne": true, "popis": "Počet jednotek měny za uvedený kurz. Pro CZK jsou oba údaje 1."},
         "castka": {"typ": "castkaBrokera", "povinne": true, "popis": "Hrubý příjem."},
         "castkaKc": {"typ": "halere", "priVynechani": "Přesný přepočet. Zlomek haléře vyžaduje potvrzení."},
-        "statZdroje": {"typ": "text", "povinne": true},
-        "srazka": {"typ": "castkaBrokera", "povinne": true, "popis": "Uveďte i nulovou srážku."},
+        "statZdroje": {"typ": "text", "povinneKdyz": {"druh": "dividenda"}, "priVynechani": "Jen u prodeje."},
+        "srazka": {"typ": "castkaBrokera", "povinne": true, "popis": "Uveďte i nulovou srážku. U prodeje je povolena jen nula."},
         "srazkaKc": {"typ": "halere", "priVynechani": "Přesný přepočet. Zlomek haléře vyžaduje potvrzení."},
-        "sazbaSmlouvy": {"typ": "procenta", "povinne": true},
-        "prostyZapocet": {"typ": "priznak", "povinne": true, "popis": "Potvrzená použitelnost prostého zápočtu."}
+        "sazbaSmlouvy": {"typ": "procenta", "povinneKdyz": {"druh": "dividenda"}, "priVynechani": "Jen u prodeje."},
+        "prostyZapocet": {"typ": "priznak", "povinneKdyz": {"druh": "dividenda"}, "priVynechani": "Jen u prodeje.", "popis": "Potvrzená použitelnost prostého zápočtu."},
+        "prodanaCast": {"typ": "text", "povinneKdyz": {"druh": "prodejAkcie"}, "priVynechani": "Jen u dividendy.", "popis": "Označení nákupu a prodané části."},
+        "primeNabyti": {"typ": "priznak", "povinneKdyz": {"druh": "prodejAkcie"}, "priVynechani": "Jen u dividendy.", "popis": "Soukromá akcie bez přeměn, dědictví a vazby na opce."},
+        "prirazeno": {"typ": "priznak", "povinneKdyz": {"druh": "prodejAkcie"}, "priVynechani": "Jen u dividendy.", "popis": "Potvrzení párování včetně nákladů."},
+        "nakup": {"typ": "nakladBrokera", "povinneKdyz": {"druh": "prodejAkcie"}, "priVynechani": "Jen u dividendy."},
+        "poplatky": {"typ": {"mapa": "nakladBrokera", "klic": "id"}, "priVynechani": "U prodeje potvrďte bezPoplatku."},
+        "bezPoplatku": {"typ": "priznak", "vychozi": false, "popis": "Pouze pro prodej bez dalších výdajů."},
+        "trzniHodnota2024": {"typ": "halere", "priVynechani": "Použije se pořizovací cena.", "popis": "Volba u dlouhodobých akcií za rok 2025."}
+      }
+    },
+    "nakladBrokera": {
+      "zdroj": "CzTax/Broker.lean",
+      "pole": {
+        "den": {"typ": "datum", "povinne": true},
+        "mena": {"typ": "text", "povinne": true},
+        "kurz": {"typ": "kotace", "povinne": true},
+        "jednotek": {"typ": "kladne", "povinne": true},
+        "castka": {"typ": "castkaBrokera", "povinne": true},
+        "castkaKc": {"typ": "halere", "priVynechani": "Přesný přepočet. Zlomek haléře vyžaduje potvrzení."},
+        "metodaKurzu": {"typ": "text", "hodnoty": ["denni", "jednotny"], "priVynechani": "Stejná metoda jako v roce prodeje. Odlišnou lze zadat za dřívější rok."}
       }
     },
     "potvrzeniBrokera": {

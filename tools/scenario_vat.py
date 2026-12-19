@@ -4,11 +4,11 @@ from decimal import Decimal
 import re
 
 from model_cli import run_model
-from scenario_csv import CHILDREN, COLUMNS, PARENTS
+from scenario_csv import BROKER_TABLES, CHILDREN, COLUMNS, PARENTS
 from scenario_values import KEY
 
 
-TABLES = tuple(name for name in COLUMNS if name not in PARENTS and name != "udalosti")
+TABLES = tuple(name for name in COLUMNS if name not in PARENTS and name not in BROKER_TABLES)
 ROW = re.compile(rf"((?:{KEY}\.)?dph\.({'|'.join(TABLES)}))\.({KEY})(?:\.({KEY})(?:\.({KEY}))?)?")
 
 

@@ -84,6 +84,8 @@ zakládá povinnost přímo odstavec 7.
   bez souvisejících výdajů. Druh příjmu, datum, kurz, stát a použití smlouvy potvrzuje uživatel.
   Přepočet se kontroluje na haléře. [Směr zaokrouhlení](otazky.md#16-celé-koruny-u-zahraničního-zápočtu)
   úhrnů za stát na celé Kč zůstává na vstupu.
+  [Spárované prodeje](vstup/prijmy.md#spárované-prodeje-akcií) vyžadují úplný výpis za rok, přímé nabytí,
+  přiřazené náklady a nulovou zahraniční srážku. Výběr kusů, přeměny a vazby na opce model neřeší.
 - Zápočet zahraniční daně (§ 38f) počítá model jen jako prostý zápočet ze zadaných položek `zapocetZahranicniDane`.
   Příjem po souvisejících výdajích, zaplacenou daň a smluvní sazbu přebírá ze vstupu. CLI odmítne součet zahraničních
   příjmů v obecném základu přesahující zdanitelné příjmy § 7 až 10 před výdaji. Zda jednotlivé částky skutečně patří do

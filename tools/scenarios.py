@@ -281,7 +281,8 @@ class Document:
             section = None
         if section:
             site = section.site
-            root = {**section.inputs.csv_sites, **self.sites(section), **section.inputs.positions()}
+            root = {**section.inputs.csv_links, **section.inputs.csv_sites, **self.sites(section),
+                    **section.inputs.positions()}
         if survey and int(survey[1]) < len(self.data.get("pruzkumy", [])):
             plan = self.data["pruzkumy"][int(survey[1])]
             definition = self.surveys[plan["nazev"]]
@@ -588,7 +589,8 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
         else:
             value, site = assignment_value(command, assignment, key)
         if key.startswith("broker.udalosti."):
-            event = ".".join(key.split(".")[:3])
+            parts = key.split(".")
+            event = ".".join(parts[:5] if parts[3:4] == ["poplatky"] else parts[:3])
             if event in fields.csv_sites:
                 raise site.error("Stejné ID je už v CSV této varianty.", key)
         fields.put(key, value, site)

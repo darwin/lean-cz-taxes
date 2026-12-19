@@ -4,6 +4,7 @@ import json
 import re
 
 from model_cli import ROOT
+from scenario_csv import BROKER_TABLES
 from scenario_reader import SUPPORTED_VERSIONS
 from scenario_values import KEY, unique_object
 
@@ -100,12 +101,12 @@ def lookup(catalog, context, path):
         if part is None:
             break
         entry, named = step(catalog, current, part, named)
-        csv = kind == "broker" if part == "udalosti" else kind in ("dph", "dphPlanu")
+        csv = kind == "broker" if part in BROKER_TABLES else kind in ("dph", "dphPlanu")
         if csv and part in catalog["csv"] and index == len(parts) - 1:
             result["csv"] = catalog["csv"][part]
             if entry is None:
-                # Platby a uplatneni v CSV se zapisuji primo pod dph. V datech patri pod doklad.
-                entry = dict(typ="text", zapis="csv", popis="Pouze import CSV. Ručně zadejte pod dokladem.")
+                # Tabulky podrazenych radku se v CSV pripojuji pomoci ID rodice.
+                entry = dict(typ="text", zapis="csv", popis="Pouze import CSV. Ručně zadejte pod příslušný řádek.")
         if entry is None:
             raise ValueError(f"V kontextu {context} nelze pokračovat částí {part}. Zkontrolujte cestu a indexy.")
         current = entry

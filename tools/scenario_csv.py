@@ -11,7 +11,10 @@ from scenario_values import AMOUNT, FLAGS, KEY, PATH, amount_text, calendar_date
 
 CSV = re.compile(rf"csv\s+({PATH})")
 COLUMNS = {
-    "udalosti": "druh den mena kurz jednotek castka castkaKc statZdroje srazka srazkaKc sazbaSmlouvy prostyZapocet",
+    "udalosti": "druh den mena kurz jednotek castka castkaKc statZdroje srazka srazkaKc sazbaSmlouvy prostyZapocet "
+                "prodanaCast primeNabyti prirazeno bezPoplatku trzniHodnota2024 nakup.den nakup.mena nakup.kurz "
+                "nakup.jednotek nakup.castka nakup.castkaKc nakup.metodaKurzu",
+    "poplatky": "den mena kurz jednotek castka castkaKc metodaKurzu",
     "prodeje": "druh datum vystaveno smluvniDen rezim mimoradnyProdejMajetku "
                "sazba zarazeni puvod cena sDani vedlejsi sleva",
     "nakupy": "datum vystaveno doruceno zaklad dan sazba ucel zaplaceno majetek puvodneCtvrtletne",
@@ -21,11 +24,12 @@ COLUMNS = {
     "platby": "datum castka urcite sazba",
     "uplatneni": "obdobi castka podano ctvrtletne",
 }
-PARENTS = {"platby": ("prodeje", "prodej"), "uplatneni": ("nakupy", "nakup")}
+BROKER_TABLES = {"udalosti", "poplatky"}
+PARENTS = {"poplatky": ("udalosti", "prodej"), "platby": ("prodeje", "prodej"), "uplatneni": ("nakupy", "nakup")}
 CHILDREN = {table: child for child, (table, _) in PARENTS.items()}
-AMOUNTS = {"castkaKc", "srazka", "srazkaKc", "jednotek", "kurz", "sazbaSmlouvy",
+AMOUNTS = {"trzniHodnota2024", "castkaKc", "srazka", "srazkaKc", "jednotek", "kurz", "sazbaSmlouvy",
            "cena", "vedlejsi", "sleva", "zaklad", "dan", "castka", "odvod", "vratka"}
-FLAG_COLUMNS = {"prostyZapocet", "sDani", "urcite", "majetek", "puvodneCtvrtletne", "ctvrtletne",
+FLAG_COLUMNS = {"primeNabyti", "prirazeno", "bezPoplatku", "prostyZapocet", "sDani", "urcite", "majetek", "puvodneCtvrtletne", "ctvrtletne",
                 "mimoradnyProdejMajetku", "protistranaCtvrtletne"}
 DATES = {"den", "datum", "vystaveno", "smluvniDen", "doruceno", "zaplaceno", "usili", "zjisteno", "obdobi", "podano"}
 
@@ -39,6 +43,7 @@ def cell(column, text, site, key):
         text = text[1:].lstrip()
         if not text or text == "?":
             raise site.error("Za ~ zadejte odhadnutou hodnotu.", key)
+    column = column.removeprefix("nakup.")
     if column == "sazbaSmlouvy":
         text = text.removesuffix("%").rstrip()
     if column in AMOUNTS:
@@ -119,9 +124,12 @@ def table_rows(raw, name, table):
 
 def import_csv(fields, key, site, token, root, fingerprints, linked):
     ledger, _, table = key.rpartition(".")
-    vat = table != "udalosti" and re.fullmatch(rf"{KEY}\.dph" if linked else "dph", ledger)
-    if table not in COLUMNS or not (vat or (not linked and key == "broker.udalosti")):
-        raise site.error("CSV patří do evidence DPH nebo do broker.udalosti.", key)
+    if table in BROKER_TABLES:
+        allowed = not linked and ledger == "broker"
+    else:
+        allowed = table in COLUMNS and re.fullmatch(rf"{KEY}\.dph" if linked else "dph", ledger)
+    if not allowed:
+        raise site.error("CSV patří do evidence DPH, broker.udalosti nebo broker.poplatky.", key)
     path = reference(root, site, text_value(token, site, key), "csv")
     raw = read_local(path, root, site, fingerprints)
     for cells in table_rows(raw, path.relative_to(root).as_posix(), table):
@@ -137,8 +145,10 @@ def import_csv(fields, key, site, token, root, fingerprints, linked):
             previous = fields.csv_sites[record]
             raise position.error(f"Stejné ID je už v {previous.file}:{previous.line}.", record)
         fields.csv_sites[record] = position
-        if table == "udalosti" and record in fields.branches:
-            raise position.error("Stejné ID je už v této variantě.", record)
+        if table in BROKER_TABLES and record in fields.branches:
+            # Pripojene poplatky mohou prijit pred vlastnim prodejem.
+            if table == "poplatky" or any(record + "." + col in fields.entries for col in COLUMNS[table].split()):
+                raise position.error("Stejné ID je už v této variantě.", record)
         if not any(text for text, _ in cells.values()):
             raise position.error("Kromě ID zadejte alespoň jeden údaj.", record)
         for column, (text, location) in cells.items():

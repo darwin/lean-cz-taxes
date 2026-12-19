@@ -270,6 +270,35 @@ V `show --json` a dokladu z `run --json` najdete u varianty `broker.soucty` s ID
 `broker.prepocet` v Kč a `broker.vstup` pro roční výpočet. Uvedená ID vyhledejte v `puvod` u varianty v `show`
 nebo přímo v `broker.puvod` v dokladu. Snímek uchovává hodnoty i otisky souborů.
 
+### Spárované prodeje akcií
+
+Ve [třetí a čtvrté variantě](../../examples/scenare/broker.md) se k dividendám přidávají soukromé akcie.
+Při samotném prodeji vynechte `broker.zaklad` i `broker.potvrzeni`. Prodej sám nezakládá zápočet.
+Vyžaduje přiřazení prodané části ke konkrétnímu nákupu. O pořadí prodaných kusů rozhodujete vy.
+
+1. Zahrňte všechny potřebné prodeje za rok včetně obchodů u jiných brokerů a potvrďte
+   `broker.vsechnyProdeje = ano`. Dejte každému prodeji vlastní ID v `broker.udalosti`.
+   [Tabulka prodejů](../../examples/scenare/broker/prodeje.csv) může být v samostatném CSV.
+2. Uveďte `druh = prodejAkcie` a v `prodanaCast` označte nákup i prodané množství.
+   Potvrďte `primeNabyti = ano` u přímo nabytých soukromých akcií bez přeměn, dědictví a vazby na opce.
+   `prirazeno = ano` potvrzuje párování včetně všech výdajů. Nepřiřazené náklady vyžadují doplnění.
+3. Pro převod zadejte `den`, `castka` (tržba před výdaji), `mena`, `kurz`, `jednotek` a `srazka = 0`.
+   Při zahraniční srážce z prodeje tento postup nepoužijte. Nákup má vlastní `nakup.den`,
+   `nakup.castka` (cena prodané části), `nakup.mena`, `nakup.kurz` a `nakup.jednotek`.
+4. V `poplatky` má každý poplatek své ID a stejné údaje jako nákup. Při načtení přes
+   `broker.poplatky = csv broker/poplatky.csv` odkazuje sloupec `prodej` na ID události
+   ([příklad](../../examples/scenare/broker/poplatky.csv)). Bez dalších výdajů potvrďte `bezPoplatku = ano`.
+   Poplatek započítejte jen jednou, v ceně nebo samostatně.
+5. [Přepočet](#výpis-brokera) proběhne u nákupu, prodeje i každého poplatku zvlášť. Případné potvrzení
+   `castkaKc` patří vždy k dané platbě. Pokud jste v dřívějším roce použili jinou metodu, uveďte ji
+   v `metodaKurzu` u každé platby tohoto roku. Bez ní se použije metoda roku prodeje.
+
+V dokladu najdete pod `broker.prodeje` ID ve stejném pořadí jako položky
+`broker.vstup.ostatni.akcie`. Výpočet použije [pravidla pro akcie](ostatni.md#akcie-podle-data-nabytí)
+včetně společného stropu za rok 2025. Pro volbu ocenění dlouhodobých akcií k 31. prosinci 2024 zadejte
+`trzniHodnota2024` v Kč. Jinak zůstane pořizovací cena. S výpisem prodejů nekombinujte ruční
+`ostatni.akcie` ani souhrny `cp…` včetně zděděných.
+
 ### Částky po přepočtu měny
 
 1. Připravte příjmy, související výdaje a zaplacenou daň v Kč. U běžné soukromé investice mimo účetnictví

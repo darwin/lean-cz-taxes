@@ -284,7 +284,10 @@ private def parseAnnual (value : Json) : Except String (Params × List Variant �
       | some r, .obj fields => mergePatch (.obj (fields.erase "broker")) r.patch
       | _, _ => input
     let j ← inputObj path annual ("spoluprace" :: variantKeys)
-    let columns ← parseColumns p forms j s!"varianta {i + 1}"
+    let columns ← (parseColumns p forms j s!"varianta {i + 1}").mapError fun msg =>
+      match prepared with
+      | some r => r.sourceError path msg
+      | none => msg
     let linked := columns.zipIdx.map fun (v, k) =>
       { v with broker := prepared.map (·.audit), base := base.bind fun (first, count) => if k < count then some (first + k) else none }
     earlier := earlier ++ [((columns.head?.map (·.name)).getD "", input, variants.length, columns.length)]

@@ -54,6 +54,11 @@ v Markdownu nebo místním CSV. Stačí potřebné řádky bez osobních údajů
 srážku v téže měně, kurz a jeho jednotky, metodu za rok, použití prostého zápočtu a smluvní limit.
 Obě volby porovnej změnou `broker.zaklad`. Odvozené součty už ručně nepřidávej.
 
+U [spárovaných prodejů akcií](../../../doc/vstup/prijmy.md#spárované-prodeje-akcií) ověř přímé nabytí,
+prodanou část, cenu nákupu, tržbu, poplatky, příslušné kurzy a zahrnutí všech brokerů. Nevybírej sám
+prodané kusy. Zastav se u vazby na opce, přeměny, zahraniční srážky či nepřiřazených výdajů.
+Převzaté částky dohledáš přes ID v `broker.prodeje` a `broker.puvod` v dokladu.
+
 U zahraničního zápočtu si nech za stát a základ potvrdit
 [celé Kč po přepočtu](../../../doc/vstup/prijmy.md#částky-po-přepočtu-měny).
 Směr zaokrouhlení nevybírej za uživatele. Má-li jen haléřové výsledky, nech částky otevřené

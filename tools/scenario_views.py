@@ -69,7 +69,11 @@ def pending_label(site):
 
 
 def broker_totals(group):
-    for total in group.get("broker", {}).get("soucty", []):
+    broker = group.get("broker", {})
+    for key, row in zip(broker.get("prodeje", []), broker.get("vstup", {}).get("ostatni", {}).get("akcie", [])):
+        yield (f"Prodej {key} · tržba {display(row['trzba'])} Kč · nákup {display(row['porizovaciCena'])} Kč"
+               f" · poplatky {display(row['vydaje'])} Kč")
+    for total in broker.get("soucty", []):
         ids = ", ".join(total["udalosti"])
         yield (f"Stát {total['stat']} · {ids} · příjem {display(total['prijemKc'])} Kč"
                f" · srážka {display(total['danKc'])} Kč")

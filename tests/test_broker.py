@@ -5,20 +5,40 @@ import hashlib
 import json
 import unittest
 
+from fixtures import ROOT
 from fixtures.scenario import EXAMPLES, ScenarioCase
 from epo_fields import FULL, from_scenario
 from model_cli import money_json, run_model
 from scenarios import compile_document
 from review import annual
+from years import amount
+
+
+def payment(day, value, currency="CZK", rate=1):
+    return dict(den=day, mena=currency, kurz=rate, jednotek=1, castka=value)
+
+
+def share(acquired, sold, proceeds, purchase):
+    return dict(payment(sold, proceeds), druh="prodejAkcie", srazka=0, prodanaCast="Jedna akcie z nákupu N1",
+                nakup=payment(acquired, purchase), primeNabyti=True, prirazeno=True, bezPoplatku=True)
+
+
+def sales(**trades):
+    return dict(broker=dict(metodaKurzu="jednotny", vsechnyProdeje=True, udalosti=trades))
 
 
 def manual_variants():
     states = [dict(stat="A", prijem=100000, dan=15000, sazbaSmlouvy=15),
               dict(stat="B", prijem=40000, dan=4000, sazbaSmlouvy=10)]
-    return [dict(nazev="Obecný", zamestnani=600000, kapital=dict(ostatni=140000),
-                 zapocetZahranicniDane=[dict(s, zaklad="obecny") for s in states]),
-            dict(nazev="Samostatný", zamestnani=600000, samostatnyZaklad=dict(zahranicniDividendy=140000),
-                 zapocetZahranicniDane=[dict(s, zaklad="samostatny") for s in states])]
+    dividends = [
+        dict(nazev="Obecný", zamestnani=600000, kapital=dict(ostatni=140000),
+             zapocetZahranicniDane=[dict(s, zaklad="obecny") for s in states]),
+        dict(nazev="Samostatný", zamestnani=600000, samostatnyZaklad=dict(zahranicniDividendy=140000),
+             zapocetZahranicniDane=[dict(s, zaklad="samostatny") for s in states]),
+    ]
+
+    sale = dict(nabyti="2026-01-02", prevod="2026-07-08", trzba=200000, porizovaciCena=150000, vydaje=1000)
+    return dividends + [dict(v, nazev=v["nazev"] + " s akciemi", ostatni=dict(akcie=[sale])) for v in dividends]
 
 
 class BrokerTests(ScenarioCase):
@@ -59,15 +79,17 @@ class BrokerTests(ScenarioCase):
                 for plan in plans[1:]:
                     self.assertEqual(plan.gaps, plans[0].gaps)
                     self.assertTrue(any("zápočty" in gap for gap in plan.gaps))
-                    if v["nazev"] == "Samostatný":
+                    if "ostatni" in v:
+                        self.assertTrue(any("příloze 2" in gap for gap in plan.gaps))
+                    if "samostatnyZaklad" in v:
                         self.assertTrue(any("příloze 4" in gap for gap in plan.gaps))
                     self.assertEqual([(f.key, f.expected, f.action) for f in plan.fields],
                                      [(f.key, f.expected, f.action) for f in plans[0].fields])
 
-    def test_dividends(self):
+    def test_manual_markdown_csv_and_epo(self):
         paths = [EXAMPLES / "broker.md", EXAMPLES / "broker-csv.md"]
         self.assertEqual(*[compile_document(p).data for p in paths])
-        self.equivalent(paths, manual_variants(), [61160, 61160], [61164, 61160])
+        self.equivalent(paths, manual_variants(), [61160, 61160, 68510, 68510], [61164, 61160, 68516, 68510])
         for path in paths:
             self.guides(path, manual_variants())
 
@@ -111,6 +133,98 @@ class BrokerTests(ScenarioCase):
         self.assertEqual(audit["puvod"]["broker.potvrzeni.A.dan"]["zdroj"], "Doklad")
         self.assertIn("potvrďte 300 nebo 301", self.cli("check", self.write(
             self.code + "\nbroker.potvrzeni.A.dan = 302"), error=True))
+
+    def test_holding_period_and_limits(self):
+        for year in (2025, 2026, 2027):
+            def variant(proceeds, acquired=year, sold=2):
+                return sales(s=share(f"{acquired}-01-02", f"{year}-01-0{sold}", proceeds, 80000))
+
+            variants = [variant(100000), variant(100001), variant(100001, year - 3),
+                        variant(100001, year - 3, 3), variant(50000000, year - 4, 3),
+                        sales(a=share(f"{year}-01-01", f"{year}-02-01", 100001, 150000)),
+                        sales(a=share(f"{year}-01-01", f"{year}-02-01", 80000, 50000),
+                              b=share("2018-01-02", f"{year}-05-01", 30000, 25000))]
+            rows = run_model(dict(rok=year, varianty=variants))["varianty"]
+            self.assertEqual([amount(r["radky"]["dilci zaklad § 10"]) for r in rows],
+                             [0, 20001, 20001, 0, 9984000 if year == 2025 else 0, 0, 30000])
+            for row in rows:
+                self.assertNotIn("zapocetZahranicniDane", row["broker"]["vstup"])
+        valued = share("2018-01-02", "2025-01-03", 50000000, 10000000)
+        row, = run_model(dict(rok=2025, varianty=[sales(a=dict(valued, trzniHodnota2024=30000000))]))["varianty"]
+        self.assertEqual(amount(row["radky"]["dilci zaklad § 10"]), 4000000)
+
+    def test_joint_cap_example(self):
+        source = json.loads((ROOT / "validation/priklady/kdp-zkousky-2025-podzim.json").read_text())
+        example, = [e for e in source["priklady"] if "akcie" in e["varianta"].get("ostatni", {})]
+        other = dict(example["varianta"]["ostatni"])
+        trades = {f"prodej{i}": share(row["nabyti"], row["prevod"], row["trzba"], row["porizovaciCena"])
+                  for i, row in enumerate(other.pop("akcie"))}
+        result, = run_model(dict(rok=2025, varianty=[dict(sales(**trades), ostatni=other)]))["varianty"]
+        for key, value in example["hodnoty"].items():
+            self.assertEqual(amount(result["radky"][source["radky"][key]["model"]]), value, key)
+
+    def test_share_provenance(self):
+        path = EXAMPLES / "broker-csv.md"
+        report = json.loads(self.cli("run", path, "--json", "--varianta", "Samostatný s akciemi"))
+        item, = report["varianty"]
+        self.assertEqual(item["radky"]["dilci zaklad § 10"], 49000)
+        broker = item["broker"]
+        self.assertEqual(broker["prodeje"], ["leto"])
+        self.assertEqual(broker["prepocet"]["leto"]["poplatkyKc"], {"vstup": 600, "vystup": 400})
+        for key, file, line in (("nakup.castka", "prodeje", 2), ("castka", "prodeje", 2),
+                                ("poplatky.vstup.castka", "poplatky", 2), ("poplatky.vystup.castka", "poplatky", 3)):
+            pos = broker["puvod"]["broker.udalosti.leto." + key]
+            self.assertEqual((pos["soubor"], pos["radek"]), (f"broker/{file}.csv", line))
+        self.assertIn("Prodej leto", self.cli("show", path))
+
+    def test_costs_and_rates(self):
+        traded = share("2024-01-01", "2026-03-19", 200000, 0)
+        traded.update(nakup=dict(payment("2024-01-01", 6000.01, "EUR", 25), metodaKurzu="denni"),
+                      poplatky=dict(prvni=dict(payment("2024-02-01", 1.01, "EUR", 26), metodaKurzu="denni"),
+                                    druhy=payment("2026-03-19", 2.02, "USD", 20)), bezPoplatku=False)
+        row, = run_model(dict(rok=2026, varianty=[sales(a=traded)]))["varianty"]
+        self.assertEqual(str(row["radky"]["dilci zaklad § 10"]), "49 933,09")
+        for patch, key in [
+                (dict(nakup=payment("2024-01-01", 6000, "EUR", 25)), "metodaKurzu"),
+                (dict(nakup=dict(traded["nakup"], castkaKc=150000)), "castkaKc"),
+                (dict(nakup=payment("2026-03-20", 6000)), "den"),
+                (dict(poplatky=dict(fee=payment("2027-01-01", 100))), "den"),
+                (dict(bezPoplatku=True), "poplatky"), (dict(bezPoplatku=False, poplatky={}), "poplatky"),
+                (dict(primeNabyti=False), "primeNabyti"), (dict(prirazeno=False), "prirazeno"),
+                (dict(srazka=1), "srazka"), (dict(trzniHodnota2024=1), "trzniHodnota2024")]:
+            with self.subTest(field=key), self.assertRaisesRegex(ValueError, "broker.udalosti.a.*" + key):
+                run_model(dict(rok=2026, varianty=[sales(a=dict(traded, **patch))]))
+
+    def test_share_csv_errors(self):
+        csv = (EXAMPLES / "broker/prodeje.csv").read_text()
+        code = ("rok 2026\nvarianta A\nbroker.metodaKurzu = jednotny\nbroker.vsechnyProdeje = ano\n"
+                "broker.udalosti = csv vypis.csv\nbroker.poplatky = csv vydaje.csv")
+        fees = self.root / "vydaje.csv"
+        fees.write_text((EXAMPLES / "broker/poplatky.csv").read_text())
+        path = self.write(code)
+        self.csv.write_text(csv.replace(";6000;", ";;"))
+        error = self.cli("check", path, error=True)
+        self.assertIn("vypis.csv:2:", error)
+        self.assertIn("broker.udalosti.leto.nakup.castka", error)
+        self.csv.write_text(csv)
+        self.assertIn("vsechnyProdeje", self.cli("check", self.write(code.replace(" = ano", " = ne")), error=True))
+        for key, value in [("akcie", "[]"), ("cpUhrn", 0), ("cpBezTestu", 1), ("cpNaklady", 50)]:
+            derived = self.write(code + f"\nvarianta B z A\nostatni.{key} = {value}")
+            self.assertIn("ostatni." + key, self.cli("check", derived, error=True))
+        fees.write_text(fees.read_text().replace("leto;", "chyba;", 1))
+        self.assertIn("vydaje.csv:2:", self.cli("check", self.write(code), error=True))
+
+    def test_missing_and_fractional_cents(self):
+        headers, first, *_ = self.original.splitlines()
+        self.csv.write_text(headers + "\n" + first.replace(";2000;300;", ";2000,0001;0;"))
+        self.assertIn("castkaKc", self.cli("check", self.scenario, error=True))
+        self.csv.write_text(headers + ";castkaKc\n" + first.replace(";2000;300;", ";2000,0001;0;") + ";50000")
+        item, = json.loads(self.cli("run", self.scenario, "--json"))["varianty"]
+        self.assertEqual(item["broker"]["vstup"]["kapital"]["ostatni"], 50000)
+        self.assertEqual(item["broker"]["vstup"]["zapocetZahranicniDane"][0]["dan"], 0)
+        self.csv.write_text(headers + "\n" + first.replace(";300;", ";?;"))
+        missing, = json.loads(self.cli("pending", self.scenario, "--json"))["oddily"][0]["chybi"]
+        self.assertEqual((missing["soubor"], missing["radek"], missing["sloupec"]), ("vypis.csv", 2, 7))
 
     def test_invalid_payments(self):
         for before, after, key in [
