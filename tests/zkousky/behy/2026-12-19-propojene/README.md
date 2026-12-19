@@ -2,6 +2,8 @@
 
 [Zadání rozhovorů](../../README.md#zkouškové-rozhovory) · [Všechny běhy](../../README.md#záznamy-běhů)
 
+**Obě návštěvy** · Codex CLI 0.179.0 · model `gpt-6.3-astra` · effort `max`
+
 Co když se v červenci vystřídáme při uplatnění dcery? Co se dostane k vlastnici firmy, když dcera
 vyplatí zisk matce? A změní květnový dobropis už spočítanou březnovou DPH? V plánech
 z rozhovorů **11–20** najdete původní situaci a novou otázku, kterou dostal jiný agent při návratu.

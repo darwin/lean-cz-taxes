@@ -2,6 +2,8 @@
 
 [Zadání rozhovorů](../../README.md#zkouškové-rozhovory) · [Všechny běhy](../../README.md#záznamy-běhů)
 
+**Obě návštěvy** · Codex CLI 0.179.0 · model `gpt-6.3-astra` · effort `max`
+
 Po [revizi dokumentace](../../../../doc/revize-2026-12-19.md) jsme na rozhovorech **01–10** zopakovali
 [původní zkoušku](../2026-12-12-osobni/README.md) s novými agenty. Ve všech deseti případech se shodly částky z první
 i druhé návštěvy s [původní tabulkou](../2026-12-12-osobni/README.md#co-vyšlo). Při návratu zůstala zachována všechna

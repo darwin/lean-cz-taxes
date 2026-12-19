@@ -42,11 +42,14 @@ Každý rozhovor má stálé číslo. Název otevře zadání bez výsledků. V�
 Každý běh má vlastní záznam o průběhu, otázkách agentů a výsledcích. Může zahrnout celou sadu
 nebo libovolný výběr rozhovorů. Stejné číslo v různých bězích vždy označuje stejné zadání.
 
-| Běh | Rozhovory | Co jsme zjistili |
-| --- | --- | --- |
-| [12. 12. 2026 · Osobní scénáře](behy/2026-12-12-osobni/README.md) | 01–10 | U dohody bylo potřeba započítat i srážku mimo přiznání. |
-| [19. 12. 2026 · Opakování po vydání katalogu](behy/2026-12-19-opakovani/README.md) | 01–10 | Částky se shodly. U hypotéky tentokrát poznal odhad i příkaz `pending`. |
-| [19. 12. 2026 · Rodina, firmy a DPH](behy/2026-12-19-propojene/README.md) | 11–20 | V rozhovoru 20 agent při návratu změnil původní vstup. Záznam popisuje i opravu pro zveřejnění. |
+| Běh | Rozhovory | Agent a verze | Model a effort | Co jsme zjistili |
+| --- | --- | --- | --- | --- |
+| [12. 12. 2026 · Osobní scénáře](behy/2026-12-12-osobni/README.md) | 01–10 | Codex CLI 0.177.3 | `gpt-6.3-astra` (`max`) | U dohody bylo potřeba započítat i srážku mimo přiznání. |
+| [19. 12. 2026 · Opakování po vydání katalogu](behy/2026-12-19-opakovani/README.md) | 01–10 | Codex CLI 0.179.0 | `gpt-6.3-astra` (`max`) | Částky se shodly. U hypotéky tentokrát poznal odhad i příkaz `pending`. |
+| [19. 12. 2026 · Rodina, firmy a DPH](behy/2026-12-19-propojene/README.md) | 11–20 | Codex CLI 0.179.0 | `gpt-6.3-astra` (`max`) | V rozhovoru 20 agent při návratu změnil původní vstup. Záznam popisuje i opravu pro zveřejnění. |
+
+Verzi Codex CLI, přesné označení modelu a nastavení úsilí při uvažování (`effort`) jsme ověřili
+v metadatech relací zkoušených agentů. U všech tří běhů bylo nastavení při obou návštěvách stejné.
 
 ## Jak zkoušku zopakovat
 
@@ -60,8 +63,9 @@ nebo libovolný výběr rozhovorů. Stejné číslo v různých bězích vždy o
 4. Porovnejte oba výpočty. Lze znovu získat první výsledek? Zůstaly sdílené podklady stejné?
    Vysvětlil agent, které údaje změnil a jak se projevily ve výsledku?
 
-Nový běh uložte do `behy/YYYY-MM-DD-slug/`. Do jeho `README.md` zapište výběr rozhovorů, podmínky,
-průběh a výsledky včetně případných zásahů před zveřejněním. U každého rozhovoru odkažte na jeho
+Nový běh uložte do `behy/YYYY-MM-DD-slug/`. Do jeho `README.md` zapište agenta, jeho verzi, model a `effort`.
+Pokud se nastavení liší, uveďte ho zvlášť pro každou návštěvu nebo skupinu rozhovorů.
+Popište výběr rozhovorů, průběh a výsledky včetně zásahů před zveřejněním. U každého rozhovoru odkažte na jeho
 zadání a na `NN/plan.md` s podklady. Při opakování jen 07 a 16 tak vzniknou složky `07/` a `16/`.
 Do tabulky [Záznamy běhů](#záznamy-běhů) přidejte řádek s odkazem na nový běh.
 

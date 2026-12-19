@@ -2,6 +2,8 @@
 
 [Zadání rozhovorů](../../README.md#zkouškové-rozhovory) · [Všechny běhy](../../README.md#záznamy-běhů)
 
+**Obě návštěvy** · Codex CLI 0.177.3 · model `gpt-6.3-astra` · effort `max`
+
 Při prvním běhu jsme použili rozhovory **01–10**. Zajímalo nás, co si agent vyjasní před výpočtem
 a zda jeho plán stačí jinému agentovi při návratu. Níže jsou [otázky agentů](#na-co-se-agent-doptal)
 a [scénáře v Markdownu](../../../../doc/scenare.md) s výsledky obou návštěv.
