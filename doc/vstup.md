@@ -43,8 +43,8 @@ V [řadě let](vstup/roky.md#přenosy-podle-id) má každý rok vlastní seznam 
 | Druh | Údaje pod ID subjektu |
 | --- | --- |
 | `osoba` | Pole jediné varianty DPFO bez jména, základu a spolupráce. `pouzeEvidence` dovolí jen evidenci a případné `rodice`. `prohlaseniU` je ID firmy nebo měsíce podle ID. |
-| `domacnost` | `clenove` jsou ID osob. Dále `clenstvi.<id>` a `spoluprace`. Volitelná dvojice `manzele` a `deti.<id>` s povinnými `rodice`, `uplatnuje`, `poradi` a volitelnými `ztpp` a `mesice` podle [rodiny](vstup/rodina.md). |
-| `hypoteka` | `domacnost`, seznam `dluznici`, `obstaranoDne`, `poradi`, `uroky` v celých Kč, případně `urokyMesicu` nebo `mesice`, `uplatnuje` jako ID jednoho dlužníka či `"rovnymDilem"`. |
+| `domacnost` | `clenove` jsou ID osob. Volitelně `clenstvi.<id>`, `spoluprace` a dvojice `manzele`. U `deti.<id>` zadejte `rodice` a `poradi`, případně `ztpp` a `mesice` podle [rodiny](vstup/rodina.md). Pole `uplatnuje` musí přiřadit každý měsíc nároku právě jednou. Vynechat je lze pouze při `"mesice":[]`. |
+| `hypoteka` | `domacnost`, seznam `dluznici`, `uroky` v celých Kč, `uplatnuje` jako ID jednoho dlužníka či `"rovnymDilem"`. Pro část roku použijte `urokyMesicu` nebo `mesice`. U [více smluv](propojene-scenare.md#předání-nároku-a-dvě-smlouvy) zadejte `obstaranoDne`, kladné `poradi` a při části roku výslovně `mesice`. |
 | `firma` | `starsiZisk` a `vyplataZisku` v Kč nebo více výplat v `rozhodnuti`. Pro DPPO doplňte `vysledekPredMzdou` se znaménkem. `mzda.<id>` je částka, dvojice pro pololetí nebo [12 měsíců](propojene-scenare.md#dva-zaměstnanci). Nula znamená období bez vztahu. |
 | `sverenskyFond` | `zakladatel`, seznamy `spravci` a `obmysleni`, při souběhu rolí `jednajiSpolecne`. Dále `ziskKPlneni`, zdroje `majetek.<id>` se `zustatek` a původem `vyclenil`. Každé `plneni.<id>` má `den`, `prijemce` a `castka`. |
 | `zahranicniSubjekt` | `rezidence`, `forma`, `role`, `platby` a u fondu `klasifikace` podle [příkladů](fond-a-holding.md#zahraniční-převody). |
