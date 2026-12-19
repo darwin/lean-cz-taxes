@@ -15,6 +15,7 @@ from fixtures.scenario import EXAMPLES, ScenarioCase
 
 from model_cli import model_output, read_scenarios, run_model
 from scenarios import ScenarioError, compile_document
+from snapshots import model_paths
 
 class ScenarioTests(ScenarioCase):
     def test_help_and_usage(self):
@@ -149,6 +150,7 @@ class ScenarioTests(ScenarioCase):
         self.assertEqual(json.loads(path.read_text(encoding="utf-8")), {"rok": 2026})
 
     def test_snapshot_replay_without_sources(self):
+        self.assertIn(ROOT / "doc/gramatika/katalog-v1.json", model_paths())
         main = self.write('rok 2026\npouzij "zdroje/cena.md"\nvarianta "Prodej"\nzamestnani = 600000')
         child = self.write('ostatni.cpPrijmy = 100 000,01 Kč\nostatni.cpNaklady = 50000', "zdroje/cena.md")
         saved = self.root / "snímek.json"
