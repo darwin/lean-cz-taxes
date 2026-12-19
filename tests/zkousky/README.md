@@ -38,6 +38,7 @@ Každý rozhovor má stálé číslo. Název otevře zadání bez výsledků. V�
 | [20 · Nabídka částek k rozdělení](zadani/20.md) | Které kombinace výplat jsou přípustné a která mi přinese nejvíc? |
 | [21 · Cílová výplata ze tří firem](zadani/21.md) | Co když mi dvě firmy vyplatí podíl současně a výpis k odkupu ETF ještě nemám? |
 | [22 · Akcie, opce a futures u brokera](zadani/22.md) | Co lze spočítat bez derivátů a jak změní výsledek nižší zahraniční srážka? |
+| [23 · Společník s výpisem brokera](zadani/23.md) | Jak porovnat mzdu a podíly ze tří firem po opravě dividendy a doložení opcí? |
 
 ## Záznamy běhů
 
@@ -52,6 +53,7 @@ nebo libovolný výběr rozhovorů. Stejné číslo v různých bězích vždy o
 | [19. 12. 2026 · Tři firmy a zahraniční fond](behy/2026-12-19-spolecnik/README.md) | 21 | Codex CLI 0.179.0 | `gpt-6.3-astra` (`max`) | Tři možnosti daly stejný čistý příjem. K výběru je třeba znát ještě další prioritu. |
 | [19. 12. 2026 · Akcie, opce a futures](behy/2026-12-19-derivaty/README.md) | 22 | Codex CLI 0.179.0 | `gpt-6.3-astra` (`max`) | Omezení zaznělo před sběrem údajů. Při návratu agent odmítl zadat opce mezi cenné papíry. |
 | [19. 12. 2026 · Roční úhrny derivátů](behy/2026-12-19-rocni-derivaty/README.md) | 22 | Codex CLI 0.179.0 | `gpt-6.3-astra` (`max`) | Agent odlišil posouzené úhrny od výpisu. Změnil pouze srážku u dividendy. |
+| [19. 12. 2026 · Společník s výpisem](behy/2026-12-19-investor/README.md) | 23 | Codex CLI 0.179.0 | `gpt-6.3-astra` (`max`) | Obě návštěvy vyžadovaly pomocný skript pro přenos mezi dvěma plány. |
 
 Verzi Codex CLI, přesné označení modelu a nastavení úsilí při uvažování (`effort`) jsme ověřili
 v metadatech relací zkoušených agentů. V každém z uvedených běhů bylo nastavení při obou návštěvách stejné.

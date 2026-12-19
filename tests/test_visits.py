@@ -113,18 +113,18 @@ class VisitTests(unittest.TestCase):
 
 
 class LinkedVisitCase(unittest.TestCase):
-    def both(self, number, *args, command="run"):
+    def both(self, number, *args, command="run", added=1):
         """Zopakuje prvni navstevu i navrat a zkontroluje puvodni cast vysledku."""
         path = self.root / str(number) / "plan.md"
         key = "roky" if command == "years" else "varianty"
         doc = compile_document(path)
-        if not doc.series:
+        if not doc.series and added == 1:
             self.assertEqual(doc.sections[-1].base, doc.sections[0].name)
         with first_visit(path) as first:
-            self.assertEqual(compile_document(first).data[key], doc.data[key][:-1])
+            self.assertEqual(compile_document(first).data[key], doc.data[key][:-added])
             initial = query(first, command, *args)
         current = query(path, command, *args)
-        self.assertEqual(initial[key], current[key][:-1])
+        self.assertEqual(initial[key], current[key][:-added])
         return current
 
 
@@ -280,6 +280,28 @@ class InvestorVisitTests(LinkedVisitCase):
 
 class AnnualInvestorVisitTests(InvestorVisitTests):
     root = CASES / "2026-12-19-rocni-derivaty"
+
+
+class OwnerInvestorVisitTests(LinkedVisitCase):
+    root = CASES / "2026-12-19-investor"
+
+    def test_company_and_private_income(self):
+        for name in ("vypis.csv", "poplatky.csv"):
+            self.assertEqual((self.root / "23" / name).read_bytes(), (CASES.parent / "zadani/23" / name).read_bytes())
+        result = self.both(23, "--subjekt", "ja", "--ucel", "tok", "--strict", added=4)
+        rows = result["varianty"]
+        people = [v["osoby"]["ja"] for v in rows]
+        self.assertEqual([p["tokPoOdvodech"] for p in people],
+                         [747888, 924048, 1002888, 781890, 958050, 1036890, 1036890])
+        self.assertEqual([p["danPoBonusu"] for p in people], [66512, 102512, 66512, 77510, 113510, 77510, 77510])
+        self.assertEqual([v["firmy"]["a"]["poDani"] for v in rows],
+                         [945830, 692120, 945830, 945830, 692120, 945830, 945830])
+        for row, left, paid in zip(rows[-4:], ((600000, 400000), (600000, 400000), (0, 400000), (600000, 100000)),
+                                   (0, 0, 600000, 300000)):
+            firms = row["firmy"]
+            self.assertEqual(tuple(firms[k]["nerozdeleno"] for k in ("b", "c")), left)
+            self.assertEqual(sum(f["vyplaceno"] for f in firms.values()), paid)
+            self.assertEqual((firms["b"]["poDani"], firms["c"]["poDani"]), (474000, 237000))
 
 
 class OwnerVisitTests(LinkedVisitCase):
