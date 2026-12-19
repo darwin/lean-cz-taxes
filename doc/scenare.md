@@ -262,7 +262,9 @@ varianta "Skutečnost" z "Plán"
   je nahradí i při stejné částce. U objektu se údaje vztahují na jeho zadaná pole, u seznamu na jednom
   řádku nebo v závorkách na celek. U řádků s pomlčkami má každé přiřazení vlastní původ a stav.
 - `pending --json` vrací v `oddily` pro každou variantu nebo rok zvlášť seznam `chybi` a `odhady`.
-  Zahrnuje i údaje ze sdílených podkladů. Čte označené údaje v zápisu. Věcnou úplnost a platnost
+  Zahrnuje i údaje ze sdílených podkladů. Do `odhady` patří hodnoty označené `~`.
+  I při prázdném seznamu může výpočet stát na [odhadu parametrů roku](vstup/roky.md#rok-bez-vyhlášených-parametrů).
+  V tom případě `check` upozorní na `rok.odhad`. Věcnou úplnost a platnost
   hodnot prověřte přes [`check` s účelem](#stačí-údaje-pro-moji-otázku).
 - `show --json` uvádí u přiřazení v `puvod` stav `znamy` nebo `odhad` a případné `zdroj` a `potvrzeno`.
   Samotný `compile` předává Leanu čisté hodnoty bez těchto doplňků. [Snímek](podklady.md#snímek-výpočtu)

@@ -4,6 +4,9 @@ Co má agent zjistit, když se člověk zeptá „Kolik mi zbyde po všem?“ A 
 návštěvě přidat zakázku, aniž by přepsal původní plán? U každé otázky najdete zadání, doplňující
 dotazy a skutečný [scénář v Markdownu](../../doc/scenare.md), který při zkoušce vznikl.
 
+Stejná zadání jsme po vydání gramatiky a katalogu [zopakovali s dalšími agenty](opakovani/README.md).
+Zde ponecháváme původní záznam z 12. prosince 2026.
+
 ## Co vyšlo
 
 Částky jsou v Kč. Sloupec `--ucel` určuje, na kterou otázku odpovídají. Záporný doplatek znamená
@@ -34,6 +37,7 @@ přeplatek. U ztráty čtěte postupně roky 2025, 2026 a 2027, u ostatních ř�
   čerpání i zůstatek přímo.
 - **Hypotéka** ověřila, že lze ponechat [rodinný podklad](07/rodina-2026.md) s odhadem a převzít
   skutečnou částku jen do nové varianty. Příkaz `./cz-tax show` ukáže, odkud obě částky pocházejí.
+  V tomto záznamu byl odhad jen v próze. V [novém podkladu](opakovani/07/rodina.md) ho rozpozná i `pending`.
 
 Vyzkoušejte si tři z těchto situací z kořene sestaveného projektu.
 

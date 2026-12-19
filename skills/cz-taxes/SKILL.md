@@ -65,7 +65,8 @@ U pojmenovaných řádků DPH měň jednotlivá pole. Příklad je v [Ateliéru]
 
 1. Zjisti otázku, rok, čí situaci řešíš a co je skutečnost, plán či alternativa. Existující dokument
    a jeho podklady přečti dřív, než se začneš ptát. Příkaz `./cz-tax pending CESTA.md --json` ukáže
-   po oddílech `chybi` a `odhady` včetně zdrojových míst. Ptej se jen na aktuální variantu. Když uživatel
+   po oddílech `chybi` a `odhady` včetně zdrojových míst. Odhad parametrů roku ověř ještě v upozornění
+   `rok.odhad` přes `check`. Ptej se jen na aktuální variantu. Když uživatel
    chce jen výsledek, soubory ponech beze změny.
 2. Vyber jen údaje, které mohou změnit odpověď. [Rozhovor a časté záměny](references/rozhovor.md)
    pomohou u neúplných údajů. Význam polí dohledáš přes `doc/vstup.md`,
@@ -75,6 +76,8 @@ U pojmenovaných řádků DPH měň jednotlivá pole. Příklad je v [Ateliéru]
    názvy, zdroje údajů a historii. U oprav změň jen dotčená pole. Pro „co kdyby“ přidej variantu
    `varianta "Nová" z "Původní"`. Změna společného podkladu ovlivní všechny jeho uživatele.
    Do sdíleného souboru patří oprava společného údaje, výjimka patří do odvozené varianty.
+   Při porovnání odhadu s pozdějším potvrzením nech odhad v původním plánu a skutečnost zapiš
+   do nové varianty se zdrojem. Datum potvrzení doplň, jen když ho znáš.
 4. Zvol účel podle otázky. Použij `--ucel dan` pro roční daň po bonusu, `doplatek` pro vypořádání DPFO,
    `dan-celkem` pro daň včetně částek mimo přiznání, `duchodove` nebo `zdravotni` pro konkrétní
    pojistné OSVČ, `odvody` pro součet včetně pojistného nebo `tok` pro čistý tok. Spusť například

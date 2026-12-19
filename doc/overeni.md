@@ -254,7 +254,8 @@ průzkumem zkoušíme přes `just check-report` i při tisku.
 ### Předání scénáře dalšímu agentovi
 
 U [deseti zadání ve dvou návštěvách](../examples/zkousky/README.md) zaznamenáváme otázky agentů,
-doplněné údaje i výsledné scénáře. Příkaz `python3 -BEs tools/test_visits.py` v rámci `just check`
+doplněné údaje i výsledné scénáře. [Opakování po vydání katalogu](../examples/zkousky/opakovani/README.md)
+má vlastní plány a používá stejné očekávané částky. Příkaz `python3 -BEs tools/test_visits.py` v rámci `just check`
 ověří výpočty bez volání agentů. Při doplnění nové varianty nebo roku musí zůstat původní vstup
 i výsledek shodný. Zvlášť sledujeme původ úroků, účast na pojištění, čerpání ztráty a označení odhadu.
 Tyto příklady ověřují práci se vstupem. Do počtu vnějších případů je nezahrnujeme.
