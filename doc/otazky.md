@@ -26,6 +26,7 @@ v [přehledu ověření](overeni.md#pokrytí-podle-roku). Čísla odkazují na p
 | [13. Splatnost zdravotního pojistného](#13-posun-splatnosti-zdravotního-pojistného-na-pracovní-den) | Otevřeno | Posun na pracovní den mění termín. Praxe pojišťoven posun podporuje. |
 | [14. Dohody v roce 2027](#14-příjmy-podle--6-odst-4-a-povinnost-podat-přiznání-od-roku-2027--38g) | Otevřeno | Zahrnutí některých příjmů do limitu může změnit povinnost podat přiznání. |
 | [15. Přechod na DPH](#15-zaokrouhlení-a-přechod-na-plátcovství-dph) | Otevřeno | Rozdělení DPH mezi dílčí úhrady a přenos haléřů do ročního výsledku. |
+| [16. Zahraniční zápočet](#16-celé-koruny-u-zahraničního-zápočtu) | Otevřeno | Jak z přepočtených částek s haléři určit celé Kč pro příjmy, výdaje a zaplacenou daň? |
 
 ## 1. „Příjem podle § 6 nebo 7“ pro nárok na daňový bonus (§ 35c odst. 4)
 
@@ -415,3 +416,20 @@ při uskutečnění. Ověřit postup pro OSVČ s platbami rozloženými přes ko
 vrácením přeplatku. Roční přenos zaokrouhlí až celkové příjmy a výdaje, viz také
 [otázku 9](#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2).
 [Ověření v EPO](../validation/formulare/dphdp3.json) se týká součtů celých korun.
+
+## 16. Celé koruny u zahraničního zápočtu
+
+[§ 38 ZDP](../sources/esbirka/sb-1992-586/2026-08-01.md#-38) upravuje volbu kurzu.
+[§ 146 odst. 3 daňového řádu](../sources/esbirka/sb-2009-280/2026-01-01.md#-146) stanoví pro výsledek přepočtu
+měny dvě desetinná místa a zakazuje postupné zaokrouhlování. Odstavec 1 zaokrouhluje daň nahoru.
+Z toho nelze bez dalšího odvodit stejný postup pro příjem, výdaje ani pro částku zaplacenou jinému státu.
+
+Pokyny k příloze č. 3 za [rok 2025, vzor 21](https://financnisprava.gov.cz/assets/tiskopisy/5405-P3_21.pdf#page=2)
+a [rok 2026, vzor 22](https://financnisprava.gov.cz/assets/tiskopisy/5405-P3_22.pdf#page=2) vyžadují celé Kč.
+U řádků 321 až 323 neuvádějí směr zaokrouhlení ani příklad přechodu z haléřů na koruny (ověřeno 19. 12. 2026).
+Ověřit také, zda se celá částka podle [§ 38f odst. 3](../sources/esbirka/sb-1992-586/2026-08-01.md#-38f) určí
+z rozdílu, nebo z již celokorunových úhrnů příjmů a výdajů. Obojí může dát jiný výsledek.
+
+Model očekává [potvrzené roční částky v celých Kč](vstup/prijmy.md#částky-po-přepočtu-měny).
+K rozhodnutí potřebujeme metodiku nebo úřední příklad s původní měnou, kurzem a výslednými řádky.
+Korekce koeficientu na řádku 324 v `CzFixes` řeší až následující krok.

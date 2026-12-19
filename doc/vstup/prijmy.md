@@ -227,6 +227,24 @@ nulový doplatek. Ze sražených 30 000 Kč se při smluvní sazbě 15 % započt
 nezapočteno. Obě volby základu lze položit vedle sebe jako dvě varianty.
 [Předpoklady](../hranice-modelu.md#poplatník-a-příjmy)
 
+### Částky po přepočtu měny
+
+1. Připravte příjmy, související výdaje a zaplacenou daň v Kč. U běžné soukromé investice mimo účetnictví
+   zvolte podle [§ 38 odst. 1 a 7 ZDP](../../sources/esbirka/sb-1992-586/2026-08-01.md#-38) kurz pro den vzniku
+   položky nebo jednotný kurz. Obě metody v období nekombinujte. V podkladech zachovejte kurz a výsledek přepočtu
+   na dvě desetinná místa podle [§ 146 odst. 3 daňového řádu](../../sources/esbirka/sb-2009-280/2026-01-01.md#-146).
+2. Za každý stát a každý základ připravte jednu roční položku. Do `prijem` patří příjem po souvisejících výdajích
+   (v obecném základu rozdíl řádků 321 a 322 přílohy č. 3). Do `dan` zadejte skutečně zaplacenou daň. Na řádku 323
+   se už uplatní smluvní omezení, které model počítá sám podle `sazbaSmlouvy`.
+3. Do `prijem`, `dan` i případných `prijem10` a `dan10` zapište potvrzené celé Kč. Model haléře neodřezává
+   ani nezaokrouhluje. Směr převodu na celé Kč zůstává [otevřený](../otazky.md#16-celé-koruny-u-zahraničního-zápočtu).
+   Pokud máte jen částky s haléři, nechte pole ve scénáři jako `?` do ověření postupu. Pro srovnání můžete vytvořit
+   dvě výslovně označené varianty s nižší a vyšší celou částkou.
+
+Například při příjmu 10 000 Kč, zahraniční dani 1 000,40 Kč a smluvním limitu 12,25 % porovnejte
+`dan = 1000` a `dan = 1001`. Pokud český strop připouští obě částky, zápočet se liší o korunu.
+Rozdíl v konečné dani může zmizet díky slevám.
+
 ### Část příjmu podle § 10
 
 Při souběhu se zahraničním příjmem podle § 10 rozdělte položku obecného základu v rámci daného státu.

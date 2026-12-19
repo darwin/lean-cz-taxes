@@ -208,8 +208,8 @@
       "pole": {
         "stat": {"typ": "text", "povinne": true},
         "zaklad": {"typ": "text", "hodnoty": ["obecny", "samostatny"], "vychozi": "obecny"},
-        "prijem": {"typ": "kc", "povinne": true},
-        "dan": {"typ": "kc", "povinne": true},
+        "prijem": {"typ": "kc", "povinne": true, "popis": "Příjem po souvisejících výdajích za stát a základ. Potvrďte celé Kč podle doc/vstup/prijmy.md#částky-po-přepočtu-měny."},
+        "dan": {"typ": "kc", "povinne": true, "popis": "Daň zaplacená v zahraničí před smluvním omezením. Potvrďte celé Kč podle doc/vstup/prijmy.md#částky-po-přepočtu-měny."},
         "sazbaSmlouvy": {"typ": "procenta", "povinne": true},
         "prijem10": {"typ": "kc", "vychozi": 0, "vyzaduje": ["dan10"], "popis": "Jen pro obecný základ."},
         "dan10": {"typ": "kc", "vychozi": 0, "vyzaduje": ["prijem10"], "popis": "Jen pro obecný základ."}

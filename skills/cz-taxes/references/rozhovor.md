@@ -47,6 +47,11 @@ nezávislé na vypořádání opcí. Pokud prémie může ovlivnit cenu akcií, 
 Výsledek z derivátů nezadávej do `ostatni.cpBezTestu`, mezi náklady cenných papírů ani do jiného náhradního pole.
 V plánu i odpovědi pojmenuj vynechané obchody. Z dílčího výpočtu nevyvozuj celkovou daň ani doplatek.
 
+U zahraničního zápočtu si nech za stát a základ potvrdit
+[celé Kč po přepočtu](../../../doc/vstup/prijmy.md#částky-po-přepočtu-měny).
+Směr zaokrouhlení nevybírej za uživatele. Má-li jen haléřové výsledky, nech částky otevřené
+nebo porovnej označené varianty. Smluvní limit neodečítej od zadané zahraniční daně předem.
+
 Roční `zamestnani` stačí pro řadu otázek k dani. Pro výpočet pojistného zaměstnance potřebuješ měsíční
 mzdy a relevantní informace k minimu. Pro DPČ, souběhy a část měsíce použij
 [`prace`](../../../doc/vstup/prijmy.md#více-vztahů-a-dpč). Ověř plátce, data, prohlášení a uplatnění slev.

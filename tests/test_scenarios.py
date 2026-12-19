@@ -464,6 +464,18 @@ varianta "Test #1"  # poznámka
         self.cli("compile", path, error=True)
         self.cli("run", path, error=True)
 
+    def test_foreign_credit_amounts(self):
+        path = self.write('''rok 2026
+varianta "A"
+  zapocetZahranicniDane:
+    - stat = A
+      prijem = 10000
+      dan = 1000,40
+      sazbaSmlouvy = 15 %''')
+        issue, = json.loads(self.cli("check", path, "--json", error=True))["chyby"]
+        self.assertEqual((issue["pole"], issue["radek"]), ("$.varianty[0].zapocetZahranicniDane[0].dan", 9))
+        self.assertIn("doc/vstup/prijmy.md#částky-po-přepočtu-měny", issue["zprava"])
+
     def test_model_diagnostics(self):
         self.write("  pojistne.zdravotniMinimumMesicu = 13", "sdilene/poj.md")
         path = self.write('rok 2026\npouzij "sdilene/poj.md"\nvarianta "A"')

@@ -8,6 +8,15 @@ open Lean CzLaw.Zdp.Dpfo CzFixes.Formulare.Zdp.Dpfo
 
 def variantKeys : List String := ["zapocetZahranicniDane", "samostatnyZaklad", "nazev", "tok", "zamestnani", "vybranoSrazkou", "osvc", "kapital", "najem", "ostatni", "odpocty", "osobni", "pojistne", "pausalniRezim", "platbyDane", "mzdyPoMesicich", "prace", "dpp", "zahrnoutSrazkuDpp", "priznani", "drivejsiZtraty", "obzp"]
 
+/-- U prepoctu z cizi meny nema model potvrzeny smer zaokrouhleni na cele Kc. -/
+private def creditAmount (a : InputObj) (key : String) (required := true) : Except String Int :=
+  (if required then requiredAmount a key else num a key).mapError fun error =>
+    match a.fields.get? key with
+    | some (.num n) => if (wholeValue n.mantissa n.exponent).isNone then
+        error ++ ". Přepočet potvrďte podle doc/vstup/prijmy.md#částky-po-přepočtu-měny."
+      else error
+    | _ => error
+
 /-- § 38f odst. 8 a 10: jedna polozka za stat a zaklad dane, do ktereho prijem patri. -/
 def parseForeign (j : InputObj) : Except String (List CreditSource × List CreditSource) := do
   let some data := j.fields.get? "zapocetZahranicniDane" | return ([], [])
@@ -26,9 +35,9 @@ def parseForeign (j : InputObj) : Except String (List CreditSource × List Credi
     let rate ← centAmount a "sazbaSmlouvy"
     if (a.fields.get? "sazbaSmlouvy").isNone || rate > 100 then throw s!"{a.path}.sazbaSmlouvy musí být procento 0 až 100"
     let f : CreditSource := {
-      state, index := i, income := ← requiredAmount a "prijem",
-      taxPaid := ← requiredAmount a "dan", treatyRatePct := rate
-      income10 := ← num a "prijem10", tax10 := ← num a "dan10" }
+      state, index := i, income := ← creditAmount a "prijem",
+      taxPaid := ← creditAmount a "dan", treatyRatePct := rate
+      income10 := ← creditAmount a "prijem10" false, tax10 := ← creditAmount a "dan10" false }
     if (a.fields.get? "prijem10").isSome || (a.fields.get? "dan10").isSome then
       if base != "obecny" || (a.fields.get? "prijem10").isNone || (a.fields.get? "dan10").isNone ||
           f.income10 > f.income || f.tax10 > f.taxPaid || (f.income10 == 0 && f.tax10 > 0) ||

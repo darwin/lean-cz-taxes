@@ -1881,6 +1881,16 @@ class CommandLineTests(unittest.TestCase):
                     dict(separate, prijem10=100000, dan10=10000), dict(only, dan10=1)):
             self.assert_error(self.calculate({"varianty": [dict(other, zapocetZahranicniDane=[bad])]}), 1, "prijem10")
 
+    def test_foreign_credit_amounts(self):
+        source = {"stat": "A", "prijem": 10000.0, "dan": 1000.0, "sazbaSmlouvy": 12.25}
+        for field in ("prijem", "dan", "prijem10", "dan10"):
+            result = self.calculate({"varianty": [{"zapocetZahranicniDane": [dict(source, **{field: 10.4})]}]})
+            self.assert_error(result, 1, f"$.varianty[0].zapocetZahranicniDane[0].{field} musí být nezáporné celé číslo")
+            self.assertIn("doc/vstup/prijmy.md#částky-po-přepočtu-měny", result.stderr)
+        rows = self.table(*({"kapital": {"ostatni": 10000}, "zapocetZahranicniDane": [dict(source, dan=tax)]}
+                            for tax in (1000.0, 1001)))
+        self.assertEqual(rows["zapocet § 38f: obecny zaklad"], ["1 000", "1 001"])
+
     def test_foreign_income_coverage(self):
         def credit(state, income):
             return {"stat": state, "prijem": income, "dan": 1000, "sazbaSmlouvy": 15}

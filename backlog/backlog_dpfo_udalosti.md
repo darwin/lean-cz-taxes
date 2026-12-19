@@ -12,4 +12,4 @@ na ruční doplnění.
 - Ze seznamu odvodit pole `cp…`, `kapital…` a položky `zapocetZahranicniDane` po státech. U každého součtu
   zachovat původ. Seznam a ručně zadaný součet téhož pole se vylučují.
 - Na syntetickém výpisu s dividendami ze dvou států, prodejem akcií a sraženou daní ověřit shodu s ručně zadanými
-  součty a s návrhem pro EPO. Navázat na [zaokrouhlení přepočtených částek](backlog_dpfo_zapocet_zaokrouhleni.md).
+  součty a s návrhem pro EPO. Navázat na [potvrzení celých Kč](../doc/vstup/prijmy.md#částky-po-přepočtu-měny).
