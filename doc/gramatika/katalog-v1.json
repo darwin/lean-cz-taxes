@@ -76,7 +76,7 @@
       "pravidlo": "Neprázdné seznamy různých hodnot stejného typu jako základ. Nejvýše 1 024 kombinací. Mzda může být částka nebo dvě pololetní částky.",
       "pole": {
         "subjekt": {"typ": "id", "povinne": true, "popis": "Osoba nebo domácnost."},
-        "cil": {"typ": "text", "hodnoty": ["nejnizsiDan", "nejvyssiCistyPrijem"], "povinne": true},
+        "cil": {"typ": "text", "hodnoty": ["nejnizsiDan", "nejvyssiCistyPrijem"], "povinne": true, "popis": "nejnizsiDan porovná danPoBonusu, nejvyssiCistyPrijem porovná tokPoOdvodech. Samotné vyplaty k určení nejlepšího toku nestačí."},
         "seskupitPodle": {"typ": {"seznam": "text"}, "vychozi": [], "popis": "Cesty vybrané mezi měněnými poli.", "jedinecne": true}
       }
     },
@@ -545,7 +545,7 @@
     "osoba": {
       "zdroj": "CzTax/Linked/People.lean",
       "rozsiruje": "dpfo",
-      "pravidlo": "Při propojené mzdě vynechte zamestnani, mzdyPoMesicich, prace a dpp. Při automatických příjmech použijte dalsiTok místo tok.",
+      "pravidlo": "Při propojené mzdě vynechte zamestnani, mzdyPoMesicich, prace a dpp. Při automatických příjmech použijte dalsiTok místo tok. Výchozí hodnoty DPFO platí až při sestavení ročního vstupu osoby. Samotný tuzemský podíl na zisku tento vstup nevytvoří. Nulovou mzdu zadejte jen při potvrzení.",
       "pole": {
         "pouzeEvidence": {"typ": "priznak", "vychozi": false, "popis": "Při ano je dovoleno jen další pole rodice. Pro osobu se nepočítá přiznání."},
         "rodice": {"typ": {"seznam": "id"}, "vychozi": [], "popis": "Jiné deklarované osoby.", "jedinecne": true},

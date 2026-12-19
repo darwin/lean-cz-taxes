@@ -53,7 +53,8 @@ U pojmenovaných řádků DPH měň jednotlivá pole. Příklad je v [Ateliéru]
   Ponech každému subjektu stálé ID. Ověř, koho se otázka týká, a použij `--subjekt ID` a odpovídající `--ucel`.
   Při `auto` čti účel pro každý subjekt a rok v `kontrola.polozky[].ucel`. Chceš-li ověřit srovnatelnost,
   použij `--strict` s výslovným účelem. Pro [průzkum](references/vypocty.md#propojený-roční-plán)
-  zkontroluj také `skupiny` v `run --pruzkum NÁZEV --json`.
+  zkontroluj také `skupiny` v `run --pruzkum NÁZEV --json`. Při prázdném `nejlepsi` čti `duvod`.
+  Cíl `nejvyssiCistyPrijem` vyžaduje `tokPoOdvodech` i při úspěšné kontrole samotných výplat.
   Rozliš podíl na kapitálu, podíl na zisku a jednotlivé převody. U [fondu a holdingu](../../doc/fond-a-holding.md)
   výslovně uveď nedoložené podmínky. Filtr ID nechrání soukromí ostatních subjektů v HTML, JSON ani snímku.
   DPH ověř přes `./cz-tax dph CESTA.md --subjekt ID`. Zjisti, co je už ve výsledku či v příjmech živnosti.
@@ -78,6 +79,8 @@ U pojmenovaných řádků DPH měň jednotlivá pole. Příklad je v [Ateliéru]
    Do sdíleného souboru patří oprava společného údaje, výjimka patří do odvozené varianty.
    Při porovnání odhadu s pozdějším potvrzením nech odhad v původním plánu a skutečnost zapiš
    do nové varianty se zdrojem. Datum potvrzení doplň, jen když ho znáš.
+   Když pro nový výpočet potřebuješ údaj uvedený zatím jen v próze, ověř, zda jeho doplnění nemění
+   předchozí výsledky. Pro srovnání ho zapiš až do odvozené varianty.
 4. Zvol účel podle otázky. Použij `--ucel dan` pro roční daň po bonusu, `doplatek` pro vypořádání DPFO,
    `dan-celkem` pro daň včetně částek mimo přiznání, `duchodove` nebo `zdravotni` pro konkrétní
    pojistné OSVČ, `odvody` pro součet včetně pojistného nebo `tok` pro čistý tok. Spusť například
@@ -99,7 +102,9 @@ U pojmenovaných řádků DPH měň jednotlivá pole. Příklad je v [Ateliéru]
    Hotové roční scénáře propoj v řadě pomocí `prevezmi "2026/plan.md" variantu "Skutečnost"`.
    Pro uzavřený rok můžeš použít soukromý roční snímek, pokud chce uživatel zachovat tehdejší vstupy.
    Ověř v `roky[].prevzato` vybraný soubor a variantu. Výpočet vždy používá dnešní model a přenosy řady.
-   Skutečné čerpání ztráty je v `roky[].ztraty[].uplatneno`, zadání `uplatnit` může být vyšší.
+   U jednotlivce je skutečné čerpání ztráty v `roky[].ztraty[].uplatneno`, zadání `uplatnit` může být vyšší.
+   U firmy ověř [přenosy podle ID](../../doc/vstup/roky.md#přenosy-podle-id) a `evidenceZtrat.drivejsi`
+   v ročním výsledku firmy. Když roční soubor spoléhá na přenos z předešlého roku, kontroluj celou řadu.
    Po změně scénáře ověř, že se změnilo právě to, co uživatel zamýšlel.
 
 Pokud se výpočet zastaví, zkontroluj `doc/faq.md`.
@@ -135,7 +140,8 @@ Pracovní XML předej příkazu místní cestou. Nevypisuj obsah XML, identifika
   čemu, o kolik a proč se výsledek změnil. Rozlišuj roční povinnost, úhrady, doplatek či přeplatek a tok po odvodech.
   Bez srovnatelných toků nelze z nižších odvodů usuzovat na více zbývajících peněz.
 - Použij částky z výstupu. `null` nebo pomlčka neznamená nulu. U významného rozdílu ukaž konkrétní
-  `radky` a pojmenuj rozhodující vstup. Uvádíš-li právní oporu, ověř ji v `pravidla` dokladu
+  řádek a pojmenuj rozhodující vstup. V dokladu DPFO je `radky` objekt s názvy řádků jako klíči.
+  Uvádíš-li právní oporu, ověř ji v `pravidla` dokladu
   pro příslušné období. Odlišuj předpoklady uživatele, `vyklady` modelu a `korekce` podle formulářů.
 - Upozorni na podstatné chybějící údaje, neověřenou korekci, `odhad` parametrů nebo nepřenesené hodnoty
   z `poznamky`. Ukaž, který soubor jsi změnil a jak výsledek zopakovat. Zbytek soukromých údajů neopisuj.

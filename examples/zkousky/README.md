@@ -6,6 +6,8 @@ dotazy a skutečný [scénář v Markdownu](../../doc/scenare.md), který při z
 
 Stejná zadání jsme po vydání gramatiky a katalogu [zopakovali s dalšími agenty](opakovani/README.md).
 Zde ponecháváme původní záznam z 12. prosince 2026.
+Navazuje [deset příkladů pro rodinu, firmy a DPH](propojene/README.md) se
+[zadáním bez výsledků](propojene/zadani.md).
 
 ## Co vyšlo
 

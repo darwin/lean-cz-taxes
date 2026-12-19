@@ -73,11 +73,19 @@ Pro [propojenou řadu](../scenare.md#propojená-řada-let) použijte `./cz-tax y
 [Přenosy](../../tools/linked_years.py) se týkají sousedních roků. Pokud subjekt v jednom roce chybí,
 návaznost skončí a v `poznamky` najdete upozornění. Při jeho návratu zadejte počáteční stav znovu.
 
+V [plánu firmy Jeřáb](../../examples/zkousky/propojene/19/plan.md) se pro rok 2026 přenese
+`starsiZisk` z roku 2025. Samostatnému vstupu roku 2026 by tato povinná hodnota chyběla.
+Takový plán kontrolujte přes `check` a `years` nad celou řadou. Pro samostatný výpočet použijte
+úplný vstup po přenosech z `roky[].vstup` s `lake exe dpfo propojene SOUBOR.json`.
+Pouhé doplnění staršího zisku do ročního souboru by ještě nezohlednilo dřívější daňovou ztrátu.
+
 - **Osoba** přebírá ztráty, předpokládané zálohy na daň a podklady pro přehledy jako u jednoho
   poplatníka. Měsíc přehledu a lhůta platí pro osobní výpočty daného roku. Skutečné zálohy mají přednost.
 - **Firma nebo český fond** s vlastním výpočtem DPPO může zadat `dppo.stanovenaZtrata`.
   Přenáší se použitelný zůstatek po uplatnění a poslední známá daň pro výpočet záloh.
-  Při změně podmínek uplatnění zadejte vlastní `dppo.ztraty`. Předpis splátky sám úhradu nedokládá.
+  V ročním výsledku ukazuje `firmy.<id>.evidenceZtrat.drivejsi` skutečně čerpanou částku `uplatneno`
+  a zbývající částku `dalsi` za každé původní období. Při změně podmínek uplatnění zadejte vlastní
+  `dppo.ztraty`. Předpis splátky sám úhradu nedokládá.
   Skutečné úhrady patří do `dppo.zalohy` podle [vypořádání DPPO](../dppo.md).
 - **Starší zisk firmy** vychází z `nerozdeleno` po rozhodnutí, **zisk fondu** ze `zbyvaZisk`.
   Nový roční výsledek se automaticky nepřičítá. Ostatní majetek fondu pokračuje po zdrojích

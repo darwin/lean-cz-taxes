@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Regrese skutecne vyzkousenych rozhovoru. Modely agentu v CI nespoustime."""
 
+from contextlib import contextmanager
 import json
 from pathlib import Path
 import shutil
@@ -8,7 +9,7 @@ import subprocess
 import tempfile
 import unittest
 
-from model_cli import ROOT
+from model_cli import ROOT, run_model
 from scenarios import compile_document
 
 CASES = ROOT / "examples/zkousky"
@@ -27,16 +28,28 @@ VISITS = {
 }
 
 
-def query(path, command, *args):
-    proc = subprocess.run([ROOT / "cz-tax", command, path, "--json", *args],
+def query(path, command, *args, error=False):
+    proc = subprocess.run([ROOT / "cz-tax", command, path, *args, "--json"],
                           text=True, encoding="utf-8", capture_output=True, timeout=90)
-    if proc.returncode:
-        raise AssertionError(f"{path}: {proc.stderr}")
-    return json.loads(proc.stdout)
+    if bool(proc.returncode) != error:
+        raise AssertionError(f"{command} {path}: {proc.stderr or proc.stdout[:300]}")
+    return json.loads(proc.stderr if error else proc.stdout)
 
 
 def calculate(path, purpose, command):
     return query(path, command, "--strict", "--ucel", purpose)
+
+
+@contextmanager
+def first_visit(path):
+    original, _ = path.read_text(encoding="utf-8").split("\n<!-- dalsi-navsteva -->\n")
+    with tempfile.TemporaryDirectory() as tmp:
+        first = Path(tmp) / path.name
+        for extra in path.parent.iterdir():
+            if extra != path and extra.suffix in (".md", ".csv"):
+                shutil.copyfile(extra, first.parent / extra.name)
+        first.write_text(original, encoding="utf-8")
+        yield first
 
 
 class VisitTests(unittest.TestCase):
@@ -51,16 +64,9 @@ class VisitTests(unittest.TestCase):
     def two_visits(self, root, name):
         purpose, expected = VISITS[name]
         path = root / name / "plan.md"
-        text = path.read_text(encoding="utf-8")
-        original, _ = text.split("\n<!-- dalsi-navsteva -->\n")
         doc = compile_document(path)
         key = "roky" if doc.series else "varianty"
-        with tempfile.TemporaryDirectory() as tmp:
-            first = Path(tmp) / path.name
-            for extra in path.parent.glob("*.md"):
-                if extra.name != path.name:
-                    shutil.copyfile(extra, first.parent / extra.name)
-            first.write_text(original, encoding="utf-8")
+        with first_visit(path) as first:
             self.assertEqual(compile_document(first).data[key], doc.data[key][:-1])
             initial = calculate(first, purpose, "check")["kontrola"]["polozky"]
         current = calculate(path, purpose, "years" if doc.series else "run")
@@ -98,6 +104,156 @@ class VisitTests(unittest.TestCase):
             for name in VISITS:
                 with self.subTest(root=root.name, case=name):
                     self.two_visits(root, name)
+
+
+class ExtendedVisitTests(unittest.TestCase):
+    root = CASES / "propojene"
+
+    def both(self, number, *args, command="run"):
+        """Zopakuje prvni navstevu i navrat a zkontroluje puvodni cast vysledku."""
+        path = self.root / str(number) / "plan.md"
+        key = "roky" if command == "years" else "varianty"
+        doc = compile_document(path)
+        if not doc.series:
+            self.assertEqual(doc.sections[-1].base, doc.sections[0].name)
+        with first_visit(path) as first:
+            self.assertEqual(compile_document(first).data[key], doc.data[key][:-1])
+            initial = query(first, command, *args)
+        current = query(path, command, *args)
+        self.assertEqual(initial[key], current[key][:-1])
+        return current
+
+    def published(self, number, before, after):
+        # Hodnoty z vypoctu i pripadny neurceny vysledek patri do stejneho radku navodu.
+        def display(value):
+            return "neurčeno" if value is None else f"{value:,}".replace(",", " ")
+
+        lines = (self.root / "README.md").read_text(encoding="utf-8").splitlines()
+        row, = [line for line in lines if line.startswith(f"| [{number} ")]
+        self.assertIn(f"]({number}/plan.md) | {display(before)} | {display(after)} |", row)
+
+    def annual(self, number, purpose, *subjects):
+        args = [arg for who in subjects for arg in ("--subjekt", who)]
+        result = self.both(number, "--strict", "--ucel", purpose, *args)
+        self.published(number, *(p["hodnota"] for p in result["kontrola"]["polozky"] if p["subjekt"] == subjects[0]))
+        return result["varianty"]
+
+    def test_child(self):
+        before, after = self.annual(11, "dan", "rodina")
+        claims = after["udaje"]["rodina"]["deti"]["julie"]["uplatnuje"]
+        self.assertEqual(claims, {"petr": list(range(1, 7)), "lea": list(range(7, 13))})
+        self.assertEqual([v["osoby"]["lea"]["danPoBonusu"] for v in (before, after)], [0, 0])
+        self.assertEqual([v["osoby"]["petr"]["danPoBonusu"] for v in (before, after)], [61956, 69558])
+
+    def test_loans(self):
+        before, after = self.annual(12, "dan", "rodina")
+        for v in before, after:
+            flat = v["hypoteky"]["byt"]
+            self.assertEqual((v["hypoteky"]["dum"]["poLimitu"], flat["poLimitu"], flat["neuplatneno"]),
+                             (210000, 90000, 0))
+        self.assertEqual(before["hypoteky"]["byt"]["podily"], {"ota": 45000, "iva": 45000})
+        self.assertEqual(after["hypoteky"]["byt"]["podily"], {"ota": 90000})
+        self.assertEqual(before["domacnosti"]["rodina"]["danPoBonusu"] - after["domacnosti"]["rodina"]["danPoBonusu"],
+                         5190)
+
+    def test_owner(self):
+        before, after = self.annual(13, "tok", "radek")
+        self.assertEqual([v["osoby"]["radek"]["vyplaty"] for v in (before, after)], [85000, 85000])
+        self.assertEqual([sum(f["ostatnimHrube"] for f in v["firmy"].values()) for v in (before, after)],
+                         [300000, 150000])
+        self.assertEqual(after["firmy"]["papir"]["naklad"] - before["firmy"]["papir"]["naklad"], 48168)
+
+    def test_parent(self):
+        before, after = self.annual(14, "vyplaty", "dana", "koruna", "list")
+        for v in before, after:
+            self.assertEqual(v["skupinaFirem"]["vnitrniHrube"], 360000)
+        self.assertEqual(after["skupinaFirem"]["srazkyZnamychPrijemcu"], 27000)
+        self.assertEqual(after["skupinaFirem"]["vyplacenoCiste"], 153000)
+
+    def test_fund(self):
+        before, after = self.annual(15, "vyplaty", "tomas")
+        self.assertEqual(before["fondy"]["skola"]["zbyvaZisk"], 30000)
+        payment, = after["prevody"]
+        self.assertEqual((payment["zeZisku"], payment["zMajetku"], payment["srazka"]), (90000, 60000, 13500))
+        self.assertEqual(after["fondy"]["skola"]["zustatky"], {"vklad": 120000})
+
+    def test_missing_treaty(self):
+        path = self.root / "16/plan.md"
+        args = ("--subjekt", "vlna", "--ucel", "dppo")
+        result = self.both(16, *args)
+        before, after = result["kontrola"]["polozky"]
+        self.published(16, before["hodnota"], after["hodnota"])
+        self.assertIsNone(before["hodnota"])
+        self.assertFalse(before["srovnatelne"])
+        self.assertEqual([x["chybi"] for x in query(path, "pending")["oddily"]], [[], []])
+        errors = query(path, "check", *args, "--strict", error=True)["chyby"]
+        self.assertIn("zahranici.chybi", [e["id"] for e in errors])
+        valid = query(path, "run", *args, "--strict", "--varianta", after["nazev"])
+        firm = valid["varianty"][0]["firmy"]["vlna"]
+        self.assertEqual((firm["zapocet"], firm["dan"]), (12500, 113350))
+
+    def test_vat_credit_note(self):
+        before, after = self.both(17, command="dph")["varianty"]
+        self.published(17, before["penize"]["inkaso"], after["penize"]["inkaso"])
+        self.assertEqual(before["priznani"][2], after["priznani"][2])
+        self.assertEqual(after["priznani"][2]["vlastniDan"], 4200)
+        self.assertEqual(after["priznani"][4]["nadmernyOdpocet"], 420)
+        note, = after["opravy"]
+        self.assertEqual((note["obdobiOdberatele"]["do"], note["obdobiDodavatele"]["do"], note["celkem"]),
+                         ("2026-04-30", "2026-05-31", -2420))
+        shown = query(self.root / "17/plan.md", "show")["varianty"]
+        self.assertEqual(shown[0]["vstup"]["dph"]["prodeje"], shown[1]["vstup"]["dph"]["prodeje"])
+        self.assertEqual(shown[1]["vstup"]["dph"]["opravy"][0]["zaplaceno"], "2026-05-11")
+
+    def test_employees(self):
+        before, after = self.annual(18, "dppo", "kruh")
+        self.assertEqual(after["firmy"]["kruh"]["naklad"] - before["firmy"]["kruh"]["naklad"], 40140)
+        people = query(self.root / "18/plan.md", "run", "--strict", "--ucel", "tok",
+                       "--subjekt", "karel", "--subjekt", "bara")["varianty"]
+        self.assertEqual([v["osoby"]["karel"]["tokPoOdvodech"] for v in people], [427200, 449220])
+        self.assertEqual([v["osoby"]["bara"]["tokPoOdvodech"] for v in people], [347928, 347928])
+
+    def test_years(self):
+        args = ("--subjekt", "jerab", "--ucel", "dppo", "--strict")
+        rows = self.both(19, *args, command="years")["roky"]
+        firms = [r["vysledek"]["varianty"][0]["firmy"]["jerab"] for r in rows]
+        self.published(19, firms[1]["dan"], firms[2]["dan"])
+        self.assertEqual([f["odecetZtrat"] for f in firms], [0, 65000, 30000])
+        self.assertEqual([f["evidenceZtrat"]["drivejsi"][0]["dalsi"] for f in firms[1:]], [30000, 0])
+        for row in rows[1:]:
+            carry, = [t for t in row["prenosy"] if t["pole"] == "jerab.starsiZisk"]
+            self.assertEqual(carry["stav"], "kPotvrzeni")
+            replay = run_model(row["vstup"], "propojene")
+            self.assertEqual(replay["varianty"][0]["firmy"], row["vysledek"]["varianty"][0]["firmy"])
+        path = self.root / "19/plan.md"
+        incomplete = query(path.with_name("2026.md"), "check", *args, error=True)
+        self.assertTrue(any(e.get("pole", "").endswith("jerab.starsiZisk") for e in incomplete["chyby"]))
+        with first_visit(path) as first:
+            snapshot = first.with_suffix(".json")
+            latest = first.with_name("current.json")
+            query(first.with_name("2025.md"), "snapshot", *args, "--out", snapshot)
+            query(path.with_name("2025.md"), "snapshot", *args, "--out", latest)
+            for comparison in query(snapshot, "compare"), query(snapshot, "compare", latest):
+                self.assertTrue(comparison["shodaVstupu"])
+                self.assertTrue(comparison["shodaVysledku"])
+
+    def test_survey(self):
+        args = ("--subjekt", "simona", "--strict")
+        base = self.both(20, *args, "--ucel", "vyplaty")
+        self.assertIsNone(base["varianty"][0]["osoby"]["simona"]["tokPoOdvodech"])
+        self.assertEqual(base["varianty"][1]["udaje"]["simona"]["zamestnani"], 0)
+        for name, purpose in (("Jen výplaty", "vyplaty"), ("Výplaty obou firem", "tok")):
+            result = query(self.root / "20/plan.md", "run", *args, "--pruzkum", name, "--ucel", purpose)
+            group, = result["skupiny"]
+            self.assertEqual((group["platne"], group["nepripustne"]), (4, 5))
+            self.assertEqual(sorted(r["hodnota"] for r in result["kontrola"]["polozky"]), [0, 25500, 25500, 51000])
+            if purpose == "vyplaty":
+                self.assertEqual(group["nejlepsi"], [])
+                self.assertTrue(group["duvod"])
+            else:
+                self.published(20, base["kontrola"]["polozky"][0]["hodnota"], group["hodnota"])
+                best, = [v for v in result["varianty"] if v["nazev"] in group["nejlepsi"]]
+                self.assertEqual(best["volby"], {"vlna.vyplataZisku": 60000, "nitka.vyplataZisku": 60000})
 
 
 if __name__ == "__main__":

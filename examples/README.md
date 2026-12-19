@@ -55,6 +55,8 @@ Vyberte si [hlavní činnost](sablony/osvc.md), [mzdu a zálohy](sablony/zamestn
 [společníka dvou firem](sablony/spolecnik.md) nebo [dva navazující roky](sablony/roky.md).
 [Deset rozhovorů s agentem](zkousky/README.md) ukazuje, které otázky položit
 při první návštěvě a jak při další návštěvě zachovat původní plán.
+[Dalších deset zadání](zkousky/propojene/zadani.md) si můžete projít bez nápovědy a potom porovnat
+[výsledky pro rodinu, firmy a DPH](zkousky/propojene/README.md).
 
 ## Ověřuji model
 

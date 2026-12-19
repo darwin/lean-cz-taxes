@@ -144,7 +144,7 @@ s pravidly a výklady pomocí dvou společných slovníků v kořeni dokladu.
 | `castky` | Daň po bonusu, daň mimo přiznání, obě pojistná OSVČ, OBZP, pojistné zaměstnance ze mzdy a dohod, součet odvodů a při zadání `tok` i čistý tok |
 | `platby` | Zálohy, měsíční platby a vypořádání podle vyplněných vstupů |
 | `prace` | U měsíčního rozpisu mzdy či dohod obsahuje `vyplaty` po měsících a plátcích, sociální základy a případný přeplatek. Samotné roční `zamestnani` tento objekt nevytvoří. |
-| `radky` | Podrobný výpočet. Seznam názvů řádků vypíše `lake exe dpfo radky`. |
+| `radky` | Objekt s částkami podle názvů řádků. Klíče jako `dilci zaklad § 6` vypíše `lake exe dpfo radky`. |
 | `rozdilProtiZakladu` | U odvozené varianty rozdíl odvodů a čistého toku proti přímému základu |
 | `deklarace` | Jména použitých deklarací. Pod stejným jménem v `pravidla` najdete druh citace, ustanovení, znění, ELI uzlu a doslovný text. |
 | `vyklady` | Stálé identifikátory výkladů. V kořenovém `vyklady` vedou k textu komentáře a jeho umístění v kódu. |
@@ -191,6 +191,11 @@ obě strany téže platby. Každé `osoby.<id>.doklad` odkazuje od nuly do sezna
 Tam najdete roční `vstup` včetně měsíčních vztahů, `castky`, `platby`, `radky` a korekce.
 Opakovaný vstup téže osoby sdílí jeden doklad. `platci` překládá ID zaměstnavatelů na čísla v rozpisu mezd.
 Bez podkladů k roční DPFO je doklad `null`. Evidence dítěte sama nevytváří přiznání.
+
+U [dvou hypoték](../examples/zkousky/propojene/12/plan.md) zůstane ze 170 000 Kč úroků za byt po započtení
+domu v `hypoteky.byt.poLimitu` částka 90 000 Kč. Rozdíl 80 000 Kč přesahuje strop. Pole `podily` rozdělí
+zbývajících 90 000 Kč mezi žadatele. V `neuplatneno` je jen zbytek po tomto dělení na celé koruny,
+v obou variantách tedy nula. Dopad odpočtu na daň každého z manželů ověřte v jeho dokladu.
 
 `mzdoveMesice` rozepíše měsíční náklady firmy a mzdy podle ID. `platby` zahrnují i plánované výplaty,
 v `prevody` najdete jen uskutečněné. `kontrolyDrzby` se vztahují k již vyplaceným podílům.

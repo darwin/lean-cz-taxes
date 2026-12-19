@@ -258,6 +258,10 @@ doplněné údaje i výsledné scénáře. [Opakování po vydání katalogu](..
 má vlastní plány a používá stejné očekávané částky. Příkaz `python3 -BEs tools/test_visits.py` v rámci `just check`
 ověří výpočty bez volání agentů. Při doplnění nové varianty nebo roku musí zůstat původní vstup
 i výsledek shodný. Zvlášť sledujeme původ úroků, účast na pojištění, čerpání ztráty a označení odhadu.
+
+[Dalších deset zadání](../examples/zkousky/propojene/zadani.md) pokrývá rodiny, firmy, fond, zahraniční platbu,
+dobropis nad CSV, řadu let a průzkum. Stejný test porovná [výsledky obou návštěv](../examples/zkousky/propojene/README.md)
+a ověří také odmítnutí neúplných podkladů, přepočet ročního snímku a vliv potvrzené nulové mzdy na pořadí možností.
 Tyto příklady ověřují práci se vstupem. Do počtu vnějších případů je nezahrnujeme.
 
 ## Vnější případy

@@ -359,6 +359,10 @@ varianta "Delší úvazek" z "Kratší úvazek"
    existovat a dostane seznam jedinečných možností. Ve [dvou firmách](../examples/scenare/spolecnik.md)
    je `[60000, [60000, 90000], 90000, 120000]` nabídka čtyř voleb. Vnořená dvojice značí dvě pololetí.
    `subjekt` je ID osoby či domácnosti. `cil` je `"nejnizsiDan"` nebo `"nejvyssiCistyPrijem"`.
+   První cíl porovná `danPoBonusu`, druhý `tokPoOdvodech`. Volba `--ucel` určuje, co kontrolujete.
+   Například s `--ucel vyplaty --strict` mohou být všechny výplaty známé a přesto zůstane
+   `skupiny[].nejlepsi` prázdné kvůli [chybějícímu ročnímu toku](../examples/zkousky/propojene/20/plan.md).
+   V tom případě čtěte `skupiny[].duvod`.
    Volitelné `seskupitPodle` je seznam cest z nabídky. Seskupte například různé roční mzdy, abyste
    porovnávali daň při stejném příjmu. Na jeden průzkum připadá nejvýše 1 024 kombinací.
 
