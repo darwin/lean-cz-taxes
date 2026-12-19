@@ -10,6 +10,7 @@ import epo
 import report
 import review
 import scenario_init
+import scenario_vat
 import scenario_views as views
 import years
 from cli_help import ScenarioParser
@@ -57,6 +58,8 @@ def show(document, computed, as_json, term):
         for section, variant in zip(document.sections, computed["vstup"]["varianty"]):
             groups.append({"nazev": section.name, "vstup": variant,
                            "puvod": positions({"nazev": section.site, **section.sources})})
+            if section.vat_names:
+                groups[-1]["jmenaRadku"] = section.vat_names
         data = dict(computed["vstup"], varianty=groups)
     data["verzeScenare"] = document.version
     data["puvod"] = positions(root)
@@ -68,8 +71,8 @@ def show(document, computed, as_json, term):
     if term:
         return views.show(term, data, groups, document)
 
-    def fields(values, sources):
-        for key, value in leaves(values):
+    def fields(values, sources, names=None):
+        for key, value in leaves(values, names=names):
             origin = sources.get(key)
             suffix = f"  ({views.location(origin)})" if origin else ""
             shown = str(value) if key in ("rok", "odhad.pravidlaRoku") else views.display(value)
@@ -86,7 +89,7 @@ def show(document, computed, as_json, term):
         values = {**section.options.as_object(), **group["vstup"]}
         values.pop("nazev", None)
         if values:
-            lines.extend(fields(values, group["puvod"]))
+            lines.extend(fields(values, group["puvod"], section.vat_names))
         for transfer in group.get("prenosy", []):
             lines.append(f"  ↳ {transfer['pole']} z roku {transfer['puvod']} ({transfer['zdroj']})")
         lines.extend(f"  {note}" for note in group.get("poznamky", []))
@@ -171,19 +174,14 @@ def incomplete_error(control, document, file):
 
 
 def vat_scenarios(data, args):
-    from legal_form import compare, read_business, text
-    if "odhad" in data or "rok" not in data:
-        raise ValueError("DPH vyžaduje vyhlášený rok bez odhadu.")
-    inputs = run_model({"varianty": data["varianty"]}, "rozbal", parse_float=Decimal)
-    result, lines = [], []
-    for item in inputs:
-        name = item.pop("nazev")
-        if not isinstance(item.get("dph"), dict) or set(item["dph"]) & {"rok", "plneni", "doklad"}:
-            raise ValueError(f"{name} vyžaduje evidenci v poli dph bez vlastního roku.")
-        if not args.formy and set(item) != {"dph"}:
-            raise ValueError(f"{name} obsahuje pole mimo dph. Pro porovnání právních forem použijte --formy.")
-        vat = run_model({"rok": data["rok"], **item["dph"]}, "dph", parse_float=Decimal)
-        variant = {"nazev": name, **vat}
+    from legal_form import text
+    calculated = scenario_vat.calculate(data, args.formy)
+    result = calculated["varianty"]
+    if args.json:
+        return money_json({"rok": data["rok"], "varianty": result})
+    lines = []
+    for vat in result:
+        name = vat["nazev"]
         state, cash = vat["konecRoku"], vat["penize"]
         start = state["platceOd"] or "nevzniká"
         lines += [name, f"Obrat {state['obrat']} Kč, plátcovství od {start}",
@@ -197,11 +195,9 @@ def vat_scenarios(data, args):
                     lines.append(f"  ř. {number}  {entry['id']}  {entry['druh']}  "
                                  f"základ {entry['zaklad']} Kč  DPH {entry['dan']} Kč")
         if args.formy:
-            variant["srovnani"] = compare(read_business({"rok": data["rok"], **item}, vat))
-            lines.append(text(variant["srovnani"]))
+            lines.append(text(vat["srovnani"]))
         lines.append("")
-        result.append(variant)
-    return money_json({"rok": data["rok"], "varianty": result}) if args.json else "\n".join(lines).rstrip()
+    return "\n".join(lines).rstrip()
 
 
 def execute(args, document, term, notify):
@@ -220,7 +216,12 @@ def execute(args, document, term, notify):
     try:
         if args.command == "dph":
             return vat_scenarios(data, args)
-        if document.series:
+        if scenario_vat.standalone(data):
+            if args.command not in ("check", "show", "compile"):
+                raise ValueError("Pro výpočet samostatné evidence použijte příkaz dph.")
+            result = scenario_vat.checked(data, args.ucel, document.notes(), document.skipped)
+            control = result["kontrola"]
+        elif document.series:
             result = years.evaluate(years.read_years(data), args.ucel, document, notify)
             control = result["kontrola"]
         else:

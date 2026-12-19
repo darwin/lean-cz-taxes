@@ -24,6 +24,7 @@
 | 0016 | 2026-12-15 | [Oddělené výpočty mezd, daně firmy a DPH](0016-2026-12-15-propojeni-vypoctu.md) |
 | 0017 | 2026-12-15 | [Jedna verze zápisu pro propojené scénáře](0017-2026-12-15-verze-scenaru.md) |
 | 0018 | 2026-12-19 | [Stálá ID subjektů a jeden rozpis plateb](0018-2026-12-19-propojene-scenare.md) |
+| 0019 | 2026-12-19 | [Pojmenované doklady v Markdownu a CSV](0019-2026-12-19-pojmenovane-doklady.md) |
 
 ## Jak vznikla první sada
 

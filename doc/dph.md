@@ -22,6 +22,93 @@ dokončení služby. Jak se liší možnosti po úhradě dodavateli a finanční
 | Zachovám koncovou cenu | 12 100 | 2 100 | 840 | 1 260 | 6 000 |
 | Zachovám cenu bez daně | 14 641 | 2 541 | 840 | 1 701 | 8 100 |
 
+## Pojmenované doklady
+
+V [ručním zápisu](../examples/scenare/dph.md) má prodej jméno `servis` a jeho dvě platby se jmenují
+`zaloha` a `doplatek`. Když se změní den doplatku, v další variantě stačí přepsat jediné pole.
+
+<!-- overit -->
+```dane
+verze 1
+rok 2026
+varianta "Objednávka"
+    dph.rozhodnuti = "2026-05-31"
+    dph.prodeje.servis:
+        druh = "sluzba"
+        datum = "2026-06-10"
+        cena = 12 100 Kč
+        sDani = true
+        sazba = 21 %
+        zarazeni = "Servis počítače"
+        puvod = "Objednávka A"
+        platby.zaloha:
+            datum = "2026-05-20"
+            castka = 2 000 Kč
+            urcite = true
+        platby.doplatek:
+            datum = "2026-06-18"
+            castka = 10 100 Kč
+
+varianta "Pozdější úhrada" z "Objednávka"
+    dph.prodeje.servis.platby.doplatek.datum = "2026-07-01"
+```
+
+- Jméno za `prodeje`, `nakupy` nebo `opravy` určuje `id` dokladu. Uvnitř ho už neopakujte.
+  V jedné evidenci musí být každé ID dokladu jedinečné. Začněte písmenem, používejte písmena
+  bez diakritiky, číslice a podtržítka.
+- U `platby` a `uplatneni` stačí jedinečné jméno v rámci dokladu, u `vyporadani` v rámci evidence.
+  Tato jména slouží jen k odkazům v Markdownu. Pořadí určuje první zápis, nová položka se řadí na konec.
+- Stejně funguje `dph.nakupy.dily.uplatneni.cerven.castka = 840 Kč`. V odvozené variantě
+  `odeber dph.prodeje.servis.platby.doplatek` zruší druhou platbu a ponechá zálohu.
+  [Pravidla odsazení](scenare.md#skupiny-polí) platí i pro skupinu `dph:`.
+- Původní seznamy JSON nadále fungují. Vyměňují se celé. Pokud chcete upravit jednotlivý řádek,
+  pojmenujte řádky už v základní variantě nebo je načtěte z CSV.
+
+## Doklady z CSV
+
+[Scénář s tabulkami](../examples/scenare/dph-csv.md) počítá obě cenové varianty z úvodu.
+V první variantě načte doklady ze čtyř souborů a doplní odvod přímo v Markdownu.
+Druhá mění jen vybraná pole. Žádný příkaz do tabulek nezapisuje.
+
+<!-- overit -->
+```bash
+./cz-tax check examples/scenare/dph-csv.md
+./cz-tax show examples/scenare/dph-csv.md
+./cz-tax dph examples/scenare/dph-csv.md --json
+```
+
+Každý řádek má `id` se stejnými pravidly jako jméno v Markdownu. Platby se přiřadí podle sloupce
+`prodej`, uplatnění odpočtu podle `nakup`. Více plateb za jeden prodej má různé `id` a stejný `prodej`.
+Například v [tabulce plateb](../examples/scenare/dph/platby.csv) je doplatek na třetím řádku.
+
+```csv
+prodej;id;datum;castka;urcite
+servis;zaloha;2026-05-20;2000,00;true
+servis;doplatek;2026-06-18;10100,00;
+```
+
+| Přiřazení uvnitř varianty nebo u plátce | Co obsahuje řádek kromě `id` |
+| --- | --- |
+| [`dph.prodeje = csv "dph/prodeje.csv"`](../examples/scenare/dph/prodeje.csv) | [Prodej](#uskutečnění-a-zálohy) včetně ceny, sazby a původu |
+| [`dph.platby = csv "dph/platby.csv"`](../examples/scenare/dph/platby.csv) | `prodej`, `datum`, `castka`, případně `urcite` a `sazba` |
+| [`dph.nakupy = csv "dph/nakupy.csv"`](../examples/scenare/dph/nakupy.csv) | [Nákup](#odpočty-a-přiznání) s údaji o dokladu a použití |
+| [`dph.uplatneni = csv "dph/uplatneni.csv"`](../examples/scenare/dph/uplatneni.csv) | `nakup`, `obdobi`, `castka`, případně `podano` a `ctvrtletne` |
+| `dph.opravy = csv "dph/opravy.csv"` | [Oprava](#opravy) s odkazem `puvodni` na ID dokladu |
+| `dph.vyporadani = csv "dph/vyporadani.csv"` | `obdobi`, `datum` a právě jedno z polí `odvod`, `vratka` |
+
+První řádek obsahuje názvy polí, pořadí sloupců je volné. Soubor uložte v UTF-8. Oddělovačem může být
+středník nebo čárka. Částka může mít desetinnou čárku i tečku. Při oddělování čárkou vložte částku
+s desetinnou čárkou do dvojitých uvozovek. Pravdivostní hodnoty pište `true` a `false`, sazbu jako `21`
+nebo `21 %`. Prázdná buňka pole vynechá, v potomkovi tak zůstane zděděná hodnota.
+Nulu zapište `0`, neznámou hodnotu `?` a odhad třeba `~1200,50`.
+
+Cesta k souboru `.csv` je místní, relativní vůči Markdownu s příkazem a omezená stejným
+[kořenem jako u `pouzij`](scenare.md#sdílené-podklady-a-odvozené-varianty).
+V `show` dohledáte soubor, řádek a sloupec každé hodnoty. U víceřádkové buňky se uvádí začátek záznamu.
+Výstup `show --json` přidá k pojmenovaným seznamům `jmenaRadku` v pořadí položek ve vstupu.
+V samostatné evidenci je najdete u každé varianty, v propojeném plánu pod názvem varianty vedle `puvod`.
+[Snímek](podklady.md#snímek-výpočtu) uchová otisky tabulek a přeložené hodnoty pro pozdější přepočet.
+
 ## Jeden doklad
 
 Příkaz `dph` rozliší [původní seznam plnění](plany.md#obrat-pro-registraci-k-dph) se stejným textovým
@@ -51,7 +138,7 @@ Výstup uvádí přesný výpočet jako celé číslo nebo zlomek, částky po s
 
 Pro celý výpočet lze zadat seznamy `prodeje`, `nakupy`, `opravy` a `vyporadani`. První tři mají
 společný prostor pro jedinečná textová ID. V Markdownu patří evidence do `dph` pod pojmenovanou
-variantou, rok zůstává v hlavičce. Odvozená varianta nahradí vždy celý změněný seznam.
+variantou, rok zůstává v hlavičce. [Pojmenované doklady](#pojmenované-doklady) lze měnit po polích.
 Volba `--varianta` umožňuje počítat jen jeden případ.
 
 - Dřívější vznik plátcovství doložte dnem `platceOd`. Pro dobrovolnou registraci zadejte místo toho

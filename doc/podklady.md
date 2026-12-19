@@ -161,6 +161,12 @@ jsou ve snímku také podklady ostatních. Příkaz `compare` umí výpočet zop
 [Propojená řada let](scenare.md#propojená-řada-let) má vlastní schéma `cz-tax.snapshot/linked-years/1`.
 Zahrnuje vybraná roční zadání, přenosy i doklady. Při přepočtu nepotřebujete ani vložené snímky.
 
+[Samostatná evidence DPH](dph.md#doklady-z-csv) má schéma `cz-tax.snapshot/vat/1`. Uložte ji příkazem
+`./cz-tax snapshot evidence.md --out evidence.json`. Snímek obsahuje i hodnoty načtené z CSV a otisk
+každé tabulky. Příkaz `./cz-tax compare evidence.json` je přepočítá bez přístupu k původním souborům.
+Snímek zachycuje samotnou evidenci bez doplňujících údajů pro `--formy`. Do řady let lze přes `prevezmi`
+převzít DPH jako součást propojeného plánu.
+
 V `model` najdete revizi Gitu a příznak změn sledovaných zdrojů (bez Gitu `null`), verzi Leanu,
 samostatné otisky SHA-256 sestaveného `dpfo`, zdrojů a manifestu. V `predpisy` jsou otisky přiložených
 souborů JSONL pro znění citovaná v dokladech. Otisk celého snímku pomůže odhalit poškození souboru.

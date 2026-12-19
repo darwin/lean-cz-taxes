@@ -209,6 +209,8 @@ Příkaz `python3 -BEs tools/test_scenarios.py` je součástí `just check`. U v
 a znovu sestaví [očekávanou tabulku](../examples/varianty.txt). U [tří rozhovorů](pribehy.md) ověří
 rozdíly částek, původ údajů i shodu jednotlivých let se samostatným výpočtem po přenosu ztráty.
 Další testy kontrolují například neznámou částku, kolizi polí, cyklus v podkladech a odkaz mimo adresář.
+U DPH se ověřuje shoda [ručního zápisu](../examples/scenare/dph.md) s
+[importem ze čtyř tabulek](../examples/scenare/dph-csv.md), pořadí plateb a původ hodnot po změně varianty.
 U [snímků](podklady.md#snímek-výpočtu) ověřují i přepočet bez původních souborů, rozlišení změny poznámky
 od změny částky a odmítnutí poškozeného souboru.
 

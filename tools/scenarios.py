@@ -6,16 +6,20 @@ from pathlib import Path
 import re
 
 from model_cli import run_model
-from scenario_reader import (ASSIGN, FIELD, KEY, QUOTED, ScenarioError, Source, assigned_value, literal,
+from scenario_reader import (ASSIGN, KEY, QUOTED, REMOVE, ScenarioError, Source, assigned_value, literal,
                              read_files, read_local, reference, statement_error)
+from scenario_vat import CSV, ROW, import_csv, lower_tables, named_path, row_names, standalone
 from years import YEARLY
 
 
-def leaves(value, path=""):
-    """Cesty k hodnotam. Seznam se v modelu vzdy nahradi jako celek."""
+def leaves(value, path="", names=None):
+    """Seznam je jedna hodnota. Pri vypisu pojmenovane evidence vratime puvodni cesty."""
     if isinstance(value, dict) and value:
         for key, child in value.items():
-            yield from leaves(child, f"{path}.{key}" if path else key)
+            yield from leaves(child, f"{path}.{key}" if path else key, names)
+    elif isinstance(value, list) and names and path in names and len(names[path]) == len(value):
+        for name, row in zip(names[path], value):
+            yield from leaves({k: v for k, v in row.items() if k != "id"}, f"{path}.{name}", names)
     else:
         yield path, value
 
@@ -24,15 +28,33 @@ def within(path, parent):
     return path == parent or path.startswith(parent + ".")
 
 
+def ancestors(path):
+    while "." in path:
+        path = path.rpartition(".")[0]
+        yield path
+
+
 @dataclass
 class Fields:
     entries: dict = field(default_factory=dict)
+    branches: dict = field(default_factory=dict)
+    csv_sites: dict = field(default_factory=dict)
+    csv_links: dict = field(default_factory=dict)
 
     def put(self, path, value, site):
-        for other, (_, previous) in self.entries.items():
-            if within(other, path) or within(path, other):
-                raise site.error(f"Kolize s polem {other} z {previous.file}:{previous.line}.", path)
+        # Pri nacitani evidence neprochazime pro kazdou bunku vsechny dosavadni radky.
+        other = self.branches.get(path, path)
+        if other not in self.entries:
+            other = next((p for p in ancestors(path) if p in self.entries), None)
+        if other:
+            previous = self.entries[other][1]
+            raise site.error(f"Kolize s polem {other} z {previous.file}:{previous.line}.", path)
         self.entries[path] = value, site
+        for parent in ancestors(path):
+            self.branches.setdefault(parent, path)
+
+    def copy(self):
+        return Fields(dict(self.entries), dict(self.branches), dict(self.csv_sites), dict(self.csv_links))
 
     def as_object(self):
         result = {}
@@ -50,16 +72,20 @@ class Fields:
     def sources(self, base):
         """Sledujeme jen puvod poli. Rozbalene hodnoty ziskame od skutecneho konzumenta JSON."""
         sites = dict(base)
+        branches = {parent for path in base for parent in ancestors(path)}
         for key, (value, source) in self.entries.items():
             for path, leaf in leaves(value, key):
-                affected = [k for k in sites if within(k, path) or within(path, k)]
-                if leaf == {} and any(k.startswith(path + ".") for k in affected):
+                if leaf == {} and path in branches:
                     continue
-                if leaf is None and not any(within(k, path) for k in affected):
+                if leaf is None and path not in base and path not in branches:
                     raise source.error("Takové pole v základu není, nelze ho odebrat.", path)
-                for k in affected:
-                    del sites[k]
-                if leaf is not None:
+                for parent in ancestors(path):
+                    sites.pop(parent, None)
+                if path in branches:
+                    sites = {k: v for k, v in sites.items() if not within(k, path)}
+                if leaf is None:
+                    sites.pop(path, None)
+                else:
                     sites[path] = source
         return sites
 
@@ -74,6 +100,7 @@ class Section:
     sources: dict = field(default_factory=dict)
     imported: dict = field(default_factory=dict)
     subjects: dict = field(default_factory=dict)
+    vat_names: dict = field(default_factory=dict)
 
 
 @dataclass
@@ -171,6 +198,7 @@ class Document:
     def model_error(self, error):
         """Spoji cestu v chybe rocniho vypoctu s puvodnim prikazem vcetne prevzatych hodnot."""
         message = str(error).removeprefix("chyba: ")
+        message = message.replace(".dph: $.", ".dph.")
         site = self.site
         root = self.options.positions()
         year = re.match(r"rok (\d+): ", message)
@@ -184,7 +212,8 @@ class Document:
             section = None
         if section:
             site = section.site
-            root = {**root, **section.options.positions(), **section.sources, **section.inputs.positions()}
+            root = {**root, **section.options.positions(), **section.inputs.csv_sites, **section.sources,
+                    **section.inputs.positions()}
         if survey and int(survey[1]) < len(self.data.get("pruzkumy", [])):
             plan = self.data["pruzkumy"][int(survey[1])]
             definition = self.surveys[plan["nazev"]]
@@ -195,10 +224,16 @@ class Document:
         match = re.search(r"(?:\$|roky\[\d+\])(?:\.\w+|\[\d+\])+", message)
         path = match[0] if match else None
         if path:
-            key = re.sub(r"^(?:\$\.(?:varianty\[\d+\]\.?)?|roky\[\d+\]\.)", "", path).split("[")[0]
+            key = re.sub(r"^(?:\$\.(?:varianty\[\d+\]\.?)?|roky\[\d+\]\.)", "", path)
             if self.linked:
                 key = key.removeprefix("udaje.").removeprefix("subjekty.")
                 root = {**self.declarations, **root}
+            if section:
+                logical = named_path(key, section.vat_names)
+                if key != logical:
+                    path = path.removesuffix(key) + logical
+                    key = logical
+            key = key.split("[")[0]
             while key:
                 if key in root:
                     site = root[key]
@@ -209,13 +244,12 @@ class Document:
                     break
                 key = key.rpartition(".")[0]
             prefix = year[0] if year else ""
-            message = prefix + message.removeprefix(prefix + path).lstrip(": ")
+            message = prefix + message.removeprefix(prefix + match[0]).lstrip(": ")
         return ScenarioError(site.issue(message, path, "model"))
 
 
 YEAR = re.compile(r"rok\s+([0-9]{4})(?:\s+z\s+([0-9]{4}))?")
 VARIANT = re.compile(rf"varianta\s+({QUOTED})(?:\s+z\s+({QUOTED}))?")
-REMOVE = re.compile(rf"odeber\s+({FIELD})")
 DECLARE = re.compile(rf"(osoba|domacnost|hypoteka|firma|sverenskyFond|zahranicniSubjekt)\s+({KEY})\s+({QUOTED})")
 SURVEY = re.compile(rf"prozkoumej\s+({QUOTED})\s+z\s+({QUOTED})")
 SURVEY_OPTIONS = {"subjekt", "cil", "seskupitPodle"}
@@ -291,6 +325,8 @@ def take_year(section, site, match, root, fingerprints, corrections, version):
         sources = doc.sites(doc.sections[0])
     if data["rok"] != int(section.name):
         raise site.error(f"Soubor {relative} je pro rok {data['rok']}, očekávám rok {section.name}.")
+    if standalone(data):
+        raise site.error("Pro převzetí do řady let vložte evidenci DPH do propojeného plánu.")
     if "?" not in (data.get("korekce"), corrections) and data.get("korekce", "formulare") != corrections:
         raise site.error(f"Soubor {relative} a řada let mají různé nastavení korekcí.")
     if data.get("korekce") == "?":
@@ -298,6 +334,10 @@ def take_year(section, site, match, root, fingerprints, corrections, version):
     if data.get("druh") == "propojeny":
         section.subjects = data["subjekty"]
         variant = variant["udaje"]
+        if not frozen:
+            section.vat_names = doc.sections[0].vat_names
+            section.inputs.csv_sites = doc.sections[0].inputs.csv_sites
+        section.sources.update({key: location for key, location in sources.items() if ROW.match(key)})
     elif "spoluprace" in variant:
         raise site.error("V řadě let lze převzít jen jednu osobu bez spolupráce.")
     for key, value in leaves(variant):
@@ -313,7 +353,7 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
                      imported_from=None, survey=None):
     root = Path(root).resolve() if root else Path(path).resolve().parent
     version, stream = read_files(path, root, fingerprints, imported_from=imported_from)
-    start, header, included = next(stream)
+    start, header, included, _ = next(stream)
     series = header == "roky"
     if series and (names or ready or survey):
         raise start.error("Výběr variant vyžaduje roční scénář. Řada let musí zůstat souvislá.")
@@ -328,7 +368,7 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
     subject = None
     stack = []
     exploring = False
-    for site, line, included in stream:
+    for site, line, included, prefix in stream:
         if line is None:
             if included:
                 stack.append(subject)
@@ -389,7 +429,7 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
                 raise site.error(f"Opakovaný název {name!r}.")
             section = Section(site, name, base or "")
             if not series and not base:
-                section.inputs.entries.update(common.entries)
+                section.inputs = common.copy()
             document.sections.append(section)
             by_name[name] = section
             continue
@@ -409,11 +449,11 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
         if not (remove or assignment):
             raise statement_error(site, line, "Očekávám variantu, rok, pouzij, prevezmi, odeber nebo pole = hodnota.",
                                   ("varianta", "rok", "pouzij", "prevezmi", "odeber"))
-        key = (remove or assignment)[1]
+        key = prefix + (remove or assignment)[1]
         if exploring:
             if remove or included:
                 raise site.error("V průzkumu uveďte přímo seznamy možností a jejich porovnání.")
-            value, site = assigned_value(assignment, site)
+            value, site = assigned_value(assignment, site, key)
             if site.status != "znamy":
                 raise site.error("V průzkumu uveďte konkrétní možnosti.", key)
             if key in SURVEY_OPTIONS:
@@ -446,12 +486,17 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
                 else:
                     raise site.error("Společné údaje patří pod hlavičku subjektu.", key)
 
+        if assignment and (csv := CSV.fullmatch(assignment[2])):
+            if series:
+                raise site.error("CSV s doklady načtěte v ročním scénáři.", key)
+            import_csv(fields, key, site, csv[1], root, fingerprints, document.linked)
+            continue
         if remove:
             if not section or not section.base:
                 raise site.error("odeber lze použít jen ve změnách proti základu.", key)
             value = None
         else:
-            value, site = assigned_value(assignment, site)
+            value, site = assigned_value(assignment, site, key)
         fields.put(key, value, site)
 
     if not document.sections:
@@ -463,7 +508,8 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
                 raise part.site.error("V propojené řadě převezměte pro každý rok variantu se subjekty přes prevezmi.")
         data["druh"] = "propojeny"
     for part in document.sections:
-        inherited = by_name[part.base].sources if part.base else {}
+        base = by_name.get(part.base)
+        inherited = base.sources if base else {}
         if series:
             inherited = {key: site for key, site in inherited.items()
                          if not any(within(key, ".".join(p)) for p in YEARLY)}
@@ -477,7 +523,19 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
             values = part.inputs.as_object()
             data["varianty"].append({"nazev": part.name, **reference,
                                      **({"udaje": values} if document.linked else values)})
-        part.sources = part.inputs.sources(inherited)
+        part.sources = {**part.inputs.sources(inherited), **part.sources}
+        if not series:
+            part.vat_names = row_names(part.sources, base)
+            if base:
+                # I prazdna povinna bunka odkazuje v potomkovi na puvodni radek CSV.
+                for key, site in base.inputs.csv_sites.items():
+                    if not any(path in part.inputs.entries for path in (key, *ancestors(key))):
+                        part.inputs.csv_sites.setdefault(key, site)
+        else:
+            for path in part.vat_names:
+                part.sources.pop(path, None)
+    if not series:
+        lower_tables(document)
     if document.surveys:
         data["pruzkumy"] = [survey_data(s) for s in document.surveys.values()]
     if survey is not None:

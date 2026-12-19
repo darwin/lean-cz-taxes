@@ -28,6 +28,9 @@ a vysvětli dopady migrace. Nepřepisuj číslo kvůli průchodu kontrolou.
 - U [tuzemské DPH](../../doc/dph.md) ověř otazníky příkazem `./cz-tax pending CESTA.md --json`.
   Evidenci zpracuj přímo přes `./cz-tax dph CESTA.md --json`. Pro porovnání OSVČ a s.r.o. přidej
   `--formy`. Rozlišuj přiznanou daň a skutečné platby. Volby `--ucel` a `--strict` patří k DPFO.
+  Pro ruční zápis používej [pojmenované doklady](../../examples/scenare/dph.md) a v odvozené variantě
+  měň jen dotčená pole. Pro [místní CSV](../../doc/dph.md#doklady-z-csv) ověř ID dokladů a vazby plateb
+  a odpočtů. Prázdná buňka pole vynechá. Původ zkontroluj přes `./cz-tax show CESTA.md --json`.
 - U [daně firmy](../../doc/dppo.md) použij `lake exe dpfo dppo CESTA.json` a pro kalendář
   `python3 -B tools/payment_calendar.py CESTA.json --dppo --json`. Pro porovnání mzdy a podílu
   na zisku v jednočlenné s.r.o. slouží [příkaz `sro`](../../doc/plany.md#výplata-ze-sro).

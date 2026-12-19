@@ -615,5 +615,268 @@ varianta "C" z "B"
         self.assertNotEqual(a["puvod"]["odpocty.dary"], c["puvod"]["odpocty.dary"])
 
 
+class EvidenceTests(ScenarioCase):
+    def csv(self, text, name="data.csv"):
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(text.encode("utf-8"))
+        return path
+
+    def test_scoped_groups(self):
+        self.write('verze 1\npodilNaKapitalu = 30 %\npodilNaZisku = 40 %', "podil.md")
+        path = self.write('''rok 2026
+osoba jan "Jan"
+osoba eva "Eva"
+firma atelier "Ateliér"
+    ucast.jan:  # Soucasti podilu
+        pouzij "podil.md"
+    mzda:
+        jan = 60 000 Kč
+        eva = 35 000 Kč
+    vyplataZisku = 0
+
+varianta "A"
+varianta "B" z "A"
+    atelier:
+        mzda:
+            odeber eva
+            jan = [
+                100, 200
+            ]
+        starsiZisk = ~200 Kč zdroj "Plán #2"
+```
+
+```dane
+    atelier.vyplataZisku = 200 Kč''')
+        doc = compile_document(path)
+        a, b = [v["udaje"]["atelier"] for v in doc.data["varianty"]]
+        self.assertEqual(a["ucast"]["jan"], {"podilNaKapitalu": 30, "podilNaZisku": 40})
+        self.assertEqual(a["mzda"], {"jan": 60000, "eva": 35000})
+        self.assertEqual(b["mzda"], {"jan": [100, 200], "eva": None})
+        self.assertEqual(b["vyplataZisku"], 200)
+        self.assertEqual(doc.notes()[1]["atelier.starsiZisk"], {"stav": "odhad", "zdroj": "Plán #2"})
+        self.assertEqual(doc.sections[1].sources["atelier.ucast.jan.podilNaZisku"].file, "podil.md")
+
+    def test_group_errors(self):
+        for body in ("a:", "a:\nb = 1", "a:\n  b:\n  c = 1", "a:\n  b = 1\n   c = 2",
+                     'a:\n  varianta "B"', "a.b = 1\na:\n  b = 2", "a:\n  b = 1\na = 4"):
+            with self.subTest(body=body), self.assertRaises(ScenarioError):
+                compile_document(self.write('rok 2026\nvarianta "A"\n' + body))
+        with self.assertRaises(ScenarioError) as error:
+            compile_document(self.write('rok 2026\nvarianta "A"\nosvc:\n    zivnost = x'))
+        issue, = error.exception.issues
+        self.assertEqual((issue["pole"], issue["sloupec"]), ("osvc.zivnost", 15))
+
+    def test_manual_csv_and_json(self):
+        manual, csv = [EXAMPLES / name for name in ("dph.md", "dph-csv.md")]
+        self.assertEqual(self.cli("dph", manual, "--formy", "--json"), self.cli("dph", csv, "--formy", "--json"))
+        data = json.loads(self.cli("compile", csv))
+        self.assertEqual(data, compile_document(manual).data)
+        a, b = data["varianty"]
+        self.assertEqual(b["zaklad"], a["nazev"])
+        self.assertNotIn("nakupy", b["dph"])
+        for variant, price in [(a, 10100), (b, 12641)]:
+            sale, = variant["dph"]["prodeje"]
+            self.assertEqual(sale["id"], "servis")
+            self.assertEqual(sale["platby"], [{"datum": "2026-05-20", "castka": 2000, "urcite": True},
+                                              {"datum": "2026-06-18", "castka": price}])
+            self.assertNotIn("id", variant["dph"]["vyporadani"][0])
+        base = self.write('rok 2026\nvarianta "A"\ndph = ' + json.dumps(a["dph"]) +
+                          '\nvarianta "B" z "A"\ndph.prodeje = []')
+        expanded = run_model({"varianty": compile_document(base).data["varianty"]}, "rozbal")
+        self.assertEqual(expanded[0]["dph"], a["dph"])
+        self.assertEqual(expanded[1]["dph"]["prodeje"], [])
+        shown = json.loads(self.cli("show", csv, "--json", "--varianta", b["nazev"]))["varianty"][0]
+        self.assertEqual(shown["vstup"]["dph"]["nakupy"], a["dph"]["nakupy"])
+        key = "dph.prodeje.servis.platby.doplatek."
+        self.assertEqual(shown["jmenaRadku"]["dph.prodeje.servis.platby"], ["zaloha", "doplatek"])
+        self.assertEqual(shown["puvod"][key + "castka"]["soubor"], csv.name)
+        self.assertEqual(shown["puvod"][key + "datum"]["soubor"], "dph/platby.csv")
+        self.assertIn(key + "castka", self.cli("show", csv))
+
+    def test_order_changes_and_removals(self):
+        path = self.write('''rok 2026
+varianta "A"
+    dph.prodeje.z.sleva = 0
+    dph.prodeje.a.cena = 3
+    dph.prodeje.z.cena = 1
+    dph.prodeje.z.platby.z.castka = 1
+    dph.prodeje.z.platby.a.castka = 2
+    dph.opravy.z.spravnaSazba = 12 %
+varianta "B" z "A"
+    odeber dph.prodeje.z.sleva
+    dph.prodeje.z.cena = 5
+    dph.prodeje.z.platby.z.castka = 4
+    dph.prodeje.b.cena = 6
+varianta "C" z "B"
+    odeber dph.prodeje.a
+    odeber dph.prodeje.z.platby.z
+    odeber dph.opravy.z
+varianta "D" z "C"
+    odeber dph.prodeje.z.platby''')
+        a, b, c, d = [v["dph"] for v in compile_document(path).data["varianty"]]
+        self.assertEqual(a["opravy"], [{"id": "z", "spravnaSazba": 12}])
+        self.assertEqual([r["id"] for r in b["prodeje"]], ["z", "a", "b"])
+        self.assertEqual(b["prodeje"][0]["platby"], [{"castka": 4}, {"castka": 2}])
+        self.assertEqual(c["opravy"], [])
+        self.assertEqual(c["prodeje"], [{"id": "z", "cena": 5, "platby": [{"castka": 2}]}, {"id": "b", "cena": 6}])
+        self.assertNotIn("platby", d["prodeje"][0])
+
+    def test_cells_selection_and_snapshots(self):
+        main = self.write('''rok 2026
+varianta "Čekám"
+    dph:
+        pouzij "kniha/doklady.md"
+varianta "Odhad" z "Čekám"
+    dph.prodeje.servis.cena = ~100,01 Kč zdroj "Objednávka"''')
+        child = self.write('verze 1\nprodeje = csv "data.csv"', "kniha/doklady.md")
+        csv = self.csv('\ufeffid,druh,datum,cena,sDani,sazba,zarazeni,puvod,vedlejsi,sleva\r\n'
+                       'servis,sluzba,2026-06-10,?,true,21 %,"Díl, ""A""",123,"0,25",\r\n', "kniha/data.csv")
+        a, b = json.loads(self.cli("pending", main, "--json"))["oddily"]
+        issue, = a["chybi"]
+        self.assertEqual((issue["soubor"], issue["radek"], issue["sloupec"]), ("kniha/data.csv", 2, 4))
+        self.assertEqual(issue["pole"], "dph.prodeje.servis.cena")
+        self.assertEqual(b["odhady"][0]["zdroj"], "Objednávka")
+        self.assertIn("kniha/data.csv:2:4", self.cli("dph", main, error=True))
+        self.assertIn("odhad", self.cli("check", main, "--ready"))
+        data = json.loads(self.cli("compile", main, "--ready"), parse_float=Decimal)
+        sale, = data["varianty"][0]["dph"]["prodeje"]
+        self.assertEqual((sale["cena"], sale["vedlejsi"]), (Decimal("100.01"), Decimal("0.25")))
+        self.assertEqual((sale["zarazeni"], sale["puvod"]), ('Díl, "A"', "123"))
+        self.assertNotIn("sleva", sale)
+        saved = self.root / "vysledek.json"
+        self.cli("snapshot", main, "--ready", "--out", saved)
+        result = json.loads(saved.read_text(), parse_float=Decimal)
+        self.assertEqual(result["podklady"]["kniha/data.csv"], hashlib.sha256(csv.read_bytes()).hexdigest())
+        self.assertEqual(result["vstup"], data)
+        self.assertEqual(result["udaje"][0][issue["pole"]]["stav"], "odhad")
+        for path in (main, child, csv):
+            path.unlink()
+        replay = json.loads(self.cli("compare", saved, "--json"))
+        self.assertTrue(replay["shodaVysledku"] and replay["shodaVstupu"])
+        with self.assertRaisesRegex(ScenarioError, "propojeného plánu"):
+            compile_document(self.write('roky\nrok 2026\nprevezmi "vysledek.json" variantu "Odhad"'))
+
+    def test_bad_tables(self):
+        main = self.write('rok 2026\nvarianta "A"\ndph.prodeje = csv "data.csv"')
+        for table, position in [
+            ("", (1, 1)), ("id;cena\n", (1, 1)), ("cena\n10", (1, 1)), ("id;;cena", (1, 2)),
+            ("id;cena;cena", (1, 3)), ("id;castka", (1, 2)), ("id;cena\n;x", (2, 1)),
+            ("id;cena\nbad.id;2", (2, 1)), ("id;cena\nx;", (2, 1)), ("id;cena\nx", (2, 2)),
+            ("id;cena\nx;2;3", (2, 3)), ('id;cena\nx;"12', (2, 1)), ("id;cena\nx;1\nx;2", (3, 1)),
+            ("id;cena\nx;neveřejné", (2, 2)), ("id;sDani\nx;ano", (2, 2)),
+            ('id;puvod;cena\nx;"A\nB";10\ny;C;neveřejné', (4, 3))]:
+            with self.subTest(table=table):
+                self.csv(table)
+                with self.assertRaises(ScenarioError) as error:
+                    compile_document(main)
+                issue, = error.exception.issues
+                self.assertEqual(issue["soubor"], "data.csv")
+                self.assertEqual((issue["radek"], issue["sloupec"]), position)
+                self.assertNotIn("neveřejné", str(error.exception))
+        self.csv("").write_bytes(b"id;cena\nx;\xff")
+        with self.assertRaisesRegex(ScenarioError, "UTF-8"):
+            compile_document(main)
+        self.csv("prodej;id;castka\nchybi;a;1")
+        with self.assertRaisesRegex(ScenarioError, "data.csv:2:1.*chybí doklad"):
+            compile_document(self.write('rok 2026\nvarianta "A"\ndph.platby = csv "data.csv"', "platby.md"))
+        self.csv("id;druh;datum;cena\nservis;sluzba;2026-03-01;")
+        main = self.write('rok 2026\nvarianta "A"\ndph.prodeje = csv "data.csv"\nvarianta "B" z "A"')
+        for variant in ("A", "B"):
+            issue, = json.loads(self.cli("check", main, "--varianta", variant, "--json", error=True))["chyby"]
+            self.assertEqual((issue["soubor"], issue["radek"], issue["sloupec"]), ("data.csv", 2, 4))
+
+    def test_correction_and_transfer(self):
+        baseline = json.loads((ROOT / "examples/dph.json").read_text())
+        self.csv("id;puvodni;duvod;zaklad;datum;vystaveno;usili;zjisteno;doruceno;zaplaceno\n"
+                 "sleva;servis;sleva;1000;2026-04-30;2026-05-01;2026-05-01;2026-04-30;2026-05-04;2026-05-11")
+        self.csv("id,obdobi,datum,odvod,vratka\nunor,2026-02-28,2026-03-25,1260.00,", "prevody.csv")
+        main = self.write('rok 2026\nvarianta "A"\ndph.platceOd = "2026-02-15"\n'
+                          'dph.prodeje = ' + json.dumps(baseline["prodeje"]) +
+                          '\ndph.nakupy = ' + json.dumps(baseline["nakupy"]) +
+                          '\ndph.opravy = csv "data.csv"\ndph.vyporadani = csv "prevody.csv"')
+        data = json.loads(self.cli("compile", main))["varianty"][0]["dph"]
+        self.assertEqual(data["vyporadani"], baseline["vyporadani"])
+        self.assertEqual(data["opravy"][0]["id"], "sleva")
+        self.assertEqual(data["opravy"][0]["puvodni"], "servis")
+
+    def test_compare_vat_rates(self):
+        main = self.write('rok 2026\nvarianta "A"\ndph.platceOd = "2025-01-01"\ndph.prodeje = csv "data.csv"')
+        table = "id;druh;datum;cena;sDani;zarazeni;puvod;sazba\ns;sluzba;2026-03-01;1000;false;Servis;Dílna;"
+        a, b = self.root / "a.json", self.root / "b.json"
+        for rate, path in [("21", a), ("12", b)]:
+            self.csv(table + rate)
+            self.cli("snapshot", main, "--out", path)
+        diff = json.loads(self.cli("compare", a, b, "--json"))
+        row, = diff["vysledky"]
+        self.assertIn({"pole": "prodeje[0].sazba", "pred": 21, "po": 12}, row["radky"])
+        self.assertIn({"pole": "penize.fakturace", "pred": 1210, "po": 1120}, row["castky"])
+        self.assertEqual(diff["podklady"][0]["pole"], "data.csv")
+        self.assertNotIn("-9 Kč", self.cli("compare", a, b))
+
+    def test_collisions_and_paths(self):
+        self.csv("id;cena\nx;10")
+        for code in ('osvc = csv "data.csv"', 'dph.ostatni = csv "data.csv"',
+                     'dph.prodeje = csv "data.csv"\ndph.prodeje.x.cena = 15',
+                     'dph.prodeje = []\ndph.prodeje = csv "data.csv"',
+                     'dph.prodeje.x.id = "y"', 'dph.prodeje.x.id.y = 1', 'dph.nakupy.x = 2',
+                     'dph.prodeje = []\nvarianta "B" z "A"\ndph.prodeje.x.cena = 15',
+                     'dph.prodeje.x.platby = []\nvarianta "B" z "A"\ndph.prodeje.x.platby.a.castka = 1'):
+            with self.subTest(code=code), self.assertRaises(ScenarioError):
+                compile_document(self.write('rok 2026\nvarianta "A"\n' + code))
+        folder = self.root / "rok"
+        folder.mkdir()
+        (folder / "odkaz.csv").symlink_to(self.root / "data.csv")
+        for target in ("soubor.md", "chybi.csv", "https://example.org/data.csv", "odkaz.csv",
+                       str(self.root / "data.csv"), "../data.csv"):
+            path = self.write(f'rok 2026\nvarianta "A"\ndph.prodeje = csv "{target}"', "rok/plan.md")
+            with self.subTest(target=target), self.assertRaises(ScenarioError):
+                compile_document(path)
+        doc = compile_document(path, self.root)
+        self.assertEqual(doc.sections[0].sources["dph.prodeje.x.cena"].file, "data.csv")
+
+    def test_csv_child_order_and_diagnostics(self):
+        self.csv("prodej;id;datum;castka\n"
+                 "a;platba;2026-03-05;500\nz;platba;2026-03-05;500\nz;dalsi;2026-02-31;500")
+        self.csv("id;druh;datum;cena;sDani;sazba;zarazeni;puvod\n"
+                 "z;sluzba;2026-03-01;1000;true;21;Servis;Dílna\n"
+                 "a;sluzba;2026-03-01;500;true;21;Servis;Dílna", "prodeje.csv")
+        ledger = 'dph.platby = csv "data.csv"\ndph.prodeje = csv "prodeje.csv"'
+        for head, prefix in [('varianta "A"\n', ''), ('firma f "Firma"\ndph.zahrnuto = true\n', 'udaje.f.')]:
+            path = self.write("rok 2026\n" + head + ledger + ('\nvarianta "A"' if prefix else ''))
+            first = compile_document(path).data["varianty"][0]
+            sales = (first["udaje"]["f"] if prefix else first)["dph"]["prodeje"]
+            self.assertEqual([sale["id"] for sale in sales], ["z", "a"])
+            issue, = json.loads(self.cli("dph", path, "--json", error=True))["chyby"]
+            self.assertEqual((issue["soubor"], issue["radek"], issue["sloupec"]), ("data.csv", 4, 3))
+            self.assertEqual(issue["pole"], f"$.varianty[0].{prefix}dph.prodeje.z.platby.dalsi.datum")
+
+    def test_linked_sources_in_years(self):
+        path = self.write('''rok 2026
+firma f "Firma"
+    starsiZisk = 0
+    vyplataZisku = 0
+    vysledekPredMzdou = 0
+    dph.zahrnuto = true
+    dph.nakupy = csv "data.csv"
+varianta "A"''')
+        header = "id;datum;zaklad;dan;sazba;ucel\n"
+        row = "nakup;2026-03-05;~500;?;21;plny"
+        csv = self.csv(header + row)
+        series = self.write(f'roky\nrok 2026\nprevezmi "{path.name}" variantu "A"', "roky.md")
+        year, = json.loads(self.cli("pending", series, "--json"))["oddily"]
+        self.assertEqual(year["chybi"][0]["pole"], "f.dph.nakupy.nakup.dan")
+        self.assertEqual(year["odhady"][0]["soubor"], csv.name)
+        self.assertIn("data.csv:2:4", self.cli("years", series, error=True))
+        self.csv(header + row.replace("?", "105"))
+        self.assertIn("f.dph.nakupy.nakup.zaklad", self.cli("show", path))
+        snapshot = self.root / "firma.json"
+        self.cli("snapshot", path, "--out", snapshot)
+        csv.unlink()
+        self.assertTrue(json.loads(self.cli("compare", snapshot, "--json"))["shodaVysledku"])
+        annual = self.write('roky\nrok 2026\nprevezmi "firma.json" variantu "A"')
+        self.assertEqual(next(compile_document(annual).pending())["odhady"][0]["pole"], "f.dph.nakupy.nakup.zaklad")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -139,7 +139,7 @@ def with_warnings(text, review):
     lines = list(warnings(review))
     if not lines:
         return text
-    label = PURPOSES[review["ucel"]][1]
+    label = "evidence DPH" if review["ucel"] == "dph" else PURPOSES[review["ucel"]][1]
     limited = not review["srovnatelne"] or review.get("vynechane")
     title = f"Omezené srovnání ({label})" if limited else "Předpoklady výpočtu"
     return "\n".join([title, *("- " + line for line in lines), "", text])

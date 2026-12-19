@@ -40,7 +40,8 @@ def choice(value):
 def origins(result, row):
     base = result.get("zakladPruzkumu", row)
     positions = result["puvod"].get(base["nazev"], {})
-    for path, value in leaves(row["udaje"]):
+    names = result.get("jmenaRadku", {}).get(base["nazev"])
+    for path, value in leaves(row["udaje"], names=names):
         source = positions.get(path)
         if path in row.get("volby", {}):
             source = result.get("puvodVoleb", {}).get(path)

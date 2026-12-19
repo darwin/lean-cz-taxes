@@ -369,12 +369,12 @@ def execute(args, document, notify):
     if document.series:
         import linked_years
         return linked_years.execute(args, document, notify)
-    if args.command == "dph":
-        return vat_command(document.data, args)
     if args.command == "years":
         raise document.site.error("Pro roční plán použijte run.")
     notify("Počítám propojené subjekty")
     try:
+        if args.command == "dph":
+            return vat_command(document.data, args)
         result = calculate(document.data, args.ucel, args.subjekt, args.strict, document.notes(), document.skipped,
                            detailed=args.command == "report" or (args.command == "run" and args.json))
     except review.Incomplete:
@@ -385,6 +385,8 @@ def execute(args, document, notify):
         return money_json(document.data)
     result["verzeScenare"] = document.version
     result["puvod"] = {s.name: {k: v.position() for k, v in document.sites(s).items()} for s in document.sections}
+    if args.command in ("show", "report") and any(s.vat_names for s in document.sections):
+        result["jmenaRadku"] = {s.name: s.vat_names for s in document.sections if s.vat_names}
     if result["pruzkum"]:
         survey = document.surveys[result["pruzkum"]]
         result["puvodVoleb"] = {k: v.position() for k, v in survey.inputs.positions().items()}

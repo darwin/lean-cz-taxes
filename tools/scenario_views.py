@@ -118,9 +118,9 @@ def show(term, data, groups, document):
               "platbyDane": "Platby daně", "osobni": "Osobní údaje", "tok": "Peněžní tok",
               "pausalniRezim": "Paušální režim", "odhad": "Parametry roku"}
 
-    def fields(values, sources):
+    def fields(values, sources, names=None):
         topics = {}
-        for key, value in leaves(values):
+        for key, value in leaves(values, names=names):
             topic = key.partition(".")[0] if "." in key else "Základní údaje"
             topics.setdefault(topic, []).append((key, value, sources.get(key)))
         for topic, entries in topics.items():
@@ -144,7 +144,7 @@ def show(term, data, groups, document):
             blocks.append(term.line(years.reference_label(section.imported), "dim"))
         values = {**section.options.as_object(), **group["vstup"]}
         values.pop("nazev", None)
-        blocks.extend(fields(values, group["puvod"]))
+        blocks.extend(fields(values, group["puvod"], section.vat_names))
         for transfer in group.get("prenosy", []):
             blocks.append(term.pair(transfer["pole"], f"z roku {transfer['puvod']} · {transfer['zdroj']}", "dim"))
         blocks.extend(term.line(note, "warn") for note in group.get("poznamky", []))

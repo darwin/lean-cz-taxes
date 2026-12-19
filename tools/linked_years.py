@@ -275,6 +275,8 @@ def execute(args, document, notify):
             trial = outcome["varianty"][0]
             trial["odvozeno"] = linked.derived_sources(trial)
             outcome["puvod"] = {trial["nazev"]: {k: v.position() for k, v in document.sites(section).items()}}
+            if section.vat_names:
+                outcome["jmenaRadku"] = {trial["nazev"]: section.vat_names}
         if not args.json:
             lines.append(text(dict(outcome, oddeleno={}), args.command, getattr(args, "detail", False)))
             for t in record["prenosy"]:

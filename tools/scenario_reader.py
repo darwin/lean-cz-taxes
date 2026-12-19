@@ -78,6 +78,8 @@ QUOTED = r'"(?:[^"\\]|\\.)*"'
 KEY = r"[A-Za-z][A-Za-z0-9_]*"
 FIELD = rf"{KEY}(?:\.{KEY})*"
 ASSIGN = re.compile(rf"({FIELD})\s*=\s*(.*)", re.S)
+GROUP = re.compile(rf"({FIELD}):")
+REMOVE = re.compile(rf"odeber\s+({FIELD})")
 AMOUNT = re.compile(r"((?:[0-9]{1,3}(?:[ \u00a0\u202f][0-9]{3})+|[0-9]+)(?:[.,][0-9]+)?)(?:\s+Kč)?")
 FENCE = re.compile(r" {0,3}(`{3,}|~{3,})(.*)")
 
@@ -138,6 +140,30 @@ def statements(body):
         raise start.error("Neukončený seznam nebo objekt v bloku dane.")
 
 
+def grouped(body):
+    """Odsazeni ma vyznam jen pod hlavickou skupiny v tomtez bloku dane."""
+    stack = []
+    for site, line in statements(body):
+        while stack and site.column <= stack[-1][0].column:
+            header, prefix, indent = stack.pop()
+            if indent is None:
+                raise header.error("Pod skupinu odsaďte alespoň jedno pole.", prefix[:-1])
+        prefix = ""
+        if stack:
+            header, prefix, indent = stack[-1]
+            if indent is None:
+                stack[-1] = header, prefix, site.column
+            elif site.column != indent:
+                raise site.error(f"Pole stejné skupiny zarovnejte na sloupec {indent}.", prefix[:-1])
+        group = GROUP.fullmatch(line)
+        if group:
+            stack.append((site, prefix + group[1] + ".", None))
+        else:
+            yield site, line, prefix
+    if stack and stack[-1][2] is None:
+        raise stack[-1][0].error("Pod skupinu odsaďte alespoň jedno pole.", stack[-1][1][:-1])
+
+
 def unique_object(items):
     result = {}
     for key, value in items:
@@ -187,9 +213,9 @@ def literal(token, site, field=None):
     return value
 
 
-def assigned_value(match, site):
+def assigned_value(match, site, key):
     """Udaje za hodnotou patri k mistu zapisu. Do vstupu modelu jde jen hodnota."""
-    key, token = match.groups()
+    token = match[2]
     confirmed = re.search(r"\s+potvrzeno\s+([0-9-]+)$", token)
     if confirmed:
         token = token[:confirmed.start()]
@@ -213,7 +239,7 @@ def assigned_value(match, site):
         return "?", site
     value = token[1:].lstrip() if status == "odhad" else token
     percent = re.fullmatch(r"([0-9]+)\s*%", value)
-    if percent and key.split(".")[-1] in ("podilNaZisku", "podilNaKapitalu", "sazbaSmlouvy"):
+    if percent and key.split(".")[-1] in ("podilNaZisku", "podilNaKapitalu", "sazbaSmlouvy", "sazba", "spravnaSazba"):
         return int(percent[1]), site
     at = replace(site, column=site.column + match.start(2) + len(token) - len(value))
     return literal(value, at, key), site
@@ -227,7 +253,7 @@ def reference(root, site, target, command):
         child = ((root / site.file).parent / target).resolve()
     except (OSError, RuntimeError):
         raise site.error("Cestu k podkladu nelze rozbalit.") from None
-    suffixes = (".md", ".json") if command == "prevezmi" else (".md",)
+    suffixes = {"prevezmi": (".md", ".json"), "csv": (".csv",), "pouzij": (".md",)}[command]
     if not child.is_relative_to(root) or child.suffix.lower() not in suffixes:
         raise site.error(f"Podklad musí být soubor {' nebo '.join(suffixes)} uvnitř kořene scénářů.")
     return child
@@ -256,12 +282,14 @@ VERSION = re.compile(r"verze\s+([1-9][0-9]*)")
 
 def versioned_commands(text, name, expected, requested):
     """Verze patri jednomu souboru. Overime ji pred rozbalenim prvniho pouzij."""
-    commands = (item for _, body in blocks(text, name) for item in statements(body))
+    commands = (item for _, body in blocks(text, name) for item in grouped(body))
     first = next(commands, None)
     if first is None:
         raise Source(name).error("Bloky dane neobsahují žádné zadání.")
-    site, line = first
+    site, line, prefix = first
     header = VERSION.fullmatch(line)
+    if header and prefix:
+        raise site.error("Verze patří na začátek souboru před všechny skupiny.")
     if header:
         number = header[1]
     else:
@@ -294,7 +322,7 @@ def read_files(entry, root=None, fingerprints=None, *, imported_from=None):
     if not path.is_relative_to(root):
         raise Source(path.name).error("Vstup je mimo zvolený kořen scénářů.")
 
-    def visit(path, stack, requested, expected):
+    def visit(path, stack, requested, expected, scope=""):
         name = path.relative_to(root).as_posix()
         if path in stack:
             chain = " → ".join(p.relative_to(root).as_posix() for p in (*stack, path))
@@ -306,22 +334,25 @@ def read_files(entry, root=None, fingerprints=None, *, imported_from=None):
         except UnicodeError:
             raise requested.error(f"Nelze přečíst {name} jako UTF-8.") from None
         version, commands = versioned_commands(text, name, expected, requested)
-        return version, expand((*stack, path), commands, version)
+        return version, expand((*stack, path), commands, version, scope)
 
-    def expand(stack, commands, version):
-        for site, line in commands:
+    def expand(stack, commands, version, scope):
+        for site, line, local in commands:
+            prefix = scope + local
             if re.match(r"verze\b", line):
                 raise site.error("Verze smí být uvedena jen jednou jako první příkaz souboru.")
             include = re.fullmatch(rf"pouzij\s+({QUOTED})", line)
             if not include:
-                yield site, line, len(stack) > 1
+                if prefix and not (ASSIGN.fullmatch(line) or REMOVE.fullmatch(line)):
+                    raise site.error("Do skupiny patří pole, podskupina, pouzij nebo odeber.", prefix[:-1])
+                yield site, line, len(stack) > 1, prefix
                 continue
             child = reference(root, site, literal(include[1], site), "pouzij")
-            _, nested = visit(child, stack, site, version)
+            _, nested = visit(child, stack, site, version, prefix)
             # Hranice volani udrzuji rozsah hlavicek i pri opakovanem vlozeni tehoz souboru.
-            yield site, None, True
+            yield site, None, True, ""
             yield from nested
-            yield site, None, False
+            yield site, None, False, ""
 
     version, requested = imported_from or (None, Source(path.name))
     return visit(path, (), requested, version)

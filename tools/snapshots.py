@@ -9,6 +9,7 @@ from model_cli import DPFO, ROOT, build_receipt, money_json, run_model, with_quo
 from private_files import write_private
 from progress import silent, track
 import review
+import scenario_vat
 from scenario_reader import finite_number, unique_object
 from scenarios import compile_document
 import years
@@ -16,6 +17,7 @@ import years
 SCHEMA = "cz-tax.snapshot/1"
 LINKED_SCHEMA = "cz-tax.snapshot/linked/1"
 LINKED_YEARS_SCHEMA = "cz-tax.snapshot/linked-years/1"
+VAT_SCHEMA = "cz-tax.snapshot/vat/1"
 
 
 def canonical(value):
@@ -132,7 +134,10 @@ def create(data, files, purpose="auto", strict=False, notes=None, notify=silent,
     else:
         if subjects or purpose in review.LINKED_PURPOSES:
             raise ValueError("Tento výběr vyžaduje propojený plán.")
-        result = calculate(data, purpose, strict, notes, notify)
+        if scenario_vat.standalone(data):
+            result = scenario_vat.checked(data, purpose, notes)
+        else:
+            result = calculate(data, purpose, strict, notes, notify)
     notify("Ověřuji otisky")
     sources = {q["zneni"] for doc in documents(result)
                for quotes in doc["pravidla"].values() for q in quotes}
@@ -147,6 +152,8 @@ def create(data, files, purpose="auto", strict=False, notes=None, notify=silent,
                "otiskVstupu": digest(data), "predpisy": laws, "vysledek": result}
     if linked:
         payload.update(schema=LINKED_YEARS_SCHEMA if "roky" in data else LINKED_SCHEMA, subjekty=list(subjects))
+    elif result.get("druh") == "dph":
+        payload["schema"] = VAT_SCHEMA
     if notes and any(notes):
         payload["udaje"] = notes
     return dict(payload, otisk=digest(payload))
@@ -162,7 +169,7 @@ def load(path):
 
 def load_bytes(raw):
     data = parse(raw)
-    if not isinstance(data, dict) or data.get("schema") not in (SCHEMA, LINKED_SCHEMA, LINKED_YEARS_SCHEMA):
+    if not isinstance(data, dict) or data.get("schema") not in (SCHEMA, LINKED_SCHEMA, LINKED_YEARS_SCHEMA, VAT_SCHEMA):
         raise ValueError("Nepodporovaný formát snímku.")
     checksum = data.pop("otisk", None)
     if checksum != digest(data) or digest(data.get("vstup")) != data.get("otiskVstupu"):
@@ -198,13 +205,30 @@ def fields(obj, prefix=""):
 
 
 def documents(result):
+    if result.get("druh") == "dph":
+        return []
     if result.get("druh") == "propojeneRoky":
         return [r["vysledek"] for r in result["roky"]]
     return [result] if result.get("druh") == "propojeny" else result["doklady"]
 
 
+def vat_rows(ledger, prefix=""):
+    """Rozdil v Kc uvadime jen u castky. V podrobnostech dokladu jsou i sazby, data a priznaky."""
+    amounts, details = {}, {}
+    totals = {"vystup", "odpocet", "vlastniDan", "nadmernyOdpocet", "predOpravouChyb",
+              "zmenaDodatecnym", "odvedeno", "vraceno"}
+    for path, value in fields(ledger):
+        monetary = (path.startswith("penize.") or path in ("registrace.obrat", "konecRoku.obrat")
+                    or (path.startswith("priznani[") and path.partition(".")[2] in totals))
+        target = amounts if monetary else details
+        target[prefix + path] = value
+    return {"castky": amounts, "radky": details}
+
+
 def rows(result):
     indexed = {}
+    if result.get("druh") == "dph":
+        return {(result["rok"], row["nazev"]): vat_rows(row) for row in result["varianty"]}
     if result.get("druh") == "propojeneRoky":
         for doc in documents(result):
             indexed.update(rows(doc))
@@ -377,7 +401,12 @@ def explanation(diff):
 
 
 def execute_snapshot(args, data, files, document, term, notify):
-    result = create(data, files, args.ucel, args.strict, document.notes() if document else None, notify, args.subjekt)
+    try:
+        result = create(data, files, args.ucel, args.strict, document.notes() if document else None, notify, args.subjekt)
+    except ValueError as error:
+        if document and str(error).removeprefix("chyba: ").startswith("$.varianty["):
+            raise document.model_error(error) from None
+        raise
     if args.out is None:
         return money_json(result)
     notify("Ukládám snímek")

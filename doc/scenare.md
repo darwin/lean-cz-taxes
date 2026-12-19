@@ -86,7 +86,7 @@ Verzi zjistíte také u rozpracovaného scénáře nebo evidence DPH.
 ./cz-tax pending examples/denik/vyhled.md --json
 ```
 
-Ve výstupu najdete `verzeScenare`. Stejné pole vracejí `check --json` a `show --json` u DPFO.
+Ve výstupu najdete `verzeScenare`. Stejné pole vracejí `check --json` a `show --json`.
 Příkaz `compile` dál předává modelu samotná daňová data. `rok` vybírá zdaňovací období.
 Verzi programu zjistíte přes `./cz-tax --version`. [Snímek](podklady.md#snímek-výpočtu)
 uchovává výsledek a má vlastní schéma JSON.
@@ -101,7 +101,7 @@ Pouhá změna čísla v hlavičce může změnit význam údajů. Automatický p
 - Dokument je v UTF-8. Označte blok kódu třemi zpětnými apostrofy a slovem `dane`.
   Přípustné jsou také vlnovky. Blok uzavřete na samostatném řádku stejnou značkou.
   Překladač čte bloky shora dolů. Nový blok pokračuje v poslední variantě nebo roce.
-  Nadpisy v próze ani odsazení příkazů uvnitř bloku nemění výpočet. Za `#` mimo řetězec je komentář.
+  Odsazení má význam jen uvnitř [skupin polí](#skupiny-polí). Za `#` mimo řetězec je komentář.
 - Jednu variantu otevírá `varianta "Název"`. Název musí být v dokumentu jedinečný.
   Rok je povinný i u jediného výpočtu. U DPFO lze za `rok 2026` před první variantou uvést
   `korekce = "zadne"` pro čistý výpočet. Výchozí režim je `"formulare"`.
@@ -117,6 +117,42 @@ Pouhá změna čísla v hlavičce může změnit význam údajů. Automatický p
   Vynechané pole se řídí výchozím chováním modelu. Pouhé vynechání často k vyvolání chyby nestačí.
 - V jednom zadání se nesmí totéž pole objevit dvakrát ani současně s celým nadřazeným objektem.
   Překladač vypíše obě místa. Nevyhodnocuje výrazy, proměnné prostředí ani příkazy shellu.
+
+### Skupiny polí
+
+Společnou část cesty můžete napsat jednou a zakončit ji dvojtečkou. Například pod hlavičkou firmy
+v [propojeném plánu](#propojený-plán) lze společně zapsat Janův podíl a mzdy dvou lidí.
+
+<!-- overit -->
+```dane
+verze 1
+rok 2026
+osoba jan "Jan"
+    prohlaseniU = "atelier"
+osoba eva "Eva"
+    prohlaseniU = "atelier"
+firma atelier "Ateliér"
+    ucast.jan:
+        podilNaKapitalu = 30 %
+        podilNaZisku = 40 %
+    mzda:
+        jan = 60 000 Kč
+        eva = 35 000 Kč
+    starsiZisk = 0 Kč
+    vyplataZisku = 0 Kč
+    vysledekPredMzdou = 2 000 000 Kč
+
+varianta "Základ"
+```
+
+První skupina znamená `ucast.jan.podilNaKapitalu = 30 %` a `ucast.jan.podilNaZisku = 40 %`.
+Tečky a skupiny můžete libovolně kombinovat. V jedné úrovni zarovnejte pole pod sebe. Každá skupina
+potřebuje alespoň jeden odsazený příkaz. Ukončí ji návrat na úroveň hlavičky nebo konec bloku `dane`.
+Prázdné řádky a komentáře ji neukončí. Hlavičky subjektů, variant a roků mají dosavadní rozsah.
+
+Uvnitř skupiny lze použít i `odeber` a `pouzij`. Vložená pole dostanou stejnou předponu.
+U [evidence DPH](dph.md#pojmenované-doklady) tak lze zapsat doklad i jednotlivé platby
+nebo převzít údaje z [místních souborů CSV](dph.md#doklady-z-csv).
 
 ## Odhady a chybějící údaje
 
@@ -184,7 +220,7 @@ v ní a v jejích potomcích. Rozporná zadání se neřeší pořadím souborů
 odvozenou variantou. Při opravě společného souboru se změna projeví ve všech dokumentech, které ho používají.
 Podklad platný jen pro jeden rok proto pojmenujte podle roku nebo ho uložte do příslušného adresáře.
 
-Cesta je relativní vůči dokumentu, který ji uvádí. Všechny podklady musí být místní soubory `.md`
+Cesta je relativní vůči dokumentu, který ji uvádí. Příkaz `pouzij` přijímá místní soubory `.md`
 uvnitř adresáře hlavního dokumentu nebo výslovně zvoleného kořene. Kontrola zahrnuje i symbolické odkazy.
 Cyklus nebo víc než 32 úrovní vyvolá chybu. Pro sdílení mezi ročními složkami použijte
 `pouzij "../spolecne/rodina.md"` a například následující příkaz.
@@ -193,8 +229,10 @@ Cyklus nebo víc než 32 úrovní vyvolá chybu. Pro sdílení mezi ročními sl
 ./cz-tax show ~/moje-dane/2026/varianty.md --root ~/moje-dane
 ```
 
-**Odvozená varianta** smí odkázat na dřívější variantu v témže dokumentu. Do JSON přechází pouze změny
-a jméno rodiče v poli `zaklad`. Vnořené objekty se doplní, seznam se vymění celý. Příkaz `odeber pojistne`
+**Odvozená varianta** smí odkázat na dřívější variantu v témže dokumentu. Do JSON přecházejí změny
+a jméno rodiče v poli `zaklad`. Vnořené objekty se doplní, seznam JSON se vymění celý.
+U pojmenovaných dokladů DPH můžete změnit jediné pole. Do JSON se pak přeloží celý dotčený seznam.
+Příkaz `odeber pojistne`
 odstraní zděděný objekt a `odeber odpocty.dary` jen jedno pole. Překladač odmítne odstranění neexistujícího
 pole. [Pravidla sloučení](vstup.md#varianta-ze-základu) i výpočet rozdílů obstarává Lean.
 `show` ukáže původ převzaté hodnoty, `diff` porovná každou změnu s jejím přímým základem.
@@ -395,8 +433,8 @@ pokud zadáte `--json` nebo přesměrujete vstup či výstup. Agent může použ
 | `init --sablona osvc --rok 2026 --json` | Náhled v poli `markdown` bez zápisu na disk. |
 | `init --sablona osvc --rok 2026 --out CESTA.md --json` | Potvrzení `ok`, `sablona`, `rok` a `soubor`. Cestu můžete zadat i bez `--out`. |
 
-Pro roční DPFO a řadu let použijte následující příkazy. U [evidence DPH](#další-výpočty)
-lze stejně vyhledat chybějící údaje pomocí `pending`, samotnou evidenci ověří a spočítá `dph`.
+Pro roční DPFO a řadu let použijte následující příkazy. U [samostatné evidence DPH](#další-výpočty)
+fungují také `pending`, `check`, `compile` a `show`. Výsledek vypíše `dph`.
 
 | Příkaz nad dokumentem | Výstup |
 | --- | --- |
@@ -421,7 +459,8 @@ Nepodporovaná nebo nesouhlasící verze má druh `verze`, chybný zápis hlavi�
 
 S výjimkou `report` podporují příkazy nad dokumentem `--json`. V tomto režimu má chyba scénáře pole `chyby`
 se záznamy `druh`, `soubor`, `radek`, `sloupec`, `zprava` a podle dostupnosti `pole`.
-U seznamů a objektů odkazuje původ na začátek přiřazení.
+U seznamů a objektů zadaných přímo v JSON odkazuje původ na začátek přiřazení.
+U pojmenovaných dokladů odkazuje na jednotlivá pole, v CSV na řádek a pořadí sloupce od jedničky.
 `show` zachycuje zadaná a převzatá pole před výpočtem, interní výchozí hodnoty modelu nemají zdrojový řádek.
 
 Příkazy pracují i mimo adresář projektu, když uvedete cestu k `cz-tax`. Překlad a výpočet používají
@@ -481,7 +520,8 @@ Platí [omezení jednotlivých nástrojů](nastroje.md). Například odhad param
 a `years`, zpráva s hranicemi ho nepodporuje. Příkazy `sro` a [`dppo`](dppo.md) používají vlastní JSON.
 
 Pro [tuzemskou DPH](dph.md) zadejte rok ve společné hlavičce a do každé varianty vložte
-evidenci v jediném poli `dph` bez dalšího roku. Použijte přímo `./cz-tax dph`. Výběr pomocí
+evidenci v poli `dph` bez dalšího roku. Zkuste [ruční zápis](../examples/scenare/dph.md)
+nebo [stejnou službu z CSV](../examples/scenare/dph-csv.md). Použijte přímo `./cz-tax dph`. Výběr pomocí
 `--varianta` nebo `--ready` funguje stejně jako u DPFO. Příkaz nepřijímá `--ucel` ani `--strict`.
 S volbou `--formy` můžete doplnit [údaje pro srovnání OSVČ a s.r.o.](plany.md#osvč-nebo-sro).
 Příjmy a výdaje se pak odvodí z dokladů.
