@@ -69,7 +69,8 @@ Při použití `--json` čtěte pole `chyby` na standardním chybovém výstupu.
 | Neznámý základ nebo opakovaný název | Rodiče zapište před potomka. Zkontrolujte přesný název včetně velikosti písmen. |
 | Pole nelze odebrat | `odeber` vyžaduje skutečně zadané nebo zděděné pole. Výchozí hodnotu modelu v podkladu nenajdete. |
 | Cyklus v podkladech | Sledujte řetěz `pouzij` a odstraňte zpětný odkaz. Společná pole přesuňte do samostatného souboru. |
-| Podklad je mimo kořen | Použijte relativní cestu k souboru `.md`. Pro sousední složky nastavte `--root` na jejich společný adresář. Kontroluje se i cíl symbolického odkazu. |
+| Podklad je mimo kořen | Použijte relativní cestu. Pro `pouzij` je přípona `.md`, pro `prevezmi` také `.json` se snímkem, pro import dokladů `.csv`. Pro sousední složky nastavte `--root` na jejich společný adresář. Kontroluje se i cíl symbolického odkazu. |
+| Chybí pole nebo nesedí typ | Příkaz `./cz-tax katalog firma mzda.jan --json` ukáže [možné zápisy](gramatika/v1.md) mzdy u firmy. Vynechte ID firmy, ID příjemce ponechte. |
 | Výsledek se překvapivě změnil i jinde | Příkaz `show` dohledá společný zdroj. `diff` srovnává s přímým rodičem. Seznam se při změně nahrazuje celý. |
 | Chybí měsíční rozpis v řadě let | Přečtěte `poznamky` a ověřte podklady k přehledům včetně `mesicPrehledu`. Roční částka může být známá i bez rozpisu. |
 

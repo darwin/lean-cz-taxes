@@ -47,7 +47,11 @@ rok, nastavení korekcí a původ v `show`. Pro přesun příjmů mezi roky pou�
 V [Markdownu se subjekty](../../../doc/scenare.md#propojený-plán) se při výpočtu zachovají všechny vazby.
 Příkaz `./cz-tax diff examples/scenare/dite.md --subjekt rodina --ucel dan --strict` posoudí součet daní.
 Pro [výplaty](../../../doc/fond-a-holding.md) použij `--ucel vyplaty`, pro daň jedné firmy `--ucel dppo`.
-Při průzkumu čti i nepřípustné volby, shodná minima a chybějící údaje v `skupiny`.
+Pro výsledek po dani použij `--ucel vysledek`. U průzkumu vybírá žebříček dvojice `subjekt` a `cil`
+z dokumentu. `--subjekt` a `--ucel` mění rozsah kontroly. Spusť například
+`./cz-tax run examples/scenare/uroky.md --pruzkum "Rozdělení v rodině" --json`.
+V `skupiny` čti `platne`, `nepripustne` a všechny shody v `nejlepsi`. Při prázdném výběru vysvětli `duvod`.
+Konkrétní chyby hledej ve `varianty[].chyba`, nedoložené zahraniční převody v `prevody` a `kontrola.upozorneni`.
 Zkontroluj předpoklady a stav všech plateb. Při změně členů domácnosti nelze srovnat součty.
 
 ## Samostatné vstupy

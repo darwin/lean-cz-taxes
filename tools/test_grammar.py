@@ -189,6 +189,14 @@ class CatalogTests(unittest.TestCase):
                     allowed.discard("smiseny")
                 self.assertEqual(set(fields(self.catalog, group)[key]["hodnoty"]), allowed)
 
+    def test_requirements(self):
+        jobs = lookup(self.catalog, "varianta", "prace.vztahy")["definice"]
+        self.assertTrue(jobs["povinne"])
+        for context in ("firma", "osoba"):
+            vat = lookup(self.catalog, context, "dph")["pole"]
+            self.assertFalse(vat["potvrzenaNula"]["vychozi"])
+            self.assertEqual(vat["zahrnuto"]["povinneKdyz"], {"potvrzenaNula": False})
+
     def test_root_fields(self):
         dpfo = lean_keys("Variants", "def variantKeys")
         self.assertEqual(self.keys("dpfo"), dpfo - {"nazev"})

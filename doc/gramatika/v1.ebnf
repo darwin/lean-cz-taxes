@@ -12,9 +12,11 @@ fragment     = ( statement | declaration ), { statement | declaration } ;
 declaration  = subject, key, label, eol ;
 subject      = "osoba" | "firma" | "domacnost" | "hypoteka" | "sverenskyFond" | "zahranicniSubjekt" ;
 variant      = "varianta", title, [ "z", title ], eol, { statement } ;
-survey       = "prozkoumej", title, "z", title, eol, setting, { setting } ;
-period       = "rok", year, ( "z", year, eol, { statement }
-             | eol, ( { statement } | { timing }, take, { timing } ) ) ;
+survey       = "prozkoumej", title, "z", title, eol, member, { member } ;
+period       = "rok", year, ( "z", year, eol, { yearInput }
+             | eol, ( { yearInput } | { timing }, take, { timing } ) ) ;
+yearInput    = assignment | records | include | remove | yearGroup ;
+yearGroup    = field, ":", eol, indent, yearInput, { yearInput }, dedent ;
 timing       = ( "mesicPrehledu" | "lhutaPriznani" ), scalar, eol ;
 take         = "prevezmi", path, "variantu", label, eol ;
 statement    = setting | include | remove ;

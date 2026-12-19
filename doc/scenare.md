@@ -294,7 +294,9 @@ proto se v ní žádný rok nepřeskakuje.
 
 [Domácnost](../examples/scenare/domacnost.md) vkládá [děti](../examples/scenare/spolecne/rodina.md)
 a [hypotéku](../examples/scenare/spolecne/hypoteka.md) příkazem `pouzij "spolecne/hypoteka.md"`.
-Podklad je další Markdown s bloky `dane`. Po [verzi zápisu](#verze-zápisu) následují přiřazení polí, případně vnořené `pouzij`.
+Podklad je další Markdown s bloky `dane`. Po [verzi zápisu](#verze-zápisu) následují pole, případně vnořené
+`pouzij`. V úvodu [propojeného plánu](#propojený-plán) může podklad deklarovat i subjekty.
+Ve změnách proti základu lze vložit také `odeber`.
 Rok, název varianty a volby výpočtu patří do hlavního souboru.
 
 **Před první variantou** platí zadaná pole pro všechny samostatné varianty. **Uvnitř varianty** platí jen
@@ -459,6 +461,8 @@ Při [odhadu](vstup/roky.md#rok-bez-vyhlášených-parametrů) najdete předpokl
 
 Zápis může být správný i v situaci, kdy z výsledku nelze určit, kolik vám zbude.
 Pro kontrolu zvolte účel. Stejnou volbu použijte i při porovnání a sestavení zprávy.
+Tabulka platí pro samostatnou DPFO a její řadu let. [Propojený plán](vystup.md#výsledky-propojeného-plánu)
+vybírá účel pro každé ID zvlášť. U samostatné evidence DPH nechte účel bez výběru.
 
 | Volba | Co porovnáváme | Častý důvod omezení |
 | --- | --- | --- |
@@ -489,6 +493,7 @@ skupiny ho může zcela vynechat. V úspěšném paušálním režimu už obě p
   dílčí součty modelu. Bez `--strict` je před interpretací zkontrolujte. U `show` a `compile` můžete přísnou kontrolou
   podmínit výstup, formát překladu se nemění.
 - V JSON pro `check`, `run` a `years` čtěte `kontrola.ucel`, `uplne`, `srovnatelne`, `polozky` a `upozorneni`.
+  Při automatické volbě v propojeném plánu najdete konkrétní účel v `kontrola.polozky[].ucel`.
   Úspěšné `ok` říká, že scénář lze zpracovat. Každé upozornění má stálé `id`, `druh`, `rok`, `nazev`,
   `pole` a `zprava`. `index` odkazuje na položku výsledku a `oddil` na vstupní variantu nebo rok, od nuly.
   U `diff --json` jsou upozornění přímo u dvojice.
@@ -517,7 +522,8 @@ pokud zadáte `--json` nebo přesměrujete vstup či výstup. Agent může použ
 | `init --sablona osvc --rok 2026 --out CESTA.md --json` | Potvrzení `ok`, `sablona`, `rok` a `soubor`. Cestu můžete zadat i bez `--out`. |
 
 Pro roční DPFO a řadu let použijte následující příkazy. U [samostatné evidence DPH](#další-výpočty)
-fungují také `pending`, `check`, `compile` a `show`. Výsledek vypíše `dph`.
+bez dalších polí pro srovnání právních forem fungují také `pending`, `check`, `compile` a `show`.
+Výsledek vypíše `dph`. S dalšími poli použijte `pending` a `dph --formy`.
 
 | Příkaz nad dokumentem | Výstup |
 | --- | --- |

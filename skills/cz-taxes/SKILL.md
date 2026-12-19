@@ -32,14 +32,17 @@ Při [ručním zápisu](../../doc/scenare.md#ruční-zápis) zachovej styl dokum
 `15.3.2026`, `ano` a `ne`, částky s volitelným `Kč` a jednoduché názvy bez uvozovek.
 Pro seznam použij třeba `clenove: jan eva`, `mesice: 1..6` nebo `mzda.jan: 6x60000 6x90000`.
 Částky s mezerami nebo desetinnou čárkou odděluj středníkem. U objektů s pomlčkami udržuj zdroje
-u jednotlivých polí. Při změně varianty přepiš celý seznam. Příklad je v [Ateliéru](../../examples/scenare/rucne.md).
+u jednotlivých polí. Při změně položky běžného seznamu zadej v odvozené variantě celý seznam.
+U pojmenovaných řádků DPH měň jednotlivá pole. Příklad je v [Ateliéru](../../examples/scenare/rucne.md).
 
 ## Výběr vstupu
 
 - U DPFO, mezd, dohod a pojistného postupuj podle ročního scénáře nebo řady let níže.
 - U [tuzemské DPH](../../doc/dph.md) ověř otazníky příkazem `./cz-tax pending CESTA.md --json`.
   Evidenci zpracuj přímo přes `./cz-tax dph CESTA.md --json`. Pro porovnání OSVČ a s.r.o. přidej
-  `--formy`. Rozlišuj přiznanou daň a skutečné platby. Volby `--ucel` a `--strict` patří k DPFO.
+  `--formy`. Při dodatečných polích jako `nakladySro` použij rovnou `dph --formy`. Příkazy `check`,
+  `show`, `compile` a `snapshot` přijímají jen samotnou evidenci. Rozlišuj přiznanou daň a skutečné platby.
+  Příkaz `dph` nemá volby `--ucel` a `--strict`.
   Pro ruční zápis používej [pojmenované doklady](../../examples/scenare/dph.md) a v odvozené variantě
   měň jen dotčená pole. Pro [místní CSV](../../doc/dph.md#doklady-z-csv) ověř ID dokladů a vazby plateb
   a odpočtů. Prázdná buňka pole vynechá. Původ zkontroluj přes `./cz-tax show CESTA.md --json`.
@@ -48,6 +51,9 @@ u jednotlivých polí. Při změně varianty přepiš celý seznam. Příklad je
   na zisku v jednočlenné s.r.o. slouží [příkaz `sro`](../../doc/plany.md#výplata-ze-sro).
 - Pro více osob, domácnost a souběh firem použij [propojený roční plán](../../doc/propojene-scenare.md).
   Ponech každému subjektu stálé ID. Ověř, koho se otázka týká, a použij `--subjekt ID` a odpovídající `--ucel`.
+  Při `auto` čti účel pro každý subjekt a rok v `kontrola.polozky[].ucel`. Chceš-li ověřit srovnatelnost,
+  použij `--strict` s výslovným účelem. Pro [průzkum](references/vypocty.md#propojený-roční-plán)
+  zkontroluj také `skupiny` v `run --pruzkum NÁZEV --json`.
   Rozliš podíl na kapitálu, podíl na zisku a jednotlivé převody. U [fondu a holdingu](../../doc/fond-a-holding.md)
   výslovně uveď nedoložené podmínky. Filtr ID nechrání soukromí ostatních subjektů v HTML, JSON ani snímku.
   DPH ověř přes `./cz-tax dph CESTA.md --subjekt ID`. Zjisti, co je už ve výsledku či v příjmech živnosti.
@@ -75,8 +81,8 @@ u jednotlivých polí. Při změně varianty přepiš celý seznam. Příklad je
    `./cz-tax check CESTA.md --ucel tok --strict --json`. Stejný účel použij i pro výpočet a srovnání.
    Čti `kontrola.upozorneni` a při chybě `chyby` na chybovém výstupu. Zeptej se na potřebné chybějící
    hodnoty společně. U rozpracovaného dokumentu použij `--varianta "Název"` nebo `--ready` a uveď,
-   které varianty zůstaly stranou. `--ready` dovoluje odhady. Když uživatel požádá o dílčí výpočet,
-   vysvětli jeho rozsah. Při `srovnatelne = false` nevyvozuj úsporu ani pořadí ze surových částek.
+   které varianty zůstaly stranou. Obě volby platí pro roční scénář. `--ready` dovoluje odhady.
+   U dílčího výpočtu vysvětli jeho rozsah. Při `srovnatelne = false` nevyvozuj úsporu ani pořadí ze surových částek.
    Neřeš chyby zahozením údaje, neověřenou nulou ani přepnutím režimu. Při nejasném dědění
    zkontroluj `./cz-tax show CESTA.md --json` a `puvod`.
 5. [Vyber výpočet](references/vypocty.md) podle otázky. U ročních variant použij

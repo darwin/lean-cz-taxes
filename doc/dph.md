@@ -261,6 +261,9 @@ V JSON pro `tools/legal_form.py` ponechte rok nahoře a místo `prijmy` a `vydaj
 změňte konkrétní doklady a skutečné platby. Vyhledávání hranice podle pouhého ročního součtu
 není pro doklady dostupné. Srovnání vyžaduje, aby všechny prodeje byly v režimu `zdanitelne`.
 Ve výstupu `cz-tax dph --formy --json` je výsledek za každou variantu v `varianty[].srovnani`.
+U variant s [dalšími poli](gramatika/v1.md) jako `nakladySro` použijte přímo `dph --formy`.
+Samostatné `check`, `show`, `compile` a `snapshot` přijímají jen samotnou evidenci v `dph`.
+V propojeném plánu vybírejte plátce přes `dph --subjekt ID`. Volba `--formy` patří k samostatné evidenci.
 
 Výstup `penize` rozliší fakturaci, příjmy a výdaje OSVČ podle plateb, výnosy a náklady firmy
 podle uskutečnění a pořizovací cenu majetku. Nárokovatelná daň z nákupu nevstupuje do ceny.

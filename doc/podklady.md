@@ -95,7 +95,8 @@ Jedna možnost pro člověka, který se s agentem vrací každý rok, vypadá ta
 | A když zároveň pokračuje stejná činnost? | `roky` a `rok 2027 z 2026` | Navíc děděné vstupy podle [pravidel přenosu](vstup/roky.md#výpočet-přes-více-let) |
 
 Pro výhled nad několika roky můžete v `vyhled.md` pod hlavičku roku vložit
-`pouzij "2026/podklady/rodina.md"`. Podklad smí obsahovat jen přiřazení a další `pouzij`.
+`pouzij "2026/podklady/rodina.md"`. Podklad pro samostatnou DPFO obsahuje pole a případná další
+`pouzij`. Pod [hlavičku roku v propojené řadě](scenare.md#propojená-řada-let) patří `prevezmi`.
 Pro celý roční scénář vyberte [variantu příkazem `prevezmi`](scenare.md#převzetí-roční-varianty).
 U živého plánu použijte třeba `prevezmi "2026/plan.md" variantu "Se zakázkou"`.
 Po uzavření roku můžete v řadě odkazovat na snímek uložený vedle podkladů.
@@ -164,7 +165,8 @@ Zahrnuje vybraná roční zadání, přenosy i doklady. Při přepočtu nepotře
 [Samostatná evidence DPH](dph.md#doklady-z-csv) má schéma `cz-tax.snapshot/vat/1`. Uložte ji příkazem
 `./cz-tax snapshot evidence.md --out evidence.json`. Snímek obsahuje i hodnoty načtené z CSV a otisk
 každé tabulky. Příkaz `./cz-tax compare evidence.json` je přepočítá bez přístupu k původním souborům.
-Snímek zachycuje samotnou evidenci bez doplňujících údajů pro `--formy`. Do řady let lze přes `prevezmi`
+Snímek vyžaduje samotnou evidenci. Obsahuje-li varianta doplňující údaje pro `--formy`, příkaz
+`snapshot` ji odmítne. Pro snímek vyberte samostatnou variantu obsahující jen `dph`. Do řady let lze přes `prevezmi`
 převzít DPH jako součást propojeného plánu.
 
 V `model` najdete revizi Gitu a příznak změn sledovaných zdrojů (bez Gitu `null`), verzi Leanu,

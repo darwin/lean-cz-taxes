@@ -71,6 +71,8 @@ zda srážky zahrnete do přiznání.
   Při dodatečném příjmu uveďte místo dnů `poSkonceni` s číslem dřívějšího měsíce,
   ve kterém tentýž vztah skončil. U `pomer` a `dpc` je `sjednano` měsíční částka, případně
   `null` pro nesjednaný příjem. U `dpp` ji vynechte.
+- U `prace` jsou povinné číselné ID `osoba` a neprázdný seznam `vztahy`. Každý řádek obsahuje
+  buď `castka`, nebo neprázdný seznam `slozky`.
 - U každého vztahu je `prohlaseni` povinné. U stejného plátce musí mít za daný měsíc stejnou hodnotu.
   U navazujících zaměstnání mohou být prohlášení dvě. Měsíční slevy se ve výchozím stavu neuplatní.
   Pro jejich uplatnění zadejte `slevy = true` a případné `osobni` u jediného vztahu s prohlášením za měsíc.

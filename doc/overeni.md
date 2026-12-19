@@ -145,6 +145,9 @@ U [mapy nástrojů](../tools/README.md) také vyžaduje odkaz na každý modul, 
 [Mapa rozhraní](../CzTax/README.md) musí odkazovat na každý modul v `CzTax/`. U [rozhodnutí o architektuře](../adrs/README.md)
 ověřujeme jedinečnost čísel a shodu indexu s názvy souborů, daty a titulky v pořadí podle čísla.
 U scénářů a podkladů v `examples/` kontrolujeme výslovnou [verzi zápisu](scenare.md#verze-zápisu).
+Uvedené názvy příkazů a dlouhých voleb `./cz-tax` porovnáváme s parserem CLI také v běžném textu
+a ukázkách shellu bez jejich spuštění. Nabídku šablon kontrolujeme proti souborům a [návodu](podklady.md).
+[Revize dokumentace z 19. 12. 2026](revize-2026-12-19.md) uvádí konkrétní zjištění i meze kontrol.
 
 [Kontrola gramatiky a katalogu](../tools/test_grammar.py) ověřuje stavbu a odkazy pravidel
 [EBNF](gramatika/v1.ebnf), porovnává seznamy polí v [katalogu](gramatika/katalog-v1.json) s Leanem,

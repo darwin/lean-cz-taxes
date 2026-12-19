@@ -177,6 +177,18 @@ varianta Jen leden z Dvě dohody
           prohlaseni = ano
 ```
 
+**Chyba v modelu.** Podrobný rozpis `prace` potřebuje alespoň jeden pracovní vztah.
+Samotné ID člověka ani prázdný seznam výplat nestačí.
+
+<!-- chyba: model nesmí být prázdné -->
+```dane
+verze 1
+rok 2026
+varianta Chybí výplata
+    prace.osoba = 1
+    prace.vztahy = []
+```
+
 ## Pojmenovaný doklad
 
 Pojmenovaný řádek DPH umožní přepsat pouze cenu. Pole `id` doplní překladač ze jména `servis`.

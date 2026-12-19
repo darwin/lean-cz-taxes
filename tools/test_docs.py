@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Mistni odkazy a oznacene spustitelne ukazky v projektove dokumentaci."""
 
+import argparse
 from functools import lru_cache
 import json
 from pathlib import Path
@@ -16,6 +17,8 @@ from check_markdown import documents
 from model_cli import DPFO, ROOT
 from report import money
 from reserves import amount
+from scenario_cli import command_parser
+from scenario_init import TEMPLATES
 from scenario_reader import SUPPORTED_VERSIONS
 from test_terminal import TerminalCase
 
@@ -140,6 +143,40 @@ class DocumentationTests(TerminalCase):
             path.write_text(text, encoding="utf-8")
             return self.execute([ROOT / "cz-tax", command, path, *args])
 
+    def test_documented_options(self):
+        """V ukazkach i v proze porovname nazvy voleb s CLI bez spousteni prikazu."""
+        parser, commands = command_parser()
+        for path in documents():
+            for number, lang, body in blocks(path.read_text(encoding="utf-8")):
+                if lang is None:
+                    snippets = re.findall(r"`([^`]+)`", body)
+                elif lang in {"bash", "sh", "shell"}:
+                    snippets = body.splitlines()
+                else:
+                    continue
+                for snippet in snippets:
+                    if not snippet.startswith("./cz-tax "):
+                        continue
+                    with self.subTest(path=path.relative_to(ROOT), line=number, example=snippet):
+                        args = shlex.split(snippet)[1:]
+                        current = parser
+                        if not args[0].startswith("-"):
+                            self.assertIn(args[0], commands)
+                            current = commands[args.pop(0)]
+                            for action in current._actions:
+                                if isinstance(action, argparse._SubParsersAction) and args and not args[0].startswith("-"):
+                                    self.assertIn(args[0], action.choices)
+                                    current = action.choices[args.pop(0)]
+                        for flag in args:
+                            if flag.startswith("--"):
+                                self.assertIn(flag.partition("=")[0], current._option_string_actions)
+
+    def test_template_index(self):
+        page = (ROOT / "doc/podklady.md").read_text(encoding="utf-8")
+        documented = set(re.findall(r"\(\.\./examples/sablony/(\w+)\.md\)", page))
+        self.assertEqual(documented, set(TEMPLATES))
+        self.assertEqual({p.stem for p in (ROOT / "examples/sablony").glob("*.md")}, set(TEMPLATES))
+
     def test_links(self):
         issues = []
         count = 0
@@ -221,6 +258,11 @@ class DocumentationTests(TerminalCase):
 
     def command_example(self, line, check, text):
         output = self.execute(example_command(line))
+        if line == "./cz-tax check examples/scenare/spolecnik.md --json":
+            control = json.loads(output)["kontrola"]
+            self.assertEqual(control["ucel"], "auto")
+            self.assertEqual({(item["subjekt"], item["ucel"]) for item in control["polozky"]},
+                             {("jan", "tok"), ("atelier", "dppo"), ("dilna", "dppo")})
         if check is None:
             return
         self.assertIn(check, {"cil", "skok"})

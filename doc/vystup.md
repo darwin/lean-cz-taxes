@@ -214,12 +214,26 @@ domácnosti z porovnání. Pro konkrétní otázku zvolte `--subjekt ID` a `--uc
 | `dppo`, `vysledek` | Daň firmy nebo českého fondu a letošní výsledek po dani. Vyplacený starší zisk se sleduje zvlášť. |
 
 Další osobní účely jsou `odvody`, `doplatek`, `zdravotni` a `duchodove`. Výchozí `auto` zvolí pro každý
-subjekt jeden účel přes všechny varianty. Chcete-li vynutit konkrétní rozsah, použijte `--strict` s výslovným účelem.
+subjekt jeden účel přes všechny jeho přípustné varianty. U osob a domácností má přednost dostupný `tok`,
+potom `dan` a nakonec `vyplaty`. U firem a fondů má přednost dostupná `dppo`, jinak se použijí `vyplaty`.
+Stačí, aby přednostní údaj byl dostupný v jedné variantě. V jiné může pak chybět.
+V propojené řadě se volba opakuje pro každý rok. Pro jednoznačné srovnání uveďte ID, účel a `--strict`.
+
+<!-- overit -->
+```bash
+./cz-tax check examples/scenare/spolecnik.md --json
+```
+
+V tomto příkladu zůstane `kontrola.ucel` rovno `auto`. V `kontrola.polozky` se u `jan` sleduje `tok`,
+u `atelier` a `dilna` se sleduje `dppo`. Vyberete-li například `--ucel tok`, přidejte `--subjekt jan`.
+Firmy svůj výsledek po dani uvádějí pod jiným účelem.
+
 U více vybraných firem ukazuje `skupinaFirem` převody uvnitř výběru, platby přes jeho hranici a srážky.
 Nepřičítejte jednotlivé podíly k součtu, který už je obsahuje.
 
 U průzkumu má každá možnost vlastní `volby`, případně `chyba`. `skupiny` v `run --json` vracejí
 všechny shodné nejlepší přípustné možnosti. U neúplné skupiny zůstane `nejlepsi` prázdné.
-Příkaz `report --html` vytvoří samostatný soukromý soubor s výběrem variant a základu srovnání.
+Příkaz `report --html` vypíše HTML na standardní výstup. Přesměrováním do nového soukromého souboru
+získáte stránku s výběrem variant a základu srovnání.
 Při změně základu se rozdíly vztahují k právě zvolené variantě. Další možnosti přidáte do
 [zdrojového scénáře](scenare.md#propojený-plán) a zprávu připravíte znovu.

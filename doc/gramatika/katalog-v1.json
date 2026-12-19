@@ -374,7 +374,7 @@
       "zdroj": "CzTax/Employment.lean",
       "pole": {
         "osoba": {"typ": "cislo", "povinne": true, "popis": "Číselná značka osoby."},
-        "vztahy": {"typ": {"seznam": "vztah"}, "vychozi": []},
+        "vztahy": {"typ": {"seznam": "vztah"}, "povinne": true, "popis": "Uveďte alespoň jeden měsíční záznam pracovního vztahu."},
         "zdravotni": {"typ": {"seznam": "kryti"}, "vychozi": []},
         "potvrzeni": {"typ": {"seznam": "potvrzeni"}, "vychozi": []},
         "vraceno": {"typ": "kc", "vychozi": 0}
@@ -396,7 +396,7 @@
         "slevy": {"typ": "priznak", "vychozi": false, "popis": "Při ano vyžaduje podepsané prohlášení."},
         "osobni": {"typ": "osobni", "vychozi": {}, "popis": "Jen při slevy = ano, bez seznamů měsíců."},
         "castka": {"typ": "kc", "priVynechani": "Použijí se slozky.", "vylucuje": ["slozky"]},
-        "slozky": {"typ": {"seznam": "slozka"}, "priVynechani": "Použije se castka.", "vylucuje": ["castka"]}
+        "slozky": {"typ": {"seznam": "slozka"}, "priVynechani": "Použije se castka.", "vylucuje": ["castka"], "popis": "Neprázdný seznam složek odměny."}
       }
     },
     "slozka": {
@@ -912,7 +912,7 @@
       "pravidlo": "Vyplňte některou ze čtyř tabulek a zahrnuto, nebo potvrzenaNula = ano.",
       "pole": {
         "potvrzenaNula": {"typ": "priznak", "vychozi": false, "popis": "Při ano vynechte doklady, vypořádání i vazby."},
-        "zahrnuto": {"typ": "priznak", "priVynechani": "Při potvrzené nule ano, jinak povinné.", "popis": "Jsou hodnoty z evidence již v ročním vstupu osoby či firmy?"},
+        "zahrnuto": {"typ": "priznak", "priVynechani": "Při potvrzené nule ano, jinak povinné.", "povinneKdyz": {"potvrzenaNula": false}, "popis": "Jsou hodnoty z evidence již v ročním vstupu osoby či firmy?"},
         "vazby": {"typ": {"mapa": "id", "klic": "doklad"}, "vychozi": {}, "popis": "ID protistrany v plánu se stejným ID dokladu."}
       }
     },
