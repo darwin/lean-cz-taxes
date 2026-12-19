@@ -290,7 +290,8 @@ class Document:
 
 YEAR = re.compile(r"rok\s+([0-9]{4})(?:\s+z\s+([0-9]{4}))?")
 VARIANT = re.compile(rf"varianta\s+({TITLE})(?:\s+z\s+({TITLE}))?")
-SUBJECT = r"(osoba|domacnost|hypoteka|firma|sverenskyFond|zahranicniSubjekt)\s+"
+SUBJECT_KINDS = ("osoba", "domacnost", "hypoteka", "firma", "sverenskyFond", "zahranicniSubjekt")
+SUBJECT = rf"({'|'.join(SUBJECT_KINDS)})\s+"
 DECLARE = re.compile(rf"{SUBJECT}({KEY})\s+({LABEL})")
 SURVEY = re.compile(rf"prozkoumej\s+({TITLE})\s+z\s+({TITLE})")
 SURVEY_OPTIONS = {"subjekt", "cil", "seskupitPodle"}

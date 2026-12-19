@@ -1,0 +1,242 @@
+# Příklady zápisu scénářů ve verzi 1
+
+[Gramatika](v1.ebnf) · [Pravidla a katalog](v1.md) · [Návod ke scénářům](../scenare.md)
+
+Každý blok níže představuje samostatný soubor se smyšlenými údaji. Pozitivní příklady procházejí
+příkazem `check`. U chybných příkladů ověřují testy také druh a důvod chyby.
+
+## Živnost a změna jedné volby
+
+Obě částky jsou známé. Výběr způsobu uplatnění výdajů necháme až na varianty.
+Komentář za hodnotou končí na konci řádku, znak `#` v uvozovkách je součástí textu.
+
+<!-- overit -->
+```dane
+verze 1
+rok 2026
+
+osvc:
+    zivnost = 1 200 000 zdroj "Evidence #1" potvrzeno 15.2.2027
+    skutecneVydaje = 700_000 Kč  # doložené za celý rok
+
+varianta Paušál
+    osvc.vydaje = pausal
+varianta Skutečné výdaje z Paušál
+    osvc.vydaje = skutecne
+```
+
+**Chyba v modelu.** Podoba příkazu je správná. Při volbě `skutecne` chybí povinná částka.
+
+<!-- chyba: model povinné při volbě skutecne -->
+```dane
+verze 1
+rok 2026
+varianta Výdaje
+    osvc.zivnost = 1 200 000
+    osvc.vydaje = skutecne
+```
+
+## Číslo, příznak a seznam
+
+Dvojtečka před hodnotami vytváří seznam. Desetinná čárka v samostatné částce zůstane součástí čísla.
+Výdaj s `~` je odhad. Seznam `osobni.deti` obsahuje dva příznaky.
+
+<!-- overit -->
+```dane
+verze 1
+rok 2026
+varianta "Příjem z práce"
+    zamestnani = 600 000
+    osobni.deti: ne ne
+    ostatni.cpPrijmy = 120 000,50
+    ostatni.cpNaklady = ~100 000 zdroj Odhad pořizovací ceny
+```
+
+**Chybějící údaj.** Označení `?` je platné. Při přípravě dokumentu ho najde `pending`.
+Výpočet této varianty přes `check` počká na doplnění hodnoty.
+
+<!-- chyba: chybi Doplňte chybějící údaj -->
+```dane
+verze 1
+rok 2026
+varianta Čekám na banku
+    odpocty.uroky = ? zdroj Banka
+```
+
+## Rozdělení nároku mezi rodiče
+
+Každému rodiči přiřadíme jiné měsíce. Pokud nárok za všechny měsíce uplatní jediný rodič, stačí
+`uplatnuje = jan`. Zápis ve skupině má stejný význam jako cesta `deti.klara.uplatnuje.jan` v domácnosti.
+
+<!-- overit -->
+```dane
+verze 1
+rok 2026
+osoba jan Jan
+    zamestnani = 600 000
+osoba eva Eva
+    zamestnani = 480 000
+osoba klara Klárka
+    pouzeEvidence = ano
+domacnost rodina Rodina
+    clenove: jan eva klara
+    deti.klara:
+        rodice: jan eva
+        poradi = 1
+        uplatnuje.jan: 1..6
+        uplatnuje.eva: 7..12
+varianta Dvě pololetí
+```
+
+**Chyba v modelu.** Bez výslovného výčtu měsíců se předpokládá celý rok. Tady chybí přiřazení
+července až prosince. Pokud nárok trvá jen první pololetí, doplňte pod dítě `mesice: 1..6`.
+
+<!-- chyba: model nepřiřazené měsíce nároku -->
+```dane
+verze 1
+rok 2026
+osoba jan Jan
+    zamestnani = 600 000
+osoba klara Klárka
+    pouzeEvidence = ano
+domacnost rodina Rodina
+    clenove: jan klara
+    deti.klara:
+        rodice: jan
+        poradi = 1
+        uplatnuje.jan: 1..6
+varianta Jen pololetí
+```
+
+## Měsíce, mzdy a průzkum
+
+Firma může vyplácet jinou mzdu v každém měsíci. U průzkumu vkládáme do seznamu možností dvě
+pololetní částky jako jeden vnořený seznam. Druhá možnost představuje stejnou mzdu po celý rok.
+
+<!-- overit -->
+```dane
+verze 1
+rok 2026
+
+osoba jan Jan
+    prohlaseniU.dilna: 1..12
+firma dilna Dílna
+    mzda.jan: 6x60000 6x90000
+    starsiZisk = 0
+    vyplataZisku = 0
+    vysledekPredMzdou = 2 000 000
+
+varianta Základ
+
+prozkoumej Odměna z Základ
+    dilna.mzda.jan: [60000 90000] 75000
+    subjekt = jan
+    cil = nejnizsiDan
+```
+
+**Chyba v zápisu.** Dvě pololetní mzdy lze zadat `mzda.jan: 60 000; 90 000` nebo `mzda.jan: 60000 90000`.
+Při oddělování položek mezerami nelze použít další mezery uvnitř čísel.
+
+<!-- chyba: zapis Nejasné mezery -->
+```dane
+verze 1
+rok 2026
+osoba jan Jan
+    prohlaseniU = dilna
+firma dilna Dílna
+    mzda.jan: 60 000 90 000
+    starsiZisk = 0
+    vyplataZisku = 0
+varianta Základ
+```
+
+## Seznam objektů
+
+U dohod je `platce` číselná značka. Druhá varianta nahradí obě dohody jedinou.
+U údajů s vlastními zdroji ukáže `show` například cestu `dpp[1].odmeny`.
+
+<!-- overit -->
+```dane
+verze 1
+rok 2026
+varianta Dvě dohody
+    dpp:
+        - platce = 1
+          mesic = 1
+          odmeny: 3000 4000 zdroj Leden
+          prohlaseni = ano
+        - platce = 1
+          mesic = 2
+          odmeny: 7000 zdroj Únor
+          prohlaseni = ano
+varianta Jen leden z Dvě dohody
+    dpp:
+        - platce = 1
+          mesic = 1
+          odmeny: 3000 4000 zdroj Leden
+          prohlaseni = ano
+```
+
+## Pojmenovaný doklad
+
+Pojmenovaný řádek DPH umožní přepsat pouze cenu. Pole `id` doplní překladač ze jména `servis`.
+
+<!-- overit -->
+```dane
+verze 1
+rok 2026
+varianta Nabídka
+    dph.platceOd = 1.1.2025
+    dph.prodeje.servis:
+        druh = sluzba
+        datum = 15. 3. 2026
+        cena = 12 100
+        sDani = ano
+        sazba = 21 %
+        zarazeni = Servis počítače
+        puvod = Objednávka A
+
+varianta Sleva z Nabídka
+    dph.prodeje.servis.cena = 10 890
+```
+
+**Chyba v zápisu.** Překladač ověří, že datum existuje. Přestupný den lze zadat například `29.2.2024`.
+
+<!-- chyba: zapis platné datum -->
+```dane
+verze 1
+rok 2026
+varianta Nákup
+    dph.nakupy.dily.datum = 29.2.2026
+```
+
+## Navazující roky
+
+Základ druhého roku je předchozí rok. [Vlastní vstup a přenosy](../scenare.md#nezávislé-roky-a-řada-let)
+se vyhodnocují samostatně pro každý rok.
+
+<!-- overit -->
+```dane
+verze 1
+roky
+rok 2025
+    zamestnani = 600 000
+rok 2026 z 2025
+    zamestnani = 720 000
+```
+
+**Nepodporovaná verze.** Číslo za `verze` určuje gramatiku celého souboru. Zdaňovací období patří za `rok`.
+
+<!-- chyba: verze Nepodporovaná verze -->
+```dane
+verze 999
+rok 2026
+varianta Základ
+    zamestnani = 600 000
+```
+
+## Ukázky s více soubory
+
+- [Rodina a Ateliér](../../examples/scenare/rucne.md) spojuje domácnost, mzdy a CSV s doklady DPH.
+- [Úroky](../../examples/scenare/uroky.md) načtou společné osoby a porovnají několik možností.
+- [Výhled](../../examples/denik/vyhled.md) použije `prevezmi` pro jednotlivé roky.

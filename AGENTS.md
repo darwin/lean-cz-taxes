@@ -56,6 +56,9 @@ hranice modelu drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
   Ukázky v `examples/scenare/` a [příběh přes tři roky](examples/denik/README.md) jsou syntetické
   včetně prózy a vložených podkladů. Původ, datum potvrzení a příznak odhadu patří k podkladům.
   Model dostává hodnoty bez těchto doplňků. Neznámý údaj `?` nenahrazuj nulou.
+- **[Gramatiku scénářů](doc/gramatika/v1.md)** udržuj při změně zápisu v [EBNF](doc/gramatika/v1.ebnf).
+  Při změně vstupů aktualizuj [katalog polí](doc/gramatika/katalog-v1.json) včetně výchozích hodnot a vazeb.
+  Pole lze vyhledat přes `./cz-tax katalog varianta osvc.vydaje --json`. Ověř `just check-docs`.
 - **Pro práci s uživatelovým scénářem** slouží [`skills/cz-taxes/SKILL.md`](skills/cz-taxes/SKILL.md).
   Při změnách rozhraní udržuj jeho příklady a odkazy v souladu s příkazy a dokumentací.
 - **Identifikátory anglicky, komentáře v kódu česky bez diakritiky** (Lean doc-komentáře, Python docstringy

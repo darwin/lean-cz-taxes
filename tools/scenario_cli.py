@@ -9,6 +9,7 @@ import doctor
 import epo
 import report
 import review
+import scenario_catalog
 import scenario_init
 import scenario_vat
 import scenario_views as views
@@ -299,6 +300,7 @@ def command_parser():
     vat.add_argument("--subjekt", action="append", default=[], metavar="ID", help="plátce v propojeném plánu")
     selection(vat)
     scenario_init.add_command(commands)
+    scenario_catalog.add_command(commands)
     epo.add_command(commands)
     for name, description in [
             ("pending", "Vypsat otazníky a odhady po započtení děděných údajů"),
@@ -350,6 +352,12 @@ def command_parser():
 def main():
     parser, commands = command_parser()
     args = parser.parse_args()
+    if args.command == "katalog":
+        try:
+            print(scenario_catalog.output(args))
+        except (ValueError, OSError) as error:
+            commands["katalog"].error(str(error))
+        return
     if args.command == "completion":
         print(completion.script(args.shell, parser, commands))
         return

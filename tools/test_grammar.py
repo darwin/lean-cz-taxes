@@ -1,0 +1,370 @@
+#!/usr/bin/env python3
+"""Gramatika, katalog a shoda publikovanych prikladu se skutecnym ctenarem."""
+
+from datetime import date
+from decimal import Decimal
+import json
+import re
+import subprocess
+import unittest
+
+import legal_form
+from model_cli import ROOT
+from scenario_catalog import DIRECTORY, VERSION, fields, load_catalog, lookup, references, variants
+from scenario_reader import ASSIGN, GROUP, REMOVE, SUPPORTED_VERSIONS, VERSION as VERSION_COMMAND, versioned_commands
+from scenario_values import FLAGS, KEY, PERCENT_FIELDS
+from scenario_vat import COLUMNS, CSV, PARENTS
+from scenarios import DECLARE, IMPORT, SUBJECT_KINDS, SURVEY, SURVEY_OPTIONS, VARIANT, YEAR, compile_document
+from test_docs import blocks
+from test_scenarios import ScenarioCase
+from years import YEAR_KEYS, YEARLY
+
+
+def quoted(text):
+    return set(re.findall(r'"([^"]*)"', text))
+
+
+def lean_keys(module, marker):
+    """Prvni doslovny seznam retezcu za jednoznacnym mistem, nezavisle na zalomeni."""
+    text = (ROOT / "CzTax" / (module + ".lean")).read_text(encoding="utf-8")
+    if text.count(marker) != 1:
+        raise AssertionError(f"{module}: ověřte deklaraci {marker}")
+    match = re.search(r'\[\s*"[A-Za-z0-9_]+"(?:\s*,\s*"[A-Za-z0-9_]+")*\s*\]', text[text.index(marker):])
+    if not match:
+        raise AssertionError(f"{module}: za {marker} chybí seznam polí")
+    return quoted(match[0])
+
+
+def productions(text):
+    """Overime vyrazy EBNF, vcetne nedosazitelnych nebo nedefinovanych pravidel."""
+    source = re.sub(r"\(\*.*?\*\)", "", text, flags=re.S)
+    tokens = iter(re.findall(r'"[^"\n]*"|\?[^?\n]*\?|[a-zA-Z]+|\S', source))
+    pairs = {"[": "]", "{": "}", "(": ")"}
+    rules = {}
+
+    def expression(end):
+        while True:
+            token = next(tokens)
+            if token in pairs:
+                yield from expression(pairs[token])
+            elif token.isalpha() or token.startswith(('"', '?')) and len(token) > 2:
+                yield token
+            else:
+                raise ValueError(f"Očekávám výraz EBNF u {token}")
+            op = next(tokens)
+            if op == end:
+                return
+            if op not in (",", "|"):
+                raise ValueError(f"Chybí operátor před {op}")
+
+    for name in tokens:
+        if not name.isalpha() or name in rules or next(tokens) != "=":
+            raise ValueError(f"Neplatná nebo opakovaná definice {name}")
+        rules[name] = list(expression(";"))
+    used = set()
+
+    def visit(name):
+        if name not in used:
+            used.add(name)
+            for atom in rules[name]:
+                if atom.isalpha():
+                    visit(atom)
+
+    visit("document")
+    if used != set(rules):
+        raise ValueError(f"Nedosažitelná pravidla {set(rules) - used}")
+    return rules
+
+
+class GrammarTests(ScenarioCase):
+    def test_ebnf(self):
+        for version in SUPPORTED_VERSIONS:
+            rules = productions((DIRECTORY / f"v{version}.ebnf").read_text(encoding="utf-8"))
+            self.assertIn(f'"{version}"', rules["version"])
+            self.assertTrue((DIRECTORY / f"v{version}.md").is_file())
+            if version == VERSION:
+                subjects = quoted(" ".join(rules["subject"]))
+                self.assertEqual(subjects, set(SUBJECT_KINDS))
+                self.assertEqual(quoted(" ".join(rules["boolean"] + rules["jsonBoolean"])), set(FLAGS))
+
+    def test_commands(self):
+        """Doslovne casti prikazu z gramatiky musi rozpoznat i prekladac."""
+        rules = productions((DIRECTORY / f"v{VERSION}.ebnf").read_text(encoding="utf-8"))
+        examples = {"year": "2026", "title": "Plan", "label": "Nazev", "path": "plan.md", "key": "id",
+                    "field": "osvc.zivnost", "subject": SUBJECT_KINDS[0]}
+        for rule, pattern in [("version", VERSION_COMMAND), ("declaration", DECLARE), ("take", IMPORT),
+                              ("survey", SURVEY), ("remove", REMOVE), ("csv", CSV), ("annual", YEAR),
+                              ("variant", VARIANT), ("group", GROUP), ("scalar", ASSIGN)]:
+            with self.subTest(rule=rule):
+                atoms = rules[rule]
+                if "eol" in atoms:
+                    atoms = atoms[:atoms.index("eol")]
+                if rule == "scalar":
+                    atoms = ["field", atoms[0], '"100"']
+                if rule == "csv":
+                    atoms = atoms[2:]
+                command = " ".join(examples.get(t, t.strip('"')) for t in atoms)
+                self.assertIsNotNone(pattern.fullmatch(command), command)
+
+    def test_examples(self):
+        """Spravne bloky spousti test_docs. Zde musi kazdy chybny blok selhat ze spravneho duvodu."""
+        text = (DIRECTORY / "priklady.md").read_text(encoding="utf-8")
+        lines = text.splitlines()
+        checked = set()
+        for line, kind, body in blocks(text):
+            if kind != "dane":
+                continue
+            marker = lines[line - 2]
+            if marker == "<!-- overit -->":
+                checked.add("ok")
+                continue
+            with self.subTest(line=line):
+                self.assertRegex(marker, r"^<!-- chyba: (zapis|model|chybi|verze) .+ -->$")
+                expected, message = marker[12:-4].split(" ", 1)
+                error = json.loads(self.cli("check", self.write(body), "--json", error=True))
+                first = error["chyby"][0]
+                self.assertEqual(first["druh"], expected)
+                self.assertIn(message, first["zprava"])
+                checked.add(expected)
+        self.assertEqual(checked, {"ok", "zapis", "model", "chybi", "verze"})
+
+
+class CatalogTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.catalog = load_catalog()
+
+    def keys(self, name):
+        return set(fields(self.catalog, name))
+
+    def test_references(self):
+        c = self.catalog
+        self.assertEqual(c["verzeScenare"], VERSION)
+        groups = c["skupiny"]
+        self.assertFalse(groups.keys() & c["typy"].keys())
+        seen = set()
+
+        def walk(name):
+            if name in seen or name in c["typy"]:
+                return
+            self.assertIn(name, groups)
+            seen.add(name)
+            definition = groups[name]
+            self.assertTrue((ROOT / definition["zdroj"]).is_file(), name)
+            if base := definition.get("rozsiruje"):
+                self.assertFalse(self.keys(base) & definition["pole"].keys())
+                walk(base)
+            for key, spec in definition["pole"].items():
+                with self.subTest(group=name, key=key):
+                    self.assertRegex(key, "^" + KEY + "$")
+                    self.assertEqual(len({"povinne", "vychozi", "priVynechani"} & spec.keys()), 1)
+                    for ref in references(spec["typ"]):
+                        walk(ref)
+                    for relation in ("vyzaduje", "vylucuje", "povinneKdyz"):
+                        for other in spec.get(relation, []):
+                            self.assertIn(other, self.keys(name) - {key})
+                    for other, values in spec.get("povinneKdyz", {}).items():
+                        for value in variants(values):
+                            self.assertTrue(self.accepts(fields(c, name)[other], value), (other, value))
+                    if "vychozi" in spec:
+                        self.assertTrue(self.accepts(spec, spec["vychozi"]), spec)
+                    for value in spec.get("hodnoty", []):
+                        self.assertTrue(self.accepts(spec, value))
+        for context in c["kontexty"]:
+            walk(context)
+        self.assertEqual(seen, set(groups))
+
+    def test_choices(self):
+        self.assertEqual(fields(self.catalog, "formy")["cinnost"]["hodnoty"], list(legal_form.ACTIVITIES))
+        for group, key, module, marker in [
+                ("pruzkum", "cil", "Linked/Survey", "let goal ←"),
+                ("zdrojFondu", "zpusob", "Linked/Trusts", "let method ←"),
+                ("zahranicniSubjekt", "role", "Linked/International", "let role ←"),
+                ("oprava", "duvod", "Vat/Corrections", 'code x "duvod"'),
+                ("nakup", "ucel", "Vat/Purchases", 'code a "ucel"')]:
+            with self.subTest(group=group, key=key):
+                allowed = lean_keys(module, marker)
+                if group == "nakup":
+                    # Smisene vyuziti je rozpoznano jen pro hlaseni, ze je mimo model.
+                    allowed.discard("smiseny")
+                self.assertEqual(set(fields(self.catalog, group)[key]["hodnoty"]), allowed)
+
+    def test_root_fields(self):
+        dpfo = lean_keys("Variants", "def variantKeys")
+        self.assertEqual(self.keys("dpfo"), dpfo - {"nazev"})
+        self.assertEqual(self.keys("partner"), dpfo)
+        self.assertEqual(self.keys("varianta"), dpfo - {"nazev"} | {"spoluprace"})
+        for subject in SUBJECT_KINDS:
+            expected = lean_keys("Linked/Inputs", f'| "{subject}" =>')
+            if subject == "osoba":
+                expected |= self.keys("dpfo")
+            self.assertEqual(self.keys(subject), expected, subject)
+        self.assertEqual(self.keys("dph"), lean_keys("Vat", "def keys :=") - {"rok"})
+        self.assertEqual(self.keys("dphPlanu"), self.keys("dph") | lean_keys("Linked/Vat", "(supported ++"))
+        self.assertEqual(self.keys("formy"), legal_form.KEYS - {"prijmy", "vydaje", "korekce", "rok"})
+        self.assertEqual(self.keys("rokRady"), YEAR_KEYS - {"rok", "varianta", "zmeny"})
+        self.assertEqual(self.keys("pruzkum"), SURVEY_OPTIONS)
+        self.assertEqual(self.catalog["neprenasiSe"], [".".join(key) for key in YEARLY])
+        self.assertEqual(set(self.catalog["znakProcenta"]), PERCENT_FIELDS)
+        self.assertEqual(self.catalog["csv"].keys(), COLUMNS.keys())
+        for table, columns in COLUMNS.items():
+            entry = self.catalog["csv"][table]
+            self.assertEqual(entry["sloupce"], columns.split())
+            parent, key = PARENTS.get(table, (None, None))
+            self.assertEqual(entry.get("rodic"), parent)
+            self.assertEqual(entry["povinne"], ["id", key] if key else ["id"])
+
+    def test_group_fields(self):
+        for module, names in [
+                ("Input", "osvc prechod najem kapital osobni ostatni odpocty"),
+                ("Profile", "pojistne zahajeniOsvc zdravotniZalohy duchodoveZalohy pausalniRezim zaplaceneZalohy obzp"),
+                ("Variants", "priznani samostatnyZaklad platbyDane tok"),
+                ("Employment", "prace vztahy slozky zdravotni doby potvrzeni"),
+                ("Company", "zmena polozky zalohy"),
+                ("Linked/Payments", "dppo"), ("Linked/Trusts", "platnost"),
+                ("Vat/Input", "platby"), ("Vat/Purchases", "uplatneni"), ("Vat/Returns", "vyporadani")]:
+            aliases = dict(zahajeniOsvc="zahajeni", zaplaceneZalohy="pausalniPlatby", vztahy="vztah",
+                           slozky="slozka", zdravotni="kryti", doby="doba", zmena="zmenaFirmy", polozky="polozkaFirmy",
+                           zalohy="zalohaFirmy", platnost="platnostRoli", platby="platbaDph")
+            for key in names.split():
+                with self.subTest(module=module, field=key):
+                    self.assertEqual(self.keys(aliases.get(key, key)), lean_keys(module, f'"{key}" ['))
+        for group, module, marker in [
+                ("odhad", "Input", 'inputObj "$.odhad"'), ("dite", "Input", "inputObj path v"),
+                ("ztrataOsoby", "Input", '.drivejsiZtraty[{i}]" value'),
+                ("dar", "Input", '.prijateDary[{i}]" value'), ("akcie", "Input", '.akcie[{i}]" value'),
+                ("prodejPodilu", "Input", '.podily[{i}]" value'), ("nemovitost", "Input", '.nemovitosti[{i}]" value'),
+                ("drzeneKrypto", "Input", '.kryptoCasovyTest[{i}]" value'),
+                ("prevodKrypta", "Input", '.kryptoPrevody[{i}]" value'),
+                ("zapocet", "Variants", '.zapocetZahranicniDane[{i}]" value'),
+                ("spoluprace", "Variants", '".spoluprace") data'),
+                ("mesicniMzda", "Employment", '.mzdyPoMesicich[{i}]" value'),
+                ("dohoda", "Employment", '.dpp[{i}]" value'), ("majetekFirmy", "Company", "def assetKeys"),
+                ("ucast", "Linked/Payments", "def participationKeys"),
+                ("mesicMzdy", "Linked/People", 'inputObj s!"{path}[{m-1}]"'),
+                ("diteRodiny", "Linked/Households", '".deti." ++ child) data'),
+                ("platnost", "Linked/Trusts", 'roles.object who'), ("zdrojFondu", "Linked/Trusts", '".majetek." ++ key) data'),
+                ("plneniFondu", "Linked/Trusts", '".plneni." ++ event) data'),
+                ("zahranicniPlatba", "Linked/International", '".platby." ++ key) data'),
+                ("vyplata", "Linked/Payments", '".platby." ++ key) value'),
+                ("nakup", "Vat/Purchases", "def purchaseKeys"), ("oprava", "Vat/Corrections", "def correctionKeys")]:
+            with self.subTest(group=group):
+                self.assertEqual(self.keys(group), lean_keys(module, marker))
+        self.assertEqual(self.keys("prodej"), lean_keys("Vat/Input", "def saleKeys") | lean_keys("Vat/Input", "def itemKeys"))
+        self.assertEqual(self.keys("ztrataFirmy"), lean_keys("Company", "def lossKeys") | lean_keys("Company", "(lossKeys ++ [\"stanovena\""))
+        self.assertEqual(self.keys("rozhodnuti"), lean_keys("Linked/Payments", "let dates :=") |
+                         lean_keys("Linked/Payments", "(dates ++"))
+
+    def accepts(self, spec, value):
+        if "hodnoty" in spec and value not in spec["hodnoty"]:
+            return False
+        for kind in variants(spec["typ"]):
+            if isinstance(kind, dict):
+                if ("mapa" in kind and isinstance(value, dict)) or ("seznam" in kind and isinstance(value, list)):
+                    return True
+            elif kind in self.catalog["skupiny"]:
+                if isinstance(value, dict):
+                    return True
+            else:
+                definition = self.catalog["typy"][kind]
+                types = {"boolean": (bool,), "string": (str,), "integer": (int, Decimal), "number": (int, Decimal)}
+                if type(value) not in types[definition["json"]]:
+                    continue
+                if definition["json"] == "integer" and value != int(value):
+                    continue
+                if "vzor" in definition and not re.fullmatch(definition["vzor"], value):
+                    continue
+                if definition.get("format") == "YYYY-MM-DD":
+                    try:
+                        if date.fromisoformat(value).isoformat() != value:
+                            continue
+                    except ValueError:
+                        continue
+                if "desetinnychMist" in definition and isinstance(value, Decimal):
+                    if value.normalize().as_tuple().exponent < -definition["desetinnychMist"]:
+                        continue
+                if "minimum" in definition and value < definition["minimum"]:
+                    continue
+                if "maximum" in definition and value > definition["maximum"]:
+                    continue
+                if "vetsiNez" in definition and value <= definition["vetsiNez"]:
+                    continue
+                return True
+        return False
+
+    def check_fields(self, context, data, path=""):
+        """Zkoumame jen zadana pole. Odvozena varianta nemusi opakovat povinne udaje ze zakladu."""
+        result = lookup(self.catalog, context, path)
+        if data is None or data == "?":
+            return
+        self.assertTrue(self.accepts(result["definice"], data), (context, path, data))
+        if isinstance(data, dict):
+            for name, child in data.items():
+                self.check_fields(context, child, f"{path}.{name}" if path else name)
+        elif isinstance(data, list):
+            for row in data:
+                self.check_fields(context, row, path + "[]")
+
+    def test_examples(self):
+        root = ROOT / "examples"
+        checked = set()
+        for path in sorted(root.rglob("*.md")):
+            text = path.read_text(encoding="utf-8")
+            if not any(lang == "dane" for _, lang, _ in blocks(text)):
+                continue
+            with self.subTest(file=path):
+                _, commands = versioned_commands(text, path.name, None, None)
+                if next(commands).line.split()[0] not in ("rok", "roky"):
+                    continue
+                doc = compile_document(path, root, pending=True)
+                self.check_fields("hlavicka", doc.options.as_object())
+                for part in doc.sections:
+                    values = part.inputs.as_object()
+                    if doc.series:
+                        self.check_fields("rokRady", part.options.as_object())
+                    if doc.linked:
+                        subjects = part.subjects or doc.data["subjekty"]
+                        for who, obj in values.items():
+                            context = subjects[who]["druh"]
+                            checked.add(context)
+                            self.check_fields(context, obj)
+                    else:
+                        context = "varianta"
+                        if "dph" in values:
+                            context = "formy" if values.keys() - {"dph"} else "evidence"
+                        checked.add(context)
+                        self.check_fields(context, values)
+                for survey in doc.surveys.values():
+                    self.check_fields("pruzkum", survey.options.as_object())
+                    for key, (choices, _) in survey.inputs.entries.items():
+                        who, field = key.split(".", 1)
+                        for value in choices:
+                            self.check_fields(doc.data["subjekty"][who]["druh"], value, field)
+        self.assertTrue({"evidence", "varianta", "domacnost", "osoba", "firma", "sverenskyFond"} <= checked)
+
+    def test_catalog_cli(self):
+        def query(*args, expected=0):
+            p = subprocess.run([ROOT / "cz-tax", "katalog", *args, "--json"], cwd=DIRECTORY,
+                               capture_output=True, text=True)
+            self.assertEqual(p.returncode, expected, p.stderr)
+            self.assertFalse(p.stdout if expected else p.stderr)
+            return json.loads(p.stderr if expected else p.stdout)
+        self.assertEqual(query(), self.catalog)
+        self.assertEqual(query("osoba", "osvc.vydaje")["definice"]["vychozi"], "pausal")
+        rate = query("firma", "dph.prodeje.servis.sazba")
+        self.assertEqual(rate["definice"]["hodnoty"], [12, 21])
+        self.assertTrue(rate["znakProcenta"])
+        self.assertIn("dph", rate["pravidla"])
+        self.assertEqual(rate["zdroje"]["prodej"], "CzTax/Vat/Input.lean")
+        relation = query("sverenskyFond", "majetek.zdroj.vztah.jan")
+        self.assertEqual(relation["definice"]["hodnoty"], ["pribuzny", "domacnost"])
+        self.assertEqual(query("firma", "dph.platby")["csv"]["povinne"], ["id", "prodej"])
+        self.assertNotIn("id", query("evidence", "dph.prodeje.servis")["pole"])
+        self.assertIn("id", query("evidence", "dph.prodeje[]")["pole"])
+        self.assertIn("castka", query("firma", "mzda.jan[3]")["pole"])
+        for args in [("firma", "mzda..jan"), ("varianta", "osvc.vydaj"), ("osoba", "mzda"), ("neznama",)]:
+            self.assertEqual(query(*args, expected=2)["chyby"][0]["druh"], "prikaz")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -16,6 +16,10 @@ poslat vlastnímu agentovi. Agentovi stačí místní [instrukce](../skills/cz-t
 Pokud používáte samostatnou kopii, přiložte i `references/` a cestu k projektu.
 [Příklady rozhovorů s výsledky](pribehy.md)
 
+Při psaní vám pomůže [gramatika verze 1](gramatika/v1.md) s [ukázkami chyb](gramatika/priklady.md).
+Povolené hodnoty pole si můžete vyhledat v [katalogu](gramatika/katalog-v1.json) příkazem
+`./cz-tax katalog varianta osvc.vydaje --json`.
+
 ## První srovnání
 
 Po [sestavení projektu](../README.md#jak-to-spustit) si zkuste některý ze [tří rozhovorů](pribehy.md).
@@ -506,6 +510,8 @@ pokud zadáte `--json` nebo přesměrujete vstup či výstup. Agent může použ
 
 | Příkaz | Co vrátí |
 | --- | --- |
+| `katalog --json` | [Všechny kontexty, skupiny polí, typy a sloupce CSV](gramatika/v1.md). |
+| `katalog firma mzda.jan --json` | Definice jedné cesty včetně přípustných typů a podmínek. |
 | `init --list --json` | V `sablony` je pro každou situaci název `sablona`, popis a podporované počáteční `roky`. |
 | `init --sablona osvc --rok 2026 --json` | Náhled v poli `markdown` bez zápisu na disk. |
 | `init --sablona osvc --rok 2026 --out CESTA.md --json` | Potvrzení `ok`, `sablona`, `rok` a `soubor`. Cestu můžete zadat i bez `--out`. |

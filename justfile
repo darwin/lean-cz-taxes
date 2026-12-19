@@ -18,6 +18,7 @@ rumdl-fmt:
 # overi Markdown, mistni odkazy, kotvy, prikazy a vysledky prikladu v dokumentaci
 check-docs: rumdl build
     python3 -BEs tools/test_docs.py
+    python3 -BEs tools/test_grammar.py
 
 # over i strukturu pracovnich XML proti obema zverejnenym schematum
 check-epo: build

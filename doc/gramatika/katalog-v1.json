@@ -1,0 +1,1002 @@
+{
+  "schema": "cz-tax.pole/1",
+  "verzeScenare": 1,
+  "kontexty": {
+    "hlavicka": "Před první variantou nebo před prvním rokem řady. Rok a verze mají samostatný příkaz.",
+    "rokRady": "Volby pod hlavičkou roku v řadě. Po prevezmi lze doplnit jen mesicPrehledu a lhutaPriznani.",
+    "varianta": "Roční DPFO bez deklarací subjektů. V řadě let vynechte spolupraci.",
+    "osoba": "Člověk v propojeném plánu. U varianty začněte ID subjektu.",
+    "domacnost": "Členové, vztahy a nároky rodičů.",
+    "hypoteka": "Smlouva patřící jedné domácnosti.",
+    "firma": "Česká firma, její mzdy, účasti, rozdělení zisku a daně.",
+    "sverenskyFond": "Zakladatel, správci, obmyšlení, výplaty a hospodaření fondu.",
+    "zahranicniSubjekt": "Přeshraniční platby podle role subjektu.",
+    "pruzkum": "Volby za prozkoumej. Další klíče jsou existující cesty v základu, hodnoty jsou seznamy možností.",
+    "evidence": "Samostatná roční varianta s dph bez deklarací subjektů.",
+    "formy": "Varianta s dph pro příkaz dph --formy. Příjmy a výdaje se odvodí z evidence."
+  },
+  "typy": {
+    "text": {"json": "string", "popis": "Text. U kódů zachovejte velikost písmen i případné úvodní nuly."},
+    "id": {"json": "string", "vzor": "^[A-Za-z][A-Za-z0-9_]*$", "popis": "Místní ID nebo odkaz na deklarovaný subjekt."},
+    "priznak": {"json": "boolean", "zapis": ["ano", "ne", "true", "false"]},
+    "datum": {"json": "string", "format": "YYYY-MM-DD", "popis": "Kalendářní datum. V Markdownu také D.M.RRRR bez uvozovek."},
+    "kc": {"json": "integer", "minimum": 0, "jednotka": "Kč"},
+    "kladneKc": {"json": "integer", "minimum": 1, "jednotka": "Kč"},
+    "vysledek": {"json": "integer", "jednotka": "Kč", "popis": "Celé koruny včetně záporných hodnot."},
+    "halere": {"json": "number", "minimum": 0, "jednotka": "Kč", "desetinnychMist": 2},
+    "ciziCastka": {"json": "number", "minimum": 0, "jednotka": "měna platby", "desetinnychMist": 2},
+    "kurz": {"json": "number", "vetsiNez": 0, "jednotka": "Kč za jednotku měny", "desetinnychMist": 6},
+    "procenta": {"json": "number", "minimum": 0, "maximum": 100, "jednotka": "%", "desetinnychMist": 2},
+    "cislo": {"json": "integer", "minimum": 0},
+    "kladne": {"json": "integer", "minimum": 1},
+    "mesic": {"json": "integer", "minimum": 1, "maximum": 12},
+    "pocetMesicu": {"json": "integer", "minimum": 0, "maximum": 12},
+    "den": {"json": "integer", "minimum": 1, "maximum": 31, "popis": "Den v příslušném měsíci."}
+  },
+  "znakProcenta": ["podilNaKapitalu", "podilNaZisku", "podilProcent", "sazba", "sazbaSmlouvy", "spravnaSazba"],
+  "neprenasiSe": ["drivejsiZtraty", "platbyDane", "osvc.prechod", "prace.potvrzeni", "prace.vraceno", "pausalniRezim.zaplaceneZalohy", "pausalniRezim.oznamenePasmo", "pojistne.duchodoveZalohy", "pojistne.zdravotniZalohy"],
+  "csv": {
+    "prodeje": {"povinne": ["id"], "sloupce": ["druh", "datum", "vystaveno", "smluvniDen", "rezim", "mimoradnyProdejMajetku", "sazba", "zarazeni", "puvod", "cena", "sDani", "vedlejsi", "sleva"]},
+    "nakupy": {"povinne": ["id"], "sloupce": ["datum", "vystaveno", "doruceno", "zaklad", "dan", "sazba", "ucel", "zaplaceno", "majetek", "puvodneCtvrtletne"]},
+    "opravy": {"povinne": ["id"], "sloupce": ["puvodni", "duvod", "datum", "zaklad", "vystaveno", "usili", "zjisteno", "doruceno", "spravnaSazba", "zaplaceno", "protistranaCtvrtletne"]},
+    "vyporadani": {"povinne": ["id"], "sloupce": ["obdobi", "datum", "odvod", "vratka"]},
+    "platby": {"povinne": ["id", "prodej"], "sloupce": ["datum", "castka", "urcite", "sazba"], "rodic": "prodeje"},
+    "uplatneni": {"povinne": ["id", "nakup"], "sloupce": ["obdobi", "castka", "podano", "ctvrtletne"], "rodic": "nakupy"}
+  },
+  "skupiny": {
+    "hlavicka": {
+      "zdroj": "CzTax/Variants.lean",
+      "pole": {
+        "korekce": {"typ": "text", "hodnoty": ["formulare", "zadne"], "vychozi": "formulare", "popis": "Jedna volba pro celý dokument."},
+        "odhad": {"typ": "odhad", "priVynechani": "Použijí se parametry zvoleného roku.", "popis": "Jen v ročním plánu mimo evidenci DPH. V řadě patří pod konkrétní rok."}
+      }
+    },
+    "rokRady": {
+      "zdroj": "tools/years.py",
+      "pole": {
+        "odhad": {"typ": "odhad", "priVynechani": "Použijí se parametry zvoleného roku.", "popis": "Samostatné zadání roku bez prevezmi."},
+        "lhutaPriznani": {"typ": "cislo", "hodnoty": [3, 4, 6], "vychozi": 3, "popis": "Počet měsíců."},
+        "mesicPrehledu": {"typ": "mesic", "priVynechani": "Bez přenosu přehledu pro zálohy."}
+      }
+    },
+    "odhad": {
+      "zdroj": "CzTax/Input.lean",
+      "pravidlo": "Rok 1 až 10 let po roce pravidel. Pro každou mzdu zadejte právě jednu z možností, kladnou částku nebo růst v procentech.",
+      "pole": {
+        "pravidlaRoku": {"typ": "kladne", "priVynechani": "Poslední podporovaný rok.", "popis": "Rok pravidel, ze kterých se odhad sestaví."},
+        "prumernaMzda": {"typ": "kladneKc", "priVynechani": "Odvozeno z výchozího roku a růstu.", "vylucuje": ["rustPrumerneMzdy"]},
+        "rustPrumerneMzdy": {"typ": "procenta", "priVynechani": "Vyžaduje pevnou částku.", "vylucuje": ["prumernaMzda"], "popis": "Procenta za rok jako číslo bez znaku %."},
+        "minimalniMzda": {"typ": "kladneKc", "priVynechani": "Odvozeno z výchozího roku a růstu.", "vylucuje": ["rustMinimalniMzdy"]},
+        "rustMinimalniMzdy": {"typ": "procenta", "priVynechani": "Vyžaduje pevnou částku.", "vylucuje": ["minimalniMzda"], "popis": "Procenta za rok jako číslo bez znaku %."},
+        "rozhodnyPrijemDohody": {"typ": "kc", "priVynechani": "Odvozeno při odhadu."}
+      }
+    },
+    "pruzkum": {
+      "zdroj": "CzTax/Linked/Survey.lean",
+      "pravidlo": "Neprázdné seznamy různých hodnot stejného typu jako základ. Nejvýše 1 024 kombinací. Mzda může být částka nebo dvě pololetní částky.",
+      "pole": {
+        "subjekt": {"typ": "id", "povinne": true, "popis": "Osoba nebo domácnost."},
+        "cil": {"typ": "text", "hodnoty": ["nejnizsiDan", "nejvyssiCistyPrijem"], "povinne": true},
+        "seskupitPodle": {"typ": {"seznam": "text"}, "vychozi": [], "popis": "Cesty vybrané mezi měněnými poli.", "jedinecne": true}
+      }
+    },
+    "dpfo": {
+      "zdroj": "CzTax/Variants.lean",
+      "pole": {
+        "zamestnani": {"typ": "kc", "vychozi": 0, "vylucuje": ["mzdyPoMesicich", "prace"], "popis": "Roční úhrn."},
+        "vybranoSrazkou": {"typ": "priznak", "vychozi": false},
+        "zahrnoutSrazkuDpp": {"typ": "priznak", "vychozi": false},
+        "osvc": {"typ": "osvc", "vychozi": {}},
+        "kapital": {"typ": "kapital", "vychozi": {}},
+        "najem": {"typ": "najem", "vychozi": {}},
+        "ostatni": {"typ": "ostatni", "vychozi": {}},
+        "odpocty": {"typ": "odpocty", "vychozi": {}},
+        "osobni": {"typ": "osobni", "vychozi": {}},
+        "pojistne": {"typ": "pojistne", "vychozi": {}},
+        "samostatnyZaklad": {"typ": "samostatnyZaklad", "vychozi": {}},
+        "priznani": {"typ": "priznani", "vychozi": {}},
+        "pausalniRezim": {"typ": "pausalniRezim", "priVynechani": "Nezadáno.", "vylucuje": ["platbyDane"]},
+        "platbyDane": {"typ": "platbyDane", "priVynechani": "Nezadáno.", "vylucuje": ["pausalniRezim"]},
+        "obzp": {"typ": "obzp", "priVynechani": "Nezadáno."},
+        "tok": {"typ": "tok", "priVynechani": "Čistý tok se ze samotné daně neurčí."},
+        "prace": {"typ": "prace", "priVynechani": "Nezadáno.", "vylucuje": ["zamestnani", "mzdyPoMesicich", "dpp"], "popis": "Podrobné pracovní vztahy jednoho člověka."},
+        "mzdyPoMesicich": {"typ": {"seznam": "mesicniMzda"}, "vychozi": [], "vylucuje": ["zamestnani", "prace"]},
+        "dpp": {"typ": {"seznam": "dohoda"}, "vychozi": [], "vylucuje": ["prace"]},
+        "zapocetZahranicniDane": {"typ": {"seznam": "zapocet"}, "vychozi": []},
+        "drivejsiZtraty": {"typ": {"seznam": "ztrataOsoby"}, "vychozi": []}
+      }
+    },
+    "varianta": {
+      "zdroj": "CzTax/Variants.lean",
+      "rozsiruje": "dpfo",
+      "pole": {
+        "spoluprace": {"typ": "spoluprace", "priVynechani": "Nezadáno.", "popis": "Jen samostatný rok. V propojeném plánu použijte domacnost.spoluprace."}
+      }
+    },
+    "spoluprace": {
+      "zdroj": "CzTax/Variants.lean",
+      "pole": {
+        "podilProcent": {"typ": "cislo", "povinne": true, "popis": "Čitatel procentního podílu."},
+        "jmenovatelPodilu": {"typ": "kladne", "vychozi": 1},
+        "mesicu": {"typ": "mesic", "povinne": true, "popis": "Počet měsíců spolupráce."},
+        "umrti": {"typ": "priznak", "vychozi": false},
+        "manzel": {"typ": "partner", "priVynechani": "Druhý poplatník s výchozími údaji."}
+      }
+    },
+    "partner": {
+      "zdroj": "CzTax/Variants.lean",
+      "rozsiruje": "dpfo",
+      "pole": {
+        "nazev": {"typ": "text", "priVynechani": "Odvozeno od názvu varianty."}
+      }
+    },
+    "tok": {
+      "zdroj": "CzTax/Variants.lean",
+      "pole": {
+        "prijato": {"typ": "kc", "povinne": true},
+        "zaplaceno": {"typ": "kc", "povinne": true}
+      }
+    },
+    "osvc": {
+      "zdroj": "CzTax/Input.lean",
+      "pole": {
+        "remeslo": {"typ": "kc", "vychozi": 0, "popis": "Roční příjmy dané činnosti."},
+        "zivnost": {"typ": "kc", "vychozi": 0, "popis": "Roční příjmy dané činnosti."},
+        "najemObchodni": {"typ": "kc", "vychozi": 0, "popis": "Roční příjmy dané činnosti."},
+        "jine": {"typ": "kc", "vychozi": 0, "popis": "Roční příjmy dané činnosti."},
+        "vydaje": {"typ": "text", "hodnoty": ["pausal", "skutecne"], "vychozi": "pausal", "popis": "Při skutecne vyplňte skutecneVydaje."},
+        "skutecneVydaje": {"typ": "kc", "vychozi": 0, "povinneKdyz": {"vydaje": "skutecne"}},
+        "prechod": {"typ": "prechod", "priVynechani": "Bez úpravy při změně výdajů."}
+      }
+    },
+    "prechod": {
+      "zdroj": "CzTax/Input.lean",
+      "pravidlo": "Při paušálních výdajích musejí být dluhy i zásoby nulové.",
+      "pole": {
+        "pohledavky": {"typ": "kc", "vychozi": 0},
+        "dluhy": {"typ": "kc", "vychozi": 0},
+        "zasoby": {"typ": "kc", "vychozi": 0}
+      }
+    },
+    "najem": {
+      "zdroj": "CzTax/Input.lean",
+      "pole": {
+        "prijmy": {"typ": "kc", "vychozi": 0},
+        "vydaje": {"typ": "text", "hodnoty": ["pausal", "skutecne"], "vychozi": "pausal", "popis": "Při skutecne vyplňte skutecneVydaje."},
+        "skutecneVydaje": {"typ": "kc", "vychozi": 0, "povinneKdyz": {"vydaje": "skutecne"}}
+      }
+    },
+    "kapital": {
+      "zdroj": "CzTax/Input.lean",
+      "pole": {
+        "ostatni": {"typ": "kc", "vychozi": 0},
+        "urokyPodnikatelskehoUctu": {"typ": "kc", "vychozi": 0},
+        "zapujcky": {"typ": {"seznam": "zapujcka"}, "vychozi": []},
+        "splaceni": {"typ": {"seznam": "splaceni"}, "vychozi": []},
+        "zahranicniPlneni": {"typ": {"seznam": "plneni"}, "vychozi": []}
+      }
+    },
+    "zapujcka": {
+      "zdroj": "CzTax/Input.lean",
+      "pole": {
+        "uroky": {"typ": "kc", "povinne": true},
+        "zaplaceneUroky": {"typ": "kc", "povinne": true}
+      }
+    },
+    "splaceni": {
+      "zdroj": "CzTax/Input.lean",
+      "pole": {
+        "vyplaceno": {"typ": "kc", "povinne": true},
+        "nabyvaciCena": {"typ": "kc", "povinne": true}
+      }
+    },
+    "plneni": {
+      "zdroj": "CzTax/Input.lean",
+      "pole": {
+        "vyplaceno": {"typ": "kc", "povinne": true},
+        "snizeni": {"typ": "kc", "povinne": true}
+      }
+    },
+    "samostatnyZaklad": {
+      "zdroj": "CzTax/Variants.lean",
+      "pole": {
+        "zahranicniDividendy": {"typ": "kc", "vychozi": 0}
+      }
+    },
+    "zapocet": {
+      "zdroj": "CzTax/Variants.lean",
+      "pole": {
+        "stat": {"typ": "text", "povinne": true},
+        "zaklad": {"typ": "text", "hodnoty": ["obecny", "samostatny"], "vychozi": "obecny"},
+        "prijem": {"typ": "kc", "povinne": true},
+        "dan": {"typ": "kc", "povinne": true},
+        "sazbaSmlouvy": {"typ": "procenta", "povinne": true},
+        "prijem10": {"typ": "kc", "vychozi": 0, "vyzaduje": ["dan10"], "popis": "Jen pro obecný základ."},
+        "dan10": {"typ": "kc", "vychozi": 0, "vyzaduje": ["prijem10"], "popis": "Jen pro obecný základ."}
+      }
+    },
+    "ztrataOsoby": {
+      "zdroj": "CzTax/Input.lean",
+      "pole": {
+        "rok": {"typ": "kladne", "povinne": true, "popis": "Jedinečný rok před aktuálním rokem."},
+        "zustatek": {"typ": "kc", "povinne": true},
+        "uplatnit": {"typ": "kc", "povinne": true},
+        "vzdani": {"typ": "priznak", "vychozi": false}
+      }
+    },
+    "priznani": {
+      "zdroj": "CzTax/Variants.lean",
+      "pole": {
+        "soubezniPlatci": {"typ": "priznak", "priVynechani": "Neznámá skutečnost."},
+        "prohlaseniUVsech": {"typ": "priznak", "priVynechani": "Neznámá skutečnost."}
+      }
+    },
+    "odpocty": {
+      "zdroj": "CzTax/Input.lean",
+      "pole": {
+        "dary": {"typ": "kc", "vychozi": 0},
+        "uroky": {"typ": "kc", "vychozi": 0},
+        "urokyStare": {"typ": "kc", "vychozi": 0},
+        "sporeni": {"typ": "kc", "vychozi": 0},
+        "urokyMesicu": {"typ": "pocetMesicu", "priVynechani": "Při kladných úrocích 12, jinak 0.", "popis": "Kladné úroky vyžadují nejméně jeden měsíc."},
+        "urokyStareMesicu": {"typ": "pocetMesicu", "priVynechani": "Při kladných úrocích 12, jinak 0.", "popis": "Kladné úroky vyžadují nejméně jeden měsíc."},
+        "urokyDomacnostMesicu": {"typ": "pocetMesicu", "priVynechani": "Odvozeno, je-li to jednoznačné.", "popis": "Povinné při dvou kladných částkách úroků za části roku. Počet různých měsíců."},
+        "urokyPodilPoLimitu": {"typ": "kc", "priVynechani": "Bez samostatného přidělení podílu."}
+      }
+    },
+    "osobni": {
+      "zdroj": "CzTax/Input.lean",
+      "pravidlo": "V měsíčních záznamech vynechte mesiceManzela a mesice u dětí.",
+      "pole": {
+        "manzelSDitetemDo3": {"typ": "priznak", "vychozi": false},
+        "manzelZtpp": {"typ": "priznak", "vychozi": false},
+        "ztpp": {"typ": "priznak", "vychozi": false},
+        "prijemManzela": {"typ": "kc", "vychozi": 0, "popis": "V plánu s domácností a uplatněním slevy na manžela zadejte výslovně."},
+        "mesiceManzela": {"typ": {"seznam": "mesic"}, "vychozi": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "popis": "Pouze v ročním zadání.", "jedinecne": true},
+        "invalidita": {"typ": "text", "hodnoty": ["zadna", "1-2", "3"], "vychozi": "zadna", "popis": "Číselné kódy jsou text v uvozovkách."},
+        "deti": {"typ": {"seznam": ["priznak", "dite"]}, "vychozi": [], "popis": "Příznak ZTP/P s pořadím podle pozice nebo objekt s pořadím. Nekombinujte se společným zadáním dětí domácnosti."}
+      }
+    },
+    "dite": {
+      "zdroj": "CzTax/Input.lean",
+      "pole": {
+        "poradi": {"typ": "kladne", "povinne": true},
+        "ztpp": {"typ": "priznak", "vychozi": false},
+        "mesice": {"typ": {"seznam": "mesic"}, "vychozi": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "popis": "Pouze v ročním zadání.", "jedinecne": true}
+      }
+    },
+    "ostatni": {
+      "zdroj": "CzTax/Input.lean",
+      "pole": {
+        "cpPrijmy": {"typ": "halere", "vychozi": 0},
+        "cpNaklady": {"typ": "halere", "vychozi": 0},
+        "cpBezTestu": {"typ": "halere", "vychozi": 0},
+        "cpNakladyBezTestu": {"typ": "halere", "vychozi": 0},
+        "cpUhrn": {"typ": "halere", "priVynechani": "Hodnota cpPrijmy.", "popis": "Nejméně cpPrijmy."},
+        "cpNakladyCasovyTest": {"typ": "halere", "vychozi": 0, "popis": "Jen pro dlouhodobé převody v období 2025."},
+        "akcie": {"typ": {"seznam": "akcie"}, "vychozi": [], "vylucuje": ["cpPrijmy", "cpNaklady", "cpUhrn", "cpBezTestu", "cpNakladyBezTestu", "cpNakladyCasovyTest"], "popis": "Jednotlivé obchody nahrazují souhrnná pole cp."},
+        "kryptoPrijmy": {"typ": "kc", "vychozi": 0},
+        "kryptoNaklady": {"typ": "kc", "vychozi": 0},
+        "kryptoBezTestu": {"typ": "halere", "vychozi": 0, "popis": "Bez kryptoPrevody vyžaduje celé Kč."},
+        "kryptoNakladyBezTestu": {"typ": "halere", "vychozi": 0, "popis": "Bez kryptoPrevody vyžaduje celé Kč."},
+        "kryptoUhrn": {"typ": "kc", "priVynechani": "Bez samostatného ročního úhrnu.", "popis": "Nejméně kryptoPrijmy."},
+        "kryptoCasovyTest": {"typ": {"seznam": "drzeneKrypto"}, "vychozi": []},
+        "kryptoPrevody": {"typ": {"seznam": "prevodKrypta"}, "vychozi": [], "vylucuje": ["kryptoPrijmy", "kryptoNaklady", "kryptoUhrn", "kryptoCasovyTest"]},
+        "prilezitostne": {"typ": "kc", "vychozi": 0},
+        "prilezitostneNaklady": {"typ": "kc", "vychozi": 0},
+        "prijateDary": {"typ": {"seznam": "dar"}, "vychozi": []},
+        "podily": {"typ": {"seznam": "prodejPodilu"}, "vychozi": []},
+        "nemovitosti": {"typ": {"seznam": "nemovitost"}, "vychozi": []}
+      }
+    },
+    "akcie": {
+      "zdroj": "CzTax/Input.lean",
+      "pole": {
+        "nabyti": {"typ": "datum", "povinne": true},
+        "prevod": {"typ": "datum", "povinne": true},
+        "trzba": {"typ": "halere", "povinne": true},
+        "porizovaciCena": {"typ": "halere", "povinne": true},
+        "vydaje": {"typ": "halere", "vychozi": 0},
+        "trzniHodnota2024": {"typ": "halere", "priVynechani": "Nezadáno.", "popis": "Alternativní ocenění při časovém testu."}
+      }
+    },
+    "prodejPodilu": {
+      "zdroj": "CzTax/Input.lean",
+      "pole": {
+        "nabyti": {"typ": "datum", "povinne": true},
+        "prevod": {"typ": "datum", "povinne": true},
+        "cena": {"typ": "halere", "povinne": true},
+        "nabyvaciCena": {"typ": "halere", "povinne": true},
+        "prijato": {"typ": "halere", "priVynechani": "Hodnota cena."},
+        "trzniHodnota2024": {"typ": "halere", "priVynechani": "Nezadáno.", "vylucuje": ["trzniHodnotaPriPrevodu"], "popis": "Dlouhodobý podíl v období 2025, převod nejdříve 31.12.2024."},
+        "trzniHodnotaPriPrevodu": {"typ": "halere", "priVynechani": "Nezadáno.", "vylucuje": ["trzniHodnota2024"], "popis": "Dlouhodobý podíl v období 2025, převod před 31.12.2024."}
+      }
+    },
+    "nemovitost": {
+      "zdroj": "CzTax/Input.lean",
+      "pole": {
+        "nabyti": {"typ": "datum", "povinne": true},
+        "prodej": {"typ": "datum", "povinne": true},
+        "bydlisteOd": {"typ": "datum", "priVynechani": "Nezadáno."},
+        "cena": {"typ": "halere", "povinne": true},
+        "nabyvaciCena": {"typ": "halere", "povinne": true},
+        "vydaje": {"typ": "halere", "vychozi": 0},
+        "bytovaPotreba": {"typ": "priznak", "vychozi": false}
+      }
+    },
+    "drzeneKrypto": {
+      "zdroj": "CzTax/Input.lean",
+      "pole": {
+        "prijmy": {"typ": "halere", "povinne": true},
+        "naklady": {"typ": "halere", "povinne": true}
+      }
+    },
+    "prevodKrypta": {
+      "zdroj": "CzTax/Input.lean",
+      "pole": {
+        "prevod": {"typ": "datum", "povinne": true},
+        "prijmy": {"typ": "halere", "povinne": true},
+        "naklady": {"typ": "halere", "vychozi": 0},
+        "casovyTest": {"typ": "priznak", "vychozi": false}
+      }
+    },
+    "dar": {
+      "zdroj": "CzTax/Input.lean",
+      "pole": {
+        "darce": {"typ": "cislo", "povinne": true, "popis": "Číselná značka dárce."},
+        "castka": {"typ": "kc", "povinne": true},
+        "prilezitostny": {"typ": "priznak", "vychozi": false},
+        "osvobozeni": {"typ": "text", "hodnoty": ["zadne", "pribuzny", "domacnost"], "vychozi": "zadne"}
+      }
+    },
+    "mesicniMzda": {
+      "zdroj": "CzTax/Employment.lean",
+      "pole": {
+        "mesic": {"typ": "mesic", "povinne": true},
+        "hrubaMzda": {"typ": "kc", "povinne": true},
+        "osobni": {"typ": "osobni", "vychozi": {}, "popis": "Měsíční údaje bez seznamů měsíců."},
+        "prohlaseni": {"typ": "priznak", "vychozi": true},
+        "platce": {"typ": "cislo", "priVynechani": "Nezadáno.", "popis": "Číselná značka zaměstnavatele."},
+        "doplatekZdravotniho": {"typ": "text", "hodnoty": ["zadny", "zamestnanec", "zamestnavatel"], "vychozi": "zadny"}
+      }
+    },
+    "dohoda": {
+      "zdroj": "CzTax/Employment.lean",
+      "pole": {
+        "platce": {"typ": "cislo", "povinne": true},
+        "mesic": {"typ": "mesic", "povinne": true},
+        "odmeny": {"typ": {"seznam": "kc"}, "povinne": true, "popis": "Odměny u tohoto plátce v měsíci."},
+        "prohlaseni": {"typ": "priznak", "priVynechani": "Přebírá se ze souběžné mzdy u plátce, jinak ne."},
+        "osobni": {"typ": "osobni", "vychozi": {}, "popis": "Při souběhu se mzdou u téhož plátce zadejte u mzdy."}
+      }
+    },
+    "prace": {
+      "zdroj": "CzTax/Employment.lean",
+      "pole": {
+        "osoba": {"typ": "cislo", "povinne": true, "popis": "Číselná značka osoby."},
+        "vztahy": {"typ": {"seznam": "vztah"}, "vychozi": []},
+        "zdravotni": {"typ": {"seznam": "kryti"}, "vychozi": []},
+        "potvrzeni": {"typ": {"seznam": "potvrzeni"}, "vychozi": []},
+        "vraceno": {"typ": "kc", "vychozi": 0}
+      }
+    },
+    "vztah": {
+      "zdroj": "CzTax/Employment.lean",
+      "pravidlo": "Zadejte právě jedno z polí castka a slozky.",
+      "pole": {
+        "platce": {"typ": "cislo", "povinne": true},
+        "vztah": {"typ": "cislo", "povinne": true},
+        "mesic": {"typ": "mesic", "povinne": true},
+        "od": {"typ": "den", "vychozi": 1},
+        "do": {"typ": "den", "priVynechani": "Poslední den měsíce."},
+        "poSkonceni": {"typ": "mesic", "priVynechani": "Nezadáno.", "vylucuje": ["od", "do"], "popis": "Dřívější měsíc skončení vztahu."},
+        "druh": {"typ": "text", "hodnoty": ["pomer", "poměr", "dpp", "dpc"], "povinne": true},
+        "sjednano": {"typ": "kc", "priVynechani": "Nezadáno.", "popis": "Vynechte u DPP. Příjem bez sjednané částky mimo DPP vyžaduje null v přímém JSON.", "povinneKdyz": {"druh": ["pomer", "poměr", "dpc"]}},
+        "prohlaseni": {"typ": "priznak", "povinne": true},
+        "slevy": {"typ": "priznak", "vychozi": false, "popis": "Při ano vyžaduje podepsané prohlášení."},
+        "osobni": {"typ": "osobni", "vychozi": {}, "popis": "Jen při slevy = ano, bez seznamů měsíců."},
+        "castka": {"typ": "kc", "priVynechani": "Použijí se slozky.", "vylucuje": ["slozky"]},
+        "slozky": {"typ": {"seznam": "slozka"}, "priVynechani": "Použije se castka.", "vylucuje": ["castka"]}
+      }
+    },
+    "slozka": {
+      "zdroj": "CzTax/Employment.lean",
+      "pole": {
+        "druh": {"typ": "text", "hodnoty": ["mzda", "odmena", "nemoc", "odstupne", "nepenezni", "zdravi", "rekreace", "sporeni"], "povinne": true},
+        "castka": {"typ": "kc", "povinne": true},
+        "doklad": {"typ": "text", "priVynechani": "Nezadáno.", "povinneKdyz": {"druh": ["nemoc", "odstupne", "nepenezni", "zdravi", "rekreace", "sporeni"]}},
+        "narok": {"typ": "kc", "vychozi": 0, "popis": "Pouze při nemoci.", "povinneKdyz": {"druh": "nemoc"}}
+      }
+    },
+    "kryti": {
+      "zdroj": "CzTax/Employment.lean",
+      "pole": {
+        "mesic": {"typ": "mesic", "povinne": true},
+        "presPlatce": {"typ": "cislo", "priVynechani": "Nezadáno.", "popis": "Číselná značka plátce doplatku."},
+        "prekazkaZamestnavatele": {"typ": "priznak", "vychozi": false},
+        "osvcMinimum": {"typ": "priznak", "vychozi": false},
+        "doby": {"typ": {"seznam": "doba"}, "vychozi": []}
+      }
+    },
+    "doba": {
+      "zdroj": "CzTax/Employment.lean",
+      "pole": {
+        "od": {"typ": "den", "vychozi": 1},
+        "do": {"typ": "den", "priVynechani": "Poslední den měsíce."},
+        "duvod": {"typ": "text", "hodnoty": ["stat", "nemoc", "osobniPrekazka", "vyjimka", "neplaceneVolno"], "povinne": true}
+      }
+    },
+    "potvrzeni": {
+      "zdroj": "CzTax/Employment.lean",
+      "pole": {
+        "platce": {"typ": "cislo", "povinne": true},
+        "zaklad": {"typ": "kc", "povinne": true}
+      }
+    },
+    "pojistne": {
+      "zdroj": "CzTax/Profile.lean",
+      "pole": {
+        "zdravotniMinimumMesicu": {"typ": "pocetMesicu", "priVynechani": "Odvozeno ze zdravotniZalohy, jinak se zdravotní OSVČ nepočítá."},
+        "duchodoveHlavniMesicu": {"typ": "pocetMesicu", "priVynechani": "Tato činnost není zadána."},
+        "duchodoveHlavniRozhodneMesicu": {"typ": "pocetMesicu", "priVynechani": "Hodnota duchodoveHlavniMesicu.", "vyzaduje": ["duchodoveHlavniMesicu"]},
+        "duchodoveHlavniVykonMesicu": {"typ": "pocetMesicu", "priVynechani": "Vyšší z počtů pro základ a účast.", "vyzaduje": ["duchodoveHlavniMesicu"], "popis": "Součet měsíců výkonu obou činností nepřesáhne 12."},
+        "duchodoveVedlejsiMesicu": {"typ": "pocetMesicu", "priVynechani": "Tato činnost není zadána."},
+        "duchodoveRozhodneMesicu": {"typ": "pocetMesicu", "priVynechani": "Hodnota duchodoveVedlejsiMesicu.", "vyzaduje": ["duchodoveVedlejsiMesicu"]},
+        "duchodoveVedlejsiVykonMesicu": {"typ": "pocetMesicu", "priVynechani": "Vyšší z počtů pro základ a účast.", "vyzaduje": ["duchodoveVedlejsiMesicu"], "popis": "Součet měsíců výkonu obou činností nepřesáhne 12."},
+        "zahajeniOsvc": {"typ": "zahajeni", "priVynechani": "Nezadáno."},
+        "zakladyZeZamestnani": {"typ": "kc", "priVynechani": "Odvozeno ze zadaných mezd.", "popis": "Při podrobném výpočtu musí souhlasit."},
+        "starobniDuchodMesicu": {"typ": "pocetMesicu", "priVynechani": "Nezadáno."},
+        "zdravotniZalohy": {"typ": "zdravotniZalohy", "priVynechani": "Nezadáno."},
+        "duchodoveZalohy": {"typ": "duchodoveZalohy", "priVynechani": "Nezadáno.", "popis": "Vyžaduje jediný druh činnosti s počtem měsíců."},
+        "duchodovaPrihlaska": {"typ": "priznak", "vychozi": false, "popis": "Volba pro jediný druh činnosti s počtem měsíců."},
+        "duchodovyUrcenyZaklad": {"typ": "kc", "priVynechani": "Nezadáno.", "popis": "Volba pro jediný druh činnosti s počtem měsíců."}
+      }
+    },
+    "zahajeni": {
+      "zdroj": "CzTax/Profile.lean",
+      "pole": {
+        "rok": {"typ": "kladne", "povinne": true, "popis": "Nejvýše rok výpočtu."},
+        "posledniPredchoziRok": {"typ": "kladne", "priVynechani": "Nezadáno.", "popis": "Před rokem zahájení."}
+      }
+    },
+    "zdravotniZalohy": {
+      "zdroj": "CzTax/Profile.lean",
+      "pole": {
+        "cinnost": {"typ": {"seznam": "mesic"}, "vychozi": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "jedinecne": true},
+        "stat": {"typ": {"seznam": "mesic"}, "vychozi": [], "jedinecne": true},
+        "jinaVyjimka": {"typ": {"seznam": "mesic"}, "vychozi": [], "jedinecne": true},
+        "zamestnaniHlavniZdroj": {"typ": {"seznam": "mesic"}, "vychozi": [], "jedinecne": true},
+        "neschopnost": {"typ": {"seznam": "mesic"}, "vychozi": [], "jedinecne": true},
+        "zamestnaniSMinimem": {"typ": {"seznam": "mesic"}, "priVynechani": "Odvozeno ze zaměstnání.", "jedinecne": true},
+        "zahajeni": {"typ": "priznak", "vychozi": false, "popis": "Při ano vynechte prehled a dosavadniZaloha."},
+        "dosavadniZaloha": {"typ": "kc", "priVynechani": "Nezadáno.", "popis": "Před přehledem může být povinná."},
+        "prehled": {"typ": "zdravotniPrehled", "priVynechani": "Nezadáno."},
+        "zaplaceno": {"typ": "kc", "priVynechani": "Skutečná platba není známa."}
+      }
+    },
+    "duchodoveZalohy": {
+      "zdroj": "CzTax/Profile.lean",
+      "pole": {
+        "mesice": {"typ": {"seznam": "mesic"}, "vychozi": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "jedinecne": true},
+        "dosavadniZaloha": {"typ": "kc", "vychozi": 0},
+        "prehled": {"typ": "duchodovyPrehled", "priVynechani": "Nezadáno."},
+        "zaplaceno": {"typ": "kc", "priVynechani": "Skutečná platba není známa."}
+      }
+    },
+    "zdravotniPrehled": {
+      "zdroj": "CzTax/Profile.lean",
+      "pole": {
+        "mesic": {"typ": "mesic", "povinne": true},
+        "mesicuVykonu": {"typ": "mesic", "povinne": true, "popis": "Počet měsíců výkonu 1 až 12."},
+        "vymerovaciZaklad": {"typ": "kc", "povinne": true}
+      }
+    },
+    "duchodovyPrehled": {
+      "zdroj": "CzTax/Profile.lean",
+      "pole": {
+        "mesic": {"typ": "mesic", "povinne": true},
+        "mesicuVykonu": {"typ": "mesic", "povinne": true, "popis": "Počet měsíců výkonu 1 až 12."},
+        "danovyZaklad": {"typ": "kc", "povinne": true}
+      }
+    },
+    "platbyDane": {
+      "zdroj": "CzTax/Variants.lean",
+      "pole": {
+        "srazeneZalohy": {"typ": "kc", "povinne": true},
+        "vracenyPreplatek": {"typ": "kc", "vychozi": 0, "popis": "Nejvýše srazeneZalohy."},
+        "ostatniDanoveZalohy": {"typ": "kc", "vychozi": 0},
+        "vyplaceneBonusy": {"typ": "kc", "vychozi": 0}
+      }
+    },
+    "pausalniRezim": {
+      "zdroj": "CzTax/Profile.lean",
+      "pole": {
+        "pasmo": {"typ": "cislo", "hodnoty": [1, 2, 3], "povinne": true},
+        "mesicu": {"typ": "mesic", "vychozi": 12, "popis": "Počet měsíců 1 až 12."},
+        "oznamenePasmo": {"typ": "cislo", "hodnoty": [1, 2, 3], "priVynechani": "Nezadáno."},
+        "zaplaceneZalohy": {"typ": "pausalniPlatby", "priVynechani": "Nezadáno."},
+        "prirazka": {"typ": "priznak", "vychozi": false, "popis": "Jen první pásmo od období 2027."}
+      }
+    },
+    "pausalniPlatby": {
+      "zdroj": "CzTax/Profile.lean",
+      "pole": {
+        "dan": {"typ": "kc", "povinne": true},
+        "duchodove": {"typ": "kc", "povinne": true},
+        "zdravotni": {"typ": "kc", "povinne": true},
+        "srazeneZalohy": {"typ": "kc", "vychozi": 0},
+        "ostatniDanoveZalohy": {"typ": "kc", "vychozi": 0},
+        "vyplaceneBonusy": {"typ": "kc", "vychozi": 0},
+        "ostatniDuchodoveZalohy": {"typ": "kc", "vychozi": 0},
+        "ostatniZdravotniZalohy": {"typ": "kc", "vychozi": 0},
+        "vracenyPreplatek": {"typ": "kc", "vychozi": 0}
+      }
+    },
+    "obzp": {
+      "zdroj": "CzTax/Profile.lean",
+      "pravidlo": "Vyplňte i prázdné seznamy měsíců.",
+      "pole": {
+        "trvalyPobyt": {"typ": "priznak", "povinne": true},
+        "zamestnani": {"typ": {"seznam": "mesic"}, "povinne": true, "jedinecne": true},
+        "osvc": {"typ": {"seznam": "mesic"}, "povinne": true, "jedinecne": true},
+        "stat": {"typ": {"seznam": "mesic"}, "povinne": true, "jedinecne": true}
+      }
+    },
+    "osoba": {
+      "zdroj": "CzTax/Linked/People.lean",
+      "rozsiruje": "dpfo",
+      "pravidlo": "Při propojené mzdě vynechte zamestnani, mzdyPoMesicich, prace a dpp. Při automatických příjmech použijte dalsiTok místo tok.",
+      "pole": {
+        "pouzeEvidence": {"typ": "priznak", "vychozi": false, "popis": "Při ano je dovoleno jen další pole rodice. Pro osobu se nepočítá přiznání."},
+        "rodice": {"typ": {"seznam": "id"}, "vychozi": [], "popis": "Jiné deklarované osoby.", "jedinecne": true},
+        "prohlaseniU": {"typ": ["id", {"mapa": {"seznam": "mesic"}, "klic": "firma"}], "priVynechani": "Při mzdě z firmy v plánu je povinné.", "popis": "Jeden plátce pro celý rok nebo seznamy měsíců podle firem. Prázdný objekt znamená žádné prohlášení."},
+        "zahranicniDividenda": {"typ": "dividenda", "priVynechani": "Nezadáno.", "vylucuje": ["samostatnyZaklad", "zapocetZahranicniDane"]},
+        "dalsiTok": {"typ": "tok", "priVynechani": "Další tok není doložen.", "vylucuje": ["tok"], "popis": "Pouze s automatickými příjmy."},
+        "dph": {"typ": "dphPlanu", "priVynechani": "Nezadáno."}
+      }
+    },
+    "dividenda": {
+      "zdroj": "CzTax/Linked/People.lean",
+      "pole": {
+        "stat": {"typ": "text", "povinne": true},
+        "prijem": {"typ": "kc", "povinne": true},
+        "dan": {"typ": "kc", "povinne": true},
+        "sazbaSmlouvy": {"typ": "procenta", "povinne": true},
+        "zahrnout": {"typ": "priznak", "povinne": true}
+      }
+    },
+    "domacnost": {
+      "zdroj": "CzTax/Linked/Households.lean",
+      "pole": {
+        "clenove": {"typ": {"seznam": "id"}, "povinne": true, "popis": "Osoby včetně evidovaných dětí.", "jedinecne": true},
+        "clenstvi": {"typ": {"mapa": {"seznam": "mesic"}, "klic": "člen"}, "priVynechani": "Pro každého člena celý rok."},
+        "manzele": {"typ": {"seznam": "id"}, "priVynechani": "Nezadáno.", "popis": "Právě dvě různé osoby s vlastním výpočtem.", "jedinecne": true, "delka": 2},
+        "deti": {"typ": {"mapa": "diteRodiny", "klic": "dítě"}, "priVynechani": "Bez společného zadání dětí."},
+        "spoluprace": {"typ": "spolupraceRodiny", "priVynechani": "Nezadáno.", "vyzaduje": ["manzele"]}
+      }
+    },
+    "spolupraceRodiny": {
+      "zdroj": "CzTax/Linked/Households.lean",
+      "pole": {
+        "podnikatel": {"typ": "id", "povinne": true, "popis": "Dva různí manželé z této domácnosti."},
+        "manzel": {"typ": "id", "povinne": true, "popis": "Dva různí manželé z této domácnosti."},
+        "podilProcent": {"typ": "cislo", "povinne": true, "popis": "Čitatel procentního podílu."},
+        "jmenovatelPodilu": {"typ": "kladne", "vychozi": 1},
+        "mesicu": {"typ": "mesic", "povinne": true, "popis": "Počet měsíců spolupráce."},
+        "umrti": {"typ": "priznak", "vychozi": false}
+      }
+    },
+    "diteRodiny": {
+      "zdroj": "CzTax/Linked/Households.lean",
+      "rozsiruje": "dite",
+      "pole": {
+        "rodice": {"typ": {"seznam": "id"}, "povinne": true, "popis": "Oprávnění rodiče z domácnosti.", "jedinecne": true},
+        "uplatnuje": {"typ": ["id", {"mapa": {"seznam": "mesic"}, "klic": "rodič"}], "priVynechani": "Přípustné pouze při výslovném mesice = [].", "popis": "Jeden rodič na celé období nebo rozpis podle rodičů. Každý měsíc nároku přiřaďte právě jednou."}
+      }
+    },
+    "hypoteka": {
+      "zdroj": "CzTax/Linked/Households.lean",
+      "pravidlo": "Při více smlouvách uveďte obstaranoDne a kladné poradi, při části roku i konkrétní mesice.",
+      "pole": {
+        "domacnost": {"typ": "id", "povinne": true},
+        "dluznici": {"typ": {"seznam": "id"}, "povinne": true, "popis": "Členové domácnosti.", "jedinecne": true},
+        "uroky": {"typ": "kc", "povinne": true},
+        "urokyMesicu": {"typ": "pocetMesicu", "priVynechani": "Při kladných úrocích 12, jinak 0.", "vylucuje": ["mesice"], "popis": "Počet měsíců."},
+        "mesice": {"typ": {"seznam": "mesic"}, "priVynechani": "Podle urokyMesicu.", "vylucuje": ["urokyMesicu"], "jedinecne": true},
+        "uplatnuje": {"typ": "text", "povinne": true, "popis": "ID dlužníka nebo rovnymDilem."},
+        "obstaranoDne": {"typ": "datum", "priVynechani": "U jediné smlouvy novější režim."},
+        "poradi": {"typ": "cislo", "vychozi": 0}
+      }
+    },
+    "firma": {
+      "zdroj": "CzTax/Linked/Payments.lean",
+      "pravidlo": "Zadejte vyplataZisku i při nule, nebo ji nahraďte mapou rozhodnuti.",
+      "pole": {
+        "vysledekPredMzdou": {"typ": "vysledek", "priVynechani": "Bez výpočtu DPPO.", "popis": "Výsledek před nákladem na zadané mzdy."},
+        "starsiZisk": {"typ": "kc", "povinne": true},
+        "vyplataZisku": {"typ": "kc", "priVynechani": "Vyžaduje rozhodnuti.", "vylucuje": ["rozhodnuti"], "popis": "Celkem pro všechny příjemce."},
+        "rozhodnutoDne": {"typ": "datum", "priVynechani": "Nezadáno.", "vyzaduje": ["vyplacenoDne"], "popis": "V roce plánu."},
+        "vyplacenoDne": {"typ": "datum", "priVynechani": "Nezadáno.", "vyzaduje": ["rozhodnutoDne"], "popis": "V roce plánu."},
+        "zaverkaDne": {"typ": "datum", "priVynechani": "Nezadáno.", "vyzaduje": ["rozhodnutoDne"]},
+        "rozhodnyDen": {"typ": "datum", "priVynechani": "Datum rozhodnutí.", "vyzaduje": ["rozhodnutoDne"]},
+        "ucast": {"typ": {"mapa": ["ucast", {"seznam": "ucast"}], "klic": "osoba, firma nebo fond"}, "vychozi": {}, "popis": "Rozpis podle příjemců. Při více obdobích vyberte právě jeden účinný záznam."},
+        "rozhodnuti": {"typ": {"mapa": "rozhodnuti", "klic": "rozhodnutí"}, "priVynechani": "Použije se jednoduchá výplata.", "vylucuje": ["vyplataZisku", "zaverkaDne", "rozhodnutoDne", "vyplacenoDne", "rozhodnyDen"]},
+        "kontrolyDrzby": {"typ": {"mapa": {"mapa": "kontrolaDrzby", "klic": "firma nebo fond"}, "klic": "platba"}, "vychozi": {}, "popis": "Pozdější kontrola již vyplaceného podílu."},
+        "mzda": {"typ": {"mapa": ["kc", "mesicMzdy", {"seznam": ["kc", "mesicMzdy"]}], "klic": "osoba"}, "vychozi": {}, "popis": "Jedna měsíční hodnota, dvě pololetí nebo 12 měsíců. Číselná nula znamená měsíc bez vztahu. U osoby zadejte prohlaseniU."},
+        "zauctovaneMzdy": {"typ": "kc", "vychozi": 0, "popis": "Při kladné částce vyplňte vysledekPredMzdou."},
+        "vynosyZahrnuty": {"typ": "priznak", "priVynechani": "Zahrnutí výnosů není doloženo.", "popis": "U přijatých výnosů určete, zda již vstoupily do výsledku."},
+        "primeNaklady": {"typ": "kc", "priVynechani": "Přímé náklady držby nejsou doloženy."},
+        "prokazanaRezie": {"typ": "kc", "priVynechani": "Nezadáno."},
+        "dppo": {"typ": "dppo", "priVynechani": "Nezadáno."},
+        "dph": {"typ": "dphPlanu", "priVynechani": "Nezadáno."}
+      }
+    },
+    "mesicMzdy": {
+      "zdroj": "CzTax/Linked/People.lean",
+      "pole": {
+        "od": {"typ": "den", "vychozi": 1},
+        "do": {"typ": "den", "priVynechani": "Poslední den měsíce."},
+        "castka": {"typ": "kc", "povinne": true},
+        "sjednano": {"typ": "kc", "priVynechani": "Hodnota castka."}
+      }
+    },
+    "ucast": {
+      "zdroj": "CzTax/Linked/Payments.lean",
+      "pravidlo": "Podíl je číslo v procentech nebo zlomek z celku. Musí být kladný a nejvýše 100 %. U člověka vynechte příznaky osvobození a držby.",
+      "pole": {
+        "podilNaZisku": {"typ": ["procenta", "zlomek"], "povinne": true},
+        "podilNaKapitalu": {"typ": ["procenta", "zlomek"], "priVynechani": "Nezadáno.", "popis": "Samostatný údaj pro posouzení účasti."},
+        "drzbaOd": {"typ": "datum", "priVynechani": "Nezadáno."},
+        "platnostOd": {"typ": "datum", "priVynechani": "Bez omezení této meze.", "popis": "Včetně uvedeného dne."},
+        "platnostDo": {"typ": "datum", "priVynechani": "Bez omezení této meze.", "popis": "Včetně uvedeného dne."},
+        "podminkyOsvobozeni": {"typ": "priznak", "priVynechani": "Stav není doložen.", "popis": "Jen pro firmu nebo fond."},
+        "drzbaSplnena": {"typ": "priznak", "priVynechani": "Stav není doložen.", "popis": "Jen pro firmu nebo fond."},
+        "dodatecneSrazeno": {"typ": "priznak", "priVynechani": "Stav není doložen.", "popis": "Jen pro firmu nebo fond."},
+        "uplatnitPredem": {"typ": "priznak", "vychozi": false, "popis": "Jen pro firmu nebo fond."}
+      }
+    },
+    "zlomek": {
+      "zdroj": "CzTax/Linked/Payments.lean",
+      "pole": {
+        "citatel": {"typ": "cislo", "povinne": true},
+        "jmenovatel": {"typ": "kladne", "povinne": true}
+      }
+    },
+    "rozhodnuti": {
+      "zdroj": "CzTax/Linked/Payments.lean",
+      "pole": {
+        "zaverkaDne": {"typ": "datum", "povinne": true},
+        "rozhodnutoDne": {"typ": "datum", "povinne": true},
+        "rozhodnyDen": {"typ": "datum", "priVynechani": "Hodnota rozhodnutoDne."},
+        "zauctovanoDne": {"typ": "datum", "priVynechani": "Hodnota rozhodnutoDne."},
+        "ucast": {"typ": {"mapa": ["ucast", {"seznam": "ucast"}], "klic": "osoba, firma nebo fond"}, "priVynechani": "Převezme se účast z firmy."},
+        "platby": {"typ": {"mapa": "vyplata", "klic": "platba"}, "povinne": true, "popis": "Neprázdná mapa. ID platby se u firmy nesmí opakovat."},
+        "zaokrouhleni": {"typ": "text", "hodnoty": ["dolu"], "priVynechani": "Vyžadují se celé podíly v Kč.", "popis": "Zbytek zůstane firmě."}
+      }
+    },
+    "vyplata": {
+      "zdroj": "CzTax/Linked/Payments.lean",
+      "pole": {
+        "den": {"typ": "datum", "povinne": true},
+        "castka": {"typ": "kc", "povinne": true}
+      }
+    },
+    "kontrolaDrzby": {
+      "zdroj": "CzTax/Linked/Payments.lean",
+      "pole": {
+        "drzbaOd": {"typ": "datum", "povinne": true},
+        "rozhodnyDen": {"typ": "datum", "povinne": true},
+        "podilNaKapitalu": {"typ": ["procenta", "zlomek"], "povinne": true},
+        "hrube": {"typ": "kc", "povinne": true},
+        "drzbaSplnena": {"typ": "priznak", "priVynechani": "Stav není doložen."},
+        "dodatecneSrazeno": {"typ": "priznak", "priVynechani": "Stav není doložen."}
+      }
+    },
+    "sverenskyFond": {
+      "zdroj": "CzTax/Linked/Trusts.lean",
+      "pole": {
+        "zakladatel": {"typ": "id", "povinne": true, "popis": "ID osoby."},
+        "spravci": {"typ": {"seznam": "id"}, "povinne": true, "popis": "Z deklarovaných osob.", "jedinecne": true},
+        "obmysleni": {"typ": {"seznam": "id"}, "povinne": true, "popis": "Osoby s vlastním výpočtem.", "jedinecne": true},
+        "jednajiSpolecne": {"typ": "priznak", "vychozi": false},
+        "platnost": {"typ": "platnostRoli", "priVynechani": "Role bez časového omezení."},
+        "ziskKPlneni": {"typ": "kc", "povinne": true},
+        "majetek": {"typ": {"mapa": "zdrojFondu", "klic": "zdroj"}, "vychozi": {}},
+        "plneni": {"typ": {"mapa": "plneniFondu", "klic": "událost"}, "vychozi": {}},
+        "vynosyZahrnuty": {"typ": "priznak", "priVynechani": "Zahrnutí výnosů není doloženo.", "popis": "U přijatých výnosů určete, zda již vstoupily do výsledku."},
+        "primeNaklady": {"typ": "kc", "priVynechani": "Přímé náklady držby nejsou doloženy."},
+        "prokazanaRezie": {"typ": "kc", "priVynechani": "Nezadáno."},
+        "dppo": {"typ": "dppo", "priVynechani": "Nezadáno."},
+        "ceskyFond": {"typ": "priznak", "priVynechani": "Nezadáno.", "popis": "Při zadání výnosů, nákladů nebo dppo je nutné ano."},
+        "vynosy": {"typ": "kc", "priVynechani": "Nezadáno.", "vyzaduje": ["naklady", "ceskyFond"]},
+        "naklady": {"typ": "kc", "priVynechani": "Nezadáno.", "vyzaduje": ["vynosy", "ceskyFond"]}
+      }
+    },
+    "platnostRoli": {
+      "zdroj": "CzTax/Linked/Trusts.lean",
+      "pole": {
+        "spravci": {"typ": {"mapa": "platnost", "klic": "osoba"}, "vychozi": {}},
+        "obmysleni": {"typ": {"mapa": "platnost", "klic": "osoba"}, "vychozi": {}}
+      }
+    },
+    "platnost": {
+      "zdroj": "CzTax/Linked/Trusts.lean",
+      "pole": {
+        "od": {"typ": "datum", "priVynechani": "Bez omezení této meze."},
+        "do": {"typ": "datum", "priVynechani": "Bez omezení této meze."}
+      }
+    },
+    "zdrojFondu": {
+      "zdroj": "CzTax/Linked/Trusts.lean",
+      "pole": {
+        "vyclenil": {"typ": "id", "priVynechani": "Nezadáno.", "popis": "ID osoby, která majetek vložila."},
+        "zustatek": {"typ": "kc", "povinne": true},
+        "zpusob": {"typ": "text", "hodnoty": ["zaZivota", "proPripadSmrti", "neznamy"], "vychozi": "zaZivota", "popis": "Při více zdrojích zadejte výslovně."},
+        "nabytoDne": {"typ": "datum", "priVynechani": "Nezadáno.", "popis": "Povinné také při více zdrojích.", "povinneKdyz": {"zpusob": "proPripadSmrti"}},
+        "vztah": {"typ": {"mapa": "text", "klic": "obmyšlený"}, "vychozi": {}, "popis": "Vztah k původci zdroje.", "hodnotyPolozek": ["pribuzny", "domacnost"]}
+      }
+    },
+    "plneniFondu": {
+      "zdroj": "CzTax/Linked/Trusts.lean",
+      "pole": {
+        "den": {"typ": "datum", "povinne": true, "popis": "V roce plánu."},
+        "prijemce": {"typ": "id", "povinne": true, "popis": "Aktivní obmyšlený."},
+        "castka": {"typ": "kc", "povinne": true},
+        "poradi": {"typ": "cislo", "vychozi": 0, "popis": "Rozlišuje plnění stejného dne."},
+        "cerpani": {"typ": {"mapa": "kc", "klic": "zdroj"}, "priVynechani": "Jediný zdroj se čerpá automaticky, u více zdrojů rozepište čerpání."},
+        "ziskPred": {"typ": "kc", "priVynechani": "Nezadáno.", "popis": "Potvrzení před výplatou při souběhu s přijatým výnosem nebo hospodařením fondu."}
+      }
+    },
+    "zahranicniSubjekt": {
+      "zdroj": "CzTax/Linked/International.lean",
+      "pole": {
+        "rezidence": {"typ": "text", "povinne": true, "popis": "Stát mimo CZ."},
+        "forma": {"typ": "text", "povinne": true},
+        "role": {"typ": "text", "hodnoty": ["matka", "dcera", "fond"], "povinne": true},
+        "klasifikace": {"typ": "text", "priVynechani": "U fondu zůstane povaha příjmu nedoložená.", "popis": "Pro uznanou výplatu z fondu zadejte podilNaZisku."},
+        "platby": {"typ": {"mapa": "zahranicniPlatba", "klic": "platba"}, "vychozi": {}}
+      }
+    },
+    "zahranicniPlatba": {
+      "zdroj": "CzTax/Linked/International.lean",
+      "pravidlo": "Úplnost podkladů ověřuje model. Chybějící údaje o smlouvě a příjemci mohou ponechat zdanění otevřené.",
+      "pole": {
+        "protistrana": {"typ": "id", "povinne": true, "popis": "Pro zahraniční matku česká firma, jinak firma nebo osoba s vlastním výpočtem."},
+        "skutecnyPrijemce": {"typ": "id", "priVynechani": "Nezadáno.", "popis": "ID skutečného příjemce platby."},
+        "statZdroje": {"typ": "text", "povinne": true, "popis": "CZ při výplatě zahraniční matce, jinak rezidence."},
+        "mena": {"typ": "text", "povinne": true},
+        "kurz": {"typ": "kurz", "povinne": true, "popis": "Pro CZK zadejte 1."},
+        "castka": {"typ": "ciziCastka", "povinne": true},
+        "srazka": {"typ": "ciziCastka", "priVynechani": "Srážka není doložena."},
+        "castkaKc": {"typ": "kc", "priVynechani": "Celý výsledek přepočtu.", "popis": "Při necelém přepočtu doložte zaokrouhlení dolů nebo nahoru."},
+        "srazkaKc": {"typ": "kc", "priVynechani": "Celý výsledek přepočtu.", "popis": "Při necelém přepočtu doložte zaokrouhlení dolů nebo nahoru."},
+        "smlouva": {"typ": "text", "priVynechani": "Nezadáno."},
+        "sazbaSmlouvy": {"typ": "procenta", "priVynechani": "Smluvní režim není doložen."},
+        "osvobozeno": {"typ": "priznak", "priVynechani": "Pro osobu ne, jinak stav není doložen."},
+        "den": {"typ": "datum", "povinne": true, "popis": "V roce plánu."}
+      }
+    },
+    "dppo": {
+      "zdroj": "CzTax/Linked/Payments.lean",
+      "pravidlo": "Volby výpočtu firmy nebo fondu v plánu. Samostatný vstup JSON příkazu dppo má další pole.",
+      "pole": {
+        "polozky": {"typ": {"seznam": "polozkaFirmy"}, "vychozi": []},
+        "majetek": {"typ": {"seznam": "majetekFirmy"}, "vychozi": []},
+        "ztraty": {"typ": {"seznam": "ztrataFirmy"}, "vychozi": []},
+        "stanovenaZtrata": {"typ": "kc", "priVynechani": "Nezadáno."},
+        "vzdani": {"typ": "priznak", "vychozi": false},
+        "predchoziDan": {"typ": "kc", "vychozi": 0},
+        "zapoctenaSrazka": {"typ": "kc", "vychozi": 0},
+        "podani": {"typ": "text", "hodnoty": ["radne", "elektronicky", "poradce", "audit"], "vychozi": "radne"},
+        "dalsiPodani": {"typ": "text", "hodnoty": ["radne", "elektronicky", "poradce", "audit"], "priVynechani": "Hodnota podani."},
+        "podano": {"typ": "datum", "priVynechani": "Nezadáno."},
+        "zalohy": {"typ": {"seznam": "zalohaFirmy"}, "vychozi": []}
+      }
+    },
+    "zalohaFirmy": {
+      "zdroj": "CzTax/Company.lean",
+      "pole": {
+        "splatnost": {"typ": "datum", "povinne": true},
+        "zaplaceno": {"typ": "datum", "povinne": true},
+        "castka": {"typ": "kc", "povinne": true}
+      }
+    },
+    "polozkaFirmy": {
+      "zdroj": "CzTax/Company.lean",
+      "pravidlo": "U smluvní pokuty a obou druhů pojistného vyplňte zaplaceno nebo neuhrazeno = ano.",
+      "pole": {
+        "id": {"typ": "text", "povinne": true},
+        "duvod": {"typ": "text", "hodnoty": ["vynos", "mimoPredmet", "osvobozeno", "samostatnyZaklad", "srazka", "naklad", "souvisejici", "reprezentace", "pokuta", "smluvniPokuta", "pojistneFirmy", "pojistneSrazene"], "povinne": true},
+        "castka": {"typ": "kc", "povinne": true},
+        "vynos": {"typ": "text", "priVynechani": "Nezadáno.", "popis": "Odkaz na ID výnosu.", "povinneKdyz": {"duvod": "souvisejici"}},
+        "puvodniKonec": {"typ": "datum", "priVynechani": "Konec období."},
+        "zaplaceno": {"typ": "datum", "priVynechani": "Nezadáno."},
+        "neuhrazeno": {"typ": "priznak", "vychozi": false, "popis": "Při ano vynechte zaplaceno."}
+      }
+    },
+    "majetekFirmy": {
+      "zdroj": "CzTax/Company.lean",
+      "pravidlo": "U počátečního stavu vyplňte odepsano a let, u M1 také uznano.",
+      "pole": {
+        "id": {"typ": "text", "povinne": true},
+        "zatrideni": {"typ": "text", "povinne": true},
+        "druh": {"typ": "text", "hodnoty": ["vec", "stavba", "m1"], "povinne": true},
+        "zarazeno": {"typ": "datum", "povinne": true},
+        "skupina": {"typ": "cislo", "hodnoty": [1, 2, 3, 4, 5, 6], "povinne": true, "popis": "U M1 skupina 2."},
+        "metoda": {"typ": "text", "hodnoty": ["rovnomerna", "zrychlena", "mimoradna"], "povinne": true},
+        "cena": {"typ": "kc", "povinne": true},
+        "ucetniOdpis": {"typ": "kc", "povinne": true},
+        "vedlejsi": {"typ": "kc", "vychozi": 0},
+        "zhodnoceni": {"typ": "kc", "vychozi": 0},
+        "odepsano": {"typ": "kc", "vychozi": 0},
+        "ucetniZustatek": {"typ": "kc", "vychozi": 0},
+        "let": {"typ": "cislo", "vychozi": 0},
+        "nadRok": {"typ": "priznak", "povinne": true},
+        "zvysenaCena": {"typ": "priznak", "vychozi": false},
+        "prerusit": {"typ": "priznak", "vychozi": false},
+        "uznano": {"typ": ["kc", "zlomek"], "vychozi": 0, "popis": "Dříve uznaná částka v Kč."},
+        "vyrazeni": {"typ": "datum", "priVynechani": "Nezadáno."},
+        "prvniOdpisovatel": {"typ": "priznak", "priVynechani": "Nezadáno.", "popis": "Při mimořádném odpisu musí být ano.", "povinneKdyz": {"metoda": "mimoradna"}},
+        "bezemisni": {"typ": "priznak", "priVynechani": "Nezadáno.", "popis": "Při mimořádném odpisu musí být ano.", "povinneKdyz": {"metoda": "mimoradna"}}
+      }
+    },
+    "ztrataFirmy": {
+      "zdroj": "CzTax/Company.lean",
+      "pole": {
+        "od": {"typ": "datum", "povinne": true},
+        "do": {"typ": "datum", "povinne": true},
+        "poradi": {"typ": "kladne", "povinne": true},
+        "pozadovano": {"typ": "kc", "povinne": true},
+        "stanovena": {"typ": "kc", "povinne": true},
+        "pouzito": {"typ": "kc", "vychozi": 0},
+        "vzdani": {"typ": "priznak", "vychozi": false},
+        "zmena": {"typ": "zmenaFirmy", "vychozi": {}}
+      }
+    },
+    "zmenaFirmy": {
+      "zdroj": "CzTax/Company.lean",
+      "pole": {
+        "kapital": {"typ": "procenta", "vychozi": 0},
+        "hlasy": {"typ": "procenta", "vychozi": 0},
+        "ovladnuti": {"typ": "priznak", "vychozi": false},
+        "stejnaCinnost": {"typ": "procenta", "priVynechani": "Nezadáno."}
+      }
+    },
+    "evidence": {
+      "zdroj": "tools/scenario_vat.py",
+      "pole": {
+        "dph": {"typ": "dph", "povinne": true}
+      }
+    },
+    "formy": {
+      "zdroj": "tools/legal_form.py",
+      "rozsiruje": "evidence",
+      "pravidlo": "Pouze se samostatnou evidencí DPH a volbou --formy.",
+      "pole": {
+        "cinnost": {"typ": "text", "hodnoty": ["zivnost", "remeslo", "jine", "najemObchodni"], "vychozi": "zivnost"},
+        "osobni": {"typ": "osobni", "vychozi": {}},
+        "nakladySro": {"typ": "kc", "vychozi": 0},
+        "zdravotniPojisteniJinak": {"typ": "priznak", "vychozi": true},
+        "kRozdeleni": {"typ": "kc", "priVynechani": "Nezadáno."},
+        "vyplatitNejvyse": {"typ": "kc", "priVynechani": "Nezadáno."},
+        "polozky": {"typ": {"seznam": "polozkaFirmy"}, "vychozi": []},
+        "majetek": {"typ": {"seznam": "majetekFirmy"}, "vychozi": []},
+        "ztraty": {"typ": {"seznam": "ztrataFirmy"}, "vychozi": []}
+      }
+    },
+    "dph": {
+      "zdroj": "CzTax/Vat.lean",
+      "pravidlo": "Zadávejte bez vlastního roku. ID dokladů jsou jedinečná. U pojmenovaných řádků s idZKlice pole id uvnitř vynechte.",
+      "pole": {
+        "keDni": {"typ": "datum", "priVynechani": "Konec roku."},
+        "platceOd": {"typ": "datum", "priVynechani": "Nezadáno.", "vylucuje": ["rozhodnuti"]},
+        "rozhodnuti": {"typ": "datum", "priVynechani": "Nezadáno.", "vylucuje": ["platceOd"], "popis": "Den oznámení rozhodnutí."},
+        "volba": {"typ": "datum", "priVynechani": "Nezadáno."},
+        "oznameno": {"typ": "datum", "priVynechani": "Nezadáno."},
+        "nespolehlivyOd": {"typ": "datum", "priVynechani": "Nezadáno."},
+        "ctvrtletne": {"typ": "priznak", "vychozi": false},
+        "pokracovani": {"typ": "priznak", "vychozi": false},
+        "vyjimka": {"typ": "priznak", "vychozi": false},
+        "skupina": {"typ": "priznak", "vychozi": false},
+        "minulyObrat": {"typ": "halere", "vychozi": 0, "povinneKdyz": {"ctvrtletne": true}},
+        "zauctovani": {"typ": {"mapa": "datum", "klic": "prodej nebo nákup"}, "priVynechani": "Datum plnění."},
+        "prodeje": {"typ": [{"seznam": "prodej"}, {"mapa": "prodej", "klic": "řádek", "idZKlice": true}], "vychozi": [], "popis": "Také z místního CSV."},
+        "nakupy": {"typ": [{"seznam": "nakup"}, {"mapa": "nakup", "klic": "řádek", "idZKlice": true}], "vychozi": [], "popis": "Také z místního CSV."},
+        "opravy": {"typ": [{"seznam": "oprava"}, {"mapa": "oprava", "klic": "řádek", "idZKlice": true}], "vychozi": [], "popis": "Také z místního CSV."},
+        "vyporadani": {"typ": [{"seznam": "vyporadani"}, {"mapa": "vyporadani", "klic": "řádek"}], "vychozi": [], "popis": "Také z místního CSV."}
+      }
+    },
+    "dphPlanu": {
+      "zdroj": "CzTax/Linked/Vat.lean",
+      "rozsiruje": "dph",
+      "pravidlo": "Vyplňte některou ze čtyř tabulek a zahrnuto, nebo potvrzenaNula = ano.",
+      "pole": {
+        "potvrzenaNula": {"typ": "priznak", "vychozi": false, "popis": "Při ano vynechte doklady, vypořádání i vazby."},
+        "zahrnuto": {"typ": "priznak", "priVynechani": "Při potvrzené nule ano, jinak povinné.", "popis": "Jsou hodnoty z evidence již v ročním vstupu osoby či firmy?"},
+        "vazby": {"typ": {"mapa": "id", "klic": "doklad"}, "vychozi": {}, "popis": "ID protistrany v plánu se stejným ID dokladu."}
+      }
+    },
+    "prodej": {
+      "zdroj": "CzTax/Vat/Input.lean",
+      "pole": {
+        "id": {"typ": "text", "povinne": true},
+        "druh": {"typ": "text", "hodnoty": ["sluzba", "zbozi", "dilci", "dilo"], "povinne": true},
+        "datum": {"typ": "datum", "povinne": true},
+        "vystaveno": {"typ": "datum", "priVynechani": "Nezadáno."},
+        "smluvniDen": {"typ": "datum", "priVynechani": "Nezadáno.", "popis": "Jen pro druh dilo."},
+        "rezim": {"typ": "text", "hodnoty": ["zdanitelne", "osvobozenoSNarokem", "osvobozenoObrat", "osvobozenoOstatni", "prilezitostneDoplnkove"], "vychozi": "zdanitelne"},
+        "mimoradnyProdejMajetku": {"typ": "priznak", "vychozi": false},
+        "sazba": {"typ": "cislo", "hodnoty": [12, 21], "priVynechani": "Nezadáno.", "popis": "Vynechte mimo režim zdanitelne.", "povinneKdyz": {"rezim": "zdanitelne"}},
+        "zarazeni": {"typ": "text", "povinne": true},
+        "puvod": {"typ": "text", "povinne": true},
+        "cena": {"typ": "halere", "povinne": true},
+        "sDani": {"typ": "priznak", "povinne": true},
+        "vedlejsi": {"typ": "halere", "vychozi": 0},
+        "sleva": {"typ": "halere", "vychozi": 0},
+        "platby": {"typ": [{"seznam": "platbaDph"}, {"mapa": "platbaDph", "klic": "řádek"}], "vychozi": [], "popis": "V CSV se připojuje k dokladu podle jeho ID."}
+      }
+    },
+    "platbaDph": {
+      "zdroj": "CzTax/Vat/Input.lean",
+      "pole": {
+        "datum": {"typ": "datum", "povinne": true},
+        "castka": {"typ": "halere", "povinne": true},
+        "urcite": {"typ": "priznak", "vychozi": false, "popis": "U zálohy před zdanitelným plněním vyplňte výslovně."},
+        "sazba": {"typ": "cislo", "hodnoty": [12, 21], "priVynechani": "Sazba prodeje.", "popis": "Jen pro určitou zálohu."}
+      }
+    },
+    "nakup": {
+      "zdroj": "CzTax/Vat/Purchases.lean",
+      "pole": {
+        "id": {"typ": "text", "povinne": true},
+        "datum": {"typ": "datum", "povinne": true},
+        "vystaveno": {"typ": "datum", "priVynechani": "Nezadáno."},
+        "doruceno": {"typ": "datum", "priVynechani": "Nezadáno."},
+        "zaplaceno": {"typ": "datum", "priVynechani": "Nezadáno."},
+        "zaklad": {"typ": "halere", "povinne": true},
+        "dan": {"typ": "halere", "povinne": true},
+        "sazba": {"typ": "cislo", "hodnoty": [12, 21], "povinne": true},
+        "ucel": {"typ": "text", "hodnoty": ["plny", "bezNaroku", "reprezentace"], "povinne": true, "popis": "Smíšené využití model odmítne."},
+        "majetek": {"typ": "priznak", "vychozi": false},
+        "puvodneCtvrtletne": {"typ": "priznak", "vychozi": false, "popis": "U nároku z roku 2024 zadejte výslovně."},
+        "uplatneni": {"typ": [{"seznam": "uplatneni"}, {"mapa": "uplatneni", "klic": "řádek"}], "vychozi": [], "popis": "V CSV se připojuje k dokladu podle jeho ID."}
+      }
+    },
+    "uplatneni": {
+      "zdroj": "CzTax/Vat/Purchases.lean",
+      "pole": {
+        "obdobi": {"typ": "datum", "povinne": true, "popis": "Poslední den období."},
+        "castka": {"typ": "halere", "povinne": true},
+        "podano": {"typ": "datum", "priVynechani": "Nezadáno."},
+        "ctvrtletne": {"typ": "priznak", "priVynechani": "Podle režimu běžného roku. V jiném roce zadejte výslovně."}
+      }
+    },
+    "oprava": {
+      "zdroj": "CzTax/Vat/Corrections.lean",
+      "pole": {
+        "id": {"typ": "text", "povinne": true},
+        "puvodni": {"typ": "text", "povinne": true, "popis": "ID původního dokladu."},
+        "duvod": {"typ": "text", "hodnoty": ["sleva", "vraceni", "storno", "zvyseni", "chyba"], "povinne": true},
+        "datum": {"typ": "datum", "povinne": true},
+        "vystaveno": {"typ": "datum", "povinne": true},
+        "usili": {"typ": "datum", "povinne": true},
+        "zjisteno": {"typ": "datum", "povinne": true},
+        "doruceno": {"typ": "datum", "povinne": true},
+        "zaklad": {"typ": "halere", "priVynechani": "Nezadáno.", "popis": "Vynechte u storna a chyby.", "povinneKdyz": {"duvod": ["sleva", "vraceni", "zvyseni"]}},
+        "spravnaSazba": {"typ": "cislo", "hodnoty": [12, 21], "priVynechani": "Nezadáno.", "popis": "Jen u chyby.", "povinneKdyz": {"duvod": "chyba"}},
+        "zaplaceno": {"typ": "datum", "priVynechani": "Nezadáno."},
+        "protistranaCtvrtletne": {"typ": "priznak", "vychozi": false}
+      }
+    },
+    "vyporadani": {
+      "zdroj": "CzTax/Vat/Returns.lean",
+      "pravidlo": "Jedna kladná částka, odvod nebo vratka.",
+      "pole": {
+        "obdobi": {"typ": "datum", "povinne": true},
+        "datum": {"typ": "datum", "povinne": true},
+        "odvod": {"typ": "halere", "vychozi": 0},
+        "vratka": {"typ": "halere", "vychozi": 0}
+      }
+    }
+  }
+}

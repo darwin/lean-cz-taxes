@@ -97,6 +97,8 @@ def example_command(line):
         return [sys.executable, *line.split()[1:]]
     if re.fullmatch(r"\./cz-tax dph examples/scenare/[\w-]+\.md( --formy)?( --json)?", line):
         return [ROOT / "cz-tax", *shlex.split(line)[1:]]
+    if re.fullmatch(r"\./cz-tax katalog(?: [A-Za-z][A-Za-z0-9_]*(?: [A-Za-z][A-Za-z0-9_.]*)?)?( --json)?", line):
+        return [ROOT / "cz-tax", *shlex.split(line)[1:]]
     if re.fullmatch(r"\./cz-tax init (--list|--sablona [a-z]+ --rok [0-9]{4})( --json)?", line):
         return [ROOT / "cz-tax", *shlex.split(line)[1:]]
     if re.fullmatch(r"\./cz-tax (pending|check|compile|show|diff|run|years|report|epo guide) "

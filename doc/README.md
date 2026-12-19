@@ -16,6 +16,8 @@
 - [Tři příběhy](pribehy.md) ukazují, jak s agentem porovnat režimy OSVČ, prodej cenných papírů a přenos ztráty.
 - [Deset scénářů při dvou návštěvách](../examples/zkousky/README.md) vede od dotazů na chybějící údaje po výpočet nové varianty nebo dalšího roku.
 - [Scénáře v Markdownu](scenare.md) vysvětlují zápis, vkládání podkladů, dědění variant a propojení roků.
+- [Gramatika scénářů](gramatika/v1.md) doplňuje [EBNF](gramatika/v1.ebnf) o [katalog polí v JSON](gramatika/katalog-v1.json)
+  a [ověřené příklady](gramatika/priklady.md).
 - [Zaměstnání a dohody](vstup/prijmy.md#zaměstnání-a-dohody) vysvětlují, jak zadat mzdu, DPP a DPČ u jednoho i více plátců.
 - [Reference vstupního JSON](vstup.md) popisuje jednotlivá pole a výchozí hodnoty.
 - [Propojené scénáře](propojene-scenare.md) porovnají volby rodičů a společníka ve dvou firmách.

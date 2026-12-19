@@ -22,6 +22,12 @@ zachovej [verzi zápisu](../../doc/scenare.md#verze-zápisu). Bez hlavičky plat
 Při chybě `verze` popiš konflikt mezi soubory, zkontroluj sdílení podkladů s dalšími roky
 a vysvětli dopady migrace. Nepřepisuj číslo kvůli průchodu kontrolou.
 
+Pro [gramatiku verze 1](../../doc/gramatika/v1.md) máš [EBNF](../../doc/gramatika/v1.ebnf),
+[katalog polí](../../doc/gramatika/katalog-v1.json) a [ukázky s vysvětlením chyb](../../doc/gramatika/priklady.md).
+Názvy, typy, výchozí hodnoty a vazby polí ověřuj po částech. Kontexty vypíše `./cz-tax katalog`.
+Pro OSVČ zkus `./cz-tax katalog varianta osvc.vydaje --json`. U propojeného plánu použij druh subjektu
+a cestu bez jeho ID, třeba `./cz-tax katalog firma mzda.jan --json`. Hotový vstup vždy ověř příkazem pro daný výpočet.
+
 Při [ručním zápisu](../../doc/scenare.md#ruční-zápis) zachovej styl dokumentu. Můžeš použít
 `15.3.2026`, `ano` a `ne`, částky s volitelným `Kč` a jednoduché názvy bez uvozovek.
 Pro seznam použij třeba `clenove: jan eva`, `mesice: 1..6` nebo `mzda.jan: 6x60000 6x90000`.

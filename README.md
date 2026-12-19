@@ -104,6 +104,9 @@ Agentovi s přístupem k souborům a terminálu můžete dát rovnou tento úkol
 Jak se k plánu vrátit za rok, ukazuje [jeden živnostník ve třech letech](examples/denik/README.md).
 Příkaz `./cz-tax pending examples/denik/vyhled.md` dohledá, co ještě čeká na potvrzení.
 
+[Gramatika scénářů](doc/gramatika/v1.md) a [katalog polí](doc/gramatika/katalog-v1.json) pomohou s vlastním
+zápisem. Třeba `./cz-tax katalog varianta osvc.vydaje --json` vypíše možnosti a výchozí volbu pro výdaje OSVČ.
+
 [Návod pro agenta](skills/cz-taxes/SKILL.md) · [Soukromí a nastavení](doc/s-agentem.md#první-návštěva) ·
 [Ukázkové rozhovory](doc/pribehy.md) · [Deset scénářů při další návštěvě](examples/zkousky/README.md)
 

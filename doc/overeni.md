@@ -146,6 +146,12 @@ U [mapy nástrojů](../tools/README.md) také vyžaduje odkaz na každý modul, 
 ověřujeme jedinečnost čísel a shodu indexu s názvy souborů, daty a titulky v pořadí podle čísla.
 U scénářů a podkladů v `examples/` kontrolujeme výslovnou [verzi zápisu](scenare.md#verze-zápisu).
 
+[Kontrola gramatiky a katalogu](../tools/test_grammar.py) ověřuje stavbu a odkazy pravidel
+[EBNF](gramatika/v1.ebnf), porovnává seznamy polí v [katalogu](gramatika/katalog-v1.json) s Leanem,
+Pythonem a sloupci CSV a prochází cesty a typy v ukázkových scénářích. V [příkladech zápisu](gramatika/priklady.md)
+označte záměrnou chybu například `<!-- chyba: zapis platné datum -->`. Skutečný příkaz `check --json`
+musí u prvního problému vrátit očekávaný druh chyby a uvedený úryvek zprávy.
+
 Chcete-li ověřit spustitelný příklad, na řádek těsně nad blok kódu vložte `<!-- overit -->`.
 Kontrola přijímá `dane`, celý dokument `markdown`, roční `json`, `lean` a vybrané příkazy `bash`.
 Pro samostatný formát uveďte i nástroj, například `<!-- overit: sro -->` před blokem `json`.

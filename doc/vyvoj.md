@@ -12,7 +12,9 @@ commitů drží [AGENTS.md](../AGENTS.md).
 [Rozhodnutí o architektuře](../adrs/README.md) vysvětlují, proč [výpočet a důkazy sdílejí stejné funkce](../adrs/0001-2026-12-09-model-v-leanu.md),
 jak [ověřujeme citace](../adrs/0006-2026-12-09-citace-pravidel.md) a proč [skládáme řadu let z ročních výpočtů](../adrs/0010-2026-12-11-rada-let.md).
 Při změně překladače ověřte [pravidla verzování](../adrs/0017-2026-12-15-verze-scenaru.md)
-a aktualizujte [specifikaci zápisu](scenare.md#verze-zápisu).
+a aktualizujte [návod k zápisu](scenare.md#verze-zápisu), [gramatiku](gramatika/v1.md)
+i [příklady](gramatika/priklady.md). Při změně polí aktualizujte [katalog](gramatika/katalog-v1.json)
+a ověřte přes `just check-docs` i výpis `./cz-tax katalog` pro dotčené cesty.
 
 ## Od scénáře k dokladu
 
