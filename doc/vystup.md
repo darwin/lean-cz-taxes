@@ -194,6 +194,8 @@ obě strany téže platby. Každé `osoby.<id>.doklad` odkazuje od nuly do sezna
 Tam najdete roční `vstup` včetně měsíčních vztahů, `castky`, `platby`, `radky` a korekce.
 Opakovaný vstup téže osoby sdílí jeden doklad. `platci` překládá ID zaměstnavatelů na čísla v rozpisu mezd.
 Bez podkladů k roční DPFO je doklad `null`. Evidence dítěte sama nevytváří přiznání.
+`osoby.<id>.zapocet` sčítá uplatněný zápočet v obecném i samostatném základu. Pokud není celočíselný,
+vrací se přesný zlomek s poli `citatel` a `jmenovatel`. Rozpis obou částí najdete v `radky` ročního dokladu.
 
 U [dvou hypoték](../tests/zkousky/behy/2026-12-19-propojene/12/plan.md) zůstane ze 170 000 Kč úroků za byt po započtení
 domu v `hypoteky.byt.poLimitu` částka 90 000 Kč. Rozdíl 80 000 Kč přesahuje strop. Pole `podily` rozdělí

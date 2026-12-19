@@ -216,7 +216,7 @@ def person (params : Params) (forms : Bool) (homes : List Family) (prepared : Li
   if let some why := limited then reasons := why :: reasons
   let known := !unresolved && limited.isNone
   let info := [("spoluprace", toJson pair.isSome), ("doklad", toJson i), ("upozorneni", toJson reasons), ("hrubaMzda", toJson salary),
-    ("zahraniciPoSrazce", toJson (abroad.getD 0)), ("zapocet", exactNumber ((r.credit.map (·.2.1)).getD 0)),
+    ("zahraniciPoSrazce", toJson (abroad.getD 0)), ("zapocet", exactNumber ((r.credit.map fun c => c.1 + c.2.1).getD 0)),
     ("platci", Json.mkObj (work.map fun job => (job.company, toJson job.payer))),
     ("danPoBonusu", if unresolved then .null else toJson tax),
     ("danCelkem", if unresolved then .null else toJson (tax.map (· + r.outsideTax + domestic))),

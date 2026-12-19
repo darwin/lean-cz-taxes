@@ -479,6 +479,17 @@ class LinkedTests(ScenarioCase):
         self.assertIsNone(yearly()["fondy"]["studium"]["zustatky"])
         self.assertIsNone(yearly()["osoby"]["filip"]["vyplaty"])
 
+    def test_credited_tax_in_person_summary(self):
+        general = dict(stat="A", prijem=100000, dan=20000, sazbaSmlouvy=15, zaklad="obecny")
+        separate = dict(stat="B", prijem=40000, dan=4000, sazbaSmlouvy=10, zaklad="samostatny")
+        person = dict(zamestnani=600000, kapital=dict(ostatni=100000),
+                      samostatnyZaklad=dict(zahranicniDividendy=40000))
+        variants = [dict(nazev=str(i), udaje=dict(ja=dict(person, zapocetZahranicniDane=items)))
+                    for i, items in enumerate(([], [general], [separate], [general, separate]))]
+        result = compute(dict(druh="propojeny", rok=2026, korekce="zadne", varianty=variants,
+                              subjekty=dict(ja=dict(druh="osoba", nazev="Já"))))
+        self.assertEqual([v["osoby"]["ja"]["zapocet"] for v in result["varianty"]], [0, 15000, 4000, 19000])
+
     def test_cross_border(self):
         plan = example("zahranici")
         a, b = linked.calculate(plan, "auto", [], False, detailed=True)["varianty"]
