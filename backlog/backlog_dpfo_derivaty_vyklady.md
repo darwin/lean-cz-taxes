@@ -24,12 +24,13 @@ zda má jít o samostatné varianty nebo výslovnou volbu v modelu. Požadovat s
 původ částek a porovnání přes `diff` včetně dotčených let. Volba bez potřebných údajů musí být odmítnuta.
 Pro účetní operace brokera neodvozovat žádný výklad z názvu sloupce nebo znaménka částky.
 
-## Rešerše zdrojů (ověřeno 19. 12. 2026)
+## Rešerše zdrojů (ověřeno 19. a 20. 12. 2026)
 
 Žádný závazný ani úřední zdroj nerozhoduje žádnou ze tří otázek pro současné znění. Zákon deriváty v § 10 nejmenuje.
 [NSS 2 Afs 58/2011](https://sbirka.nssoud.cz/cz/dan-z-prijmu-okamzik-vzniku-zdanitelneho-prijmu-pri-vyuziti-opce.p2529.html)
 se týká nepřevoditelné opce člena orgánu, ne obchodované opce. Praxe brokerů a daňových aplikací se rozchází
-ve všech třech bodech. Volby proto musí zůstat výslovné a podložené.
+ve všech třech bodech. Volby proto musí zůstat výslovné a podložené. Rešerši 20. 12. 2026 oponoval model
+Gemini 4 Neon (xhigh) v Antigravity CLI 1.5.31. Převzali jsme jen výtky ověřené v zákoně nebo v otevřeném zdroji.
 
 ### Druh příjmu
 
@@ -38,6 +39,11 @@ ve všech třech bodech. Volby proto musí zůstat výslovné a podložené.
   např. právo na pohledávku nebo měnový pár.“ Úplatný převod derivátu tak lze číst jako převod jiné věci
   podle bodu 3. Stejně odpověděl [DAUČ v roce 2017](https://www.dauc.cz/clanky/328/dotazy-a-odpovedi-dan-z-prijmu-fyzickych-osob).
   K § 10 odst. 4 pokyn jen opakuje, že druhy odpovídají § 10 odst. 1 a posuzují se samostatně.
+- Bod 3 podporuje i [důvodová zpráva k zákonu č. 349/2023 Sb.](https://www.psp.cz/sqw/text/tiskt.sqw?o=9&ct=488&ct1=0)
+  (sněmovní tisk 488, zvláštní část k § 10 odst. 4). Kurzový zisk ze směny na regulovaném trhu je podle ní
+  zdaňován podle § 10 odst. 1 písm. b) bodu 3. Směnu z ostatních účtů zákon zařadil do zbytkového
+  písm. q) záměrně, aby se na bagatelní částky vztahovalo osvobození do 50 000 Kč. Zpráva o derivátech mlčí.
+  Ukazuje ale, že zákonodárce finanční obchody na regulovaném trhu řadí pod bod 3 a osvobození s nimi nespojuje.
 - Do stejného druhu by pak patřila i kryptoaktiva a další jiné věci. Model je dnes vede
   jako samostatný případ bodu 3 ([otázka 5](../doc/otazky.md#5-kryptoaktiva-jako-druh-příjmu-v--10)).
   Věta „příspěvek derivátů nezávisí na výsledku kryptoaktiv“ z [ročního součtu](../doc/vstup/ostatni.md#deriváty)
@@ -53,22 +59,29 @@ ve všech třech bodech. Volby proto musí zůstat výslovné a podložené.
   [Taxomat](https://taxomat.cz/jak-na-dane/daneni-opci-a-jejich-vypocty-v-taxomatu),
   [Hedger](https://hedger.cz/blog/zdaneni-opci-v-cesku-pravidla-priklady-a-prakticky-postup),
   [Taxero](https://taxero.cz/blog/opcni-obchody-zdaneni-cesko) a [Alocano](https://alocano.cz/dane-z-akcii/tastytrade)
-  dávají deriváty pod F a kryptoaktiva pod C. Písmeno ani bod zákona neuvádějí.
+  dávají deriváty pod F a kryptoaktiva pod C. Zařazení neopírají o doložené písmeno nebo bod zákona.
 - Opce a futures od sebe žádný zdroj neodděluje. [KV KDP 29. 5. 2002](https://financnisprava.gov.cz/assets/cs/prilohy/d-prispevky-kv-kdp/29052002.pdf#page=7)
   připustil u nepodnikatele započíst zisky a ztráty z derivátových operací v témže období.
   Taxero výslovně spojuje opce, futures a CFD. [Informace XTB z roku 2022](https://xtb.scdn5.secure.raxcdn.com/file/0102/53/2022-04-25%20Informace%20pro%20klienty_zdaneni%20prijmu%20z%20obchodovani%20s%20derivaty_c9d0656cb5.pdf)
   uvádí, že finanční správa rozsah jednoho druhu u derivátů nedefinovala. Taxomat počítá výdaje
   po jednotlivých opcích, takže ztrátu propadlé koupené opce nezapočte proti jiným obchodům.
-- Související vada znění: § 10 odst. 4 i od roku 2026 řadí kurzový zisk z účtu v cizí měně pod
-  [písm. q)](../sources/esbirka/sb-1992-586/2026-01-01.md#-10), které nyní upravuje kvalifikované zaměstnanecké
-  opce. Výjimka pro směnu na regulovaném trhu tento zisk z písmene vyjímá. Řeší ji
-  [otázka 18](../doc/otazky.md#18-odkaz-na-písm-q-u-kurzového-zisku--10-odst-4).
+- Související vada znění: § 10 odst. 4 a 5 i od roku 2026 řadí kurzový zisk a kurzovou ztrátu z účtu
+  v cizí měně pod [písm. q)](../sources/esbirka/sb-1992-586/2026-01-01.md#-10), které nyní upravuje
+  kvalifikované zaměstnanecké opce. Směna na regulovaném trhu je z obou vět vyňata. Řeší ji
+  [otázka 18](../doc/otazky.md#18-odkaz-na-písm-q-u-kurzových-rozdílů--10-odst-4-a-5).
 
 ### Rok vypsané opce
 
 - [§ 5 odst. 1](../sources/esbirka/sb-1992-586/2026-08-01.md#-5) vychází z příjmů plynoucích ve zdaňovacím období
-  a z výdajů vynaložených na jejich dosažení. Pravidlo pro výdaj zaplacený po roce příjmu chybí v zákoně, D-59
-  i pokynech k příloze č. 2.
+  a z výdajů vynaložených na jejich dosažení. Pro deriváty pravidlo o výdaji zaplaceném po roce příjmu chybí
+  v zákoně, D-59 i pokynech k příloze č. 2.
+- Zákon výdaj z jiného období výslovně připouští jen u vrácené zálohy v [§ 10 odst. 5](../sources/esbirka/sb-1992-586/2026-08-01.md#-10)
+  a u dluhů a vypořádání uhrazených později při převodu jmění v odst. 6. Opačný výklad těchto výjimek
+  oslabuje zpětné přiřazení odkupu k roku prémie. Ani tak ho nevylučuje.
+- U obchodů v cizí měně dopadá rozsudek [NSS 2 Afs 4/2019-35](https://www.dauc.cz/clanky/7682/revoluce-ve-zpusobu-prepoctu-cizomenovych-vydaju-vynalozenych-v-jinem-zdanovacim-obdobi)
+  z 19. 12. 2019. Výdaj vynaložený v jiném roce se při jednotném kurzu přepočte kurzem roku vynaložení.
+  Rozsudek se týkal nákupu cenných papírů. Obdobně by se odkup přepočetl kurzem roku úhrady i při přiřazení
+  k roku prémie.
 - **Rok inkasa:** Taxomat, Hedger a [Daně se Standou](https://danesestandou.cz/blog/financni-derivaty/) zdaní
   prémii v roce přijetí. Zpětný odkup přiřadí k témuž roku, a to jen při znalosti před podáním. Jinak jej
   uplatní dodatečným přiznáním. Taxomat uvádí příklad prodeje v roce 2025 a odkupu v lednu a srpnu 2026.
@@ -83,9 +96,18 @@ ve všech třech bodech. Volby proto musí zůstat výslovné a podložené.
   pak mají cenu strike. Časový test a limit 100 000 Kč se počítají jen pro akcie.
 - **V ceně akcií:** Taxomat a Hedger u koupené opce zvýší pořizovací cenu nebo sníží prodejní cenu akcií.
   Taxomat s Hedgerem nabízejí stejný postup i pro vypsanou opci. Alocano uvádí cenu upravenou o prémii
-  bez rozlišení. Opora je v [§ 10 odst. 5](../sources/esbirka/sb-1992-586/2026-08-01.md#-10), podle kterého je
-  výdajem cena, za kterou poplatník věc prokazatelně nabyl. U přijaté prémie vypsaného putu jde o snížení
-  ceny, které ustanovení nepopisuje.
+  bez rozlišení. U akcií se výdaj řídí větou [§ 10 odst. 5](../sources/esbirka/sb-1992-586/2026-08-01.md#-10)
+  o nabývací ceně akcie a o výdajích souvisejících s úplatným převodem. Zaplacená prémie koupené opce se jí
+  dá podřadit: u uplatněného callu jako součást pořízení, u putu jako výdaj související s převodem.
+  Snížení nabývací ceny o přijatou prémii vypsaného putu ani zvýšení prodejní ceny o prémii vypsaného callu
+  ustanovení nepopisuje.
+- Čtyři případy je proto nutné posoudit zvlášť: uplatnění koupeného callu a putu, přiřazení vypsaného putu
+  a callu. U koupeného putu zůstává příjmem z převodu cena strike a prémie je výdajem. Úhrn podle
+  [§ 4 odst. 1 písm. t)](../sources/esbirka/sb-1992-586/2026-08-01.md#-4) tím neklesá. Prémie vypsaného callu
+  zahrnutá do prodejní ceny by tento úhrn naopak zvýšila.
+- U krytého callu na akcie držené kratší dobu hrozí výluka v [§ 4 odst. 1 písm. u)](../sources/esbirka/sb-1992-586/2026-08-01.md#-4).
+  Časový test se nevztahuje na příjem z budoucího převodu sjednaného do 3 let od nabytí, i když převod
+  proběhne později. Vypsání callu před uplynutím testu může takovým sjednáním být. Žádný zdroj to neřeší.
 - Při druhém postupu se prémie může stát součástí prodeje osvobozeného časovým testem. Taxero to
   označuje za méně opatrnou variantu. Hedger upozorňuje, že prémii už zdaněnou v podaném přiznání nelze
   přesunout. Časový test akcií všechny zdroje počítají ode dne přiřazení nebo uplatnění.
@@ -96,8 +118,11 @@ ve všech třech bodech. Volby proto musí zůstat výslovné a podložené.
   Rozlišení opce a futures samo nestačí. Doplnit i souběh se ztrátou z kryptoaktiv a úhrn příjmů do 50 000 Kč.
 - Vstup musí u každého plnění nést ID kontraktu, datum, druh plnění a částku. Druhy plnění jsou nákup, prodej,
   vypsání, odkup, expirace, přiřazení, uplatnění a finanční nebo denní vypořádání. Bez druhu plnění nelze
-  volbu druhu příjmu provést.
+  volbu druhu příjmu provést. U futures otevřených přes konec roku zbývá rozhodnout, zda je příjmem
+  už denní vyrovnání marže, nebo až výsledek při uzavření.
 - Kandidáti stálých ID výkladu: druh příjmu `b3` proti `zbytkove`, rok vypsané opce `inkaso` proti `uzavreni`
   a prémie při přiřazení `samostatne` proti `v-cene`. Každý nese odkazy výše, žádný není výchozí.
-- Rozhodnutí nemůže vycházet z praxe aplikací. Předtím ověřit, zda KV KDP po roce 2014 deriváty u fyzických
-  osob neprojednal. Jinak zvážit dotaz na GFŘ nebo příspěvek do KV s těmito příklady.
+- Rozhodnutí nemůže vycházet z praxe aplikací. Projednání derivátů fyzických osob v KV KDP po roce 2014
+  jsme ani s oponenturou nedohledali. Závazné posouzení ZDP pro § 10 nezná. Upravuje ho jen v § 34e,
+  § 38na, § 38nc a § 38nd. Nejlevnější cestou k jednotné praxi je proto příspěvek do KV KDP s příklady výše,
+  případně předběžný dotaz na GFŘ. Závazný výklad přinese jen rozsudek v konkrétní věci.

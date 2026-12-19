@@ -28,7 +28,7 @@ v [přehledu ověření](overeni.md#pokrytí-podle-roku). Čísla odkazují na p
 | [15. Přechod na DPH](#15-zaokrouhlení-a-přechod-na-plátcovství-dph) | Otevřeno | Rozdělení DPH mezi dílčí úhrady a přenos haléřů do ročního výsledku. |
 | [16. Zahraniční zápočet](#16-celé-koruny-u-zahraničního-zápočtu) | Otevřeno | Jak z přepočtených částek s haléři určit celé Kč pro příjmy, výdaje a zaplacenou daň? |
 | [17. Deriváty v § 10](#17-deriváty-v--10) | Otevřeno | Které obchody lze spojit, kdy uplatnit výdaj a kam patří prémie při vypořádání akciemi? |
-| [18. Kurzový zisk v § 10 odst. 4](#18-odkaz-na-písm-q-u-kurzového-zisku--10-odst-4) | Otevřeno | Odkaz po přeznačení písmen míří na zaměstnanecké opce. Platí zbytkové písm. r)? |
+| [18. Kurzové rozdíly v § 10](#18-odkaz-na-písm-q-u-kurzových-rozdílů--10-odst-4-a-5) | Otevřeno | Odkazy v odst. 4 a 5 po přeznačení písmen míří na zaměstnanecké opce. Platí zbytkové písm. r)? |
 
 ## 1. „Příjem podle § 6 nebo 7“ pro nárok na daňový bonus (§ 35c odst. 4)
 
@@ -458,26 +458,40 @@ v tabulce 8 uvádí jeden prodej derivátů se ztrátou. Neřeší souběh více
 2. Když investor zaplatí za uzavření vypsané opce až v dalším roce, ve kterém období může výdaj uplatnit?
 3. Při vypořádání akciemi se prémie posoudí samostatně, nebo vstoupí do pořizovací či prodejní ceny akcií?
 
+Pokyn GFŘ D-59 počítá mezi jiné věci podle písm. b) bodu 3 i měnový pár. Důvodová zpráva k zákonu
+č. 349/2023 Sb. tam řadí směnu měn na regulovaném trhu. Výsledky derivátů by pak mohly sdílet druh
+s kryptoaktivy. Plnění bez převodu věci, jako je expirace nebo finanční vypořádání, by naopak mohla spadat
+pod zbytkové písmeno s osvobozením do 50 000 Kč. Zdroje, rozpory praxe a ověřené výtky oponentury shrnuje
+[rešerše v zadání](../backlog/backlog_dpfo_derivaty_vyklady.md#rešerše-zdrojů-ověřeno-19-a-20-12-2026).
+
 Model přijímá pouze [posouzené roční úhrny](vstup/ostatni.md#deriváty). Záměna s cennými papíry by mohla
 změnit základ i o celou ztrátu z akcií. K rozhodnutí potřebujeme současné stanovisko nebo případ s popsaným
 kontraktem, daty obou plnění a přiřazením částek k jednotlivým druhům a rokům.
 
-## 18. Odkaz na písm. q) u kurzového zisku (§ 10 odst. 4)
+## 18. Odkaz na písm. q) u kurzových rozdílů (§ 10 odst. 4 a 5)
 
 Poslední věta [§ 10 odst. 4 ZDP](../sources/esbirka/sb-1992-586/2026-01-01.md#-10) řadí kurzový zisk při směně
-peněz z účtu v cizí měně mimo obchodní majetek pod příjem podle odstavce 1 písm. q). Výjimkou je směna
-na regulovaném trhu. [Do roku 2025](../sources/esbirka/sb-1992-586/2025-10-01.md#-10) bylo písm. q)
-zbytkovým ostatním příjmem. [Zákon č. 360/2025 Sb.](../sources/esbirka/sb-2025-360/2026-01-01.md)
-od 1. 1. 2026 v části čtvrté, čl. VI bodu 20 vložil nové písm. q) pro kvalifikované zaměstnanecké opce
-a dosavadní písmeno přeznačil na r). Novela odkaz v odstavci 4 neupravila. Stejně zní i
-[znění od 1. 1. 2027](../sources/esbirka/sb-1992-586/2027-01-01.md#-10) (ověřeno 19. 12. 2026).
+peněz z účtu v cizí měně mimo obchodní majetek pod příjem podle odstavce 1 písm. q). Poslední věta odstavce 5
+uznává u příjmů podle téhož písmene jako výdaj kurzovou ztrátu z takové směny. Obě věty vyjímají směnu
+na regulovaném trhu. Vložil je [zákon č. 349/2023 Sb.](https://www.psp.cz/sqw/text/tiskt.sqw?o=9&ct=488&ct1=0),
+kdy bylo písm. q) zbytkovým ostatním příjmem. Podle důvodové zprávy (sněmovní tisk 488, zvláštní část
+k § 10 odst. 4) šlo o záměr: na bagatelní kurzové zisky se mělo vztahovat osvobození do 50 000 Kč
+podle § 10 odst. 3 písm. a). Do limitu se počítají všechny příjmy tohoto zbytkového druhu.
 
-1. Jde o neopravený odkaz, takže kurzový zisk zůstává zbytkovým příjmem podle písm. r)? Doslovné čtení by ho
-   přiřadilo k druhu příjmu z kvalifikovaných zaměstnaneckých opcí. Ten má vlastní pravidlo pro rok zdanění.
-2. Patří kurzový zisk do stejného druhu jako další zbytkové příjmy, například výsledky derivátů bez převodu
-   věci z [otázky 17](#17-deriváty-v--10)? Při ztrátě v jednom z nich na tom závisí, zda se výsledky započtou.
+[Zákon č. 360/2025 Sb.](../sources/esbirka/sb-2025-360/2026-01-01.md) od 1. 1. 2026 v části čtvrté, čl. VI
+bodu 20 vložil nové písm. q) pro kvalifikované zaměstnanecké opce a dosavadní písmeno přeznačil na r).
+Odkazy v odstavcích 4 a 5 novela neupravila. Stejně zní i
+[znění od 1. 1. 2027](../sources/esbirka/sb-1992-586/2027-01-01.md#-10) (ověřeno 20. 12. 2026).
+Na chybu v odstavci 5 upozornila oponentura modelu Gemini 4 Neon.
 
-Osvobození podle § 10 odst. 3 písm. a) nevylučuje ani písm. q), ani r). Rozdíl se tedy projeví hlavně v seskupení
-s jinými příjmy a v roce zdanění. Model kurzový zisk z účtu nepočítá. K rozhodnutí potřebujeme důvodovou zprávu
-k zákonu č. 360/2025 Sb., pozdější opravu znění, nebo stanovisko správce daně. Dále lze využít aktualizovaný
-pokyn GFŘ nebo pokyny k příloze č. 2.
+1. Jde o neopravený odkaz, takže kurzové rozdíly zůstávají ve zbytkovém písm. r)? Svědčí pro to záměr
+   z roku 2023. Doslovné čtení je přiřazuje k druhu příjmu z kvalifikovaných zaměstnaneckých opcí.
+2. Jaké důsledky má doslovné čtení? Kurzová ztráta by snižovala příjem z kvalifikované zaměstnanecké opce
+   a nesnižovala zbytkové příjmy. Osvobození podle § 10 odst. 3 písm. a) nevylučuje ani písm. q), ani r).
+   Kurzové zisky by tak měly vlastní limit 50 000 Kč vedle limitu zbytkových příjmů.
+   Pravidlo písm. q) o roku zdanění se týká jen příjmu z uplatnění opce, rok zdanění kurzového zisku nemění.
+3. Patří kurzové rozdíly do stejného druhu jako výsledky derivátů bez převodu věci
+   z [otázky 17](#17-deriváty-v--10)? Při ztrátě v jednom z nich na tom závisí, zda se výsledky započtou.
+
+Model kurzové rozdíly z účtu nepočítá. K rozhodnutí potřebujeme opravu znění, stanovisko správce daně
+nebo aktualizovaný pokyn GFŘ či pokyny k příloze č. 2. Podnět k technické opravě lze dát ministerstvu financí.
