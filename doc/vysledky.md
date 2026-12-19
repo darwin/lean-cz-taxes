@@ -84,6 +84,32 @@ z pásma 23 % do samostatného základu se sazbou 15 % ušetří osm procentníc
 Ve druhém případě pokryje základní sleva celou daň v obecném základu. Proti dani ze samostatného základu
 se sleva neuplatní.
 
+Shodu dokládá [věta `equal_example`](../CzLaw/Zdp/Dpfo/DividendChoice.lean). Při mzdě 600 000 Kč,
+dividendě 100 000 Kč a srážce 15 000 Kč vychází v obou případech 59 160 Kč.
+
+### Jak vysvětlit rozdíl
+
+Věta `difference_eq` porovnává roční daň `annualNet` při vyhlášených parametrech, mzdě a jedné způsobilé
+dividendě s prostým zápočtem, včetně nulové srážky. Předpokládá jen základní slevu a žádné odpočty.
+V obou variantách musí § 38b ponechat vypočtenou daň. Například u samotné dividendy 100 Kč bez srážky
+v samostatném základu by v roce 2026 zrušil daň 15 Kč (`unassessed_example`).
+
+**Samostatný základ minus obecný = S − Δ + G − Z + U − V.**
+
+- S je daň podle § 16a a Δ přírůstek daně podle § 16 po přidání dividendy, obojí před zápočtem a slevou.
+- G a Z jsou skutečná snížení daně zápočtem v obecném a samostatném základu. Odečítá se daň po zápočtu
+  zaokrouhlená nahoru od daně před zápočtem. Při různých zápočtech záleží i na rozdílu G − Z.
+- U a V jsou nevyužité části základní slevy u samotné mzdy a u mzdy s dividendou po zápočtu.
+
+Záporný výsledek znamená úsporu, nula shodu a kladný výsledek zvýšení (`comparison`). U dividendy
+100 × n Kč se stejným účinným zápočtem platí dvě zvláštní pravidla. Dosáhl-li již zaokrouhlený základ mzdy
+hranice vyšší sazby a sleva je v obou případech vyčerpaná, úspora je 8 × n Kč (`high`). Ve spodním pásmu
+včetně dividendy je rozdíl U − V (`low`). Při stejné nevyužité slevě jsou obě daně shodné.
+
+Věty platí pro čistý model. Nezahrnují bonus na děti ani vypořádání záloh. Zaokrouhlení koeficientu
+v `CzFixes` může změnit zápočet. Dokládají ho [přílohy 3 a 4](../validation/formulare/dpfdp7-prilohy.json)
+za roky 2025 a 2026. Chování formuláře za rok 2027 z nich nevyvozujeme.
+
 ## Zdravotní pojistné OSVČ za roky 2025 až 2027
 
 Modul [`CzLaw/ZdravotniPojistne/Osvc/`](../CzLaw/ZdravotniPojistne/Osvc/). Vyměřovacím základem je 50 % dílčího základu § 7, nejméně však minimální

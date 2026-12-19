@@ -12,6 +12,7 @@ import CzLaw.Zdp.Dpfo.Cliffs
 import CzLaw.Zdp.Dpfo.Advances
 import CzLaw.Zdp.Dpfo.Estimate
 import CzLaw.Zdp.Dpfo.ForeignCredit
+import CzLaw.Zdp.Dpfo.DividendChoice
 import CzLaw.Zdp.Dpfo.RealEstate
 import CzLaw.Zdp.Dpfo.Quotes
 import CzLaw.ZdravotniPojistne.Osvc.Model

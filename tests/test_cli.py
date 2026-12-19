@@ -1856,6 +1856,27 @@ class CommandLineTests(unittest.TestCase):
         for path in ("$.nezname", "$.odhad.nic", "$.varianty[0].spoluprace.manzel.osobni.deti[1].vek"):
             self.assert_error(result, 1, f"{path}: neznámý klíč")
 
+    def test_dividend_choice_threshold(self):
+        for year, wage in ((2025, 46557), (2026, 48967), (2027, 51663)):
+            limit = 36 * wage
+
+            def tax(base):
+                base = base // 100 * 100
+                return (15 * base + 8 * max(0, base - limit) + 99) // 100
+
+            for salary in (limit // 100 * 100 - 100000, limit // 100 * 100, limit // 100 * 100 + 100):
+                for dividend in (100000, 100001, 100099):
+                    with self.subTest(year=year, salary=salary, dividend=dividend):
+                        source = dict(stat="A", prijem=dividend, dan=0, sazbaSmlouvy=15)
+                        rows = self.table(
+                            dict(zamestnani=salary, kapital=dict(ostatni=dividend),
+                                 zapocetZahranicniDane=[dict(source, zaklad="obecny")]),
+                            dict(zamestnani=salary, samostatnyZaklad=dict(zahranicniDividendy=dividend),
+                                 zapocetZahranicniDane=[dict(source, zaklad="samostatny")]),
+                            year=year, mode="zadne")
+                        a, b = [int(x.replace(" ", "")) for x in rows["rocni dan minus narok na bonus"]]
+                        self.assertEqual(b - a, tax(salary) + tax(dividend) - tax(salary + dividend))
+
     def test_foreign_tax_credit(self):
         """§ 38f odst. 2 a 8: prosty zapocet zahranicni dane v samostatnem i obecnem zakladu."""
         def item(tax, base="samostatny", state="US", income=100000, rate=15):

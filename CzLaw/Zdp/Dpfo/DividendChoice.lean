@@ -1,0 +1,155 @@
+import CzLaw.Zdp.Dpfo.ForeignCredit
+import CzLaw.Zdp.Dpfo.Theorems
+
+/-! Srovnani volby podle § 8 odst. 8 pro jednu zahranicni dividendu a mzdu.
+Obe vetve volaji stejny rocni vypocet vcetne zapoctu a zaokrouhleni. -/
+
+namespace CzLaw.Zdp.Dpfo.DividendChoice
+
+/-- Jediny zpusobily prijem, zadne odpocty ani deti. Priznak pro § 38b je v obou vetvich stejny. -/
+structure Case where
+  wage : Int
+  dividend : ForeignIncome
+  withheld : Bool := false
+
+variable (p : Params) (c : Case)
+
+def Case.taxpayer (x : Case) (dividend : Int) : Taxpayer :=
+  { employment := x.wage, capital := { other := dividend }, withheld := x.withheld }
+
+def general := computeCredited p (c.taxpayer c.dividend.income) none [c.dividend] []
+def separate := computeCredited p (c.taxpayer 0) (some c.dividend.income) [] [c.dividend]
+
+/-- § 38b nesmi zmenit ani jednu dan. -/
+def Assessed : Prop :=
+  (general p c).result.taxDue = (general p c).result.taxComputed ∧
+  (separate p c).result.taxDue = (separate p c).result.taxComputed
+
+def difference := (separate p c).result.annualNet - (general p c).result.annualNet
+
+/-- Skutecna uspora po zaokrouhleni dane nahoru (§ 146 odst. 1 danoveho radu). -/
+def applied (tax : Int) (credit : Rat) : Int := tax - ((tax : Rat) - credit).ceil
+
+def wageTax := (separate p c).result.tax16
+def combinedTax := (general p c).result.tax16
+def increment := combinedTax p c - wageTax p c
+def generalSaving := applied (combinedTax p c) (general p c).generalCredit
+def separateSaving := applied (separateTax c.dividend.income) (separate p c).separateCredit
+def unusedWage := pos (creditTaxpayer - wageTax p c)
+def unusedCombined := pos (creditTaxpayer - (combinedTax p c - generalSaving p c))
+
+private theorem noChildren (t : Taxpayer) (s : Option Int) (g z : List ForeignIncome)
+    (h : t.personal = {}) (assessed : (computeCredited p t s g z).result.taxDue =
+      (computeCredited p t s g z).result.taxComputed) :
+    (computeCredited p t s g z).result.annualNet =
+      pos ((((tax16 p (reducedBase t p)) : Rat) - foreignCredit (tax16 p (reducedBase t p)) (taxBase t) g).ceil -
+        creditTaxpayer) +
+      (match s with
+       | none => 0
+       | some d => ((separateTax d : Rat) - foreignCredit (separateTax d) (d : Rat) z).ceil) := by
+  change (computeCredited p t s g z).result.taxDue - (computeCredited p t s g z).result.annualBonus = _
+  rw [assessed]
+  have zero : childBenefit {} = 0 := rfl
+  have basic : credits35ba {} = creditTaxpayer := by decide +kernel
+  cases s <;> simp only [computeCredited, h, zero, basic, offsetSeparate] <;>
+    split <;> simp only [pos, bonusMin] at * <;> omega
+
+/-- Rozdil v rocni dani, kladne znamena drazsi samostatny zaklad. -/
+theorem difference_eq [p.Enacted] (ha : Assessed p c) :
+    difference p c = separateTax c.dividend.income - increment p c +
+      generalSaving p c - separateSaving p c + unusedWage p c - unusedCombined p c := by
+  have g := noChildren p (c.taxpayer c.dividend.income) none [c.dividend] [] rfl ha.1
+  have s := noChildren p (c.taxpayer 0) (some c.dividend.income) [] [c.dividend] rfl ha.2
+  have whole : ∀ i : Int, ((i : Rat) - foreignCredit i (taxBase (c.taxpayer 0)) []).ceil = i := by
+    intro i
+    rw [foreignCredit, show (i : Rat) - 0 = i by grind, Rat.ceil_intCast]
+  simp only [whole] at s
+  unfold difference
+  rw [show (general p c).result.annualNet = _ from g, show (separate p c).result.annualNet = _ from s]
+  simp only [increment, unusedWage, unusedCombined, generalSaving, separateSaving, wageTax, combinedTax,
+    general, separate, computeCredited, applied, pos]
+  omega
+
+/-- Celkovy dopad sazeb a zapoctu proti nevyuzite sleve. -/
+theorem comparison [p.Enacted] (ha : Assessed p c) :
+    let benefit := increment p c - separateTax c.dividend.income + separateSaving p c - generalSaving p c
+    let loss := unusedWage p c - unusedCombined p c
+    (difference p c < 0 ↔ loss < benefit) ∧ (difference p c = 0 ↔ loss = benefit) ∧
+    (0 < difference p c ↔ benefit < loss) := by
+  rw [difference_eq p c ha]
+  omega
+
+private theorem base (d : Int) (hd : 0 ≤ d) :
+    reducedBase (c.taxpayer d) p = roundDown100 (pos c.wage + d) := by
+  let t := c.taxpayer d
+  have hb : taxBase t = ((pos c.wage + d : Int) : Rat) := by
+    have h7 : partial7 t = 0 := by change partial7 {} = 0; decide +kernel
+    have h9 : partial9 t = 0 := by change partial9 {} = 0; decide +kernel
+    have h10 : partial10 t = 0 := by change partial10 {} = 0; decide +kernel
+    rw [taxBase, h7, h9, h10, show partial8 t = d by
+      simp [t, Case.taxpayer, partial8, Capital.income, Capital.redemptionIncome], Rat.intCast_add]
+    change (pos c.wage : Rat) + max (0 + (d : Rat) + 0 + 0) 0 = _
+    have := Rat.intCast_nonneg.mpr hd
+    grind
+  have nz := Rat.intCast_nonneg.mpr (Int.add_nonneg (pos_nonneg c.wage) hd)
+  have noDed : deductions t p = 0 := by
+    change min (taxBase t) (giftDeduction (taxBase t) 0 p + 0 + 0) = 0
+    rw [hb]
+    have ded : giftDeduction ((pos c.wage + d : Int) : Rat) 0 p = 0 := by
+      unfold giftDeduction
+      split
+      · simp only [giftMinPct, giftMinAmount] at *
+        grind
+      · rfl
+    rw [ded]
+    grind
+  change roundDown100 (taxBase t - deductions t p).floor = _
+  rw [noDed, show taxBase t - 0 = taxBase t by grind, hb, Rat.floor_intCast]
+
+private theorem taxSteps {n : Int} (hn : 0 ≤ n) (hd : c.dividend.income = 100 * n) :
+    wageTax p c = tax16 p (roundDown100 (pos c.wage)) ∧
+    combinedTax p c = tax16 p (roundDown100 (pos c.wage) + 100 * n) ∧
+    separateTax c.dividend.income = 15 * n := by
+  change tax16 p (reducedBase (c.taxpayer 0) p) = _ ∧ tax16 p (reducedBase (c.taxpayer c.dividend.income) p) = _ ∧ _
+  rw [base p c 0 (by decide), base p c c.dividend.income (by omega), hd]
+  refine ⟨?_, ?_, ?_⟩
+  · simp
+  · congr 1
+    unfold roundDown100
+    omega
+  · unfold separateTax roundDown100 separateRate pos
+    omega
+
+/-- Cele stokoruny v hornim pasmu, stejny ucinny zapocet a vyuzita sleva. -/
+theorem high [p.Enacted] (ha : Assessed p c) {n : Int} (hn : 0 ≤ n) (hd : c.dividend.income = 100 * n)
+    (above : rateThreshold p ≤ roundDown100 (pos c.wage))
+    (same : generalSaving p c = separateSaving p c)
+    (u : unusedWage p c = 0) (v : unusedCombined p c = 0) :
+    difference p c = -(8 * n) := by
+  obtain ⟨w, d, z⟩ := taxSteps p c hn hd
+  rw [difference_eq p c ha, u, v, same, increment, w, d, z]
+  simp only [tax16, tax16Halere, rateBasic, rateHigh, pos, DanovyRad.Rounding.roundUpFromHalere]
+  unfold pos at above
+  omega
+
+/-- V dolnim pasmu je rozdilem prave zmena nevyuzite slevy. -/
+theorem low [p.Enacted] (ha : Assessed p c) {n : Int} (hn : 0 ≤ n) (hd : c.dividend.income = 100 * n)
+    (below : roundDown100 (pos c.wage) + 100 * n ≤ rateThreshold p)
+    (same : generalSaving p c = separateSaving p c) :
+    difference p c = unusedWage p c - unusedCombined p c := by
+  obtain ⟨w, d, z⟩ := taxSteps p c hn hd
+  rw [difference_eq p c ha, same, increment, w, d, z, tax16_below p below,
+    tax16_below p (b := roundDown100 (pos c.wage)) (by omega)]
+  omega
+
+/-- Pri dostatecne mzde v nizsim pasmu se sazbami i zapocty vyrovnaji obe volby. -/
+theorem equal_example :
+    let x : Case := { wage := 600000, dividend := ⟨100000, 15000, 15⟩ }
+    (general p2026 x).result.annualNet = 59160 ∧ difference p2026 x = 0 := by decide +kernel
+
+/-- § 38b muze zrusit malou dan ze samostatneho zakladu. -/
+theorem unassessed_example :
+    let x : Case := { wage := 0, dividend := ⟨100, 0, 15⟩ }
+    (separate p2026 x).result.taxComputed = 15 ∧ (separate p2026 x).result.annualNet = 0 := by decide +kernel
+
+end CzLaw.Zdp.Dpfo.DividendChoice

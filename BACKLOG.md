@@ -6,13 +6,13 @@
 
 ### Zahraniční investice a deriváty
 
-[Roční úhrny derivátů](doc/vstup/ostatni.md#deriváty) už model přijímá.
+Model přijímá [roční úhrny derivátů](doc/vstup/ostatni.md#deriváty).
+Lean dokazuje [rozdíl mezi základy u dividendy](doc/vysledky.md#jak-vysvětlit-rozdíl).
 Prodeje akcií navážou na zpracování dividend. [Výklad jednotlivých obchodů](#výklad-opcí-a-futures)
 zůstává k posouzení.
 
 | Pořadí | Zadání | Co půjde ověřit |
 | --- | --- | --- |
-| 2 | [Kdy samostatný základ změní daň z dividendy](backlog/backlog_dpfo_zapocet_vety.md) | Kdy rozdíl sazeb převáží nad nevyužitou slevou nebo změnou zápočtu? |
 | 3 | [Dividendy a srážky z výpisu brokera](backlog/backlog_dpfo_udalosti.md) | Odpovídá součet za každý stát výplatám v Markdownu nebo CSV? |
 | 4 | [Spárované prodeje akcií z výpisu brokera](backlog/backlog_dpfo_udalosti_akcie.md) | Dají tržby a náklady po jednotlivých nákupech stejný výsledek jako roční scénář? |
 
