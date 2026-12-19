@@ -1,0 +1,293 @@
+# Kdo uplatní dítě a kdo dostane podíl na zisku?
+
+Z jedné změny v [ročním scénáři](scenare.md#propojený-plán) zjistíte dopad na oba manžele,
+na domácnost i na jednotlivé firmy. Každý příklad má vlastní spustitelný soubor s vymyšlenými údaji
+za rok 2026. Příkazy spouštějte z kořene projektu po `lake build`.
+
+[Jeden živnostník](#kdy-stačí-jeden-člověk) · [Dítě](#kdo-uplatní-klárku) ·
+[Hypotéka](#co-změní-společná-hypotéka) · [Dvě firmy](#ze-které-firmy-vyplatit-zisk) ·
+[Mzdy a živnost](#co-když-jan-navíc-podniká) ·
+[Společná firma](#když-jsou-manželé-také-společníci) · [Fond a holding](fond-a-holding.md)
+
+## Kdy stačí jeden člověk
+
+Jan chce vědět, zda se mu vyplatí doložit skutečné výdaje. V [dnešním scénáři](../examples/scenare/osvc.md)
+patří živnost, pojistné a peněžní tok témuž člověku. Jan je v takovém souboru jediným poplatníkem,
+i když jeho jméno nikde nestojí. Soubor může dál používat beze změny.
+
+<!-- overit -->
+```bash
+./cz-tax diff examples/scenare/osvc.md
+```
+
+Co když do plánu přidá Evu? U každé částky potřebujeme vědět, **komu patří**.
+V zápisu `osoba jan "Jan"` je `jan` stálé označení osoby a `"Jan"` jméno do přehledu.
+
+| Údaj ve variantě | Jan sám | Jan a Eva |
+| --- | --- | --- |
+| Janův příjem ze živnosti | `osvc.zivnost = 1 500 000 Kč` | `jan.osvc.zivnost = 1 500 000 Kč` |
+| Janův způsob uplatnění výdajů | `osvc.vydaje = "pausal"` | `jan.osvc.vydaje = "pausal"` |
+| Evina roční mzda | — | `eva.zamestnani = 120 000 Kč` |
+
+Kdyby Jan vedle živnosti pobíral mzdu ze dvou firem, všechny tři příjmy by se sešly v jeho
+jednom ročním výpočtu. Eva by měla vlastní. Dokument používá stejné bloky `dane`.
+Mezi ně můžete napsat, proč danou variantu zvažujete. Další příklady začínají vždy vlastním zadáním.
+
+## Kdo uplatní Klárku
+
+> Jan má roční hrubou mzdu 600 000 Kč. Eva se vrátila na částečný úvazek a vydělá 120 000 Kč.
+> Když si zvýhodnění na dceru místo Jana uplatní Eva, kolik to rodinu stojí? A co když jí přidají?
+
+Jan a Eva jsou manželé. Oba splňují podmínky pro uplatnění jediné vyživované dcery po celý rok.
+Žijí spolu v ČR, Klárka nemá průkaz ZTP/P. Počítáme jen uvedené mzdy a základní slevy na poplatníka.
+Během roku nikdo nečerpal měsíční bonus. Zajímá nás **součet ročních daní po bonusu**.
+K výpočtu čistých mezd by bylo potřeba doplnit měsíční údaje pro pojistné.
+
+### Jeden společný podklad
+
+V souboru `spolecne/novakovi.md` stačí Klárku uvést jednou. V tomto příběhu pro ni nepočítáme vlastní přiznání.
+Pořadí dítěte je společné pro domácnost. Volbu rodiče necháme až na jednotlivé varianty.
+
+[Otevřete společný podklad Novákových](../examples/scenare/spolecne/novakovi.md).
+Pod hlavičkou `domacnost rodina "Novákovi"` je `deti.klara.poradi = 1` a
+`deti.klara.rodice = ["jan", "eva"]`. U Klárky je `pouzeEvidence = true`.
+
+### Dvě rozhodnutí pro rok 2026
+
+Do souboru `dite.md` vložíme rodinu a postupně změníme vždy jednu věc. Po zvýšení mzdy
+porovnáme rodiče znovu. Všechny čtyři varianty odkazují na stejnou Klárku.
+
+V [plánu rodičů](../examples/scenare/dite.md) změňte `rodina.deti.klara.uplatnuje` z `"jan"` na `"eva"`.
+S filtrem uvidíte dopad na celou rodinu, bez něj také obě osoby.
+
+<!-- overit -->
+```bash
+./cz-tax diff examples/scenare/dite.md --subjekt rodina --ucel dan --strict
+```
+
+| Roční mzda Evy | Kdo uplatní Klárku | Jan po bonusu | Eva po bonusu | Rodina celkem |
+| ---: | --- | ---: | ---: | ---: |
+| 120 000 Kč | Jan | 43 956 Kč | 0 Kč | **43 956 Kč** |
+| 120 000 Kč | Eva | 59 160 Kč | 0 Kč | 59 160 Kč |
+| 144 000 Kč | Jan | 43 956 Kč | 0 Kč | **43 956 Kč** |
+| 144 000 Kč | Eva | 59 160 Kč | −15 204 Kč | **43 956 Kč** |
+
+Při nižší mzdě už Evě po základní slevě nezbývá daň ke snížení a nedosáhne na roční bonus.
+Při vyšší mzdě může dostat celý bonus. Záporná částka v tabulce patří Evě.
+Jan zaplatí o stejnou částku víc, takže pro rodinu vyjdou obě volby stejně.
+
+**Zkuste ještě změnu o korunu.** Při mzdě Evy 134 399 Kč zaplatí rodina o 15 204 Kč méně,
+pokud Klárku uplatní Jan. Při 134 400 Kč už obě volby vyjdou stejně.
+Právě tady leží hranice pro roční bonus v tomto příkladu za rok 2026.
+[Finanční správa vysvětluje roční i měsíční podmínky](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/zamestnanci-zamestnavatele/obecne-informace).
+
+<details>
+<summary>Jak samostatně ověřit obě možnosti pro jednu mzdu</summary>
+
+Uložte následující JSON jako `rodina.json`. Po [sestavení](rychly-start.md#instalace) spusťte z kořene projektu
+`python3 -B tools/household.py rodina.json --json`. Změňte pouze mzdu Evy a zopakujte výpočet.
+V poli `rozdeleni` lze rodiče poznat podle `deti`. Částky v `osoby` jsou v pořadí Jan, Eva.
+Z těchto vstupů počítá nástroj v položce `odvody` pouze daň po bonusu.
+
+<!-- overit: household -->
+```json
+{
+  "rok": 2026,
+  "osoby": [{"nazev": "Jan", "zamestnani": 600000}, {"nazev": "Eva", "zamestnani": 120000}],
+  "deti": [{"poradi": 1}]
+}
+```
+
+</details>
+
+## Co změní společná hypotéka
+
+> Když je při větším úvazku jedno, kdo uplatní Klárku, platí to i pro úroky?
+
+Oba manželé jsou jedinými zletilými účastníky smlouvy. Předpokládáme, že oba splňují
+[podmínky odpočtu](vstup/rodina.md#úroky-z-úvěrů-na-bydlení). Bytovou potřebu obstarali po roce 2020.
+Za dvanáct měsíců doložili 120 000 Kč způsobilých úroků. V samostatném plánu se stejnou rodinou
+zkusíme šest rozdělení pro každou ze tří mezd Evy.
+
+[Plán úroků](../examples/scenare/uroky.md) načítá stejné Novákovy. Volba `dum.uplatnuje = "rovnymDilem"`
+rozdělí částku po uplatnění stropu. Příkaz bez `--pruzkum` porovná dvě pojmenované varianty.
+Následující příkaz projde všech 18 možností. Ve výsledku `skupiny` najdete také shodná minima.
+
+<!-- overit -->
+```bash
+./cz-tax run examples/scenare/uroky.md --pruzkum "Rozdělení v rodině" --json
+```
+
+Při mzdě Evy 144 000 Kč vychází tento součet daní obou manželů po bonusu.
+
+| Kdo uplatní Klárku | Úroky Jan | Úroky napůl | Úroky Eva |
+| --- | ---: | ---: | ---: |
+| Jan | **25 956 Kč** | 34 956 Kč | 43 956 Kč |
+| Eva | **25 956 Kč** | 34 956 Kč | 43 956 Kč |
+
+**Záleží na úrocích.** Při dělení napůl Jan odečte o 60 000 Kč méně. Eva už svou daň dále nesníží.
+Rodina tak zaplatí o 9 000 Kč víc. U každé mzdy hledáme nejlepší rozdělení zvlášť. Z nejnižší daně
+napříč všemi 18 kombinacemi bychom těžko poznali, zda se Evě vyplatí větší úvazek.
+
+<details>
+<summary>Jak ověřit šest rozdělení při mzdě Evy 144 000 Kč</summary>
+
+Stejnému [nástroji pro domácnost](plany.md#rozdělení-v-domácnosti) předejte tento vstup.
+Při změně mzdy na 240 000 Kč už Eva část odpočtu využije. Při rozdělení napůl zbývá
+oproti uplatnění všech úroků Janem rozdíl 3 840 Kč.
+
+<!-- overit: household -->
+```json
+{
+  "rok": 2026,
+  "osoby": [{"nazev": "Jan", "zamestnani": 600000}, {"nazev": "Eva", "zamestnani": 144000}],
+  "deti": [{"poradi": 1}],
+  "uroky": {"uroky": 120000, "urokyMesicu": 12}
+}
+```
+
+</details>
+
+## Ze které firmy vyplatit zisk
+
+> Pracuji pro dvě české společnosti. Z rozdělovaného zisku Ateliéru mi náleží 30 %, z Dílny 50 %.
+> Kolik musí každá z nich rozdělit, abych dostal stejnou částku? Co to znamená pro ostatní společníky?
+
+Toto je samostatný plán. Jan má dva běžné pracovní poměry a podepsal prohlášení v Ateliéru.
+Měsíční částky jsou hrubé. Každá firma zná letošní výsledek před daní a před nákladem na Janovu mzdu.
+Ostatní náklady už v něm jsou. Obě firmy mají ze starších let zisk dostupný k rozdělení.
+Schválení výplaty a dostatek peněz předpokládáme. [Rozsah modelu](hranice-modelu.md#společník-ve-více-firmách)
+
+[Plán společníka](../examples/scenare/spolecnik.md) vyzkoušejte nejdřív s pěti variantami mezd
+a podílů. V posledních dvou přibude živnost. Pak se zaměřte na dopad zvýšení mzdy na jednu firmu.
+
+<!-- overit -->
+```bash
+./cz-tax diff examples/scenare/spolecnik.md --varianta "Vyšší mzda od července" --subjekt atelier
+```
+
+Chcete si výplaty vyzkoušet sami? Následující příkaz vytvoří v novém souboru samostatnou zprávu.
+Otevřete ji v prohlížeči. U `atelier.vyplataZisku` zvolte 500 000 Kč, stiskněte **Použít jako základ**
+a přesuňte výplatu do Dílny. Zkuste i zvýšení mzdy jen ve druhém pololetí.
+
+```bash
+./cz-tax report examples/scenare/spolecnik.md --pruzkum "Výplaty" --html > vyplaty.html
+```
+
+Všech 288 možností připraví Lean předem. Zpráva funguje bez internetu a obsahuje i údaje dalších osob
+a firem. U vlastních scénářů vyberte nový soukromý soubor mimo repozitář. Přesměrování `>` přepisuje soubor.
+
+`vyplataZisku` je hrubá částka pro **všechny** společníky dané firmy. Janův podíl se z ní teprve určí
+podle `ucast.jan.podilNaZisku`. Samotná účast ve firmě Janovi žádné peníze na účet nepřidá.
+Ve dvojici mezd patří první měsíční částka lednu až červnu a druhá červenci až prosinci.
+
+| Varianta | Janovi z podílu po srážce | Ostatním hrubého | Janův čistý příjem za rok |
+| --- | ---: | ---: | ---: |
+| Současný stav | 0 Kč | 0 Kč | 823 560 Kč |
+| Vyplácí Ateliér | 127 500 Kč | 350 000 Kč | **951 060 Kč** |
+| Vyplácí Dílna | 127 500 Kč | 150 000 Kč | **951 060 Kč** |
+| Vyšší mzda od července | 0 Kč | 0 Kč | 955 680 Kč |
+| Vyšší mzda i podíl | 127 500 Kč | 150 000 Kč | 1 083 180 Kč |
+
+**Jan dostane stejně, ostatním připadne z Ateliéru o 200 000 Kč víc.** Po výplatě jen z Ateliéru tam ze staršího
+zisku zbude 500 000 Kč a v Dílně 600 000 Kč. Při výplatě jen z Dílny zůstane v Ateliéru milion
+a v Dílně 300 000 Kč. Jde o zbylý starší zisk. Stav bankovního účtu z těchto údajů neznáme.
+
+**Zvýšení mzdy** přidá Janovi za rok 132 120 Kč čistého. Náklad Ateliéru stoupne o 240 840 Kč,
+jeho daň klesne o 50 610 Kč. Letošní výsledek po dani proto klesne o 190 230 Kč.
+V Dílně se nezmění nic. V poslední variantě už vůči vyšší mzdě přibude pouze výplata z Dílny.
+
+Tyto volby už dnes najdete v [interaktivním srovnání](spolecnik.md#vyzkoušejte-první-srovnání)
+nad [vstupem v JSON](../examples/spolecnik.json). Pro tabulku nechte zahraniční dividendu vypnutou.
+Potom ji zkuste zapnout u současného stavu. Při modelovém příjmu 100 000 Kč, zahraniční srážce 10 000 Kč
+a zadaném smluvním limitu 15 % vyjde zápočet 10 000 Kč a čistý příjem 908 560 Kč.
+
+## Co když Jan navíc podniká
+
+> Jan má stále obě mzdy. Může si k nim přidat živnost z prvního příkladu a znovu porovnat výdaje?
+
+Navážeme na `"Současný stav"` se mzdami 60 000 a 30 000 Kč měsíčně bez výplaty zisku.
+Předpokládáme celoroční vedlejší činnost a splněné podmínky, aby Jan nemusel dodržet
+[zdravotní minimum OSVČ](vstup/pojistne.md). V obou variantách podnikáním skutečně přijal
+1 500 000 Kč a zaplatil 1 000 000 Kč. Do `dalsiTok` patří jen peníze mimo mzdy z firem.
+
+V [tomtéž souboru](../examples/scenare/spolecnik.md) přejděte na poslední dvě varianty.
+U obou ponechte `jan.dalsiTok.zaplaceno = 1 000 000 Kč`. Měňte jen `jan.osvc.vydaje`.
+
+<!-- overit -->
+```bash
+./cz-tax diff examples/scenare/spolecnik.md --varianta "Navíc živnost, skutečné výdaje" --subjekt jan --ucel tok --strict
+```
+
+**Při doložení skutečných výdajů zůstane Janovi o 37 810 Kč víc.** Roční daň klesne o 15 000 Kč,
+důchodové pojistné OSVČ o 16 060 Kč a zdravotní o 6 750 Kč. Janův čistý tok včetně mezd se zvýší
+z 1 096 700 Kč na 1 134 510 Kč. Obě firmy mají pořád stejné mzdové náklady.
+
+<details>
+<summary>Jak samostatně ověřit rozdíl 37 810 Kč</summary>
+
+Uložte JSON jako `zivnost.json` a spusťte `lake exe dpfo zivnost.json`. Pro kontrolu rozdílu stačí
+roční součet obou mezd. Pojistné zaměstnance je v obou možnostech stejné, z takto zkráceného zadání
+proto ověřujeme jen změnu daně a pojistného OSVČ. K úplnému toku jsme použili měsíční rozpis
+obou zaměstnání z [příkladu společníka](spolecnik.md#jak-číst-výsledek).
+
+<!-- overit -->
+```json
+{
+  "rok": 2026,
+  "varianty": [
+    {
+      "nazev": "Paušál",
+      "zamestnani": 1080000,
+      "osvc": {"zivnost": 1500000, "vydaje": "pausal", "skutecneVydaje": 1000000},
+      "pojistne": {"zdravotniMinimumMesicu": 0, "duchodoveVedlejsiMesicu": 12}
+    },
+    {"nazev": "Skutečné výdaje", "zaklad": "Paušál", "osvc": {"vydaje": "skutecne"}}
+  ]
+}
+```
+
+</details>
+
+## Když jsou manželé také společníci
+
+> Co se změní, když zbývajících 70 % z výplaty Ateliéru náleží Evě?
+
+Vrátíme se k podkladu `spolecne/novakovi.md`. V této ukázce mají oba manželé mzdu od jiných zaměstnavatelů.
+Zajímá nás pouze přírůstek z rozdělení staršího zisku. Předpokládáme přímé podíly dvou českých fyzických osob
+ve stejné české společnosti jako v [příkladu výplaty](plany.md#výplata-ze-sro).
+
+[Rodinná firma](../examples/scenare/rodinna-firma.md) uvádí vedle Janových 30 % také
+`ucast.eva.podilNaZisku = 70 %`. Ve výpisu uvidíte jednu výplatu rozdělenou mezi dva příjemce.
+
+<!-- overit -->
+```bash
+./cz-tax show examples/scenare/rodinna-firma.md --varianta "Výplata oběma"
+./cz-tax diff examples/scenare/rodinna-firma.md --subjekt rodina --ucel vyplaty --strict
+```
+
+| Příjemce | Hrubý podíl | Srážka | Čistý podíl |
+| --- | ---: | ---: | ---: |
+| Jan | 150 000 Kč | 22 500 Kč | 127 500 Kč |
+| Eva | 350 000 Kč | 52 500 Kč | 297 500 Kč |
+| Rodina | 500 000 Kč | 75 000 Kč | **425 000 Kč** |
+
+Janovi zůstane stejných 127 500 Kč jako v příkladu se dvěma firmami. Tentokrát ale známe i příjemkyni
+zbývající části. V rodinném přehledu je 425 000 Kč po srážkách. Přičíst k tomu ještě
+Janův podíl nebo zbylý zisk firmy by nadhodnotilo rodinný příjem.
+
+Obě srážky můžete ověřit i jednotlivě přes `dpfo sro`.
+
+<!-- overit: sro -->
+```json
+[
+  {"rok": 2026, "vyplacenyPodil": 150000},
+  {"rok": 2026, "vyplacenyPodil": 350000}
+]
+```
+
+## Kam pokračovat
+
+Co když část podílu drží další firma nebo je součástí majetku svěřenského fondu?
+V [příbězích Hany a Filipa](fond-a-holding.md) sledujeme, kdo peníze skutečně obdrží
+a kdy se výplata projeví v osobním příjmu.

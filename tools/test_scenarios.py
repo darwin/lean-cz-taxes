@@ -265,7 +265,13 @@ class ScenarioTests(ScenarioCase):
                    "tok.prijato": 300000, "tok.zaplaceno": 100000, "osobni.deti": [False, False],
                    "pojistne.zdravotniMinimumMesicu": 12, "pojistne.duchodoveHlavniMesicu": 12,
                    "pojistne.duchodoveVedlejsiMesicu": 12, "odpocty.uroky": 48000,
-                   "odpocty.urokyMesicu": 12, "platbyDane.srazeneZalohy": 60000}
+                   "odpocty.urokyMesicu": 12, "platbyDane.srazeneZalohy": 60000,
+                   "rodina.deti.dite.rodice": ["a", "b"], "rodina.deti.dite.poradi": 1,
+                   "a.zamestnani": 600000, "b.zamestnani": 144000, "ja.prohlaseniU": "prvni"}
+        for firm in ["prvni", "druha"]:
+            for key, value in {"mzda.ja": 30000, "vysledekPredMzdou": 900000, "ucast.ja.podilNaZisku": 50,
+                               "starsiZisk": 300000, "vyplataZisku": 100000}.items():
+                samples[firm + "." + key] = value
         paths = sorted((ROOT / "examples/sablony").glob("*.md"))
         catalogue = json.loads(self.cli("init", "--list", "--json"))["sablony"]
         choices = {item["sablona"]: item["roky"] for item in catalogue}

@@ -56,6 +56,8 @@ Pro práci s ním za `./cz-tax` uveďte příkaz, cestu a případné volby.
 | Dohledat původ údaje | `show` | `--varianta "S darem"` |
 | Vidět roční výpočet nebo rozdíl | `run` nebo `diff` | `--detail` |
 | Porovnat [ceny a platby s DPH](dph.md) | `dph` | `--formy --json` |
+| Porovnat [oba rodiče](propojene-scenare.md#kdo-uplatní-klárku) | `diff` | `--subjekt rodina --ucel dan --strict` |
+| Projít [nabídku výplat](propojene-scenare.md#ze-které-firmy-vyplatit-zisk) | `report` | `--pruzkum "Výplaty" --html > ~/vyplaty.html` |
 | Spočítat navazující roky | `years` | `--ucel odvody` |
 | Uložit přehled pro prohlížeč | `report` | `--html > ~/prehled.html` |
 | Vyplnit [EPO](epo.md) po řádcích | `epo guide` | `--html --out ~/navod.html` |

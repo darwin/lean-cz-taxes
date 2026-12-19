@@ -108,6 +108,36 @@ class ReportTests(TerminalCase):
         page.locator("#reset").click()
         expect(page.locator("#net")).to_have_text("823 560 Kč")
 
+    def test_linked(self):
+        source = ROOT / "examples/scenare/spolecnik.md"
+        page = self.visit("linked", source, "--pruzkum", "Výplaty")
+        card = page.locator("#cards article").filter(has_text="Jan [jan]")
+        expect(page.locator("#cards article").first.locator("h3")).to_have_text("Jan [jan]")
+        expect(card.locator("tbody tr").first).to_contain_text("Čistý tok")
+        expect(card).to_contain_text("823 560")
+        page.get_by_label("atelier.vyplataZisku").select_option("500000")
+        expect(card).to_contain_text("951 060")
+        expect(card).to_contain_text("+127 500")
+        page.locator("#pin").focus()
+        page.keyboard.press("Enter")
+        page.get_by_label("jan.zahranicniDividenda.zahrnout").select_option("true")
+        expect(card).to_contain_text("+85 000")
+        page.locator("#variant").select_option("0")
+        expect(page.get_by_label("atelier.vyplataZisku")).to_be_disabled()
+        page.locator("#variant").select_option("1")
+        expect(page.get_by_label("atelier.vyplataZisku")).to_be_enabled()
+        for width in (320, 390, 950, 1220):
+            page.set_viewport_size({"width": width, "height": 780})
+            self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+        page.locator("#reset").click()
+        expect(card).to_contain_text("823 560")
+        self.assertFalse(page.evaluate("performance.getEntriesByType('resource').map(e => e.name)"))
+        printed = PdfReader(BytesIO(page.pdf(format="A4")))
+        self.assertIn("Jan [jan]", " ".join(p.extract_text() for p in printed.pages))
+        family = self.visit("family", ROOT / "examples/scenare/dite.md")
+        expect(family.locator("#cards")).to_contain_text("+15 204")
+        expect(family.locator("#cards")).to_contain_text("600 000")
+
     def test_epo(self):
         path = self.folder / "epo.html"
         self.cli("epo", "guide", PLAN, "--varianta", "Skutečnost", "--html", "--out", path)

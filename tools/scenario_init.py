@@ -17,6 +17,8 @@ TEMPLATES = {
     "vedlejsi": "Zaměstnání a vedlejší živnost",
     "domacnost": "Zaměstnání, děti a úroky z úvěru",
     "roky": "Podnikání ve dvou navazujících letech",
+    "manzele": "Dva rodiče a volba, kdo uplatní dítě",
+    "spolecnik": "Mzdy a podíly na zisku ve dvou firmách",
 }
 
 

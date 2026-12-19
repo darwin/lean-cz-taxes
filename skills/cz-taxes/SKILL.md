@@ -31,8 +31,11 @@ a vysvětli dopady migrace. Nepřepisuj číslo kvůli průchodu kontrolou.
 - U [daně firmy](../../doc/dppo.md) použij `lake exe dpfo dppo CESTA.json` a pro kalendář
   `python3 -B tools/payment_calendar.py CESTA.json --dppo --json`. Pro porovnání mzdy a podílu
   na zisku v jednočlenné s.r.o. slouží [příkaz `sro`](../../doc/plany.md#výplata-ze-sro).
-  Pro souběh více firem použij [plán společníka](../../doc/spolecnik.md).
-  Ověř poměr pro výplatu zisku a upozorni, že výsledné HTML obsahuje všechna zadání.
+- Pro více osob, domácnost a souběh firem použij [propojený roční plán](../../doc/propojene-scenare.md).
+  Ponech každému subjektu stálé ID. Ověř, koho se otázka týká, a použij `--subjekt ID` a odpovídající `--ucel`.
+  Rozliš podíl na kapitálu, podíl na zisku a jednotlivé převody. U [fondu a holdingu](../../doc/fond-a-holding.md)
+  výslovně uveď nedoložené podmínky. Filtr ID nechrání soukromí ostatních subjektů v HTML, JSON ani snímku.
+  Propojený plán zatím nepodporuje export EPO, DPH ani řadu let.
 
 ## Při první i další návštěvě
 

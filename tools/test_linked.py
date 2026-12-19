@@ -1,0 +1,421 @@
+#!/usr/bin/env python3
+"""Propojeni overujeme proti jednotlivym priznanim, stavajicim prikladum a kontrolnim souctum."""
+
+from copy import deepcopy
+import json
+import unittest
+
+import household
+import linked
+from model_cli import ROOT, run_model, money_json
+from scenarios import compile_document, ScenarioError
+from test_scenarios import EXAMPLES, ScenarioCase
+
+
+def example(name, **kwargs):
+    return compile_document(EXAMPLES / (name + ".md"), **kwargs).data
+
+
+def compute(data):
+    return run_model(data, "propojene")
+
+
+class LinkedTests(ScenarioCase):
+    def test_named_taxpayer(self):
+        path = EXAMPLES / "osvc.md"
+        text = path.read_text().replace("rok 2026", 'rok 2026\nosoba ja "Já"')
+        named = self.root / "ja.md"
+        named.write_text(text)
+        direct = run_model(compile_document(path).data)
+        result = compute(compile_document(named).data)
+        for old, new in zip(direct["varianty"], result["varianty"]):
+            proof = result["doklady"][new["osoby"]["ja"]["doklad"]]
+            for k in ("castky", "radky", "korekce", "platby", "hranice"):
+                self.assertEqual(proof[k], old[k])
+            if "zaklad" in old:
+                delta = new["rozdily"]["osoby"]["ja"]
+                self.assertEqual({k: delta[k] for k in old["rozdilProtiZakladu"]}, old["rozdilProtiZakladu"])
+        self.assertNotIn("subjekty", compile_document(path).data)
+
+    def test_agreement(self):
+        source = self.write('rok 2026\nosoba ja "Já"\nvarianta "Dohoda"\n'
+                            'dpp = [{"platce":1,"mesic":1,"odmeny":[10000],"prohlaseni":false}]\n'
+                            'tok.prijato = 10000\ntok.zaplaceno = 0')
+        data = compile_document(source).data
+        result = linked.calculate(data, "tok", ["ja"], True)
+        self.assertEqual(result["varianty"][0]["osoby"]["ja"]["tokPoOdvodech"], 8500)
+        self.assertIn("dan-celkem", self.cli("check", source, "--ucel", "dan", "--strict"))
+        personal = data["varianty"][0]["udaje"]["ja"]
+        personal["dpp"][0]["odmeny"] = [15000]
+        personal["tok"]["prijato"] = 15000
+        with self.assertRaisesRegex(ValueError, "minimum u DPP"):
+            linked.calculate(data, "tok", ["ja"], True)
+
+    def test_include_scope_pending_and_source(self):
+        self.write('zamestnani = ? zdroj "Banka"', "mzda.md")
+        self.write('osoba a "Jan"\npouzij "mzda.md"\nosoba b "Jan"', "lidi.md")
+        path = self.write('rok 2026\npouzij "lidi.md"\nvarianta "A"\nb.zamestnani = ~400000\n'
+                          'varianta "B" z "A"\na.zamestnani = 250000\nodeber b.zamestnani')
+        first, second = json.loads(self.cli("pending", path, "--json"))["oddily"]
+        self.assertEqual((first["chybi"][0]["pole"], first["chybi"][0]["soubor"]), ("a.zamestnani", "mzda.md"))
+        self.assertFalse(second["chybi"] or second["odhady"])
+        result = json.loads(self.cli("show", path, "--ready", "--json"))
+        self.assertEqual(result["oddeleno"], {"B": "A"})
+        self.assertEqual(result["varianty"][0]["osoby"]["a"]["danPoBonusu"], 6660)
+        self.assertNotIn("zdroj", result["puvod"]["B"]["a.zamestnani"])
+        self.assertNotIn("b.zamestnani", result["puvod"]["B"])
+        self.assertIn("nelze určit", self.cli("diff", path, "--ready"))
+        self.write('verze 2\nzamestnani = 3', "mzda.md")
+        with self.assertRaisesRegex(ScenarioError, "migrací"):
+            compile_document(path)
+        self.write('pouzij "lidi.md"', "mzda.md")
+        with self.assertRaisesRegex(ScenarioError, "Cyklus"):
+            compile_document(path)
+        self.write('osoba c "C"', "mzda.md")
+        with self.assertRaisesRegex(ScenarioError, "úvodu"):
+            compile_document(path)
+
+    def test_diagnostics(self):
+        self.write('mzda.neznamy = 987654 zdroj "Poznámka"', "spatne.md")
+        path = self.write('rok 2026\nfirma firmaA "A"\npouzij "spatne.md"\nstarsiZisk = 0\n'
+                          'vyplataZisku = 0\nosoba clovek "A"\nvarianta "V"')
+        error = self.cli("check", path, "--json", error=True)
+        issue = json.loads(error)["chyby"][0]
+        self.assertEqual((issue["soubor"], issue["radek"]), ("spatne.md", 4))
+        self.assertIn("firmaA.mzda.neznamy", issue["pole"])
+        self.assertNotIn("987654", error)
+        self.assertNotIn("Poznámka", error)
+        bad = self.write('rok 2026\nosoba a "Jan"\nvarianta "V"\na.zamestnani = 120000\n'
+                         'prozkoumej "Mzdy" z "V"\nsubjekt = "a"\ncil = "nejnizsiDan"\na.zamestnani = [1, 1]')
+        issue = json.loads(self.cli("check", bad, "--json", error=True))["chyby"][0]
+        self.assertEqual(issue["radek"], bad.read_text().splitlines().index("a.zamestnani = [1, 1]") + 1)
+        for code in ('osoba a "A"\nfirma a "B"', 'osoba a "A"\nosoba b "B"\nvarianta "V"\nzamestnani = 1',
+                     'osoba a "A"\nvarianta "V"\nzamestnani = 20 %',
+                     'osoba a "A"\nvarianta "V"\na.zamestnani = 1\na.zamestnani = 2',
+                     'zamestnani = 2\nosoba a "A"\nvarianta "V"'):
+            with self.subTest(code=code), self.assertRaises(ScenarioError):
+                compile_document(self.write("rok 2026\n" + code))
+        self.assertIn("EPO", self.cli("epo", "guide", EXAMPLES / "dite.md", error=True))
+        self.assertIn("DPH", self.cli("dph", EXAMPLES / "holding.md", error=True))
+
+    def test_family(self):
+        f = EXAMPLES / "dite.md"
+        data = json.loads(self.cli("compile", f))
+        self.assertEqual(data, example("dite"))
+        result = compute(data)
+        self.assertEqual(result["varianty"][0]["domacnosti"]["rodina"]["hrubaMzda"], 720000)
+        invalid = deepcopy(data)
+        invalid["varianty"][0]["udaje"]["jan"]["osobni"] = 1
+        with self.assertRaisesRegex(ValueError, "osobni"):
+            compute(invalid)
+        self.assertEqual([v["domacnosti"]["rodina"]["danPoBonusu"] for v in result["varianty"]],
+                         [43956, 59160, 43956, 43956])
+        self.assertTrue(all(v["domacnosti"]["rodina"]["tokPoOdvodech"] is None for v in result["varianty"]))
+        diff = json.loads(self.cli("diff", f, "--subjekt", "rodina", "--ucel", "dan", "--strict", "--json"))
+        self.assertEqual(diff[-1]["rozdily"]["domacnosti"]["rodina"]["danPoBonusu"], 0)
+        self.assertEqual(diff[-1]["rozdily"]["osoby"]["eva"]["danPoBonusu"], -15204)
+        self.assertIn("pojistné", self.cli("check", f, "--subjekt", "rodina", "--ucel", "tok", "--strict", error=True))
+        for wage, change in [(134399, 15204), (134400, 0)]:
+            data["varianty"][0]["udaje"]["eva"]["zamestnani"] = wage
+            self.assertEqual(compute(data)["varianty"][1]["rozdily"]["domacnosti"]["rodina"]["danPoBonusu"], change)
+        for key in ["a", "b"]:
+            data["subjekty"][key] = {"druh": "osoba", "nazev": "Jan"}
+            data["varianty"][0]["udaje"][key] = {"zamestnani": 134400}
+        self.assertEqual(set(compute(data)["varianty"][0]["osoby"]), {"jan", "eva", "a", "b"})
+
+    def test_children_and_invalid_references(self):
+        data = example("dite")
+        data["varianty"] = data["varianty"][:1]
+        fields = data["varianty"][0]["udaje"]
+        data["subjekty"]["adam"] = dict(druh="osoba", nazev="Adam")
+        fields["adam"] = dict(pouzeEvidence=True)
+        fields["rodina"]["clenove"].append("adam")
+        kids = fields["rodina"]["deti"]
+        kids["adam"] = dict(rodice=["jan", "eva"], poradi=1, uplatnuje="eva", mesice=[1], ztpp=True)
+        kids["klara"].update(poradi=2, mesice=[1])
+        compute(data)
+        kids["klara"]["poradi"] = 1
+        with self.assertRaisesRegex(ValueError, "pořadí"):
+            compute(data)
+        kids["klara"]["mesice"] = [2]
+        compute(data)
+        for patch in [dict(jan={"osobni": {"deti": []}}), dict(adam={"zamestnani": 1}),
+                      dict(eva={"spoluprace": {}}), dict(eva={"cizi": 0}), dict(dalsi={}),
+                      dict(rodina={"deti": {"klara": {"uplatnuje": "adam"}}}),
+                      dict(rodina={"manzele": ["eva", "eva"]}), dict(rodina={"clenove": ["jan", "eva", "adam"]})]:
+            with self.subTest(patch=patch), self.assertRaises(ValueError):
+                compute(dict(data, varianty=data["varianty"] + [dict(nazev="B", zaklad=data["varianty"][0]["nazev"], udaje=patch)]))
+
+    def test_interest(self):
+        data = example("uroky", survey="Rozdělení v rodině")
+        result = linked.calculate(data, "dan", ["rodina"], True)
+        self.assertEqual(len(result["varianty"]), 18)
+        self.assertEqual(len(result["skupiny"]), 3)
+        for group in result["skupiny"]:
+            wage = group["podle"]["eva.zamestnani"]
+            if wage == 144000:
+                self.assertEqual(len(group["nejlepsi"]), 2)
+                self.assertEqual(group["hodnota"], 25956)
+            hand = household.read_household(dict(rok=2026, osoby=[dict(zamestnani=600000), dict(zamestnani=wage)],
+                                                 deti=[dict(poradi=1)], uroky=dict(uroky=120000, urokyMesicu=12)))
+            limit = household.allowed_interest(hand)
+            for choice in household.allocations(hand):
+                people = household.scenario(hand, choice, limit)
+                answer = run_model(dict(rok=2026, varianty=people))["varianty"]
+                row, = [r for r in result["varianty"] if r["volby"] == {
+                    "eva.zamestnani": wage, "rodina.deti.klara.uplatnuje": ("jan", "eva")[choice["deti"][0]],
+                    "dum.uplatnuje": {0: "jan", 1: "eva", household.EQUAL: "rovnymDilem"}[choice["uroky"]]}]
+                for person, annual in zip(["jan", "eva"], answer):
+                    self.assertEqual(row["osoby"][person]["danPoBonusu"], annual["castky"]["danPoBonusu"])
+        data = example("uroky")
+        common = data["varianty"][0]["udaje"]
+        for amount, months, half, left in [(300000, 6, 37500, 0), (119999, 12, 59999, 1)]:
+            common["dum"].update(uroky=amount, urokyMesicu=months)
+            row = compute(data)["varianty"][1]["hypoteky"]["dum"]
+            self.assertEqual((row["podily"], row["neuplatneno"]), (dict(jan=half, eva=half), left))
+        common["eva"]["odpocty"] = {"uroky": 1}
+        with self.assertRaisesRegex(ValueError, "úroky"):
+            compute(data)
+
+    def test_effective_sources(self):
+        source = EXAMPLES / "uroky.md"
+        result = json.loads(self.cli("show", source, "--json"))
+        row = result["varianty"][1]
+        for person in row["osoby"].values():
+            path = f"doklady[{person['doklad']}].vstup.odpocty.urokyPodilPoLimitu"
+            self.assertTrue({"dum.uroky", "dum.uplatnuje"} <= set(row["odvozeno"][path]))
+        sites = result["puvod"][row["nazev"]]
+        self.assertEqual(sites["dum.uroky"]["zdroj"], "Potvrzení banky")
+        self.assertNotEqual(sites["dum.uroky"]["radek"], sites["dum.uplatnuje"]["radek"])
+        data = example("uroky", survey="Rozdělení v rodině")
+        notes = [{"eva.zamestnani": {"stav": "odhad"}, "jan.zamestnani": {"stav": "odhad"}}]
+        trial = linked.calculate(data, "dan", ["rodina"], True, notes)
+        self.assertEqual({w["pole"] for w in trial["kontrola"]["upozorneni"]}, {"jan.zamestnani"})
+        first = json.loads(self.cli("show", EXAMPLES / "fond.md", "--json"))["varianty"][0]["odvozeno"]
+        self.assertNotIn("studium.plneni.listopad.den", first["prevody[0]"])
+        self.assertIn("studium.plneni.zari.castka", first["prevody[1]"])
+        plan = linked.calculate(example("holding"), "auto", ["most"], False)
+        self.assertEqual({v["ucel"] for v in plan["kontrola"]["polozky"]}, {"dppo"})
+        self.assertFalse(plan["kontrola"]["srovnatelne"])
+
+    def test_owner(self):
+        import hashlib
+        import owner
+        data = example("spolecnik")
+        results = compute(data)
+        rows = results["varianty"]
+        self.assertEqual([r["osoby"]["jan"]["tokPoOdvodech"] for r in rows],
+                         [823560, 951060, 951060, 955680, 1083180, 1096700, 1134510])
+        self.assertEqual(rows[3]["rozdily"]["firmy"]["atelier"]["dan"], -50610)
+        self.assertEqual(rows[4]["rozdily"]["firmy"]["atelier"]["naklad"], 0)
+        self.assertEqual(rows[4]["rozdily"]["osoby"]["jan"]["tokPoOdvodech"], 127500)
+        self.assertEqual(rows[5]["firmy"], rows[6]["firmy"])
+        for row in rows:
+            person = row["osoby"]["jan"]
+            annual = results["doklady"][person["doklad"]]
+            self.assertEqual(annual["castky"], run_model({"rok": 2026, "varianty": [annual["vstup"]]})["varianty"][0]["castky"])
+        data["subjekty"] = dict(reversed(list(data["subjekty"].items())))
+        self.assertEqual(compute(data), results)
+        plan = json.loads((ROOT / "examples/spolecnik.json").read_text())
+        old = owner.compare(plan)["varianty"]
+        # Vsechny castky i jejich poradi pred prevodem owner.py na spolecny vypocet (1a6c7a2).
+        self.assertEqual(hashlib.sha256(json.dumps(old, sort_keys=True).encode()).hexdigest(),
+                         "914e14d3f84cab03510c0203bf8a2adaa6a77e88e0e79499adcb47ddda153da9")
+        output = compute(example("spolecnik", survey="Výplaty"))
+        self.assertEqual((len(output["varianty"]), len(output["doklady"])), (288, 32))
+        old_by_choices = {}
+        for r in old:
+            pairs = [tuple(f["mzdyPoPololeti"][i]) for f, i in zip(plan["firmy"], r["mzdy"])]
+            sums = [f["vyplaty"][i] for f, i in zip(plan["firmy"], r["vyplaty"])]
+            old_by_choices[(*pairs, *sums, r["zahranici"])] = r
+        for v in output["varianty"]:
+            def months(key):
+                val = v["volby"][key + ".mzda.jan"]
+                return tuple(val) if isinstance(val, list) else (val, val)
+            record = old_by_choices.pop((months("atelier"), months("dilna"), v["volby"]["atelier.vyplataZisku"],
+                                         v["volby"]["dilna.vyplataZisku"], v["volby"]["jan.zahranicniDividenda.zahrnout"]))
+            j = v["osoby"]["jan"]
+            proof = output["doklady"][j["doklad"]]
+            self.assertEqual(record["danMimoPriznani"], proof["castky"]["danMzdyMimoPriznani"] or 0)
+            self.assertEqual(record["preplatek"], proof["prace"]["preplatek"])
+            for name, field in zip("hrubaMzda danOsoby socialni zdravotni zahraniciPoSrazce zapocet cistePodily cistyPrijem".split(),
+                                   "hrubaMzda danPoBonusu socialniZamestnance zdravotniZamestnance zahraniciPoSrazce zapocet vyplaty tokPoOdvodech".split()):
+                self.assertEqual(record[name], j[field])
+            for firm, key in zip(record["firmy"], ["atelier", "dilna"]):
+                company = v["firmy"][key]
+                mine = company["prijemci"]["jan"]
+                self.assertEqual(firm["hrubyPodil"], mine["hrube"])
+                self.assertEqual(firm["srazka"], mine["srazka"])
+                for k in ["naklad", "dan", "poDani", "nerozdeleno", "ostatnimHrube"]:
+                    self.assertEqual(company[k], firm[k])
+        self.assertFalse(old_by_choices)
+
+    def test_limits(self):
+        data = example("rodinna-firma")
+        family = compute(data)["varianty"][-1]
+        self.assertEqual(family["domacnosti"]["rodina"]["vyplaty"], 425000)
+        self.assertEqual(family["domacnosti"]["rodina"]["danCelkem"], 43956 + 75000)
+        self.assertEqual(family["firmy"]["atelier"]["ostatnimHrube"], 0)
+        company = data["varianty"][0]["udaje"]["atelier"]
+        pay = data["varianty"][1]["udaje"]["atelier"]
+        for pct, total, valid in [(69, 1000000, True), (71, 0, False), (70, 1000001, False), (70, 7, False)]:
+            company["ucast"]["eva"]["podilNaZisku"] = pct
+            pay["vyplataZisku"] = total
+            if valid:
+                self.assertEqual(compute(data)["varianty"][1]["firmy"]["atelier"]["ostatnimHrube"], 10000)
+            else:
+                with self.assertRaises(ValueError):
+                    compute(data)
+        data = example("spolecnik", names=["Současný stav"])
+        data.pop("pruzkumy")
+        fields = data["varianty"][0]["udaje"]
+        fields["atelier"]["vysledekPredMzdou"] = -100000
+        fields["dilna"]["mzda"]["jan"] = 0
+        row = compute(data)["varianty"][0]
+        self.assertEqual(row["firmy"]["dilna"]["naklad"], 0)
+        f = row["firmy"]["atelier"]
+        self.assertEqual(f["naklad"] + f["dan"] + f["poDani"], -100000)
+        for key, value in [("zamestnani", 0), ("tok", {}), ("prace", {}), ("samostatnyZaklad", {}),
+                           ("prohlaseniU", "dilna"), ("prohlaseniU", ["atelier", "dilna"])]:
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                duplicate = deepcopy(data)
+                duplicate["varianty"][0]["udaje"]["jan"][key] = value
+                compute(duplicate)
+        fields["atelier"]["mzda"]["dalsi"] = 200
+        with self.assertRaisesRegex(ValueError, "jednoho"):
+            compute(data)
+
+    def test_holdings(self):
+        data = example("holding")
+        a, b, full = linked.calculate(data, "vyplaty", [], True)["varianty"]
+        self.assertEqual([v["osoby"]["hana"]["vyplaty"] for v in (a, b)], [127500, 297500])
+        self.assertEqual(a["skupinaFirem"]["vnitrniHrube"], 650000)
+        self.assertEqual(a["skupinaFirem"]["prijatoCiste"], 0)
+        self.assertEqual(a["firmy"]["most"]["vyplaty"], 650000)
+        self.assertIsNone(a["firmy"]["most"]["dan"])
+        self.assertIsNone(b["osoby"]["hana"]["danPoBonusu"])
+        self.assertEqual(full["firmy"]["most"]["dan"], 48720)
+        self.assertEqual(full["firmy"]["most"]["souvisejici"], 32500)
+        data["varianty"][-1]["udaje"]["most"]["prokazanaRezie"] = 15000
+        self.assertEqual(compute(data)["varianty"][-1]["firmy"]["most"]["souvisejici"], 15000)
+        inputs = data["varianty"][0]["udaje"]
+        stake = inputs["dilna"]["ucast"]["most"]
+        del stake["podminkyOsvobozeni"]
+        self.assertIsNone(compute(data)["varianty"][0]["firmy"]["most"]["vyplaty"])
+        with self.assertRaisesRegex(ValueError, "Nelze určit"):
+            linked.calculate(data, "vyplaty", ["most"], True)
+        linked.calculate(data, "vyplaty", ["hana"], True)
+        stake.update(podminkyOsvobozeni=True, podilNaKapitalu=9)
+        def payment():
+            return compute(data)["varianty"][0]["firmy"]["dilna"]["prijemci"]["most"]
+        self.assertEqual(payment()["srazka"], 45000)
+        stake.update(podilNaKapitalu=10, drzbaOd="2025-08-11")
+        self.assertEqual(payment()["srazka"], 0)
+        stake.update(drzbaOd="2025-08-12")
+        self.assertEqual(payment()["srazka"], 45000)
+        stake.update(uplatnitPredem=True)
+        self.assertEqual((payment()["rezim"], payment()["overitDne"]), ("podminene", "2026-08-12"))
+        stake.update(drzbaSplnena=True)
+        self.assertEqual(payment()["rezim"], "osvobozeno")
+        stake.update(drzbaSplnena=False)
+        self.assertIn("§ 38s", payment()["postup"])
+        stake.update(dodatecneSrazeno=True)
+        self.assertEqual(payment()["srazka"], 45000)
+        inputs["most"]["ucast"] = {"dilna": {"podilNaZisku": 100}}
+        with self.assertRaisesRegex(ValueError, "cyklus"):
+            compute(data)
+        combined = compute(example("fond-a-holding"))["varianty"][1]
+        self.assertEqual(combined["osoby"]["hana"]["vyplaty"], 127500)
+        self.assertEqual(combined["fondy"]["studium"]["vyplaty"], 200000)
+        self.assertEqual(combined["fondy"]["studium"]["vyplaceno"], 0)
+
+    def test_trust(self):
+        data = example("fond")
+        a, b = compute(data)["varianty"]
+        self.assertEqual((a["osoby"]["hana"]["vyplaty"], b["osoby"]["hana"]["vyplaty"]), (85000, 97000))
+        self.assertEqual(b["rozdily"]["osoby"]["hana"]["vyplaty"], 12000)
+        self.assertNotIn("petra", b["osoby"])
+        self.assertEqual(b["fondy"]["studium"]["zbyvaMajetek"], 420000)
+        f = data["varianty"][0]["udaje"]["studium"]
+        f["plneni"]["zari"]["den"] = "2026-12-01"
+        self.assertEqual(compute(data)["varianty"][0]["osoby"]["hana"]["vyplaty"], 97000)
+        f["plneni"]["zari"]["den"] = "2026-11-10"
+        with self.assertRaisesRegex(ValueError, "pořadí"):
+            compute(data)
+        f["plneni"]["zari"]["den"] = "2026-09-10"
+        for amount in (119999, 120000, 120001):
+            f["plneni"]["zari"]["castka"] = amount
+            first = compute(data)["varianty"][0]["prevody"][0]
+            self.assertEqual(first["zMajetku"], max(amount - 120000, 0))
+            self.assertEqual(first["zeZisku"] + first["zMajetku"], amount)
+        del f["majetek"]["vklad"]["vyclenil"]
+        self.assertTrue(compute(data)["varianty"][0]["prevody"][0]["kPosouzeni"])
+        f["spravci"] = ["hana"]
+        with self.assertRaisesRegex(ValueError, "1454"):
+            compute(data)
+        f.update(spravci=["petra", "hana"], jednajiSpolecne=True)
+        compute(data)
+        f["plneni"]["zari"]["prijemce"] = "petra"
+        with self.assertRaisesRegex(ValueError, "obmyšlený"):
+            compute(data)
+
+    def test_survey_limits(self):
+        data = example("spolecnik", survey="Výplaty")
+        plan, = data["pruzkumy"]
+        plan["volby"] = [dict(pole="atelier.vyplataZisku", hodnoty=[500000, 1])]
+        plan["seskupitPodle"] = []
+        output = linked.calculate(data, "tok", ["jan"], True)
+        self.assertEqual(len(output["skupiny"][0]["nejlepsi"]), 1)
+        self.assertIn("chyba", output["varianty"][1])
+        plan["volby"][0]["hodnoty"] = [1]
+        with self.assertRaisesRegex(ValueError, "Žádná přípustná"):
+            linked.calculate(data, "tok", ["jan"], False)
+        for invalid in [[], [0, 0], ["1"], list(range(1025))]:
+            plan["volby"][0]["hodnoty"] = invalid
+            with self.assertRaises(ValueError):
+                compute(data)
+        plan["volby"][0]["hodnoty"] = [i * 10 for i in range(1024)]
+        self.assertEqual(len(compute(data)["varianty"]), 1024)
+        plan["volby"].append(plan["volby"][0])
+        with self.assertRaisesRegex(ValueError, "překrývající"):
+            compute(data)
+        family = example("uroky", survey="Rozdělení v rodině")
+        family["pruzkumy"][0]["cil"] = "nejvyssiCistyPrijem"
+        self.assertFalse(any(g["nejlepsi"] for g in linked.calculate(family, "auto", [], False)["skupiny"]))
+
+    def test_snapshot(self):
+        from snapshots import create, compare
+        path = self.root / "plan.md"
+        path.write_text((EXAMPLES / "spolecnik.md").read_text().replace('jan "Jan"', 'jan "Jan </script>"'))
+        page = self.cli("report", path, "--html")
+        self.assertNotIn("Jan </script>", page)
+        self.assertIn(r"Jan \u003c/script>", page)
+        self.assertEqual(self.cli("report", path, "--html"), page)
+        rules = json.loads(self.cli("run", EXAMPLES / "holding.md", "--json"))["pravidla"]
+        self.assertEqual(list(rules), sorted(rules))
+        snapshot = self.root / "private.json"
+        args = ["snapshot", path, "--out", snapshot, "--subjekt", "jan", "--pruzkum", "Výplaty"]
+        self.cli(*args)
+        self.cli(*args, error=True)
+        self.assertEqual(snapshot.stat().st_mode & 0o777, 0o600)
+        path.unlink()
+        self.assertTrue(json.loads(self.cli("compare", snapshot, "--json"))["shodaVysledku"])
+        changed = json.loads(snapshot.read_text())
+        changed["vstup"]["rok"] = 2027
+        snapshot.write_text(money_json(changed))
+        self.assertIn("Otisk", self.cli("compare", snapshot, error=True))
+        data = example("dite")
+        old = create(data, {})
+        renamed = deepcopy(data)
+        renamed["subjekty"]["jan"]["nazev"] = "Honza"
+        change = compare(old, create(renamed, {}))
+        self.assertTrue(change["popisky"])
+        self.assertFalse(change["vysledky"])
+        renamed["varianty"][0]["udaje"]["rodina"]["deti"]["klara"]["uplatnuje"] = "eva"
+        diff = compare(old, create(renamed, {}))
+        self.assertTrue(diff["vazby"])
+        self.assertTrue(diff["vysledky"])
+
+
+if __name__ == "__main__":
+    unittest.main()

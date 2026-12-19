@@ -34,6 +34,7 @@ update-previews: build
 # rychla zpetna vazba pri praci na rozhrani, scenarich nebo dokumentaci
 check-fast: rumdl build
     python3 -BEs tools/test_docs.py DocumentationTests.test_links
+    python3 -BEs tools/test_linked.py LinkedTests.test_family LinkedTests.test_owner
     python3 -BEs tools/test_scenarios.py ScenarioTests.test_init ScenarioTests.test_published_variants ScenarioTests.test_model_diagnostics ScenarioTests.test_receipt_reuse
     python3 -BEs tools/test_presentation.py
     python3 -BEs tools/test_environment.py
@@ -51,6 +52,7 @@ check: check-docs
     python3 -BEs tools/findings.py
     python3 -I tools/test_cli.py
     python3 -BEs tools/test_business.py
+    python3 -BEs tools/test_linked.py
     python3 -BEs tools/test_vat.py
     python3 -BEs tools/test_scenarios.py
     python3 -BEs tools/test_epo.py

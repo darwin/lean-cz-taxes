@@ -163,8 +163,7 @@ def expandNamed (value : Json) : Except String String := do
     earlier := earlier ++ [(name, expanded, i, 1)]
   return (toJson (earlier.map (·.2.1))).compress
 
-def parseVariants (value : Json) : Except String (Params × List Variant × Json) := do
-  let root ← inputObj "$" value ["popis", "varianty", "rok", "odhad", "korekce"]
+def annualParams (root : InputObj) : Except String (Params × Bool) := do
   let forms ← match root.field "korekce" (.str "formulare") with
     | .str "formulare" => pure true
     | .str "zadne" => pure false
@@ -174,6 +173,25 @@ def parseVariants (value : Json) : Except String (Params × List Variant × Json
     | some estimate, _ => parseEstimate estimate year
     | none, some p => pure p
     | none, none => throw s!"nepodporované období {year} pro roční DPFO"
+  return (p, forms)
+
+def parseColumns (p : Params) (forms : Bool) (j : InputObj) (fallback : String) : Except String (List Variant) := do
+  let v ← parseVariant p j fallback
+  let columns ← expandCooperation p j (v.prepareForms p forms)
+  -- Horni mez po rozdeleni spoluprace, pred vydaji a ztratami. Tuzemske mzdy ani
+  -- samostatny zaklad nemohou pokryt zahranicni prijmy obecneho zakladu.
+  for (v, k) in columns.zipIdx do
+    let available := v.taxpayer.selfEmployed.income + otherTaxableIncome v.taxpayer
+    let excluded := otherTaxableIncome { other := v.taxpayer.other }
+    let assigned := (v.foreignGeneral.map (·.income10)).sum
+    if assigned > excluded || (v.foreignGeneral.map (·.income)).sum - assigned > available - excluded then
+      let source := if k == 0 then j.path else j.path ++ ".spoluprace.manzel"
+      throw s!"{source}.zapocetZahranicniDane: příjmy v obecném základu přesahují zdanitelné příjmy § 7 až 10 (ověřte prijem10 a dan10)"
+  return columns
+
+def parseVariants (value : Json) : Except String (Params × List Variant × Json) := do
+  let root ← inputObj "$" value ["popis", "varianty", "rok", "odhad", "korekce"]
+  let (p, forms) ← annualParams root
   if let some v := root.fields.get? "popis" then
     unless v.getStr?.isOk do throw "$.popis musí být text"
   let some (.arr vs) := root.fields.get? "varianty" | throw "$.varianty musí být seznam"
@@ -185,17 +203,7 @@ def parseVariants (value : Json) : Except String (Params × List Variant × Json
     let path := s!"$.varianty[{i}]"
     let (input, base) ← expandBase path value earlier
     let j ← inputObj path input ("spoluprace" :: variantKeys)
-    let v ← parseVariant p j s!"varianta {i + 1}"
-    let columns ← expandCooperation p j (v.prepareForms p forms)
-    -- Horni mez po rozdeleni spoluprace, pred vydaji a ztratami. Tuzemske mzdy ani
-    -- samostatny zaklad nemohou pokryt zahranicni prijmy obecneho zakladu.
-    for (v, k) in columns.zipIdx do
-      let available := v.taxpayer.selfEmployed.income + otherTaxableIncome v.taxpayer
-      let excluded := otherTaxableIncome { other := v.taxpayer.other }
-      let assigned := (v.foreignGeneral.map (·.income10)).sum
-      if assigned > excluded || (v.foreignGeneral.map (·.income)).sum - assigned > available - excluded then
-        let source := if k == 0 then path else path ++ ".spoluprace.manzel"
-        throw s!"{source}.zapocetZahranicniDane: příjmy v obecném základu přesahují zdanitelné příjmy § 7 až 10 (ověřte prijem10 a dan10)"
+    let columns ← parseColumns p forms j s!"varianta {i + 1}"
     let linked := columns.zipIdx.map fun (v, k) =>
       { v with base := base.bind fun (first, count) => if k < count then some (first + k) else none }
     earlier := earlier ++ [((columns.head?.map (·.name)).getD "", input, variants.length, columns.length)]

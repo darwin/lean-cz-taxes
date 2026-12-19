@@ -182,3 +182,39 @@ s tržbami 1,6 milionu Kč, který platil zálohy prvního pásma a oznámil dru
 měsíční zálohy s částkami prvního pásma a roční povinnost s částkami druhého pásma.
 
 [Zpět do reference](vstup.md) · [Katalog výpočtů](../skills/cz-taxes/references/vypocty.md)
+
+## Výsledky propojeného plánu
+
+[Propojený vstup](vstup.md#propojený-roční-vstup) počítá pro každou variantu skupiny `osoby`, `domacnosti`,
+`firmy`, `fondy` a `hypoteky` podle ID. `udaje` jsou skutečné rozbalené hodnoty, `prevody` zaznamenávají
+obě strany téže platby. Každé `osoby.<id>.doklad` odkazuje od nuly do seznamu `doklady`.
+Tam najdete roční `vstup` včetně měsíčních vztahů, `castky`, `platby`, `radky` a korekce.
+Opakovaný vstup téže osoby sdílí jeden doklad. `platci` překládá ID zaměstnavatelů na čísla v rozpisu mezd.
+Bez podkladů k roční DPFO je doklad `null`. Evidence dítěte sama nevytváří přiznání.
+
+V `show --json` a `run --json` ukazuje `odvozeno` každé varianty, ze kterých polí vznikl například
+osobní odpočet úroků. U cest `dum.uroky` a `dum.uplatnuje` v [plánu manželů](../examples/scenare/uroky.md)
+hledejte v `puvod` potvrzení banky a volbu rozdělení. U polí přepsaných průzkumem platí `puvodVoleb`.
+
+`diff` ukazuje změny proti přímému základu, včetně nul. Kladné číslo je zvýšení dané veličiny.
+Pomlčka či `null` znamená, že částka nebo rozdíl není k dispozici. Změna členů vyřadí součet
+domácnosti z porovnání. Pro konkrétní otázku zvolte `--subjekt ID` a `--ucel`.
+
+| Účel | Co ukazuje |
+| --- | --- |
+| `dan` | Daň osoby po bonusu nebo součet za započtené členy domácnosti. |
+| `dan-celkem` | Česká daň včetně částek mimo přiznání a srážek z uvedených výplat. |
+| `vyplaty` | Přijaté podíly a plnění po srážkách. Případná další roční daň příjemce se zde neodečítá. |
+| `tok` | Čistý tok po dani a pojistném. Mzdy a výplaty jsou zahrnuté jednou. Nedoložené další příjmy či pojistné mohou srovnání vyloučit. |
+| `dppo`, `vysledek` | Daň zadané firmy a její letošní výsledek po dani. Vyplacený starší zisk se sleduje zvlášť. |
+
+Další osobní účely jsou `odvody`, `doplatek`, `zdravotni` a `duchodove`. Výchozí `auto` zvolí pro každý
+subjekt jeden účel přes všechny varianty. Chcete-li vynutit konkrétní rozsah, použijte `--strict` s výslovným účelem.
+U více vybraných firem ukazuje `skupinaFirem` převody uvnitř výběru, platby přes jeho hranici a srážky.
+Nepřičítejte jednotlivé podíly k součtu, který už je obsahuje.
+
+U průzkumu má každá možnost vlastní `volby`, případně `chyba`. `skupiny` v `run --json` vracejí
+všechny shodné nejlepší přípustné možnosti. U neúplné skupiny zůstane `nejlepsi` prázdné.
+Příkaz `report --html` vytvoří samostatný soukromý soubor s výběrem variant a základu srovnání.
+Při změně základu se rozdíly vztahují k právě zvolené variantě. Další možnosti přidáte do
+[zdrojového scénáře](scenare.md#propojený-plán) a zprávu připravíte znovu.

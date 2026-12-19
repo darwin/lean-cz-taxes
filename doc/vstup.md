@@ -14,6 +14,57 @@ Například zápisu `osvc.zivnost = 100 000 Kč` odpovídá uvnitř jedné varia
 [Příklad](#příklad) · [Částky](#částky-a-kontrola-vstupu) · [Výchozí hodnoty](#výchozí-hodnoty) ·
 [Dědění](#varianta-ze-základu) · [Korekce](#korekce-podle-formulářů) · [Hranice modelu](hranice-modelu.md)
 
+## Propojený roční vstup
+
+Z [plánu v Markdownu](scenare.md#propojený-plán) vytvoříte JSON i přímo pro Lean.
+
+```bash
+./cz-tax compile examples/scenare/dite.md | .lake/build/bin/dpfo propojene -
+```
+
+Kořen vyžaduje `druh` s hodnotou `"propojeny"`, `rok`, slovník `subjekty` a neprázdný seznam `varianty`.
+Každý subjekt má jedinečné ID jako klíč, hodnotou je objekt `druh` a `nazev`. Každá varianta má `nazev`,
+volitelný `zaklad` a `udaje` podle ID. Změny se slučují jako u [běžných variant](#varianta-ze-základu).
+Volba `korekce` platí pro celý plán.
+
+```json
+{
+  "druh": "propojeny", "rok": 2026,
+  "subjekty": {"jan": {"druh": "osoba", "nazev": "Jan"}},
+  "varianty": [
+    {"nazev": "Mzda", "udaje": {"jan": {"zamestnani": 600000}}},
+    {"nazev": "Vyšší mzda", "zaklad": "Mzda", "udaje": {"jan": {"zamestnani": 720000}}}
+  ]
+}
+```
+
+| Druh | Údaje pod ID subjektu |
+| --- | --- |
+| `osoba` | Pole jediné varianty DPFO bez jména, základu a spolupráce. `pouzeEvidence` dovolí jen evidenci a případné `rodice`. `prohlaseniU` vybírá celoročního plátce. |
+| `domacnost` | `clenove` jsou ID dvou počítaných osob a případných dětí. Volitelná dvojice `manzele` a `deti.<id>` s povinnými `rodice`, `uplatnuje`, `poradi` a volitelnými `ztpp` a `mesice` podle [rodiny](vstup/rodina.md). |
+| `hypoteka` | `domacnost`, dvojice `dluznici`, `uroky` v celých Kč, případně `urokyMesicu`, `uplatnuje` jako ID jednoho dlužníka či `"rovnymDilem"`. |
+| `firma` | Povinné `starsiZisk` a `vyplataZisku` jsou v celých Kč. Pro DPPO doplňte `vysledekPredMzdou` se znaménkem. `mzda.<id>` je hrubá měsíční částka nebo dvojice pro pololetí. Nula znamená období bez vztahu. |
+| `sverenskyFond` | `zakladatel`, seznamy `spravci` a `obmysleni`, při souběhu rolí `jednajiSpolecne`. Dále `ziskKPlneni`, jeden `majetek.<id>` se `zustatek` a původem `vyclenil`. Každé `plneni.<id>` má `den`, `prijemce` a `castka`. |
+
+Společné odpočty a děti vynechte v osobních polích. Mzdy z propojených firem nahrazují všechny jiné
+zdroje zaměstnání. U `zahranicniDividenda` zadejte `stat`, `prijem`, `dan`, `sazbaSmlouvy` a přepínač
+`zahrnout`. Tato zkratka obsadí samostatný základ a zápočet. K automaticky zahrnutým mzdám, podílům
+a zahraniční dividendě připojte jen další platby přes `dalsiTok.prijato` a `dalsiTok.zaplaceno`.
+Při samostatném výpočtu bez těchto vazeb použijte obvyklý celkový `tok`.
+
+U `ucast.<id>` určete `podilNaZisku` a případný `podilNaKapitalu` v celých procentech od 1 do 100.
+Příjemcem je osoba, firma nebo fond. U posledních dvou doložte pro osvobození také `drzbaOd`
+a `podminkyOsvobozeni`. Předčasné uplatnění vyžaduje `uplatnitPredem = true`. Výsledek následné
+kontroly uveďte v `drzbaSplnena`, při porušení též `dodatecneSrazeno`.
+Na úrovni plátce zadejte společně `rozhodnutoDne` a `vyplacenoDne`, případně zvláštní `rozhodnyDen`
+a pro den srážky `zaverkaDne`. Datum má tvar `"2026-08-11"`. U matky vyžaduje výpočet daně
+`primeNaklady`, při přijatých podílech i `vynosyZahrnuty = true`. Lze doplnit `prokazanaRezie`.
+[Podmínky a příklady](fond-a-holding.md)
+
+Volitelný seznam `pruzkumy` obsahuje objekty `nazev`, `zaklad`, `subjekt`, `cil`, případné `seskupitPodle`
+a `volby`. Každá volba má `pole` s cestou od ID a seznam `hodnoty`. Kořenové `pruzkum` vybere název
+pro spuštění průzkumu. Propojený vstup ověřuje i samotný příkaz `dpfo propojene`.
+
 ## Kde hledat jednotlivá pole
 
 | Oblast | Pole varianty nebo volba | Ukázka |

@@ -44,17 +44,9 @@ def read_household(data):
             "spoluprace": cooperation}
 
 
-def row_amount(text):
-    return int(text.replace(" ", ""))
-
-
 def allowed_interest(household):
-    """Odpocet uroku jedineho uplatnujiciho po zakonnem omezeni. Urci ho model ze dvou pomocnych variant."""
-    wage = 10 ** 8
-    with_interest, without = run_model({**annual_options(household), "varianty": [
-        {"zamestnani": wage, "odpocty": household["uroky"]}, {"zamestnani": wage}]})["varianty"]
-    label = "nezdanitelne casti § 15"
-    return row_amount(with_interest["radky"][label]) - row_amount(without["radky"][label])
+    """Stejny strop jako v propojenem planu, nezavisly na prijmech manzelu."""
+    return run_model(household["uroky"], "uroky")
 
 
 def allocations(household):

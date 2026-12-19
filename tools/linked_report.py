@@ -1,0 +1,195 @@
+"""Jednotne nazvy, hodnoty a odkazy na podklady pro terminal i soukromou zpravu."""
+
+from pathlib import Path
+import re
+
+from linked import GROUPS, PURPOSES, active_survey, subject
+from model_cli import money_json
+from scenario_views import location
+from scenarios import leaves
+from terminal import safe
+
+LABEL = dict(danPoBonusu="Daň po bonusu", danCelkem="Daň celkem v ČR", odvody="Odvody v ČR",
+             tokPoOdvodech="Čistý tok", hrubaMzda="Hrubá mzda", vyplaty="Přijato po srážkách",
+             hrubePodily="Přijato hrubého", srazka="Srážka z příjmů", socialniZamestnance="Sociální ze mzdy",
+             zdravotniZamestnance="Zdravotní ze mzdy", zdravotni="Zdravotní OSVČ", duchodove="Důchodové OSVČ",
+             doplatekDane="Doplatek", zahraniciPoSrazce="Ze zahraničí", naklad="Náklady na mzdy", dan="DPPO",
+             poDani="Výsledek po dani", nerozdeleno="Zbývá ze staršího zisku", ostatnimHrube="Ostatním hrubého",
+             vyplaceno="Vyplaceno hrubého", zbyvaZisk="Zbývá ze zisku", zbyvaMajetek="Zbývá z majetku")
+HEADLINES = {"osoba": ("danPoBonusu", "vyplaty", "tokPoOdvodech"),
+             "domacnost": ("danPoBonusu", "vyplaty", "tokPoOdvodech"),
+             "firma": ("naklad", "dan", "poDani", "nerozdeleno", "ostatnimHrube", "vyplaty"),
+             "sverenskyFond": ("vyplaty", "vyplaceno", "zbyvaZisk", "zbyvaMajetek")}
+MODE = dict(srazka="srážka", bezVyplaty="bez výplaty", osvobozeno="osvobozeno",
+            podminene="podmíněné osvobození", chybiPodklady="chybí podklady k osvobození",
+            dodatecnaSrazka="dodatečná srážka", poruseniDrzby="porušení držby, ověřte § 38s",
+            plneniFondu="plnění z fondu")
+
+
+def money(value, sign=False):
+    if value is None:
+        return "—"
+    return ("+" if sign and value > 0 else "") + f"{value:,}".replace(",", " ") + " Kč"
+
+
+def choice(value):
+    return money_json(value) if not isinstance(value, str) else value
+
+
+def origins(result, row):
+    base = result.get("zakladPruzkumu", row)
+    positions = result["puvod"].get(base["nazev"], {})
+    for path, value in leaves(row["udaje"]):
+        source = positions.get(path)
+        if path in row.get("volby", {}):
+            source = result.get("puvodVoleb", {}).get(path)
+        yield f"{path} = {choice(value)}" + (f"  ({location(source)})" if source else "")
+    for target, paths in row["odvozeno"].items():
+        yield target + "  ←  " + ", ".join(paths)
+
+
+def transfers(row):
+    for t in row["prevody"]:
+        path = f"{t['platce']} → {t['prijemce']} · {t['id']}"
+        if "den" in t:
+            path += f" · {t['den']} · ze zisku {money(t['zeZisku'])}, z majetku {money(t['zMajetku'])}"
+        line = (f"{path} · {MODE[t['rezim']]} · hrubého {money(t['hrube'])}, "
+                f"srážka {money(t['srazka'])}, čistého {money(t['ciste'])}")
+        if t.get("overitDne"):
+            line += " · kontrola držby " + t["overitDne"]
+        if t.get("srazkaDne"):
+            line += " · den srážky " + t["srazkaDne"]
+        if t.get("kPosouzeni"):
+            line += " · vyžaduje doložení"
+        yield line
+    for key, info in row["hypoteky"].items():
+        shares = ", ".join(f"{k} {money(v)}" for k, v in info["podily"].items())
+        yield f"{key} · po limitu {money(info['poLimitu'])} · {shares} · neuplatněno {money(info['neuplatneno'])}"
+    for who, info in row["osoby"].items():
+        for k, i in info.get("platci", {}).items():
+            yield f"{who} · plátce {i} = {k} · roční náklad {money(row['firmy'][k]['naklad'])}"
+    if group := row.get("skupinaFirem"):
+        yield (f"Skupina firem · vnitřní převody hrubého {money(group['vnitrniHrube'])} · "
+               f"zvenčí čistého {money(group['prijatoCiste'])} · ven čistého {money(group['vyplacenoCiste'])} · "
+               f"srážky {money(group['srazkyZnamychPrijemcu'])} · ostatním hrubého {money(group['ostatnimHrube'])}")
+
+
+def best(result):
+    if survey := active_survey(result):
+        goal = "Nejnižší daň po bonusu" if survey["cil"] == "nejnizsiDan" else "Nejvyšší čistý tok"
+        yield f"{goal} · {survey['subjekt']}"
+    for g in result.get("skupiny", []):
+        key = ", ".join(f"{k} = {choice(v)}" for k, v in g["podle"].items()) or "Všechny možnosti"
+        outcome = g.get("duvod") or f"{money(g['hodnota'])} · " + ", ".join(g["nejlepsi"])
+        yield f"{key} · {outcome} · přípustných {g['platne']}, vyřazených {g['nepripustne']}"
+
+
+def views(result, row, detail, all_subjects=False):
+    purpose = result["kontrola"]["ucel"]
+    survey = active_survey(result)
+    keys = list(result["vyber"])
+    if all_subjects:
+        keys.extend(k for k in result["subjekty"] if k not in keys)
+    for k in keys:
+        meta = result["subjekty"][k]
+        kind = meta["druh"]
+        record = subject(result, row, k)
+        if not record or kind == "hypoteka":
+            continue
+        focus = [PURPOSES[purpose][0]] if purpose in PURPOSES and k in result["vyber"] else []
+        if not focus and survey and k == survey["subjekt"]:
+            focus = ["danPoBonusu" if survey["cil"] == "nejnizsiDan" else "tokPoOdvodech"]
+        fields = focus if focus and not detail else list(dict.fromkeys(
+            focus + list(HEADLINES[kind]) + (list(LABEL) if detail else [])))
+        current = {f: record[f] for f in fields if f in record and
+                   (f in focus or f in HEADLINES[kind] or record[f] is not None)}
+        delta = row.get("rozdily", {}).get(GROUPS[kind], {}).get(k, {})
+        yield k, meta["nazev"] + " [" + k + "]", current, delta
+
+
+def text(result, command, detail=False):
+    rows = result["varianty"]
+    lines = [f"Propojený plán {result['rok']} · verze 1 · počet variant {len(rows)}"]
+    if result["pruzkum"]:
+        lines += [f"Průzkum {result['pruzkum']}", *best(result)]
+    elif result["pruzkumy"]:
+        lines.append("Dostupné průzkumy (--pruzkum) · " + ", ".join(p["nazev"] for p in result["pruzkumy"]))
+    for s in result["kontrola"].get("vynechane", []):
+        lines.append("Vynecháno · " + s["nazev"])
+    for name, base in result["oddeleno"].items():
+        if command == "diff":
+            lines.append(f"{name} · základ {base} není ve výběru, rozdíl nelze určit.")
+    if command != "check":
+        if command == "diff" and not any("zaklad" in v for v in rows) and not result["oddeleno"]:
+            lines.append("Žádná odvozená varianta.")
+        for row in rows:
+            if "chyba" in row:
+                lines += ["", row["nazev"] + " · " + row["chyba"], money_json(row["volby"])]
+                continue
+            if command == "diff" and "zaklad" not in row:
+                continue
+            title = row["nazev"]
+            if "zaklad" in row:
+                title += " proti variantě " + row["zaklad"]
+            lines += ["", title]
+            if command == "show":
+                lines.extend("  " + s for s in origins(result, row))
+            elif "volby" in row:
+                lines.extend(f"  {k} = {choice(v)}" for k, v in row["volby"].items())
+            elif command == "diff" or detail:
+                for change in row.get("zmeny", []):
+                    lines.append(f"  {change['pole']}  {choice(change['pred'])} → {choice(change['po'])}")
+            for _, label, values, diff in views(result, row, detail, command == "report"):
+                lines.append("  " + label)
+                for k, value in values.items():
+                    delta = "  Δ " + money(diff[k], True) if k in diff else ""
+                    lines.append(f"    {LABEL[k]}  {money(value)}{delta}")
+            if command in ("show", "report") or detail or "skupinaFirem" in row:
+                lines.extend("  " + line for line in transfers(row))
+    if command == "check":
+        lines.append("V pořádku." if result["kontrola"]["srovnatelne"] else "Omezené srovnání.")
+    for warning in result["kontrola"]["upozorneni"]:
+        lines.append(f"{warning['nazev']} · {warning['pole']} · {warning['zprava']}")
+    return "\n".join(safe(line) for line in lines)
+
+
+def rule_lines(result):
+    for name, items in result["pravidla"].items():
+        for item in items:
+            yield f"{name} · {item['zneni']} · {item['eli']} · {item['text']}"
+
+
+def render(result, html):
+    if not html:
+        report = text(result, "report", True)
+        block = "`" * max(3, max((len(t) + 1 for t in re.findall("`+", report)), default=0))
+        data = ["# Soukromá zpráva o propojeném plánu", "", block + "text", report, block, "",
+                "## Podklady a pravidla", ""]
+        for row in result["varianty"]:
+            if "chyba" not in row:
+                data.extend("    " + safe(s) for s in [row["nazev"], *origins(result, row)])
+        data.extend("    " + safe(s) for s in rule_lines(result))
+        return "\n".join(data)
+    plans = []
+    baseline = result.get("zakladPruzkumu")
+    for row in ([baseline] if baseline else []) + result["varianty"]:
+        item = {"name": row["nazev"], "choices": row.get("volby", {}), "base": row.get("zaklad")}
+        plans.append(item)
+        if "chyba" in row:
+            item["error"] = row["chyba"]
+            continue
+        item["lines"] = list(transfers(row))
+        item["source"] = list(origins(result, row))
+        item["subjects"] = [dict(key=k, name=name, values={f: str(n) if n is not None else None
+                                                          for f, n in values.items()},
+                                 members=subject(result, row, k).get("clenove"),
+                                 doc=subject(result, row, k).get("doklad"))
+                            for k, name, values, _ in views(result, row, True, True)]
+    warnings = {}
+    for entry in result["kontrola"]["upozorneni"]:
+        warnings.setdefault(entry["nazev"], []).append(entry["pole"] + " · " + entry["zprava"])
+    data = dict(plans=plans, focus=result["vyber"], year=result["rok"], survey=result["pruzkum"],
+                best=list(best(result)), labels=LABEL, warnings=warnings, docs=result["doklady"],
+                rules=list(rule_lines(result)), notes=[v["text"] for v in result["vyklady"].values()])
+    template = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
+    return template.replace("__DATA__", money_json(data).replace("<", "\\u003c"))

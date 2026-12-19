@@ -8,6 +8,15 @@ tabulka příkazu [`dpfo`](../Main.lean) i data pro [doklad s citacemi](../doc/v
 Knihovna také načítá samostatné vstupy pro [DPPO](../doc/dppo.md), [výplatu zisku](../doc/plany.md#výplata-ze-sro)
 a [DPH](../doc/dph.md). Pro evidenci DPH v Markdownu použijte `cz-tax dph`.
 
+## Propojené subjekty
+
+Příkaz `dpfo propojene` v [Linked.lean](Linked.lean) rozbalí varianty a páruje výsledky podle ID.
+[Inputs.lean](Linked/Inputs.lean) ověří deklarace a rozdělí děti a úroky.
+[Payments.lean](Linked/Payments.lean) propojí příjemce s plátci a předá výsledek po mzdách do DPPO.
+[People.lean](Linked/People.lean) sestaví zaměstnání, zavolá roční výpočet a vrátí plátcům náklady.
+[Survey.lean](Linked/Survey.lean) rozvine nabídky průzkumu do variant nad stejným základem.
+Vstup připraví `./cz-tax compile examples/scenare/spolecnik.md`.
+
 ## Jak výpočet spustit
 
 Z kořene repozitáře spusťte `lake build`. Máte-li už [JSON s variantami](../examples/varianty.json),

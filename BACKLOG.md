@@ -12,6 +12,22 @@ ukazují, co lze porovnat. Zbývající části dvou zadání jsou níže mezi d
 Tato zadání už mají popsaný rozsah. Před další etapou [vyhodnotíme přínos a náklady](doc/rozvoj.md#jak-vybrat-další-rozšíření)
 a vybrané úkoly přesuneme do oddílu [Připraveno](#připraveno).
 
+### Propojené scénáře v Markdownu
+
+Další práce vychází z [omezení ročních plánů](doc/hranice-modelu.md#propojené-roční-plány).
+Zadání navazují na příklady [manželů a společníka](doc/propojene-scenare.md) a [fondu a holdingu](doc/fond-a-holding.md).
+
+- [Propojené scénáře ve více letech](backlog/backlog_scenare_roky.md)
+- [Více zaměstnanců jedné firmy a změny mezd během roku](backlog/backlog_scenare_mzdy.md)
+- [Členové domácnosti, střídání rodičů a více úvěrů](backlog/backlog_scenare_vztahy.md)
+- [Více výplat a změny podílů v holdingu](backlog/backlog_scenare_holding.md)
+- [Více vkladatelů a zdrojů majetku svěřenského fondu](backlog/backlog_fond_majetek.md)
+- [Vlastní DPPO fondu a plnění obmyšleným ve stejném roce](backlog/backlog_fond_dppo.md)
+- [Zahraniční holdingy a fondy v plánu českého rezidenta](backlog/backlog_scenare_zahranici.md)
+- [Nezávislé číselné ověření fondu a holdingu](backlog/backlog_scenare_overeni.md)
+- [Přiznání vybrané osoby v EPO](backlog/backlog_scenare_epo.md)
+- [Oddělené evidence DPH jednotlivých plátců](backlog/backlog_scenare_dph.md)
+
 ### Daň z nemovitých věcí
 
 Jako první zvážíme běžný byt, dům nebo pozemek s doloženými místními koeficienty.

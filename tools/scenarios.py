@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 
 from model_cli import run_model
-from scenario_reader import (ASSIGN, FIELD, QUOTED, ScenarioError, Source, assigned_value, literal,
+from scenario_reader import (ASSIGN, FIELD, KEY, QUOTED, ScenarioError, Source, assigned_value, literal,
                              read_files, read_local, reference, statement_error)
 from years import YEARLY
 
@@ -84,6 +84,13 @@ class Document:
     sections: list = field(default_factory=list)
     options: Fields = field(default_factory=Fields)
     skipped: list = field(default_factory=list)
+    declarations: dict = field(default_factory=dict)
+    surveys: dict = field(default_factory=dict)
+    detached: dict = field(default_factory=dict)
+
+    @property
+    def linked(self):
+        return self.data.get("druh") == "propojeny"
 
     def sites(self, part):
         return {**self.options.sources({}), **part.options.sources({}), **part.sources}
@@ -153,8 +160,11 @@ class Document:
         self.data["varianty"] = [expanded[v["nazev"]] if v["nazev"] in detached else v
                                   for v in raw if v["nazev"] in selected]
         self.sections = kept
+        if self.linked and "pruzkumy" in self.data:
+            self.data["pruzkumy"] = [s for s in self.data["pruzkumy"] if s["zaklad"] in selected]
         for part in kept:
             if part.name in detached:
+                self.detached[part.name] = part.base
                 part.base = ""
 
     def model_error(self, error):
@@ -163,6 +173,7 @@ class Document:
         site = self.site
         root = self.options.positions()
         year = re.match(r"rok (\d+): ", message)
+        survey = re.search(r"\.pruzkumy\[(\d+)\](?:\.(\w+)(?:\[(\d+)\])?)?", message)
         index = re.search(r"\.varianty\[(\d+)\]|roky\[(\d+)\]", message)
         if year:
             section = next((s for s in self.sections if s.name == year[1]), None)
@@ -173,10 +184,20 @@ class Document:
         if section:
             site = section.site
             root = {**root, **section.options.positions(), **section.sources, **section.inputs.positions()}
+        if survey and int(survey[1]) < len(self.data.get("pruzkumy", [])):
+            plan = self.data["pruzkumy"][int(survey[1])]
+            definition = self.surveys[plan["nazev"]]
+            site = definition.options.positions().get(survey[2], definition.site)
+            if survey[2] == "volby" and survey[3] and int(survey[3]) < len(plan["volby"]):
+                key = plan["volby"][int(survey[3])]["pole"]
+                site = definition.inputs.positions()[key]
         match = re.search(r"(?:\$|roky\[\d+\])(?:\.\w+|\[\d+\])+", message)
         path = match[0] if match else None
         if path:
             key = re.sub(r"^(?:\$\.(?:varianty\[\d+\]\.?)?|roky\[\d+\]\.)", "", path).split("[")[0]
+            if self.linked:
+                key = key.removeprefix("udaje.").removeprefix("subjekty.")
+                root = {**self.declarations, **root}
             while key:
                 if key in root:
                     site = root[key]
@@ -194,6 +215,25 @@ class Document:
 YEAR = re.compile(r"rok\s+([0-9]{4})(?:\s+z\s+([0-9]{4}))?")
 VARIANT = re.compile(rf"varianta\s+({QUOTED})(?:\s+z\s+({QUOTED}))?")
 REMOVE = re.compile(rf"odeber\s+({FIELD})")
+DECLARE = re.compile(rf"(osoba|domacnost|hypoteka|firma|sverenskyFond)\s+({KEY})\s+({QUOTED})")
+SURVEY = re.compile(rf"prozkoumej\s+({QUOTED})\s+z\s+({QUOTED})")
+SURVEY_OPTIONS = {"subjekt", "cil", "seskupitPodle"}
+
+
+def survey_data(section):
+    options = section.options.as_object()
+    choices = [{"pole": k, "hodnoty": v} for k, (v, _) in section.inputs.entries.items()]
+    return dict(nazev=section.name, zaklad=section.base, volby=choices, **options)
+
+
+def scoped_path(document, key, site):
+    ids = document.data["subjekty"]
+    if key.partition(".")[0] in ids:
+        return key
+    first = next(iter(ids))
+    if len(ids) == 1 and ids[first]["druh"] == "osoba":
+        return f"{first}.{key}"
+    raise site.error(f"Neznámé ID nebo chybějící označení subjektu. Začněte např. {first}.", key)
 
 IMPORT = re.compile(rf"prevezmi\s+({QUOTED})\s+variantu\s+({QUOTED})")
 
@@ -204,7 +244,7 @@ def frozen_variant(raw, site, name):
     try:
         snapshot = load_bytes(raw)
         result = snapshot["vysledek"]
-        if "roky" in result:
+        if "roky" in result or snapshot["vstup"].get("druh") == "propojeny":
             raise ValueError("Převzít lze pouze roční snímek.")
         data = result["vstup"]
         if type(data.get("rok")) is not int:
@@ -240,6 +280,8 @@ def take_year(section, site, match, root, fingerprints, corrections, version):
         # Otazniky vsech prevzatych roku hlasime spolecne az po sestaveni rady.
         doc = compile_document(path, root, fingerprints, names=[name], pending=True, imported_from=(version, site))
         data = doc.data
+        if doc.linked:
+            raise site.error("Propojený plán nelze převzít do řady let.")
         variant, = data["varianty"]
         sources = doc.sites(doc.sections[0])
     if data["rok"] != int(section.name):
@@ -260,12 +302,12 @@ def take_year(section, site, match, root, fingerprints, corrections, version):
 
 
 def compile_document(path, root=None, fingerprints=None, *, names=(), ready=False, pending=False, parents=False,
-                     imported_from=None):
+                     imported_from=None, survey=None):
     root = Path(root).resolve() if root else Path(path).resolve().parent
     version, stream = read_files(path, root, fingerprints, imported_from=imported_from)
     start, header, included = next(stream)
     series = header == "roky"
-    if series and (names or ready):
+    if series and (names or ready or survey):
         raise start.error("Výběr variant vyžaduje roční scénář. Řada let musí zůstat souvislá.")
     if included or (not series and not re.fullmatch(r"rok\s+[0-9]{4}", header)):
         raise statement_error(start, header, "Uveďte rok 2026 nebo roky pro navazující období. Před nimi může být verze 1.",
@@ -275,10 +317,47 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
     by_name = {}
     common = Fields()
     section = None
+    subject = None
+    stack = []
+    exploring = False
     for site, line, included in stream:
+        if line is None:
+            if included:
+                stack.append(subject)
+            else:
+                subject = stack.pop()
+            continue
+        declaration = DECLARE.fullmatch(line)
+        if declaration:
+            if section or series or (stack and stack[-1]):
+                raise site.error("Subjekty deklarujte v úvodu ročního plánu, mimo jiný subjekt a varianty.")
+            if not document.linked and common.entries:
+                key, (_, previous) = next(iter(common.entries.items()))
+                raise previous.error("Před společné údaje vložte hlavičku osoby nebo firmy.", key)
+            kind, subject, label = declaration.groups()
+            if previous := document.declarations.get(subject):
+                raise site.error(f"Stejné ID je už v {previous.file}:{previous.line}.", subject)
+            document.declarations[subject] = site
+            data["druh"] = "propojeny"
+            data.setdefault("subjekty", {})[subject] = {"druh": kind, "nazev": literal(label, site)}
+            continue
+        explore = SURVEY.fullmatch(line)
+        if explore:
+            if included or not document.linked:
+                raise site.error("Průzkum patří na konec hlavního propojeného scénáře.")
+            name, base = (literal(token, site) for token in explore.groups())
+            if base not in by_name or name in document.surveys or not name.strip():
+                raise site.error("Průzkum vyžaduje jedinečný název a existující základ.")
+            section = Section(site, name, base)
+            document.surveys[name] = section
+            exploring = True
+            continue
         year = YEAR.fullmatch(line)
         variant = VARIANT.fullmatch(line)
         if year or variant:
+            if exploring:
+                raise site.error("Uveďte všechny varianty před průzkumy.")
+            subject = None
             if included:
                 raise site.error("Vložený podklad smí obsahovat jen údaje a další pouzij.")
             if year:
@@ -323,6 +402,17 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
             raise statement_error(site, line, "Očekávám variantu, rok, pouzij, prevezmi, odeber nebo pole = hodnota.",
                                   ("varianta", "rok", "pouzij", "prevezmi", "odeber"))
         key = (remove or assignment)[1]
+        if exploring:
+            if remove or included:
+                raise site.error("V průzkumu uveďte přímo seznamy možností a jejich porovnání.")
+            value, site = assigned_value(assignment, site)
+            if site.status != "znamy":
+                raise site.error("V průzkumu uveďte konkrétní možnosti.", key)
+            if key in SURVEY_OPTIONS:
+                section.options.put(key, value, site)
+            else:
+                section.inputs.put(scoped_path(document, key, site), value, site)
+            continue
         top = key.split(".")[0]
         if section and section.imported and top not in {"mesicPrehledu", "lhutaPriznani"}:
             raise site.error("K převzaté variantě lze přidat jen mesicPrehledu a lhutaPriznani.", key)
@@ -340,6 +430,13 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
             raise site.error("Nejprve vyberte rok.", key)
         else:
             fields = section.inputs if section else common
+            if document.linked:
+                if subject:
+                    key = f"{subject}.{key}"
+                elif section:
+                    key = scoped_path(document, key, site)
+                else:
+                    raise site.error("Společné údaje patří pod hlavičku subjektu.", key)
 
         if remove:
             if not section or not section.base:
@@ -361,7 +458,16 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
             data["roky"].append({"rok": int(part.name), **part.options.as_object(), payload: part.inputs.as_object()})
         else:
             reference = {"zaklad": part.base} if part.base else {}
-            data["varianty"].append({"nazev": part.name, **reference, **part.inputs.as_object()})
+            values = part.inputs.as_object()
+            data["varianty"].append({"nazev": part.name, **reference,
+                                     **({"udaje": values} if document.linked else values)})
         part.sources = part.inputs.sources(inherited)
+    if document.surveys:
+        data["pruzkumy"] = [survey_data(s) for s in document.surveys.values()]
+    if survey is not None:
+        if survey not in document.surveys:
+            raise start.error("Průzkum v zadání chybí. Dostupné průzkumy – " + ", ".join(document.surveys))
+        names = [document.surveys[survey].base]
+        data["pruzkum"] = survey
     document.select(names, ready, pending, parents)
     return document

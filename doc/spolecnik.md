@@ -6,6 +6,10 @@ Kolik mi letos zbude, když si od července zvýším mzdu? Kolik ze staršího 
 musí každá firma rozdělit, abych dostal stejnou částku? Ve smyšleném příkladu za rok 2026
 pracujete pro dvě české s.r.o. V Ateliéru vám náleží 30 % rozdělovaného zisku, v Dílně 50 %.
 
+Stejných 288 kombinací si můžete vyzkoušet také v [Markdownu](propojene-scenare.md#ze-které-firmy-vyplatit-zisk).
+Obě cesty používají stejný výpočet v Leanu. V tomto JSON je prohlášení u prvního zaměstnavatele.
+V [propojeném plánu](../examples/scenare/spolecnik.md) ho určíte pomocí `prohlaseniU` a můžete přidat živnost.
+
 ## Vyzkoušejte první srovnání
 
 Po [sestavení modelu](rychly-start.md#instalace) vytvořte ukázku v novém souboru.

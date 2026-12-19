@@ -106,6 +106,18 @@ def example_command(line):
                     r"( --ucel (dan|dan-celkem|odvody|tok|doplatek|duchodove|zdravotni))?( --strict)?( --json)?"
                     r"( --(detail|no-color|no-progress|plain))?", line):
         return [ROOT / "cz-tax", *shlex.split(line)[1:]]
+    if line in {
+            "./cz-tax diff examples/scenare/dite.md --subjekt rodina --ucel dan --strict",
+            './cz-tax run examples/scenare/uroky.md --pruzkum "Rozdělení v rodině" --json',
+            './cz-tax diff examples/scenare/spolecnik.md --varianta "Vyšší mzda od července" --subjekt atelier',
+            './cz-tax diff examples/scenare/spolecnik.md --varianta "Navíc živnost, skutečné výdaje" --subjekt jan --ucel tok --strict',
+            "./cz-tax diff examples/scenare/rodinna-firma.md --subjekt rodina --ucel vyplaty --strict",
+            "./cz-tax diff examples/scenare/fond.md --subjekt hana --ucel vyplaty --detail",
+            "./cz-tax diff examples/scenare/holding.md --subjekt hana --ucel vyplaty",
+            "./cz-tax run examples/scenare/holding.md --subjekt most --subjekt atelier --subjekt dilna --ucel vyplaty",
+            './cz-tax run examples/scenare/holding.md --varianta "Včetně účetnictví Mostu" --subjekt most --ucel dppo --strict',
+            "./cz-tax run examples/scenare/fond-a-holding.md --subjekt studium --subjekt hana --ucel vyplaty"}:
+        return [ROOT / "cz-tax", *shlex.split(line)[1:]]
     if re.fullmatch(r"python3 -B tools/(sensitivity|goal_seek|income_profile)\.py "
                     r"examples/scenare/[\w-]+\.md(?: --[a-z-]+ [\w.]+)*", line):
         return [sys.executable, *line.split()[1:]]
@@ -294,6 +306,35 @@ class DocumentationTests(TerminalCase):
             "rok 2025\n", 'rok 2025\nkorekce = "zadne"\n')
         original, = json.loads(self.scenario(clean, "run", "--json"))["varianty"]
         self.assertEqual([v["castky"]["duchodove"] for v in (original, corrected)], [0, 17948])
+
+    def test_linked_tables(self):
+        def scenarios(name):
+            output = self.execute([ROOT / "cz-tax", "show", f"examples/scenare/{name}.md", "--json"])
+            return json.loads(output)["varianty"]
+
+        def verify(article, label, *values):
+            cells = [label, *(money(n).replace("-", "−") for n in values)]
+            self.assertIn("| " + " | ".join(cells) + " |", article.replace("**", ""))
+
+        family = (ROOT / "doc/propojene-scenare.md").read_text(encoding="utf-8")
+        for row in scenarios("dite"):
+            people = row["osoby"]
+            parent = row["udaje"]["rodina"]["deti"]["klara"]["uplatnuje"].capitalize()
+            verify(family, money(people["eva"]["hrubaMzda"]) + " | " + parent,
+                   people["jan"]["danPoBonusu"], people["eva"]["danPoBonusu"],
+                   row["domacnosti"]["rodina"]["danPoBonusu"])
+        for row in scenarios("spolecnik")[:5]:
+            jan = row["osoby"]["jan"]
+            others = sum(company["ostatnimHrube"] for company in row["firmy"].values())
+            verify(family, row["nazev"], jan["vyplaty"], others, jan["tokPoOdvodech"])
+        payments = (ROOT / "doc/fond-a-holding.md").read_text(encoding="utf-8")
+        for row in scenarios("holding")[:2]:
+            hana = row["osoby"]["hana"]
+            verify(payments, row["nazev"], hana["hrubePodily"], hana["srazka"], hana["vyplaty"],
+                   row["firmy"]["most"]["nerozdeleno"])
+        for transfer in scenarios("fond")[0]["prevody"]:
+            verify(payments, {"zari": "Září", "listopad": "Listopad"}[transfer["id"]],
+                   *(transfer[k] for k in ("zeZisku", "zMajetku", "srazka", "ciste")))
 
     def test_payroll_table(self):
         article = (ROOT / "doc/rozvoj.md").read_text(encoding="utf-8")

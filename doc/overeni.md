@@ -56,7 +56,7 @@ přidání nebo odebrání případu je obnoví `python3 -BEs tools/external_cas
 | výuka | 6 | 28 | 151 | 143 | 11 | 2 |
 | **celkem** | **34** | **251** | **1287** | **1167** | **45** | **31** |
 
-Z 388 deklarací s oporou pravidla se varianty vnějších případů dotknou 312.
+Z 398 deklarací s oporou pravidla se varianty vnějších případů dotknou 312.
 Z 148 druhů řádků tabulky porovnávají případy 95.
 
 <details>
@@ -213,6 +213,21 @@ Příkaz `python3 -BEs tools/test_planning.py` prochází [příběh jednoho ži
 po návštěvách, porovnává tabulky s výpočtem a hlídá, že se při doplnění dokladů nezměnil dřívější plán.
 V dočasné kopii upraví zdrojový dokument a porovná živý odkaz s převzetím uloženého snímku.
 Ověří i to, že u vybraného roku nezůstanou otazníky a odhady z jiné varianty.
+
+### Propojené roční plány
+
+[Testy propojení](../tools/test_linked.py) porovnávají
+[18 rozdělení mezi rodiče](propojene-scenare.md#co-změní-společná-hypotéka)
+s výpočty nástroje pro domácnost. U [společníka](spolecnik.md) kontrolují všech 288 kombinací,
+včetně výsledků před sjednocením obou cest. K výpočtu stačí 32 různých osobních zadání.
+Jde o kontroly shody modelu při různém zadání. Vnější příklady jsou vedeny samostatně.
+
+Na stejném stroji trval jeden běh `python3 -B tools/owner.py examples/spolecnik.json` před sjednocením
+0,53 s a po něm 0,16 s. Nejvyšší obsazení paměti měřené přes `/usr/bin/time -l` se změnilo
+z 50 na 55 MB. Výsledný JSON měl v obou případech shodných 156 826 bajtů.
+
+U [fondu a holdingu](fond-a-holding.md) sledujeme zdroj každé platby, hranice výše a doby účasti,
+neúplné doklady a vnitřní převody. Zprávu s průzkumem zkoušíme přes `just check-report` i při tisku.
 
 ### Předání scénáře dalšímu agentovi
 

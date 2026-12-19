@@ -1,0 +1,34 @@
+# ADR 0018 – Stálá ID subjektů a jeden rozpis plateb
+
+Datum: 2026-12-19 · Status: accepted
+
+## Kontext
+
+Zaměstnanec může pobírat dvě mzdy, podnikat a současně mít podíl v obou firmách. Druhý rodič může
+uplatnit dítě a dostat jiný podíl z téže výplaty. Jména se opakují a role se mění. Při porovnání
+dvou variant chceme dohledat jak příjem člověka, tak náklad konkrétního plátce.
+
+## Rozhodnutí
+
+Každý subjekt má v [ročním plánu](../doc/propojene-scenare.md) jedno stálé ID. Vazby mezi ID,
+rozhodnutí o platbě a skutečnou výplatu uchováváme zvlášť. Překladač sleduje zdroj každého pole
+a předá varianty do [Leanu](../CzTax/Linked.lean). V něm rozbalíme zadání, ověříme vazby a jednou
+spočítáme každé osobní zadání se všemi zaměstnavateli. Z téhož výsledku čteme náklad každé firmy.
+
+Každý převod má jediný rozpis pro oba konce. Domácnost sčítá osobní výsledky započtených členů.
+Výběr firem ukáže vnitřní platby zvlášť. Průzkum používá stejný postup jako výslovná varianta.
+
+## Zamítnuté alternativy
+
+- **Kopie společníka v každé firmě.** Sloučení podle jména by mohlo spojit dva lidi nebo dvakrát
+  uplatnit osobní slevu. Přejmenování by měnilo identitu.
+- **Samostatný jazyk domácnosti a firmy.** Při změně mzdy v rodinné firmě by bylo nutné přenášet
+  údaje mezi dvěma dokumenty a hlídat jejich shodu.
+
+## Dopady
+
+Zůstává [verze 1](0017-2026-12-15-verze-scenaru.md) a dosavadní implicitní poplatník.
+Propojený JSON má vlastní příkaz a schéma snímku. Filtr ID omezuje přehled a kontrolu účelu.
+Doklady a snímky obsahují i podklady ostatních subjektů. Změna ID znamená nový subjekt.
+Roční daň může být neurčená i při známé výplatě. Podrobnosti popisují
+[hranice modelu](../doc/hranice-modelu.md#propojené-roční-plány).

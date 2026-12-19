@@ -64,7 +64,11 @@ class Source:
         return {"soubor": self.file, "radek": self.line, "sloupec": self.column, **self.annotation()}
 
     def issue(self, message, field=None, kind="zapis"):
-        return dict(self.position(), druh=kind, zprava=message, **({"pole": field} if field else {}))
+        where = self.position()
+        if kind in ("zapis", "model"):
+            where.pop("zdroj", None)
+            where.pop("potvrzeno", None)
+        return dict(where, druh=kind, zprava=message, **({"pole": field} if field else {}))
 
     def error(self, message, field=None):
         return ScenarioError(self.issue(message, field))
@@ -208,6 +212,9 @@ def assigned_value(match, site):
     if status == "chybi":
         return "?", site
     value = token[1:].lstrip() if status == "odhad" else token
+    percent = re.fullmatch(r"([0-9]+)\s*%", value)
+    if percent and key.split(".")[-1] in ("podilNaZisku", "podilNaKapitalu", "sazbaSmlouvy"):
+        return int(percent[1]), site
     at = replace(site, column=site.column + match.start(2) + len(token) - len(value))
     return literal(value, at, key), site
 
@@ -311,7 +318,10 @@ def read_files(entry, root=None, fingerprints=None, *, imported_from=None):
                 continue
             child = reference(root, site, literal(include[1], site), "pouzij")
             _, nested = visit(child, stack, site, version)
+            # Hranice volani udrzuji rozsah hlavicek i pri opakovanem vlozeni tehoz souboru.
+            yield site, None, True
             yield from nested
+            yield site, None, False
 
     version, requested = imported_from or (None, Source(path.name))
     return visit(path, (), requested, version)

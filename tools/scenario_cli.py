@@ -206,6 +206,11 @@ def vat_scenarios(data, args):
 
 def execute(args, document, term, notify):
     data = document.data
+    if document.linked:
+        from linked import execute as execute_linked
+        return execute_linked(args, document, notify)
+    if getattr(args, "subjekt", []) or getattr(args, "ucel", "") in review.LINKED_PURPOSES:
+        raise document.site.error("Výběr subjektu a tento účel vyžadují propojený plán.")
     if document.series and args.command in ("run", "diff", "report", "dph"):
         raise document.site.error("Pro tuto řadu let použijte příkaz years.")
     if not document.series and args.command == "years":
@@ -262,12 +267,16 @@ def execute(args, document, term, notify):
     return review.with_warnings(prefix + summary, control)
 
 
-def selection(parser, allow_ready=True):
+def selection(parser, allow_ready=True, linked=False):
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--varianta", metavar="NÁZEV", action="append", default=[],
                        help="jen pojmenovaná roční varianta, lze opakovat. U diff také její přímý základ")
     if allow_ready:
         group.add_argument("--ready", action="store_true", help="jen roční varianty bez nevyřešených otazníků")
+    if linked:
+        group.add_argument("--pruzkum", metavar="NÁZEV", help="propojený plán, všechny volby jednoho průzkumu")
+        parser.add_argument("--subjekt", action="append", default=[], metavar="ID",
+                            help="zobrazení a kontrola účelu pro zvolené ID, lze opakovat")
 
 
 def command_parser():
@@ -302,9 +311,9 @@ def command_parser():
         if name in ("run", "diff", "years"):
             sub.add_argument("--detail", action="store_true", help="v terminálu doplnit podrobný rozpis")
         if name != "years":
-            selection(sub, name != "pending")
+            selection(sub, name != "pending", linked=name != "pending")
         if name != "pending":
-            review.add_options(sub)
+            review.add_options(sub, linked=name != "years")
         if name == "report":
             sub.add_argument("--html", action="store_true", help="HTML místo Markdownu")
         else:
@@ -315,8 +324,8 @@ def command_parser():
     snapshot.add_argument("--root", type=Path, metavar="ADRESÁŘ", help="kořen pro vložené podklady")
     snapshot.add_argument("--out", type=Path, metavar="SNÍMEK.json", help="nový soukromý soubor, jinak standardní výstup")
     snapshot.add_argument("--json", action="store_true", help="strojové potvrzení a chyby")
-    selection(snapshot)
-    review.add_options(snapshot)
+    selection(snapshot, linked=True)
+    review.add_options(snapshot, linked=True)
     compare = commands.add_parser("compare", help="Přepočítat uložené zadání nebo porovnat dva snímky",
                                   epilog="Příklad: ./cz-tax compare ~/plan.json")
     compare.add_argument("file", type=Path, metavar="SNÍMEK.json", help="výchozí snímek")
@@ -358,12 +367,13 @@ def main():
                 output = execute_compare(args, term, notify)
             elif args.command == "snapshot":
                 from snapshots import execute_snapshot, read_input
-                data, files, doc = read_input(args.file, args.root, args.varianta, args.ready)
+                data, files, doc = read_input(args.file, args.root, args.varianta, args.ready, args.pruzkum)
                 output = execute_snapshot(args, data, files, doc, term, notify)
             else:
                 listing = args.command == "pending"
                 doc = compile_document(args.file, args.root, names=getattr(args, "varianta", []),
-                                       ready=getattr(args, "ready", False), pending=listing, parents=args.command == "diff")
+                                       ready=getattr(args, "ready", False), pending=listing, parents=args.command == "diff",
+                                       survey=getattr(args, "pruzkum", None))
                 output = pending(doc, args.json, term) if listing else execute(args, doc, term, notify)
         print(output)
         if status:

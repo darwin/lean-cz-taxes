@@ -71,6 +71,13 @@ Příkaz `./cz-tax check examples/scenare/osvc.md --ucel tok --strict` hlídá i
 [Snímek výpočtu](doc/podklady.md#snímek-výpočtu) umožní po aktualizaci modelu zopakovat původní zadání.
 Dokumenty a výstupy se skutečnými údaji ukládejte **mimo tento veřejný repozitář**.
 
+### Když rozhodnutí ovlivní víc lidí
+
+V [plánu manželů](doc/propojene-scenare.md#kdo-uplatní-klárku) zjistíte, komu se vyplatí uplatnit dítě.
+[Společník ve dvou firmách](doc/propojene-scenare.md#ze-které-firmy-vyplatit-zisk) porovná mzdy
+a podíly na zisku. U [fondu a holdingu](doc/fond-a-holding.md) sledujte, kdy peníze dostane člověk.
+Všechny tyto příklady můžete měnit přímo v Markdownu.
+
 ### Ze scénáře do EPO a zpět
 
 [Průvodce EPO](doc/epo.md) pro fyzické osoby za roky 2025 a 2026 ukáže částky přímo

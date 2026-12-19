@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="cs">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Propojený plán · Soukromá zpráva</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--text:#142f38;--accent:#036756;--line:#d5e0df;--muted:#4b6668}
+body{margin:0 auto;background:#f4f6f3;color:var(--text);font:16px/1.53 system-ui,sans-serif;overflow-wrap:anywhere}
+header{background:#123942;color:#fff;padding:1.75rem max(5vw,calc((100vw - 1200px)/2))}
+header small{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#c5eadd;letter-spacing:.04em}
+header b{font-size:16px;letter-spacing:.07em;color:#94e7c4}
+h1{font-size:clamp(1.7rem,3vw,2.4rem);line-height:1.2;letter-spacing:-.03em;margin:1.4rem 0 .45rem}
+header p{margin:0;color:#e0edea}
+main{width:min(90%,1200px);display:grid;grid-template-columns:minmax(235px,28%) minmax(0,1fr);gap:24px;margin:24px auto}
+aside,article,details{min-width:0;background:white;border:1px solid var(--line);border-radius:12px;padding:20px}
+aside{align-self:start;display:grid;gap:16px}
+h2,h3{line-height:1.3;margin:0;font-size:1.2rem}h3{font-size:1.05rem}
+label,button,select{display:block;width:100%;font:inherit}
+label{color:var(--muted);font-size:.875rem;font-weight:600}
+select,button{padding:10px;border:1px solid #97adae;border-radius:7px;background:white;color:var(--text);cursor:pointer}
+select{margin-top:4px;font-weight:500;max-width:100%;min-width:0}
+button{color:var(--accent);border-color:var(--accent);font-weight:600;font-size:.925rem}
+button.primary{color:white;background:var(--accent)}
+button:hover{box-shadow:0 0 0 2px #8ed3c9}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #c07420;outline-offset:3px}
+#options,#output,#cards{display:grid;min-width:0;gap:14px;grid-template-columns:minmax(0,1fr)}
+#output{align-content:start}
+#options:empty,#messages:empty{display:none}
+#messages{background:#fff5da;padding:15px;border-left:4px solid #a85808}
+#comparison{margin:0;color:var(--muted)}
+table{font-variant-numeric:tabular-nums;width:100%;border-collapse:collapse;font-size:.93rem;margin:10px 0}
+th,td{text-align:right;border-bottom:1px solid var(--line);padding:.56rem .2rem;width:22%}
+th{font-size:.82rem;color:var(--muted);font-weight:500}
+th:first-child,td:first-child{text-align:left;width:34%}
+tr:first-child td{font-weight:700;color:var(--accent);background:#eff9f3}
+details{padding:13px 18px;font-size:.91rem}
+summary{font-weight:600;cursor:pointer}
+details p{margin:.65rem 0 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem}
+article details{padding:5px 0;border:none}
+footer{width:min(90%,1200px);margin:2rem auto;font-size:.87rem;color:var(--muted)}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr);gap:16px}article,aside{padding:13px}
+th,td{font-size:clamp(.65rem,2.9vw,.91rem);padding:.5rem .1rem}th:first-child,td:first-child{width:29%}}
+@media print{body,header{background:white;color:black}header small,header b,header p{color:black}header{padding:0}
+main,footer{width:100%;display:block}aside,details:not([open]){display:none}article{break-inside:avoid}
+article,details{margin:.5rem 0}#comparison{color:black}}
+</style>
+<header>
+  <small><b>CZ TAX &nbsp; / &nbsp; EXPLORER</b><span>Soukromá zpráva</span></small>
+  <h1 id="title">Propojený plán</h1>
+  <p id="subtitle"></p>
+</header>
+<noscript>Pro výběr variant povolte JavaScript nebo si vytvořte zprávu v Markdownu.</noscript>
+<main>
+  <aside>
+    <h2>Volba varianty</h2>
+    <label>Zobrazená varianta<select id="variant"></select></label>
+    <div id="options"></div>
+    <label>Základ srovnání<select id="base"></select></label>
+    <button id="pin" class="primary">Použít jako základ</button>
+    <button id="reset">Obnovit výchozí volbu</button>
+  </aside>
+  <section id="output">
+    <div aria-live="polite"><h2 id="current"></h2><p id="comparison"></p></div>
+    <div id="messages"></div>
+    <div id="cards"></div>
+    <div id="more"></div>
+  </section>
+</main>
+<footer>Částky jsou v Kč. Pomlčka označuje nedostupný údaj. Výběr používá uložené výsledky z Leanu.
+Soubor obsahuje i podklady a výpočty ostatních subjektů. Uchovávejte ho jako soukromý dokument.</footer>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const data = JSON.parse($("data").textContent);
+const {plans, survey} = data;
+const current = $("variant"), base = $("base");
+const format = new Intl.NumberFormat("cs-CZ");
+function element(tag, value) {
+  const item = document.createElement(tag);
+  if (value !== undefined) item.textContent = value;
+  return item;
+}
+function option(select, title, id) { select.add(new Option(title, String(id))); }
+function box(title, lines, open = false) {
+  const panel = element("details");
+  panel.append(element("summary", title));
+  panel.open = open;
+  lines.forEach(line => panel.append(element("p", line)));
+  return panel;
+}
+function display(value) {
+  if (Array.isArray(value)) return value.map(display).join(" → ");
+  if (typeof value === "number") return format.format(value);
+  if (typeof value === "boolean") return value ? "Ano" : "Ne";
+  return String(value);
+}
+$("title").textContent = (survey || "Propojený plán") + " · " + data.year;
+$("subtitle").textContent = survey ? (plans.length-1) + " možností a výchozí stav" : "Porovnání ročních variant";
+plans.forEach((v,i) => {
+  option(current, v.name + (v.error ? " · nepřípustná" : ""), i);
+  if (!v.error) option(base, v.name, i);
+});
+const controls = new Map();
+const choices = plans.filter(v => Object.keys(v.choices).length);
+if (choices.length) for (const key of Object.keys(choices[0].choices)) {
+  const label = element("label", key);
+  const input = element("select");
+  const values = new Map(choices.map(v => [JSON.stringify(v.choices[key]),v.choices[key]]));
+  for (const [id,val] of values) option(input,display(val),id);
+  input.onchange = () => {
+    const index = plans.findIndex(v => [...controls].every(([k,s]) => JSON.stringify(v.choices[k]) === s.value));
+    if (index >= 0) {current.value = index; render();}
+  };
+  controls.set(key,input);
+  label.append(input);
+  $("options").append(label);
+}
+function number(v) { return v == null ? "—" : format.format(BigInt(v)); }
+function card(item, reference) {
+  const section = element("article");
+  section.append(element("h3",item.name));
+  const table = element("table");
+  const head = table.createTHead().insertRow();
+  for (const text of ["V Kč","Základ","Varianta","Rozdíl"]) head.append(element("th",text));
+  const body = table.createTBody();
+  const same = JSON.stringify(item.members) === JSON.stringify(reference?.members);
+  for (const [key,value] of Object.entries(item.values)) {
+    const old = reference?.values[key];
+    const delta = same && old != null && value != null ? BigInt(value) - BigInt(old) : null;
+    const row = body.insertRow();
+    for (const text of [data.labels[key],number(old),number(value),(delta > 0 ? "+" : "") + number(delta)]) {
+      row.insertCell().textContent = text;
+    }
+  }
+  section.append(table);
+  if (!same) section.append(element("p","Změnilo se složení domácnosti."));
+  if (item.doc != null) {
+    const doc = data.docs[item.doc];
+    const detail = box("Roční výpočet a korekce",[]);
+    detail.append(element("pre", JSON.stringify(doc,null,2)));
+    section.append(detail);
+  }
+  return section;
+}
+function render() {
+  const chosen = plans[current.value], ref = plans[base.value];
+  $("pin").disabled = !!chosen.error;
+  $("current").textContent = chosen.name;
+  $("comparison").textContent = "Proti variantě „" + ref.name + "“";
+  for (const [k,s] of controls) {
+    s.disabled = !Object.hasOwn(chosen.choices,k);
+    s.value = s.disabled ? "" : JSON.stringify(chosen.choices[k]);
+  }
+  $("messages").replaceChildren();
+  $("cards").replaceChildren();
+  $("more").replaceChildren();
+  if (chosen.error) { $("messages").textContent = chosen.error; return; }
+  const warnings = name => Object.hasOwn(data.warnings,name) ? data.warnings[name] : [];
+  for (const line of new Set([...warnings(chosen.name), ...warnings(ref.name)]))
+    $("messages").append(element("div",line));
+  for (const item of chosen.subjects) {
+    $("cards").append(card(item,ref.subjects.find(r => r.key === item.key)));
+  }
+  const more = $("more");
+  if (chosen.lines.length) more.append(box("Převody a rozdělení",chosen.lines,true));
+  if (data.best.length) more.append(box("Porovnání ve skupinách",data.best,true));
+  more.append(box("Vstupy a jejich původ",chosen.source),box("Pravidla a předpoklady",[...data.notes,...data.rules]));
+}
+function reset() {
+  current.value = plans.length > 1 ? 1 : 0;
+  base.value = 0;
+  render();
+}
+$("pin").onclick = () => {base.value = current.value; render();};
+$("reset").onclick = reset;
+current.onchange = base.onchange = render;
+reset();
+</script>
+</html>

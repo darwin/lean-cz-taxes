@@ -59,6 +59,8 @@ Roční výpočet
   rozbal SOUBOR.json       Jen dědění pojmenovaných variant bez kontroly částek
 
 Další výpočty
+  propojene SOUBOR.json    Propojené osoby, domácnost, firmy a svěřenské fondy
+  uroky SOUBOR.json        Odpočet úroků po společném omezení
   dppo SOUBOR.json         Daň firmy, odpisy, ztráty a zálohy
   sro SOUBOR.json          Mzda a dividenda v jednočlenné s.r.o.
   dph SOUBOR.json          DPH, doklady, registrace a přiznání
@@ -74,7 +76,8 @@ Příklad: lake exe dpfo examples/varianty.json
 Pro Markdown použijte ./cz-tax --help. Popis polí najdete v doc/vstup.md."
 
 def main (args : List String) : IO UInt32 := do
-  let commands := ["dppo", "sro", "terminy", "dph", "rozbal", "hranice-zivnost", "pausalni-zaloha", "radky", "korekce"]
+  let commands := ["propojene", "uroky", "dppo", "sro", "terminy", "dph", "rozbal", "hranice-zivnost",
+    "pausalni-zaloha", "radky", "korekce"]
   match args with
   | ["--help"] | ["-h"] =>
     IO.println usage
@@ -98,9 +101,13 @@ def main (args : List String) : IO UInt32 := do
   | ["radky"] =>
     IO.println (toJson (allRowLabels p2027)).compress
     return 0
-  | ["dppo", path] | ["sro", path] | ["dph", path] | ["terminy", path] | ["rozbal", path] =>
+  | ["dppo", path] | ["sro", path] | ["dph", path] | ["terminy", path] | ["rozbal", path]
+  | ["propojene", path] | ["--linked-bundle", path] | ["uroky", path] =>
     match (← readJsonFile path) >>= (match args.head? with
       | some "rozbal" => expandNamed
+      | some "propojene" => Linked.command
+      | some "--linked-bundle" => Linked.bundle
+      | some "uroky" => Linked.interestCommand
       | some "dppo" => Company.command
       | some "sro" => companyBatch
       | some "terminy" => deadlinesCommand

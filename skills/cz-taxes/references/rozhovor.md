@@ -55,6 +55,14 @@ U úroků ověř režim úvěru, období, podíl domácnosti a způsobilou čás
 U prodeje se ptej na celoroční úhrny, délku držby a pořizovací náklady. Prodejní cena a zisk jsou různé údaje.
 Při skoku ve výsledku se podívej na řádky osvobození a základu, které změnu způsobily.
 
+## Více příjemců
+
+U [manželů](../../../doc/propojene-scenare.md) zjisti členy domácnosti, oprávněné rodiče a měsíce nároku.
+Ověř, zda chtějí porovnat daň celé rodiny nebo peněžní tok konkrétního člena. U každé firmy odděl mzdu,
+starší zisk a rozhodnutí o jeho rozdělení. Identifikuj plátce s podepsaným prohlášením.
+U [fondu a holdingu](../../../doc/fond-a-holding.md) ověř skutečného příjemce, termíny, podmínky
+osvobození a původ majetku. Přijetí peněz firmou nebo fondem samo nezvyšuje osobní příjem.
+
 ## Čas
 
 Pro dvě srovnatelné situace podle pravidel dvou let použij samostatné roční dokumenty se společným podkladem.

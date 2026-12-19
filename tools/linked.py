@@ -1,0 +1,322 @@
+"""Rozsah propojeneho vypoctu, vyber podle ID a srovnani skutecne spocitanych voleb."""
+
+from decimal import Decimal
+from itertools import chain
+
+from model_cli import build_receipt, money_json, run_model
+import review
+from scenarios import leaves, within
+
+
+GROUPS = {"osoba": "osoby", "firma": "firmy", "domacnost": "domacnosti",
+          "sverenskyFond": "fondy", "hypoteka": "hypoteky"}
+PURPOSES = {**review.PURPOSES, "vyplaty": ("vyplaty", "přijato po srážkách"),
+            "dppo": ("dan", "daň firmy"), "vysledek": ("poDani", "výsledek po dani")}
+
+
+def subject(result, row, key):
+    group = GROUPS[result["subjekty"][key]["druh"]]
+    return row.get(group, {}).get(key, {})
+
+
+def active_survey(result):
+    return next((s for s in result["pruzkumy"] if s["nazev"] == result["pruzkum"]), None)
+
+
+def selected(result, requested):
+    if len(set(requested)) != len(requested):
+        raise ValueError("ID v --subjekt se opakuje.")
+    for key in requested:
+        if key not in result["subjekty"] or result["subjekty"][key]["druh"] == "hypoteka":
+            raise ValueError("Neznámý subjekt. Vyberte osobu, domácnost, firmu nebo fond.")
+        if not any(subject(result, v, key) for v in result["varianty"] if "chyba" not in v) and any(
+                "chyba" not in v for v in result["varianty"]):
+            raise ValueError(f"{key} je pouze v evidenci, nemá vlastní výpočet.")
+    if requested:
+        return list(requested)
+    keys = [k for k, s in result["subjekty"].items() if s["druh"] != "hypoteka"
+            and any(subject(result, v, k) for v in result["varianty"])]
+    if survey := active_survey(result):
+        keys.sort(key=lambda k: k != survey["subjekt"])
+    return keys
+
+
+def chosen_purpose(kind, rows, purpose):
+    def available(field):
+        return any(row.get(field) is not None for row in rows)
+
+    if kind == "firma":
+        allowed = ("vyplaty", "dppo", "vysledek")
+        auto = "dppo" if available("dan") else "vyplaty"
+    elif kind == "sverenskyFond":
+        allowed, auto = ("vyplaty",), "vyplaty"
+    else:
+        allowed = (*review.PURPOSES, "vyplaty")
+        auto = "tok" if available("tokPoOdvodech") else "dan" if available("danPoBonusu") else "vyplaty"
+    if purpose == "auto":
+        return auto
+    if purpose not in allowed:
+        raise ValueError(f"Pro {kind} vyberte --ucel z možností " + ", ".join(allowed) + ".")
+    return purpose
+
+
+def check(result, purpose, keys, notes=None, skipped=()):
+    items, notices = [], []
+    membership = {}
+    valid = [v for v in result["varianty"] if "chyba" not in v]
+    if not valid or not keys:
+        raise ValueError("Žádná přípustná kombinace s vypočitatelným subjektem. " +
+                         result["varianty"][0].get("chyba", "Ověřte údaje a vazby."))
+    # U tehoz ID musi i automaticka volba merit ve vsech variantach tutez velicinu.
+    questions = {k: chosen_purpose(result["subjekty"][k]["druh"], [subject(result, v, k) for v in valid], purpose)
+                 for k in keys}
+    for index, variant in enumerate(result["varianty"]):
+        if "chyba" in variant:
+            continue
+        for key in keys:
+            who = subject(result, variant, key)
+            question = questions[key]
+            field, description = PURPOSES[question]
+            amount = who.get(field)
+            members = who.get("clenove", [key])
+            same = membership.setdefault(key, members) == members
+            item = dict(rok=result["rok"], nazev=variant["nazev"], subjekt=key, ucel=question, hodnota=amount,
+                        oddil=0 if result["pruzkum"] else index, uplne=amount is not None,
+                        srovnatelne=amount is not None and same)
+            items.append(item)
+
+            def notice(message, code, severity):
+                notices.append(dict(id=code, druh=severity, rok=result["rok"], nazev=variant["nazev"],
+                                    index=len(items)-1, pole=f"{key}.{field}", zprava=message))
+
+            if question == "dan" and amount is not None and who.get("danCelkem") not in (amount, None):
+                notice("Část daně je mimo roční přiznání. Pro celkovou daň použijte --ucel dan-celkem.",
+                       "dan.mimo", "predpoklad")
+            if amount is None:
+                reasons = [who["duvod"]] if "duvod" in who else []
+                for member in members:
+                    record = variant["osoby"].get(member, {})
+                    if record.get(field) is None:
+                        reasons.extend(f"{member} – {message}" for message in record.get("upozorneni", []))
+                notice(f"Nelze určit {description}. " + (" ".join(reasons) or "Ověřte podklady a režim plateb."),
+                       "subjekt.chybi", "chybi")
+            if not same:
+                notice("Změnilo se složení domácnosti.", "domacnost.clenove", "nesrovnatelne")
+            for t in variant["prevody"]:
+                if t["prijemce"] not in members and t["platce"] != key:
+                    continue
+                if t["rezim"] == "podminene":
+                    notice(f"Plátce {t['platce']} musí ověřit držbu k {t['overitDne']}.", "drzba", "predpoklad")
+                if t["kPosouzeni"]:
+                    notice(t.get("postup", "Doložte podmínky osvobození nebo původ majetku.") +
+                           f" Převod {t['platce']} → {t['prijemce']}.", "prevod", "predpoklad")
+            for member in members:
+                doc = variant["osoby"].get(member, {}).get("doklad")
+                if doc is not None:
+                    for change in result["doklady"][doc]["korekce"]:
+                        if not change["overeno"]:
+                            notice(f"Korekce {change['id']} není ověřena pro tento rok.", "korekce", "predpoklad")
+    control = dict(ucel=purpose, polozky=items, upozorneni=notices, uplne=all(i["uplne"] for i in items),
+                   srovnatelne=all(i["srovnatelne"] for i in items))
+    if notes and result["pruzkum"]:
+        # Kazda volba nahradi puvodni pole, tedy i priznak odhadu v zakladu.
+        options = valid[0]["volby"]
+        notes = [{k: v for k, v in notes[0].items() if not any(within(k, path) for path in options)}]
+    review.annotate(control, notes, skipped)
+    return control
+
+
+def consolidated(row, keys):
+    """Pres hranici vyberu tecou jen platby s jednim koncem mimo skupinu a srazky."""
+    incoming, outgoing, internal, tax = 0, 0, 0, 0
+    for t in row["prevody"]:
+        src, dst = t["platce"] in keys, t["prijemce"] in keys
+        if src:
+            tax = None if tax is None or t["srazka"] is None else tax + t["srazka"]
+        if src and dst:
+            internal += t["hrube"]
+        elif dst:
+            incoming = None if incoming is None or t["ciste"] is None else incoming + t["ciste"]
+        elif src:
+            outgoing = None if outgoing is None or t["ciste"] is None else outgoing + t["ciste"]
+    others = sum(row["firmy"][k]["ostatnimHrube"] for k in keys)
+    return dict(vnitrniHrube=internal, prijatoCiste=incoming, vyplacenoCiste=outgoing,
+                srazkyZnamychPrijemcu=tax, ostatnimHrube=others)
+
+
+def survey_groups(result):
+    plan = active_survey(result)
+    minimize = plan["cil"] == "nejnizsiDan"
+    field = "danPoBonusu" if minimize else "tokPoOdvodech"
+    groups = {}
+    for trial in result["varianty"]:
+        selector = {k: trial["volby"][k] for k in plan["seskupitPodle"]} if "seskupitPodle" in plan else {}
+        group = groups.setdefault(money_json(selector), dict(podle=selector, platne=0, nepripustne=0, nejlepsi=[]))
+        if "chyba" in trial:
+            group["nepripustne"] += 1
+            continue
+        group["platne"] += 1
+        row = subject(result, trial, plan["subjekt"])
+        if row.get(field) is None or group.setdefault("clenove", row.get("clenove")) != row.get("clenove"):
+            group["duvod"] = "Chybí srovnatelné výsledky pro všechny přípustné volby."
+            continue
+        value = row[field]
+        if "hodnota" not in group or (value < group["hodnota"] if minimize else value > group["hodnota"]):
+            group.update(hodnota=value, nejlepsi=[])
+        if value == group["hodnota"]:
+            group["nejlepsi"].append(trial["nazev"])
+    for group in groups.values():
+        if not group["platne"]:
+            group["duvod"] = "Žádná přípustná volba."
+        if "duvod" in group:
+            group.update(nejlepsi=[], hodnota=None)
+    return list(groups.values())
+
+
+def derived_sources(row):
+    """Propojime odvozene polozky dokladu s cestami skutecnych podkladu v teto variante."""
+    data = row["udaje"]
+    fields = dict(leaves(data))
+    sources = {}
+
+    def link(target, *paths):
+        sources[target] = sorted(k for k in fields if any(within(k, path) for path in paths))
+
+    for who, person in row["osoby"].items():
+        if person["doklad"] is None:
+            continue
+        prefix = f"doklady[{person['doklad']}].vstup."
+        if employers := person.get("platci"):
+            wages = [f"{firm}.mzda.{who}" for firm in employers]
+            link(prefix + "prace", f"{who}.prohlaseniU", *wages)
+            for firm in employers:
+                link(f"firmy.{firm}.naklad", *wages)
+        if data.get(who, {}).get("zahranicniDividenda", {}).get("zahrnout"):
+            link(prefix + "samostatnyZaklad", f"{who}.zahranicniDividenda")
+            link(prefix + "zapocetZahranicniDane", f"{who}.zahranicniDividenda")
+        for home in row["domacnosti"]:
+            children = [f"{home}.deti.{child}" for child, claim in data[home].get("deti", {}).items()
+                        if claim["uplatnuje"] == who]
+            if children:
+                link(prefix + "osobni.deti", f"{home}.clenove", *children)
+        for loan, split in row["hypoteky"].items():
+            if who in split["podily"]:
+                link(prefix + "odpocty.urokyPodilPoLimitu", loan)
+    payments = {}
+    for i, t in enumerate(row["prevody"]):
+        payer, recipient = t["platce"], t["prijemce"]
+        if payer in row["fondy"]:
+            previous = payments.setdefault(payer, [])
+            previous.append(f"{payer}.plneni.{t['id']}")
+            asset = f"{payer}.majetek.{t['zdroj']}"
+            owner = fields.get(asset + ".vyclenil")
+            link(f"prevody[{i}]", *previous, asset, f"{payer}.ziskKPlneni", f"{payer}.obmysleni",
+                 f"{recipient}.rodice", *([f"{owner}.rodice"] if owner else []))
+        else:
+            common = [f"{payer}.{k}" for k in ("vyplataZisku", "starsiZisk", "rozhodnyDen", "rozhodnutoDne",
+                                               "vyplacenoDne", "zaverkaDne")]
+            link(f"prevody[{i}]", f"{payer}.ucast.{recipient}", *common)
+    return sources
+
+
+def attach_receipts(result, quotes):
+    from receipt import model_notes, witnesses, manifest
+    docs = build_receipt({"rok": result["rok"], "varianty": result["doklady"]}, quotes)
+    result["doklady"] = docs["varianty"]
+    result["pravidla"], result["vyklady"] = docs["pravidla"], docs["vyklady"]
+    rules, notes = set(), set()
+    for trial in result["varianty"]:
+        for firm in trial.get("firmy", {}).values():
+            if firm["dan"] is not None:
+                rules.update(("assess", "corporateRate", "corporateBase", "corporateRounding", "corporateTax"))
+            if firm.get("osvobozeno"):
+                rules.update(("holdingCosts", "indirectRate", "adjustment"))
+        if trial.get("fondy"):
+            rules.add("validManagers")
+        for t in trial.get("prevody", []):
+            if t["rezim"] == "plneniFondu":
+                rules.update(("trustProfit", "trustFree", "trustWithholding"))
+                notes.add("trust.origin")
+            elif result["subjekty"][t["prijemce"]]["druh"] != "osoba":
+                rules.update(("parentRelief", "minimumParticipation", "holdingAnniversary"))
+                notes.add("holding.domestic")
+            if t.get("srazkaDne"):
+                rules.add("withholdingDay")
+            if t["srazka"] is not None and t["rezim"] in ("srazka", "dodatecnaSrazka", "plneniFondu"):
+                rules.update(("dividendWithholding", "dividendRate"))
+    if rules:
+        requested = {"CzLaw.Zdp.Dppo." + rule for rule in rules}
+        for names, cite in witnesses(quotes, manifest(), result["rok"]):
+            for name in requested.intersection(names):
+                group = result["pravidla"].setdefault(name, [])
+                if cite not in group:
+                    group.append(cite)
+        if requested - result["pravidla"].keys():
+            raise ValueError("Chybí časově příslušné citace pro propojené výplaty.")
+        result["pravidla"] = dict(sorted(result["pravidla"].items()))
+        result["vyklady"].update({key: model_notes()[key] for key in sorted(notes)})
+
+
+def calculate(data, purpose, subjects, strict, notes=None, skipped=(), *, detailed=False):
+    if detailed:
+        bundle = run_model(data, "--linked-bundle", parse_float=Decimal)
+        result = bundle["data"]
+        attach_receipts(result, bundle["quotes"])
+    else:
+        result = run_model(data, "propojene", parse_float=Decimal)
+    keys = selected(result, subjects)
+    result["vyber"] = keys
+    result["kontrola"] = check(result, purpose, keys, notes, skipped)
+    if strict:
+        review.require(result["kontrola"])
+    if result["pruzkum"]:
+        result["skupiny"] = survey_groups(result)
+    companies = [k for k in keys if result["subjekty"][k]["druh"] == "firma"]
+    if len(companies) > 1:
+        for trial in result["varianty"]:
+            if "chyba" not in trial:
+                trial["skupinaFirem"] = consolidated(trial, companies)
+    by_name = {v["nazev"]: v for v in chain(result["varianty"], [result.get("zakladPruzkumu", {})]) if v}
+    for v in result["varianty"]:
+        if "zaklad" in v:
+            a = dict(leaves(by_name[v["zaklad"]]["udaje"]))
+            b = dict(leaves(v["udaje"]))
+            v["zmeny"] = [{"pole": k, "pred": a.get(k), "po": b.get(k)}
+                          for k in sorted(a.keys() | b.keys()) if a.get(k) != b.get(k)]
+    return result
+
+
+def execute(args, document, notify):
+    from linked_report import render, text
+    if args.command in ("dph", "years"):
+        raise document.site.error("Propojený scénář je jednoletý a nepodporuje DPH. Použijte run.")
+    notify("Počítám propojené subjekty")
+    try:
+        result = calculate(document.data, args.ucel, args.subjekt, args.strict, document.notes(), document.skipped,
+                           detailed=args.command == "report" or (args.command == "run" and args.json))
+    except review.Incomplete:
+        raise
+    except ValueError as error:
+        raise document.model_error(error) from None
+    if args.command == "compile":
+        return money_json(document.data)
+    result["verzeScenare"] = document.version
+    result["puvod"] = {s.name: {k: v.position() for k, v in document.sites(s).items()} for s in document.sections}
+    if result["pruzkum"]:
+        survey = document.surveys[result["pruzkum"]]
+        result["puvodVoleb"] = {k: v.position() for k, v in survey.inputs.positions().items()}
+    if args.command in ("show", "report") or (args.command == "run" and args.json):
+        for row in chain(result["varianty"], [result.get("zakladPruzkumu")]):
+            if row and "chyba" not in row:
+                row["odvozeno"] = derived_sources(row)
+    result["oddeleno"] = document.detached
+    if args.command == "report":
+        return render(result, args.html)
+    if args.json:
+        if args.command == "check":
+            return money_json(dict(ok=True, verzeScenare=document.version, rok=result["rok"],
+                                   varianty=[v["nazev"] for v in result["varianty"]], kontrola=result["kontrola"]))
+        if args.command == "diff":
+            return money_json([v for v in result["varianty"] if "zaklad" in v or v["nazev"] in document.detached])
+        return money_json(result)
+    return text(result, args.command, getattr(args, "detail", False))

@@ -110,7 +110,8 @@ u manžela 59 160 Kč.
 ## Výplata ze s.r.o. společníkovi
 
 Pro mzdy od více plátců a výplaty ze staršího zisku použijte
-[plán společníka ve více firmách](spolecnik.md). Následující srovnání mzdy a dividendy
+[propojený scénář v Markdownu](propojene-scenare.md#ze-které-firmy-vyplatit-zisk)
+nebo [plán společníka v JSON](spolecnik.md). Následující srovnání mzdy a dividendy
 předpokládá jednočlennou s.r.o.
 
 Pro samostatnou [daň z příjmů firmy](dppo.md) slouží příkaz `dppo`. Také `sro` a srovnání s OSVČ přijímají

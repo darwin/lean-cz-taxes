@@ -18,6 +18,8 @@
 - [Scénáře v Markdownu](scenare.md) vysvětlují zápis, vkládání podkladů, dědění variant a propojení roků.
 - [Zaměstnání a dohody](vstup/prijmy.md#zaměstnání-a-dohody) vysvětlují, jak zadat mzdu, DPP a DPČ u jednoho i více plátců.
 - [Reference vstupního JSON](vstup.md) popisuje jednotlivá pole a výchozí hodnoty.
+- [Propojené scénáře](propojene-scenare.md) porovnají volby rodičů a společníka ve dvou firmách.
+  Další příklady sledují [plnění z fondu a výplaty v holdingu](fond-a-holding.md).
 - [Společník ve více firmách](spolecnik.md) porovná mzdy, rozdělení staršího zisku a zahraniční dividendu v HTML.
 - [Rozbor variant a termíny](nastroje.md) pokrývají citlivost, hranice, hledání cíle, zprávu a platební kalendář.
 - [Samostatné vstupy](plany.md) použijte pro domácnost, [daň firmy](dppo.md), výplatu zisku, výběr akcií a [tuzemskou DPH](dph.md).

@@ -291,6 +291,8 @@ def from_scenario(path, root, name, form, year=None):
     else:
         document = compile_document(path, root, names=[name] if name is not None else [])
         data = document.data
+    if data.get("druh") == "propojeny":
+        raise ValueError("EPO vyžaduje samostatný roční scénář jedné osoby. Propojený plán nelze exportovat.")
     if "roky" in data:
         raise ValueError("Pro přiznání vyberte samostatný roční scénář.")
     if "odhad" in data or data.get("rok") not in (2025, 2026):

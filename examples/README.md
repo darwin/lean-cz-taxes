@@ -35,12 +35,24 @@ po `lake build`. Pro vlastní údaje si [založte scénář mimo repozitář](..
 Pro výpočet hotové části rozpracovaného plánu použijte [`--ready`](../doc/scenare.md#odhady-a-chybějící-údaje).
 `years` spočítá propojené roky.
 
+## Koho změna ovlivní
+
+- [Novákovi](scenare/spolecne/novakovi.md) se rozhodují, [kdo uplatní dítě](scenare/dite.md)
+  a [jak rozdělit úroky](scenare/uroky.md).
+- [Společník dvou firem](scenare/spolecnik.md) může změnit mzdu i výplatu zisku.
+  V [rodinné firmě](scenare/rodinna-firma.md) dostane podíl také manželka.
+- [Svěřenský fond](scenare/fond.md) mění pořadí příjemců. [Holding](scenare/holding.md)
+  vyplácí podíl přímo člověku nebo [na účet fondu](scenare/fond-a-holding.md).
+
+[Jak porovnat varianty](../doc/propojene-scenare.md) · [Kdo skutečně obdrží peníze](../doc/fond-a-holding.md)
+
 ## Začínám s vlastními údaji
 
 [Průvodce `./cz-tax init`](../doc/podklady.md#začněte-šablonou) vytvoří scénář s otazníky `?` pro neznámé údaje.
 Vyberte si [hlavní činnost](sablony/osvc.md), [mzdu a zálohy](sablony/zamestnani.md),
 [vedlejší činnost](sablony/vedlejsi.md),
-[děti a úroky](sablony/domacnost.md) nebo [dva navazující roky](sablony/roky.md).
+[děti a úroky](sablony/domacnost.md), [manžele](sablony/manzele.md),
+[společníka dvou firem](sablony/spolecnik.md) nebo [dva navazující roky](sablony/roky.md).
 [Deset rozhovorů s agentem](zkousky/README.md) ukazuje, které otázky položit
 při první návštěvě a jak při další návštěvě zachovat původní plán.
 

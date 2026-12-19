@@ -4,6 +4,8 @@
 
 Jde o syntetické příklady pro ověření zápisu a práce s agentem. Výsledky pocházejí z lokálního modelu.
 Vždy lze otevřít zdrojový dokument, přečíst si předpoklady a změnit jediný údaj.
+Další příběhy sledují [manžele a společníka dvou firem](propojene-scenare.md)
+i [příjemce plateb z fondu a holdingu](fond-a-holding.md).
 
 Příkazy spouštějte z kořene projektu po [sestavení](rychly-start.md#instalace).
 [Podnikání](#1-stejné-podnikání-tři-způsoby-výpočtu) · [Domácnost](#2-zaměstnání-děti-hypotéka-a-prodej-cenných-papírů) ·

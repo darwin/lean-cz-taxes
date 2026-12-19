@@ -612,6 +612,40 @@ a [práva společníků](https://www.zakonyprolidi.cz/cs/2012-90#p161) zůstáva
 ostatních příjemců, holding, režim fondů, kurzový přepočet a převod zisků do dalších let
 plán neřeší.
 
+## Propojené roční plány
+
+[Scénáře s ID](propojene-scenare.md) a [výplaty](fond-a-holding.md) pokrývají kalendářní roky 2025 až 2027
+bez odhadu pravidel. Vycházejí z českých rezidentů a předpokládají doložené oprávnění k jednotlivým volbám.
+Pro propojené výplaty jsou použita shodná pravidla ve všech třech obdobích.
+
+- Jedna domácnost má dva dospělé s vlastním výpočtem, případné děti pouze v evidenci.
+  Nárok na dítě, měsíce a pořadí zadává uživatel. Pro tytéž měsíce model neodvozuje slevu na manžela.
+  U jednoho úvěru na bytovou potřebu od roku 2021 mají oba dlužníci nárok na odpočet.
+  Při dělení po uplatnění stropu zůstane lichá koruna nevyužita.
+- Firma může v plánu počítat mzdu jediného člověka. Při více plátcích má zaměstnanec prohlášení
+  u jedné firmy celý rok. Základní sleva se použije u ní. Mzdy jsou běžné pracovní poměry
+  s pevnou měsíční částkou v pololetí, bez částečných měsíců. Přeplatek pojistného se automaticky nevrací.
+  Mzdové náklady ostatních zaměstnanců jsou součástí výchozího výsledku. Pro souběh se živností
+  je třeba doplnit skutečný další tok a pojistné. Roční mzda sama nestačí k určení čistého toku.
+- Každá firma je běžná česká s.r.o. s jednou hrubou výplatou staršího zisku bez cenného papíru,
+  v celých korunách pro každého uvedeného příjemce. Podíly jsou přímé a stálé. Rozdělitelný zisk
+  a přípustnost výplaty dokládá uživatel. U neuvedených příjemců známe jen společnou hrubou částku.
+  Změny vlastnictví v období, kruhové účasti, účetní konsolidaci a automatický převod mezi roky neřešíme.
+- **holding.domestic** · Příjemce dokládá právní formu, daňový režim, skutečné vlastnictví příjmu
+  a ostatní podmínky včetně výluk § 19 ZDP. Model kontroluje velikost a dobu držby k rozhodnému dni.
+  Při předčasném uplatnění hlídá datum další kontroly. Pokud plátce nesrazí daň ani dodatečně,
+  vypíše odkaz na § 38s a částku ponechá otevřenou. Den srážky podle § 38d odst. 2 vyčíslí jen
+  s daty závěrky, rozhodnutí a výplaty. Lhůtu odvodu a sankce zde nepočítá.
+  U matky počítá DPPO při zahrnutí osvobozených výnosů a souvisejících nákladů v účetním výsledku.
+  Přímé náklady, případně prokázanou nižší režii, uživatel dodá v úhrnu. Jiné úpravy základu,
+  ztráty z minulých let a přijaté zdaněné podíly vyžadují [samostatný výpočet](dppo.md).
+- **trust.origin** · Český svěřenský fond má jeden peněžní vklad za života, zisk po zdanění před
+  první výplatou a stálé role. Uživatel ověří statut, určení obmyšlených a podmínky každého plnění.
+  Při souběhu rolí musí být další nezávislý správce a doloženo společné jednání. Každé plnění je
+  v jiný den. U ostatního majetku řešíme jen původ od příjemce samého nebo přímou vazbu rodiče
+  a dítěte na vkladatele. Jinak zůstane otevřená roční daň. Příjem podílu a další plnění v jednom
+  roce vyžadují samostatnou evidenci. DPPO fondu, zahraniční struktury ani dědění zde nepočítáme.
+
 <a name="mzda-a-dividenda-jednočlenné-sro"></a>
 
 ## Mzda a dividenda v jednočlenné společnosti

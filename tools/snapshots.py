@@ -14,6 +14,7 @@ from scenarios import compile_document
 import years
 
 SCHEMA = "cz-tax.snapshot/1"
+LINKED_SCHEMA = "cz-tax.snapshot/linked/1"
 
 
 def canonical(value):
@@ -43,7 +44,8 @@ def model_paths():
         paths.append(ROOT / f"{folder}.lean")
         paths.extend((ROOT / folder).rglob("*.lean"))
     paths.extend(p for p in (ROOT / "tools").glob("*.py") if not p.name.startswith("test_"))
-    paths.extend(ROOT / "tools" / name for name in ("report.css", "report.js", "epo.css", "epo_form.css", "epo.js"))
+    paths.extend(ROOT / "tools" / name for name in ("report.css", "report.js", "epo.css", "epo_form.css", "epo.js",
+                                                    "linked_report.html"))
     return paths
 
 
@@ -73,14 +75,14 @@ def parse(raw):
                       parse_constant=finite_number)
 
 
-def read_input(path, root=None, names=(), ready=False):
+def read_input(path, root=None, names=(), ready=False, survey=None):
     if path.suffix.lower() == ".json":
-        if names or ready:
+        if names or ready or survey is not None:
             raise ValueError("Výběr variant pro snímek vyžaduje scénář v Markdownu.")
         raw = path.read_bytes()
         return parse(raw), {path.name: hashlib.sha256(raw).hexdigest()}, None
     files = {}
-    document = compile_document(path, root, files, names=names, ready=ready)
+    document = compile_document(path, root, files, names=names, ready=ready, survey=survey)
     return document.data, files, document
 
 
@@ -116,12 +118,20 @@ def calculate(data, purpose, strict, notes, notify):
     return dict(result, kontrola=control, doklady=receipts)
 
 
-def create(data, files, purpose="auto", strict=False, notes=None, notify=silent):
+def create(data, files, purpose="auto", strict=False, notes=None, notify=silent, subjects=()):
     notify("Ověřuji verzi modelu")
     model = version()
-    result = calculate(data, purpose, strict, notes, notify)
+    linked = isinstance(data, dict) and data.get("druh") == "propojeny"
+    if linked:
+        from linked import calculate as calculate_linked
+        result = calculate_linked(data, purpose, subjects, strict, notes, detailed=True)
+    else:
+        if subjects or purpose in review.LINKED_PURPOSES:
+            raise ValueError("Tento výběr vyžaduje propojený plán.")
+        result = calculate(data, purpose, strict, notes, notify)
     notify("Ověřuji otisky")
-    sources = {q["zneni"] for doc in result["doklady"] for quotes in doc["pravidla"].values() for q in quotes}
+    sources = {q["zneni"] for doc in ([result] if linked else result["doklady"])
+               for quotes in doc["pravidla"].values() for q in quotes}
     laws = {}
     for source in sorted(sources):
         act, day = source.split("_")
@@ -131,6 +141,8 @@ def create(data, files, purpose="auto", strict=False, notes=None, notify=silent)
     rows(result)  # Jmena vystupnich osob musi byt jednoznacna uz pri ulozeni.
     payload = {"schema": SCHEMA, "model": model, "podklady": files, "vstup": data,
                "otiskVstupu": digest(data), "predpisy": laws, "vysledek": result}
+    if linked:
+        payload.update(schema=LINKED_SCHEMA, subjekty=list(subjects))
     if notes and any(notes):
         payload["udaje"] = notes
     return dict(payload, otisk=digest(payload))
@@ -146,7 +158,7 @@ def load(path):
 
 def load_bytes(raw):
     data = parse(raw)
-    if not isinstance(data, dict) or data.get("schema") != SCHEMA:
+    if not isinstance(data, dict) or data.get("schema") not in (SCHEMA, LINKED_SCHEMA):
         raise ValueError("Nepodporovaný formát snímku.")
     checksum = data.pop("otisk", None)
     if checksum != digest(data) or digest(data.get("vstup")) != data.get("otiskVstupu"):
@@ -183,6 +195,21 @@ def fields(obj, prefix=""):
 
 def rows(result):
     indexed = {}
+    if result.get("druh") == "propojeny":
+        from linked import GROUPS
+        for variant in result["varianty"]:
+            name = variant["nazev"]
+            if "volby" in variant:
+                name = result["pruzkum"] + " " + money_json(canonical(variant["volby"]))
+            for group in GROUPS.values():
+                for key, row in variant.get(group, {}).items():
+                    i = row.get("doklad")
+                    record = result["doklady"][i] if i is not None else {}
+                    values = {k: v for k, v in row.items() if k != "doklad"}
+                    indexed[result["rok"], f"{name} / {group}.{key}"] = dict(record, castky=dict(fields(values)))
+            for t in variant.get("prevody", []):
+                indexed[result["rok"], f"{name} / {t['platce']}.{t['id']}.{t['prijemce']}"] = {"platby": t}
+        return indexed
     for doc in result["doklady"]:
         for variant in doc["varianty"]:
             key = (doc["rok"], variant["nazev"])
@@ -220,7 +247,8 @@ def amendments(a, b):
 
 def references(result, section):
     return {f"{doc['rok']} / {name}": detail if section == "pravidla" else detail["text"]
-            for doc in result["doklady"] for name, detail in doc[section].items()}
+            for doc in ([result] if result.get("druh") == "propojeny" else result["doklady"])
+            for name, detail in doc[section].items()}
 
 
 def summary_fields(result):
@@ -243,7 +271,9 @@ def compare(old, new=None, notify=silent):
     if replay:
         # Ze snimku nikdy nespoustime prikaz ani necitame soubory podkladu.
         new = create(old["vstup"], {}, old["vysledek"]["kontrola"]["ucel"],
-                     notes=old.get("udaje"), notify=notify)
+                     notes=old.get("udaje"), notify=notify, subjects=old.get("subjekty", []))
+    if old["schema"] != new["schema"]:
+        raise ValueError("Srovnávejte dva snímky stejného druhu plánu.")
     notify("Porovnávám snímky")
     a, b = old["vysledek"], new["vysledek"]
     diff = {"prepocet": replay, "shodaVstupu": old["otiskVstupu"] == new["otiskVstupu"],
@@ -260,6 +290,11 @@ def compare(old, new=None, notify=silent):
             "prenosy": changes({str(y["rok"]): y["prenosy"] for y in a.get("roky", [])},
                                {str(y["rok"]): y["prenosy"] for y in b.get("roky", [])}),
             "kontrola": changes(a["kontrola"], b["kontrola"])}
+    if old["schema"] == LINKED_SCHEMA:
+        diff["popisky"] = changes({k: v["nazev"] for k, v in a["subjekty"].items()},
+                                  {k: v["nazev"] for k, v in b["subjekty"].items()})
+        diff["vazby"] = [c for c in diff["vstupy"] if any(key in c["pole"].split(".") for key in
+                         ("ucast", "mzda", "clenove", "rodice", "obmysleni", "uplatnuje", "prijemce", "prohlaseniU"))]
     # I nova pole nebo pouhy posun radku vykladu musi jit ve vysledku najit.
     reported = ("pravidla", "vyklady", "vysledky", "prehled", "prenosy", "kontrola")
     if not diff["shodaVysledku"] and not any(diff[k] for k in reported):
@@ -296,7 +331,8 @@ def details(diff):
     for entry in diff["model"]:
         lines.append("Model / " + show(entry))
     for entry in diff["vstupy"]:
-        lines.append("Vstup / " + show(entry))
+        kind = "Vazba" if entry in diff.get("vazby", []) else "Vstup"
+        lines.append(kind + " / " + show(entry))
     for entry in diff["udaje"]:
         lines.append("Původ a jistota / " + show(entry))
     for entry in diff["prehled"]:
@@ -325,7 +361,7 @@ def explanation(diff):
 
 
 def execute_snapshot(args, data, files, document, term, notify):
-    result = create(data, files, args.ucel, args.strict, document.notes() if document else None, notify)
+    result = create(data, files, args.ucel, args.strict, document.notes() if document else None, notify, args.subjekt)
     if args.out is None:
         return money_json(result)
     notify("Ukládám snímek")

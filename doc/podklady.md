@@ -20,6 +20,8 @@ jen pro vás. Existující soubor ani symbolický odkaz nepřepíše. K založen
 | [`zamestnani` · mzda a zálohy](../examples/sablony/zamestnani.md) | Roční hrubá mzda a sražené zálohy z potvrzení | [Doplatek a přeplatek](vystup.md#jak-vznikl-doplatek) |
 | [`vedlejsi` · živnost při zaměstnání](../examples/sablony/vedlejsi.md) | Roční mzda, tržby, měsíce činnosti a minima | [Vedlejší činnost v čase](../examples/scenare/roky.md) |
 | [`domacnost` · děti a úroky](../examples/sablony/domacnost.md) | Potvrzení zaměstnavatele a banky, pořadí dětí a podíl na odpočtu | [Dvě ceny prodeje](../examples/scenare/domacnost.md) |
+| [`manzele` · dva poplatníci](../examples/sablony/manzele.md) | Příjmy obou rodičů, pořadí dítěte a oprávnění rodiče | [Kdo uplatní dítě](../examples/scenare/dite.md) |
+| [`spolecnik` · dvě firmy](../examples/sablony/spolecnik.md) | Mzdy, prohlášení, podíly, výsledky firem a výplaty | [Dvě s.r.o.](../examples/scenare/spolecnik.md) |
 | [`roky` · dva navazující roky](../examples/sablony/roky.md) | Uzavřený rok a změny pro další období | [Přenos ztráty](pribehy.md#3-ztráta-z-vedlejší-činnosti-ve-třech-letech) |
 
 ### Nejdřív si prohlédněte šablonu
@@ -152,6 +154,10 @@ obsahuje i `udaje` v pořadí variant nebo let. Příkaz `compare` ukáže změn
 Z ročního Markdownu lze uložit jedinou variantu pomocí `--varianta "Název"` nebo všechny varianty bez
 otazníků pomocí `--ready`. Původní Markdown, poznámky a doklady od zaměstnavatele
 uchovávejte dál samostatně. Snímek neobsahuje binárku starého modelu.
+
+Pro [propojený plán](scenare.md#propojený-plán) se použije `cz-tax.snapshot/linked/1`.
+Zachová i vazby mezi ID, výběr subjektů, případný průzkum a převody. I při výběru jediného člověka
+jsou ve snímku také podklady ostatních. Příkaz `compare` umí výpočet zopakovat bez původních souborů.
 
 V `model` najdete revizi Gitu a příznak změn sledovaných zdrojů (bez Gitu `null`), verzi Leanu,
 samostatné otisky SHA-256 sestaveného `dpfo`, zdrojů a manifestu. V `predpisy` jsou otisky přiložených

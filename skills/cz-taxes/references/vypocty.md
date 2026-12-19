@@ -42,6 +42,14 @@ Pro [převzetí roční varianty](../../../doc/scenare.md#převzetí-roční-var
 rok, nastavení korekcí a původ v `show`. Pro přesun příjmů mezi roky použijte víceletý Markdown nebo JSON a
 `python3 -B tools/years.py examples/scenare/roky.md --presun osvc.zivnost 10000 --z-roku 2026`.
 
+## Propojený roční plán
+
+V [Markdownu se subjekty](../../../doc/scenare.md#propojený-plán) se při výpočtu zachovají všechny vazby.
+Příkaz `./cz-tax diff examples/scenare/dite.md --subjekt rodina --ucel dan --strict` posoudí součet daní.
+Pro [výplaty](../../../doc/fond-a-holding.md) použij `--ucel vyplaty`, pro daň jedné firmy `--ucel dppo`.
+Při průzkumu čti i nepřípustné volby, shodná minima a chybějící údaje v `skupiny`.
+Zkontroluj předpoklady a stav všech plateb. Při změně členů domácnosti nelze srovnat součty.
+
 ## Samostatné vstupy
 
 Tyto nástroje mají vlastní formát. Odkazy v prvním sloupci vedou ke konkrétním zadáním.

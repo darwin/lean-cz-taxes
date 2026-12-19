@@ -74,7 +74,8 @@ Před příkazem může být próza, prázdné řádky i komentáře. V dalším
 | --- | --- |
 | [Roční scénář](../examples/scenare/osvc.md) včetně [DPH](../examples/scenare/dph.md) | `rok 2026` a zadání variant |
 | [Řada let](../examples/denik/vyhled.md) | `roky` a jednotlivé roky |
-| [Sdílený podklad](../examples/scenare/spolecne/rodina.md) | Přiřazení polí nebo další `pouzij` |
+| [Propojený plán](propojene-scenare.md) | `rok 2026`, hlavičky subjektů, varianty a případné průzkumy |
+| [Sdílený podklad](../examples/scenare/spolecne/rodina.md) | Pole či další `pouzij`, v úvodu plánu také hlavičky subjektů |
 
 Všechny propojené Markdownové soubory musí mít **stejnou verzi**. Kontrola zahrnuje i vnořené
 `pouzij` a roční dokumenty převzaté přes `prevezmi`. Probíhá před výběrem variant.
@@ -197,6 +198,53 @@ a jméno rodiče v poli `zaklad`. Vnořené objekty se doplní, seznam se vyměn
 odstraní zděděný objekt a `odeber odpocty.dary` jen jedno pole. Překladač odmítne odstranění neexistujícího
 pole. [Pravidla sloučení](vstup.md#varianta-ze-základu) i výpočet rozdílů obstarává Lean.
 `show` ukáže původ převzaté hodnoty, `diff` porovná každou změnu s jejím přímým základem.
+
+## Propojený plán
+
+Dokument bez hlaviček subjektů má stále jednoho implicitního poplatníka. Jeho zaměstnání, živnost a nájem
+se sejdou v jedné DPFO. Nad první variantu můžete přidat `osoba ja "Já"`. Vznikne propojený plán se stejnou
+verzí zápisu a se [samostatným vstupem JSON](vstup.md#propojený-roční-vstup). Jediná osoba může nadále
+používat krátké cesty ve variantách. Pro více subjektů si vyzkoušejte [plán rodičů](propojene-scenare.md).
+
+```text
+verze 1
+rok 2026
+osoba jan "Jan"
+    zamestnani = 600 000 Kč
+osoba eva "Eva"
+
+varianta "Kratší úvazek"
+    eva.zamestnani = 120 000 Kč
+varianta "Delší úvazek" z "Kratší úvazek"
+    eva.zamestnani = 144 000 Kč
+```
+
+1. Hlavičku tvoří druh `osoba`, `firma`, `domacnost`, `hypoteka` nebo `sverenskyFond`, potom ID a popisek
+   v uvozovkách. ID začíná písmenem anglické abecedy, dál dovoluje i číslice a podtržítko. Rozlišuje velikost
+   písmen a musí být jedinečné napříč druhy. Řídicí slova, kořenová pole DPFO a `rovnymDilem` jsou vyhrazená.
+   Popisky se smějí opakovat. Ve vazbách používejte ID, třeba `prohlaseniU = "atelier"`, i pro pozdější deklaraci.
+2. Společná pole pod hlavičkou náležejí tomuto subjektu až do další hlavičky nebo varianty.
+   V úvodu lze vložit celý [seznam členů](../examples/scenare/spolecne/novakovi.md) s deklaracemi.
+   Uvnitř subjektu či varianty vkládejte jen pole a další `pouzij`. Návrat obnoví předchozí kontext.
+   Rok, `korekce`, varianty a průzkumy patří do hlavního souboru.
+3. Varianta platí pro celý plán. Například samotné `zamestnani = 144000` by bylo nejednoznačné.
+   Uveďte `eva.zamestnani = 144000`. Zděděné pole smaže `odeber eva.zamestnani`.
+   Všechny samostatné varianty přebírají společné hodnoty. U `podilNaZisku`, `podilNaKapitalu`
+   a `sazbaSmlouvy` lze celé procento psát i jako `30 %`. Ve vnořeném JSON pište jen číslo.
+4. Za varianty můžete přidat `prozkoumej "Výplaty" z "Současný stav"`. Každé měněné pole musí v základu
+   existovat a dostane seznam jedinečných možností. Ve [dvou firmách](../examples/scenare/spolecnik.md)
+   je `[60000, [60000, 90000], 90000, 120000]` nabídka čtyř voleb. Vnořená dvojice značí dvě pololetí.
+   `subjekt` je ID osoby či domácnosti. `cil` je `"nejnizsiDan"` nebo `"nejvyssiCistyPrijem"`.
+   Volitelné `seskupitPodle` je seznam cest z nabídky. Seskupte například různé roční mzdy, abyste
+   porovnávali daň při stejném příjmu. Na jeden průzkum připadá nejvýše 1 024 kombinací.
+
+Bez výběru se spočítají pojmenované varianty. `--pruzkum "Výplaty"`, `--varianta` a `--ready` jsou vzájemně
+výlučné. Příkaz `diff` porovnává s přímým základem. `--subjekt ID` lze opakovat a použít s `--ucel`
+i `--strict`. Výběr omezuje přehled a kontrolu úplnosti. Zdrojová data ostatních subjektů zůstávají
+ve výpočtu, JSON, zprávě i snímku. [Jak číst výsledky](vystup.md#výsledky-propojeného-plánu)
+
+Propojený plán pokrývá jediný rok 2025 až 2027, bez `odhad` parametrů, řady let, `prevezmi`,
+DPH, spolupráce podle § 13 a exportu do EPO. Odhady vstupů se značkou `~` zůstávají dostupné.
 
 ## Nezávislé roky a řada let
 
