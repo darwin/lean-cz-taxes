@@ -237,6 +237,13 @@ class Document:
     def model_error(self, error):
         """Spoji cestu v chybe rocniho vypoctu s puvodnim prikazem vcetne prevzatych hodnot."""
         message = str(error).removeprefix("chyba: ")
+        if ": neznámý klíč" not in message:
+            return ScenarioError(self.model_issue(message))
+        year = re.match(r"rok \d+: ", message)
+        prefix = year[0] if year else ""
+        return ScenarioError(*(self.model_issue(prefix + line) for line in message.removeprefix(prefix).split("\n")))
+
+    def model_issue(self, message):
         message = message.replace(".dph: $.", ".dph.")
         site = self.site
         root = self.options.positions()
@@ -285,7 +292,7 @@ class Document:
                 key = key.rpartition(".")[0]
             prefix = year[0] if year else ""
             message = prefix + message.removeprefix(prefix + match[0]).lstrip(": ")
-        return ScenarioError(site.issue(message, path, "model"))
+        return site.issue(message, path, "model")
 
 
 YEAR = re.compile(r"rok\s+([0-9]{4})(?:\s+z\s+([0-9]{4}))?")

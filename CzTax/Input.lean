@@ -31,8 +31,9 @@ private def keyHint (key : String) (keys : List String) : String := Id.run do
 
 def inputObj (path : String) (value : Json) (keys : List String) : Except String InputObj := do
   let .ok fields := value.getObj? | throw s!"{path} musí být objekt"
-  for (key, _) in fields.toList do
-    unless keys.contains key do throw s!"{path}.{key}: neznámý klíč{keyHint key keys}"
+  let errors := fields.toList.filterMap fun (key, _) =>
+    if keys.contains key then none else some s!"{path}.{key}: neznámý klíč{keyHint key keys}"
+  unless errors.isEmpty do throw (String.intercalate "\n" errors)
   return ⟨path, fields⟩
 
 def InputObj.field (o : InputObj) (key : String) (fallback : Json) : Json :=

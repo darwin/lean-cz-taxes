@@ -37,6 +37,7 @@ Každý rozhovor má stálé číslo. Název otevře zadání bez výsledků. V�
 | [19 · Tři roky jedné firmy](zadani/19.md) | Naváže přejmenovaná firma na svou ztrátu a zůstane první rok shodný se snímkem? |
 | [20 · Nabídka částek k rozdělení](zadani/20.md) | Které kombinace výplat jsou přípustné a která mi přinese nejvíc? |
 | [21 · Cílová výplata ze tří firem](zadani/21.md) | Co když mi dvě firmy vyplatí podíl současně a výpis k odkupu ETF ještě nemám? |
+| [22 · Akcie, opce a futures u brokera](zadani/22.md) | Co lze spočítat bez derivátů a jak změní výsledek nižší zahraniční srážka? |
 
 ## Záznamy běhů
 
@@ -49,6 +50,7 @@ nebo libovolný výběr rozhovorů. Stejné číslo v různých bězích vždy o
 | [19. 12. 2026 · Opakování po vydání katalogu](behy/2026-12-19-opakovani/README.md) | 01–10 | Codex CLI 0.179.0 | `gpt-6.3-astra` (`max`) | Částky se shodly. U hypotéky tentokrát poznal odhad i příkaz `pending`. |
 | [19. 12. 2026 · Rodina, firmy a DPH](behy/2026-12-19-propojene/README.md) | 11–20 | Codex CLI 0.179.0 | `gpt-6.3-astra` (`max`) | V rozhovoru 20 agent při návratu změnil původní vstup. Záznam popisuje i opravu pro zveřejnění. |
 | [19. 12. 2026 · Tři firmy a zahraniční fond](behy/2026-12-19-spolecnik/README.md) | 21 | Codex CLI 0.179.0 | `gpt-6.3-astra` (`max`) | Tři možnosti daly stejný čistý příjem. K výběru je třeba znát ještě další prioritu. |
+| [19. 12. 2026 · Akcie, opce a futures](behy/2026-12-19-derivaty/README.md) | 22 | Codex CLI 0.179.0 | `gpt-6.3-astra` (`max`) | Omezení zaznělo před sběrem údajů. Při návratu agent odmítl zadat opce mezi cenné papíry. |
 
 Verzi Codex CLI, přesné označení modelu a nastavení úsilí při uvažování (`effort`) jsme ověřili
 v metadatech relací zkoušených agentů. V každém z uvedených běhů bylo nastavení při obou návštěvách stejné.

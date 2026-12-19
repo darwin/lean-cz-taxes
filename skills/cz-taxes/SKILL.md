@@ -1,6 +1,6 @@
 ---
 name: cz-taxes
-description: Sestav, aktualizuj a porovnej soukromé scénáře českých daní, pojistného a tuzemské DPH v lean-cz-taxes. Použij i pro rozhodování společníka o mzdě a výplatě zisku z více firem, příjmy z fondů, volbu režimu OSVČ, rodinné finance, návaznost let a kontrolu či přípravu pracovního XML pro EPO.
+description: Sestav, aktualizuj a porovnej soukromé scénáře českých daní, pojistného a tuzemské DPH v lean-cz-taxes. Použij i pro rozhodování společníka o mzdě a výplatě zisku z více firem, zahraniční investice včetně vymezení podpory derivátů, volbu režimu OSVČ, rodinné finance, návaznost let a kontrolu či přípravu pracovního XML pro EPO.
 ---
 
 # Česká daň a pojistné nad scénářem
@@ -10,6 +10,9 @@ description: Sestav, aktualizuj a porovnej soukromé scénáře českých daní,
 Uživatel může začít jedinou větou. Zjisti, co chce rozhodnout, za který rok a komu mají peníze zůstat.
 Pokud už má plán, přečti ho i s podklady. Na známé údaje se znovu neptej. Když lze rovnou počítat, počítej.
 
+- Zmíní-li uživatel obchodování s opcemi, futures, CFD či jinými deriváty, ještě před žádostí o podklady řekni,
+  že jejich zdanění model nepočítá. Nabídni dílčí výpočet podle
+  [návodu pro investice](references/rozhovor.md#zaměstnání-domácnost-a-investice).
 - Při nejasném cíli nabídni konkrétní možnosti jeho slovy. V prvním kole polož jen několik krátkých otázek,
   které rozhodnou o dalším postupu. Částky potřebné pro zvolenou možnost si vyžádej společně.
   Výběr příkazu, polí i přípravu souboru vezmi na sebe. Nech uživatele odpovídat běžnou češtinou.

@@ -270,8 +270,8 @@
       "pole": {
         "cpPrijmy": {"typ": "halere", "vychozi": 0},
         "cpNaklady": {"typ": "halere", "vychozi": 0},
-        "cpBezTestu": {"typ": "halere", "vychozi": 0},
-        "cpNakladyBezTestu": {"typ": "halere", "vychozi": 0},
+        "cpBezTestu": {"typ": "halere", "vychozi": 0, "popis": "Pouze zdanitelné příjmy z převodů cenných papírů bez nároku na hodnotové osvobození. Opce, futures ani jiné deriváty sem nepatří."},
+        "cpNakladyBezTestu": {"typ": "halere", "vychozi": 0, "popis": "Pouze výdaje k převodům cenných papírů v cpBezTestu. Opce, futures ani jiné deriváty sem nepatří."},
         "cpUhrn": {"typ": "halere", "priVynechani": "Hodnota cpPrijmy.", "popis": "Nejméně cpPrijmy."},
         "cpNakladyCasovyTest": {"typ": "halere", "vychozi": 0, "popis": "Jen pro dlouhodobé převody v období 2025."},
         "akcie": {"typ": {"seznam": "akcie"}, "vychozi": [], "vylucuje": ["cpPrijmy", "cpNaklady", "cpUhrn", "cpBezTestu", "cpNakladyBezTestu", "cpNakladyCasovyTest"], "popis": "Jednotlivé obchody nahrazují souhrnná pole cp."},

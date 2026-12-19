@@ -113,6 +113,9 @@ zakládá povinnost přímo odstavec 7.
 
 Vstupy · [Ostatní příjmy](vstup/ostatni.md#ostatní-příjmy)
 
+- Obchodování s opcemi, futures, CFD a dalšími deriváty model nepočítá. Chybí i vazba prémie na cenu akcií
+  při vypořádání opce. [Pole pro cenné papíry](vstup/ostatni.md#převody-bez-osvobození) by výsledek derivátů
+  smísila s výsledkem prodeje akcií. Samostatně lze spočítat jen oddělitelnou část portfolia.
 - Strop 40 mil. Kč se v roce 2025 po hodnotovém testu rozděluje poměrně mezi dlouhodobé převody cenných papírů,
   kryptoaktiv a podílů podle § 4 odst. 1 písm. q). Od roku 2026 se týká jen kryptoaktiv. Rozpis výdajů připíše ztrátové
   skupině nejvýše vlastní příjmy a zisk druhé skupiny téhož druhu.

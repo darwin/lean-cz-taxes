@@ -50,6 +50,10 @@ Firmám můžete říkat A, B a C. Důležité je, jestli „300 tisíc“ zname
 váš hrubý podíl, nebo částku, kterou firma rozdělí všem. Pokud zatím nemáte podklady k zahraniční investici,
 můžete začít samotnými výplatami z českých firem.
 
+U brokera stačí nejprve uvést, co jste obchodovali. Opce, futures ani CFD model nepočítá.
+Agent vám pomůže oddělit například dividendy a vysvětlí, co v dílčím výsledku chybí.
+Celý výpis neposílejte.
+
 Pro první pokus bez vlastních údajů požádejte agenta o [interaktivní ukázku dvou firem](spolecnik.md).
 Zkuste najít dvě možnosti, při kterých dostanete stejně a každá firma rozdělí jinou částku.
 

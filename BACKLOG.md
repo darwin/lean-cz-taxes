@@ -28,7 +28,6 @@ Jako první zvážíme běžný byt, dům nebo pozemek s doloženými místními
 
 Podněty z vnější zkoušky modelu na případu investora s opcemi a futures u zahraničního brokera.
 
-- [Upozornění, že deriváty model nepočítá](backlog/backlog_dpfo_derivaty_hranice.md)
 - [Deriváty jako samostatný druh příjmu v § 10](backlog/backlog_dpfo_derivaty.md)
 - [Události z výpisu brokera jako podklad ročních součtů](backlog/backlog_dpfo_udalosti.md)
 - [Zaokrouhlení přepočtených částek u zápočtu zahraniční daně](backlog/backlog_dpfo_zapocet_zaokrouhleni.md)

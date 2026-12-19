@@ -264,6 +264,20 @@ class ExtendedVisitTests(LinkedVisitCase):
                 self.assertEqual(best["volby"], {"vlna.vyplataZisku": 60000, "nitka.vyplataZisku": 60000})
 
 
+class InvestorVisitTests(LinkedVisitCase):
+    root = CASES / "2026-12-19-derivaty"
+
+    def test_foreign_dividend_without_derivatives(self):
+        data = self.both(22, "--ucel", "dan", "--strict")
+        self.assertEqual([item["hodnota"] for item in data["kontrola"]["polozky"]], [59160, 64160])
+        first, second = compile_document(self.root / "22/plan.md").data["varianty"]
+        self.assertNotIn("ostatni", first)
+        self.assertNotIn("ostatni", second)
+        source, = first["zapocetZahranicniDane"]
+        self.assertEqual(source["dan"], 15000)
+        self.assertEqual(second["zapocetZahranicniDane"], [dict(source, dan=10000)])
+
+
 class OwnerVisitTests(LinkedVisitCase):
     root = CASES / "2026-12-19-spolecnik"
 

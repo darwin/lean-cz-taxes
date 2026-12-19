@@ -105,6 +105,11 @@ výdaje patří do `cpNakladyCasovyTest`. U jednotlivé dlouhodobé akcie lze za
 převodům v § 10 bez nároku na hodnotové osvobození. Příkladem je krátkodobý převod elektronického peněžního
 tokenu. Token do `kryptoUhrn` nepatří.
 
+Do `cpBezTestu` a `cpNakladyBezTestu` patří výhradně příjmy a výdaje z převodů cenných papírů.
+Kdybyste do `cpBezTestu` zapsali zisk z futures 500 000 Kč, model by proti němu uplatnil i ztrátu
+200 000 Kč ze zdanitelných prodejů akcií a vykázal základ 300 000 Kč. Takový výsledek je chybný.
+[Deriváty](../hranice-modelu.md#ostatní-příjmy-a-osvobození) ponechte mimo výpočet.
+
 U obchodního majetku posuďte zařazení do § 7 a zákonné výluky po ukončení činnosti (§ 4 odst. 1 písm. t, u,
 zj a zk). Při souběhu vyplňte roční úhrn podle příslušného písmene. Každý zdanitelný převod zadejte jen
 jednou. Pro časový test kmenového listu platí pět let, u papírů nabytých uplatněním kvalifikované

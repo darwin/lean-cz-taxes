@@ -189,8 +189,53 @@ def parseColumns (p : Params) (forms : Bool) (j : InputObj) (fallback : String) 
       throw s!"{source}.zapocetZahranicniDane: příjmy v obecném základu přesahují zdanitelné příjmy § 7 až 10 (ověřte prijem10 a dan10)"
   return columns
 
-def parseVariants (value : Json) : Except String (Params × List Variant × Json) := do
-  let root ← inputObj "$" value ["popis", "varianty", "rok", "odhad", "korekce"]
+/-- Po chybe v klici dohledame dalsi preklepy podle katalogu. O platnosti vstupu
+rozhoduje vzdy parser, katalog neslouzi k vypoctu ani k doplneni hodnot. -/
+private partial def collectKeyErrors (groups : Json) (path : String) (kind value : Json) : List String := Id.run do
+  if let .arr kinds := kind then
+    return kinds.toList.flatMap fun k => collectKeyErrors groups path k value
+  if let .arr items := value then
+    let .ok elem := kind.getObjVal? "seznam" | return []
+    return items.toList.zipIdx.flatMap fun (v, i) => collectKeyErrors groups s!"{path}[{i}]" elem v
+  let .obj fields := value | return []
+  let .str group := kind | return []
+  let .ok spec := groups.getObjVal? group | return []
+  let .ok (.obj own) := spec.getObjVal? "pole" | return []
+  let parent := (do
+    let base ← spec.getObjValAs? String "rozsiruje"
+    (← (← groups.getObjVal? base).getObjVal? "pole").getObj?).toOption
+  let members := own.toList ++ (parent.map (·.toList)).getD []
+  let keys := members.map Prod.fst
+  let keys := if group == "varianta" then "nazev" :: keys else keys
+  let here := match inputObj path value keys with
+    | .error msg => [msg]
+    | .ok _ => []
+  return here ++ fields.toList.flatMap fun (key, v) => Id.run do
+    let some field := members.lookup key | return []
+    let .ok child := field.getObjVal? "typ" | return []
+    return collectKeyErrors groups (path ++ "." ++ key) child v
+
+private def annualKeys := ["popis", "varianty", "rok", "odhad", "korekce"]
+
+private def annualKeyErrors (value : Json) (error : String) : String := Id.run do
+  unless error.contains ": neznámý klíč" do return error
+  let .ok catalog := Json.parse (include_str "../doc/gramatika/katalog-v1.json") | return error
+  let .ok groups := catalog.getObjVal? "skupiny" | return error
+  let mut errors := #[]
+  if let .error msg := inputObj "$" value annualKeys then errors := errors.push msg
+  if let .ok estimate := value.getObjVal? "odhad" then
+    errors := errors ++ (collectKeyErrors groups "$.odhad" (.str "odhad") estimate).toArray
+  if let .ok (.arr vs) := value.getObjVal? "varianty" then
+    for (v, i) in vs.toList.zipIdx do
+      -- U odvozene varianty kontrolujeme jen jeji vlastni zmeny bez smazanych poli.
+      let patch := if let .obj fields := v then
+          if fields.contains "zaklad" then mergePatch .null (.obj (fields.erase "zaklad")) else v
+        else v
+      errors := errors ++ (collectKeyErrors groups s!"$.varianty[{i}]" (.str "varianta") patch).toArray
+  return if errors.contains error then String.intercalate "\n" errors.toList else error
+
+private def parseAnnual (value : Json) : Except String (Params × List Variant × Json) := do
+  let root ← inputObj "$" value annualKeys
   let (p, forms) ← annualParams root
   if let some v := root.fields.get? "popis" then
     unless v.getStr?.isOk do throw "$.popis musí být text"
@@ -212,5 +257,8 @@ def parseVariants (value : Json) : Except String (Params × List Variant × Json
   return (p, variants, Json.mkObj ([("rok", toJson p.year), ("varianty", toJson expanded),
     ("korekce", toJson (if forms then "formulare" else "zadne"))]
     ++ (root.fields.get? "odhad").toList.map (("odhad", ·))))
+
+def parseVariants (value : Json) : Except String (Params × List Variant × Json) :=
+  (parseAnnual value).mapError (annualKeyErrors value)
 
 end CzTax

@@ -41,6 +41,12 @@ Při přechodu mezi režimy ověř i jednorázové údaje a podmínky, které p�
 
 ## Zaměstnání, domácnost a investice
 
+U obchodovaných opcí, futures a CFD začni vysvětlením, že [deriváty jsou mimo model](../../../doc/hranice-modelu.md#ostatní-příjmy-a-osvobození).
+Nevyžaduj jejich částky ani celý výpis. Zjisti, jestli lze oddělit například dividendy nebo prodeje akcií
+nezávislé na vypořádání opcí. Pokud prémie může ovlivnit cenu akcií, nech dotčený obchod stranou do vyjasnění.
+Výsledek z derivátů nezadávej do `ostatni.cpBezTestu`, mezi náklady cenných papírů ani do jiného náhradního pole.
+V plánu i odpovědi pojmenuj vynechané obchody. Z dílčího výpočtu nevyvozuj celkovou daň ani doplatek.
+
 Roční `zamestnani` stačí pro řadu otázek k dani. Pro výpočet pojistného zaměstnance potřebuješ měsíční
 mzdy a relevantní informace k minimu. Pro DPČ, souběhy a část měsíce použij
 [`prace`](../../../doc/vstup/prijmy.md#více-vztahů-a-dpč). Ověř plátce, data, prohlášení a uplatnění slev.

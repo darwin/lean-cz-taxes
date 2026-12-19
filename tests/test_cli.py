@@ -1808,6 +1808,22 @@ class CommandLineTests(unittest.TestCase):
                 del variant["ostatni"]["nemovitosti"][0]["cena"]
             self.assert_error(self.calculate({"varianty": [variant]}), 1, message)
 
+    def test_unknown_investment_keys(self):
+        result = self.calculate({"varianty": [
+            {"nazev": "A", "ostatni": {"derivaty": 500000, "cpPrijm": 200000}, "kapital": {"fond": 10}},
+            {"zaklad": "A", "ostatni": {"derivaty": None}, "zapocetZahranicniDane": [{"kurz": 25}]},
+        ]})
+        self.assert_error(result, 1, "$.varianty[0].ostatni.derivaty: neznámý klíč")
+        self.assertIn("$.varianty[0].ostatni.cpPrijm: neznámý klíč. Možná jste mysleli `cpPrijmy`.", result.stderr)
+        self.assertIn("$.varianty[0].kapital.fond: neznámý klíč", result.stderr)
+        self.assertIn("$.varianty[1].zapocetZahranicniDane[0].kurz: neznámý klíč", result.stderr)
+        self.assertEqual(result.stderr.count("neznámý klíč"), 4)
+        result = self.calculate({"nezname": 1, "odhad": {"nic": 1}, "varianty": [
+            {"spoluprace": {"manzel": {"osobni": {"deti": [False, {"vek": 7}]}}}},
+        ]})
+        for path in ("$.nezname", "$.odhad.nic", "$.varianty[0].spoluprace.manzel.osobni.deti[1].vek"):
+            self.assert_error(result, 1, f"{path}: neznámý klíč")
+
     def test_foreign_tax_credit(self):
         """§ 38f odst. 2 a 8: prosty zapocet zahranicni dane v samostatnem i obecnem zakladu."""
         def item(tax, base="samostatny", state="US", income=100000, rate=15):

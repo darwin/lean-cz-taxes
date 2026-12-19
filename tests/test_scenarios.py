@@ -481,6 +481,18 @@ varianta "Test #1"  # poznámka
         path = self.write("roky\nrok 2025\nrok 2026 z 2025\nmesicPrehledu = true")
         self.assertIn("plán.md:7:1", self.cli("years", path, error=True))
 
+    def test_unknown_investment_keys(self):
+        path = self.write('rok 2026\nvarianta "A"\n  ostatni.derivaty = 500000\n  ostatni.cpPrijm = 200000\n'
+                          'varianta "B"\n  kapital.fond = 10')
+        issues = json.loads(self.cli("check", path, "--json", error=True))["chyby"]
+        self.assertEqual({(e["pole"], e["radek"]) for e in issues},
+                         {("$.varianty[0].ostatni.derivaty", 6), ("$.varianty[0].ostatni.cpPrijm", 7),
+                          ("$.varianty[1].kapital.fond", 9)})
+        path = self.write("roky\nrok 2025\nrok 2026 z 2025\n  ostatni.derivaty = 500000\n  kapital.fond = 10")
+        issues = json.loads(self.cli("years", path, "--json", error=True))["chyby"]
+        self.assertEqual({e["radek"] for e in issues}, {7, 8})
+        self.assertTrue(all(e["zprava"].startswith("rok 2026: ") for e in issues))
+
     def test_scenario_version(self):
         annual = 'rok 2026\nvarianta "A"\nzamestnani = 120000'
         legacy = self.write(annual, "stary.md")
