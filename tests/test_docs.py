@@ -225,7 +225,6 @@ class DocumentationTests(TerminalCase):
         runs = [p for p in (folder / "behy").iterdir() if p.is_dir() and not p.name.startswith(".")]
         self.check_index(folder, (run / "README.md" for run in runs))
         cards = {p.stem: p for p in (folder / "zadani").glob("*.md")}
-        plans = {number: [] for number in cards}
         for run in runs:
             self.assertIsNotNone(re.fullmatch(VISIT_FOLDER, run.name), run.name)
             cases = [p for p in run.iterdir() if p.is_dir() and not p.name.startswith(".")]
@@ -235,9 +234,7 @@ class DocumentationTests(TerminalCase):
             for case in cases:
                 self.assertIn(case.name, cards, run.name)
                 self.assertIn(f"../../zadani/{case.name}.md", links, run.name)
-                plans[case.name].append(f"behy/{run.name}/{case.name}/plan.md")
 
-        # Kazdy radek odkazuje jen na behy, kterych se rozhovor skutecne zucastnil.
         index = (folder / "README.md").read_text(encoding="utf-8").splitlines()
         for number, card in cards.items():
             with self.subTest(case=number):
@@ -247,7 +244,6 @@ class DocumentationTests(TerminalCase):
                 link = f"zadani/{card.name}"
                 rows = [line for line in index if line.startswith(f"| [{title}]({link})")]
                 self.assertEqual(len(rows), 1, title)
-                self.assertCountEqual(LINK.findall(rows[0]), [link, *plans[number]])
 
     def test_cztax_index(self):
         folder = ROOT / "CzTax"

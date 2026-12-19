@@ -17,7 +17,7 @@ hranice modelu drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
 - **[Testy](tests/README.md)** patří do `tests/`, sdílené pomocné funkce do `tests/fixtures/`.
   U [zkoušek s agenty](tests/zkousky/README.md) patří zadání bez výsledků do `tests/zkousky/zadani/NN.md`.
   Běh celé sady nebo její části ulož do `tests/zkousky/behy/YYYY-MM-DD-slug/`. Zachovej čísla rozhovorů
-  a doplň odkazy na běh i jednotlivé plány do přehledu.
+  a doplň odkaz na běh do přehledu. Na jednotlivé plány odkaž v záznamu běhu.
   Ukázky pro uživatele v `examples/` ověřuj přímo podle [ADR 0022](adrs/0022-2026-12-19-testy-a-overeni.md).
 - **Struktura `CzLaw/<předpis>/<téma>/`.** Kořen `CzLaw` je české právo, pod ním předpis podle zažité zkratky nebo
   krátkého názvu (`Zdp` = 586/1992 Sb., `Dph` = 235/2004 Sb., `DanovyRad` = 280/2009 Sb., `ZdravotniPojistne` = 592/1992
