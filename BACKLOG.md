@@ -18,7 +18,6 @@ Další práce vychází z [omezení ročních plánů](doc/hranice-modelu.md#pr
 Zadání navazují na příklady [manželů a společníka](doc/propojene-scenare.md) a [fondu a holdingu](doc/fond-a-holding.md).
 
 - [Propojené scénáře ve více letech](backlog/backlog_scenare_roky.md)
-- [Oddělené evidence DPH jednotlivých plátců](backlog/backlog_scenare_dph.md)
 
 ### Daň z nemovitých věcí
 

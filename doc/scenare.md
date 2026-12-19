@@ -244,8 +244,9 @@ výlučné. Příkaz `diff` porovnává s přímým základem. `--subjekt ID` lz
 i `--strict`. Výběr omezuje přehled a kontrolu úplnosti. Zdrojová data ostatních subjektů zůstávají
 ve výpočtu, JSON, zprávě i snímku. [Jak číst výsledky](vystup.md#výsledky-propojeného-plánu)
 
-Propojený plán pokrývá jediný rok 2025 až 2027, bez `odhad` parametrů, řady let, `prevezmi`,
-DPH. Spolupráci podle § 13 přiřaďte manželům v domácnosti. Odhady vstupů se značkou `~` zůstávají dostupné.
+Propojený plán pokrývá jediný rok 2025 až 2027, bez `odhad` parametrů, řady let a `prevezmi`.
+[DPH](dph.md#evidence-v-propojeném-plánu) zadejte u jednotlivých plátců. Spolupráci podle § 13 přiřaďte
+manželům v domácnosti. Odhady vstupů se značkou `~` zůstávají dostupné.
 Pro [EPO](epo.md#jedna-osoba-z-propojeného-plánu) vyberte `--subjekt ID --varianta NÁZEV`.
 
 ## Nezávislé roky a řada let

@@ -291,6 +291,7 @@ def command_parser():
     vat.add_argument("--root", type=Path, metavar="ADRESÁŘ", help="kořen pro vložené podklady")
     vat.add_argument("--formy", action="store_true", help="porovnat OSVČ a s.r.o. ze stejné evidence")
     vat.add_argument("--json", action="store_true", help="strojový výstup a chyby")
+    vat.add_argument("--subjekt", action="append", default=[], metavar="ID", help="plátce v propojeném plánu")
     selection(vat)
     scenario_init.add_command(commands)
     epo.add_command(commands)

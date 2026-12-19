@@ -303,10 +303,45 @@ def calculate(data, purpose, subjects, strict, notes=None, skipped=(), *, detail
     return result
 
 
+def vat_command(data, args):
+    if args.formy:
+        raise ValueError("Pro --formy vyberte samostatnou evidenci DPH.")
+    result = run_model(data, "propojene", parse_float=Decimal)
+    keys = args.subjekt or [k for k, s in result["subjekty"].items() if s["druh"] in ("firma", "osoba") and
+                            any(subject(result, v, k).get("dph") is not None for v in result["varianty"])]
+    if not keys:
+        raise ValueError("Plán nemá evidenci DPH. Zadejte dph u plátce nebo vyberte --subjekt ID.")
+    if len(set(keys)) != len(keys) or any(result["subjekty"].get(k, {}).get("druh") not in ("firma", "osoba")
+                                          for k in keys):
+        raise ValueError("Vyberte různá ID firem nebo podnikatelů pro DPH.")
+    lines, rows = [], []
+    for row in result["varianty"]:
+        ledgers = {}
+        lines.append(row["nazev"])
+        for k in keys:
+            who = subject(result, row, k)
+            vat = who.get("dph")
+            ledgers[k] = vat
+            if vat is None:
+                lines.append(f"  {k} · povinnost DPH neznámá")
+                continue
+            status, cash = vat["konecRoku"], vat["penize"]
+            included = "již zahrnuto" if who["dphZahrnuto"] else "přeneseno z evidence"
+            lines.append(f"  {k} · obrat {status['obrat']} Kč · plátce od {status['platceOd'] or '—'} · "
+                         f"tok {cash['tok']} Kč · {included}")
+            for period in vat["priznani"]:
+                lines.append(f"    {period['do']} · výstup {period['vystup']} Kč · odpočet {period['odpocet']} Kč · "
+                             f"odvod {period['vlastniDan']} Kč · nadměrný odpočet {period['nadmernyOdpocet']} Kč")
+        rows.append(dict(nazev=row["nazev"], platci=ledgers))
+    return money_json(dict(rok=data["rok"], varianty=rows)) if args.json else "\n".join(lines)
+
+
 def execute(args, document, notify):
     from linked_report import render, text
-    if args.command in ("dph", "years"):
-        raise document.site.error("Propojený scénář je jednoletý a nepodporuje DPH. Použijte run.")
+    if args.command == "dph":
+        return vat_command(document.data, args)
+    if args.command == "years":
+        raise document.site.error("Pro roční plán použijte run.")
     notify("Počítám propojené subjekty")
     try:
         result = calculate(document.data, args.ucel, args.subjekt, args.strict, document.notes(), document.skipped,

@@ -1,6 +1,7 @@
 import CzTax.Epo
 import CzTax.Linked.People
 import CzTax.Linked.Trusts
+import CzTax.Linked.Vat
 import CzTax.Linked.International
 import CzTax.Linked.Survey
 
@@ -25,6 +26,7 @@ def evaluate (p : Plan) (params : Params) (forms : Bool) (cache : Cache) :
     Except String (Cache × Result) := do
   let adults ← p.adults
   let homes ← families p adults
+  let books ← ledgers p adults
   let work ← jobs p adults
   let firms ← distributions p adults
   let cross ← international p adults
@@ -39,19 +41,20 @@ def evaluate (p : Plan) (params : Params) (forms : Bool) (cache : Cache) :
   let mut costs := []
   let prepared ← adults.zipIdx.mapM fun (id, index) => do
     let a ← prepare p homes id (index + 1) (work.filter (·.person == id))
-    return { a with data := ← personalForeign id a.data cross }
+    return { a with data := ← vatBusiness books id (← personalForeign id a.data cross) }
   for a in prepared do
     let id := a.id
     let (next, answer) ← person params forms homes prepared a (receipts payments id) store
     store := next
-    people := (id, answer.row) :: people
+    people := (id, (ledgerFields books id).foldl (fun row x => row.setObjVal! x.1 x.2) answer.row) :: people
     costs := answer.costs ++ costs
   let mut companies := []
   for firm in firms do
     let o ← p.get firm.id
     let (cost, change, months) ← payroll o (costs.filter (·.firm == firm.id))
     let incoming := receipts payments firm.id
-    let details ← performance p.year o (receipts accrued firm.id) change
+    let impact ← vatAdjustment books firm.id
+    let details ← performance p.year o (receipts accrued firm.id) (change - impact)
     let abroad := cross.filter (·.payer == firm.id)
     let extra := (abroad.map (·.gross)).sum
     if extra > firm.retained then throw s!"{o.path}: zahraniční výplata přesahuje zbývající starší zisk"
@@ -62,7 +65,7 @@ def evaluate (p : Plan) (params : Params) (forms : Bool) (cache : Cache) :
       | [one] => (who, one.json)
       | _ => (who, Json.mkObj [("platby", toJson (list.map Transfer.json)), ("hrube", toJson (list.map (·.gross)).sum),
           ("srazka", toJson ((list.mapM Transfer.withheld).map List.sum))])
-    let row := Json.mkObj (details ++ months ++ cash incoming ++ [("naklad", toJson cost),
+    let row := Json.mkObj (details ++ months ++ ledgerFields books firm.id ++ cash incoming ++ [("dopadEvidence", toJson impact), ("naklad", toJson cost),
       ("vyplaceno", toJson (firm.amount + extra)), ("nerozdeleno", toJson (firm.retained - extra)),
       ("ostatnimHrube", toJson firm.others), ("platby", toJson firm.schedule), ("prijemci", Json.mkObj recipients)])
     companies := (firm.id, row) :: companies

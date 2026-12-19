@@ -141,6 +141,29 @@ Při měsíčním režimu proto strany upraví různá přiznání. Pro druhou s
   odúčtuje ji a vloží správnou. `predOpravouChyb` a `zmenaDodatecnym` oddělí původní saldo
   od rozdílu. Pro chybu použijte samostatnou opravu bez souběžných změn ceny.
 
+## Evidence v propojeném plánu
+
+V [příkladu prosincové služby](../examples/scenare/obchod.md) otevřete obě evidence najednou nebo vyberte
+jediného plátce. Pro porovnání s vlastním rozpisem použijte `--json` a `varianty[].platci.<id>`.
+
+```sh
+./cz-tax dph examples/scenare/obchod.md --subjekt atelier --subjekt dilna
+```
+
+- Každá firma nebo osoba zadá vlastní `dph`. Evidenci chybějící u vybraného ID označí `null`.
+  Výslovné `dph.potvrzenaNula = true` znamená prázdnou evidenci. Případné plátcovství doložte i při nule.
+- Společný doklad má u prodeje i nákupu shodné ID. Oba plátci uvedou `dph.vazby.servis` s ID protistrany.
+  Porovná se uskutečnění plnění, sazba, základ, daň a jediná plná úhrada nebo dosud nezaplacený stav.
+  Vazba slouží ke kontrole. V penězích zůstane jedna platba na každé straně.
+- `dph.zauctovani.servis` určuje den výnosu či nákladu, jinak platí den plnění. Volba `dph.zahrnuto = true`
+  potvrzuje zahrnutí částek do účetního výsledku či vstupu živnostníka. Při `false` model připočte výnosy
+  a odečte náklady firmy, u živnosti doplní `osvc.zivnost` a při skutečných výdajích i `skutecneVydaje`.
+  Přesný tok evidence `tokDph` ukazuje platby včetně vypořádání daně. V osobním `tok` nebo `dalsiTok`
+  zadejte celý skutečný tok včetně této části. Samostatný údaj `tokDph` se k němu znovu nepřičítá.
+
+Prosincová služba zůstává v prosincovém přiznání obou plátců. Změna úhrady na 28. prosince posune
+inkaso 12 100 Kč i odpovídající výdaj z ledna do prosince. Výsledek firmy před daní se tím nezmění.
+
 ## Porovnání s podnikáním
 
 `./cz-tax dph --formy` a [porovnání OSVČ a s.r.o.](plany.md#osvč-nebo-sro) používají stejnou evidenci.

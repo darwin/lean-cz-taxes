@@ -30,14 +30,14 @@ def receivedNet (year : Int) (start : Option PlainDate) (b : Bill) : Rat := Id.r
   return result
 
 def flow (year : Int) (start : Option PlainDate) (bills : List Bill) (purchases : List Purchase)
-    (changes : List Adjustment) (payments : List Transfer) : Json :=
+    (changes : List Adjustment) (payments : List Transfer) (booked : List (String × PlainDate)) : Json :=
   let during (d : PlainDate) := d.year.toInt == year
   let outgoing := changes.filter (fun c => !c.input)
   let incoming := changes.filter (·.input)
   let paid := purchases.filter (fun p => p.paid.any during)
   let costs (p : Purchase) := p.amount.gross - p.entitlement
   let expense (c : Adjustment) := if c.deductible then c.delta.base else c.delta.gross
-  let goods := purchases.filter (fun p => during p.date)
+  let goods := purchases.filter (fun p => during ((booked.lookup p.id).getD p.date))
   let cashIn := (((bills.flatMap (·.sale.payments)).filter (during ·.date)).map (·.paid)).sum +
     ((outgoing.filter (·.received.any during)).map (·.delta.gross)).sum
   let cashOut := (paid.map (·.amount.gross)).sum + ((incoming.filter (·.received.any during)).map (·.delta.gross)).sum
@@ -46,7 +46,7 @@ def flow (year : Int) (start : Option PlainDate) (bills : List Bill) (purchases 
   let received := (taxPayments.map (·.refund)).sum
   let netCash := cashIn - cashOut - sent + received
   let billed := bills.filter (fun b => during (b.sale.invoice.getD b.sale.point))
-  let supplied := bills.filter (fun b => during b.sale.point)
+  let supplied := bills.filter (fun b => during ((booked.lookup b.sale.id).getD b.sale.point))
   let adjusted := outgoing.filter (during ·.fact)
   let companyRevenue := (supplied.map (·.amount.base)).sum + (adjusted.map (·.delta.base)).sum
   let companyExpense := ((goods.filter (!·.capital)).map costs).sum +
@@ -66,14 +66,14 @@ def flow (year : Int) (start : Option PlainDate) (bills : List Bill) (purchases 
       ("vynosy", toJson (rounded companyRevenue)), ("naklady", toJson (rounded companyExpense))])]
 
 def keys := ["rok", "keDni", "platceOd", "rozhodnuti", "volba", "ctvrtletne", "pokracovani", "minulyObrat",
-  "oznameno", "nespolehlivyOd", "vyjimka", "skupina", "prodeje", "nakupy", "opravy", "vyporadani"]
+  "oznameno", "nespolehlivyOd", "vyjimka", "skupina", "zauctovani", "prodeje", "nakupy", "opravy", "vyporadani"]
 
-def command (data : Json) : Except String String := do
+def compute (data : Json) : Except String Json := do
   let single := (data.getObjVal? "doklad").isOk
   let a ← inputObj "$" data (if single then ["rok", "doklad"] else keys)
   let year := (← requiredAmount a "rok").toNat
   if (CzLaw.Zdp.Dpfo.Params.ofYear? year).isNone then throw s!"nepodporované období {year} pro DPH"
-  if single then return (← invoice (← a.object "doklad" ["polozky", "hotove"])).compress
+  if single then return ← invoice (← a.object "doklad" ["polozky", "hotove"])
   let atDate := (← optionalDate a "keDni").getD (dayOf year 12 31)
   if atDate.year.toInt != (year : Int) then throw "$.keDni: očekávám datum ze zvoleného roku"
   let sales ← (← a.entries "prodeje" saleKeys).mapM sale
@@ -84,6 +84,8 @@ def command (data : Json) : Except String String := do
   let purchases ← (← a.entries "nakupy" purchaseKeys).mapM (purchase schedule initial.start atDate)
   let changes ← corrections schedule a (references bills purchases)
   uniqueIds a.path (sales.map (·.id) ++ purchases.map (·.id) ++ changes.map (·.id))
+  let dates ← a.object "zauctovani" (sales.map (·.id) ++ purchases.map (·.id))
+  let booked ← dates.fields.toList.mapM fun (id, _) => do return (id, ← requiredDate dates id)
   let turns := bills.map (·.turn) ++ changes.filterMap (·.turn)
   let final ← register a year turns
   if final.start != initial.start then throw "Evidence neodpovídá doloženému vzniku plátcovství"
@@ -97,6 +99,8 @@ def command (data : Json) : Except String String := do
     ("pausalMoznyDleDph", toJson (flatAllowed final year)),
     ("prodeje", toJson (bills.map Bill.json)), ("nakupy", toJson (purchases.map (·.details))),
     ("opravy", toJson (changes.map (·.details))), ("priznani", toJson returns),
-    ("penize", flow year final.start bills purchases changes movements)]).compress
+    ("penize", flow year final.start bills purchases changes movements booked)])
+
+def command (data : Json) : Except String String := do return (← compute data).compress
 
 end CzTax.Vat

@@ -495,6 +495,43 @@ class LinkedTests(ScenarioCase):
         group, = linked.calculate(plan, "dan", ["hana"], False)["skupiny"]
         self.assertEqual((group["platne"], group["nepripustne"], group["nejlepsi"]), (1, 1, ["Test 2"]))
 
+    def test_individual_vat(self):
+        plan = example("obchod")
+        jan, dec = compute(plan)["varianty"]
+        via_cli = json.loads(self.cli("dph", EXAMPLES / "obchod.md", "--subjekt", "atelier", "--json"))
+        self.assertEqual(via_cli["varianty"][0]["platci"], {"atelier": jan["firmy"]["atelier"]["dph"]})
+        for key, profit, movement in [("atelier", 310000, 12100), ("dilna", 190000, -12100)]:
+            first, second = jan["firmy"][key], dec["firmy"][key]
+            self.assertEqual((first["tokDph"], second["tokDph"]), (0, movement))
+            self.assertEqual((first["vysledek"], second["vysledek"]), (profit, profit))
+            self.assertEqual(first["dph"]["priznani"], second["dph"]["priznani"])
+            raw = {k: v for k, v in jan["udaje"][key]["dph"].items() if k not in ("vazby", "zahrnuto")}
+            self.assertEqual(first["dph"], run_model(dict(raw, rok=2026), "dph"))
+        plan["rok"] = 2027
+        plan["varianty"].pop()
+        values = plan["varianty"][0]["udaje"]
+        item = values["dilna"]["dph"]["nakupy"][0]
+        item["uplatneni"][0]["ctvrtletne"] = False
+        next_year = compute(plan)["varianty"][0]["firmy"]
+        self.assertEqual(next_year["atelier"]["tokDph"], 12100 - 2100)
+        self.assertEqual(next_year["dilna"]["tokDph"], -12100)
+        item["zaplaceno"] = "2027-01-06"
+        with self.assertRaisesRegex(ValueError, "úhradu"):
+            compute(plan)
+
+    def test_vat_self_employed(self):
+        plan = example("dite", names=["Klárku uplatňuje Jan"])
+        values = plan["varianty"][0]["udaje"]
+        self.assertIsNone(compute(plan)["varianty"][0]["osoby"]["jan"]["dph"])
+        values["jan"]["dph"] = {"potvrzenaNula": True}
+        values["eva"].update(osvc=dict(zivnost=5000, vydaje="skutecne", skutecneVydaje=0),
+                             dph=dict(example("dph")["varianty"][0]["dph"], zahrnuto=False))
+        result = compute(plan)
+        row = result["varianty"][0]["osoby"]
+        self.assertEqual(row["jan"]["tokDph"], 0)
+        osvc = result["doklady"][row["eva"]["doklad"]]["vstup"]["osvc"]
+        self.assertEqual((osvc["zivnost"], osvc["skutecneVydaje"]), (15000, 4000))
+
     def test_survey_limits(self):
         data = example("spolecnik", survey="Výplaty")
         plan, = data["pruzkumy"]
