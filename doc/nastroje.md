@@ -145,6 +145,16 @@ a případný rozdíl. Složení odvodů vybrané varianty najdete nad tabulkou.
 základů přímo pod částkou. V oddílu **Jak vyšel výsledek** uvidíte i příspěvek daně a obou
 pojistných, pokud je lze porovnat. **Odhadované vstupy** rozbalíte v upozornění nad výsledkem.
 
+V oddílu **Vlastní porovnání** můžete vybraný řádek porovnat s jinou srovnatelnou variantou.
+Tím nezměníte původní rozdíly v tabulce ani dědění vstupů. U čistého toku ukazuje vodopádový graf,
+kolik přidala změna toku před odvody a jak se projevily odvody. Pokles daně zvyšuje zůstatek.
+Když se jednotlivé složky nedají srovnat, graf použije celkové odvody.
+
+**Tisk pro konzultaci** shrne vybraný výsledek, případné vlastní porovnání, předpoklady a otevřené
+otázky. U krátkého scénáře se vejde na jednu A4. Dlouhá upozornění se vytisknou celá i na další straně.
+Přehled může obsahovat soukromé údaje obou variant. Tlačítko **Tisk / PDF** nahoře zachová běžný tisk
+včetně otevřených oddílů.
+
 Přes **Ukázat podklady** přejděte na hodnoty, zdroje a data potvrzení. Změněná pole jsou první,
 šipka vede od původní hodnoty k nové. Kliknutím na paragraf v rozpisu otevřete příslušnou
 citaci. V oddílu **Použitá ustanovení** můžete hledat podle paragrafu, textu i názvu varianty

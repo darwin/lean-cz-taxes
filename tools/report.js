@@ -1,21 +1,132 @@
-const root = document.documentElement;
-const theme = document.querySelector("#theme");
-function setTheme(dark) {
-  root.classList.toggle("dark", dark);
-  theme.setAttribute("aria-pressed", String(dark));
-}
-setTheme(window.matchMedia("(prefers-color-scheme: dark)").matches);
-theme.onclick = () => setTheme(!root.classList.contains("dark"));
-const printButton = document.querySelector("#print");
-printButton.onclick = () => window.print();
-theme.hidden = printButton.hidden = false;
-
 const cards = document.querySelectorAll(".hero");
 const rows = document.querySelectorAll("tr[data-index]");
 const results = document.querySelectorAll("#calculation article");
 const sources = document.querySelectorAll("#inputs details");
 
+const pair = document.querySelector("#pair");
+const reference = document.querySelector("#reference");
+const output = document.querySelector("#pair-output");
+const {plans, purpose, label: purposeLabel, labels, mode, skipped} = JSON.parse(pair.dataset.plans);
+const comparable = plans.map((p, i) => p.value === null ? null : i).filter(i => i !== null);
+const brief = document.createElement("section");
+brief.id = "brief";
+pair.after(brief);
+
+// Stejna desetinna stupnice pro vsechny castky. Na Number prechazime jen u sire pruhu.
+const digits = plans.reduce((places, p) => Math.max(places, ...[p.value, ...Object.values(p.amounts)]
+  .map(v => v?.split(".")[1]?.length || 0)), 0);
+const scale = 10n ** BigInt(digits);
+function units(value) {
+  const [whole, fraction = ""] = value.split(".");
+  return BigInt(whole + fraction.padEnd(digits, "0"));
+}
+function money(n, signed = false) {
+  const a = n < 0n ? -n : n;
+  const fraction = String(a % scale).padStart(digits, "0").replace(/0+$/, "");
+  const whole = String(a / scale).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  return (n < 0n ? "−" : signed && n > 0n ? "+" : "") + whole + (fraction ? "," + fraction : "") + " Kč";
+}
+function node(tag, text) {
+  const e = document.createElement(tag);
+  e.textContent = text;
+  return e;
+}
+
+// Odvody snizuji tok. Pri odlisnem rozsahu slozek ponechame jen celkove odvody.
+function waterfall(base, selected) {
+  const start = units(base.value), end = units(selected.value);
+  const fees = units(base.amounts.odvody) - units(selected.amounts.odvody);
+  const payments = end - start - fees;
+  let changes = [];
+  for (const key of new Set([...Object.keys(base.amounts), ...Object.keys(selected.amounts)])) {
+    if (key === "odvody" || key === "tokPoOdvodech") continue;
+    if (base.amounts[key] == null || selected.amounts[key] == null) {
+      changes = [];
+      break;
+    }
+    const change = units(base.amounts[key]) - units(selected.amounts[key]);
+    if (change) changes.push([labels[key], change]);
+  }
+  if (changes.reduce((total, [, n]) => total + n, 0n) !== fees) changes = [["Odvody", fees]];
+  if (payments) changes.unshift(["Tok před odvody", payments]);
+  const steps = [["Výchozí tok", 0n, start]];
+  let balance = start;
+  for (const [label, change] of changes) {
+    steps.push([label, balance, balance + change]);
+    balance += change;
+  }
+  steps.push(["Výsledný tok", 0n, end]);
+  const points = steps.flatMap(([, a, b]) => [a,b]);
+  const low = points.reduce((a,b) => a < b ? a : b);
+  const high = points.reduce((a,b) => a > b ? a : b);
+  const percent = n => Number(n * 10000n / (high - low || 1n)) / 100 + "%";
+  const chart = node("figure", "");
+  chart.className = "waterfall";
+  chart.append(node("figcaption", "Změna čistého toku · kladné částky zvyšují zůstatek"));
+  steps.forEach(([label, a, b], i) => {
+    const total = i === 0 || i === steps.length - 1;
+    const line = node("div", "");
+    const track = node("span", "");
+    track.setAttribute("aria-hidden", "true");
+    const bar = node("i", "");
+    bar.className = total ? "total" : b >= a ? "gain" : "loss";
+    bar.style.left = percent((a < b ? a : b) - low);
+    bar.style.width = percent(a < b ? b - a : a - b);
+    track.style.setProperty("--zero", percent(-low));
+    track.append(bar);
+    line.append(node("span", label), track, node("b", money(b-a, !total)));
+    chart.append(line);
+  });
+  return chart;
+}
+function comparePair(index, reset) {
+  const plan = plans[index];
+  const options = comparable.filter(i => i !== index && plan.value !== null);
+  if (reset) {
+    const previous = reference.value === "" ? null : Number(reference.value);
+    reference.replaceChildren(...options.map(i => new Option(plans[i].name, i)));
+    reference.value = options.includes(previous) ? previous : plan.base ?? options[0] ?? "";
+    reference.onchange = () => comparePair(index, false);
+  }
+  const base = options.length ? plans[Number(reference.value)] : null;
+  reference.parentElement.hidden = !base;
+  pair.querySelector("h2").textContent = base ? "Vlastní porovnání" : "Podklady pro konzultaci";
+  output.replaceChildren();
+  pair.hidden = false;
+  const heading = node("h2", "Ke konzultaci · " + document.title);
+  brief.replaceChildren(heading, node("p", mode));
+  const result = p => p.name + " · " + purposeLabel + " · " +
+    (p.value === null ? "mimo srovnání" : money(units(p.value))) + (p.estimate ? " · odhad" : "");
+  brief.append(node("h3", result(plan)));
+  if (base) {
+    const delta = units(plan.value) - units(base.value);
+    const change = (plan.estimate || base.estimate ? "Odhad · " : "") +
+      plan.name + " oproti „" + base.name + "“ · " +
+      (purpose === "doplatek" ? "Změna salda" : purposeLabel) + " " + money(delta, true);
+    output.append(node("strong", change));
+    brief.append(node("p", "Základ · " + result(base)), node("h3", change));
+    if (purpose === "tok" && plan.amounts.odvody != null && base.amounts.odvody != null) {
+      const chart = waterfall(base, plan);
+      output.append(chart);
+      brief.append(chart.cloneNode(true));
+    }
+  }
+  brief.append(node("h3", "Předpoklady a otevřené otázky"));
+  const notes = new Set([plan, base].filter(Boolean).flatMap(p =>
+    p.notes.map(text => (base ? p.name + " · " : "") + text)));
+  if (skipped.length) notes.add("Vynechané varianty · " + skipped.join(", "));
+  if (!notes.size) notes.add("Bez upozornění pro daný účel. Ověřte úplnost příjmů a podkladů.");
+  for (const text of notes) brief.append(node("p", text));
+  brief.append(node("p", "K ověření · odpovídají vstupy skutečným platbám a zvolenému období?"));
+}
+document.querySelector("#brief-print").onclick = () => {
+  document.body.classList.add("brief-only");
+  window.print();
+};
+window.addEventListener("afterprint", () => document.body.classList.remove("brief-only"));
+
 function choose(index) {
+  comparePair(Number(index), true);
   const result = document.getElementById("result-" + index);
   for (const card of cards) card.hidden = card.dataset.index !== index;
   for (const article of results) article.hidden = article !== result;

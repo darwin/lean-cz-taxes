@@ -133,7 +133,8 @@ def compare(data):
 
 
 def page(result):
-    template = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
+    from report_html import themed
+    template = themed(Path(__file__).with_suffix(".html").read_text(encoding="utf-8"))
     example = json.loads((ROOT / "examples/spolecnik.json").read_text(encoding="utf-8"))
     payload = dict(result, ukazka=result["zadani"] == example)
     return template.replace("__DATA__", json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c"))

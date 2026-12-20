@@ -285,11 +285,12 @@ def render(result, html):
         item["lines"] = list(transfers(row, detail="volby" not in row))
         item["assumptions"] = list(assumptions(result, row))
         item["source"] = list(origins(result, row))
-        item["subjects"] = [dict(key=k, name=name, values={f: str(n) if n is not None else None
-                                                          for f, n in values.items()},
-                                 members=subject(result, row, k).get("clenove"),
-                                 doc=subject(result, row, k).get("doklad"))
-                            for k, name, values, _ in views(result, row, True, True)]
+        item["subjects"] = []
+        for key, name, values, _ in views(result, row, True, True):
+            who = subject(result, row, key)
+            amounts = {f: str(n) if n is not None else None for f, n in values.items()}
+            item["subjects"].append(dict(key=key, name=name, values=amounts, doc=who.get("doklad"),
+                                         members=who.get("clenstvi", who.get("clenove"))))
     warnings = {}
     for entry in result["kontrola"]["upozorneni"]:
         warnings.setdefault(entry["nazev"], []).append(entry["pole"] + " · " + entry["zprava"])
@@ -297,5 +298,6 @@ def render(result, html):
                 best=list(best(result)), goal=result.get("rozhodnuti"), labels=LABEL, warnings=warnings, docs=result["doklady"],
                 rules=list(rule_lines(result)), notes=[v["text"] for v in result["vyklady"].values()],
                 proofs=list(proofs.lines(result)), proofTitle=proofs.TITLE)
-    template = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
+    from report_html import themed
+    template = themed(Path(__file__).with_suffix(".html").read_text(encoding="utf-8"))
     return template.replace("__DATA__", money_json(data).replace("<", "\\u003c"))

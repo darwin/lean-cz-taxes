@@ -1,0 +1,38 @@
+:root {
+  color-scheme:light; --bg:#f4f4ef; --paper:#fff; --ink:#192f31; --muted:#52666b;
+  --line:#dce1dc; --tone:#edf4f0; --accent:#096951; --lead:#103e39; --warn:#894d11;
+  --notice:#fff2d6; --tax:#3566a6; --health:#df9231; --pension:#0e876e; --other:#9371b5;
+}
+:root.dark {
+  color-scheme:dark; --bg:#10191b; --paper:#192628; --ink:#f2f5ee; --muted:#b1c2be;
+  --line:#334749; --tone:#203d39; --accent:#79dfbd; --lead:#143e38; --warn:#ffdc91;
+  --notice:#493621; --tax:#79a5e0; --health:#f1b85c; --pension:#43bea2; --other:#be94df;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums lining-nums;overflow-wrap:anywhere}
+a,button,summary,input,label{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;scroll-margin-block:110px}
+.sheet-tools button:focus-visible{outline:3px solid var(--accent);box-shadow:0 0 0 3px var(--paper)}
+button{color:inherit;border:1px solid var(--line);border-radius:7px;background:var(--paper);padding:6px 11px;font:inherit;font-weight:550;font-size:14px;display:flex;align-items:center;gap:8px;min-height:34px}
+button:hover,summary:hover{background:var(--tone)}
+svg{width:18px;height:18px;flex-shrink:0}
+.sheet-tools{display:flex;align-items:center;gap:7px;flex-shrink:0;margin-left:auto}
+
+.sheet-tools button{width:auto;color:var(--ink);background:var(--paper);border:1px solid var(--line);display:flex;align-items:center;gap:6px;padding:6px 10px;font:inherit;font-size:14px;font-weight:600;min-height:36px}
+.sheet-tools button:hover{background:var(--tone);border-color:var(--accent)}
+:root.dark .primary{color:var(--bg)}
+@media(max-width:500px){
+  .sheet-tools{gap:4px}
+  .sheet-tools button{padding:6px 8px;min-height:40px}
+  .sheet-tools #print svg{display:none}
+}
+@media(forced-colors:active){
+  .chosen, [aria-pressed=true]{outline:2px solid Highlight;outline-offset:-3px}
+}
+@page{size:A4;margin:15mm}
+@media print{
+  :root,:root.dark{color-scheme:light;--bg:white;--paper:white;--ink:#121e20;--muted:#374748;--tone:#eee;--line:#cbd2d0;--accent:#094739;--warn:#412701;--notice:#fff3dc}
+  .sheet-tools{display:none!important}
+  tr{break-inside:avoid}
+}

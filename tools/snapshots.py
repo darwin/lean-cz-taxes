@@ -51,7 +51,8 @@ def model_paths():
     for folder in MODEL_LIBS:
         paths.extend((MODEL / folder).rglob("*.lean"))
     paths.extend((ROOT / "tools").glob("*.py"))
-    paths.extend(ROOT / "tools" / name for name in ("report.css", "report.js", "epo.css", "epo_form.css", "epo.js",
+    paths.extend(ROOT / "tools" / name for name in ("report.css", "report.js", "report_theme.css",
+                                                    "report_theme.js", "epo.css", "epo_form.css", "epo.js",
                                                     "linked_report.html"))
     return paths
 

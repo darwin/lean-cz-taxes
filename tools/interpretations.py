@@ -3,7 +3,6 @@
 from decimal import Decimal
 from html import escape
 from itertools import combinations
-from pathlib import Path
 import re
 
 import proofs
@@ -394,16 +393,16 @@ def render(result, style="text", detail=True):
     warnings = warnings_for(control)
     surveys = list(survey_sections(result))
     if style == "html":
-        from report_html import details, table
+        from report_html import TOOLBAR, asset, details, styles, table
 
         def listing(items):
             return "<ul>" + "".join(f"<li>{escape(item)}</li>" for item in items) + "</ul>"
 
-        css = Path(__file__).with_name("report.css").read_text(encoding="utf-8")
+        css = styles()
         lines = ['<!doctype html><html lang="cs"><meta charset="utf-8">',
                  '<meta name="viewport" content="width=device-width, initial-scale=1">',
                  f'<title>{title}</title><style>{css}</style><body><header><div class="bar">',
-                 f'<span class="brand">cz-tax</span><h1>{title}</h1></div></header><main>']
+                 f'<span class="brand">cz-tax</span><h1><span>{title}</span></h1>{TOOLBAR}</div></header><main>']
         for heading, items in surveys:
             lines.append(f"<section><h2>{escape(heading)}</h2>{listing(items)}</section>")
         for name, (rows, notes) in groups.items():
@@ -418,7 +417,7 @@ def render(result, style="text", detail=True):
             parts.append(details(proofs.TITLE, listing(proofs.lines(*result["doklady"])), anchor="proofs"))
         if parts:
             lines.extend(['<section class="groups"><h2>Doklady jednotlivých větví</h2>', *parts, '</section>'])
-        return "\n".join(lines + ["</main></html>"])
+        return "\n".join(lines + ["</main><script>", asset("report_theme.js"), "</script></html>"])
     md = style == "markdown"
     def safe(text):
         return re.sub(r"([\\`*_[\]<>|])", r"\\\1", text) if md else text

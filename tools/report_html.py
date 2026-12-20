@@ -6,7 +6,7 @@ from pathlib import Path
 
 import proofs
 import review
-from model_cli import form_notes
+from model_cli import form_notes, money_json
 from presentation import (HEADERS, LABELS, calculation, component_changes, conditions, correction_status,
                           correction_value, display, paid_cash, purpose_label, settlement, signed, tax_base_change)
 from scenarios import leaves
@@ -19,14 +19,31 @@ HEADER = """
 <h1>Daňový přehled <span>{year}</span></h1>
 <nav aria-label="Oddíly zprávy"><a href="#overview">Přehled</a><a href="#calculation">Výpočet</a>
 <a href="#inputs">Podklady</a><a href="#rules">Pravidla</a></nav>
-<div class="actions">
+{toolbar}</div></header>"""
+
+TOOLBAR = """<div class="sheet-tools">
 <button id="theme" hidden aria-label="Tmavý režim" title="Tmavý režim" aria-pressed="false">
 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
 <circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg></button>
 <button id="print" hidden title="Vytisknout přehled a otevřené oddíly">
 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
 <path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM16 11h2"/></svg>Tisk / PDF</button>
-</div></div></header>"""
+</div>"""
+
+
+def asset(name):
+    return Path(__file__).with_name(name).read_text(encoding="utf-8")
+
+
+def styles():
+    return asset("report_theme.css") + asset("report.css")
+
+
+def themed(template):
+    # Nahrady patri do sablony pred vlozenim jakychkoli uzivatelskych dat.
+    return (template.replace("__THEME__", asset("report_theme.css")).replace("__TOOLS__", TOOLBAR)
+            .replace("__CONTROLS__", asset("report_theme.js")))
+
 
 COLORS = {"danPoBonusu": "tax", "zdravotni": "health", "duchodove": "pension"}
 
@@ -158,6 +175,38 @@ def comparison(receipt, order, bases, estimates):
     return "".join(body)
 
 
+def consultation(receipt, bases):
+    """Pro dvojici a tisk preneseme presna cisla jako retezce, vcetne zapornych sald."""
+    def exact(value):
+        return str(value) if isinstance(value, int) else format(value, "f")
+
+    control = receipt["kontrola"]
+    purpose = control["ucel"]
+    plans = []
+    for i, (item, record) in enumerate(zip(control["polozky"], receipt["varianty"])):
+        alerts = [n for n in control["upozorneni"] if n["index"] == i]
+        notes = [*conditions(record), *(n["pole"] + " · " + n["zprava"] for n in alerts),
+                 *form_notes(record, correction_value)]
+        if purpose == "tok" and item["uplne"] and (cash := paid_cash(record)):
+            notes.append(cash)
+        amounts = {}
+        if receipt["pokryti"]["polozky"][i]["srovnatelne"]:
+            amounts = {k: exact(v)
+                       for k, v in record["castky"].items() if k in LABELS and v is not None}
+        value = item["hodnota"]
+        plans.append(dict(name=item["nazev"], base=bases.get(i), notes=notes, amounts=amounts,
+                          value=exact(value) if item["srovnatelne"] else None,
+                          estimate=any(n["id"] in ("vstup.odhad", "rok.odhad") for n in alerts)))
+    data = dict(plans=plans, purpose=purpose, label=purpose_label(control), labels=HEADERS,
+                mode=correction_status(receipt), skipped=[v["nazev"] for v in control.get("vynechane", [])])
+    return (f'<section id="pair" data-plans="{escape(money_json(data))}" hidden>'
+            '<div class="split"><h2>Vlastní porovnání</h2>'
+            '<button type="button" id="brief-print">Tisk pro konzultaci</button></div>'
+            '<div class="pair-controls"><label for="reference">Porovnat výběr s variantou</label>'
+            '<select id="reference"></select><small>Tabulka výše zachová původní rozdíly.</small></div>'
+            '<div id="pair-output" aria-live="polite" aria-atomic="true"></div></section>')
+
+
 def overview(receipt, order, bases, mode):
     control, records = receipt["kontrola"], receipt["varianty"]
     items, purpose = control["polozky"], control["ucel"]
@@ -189,6 +238,7 @@ def overview(receipt, order, bases, mode):
     body.append("</div>")
     if len(items) > 1:
         body.append(comparison(receipt, order, bases, estimates))
+    body.append(consultation(receipt, bases))
     return "".join(body)
 
 
@@ -327,8 +377,8 @@ def appendix(title, items, numbered):
 
 def html(receipt, parts):
     year = int(receipt["rok"])
-    css = Path(__file__).with_name("report.css").read_text(encoding="utf-8")
-    script = Path(__file__).with_name("report.js").read_text(encoding="utf-8")
+    css = styles()
+    script = asset("report_theme.js") + asset("report.js")
     citations, links = laws(receipt)
     control = receipt["kontrola"]
     items = control["polozky"]
@@ -340,7 +390,7 @@ def html(receipt, parts):
              if items[i]["srovnatelne"] and v.get("zaklad") in names}
     mode = correction_status(receipt)
     mode_link = f'<a href="#corrections">{mode}</a>'
-    body = [HEADER.format(year=year), '<main id="overview">', overview(receipt, order, bases, mode_link),
+    body = [HEADER.format(year=year, toolbar=TOOLBAR), '<main id="overview">', overview(receipt, order, bases, mode_link),
             '<section id="calculation">', *breakdown(receipt, links, order, bases), '</section>',
             '<section id="inputs"><h2>Podklady a změny vstupů</h2>', *evidence(receipt, order), '</section>',
             '<section id="rules"><h2>Pravidla a podrobnosti</h2>', citations]

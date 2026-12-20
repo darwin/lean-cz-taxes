@@ -4,6 +4,7 @@
 # ///
 """Kontrola skutecne stranky v Chromu. Zavislosti potrebuje pouze tento test."""
 
+import hashlib
 import html
 from io import BytesIO
 import os
@@ -60,6 +61,33 @@ LAYOUT = """() => {
 }"""
 
 
+# Bezny text na plnych podkladech. Graf ma samostatne ciselne popisky.
+CONTRAST = """() => {
+  function luminance(color) {
+    const [r, g, b] = color.match(/[0-9]+/g).slice(0, 3).map(n => {
+      const c = n / 255;
+      return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
+    });
+    return .2126 * r + .7152 * g + .0722 * b;
+  }
+  const issues = new Set();
+  for (const e of document.querySelectorAll('body *:not(script,style,svg)')) {
+    if (!e.getClientRects().length || e.matches(':disabled') ||
+        ![...e.childNodes].some(n => n.nodeType === Node.TEXT_NODE && n.data.trim())) continue;
+    let bg = e;
+    while (bg && getComputedStyle(bg).backgroundColor === "rgba(0, 0, 0, 0)") bg = bg.parentElement;
+    if (!bg) continue;
+    const style = getComputedStyle(e);
+    const fg = luminance(style.color);
+    const paper = luminance(getComputedStyle(bg).backgroundColor);
+    const ratio = (Math.max(fg, paper) + .05) / (Math.min(fg, paper) + .05);
+    if (ratio < (parseFloat(style.fontSize) >= 24 ? 3 : 4.5))
+      issues.add(e.tagName + "." + e.className + " " + ratio.toFixed(2));
+  }
+  return [...issues];
+}"""
+
+
 class ReportTests(TerminalCase):
     previews = {}
 
@@ -75,7 +103,9 @@ class ReportTests(TerminalCase):
         cls.folder = Path(directory.name)
 
     def visit(self, name="osvc", *args, dark=False, script=True):
-        path = self.folder / (name + ".html")
+        # Dve ruzne sady voleb nesmeji omylem sdilet drive vytvorenou stranku.
+        suffix = "-" + hashlib.sha256(repr(args).encode()).hexdigest()[:12] if args else ""
+        path = self.folder / (name + suffix + ".html")
         if not path.exists():
             path.write_text(self.cli("report", *(args or (OSVC,)), "--html"), encoding="utf-8")
         page = self.browser.new_page(viewport=DESKTOP, color_scheme="dark" if dark else "light",
@@ -146,7 +176,8 @@ class ReportTests(TerminalCase):
         import json
         inputs = json.loads((ROOT / "examples/spolecnik.json").read_text())
         (self.folder / "owner.html").write_text(owner.page(owner.compare(inputs)), encoding="utf-8")
-        page = self.visit("owner")
+        page = self.visit("owner", dark=True)
+        self.check_controls(page)
         expect(page.locator("#net")).to_have_text("823 560 Kč")
         page.locator("#try").click()
         expect(page.locator("#net")).to_have_text("951 060 Kč")
@@ -202,6 +233,8 @@ class ReportTests(TerminalCase):
         for width in (320, 720, 1280):
             page.set_viewport_size({"width": width, "height": 780})
             self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+        page.set_viewport_size(DESKTOP)
+        self.previews["priznani.png"] = page.screenshot()
         expect(page.locator(".paper")).to_have_css("background-color", "rgb(253, 224, 220)")
         expect(page.locator('[data-line="37"] .box')).to_have_css("background-color", "rgb(248, 253, 227)")
         page.locator('[data-line="37"] a').click()
@@ -328,6 +361,67 @@ varianta Změna z Dnes
         expect(row).to_contain_text("471 241,05")
         expect(row).to_contain_text("-0,10")
 
+    def test_custom_comparison(self):
+        page = self.visit()
+        base = page.get_by_label("Porovnat výběr s variantou")
+        expect(base).to_have_value("0")
+        chart = page.locator("#pair-output")
+        expect(chart).to_contain_text("+86 092 Kč")
+        expect(chart.locator(".waterfall")).to_contain_text("+57 960 Kč")
+        base.select_option("1")
+        expect(chart).to_contain_text("+54 196 Kč")
+        expect(page.locator(".hero:visible")).to_contain_text("+86 092 Kč")
+        page.locator("input:checked").press("ArrowDown")
+        expect(chart).to_contain_text("+31 896 Kč")
+        expect(chart).to_contain_text("+836 Kč")
+        page.locator("input:checked").press("ArrowDown")
+        base.select_option("1")
+        expect(chart).to_contain_text("−31 896 Kč")
+        expect(chart.locator(".loss")).to_have_count(3)
+        page.evaluate("window.print = () => {}")
+        page.get_by_role("button", name="Tisk pro konzultaci").click()
+        sheet = PdfReader(BytesIO(page.pdf(prefer_css_page_size=True, print_background=True)))
+        self.assertEqual(len(sheet.pages), 1)
+        text = " ".join(sheet.pages[0].extract_text().split())
+        for part in ("Ke konzultaci", "Skutečné výdaje", "Výdajový paušál", "otevřené otázky"):
+            self.assertIn(part, text)
+        self.assertNotIn("První pásmo", text)
+        page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+        expect(page.locator("#brief")).to_be_hidden()
+
+    def test_incomplete_pair(self):
+        page = self.visit("nezname", ROOT / "doc/vystup.md", "--ucel", "doplatek")
+        expect(page.locator("#reference")).to_be_hidden()
+        page.locator("input:checked").press("ArrowDown")
+        expect(page.locator("#brief")).to_contain_text("mimo srovnání")
+        expect(page.locator("#brief")).to_contain_text("Doplatek DPFO nelze určit")
+        expect(page.locator("#pair-output")).to_be_empty()
+
+    def test_shared_controls(self):
+        for name, args in [("osvc", ()), ("propojeny", (ROOT / "examples/scenare/dite.md",)),
+                           ("vyklady", (ROOT / "examples/scenare/vyklady.md", "--vyklady", "--ucel", "dan"))]:
+            page = self.visit(name, *args, dark=True)
+            self.check_controls(page)
+
+    def check_controls(self, page):
+        switch = page.get_by_role("button", name="Tmavý režim")
+        expect(switch).to_have_attribute("aria-pressed", "true")
+        switch.press("Space")
+        expect(switch).to_have_attribute("aria-pressed", "false")
+        page.keyboard.press("Tab")
+        expect(page.get_by_role("button", name="Tisk / PDF")).to_be_focused()
+        for dark in (False, True):
+            if dark:
+                switch.press("Space")
+            page.set_viewport_size(DESKTOP)
+            self.assertEqual(page.evaluate(CONTRAST), [])
+            page.set_viewport_size({"width": 320, "height": 760})
+            self.assertEqual(page.evaluate(LAYOUT), [])
+            self.assertEqual(page.evaluate("""() => [...document.querySelectorAll('input, button, select')]
+                .filter(e => e.getClientRects().length && !e.labels?.length && !e.textContent.trim()
+                             && !e.getAttribute('aria-label') && !e.getAttribute('aria-labelledby'))
+                .map(e => e.id)"""), [])
+
     def test_sizes(self):
         long_names = self.write('rok 2026\nvarianta "Plán s rezervou na listopad a několik dalších měsíců"\n'
                                 'zamestnani = 55000000\nvarianta "VelmiDlouhýNázevBezJedinéMezery" '
@@ -433,6 +527,14 @@ varianta Změna z Dnes
     def test_previews(self):
         page = self.visit()
         self.previews["zprava.png"] = page.screenshot()
+        for name, scenario, options in [
+                ("rodina", "dite", ("--subjekt", "rodina", "--ucel", "dan")),
+                ("spolecnik", "spolecnik", ("--pruzkum", "Výplaty")),
+                ("investor", "zapocet", ("--vyklady", "--obe-korekce", "--ucel", "dan"))]:
+            page = self.visit(name, ROOT / "examples/scenare" / (scenario + ".md"), *options)
+            if name == "spolecnik":
+                page.get_by_label("atelier.vyplataZisku").select_option("500000")
+            self.previews[name + ".png"] = page.screenshot()
         output, error = self.tty("run", OSVC, columns=90)
         self.assertFalse(error)
         page.set_content(terminal_page(output))

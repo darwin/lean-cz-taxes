@@ -5,37 +5,36 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Propojený plán · Soukromá zpráva</title>
 <style>
-*{box-sizing:border-box}
-:root{color-scheme:light;--text:#142f38;--accent:#036756;--line:#d5e0df;--muted:#4b6668}
-body{margin:0 auto;background:#f4f6f3;color:var(--text);font:16px/1.53 system-ui,sans-serif;overflow-wrap:anywhere}
-header{background:#123942;color:#fff;padding:1.75rem max(5vw,calc((100vw - 1200px)/2))}
-header small{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#c5eadd;letter-spacing:.04em}
+__THEME__
+header{background:var(--lead);color:#fff;padding:1.75rem max(5vw,calc((100vw - 1200px)/2))}
+header small{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;color:#c5eadd;letter-spacing:.04em}
 header b{font-size:16px;letter-spacing:.07em;color:#94e7c4}
 h1{font-size:clamp(1.7rem,3vw,2.4rem);line-height:1.2;letter-spacing:-.03em;margin:1.4rem 0 .45rem}
 header p{margin:0;color:#e0edea}
 main{width:min(90%,1200px);display:grid;grid-template-columns:minmax(235px,28%) minmax(0,1fr);gap:24px;margin:24px auto}
-aside,article,details{min-width:0;background:white;border:1px solid var(--line);border-radius:12px;padding:20px}
+aside,article,details{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px}
 aside{align-self:start;display:grid;gap:16px}
 h2,h3{line-height:1.3;margin:0;font-size:1.2rem}h3{font-size:1.05rem}
 label,button,select{display:block;width:100%;font:inherit}
 label{color:var(--muted);font-size:.875rem;font-weight:600}
-select,button{padding:10px;border:1px solid #97adae;border-radius:7px;background:white;color:var(--text);cursor:pointer}
+select,button{padding:10px;border:1px solid #97adae;border-radius:7px;background:var(--paper);color:var(--ink);cursor:pointer}
 select{margin-top:4px;font-weight:500;max-width:100%;min-width:0}
 button{color:var(--accent);border-color:var(--accent);font-weight:600;font-size:.925rem}
-button.primary{color:white;background:var(--accent)}
+button.primary{color:var(--paper);background:var(--accent)}
 button:hover{box-shadow:0 0 0 2px #8ed3c9}
 button:disabled{opacity:.5;cursor:default}
-:focus-visible{outline:3px solid #c07420;outline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 #options,#output,#cards{display:grid;min-width:0;gap:14px;grid-template-columns:minmax(0,1fr)}
 #output{align-content:start}
 #options:empty,#messages:empty{display:none}
-#messages{background:#fff5da;padding:15px;border-left:4px solid #a85808}
+#messages{background:var(--notice);color:var(--warn);padding:15px;border-left:4px solid #a85808}
 #comparison{margin:0;color:var(--muted)}
 table{font-variant-numeric:tabular-nums;width:100%;border-collapse:collapse;font-size:.93rem;margin:10px 0}
 th,td{text-align:right;border-bottom:1px solid var(--line);padding:.56rem .2rem;width:22%}
 th{font-size:.82rem;color:var(--muted);font-weight:500}
 th:first-child,td:first-child{text-align:left;width:34%}
-tr:first-child td{font-weight:700;color:var(--accent);background:#eff9f3}
+tbody tr:first-child>*{font-weight:700;color:var(--accent);background:var(--tone)}
+th[scope=row]{color:inherit;font-size:inherit}
 details{padding:13px 18px;font-size:.91rem}
 summary{font-weight:600;cursor:pointer}
 details p{margin:.65rem 0 0}
@@ -49,7 +48,7 @@ main,footer{width:100%;display:block}aside,details:not([open]){display:none}arti
 article,details{margin:.5rem 0}#comparison{color:black}}
 </style>
 <header>
-  <small><b>CZ TAX &nbsp; / &nbsp; EXPLORER</b><span>Soukromá zpráva</span></small>
+  <small><b>cz-tax</b><span>Soukromá zpráva</span>__TOOLS__</small>
   <h1 id="title">Propojený plán</h1>
   <p id="subtitle"></p>
 </header>
@@ -74,6 +73,7 @@ article,details{margin:.5rem 0}#comparison{color:black}}
 Soubor obsahuje i podklady a výpočty ostatních subjektů. Uchovávejte ho jako soukromý dokument.</footer>
 <script id="data" type="application/json">__DATA__</script>
 <script>
+__CONTROLS__
 "use strict";
 const $ = id => document.getElementById(id);
 const data = JSON.parse($("data").textContent);
@@ -137,14 +137,21 @@ function card(item, reference) {
   section.append(element("h3",item.name));
   const table = element("table");
   const head = table.createTHead().insertRow();
-  for (const text of ["V Kč","Základ","Varianta","Rozdíl"]) head.append(element("th",text));
+  for (const text of ["V Kč","Základ","Varianta","Rozdíl"]) {
+    const cell = element("th",text);
+    cell.scope = "col";
+    head.append(cell);
+  }
   const body = table.createTBody();
   const same = JSON.stringify(item.members) === JSON.stringify(reference?.members);
   for (const [key,value] of Object.entries(item.values)) {
     const old = cents(reference?.values[key]), amount = cents(value);
     const delta = same && old != null && amount != null ? amount - old : null;
     const row = body.insertRow();
-    for (const text of [data.labels[key],number(old),number(amount),(delta > 0 ? "+" : "") + number(delta)]) {
+    const label = element("th",data.labels[key]);
+    label.scope = "row";
+    row.append(label);
+    for (const text of [number(old),number(amount),(delta > 0 ? "+" : "") + number(delta)]) {
       row.insertCell().textContent = text;
     }
   }
