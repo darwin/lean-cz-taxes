@@ -87,14 +87,18 @@ def example_command(line):
         return [ROOT / "cz-tax", *shlex.split(line)[1:]]
     if re.fullmatch(r"\./cz-tax init (--list|--sablona [a-z]+ --rok [0-9]{4})( --json)?", line):
         return [ROOT / "cz-tax", *shlex.split(line)[1:]]
-    if re.fullmatch(r"\./cz-tax (pending|check|compile|show|diff|run|years|report|epo guide) "
+    if re.fullmatch(r"\./cz-tax (pending|check|compile|show|diff|run|years|report|epo guide|kontrakty) "
                     r"(examples/scenare/[\w-]+|doc/(halere|vystup)"
                     r"|examples/denik/(vyhled|2025/skutecnost|2026/plan))\.md"
                     r'( --ready| --varianta "[\w -]+")?'
                     r"( --ucel (dan|dan-celkem|odvody|tok|doplatek|duchodove|zdravotni))?( --strict)?( --json)?"
-                    r"( --(detail|no-color|no-progress|plain))?", line):
+                    r"( --(detail|no-color|no-progress|plain|vety))?", line):
         return [ROOT / "cz-tax", *shlex.split(line)[1:]]
     if line in {
+            "./cz-tax vyklady examples/scenare/kontrakty.md --ucel dan --obe-korekce --strict",
+            "./cz-tax vyklady examples/scenare/kontrakty.md --ucel dan --vety",
+            "./cz-tax vyklady examples/scenare/prirazeni.md --ucel dan --strict",
+            "./cz-tax diff examples/scenare/premie.md --vyklady --ucel dan --obe-korekce --strict",
             "./cz-tax vyklady examples/scenare/vyklady.md --ucel dan --strict --obe-korekce",
             "./cz-tax vyklady examples/scenare/zapocet.md --ucel dan --strict --obe-korekce",
             './cz-tax vyklady examples/scenare/vyplata.md --pruzkum "Výplata" --obe-korekce --strict',

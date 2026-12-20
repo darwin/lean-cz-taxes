@@ -1,16 +1,23 @@
 # Kontrola opčních a futures kontraktů
 
+[Dokumentace](README.md) · [Výpis brokera](vstup/prijmy.md#výpis-brokera) ·
+[Jak číst porovnání výkladů](vystup.md#jak-číst-porovnání-výkladů)
+
 Začněte [syntetickým výpisem](../examples/scenare/kontrakty.md). Zkontrolujte, které pozice se podařilo
 spojit, podle čeho a jaký byl jejich skutečný tok. K této kontrole nepotřebujete vybrat daňový výklad.
 
-```sh
+<!-- overit -->
+```bash
 ./cz-tax kontrakty examples/scenare/kontrakty.md --json
 ./cz-tax kontrakty examples/scenare/kontrakty.md --strict
 ```
 
-V `pozice` najdete ID otevření a uzavření. `prepocet` ukáže částky v Kč po událostech a poplatcích,
-`puvod` zdroj včetně řádku a sloupce CSV. Při chybě jedné pozice najdete její ID a důvod ve `vynechane`.
-Zbytek má `dilciTok`, úplné `celkem` je `null`. Přepínač `--strict` vyžaduje úplnost.
+V JSON vyberte položku z `varianty` podle roku, názvu a subjektu. V `pozice` najdete ID otevření a uzavření.
+`prepocet` ukáže částky v Kč po událostech a poplatcích, `puvod` zdroj včetně řádku a sloupce CSV.
+V příkladu přidala opce 100 000 Kč a futures ubral 40 000 Kč. V `celkem` tak najdete 60 000 Kč před daní.
+
+U vynechané pozice hledejte ID a důvod ve `vynechane`. Zbytek má `dilciTok`, úplné `celkem` je `null`.
+Přepínač `--strict` vyžaduje úplnost.
 V [propojeném plánu](propojene-scenare.md) lze vybrat osobu přes `--subjekt ID`.
 
 ## Co připravit z výpisu
@@ -42,7 +49,8 @@ podle [pravidel toku](../adrs/0024-2026-12-20-tok-brokera.md). Odstraňte odpov�
 
 ## Porovnání dopadu na daň
 
-```sh
+<!-- overit -->
+```bash
 ./cz-tax vyklady examples/scenare/kontrakty.md --ucel dan --obe-korekce --strict
 ```
 
@@ -55,6 +63,9 @@ Uložená volba v porovnání jen označí větev. Na ní závislé hodnoty nelz
 Úplné ID tvoří `derivatives.contracts.` a název v tabulce. Žádná volba není výchozí. Jde o pracovní
 hypotézy k [otevřené otázce 17](otazky.md#17-deriváty-v--10) pro soukromé obchody mimo zaměstnání.
 [Rešerše](derivaty.md) rozlišuje oporu jednotlivých kroků, období i výhrady.
+
+V úvodní ukázce uvidíte jen `mechanism` a `portfolio`. Pro `expiry` musí koupená opce vypršet bez uplatnění.
+Pro `all-costs` musí být navíc ve výpisu skutečný převod jiné opce.
 
 | Název | Předpoklad a jeho dopad v syntetickém příkladu |
 | --- | --- |
@@ -79,13 +90,15 @@ nelze v takové situaci spolehlivě určit.
 V [řadě let](../examples/scenare/premie.md) zadejte každou událost právě jednou. U jednoho kontraktu
 zachovejte ID, u propojené osoby také její ID. V jejím případě převezměte roční plány příkazem `prevezmi`.
 V každém roce potvrďte úplnost, metodu kurzu i další zbytkové příjmy. Konkrétní volbu pro `years` zadejte
-v každém dotčeném roce znovu a shodně. Pro porovnání ji vynechte.
+v každém dotčeném roce znovu a shodně. Pro porovnání ji můžete vynechat. V ukázce je uložená volba
+`derivatives.contracts.mechanism`, takže ji porovnání označí v obou letech.
 
 U otevření opce z více období uveďte `puvodniZdaneni` podle skutečného přiznání. Rozlište `nepodano`,
 `zdaneno`, `osvobozeno` a `nezahrnuto`. Poslední možnost vyjadřuje doložené nezahrnutí, chybějící údaj zůstává
 otevřený. Toto pole popisuje minulost. Výpočet pracuje se zvolenou hypotézou i pro dřívější rok.
 
-```sh
+<!-- overit -->
+```bash
 ./cz-tax kontrakty examples/scenare/premie.md --strict
 ./cz-tax years examples/scenare/premie.md --ucel dan
 ./cz-tax diff examples/scenare/premie.md --vyklady --ucel dan --obe-korekce --strict
@@ -111,10 +124,16 @@ Nerozhoduje o přípustnosti ani lhůtě opravy. U futures porovnejte definitivn
 
 ## Vypořádání akciemi
 
+<!-- overit -->
+```bash
+./cz-tax vyklady examples/scenare/prirazeni.md --ucel dan --strict
+```
+
 Při [přiřazení vypsaného putu](../examples/scenare/prirazeni.md) bylo za akcie zaplaceno 200 000 Kč.
 Přijatá prémie je 10 000 Kč. Při pozdějším prodeji za 240 000 Kč dává `mechanism` cenu 200 000 Kč
 a při splnění předpokladů samostatnou osvobozenou prémii. `price` zkusí cenu 190 000 Kč. Daň pak činí
-66 660 Kč místo 65 160 Kč. V obou případech se před daní změnil účet stejně o 50 000 Kč.
+66 660 Kč místo 65 160 Kč. Také `portfolio` dává 66 660 Kč, ale prémii daní samostatně a cenu akcií
+ponechává na 200 000 Kč. Ve všech třech případech přibylo na účtu před daní 50 000 Kč.
 
 | Pozice a plnění | Protipohyb stejné dávky | Modelový pokus `derivatives.contracts.price` |
 | --- | --- | --- |

@@ -189,6 +189,7 @@ Společný přehled pro všechny varianty získáte i v textu. Stejný oddíl ob
 [zpráva](nastroje.md#zpráva-o-variantách). U výkladů, korekcí a rozhodnutí se mohou objevit také
 věty o dané vrstvě bez přímé vazby na některou z použitých deklarací.
 
+<!-- overit -->
 ```bash
 ./cz-tax run examples/scenare/osvc.md --vety
 ./cz-tax vyklady examples/scenare/kontrakty.md --ucel dan --vety
@@ -214,7 +215,8 @@ a neuplatněné výdaje. U Markdownu obsahuje `puvod` i místa zadání částek
 U [kontraktů](kontrakty.md) mají `vstupy` ID události a kontraktu, rok přidělení a druh.
 V `skupiny` je i osvobození. `tokKontraktu` zachycuje pohyby před daní. `akcie` sledují dávku
 od připsání po prodej. `drivejsiPosouzeni` uchová původní zacházení s prémií odděleně od volby.
-Při neúplném výpisu obsahuje `neuplneKontrakty` jen dílčí přehled a `celkem` zůstává neurčené.
+Při neúplném výpisu vrací `vyklady --json` dílčí přehled v `neuplneKontrakty` a `celkem` zůstává
+neurčené. S `--strict` se porovnání zastaví s chybou.
 V porovnání více let odkazují indexy `rozdilyCelkem` do `celkem` a roční rozdíly do `vetve`.
 
 V [porovnání](scenare.md#porovnání-výkladů) čtěte nejprve `kontrola` a `vetve`. U každé větve najdete

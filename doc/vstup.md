@@ -78,6 +78,7 @@ pro spuštění průzkumu. Propojený vstup ověřuje i samotný příkaz `dpfo 
 | <a name="samostatná-činnost"></a>[Samostatná činnost](vstup/prijmy.md#samostatná-činnost) | `osvc`, `najem`, `drivejsiZtraty`, `spoluprace` | [Živnost](../examples/scenare/osvc.md) · [výdaje z nájmu](vstup/prijmy.md#výdaje) |
 | <a name="ostatní-příjmy"></a>[Ostatní příjmy](vstup/ostatni.md#ostatní-příjmy) | `ostatni` včetně akcií, podílů, nemovitostí, kryptoaktiv a darů | [Prodej akcií](../examples/scenare/domacnost.md) |
 | [Deriváty](vstup/ostatni.md#deriváty) | `ostatni.derivaty` nebo dvě skupiny `ostatni.skupinyDerivatu` s volitelným `volbaVykladu.seskupeni` | [Porovnání výkladů](../examples/scenare/vyklady.md) |
+| [Jednotlivé opce a futures](kontrakty.md) | `broker.kontrakty`, `broker.nakladyKontraktu`, `broker.dalsiZbytkove`, `volbaVykladu.kontrakty` | [Výpis](../examples/scenare/kontrakty.md) · [Přelom let](../examples/scenare/premie.md) |
 | <a name="odpočty"></a>[Odpočty](vstup/rodina.md#odpočty) | `odpocty` pro dary, úroky a spoření | [Úroky](../examples/scenare/spolecne/hypoteka.md) · [dar](../examples/denik/2026/plan.md) |
 | <a name="manžel-a-děti"></a>[Manžel a děti](vstup/rodina.md#manžel-a-děti) | `osobni` a měsíce nároku | [Děti](../examples/scenare/spolecne/rodina.md) |
 | <a name="zdravotní-pojistné-osvč"></a>[Zdravotní pojistné OSVČ](vstup/pojistne.md#zdravotní-pojistné-osvč) | `pojistne.zdravotniMinimumMesicu`, `pojistne.zdravotniZalohy` | [Hlavní činnost](../examples/scenare/osvc.md) |

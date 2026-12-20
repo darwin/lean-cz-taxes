@@ -33,8 +33,8 @@ flowchart TD
     payout --> forms
     cli -->|OSVČ| forms
     cli --> assess["CzTax.Assessment"]
-    cli -->|skupiny a volba| group["CzViews"]
-    group -->|úhrny po druzích| assess
+    cli -->|zápočet, skupiny nebo kontrakty| policies["CzViews"]
+    policies -->|vstupy podle zvoleného výkladu| assess
     assess --> engine["Roční výpočet v CzLaw"]
     cli -->|režim formulare| fixes["CzFixes"]
     fixes -->|korekce výdajů a koeficientu| engine
@@ -96,6 +96,7 @@ Každý druh přispívá do základu samostatně, pro příjmové testy se sčí
 | Mzdy, dohody, zahraniční příjmy | [Payroll](../CzLaw/Zdp/Dpfo/Payroll.lean), [Agreements](../CzLaw/Zdp/Dpfo/Agreements.lean), [ForeignCredit](../CzLaw/Zdp/Dpfo/ForeignCredit.lean) |
 | Firma, termíny, DPH | [DPPO](../CzLaw/Zdp/Dppo/), [lhůty](../CzLaw/DanovyRad/Deadlines/), [registrace](../CzLaw/Dph/Registrace/) |
 | Formulářová korekce | [Jak přidat korekci](../CzFixes/README.md#jak-přidat-korekci-podle-formuláře) a [doklady](../validation/formulare/) |
+| [Spustitelný výklad](../CzViews/README.md) | [Zápočet](../CzViews/Zdp/Dpfo/ForeignCredit.lean), [skupiny derivátů](../CzViews/Zdp/Dpfo/Derivatives.lean) a [kontrakty](../CzViews/Zdp/Dpfo/Contracts.lean) |
 | Nezávislé ověření | [Vnější případy](../validation/README.md), [formát záznamu](overeni.md#formát-záznamu) a [porovnání s modelem](../tools/external_cases.py) |
 | Přenosy, doklad, zpráva | [years.py](../tools/years.py), [receipt.py](../tools/receipt.py), [report.py](../tools/report.py) |
 | Kontroly | [Přehled testů](../tests/README.md), [zkoušky s agenty](../tests/e2e/README.md), [justfile](../justfile) a [ověření modelu](overeni.md) |

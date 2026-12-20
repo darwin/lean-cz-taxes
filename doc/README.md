@@ -21,6 +21,10 @@
 - [Gramatika scénářů](gramatika/v1.md) doplňuje [EBNF](gramatika/v1.ebnf) o [katalog polí v JSON](gramatika/katalog-v1.json)
   a [ověřené příklady](gramatika/priklady.md).
 - [Zaměstnání a dohody](vstup/prijmy.md#zaměstnání-a-dohody) vysvětlují, jak zadat mzdu, DPP a DPČ u jednoho i více plátců.
+- [Výpis brokera](vstup/prijmy.md#výpis-brokera) ukazuje zápis dividend a prodejů akcií.
+  U [opcí a futures](kontrakty.md) můžete nejprve zkontrolovat pohyby na účtu.
+- [Porovnání výkladů](scenare.md#porovnání-výkladů) ukáže dopad otevřené otázky na daň.
+  [Čtení výsledků](vystup.md#jak-číst-porovnání-výkladů) vysvětluje rozdíly mezi jednotlivými větvemi.
 - [Reference vstupního JSON](vstup.md) popisuje jednotlivá pole a výchozí hodnoty.
 - [Propojené scénáře](propojene-scenare.md) porovnají volby rodičů a společníka ve dvou firmách.
   Další příklady sledují [plnění z fondu a výplaty v holdingu](fond-a-holding.md).
@@ -49,7 +53,8 @@
 
 ## Jak je projekt postavený
 
-- [Vývoj a zdroje předpisů](vyvoj.md) · [CzLaw](../CzLaw/README.md) · [CzFixes](../CzFixes/README.md) · [CzTax](../CzTax/README.md)
+- [Vývoj a zdroje předpisů](vyvoj.md) · [CzLaw](../CzLaw/README.md) · [CzViews](../CzViews/README.md) ·
+  [CzFixes](../CzFixes/README.md) · [CzTax](../CzTax/README.md)
 - [Mapa nástrojů](../tools/README.md) · [Zdrojová znění předpisů](../sources/README.md)
 - [Dopad návrhu zákona](aviza.md) · [Lexifina](lexifina.md) · [Příbuzné projekty](pribuzne-projekty.md)
 - [Rozhodnutí o architektuře](../adrs/README.md) vysvětlují například [oddělení korekcí](../adrs/0011-2026-12-12-korekce-formularu.md),

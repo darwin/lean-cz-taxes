@@ -240,6 +240,7 @@ osobě. U dividend z výpisu vynechte zkratku `zahranicniDividenda` i příchoz�
 Připravte místní tabulku ve [společném formátu](../../examples/scenare/broker/dividendy.csv).
 Nepředávejte celý původní výpis s čísly účtů. Příklady mají smyšlené kurzy i smlouvy.
 
+<!-- overit -->
 ```bash
 ./cz-tax show examples/scenare/broker-csv.md
 ./cz-tax run examples/scenare/broker-csv.md --ucel dan --strict --json
