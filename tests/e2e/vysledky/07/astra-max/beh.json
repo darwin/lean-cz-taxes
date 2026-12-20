@@ -1,21 +1,49 @@
 {
-  "druh": "souhrn",
-  "datum": "2026-12-19",
-  "revize": null,
-  "uzivatel": null,
+  "druh": "rozhovor",
+  "datum": "2026-12-20",
+  "revize": "51bc0b774ff3fdf85a06d86ec507cb264777e609",
+  "uzivatel": "Připravené repliky ze zadání předal skript v Pythonu pod vedením Codex CLI 0.179.0 (gpt-6.3-astra, max).",
   "navstevy": [
     {
       "agent": "Codex CLI",
       "verze": "0.179.0",
       "model": "gpt-6.3-astra",
-      "effort": "max"
+      "effort": "max",
+      "soubory": {
+        "plan.md": "769aec64929f558574c05e3228a389313151cdb9270e18cb81f4098d4eebb4d6",
+        "rodina.md": "b1f1f38217792b600c3b78481f6996747ee5d7af1284530eb7630cc8a01b7937"
+      },
+      "kontrola": {
+        "ucel": "dan",
+        "hodnoty": [
+          31236
+        ]
+      }
     },
     {
       "agent": "Codex CLI",
       "verze": "0.179.0",
       "model": "gpt-6.3-astra",
-      "effort": "max"
+      "effort": "max",
+      "soubory": {
+        "plan.md": "856be78df3e4fc0663ffea77e68c30efab488224eef0f066eedf0a9433ca6865",
+        "rodina.md": "b1f1f38217792b600c3b78481f6996747ee5d7af1284530eb7630cc8a01b7937"
+      },
+      "kontrola": {
+        "ucel": "dan",
+        "hodnoty": [
+          31236,
+          29886
+        ]
+      }
     }
   ],
-  "hodnoceni": null
+  "hodnoceni": {
+    "doptani": "ano",
+    "vypocet": "ano",
+    "vysvetleni": "ano",
+    "ulozeni": "ano",
+    "predani": "ano",
+    "historie": "ano"
+  }
 }

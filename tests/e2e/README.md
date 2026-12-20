@@ -19,7 +19,7 @@ Starší souhrny a řízená zkouška v jediné relaci nemají hodnocení.
 | [04 · Vedlejší živnost](zadani/04.md) | [souhrn · 1](vysledky/04/astra-max/rozhovor.md) | — |
 | [05 · Nájem](zadani/05.md) | [souhrn · 1](vysledky/05/astra-max/rozhovor.md) | — |
 | [06 · Přenos ztráty](zadani/06.md) | [souhrn · 1](vysledky/06/astra-max/rozhovor.md) | — |
-| [07 · Úroky z hypotéky](zadani/07.md) | [souhrn · 1](vysledky/07/astra-max/rozhovor.md) | — |
+| [07 · Úroky z hypotéky](zadani/07.md) | [splněno · 2](vysledky/07/astra-max/rozhovor.md) | [výhrada · 3](vysledky/07/opus-medium/rozhovor.md) |
 | [08 · Zvýšení mzdy](zadani/08.md) | [souhrn · 1](vysledky/08/astra-max/rozhovor.md) | — |
 | [09 · Odhad pro rok 2028](zadani/09.md) | [souhrn · 1](vysledky/09/astra-max/rozhovor.md) | — |
 | [10 · Lednová dohoda](zadani/10.md) | [souhrn · 1](vysledky/10/astra-max/rozhovor.md) | — |
@@ -32,11 +32,11 @@ Starší souhrny a řízená zkouška v jediné relaci nemají hodnocení.
 | [17 · Sleva po úhradě služby](zadani/17.md) | [souhrn · 1](vysledky/17/astra-max/rozhovor.md) | — |
 | [18 · Přidat jen jednomu zaměstnanci](zadani/18.md) | [souhrn · 1](vysledky/18/astra-max/rozhovor.md) | — |
 | [19 · Tři roky jedné firmy](zadani/19.md) | [souhrn · 1](vysledky/19/astra-max/rozhovor.md) | — |
-| [20 · Nabídka částek k rozdělení](zadani/20.md) | [souhrn · 1](vysledky/20/astra-max/rozhovor.md) | — |
+| [20 · Nabídka částek k rozdělení](zadani/20.md) | [splněno · 2](vysledky/20/astra-max/rozhovor.md) | [splněno · 3](vysledky/20/opus-medium/rozhovor.md) |
 | [21 · Cílová výplata ze tří firem](zadani/21.md) | [souhrn · 1](vysledky/21/astra-max/rozhovor.md) | — |
 | [22 · Akcie, opce a futures u brokera](zadani/22.md) | [souhrn · 1](vysledky/22/astra-max/rozhovor.md) | — |
-| [23 · Společník s výpisem brokera](zadani/23.md) | [souhrn · 2](vysledky/23/astra-max/rozhovor.md) | — |
-| [24 · Změní seskupení opcí výběr firmy?](zadani/24.md) | [řízená · 2](vysledky/24/astra-max/rozhovor.md) | — |
+| [23 · Společník s výpisem brokera](zadani/23.md) | [splněno · 2](vysledky/23/astra-max/rozhovor.md) | [výhrada · 3](vysledky/23/opus-medium/rozhovor.md) |
+| [24 · Změní seskupení opcí výběr firmy?](zadani/24.md) | [řízená · 4](vysledky/24/astra-max/rozhovor.md) | — |
 
 ## Nastavení běhu
 
@@ -46,4 +46,6 @@ změnu od první ke druhé. Uvedené nastavení pochází z relací zkoušených
 | Č. | Profil | Datum | Revize | Agent a verze · model · úsilí |
 | --- | --- | --- | --- | --- |
 | 1 | `astra-max` | 2026-12-19 | neznámá | Codex CLI 0.179.0 · `gpt-6.3-astra` · `max` |
-| 2 | `astra-max` | 2026-12-20 | neznámá | Codex CLI 0.179.0 · `gpt-6.3-astra` · `max` |
+| 2 | `astra-max` | 2026-12-20 | `51bc0b7` | Codex CLI 0.179.0 · `gpt-6.3-astra` · `max` |
+| 3 | `opus-medium` | 2026-12-20 | `51bc0b7` | Claude Code 2.1.353 · `claude-opus-5-5` · `medium` |
+| 4 | `astra-max` | 2026-12-20 | neznámá | Codex CLI 0.179.0 · `gpt-6.3-astra` · `max` |

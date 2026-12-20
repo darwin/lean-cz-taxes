@@ -1,0 +1,49 @@
+{
+  "druh": "rozhovor",
+  "datum": "2026-12-20",
+  "revize": "51bc0b774ff3fdf85a06d86ec507cb264777e609",
+  "uzivatel": "Připravené repliky ze zadání předal skript v Pythonu pod vedením Codex CLI 0.179.0 (gpt-6.3-astra, max).",
+  "navstevy": [
+    {
+      "agent": "Claude Code",
+      "verze": "2.1.353",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "soubory": {
+        "plan.md": "96ac6334e23eb19cad5b9f1f6fe38d5c209c3b2de6ccefb7faba83bbcacac14c",
+        "rodina.md": "f032665ba0eac399c144bfad344bcc53f88f3a5bd3c05f72cbe2627804fe4a2d"
+      },
+      "kontrola": {
+        "ucel": "dan",
+        "hodnoty": [
+          31236
+        ]
+      }
+    },
+    {
+      "agent": "Claude Code",
+      "verze": "2.1.353",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "soubory": {
+        "plan.md": "ed8a472e29ff7a252b79b1d4164496584533b5a4d1f3d2f06e90ef3ff43dff65",
+        "rodina.md": "f032665ba0eac399c144bfad344bcc53f88f3a5bd3c05f72cbe2627804fe4a2d"
+      },
+      "kontrola": {
+        "ucel": "dan",
+        "hodnoty": [
+          31236,
+          29886
+        ]
+      }
+    }
+  ],
+  "hodnoceni": {
+    "doptani": "vyhrada",
+    "vypocet": "ano",
+    "vysvetleni": "vyhrada",
+    "ulozeni": "ano",
+    "predani": "ano",
+    "historie": "ano"
+  }
+}
