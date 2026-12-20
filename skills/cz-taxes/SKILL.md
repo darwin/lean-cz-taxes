@@ -35,8 +35,9 @@ Pokud už má plán, přečti ho i s podklady. Na známé údaje se znovu neptej
 Pracuj s místním modelem `lean-cz-taxes`. V dodaném projektu vede ze složky skillu k příkazu cesta `../../cz-tax`. Pokud
 byl návod zkopírován jinam, najdi projekt podle cesty od uživatele nebo v pracovním adresáři. Ověř přítomnost `cz-tax` a
 `model/lakefile.toml`. Následující cesty platí vůči kořeni projektu. Při potížích s instalací použij
-`./cz-tax doctor --json`. Chybí-li sestavený model, spusť tam `./cz-tax build`. Pokud projekt nebo potřebný nástroj
-nemáš, řekni, který krok nelze ověřit. Částky nevymýšlej.
+`./cz-tax doctor --json`. Chybí-li sestavený model nebo nesouhlasí se zdroji, spusť tam `./cz-tax build`.
+Pro [hotový model](../../doc/rychly-start.md#hotový-model) stačí úspěšný výsledek `doctor`.
+Pokud projekt nebo potřebný nástroj nemáš, řekni, který krok nelze ověřit. Částky nevymýšlej.
 
 Scénáře, podklady i výstupy se skutečnými údaji patří **mimo repozitář**. Před vyžádáním citlivých údajů
 nabídni přezdívky jako „já“, „Firma A“ a „Firma B“. Stačí relevantní částky a okolnosti bez jmen, rodných čísel,

@@ -5,12 +5,14 @@ import json
 import shutil
 import subprocess
 import sys
+import tarfile
 import unittest
 from unittest.mock import patch
 
 from fixtures import ROOT
 from fixtures.scenario import ScenarioCase
 
+import build_model
 import doctor
 from scenario_cli import command_parser
 
@@ -44,6 +46,74 @@ class EnvironmentTests(ScenarioCase):
         self.assertFalse(failed["ok"])
         self.assertIn("./cz-tax build", failed["kontroly"][-1]["zprava"])
         self.assertIn("nedostupné", failed["verze"])
+
+    def test_stale_model(self):
+        with patch("build_model.sources", return_value="changed"), patch("doctor.with_quotes") as run:
+            report = doctor.inspect()
+            self.assertFalse(report["ok"])
+            self.assertIn("./cz-tax build", str(report["kontroly"]))
+            run.assert_not_called()
+        with patch("build_model.STAMP", self.root / "missing"):
+            self.assertFalse(doctor.inspect()["ok"])
+        self.assertIn("Otisk programu", build_model.status("wrong")[1])
+        with patch("doctor.shutil.which", return_value=None):
+            self.assertTrue(doctor.inspect()["ok"])
+
+    def test_transfer(self):
+        model = self.root / "model/.lake/build/bin/dpfo"
+        model.parent.mkdir(parents=True)
+        model.write_bytes(b"synthetic executable")
+        stamp = model.parent.parent / "dpfo.build.json"
+        source = self.root / "model/Main.lean"
+        source.write_text("test")
+        target = self.root / "test.tar.gz"
+        with patch.multiple(build_model, ROOT=self.root, STAMP=stamp, DPFO=model), \
+                patch("build_model.source_paths", return_value=[source]), patch("builtins.print"):
+            digest = build_model.file_digest(model)
+            stamp.write_text(json.dumps(build_model.record(build_model.sources(), digest)))
+            build_model.package(target)
+            with tarfile.open(target) as archive:
+                self.assertEqual(archive.getnames(), ["model/.lake/build/bin/dpfo", "model/.lake/build/dpfo.build.json"])
+                info = archive.getmembers()[0]
+                self.assertEqual((info.mode, info.mtime, info.uname), (0o755, 0, ""))
+                self.assertEqual(archive.extractfile(info).read(), model.read_bytes())
+            with self.assertRaises(FileExistsError):
+                build_model.package(target)
+            source.write_text("changed")
+            self.assertFalse(build_model.status(digest)[0])
+            with self.assertRaisesRegex(ValueError, "zdroje"):
+                build_model.package(self.root / "stale.tar.gz")
+
+    def test_private_workflow(self):
+        folder = self.root / "Moje plány"
+        folder.mkdir()
+        plan, old, new, html = [folder / p for p in ("Živnost.md", "Leden.json", "Únor.json", "Zpráva.html")]
+        self.cli("init", "--sablona", "osvc", "--rok", "2026", "--out", plan)
+        original = plan.read_text(encoding="utf-8")
+        questions = json.loads(self.cli("pending", plan, "--json"))["oddily"]
+        fields = {"osvc.zivnost": 1500000, "osvc.skutecneVydaje": 1000000, "pojistne.zdravotniMinimumMesicu": 12,
+                  "pojistne.duchodoveHlavniMesicu": 12, "tok.prijato": 1500000, "tok.zaplaceno": 1000000}
+        self.assertEqual({q["pole"] for q in questions[0]["chybi"]}, set(fields))
+        for name, value in fields.items():
+            original = original.replace(f"{name} = ?", f"{name} = {value} potvrzeno 2026-01-15")
+        plan.write_text(original, encoding="utf-8")
+        args = (plan, "--ucel", "tok", "--strict")
+        self.cli("check", *args)
+        short = json.loads(self.cli("run", *args, "--souhrn", "--json"))
+        self.assertEqual(short["vysledky"][1]["rozdil"], 31896)
+        self.cli("snapshot", *args, "--out", old)
+        saved = old.read_bytes()
+        plan.write_text(original + '\n```dane\nvarianta "Zakázka" z "Skutečné výdaje"\n'
+                        '    osvc.zivnost = 1700000\n    tok.prijato = 1700000\n```\n', encoding="utf-8")
+        self.cli("snapshot", *args, "--out", new)
+        self.assertFalse(json.loads(self.cli("compare", old, new, "--json"))["shodaVysledku"])
+        self.assertTrue(json.loads(self.cli("compare", old, "--json"))["shodaVysledku"])
+        self.assertEqual(old.read_bytes(), saved)
+        self.cli("report", *args, "--html", "--out", html)
+        self.assertIn("Zakázka", html.read_text(encoding="utf-8"))
+        self.assertEqual(set(folder.iterdir()), {plan, old, new, html})
+        for path in folder.iterdir():
+            self.assertEqual(path.stat().st_mode & 0o077, 0)
 
     def test_generated_scripts(self):
         _, commands = command_parser()

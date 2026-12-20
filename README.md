@@ -23,7 +23,8 @@ jak zaokrouhlení výdajů ovlivní pojistné a co přesně o výsledku dokazuje
 
 ## Jak to spustit
 
-Potřebujete Lean 4 s Lake a Python 3.9 nebo novější.
+Pro sestavení potřebujete Lean 4 s Lake a Python 3.9 nebo novější.
+S [hotovým modelem](doc/rychly-start.md#hotový-model) stačí pro výpočty Python.
 [Instalace pro macOS a Ubuntu](doc/rychly-start.md#instalace) popisuje i výběr správné verze Leanu.
 Tyto tři příkazy z kořene repozitáře sestaví model, ověří instalaci a porovnají varianty.
 

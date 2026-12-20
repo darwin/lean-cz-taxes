@@ -7,7 +7,7 @@ Zjistíte, kolik živnostníkovi zbude ze zakázky za 200 000 Kč navíc. Použi
 
 ## Instalace
 
-Budete potřebovat Lean 4 s nástrojem Lake a Python 3.9 nebo novější. Python používá pouze standardní
+Pro sestavení potřebujete Lean 4 s nástrojem Lake a Python 3.9 nebo novější. Python používá pouze standardní
 knihovnu. Správnou verzi Leanu vybere `elan` podle [lean-toolchain](../model/lean-toolchain).
 
 - **macOS s Homebrew** dovoluje nainstalovat obojí příkazem `brew install elan-init python`.
@@ -23,7 +23,8 @@ knihovnu. Správnou verzi Leanu vybere `elan` podle [lean-toolchain](../model/le
 
 Příkaz `build` spustí Lake v adresáři [model/](../model/README.md). Při prvním spuštění může `elan`
 stáhnout potřebnou verzi Leanu. Příkaz `doctor` zkontroluje verzi Pythonu, dostupnost nástrojů Lean a Lake
-a sestavení zkušebního dokladu s citacemi. Nic neinstaluje. Samotné `./cz-tax --version`
+a shodu programu se zdroji. Při shodě sestaví zkušební doklad s citacemi. Nic neinstaluje.
+Samotné `./cz-tax --version`
 ukáže verzi projektu, revizi zdrojů a začátek otisku programu `dpfo`. Funguje i před sestavením.
 
 U ukázky OSVČ má `check` potvrdit rok 2026 a tři varianty.
@@ -33,6 +34,31 @@ Při změně roku nebo přidání varianty jej ponechte beze změny.
 Při dalších úpravách scénáře stačí spouštět `cz-tax`. Po změně zdrojů Leanu zopakujte `./cz-tax build`.
 Pro úplnou [kontrolu projektu](overeni.md) příkazem `just check` potřebují vývojáři navíc Bash,
 [just](https://just.systems/man/en/packages.html) a [rumdl ve verzi projektu](vyvoj.md#kontrola-markdownu).
+
+### Hotový model
+
+Na počítači s Leanem můžete vytvořit místní balíček pro stejný operační systém a architekturu.
+Z kořene projektu spusťte `just package-model ~/dpfo.tar.gz`. Příkaz vypíše platformu a SHA-256 archivu.
+Pro opakování zvolte nový název. Balíček obsahuje jen spustitelný program a záznam o sestavení.
+
+Na cílovém počítači potřebujete stejnou verzi projektu včetně textů předpisů, Python 3.9 nebo novější
+a kompatibilní systémové knihovny. Použijte vlastní balíček nebo balíček z důvěryhodného zdroje.
+Před rozbalením ověřte otisk proti původnímu výpisu. Například na macOS použijte
+`shasum -a 256 ~/dpfo.tar.gz`, na Ubuntu `sha256sum ~/dpfo.tar.gz`.
+
+V kořeni projektu bez dosavadního sestavení spusťte následující příkazy. Přepínač `-k` chrání
+existující soubory před přepsáním.
+
+```bash
+tar -xzkf ~/dpfo.tar.gz model/.lake/build/bin/dpfo model/.lake/build/dpfo.build.json
+./cz-tax doctor
+./cz-tax check examples/scenare/osvc.md
+```
+
+Při shodě programu a zdrojů můžete počítat i bez Leanu. Při změně zdrojů Leanu nebo
+[katalogu polí](gramatika/katalog-v1.json) přeneste aktuální sestavení nebo spusťte `./cz-tax build`
+na stroji s Leanem. Stejný příkaz obnoví záznam po přímém `lake build`.
+[Jak kontrola funguje](rozhodnuti/0031-2026-12-20-sestaveny-model.md)
 
 ### Doplňování příkazů
 

@@ -10,7 +10,7 @@ import sys
 from model_cli import DPFO, MODEL, ROOT, build_receipt, money_json, with_quotes
 
 
-def version():
+def version(digest=None):
     from snapshots import file_digest, model_paths, repository
     config = (MODEL / "lakefile.toml").read_text(encoding="utf-8")
     number = re.search(r'^version\s*=\s*"([^"]+)"', config, re.M)
@@ -19,7 +19,7 @@ def version():
     if dirty:
         source += " + místní změny"
     try:
-        binary = "SHA-256 " + file_digest(DPFO)[:12]
+        binary = "SHA-256 " + (digest or file_digest(DPFO))[:12]
     except OSError:
         binary = "nedostupné"
     return f"cz-tax {number[1] if number else '?'} · zdroje {source} · dpfo {binary}"
@@ -32,7 +32,9 @@ class Version(argparse.Action):
 
 
 def inspect():
+    from build_model import file_digest, status
     checks = []
+    digest = None
 
     def check(name, ok, text):
         checks.append({"nazev": name, "ok": ok, "zprava": text})
@@ -40,19 +42,28 @@ def inspect():
     check("Python", sys.version_info >= (3, 9), platform.python_version() + " (minimum 3.9)")
     toolchain = (MODEL / "lean-toolchain").read_text(encoding="utf-8").strip()
     missing = [name for name in ("lean", "lake") if not shutil.which(name)]
-    check("Lean a Lake", not missing,
-          "Chybí " + ", ".join(missing) + ". Viz doc/rychly-start.md." if missing else f"v PATH, projekt vyžaduje {toolchain}")
-    if not DPFO.is_file() or not os.access(DPFO, os.X_OK):
+    executable = DPFO.is_file() and os.access(DPFO, os.X_OK)
+    if not missing:
+        check("Lean a Lake", True, f"v PATH, projekt vyžaduje {toolchain}")
+    elif not executable:
+        check("Lean a Lake", False, "Chybí " + ", ".join(missing) + ". Viz doc/rychly-start.md.")
+    if not executable:
         check("dpfo", False, "Chybí spustitelný model. V kořeni projektu spusťte ./cz-tax build.")
     else:
         try:
-            # Jednoduchy priklad overi i kompatibilitu programu s Pythonem a prilozena zneni.
-            data, quotes = with_quotes({"rok": 2026, "varianty": [{}]})
-            proof = build_receipt(data, quotes)
-            check("dpfo a citace", bool(proof["pravidla"]), "Zkušební výpočet a sestavení dokladu pro rok 2026.")
+            digest = file_digest(DPFO)
+            current, message = status(digest)
+            check("Sestavení", current, message if current else message + " Spusťte ./cz-tax build.")
+            if missing:
+                check("Hotový model", current, "Pro nové sestavení chybí " + ", ".join(missing) + ". Viz doc/rychly-start.md.")
+            if current:
+                # Jednoduchy priklad overi i kompatibilitu programu s Pythonem a prilozena zneni.
+                data, quotes = with_quotes({"rok": 2026, "varianty": [{}]})
+                proof = build_receipt(data, quotes)
+                check("dpfo a citace", bool(proof["pravidla"]), "Zkušební výpočet a sestavení dokladu pro rok 2026.")
         except (ValueError, KeyError, TypeError, OSError) as exc:
             check("dpfo a citace", False, f"{exc} Zkontrolujte zdroje a spusťte ./cz-tax build.")
-    return {"ok": all(c["ok"] for c in checks), "verze": version(), "kontroly": checks}
+    return {"ok": all(c["ok"] for c in checks), "verze": version(digest), "kontroly": checks}
 
 
 def run(as_json, term):

@@ -9,6 +9,10 @@ rumdl_version := "0.4.2"
 build:
     ./cz-tax build
 
+# ulozi balicek sestaveneho modelu pro totoznou platformu, vcetne zaznamu o sestaveni
+package-model target: build
+    python3 -BEs tools/build_model.py "$1"
+
 # zkontroluje Markdown bez sestaveni modelu
 rumdl:
     python3 -BEs tools/check_markdown.py {{rumdl_version}}

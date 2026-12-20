@@ -245,7 +245,9 @@ tyto závislosti nepotřebují. V CI běží kontrola prohlížeče v samostatn�
 
 [Testy v prohlížeči](../tests/test_report.py) kontrolují šířku tabulek a zalamování částek
 od 320 do 1 220 px, výběr myší i šipkami, světlý a tmavý režim, podklady, hledání v citacích
-i odkazy bez JavaScriptu. Z vytištěného PDF ověří formát A4 a obsah pro vybranou variantu.
+i odkazy bez JavaScriptu. U zpráv s volbou vzhledu ověřují také kontrast viditelného textu
+na plných podkladech a popisky ovládacích prvků. Z vytištěného PDF ověří formát A4, obsah pro vybranou
+variantu a krátký tisk pro konzultaci bez ostatních variant.
 
 U [plánu společníka](spolecnik.md) testy ověřují také změnu mzdy a výplaty, výběr základu
 pro porovnání a zapnutí zahraniční dividendy.
@@ -253,7 +255,7 @@ pro porovnání a zapnutí zahraniční dividendy.
 Po změně vzhledu spusťte `just update-previews`. Po úspěšných testech přepíše
 [náhled zprávy](obrazky/zprava.png) a [náhled terminálu](obrazky/terminal.png)
 podle [příkladu OSVČ](../examples/scenare/osvc.md). Obnoví také [náhled kontroly EPO](obrazky/epo.png)
-se syntetickým rozdílem v zálohách. Samotná kontrola obrázky nemění.
+se syntetickým rozdílem v zálohách a ostatní obrázky [galerie](galerie.md). Samotná kontrola obrázky nemění.
 
 ### Překlad scénářů
 

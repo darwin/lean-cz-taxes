@@ -1,0 +1,30 @@
+# Rozhodnutí 0031 – Přenos sestaveného modelu
+
+Datum: 2026-12-20 · Stav: přijato
+
+## Kontext
+
+Na stroji bez Leanu může Python spustit hotový program `dpfo` a sestavit doklad z místních předpisů.
+Po změně kódu či katalogu může starší program stále vracet věrohodné výsledky nad jinou verzí pravidel.
+
+## Rozhodnutí
+
+Po úspěšném `./cz-tax build` uloží [nástroj sestavení](../../tools/build_model.py) otisky zdrojů
+a programu, operační systém a architekturu. [Kontrola instalace](../../tools/doctor.py) porovná záznam
+se současným stavem před zkušebním výpočtem. Při shodě lze použít i [lokální balíček](../rychly-start.md#hotový-model)
+ze stejné platformy. Obsahuje pouze program a záznam. Přípravu balíčku spouští vývojář, nic se nepublikuje.
+
+## Zamítnuté alternativy
+
+- Datum souboru se může změnit i při kopírování. Otisk obsahu zůstane stejný.
+- Samotná revize Gitu nezachytí místní změny a vyžadovala by Git i u uživatele.
+- Celý pracovní adresář by přibalil zbytečné mezivýsledky a mohl by zahrnout soukromé soubory.
+- Veřejné balíčky pro různé platformy vyžadují vlastní ověřování původu a zkoušky na cílových systémech.
+  Tyto kroky zůstávají mimo místní sestavení.
+
+## Dopady
+
+Přenos předpokládá důvěryhodný zdroj balíčku a kompatibilní systémové knihovny. Otisky slouží
+ke zjištění změny obsahu. Původ programu musí příjemce ověřit zvlášť. Záznam nevstupuje do daňového
+výpočtu. [Snímek](../podklady.md#snímek-výpočtu) nadále sleduje i Python, šablony zpráv a manifest předpisů.
+Pro ověření důkazů ze zdrojů a kontrolu celého projektu je potřeba Lean s Lake.

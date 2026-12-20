@@ -10,7 +10,7 @@ Běžné příkazy [`cz-tax`](../cz-tax) vystačí s Pythonem 3.9 a jeho standar
 
 | Co potřebuji změnit | Kde začít |
 | --- | --- |
-| Příkaz, volby, nápověda | [scenario_cli.py](scenario_cli.py) řídí jednotlivé příkazy. [cli_help.py](cli_help.py) upravuje nápovědu a [completion.py](completion.py) z definic voleb vytváří doplňování pro shell. [doctor.py](doctor.py) ověřuje místní instalaci. |
+| Příkaz, volby, nápověda | [scenario_cli.py](scenario_cli.py) řídí jednotlivé příkazy. [cli_help.py](cli_help.py) upravuje nápovědu a [completion.py](completion.py) z definic voleb vytváří doplňování pro shell. [doctor.py](doctor.py) ověřuje místní instalaci. [build_model.py](build_model.py) sleduje vstupy sestavení a vytvoří přenositelný balíček pro stejnou platformu. |
 | Nový scénář | [scenario_init.py](scenario_init.py) vybere [šablonu](../examples/sablony/) a nastaví rok. Se snímky sdílí [private_files.py](private_files.py) pro vytvoření souboru bez přepsání původního. |
 | Zápis a diagnostika | [scenario_reader.py](scenario_reader.py) načte bloky `dane` a při každém vložení ověří [shodu verzí](../doc/scenare.md#verze-zápisu). [scenario_values.py](scenario_values.py) čte hodnoty a rozbaluje seznamy. [scenarios.py](scenarios.py) přeloží scénář do [JSON](../doc/vstup.md) a zachová původ údajů. |
 | Katalog polí | [scenario_catalog.py](scenario_catalog.py) vyhledá cestu od zvoleného kontextu v [katalogu JSON](../doc/gramatika/katalog-v1.json) pro [aktuální gramatiku](../doc/gramatika/v1.md). |

@@ -1,5 +1,11 @@
 # Změny pro uživatele
 
+## 21. prosince 2026
+
+- `doctor` rozpozná změny programu a vstupů sestavení. Pokud u staršího sestavení chybí záznam,
+  spusťte jednou `./cz-tax build`. [Hotový model](doc/rychly-start.md#hotový-model) lze přenést
+  na kompatibilní stroj a používat tam s Pythonem i bez Leanu.
+
 ## 20. prosince 2026
 
 ### Výsledky a soukromé zprávy

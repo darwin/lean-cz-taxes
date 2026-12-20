@@ -6,7 +6,8 @@ import hashlib
 import json
 import subprocess
 
-from model_cli import DPFO, MODEL, MODEL_LIBS, ROOT, build_receipt, money_json, run_model, with_quotes
+from build_model import file_digest, source_paths
+from model_cli import DPFO, MODEL, ROOT, build_receipt, money_json, run_model, with_quotes
 from private_files import write_private
 from progress import silent, track
 import review
@@ -35,21 +36,8 @@ def digest(value):
     return hashlib.sha256(money_json(canonical(value)).encode("utf-8")).hexdigest()
 
 
-def file_digest(path):
-    checksum = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            checksum.update(chunk)
-    return checksum.hexdigest()
-
-
 def model_paths():
-    paths = [ROOT / "cz-tax", MODEL / "lakefile.toml", MODEL / "lake-manifest.json", MODEL / "lean-toolchain"]
-    paths.extend(MODEL.glob("*.lean"))
-    # Diagnostika rocnich variant vklada katalog do programu pri sestaveni.
-    paths.append(ROOT / "doc/gramatika/katalog-v1.json")
-    for folder in MODEL_LIBS:
-        paths.extend((MODEL / folder).rglob("*.lean"))
+    paths = [ROOT / "cz-tax", *source_paths()]
     paths.extend((ROOT / "tools").glob("*.py"))
     paths.extend(ROOT / "tools" / name for name in ("report.css", "report.js", "report_theme.css",
                                                     "report_theme.js", "epo.css", "epo_form.css", "epo.js",
