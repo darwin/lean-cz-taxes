@@ -111,18 +111,18 @@ def centAmount (o : InputObj) (key : String) : Except String Rat := do
 def amountJson (x : Rat) : Json :=
   if x.den == 1 then toJson x.num else .num ⟨(x * 100).floor, 2⟩
 
-/-- Puvodni castka bez pruchodu pres Float. -/
-def preciseAmount (a : InputObj) (key : String) (signed : Bool := false) : Except String Rat := do
+/-- Za limitem smi byt jen nuly. Mocninu deseti omezime i pro velky exponent na vstupu. -/
+def preciseAmount (a : InputObj) (key : String) (places : Nat) (signed := false) : Except String Rat := do
   let .num n := a.field key .null | throw s!"{a.path}.{key}: chybí číslo"
-  let some units := wholeValue (n.mantissa * 1000000) n.exponent
-    | throw s!"{a.path}.{key}: nejvýše šest desetinných míst"
+  let some units := wholeValue n.mantissa (n.exponent - places)
+    | throw s!"{a.path}.{key}: počet desetinných míst nesmí překročit {places}"
   if !signed && units < 0 then throw s!"{a.path}.{key}: očekávám nezápornou částku"
-  return (units : Rat) / 1000000
+  return (units : Rat) / (10 ^ min n.exponent places : Nat)
 
 /-- Kurz za jednotku meny, popripade s kotaci za vice jednotek. -/
 def exchangeRate (a : InputObj) (currency : String) (units : Int := 1) : Except String Rat := do
   if units ≤ 0 then throw s!"{a.path}.jednotek: očekávám kladný počet jednotek"
-  let rate ← preciseAmount a "kurz"
+  let rate ← preciseAmount a "kurz" 6
   if rate ≤ 0 || (currency == "CZK" && (rate != 1 || units != 1)) then
     throw s!"{a.path}.kurz: neplatný kurz"
   return rate / units

@@ -261,13 +261,17 @@ V poli `broker.udalosti` má každý řádek stálé ID začínající písmenem
 Přiřazení `broker.udalosti = csv broker/dividendy.csv` používá [stejné cesty jako doklady DPH](../dph.md#doklady-z-csv).
 V odvozené variantě lze opravit jen `broker.udalosti.rijen.srazka = 200`.
 
+Částky v původní měně včetně nákupů, poplatků a srážek zadejte s přesností až na 20 desetinných míst.
+Totéž platí pro [zůstatky a hrubé obraty](../kontrakty.md#kontrola-hotovosti). Kurz má nejvýše šest
+desetinných míst. Doložené přepočty v Kč uvádějte na haléře.
+
 **Dividendy.** Každou výplatu zadejte jako `druh = dividenda` s těmito údaji.
 
 | Pole | Co doložit |
 | --- | --- |
 | `den`, `statZdroje` | Den výplaty v daném roce a zahraniční stát velkými písmeny. Sídlo brokera k určení státu nestačí. |
 | `mena`, `castka`, `srazka` | Třípísmenný kód, kladnou hrubou dividendu a skutečnou srážku v téže měně, i nulovou. Samotná čistá výplata nestačí. |
-| `kurz`, `jednotek` | Kolik Kč stojí daný počet jednotek měny. Částka, srážka i kurz mají až šest desetinných míst. Pro CZK zadejte obě pole 1. |
+| `kurz`, `jednotek` | Kolik Kč stojí daný počet jednotek měny. Pro CZK zadejte obě pole 1. |
 | `castkaKc`, `srazkaKc` | Doložený přepočet na haléře. U přesného výsledku jej lze vynechat. Při zlomku haléře potvrďte jeden ze sousedních haléřů. |
 | `prostyZapocet`, `sazbaSmlouvy` | Potvrzení `ano` u dividend bez výdajů a smluvní limit v procentech. Odlišné sazby v jednom státě vyžadují zvláštní posouzení. |
 

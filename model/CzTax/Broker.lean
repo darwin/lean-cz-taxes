@@ -45,11 +45,11 @@ private def dividend (a : InputObj) (id : String) (pay : Payment) (totals : Std.
   unless ← requiredFlag a "prostyZapocet" do
     throw s!"{a.path}.prostyZapocet: vyžaduji potvrzený prostý zápočet"
   if pay.original == 0 then throw s!"{a.path}.castka: chybí kladná hrubá dividenda"
-  let original ← preciseAmount a "srazka"
+  let original ← statementAmount a "srazka"
   let tax ← convert a "srazka" original pay.rate
   if original > pay.original || tax > pay.czk then throw s!"{a.path}.srazka: srážka převyšuje příjem"
-  let rate ← preciseAmount a "sazbaSmlouvy"
-  if rate > 100 || (rate * 100).den != 1 then throw s!"{a.path}.sazbaSmlouvy: zadejte 0 až 100 na dvě místa"
+  let rate ← preciseAmount a "sazbaSmlouvy" 2
+  if rate > 100 then throw s!"{a.path}.sazbaSmlouvy: zadejte 0 až 100 na dvě místa"
   let t := (totals.get? state).getD { rate }
   if rate != t.rate then throw s!"{a.path}.sazbaSmlouvy: různé sazby pro stejný stát"
   let entry := Json.mkObj [("castkaKc", amountJson pay.czk), ("srazkaKc", amountJson tax)]
@@ -132,7 +132,7 @@ private def sale (a : InputObj) (pay : Payment) (method : String) (initial : Rat
     throw s!"{a.path}.primeNabyti: očekávám přímo nabyté soukromé akcie bez přeměn a opcí"
   unless ← requiredFlag a "prirazeno" do
     throw s!"{a.path}.prirazeno: přiřaďte prodanou část k nákupu a všem souvisejícím výdajům"
-  if (← preciseAmount a "srazka") != 0 then throw s!"{a.path}.srazka: prodej se zahraniční srážkou nelze použít"
+  if (← statementAmount a "srazka") != 0 then throw s!"{a.path}.srazka: prodej se zahraniční srážkou nelze použít"
   if (← centAmount a "srazkaKc") != 0 then throw s!"{a.path}.srazkaKc: očekávám nulovou srážku"
   let purchase ← a.object "nakup" costKeys
   let (buy, rates) ← payment purchase method initial

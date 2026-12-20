@@ -246,6 +246,15 @@ class CatalogTests(unittest.TestCase):
         for key in ("tokBrokera", "dalsiTok"):
             self.assertEqual(lookup(self.catalog, "osoba", key + ".prijato")["definice"]["typ"], "halere")
 
+    def test_statement_precision(self):
+        for path, places in (("pohyby.a.castka", 20), ("zustatky.a.pocatek", 20), ("zustatky.a.prijmy", 20),
+                             ("udalosti.a.srazka", 20), ("udalosti.a.nakup.castka", 20),
+                             ("kontrakty.a.kurz", 6), ("kontrakty.a.castkaKc", 2)):
+            with self.subTest(path=path):
+                spec = lookup(self.catalog, "varianta", "broker." + path)["definice"]
+                self.assertTrue(self.accepts(spec, Decimal("999999999." + "0" * (places - 1) + "10")))
+                self.assertFalse(self.accepts(spec, Decimal("999999999." + "0" * places + "1")))
+
     def test_group_fields(self):
         for module, names in [
                 ("Broker", "broker"),
@@ -317,7 +326,9 @@ class CatalogTests(unittest.TestCase):
                     except ValueError:
                         continue
                 if "desetinnychMist" in definition and isinstance(value, Decimal):
-                    if value.normalize().as_tuple().exponent < -definition["desetinnychMist"]:
+                    # Decimal.normalize() by nejdriv zaokrouhlilo na presnost kontextu.
+                    decimals = format(value, "f").partition(".")[2].rstrip("0")
+                    if len(decimals) > definition["desetinnychMist"]:
                         continue
                 if "minimum" in definition and value < definition["minimum"]:
                     continue

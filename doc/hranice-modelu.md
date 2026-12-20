@@ -82,7 +82,8 @@ zakládá povinnost přímo odstavec 7.
   `dpp`.
 - [Výpis brokera](vstup/prijmy.md#výpis-brokera) přijímá za roky 2025–2027 soukromé dividendy jednoho rezidenta
   bez souvisejících výdajů. Druh příjmu, datum, kurz, stát a použití smlouvy potvrzuje uživatel.
-  Přepočet se kontroluje na haléře. [Směr zaokrouhlení](otazky.md#16-celé-koruny-u-zahraničního-zápočtu)
+  Částky v původní měně mají až 20 desetinných míst, kurz až šest. Přepočet se kontroluje na haléře.
+  [Směr zaokrouhlení](otazky.md#16-celé-koruny-u-zahraničního-zápočtu)
   úhrnů za stát na celé Kč zůstává otevřený. Potvrzené částky se nemění. U nepotvrzených umí
   [porovnání](vstup/prijmy.md#částky-po-přepočtu-měny) spočítat dopad na oba druhy základu i zápočet.
   [U osoby ve společném plánu](propojene-scenare.md#jak-připojit-soukromý-výpis) se výpis nekombinuje se

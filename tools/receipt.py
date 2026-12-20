@@ -2,6 +2,7 @@
 """Pripoji k vypoctu z Leanu citace v ucinnych znenich a vyklady oznacene ve zdrojovem kodu."""
 
 from collections import defaultdict
+from decimal import Decimal
 from functools import lru_cache
 import json
 import re
@@ -9,7 +10,7 @@ import sys
 
 import proofs
 from check_quotes import normalized, provision
-from model_cli import MODEL, ROOT, cell_value
+from model_cli import MODEL, ROOT, cell_value, money_json
 from source_batch import manifest, period_versions, version_key
 
 DPFO = "CzLaw.Zdp.Dpfo."
@@ -263,7 +264,7 @@ def receipt(data, evidence):
 
 if __name__ == "__main__":
     try:
-        payload = json.load(sys.stdin)
-        print(json.dumps(receipt(payload["data"], payload), ensure_ascii=False, separators=(",", ":")))
+        payload = json.load(sys.stdin, parse_float=Decimal)
+        print(money_json(receipt(payload["data"], payload)))
     except (OSError, KeyError, ValueError) as error:
         sys.exit(f"Doklad nelze sestavit: {error}")

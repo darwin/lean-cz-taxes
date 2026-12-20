@@ -38,8 +38,10 @@ Uveďte i měny bez pohybů. Povinné jsou `id`, `mena`, `pocatek` a `konec`. Z�
 Pro více účtů přidejte k zůstatkům a platbám `ucet` s místním ID. Výchozí ID je `hlavni`.
 U přiřazeného nákupu a poplatku se přebírá účet nadřazené události.
 
-Model přičte k počátku všechny příjmy roku a odečte výdaje podle `den` v původní měně na šest desetinných
-míst. V příkladu tak k 1 000 EUR přičte 4 800 EUR, odečte 796 EUR a 4 EUR a porovná výsledek s 5 000 EUR.
+Model přičte k počátku všechny příjmy roku a odečte výdaje podle `den` v původní měně.
+Pohyby, zůstatky i hrubé obraty mohou mít až 20 desetinných míst. Model je porovnává přesně.
+I rozdíl `0,00000000000000000001` znamená nesoulad. Přesnější údaj model odmítne bez zaokrouhlení.
+V příkladu k 1 000 EUR přičte 4 800 EUR, odečte 796 EUR a 4 EUR a porovná výsledek s 5 000 EUR.
 Volitelná pole `prijmy`, `vydaje` a `pocet` porovnají hrubé obraty a počet nenulových pohybů.
 Dividenda a nenulová srážka jsou dva pohyby. Dvě vynechané platby +100 a −100 ve stejné měně
 se v zůstatku ztratí, v obratech a počtu je uvidíte.
@@ -51,10 +53,11 @@ U druhu `ostatni` doložte v `posouzeni`, jak byl pohyb daňově vyřešen. Bez 
 roční výpočet se zastaví. Tyto pohyby samy do daně nevstupují. Neopakujte zde už zadané platby.
 V propojeném plánu s dalšími pohyby zadejte skutečné `tokBrokera.prijato` a `tokBrokera.zaplaceno`.
 
-V JSON je výsledek v `hotovost`, v ročním dokladu v `broker.hotovost`. Při nesouladu uvidíte rozdíl
-vypočteného stavu proti výpisu. Opravte podklad před výpočtem daně. Bez zůstatků hlásí kontrola
-`neovereno` i s `--strict`. Příznak `broker.overitHotovost = ano` jejich zadání vyžaduje.
-Zadané zůstatky se kontrolují vždy.
+V JSON je výsledek v `hotovost`, v ročním dokladu v `broker.hotovost`. Při dalším zpracování čtěte čísla
+přesně, v Pythonu například pomocí `json.loads(text, parse_float=Decimal)` s typem `Decimal` z modulu `decimal`.
+Při nesouladu uvidíte rozdíl vypočteného stavu proti výpisu. Opravte podklad před výpočtem daně.
+Bez zůstatků hlásí kontrola `neovereno` i s `--strict`. Příznak `broker.overitHotovost = ano` jejich zadání
+vyžaduje. Zadané zůstatky se kontrolují vždy.
 
 ## Co připravit z výpisu
 

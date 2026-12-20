@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import copy
+from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
 
@@ -101,7 +102,12 @@ def annual_query(entry, variant):
     return query
 
 
-def assess(entry, variant, calculate=run_model):
+def annual_model(query):
+    """Doklad roku obsahuje i puvodni castky z vypisu brokera."""
+    return run_model(query, parse_float=Decimal)
+
+
+def assess(entry, variant, calculate=annual_model):
     """Rok bez vyhlasenych parametru se pocita s predpokladem a vysledek ho nese."""
     data = single_person_batch(annual_query(entry, variant), calculate)
     return dict(data["varianty"][0], odhad=data.get("odhad"))
@@ -208,7 +214,7 @@ def carry(previous, variant, year, month, pending, term, *, employer=False):
     return carried, notes, later
 
 
-def compute(years, notify=silent, calculate=run_model):
+def compute(years, notify=silent, calculate=annual_model):
     results, pending = [], []
     for entry in track(years, "Počítám roky", notify):
         variant = copy.deepcopy(entry["vlastni"])

@@ -5,6 +5,12 @@ import CzTax.Input
 namespace CzTax.Broker
 open Lean
 
+/-- Platby, srazky, obraty a zustatky v puvodni mene maji stejnou presnost. -/
+def statementPlaces : Nat := 20
+
+def statementAmount (a : InputObj) (key : String) (signed := false) : Except String Rat :=
+  preciseAmount a key statementPlaces signed
+
 structure Payment where
   day : Std.Time.PlainDate
   rate : Rat
@@ -57,7 +63,7 @@ def payment (a : InputObj) (method : String) (rates : Rates) : Except String (Pa
   let key := currency ++ (if method == "denni" then toString day else toString day.year.toInt)
   if (rates.quotes.get? key).any (· != rate) then
     throw s!"{a.path}.kurz: různý kurz téže měny pro stejné období"
-  let original ← preciseAmount a "castka"
+  let original ← statementAmount a "castka"
   let czk ← convert a "castka" original rate
   return (⟨day, rate, original, czk⟩,
     ⟨rates.methods.insert day.year.toInt method, rates.quotes.insert key rate⟩)

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Vypis brokera od radku CSV po rocni dan, doklad a navod EPO."""
 
+from decimal import Decimal
 import hashlib
 import json
 import unittest
@@ -284,6 +285,30 @@ class BrokerTests(ScenarioCase):
         missing, = json.loads(self.cli("pending", self.scenario, "--json"))["oddily"][0]["chybi"]
         self.assertEqual((missing["soubor"], missing["radek"], missing["sloupec"]), ("vypis.csv", 2, 7))
 
+    def test_statement_and_conversion_precision(self):
+        event = dict(payment("2026-04-15", Decimal("10.00000000000000000001"), "EUR", Decimal("25.000001")),
+                     druh="dividenda", statZdroje="A", srazka=Decimal("1.50000000000000000001"),
+                     sazbaSmlouvy=15, prostyZapocet=True, castkaKc=250, srazkaKc=Decimal("37.50"))
+        broker = dict(metodaKurzu="denni", zaklad="obecny", udalosti=dict(a=event),
+                      potvrzeni=dict(A=dict(dan=37)), zustatky=dict(e=dict(mena="EUR", pocatek=0, konec=Decimal("8.5"))))
+        data = dict(rok=2026, varianty=[dict(broker=broker)])
+        row = run_model(data, parse_float=Decimal)["varianty"][0]["broker"]
+        cash, = row["hotovost"]["ucty"]
+        self.assertEqual((cash["prijmy"], cash["vydaje"], cash["rozdil"]), (event["castka"], event["srazka"], 0))
+        self.assertEqual(row["vstup"]["kapital"]["ostatni"], 250)
+        for field, value, reason in [
+                ("castka", "10.000000000000000000001", "překročit 20"),
+                ("srazka", "1.500000000000000000001", "překročit 20"),
+                ("kurz", "25.0000001", "překročit 6"),
+                ("castkaKc", "250.001", "haléře"), ("srazkaKc", "37.501", "haléře"),
+                ("sazbaSmlouvy", "15.001", "překročit 2")]:
+            with self.subTest(field=field):
+                before = event[field]
+                event[field] = Decimal(value)
+                with self.assertRaisesRegex(ValueError, field + ".*" + reason):
+                    run_model(data)
+                event[field] = before
+
     def test_invalid_payments(self):
         for before, after, key in [
                 (";300;25", ";;25", "srazka"), (";300;25", ";2001;25", "srazka"),
@@ -512,6 +537,66 @@ class CashTests(ScenarioCase):
 
     def inspect(self):
         return run_model(dict(rok=2026, broker=self.broker), "kontrakty")
+
+    def test_csv_precision_through_receipts_and_snapshot(self):
+        # Vice nez 28 platnych cislic. Rozdil jedne platby nesmi zaniknout ani u velkeho zustatku.
+        start = Decimal("-999999999.12345678901234567892")
+        end = Decimal("-999999999.12345678901234567891")
+        step = Decimal("1e-20")
+        balances = self.root / "z.csv"
+        balances.write_text("id;mena;pocatek;konec;prijmy;vydaje;pocet\n"
+                            f"eur;EUR;{start};{end};0.00000000000000000001;0;1\n")
+        (self.root / "p.csv").write_text("id;den;mena;castka;smer;druh;doklad\n"
+                                         "a;2026-01-03;EUR;0,000000000000000000010;prijem;vklad;Vklad\n")
+        code = ("zamestnani = 589000\nbroker.metodaKurzu = denni\nbroker.overitHotovost = ano\n"
+                "broker.zustatky = csv z.csv\nbroker.pohyby = csv p.csv")
+        path = self.write("rok 2026\nvarianta Test\n" + code)
+        audit = json.loads(self.cli("kontrakty", path, "--strict", "--json"), parse_float=Decimal)["varianty"][0]
+        cash = audit["hotovost"]
+        row, = cash["ucty"]
+        self.assertEqual((row["pocatek"], row["prijmy"], row["konec"], row["vypocteno"]), (start, step, end, end))
+        self.assertEqual(row["pohyby"][0]["castka"], step)
+        self.assertIn(" + 0.00000000000000000001 ", self.cli("kontrakty", path))
+        data = compile_document(path).data
+        annual = json.loads(self.cli("run", path, "--json"), parse_float=Decimal)
+        direct = run_model(data, "--json", parse_float=Decimal)
+        series = self.write("roky\nrok 2026\n" + code + "\nrok 2027 z 2026", "roky.md")
+        years = json.loads(self.cli("years", series, "--json"), parse_float=Decimal)
+        saved = self.root / "snimek.json"
+        self.cli("snapshot", path, "--ucel", "dan", "--out", saved)
+        snapshot = json.loads(saved.read_text(), parse_float=Decimal)["vysledek"]["doklady"][0]
+        expected = annual["varianty"][0]["broker"]["hotovost"]
+        self.assertEqual(expected["ucty"][0]["vypocteno"], end)
+        for record in (direct["varianty"][0], years["roky"][0], snapshot["varianty"][0]):
+            self.assertEqual(record["broker"]["hotovost"], expected)
+        balances.write_text(balances.read_text().replace(str(end), str(start)))
+        self.assertIn("rozdíl 0.00000000000000000001", self.cli("kontrakty", path, "--strict", error=True))
+        replay = json.loads(self.cli("compare", saved, "--json"))
+        self.assertTrue(replay["shodaVstupu"] and replay["shodaVysledku"])
+
+    def test_last_decimal_place(self):
+        fee = self.broker["kontrakty"]["koupe"]["nakladyKontraktu"]["naklad"]
+        fee["castka"] = Decimal("4.00000000000000000001")
+        cash = run_model(dict(rok=2026, broker=self.broker), "kontrakty", parse_float=Decimal)["hotovost"]
+        self.assertEqual(cash["stav"], "nesouhlasi")
+        self.assertEqual(cash["ucty"][0]["rozdil"], Decimal("-1e-20"))
+        self.assertEqual(len(cash["chyby"]), 2)
+        with self.assertRaisesRegex(ValueError, r"zustatky.eura.konec.*rozdíl -0\.00000000000000000001"):
+            run_model(self.data)
+        balance = self.broker["zustatky"]["eura"]
+        balance.update(vydaje=Decimal("800.00000000000000000001"), konec=Decimal("4999.99999999999999999999"))
+        with self.assertRaisesRegex(ValueError, "castkaKc"):
+            run_model(self.data)
+        fee["castkaKc"] = 100
+        self.assertEqual(self.inspect()["celkem"], 60000)
+        self.assertEqual(run_model(self.data)["varianty"][0]["broker"]["hotovost"]["stav"], "souhlasi")
+        for key in ("pocatek", "konec", "prijmy", "vydaje"):
+            with self.subTest(key=key):
+                before = balance[key]
+                balance[key] = Decimal("1e-21")
+                with self.assertRaisesRegex(ValueError, key + ".*překročit 20"):
+                    self.inspect()
+                balance[key] = before
 
     def test_synthetic_statement(self):
         # Jen smysleny priklad pro navod. Kontrolni stavy nepocitame z obchodu.

@@ -26,12 +26,31 @@ private structure Movement where
   amount : Rat
   field : String
 
-private def decimal (x : Rat) : Json :=
-  if x.den == 1 then toJson x.num else .num ⟨(x * 1000000).floor, 6⟩
+-- Jmenovatel plateb i jejich souctu a rozdilu deli 10 ^ statementPlaces.
+-- Kratke castky zapiseme bez doplnovani nul na plnou presnost.
+private def decimalNumber (x : Rat) : JsonNumber := Id.run do
+  let mut scale := 1
+  let mut places := 0
+  for _ in [:statementPlaces] do
+    if scale % x.den == 0 then break
+    scale := scale * 10
+    places := places + 1
+  return ⟨x.num * (scale / x.den : Nat), places⟩
+
+private def decimal (x : Rat) : Json := .num (decimalNumber x)
+
+-- Drobne rozdily v hlaseni ukazeme bez vedeckeho zapisu JSON.
+private def cashText (x : Rat) : String :=
+  let n := decimalNumber x
+  let digits := n.mantissa.natAbs.repr
+  if digits.length > n.exponent then toString n
+  else
+    let zeros := String.ofList (List.replicate (n.exponent - digits.length) '0')
+    (if x < 0 then "-0." else "0.") ++ zeros ++ digits
 
 private def movement (a : InputObj) (outgoing : Bool) (owner := "hlavni") (key := "castka") :
     Except String Movement := do
-  let value ← preciseAmount a key
+  let value ← statementAmount a key
   return ⟨← account a owner, ← currencyCode a, ← requiredDate a "den",
     if outgoing then -value else value, a.path ++ "." ++ key⟩
 
@@ -61,7 +80,7 @@ private def collect (b : InputObj) (year : Nat) : Except String (Array Movement 
       let owner ← account a
       if contract then
         if a.field "smer" .null == .str "zadny" then
-          if (← preciseAmount a "castka") != 0 then throw s!"{a.path}.castka: chybí směr platby"
+          if (← statementAmount a "castka") != 0 then throw s!"{a.path}.castka: chybí směr platby"
         else items := items.push (← movement a (← outgoing a))
       else
         items := items.push (← movement a false)
@@ -116,8 +135,8 @@ def auditCash (year : Nat) (b : InputObj) : Except String CashAudit := do
     let currency ← currencyCode a
     if seen.contains (owner, currency) then throw s!"{a.path}: opakovaný zůstatek {owner} {currency}"
     seen := seen.insert (owner, currency)
-    let start ← preciseAmount a "pocatek" true
-    let finish ← preciseAmount a "konec" true
+    let start ← statementAmount a "pocatek" true
+    let finish ← statementAmount a "konec" true
     let payments := items.filter (fun m => m.account == owner && m.currency == currency)
     let income := payments.foldl (fun x m => x + max m.amount 0) (0 : Rat)
     let expenses := payments.foldl (fun x m => x + max (-m.amount) 0) (0 : Rat)
@@ -125,9 +144,10 @@ def auditCash (year : Nat) (b : InputObj) : Except String CashAudit := do
     for (key, value) in [("konec", balance), ("prijmy", income), ("vydaje", expenses), ("pocet", (payments.size : Rat))] do
       unless a.fields.contains key do continue
       let expected ← if key == "pocet" then do pure ((← requiredAmount a key) : Rat)
-        else if key == "konec" then pure finish else preciseAmount a key
+        else if key == "konec" then pure finish else statementAmount a key
       if value != expected then
-        errors := errors.push s!"{a.path}.{key}: {owner} {currency}, vypočteno {(decimal value).compress}, výpis {(decimal expected).compress}, rozdíl {(decimal (value - expected)).compress}"
+        errors := errors.push (s!"{a.path}.{key}: {owner} {currency}, vypočteno {cashText value}, " ++
+          s!"výpis {cashText expected}, rozdíl {cashText (value - expected)}")
     let paths := payments.map fun m => Json.mkObj [("pole", toJson m.field), ("den", toJson (toString m.day)),
       ("castka", decimal m.amount)]
     rows := rows.push (Json.mkObj [("id", toJson id), ("ucet", toJson owner), ("mena", toJson currency),

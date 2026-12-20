@@ -130,7 +130,8 @@ def partial(data, both, purpose, notes, subjects, skipped):
 def cash_lines(cash):
     status = {"souhlasi": "souhlasí", "nesouhlasi": "nesouhlasí", "neovereno": "neověřeno"}[cash["stav"]]
     yield f"Kontrola hotovosti · {status}"
-    for row in cash["ucty"]:
+    for account in cash["ucty"]:
+        row = {k: format(v, "f") if isinstance(v, Decimal) else v for k, v in account.items()}
         yield (f"{row['ucet']} · {row['mena']} · počátek {row['pocatek']} + {row['prijmy']} − {row['vydaje']} "
                f"= {row['vypocteno']} · výpis {row['konec']} · rozdíl {row['rozdil']}")
     yield from cash["chyby"]

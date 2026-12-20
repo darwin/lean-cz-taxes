@@ -15,8 +15,10 @@ co se liší od rekapitulace a co ještě vyžaduje rozhodnutí uživatele.
 3. Sepiš typy záznamů a jejich počty. Každý zdrojový řádek musí mít cílové ID nebo vysvětlení, proč se
    nezapočítal. Uchovej i vazbu mezi poplatkem a obchodem. U oprav a storen rozliš původní a platný záznam.
    Neznámý typ označ k posouzení. Nevytvářej řádek, který jen dorovná rozdíl.
-4. Převod nejdřív vyzkoušej na malém příkladu se známým výsledkem. Částky čti jako desetinná čísla
-   v původní měně. V CSV projektu používej UTF-8, oddělovač středník a jedinečná ID začínající písmenem.
+4. Převod nejdřív vyzkoušej na malém příkladu se známým výsledkem. Původní částky, poplatky, srážky,
+   zůstatky a obraty čti přesně jako desetinná čísla. Zachovej až 20 desetinných míst. Vyšší přesnost
+   ohlas u konkrétního řádku, hodnotu nezaokrouhluj. Kurzy mají až šest míst, potvrzené částky v Kč dvě.
+   V CSV projektu používej UTF-8, oddělovač středník a jedinečná ID začínající písmenem.
    V [katalogu polí](../../../doc/gramatika/katalog-v1.json) ověř hlavičky a povinné údaje.
 
 ## Zkušební převod XML
