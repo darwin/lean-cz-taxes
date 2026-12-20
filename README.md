@@ -144,6 +144,8 @@ od vstupu přes ustanovení zákona a chování formuláře až po důkaz v Lean
 U [dvou skupin derivátů](examples/scenare/vyklady.md) zjistíte, o kolik se při společném a odděleném
 omezení výdajů změní daň a zůstatky ztrát. V [plánu s několika firmami](doc/propojene-scenare.md#změní-výklad-výběr-firmy)
 zjistíte i to, zda seskupení změní volbu mezi mzdou a výplatou zisku. Zařazení obchodů zůstává k posouzení.
+Z [výpisu jednotlivých kontraktů](doc/kontrakty.md) lze ověřit i dopad na každý rok,
+zápočet s kryptoaktivy a cenu akcií při uplatnění či přiřazení opce.
 
 [Roční výpočet DPFO v CzTax](CzTax/README.md) standardně používá [korekce podle EPO](CzFixes/README.md)
 doložené pro roky 2025 a 2026.

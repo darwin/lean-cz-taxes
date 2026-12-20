@@ -1,0 +1,4 @@
+id;kontrakt;nastroj;role;plneni;obchod;narok;den;vyporadani;mnozstvi;smer;mena;kurz;jednotek;castka;definitivni;pravidla;bezPoplatku;akcie;pocetAkcii
+premie;putA;put;kratka;otevreni;2026-03-02;2026-03-02;2026-03-03;2026-03-03;1;prijem;CZK;1;1;10000;ano;Doklad P;ano;;
+nabyti;putA;put;kratka;prirazeni;2026-04-15;2026-04-15;2026-04-17;2026-04-17;1;vydaj;CZK;1;1;200000;ano;Doklad N;ano;davkaA;100
+odprodej;putA;put;kratka;prodejAkcii;2026-09-10;2026-09-10;2026-09-14;2026-09-14;1;prijem;CZK;1;1;240000;ano;Doklad O;ano;davkaA;100

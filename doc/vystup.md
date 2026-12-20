@@ -149,7 +149,7 @@ s pravidly a výklady pomocí dvou společných slovníků v kořeni dokladu.
 | `rozdilProtiZakladu` | U odvozené varianty rozdíl odvodů a čistého toku proti přímému základu |
 | `deklarace` | Jména použitých deklarací. Pod stejným jménem v `pravidla` najdete druh citace, ustanovení, znění, ELI uzlu a doslovný text. |
 | `vyklady` | Stálé identifikátory výkladů. V kořenovém `vyklady` vedou k textu komentáře a jeho umístění v kódu. |
-| `pouziteVyklady` | Jen u [skupin derivátů](#jak-číst-porovnání-výkladů). Popis hypotézy, původ volby, vstupy a jejich přiřazení. |
+| `pouziteVyklady` | U [skupin a kontraktů](#jak-číst-porovnání-výkladů). Popis hypotézy, původ volby, vstupy a jejich přiřazení. |
 | `korekce` | Jen skutečně provedené úpravy. Při shodě je seznam prázdný. |
 
 Nevypočtenou částku poznáte podle `null`. [Známá nula](#nula-chybějící-údaj-a-pomlčka) zůstává číslem. V `radky` jsou celé částky čísla, zlomky mají
@@ -162,6 +162,12 @@ U [skupin derivátů](vstup/ostatni.md#porovnání-dvou-skupin) má roční výs
 U každé hypotézy uvádí ID, revizi, předpoklady, nepočítané možnosti, zdroje a vazbu na pravidla.
 V `vstupy` najdete obě původní skupiny. V `skupiny` je jejich přiřazení, příspěvek k základu
 a neuplatněné výdaje. U Markdownu obsahuje `puvod` i místa zadání částek a případné uložené volby.
+
+U [kontraktů](kontrakty.md) mají `vstupy` ID události a kontraktu, rok přidělení a druh.
+V `skupiny` je i osvobození. `tokKontraktu` zachycuje pohyby před daní. `akcie` sledují dávku
+od připsání po prodej. `drivejsiPosouzeni` uchová původní zacházení s prémií odděleně od volby.
+Při neúplném výpisu obsahuje `neuplneKontrakty` jen dílčí přehled a `celkem` zůstává neurčené.
+V porovnání více let odkazují indexy `rozdilyCelkem` do `celkem` a roční rozdíly do `vetve`.
 
 V [porovnání](scenare.md#porovnání-výkladů) čtěte nejprve `kontrola` a `vetve`. U každé větve najdete
 variantu, výklad, režim korekcí a stav. Při `spocteno` je `hodnota` výsledkem pro zvolený účel.

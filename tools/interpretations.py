@@ -23,6 +23,17 @@ def personal(doc, index, subject):
 
 
 def calculate(data, both, purpose, strict, notes=None, skipped=(), subjects=()):
+    try:
+        return complete(data, both, purpose, strict, notes, skipped, subjects)
+    except ValueError as error:
+        if not strict and ("Dílčí přehled" in str(error) or "Viz příkaz kontrakty" in str(error)):
+            from contracts import partial
+            if result := partial(data, both, purpose, notes, subjects, skipped):
+                return result
+        raise
+
+
+def complete(data, both, purpose, strict, notes, skipped, subjects):
     if isinstance(data, dict) and "roky" in data:
         from contract_years import compare
         if skipped:
@@ -153,6 +164,14 @@ def description(view):
     yield from view["omezeni"]
     for source in view["zdroje"]:
         yield f"{source['rozsah']} {source['cesta']} ({source['overeno']})"
+    for lot in view.get("akcie", []):
+        treatment = "s prémií u akcií" if lot["premieUAkcii"] else "s oddělenou prémií"
+        yield (f"{lot['akcie']} · {lot['pocetAkcii']} akcií od {lot['nabyti']} · "
+               f"pořizovací cena {money(lot['porizovaciCena'])} · {treatment}")
+        if sale := lot["prodej"]:
+            held = "splněn" if lot["casovyTest"] else "nesplněn"
+            yield (f"Prodej {lot['prodejId']} · převod {sale['prevod']} · tržba {money(sale['trzba'])} · "
+                   f"další výdaje {money(sale['vydaje'])} · časový test {held}")
     for group in view["vstupy"]:
         yield (f"{group['id']} · {group['vymezeni']} · příjmy {money(group['prijmy'])}, "
                f"výdaje {money(group['vydaje'])}")
@@ -192,6 +211,11 @@ def decision_lines(goal):
 
 def survey_sections(result):
     from linked_report import best
+    for audit in result.get("neuplneKontrakty", []):
+        lines = [f"Dílčí pohyby kontraktů {money(audit['dilciTok'])} · celková daň neurčena"]
+        lines.extend(f"Vynecháno {row['kontrakt']} ({', '.join(row['udalosti'])}) · {row['duvod']}"
+                     for row in audit["vynechane"])
+        yield f"{audit['rok']} · {audit['nazev']} · {audit['subjekt']}", lines
     for summary in result.get("zavery", []):
         docs = [d for d in result["doklady"] if d["korekce"] == summary["korekce"]]
         outcomes = {"jediny": f"Jediný společný vítěz · {summary['jedinySpolecny']}",

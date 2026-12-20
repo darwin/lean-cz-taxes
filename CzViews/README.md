@@ -10,7 +10,9 @@ Při upřesnění popisu zvyšte revizi. Stav opory a zdroj vysvětlují rozsah 
 [Rekonstrukce pozic](Zdp/Dpfo/Events.lean) ověřuje otevření a vypořádání kontraktu podle událostí.
 Při částečném uzavření nebo chybějících podkladech zachová důvod a ID pozice.
 [Výklady plnění](Zdp/Dpfo/Contracts.lean) přiřazují události ke konkrétnímu roku a druhu.
-[Ukázka](../doc/kontrakty.md) vysvětluje dopady včetně dalších příjmů téhož druhu.
+[Vypořádání akciemi](Zdp/Dpfo/Stock.lean) přiřazuje prémii k jediné dávce.
+Věty `premium_once`, `payments_preserved` a `allocation_conserved` ověřují výlučnost přiřazení,
+shodu částek a rozdělení mezi dva roky. [Ukázka](../doc/kontrakty.md) vysvětluje dopady včetně dalších příjmů téhož druhu.
 
 ## Seskupení derivátů
 

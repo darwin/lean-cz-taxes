@@ -201,6 +201,13 @@ def prepare (year : Nat) (path : String) (input : Json) (mode : ViewInput.Mode :
       flow := {flow with contracts := some (l.cash year)}
       pure (some p, [("kontrakty", l.json year)])
     else pure (none, [])
+  if let some p := projection then
+    for lot in p.lots do
+      let some sale := lot.transfer | continue
+      if sale.transferred.year.toInt != (year : Int) then continue
+      let some row := lot.sale | throw s!"{lot.id}: chybí doklad o prodeji akcií"
+      sales := sales.push (stockSale sale)
+      ids := ids.push row.id
   let mut derived := derived
   if !sales.isEmpty then
     unless ← requiredFlag b "vsechnyProdeje" do
@@ -209,7 +216,7 @@ def prepare (year : Nat) (path : String) (input : Json) (mode : ViewInput.Mode :
       let .obj other := raw | throw s!"{path}.ostatni musí být objekt"
       if other.contains "akcie" then throw s!"{path}.ostatni.akcie: prodeje už vyplývají z výpisu"
     derived := ("ostatni", Json.mkObj [("akcie", .arr sales)]) :: derived
-  else if b.fields.contains "vsechnyProdeje" then
+  else if b.fields.contains "vsechnyProdeje" && !(pending && active) then
     throw s!"{b.path}.vsechnyProdeje: chybí spárované prodeje"
   let patch := Json.mkObj derived
   let audit := Json.mkObj (extra ++ [("podklady", .obj b.fields), ("prepocet", Json.mkObj converted),
@@ -221,7 +228,10 @@ def prepare (year : Nat) (path : String) (input : Json) (mode : ViewInput.Mode :
 def Prepared.sourceError (r : Prepared) (path msg : String) : String := Id.run do
   for (id, i) in r.saleIds.toList.zipIdx do
     let field := s!"{path}.ostatni.akcie[{i}]"
-    if msg.startsWith field then return msg.replace field s!"{path}.broker.udalosti.{id}"
+    if msg.startsWith field then
+      let attached := r.projection.any fun p => p.lots.any fun l => l.sale.any (·.id == id)
+      let group := if attached then "kontrakty" else "udalosti"
+      return msg.replace field s!"{path}.broker.{group}.{id}"
   return msg
 
 end CzTax.Broker

@@ -85,8 +85,10 @@ def checks(data, notes, subjects):
     if "roky" in data:
         entries = read_years({k: v for k, v in data.items() if k != "druh"}, notes, comparing=True)
     else:
-        values = run_model(dict(varianty=data["varianty"]), "rozbal", parse_float=Decimal)
-        entries = [dict(rok=data["rok"], vlastni=row, zdroje=src) for row, src in zip(values, notes)]
+        variants = [dict(row, nazev=row.get("nazev", f"varianta {i}")) for i, row in enumerate(data["varianty"], 1)]
+        values = run_model(dict(varianty=variants), "rozbal", parse_float=Decimal)
+        entries = [dict(rok=data.get("rok", 2026), vlastni=row, zdroje=notes[i] if notes else {})
+                   for i, row in enumerate(values)]
     for entry in entries:
         for key, who in people(entry).items():
             broker = who.get("broker", {})
@@ -97,6 +99,20 @@ def checks(data, notes, subjects):
             audit = run_model(dict(rok=entry["rok"], broker=broker), "kontrakty", parse_float=Decimal)
             yield dict(rok=entry["rok"], nazev=entry["vlastni"].get("nazev", str(entry["rok"])),
                        subjekt=key, puvod=origin, historie=entry.get("historie", []), **audit)
+
+
+def partial(data, both, purpose, notes, subjects, skipped):
+    """Castecny vysledek uchova puvodni radky i ve snimku. Zadny danovy odhad za neuplny druh."""
+    results = list(checks(data, notes, subjects))
+    if not any(r["vynechane"] for r in results):
+        return None
+    period = results[0]["rok"]
+    if period != results[-1]["rok"]:
+        period = f"{period}–{results[-1]['rok']}"
+    return dict(druh="vyklady", rok=period, obeKorekce=both, doklady=[], vetve=[], rozdily=[],
+                neuplneKontrakty=results, celkem=None,
+                kontrola=dict(ucel="dan" if purpose == "auto" else purpose, srovnatelne=False, uplne=False,
+                              vynechane=list(skipped), polozky=[], upozorneni=[]))
 
 
 def inspect(document, args):

@@ -325,6 +325,10 @@ pole. [Pravidla sloučení](vstup.md#varianta-ze-základu) i výpočet rozdílů
 
 ## Porovnání výkladů
 
+U [jednotlivých kontraktů](kontrakty.md) začněte příkazem `kontrakty`. Poté spusťte `vyklady` nebo
+`diff --vyklady`. Uvidíte použitelné možnosti pro doložená plnění. I v [řadě let](kontrakty.md#přelom-let)
+můžete vynechat `volbaVykladu.kontrakty`. Při chybějícím uzavření nevznikne celkový výpočet.
+
 Když máte [dvě vymezené skupiny derivátů](vstup/ostatni.md#porovnání-dvou-skupin) a chcete zjistit,
 zda na jejich seskupení záleží, spusťte nad [příkladem](../examples/scenare/vyklady.md) oba výpočty.
 
@@ -566,7 +570,8 @@ Výsledek vypíše `dph`. S dalšími poli použijte `pending` a `dph --formy`.
 | `show` | Rozbalené vstupy se souborem, řádkem a sloupcem přiřazení. U řady let také původ přenesených částek. |
 | `diff` | Rozdíly proti přímému základu podle vybraného účelu. S `--detail` i změněná pole. |
 | `run` | Roční tabulka. S `--json` celý [doklad s pravidly a korekcemi](vystup.md#doklad-v-json). |
-| `vyklady` | [Obě hypotézy seskupení derivátů](#porovnání-výkladů). S `--obe-korekce` také druhý režim korekcí. |
+| `kontrakty` | [Průběh pozic a platby](kontrakty.md) včetně vynechaných ID. |
+| `vyklady` | [Hypotézy nad skupinami či kontrakty](#porovnání-výkladů). S `--obe-korekce` také druhý režim korekcí. |
 | `report` | [Zpráva o variantách](nastroje.md#zpráva-o-variantách) v Markdownu, s `--html` v HTML. |
 | `years` | Výpočet řady let s přenosy a poznámkami k chybějícím podkladům. |
 | [`epo guide`, `epo export`, `epo check`](epo.md) | Návod, pracovní XML nebo srovnání s přiznáním fyzické osoby za rok 2025 nebo 2026. |

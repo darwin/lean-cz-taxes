@@ -349,7 +349,9 @@ def references(result, section):
 def summary_fields(result):
     """Rozlisime zmenu prehledu let od zmeny jednotlivych dokladu."""
     data = {f"soucet.{key}": value for key, value in result.get("soucet", {}).items()}
-    for outcome in result.get("celkem", []) if result.get("druh") == "vyklady" else []:
+    if result.get("neuplneKontrakty"):
+        data["neuplneKontrakty"] = result["neuplneKontrakty"]
+    for outcome in (result.get("celkem") or []) if result.get("druh") == "vyklady" else []:
         data[f"celkem.{outcome['id']}.{outcome['korekce']}"] = outcome
     for branch in result.get("vetve", []):
         if "historie" in branch:

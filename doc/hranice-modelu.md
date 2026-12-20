@@ -130,6 +130,8 @@ Vstupy · [Ostatní příjmy](vstup/ostatni.md#ostatní-příjmy)
   Pokusy se samostatným druhem a s výdajem propadlé opce nenahrazují individuální posouzení.
 - Přes [přelom let](kontrakty.md#přelom-let) porovnáváme inkaso, přiřazení odkupu k prémii a uzavření
   pozice. Řada přepočte i dřívější roky. Vychází z doložené historie. Sama neopravuje podaná přiznání.
+- U [vypořádání akciemi](kontrakty.md#vypořádání-akciemi) porovnáváme samostatnou prémii s jejím
+  přiřazením k ceně, tržbě či výdajům jediné dávky. Zvlášť doložte datum připsání a budoucí převod.
 - U [derivátů](vstup/ostatni.md#deriváty) přijímá model za roky 2025–2027 roční úhrny jediného potvrzeného
   samostatného druhu v § 10. Uživatel potvrzuje zařazení, období, posouzení osvobození i přiřazení výdajů
   ke zdanitelným příjmům (`derivatives.scope`). Model neuplatňuje na tyto úhrny limit 50 000 Kč ani testy

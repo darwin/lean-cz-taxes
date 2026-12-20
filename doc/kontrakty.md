@@ -106,3 +106,33 @@ V prvním z nich by při již zdaněné celé prémii bylo třeba řešit změnu
 o 12 000 Kč a současně vykázání výsledku v roce 2026. Doklad označí potřebu ověřit původní přiznání.
 Nerozhoduje o přípustnosti ani lhůtě opravy. U futures porovnejte definitivní denní platby s pokusem
 `closure`. Blokované prostředky do této volby nevstupují.
+
+## Vypořádání akciemi
+
+Při [přiřazení vypsaného putu](../examples/scenare/prirazeni.md) bylo za akcie zaplaceno 200 000 Kč.
+Přijatá prémie je 10 000 Kč. Při pozdějším prodeji za 240 000 Kč dává `mechanism` cenu 200 000 Kč
+a při splnění předpokladů samostatnou osvobozenou prémii. `price` zkusí cenu 190 000 Kč. Daň pak činí
+66 660 Kč místo 65 160 Kč. V obou případech se před daní změnil účet stejně o 50 000 Kč.
+
+| Pozice a plnění | Protipohyb stejné dávky | Modelový pokus `derivatives.contracts.price` |
+| --- | --- | --- |
+| Koupený call, `uplatneni` | Volitelný pozdější `prodejAkcii` | Zaplacená prémie zvyšuje cenu pořízení. |
+| Vypsaný put, `prirazeni` | Volitelný pozdější `prodejAkcii` | Přijatá prémie snižuje cenu pořízení. |
+| Koupený put, `uplatneni` | Povinný původní `nakupAkcii` | Zaplacená prémie patří do výdajů při prodeji. Hrubá tržba zůstává stejná. |
+| Vypsaný call, `prirazeni` | Povinný původní `nakupAkcii` | Přijatá prémie zvyšuje tržbu ještě před hodnotovým testem. |
+
+V ostatních větvích ponecháme prémii samostatně. U nakoupené opce vypořádané akciemi pak chybí přímý
+peněžní příjem z opce, takže samostatný výdaj neuplatníme. U `price` nesmí stejná prémie ani její poplatek
+vstoupit znovu do skupiny derivátů. Výdaje za nabytí a převod akcií zůstávají u dané dávky.
+
+Uveďte `akcie` a `pocetAkcii` na obou řádcích dávky. U každého prodeje doložte všechny ostatní prodeje
+a potvrďte `broker.vsechnyProdeje = ano` v roce převodu. Neopakujte prodej mezi `broker.udalosti` nebo
+`ostatni.akcie`. Rozhodné datum nabytí zaknihovaných akcií je den připsání v poli `vyporadani`.
+Prodej převzatý z kontraktu prochází [stejnými testy](vstup/ostatni.md#akcie-podle-data-nabytí) spolu
+s dalšími akciemi. Dřívější nákup může sloužit k doložení ceny a doby držby i před rokem 2025.
+
+U převodu dříve držených akcií po časovém testu doložte, zda se uplatní výluka pro budoucí převod.
+`budouciPrevod = ne` vyžaduje předchozí posouzení. Kladný výsledek nebo chybějící posouzení brání použití
+tohoto postupu. Ověřte také vztah k dříve přiznané prémii. Změnu již podaného přiznání řešte samostatně.
+Prodej po částech, změny počtu akcií, převod a úhrada kupujícím v různých letech ani náhradní ocenění
+k 31. prosinci 2024 nejsou u této vazby pokryté.

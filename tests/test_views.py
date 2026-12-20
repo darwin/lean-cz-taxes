@@ -754,5 +754,131 @@ class PeriodTests(ScenarioCase):
         self.assertEqual([b["hodnota"] for b in result["celkem"]], [130320, 130320, 125820])
 
 
+ASSIGNED = EXAMPLES / "prirazeni.md"
+
+
+class AssignmentTests(ScenarioCase):
+    def setUp(self):
+        super().setUp()
+        self.plan = compile_document(ASSIGNED).data
+        self.who = self.plan["varianty"][0]
+        self.broker = self.who["broker"]
+        self.events = self.broker["kontrakty"]
+
+    def compare(self):
+        return calculate(self.plan, False, "dan", True)
+
+    def test_put(self):
+        result = self.compare()
+        self.assertEqual([b["hodnota"] for b in result["vetve"]], [65160, 66660, 66660])
+        for branch, basis in zip(result["vetve"], [200000, 200000, 190000]):
+            row = receipt(result, branch)
+            view, = row["pouziteVyklady"]
+            lot, = view["akcie"]
+            self.assertEqual((lot["akcie"], lot["nabyti"], lot["porizovaciCena"]), ("davkaA", "2026-04-17", basis))
+            self.assertEqual((lot["prodejId"], lot["prodej"]["trzba"]), ("odprodej", 240000))
+            self.assertEqual(row["broker"]["vstup"]["ostatni"]["akcie"], [lot["prodej"]])
+            self.assertEqual(view["tokKontraktu"], 50000)
+            self.assertEqual(sum(g["prijmy"] for g in view["skupiny"]), 0 if basis == 190000 else 10000)
+        del self.events["odprodej"], self.broker["vsechnyProdeje"]
+        result = self.compare()
+        record = receipt(result, result["vetve"][-1])
+        self.assertEqual(record["pouziteVyklady"][0]["akcie"][0]["porizovaciCena"], 190000)
+        self.assertEqual(record["broker"]["prodeje"], [])
+        self.assertEqual(record["broker"]["kontrakty"]["celkem"], -190000)
+
+    def test_call_purchase(self):
+        for e in self.events.values():
+            e.update(nastroj="call", role="dlouha")
+        self.events["premie"]["smer"] = "vydaj"
+        self.events["nabyti"]["plneni"] = "uplatneni"
+        result = self.compare()
+        row = receipt(result, result["vetve"][-1])
+        view, = row["pouziteVyklady"]
+        self.assertEqual(view["akcie"][0]["porizovaciCena"], 210000)
+        self.assertEqual(view["tokKontraktu"], 30000)
+        self.assertEqual(result["vetve"][-1]["hodnota"], 63660)
+
+    def sale(self, written, acquired="2026-02-02"):
+        instrument, role = ("call", "kratka") if written else ("put", "dlouha")
+        def stock(reason, day, value, direction):
+            return event("cover", reason, day, value, direction, instrument, role, akcie="davka", pocetAkcii=100)
+        self.broker["kontrakty"] = dict(
+            b=stock("nakupAkcii", acquired, 50000, "vydaj"),
+            o=event("cover", "otevreni", "2026-03-16", 6000, "prijem" if written else "vydaj", instrument, role),
+            x=stock("prirazeni" if written else "uplatneni", "2026-07-14", 98000 if written else 104000, "prijem"))
+
+    def test_selling(self):
+        for written in (True, False):
+            self.sale(written)
+            result = self.compare()
+            record = receipt(result, result["vetve"][-1])
+            lot, = record["pouziteVyklady"][0]["akcie"]
+            self.assertEqual(lot["prodej"]["trzba"], 104000)
+            self.assertEqual(lot["prodej"]["vydaje"], 0 if written else 6000)
+            self.assertEqual(result["vetve"][-1]["hodnota"], 67260 if written else 66360)
+            self.assertEqual(result["vetve"][0]["hodnota"], 59160 if written else 67260)
+        self.sale(True, "2023-05-01")
+        with self.assertRaisesRegex(ValueError, "budouciPrevod"):
+            self.compare()
+        self.broker["kontrakty"]["x"]["budouciPrevod"] = False
+        self.assertEqual(self.compare()["vetve"][-1]["hodnota"], 59160)
+
+    def test_partial_snapshot(self):
+        del self.events["nabyti"]
+        snap = snapshots.create(self.plan, {}, "dan", views=True)
+        result = snap["vysledek"]
+        self.assertIsNone(result["celkem"])
+        self.assertFalse(result["kontrola"]["uplne"])
+        self.assertIn("Vynecháno putA", render(result))
+        self.assertTrue(snapshots.compare(snap)["shodaVysledku"])
+        self.assertFalse(result["vetve"])
+
+    def test_linked_lot(self):
+        sale = self.events.pop("odprodej")
+        del self.broker["vsechnyProdeje"]
+        self.events["premie"]["puvodniZdaneni"] = "osvobozeno"
+        for key in ("den", "vyporadani", "obchod", "narok"):
+            sale[key] = sale[key].replace("2026", "2027")
+        later = dict(zamestnani=600000, broker=dict(statement(dict(prodej=sale)), vsechnyProdeje=True,
+                                                     dalsiZbytkove=dict(prijmy=0, vydaje=0)))
+        result = calculate(dict(roky=[dict(rok=2026, varianta=self.who), dict(rok=2027, varianta=later)]),
+                           False, "dan", True)
+        a, b = result["vetve"][-2:]
+        self.assertEqual((a["hodnota"], b["hodnota"]), (59160, 66660))
+        self.assertEqual((a["tokKontraktu"], b["tokKontraktu"]), (-190000, 240000))
+        for branch in [a, b]:
+            lot, = receipt(result, branch)["pouziteVyklady"][0]["akcie"]
+            self.assertEqual((lot["akcie"], lot["porizovaciCena"]), ("davkaA", 190000))
+
+    def test_anniversary(self):
+        self.plan["rok"] = 2027
+        for key in ("premie", "nabyti"):
+            for name in ("obchod", "den", "narok", "vyporadani"):
+                e = self.events[key]
+                e[name] = e[name].replace("2026-", "2024-")
+        self.events["premie"]["puvodniZdaneni"] = "osvobozeno"
+        for day, tax in (("2027-04-17", 66660), ("2027-04-18", 59160)):
+            self.events["odprodej"].update(obchod=day, narok=day, den=day, vyporadani=day)
+            result = self.compare()
+            self.assertEqual(result["vetve"][-1]["hodnota"], tax)
+            self.assertEqual(receipt(result, result["vetve"][-1])["broker"]["kontrakty"]["celkem"], 240000)
+
+    def test_incomplete(self):
+        with self.assertRaisesRegex(ValueError, "ostatni.akcie"):
+            self.who["ostatni"] = {"akcie": []}
+            self.compare()
+        del self.who["ostatni"], self.broker["vsechnyProdeje"]
+        with self.assertRaisesRegex(ValueError, "vsechnyProdeje"):
+            self.compare()
+        self.events["odprodej"]["akcie"] = "jina"
+        with self.assertRaisesRegex(ValueError, "nesouhlasí ID"):
+            self.compare()
+        self.events["odprodej"]["akcie"] = "davkaA"
+        self.events.update({"kopie" + k: dict(v, kontrakt="dalsi") for k, v in self.events.items()})
+        with self.assertRaisesRegex(ValueError, "opakovaná dávka"):
+            self.compare()
+
+
 if __name__ == "__main__":
     unittest.main()

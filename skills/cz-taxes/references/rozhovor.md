@@ -47,6 +47,8 @@ bez identifikátorů účtu. Odliš převod práva od zániku a definitivní pla
 druh, kryptoaktiva a tok. Odstraň duplicitní ruční součty a pohyby. Porovnej všechny použitelné větve
 přes `vyklady --ucel dan --obe-korekce`. Při [přelomu let](../../../doc/kontrakty.md#přelom-let)
 ověř původní zdanění a ukaž roční změny i celkový dopad. Starý snímek zachovej.
+Při [vypořádání akciemi](../../../doc/kontrakty.md#vypořádání-akciemi) ověř ID a počet akcií,
+připsání, přiřazení a případný budoucí převod. Započtení prémie zkontroluj v každé větvi právě jednou.
 Samostatně označ modelové pokusy. Při vynechané pozici ukaž dílčí tok a důvod.
 Výběr větve eviduj zvlášť se zdrojem.
 

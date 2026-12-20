@@ -159,6 +159,7 @@ private def groupName (year : Nat) : Kind → String
   | .residual => if year == 2025 then "§ 10 odst. 1 písm. q)" else "§ 10 odst. 1 písm. r)"
   | .independent => "Samostatný druh derivátů"
   | .denied => "Bez přiřazeného příjmu"
+  | .stock => "Dávka akcií"
 
 private def describeGroup (p : Projection) (t : Taxpayer) (k : Kind) : Json :=
   let ids := (p.inKind k).map (·.id)
@@ -181,6 +182,17 @@ private def describeGroup (p : Projection) (t : Taxpayer) (k : Kind) : Json :=
     ("osvobozeno", amountJson (combined.proceeds - used.proceeds)),
     ("neuplatneneVydaje", amountJson (combined.cost - min used.cost used.proceeds))]
 
+def stockSale (s : ShareSale) : Json :=
+  Json.mkObj [("nabyti", toJson (toString s.acquired)), ("prevod", toJson (toString s.transferred)),
+    ("trzba", amountJson s.proceeds), ("porizovaciCena", amountJson s.purchase), ("vydaje", amountJson s.expenses)]
+
+private def describeLot (lot : Lot) : Json :=
+  Json.mkObj [("akcie", toJson lot.id), ("kontrakt", toJson lot.contract), ("pocetAkcii", toJson lot.quantity),
+    ("premieUAkcii", toJson lot.attached), ("nabytiId", toJson lot.acquired.id),
+    ("nabyti", toJson (toString lot.acquired.settled)), ("porizovaciCena", amountJson lot.basis),
+    ("prodejId", toJson (lot.sale.map (·.id))), ("prodej", (lot.transfer.map stockSale).getD .null),
+    ("casovyTest", toJson (lot.transfer.map ShareSale.longHeld))]
+
 def describeProjection (p : Projection) (t : Taxpayer) : ViewInput.Record :=
   let src (e : Entry) := Json.mkObj [("id", toJson e.id), ("udalost", toJson e.event),
     ("kontrakt", toJson e.contract), ("rok", toJson e.year), ("druh", toJson (groupName e.year e.kind)),
@@ -196,7 +208,7 @@ def describeProjection (p : Projection) (t : Taxpayer) : ViewInput.Record :=
       ("puvodniZdaneni", toJson status), ("overitPriznani", toJson (status != "nepodano" && position.spans))]
   let cash := ((p.positions.flatMap (·.events)).map (·.cash p.year)).sum
   ⟨spec, notes, p.saved, [("drivejsiPosouzeni", toJson prior), ("tokKontraktu", amountJson cash),
-    ("pole", toJson "volbaVykladu.kontrakty"),
+    ("pole", toJson "volbaVykladu.kontrakty"), ("akcie", toJson (p.lots.map describeLot)),
     ("vstupy", toJson (p.entries.map src)), ("skupiny", toJson (kinds.map (describeGroup p t)))]⟩
 
 def inspectContracts (value : Json) : Except String String := do
