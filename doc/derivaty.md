@@ -120,6 +120,24 @@ které jsme sami neotevřeli, nesou poznámku „podle oponentury“.
   kvalifikované zaměstnanecké opce. Směna na regulovaném trhu je z obou vět vyňata. Řeší ji
   [otázka 18](../doc/otazky.md#18-odkaz-na-písm-q-u-kurzových-rozdílů--10-odst-4-a-5).
 
+### Převod koupeného práva
+
+U obchodovaného práva nejdřív doložte, že protistrana nabyla původní právo. Při předpokládaném
+[zařazení pod písm. b) bod 3](#druh-příjmu) navazuje na obecnou vazbu výdajů k příjmům v
+[§ 10 odst. 4](../sources/esbirka/sb-1992-586/2026-08-01.md#-10) konkrétní pravidlo odstavce 5
+o prokázané nabývací ceně. Pro výpočet předpokládáme, že pořizovací cena a doložené související
+poplatky patří k příjmu z převodu. V roce nákupu tedy cena nesnižuje jiné příjmy stejného druhu.
+V různých letech se může lišit kurz. [NSS 2 Afs 4/2019-35](https://vyhledavac.nssoud.cz/DokumentOriginal/Html/653186)
+v bodech 19 až 22 odlišuje přepočet v době pořízení od uplatnění výdaje při prodeji. Rozsudek
+řeší cenné papíry. U převoditelného opčního práva používáme analogii. Samotné zařazení opce
+ani průkaznost konkrétního poplatku tím nejsou rozhodnuty.
+
+V syntetickém příkladu za 100 000 Kč v roce 2025 nakoupíme právo, za 150 000 Kč je převedeme v roce 2026.
+Při roční mzdě 600 000 Kč v každém roce a bez dalších příjmů vychází daň 59 160 a 66 660 Kč.
+Dřívější postup ponechával ve větvích podle plnění a společného druhu náklad u platby v roce 2025.
+V roce 2026 pak vycházelo 81 660 Kč. Při protisměrném obchodu bez převodu, expiraci či vypořádání
+v akciích se výše popsaný předpoklad neuplatní.
+
 ### Rok vypsané opce
 
 - **Opora pro rok inkasa.** [§ 5 odst. 1](../sources/esbirka/sb-1992-586/2026-08-01.md#-5) počítá

@@ -120,6 +120,10 @@ nelze v takové situaci spolehlivě určit.
 
 ## Přelom let
 
+Při [převodu koupeného práva](derivaty.md#převod-koupeného-práva) se ve všech větvích cena a přiřazené
+poplatky uplatní v roce příjmu z převodu. Nákup za 100 000 Kč v roce 2025 a prodej za 150 000 Kč
+v roce 2026 tak přidají k základu druhého roku 50 000 Kč. Platby i jejich kurzy zůstanou v původních letech.
+
 V [řadě let](../examples/scenare/premie.md) zadejte každou událost právě jednou. U jednoho kontraktu
 zachovejte ID, u propojené osoby také její ID. V jejím případě převezměte roční plány příkazem `prevezmi`.
 V každém roce potvrďte úplnost, metodu kurzu i další zbytkové příjmy. Konkrétní volbu pro `years` zadejte

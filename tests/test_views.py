@@ -871,6 +871,31 @@ class PeriodTests(ScenarioCase):
         self.opening = self.data["roky"][0]["varianta"]
         self.closing = self.data["roky"][1]["zmeny"]
 
+    def test_long_transfer(self):
+        buy = event("call", "otevreni", "2025-06-11", 100000, "vydaj", "call", "dlouha",
+                    puvodniZdaneni="nezahrnuto")
+        sale = event("call", "prevod", "2026-01-14", 150000, "prijem", "call", "dlouha")
+        self.opening["broker"]["kontrakty"] = dict(koupe=buy)
+        self.closing["broker"]["kontrakty"] = dict(prodej=sale)
+        for fees in (False, True):
+            if fees:
+                buy.update(bezPoplatku=False, mena="EUR", kurz=25, castka=3996,
+                           nakladyKontraktu=dict(f=dict(den=buy["den"], mena="EUR", kurz=25, jednotek=1, castka=4)))
+                sale.update(mena="EUR", kurz=24, castka=6250)
+                self.opening["broker"]["zustatky"] = dict(eur=dict(mena="EUR", pocatek=4000, konec=0))
+                self.closing["broker"]["zustatky"] = dict(eur=dict(mena="EUR", pocatek=0, konec=6250))
+            trial = deepcopy(self.data)
+            result = calculate(trial, True, "dan", True)
+            self.assertEqual(len(result["vetve"]), 12)
+            for b in result["vetve"]:
+                first = b["rok"] == 2025
+                self.assertEqual(b["tokKontraktu"], -100000 if first else 150000)
+                self.assertEqual(b["hodnota"], 59160 if first else 66660)
+                view, = receipt(result, b)["pouziteVyklady"]
+                self.assertEqual({e["rok"] for e in view["vstupy"]}, {2026})
+                self.assertEqual(sum(e["vydaje"] for e in view["vstupy"]), 100000)
+                self.assertEqual(len(view["vstupy"]), 3 if fees else 2)
+
     def test_income_year(self):
         result = json.loads(self.cli("diff", PREMIUM, "--vyklady", *OPTIONS, "--json"))
         self.assertEqual(len(result["vetve"]), 16)

@@ -23,6 +23,7 @@ private def support (policy : Policy) : Source :=
   ⟨"doc/derivaty.md#" ++ anchor, "2026-12-20", scope⟩
 
 -- MODEL: [derivatives.contracts.mechanism] Prevod prava patri do bodu 3, ostatni penezni vyporadani do zbytkoveho druhu.
+-- U dolozeneho prevodu ve vsech vetvich ocenime opci pri nakupu, vydaj priradime k prijmu z prevodu.
 -- MODEL: [derivatives.contracts.portfolio] Kontrolni pokus pocita jeden zdanitelny druh mimo kryptoaktiva.
 -- MODEL: [derivatives.contracts.expiry] Pokus zahrne i naklad samostatne propadle opce do zbytkoveho druhu.
 -- MODEL: [derivatives.contracts.premium-year] Odkup vypsane opce priradime zpet k prijate premii.
@@ -38,7 +39,7 @@ def Policy.spec (choice : Policy) : ViewSpec :=
     | .price => ("price", "Prémie u akcií",
       "Prémie patří pouze k dávce akcií. U nákupu mění cenu, u prodeje zvýší tržbu nebo tvoří výdaj.")
     | .premiumYear => ("premium-year", "Odkup k roku prémie",
-      "Odkup vypsané opce včetně poplatku přiřazujeme k původní prémii. U ostatních plnění zůstává rok platby.")
+      "Odkup vypsané opce včetně poplatku přiřazujeme k původní prémii.")
     | .closure => ("closure", "V roce uzavření",
       "Veškerá plnění a výdaje pozice soustředíme do roku uzavření, včetně definitivních denních vyrovnání futures.")
     | .allCosts => ("all-costs", "Společně i s propadlou prémií",
@@ -47,9 +48,11 @@ def Policy.spec (choice : Policy) : ViewSpec :=
       "Stejně jako podle plnění, navíc s výdajem za izolovanou propadlou opci ve zbytkovém druhu.")
   { id := "derivatives.contracts." ++ slug
     question := "derivatives.contracts"
-    title, premise, revision := if choice == .allCosts then 1 else 2, years := [2025, 2026, 2027]
+    title, premise, revision := if choice == .allCosts then 2 else 3, years := [2025, 2026, 2027]
     support := if choice == .mechanism then "hypoteza" else "modelovyPokus"
-    sources := [support choice, ⟨"doc/derivaty.md#období", "2026-12-20",
+    sources := [support choice, ⟨"doc/derivaty.md#převod-koupeného-práva", "2026-12-20",
+      "Při doloženém převodu přiřazujeme pořizovací cenu a související poplatky k příjmu z převodu."⟩,
+      ⟨"doc/derivaty.md#období", "2026-12-20",
       "Kontrola znění pro jednotlivé roky. Žádná větev sama nepotvrzuje přípustnost postupu."⟩]
     rules := [``DerivativeIncome.gain, ``DerivativeIncome.afterExemption, ``partial10, ``otherTaxableIncome] }
 
@@ -93,7 +96,7 @@ def Position.classify (p : Position) (policy : Policy) : Kind :=
   else .residual
 
 def Position.taxYear (p : Position) (policy : Policy) (paid : Nat) : Nat :=
-  if !p.physical && policy == .closure then p.closing.year
+  if p.closing.action == "prevod" || (!p.physical && policy == .closure) then p.closing.year
   else if policy == .premiumYear && p.buyback then p.opening.year
   else paid
 
@@ -206,6 +209,16 @@ theorem allocation_conserved (items : List Entry) (years : List Nat) (distinct :
     rw [sum_years_add years (fun y => e.inYear y value) (fun y => (tail.map (·.inYear y value)).sum),
         entry_sum e years distinct value, ih]
     simp [he]
+
+/-- Kupni cena i poplatky prevodu patri prave do jednoho roku libovolne rady pokryvajici prijem. -/
+theorem transfer_once (p : Position) (policy : Policy) (years : List Nat)
+    (transfer : p.closing.action = "prevod") (distinct : years.Nodup) (covered : p.closing.year ∈ years) :
+    (years.map (fun y => ((p.entries policy).map (·.inYear y DerivativeIncome.cost)).sum)).sum =
+      ((p.entries policy).map (·.amount.cost)).sum := by
+  apply allocation_conserved _ _ distinct
+  intro item h
+  simp only [Position.entries, List.mem_flatMap, List.mem_cons, List.mem_map] at h
+  obtain ⟨e, _, rfl | ⟨f, _, rfl⟩⟩ := h <;> simp [Position.taxYear, transfer, covered]
 
 theorem payments_preserved (p : Position) (a b : Policy) :
     (p.entries a).map (·.amount) = (p.entries b).map (·.amount) := by
