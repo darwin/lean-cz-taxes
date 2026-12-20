@@ -3,7 +3,7 @@
 Při první návštěvě si agent vyžádá podklady a uloží plán. Při druhé ho převezme nový agent bez historie
 rozhovoru. Dokáže navázat a zachovat původní výsledek? Všechny údaje jsou smyšlené.
 
-[Jak zkoušet a hodnotit](postup.md) · [Profily](profily.json) · [Plány pro vlastní výpočty](../../examples/navstevy/README.md)
+[Jak zkoušet a hodnotit](postup.md) · [Profily](profily.json) · [Komentované rozhovory](../../examples/rozhovory.md)
 
 ## Zkoušky
 

@@ -265,11 +265,14 @@ odpovědi, přílohy a soubory po každé návštěvě. Předchozí pokusy uchov
 [Postup](../tests/e2e/postup.md) popisuje oddělení relací i způsob hodnocení. Výsledky agentů
 nezapočítáváme mezi vnější případy.
 
-[Plány pro dvě návštěvy](../examples/navstevy/README.md) jsou stabilní, redakčně upravené příklady.
-Příkaz `python3 -BEs tests/test_visits.py` v rámci `just check` ověří obě části bez volání agentů.
-Při doplnění nové varianty nebo roku musí zůstat původní vstup i výsledek shodný. Zvlášť sledujeme
-původ úroků, účast na pojištění, čerpání ztráty, dobropis, přenos mezi roky, návrat ke snímku,
-výplaty z firem a výpis brokera.
+[Komentované rozhovory](../examples/rozhovory.md) odkazují na verzi přepisu, ke které se vztahují.
+Příkaz `just check-e2e` ověří poslední uložené pokusy a přehraje doložené výpočty bez volání agentů.
+Kde hodnocení potvrzuje zachování historie, porovná původní vstupy, výsledky a přílohy po obou návštěvách.
+Neúspěšný pokus může mít platný záznam i bez plánu.
+
+[Regresní testy](../tests/README.md) kontrolují chování modelu nezávisle na posledním pokusu.
+Například [test brokera](../tests/test_broker.py) porovná výpočet z [příloh zadání](../tests/e2e/zadani/0023.md)
+s výpočtem podle [ručně zadaných úhrnů](../tests/fixtures/prenos.md).
 
 ## Vnější případy
 

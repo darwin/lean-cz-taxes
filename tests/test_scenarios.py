@@ -11,9 +11,10 @@ import unittest
 from unittest.mock import Mock, patch
 
 from fixtures import ROOT
-from fixtures.scenario import EXAMPLES, ScenarioCase
+from fixtures.scenario import EXAMPLES, UNSIGNED_DPP, ScenarioCase
 
 from model_cli import model_output, read_scenarios, run_model
+from review import annual
 from scenarios import ScenarioError, compile_document
 from snapshots import model_paths
 
@@ -108,6 +109,33 @@ class ScenarioTests(ScenarioCase):
                           'dpp = [{"platce":1,"mesic":1,"odmeny":[15000],"prohlaseni":false}]')
         self.assertIn("z DPP", self.cli("check", path, "--strict", error=True))
 
+    def test_annual_changes(self):
+        def check(purpose, base, change, expected):
+            with self.subTest(purpose=purpose, change=change):
+                variants = [dict(nazev="A", **base), dict(nazev="B", zaklad="A", **change)]
+                result = run_model(dict(rok=2026, varianty=variants))
+                control = annual(result, purpose)
+                self.assertTrue(control["uplne"])
+                self.assertEqual([row["hodnota"] for row in control["polozky"]], expected)
+
+        def wages(second_half):
+            monthly = [dict(mesic=m, hrubaMzda=50000 if m <= 6 else second_half) for m in range(1, 13)]
+            return dict(mzdyPoMesicich=monthly, tok=dict(prijato=6 * (50000 + second_half), zaplaceno=0))
+
+        check("tok", wages(50000), wages(55000), [471240, 493260])
+        check("tok", dict(osvc=dict(zivnost=1200000, vydaje="pausal"), tok=dict(prijato=1200000, zaplaceno=350000),
+                          pojistne=dict(zdravotniMinimumMesicu=12, duchodoveHlavniMesicu=12)),
+              dict(osvc=dict(zivnost=1300000), tok=dict(prijato=1300000, zaplaceno=360000)), [692088, 769664])
+        check("doplatek", dict(zamestnani=600000, platbyDane=dict(srazeneZalohy=62000)),
+              dict(odpocty=dict(dary=20000)), [-2840, -5840])
+        check("dan", dict(zamestnani=640000, ostatni=dict(cpPrijmy=100000, cpNaklady=50000)),
+              dict(ostatni=dict(cpPrijmy=100001)), [65160, 72660])
+        check("dan", dict(najem=dict(prijmy=360000, vydaje="pausal")),
+              dict(najem=dict(vydaje="skutecne", skutecneVydaje=120000)), [6960, 5160])
+        credit = dict(stat="A", zaklad="obecny", prijem=100000, dan=15000, sazbaSmlouvy=15)
+        check("dan", dict(zamestnani=600000, kapital=dict(ostatni=100000), zapocetZahranicniDane=[credit]),
+              dict(zapocetZahranicniDane=[dict(credit, dan=10000)]), [59160, 64160])
+
     def test_years_review_and_assumptions(self):
         path = self.write('roky\nrok 2026\nzamestnani = 600000\nrok 2027 z 2026\n'
                           'platbyDane.srazeneZalohy = 0')
@@ -119,9 +147,26 @@ class ScenarioTests(ScenarioCase):
         scope = json.loads(self.cli("check", path, "--ucel", "dan", "--strict", "--json"))["kontrola"]
         self.assertEqual({n["id"] for n in scope["upozorneni"]}, {"rok.odhad", "korekce.neoverena"})
 
+    def test_estimated_year_without_estimated_fields(self):
+        path = self.write("""rok 2028
+odhad.pravidlaRoku = 2027
+odhad.rustPrumerneMzdy = 5
+odhad.rustMinimalniMzdy = 3
+varianta Plán
+    osvc.zivnost = 900000
+    osvc.vydaje = pausal
+    pojistne.duchodoveHlavniMesicu = 12
+    pojistne.zdravotniMinimumMesicu = 12
+varianta Nabídka z Plán
+    osvc.zivnost = 950000""")
+        pending = json.loads(self.cli("pending", path, "--json"))["oddily"]
+        self.assertEqual([item["odhady"] for item in pending], [[], []])
+        control = json.loads(self.cli("run", path, "--ucel", "odvody", "--strict", "--json"))["kontrola"]
+        self.assertIn("rok.odhad", [n["id"] for n in control["upozorneni"]])
+        self.assertEqual([item["hodnota"] for item in control["polozky"]], [133632, 136632])
+
     def test_outside_tax_and_selected_premium(self):
-        path = self.write('rok 2026\nvarianta "Mimo"\n'
-                          'dpp = [{"platce":1,"mesic":1,"odmeny":[10000],"prohlaseni":false}]\n'
+        path = self.write(f'rok 2026\nvarianta "Mimo"\n{UNSIGNED_DPP}\n'
                           'varianta "Uvnitř" z "Mimo"\nzahrnoutSrazkuDpp = true')
         self.assertIn("dan.mimo", self.cli("check", path, "--ucel", "dan"))
         self.assertIn("-1 500 Kč", self.cli("diff", path, "--ucel", "dan-celkem", "--strict"))
@@ -991,6 +1036,37 @@ varianta "Odhad" z "Čekám"
         for variant in ("A", "B"):
             issue, = json.loads(self.cli("check", main, "--varianta", variant, "--json", error=True))["chyby"]
             self.assertEqual((issue["soubor"], issue["radek"], issue["sloupec"]), ("data.csv", 2, 4))
+
+    def test_credit_note_on_paid_sale(self):
+        self.copy_csv("0017")
+        path = self.write("""rok 2026
+varianta Služba
+    dph.platceOd = 1.1.2025
+    dph.prodeje = csv prodeje.csv
+    dph.platby = csv platby.csv
+varianta Sleva z Služba
+    dph.opravy.dobropis:
+        puvodni = web
+        duvod = sleva
+        zaklad = 2000
+        datum = 30.4.2026
+        zjisteno = 30.4.2026
+        vystaveno = 4.5.2026
+        usili = 4.5.2026
+        doruceno = 5.5.2026
+        zaplaceno = 11.5.2026
+        protistranaCtvrtletne = ne""")
+        before, after = json.loads(self.cli("dph", path, "--json"))["varianty"]
+        self.assertEqual([v["penize"]["inkaso"] for v in (before, after)], [24200, 21780])
+        self.assertEqual(before["priznani"][2], after["priznani"][2])
+        self.assertEqual(after["priznani"][2]["vlastniDan"], 4200)
+        self.assertEqual(after["priznani"][4]["nadmernyOdpocet"], 420)
+        note, = after["opravy"]
+        self.assertEqual((note["obdobiOdberatele"]["do"], note["obdobiDodavatele"]["do"], note["celkem"]),
+                         ("2026-04-30", "2026-05-31", -2420))
+        shown = json.loads(self.cli("show", path, "--json"))["varianty"]
+        self.assertEqual(shown[0]["vstup"]["dph"]["prodeje"], shown[1]["vstup"]["dph"]["prodeje"])
+        self.assertEqual(shown[1]["vstup"]["dph"]["opravy"][0]["zaplaceno"], "2026-05-11")
 
     def test_correction_and_transfer(self):
         baseline = json.loads((ROOT / "examples/dph.json").read_text())

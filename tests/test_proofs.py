@@ -17,7 +17,7 @@ COMPUTE = "CzLaw.Zdp.Dpfo.compute"
 EXAMPLE = "CzLaw.Zdp.Dpfo.employee_first_tax"
 GENERAL = "CzLaw.Zdp.Dpfo.employee_pays_from"
 THRESHOLD = "CzFixes.Formulare.Zdp.Dpfo.secondary_threshold_2026"
-PLAN = ROOT / "examples/navstevy/24/plan.md"
+PLAN = ROOT / "examples/scenare/vyplata.md"
 
 
 class ProofTests(ScenarioCase):

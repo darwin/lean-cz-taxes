@@ -21,7 +21,9 @@ hranice modelu drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
   `tests/e2e/vysledky/NNNN/profil/` včetně neúspěšných pokusů. Ulož [přepis a soubory obou návštěv](tests/e2e/postup.md)
   bez dodatečných oprav. Zaznamenej skutečného agenta, verzi, model a `effort` pro každou návštěvu.
   Neznámé údaje nedoplňuj odhadem. Přehled obnov příkazem `just e2e-index`.
-  Ukázky pro uživatele v `examples/` ověřuj přímo podle [ADR 0022](adrs/0022-2026-12-19-testy-a-overeni.md).
+  V [komentovaných rozhovorech](examples/rozhovory.md) odkazuj na zadání a konkrétní revizi přepisu.
+  Kopie plánů ani příloh tam neukládej. Očekávané chování modelu ověřuj i nezávisle na odpovědích agentů.
+  Samostatné ukázky v `examples/` ověřuj přímo podle [ADR 0022](adrs/0022-2026-12-19-testy-a-overeni.md).
 - **Struktura `CzLaw/<předpis>/<téma>/`.** Kořen `CzLaw` je české právo, pod ním předpis podle zažité zkratky nebo
   krátkého názvu (`Zdp` = 586/1992 Sb., `Dph` = 235/2004 Sb., `DanovyRad` = 280/2009 Sb., `ZdravotniPojistne` = 592/1992
   Sb., `SocialniPojistne` = 589/1992 Sb.) a pod ním téma (`Zdp/Dpfo`, `Zdp/Dppo`, `Zdp/Mzdy`, `Zdp/PausalniRezim`,

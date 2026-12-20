@@ -73,7 +73,7 @@ Pro [propojenou řadu](../scenare.md#propojená-řada-let) použijte `./cz-tax y
 [Přenosy](../../tools/linked_years.py) se týkají sousedních roků. Pokud subjekt v jednom roce chybí,
 návaznost skončí a v `poznamky` najdete upozornění. Při jeho návratu zadejte počáteční stav znovu.
 
-V [plánu firmy Jeřáb](../../examples/navstevy/19/plan.md) se pro rok 2026 přenese
+V [plánu firmy Jeřáb od Astry](../../examples/rozhovory.md#0019--tři-roky-jedné-firmy) se pro rok 2026 přenese
 `starsiZisk` z roku 2025. Samostatnému vstupu roku 2026 by tato povinná hodnota chyběla.
 Takový plán kontrolujte přes `check` a `years` nad celou řadou. Pro samostatný výpočet použijte
 úplný vstup po přenosech z `roky[].vstup` s `lake exe dpfo propojene SOUBOR.json`.

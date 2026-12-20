@@ -124,7 +124,7 @@ class ReportTests(TerminalCase):
             self.assertIn(item, text)
 
     def test_investor(self):
-        source = ROOT / "examples/navstevy/24/plan.md"
+        source = ROOT / "examples/scenare/vyplata.md"
         page = self.visit("investor", source, "--pruzkum", "Výplata", "--vyklady", "--obe-korekce", script=False)
         expect(page.locator("main > section").first).to_contain_text("Jediný společný vítěz · Výplata C")
         expect(page.locator("tbody tr")).to_have_count(16)

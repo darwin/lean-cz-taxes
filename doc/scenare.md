@@ -404,8 +404,10 @@ varianta "Delší úvazek" z "Kratší úvazek"
    U těchto nabídek je `subjekt` ID osoby či domácnosti a `cil` je `"nejnizsiDan"` nebo `"nejvyssiCistyPrijem"`.
    První cíl porovná `danPoBonusu`, druhý `tokPoOdvodech`. Volba `--ucel` určuje, co kontrolujete.
    Například s `--ucel vyplaty --strict` mohou být všechny výplaty známé a přesto zůstane
-   `skupiny[].nejlepsi` prázdné kvůli [chybějícímu ročnímu toku](../examples/navstevy/20/plan.md).
-   V tom případě čtěte `skupiny[].duvod`.
+   `skupiny[].nejlepsi` prázdné kvůli [chybějícímu ročnímu toku](vystup.md#nula-chybějící-údaj-a-pomlčka).
+   V tom případě čtěte `skupiny[].duvod`. Například u [výplat ze dvou firem](../tests/e2e/zadani/0020.md)
+   Simona potvrdila, že nemá mzdu ani jiné příjmy. Zápis `simona.zamestnani = 0 Kč` umožní porovnat
+   roční tok. Pokud výši mzdy neznáte, nulu nedoplňujte.
    Volitelné `seskupitPodle` je seznam cest z nabídky. Seskupte například různé roční mzdy, abyste
    porovnávali daň při stejném příjmu. Na jeden průzkum připadá nejvýše 1 024 kombinací.
 5. Pro [nejnižší výplatu z firem](propojene-scenare.md#změní-výklad-výběr-firmy) použijte

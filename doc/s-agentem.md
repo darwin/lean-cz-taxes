@@ -9,6 +9,7 @@ Vyberte si začátek rozhovoru pro [živnost](#první-návštěva) nebo [více f
 Předání si můžete vyzkoušet na [smyšlených zadáních bez výsledků](../tests/e2e/README.md#zkoušky).
 Začněte třeba [rozdělením měsíců mezi rodiče](../tests/e2e/zadani/0011.md)
 nebo [změnou mzdy ve firmě se dvěma zaměstnanci](../tests/e2e/zadani/0018.md).
+V [komentovaných přepisech](../examples/rozhovory.md) si můžete porovnat otázky i odpovědi dvou agentů.
 
 ## První návštěva
 

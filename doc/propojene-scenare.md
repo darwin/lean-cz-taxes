@@ -235,14 +235,14 @@ a zadaném smluvním limitu 15 % vyjde zápočet 10 000 Kč a čistý příjem 9
 
 ## Změní výklad výběr firmy?
 
-V [plánu tří firem](../examples/navstevy/24/plan.md) má společník dostat alespoň
+V [plánu tří firem](../examples/scenare/vyplata.md) má společník dostat alespoň
 250 000 Kč čistého navíc. Z variant splňujících cíl chce vybrat tu s nejnižší hrubou výplatou staršího zisku
 **všem společníkům**. U soukromých opcí zbývá posoudit, zda obě [skupiny](vstup/ostatni.md#porovnání-dvou-skupin)
 tvoří jeden druh příjmu. Pro oba výklady doložil i skutečná inkasa a platby mimo výpis v `dalsiTok`.
 
 <!-- overit -->
 ```bash
-./cz-tax vyklady examples/navstevy/24/plan.md --pruzkum "Výplata" --obe-korekce --strict
+./cz-tax vyklady examples/scenare/vyplata.md --pruzkum "Výplata" --obe-korekce --strict
 ```
 
 **Výplata C vyhrává v obou výkladech i v obou režimech korekcí.** Při společném seskupení činí výchozí tok
@@ -266,7 +266,7 @@ prozkoumej "Výplata" z "Bez výplaty"
   Pro všechny uvedené firmy se sčítá `firmy.<id>.vyplaceno`. Zvažte, které firmy do součtu patří.
   Náklady na mzdy, letošní zisk a schopnost rozdělit zisk posuzujte zvlášť.
 - Investice, tok mimo automatické příjmy i uloženou volbu udržte shodné. Změnu výpisu nebo částek opcí
-  nejdřív promítněte do společného základu nového porovnání. V ukázce vychází průzkum z opravené srážky.
+  nejdřív promítněte do společného základu nového porovnání.
 - Použijte `--ucel tok` nebo výchozí `auto`. Základ a tři kandidáti při dvou výkladech a dvou režimech
   korekcí znamenají 4 × 2 × 2 = 16 kombinací. Limit je 1 024. Při překročení zúžte výběr.
 - Pro výpočet jedné uložené volby nahraďte `vyklady` příkazem `run` a vynechte `--obe-korekce`.

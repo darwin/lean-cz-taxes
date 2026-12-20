@@ -89,7 +89,6 @@ def example_command(line):
         return [ROOT / "cz-tax", *shlex.split(line)[1:]]
     if re.fullmatch(r"\./cz-tax (pending|check|compile|show|diff|run|years|report|epo guide) "
                     r"(examples/scenare/[\w-]+|doc/(halere|vystup)"
-                    r"|examples/navstevy/[0-9]{2}/plan"
                     r"|examples/denik/(vyhled|2025/skutecnost|2026/plan))\.md"
                     r'( --ready| --varianta "[\w -]+")?'
                     r"( --ucel (dan|dan-celkem|odvody|tok|doplatek|duchodove|zdravotni))?( --strict)?( --json)?"
@@ -98,7 +97,7 @@ def example_command(line):
     if line in {
             "./cz-tax vyklady examples/scenare/vyklady.md --ucel dan --strict --obe-korekce",
             "./cz-tax vyklady examples/scenare/zapocet.md --ucel dan --strict --obe-korekce",
-            './cz-tax vyklady examples/navstevy/24/plan.md --pruzkum "Výplata" --obe-korekce --strict',
+            './cz-tax vyklady examples/scenare/vyplata.md --pruzkum "Výplata" --obe-korekce --strict',
             "./cz-tax report examples/scenare/vyklady.md --vyklady --ucel dan --obe-korekce --html",
             "./cz-tax diff examples/scenare/dite.md --subjekt rodina --ucel dan --strict",
             './cz-tax run examples/scenare/uroky.md --pruzkum "Rozdělení v rodině" --json',
@@ -227,10 +226,8 @@ class DocumentationTests(TerminalCase):
         folder = ROOT / "tests"
         self.check_index(folder, folder.rglob("*.py"))
 
-    def test_visit_index(self):
+    def test_e2e_index(self):
         self.assertEqual((E2E / "README.md").read_text(encoding="utf-8"), render(), "Spusťte just e2e-index")
-        examples = ROOT / "examples/navstevy"
-        self.check_index(examples, examples.glob("*/plan.md"))
 
     def test_cztax_index(self):
         folder = ROOT / "CzTax"

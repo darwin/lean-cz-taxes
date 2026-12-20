@@ -110,7 +110,8 @@ Příkaz `./cz-tax pending examples/denik/vyhled.md` dohledá, co ještě čeká
 zápisem. Třeba `./cz-tax katalog varianta osvc.vydaje --json` vypíše možnosti a výchozí volbu pro výdaje OSVČ.
 
 [Návod pro agenta](skills/cz-taxes/SKILL.md) · [Soukromí a nastavení](doc/s-agentem.md#první-návštěva) ·
-[Ukázkové rozhovory](doc/pribehy.md) · [E2E zkoušky předání plánu mezi agenty](tests/e2e/README.md)
+[Tři příběhy](doc/pribehy.md) · [Komentované přepisy](examples/rozhovory.md) ·
+[E2E zkoušky předání plánu mezi agenty](tests/e2e/README.md)
 
 ## Co model pokrývá
 

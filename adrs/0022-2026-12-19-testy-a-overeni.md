@@ -11,6 +11,8 @@ Při úpravě modelu je důležité vědět, odkud každá očekávaná hodnota 
 ## Rozhodnutí
 
 - [Příklady](../examples/README.md) slouží uživatelům. Testy je čtou přímo, aby ověřily zveřejněný postup.
+  [Výběr rozhovorů](../examples/rozhovory.md) komentuje průběh a závěry. Odkazuje na zadání a na revizi
+  s hodnocenými přepisy. Plány ani podklady zkoušek do příkladů nekopírujeme.
 - [Testy](../tests/README.md) mají společné pomocné funkce v `tests/fixtures/`.
   U [E2E zkoušek](../tests/e2e/README.md) má každý rozhovor stálé číslo a zadání bez výsledků.
   Ukládáme poslední pokus pro každou dvojici čísla a profilu, včetně neúspěchu. Historii uchovává Git.
@@ -28,11 +30,13 @@ Sloučení záznamů rozhovorů s úředními případy by ztížilo kontrolu p�
 Archiv složek podle data vyžadoval při každém opakování nové odkazy a míchal rozsah běhu s verzí scénáře.
 Jediný výsledek bez rozlišení profilu by při vyzkoušení jiného modelu zakryl předchozí srovnání.
 Dodatečná oprava agentova plánu by mohla skrýt změnu, kterou měl test odhalit.
+Redakčně upravená sada plánů pro každé zadání by zdvojila údržbu a ztížila dohledání skutečného průběhu.
 
 ## Dopady
 
-Stabilní [plány pro dvě návštěvy](../examples/navstevy/README.md) slouží dokumentaci i regresním testům.
-Při výměně přepisu se tyto příklady nemění. Neupravené soubory agentů mohou obsahovat i chyby.
+Při výměně přepisu zůstávají komentované pokusy dostupné v historii Gitu. Neupravené soubory agentů
+mohou obsahovat i chyby. Regresní testy modelu proto používají vlastní očekávané hodnoty a malé vstupy,
+spustitelné ukázky nebo přímo přílohy zadání.
 Kontrolujeme záznam a přehráváme doložené výpočty bez volání agentů. Při hodnocení rozhovoru
 odlišujeme správnost výsledku, srozumitelnost odpovědi a zachování původního vstupu.
 Do [přehledu nezávislého ověření](../doc/overeni.md#přehled-a-pokrytí) vstupují jen případy z `validation/`.

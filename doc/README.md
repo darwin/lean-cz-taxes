@@ -16,6 +16,7 @@
 - [Tři příběhy](pribehy.md) ukazují, jak s agentem porovnat režimy OSVČ, prodej cenných papírů a přenos ztráty.
 - [E2E zkoušky s agenty](../tests/e2e/README.md) si můžete vyzkoušet se svým agentem.
   V [posledních výsledcích](../tests/e2e/README.md#zkoušky) najdete doplňující otázky, plány a výsledky obou návštěv.
+  [Komentované rozhovory](../examples/rozhovory.md) ukazují, jak poznat chybu i při správném výpočtu.
 - [Scénáře v Markdownu](scenare.md) vysvětlují zápis, vkládání podkladů, dědění variant a propojení roků.
 - [Gramatika scénářů](gramatika/v1.md) doplňuje [EBNF](gramatika/v1.ebnf) o [katalog polí v JSON](gramatika/katalog-v1.json)
   a [ověřené příklady](gramatika/priklady.md).

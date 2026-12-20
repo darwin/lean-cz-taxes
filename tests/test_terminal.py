@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 from fixtures import ROOT
 from fixtures.console import COLOR, OSVC, PLAN, YEARS, TerminalCase
-from fixtures.scenario import EXAMPLES
+from fixtures.scenario import EXAMPLES, UNSIGNED_DPP
 
 from progress import Progress, track
 from terminal import Terminal, width
@@ -172,7 +172,8 @@ class TerminalTests(TerminalCase):
 
     def test_components_and_corrections(self):
         from scenario_views import correction_value
-        agreement, _ = self.tty("run", ROOT / "examples/navstevy/10/plan.md", "--ucel", "odvody")
+        path = self.write(f'rok 2026\nvarianta "Dohoda"\n{UNSIGNED_DPP}')
+        agreement, _ = self.tty("run", path, "--ucel", "odvody")
         self.assertIn("Daň DPP mimo přiznání", agreement)
         self.assertIn("1 500", agreement)
         corrected, _ = self.tty("run", ROOT / "doc/halere.md", "--ucel", "duchodove", "--strict")

@@ -1,6 +1,6 @@
 # Roční úhrny bez importu výpisu
 
-Pro [srovnání s přímým načtením výpisu](../../examples/navstevy/23/plan.md) zadáváme příjmy,
+Pro srovnání s [výpisem brokera](../e2e/zadani/0023/vypis.csv) a [poplatky](../e2e/zadani/0023/poplatky.csv) zadáváme příjmy,
 výdaje a zaplacenou srážku jednotlivě. Částky vycházejí z původního ručního přenosu v revizi
 `94544cc`. Platby z opcí jsou zahrnuté v celkových pohybech.
 

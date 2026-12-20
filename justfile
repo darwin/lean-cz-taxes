@@ -80,7 +80,6 @@ check: check-docs
     python3 -BEs tests/test_presentation.py
     python3 -BEs tests/test_environment.py
     python3 -BEs tests/test_planning.py
-    python3 -BEs tests/test_visits.py
     python3 -BEs tests/test_e2e.py
     python3 -BEs tests/test_external_cases.py
     python3 -BEs tools/external_cases.py

@@ -465,7 +465,7 @@ class CreditTests(ScenarioCase):
             calculate(data, True, "dan", True)
 
 
-INVESTOR = ROOT / "examples/navstevy/24/plan.md"
+INVESTOR = EXAMPLES / "vyplata.md"
 
 
 class InvestorTests(ScenarioCase):
@@ -483,7 +483,7 @@ class InvestorTests(ScenarioCase):
     def test_credit_in_payout_survey(self):
         self.who.pop("ostatni")
         self.who.pop("volbaVykladu")
-        self.who["broker"]["udalosti"]["duben"]["castka"] = Decimal("2000.024")
+        self.who["broker"]["udalosti"]["rijen"]["castka"] = Decimal("4000.024")
         result = self.compare()
         self.assertEqual(result["kombinace"], [4, 2, 2])
         self.assertEqual([s["jedinySpolecny"] for s in result["zavery"]], ["Výplata C"] * 2)
@@ -555,7 +555,7 @@ class InvestorTests(ScenarioCase):
         self.assertFalse(s["shodaVitezu"])
 
     def test_switch_by_corrections(self):
-        self.who["broker"]["udalosti"]["rijen"]["srazka"] = 300
+        self.who["broker"]["udalosti"]["rijen"]["srazka"] = 600
         self.goal["minimalniPrirustek"] = 176160
         for first in ("zadne", "formulare"):
             self.data["korekce"] = first
@@ -640,6 +640,29 @@ class InvestorTests(ScenarioCase):
         self.assertTrue(all(s["stav"] == "neuplne" and s["jedinySpolecny"] is None for s in result["zavery"]))
         with self.assertRaisesRegex(ValueError, "2028"):
             self.compare()
+
+    def test_selection_preserves_comparison(self):
+        path = self.root / "plan.md"
+        source = INVESTOR.read_text(encoding="utf-8").splitlines()
+        path.write_text("\n".join(line for line in source if "volbaVykladu.seskupeni" not in line), encoding="utf-8")
+        pending = json.loads(self.cli("pending", path, "--json"))["oddily"]
+        self.assertTrue(all(v["otevreneVyklady"][0]["pole"] == "ja.volbaVykladu.seskupeni" for v in pending))
+        snapshot = self.root / "vyklady.json"
+        self.cli("snapshot", path, "--pruzkum", "Výplata", "--subjekt", "ja", "--strict",
+                 "--vyklady", "--obe-korekce", "--out", snapshot)
+        path.unlink()
+        saved = snapshot.read_bytes()
+        original = json.loads(saved)
+        unselected = deepcopy(self.data)
+        choice = unselected["varianty"][0]["udaje"]["ja"].pop("volbaVykladu")
+        self.assertEqual(choice, {"seskupeni": SEPARATE})
+        self.assertEqual(original["vstup"], unselected)
+        before, after = original["vysledek"], self.compare()
+        self.assertEqual(before["zavery"], after["zavery"])
+        self.assertFalse(any(v["ulozeno"] for v in before["vetve"]))
+        self.assertEqual([v["hodnota"] for v in before["vetve"]], [v["hodnota"] for v in after["vetve"]])
+        self.assertTrue(json.loads(self.cli("compare", snapshot, "--json"))["shodaVysledku"])
+        self.assertEqual(snapshot.read_bytes(), saved)
 
     def test_snapshot_changes(self):
         def snapshot():

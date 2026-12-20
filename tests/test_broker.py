@@ -317,6 +317,59 @@ class LinkedBrokerTests(ScenarioCase):
                      'broker.zaklad = obecny\nbroker.udalosti = csv vypis.csv\n')
         self.flow = ("--subjekt", "ja", "--ucel", "tok", "--strict")
 
+    def test_statement_matches_manual_transfer(self):
+        self.copy_csv("0023")
+        path = self.write("""rok 2026
+varianta Výpis
+    broker.metodaKurzu = jednotny
+    broker.zaklad = obecny
+    broker.vsechnyProdeje = ano
+    broker.udalosti = csv vypis.csv
+    broker.poplatky = csv poplatky.csv
+varianta Oprava z Výpis
+    broker.udalosti.rijen.srazka = 100""")
+        statement, correction = compile_document(path).data["varianty"]
+        plan = compile_document(ROOT / "tests/fixtures/prenos.md").data
+        previous = run_model(plan, "propojene")
+
+        # Mzdy i firmy zustavaji stejne. Mimo vypis zbyvaji jen opce.
+        base = plan["varianty"][0]["udaje"]
+        base["ja"] = dict(prohlaseniU=base["ja"]["prohlaseniU"], broker=statement["broker"], tokBrokera="podleVypisu")
+        change = plan["varianty"][3]["udaje"]["ja"]
+        del change["zapocetZahranicniDane"]
+        change.update(broker=correction["broker"], dalsiTok=dict(prijato=120000, zaplaceno=80000))
+        current = run_model(plan, "propojene")
+        self.assertEqual(len(previous["varianty"]), len(current["varianty"]))
+        self.assertEqual(len(current["doklady"]), 4)
+        self.assertEqual([{k: v for k, v in doc.items() if k != "broker"} for doc in current["doklady"]],
+                         previous["doklady"])
+        for i, (a, b) in enumerate(zip(previous["varianty"], current["varianty"])):
+            with self.subTest(variant=b["nazev"]):
+                self.assertEqual(a["firmy"], b["firmy"])
+                owner = b["osoby"]["ja"]
+                self.assertEqual(owner, dict(a["osoby"]["ja"], tokBrokera=284000 if i < 3 else 289000))
+                data = b["udaje"]["ja"]
+                self.assertEqual(data["broker"]["udalosti"]["rijen"]["srazka"], 300 if i < 3 else 100)
+                self.assertNotIn("zapocetZahranicniDane", data)
+                self.assertNotIn("akcie", data.get("ostatni", {}))
+        first = current["varianty"][0]["osoby"]["ja"]
+        self.assertEqual(first["zapocet"], dict(citatel=599949, jmenovatel=40))
+        self.assertEqual(current["varianty"][3]["osoby"]["ja"]["zapocet"], 10000)
+
+        rows = current["varianty"]
+        people = [v["osoby"]["ja"] for v in rows]
+        self.assertEqual([p["tokPoOdvodech"] for p in people],
+                         [747888, 924048, 1002888, 781890, 958050, 1036890, 1036890])
+        self.assertEqual([p["danPoBonusu"] for p in people], [66512, 102512, 66512, 77510, 113510, 77510, 77510])
+        self.assertEqual([v["firmy"]["a"]["poDani"] for v in rows],
+                         [945830, 692120, 945830, 945830, 692120, 945830, 945830])
+        for row, left, paid in zip(rows[-4:], ((600000, 400000), (600000, 400000), (0, 400000), (600000, 100000)),
+                                   (0, 0, 600000, 300000)):
+            firms = row["firmy"]
+            self.assertEqual(tuple(firms[k]["nerozdeleno"] for k in ("b", "c")), left)
+            self.assertEqual(sum(f["vyplaceno"] for f in firms.values()), paid)
+            self.assertEqual((firms["b"]["poDani"], firms["c"]["poDani"]), (474000, 237000))
+
     def test_company_and_audit(self):
         path = EXAMPLES / "investor.md"
         result = json.loads(self.cli("run", path, "--json", "--subjekt", "eva", "--ucel", "tok", "--strict"))

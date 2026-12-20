@@ -6,7 +6,7 @@ import json
 import unittest
 
 from fixtures import ROOT
-from fixtures.scenario import EXAMPLES, ScenarioCase
+from fixtures.scenario import EXAMPLES, UNSIGNED_DPP, ScenarioCase
 
 import household
 import linked
@@ -21,6 +21,15 @@ def example(name, **kwargs):
 
 def compute(data):
     return run_model(data, "propojene")
+
+
+def payout_plan(**stakes):
+    subjects = dict(ja=dict(druh="osoba", nazev="Společník"))
+    fields = dict(ja={})
+    for key, (share, retained) in stakes.items():
+        subjects[key] = dict(druh="firma", nazev=key.upper())
+        fields[key] = dict(ucast=dict(ja=dict(podilNaZisku=share)), starsiZisk=retained, vyplataZisku=0)
+    return dict(druh="propojeny", rok=2026, subjekty=subjects, varianty=[dict(nazev="Základ", udaje=fields)])
 
 
 class LinkedTests(ScenarioCase):
@@ -41,8 +50,7 @@ class LinkedTests(ScenarioCase):
         self.assertNotIn("subjekty", compile_document(path).data)
 
     def test_agreement(self):
-        source = self.write('rok 2026\nosoba ja "Já"\nvarianta "Dohoda"\n'
-                            'dpp = [{"platce":1,"mesic":1,"odmeny":[10000],"prohlaseni":false}]\n'
+        source = self.write(f'rok 2026\nosoba ja "Já"\nvarianta "Dohoda"\n{UNSIGNED_DPP}\n'
                             'tok.prijato = 10000\ntok.zaplaceno = 0')
         data = compile_document(source).data
         result = linked.calculate(data, "tok", ["ja"], True)
@@ -126,6 +134,18 @@ class LinkedTests(ScenarioCase):
             data["varianty"][0]["udaje"][key] = {"zamestnani": 134400}
         self.assertEqual(set(compute(data)["varianty"][0]["osoby"]), {"jan", "eva", "a", "b"})
 
+    def test_split_claim_below_bonus_threshold(self):
+        data = example("dite", names=["Klárku uplatňuje Jan"])
+        base, = data["varianty"]
+        base["udaje"]["jan"]["zamestnani"] = 720000
+        base["udaje"]["eva"]["zamestnani"] = 114000
+        months = dict(jan=list(range(1, 7)), eva=list(range(7, 13)))
+        data["varianty"].append(dict(nazev="Střídání", zaklad=base["nazev"],
+                                     udaje=dict(rodina=dict(deti=dict(klara=dict(uplatnuje=months))))))
+        rows = compute(data)["varianty"]
+        self.assertEqual([v["osoby"]["eva"]["danPoBonusu"] for v in rows], [0, 0])
+        self.assertEqual([v["osoby"]["jan"]["danPoBonusu"] for v in rows], [61956, 69558])
+
     def test_children_and_invalid_references(self):
         data = example("dite")
         data["varianty"] = data["varianty"][:1]
@@ -168,6 +188,27 @@ class LinkedTests(ScenarioCase):
         plan["varianty"][0]["udaje"]["rodina"]["deti"]["klara"]["uplatnuje"]["eva"].append(6)
         with self.assertRaisesRegex(ValueError, "překryv"):
             compute(plan)
+
+    def test_interest_after_older_loan(self):
+        plan = example("stehovani", names=["Červenec"])
+        first, = plan["varianty"]
+        fields = first["udaje"]
+        fields["rodina"].pop("deti")
+        fields["jan"] = dict(zamestnani=900000)
+        fields["eva"] = dict(zamestnani=216000)
+        fields["dum"]["uroky"] = 210000
+        fields["byt"]["uroky"] = 170000
+        plan["varianty"].append(dict(nazev="Odpočet uplatní jen Jan", zaklad=first["nazev"],
+                                     udaje=dict(byt=dict(uplatnuje="jan"))))
+        before, after = compute(plan)["varianty"]
+        for row in before, after:
+            flat = row["hypoteky"]["byt"]
+            self.assertEqual((row["hypoteky"]["dum"]["poLimitu"], flat["poLimitu"], flat["neuplatneno"]),
+                             (210000, 90000, 0))
+        self.assertEqual(before["hypoteky"]["byt"]["podily"], {"jan": 45000, "eva": 45000})
+        self.assertEqual(after["hypoteky"]["byt"]["podily"], {"jan": 90000})
+        self.assertEqual(before["domacnosti"]["rodina"]["danPoBonusu"] - after["domacnosti"]["rodina"]["danPoBonusu"],
+                         5190)
 
     def test_membership(self):
         plan = example("dite", names=["Klárku uplatňuje Jan"])
@@ -245,6 +286,9 @@ class LinkedTests(ScenarioCase):
         rows = results["varianty"]
         self.assertEqual([r["osoby"]["jan"]["tokPoOdvodech"] for r in rows],
                          [823560, 951060, 951060, 955680, 1083180, 1096700, 1134510])
+        self.assertEqual([v["osoby"]["jan"]["vyplaty"] for v in rows[1:3]], [127500, 127500])
+        self.assertEqual([sum(f["ostatnimHrube"] for f in v["firmy"].values()) for v in rows[1:3]],
+                         [350000, 150000])
         self.assertEqual(rows[3]["rozdily"]["firmy"]["atelier"]["dan"], -50610)
         self.assertEqual(rows[4]["rozdily"]["firmy"]["atelier"]["naklad"], 0)
         self.assertEqual(rows[4]["rozdily"]["osoby"]["jan"]["tokPoOdvodech"], 127500)
@@ -334,6 +378,9 @@ class LinkedTests(ScenarioCase):
         self.assertEqual(march["socialniFirmy"], 18849)  # oddelene 9921 + 8929
         self.assertEqual(sum(m["naklad"] for m in firm["mzdoveMesice"]), firm["naklad"])
         self.assertEqual(a["osoby"]["jan"]["hrubaMzda"], 12 * 70001)
+        self.assertEqual([v["osoby"]["jan"]["tokPoOdvodech"] for v in (a, b)], [647388, 691428])
+        self.assertEqual([v["osoby"]["eva"]["tokPoOdvodech"] for v in (a, b)], [295596, 295596])
+        self.assertEqual(b["firmy"]["atelier"]["naklad"] - firm["naklad"], 80280)
         self.assertEqual(b["domacnosti"]["rodina"]["tokPoOdvodech"] - a["domacnosti"]["rodina"]["tokPoOdvodech"], 44040)
         values = plan["varianty"][0]["udaje"]
         values["atelier"].update(zauctovaneMzdy=firm["naklad"], vysledekPredMzdou=firm["vysledek"])
@@ -347,7 +394,9 @@ class LinkedTests(ScenarioCase):
         data = example("holding")
         a, b, full = linked.calculate(data, "vyplaty", [], True)["varianty"]
         self.assertEqual([v["osoby"]["hana"]["vyplaty"] for v in (a, b)], [127500, 297500])
-        self.assertEqual(a["skupinaFirem"]["vnitrniHrube"], 650000)
+        self.assertEqual([v["skupinaFirem"]["vnitrniHrube"] for v in (a, b)], [650000, 650000])
+        self.assertEqual(b["skupinaFirem"]["srazkyZnamychPrijemcu"], 52500)
+        self.assertEqual(b["skupinaFirem"]["vyplacenoCiste"], 297500)
         self.assertEqual(a["skupinaFirem"]["prijatoCiste"], 0)
         self.assertEqual(a["firmy"]["most"]["vyplaty"], 650000)
         self.assertIsNone(a["firmy"]["most"]["dan"])
@@ -398,6 +447,9 @@ class LinkedTests(ScenarioCase):
         self.assertEqual(b["rozdily"]["osoby"]["hana"]["vyplaty"], 12000)
         self.assertNotIn("petra", b["osoby"])
         self.assertEqual(b["fondy"]["studium"]["zbyvaMajetek"], 420000)
+        self.assertEqual(b["fondy"]["studium"]["zustatky"], {"vklad": 420000})
+        self.assertEqual([(p["zeZisku"], p["zMajetku"], p["srazka"]) for p in b["prevody"]],
+                         [(100000, 0, 15000), (20000, 80000, 3000)])
         f = data["varianty"][0]["udaje"]["studium"]
         f["plneni"]["zari"]["den"] = "2026-12-01"
         self.assertEqual(compute(data)["varianty"][0]["osoby"]["hana"]["vyplaty"], 97000)
@@ -509,6 +561,42 @@ class LinkedTests(ScenarioCase):
         group, = linked.calculate(plan, "dan", ["hana"], False)["skupiny"]
         self.assertEqual((group["platne"], group["nepripustne"], group["nejlepsi"]), (1, 1, ["Test 2"]))
 
+    def test_missing_treaty(self):
+        path = self.write("""rok 2026
+firma a A
+    vysledekPredMzdou = 510000
+    vynosyZahrnuty = ne
+    starsiZisk = 0
+    vyplataZisku = 0
+zahranicniSubjekt b B
+    rezidence = XY
+    forma = Ltd
+    role = dcera
+    platby.p:
+        protistrana = a
+        skutecnyPrijemce = a
+        statZdroje = XY
+        den = 11.3.2026
+        mena = EUR
+        kurz = 25
+        castka = 5000
+        srazka = 750
+        osvobozeno = ne
+varianta Bez smlouvy
+varianta Smlouva z Bez smlouvy
+    b.platby.p.smlouva = "XY, článek 10, prostý zápočet"
+    b.platby.p.sazbaSmlouvy = 10 %""")
+        args = (path, "--subjekt", "a", "--ucel", "dppo", "--json")
+        self.assertEqual([x["chybi"] for x in json.loads(self.cli("pending", path, "--json"))["oddily"]], [[], []])
+        before, after = json.loads(self.cli("run", *args))["kontrola"]["polozky"]
+        self.assertIsNone(before["hodnota"])
+        self.assertFalse(before["srovnatelne"])
+        errors = json.loads(self.cli("check", *args, "--strict", error=True))["chyby"]
+        self.assertIn("zahranici.chybi", [e["id"] for e in errors])
+        valid = json.loads(self.cli("run", *args, "--strict", "--varianta", after["nazev"]))
+        firm = valid["varianty"][0]["firmy"]["a"]
+        self.assertEqual((firm["zapocet"], firm["dan"]), (12500, 113350))
+
     def test_individual_vat(self):
         plan = example("obchod")
         jan, dec = compute(plan)["varianty"]
@@ -545,6 +633,47 @@ class LinkedTests(ScenarioCase):
         self.assertEqual(row["jan"]["tokDph"], 0)
         osvc = result["doklady"][row["eva"]["doklad"]]["vstup"]["osvc"]
         self.assertEqual((osvc["zivnost"], osvc["skutecneVydaje"]), (15000, 4000))
+
+    def test_survey_requires_confirmed_income(self):
+        plan = payout_plan(a=(50, 120000), b=(50, 120000))
+        base, = plan["varianty"]
+        choices = [dict(pole=f"{k}.vyplataZisku", hodnoty=[0, 60000, 180000]) for k in ("a", "b")]
+        plan["pruzkumy"] = [dict(nazev="Podíly", zaklad=base["nazev"], subjekt="ja",
+                                  cil="nejvyssiCistyPrijem", volby=choices)]
+        plan["pruzkum"] = "Podíly"
+
+        def survey(purpose):
+            result = linked.calculate(plan, purpose, ["ja"], True)
+            group, = result["skupiny"]
+            self.assertEqual((group["platne"], group["nepripustne"]), (4, 5))
+            self.assertEqual(sorted(r["hodnota"] for r in result["kontrola"]["polozky"]), [0, 25500, 25500, 51000])
+            return group, result["varianty"]
+
+        incomplete, variants = survey("vyplaty")
+        self.assertIsNone(variants[0]["osoby"]["ja"]["tokPoOdvodech"])
+        self.assertEqual(incomplete["nejlepsi"], [])
+        self.assertTrue(incomplete["duvod"])
+        base["udaje"]["ja"]["zamestnani"] = 0
+        complete, variants = survey("tok")
+        self.assertEqual(complete["hodnota"], 51000)
+        best, = [v for v in variants if v["nazev"] in complete["nejlepsi"]]
+        self.assertEqual(best["volby"], {"a.vyplataZisku": 60000, "b.vyplataZisku": 60000})
+
+    def test_equal_net_payouts(self):
+        data = payout_plan(a=(30, 1400000), b=(50, 800000), c=(100, 310000))
+        for name, changes in (("A", dict(a=1200000)), ("B", dict(b=720000)), ("C", dict(c=300000)),
+                              ("Obě", dict(b=120000, c=300000))):
+            data["varianty"].append(dict(nazev=name, zaklad="Základ",
+                                         udaje={k: dict(vyplataZisku=v) for k, v in changes.items()}))
+        rows = linked.calculate(data, "vyplaty", ["ja"], True)["varianty"]
+        self.assertEqual([v["osoby"]["ja"]["vyplaty"] for v in rows], [0, 306000, 306000, 255000, 306000])
+        self.assertEqual([sum(f["ostatnimHrube"] for f in v["firmy"].values()) for v in rows],
+                         [0, 840000, 360000, 0, 60000])
+        self.assertEqual([v["firmy"]["c"]["nerozdeleno"] for v in rows], [310000, 310000, 310000, 10000, 10000])
+        self.assertEqual(rows[-1]["firmy"]["b"]["nerozdeleno"], 680000)
+        self.assertTrue(all(v["osoby"]["ja"]["tokPoOdvodech"] is None for v in rows))
+        with self.assertRaisesRegex(ValueError, r"subjekt\.chybi"):
+            linked.calculate(data, "tok", ["ja"], True)
 
     def test_survey_limits(self):
         data = example("spolecnik", survey="Výplaty")
@@ -587,6 +716,7 @@ class LinkedTests(ScenarioCase):
         self.assertEqual([x["firmy"]["most"]["vyplaty"] for x in rows], [0, 400000, 0])
         self.assertEqual([x["firmy"]["most"]["osvobozeno"] for x in rows], [400000, 0, 0])
         self.assertEqual([x["firmy"]["dilna"]["odecetZtrat"] for x in rows], [0, 40000, 20000])
+        self.assertEqual([r["firmy"]["dilna"]["evidenceZtrat"]["drivejsi"][0]["dalsi"] for r in rows[1:]], [20000, 0])
         self.assertEqual(rows[1]["udaje"]["most"]["dppo"]["predchoziDan"], 46200)
         self.assertEqual(rows[1]["firmy"]["most"]["vyuctovani"]["zapocteneZalohy"], 0)
         self.assertEqual(rows[2]["udaje"]["hana"]["drivejsiZtraty"][0]["zustatek"], 30000)
@@ -598,6 +728,22 @@ class LinkedTests(ScenarioCase):
         self.assertIn("holding/2025.md", self.cli("show", source))
         self.assertEqual(json.loads(self.cli("compile", source)), example("roky-holdingu"))
         self.assertIn("years", self.cli("run", source, error=True))
+
+    def test_retained_profit_from_previous_year(self):
+        data = example("roky-holdingu")
+        _, second, third = data["roky"]
+        for entry in second, third:
+            del entry["varianta"]["udaje"]["dilna"]["starsiZisk"]
+        annual = second["varianta"]
+        with self.assertRaisesRegex(ValueError, "starsiZisk"):
+            compute(dict(druh="propojeny", rok=2026, subjekty=annual["subjekty"],
+                         varianty=[dict(nazev="Rok", udaje=annual["udaje"])]))
+        result = linked_years.calculate(data, "dppo", ["dilna"], True)
+        for year in result["roky"][1:]:
+            carry, = [c for c in year["prenosy"] if c["pole"] == "dilna.starsiZisk"]
+            self.assertEqual(carry["stav"], "kPotvrzeni")
+            replay, = compute(year["vstup"])["varianty"]
+            self.assertEqual(replay["firmy"], year["vysledek"]["varianty"][0]["firmy"])
 
     def test_year_boundaries(self):
         data = example("roky-holdingu")

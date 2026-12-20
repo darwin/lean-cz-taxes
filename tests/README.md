@@ -10,7 +10,7 @@ včetně sestavení modelu, kontroly citací a porovnání s vnějšími přípa
 Po `lake build` můžete spustit jednu sadu nebo jediný test.
 
 ```bash
-python3 -BEs tests/test_visits.py
+just check-e2e
 python3 -BEs tests/test_scenarios.py ScenarioTests.test_published_variants
 python3 -I tests/test_cli.py
 ```
@@ -21,7 +21,8 @@ python3 -I tests/test_cli.py
 | --- | --- |
 | Doklady | [Existence vět v Leanu](Proofs.lean), [vazby na použitá pravidla, zpráva a snímek](test_proofs.py) |
 | Výpočty | [Příkazy modelu](test_cli.py), [firmy](test_business.py), [DPH](test_vat.py) a [propojené subjekty](test_linked.py) |
-| Scénáře | [Zápis a výsledky](test_scenarios.py), [výpis brokera](test_broker.py), [plánování a snímky](test_planning.py) a [předání mezi návštěvami](test_visits.py) |
+| Scénáře | [Zápis a výsledky](test_scenarios.py), [výpis brokera](test_broker.py) a [plánování a snímky](test_planning.py) |
+| E2E | [Předání plánu a přehrání doložených výpočtů](test_e2e.py) · [komentované rozhovory](../examples/rozhovory.md) |
 | Výklady | [Zahraniční zápočet, skupiny derivátů a kontrakty](test_views.py) včetně více let, akcií, ztrát, původu údajů, snímků, výběru výplaty z firem a omezení EPO. [Kontroly v Leanu](Views.lean) ověřují registr, dosazení do modelu a dopad koeficientu na zápočet. |
 | Rozhraní | [Instalace a doplňování](test_environment.py), [terminál](test_terminal.py), [formátování a obsah HTML](test_presentation.py) a [pracovní XML pro EPO](test_epo.py) |
 | Podklady modelu | [Obnova znění](test_esel_extract.py), [citace](test_check_quotes.py) a [vnější případy](test_external_cases.py) |
@@ -39,8 +40,8 @@ testům EPO stáhne obě zveřejněná schémata XSD a ověří proti nim syntet
 - [Scénáře](fixtures/scenario.py) připravují vstup mimo repozitář a spouštějí `cz-tax`.
   [Pseudoterminál](fixtures/console.py) umožňuje otestovat barvy, šířku výstupu i odpovědi na dotazy.
 - [Čtení Markdownu](fixtures/markdown.py) prochází [uživatelské příklady](../examples/README.md).
-  [Plány pro dvě návštěvy](../examples/navstevy/README.md) zahrnují i výpis brokera. Porovnáváme ho
-  s [přímo zadanými úhrny](fixtures/prenos.md).
+  Testy načítají [doklady k DPH](e2e/zadani/0017.md) a [výpis brokera](e2e/zadani/0023.md) přímo z příloh zadání.
+  Výpočet z výpisu porovnáváme s [přímo zadanými úhrny](fixtures/prenos.md).
 - [Přehled E2E zkoušek](e2e/README.md) sestavuje [generátor](e2e_index.py).
   [Příprava zkoušky](e2e_prepare.py) odděluje pracovní soubory profilů a návštěv.
   [Kontrola záznamů](test_e2e.py) ověřuje i [předání souborů](e2e/postup.md).

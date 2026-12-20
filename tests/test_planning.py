@@ -58,6 +58,26 @@ varianta "Bez" z "Plán"
         self.assertNotIn("potvrzeno", raw)
         self.assertEqual(json.loads(raw)["varianty"][0]["odpocty"]["dary"], 10000)
 
+    def test_estimated_interest_in_shared_file(self):
+        shared = self.write("osobni.deti = [ne ne]\nodpocty.uroky = ~36000\nodpocty.urokyMesicu = 12", "rodina.md")
+        path = self.write("""rok 2026
+pouzij rodina.md
+varianta Odhad
+    zamestnani = 700000
+varianta Potvrzení z Odhad
+    odpocty.uroky = 45000 zdroj "Banka"
+""")
+        before, after = self.result("pending", path)["oddily"]
+        self.assertEqual([(x["pole"], x["soubor"]) for x in before["odhady"]], [("odpocty.uroky", shared.name)])
+        self.assertEqual(after["odhady"], [])
+        plan, final = compile_document(path).sections
+        self.assertEqual([v.sources["odpocty.uroky"].file for v in (plan, final)], [shared.name, path.name])
+        result = self.result("run", path, "--strict", "--ucel", "dan")
+        self.assertEqual([x["hodnota"] for x in result["kontrola"]["polozky"]], [31236, 29886])
+        # Popis v proze ani jmeno varianty nenahradi oznaceni odhadu u castky.
+        shared.write_text("Odhad úroků\n" + shared.read_text().replace("~36000", "36000"))
+        self.assertEqual(self.result("pending", path)["oddily"][0]["odhady"], [])
+
     def test_ready_and_named(self):
         path = self.write('''rok 2026
 varianta "Neznámá"

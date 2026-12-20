@@ -84,7 +84,7 @@ def render(root=E2E):
         "Při první návštěvě si agent vyžádá podklady a uloží plán. Při druhé ho převezme nový agent bez historie",
         "rozhovoru. Dokáže navázat a zachovat původní výsledek? Všechny údaje jsou smyšlené.", "",
         "[Jak zkoušet a hodnotit](postup.md) · [Profily](profily.json) · "
-        "[Plány pro vlastní výpočty](../../examples/navstevy/README.md)", "",
+        "[Komentované rozhovory](../../examples/rozhovory.md)", "",
         "## Zkoušky", "",
         "Název otevře zadání bez výsledků. Ve sloupcích profilů najdete poslední pokus včetně případného neúspěchu.",
         "Číslo za výsledkem označuje řádek v tabulce [nastavení běhu](#nastavení-běhu). Pomlčka znamená, že záznam chybí.",

@@ -65,11 +65,6 @@ class E2ETests(unittest.TestCase):
         record["navstevy"].append(dict(agent, agent="Claude Code"))
         self.assertIn(" → Claude Code", description(record))
 
-    def test_other_questions(self):
-        plans = ROOT / "examples/navstevy"
-        self.replay(plans / "16/plan.md", {"ucel": "dppo", "subjekt": "vlna", "hodnoty": [None, 113350]})
-        self.replay(plans / "17/plan.md", {"ucel": "inkaso", "hodnoty": [24200, 21780]})
-
     def test_records(self):
         for path in sorted((E2E / "vysledky").glob("*/*/beh.json")):
             folder = path.parent
