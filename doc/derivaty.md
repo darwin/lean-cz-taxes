@@ -104,7 +104,7 @@ které jsme sami neotevřeli, nesou poznámku „podle oponentury“.
   ne všech obchodů na regulovaném trhu.
 - **Praxe.** Kódy přílohy č. 2 nejsou druhy příjmu. [Pokyny za rok 2026](https://financnisprava.gov.cz/assets/tiskopisy/5405-P2_22.pdf#page=2)
   mají C pro movité věci a F pro jiné ostatní příjmy. [Taxomat](https://taxomat.cz/jak-na-dane/druhy-prijmu-z-investic),
-  [Hedger](https://hedger.cz/blog/zdaneni-opci-v-cesku-pravidla-priklady-a-prakticky-postup) a
+  [Hedger](https://hedger.cz/articles/zdaneni-opci-v-cesku-pravidla-priklady-a-prakticky-postup) a
   [Alocano](https://alocano.cz/dane-z-akcii/tastytrade) dávají deriváty pod F a kryptoaktiva pod C.
   [Taxero z 16. 12. 2026](https://taxero.cz/blog/zapocteni-ztrat-akcie-krypto-derivaty) uvádí oba výklady
   započtení s kryptoaktivy a odlišuje prodej opčního práva od vypořádání futures. Podle oponentury

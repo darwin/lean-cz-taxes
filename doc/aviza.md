@@ -18,7 +18,7 @@ python3 tools/proposals.py examples/varianty.json --zpetne --tisk 10/11
 
 Tisk 11 v 10. volebním období byl vyhlášen jako zákon č. 90/2026 Sb. Pro roční minimum hlavní OSVČ za rok 2026 se
 použije 35 % průměrné mzdy. Původní úprava počítala se 40 %. Přechodná ustanovení řeší roční pojistné a také zálohy
-zaplacené před účinností. [Tisk 11 ve Sbírce](https://public.psp.cz/sqw/text/sbirka.sqw?O=10&T=11) · [ČSSZ ke změně pojistného](https://www.cssz.cz/web/cz/-/informace-pro-osvc-o-zmene-pojistneho-na-duchodove-pojisteni-od-1-7-2026)
+zaplacené před účinností. [Tisk 11 ve Sbírce](https://public.psp.cz/sqw/text/sbirka.sqw?O=10&T=11) · [ČSSZ ke změně pojistného](https://www.cssz.gov.cz/web/cz/-/informace-pro-osvc-o-zmene-pojistneho-na-duchodove-pojisteni-od-1-7-2026)
 
 V přiložených jedenácti variantách přijdou dvě avíza. V prvním pásmu klesne roční důchodové pojistné ze 78 932 na 69 064
 Kč. Ve variantě s neúspěšným paušálním režimem a hlavní činností klesne z 68 633 na 60 056 Kč. V obou případech se úhrn

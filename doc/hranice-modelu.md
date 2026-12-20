@@ -376,7 +376,7 @@ Vstupy · [Důchodové pojistné OSVČ](vstup/pojistne.md#důchodové-pojistné-
   základ 12 242 Kč v roce zahájení a dvou následujících letech. Do `pojistne.zahajeniOsvc` zadejte `rok` zahájení a
   případně `posledniPredchoziRok` výkonu před zahájením. Vynechaný předchozí rok znamená první zahájení. Bez objektu
   platí obecné minimum. Zproštění záloh po pětileté přestávce trvá jen v roce zahájení a následujícím roce mimo paušální
-  režim. Roční pojistné se vypočte i při zproštění. [ČSSZ k zahájení činnosti](https://www.cssz.cz/web/cz/zalohy-na-pojistne-na-duchodove-pojisteni)
+  režim. Roční pojistné se vypočte i při zproštění. [ČSSZ k zahájení činnosti](https://www.cssz.gov.cz/web/cz/zalohy-na-pojistne-na-duchodove-pojisteni)
 - Při změně druhu činnosti model podle pokynů ČSSZ zaokrouhluje 55 % z poměrného daňového základu každého pojištěného
   druhu zvlášť nahoru. Při účasti i za vedlejší činnost porovná tři částky. První je součet obou takto vypočtených
   základů, druhá je součet minim za hlavní a vedlejší měsíce a třetí je hlavní minimum plus vypočtený základ z vedlejší
