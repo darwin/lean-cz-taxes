@@ -156,6 +156,12 @@ Uvedené názvy příkazů a dlouhých voleb `./cz-tax` porovnáváme s parserem
 a ukázkách shellu bez jejich spuštění. Nabídku šablon kontrolujeme proti souborům a [návodu](podklady.md).
 [Revize dokumentace z 19. 12. 2026](revize-2026-12-19.md) uvádí konkrétní zjištění i meze kontrol.
 
+[Přehled příkazů](prikazy.md) má dvě generované tabulky. [Generátor](../tests/command_reference.py)
+spustí příkazy nad syntetickými scénáři z hlavičky první tabulky. Pomlčku doplní jen při známém
+odmítnutí kombinace. Argumenty a volby pro druhou tabulku převezme ze stejného parseru jako nápověda.
+Po změně rozhraní spusťte `just cli-reference` a projděte rozdíly. `just check-docs` obě tabulky
+znovu sestaví v paměti a ověří jejich shodu s uloženou verzí.
+
 [Kontrola gramatiky a katalogu](../tests/test_grammar.py) ověřuje stavbu a odkazy pravidel
 [EBNF](gramatika/v1.ebnf), porovnává seznamy polí v [katalogu](gramatika/katalog-v1.json) s Leanem,
 Pythonem a sloupci CSV a prochází cesty a typy v ukázkových scénářích. V [příkladech zápisu](gramatika/priklady.md)

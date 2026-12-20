@@ -147,6 +147,7 @@ Scope je oblast repa, ne typ změny.
 - `just check-fast` — kontrola Markdownu, sestavení, odkazy a vybrané testy scénářů, rozhraní a dokladu.
 - `just bench` — medián běhů CLI nad syntetickými příklady.
 - `just check-docs` — Markdown, sestavení, místní odkazy, kotvy a [spustitelné ukázky](doc/overeni.md#kontrola-dokumentace).
+- `just cli-reference` — obnoví [příkazy a volby](doc/prikazy.md) z parseru a běhů nad syntetickými scénáři.
 - `just check-epo` — ověří [pracovní XML](doc/overeni.md#kontrola-pracovního-xml) proti oběma XSD z webu Finanční správy. Běžné testy pracují bez sítě.
 - `just check-report` — [HTML zprávy v Chromu](doc/overeni.md#kontrola-html-zprávy) včetně tisku. `just update-previews` navíc obnoví náhledy zprávy a
   terminálu.

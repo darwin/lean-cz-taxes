@@ -14,6 +14,7 @@ import tempfile
 import unittest
 from urllib.parse import unquote, urlsplit
 
+import command_reference
 from e2e_index import E2E, render
 from fixtures import ROOT
 from fixtures.console import TerminalCase
@@ -111,6 +112,7 @@ def example_command(line):
             "./cz-tax vyklady examples/scenare/kontrakty.md --ucel dan --vety",
             "./cz-tax vyklady examples/scenare/prirazeni.md --ucel dan --strict",
             "./cz-tax diff examples/scenare/premie.md --vyklady --ucel dan --obe-korekce --strict",
+            "./cz-tax report examples/scenare/premie.md --vyklady --ucel dan --html",
             "./cz-tax vyklady examples/scenare/vyklady.md --ucel dan --strict --obe-korekce",
             "./cz-tax vyklady examples/scenare/zapocet.md --ucel dan --strict --obe-korekce",
             './cz-tax vyklady examples/scenare/vyplata.md --pruzkum "Výplata" --obe-korekce --strict',
@@ -182,6 +184,10 @@ class DocumentationTests(TerminalCase):
         documented = set(re.findall(r"\(\.\./examples/sablony/(\w+)\.md\)", page))
         self.assertEqual(documented, set(TEMPLATES))
         self.assertEqual({p.stem for p in (ROOT / "examples/sablony").glob("*.md")}, set(TEMPLATES))
+
+    def test_command_reference(self):
+        self.assertEqual(command_reference.PAGE.read_text(encoding="utf-8"), command_reference.render(),
+                         "Spusťte just cli-reference a zkontrolujte rozdíly v doc/prikazy.md.")
 
     def test_links(self):
         issues = []

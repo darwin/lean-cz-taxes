@@ -1,7 +1,7 @@
 # Tahák pro scénáře
 
 [Dokumentace](README.md) · [První výpočet](rychly-start.md) · [Podrobný zápis](scenare.md) · [Pole vstupu](vstup.md) ·
-[Gramatika a katalog](gramatika/v1.md)
+[Gramatika a katalog](gramatika/v1.md) · [Příkazy a volby](prikazy.md)
 
 ## Jedna otázka a dvě varianty
 

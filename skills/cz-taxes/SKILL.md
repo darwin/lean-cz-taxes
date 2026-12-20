@@ -65,6 +65,9 @@ U pojmenovaných řádků DPH měň jednotlivá pole. Příklad je v [Ateliéru]
 
 ## Výběr vstupu
 
+Podle typu vstupu ověř [dostupné příkazy a volby](../../doc/prikazy.md).
+Zkontroluj hlavně podporu `--json`, výběr variant a subjektů a výjimky pro porovnání výkladů.
+
 - U DPFO, mezd, dohod a pojistného postupuj podle ročního scénáře nebo řady let níže.
 - U [tuzemské DPH](../../doc/dph.md) ověř otazníky příkazem `./cz-tax pending CESTA.md --json`.
   Evidenci zpracuj přímo přes `./cz-tax dph CESTA.md --json`. Pro porovnání OSVČ a s.r.o. přidej

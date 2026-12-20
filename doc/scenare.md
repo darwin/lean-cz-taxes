@@ -570,6 +570,9 @@ podmínek, konzistenci prózy ani to, že dvě varianty zachycují tutéž situa
 
 ## Příkazy
 
+[Přehled příkazů a voleb](prikazy.md) ukazuje, které příkazy přijmou roční scénář, propojený plán,
+řadu let nebo samostatnou evidenci DPH. U každého příkazu najdete argumenty a dostupné formáty výstupu.
+
 Pro kontrolu instalace bez scénáře slouží `./cz-tax doctor`. Volba `--json` vrátí výsledky kontrol
 a verzi modelu. Samotnou verzi vypíše `./cz-tax --version`.
 [Doplňování pro fish, zsh a Bash](rychly-start.md#doplňování-příkazů) zapnete příkazem `completion`.

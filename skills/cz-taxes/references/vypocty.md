@@ -5,6 +5,7 @@ Pro vlastní výpočty nahraďte cestu k příkladu cestou k soukromému dokumen
 Při chybě zkontrolujte návratový kód a [diagnostiku](../../../doc/faq.md#řešení-problémů).
 Starší výstup může patřit jiné verzi scénáře. U scénářů DPFO zkontrolujte
 [účel a rozsah](../../../doc/scenare.md#stačí-údaje-pro-moji-otázku), například `--ucel tok --strict`.
+[Přehled příkazů a voleb](../../../doc/prikazy.md) rozlišuje roční scénář, propojený plán, řadu let a DPH.
 
 ## Od scénáře k výsledku
 

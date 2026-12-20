@@ -22,6 +22,10 @@ check-docs: rumdl build
     python3 -BEs tests/test_docs.py
     python3 -BEs tests/test_grammar.py
 
+# obnov prehled prikazu z parseru a behu nad verejnymi scenari
+cli-reference: build
+    python3 -BEs tests/command_reference.py --write
+
 # priprav oddelene adresare pro obe navstevy, bez volani agentu
 e2e-prepare +args: build
     python3 -BEs tests/e2e_prepare.py "$@"

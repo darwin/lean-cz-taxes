@@ -12,6 +12,7 @@
 ## Co mohu spočítat
 
 - [Katalog výpočtů](../skills/cz-taxes/references/vypocty.md) pomůže vybrat příkaz podle otázky.
+- [Příkazy a volby](prikazy.md) ukazují, co lze spustit nad jednotlivými typy scénářů a jaký výstup získáte.
 - [Příklady podle situace](../examples/README.md) vedou od hotových scénářů k vlastní šabloně.
 - [Tři příběhy](pribehy.md) ukazují, jak s agentem porovnat režimy OSVČ, prodej cenných papírů a přenos ztráty.
 - [E2E zkoušky s agenty](../tests/e2e/README.md) si můžete vyzkoušet se svým agentem.
