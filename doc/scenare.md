@@ -262,6 +262,7 @@ varianta "Skutečnost" z "Plán"
   je nahradí i při stejné částce. U objektu se údaje vztahují na jeho zadaná pole, u seznamu na jednom
   řádku nebo v závorkách na celek. U řádků s pomlčkami má každé přiřazení vlastní původ a stav.
 - `pending --json` vrací v `oddily` pro každou variantu nebo rok zvlášť seznam `chybi` a `odhady`.
+  [Volby výkladu](#porovnání-výkladů) eviduje u ročních variant samostatně v `otevreneVyklady`.
   Zahrnuje i údaje ze sdílených podkladů. Do `odhady` patří hodnoty označené `~`.
   I při prázdném seznamu může výpočet stát na [odhadu parametrů roku](vstup/roky.md#rok-bez-vyhlášených-parametrů).
   V tom případě `check` upozorní na `rok.odhad`. Věcnou úplnost a platnost
@@ -325,6 +326,21 @@ pole. [Pravidla sloučení](vstup.md#varianta-ze-základu) i výpočet rozdílů
 
 ## Porovnání výkladů
 
+U [zahraničního zápočtu](vstup/prijmy.md#porovnání-celých-korun) vynechte potvrzení ročního úhrnu z výpisu
+nebo použijte přesné částky v ruční položce. `pending --json` oddělí `otevreneVyklady` s možnostmi v celých
+Kč od `chybi` s otazníky. V [příkladu se srážkou 1 000,40 Kč](../examples/scenare/zapocet.md) zkuste
+porovnat daň i zápočet.
+
+<!-- overit -->
+```bash
+./cz-tax vyklady examples/scenare/zapocet.md --ucel dan --strict --obe-korekce
+```
+
+Postupy se stejnými částkami dostanou společnou větev. `--obe-korekce` spustí každou větev s korekcemi
+i bez nich. Fungují také `diff --vyklady`, `report --vyklady` a `snapshot --vyklady`.
+Pro `run` nebo EPO potvrďte celé Kč. [Volbu směru neukládáme](../adrs/0028-2026-12-20-zapocet.md).
+Pokud chcete porovnat výklady derivátů, nejprve potvrďte zápočet.
+
 U [jednotlivých kontraktů](kontrakty.md) začněte příkazem `kontrakty`. Poté spusťte `vyklady` nebo
 `diff --vyklady`. Uvidíte použitelné možnosti pro doložená plnění. I v [řadě let](kontrakty.md#přelom-let)
 můžete vynechat `volbaVykladu.kontrakty`. Při chybějícím uzavření nevznikne celkový výpočet.
@@ -337,7 +353,7 @@ zda na jejich seskupení záleží, spusťte nad [příkladem](../examples/scena
 ./cz-tax vyklady examples/scenare/vyklady.md --ucel dan --strict --obe-korekce
 ```
 
-Bez `--obe-korekce` se použije režim ze scénáře. S přepínačem dostanete pro každou variantu čtyři
+Bez `--obe-korekce` se použije režim ze scénáře. S přepínačem dostanete u dvou skupin pro každou variantu čtyři
 výsledky a rozdíly vždy při změně jediné volby. Pro zprávu použijte `report --vyklady`, případně
 `--html`. Stejné porovnání uchová [snímek](podklady.md#snímek-výpočtu) s přepínačem `--vyklady`.
 
@@ -394,7 +410,7 @@ varianta "Delší úvazek" z "Kratší úvazek"
    porovnávali daň při stejném příjmu. Na jeden průzkum připadá nejvýše 1 024 kombinací.
 5. Pro [nejnižší výplatu z firem](propojene-scenare.md#změní-výklad-výběr-firmy) použijte
    `cil = nejnizsiVyplata`. Zadejte osobu, požadované zvýšení toku, firmy a kandidáty podle názvu.
-   Příkaz `vyklady` přijímá i `--pruzkum NÁZEV` a volitelně `--subjekt ID` jediného investora se skupinami.
+   Příkaz `vyklady` přijímá i `--pruzkum NÁZEV` a volitelně `--subjekt ID` jediného investora s výkladem.
    Každá větev vyhodnotí průzkum zvlášť. Výklad ani původní skupiny nemohou být měněnými poli.
 
 Bez výběru se spočítají pojmenované varianty. `--pruzkum "Výplaty"`, `--varianta` a `--ready` jsou vzájemně
@@ -509,7 +525,7 @@ vybírá účel pro každé ID zvlášť. U samostatné evidence DPH nechte úč
 | `--ucel doplatek` | Doplatek nebo přeplatek DPFO | Chybějí skutečné zálohy nebo se daň vypořádá v paušálním režimu. Pojistné má vlastní vypořádání. |
 | `--ucel odvody` | Daň a pojistná | U OSVČ chybí počet měsíců, u zaměstnance máte jen roční mzdu nebo chybí podklady k minimu u DPP s účastí. |
 | `--ucel tok` | Čistý tok po ročních odvodech | Navíc potřebujete `tok.prijato` i `tok.zaplaceno`. |
-| `--ucel auto` | Výchozí volba | Je-li aspoň u jedné varianty nebo roku zadaný tok, použije se `tok` pro všechny. Jinak se použijí `odvody`. |
+| `--ucel auto` | Výchozí volba | Je-li aspoň u jedné varianty nebo roku zadaný tok, použije se `tok` pro všechny. Jinak se použijí `odvody`, u porovnání celých Kč pro zápočet `dan`. |
 
 <!-- overit -->
 ```bash
@@ -571,7 +587,7 @@ Výsledek vypíše `dph`. S dalšími poli použijte `pending` a `dph --formy`.
 | `diff` | Rozdíly proti přímému základu podle vybraného účelu. S `--detail` i změněná pole. |
 | `run` | Roční tabulka. S `--json` celý [doklad s pravidly a korekcemi](vystup.md#doklad-v-json). |
 | `kontrakty` | [Průběh pozic a platby](kontrakty.md) včetně vynechaných ID. |
-| `vyklady` | [Hypotézy nad skupinami či kontrakty](#porovnání-výkladů). S `--obe-korekce` také druhý režim korekcí. |
+| `vyklady` | [Výklady zápočtu, skupin či kontraktů](#porovnání-výkladů). S `--obe-korekce` také druhý režim korekcí. |
 | `report` | [Zpráva o variantách](nastroje.md#zpráva-o-variantách) v Markdownu, s `--html` v HTML. |
 | `years` | Výpočet řady let s přenosy a poznámkami k chybějícím podkladům. |
 | [`epo guide`, `epo export`, `epo check`](epo.md) | Návod, pracovní XML nebo srovnání s přiznáním fyzické osoby za rok 2025 nebo 2026. |

@@ -76,6 +76,8 @@ v jednom roce. Lze oddělit dopad seskupení od formulářových korekcí a vrá
 U [společníka tří firem](propojene-scenare.md#změní-výklad-výběr-firmy) zjistíme i to, kdy výklad změní vítěze.
 Z [vypořádání kontraktů](kontrakty.md) zjistíme dopad společného druhu s kryptoaktivy, roku platby
 i zacházení s prémií u konkrétních akcií. Posouzení pro jednotlivé obchody zůstává otevřené.
+U [zahraničního zápočtu](../examples/scenare/zapocet.md) porovnáme zaokrouhlení za jednotlivé státy,
+včetně případu, kdy se zápočet změní a výsledná daň zůstane stejná.
 
 ## Jak vybrat další rozšíření
 

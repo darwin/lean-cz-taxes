@@ -151,8 +151,9 @@ Dva soubory porovnáte i bez sestaveného modelu.
 
 ### Snímek porovnání výkladů
 
-Pro [porovnání dvou skupin](scenare.md#porovnání-výkladů) můžete uchovat všechny větve i bez uložené
-volby v plánu. Následující příkazy předpokládají existující soukromý adresář.
+Pro [porovnání výkladů](scenare.md#porovnání-výkladů) můžete uchovat všechny větve i bez uložené
+volby v plánu. U zápočtu se uloží také přesné úhrny a seznam výkladů se stejnými částkami.
+Následující příkazy předpokládají existující soukromý adresář.
 
 ```bash
 ./cz-tax snapshot examples/scenare/vyklady.md --vyklady --obe-korekce --ucel dan --strict --out ~/moje-dane/vyklady.json

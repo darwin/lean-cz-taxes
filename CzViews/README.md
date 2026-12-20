@@ -15,6 +15,42 @@ Věty `premium_once`, `payments_preserved` a `allocation_conserved` ověřují v
 shodu částek a rozdělení mezi libovolný počet různých let pokrývajících všechny položky.
 [Ukázka](../doc/kontrakty.md) vysvětluje dopady včetně dalších příjmů téhož druhu.
 
+## Celé koruny u zahraničního zápočtu
+
+[Otázka 16](../doc/otazky.md#16-celé-koruny-u-zahraničního-zápočtu) má tři směry bez výchozí volby.
+[Roční porovnání](../doc/vstup/prijmy.md#porovnání-celých-korun) použije každý směr pro všechny
+nepotvrzené částky. Při shodě vstupů do celého výpočtu zachová další ID jako `shodneVyklady`.
+
+| Směr | Zaokrouhlit rozdíl | Zaokrouhlit úhrny před odečtením výdajů |
+| --- | --- | --- |
+| Dolů | `foreignCredit.rounding.down` | `foreignCredit.rounding.totals.down` |
+| Nahoru | `foreignCredit.rounding.up` | `foreignCredit.rounding.totals.up` |
+| K nejbližší Kč, polovinu nahoru | `foreignCredit.rounding.half` | `foreignCredit.rounding.totals.half` |
+
+Druhý postup se nabídne jen u ručních úhrnů s kladnými výdaji.
+[Lean ověřuje](Zdp/Dpfo/ForeignCredit.lean) tyto vlastnosti.
+
+- `neighbors` zaručuje sousední celé Kč i po odečtení dvou zaokrouhlených úhrnů. Pro oba musí platit
+  stejný směr. `whole_income` a `whole_tax` zaručují zachování přesné celé částky.
+- `eligible_gap` omezuje rozdíl daně uznatelné podle smlouvy na jednu korunu při stejné sazbě od 0 do 100 %.
+- `simpleCredit_gap` omezuje rozdíl prostého zápočtu za stát před souhrnným omezením. Pro nezápornou
+  daň a příjem po výdajích je horní mezí větší z jedné koruny a změny českého stropu. Pro absolutní rozdíl
+  použijte větu v obou směrech. Daň před zápočtem, základ i výpočet koeficientu se mohou lišit.
+
+### Proč jedna koruna nestačí pro celou daň
+
+[Příklady v Leanu](../tests/Views.lean) ukazují dva různé kroky. V samostatném základu při dividendě
+99 999,50 Kč bez zahraniční daně dělí větve hranice celé stovky. Výsledná daň se liší o 15 Kč.
+V obecném základu 2 000 000 Kč při zahraničním příjmu 999 899,50 Kč, dani 300 000 Kč a smluvním
+limitu 30 % vychází bez korekcí rozdíl daně 1 Kč. S korekcí řádku 324 vyjdou podíly 49,99 % a 50,00 %.
+Rozdíl zápočtů je 31,8976 Kč, rozdíl daní 32 Kč.
+
+Pro oba režimy dohromady proto nemáme pevnou korunovou mez nezávislou na vstupu. Uvažujme pro celé
+`n ≥ 100` základ `20 000 × n` Kč z kapitálu bez odpočtů, zahraniční příjem `9 999 × n − 0,50` Kč,
+zahraniční daň `3 000 × n` Kč a stejný limit 30 %. S korekcí vyjdou opět podíly 49,99 % a 50,00 %.
+Oba české stropy jsou nižší než smluvní limit. Jejich rozdíl je jedna desetitisícina daně podle § 16
+a roste se základem. Ani zaokrouhlení daně na celé Kč a stejná sleva na poplatníka růst nezastaví.
+
 ## Seskupení derivátů
 
 [První dvě hypotézy](Zdp/Dpfo/Derivatives.lean) přijímají dvě pojmenované nepřekrývající se skupiny

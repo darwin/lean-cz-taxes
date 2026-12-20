@@ -83,7 +83,8 @@ zakládá povinnost přímo odstavec 7.
 - [Výpis brokera](vstup/prijmy.md#výpis-brokera) přijímá za roky 2025–2027 soukromé dividendy jednoho rezidenta
   bez souvisejících výdajů. Druh příjmu, datum, kurz, stát a použití smlouvy potvrzuje uživatel.
   Přepočet se kontroluje na haléře. [Směr zaokrouhlení](otazky.md#16-celé-koruny-u-zahraničního-zápočtu)
-  úhrnů za stát na celé Kč zůstává na vstupu.
+  úhrnů za stát na celé Kč zůstává otevřený. Potvrzené částky se nemění. U nepotvrzených umí
+  [porovnání](vstup/prijmy.md#částky-po-přepočtu-měny) spočítat dopad na oba druhy základu i zápočet.
   [U osoby ve společném plánu](propojene-scenare.md#jak-připojit-soukromý-výpis) se výpis nekombinuje se
   spoluprací manželů. Pro výpočet toku uživatel potvrzuje skutečná data a korunové částky nebo zadává
   skutečné příjmy a platby zvlášť. Výpis zahrnuje uvedené dividendy, uzavřené prodeje včetně
@@ -92,6 +93,11 @@ zakládá povinnost přímo odstavec 7.
   [Spárované prodeje](vstup/prijmy.md#spárované-prodeje-akcií) vyžadují úplný výpis za rok, přímé nabytí,
   přiřazené náklady a nulovou zahraniční srážku. Výběr kusů a přeměny model neřeší. Celá dávka vázaná
   na opci patří do [vypořádání akciemi](kontrakty.md#vypořádání-akciemi).
+- [Výklady celých Kč](../adrs/0028-2026-12-20-zapocet.md) pro roky 2025–2027 používají společný směr
+  pro všechny státy, daně i příjmy v porovnání. U ručních výdajů v obecném základu zkoušejí také zaokrouhlení
+  obou úhrnů před odečtením. Ručně zadané příjmy v dílčích základech i částky podle § 10 zůstávají pevné.
+  Porovnání pokrývá jeden rok a jednoho investora bez spolupráce manželů. Nelze v něm současně měnit
+  výklad derivátů. EPO vyžaduje samostatně potvrzené částky.
 - Zápočet zahraniční daně (§ 38f) počítá model jen jako prostý zápočet ze zadaných položek `zapocetZahranicniDane`.
   Příjem po souvisejících výdajích, zaplacenou daň a smluvní sazbu přebírá ze vstupu. CLI odmítne součet zahraničních
   příjmů v obecném základu přesahující zdanitelné příjmy § 7 až 10 před výdaji. Zda jednotlivé částky skutečně patří do

@@ -97,6 +97,7 @@ def example_command(line):
         return [ROOT / "cz-tax", *shlex.split(line)[1:]]
     if line in {
             "./cz-tax vyklady examples/scenare/vyklady.md --ucel dan --strict --obe-korekce",
+            "./cz-tax vyklady examples/scenare/zapocet.md --ucel dan --strict --obe-korekce",
             './cz-tax vyklady tests/zkousky/behy/2026-12-20-vyklady/24/plan.md --pruzkum "Výplata" --obe-korekce --strict',
             "./cz-tax report examples/scenare/vyklady.md --vyklady --ucel dan --obe-korekce --html",
             "./cz-tax diff examples/scenare/dite.md --subjekt rodina --ucel dan --strict",

@@ -149,7 +149,7 @@ s pravidly, větami a výklady pomocí společných slovníků v kořeni dokladu
 | `rozdilProtiZakladu` | U odvozené varianty rozdíl odvodů a čistého toku proti přímému základu |
 | `deklarace` | Jména použitých deklarací. Pod stejným jménem v `pravidla` najdete druh citace, ustanovení, znění, ELI uzlu a doslovný text. |
 | `vyklady` | Stálé identifikátory výkladů. V kořenovém `vyklady` vedou k textu komentáře a jeho umístění v kódu. |
-| `pouziteVyklady` | U [skupin a kontraktů](#jak-číst-porovnání-výkladů). Popis hypotézy, původ volby, vstupy a jejich přiřazení. |
+| `pouziteVyklady` | U [zápočtu, skupin a kontraktů](#jak-číst-porovnání-výkladů). Popis hypotézy, původ volby, vstupy a jejich přiřazení. |
 | `korekce` | Jen skutečně provedené úpravy. Při shodě je seznam prázdný. |
 
 Nevypočtenou částku poznáte podle `null`. [Známá nula](#nula-chybějící-údaj-a-pomlčka) zůstává číslem. V `radky` jsou celé částky čísla, zlomky mají
@@ -195,6 +195,16 @@ věty o dané vrstvě bez přímé vazby na některou z použitých deklarací.
 ```
 
 ### Jak číst porovnání výkladů
+
+U [celých korun pro zápočet](vstup/prijmy.md#porovnání-celých-korun) má každá větev `zapocet`
+za oba základy a `shodneVyklady` se stejnými částkami. `rozdilZapoctu` v `rozdily` měří změnu zápočtu
+i při shodě vybraného ukazatele. V `pouziteVyklady` najdete podrobnosti.
+
+- `staty` ukazuje přesné úhrny, pevné částky a celé Kč dosazené za každý dotčený stát a základ.
+- `zapocty` uvádí `koeficientPct`, `ceskyStrop`, `uznatelnaDan` a `zapocetPredOmezenim` za jednotlivé státy.
+  Jejich součet může ještě omezit česká daň v příslušném základu. Zlomky mají `citatel` a `jmenovatel`.
+- `shodneVyklady` zachovává i předpoklady ostatních postupů sloučených do dané větve.
+  [Mez rozdílu](../CzViews/README.md#celé-koruny-u-zahraničního-zápočtu) platí za stát před souhrnným omezením.
 
 U [skupin derivátů](vstup/ostatni.md#porovnání-dvou-skupin) má roční výsledek navíc `pouziteVyklady`.
 U každé hypotézy uvádí ID, revizi, předpoklady, nepočítané možnosti, zdroje a vazbu na pravidla.

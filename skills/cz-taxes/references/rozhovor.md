@@ -85,10 +85,15 @@ prodané kusy. Akcie vázané na opci sleduj přes ID dávky v `broker.kontrakty
 je znovu nevkládej. Zastav se u nejasné vazby, přeměny, zahraniční srážky či nepřiřazených výdajů.
 Převzaté částky dohledáš přes ID v `broker.prodeje` a `broker.puvod` v dokladu.
 
-U zahraničního zápočtu si nech za stát a základ potvrdit
-[celé Kč po přepočtu](../../../doc/vstup/prijmy.md#částky-po-přepočtu-měny).
-Směr zaokrouhlení nevybírej za uživatele. Má-li jen haléřové výsledky, nech částky otevřené
-nebo porovnej označené varianty. Smluvní limit neodečítej od zadané zahraniční daně předem.
+U zápočtu směr zaokrouhlení nevybírej za uživatele. Má-li přepočet na haléře, u výpisu vynech
+nepotvrzené položky `broker.potvrzeni`. U [ručního seznamu](../../../doc/vstup/prijmy.md#porovnání-celých-korun)
+použij `prijemPresne` nebo `danPresne` místo odpovídající celé částky. Při `vydajePresne` zadej
+`prijemPresne` před výdaji. Smluvní limit neodečítej od zahraniční daně předem.
+
+V `pending` odliš `otevreneVyklady` od `chybi`. Spusť `vyklady --ucel dan --strict --obe-korekce --json`.
+Ukaž `zapocet`, `danPoBonusu` a které postupy vyšly shodně. Změnu koeficientu vysvětli zvlášť.
+Pro běžný výpočet nebo EPO si nech za stát a základ potvrdit celé Kč se zdrojem. Hypotézy neukládej
+jako potvrzené částky, ani když vyjde stejná daň.
 
 Roční `zamestnani` stačí pro řadu otázek k dani. Pro výpočet pojistného zaměstnance potřebuješ měsíční
 mzdy a relevantní informace k minimu. Pro DPČ, souběhy a část měsíce použij

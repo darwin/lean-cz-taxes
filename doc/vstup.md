@@ -90,6 +90,7 @@ pro spuštění průzkumu. Propojený vstup ověřuje i samotný příkaz `dpfo 
 | <a name="rok-bez-vyhlášených-parametrů"></a>[Rok bez vyhlášených parametrů](vstup/roky.md#rok-bez-vyhlášených-parametrů) | `odhad` a zpětná zkouška | [Výhled na rok 2028](../tests/zkousky/behy/2026-12-12-osobni/09/plan.md) |
 | [Výpis brokera](vstup/prijmy.md#výpis-brokera) | `broker.udalosti`, `broker.metodaKurzu`, `broker.zaklad`, `broker.potvrzeni`, [`broker.vsechnyProdeje`](vstup/prijmy.md#spárované-prodeje-akcií) | [Markdown](../examples/scenare/broker.md) · [CSV](../examples/scenare/broker-csv.md) |
 | [Kapitál a zahraniční příjmy](vstup/prijmy.md#kapitálové-příjmy) | `kapital`, `samostatnyZaklad`, [`zapocetZahranicniDane`](vstup/prijmy.md#zahraniční-příjmy-a-zápočet) | [Zápůjčky](../examples/scenare/varianty.md) · [zápočet](../validation/formulare/dpfdp7-prilohy.json) |
+| [Celé Kč u zápočtu](vstup/prijmy.md#porovnání-celých-korun) | `prijemPresne`, `vydajePresne` a `danPresne` v položce zápočtu nebo nepotvrzený úhrn z výpisu | [Vliv na zápočet a daň](../examples/scenare/zapocet.md) |
 
 <a name="výdaje-a-děti"></a>Podrobnosti k volbě [výdajů](vstup/prijmy.md#výdaje) a [pořadí dětí](vstup/rodina.md#manžel-a-děti)
 najdete u příslušných polí.

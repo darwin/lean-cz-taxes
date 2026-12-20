@@ -143,6 +143,8 @@ od vstupu přes ustanovení zákona a chování formuláře až po důkaz v Lean
   od formulářů a publikovaných příkladů. Samostatně lze výpočet srovnat s OECD, Lexifinou a otevřenými kalkulačkami.
 
 [CzViews](CzViews/README.md) umožňuje spočítat stejný případ za různých výslovných předpokladů.
+U [zahraničního zápočtu](examples/scenare/zapocet.md) porovnáte převod haléřů na celé Kč a uvidíte
+zvlášť dopad na zápočet a na výslednou daň.
 U [dvou skupin derivátů](examples/scenare/vyklady.md) zjistíte, o kolik se při společném a odděleném
 omezení výdajů změní daň a zůstatky ztrát. V [plánu s několika firmami](doc/propojene-scenare.md#změní-výklad-výběr-firmy)
 zjistíte i to, zda seskupení změní volbu mezi mzdou a výplatou zisku. Zařazení obchodů zůstává k posouzení.

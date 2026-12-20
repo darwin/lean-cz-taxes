@@ -428,11 +428,12 @@ Z toho nelze bez dalšího odvodit stejný postup pro příjem, výdaje ani pro 
 
 Pokyny k příloze č. 3 za [rok 2025, vzor 21](https://financnisprava.gov.cz/assets/tiskopisy/5405-P3_21.pdf#page=2)
 a [rok 2026, vzor 22](https://financnisprava.gov.cz/assets/tiskopisy/5405-P3_22.pdf#page=2) vyžadují celé Kč.
-U řádků 321 až 323 neuvádějí směr zaokrouhlení ani příklad přechodu z haléřů na koruny (ověřeno 19. 12. 2026).
+U řádků 321 až 323 neuvádějí směr zaokrouhlení ani příklad přechodu z haléřů na koruny (ověřeno 20. 12. 2026).
 Ověřit také, zda se celá částka podle [§ 38f odst. 3](../sources/esbirka/sb-1992-586/2026-08-01.md#-38f) určí
 z rozdílu, nebo z již celokorunových úhrnů příjmů a výdajů. Obojí může dát jiný výsledek.
 
-Model očekává [potvrzené roční částky v celých Kč](vstup/prijmy.md#částky-po-přepočtu-měny).
+Model umí [porovnat směry i pořadí odpočtu výdajů](vstup/prijmy.md#částky-po-přepočtu-měny).
+Pro jeden výpočet ponechává [ADR 0028](../adrs/0028-2026-12-20-zapocet.md) potvrzené celé Kč.
 K rozhodnutí potřebujeme metodiku nebo úřední příklad s původní měnou, kurzem a výslednými řádky.
 Korekce koeficientu na řádku 324 v `CzFixes` řeší až následující krok.
 

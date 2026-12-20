@@ -268,7 +268,9 @@ spolu s dividendami. Žádné z obou polí ani `zapocetZahranicniDane` současn�
 Sčítají se haléře za stát. Například dvě výplaty po 1 000,60 Kč mají součet 2 001,20 Kč. Příkaz `pending`
 ukáže pro `broker.potvrzeni.A.prijem` možnosti 2 001 a 2 002 Kč. Obdobně řešte `broker.potvrzeni.A.dan`.
 Potvrzení doplňte se [zdrojem](../podklady.md), třeba `broker.potvrzeni.A.prijem = 2001 zdroj "Potvrzení A"`.
-Do té doby nelze variantu spočítat. Při změně výplaty zkontrolujte i zděděné potvrzení.
+Při změně výplaty zkontrolujte i zděděné potvrzení. Dokud se rozhodujete, pole potvrzení vynechte a
+[porovnejte výklady](#částky-po-přepočtu-měny). Každá větev dosadí stejný příjem do zápočtu i do
+`kapital.ostatni` nebo `samostatnyZaklad.zahranicniDividendy`. Skutečný tok z výpisu se tím nemění.
 
 V `show --json` a dokladu z `run --json` najdete u varianty `broker.soucty` s ID plateb,
 `broker.prepocet` v Kč a `broker.vstup` pro roční výpočet. Uvedená ID vyhledejte v `puvod` u varianty v `show`
@@ -312,14 +314,34 @@ včetně společného stropu za rok 2025. Pro volbu ocenění dlouhodobých akci
 2. Za každý stát a každý základ připravte jednu roční položku. Do `prijem` patří příjem po souvisejících výdajích
    (v obecném základu rozdíl řádků 321 a 322 přílohy č. 3). Do `dan` zadejte skutečně zaplacenou daň. Na řádku 323
    se už uplatní smluvní omezení, které model počítá sám podle `sazbaSmlouvy`.
-3. Do `prijem`, `dan` i případných `prijem10` a `dan10` zapište potvrzené celé Kč. Model haléře neodřezává
-   ani nezaokrouhluje. Směr převodu na celé Kč zůstává [otevřený](../otazky.md#16-celé-koruny-u-zahraničního-zápočtu).
-   Pokud máte jen částky s haléři, nechte pole ve scénáři jako `?` do ověření postupu. Pro srovnání můžete vytvořit
-   dvě výslovně označené varianty s nižší a vyšší celou částkou.
+3. Pro jeden výpočet zapište do `prijem`, `dan` i případných `prijem10` a `dan10` potvrzené celé Kč.
+   Směr převodu zůstává [otevřený](../otazky.md#16-celé-koruny-u-zahraničního-zápočtu). Neznámou částku
+   označte `?`. Pokud přesný přepočet znáte, můžete už teď zjistit, jak výsledek závisí na zaokrouhlení.
 
-Například při příjmu 10 000 Kč, zahraniční dani 1 000,40 Kč a smluvním limitu 12,25 % porovnejte
-`dan = 1000` a `dan = 1001`. Pokud český strop připouští obě částky, zápočet se liší o korunu.
-Rozdíl v konečné dani může zmizet díky slevám.
+#### Porovnání celých korun
+
+U [výpisu](#výpis-brokera) vynechte nepotvrzené položky `broker.potvrzeni`. U ručního seznamu
+`zapocetZahranicniDane` zadejte pro každou částku buď celé Kč, nebo přesný úhrn v Kč na nejvýše dvě
+desetinná místa. Můžete tedy kombinovat `prijem` s `danPresne`. Potvrzené hodnoty zachová každá větev.
+
+| Pole pro porovnání | Co zapsat |
+| --- | --- |
+| `prijemPresne` místo `prijem` | Roční příjem po výdajích. Uvádíte-li i `vydajePresne`, zadejte příjem **před** jejich odečtením. |
+| `vydajePresne` | Související výdaje k `prijemPresne` v obecném základu, nejvýše do výše tohoto příjmu. |
+| `danPresne` místo `dan` | Skutečně zaplacenou zahraniční daň před smluvním omezením. |
+
+U ručního seznamu zůstává příjem v dílčím základu samostatným vstupem. Zkontrolujte jeho výši pro všechny
+větve. `prijem10` a `dan10` zůstávají v celých Kč. Výpis a ruční seznam ke stejným dividendám nespojujte.
+
+Příkaz `vyklady` porovná zaokrouhlení dolů, nahoru a na nejbližší korunu s polovinou nahoru.
+Stejný směr použije pro všechny státy a varianty. U výdajů porovná i zaokrouhlení obou úhrnů před odečtením.
+Například 5 000,60 Kč po odečtení 50,40 Kč dává 4 950,20 Kč. Matematicky zaokrouhlený rozdíl je
+4 950 Kč, zatímco samostatně zaokrouhlené úhrny dají 5 001 − 50 = 4 951 Kč.
+
+V [ukázce](../../examples/scenare/zapocet.md) je příjem 10 000 Kč, daň 1 000,40 Kč a limit 12,25 %.
+Zápočet se liší o korunu. Bez mzdy rozdíl v konečné dani pohltí sleva. Postup porovnání a uložení
+výsledků popisují [scénáře](../scenare.md#porovnání-výkladů). Pro `run` a EPO nahraďte přesné úhrny
+potvrzenými celými částkami a zachovejte zdroj.
 
 ### Část příjmu podle § 10
 

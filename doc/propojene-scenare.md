@@ -292,6 +292,11 @@ Ve třetí variantě stačí opravit `eva.broker.udalosti.rijen.srazka`. Eva teh
 Po přepočtu zápočtu vyšla česká daň vyšší o 2 494 Kč. Celkem zůstalo 801 890 Kč.
 Původní CSV i první dvě varianty se zachovaly.
 
+Pokud zatím znáte jen haléřové úhrny za stát, vynechte příslušné `eva.broker.potvrzeni`.
+Spusťte `./cz-tax vyklady PLÁN.md --subjekt eva --ucel tok --obe-korekce`. Uvidíte dopad
+[převodu na celé Kč](vstup/prijmy.md#porovnání-celých-korun) na zápočet, daň i čistý tok.
+Pohyby na účtu před českou daní zůstávají stejné.
+
 ```bash
 ./cz-tax diff examples/scenare/investor.md --subjekt eva --ucel tok --strict --detail
 ./cz-tax show examples/scenare/investor.md --json
