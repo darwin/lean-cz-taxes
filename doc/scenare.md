@@ -323,6 +323,29 @@ odstraní zděděný objekt a `odeber odpocty.dary` jen jedno pole. Překladač 
 pole. [Pravidla sloučení](vstup.md#varianta-ze-základu) i výpočet rozdílů obstarává Lean.
 `show` ukáže původ převzaté hodnoty, `diff` porovná každou změnu s jejím přímým základem.
 
+## Porovnání výkladů
+
+Když máte [dvě vymezené skupiny derivátů](vstup/ostatni.md#porovnání-dvou-skupin) a chcete zjistit,
+zda na jejich seskupení záleží, spusťte nad [příkladem](../examples/scenare/vyklady.md) oba výpočty.
+
+<!-- overit -->
+```bash
+./cz-tax vyklady examples/scenare/vyklady.md --ucel dan --strict --obe-korekce
+```
+
+Bez `--obe-korekce` se použije režim ze scénáře. S přepínačem dostanete pro každou variantu čtyři
+výsledky a rozdíly vždy při změně jediné volby. Pro zprávu použijte `report --vyklady`, případně
+`--html`. Stejné porovnání uchová [snímek](podklady.md#snímek-výpočtu) s přepínačem `--vyklady`.
+
+Pro `vyklady` můžete pole `volbaVykladu.seskupeni` vynechat. V `pending --json` se pak objeví
+v `otevreneVyklady`. Pro jediný výsledek v `check`, `run` nebo `diff` uložte výslovnou volbu.
+Porovnání ji označí a spočítá i druhou možnost. Varianta odvozená pomocí `z` volbu dědí.
+Pomocí `odeber volbaVykladu.seskupeni` nebo `odeber volbaVykladu` ji znovu otevřete.
+
+Výslovný `?` u částky i u volby patří mezi `chybi`. S `--ready` se vynechá celá dotčená varianta
+a porovnání uvede důvod. V kombinaci s `--strict` takové porovnání selže. Pro záměrný výběr použijte
+`--varianta`. Pro účel `tok` doložte skutečné pohyby peněz, samotné skupiny k tomu nestačí.
+
 ## Propojený plán
 
 Dokument bez hlaviček subjektů má stále jednoho implicitního poplatníka. Jeho zaměstnání, živnost a nájem
@@ -539,6 +562,7 @@ Výsledek vypíše `dph`. S dalšími poli použijte `pending` a `dph --formy`.
 | `show` | Rozbalené vstupy se souborem, řádkem a sloupcem přiřazení. U řady let také původ přenesených částek. |
 | `diff` | Rozdíly proti přímému základu podle vybraného účelu. S `--detail` i změněná pole. |
 | `run` | Roční tabulka. S `--json` celý [doklad s pravidly a korekcemi](vystup.md#doklad-v-json). |
+| `vyklady` | [Obě hypotézy seskupení derivátů](#porovnání-výkladů). S `--obe-korekce` také druhý režim korekcí. |
 | `report` | [Zpráva o variantách](nastroje.md#zpráva-o-variantách) v Markdownu, s `--html` v HTML. |
 | `years` | Výpočet řady let s přenosy a poznámkami k chybějícím podkladům. |
 | [`epo guide`, `epo export`, `epo check`](epo.md) | Návod, pracovní XML nebo srovnání s přiznáním fyzické osoby za rok 2025 nebo 2026. |

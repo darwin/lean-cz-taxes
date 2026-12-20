@@ -128,6 +128,11 @@ Vstupy · [Ostatní příjmy](vstup/ostatni.md#ostatní-příjmy)
   ke zdanitelným příjmům (`derivatives.scope`). Model neuplatňuje na tyto úhrny limit 50 000 Kč ani testy
   cenných papírů. Nevyhodnocuje zaměstnanecké opce, jednotlivé kontrakty ani vztah prémie k pořizovací nebo
   prodejní ceně akcií. [Otázka 17](otazky.md#17-deriváty-v--10) zůstává otevřená.
+- V samostatné roční variantě jednotlivce lze místo jednoho úhrnu [porovnat dvě skupiny](vstup/ostatni.md#porovnání-dvou-skupin).
+  Při `derivatives.grouping.joint` se výdaje omezí po součtu, při `derivatives.grouping.separate` zvlášť.
+  Obě hypotézy přebírají zdanitelnost, výdaje a vymezení nepřekrývajících se obchodů. Nezahrnují společný
+  druh s jinými příjmy ani případnou změnu osvobození. Shoda výsledků platí jen za těchto předpokladů.
+  Ani uložená volba neumožňuje export do pracovního XML.
 - Strop 40 mil. Kč se v roce 2025 po hodnotovém testu rozděluje poměrně mezi dlouhodobé převody cenných papírů,
   kryptoaktiv a podílů podle § 4 odst. 1 písm. q). Od roku 2026 se týká jen kryptoaktiv. Rozpis výdajů připíše ztrátové
   skupině nejvýše vlastní příjmy a zisk druhé skupiny téhož druhu.

@@ -26,6 +26,9 @@ hranice modelu drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
   Sb., `SocialniPojistne` = 589/1992 Sb.) a pod ním téma (`Zdp/Dpfo`, `Zdp/Dppo`, `Zdp/Mzdy`, `Zdp/PausalniRezim`,
   `Dph/Tuzemsko`, `ZdravotniPojistne/Osvc`, `SocialniPojistne/Osvc`). Jmenný prostor kopíruje cestu (`CzLaw.Zdp.Dpfo`);
   společné věci (peníze, citace) leží přímo v `CzLaw/`. Názvy modulů UpperCamelCase podle konvence Leanu.
+- **Spustitelné výklady** patří do [`CzViews/`](CzViews/README.md). Smějí importovat jen `CzLaw` z knihoven
+  projektu, nemají vlastní `law_rule` ani citace předpisu. V `CzTax` se vybraný výklad použije před
+  korekcemi. ID, revizi, předpoklady a přiřazení vstupů zachovej v dokladu podle [ADR 0025](adrs/0025-2026-12-20-czviews.md).
 - **Korekce** patří do samostatné knihovny [`CzFixes/`](CzFixes/README.md). Ta smí importovat `CzLaw`.
   Opačný import je zakázaný. Korekce nemají `law_rule` ani citace předpisu. Korekce podle formulářů
   patří do `CzFixes/Formulare/`. Každá má stálé ID, důvod, přesné hodnoty před úpravou a po ní

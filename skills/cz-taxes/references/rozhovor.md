@@ -49,6 +49,18 @@ Nežádej celý výpis. Výsledek derivátů nikdy nevkládej do `ostatni.cpBezT
 Chybí-li posouzení, nabídni oddělitelnou část, například dividendy a obchody nezávislé na vypořádání opce.
 V plánu i odpovědi pojmenuj vynechané obchody. Z dílčího výpočtu nevyvozuj celkovou daň ani doplatek.
 
+Jestli zbývá posoudit pouze seskupení, ověř, že dvě vymezené skupiny mají v obou hypotézách stejné
+zdanitelné příjmy i výdaje, nepřekrývají se a nesdílejí druh s jinými příjmy. Pro jednotlivce v jednom
+roce 2025–2027 zapiš [obě skupiny](../../../examples/scenare/vyklady.md) bez `volbaVykladu` a bez
+`ostatni.derivaty`. Spusť `./cz-tax vyklady CESTA.md --ucel dan --strict --obe-korekce --json`.
+Při návratu využij [snímek porovnání](../../../doc/podklady.md#snímek-porovnání-výkladů).
+
+Začni dopadem na otázku uživatele. Ukaž rozdíl v dani, zůstatcích ztrát a zvlášť vliv korekcí.
+Popiš předpoklady i nepočítané možnosti z `pouziteVyklady`. Když se může změnit i osvobození či přiřazení
+k jiným příjmům, vyžádej posouzení. Shoda částek v těchto dvou větvích sama nerozhoduje o volbě výplaty.
+Do propojeného plánu zatím použij pouze posouzený úhrn. Dopad hypotézy do výplat z firem z něj neodvozuj.
+Případnou volbu ulož jen na přání uživatele se zdrojem. Hypotézy nelze exportovat do EPO.
+
 U potvrzených zahraničních dividend jednotlivce nabídni [výpis brokera](../../../doc/vstup/prijmy.md#výpis-brokera)
 v Markdownu nebo místním CSV. Stačí potřebné řádky bez osobních údajů. Ověř stát zdroje, hrubou částku,
 srážku v téže měně, kurz a jeho jednotky, metodu za rok, použití prostého zápočtu a smluvní limit.

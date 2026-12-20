@@ -164,8 +164,13 @@ další údaje. V takové situaci návrh přenese známé součty a vypíše, co
 I u [výpisu brokera](vstup/prijmy.md#výpis-brokera) doplňte ručně přílohu 3 za státy v obecném základu
 nebo přílohu 4 u samostatného základu. Prodeje akcií zkontrolujte na řádku 40 a rozepište v příloze 2.
 Zkontrolujte daň podle zvolené varianty.
-U [derivátů](vstup/ostatni.md#deriváty) zkontrolujte součet na řádku 40 a v příloze 2 doplňte samostatný
+U [posouzeného úhrnu derivátů](vstup/ostatni.md#deriváty) zkontrolujte součet na řádku 40 a v příloze 2 doplňte samostatný
 druh a příslušné výdaje. Kód podle charakteru obchodů určete ručně.
+
+[Porovnání výkladů](scenare.md#porovnání-výkladů) nelze pro EPO použít. U jednotlivé varianty s uloženou
+hypotézou nechá návod od řádku 40 částky hlavní části prázdné, včetně daně a salda. Kontrola je označí
+jako neověřené. Export XML se zastaví i při shodě obou hypotéz nebo při použití výchozího XML.
+
 Při nejednoznačném [zaokrouhlení daru](otazky.md#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2)
 nabídne částky návod, export se zastaví. Kontrola neověřuje povinnost přiznání, osobní údaje,
 obsah příloh ani podmínky nároků. [Hranice modelu](hranice-modelu.md)

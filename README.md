@@ -140,6 +140,10 @@ od vstupu přes ustanovení zákona a chování formuláře až po důkaz v Lean
 - **Vnější ověření.** [Porovnání po řádcích](doc/overeni.md) zachycuje shody i vysvětlené odchylky
   od formulářů a publikovaných příkladů. Samostatně lze výpočet srovnat s OECD, Lexifinou a otevřenými kalkulačkami.
 
+[CzViews](CzViews/README.md) umožňuje spočítat stejný případ za různých výslovných předpokladů.
+U [dvou skupin derivátů](examples/scenare/vyklady.md) zjistíte, o kolik se při společném a odděleném
+omezení výdajů změní daň a zůstatky ztrát. Zařazení konkrétních obchodů zůstává k posouzení.
+
 [Roční výpočet DPFO v CzTax](CzTax/README.md) standardně používá [korekce podle EPO](CzFixes/README.md)
 doložené pro roky 2025 a 2026.
 Pro další roky a odhady označí použité korekce jako neověřené. Pro čistý model nastavte v Markdownu

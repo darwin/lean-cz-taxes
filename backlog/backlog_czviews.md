@@ -3,8 +3,11 @@
 [Backlog](../BACKLOG.md#výklad-opcí-a-futures) · [Hranice knihoven](../adrs/0025-2026-12-20-czviews.md)
 · [Rešerše derivátů](backlog_dpfo_derivaty_vyklady.md) · [Otázka 17](../doc/otazky.md#17-deriváty-v--10)
 
-**Návrh k posouzení, 20. 12. 2026.** Názvy nových polí, modulů a příkazů v tomto plánu jsou pracovní.
-Dnešní program umí [jeden posouzený roční úhrn](../doc/vstup/ostatni.md#deriváty).
+**Schváleno 20. 12. 2026. Etapy A a B jsou implementované.** Vedle [posouzeného úhrnu](../doc/vstup/ostatni.md#deriváty)
+funguje [porovnání dvou skupin](../examples/scenare/vyklady.md) a [návrat ke snímku](../doc/podklady.md#snímek-porovnání-výkladů).
+Výsledky a omezení ověřují [regrese](../tests/test_views.py) a [Lean](../tests/Views.lean).
+Další samostatná dodávka je [C](#c-rozhodnutí-společníka). Níže zachováváme výchozí zadání a kritéria ověření.
+
 Plán a ADR v revizi `717ee55` posoudil Claude Code 2.1.353 (Opus 5.5, `claude-opus-5-5`, úsilí `max`).
 Připomínky jsme ověřili proti kódu, uloženým dokladům a syntetickým výpočtům.
 
@@ -25,7 +28,7 @@ Když chybí podklad, ukázat konkrétní obchod a otázku, která výpočet zas
 | [D. Jednotlivé obchody](#d-jednotlivé-obchody) | Odvodit dílčí úhrny z místního výpisu u podložených případů. Ostatní oddělit s důvodem. | A a B, podklady pro konkrétní plnění |
 | [E. Více období a akcie](#e-více-období-a-akcie) | Porovnat dopad uzavření pozice v jiném roce nebo vypořádání akciemi. | D, zvláštní podklady pro každou větev |
 
-**Doporučená první dodávka je A a B.** Obě varianty seskupení v ní slouží ke zkoumání dopadu předpokladu.
+**První dodávka zahrnuje A a B.** Obě varianty seskupení v ní slouží ke zkoumání dopadu předpokladu.
 Uživatel ještě dodává dvě vymezené skupiny se zdanitelnými příjmy a přiřazenými výdaji.
 Zda je konkrétní obchod zdanitelný, kdy a s čím se smí sloučit, zůstává předmětem rešerše.
 Etapu D lze připravovat souběžně s C. Každou její část lze zpřístupnit samostatně podle dostupných podkladů.

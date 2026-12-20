@@ -71,9 +71,9 @@ Při volbě mezi mzdou a výplatou zisku se může změnit osobní daň, i když
 stále stejná možnost. Chceme proto umět odpovědět na dvě otázky. O kolik změní výklad výsledek?
 Změní také rozhodnutí při daném cíli?
 
-[CzViews](../adrs/0025-2026-12-20-czviews.md) má soustředit spustitelné výklady vedle formulářových
-korekcí. [Plán implementace](../backlog/backlog_czviews.md) začíná dvěma skupinami příjmů a výdajů
-v jediném roce. Na nich lze ověřit celý postup až po porovnání výplat ze tří firem.
+[CzViews](../adrs/0025-2026-12-20-czviews.md) odpovídá na první otázku u [dvou skupin derivátů](../examples/scenare/vyklady.md)
+v jednom roce. Lze oddělit dopad seskupení od formulářových korekcí a vrátit se k původním dokladům.
+[Další etapa](../backlog/backlog_czviews.md#c-rozhodnutí-společníka) má porovnat výplaty ze tří firem.
 Zpracování jednotlivých kontraktů vyžaduje další podklady k [výkladu opcí a futures](../BACKLOG.md#výklad-opcí-a-futures).
 
 ## Jak vybrat další rozšíření

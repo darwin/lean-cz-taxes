@@ -147,6 +147,22 @@ Dva soubory porovnáte i bez sestaveného modelu.
   že konkrétní novela změnila částku. U stejného vstupu lze zachytit i pouhou změnu citace.
   Pokud se výsledek liší pouze mimo sledované položky, přesná místa změn najdete v `podrobnosti`.
 
+### Snímek porovnání výkladů
+
+Pro [porovnání dvou skupin](scenare.md#porovnání-výkladů) můžete uchovat všechny větve i bez uložené
+volby v plánu. Následující příkazy předpokládají existující soukromý adresář.
+
+```bash
+./cz-tax snapshot examples/scenare/vyklady.md --vyklady --obe-korekce --ucel dan --strict --out ~/moje-dane/vyklady.json
+./cz-tax compare ~/moje-dane/vyklady.json --detail
+```
+
+Formát `cz-tax.snapshot/views/1` uchová zadání, podklady, [větve a doklady](vystup.md#jak-číst-porovnání-výkladů).
+Přepočet funguje bez původních souborů. Při porovnání dvou takových snímků se párují rok, varianta, osoba,
+otázka, výklad a režim korekcí. V oddílu „Použité výklady“ uvidíte i změnu revize, vymezení skupiny
+nebo původu volby při stejné dani. Přepočet nedostupného výkladu původní doklad nezmění.
+Do řady let nelze převzít snímek porovnání ani roční variantu se skupinami.
+
 ### Co ve snímku zůstane
 
 Formát `cz-tax.snapshot/1` obsahuje přeložené zadání, rozbalené vstupy, zvolený rozsah a roční doklady.

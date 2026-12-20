@@ -115,6 +115,27 @@ Z obchodního výpisu nebo samotného čistého zisku tyto údaje nelze odvodit.
 opcí a futures, přelomu let či přiřazení prémie k akciím nechte údaje otevřené
 ([otázka 17](../otazky.md#17-deriváty-v--10)). Zaměstnanecké opce sem nepatří.
 
+#### Porovnání dvou skupin
+
+Pokud zbývá posoudit, zda dvě skupiny tvoří jeden druh příjmu, můžete spočítat dopad obou hypotéz.
+U obou musí platit stejné období, zdanitelnost příjmů a přiřazení výdajů. Skupiny se nesmějí
+překrývat ani sdílet druh s dalšími příjmy. Program tyto předpoklady z úhrnů neověří.
+
+V [ukázce se zahraniční daní](../../examples/scenare/vyklady.md) tvoří každou skupinu tři položky
+v `ostatni.skupinyDerivatu.<id>`. Zvolte dvě různá ID, například `a` a `b`. Do `vymezeni` napište,
+které obchody skupina obsahuje. Do `prijmy` a `vydaje` zapište nezáporné částky před omezením výdajů
+v Kč na haléře, včetně doložených nul. Souběžně nelze zadat `ostatni.derivaty`.
+
+| Hodnota `volbaVykladu.seskupeni` | Kdy se omezí výdaje do výše příjmů |
+| --- | --- |
+| `"derivatives.grouping.joint"` | Jednou po součtu obou skupin |
+| `"derivatives.grouping.separate"` | U každé skupiny zvlášť |
+
+[Příkaz `vyklady`](../scenare.md#porovnání-výkladů) lze použít bez volby. Pro jednotlivý výsledek
+uložte výslovný předpoklad s jeho zdrojem. Platí jen pro jednoho poplatníka v samostatném ročním
+scénáři 2025–2027. Do spolupráce manželů, propojeného plánu ani řady let skupiny zatím nelze vložit.
+Při změně osvobození nebo společném druhu s kryptoaktivy nestačí ani jedna z těchto hypotéz.
+
 ### Převody bez osvobození
 
 `cpBezTestu`, `kryptoBezTestu` a příslušné `cpNakladyBezTestu`, `kryptoNakladyBezTestu` patří zdanitelným

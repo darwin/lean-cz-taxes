@@ -465,9 +465,11 @@ expirace nebo peněžní vypořádání, by spadala pod zbytkové písmeno s osv
 Přijatou prémii řadí rozsudek NSS 8 Afs 261/2023-56 spíš do roku inkasa. Zdroje, rozpory praxe a ověřené výtky
 dvou oponentur shrnuje [rešerše v zadání](../backlog/backlog_dpfo_derivaty_vyklady.md#rešerše-zdrojů-ověřeno-19-a-20-12-2026).
 
-Model přijímá pouze [posouzené roční úhrny](vstup/ostatni.md#deriváty). Záměna s cennými papíry by mohla
-změnit základ i o celou ztrátu z akcií. K rozhodnutí potřebujeme současné stanovisko nebo případ s popsaným
-kontraktem, daty obou plnění a přiřazením částek k jednotlivým druhům a rokům.
+Vedle [posouzených ročních úhrnů](vstup/ostatni.md#deriváty) model umí [porovnat dvě hypotézy](vstup/ostatni.md#porovnání-dvou-skupin)
+při neměnném posouzení zdanitelnosti. Vhodnost seskupení pro konkrétní obchod zůstává otevřená.
+Záměna s cennými papíry by mohla změnit základ i o celou ztrátu z akcií. K rozhodnutí potřebujeme
+současné stanovisko nebo případ s popsaným kontraktem, daty obou plnění a přiřazením částek
+k jednotlivým druhům a rokům.
 
 ## 18. Odkaz na písm. q) u kurzových rozdílů (§ 10 odst. 4 a 5)
 

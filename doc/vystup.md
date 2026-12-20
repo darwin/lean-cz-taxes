@@ -122,6 +122,7 @@ Na srovnání všech odvodů chybějí měsíční mzdy.
 | Původ vstupu | `./cz-tax show scénář.md --json` | Rozbalená pole a jejich zdrojová místa |
 | Částky bez citací | `lake exe dpfo --data vstup.json` | Výsledky i rozbalený `vstup` |
 | Vysvětlení | `./cz-tax run scénář.md --json` nebo `lake exe dpfo --json vstup.json` | Roční doklad včetně pravidel |
+| Porovnání výkladů | `./cz-tax vyklady scénář.md --ucel dan --obe-korekce --json` | [Větve, rozdíly a roční doklady](#jak-číst-porovnání-výkladů) |
 | Přepočet po aktualizaci | `./cz-tax compare snímek.json --json` | Rozdíly proti uloženému výsledku |
 | Čitelný souhrn | `./cz-tax report scénář.md` | Zpráva v Markdownu, s `--html` v HTML |
 
@@ -148,11 +149,28 @@ s pravidly a výklady pomocí dvou společných slovníků v kořeni dokladu.
 | `rozdilProtiZakladu` | U odvozené varianty rozdíl odvodů a čistého toku proti přímému základu |
 | `deklarace` | Jména použitých deklarací. Pod stejným jménem v `pravidla` najdete druh citace, ustanovení, znění, ELI uzlu a doslovný text. |
 | `vyklady` | Stálé identifikátory výkladů. V kořenovém `vyklady` vedou k textu komentáře a jeho umístění v kódu. |
+| `pouziteVyklady` | Jen u [skupin derivátů](#jak-číst-porovnání-výkladů). Popis hypotézy, původ volby, vstupy a jejich přiřazení. |
 | `korekce` | Jen skutečně provedené úpravy. Při shodě je seznam prázdný. |
 
 Nevypočtenou částku poznáte podle `null`. [Známá nula](#nula-chybějící-údaj-a-pomlčka) zůstává číslem. V `radky` jsou celé částky čísla, zlomky mají
 celočíselný `citatel` a `jmenovatel`. U stejného uzlu použitého ve více letech odkazuje doklad na znění účinné pro daný
 rok. Přechodná ustanovení si ponechávají vlastní znění.
+
+### Jak číst porovnání výkladů
+
+U [skupin derivátů](vstup/ostatni.md#porovnání-dvou-skupin) má roční výsledek navíc `pouziteVyklady`.
+U každé hypotézy uvádí ID, revizi, předpoklady, nepočítané možnosti, zdroje a vazbu na pravidla.
+V `vstupy` najdete obě původní skupiny. V `skupiny` je jejich přiřazení, příspěvek k základu
+a neuplatněné výdaje. U Markdownu obsahuje `puvod` i místa zadání částek a případné uložené volby.
+
+V [porovnání](scenare.md#porovnání-výkladů) čtěte nejprve `kontrola` a `vetve`. U každé větve najdete
+variantu, výklad, režim korekcí a stav. Při `spocteno` je `hodnota` výsledkem pro zvolený účel.
+Při `neuplne` zůstává neurčená, při `mimoRozsah` je místo dokladu uveden důvod.
+Čísla `doklad` a `sloupec` jsou indexy od nuly do `doklady[doklad].varianty[sloupec]`.
+
+V `rozdily` odkazují `pred` a `po` do `vetve`. `osa` říká, zda se změnil výklad nebo režim korekcí.
+I při rozdílu 0 Kč zkontrolujte `zmenaZtrat` a `ztraty` v obou větvích. Při čerpání starší ztráty
+se může lišit zůstatek pro další rok. Dopad na daň v příštím roce záleží na dalších příjmech.
 
 ### Jak dohledat korekci
 

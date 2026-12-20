@@ -4,8 +4,8 @@
 
 ## Připraveno
 
-Žádný další úkol zatím není vybraný. [Plán CzViews a výklad jednotlivých obchodů](#výklad-opcí-a-futures)
-jsou k posouzení.
+Žádný další úkol zatím není vybraný. Po [porovnání dvou skupin u jednotlivce](examples/scenare/vyklady.md)
+zbývá posoudit [navazující etapy CzViews](#výklad-opcí-a-futures).
 
 ## K posouzení
 
@@ -26,8 +26,9 @@ Jako první zvážíme běžný byt, dům nebo pozemek s doloženými místními
 
 ### Výklad opcí a futures
 
-- [CzViews – plán implementace](backlog/backlog_czviews.md) začíná porovnáním dvou způsobů seskupení
-  týchž částek. Každý se spočítá s korekcemi i bez nich. Cílem je zjistit také to, zda se změní volba výplaty.
+- [CzViews C – rozhodnutí společníka](backlog/backlog_czviews.md#c-rozhodnutí-společníka) propojí výklady s firmami
+  a ověří, zda se pro zadaný cíl změní nejlepší způsob výplaty. U [etap D a E](backlog/backlog_czviews.md#d-jednotlivé-obchody)
+  zbývají jednotlivé kontrakty, přelom let a vypořádání akciemi.
 - [Opce a futures ve více druzích a obdobích](backlog/backlog_dpfo_derivaty_vyklady.md) vyžadují
   doložit seskupení obchodů, rok uzavření pozice a zacházení s prémií při vypořádání akciemi.
 - [Vlastní dotaz finanční správě k opcím](backlog/backlog_dotaz_fs_opce.md) se syntetickými příklady

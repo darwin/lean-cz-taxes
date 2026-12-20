@@ -33,6 +33,8 @@ flowchart TD
     payout --> forms
     cli -->|OSVČ| forms
     cli --> assess["CzTax.Assessment"]
+    cli -->|skupiny a volba| group["CzViews"]
+    group -->|úhrny po druzích| assess
     assess --> engine["Roční výpočet v CzLaw"]
     cli -->|režim formulare| fixes["CzFixes"]
     fixes -->|korekce výdajů a koeficientu| engine
@@ -45,6 +47,7 @@ flowchart TD
     table --> receipt["receipt.py"]
     quotes["Citace a výklady modelu"] --> receipt
     receipt --> proof["Doklad --json"]
+    proof -->|vyklady| compareViews["interpretations.py"]
     proof --> report["report.py"]
     report --> page
     report --> markdown["Markdown"]
