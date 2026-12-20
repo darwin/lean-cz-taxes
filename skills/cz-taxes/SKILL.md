@@ -97,7 +97,8 @@ U pojmenovaných řádků DPH měň jednotlivá pole. Příklad je v [Ateliéru]
 ## Při první i další návštěvě
 
 1. Rozliš skutečnost, plán a alternativy. Příkaz `./cz-tax pending CESTA.md --json` ukáže po oddílech
-   `chybi` a `odhady` včetně zdrojových míst. Při `otevreneVyklady` lze porovnat obě hypotézy i bez volby.
+   `chybi` a `odhady` včetně zdrojových míst. U ročních variant zkontroluj také `otevreneVyklady`.
+   Dostupné výklady lze porovnat i bez uložené volby.
    Odhad parametrů roku ověř ještě přes `check` v upozornění
    `rok.odhad` nebo u propojeného plánu `pravidla.odhad`. Ptej se jen na aktuální variantu.
    Když uživatel chce jen výsledek, soubory ponech beze změny.
@@ -118,7 +119,9 @@ U pojmenovaných řádků DPH měň jednotlivá pole. Příklad je v [Ateliéru]
    `./cz-tax check CESTA.md --ucel tok --strict --json`. Stejný účel použij i pro výpočet a srovnání.
    Čti `kontrola.upozorneni` a při chybě `chyby` na chybovém výstupu. I po prázdném `pending` ověř
    zvolený účel. U rozpracovaného dokumentu použij `--varianta "Název"` nebo `--ready` a uveď,
-   které varianty zůstaly stranou. Obě volby platí pro roční scénář. `--ready` dovoluje odhady.
+   které varianty zůstaly stranou. Obě volby platí pro roční scénář. [`--ready`](../../doc/scenare.md#výběr-ročních-variant)
+   dovoluje odhady. Při běžném výpočtu přeskočí i varianty s nepotvrzenými celými Kč pro zápočet.
+   U otevřené volby ověř rozsah přímo přes `vyklady --strict` podle následujícího bodu.
    U dílčího výpočtu vysvětli jeho rozsah. Při `srovnatelne = false` nevyvozuj úsporu ani pořadí ze surových částek.
    Neřeš chyby zahozením údaje, neověřenou nulou ani přepnutím režimu. Při nejasném dědění
    zkontroluj `./cz-tax show CESTA.md --json` a `puvod`.
@@ -126,8 +129,8 @@ U pojmenovaných řádků DPH měň jednotlivá pole. Příklad je v [Ateliéru]
    `./cz-tax run CESTA.md --json`, pro rozdíly `./cz-tax diff CESTA.md --json`.
    Pro [porovnání výkladů](../../doc/scenare.md#porovnání-výkladů) použij místo jednotlivého výpočtu
    `./cz-tax vyklady CESTA.md --ucel dan --strict --obe-korekce --json`. Pro cíl výplaty nahraď `--ucel dan`
-   volbami `--pruzkum NÁZEV --ucel tok`. Pro zprávu přidej k `report`
-   a pro snímek k `snapshot` stejné volby s přepínačem `--vyklady`.
+   volbami `--pruzkum NÁZEV --ucel tok`. Pro stejné porovnání v `report` a `snapshot` přidej `--vyklady`.
+   U `report` vynech `--json`. Pro HTML přidej `--html`.
    U navazujících let použij `./cz-tax years CESTA.md --json`. Cesty s mezerami uzavři do uvozovek.
    Částky a omezení čti z JSON. V terminálu se tabulka přizpůsobuje šířce a zvolenému účelu.
    Pro uživatele, který chce vidět změněná pole, uveď `./cz-tax diff CESTA.md --detail`.

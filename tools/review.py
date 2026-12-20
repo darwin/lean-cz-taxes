@@ -11,7 +11,8 @@ LINKED_PURPOSES = ("vyplaty", "dppo", "vysledek")
 
 
 def add_options(parser, linked=False):
-    description = "co má být úplné. Volby jsou %(choices)s. Výchozí auto použije tok při jeho zadání, jinak odvody."
+    description = ("co má být úplné. Volby jsou %(choices)s. Výchozí auto u samostatné DPFO použije "
+                   "tok při jeho zadání, jinak odvody. U výkladů může zvolit také roční daň (dan).")
     if linked:
         description += " V propojeném plánu zvolí pro každý subjekt jeden účel přes všechny varianty."
     parser.add_argument("--ucel", choices=("auto", *PURPOSES, *(LINKED_PURPOSES if linked else ())), default="auto", metavar="ÚČEL",

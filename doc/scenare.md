@@ -138,7 +138,8 @@ rozbalení zkratek i místo, odkud se převzaly.
 | Datum | `15.03.2026`, `15.3.2026`, `15. 3. 2026`, `2026-03-15`, `"2026-03-15"` |
 | Koruny | `12500`, `12 500`, `12_500`, `12 500 Kč` |
 | Haléře | `12 500,50 Kč`, `12500.50` |
-| Sazba nebo procentní podíl | `21%`, `21 %`, `21` |
+| Sazba nebo podíl v celých procentech | `21%`, `21 %`, `21` |
+| Desetinná [smluvní sazba](../examples/scenare/zapocet.md) | `sazbaSmlouvy = 12,25` nebo `sazbaSmlouvy = 12.25`, obojí bez znaku `%` |
 | Pravdivostní hodnota | `ano` nebo `true` pro souhlas, `ne` nebo `false` pro nesouhlas |
 | Text | `zarazeni = Servis počítače`, `zarazeni = "Servis počítače"` |
 
@@ -283,7 +284,11 @@ U předchozího příkladu uloženého jako `plan.md` můžete pokračovat i bě
 ./cz-tax diff plan.md --varianta "Skutečnost" --ucel dan --strict
 ```
 
-`--ready` vybere všechny varianty bez otazníků. K výpočtu připustí i plán s odhadem.
+`--ready` přeskočí varianty s otazníkem. **Odhady zůstanou zahrnuté.** Při běžném výpočtu přeskočí
+také varianty, ve kterých ještě čeká na potvrzení [zápočet v celých Kč](vstup/prijmy.md#porovnání-celých-korun).
+Chcete-li porovnat možné částky už před potvrzením, použijte [`vyklady`](#porovnání-výkladů).
+U derivátů `--ready` za vás výklad nezvolí. Pro jediný výsledek ho zadejte výslovně.
+
 U `check` a `run` najdete vynechané varianty v `kontrola.vynechane`. Zápis celého dokumentu
 a vstupy vybraných variant stále musejí být platné. Pokud nevyhoví žádná varianta, příkaz selže.
 
@@ -333,6 +338,7 @@ porovnat daň i zápočet.
 
 <!-- overit -->
 ```bash
+./cz-tax pending examples/scenare/zapocet.md --json
 ./cz-tax vyklady examples/scenare/zapocet.md --ucel dan --strict --obe-korekce
 ```
 
@@ -529,6 +535,8 @@ vybírá účel pro každé ID zvlášť. U samostatné evidence DPH nechte úč
 | `--ucel tok` | Čistý tok po ročních odvodech | Navíc potřebujete `tok.prijato` i `tok.zaplaceno`. |
 | `--ucel auto` | Výchozí volba | Je-li aspoň u jedné varianty nebo roku zadaný tok, použije se `tok` pro všechny. Jinak se použijí `odvody`, u porovnání celých Kč pro zápočet `dan`. |
 
+Při [porovnání výkladů kontraktů přes více let](kontrakty.md#přelom-let) vybere `auto` vždy `dan`.
+
 <!-- overit -->
 ```bash
 ./cz-tax check examples/scenare/domacnost.md --ucel dan --strict --json
@@ -547,11 +555,15 @@ skupiny ho může zcela vynechat. V úspěšném paušálním režimu už obě p
 - `run` a `years` v terminálovém souhrnu označí neúplné odvody a tok pomlčkou. Podrobný rozpis i JSON obsahují také
   dílčí součty modelu. Bez `--strict` je před interpretací zkontrolujte. U `show` a `compile` můžete přísnou kontrolou
   podmínit výstup, formát překladu se nemění.
-- V JSON pro `check`, `run` a `years` čtěte `kontrola.ucel`, `uplne`, `srovnatelne`, `polozky` a `upozorneni`.
+- V JSON pro `check`, `run` a `years` čtěte v objektu `kontrola` pole `ucel`, `uplne`, `srovnatelne`,
+  `polozky` a `upozorneni`.
   Při automatické volbě v propojeném plánu najdete konkrétní účel v `kontrola.polozky[].ucel`.
-  Úspěšné `ok` říká, že scénář lze zpracovat. Každé upozornění má stálé `id`, `druh`, `rok`, `nazev`,
-  `pole` a `zprava`. `index` odkazuje na položku výsledku a `oddil` na vstupní variantu nebo rok, od nuly.
-  U `diff --json` jsou upozornění přímo u dvojice.
+  U `check` říká `ok`, že scénář lze zpracovat. Každé upozornění má stálé `id`, `druh`, `rok`, `nazev`,
+  `pole` a `zprava`. Podle hodnoty `index` z upozornění vyhledejte položku `kontrola.polozky[index]`.
+  Její `oddil` označuje vstupní variantu nebo rok. Obě čísla se počítají od nuly.
+- U samostatné roční DPFO vrací `diff --json` seznam dvojic. Každá obsahuje vlastní `upozorneni`,
+  změny vstupů v `zmeny` a rozdíly výsledků v `rozdily`. [Porovnání výkladů](vystup.md#jak-číst-porovnání-výkladů)
+  má vlastní formát.
 
 Kontrola posuzuje rozsah podle zadaných činností. Nedokáže odhalit zcela opomenutý příjem, ověřit splnění
 podmínek, konzistenci prózy ani to, že dvě varianty zachycují tutéž situaci. [Hranice modelu](hranice-modelu.md)
@@ -562,8 +574,8 @@ Pro kontrolu instalace bez scénáře slouží `./cz-tax doctor`. Volba `--json`
 a verzi modelu. Samotnou verzi vypíše `./cz-tax --version`.
 [Doplňování pro fish, zsh a Bash](rychly-start.md#doplňování-příkazů) zapnete příkazem `completion`.
 
-Přehled příkazů zobrazíte pomocí `./cz-tax --help`. Pro jednotlivé příkazy je k dispozici
-nápověda s příkladem, třeba `./cz-tax run --help`. Stejně funguje krátká volba `-h`.
+Přehled příkazů zobrazíte pomocí `./cz-tax --help`. Podrobnosti k jednomu příkazu najdete v jeho
+nápovědě, třeba `./cz-tax run --help`. Stejně funguje krátká volba `-h`.
 
 Nový scénář založí [`./cz-tax init`](podklady.md#začněte-šablonou). Příkaz se na nic neptá,
 pokud zadáte `--json` nebo přesměrujete vstup či výstup. Agent může použít tři podoby.
@@ -576,13 +588,15 @@ pokud zadáte `--json` nebo přesměrujete vstup či výstup. Agent může použ
 | `init --sablona osvc --rok 2026 --json` | Náhled v poli `markdown` bez zápisu na disk. |
 | `init --sablona osvc --rok 2026 --out CESTA.md --json` | Potvrzení `ok`, `sablona`, `rok` a `soubor`. Cestu můžete zadat i bez `--out`. |
 
-Pro roční DPFO a řadu let použijte následující příkazy. U [samostatné evidence DPH](#další-výpočty)
+Roční DPFO spočítá `run`, navazující roky `years`. Příkazy `diff` a `report` pracují s ročními variantami.
+S volbou `--vyklady` umějí také [porovnat kontrakty přes přelom let](kontrakty.md#přelom-let).
+U [samostatné evidence DPH](#další-výpočty)
 bez dalších polí pro srovnání právních forem fungují také `pending`, `check`, `compile` a `show`.
 Výsledek vypíše `dph`. S dalšími poli použijte `pending` a `dph --formy`.
 
 | Příkaz nad dokumentem | Výstup |
 | --- | --- |
-| `pending` | [Otazníky a odhady](#odhady-a-chybějící-údaje) pro každou variantu nebo rok. |
+| `pending` | [Otazníky a odhady](#odhady-a-chybějící-údaje) pro každou variantu nebo rok. U ročních variant také otevřené volby výkladu. |
 | `check` | Ověření zápisu i vstupu v modelu. Neověřuje pravdivost zadaných předpokladů. |
 | `compile` | Původní JSON včetně `zaklad` nebo `zmeny`. Překlad projde stejnou kontrolou jako `check`. |
 | `show` | Rozbalené vstupy se souborem, řádkem a sloupcem přiřazení. U řady let také původ přenesených částek. |

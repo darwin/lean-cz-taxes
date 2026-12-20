@@ -172,7 +172,7 @@ U [zahraničního zápočtu](vstup/prijmy.md#porovnání-celých-korun) nejprve 
 U výpisu doplňte `broker.potvrzeni`, u ruční položky přejděte na `prijem` po výdajích a `dan`.
 To platí i při shodě hypotéz. U jednotlivé varianty derivátů s uloženou
 hypotézou nechá návod od řádku 40 částky hlavní části prázdné, včetně daně a salda. Kontrola je označí
-jako neověřené. Export XML se zastaví i při shodě obou hypotéz nebo při použití výchozího XML.
+jako neověřené. Export XML se zastaví i při shodě výsledků všech výkladů nebo při použití výchozího XML.
 
 Při nejednoznačném [zaokrouhlení daru](otazky.md#9-přesnost-mezivýsledků-před-zaokrouhlením-základu--16-odst-2)
 nabídne částky návod, export se zastaví. Kontrola neověřuje povinnost přiznání, osobní údaje,

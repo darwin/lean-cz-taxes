@@ -177,9 +177,9 @@ Do řady let nelze převzít snímek porovnání ani roční variantu se skupina
 Formát `cz-tax.snapshot/1` obsahuje přeložené zadání, rozbalené vstupy, zvolený rozsah a roční doklady.
 Ukládá relativní jména podkladů a jejich otisky. Při zadání [zdrojů, dat potvrzení nebo odhadů](scenare.md#odhady-a-chybějící-údaje)
 obsahuje i `udaje` v pořadí variant nebo let. Příkaz `compare` ukáže změnu původu i při stejné částce.
-Z ročního Markdownu lze uložit jedinou variantu pomocí `--varianta "Název"` nebo všechny varianty bez
-otazníků pomocí `--ready`. Původní Markdown, poznámky a doklady od zaměstnavatele
-uchovávejte dál samostatně. Snímek neobsahuje binárku starého modelu.
+Z ročního Markdownu lze uložit jedinou variantu pomocí `--varianta "Název"` nebo
+[vybrat varianty pomocí `--ready`](scenare.md#výběr-ročních-variant). Původní Markdown, poznámky
+a doklady od zaměstnavatele uchovávejte dál samostatně. Snímek neobsahuje binárku starého modelu.
 
 Pro [propojený plán](scenare.md#propojený-plán) se použije `cz-tax.snapshot/linked/1`.
 Zachová i vazby mezi ID, výběr subjektů, případný průzkum a převody. I při výběru jediného člověka

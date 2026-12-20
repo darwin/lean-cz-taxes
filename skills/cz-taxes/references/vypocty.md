@@ -10,12 +10,14 @@ Starší výstup může patřit jiné verzi scénáře. U scénářů DPFO zkont
 
 | Potřebuji | Příkaz nad Markdownem | Na co dát pozor |
 | --- | --- | --- |
-| [Co zbývá potvrdit](../../../doc/scenare.md#odhady-a-chybějící-údaje) | `./cz-tax pending examples/sablony/osvc.md --json` | Pouze označené otazníky a odhady. |
+| [Co zbývá potvrdit](../../../doc/scenare.md#odhady-a-chybějící-údaje) | `./cz-tax pending examples/sablony/osvc.md --json` | Otazníky a odhady, u ročních variant také `otevreneVyklady`. |
 | [Ověřit vstupy](../../../doc/scenare.md) | `./cz-tax check examples/scenare/osvc.md --json` | Každé `?` ve vybraných variantách vyžaduje doplnění. |
 | Dohledat původ údaje | `./cz-tax show examples/scenare/domacnost.md --json` | `puvod` popisuje zadaná pole před korekcemi. |
 | [Vyčíslit roční daň a pojistné](../../../doc/vystup.md) | `./cz-tax run examples/scenare/osvc.md --json` | Rozlišujte `castky` a `platby`. Pro vypořádání potřebujete zálohy. |
 | [Mzda, DPP a DPČ](../../../doc/vstup/prijmy.md#více-vztahů-a-dpč) | `./cz-tax run examples/scenare/prace.md --json` | Jeden člověk ve variantě. U dohod rozlište plátce, dny a výjimky z minima. |
 | Porovnat varianty | `./cz-tax diff examples/scenare/osvc.md --ucel tok --json` | Porovnává se s přímým základem. Při změně počtu osob zkontrolujte, komu částky patří. |
+| [Ověřit opce a futures](../../../doc/kontrakty.md) | `./cz-tax kontrakty examples/scenare/kontrakty.md --json` | Zkontrolujte `vynechane` a `celkem` u každé varianty. Pohyby jsou před daní. |
+| [Porovnat výklady](../../../doc/scenare.md#porovnání-výkladů) | `./cz-tax vyklady examples/scenare/zapocet.md --ucel dan --strict --obe-korekce` | U zápočtu porovnejte i samotný zápočet. Daň může vyjít stejně. |
 | [Připravit zprávu](../../../doc/nastroje.md#zpráva-o-variantách) | `./cz-tax report examples/scenare/osvc.md` | Vypíše Markdown, s `--html` stránku. Vyžaduje období bez odhadu parametrů. |
 | [Přenést nevyužitou ztrátu](../../../doc/vstup/roky.md#výpočet-přes-více-let) | `./cz-tax years examples/scenare/roky.md --ucel dan --strict --json` | Jedna osoba, po sobě jdoucí roky. Čtěte `prenosy`, `ztraty`, `vstup` a `poznamky`. |
 | Předat zadání jinému programu | `./cz-tax compile examples/scenare/osvc.md` | Vstupní JSON uchová odkazy na základy a změny. |

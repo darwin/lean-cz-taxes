@@ -68,6 +68,7 @@ Pro práci s ním za `./cz-tax` uveďte příkaz, cestu a případné volby.
 | Potřebuji | Příkaz | Užitečná volba |
 | --- | --- | --- |
 | Najít otazníky a odhady | `pending` | `--varianta "S darem"` |
+| Porovnat [výklady](scenare.md#porovnání-výkladů) zápočtu či derivátů | `vyklady` | `--ucel dan --obe-korekce` |
 | Ověřit úplnost pro svou otázku | `check` | `--ucel doplatek --strict` |
 | Dohledat původ údaje | `show` | `--varianta "S darem"` |
 | Vidět roční výpočet nebo rozdíl | `run` nebo `diff` | `--detail` |
@@ -87,4 +88,5 @@ U DPH v propojeném plánu můžete vybrat plátce přes `dph --subjekt ID`.
 Příkazy EPO pracují s přiznáním fyzické osoby za rok 2025 nebo 2026.
 
 U DPFO [účel výpočtu](scenare.md#stačí-údaje-pro-moji-otázku) držte stejný u kontroly i výpočtu.
-`--ready` přeskočí roční varianty s otazníkem. **Odhady zůstanou zahrnuté.**
+[`--ready`](scenare.md#výběr-ročních-variant) přeskočí roční varianty s otazníkem a při běžném výpočtu
+i varianty s nepotvrzenými celými Kč pro zápočet. **Odhady zůstanou zahrnuté.**

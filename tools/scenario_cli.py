@@ -297,7 +297,10 @@ def selection(parser, allow_ready=True, linked=False):
     group.add_argument("--varianta", metavar="NÁZEV", action="append", default=[],
                        help="jen pojmenovaná roční varianta, lze opakovat. U diff také její přímý základ")
     if allow_ready:
-        group.add_argument("--ready", action="store_true", help="jen roční varianty bez nevyřešených otazníků")
+        description = "přeskočit roční varianty s otazníkem"
+        if linked:
+            description += " a mimo porovnání výkladů také varianty s nepotvrzenými celými Kč pro zápočet"
+        group.add_argument("--ready", action="store_true", help=description)
     if linked:
         group.add_argument("--pruzkum", metavar="NÁZEV", help="propojený plán, všechny volby jednoho průzkumu")
         subject_option(parser)
@@ -333,7 +336,7 @@ def command_parser():
     scenario_catalog.add_command(commands)
     epo.add_command(commands)
     for name, description in [
-            ("pending", "Vypsat otazníky a odhady po započtení děděných údajů"),
+            ("pending", "Vypsat otazníky, odhady a u ročních variant také otevřené volby výkladu"),
             ("check", "Ověřit zápis a vstupy v modelu"),
             ("compile", "Vypsat ověřený JSON se zachováním základů a změn"),
             ("show", "Ukázat verzi scénáře, rozbalené vstupy a jejich původ"),
