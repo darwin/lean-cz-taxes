@@ -74,6 +74,8 @@ U pojmenovaných řádků DPH měň jednotlivá pole. Příklad je v [Ateliéru]
 - U [daně firmy](../../doc/dppo.md) použij `lake exe dpfo dppo CESTA.json` a pro kalendář
   `python3 -B tools/payment_calendar.py CESTA.json --dppo --json`. Pro porovnání mzdy a podílu
   na zisku v jednočlenné s.r.o. slouží [příkaz `sro`](../../doc/plany.md#výplata-ze-sro).
+- U jednotlivých opcí a futures začni [kontrolou kontraktů](../../doc/kontrakty.md) přes
+  `./cz-tax kontrakty CESTA.md --json`. Uveď vynechaná ID a důvody. Dílčí tok nikdy nevydávej za celý.
 - Pro více osob, domácnost a souběh firem použij [propojený roční plán](../../doc/propojene-scenare.md).
   Ponech každému subjektu stálé ID. Ověř, koho se otázka týká, a použij `--subjekt ID` a odpovídající `--ucel`.
   Při `auto` čti účel pro každý subjekt a rok v `kontrola.polozky[].ucel`. Chceš-li ověřit srovnatelnost,

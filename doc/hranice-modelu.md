@@ -123,6 +123,8 @@ zakládá povinnost přímo odstavec 7.
 
 Vstupy · [Ostatní příjmy](vstup/ostatni.md#ostatní-příjmy)
 
+- [Kontrola kontraktů](kontrakty.md) spojuje pouze jedno úplné otevření a uzavření. Vyžaduje doložený
+  mechanismus, počáteční stav a platby. Vynechané pozice brání celkovému součtu.
 - U [derivátů](vstup/ostatni.md#deriváty) přijímá model za roky 2025–2027 roční úhrny jediného potvrzeného
   samostatného druhu v § 10. Uživatel potvrzuje zařazení, období, posouzení osvobození i přiřazení výdajů
   ke zdanitelným příjmům (`derivatives.scope`). Model neuplatňuje na tyto úhrny limit 50 000 Kč ani testy

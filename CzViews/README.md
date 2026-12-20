@@ -7,6 +7,9 @@ Knihovna převádí stejná fakta na různé vstupy [CzLaw](../CzLaw/README.md).
 [popisu](Basic.lean) a odkazy na pravidla. Při změně významu přidejte nové ID.
 Při upřesnění popisu zvyšte revizi. Stav opory a zdroj vysvětlují rozsah předpokladů.
 
+[Rekonstrukce pozic](Zdp/Dpfo/Events.lean) ověřuje otevření a vypořádání kontraktu podle událostí.
+Při částečném uzavření nebo chybějících podkladech zachová důvod a ID pozice.
+
 ## Seskupení derivátů
 
 [První dvě hypotézy](Zdp/Dpfo/Derivatives.lean) přijímají dvě pojmenované nepřekrývající se skupiny

@@ -610,10 +610,10 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
             value = None
         else:
             value, site = assignment_value(command, assignment, key)
-        if document.broker_field(key, "broker.udalosti."):
+        if document.broker_field(key, ("broker.udalosti.", "broker.kontrakty.")):
             parts = key.split(".")
             end = 4 if document.linked else 3
-            event = ".".join(parts[:end + 2] if parts[end:end + 1] == ["poplatky"] else parts[:end])
+            event = ".".join(parts[:end + 2] if parts[end:end + 1] in (["poplatky"], ["nakladyKontraktu"]) else parts[:end])
             if event in fields.csv_sites:
                 raise site.error("Stejné ID je už v CSV této varianty.", key)
         fields.put(key, value, site)

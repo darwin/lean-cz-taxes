@@ -229,6 +229,8 @@ nezapočteno. Obě volby základu lze položit vedle sebe jako dvě varianty.
 
 ### Výpis brokera
 
+Pro opce a futures použijte [kontrolu kontraktů](../kontrakty.md).
+
 [Ruční zápis](../../examples/scenare/broker.md) a [stejné dividendy z CSV](../../examples/scenare/broker-csv.md)
 ukazují roční výpočet jednoho českého rezidenta bez spolupráce za roky 2025–2027.
 V [propojeném plánu](../propojene-scenare.md#jak-připojit-soukromý-výpis) stejná pole patří ke konkrétní

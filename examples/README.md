@@ -15,6 +15,7 @@ po `lake build`. Pro vlastní údaje si [založte scénář mimo repozitář](..
 | Kolik dostanu z několika firem? | [Dvě s.r.o.](spolecnik.json) | [Porovnání v HTML](../doc/spolecnik.md) se změnou mzdy a výplatou staršího zisku |
 | Kolik má doplatit s.r.o.? | [Hospodářský rok](dppo.json) | [Výpočet DPPO](../doc/dppo.md) po odpisu, ztrátě a zaplacených zálohách |
 | Co se stane s cenou po registraci k DPH? | [Servis se zálohou](scenare/dph.md) | [Dvě ceny](../doc/dph.md), odpočet z dílů a skutečný odvod |
+| Sedí vypořádání opcí a futures? | [Kontrakty](scenare/kontrakty.md) | Platby a poplatky přiřazené podle ID |
 | Jak se projeví zápočet za dva státy? | [Dividendové výplaty](scenare/broker.md) a [stejný výpis z CSV](scenare/broker-csv.md) | Přepočet, volba základu a srážky po státech |
 | Záleží na seskupení derivátů? | [Dvě skupiny obchodů](scenare/vyklady.md) | Dvě hypotézy, zápočet zahraniční daně a vliv korekcí podle formuláře |
 | Co udělá s daní prodej akcií? | [Zaměstnání a prodej](scenare/domacnost.md) | Dvě ceny lišící se o korunu, společné podklady pro [děti](scenare/spolecne/rodina.md) a [úroky](scenare/spolecne/hypoteka.md) |

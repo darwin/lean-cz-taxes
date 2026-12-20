@@ -89,7 +89,7 @@ Příkaz `#guard` ověří výsledek při každém běhu [`just check-docs`](../
 | [`Input.lean`](Input.lean) | Kontrolu polí JSON, načtení částek, údajů poplatníka a parametrů odhadu. |
 | [`Profile.lean`](Profile.lean) | Strukturu `Variant`, pojistné, paušální režim a zaplacené zálohy. |
 | [`Employment.lean`](Employment.lean) | Mzdy, DPP a rozpis pracovních vztahů, souběhy a podklady pro pojistné. |
-| [`Broker.lean`](Broker.lean) | Načtení výpisu brokera, kontrolu přepočtů a přiřazení plateb k ročním částkám. |
+| [`Broker.lean`](Broker.lean) | Načtení výpisu brokera, [přepočty měn](Broker/Money.lean), [události derivátů](Broker/Contracts.lean) a přiřazení plateb k ročním částkám. |
 | [`Variants.lean`](Variants.lean) | `parseVariants` vybírá rok, rozbaluje `zaklad`, připravuje korekce a při spolupráci rozdělí jeden vstup mezi dvě osoby. Při neznámém klíči dohledá další překlepy v ročním vstupu podle [katalogu polí](../doc/gramatika/katalog-v1.json) přiloženého při sestavení. |
 | [`Assessment.lean`](Assessment.lean) | `Variant.assess` sestaví roční výsledek. `Assessment.totals` vrací odvody a čistý tok, `baseDifference` je porovná se základem. |
 | [`Rows.lean`](Rows.lean) | Názvy a hodnoty řádků pro tabulku i JSON. Jejich seznam vypíše `lake exe dpfo radky`. |

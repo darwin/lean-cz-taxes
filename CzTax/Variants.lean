@@ -199,6 +199,7 @@ private def missingFor (year : Nat) (path : String) (v : Json) (linked : Bool) :
   for (id, data) in entries do
     unless (data.getObjVal? "broker").isOk do continue
     let whereAt := if linked then s!"{path}.udaje.{id}" else path
+    if (data.getObjVal? "broker" >>= (·.getObjVal? "kontrakty")).isOk then continue
     let result ← Broker.prepare year whereAt data
     for item in result.missing do
       let key := (item.getObjValAs? String "pole").toOption.getD "broker"

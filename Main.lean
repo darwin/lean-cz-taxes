@@ -56,6 +56,7 @@ Roční výpočet
   --data  Částky a rozbalený vstup bez citací
   --epo  Podklady pro mapování formulářů v cz-tax epo
   --views Porovnání výkladů pro cz-tax vyklady
+  kontrakty SOUBOR.json    Kontrola průběhu opcí a futures
   --bundle  Data a citace pro sestavení dokladu v cz-tax
   rozbal SOUBOR.json       Jen dědění pojmenovaných variant bez kontroly částek
 
@@ -77,7 +78,7 @@ Příklad: lake exe dpfo examples/varianty.json
 Pro Markdown použijte ./cz-tax --help. Popis polí najdete v doc/vstup.md."
 
 def main (args : List String) : IO UInt32 := do
-  let commands := ["propojene", "uroky", "dppo", "sro", "terminy", "dph", "rozbal", "hranice-zivnost",
+  let commands := ["propojene", "uroky", "dppo", "sro", "terminy", "dph", "rozbal", "kontrakty", "hranice-zivnost",
     "pausalni-zaloha", "radky", "korekce"]
   match args with
   | ["--help"] | ["-h"] =>
@@ -102,11 +103,12 @@ def main (args : List String) : IO UInt32 := do
   | ["radky"] =>
     IO.println (toJson (allRowLabels p2027)).compress
     return 0
-  | ["dppo", path] | ["sro", path] | ["dph", path] | ["terminy", path] | ["rozbal", path] | ["broker", path]
+  | ["dppo", path] | ["sro", path] | ["dph", path] | ["terminy", path] | ["rozbal", path] | ["broker", path] | ["kontrakty", path]
   | ["propojene", path] | ["--linked-epo", path] | ["--linked-bundle", path] | ["uroky", path] | ["--views", path] =>
     match (← readJsonFile path) >>= (match args.head? with
       | some "rozbal" => expandNamed
       | some "broker" => brokerPending
+      | some "kontrakty" => Broker.inspectContracts
       | some "--views" => compareViews
       | some "propojene" => Linked.command
       | some "--linked-epo" => Linked.formsCommand

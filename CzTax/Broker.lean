@@ -1,4 +1,4 @@
-import CzTax.Input
+import CzTax.Broker.Contracts
 
 /-! Prevod dolozenych udalosti na bezny rocni vstup. Zvoleny kurz a smlouvu dodava uzivatel.
 Soucty za stat ani volbu zaokrouhleni nezapisujeme do dedeneho vstupu. -/
@@ -26,52 +26,6 @@ structure Prepared where
   missing : List Json
   saleIds : Array String
   flow : Flow
-
-private structure Payment where
-  day : Std.Time.PlainDate
-  rate : Rat
-  original : Rat
-  czk : Rat
-
-private structure Rates where
-  methods : Std.TreeMap Int String := {}
-  quotes : Std.TreeMap String Rat := {}
-
-private def checkMethod (path method : String) : Except String Unit := do
-  unless ["denni", "jednotny"].contains method do throw s!"{path}.metodaKurzu: zvolte denni nebo jednotny"
-
-private def checkId (path id : String) : Except String Unit := do
-  unless identifier id do
-    throw s!"{path}: neplatné ID"
-
-/-- U haleroveho zbytku musi sousedni haler dolozit uzivatel. -/
-private def convert (a : InputObj) (key : String) (value rate : Rat) : Except String Rat := do
-  let cents := value * rate * 100
-  let field := key ++ "Kc"
-  unless a.fields.contains field do
-    if cents.den != 1 then throw s!"{a.path}.{field}: potvrďte částku na haléře"
-    return value * rate
-  let confirmed ← centAmount a field
-  checkConversion (a.path ++ "." ++ field) cents (confirmed * 100).floor
-  return confirmed
-
-private def payment (a : InputObj) (method : String) (rates : Rates) : Except String (Payment × Rates) := do
-  let day ← requiredDate a "den"
-  let method ← if a.fields.contains "metodaKurzu" then requiredText a "metodaKurzu" else pure method
-  checkMethod a.path method
-  if (rates.methods.get? day.year.toInt).any (· != method) then
-    throw s!"{a.path}.metodaKurzu: různé metody pro stejný rok"
-  let currency ← requiredText a "mena"
-  unless currency.length == 3 && currency.toList.all Char.isUpper do
-    throw s!"{a.path}.mena: očekávám třípísmenný kód měny"
-  let rate ← exchangeRate a currency (← requiredAmount a "jednotek")
-  let key := currency ++ (if method == "denni" then toString day else toString day.year.toInt)
-  if (rates.quotes.get? key).any (· != rate) then
-    throw s!"{a.path}.kurz: různý kurz téže měny pro stejné období"
-  let original ← preciseAmount a "castka"
-  let czk ← convert a "castka" original rate
-  return (⟨day, rate, original, czk⟩,
-    ⟨rates.methods.insert day.year.toInt method, rates.quotes.insert key rate⟩)
 
 private structure Total where
   ids : List String := []
@@ -152,11 +106,9 @@ private def dividends (j b : InputObj) (totals : Std.TreeMap String Total) :
   return ([(dest.1, Json.mkObj [(dest.2, toJson income)]), ("zapocetZahranicniDane", .arr credits)],
     sources, missing.toList)
 
-private def paymentKeys := ["den", "mena", "kurz", "jednotek", "castka", "castkaKc"]
 private def eventKeys := ["druh", "srazka", "srazkaKc"]
 private def dividendKeys := ["statZdroje", "sazbaSmlouvy", "prostyZapocet"]
 private def saleKeys := ["prodanaCast", "primeNabyti", "prirazeno", "nakup", "poplatky", "bezPoplatku", "trzniHodnota2024"]
-private def costKeys := "metodaKurzu" :: paymentKeys
 
 /-- Prirazeni nakupu a poplatku dodava uzivatel. Testy osvobozeni provede parseShareSales. -/
 private def sale (a : InputObj) (pay : Payment) (method : String) (initial : Rates) (flow : Flow) :
@@ -201,11 +153,13 @@ private def sale (a : InputObj) (pay : Payment) (method : String) (initial : Rat
 def prepare (year : Nat) (path : String) (input : Json) : Except String Prepared := do
   let .ok fields := input.getObj? | throw s!"{path} musí být objekt"
   let j : InputObj := ⟨path, fields⟩
-  let b ← j.object "broker" ["metodaKurzu", "zaklad", "udalosti", "potvrzeni", "vsechnyProdeje"]
+  let b ← j.object "broker" ["metodaKurzu", "zaklad", "udalosti", "potvrzeni", "vsechnyProdeje", "kontrakty", "uplnyPocatek"]
   if (Params.ofYear? year).isNone || fields.contains "spoluprace" then
     throw s!"{b.path}: očekávám roční výpočet jedné osoby za rok 2025 až 2027"
   let method ← requiredText b "metodaKurzu"
   checkMethod b.path method
+  if b.fields.contains "kontrakty" || b.fields.contains "uplnyPocatek" then
+    throw s!"{b.path}.kontrakty: ověřte jednotlivá plnění příkazem kontrakty"
   let .obj entries := b.field "udalosti" .null | throw s!"{b.path}.udalosti: zadejte pojmenované události"
   if entries.isEmpty then throw s!"{b.path}.udalosti: chybí události"
   let mut totals : Std.TreeMap String Total := {}

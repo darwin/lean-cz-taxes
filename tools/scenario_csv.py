@@ -11,6 +11,9 @@ from scenario_values import AMOUNT, FLAGS, KEY, PATH, amount_text, calendar_date
 
 CSV = re.compile(rf"csv\s+({PATH})")
 COLUMNS = {
+    "kontrakty": "kontrakt nastroj role plneni obchod narok den vyporadani mnozstvi smer mena kurz jednotek castka castkaKc metodaKurzu "
+                 "definitivni pravidla bezPoplatku akcie strategie puvodniZdaneni budouciPrevod pocetAkcii",
+    "nakladyKontraktu": "den mena kurz jednotek castka castkaKc metodaKurzu",
     "udalosti": "druh den mena kurz jednotek castka castkaKc statZdroje srazka srazkaKc sazbaSmlouvy prostyZapocet "
                 "prodanaCast primeNabyti prirazeno bezPoplatku trzniHodnota2024 nakup.den nakup.mena nakup.kurz "
                 "nakup.jednotek nakup.castka nakup.castkaKc nakup.metodaKurzu",
@@ -24,14 +27,15 @@ COLUMNS = {
     "platby": "datum castka urcite sazba",
     "uplatneni": "obdobi castka podano ctvrtletne",
 }
-BROKER_TABLES = {"udalosti", "poplatky"}
-PARENTS = {"poplatky": ("udalosti", "prodej"), "platby": ("prodeje", "prodej"), "uplatneni": ("nakupy", "nakup")}
+BROKER_TABLES = {"udalosti", "poplatky", "kontrakty", "nakladyKontraktu"}
+PARENTS = {"nakladyKontraktu": ("kontrakty", "udalost"),
+           "poplatky": ("udalosti", "prodej"), "platby": ("prodeje", "prodej"), "uplatneni": ("nakupy", "nakup")}
 CHILDREN = {table: child for child, (table, _) in PARENTS.items()}
-AMOUNTS = {"trzniHodnota2024", "castkaKc", "srazka", "srazkaKc", "jednotek", "kurz", "sazbaSmlouvy",
+AMOUNTS = {"pocetAkcii", "mnozstvi", "trzniHodnota2024", "castkaKc", "srazka", "srazkaKc", "jednotek", "kurz", "sazbaSmlouvy",
            "cena", "vedlejsi", "sleva", "zaklad", "dan", "castka", "odvod", "vratka"}
-FLAG_COLUMNS = {"primeNabyti", "prirazeno", "bezPoplatku", "prostyZapocet", "sDani", "urcite", "majetek", "puvodneCtvrtletne", "ctvrtletne",
+FLAG_COLUMNS = {"definitivni", "budouciPrevod", "primeNabyti", "prirazeno", "bezPoplatku", "prostyZapocet", "sDani", "urcite", "majetek", "puvodneCtvrtletne", "ctvrtletne",
                 "mimoradnyProdejMajetku", "protistranaCtvrtletne"}
-DATES = {"den", "datum", "vystaveno", "smluvniDen", "doruceno", "zaplaceno", "usili", "zjisteno", "obdobi", "podano"}
+DATES = {"obchod", "narok", "vyporadani", "den", "datum", "vystaveno", "smluvniDen", "doruceno", "zaplaceno", "usili", "zjisteno", "obdobi", "podano"}
 
 
 def cell(column, text, site, key):
@@ -129,7 +133,7 @@ def import_csv(fields, key, site, token, root, fingerprints, linked):
     else:
         allowed = table in COLUMNS and re.fullmatch(rf"{KEY}\.dph" if linked else "dph", ledger)
     if not allowed:
-        raise site.error("CSV patří do evidence DPH, broker.udalosti nebo broker.poplatky.", key)
+        raise site.error("CSV patří do evidence DPH nebo tabulky výpisu brokera.", key)
     path = reference(root, site, text_value(token, site, key), "csv")
     raw = read_local(path, root, site, fingerprints)
     for cells in table_rows(raw, path.relative_to(root).as_posix(), table):
@@ -147,7 +151,7 @@ def import_csv(fields, key, site, token, root, fingerprints, linked):
         fields.csv_sites[record] = position
         if table in BROKER_TABLES and record in fields.branches:
             # Pripojene poplatky mohou prijit pred vlastnim prodejem.
-            if table == "poplatky" or any(record + "." + col in fields.entries for col in COLUMNS[table].split()):
+            if table in PARENTS or any(record + "." + col in fields.entries for col in COLUMNS[table].split()):
                 raise position.error("Stejné ID je už v této variantě.", record)
         if not any(text for text, _ in cells.values()):
             raise position.error("Kromě ID zadejte alespoň jeden údaj.", record)

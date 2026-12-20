@@ -530,5 +530,81 @@ class InvestorTests(ScenarioCase):
             self.compare()
 
 
+CONTRACTS = EXAMPLES / "kontrakty.md"
+
+
+def event(contract, action, day, amount, direction, instrument="put", role="kratka", **extra):
+    return dict(kontrakt=contract, plneni=action, obchod=day, narok=day, den=day, vyporadani=day,
+                mnozstvi=1, mena="CZK", kurz=1, jednotek=1, castka=amount, smer=direction,
+                nastroj=instrument, role=role, definitivni=True, pravidla="Doklad trhu", bezPoplatku=True, **extra)
+
+
+def statement(events):
+    return dict(metodaKurzu="jednotny", uplnyPocatek=True, kontrakty=events)
+
+
+class ContractTests(ScenarioCase):
+    def setUp(self):
+        super().setUp()
+        self.sale = compile_document(CONTRACTS).data["varianty"][0]["broker"]
+        self.events = self.sale["kontrakty"]
+
+    def inspect(self):
+        return run_model(dict(rok=2026, broker=self.sale), "kontrakty", parse_float=Decimal)
+
+    def test_import(self):
+        row, = json.loads(self.cli("kontrakty", CONTRACTS, "--strict", "--json"))["varianty"]
+        self.assertEqual(row["celkem"], 60000)
+        self.assertEqual(row["prepocet"]["koupe"]["poplatkyKc"], {"naklad": 100})
+        self.assertEqual([p["tok"] for p in row["pozice"]], [-40000, 100000])
+        origin = row["puvod"]["broker.kontrakty.koupe.nakladyKontraktu.naklad.castka"]
+        self.assertEqual((origin["soubor"], origin["radek"], origin["sloupec"]), ("kontrakty/poplatky.csv", 2, 7))
+        path = self.root / "plan.md"
+        import shutil
+        shutil.copytree(CONTRACTS.parent / "kontrakty", self.root / "kontrakty")
+        path.write_text(CONTRACTS.read_text().replace('\n```\n', '\nvarianta Oprava z "Výpis"\n'
+                        '    broker.kontrakty.prodej.castka = 4700\n```\n', 1))
+        a, b = json.loads(self.cli("kontrakty", path, "--json"))["varianty"]
+        self.assertEqual((a["celkem"], b["celkem"]), (60000, 57500))
+        self.assertEqual(b["puvod"]["broker.kontrakty.prodej.castka"]["soubor"], "plan.md")
+
+    def test_incomplete(self):
+        for key, update, message in [("koupe", None, "otevření"), ("prodej", None, "uzavření"),
+                                     ("prodej", dict(mnozstvi=2), "množství"),
+                                     ("koupe", dict(strategie="spread"), "strategii"),
+                                     ("prodej", dict(definitivni=False), "definitivní"),
+                                     ("prodej", dict(kurz=24), "různý kurz"),
+                                     ("prodej", dict(smer="vydaj"), "směr")]:
+            with self.subTest(key=key, update=update):
+                old = self.events.pop(key)
+                if update:
+                    self.events[key] = dict(old, **update)
+                audit = self.inspect()
+                self.events[key] = old
+                self.assertIsNone(audit["celkem"])
+                self.assertEqual(audit["dilciTok"], -40000)
+                self.assertIn(message, audit["vynechane"][0]["duvod"])
+        self.events["druhy"] = self.events["prodej"]
+        self.assertIn("dvojí", self.inspect()["vynechane"][0]["duvod"])
+        self.sale["uplnyPocatek"] = False
+        self.assertFalse(self.inspect()["pozice"])
+
+    def test_duplicate_and_margin(self):
+        for action in ("souhrn", "zajisteni", "denni"):
+            self.events["dalsi"] = dict(self.events["den"], plneni=action)
+            self.assertIsNone(self.inspect()["celkem"])
+        del self.events["dalsi"]
+        self.events["prodej"].update(bezPoplatku=False, nakladyKontraktu=self.events["koupe"]["nakladyKontraktu"])
+        with self.assertRaisesRegex(ValueError, "opakovaný poplatek"):
+            self.inspect()
+
+    def test_written(self):
+        self.sale = statement(dict(o=event("p", "otevreni", "2026-03-01", 80000, "prijem"),
+                                   c=event("p", "uzavreni", "2026-05-01", 30000, "vydaj")))
+        self.assertEqual(self.inspect()["celkem"], 50000)
+        self.sale["kontrakty"]["c"].update(plneni="expirace", castka=0, smer="zadny")
+        self.assertEqual(self.inspect()["celkem"], 80000)
+
+
 if __name__ == "__main__":
     unittest.main()

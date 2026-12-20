@@ -38,6 +38,8 @@
   "znakProcenta": ["podilNaKapitalu", "podilNaZisku", "podilProcent", "sazba", "sazbaSmlouvy", "spravnaSazba"],
   "neprenasiSe": ["broker", "drivejsiZtraty", "platbyDane", "osvc.prechod", "ostatni.derivaty", "ostatni.skupinyDerivatu", "volbaVykladu", "prace.potvrzeni", "prace.vraceno", "pausalniRezim.zaplaceneZalohy", "pausalniRezim.oznamenePasmo", "pojistne.duchodoveZalohy", "pojistne.zdravotniZalohy"],
   "csv": {
+    "kontrakty": {"povinne": ["id"], "sloupce": ["kontrakt", "nastroj", "role", "plneni", "obchod", "narok", "den", "vyporadani", "mnozstvi", "smer", "mena", "kurz", "jednotek", "castka", "castkaKc", "metodaKurzu", "definitivni", "pravidla", "bezPoplatku", "akcie", "strategie", "puvodniZdaneni", "budouciPrevod", "pocetAkcii"]},
+    "nakladyKontraktu": {"povinne": ["id", "udalost"], "sloupce": ["den", "mena", "kurz", "jednotek", "castka", "castkaKc", "metodaKurzu"], "rodic": "kontrakty"},
     "udalosti": {"povinne": ["id"], "sloupce": ["druh", "den", "mena", "kurz", "jednotek", "castka", "castkaKc", "statZdroje", "srazka", "srazkaKc", "sazbaSmlouvy", "prostyZapocet", "prodanaCast", "primeNabyti", "prirazeno", "bezPoplatku", "trzniHodnota2024", "nakup.den", "nakup.mena", "nakup.kurz", "nakup.jednotek", "nakup.castka", "nakup.castkaKc", "nakup.metodaKurzu"]},
     "poplatky": {"povinne": ["id", "prodej"], "sloupce": ["den", "mena", "kurz", "jednotek", "castka", "castkaKc", "metodaKurzu"], "rodic": "udalosti"},
     "prodeje": {"povinne": ["id"], "sloupce": ["druh", "datum", "vystaveno", "smluvniDen", "rezim", "mimoradnyProdejMajetku", "sazba", "zarazeni", "puvod", "cena", "sDani", "vedlejsi", "sleva"]},
@@ -219,7 +221,9 @@
         "metodaKurzu": {"typ": "text", "hodnoty": ["denni", "jednotny"], "povinne": true},
         "zaklad": {"typ": "text", "hodnoty": ["obecny", "samostatny"], "priVynechani": "Povinné u dividend. U samotných prodejů vynechte."},
         "vsechnyProdeje": {"typ": "priznak", "priVynechani": "Při prodeji akcií potvrďte úplnost včetně jiných brokerů."},
-        "udalosti": {"typ": {"mapa": "udalostBrokera", "klic": "id"}, "povinne": true, "popis": "Stálé ID ve výpisu nebo v CSV."},
+        "kontrakty": {"typ": {"mapa": "plneniKontraktu", "klic": "id"}, "priVynechani": "Bez kontraktů.", "vyzaduje": ["uplnyPocatek"]},
+        "uplnyPocatek": {"typ": "priznak", "vychozi": false, "vyzaduje": ["kontrakty"], "popis": "Potvrzení úplnosti počátečních pozic."},
+        "udalosti": {"typ": {"mapa": "udalostBrokera", "klic": "id"}, "priVynechani": "Pouze při zadání kontraktů.", "popis": "Stálé ID ve výpisu nebo v CSV."},
         "potvrzeni": {"typ": {"mapa": "potvrzeniBrokera", "klic": "stát"}, "priVynechani": "Necelé úhrny vypíše pending."}
       }
     },
@@ -245,6 +249,31 @@
         "poplatky": {"typ": {"mapa": "nakladBrokera", "klic": "id"}, "priVynechani": "U prodeje potvrďte bezPoplatku."},
         "bezPoplatku": {"typ": "priznak", "vychozi": false, "popis": "Pouze pro prodej bez dalších výdajů."},
         "trzniHodnota2024": {"typ": "halere", "priVynechani": "Použije se pořizovací cena.", "popis": "Volba u dlouhodobých akcií za rok 2025."}
+      }
+    },
+    "plneniKontraktu": {
+      "zdroj": "CzTax/Broker/Contracts.lean",
+      "rozsiruje": "nakladBrokera",
+      "pravidlo": "Jeden řádek na událost. Den platby je den. Částka je hrubá bez znaménka. Poplatky mají vlastní ID.",
+      "pole": {
+        "kontrakt": {"typ": "id", "povinne": true},
+        "nastroj": {"typ": "text", "povinne": true, "hodnoty": ["call", "put", "future"]},
+        "role": {"typ": "text", "povinne": true, "hodnoty": ["dlouha", "kratka"]},
+        "plneni": {"typ": "text", "povinne": true, "popis": "Mechanismus podle podmínek trhu. Otevření, převod, uzavření, expirace, přiřazení, uplatnění nebo vypořádání."},
+        "obchod": {"typ": "datum", "povinne": true},
+        "narok": {"typ": "datum", "povinne": true},
+        "vyporadani": {"typ": "datum", "povinne": true},
+        "mnozstvi": {"typ": "kladne", "povinne": true},
+        "smer": {"typ": "text", "povinne": true, "hodnoty": ["prijem", "vydaj", "zadny"]},
+        "definitivni": {"typ": "priznak", "povinne": true},
+        "pravidla": {"typ": "text", "povinne": true, "popis": "Doklad o mechanismu a pravidlech vypořádání."},
+        "akcie": {"typ": "id", "priVynechani": "Bez vazby na akcie."},
+        "pocetAkcii": {"typ": "kladne", "priVynechani": "Povinné u stejné dávky akcií."},
+        "budouciPrevod": {"typ": "priznak", "priVynechani": "U převodu dříve držených akcií ověřte vliv na časový test."},
+        "strategie": {"typ": "id", "priVynechani": "Samostatná pozice."},
+        "puvodniZdaneni": {"typ": "text", "hodnoty": ["nepodano", "zdaneno", "osvobozeno", "nezahrnuto"], "priVynechani": "Při přelomu let chybí historie přiznání."},
+        "bezPoplatku": {"typ": "priznak", "vychozi": false},
+        "nakladyKontraktu": {"typ": {"mapa": "nakladBrokera", "klic": "id"}, "priVynechani": "Potvrďte bezPoplatku."}
       }
     },
     "nakladBrokera": {

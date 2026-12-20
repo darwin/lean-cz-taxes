@@ -1,0 +1,57 @@
+import CzTax.Input
+
+/-! Spolecna kontrola plateb, kurzu a haleru ve vypisu. -/
+
+namespace CzTax.Broker
+open Lean
+
+structure Payment where
+  day : Std.Time.PlainDate
+  rate : Rat
+  original : Rat
+  czk : Rat
+
+structure Rates where
+  methods : Std.TreeMap Int String := {}
+  quotes : Std.TreeMap String Rat := {}
+
+def checkMethod (path method : String) : Except String Unit := do
+  unless ["denni", "jednotny"].contains method do throw s!"{path}.metodaKurzu: zvolte denni nebo jednotny"
+
+def checkId (path id : String) : Except String Unit := do
+  unless identifier id do
+    throw s!"{path}: neplatné ID"
+
+/-- U haleroveho zbytku musi sousedni haler dolozit uzivatel. -/
+def convert (a : InputObj) (key : String) (value rate : Rat) : Except String Rat := do
+  let cents := value * rate * 100
+  let field := key ++ "Kc"
+  unless a.fields.contains field do
+    if cents.den != 1 then throw s!"{a.path}.{field}: potvrďte částku na haléře"
+    return value * rate
+  let confirmed ← centAmount a field
+  checkConversion (a.path ++ "." ++ field) cents (confirmed * 100).floor
+  return confirmed
+
+def payment (a : InputObj) (method : String) (rates : Rates) : Except String (Payment × Rates) := do
+  let day ← requiredDate a "den"
+  let method ← if a.fields.contains "metodaKurzu" then requiredText a "metodaKurzu" else pure method
+  checkMethod a.path method
+  if (rates.methods.get? day.year.toInt).any (· != method) then
+    throw s!"{a.path}.metodaKurzu: různé metody pro stejný rok"
+  let currency ← requiredText a "mena"
+  unless currency.length == 3 && currency.toList.all Char.isUpper do
+    throw s!"{a.path}.mena: očekávám třípísmenný kód měny"
+  let rate ← exchangeRate a currency (← requiredAmount a "jednotek")
+  let key := currency ++ (if method == "denni" then toString day else toString day.year.toInt)
+  if (rates.quotes.get? key).any (· != rate) then
+    throw s!"{a.path}.kurz: různý kurz téže měny pro stejné období"
+  let original ← preciseAmount a "castka"
+  let czk ← convert a "castka" original rate
+  return (⟨day, rate, original, czk⟩,
+    ⟨rates.methods.insert day.year.toInt method, rates.quotes.insert key rate⟩)
+
+def paymentKeys := ["den", "mena", "kurz", "jednotek", "castka", "castkaKc"]
+def costKeys := "metodaKurzu" :: paymentKeys
+
+end CzTax.Broker

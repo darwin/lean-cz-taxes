@@ -31,6 +31,7 @@
 | 0023 | 2026-12-19 | [Výpis brokera v ročním výpočtu](0023-2026-12-19-vypis-brokera.md) |
 | 0024 | 2026-12-20 | [Výpis a peněžní tok osoby v propojeném plánu](0024-2026-12-20-tok-brokera.md) |
 | 0025 | 2026-12-20 | [Spustitelné výklady práva v knihovně CzViews](0025-2026-12-20-czviews.md) |
+| 0026 | 2026-12-20 | [Události kontraktu a volba výkladu](0026-2026-12-20-kontrakty.md) |
 
 ## Jak vznikla první sada
 
