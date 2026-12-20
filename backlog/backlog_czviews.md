@@ -5,6 +5,8 @@
 
 **Návrh k posouzení, 20. 12. 2026.** Názvy nových polí, modulů a příkazů v tomto plánu jsou pracovní.
 Dnešní program umí [jeden posouzený roční úhrn](../doc/vstup/ostatni.md#deriváty).
+Plán a ADR v revizi `717ee55` posoudil Claude Code 2.1.353 (Opus 5.5, `claude-opus-5-5`, úsilí `max`).
+Připomínky jsme ověřili proti kódu, uloženým dokladům a syntetickým výpočtům.
 
 ## Co má uživatel zjistit
 
@@ -33,7 +35,8 @@ Etapu D lze připravovat souběžně s C. Každou její část lze zpřístupnit
 ### A1. Zachytit dnešní chování
 
 Začít regresními testy v [test_cli.py](../tests/test_cli.py) a [test_broker.py](../tests/test_broker.py).
-Pokrýt roky 2025, 2026 a 2027, včetně odhadu tam, kde ho současný model vyžaduje.
+Pokrýt samostatně zavedené roky 2025, 2026 a 2027 a
+[odhad roku 2028](../doc/vstup/roky.md#rok-bez-vyhlášených-parametrů).
 Pro první porovnání použít jednotlivce v roce 2026, částky v Kč na haléře a právě dvě neprázdné skupiny
 bez společných obchodů. U obou uživatel potvrdil rok, posouzení osvobození i přiřazení výdajů.
 Otevřené je pouze seskupení.
@@ -51,19 +54,26 @@ výdajů 60 000 Kč před českou daní v obou výkladech.
 
 Pro ověření souběhu s korekcemi přidat `zamestnani = 589000`, `kapital.ostatni = 100000` a jednu položku
 `zapocetZahranicniDane` se státem A, obecným základem, příjmem 100 000 Kč, daní 15 000 Kč a smluvní sazbou
-15 %. Ostatní volby ponechat na výchozích hodnotách. Porovnávat `danPoBonusu`. Roční mzda stačí pro tuto otázku.
+15 %. Pro `danPoBonusu` zvolit `--ucel dan`. Výchozí `auto` bez toku kontroluje odvody. Pro ně roční mzda
+bez měsíčního pojistného nestačí. Ostatní volby ponechat na výchozích hodnotách.
 
-| Předpoklad | `zadne` | `formulare` | Vliv korekce |
+| Předpoklad | `zadne` | `formulare` | Vliv korekce v modelu |
 | --- | ---: | ---: | ---: |
 | Společně | 66 510 Kč | 66 512 Kč | +2 Kč |
 | Odděleně, očekávání pro nový model | 72 510 Kč | 72 516 Kč | +6 Kč |
 | Rozdíl mezi výklady | +6 000 Kč | +6 004 Kč | +4 Kč |
 
-První řádek jsme ověřili v revizi `13cd34e` přes `dpfo --data` s dnešním úhrnem 180 000 a 120 000 Kč.
-U druhého řádku jsme ověřili pouze kontrolní výpočet se samotnou skupinou A. Ve společném zadání obou
-skupin musí nový model zachovat i hrubé příjmy B, přestože její samostatný příspěvek k základu je nulový.
+Na revizi `717ee55` jsme přes `dpfo --data` ověřili první řádek s dnešním úhrnem 180 000 a 120 000 Kč.
+U druhého řádku jsme ověřili navazující výpočet daně na kontrolním vstupu s příjmy 180 000 Kč a již
+omezenými výdaji 80 000 Kč (20 000 + 60 000). Tento vstup neumí ověřit rozdělení ani neuplatněné výdaje.
+Nový model musí v obou větvích sám vyjít z původních 120 000 Kč výdajů a zachovat i hrubé příjmy B.
 Očekávaný rozdíl 4 Kč mezi dopady výkladů prověří, že se koeficient zápočtu přepočítá pro každou větev.
-Částky slouží jako interní regrese. Vnější ověření vyžaduje [vlastní doklad](../doc/overeni.md#formát-záznamu).
+
+**Rozsah ověření proti EPO.** Příznak `overeno` u korekce koeficientu se vztahuje k období a pravidlu.
+[Uložené případy](../validation/formulare/dpfdp7-prilohy.json) zahrnují i řádek 325 s částkou 74 992,50 Kč.
+V A1 vychází zápočet v modelu na 14 998,725 a 14 994,945 Kč. Tyto tisíciny ani výslednou daň v A1 jsme
+ve formuláři neověřili. Při zveřejnění označit tabulku jako interní regresi modelu. Pro tvrzení o shodě
+s EPO vyžadovat [vlastní záznam](../doc/overeni.md#formát-záznamu) včetně řádků 324–326, 58 a 71.
 
 ### A2. Zobecnit výpočet za více druhů v CzLaw
 
@@ -88,18 +98,32 @@ Založit `CzViews/Basic.lean`, `CzViews/Zdp/Dpfo/Derivatives.lean` a důkazy v t
 Ověřit samostatné sestavení všech knihoven. Kontrolovat i nepřímé importy podle
 [ADR 0025](../adrs/0025-2026-12-20-czviews.md). Do [kontroly Markdownu](../tools/check_markdown.py)
 a [otisku modelu](../tools/snapshots.py) zahrnout nový adresář a kořenový modul.
+Do [přepočtu návrhů](../tools/Proposal.lean) zahrnout i závislosti přes `CzViews`. Otestovat, že změna
+zákonné konstanty použité přes výklad projde až do výsledku a že zákaz importu platí i přes pomocný modul.
 
 | Údaj v Leanu | Účel |
 | --- | --- |
 | `ViewSpec` | Stálé ID, otázka, název, revize, rozsah období, předpoklady, stav opory a odkazy na podklady. |
-| `Facts` pro dané téma | Původní skupiny s ID, rokem a přesnými částkami. U pozdějších případů také události a vazby. |
+| `Facts` pro dané téma | Původní skupiny s ID, vymezením, rokem a přesnými částkami. U pozdějších případů také události a vazby. |
 | `check` | Rozliší použitelný výklad, chybějící údaje a případ mimo rozsah. Chybný vstup vrátí s cestou k poli. |
 | `resolve` | Z ověřených faktů a zvolené alternativy vytvoří vstup pro `CzLaw` a rozpis přiřazení původních ID. |
 
 Začít typovanou volbou `Grouping` se dvěma hodnotami. ID `derivatives.grouping.joint` a
 `derivatives.grouping.separate` pojmenovávají hypotézy. Samy neříkají, jaké postavení mají opce či futures.
 Výklad zvolit výslovně nebo porovnat obě možnosti. Význam ID neměnit. Věcně odlišné pravidlo dostane nové ID,
-upřesnění popisu novou revizi. Vyřazené ID musí zůstat dohledatelné pro starý snímek.
+upřesnění popisu novou revizi. ID ze stabilního zápisu musí zůstat čitelné podle ADR 0017 i po vyřazení.
+U takového ID zobrazit varování a zachovat původní význam. Náhradu vyžádat výslovně.
+
+Obě hypotézy přijímají libovolné uživatelem vymezené skupiny splňující podmínky A1. V `ViewSpec`, kontrole
+i dokladu uvést, že v obou větvích považujeme stejné příjmy za zdanitelné a oddělené od ostatních druhů.
+Pokud uživatel potřebuje přepočítat i osvobození nebo společný druh s dalšími příjmy, označit příslušnou
+možnost jako nepokrytou až do D2. Samotná výše příjmu o použitelnosti osvobození nerozhoduje.
+
+- Ponechat A z A1 a změnit B na 40 000 Kč příjmů a 10 000 Kč výdajů. Shoda 130 000 Kč platí při pevném
+  posouzení zdanitelnosti. Kdyby B samostatně byla osvobozena, vyšlo by 100 000 Kč. Při příjmu skupiny
+  do `otherIncomeExemptLimit` včetně upozornit na [otevřenou otázku](../doc/otazky.md#17-deriváty-v--10).
+- Přidat k A1 `kryptoPrijmy = 200000` a `kryptoNaklady = 260000`. Vypsat i nepočítanou možnost společného
+  druhu s kryptoaktivy. Stejnou výhradu uplatnit i pro ostatní podporované způsoby zadání kryptoaktiv.
 
 Odkazy na pravidla vést přes deklarace v `CzLaw`. V [ExportQuotes.lean](../ExportQuotes.lean) rozšířit
 kontrolu hranic o zákaz vlastních `law_rule` a zákonných citací v `CzViews`. Zdůvodnění volby může odkazovat
@@ -113,7 +137,7 @@ omezením ztráty jako `x` a `y`. V Leanu dokazovat nad přesnými částkami, p
 
 | Vlastnost | Co má věta zaručit |
 | --- | --- |
-| Zachování vstupu | Každé ID patří právě do jedné výsledné skupiny. Součet příjmů a součet výdajů zůstanou stejné. Záměna A a B nezmění výsledek. |
+| Zachování vstupu | Každé ID patří právě do jedné výsledné skupiny. Součet příjmů a součet výdajů zůstanou stejné. Záměna A a B nezmění částky. |
 | Pořadí | `max (x + y) 0 ≤ max x 0 + max y 0`. |
 | Shoda | Rovnost platí právě tehdy, když oba výsledky jsou nezáporné nebo oba nekladné. Nula patří do obou případů. |
 | Velikost rozdílu | Je-li jeden výsledek kladný a druhý záporný, je rozdíl roven menší z obou absolutních hodnot. |
@@ -121,7 +145,8 @@ omezením ztráty jako `x` a `y`. V Leanu dokazovat nad přesnými částkami, p
 
 Věty o součtu za druh patří do `CzLaw`, porovnání dvou způsobů přiřazení do `CzViews`.
 Pořadí dílčích základů samo nezaručuje stejný rozdíl na dani ani stejnou volbu výplaty.
-Tyto závěry testovat nad celým výpočtem. Případnou obecnou větu pro korekce dokázat zvlášť.
+Tyto závěry testovat nad celým výpočtem. Případné věty o souhře s korekcemi ověřit v `tests/Views.lean`
+přes `lake env lean tests/Views.lean` v rámci `just check`.
 
 ### A5. Zapojit roční variantu a příkaz k porovnání
 
@@ -139,16 +164,22 @@ varianta "Stejné obchody"
           prijem = 100 000 Kč
           dan = 15 000 Kč
           sazbaSmlouvy = 15
+    ostatni.skupinyDerivatu.a.vymezeni = "Obchody s podkladem X"
     ostatni.skupinyDerivatu.a.prijmy = 120 000 Kč
     ostatni.skupinyDerivatu.a.vydaje = 20 000 Kč
+    ostatni.skupinyDerivatu.b.vymezeni = "Obchody s podkladem Y"
     ostatni.skupinyDerivatu.b.prijmy = 60 000 Kč
     ostatni.skupinyDerivatu.b.vydaje = 100 000 Kč
 ```
 
 - **Vstup.** Přidat volitelnou mapu `ostatni.skupinyDerivatu` a výběr `volbaVykladu.seskupeni` u poplatníka.
-  Prozatím povolit dvojici různých ID. Po dědění odmítnout souběh s `ostatni.derivaty`, výběr bez skupin,
-  neznámé ID, záporné nebo chybějící částky a přesnost nad haléře. Doložená nula je platná.
-  Propojený plán přidat v C, řadu let v E. Spolupráci manželů s novým vstupem zatím odmítnout výslovně.
+  Vyžadovat dvě různá ID a u každého neprázdný popis `vymezeni`. Uživatel odpovídá za to, že se skupiny
+  nepřekrývají. Z popisu ani z úhrnů to program neověří. Po dědění odmítnout souběh s `ostatni.derivaty`,
+  výběr bez skupin, neznámé ID, záporné nebo chybějící částky a přesnost nad haléře. Doložená nula je platná.
+- **Rozsah.** Nová pole v propojeném plánu včetně průzkumů odmítnout do C, v řadách let do E. V A a B
+  porovnávat vždy jednoho poplatníka. U spolupráce manželů zatím odmítnout skupiny u obou osob, protože
+  [roční kontrola](../tools/review.py) vyhodnocuje dvě osoby jako nesrovnatelné. Ověřit i přímý JSON,
+  dědění a převzetí roční varianty ze snímku.
 - **Výpočet.** Po `expandBase` a načtení podkladů v [Variants.lean](../CzTax/Variants.lean) sestavit fakta.
   Pro každou větev vložit výsledek `resolve` před `prepareForms` i kontroly zahraničních příjmů.
   Řízení větví soustředit do `CzTax/Views.lean`. Zaregistrovat vstup v [Main.lean](../Main.lean).
@@ -159,6 +190,9 @@ varianta "Stejné obchody"
   Tu ve výsledku zvýrazní. Nový přepínač `--obe-korekce` přidá druhý režim korekcí k režimu zvolenému
   v dokumentu. Bez něj se použije pouze režim dokumentu. Porovnání zdrojový plán nepřepisuje.
   Výčet alternativ i výpočet větví provede Lean. [Rozhraní](../tools/scenario_cli.py) jen předá požadavek.
+  Každé větvi přidělit vlastní režim. [`assessmentData`](../CzTax/Data.lean) i `review.annual` volat vždy
+  nad jedním výkladem a jedním režimem se stejným pořadím vstupů a výsledků. Společný příznak `forms`
+  by označil všechny výsledky jako `formulare`. Zkontrolovat označení i tam, kde korekce částku nezmění.
 - **Jedna volba.** `run` a `diff` nad skupinami vyžadují např.
   `volbaVykladu.seskupeni = "derivatives.grouping.joint" zdroj "Předpoklad pro porovnání"`.
   Bez volby nabídnout `vyklady`. Uložená volba je podmínkou výsledku. Původ volby udržet u podkladů.
@@ -167,9 +201,14 @@ varianta "Stejné obchody"
 - **Kompatibilita.** Podle [ADR 0017](../adrs/0017-2026-12-15-verze-scenaru.md) stačí přidat volitelná pole
   do [katalogu v1](../doc/gramatika/katalog-v1.json), dokumentace a ověřených příkladů.
   [EBNF](../doc/gramatika/v1.ebnf) již umí pojmenovaná pole. Měnit ji jen při změně syntaxe.
+  [Propojené vstupy](../CzTax/Linked/Inputs.lean) používají `variantKeys` i pro pole osoby a vyhrazená ID.
+  Oddělit tyto tři seznamy tak, aby dál prošel starý scénář s `osoba volbaVykladu`. Rozšíření ročního
+  vstupu nesmí samo povolit nová pole u osoby. Obě pole přidat do [`YEARLY`](../tools/years.py) i do
+  `neprenasiSe` v katalogu. Ověřit i dědění původu v [překladači](../tools/scenarios.py). Volba, skupiny
+  ani jejich zdroje se do dalšího roku nedědí.
 
-**Hotovo pro A**, když přímo z uvedeného příkladu získáme čtyři výsledky A1 a ke každému dohledáme
-rozdělení příjmů i výdajů. Ověřit shodu samostatného běhu s odpovídající větví porovnání, také po
+**Hotovo pro A**, když `vyklady` s volbami `--ucel dan --strict --obe-korekce` nad příkladem vrátí čtyři
+výsledky A1 včetně rozdělení příjmů i výdajů. Ověřit shodu samostatného běhu s větví porovnání, také po
 `odeber`, po změně jedné částky v potomkovi a při změně pořadí vyhodnocování.
 
 ## B. Doklad a návrat
@@ -178,27 +217,37 @@ rozdělení příjmů i výdajů. Ověřit shodu samostatného běhu s odpovída
 
 V [Data.lean](../CzTax/Data.lean) a [receipt.py](../tools/receipt.py) zachovat význam dnešních
 `pravidla`, `vyklady` a `korekce`. Rozšířit sběr poznámek `-- MODEL:` o `CzViews`. Do každého dokladu
-zařadit pouze použité předpoklady. Dnešní `derivatives.scope` popisuje ruční úhrn jednoho druhu.
-Pro alternativy předat použitá ID přímo z Leanu. Výběr podle společné předpony `derivatives`
-by připojil i opačný výklad.
+zařadit pouze použité předpoklady. Už v A5 odvodit `Variant.hasDerivatives` i skupinu pravidel v
+`Assessment.groups` z vyřešeného seznamu druhů. Kontrola samotného klíče `ostatni.derivaty` by skryla
+řádky i citace. V obou větvích A1 ověřit citaci `DerivativeIncome.gain` a neuplatněné výdaje 0 a 40 000 Kč.
+Poznámku `derivatives.scope` připojit jen k ručnímu úhrnu. Pro alternativy předat použitá ID přímo
+z Leanu. Výběr podle společné předpony `derivatives` by připojil i opačný výklad.
 
 Nová část `pouziteVyklady` u výsledku propojí ID a revizi s důvodem volby, rozsahem, zdroji, vstupními
-ID a výslednými skupinami. Odkazy do CSV nebo Markdownu uchovat u příslušné varianty.
+ID, vymezením a výslednými skupinami. Odkazy do CSV nebo Markdownu uchovat u příslušné varianty.
 Rozlišit, co je předpoklad, co doložil uživatel a co skutečně ověřil program.
 Důkaz smí výstup zobrazit jen s jeho předpoklady a rozsahem. Obecnou evidenci důkazů řeší
 [samostatné zadání](backlog_doklad_vety.md).
 
-Porovnání má vlastní seznam větví. Klíčem je rok, původní varianta, subjekt, seřazené dvojice otázka a ID
-výkladu s revizí a režim korekcí. Každá větev nese stav a odkaz na doklad nebo důvod, proč chybí.
+Porovnání má vlastní seznam větví. Pro párování mezi snímky použít rok, původní variantu, subjekt,
+seřazené dvojice otázka a ID výkladu a režim korekcí. Revize je údaj větve. Změnu popisu tak `compare`
+ukáže u téže větve. Každá větev nese stav a odkaz na doklad nebo důvod, proč chybí.
 Porovnávat vždy při změně jedné osy. Rozdíl mezi výplatami počítat proti základu ve stejném výkladu
 a režimu korekcí. Při změně více os vypsat změny a zabránit připsání celého rozdílu jediné z nich.
+
+**Stejná daň, jiná ztráta.** V A1 vynechat kapitál i zápočet a u ztráty z roku 2024 zadat `zustatek`
+i `uplatnit` 300 000 Kč. Při dani 57 510 Kč v obou větvích zbývá na další rok 240 000, resp. 200 000 Kč.
+Podruhé místo staré ztráty zadat nulové příjmy ze živnosti a skutečné výdaje 300 000 Kč. Stejně se liší
+nevyužitá letošní ztráta. Ověřeno na kontrolních vstupech z A1. Porovnat `unusedLoss` a
+[`LossUse.nextYear`](../CzLaw/Zdp/Dpfo/Losses.lean) po letech vzniku i při shodě `castky.danPoBonusu`.
+Popsat rozdíl v zůstatcích. Jak se projeví na budoucí dani, vyčíslíme až se vstupy dalších let.
 
 ### B2. Ošetřit neúplnost, snímky a výstupy
 
 | Situace | Požadované chování |
 | --- | --- |
-| Chybí skutečnost | `pending` ukáže přesné pole a původ. `?` nenahradit nulou. Nezávislé větve lze ukázat s omezením. |
-| Chybí jen volba | `pending` odliší otevřenou otázku od chybějící částky. `vyklady` spočítá alternativy. `check` pro jediný výsledek vyžádá volbu. |
+| Chybí skutečnost | `pending` ukáže přesné pole a původ. Výslovný `?` zastaví celou dotčenou variantu podle ADR 0013. Ostatní lze ukázat s omezením. |
+| Pole volby je vynechané | `pending` vypíše otevřenou otázku odděleně od `chybi`, aby ji výběr variant nevyřadil. `vyklady` spočítá alternativy. `check` pro jediný výsledek vyžádá volbu. |
 | Větev je mimo rozsah | Uvést proč. Například chybí podpora daného roku. Nezaměnit za nulový dopad ani za důkaz shody. |
 | Odhad nebo neověřená korekce | Zachovat varování i u souhrnu. Závěr označit jako podmíněný. |
 | Výběr je neúplný | `--ready` nesmí skrytě zúžit množinu porovnávaných výkladů. Při chybějící požadované větvi `--strict` pro porovnání selže. |
@@ -208,10 +257,16 @@ a režimu korekcí. Při změně více os vypsat změny a zabránit připsání 
 - V [snapshots.py](../tools/snapshots.py) přidat schéma pro porovnání. Uložit fakta, výběr, úplný seznam
   hodnocených větví, podklady, revize a výsledky. Při `compare` oddělit změnu faktů, výkladu, korekce
   a verze programu. Při neznámém historickém ID zachovat původní doklad, přepočet označit jako nedostupný.
+  V oddílu „Použité výklady“ ukázat i změnu samotné revize, vymezení či uložené volby při stejných částkách.
   Ověřit čtení starých snímků i přepočet bez zdrojových souborů.
 - Z téhož dokladu sestavit text, JSON a zprávu v Markdownu i HTML. Zobrazit souhrn před detaily.
-  [EPO](../tools/epo_fields.py) nesmí z porovnání vybrat první větev. U pracovních hypotéz ponechat
-  výslovnou mezeru v návodu a odmítnout automatický přenos sporných částek do XML.
+- Už v A5 odmítnout porovnání jako vstup pro [EPO](../tools/epo_fields.py). I při výslovné volbě
+  pracovní hypotézy ponechat v návodu mezeru u § 10 a všech navazujících částek včetně zápočtu, daně
+  a salda. Shoda částek mezi hypotézami omezení neruší. Kontrola XML tyto řádky označí jako neověřené.
+  Příznak pracovní hypotézy předat přímo z [Leanu](../CzTax/Epo.lean) v ročním i propojeném výpočtu.
+  [Export](../tools/epo_transfer.py) odmítne vytvořit celé XML. Samotné `plan.gaps` dnes zápisu nebrání.
+  Ověřit A1 přes Markdown i JSON, s výchozím XML i bez něj. Nevznikne výstup a případný původní soubor
+  zůstane beze změny. Dosavadní posouzený úhrn si zachová dnešní chování.
 
 **Hotovo pro B**, když změna samotného výkladu ve snímku zůstane vidět i při stejné dani.
 Při změně řádku bude patrný původ před změnou i po ní. Ověřit, že totéž vidí uživatel ve zprávě.
@@ -221,13 +276,16 @@ Při změně řádku bude patrný původ před změnou i po ní. Ověřit, že t
 ### C1. Propojit osobu s firmami
 
 Povolit stejná pole u `osoba`. Začít s jedním investorem a více firmami. V
-[Linked/People.lean](../CzTax/Linked/People.lean) použít společný převod z A5 a zahrnout volbu i původní
-skupiny do klíče pro sdílení dokladů. Stejná daň sama ke sdílení nestačí. Při opravě soukromé investice
+[Linked/People.lean](../CzTax/Linked/People.lean) použít společný převod z A5. Při sdílení dokladů přidat
+do klíče původní skupiny, skutečně použitá ID s revizemi a režim korekcí. Stejná uložená volba může vést
+ke čtyřem různým dokladům. Ověřit je i v obráceném pořadí. Při opravě soukromé investice
 přepočítat navazující částky, současně ověřit, že se při stejných mzdách nezměnily firemní náklady.
 
 Ve [výsledku plánu](../CzTax/Linked.lean) zachovat ID subjektů a vazby na předchozí varianty.
 Rozšířit [kontroly a průzkumy](../tools/linked.py) o rozměr výkladu. Průzkum smí optimalizovat výplatu
-uvnitř pevného výkladu. Volbu právního předpokladu vyřadit z optimalizovaných veličin.
+uvnitř pevného výkladu. V [definici průzkumu](../CzTax/Linked/Survey.lean) odmítnout jako veličinu
+`ja.volbaVykladu.seskupeni` i cesty do původních skupin. Výplatní varianty musí vycházet ze stejných
+investic. Změnu skutkového stavu posuzovat v samostatném porovnání.
 Před výpočtem určit počet kombinací. Při překročení limitu průzkumu ukázat počty a vyžádat zúžení výběru.
 
 ### C2. Vyhodnotit cíl napříč výklady
@@ -236,17 +294,34 @@ Použít čtyři opravené varianty [zkoušky 23](../tests/zkousky/behy/2026-12-
 v nové syntetické kopii. Nahradit roční úhrn skupinami A a B z A1. Pro tuto zkoušku doložit skutečné
 `dalsiTok.prijato = 180000` a `dalsiTok.zaplaceno = 120000`. Výpis dividend, akcií a poplatků zachovat.
 
+Vedle dnešních cílů `nejnizsiDan` a `nejvyssiCistyPrijem` přidat cíl s výslovným základem, osobou,
+minimálním přírůstkem toku, výčtem kandidátů a firem. Základ určit jménem nezávisle na pořadí a dědění.
+Výběr nad přesnými částkami provede funkce v Leanu, o níž dokážeme větu níže. Pro tento cíl Python
+převezme množiny vítězů i důvody vyřazení přímo z výpočtu.
+
 1. Pro každý výklad a režim korekcí určit osobní tok bez výplaty. U zbylých variant počítat rozdíl
-   proti tomuto základu. Dnešní společný úhrn dává v obou režimech postupně 798 890, 975 050,
-   1 053 890 a 1 053 890 Kč. Ověřeno na `13cd34e` s pořadím bez výplaty, mzda A, výplata B, výplata C.
+   proti tomuto základu. V pořadí bez výplaty, mzda A, výplata B, výplata C očekáváme v obou režimech
+   společně 798 890, 975 050, 1 053 890 a 1 053 890 Kč. Odděleně 792 890, 969 050, 1 047 890 a 1 047 890 Kč.
 2. Mezi variantami s přírůstkem alespoň 250 000 Kč minimalizovat součet hrubých výplat staršího zisku
-   všem společníkům. Uchovat množinu všech vítězů každé větve. Očekáváme, že B i C splní cíl a C rozdělí
-   o 300 000 Kč méně. Toto očekávání teprve ověřit pro oddělené posouzení.
-3. Pro každou korekci zvlášť porovnat množiny vítězů. Jediného společného vítěze bez výhrad uvést jen
+   všem společníkům. Sčítat `firmy.<id>.vyplaceno` přes určené firmy. B i C přinesou osobě 255 000 Kč navíc,
+   ale B rozdělí 600 000 Kč včetně ostatních společníků a C jen 300 000 Kč. Samotné převody osobě by
+   daly falešnou remízu. Uchovat množinu všech vítězů každé větve.
+3. Pro každý režim korekcí zvlášť porovnat množiny vítězů. Jediného společného vítěze uvést jen
    při shodě všech jednoprvkových množin. Při remíze ukázat společné možnosti i rozdíly. Při prázdném
    průniku vypsat vítěze po větvích. Zvlášť označit větev, kde cíl nesplní nikdo.
 4. Odlišit shodu částek, shodu pořadí a shodu nejlepší volby. Uvést, pro které výklady, období, podklady
    a cíl závěr platí. Neúplný výpočet nedovoluje vyhlásit vítěze přes všechny požadované větve.
+
+**Dvě zkoušky změny vítěze.** Každou odvodit samostatně z opravených variant. B i C dál přinášejí
+255 000 Kč navíc. Když cíl splní vyšší mzda, vyhrává díky nulové výplatě staršího zisku. Jinak vyhrává C.
+
+| Změna proti výchozí zkoušce | Přírůstek toku ze mzdy v A | Očekávaný vítěz |
+| --- | --- | --- |
+| Základní měsíční mzda 100 000 Kč, zvýšená 128 500 Kč. Cíl zůstává 250 000 Kč. | V obou režimech společně 251 016 Kč, odděleně 248 760 Kč. | Společně mzda A, odděleně výplata C. |
+| Říjnová srážka 300 EUR místo 100 EUR. Při mzdách 50 000 a 70 000 Kč snížit cíl na 176 160 Kč. | Bez korekcí obě větve 176 160 Kč. S korekcemi společně 176 157 Kč, odděleně 176 155 Kč. | Bez korekcí mzda A přesně na hranici, s korekcemi výplata C. |
+
+Na `717ee55` jsme v obou režimech ověřili navazující výpočty s kontrolními vstupy z A1 a stejným
+`dalsiTok`. Seskupení ověřit až na novém modelu.
 
 **Hotovo pro C**, když vedle příkladu s C projdou i případy se změnou vítěze, remízou, přesnou hranicí
 cíle, nesplnitelným cílem a chybějícím tokem. Kontrolovat i změnu pořadí variant. Pro konečný neprázdný
@@ -329,7 +404,9 @@ Každý commit má ponechat projekt sestavitelný a zachovat dosavadní scéná�
   Uvádět výslovně, co kontroluje obecná věta, co syntetický příklad a co nezávislý zdroj.
 - S rozhraním vydat spustitelný syntetický příklad, [hranice](../doc/hranice-modelu.md), popis dokladu
   a pokyny pro [agenta](../skills/cz-taxes/SKILL.md). Agent má nejprve sdělit, zda sporný bod mění
-  rozhodnutí. Když je cíl splněn ve všech větvích, může uživatel volbu pro plánování odložit.
+  rozhodnutí. Odklad volby pro daný plán doporučit jen při stejném jediném vítězi ve všech požadovaných
+  větvích. Uvést předpoklady a nepočítané alternativy. Pokud některá z nich může rozhodnutí změnit,
+  vyžádat posouzení. Ověřit i případ, kdy v každé větvi někdo splní cíl, ale vítěz se liší.
   Záznam [zkoušky](../tests/zkousky/README.md) uchovat s verzí agenta, modelem a nastavením úsilí.
 - Po změně rozhraní spustit `just check-docs`, po úpravě HTML `just check-report`, na konci každé dodávky
   `just check`. Ověřovat pouze syntetické vstupy. Podklady pro nezávislé srovnání ukládat podle
