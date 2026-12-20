@@ -15,9 +15,11 @@ varianta "Skutečné výdaje" z "Výdajový paušál"
 **Se skutečnými výdaji mu zbude o 31 896 Kč víc.** V obou variantách odešla z účtu stejná částka.
 Liší se výdaje uplatněné při výpočtu daně a pojistného.
 
-[První vlastní výpočet](doc/rychly-start.md) · [S agentem](doc/s-agentem.md) · [Tahák](doc/tahak.md) ·
-[Katalog výpočtů](doc/README.md#co-mohu-spočítat) · [Ověření výsledku](#proč-výsledkům-věřit) ·
-[Model v Leanu](model/README.md) · [Vývoj modelu](doc/vyvoj.md)
+[První vlastní výpočet](doc/rychly-start.md) · [S agentem](#s-vlastním-agentem) · [Galerie](doc/galerie.md) ·
+[Dokumentace](doc/README.md) · [Model v Leanu](model/README.md) · [Co se změnilo](CHANGELOG.md)
+
+[Jak může 40 haléřů rozhodnout o 17 948 Kč?](doc/halere.md) Spusťte přímo tento článek. Uvidíte,
+jak zaokrouhlení výdajů ovlivní pojistné a co přesně o výsledku dokazuje Lean.
 
 ## Jak to spustit
 
@@ -46,20 +48,14 @@ První pásmo      Výdajový paušál   −86 092      +86 092
 Druhé srovnání předpokládá, že živnostník už od ledna splňuje podmínky prvního pásma paušálního režimu.
 [Všechny tři výsledky a jejich předpoklady](doc/pribehy.md)
 
-Volba `--detail` ukáže i změny vstupů. [Výstup v terminálu](doc/scenare.md#výstup-v-terminálu)
-se přizpůsobí šířce okna a respektuje `NO_COLOR`. Pro strojové zpracování použijte `--json`.
+Příkaz `./cz-tax run examples/scenare/osvc.md` zobrazí částky. Přepínač `--detail` přidá rozpis,
+`--json` vrátí strojový výsledek. Stejné varianty můžete [prozkoumat v prohlížeči](doc/nastroje.md#zpráva-o-variantách).
 
-Pro celkové částky spusťte `./cz-tax run examples/scenare/osvc.md`. Stejné výsledky si můžete
-[otevřít jako samostatnou zprávu](doc/nastroje.md#zpráva-o-variantách) s podklady, výpočtem a citacemi.
+```bash
+./cz-tax report examples/scenare/osvc.md --html --out ~/srovnani.html
+```
 
-<details>
-<summary>Porovnat náhledy terminálu a HTML zprávy</summary>
-
-![Terminál se složením odvodů a čistým tokem tří variant OSVČ](doc/obrazky/terminal.png)
-
-![Zpráva za rok 2026 s vybraným prvním pásmem a rozdílem proti výdajovému paušálu](doc/obrazky/zprava.png)
-
-</details>
+[![Zpráva OSVČ s výběrem varianty a rozkladem změny čistého toku](doc/obrazky/zprava.png)](doc/galerie.md)
 
 ## Vlastní scénář
 
@@ -73,29 +69,6 @@ Příkaz `./cz-tax check examples/scenare/osvc.md --ucel tok --strict` hlídá i
 [Snímek výpočtu](doc/podklady.md#snímek-výpočtu) umožní po aktualizaci modelu zopakovat původní zadání.
 Dokumenty a výstupy se skutečnými údaji ukládejte **mimo tento veřejný repozitář**.
 
-### Když rozhodnutí ovlivní víc lidí
-
-V [plánu manželů](doc/propojene-scenare.md#kdo-uplatní-klárku) zjistíte, komu se vyplatí uplatnit dítě.
-[Společník ve dvou firmách](doc/propojene-scenare.md#ze-které-firmy-vyplatit-zisk) porovná mzdy
-a podíly na zisku. Do téhož plánu můžete připojit [soukromý výpis brokera](doc/propojene-scenare.md#jak-připojit-soukromý-výpis).
-[Začít můžete rozhovorem s agentem](doc/s-agentem.md#když-máte-podíly-ve-více-firmách).
-U [fondu a holdingu](doc/fond-a-holding.md) sledujte, kdy peníze dostane člověk.
-[Tři roky holdingu](examples/scenare/roky-holdingu.md) ukazují, co se stane, když o výplatě rozhodnete
-v prosinci a peníze odejdou v lednu. Všechny tyto příklady můžete měnit přímo v Markdownu.
-
-### Ze scénáře do EPO a zpět
-
-[Průvodce EPO](doc/epo.md) pro fyzické osoby za roky 2025 a 2026 ukáže částky přímo
-v [barevném náhledu přiznání](doc/obrazky/epo.png).
-Kliknutím na pole dohledáte vstup nebo vysvětlení rozdílu.
-Příkaz `epo export` připraví nové pracovní XML nebo doplní kopii rozepsaného přiznání.
-Pomocí `epo check` pak porovnáte soubor uložený v EPO s vybranou variantou. Nic se neodesílá.
-
-<!-- overit -->
-```bash
-./cz-tax epo guide examples/denik/2026/plan.md --varianta "Skutečnost"
-```
-
 ### S vlastním agentem
 
 Agentovi s přístupem k souborům a terminálu můžete dát rovnou tento úkol.
@@ -108,12 +81,7 @@ Agentovi s přístupem k souborům a terminálu můžete dát rovnou tento úkol
 Jak se k plánu vrátit za rok, ukazuje [jeden živnostník ve třech letech](examples/denik/README.md).
 Příkaz `./cz-tax pending examples/denik/vyhled.md` dohledá, co ještě čeká na potvrzení.
 
-[Gramatika scénářů](doc/gramatika/v1.md) a [katalog polí](doc/gramatika/katalog-v1.json) pomohou s vlastním
-zápisem. Třeba `./cz-tax katalog varianta osvc.vydaje --json` vypíše možnosti a výchozí volbu pro výdaje OSVČ.
-
-[Návod pro agenta](skills/cz-taxes/SKILL.md) · [Soukromí a nastavení](doc/s-agentem.md#první-návštěva) ·
-[Tři příběhy](doc/pribehy.md) · [Komentované přepisy](examples/rozhovory.md) ·
-[E2E zkoušky předání plánu mezi agenty](tests/e2e/README.md)
+[Komentované rozhovory](examples/rozhovory.md) · [Zkoušky předání plánu mezi agenty](tests/e2e/README.md)
 
 ## Co model pokrývá
 
@@ -131,10 +99,21 @@ Pro další roky lze [zadat předpoklady](doc/vstup/roky.md#rok-bez-vyhlášený
 
 Podmínky jednotlivých výpočtů a vynechané případy uvádějí [Hranice modelu](doc/hranice-modelu.md).
 
+Projděte si [plán rodičů a firem](doc/propojene-scenare.md), [výpis brokera](doc/kontrakty.md)
+nebo [pracovní přiznání v EPO](doc/epo.md). [Další příklady podle situace](examples/README.md)
+
 ## Proč výsledkům věřit
 
-[Jak může 40 haléřů rozhodnout o 17 948 Kč?](doc/halere.md) Spusťte příklad a sledujte jednu částku
-od vstupu přes ustanovení zákona a chování formuláře až po důkaz v Leanu.
+<!-- rozsah:zacatek -->
+
+| Co ověřujeme | Počet | Co počítáme do přehledu |
+| --- | ---: | --- |
+| [Pravidla](doc/overeni.md#citace) | 406 | Deklarace s citací pravidla včetně konstant |
+| [Důkazy](doc/overeni.md#věty) | 284 | Veřejné věty v Leanu, z toho 172 obecných a 112 konkrétních příkladů |
+| [Citace](doc/overeni.md#citace) | 950 | Úryvky porovnávané s e-Sbírkou včetně podmínek a výluk |
+| [Vnější případy](doc/overeni.md#přehled-a-pokrytí) | 255 | Syntetická zadání s doloženým výsledkem včetně vysvětlených odchylek |
+
+<!-- rozsah:konec -->
 
 - **Pravidla a důkazy.** [CzLaw](model/CzLaw/README.md) obsahuje spustitelná pravidla a
   [věty o jejich vlastnostech](doc/vysledky.md). Jejich důkazy ověřuje jádro Leanu.
@@ -145,16 +124,8 @@ od vstupu přes ustanovení zákona a chování formuláře až po důkaz v Lean
 - **Vnější ověření.** [Porovnání po řádcích](doc/overeni.md) zachycuje shody i vysvětlené odchylky
   od formulářů a publikovaných příkladů. Samostatně lze výpočet srovnat s OECD, Lexifinou a otevřenými kalkulačkami.
 
-[CzViews](model/CzViews/README.md) umožňuje spočítat stejný případ za různých výslovných předpokladů.
-U [zahraničního zápočtu](examples/scenare/zapocet.md) porovnáte převod haléřů na celé Kč a uvidíte
-zvlášť dopad na zápočet a na výslednou daň.
-U [dvou skupin derivátů](examples/scenare/vyklady.md) zjistíte, o kolik se při společném a odděleném
-omezení výdajů změní daň a zůstatky ztrát. V [plánu s několika firmami](doc/propojene-scenare.md#změní-výklad-výběr-firmy)
-zjistíte i to, zda seskupení změní volbu mezi mzdou a výplatou zisku. Zařazení obchodů zůstává k posouzení.
-Z [výpisu jednotlivých kontraktů](doc/kontrakty.md) lze ověřit i dopad na každý rok,
-zápočet s kryptoaktivy a cenu akcií při uplatnění či přiřazení opce.
-[Příklad převodu výpisu](skills/cz-taxes/references/vypisy.md) vede od smyšleného XML přes místní CSV
-až ke kontrole hotovosti podle účtu a měny.
+[CzViews](model/CzViews/README.md) ukáže, co změní odlišné předpoklady například
+u [zahraničního zápočtu](examples/scenare/zapocet.md). Právní posouzení vstupů zůstává na uživateli.
 
 [Roční výpočet DPFO v CzTax](model/CzTax/README.md) standardně používá [korekce podle EPO](model/CzFixes/README.md)
 doložené pro roky 2025 a 2026.
@@ -168,17 +139,7 @@ za rok před první variantu `korekce = "zadne"`. [Volba v JSON a její dopady](
 [Otevřené otázky](doc/otazky.md) · [Náměty a rešerše](doc/namety/README.md) · [Backlog](BACKLOG.md) ·
 [Rozhodnutí o modelu a nástrojích](doc/rozhodnuti/README.md) · [Pravidla pro přispěvatele](AGENTS.md)
 
-## Příbuzné projekty
-
-České daně v Leanu počítá také Lexifina. [Porovnání nad 26 scénáři](doc/lexifina.md) ukazuje,
-jak se liší výsledky při odpočtu darů nebo zaokrouhlení výdajů. V [přehledu dalších projektů](doc/pribuzne-projekty.md)
-najdete i [porovnání s úředními formuláři](doc/pribuzne-projekty.md#formuláře-a-zaokrouhlování)
-a [důkazy o dopadu novel](doc/pribuzne-projekty.md#změny-pravidel-a-různé-výklady).
-
-Český projekt [thewulf7/lean-cz-law](https://github.com/thewulf7/lean-cz-law) hledá
-v předpisech z e-Sbírky například chybějící odstavce nebo duplicitní číslování.
-Nálezy zveřejňuje [Žurnálka](https://zurnalka.cz/). Další inspirací byly [Catala](https://catala-lang.org)
-a [lean-canadian-law](https://github.com/richardsondx/lean-canadian-law).
+[Vývoj](doc/vyvoj.md) · [Tahák](doc/tahak.md) · [Příbuzné projekty](doc/pribuzne-projekty.md)
 
 ## English overview
 

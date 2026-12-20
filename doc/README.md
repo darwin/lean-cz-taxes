@@ -1,6 +1,7 @@
 # Dokumentace lean-cz-taxes
 
-[O projektu](../README.md) · [První vlastní výpočet](rychly-start.md) · [Práce s agentem](s-agentem.md) · [Tahák](tahak.md)
+[O projektu](../README.md) · [První vlastní výpočet](rychly-start.md) · [Práce s agentem](s-agentem.md) · [Tahák](tahak.md) ·
+[Galerie](galerie.md) · [Co se změnilo](../CHANGELOG.md)
 
 | Co chci udělat | Kde začít |
 | --- | --- |

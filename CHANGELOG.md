@@ -1,0 +1,24 @@
+# Změny pro uživatele
+
+## 20. prosince 2026
+
+### Výsledky a soukromé zprávy
+
+- Příkaz `diff` v terminálu zkracuje propojené plány na srovnání po subjektech.
+  Pro podrobný výpis přidejte `--detail`. Při přesměrování zůstává podrobný výstup.
+- Roční výsledek odlišuje daň a pojistné za rok od doplatku po zálohách. Uvádí změnu vstupů,
+  vliv korekcí a podmínky, za nichž lze varianty srovnat.
+- [Galerie](doc/galerie.md) ukazuje nové ovládání zpráv. V roční zprávě porovnáte dvě varianty podle
+  vlastní volby a vytisknete jejich rozklad pro konzultaci. Příkaz `report --out` hlídá přepsání souboru.
+- Příkaz `pending` sdružuje zděděné otázky v terminálu. Po jejich doplnění ověřte
+  [úplnost pro svůj účel](doc/scenare.md#stačí-údaje-pro-moji-otázku) příkazem `check --ucel … --strict`.
+
+### Při přechodu ze starší verze
+
+- Lake se přesunul do adresáře [model](model/README.md). Po aktualizaci spusťte z kořene
+  `./cz-tax build` a `./cz-tax doctor`. Skripty spouštějící přímo binárku upravte na
+  `model/.lake/build/bin/dpfo`.
+- U [průběžného výpisu brokera](doc/kontrakty.md) zadejte `broker.vypisDo`.
+  Bez data předpokládá výpočet celý rok. U průběžného výpisu čtěte dílčí tok, roční součet zůstane neurčený.
+- Před aktualizací uschovejte [snímek výpočtu](doc/podklady.md#snímek-výpočtu).
+  Po aktualizaci lze původní zadání přepočítat a zjistit, co se změnilo.

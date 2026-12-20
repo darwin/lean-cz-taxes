@@ -334,9 +334,8 @@ def compare(record, command, selectors, case, lookup):
     return len(values), len(model)
 
 
-def rule_declarations():
-    data = law_quotes()
-    return {name for quote in data["quotes"] if quote["kind"] == "rule" for name in quote["ids"]}
+def rule_declarations(quotes):
+    return {name for quote in quotes if quote["kind"] == "rule" for name in quote["ids"]}
 
 
 def required_evidence(rules):
@@ -415,9 +414,8 @@ def collect(paths=None):
     return sources, touched, rows, errors
 
 
-def summary(sources, touched, rows):
+def summary(sources, touched, rows, rules):
     """Souhrn pro just check a tabulky pro dokumentaci ze stejnych cisel."""
-    rules = rule_declarations()
     table = []
     for label in json.loads(run("radky")):
         if family(label) not in table:
@@ -453,11 +451,30 @@ def summary(sources, touched, rows):
     return lines, doc
 
 
-def doc_block(text):
-    start, end = text.find(DOC_START), text.find(DOC_END)
-    if start < 0 or end < start:
-        raise CaseError(f"{DOC.name}: chybi znacky prehledu vnejsich pripadu")
-    return start + len(DOC_START), end
+def project_scope(sources, rules, quotes, proofs):
+    general = sum(p["druh"] == "obecna" for p in proofs.values())
+    cases = sum(s["pripady"] for s in sources)
+    return ["| Co ověřujeme | Počet | Co počítáme do přehledu |",
+            "| --- | ---: | --- |",
+            f"| [Pravidla](doc/overeni.md#citace) | {len(rules)} | Deklarace s citací pravidla včetně konstant |",
+            f"| [Důkazy](doc/overeni.md#věty) | {len(proofs)} | Veřejné věty v Leanu, z toho {general} obecných a "
+            f"{len(proofs) - general} konkrétních příkladů |",
+            f"| [Citace](doc/overeni.md#citace) | {len(quotes)} | Úryvky porovnávané s e-Sbírkou včetně podmínek a výluk |",
+            f"| [Vnější případy](doc/overeni.md#přehled-a-pokrytí) | {cases} | Syntetická zadání s doloženým výsledkem "
+            "včetně vysvětlených odchylek |"]
+
+
+def update_block(path, begin, finish, doc, write):
+    text = path.read_text(encoding="utf-8")
+    start, end = text.find(begin), text.find(finish)
+    if start < 0 or end < start or text.count(begin) != 1 or text.count(finish) != 1:
+        raise CaseError(f"{path.name}: chybi nebo se opakuji znacky prehledu")
+    start += len(begin)
+    block = "\n\n" + "\n".join(doc) + "\n\n"
+    if text[start:end] != block:
+        if not write:
+            sys.exit(f"{path.relative_to(ROOT)}: prehled neodpovida zaznamum, obnov ho volbou --write-doc")
+        path.write_text(text[:start] + block + text[end:], encoding="utf-8")
 
 
 def main(arguments):
@@ -466,14 +483,12 @@ def main(arguments):
     sources, touched, rows, errors = collect()
     if errors:
         sys.exit("\n".join(errors))
-    lines, doc = summary(sources, touched, rows)
-    text = DOC.read_text(encoding="utf-8")
-    start, end = doc_block(text)
-    block = "\n\n" + "\n".join(doc) + "\n\n"
-    if arguments:
-        DOC.write_text(text[:start] + block + text[end:], encoding="utf-8")
-    elif text[start:end] != block:
-        sys.exit(f"{DOC.relative_to(ROOT)}: prehled vnejsich pripadu neodpovida zaznamum, obnov ho volbou --write-doc")
+    quotes = law_quotes()["quotes"]
+    rules = rule_declarations(quotes)
+    lines, doc = summary(sources, touched, rows, rules)
+    overview = project_scope(sources, rules, quotes, json.loads(run("vety")))
+    update_block(DOC, DOC_START, DOC_END, doc, bool(arguments))
+    update_block(ROOT / "README.md", "<!-- rozsah:zacatek -->", "<!-- rozsah:konec -->", overview, bool(arguments))
     print("\n".join(lines))
 
 

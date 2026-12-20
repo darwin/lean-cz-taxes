@@ -43,8 +43,11 @@ formuláře jen zopakují zadanou částku.
 - **Pokrytí** pod tabulkou rozlišuje použití deklarace ve výpočtu a skutečné porovnání řádku.
   I použitá sazba může být pro konkrétní výsledek bez vlivu. To zkoušíme [změnou konstant](#které-částky-případy-hlídají).
 
-Přehled sestavuje `tools/external_cases.py` ze záznamů a `just check` ověří, že tabulky níže záznamům odpovídají. Po
-přidání nebo odebrání případu je obnoví `python3 -BEs tools/external_cases.py --write-doc`.
+Přehled sestavuje `tools/external_cases.py` ze záznamů. Současně načítá seznam citací a katalog
+veřejných vět z Leanu pro [souhrn v README](../README.md#proč-výsledkům-věřit). Vygenerované počty
+popisují rozsah kontrol. Správnost právního posouzení z nich nelze odvodit. Po změně případu, pravidla,
+citace nebo věty přehledy obnoví `python3 -BEs tools/external_cases.py --write-doc` po sestavení modelu.
+`just check` ověří obsah obou přehledů.
 
 <!-- vnejsi-pripady:zacatek -->
 

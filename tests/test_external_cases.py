@@ -11,7 +11,7 @@ import unittest
 from fixtures import ROOT
 
 from external_cases import (CaseError, VALIDATION, check_case, check_record, collect, compare, evaluate, family,
-                            evidence, form_number, required_evidence, path_value, read_record, record_paths, text_values)
+                            evidence, form_number, required_evidence, project_scope, rule_declarations, path_value, read_record, record_paths, text_values)
 from mutate_constants import mutations, step_size
 
 
@@ -19,6 +19,15 @@ class RecordTests(unittest.TestCase):
     def setUp(self):
         self.form = read_record(VALIDATION / "formulare" / "dpfdp7.json")
         self.command, self.selectors = check_record(self.form, "formulare")
+
+    def test_project_scope(self):
+        quotes = [dict(kind="rule", ids=["a", "b"]), dict(kind="rule", ids=["a"]), dict(kind="input", ids=["c"])]
+        rules = rule_declarations(quotes)
+        self.assertEqual(rules, {"a", "b"})
+        lines = project_scope([dict(pripady=2), dict(pripady=3)], rules, quotes,
+                              {"a": dict(druh="obecna"), "b": dict(druh="priklad")})
+        self.assertEqual([line.split("|")[2].strip() for line in lines[2:]], ["2", "2", "3", "5"])
+        self.assertIn("1 obecných a 1 konkrétních", lines[3])
 
     def test_linked_sources(self):
         for file, field in [("podnikmag-fond", "majetek"), ("poradce-holding", "rezie"), ("pohoda-fond", "srazka")]:
