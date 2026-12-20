@@ -75,8 +75,8 @@ def warnings(control):
     lines = []
     skipped = control.get("vynechane", [])
     for entry in skipped:
-        fields = ", ".join(f'<code>{escape(issue["pole"])}</code>' for issue in entry["chybi"])
-        lines.append(f'<li>Ze srovnání je vynecháno zadání „{escape(entry["nazev"])}“. Doplňte {fields}.</li>')
+        reason = review.skipped_reason(entry, lambda issue: f'<code>{escape(issue["pole"])}</code>')
+        lines.append(f'<li>Ze srovnání je vynecháno zadání „{escape(entry["nazev"])}“ – {reason}.</li>')
     grouped = defaultdict(list)
     estimates = defaultdict(list)
     for n in control["upozorneni"]:

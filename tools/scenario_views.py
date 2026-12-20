@@ -41,7 +41,7 @@ def diagnostic(term, error, control=None):
         return "\n\n".join(filter(None, blocks))
     for i, issue in enumerate(error.issues):
         field = issue.get("pole")
-        missing = issue["druh"] == "chybi" and error.owners
+        missing = issue.get("stav") == "chybi" and error.owners
         message = f"Chybí hodnota {field}" if missing else issue["zprava"]
         lines = [term.pair("Chyba", message, "error")]
         mark = pointer(issue)
@@ -55,7 +55,7 @@ def diagnostic(term, error, control=None):
         if issue.get("zdroj"):
             lines.append(term.pair("Zdroj", issue["zdroj"], "dim"))
         blocks.append("\n".join(lines))
-    if error.owners:
+    if error.owners and any(issue.get("stav") == "chybi" for issue in error.issues):
         blocks.append(term.line("Doplňte hodnotu místo otazníku."))
     if error.ready:
         blocks.append(term.line("Pro zpracování hotových variant použijte --ready.", "accent"))
@@ -108,8 +108,8 @@ def notices(term, control):
     """Spojime opakovana upozorneni, vzdy se zachovanim dotcenych osob nebo let."""
     lines = []
     for entry in control.get("vynechane", []):
-        fields = ", ".join(f"{e['pole']} ({location(e)})" for e in entry["chybi"])
-        lines.append(term.pair("Vynecháno", f"{entry['nazev']} · chybí {fields}", "warn"))
+        reason = review.skipped_reason(entry, lambda e: f"{e['pole']} ({location(e)})")
+        lines.append(term.pair("Vynecháno", f"{entry['nazev']} · {reason}", "warn"))
     grouped = {}
     series = len({v["rok"] for v in control["polozky"]}) > 1
     for note in control["upozorneni"]:

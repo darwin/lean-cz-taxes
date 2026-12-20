@@ -127,11 +127,19 @@ def annotate(control, notes, skipped=()):
                                           "zprava": "Vstupní údaj je odhad."})
 
 
+def skipped_reason(entry, describe):
+    """Bez otazniku muze --ready vynechat variantu kvuli nepotvrzenemu zaokrouhleni."""
+    if entry["chybi"]:
+        return "chybí " + ", ".join(map(describe, entry["chybi"]))
+    fields = (describe(v) for v in entry["otevreneVyklady"] if "moznosti" in v)
+    return "nepotvrzené celé Kč pro zápočet u " + ", ".join(fields)
+
+
 def warnings(review, blocking_only=False):
     if not blocking_only:
         for entry in review.get("vynechane", []):
-            fields = ", ".join(issue["pole"] for issue in entry["chybi"])
-            yield f"{entry['rok']} / {entry['nazev']} – vynecháno, chybí {fields}."
+            reason = skipped_reason(entry, lambda issue: issue["pole"])
+            yield f"{entry['rok']} / {entry['nazev']} – vynecháno, {reason}."
     for n in review["upozorneni"]:
         if blocking_only and n["druh"] == "predpoklad":
             continue

@@ -94,6 +94,27 @@ class PresentationTests(TerminalCase):
         self.assertLess(source.index("osvc.zivnost"), source.index("osvc.vydaje"))
         self.assertIn("1 350 000 → 1 320 000", source)
 
+    def test_open_credit_is_not_a_question_mark(self):
+        path = self.write("""rok 2026
+varianta Potvrzeno
+    zamestnani = 600000
+varianta Výpis z Potvrzeno
+    kapital.ostatni = 10000
+    zapocetZahranicniDane:
+        - stat = A
+          prijem = 10000
+          danPresne = 1000,40
+          sazbaSmlouvy = 12""")
+        args = (path, "--ucel", "dan", "--ready")
+        error, _ = self.tty("check", path, "--no-color", stderr=True, status=1)
+        self.assertIn("vyklady", error)
+        self.assertNotIn("otazníku", error)
+        for output in (self.cli("check", *args), self.tty("check", *args, "--no-color", columns=120)[0],
+                       self.cli("report", *args, "--html")):
+            self.assertIn("Výpis", output)
+            self.assertIn("celé Kč", output)
+            self.assertIn("zapocetZahranicniDane[0].danPresne", output)
+
     def test_settlement_report(self):
         args = (PLAN, "--varianta", "Skutečnost", "--ucel", "doplatek")
         tty, _ = self.tty("run", *args, columns=48)
