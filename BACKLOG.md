@@ -1,6 +1,6 @@
 # Backlog
 
-[Proč v tomto pořadí](doc/rozvoj.md) · [Připraveno](#připraveno) · [K posouzení](#k-posouzení) · [Sledovat](#sledovat) · [Plánováno](#plánováno) · [Správa položek](#správa-položek)
+[Proč v tomto pořadí](doc/rozvoj.md) · [Připraveno](#připraveno) · [K posouzení](#k-posouzení) · [Placené zdroje](#placené-zdroje) · [Sledovat](#sledovat) · [Plánováno](#plánováno) · [Správa položek](#správa-položek)
 
 ## Připraveno
 
@@ -68,6 +68,15 @@ Jako první zvážíme běžný byt, dům nebo pozemek s doloženými místními
 - [DPH při výstavbě, prodeji a nájmu nemovitostí](backlog/backlog_dph_nemovitosti.md)
 - [Kontrolní a souhrnné hlášení z evidence DPH](backlog/backlog_dph_hlaseni.md)
 
+## Placené zdroje
+
+Výklady za placeným přístupem, na které odkazuje rešerše. Přístup zajistí vlastník repa.
+
+- [Odpověď DAUČ k započtení derivátů s kryptoaktivy](backlog/backlog_zdroj_dauc_43891.md) — rozhodne,
+  zda deriváty a kryptoaktiva sdílejí druh příjmu.
+- [Výklady Poradce k derivátům a kurzovým rozdílům](backlog/backlog_zdroj_poradce_2026.md) — potvrdí
+  zařazení derivátů, čtení písm. r) u kurzových rozdílů a riziko krytého callu.
+
 ## Sledovat
 
 - [Přirážka a zálohy v přiznání za rok 2027](backlog/backlog_epo_prirazka_2027.md) — čeká na zpřístupnění přiznání za rok 2027 v EPO.
@@ -85,6 +94,7 @@ Jako první zvážíme běžný byt, dům nebo pozemek s doloženými místními
 
 Každá položka má stálé ID `backlog_<slug>`. Soubor `backlog/<id>.md` popisuje výchozí stav,
 rozsah, způsob ověření a zdroje. V oddílu [Sledovat](#sledovat) uveď, na jaký podklad čekáme.
+V oddílu [Placené zdroje](#placené-zdroje) uveď, co má zdroj rozhodnout.
 Do oddílu [Plánováno](#plánováno) patří obecná témata k případnému rozpracování.
 
 Při implementaci postupuj podle [návodu k pravidlu](doc/vyvoj.md#jak-přidat-pravidlo). U každého výpočtu vyznač

@@ -159,7 +159,8 @@ které jsme sami neotevřeli, nesou poznámku „podle oponentury“.
 - **Cesta k rozhodnutí.** Projednání derivátů fyzických osob v KV KDP po roce 2014 jsme nenašli, Codex prošel
   zápisy 2015–2026. Závazné posouzení podle [§ 24a](../sources/esbirka/sb-1992-586/2026-08-01.md#-24a) se týká
   jen rozdělení výdajů mezi zdanitelné a osvobozené příjmy, ne zařazení příjmu. Poplatek je 10 000 Kč.
-  Nejlevněji: získat odpověď DAUČ č. 43891 z 8. 4. 2024 o započtení derivátů s kryptem (placená),
+  Nejlevněji: získat [odpověď DAUČ č. 43891](backlog_zdroj_dauc_43891.md) z 8. 4. 2024 o započtení
+  derivátů s kryptem a [výklady Poradce](backlog_zdroj_poradce_2026.md),
   původní odpověď finančního úřadu, na kterou se odvolávají Taxomat a Hedger, a existující metodiku GFŘ
   podle zákona č. 106/1999 Sb. Otázku 18 řešit samostatným podnětem ministerstvu financí. Pro ostatní
   otázky připravit příspěvek do KV KDP s příklady výše. Závazný výklad přinese jen rozsudek v konkrétní věci.
