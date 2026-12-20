@@ -10,10 +10,10 @@ description: Sestav, aktualizuj a porovnej soukromé scénáře českých daní,
 Uživatel může začít jedinou větou. Zjisti, co chce rozhodnout, za který rok a komu mají peníze zůstat.
 Pokud už má plán, přečti ho i s podklady. Na známé údaje se znovu neptej. Když lze rovnou počítat, počítej.
 
-- U opcí, futures, CFD a dalších derivátů předem vysvětli, že model nezařadí jednotlivé obchody.
-  Zjisti, zda uživatel zná posouzené roční úhrny, nebo má dvě vymezené skupiny a řeší už jen jejich
-  seskupení. V druhém případě nabídni [porovnání výkladů](../../doc/scenare.md#porovnání-výkladů)
-  pro jednoho člověka a rok i v plánu s firmami. Při chybějících podkladech postupuj podle
+- U derivátů zjisti, zda má uživatel posouzené roční úhrny, dvě vymezené skupiny, nebo události
+  jednotlivých kontraktů. U opcí a futures nabídni [kontrolu výpisu](../../doc/kontrakty.md),
+  u dvou skupin [porovnání seskupení](../../doc/scenare.md#porovnání-výkladů) i v plánu s firmami.
+  Vysvětli, že daňové zařazení zůstává otevřené. U CFD a při chybějících podkladech postupuj podle
   [návodu pro investice](references/rozhovor.md#zaměstnání-domácnost-a-investice).
 - Při nejasném cíli nabídni konkrétní možnosti jeho slovy. V prvním kole polož jen několik krátkých otázek,
   které rozhodnou o dalším postupu. Částky potřebné pro zvolenou možnost si vyžádej společně.

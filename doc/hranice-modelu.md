@@ -86,10 +86,12 @@ zakládá povinnost přímo odstavec 7.
   úhrnů za stát na celé Kč zůstává na vstupu.
   [U osoby ve společném plánu](propojene-scenare.md#jak-připojit-soukromý-výpis) se výpis nekombinuje se
   spoluprací manželů. Pro výpočet toku uživatel potvrzuje skutečná data a korunové částky nebo zadává
-  skutečné příjmy a platby zvlášť. Výpis zahrnuje jen uvedené dividendy a uzavřené prodeje včetně
-  přiřazených nákupů a poplatků. Jiné pohyby na účtu včetně nákupů dosud držených akcií doplní uživatel.
+  skutečné příjmy a platby zvlášť. Výpis zahrnuje uvedené dividendy, uzavřené prodeje včetně
+  přiřazených nákupů a poplatků a doložené pohyby z [kontraktů](kontrakty.md). Jiné pohyby na účtu
+  včetně nákupů dosud držených akcií mimo kontrakty doplní uživatel.
   [Spárované prodeje](vstup/prijmy.md#spárované-prodeje-akcií) vyžadují úplný výpis za rok, přímé nabytí,
-  přiřazené náklady a nulovou zahraniční srážku. Výběr kusů, přeměny a vazby na opce model neřeší.
+  přiřazené náklady a nulovou zahraniční srážku. Výběr kusů a přeměny model neřeší. Celá dávka vázaná
+  na opci patří do [vypořádání akciemi](kontrakty.md#vypořádání-akciemi).
 - Zápočet zahraniční daně (§ 38f) počítá model jen jako prostý zápočet ze zadaných položek `zapocetZahranicniDane`.
   Příjem po souvisejících výdajích, zaplacenou daň a smluvní sazbu přebírá ze vstupu. CLI odmítne součet zahraničních
   příjmů v obecném základu přesahující zdanitelné příjmy § 7 až 10 před výdaji. Zda jednotlivé částky skutečně patří do

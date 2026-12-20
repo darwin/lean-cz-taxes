@@ -81,7 +81,8 @@ Původ řádku pak hledej přes `odvozeno` a `puvod` příslušné varianty.
 
 U [spárovaných prodejů akcií](../../../doc/vstup/prijmy.md#spárované-prodeje-akcií) ověř přímé nabytí,
 prodanou část, cenu nákupu, tržbu, poplatky, příslušné kurzy a zahrnutí všech brokerů. Nevybírej sám
-prodané kusy. Zastav se u vazby na opce, přeměny, zahraniční srážky či nepřiřazených výdajů.
+prodané kusy. Akcie vázané na opci sleduj přes ID dávky v `broker.kontrakty`. Do běžných prodejů
+je znovu nevkládej. Zastav se u nejasné vazby, přeměny, zahraniční srážky či nepřiřazených výdajů.
 Převzaté částky dohledáš přes ID v `broker.prodeje` a `broker.puvod` v dokladu.
 
 U zahraničního zápočtu si nech za stát a základ potvrdit
