@@ -334,7 +334,15 @@ private def parseAnnual (value : Json) (mode : ViewInput.Mode) : Except String (
     let (input, base) ← expandBase path value earlier
     let (annual, prepared) ← expandBroker p.year path input mode
     let j ← inputObj path annual annualVariantKeys
-    let columns ← parseAnnualColumns p forms j s!"varianta {i + 1}" prepared mode
+    -- Samostatnou rocni variantu bez kontraktu muzeme ukazat jako zaklad srovnani.
+    let baseline := mode.policy.isSome && (prepared.bind (·.projection)).isNone
+    if baseline then
+      let other := j.field "ostatni" .null
+      if j.fields.contains "spoluprace" || (other.getObjVal? "skupinyDerivatu").isOk ||
+          (other.getObjVal? "derivaty").isOk then
+        let name := (j.field "nazev" .null).getStr?.toOption.getD path
+        throw s!"{name}: vedle kontraktů lze porovnat jen jednu osobu bez dalších derivátů. Vyberte --varianta."
+    let columns ← parseAnnualColumns p forms j s!"varianta {i + 1}" prepared (if baseline then .single else mode)
     if mode.comparing then
       if earlier.any (fun e => some e.1 == columns.head?.map (·.name)) then
         throw s!"{path}.nazev: porovnání vyžaduje jedinečné názvy variant"

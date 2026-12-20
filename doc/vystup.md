@@ -215,6 +215,11 @@ a neuplatněné výdaje. U Markdownu obsahuje `puvod` i místa zadání částek
 U [kontraktů](kontrakty.md) mají `vstupy` ID události a kontraktu, rok přidělení a druh.
 V `skupiny` je i osvobození. `tokKontraktu` zachycuje pohyby před daní. `akcie` sledují dávku
 od připsání po prodej. `drivejsiPosouzeni` uchová původní zacházení s prémií odděleně od volby.
+
+V [ročním porovnání kontraktů](kontrakty.md#porovnání-dopadu-na-daň) může být i větev s
+`bezKontraktu = true`. Má ID `bez-kontraktu` a `revize` je `null`. Neobsahuje žádný použitý výklad.
+Pokud je takový základ jediný, u ostatních srovnatelných větví najdete v `protiZakladu` jeho název
+a rozdíl zvoleného ukazatele. Pole `rozdily` dál porovnává výklady nebo korekce uvnitř jedné varianty.
 Při neúplném výpisu vrací `vyklady --json` dílčí přehled v `neuplneKontrakty` a `celkem` zůstává
 neurčené. S `--strict` se porovnání zastaví s chybou.
 V porovnání více let odkazují indexy `rozdilyCelkem` do `celkem` a roční rozdíly do `vetve`.

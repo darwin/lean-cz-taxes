@@ -126,6 +126,14 @@ téhož zbytkového druhu v daném roce. I nulové úhrny potvrďte výslovně. 
 Pro výpočet jedné větve slouží např. `volbaVykladu.kontrakty = "derivatives.contracts.mechanism"`.
 Uložená volba v porovnání jen označí větev. Na ní závislé hodnoty nelze převzít do EPO.
 
+V terminálu uvidíte výsledky, rozdíly, předpoklady a varování. Přidejte `--detail` pro rozpis událostí,
+zdrojů a původu jednotlivých polí. Podrobný doklad zůstává i v JSON, zprávě a snímku.
+
+Do samostatného ročního scénáře můžete přidat i [variantu bez opce](../examples/scenare/prevod-opce.md).
+Pokud je právě jedna varianta bez derivátů, výstup ukáže rozdíl každé srovnatelné větve proti ní
+ve stejném režimu korekcí. Rozdíl zahrnuje i všechny další změny mezi variantami.
+Pro samostatný pohled na obchod vyberte `--varianta Prodej`.
+
 Úplné ID tvoří `derivatives.contracts.` a název v tabulce. Žádná volba není výchozí. Jde o pracovní
 hypotézy k [otevřené otázce 17](otazky.md#17-deriváty-v--10) pro soukromé obchody mimo zaměstnání.
 [Rešerše](derivaty.md) rozlišuje oporu jednotlivých kroků, období i výhrady.

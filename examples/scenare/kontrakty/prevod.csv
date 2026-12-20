@@ -1,0 +1,3 @@
+id;kontrakt;nastroj;role;plneni;obchod;narok;den;vyporadani;mnozstvi;smer;mena;kurz;jednotek;castka;definitivni;pravidla;bezPoplatku;puvodniZdaneni
+nakup;pravo;call;dlouha;otevreni;2025-06-10;2025-06-10;2025-06-11;2025-06-11;1;vydaj;CZK;1;1;100000;ano;Doložená koupě;ano;nezahrnuto
+prodej;pravo;call;dlouha;prevod;2026-01-13;2026-01-13;2026-01-14;2026-01-14;1;prijem;CZK;1;1;150000;ano;Doložený převod;ano;

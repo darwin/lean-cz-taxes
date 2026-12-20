@@ -64,7 +64,7 @@ def complete(data, both, purpose, strict, notes, skipped, subjects):
             fallback = "dan" if any(b["otazka"] == "foreignCredit.rounding" for b in bundle["vetve"]) else "odvody"
             purpose = "tok" if any(v["castky"]["tokPoOdvodech"] is not None
                                    for b in bundle["vetve"] for v in b.get("data", {}).get("varianty", [])) else fallback
-    branches, receipts = [], []
+    branches, receipts, baselines = [], [], {}
     control = dict(ucel=purpose, uplne=not skipped, srovnatelne=not skipped, polozky=[], upozorneni=[])
     if skipped:
         control["vynechane"] = list(skipped)
@@ -100,24 +100,45 @@ def complete(data, both, purpose, strict, notes, skipped, subjects):
         receipts.append(receipt)
         control["uplne"] &= checked["uplne"]
         control["srovnatelne"] &= checked["srovnatelne"]
-        start = len(control["polozky"])
-        control["upozorneni"].extend(dict(n, index=start + n["index"], vyklad=meta["id"], korekce=meta["korekce"])
-                                     for n in checked["upozorneni"])
+        indices = {}
         columns = [i for i, v in enumerate(receipt["varianty"]) if "chyba" not in v]
-        for i, item in zip(columns, checked["polozky"]):
+        for original, (i, item) in enumerate(zip(columns, checked["polozky"])):
             row = personal(receipt, i, investor)
-            view, = row["pouziteVyklady"]
+            info = meta
+            if not investor and meta["otazka"] == "derivatives.contracts" and not row.get("pouziteVyklady"):
+                # Stejny rocni zaklad je ve vsech dokladech. V porovnani staci jednou pro kazdy rezim.
+                base = baselines.setdefault(meta["korekce"], {})
+                if item["nazev"] in base:
+                    continue
+                base[item["nazev"]] = len(branches)
+                info = dict(meta, id="bez-kontraktu", nazev="Bez kontraktů", revize=None, bezKontraktu=True)
+                view = {}
+            else:
+                view, = row["pouziteVyklady"]
             credit = {}
             if "zapocet" in view:
                 credit = dict(zapocet=view["zapocet"], shodneVyklady=[
                     {k: other[k] for k in ("id", "revize", "nazev")} for other in view["shodneVyklady"]])
-            control["polozky"].append(dict(item, vyklad=meta["id"], korekce=meta["korekce"]))
+            indices[original] = len(control["polozky"])
+            control["polozky"].append(dict(item, vyklad=info["id"], korekce=info["korekce"]))
             losses = loss_balances(row["radky"])
-            branches.append(dict(meta, rok=year, varianta=item["nazev"],
+            branches.append(dict(info, rok=year, varianta=item["nazev"],
                                  stav="spocteno" if item["srovnatelne"] else "neuplne",
                                  hodnota=item["hodnota"] if item["srovnatelne"] else None,
                                  danPoBonusu=row["castky"]["danPoBonusu"], ztraty=losses,
-                                 ulozeno=view["ulozenaVolba"] == view["id"], doklad=index, sloupec=i, **credit))
+                                 ulozeno=view.get("ulozenaVolba") == info["id"], doklad=index, sloupec=i, **credit))
+        for notice in checked["upozorneni"]:
+            if notice["index"] in indices:
+                pos = indices[notice["index"]]
+                control["upozorneni"].append(dict(notice, index=pos, vyklad=control["polozky"][pos]["vyklad"],
+                                                  korekce=meta["korekce"]))
+    for branch in branches:
+        base = baselines.get(branch["korekce"], {})
+        if len(base) == 1 and not branch.get("bezKontraktu") and branch["stav"] == "spocteno":
+            ref_index, = base.values()
+            ref = branches[ref_index]
+            if ref["stav"] == "spocteno":
+                branch["protiZakladu"] = dict(varianta=ref["varianta"], rozdil=branch["hodnota"] - ref["hodnota"])
     extra = {k: bundle[k] for k in ("subjekt", "kombinace", "zavery") if k in bundle}
     return dict(druh="vyklady", rok=year, obeKorekce=both, vetve=branches, doklady=receipts, **extra,
                 rozdily=list(differences(branches)), kontrola=control)
@@ -159,12 +180,18 @@ def money(value):
     return "neurčeno" if value is None else correction_value(value) + " Kč"
 
 
-def description(view):
+def description(view, detail=True):
     """Totez prirazeni ve zprave pro jednu volbu i pro cele porovnani."""
-    yield f"{view['nazev']} · {view['id']} · revize {view['revize']} · pracovní hypotéza"
-    if view["opora"] == "modelovyPokus":
-        yield "Modelový pokus bez dostatečné přímé opory."
-    yield view["predpoklad"]
+    heading = f"{view['nazev']} · {view['id']} · revize {view['revize']}"
+    experiment = view["opora"] == "modelovyPokus"
+    if detail:
+        yield heading + " · pracovní hypotéza"
+        if experiment:
+            yield "Modelový pokus bez dostatečné přímé opory."
+        yield view["predpoklad"]
+    else:
+        support = "modelový pokus bez dostatečné přímé opory" if experiment else "pracovní hypotéza"
+        yield f"{heading} · {support}. {view['predpoklad']}"
     if "tokKontraktu" in view:
         yield f"Pohyby kontraktů v tomto roce před daní · {money(view['tokKontraktu'])}"
     for earlier in view.get("drivejsiPosouzeni", []):
@@ -172,8 +199,11 @@ def description(view):
         prior = earlier["puvodniZdaneni"] or "nedoloženo"
         yield f"{earlier['kontrakt']} · původní posouzení {earlier['rok']} · {prior}{status}"
     yield from view["omezeni"]
-    for source in view["zdroje"]:
-        yield f"{source['rozsah']} {source['cesta']} ({source['overeno']})"
+    if detail:
+        for source in view["zdroje"]:
+            yield f"{source['rozsah']} {source['cesta']} ({source['overeno']})"
+    elif "tokKontraktu" in view:
+        return
     for lot in view.get("akcie", []):
         treatment = "s prémií u akcií" if lot["premieUAkcii"] else "s oddělenou prémií"
         yield (f"{lot['akcie']} · {lot['pocetAkcii']} akcií od {lot['nabyti']} · "
@@ -206,6 +236,8 @@ def description(view):
         yield (f"{' + '.join(allocation['vstupy'])} → příspěvek k § 10 {money(allocation['zaklad'])}, "
                f"neuplatněné výdaje {money(allocation['neuplatneneVydaje'])}")
     for field, site in view.get("puvod", {}).items():
+        if not detail and not field.startswith("volbaVykladu."):
+            continue
         place = f"{site['soubor']}:{site['radek']}:{site['sloupec']}" if "soubor" in site else ""
         certainty = "odhad" if site.get("stav") == "odhad" else ""
         yield " · ".join(filter(None, (field, place, site.get("zdroj"), site.get("potvrzeno"), certainty)))
@@ -276,7 +308,7 @@ def warnings_for(control):
     return warnings
 
 
-def summaries(result):
+def summaries(result, detail=True):
     purpose, branches = result["kontrola"]["ucel"], result["vetve"]
     groups = {}
     for row in branches:
@@ -285,13 +317,19 @@ def summaries(result):
             notes.append(f"{label(row)} · {row['duvod']}")
             continue
         values = [label(row), money(row["hodnota"])]
+        if ref := row.get("protiZakladu"):
+            values[1] += f" · proti „{ref['varianta']}“ {money(ref['rozdil'])}"
         if purpose != "dan":
             values.append(money(row["danPoBonusu"]))
         if "zapocet" in row:
             values.append(money(row["zapocet"]))
         rows.append(values)
+    unchanged = set()
     for diff in result["rozdily"]:
         a, b = branches[diff["pred"]], branches[diff["po"]]
+        if not detail and not (diff["rozdil"] or diff.get("rozdilZapoctu") or diff["zmenaZtrat"]):
+            unchanged.add(a["varianta"])
+            continue
         if diff["osa"] == "vyklad":
             title = f"{a['nazev']} → {b['nazev']} {mode(b)}"
         else:
@@ -302,18 +340,26 @@ def summaries(result):
         if diff["zmenaZtrat"]:
             line += " · liší se zůstatky ztrát"
         groups[a["varianta"]][1].append(line)
+    for name in unchanged:
+        if not groups[name][1]:
+            groups[name][1].append("Rozdíl ve všech srovnatelných dvojicích je 0 Kč.")
     if result.get("celkem"):
         groups.update(summaries(dict(kontrola=result["kontrola"], vetve=result["celkem"],
-                                     rozdily=result["rozdilyCelkem"])))
+                                     rozdily=result["rozdilyCelkem"]), detail))
     return groups
 
 
-def descriptions(result):
+def descriptions(result, detail=True):
+    compact = {}
     for b in result["vetve"]:
         if "doklad" not in b:
             continue
         row = personal(result["doklady"][b["doklad"]], b["sloupec"], b["subjekt"])
-        lines = list(description(row["pouziteVyklady"][0]))
+        lines = [text for view in row.get("pouziteVyklady", []) for text in description(view, detail)]
+        if not detail:
+            if lines:
+                compact.setdefault(b["varianta"], {}).update(dict.fromkeys(lines))
+            continue
         for key, value in b["ztraty"].items():
             if value is not None and (value or key.startswith("ztrata ")):
                 title = (f"Ztráta {key.split(':')[0].split()[-1]} pro další rok" if key.startswith("ztrata ")
@@ -322,10 +368,13 @@ def descriptions(result):
         for change in row["korekce"]:
             lines.append(f"{change['id']} · {correction_value(change['presne'])} → "
                          f"{correction_value(change['podleFormulare'])} · {change['duvod']}")
-        yield f"{b['varianta']} · {label(b)}", lines
+        if lines:
+            yield f"{b['varianta']} · {label(b)}", lines
+    for name, items in compact.items():
+        yield f"{name} · předpoklady", items
 
 
-def render(result, style="text"):
+def render(result, style="text", detail=True):
     title = f"Porovnání výkladů · {result['rok']}"
     control = result["kontrola"]
     purpose = review.PURPOSES[control["ucel"]][1]
@@ -335,7 +384,12 @@ def render(result, style="text"):
         headers.append("daň po bonusu")
     if any("zapocet" in b for b in result["vetve"]):
         headers.append("zápočet § 38f")
-    groups, warnings = summaries(result), warnings_for(control)
+    groups = summaries(result, detail)
+    if not detail:
+        # Predpoklady jsou jiz v popisu vykladu. Ostatni upozorneni ponechame.
+        ids = {b["id"] for b in result["vetve"] if "doklad" in b}
+        control = dict(control, upozorneni=[n for n in control["upozorneni"] if n["id"] not in ids])
+    warnings = warnings_for(control)
     surveys = list(survey_sections(result))
     if style == "html":
         from report_html import details, table
@@ -379,8 +433,10 @@ def render(result, style="text"):
         section(f"{name} · {purpose}", values + notes)
     if warnings:
         section("Rozsah a předpoklady", warnings)
-    for heading, items in descriptions(result):
+    for heading, items in descriptions(result, detail):
         section(heading, items)
+    if not detail and result["doklady"]:
+        lines.extend(["", "Rozpis, zdroje a původ polí zobrazíte volbou --detail."])
     if md and result["doklady"]:
         section(proofs.TITLE, proofs.lines(*result["doklady"]))
     return "\n".join(lines)
@@ -393,4 +449,4 @@ def execute(args, document):
         return render(result, "html" if args.html else "markdown")
     if args.json:
         return money_json(result)
-    return render(result) + (proofs.appendix(*result["doklady"]) if getattr(args, "vety", False) else "")
+    return render(result, detail=args.detail) + (proofs.appendix(*result["doklady"]) if getattr(args, "vety", False) else "")

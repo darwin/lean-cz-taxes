@@ -1,0 +1,27 @@
+# Prodej koupené opce po Novém roce
+
+Vymyšlený výpis obsahuje potvrzení o [koupi a převodu práva](kontrakty/prevod.csv). Při nákupu v roce 2025
+jsem cenu 100 000 Kč do přiznání nezahrnul. Ze staršího výpisu přebírám celou otevřenou pozici.
+Na začátku roku 2026 bylo na účtu 5 000 Kč, po jediné platbě na konci roku 155 000 Kč.
+V obou variantách je stejná mzda. V první opci vůbec neobchoduji.
+
+```dane
+verze 1
+rok 2026
+varianta "Bez opce"
+    zamestnani = 600000
+varianta "Prodej" z "Bez opce"
+    broker.metodaKurzu = denni
+    broker.uplnyPocatek = ano
+    broker.dalsiZbytkove.prijmy = 0
+    broker.dalsiZbytkove.vydaje = 0
+    broker.kontrakty = csv kontrakty/prevod.csv
+    broker.zustatky.koruny.mena = CZK
+    broker.zustatky.koruny.pocatek = 5000
+    broker.zustatky.koruny.konec = 155000
+    broker.zustatky.koruny.pocet = 1
+```
+
+Spusťte `./cz-tax vyklady examples/scenare/prevod-opce.md --ucel dan --obe-korekce`.
+Daň po bonusu vychází 59 160 Kč bez opce a 66 660 Kč s převodem ve všech třech hypotézách.
+Rozdíl je 7 500 Kč. V roce 2026 přibylo na účtu 150 000 Kč a k základu se přičetlo 50 000 Kč.

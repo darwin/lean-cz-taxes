@@ -841,6 +841,41 @@ class ContractTests(ScenarioCase):
         plan = dict(rok=2026, varianty=[dict(nazev="Výpis", zamestnani=589000, broker=self.sale, **kw)])
         return calculate(plan, False, "dan", True)
 
+    def test_control_variant(self):
+        source = EXAMPLES / "prevod-opce.md"
+        result = json.loads(self.cli("vyklady", source, *OPTIONS, "--json"))
+        self.assertEqual(len(result["vetve"]), 8)
+        self.assertEqual(len(result["kontrola"]["polozky"]), 8)
+        for notice in result["kontrola"]["upozorneni"]:
+            row = result["kontrola"]["polozky"][notice["index"]]
+            for key in ("nazev", "vyklad", "korekce"):
+                self.assertEqual(notice[key], row[key])
+        for b in result["vetve"]:
+            if b["varianta"] == "Bez opce":
+                self.assertTrue(b["bezKontraktu"])
+                self.assertEqual(b["hodnota"], 59160)
+                self.assertFalse(receipt(result, b).get("pouziteVyklady"))
+            else:
+                self.assertEqual(b["hodnota"], 66660)
+                self.assertEqual(b["protiZakladu"], dict(varianta="Bez opce", rozdil=7500))
+        short = self.cli("vyklady", source, *OPTIONS)
+        self.assertIn("proti „Bez opce“ 7 500 Kč", short)
+        self.assertEqual(short.count("Pohyby kontraktů"), 1)
+        self.assertIn("ověřte potřebu změny", short)
+        field = "broker.kontrakty.nakup.castka"
+        self.assertNotIn(field, short)
+        self.assertIn(field, self.cli("diff", source, "--vyklady", *OPTIONS, "--detail"))
+        self.assertIn(field, render(result, "html"))
+        doc = compile_document(source)
+        snap = snapshots.create(doc.data, {}, "dan", views=True, notes=doc.notes())
+        self.assertTrue(snapshots.compare(snap)["shodaVysledku"])
+        doc.data["varianty"].append(dict(nazev="Jiná mzda", zamestnani=605000))
+        mixed = calculate(doc.data, False, "dan", True)
+        self.assertFalse(any("protiZakladu" in b for b in mixed["vetve"]))
+        doc.data["varianty"][-1]["ostatni"] = dict(derivaty=dict(prijmy=20, vydaje=10))
+        with self.assertRaisesRegex(ValueError, "Jiná mzda.*--varianta"):
+            calculate(doc.data, False, "dan", True)
+
     def test_from_events(self):
         result = json.loads(self.cli("vyklady", CONTRACTS, *OPTIONS, "--json"))
         self.assertEqual([r["hodnota"] for r in result["vetve"]], [72510, 66510, 72510, 66510])

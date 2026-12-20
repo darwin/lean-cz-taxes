@@ -351,7 +351,7 @@ def command_parser():
                                   epilog=f"Příklad: ./cz-tax {name} examples/scenare/{sample}.md{options}")
         sub.add_argument("file", type=Path, metavar="SCÉNÁŘ.md", help="cesta k hlavnímu dokumentu")
         sub.add_argument("--root", type=Path, metavar="ADRESÁŘ", help="kořen pro vložené podklady, výchozí je adresář scénáře")
-        if name in ("run", "diff", "years"):
+        if name in ("run", "diff", "years", "vyklady"):
             sub.add_argument("--detail", action="store_true", help="v terminálu doplnit podrobný rozpis")
         if name in ("run", "vyklady"):
             sub.add_argument("--vety", action="store_true", help="přidat věty k pravidlům do textového výstupu")

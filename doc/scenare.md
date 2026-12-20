@@ -349,7 +349,8 @@ Pokud chcete porovnat výklady derivátů, nejprve potvrďte zápočet.
 
 U [jednotlivých kontraktů](kontrakty.md) začněte příkazem `kontrakty`. Poté spusťte `vyklady` nebo
 `diff --vyklady`. Uvidíte použitelné možnosti pro doložená plnění. I v [řadě let](kontrakty.md#přelom-let)
-můžete vynechat `volbaVykladu.kontrakty`. Při chybějícím uzavření nevznikne celkový výpočet.
+můžete vynechat `volbaVykladu.kontrakty`. Pokud chybí uzavření, doložte
+[otevřený zbytek](kontrakty.md#otevřené-pozice-a-dílčí-uzávěrky) na konci roku.
 
 Když máte [dvě vymezené skupiny derivátů](vstup/ostatni.md#porovnání-dvou-skupin) a chcete zjistit,
 zda na jejich seskupení záleží, spusťte nad [příkladem](../examples/scenare/vyklady.md) oba výpočty.
@@ -652,7 +653,7 @@ Význam zůstává čitelný i bez barev. Znaménko rozdílu udává směr změn
 
 | Volba | Chování |
 | --- | --- |
-| `--detail` | U `run` přidá řádky výpočtu, u `diff` změny polí a rozklad srovnatelných odvodů, u `years` rozpis let a přenosů a u `compare` jednotlivé změny snímku. |
+| `--detail` | U `run` přidá řádky výpočtu, u `diff` změny polí a rozklad srovnatelných odvodů, u `years` rozpis let a přenosů a u `compare` jednotlivé změny snímku. U `vyklady` a `diff --vyklady` ukáže přiřazení částek a původ polí. |
 | `--vety` | U `run` a `vyklady` přidá do textu [věty k použitým pravidlům](vystup.md#věty-k-použitým-pravidlům). Doklad v JSON a zpráva je obsahují vždy. |
 | `--no-color` | Ponechá tabulky bez barev a zvýraznění. Stejně funguje neprázdná proměnná prostředí `NO_COLOR`. |
 | `--no-progress` | Vypne ukazatel průběhu i animaci. |
