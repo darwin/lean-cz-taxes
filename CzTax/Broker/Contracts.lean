@@ -191,7 +191,12 @@ def describeProjection (p : Projection) (t : Taxpayer) : ViewInput.Record :=
   let spec := if kinds.contains .transfer then { spec with rules := ``Transfers.withTaxable :: spec.rules } else spec
   let notes := ["Pouze soukromé obchody. Právní zařazení a průkaznost výdajů ověřte před podáním.",
     "Doložte celý druh, včetně příjmů mimo brokera. Platby z výpisu odeberte z dalšího toku."]
-  ⟨spec, notes, p.saved, [("pole", toJson "volbaVykladu.kontrakty"),
+  let prior := p.positions.filterMap fun position => position.opening.prior.map fun status =>
+    Json.mkObj [("kontrakt", toJson position.opening.contract), ("rok", toJson position.opening.year),
+      ("puvodniZdaneni", toJson status), ("overitPriznani", toJson (status != "nepodano" && position.spans))]
+  let cash := ((p.positions.flatMap (·.events)).map (·.cash p.year)).sum
+  ⟨spec, notes, p.saved, [("drivejsiPosouzeni", toJson prior), ("tokKontraktu", amountJson cash),
+    ("pole", toJson "volbaVykladu.kontrakty"),
     ("vstupy", toJson (p.entries.map src)), ("skupiny", toJson (kinds.map (describeGroup p t)))]⟩
 
 def inspectContracts (value : Json) : Except String String := do

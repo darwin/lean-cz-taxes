@@ -682,5 +682,77 @@ class ContractTests(ScenarioCase):
             self.compare_contracts()
 
 
+PREMIUM = EXAMPLES / "premie.md"
+MECHANISM = "derivatives.contracts.mechanism"
+
+
+class PeriodTests(ScenarioCase):
+    def setUp(self):
+        super().setUp()
+        self.plan = compile_document(PREMIUM)
+        self.data = self.plan.data
+        self.opening = self.data["roky"][0]["varianta"]
+        self.closing = self.data["roky"][1]["zmeny"]
+
+    def test_income_year(self):
+        result = json.loads(self.cli("diff", PREMIUM, "--vyklady", *OPTIONS, "--json"))
+        self.assertEqual(len(result["vetve"]), 16)
+        for b in result["vetve"]:
+            self.assertEqual(b["tokKontraktu"], 80000 if b["rok"] == 2025 else -30000)
+            self.assertEqual(b["ulozeno"], b["id"] == MECHANISM)
+            view, = receipt(result, b)["pouziteVyklady"]
+            self.assertEqual(view["puvod"]["broker.kontrakty.vypis.castka"]["soubor"], "kontrakty/premie.csv")
+            self.assertEqual(view["puvod"]["broker.kontrakty.zavreni.castka"]["soubor"], "kontrakty/odkup.csv")
+            self.assertEqual(view["drivejsiPosouzeni"][0]["puvodniZdaneni"], "zdaneno")
+            self.assertEqual(sum(r["prijmy"] for r in view["vstupy"]), 80000)
+            self.assertEqual(sum(r["vydaje"] for r in view["vstupy"]), 30000)
+        self.assertEqual([x["danPoBonusu"] for x in result["celkem"]], [130320, 130320, 125820, 125820] * 2)
+        self.assertEqual([b["hodnota"] for b in result["vetve"][:8]],
+                         [71160, 59160, 71160, 59160, 66660, 59160, 59160, 66660])
+        self.assertIn("Celé období", render(result))
+        self.assertIn("2025–2026", render(result, "html"))
+
+    def test_snapshot(self):
+        snap = snapshots.create(self.data, {}, "dan", views=True, notes=self.plan.notes())
+        baseline = deepcopy(snap)
+        self.assertTrue(snapshots.compare(snap)["shodaVysledku"])
+        self.closing["broker"]["kontrakty"]["zavreni"]["castka"] = 1550
+        new = snapshots.create(self.data, {}, "dan", views=True, notes=self.plan.notes())
+        changes = snapshots.compare(snap, new)
+        self.assertEqual({v["rok"] for v in changes["vysledky"] if "castky" in v}, {2025, 2026})
+        self.assertEqual(snap, baseline)
+
+    def test_prior(self):
+        self.closing["volbaVykladu"]["kontrakty"] = "derivatives.contracts.closure"
+        with self.assertRaisesRegex(ValueError, "dvakrát"):
+            read_years(self.data)
+        del self.closing["volbaVykladu"]
+        self.assertNotIn("volbaVykladu", read_years(self.data)[1]["vlastni"])
+        del self.opening["broker"]["kontrakty"]["vypis"]["puvodniZdaneni"]
+        with self.assertRaisesRegex(ValueError, "puvodniZdaneni"):
+            calculate(self.data, False, "dan", True)
+
+    def test_linked(self):
+        series = []
+        for year, who in [(2025, self.opening), (2026, self.closing)]:
+            who.pop("zamestnani", None)
+            who["tokBrokera"] = "podleVypisu"
+            item = dict(nazev="Výpis", udaje=dict(ja=who), subjekty=dict(ja=dict(druh="osoba", nazev="Já")))
+            series.append(dict(rok=year, varianta=item))
+        result = calculate(dict(druh="propojeny", roky=series), False, "tok", True, subjects=["ja"])
+        self.assertEqual([b["hodnota"] for b in result["vetve"]], [80000, -30000] * 4)
+        self.assertTrue(all(b["hodnota"] == 50000 for b in result["celkem"]))
+
+    def test_future(self):
+        def row(day, reason, amount=0, direction="zadny"):
+            return event("f", reason, day, amount, direction, "future", "dlouha")
+        self.opening["broker"]["kontrakty"] = dict(a=row("2025-12-30", "otevreni"),
+                                                   b=row("2025-12-31", "denni", 80000, "prijem"))
+        self.closing["broker"]["kontrakty"] = dict(c=row("2026-01-02", "konecne", 30000, "vydaj"))
+        result = calculate(self.data, False, "dan", True)
+        self.assertEqual([b["tokKontraktu"] for b in result["vetve"]], [80000, -30000] * 3)
+        self.assertEqual([b["hodnota"] for b in result["celkem"]], [130320, 130320, 125820])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -58,7 +58,7 @@ def inherited(variant):
     return result
 
 
-def read_years(data):
+def read_years(data, notes=None, *, comparing=False):
     years = data.get("roky") if isinstance(data, dict) else None
     if not isinstance(years, list) or len(years) < 2 or set(data) - {"roky", "korekce"}:
         raise ValueError("vstup musí být objekt s polem roky o aspoň dvou letech")
@@ -84,11 +84,14 @@ def read_years(data):
         if month is not None and (type(month) is not int or month not in range(1, 13)):
             raise ValueError(f"roky[{i}].mesicPrehledu musí být měsíc 1 až 12")
         own = entry["varianta"] if "varianta" in entry else merge(inherited(result[-1]["vlastni"]), entry["zmeny"])
-        if "volbaVykladu" in own or (isinstance(own.get("ostatni"), dict) and "skupinyDerivatu" in own["ostatni"]):
+        selected = own.get("volbaVykladu")
+        if (("volbaVykladu" in own and (not isinstance(selected, dict) or set(selected) != {"kontrakty"}))
+                or (isinstance(own.get("ostatni"), dict) and "skupinyDerivatu" in own["ostatni"])):
             raise ValueError(f"roky[{i}]: skupiny derivátů a výklady vyžadují samostatný rok.")
-        result.append({**annual_options(data), "rok": entry["rok"], "vlastni": own,
+        result.append({**annual_options(data), "rok": entry["rok"], "vlastni": copy.deepcopy(own),
                        "mesicPrehledu": month, "lhutaPriznani": term, "odhad": entry.get("odhad")})
-    return result
+    from contracts import reconcile
+    return reconcile(result, notes, comparing=comparing)
 
 
 def annual_query(entry, variant):
@@ -217,7 +220,7 @@ def compute(years, notify=silent, calculate=run_model):
         except ValueError as error:
             raise ValueError(f"rok {entry['rok']}: {str(error).removeprefix('chyba: ')}") from None
         results.append({"rok": entry["rok"], "lhutaPriznani": entry["lhutaPriznani"],
-                        "vstup": variant, "prenosy": carried, "poznamky": notes, "vysledek": outcome})
+                        "vstup": variant, "historie": entry.get("historie", []), "prenosy": carried, "poznamky": notes, "vysledek": outcome})
     return results
 
 
@@ -227,6 +230,12 @@ def summary(results):
               "korekce": r["vysledek"]["korekce"], "omezeniKorekci": r["vysledek"]["omezeniKorekci"],
               "prenosy": r["prenosy"], "poznamky": r["poznamky"], "vstup": r["vstup"],
               **({"odhad": r["vysledek"]["odhad"]} if r["vysledek"].get("odhad") else {})} for r in results]
+    for y, r in zip(years, results):
+        if r.get("historie"):
+            y["historie"] = r["historie"]
+        for key in ("pouziteVyklady", "broker"):
+            if key in r["vysledek"]:
+                y[key] = r["vysledek"][key]
     total = {}
     for key in AMOUNTS:
         values = [y["castky"][key] for y in years]
@@ -243,6 +252,10 @@ def evaluate(entries, purpose, document, notify=silent):
     control = review.series(records, purpose)
     if document:
         review.annotate(control, document.notes())
+        for entry, row in zip(entries, result["roky"]):
+            if row.get("pouziteVyklady") and entry.get("zdroje"):
+                origin = {k: v for k, v in entry["zdroje"].items() if k.startswith(("broker.", "volbaVykladu."))}
+                row["pouziteVyklady"] = [dict(v, puvod=origin) for v in row["pouziteVyklady"]]
         for row, section in zip(result["roky"], document.sections):
             if section.imported:
                 row["prevzato"] = section.imported

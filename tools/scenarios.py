@@ -604,7 +604,7 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
             csv = CSV.fullmatch(assignment[3])
             if not csv:
                 raise site.error('Za csv uveďte cestu. Cestu s mezerami uzavřete do uvozovek.', key)
-            if series:
+            if series and key not in ("broker.kontrakty", "broker.nakladyKontraktu"):
                 raise site.error("CSV s doklady načtěte v ročním scénáři.", key)
             import_csv(fields, key, site, csv[1], root, fingerprints, document.linked)
             continue

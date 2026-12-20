@@ -71,3 +71,38 @@ V `pouziteVyklady` dohledáte přiřazení událostí a poplatků do druhů, osv
 Řádky `bod 3` zahrnují i přidané převody práv. Řádky `derivaty` uvádějí samostatně počítané druhy po osvobození.
 Při neúplném výpisu použijte `kontrakty` pro výčet vynechaných pozic. Daň a doporučení pro celé portfolio
 nelze v takové situaci spolehlivě určit.
+
+## Přelom let
+
+V [řadě let](../examples/scenare/premie.md) zadejte každou událost právě jednou. U jednoho kontraktu
+zachovejte ID, u propojené osoby také její ID. V jejím případě převezměte roční plány příkazem `prevezmi`.
+V každém roce potvrďte úplnost, metodu kurzu i další zbytkové příjmy. Konkrétní volbu pro `years` zadejte
+v každém dotčeném roce znovu a shodně. Pro porovnání ji vynechte.
+
+U otevření opce z více období uveďte `puvodniZdaneni` podle skutečného přiznání. Rozlište `nepodano`,
+`zdaneno`, `osvobozeno` a `nezahrnuto`. Poslední možnost vyjadřuje doložené nezahrnutí, chybějící údaj zůstává
+otevřený. Toto pole popisuje minulost. Výpočet pracuje se zvolenou hypotézou i pro dřívější rok.
+
+```sh
+./cz-tax kontrakty examples/scenare/premie.md --strict
+./cz-tax years examples/scenare/premie.md --ucel dan
+./cz-tax diff examples/scenare/premie.md --vyklady --ucel dan --obe-korekce --strict
+```
+
+Příkaz `vyklady` dává stejné porovnání jako `diff --vyklady`. Každý výklad počítá samostatnou řadu
+včetně obvyklých ročních přenosů. `historie` ukazuje zdrojové roky jednotlivých událostí.
+Roční úhrny, volba a nevyužité výdaje derivátů se nepřenášejí. Jeden výpis nelze zadat podruhé.
+Při pozdějším doplnění uzavření vytvořte [nový snímek](podklady.md#snímek-porovnání-výkladů).
+Pro porovnání je třeba jeden investor s navazujícími doklady ve všech počítaných letech.
+
+| Předpoklad u vypsané opce | Daň 2025 | Daň 2026 | Celkem |
+| --- | ---: | ---: | ---: |
+| `mechanism` a kontrolní `portfolio` podle plateb | 71 160 | 59 160 | 130 320 |
+| `premium-year` přiřadí odkup k původní prémii | 66 660 | 59 160 | 125 820 |
+| `closure` přiřadí všechna plnění k uzavření | 59 160 | 66 660 | 125 820 |
+
+Tok zůstává +80 000 Kč v roce 2025 a −30 000 Kč v roce 2026. Poslední dvě možnosti jsou modelové pokusy.
+V prvním z nich by při již zdaněné celé prémii bylo třeba řešit změnu roku 2025 o 4 500 Kč, ve druhém
+o 12 000 Kč a současně vykázání výsledku v roce 2026. Doklad označí potřebu ověřit původní přiznání.
+Nerozhoduje o přípustnosti ani lhůtě opravy. U futures porovnejte definitivní denní platby s pokusem
+`closure`. Blokované prostředky do této volby nevstupují.

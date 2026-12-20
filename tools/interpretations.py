@@ -23,7 +23,12 @@ def personal(doc, index, subject):
 
 
 def calculate(data, both, purpose, strict, notes=None, skipped=(), subjects=()):
-    if (not isinstance(data, dict) or "roky" in data or data.get("druh") not in (None, "propojeny")
+    if isinstance(data, dict) and "roky" in data:
+        from contract_years import compare
+        if skipped:
+            raise ValueError("Porovnání vyžaduje všechny dotčené roky.")
+        return compare(data, both, purpose, strict, notes, subjects)
+    if (not isinstance(data, dict) or data.get("druh") not in (None, "propojeny")
             or purpose in review.LINKED_PURPOSES):
         raise ValueError("Výklady vyžadují jeden rok a osobní účel porovnání.")
     if subjects and "druh" not in data:
@@ -90,10 +95,7 @@ def calculate(data, both, purpose, strict, notes=None, skipped=(), subjects=()):
             row = personal(receipt, i, investor)
             view, = row["pouziteVyklady"]
             control["polozky"].append(dict(item, vyklad=meta["id"], korekce=meta["korekce"]))
-            losses = {key: value for _, key, value, _ in prior_losses(row["radky"]) if value is not None}
-            current = "nevyuzita letosni ztrata"
-            if row["radky"].get(current) is not None:
-                losses[current] = row["radky"][current]
+            losses = loss_balances(row["radky"])
             branches.append(dict(meta, rok=year, varianta=item["nazev"],
                                  stav="spocteno" if item["srovnatelne"] else "neuplne",
                                  hodnota=item["hodnota"] if item["srovnatelne"] else None,
@@ -102,6 +104,14 @@ def calculate(data, both, purpose, strict, notes=None, skipped=(), subjects=()):
     extra = {k: bundle[k] for k in ("subjekt", "kombinace", "zavery") if k in bundle}
     return dict(druh="vyklady", rok=year, obeKorekce=both, vetve=branches, doklady=receipts, **extra,
                 rozdily=list(differences(branches)), kontrola=control)
+
+
+def loss_balances(rows):
+    balances = {key: value for _, key, value, _ in prior_losses(rows) if value is not None}
+    current = "nevyuzita letosni ztrata"
+    if rows.get(current) is not None:
+        balances[current] = rows[current]
+    return balances
 
 
 def differences(branches):
@@ -135,6 +145,11 @@ def description(view):
     if view["opora"] == "modelovyPokus":
         yield "Modelový pokus bez dostatečné přímé opory."
     yield view["predpoklad"]
+    if "tokKontraktu" in view:
+        yield f"Pohyby kontraktů v tomto roce před daní · {money(view['tokKontraktu'])}"
+    for earlier in view.get("drivejsiPosouzeni", []):
+        status = " · ověřte potřebu změny dřívějšího přiznání" if earlier["overitPriznani"] else ""
+        yield f"{earlier['kontrakt']} · původní posouzení {earlier['rok']} · {earlier['puvodniZdaneni']}{status}"
     yield from view["omezeni"]
     for source in view["zdroje"]:
         yield f"{source['rozsah']} {source['cesta']} ({source['overeno']})"
@@ -230,6 +245,9 @@ def summaries(result):
         if diff["zmenaZtrat"]:
             line += " · liší se zůstatky ztrát"
         groups[a["varianta"]][1].append(line)
+    if result.get("celkem"):
+        groups.update(summaries(dict(kontrola=result["kontrola"], vetve=result["celkem"],
+                                     rozdily=result["rozdilyCelkem"])))
     return groups
 
 
@@ -254,7 +272,7 @@ def render(result, style="text"):
     title = f"Porovnání výkladů · {result['rok']}"
     control = result["kontrola"]
     purpose = review.PURPOSES[control["ucel"]][1]
-    headers = ["Seskupení", purpose] + (["daň po bonusu"] if control["ucel"] != "dan" else [])
+    headers = ["Výklad" if any(b["otazka"] == "derivatives.contracts" for b in result["vetve"]) else "Seskupení", purpose] + (["daň po bonusu"] if control["ucel"] != "dan" else [])
     groups, warnings = summaries(result), warnings_for(control)
     surveys = list(survey_sections(result))
     if style == "html":

@@ -45,8 +45,10 @@ U opcí, futures a CFD nejprve vysvětli [rozsah výpočtu](../../../doc/vstup/o
 U celých opcí a futures nabídni [kontrolu plnění](../../../doc/kontrakty.md). Vyžádej jen potřebné řádky
 bez identifikátorů účtu. Odliš převod práva od zániku a definitivní platbu od blokace. Ověř celý zbytkový
 druh, kryptoaktiva a tok. Odstraň duplicitní ruční součty a pohyby. Porovnej všechny použitelné větve
-přes `vyklady --ucel dan --obe-korekce`. Samostatně označ modelové pokusy. Při vynechané pozici ukaž
-dílčí tok a důvod. Výběr větve eviduj zvlášť se zdrojem.
+přes `vyklady --ucel dan --obe-korekce`. Při [přelomu let](../../../doc/kontrakty.md#přelom-let)
+ověř původní zdanění a ukaž roční změny i celkový dopad. Starý snímek zachovej.
+Samostatně označ modelové pokusy. Při vynechané pozici ukaž dílčí tok a důvod.
+Výběr větve eviduj zvlášť se zdrojem.
 
 Má uživatel posouzené zdanitelné příjmy a výdaje jednoho druhu za daný rok? Teprve po potvrzení druhu,
 roku, osvobození a souvisejících výdajů použij `ostatni.derivaty.prijmy` a `ostatni.derivaty.vydaje`.

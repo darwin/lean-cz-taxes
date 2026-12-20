@@ -1,35 +1,116 @@
 """Udalosti derivatu po dedeni. Prubeh pozice, prepocty a vyrazeni urcuje Lean."""
 
+from copy import deepcopy
 from decimal import Decimal
 
 from model_cli import money_json, run_model
 
 
-def inspect(document, args):
-    if document.series:
-        raise ValueError("Pro samostatnou kontrolu kontraktů vyberte roční plán.")
-    values = run_model(dict(varianty=document.data["varianty"]), "rozbal", parse_float=Decimal)
-    result = []
-    for row, notes in zip(values, document.notes()):
-        people = row["udaje"] if document.linked else {"poplatnik": row}
-        for key, who in people.items():
-            broker = who.get("broker", {})
-            if "kontrakty" not in broker or (args.subjekt and key not in args.subjekt):
+def people(entry):
+    source = entry["vlastni"]
+    people_by_id = source.get("udaje", {"poplatnik": source})
+    if not isinstance(people_by_id, dict):
+        raise ValueError(f"{entry['rok']} · udaje musí být objekt.")
+    return people_by_id
+
+
+def reconcile(entries, notes=None, *, comparing=False):
+    """Spoji jen radky tehoz ID v dotcenych letech. Neprenasi rocni volby, soucty ani ztraty."""
+    positions, identifiers = {}, {}
+    if notes and len(notes) != len(entries):
+        raise ValueError("Počet podkladů neodpovídá počtu roků.")
+    for i, entry in enumerate(entries):
+        year = entry["rok"]
+        if notes:
+            entry["zdroje"] = dict(notes[i])
+        for owner, person in people(entry).items():
+            if not isinstance(person, dict) or not isinstance(person.get("broker"), dict):
                 continue
-            prefix = (key + "." if document.linked else "") + "broker."
-            origin = {path: site for path, site in notes.items() if path.startswith(prefix)}
-            audit = run_model(dict(rok=document.data["rok"], broker=broker), "kontrakty", parse_float=Decimal)
-            result.append(dict(nazev=row["nazev"], subjekt=key, puvod=origin, **audit))
+            broker = person["broker"]
+            events = broker.get("kontrakty", {})
+            if not isinstance(events, dict):
+                raise ValueError(f"{year} / {owner} · broker.kontrakty musí být objekt podle ID.")
+            for key, raw in events.items():
+                if not isinstance(raw, dict) or not isinstance(raw.get("kontrakt"), str):
+                    raise ValueError(f"{year} / {owner} / {key} · chybí ID kontraktu.")
+                row = deepcopy(raw)
+                column = "broker.kontrakty." + key + "."
+                prefix = (owner + "." if "udaje" in entry["vlastni"] else "") + column
+                sources = {k: v for k, v in entry.get("zdroje", {}).items() if k.startswith(prefix)}
+                fees = row.get("nakladyKontraktu", {})
+                if not isinstance(fees, dict) or not all(isinstance(f, dict) for f in fees.values()):
+                    raise ValueError(f"{year} / {key} · náklady uveďte podle ID.")
+                for kind, token in [("událost", key)] + [("poplatek", k) for k in fees]:
+                    old = identifiers.setdefault((owner, kind, token), year)
+                    if old != year:
+                        raise ValueError(f"{owner} · {kind} {token} se opakuje v letech {old} a {year}.")
+                for payment in [row, *fees.values()]:
+                    if "metodaKurzu" in broker:
+                        payment.setdefault("metodaKurzu", broker["metodaKurzu"])
+                positions.setdefault((owner, row["kontrakt"]), []).append((i, key, row, sources))
+    for (owner, contract), rows in positions.items():
+        years = {str(payment.get("den", ""))[:4] for _, _, row, _ in rows
+                 for payment in [row, *row.get("nakladyKontraktu", {}).values()]}
+        indices = [i for i, entry in enumerate(entries) if str(entry["rok"]) in years]
+        first, last = min([rows[0][0], *indices]), max([rows[-1][0], *indices])
+        if first == last:
+            continue
+        choices = set()
+        for i in range(first, last + 1):
+            entry = entries[i]
+            person = people(entry).get(owner, {})
+            if "broker" not in person:
+                raise ValueError(f"{entry['rok']} / {owner} / {contract} · doložte výpis i za tento rok.")
+            ledger = person["broker"].setdefault("kontrakty", {})
+            selected = person.get("volbaVykladu", {})
+            if not isinstance(selected, dict) or not isinstance(selected.get("kontrakty", ""), str):
+                raise ValueError(f"{entry['rok']} / {owner} · očekávám textové ID v poli volbaVykladu.kontrakty.")
+            choices.add(selected.get("kontrakty"))
+            for origin, key, event, sources in rows:
+                if i == origin:
+                    continue
+                ledger[key] = deepcopy(event)
+                if notes:
+                    entry["zdroje"].update(sources)
+                entry.setdefault("historie", []).append(dict(subjekt=owner, kontrakt=contract, udalost=key,
+                                                            puvod=entries[origin]["rok"]))
+        if not comparing and len(choices - {None}) > 1:
+            raise ValueError(f"{owner} / {contract} · rozdílné volby by mohly plnění vynechat nebo použít dvakrát. "
+                             "Zvolte stejný výklad v dotčených letech nebo spusťte vyklady.")
+    return entries
+
+
+def checks(data, notes, subjects):
+    from years import read_years
+    if "roky" in data:
+        entries = read_years({k: v for k, v in data.items() if k != "druh"}, notes, comparing=True)
+    else:
+        values = run_model(dict(varianty=data["varianty"]), "rozbal", parse_float=Decimal)
+        entries = [dict(rok=data["rok"], vlastni=row, zdroje=src) for row, src in zip(values, notes)]
+    for entry in entries:
+        for key, who in people(entry).items():
+            broker = who.get("broker", {})
+            if "kontrakty" not in broker or (subjects and key not in subjects):
+                continue
+            prefix = (key + "." if data.get("druh") == "propojeny" else "") + "broker."
+            origin = {path: site for path, site in entry.get("zdroje", {}).items() if path.startswith(prefix)}
+            audit = run_model(dict(rok=entry["rok"], broker=broker), "kontrakty", parse_float=Decimal)
+            yield dict(rok=entry["rok"], nazev=entry["vlastni"].get("nazev", str(entry["rok"])),
+                       subjekt=key, puvod=origin, historie=entry.get("historie", []), **audit)
+
+
+def inspect(document, args):
+    result = list(checks(document.data, document.notes(), args.subjekt))
     if not result:
         raise ValueError("Chybí broker.kontrakty u vybrané osoby.")
     errors = [f"{v['kontrakt']} · {v['duvod']}" for row in result for v in row["vynechane"]]
     if args.strict and errors:
         raise ValueError("\n".join(errors))
     if args.json:
-        return money_json(dict(rok=document.data["rok"], varianty=result))
+        return money_json(dict(rok=document.data.get("rok"), varianty=result))
     lines = []
     for row in result:
-        lines.append(f"{row['nazev']} · {row['subjekt']} · pohyby kontraktů podle výpisu v Kč")
+        lines.append(f"{row['rok']} · {row['nazev']} · {row['subjekt']} · pohyby kontraktů podle výpisu v Kč")
         for p in row["pozice"]:
             lines.append(f"  {p['kontrakt']} · {p['otevreni']} → {p['uzavreni']} · tok {p['tok']}")
         for skipped in row["vynechane"]:

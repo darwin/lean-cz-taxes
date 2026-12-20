@@ -1,5 +1,6 @@
 """Soukrome snimky vypoctu a jejich porovnani bez cteni cest prevzatych ze snimku."""
 
+from copy import deepcopy
 from decimal import Decimal
 import hashlib
 import json
@@ -108,7 +109,9 @@ def calculate(data, purpose, strict, notes, notify):
         return result
 
     if isinstance(data, dict) and "roky" in data:
-        entries = years.read_years(data)
+        entries = years.read_years(data, notes)
+        if notes:
+            notes = [entry["zdroje"] for entry in entries]
         records = years.compute(entries, notify, capture)
         control = review.series(records, purpose)
         result = years.summary(records)
@@ -171,7 +174,7 @@ def create(data, files, purpose="auto", strict=False, notes=None, notify=silent,
         payload["schema"] = VAT_SCHEMA
     if notes and any(notes):
         payload["udaje"] = notes
-    return dict(payload, otisk=digest(payload))
+    return dict(deepcopy(payload), otisk=digest(payload))
 
 
 def save(path, snapshot):
@@ -346,6 +349,12 @@ def references(result, section):
 def summary_fields(result):
     """Rozlisime zmenu prehledu let od zmeny jednotlivych dokladu."""
     data = {f"soucet.{key}": value for key, value in result.get("soucet", {}).items()}
+    for outcome in result.get("celkem", []) if result.get("druh") == "vyklady" else []:
+        data[f"celkem.{outcome['id']}.{outcome['korekce']}"] = outcome
+    for branch in result.get("vetve", []):
+        if "historie" in branch:
+            data[f"prenosy.{branch['rok']}.{branch['id']}.{branch['korekce']}"] = [
+                branch["historie"], branch["prenosy"]]
     for mode in result.get("zavery", []):
         data["zaver." + mode["korekce"]] = mode
     for doc in documents(result):

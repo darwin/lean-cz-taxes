@@ -205,17 +205,15 @@ def carry(previous, data, entry, pending, annotations):
 
 
 def calculate(data, purpose, subjects, strict, notes=None, *, detailed=False):
-    entries = years.read_years({k: v for k, v in data.items() if k != "druh"})
+    entries = years.read_years({k: v for k, v in data.items() if k != "druh"}, notes)
     if any("zmeny" in r for r in data["roky"]):
         raise ValueError("Propojená řada vyžaduje samostatnou variantu každého roku.")
-    if notes and len(notes) != len(entries):
-        raise ValueError("Počet podkladů neodpovídá počtu roků.")
     records, items, notices = [], [], []
     kinds, pending, payments = {}, {}, set()
     for i, entry in enumerate(entries):
         year = entry["rok"]
         transfers, warnings = [], []
-        annotations = notes[i] if notes else {}
+        annotations = entry.get("zdroje", {})
         try:
             annual = query(entry)
             for key, meta in annual["subjekty"].items():
@@ -237,6 +235,8 @@ def calculate(data, purpose, subjects, strict, notes=None, *, detailed=False):
                    poznamky=warnings, vysledek=result)
         if "odhad" in result:
             row["odhad"] = result["odhad"]
+        if entry.get("historie"):
+            row["historie"] = entry["historie"]
         records.append(row)
         check = result["kontrola"]
         for index, item in enumerate(check["polozky"]):

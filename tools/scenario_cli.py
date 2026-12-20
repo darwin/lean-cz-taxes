@@ -243,7 +243,7 @@ def execute(args, document, term, notify):
             result = scenario_vat.checked(data, args.ucel, document.notes(), document.skipped)
             control = result["kontrola"]
         elif document.series:
-            result = years.evaluate(years.read_years(data), args.ucel, document, notify)
+            result = years.evaluate(years.read_years(data, document.notes()), args.ucel, document, notify)
             control = result["kontrola"]
         else:
             notify("Počítám varianty")
@@ -353,7 +353,7 @@ def command_parser():
             subject_option(sub)
         if name != "pending":
             review.add_options(sub, linked=name != "vyklady")
-        if name in ("vyklady", "report"):
+        if name in ("vyklady", "report", "diff"):
             view_options(sub, name == "vyklady")
         if name == "report":
             sub.add_argument("--html", action="store_true", help="HTML místo Markdownu")

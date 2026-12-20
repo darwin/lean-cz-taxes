@@ -7,20 +7,26 @@ namespace CzViews.Zdp.Dpfo.Contracts
 open CzLaw.Zdp.Dpfo
 
 inductive Policy where
-  | mechanism | portfolio | expiry
+  | mechanism | portfolio | expiry | premiumYear | closure
   deriving DecidableEq
 
-def policies : List Policy := [.mechanism, .portfolio, .expiry]
+def policies : List Policy := [.mechanism, .portfolio, .expiry, .premiumYear, .closure]
 
 -- MODEL: [derivatives.contracts.mechanism] Prevod prava patri do bodu 3, ostatni penezni vyporadani do zbytkoveho druhu.
 -- MODEL: [derivatives.contracts.portfolio] Kontrolni pokus pocita jeden zdanitelny druh mimo kryptoaktiva.
 -- MODEL: [derivatives.contracts.expiry] Pokus zahrne i naklad samostatne propadle opce do zbytkoveho druhu.
+-- MODEL: [derivatives.contracts.premium-year] Odkup vypsane opce priradime zpet k prijate premii.
+-- MODEL: [derivatives.contracts.closure] Pokus soustredi platby vcetne dennich vyrovnani do roku uzavreni.
 def Policy.spec (choice : Policy) : ViewSpec :=
   let (slug, title, premise) := match choice with
     | .mechanism => ("mechanism", "Podle plnění",
       "Převod práva sdílí bod 3 s kryptoaktivy. Prémie a definitivní plnění bez převodu patří do zbytkového druhu.")
     | .portfolio => ("portfolio", "Společný zdanitelný druh",
       "Kontrolní součet všech derivátů bez osvobození, odděleně od převodů kryptoaktiv a dalších zbytkových příjmů.")
+    | .premiumYear => ("premium-year", "Odkup k roku prémie",
+      "Odkup vypsané opce včetně poplatku přiřazujeme k původní prémii. U ostatních plnění zůstává rok platby.")
+    | .closure => ("closure", "V roce uzavření",
+      "Veškerá plnění a výdaje pozice soustředíme do roku uzavření, včetně definitivních denních vyrovnání futures.")
     | .expiry => ("expiry", "Včetně propadlé prémie",
       "Stejně jako podle plnění, navíc s výdajem za izolovanou propadlou opci ve zbytkovém druhu.")
   { id := "derivatives.contracts." ++ slug
@@ -33,8 +39,17 @@ def Policy.spec (choice : Policy) : ViewSpec :=
 
 def Position.expiredLong (p : Position) := !p.written && p.closing.action == "expirace"
 
+def Position.spans (p : Position) := p.events.any fun e =>
+  e.year != p.opening.year || e.fees.any (·.paid.year.toInt != (p.opening.year : Int))
+
+def Position.buyback (p : Position) := p.written && p.closing.action == "uzavreni"
+
 def available (positions : List Position) : List Policy :=
-  policies.filter fun c => c != .expiry || positions.any Position.expiredLong
+  policies.filter fun
+    | .expiry => positions.any Position.expiredLong
+    | .premiumYear => positions.any (fun p => p.buyback && p.spans)
+    | .closure => positions.any Position.spans
+    | _ => true
 
 inductive Kind where
   | transfer | residual | independent | denied
@@ -55,29 +70,41 @@ def Position.classify (p : Position) (policy : Policy) : Kind :=
   else if p.closing.action == "prevod" then .transfer
   else .residual
 
+def Position.taxYear (p : Position) (policy : Policy) (paid : Nat) : Nat :=
+  if policy == .closure then p.closing.year
+  else if policy == .premiumYear && p.buyback then p.opening.year
+  else paid
+
 def Position.entries (p : Position) (policy : Policy) : List Entry :=
   let k := p.classify policy
   p.events.flatMap fun e =>
-    ⟨e.id, e.id, e.contract, e.action, e.year, k, ⟨e.received, e.spent⟩⟩ ::
+    ⟨e.id, e.id, e.contract, e.action, p.taxYear policy e.year, k, ⟨e.received, e.spent⟩⟩ ::
     e.fees.map fun f => ⟨e.id ++ "." ++ f.id, e.id, e.contract, "poplatek",
-      f.paid.year.toInt.toNat, k, ⟨0, f.cost⟩⟩
+      p.taxYear policy f.paid.year.toInt.toNat, k, ⟨0, f.cost⟩⟩
 
 structure Projection where
   policy : Policy
   year : Nat
   entries : List Entry
   saved : Option String
+  positions : List Position
 
 def project (year : Nat) (positions : List Position) (additional : DerivativeIncome) (policy : Policy)
     (saved : Option String) : Except String Projection := do
   for p in positions do
     if p.physical then throw s!"{p.opening.contract}: převod akcií vyžaduje samostatné posouzení."
-    if p.events.any (fun e => e.year != year || e.fees.any (·.paid.year.toInt != (year : Int))) then
-      throw s!"{p.opening.contract}: doložte historii ostatních období."
+    if p.spans && !p.future && p.opening.prior.isNone then
+      throw s!"{p.opening.id}.puvodniZdaneni: doložte původní posouzení prémie za rok {p.opening.year}."
+    if p.events.any (fun e => e.year < 2025 || e.year > 2027 ||
+        e.fees.any (fun f => f.paid.year.toInt < 2025 || f.paid.year.toInt > 2027)) then
+      throw s!"{p.opening.contract}: mimo podporované roky 2025–2027."
+    if !(p.events.any (fun e => e.year == year || e.fees.any (·.paid.year.toInt == (year : Int)))) &&
+        !(p.opening.year < year && year < p.closing.year) then
+      throw s!"{p.opening.contract}: výpis se netýká roku {year}."
   let rows := positions.flatMap (·.entries policy)
   let other : List Entry := if additional.proceeds == 0 && additional.cost == 0 then []
     else [⟨"broker.dalsiZbytkove", "", "", "další příjmy", year, .residual, additional⟩]
-  return ⟨policy, year, rows ++ other, saved⟩
+  return ⟨policy, year, rows ++ other, saved, positions⟩
 
 def Projection.inKind (p : Projection) (kind : Kind) :=
   p.entries.filter fun e => e.kind == kind && e.year == p.year
@@ -104,5 +131,29 @@ theorem transfer_limit (p : Projection) (t : Taxpayer) :
 theorem excluded_expiry (p : Position) (h : p.expiredLong = true) :
     p.classify .mechanism = .denied ∧ p.classify .portfolio = .denied := by
   simp [Position.classify, h]
+
+/-- Rozdeleni presnych castek do dvou roku nezavisi na tom, kterou vetvi byl rok pridelen. -/
+def Entry.inYear (e : Entry) (year : Nat) (value : DerivativeIncome → Rat) : Rat :=
+  if e.year == year then value e.amount else 0
+
+theorem allocation_conserved (items : List Entry) (a b : Nat) (hne : a ≠ b)
+    (value : DerivativeIncome → Rat) (h : ∀ e ∈ items, e.year = a ∨ e.year = b) :
+    (items.map (·.inYear a value)).sum + (items.map (·.inYear b value)).sum =
+      (items.map (fun e => value e.amount)).sum := by
+  induction items with
+  | nil => simp [Rat.add_zero]
+  | cons e tail ih =>
+    have step : e.inYear a value + e.inYear b value = value e.amount := by
+      rcases h e (by simp) with ha | hb
+      · simp [Entry.inYear, ha, hne, Rat.add_zero]
+      · simp [Entry.inYear, hb, Ne.symm hne, Rat.zero_add]
+    specialize ih (fun x hx => h x (List.mem_cons_of_mem _ hx))
+    simp only [List.map_cons, List.sum_cons]
+    rw [← step, ← ih]
+    ac_rfl
+
+theorem payments_preserved (p : Position) (a b : Policy) :
+    (p.entries a).map (·.amount) = (p.entries b).map (·.amount) := by
+  simp [Position.entries, List.map_flatMap, Function.comp_def]
 
 end CzViews.Zdp.Dpfo.Contracts

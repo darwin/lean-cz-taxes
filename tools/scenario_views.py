@@ -303,6 +303,8 @@ def series(term, result, detail):
               summary_table(term, records, control, result["soucet"]), notices(term, control)]
     for record in records:
         lines = []
+        for view in record.get("pouziteVyklady", []):
+            lines.append(term.line(f"Hypotéza {view['nazev']} · {view['id']} · pohyby kontraktů {view['tokKontraktu']} Kč"))
         if detail:
             lines.append(amount_details(term, record["castky"]))
             lines.append(term.pair("Lhůta přiznání v měsících", str(record["lhutaPriznani"])))
