@@ -460,13 +460,14 @@ v tabulce 8 uvádí jeden prodej derivátů se ztrátou. Neřeší souběh více
 
 Od roku 2024 tvoří podle důvodové zprávy k zákonu č. 349/2023 Sb. samostatný druh každé písmeno a bod
 § 10 odst. 1. Pokyn GFŘ D-59 počítá mezi jiné věci podle písm. b) bodu 3 i nehmotné věci. Převod práva
-z derivátu tak sdílí druh se zdanitelnými převody kryptoaktiv. Plnění bez převodu, jako je vypsání,
+z derivátu by tak mohl sdílet druh se zdanitelnými převody kryptoaktiv. Plnění bez převodu, jako je vypsání,
 expirace nebo peněžní vypořádání, by spadala pod zbytkové písmeno s osvobozením do 50 000 Kč.
 Přijatou prémii řadí rozsudek NSS 8 Afs 261/2023-56 spíš do roku inkasa. Zdroje, rozpory praxe a ověřené výtky
-dvou oponentur shrnuje [rešerše v zadání](../backlog/backlog_dpfo_derivaty_vyklady.md#rešerše-zdrojů-ověřeno-19-a-20-12-2026).
+dvou oponentur shrnuje [rešerše](derivaty.md).
 
 Vedle [posouzených ročních úhrnů](vstup/ostatni.md#deriváty) model umí [porovnat dvě hypotézy](vstup/ostatni.md#porovnání-dvou-skupin)
-při neměnném posouzení zdanitelnosti. Vhodnost seskupení pro konkrétní obchod zůstává otevřená.
+při neměnném posouzení zdanitelnosti. U [jednotlivých kontraktů](kontrakty.md) spočítá také různé
+zacházení s prémií, příslušnost k období a souběh s kryptoaktivy. Vhodnost každé volby zůstává otevřená.
 Záměna s cennými papíry by mohla změnit základ i o celou ztrátu z akcií. K rozhodnutí potřebujeme
 současné stanovisko nebo případ s popsaným kontraktem, daty obou plnění a přiřazením částek
 k jednotlivým druhům a rokům.

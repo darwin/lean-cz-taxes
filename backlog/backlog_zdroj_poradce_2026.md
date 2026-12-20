@@ -12,7 +12,7 @@ V rešerši nesou poznámku „podle oponentury“, protože jsme je sami neotev
 - [Eva Sedláková, Příjmy z budoucího prodeje majetku a ZDP](https://www.i-poradce.cz/dokument/prijmy-z-budouciho-prodeje-majetku-a-zdp/165155),
   příklad 5. Má dovozovat zdanitelnost prodeje cenných papírů při smlouvě o smlouvě budoucí uzavřené
   do 3 let od nabytí. Ověřit datum vydání a použitelnost na krytý call
-  ([rešerše](backlog_dpfo_derivaty_vyklady.md#přiřazení-a-uplatnění-opce)).
+  ([rešerše](../doc/derivaty.md#přiřazení-a-uplatnění-opce)).
 
 Přístup zajistí vlastník repa. Agent se nepřihlašuje ani nic nekupuje. U každého dokumentu zapsat
 bibliografické údaje, datum, závěr a místo v textu. Do repa patří vlastní shrnutí a nejvýše krátká citace.

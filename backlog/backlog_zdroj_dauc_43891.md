@@ -4,7 +4,7 @@
   z 8. 4. 2024 se ptá, zda lze zisk z kryptoměn snížit o ztrátu z derivátů. Podle oponentury
   odpovídal Pavel Šámal. Odpověď je za přihlášením a nikdo z nás ji nečetl.
 - Jde o jediný nalezený odborný výklad, který míří přesně na sdílení druhu podle § 10 odst. 1 písm. b) bodu 3
-  ([rešerše](backlog_dpfo_derivaty_vyklady.md#druh-příjmu), [otázka 17](../doc/otazky.md#17-deriváty-v--10)).
+  ([rešerše](../doc/derivaty.md#druh-příjmu), [otázka 17](../doc/otazky.md#17-deriváty-v--10)).
   Rozhoduje, zda věta o nezávislosti výsledku derivátů na kryptoaktivech může platit jako pravidlo zákona.
 - Přístup zajistí vlastník repa. Agent se nepřihlašuje ani nic nekupuje.
 - Z odpovědi zapsat autora, datum, rok, ke kterému se vztahuje, závěr, oporu a případné podmínky.

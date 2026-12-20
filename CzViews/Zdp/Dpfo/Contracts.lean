@@ -7,10 +7,20 @@ namespace CzViews.Zdp.Dpfo.Contracts
 open CzLaw.Zdp.Dpfo
 
 inductive Policy where
-  | mechanism | portfolio | expiry | premiumYear | closure | price
+  | mechanism | portfolio | expiry | premiumYear | closure | price | allCosts
   deriving DecidableEq
 
-def policies : List Policy := [.mechanism, .portfolio, .expiry, .premiumYear, .closure, .price]
+def policies : List Policy := [.mechanism, .portfolio, .expiry, .premiumYear, .closure, .price, .allCosts]
+
+private def support (policy : Policy) : Source :=
+  let (anchor, scope) := match policy with
+    | .mechanism => ("druh-příjmu", "Pokyn GFŘ D-59 připouští nehmotnou věc. Zařazení konkrétního plnění nedokládá.")
+    | .portfolio => ("druh-příjmu", "Historické stanovisko MF z roku 2002 předchází změně druhů příjmů.")
+    | .premiumYear => ("rok-vypsané-opce", "KV 563/18.03.20 řeší převod věci. Použití na odkup je analogie.")
+    | .closure => ("rok-vypsané-opce", "Srovnání s okamžikem uzavření podle Taxera. Chybí přímá úřední opora.")
+    | .price => ("přiřazení-a-uplatnění-opce", "§ 10 odst. 5 řeší výdaje. Přijatou prémii výslovně neřeší.")
+    | .expiry | .allCosts => ("propadlá-opce", "Taxomat a Taxero se rozcházejí. Ověřte vztah výdaje k příjmu.")
+  ⟨"doc/derivaty.md#" ++ anchor, "2026-12-20", scope⟩
 
 -- MODEL: [derivatives.contracts.mechanism] Prevod prava patri do bodu 3, ostatni penezni vyporadani do zbytkoveho druhu.
 -- MODEL: [derivatives.contracts.portfolio] Kontrolni pokus pocita jeden zdanitelny druh mimo kryptoaktiva.
@@ -18,6 +28,7 @@ def policies : List Policy := [.mechanism, .portfolio, .expiry, .premiumYear, .c
 -- MODEL: [derivatives.contracts.premium-year] Odkup vypsane opce priradime zpet k prijate premii.
 -- MODEL: [derivatives.contracts.closure] Pokus soustredi platby vcetne dennich vyrovnani do roku uzavreni.
 -- MODEL: [derivatives.contracts.price] Pri prevodu akcii se premie projevi jen u konkretni davky.
+-- MODEL: [derivatives.contracts.all-costs] Kontrolni pokus zahrne propadlou premii do spolecneho druhu.
 def Policy.spec (choice : Policy) : ViewSpec :=
   let (slug, title, premise) := match choice with
     | .mechanism => ("mechanism", "Podle plnění",
@@ -30,14 +41,16 @@ def Policy.spec (choice : Policy) : ViewSpec :=
       "Odkup vypsané opce včetně poplatku přiřazujeme k původní prémii. U ostatních plnění zůstává rok platby.")
     | .closure => ("closure", "V roce uzavření",
       "Veškerá plnění a výdaje pozice soustředíme do roku uzavření, včetně definitivních denních vyrovnání futures.")
+    | .allCosts => ("all-costs", "Společně i s propadlou prémií",
+      "Kontrolní součet všech derivátů bez osvobození včetně výdaje na propadlou koupenou opci.")
     | .expiry => ("expiry", "Včetně propadlé prémie",
       "Stejně jako podle plnění, navíc s výdajem za izolovanou propadlou opci ve zbytkovém druhu.")
   { id := "derivatives.contracts." ++ slug
     question := "derivatives.contracts"
-    title, premise, revision := 1, years := [2025, 2026, 2027]
+    title, premise, revision := if choice == .allCosts then 1 else 2, years := [2025, 2026, 2027]
     support := if choice == .mechanism then "hypoteza" else "modelovyPokus"
-    sources := [⟨"doc/otazky.md#17-deriváty-v--10", "2026-12-20",
-      "Otázka 17. Ani historické stanovisko k zápočtu, ani pokyn GFŘ D-59 nerozhodují celý případ."⟩]
+    sources := [support choice, ⟨"doc/derivaty.md#období", "2026-12-20",
+      "Kontrola znění pro jednotlivé roky. Žádná větev sama nepotvrzuje přípustnost postupu."⟩]
     rules := [``DerivativeIncome.gain, ``DerivativeIncome.afterExemption, ``partial10, ``otherTaxableIncome] }
 
 def Position.expiredLong (p : Position) := !p.written && p.closing.action == "expirace"
@@ -50,6 +63,7 @@ def Position.buyback (p : Position) := p.written && p.closing.action == "uzavren
 def available (positions : List Position) : List Policy :=
   policies.filter fun
     | .expiry => positions.any Position.expiredLong
+    | .allCosts => positions.any Position.expiredLong && positions.any (·.closing.action == "prevod")
     | .premiumYear => positions.any (fun p => p.buyback && p.spans)
     | .closure => positions.any fun p => !p.physical && p.spans
     | .price => positions.any Position.physical
@@ -73,8 +87,8 @@ def Position.attaches (p : Position) (policy : Policy) := p.physical && policy =
 def Position.classify (p : Position) (policy : Policy) : Kind :=
   if p.attaches policy then .stock
   else if p.physical && !p.written then .denied
-  else if p.expiredLong && policy != .expiry then .denied
-  else if policy == .portfolio then .independent
+  else if p.expiredLong && policy != .expiry && policy != .allCosts then .denied
+  else if policy == .portfolio || policy == .allCosts then .independent
   else if p.closing.action == "prevod" then .transfer
   else .residual
 

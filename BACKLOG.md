@@ -4,8 +4,7 @@
 
 ## Připraveno
 
-Po [zpracování kontraktů](doc/kontrakty.md) následuje [rešerše opcí a futures](#výklad-opcí-a-futures)
-a [věty v dokladu](#doklad-výpočtu).
+Po [rešerši opcí a futures](doc/derivaty.md) následují [věty v dokladu](#doklad-výpočtu).
 
 ## K posouzení
 
@@ -26,8 +25,6 @@ Jako první zvážíme běžný byt, dům nebo pozemek s doloženými místními
 
 ### Výklad opcí a futures
 
-- [Opce a futures ve více druzích a obdobích](backlog/backlog_dpfo_derivaty_vyklady.md) vyžadují
-  doložit seskupení obchodů, rok uzavření pozice a zacházení s prémií při vypořádání akciemi.
 - [Vlastní dotaz finanční správě k opcím](backlog/backlog_dotaz_fs_opce.md) se syntetickými příklady
   zjistí nezávazný postoj správce daně k propadlé opci, roku prémie a druhu příjmu.
 
@@ -72,8 +69,8 @@ Jako první zvážíme běžný byt, dům nebo pozemek s doloženými místními
 
 Výklady za placeným přístupem, na které odkazuje rešerše. Přístup zajistí vlastník repa.
 
-- [Odpověď DAUČ k započtení derivátů s kryptoaktivy](backlog/backlog_zdroj_dauc_43891.md) — rozhodne,
-  zda deriváty a kryptoaktiva sdílejí druh příjmu.
+- [Odpověď DAUČ k započtení derivátů s kryptoaktivy](backlog/backlog_zdroj_dauc_43891.md) může upřesnit
+  zařazení převodu derivátového práva.
 - [Výklady Poradce k derivátům a kurzovým rozdílům](backlog/backlog_zdroj_poradce_2026.md) — potvrdí
   zařazení derivátů, čtení písm. r) u kurzových rozdílů a riziko krytého callu.
 

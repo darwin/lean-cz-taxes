@@ -657,6 +657,18 @@ class ContractTests(ScenarioCase):
         self.assertEqual(experiment["skupiny"][0]["zaklad"], 42000)
         self.assertEqual(experiment["opora"], "modelovyPokus")
 
+    def test_expiry_against_transfer(self):
+        for key in ["start", "den", "konec"]:
+            del self.events[key]
+        self.events.update(a=event("x", "otevreni", "2026-03-01", 1000, "vydaj", role="dlouha"),
+                           b=event("x", "expirace", "2026-05-01", 0, "zadny", role="dlouha"))
+        result = self.compare_contracts()
+        self.assertEqual([x["hodnota"] for x in result["vetve"]], [72510, 72510, 72510, 72360])
+        self.assertEqual(result["vetve"][-1]["id"], "derivatives.contracts.all-costs")
+        self.events["a"]["strategie"] = "spread"
+        with self.assertRaisesRegex(ValueError, "strategii"):
+            self.compare_contracts()
+
     def test_only_broker(self):
         who = dict(broker=self.sale)
         plan = dict(rok=2026, druh="propojeny", subjekty=dict(ja=dict(druh="osoba", nazev="Já")),

@@ -54,12 +54,14 @@ Uložená volba v porovnání jen označí větev. Na ní závislé hodnoty nelz
 
 Úplné ID tvoří `derivatives.contracts.` a název v tabulce. Žádná volba není výchozí. Jde o pracovní
 hypotézy k [otevřené otázce 17](otazky.md#17-deriváty-v--10) pro soukromé obchody mimo zaměstnání.
+[Rešerše](derivaty.md) rozlišuje oporu jednotlivých kroků, období i výhrady.
 
 | Název | Předpoklad a jeho dopad v syntetickém příkladu |
 | --- | --- |
 | `mechanism` | Převod práva sdílí bod 3 se zdanitelnými převody kryptoaktiv. Ztráta z futures zůstane zvlášť. Základ z těchto obchodů je 100 000 Kč a celková daň 72 510 Kč. |
 | `portfolio` | Kontrolní pokus společně omezí výdaje všech derivátů bez osvobození. Příspěvek je 60 000 Kč a daň 66 510 Kč. |
 | `expiry` | Při expiraci koupené opce navíc zkusí výdaj i bez přímého příjmu ve zbytkovém druhu. V prvních dvou větvích je takový výdaj vyřazen před omezením ztráty. |
+| `all-costs` | Vedle skutečného převodu jiné opce ukáže dopad společného zdanitelného druhu i se započtením propadlé prémie. Jde o kontrolní pokus. |
 
 U `mechanism` a `expiry` patří vznik závazku, protisměrný obchod bez převodu práva a konečná peněžní
 plnění do zbytkového druhu. Ten má v roce 2025 písmeno q), v dalších dvou letech r). Uvažované osvobození

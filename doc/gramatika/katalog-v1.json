@@ -374,7 +374,7 @@
     "volbaVykladu": {
       "zdroj": "CzTax/ViewInput.lean",
       "pole": {
-        "kontrakty": {"typ": "text", "priVynechani": "Otevřená volba pro porovnání.", "vylucuje": ["seskupeni"], "hodnoty": ["derivatives.contracts.mechanism", "derivatives.contracts.portfolio", "derivatives.contracts.expiry", "derivatives.contracts.premium-year", "derivatives.contracts.closure", "derivatives.contracts.price"], "popis": "Výslovná volba pro výpis celých kontraktů."},
+        "kontrakty": {"typ": "text", "priVynechani": "Otevřená volba pro porovnání.", "vylucuje": ["seskupeni"], "hodnoty": ["derivatives.contracts.mechanism", "derivatives.contracts.portfolio", "derivatives.contracts.expiry", "derivatives.contracts.premium-year", "derivatives.contracts.closure", "derivatives.contracts.price", "derivatives.contracts.all-costs"], "popis": "Výslovná volba pro výpis celých kontraktů."},
         "seskupeni": {"typ": "text", "priVynechani": "Otevřená volba pro porovnání.", "hodnoty": ["derivatives.grouping.joint", "derivatives.grouping.separate"], "popis": "Vyžaduje dvě skupiny v ostatni.skupinyDerivatu. Povinné pro výpočet jedné větve."}
       }
     },

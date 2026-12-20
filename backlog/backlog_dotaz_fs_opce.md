@@ -3,7 +3,7 @@
 Taxomat uvádí, že finanční úřad v odpovědi na dotaz neuznal výdaj na propadlou koupenou opci. Úřad, datum
 ani číslo jednací neuvádí a Hedger přebírá totéž od Taxomatu. Místo dohledávání cizí odpovědi položíme
 vlastní obecný dotaz se syntetickými příklady. Odpověď není závazná. Bude ji ale možné citovat celou
-s datem a číslem jednacím ([rešerše](backlog_dpfo_derivaty_vyklady.md#co-z-toho-plyne-pro-návrh)).
+s datem a číslem jednacím ([rešerše](../doc/derivaty.md#co-z-toho-plyne-pro-návrh)).
 
 ## Otázky
 
