@@ -189,7 +189,7 @@ class ExtendedVisitTests(unittest.TestCase):
 
     def test_vat_credit_note(self):
         for name in ("platby.csv", "prodeje.csv"):
-            self.assertEqual((CASES / "17" / name).read_bytes(), (ASSIGNMENTS / "17" / name).read_bytes())
+            self.assertEqual((CASES / "17" / name).read_bytes(), (ASSIGNMENTS / "0017" / name).read_bytes())
         before, after = self.both(17, command="dph")["varianty"]
         self.published(17, before["penize"]["inkaso"], after["penize"]["inkaso"])
         self.assertEqual(before["priznani"][2], after["priznani"][2])
@@ -285,7 +285,7 @@ class ExtendedVisitTests(unittest.TestCase):
 
     def test_company_and_private_income(self):
         for name in ("vypis.csv", "poplatky.csv"):
-            self.assertEqual((CASES / "23" / name).read_bytes(), (ASSIGNMENTS / "23" / name).read_bytes())
+            self.assertEqual((CASES / "23" / name).read_bytes(), (ASSIGNMENTS / "0023" / name).read_bytes())
         result = self.both(23, "--subjekt", "ja", "--ucel", "tok", "--strict", added=4)
         rows = result["varianty"]
         people = [v["osoby"]["ja"] for v in rows]
@@ -330,7 +330,7 @@ class GroupingVisitTests(unittest.TestCase):
         folder = CASES / "24"
         path = folder / "plan.md"
         for name in ("vypis.csv", "poplatky.csv"):
-            self.assertEqual((folder / name).read_bytes(), (ASSIGNMENTS / "23" / name).read_bytes())
+            self.assertEqual((folder / name).read_bytes(), (ASSIGNMENTS / "0023" / name).read_bytes())
         options = ["--pruzkum", "Výplata", "--subjekt", "ja", "--strict"]
         with tempfile.TemporaryDirectory() as tmp:
             snapshot = Path(tmp) / "prvni.json"

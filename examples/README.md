@@ -63,7 +63,7 @@ Vyberte si [hlavní činnost](sablony/osvc.md), [mzdu a zálohy](sablony/zamestn
 [společníka dvou firem](sablony/spolecnik.md) nebo [dva navazující roky](sablony/roky.md).
 
 Chcete si vyzkoušet předání plánu jinému agentovi? Vyberte si [rozhovor](../tests/e2e/README.md),
-třeba [hypotéku s odhadem úroků](../tests/e2e/zadani/07.md) nebo [slevu po úhradě služby](../tests/e2e/zadani/17.md).
+třeba [hypotéku s odhadem úroků](../tests/e2e/zadani/0007.md) nebo [slevu po úhradě služby](../tests/e2e/zadani/0017.md).
 Po druhé návštěvě můžete výsledek porovnat s [posledními výsledky](../tests/e2e/README.md#zkoušky).
 
 ## Ověřuji model

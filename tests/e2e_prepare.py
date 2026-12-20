@@ -8,7 +8,7 @@ import shlex
 import shutil
 import tempfile
 
-from e2e_index import E2E, VISITS, read_json
+from e2e_index import E2E, VISITS, assignments, read_json
 from fixtures import ROOT
 
 
@@ -38,9 +38,8 @@ def prepare(root, cases, profiles):
 
 def main():
     profiles = read_json(E2E / "profily.json")
-    cards = sorted(p.stem for p in (E2E / "zadani").glob("*.md"))
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("cases", nargs="+", choices=cards, metavar="NN")
+    parser.add_argument("cases", nargs="+", type=lambda n: n.zfill(4), choices=assignments(), metavar="NNNN")
     parser.add_argument("--profil", action="append", choices=profiles, help="Výchozí jsou všechny profily.")
     args = parser.parse_args()
     selected = {name: profiles[name] for name in args.profil or profiles}

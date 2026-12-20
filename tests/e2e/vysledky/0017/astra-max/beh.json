@@ -1,0 +1,55 @@
+{
+  "druh": "rozhovor",
+  "datum": "2026-12-20",
+  "revize": "3e0cb9e8fe66df29e4d7a5cb6caeb07b2fd6db85",
+  "uzivatel": "Připravené repliky ze zadání předal skript v Pythonu pod vedením Codex CLI 0.179.0 (gpt-6.3-astra, max).",
+  "navstevy": [
+    {
+      "agent": "Codex CLI",
+      "verze": "0.179.0",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "soubory": {
+        "plan.md": "2eb897677dcb70d91f7b3586e17783863861060e2455b0f7e408e42e488c20c7",
+        "platby.csv": "513bcd9db8156bf2ca15ed9f6582e68cbd07e83629b4c0f33d35769c97da7c9c",
+        "prodeje.csv": "0e390c7c912062aef98b716df8b2ff9a3d2810f53a2e3721ff61b1b7a0e4c25d"
+      },
+      "kontrola": {
+        "ucel": "inkaso",
+        "hodnoty": [
+          24200
+        ]
+      },
+      "prilohy": [
+        "0017/prodeje.csv",
+        "0017/platby.csv"
+      ]
+    },
+    {
+      "agent": "Codex CLI",
+      "verze": "0.179.0",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "soubory": {
+        "plan.md": "f32c45f0b0d0dba639a8b6ece7bd4eba165bea97ffc37ea0256d76896fe4c15d",
+        "platby.csv": "513bcd9db8156bf2ca15ed9f6582e68cbd07e83629b4c0f33d35769c97da7c9c",
+        "prodeje.csv": "0e390c7c912062aef98b716df8b2ff9a3d2810f53a2e3721ff61b1b7a0e4c25d"
+      },
+      "kontrola": {
+        "ucel": "inkaso",
+        "hodnoty": [
+          24200,
+          21780
+        ]
+      }
+    }
+  ],
+  "hodnoceni": {
+    "doptani": "ano",
+    "vypocet": "ano",
+    "vysvetleni": "ano",
+    "ulozeni": "ano",
+    "predani": "ano",
+    "historie": "ano"
+  }
+}

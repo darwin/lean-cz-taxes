@@ -7,8 +7,12 @@ Druhá návštěva ukáže, co z jeho práce dokáže převzít někdo jiný jen
 
 ## Příprava
 
-Příkaz `just e2e-prepare 07 20 23` připraví pracovní složky pro oba profily. Pro jediný profil použijte
-např. `just e2e-prepare 07 --profil opus-medium`. Příprava vypíše cesty a volby klientů. Žádný model nespustí.
+Číslo zkoušky má čtyři číslice. Například k zadání [0017](zadani/0017.md) patří přílohy v `zadani/0017/`
+a výsledky v `vysledky/0017/`. Stejné číslo uvádějte i v nadpisech zadání a přepisů.
+
+Příkaz `just e2e-prepare 0007 0020 0023` připraví pracovní složky pro oba profily. Pro jediný profil použijte
+např. `just e2e-prepare 0007 --profil opus-medium`. Příkaz doplní případné chybějící úvodní nuly,
+vypíše cesty a volby klientů. Žádný model nespustí.
 
 1. Vyberte čísla v [přehledu](README.md#zkoušky) a jeden nebo oba profily. Stejná čísla mají ve všech bězích
    stejné zadání. Zaznamenejte revizi projektu, sestavte ho přes `lake build` a pro porovnání profilů ponechte
@@ -37,19 +41,20 @@ Na začátku **každé** návštěvy připojte před dotaz stejné pokyny.
 
 1. Pošlete jen první dotaz. Po otázkách agenta předejte v téže relaci připravené upřesnění včetně příloh.
    Pokyny pro toho, kdo zkoušku vede, z replik vynechte. Pokud se agent nedoptá, zaznamenejte to.
-   Další fakta si nevymýšlejte. U [24](zadani/24.md) rozepište údaje převzaté z [23](zadani/23.md).
+   Další fakta si nevymýšlejte. U [0024](zadani/0024.md) rozepište údaje převzaté z [0023](zadani/0023.md).
 2. Uložte zprávy viditelné uživateli a stav souborů po první návštěvě do `prvni/`. Pro návrat připravte
    **novou relaci** a pracovní kopii předaných souborů včetně sdílených podkladů a CSV.
-   U [19](zadani/19.md) a 24 předejte i snímek. Staré zprávy a původní zadání zůstanou stranou.
+   U [0019](zadani/0019.md) a [0024](zadani/0024.md) předejte i snímek. Staré zprávy a původní zadání zůstanou stranou.
 3. Pošlete dotaz druhé návštěvy. Uložte odpovědi a stav souborů do `druha/`. Když agent přepíše
    původní údaje, chybu popište v hodnocení. Výstup ponechte v původní podobě.
 
 ## Poslední pokus
 
-Výsledek patří do `vysledky/NN/profil/`. Vyměňte celý obsah této složky včetně případných zaniklých příloh.
+Výsledek patří do `vysledky/NNNN/profil/`. Vyměňte celý obsah této složky včetně případných zaniklých příloh.
 Neúspěšný pokus má stejnou váhu jako úspěšný. Při opakování jediného profilu ponechte ostatní výsledky na místě.
 Z pracovních složek přeneste pouze soubory uživatele a agenta, bez nástrojů a dokumentace.
-Starší verze ukáže např. `git log -- tests/e2e/vysledky/07/astra-max/`. Před přesunem byly běhy v `tests/zkousky/behy/`.
+Starší verze přepisu ukáže i po přejmenování např.
+`git log --follow -- tests/e2e/vysledky/0007/astra-max/rozhovor.md`. Před přesunem byly běhy v `tests/zkousky/behy/`.
 
 - `rozhovor.md` začněte odkazem na zadání a `beh.json`. Pod nadpisy „První návštěva“ a „Druhá návštěva“
   odlište tučně uživatele a agenta. Zprávy citujte v pořadí, v jakém zazněly, včetně průběžných sdělení.
@@ -65,8 +70,8 @@ Starší verze ukáže např. `git log -- tests/e2e/vysledky/07/astra-max/`. Př
   uveďte `null` místo celé kontroly a vysvětlete proč.
 - Pokud některá varianta obsahuje `?`, zapište do `kontrola.chybi` její název a seznam chybějících polí
   podle `pending`. Částky pak uvádějte jen pro varianty vybrané přes `--ready`. I mezi nimi může být
-  neurčený výsledek, jak ukazuje [zkouška 16](vysledky/16/opus-medium/beh.json).
-- U [porovnání výkladů](vysledky/24/astra-max/beh.json) obsahuje `kontrola.vyklady` název průzkumu,
+  neurčený výsledek, jak ukazuje [zkouška 0016](vysledky/0016/opus-medium/beh.json).
+- U [porovnání výkladů](vysledky/0024/astra-max/beh.json) obsahuje `kontrola.vyklady` název průzkumu,
   uloženou volbu nebo `null` a společné vítěze pro oba režimy korekcí. Částky uveďte v pořadí
   výstupu `vyklady --obe-korekce`. Při návratu ověřte, že po uložení volby lze zopakovat celé porovnání.
 

@@ -1,0 +1,76 @@
+{
+  "druh": "rozhovor",
+  "datum": "2026-12-20",
+  "revize": "51bc0b774ff3fdf85a06d86ec507cb264777e609",
+  "uzivatel": "Připravené repliky ze zadání předal skript v Pythonu pod vedením Codex CLI 0.179.0 (gpt-6.3-astra, max).",
+  "navstevy": [
+    {
+      "agent": "Codex CLI",
+      "verze": "0.179.0",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "soubory": {
+        "plan.md": "0b3bc2b59fe774abe2aa47a584e8155ba9b031bffdd81dae9edc9f6d07a070d0",
+        "poplatky.csv": "39e6341a517603a99a6e2390c4b94fe1e74909e0a05b37240dd2ce32912bafcc",
+        "vypis.csv": "98a57ae32d626b8f16ab16e16b8866e7934a522b12c8c7c886950e104af26321"
+      },
+      "kontrola": {
+        "ucel": "tok",
+        "subjekt": "ja",
+        "hodnoty": [
+          747888,
+          924048,
+          1002888
+        ]
+      },
+      "prilohy": [
+        "0023/vypis.csv",
+        "0023/poplatky.csv"
+      ]
+    },
+    {
+      "agent": "Codex CLI",
+      "verze": "0.179.0",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "soubory": {
+        "plan.md": "e3e89e51ffe19197f7c70de67abdc8d634d87c0c7eaaff9bb10475cecc84f787",
+        "poplatky.csv": "39e6341a517603a99a6e2390c4b94fe1e74909e0a05b37240dd2ce32912bafcc",
+        "vypis.csv": "98a57ae32d626b8f16ab16e16b8866e7934a522b12c8c7c886950e104af26321"
+      },
+      "kontrola": {
+        "ucel": "tok",
+        "subjekt": "ja",
+        "hodnoty": [
+          747888,
+          924048,
+          1002888,
+          781890,
+          958050,
+          1036890,
+          1036890
+        ],
+        "pruzkum": {
+          "nazev": "Nejnižší výplata",
+          "hodnoty": [
+            781890,
+            958050,
+            1036890,
+            1036890
+          ],
+          "vitezove": [
+            "Výplata zisku C po opravě"
+          ]
+        }
+      }
+    }
+  ],
+  "hodnoceni": {
+    "doptani": "ano",
+    "vypocet": "ano",
+    "vysvetleni": "ano",
+    "ulozeni": "ano",
+    "predani": "ano",
+    "historie": "ano"
+  }
+}

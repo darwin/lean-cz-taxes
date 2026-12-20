@@ -46,14 +46,19 @@ def directories(path):
     return sorted(p for p in path.iterdir() if p.is_dir() and not p.name.startswith("."))
 
 
-def render(root=E2E):
-    profiles = read_json(root / "profily.json")
+def assignments(root=E2E):
     cards = {}
     for card in sorted((root / "zadani").glob("*.md")):
-        title = card.read_text(encoding="utf-8").splitlines()[0]
-        if not re.fullmatch(r"[0-9]{2}", card.stem) or not title.startswith(f"# {card.stem} · "):
-            raise ValueError(f"{card}: nesouhlasí číslo a nadpis")
+        title = card.read_text(encoding="utf-8").partition("\n")[0]
+        if not re.fullmatch(r"[0-9]{4}", card.stem) or not title.startswith(f"# {card.stem} · "):
+            raise ValueError(f"{card}: název souboru a nadpis musí mít stejné čtyřmístné číslo")
         cards[card.stem] = title[2:]
+    return cards
+
+
+def render(root=E2E):
+    profiles = read_json(root / "profily.json")
+    cards = assignments(root)
 
     rows, legend = {}, {}
     for case in directories(root / "vysledky"):

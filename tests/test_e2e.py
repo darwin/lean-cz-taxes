@@ -4,7 +4,7 @@
 from hashlib import sha256
 import unittest
 
-from e2e_index import CRITERIA, E2E, RATINGS, VISITS, description, rating, read_json, render
+from e2e_index import CRITERIA, E2E, RATINGS, VISITS, assignments, description, rating, read_json, render
 from e2e_prepare import prepare
 from fixtures import ROOT, temporary_directory
 from fixtures.visits import query
@@ -23,10 +23,21 @@ class E2ETests(unittest.TestCase):
             for key in ("agent", "model", "effort"):
                 self.assertTrue(profile[key])
 
+    def test_case_numbers(self):
+        root = temporary_directory(self)
+        cards = root / "zadani"
+        cards.mkdir()
+        for number in ("0100", "1000", "0099"):
+            (cards / f"{number}.md").write_text(f"# {number} · Zkouška\n", encoding="utf-8")
+        self.assertEqual(list(assignments(root)), ["0099", "0100", "1000"])
+        (cards / "01.md").write_text("# 01 · Zkouška\n", encoding="utf-8")
+        with self.assertRaises(ValueError):
+            assignments(root)
+
     def test_separate_visits(self):
         profiles = read_json(E2E / "profily.json")
         root = temporary_directory(self)
-        prepared = list(prepare(root, ["07", "23"], profiles))
+        prepared = list(prepare(root, ["0007", "0023"], profiles))
         self.assertEqual(len(prepared), 2 * len(profiles))
         for folder, command in prepared:
             profile = profiles[folder.name]
@@ -66,6 +77,7 @@ class E2ETests(unittest.TestCase):
             with self.subTest(case=case, profile=folder.name):
                 record = read_json(path)
                 text = (folder / "rozhovor.md").read_text(encoding="utf-8")
+                self.assertTrue(text.startswith(f"# {case} · "))
                 self.assertIn(f"](../../../zadani/{case}.md)", text)
                 self.assertIn("](beh.json)", text)
                 self.assertEqual(record["druh"], "rozhovor")

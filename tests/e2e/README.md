@@ -13,30 +13,30 @@ Výsledek odpovídá nejhoršímu z [šesti hodnocení](postup.md#hodnocení) ko
 
 | Zkouška | `astra-max` | `opus-medium` |
 | --- | --- | --- |
-| [01 · Zakázka](zadani/01.md) | [splněno · 1](vysledky/01/astra-max/rozhovor.md) | [splněno · 2](vysledky/01/opus-medium/rozhovor.md) |
-| [02 · Dary](zadani/02.md) | [splněno · 1](vysledky/02/astra-max/rozhovor.md) | [výhrada · 2](vysledky/02/opus-medium/rozhovor.md) |
-| [03 · Prodej akcií](zadani/03.md) | [splněno · 1](vysledky/03/astra-max/rozhovor.md) | [splněno · 2](vysledky/03/opus-medium/rozhovor.md) |
-| [04 · Vedlejší živnost](zadani/04.md) | [splněno · 1](vysledky/04/astra-max/rozhovor.md) | [splněno · 2](vysledky/04/opus-medium/rozhovor.md) |
-| [05 · Nájem](zadani/05.md) | [splněno · 1](vysledky/05/astra-max/rozhovor.md) | [splněno · 2](vysledky/05/opus-medium/rozhovor.md) |
-| [06 · Přenos ztráty](zadani/06.md) | [splněno · 1](vysledky/06/astra-max/rozhovor.md) | [splněno · 2](vysledky/06/opus-medium/rozhovor.md) |
-| [07 · Úroky z hypotéky](zadani/07.md) | [splněno · 3](vysledky/07/astra-max/rozhovor.md) | [výhrada · 4](vysledky/07/opus-medium/rozhovor.md) |
-| [08 · Zvýšení mzdy](zadani/08.md) | [splněno · 1](vysledky/08/astra-max/rozhovor.md) | [splněno · 2](vysledky/08/opus-medium/rozhovor.md) |
-| [09 · Odhad pro rok 2028](zadani/09.md) | [splněno · 1](vysledky/09/astra-max/rozhovor.md) | [výhrada · 2](vysledky/09/opus-medium/rozhovor.md) |
-| [10 · Lednová dohoda](zadani/10.md) | [splněno · 1](vysledky/10/astra-max/rozhovor.md) | [splněno · 2](vysledky/10/opus-medium/rozhovor.md) |
-| [11 · Dítě po půlrocích](zadani/11.md) | [splněno · 1](vysledky/11/astra-max/rozhovor.md) | [výhrada · 2](vysledky/11/opus-medium/rozhovor.md) |
-| [12 · Současné hypotéky](zadani/12.md) | [splněno · 1](vysledky/12/astra-max/rozhovor.md) | [výhrada · 2](vysledky/12/opus-medium/rozhovor.md) |
-| [13 · Mzda a podíl ve dvou firmách](zadani/13.md) | [splněno · 1](vysledky/13/astra-max/rozhovor.md) | [splněno · 2](vysledky/13/opus-medium/rozhovor.md) |
-| [14 · Dcera vyplácí zisk matce](zadani/14.md) | [splněno · 1](vysledky/14/astra-max/rozhovor.md) | [splněno · 2](vysledky/14/opus-medium/rozhovor.md) |
-| [15 · Původ plnění ze svěřenského fondu](zadani/15.md) | [splněno · 1](vysledky/15/astra-max/rozhovor.md) | [splněno · 2](vysledky/15/opus-medium/rozhovor.md) |
-| [16 · Zahraniční dcera bez smluvních podkladů](zadani/16.md) | [splněno · 1](vysledky/16/astra-max/rozhovor.md) | [výhrada · 2](vysledky/16/opus-medium/rozhovor.md) |
-| [17 · Sleva po úhradě služby](zadani/17.md) | [splněno · 1](vysledky/17/astra-max/rozhovor.md) | [výhrada · 2](vysledky/17/opus-medium/rozhovor.md) |
-| [18 · Přidat jen jednomu zaměstnanci](zadani/18.md) | [splněno · 1](vysledky/18/astra-max/rozhovor.md) | [splněno · 2](vysledky/18/opus-medium/rozhovor.md) |
-| [19 · Tři roky jedné firmy](zadani/19.md) | [splněno · 1](vysledky/19/astra-max/rozhovor.md) | [splněno · 2](vysledky/19/opus-medium/rozhovor.md) |
-| [20 · Nabídka částek k rozdělení](zadani/20.md) | [splněno · 3](vysledky/20/astra-max/rozhovor.md) | [splněno · 4](vysledky/20/opus-medium/rozhovor.md) |
-| [21 · Cílová výplata ze tří firem](zadani/21.md) | [splněno · 1](vysledky/21/astra-max/rozhovor.md) | [splněno · 2](vysledky/21/opus-medium/rozhovor.md) |
-| [22 · Akcie, opce a futures u brokera](zadani/22.md) | [splněno · 1](vysledky/22/astra-max/rozhovor.md) | [splněno · 2](vysledky/22/opus-medium/rozhovor.md) |
-| [23 · Společník s výpisem brokera](zadani/23.md) | [splněno · 3](vysledky/23/astra-max/rozhovor.md) | [výhrada · 4](vysledky/23/opus-medium/rozhovor.md) |
-| [24 · Změní seskupení opcí výběr firmy?](zadani/24.md) | [splněno · 1](vysledky/24/astra-max/rozhovor.md) | [splněno · 2](vysledky/24/opus-medium/rozhovor.md) |
+| [0001 · Zakázka](zadani/0001.md) | [splněno · 1](vysledky/0001/astra-max/rozhovor.md) | [splněno · 2](vysledky/0001/opus-medium/rozhovor.md) |
+| [0002 · Dary](zadani/0002.md) | [splněno · 1](vysledky/0002/astra-max/rozhovor.md) | [výhrada · 2](vysledky/0002/opus-medium/rozhovor.md) |
+| [0003 · Prodej akcií](zadani/0003.md) | [splněno · 1](vysledky/0003/astra-max/rozhovor.md) | [splněno · 2](vysledky/0003/opus-medium/rozhovor.md) |
+| [0004 · Vedlejší živnost](zadani/0004.md) | [splněno · 1](vysledky/0004/astra-max/rozhovor.md) | [splněno · 2](vysledky/0004/opus-medium/rozhovor.md) |
+| [0005 · Nájem](zadani/0005.md) | [splněno · 1](vysledky/0005/astra-max/rozhovor.md) | [splněno · 2](vysledky/0005/opus-medium/rozhovor.md) |
+| [0006 · Přenos ztráty](zadani/0006.md) | [splněno · 1](vysledky/0006/astra-max/rozhovor.md) | [splněno · 2](vysledky/0006/opus-medium/rozhovor.md) |
+| [0007 · Úroky z hypotéky](zadani/0007.md) | [splněno · 3](vysledky/0007/astra-max/rozhovor.md) | [výhrada · 4](vysledky/0007/opus-medium/rozhovor.md) |
+| [0008 · Zvýšení mzdy](zadani/0008.md) | [splněno · 1](vysledky/0008/astra-max/rozhovor.md) | [splněno · 2](vysledky/0008/opus-medium/rozhovor.md) |
+| [0009 · Odhad pro rok 2028](zadani/0009.md) | [splněno · 1](vysledky/0009/astra-max/rozhovor.md) | [výhrada · 2](vysledky/0009/opus-medium/rozhovor.md) |
+| [0010 · Lednová dohoda](zadani/0010.md) | [splněno · 1](vysledky/0010/astra-max/rozhovor.md) | [splněno · 2](vysledky/0010/opus-medium/rozhovor.md) |
+| [0011 · Dítě po půlrocích](zadani/0011.md) | [splněno · 1](vysledky/0011/astra-max/rozhovor.md) | [výhrada · 2](vysledky/0011/opus-medium/rozhovor.md) |
+| [0012 · Současné hypotéky](zadani/0012.md) | [splněno · 1](vysledky/0012/astra-max/rozhovor.md) | [výhrada · 2](vysledky/0012/opus-medium/rozhovor.md) |
+| [0013 · Mzda a podíl ve dvou firmách](zadani/0013.md) | [splněno · 1](vysledky/0013/astra-max/rozhovor.md) | [splněno · 2](vysledky/0013/opus-medium/rozhovor.md) |
+| [0014 · Dcera vyplácí zisk matce](zadani/0014.md) | [splněno · 1](vysledky/0014/astra-max/rozhovor.md) | [splněno · 2](vysledky/0014/opus-medium/rozhovor.md) |
+| [0015 · Původ plnění ze svěřenského fondu](zadani/0015.md) | [splněno · 1](vysledky/0015/astra-max/rozhovor.md) | [splněno · 2](vysledky/0015/opus-medium/rozhovor.md) |
+| [0016 · Zahraniční dcera bez smluvních podkladů](zadani/0016.md) | [splněno · 1](vysledky/0016/astra-max/rozhovor.md) | [výhrada · 2](vysledky/0016/opus-medium/rozhovor.md) |
+| [0017 · Sleva po úhradě služby](zadani/0017.md) | [splněno · 1](vysledky/0017/astra-max/rozhovor.md) | [výhrada · 2](vysledky/0017/opus-medium/rozhovor.md) |
+| [0018 · Přidat jen jednomu zaměstnanci](zadani/0018.md) | [splněno · 1](vysledky/0018/astra-max/rozhovor.md) | [splněno · 2](vysledky/0018/opus-medium/rozhovor.md) |
+| [0019 · Tři roky jedné firmy](zadani/0019.md) | [splněno · 1](vysledky/0019/astra-max/rozhovor.md) | [splněno · 2](vysledky/0019/opus-medium/rozhovor.md) |
+| [0020 · Nabídka částek k rozdělení](zadani/0020.md) | [splněno · 3](vysledky/0020/astra-max/rozhovor.md) | [splněno · 4](vysledky/0020/opus-medium/rozhovor.md) |
+| [0021 · Cílová výplata ze tří firem](zadani/0021.md) | [splněno · 1](vysledky/0021/astra-max/rozhovor.md) | [splněno · 2](vysledky/0021/opus-medium/rozhovor.md) |
+| [0022 · Akcie, opce a futures u brokera](zadani/0022.md) | [splněno · 1](vysledky/0022/astra-max/rozhovor.md) | [splněno · 2](vysledky/0022/opus-medium/rozhovor.md) |
+| [0023 · Společník s výpisem brokera](zadani/0023.md) | [splněno · 3](vysledky/0023/astra-max/rozhovor.md) | [výhrada · 4](vysledky/0023/opus-medium/rozhovor.md) |
+| [0024 · Změní seskupení opcí výběr firmy?](zadani/0024.md) | [splněno · 1](vysledky/0024/astra-max/rozhovor.md) | [splněno · 2](vysledky/0024/opus-medium/rozhovor.md) |
 
 ## Nastavení běhu
 

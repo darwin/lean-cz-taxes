@@ -1,0 +1,110 @@
+{
+  "druh": "rozhovor",
+  "datum": "2026-12-20",
+  "revize": "3e0cb9e8fe66df29e4d7a5cb6caeb07b2fd6db85",
+  "uzivatel": "Připravené repliky ze zadání předal skript v Pythonu pod vedením Codex CLI 0.179.0 (gpt-6.3-astra, max).",
+  "navstevy": [
+    {
+      "agent": "Codex CLI",
+      "verze": "0.179.0",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "soubory": {
+        "plan.md": "4ce66aa98c89d9a897f7aa3244bb308bed4c1ed1514257d4975c1aebb7c33fcd",
+        "poplatky.csv": "39e6341a517603a99a6e2390c4b94fe1e74909e0a05b37240dd2ce32912bafcc",
+        "snimek.json": "c3d47172d3eeb8cacdb3aa4e8f2ed08ab4de548e83a72d2445a312da6da18bb0",
+        "vypis.csv": "98a57ae32d626b8f16ab16e16b8866e7934a522b12c8c7c886950e104af26321"
+      },
+      "kontrola": {
+        "ucel": "tok",
+        "subjekt": "ja",
+        "vyklady": {
+          "pruzkum": "Výplata",
+          "volba": null,
+          "vitezove": [
+            "Podíl z C",
+            "Podíl z C"
+          ]
+        },
+        "hodnoty": [
+          798890,
+          975050,
+          1053890,
+          1053890,
+          792890,
+          969050,
+          1047890,
+          1047890,
+          798890,
+          975050,
+          1053890,
+          1053890,
+          792890,
+          969050,
+          1047890,
+          1047890
+        ]
+      },
+      "snimky": [
+        "snimek.json"
+      ],
+      "prilohy": [
+        "0023/vypis.csv",
+        "0023/poplatky.csv"
+      ]
+    },
+    {
+      "agent": "Codex CLI",
+      "verze": "0.179.0",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "soubory": {
+        "plan.md": "27720e5ff2fe989f6bde21646fd2cb2bf25d31630b682626d05540124f8b949c",
+        "poplatky.csv": "39e6341a517603a99a6e2390c4b94fe1e74909e0a05b37240dd2ce32912bafcc",
+        "snimek.json": "c3d47172d3eeb8cacdb3aa4e8f2ed08ab4de548e83a72d2445a312da6da18bb0",
+        "vypis.csv": "98a57ae32d626b8f16ab16e16b8866e7934a522b12c8c7c886950e104af26321"
+      },
+      "kontrola": {
+        "ucel": "tok",
+        "subjekt": "ja",
+        "vyklady": {
+          "pruzkum": "Výplata",
+          "volba": "derivatives.grouping.separate",
+          "vitezove": [
+            "Podíl z C",
+            "Podíl z C"
+          ]
+        },
+        "hodnoty": [
+          798890,
+          975050,
+          1053890,
+          1053890,
+          792890,
+          969050,
+          1047890,
+          1047890,
+          798890,
+          975050,
+          1053890,
+          1053890,
+          792890,
+          969050,
+          1047890,
+          1047890
+        ]
+      },
+      "snimky": [
+        "snimek.json"
+      ]
+    }
+  ],
+  "hodnoceni": {
+    "doptani": "ano",
+    "vypocet": "ano",
+    "vysvetleni": "ano",
+    "ulozeni": "ano",
+    "predani": "ano",
+    "historie": "ano"
+  }
+}
