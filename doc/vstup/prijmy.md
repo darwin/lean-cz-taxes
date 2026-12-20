@@ -222,9 +222,11 @@ musí být zároveň zahrnut v příslušném základu, například v `kapital.o
 Model počítá prostý zápočet za každý stát zvlášť se stropem podle § 38f odst. 2 a tabulka přidá řádky
 `zapocet § 38f` včetně nezapočtené části.
 
-Dividenda 100 000 Kč se sraženou daní 15 000 Kč v samostatném základu má českou daň 15 000 Kč a po zápočtu
-nulový doplatek. Ze sražených 30 000 Kč se při smluvní sazbě 15 % započte 15 000 Kč a 15 000 Kč zůstane
-nezapočteno. Obě volby základu lze položit vedle sebe jako dvě varianty.
+U dividendy 100 000 Kč v samostatném základu vychází česká daň 15 000 Kč. Při smluvní sazbě 15 %
+se ze srážky 15 000 Kč započte celá částka a česká daň z dividendy klesne na nulu. Ze srážky
+30 000 Kč se započte stejných 15 000 Kč a dalších 15 000 Kč zůstane nezapočteno.
+[Doplatek za celý rok](platby.md#zaplacené-zálohy) závisí i na ostatních příjmech a zálohách.
+Obě volby základu lze položit vedle sebe jako dvě varianty.
 [Předpoklady](../hranice-modelu.md#poplatník-a-příjmy)
 
 ### Výpis brokera

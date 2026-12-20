@@ -65,7 +65,9 @@ Směna či dřívější pořizovací cena do letošních plateb nevstupují.
 
 Tabulka odečte od tohoto toku roční daň po zohlednění nároku na bonus. Při mzdě 600 000 Kč a peněžním daru
 10 000 Kč dá `{"prijato":600000,"zaplaceno":10000}` po roční DPFO 532 340 Kč. Výsledek časově přiřazuje daň
-k roku výpočtu. Bez objektu `tok` částku nelze určit.
+k roku výpočtu. U samostatné roční varianty je k tomu potřeba objekt `tok`.
+V [propojeném plánu](../propojene-scenare.md#co-když-jan-navíc-podniká) doplňte do `dalsiTok`
+jen pohyby, které už model nezahrnul automaticky.
 
 Do `castky.tokPoOdvodech` se promítne také daň z mezd a dohod mimo přiznání a vypočtené pojistné.
 Vratku sociálního pojistného zaměstnance uveďte výhradně v `prace.vraceno`. Přičte se k toku,

@@ -13,7 +13,7 @@ knihovnu. Správnou verzi Leanu vybere `elan` podle [lean-toolchain](../lean-too
 - **macOS s Homebrew** dovoluje nainstalovat obojí příkazem `brew install elan-init python`.
   [Balíček elan-init](https://formulae.brew.sh/formula/elan-init)
 - **Ubuntu 24.04** vyžaduje `sudo apt install python3 git curl` a [instalaci elanu](https://lean-lang.org/install/manual/).
-  Potom otevřete nový terminál a vraťte se do adresáře projektu.
+  V Bashi pak načtěte prostředí příkazem `source "$HOME/.elan/env"`.
 
 ```bash
 lake build
@@ -30,8 +30,8 @@ První příkaz `verze 1` v souboru určuje [zápis scénáře](scenare.md#verze
 Při změně roku nebo přidání varianty jej ponechte beze změny.
 [Zobrazení v terminálu](scenare.md#výstup-v-terminálu) můžete upravit volbami `--no-color` nebo `--plain`.
 Při dalších úpravách scénáře stačí spouštět `cz-tax`. Po změně zdrojů Leanu zopakujte `lake build`.
-Vývojáři navíc potřebují Bash a [just](https://just.systems/man/en/packages.html) pro úplnou
-[kontrolu projektu](overeni.md) příkazem `just check`.
+Pro úplnou [kontrolu projektu](overeni.md) příkazem `just check` potřebují vývojáři navíc Bash,
+[just](https://just.systems/man/en/packages.html) a [rumdl ve verzi projektu](vyvoj.md#kontrola-markdownu).
 
 ### Doplňování příkazů
 

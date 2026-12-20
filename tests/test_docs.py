@@ -333,6 +333,21 @@ class DocumentationTests(TerminalCase):
         self.assertEqual(result.split("\n\n")[1] + "\n", expected)
         self.assertIn("+130 294", expected)
 
+    def test_gift_settlement(self):
+        page = (ROOT / "doc/tahak.md").read_text(encoding="utf-8")
+        example, = [body for _, lang, body in blocks(page) if lang == "markdown"]
+        options = ("--ucel", "doplatek", "--strict", "--json")
+        variants = json.loads(self.scenario(example, "run", *options))["varianty"]
+        before, after = (v["platby"]["doplatekDane"] for v in variants)
+        change, = json.loads(self.scenario(example, "diff", *options))
+        delta = change["rozdily"][0]["doplatekDane"]
+        self.assertLess(after, before)
+        self.assertLess(before, 0)
+        self.assertEqual(delta, after - before)
+        self.assertIn(f"Bez daru vychází přeplatek **{money(-before)}**", page)
+        self.assertIn(f"s darem **{money(-after)}**", page)
+        self.assertIn(f"změna salda o **−{money(-delta)}**", page)
+
     def test_article_results(self):
         def annual(page):
             data = self.execute([ROOT / "cz-tax", "run", f"doc/{page}.md", "--json"])

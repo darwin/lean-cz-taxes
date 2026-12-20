@@ -40,12 +40,12 @@ a popis chybějící volby. Není třeba posílat skutečné částky.
 
 ## Vlastní plán
 
-Zkopírujte [vstupní JSON](../examples/spolecnik.json) mimo repozitář a upravte nabídku
-možností. Po změně zadání vygenerujte nové HTML. **I výsledný soubor obsahuje všechny
-vstupy a všechny varianty.** Nástroj původní soubor nepřepíše.
+Uložte kopii [vstupního JSON](../examples/spolecnik.json) mimo repozitář, třeba jako
+`~/moje-dane/plan.json`, a upravte nabídku možností. Po změně zadání zvolte pro HTML nový název.
+**Výsledný soubor obsahuje všechny vstupy a všechny varianty.** Nástroj existující soubor nepřepíše.
 
 ```bash
-python3 -B tools/owner.py `/moje-dane/plan.json --html `/moje-dane/porovnani.html
+python3 -B tools/owner.py ~/moje-dane/plan.json --html ~/moje-dane/porovnani.html
 ```
 
 `rok` je podporovaný kalendářní rok 2025–2027. V `firmy` uveďte pro každou českou s.r.o.
@@ -56,13 +56,14 @@ následující údaje v celých Kč, procenta v celých procentech.
 | `nazev` | Jedinečné pojmenování firmy. Stačí přezdívka. |
 | `podilNaZisku` | Váš podíl na částce určené k výplatě, od 1 do 100 %. Zadejte skutečný poměr pro výplatu. |
 | `vysledekPredMzdou` | Letošní účetní výsledek před daní a před celým nákladem na vaši mzdu. Ostatní mzdy jsou už zahrnuté. |
-| `mzdyPoPololeti` | Nabídka dvojic měsíčních hrubých mezd. Například `[60000,90000]` znamená šest měsíců po 60 000 Kč a šest po 90 000 Kč. Nula v dalších firmách znamená pololetí bez pracovního vztahu. |
+| `mzdyPoPololeti` | Nabídka dvojic měsíčních hrubých mezd. Například `[[60000,60000],[60000,90000]]` porovná stálou mzdu 60 000 Kč se zvýšením na 90 000 Kč od července. První firma vyžaduje kladnou mzdu v obou pololetích. U dalších firem znamená nula pololetí bez pracovního vztahu. |
 | `starsiZisk` | Doložená část dřívějšího zisku dostupná pro výplatu letos. |
 | `vyplaty` | Nabídka celkových výplat všem společníkům ze staršího zisku včetně případné nuly. Váš hrubý podíl musí vyjít v celých Kč. |
 
 Volitelná `zahranicniDividenda` přidá varianty s jedním příjmem v samostatném základu.
 Uveďte stát, hrubý příjem v Kč, skutečně sraženou daň v Kč a doložený smluvní limit
-v procentech podle [pravidel vstupu pro zápočet](vstup/prijmy.md#zahraniční-příjmy-a-zápočet).
+v celých procentech. [Podrobnější roční vstup](vstup/prijmy.md#zahraniční-příjmy-a-zápočet)
+umožňuje zadat i desetinnou sazbu.
 V příkladu je stát i limit smyšlený. Bez tohoto objektu se volba v HTML nenabízí.
 
 ## Jak číst výsledek

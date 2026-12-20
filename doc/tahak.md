@@ -24,8 +24,16 @@ varianta S darem z Bez daru
 ```
 ````
 
-V kořeni projektu spusťte `./cz-tax diff ~/moje-dane/plan.md --ucel doplatek --strict`.
-Cestu přizpůsobte umístění souboru. Kladné saldo znamená doplatek, záporné přeplatek.
+V kořeni projektu spusťte oba příkazy. Cestu přizpůsobte umístění souboru.
+
+```bash
+./cz-tax run ~/moje-dane/plan.md --ucel doplatek --strict
+./cz-tax diff ~/moje-dane/plan.md --ucel doplatek --strict
+```
+
+`run` ukáže [saldo daně](vystup.md#proč-přeplatek-nesnižuje-roční-daň) každé varianty.
+Kladná částka znamená doplatek, záporná přeplatek. Bez daru vychází přeplatek **840 Kč**,
+s darem **2 640 Kč**. Výsledek `diff` je změna salda o **−1 800 Kč**. Přeplatek se tedy zvýšil o 1 800 Kč.
 
 ## Zápis v bloku `dane`
 

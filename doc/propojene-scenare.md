@@ -202,7 +202,7 @@ Otevřete ji v prohlížeči. U `atelier.vyplataZisku` zvolte 500 000 Kč, stisk
 a přesuňte výplatu do Dílny. Zkuste i zvýšení mzdy jen ve druhém pololetí.
 
 ```bash
-./cz-tax report examples/scenare/spolecnik.md --pruzkum "Výplaty" --html > vyplaty.html
+./cz-tax report examples/scenare/spolecnik.md --pruzkum "Výplaty" --html > ~/vyplaty.html
 ```
 
 Všech 288 možností připraví Lean předem. Zpráva funguje bez internetu a obsahuje i údaje dalších osob

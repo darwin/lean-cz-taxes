@@ -125,7 +125,8 @@ na okolí zlomu a mezi dva sousední úseky může vložit krátký přechodový
 
 `python3 tools/report.py examples/scenare/osvc.md` sestaví z dokladu srovnání variant v Markdownu.
 Stejný výstup pro Markdown dává `./cz-tax report examples/scenare/osvc.md`. S přepínačem
-`--html` dostanete samostatnou stránku pro prohlížeč.
+`--html` dostanete samostatnou stránku pro prohlížeč. Zvolte nový soubor mimo repozitář.
+Přesměrování `>` může přepsat starší zprávu ještě před kontrolou vstupu.
 
 ```bash
 ./cz-tax report examples/scenare/osvc.md --html > ~/srovnani.html
@@ -215,9 +216,11 @@ dřívější podání počítá k poslednímu dni lhůty.
 U platby uvádí JSON den podání `podaniPrehledu` a den pro výpočet splatnosti `rozhodnePodani`. Samostatný
 příkaz `terminy` přijímá pro tyto výjimky přepínače `bezPriznani` a `nesplneniPausalu`.
 
-Živnost s elektronickým přiznáním za rok 2026 podává přiznání a platí doplatek daně do pondělí 3. května
-2027, protože 1. květen je sobota. Oba přehledy podává do 3. června 2027 a doplatky pojistného platí do 11.
-června 2027. Součet záloh a doplatku se rovná roční částce varianty.
+V [ukázce OSVČ](../examples/scenare/osvc.md) s `--lhuta 4` vychází termín přiznání a případného doplatku
+na pondělí 3. května 2027. U obou přehledů kalendář počítá s podáním 3. června a případné doplatky
+pojistného uvádí k 11. červnu. **Částka 59 160 Kč k 3. květnu je celá roční daň** první varianty.
+Pro určení doplatku chybějí [údaje o zaplacených zálohách](vstup/platby.md#zaplacené-zálohy).
+Stejně tak u obou pojistných vidíte roční částky před odečtením záloh.
 
 Samotné lhůty bez částek vypíše `lake exe dpfo terminy soubor.json` se vstupem
 `{"rok":2026,"lhutaPriznani":4}`. Samotný příkaz `terminy` přijme i [odhad roku](vstup/roky.md#rok-bez-vyhlášených-parametrů).
