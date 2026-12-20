@@ -48,4 +48,7 @@ testům EPO stáhne obě zveřejněná schémata XSD a ověří proti nim syntet
 - [Přehled E2E zkoušek](e2e/README.md) sestavuje [generátor](e2e_index.py).
   [Příprava zkoušky](e2e_prepare.py) odděluje pracovní soubory profilů a návštěv.
   [Kontrola záznamů](test_e2e.py) ověřuje i [předání souborů](e2e/postup.md).
+  Původní snímky 0023 a 0024 předcházejí [kontrole hotovosti](../doc/kontrakty.md#kontrola-hotovosti).
+  Při přepočtu test vyžaduje, aby se v dokladech přidal stav `neovereno` a odpovídající upozornění.
+  Poté porovná celý výsledek včetně všech dokladů. Soubory uložené při návštěvě zůstávají beze změny.
   [Přehrání v CLI](fixtures/visits.py) se obejde bez volání agentů.

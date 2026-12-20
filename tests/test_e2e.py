@@ -9,10 +9,31 @@ from e2e_prepare import prepare
 from fixtures import ROOT, temporary_directory
 from fixtures.visits import query
 from scenarios import compile_document
+import snapshots
 
 
 def amounts(result):
     return [item["hodnota"] for item in result["kontrola"]["polozky"]]
+
+
+def expect_unverified_cash(result):
+    """V 0023 a 0024 je ve vsech variantach jediny investor s vypisem bez zustatku."""
+    plans = snapshots.documents(result)
+    brokers = [doc["broker"] for plan in plans for doc in plan["doklady"] if "broker" in doc]
+    if not brokers or any("hotovost" in broker for broker in brokers):
+        return False
+    for broker in brokers:
+        broker["hotovost"] = dict(stav="neovereno", ucty=[], chyby=[], kPosouzeni=[])
+    for plan in plans + ([result] if result["druh"] == "vyklady" else []):
+        control = plan["kontrola"]
+        notices = []
+        for index, item in enumerate(control["polozky"]):
+            context = {k: item[k] for k in ("rok", "nazev", "vyklad", "korekce") if k in item}
+            notices.append(dict(context, id="broker.hotovost", druh="predpoklad", index=index,
+                                pole=item["subjekt"] + ".broker.zustatky",
+                                zprava="Hotovost na účtu nebyla ověřena proti zůstatkům."))
+        control["upozorneni"] = sorted(notices + control["upozorneni"], key=lambda n: n["index"])
+    return True
 
 
 class E2ETests(unittest.TestCase):
@@ -119,6 +140,14 @@ class E2ETests(unittest.TestCase):
                 self.assertIn(snapshot, files)
                 comparison = query(root / snapshot, "compare")
                 self.assertTrue(comparison["shodaVstupu"])
+                if folder.parent.name in ("0023", "0024"):
+                    # Archiv zustane beze zmen. Pro dnesni prepocet overime i presny obsah nove kontroly.
+                    expected = snapshots.load(root / snapshot)
+                    if expect_unverified_cash(expected["vysledek"]):
+                        self.assertFalse(comparison["shodaVysledku"])
+                        self.assertEqual(comparison["vysledky"], [])
+                        self.assertEqual([c["pole"] for c in comparison["kontrola"]], ["upozorneni"])
+                        comparison = snapshots.compare(expected)
                 self.assertTrue(comparison["shodaVysledku"])
 
     def replay(self, path, check):
