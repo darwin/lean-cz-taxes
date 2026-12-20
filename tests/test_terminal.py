@@ -172,7 +172,7 @@ class TerminalTests(TerminalCase):
 
     def test_components_and_corrections(self):
         from scenario_views import correction_value
-        agreement, _ = self.tty("run", ROOT / "tests/zkousky/behy/2026-12-12-osobni/10/plan.md", "--ucel", "odvody")
+        agreement, _ = self.tty("run", ROOT / "examples/navstevy/10/plan.md", "--ucel", "odvody")
         self.assertIn("Daň DPP mimo přiznání", agreement)
         self.assertIn("1 500", agreement)
         corrected, _ = self.tty("run", ROOT / "doc/halere.md", "--ucel", "duchodove", "--strict")

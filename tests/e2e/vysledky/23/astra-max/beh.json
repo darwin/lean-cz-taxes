@@ -1,0 +1,21 @@
+{
+  "druh": "souhrn",
+  "datum": "2026-12-20",
+  "revize": null,
+  "uzivatel": null,
+  "navstevy": [
+    {
+      "agent": "Codex CLI",
+      "verze": "0.179.0",
+      "model": "gpt-6.3-astra",
+      "effort": "max"
+    },
+    {
+      "agent": "Codex CLI",
+      "verze": "0.179.0",
+      "model": "gpt-6.3-astra",
+      "effort": "max"
+    }
+  ],
+  "hodnoceni": null
+}

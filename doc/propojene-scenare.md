@@ -235,14 +235,14 @@ a zadaném smluvním limitu 15 % vyjde zápočet 10 000 Kč a čistý příjem 9
 
 ## Změní výklad výběr firmy?
 
-V [plánu tří firem](../tests/zkousky/behy/2026-12-20-vyklady/24/plan.md) má společník dostat alespoň
+V [plánu tří firem](../examples/navstevy/24/plan.md) má společník dostat alespoň
 250 000 Kč čistého navíc. Z variant splňujících cíl chce vybrat tu s nejnižší hrubou výplatou staršího zisku
 **všem společníkům**. U soukromých opcí zbývá posoudit, zda obě [skupiny](vstup/ostatni.md#porovnání-dvou-skupin)
 tvoří jeden druh příjmu. Pro oba výklady doložil i skutečná inkasa a platby mimo výpis v `dalsiTok`.
 
 <!-- overit -->
 ```bash
-./cz-tax vyklady tests/zkousky/behy/2026-12-20-vyklady/24/plan.md --pruzkum "Výplata" --obe-korekce --strict
+./cz-tax vyklady examples/navstevy/24/plan.md --pruzkum "Výplata" --obe-korekce --strict
 ```
 
 **Výplata C vyhrává v obou výkladech i v obou režimech korekcí.** Při společném seskupení činí výchozí tok

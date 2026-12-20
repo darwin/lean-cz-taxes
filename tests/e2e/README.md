@@ -1,0 +1,49 @@
+# E2E zkoušky s agenty
+
+Při první návštěvě si agent vyžádá podklady a uloží plán. Při druhé ho převezme nový agent bez historie
+rozhovoru. Dokáže navázat a zachovat původní výsledek? Všechny údaje jsou smyšlené.
+
+[Jak zkoušet a hodnotit](postup.md) · [Profily](profily.json) · [Plány pro vlastní výpočty](../../examples/navstevy/README.md)
+
+## Zkoušky
+
+Název otevře zadání bez výsledků. Ve sloupcích profilů najdete poslední pokus včetně případného neúspěchu.
+Číslo za výsledkem označuje řádek v tabulce [nastavení běhu](#nastavení-běhu). Pomlčka znamená, že záznam chybí.
+Starší souhrny a řízená zkouška v jediné relaci nemají hodnocení.
+
+| Zkouška | `astra-max` | `opus-medium` |
+| --- | --- | --- |
+| [01 · Zakázka](zadani/01.md) | [souhrn · 1](vysledky/01/astra-max/rozhovor.md) | — |
+| [02 · Dary](zadani/02.md) | [souhrn · 1](vysledky/02/astra-max/rozhovor.md) | — |
+| [03 · Prodej akcií](zadani/03.md) | [souhrn · 1](vysledky/03/astra-max/rozhovor.md) | — |
+| [04 · Vedlejší živnost](zadani/04.md) | [souhrn · 1](vysledky/04/astra-max/rozhovor.md) | — |
+| [05 · Nájem](zadani/05.md) | [souhrn · 1](vysledky/05/astra-max/rozhovor.md) | — |
+| [06 · Přenos ztráty](zadani/06.md) | [souhrn · 1](vysledky/06/astra-max/rozhovor.md) | — |
+| [07 · Úroky z hypotéky](zadani/07.md) | [souhrn · 1](vysledky/07/astra-max/rozhovor.md) | — |
+| [08 · Zvýšení mzdy](zadani/08.md) | [souhrn · 1](vysledky/08/astra-max/rozhovor.md) | — |
+| [09 · Odhad pro rok 2028](zadani/09.md) | [souhrn · 1](vysledky/09/astra-max/rozhovor.md) | — |
+| [10 · Lednová dohoda](zadani/10.md) | [souhrn · 1](vysledky/10/astra-max/rozhovor.md) | — |
+| [11 · Dítě po půlrocích](zadani/11.md) | [souhrn · 1](vysledky/11/astra-max/rozhovor.md) | — |
+| [12 · Současné hypotéky](zadani/12.md) | [souhrn · 1](vysledky/12/astra-max/rozhovor.md) | — |
+| [13 · Mzda a podíl ve dvou firmách](zadani/13.md) | [souhrn · 1](vysledky/13/astra-max/rozhovor.md) | — |
+| [14 · Dcera vyplácí zisk matce](zadani/14.md) | [souhrn · 1](vysledky/14/astra-max/rozhovor.md) | — |
+| [15 · Původ plnění ze svěřenského fondu](zadani/15.md) | [souhrn · 1](vysledky/15/astra-max/rozhovor.md) | — |
+| [16 · Zahraniční dcera bez smluvních podkladů](zadani/16.md) | [souhrn · 1](vysledky/16/astra-max/rozhovor.md) | — |
+| [17 · Sleva po úhradě služby](zadani/17.md) | [souhrn · 1](vysledky/17/astra-max/rozhovor.md) | — |
+| [18 · Přidat jen jednomu zaměstnanci](zadani/18.md) | [souhrn · 1](vysledky/18/astra-max/rozhovor.md) | — |
+| [19 · Tři roky jedné firmy](zadani/19.md) | [souhrn · 1](vysledky/19/astra-max/rozhovor.md) | — |
+| [20 · Nabídka částek k rozdělení](zadani/20.md) | [souhrn · 1](vysledky/20/astra-max/rozhovor.md) | — |
+| [21 · Cílová výplata ze tří firem](zadani/21.md) | [souhrn · 1](vysledky/21/astra-max/rozhovor.md) | — |
+| [22 · Akcie, opce a futures u brokera](zadani/22.md) | [souhrn · 1](vysledky/22/astra-max/rozhovor.md) | — |
+| [23 · Společník s výpisem brokera](zadani/23.md) | [souhrn · 2](vysledky/23/astra-max/rozhovor.md) | — |
+| [24 · Změní seskupení opcí výběr firmy?](zadani/24.md) | [řízená · 2](vysledky/24/astra-max/rozhovor.md) | — |
+
+## Nastavení běhu
+
+Srovnávejte pokusy se stejnou revizí, zadáním a postupem. Pokud se návštěvy lišily, šipka ukazuje
+změnu od první ke druhé. Uvedené nastavení pochází z relací zkoušených agentů.
+
+| Č. | Profil | Datum | Revize | Agent a verze · model · úsilí |
+| --- | --- | --- | --- | --- |
+| 1 | `astra-max` | 2026-12-19 | neznámá | Codex CLI 0.179.0 · `gpt-6.3-astra` · `max` |
+| 2 | `astra-max` | 2026-12-20 | neznámá | Codex CLI 0.179.0 · `gpt-6.3-astra` · `max` |

@@ -89,11 +89,11 @@ Další témata jsou [v backlogu k posouzení](../BACKLOG.md#k-posouzení). U ka
 4. Co bude při [přidání dalšího roku](vyvoj.md#jak-přidat-zdaňovací-období)
    potřeba aktualizovat a jak ověříme, že starší scénáře stále vycházejí správně?
 
-U zahraničních investic ukázala [zkouška s investorem](../tests/zkousky/behy/2026-12-19-rocni-derivaty/README.md),
+U zahraničních investic ukázala [zkouška s investorem](../tests/e2e/zadani/22.md),
 které obchody lze oddělit. Roční úhrny [derivátů](vstup/ostatni.md#deriváty) vyžadují předchozí posouzení
 druhu příjmu a výdajů. U [výpisu brokera](vstup/prijmy.md#výpis-brokera) lze přepočítat dividendy a spárované
 prodeje akcií. [Rozdíl mezi základy](vysledky.md#jak-vysvětlit-rozdíl) vysvětluje obecná věta pro jednu dividendu.
-Při [návratu společníka](../tests/zkousky/behy/2026-12-20-investor/README.md) stačila oprava jednoho
+Při [návratu společníka](../examples/navstevy/23/plan.md) stačila oprava jednoho
 řádku u osoby a doplnění posouzených opcí ve stejném plánu jako mzda a výplaty ze tří firem.
 Další rozšíření závisí na [výkladu opcí a futures](../BACKLOG.md#výklad-opcí-a-futures).
 

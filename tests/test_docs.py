@@ -13,6 +13,7 @@ import tempfile
 import unittest
 from urllib.parse import unquote, urlsplit
 
+from e2e_index import E2E, render
 from fixtures import ROOT
 from fixtures.console import TerminalCase
 from fixtures.markdown import blocks, scenario_documents
@@ -29,7 +30,6 @@ from scenario_reader import SUPPORTED_VERSIONS
 LINK = re.compile(r'\[[^\]]*\]\((<[^>]+>|(?:[^()\s]|\([^)]*\))+)(?:\s+"[^"]*")?\)')
 ANCHOR = re.compile(r'<a\s+(?:name|id)="([^"]+)"')
 MARKER = re.compile(r"<!-- overit(?:: (\w+))? -->")
-VISIT_FOLDER = r"[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9]+(?:-[a-z0-9]+)*"
 
 
 @lru_cache(maxsize=None)
@@ -89,7 +89,7 @@ def example_command(line):
         return [ROOT / "cz-tax", *shlex.split(line)[1:]]
     if re.fullmatch(r"\./cz-tax (pending|check|compile|show|diff|run|years|report|epo guide) "
                     r"(examples/scenare/[\w-]+|doc/(halere|vystup)"
-                    rf"|tests/zkousky/behy/{VISIT_FOLDER}/[0-9]{{2}}/plan"
+                    r"|examples/navstevy/[0-9]{2}/plan"
                     r"|examples/denik/(vyhled|2025/skutecnost|2026/plan))\.md"
                     r'( --ready| --varianta "[\w -]+")?'
                     r"( --ucel (dan|dan-celkem|odvody|tok|doplatek|duchodove|zdravotni))?( --strict)?( --json)?"
@@ -98,7 +98,7 @@ def example_command(line):
     if line in {
             "./cz-tax vyklady examples/scenare/vyklady.md --ucel dan --strict --obe-korekce",
             "./cz-tax vyklady examples/scenare/zapocet.md --ucel dan --strict --obe-korekce",
-            './cz-tax vyklady tests/zkousky/behy/2026-12-20-vyklady/24/plan.md --pruzkum "Výplata" --obe-korekce --strict',
+            './cz-tax vyklady examples/navstevy/24/plan.md --pruzkum "Výplata" --obe-korekce --strict',
             "./cz-tax report examples/scenare/vyklady.md --vyklady --ucel dan --obe-korekce --html",
             "./cz-tax diff examples/scenare/dite.md --subjekt rodina --ucel dan --strict",
             './cz-tax run examples/scenare/uroky.md --pruzkum "Rozdělení v rodině" --json',
@@ -137,6 +137,9 @@ class DocumentationTests(TerminalCase):
         for path in documents():
             for number, lang, body in blocks(path.read_text(encoding="utf-8")):
                 if lang is None:
+                    # Citace replik muze obsahovat i chybny prikaz.
+                    if path.name == "rozhovor.md" and body.startswith(">"):
+                        continue
                     snippets = re.findall(r"`([^`]+)`", body)
                 elif lang in {"bash", "sh", "shell"}:
                     snippets = body.splitlines()
@@ -225,29 +228,9 @@ class DocumentationTests(TerminalCase):
         self.check_index(folder, folder.rglob("*.py"))
 
     def test_visit_index(self):
-        folder = ROOT / "tests/zkousky"
-        runs = [p for p in (folder / "behy").iterdir() if p.is_dir() and not p.name.startswith(".")]
-        self.check_index(folder, (run / "README.md" for run in runs))
-        cards = {p.stem: p for p in (folder / "zadani").glob("*.md")}
-        for run in runs:
-            self.assertIsNotNone(re.fullmatch(VISIT_FOLDER, run.name), run.name)
-            cases = [p for p in run.iterdir() if p.is_dir() and not p.name.startswith(".")]
-            self.assertTrue(cases, run.name)
-            self.check_index(run, (case / "plan.md" for case in cases))
-            links = LINK.findall((run / "README.md").read_text(encoding="utf-8"))
-            for case in cases:
-                self.assertIn(case.name, cards, run.name)
-                self.assertIn(f"../../zadani/{case.name}.md", links, run.name)
-
-        index = (folder / "README.md").read_text(encoding="utf-8").splitlines()
-        for number, card in cards.items():
-            with self.subTest(case=number):
-                self.assertRegex(number, r"^[0-9]{2}$")
-                title = card.read_text(encoding="utf-8").splitlines()[0].removeprefix("# ")
-                self.assertTrue(title.startswith(f"{number} · "), title)
-                link = f"zadani/{card.name}"
-                rows = [line for line in index if line.startswith(f"| [{title}]({link})")]
-                self.assertEqual(len(rows), 1, title)
+        self.assertEqual((E2E / "README.md").read_text(encoding="utf-8"), render(), "Spusťte just e2e-index")
+        examples = ROOT / "examples/navstevy"
+        self.check_index(examples, examples.glob("*/plan.md"))
 
     def test_cztax_index(self):
         folder = ROOT / "CzTax"

@@ -14,8 +14,8 @@
 - [Katalog výpočtů](../skills/cz-taxes/references/vypocty.md) pomůže vybrat příkaz podle otázky.
 - [Příklady podle situace](../examples/README.md) vedou od hotových scénářů k vlastní šabloně.
 - [Tři příběhy](pribehy.md) ukazují, jak s agentem porovnat režimy OSVČ, prodej cenných papírů a přenos ztráty.
-- [Zkouškové rozhovory](../tests/zkousky/README.md) si můžete vyzkoušet se svým agentem.
-  V [záznamech běhů](../tests/zkousky/README.md#záznamy-běhů) najdete doplňující otázky, plány a výsledky obou návštěv.
+- [E2E zkoušky s agenty](../tests/e2e/README.md) si můžete vyzkoušet se svým agentem.
+  V [posledních výsledcích](../tests/e2e/README.md#zkoušky) najdete doplňující otázky, plány a výsledky obou návštěv.
 - [Scénáře v Markdownu](scenare.md) vysvětlují zápis, vkládání podkladů, dědění variant a propojení roků.
 - [Gramatika scénářů](gramatika/v1.md) doplňuje [EBNF](gramatika/v1.ebnf) o [katalog polí v JSON](gramatika/katalog-v1.json)
   a [ověřené příklady](gramatika/priklady.md).

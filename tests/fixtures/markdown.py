@@ -1,4 +1,4 @@
-"""Cteni ukazek v dokumentaci a ve zkouskach s agenty."""
+"""Cteni ukazek v dokumentaci a sdilenych testovacich podkladech."""
 
 import re
 
@@ -9,7 +9,7 @@ FENCE = re.compile(r" {0,3}(`{3,}|~{3,})(.*)")
 
 def scenario_documents():
     """Koren pro nacitani podkladu a cesta ke scenari nebo jeho casti."""
-    for root in (ROOT / "examples", ROOT / "tests/zkousky"):
+    for root in (ROOT / "examples", ROOT / "tests/fixtures"):
         for path in sorted(root.rglob("*.md")):
             yield root, path
 

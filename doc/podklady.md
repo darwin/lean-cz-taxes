@@ -169,7 +169,7 @@ V [plánu s firmami](propojene-scenare.md#změní-výklad-výběr-firmy) přidej
 stejný `--pruzkum` a případně `--obe-korekce`. Snímek zahrnuje i firemní výsledky, převody
 a [výběr podle cíle](vystup.md#jak-číst-porovnání-výkladů). Změny vítězů najdete v `prehled`.
 Při návratu můžete doplnit jen volbu u osoby a původní snímek ověřit bez zdrojových souborů.
-Postup ukazuje [zkouška 24](../tests/zkousky/behy/2026-12-20-vyklady/README.md).
+Postup ukazuje [zkouška 24](../examples/navstevy/24/plan.md).
 Do řady let nelze převzít snímek porovnání ani roční variantu se skupinami.
 
 ### Co ve snímku zůstane

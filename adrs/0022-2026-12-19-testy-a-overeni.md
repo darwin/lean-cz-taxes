@@ -12,9 +12,10 @@ Při úpravě modelu je důležité vědět, odkud každá očekávaná hodnota 
 
 - [Příklady](../examples/README.md) slouží uživatelům. Testy je čtou přímo, aby ověřily zveřejněný postup.
 - [Testy](../tests/README.md) mají společné pomocné funkce v `tests/fixtures/`.
-  U [zkoušek s agenty](../tests/zkousky/README.md) má každý rozhovor stálé číslo a zadání v `zadani/NN.md`.
-  Každý běh má vlastní záznam v `behy/YYYY-MM-DD-slug/` a pod původními čísly plány vybraných rozhovorů.
-  Můžeme tak zopakovat libovolnou část sady a porovnat ji s předchozími běhy.
+  U [E2E zkoušek](../tests/e2e/README.md) má každý rozhovor stálé číslo a zadání bez výsledků.
+  Ukládáme poslední pokus pro každou dvojici čísla a profilu, včetně neúspěchu. Historii uchovává Git.
+  [Postup](../tests/e2e/postup.md) odděluje doslovný přepis, soubory po každé návštěvě a hodnocení.
+  Stejná otázka se dá položit více agentům. Verzi, model a nastavení evidujeme pro každou návštěvu zvlášť.
 - [Vnější případy](../validation/README.md) uchovávají výsledky nezávislých zdrojů podle [ADR 0007](0007-2026-12-09-vnejsi-pripady.md).
   Na tyto soubory odkazují také [doklady korekcí](../CzFixes/README.md).
 - [Nástroje](../tools/README.md) lze spouštět bez importu testů. Důkazy v Leanu zůstávají u příslušných modelů.
@@ -24,7 +25,14 @@ Při úpravě modelu je důležité vědět, odkud každá očekávaná hodnota 
 Kopie uživatelských příkladů v testech by mohly zastarat nezávisle na dokumentaci.
 Sloučení záznamů rozhovorů s úředními případy by ztížilo kontrolu původu očekávaných částek.
 
+Archiv složek podle data vyžadoval při každém opakování nové odkazy a míchal rozsah běhu s verzí scénáře.
+Jediný výsledek bez rozlišení profilu by při vyzkoušení jiného modelu zakryl předchozí srovnání.
+Dodatečná oprava agentova plánu by mohla skrýt změnu, kterou měl test odhalit.
+
 ## Dopady
 
-Kontrola dokumentace i gramatiky zahrnuje plány z obou adresářů `examples/` a `tests/zkousky/`.
+Stabilní [plány pro dvě návštěvy](../examples/navstevy/README.md) slouží dokumentaci i regresním testům.
+Při výměně přepisu se tyto příklady nemění. Neupravené soubory agentů mohou obsahovat i chyby.
+Kontrolujeme záznam a přehráváme doložené výpočty bez volání agentů. Při hodnocení rozhovoru
+odlišujeme správnost výsledku, srozumitelnost odpovědi a zachování původního vstupu.
 Do [přehledu nezávislého ověření](../doc/overeni.md#přehled-a-pokrytí) vstupují jen případy z `validation/`.

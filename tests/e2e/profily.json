@@ -1,0 +1,12 @@
+{
+  "astra-max": {
+    "agent": "Codex CLI",
+    "model": "gpt-6.3-astra",
+    "effort": "max"
+  },
+  "opus-medium": {
+    "agent": "Claude Code",
+    "model": "opus",
+    "effort": "medium"
+  }
+}

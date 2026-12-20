@@ -465,7 +465,7 @@ class CreditTests(ScenarioCase):
             calculate(data, True, "dan", True)
 
 
-INVESTOR = ROOT / "tests/zkousky/behy/2026-12-20-vyklady/24/plan.md"
+INVESTOR = ROOT / "examples/navstevy/24/plan.md"
 
 
 class InvestorTests(ScenarioCase):

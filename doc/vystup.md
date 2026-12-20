@@ -9,7 +9,7 @@ Ve výpisu `--plain` a v tabulce `dpfo` má vlastní sloupec. Částky jsou v K�
 | Otázka | V dokladu hledejte | Jak výsledek číst |
 | --- | --- | --- |
 | Kolik vyšla daň za celý rok? | `castky.danPoBonusu` | Roční daň po započtení nároku na bonus, před vypořádáním plateb |
-| Kolik činí daň včetně srážek mimo přiznání? | `kontrola.polozky[].hodnota` s `--ucel dan-celkem` | Přičte daň z dohod a mezd, která zůstala mimo přiznání. [Příklad s DPP](../tests/zkousky/behy/2026-12-12-osobni/10/plan.md) |
+| Kolik činí daň včetně srážek mimo přiznání? | `kontrola.polozky[].hodnota` s `--ucel dan-celkem` | Přičte daň z dohod a mezd, která zůstala mimo přiznání. [Příklad s DPP](../examples/navstevy/10/plan.md) |
 | Kolik zbývá doplatit? | `platby.doplatekDane` | Kladná částka je doplatek, záporná přeplatek. Pojistná mají vlastní vypořádání. |
 | Kolik zaplatím příště? | `platby.zalohyDalsiObdobi` | Budoucí zálohy jsou oddělené od zaplacených záloh. Zkontrolujte i [lhůtu](nastroje.md#platební-kalendář). |
 | Kolik mi vyplatí jednotliví zaměstnavatelé? | `prace.vyplaty[].ciste` | [Rozpis za měsíc a plátce](vstup/prijmy.md#více-vztahů-a-dpč) uvádí i daň, pojistné a náklad zaměstnavatele. |
@@ -292,7 +292,7 @@ Bez potvrzení jsou tato hodnota a `tokPoOdvodech` neurčené. Pole `zahraniciPo
 `zahranicniDividenda`. V `odvozeno` dané varianty dohledáte vstupy pro jednotlivé zápočty a prodeje,
 v `puvod` jejich umístění v podkladech.
 
-U [dvou hypoték](../tests/zkousky/behy/2026-12-19-propojene/12/plan.md) zůstane ze 170 000 Kč úroků za byt po započtení
+U [dvou hypoték](../examples/navstevy/12/plan.md) zůstane ze 170 000 Kč úroků za byt po započtení
 domu v `hypoteky.byt.poLimitu` částka 90 000 Kč. Rozdíl 80 000 Kč přesahuje strop. Pole `podily` rozdělí
 zbývajících 90 000 Kč mezi žadatele. V `neuplatneno` je jen zbytek po tomto dělení na celé koruny,
 v obou variantách tedy nula. Dopad odpočtu na daň každého z manželů ověřte v jeho dokladu.

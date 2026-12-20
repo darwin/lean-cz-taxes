@@ -6,9 +6,9 @@ Agent potřebuje přístup k tomuto projektu, k soukromé složce se scénáři 
 Stačí mu ukázat [instrukce projektu](../skills/cz-taxes/SKILL.md). Příkazy může spouštět za vás.
 Vyberte si začátek rozhovoru pro [živnost](#první-návštěva) nebo [více firem](#když-máte-podíly-ve-více-firmách).
 
-Předání si můžete vyzkoušet na [smyšlených zadáních bez výsledků](../tests/zkousky/README.md#zkouškové-rozhovory).
-Začněte třeba [rozdělením měsíců mezi rodiče](../tests/zkousky/zadani/11.md)
-nebo [změnou mzdy ve firmě se dvěma zaměstnanci](../tests/zkousky/zadani/18.md).
+Předání si můžete vyzkoušet na [smyšlených zadáních bez výsledků](../tests/e2e/README.md#zkoušky).
+Začněte třeba [rozdělením měsíců mezi rodiče](../tests/e2e/zadani/11.md)
+nebo [změnou mzdy ve firmě se dvěma zaměstnanci](../tests/e2e/zadani/18.md).
 
 ## První návštěva
 

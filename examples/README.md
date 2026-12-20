@@ -10,7 +10,7 @@ po `lake build`. Pro vlastní údaje si [založte scénář mimo repozitář](..
 | Moje otázka | Hotový scénář | Co v něm najdu |
 | --- | --- | --- |
 | Jaké výdaje mám uplatnit? | [Hlavní živnost](scenare/osvc.md) | Tři varianty se stejnými příjmy i platbami, porovnání čistého toku |
-| Vyplatí se přijmout další práci? | [Zakázka](../tests/zkousky/behy/2026-12-12-osobni/01/plan.md) a [zvýšení mzdy od července](../tests/zkousky/behy/2026-12-12-osobni/08/plan.md) | Náklady zakázky nebo měsíce před zvýšením a po něm |
+| Vyplatí se přijmout další práci? | [Zakázka](navstevy/01/plan.md) a [zvýšení mzdy od července](navstevy/08/plan.md) | Náklady zakázky nebo měsíce před zvýšením a po něm |
 | Jak se liší dvě DPP u jednoho a dvou plátců? | [Mzda, dohody a živnost](scenare/prace.md) | Čistá odměna v měsíci a roční dopad srážkové daně |
 | Kolik dostanu z několika firem? | [Dvě s.r.o.](spolecnik.json) | [Porovnání v HTML](../doc/spolecnik.md) se změnou mzdy a výplatou staršího zisku |
 | Kolik má doplatit s.r.o.? | [Hospodářský rok](dppo.json) | [Výpočet DPPO](../doc/dppo.md) po odpisu, ztrátě a zaplacených zálohách |
@@ -22,9 +22,9 @@ po `lake build`. Pro vlastní údaje si [založte scénář mimo repozitář](..
 | Změní haléře výslednou daň? | [Zápočet se mzdou a bez ní](scenare/zapocet.md) | Tři směry zaokrouhlení, rozdíl v zápočtu a vliv slevy |
 | Záleží na seskupení derivátů? | [Dvě skupiny obchodů](scenare/vyklady.md) | Dvě hypotézy, zápočet zahraniční daně a vliv korekcí podle formuláře |
 | Co udělá s daní prodej akcií? | [Zaměstnání a prodej](scenare/domacnost.md) | Dvě ceny lišící se o korunu, společné podklady pro [děti](scenare/spolecne/rodina.md) a [úroky](scenare/spolecne/hypoteka.md) |
-| Jaký bude doplatek? | [Dary](../tests/zkousky/behy/2026-12-12-osobni/02/plan.md) a [hypotéka](../tests/zkousky/behy/2026-12-12-osobni/07/plan.md) | Zaplacené zálohy, změna odpočtu, nahrazení odhadu potvrzením |
-| Co když při zaměstnání podnikám nebo pronajímám byt? | [Vedlejší živnost](../tests/zkousky/behy/2026-12-12-osobni/04/plan.md) a [nájem](../tests/zkousky/behy/2026-12-12-osobni/05/plan.md) | Účast na pojištění nebo volba výdajů z nájmu |
-| Jak se využije ztráta z minulého roku? | [Dva roky podnikání](scenare/roky.md) a [čerpání ve třech letech](../tests/zkousky/behy/2026-12-12-osobni/06/plan.md) | Přenos zůstatku, jeho uplatnění a další rok |
+| Jaký bude doplatek? | [Dary](navstevy/02/plan.md) a [hypotéka](navstevy/07/plan.md) | Zaplacené zálohy, změna odpočtu, nahrazení odhadu potvrzením |
+| Co když při zaměstnání podnikám nebo pronajímám byt? | [Vedlejší živnost](navstevy/04/plan.md) a [nájem](navstevy/05/plan.md) | Účast na pojištění nebo volba výdajů z nájmu |
+| Jak se využije ztráta z minulého roku? | [Dva roky podnikání](scenare/roky.md) a [čerpání ve třech letech](navstevy/06/plan.md) | Přenos zůstatku, jeho uplatnění a další rok |
 | Co když znám jen část údajů? | [Deník OSVČ](denik/README.md) | Od lednového plánu přes uzavření roku až po výhled na další rok |
 
 <!-- overit -->
@@ -40,6 +40,8 @@ po `lake build`. Pro vlastní údaje si [založte scénář mimo repozitář](..
 `diff` ukáže rozdíl proti výchozí variantě. `pending` vypíše otazníky a odhady.
 Pro výpočet hotové části rozpracovaného plánu použijte [`--ready`](../doc/scenare.md#odhady-a-chybějící-údaje).
 `years` spočítá propojené roky.
+
+Další [plány pro dvě návštěvy](navstevy/README.md) ukazují, jak zachovat původní výsledek při změně zadání.
 
 ## Koho změna ovlivní
 
@@ -60,9 +62,9 @@ Vyberte si [hlavní činnost](sablony/osvc.md), [mzdu a zálohy](sablony/zamestn
 [děti a úroky](sablony/domacnost.md), [manžele](sablony/manzele.md),
 [společníka dvou firem](sablony/spolecnik.md) nebo [dva navazující roky](sablony/roky.md).
 
-Chcete si vyzkoušet předání plánu jinému agentovi? Vyberte si [rozhovor](../tests/zkousky/README.md),
-třeba [hypotéku s odhadem úroků](../tests/zkousky/zadani/07.md) nebo [slevu po úhradě služby](../tests/zkousky/zadani/17.md).
-Po druhé návštěvě můžete výsledek porovnat se [záznamy běhů](../tests/zkousky/README.md#záznamy-běhů).
+Chcete si vyzkoušet předání plánu jinému agentovi? Vyberte si [rozhovor](../tests/e2e/README.md),
+třeba [hypotéku s odhadem úroků](../tests/e2e/zadani/07.md) nebo [slevu po úhradě služby](../tests/e2e/zadani/17.md).
+Po druhé návštěvě můžete výsledek porovnat s [posledními výsledky](../tests/e2e/README.md#zkoušky).
 
 ## Ověřuji model
 

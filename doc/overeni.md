@@ -150,7 +150,7 @@ U [mapy nástrojů](../tools/README.md) také vyžaduje odkaz na každý modul, 
 [Přehled testů](../tests/README.md) musí odkazovat na všechny testovací skripty a sdílené pomocné moduly.
 [Mapa rozhraní](../CzTax/README.md) musí odkazovat na každý modul v `CzTax/`. U [rozhodnutí o architektuře](../adrs/README.md)
 ověřujeme jedinečnost čísel a shodu indexu s názvy souborů, daty a titulky v pořadí podle čísla.
-U scénářů a podkladů v `examples/` a `tests/zkousky/` kontrolujeme výslovnou [verzi zápisu](scenare.md#verze-zápisu).
+U scénářů a podkladů v `examples/` a `tests/fixtures/` kontrolujeme výslovnou [verzi zápisu](scenare.md#verze-zápisu).
 Uvedené názvy příkazů a dlouhých voleb `./cz-tax` porovnáváme s parserem CLI také v běžném textu
 a ukázkách shellu bez jejich spuštění. Nabídku šablon kontrolujeme proti souborům a [návodu](podklady.md).
 [Revize dokumentace z 19. 12. 2026](revize-2026-12-19.md) uvádí konkrétní zjištění i meze kontrol.
@@ -259,18 +259,17 @@ průzkumem zkoušíme přes `just check-report` i při tisku.
 
 ### Předání scénáře dalšímu agentovi
 
-[Seznam rozhovorů](../tests/zkousky/README.md) spojuje zadání bez výsledků se záznamy jednotlivých běhů.
-U [rozhovorů 01–10](../tests/zkousky/behy/2026-12-12-osobni/README.md) zaznamenáváme otázky agentů,
-doplněné údaje i výsledné scénáře. [Opakování po vydání katalogu](../tests/zkousky/behy/2026-12-19-opakovani/README.md)
-má vlastní plány a používá stejné očekávané částky. Příkaz `python3 -BEs tests/test_visits.py` v rámci `just check`
-ověří výpočty bez volání agentů. Při doplnění nové varianty nebo roku musí zůstat původní vstup
-i výsledek shodný. Zvlášť sledujeme původ úroků, účast na pojištění, čerpání ztráty a označení odhadu.
+[E2E zkoušky s agenty](../tests/e2e/README.md) ukazují, co se stalo při skutečném rozhovoru.
+Každá buňka přehledu vede na poslední pokus daného profilu. U nových pokusů čtěte přesné otázky,
+odpovědi, přílohy a soubory po každé návštěvě. U starších zkoušek máme pouze souhrny.
+[Postup](../tests/e2e/postup.md) popisuje oddělení relací i způsob hodnocení. Výsledky agentů
+nezapočítáváme mezi vnější případy.
 
-Rozhovory 11–20 pokrývají rodiny, firmy, fond, zahraniční platbu, [dobropis nad CSV](../tests/zkousky/zadani/17.md),
-řadu let a průzkum. Stejný test porovná
-[výsledky obou návštěv](../tests/zkousky/behy/2026-12-19-propojene/README.md)
-a ověří také odmítnutí neúplných podkladů, přepočet ročního snímku a vliv potvrzené nulové mzdy na pořadí možností.
-Tyto příklady ověřují práci se vstupem. Do počtu vnějších případů je nezahrnujeme.
+[Plány pro dvě návštěvy](../examples/navstevy/README.md) jsou stabilní, redakčně upravené příklady.
+Příkaz `python3 -BEs tests/test_visits.py` v rámci `just check` ověří obě části bez volání agentů.
+Při doplnění nové varianty nebo roku musí zůstat původní vstup i výsledek shodný. Zvlášť sledujeme
+původ úroků, účast na pojištění, čerpání ztráty, dobropis, přenos mezi roky, návrat ke snímku,
+výplaty z firem a výpis brokera.
 
 ## Vnější případy
 

@@ -1,6 +1,6 @@
 # Testy projektu
 
-[Vývoj](../doc/vyvoj.md) · [Nástroje](../tools/README.md) · [Zkoušky s agenty](zkousky/README.md) ·
+[Vývoj](../doc/vyvoj.md) · [Nástroje](../tools/README.md) · [E2E zkoušky s agenty](e2e/README.md) ·
 [Vnější případy](../validation/README.md)
 
 Z kořene projektu spusťte `just check-fast` pro rychlou kontrolu nebo `just check` pro všechny místní testy
@@ -38,6 +38,10 @@ testům EPO stáhne obě zveřejněná schémata XSD a ověří proti nim syntet
   a zajistí úklid dočasných adresářů. Test CLI běží samostatně v izolovaném režimu Pythonu.
 - [Scénáře](fixtures/scenario.py) připravují vstup mimo repozitář a spouštějí `cz-tax`.
   [Pseudoterminál](fixtures/console.py) umožňuje otestovat barvy, šířku výstupu i odpovědi na dotazy.
-- [Čtení Markdownu](fixtures/markdown.py) prochází [uživatelské příklady](../examples/README.md)
-  i [záznamy běhů](zkousky/README.md#záznamy-běhů). [Zadání rozhovorů](zkousky/README.md#zkouškové-rozhovory)
-  lze znovu použít při zkoušce s agenty. Uložené plány přepočítáváme bez volání agentů.
+- [Čtení Markdownu](fixtures/markdown.py) prochází [uživatelské příklady](../examples/README.md).
+  [Plány pro dvě návštěvy](../examples/navstevy/README.md) zahrnují i výpis brokera. Porovnáváme ho
+  s [přímo zadanými úhrny](fixtures/prenos.md).
+- [Přehled E2E zkoušek](e2e/README.md) sestavuje [generátor](e2e_index.py).
+  [Příprava zkoušky](e2e_prepare.py) odděluje pracovní soubory profilů a návštěv.
+  [Kontrola záznamů](test_e2e.py) ověřuje i [předání souborů](e2e/postup.md).
+  [Přehrání v CLI](fixtures/visits.py) se obejde bez volání agentů.

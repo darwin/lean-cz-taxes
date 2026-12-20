@@ -13,7 +13,11 @@ def documents():
     yield from sorted(ROOT.glob("*.md"))
     for folder in ("CzLaw", "CzFixes", "CzViews", "CzTax", "adrs", "doc", "backlog", "examples", "skills",
                    "tools", "tests", "validation"):
-        yield from sorted((ROOT / folder).rglob("*.md"))
+        for path in sorted((ROOT / folder).rglob("*.md")):
+            # Soubory predane agentem uchovavame po bajtech, i kdyz obsahuji chybu.
+            if path.match("tests/e2e/vysledky/*/*/*/*.md"):
+                continue
+            yield path
     # Generovana zneni v sources/esbirka overuje source_manifest.py podle SHA-256.
     yield from sorted((ROOT / "sources").glob("*.md"))
 

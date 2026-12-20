@@ -15,11 +15,11 @@ hranice modelu drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
   a projdi diff včetně odkazů, ukázek a bloků `dane`. Výběr dokumentů sdílí rumdl s testy dokumentace.
   Generovaná znění v `sources/esbirka/` ověřuje manifest.
 - **[Testy](tests/README.md)** patří do `tests/`, sdílené pomocné funkce do `tests/fixtures/`.
-  U [zkoušek s agenty](tests/zkousky/README.md) patří zadání bez výsledků do `tests/zkousky/zadani/NN.md`.
-  Běh celé sady nebo její části ulož do `tests/zkousky/behy/YYYY-MM-DD-slug/`. Zachovej čísla rozhovorů
-  a doplň odkaz na běh do přehledu. Na jednotlivé plány odkaž v záznamu běhu.
-  V přehledu i záznamu uveď agenta, jeho verzi, model a `effort` podle relací zkoušených agentů.
-  Případné rozdíly rozliš podle návštěv a rozhovorů. Nedoložené údaje označ jako neznámé.
+  U [E2E zkoušek s agenty](tests/e2e/README.md) zachovej čísla a oddělená zadání bez řešení v `tests/e2e/zadani/`.
+  Pro každou dvojici čísla a [profilu](tests/e2e/profily.json) nahraď jen poslední výsledek v
+  `tests/e2e/vysledky/NN/profil/` včetně neúspěšných pokusů. Ulož [přepis a soubory obou návštěv](tests/e2e/postup.md)
+  bez dodatečných oprav. Zaznamenej skutečného agenta, verzi, model a `effort` pro každou návštěvu.
+  Neznámé údaje nedoplňuj odhadem. Přehled obnov příkazem `just e2e-index`.
   Ukázky pro uživatele v `examples/` ověřuj přímo podle [ADR 0022](adrs/0022-2026-12-19-testy-a-overeni.md).
 - **Struktura `CzLaw/<předpis>/<téma>/`.** Kořen `CzLaw` je české právo, pod ním předpis podle zažité zkratky nebo
   krátkého názvu (`Zdp` = 586/1992 Sb., `Dph` = 235/2004 Sb., `DanovyRad` = 280/2009 Sb., `ZdravotniPojistne` = 592/1992

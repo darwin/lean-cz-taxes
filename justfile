@@ -20,6 +20,19 @@ check-docs: rumdl build
     python3 -BEs tests/test_docs.py
     python3 -BEs tests/test_grammar.py
 
+# priprav oddelene adresare pro obe navstevy, bez volani agentu
+[positional-arguments]
+e2e-prepare +args: build
+    python3 -BEs tests/e2e_prepare.py "$@"
+
+# obnov prehled E2E zkousek z poslednich vysledku bez volani agentu
+e2e-index:
+    python3 -BEs tests/e2e_index.py --write
+
+# prehraj zaznamy E2E zkousek bez volani agentu
+check-e2e: build
+    python3 -BEs tests/test_e2e.py
+
 # over i strukturu pracovnich XML proti obema zverejnenym schematum
 check-epo: build
     python3 -BEs tests/test_epo.py --xsd
@@ -67,6 +80,7 @@ check: check-docs
     python3 -BEs tests/test_environment.py
     python3 -BEs tests/test_planning.py
     python3 -BEs tests/test_visits.py
+    python3 -BEs tests/test_e2e.py
     python3 -BEs tests/test_external_cases.py
     python3 -BEs tools/external_cases.py
 

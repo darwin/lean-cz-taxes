@@ -1,23 +1,21 @@
 #!/usr/bin/env python3
-"""Regrese skutecne vyzkousenych rozhovoru. Modely agentu v CI nespoustime."""
+"""Regrese ukazkovych planu, nezavisle na poslednich vysledcich agentu."""
 
 from contextlib import contextmanager
 import json
 from pathlib import Path
 import shutil
-import subprocess
 import tempfile
 import unittest
 
 from fixtures import ROOT
+from fixtures.visits import query
 
 from model_cli import run_model
 from scenarios import compile_document
 
-CASES = ROOT / "tests/zkousky/behy"
-ORIGINAL = CASES / "2026-12-12-osobni"
-REPEAT = CASES / "2026-12-19-opakovani"
-LINKED = CASES / "2026-12-19-propojene"
+CASES = ROOT / "examples/navstevy"
+ASSIGNMENTS = ROOT / "tests/e2e/zadani"
 
 # Ocekavane vysledky syntetickych prikladu v poradi variant nebo let.
 VISITS = {
@@ -32,14 +30,6 @@ VISITS = {
     "09": ("odvody", [133632, 136632]),
     "10": ("dan-celkem", [1500, 0]),
 }
-
-
-def query(path, command, *args, error=False):
-    proc = subprocess.run([ROOT / "cz-tax", command, path, *args, "--json"],
-                          text=True, encoding="utf-8", capture_output=True, timeout=90)
-    if bool(proc.returncode) != error:
-        raise AssertionError(f"{command} {path}: {proc.stderr or proc.stdout[:300]}")
-    return json.loads(proc.stderr if error else proc.stdout)
 
 
 def calculate(path, purpose, command):
@@ -60,16 +50,16 @@ def first_visit(path):
 
 class VisitTests(unittest.TestCase):
     def test_published_results(self):
-        table = (ORIGINAL / "README.md").read_text(encoding="utf-8").splitlines()
+        table = (CASES / "README.md").read_text(encoding="utf-8").splitlines()
         for name, (purpose, values) in VISITS.items():
             with self.subTest(case=name):
                 row, = [line for line in table if line.startswith(f"| [{name} ")]
                 amounts = [f"{n:,}".replace(",", " ").replace("-", "−") for n in values]
                 self.assertIn(f"]({name}/plan.md) | `{purpose}` | {' a '.join(amounts[:-1])} | {amounts[-1]} |", row)
 
-    def two_visits(self, root, name):
+    def two_visits(self, name):
         purpose, expected = VISITS[name]
-        path = root / name / "plan.md"
+        path = CASES / name / "plan.md"
         doc = compile_document(path)
         key = "roky" if doc.series else "varianty"
         with first_visit(path) as first:
@@ -87,35 +77,36 @@ class VisitTests(unittest.TestCase):
             self.assertEqual(doc.sections[-1].base, doc.sections[0].name)
             self.assertEqual(current["varianty"][-1]["zaklad"], items[0]["nazev"])
         if name == "04":
-            clean = calculate(path.with_name("cisty.md" if root == ORIGINAL else "model.md"), purpose, "check")
+            clean = calculate(path.with_name("model.md"), purpose, "check")
             self.assertEqual(clean["kontrola"]["polozky"][0]["hodnota"], 0)
             pair, = calculate(path, purpose, "diff")
             self.assertEqual(pair["rozdily"][0]["ucast"], {"pred": "ano", "po": "ne"})
         if name == "07":
-            source = "rodina-2026.md" if root == ORIGINAL else "rodina.md"
+            source = "rodina.md"
             self.assertEqual(doc.sections[0].sources["odpocty.uroky"].file, source)
             self.assertEqual(doc.sections[1].sources["odpocty.uroky"].file, "plan.md")
             before, after = query(path, "pending")["oddily"]
-            # V prvni serii byl odhad pouze v proze, v opakovani i primo u hodnoty.
-            estimates = [] if root == ORIGINAL else [("odpocty.uroky", source)]
-            self.assertEqual([(x["pole"], x["soubor"]) for x in before["odhady"]], estimates)
+            self.assertEqual([(x["pole"], x["soubor"]) for x in before["odhady"]], [("odpocty.uroky", source)])
             self.assertEqual(after["odhady"], [])
+            # Pouhe slovni oznaceni odhadu v proze prikaz pending nezachyti.
+            with first_visit(path) as first:
+                shared = first.with_name(source)
+                shared.write_text(shared.read_text(encoding="utf-8").replace("~36", "36"), encoding="utf-8")
+                self.assertEqual(query(first, "pending")["oddily"][0]["odhady"], [])
         if name == "09":
             self.assertEqual([x["odhady"] for x in query(path, "pending")["oddily"]], [[], []])
             self.assertIn("rok.odhad", [n["id"] for n in current["kontrola"]["upozorneni"]])
 
     def test_returning_clients(self):
-        for root in (ORIGINAL, REPEAT):
-            self.assertEqual({p.parent.name for p in root.glob("*/plan.md")}, set(VISITS))
-            for name in VISITS:
-                with self.subTest(root=root.name, case=name):
-                    self.two_visits(root, name)
+        for name in VISITS:
+            with self.subTest(case=name):
+                self.two_visits(name)
 
 
-class LinkedVisitCase(unittest.TestCase):
+class ExtendedVisitTests(unittest.TestCase):
     def both(self, number, *args, command="run", added=1):
         """Zopakuje prvni navstevu i navrat a zkontroluje puvodni cast vysledku."""
-        path = self.root / str(number) / "plan.md"
+        path = CASES / str(number) / "plan.md"
         key = "roky" if command == "years" else "varianty"
         doc = compile_document(path)
         if not doc.series and added == 1:
@@ -127,16 +118,12 @@ class LinkedVisitCase(unittest.TestCase):
         self.assertEqual(initial[key], current[key][:-added])
         return current
 
-
-class ExtendedVisitTests(LinkedVisitCase):
-    root = LINKED
-
     def published(self, number, before, after):
         # Hodnoty z vypoctu i pripadny neurceny vysledek patri do stejneho radku navodu.
         def display(value):
             return "neurčeno" if value is None else f"{value:,}".replace(",", " ")
 
-        lines = (self.root / "README.md").read_text(encoding="utf-8").splitlines()
+        lines = (CASES / "README.md").read_text(encoding="utf-8").splitlines()
         row, = [line for line in lines if line.startswith(f"| [{number} ")]
         self.assertIn(f"]({number}/plan.md) | {display(before)} | {display(after)} |", row)
 
@@ -186,7 +173,7 @@ class ExtendedVisitTests(LinkedVisitCase):
         self.assertEqual(after["fondy"]["skola"]["zustatky"], {"vklad": 120000})
 
     def test_missing_treaty(self):
-        path = self.root / "16/plan.md"
+        path = CASES / "16/plan.md"
         args = ("--subjekt", "vlna", "--ucel", "dppo")
         result = self.both(16, *args)
         before, after = result["kontrola"]["polozky"]
@@ -201,6 +188,8 @@ class ExtendedVisitTests(LinkedVisitCase):
         self.assertEqual((firm["zapocet"], firm["dan"]), (12500, 113350))
 
     def test_vat_credit_note(self):
+        for name in ("platby.csv", "prodeje.csv"):
+            self.assertEqual((CASES / "17" / name).read_bytes(), (ASSIGNMENTS / "17" / name).read_bytes())
         before, after = self.both(17, command="dph")["varianty"]
         self.published(17, before["penize"]["inkaso"], after["penize"]["inkaso"])
         self.assertEqual(before["priznani"][2], after["priznani"][2])
@@ -209,14 +198,14 @@ class ExtendedVisitTests(LinkedVisitCase):
         note, = after["opravy"]
         self.assertEqual((note["obdobiOdberatele"]["do"], note["obdobiDodavatele"]["do"], note["celkem"]),
                          ("2026-04-30", "2026-05-31", -2420))
-        shown = query(self.root / "17/plan.md", "show")["varianty"]
+        shown = query(CASES / "17/plan.md", "show")["varianty"]
         self.assertEqual(shown[0]["vstup"]["dph"]["prodeje"], shown[1]["vstup"]["dph"]["prodeje"])
         self.assertEqual(shown[1]["vstup"]["dph"]["opravy"][0]["zaplaceno"], "2026-05-11")
 
     def test_employees(self):
         before, after = self.annual(18, "dppo", "kruh")
         self.assertEqual(after["firmy"]["kruh"]["naklad"] - before["firmy"]["kruh"]["naklad"], 40140)
-        people = query(self.root / "18/plan.md", "run", "--strict", "--ucel", "tok",
+        people = query(CASES / "18/plan.md", "run", "--strict", "--ucel", "tok",
                        "--subjekt", "karel", "--subjekt", "bara")["varianty"]
         self.assertEqual([v["osoby"]["karel"]["tokPoOdvodech"] for v in people], [427200, 449220])
         self.assertEqual([v["osoby"]["bara"]["tokPoOdvodech"] for v in people], [347928, 347928])
@@ -233,7 +222,7 @@ class ExtendedVisitTests(LinkedVisitCase):
             self.assertEqual(carry["stav"], "kPotvrzeni")
             replay = run_model(row["vstup"], "propojene")
             self.assertEqual(replay["varianty"][0]["firmy"], row["vysledek"]["varianty"][0]["firmy"])
-        path = self.root / "19/plan.md"
+        path = CASES / "19/plan.md"
         incomplete = query(path.with_name("2026.md"), "check", *args, error=True)
         self.assertTrue(any(e.get("pole", "").endswith("jerab.starsiZisk") for e in incomplete["chyby"]))
         with first_visit(path) as first:
@@ -251,7 +240,7 @@ class ExtendedVisitTests(LinkedVisitCase):
         self.assertIsNone(base["varianty"][0]["osoby"]["simona"]["tokPoOdvodech"])
         self.assertEqual(base["varianty"][1]["udaje"]["simona"]["zamestnani"], 0)
         for name, purpose in (("Jen výplaty", "vyplaty"), ("Výplaty obou firem", "tok")):
-            result = query(self.root / "20/plan.md", "run", *args, "--pruzkum", name, "--ucel", purpose)
+            result = query(CASES / "20/plan.md", "run", *args, "--pruzkum", name, "--ucel", purpose)
             group, = result["skupiny"]
             self.assertEqual((group["platne"], group["nepripustne"]), (4, 5))
             self.assertEqual(sorted(r["hodnota"] for r in result["kontrola"]["polozky"]), [0, 25500, 25500, 51000])
@@ -263,31 +252,40 @@ class ExtendedVisitTests(LinkedVisitCase):
                 best, = [v for v in result["varianty"] if v["nazev"] in group["nejlepsi"]]
                 self.assertEqual(best["volby"], {"vlna.vyplataZisku": 60000, "nitka.vyplataZisku": 60000})
 
+    def test_equal_net_payouts(self):
+        result = self.both(21, "--subjekt", "ja", "--ucel", "vyplaty", "--strict")
+        rows = result["varianty"]
+        self.assertEqual([v["osoby"]["ja"]["vyplaty"] for v in rows], [0, 306000, 306000, 255000, 306000])
+        self.assertEqual([v["firmy"]["c"]["nerozdeleno"] for v in rows], [310000, 310000, 310000, 10000, 10000])
+        self.assertEqual(rows[-1]["firmy"]["b"]["nerozdeleno"], 680000)
 
-class InvestorVisitTests(LinkedVisitCase):
-    root = CASES / "2026-12-19-derivaty"
+        table = (CASES / "README.md").read_text(encoding="utf-8").splitlines()
+        for label, row in zip(("Bez výplaty", "A", "B", "C", "B + C"), rows):
+            with self.subTest(case=label):
+                owner = row["osoby"]["ja"]
+                firms = row["firmy"]
+                total = sum(row["udaje"][key]["vyplataZisku"] for key in firms)
+                others = sum(firm["ostatnimHrube"] for firm in firms.values())
+                values = (total, owner["hrubePodily"], owner["vyplaty"], others)
+                self.assertIn(f"| {label} | " + " | ".join(f"{n:,}".replace(",", " ") for n in values) + " |", table)
+                self.assertIsNone(owner["tokPoOdvodech"])
+
+        errors = query(CASES / "21/plan.md", "run", "--subjekt", "ja", "--ucel", "tok", "--strict", error=True)
+        self.assertIn("subjekt.chybi", [e["id"] for e in errors["chyby"]])
 
     def test_foreign_dividend_without_derivatives(self):
         data = self.both(22, "--ucel", "dan", "--strict")
         self.assertEqual([item["hodnota"] for item in data["kontrola"]["polozky"]], [59160, 64160])
-        first, second = compile_document(self.root / "22/plan.md").data["varianty"]
+        first, second = compile_document(CASES / "22/plan.md").data["varianty"]
         self.assertNotIn("ostatni", first)
         self.assertNotIn("ostatni", second)
         source, = first["zapocetZahranicniDane"]
         self.assertEqual(source["dan"], 15000)
         self.assertEqual(second["zapocetZahranicniDane"], [dict(source, dan=10000)])
 
-
-class AnnualInvestorVisitTests(InvestorVisitTests):
-    root = CASES / "2026-12-19-rocni-derivaty"
-
-
-class OwnerInvestorVisitTests(LinkedVisitCase):
-    root = CASES / "2026-12-19-investor"
-
     def test_company_and_private_income(self):
         for name in ("vypis.csv", "poplatky.csv"):
-            self.assertEqual((self.root / "23" / name).read_bytes(), (CASES.parent / "zadani/23" / name).read_bytes())
+            self.assertEqual((CASES / "23" / name).read_bytes(), (ASSIGNMENTS / "23" / name).read_bytes())
         result = self.both(23, "--subjekt", "ja", "--ucel", "tok", "--strict", added=4)
         rows = result["varianty"]
         people = [v["osoby"]["ja"] for v in rows]
@@ -303,16 +301,13 @@ class OwnerInvestorVisitTests(LinkedVisitCase):
             self.assertEqual(sum(f["vyplaceno"] for f in firms.values()), paid)
             self.assertEqual((firms["b"]["poDani"], firms["c"]["poDani"]), (474000, 237000))
 
-
-class LinkedStatementVisitTests(OwnerInvestorVisitTests):
-    root = CASES / "2026-12-20-investor"
-
     def test_statement_matches_original_transfer(self):
-        def calculate_plan(folder):
-            return run_model(compile_document(folder / "23/plan.md").data, "propojene")
+        def calculate_plan(path):
+            return run_model(compile_document(path).data, "propojene")
 
-        previous = calculate_plan(OwnerInvestorVisitTests.root)
-        current = calculate_plan(self.root)
+        previous = calculate_plan(ROOT / "tests/fixtures/prenos.md")
+        current = calculate_plan(CASES / "23/plan.md")
+        self.assertEqual(len(previous["varianty"]), len(current["varianty"]))
         self.assertEqual(len(current["doklady"]), 4)
         self.assertEqual([{k: v for k, v in doc.items() if k != "broker"} for doc in current["doklady"]],
                          previous["doklady"])
@@ -332,10 +327,10 @@ class LinkedStatementVisitTests(OwnerInvestorVisitTests):
 
 class GroupingVisitTests(unittest.TestCase):
     def test_return_with_selection(self):
-        folder = CASES / "2026-12-20-vyklady/24"
+        folder = CASES / "24"
         path = folder / "plan.md"
         for name in ("vypis.csv", "poplatky.csv"):
-            self.assertEqual((folder / name).read_bytes(), (CASES / "2026-12-20-investor/23" / name).read_bytes())
+            self.assertEqual((folder / name).read_bytes(), (ASSIGNMENTS / "23" / name).read_bytes())
         options = ["--pruzkum", "Výplata", "--subjekt", "ja", "--strict"]
         with tempfile.TemporaryDirectory() as tmp:
             snapshot = Path(tmp) / "prvni.json"
@@ -361,31 +356,6 @@ class GroupingVisitTests(unittest.TestCase):
             self.assertEqual([v["hodnota"] for v in initial["vetve"]], [v["hodnota"] for v in current["vetve"]])
             self.assertTrue(query(snapshot, "compare")["shodaVysledku"])
             self.assertEqual(snapshot.read_bytes(), saved)
-
-
-class OwnerVisitTests(LinkedVisitCase):
-    root = CASES / "2026-12-19-spolecnik"
-
-    def test_equal_net_payouts(self):
-        result = self.both(21, "--subjekt", "ja", "--ucel", "vyplaty", "--strict")
-        rows = result["varianty"]
-        self.assertEqual([v["osoby"]["ja"]["vyplaty"] for v in rows], [0, 306000, 306000, 255000, 306000])
-        self.assertEqual([v["firmy"]["c"]["nerozdeleno"] for v in rows], [310000, 310000, 310000, 10000, 10000])
-        self.assertEqual(rows[-1]["firmy"]["b"]["nerozdeleno"], 680000)
-
-        table = (self.root / "README.md").read_text(encoding="utf-8").splitlines()
-        for label, row in zip(("Bez výplaty", "A", "B", "C", "B + C"), rows):
-            with self.subTest(case=label):
-                owner = row["osoby"]["ja"]
-                firms = row["firmy"]
-                total = sum(row["udaje"][key]["vyplataZisku"] for key in firms)
-                others = sum(firm["ostatnimHrube"] for firm in firms.values())
-                values = (total, owner["hrubePodily"], owner["vyplaty"], others)
-                self.assertIn(f"| {label} | " + " | ".join(f"{n:,}".replace(",", " ") for n in values) + " |", table)
-                self.assertIsNone(owner["tokPoOdvodech"])
-
-        errors = query(self.root / "21/plan.md", "run", "--subjekt", "ja", "--ucel", "tok", "--strict", error=True)
-        self.assertIn("subjekt.chybi", [e["id"] for e in errors["chyby"]])
 
 
 if __name__ == "__main__":
