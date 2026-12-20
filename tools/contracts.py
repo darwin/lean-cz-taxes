@@ -30,10 +30,12 @@ def reconcile(entries, notes=None, *, comparing=False):
             closing = broker.get("konecnePozice", {})
             if not isinstance(closing, dict):
                 raise ValueError(f"{year} / {owner} · broker.konecnePozice vyžaduje stavy podle ID kontraktu.")
+            # Jen prosincovy konec roku doklada preneseni pozice do dalsiho obdobi.
+            annual = "vypisDo" not in broker or broker["vypisDo"] == f"{year}-12-31"
             for contract, state in closing.items():
                 periods = states.setdefault((owner, contract), [])
                 periods.append(i)
-                if isinstance(state, dict) and state.get("mnozstvi") and i + 1 < len(entries):
+                if annual and isinstance(state, dict) and state.get("mnozstvi") and i + 1 < len(entries):
                     periods.append(i + 1)
             events = broker.get("kontrakty", {})
             if not isinstance(events, dict):
@@ -115,8 +117,8 @@ def checks(data, notes, subjects, *, include_cash=False):
 
 def partial(data, both, purpose, notes, subjects, skipped):
     """Castecny vysledek uchova puvodni radky i ve snimku. Zadny danovy odhad za neuplny druh."""
-    results = list(checks(data, notes, subjects))
-    if not any(r["vynechane"] for r in results):
+    results = list(checks(data, notes, subjects, include_cash=True))
+    if not any(r["vynechane"] or r.get("prubezny") for r in results):
         return None
     period = results[0]["rok"]
     if period != results[-1]["rok"]:
@@ -157,15 +159,20 @@ def inspect(document, args):
     lines = []
     for row in result:
         lines.append(f"{row['rok']} · {row['nazev']} · {row['subjekt']} · pohyby kontraktů podle výpisu v Kč")
+        interim = row.get("prubezny", False)
+        date = row["vypisDo"] if interim else f"31. 12. {row['rok']}"
+        if interim:
+            lines.append(f"  Průběžný výpis do {date} · roční výsledek neurčen")
         lines.extend("  " + line for line in cash_lines(row["hotovost"]))
         if not (row["pozice"] or row["vynechane"]):
             continue
         for p in row["pozice"]:
             ends = ", ".join(part["uzavreni"] or "otevřeno" for part in p["casti"])
             lines.append(f"  {p['kontrakt']} · {p['otevreni']} → {ends} · tok {p['tok']}")
-            if p["zbyvaNaKonciRoku"] or len(p["casti"]) > 1:
+            balance = p["zbyvaKVypisu" if interim else "zbyvaNaKonciRoku"]
+            if balance or len(p["casti"]) > 1:
                 trace = " → ".join(f"{r['udalost']} ({r['zbyva']})" for r in p["prubeh"])
-                lines.append(f"    Zůstatky · {trace} · k 31. 12. {row['rok']} zbývá {p['zbyvaNaKonciRoku']}")
+                lines.append(f"    Zůstatky · {trace} · k {date} zbývá {balance}")
         for skipped in row["vynechane"]:
             lines.append(f"  Vynecháno {skipped['kontrakt']} ({', '.join(skipped['udalosti'])}) · {skipped['duvod']}")
         lines.append(f"  Dílčí tok {row['dilciTok']} · celkem neurčeno" if row["celkem"] is None

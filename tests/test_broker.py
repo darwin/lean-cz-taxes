@@ -538,6 +538,75 @@ class CashTests(ScenarioCase):
     def inspect(self):
         return run_model(dict(rok=2026, broker=self.broker), "kontrakty")
 
+    def test_interim_positions(self):
+        events = (EXAMPLES / "kontrakty/otevrene.csv").read_text()
+        (self.root / "udalosti.csv").write_text(events)
+        code = """broker.metodaKurzu = denni
+broker.uplnyPocatek = ano
+broker.vypisDo = 30.11.2026
+broker.kontrakty = csv udalosti.csv
+broker.konecnePozice.rijen.mnozstvi = 2
+broker.konecnePozice.rijen.doklad = "Listopadový výpis"
+broker.zustatky.usd.mena = USD
+broker.zustatky.usd.pocatek = 5000
+broker.zustatky.usd.konec = 8600"""
+        path = self.write("rok 2026\nvarianta Listopad\n" + code)
+        report, = json.loads(self.cli("kontrakty", path, "--strict", "--json"))["varianty"]
+        self.assertTrue(report["prubezny"])
+        self.assertEqual((report["vypisDo"], report["dilciTok"], report["celkem"]), ("2026-11-30", 72000, None))
+        self.assertEqual(report["vyklady"], [])
+        self.assertEqual(report["hotovost"]["stav"], "souhlasi")
+        position = report["pozice"][1]
+        self.assertNotIn("zbyvaNaKonciRoku", position)
+        self.assertEqual(position["zbyvaKVypisu"], 2)
+        text = self.cli("kontrakty", path)
+        self.assertIn("k 2026-11-30 zbývá 2", text)
+        self.assertNotIn("31. 12.", text)
+        for cmd in ("run", "check", "vyklady"):
+            self.assertIn("průběžný výpis", self.cli(cmd, path, "--strict", error=True))
+        partial = json.loads(self.cli("vyklady", path, "--json"))
+        self.assertEqual(partial["doklady"], [])
+        self.assertFalse(partial["kontrola"]["uplne"])
+        self.assertEqual(partial["neuplneKontrakty"][0]["vypisDo"], "2026-11-30")
+        saved = self.root / "stav.json"
+        self.cli("snapshot", path, "--vyklady", "--out", saved)
+        self.assertTrue(json.loads(self.cli("compare", saved, "--json"))["shodaVysledku"])
+        # Listopadovy stav nedoklada prevod dvou kusu do dalsiho roku.
+        series = self.write("roky\nrok 2026\n" + code + "\nrok 2027\nzamestnani = 600000", "roky.md")
+        audit, = json.loads(self.cli("kontrakty", series, "--strict", "--json"))["varianty"]
+        self.assertEqual(audit["vypisDo"], "2026-11-30")
+        self.assertIn("průběžný výpis", self.cli("years", series, error=True))
+        self.broker = compile_document(path).data["varianty"][0]["broker"]
+        del self.broker["konecnePozice"]
+        self.assertIn("k 2026-11-30", self.inspect()["vynechane"][0]["duvod"])
+        del self.broker["zustatky"]
+        self.broker["vypisDo"] = "2026-10-13"
+        self.assertIn("po konci výpisu", self.inspect()["vynechane"][0]["duvod"])
+
+    def test_statement_period(self):
+        original = run_model(self.data)["varianty"][0]["castky"]
+        self.broker["vypisDo"] = "2026-12-31"
+        self.assertFalse(self.inspect()["prubezny"])
+        self.assertEqual(run_model(self.data)["varianty"][0]["castky"], original)
+        for day in ("2025-12-31", "2026-02-29", "2026-1-1", None):
+            self.broker["vypisDo"] = day
+            with self.assertRaisesRegex(ValueError, "vypisDo"):
+                self.inspect()
+        self.broker["vypisDo"] = "2026-01-01"
+        with self.assertRaisesRegex(ValueError, "po konci výpisu"):
+            self.inspect()
+        balance = dict(mena="EUR", pocatek=20, konec=10)
+        payment = dict(den="2026-06-30", mena="EUR", castka=10, smer="vydaj", druh="vyber", doklad="P")
+        self.broker = dict(metodaKurzu="denni", vypisDo="2026-06-30", zustatky=dict(z=balance), pohyby=dict(p=payment))
+        self.assertEqual(self.inspect()["hotovost"]["stav"], "souhlasi")
+        plan = dict(druh="propojeny", rok=2026, subjekty=dict(ja=dict(druh="osoba", nazev="Já")),
+                    varianty=[dict(nazev="Výpis", udaje=dict(ja=dict(broker=self.broker)))])
+        with self.assertRaisesRegex(ValueError, "průběžný výpis"):
+            run_model(plan, "propojene")
+        payment["den"] = "2026-07-01"
+        with self.assertRaisesRegex(ValueError, "po konci výpisu"):
+            self.inspect()
+
     def test_group_review_and_row_override(self):
         baseline = run_model(self.data)["varianty"][0]["castky"]
         deposit = dict(den="2026-03-26", mena="EUR", castka=2, smer="prijem", druh="urok")

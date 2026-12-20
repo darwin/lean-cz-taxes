@@ -162,7 +162,13 @@ private def inOrder (a b : Event) : Bool :=
   else decide (a.id ≤ b.id)
 
 /-- Mnozstvi overujeme podle dne obchodu. Platby si ponechavaji svuj vlastni rok. -/
-def reconstruct (events : List Event) (year : Nat) (confirmed : Option Nat) : Except String Batch := do
+def reconstruct (events : List Event) (year : Nat) (confirmed : Option Nat)
+    (through : Option PlainDate := none) : Except String Batch := do
+  let date := (through.map toString).getD s!"31. 12. {year}"
+  if let some day := through then
+    for e in events do
+      if earlier day e.trade || earlier day e.paid || e.fees.any (fun f => earlier day f.paid) then
+        throw s!"{e.id}: obchod nebo platba po konci výpisu {day}."
   let [o] := events.filter (·.action == "otevreni")
     | throw "Doložte právě jedno otevření a úplnou počáteční pozici."
   checkEvents o events
@@ -198,10 +204,10 @@ def reconstruct (events : List Event) (year : Nat) (confirmed : Option Nat) : Ex
     balances := (e.id, rest.quantity) :: balances
     if e.trade.year.toInt ≤ (year : Int) then remaining := rest.quantity
   if confirmed.any (· != remaining) then
-    throw s!"Konečný stav k 31. 12. {year} nesouhlasí, podle obchodů zbývá {remaining}."
+    throw s!"Konečný stav k {date} nesouhlasí, podle obchodů zbývá {remaining}."
   if opening.quantity > 0 then
     if confirmed.isNone || remaining == 0 then
-      throw s!"Doložte uzavření nebo broker.konecnePozice.{o.contract} k 31. 12. {year} včetně množství a dokladu."
+      throw s!"Doložte uzavření nebo broker.konecnePozice.{o.contract} k {date} včetně množství a dokladu."
     parts := ⟨opening, none, none, opening :: daily.reverse, opening.quantity != o.quantity⟩ :: parts
   if !(events.any (fun e => e.year == year || e.fees.any (·.paid.year.toInt == (year : Int)))) &&
       !(events.any (·.year < year) && events.any (·.year > year)) && remaining == 0 then

@@ -42,12 +42,13 @@ private def comparisons (value : Json) (linked : Bool) :
         openFor := id :: openFor
         rows := (manual.map fun item => (id, item.2.facts)) ++ rows
       let .ok (.obj raw) := person.getObjVal? "broker" | continue
+      let b : InputObj := ⟨path ++ ".broker", raw⟩
+      Broker.requireAnnual year b
       if raw.contains "udalosti" && (Params.ofYear? year).isSome then
         let report ← Broker.prepare year path person (pending := true)
         if !report.missing.isEmpty then openFor := id :: openFor
         rows := (report.rows.map fun row => (id, row.facts)) ++ rows
       unless raw.contains "kontrakty" do continue
-      let b : InputObj := ⟨path ++ ".broker", raw⟩
       let l ← Broker.ledger year b (← requiredText b "metodaKurzu") {}
       positions := l.positions ++ positions
       if !l.skipped.isEmpty then

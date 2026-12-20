@@ -86,6 +86,21 @@ a přiřazené poplatky `poplatek`. Do `broker.pohyby` je znovu nepřidávejte.
 V `hotovost.mezisoucty` porovnejte `vypocteno` a `castka`. I při shodě celkového zůstatku
 zastaví rozdíl v jediném druhu roční výpočet.
 
+## Průběžný výpis
+
+Končí-li výpis před 31. prosincem, uveďte poslední zahrnutý den, například `broker.vypisDo = 2026-11-30`.
+Začátkem období zůstává 1. leden. K uvedenému dni doložte zůstatky, případné mezisoučty i počty
+otevřených kusů v `broker.konecnePozice`. Pozice se řídí dnem obchodu, hotovost dnem platby.
+Platby po konci výpisu do těchto podkladů nezařazujte.
+
+Příkaz `kontrakty --strict` zkontroluje předložené období. V JSON najdete `prubezny = true`,
+`vypisDo`, u pozic `zbyvaKVypisu` a za kontrakty jen `dilciTok`. Roční `celkem` zůstane `null`.
+Příkaz `vyklady` bez přepínače `--strict` umí uložit dílčí přehled bez daně i do snímku přes
+`snapshot --vyklady`. Roční výpočet a přísné porovnání vyžadují doplnění zbytku roku.
+
+Bez `vypisDo` se předpokládá celý rok. Stejný význam má datum 31. prosince. Před změnou data
+doplňte chybějící pohyby a nahraďte průběžnou rekapitulaci i stav otevřených pozic ročními podklady.
+
 ## Co připravit z výpisu
 
 Uveďte `broker.metodaKurzu` a doložte všechny počáteční pozice pomocí `broker.uplnyPocatek = ano`.
@@ -117,7 +132,8 @@ podle [pravidel toku](rozhodnuti/0024-2026-12-20-tok-brokera.md). Odstraňte odp
 
 V [ukázce otevřených opcí](../examples/scenare/otevrene.md) dokládá samostatná rekapitulace dva dosud
 otevřené cally. V `broker.konecnePozice` je `id` shodné s hodnotou `kontrakt`. Zadejte
-`mnozstvi` k 31. prosinci a označení zdroje `doklad`. Při ručním zápisu použijte například
+`mnozstvi` k 31. prosinci nebo ke konci [průběžného výpisu](#průběžný-výpis) a označení zdroje `doklad`.
+Při ručním zápisu použijte například
 `broker.konecnePozice.rijen.mnozstvi = 2` a `broker.konecnePozice.rijen.doklad = "Roční stav"`.
 
 <!-- overit -->

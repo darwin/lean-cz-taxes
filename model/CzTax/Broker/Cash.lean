@@ -5,6 +5,18 @@ import CzTax.Broker.Money
 namespace CzTax.Broker
 open Lean
 
+/-- Bez data jde jako dosud o podklady za cely rok. -/
+def interimEnd (year : Nat) (b : InputObj) : Except String (Option Std.Time.PlainDate) := do
+  unless b.fields.contains "vypisDo" do return none
+  let day ← requiredDate b "vypisDo"
+  if day.year.toInt != (year : Int) then throw s!"{b.path}.vypisDo: datum mimo zadaný rok"
+  return if toString day == s!"{year}-12-31" then none else some day
+
+def requireAnnual (year : Nat) (b : InputObj) : Except String Unit := do
+  if let some day ← interimEnd year b then
+    throw (s!"{b.path}.vypisDo: průběžný výpis do {day}. Pro roční výpočet doložte výpis k 31. 12. {year}. " ++
+      "Dílčí přehled zobrazí příkaz kontrakty.")
+
 structure CashAudit where
   status : String := "neovereno"
   rows : Array Json := #[]
@@ -149,7 +161,9 @@ private def collect (b : InputObj) (year : Nat) : Except String (Array Movement 
       else
         let kind ← label a "druh"
         unless ["dividenda", "prodejAkcie"].contains kind do throw s!"{a.path}.druh: neznámá událost {kind}"
-        items := items.push (← movement a kind false)
+        let payment ← movement a kind false
+        if payment.day.year.toInt != (year : Int) then throw s!"{a.path}.den: datum mimo zadaný rok"
+        items := items.push payment
         items := items.push (← movement a "srazka" true owner "srazka")
         if a.fields.contains "nakup" then items := items.push (← movement (← a.object "nakup" costKeys) "nakupAkcie" true owner)
       for (fee, f) in ← records a (if contract then "nakladyKontraktu" else "poplatky") do
@@ -194,7 +208,7 @@ private def checkSubtotals (b : InputObj) (items : Array Movement) (accounts : S
   return (rows, errors)
 
 /-- Nezavisle pocty a hrube obraty mohou zachytit i chyby se vzajemne opacnymi znamenky. -/
-def auditCash (year : Nat) (b : InputObj) : Except String CashAudit := do
+def auditCash (year : Nat) (b : InputObj) (through : Option Std.Time.PlainDate := none) : Except String CashAudit := do
   let required ← flag b "overitHotovost"
   if b.fields.contains "posouzeni" && !b.fields.contains "pohyby" then
     throw s!"{b.path}.posouzeni: chybí další pohyby"
@@ -202,6 +216,10 @@ def auditCash (year : Nat) (b : InputObj) : Except String CashAudit := do
   let states ← records b "zustatky"
   if states.isEmpty then throw s!"{b.path}.zustatky: doložte počáteční a konečné zůstatky za účet a měnu"
   let (items, pending) ← collect b year
+  if let some day := through then
+    for item in items do
+      if item.day.toEpochDay.val > day.toEpochDay.val then
+        throw s!"{item.field}: platba {item.day} je po konci výpisu {day}"
   let mut seen : Std.HashSet (String × String) := {}
   let mut rows := #[]
   let mut errors := #[]

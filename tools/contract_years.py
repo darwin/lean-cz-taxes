@@ -36,6 +36,8 @@ def compare(data, both, purpose, strict, notes, subjects):
         raise ValueError(f"Pro porovnání vyberte --subjekt {owner}.")
     saved = []
     for entry, facts in zip(entries, inputs):
+        if facts.get("prubezny"):
+            raise ValueError(f"{entry['rok']} · průběžný výpis do {facts['vypisDo']}. Viz příkaz kontrakty.")
         who = people(entry)[owner]
         old = who.get("volbaVykladu", {})
         if not isinstance(old, dict) or set(old) - {"kontrakty"} or (

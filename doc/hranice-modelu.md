@@ -95,6 +95,8 @@ zakládá povinnost přímo odstavec 7.
   a účtech, případně i s dodanými mezisoučty po druzích. Shoda sama nezaručuje úplnost ani věcnou správnost.
   Další pohyby v `broker.pohyby` slouží jen ke kontrole. Daňové posouzení zadává uživatel za druh
   nebo jednotlivě. U druhu `ostatni` je vždy potřeba posoudit každý řádek.
+  [Průběžný výpis](kontrakty.md#průběžný-výpis) od začátku roku umožňuje zkontrolovat stav
+  k zadanému dni. Roční výpočet vyžaduje podklady do 31. prosince.
   [Spárované prodeje](vstup/prijmy.md#spárované-prodeje-akcií) vyžadují úplný výpis za rok, přímé nabytí,
   přiřazené náklady a nulovou zahraniční srážku. Výběr kusů a přeměny model neřeší. Celá dávka vázaná
   na opci patří do [vypořádání akciemi](kontrakty.md#vypořádání-akciemi).

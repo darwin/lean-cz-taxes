@@ -167,13 +167,14 @@ private def sale (a : InputObj) (pay : Payment) (method : String) (initial : Rat
 private def readBroker (j : InputObj) :=
   j.object "broker" ["metodaKurzu", "zaklad", "udalosti", "potvrzeni", "vsechnyProdeje", "kontrakty",
     "uplnyPocatek", "dalsiZbytkove", "konecnePozice", "zustatky", "pohyby", "overitHotovost",
-    "posouzeni", "mezisoucty"]
+    "posouzeni", "mezisoucty", "vypisDo"]
 
 def prepare (year : Nat) (path : String) (input : Json) (mode : ViewInput.Mode := .single)
     (pending := false) : Except String Prepared := do
   let .ok fields := input.getObj? | throw s!"{path} musí být objekt"
   let j : InputObj := ⟨path, fields⟩
   let b ← readBroker j
+  unless pending do requireAnnual year b
   if (Params.ofYear? year).isNone || fields.contains "spoluprace" then
     throw s!"{b.path}: očekávám roční výpočet jedné osoby za rok 2025 až 2027"
   let method ← requiredText b "metodaKurzu"
@@ -257,14 +258,17 @@ def inspectContracts (value : Json) : Except String String := do
   let root ← inputObj "$" value ["rok", "broker"]
   let year := (← requiredAmount root "rok").toNat
   let b ← readBroker root
+  let through ← interimEnd year b
   let method ← requiredText b "metodaKurzu"
   checkMethod b.path method
   let audit ← if b.fields.contains "kontrakty" || b.fields.contains "konecnePozice" then
-    ledger year b method { methods := ({} : Std.TreeMap Int String).insert year method }
+    ledger year b method { methods := ({} : Std.TreeMap Int String).insert year method } through
     else pure ({} : Ledger)
-  let cash ← auditCash year b
-  let result := (audit.json year).setObjVal! "hotovost" cash.json
-  let result := if !cash.errors.isEmpty || !cash.pending.isEmpty then result.setObjVal! "celkem" .null else result
+  let cash ← auditCash year b through
+  let mut result := (audit.json year through).setObjVal! "hotovost" cash.json
+  if b.fields.contains "vypisDo" then
+    result := (result.setObjVal! "vypisDo" (b.field "vypisDo" .null)).setObjVal! "prubezny" (toJson through.isSome)
+  if !cash.errors.isEmpty || !cash.pending.isEmpty then result := result.setObjVal! "celkem" .null
   return result.compress
 
 end CzTax.Broker

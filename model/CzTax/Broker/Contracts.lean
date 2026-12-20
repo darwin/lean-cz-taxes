@@ -74,7 +74,8 @@ def Ledger.positions (l : Ledger) := l.batches.flatMap (·.parts)
 def Ledger.cash (l : Ledger) (year : Nat) : Rat :=
   ((l.batches.flatMap (·.events)).map (·.cash year)).sum
 
-def Ledger.json (l : Ledger) (year : Nat) : Json :=
+def Ledger.json (l : Ledger) (year : Nat) (through : Option Std.Time.PlainDate := none) : Json :=
+  let balanceKey := if through.isSome then "zbyvaKVypisu" else "zbyvaNaKonciRoku"
   let part (p : Position) := Json.mkObj [("uzavreni", toJson (p.closing.map (·.id))),
     ("mnozstvi", toJson p.opening.quantity), ("premieKc", amountJson p.opening.amount),
     ("poplatkyOtevreniKc", amountJson p.opening.charges)]
@@ -83,18 +84,19 @@ def Ledger.json (l : Ledger) (year : Nat) : Json :=
     let history := p.balances.map fun (id, count) => Json.mkObj [("udalost", toJson id), ("zbyva", toJson count)]
     Json.mkObj [("kontrakt", toJson p.opening.contract), ("otevreni", toJson p.opening.id),
       ("uzavreni", toJson (close.map (·.id))), ("mnozstvi", toJson p.opening.quantity),
-      ("akcie", toJson (close.bind (·.stock))), ("zbyvaNaKonciRoku", toJson p.remaining),
+      ("akcie", toJson (close.bind (·.stock))), (balanceKey, toJson p.remaining),
       ("prubeh", toJson history), ("casti", toJson (p.parts.map part)),
       ("udalosti", toJson (p.events.map (·.id))), ("tok", amountJson (p.events.map (·.cash year)).sum)]
-  Json.mkObj [("vyklady", toJson ((available l.positions).map (·.spec.id))),
+  Json.mkObj [("vyklady", if through.isSome then .arr #[] else toJson ((available l.positions).map (·.spec.id))),
     ("pozice", toJson (l.batches.map position)), ("prepocet", Json.mkObj l.converted),
     ("vynechane", toJson l.skipped), ("dilciTok", amountJson (l.cash year)),
-    ("celkem", if l.skipped.isEmpty then amountJson (l.cash year) else .null)]
+    ("celkem", if l.skipped.isEmpty && through.isNone then amountJson (l.cash year) else .null)]
 
 private def omission (id : String) (ids : List String) (reason : String) :=
   Json.mkObj [("kontrakt", toJson id), ("udalosti", toJson ids), ("duvod", toJson reason)]
 
-def ledger (year : Nat) (b : InputObj) (method : String) (initial : Rates) : Except String Ledger := do
+def ledger (year : Nat) (b : InputObj) (method : String) (initial : Rates)
+    (through : Option Std.Time.PlainDate := none) : Except String Ledger := do
   let .obj items := b.field "kontrakty" .null | throw s!"{b.path}.kontrakty: očekávám události podle ID"
   if items.isEmpty then throw s!"{b.path}.kontrakty: chybí události"
   let .obj other := b.field "udalosti" (Json.mkObj []) | throw s!"{b.path}.udalosti: očekávám objekt"
@@ -142,7 +144,7 @@ def ledger (year : Nat) (b : InputObj) (method : String) (initial : Rates) : Exc
     if !complete then
       missing := omission key ids s!"{b.path}.uplnyPocatek: doložte všechny počáteční pozice." :: missing
       continue
-    match reconstruct events year (confirmed.get? key) with
+    match reconstruct events year (confirmed.get? key) through with
     | .error msg => missing := omission key ids msg :: missing
     | .ok p =>
       for piece in p.parts do

@@ -228,7 +228,8 @@
         "vsechnyProdeje": {"typ": "priznak", "priVynechani": "Při prodeji akcií potvrďte úplnost včetně jiných brokerů."},
         "kontrakty": {"typ": {"mapa": "plneniKontraktu", "klic": "id"}, "priVynechani": "Bez kontraktů.", "vyzaduje": ["uplnyPocatek"]},
         "dalsiZbytkove": {"typ": "uhrnyDerivatu", "priVynechani": "U kontraktů povinné včetně nul.", "vyzaduje": ["kontrakty"], "popis": "Další příjmy a doložené výdaje zbytkového druhu před osvobozením."},
-        "konecnePozice": {"typ": {"mapa": "konecnaPozice", "klic": "id"}, "priVynechani": "Vyžaduje se uzavření celé pozice.", "vyzaduje": ["kontrakty"], "popis": "Stav k 31. prosinci podle ID kontraktu."},
+        "vypisDo": {"typ": "datum", "priVynechani": "Výpis do 31. prosince zadaného roku.", "popis": "Včetně tohoto dne. Průběžný výpis lze zkontrolovat, pro roční výpočet je třeba celý rok."},
+        "konecnePozice": {"typ": {"mapa": "konecnaPozice", "klic": "id"}, "priVynechani": "Vyžaduje se uzavření celé pozice.", "vyzaduje": ["kontrakty"], "popis": "Stav ke konci výpisu podle ID kontraktu."},
         "zustatky": {"typ": {"mapa": "zustatekUctu", "klic": "id"}, "priVynechani": "Hotovost neověřena. Povinné při overitHotovost nebo dalších pohybech."},
         "overitHotovost": {"typ": "priznak", "vychozi": false, "popis": "Vyžadovat zůstatky. Při zadání zůstatků se kontrolují vždy."},
         "pohyby": {"typ": {"mapa": "pohybUctu", "klic": "id"}, "priVynechani": "Bez dalších pohybů.", "vyzaduje": ["zustatky"]},
@@ -322,7 +323,7 @@
     "konecnaPozice": {
       "zdroj": "model/CzTax/Broker/Contracts.lean",
       "pole": {
-        "mnozstvi": {"typ": "cislo", "povinne": true, "popis": "Počet dosud otevřených kusů k 31. prosinci podle obchodů."},
+        "mnozstvi": {"typ": "cislo", "povinne": true, "popis": "Počet dosud otevřených kusů ke konci výpisu podle obchodů."},
         "doklad": {"typ": "text", "povinne": true, "popis": "Kde je zůstatek doložen."}
       }
     },
