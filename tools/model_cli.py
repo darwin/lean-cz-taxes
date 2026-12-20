@@ -92,6 +92,14 @@ def broker_sources(variants, inputs, notes):
             v["broker"] = dict(v["broker"], puvod=origin)
 
 
+def view_fields(views, prefix=""):
+    if any(v["otazka"] == "foreignCredit.rounding" for v in views):
+        fields = ("zapocetZahranicniDane", "broker.udalosti", "broker.metodaKurzu", "broker.zaklad", "broker.potvrzeni")
+    else:
+        fields = ("ostatni.skupinyDerivatu", "volbaVykladu", "broker.kontrakty", "broker.dalsiZbytkove")
+    return tuple(prefix + field for field in fields)
+
+
 def build_receipt(computed, evidence, notes=None):
     # Doklad upravuje radky a vynecha interni skupiny. Puvodni data zustanou pro hledani hranic.
     from receipt import receipt
@@ -105,9 +113,8 @@ def build_receipt(computed, evidence, notes=None):
             if "spoluprace" in source:
                 next(rows)
             if row.get("pouziteVyklady"):
-                origin = {k: v for k, v in locations.items()
-                          if k.startswith(("ostatni.skupinyDerivatu.", "volbaVykladu.", "broker.kontrakty.",
-                                           "broker.dalsiZbytkove."))}
+                fields = view_fields(row["pouziteVyklady"])
+                origin = {k: v for k, v in locations.items() if k.startswith(fields)}
                 row["pouziteVyklady"] = [dict(v, puvod=origin) for v in row["pouziteVyklady"]]
     return receipt(data, evidence)
 

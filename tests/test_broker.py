@@ -130,11 +130,22 @@ class BrokerTests(ScenarioCase):
     def test_rounding(self):
         # Dvakrat 1000,60 a 150,10 Kc. Soucet az po prepoctu, nikdy ne po zaokrouhleni na koruny.
         self.csv.write_text(self.original.replace("2000;300;25;1", "4002,4;600,4;25;100"))
-        problems = json.loads(self.cli("pending", self.scenario, "--json"))["oddily"][0]["chybi"]
+        entry, = json.loads(self.cli("pending", self.scenario, "--json"))["oddily"]
+        self.assertEqual(entry["chybi"], [])
+        problems = entry["otevreneVyklady"]
         self.assertEqual([(x["pole"], x["moznosti"]) for x in problems],
                          [("broker.potvrzeni.A.prijem", [2001, 2002]), ("broker.potvrzeni.A.dan", [300, 301])])
         self.assertIn("2001 nebo 2002", self.cli("pending", self.scenario))
         self.assertIn("potvrzeni.A.dan", self.cli("run", self.scenario, "--strict", error=True))
+        question = self.write(self.code + "\nbroker.potvrzeni.A.dan = ?", "otaznik.md")
+        entry, = json.loads(self.cli("pending", question, "--json"))["oddily"]
+        self.assertEqual([x["pole"] for x in entry["chybi"]], ["broker.potvrzeni.A.dan"])
+        self.assertEqual([x["pole"] for x in entry["otevreneVyklady"]], ["broker.potvrzeni.A.prijem"])
+        self.assertIn("potvrzeni.A.dan", self.cli("vyklady", question, error=True))
+        partial = self.write(self.code + '\nbroker.potvrzeni.A.dan = 301 zdroj "Potvrzení"', "srazka.md")
+        compared = json.loads(self.cli("vyklady", partial, "--ready", "--ucel", "dan", "--json"))
+        credits = [d["varianty"][0]["broker"]["vstup"]["zapocetZahranicniDane"][0] for d in compared["doklady"]]
+        self.assertEqual([(v["prijem"], v["dan"]) for v in credits], [(2001, 301), (2002, 301)])
         path = self.write(self.code + '\nvarianta B z A\nbroker.potvrzeni.A.prijem = 2001 zdroj "Doklad"\n'
                           'broker.potvrzeni.A.dan = 301 zdroj "Doklad"')
         result = json.loads(self.cli("run", path, "--json", "--ready"))
@@ -146,6 +157,39 @@ class BrokerTests(ScenarioCase):
         self.assertEqual(audit["puvod"]["broker.potvrzeni.A.dan"]["zdroj"], "Doklad")
         self.assertIn("potvrďte 300 nebo 301", self.cli("check", self.write(
             self.code + "\nbroker.potvrzeni.A.dan = 302"), error=True))
+
+    def test_credit_views_match_confirmed_runs(self):
+        # Jen stat A. Dve stejne vyplaty, z nichz se nejdrive sectou halere.
+        rows = self.original.replace("2000;300;25;1", "4002,4;600,4;25;100").splitlines()
+        self.csv.write_text("\n".join(rows[:3]) + "\n")
+        for base, field, key in [("obecny", "kapital", "ostatni"),
+                                 ("samostatny", "samostatnyZaklad", "zahranicniDividendy")]:
+            code = self.code.replace("obecny", base)
+            path = self.write(code)
+            result = json.loads(self.cli("vyklady", path, "--obe-korekce", "--ucel", "dan", "--strict", "--json"))
+            self.assertEqual(len(result["doklady"]), 4)
+            self.assertEqual({v["id"] for v in result["vetve"]},
+                             {"foreignCredit.rounding.down", "foreignCredit.rounding.up"})
+            for b in result["vetve"]:
+                lower = b["id"].endswith(".down")
+                gross, tax = (2001, 300) if lower else (2002, 301)
+                row, = result["doklady"][b["doklad"]]["varianty"]
+                audit = row["broker"]
+                self.assertEqual(audit["soucty"][0]["prijemKc"], 2001.2)
+                self.assertEqual(audit["vstup"][field][key], gross)
+                self.assertEqual(audit["vstup"]["zapocetZahranicniDane"][0]["dan"], tax)
+                self.assertNotIn("potvrzeni", audit["podklady"])
+                self.assertEqual(row["pouziteVyklady"][0]["puvod"]["broker.udalosti.duben.castka"]["radek"], 2)
+                fixed = self.write(code + f'\nbroker.potvrzeni.A.prijem = {gross} zdroj "Doklad A"'
+                                   f'\nbroker.potvrzeni.A.dan = {tax} zdroj "Doklad A"', "potvrzeno.md")
+                data = compile_document(fixed).data
+                reference, = run_model(dict(data, korekce=b["korekce"]), "--data")["varianty"]
+                self.assertNotIn("pouziteVyklady", reference)
+                for name in ("castky", "platby", "korekce", "hranice"):
+                    self.assertEqual(row[name], reference[name])
+            out = self.root / (base + ".xml")
+            self.cli("epo", "export", fixed, "--fu", "451", "--out", out)
+            self.assertTrue(out.exists())
 
     def test_holding_period_and_limits(self):
         for year in (2025, 2026, 2027):
@@ -322,9 +366,19 @@ class LinkedBrokerTests(ScenarioCase):
                           'varianta A\nvarianta B z A\nja.broker.potvrzeni.A.prijem = 2001\n'
                           'ja.broker.potvrzeni.A.dan = 301')
         a, b = json.loads(self.cli("pending", path, "--json"))["oddily"]
-        self.assertEqual([(x["pole"], x["moznosti"]) for x in a["chybi"]],
+        self.assertEqual(a["chybi"], [])
+        self.assertEqual([(x["pole"], x["moznosti"]) for x in a["otevreneVyklady"]],
                          [("ja.broker.potvrzeni.A.prijem", [2001, 2002]), ("ja.broker.potvrzeni.A.dan", [300, 301])])
         self.assertEqual(b["chybi"], [])
+        self.assertNotIn("otevreneVyklady", b)
+        views = json.loads(self.cli("vyklady", path, "--json", *self.flow))
+        self.assertEqual(views["subjekt"], "ja")
+        self.assertEqual([v["hodnota"] for v in views["vetve"]], [37701] * 4)
+        for doc in views["doklady"]:
+            investor = doc["varianty"][0]["osoby"]["ja"]
+            self.assertIn("ja.broker.udalosti.duben.castka", investor["puvodVykladu"])
+            fixed = doc["varianty"][1]["osoby"]["ja"]["doklad"]
+            self.assertEqual(doc["doklady"][fixed]["broker"]["vstup"]["kapital"]["ostatni"], 42001)
         row, = json.loads(self.cli("run", path, "--json", "--ready", *self.flow))["varianty"]
         self.assertEqual((row["nazev"], row["osoby"]["ja"]["tokBrokera"]), ("B", 37701))
 

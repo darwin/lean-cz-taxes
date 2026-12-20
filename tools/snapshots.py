@@ -82,14 +82,14 @@ def parse(raw):
                       parse_constant=finite_number)
 
 
-def read_input(path, root=None, names=(), ready=False, survey=None):
+def read_input(path, root=None, names=(), ready=False, survey=None, views=False):
     if path.suffix.lower() == ".json":
         if names or ready or survey is not None:
             raise ValueError("Výběr variant pro snímek vyžaduje scénář v Markdownu.")
         raw = path.read_bytes()
         return parse(raw), {path.name: hashlib.sha256(raw).hexdigest()}, None
     files = {}
-    document = compile_document(path, root, files, names=names, ready=ready, survey=survey)
+    document = compile_document(path, root, files, names=names, ready=ready, survey=survey, views=views)
     return document.data, files, document
 
 

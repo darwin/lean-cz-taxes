@@ -171,7 +171,7 @@ class Document:
         """Podklady k vysledkum v poradi variant nebo let, mimo cisty vstup modelu."""
         def locate(key):
             path = key.partition(".")[2] if self.linked else key
-            return path.startswith(("broker.", "ostatni.skupinyDerivatu.", "volbaVykladu."))
+            return path.startswith(("broker.", "ostatni.skupinyDerivatu.", "volbaVykladu.", "zapocetZahranicniDane"))
         return [{key: site.position() if locate(key) else site.annotation()
                  for key, site in self.sites(part).items()
                  if locate(key) or site.status == "odhad" or site.origin or site.confirmed}
@@ -202,15 +202,20 @@ class Document:
                     group = "odhady" if site.status == "odhad" else "chybi"
                     entry[group].append({"pole": key, **site.position()})
             for item in part.confirmations:
-                where = next((x for x in entry["chybi"] if x["pole"] == item["pole"]), None)
-                if where is None:
-                    where = dict(part.site.position(), stav="chybi")
-                    entry["chybi"].append(where)
-                where.update(item)
+                # Vyslovny otaznik zustava chybejicim udajem i u dopocitatelneho pole.
+                if missing := next((x for x in entry["chybi"] if x["pole"] == item["pole"]), None):
+                    missing.update(item)
+                    continue
+                site = sites.get(item["pole"], sites.get(item["pole"].partition("[")[0], part.site))
+                target = item["pole"].removesuffix("Presne")
+                entry.setdefault("otevreneVyklady", []).append(dict(
+                    **site.position(), **item, otazka="foreignCredit.rounding",
+                    zprava=f"Použijte vyklady nebo potvrďte celé Kč v {target}."))
             yield entry
 
-    def broker_pending(self, pending, names):
-        if self.series or not any(self.broker_field(k) for part in self.sections for k in part.sources):
+    def credit_pending(self, pending, names):
+        if self.series or not any(self.broker_field(k, ("broker.", "zapocetZahranicniDane"))
+                                  for part in self.sections for k in part.sources):
             return
         data = {k: self.data[k] for k in ("rok", "varianty", "druh") if k in self.data}
         try:
@@ -221,10 +226,10 @@ class Document:
             if isinstance(result, list):
                 part.confirmations = result
             elif pending and (not names or part.name in names):
-                if not any(site.status == "chybi" for site in part.sources.values()):
+                if not any(site.status == "chybi" for site in self.sites(part).values()):
                     raise self.model_error(result)
 
-    def select(self, names, ready, pending, parents):
+    def select(self, names, ready, pending, parents, views):
         """Pri vyberu zachovame odkazy mezi vybranymi variantami. Ostatni zaklady rozbali Lean."""
         wanted = set(names)
         for name in wanted:
@@ -239,17 +244,22 @@ class Document:
         for part, entry in zip(self.sections, self.pending()):
             if wanted and part.name not in wanted:
                 continue
-            if entry["chybi"] and ready:
+            problems = list(entry["chybi"])
+            if not views and not pending:
+                problems.extend(v for v in entry.get("otevreneVyklady", []) if "moznosti" in v)
+            if problems and ready:
                 self.skipped.append(entry)
                 continue
             kept.append(part)
-            if not entry["chybi"]:
+            if not problems:
                 complete = True
-            for problem in entry["chybi"]:
+            for problem in problems:
                 key = (problem["soubor"], problem["radek"], problem["sloupec"], problem["pole"])
-                missing[key] = dict(problem, druh="chybi", zprava="Doplňte chybějící údaj.")
+                missing[key] = dict(problem, druh="chybi", zprava=problem.get("zprava", "Doplňte chybějící údaj."))
                 owners.setdefault(key, []).append(("Rok " if self.series else "") + part.name)
         if not kept:
+            if any(not entry["chybi"] and entry.get("otevreneVyklady") for entry in self.skipped):
+                raise self.site.error("Pro jeden výsledek potvrďte celé Kč u zápočtu. Pro porovnání použijte vyklady.")
             raise self.site.error("Žádná varianta není bez otazníků. Seznam údajů zobrazí příkaz pending.")
         if missing and not pending:
             raise ScenarioError(*missing.values(), owners=list(owners.values()),
@@ -453,7 +463,7 @@ def take_year(section, site, match, root, fingerprints, corrections, version):
 
 
 def compile_document(path, root=None, fingerprints=None, *, names=(), ready=False, pending=False, parents=False,
-                     imported_from=None, survey=None):
+                     imported_from=None, survey=None, views=False):
     root = Path(root).resolve() if root else Path(path).resolve().parent
     version, stream = read_files(path, root, fingerprints, imported_from=imported_from)
     first, included = next(stream)
@@ -670,6 +680,6 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
         if isinstance(candidates, list) and all(isinstance(k, str) for k in candidates):
             names.extend(candidates)
         data["pruzkum"] = survey
-    document.broker_pending(pending, names)
-    document.select(names, ready, pending, parents)
+    document.credit_pending(pending, names)
+    document.select(names, ready, pending, parents, views)
     return document

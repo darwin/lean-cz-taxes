@@ -216,6 +216,22 @@ def changeJson (p : Params) (c : Change) : Json :=
     ("overeno", toJson (verifiedFor p c.rule))] ++
     c.state.toList.map (("stat", toJson ·)) ++ c.index.toList.map (("polozka", toJson ·)))
 
+/-- Dopad vykladu pred souhrnnym omezenim za staty i po nem, i kdyz ho prekryji slevy. -/
+private def Assessment.viewJson (r : Assessment) (view : ViewInput.Record) : Json := Id.run do
+  unless view.spec.question == "foreignCredit.rounding" do return view.json
+  let v := r.variant
+  let detail (kind : String) (liability : Int) (base : Rat) (ratio : Rat → Rat) (s : CreditSource) :=
+    let f := s.toForeignIncome
+    let share := if base ≤ 0 then 0 else ratio ((f.income : Rat) / base)
+    Json.mkObj [("stat", toJson s.state), ("zaklad", toJson kind), ("koeficientPct", exactNumber (share * 100)),
+      ("ceskyStrop", exactNumber (CzViews.Zdp.Dpfo.ForeignCredit.cap liability base f.income ratio)),
+      ("uznatelnaDan", exactNumber f.eligibleTax), ("zapocetPredOmezenim", exactNumber (simpleCredit liability base f ratio))]
+  let sources := r.tax.toList.flatMap fun t =>
+    v.foreignGeneral.map (detail "obecny" t.tax16 t.taxBase v.generalRatio) ++
+    v.foreignSeparate.map (detail "samostatny" (separateTax v.separateIncome) v.separateIncome id)
+  let total := (r.credit.map (fun x => x.1 + x.2.1)).getD 0
+  return (view.json.setObjVal! "zapocty" (toJson sources)).setObjVal! "zapocet" (exactNumber total)
+
 def assessmentData (p : Params) (vs : List Assessment) : Json :=
   Json.mkObj ([("korekce", toJson (if vs.any (·.variant.forms) then "formulare" else "zadne"))] ++
     (estimateJson p).toList.map (("odhad", ·)) ++ [("rok", toJson p.year), ("varianty", toJson (vs.map fun r =>
@@ -228,7 +244,7 @@ def assessmentData (p : Params) (vs : List Assessment) : Json :=
       ("skupiny", toJson (r.groups p)), ("meze", r.limits),
       ("hranice", toJson ((r.boundaries p).map Boundary.json)),
       ("radky", r.rowsJson p)] ++ r.variant.broker.toList.map (("broker", ·)) ++
-      r.variant.view.toList.map (fun v => ("pouziteVyklady", toJson [v.json])) ++
+      r.variant.view.toList.map (fun v => ("pouziteVyklady", toJson [r.viewJson v])) ++
       (if r.variant.insurance.isEmpty then [] else [("prace", r.variant.payrollJson p)]) ++ base)))])
 
 end CzTax

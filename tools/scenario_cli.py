@@ -40,7 +40,7 @@ def pending(document, as_json, term):
             for site in entry[key]:
                 lines.append(f"  {label} – {views.pending_label(site)} ({views.location(site, status=False)})")
         for site in entry.get("otevreneVyklady", []):
-            lines.append(f"  Výklad – {site['pole']}. {site['zprava']}")
+            lines.append(f"  Výklad – {views.pending_label(site)}. {site['zprava']}")
         if not entry["chybi"] and not entry["odhady"] and not entry.get("otevreneVyklady"):
             lines.append("  Bez označených odhadů a otazníků.")
     return "\n".join(lines)
@@ -310,7 +310,7 @@ def subject_option(parser):
 
 def view_options(parser, standalone=False):
     if not standalone:
-        parser.add_argument("--vyklady", action="store_true", help="porovnat výklady skupin nebo kontraktů")
+        parser.add_argument("--vyklady", action="store_true", help="porovnat výklady derivátů nebo zápočtu")
     parser.add_argument("--obe-korekce", action="store_true",
                         help="porovnat výklady s korekcemi podle formulářů i bez nich")
 
@@ -339,7 +339,7 @@ def command_parser():
             ("show", "Ukázat verzi scénáře, rozbalené vstupy a jejich původ"),
             ("diff", "Porovnat odvozené varianty s jejich základy"),
             ("run", "Spočítat roční varianty"),
-            ("vyklady", "Porovnat výklady derivátů ze stejných podkladů"),
+            ("vyklady", "Porovnat výklady derivátů nebo zahraničního zápočtu ze stejných podkladů"),
             ("report", "Sestavit zprávu o ročních variantách"),
             ("years", "Spočítat řadu navazujících let")]:
         sample = {"years": "roky", "vyklady": "vyklady"}.get(name, "osvc")
@@ -427,13 +427,14 @@ def main():
                 output = execute_compare(args, term, notify)
             elif args.command == "snapshot":
                 from snapshots import execute_snapshot, read_input
-                data, files, doc = read_input(args.file, args.root, args.varianta, args.ready, args.pruzkum)
+                data, files, doc = read_input(args.file, args.root, args.varianta, args.ready, args.pruzkum, args.vyklady)
                 output = execute_snapshot(args, data, files, doc, term, notify)
             else:
                 listing = args.command == "pending"
                 doc = compile_document(args.file, args.root, names=getattr(args, "varianta", []),
                                        ready=getattr(args, "ready", False), pending=listing, parents=args.command == "diff",
-                                       survey=getattr(args, "pruzkum", None))
+                                       survey=getattr(args, "pruzkum", None),
+                                       views=args.command == "vyklady" or getattr(args, "vyklady", False))
                 output = pending(doc, args.json, term) if listing else execute(args, doc, term, notify)
         print(output)
         if status:

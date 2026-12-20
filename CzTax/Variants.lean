@@ -14,7 +14,8 @@ private def creditAmount (a : InputObj) (key : String) (required := true) : Exce
   (if required then requiredAmount a key else num a key).mapError fun error =>
     match a.fields.get? key with
     | some (.num n) => if (wholeValue n.mantissa n.exponent).isNone then
-        error ++ ". Přepočet potvrďte podle doc/vstup/prijmy.md#částky-po-přepočtu-měny."
+        error ++ ". Přepočet potvrďte podle doc/vstup/prijmy.md#částky-po-přepočtu-měny." ++
+          (if key == "prijem" || key == "dan" then s!" Pro vyklady použijte místo {key} pole {key}Presne." else "")
       else error
     | _ => error
 
@@ -188,7 +189,7 @@ def expandBroker (year : Nat) (path : String) (input : Json) (mode : ViewInput.M
   let r ← Broker.prepare year path input mode
   if let some item := r.missing.head? then
     let key := (item.getObjValAs? String "pole").toOption.getD "broker"
-    throw s!"{path}.{key}: potvrďte roční součet v celých Kč"
+    throw s!"{path}.{key}: potvrďte roční součet v celých Kč nebo použijte vyklady"
   let fields := if r.projection.isSome then fields.erase "volbaVykladu" else fields
   return (mergePatch (.obj (fields.erase "broker")) r.patch, some r)
 
@@ -199,10 +200,14 @@ private def missingFor (year : Nat) (path : String) (v : Json) (linked : Bool) :
     else pure [("", v)]
   let mut missing := #[]
   for (id, data) in entries do
-    unless (data.getObjVal? "broker").isOk do continue
     let whereAt := if linked then s!"{path}.udaje.{id}" else path
-    let result ← Broker.prepare year whereAt data (pending := true)
-    for item in result.missing do
+    let .obj fields := data | continue
+    let rows ← CreditInput.manual ⟨whereAt, fields⟩
+    let broker ← if fields.contains "broker" then do
+        let result ← Broker.prepare year whereAt data (pending := true)
+        pure result.missing
+      else pure []
+    for item in broker ++ CreditInput.pending rows do
       let key := (item.getObjValAs? String "pole").toOption.getD "broker"
       missing := missing.push (if linked then item.setObjVal! "pole" (.str s!"{id}.{key}") else item)
   return missing.toList
@@ -233,7 +238,15 @@ def annualParams (root : InputObj) : Except String (Params × Bool) := do
 
 def parseColumns (p : Params) (forms : Bool) (j : InputObj) (fallback : String) (mode : ViewInput.Mode)
     (broker : Option Broker.Prepared) : Except String (List Variant) := do
-  let v ← parseVariant p j fallback mode
+  let (annual, manual) ← CreditInput.project j mode
+  let v ← parseVariant p annual fallback mode
+  let v ← if let some branch := mode.credit? then do
+      if j.fields.contains "spoluprace" then throw s!"{j.path}: výklady zatím nelze spojit se spoluprací manželů"
+      if v.view.isSome || (broker.bind (·.projection)).isSome then
+        throw s!"{j.path}: nelze spojit různé otázky v jednom porovnání"
+      let rows := (broker.map (·.rows)).getD []
+      pure { v with view := some (CreditInput.record branch (rows ++ manual) (!rows.isEmpty)) }
+    else pure v
   let v ← match broker.bind (·.projection) with
     | some a => pure { v with taxpayer := a.apply v.taxpayer, view := some (Broker.describeProjection a v.taxpayer) }
     | none =>

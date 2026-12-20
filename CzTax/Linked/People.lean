@@ -130,6 +130,8 @@ def prepare (p : Plan) (homes : List Family) (id : String) (index : Nat) (work :
   let (raw, broker) ← expandBroker p.year o.path data mode
   if has o "zahranicniDividenda" && broker.any (fun b => (b.patch.getObjVal? "zapocetZahranicniDane").isOk) then
     throw s!"{o.path}.zahranicniDividenda: dividendy už vyplývají z výpisu"
+  if mode.credit?.isSome && homes.any (fun h => h.cooperation.any fun (src, dst, _) => id == src || id == dst) then
+    throw s!"{o.path}.zapocetZahranicniDane: výklady zatím nelze spojit se spoluprací manželů"
   if (data.getObjVal? "ostatni" >>= (·.getObjVal? "skupinyDerivatu")).isOk &&
       homes.any (fun h => h.cooperation.any fun (src, dst, _) => id == src || id == dst) then
     throw s!"{o.path}.ostatni.skupinyDerivatu: výklady zatím nelze spojit se spoluprací manželů"

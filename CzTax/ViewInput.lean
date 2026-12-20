@@ -11,13 +11,18 @@ inductive Mode where
   | single
   | compare (g : Grouping)
   | contract (c : CzViews.Zdp.Dpfo.Contracts.Policy)
+  | credit (branch : CzViews.Zdp.Dpfo.ForeignCredit.Branch)
+
+def Mode.credit? : Mode → Option CzViews.Zdp.Dpfo.ForeignCredit.Branch
+  | .credit b => some b
+  | _ => none
 
 def Mode.policy : Mode → Option CzViews.Zdp.Dpfo.Contracts.Policy
   | .contract c => some c
   | _ => none
 
 def Mode.comparing : Mode → Bool
-  | .compare _ | .contract _ => true
+  | .compare _ | .contract _ | .credit _ => true
   | _ => false
 
 structure Selection where

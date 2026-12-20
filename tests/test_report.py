@@ -106,6 +106,23 @@ class ReportTests(TerminalCase):
         for item in ("6 004", "6 000", "derivatives.grouping.separate", "40 000"):
             self.assertIn(item, text)
 
+    def test_credit_views(self):
+        source = ROOT / "examples/scenare/zapocet.md"
+        page = self.visit("zapocet", source, "--vyklady", "--obe-korekce", "--ucel", "dan", script=False)
+        expect(page.locator("tbody tr")).to_have_count(8)
+        expect(page.locator("tbody tr").first).to_contain_text("59 660 Kč")
+        expect(page.locator("main > section").nth(1)).to_contain_text("změna zápočtu 1 Kč")
+        expect(page.locator("#proofs")).to_contain_text("CzViews.Zdp.Dpfo.ForeignCredit.simpleCredit_gap")
+        page.locator("summary").first.click()
+        expect(page.locator("details[open]")).to_contain_text("foreignCredit.rounding.half")
+        for size in (DESKTOP, MOBILE, {"width": 320, "height": 640}):
+            page.set_viewport_size(size)
+            self.assertEqual(page.evaluate(LAYOUT), [])
+        printed = PdfReader(BytesIO(page.pdf(prefer_css_page_size=True)))
+        text = " ".join(" ".join(sheet.extract_text().split()) for sheet in printed.pages)
+        for item in ("59 660", "59 659", "1 001", "foreignCredit.rounding.up"):
+            self.assertIn(item, text)
+
     def test_investor(self):
         source = ROOT / "tests/zkousky/behy/2026-12-20-vyklady/24/plan.md"
         page = self.visit("investor", source, "--pruzkum", "Výplata", "--vyklady", "--obe-korekce", script=False)

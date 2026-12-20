@@ -22,33 +22,57 @@ private def outsideNames (root : InputObj) (year : Nat) (g : Grouping) : Except 
     let _ ← ViewInput.inputs year obj (.compare g)
     if obj.fields.contains "nazev" then label obj "nazev" else pure s!"varianta {i + 1}"
 
-private def comparisons (value : Json) (linked : Bool) : Except String (List (CzViews.ViewSpec × ViewInput.Mode)) := do
+private def comparisons (value : Json) (linked : Bool) :
+    Except String (List (CzViews.ViewSpec × ViewInput.Mode) × Option String) := do
   let variants ← expandedValues (Json.mkObj [("varianty", (value.getObjVal? "varianty").toOption.getD .null)]) true
+  let year := (value.getObjValAs? Nat "rok").toOption.getD p2026.year
+  let mut rows := []
+  let mut openFor := []
+  let mut grouping := false
   let mut positions := []
   for (v, i) in variants.zipIdx do
     let fields := if linked then ((v.getObjVal? "udaje" >>= Json.getObj?).toOption.map (·.toList)).getD []
       else [("", v)]
     for (id, person) in fields do
+      let .obj data := person | continue
+      let path := s!"$.varianty[{i}]" ++ (if linked then ".udaje." ++ id else "")
+      if (person.getObjVal? "ostatni" >>= (·.getObjVal? "skupinyDerivatu")).isOk then grouping := true
+      let manual ← CreditInput.manual ⟨path, data⟩
+      if !manual.isEmpty then
+        openFor := id :: openFor
+        rows := (manual.map fun item => (id, item.2.facts)) ++ rows
       let .ok (.obj raw) := person.getObjVal? "broker" | continue
+      if raw.contains "udalosti" && (Params.ofYear? year).isSome then
+        let report ← Broker.prepare year path person (pending := true)
+        if !report.missing.isEmpty then openFor := id :: openFor
+        rows := (report.rows.map fun row => (id, row.facts)) ++ rows
       unless raw.contains "kontrakty" do continue
-      let b : InputObj := ⟨s!"$.varianty[{i}]" ++ (if linked then ".udaje." ++ id else "") ++ ".broker", raw⟩
+      let b : InputObj := ⟨path ++ ".broker", raw⟩
       let l ← Broker.ledger b (← requiredText b "metodaKurzu") {}
       positions := l.positions ++ positions
       if !l.skipped.isEmpty then
         let reasons := l.skipped.map fun item => (item.getObjValAs? String "kontrakt").toOption.getD "" ++
           " · " ++ (item.getObjValAs? String "duvod").toOption.getD ""
         throw s!"{b.path}: {String.intercalate "\n" reasons} Dílčí přehled zobrazí příkaz kontrakty."
-  if positions.isEmpty then return choices.map (fun g => (g.spec, .compare g))
-  return (CzViews.Zdp.Dpfo.Contracts.available positions).map (fun c => (c.spec, .contract c))
+  if !openFor.isEmpty && (grouping || !positions.isEmpty) then
+    throw "$.varianty: pro porovnání derivátů potvrďte celé Kč u zápočtu. Různé otázky nelze porovnávat současně."
+  if !positions.isEmpty then
+    return ((CzViews.Zdp.Dpfo.Contracts.available positions).map (fun c => (c.spec, .contract c)), none)
+  if grouping || rows.isEmpty then return (choices.map (fun g => (g.spec, .compare g)), none)
+  let [who] := (if openFor.isEmpty then rows.map Prod.fst else openFor).eraseDups
+    | throw "$.varianty: výklady v plánu podporují jednoho investora"
+  let facts := (rows.filter (·.1 == who)).map Prod.snd
+  let choices := CzViews.Zdp.Dpfo.ForeignCredit.branches facts
+  return (choices.map (fun b => (b.policy.spec, .credit b)), some who)
 
 def compareViews (query : Json) : Except String Json := do
   let request ← inputObj "$" query ["vstup", "obeKorekce"]
   let value := request.field "vstup" .null
   let both ← flag request "obeKorekce"
   let isLinked := (value.getObjVal? "druh").toOption == some (.str "propojeny")
-  let branchesToRun ← comparisons value isLinked
+  let (branchesToRun, creditInvestor) ← comparisons value isLinked
   let linked ← if isLinked then
-      some <$> Linked.prepareRun value [branchesToRun.length, if both then 2 else 1]
+      some <$> Linked.prepareRun value [branchesToRun.length, if both then 2 else 1] creditInvestor
     else pure none
   let root ← match linked with
     | some plan => pure plan.root
@@ -65,6 +89,7 @@ def compareViews (query : Json) : Except String Json := do
         ("otazka", toJson spec.question),
         ("korekce", toJson label)]
       if !spec.years.contains p.year then
+        if choice.credit?.isSome then throw s!"Zápočet pro rok {p.year} zatím nepodporujeme."
         let .compare g := choice | throw s!"Kontrakty pro rok {p.year} zatím nepodporujeme."
         let .outside why := check p.year g | throw "Nepodporovaný rok."
         let names ← match linked with

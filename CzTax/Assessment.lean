@@ -94,6 +94,8 @@ def filingLabel (p : Params) (a : Assessment) : String := Id.run do
     | .needEmployers => "chybi soubeh platcu"
     | .needDeclarations => "chybi prohlaseni"
 
+def Variant.generalRatio (v : Variant) : Rat → Rat := if v.forms then roundedRatio else id
+
 /-- § 7a: vysledek testu rozhodne mezi castkami pasma a beznym priznanim s obema prehledy. -/
 def Variant.assess (v : Variant) (p : Params) : Except String Assessment := do
   let assessPension (year : ActivityYear) := do
@@ -140,7 +142,7 @@ def Variant.assess (v : Variant) (p : Params) : Except String Assessment := do
   let withPayments := { taxInput with withheld := taxInput.withheld || v.payments.any (·.withheld > 0) }
   let c := computeCredited p withPayments v.separateIncome
     (v.foreignGeneral.map (·.toForeignIncome)) (v.foreignSeparate.map (·.toForeignIncome))
-    (if v.forms then roundedRatio else id)
+    v.generalRatio
   let tax := if credited then c.result else compute p withPayments v.separateIncome
   let general := v.forms && !v.foreignGeneral.isEmpty
   let ratios := if general then v.foreignGeneral.filterMap fun f =>

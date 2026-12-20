@@ -3,7 +3,7 @@
 from decimal import Decimal
 from itertools import chain
 
-from model_cli import money_json, run_model
+from model_cli import money_json, run_model, view_fields
 import review
 from scenarios import ancestors, leaves, within
 
@@ -218,9 +218,8 @@ def derived_sources(row, docs):
         if person["doklad"] is None:
             continue
         prefix = f"doklady[{person['doklad']}].vstup."
-        if docs[person["doklad"]].get("pouziteVyklady"):
-            link(f"doklady[{person['doklad']}].pouziteVyklady", f"{who}.ostatni.skupinyDerivatu", f"{who}.volbaVykladu",
-                 f"{who}.broker.kontrakty", f"{who}.broker.dalsiZbytkove")
+        if views := docs[person["doklad"]].get("pouziteVyklady"):
+            link(f"doklady[{person['doklad']}].pouziteVyklady", *view_fields(views, who + "."))
         if audit := docs[person["doklad"]].get("broker"):
             base = f"{who}.broker."
             method = base + "metodaKurzu"
@@ -356,9 +355,8 @@ def finish(result, purpose, subjects, strict, notes=None, skipped=()):
             for member, person in row.get("osoby", {}).items():
                 doc = person["doklad"]
                 if doc is not None and result["doklady"][doc].get("pouziteVyklady"):
-                    person["puvodVykladu"] = {k: v for k, v in origin.items()
-                                              if k.startswith((member + ".ostatni.skupinyDerivatu.", member + ".volbaVykladu.",
-                                                               member + ".broker.kontrakty.", member + ".broker.dalsiZbytkove."))}
+                    fields = view_fields(result["doklady"][doc]["pouziteVyklady"], member + ".")
+                    person["puvodVykladu"] = {k: v for k, v in origin.items() if k.startswith(fields)}
     keys = selected(result, subjects)
     result["vyber"] = keys
     result["kontrola"] = check(result, purpose, keys, notes, skipped)

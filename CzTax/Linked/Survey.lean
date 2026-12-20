@@ -55,7 +55,8 @@ private def sameKind (key : String) (sample v : Json) : Bool :=
     | .str _, .str _ | .num _, .num _ | .bool _, .bool _ | .arr _, .arr _ => true
     | _, _ => false
 
-def surveys (root : InputObj) (r : Registry) (variants : Fields) : Except String (List Survey) := do
+def surveys (root : InputObj) (r : Registry) (variants : Fields) (creditInvestor : Option String := none) :
+    Except String (List Survey) := do
   let .arr defs := root.field "pruzkumy" (.arr #[]) | throw "$.pruzkumy musí být seznam"
   let mut result : List Survey := []
   for (definition, index) in defs.toList.zipIdx do
@@ -102,7 +103,7 @@ def surveys (root : InputObj) (r : Registry) (variants : Fields) : Except String
       if let id :: field :: tail := parts then
         if r.lookup id == some "osoba" && (field == "volbaVykladu" ||
             (field == "ostatni" && (tail.isEmpty || tail.head? == some "skupinyDerivatu")) ||
-            (grouped input id && investments.contains field)) then
+            ((grouped input id || creditInvestor == some id) && investments.contains field)) then
           throw s!"{c.path}.pole: {key} nelze měnit v průzkumu. Zachovejte stejný výklad a investice."
       let .ok sample := parts.foldlM (fun v k => v.getObjVal? k) input
         | throw s!"{c.path}.pole: pole {key} v základu chybí"

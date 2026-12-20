@@ -64,7 +64,10 @@ def diagnostic(term, error, control=None):
 
 def pending_label(site):
     if choices := site.get("moznosti"):
-        return f"{site['pole']} · z {display(site['uhrn'])} Kč potvrďte {choices[0]} nebo {choices[1]} Kč"
+        amounts = " nebo ".join(str(x) for x in choices)
+        if site.get("otazka") == "foreignCredit.rounding":
+            return f"{site['pole']} · {display(site['uhrn'])} Kč → {amounts} Kč"
+        return f"{site['pole']} · z {display(site['uhrn'])} Kč potvrďte {amounts} Kč"
     return site["pole"]
 
 
@@ -92,7 +95,7 @@ def pending(term, entries):
                 styles[len(rows), 2] = "dim"
                 rows.append([label, pending_label(site), position(site), site.get("zdroj", "—")])
         for site in entry.get("otevreneVyklady", []):
-            rows.append(["Výklad", site["pole"], position(site), site["zprava"]])
+            rows.append(["Výklad", pending_label(site), position(site), site["zprava"]])
         if not rows:
             blocks.append(term.pair(heading, "Bez označených odhadů a otazníků.", "bold", "ok"))
         else:

@@ -8,9 +8,9 @@ import re
 
 import proofs
 import review
-from model_cli import build_receipt, money_json, run_model
+from model_cli import build_receipt, cell_value, money_json, run_model
 from presentation import correction_value
-from years import prior_losses
+from years import amount, prior_losses
 
 
 def personal(doc, index, subject):
@@ -51,7 +51,7 @@ def complete(data, both, purpose, strict, notes, skipped, subjects):
     year = bundle["rok"]
     investor = bundle.get("subjekt")
     if subjects and list(subjects) != [investor]:
-        raise ValueError(f"Pro výklady vyberte osobu se skupinami, --subjekt {investor}.")
+        raise ValueError(f"Pro výklady vyberte investora, --subjekt {investor}.")
     if purpose == "auto":
         if investor:
             survey = next((s for s in data.get("pruzkumy", []) if s["nazev"] == data.get("pruzkum")), {})
@@ -61,8 +61,9 @@ def complete(data, both, purpose, strict, notes, skipped, subjects):
                                        for b in bundle["vetve"] for v in b.get("data", {}).get("varianty", [])
                                        if "chyba" not in v) else "dan"
         else:
+            fallback = "dan" if any(b["otazka"] == "foreignCredit.rounding" for b in bundle["vetve"]) else "odvody"
             purpose = "tok" if any(v["castky"]["tokPoOdvodech"] is not None
-                                   for b in bundle["vetve"] for v in b.get("data", {}).get("varianty", [])) else "odvody"
+                                   for b in bundle["vetve"] for v in b.get("data", {}).get("varianty", [])) else fallback
     branches, receipts = [], []
     control = dict(ucel=purpose, uplne=not skipped, srovnatelne=not skipped, polozky=[], upozorneni=[])
     if skipped:
@@ -106,13 +107,17 @@ def complete(data, both, purpose, strict, notes, skipped, subjects):
         for i, item in zip(columns, checked["polozky"]):
             row = personal(receipt, i, investor)
             view, = row["pouziteVyklady"]
+            credit = {}
+            if "zapocet" in view:
+                credit = dict(zapocet=view["zapocet"], shodneVyklady=[
+                    {k: other[k] for k in ("id", "revize", "nazev")} for other in view["shodneVyklady"]])
             control["polozky"].append(dict(item, vyklad=meta["id"], korekce=meta["korekce"]))
             losses = loss_balances(row["radky"])
             branches.append(dict(meta, rok=year, varianta=item["nazev"],
                                  stav="spocteno" if item["srovnatelne"] else "neuplne",
                                  hodnota=item["hodnota"] if item["srovnatelne"] else None,
                                  danPoBonusu=row["castky"]["danPoBonusu"], ztraty=losses,
-                                 ulozeno=view["ulozenaVolba"] == view["id"], doklad=index, sloupec=i))
+                                 ulozeno=view["ulozenaVolba"] == view["id"], doklad=index, sloupec=i, **credit))
     extra = {k: bundle[k] for k in ("subjekt", "kombinace", "zavery") if k in bundle}
     return dict(druh="vyklady", rok=year, obeKorekce=both, vetve=branches, doklady=receipts, **extra,
                 rozdily=list(differences(branches)), kontrola=control)
@@ -143,8 +148,11 @@ def differences(branches):
                     a, b, i, j = b, a, j, i
             else:
                 continue
-            yield dict(osa=axis, pred=i, po=j, rozdil=b["hodnota"] - a["hodnota"],
-                       zmenaZtrat=a["ztraty"] != b["ztraty"])
+            diff = dict(osa=axis, pred=i, po=j, rozdil=b["hodnota"] - a["hodnota"],
+                        zmenaZtrat=a["ztraty"] != b["ztraty"])
+            if "zapocet" in a and "zapocet" in b:
+                diff["rozdilZapoctu"] = cell_value(str(amount(b["zapocet"]) - amount(a["zapocet"])))
+            yield diff
 
 
 def money(value):
@@ -173,10 +181,25 @@ def description(view):
             held = "splněn" if lot["casovyTest"] else "nesplněn"
             yield (f"Prodej {lot['prodejId']} · převod {sale['prevod']} · tržba {money(sale['trzba'])} · "
                    f"další výdaje {money(sale['vydaje'])} · časový test {held}")
-    for group in view["vstupy"]:
+    for other in view.get("shodneVyklady", []):
+        yield (f"Stejné částky pro výpočet · {other['nazev']} · {other['id']} · revize {other['revize']}. "
+               f"{other['predpoklad']}")
+    for source in view.get("staty", []):
+        revenue = money(source["prijemPresne"])
+        if source["vydajePresne"]:
+            revenue += " − " + money(source["vydajePresne"])
+        fixed_income = " (pevně)" if source["pevnyPrijem"] is not None else ""
+        fixed_tax = " (pevně)" if source["pevnaDan"] is not None else ""
+        yield (f"{source['stat']} · {source['zaklad']} · příjem {revenue} → {money(source['prijem'])}{fixed_income}, "
+               f"daň {money(source['danPresne'])} → {money(source['dan'])}{fixed_tax}")
+    for item in view.get("zapocty", []):
+        yield (f"{item['stat']} · {item['zaklad']} · koeficient {correction_value(item['koeficientPct'])} %, "
+               f"český strop {money(item['ceskyStrop'])}, daň podle smlouvy {money(item['uznatelnaDan'])}, "
+               f"zápočet před souhrnným omezením {money(item['zapocetPredOmezenim'])}")
+    for group in view.get("vstupy", []):
         yield (f"{group['id']} · {group['vymezeni']} · příjmy {money(group['prijmy'])}, "
                f"výdaje {money(group['vydaje'])}")
-    for allocation in view["skupiny"]:
+    for allocation in view.get("skupiny", []):
         if "druh" in allocation:
             yield f"{allocation['druh']} · osvobozeno {money(allocation['osvobozeno'])}"
         yield (f"{' + '.join(allocation['vstupy'])} → příspěvek k § 10 {money(allocation['zaklad'])}, "
@@ -192,7 +215,8 @@ def mode(row):
 
 
 def label(row):
-    return f"{row['nazev']} {mode(row)}" + (" (uložená volba)" if row.get("ulozeno") else "")
+    names = [row["nazev"]] + [item["nazev"] for item in row.get("shodneVyklady", [])]
+    return f"{' = '.join(names)} {mode(row)}" + (" (uložená volba)" if row.get("ulozeno") else "")
 
 
 def decision_lines(goal):
@@ -259,6 +283,8 @@ def summaries(result):
         values = [label(row), money(row["hodnota"])]
         if purpose != "dan":
             values.append(money(row["danPoBonusu"]))
+        if "zapocet" in row:
+            values.append(money(row["zapocet"]))
         rows.append(values)
     for diff in result["rozdily"]:
         a, b = branches[diff["pred"]], branches[diff["po"]]
@@ -267,6 +293,8 @@ def summaries(result):
         else:
             title = f"{a['nazev']} · vliv korekcí"
         line = f"{title} · rozdíl {money(diff['rozdil'])}"
+        if "rozdilZapoctu" in diff:
+            line += f" · změna zápočtu {money(diff['rozdilZapoctu'])}"
         if diff["zmenaZtrat"]:
             line += " · liší se zůstatky ztrát"
         groups[a["varianta"]][1].append(line)
@@ -297,7 +325,12 @@ def render(result, style="text"):
     title = f"Porovnání výkladů · {result['rok']}"
     control = result["kontrola"]
     purpose = review.PURPOSES[control["ucel"]][1]
-    headers = ["Výklad" if any(b["otazka"] == "derivatives.contracts" for b in result["vetve"]) else "Seskupení", purpose] + (["daň po bonusu"] if control["ucel"] != "dan" else [])
+    grouped = all(b["otazka"] == "derivatives.grouping" for b in result["vetve"])
+    headers = ["Seskupení" if grouped else "Výklad", purpose]
+    if control["ucel"] != "dan":
+        headers.append("daň po bonusu")
+    if any("zapocet" in b for b in result["vetve"]):
+        headers.append("zápočet § 38f")
     groups, warnings = summaries(result), warnings_for(control)
     surveys = list(survey_sections(result))
     if style == "html":
@@ -338,7 +371,7 @@ def render(result, style="text"):
     for heading, items in surveys:
         section(heading, items)
     for name, (rows, notes) in groups.items():
-        values = [f"{row[0]} · {row[1]}" + (f" · {headers[2]} {row[2]}" if len(row) == 3 else "") for row in rows]
+        values = [f"{row[0]} · {row[1]}" + "".join(f" · {k} {v}" for k, v in zip(headers[2:], row[2:])) for row in rows]
         section(f"{name} · {purpose}", values + notes)
     if warnings:
         section("Rozsah a předpoklady", warnings)

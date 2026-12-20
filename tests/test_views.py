@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dve hypotezy nad tymiz rocnimi podklady. Ocekavane castky pochazeji z kontrolnich vypoctu A1."""
+"""Porovnani vykladu nad tymiz podklady, od zjisteni voleb po reprodukci vysledku."""
 
 from copy import deepcopy
 from decimal import Decimal
@@ -334,6 +334,137 @@ class ViewTests(ScenarioCase):
             self.assertIn("Porovnání výkladů", self.cli("epo", "guide", path, error=True))
 
 
+class CreditTests(ScenarioCase):
+    example = EXAMPLES / "zapocet.md"
+
+    @staticmethod
+    def scenario(*items, total=10000, year=2026):
+        return dict(rok=year, varianty=[dict(nazev="A", kapital=dict(ostatni=total), zapocetZahranicniDane=[
+            dict(dict(stat=chr(65 + i), sazbaSmlouvy=15), **item) for i, item in enumerate(items)])])
+
+    def test_credit_survives_tax_relief(self):
+        entry = json.loads(self.cli("pending", self.example, "--json"))["oddily"][0]
+        self.assertEqual(entry["chybi"], [])
+        choice, = entry["otevreneVyklady"]
+        self.assertEqual((choice["pole"], choice["moznosti"]), ("zapocetZahranicniDane[0].danPresne", [1000, 1001]))
+        for command in ("run", "check"):
+            self.assertIn("vyklady", self.cli(command, self.example, error=True))
+        self.assertIn("vyklady", self.cli("run", self.example, "--ready", error=True))
+        default = json.loads(self.cli("vyklady", self.example, "--strict", "--json"))
+        self.assertEqual(default["kontrola"]["ucel"], "dan")
+        self.assertTrue(all(b["hodnota"] == b["danPoBonusu"] for b in default["vetve"]))
+        result = json.loads(self.cli("vyklady", self.example, *OPTIONS, "--json"))
+        self.assertEqual([b["hodnota"] for b in result["vetve"]], [59660, 0, 59659, 0] * 2)
+        self.assertEqual([b["zapocet"] for b in result["vetve"]], [1000, 1000, 1001, 1001] * 2)
+        for b in result["vetve"]:
+            doc = result["doklady"][b["doklad"]]
+            row = receipt(result, b)
+            view, = row["pouziteVyklady"]
+            self.assertEqual((view["id"], view["opora"], view["ulozenaVolba"]), (b["id"], "hypoteza", None))
+            self.assertEqual(view["puvod"][choice["pole"]]["zdroj"], "Přepočet srážky za stát A")
+            self.assertIn("16", view["zdroje"][0]["rozsah"])
+            self.assertEqual(view["zapocty"][0]["zapocetPredOmezenim"], b["zapocet"])
+            refs = doc["vetyKPravidlum"]["CzLaw.Zdp.Dpfo.simpleCredit"]
+            self.assertIn("CzViews.Zdp.Dpfo.ForeignCredit.simpleCredit_gap", refs)
+            self.assertIn("CzViews.Zdp.Dpfo.ForeignCredit.neighbors", doc["vety"])
+            self.assertFalse(any("Derivatives." in v for v in doc["vety"]))
+            self.assertEqual([v["id"] for v in b["shodneVyklady"]],
+                             ["foreignCredit.rounding.half"] if b["id"].endswith(".down") else [])
+        diff = json.loads(self.cli("diff", self.example, "--vyklady", *OPTIONS, "--json"))
+        self.assertEqual(diff, result)
+        self.assertEqual({(d["rozdil"], d["rozdilZapoctu"]) for d in diff["rozdily"] if d["osa"] == "vyklad"},
+                         {(-1, 1), (0, 1)})
+        for style in ("text", "markdown", "html"):
+            text = render(result, style)
+            for phrase in ("zápočet § 38f", "změna zápočtu 1 Kč", "foreignCredit.rounding.half", "český strop"):
+                self.assertIn(phrase, text)
+
+    def test_replay_and_epo(self):
+        output = self.root / "porovnani.json"
+        snapshot = self.root / "snimek.json"
+        output.write_text(self.cli("vyklady", self.example, *OPTIONS, "--json"))
+        self.cli("snapshot", self.example, "--vyklady", *OPTIONS, "--out", snapshot)
+        self.assertTrue(json.loads(self.cli("compare", snapshot, "--json"))["shodaVysledku"])
+        xml = self.root / "pracovni.xml"
+        for source in (output, snapshot, self.example):
+            problem = self.cli("epo", "export", source, "--fu", "451", "--out", xml, error=True)
+            self.assertIn("vyklady" if source == self.example else "Porovnání výkladů", problem)
+            self.assertFalse(xml.exists())
+
+    def test_explicit_unknown_is_missing(self):
+        body = self.example.read_text().split("```dane\n")[1].split("```")[0]
+        path = self.write(body.replace('1 000,40 Kč zdroj "Přepočet srážky za stát A"', '?'))
+        for item in json.loads(self.cli("pending", path, "--json"))["oddily"]:
+            self.assertNotIn("otevreneVyklady", item)
+            self.assertEqual(item["chybi"][0]["pole"], "zapocetZahranicniDane[0].danPresne")
+        self.assertIn("danPresne", self.cli("vyklady", path, error=True))
+
+    def test_rounding_threshold(self):
+        data = self.scenario(dict(prijemPresne=999899.50, dan=300000, sazbaSmlouvy=30), total=2000000)
+        result = calculate(data, True, "dan", True)
+        self.assertEqual([b["hodnota"] for b in result["vetve"]], [128680, 128648, 128665, 128664])
+        a, b = [receipt(result, v)["pouziteVyklady"][0]["zapocty"][0] for v in result["vetve"][:2]]
+        self.assertEqual(a["koeficientPct"], {"citatel": 4999, "jmenovatel": 100})
+        self.assertEqual(b["koeficientPct"], 50)
+
+    def test_directions_and_whole_amounts(self):
+        for year in (2025, 2026, 2027):
+            data = self.scenario(dict(prijemPresne=1000.20, danPresne=0), dict(prijemPresne=2000.80, dan=0),
+                                 dict(prijemPresne=3000, danPresne=150.50), year=year)
+            branches = calculate(data, False, "dan", True)["vetve"]
+            self.assertEqual([b["id"].rsplit(".", 1)[1] for b in branches], ["down", "up", "half"])
+            result = run_model(dict(vstup=data), "--views")
+            states = [b["data"]["varianty"][0]["pouziteVyklady"][0]["staty"] for b in result["vetve"]]
+            self.assertEqual([[(s["prijem"], s["dan"]) for s in row] for row in states], [
+                [(1000, 0), (2000, 0), (3000, 150)], [(1001, 0), (2001, 0), (3000, 151)],
+                [(1000, 0), (2001, 0), (3000, 151)]])
+        one, = calculate(self.scenario(dict(prijemPresne=0, danPresne=0)), False, "dan", True)["vetve"]
+        self.assertEqual((one["zapocet"], len(one["shodneVyklady"])), (0, 2))
+        self.assertFalse(one["ulozeno"])
+
+    def test_expenses_before_or_after_rounding(self):
+        # 5000,6 - 50,4 = 4950,2. Matematicky po uhrnech 5001 - 50 = 4951.
+        data = self.scenario(dict(prijemPresne=5000.60, vydajePresne=50.40, danPresne=100.20))
+        result = calculate(data, False, "dan", True)
+        policies = {}
+        for b in result["vetve"]:
+            view, = receipt(result, b)["pouziteVyklady"]
+            state, = view["staty"]
+            for policy in [b, *b["shodneVyklady"]]:
+                policies[policy["id"].removeprefix("foreignCredit.rounding.")] = (state["prijem"], state["dan"])
+        self.assertEqual(policies, {"down": (4950, 100), "up": (4951, 101), "half": (4950, 100),
+                                    "totals.down": (4950, 100), "totals.up": (4950, 101), "totals.half": (4951, 100)})
+        self.assertEqual(len(result["doklady"]), len(set(policies.values())))
+
+    def test_combine_only_if_all_variants_match(self):
+        data = self.scenario(dict(prijem=10000, danPresne=1000.20))
+        data["varianty"].append(dict(nazev="B", zaklad="A", zapocetZahranicniDane=[
+            dict(stat="A", prijem=10000, danPresne=1000.80, sazbaSmlouvy=15)]))
+        result = calculate(data, False, "dan", True)
+        self.assertEqual([b["zapocet"] for b in result["vetve"]], [1000, 1000, 1001, 1001, 1000, 1001])
+        self.assertTrue(all(not b["shodneVyklady"] for b in result["vetve"]))
+
+    def test_reject_ambiguous_or_imprecise_inputs(self):
+        for item, field in [
+                (dict(prijem=1000, prijemPresne=1000, dan=1), "prijemPresne"),
+                (dict(prijem=1000, dan=1, danPresne=1.1), "danPresne"),
+                (dict(prijem=1000.1, danPresne=1), "prijem"),
+                (dict(prijemPresne=1000, dan=1.1), "dan"),
+                (dict(prijemPresne=1000.001, dan=1), "haléře"),
+                (dict(prijemPresne=1000, vydajePresne=1001, dan=1), "vydajePresne"),
+                (dict(prijem=1000, vydajePresne=5, dan=1), "vydajePresne"),
+                (dict(prijemPresne=1000, vydajePresne=5, dan=1, zaklad="samostatny"), "vydajePresne"),
+                (dict(prijem=1000, danPresne=-1), "danPresne")]:
+            with self.subTest(item=item), self.assertRaisesRegex(ValueError, field):
+                calculate(self.scenario(item), False, "dan", True)
+        data = self.scenario(dict(prijem=1000, danPresne=5))
+        with self.assertRaisesRegex(ValueError, "vyklady"):
+            run_model(data)
+        data["varianty"][0]["ostatni"] = dict(skupinyDerivatu=groups())
+        with self.assertRaisesRegex(ValueError, "Různé otázky"):
+            calculate(data, True, "dan", True)
+
+
 INVESTOR = ROOT / "tests/zkousky/behy/2026-12-20-vyklady/24/plan.md"
 
 
@@ -348,6 +479,17 @@ class InvestorTests(ScenarioCase):
 
     def compare(self, both=True, strict=True):
         return calculate(self.data, both, "auto", strict)
+
+    def test_credit_in_payout_survey(self):
+        self.who.pop("ostatni")
+        self.who.pop("volbaVykladu")
+        self.who["broker"]["udalosti"]["duben"]["castka"] = Decimal("2000.024")
+        result = self.compare()
+        self.assertEqual(result["kombinace"], [4, 2, 2])
+        self.assertEqual([s["jedinySpolecny"] for s in result["zavery"]], ["Výplata C"] * 2)
+        self.assertEqual({b["otazka"] for b in result["vetve"]}, {"foreignCredit.rounding"})
+        for doc in result["doklady"]:
+            self.assertEqual(doc["varianty"][0]["osoby"]["ja"]["tokPoOdvodech"], Decimal("807890.6"))
 
     def test_matrix(self):
         result = json.loads(self.cli("vyklady", INVESTOR, "--pruzkum", "Výplata", "--subjekt", "ja",

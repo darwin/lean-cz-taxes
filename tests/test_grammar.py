@@ -268,7 +268,6 @@ class CatalogTests(unittest.TestCase):
                 ("drzeneKrypto", "Input", '.kryptoCasovyTest[{i}]" value'),
                 ("prevodKrypta", "Input", '.kryptoPrevody[{i}]" value'),
                 ("potvrzeniBrokera", "Broker", "confirmations.object state"),
-                ("zapocet", "Variants", '.zapocetZahranicniDane[{i}]" value'),
                 ("spoluprace", "Variants", '".spoluprace") data'),
                 ("mesicniMzda", "Employment", '.mzdyPoMesicich[{i}]" value'),
                 ("dohoda", "Employment", '.dpp[{i}]" value'), ("majetekFirmy", "Company", "def assetKeys"),
@@ -282,6 +281,8 @@ class CatalogTests(unittest.TestCase):
                 ("nakup", "Vat/Purchases", "def purchaseKeys"), ("oprava", "Vat/Corrections", "def correctionKeys")]:
             with self.subTest(group=group):
                 self.assertEqual(self.keys(group), lean_keys(module, marker))
+        self.assertEqual(self.keys("zapocet"), lean_keys("Variants", '.zapocetZahranicniDane[{i}]" value') |
+                         lean_keys("CreditInput", "def exactKeys"))
         self.assertEqual(self.keys("prodej"), lean_keys("Vat/Input", "def saleKeys") | lean_keys("Vat/Input", "def itemKeys"))
         self.assertEqual(self.keys("ztrataFirmy"), lean_keys("Company", "def lossKeys") | lean_keys("Company", "(lossKeys ++ [\"stanovena\""))
         self.assertEqual(self.keys("rozhodnuti"), lean_keys("Linked/Payments", "let dates :=") |

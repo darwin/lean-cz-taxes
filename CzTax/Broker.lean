@@ -1,4 +1,5 @@
 import CzTax.Broker.Contracts
+import CzTax.CreditInput
 
 /-! Prevod dolozenych udalosti na bezny rocni vstup. Zvoleny kurz a smlouvu dodava uzivatel.
 Soucty za stat ani volbu zaokrouhleni nezapisujeme do dedeneho vstupu. -/
@@ -25,6 +26,7 @@ structure Prepared where
   patch : Json
   audit : Json
   missing : List Json
+  rows : List CreditInput.Row
   saleIds : Array String
   flow : Flow
   projection : Option CzViews.Zdp.Dpfo.Contracts.Projection
@@ -68,12 +70,12 @@ private def annual (a : InputObj) (state key : String) (amount : Rat) : Except S
   return .error (Json.mkObj [("pole", .str s!"broker.potvrzeni.{state}.{key}"),
     ("uhrn", amountJson amount), ("moznosti", toJson [amount.floor, amount.ceil])])
 
-private def dividends (j b : InputObj) (totals : Std.TreeMap String Total) :
-    Except String (List (String × Json) × Array Json × List Json) := do
+private def dividends (j b : InputObj) (totals : Std.TreeMap String Total) (mode : ViewInput.Mode) :
+    Except String (List (String × Json) × Array Json × List Json × List CreditInput.Row) := do
   if totals.isEmpty then
     for key in ["zaklad", "potvrzeni"] do
       if b.fields.contains key then throw s!"{b.path}.{key}: údaj patří k dividendám"
-    return ([], #[], [])
+    return ([], #[], [], [])
   let base ← requiredText b "zaklad"
   unless ["obecny", "samostatny"].contains base do throw s!"{b.path}.zaklad: zvolte obecny nebo samostatny"
   for (obj, key) in [("kapital", "ostatni"), ("samostatnyZaklad", "zahranicniDividendy")] do
@@ -88,16 +90,26 @@ private def dividends (j b : InputObj) (totals : Std.TreeMap String Total) :
     throw s!"{j.path}.zapocetZahranicniDane: zápočty už vyplývají z dividend od brokera"
   let confirmations ← b.object "potvrzeni" (totals.toList.map Prod.fst)
   let mut missing := #[]
+  let mut rows := #[]
   let mut credits := #[]
   let mut sources := #[]
   let mut income := 0
   for (state, total) in totals.toList do
     let a ← confirmations.object state ["prijem", "dan"]
+    if mode.credit?.isSome then
+      for key in ["prijem", "dan"] do
+        if a.field key .null == .str "?" then throw s!"{a.path}.{key}: chybí částka, pro porovnání pole vynechte"
     let gross ← annual a state "prijem" total.gross
     let tax ← annual a state "dan" total.withheld
-    if let .error item := gross then missing := missing.push item
-    if let .error item := tax then missing := missing.push item
-    if let (.ok g, .ok t) := (gross, tax) then
+    let row : CreditInput.Row := ⟨state, base, total.gross, 0, total.withheld, gross.toOption, tax.toOption⟩
+    rows := rows.push row
+    if mode.credit?.isNone then
+      if let .error item := gross then missing := missing.push item
+      if let .error item := tax then missing := missing.push item
+    let amounts := match mode.credit? with
+      | some branch => some (branch.policy.amounts row.facts)
+      | none => gross.toOption.bind fun g => tax.toOption.map (g, ·)
+    if let some (g, t) := amounts then
       if t > g then throw s!"{a.path}.dan: potvrzená daň převyšuje příjem"
       income := income + g
       credits := credits.push (Json.mkObj [("stat", .str state), ("zaklad", .str base),
@@ -106,7 +118,7 @@ private def dividends (j b : InputObj) (totals : Std.TreeMap String Total) :
         ("prijemKc", amountJson total.gross), ("danKc", amountJson total.withheld)])
   let dest := if base == "obecny" then ("kapital", "ostatni") else ("samostatnyZaklad", "zahranicniDividendy")
   return ([(dest.1, Json.mkObj [(dest.2, toJson income)]), ("zapocetZahranicniDane", .arr credits)],
-    sources, missing.toList)
+    sources, missing.toList, rows.toList)
 
 private def eventKeys := ["druh", "srazka", "srazkaKc"]
 private def dividendKeys := ["statZdroje", "sazbaSmlouvy", "prostyZapocet"]
@@ -194,7 +206,7 @@ def prepare (year : Nat) (path : String) (input : Json) (mode : ViewInput.Mode :
       let (entry, updated) ← dividend a id pay totals
       totals := updated
       converted := (id, entry) :: converted
-  let (derived, sources, missing) ← dividends j b totals
+  let (derived, sources, missing, rows) ← dividends j b totals mode
   let (projection, extra) ← if active && !pending then do
       let l ← ledger b method rates
       let p ← selectContracts year j b l mode
@@ -222,7 +234,7 @@ def prepare (year : Nat) (path : String) (input : Json) (mode : ViewInput.Mode :
   let audit := Json.mkObj (extra ++ [("podklady", .obj b.fields), ("prepocet", Json.mkObj converted),
     ("soucty", .arr sources), ("vstup", patch), ("prodeje", toJson ids)])
   let net := totals.toList.foldl (fun n t => n + t.2.gross - t.2.withheld) 0
-  return ⟨patch, audit, missing, ids, { flow with dividends := net }, projection⟩
+  return ⟨patch, audit, missing, rows, ids, { flow with dividends := net }, projection⟩
 
 /-- Chybu rocniho vstupu vratime pod ID prodeje, odkud pochazi. -/
 def Prepared.sourceError (r : Prepared) (path msg : String) : String := Id.run do

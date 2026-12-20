@@ -123,7 +123,8 @@ structure Prepared where
   investor : Option String
   counts : List Nat
 
-def prepareRun (data : Json) (factors : List Nat := []) : Except String Prepared := do
+def prepareRun (data : Json) (factors : List Nat := []) (creditInvestor : Option String := none) :
+    Except String Prepared := do
   let root ← inputObj "$" data ["druh", "rok", "odhad", "korekce", "subjekty", "varianty", "pruzkumy", "pruzkum"]
   unless root.field "druh" .null == .str "propojeny" do throw "$.druh: očekávám propojeny"
   let _ ← requiredAmount root "rok"
@@ -134,7 +135,7 @@ def prepareRun (data : Json) (factors : List Nat := []) : Except String Prepared
   let mut earlier := []
   let mut inputs : Fields := []
   let mut expandedRows : List InputVariant := []
-  let mut investors := []
+  let mut investors := creditInvestor.toList
   for (v, i) in variants.toList.zipIdx do
     let path := s!"$.varianty[{i}]"
     let raw ← inputObj path v ["nazev", "zaklad", "udaje"]
@@ -148,7 +149,7 @@ def prepareRun (data : Json) (factors : List Nat := []) : Except String Prepared
     expandedRows := ⟨name, path, details, base⟩ :: expandedRows
     investors := ((ids r "osoba").filter (grouped details) ++ investors).eraseDups
   if investors.length > 1 then throw "$.varianty: výklady v plánu podporují jednoho investora"
-  let plans ← surveys root r inputs
+  let plans ← surveys root r inputs creditInvestor
   let mut active := none
   if has root "pruzkum" then
     let title ← label root "pruzkum"
@@ -160,10 +161,12 @@ def prepareRun (data : Json) (factors : List Nat := []) : Except String Prepared
   if !factors.isEmpty then
     checkCount "$.varianty" counts
     let [id] := investors | throw "$.varianty: porovnání vyžaduje u jedné osoby dvě skupiny ostatni.skupinyDerivatu"
-    if active.any (·.subject != id) then throw "$.pruzkum: zvolte jako subjekt investora se skupinami"
+    if active.any (·.subject != id) then throw "$.pruzkum: zvolte jako subjekt investora s výkladem"
+    unless (ids r "osoba").contains id do throw s!"$.varianty: {id} musí být osoba"
     for v in expandedRows do
       let .ok value := v.data.getObjVal? id | throw s!"{v.path}.udaje.{id}: chybí investor"
       let o ← inputObj (v.path ++ ".udaje." ++ id) value (keys "osoba")
+      if creditInvestor.isSome then continue
       if (value.getObjVal? "broker" >>= (·.getObjVal? "kontrakty")).isOk then continue
       let some _ ← ViewInput.inputs params.year o .single
         | throw s!"{o.path}.ostatni.skupinyDerivatu: k porovnání potřebujete dvě skupiny"
