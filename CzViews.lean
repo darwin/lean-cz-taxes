@@ -1,9 +1,10 @@
 import CzViews.Zdp.Dpfo.Theorems
+import CzViews.Zdp.Dpfo.Contracts
 
 namespace CzViews
 open Zdp.Dpfo.Derivatives
 
-def registry := choices.map Grouping.spec
+def registry := choices.map Grouping.spec ++ Zdp.Dpfo.Contracts.policies.map (·.spec)
 
 run_cmd do
   let env ← Lean.getEnv

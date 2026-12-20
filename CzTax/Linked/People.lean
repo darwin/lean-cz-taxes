@@ -121,12 +121,13 @@ structure Annual where
   input : InputObj
   broker : Option Broker.Prepared
 
-def prepare (p : Plan) (homes : List Family) (id : String) (index : Nat) (work : List Job) : Except String Annual := do
+def prepare (p : Plan) (homes : List Family) (id : String) (index : Nat) (work : List Job)
+    (mode : ViewInput.Mode) : Except String Annual := do
   let o ← p.get id
   let mut data ← applyFamilies homes id o (only o ("broker" :: "volbaVykladu" :: variantKeys))
   if !work.isEmpty then data := data.setObjVal! "prace" (← contracts index o work)
   else if has o "prohlaseniU" then throw s!"{o.path}.prohlaseniU: firma nevyplácí mzdu"
-  let (raw, broker) ← expandBroker p.year o.path data
+  let (raw, broker) ← expandBroker p.year o.path data mode
   if has o "zahranicniDividenda" && broker.any (fun b => (b.patch.getObjVal? "zapocetZahranicniDane").isOk) then
     throw s!"{o.path}.zahranicniDividenda: dividendy už vyplývají z výpisu"
   if (data.getObjVal? "ostatni" >>= (·.getObjVal? "skupinyDerivatu")).isOk &&
@@ -147,7 +148,8 @@ def Cache.add (cache : Cache) (params : Params) (forms : Bool) (a : Annual)
   let j ← inputObj path source annualVariantKeys
   let view ← ViewInput.read params.year j mode
   let applied := view.map fun v => (v.grouping.spec.id, v.grouping.spec.revision)
-  let key := (toJson (params.year, forms, id, column, applied, original)).compress
+  let contract := (broker.bind (·.projection)).map fun s => (s.policy.spec.id, s.policy.spec.revision, s.saved)
+  let key := (toJson (params.year, forms, id, column, applied, contract, original)).compress
   if let some i := cache.indices.get? key then
     if let some r := cache.assessed[i]? then return (cache, i, r)
   let columns ← parseAnnualColumns params forms j id broker mode
@@ -219,7 +221,7 @@ def person (params : Params) (forms : Bool) (homes : List Family) (prepared : Li
   let unresolved := income.any (·.unresolved)
   let mut reasons := []
   if unresolved then reasons := ["Doložte původ plnění a zdanění příjemce."]
-  if annual == Json.mkObj [] && pair.isNone then
+  if annual == Json.mkObj [] && pair.isNone && broker.isNone then
     let missing := (personalKeys.filter (fun k => (pay.lookup k).isNone)).map (·, Json.null)
     let row := Json.mkObj (pay ++ missing ++ [("doklad", .null),
       ("upozorneni", toJson ("Chybí údaje pro roční daň osoby." :: reasons))])
@@ -239,7 +241,8 @@ def person (params : Params) (forms : Bool) (homes : List Family) (prepared : Li
   let salary := (← num o "zamestnani") + (r.variant.insurance.map (·.cash)).sum
   let limited := incomplete params o r
   let needsFlow := ["osvc", "kapital", "najem", "ostatni", "pausalniRezim", "samostatnyZaklad",
-                    "prace", "dpp", "mzdyPoMesicich"].any (has o)
+                    "prace", "dpp", "mzdyPoMesicich"].any (has o) ||
+    broker.any (fun b => b.projection.any fun x => x.entries.any (·.event == ""))
   let (dues, flow) := r.totals
   let total := dues + withheld
   let mut after := flow.map fun n => (n : Rat)

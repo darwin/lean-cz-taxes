@@ -209,7 +209,11 @@ def tableColumns (p : Params) (vs : List Assessment) (includeZeroAdvances : Bool
   let showAdvances := vs.any fun r =>
     r.advances.any (fun a => includeZeroAdvances || !a.2.isEmpty) || !r.variant.foreignGeneral.isEmpty
   let showTransition := vs.any (·.variant.taxpayer.selfEmployed.transition.isSome)
-  let transfers := transferKinds.filter fun (_, field, _) => vs.any fun a =>
+  let mixed := vs.any fun a => a.variant.view.any fun view =>
+    view.spec.rules.contains ``Transfers.withTaxable
+  let kinds := transferKinds.map fun (name, f, l) =>
+    (if mixed && name == "krypto" then "bod 3" else name, f, l)
+  let transfers := kinds.filter fun (_, field, _) => vs.any fun a =>
     let s := field a.variant.taxpayer.other
     s.annualTotal.getD s.proceeds > 0 || s.excludedProceeds > 0
   let showDerivatives := vs.any (·.variant.hasDerivatives)

@@ -132,6 +132,8 @@ def money(value):
 def description(view):
     """Totez prirazeni ve zprave pro jednu volbu i pro cele porovnani."""
     yield f"{view['nazev']} · {view['id']} · revize {view['revize']} · pracovní hypotéza"
+    if view["opora"] == "modelovyPokus":
+        yield "Modelový pokus bez dostatečné přímé opory."
     yield view["predpoklad"]
     yield from view["omezeni"]
     for source in view["zdroje"]:
@@ -140,6 +142,8 @@ def description(view):
         yield (f"{group['id']} · {group['vymezeni']} · příjmy {money(group['prijmy'])}, "
                f"výdaje {money(group['vydaje'])}")
     for allocation in view["skupiny"]:
+        if "druh" in allocation:
+            yield f"{allocation['druh']} · osvobozeno {money(allocation['osvobozeno'])}"
         yield (f"{' + '.join(allocation['vstupy'])} → příspěvek k § 10 {money(allocation['zaklad'])}, "
                f"neuplatněné výdaje {money(allocation['neuplatneneVydaje'])}")
     for field, site in view.get("puvod", {}).items():

@@ -46,7 +46,7 @@ def evaluate(records, purpose):
                 item["srovnatelne"] = False
 
         for view in result.get("pouziteVyklady", []):
-            note(view["id"], "volbaVykladu.seskupeni",
+            note(view["id"], view.get("pole", "volbaVykladu.seskupeni"),
                  f"Hypotéza {view['nazev']}. {view['predpoklad']} " + " ".join(view["omezeni"]), "predpoklad")
         if purpose == "dan" and outside:
             note("dan.mimo", "danPoBonusu",

@@ -1,5 +1,6 @@
 import CzTax.Broker.Money
-import CzViews.Zdp.Dpfo.Events
+import CzTax.ViewInput
+open CzLaw.Zdp.Dpfo
 
 /-! Parsovani radku, kontrola ID a uplnosti, prirazeni nakladu k jednotlivym udalostem. -/
 
@@ -73,7 +74,8 @@ def Ledger.json (l : Ledger) (year : Nat) : Json :=
     ("otevreni", toJson p.opening.id), ("uzavreni", toJson p.closing.id),
     ("mnozstvi", toJson p.opening.quantity), ("akcie", toJson p.closing.stock),
     ("udalosti", toJson (p.events.map (·.id))), ("tok", amountJson (p.events.map (·.cash year)).sum)]
-  Json.mkObj [("pozice", toJson (l.positions.map position)), ("prepocet", Json.mkObj l.converted),
+  Json.mkObj [("vyklady", toJson ((available l.positions).map (·.spec.id))),
+    ("pozice", toJson (l.positions.map position)), ("prepocet", Json.mkObj l.converted),
     ("vynechane", toJson l.skipped), ("dilciTok", amountJson (l.cash year)),
     ("celkem", if l.skipped.isEmpty then amountJson (l.cash year) else .null)]
 
@@ -127,6 +129,70 @@ def ledger (b : InputObj) (method : String) (initial : Rates) : Except String Le
         batches := stock :: batches
       positions := p :: positions
   return ⟨positions.reverse, missing.reverse, converted⟩
+
+def selectContracts (year : Nat) (j b : InputObj) (l : Ledger) (mode : ViewInput.Mode) :
+    Except String Projection := do
+  let loc := b.path ++ ".kontrakty"
+  if let some item := l.skipped.head? then
+    let id := (item.getObjValAs? String "kontrakt").toOption.getD ""
+    let reason := (item.getObjValAs? String "duvod").toOption.getD ""
+    throw s!"{loc}.{id}: {reason} Dílčí přehled a vynechaná ID zobrazí příkaz kontrakty."
+  if let .compare _ := mode then throw s!"{loc}: nelze spojit různé otázky v jednom porovnání"
+  if let .disabled := mode then throw s!"{loc}: vyžaduje roční výpočet"
+  let other := j.field "ostatni" (Json.mkObj [])
+  for key in ["derivaty", "skupinyDerivatu"] do
+    if (other.getObjVal? key).isOk then throw s!"{j.path}.ostatni.{key}: nelze spojit s {loc}"
+  let v ← j.object "volbaVykladu" ["kontrakty"]
+  let saved ← if v.fields.contains "kontrakty" then some <$> label v "kontrakty" else pure none
+  let possible := available l.positions
+  let known := saved.bind fun id => possible.find? (·.spec.id == id)
+  if saved.isSome && known.isNone then throw s!"{v.path}.kontrakty: neznámý nebo nepoužitelný výklad"
+  let some policy := mode.policy.orElse (fun _ => known)
+    | throw s!"{v.path}.kontrakty: zvolte výklad nebo použijte příkaz vyklady"
+  unless b.fields.contains "dalsiZbytkove" do
+    throw s!"{b.path}.dalsiZbytkove: doložte další příjmy a výdaje celého zbytkového druhu, i když jsou nulové"
+  let additional ← derivativeAmount (← b.object "dalsiZbytkove" ["prijmy", "vydaje"])
+  project year l.positions additional policy saved
+
+private def groupName (year : Nat) : Kind → String
+  | .transfer => "§ 10 odst. 1 písm. b) bod 3"
+  | .residual => if year == 2025 then "§ 10 odst. 1 písm. q)" else "§ 10 odst. 1 písm. r)"
+  | .independent => "Samostatný druh derivátů"
+  | .denied => "Bez přiřazeného příjmu"
+
+private def describeGroup (p : Projection) (t : Taxpayer) (k : Kind) : Json :=
+  let ids := (p.inKind k).map (·.id)
+  let d := p.total k
+  let c := t.other.crypto
+  let exempt := c.withinLimit cryptoExemptLimit
+  let crypto : DerivativeIncome := ⟨c.excludedProceeds + if exempt then 0 else c.proceeds,
+    c.excludedCost + if exempt then 0 else c.cost⟩
+  let combined : DerivativeIncome := if k == .transfer then
+      ⟨d.proceeds + crypto.proceeds, d.cost + crypto.cost⟩ else d
+  let includeCrypto := k == .transfer && (crypto.proceeds != 0 || crypto.cost != 0)
+  let used : DerivativeIncome := match k with
+    | .denied => {}
+    | .residual => combined.afterExemption
+    | _ => combined
+  Json.mkObj [("druh", toJson (groupName p.year k)),
+    ("vstupy", toJson (ids ++ if includeCrypto then ["zdanitelné krypto"] else [])),
+    ("prijmy", amountJson combined.proceeds), ("vydaje", amountJson combined.cost),
+    ("zdanitelnePrijmy", amountJson used.proceeds), ("zaklad", amountJson used.gain),
+    ("osvobozeno", amountJson (combined.proceeds - used.proceeds)),
+    ("neuplatneneVydaje", amountJson (combined.cost - min used.cost used.proceeds))]
+
+def describeProjection (p : Projection) (t : Taxpayer) : ViewInput.Record :=
+  let src (e : Entry) := Json.mkObj [("id", toJson e.id), ("udalost", toJson e.event),
+    ("kontrakt", toJson e.contract), ("rok", toJson e.year), ("druh", toJson (groupName e.year e.kind)),
+    ("vymezeni", toJson s!"{e.contract} {e.action} · {e.year} · {groupName e.year e.kind}"),
+    ("prijmy", amountJson e.amount.proceeds), ("vydaje", amountJson e.amount.cost)]
+  let kinds := [Kind.transfer, .residual, .independent, .denied].filter (fun k => !(p.inKind k).isEmpty)
+  let spec := p.policy.spec
+  let spec := if kinds.contains .transfer then { spec with rules := ``Transfers.withTaxable :: spec.rules } else spec
+  let notes := ["Pouze soukromé obchody. Právní zařazení a průkaznost výdajů ověřte před podáním.",
+    "Doložte celý druh, včetně příjmů mimo brokera. Platby z výpisu odeberte z dalšího toku."]
+  ⟨spec, notes, p.saved, [("pole", toJson "volbaVykladu.kontrakty"),
+    ("vstupy", toJson (p.entries.map src)), ("skupiny", toJson (kinds.map (describeGroup p t)))]⟩
 
 def inspectContracts (value : Json) : Except String String := do
   let root ← inputObj "$" value ["rok", "broker"]

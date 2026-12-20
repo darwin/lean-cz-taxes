@@ -13,12 +13,13 @@ structure Flow where
   sales : Rat := 0
   purchases : Rat := 0
   fees : Rat := 0
+  contracts : Option Rat := none
 
-def Flow.net (f : Flow) : Rat := f.dividends + f.sales - f.purchases - f.fees
+def Flow.net (f : Flow) : Rat := f.dividends + f.sales - f.purchases - f.fees + f.contracts.getD 0
 
 def Flow.json (f : Flow) : Json :=
-  Json.mkObj [("dividendyPoSrazce", amountJson f.dividends), ("trzby", amountJson f.sales),
-    ("nakupy", amountJson f.purchases), ("poplatky", amountJson f.fees), ("celkem", amountJson f.net)]
+  Json.mkObj (f.contracts.toList.map (fun x => ("kontrakty", amountJson x)) ++ [("dividendyPoSrazce", amountJson f.dividends), ("trzby", amountJson f.sales),
+    ("nakupy", amountJson f.purchases), ("poplatky", amountJson f.fees), ("celkem", amountJson f.net)])
 
 structure Prepared where
   patch : Json
@@ -26,6 +27,7 @@ structure Prepared where
   missing : List Json
   saleIds : Array String
   flow : Flow
+  projection : Option CzViews.Zdp.Dpfo.Contracts.Projection
 
 private structure Total where
   ids : List String := []
@@ -150,18 +152,20 @@ private def sale (a : InputObj) (pay : Payment) (method : String) (initial : Rat
   return (item, converted, rates, { flow with
     sales := flow.sales + pay.czk, purchases := flow.purchases + purchasePaid, fees := flow.fees + paid })
 
-def prepare (year : Nat) (path : String) (input : Json) : Except String Prepared := do
+def prepare (year : Nat) (path : String) (input : Json) (mode : ViewInput.Mode := .single)
+    (pending := false) : Except String Prepared := do
   let .ok fields := input.getObj? | throw s!"{path} musí být objekt"
   let j : InputObj := ⟨path, fields⟩
-  let b ← j.object "broker" ["metodaKurzu", "zaklad", "udalosti", "potvrzeni", "vsechnyProdeje", "kontrakty", "uplnyPocatek"]
+  let b ← j.object "broker" ["metodaKurzu", "zaklad", "udalosti", "potvrzeni", "vsechnyProdeje", "kontrakty", "uplnyPocatek", "dalsiZbytkove"]
   if (Params.ofYear? year).isNone || fields.contains "spoluprace" then
     throw s!"{b.path}: očekávám roční výpočet jedné osoby za rok 2025 až 2027"
   let method ← requiredText b "metodaKurzu"
   checkMethod b.path method
-  if b.fields.contains "kontrakty" || b.fields.contains "uplnyPocatek" then
-    throw s!"{b.path}.kontrakty: ověřte jednotlivá plnění příkazem kontrakty"
-  let .obj entries := b.field "udalosti" .null | throw s!"{b.path}.udalosti: zadejte pojmenované události"
-  if entries.isEmpty then throw s!"{b.path}.udalosti: chybí události"
+  let active := b.fields.contains "kontrakty"
+  if !active && (b.fields.contains "uplnyPocatek" || b.fields.contains "dalsiZbytkove") then
+    throw s!"{b.path}.kontrakty: chybí plnění"
+  let .obj entries := b.field "udalosti" (Json.mkObj []) | throw s!"{b.path}.udalosti: zadejte pojmenované události"
+  if entries.isEmpty && !active then throw s!"{b.path}.udalosti: chybí události"
   let mut totals : Std.TreeMap String Total := {}
   let mut rates : Rates := { methods := ({} : Std.TreeMap Int String).insert year method }
   let mut converted := []
@@ -191,6 +195,12 @@ def prepare (year : Nat) (path : String) (input : Json) : Except String Prepared
       totals := updated
       converted := (id, entry) :: converted
   let (derived, sources, missing) ← dividends j b totals
+  let (projection, extra) ← if active && !pending then do
+      let l ← ledger b method rates
+      let p ← selectContracts year j b l mode
+      flow := {flow with contracts := some (l.cash year)}
+      pure (some p, [("kontrakty", l.json year)])
+    else pure (none, [])
   let mut derived := derived
   if !sales.isEmpty then
     unless ← requiredFlag b "vsechnyProdeje" do
@@ -202,10 +212,10 @@ def prepare (year : Nat) (path : String) (input : Json) : Except String Prepared
   else if b.fields.contains "vsechnyProdeje" then
     throw s!"{b.path}.vsechnyProdeje: chybí spárované prodeje"
   let patch := Json.mkObj derived
-  let audit := Json.mkObj [("podklady", .obj b.fields), ("prepocet", Json.mkObj converted),
-    ("soucty", .arr sources), ("vstup", patch), ("prodeje", toJson ids)]
+  let audit := Json.mkObj (extra ++ [("podklady", .obj b.fields), ("prepocet", Json.mkObj converted),
+    ("soucty", .arr sources), ("vstup", patch), ("prodeje", toJson ids)])
   let net := totals.toList.foldl (fun n t => n + t.2.gross - t.2.withheld) 0
-  return ⟨patch, audit, missing, ids, { flow with dividends := net }⟩
+  return ⟨patch, audit, missing, ids, { flow with dividends := net }, projection⟩
 
 /-- Chybu rocniho vstupu vratime pod ID prodeje, odkud pochazi. -/
 def Prepared.sourceError (r : Prepared) (path msg : String) : String := Id.run do

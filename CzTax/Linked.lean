@@ -22,7 +22,7 @@ def Result.groups (r : Result) : List (String × Fields) :=
   [("osoby", r.people), ("domacnosti", r.households), ("firmy", r.companies),
    ("fondy", r.funds), ("hypoteky", r.mortgages)]
 
-abbrev Comparison := String × CzViews.Zdp.Dpfo.Derivatives.Grouping
+abbrev Comparison := String × ViewInput.Mode
 
 def evaluate (p : Plan) (params : Params) (forms : Bool) (cache : Cache) (view : Option Comparison) :
     Except String (Cache × Result) := do
@@ -41,14 +41,15 @@ def evaluate (p : Plan) (params : Params) (forms : Bool) (cache : Cache) (view :
   let mut store := cache
   let mut people := []
   let mut costs := []
+  let modeFor (id : String) : ViewInput.Mode := match view with
+    | some (who, mode) => if id == who then mode else .single
+    | none => .single
   let prepared ← adults.zipIdx.mapM fun (id, index) => do
-    let a ← prepare p homes id (index + 1) (work.filter (·.person == id))
+    let a ← prepare p homes id (index + 1) (work.filter (·.person == id)) (modeFor id)
     return { a with data := ← vatBusiness books id (← personalForeign id a.data cross) }
   for a in prepared do
     let id := a.id
-    let mode := match view with
-      | some (who, g) => if id == who then ViewInput.Mode.compare g else .single
-      | none => .single
+    let mode := modeFor id
     let (next, answer) ← person params forms homes prepared a (receipts payments id) store mode
     store := next
     people := (id, (ledgerFields books id).foldl (fun row x => row.setObjVal! x.1 x.2) answer.row) :: people
@@ -163,6 +164,7 @@ def prepareRun (data : Json) (factors : List Nat := []) : Except String Prepared
     for v in expandedRows do
       let .ok value := v.data.getObjVal? id | throw s!"{v.path}.udaje.{id}: chybí investor"
       let o ← inputObj (v.path ++ ".udaje." ++ id) value (keys "osoba")
+      if (value.getObjVal? "broker" >>= (·.getObjVal? "kontrakty")).isOk then continue
       let some _ ← ViewInput.inputs params.year o .single
         | throw s!"{o.path}.ostatni.skupinyDerivatu: k porovnání potřebujete dvě skupiny"
   return ⟨root, params, forms, r, expandedRows.reverse, active, investors.head?, counts⟩

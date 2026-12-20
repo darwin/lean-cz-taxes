@@ -10,6 +10,15 @@ inductive Mode where
   | disabled
   | single
   | compare (g : Grouping)
+  | contract (c : CzViews.Zdp.Dpfo.Contracts.Policy)
+
+def Mode.policy : Mode → Option CzViews.Zdp.Dpfo.Contracts.Policy
+  | .contract c => some c
+  | _ => none
+
+def Mode.comparing : Mode → Bool
+  | .compare _ | .contract _ => true
+  | _ => false
 
 structure Selection where
   facts : Facts
@@ -26,7 +35,8 @@ def inputs (year : Nat) (j : InputObj) (mode : Mode) : Except String (Option (Fa
   let other := j.field "ostatni" (Json.mkObj [])
   let path := j.path ++ ".ostatni.skupinyDerivatu"
   -- Po odeber volbaVykladu.seskupeni zustane podle RFC 7396 prazdny objekt.
-  let v ← j.object "volbaVykladu" ["seskupeni"]
+  let v ← j.object "volbaVykladu" ["seskupeni", "kontrakty"]
+  if v.fields.contains "kontrakty" then throw s!"{v.path}.kontrakty: chybí broker.kontrakty"
   let selected := v.fields.contains "seskupeni"
   let .ok value := other.getObjVal? "skupinyDerivatu" | do
     if selected then throw s!"{j.path}.volbaVykladu: chybí ostatni.skupinyDerivatu"
@@ -59,19 +69,30 @@ def read (year : Nat) (j : InputObj) (mode : Mode) : Except String (Option Selec
 
 def Selection.apply (v : Selection) (t : Taxpayer) := applyTo t v.facts v.grouping
 
-def Selection.json (v : Selection) : Json :=
+def describe (s : CzViews.ViewSpec) (saved : Option String) (limits : List String) : List (String × Json) :=
+  [("id", toJson s.id), ("otazka", toJson s.question), ("nazev", toJson s.title),
+    ("revize", toJson s.revision), ("roky", toJson s.years), ("opora", toJson s.support),
+    ("predpoklad", toJson s.premise), ("omezeni", toJson limits),
+    ("ulozenaVolba", toJson saved), ("pravidla", toJson (s.rules.map toString)),
+    ("zdroje", toJson (s.sources.map fun r => Json.mkObj [("cesta", toJson r.path),
+      ("overeno", toJson r.checked), ("rozsah", toJson r.scope)]))]
+
+structure Record where
+  spec : CzViews.ViewSpec
+  limits : List String
+  saved : Option String
+  detail : List (String × Json)
+
+def Record.json (r : Record) := Json.mkObj (describe r.spec r.saved r.limits ++ r.detail)
+
+def Selection.record (v : Selection) : Record :=
   let s := v.grouping.spec
   let src (g : Group) := Json.mkObj [("id", toJson g.id), ("vymezeni", toJson g.description),
     ("prijmy", amountJson g.amount.proceeds), ("vydaje", amountJson g.amount.cost)]
   let target (a : Allocation) := Json.mkObj [("vstupy", toJson a.ids), ("prijmy", amountJson a.amount.proceeds),
     ("vydaje", amountJson a.amount.cost), ("zaklad", amountJson a.amount.gain),
     ("neuplatneneVydaje", amountJson (max (a.amount.cost - a.amount.proceeds) 0))]
-  Json.mkObj [("id", toJson s.id), ("otazka", toJson s.question), ("nazev", toJson s.title),
-    ("revize", toJson s.revision), ("roky", toJson s.years), ("opora", toJson s.support),
-    ("predpoklad", toJson s.premise), ("omezeni", toJson (limitations v.facts)),
-    ("ulozenaVolba", toJson (v.saved.map (·.spec.id))), ("pravidla", toJson (s.rules.map toString)),
-    ("zdroje", toJson (s.sources.map fun r => Json.mkObj [("cesta", toJson r.path),
-      ("overeno", toJson r.checked), ("rozsah", toJson r.scope)])),
-    ("vstupy", toJson [src v.facts.a, src v.facts.b]), ("skupiny", toJson ((resolve v.facts v.grouping).map target))]
+  ⟨s, limitations v.facts, v.saved.map (·.spec.id), [
+    ("vstupy", toJson [src v.facts.a, src v.facts.b]), ("skupiny", toJson ((resolve v.facts v.grouping).map target))]⟩
 
 end CzTax.ViewInput

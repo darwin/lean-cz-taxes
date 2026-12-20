@@ -106,7 +106,8 @@ def build_receipt(computed, quotes, notes=None):
                 next(rows)
             if row.get("pouziteVyklady"):
                 origin = {k: v for k, v in locations.items()
-                          if k.startswith(("ostatni.skupinyDerivatu.", "volbaVykladu."))}
+                          if k.startswith(("ostatni.skupinyDerivatu.", "volbaVykladu.", "broker.kontrakty.",
+                                           "broker.dalsiZbytkove."))}
                 row["pouziteVyklady"] = [dict(v, puvod=origin) for v in row["pouziteVyklady"]]
     return receipt(data, quotes)
 

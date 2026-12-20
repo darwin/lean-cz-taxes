@@ -13,6 +13,8 @@ varianta "Výpis"
     zamestnani = 589000
     broker.metodaKurzu = jednotny
     broker.uplnyPocatek = ano
+    broker.dalsiZbytkove.prijmy = 0
+    broker.dalsiZbytkove.vydaje = 0
     broker.kontrakty = csv kontrakty/udalosti.csv
     broker.nakladyKontraktu = csv kontrakty/poplatky.csv
 ```

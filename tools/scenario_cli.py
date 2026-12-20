@@ -307,7 +307,7 @@ def subject_option(parser):
 
 def view_options(parser, standalone=False):
     if not standalone:
-        parser.add_argument("--vyklady", action="store_true", help="porovnat výklady seskupení derivátů")
+        parser.add_argument("--vyklady", action="store_true", help="porovnat výklady skupin nebo kontraktů")
     parser.add_argument("--obe-korekce", action="store_true",
                         help="porovnat výklady s korekcemi podle formulářů i bez nich")
 
@@ -336,7 +336,7 @@ def command_parser():
             ("show", "Ukázat verzi scénáře, rozbalené vstupy a jejich původ"),
             ("diff", "Porovnat odvozené varianty s jejich základy"),
             ("run", "Spočítat roční varianty"),
-            ("vyklady", "Porovnat dvě hypotézy seskupení derivátů ze stejných podkladů"),
+            ("vyklady", "Porovnat výklady derivátů ze stejných podkladů"),
             ("report", "Sestavit zprávu o ročních variantách"),
             ("years", "Spočítat řadu navazujících let")]:
         sample = {"years": "roky", "vyklady": "vyklady"}.get(name, "osvc")

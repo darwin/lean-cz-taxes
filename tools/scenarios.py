@@ -189,6 +189,10 @@ class Document:
             if not self.series:
                 prefixes = [k + "." for k, s in self.data["subjekty"].items() if s["druh"] == "osoba"] if self.linked else [""]
                 for prefix in prefixes:
+                    field = prefix + "volbaVykladu.kontrakty"
+                    if field not in sites and any(within(key, prefix + "broker.kontrakty") for key in sites):
+                        entry.setdefault("otevreneVyklady", []).append(dict(
+                            pole=field, **part.site.position(), zprava="Ověřte plnění příkazem kontrakty a porovnejte vyklady."))
                     field = prefix + "volbaVykladu.seskupeni"
                     if field not in sites and any(within(key, prefix + "ostatni.skupinyDerivatu") for key in sites):
                         entry.setdefault("otevreneVyklady", []).append(dict(

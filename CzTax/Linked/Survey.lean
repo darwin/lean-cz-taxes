@@ -29,6 +29,7 @@ private def investments := ["ostatni", "volbaVykladu", "broker", "tokBrokera", "
   "kapital", "samostatnyZaklad", "zapocetZahranicniDane", "zahranicniDividenda"]
 
 def grouped (input : Json) (id : String) : Bool :=
+  (input.getObjVal? id >>= (·.getObjVal? "broker") >>= (·.getObjVal? "kontrakty")).isOk ||
   (input.getObjVal? id >>= (·.getObjVal? "ostatni") >>= (·.getObjVal? "skupinyDerivatu")).isOk
 
 private def portfolio (input : Json) (id : String) : Fields :=

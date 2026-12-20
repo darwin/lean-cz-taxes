@@ -134,7 +134,7 @@ def PropertyIncome.gain (x : PropertyIncome) : Rat := max (x.proceeds - x.cost) 
 
 /-- § 10 odst. 1 a 4: rocni uhrny zdanitelnych soukromych obchodu jednoho druhu. -/
 -- MODEL: [derivatives.scope] Vstup potvrzuje samostatny druh, rok, posouzeni osvobozeni a vydaje
--- vztahujici se ke zdanitelnym prijmum. Jednotlive kontrakty, premie ani zamestnanecke opce neposuzujeme.
+-- vztahujici se ke zdanitelnym prijmum. U vypisu toto rozdeleni provadi zvolena hypoteza v CzViews.
 structure DerivativeIncome where
   proceeds : Rat := 0
   cost : Rat := 0
@@ -332,11 +332,29 @@ def Transfers.gain (s : Transfers) (limit : Int) : Rat :=
   let ordinary := if s.withinLimit limit then 0 else s.proceeds - s.cost
   max (ordinary + s.excludedProceeds - s.excludedCost) 0
 
+/-- § 10 odst. 4: dalsi zdanitelne prevody tehoz druhu vstupuji pred omezenim vydaju.
+Na hodnotovy test § 4 odst. 1 pism. zj) nemaji narok. -/
+def Transfers.withTaxable (s : Transfers) (d : DerivativeIncome) : Transfers :=
+  { s with excludedProceeds := s.excludedProceeds + d.proceeds, excludedCost := s.excludedCost + d.cost }
+
+theorem Transfers.limit_unchanged (s : Transfers) (d : DerivativeIncome) (limit : Int) :
+    (s.withTaxable d).withinLimit limit = s.withinLimit limit := rfl
+
+theorem Transfers.gain_withTaxable (s : Transfers) (d : DerivativeIncome) (limit : Int) :
+    (s.withTaxable d).gain limit =
+      max ((if s.withinLimit limit then 0 else s.proceeds - s.cost) +
+        (s.excludedProceeds + d.proceeds) - (s.excludedCost + d.cost)) 0 := rfl
+
+/-- § 10 odst. 3 pism. a): jen pro druh zpusobily k osvobozeni a cely rocni uhrn. -/
+def DerivativeIncome.afterExemption (d : DerivativeIncome) : DerivativeIncome :=
+  if d.proceeds ≤ otherIncomeExemptLimit then {} else d
+
 /-- § 10: dilci zaklad dane z vybranych druhu ostatnich prijmu.
 -- MODEL: [aggregate.holding] u souhrnnych vstupu casovy test (§ 4 odst. 1 pism. u, zk) potvrzuje uzivatel.
 Modul Crypto prideli zdanitelnou cast kvalifikovanych prevodu podle § 4 odst. 3. Uhrn pro hodnotovy test zahrnuje i prevody
 osvobozene dobou drzby.
--- MODEL: [crypto.types] z jinych veci podle § 10 odst. 1 pism. b) bodu 3 zadavame pouze kryptoaktiva. -/
+-- MODEL: [crypto.types] k prevodum podle § 10 odst. 1 pism. b) bodu 3 lze vedle kryptoaktiv pridat
+jen zdanitelne prevody prav vyclenene zvolenym vykladem. Samostatne druhy v derivatives se neprekryvaji. -/
 def partial10 (t : Taxpayer) : Rat :=
   t.other.securities.gain securitiesExemptLimit + t.other.crypto.gain cryptoExemptLimit +
   (exemptUpTo otherIncomeExemptLimit t.other.occasional t.other.occasionalCost + taxableGifts t.other.gifts) +
@@ -599,7 +617,7 @@ def cashAfterPremiums (p : Params) (t : Taxpayer) (flow : CashFlow) (premiums : 
 attribute [law_rule]
   Child Deductions.allocatedInterest Deductions.householdMonths Deductions.interest
   Deductions.retirement
-  DerivativeIncome DerivativeIncome.gain Other Other.occasional Personal Personal.children Personal.invalidity Personal.spouseIncome
+  DerivativeIncome DerivativeIncome.gain DerivativeIncome.afterExemption Transfers.withTaxable Other Other.occasional Personal Personal.children Personal.invalidity Personal.spouseIncome
   Rent Rent.expenses Result.annualBonus SelfEmployed SelfEmployed.expenses
   SelfEmployed.flatExpenses SelfEmployed.other Transfers.cost Transfers.excludedProceeds
   Transfers.gain assessedTax bonusIncome childAmount childBenefit compute credits35ba exemptUpTo

@@ -42,6 +42,12 @@ Při přechodu mezi režimy ověř i jednorázové údaje a podmínky, které p�
 ## Zaměstnání, domácnost a investice
 
 U opcí, futures a CFD nejprve vysvětli [rozsah výpočtu](../../../doc/vstup/ostatni.md#deriváty).
+U celých opcí a futures nabídni [kontrolu plnění](../../../doc/kontrakty.md). Vyžádej jen potřebné řádky
+bez identifikátorů účtu. Odliš převod práva od zániku a definitivní platbu od blokace. Ověř celý zbytkový
+druh, kryptoaktiva a tok. Odstraň duplicitní ruční součty a pohyby. Porovnej všechny použitelné větve
+přes `vyklady --ucel dan --obe-korekce`. Samostatně označ modelové pokusy. Při vynechané pozici ukaž
+dílčí tok a důvod. Výběr větve eviduj zvlášť se zdrojem.
+
 Má uživatel posouzené zdanitelné příjmy a výdaje jednoho druhu za daný rok? Teprve po potvrzení druhu,
 roku, osvobození a souvisejících výdajů použij `ostatni.derivaty.prijmy` a `ostatni.derivaty.vydaje`.
 Čistý výsledek ani výpis nestačí. Nepřiřazuj sám náklady mezi roky ani prémii do ceny akcií.

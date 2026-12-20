@@ -172,8 +172,8 @@ def main (args : List String) : IO UInt32 := do
         IO.println s!"Paušální režim {period} (§ 2a, § 7a a § 38lk zákona č. 586/1992 Sb., pojistné podle zákonů č. 589/1992 Sb. a č. 592/1992 Sb.)"
       for (r, i) in assessed.zipIdx do
         if let some v := r.variant.view then
-          IO.println s!"{i+1}. Hypotéza {v.grouping.spec.id} · {v.grouping.spec.title}. {v.grouping.spec.premise}"
-          for note in CzViews.Zdp.Dpfo.Derivatives.limitations v.facts do IO.println s!"  {note}"
+          IO.println s!"{i+1}. Hypotéza {v.spec.id} · {v.spec.title}. {v.spec.premise}"
+          for note in v.limits do IO.println s!"  {note}"
         for c in r.variant.changes do
           let state := (c.state.map fun s => " / " ++ (toJson s).compress).getD ""
           let verified := if verifiedFor p c.rule then "" else " (neověřeno pro toto období)"

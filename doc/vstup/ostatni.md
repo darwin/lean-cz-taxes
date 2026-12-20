@@ -102,6 +102,9 @@ výdaje patří do `cpNakladyCasovyTest`. U jednotlivé dlouhodobé akcie lze za
 
 ### Deriváty
 
+Máte-li doklady jednotlivých plnění opcí a futures, můžete [spojit kontrakty a porovnat
+výklady](../kontrakty.md). Tato cesta pracuje i se společným druhem s kryptoaktivy.
+
 Máte-li posouzené roční úhrny zdanitelných soukromých obchodů jednoho samostatného druhu v § 10,
 uveďte je v Kč na haléře. Například při příjmech 150 000 Kč a výdajích 160 000 Kč zadejte
 `"ostatni":{"derivaty":{"prijmy":150000,"vydaje":160000}}`. Obě částky jsou povinné, i když některá vyšla nula.

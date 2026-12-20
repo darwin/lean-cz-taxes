@@ -120,7 +120,7 @@
       "rozsiruje": "dpfo",
       "pole": {
         "broker": {"typ": "broker", "priVynechani": "Bez výpisu.", "vylucuje": ["spoluprace"], "popis": "Jedna osoba za rok 2025 až 2027. Odvozené částky nezadávejte také ručně."},
-        "volbaVykladu": {"typ": "volbaVykladu", "priVynechani": "U skupin derivátů lze bez volby jen porovnat obě hypotézy.", "vylucuje": ["spoluprace"], "vyzaduje": ["ostatni"]},
+        "volbaVykladu": {"typ": "volbaVykladu", "priVynechani": "Bez volby lze jen porovnat výklady skupin či kontraktů.", "vylucuje": ["spoluprace"]},
         "spoluprace": {"typ": "spoluprace", "priVynechani": "Nezadáno.", "popis": "Jen samostatný rok. V propojeném plánu použijte domacnost.spoluprace."}
       }
     },
@@ -222,6 +222,7 @@
         "zaklad": {"typ": "text", "hodnoty": ["obecny", "samostatny"], "priVynechani": "Povinné u dividend. U samotných prodejů vynechte."},
         "vsechnyProdeje": {"typ": "priznak", "priVynechani": "Při prodeji akcií potvrďte úplnost včetně jiných brokerů."},
         "kontrakty": {"typ": {"mapa": "plneniKontraktu", "klic": "id"}, "priVynechani": "Bez kontraktů.", "vyzaduje": ["uplnyPocatek"]},
+        "dalsiZbytkove": {"typ": "uhrnyDerivatu", "priVynechani": "U kontraktů povinné včetně nul.", "vyzaduje": ["kontrakty"], "popis": "Další příjmy a doložené výdaje zbytkového druhu před osvobozením."},
         "uplnyPocatek": {"typ": "priznak", "vychozi": false, "vyzaduje": ["kontrakty"], "popis": "Potvrzení úplnosti počátečních pozic."},
         "udalosti": {"typ": {"mapa": "udalostBrokera", "klic": "id"}, "priVynechani": "Pouze při zadání kontraktů.", "popis": "Stálé ID ve výpisu nebo v CSV."},
         "potvrzeni": {"typ": {"mapa": "potvrzeniBrokera", "klic": "stát"}, "priVynechani": "Necelé úhrny vypíše pending."}
@@ -373,6 +374,7 @@
     "volbaVykladu": {
       "zdroj": "CzTax/ViewInput.lean",
       "pole": {
+        "kontrakty": {"typ": "text", "priVynechani": "Otevřená volba pro porovnání.", "vylucuje": ["seskupeni"], "hodnoty": ["derivatives.contracts.mechanism", "derivatives.contracts.portfolio", "derivatives.contracts.expiry"], "popis": "Výslovná volba pro výpis celých kontraktů."},
         "seskupeni": {"typ": "text", "priVynechani": "Otevřená volba pro porovnání.", "hodnoty": ["derivatives.grouping.joint", "derivatives.grouping.separate"], "popis": "Vyžaduje dvě skupiny v ostatni.skupinyDerivatu. Povinné pro výpočet jedné větve."}
       }
     },
@@ -668,7 +670,7 @@
       "rozsiruje": "dpfo",
       "pravidlo": "Při propojené mzdě vynechte zamestnani, mzdyPoMesicich, prace a dpp. Při automatických příjmech použijte dalsiTok místo tok. Výchozí hodnoty DPFO platí až při sestavení ročního vstupu osoby. Samotný tuzemský podíl na zisku tento vstup nevytvoří. Nulovou mzdu zadejte jen při potvrzení.",
       "pole": {
-        "volbaVykladu": {"typ": "volbaVykladu", "priVynechani": "U skupin derivátů lze bez volby jen porovnat obě hypotézy.", "vyzaduje": ["ostatni"]},
+        "volbaVykladu": {"typ": "volbaVykladu", "priVynechani": "Bez volby lze jen porovnat výklady skupin či kontraktů."},
         "pouzeEvidence": {"typ": "priznak", "vychozi": false, "popis": "Při ano je dovoleno jen další pole rodice. Pro osobu se nepočítá přiznání."},
         "rodice": {"typ": {"seznam": "id"}, "vychozi": [], "popis": "Jiné deklarované osoby.", "jedinecne": true},
         "prohlaseniU": {"typ": ["id", {"mapa": {"seznam": "mesic"}, "klic": "firma"}], "priVynechani": "Při mzdě z firmy v plánu je povinné.", "popis": "Jeden plátce pro celý rok nebo seznamy měsíců podle firem. Prázdný objekt znamená žádné prohlášení."},

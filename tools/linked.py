@@ -135,7 +135,7 @@ def check(result, purpose, keys, notes=None, skipped=()):
                     for view in record.get("pouziteVyklady", []):
                         notice(f"Hypotéza {view['nazev']} pro {member} ({view['id']}, revize {view['revize']}). "
                                + view["predpoklad"] + " " + " ".join(view["omezeni"]), view["id"], "predpoklad",
-                               member + ".volbaVykladu.seskupeni")
+                               member + "." + view.get("pole", "volbaVykladu.seskupeni"))
                     for change in record["korekce"]:
                         if not change["overeno"]:
                             notice(f"Korekce {change['id']} není ověřena pro tento rok.", "korekce", "predpoklad")
@@ -219,7 +219,8 @@ def derived_sources(row, docs):
             continue
         prefix = f"doklady[{person['doklad']}].vstup."
         if docs[person["doklad"]].get("pouziteVyklady"):
-            link(f"doklady[{person['doklad']}].pouziteVyklady", f"{who}.ostatni.skupinyDerivatu", f"{who}.volbaVykladu")
+            link(f"doklady[{person['doklad']}].pouziteVyklady", f"{who}.ostatni.skupinyDerivatu", f"{who}.volbaVykladu",
+                 f"{who}.broker.kontrakty", f"{who}.broker.dalsiZbytkove")
         if audit := docs[person["doklad"]].get("broker"):
             base = f"{who}.broker."
             method = base + "metodaKurzu"
@@ -353,7 +354,8 @@ def finish(result, purpose, subjects, strict, notes=None, skipped=()):
                 doc = person["doklad"]
                 if doc is not None and result["doklady"][doc].get("pouziteVyklady"):
                     person["puvodVykladu"] = {k: v for k, v in origin.items()
-                                              if k.startswith((member + ".ostatni.skupinyDerivatu.", member + ".volbaVykladu."))}
+                                              if k.startswith((member + ".ostatni.skupinyDerivatu.", member + ".volbaVykladu.",
+                                                               member + ".broker.kontrakty.", member + ".broker.dalsiZbytkove."))}
     keys = selected(result, subjects)
     result["vyber"] = keys
     result["kontrola"] = check(result, purpose, keys, notes, skipped)

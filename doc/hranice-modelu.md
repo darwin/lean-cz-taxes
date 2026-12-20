@@ -125,10 +125,13 @@ Vstupy · [Ostatní příjmy](vstup/ostatni.md#ostatní-příjmy)
 
 - [Kontrola kontraktů](kontrakty.md) spojuje pouze jedno úplné otevření a uzavření. Vyžaduje doložený
   mechanismus, počáteční stav a platby. Vynechané pozice brání celkovému součtu.
+  [Porovnání podle plnění](kontrakty.md#porovnání-dopadu-na-daň) spojuje při skutečném převodu práva
+  bod 3 s kryptoaktivy před omezením výdajů. U zbytkového druhu zkouší limit 50 000 Kč na celý úhrn.
+  Pokusy se samostatným druhem a s výdajem propadlé opce nenahrazují individuální posouzení.
 - U [derivátů](vstup/ostatni.md#deriváty) přijímá model za roky 2025–2027 roční úhrny jediného potvrzeného
   samostatného druhu v § 10. Uživatel potvrzuje zařazení, období, posouzení osvobození i přiřazení výdajů
   ke zdanitelným příjmům (`derivatives.scope`). Model neuplatňuje na tyto úhrny limit 50 000 Kč ani testy
-  cenných papírů. Nevyhodnocuje zaměstnanecké opce, jednotlivé kontrakty ani vztah prémie k pořizovací nebo
+  cenných papírů. Z ročních úhrnů nevyhodnotí jednotlivé kontrakty ani vztah prémie k pořizovací nebo
   prodejní ceně akcií. [Otázka 17](otazky.md#17-deriváty-v--10) zůstává otevřená.
 - U jednoho investora za rok lze místo úhrnu [porovnat dvě skupiny](vstup/ostatni.md#porovnání-dvou-skupin).
   Při `derivatives.grouping.joint` se výdaje omezí po součtu, při `derivatives.grouping.separate` zvlášť.

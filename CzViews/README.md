@@ -9,6 +9,8 @@ Při upřesnění popisu zvyšte revizi. Stav opory a zdroj vysvětlují rozsah 
 
 [Rekonstrukce pozic](Zdp/Dpfo/Events.lean) ověřuje otevření a vypořádání kontraktu podle událostí.
 Při částečném uzavření nebo chybějících podkladech zachová důvod a ID pozice.
+[Výklady plnění](Zdp/Dpfo/Contracts.lean) přiřazují události ke konkrétnímu roku a druhu.
+[Ukázka](../doc/kontrakty.md) vysvětluje dopady včetně dalších příjmů téhož druhu.
 
 ## Seskupení derivátů
 

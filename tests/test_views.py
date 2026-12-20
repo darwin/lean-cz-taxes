@@ -605,6 +605,82 @@ class ContractTests(ScenarioCase):
         self.sale["kontrakty"]["c"].update(plneni="expirace", castka=0, smer="zadny")
         self.assertEqual(self.inspect()["celkem"], 80000)
 
+    def compare_contracts(self, **kw):
+        plan = dict(rok=2026, varianty=[dict(nazev="Výpis", zamestnani=589000, broker=self.sale, **kw)])
+        return calculate(plan, False, "dan", True)
+
+    def test_from_events(self):
+        result = json.loads(self.cli("vyklady", CONTRACTS, *OPTIONS, "--json"))
+        self.assertEqual([r["hodnota"] for r in result["vetve"]], [72510, 66510, 72510, 66510])
+        for branch in result["vetve"]:
+            row = receipt(result, branch)
+            view, = row["pouziteVyklady"]
+            self.assertEqual(view["puvod"]["broker.kontrakty.koupe.castka"]["radek"], 2)
+            self.assertEqual(row["broker"]["kontrakty"]["celkem"], 60000)
+            self.assertEqual({e["udalost"] for e in view["vstupy"]}, set(self.events))
+            single = dict(rok=2026, korekce=branch["korekce"], varianty=[dict(
+                nazev="A", broker=self.sale, zamestnani=589000, volbaVykladu=dict(kontrakty=branch["id"]))])
+            direct = build_receipt(*with_quotes(single))["varianty"][0]
+            self.assertEqual(direct["castky"], row["castky"])
+            manual = annual(zamestnani=589000, volbaVykladu=dict(
+                seskupeni=JOINT if branch["id"].endswith("portfolio") else SEPARATE))
+            ref = build_receipt(*with_quotes(dict(manual, korekce=branch["korekce"])))["varianty"][0]
+            self.assertEqual(row["castky"], ref["castky"])
+
+    def test_combined_kind(self):
+        for gross, cost, base in ((150000, 190000, 60000), (100000, 140000, 100000)):
+            result = self.compare_contracts(ostatni=dict(kryptoPrijmy=gross, kryptoNaklady=cost))
+            view, = receipt(result, result["vetve"][0])["pouziteVyklady"]
+            self.assertEqual(view["skupiny"][0]["zaklad"], base)
+            self.assertIn("bod 3", view["skupiny"][0]["druh"])
+        self.events["prodej"]["plneni"] = "uzavreni"
+        result = self.compare_contracts(ostatni=dict(kryptoPrijmy=150000, kryptoNaklady=190000))
+        view, = receipt(result, result["vetve"][0])["pouziteVyklady"]
+        self.assertEqual(view["skupiny"][0]["zaklad"], 60000)
+        self.assertIn("písm. r)", view["skupiny"][0]["druh"])
+
+    def test_expiry(self):
+        self.sale = statement(dict(o=event("p", "otevreni", "2026-03-01", 40000, "prijem"),
+                                   c=event("p", "expirace", "2026-05-01", 0, "zadny")))
+        for rest, tax in ((0, 0), (10000, 0), (10001, 50001), (15000, 55000)):
+            self.sale["dalsiZbytkove"] = dict(prijmy=rest, vydaje=0)
+            result = self.compare_contracts()
+            view, = receipt(result, result["vetve"][0])["pouziteVyklady"]
+            self.assertEqual(view["skupiny"][0]["zaklad"], tax)
+        self.sale["kontrakty"].update(a=event("x", "otevreni", "2026-03-01", 13000, "vydaj", role="dlouha"),
+                                      b=event("x", "expirace", "2026-05-01", 0, "zadny", role="dlouha"))
+        result = self.compare_contracts()
+        self.assertEqual(len(result["vetve"]), 3)
+        ordinary, _, experiment = [receipt(result, r)["pouziteVyklady"][0] for r in result["vetve"]]
+        self.assertEqual(ordinary["skupiny"][0]["zaklad"], 55000)
+        self.assertEqual(ordinary["skupiny"][-1]["neuplatneneVydaje"], 13000)
+        self.assertEqual(experiment["skupiny"][0]["zaklad"], 42000)
+        self.assertEqual(experiment["opora"], "modelovyPokus")
+
+    def test_only_broker(self):
+        who = dict(broker=self.sale)
+        plan = dict(rok=2026, druh="propojeny", subjekty=dict(ja=dict(druh="osoba", nazev="Já")),
+                    varianty=[dict(nazev="A", udaje=dict(ja=who))])
+        result = calculate(plan, False, "tok", False)
+        self.assertTrue(all(b["hodnota"] is None for b in result["vetve"]))
+        who["tokBrokera"] = "podleVypisu"
+        paid = calculate(plan, False, "tok", True)
+        for doc in paid["doklady"]:
+            person = doc["varianty"][0]["osoby"]["ja"]
+            self.assertEqual(person["tokPoOdvodech"] + person["danPoBonusu"], 60000)
+
+    def test_safeguards(self):
+        for key in ("derivaty", "skupinyDerivatu"):
+            with self.assertRaisesRegex(ValueError, key):
+                self.compare_contracts(ostatni={key: {}})
+        with self.assertRaisesRegex(ValueError, "neznámý"):
+            self.compare_contracts(volbaVykladu=dict(kontrakty=JOINT))
+        with self.assertRaisesRegex(ValueError, "volbaVykladu"):
+            with_quotes(dict(rok=2026, varianty=[dict(broker=self.sale)]))
+        del self.sale["dalsiZbytkove"]
+        with self.assertRaisesRegex(ValueError, "dalsiZbytkove"):
+            self.compare_contracts()
+
 
 if __name__ == "__main__":
     unittest.main()
