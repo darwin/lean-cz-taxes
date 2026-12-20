@@ -109,7 +109,8 @@ které jsme sami neotevřeli, nesou poznámku „podle oponentury“.
   [Taxero z 16. 12. 2026](https://taxero.cz/blog/zapocteni-ztrat-akcie-krypto-derivaty) uvádí oba výklady
   započtení s kryptoaktivy a odlišuje prodej opčního práva od vypořádání futures. Podle oponentury
   [Patria](https://cdn.patria.cz/Danove-principy-2024-FO.pdf#page=11) zpochybňuje započtení mezi různými
-  deriváty. [KV KDP 29. 5. 2002](https://financnisprava.gov.cz/assets/cs/prilohy/d-prispevky-kv-kdp/29052002.pdf#page=7)
+  deriváty.
+  [KV KDP 29. 5. 2002, strany 7–8](https://financnisprava.gov.cz/assets/cs/prilohy/d-prispevky-kv-kdp/29052002.pdf#page=7)
   podle tehdejší úpravy připustil započíst všechny derivátové operace v témže období.
   [Informace XTB z roku 2022](https://xtb.scdn5.secure.raxcdn.com/file/0102/53/2022-04-25%20Informace%20pro%20klienty_zdaneni%20prijmu%20z%20obchodovani%20s%20derivaty_c9d0656cb5.pdf)
   uvádí, že finanční správa rozsah druhu nedefinovala. Hedger se odvolává na Taxomat, nejde tedy
@@ -203,17 +204,7 @@ U spreadu je navíc třeba posoudit provázanost částí. Uznatelnost výdaje s
 
 ## Podklad k projednání v Koordinačním výboru
 
-U českého rezidenta bez obchodního majetku, účetnictví a zaměstnaneckých opcí žádáme posoudit tyto
-samostatné body na [rozlišovacích případech](#rozlišovací-případy). U každého požadujeme uvést období,
-rozhodující vlastnost kontraktu a podklad potřebný k jejímu prokázání.
-
-1. Při doloženém převodu existujícího práva navrhujeme použít bod 3 společně se zdanitelnými převody
-   kryptoaktiv. Má se odlišit zánik protisměrným obchodem a vznik závazku při vypsání?
-2. Při definitivní platbě bez převodu navrhujeme prověřit zbytkové písmeno a jeho roční osvobození.
-   Jak se posoudí denní platby futures, blokovaná marže a výdaj ochranné části spreadu?
-3. Při přijetí prémie v prosinci a odkupu v lednu žádáme vymezit vztah pozdějšího výdaje k příjmu,
-   příslušný rok, kurz a postup po podání přiznání. Odlište případ průběžně vypořádávané prémie.
-4. U každé ze čtyř kombinací call a put žádáme potvrdit zacházení s přijatou nebo vydanou prémií,
-   hrubou tržbu pro hodnotový test, datum nabytí a případnou výluku při sjednání budoucího převodu.
-
-Tento pracovní text nebyl odeslán.
+[Pracovní návrh příspěvku](derivaty-kv.md) rozvádí [rozlišovací případy](#rozlišovací-případy)
+do sedmi návrhů závěrů. Žádáme oddělené posouzení převodu práva, vypořádání, příjmů stejného druhu,
+výdajů na propadlou opci, přelomu let, denních plateb futures a čtyř způsobů vypořádání akciemi.
+Návrh nebyl odeslán.

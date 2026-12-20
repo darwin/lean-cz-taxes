@@ -463,7 +463,8 @@ Od roku 2024 tvoří podle důvodové zprávy k zákonu č. 349/2023 Sb. samosta
 z derivátu by tak mohl sdílet druh se zdanitelnými převody kryptoaktiv. Plnění bez převodu, jako je vypsání,
 expirace nebo peněžní vypořádání, by spadala pod zbytkové písmeno s osvobozením do 50 000 Kč.
 Přijatou prémii řadí rozsudek NSS 8 Afs 261/2023-56 spíš do roku inkasa. Zdroje, rozpory praxe a ověřené výtky
-dvou oponentur shrnuje [rešerše](derivaty.md).
+dvou oponentur shrnuje [rešerše](derivaty.md). Sporné závěry a jejich číselné dopady rozvádí
+[návrh příspěvku do Koordinačního výboru](derivaty-kv.md).
 
 Vedle [posouzených ročních úhrnů](vstup/ostatni.md#deriváty) model umí [porovnat dvě hypotézy](vstup/ostatni.md#porovnání-dvou-skupin)
 při neměnném posouzení zdanitelnosti. U [jednotlivých kontraktů](kontrakty.md) spočítá také různé
