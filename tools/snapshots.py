@@ -45,7 +45,7 @@ def model_paths():
     paths = [ROOT / "Main.lean", ROOT / "lakefile.toml", ROOT / "cz-tax"]
     # Diagnostika rocnich variant vklada katalog do programu pri sestaveni.
     paths.append(ROOT / "doc/gramatika/katalog-v1.json")
-    for folder in ("CzLaw", "CzFixes", "CzTax"):
+    for folder in ("CzLaw", "CzFixes", "CzViews", "CzTax"):
         paths.append(ROOT / f"{folder}.lean")
         paths.extend((ROOT / folder).rglob("*.lean"))
     paths.extend((ROOT / "tools").glob("*.py"))

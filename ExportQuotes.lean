@@ -1,19 +1,21 @@
 import CzLaw
 import CzFixes
+import CzViews
 
 open Lean in
 /-- Kontrola podle modulu zachyti i deklaraci mimo ocekavany jmenny prostor. -/
-def checkCorrections : CoreM Unit := do
+def checkLibraries : CoreM Unit := do
   let env ← getEnv
   for (name, info) in env.constants.toList do
     let some idx := env.getModuleIdxFor? name | continue
-    unless (`CzFixes).isPrefixOf env.header.moduleNames[idx.toNat]! do continue
+    let mod := env.header.moduleNames[idx.toNat]!
+    unless (`CzFixes).isPrefixOf mod || (`CzViews).isPrefixOf mod do continue
     let refs := info.type.getUsedConstants ++ (info.value?.map (·.getUsedConstants)).getD #[]
     if CzLaw.lawRule.hasTag env name || refs.any (``CzLaw.Quote).isPrefixOf ||
         CzLaw.allQuotes.any (fun q => q.ids.contains name) then
-      throwError "Deklarace {name} z CzFixes nesmi nest law_rule ani citaci zakona"
+      throwError "Deklarace {name} z {mod} nesmi nest law_rule ani citaci zakona"
 
-run_cmd Lean.Elab.Command.liftCoreM checkCorrections
+run_cmd Lean.Elab.Command.liftCoreM checkLibraries
 
 open Lean Elab Term in
 /-- Vety law_rule, ktere jsou kvantifikovane pres rocni obdobi a potrebuji oporu v kazdem roce. -/
