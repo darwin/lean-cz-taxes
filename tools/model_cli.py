@@ -98,6 +98,16 @@ def build_receipt(computed, quotes, notes=None):
     data = {k: v for k, v in computed.items() if k != "vstup"}
     data["varianty"] = [dict(record) for record in computed["varianty"]]
     broker_sources(data["varianty"], computed.get("vstup"), notes)
+    if notes and any(v.get("pouziteVyklady") for v in data["varianty"]):
+        rows = iter(data["varianty"])
+        for source, locations in zip(computed["vstup"]["varianty"], notes):
+            row = next(rows)
+            if "spoluprace" in source:
+                next(rows)
+            if row.get("pouziteVyklady"):
+                origin = {k: v for k, v in locations.items()
+                          if k.startswith(("ostatni.skupinyDerivatu.", "volbaVykladu."))}
+                row["pouziteVyklady"] = [dict(v, puvod=origin) for v in row["pouziteVyklady"]]
     return receipt(data, quotes)
 
 

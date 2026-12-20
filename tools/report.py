@@ -50,6 +50,10 @@ def sections(receipt, limits):
         result.append(("Rozsah a předpoklady", list(review.warnings(control)), False))
     ranked = [line for _, line in sorted(order, key=lambda x: x[0], reverse=purpose == "tok")]
     result.append((title, ranked or ["Pro toto srovnání chybějí úplné varianty."], bool(ranked)))
+    for variant in variants:
+        for view in variant.get("pouziteVyklady", []):
+            from interpretations import description
+            result.append(("Použité výklady · " + variant["nazev"], list(description(view)), False))
     parts = [f"{v['nazev']}: " + ", ".join(f"{LABELS[k]} {money(v['castky'][k])}" for k in LABELS
                                           if k not in ("odvody", "tokPoOdvodech") and v["castky"][k] is not None)
              for v in variants]

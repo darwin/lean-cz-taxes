@@ -96,6 +96,8 @@ def example_command(line):
                     r"( --(detail|no-color|no-progress|plain))?", line):
         return [ROOT / "cz-tax", *shlex.split(line)[1:]]
     if line in {
+            "./cz-tax vyklady examples/scenare/vyklady.md --ucel dan --strict --obe-korekce",
+            "./cz-tax report examples/scenare/vyklady.md --vyklady --ucel dan --obe-korekce --html",
             "./cz-tax diff examples/scenare/dite.md --subjekt rodina --ucel dan --strict",
             './cz-tax run examples/scenare/uroky.md --pruzkum "Rozdělení v rodině" --json',
             './cz-tax diff examples/scenare/spolecnik.md --varianta "Vyšší mzda od července" --subjekt atelier',

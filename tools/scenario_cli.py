@@ -38,7 +38,9 @@ def pending(document, as_json, term):
         for key, label in (("chybi", "Chybí"), ("odhady", "Odhad")):
             for site in entry[key]:
                 lines.append(f"  {label} – {views.pending_label(site)} ({views.location(site, status=False)})")
-        if not entry["chybi"] and not entry["odhady"]:
+        for site in entry.get("otevreneVyklady", []):
+            lines.append(f"  Výklad – {site['pole']}. {site['zprava']}")
+        if not entry["chybi"] and not entry["odhady"] and not entry.get("otevreneVyklady"):
             lines.append("  Bez označených odhadů a otazníků.")
     return "\n".join(lines)
 
@@ -207,6 +209,19 @@ def vat_scenarios(data, args):
 
 def execute(args, document, term, notify):
     data = document.data
+    if args.command == "vyklady" or getattr(args, "vyklady", False):
+        from interpretations import execute as compare_views
+        if getattr(args, "subjekt", []) or getattr(args, "pruzkum", None):
+            raise document.site.error("Výklady zatím podporují jen samostatný rok a jednotlivce.")
+        notify("Porovnávám výklady")
+        try:
+            return compare_views(args, document)
+        except ValueError as error:
+            if str(error).removeprefix("chyba: ").startswith("$.varianty["):
+                raise document.model_error(error) from None
+            raise
+    if getattr(args, "obe_korekce", False):
+        raise document.site.error("Pro --obe-korekce zadejte také --vyklady.")
     if document.linked:
         from linked import execute as execute_linked
         return execute_linked(args, document, notify)
@@ -289,6 +304,13 @@ def subject_option(parser):
                         help="zobrazení a kontrola účelu pro zvolené ID, lze opakovat")
 
 
+def view_options(parser, standalone=False):
+    if not standalone:
+        parser.add_argument("--vyklady", action="store_true", help="porovnat výklady seskupení derivátů")
+    parser.add_argument("--obe-korekce", action="store_true",
+                        help="porovnat výklady s korekcemi podle formulářů i bez nich")
+
+
 def command_parser():
     parser = ScenarioParser(description="Výpočet českých daní ze scénáře v Markdownu. Vstupní soubory zůstanou beze změny.",
                             epilog="Začněte příkazem ./cz-tax diff examples/scenare/osvc.md. "
@@ -313,21 +335,25 @@ def command_parser():
             ("show", "Ukázat verzi scénáře, rozbalené vstupy a jejich původ"),
             ("diff", "Porovnat odvozené varianty s jejich základy"),
             ("run", "Spočítat roční varianty"),
+            ("vyklady", "Porovnat dvě hypotézy seskupení derivátů ze stejných podkladů"),
             ("report", "Sestavit zprávu o ročních variantách"),
             ("years", "Spočítat řadu navazujících let")]:
-        sample = "roky" if name == "years" else "osvc"
+        sample = {"years": "roky", "vyklady": "vyklady"}.get(name, "osvc")
+        options = " --ucel dan --obe-korekce" if name == "vyklady" else ""
         sub = commands.add_parser(name, help=description, description=description,
-                                  epilog=f"Příklad: ./cz-tax {name} examples/scenare/{sample}.md")
+                                  epilog=f"Příklad: ./cz-tax {name} examples/scenare/{sample}.md{options}")
         sub.add_argument("file", type=Path, metavar="SCÉNÁŘ.md", help="cesta k hlavnímu dokumentu")
         sub.add_argument("--root", type=Path, metavar="ADRESÁŘ", help="kořen pro vložené podklady, výchozí je adresář scénáře")
         if name in ("run", "diff", "years"):
             sub.add_argument("--detail", action="store_true", help="v terminálu doplnit podrobný rozpis")
         if name != "years":
-            selection(sub, name != "pending", linked=name != "pending")
+            selection(sub, name != "pending", linked=name not in ("pending", "vyklady"))
         else:
             subject_option(sub)
         if name != "pending":
-            review.add_options(sub, linked=True)
+            review.add_options(sub, linked=name != "vyklady")
+        if name in ("vyklady", "report"):
+            view_options(sub, name == "vyklady")
         if name == "report":
             sub.add_argument("--html", action="store_true", help="HTML místo Markdownu")
         else:
@@ -339,6 +365,7 @@ def command_parser():
     snapshot.add_argument("--out", type=Path, metavar="SNÍMEK.json", help="nový soukromý soubor, jinak standardní výstup")
     snapshot.add_argument("--json", action="store_true", help="strojové potvrzení a chyby")
     selection(snapshot, linked=True)
+    view_options(snapshot)
     review.add_options(snapshot, linked=True)
     compare = commands.add_parser("compare", help="Přepočítat uložené zadání nebo porovnat dva snímky",
                                   epilog="Příklad: ./cz-tax compare ~/plan.json")

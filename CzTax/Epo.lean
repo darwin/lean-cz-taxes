@@ -42,7 +42,7 @@ def Assessment.epo (a : Assessment) (p : Params) : Json := Id.run do
   let separate := (separateTax v.separateIncome : Rat) - (a.credit.map (·.2.1)).getD 0
   let child := fun (c : Child) => Json.mkObj [("poradi", toJson c.order.val),
     ("ztpp", toJson c.ztpp), ("mesicu", toJson (claimCount c.months))]
-  return Json.mkObj [
+  return Json.mkObj (v.view.toList.map (fun s => ("hypoteza", toJson s.grouping.spec.id)) ++ [
     ("zamestnani", toJson r.partial6), ("podnikani", exactNumber r.partial7),
     ("kapital", toJson r.partial8), ("najem", exactNumber r.partial9), ("ostatni", exactNumber r.partial10),
     ("soucet", exactNumber (r.partial7 + r.partial8 + r.partial9 + r.partial10)),
@@ -67,6 +67,6 @@ def Assessment.epo (a : Assessment) (p : Params) : Json := Id.run do
     ("deti", toJson (x.children.map child)), ("zvyhodneni", toJson r.childBenefit),
     ("slevaDeti", toJson r.childCredit), ("poDetech", toJson (r.taxAfterCredits - r.childCredit)),
     ("samostatna", toJson separate.ceil), ("celkem", toJson r.taxComputed),
-    ("bonus", toJson r.annualBonus), ("predepsana", toJson r.taxDue), ("platby", paymentDetails a p)]
+    ("bonus", toJson r.annualBonus), ("predepsana", toJson r.taxDue), ("platby", paymentDetails a p)])
 
 end CzTax

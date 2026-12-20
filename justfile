@@ -57,6 +57,7 @@ check: check-docs
     python3 -BEs tests/test_linked.py
     python3 -BEs tests/test_vat.py
     python3 -BEs tests/test_broker.py
+    python3 -BEs tests/test_views.py
     python3 -BEs tests/test_scenarios.py
     python3 -BEs tests/test_epo.py
     python3 -BEs tests/test_terminal.py

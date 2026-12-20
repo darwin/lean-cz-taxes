@@ -45,6 +45,9 @@ def evaluate(records, purpose):
             if kind != "predpoklad":
                 item["srovnatelne"] = False
 
+        for view in result.get("pouziteVyklady", []):
+            note(view["id"], "volbaVykladu.seskupeni",
+                 f"Hypotéza {view['nazev']}. {view['predpoklad']} " + " ".join(view["omezeni"]), "predpoklad")
         if purpose == "dan" and outside:
             note("dan.mimo", "danPoBonusu",
                  f"Mimo roční přiznání zbývá daň {outside} Kč. Pro celkovou daň použijte --ucel dan-celkem.",

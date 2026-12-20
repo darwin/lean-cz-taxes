@@ -41,7 +41,7 @@ private def checkMethod (path method : String) : Except String Unit := do
   unless ["denni", "jednotny"].contains method do throw s!"{path}.metodaKurzu: zvolte denni nebo jednotny"
 
 private def checkId (path id : String) : Except String Unit := do
-  unless id.toList.head?.any Char.isAlpha && id.toList.all (fun c => c.isAlphanum || c == '_') do
+  unless identifier id do
     throw s!"{path}: neplatné ID"
 
 /-- U haleroveho zbytku musi sousedni haler dolozit uzivatel. -/

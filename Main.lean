@@ -55,6 +55,7 @@ Roční výpočet
   --json  Doklad s částkami, použitými pravidly, citacemi a korekcemi
   --data  Částky a rozbalený vstup bez citací
   --epo  Podklady pro mapování formulářů v cz-tax epo
+  --views Porovnání výkladů pro cz-tax vyklady
   --bundle  Data a citace pro sestavení dokladu v cz-tax
   rozbal SOUBOR.json       Jen dědění pojmenovaných variant bez kontroly částek
 
@@ -102,10 +103,11 @@ def main (args : List String) : IO UInt32 := do
     IO.println (toJson (allRowLabels p2027)).compress
     return 0
   | ["dppo", path] | ["sro", path] | ["dph", path] | ["terminy", path] | ["rozbal", path] | ["broker", path]
-  | ["propojene", path] | ["--linked-epo", path] | ["--linked-bundle", path] | ["uroky", path] =>
+  | ["propojene", path] | ["--linked-epo", path] | ["--linked-bundle", path] | ["uroky", path] | ["--views", path] =>
     match (← readJsonFile path) >>= (match args.head? with
       | some "rozbal" => expandNamed
       | some "broker" => brokerPending
+      | some "--views" => compareViews
       | some "propojene" => Linked.command
       | some "--linked-epo" => Linked.formsCommand
       | some "--linked-bundle" => Linked.bundle
@@ -122,17 +124,14 @@ def main (args : List String) : IO UInt32 := do
     | .error e => IO.eprintln s!"chyba: {e}"; return 1
   | [path] | ["--json", path] | ["--data", path] | ["--bundle", path] | ["--epo", path] =>
     if path.startsWith "-" && path != "-" || args.length == 1 && commands.contains path then
-      if ["--json", "--data", "--bundle", "--epo"].contains path || commands.contains path then
+      if ["--json", "--data", "--bundle", "--epo", "--views"].contains path || commands.contains path then
         IO.eprintln s!"chyba: za {path} chybí argument"
       else
         IO.eprintln s!"chyba: neznámá volba {path}"
       IO.eprintln usage
       return 2
     let parsed ← readJsonFile path
-    let result : Except String (Params × List Assessment × Json) := do
-      let (p, vs, input) ← parsed >>= parseVariants
-      let assessed ← vs.zipIdx.mapM fun (v, i) => (v.assess p).mapError fun e => s!"$.varianty[{i}].pojistne: {e}"
-      return (p, assessed, input)
+    let result := parsed >>= fun value => assessAnnual value
     match result with
     | .ok (p, assessed, input) =>
       if args.length == 2 then
@@ -170,6 +169,9 @@ def main (args : List String) : IO UInt32 := do
       if assessed.any (·.flat.isSome) then
         IO.println s!"Paušální režim {period} (§ 2a, § 7a a § 38lk zákona č. 586/1992 Sb., pojistné podle zákonů č. 589/1992 Sb. a č. 592/1992 Sb.)"
       for (r, i) in assessed.zipIdx do
+        if let some v := r.variant.view then
+          IO.println s!"{i+1}. Hypotéza {v.grouping.spec.id} · {v.grouping.spec.title}. {v.grouping.spec.premise}"
+          for note in CzViews.Zdp.Dpfo.Derivatives.limitations v.facts do IO.println s!"  {note}"
         for c in r.variant.changes do
           let state := (c.state.map fun s => " / " ++ (toJson s).compress).getD ""
           let verified := if verifiedFor p c.rule then "" else " (neověřeno pro toto období)"

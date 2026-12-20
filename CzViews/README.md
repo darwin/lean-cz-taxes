@@ -20,5 +20,8 @@ a oddělení od jiných druhů příjmů. [Otázka 17](../doc/otazky.md#17-deriv
 Při opačných znaménkách se příspěvky liší o menší z obou absolutních hodnot. Při stejných znaménkách
 nebo nule vyjdou shodně. Z toho neplyne závěr o přípustnosti postupu ani o konečné dani.
 
+V [ukázce](../examples/scenare/vyklady.md) spustí [roční porovnání](../CzTax/Views.lean) obě větve.
+Vstupy a příslušnou volbu zkontroluje [čtečka](../CzTax/ViewInput.lean) po dědění variant.
+
 Samostatnou knihovnu sestaví `lake build CzViews`. [Zkoušky registru a příkladu](../tests/Views.lean)
 spouští `just check`.

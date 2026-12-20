@@ -101,6 +101,8 @@ def compare(plan, form):
 
 def export(plan, base, office, nace):
     """Upravime pouze podrizene hodnoty se znamym vyznamem. Vstupni soubor zustane nedotceny."""
+    if plan.hypothesis:
+        raise ValueError("Pracovní hypotézu nelze exportovat do XML. Doložte posouzený úhrn nebo použijte epo guide.")
     if plan.estimates:
         raise ValueError("Před exportem potvrďte odhady. Pro pracovní přehled použijte epo guide.")
     if any(f.action == MANUAL and f.expected is not None for f in plan.fields):

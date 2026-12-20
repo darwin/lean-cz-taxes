@@ -88,6 +88,23 @@ class ReportTests(TerminalCase):
         page.goto(path.as_uri())
         return page
 
+    def test_views(self):
+        source = ROOT / "examples/scenare/vyklady.md"
+        page = self.visit("vyklady", source, "--vyklady", "--obe-korekce", "--ucel", "dan", script=False)
+        expect(page.locator("tbody tr")).to_have_count(4)
+        expect(page.locator("tbody tr").first).to_contain_text("66 512 Kč")
+        expect(page.locator("main > section").first).to_contain_text("6 004 Kč")
+        expect(page.locator("details")).to_have_count(4)
+        page.locator("summary").nth(1).click()
+        expect(page.locator("details[open]")).to_contain_text("neuplatněné výdaje 40 000 Kč")
+        for size in (DESKTOP, MOBILE, {"width": 320, "height": 640}):
+            page.set_viewport_size(size)
+            self.assertEqual(page.evaluate(LAYOUT), [])
+        printed = PdfReader(BytesIO(page.pdf(prefer_css_page_size=True)))
+        text = " ".join(" ".join(sheet.extract_text().split()) for sheet in printed.pages)
+        for item in ("6 004", "6 000", "derivatives.grouping.separate", "40 000"):
+            self.assertIn(item, text)
+
     def test_owner(self):
         import owner
         import json

@@ -22,16 +22,6 @@ def keys : String → List String
       "platnost", "vynosyZahrnuty", "primeNaklady", "prokazanaRezie", "dppo", "vynosy", "naklady", "ceskyFond"]
   | _ => []
 
-def identifier (s : String) : Bool :=
-  s.toList.head?.any Char.isAlpha && s.toList.all (fun c => c.isAlphanum || c == '_')
-
-def label (o : InputObj) (k : String) : Except String String := do
-  let text ← requiredText o k
-  if o.field k .null != .str text || text.toList.any (fun c =>
-      c.toNat < 32 || (127 ≤ c.toNat && c.toNat ≤ 159) || c.toNat == 0x2028 || c.toNat == 0x2029) then
-    throw s!"{o.path}.{k} musí být jednořádkový text bez krajních mezer"
-  return text
-
 def entries (o : InputObj) (key : String) : Except String Fields := do
   let .obj obj := o.field key (Json.mkObj []) | throw s!"{o.path}.{key} musí být objekt podle ID"
   for (name, _) in obj.toList do

@@ -359,19 +359,24 @@ def parseGifts (x : InputObj) : Except String (List ReceivedGift) := do
     return { donor := (← requiredAmount a "darce").toNat, amount := ← requiredAmount a "castka",
              occasional := ← flag a "prilezitostny", exemption }
 
-def parseTaxpayer (p : Params) (j : InputObj) : Except String Taxpayer := do
+def derivativeAmount (a : InputObj) : Except String DerivativeIncome := do
+  for key in ["prijmy", "vydaje"] do
+    unless a.fields.contains key do throw s!"{a.path}.{key} je povinné"
+  return { proceeds := ← centAmount a "prijmy", cost := ← centAmount a "vydaje" }
+
+def parseTaxpayer (p : Params) (j : InputObj) (grouped := false) : Except String Taxpayer := do
   let o ← j.object "osvc" ["remeslo", "zivnost", "najemObchodni", "jine", "vydaje", "skutecneVydaje", "prechod"]
   let rj ← j.object "najem" ["prijmy", "vydaje", "skutecneVydaje"]
   let x ← j.object "ostatni" ["cpPrijmy", "cpNaklady", "cpUhrn", "kryptoPrijmy", "kryptoNaklady", "kryptoUhrn",
     "cpBezTestu", "cpNakladyBezTestu", "kryptoBezTestu", "kryptoNakladyBezTestu",
-    "prilezitostne", "prilezitostneNaklady", "prijateDary", "derivaty", "akcie", "podily", "nemovitosti", "cpNakladyCasovyTest", "kryptoCasovyTest", "kryptoPrevody"]
+    "prilezitostne", "prilezitostneNaklady", "prijateDary", "derivaty", "skupinyDerivatu", "akcie", "podily", "nemovitosti", "cpNakladyCasovyTest", "kryptoCasovyTest", "kryptoPrevody"]
+  if x.fields.contains "skupinyDerivatu" && !grouped then
+    throw s!"{x.path}.skupinyDerivatu: vyžaduje samostatný roční výpočet výkladu"
   let d ← j.object "odpocty" ["dary", "uroky", "urokyMesicu", "urokyStare", "urokyStareMesicu",
     "urokyDomacnostMesicu", "urokyPodilPoLimitu", "sporeni"]
   let derivatives ← if (x.fields.get? "derivaty").isNone then pure [] else do
     let a ← x.object "derivaty" ["prijmy", "vydaje"]
-    for key in ["prijmy", "vydaje"] do
-      unless a.fields.contains key do throw s!"{a.path}.{key} je povinné"
-    pure [({ proceeds := ← centAmount a "prijmy", cost := ← centAmount a "vydaje" } : DerivativeIncome)]
+    pure [← derivativeAmount a]
   let (securities, crypto, interests) := holdingTransfers p (← parseTransfers p x "cp")
     (← parseTransfers p x "krypto") (← parseInterests p x)
   let interest ← parseInterest d
@@ -443,6 +448,16 @@ def requiredText (o : InputObj) (key : String) : Except String String := do
   let .str value := o.field key .null | throw s!"{o.path}.{key} musí být text"
   if value.trimAscii.isEmpty then throw s!"{o.path}.{key} nesmí být prázdné"
   return value.trimAscii.toString
+
+def identifier (s : String) : Bool :=
+  s.toList.head?.any Char.isAlpha && s.toList.all (fun c => c.isAlphanum || c == '_')
+
+def label (o : InputObj) (k : String) : Except String String := do
+  let text ← requiredText o k
+  if o.field k .null != .str text || text.toList.any (fun c =>
+      c.toNat < 32 || (127 ≤ c.toNat && c.toNat ≤ 159) || c.toNat == 0x2028 || c.toNat == 0x2029) then
+    throw s!"{o.path}.{k} musí být jednořádkový text bez krajních mezer"
+  return text
 
 def requiredFlag (o : InputObj) (key : String) : Except String Bool := do
   if (o.fields.get? key).isNone then throw s!"{o.path}.{key} je povinné"

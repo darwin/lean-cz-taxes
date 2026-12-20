@@ -169,9 +169,11 @@ class Document:
 
     def notes(self):
         """Podklady k vysledkum v poradi variant nebo let, mimo cisty vstup modelu."""
-        return [{key: site.position() if self.broker_field(key) else site.annotation()
+        def locate(key):
+            return self.broker_field(key) or key.startswith(("ostatni.skupinyDerivatu.", "volbaVykladu."))
+        return [{key: site.position() if locate(key) else site.annotation()
                  for key, site in self.sites(part).items()
-                 if self.broker_field(key) or site.status == "odhad" or site.origin or site.confirmed}
+                 if locate(key) or site.status == "odhad" or site.origin or site.confirmed}
                 for part in self.sections]
 
     def pending(self):
@@ -182,7 +184,12 @@ class Document:
                 entry["nazev"] = part.name
             if part.imported:
                 entry["prevzato"] = part.imported
-            for key, site in self.sites(part).items():
+            sites = self.sites(part)
+            if (not self.series and not self.linked and "volbaVykladu.seskupeni" not in sites and
+                    any(within(key, "ostatni.skupinyDerivatu") for key in sites)):
+                entry["otevreneVyklady"] = [{"pole": "volbaVykladu.seskupeni", **part.site.position(),
+                                             "zprava": "Porovnejte obě možnosti příkazem vyklady."}]
+            for key, site in sites.items():
                 if site.status in ("odhad", "chybi"):
                     group = "odhady" if site.status == "odhad" else "chybi"
                     entry[group].append({"pole": key, **site.position()})
@@ -352,9 +359,11 @@ IMPORT = re.compile(rf"prevezmi\s+({PATH})\s+variantu\s+({LABEL})")
 
 def frozen_variant(raw, site, name):
     """Cteme jen rozbalene rocni zadani z overeneho snimku. Jeho odkazy nesledujeme."""
-    from snapshots import load_bytes
+    from snapshots import VIEWS_SCHEMA, load_bytes
     try:
         snapshot = load_bytes(raw)
+        if snapshot["schema"] == VIEWS_SCHEMA:
+            raise ValueError("Porovnání výkladů nelze převzít do řady let.")
         result = snapshot["vysledek"]
         if "roky" in result:
             raise ValueError("Převzít lze pouze roční snímek.")

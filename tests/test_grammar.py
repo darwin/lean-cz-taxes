@@ -202,7 +202,7 @@ class CatalogTests(unittest.TestCase):
         dpfo = lean_keys("Variants", "def variantKeys")
         self.assertEqual(self.keys("dpfo"), dpfo - {"nazev"})
         self.assertEqual(self.keys("partner"), dpfo)
-        self.assertEqual(self.keys("varianta"), dpfo - {"nazev"} | {"spoluprace", "broker"})
+        self.assertEqual(self.keys("varianta"), dpfo - {"nazev"} | {"spoluprace", "broker", "volbaVykladu"})
         for subject in SUBJECT_KINDS:
             expected = lean_keys("Linked/Inputs", f'| "{subject}" =>')
             if subject == "osoba":
@@ -223,6 +223,14 @@ class CatalogTests(unittest.TestCase):
             self.assertEqual(entry.get("rodic"), parent)
             self.assertEqual(entry["povinne"], ["id", key] if key else ["id"])
 
+    def test_grouped_income(self):
+        manual = lookup(self.catalog, "varianta", "ostatni.derivaty.prijmy")
+        grouped = lookup(self.catalog, "varianta", "ostatni.skupinyDerivatu.a.prijmy")
+        self.assertEqual(manual["definice"], grouped["definice"])
+        self.assertIn("derivaty", manual["pravidla"])
+        self.assertNotIn("derivaty", grouped["pravidla"])
+        self.assertIn("skupinaDerivatu", grouped["pravidla"])
+
     def test_broker_fields(self):
         def keys(group):
             return lean_keys("Broker", "def " + group + "Keys")
@@ -239,7 +247,7 @@ class CatalogTests(unittest.TestCase):
                 ("Broker", "broker"),
                 ("Input", "osvc prechod najem kapital osobni ostatni derivaty odpocty"),
                 ("Profile", "pojistne zahajeniOsvc zdravotniZalohy duchodoveZalohy pausalniRezim zaplaceneZalohy obzp"),
-                ("Variants", "priznani samostatnyZaklad platbyDane tok"),
+                ("Variants", "priznani samostatnyZaklad platbyDane tok"), ("ViewInput", "volbaVykladu"),
                 ("Employment", "prace vztahy slozky zdravotni doby potvrzeni"),
                 ("Company", "zmena polozky zalohy"),
                 ("Linked/Payments", "dppo"), ("Linked/Trusts", "platnost"),
@@ -251,6 +259,7 @@ class CatalogTests(unittest.TestCase):
                 with self.subTest(module=module, field=key):
                     self.assertEqual(self.keys(aliases.get(key, key)), lean_keys(module, f'"{key}" ['))
         for group, module, marker in [
+                ("skupinaDerivatu", "ViewInput", 'inputObj (path ++ "." ++ id) data'),
                 ("odhad", "Input", 'inputObj "$.odhad"'), ("dite", "Input", "inputObj path v"),
                 ("ztrataOsoby", "Input", '.drivejsiZtraty[{i}]" value'),
                 ("dar", "Input", '.prijateDary[{i}]" value'), ("akcie", "Input", '.akcie[{i}]" value'),

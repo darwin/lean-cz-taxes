@@ -115,7 +115,7 @@ NOTE_GROUPS = {"ordinary.separate": "separate", "pension-counts.worked": "defaul
 def model_notes():
     notes = {}
     paths = [ROOT / "Main.lean"]
-    for folder in ("CzLaw", "CzTax"):
+    for folder in ("CzLaw", "CzTax", "CzViews"):
         paths.extend(sorted((ROOT / folder).rglob("*.lean")))
     for path in paths:
         lines = path.read_text(encoding="utf-8").splitlines()
@@ -236,10 +236,18 @@ def receipt(data, quotes):
             ids.update(ns + name for ns in (PENSION, HEALTH) for name in ("flatPremium", "flatPremiumBase"))
         if estimate:
             ids -= replaced - by_name.keys()
+        active = {v["id"] for v in variant.get("pouziteVyklady", [])}
+        if active - notes.keys():
+            raise ValueError(f"Chybí popis výkladu {sorted(active - notes.keys())}")
+        for view in variant.get("pouziteVyklady", []):
+            ids.update(view["pravidla"])
         missing = ids - by_name.keys()
         if missing:
             raise ValueError(f"Chybí časově příslušné citace pro {sorted(missing)}")
-        selected = sorted(key for key in notes if NOTE_GROUPS.get(key, key.partition(".")[0]) in groups)
+        selected = sorted(active | {key for key, note in notes.items()
+                                    if not note["soubor"].startswith("CzViews/") and
+                                    not (active and key == "derivatives.scope") and
+                                    NOTE_GROUPS.get(key, key.partition(".")[0]) in groups})
         variant.update(radky={k: cell_value(v) for k, v in variant["radky"].items()},
                        deklarace=sorted(ids), vyklady=selected)
         used.update(ids)

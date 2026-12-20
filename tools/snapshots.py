@@ -18,6 +18,7 @@ SCHEMA = "cz-tax.snapshot/1"
 LINKED_SCHEMA = "cz-tax.snapshot/linked/1"
 LINKED_YEARS_SCHEMA = "cz-tax.snapshot/linked-years/1"
 VAT_SCHEMA = "cz-tax.snapshot/vat/1"
+VIEWS_SCHEMA = "cz-tax.snapshot/views/1"
 
 
 def canonical(value):
@@ -124,11 +125,20 @@ def calculate(data, purpose, strict, notes, notify):
     return dict(result, kontrola=control, doklady=receipts)
 
 
-def create(data, files, purpose="auto", strict=False, notes=None, notify=silent, subjects=()):
+def create(data, files, purpose="auto", strict=False, notes=None, notify=silent, subjects=(),
+           *, views=False, both=False, skipped=()):
+    if both and not views:
+        raise ValueError("Pro --obe-korekce zadejte také --vyklady.")
     notify("Ověřuji verzi modelu")
     model = version()
     linked = isinstance(data, dict) and data.get("druh") == "propojeny"
-    if linked:
+    if views:
+        from interpretations import calculate as compare_views
+        if subjects:
+            raise ValueError("Výklady zatím podporují jen samostatný rok a jednotlivce.")
+        notify("Porovnávám výklady")
+        result = compare_views(data, both, purpose, strict, notes, skipped)
+    elif linked:
         if "roky" in data:
             from linked_years import calculate as calculate_linked
         else:
@@ -153,7 +163,9 @@ def create(data, files, purpose="auto", strict=False, notes=None, notify=silent,
     rows(result)  # Jmena vystupnich osob musi byt jednoznacna uz pri ulozeni.
     payload = {"schema": SCHEMA, "model": model, "podklady": files, "vstup": data,
                "otiskVstupu": digest(data), "predpisy": laws, "vysledek": result}
-    if linked:
+    if views:
+        payload["schema"] = VIEWS_SCHEMA
+    elif linked:
         payload.update(schema=LINKED_YEARS_SCHEMA if "roky" in data else LINKED_SCHEMA, subjekty=list(subjects))
     elif result.get("druh") == "dph":
         payload["schema"] = VAT_SCHEMA
@@ -172,7 +184,8 @@ def load(path):
 
 def load_bytes(raw):
     data = parse(raw)
-    if not isinstance(data, dict) or data.get("schema") not in (SCHEMA, LINKED_SCHEMA, LINKED_YEARS_SCHEMA, VAT_SCHEMA):
+    schemas = (SCHEMA, LINKED_SCHEMA, LINKED_YEARS_SCHEMA, VAT_SCHEMA, VIEWS_SCHEMA)
+    if not isinstance(data, dict) or data.get("schema") not in schemas:
         raise ValueError("Nepodporovaný formát snímku.")
     checksum = data.pop("otisk", None)
     if checksum != digest(data) or digest(data.get("vstup")) != data.get("otiskVstupu"):
@@ -230,6 +243,18 @@ def vat_rows(ledger, prefix=""):
 
 def rows(result):
     indexed = {}
+    if result.get("druh") == "vyklady":
+        for branch in result["vetve"]:
+            key = tuple(branch[k] for k in ("rok", "varianta", "subjekt", "otazka", "id", "korekce"))
+            if key in indexed:
+                raise ValueError("Snímek obsahuje více výsledků téže větve.")
+            if "doklad" in branch:
+                doc = result["doklady"][branch["doklad"]]
+                row = doc["varianty"][branch["sloupec"]]
+            else:
+                row = {}
+            indexed[key] = dict(row, vetev={k: branch[k] for k in ("revize", "stav", "duvod") if k in branch})
+        return indexed
     if result.get("druh") == "dph":
         return {(result["rok"], row["nazev"]): vat_rows(row) for row in result["varianty"]}
     if result.get("druh") == "propojeneRoky":
@@ -268,6 +293,8 @@ def rows(result):
 
 def values(variant, section):
     part = variant.get(section, {})
+    if section == "pouziteVyklady":
+        return dict(fields({v["otazka"]: v for v in part})) if part else {}
     if section in ("deklarace", "vyklady"):
         return {name: True for name in part}
     if section == "korekce":
@@ -283,11 +310,13 @@ def amendments(a, b):
         item = {"rok": key[0], "nazev": key[1]}
         if key not in before or key not in after:
             item["stav"] = "pridano" if key in after else "odebrano"
-        for section in ("castky", "platby", "radky", "korekce", "deklarace", "vyklady"):
+        for section in ("castky", "platby", "radky", "korekce", "deklarace", "vyklady", "pouziteVyklady", "vetev"):
             changed = changes(values(before.get(key, {}), section), values(after.get(key, {}), section))
             if changed:
                 item[section] = changed
         if len(item) > 2:
+            if len(key) > 2:
+                item.update(subjekt=key[2], otazka=key[3], id=key[4], rezim=key[5])
             result.append(item)
     return result
 
@@ -317,8 +346,16 @@ def compare(old, new=None, notify=silent):
     replay = new is None
     if replay:
         # Ze snimku nikdy nespoustime prikaz ani necitame soubory podkladu.
-        new = create(old["vstup"], {}, old["vysledek"]["kontrola"]["ucel"],
-                     notes=old.get("udaje"), notify=notify, subjects=old.get("subjekty", []))
+        saved = old["vysledek"]
+        try:
+            new = create(old["vstup"], {}, saved["kontrola"]["ucel"],
+                         notes=old.get("udaje"), notify=notify, subjects=old.get("subjekty", []),
+                         views=old["schema"] == VIEWS_SCHEMA, both=saved.get("obeKorekce", False),
+                         skipped=saved["kontrola"].get("vynechane", []))
+        except ValueError as error:
+            if "neznámý výklad" in str(error):
+                raise ValueError(f"Přepočet nedostupný. Původní doklad zůstává ve snímku. {error}") from None
+            raise
     if old["schema"] != new["schema"]:
         raise ValueError("Srovnávejte dva snímky stejného druhu plánu.")
     notify("Porovnávám snímky")
@@ -337,6 +374,10 @@ def compare(old, new=None, notify=silent):
             "prenosy": changes({str(y["rok"]): y["prenosy"] for y in a.get("roky", [])},
                                {str(y["rok"]): y["prenosy"] for y in b.get("roky", [])}),
             "kontrola": changes(a["kontrola"], b["kontrola"])}
+    if replay and old["schema"] == VIEWS_SCHEMA:
+        unavailable = {v["id"] for v in a["vetve"]} - {v["id"] for v in b["vetve"]}
+        if unavailable:
+            diff["nedostupne"] = sorted(unavailable)
     if old["schema"] in (LINKED_SCHEMA, LINKED_YEARS_SCHEMA):
         def labels(result):
             return {(str(doc["rok"]) + "." if "roky" in result else "") + k: v["nazev"]
@@ -356,7 +397,9 @@ def introduction(diff):
     lines.append("Přeložený vstup se shoduje." if diff["shodaVstupu"] else "Přeložený vstup se změnil.")
     lines.append("Výsledek včetně dokladů se shoduje." if diff["shodaVysledku"]
                  else "Výsledek nebo doklad se změnil.")
-    if diff["shodaVstupu"] and not diff["shodaVysledku"]:
+    if diff.get("nedostupne"):
+        lines.append("Přepočet nedostupný pro " + ", ".join(diff["nedostupne"]) + ". Doklad zůstává ve snímku.")
+    elif diff["shodaVstupu"] and not diff["shodaVysledku"]:
         if any("castky" in v or "platby" in v for v in diff["vysledky"]):
             lines.append("Při stejném zadání se změnily částky nebo platby. Porovnejte níže uvedené řádky a pravidla.")
         else:
@@ -367,6 +410,11 @@ def introduction(diff):
         lines.append("Změnily se podklady, ale přeložené údaje zůstaly stejné.")
 
     return lines
+
+
+def result_label(row):
+    name = f"{row['rok']} / {row['nazev']}"
+    return f"{name} / {row['id']} / {row['rezim']}" if "rezim" in row else name
 
 
 def details(diff):
@@ -394,9 +442,10 @@ def details(diff):
             lines.append(label + "  " + ", ".join(item["pole"] for item in diff[section]))
     for v in diff["vysledky"]:
         status = {"pridano": " (přidáno)", "odebrano": " (odebráno)"}.get(v.get("stav"), "")
-        lines.append(f"{v['rok']} / {v['nazev']}{status}")
+        lines.append(result_label(v) + status)
         for section, title in (("castky", "Částky v Kč"), ("platby", "Platby"), ("radky", "Řádky"),
-                               ("korekce", "Korekce"), ("deklarace", "Deklarace"), ("vyklady", "Výklady")):
+                               ("korekce", "Korekce"), ("deklarace", "Deklarace"), ("vyklady", "Výklady"),
+                               ("pouziteVyklady", "Použité výklady"), ("vetev", "Větev")):
             for entry in v.get(section, []):
                 change = ""
                 if section == "castky" and all(type(entry.get(k)) is int for k in ("pred", "po")):
@@ -411,7 +460,8 @@ def explanation(diff):
 
 def execute_snapshot(args, data, files, document, term, notify):
     try:
-        result = create(data, files, args.ucel, args.strict, document.notes() if document else None, notify, args.subjekt)
+        result = create(data, files, args.ucel, args.strict, document.notes() if document else None, notify, args.subjekt,
+                        views=args.vyklady, both=args.obe_korekce, skipped=document.skipped if document else ())
     except ValueError as error:
         if document and str(error).removeprefix("chyba: ").startswith("$.varianty["):
             raise document.model_error(error) from None

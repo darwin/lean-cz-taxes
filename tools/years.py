@@ -18,6 +18,7 @@ AMOUNTS = {
 }
 # Pole, ktera patri jen svemu roku. Do dalsiho roku se nededi, plni je prenos nebo vstup toho roku.
 YEARLY = (("broker",), ("drivejsiZtraty",), ("platbyDane",), ("osvc", "prechod"), ("ostatni", "derivaty"),
+          ("ostatni", "skupinyDerivatu"), ("volbaVykladu",),
           ("prace", "potvrzeni"), ("prace", "vraceno"),
           ("pausalniRezim", "zaplaceneZalohy"), ("pausalniRezim", "oznamenePasmo"),
           ("pojistne", "duchodoveZalohy"), ("pojistne", "zdravotniZalohy"))
@@ -83,6 +84,8 @@ def read_years(data):
         if month is not None and (type(month) is not int or month not in range(1, 13)):
             raise ValueError(f"roky[{i}].mesicPrehledu musí být měsíc 1 až 12")
         own = entry["varianta"] if "varianta" in entry else merge(inherited(result[-1]["vlastni"]), entry["zmeny"])
+        if "volbaVykladu" in own or (isinstance(own.get("ostatni"), dict) and "skupinyDerivatu" in own["ostatni"]):
+            raise ValueError(f"roky[{i}]: skupiny derivátů a výklady vyžadují samostatný rok.")
         result.append({**annual_options(data), "rok": entry["rok"], "vlastni": own,
                        "mesicPrehledu": month, "lhutaPriznani": term, "odhad": entry.get("odhad")})
     return result

@@ -59,12 +59,15 @@ class Plan:
     manual: list = field(default_factory=list)
     gaps: list = field(default_factory=list)
     estimates: list = field(default_factory=list)
+    hypothesis: str = ""
 
     def add(self, section, row, xml, label, expected, source="", *, unit="Kč", index=0, active=None, enter=None):
         if isinstance(row, tuple):
             row = row[self.form == SHORT]
             if row is None:
                 return
+        if self.hypothesis and ((section == INCOME and row >= 40) or section in (DEDUCTIONS, CREDITS, PAYMENTS)):
+            expected, active = None, True
         expected = amount(expected)
         if active is None:
             active = expected not in (0, None)
@@ -250,6 +253,10 @@ def project(form, year, data, r, sites):
                                                       "zapocetZahranicniDane", "samostatnyZaklad", "drivejsiZtraty"))):
         raise ValueError("DPFZC2 vyžaduje jen tuzemské zaměstnání bez dalších příjmů a záloh. Zvolte DPFDP7.")
     plan = Plan(form, year, data.get("nazev", "1"), sites)
+    plan.hypothesis = r.get("hypoteza", "")
+    if plan.hypothesis:
+        plan.gaps.append(f"Pracovní hypotéza {plan.hypothesis}. Ověřte § 10, zápočet, daň a saldo. "
+                         "Od řádku 40 částky hlavní části nevyplňujeme.")
     if year == 2026:
         plan.notes.append("Rok 2026 byl ověřen ve formuláři. Popis XML 01.01.02 dosud uvádí roky 2024 a 2025.")
     for key, note in [
@@ -282,8 +289,10 @@ def from_scenario(path, root, name, form, year=None, subject=None):
     """Vyber jedne osoby a roku. Derivace, opravy i pripadne odhady prenechame modelu."""
     document = None
     if path.suffix.lower() == ".json":
-        from snapshots import parse
+        from snapshots import VIEWS_SCHEMA, parse
         data = parse(path.read_bytes())
+        if isinstance(data, dict) and ("vetve" in data or data.get("schema") == VIEWS_SCHEMA):
+            raise ValueError("Porovnání výkladů nelze použít jako podklad pro EPO.")
         if not isinstance(data, dict):
             raise ValueError("Očekávám roční vstup JSON s variantami.")
         if name is not None and "varianty" in data:

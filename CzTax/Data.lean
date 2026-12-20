@@ -227,6 +227,8 @@ def assessmentData (p : Params) (vs : List Assessment) : Json :=
       ("omezeniKorekci", Json.arr #[]), ("castky", r.amounts), ("platby", r.paymentAmounts p),
       ("skupiny", toJson (r.groups p)), ("meze", r.limits),
       ("hranice", toJson ((r.boundaries p).map Boundary.json)),
-      ("radky", r.rowsJson p)] ++ r.variant.broker.toList.map (("broker", ·)) ++ (if r.variant.insurance.isEmpty then [] else [("prace", r.variant.payrollJson p)]) ++ base)))])
+      ("radky", r.rowsJson p)] ++ r.variant.broker.toList.map (("broker", ·)) ++
+      r.variant.view.toList.map (fun v => ("pouziteVyklady", toJson [v.json])) ++
+      (if r.variant.insurance.isEmpty then [] else [("prace", r.variant.payrollJson p)]) ++ base)))])
 
 end CzTax

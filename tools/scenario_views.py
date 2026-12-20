@@ -91,6 +91,8 @@ def pending(term, entries):
                 styles[len(rows), 0] = style
                 styles[len(rows), 2] = "dim"
                 rows.append([label, pending_label(site), position(site), site.get("zdroj", "—")])
+        for site in entry.get("otevreneVyklady", []):
+            rows.append(["Výklad", site["pole"], position(site), site["zprava"]])
         if not rows:
             blocks.append(term.pair(heading, "Bez označených odhadů a otazníků.", "bold", "ok"))
         else:
@@ -325,6 +327,7 @@ def series(term, result, detail):
 
 
 def comparison(term, diff, intro, details):
+    from snapshots import result_label
     lines = [term.line(intro[0], "bold")]
     for message, key in zip(intro[1:3], ("shodaVstupu", "shodaVysledku")):
         lines.append(term.line(message, "ok" if diff[key] else "warn"))
@@ -342,7 +345,7 @@ def comparison(term, diff, intro, details):
     else:
         for record in diff["vysledky"]:
             state = {"pridano": " · přidáno", "odebrano": " · odebráno"}.get(record.get("stav"), "")
-            blocks.append(term.line(f"{record['rok']} / {record['nazev']}{state}", "bold"))
+            blocks.append(term.line(result_label(record) + state, "bold"))
             if not state:
                 rows = []
                 for item in record.get("castky", []):

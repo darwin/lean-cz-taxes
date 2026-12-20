@@ -1,4 +1,5 @@
 import CzTax.Employment
+import CzTax.ViewInput
 
 /-! Pojisteni, pausalni rezim, mzdy, dohody a vstup jednoho poplatnika. -/
 
@@ -222,6 +223,7 @@ structure CreditSource extends GeneralSource where
 structure Variant where
   name : String
   input : Json
+  view : Option ViewInput.Selection := none
   broker : Option Json := none
   /-- Sloupec zakladni varianty, proti ktere tabulka vypise rozdil. -/
   base : Option Nat := none

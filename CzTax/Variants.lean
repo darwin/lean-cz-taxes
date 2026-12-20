@@ -50,7 +50,8 @@ def parseForeign (j : InputObj) : Except String (List CreditSource × List Credi
     | _ => throw s!"{a.path}.zaklad musí být obecny nebo samostatny"
   return (general, separate)
 
-def parseVariant (p : Params) (j : InputObj) (fallback : String) : Except String Variant := do
+def parseVariant (p : Params) (j : InputObj) (fallback : String) (mode : ViewInput.Mode := .disabled) :
+    Except String Variant := do
   let .str name := j.field "nazev" (.str fallback)
     | throw s!"{j.path}.nazev musí být text"
   if name.trimAscii.isEmpty || name.toList.any (fun c =>
@@ -75,7 +76,9 @@ def parseVariant (p : Params) (j : InputObj) (fallback : String) : Except String
   let separateIncome ← num (← j.object "samostatnyZaklad" ["zahranicniDividendy"]) "zahranicniDividendy"
   if (foreignSeparate.map (·.income)).sum > separateIncome then
     throw s!"{j.path}.zapocetZahranicniDane: příjmy v samostatném základu přesahují samostatnyZaklad.zahranicniDividendy"
-  let t ← parseTaxpayer p j
+  let view ← ViewInput.read p.year j mode
+  let raw ← parseTaxpayer p j view.isSome
+  let t := view.elim raw (·.apply raw)
   let filing ← j.object "priznani" ["soubezniPlatci", "prohlaseniUVsech"]
   let fact (key : String) : Except String (Option Bool) :=
     if (filing.fields.get? key).isSome then some <$> flag filing key else pure none
@@ -92,7 +95,7 @@ def parseVariant (p : Params) (j : InputObj) (fallback : String) : Except String
   if detailed && (concurrent.any (· != overlap) || signed.any (· != declared)) then
     throw s!"{filing.path}: nesouhlasí s pracovními vztahy"
   return {
-    name, input := .obj j.fields, separateIncome, foreignGeneral, foreignSeparate, properties := ← parsePropertySales p j, taxpayer, flow,
+    name, input := .obj j.fields, view, separateIncome, foreignGeneral, foreignSeparate, properties := ← parsePropertySales p j, taxpayer, flow,
     premiums, flat, payments, employment := work
     includeWithholding := ← flag j "zahrnoutSrazkuDpp"
     concurrent := if detailed then some overlap else concurrent
@@ -161,13 +164,14 @@ def expandBase (path : String) (value : Json) (earlier : List (String × Json ×
 
 /-- Samotne dedeni pro vyber varianty z rozepsaneho dokumentu. Teprve vybrane
 vstupy projdou kontrolou a vypoctem, podklad muze jeste obsahovat otaznik. -/
-private def expandedValues (value : Json) : Except String (List Json) := do
+def expandedValues (value : Json) (allowUnnamed := false) : Except String (List Json) := do
   let root ← inputObj "$" value ["varianty"]
   let .arr vs := root.field "varianty" .null | throw "$.varianty musí být seznam"
   let mut earlier : List (String × Json × Nat × Nat) := []
   for (v, i) in vs.toList.zipIdx do
     let path := s!"$.varianty[{i}]"
-    let .ok (.str name) := v.getObjVal? "nazev" | throw s!"{path}.nazev musí být text"
+    let fallback := if allowUnnamed then Json.str s!"varianta {i + 1}" else Json.null
+    let .str name := (v.getObjVal? "nazev").toOption.getD fallback | throw s!"{path}.nazev musí být text"
     if earlier.any (·.1 == name) then throw s!"{path}.nazev se opakuje"
     let (expanded, _) ← expandBase path v earlier
     earlier := earlier ++ [(name, expanded, i, 1)]
@@ -225,8 +229,9 @@ def annualParams (root : InputObj) : Except String (Params × Bool) := do
     | none, none => throw s!"nepodporované období {year} pro roční DPFO"
   return (p, forms)
 
-def parseColumns (p : Params) (forms : Bool) (j : InputObj) (fallback : String) : Except String (List Variant) := do
-  let v ← parseVariant p j fallback
+def parseColumns (p : Params) (forms : Bool) (j : InputObj) (fallback : String) (mode : ViewInput.Mode) :
+    Except String (List Variant) := do
+  let v ← parseVariant p j fallback mode
   let columns ← expandCooperation p j (v.prepareForms p forms)
   -- Horni mez po rozdeleni spoluprace, pred vydaji a ztratami. Tuzemske mzdy ani
   -- samostatny zaklad nemohou pokryt zahranicni prijmy obecneho zakladu.
@@ -265,7 +270,10 @@ private partial def collectKeyErrors (groups : Json) (path : String) (kind value
     let .ok child := field.getObjVal? "typ" | return []
     return collectKeyErrors groups (path ++ "." ++ key) child v
 
-private def annualKeys := ["popis", "varianty", "rok", "odhad", "korekce"]
+def annualKeys := ["popis", "varianty", "rok", "odhad", "korekce"]
+
+-- V propojenych planech muze byt volbaVykladu platnym ID osoby.
+def annualVariantKeys := "volbaVykladu" :: "spoluprace" :: variantKeys
 
 private def annualKeyErrors (value : Json) (error : String) : String := Id.run do
   unless error.contains ": neznámý klíč" do return error
@@ -285,13 +293,13 @@ private def annualKeyErrors (value : Json) (error : String) : String := Id.run d
   return if errors.contains error then String.intercalate "\n" errors.toList else error
 
 def parseAnnualColumns (p : Params) (forms : Bool) (j : InputObj) (name : String)
-    (broker : Option Broker.Prepared) : Except String (List Variant) :=
-  (parseColumns p forms j name).mapError fun msg =>
+    (broker : Option Broker.Prepared) (mode : ViewInput.Mode := .disabled) : Except String (List Variant) :=
+  (parseColumns p forms j name mode).mapError fun msg =>
     match broker with
     | some r => r.sourceError j.path msg
     | none => msg
 
-private def parseAnnual (value : Json) : Except String (Params × List Variant × Json) := do
+private def parseAnnual (value : Json) (mode : ViewInput.Mode) : Except String (Params × List Variant × Json) := do
   let root ← inputObj "$" value annualKeys
   let (p, forms) ← annualParams root
   if let some v := root.fields.get? "popis" then
@@ -305,8 +313,11 @@ private def parseAnnual (value : Json) : Except String (Params × List Variant �
     let path := s!"$.varianty[{i}]"
     let (input, base) ← expandBase path value earlier
     let (annual, prepared) ← expandBroker p.year path input
-    let j ← inputObj path annual ("spoluprace" :: variantKeys)
-    let columns ← parseAnnualColumns p forms j s!"varianta {i + 1}" prepared
+    let j ← inputObj path annual annualVariantKeys
+    let columns ← parseAnnualColumns p forms j s!"varianta {i + 1}" prepared mode
+    if let .compare _ := mode then
+      if earlier.any (fun e => some e.1 == columns.head?.map (·.name)) then
+        throw s!"{path}.nazev: porovnání vyžaduje jedinečné názvy variant"
     let linked := columns.zipIdx.map fun (v, k) =>
       { v with broker := prepared.map (·.audit), base := base.bind fun (first, count) => if k < count then some (first + k) else none }
     earlier := earlier ++ [((columns.head?.map (·.name)).getD "", input, variants.length, columns.length)]
@@ -316,7 +327,10 @@ private def parseAnnual (value : Json) : Except String (Params × List Variant �
     ("korekce", toJson (if forms then "formulare" else "zadne"))]
     ++ (root.fields.get? "odhad").toList.map (("odhad", ·))))
 
+def parseWithViews (value : Json) (mode : ViewInput.Mode) : Except String (Params × List Variant × Json) :=
+  (parseAnnual value mode).mapError (annualKeyErrors value)
+
 def parseVariants (value : Json) : Except String (Params × List Variant × Json) :=
-  (parseAnnual value).mapError (annualKeyErrors value)
+  parseWithViews value .single
 
 end CzTax
