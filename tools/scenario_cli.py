@@ -18,7 +18,7 @@ import years
 from cli_help import ScenarioParser
 from model_cli import DPFO, build_receipt, model_output, money_json, run_lake, run_model, with_quotes
 from progress import Progress
-from scenarios import ScenarioError, Source, compile_document, detailed, displayed_fields, leaves
+from scenarios import ScenarioError, Source, compile_document, detailed, displayed_fields, input_changes
 from terminal import terminal
 
 
@@ -26,8 +26,8 @@ def positions(sources):
     return {key: site.position() for key, site in detailed(sources).items()}
 
 
-def pending(document, as_json, term):
-    entries = list(document.pending())
+def pending(document, as_json, term, handover=False):
+    entries = list(document.pending(handover))
     if as_json:
         return money_json({"verzeScenare": document.version, "oddily": entries})
     entries = views.pending_groups(entries)
@@ -42,7 +42,9 @@ def pending(document, as_json, term):
                 lines.append(f"  {label} – {views.pending_label(site)} ({views.location(site, status=False)})")
         for site in entry.get("otevreneVyklady", []):
             lines.append(f"  Výklad – {views.pending_label(site)}. {site['zprava']}")
-        if not entry["chybi"] and not entry["odhady"] and not entry.get("otevreneVyklady"):
+        for site in entry.get("posledniPotvrzeni", []):
+            lines.append(f"  Potvrzeno – {site['pole']} ({views.location(site)})")
+        if not any(entry.get(k) for k in views.PENDING_GROUPS):
             lines.append("  Bez označených odhadů a otazníků.")
     return "\n".join(lines)
 
@@ -108,7 +110,7 @@ def show(document, computed, as_json, term):
 def diff(document, computed, control, args, term):
     """Zmeny skutecnych vstupu proti rodici a rozdily spocitane Leanem za kazdou osobu."""
     variants = computed["vstup"]["varianty"]
-    by_name = {v["nazev"]: dict(leaves(v)) for v in variants}
+    by_name = {v["nazev"]: v for v in variants}
     results = iter(enumerate(computed["varianty"]))
     seen = {}
     purpose = control["ucel"]
@@ -123,9 +125,7 @@ def diff(document, computed, control, args, term):
             continue
         base = seen[section.base]
         before, after = by_name[section.base], by_name[section.name]
-        changed = [{"pole": key, "pred": before.get(key), "po": after.get(key)}
-                   for key in sorted(before.keys() | after.keys())
-                   if key != "nazev" and before.get(key) != after.get(key)]
+        changed = input_changes(before, after, skip_name=True)
         indices = [i for i, _ in base + people]
         comparable = all(control["polozky"][i]["srovnatelne"] for i in indices)
         changes = []
@@ -250,7 +250,7 @@ def execute(args, document, term, notify):
             control = result["kontrola"]
         else:
             notify("Počítám varianty")
-            if args.command == "report" or (args.command == "run" and (args.json or args.vety)):
+            if args.command == "report" or (args.command == "run" and not args.souhrn and (args.json or args.vety)):
                 result, quotes = with_quotes(data)
             else:
                 result = run_model(data, parse_float=Decimal)
@@ -266,6 +266,9 @@ def execute(args, document, term, notify):
     if args.command == "show":
         return show(document, result, args.json, term)
     if args.command == "run":
+        if args.souhrn:
+            from scenario_summary import annual
+            return money_json(annual(result, control, document))
         if args.json:
             return money_json(dict(build_receipt(result, quotes, document.notes()), kontrola=control))
         output = (views.run(term, result, control, args.detail) if term
@@ -355,6 +358,10 @@ def command_parser():
         sub.add_argument("--root", type=Path, metavar="ADRESÁŘ", help="kořen pro vložené podklady, výchozí je adresář scénáře")
         if name in ("run", "diff", "years", "vyklady"):
             sub.add_argument("--detail", action="store_true", help="v terminálu doplnit podrobný rozpis")
+        if name == "run":
+            sub.add_argument("--souhrn", action="store_true", help="s --json vrátit částky a kontrolu bez úplného dokladu")
+        if name == "pending":
+            sub.add_argument("--predani", action="store_true", help="přidat poslední výslovně potvrzená pole každého oddílu")
         if name in ("run", "vyklady"):
             sub.add_argument("--vety", action="store_true", help="přidat věty k pravidlům do textového výstupu")
         if name != "years":
@@ -432,6 +439,8 @@ def next_command(args, document, command=None):
 def main():
     parser, commands = command_parser()
     args = parser.parse_args()
+    if getattr(args, "souhrn", False) and (not args.json or args.detail or args.vety):
+        commands["run"].error("Pro --souhrn použijte --json bez --detail a --vety.")
     if args.command == "build":
         try:
             sys.exit(run_lake("build").returncode)
@@ -478,7 +487,7 @@ def main():
                                        ready=getattr(args, "ready", False), pending=listing, parents=args.command == "diff",
                                        survey=getattr(args, "pruzkum", None),
                                        views=args.command == "vyklady" or getattr(args, "vyklady", False))
-                output = pending(doc, args.json, term) if listing else execute(args, doc, term, notify)
+                output = pending(doc, args.json, term, args.predani) if listing else execute(args, doc, term, notify)
         if args.command == "report" and args.out:
             from private_files import write_private
             from terminal import safe

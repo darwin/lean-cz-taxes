@@ -19,6 +19,31 @@ Ve výpisu `--plain` a v tabulce `dpfo` má vlastní sloupec. Částky jsou v K�
 Před porovnáním ověřte [úplnost pro vybranou otázku](scenare.md#stačí-údaje-pro-moji-otázku).
 Například `./cz-tax check doc/vystup.md --ucel doplatek` u první varianty níže upozorní na chybějící zálohy.
 
+## Stručný výsledek pro agenta
+
+```bash
+./cz-tax run examples/scenare/osvc.md --ucel tok --strict --souhrn --json
+./cz-tax run examples/scenare/dite.md --subjekt rodina --ucel dan --souhrn --json
+```
+
+Volba `--souhrn` s `--json` vrátí `cz-tax.summary/1` pro roční i propojený plán.
+Přečtěte nejdřív `kontrola`. Odpovídá úplnému `run --json` včetně vynechaných variant a upozornění.
+Položky `vysledky` mají stejné pořadí jako `kontrola.polozky`. Rozhodující částka je `hodnota` pro daný účel.
+Při `uplne = false` jde nanejvýš o dílčí výsledek. Pořadí vyvozujte jen ze srovnatelných položek.
+
+- U odvozené varianty je `rozdil` změna vybrané částky proti `zaklad`. Nula znamená shodu.
+  Při chybějícím či nesrovnatelném základu rozdíl chybí nebo je `null`.
+  `zmenenaPole` označuje změny vstupů. Původní a nové hodnoty poskytne `diff --json`.
+- U jednotlivce rozlišujte `castky`, `zakladDane` a `doplatky`. Při neúplných odvodech
+  jsou součet odvodů i čistý tok v `castky` prázdné. Podle situace se přidají podmínky, ID korekcí,
+  jejich ověření a revize výkladů. V propojeném plánu jsou tyto údaje u členů v `osoby`.
+- V průzkumu čtěte `volby`, `skupiny` včetně všech shodných výsledků a případné `chybyVoleb`.
+  U cíle nejnižší výplaty ověřte také `rozhodnuti`.
+
+Souhrn vynechává výpočetní řádky, původ polí, texty pravidel a důkazy. Pro jejich kontrolu použijte
+plný doklad bez `--souhrn`. Oba výstupy mohou obsahovat soukromé údaje. Volba subjektu pouze vybírá,
+koho porovnat. Souhrn nekombinujte s `--detail` ani `--vety`.
+
 ## Proč přeplatek nesnižuje roční daň
 
 Tento návod lze přímo spustit. Zaměstnanec má roční hrubou mzdu 600 000 Kč.

@@ -6,7 +6,7 @@ from itertools import chain
 from cli_help import suggestion
 from model_cli import money_json, run_model, view_fields
 import review
-from scenarios import ancestors, leaves, within
+from scenarios import ancestors, input_changes, leaves, within
 
 
 GROUPS = {"osoba": "osoby", "firma": "firmy", "domacnost": "domacnosti",
@@ -18,6 +18,14 @@ PURPOSES = {**review.PURPOSES, "vyplaty": ("vyplaty", "přijato po srážkách")
 def subject(result, row, key):
     group = GROUPS[result["subjekty"][key]["druh"]]
     return row.get(group, {}).get(key, {})
+
+
+def comparable_delta(result, row, key, items):
+    """I v rezimu auto je rozdil platny jen pro stejny ucel a srovnatelne subjekty."""
+    item = items[row["nazev"], key]
+    if not item["srovnatelne"] or not items.get((row.get("zaklad"), key), {}).get("srovnatelne"):
+        return None
+    return subject(result, row.get("rozdily", {}), key).get(PURPOSES[item["ucel"]][0])
 
 
 def active_survey(result):
@@ -379,10 +387,7 @@ def finish(result, purpose, subjects, strict, notes=None, skipped=()):
     by_name = {v["nazev"]: v for v in chain(result["varianty"], [result.get("zakladPruzkumu", {})]) if v}
     for v in result["varianty"]:
         if "zaklad" in v:
-            a = dict(leaves(by_name[v["zaklad"]]["udaje"]))
-            b = dict(leaves(v["udaje"]))
-            v["zmeny"] = [{"pole": k, "pred": a.get(k), "po": b.get(k)}
-                          for k in sorted(a.keys() | b.keys()) if a.get(k) != b.get(k)]
+            v["zmeny"] = input_changes(by_name[v["zaklad"]]["udaje"], v["udaje"])
     return result
 
 
@@ -432,13 +437,16 @@ def execute(args, document, notify, term=None):
         if args.command == "dph":
             return vat_command(document.data, args)
         result = calculate(document.data, args.ucel, args.subjekt, args.strict, document.notes(), document.skipped,
-                           detailed=args.command == "report" or (args.command == "run" and (args.json or args.vety)))
+                           detailed=args.command == "report" or (args.command == "run" and not args.souhrn and (args.json or args.vety)))
     except review.Incomplete:
         raise
     except ValueError as error:
         raise document.model_error(error) from None
     if args.command == "compile":
         return money_json(document.data)
+    if getattr(args, "souhrn", False):
+        from scenario_summary import linked
+        return money_json(linked(result, document))
     result["verzeScenare"] = document.version
     result["puvod"] = {s.name: {k: v.position() for k, v in document.sites(s).items()} for s in document.sections}
     if args.command in ("show", "report") and any(s.vat_names for s in document.sections):

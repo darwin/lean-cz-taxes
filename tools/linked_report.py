@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 
 import proofs
-from linked import GROUPS, PURPOSES, active_survey, subject
+from linked import GROUPS, PURPOSES, active_survey, comparable_delta, subject
 from model_cli import money_json
 from presentation import display, signed
 from scenario_views import location, notices
@@ -187,10 +187,7 @@ def compact(term, result, command):
             if command == "run":
                 row.append(display(item["hodnota"]) if item["uplne"] else "—")
                 continue
-            group = GROUPS[result["subjekty"][key]["druh"]]
-            delta = v.get("rozdily", {}).get(group, {}).get(key, {}).get(questions[key][0])
-            valid = item["srovnatelne"] and items.get((base, key), {}).get("srovnatelne")
-            row.append(signed(delta) if valid else "—")
+            row.append(signed(comparable_delta(result, v, key, items)))
         rows.append(row)
     if command == "diff":
         for name, number in numbers.items():

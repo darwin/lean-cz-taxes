@@ -35,6 +35,13 @@ def leaves(value, path="", names=None, indexed=()):
         yield path, value
 
 
+def input_changes(before, after, *, skip_name=False):
+    a, b = dict(leaves(before)), dict(leaves(after))
+    return [{"pole": key, "pred": a.get(key), "po": b.get(key)}
+            for key in sorted(a.keys() | b.keys())
+            if not (skip_name and key == "nazev") and a.get(key) != b.get(key)]
+
+
 def within(path, parent):
     return path == parent or path.startswith(parent + ".")
 
@@ -178,7 +185,7 @@ class Document:
                  if locate(key) or site.status == "odhad" or site.origin or site.confirmed}
                 for part in self.sections]
 
-    def pending(self):
+    def pending(self, handover=False):
         """Jen to, na co je treba se doptat. Nezname hodnoty nesmime poslat do vypoctu."""
         for part in self.sections:
             entry = {"rok": int(part.name) if self.series else self.data["rok"], "chybi": [], "odhady": []}
@@ -187,6 +194,10 @@ class Document:
             if part.imported:
                 entry["prevzato"] = part.imported
             sites = self.sites(part)
+            if handover:
+                last = max((s.confirmed for s in sites.values()), default="")
+                entry["posledniPotvrzeni"] = [dict(pole=k, **s.position()) for k, s in sites.items()
+                                               if last and s.confirmed == last]
             if not self.series:
                 prefixes = [k + "." for k, s in self.data["subjekty"].items() if s["druh"] == "osoba"] if self.linked else [""]
                 for prefix in prefixes:

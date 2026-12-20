@@ -22,6 +22,16 @@ nepotřebujete jméno, rodné číslo ani čísla účtů. Scénář, snímky i 
 částkami patří mimo projekt. Výpočet běží místně. Co z podkladů vidí poskytovatel vašeho agenta,
 závisí na nastavení agenta.
 
+## Co čekat od odpovědi
+
+Nejdřív by mělo být jasné, komu a za který rok se částka změní, vůči čemu a o kolik.
+Pak má následovat příčina a podmínky, které výsledek mohou změnit. Při návratu k plánu si nechte ukázat
+[naposledy potvrzené údaje](podklady.md#jak-navázat-s-agentem), změny vůči minulé variantě a otevřené otázky.
+[Osm výhrad k rozhovorům](../examples/rozhovory.md#co-změnit-po-osmi-výhradách) ukazuje, co má smysl ověřit.
+
+Pokud rok dosud nemá vyhlášené parametry, můžete požádat o [odhad](vstup/roky.md#rok-bez-vyhlášených-parametrů).
+Agent má zjistit předpoklady pro požadovaný rok a uvést je u výsledku.
+
 ## Změna plánu
 
 > Vrať se k `~/moje-dane/2026.md`. Vedle původního plánu přidej variantu s další zakázkou.

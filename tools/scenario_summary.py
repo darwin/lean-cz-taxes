@@ -1,0 +1,82 @@
+"""Strucny JSON pro rozhodovani bez sestaveni celeho dokladu. Poradi odpovida kontrole."""
+
+from presentation import conditions, paid_cash, row_cell
+import review
+from scenarios import input_changes
+
+
+def metadata(record):
+    details = {}
+    if record.get("korekce"):
+        details["korekce"] = [{k: c[k] for k in ("id", "overeno")} for c in record["korekce"]]
+    if record.get("omezeniKorekci"):
+        details["omezeniKorekci"] = record["omezeniKorekci"]
+    if record.get("pouziteVyklady"):
+        details["pouziteVyklady"] = [{k: v[k] for k in ("id", "revize")} for v in record["pouziteVyklady"]]
+    if notes := conditions(record):
+        details["podminky"] = notes
+    return details
+
+
+def overview(result, control, document):
+    return {"schema": "cz-tax.summary/1", "verzeScenare": document.version, "rok": result["rok"],
+            "korekce": result["korekce"], "kontrola": control, "vysledky": [],
+            **({"odhad": result["odhad"]} if "odhad" in result else {}),
+            **({"oddeleno": document.detached} if document.detached else {})}
+
+
+def annual(result, control, document):
+    data = overview(result, control, document)
+    coverage = review.annual(result, "odvody")["polozky"]
+    sources = {v["nazev"]: v for v in result["vstup"]["varianty"]}
+    items = {i["nazev"]: i for i in control["polozky"]}
+    for row, item, scope in zip(result["varianty"], control["polozky"], coverage):
+        amounts = dict(row["castky"])
+        if not scope["uplne"]:
+            amounts.update(odvody=None, tokPoOdvodech=None)
+        entry = dict(nazev=row["nazev"], castky=amounts, zakladDane=row_cell(row, "zaklad dane § 5"),
+                     doplatky={k: v for k, v in row["platby"].items() if k.startswith("doplatek")},
+                     **metadata(row))
+        if scope["uplne"] and (cash := paid_cash(row)):
+            entry["priRadneUhrade"] = cash
+        if base := row.get("zaklad"):
+            entry.update(zaklad=base, rozdil=None)
+            if item["srovnatelne"] and items.get(base, {}).get("srovnatelne"):
+                entry["rozdil"] = item["hodnota"] - items[base]["hodnota"]
+            if base in sources and row["nazev"] in sources:
+                entry["zmenenaPole"] = [c["pole"] for c in input_changes(sources[base], sources[row["nazev"]], skip_name=True)]
+        data["vysledky"].append(entry)
+    return data
+
+
+def linked(result, document):
+    from linked import active_survey, comparable_delta, subject
+    from linked_report import HEADLINES
+
+    control = result["kontrola"]
+    data = overview(result, control, document)
+    rows = {r["nazev"]: r for r in result["varianty"]}
+    items = {(i["nazev"], i["subjekt"]): i for i in control["polozky"]}
+    for item in control["polozky"]:
+        key, name = item["subjekt"], item["nazev"]
+        row = rows[name]
+        who = subject(result, row, key)
+        kind = result["subjekty"][key]["druh"]
+        entry = dict(nazev=name, subjekt=key, castky={k: who.get(k) for k in HEADLINES[kind]})
+        if base := row.get("zaklad"):
+            entry.update(zaklad=base, rozdil=comparable_delta(result, row, key, items))
+        if "volby" in row:
+            entry["volby"] = row["volby"]
+        elif "zmeny" in row:
+            entry["zmenenaPole"] = [c["pole"] for c in row["zmeny"]]
+        for member in who.get("clenove", [key]):
+            index = row["osoby"].get(member, {}).get("doklad")
+            if index is not None and (info := metadata(result["doklady"][index])):
+                entry.setdefault("osoby", {})[member] = info
+        data["vysledky"].append(entry)
+    if survey := active_survey(result):
+        data.update(pruzkum={k: survey[k] for k in ("nazev", "subjekt", "cil")}, skupiny=result["skupiny"],
+                    chybyVoleb=[dict(nazev=r["nazev"], chyba=r["chyba"]) for r in rows.values() if "chyba" in r])
+        if "rozhodnuti" in result:
+            data["rozhodnuti"] = result["rozhodnuti"]
+    return data

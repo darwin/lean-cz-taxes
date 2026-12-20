@@ -13,6 +13,14 @@
 - Příkaz `pending` sdružuje zděděné otázky v terminálu. Po jejich doplnění ověřte
   [úplnost pro svůj účel](doc/scenare.md#stačí-údaje-pro-moji-otázku) příkazem `check --ucel … --strict`.
 
+### Návrat k plánu
+
+- `pending --predani` ukáže poslední výslovně potvrzené údaje v každém oddílu.
+  `run --json --souhrn` vrátí [částky a kontrolu](doc/vystup.md#stručný-výsledek-pro-agenta) bez úplného dokladu.
+  Původní `run --json` zůstává k dispozici.
+- U přeshraniční platby se chybějící smluvní pole zobrazí i při přísné kontrole.
+  Katalog hypoték upřesňuje význam data `obstaranoDne`.
+
 ### Při přechodu ze starší verze
 
 - Lake se přesunul do adresáře [model](model/README.md). Po aktualizaci spusťte z kořene

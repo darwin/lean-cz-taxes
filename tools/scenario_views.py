@@ -83,22 +83,25 @@ def broker_totals(group):
                f" · srážka {display(total['danKc'])} Kč")
 
 
+PENDING_GROUPS = ("chybi", "odhady", "otevreneVyklady", "posledniPotvrzeni")
+
+
 def pending_groups(entries):
     """Dedene udaje se shodnym mistem, otazkou i vypoctenymi moznostmi spojime za rok."""
     from model_cli import money_json
     by_site = {}
     for entry in entries:
         name = entry.get("nazev") or entry.get("prevzato", {}).get("varianta")
-        for key in ("chybi", "odhady", "otevreneVyklady"):
+        for key in PENDING_GROUPS:
             for site in entry.get(key, []):
                 ref = (entry["rok"], key, money_json(site))
                 by_site.setdefault(ref, (site, []))[1].append(name)
     groups = {}
     for (year, key, _), (site, names) in by_site.items():
         group = groups.setdefault((year, tuple(names)), dict(rok=year, nazev=", ".join(filter(None, names)),
-                                                             chybi=[], odhady=[], otevreneVyklady=[]))
+                                                             chybi=[], odhady=[], otevreneVyklady=[], posledniPotvrzeni=[]))
         group[key].append(site)
-    closed = [e for e in entries if not any(e.get(k) for k in ("chybi", "odhady", "otevreneVyklady"))]
+    closed = [e for e in entries if not any(e.get(k) for k in PENDING_GROUPS)]
     return [*groups.values(), *closed]
 
 
@@ -116,6 +119,8 @@ def pending(term, entries):
                 rows.append([label, pending_label(site), position(site), site.get("zdroj", "—")])
         for site in entry.get("otevreneVyklady", []):
             rows.append(["Výklad", pending_label(site), position(site), site["zprava"]])
+        for site in entry.get("posledniPotvrzeni", []):
+            rows.append(["Potvrzeno " + site["potvrzeno"], site["pole"], position(site), site.get("zdroj", "—")])
         if not rows:
             blocks.append(term.pair(heading, "Bez označených odhadů a otazníků.", "bold", "ok"))
         else:

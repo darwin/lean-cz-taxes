@@ -39,6 +39,9 @@ Pomlčka označuje odmítnutou kombinaci. Tabulka ukazuje běžný výpočet bez
 - [EPO](epo.md) pracuje s jednou roční variantou za rok 2025 nebo 2026. V propojeném plánu
   uveďte i `--subjekt ID` jedné osoby a `--varianta NÁZEV`.
 
+Při [návratu k plánu](podklady.md#jak-navázat-s-agentem) přidá `pending --predani` poslední potvrzená pole.
+Pro roční výsledky je k dispozici [stručný JSON](vystup.md#stručný-výsledek-pro-agenta) přes `run --json --souhrn`.
+
 ## Porovnání výkladů
 
 U [zápočtu a derivátů](scenare.md#porovnání-výkladů) porovnejte možné postupy přes `vyklady` nebo
@@ -67,11 +70,11 @@ Použitelnost závisí i na zvoleném souboru a [účelu výpočtu](scenare.md#s
 | --- | --- | --- |
 | `init [SCÉNÁŘ.md]` | Šablona v Markdownu nebo seznam šablon | `--list`, `--sablona NÁZEV`, `--rok ROK`, `--out SCÉNÁŘ.md`, `--json` |
 | `katalog [KONTEXT] [POLE]` | Přehled polí | `--json` |
-| `pending SCÉNÁŘ.md` | Otazníky, odhady a otevřené volby | `--root ADRESÁŘ`, `--varianta NÁZEV`, `--json` |
+| `pending SCÉNÁŘ.md` | Otazníky, odhady a otevřené volby | `--root ADRESÁŘ`, `--predani`, `--varianta NÁZEV`, `--json` |
 | `check SCÉNÁŘ.md` | Kontrola vstupů a rozsahu | `--root ADRESÁŘ`, `--varianta NÁZEV`, `--ready`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--strict`, `--json` |
 | `compile SCÉNÁŘ.md` | Vždy vstupní JSON | `--root ADRESÁŘ`, `--varianta NÁZEV`, `--ready`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--strict`, `--json` |
 | `show SCÉNÁŘ.md` | Rozbalené vstupy a původ | `--root ADRESÁŘ`, `--varianta NÁZEV`, `--ready`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--strict`, `--json` |
-| `run SCÉNÁŘ.md` | Roční výsledek | `--root ADRESÁŘ`, `--detail`, `--vety`, `--varianta NÁZEV`, `--ready`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--strict`, `--json` |
+| `run SCÉNÁŘ.md` | Roční výsledek | `--root ADRESÁŘ`, `--detail`, `--souhrn`, `--vety`, `--varianta NÁZEV`, `--ready`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--strict`, `--json` |
 | `diff SCÉNÁŘ.md` | Rozdíly | `--root ADRESÁŘ`, `--detail`, `--varianta NÁZEV`, `--ready`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--strict`, `--vyklady`, `--obe-korekce`, `--json` |
 | `report SCÉNÁŘ.md` | Zpráva v Markdownu | `--root ADRESÁŘ`, `--varianta NÁZEV`, `--ready`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--strict`, `--vyklady`, `--obe-korekce`, `--html`, `--out SOUBOR` |
 | `years SCÉNÁŘ.md` | Roční výsledky a přenosy | `--root ADRESÁŘ`, `--detail`, `--subjekt ID`, `--ucel ÚČEL`, `--strict`, `--json` |

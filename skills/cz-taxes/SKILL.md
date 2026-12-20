@@ -111,12 +111,18 @@ Zkontroluj hlavně podporu `--json`, výběr variant a subjektů a výjimky pro 
 
 1. Rozliš skutečnost, plán a alternativy. Příkaz `./cz-tax pending CESTA.md --json` ukáže po oddílech
    `chybi` a `odhady` včetně zdrojových míst. U ročních variant zkontroluj také `otevreneVyklady`.
+   Při návratu přidej [`--predani`](../../doc/podklady.md#jak-navázat-s-agentem).
+   V `posledniPotvrzeni` ověř poslední datované podklady. Pro rozdíl od minulé návštěvy porovnej snímky,
+   pokud je máš. Z data potvrzení nevyvozuj historii změn.
    Dostupné výklady lze porovnat i bez uložené volby.
    Odhad parametrů roku ověř ještě přes `check` v upozornění
    `rok.odhad` nebo u propojeného plánu `pravidla.odhad`. Ptej se jen na aktuální variantu.
    Když uživatel chce jen výsledek, soubory ponech beze změny.
 2. Vyber jen údaje, které mohou změnit odpověď. Význam polí dohledáš přes `doc/vstup.md`,
    šablony a postup pro další roky v `doc/podklady.md` a rozsah v `doc/hranice-modelu.md`.
+   Mzdu a její význam ověř před výpočtem. U každé hypotéky zjisti datum obstarání bytové potřeby
+   (`obstaranoDne`) nezávisle na podpisu úvěru. Pro rok bez vyhlášených parametrů nabídni
+   [odhad](../../doc/vstup/roky.md#rok-bez-vyhlášených-parametrů) a zeptej se na předpoklady.
    U nepokryté okolnosti omez závěr na část, kterou model umí spočítat.
 3. Zápis a příklady jsou v `doc/scenare.md` a `examples/scenare/`. Zachovej vlastní prózu uživatele,
    názvy, zdroje údajů a historii. U oprav změň jen dotčená pole. Pro „co kdyby“ přidej variantu
@@ -139,7 +145,9 @@ Zkontroluj hlavně podporu `--json`, výběr variant a subjektů a výjimky pro 
    Neřeš chyby zahozením údaje, neověřenou nulou ani přepnutím režimu. Při nejasném dědění
    zkontroluj `./cz-tax show CESTA.md --json` a `puvod`.
 5. [Vyber výpočet](references/vypocty.md) podle otázky. U ročních variant použij
-   `./cz-tax run CESTA.md --json`, pro rozdíly `./cz-tax diff CESTA.md --json`.
+   [stručný výsledek](../../doc/vystup.md#stručný-výsledek-pro-agenta) `./cz-tax run CESTA.md --json --souhrn`.
+   Pro změny hodnot použij `./cz-tax diff CESTA.md --json`. Pro řádky, citace, ověření mezí a výkladů
+   spusť `./cz-tax run CESTA.md --json` bez `--souhrn`. Zachovej vybraný účel, subjekty a varianty.
    Pro [porovnání výkladů](../../doc/scenare.md#porovnání-výkladů) použij místo jednotlivého výpočtu
    `./cz-tax vyklady CESTA.md --ucel dan --strict --obe-korekce --json`. Pro cíl výplaty nahraď `--ucel dan`
    volbami `--pruzkum NÁZEV --ucel tok`. Pro stejné porovnání v `report` a `snapshot` přidej `--vyklady`.
@@ -147,7 +155,7 @@ Zkontroluj hlavně podporu `--json`, výběr variant a subjektů a výjimky pro 
    U navazujících let použij `./cz-tax years CESTA.md --json`. Cesty s mezerami uzavři do uvozovek.
    Částky a omezení čti z JSON. V terminálu se tabulka přizpůsobuje šířce a zvolenému účelu.
    Pro uživatele, který chce vidět změněná pole, uveď `./cz-tax diff CESTA.md --detail`.
-   Pro samostatnou zprávu použij `./cz-tax report CESTA.md --html` se stejným účelem a výběrem
+   Pro samostatnou zprávu použij `./cz-tax report CESTA.md --html --out NOVÁ.html` se stejným účelem a výběrem
    variant. HTML obsahuje i rozbalené vstupy a názvy podkladů. Ulož ho jen mimo repozitář.
    Další volby najdeš v části „Výstup v terminálu“ v `doc/scenare.md`.
    Hotové roční scénáře propoj v řadě pomocí `prevezmi "2026/plan.md" variantu "Skutečnost"`.
@@ -187,6 +195,13 @@ Pracovní XML předej příkazu místní cestou. Nevypisuj obsah XML, identifika
 
 ## Jak odpovědět
 
+Drž pořadí **výsledek → důvod → předpoklady a chybějící údaje → co se změnilo v plánu**.
+Při návratu připoj poslední potvrzení, změny od předchozího stavu a konkrétní další otázku, pokud zbývá.
+Dodrž dohodnutou složku pro všechny soubory včetně kopií. Zápis oznam až po ověření výsledku.
+
+- U hranice přepočítej obě varianty přímo na hranici a po obou stranách. Zohledni zaokrouhlení.
+  Při více změnách ověř každou mezivariantu a součet příspěvků v uvedeném pořadí. Když rozklad
+  nemůžeš ověřit, sděl jen ověřený celek. [Příklady chyb](../../examples/rozhovory.md#co-změnit-po-osmi-výhradách)
 - Začni odpovědí na původní otázku pro daný rok. U srovnání pojmenuj výchozí stav a vysvětli, komu
   se částka změní, o kolik a proč. Více variant ukaž v krátké tabulce. Technické detaily nech až za výsledkem.
   Význam částek ověř v `doc/vystup.md`. Rozlišuj roční povinnost, úhrady, doplatek či přeplatek a tok po odvodech.

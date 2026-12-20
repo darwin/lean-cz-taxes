@@ -567,6 +567,19 @@ class LinkedTests(ScenarioCase):
         group, = linked.calculate(plan, "dan", ["hana"], False)["skupiny"]
         self.assertEqual((group["platne"], group["nepripustne"], group["nejlepsi"]), (1, 1, ["Test 2"]))
 
+    def test_summary(self):
+        args = ("run", EXAMPLES / "dite.md", "--subjekt", "rodina", "--json")
+        result = json.loads(self.cli(*args, "--souhrn"))
+        self.assertEqual(result["kontrola"], json.loads(self.cli(*args))["kontrola"])
+        self.assertNotIn("doklady", result)
+        rows = result["vysledky"]
+        self.assertEqual([r["subjekt"] for r in rows], ["rodina"] * 4)
+        self.assertEqual([r["rozdil"] for r in rows[1:]], [15204, 0, 0])
+        survey = json.loads(self.cli("run", EXAMPLES / "uroky.md", "--pruzkum", "Rozdělení v rodině",
+                                     "--json", "--souhrn"))
+        self.assertTrue(survey["skupiny"][0]["nejlepsi"])
+        self.assertTrue(survey["vysledky"][0]["volby"])
+
     def test_missing_treaty(self):
         path = self.write("""rok 2026
 firma a A

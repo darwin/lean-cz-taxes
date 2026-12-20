@@ -82,6 +82,23 @@ u všech možností o 6 000 Kč. Přírůstky zůstaly stejné a v obou výklade
 Na [samostatném příkladu](scenare/vyplata.md) můžete změnit mzdu a sledovat,
 [kdy už výklad rozhodne](../doc/propojene-scenare.md#změní-výklad-výběr-firmy).
 
+## Co změnit po osmi výhradách
+
+Tabulka zachycuje všech osm výhrad k tehdejším pokusům profilu Opus. Číslo vede na zadání,
+název situace na přepis s hodnocením. Opatření vycházejí z [postupu pro další návštěvu](../skills/cz-taxes/SKILL.md).
+Účinek na chování agentů bude možné posoudit až v dalších rozhovorech.
+
+| Zadání | Přepis | Kde pomůže změna | Jak předejít omylu |
+| --- | --- | --- | --- |
+| [0002](../tests/e2e/zadani/0002.md) | [Dar][0002-opus] | Instrukce | Mzdu nejdřív potvrdit. Mez odpočtu ověřit v pravidle daného roku. |
+| [0007](../tests/e2e/zadani/0007.md) | [Úroky][0007-opus] | Katalog a instrukce | Zjistit datum obstarání bydlení. Dopad změny po zaokrouhlení přepočítat. |
+| [0009](../tests/e2e/zadani/0009.md) | [Rok 2028][0009-opus] | Dokumentace | Nabídnout [odhad parametrů](../doc/vstup/roky.md#rok-bez-vyhlášených-parametrů) a vyžádat předpoklady. |
+| [0011](../tests/e2e/zadani/0011.md) | [Dítě][0011-opus] | Instrukce | Na hranici porovnat obě varianty. Při shodě uvést remízu. |
+| [0012](../tests/e2e/zadani/0012.md) | [Dvě hypotéky][0012-opus] | Katalog | Ověřit `obstaranoDne` u každé bytové potřeby zvlášť. |
+| [0016](../tests/e2e/zadani/0016.md) | [Zahraniční dcera][0016-opus] | Rozhraní | Hlášení oddělit podle chybějících smluvních podkladů, zaúčtování a nákladů držby. |
+| [0017](../tests/e2e/zadani/0017.md) | [Dobropis][0017-opus] | Instrukce | Dodržet dohodnutou složku a ověřit výsledek zápisu před oznámením úspěchu. |
+| [0023](../tests/e2e/zadani/0023.md) | [Broker][0023-opus] | Instrukce | Přidat mezivariantu se samotnou opravou srážky. Ověřit, že 2 Kč a 34 000 Kč dávají dohromady celý rozdíl. |
+
 [0001-astra]: https://github.com/darwin/lean-cz-taxes/blob/50a790e8867498ebf783f657d872f028d2b7cc14/tests/e2e/vysledky/0001/astra-max/rozhovor.md
 [0001-opus]: https://github.com/darwin/lean-cz-taxes/blob/50a790e8867498ebf783f657d872f028d2b7cc14/tests/e2e/vysledky/0001/opus-medium/rozhovor.md
 [0004-astra]: https://github.com/darwin/lean-cz-taxes/blob/50a790e8867498ebf783f657d872f028d2b7cc14/tests/e2e/vysledky/0004/astra-max/rozhovor.md
@@ -98,3 +115,7 @@ Na [samostatném příkladu](scenare/vyplata.md) můžete změnit mzdu a sledova
 [0019-opus]: https://github.com/darwin/lean-cz-taxes/blob/50a790e8867498ebf783f657d872f028d2b7cc14/tests/e2e/vysledky/0019/opus-medium/rozhovor.md
 [0024-astra]: https://github.com/darwin/lean-cz-taxes/blob/50a790e8867498ebf783f657d872f028d2b7cc14/tests/e2e/vysledky/0024/astra-max/rozhovor.md
 [0024-opus]: https://github.com/darwin/lean-cz-taxes/blob/50a790e8867498ebf783f657d872f028d2b7cc14/tests/e2e/vysledky/0024/opus-medium/rozhovor.md
+[0002-opus]: https://github.com/darwin/lean-cz-taxes/blob/50a790e8867498ebf783f657d872f028d2b7cc14/tests/e2e/vysledky/0002/opus-medium/rozhovor.md
+[0009-opus]: https://github.com/darwin/lean-cz-taxes/blob/50a790e8867498ebf783f657d872f028d2b7cc14/tests/e2e/vysledky/0009/opus-medium/rozhovor.md
+[0011-opus]: https://github.com/darwin/lean-cz-taxes/blob/50a790e8867498ebf783f657d872f028d2b7cc14/tests/e2e/vysledky/0011/opus-medium/rozhovor.md
+[0023-opus]: https://github.com/darwin/lean-cz-taxes/blob/50a790e8867498ebf783f657d872f028d2b7cc14/tests/e2e/vysledky/0023/opus-medium/rozhovor.md

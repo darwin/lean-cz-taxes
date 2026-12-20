@@ -19,6 +19,54 @@ from scenarios import ScenarioError, compile_document
 from snapshots import model_paths
 
 class ScenarioTests(ScenarioCase):
+    def test_summary(self):
+        path = EXAMPLES / "osvc.md"
+        summary = self.cli("run", path, "--json", "--souhrn", "--strict")
+        full = self.cli("run", path, "--json", "--strict")
+        self.assertLess(len(summary) * 10, len(full))
+        result = json.loads(summary)
+        self.assertEqual(result["schema"], "cz-tax.summary/1")
+        self.assertEqual(result["kontrola"], json.loads(full)["kontrola"])
+        a, b, c = result["vysledky"]
+        self.assertEqual((a["zakladDane"], b["rozdil"], b["zmenenaPole"]), (600000, 31896, ["osvc.vydaje"]))
+        self.assertTrue(c["podminky"])
+        self.assertNotIn("pravidla", result)
+        unknown = ROOT / "doc/vystup.md"
+        limited = json.loads(self.cli("run", unknown, "--ucel", "doplatek", "--json", "--souhrn"))
+        first, second = limited["vysledky"]
+        self.assertIsNone(first["doplatky"]["doplatekDane"])
+        self.assertIsNone(second["rozdil"])
+        self.assertIsNone(second["castky"]["odvody"])
+        self.assertEqual(second["doplatky"]["doplatekDane"], -840)
+        self.assertFalse(limited["kontrola"]["uplne"])
+        strict = self.cli("run", unknown, "--ucel", "doplatek", "--json", "--souhrn", "--strict", error=True)
+        self.assertEqual(json.loads(strict)["chyby"][0]["id"], "dan.zalohy")
+        for flags in [[], ["--json", "--vety"], ["--json", "--detail"]]:
+            proc = subprocess.run([ROOT / "cz-tax", "run", path, "--souhrn", *flags], capture_output=True)
+            self.assertEqual(proc.returncode, 2)
+            self.assertIn(b"--souhrn", proc.stderr)
+
+    def test_handover(self):
+        path = self.write('''rok 2026
+varianta Plán
+    zamestnani = 600000 potvrzeno 2026-01-03
+    odpocty.dary = 15000 zdroj Spolek potvrzeno 2026-03-04
+    platbyDane.srazeneZalohy = 0 potvrzeno 4.3.2026
+    odpocty.uroky = ?
+varianta Odhad z Plán
+    odpocty.uroky = ~20000''')
+        normal = json.loads(self.cli("pending", path, "--json"))
+        self.assertNotIn("posledniPotvrzeni", normal["oddily"][0])
+        a, b = json.loads(self.cli("pending", path, "--predani", "--json"))["oddily"]
+        self.assertEqual(a["posledniPotvrzeni"], b["posledniPotvrzeni"])
+        self.assertEqual([x["potvrzeno"] for x in a["posledniPotvrzeni"]], ["2026-03-04"] * 2)
+        self.assertEqual(a["posledniPotvrzeni"][0]["zdroj"], "Spolek")
+        self.assertTrue(a["chybi"] and b["odhady"])
+        text = self.cli("pending", path, "--predani")
+        self.assertEqual(text.count("odpocty.dary"), 1)
+        self.assertNotIn("Bez označených", text)
+        self.assertNotIn("600000", text)
+
     def test_help_and_usage(self):
         for command in ["check", "diff", "show", "run", "years", "compile", "report"]:
             help_text = self.cli(command, "--help")

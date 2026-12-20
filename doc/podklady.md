@@ -209,6 +209,16 @@ V [ukázkové složce jednoho živnostníka](../examples/denik/README.md) stač�
 `vyhled.md`. Příkaz `pending` zohlední, kterou variantu jste pro každý rok vybrali. Při návratu
 k celému plánu se v něm mohou objevit i staré odhady a otázky z dřívějších variant.
 
+```bash
+./cz-tax pending examples/denik/vyhled.md --predani
+```
+
+Volba `--predani` přidá pro každý vybraný oddíl pole s nejnovějším datem `potvrzeno`.
+V JSON je najdete v `oddily[].posledniPotvrzeni` včetně zdroje, souboru a řádku.
+Bez výslovného data zůstane seznam prázdný. Datum potvrzení nemusí odpovídat poslední úpravě souboru.
+Pro změny vůči dřívějšímu stavu [porovnejte snímky](#co-se-od-ledna-změnilo).
+Skutečnost proti plánu ve stejném souboru ukáže `diff`. I bez otazníků prověřte účel pomocí `check --strict`.
+
 > Přečti si `skills/cz-taxes/SKILL.md` a můj plán v `~/moje-dane/2026/plan.md`.
 > Potvrzené úroky se změnily. Zachovej lednový odhad, přidej variantu s potvrzenou
 > částkou a ukaž rozdíl v roční dani. Pokud chybí podklad, zeptej se mě.
