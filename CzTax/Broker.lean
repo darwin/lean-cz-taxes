@@ -166,7 +166,7 @@ private def sale (a : InputObj) (pay : Payment) (method : String) (initial : Rat
 
 private def readBroker (j : InputObj) :=
   j.object "broker" ["metodaKurzu", "zaklad", "udalosti", "potvrzeni", "vsechnyProdeje", "kontrakty",
-    "uplnyPocatek", "dalsiZbytkove", "zustatky", "pohyby", "overitHotovost"]
+    "uplnyPocatek", "dalsiZbytkove", "konecnePozice", "zustatky", "pohyby", "overitHotovost"]
 
 def prepare (year : Nat) (path : String) (input : Json) (mode : ViewInput.Mode := .single)
     (pending := false) : Except String Prepared := do
@@ -178,7 +178,7 @@ def prepare (year : Nat) (path : String) (input : Json) (mode : ViewInput.Mode :
   let method ← requiredText b "metodaKurzu"
   checkMethod b.path method
   let active := b.fields.contains "kontrakty"
-  if !active && (b.fields.contains "uplnyPocatek" || b.fields.contains "dalsiZbytkove") then
+  if !active && (b.fields.contains "konecnePozice" || b.fields.contains "uplnyPocatek" || b.fields.contains "dalsiZbytkove") then
     throw s!"{b.path}.kontrakty: chybí plnění"
   let .obj entries := b.field "udalosti" (Json.mkObj []) | throw s!"{b.path}.udalosti: zadejte pojmenované události"
   let cash ← if pending then pure ({} : CashAudit) else auditCash year b
@@ -214,7 +214,7 @@ def prepare (year : Nat) (path : String) (input : Json) (mode : ViewInput.Mode :
       converted := (id, entry) :: converted
   let (derived, sources, missing, rows) ← dividends j b totals mode
   let (projection, extra) ← if active && !pending then do
-      let l ← ledger b method rates
+      let l ← ledger year b method rates
       let p ← selectContracts year j b l mode
       flow := {flow with contracts := some (l.cash year)}
       pure (some p, [("kontrakty", l.json year)])
@@ -258,8 +258,8 @@ def inspectContracts (value : Json) : Except String String := do
   let b ← readBroker root
   let method ← requiredText b "metodaKurzu"
   checkMethod b.path method
-  let audit ← if b.fields.contains "kontrakty" then
-    ledger b method { methods := ({} : Std.TreeMap Int String).insert year method }
+  let audit ← if b.fields.contains "kontrakty" || b.fields.contains "konecnePozice" then
+    ledger year b method { methods := ({} : Std.TreeMap Int String).insert year method }
     else pure ({} : Ledger)
   let cash ← auditCash year b
   let result := (audit.json year).setObjVal! "hotovost" cash.json

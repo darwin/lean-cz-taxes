@@ -16,7 +16,8 @@ survey       = "prozkoumej", title, "z", title, eol, member, { member } ;
 period       = "rok", year, ( "z", year, eol, { yearInput }
              | eol, ( { yearInput } | { timing }, take, { timing } ) ) ;
 yearInput    = assignment | records | include | remove | yearGroup | contractCsv ;
-contractCsv  = ( "broker.kontrakty" | "broker.nakladyKontraktu" | "broker.zustatky" | "broker.pohyby" ), "=", "csv", path, eol ;
+contractCsv  = ( "broker.kontrakty" | "broker.nakladyKontraktu" |
+                "broker.zustatky" | "broker.pohyby" | "broker.konecnePozice" ), "=", "csv", path, eol ;
 yearGroup    = field, ":", eol, indent, yearInput, { yearInput }, dedent ;
 timing       = ( "mesicPrehledu" | "lhutaPriznani" ), scalar, eol ;
 take         = "prevezmi", path, "variantu", label, eol ;

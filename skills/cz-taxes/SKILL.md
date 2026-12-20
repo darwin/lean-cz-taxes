@@ -84,6 +84,8 @@ Zkontroluj hlavně podporu `--json`, výběr variant a subjektů a výjimky pro 
   `./cz-tax kontrakty CESTA.md --json`. Uveď vynechaná ID a důvody. Dílčí tok nikdy nevydávej za celý.
   [Kontrolu hotovosti](../../doc/kontrakty.md#kontrola-hotovosti) prověř podle `hotovost.stav`.
   Bez zůstatků z rekapitulace je výpis neověřený i po úspěšném běhu s `--strict`.
+  U otevřeného zbytku dolož počet z koncového výpisu v `broker.konecnePozice`.
+  [Poměrné rozdělení](../../doc/kontrakty.md#otevřené-pozice-a-dílčí-uzávěrky) stejných kusů musí uživatel potvrdit.
 - Pro více osob, domácnost a souběh firem použij [propojený roční plán](../../doc/propojene-scenare.md).
   Ponech každému subjektu stálé ID. Ověř, koho se otázka týká, a použij `--subjekt ID` a odpovídající `--ucel`.
   Při `auto` čti účel pro každý subjekt a rok v `kontrola.polozky[].ucel`. Chceš-li ověřit srovnatelnost,

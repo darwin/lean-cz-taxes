@@ -30,12 +30,12 @@ Jako první zvážíme běžný byt, dům nebo pozemek s doloženými místními
 
 ### Rozšíření výpisu kontraktů
 
-U [výpisu opcí a futures](doc/kontrakty.md) zatím počítáme celé uzavřené pozice. U futures už umíme
-definitivní denní platby. Poslední dva body se týkají akcií navázaných na uplatnění či přiřazení opce.
+U [výpisu opcí a futures](doc/kontrakty.md) počítáme i dílčí peněžní uzávěrky stejných kusů a doložený
+otevřený zbytek. Poslední dva body se týkají akcií navázaných na uplatnění či přiřazení opce.
 U všech rozšíření zachováme [kontrolu úplnosti](doc/rozhodnuti/0026-2026-12-20-kontrakty.md). Z dokladu musí jít
 dohledat každou platbu i poplatek. Při chybě ponecháme ID a důvod ve `vynechane`, bez celkového výsledku.
 
-- [Částečné uzavření pozice v opcích a futures](backlog/backlog_dpfo_kontrakty_castecne_uzavreni.md)
+- [Dílčí uzávěrky s odlišným přiřazením nákladů](backlog/backlog_dpfo_kontrakty_castecne_uzavreni.md)
 - [Kombinované opční strategie](backlog/backlog_dpfo_opcni_strategie.md)
 - [Blokace a vrácení marže u futures](backlog/backlog_dpfo_futures_marze.md)
 - [Průběžné přecenění futures](backlog/backlog_dpfo_futures_preceneni.md)

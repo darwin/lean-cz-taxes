@@ -48,7 +48,7 @@ private def comparisons (value : Json) (linked : Bool) :
         rows := (report.rows.map fun row => (id, row.facts)) ++ rows
       unless raw.contains "kontrakty" do continue
       let b : InputObj := ⟨path ++ ".broker", raw⟩
-      let l ← Broker.ledger b (← requiredText b "metodaKurzu") {}
+      let l ← Broker.ledger year b (← requiredText b "metodaKurzu") {}
       positions := l.positions ++ positions
       if !l.skipped.isEmpty then
         let reasons := l.skipped.map fun item => (item.getObjValAs? String "kontrakt").toOption.getD "" ++

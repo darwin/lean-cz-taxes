@@ -1,0 +1,4 @@
+id;kontrakt;nastroj;role;plneni;obchod;narok;den;vyporadani;mnozstvi;smer;mena;kurz;jednotek;castka;definitivni;pravidla;bezPoplatku
+vypis;brezen;put;kratka;otevreni;2026-03-02;2026-03-02;2026-03-03;2026-03-03;1;prijem;USD;20;1;1000;ano;Výpis P1;ano
+odkup;brezen;put;kratka;uzavreni;2026-04-14;2026-04-14;2026-04-15;2026-04-15;1;vydaj;USD;20;1;400;ano;Odkup P2;ano
+premie;rijen;call;kratka;otevreni;2026-10-13;2026-10-13;2026-10-14;2026-10-14;2;prijem;USD;20;1;3000;ano;Výpis C1;ano

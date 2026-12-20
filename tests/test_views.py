@@ -754,6 +754,73 @@ class ContractTests(ScenarioCase):
         self.sale["uplnyPocatek"] = False
         self.assertFalse(self.inspect()["pozice"])
 
+    def test_open_written(self):
+        source = EXAMPLES / "otevrene.md"
+        row, = json.loads(self.cli("kontrakty", source, "--strict", "--json"))["varianty"]
+        self.assertEqual(row["celkem"], 72000)
+        self.assertEqual(row["hotovost"]["stav"], "souhlasi")
+        self.assertEqual(row["pozice"][1]["zbyvaNaKonciRoku"], 2)
+        self.assertIsNone(row["pozice"][1]["uzavreni"])
+        result = json.loads(self.cli("vyklady", source, *OPTIONS, "--json"))
+        self.assertEqual([r["hodnota"] for r in result["vetve"]], [69960, 69960, 59160] * 2)
+        for b in result["vetve"]:
+            view, = receipt(result, b)["pouziteVyklady"]
+            self.assertEqual(view["tokKontraktu"], 72000)
+            self.assertEqual(view["puvod"]["broker.konecnePozice.rijen.mnozstvi"]["soubor"], "kontrakty/konec.csv")
+        self.sale = compile_document(source).data["varianty"][0]["broker"]
+        self.sale["konecnePozice"]["rijen"]["mnozstvi"] = 1
+        self.assertIn("nesouhlasí", self.inspect()["vynechane"][0]["duvod"])
+        del self.sale["konecnePozice"]
+        self.assertIn("konecnePozice", self.inspect()["vynechane"][0]["duvod"])
+        self.assertEqual(self.inspect()["hotovost"]["stav"], "souhlasi")
+
+    def test_partial_buyback(self):
+        o = event("put", "otevreni", "2026-01-28", 9000, "prijem")
+        c = event("put", "uzavreni", "2026-04-23", 24000, "vydaj")
+        o.update(mnozstvi=30, mena="EUR", kurz=25)
+        c.update(mnozstvi=24, mena="EUR", kurz=25)
+        self.sale = statement(dict(o=o, c=c))
+        self.assertIn("rozdeleni", self.inspect()["vynechane"][0]["duvod"])
+        o["rozdeleni"] = "pomerne"
+        self.assertIn("konecnePozice", self.inspect()["vynechane"][0]["duvod"])
+        self.sale.update(konecnePozice=dict(put=dict(mnozstvi=6, doklad="Konec")),
+                         dalsiZbytkove=dict(prijmy=0, vydaje=0))
+        audit = self.inspect()
+        self.assertEqual(audit["celkem"], -375000)
+        row, = audit["pozice"]
+        self.assertEqual([r["zbyva"] for r in row["prubeh"]], [30, 6])
+        self.assertEqual([r["premieKc"] for r in row["casti"]], [180000, 45000])
+        result = self.compare_contracts()
+        self.assertTrue(result["vetve"])
+        for b in result["vetve"]:
+            view, = receipt(result, b)["pouziteVyklady"]
+            self.assertEqual(view["tokKontraktu"], -375000)
+        c["mnozstvi"] = 31
+        self.assertIn("převyšuje", self.inspect()["vynechane"][0]["duvod"])
+
+    def test_open_purchase_and_daily(self):
+        opening = event("opce", "otevreni", "2026-02-01", 10000, "vydaj", role="dlouha")
+        self.sale.update(konecnePozice=dict(opce=dict(mnozstvi=1, doklad="Konec")))
+        self.sale["kontrakty"] = dict(otevreno=opening)
+        compared = self.compare_contracts()
+        for b in compared["vetve"]:
+            view, = receipt(compared, b)["pouziteVyklady"]
+            self.assertEqual(view["tokKontraktu"], -10000)
+            self.assertFalse(view["skupiny"])
+            self.assertIn("čeká", view["vstupy"][0]["druh"])
+        opening.update(nastroj="future", mnozstvi=2, castka=0, smer="zadny", rozdeleni="pomerne")
+        self.sale["kontrakty"].update(
+            platba=dict(opening, plneni="denni", castka=100001.01, smer="prijem"),
+            konec=event("opce", "konecne", "2026-02-02", 30000, "vydaj", "future", "dlouha"))
+        del self.sale["kontrakty"]["platba"]["rozdeleni"]
+        compared = self.compare_contracts()
+        for b in compared["vetve"]:
+            view, = receipt(compared, b)["pouziteVyklady"]
+            self.assertEqual(view["tokKontraktu"], Decimal("70001.01"))
+            self.assertEqual(sum(r["prijmy"] for r in view["vstupy"]), Decimal("100001.01"))
+        self.sale["kontrakty"]["platba"]["mnozstvi"] = 1
+        self.assertIn("množství", self.inspect()["vynechane"][0]["duvod"])
+
     def test_duplicate_and_margin(self):
         for action in ("souhrn", "zajisteni", "denni"):
             self.events["dalsi"] = dict(self.events["den"], plneni=action)
@@ -913,6 +980,33 @@ class PeriodTests(ScenarioCase):
                          [71160, 59160, 71160, 59160, 66660, 59160, 59160, 66660])
         self.assertIn("Celé období", render(result))
         self.assertIn("2025–2026", render(result, "html"))
+
+    def test_partial_years(self):
+        opening = event("prosinec", "otevreni", "2025-12-01", 9000.01, "prijem", puvodniZdaneni="zdaneno")
+        opening.update(mnozstvi=3, rozdeleni="pomerne", bezPoplatku=False,
+                       nakladyKontraktu=dict(f=dict(den=opening["den"], mena="CZK", kurz=1, jednotek=1, castka=1)))
+        self.opening["broker"].update(kontrakty=dict(
+            o=opening, z=event("prosinec", "uzavreni", "2025-12-15", 1000, "vydaj")),
+            konecnePozice=dict(prosinec=dict(mnozstvi=2, doklad="Výpis")))
+        self.closing["broker"]["kontrakty"] = dict(
+            a=event("prosinec", "uzavreni", "2026-01-05", 2000, "vydaj"),
+            b=event("prosinec", "expirace", "2026-01-16", 0, "zadny"))
+        result = calculate(self.data, False, "dan", True)
+        self.assertEqual(len(result["vetve"]), 8)
+        for b in result["vetve"]:
+            row = receipt(result, b)
+            audit, = row["broker"]["kontrakty"]["pozice"]
+            self.assertEqual([r["zbyva"] for r in audit["prubeh"]], [3, 2, 1, 0])
+            self.assertEqual(audit["zbyvaNaKonciRoku"], 2 if b["rok"] == 2025 else 0)
+            self.assertEqual(sum(r["premieKc"] for r in audit["casti"]), Decimal("9000.01"))
+            self.assertEqual(sum(r["poplatkyOtevreniKc"] for r in audit["casti"]), 1)
+            self.assertEqual(b["tokKontraktu"], Decimal("7999.01") if b["rok"] == 2025 else -2000)
+            view, = row["pouziteVyklady"]
+            self.assertEqual(len(view["drivejsiPosouzeni"]), 1)
+            self.assertEqual(len({r["id"] for r in view["vstupy"]}), len(view["vstupy"]))
+        del self.closing["broker"]["kontrakty"]
+        with self.assertRaisesRegex(ValueError, "konecnePozice"):
+            calculate(self.data, False, "dan", True)
 
     def test_snapshot(self):
         snap = snapshots.create(self.data, {}, "dan", views=True, notes=self.plan.notes())

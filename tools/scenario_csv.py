@@ -11,10 +11,11 @@ from scenario_values import AMOUNT, FLAGS, KEY, PATH, amount_text, calendar_date
 
 CSV = re.compile(rf"csv\s+({PATH})")
 COLUMNS = {
+    "konecnePozice": "mnozstvi doklad",
     "zustatky": "ucet mena pocatek konec prijmy vydaje pocet",
     "pohyby": "ucet den mena castka smer druh doklad par posouzeni",
     "kontrakty": "ucet kontrakt nastroj role plneni obchod narok den vyporadani mnozstvi smer mena kurz jednotek castka castkaKc metodaKurzu "
-                 "definitivni pravidla bezPoplatku akcie strategie puvodniZdaneni budouciPrevod pocetAkcii",
+                 "definitivni pravidla bezPoplatku akcie strategie rozdeleni puvodniZdaneni budouciPrevod pocetAkcii",
     "nakladyKontraktu": "ucet den mena kurz jednotek castka castkaKc metodaKurzu",
     "udalosti": "ucet druh den mena kurz jednotek castka castkaKc statZdroje srazka srazkaKc sazbaSmlouvy prostyZapocet "
                 "prodanaCast primeNabyti prirazeno bezPoplatku trzniHodnota2024 nakup.den nakup.mena nakup.kurz "
@@ -29,7 +30,7 @@ COLUMNS = {
     "platby": "datum castka urcite sazba",
     "uplatneni": "obdobi castka podano ctvrtletne",
 }
-BROKER_TABLES = {"udalosti", "poplatky", "kontrakty", "nakladyKontraktu", "zustatky", "pohyby"}
+BROKER_TABLES = {"udalosti", "poplatky", "kontrakty", "nakladyKontraktu", "zustatky", "pohyby", "konecnePozice"}
 PARENTS = {"nakladyKontraktu": ("kontrakty", "udalost"),
            "poplatky": ("udalosti", "prodej"), "platby": ("prodeje", "prodej"), "uplatneni": ("nakupy", "nakup")}
 CHILDREN = {table: child for child, (table, _) in PARENTS.items()}

@@ -16,7 +16,7 @@ def people(entry):
 
 def reconcile(entries, notes=None, *, comparing=False):
     """Spoji jen radky tehoz ID v dotcenych letech. Neprenasi rocni volby, soucty ani ztraty."""
-    positions, identifiers = {}, {}
+    positions, identifiers, states = {}, {}, {}
     if notes and len(notes) != len(entries):
         raise ValueError("Počet podkladů neodpovídá počtu roků.")
     for i, entry in enumerate(entries):
@@ -27,6 +27,14 @@ def reconcile(entries, notes=None, *, comparing=False):
             if not isinstance(person, dict) or not isinstance(person.get("broker"), dict):
                 continue
             broker = person["broker"]
+            closing = broker.get("konecnePozice", {})
+            if not isinstance(closing, dict):
+                raise ValueError(f"{year} / {owner} · broker.konecnePozice vyžaduje stavy podle ID kontraktu.")
+            for contract, state in closing.items():
+                periods = states.setdefault((owner, contract), [])
+                periods.append(i)
+                if isinstance(state, dict) and state.get("mnozstvi") and i + 1 < len(entries):
+                    periods.append(i + 1)
             events = broker.get("kontrakty", {})
             if not isinstance(events, dict):
                 raise ValueError(f"{year} / {owner} · broker.kontrakty musí být objekt podle ID.")
@@ -52,6 +60,7 @@ def reconcile(entries, notes=None, *, comparing=False):
         years = {str(payment.get("den", ""))[:4] for _, _, row, _ in rows
                  for payment in [row, *row.get("nakladyKontraktu", {}).values()]}
         indices = [i for i, entry in enumerate(entries) if str(entry["rok"]) in years]
+        indices.extend(states.get((owner, contract), []))
         first, last = min([rows[0][0], *indices]), max([rows[-1][0], *indices])
         if first == last:
             continue
@@ -94,7 +103,7 @@ def checks(data, notes, subjects, *, include_cash=False):
             broker = who.get("broker", {})
             if subjects and key not in subjects:
                 continue
-            if "kontrakty" not in broker and not (include_cash and (
+            if "kontrakty" not in broker and "konecnePozice" not in broker and not (include_cash and (
                     "zustatky" in broker or "pohyby" in broker or broker.get("overitHotovost"))):
                 continue
             prefix = (key + "." if data.get("druh") == "propojeny" else "") + "broker."
@@ -146,7 +155,11 @@ def inspect(document, args):
         if not (row["pozice"] or row["vynechane"]):
             continue
         for p in row["pozice"]:
-            lines.append(f"  {p['kontrakt']} · {p['otevreni']} → {p['uzavreni']} · tok {p['tok']}")
+            ends = ", ".join(part["uzavreni"] or "otevřeno" for part in p["casti"])
+            lines.append(f"  {p['kontrakt']} · {p['otevreni']} → {ends} · tok {p['tok']}")
+            if p["zbyvaNaKonciRoku"] or len(p["casti"]) > 1:
+                trace = " → ".join(f"{r['udalost']} ({r['zbyva']})" for r in p["prubeh"])
+                lines.append(f"    Zůstatky · {trace} · k 31. 12. {row['rok']} zbývá {p['zbyvaNaKonciRoku']}")
         for skipped in row["vynechane"]:
             lines.append(f"  Vynecháno {skipped['kontrakt']} ({', '.join(skipped['udalosti'])}) · {skipped['duvod']}")
         lines.append(f"  Dílčí tok {row['dilciTok']} · celkem neurčeno" if row["celkem"] is None

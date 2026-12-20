@@ -134,8 +134,11 @@ zakládá povinnost přímo odstavec 7.
 
 Vstupy · [Ostatní příjmy](vstup/ostatni.md#ostatní-příjmy)
 
-- [Kontrola kontraktů](kontrakty.md) spojuje pouze jedno úplné otevření a uzavření. Vyžaduje doložený
-  mechanismus, počáteční stav a platby. Vynechané pozice brání celkovému součtu.
+- [Kontrola kontraktů](kontrakty.md) vyžaduje jedno otevření, doložený mechanismus, počáteční stav a platby.
+  [U dílčích uzávěrek](kontrakty.md#otevřené-pozice-a-dílčí-uzávěrky) předpokládáme potvrzené poměrné
+  rozdělení stejných kusů. Otevřený zbytek vyžaduje doložený konečný stav. U drženého práva odkládáme výdaj,
+  u vypsané opce počítáme i přijatou prémii, pokud výklad nečeká na uzavření.
+  Vynechané pozice brání celkovému součtu.
   [Porovnání podle plnění](kontrakty.md#porovnání-dopadu-na-daň) spojuje při skutečném převodu práva
   bod 3 s kryptoaktivy před omezením výdajů. U zbytkového druhu zkouší limit 50 000 Kč na celý úhrn.
   Pokusy se samostatným druhem a s výdajem propadlé opce nenahrazují individuální posouzení.

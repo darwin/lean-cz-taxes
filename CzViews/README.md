@@ -8,7 +8,8 @@ Knihovna převádí stejná fakta na různé vstupy [CzLaw](../CzLaw/README.md).
 Při upřesnění popisu zvyšte revizi. Stav opory a zdroj vysvětlují rozsah předpokladů.
 
 [Rekonstrukce pozic](Zdp/Dpfo/Events.lean) ověřuje otevření a vypořádání kontraktu podle událostí.
-Při částečném uzavření nebo chybějících podkladech zachová důvod a ID pozice.
+Při dílčím uzavření ověřuje zůstatek. Věta `Event.divide_conserved` dokládá zachování množství,
+platby i součtu poplatků. Při chybějících podkladech zachováme důvod a ID pozice.
 [Výklady plnění](Zdp/Dpfo/Contracts.lean) přiřazují události ke konkrétnímu roku a druhu.
 [Vypořádání akciemi](Zdp/Dpfo/Stock.lean) přiřazuje prémii k jediné dávce.
 Věty `premium_once`, `payments_preserved` a `allocation_conserved` ověřují výlučnost přiřazení,

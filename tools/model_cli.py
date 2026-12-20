@@ -96,7 +96,8 @@ def view_fields(views, prefix=""):
     if any(v["otazka"] == "foreignCredit.rounding" for v in views):
         fields = ("zapocetZahranicniDane", "broker.udalosti", "broker.metodaKurzu", "broker.zaklad", "broker.potvrzeni")
     else:
-        fields = ("ostatni.skupinyDerivatu", "volbaVykladu", "broker.kontrakty", "broker.dalsiZbytkove")
+        fields = ("ostatni.skupinyDerivatu", "volbaVykladu", "broker.kontrakty", "broker.dalsiZbytkove",
+                  "broker.konecnePozice")
     return tuple(prefix + field for field in fields)
 
 

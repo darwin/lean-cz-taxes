@@ -10,7 +10,7 @@ open CzViews.Zdp.Dpfo.Contracts
 
 private def contractKeys := ["kontrakt", "nastroj", "role", "plneni", "obchod", "narok", "vyporadani",
   "mnozstvi", "smer", "definitivni", "pravidla", "akcie", "strategie", "puvodniZdaneni", "budouciPrevod",
-  "pocetAkcii", "bezPoplatku", "nakladyKontraktu"]
+  "pocetAkcii", "rozdeleni", "bezPoplatku", "nakladyKontraktu"]
 
 private def code (a : InputObj) (key : String) (values : List String) : Except String String := do
   let value ← label a key
@@ -47,8 +47,11 @@ private def readEvent (path id method : String) (value : Json) (initial : Rates)
       some <$> code a "puvodniZdaneni" ["nepodano", "zdaneno", "osvobozeno", "nezahrnuto"]
     else pure none
   let futureTransfer ← if a.fields.contains "budouciPrevod" then some <$> requiredFlag a "budouciPrevod" else pure none
+  if a.fields.contains "rozdeleni" then
+    let _ ← code a "rozdeleni" ["pomerne"]
   let e : Event := {
     id, contract, fees := fees.reverse, prior, futureTransfer
+    proportional := a.fields.contains "rozdeleni"
     instrument := ← code a "nastroj" ["call", "put", "future"]
     role := ← code a "role" ["dlouha", "kratka"]
     action := ← label a "plneni"
@@ -62,27 +65,36 @@ private def readEvent (path id method : String) (value : Json) (initial : Rates)
   return (e, rates)
 
 structure Ledger where
-  positions : List Position := []
+  batches : List Batch := []
   skipped : List Json := []
   converted : List (String × Json) := []
 
+def Ledger.positions (l : Ledger) := l.batches.flatMap (·.parts)
+
 def Ledger.cash (l : Ledger) (year : Nat) : Rat :=
-  ((l.positions.flatMap (·.events)).map (·.cash year)).sum
+  ((l.batches.flatMap (·.events)).map (·.cash year)).sum
 
 def Ledger.json (l : Ledger) (year : Nat) : Json :=
-  let position (p : Position) := Json.mkObj [("kontrakt", toJson p.opening.contract),
-    ("otevreni", toJson p.opening.id), ("uzavreni", toJson p.closing.id),
-    ("mnozstvi", toJson p.opening.quantity), ("akcie", toJson p.closing.stock),
-    ("udalosti", toJson (p.events.map (·.id))), ("tok", amountJson (p.events.map (·.cash year)).sum)]
+  let part (p : Position) := Json.mkObj [("uzavreni", toJson (p.closing.map (·.id))),
+    ("mnozstvi", toJson p.opening.quantity), ("premieKc", amountJson p.opening.amount),
+    ("poplatkyOtevreniKc", amountJson p.opening.charges)]
+  let position (p : Batch) :=
+    let close := if p.parts.length == 1 then p.parts.head?.bind (·.closing) else none
+    let history := p.balances.map fun (id, count) => Json.mkObj [("udalost", toJson id), ("zbyva", toJson count)]
+    Json.mkObj [("kontrakt", toJson p.opening.contract), ("otevreni", toJson p.opening.id),
+      ("uzavreni", toJson (close.map (·.id))), ("mnozstvi", toJson p.opening.quantity),
+      ("akcie", toJson (close.bind (·.stock))), ("zbyvaNaKonciRoku", toJson p.remaining),
+      ("prubeh", toJson history), ("casti", toJson (p.parts.map part)),
+      ("udalosti", toJson (p.events.map (·.id))), ("tok", amountJson (p.events.map (·.cash year)).sum)]
   Json.mkObj [("vyklady", toJson ((available l.positions).map (·.spec.id))),
-    ("pozice", toJson (l.positions.map position)), ("prepocet", Json.mkObj l.converted),
+    ("pozice", toJson (l.batches.map position)), ("prepocet", Json.mkObj l.converted),
     ("vynechane", toJson l.skipped), ("dilciTok", amountJson (l.cash year)),
     ("celkem", if l.skipped.isEmpty then amountJson (l.cash year) else .null)]
 
 private def omission (id : String) (ids : List String) (reason : String) :=
   Json.mkObj [("kontrakt", toJson id), ("udalosti", toJson ids), ("duvod", toJson reason)]
 
-def ledger (b : InputObj) (method : String) (initial : Rates) : Except String Ledger := do
+def ledger (year : Nat) (b : InputObj) (method : String) (initial : Rates) : Except String Ledger := do
   let .obj items := b.field "kontrakty" .null | throw s!"{b.path}.kontrakty: očekávám události podle ID"
   if items.isEmpty then throw s!"{b.path}.kontrakty: chybí události"
   let .obj other := b.field "udalosti" (Json.mkObj []) | throw s!"{b.path}.udalosti: očekávám objekt"
@@ -109,6 +121,15 @@ def ledger (b : InputObj) (method : String) (initial : Rates) : Except String Le
       let row := Json.mkObj [("kontrakt", toJson e.contract), ("castkaKc", amountJson e.amount),
         ("poplatkyKc", Json.mkObj (e.fees.map fun fee => (fee.id, amountJson fee.cost)))]
       converted := (id, row) :: converted
+  let .obj states := b.field "konecnePozice" (Json.mkObj [])
+    | throw s!"{b.path}.konecnePozice: očekávám doklady podle ID kontraktu"
+  let mut confirmed : Std.TreeMap String Nat := {}
+  for (id, raw) in states.toList do
+    let path := s!"{b.path}.konecnePozice.{id}"
+    if !groups.contains id && !incomplete.contains id then throw s!"{path}: chybí podklady kontraktu"
+    let a ← inputObj path raw ["mnozstvi", "doklad"]
+    let _ ← label a "doklad"
+    confirmed := confirmed.insert id (← requiredAmount a "mnozstvi").toNat
   let complete ← flag b "uplnyPocatek"
   let mut positions := []
   let mut missing := []
@@ -121,11 +142,13 @@ def ledger (b : InputObj) (method : String) (initial : Rates) : Except String Le
     if !complete then
       missing := omission key ids s!"{b.path}.uplnyPocatek: doložte všechny počáteční pozice." :: missing
       continue
-    match reconstruct events with
+    match reconstruct events year (confirmed.get? key) with
     | .error msg => missing := omission key ids msg :: missing
     | .ok p =>
-      if let some stock := p.closing.stock then
-        if batches.contains stock then throw s!"{b.path}.kontrakty.{p.closing.id}.akcie: opakovaná dávka {stock}"
+      for piece in p.parts do
+        let some close := piece.closing | continue
+        let some stock := close.stock | continue
+        if batches.contains stock then throw s!"{b.path}.kontrakty.{close.id}.akcie: opakovaná dávka {stock}"
         batches := stock :: batches
       positions := p :: positions
   return ⟨positions.reverse, missing.reverse, converted⟩
@@ -159,6 +182,7 @@ private def groupName (year : Nat) : Kind → String
   | .residual => if year == 2025 then "§ 10 odst. 1 písm. q)" else "§ 10 odst. 1 písm. r)"
   | .independent => "Samostatný druh derivátů"
   | .denied => "Bez přiřazeného příjmu"
+  | .deferred => "Otevřená pozice, čeká na vypořádání"
   | .stock => "Dávka akcií"
 
 private def describeGroup (p : Projection) (t : Taxpayer) (k : Kind) : Json :=
@@ -203,9 +227,13 @@ def describeProjection (p : Projection) (t : Taxpayer) : ViewInput.Record :=
   let spec := if kinds.contains .transfer then { spec with rules := ``Transfers.withTaxable :: spec.rules } else spec
   let notes := ["Pouze soukromé obchody. Právní zařazení a průkaznost výdajů ověřte před podáním.",
     "Doložte celý druh, včetně příjmů mimo brokera. Platby z výpisu odeberte z dalšího toku."]
-  let prior := p.positions.filterMap fun position => position.opening.prior.map fun status =>
+  let notes := notes ++ (if p.positions.any (·.divided) then
+    ["Poměrné rozdělení stejných kusů. Zbytek do haléře zůstává u dalších kusů."] else []) ++
+    (if p.positions.any (·.closing.isNone) then
+      ["Pozice zůstává otevřená. Výklad podle uzavření čeká na vypořádání, u koupeného práva zatím neuplatňujeme cenu."] else [])
+  let prior := (p.positions.eraseDupsBy (fun x y => x.opening.contract == y.opening.contract)).filterMap fun position => position.opening.prior.map fun status =>
     Json.mkObj [("kontrakt", toJson position.opening.contract), ("rok", toJson position.opening.year),
-      ("puvodniZdaneni", toJson status), ("overitPriznani", toJson (status != "nepodano" && position.spans))]
+      ("puvodniZdaneni", toJson status), ("overitPriznani", toJson (status != "nepodano" && p.positions.any (fun x => x.opening.id == position.opening.id && x.spans)))]
   let cash := ((p.positions.flatMap (·.events)).map (·.cash p.year)).sum
   ⟨spec, notes, p.saved, [("drivejsiPosouzeni", toJson prior), ("tokKontraktu", amountJson cash),
     ("pole", toJson "volbaVykladu.kontrakty"), ("akcie", toJson (p.lots.map describeLot)),

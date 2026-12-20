@@ -73,12 +73,45 @@ Použijte zkrácený místní CSV bez osobních údajů. V `broker.kontrakty` m�
 protisměrné `uzavreni`, doloženou `expirace` s nulou, `uplatneni` držitelem či `prirazeni` vypisovateli.
 U posledních dvou uveďte `akcie` a `pocetAkcii`, stejná pole patří k návaznému `prodejAkcii` či původnímu
 `nakupAkcii`. U futures odlište `denni` a poslední `konecne` vyrovnání. Nepřičítejte znovu `souhrn`.
-`zajisteni`, průběžné přecenění, částečné uzavření a více částí pod ID `strategie` vyžadují samostatné posouzení.
+`zajisteni`, průběžné přecenění a více částí pod ID `strategie` vyžadují samostatné posouzení.
 
 Poplatky ze samostatného `broker.nakladyKontraktu` se připojí k řádku jako `nakladyKontraktu.ID`.
 Pro každou platbu platí [kontroly kurzu](vstup/prijmy.md#výpis-brokera).
 Přehled ukazuje pohyby z těchto kontraktů před českou daní. U osoby ještě potvrďte skutečné pohyby
 podle [pravidel toku](rozhodnuti/0024-2026-12-20-tok-brokera.md). Odstraňte odpovídající ruční částky z `dalsiTok`.
+
+## Otevřené pozice a dílčí uzávěrky
+
+V [ukázce otevřených opcí](../examples/scenare/otevrene.md) dokládá samostatná rekapitulace dva dosud
+otevřené cally. V `broker.konecnePozice` je `id` shodné s hodnotou `kontrakt`. Zadejte
+`mnozstvi` k 31. prosinci a označení zdroje `doklad`. Při ručním zápisu použijte například
+`broker.konecnePozice.rijen.mnozstvi = 2` a `broker.konecnePozice.rijen.doklad = "Roční stav"`.
+
+<!-- overit -->
+```bash
+./cz-tax kontrakty examples/scenare/otevrene.md --strict
+```
+
+Údaj o počtu převezměte z výpisu. Pokud chybí uzávěrka i doložený zůstatek, zůstane kontrakt stranou.
+Podle plnění i ve společném druhu se definitivní prémie za vypsané opce započítá už při přijetí.
+Ukázka má celkový tok 72 000 Kč a při těchto předpokladech daň 69 960 Kč. Pokus podle roku uzavření
+otevřenou část odloží, daň činí 59 160 Kč. U koupeného práva zatím žádná větev neuplatní cenu.
+Odloženou platbu najdete ve `vstupy` s důvodem. V další řadě doplňte skutečné vypořádání pod stejným ID.
+
+Z 30 shodných kusů lze například odkoupit 24 a doložit 6 otevřených. Při doloženém poměrném rozdělení
+uveďte na otevření `rozdeleni = pomerne`. Každá uzávěrka má svoje ID, skutečné množství, celou platbu
+za tuto část a vlastní poplatky. K původní prémii 9 000 EUR při kurzu 25 tak dostanete části
+180 000 a 45 000 Kč. Pokud broker přiřazuje jiné ceny, doložte jednotlivé dávky zvlášť.
+
+Pohyby se řadí podle dne obchodu, v jednom dni nejdřív denní platba a pak uzávěrky podle ID.
+U futures musí denní platba odpovídat celému množství otevřenému před těmito uzávěrkami.
+Při každé uzávěrce se ze zbývající částky oddělí podíl za uzavírané kusy, zaokrouhlený dolů na haléře.
+Zbytek zůstává u dalších kusů. To platí i pro každý poplatek při otevření a dřívější denní platby.
+Při jiném pořadí nebo při částečném vypořádání akciemi posuďte dávky samostatně.
+
+V JSON uvádí `prubeh` zůstatek po jednotlivých událostech a `zbyvaNaKonciRoku` stav podle obchodů
+v daném roce. V `casti` najdete rozdělenou prémii a poplatky. V dokladu označuje `@` za ID platby
+příslušnou uzávěrku. Samotné `@` na konci označuje otevřený zbytek. Pole `udalost` zachovává původní ID.
 
 ## Porovnání dopadu na daň
 

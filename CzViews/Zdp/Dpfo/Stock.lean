@@ -24,12 +24,12 @@ def Lot.transfer (lot : Lot) : Option ShareSale :=
 
 def Position.acquiring (p : Position) := (p.opening.instrument == "call") != p.written
 
-def Position.disposal (p : Position) := if p.acquiring then p.underlying else some p.closing
+def Position.disposal (p : Position) := if p.acquiring then p.underlying else p.closing
 
 /-- Prijata premie vypisovatele putu snizi cenu, u callu zvysi trzbu. Zaplacena premie
 kupce putu je vydajem pri prodeji, nema vliv na hrubou trzbu. -/
 def Position.lot (p : Position) (attach : Bool) : Except String Lot := do
-  let c := p.closing
+  let some c := p.closing | throw s!"{p.opening.contract}: chybí vypořádání akciemi"
   let some id := c.stock | throw s!"{c.id}: chybí vazba na akcie"
   let some buy := (if p.acquiring then some c else p.underlying)
     | throw s!"{id}: chybí původní pořízení akcií"
