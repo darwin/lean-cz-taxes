@@ -37,7 +37,8 @@ lake exe dpfo examples/varianty.json
 | --- | --- |
 | Jak se liší jednotlivé řádky výpočtu? | Bez přepínače dostanete [tabulku](../examples/varianty.txt) se sloupcem pro každou osobu. |
 | Jaké hodnoty převzala varianta ze základu? | `dpfo --data` vrátí rozbalený `vstup`, vypočtené částky a u odvozené varianty i `rozdilProtiZakladu`. |
-| O která ustanovení se výsledek opírá? | `dpfo --json` vrátí [doklad sestavený z dat a citací](../tools/receipt.py). Pro přímý přístup k oběma podkladům slouží `--bundle`. |
+| O která ustanovení se výsledek opírá? | `dpfo --json` vrátí [doklad s citacemi a větami](../tools/receipt.py). Pro přímý přístup k podkladům slouží `--bundle`. |
+| Které vlastnosti ověřil Lean? | `dpfo vety` vrátí celý katalog. Doklad obsahuje [výběr pro použitá pravidla](../doc/vystup.md#věty-k-použitým-pravidlům). |
 
 Pro kontrolu, zda jsou údaje pro zamýšlené srovnání úplné, použijte
 [`cz-tax check` s volbami `--ucel` a `--strict`](../doc/scenare.md#stačí-údaje-pro-moji-otázku).
@@ -96,6 +97,7 @@ Příkaz `#guard` ověří výsledek při každém běhu [`just check-docs`](../
 | [`Format.lean`](Format.lean) | Zápis částek a zarovnání sloupců v textové tabulce. |
 | [`Data.lean`](Data.lean) | `assessmentData` spojí částky, platby, hranice, skupiny pravidel a provedené korekce. |
 | [`ViewInput.lean`](ViewInput.lean) a [`Views.lean`](Views.lean) | Ověření skupin a uložené volby po dědění, dosazení výkladu před korekcemi a opakování celého ročního výpočtu pro každou kombinaci. |
+| [`Proofs.lean`](Proofs.lean) | Katalog veřejných vět podle [ADR 0027](../adrs/0027-2026-12-20-vety-v-dokladu.md). |
 | [`Epo.lean`](Epo.lean) | `dpfo --epo` vrací částky z ročního výsledku pro [mapu řádků](../tools/epo_fields.py). [Příkazy EPO](../doc/epo.md) řeší výběr varianty, XML i návod. |
 | [`Commands.lean`](Commands.lean) | Paušální zálohy, lhůty a výpočet `sro` včetně hledání mzdy. |
 | [`Company.lean`](Company.lean) | Vstup a výsledek `dppo` včetně úprav a odpisů společných s `sro`. |

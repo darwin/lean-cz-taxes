@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import sys
 
+import proofs
 from check_quotes import normalized, provision
 from model_cli import cell_value
 from source_batch import manifest, period_versions, version_key
@@ -198,7 +199,7 @@ ASSUMED = {DPFO + name for name in ("Period.minimumWage", "WageYear.assessmentBa
                                     "AgreementYear.threshold")}
 
 
-def receipt(data, quotes):
+def annual_rules(data, quotes):
     # Odhad cituje pravidla obdobi, ze ktereho vychazi. Predpoklad sam citaci nema,
     # proto doklad vynecha citace vyhlasenych hodnot, ktere predpoklad nahradil.
     estimate = data.get("odhad")
@@ -258,9 +259,13 @@ def receipt(data, quotes):
                 vyklady={key: notes[key] for key in sorted(assumptions)})
 
 
+def receipt(data, evidence):
+    return proofs.attach(annual_rules(data, evidence["quotes"]), evidence["vety"])
+
+
 if __name__ == "__main__":
     try:
         payload = json.load(sys.stdin)
-        print(json.dumps(receipt(payload["data"], payload["quotes"]), ensure_ascii=False, separators=(",", ":")))
+        print(json.dumps(receipt(payload["data"], payload), ensure_ascii=False, separators=(",", ":")))
     except (OSError, KeyError, ValueError) as error:
         sys.exit(f"Doklad nelze sestavit: {error}")

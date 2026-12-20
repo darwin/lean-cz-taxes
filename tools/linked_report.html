@@ -181,7 +181,8 @@ function render() {
   if (chosen.lines.length) more.append(box("Převody a rozdělení",chosen.lines,true));
   if (data.best.length) more.append(box(data.goal ? "Výběr podle cíle" : "Porovnání ve skupinách",data.best,true));
   if (chosen.assumptions.length) more.append(box("Výklad a podklady",chosen.assumptions));
-  more.append(box("Vstupy a jejich původ",chosen.source),box("Pravidla a předpoklady",[...data.notes,...data.rules]));
+  more.append(box("Vstupy a jejich původ",chosen.source),box("Pravidla a předpoklady",[...data.notes,...data.rules]),
+              box(data.proofTitle,data.proofs));
 }
 function reset() {
   base.value = data.goal ? plans.findIndex(v => v.name === data.goal.zaklad) : 0;

@@ -7,6 +7,7 @@ import sys
 import completion
 import doctor
 import epo
+import proofs
 import report
 import review
 import scenario_catalog
@@ -247,7 +248,7 @@ def execute(args, document, term, notify):
             control = result["kontrola"]
         else:
             notify("Počítám varianty")
-            if args.command == "report" or (args.command == "run" and args.json):
+            if args.command == "report" or (args.command == "run" and (args.json or args.vety)):
                 result, quotes = with_quotes(data)
             else:
                 result = run_model(data, parse_float=Decimal)
@@ -265,9 +266,11 @@ def execute(args, document, term, notify):
     if args.command == "run":
         if args.json:
             return money_json(dict(build_receipt(result, quotes, document.notes()), kontrola=control))
-        if term:
-            return views.run(term, result, control, args.detail)
-        return review.present(model_output(data).rstrip("\n"), control)
+        output = (views.run(term, result, control, args.detail) if term
+                  else review.present(model_output(data).rstrip("\n"), control))
+        if args.vety:
+            output += proofs.appendix(build_receipt(result, quotes, document.notes()), term=term)
+        return output
     if args.command == "report":
         receipt, _, parts = report.build_data(result, quotes, control, notify, document.notes())
         return report.render(receipt, parts, args.html).rstrip("\n")
@@ -347,6 +350,8 @@ def command_parser():
         sub.add_argument("--root", type=Path, metavar="ADRESÁŘ", help="kořen pro vložené podklady, výchozí je adresář scénáře")
         if name in ("run", "diff", "years"):
             sub.add_argument("--detail", action="store_true", help="v terminálu doplnit podrobný rozpis")
+        if name in ("run", "vyklady"):
+            sub.add_argument("--vety", action="store_true", help="přidat věty k pravidlům do textového výstupu")
         if name != "years":
             selection(sub, name != "pending", linked=name != "pending")
         else:

@@ -6,6 +6,7 @@ from itertools import combinations
 from pathlib import Path
 import re
 
+import proofs
 import review
 from model_cli import build_receipt, money_json, run_model
 from presentation import correction_value
@@ -79,7 +80,7 @@ def complete(data, both, purpose, strict, notes, skipped, subjects):
         computed = batch["data"]
         if investor:
             import linked
-            linked.attach_receipts(computed, bundle["quotes"])
+            linked.attach_receipts(computed, bundle)
             receipt = linked.finish(computed, purpose, [investor], strict, notes, skipped)
             receipt.update(id=meta["id"], revize=meta["revize"], otazka=meta["otazka"], nazev=meta["nazev"])
             checked = receipt["kontrola"]
@@ -93,7 +94,7 @@ def complete(data, both, purpose, strict, notes, skipped, subjects):
             review.annotate(checked, notes)
             if strict:
                 review.require(checked)
-            receipt = dict(build_receipt(computed, bundle["quotes"], notes), vstup=computed["vstup"], kontrola=checked)
+            receipt = dict(build_receipt(computed, bundle, notes), vstup=computed["vstup"], kontrola=checked)
         index = len(receipts)
         receipts.append(receipt)
         control["uplne"] &= checked["uplne"]
@@ -320,6 +321,8 @@ def render(result, style="text"):
         if warnings:
             lines.append(f'<aside class="notice"><b>Rozsah a předpoklady</b>{listing(warnings)}</aside>')
         parts = [details(heading, listing(items)) for heading, items in descriptions(result)]
+        if result["doklady"]:
+            parts.append(details(proofs.TITLE, listing(proofs.lines(*result["doklady"])), anchor="proofs"))
         if parts:
             lines.extend(['<section class="groups"><h2>Doklady jednotlivých větví</h2>', *parts, '</section>'])
         return "\n".join(lines + ["</main></html>"])
@@ -341,6 +344,8 @@ def render(result, style="text"):
         section("Rozsah a předpoklady", warnings)
     for heading, items in descriptions(result):
         section(heading, items)
+    if md and result["doklady"]:
+        section(proofs.TITLE, proofs.lines(*result["doklady"]))
     return "\n".join(lines)
 
 
@@ -349,4 +354,6 @@ def execute(args, document):
                        args.subjekt)
     if args.command == "report":
         return render(result, "html" if args.html else "markdown")
-    return money_json(result) if args.json else render(result)
+    if args.json:
+        return money_json(result)
+    return render(result) + (proofs.appendix(*result["doklady"]) if getattr(args, "vety", False) else "")

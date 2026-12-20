@@ -47,6 +47,8 @@ bench: build
 # overi model, prilozene texty, citace, historicka zneni, extrakci zdroju, rozhrani prikazu a shodu s vnejsimi pripady
 check: check-docs
     lake env lean tests/Views.lean
+    lake env lean tests/Proofs.lean
+    python3 -BEs tests/test_proofs.py
     python3 -BEs tools/source_manifest.py verify
     python3 -BEs tools/check_quotes.py
     python3 -BEs tests/test_check_quotes.py

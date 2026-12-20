@@ -138,7 +138,7 @@ Součty a rozdíly v dokladu zahrnují jen vypočtené složky. Pro srovnání z
 `diff` se stejným účelem. Přímo volané `dpfo --json` vrací samotný doklad.
 
 Zkontrolujte `rok` a vyberte položku z `varianty` podle `nazev`. Každá položka propojuje výsledek
-s pravidly a výklady pomocí dvou společných slovníků v kořeni dokladu.
+s pravidly, větami a výklady pomocí společných slovníků v kořeni dokladu.
 
 | Ve variantě | Co tam najdete |
 | --- | --- |
@@ -155,6 +155,44 @@ s pravidly a výklady pomocí dvou společných slovníků v kořeni dokladu.
 Nevypočtenou částku poznáte podle `null`. [Známá nula](#nula-chybějící-údaj-a-pomlčka) zůstává číslem. V `radky` jsou celé částky čísla, zlomky mají
 celočíselný `citatel` a `jmenovatel`. U stejného uzlu použitého ve více letech odkazuje doklad na znění účinné pro daný
 rok. Přechodná ustanovení si ponechávají vlastní znění.
+
+### Věty k použitým pravidlům
+
+Zvolte jméno z `deklarace`. Pod stejným klíčem ve `vetyKPravidlum` najdete seznam jmen vět.
+Prázdný seznam znamená, že žádná veřejná věta zahrnutá do dokladu toto pravidlo přímo nezmiňuje.
+U každého jména ve `vety` najdete soubor, řádek a sloupec od jedničky, modul, knihovnu, druh,
+rozsah a dotčené deklarace. `parametryRoku` vypisují přímo zmíněné sady parametrů včetně jiných let.
+
+Například u `CzLaw.Zdp.Dpfo.compute` najdete [dvě odlišné věty](../CzLaw/Zdp/Dpfo/Theorems.lean).
+Obě pracují se zaměstnancem se základní slevou v roce 2026.
+
+| Jméno na konci cesty | `druh` | Co ověřil Lean |
+| --- | --- | --- |
+| `employee_first_tax` | `priklad` | Při příjmu 205 700 Kč vyšlo 15 Kč. |
+| `employee_pays_from` | `obecna` | Pro každý příjem od 205 700 Kč je vypočtená daň kladná. |
+
+U obecné věty ověřte předpoklady ve výroku. Konkrétní příklad má uzavřený výrok bez vstupních parametrů.
+U obou platí meze uvedené v `rozsahDukazu`. Pole `rozsah` u věty rozlišuje čtyři případy.
+
+| `rozsah` | Co můžete z věty vyvodit |
+| --- | --- |
+| `cistyModel` | Vlastnost samotného `CzLaw`. Po korekcích se výsledek může změnit. |
+| `korekce` | Vlastnost úpravy v `CzFixes` nebo konkrétní příklad zahrnující i výpočet po ní. |
+| `vyklad` | Důsledek zvolené hypotézy v `CzViews` před korekcemi. Právní oporu ověřte zvlášť. |
+| `vyber` | Výběr ze zadaných nabídek v `CzTax` za předpokladu dodaných výsledků. |
+
+Čtení vstupu v `CzTax` vlastní důkaz nemá. U varianty vždy projděte i skutečně provedené `korekce`.
+Například [zaokrouhlení výdajů](halere.md) může změnit účast na pojistném. Seznam vět sám o sobě
+nepotvrzuje správnost zadaných údajů ani částku konkrétní varianty.
+
+Společný přehled pro všechny varianty získáte i v textu. Stejný oddíl obsahuje
+[zpráva](nastroje.md#zpráva-o-variantách). U výkladů, korekcí a rozhodnutí se mohou objevit také
+věty o dané vrstvě bez přímé vazby na některou z použitých deklarací.
+
+```bash
+./cz-tax run examples/scenare/osvc.md --vety
+./cz-tax vyklady examples/scenare/kontrakty.md --ucel dan --vety
+```
 
 ### Jak číst porovnání výkladů
 

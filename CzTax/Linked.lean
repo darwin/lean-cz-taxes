@@ -242,7 +242,4 @@ def command (data : Json) : Except String String := do return (← run data).com
 
 def formsCommand (data : Json) : Except String String := do return (← run data true).compress
 
-def bundle (data : Json) : Except String String := do
-  return (Json.mkObj [("data", ← run data), ("quotes", toJson CzLaw.allQuotes)]).compress
-
 end CzTax.Linked

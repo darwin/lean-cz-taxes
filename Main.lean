@@ -52,7 +52,7 @@ Použití: lake exe dpfo [--json | --data] SOUBOR.json
 
 Roční výpočet
   Bez volby vypíše tabulku. Místo souboru lze uvést - pro standardní vstup.
-  --json  Doklad s částkami, použitými pravidly, citacemi a korekcemi
+  --json  Doklad s částkami, použitými pravidly, citacemi, větami a korekcemi
   --data  Částky a rozbalený vstup bez citací
   --epo  Podklady pro mapování formulářů v cz-tax epo
   --views Porovnání výkladů pro cz-tax vyklady
@@ -71,6 +71,7 @@ Další výpočty
                            Měsíční záloha ve zvoleném pásmu
   hranice-zivnost ROK      Bod zvratu pro živnost a první pásmo
   radky                    Názvy řádků ročního výpočtu
+  vety                     Veřejné věty a deklarace v jejich výrocích
   korekce                  Přehled korekcí a ověřených období
   -h, --help               Tato nápověda
 
@@ -79,7 +80,7 @@ Pro Markdown použijte ./cz-tax --help. Popis polí najdete v doc/vstup.md."
 
 def main (args : List String) : IO UInt32 := do
   let commands := ["propojene", "uroky", "dppo", "sro", "terminy", "dph", "rozbal", "kontrakty", "hranice-zivnost",
-    "pausalni-zaloha", "radky", "korekce"]
+    "pausalni-zaloha", "radky", "korekce", "vety"]
   match args with
   | ["--help"] | ["-h"] =>
     IO.println usage
@@ -100,6 +101,7 @@ def main (args : List String) : IO UInt32 := do
     IO.println (toJson (CzFixes.Formulare.Zdp.Dpfo.rules.map fun r => Json.mkObj [("id", toJson r.id),
       ("doklad", toJson r.evidence), ("overenoProObdobi", toJson r.periods)])).compress
     return 0
+  | ["vety"] => IO.println Proofs.catalogue; return 0
   | ["radky"] =>
     IO.println (toJson (allRowLabels p2027)).compress
     return 0
@@ -109,10 +111,12 @@ def main (args : List String) : IO UInt32 := do
       | some "rozbal" => expandNamed
       | some "broker" => brokerPending
       | some "kontrakty" => Broker.inspectContracts
-      | some "--views" => compareViews
+      | some "--views" => fun value => do
+        return (← Proofs.bundle (← compareViews value)).compress
       | some "propojene" => Linked.command
       | some "--linked-epo" => Linked.formsCommand
-      | some "--linked-bundle" => Linked.bundle
+      | some "--linked-bundle" => fun value => do
+        return (← Proofs.bundle (Json.mkObj [("data", ← Linked.run value)])).compress
       | some "uroky" => Linked.interestCommand
       | some "dppo" => Company.command
       | some "sro" => companyBatch
@@ -146,7 +150,7 @@ def main (args : List String) : IO UInt32 := do
           return 0
         let data := assessmentData p assessed
         if args.head? == some "--data" then IO.println (data.setObjVal! "vstup" input).compress; return 0
-        let bundle := Json.mkObj [("data", data), ("quotes", toJson CzLaw.allQuotes)]
+        let bundle ← IO.ofExcept (Proofs.bundle (Json.mkObj [("data", data)]))
         if args.head? == some "--bundle" then IO.println (bundle.setObjVal! "vstup" input).compress; return 0
         let bin := (← IO.appPath).parent.getD "."
         let script := bin / ".." / ".." / ".." / "tools" / "receipt.py"

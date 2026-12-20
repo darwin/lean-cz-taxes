@@ -618,6 +618,7 @@ Význam zůstává čitelný i bez barev. Znaménko rozdílu udává směr změn
 | Volba | Chování |
 | --- | --- |
 | `--detail` | U `run` přidá řádky výpočtu, u `diff` změny polí a rozklad srovnatelných odvodů, u `years` rozpis let a přenosů a u `compare` jednotlivé změny snímku. |
+| `--vety` | U `run` a `vyklady` přidá do textu [věty k použitým pravidlům](vystup.md#věty-k-použitým-pravidlům). Doklad v JSON a zpráva je obsahují vždy. |
 | `--no-color` | Ponechá tabulky bez barev a zvýraznění. Stejně funguje neprázdná proměnná prostředí `NO_COLOR`. |
 | `--no-progress` | Vypne ukazatel průběhu i animaci. |
 | `--plain` | Použije původní textový výpis bez přizpůsobení šířce, barev a průběhu. Stejně se chová terminál s `TERM=dumb`. |

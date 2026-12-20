@@ -3,6 +3,7 @@
 from pathlib import Path
 import re
 
+import proofs
 from linked import GROUPS, PURPOSES, active_survey, subject
 from model_cli import money_json
 from scenario_views import location
@@ -222,6 +223,8 @@ def render(result, html):
             if "chyba" not in row:
                 data.extend("    " + safe(s) for s in [row["nazev"], *origins(result, row)])
         data.extend("    " + safe(s) for s in rule_lines(result))
+        data.extend(["", "## " + proofs.TITLE, ""])
+        data.extend("    " + line for line in proofs.lines(result))
         return "\n".join(data)
     plans = []
     baseline = result.get("zakladPruzkumu")
@@ -244,6 +247,7 @@ def render(result, html):
         warnings.setdefault(entry["nazev"], []).append(entry["pole"] + " · " + entry["zprava"])
     data = dict(plans=plans, focus=result["vyber"], year=result["rok"], survey=result["pruzkum"],
                 best=list(best(result)), goal=result.get("rozhodnuti"), labels=LABEL, warnings=warnings, docs=result["doklady"],
-                rules=list(rule_lines(result)), notes=[v["text"] for v in result["vyklady"].values()])
+                rules=list(rule_lines(result)), notes=[v["text"] for v in result["vyklady"].values()],
+                proofs=list(proofs.lines(result)), proofTitle=proofs.TITLE)
     template = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
     return template.replace("__DATA__", money_json(data).replace("<", "\\u003c"))

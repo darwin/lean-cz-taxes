@@ -338,7 +338,7 @@ def comparison(term, diff, intro, details):
     groups = {"vstupy": "Vstupní pole", "udaje": "Původ a jistota", "vysledky": "Výsledky osob",
               "prehled": "Přehled let", "prenosy": "Přenosy", "kontrola": "Rozsah odpovědi",
               "model": "Model", "podklady": "Podklady", "predpisy": "Znění předpisů",
-              "pravidla": "Citace", "vyklady": "Výklady", "podrobnosti": "Podrobnosti"}
+              "pravidla": "Citace", "vety": "Věty", "vyklady": "Výklady", "podrobnosti": "Podrobnosti"}
     counts = [[title, str(len(diff[key]))] for key, title in groups.items() if diff.get(key)]
     if counts:
         blocks.append(term.table(["Oblast", "Změněné položky"], counts, right=(1,)))

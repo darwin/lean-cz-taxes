@@ -48,24 +48,29 @@ for (const row of rows) {
 }
 choose(cards[0].dataset.index);
 
-const search = document.querySelector(".search");
-const input = search.querySelector("input");
-const citations = document.querySelectorAll("#laws li");
 function normalize(text) {
   return text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/\s+/g, " ").trim();
 }
-function filterCitations() {
-  const query = normalize(input.value);
-  let count = 0;
-  for (const citation of citations) {
-    citation.hidden = query !== "" && !normalize(citation.textContent).includes(query);
-    if (!citation.hidden) count++;
+function setupSearch(panel) {
+  const search = panel.querySelector(".search");
+  const input = search.querySelector("input");
+  const items = Array.from(panel.querySelectorAll("li"), row => [row, normalize(row.textContent)]);
+  function filter() {
+    const query = normalize(input.value);
+    let count = 0;
+    for (const [row, text] of items) {
+      row.hidden = !text.includes(query);
+      if (!row.hidden) count++;
+    }
+    search.querySelector("output").textContent = count ? count + " z " + items.length : "Žádné shody";
   }
-  search.querySelector("output").textContent = count ? count + " z " + citations.length : "Žádné shody";
+  input.oninput = filter;
+  filter();
+  search.hidden = false;
+  return () => { input.value = ""; filter(); };
 }
-input.oninput = filterCitations;
-filterCitations();
-search.hidden = false;
+const clearCitations = setupSearch(document.getElementById("laws"));
+setupSearch(document.getElementById("proofs"));
 
 function reveal() {
   const target = document.getElementById(location.hash.slice(1));
@@ -76,8 +81,7 @@ function reveal() {
     choose(result.id.slice(7));
   }
   if (target.id.startsWith("rule-") && target.hidden) {
-    input.value = "";
-    filterCitations();
+    clearCitations();
   }
   const panel = target.id === "inputs" ? target.querySelector("details:not([hidden])") : target.closest("details");
   if (panel) panel.open = true;

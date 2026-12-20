@@ -94,7 +94,8 @@ class ReportTests(TerminalCase):
         expect(page.locator("tbody tr")).to_have_count(4)
         expect(page.locator("tbody tr").first).to_contain_text("66 512 Kč")
         expect(page.locator("main > section").first).to_contain_text("6 004 Kč")
-        expect(page.locator("details")).to_have_count(4)
+        expect(page.locator("details:not(#proofs)")).to_have_count(4)
+        expect(page.locator("#proofs")).to_contain_text("CzViews.Zdp.Dpfo.Derivatives.joint_le_separate")
         page.locator("summary").nth(1).click()
         expect(page.locator("details[open]")).to_contain_text("neuplatněné výdaje 40 000 Kč")
         for size in (DESKTOP, MOBILE, {"width": 320, "height": 640}):
@@ -110,7 +111,9 @@ class ReportTests(TerminalCase):
         page = self.visit("investor", source, "--pruzkum", "Výplata", "--vyklady", "--obe-korekce", script=False)
         expect(page.locator("main > section").first).to_contain_text("Jediný společný vítěz · Výplata C")
         expect(page.locator("tbody tr")).to_have_count(16)
-        expect(page.locator("details")).to_have_count(16)
+        expect(page.locator("details:not(#proofs)")).to_have_count(16)
+        page.locator("#proofs summary").click()
+        expect(page.locator("#proofs")).to_contain_text("CzTax.Linked.Decision.common_optimal")
         for size in (DESKTOP, MOBILE, {"width": 320, "height": 640}):
             page.set_viewport_size(size)
             self.assertEqual(page.evaluate(LAYOUT), [])
@@ -119,6 +122,7 @@ class ReportTests(TerminalCase):
         expect(single.locator("#comparison")).to_contain_text("Bez výplaty")
         expect(single.locator("#more")).to_contain_text("600 000 Kč")
         expect(single.locator("#more")).to_contain_text("derivatives.grouping.separate")
+        expect(single.locator("#more")).to_contain_text("CzTax.Linked.Decision.common_optimal")
 
     def test_owner(self):
         import owner
@@ -355,7 +359,7 @@ varianta Změna z Dnes
         expect(page.locator("#laws li:visible").first).to_contain_text(re.compile("důchodov", re.I))
         self.assertGreater(page.locator("#laws li[hidden]").count(), 0)
         search.fill("neexistující-ustanovení")
-        expect(page.locator("output")).to_have_text("Žádné shody")
+        expect(page.locator("#laws output")).to_have_text("Žádné shody")
         page.locator("nav a[href='#calculation']").click()
         page.locator("article:visible summary").filter(has_text="Paušální režim").click()
         link = page.locator("article:visible .references a").first
@@ -364,6 +368,17 @@ varianta Změna z Dnes
         expect(target).to_be_in_viewport()
         expect(search).to_have_value("")
         self.assertGreaterEqual(target.bounding_box()["y"], page.locator("header").bounding_box()["height"])
+
+    def test_proof_search(self):
+        page = self.visit()
+        page.locator("#proofs summary").click()
+        page.get_by_role("searchbox", name="Hledat ve větách").fill("employee_first_tax")
+        expect(page.locator("#proofs li:visible")).to_have_count(1)
+        expect(page.locator("#proofs li:visible")).to_contain_text("jen čistý model")
+        expect(page.locator("#proofs li:visible")).to_contain_text("CzLaw.Zdp.Dpfo.compute")
+        expect(page.locator("#proofs p").first).to_contain_text("nemají vlastní důkaz")
+        page.set_viewport_size({"width": 320, "height": 640})
+        self.assertEqual(page.evaluate(LAYOUT), [])
 
     def test_theme_and_print(self):
         page = self.visit(dark=True)

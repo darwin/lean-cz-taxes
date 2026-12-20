@@ -147,8 +147,12 @@ Přes **Ukázat podklady** přejděte na hodnoty, zdroje a data potvrzení. Změ
 citaci. V oddílu **Použitá ustanovení** můžete hledat podle paragrafu, textu i názvu varianty
 bez ohledu na diakritiku.
 
+V oddílu [Věty k použitým pravidlům](vystup.md#věty-k-použitým-pravidlům) zjistíte, který výrok
+ověřil Lean a kde najdete jeho předpoklady. V roční HTML zprávě můžete hledat například
+`employee_first_tax` nebo `CzLaw.Zdp.Dpfo.compute`. Při hledání zůstávají vidět meze důkazů.
+
 **Tisk / PDF** zahrne přehled všech vypočtených variant a otevřené oddíly vybrané varianty.
-Pokud máte otevřený seznam citací, vytisknou se jen ty, které odpovídají hledání.
+Pokud máte otevřený seznam citací nebo vět, vytisknou se jen položky, které odpovídají hledání.
 Stránka funguje bez připojení k síti. Bez JavaScriptu vedou názvy v tabulce přímo
 na jednotlivé rozpisy.
 

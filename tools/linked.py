@@ -3,7 +3,7 @@
 from decimal import Decimal
 from itertools import chain
 
-from model_cli import build_receipt, money_json, run_model
+from model_cli import money_json, run_model
 import review
 from scenarios import ancestors, leaves, within
 
@@ -273,10 +273,12 @@ def derived_sources(row, docs):
     return sources
 
 
-def attach_receipts(result, quotes):
-    from receipt import model_notes, witnesses, manifest
+def attach_receipts(result, evidence):
+    import proofs
+    from receipt import annual_rules, model_notes, witnesses, manifest
+    quotes = evidence["quotes"]
     options = {k: result[k] for k in ("rok", "odhad") if k in result}
-    docs = build_receipt(dict(options, varianty=result["doklady"]), quotes)
+    docs = annual_rules(dict(options, varianty=[dict(row) for row in result["doklady"]]), quotes)
     result["doklady"] = docs["varianty"]
     result["pravidla"], result["vyklady"] = docs["pravidla"], docs["vyklady"]
     rules, notes, requested = set(), set(), set()
@@ -328,13 +330,14 @@ def attach_receipts(result, quotes):
             raise ValueError(f"Chybí časově příslušné citace pro {sorted(requested - result['pravidla'].keys())}.")
         result["pravidla"] = dict(sorted(result["pravidla"].items()))
         result["vyklady"].update({key: model_notes()[key] for key in sorted(notes)})
+    proofs.attach(result, evidence["vety"])
 
 
 def calculate(data, purpose, subjects, strict, notes=None, skipped=(), *, detailed=False):
     if detailed:
         bundle = run_model(data, "--linked-bundle", parse_float=Decimal)
         result = bundle["data"]
-        attach_receipts(result, bundle["quotes"])
+        attach_receipts(result, bundle)
     else:
         result = run_model(data, "propojene", parse_float=Decimal)
     return finish(result, purpose, subjects, strict, notes, skipped)
@@ -423,7 +426,7 @@ def execute(args, document, notify):
         if args.command == "dph":
             return vat_command(document.data, args)
         result = calculate(document.data, args.ucel, args.subjekt, args.strict, document.notes(), document.skipped,
-                           detailed=args.command == "report" or (args.command == "run" and args.json))
+                           detailed=args.command == "report" or (args.command == "run" and (args.json or args.vety)))
     except review.Incomplete:
         raise
     except ValueError as error:
@@ -451,4 +454,8 @@ def execute(args, document, notify):
         if args.command == "diff":
             return money_json([v for v in result["varianty"] if "zaklad" in v or v["nazev"] in document.detached])
         return money_json(result)
-    return text(result, args.command, getattr(args, "detail", False))
+    output = text(result, args.command, getattr(args, "detail", False))
+    if getattr(args, "vety", False):
+        import proofs
+        output += proofs.appendix(result)
+    return output

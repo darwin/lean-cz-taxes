@@ -4,6 +4,7 @@ from collections import defaultdict
 from html import escape
 from pathlib import Path
 
+import proofs
 import review
 from model_cli import form_notes
 from presentation import HEADERS, LABELS, calculation, component_changes, correction_value, display, purpose_label, settlement, signed
@@ -295,6 +296,12 @@ def breakdown(receipt, links, order, bases):
         yield "".join(parts)
 
 
+def search_box(key, label, hint):
+    return (f'<div class="search" hidden><label for="{key}">{label}</label>'
+            f'<input type="search" id="{key}" placeholder="{hint}" autocomplete="off">'
+            f'<output for="{key}" aria-live="polite"></output></div>')
+
+
 def laws(receipt):
     """Jedno zneni zobrazime jednou se vsemi pravidly, ktera se o nej opiraji."""
     sources = {}
@@ -311,9 +318,7 @@ def laws(receipt):
         people = ", ".join(v["nazev"] for v in receipt["varianty"] if set(names).intersection(v["deklarace"]))
         lines.append(f'<li id="rule-{i}"><b>{escape(section)}</b> · {escape(version)} · {escape(people)}<br>'
                      f'„{escape(text)}“<br><code>{escape(", ".join(names))}</code></li>')
-    search = ('<div class="search" hidden><label for="find">Hledat v citacích</label>'
-              '<input type="search" id="find" placeholder="Paragraf, text nebo varianta" autocomplete="off">'
-              '<output for="find" aria-live="polite"></output></div>')
+    search = search_box("find", "Hledat v citacích", "Paragraf, text nebo varianta")
     return details("Použitá ustanovení", search + '<ul>' + "".join(lines) + '</ul>', str(len(lines)), "laws"), links
 
 
@@ -347,7 +352,15 @@ def html(receipt, parts):
             '<section id="calculation">', *breakdown(receipt, links, order, bases), '</section>',
             '<section id="inputs"><h2>Podklady a změny vstupů</h2>', *evidence(receipt, order), '</section>',
             '<section id="rules"><h2>Pravidla a podrobnosti</h2>', citations]
-    body.extend(appendix(*part) for part in parts if part[0] != "Rozsah a předpoklady")
+    for part in parts:
+        if part[0] == proofs.TITLE:
+            scope = receipt["rozsahDukazu"].values()
+            intro = "".join(f"<p>{escape(line)}</p>" for line in scope)
+            search = search_box("find-proof", "Hledat ve větách", "Deklarace, věta nebo soubor")
+            rows = "".join(f"<li>{escape(line)}</li>" for line in part[1] if line not in scope)
+            body.append(details(proofs.TITLE, intro + search + "<ul>" + rows + "</ul>", anchor="proofs"))
+        elif part[0] != "Rozsah a předpoklady":
+            body.append(appendix(*part))
     body.append(f'</section></main><footer><span>cz-tax · Výpočet podle zadaných podkladů · {mode_link}</span>'
                 '<a href="#top">Nahoru ↑</a></footer>')
     return (f'<!DOCTYPE html>\n<html lang="cs"><head><meta charset="utf-8">\n'

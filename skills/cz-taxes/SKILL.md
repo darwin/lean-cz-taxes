@@ -178,5 +178,8 @@ Pracovní XML předej příkazu místní cestou. Nevypisuj obsah XML, identifika
   řádek a pojmenuj rozhodující vstup. V dokladu DPFO je `radky` objekt s názvy řádků jako klíči.
   Uvádíš-li právní oporu, ověř ji v `pravidla` dokladu
   pro příslušné období. Odlišuj předpoklady uživatele, `vyklady` modelu a `korekce` podle formulářů.
+- Při otázce na důkaz najdi deklaraci ve [`vetyKPravidlum`](../../doc/vystup.md#věty-k-použitým-pravidlům)
+  a ve `vety` ověř druh, umístění a rozsah. Přečti předpoklady výroku. Z jednoho příkladu nezobecňuj.
+  Věta čistého modelu sama nedokládá částku po korekci ani správnost načtení údajů.
 - Upozorni na podstatné chybějící údaje, neověřenou korekci, `odhad` parametrů nebo nepřenesené hodnoty
   z `poznamky`. Ukaž, který soubor jsi změnil a jak výsledek zopakovat. Zbytek soukromých údajů neopisuj.

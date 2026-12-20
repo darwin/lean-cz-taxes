@@ -2,6 +2,7 @@
 from pathlib import Path
 import sys
 
+import proofs
 import review
 from cli_help import CliParser
 from model_cli import build_receipt, expand_scenarios, form_notes, read_with_document, with_quotes
@@ -121,6 +122,7 @@ def sections(receipt, limits):
     result.append(("Nejbližší hranice", near or ["Model u variant neměří žádnou hranici."], False))
     if restrictions:
         result.append(("Omezení hledání hranic", restrictions, False))
+    result.append((proofs.TITLE, list(proofs.lines(receipt)), False))
     return result
 
 

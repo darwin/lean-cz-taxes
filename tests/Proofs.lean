@@ -1,0 +1,26 @@
+import CzTax
+
+open Lean
+
+-- Kazdy odkaz vede na verejnou vetu v prostredi a prave na citovane konstanty v jejim vyroku.
+run_cmd do
+  let env ← getEnv
+  let .ok data := Json.parse CzTax.Proofs.catalogue | throwError "Neplatny katalog vet"
+  let .ok entries := data.getObj? | throwError "Chybi seznam vet"
+  let cited := (CzLaw.allQuotes.flatMap (·.ids)).foldl (·.insert ·) ({} : NameSet)
+  for (key, entry) in entries.toList do
+    let name := key.toName
+    let some (.thmInfo info) := env.find? name | throwError "Neznama veta {key}"
+    let some loc ← findDeclarationRanges? name | throwError "Veta bez polohy {key}"
+    let pos := loc.selectionRange.pos
+    unless (entry.getObjVal? "radek").toOption == some (toJson pos.line) &&
+        (entry.getObjVal? "sloupec").toOption == some (toJson (pos.column + 1)) do
+      throwError "Nespravna poloha vety {key}"
+    let .ok refs := entry.getObjValAs? (List String) "deklarace" | throwError "Chybi vazby {key}"
+    let actual := info.type.getUsedConstants
+    for ref in refs do
+      unless cited.contains ref.toName && actual.contains ref.toName do
+        throwError "Chybna vazba {key} na {ref}"
+    for ref in actual do
+      if cited.contains ref && !refs.contains ref.toString then
+        throwError "Chybi vazba {key} na {ref}"

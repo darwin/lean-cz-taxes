@@ -145,6 +145,8 @@ Dva soubory porovnáte i bez sestaveného modelu.
 - **Změnil se i model?** Přepočítejte původní snímek samotný. Tím oddělíte změnu výpočtu od změny
   zadání. Porovnejte `model`, `predpisy`, `pravidla` a `vyklady`. Rozdíl otisků sám o sobě nedokazuje,
   že konkrétní novela změnila částku. U stejného vstupu lze zachytit i pouhou změnu citace.
+  V `vety` najdete samostatně změny [vět v dokladu](vystup.md#věty-k-použitým-pravidlům)
+  včetně posunu ve zdroji. Starší snímky bez vět lze dál číst.
   Pokud se výsledek liší pouze mimo sledované položky, přesná místa změn najdete v `podrobnosti`.
 
 ### Snímek porovnání výkladů

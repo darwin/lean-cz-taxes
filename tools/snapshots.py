@@ -346,6 +346,13 @@ def references(result, section):
             for name, detail in doc[section].items()}
 
 
+def proof_references(result):
+    """Rozlisime i dve vetve, z nichz jen jedna skutecne provedla korekci. Stare snimky vety nemaji."""
+    branches = {b["doklad"]: f" / {b['id']} / {b['korekce']}" for b in result.get("vetve", []) if "doklad" in b}
+    return {f"{doc['rok']}{branches.get(i, '')} / {name}": detail
+            for i, doc in enumerate(documents(result)) for name, detail in doc.get("vety", {}).items()}
+
+
 def summary_fields(result):
     """Rozlisime zmenu prehledu let od zmeny jednotlivych dokladu."""
     data = {f"soucet.{key}": value for key, value in result.get("soucet", {}).items()}
@@ -402,6 +409,7 @@ def compare(old, new=None, notify=silent):
             "udaje": changes(annotations(old), annotations(new)),
             "predpisy": changes(old["predpisy"], new["predpisy"]),
             "pravidla": changes(references(a, "pravidla"), references(b, "pravidla")),
+            "vety": changes(proof_references(a), proof_references(b)),
             "vyklady": changes(references(a, "vyklady"), references(b, "vyklady")),
             "vysledky": amendments(a, b),
             "prehled": changes(summary_fields(a), summary_fields(b)),
@@ -420,7 +428,7 @@ def compare(old, new=None, notify=silent):
         diff["vazby"] = [c for c in diff["vstupy"] if any(key in c["pole"].split(".") for key in
                          ("ucast", "mzda", "clenove", "rodice", "obmysleni", "uplatnuje", "prijemce", "prohlaseniU"))]
     # I nova pole nebo pouhy posun radku vykladu musi jit ve vysledku najit.
-    reported = ("pravidla", "vyklady", "vysledky", "prehled", "prenosy", "kontrola")
+    reported = ("pravidla", "vety", "vyklady", "vysledky", "prehled", "prenosy", "kontrola")
     if not diff["shodaVysledku"] and not any(diff[k] for k in reported):
         diff["podrobnosti"] = changes(dict(fields(a)), dict(fields(b)))
     return diff
@@ -472,7 +480,8 @@ def details(diff):
     for entry in diff.get("podrobnosti", []):
         lines.append("Podrobnosti / " + show(entry))
     for section, label in (("podklady", "Podklady"), ("predpisy", "Znění předpisů"), ("pravidla", "Citace"),
-                           ("vyklady", "Výklady"), ("prenosy", "Přenosy mezi roky"), ("kontrola", "Rozsah odpovědi")):
+                           ("vety", "Věty"), ("vyklady", "Výklady"), ("prenosy", "Přenosy mezi roky"),
+                           ("kontrola", "Rozsah odpovědi")):
         if diff[section]:
             lines.append(label + "  " + ", ".join(item["pole"] for item in diff[section]))
     for v in diff["vysledky"]:

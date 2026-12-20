@@ -4,7 +4,7 @@
 
 ## Připraveno
 
-Po [rešerši opcí a futures](doc/derivaty.md) následují [věty v dokladu](#doklad-výpočtu).
+Zatím prázdné. Další náměty jsou [k posouzení](#k-posouzení).
 
 ## K posouzení
 
@@ -27,10 +27,6 @@ Jako první zvážíme běžný byt, dům nebo pozemek s doloženými místními
 
 - [Vlastní dotaz finanční správě k opcím](backlog/backlog_dotaz_fs_opce.md) se syntetickými příklady
   zjistí nezávazný postoj správce daně k propadlé opci, roku prémie a druhu příjmu.
-
-### Doklad výpočtu
-
-- [Věty k použitým pravidlům v dokladu](backlog/backlog_doklad_vety.md)
 
 ### Další mzdové odvody
 

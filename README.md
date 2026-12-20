@@ -135,6 +135,8 @@ od vstupu přes ustanovení zákona a chování formuláře až po důkaz v Lean
 
 - **Pravidla a důkazy.** [CzLaw](CzLaw/README.md) obsahuje spustitelná pravidla a
   [věty o jejich vlastnostech](doc/vysledky.md). Jejich důkazy ověřuje jádro Leanu.
+  V [dokladu](doc/vystup.md#věty-k-použitým-pravidlům) zjistíte, která pravidla věta zmiňuje,
+  kde v kódu si ověříte její předpoklady a jestli zahrnuje formulářovou korekci.
 - **Citace.** Kontrola porovnává doslovné úryvky u pravidel a zákonných částek se zněními
   z [otevřených dat e-Sbírky](https://opendata.eselpoint.cz/).
 - **Vnější ověření.** [Porovnání po řádcích](doc/overeni.md) zachycuje shody i vysvětlené odchylky

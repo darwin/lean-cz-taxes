@@ -41,7 +41,7 @@ private def comparisons (value : Json) (linked : Bool) : Except String (List (Cz
   if positions.isEmpty then return choices.map (fun g => (g.spec, .compare g))
   return (CzViews.Zdp.Dpfo.Contracts.available positions).map (fun c => (c.spec, .contract c))
 
-def compareViews (query : Json) : Except String String := do
+def compareViews (query : Json) : Except String Json := do
   let request ← inputObj "$" query ["vstup", "obeKorekce"]
   let value := request.field "vstup" .null
   let both ← flag request "obeKorekce"
@@ -84,7 +84,6 @@ def compareViews (query : Json) : Except String String := do
       summaries := summaries.push (Linked.Decision.summary label decisions branchesToRun.length)
   let extra := linked.toList.flatMap fun plan => [("subjekt", toJson plan.investor),
     ("kombinace", toJson plan.counts), ("zavery", .arr summaries)]
-  return (Json.mkObj ([("rok", toJson p.year), ("vetve", .arr branches),
-    ("quotes", toJson CzLaw.allQuotes)] ++ extra)).compress
+  return Json.mkObj ([("rok", toJson p.year), ("vetve", .arr branches)] ++ extra)
 
 end CzTax

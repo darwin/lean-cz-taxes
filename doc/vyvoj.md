@@ -46,6 +46,8 @@ flowchart TD
     views --> page["HTML zpráva"]
     table --> receipt["receipt.py"]
     quotes["Citace a výklady modelu"] --> receipt
+    theorems["CzTax.Proofs"] --> selection["proofs.py"]
+    selection --> receipt
     receipt --> proof["Doklad --json"]
     proof -->|vyklady| compareViews["interpretations.py"]
     proof --> report["report.py"]
@@ -111,9 +113,10 @@ Každý druh přispívá do základu samostatně, pro příjmové testy se sčí
 - `just bench` změří medián ze tří samostatných běhů každého příkazu na syntetických scénářích.
   Porovnávejte na stejném stroji. Měření zahrnuje start procesů a sestavení výstupu, který se neukládá.
 
-`dpfo --bundle` předá nástrojům rozbalený vstup, výsledky a citace najednou. `cz-tax` z nich sestaví
-stejný doklad jako `dpfo --json`. Při hledání hranic se znovu použije výchozí výsledek, další body
-propočítá model po dávkách. Snímek řady let používá jednu sadu citací a pro každý rok vybere účinné znění.
+`dpfo --bundle` předá nástrojům rozbalený vstup, výsledky, citace a [katalog vět](../CzTax/Proofs.lean).
+`cz-tax` z nich sestaví stejný doklad jako `dpfo --json`. Při hledání hranic se znovu použije výchozí
+výsledek, další body propočítá model po dávkách. Snímek řady let používá jednu sadu citací a pro každý
+rok vybere účinné znění.
 
 ### Kontrola Markdownu
 

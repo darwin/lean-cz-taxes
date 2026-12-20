@@ -123,6 +123,11 @@ Zvlášť se spouští zkouška změnou konstant i srovnání s [OECD](#hromadn�
 `lake build` ověří jádrem Leanu všechny věty modelu. Jejich přehled s konkrétními částkami uvádí
 [Co model počítá a dokazuje](vysledky.md).
 
+`lake exe dpfo vety` vypíše katalog z téhož sestavení. [Kontrola v Leanu](../tests/Proofs.lean)
+ověří existenci každé věty a shodu vazeb s jejím výrokem. [Testy dokladu](../tests/test_proofs.py)
+navíc porovnají veřejné deklarace ve zdrojích, druhy a umístění vět, zachování důkazů ve snímku
+a [rozsah důkazů po korekcích](vystup.md#věty-k-použitým-pravidlům).
+
 ### Citace
 
 Příkaz `just check` ověří každý úryvek z modulů `Quotes.lean` proti příslušnému uzlu znění v `sources/esbirka/` a vypíše

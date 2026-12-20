@@ -76,9 +76,9 @@ def run_model(data, command="--data", parse_float=None):
 
 
 def with_quotes(data):
-    """Jeden rocni vypocet pro kontrolu rozsahu i pro doklad s citacemi."""
+    """Jeden rocni vypocet pro kontrolu rozsahu i pro doklad s citacemi a vetami."""
     bundle = run_model(data, "--bundle", parse_float=Decimal)
-    return dict(bundle["data"], vstup=bundle["vstup"]), bundle["quotes"]
+    return dict(bundle["data"], vstup=bundle["vstup"]), {k: bundle[k] for k in ("quotes", "vety")}
 
 
 def broker_sources(variants, inputs, notes):
@@ -92,7 +92,7 @@ def broker_sources(variants, inputs, notes):
             v["broker"] = dict(v["broker"], puvod=origin)
 
 
-def build_receipt(computed, quotes, notes=None):
+def build_receipt(computed, evidence, notes=None):
     # Doklad upravuje radky a vynecha interni skupiny. Puvodni data zustanou pro hledani hranic.
     from receipt import receipt
     data = {k: v for k, v in computed.items() if k != "vstup"}
@@ -109,7 +109,7 @@ def build_receipt(computed, quotes, notes=None):
                           if k.startswith(("ostatni.skupinyDerivatu.", "volbaVykladu.", "broker.kontrakty.",
                                            "broker.dalsiZbytkove."))}
                 row["pouziteVyklady"] = [dict(v, puvod=origin) for v in row["pouziteVyklady"]]
-    return receipt(data, quotes)
+    return receipt(data, evidence)
 
 
 def single_person_batch(data, calculate=run_model):

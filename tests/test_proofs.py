@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Katalog, zdrojove polohy, vazby na doklad a rozsah dukazu."""
+
+from copy import deepcopy
+import json
+import re
+import subprocess
+import unittest
+
+from fixtures import ROOT
+from fixtures.scenario import EXAMPLES, ScenarioCase
+from model_cli import DPFO, run_model
+import proofs
+import snapshots
+
+COMPUTE = "CzLaw.Zdp.Dpfo.compute"
+EXAMPLE = "CzLaw.Zdp.Dpfo.employee_first_tax"
+GENERAL = "CzLaw.Zdp.Dpfo.employee_pays_from"
+THRESHOLD = "CzFixes.Formulare.Zdp.Dpfo.secondary_threshold_2026"
+PLAN = ROOT / "tests/zkousky/behy/2026-12-20-vyklady/24/plan.md"
+
+
+class ProofTests(ScenarioCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.catalogue = json.loads(subprocess.check_output([DPFO, "vety"]))
+
+    def test_public_sources(self):
+        # Kontrola uplnosti nezavisla na pruchodu prostredim. Soukrome pomocne vety nejsou soucasti rozhrani.
+        source = {}
+        for folder in proofs.SCOPE:
+            for path in (ROOT / folder).rglob("*.lean"):
+                for line, text in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                    match = re.match(r"\s*(?:@\[[^]]+\] )?(?:protected )?(?:theorem|lemma) +([^\s:(]+)", text)
+                    if match:
+                        source[str(path.relative_to(ROOT)), line] = (match.start(1) + 1, match[1])
+        self.assertTrue(source)
+        for name, info in self.catalogue.items():
+            pos = info["soubor"], info["radek"]
+            column, local = source.pop(pos)
+            self.assertTrue(name.endswith("." + local), (name, pos))
+            self.assertEqual(info["sloupec"], column, name)
+            self.assertEqual(info["modul"].replace(".", "/") + ".lean", pos[0])
+            self.assertIn(info["druh"], proofs.KIND)
+        self.assertFalse(source)
+
+    def verify_receipt(self, doc):
+        index = doc["vetyKPravidlum"]
+        self.assertEqual(index.keys(), doc["pravidla"].keys())
+        self.assertTrue(any(not names for names in index.values()))
+        for name, info in doc["vety"].items():
+            original = self.catalogue[name]
+            self.assertEqual(info["deklarace"], sorted(set(original["deklarace"]) & index.keys()))
+            for field in ("soubor", "radek", "sloupec", "druh", "modul", "knihovna"):
+                self.assertEqual(info[field], original[field])
+        for rule, names in index.items():
+            self.assertEqual(names, sorted(name for name, info in doc["vety"].items() if rule in info["deklarace"]))
+            self.assertTrue(all(name in names for name, info in self.catalogue.items()
+                                if info["knihovna"] == "CzLaw" and rule in info["deklarace"]))
+
+    def test_annual(self):
+        doc = run_model(dict(rok=2026, varianty=[dict(zamestnani=205700)]), "--json")
+        self.verify_receipt(doc)
+        for name, kind in [(EXAMPLE, "priklad"), (GENERAL, "obecna")]:
+            self.assertIn(name, doc["vetyKPravidlum"][COMPUTE])
+            self.assertEqual(doc["vety"][name]["druh"], kind)
+            self.assertEqual(doc["vety"][name]["rozsah"], "cistyModel")
+        self.assertIn("nemají vlastní důkaz", doc["rozsahDukazu"]["vstup"])
+        self.assertEqual({v["knihovna"] for v in doc["vety"].values()}, {"CzLaw"})
+        self.assertNotIn("vety", run_model(dict(rok=2026, varianty=[{}])))
+
+    def test_threshold(self):
+        data = dict(rok=2026, varianty=[dict(osvc=dict(zivnost=293802), pojistne=dict(duchodoveVedlejsiMesicu=12))])
+        clean, forms = [run_model(dict(data, korekce=mode), "--json") for mode in ("zadne", "formulare")]
+        self.verify_receipt(forms)
+        self.assertEqual([r["varianty"][0]["castky"]["duchodove"] for r in (clean, forms)], [0, 18877])
+        self.assertNotIn(THRESHOLD, clean["vety"])
+        self.assertEqual(forms["vety"][THRESHOLD]["rozsah"], "korekce")
+        self.assertEqual(forms["vety"][THRESHOLD]["druh"], "priklad")
+        self.assertEqual(forms["vety"][THRESHOLD]["parametryRoku"], ["CzLaw.Zdp.Dpfo.p2026"])
+        self.assertIn("nelze převzít", forms["rozsahDukazu"]["korekce"])
+        for name, info in clean["vety"].items():
+            self.assertEqual(forms["vety"][name], info)
+            self.assertEqual(info["rozsah"], "cistyModel")
+        self.assertIn("jen čistý model", next(s for s in proofs.lines(forms) if EXAMPLE in s))
+
+    def test_reports(self):
+        path = EXAMPLES / "osvc.md"
+        self.assertNotIn(proofs.TITLE, self.cli("run", path))
+        for args in [("run", path, "--vety"), ("report", path), ("report", path, "--html")]:
+            text = self.cli(*args)
+            self.assertIn(proofs.TITLE, text)
+            self.assertIn(EXAMPLE + " · " + self.catalogue[EXAMPLE]["soubor"], text)
+            self.assertIn("jen čistý model", text)
+        group = "CzViews.Zdp.Dpfo.Derivatives.joint_le_separate"
+        decision = "CzTax.Linked.Decision.common_optimal"
+        args = (PLAN, "--pruzkum", "Výplata", "--strict")
+        result = json.loads(self.cli("vyklady", *args, "--json"))
+        for doc in result["doklady"]:
+            self.verify_receipt(doc)
+            self.assertEqual(doc["vety"][group]["rozsah"], "vyklad")
+            self.assertEqual(doc["vety"][decision]["rozsah"], "vyber")
+            self.assertFalse(any(".Contracts." in name for name in doc["vety"]))
+        for text in [self.cli("vyklady", *args, "--vety"), self.cli("report", *args, "--vyklady", "--html")]:
+            self.assertEqual(text.count(decision), 1)
+            self.assertEqual(text.count(group), 1)
+        self.assertIn("CzViews.Zdp.Dpfo.Contracts.premium_once",
+                      self.cli("vyklady", EXAMPLES / "kontrakty.md", "--ucel", "dan", "--vety"))
+
+    def test_snapshot(self):
+        old = snapshots.create(dict(rok=2026, varianty=[dict(zamestnani=600000)]), {})
+        new = deepcopy(old)
+        new["vysledek"]["doklady"][0]["vety"][EXAMPLE]["radek"] += 1
+        diff = snapshots.compare(old, new)
+        self.assertEqual(diff["vysledky"], [])
+        self.assertEqual([v["pole"] for v in diff["vety"]], ["2026 / " + EXAMPLE])
+        for key in ("vety", "vetyKPravidlum", "rozsahDukazu"):
+            del old["vysledek"]["doklady"][0][key]
+        self.assertTrue(snapshots.compare(old, new)["vety"])
+
+
+if __name__ == "__main__":
+    unittest.main()
