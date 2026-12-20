@@ -169,7 +169,8 @@ def description(view):
         yield f"Pohyby kontraktů v tomto roce před daní · {money(view['tokKontraktu'])}"
     for earlier in view.get("drivejsiPosouzeni", []):
         status = " · ověřte potřebu změny dřívějšího přiznání" if earlier["overitPriznani"] else ""
-        yield f"{earlier['kontrakt']} · původní posouzení {earlier['rok']} · {earlier['puvodniZdaneni']}{status}"
+        prior = earlier["puvodniZdaneni"] or "nedoloženo"
+        yield f"{earlier['kontrakt']} · původní posouzení {earlier['rok']} · {prior}{status}"
     yield from view["omezeni"]
     for source in view["zdroje"]:
         yield f"{source['rozsah']} {source['cesta']} ({source['overeno']})"

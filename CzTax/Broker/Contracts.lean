@@ -231,9 +231,14 @@ def describeProjection (p : Projection) (t : Taxpayer) : ViewInput.Record :=
     ["Poměrné rozdělení stejných kusů. Zbytek do haléře zůstává u dalších kusů."] else []) ++
     (if p.positions.any (·.closing.isNone) then
       ["Pozice zůstává otevřená. Výklad podle uzavření čeká na vypořádání, u koupeného práva zatím neuplatňujeme cenu."] else [])
-  let prior := (p.positions.eraseDupsBy (fun x y => x.opening.contract == y.opening.contract)).filterMap fun position => position.opening.prior.map fun status =>
-    Json.mkObj [("kontrakt", toJson position.opening.contract), ("rok", toJson position.opening.year),
-      ("puvodniZdaneni", toJson status), ("overitPriznani", toJson (status != "nepodano" && p.positions.any (fun x => x.opening.id == position.opening.id && x.spans)))]
+  let review := (p.positions.filter (·.checkPrior p.year)).map (·.opening.id)
+  let openings := (p.positions.map (·.opening)).eraseDupsBy (fun x y => x.id == y.id)
+  let history := openings.filter fun o => o.prior.isSome || review.contains o.id
+  let notes := notes ++ (if history.any (·.prior.isNone) then
+    ["Původní posouzení prémie není doloženo. Výpočet je hypotetický. Ověřte dřívější přiznání."] else [])
+  let prior := history.map fun o =>
+    Json.mkObj [("kontrakt", toJson o.contract), ("rok", toJson o.year), ("puvodniZdaneni", toJson o.prior),
+      ("overitPriznani", toJson (o.prior != some "nepodano" && review.contains o.id))]
   let cash := ((p.positions.flatMap (·.events)).map (·.cash p.year)).sum
   ⟨spec, notes, p.saved, [("drivejsiPosouzeni", toJson prior), ("tokKontraktu", amountJson cash),
     ("pole", toJson "volbaVykladu.kontrakty"), ("akcie", toJson (p.lots.map describeLot)),

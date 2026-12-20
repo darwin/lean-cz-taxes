@@ -143,7 +143,8 @@ Vstupy · [Ostatní příjmy](vstup/ostatni.md#ostatní-příjmy)
   bod 3 s kryptoaktivy před omezením výdajů. U zbytkového druhu zkouší limit 50 000 Kč na celý úhrn.
   Pokusy se samostatným druhem a s výdajem propadlé opce nenahrazují individuální posouzení.
 - Přes [přelom let](kontrakty.md#přelom-let) porovnáváme inkaso, přiřazení odkupu k prémii a uzavření
-  pozice. Řada přepočte i dřívější roky. Vychází z doložené historie. Sama neopravuje podaná přiznání.
+  pozice. Řada přepočte i dřívější roky. Při neznámém původním posouzení prémie zobrazí varování.
+  Z výpisu nelze zjistit, co bylo přiznáno. Výpočet sám neopravuje podaná přiznání.
   Jen u [skutečného převodu koupeného práva](derivaty.md#převod-koupeného-práva) přiřazujeme pořizovací
   cenu a související poplatky k roku příjmu z převodu ve všech větvích. Předpokládáme jejich průkaznost.
 - U [vypořádání akciemi](kontrakty.md#vypořádání-akciemi) porovnáváme samostatnou prémii s jejím

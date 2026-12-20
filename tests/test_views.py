@@ -1025,8 +1025,34 @@ class PeriodTests(ScenarioCase):
         del self.closing["volbaVykladu"]
         self.assertNotIn("volbaVykladu", read_years(self.data)[1]["vlastni"])
         del self.opening["broker"]["kontrakty"]["vypis"]["puvodniZdaneni"]
-        with self.assertRaisesRegex(ValueError, "puvodniZdaneni"):
-            calculate(self.data, False, "dan", True)
+        result = calculate(self.data, False, "dan", True)
+        self.assertEqual([x["danPoBonusu"] for x in result["celkem"]], [130320, 130320, 125820, 125820])
+        for b in result["vetve"]:
+            view, = receipt(result, b)["pouziteVyklady"]
+            prior, = view["drivejsiPosouzeni"]
+            self.assertIsNone(prior["puvodniZdaneni"])
+            self.assertTrue(prior["overitPriznani"])
+            self.assertIn("hypotetický", " ".join(view["omezeni"]))
+
+    def test_prior_single_year(self):
+        buyback = event("loni", "uzavreni", "2026-01-14", 3, "vydaj", "call")
+        buyback.update(mena="USD", kurz=20)
+        opening = event("loni", "otevreni", "2025-06-11", 6500, "prijem", "call")
+        opening.update(mena="USD", kurz=21)
+        broker = dict(metodaKurzu="denni", uplnyPocatek=True, kontrakty=dict(c1=opening, c2=buyback),
+                      dalsiZbytkove=dict(prijmy=0, vydaje=0))
+        data = dict(rok=2026, varianty=[dict(zamestnani=600000, broker=broker)])
+        for status in (None, "zdaneno", "nezahrnuto", "nepodano", "osvobozeno"):
+            if status:
+                opening["puvodniZdaneni"] = status
+            result = calculate(data, True, "dan", True)
+            self.assertEqual([b["hodnota"] for b in result["vetve"]], [59160, 59160, 59160, 79620] * 2)
+            for b in result["vetve"]:
+                view, = receipt(result, b)["pouziteVyklady"]
+                self.assertEqual(view["tokKontraktu"], -60)
+                self.assertEqual(view["drivejsiPosouzeni"], [dict(kontrakt="loni", rok=2025,
+                    puvodniZdaneni=status, overitPriznani=status != "nepodano")])
+            self.assertIn(status or "nedoloženo", render(result))
 
     def test_linked(self):
         series = []

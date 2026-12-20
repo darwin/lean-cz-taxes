@@ -317,7 +317,7 @@
         "budouciPrevod": {"typ": "priznak", "priVynechani": "U převodu dříve držených akcií ověřte vliv na časový test."},
         "strategie": {"typ": "id", "priVynechani": "Samostatná pozice."},
         "rozdeleni": {"typ": "text", "hodnoty": ["pomerne"], "priVynechani": "Bez dílčích uzávěrek.", "popis": "U otevření potvrďte stejné kusy a poměrné rozdělení prémie, poplatků a denních plateb."},
-        "puvodniZdaneni": {"typ": "text", "hodnoty": ["nepodano", "zdaneno", "osvobozeno", "nezahrnuto"], "priVynechani": "Při přelomu let chybí historie přiznání."},
+        "puvodniZdaneni": {"typ": "text", "hodnoty": ["nepodano", "zdaneno", "osvobozeno", "nezahrnuto"], "priVynechani": "Při přelomu let se spočítá hypotéza s upozorněním na nedoložené posouzení prémie."},
         "bezPoplatku": {"typ": "priznak", "vychozi": false},
         "nakladyKontraktu": {"typ": {"mapa": "nakladBrokera", "klic": "id"}, "priVynechani": "Potvrďte bezPoplatku."}
       }

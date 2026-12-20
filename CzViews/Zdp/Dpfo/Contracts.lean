@@ -63,6 +63,9 @@ def Position.expiredLong (p : Position) := !p.written && p.endsWith "expirace"
 def Position.spans (p : Position) := p.events.any fun e =>
   e.year != p.opening.year || e.fees.any (·.paid.year.toInt != (p.opening.year : Int))
 
+def Position.checkPrior (p : Position) (year : Nat) : Bool :=
+  !p.future && (p.closing.any (·.year != p.opening.year) || p.opening.year != year || (!p.physical && p.spans))
+
 def Position.buyback (p : Position) := p.written && p.endsWith "uzavreni"
 
 def available (positions : List Position) : List Policy :=
@@ -128,9 +131,6 @@ def project (year : Nat) (positions : List Position) (additional : DerivativeInc
   let mut lots := []
   for p in positions do
     if p.physical then lots := (← p.lot (p.attaches policy)) :: lots
-    if (p.closing.any (·.year != p.opening.year) || p.opening.year != year || (!p.physical && p.spans)) &&
-        !p.future && p.opening.prior.isNone then
-      throw s!"{p.opening.id}.puvodniZdaneni: doložte původní posouzení prémie za rok {p.opening.year}."
     -- Drivejsi nabyti lze dolozit pro cenu a dobu drzby. Dan za takovy rok nepocitame.
     if p.events.any (fun e => (!p.physical && e.year < 2025) || e.year > 2027 ||
         e.fees.any (fun f => (!p.physical && f.paid.year.toInt < 2025) || f.paid.year.toInt > 2027)) then

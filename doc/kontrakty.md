@@ -163,9 +163,11 @@ V každém roce potvrďte úplnost, metodu kurzu i další zbytkové příjmy. K
 v každém dotčeném roce znovu a shodně. Pro porovnání ji můžete vynechat. V ukázce je uložená volba
 `derivatives.contracts.mechanism`, takže ji porovnání označí v obou letech.
 
-U otevření opce z více období uveďte `puvodniZdaneni` podle skutečného přiznání. Rozlište `nepodano`,
-`zdaneno`, `osvobozeno` a `nezahrnuto`. Poslední možnost vyjadřuje doložené nezahrnutí, chybějící údaj zůstává
-otevřený. Toto pole popisuje minulost. Výpočet pracuje se zvolenou hypotézou i pro dřívější rok.
+Znáte-li původní posouzení prémie, uveďte u otevření opce `puvodniZdaneni` podle skutečného přiznání.
+Rozlište `nepodano`, `zdaneno`, `osvobozeno` a `nezahrnuto`. Poslední možnost vyjadřuje doložené nezahrnutí.
+Pokud máte jen výpis, pole vynechte. Při přelomu let doklad zachová v `drivejsiPosouzeni` hodnotu `null`
+a upozorní na kontrolu dřívějšího přiznání. Samotné částky pro jeden rok i celou řadu závisejí na zvolené
+hypotéze. Z výsledku nelze určit, co už bylo přiznáno ani zda je potřeba podat dodatečné přiznání.
 
 <!-- overit -->
 ```bash
