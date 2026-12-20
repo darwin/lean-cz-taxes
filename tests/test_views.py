@@ -6,6 +6,7 @@ from decimal import Decimal
 import json
 import unittest
 
+from fixtures import ROOT
 from fixtures.scenario import EXAMPLES, ScenarioCase
 from epo_fields import FULL, from_scenario
 from epo_transfer import compare
@@ -221,7 +222,7 @@ class ViewTests(ScenarioCase):
     def test_scope_and_id_compatibility(self):
         legacy = self.write('rok 2026\nosoba volbaVykladu "Já"\nvarianta A\nvolbaVykladu.zamestnani = 250000')
         self.cli("check", legacy, "--ucel", "dan")
-        self.assertIn("jednotlivce", self.cli("vyklady", legacy, error=True))
+        self.assertIn("skupinyDerivatu", self.cli("vyklady", legacy, error=True))
         linked = 'rok 2026\nosoba ja "Já"\nvarianta A\n'
         for names in (["volbaVykladu.seskupeni = " + json.dumps(JOINT)], GROUPS.splitlines()):
             self.cli("check", self.write(linked + "\n".join("ja." + name for name in names)), error=True)
@@ -331,6 +332,202 @@ class ViewTests(ScenarioCase):
         for command in (["vyklady"], ["snapshot", "--vyklady"]):
             path.write_text(self.cli(*command, EXAMPLE, "--ucel", "dan", "--json"))
             self.assertIn("Porovnání výkladů", self.cli("epo", "guide", path, error=True))
+
+
+INVESTOR = ROOT / "tests/zkousky/behy/2026-12-20-vyklady/24/plan.md"
+
+
+class InvestorTests(ScenarioCase):
+    def setUp(self):
+        super().setUp()
+        self.plan = compile_document(INVESTOR, survey="Výplata")
+        self.data = self.plan.data
+        self.goal, = self.data["pruzkumy"]
+        self.rows = self.data["varianty"]
+        self.who = self.rows[0]["udaje"]["ja"]
+
+    def compare(self, both=True, strict=True):
+        return calculate(self.data, both, "auto", strict)
+
+    def test_matrix(self):
+        result = json.loads(self.cli("vyklady", INVESTOR, "--pruzkum", "Výplata", "--subjekt", "ja",
+                                     "--obe-korekce", "--strict", "--json"))
+        self.assertEqual(result["kombinace"], [4, 2, 2])
+        self.assertEqual(result["kontrola"]["ucel"], "tok")
+        self.assertEqual(len(result["vetve"]), 16)
+        for doc in result["doklady"]:
+            separate = doc["id"] == SEPARATE
+            expected = [792890, 969050, 1047890, 1047890] if separate else [798890, 975050, 1053890, 1053890]
+            self.assertEqual([v["osoby"]["ja"]["tokPoOdvodech"] for v in doc["varianty"]], expected)
+            self.assertEqual(len(doc["doklady"]), 2)
+            self.assertEqual(doc["rozhodnuti"]["vitezove"], ["Výplata C"])
+            a, b, c = doc["rozhodnuti"]["kandidati"]
+            self.assertEqual([a["prirustek"], b["prirustek"], c["prirustek"]], [176160, 255000, 255000])
+            self.assertEqual([a["vyplaceno"], b["vyplaceno"], c["vyplaceno"]], [0, 600000, 300000])
+            self.assertFalse(a["splnuje"])
+            self.assertIn("nižší", b["duvod"])
+            self.assertIsNone(c["duvod"])
+            for i, v in enumerate(doc["varianty"]):
+                if i:
+                    self.assertEqual(v["zaklad"], "Bez výplaty")
+                person = v["osoby"]["ja"]
+                self.assertEqual(person["puvodVykladu"]["ja.ostatni.skupinyDerivatu.a.prijmy"]["zdroj"], "Přehled A")
+                self.assertIn("ja.volbaVykladu.seskupeni", v["odvozeno"][f"doklady[{person['doklad']}].pouziteVyklady"])
+                view, = doc["doklady"][person["doklad"]]["pouziteVyklady"]
+                self.assertEqual((view["ulozenaVolba"], view["id"], view["revize"]), (SEPARATE, doc["id"], 1))
+            self.who["volbaVykladu"]["seskupeni"] = doc["id"]
+            single = run_model(dict(self.data, korekce=doc["korekce"]), "propojene", parse_float=Decimal)
+            self.assertEqual(single["rozhodnuti"], doc["rozhodnuti"])
+            for reference, actual in zip(single["doklady"], doc["doklady"]):
+                for key in ("castky", "platby", "korekce"):
+                    self.assertEqual(reference[key], actual[key])
+        self.assertTrue(all(b["ulozeno"] == (b["id"] == SEPARATE) for b in result["vetve"]))
+        for summary in result["zavery"]:
+            self.assertEqual(summary["jedinySpolecny"], "Výplata C")
+            self.assertFalse(summary["shodaCastek"])
+            self.assertTrue(summary["shodaPoradi"] and summary["shodaVitezu"])
+        self.assertIn("Jediný společný vítěz · Výplata C", render(result, "markdown"))
+        self.assertIn("Přehled A", render(result, "html"))
+        self.assertIn("Pracovní hypotéza", self.cli("epo", "guide", INVESTOR, "--subjekt", "ja",
+                                                  "--varianta", "Bez výplaty", error=True))
+
+    def test_switch_by_grouping(self):
+        self.rows[0]["udaje"]["a"]["mzda"]["ja"] = 100000
+        self.rows[1]["udaje"]["a"]["mzda"]["ja"] = 128500
+        result = self.compare()
+        for d in result["doklady"]:
+            joint = d["id"] == JOINT
+            a, b, c = d["rozhodnuti"]["kandidati"]
+            self.assertEqual([a["prirustek"], b["prirustek"], c["prirustek"]],
+                             [251016 if joint else 248760, 255000, 255000])
+            self.assertEqual(d["rozhodnuti"]["vitezove"], ["Mzda A" if joint else "Výplata C"])
+        for s in result["zavery"]:
+            self.assertEqual((s["stav"], s["spolecni"], s["jedinySpolecny"]), ("rozdil", [], None))
+            self.assertFalse(s["shodaVitezu"])
+            self.assertTrue(s["shodaPoradi"])
+        self.assertIn("různé vítěze", render(result))
+        # Jednoprvkovy prunik pri remize v jedne vetvi nedava jedineho viteze.
+        self.goal.update(firmy=["a"], kandidati=["Výplata C", "Mzda A"])
+        s, = self.compare(False)["zavery"]
+        self.assertEqual((s["stav"], s["spolecni"], s["jedinySpolecny"]), ("remiza", ["Výplata C"], None))
+        self.assertFalse(s["shodaVitezu"])
+
+    def test_switch_by_corrections(self):
+        self.who["broker"]["udalosti"]["rijen"]["srazka"] = 300
+        self.goal["minimalniPrirustek"] = 176160
+        for first in ("zadne", "formulare"):
+            self.data["korekce"] = first
+            result = self.compare()
+            self.assertEqual(result["zavery"][0]["korekce"], first)
+            for doc in result["doklady"]:
+                forms = doc["korekce"] == "formulare"
+                target = (176157 if doc["id"] == JOINT else 176155) if forms else 176160
+                a, b, c = doc["rozhodnuti"]["kandidati"]
+                self.assertEqual([a["prirustek"], b["prirustek"], c["prirustek"]], [target, 255000, 255000])
+                self.assertEqual(a["splnuje"], not forms)
+                self.assertEqual(doc["rozhodnuti"]["vitezove"], ["Výplata C" if forms else "Mzda A"])
+            self.assertEqual({s["korekce"]: s["jedinySpolecny"] for s in result["zavery"]},
+                             {"zadne": "Mzda A", "formulare": "Výplata C"})
+        self.data["korekce"] = "zadne"
+        self.goal["minimalniPrirustek"] = Decimal("176160.01")
+        self.assertEqual(self.compare(False)["zavery"][0]["jedinySpolecny"], "Výplata C")
+
+    def test_order_and_tie(self):
+        expected = [d["rozhodnuti"] for d in self.compare(False)["doklady"]]
+        expanded = run_model(dict(varianty=self.rows), "rozbal", parse_float=Decimal)
+        self.rows[:] = reversed(expanded)
+        self.assertEqual([d["rozhodnuti"] for d in self.compare(False)["doklady"]], expected)
+        self.rows[1]["udaje"] = deepcopy(self.rows[0]["udaje"])
+        s, = self.compare(False)["zavery"]
+        self.assertEqual(s["stav"], "remiza")
+        self.assertEqual(set(s["spolecni"]), {"Výplata B", "Výplata C"})
+        self.assertIsNone(s["jedinySpolecny"])
+        self.goal["minimalniPrirustek"] = 255001
+        impossible = self.compare(False)
+        self.assertEqual(impossible["zavery"][0]["stav"], "nesplnitelne")
+        self.assertIn("Cíl nesplní žádná možnost", render(impossible))
+
+    def test_missing_flow(self):
+        del self.who["dalsiTok"]
+        result = self.compare(strict=False)
+        self.assertFalse(result["kontrola"]["uplne"])
+        for d in result["doklady"]:
+            self.assertFalse(d["rozhodnuti"]["uplne"])
+            self.assertEqual(d["rozhodnuti"]["vitezove"], [])
+            self.assertIsNone(d["rozhodnuti"]["kandidati"][0]["prirustek"])
+        for s in result["zavery"]:
+            self.assertEqual(s["stav"], "neuplne")
+            self.assertIsNone(s["jedinySpolecny"])
+        with self.assertRaisesRegex(ValueError, "dalsiTok"):
+            self.compare()
+
+    def test_private_correction(self):
+        before = self.compare(False)
+        self.who["ostatni"]["skupinyDerivatu"]["a"]["prijmy"] += 50000
+        after = self.compare(False)
+        for a, b in zip(before["doklady"], after["doklady"]):
+            self.assertNotEqual(a["rozhodnuti"]["tokZakladu"], b["rozhodnuti"]["tokZakladu"])
+            for old, new in zip(a["varianty"], b["varianty"]):
+                self.assertEqual(old["firmy"], new["firmy"])
+                self.assertNotEqual(old["osoby"]["ja"]["danPoBonusu"], new["osoby"]["ja"]["danPoBonusu"])
+
+    def test_constraints(self):
+        for field, value in (("firmy", []), ("firmy", ["a", "a"]), ("firmy", ["ja"]),
+                             ("kandidati", ["Bez výplaty"]), ("kandidati", []), ("kandidati", ["Mzda A"] * 2),
+                             ("minimalniPrirustek", -1), ("minimalniPrirustek", Decimal("0.001"))):
+            with self.subTest(field=field, value=value), self.assertRaisesRegex(ValueError, field):
+                data = dict(self.data, pruzkumy=[dict(self.goal, **{field: value})])
+                calculate(data, False, "auto", True)
+        for fields in (dict(volbaVykladu=dict(seskupeni=JOINT)), dict(dalsiTok=dict(prijato=1)),
+                       dict(ostatni=dict(skupinyDerivatu=dict(a=dict(prijmy=50)))),
+                       dict(broker=dict(udalosti=dict(rijen=dict(srazka=200))))):
+            self.rows[1]["udaje"]["ja"] = fields
+            with self.assertRaisesRegex(ValueError, "soukromé investice"):
+                self.compare(False)
+        del self.rows[1]["udaje"]["ja"]
+        self.data["subjekty"]["druhy"] = dict(druh="osoba", nazev="Druhý")
+        self.rows[0]["udaje"]["druhy"] = deepcopy(self.who)
+        with self.assertRaisesRegex(ValueError, "jednoho investora"):
+            self.compare(False)
+
+    def test_unavailable_year(self):
+        self.data.update(rok=2028, odhad=dict(rustPrumerneMzdy=5, rustMinimalniMzdy=3))
+        result = self.compare(strict=False)
+        self.assertEqual(len(result["vetve"]), 16)
+        self.assertTrue(all(b["stav"] == "mimoRozsah" for b in result["vetve"]))
+        self.assertTrue(all(s["stav"] == "neuplne" and s["jedinySpolecny"] is None for s in result["zavery"]))
+        with self.assertRaisesRegex(ValueError, "2028"):
+            self.compare()
+
+    def test_snapshot_changes(self):
+        def snapshot():
+            return snapshots.create(deepcopy(self.data), {}, notes=self.plan.notes(), views=True, subjects=["ja"])
+        before = snapshot()
+        self.goal["minimalniPrirustek"] = 176160
+        self.who["volbaVykladu"]["seskupeni"] = JOINT
+        diff = snapshots.compare(before, snapshot())
+        self.assertTrue(any("zaver.formulare" in field["pole"] for field in diff["prehled"]))
+        self.assertTrue(any("rozhodnuti." in field["pole"] for field in diff["prehled"]))
+        self.assertTrue(all("castky" not in change for change in diff["vysledky"]))
+        self.assertEqual({change["id"] for change in diff["vysledky"]}, {JOINT, SEPARATE})
+
+    def test_survey(self):
+        self.rows[1:] = []
+        option = dict(pole="a.mzda.ja", hodnoty=[50000, 70000])
+        self.data["pruzkumy"] = [dict(nazev="Výplata", zaklad="Bez výplaty", volby=[option],
+                                       subjekt="ja", cil="nejvyssiCistyPrijem")]
+        result = self.compare()
+        self.assertEqual(result["kombinace"], [2, 2, 2])
+        for doc in result["doklady"]:
+            self.assertEqual(doc["skupiny"][0]["nejlepsi"], ["Výplata 2"])
+        for key in ("volbaVykladu.seskupeni", "volbaVykladu", "ostatni.skupinyDerivatu",
+                    "ostatni.skupinyDerivatu.b.vydaje", "ostatni", "broker.udalosti.rijen.srazka"):
+            option["pole"] = "ja." + key
+            with self.assertRaisesRegex(ValueError, "nelze měnit"):
+                self.compare()
+        option.update(pole="a.mzda.ja", hodnoty=list(range(257)))
+        with self.assertRaisesRegex(ValueError, "257 × 2 × 2 = 1028.*Zužte"):
+            self.compare()
 
 
 if __name__ == "__main__":

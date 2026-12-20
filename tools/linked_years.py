@@ -22,8 +22,10 @@ def query(entry):
     registry = objects(source, "subjekty")
     values = deepcopy(objects(source, "udaje"))
     for key in registry:
-        objects(registry, key)
-        objects(values, key)
+        who = objects(registry, key)
+        fields = objects(values, key)
+        if who.get("druh") == "osoba" and "skupinyDerivatu" in objects(fields, "ostatni"):
+            raise ValueError(f"{key}.ostatni.skupinyDerivatu patří do samostatného ročního plánu bez přenosů.")
     data = dict(druh="propojeny", rok=entry["rok"], korekce=entry["korekce"], subjekty=registry,
                 varianty=[dict(nazev=source["nazev"], udaje=values)])
     if entry["odhad"] is not None:

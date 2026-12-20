@@ -170,7 +170,8 @@ class Document:
     def notes(self):
         """Podklady k vysledkum v poradi variant nebo let, mimo cisty vstup modelu."""
         def locate(key):
-            return self.broker_field(key) or key.startswith(("ostatni.skupinyDerivatu.", "volbaVykladu."))
+            path = key.partition(".")[2] if self.linked else key
+            return path.startswith(("broker.", "ostatni.skupinyDerivatu.", "volbaVykladu."))
         return [{key: site.position() if locate(key) else site.annotation()
                  for key, site in self.sites(part).items()
                  if locate(key) or site.status == "odhad" or site.origin or site.confirmed}
@@ -185,10 +186,13 @@ class Document:
             if part.imported:
                 entry["prevzato"] = part.imported
             sites = self.sites(part)
-            if (not self.series and not self.linked and "volbaVykladu.seskupeni" not in sites and
-                    any(within(key, "ostatni.skupinyDerivatu") for key in sites)):
-                entry["otevreneVyklady"] = [{"pole": "volbaVykladu.seskupeni", **part.site.position(),
-                                             "zprava": "Porovnejte obě možnosti příkazem vyklady."}]
+            if not self.series:
+                prefixes = [k + "." for k, s in self.data["subjekty"].items() if s["druh"] == "osoba"] if self.linked else [""]
+                for prefix in prefixes:
+                    field = prefix + "volbaVykladu.seskupeni"
+                    if field not in sites and any(within(key, prefix + "ostatni.skupinyDerivatu") for key in sites):
+                        entry.setdefault("otevreneVyklady", []).append(dict(
+                            pole=field, **part.site.position(), zprava="Porovnejte obě možnosti příkazem vyklady."))
             for key, site in sites.items():
                 if site.status in ("odhad", "chybi"):
                     group = "odhady" if site.status == "odhad" else "chybi"
@@ -222,7 +226,7 @@ class Document:
         for name in wanted:
             if not any(s.name == name for s in self.sections):
                 raise self.site.error(f"Varianta {name!r} v tomto scénáři není.")
-        if parents and wanted:
+        if parents and wanted and "pruzkum" not in self.data:
             wanted.update([s.base for s in self.sections if s.name in wanted and s.base])
         kept = []
         missing = {}
@@ -262,7 +266,12 @@ class Document:
                                   for v in raw if v["nazev"] in selected]
         self.sections = kept
         if self.linked and "pruzkumy" in self.data:
-            self.data["pruzkumy"] = [s for s in self.data["pruzkumy"] if s["zaklad"] in selected]
+            def retained(s):
+                candidates = s.get("kandidati", [])
+                return (s["zaklad"] in selected and
+                        (s["nazev"] == self.data.get("pruzkum") or not isinstance(candidates, list)
+                         or all(isinstance(k, str) and k in selected for k in candidates)))
+            self.data["pruzkumy"] = [s for s in self.data["pruzkumy"] if retained(s)]
         for part in kept:
             if part.name in detached:
                 self.detached[part.name] = part.base
@@ -336,7 +345,7 @@ SUBJECT_KINDS = ("osoba", "domacnost", "hypoteka", "firma", "sverenskyFond", "za
 SUBJECT = rf"({'|'.join(SUBJECT_KINDS)})\s+"
 DECLARE = re.compile(rf"{SUBJECT}({KEY})\s+({LABEL})")
 SURVEY = re.compile(rf"prozkoumej\s+({TITLE})\s+z\s+({TITLE})")
-SURVEY_OPTIONS = {"subjekt", "cil", "seskupitPodle"}
+SURVEY_OPTIONS = {"subjekt", "cil", "seskupitPodle", "kandidati", "firmy", "minimalniPrirustek"}
 
 
 def survey_data(section):
@@ -651,7 +660,11 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
     if survey is not None:
         if survey not in document.surveys:
             raise start.error("Průzkum v zadání chybí. Dostupné průzkumy – " + ", ".join(document.surveys))
-        names = [document.surveys[survey].base]
+        plan = next(s for s in data["pruzkumy"] if s["nazev"] == survey)
+        names = [plan["zaklad"]]
+        candidates = plan.get("kandidati")
+        if isinstance(candidates, list) and all(isinstance(k, str) for k in candidates):
+            names.extend(candidates)
         data["pruzkum"] = survey
     document.broker_pending(pending, names)
     document.select(names, ready, pending, parents)

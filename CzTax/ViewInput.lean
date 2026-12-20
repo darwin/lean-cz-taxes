@@ -32,7 +32,7 @@ def inputs (year : Nat) (j : InputObj) (mode : Mode) : Except String (Option (Fa
     if selected then throw s!"{j.path}.volbaVykladu: chybí ostatni.skupinyDerivatu"
     if let .compare _ := mode then throw s!"{path}: k porovnání potřebujete dvě skupiny"
     return none
-  if let .disabled := mode then throw s!"{path}: výklady zatím podporují jen samostatný roční plán jedné osoby"
+  if let .disabled := mode then throw s!"{path}: výklady vyžadují roční výpočet jedné osoby samostatně nebo v propojeném plánu"
   if j.fields.contains "spoluprace" then throw s!"{path}: výklady zatím nelze spojit se spoluprací manželů"
   if (other.getObjVal? "derivaty").isOk then throw s!"{path}: nelze spojit s ostatni.derivaty"
   let .obj entries := value | throw s!"{path}: očekávám objekt podle ID"

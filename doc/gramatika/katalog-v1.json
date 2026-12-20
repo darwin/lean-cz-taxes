@@ -77,10 +77,13 @@
     },
     "pruzkum": {
       "zdroj": "CzTax/Linked/Survey.lean",
-      "pravidlo": "Neprázdné seznamy různých hodnot stejného typu jako základ. Nejvýše 1 024 kombinací. Mzda může být částka nebo dvě pololetní částky.",
+      "pravidlo": "Nejvýše 1 024 kombinací včetně výkladů a režimů korekcí. Pro nejnizsiVyplata uveďte osobu, základ a jména variant bez dalších voleb. Jinak nabídněte neprázdné seznamy různých hodnot stejného typu jako základ. Mzda může být částka nebo dvě pololetní částky.",
       "pole": {
         "subjekt": {"typ": "id", "povinne": true, "popis": "Osoba nebo domácnost."},
-        "cil": {"typ": "text", "hodnoty": ["nejnizsiDan", "nejvyssiCistyPrijem"], "povinne": true, "popis": "nejnizsiDan porovná danPoBonusu, nejvyssiCistyPrijem porovná tokPoOdvodech. Samotné vyplaty k určení nejlepšího toku nestačí."},
+        "cil": {"typ": "text", "hodnoty": ["nejnizsiDan", "nejvyssiCistyPrijem", "nejnizsiVyplata"], "povinne": true, "popis": "nejnizsiDan porovná danPoBonusu, nejvyssiCistyPrijem porovná tokPoOdvodech. nejnizsiVyplata minimalizuje celkovou hrubou výplatu staršího zisku při dosažení cíle osobního toku."},
+        "minimalniPrirustek": {"typ": "halere", "povinneKdyz": {"cil": "nejnizsiVyplata"}, "priVynechani": "Bez cíle výplaty.", "popis": "Dolní mez rozdílu tokPoOdvodech proti pojmenovanému základu, včetně hranice."},
+        "kandidati": {"typ": {"seznam": "text"}, "povinneKdyz": {"cil": "nejnizsiVyplata"}, "priVynechani": "Bez cíle výplaty.", "jedinecne": true, "popis": "Názvy variant bez základu. Zachovejte stejné soukromé investice."},
+        "firmy": {"typ": {"seznam": "id"}, "povinneKdyz": {"cil": "nejnizsiVyplata"}, "priVynechani": "Bez cíle výplaty.", "jedinecne": true, "popis": "Firmy, za které sčítáme vyplaceno včetně ostatních společníků."},
         "seskupitPodle": {"typ": {"seznam": "text"}, "vychozi": [], "popis": "Cesty vybrané mezi měněnými poli.", "jedinecne": true}
       }
     },
@@ -346,7 +349,7 @@
     },
     "skupinaDerivatu": {
       "zdroj": "CzTax/ViewInput.lean",
-      "pravidlo": "Jen samostatná roční varianta jednotlivce 2025–2027 bez spolupráce. Dvě nepřekrývající se skupiny, stejná zdanitelnost i výdaje v obou hypotézách. Bez zaměstnaneckých opcí.",
+      "pravidlo": "Jeden investor za rok 2025–2027 samostatně nebo v propojeném plánu bez spolupráce manželů. Dvě nepřekrývající se skupiny, stejná zdanitelnost i výdaje v obou hypotézách. Bez zaměstnaneckých opcí.",
       "rozsiruje": "uhrnyDerivatu",
       "pole": {
         "vymezeni": {"typ": "text", "povinne": true, "popis": "Které obchody patří do této skupiny. Bez překryvu s druhou skupinou."}
@@ -356,7 +359,7 @@
       "zdroj": "CzTax/Input.lean",
       "pole": {
         "derivaty": {"typ": "derivaty", "priVynechani": "Bez ručního úhrnu.", "vylucuje": ["skupinyDerivatu"], "popis": "Posouzené roční úhrny jednoho druhu v § 10. Jednotlivé obchody model nezařazuje."},
-        "skupinyDerivatu": {"typ": {"mapa": "skupinaDerivatu", "klic": "id"}, "priVynechani": "Bez porovnání výkladů.", "vylucuje": ["derivaty"], "popis": "Právě dvě vymezené skupiny se stejnou zdanitelností v obou hypotézách. Jen samostatná roční varianta jedné osoby v letech 2025–2027."},
+        "skupinyDerivatu": {"typ": {"mapa": "skupinaDerivatu", "klic": "id"}, "priVynechani": "Bez porovnání výkladů.", "vylucuje": ["derivaty"], "popis": "Právě dvě vymezené skupiny se stejnou zdanitelností v obou hypotézách. Jeden investor v ročním plánu 2025–2027, i s firmami."},
         "cpPrijmy": {"typ": "halere", "vychozi": 0},
         "cpNaklady": {"typ": "halere", "vychozi": 0},
         "cpBezTestu": {"typ": "halere", "vychozi": 0, "popis": "Pouze zdanitelné příjmy z převodů cenných papírů bez nároku na hodnotové osvobození. Opce, futures ani jiné deriváty sem nepatří."},
@@ -636,6 +639,7 @@
       "rozsiruje": "dpfo",
       "pravidlo": "Při propojené mzdě vynechte zamestnani, mzdyPoMesicich, prace a dpp. Při automatických příjmech použijte dalsiTok místo tok. Výchozí hodnoty DPFO platí až při sestavení ročního vstupu osoby. Samotný tuzemský podíl na zisku tento vstup nevytvoří. Nulovou mzdu zadejte jen při potvrzení.",
       "pole": {
+        "volbaVykladu": {"typ": "volbaVykladu", "priVynechani": "U skupin derivátů lze bez volby jen porovnat obě hypotézy.", "vyzaduje": ["ostatni"]},
         "pouzeEvidence": {"typ": "priznak", "vychozi": false, "popis": "Při ano je dovoleno jen další pole rodice. Pro osobu se nepočítá přiznání."},
         "rodice": {"typ": {"seznam": "id"}, "vychozi": [], "popis": "Jiné deklarované osoby.", "jedinecne": true},
         "prohlaseniU": {"typ": ["id", {"mapa": {"seznam": "mesic"}, "klic": "firma"}], "priVynechani": "Při mzdě z firmy v plánu je povinné.", "popis": "Jeden plátce pro celý rok nebo seznamy měsíců podle firem. Prázdný objekt znamená žádné prohlášení."},

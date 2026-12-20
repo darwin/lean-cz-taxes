@@ -330,6 +330,39 @@ class LinkedStatementVisitTests(OwnerInvestorVisitTests):
         self.assertEqual(current["varianty"][3]["osoby"]["ja"]["zapocet"], 10000)
 
 
+class GroupingVisitTests(unittest.TestCase):
+    def test_return_with_selection(self):
+        folder = CASES / "2026-12-20-vyklady/24"
+        path = folder / "plan.md"
+        for name in ("vypis.csv", "poplatky.csv"):
+            self.assertEqual((folder / name).read_bytes(), (CASES / "2026-12-20-investor/23" / name).read_bytes())
+        options = ["--pruzkum", "Výplata", "--subjekt", "ja", "--strict"]
+        with tempfile.TemporaryDirectory() as tmp:
+            snapshot = Path(tmp) / "prvni.json"
+            with first_visit(folder / "opce.md") as source:
+                first = source.parent / "plan.md"
+                pending = query(first, "pending")["oddily"]
+                self.assertTrue(all(v["otevreneVyklady"][0]["pole"] == "ja.volbaVykladu.seskupeni" for v in pending))
+                query(first, "snapshot", *options, "--vyklady", "--obe-korekce", "--out", snapshot)
+                saved = snapshot.read_bytes()
+                original = json.loads(saved)
+            # Puvodni soubory uz nejsou dostupne. Druha navsteva prida pouze pracovni volbu.
+            initial = original["vysledek"]
+            data = compile_document(path, survey="Výplata").data
+            choice = data["varianty"][0]["udaje"]["ja"].pop("volbaVykladu")
+            self.assertEqual(choice, {"seskupeni": "derivatives.grouping.separate"})
+            self.assertEqual(original["vstup"], data)
+            current = query(path, "vyklady", *options, "--obe-korekce")
+            single = query(path, "run", *options)
+            self.assertEqual(single["rozhodnuti"], current["doklady"][1]["rozhodnuti"])
+            self.assertEqual([s["jedinySpolecny"] for s in current["zavery"]], ["Výplata C"] * 2)
+            self.assertEqual(initial["zavery"], current["zavery"])
+            self.assertFalse(any(v["ulozeno"] for v in initial["vetve"]))
+            self.assertEqual([v["hodnota"] for v in initial["vetve"]], [v["hodnota"] for v in current["vetve"]])
+            self.assertTrue(query(snapshot, "compare")["shodaVysledku"])
+            self.assertEqual(snapshot.read_bytes(), saved)
+
+
 class OwnerVisitTests(LinkedVisitCase):
     root = CASES / "2026-12-19-spolecnik"
 

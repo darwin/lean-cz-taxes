@@ -18,7 +18,8 @@ Příkaz `dpfo propojene` v [Linked.lean](Linked.lean) rozbalí varianty a páru
 [International.lean](Linked/International.lean) přiřadí přeshraniční převod a srážku příjemci.
 [Trusts.lean](Linked/Trusts.lean) sleduje role, zisk a jednotlivé zdroje ostatního majetku fondu.
 [People.lean](Linked/People.lean) sestaví zaměstnání, zavolá roční výpočet a vrátí plátcům náklady.
-[Survey.lean](Linked/Survey.lean) rozvine nabídky průzkumu do variant nad stejným základem.
+[Survey.lean](Linked/Survey.lean) ověří průzkum a rozvine nabídky nad stejným základem.
+[Decision.lean](Linked/Decision.lean) vybere nejnižší výplaty splňující cíl a dokazuje optimalitu společných vítězů.
 Vstup připraví `./cz-tax compile examples/scenare/spolecnik.md`.
 
 ## Jak výpočet spustit

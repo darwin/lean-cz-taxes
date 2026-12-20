@@ -22,7 +22,9 @@ def Result.groups (r : Result) : List (String × Fields) :=
   [("osoby", r.people), ("domacnosti", r.households), ("firmy", r.companies),
    ("fondy", r.funds), ("hypoteky", r.mortgages)]
 
-def evaluate (p : Plan) (params : Params) (forms : Bool) (cache : Cache) :
+abbrev Comparison := String × CzViews.Zdp.Dpfo.Derivatives.Grouping
+
+def evaluate (p : Plan) (params : Params) (forms : Bool) (cache : Cache) (view : Option Comparison) :
     Except String (Cache × Result) := do
   let adults ← p.adults
   let homes ← families p adults
@@ -44,7 +46,10 @@ def evaluate (p : Plan) (params : Params) (forms : Bool) (cache : Cache) :
     return { a with data := ← vatBusiness books id (← personalForeign id a.data cross) }
   for a in prepared do
     let id := a.id
-    let (next, answer) ← person params forms homes prepared a (receipts payments id) store
+    let mode := match view with
+      | some (who, g) => if id == who then ViewInput.Mode.compare g else .single
+      | none => .single
+    let (next, answer) ← person params forms homes prepared a (receipts payments id) store mode
     store := next
     people := (id, (ledgerFields books id).foldl (fun row x => row.setObjVal! x.1 x.2) answer.row) :: people
     costs := answer.costs ++ costs
@@ -97,11 +102,27 @@ def Result.json (r : Result) (name : String) (data : Json) (base : Option (Strin
     diffs ++ r.groups.map fun (group, rows) => (group, Json.mkObj rows))
 
 private def evaluateInput (params : Params) (forms : Bool) (registry : Registry) (cache : Cache)
-    (path : String) (data : Json) : Except String (Cache × Result) := do
+    (view : Option Comparison) (path : String) (data : Json) : Except String (Cache × Result) := do
   let obj ← inputObj (path ++ ".udaje") data (registry.map Prod.fst)
-  evaluate ⟨registry, obj, params.year⟩ params forms cache
+  evaluate ⟨registry, obj, params.year⟩ params forms cache view
 
-def run (data : Json) (epo : Bool := false) : Except String Json := do
+structure InputVariant where
+  name : String
+  path : String
+  data : Json
+  base : Option String
+
+structure Prepared where
+  root : InputObj
+  params : Params
+  forms : Bool
+  subjects : Registry
+  variants : List InputVariant
+  survey : Option Survey
+  investor : Option String
+  counts : List Nat
+
+def prepareRun (data : Json) (factors : List Nat := []) : Except String Prepared := do
   let root ← inputObj "$" data ["druh", "rok", "odhad", "korekce", "subjekty", "varianty", "pruzkumy", "pruzkum"]
   unless root.field "druh" .null == .str "propojeny" do throw "$.druh: očekávám propojeny"
   let _ ← requiredAmount root "rok"
@@ -110,57 +131,110 @@ def run (data : Json) (epo : Bool := false) : Except String Json := do
   let .arr variants := root.field "varianty" .null | throw "$.varianty: očekávám seznam"
   if variants.isEmpty then throw "$.varianty: chybí zadání"
   let mut earlier := []
-  let mut inputs := []
-  let mut results := []
-  let mut cache : Cache := {}
-  let mut rows := #[]
+  let mut inputs : Fields := []
+  let mut expandedRows : List InputVariant := []
+  let mut investors := []
   for (v, i) in variants.toList.zipIdx do
     let path := s!"$.varianty[{i}]"
     let raw ← inputObj path v ["nazev", "zaklad", "udaje"]
     let name ← label raw "nazev"
-    if (results.lookup name).isSome then throw s!"{path}.nazev: opakovaný název"
+    if (inputs.lookup name).isSome then throw s!"{path}.nazev: opakovaný název"
     let (expanded, _) ← expandBase path v earlier
     let .ok details := expanded.getObjVal? "udaje" | throw s!"{path}.udaje: chybí vstup"
-    let (next, res) ← evaluateInput params forms r cache path details
-    cache := next
-    let base := do
-      let .str k ← raw.fields.get? "zaklad" | none
-      return (k, ← results.lookup k)
+    let base := (raw.fields.get? "zaklad").bind fun v => v.getStr?.toOption
     earlier := (name, expanded, i, 1) :: earlier
     inputs := (name, details) :: inputs
-    results := (name, res) :: results
-    rows := rows.push (res.json name details base)
+    expandedRows := ⟨name, path, details, base⟩ :: expandedRows
+    investors := ((ids r "osoba").filter (grouped details) ++ investors).eraseDups
+  if investors.length > 1 then throw "$.varianty: výklady v plánu podporují jednoho investora"
   let plans ← surveys root r inputs
-  let mut extra := []
+  let mut active := none
   if has root "pruzkum" then
     let title ← label root "pruzkum"
     let some s := plans.find? (·.name == title) | throw "$.pruzkum: neznámý průzkum"
-    let some source := inputs.lookup s.base | throw "$.pruzkum: chybí základ"
+    active := some s
+  for s in plans do
+    checkCount "$.pruzkumy.volby" (s.counts ++ if active.any (·.name == s.name) then factors else [])
+  let counts := ((active.map Survey.counts).getD [variants.size]) ++ factors
+  if !factors.isEmpty then
+    checkCount "$.varianty" counts
+    let [id] := investors | throw "$.varianty: porovnání vyžaduje u jedné osoby dvě skupiny ostatni.skupinyDerivatu"
+    if active.any (·.subject != id) then throw "$.pruzkum: zvolte jako subjekt investora se skupinami"
+    for v in expandedRows do
+      let .ok value := v.data.getObjVal? id | throw s!"{v.path}.udaje.{id}: chybí investor"
+      let o ← inputObj (v.path ++ ".udaje." ++ id) value (keys "osoba")
+      let some _ ← ViewInput.inputs params.year o .single
+        | throw s!"{o.path}.ostatni.skupinyDerivatu: k porovnání potřebujete dvě skupiny"
+  return ⟨root, params, forms, r, expandedRows.reverse, active, investors.head?, counts⟩
+
+private def decidePayout (s : Survey) (goal : PayoutGoal) (results : List (String × Result)) :
+    Except String Decision := do
+  let flow (r : Result) := (r.people.lookup s.subject).bind (moneyField · "tokPoOdvodech")
+  let some base := results.lookup s.base | throw "$.pruzkum: chybí základ"
+  let offers ← goal.candidates.mapM fun name => do
+    let some r := results.lookup name | throw s!"$.pruzkum: chybí {name}"
+    let amounts ← goal.firms.mapM fun id => do
+      let some amount := (r.companies.lookup id).bind (intField · "vyplaceno")
+        | throw s!"$.pruzkum: chybí výplata firmy {id}"
+      pure amount
+    pure (⟨name, flow r, amounts.sum⟩ : Offer)
+  return ⟨goal, s.base, s.subject, flow base, offers⟩
+
+def compute (plan : Prepared) (forms : Bool) (view : Option Comparison := none) (epo : Bool := false) :
+    Except String (Json × Option Decision) := do
+  let root := plan.root
+  let params := plan.params
+  let assess := evaluateInput params forms plan.subjects
+  let mut results := []
+  let mut cache : Cache := {}
+  let mut rows := #[]
+  for v in plan.variants do
+    let (next, res) ← assess cache view v.path v.data
+    cache := next
+    let base := do
+      let k ← v.base
+      return (k, ← results.lookup k)
+    results := (v.name, res) :: results
+    rows := rows.push (res.json v.name v.data base)
+  let mut extra := []
+  let mut decision := none
+  if let some s := plan.survey then
     let some original := results.lookup s.base | throw "$.pruzkum: chybí výsledek základu"
     unless (original.people ++ original.households).any (·.1 == s.subject) do
       throw "$.pruzkum: cílový subjekt nemá výpočet"
-    extra := [("zakladPruzkumu", original.json s.base source none)]
-    rows := #[]
-    for (pairs, index) in s.combinations.zipIdx do
-      let trial := choose source pairs
-      let name := s!"{title} {index + 1}"
-      let options := Json.mkObj pairs
-      match evaluateInput params forms r cache s!"$.volby[{index}]" trial with
-      | .error e => rows := rows.push (Json.mkObj [("nazev", toJson name), ("volby", options), ("chyba", toJson e)])
-      | .ok (next, res) =>
-        cache := next
-        rows := rows.push ((res.json name trial (some (s.base, original))).setObjVal! "volby" options)
+    if let some goal := s.payout then
+      let d ← decidePayout s goal results
+      decision := some d
+      extra := [("rozhodnuti", d.json)]
+    else
+      let some base := plan.variants.find? (·.name == s.base) | throw "$.pruzkum: chybí základ"
+      extra := [("zakladPruzkumu", original.json s.base base.data none)]
+      rows := #[]
+      for (pairs, index) in s.combinations.zipIdx do
+        let trial := choose base.data pairs
+        let name := s!"{s.name} {index + 1}"
+        let options := Json.mkObj pairs
+        match assess cache view s!"$.volby[{index}]" trial with
+        | .error e => rows := rows.push (Json.mkObj [("nazev", toJson name), ("volby", options), ("chyba", toJson e)])
+        | .ok (next, res) =>
+          cache := next
+          rows := rows.push ((res.json name trial (some (s.base, original))).setObjVal! "volby" options)
   if epo then
     let docs := cache.assessed.zipWith (fun a raw =>
       Json.mkObj [("vstup", raw), ("epo", a.epo params)]) cache.inputs
-    return Json.mkObj [("varianty", .arr rows), ("doklady", .arr docs)]
+    return (Json.mkObj [("varianty", .arr rows), ("doklady", .arr docs)], none)
   let receipts := assessmentData params cache.assessed.toList
   let .ok (.arr records) := receipts.getObjVal? "varianty" | throw "Chybí doklady osob"
   let docs := records.zipWith (fun recd raw => recd.setObjVal! "vstup" raw) cache.inputs
-  return Json.mkObj ([("druh", .str "propojeny"), ("rok", toJson params.year),
+  let result := Json.mkObj ([("druh", .str "propojeny"), ("rok", toJson params.year),
     ("korekce", toJson (if forms then "formulare" else "zadne")), ("subjekty", root.field "subjekty" .null),
     ("pruzkumy", root.field "pruzkumy" (.arr #[])), ("pruzkum", root.field "pruzkum" .null),
     ("varianty", .arr rows), ("doklady", .arr docs)] ++ (estimateJson params).toList.map (("odhad", ·)) ++ extra)
+  return (result, decision)
+
+def run (data : Json) (epo : Bool := false) : Except String Json := do
+  let plan ← prepareRun data
+  return (← compute plan plan.forms none epo).1
 
 def command (data : Json) : Except String String := do return (← run data).compress
 

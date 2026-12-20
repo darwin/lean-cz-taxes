@@ -105,6 +105,21 @@ class ReportTests(TerminalCase):
         for item in ("6 004", "6 000", "derivatives.grouping.separate", "40 000"):
             self.assertIn(item, text)
 
+    def test_investor(self):
+        source = ROOT / "tests/zkousky/behy/2026-12-20-vyklady/24/plan.md"
+        page = self.visit("investor", source, "--pruzkum", "Výplata", "--vyklady", "--obe-korekce", script=False)
+        expect(page.locator("main > section").first).to_contain_text("Jediný společný vítěz · Výplata C")
+        expect(page.locator("tbody tr")).to_have_count(16)
+        expect(page.locator("details")).to_have_count(16)
+        for size in (DESKTOP, MOBILE, {"width": 320, "height": 640}):
+            page.set_viewport_size(size)
+            self.assertEqual(page.evaluate(LAYOUT), [])
+        single = self.visit("vyplata", source, "--pruzkum", "Výplata")
+        expect(single.locator("#current")).to_have_text("Výplata C")
+        expect(single.locator("#comparison")).to_contain_text("Bez výplaty")
+        expect(single.locator("#more")).to_contain_text("600 000 Kč")
+        expect(single.locator("#more")).to_contain_text("derivatives.grouping.separate")
+
     def test_owner(self):
         import owner
         import json

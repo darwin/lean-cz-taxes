@@ -211,13 +211,11 @@ def execute(args, document, term, notify):
     data = document.data
     if args.command == "vyklady" or getattr(args, "vyklady", False):
         from interpretations import execute as compare_views
-        if getattr(args, "subjekt", []) or getattr(args, "pruzkum", None):
-            raise document.site.error("Výklady zatím podporují jen samostatný rok a jednotlivce.")
         notify("Porovnávám výklady")
         try:
             return compare_views(args, document)
         except ValueError as error:
-            if str(error).removeprefix("chyba: ").startswith("$.varianty["):
+            if str(error).removeprefix("chyba: ").startswith(("$.varianty[", "$.pruzkumy[")):
                 raise document.model_error(error) from None
             raise
     if getattr(args, "obe_korekce", False):
@@ -347,7 +345,7 @@ def command_parser():
         if name in ("run", "diff", "years"):
             sub.add_argument("--detail", action="store_true", help="v terminálu doplnit podrobný rozpis")
         if name != "years":
-            selection(sub, name != "pending", linked=name not in ("pending", "vyklady"))
+            selection(sub, name != "pending", linked=name != "pending")
         else:
             subject_option(sub)
         if name != "pending":

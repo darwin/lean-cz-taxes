@@ -179,12 +179,16 @@ function render() {
   }
   const more = $("more");
   if (chosen.lines.length) more.append(box("Převody a rozdělení",chosen.lines,true));
-  if (data.best.length) more.append(box("Porovnání ve skupinách",data.best,true));
+  if (data.best.length) more.append(box(data.goal ? "Výběr podle cíle" : "Porovnání ve skupinách",data.best,true));
+  if (chosen.assumptions.length) more.append(box("Výklad a podklady",chosen.assumptions));
   more.append(box("Vstupy a jejich původ",chosen.source),box("Pravidla a předpoklady",[...data.notes,...data.rules]));
 }
 function reset() {
+  base.value = data.goal ? plans.findIndex(v => v.name === data.goal.zaklad) : 0;
   current.value = plans.length > 1 ? 1 : 0;
-  base.value = 0;
+  if (data.goal) {
+    current.value = data.goal.vitezove.length === 1 ? plans.findIndex(v => v.name === data.goal.vitezove[0]) : base.value;
+  }
   render();
 }
 $("pin").onclick = () => {base.value = current.value; render();};

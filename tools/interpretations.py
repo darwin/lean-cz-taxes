@@ -12,23 +12,47 @@ from presentation import correction_value
 from years import prior_losses
 
 
-def calculate(data, both, purpose, strict, notes=None, skipped=()):
-    if not isinstance(data, dict) or "roky" in data or "druh" in data or purpose in review.LINKED_PURPOSES:
-        raise ValueError("Výklady vyžadují samostatný rok a jednotlivce.")
+def personal(doc, index, subject):
+    row = doc["varianty"][index]
+    if doc.get("druh") == "propojeny":
+        person = row["osoby"][subject]
+        record = doc["doklady"][person["doklad"]]
+        return dict(record, pouziteVyklady=[dict(v, puvod=person.get("puvodVykladu", {}))
+                                            for v in record["pouziteVyklady"]])
+    return row
+
+
+def calculate(data, both, purpose, strict, notes=None, skipped=(), subjects=()):
+    if (not isinstance(data, dict) or "roky" in data or data.get("druh") not in (None, "propojeny")
+            or purpose in review.LINKED_PURPOSES):
+        raise ValueError("Výklady vyžadují jeden rok a osobní účel porovnání.")
+    if subjects and "druh" not in data:
+        raise ValueError("--subjekt patří jen k propojenému plánu.")
     if skipped and strict:
         raise ValueError("Přísné porovnání vyžaduje všechny požadované varianty včetně těch s otazníky.")
     bundle = run_model(dict(vstup=data, obeKorekce=both), "--views", parse_float=Decimal)
     year = bundle["rok"]
+    investor = bundle.get("subjekt")
+    if subjects and list(subjects) != [investor]:
+        raise ValueError(f"Pro výklady vyberte osobu se skupinami, --subjekt {investor}.")
     if purpose == "auto":
-        purpose = "tok" if any(v["castky"]["tokPoOdvodech"] is not None
-                               for b in bundle["vetve"] for v in b.get("data", {}).get("varianty", [])) else "odvody"
+        if investor:
+            survey = next((s for s in data.get("pruzkumy", []) if s["nazev"] == data.get("pruzkum")), {})
+            purpose = {"nejnizsiVyplata": "tok", "nejvyssiCistyPrijem": "tok", "nejnizsiDan": "dan"}.get(survey.get("cil"))
+            if not purpose:
+                purpose = "tok" if any(v["osoby"][investor]["tokPoOdvodech"] is not None
+                                       for b in bundle["vetve"] for v in b.get("data", {}).get("varianty", [])
+                                       if "chyba" not in v) else "dan"
+        else:
+            purpose = "tok" if any(v["castky"]["tokPoOdvodech"] is not None
+                                   for b in bundle["vetve"] for v in b.get("data", {}).get("varianty", [])) else "odvody"
     branches, receipts = [], []
     control = dict(ucel=purpose, uplne=not skipped, srovnatelne=not skipped, polozky=[], upozorneni=[])
     if skipped:
         control["vynechane"] = list(skipped)
     for batch in bundle["vetve"]:
         meta = {k: batch[k] for k in ("id", "revize", "nazev", "korekce", "otazka")}
-        meta["subjekt"] = "poplatnik"
+        meta["subjekt"] = investor or "poplatnik"
         if reason := batch.get("mimoRozsah"):
             if strict:
                 raise ValueError(reason)
@@ -37,20 +61,33 @@ def calculate(data, both, purpose, strict, notes=None, skipped=()):
                 branches.append(dict(meta, rok=year, varianta=name, stav="mimoRozsah", duvod=reason))
             continue
         computed = batch["data"]
-        checked = review.annual(computed, purpose)
-        review.annotate(checked, notes)
-        if strict:
-            review.require(checked)
-        receipt = build_receipt(computed, bundle["quotes"], notes)
+        if investor:
+            import linked
+            linked.attach_receipts(computed, bundle["quotes"])
+            receipt = linked.finish(computed, purpose, [investor], strict, notes, skipped)
+            receipt.update(id=meta["id"], revize=meta["revize"], otazka=meta["otazka"], nazev=meta["nazev"])
+            checked = receipt["kontrola"]
+            for row in receipt["varianty"]:
+                if "chyba" in row:
+                    branches.append(dict(meta, rok=year, varianta=row["nazev"], stav="nepripustne", duvod=row["chyba"]))
+                else:
+                    row["odvozeno"] = linked.derived_sources(row, receipt["doklady"])
+        else:
+            checked = review.annual(computed, purpose)
+            review.annotate(checked, notes)
+            if strict:
+                review.require(checked)
+            receipt = dict(build_receipt(computed, bundle["quotes"], notes), vstup=computed["vstup"], kontrola=checked)
         index = len(receipts)
-        receipts.append(dict(receipt, vstup=computed["vstup"], kontrola=checked))
+        receipts.append(receipt)
         control["uplne"] &= checked["uplne"]
         control["srovnatelne"] &= checked["srovnatelne"]
         start = len(control["polozky"])
         control["upozorneni"].extend(dict(n, index=start + n["index"], vyklad=meta["id"], korekce=meta["korekce"])
                                      for n in checked["upozorneni"])
-        for i, item in enumerate(checked["polozky"]):
-            row = receipt["varianty"][i]
+        columns = [i for i, v in enumerate(receipt["varianty"]) if "chyba" not in v]
+        for i, item in zip(columns, checked["polozky"]):
+            row = personal(receipt, i, investor)
             view, = row["pouziteVyklady"]
             control["polozky"].append(dict(item, vyklad=meta["id"], korekce=meta["korekce"]))
             losses = {key: value for _, key, value, _ in prior_losses(row["radky"]) if value is not None}
@@ -62,7 +99,8 @@ def calculate(data, both, purpose, strict, notes=None, skipped=()):
                                  hodnota=item["hodnota"] if item["srovnatelne"] else None,
                                  danPoBonusu=row["castky"]["danPoBonusu"], ztraty=losses,
                                  ulozeno=view["ulozenaVolba"] == view["id"], doklad=index, sloupec=i))
-    return dict(druh="vyklady", rok=year, obeKorekce=both, vetve=branches, doklady=receipts,
+    extra = {k: bundle[k] for k in ("subjekt", "kombinace", "zavery") if k in bundle}
+    return dict(druh="vyklady", rok=year, obeKorekce=both, vetve=branches, doklady=receipts, **extra,
                 rozdily=list(differences(branches)), kontrola=control)
 
 
@@ -118,6 +156,45 @@ def label(row):
     return f"{row['nazev']} {mode(row)}" + (" (uložená volba)" if row.get("ulozeno") else "")
 
 
+def decision_lines(goal):
+    yield (f"{goal['subjekt']} · základ {goal['zaklad']} · tok {money(goal['tokZakladu'])} · "
+           f"cíl alespoň o {money(goal['minimalniPrirustek'])} víc")
+    yield "Nejnižší hrubá výplata staršího zisku všem společníkům firem " + ", ".join(goal["firmy"])
+    if not goal["uplne"]:
+        yield "Chybí tok, nelze vybrat nejlepší možnost."
+    elif not goal["vitezove"]:
+        yield "Cíl nesplní žádná možnost."
+    else:
+        yield "Nejlepší možnosti · " + ", ".join(goal["vitezove"])
+    for row in goal["kandidati"]:
+        line = f"{row['nazev']} · přírůstek {money(row['prirustek'])} · vyplaceno {money(row['vyplaceno'])}"
+        yield line + " · " + (row["duvod"] or "splňuje cíl s nejnižší výplatou")
+
+
+def survey_sections(result):
+    from linked_report import best
+    for summary in result.get("zavery", []):
+        docs = [d for d in result["doklady"] if d["korekce"] == summary["korekce"]]
+        outcomes = {"jediny": f"Jediný společný vítěz · {summary['jedinySpolecny']}",
+                    "rozdil": "Výklady mají různé vítěze bez společné možnosti.",
+                    "remiza": "Remíza. Společné možnosti · " + ", ".join(summary["spolecni"]),
+                    "nesplnitelne": "Alespoň v jedné větvi nikdo nesplní cíl.",
+                    "neuplne": "Neúplné porovnání. Společného vítěze nelze určit."}
+        lines = [outcomes[summary["stav"]]]
+        if summary["uplne"]:
+            lines.append(" · ".join(f"{title} {'ano' if summary[key] else 'ne'}" for title, key in (
+                ("shoda osobních toků", "shodaCastek"), ("shoda pořadí toků", "shodaPoradi"),
+                ("shoda vítězů", "shodaVitezu"))))
+        for d in docs:
+            goal = d["rozhodnuti"]
+            outcome = ", ".join(goal["vitezove"]) or ("nikdo nesplní cíl" if goal["uplne"] else "chybí tok")
+            lines.append(f"{d['nazev']} ({d['id']}, revize {d['revize']}) · {outcome}")
+        yield "Rozhodnutí " + mode(summary), lines
+    for doc in result["doklady"]:
+        if doc.get("pruzkum"):
+            yield f"{doc['pruzkum']} · {label(doc)}", list(best(doc))
+
+
 def warnings_for(control):
     warnings = list(dict.fromkeys(review.warnings(control)))
     if not control["srovnatelne"]:
@@ -132,7 +209,7 @@ def summaries(result):
     groups = {}
     for row in branches:
         rows, notes = groups.setdefault(row["varianta"], ([], []))
-        if row["stav"] == "mimoRozsah":
+        if "duvod" in row:
             notes.append(f"{label(row)} · {row['duvod']}")
             continue
         values = [label(row), money(row["hodnota"])]
@@ -156,7 +233,7 @@ def descriptions(result):
     for b in result["vetve"]:
         if "doklad" not in b:
             continue
-        row = result["doklady"][b["doklad"]]["varianty"][b["sloupec"]]
+        row = personal(result["doklady"][b["doklad"]], b["sloupec"], b["subjekt"])
         lines = list(description(row["pouziteVyklady"][0]))
         for key, value in b["ztraty"].items():
             if value is not None and (value or key.startswith("ztrata ")):
@@ -175,6 +252,7 @@ def render(result, style="text"):
     purpose = review.PURPOSES[control["ucel"]][1]
     headers = ["Seskupení", purpose] + (["daň po bonusu"] if control["ucel"] != "dan" else [])
     groups, warnings = summaries(result), warnings_for(control)
+    surveys = list(survey_sections(result))
     if style == "html":
         from report_html import details, table
 
@@ -186,6 +264,8 @@ def render(result, style="text"):
                  '<meta name="viewport" content="width=device-width, initial-scale=1">',
                  f'<title>{title}</title><style>{css}</style><body><header><div class="bar">',
                  f'<span class="brand">cz-tax</span><h1>{title}</h1></div></header><main>']
+        for heading, items in surveys:
+            lines.append(f"<section><h2>{escape(heading)}</h2>{listing(items)}</section>")
         for name, (rows, notes) in groups.items():
             lines.append(f"<section><h2>{escape(name)}</h2>")
             if rows:
@@ -206,6 +286,8 @@ def render(result, style="text"):
         lines.extend(["", ("## " if md else "") + safe(heading), ""])
         lines.extend("- " + safe(item) for item in items)
 
+    for heading, items in surveys:
+        section(heading, items)
     for name, (rows, notes) in groups.items():
         values = [f"{row[0]} · {row[1]}" + (f" · {headers[2]} {row[2]}" if len(row) == 3 else "") for row in rows]
         section(f"{name} · {purpose}", values + notes)
@@ -217,7 +299,8 @@ def render(result, style="text"):
 
 
 def execute(args, document):
-    result = calculate(document.data, args.obe_korekce, args.ucel, args.strict, document.notes(), document.skipped)
+    result = calculate(document.data, args.obe_korekce, args.ucel, args.strict, document.notes(), document.skipped,
+                       args.subjekt)
     if args.command == "report":
         return render(result, "html" if args.html else "markdown")
     return money_json(result) if args.json else render(result)

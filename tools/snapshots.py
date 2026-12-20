@@ -134,10 +134,8 @@ def create(data, files, purpose="auto", strict=False, notes=None, notify=silent,
     linked = isinstance(data, dict) and data.get("druh") == "propojeny"
     if views:
         from interpretations import calculate as compare_views
-        if subjects:
-            raise ValueError("Výklady zatím podporují jen samostatný rok a jednotlivce.")
         notify("Porovnávám výklady")
-        result = compare_views(data, both, purpose, strict, notes, skipped)
+        result = compare_views(data, both, purpose, strict, notes, skipped, subjects)
     elif linked:
         if "roky" in data:
             from linked_years import calculate as calculate_linked
@@ -165,6 +163,8 @@ def create(data, files, purpose="auto", strict=False, notes=None, notify=silent,
                "otiskVstupu": digest(data), "predpisy": laws, "vysledek": result}
     if views:
         payload["schema"] = VIEWS_SCHEMA
+        if linked:
+            payload["subjekty"] = list(subjects)
     elif linked:
         payload.update(schema=LINKED_YEARS_SCHEMA if "roky" in data else LINKED_SCHEMA, subjekty=list(subjects))
     elif result.get("druh") == "dph":
@@ -244,6 +244,13 @@ def vat_rows(ledger, prefix=""):
 def rows(result):
     indexed = {}
     if result.get("druh") == "vyklady":
+        for batch in result["doklady"]:
+            if batch.get("druh") == "propojeny":
+                for (year, path), record in rows(batch).items():
+                    name, _, subject = path.rpartition(" / ")
+                    if subject != "osoby." + result["subjekt"]:
+                        key = (year, name, subject, batch["otazka"], batch["id"], batch["korekce"])
+                        indexed[key] = record
         for branch in result["vetve"]:
             key = tuple(branch[k] for k in ("rok", "varianta", "subjekt", "otazka", "id", "korekce"))
             if key in indexed:
@@ -251,6 +258,12 @@ def rows(result):
             if "doklad" in branch:
                 doc = result["doklady"][branch["doklad"]]
                 row = doc["varianty"][branch["sloupec"]]
+                if doc.get("druh") == "propojeny":
+                    from interpretations import personal
+                    person = row["osoby"][branch["subjekt"]]
+                    row = personal(doc, branch["sloupec"], branch["subjekt"])
+                    extra = {k: v for k, v in person.items() if k not in ("doklad", "puvodVykladu")}
+                    row = dict(row, castky={**row["castky"], **dict(fields(extra, "osoba"))})
             else:
                 row = {}
             indexed[key] = dict(row, vetev={k: branch[k] for k in ("revize", "stav", "duvod") if k in branch})
@@ -271,7 +284,10 @@ def rows(result):
                 for key, row in variant.get(group, {}).items():
                     i = row.get("doklad")
                     record = result["doklady"][i] if i is not None else {}
-                    values = {k: v for k, v in row.items() if k != "doklad"}
+                    if "puvodVykladu" in row:
+                        record = dict(record, pouziteVyklady=[dict(v, puvod=row["puvodVykladu"])
+                                                              for v in record["pouziteVyklady"]])
+                    values = {k: v for k, v in row.items() if k not in ("doklad", "puvodVykladu")}
                     if isinstance(values.get("dph"), dict):
                         vat = vat_rows(values.pop("dph"), "dph.")
                         record = dict(record, radky={**record.get("radky", {}), **vat["radky"]},
@@ -330,6 +346,13 @@ def references(result, section):
 def summary_fields(result):
     """Rozlisime zmenu prehledu let od zmeny jednotlivych dokladu."""
     data = {f"soucet.{key}": value for key, value in result.get("soucet", {}).items()}
+    for mode in result.get("zavery", []):
+        data["zaver." + mode["korekce"]] = mode
+    for doc in documents(result):
+        if "rozhodnuti" in doc:
+            data[f"rozhodnuti.{doc.get('id', '')}.{doc['korekce']}"] = doc["rozhodnuti"]
+        if "skupiny" in doc and "id" in doc:
+            data[f"skupiny.{doc['id']}.{doc['korekce']}"] = doc["skupiny"]
     for year in result.get("roky", []):
         for key in ("lhutaPriznani", "odhad", "poznamky", "ztraty"):
             if key in year:
@@ -433,7 +456,8 @@ def details(diff):
     for entry in diff["udaje"]:
         lines.append("Původ a jistota / " + show(entry))
     for entry in diff["prehled"]:
-        lines.append("Přehled let / " + show(entry))
+        title = "Rozhodnutí" if entry["pole"].startswith(("zaver.", "rozhodnuti.", "skupiny.")) else "Přehled let"
+        lines.append(title + " / " + show(entry))
     for entry in diff.get("podrobnosti", []):
         lines.append("Podrobnosti / " + show(entry))
     for section, label in (("podklady", "Podklady"), ("predpisy", "Znění předpisů"), ("pravidla", "Citace"),

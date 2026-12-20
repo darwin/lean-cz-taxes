@@ -68,6 +68,10 @@ def check(result, purpose, keys, notes=None, skipped=()):
     # U tehoz ID musi i automaticka volba merit ve vsech variantach tutez velicinu.
     questions = {k: chosen_purpose(result["subjekty"][k]["druh"], [subject(result, v, k) for v in valid], purpose)
                  for k in keys}
+    if goal := result.get("rozhodnuti"):
+        if goal["subjekt"] not in keys or purpose not in ("auto", "tok"):
+            raise ValueError("Pro cíl nejnizsiVyplata vyberte osobu z průzkumu a --ucel tok nebo auto.")
+        questions[goal["subjekt"]] = "tok"
     for index, variant in enumerate(result["varianty"]):
         if "chyba" in variant:
             continue
@@ -82,13 +86,13 @@ def check(result, purpose, keys, notes=None, skipped=()):
             pending = any(t["kPosouzeni"] and "statZdroje" in t and (t["prijemce"] in members or
                           t["platce"] == key) for t in variant["prevody"])
             item = dict(rok=result["rok"], nazev=variant["nazev"], subjekt=key, ucel=question, hodnota=amount,
-                        oddil=0 if result["pruzkum"] else index, uplne=amount is not None,
+                        oddil=0 if "volby" in variant else index, uplne=amount is not None,
                         srovnatelne=amount is not None and same and not pending)
             items.append(item)
 
-            def notice(message, code, severity):
+            def notice(message, code, severity, path=None):
                 notices.append(dict(id=code, druh=severity, rok=result["rok"], nazev=variant["nazev"],
-                                    index=len(items)-1, pole=f"{key}.{field}", zprava=message))
+                                    index=len(items)-1, pole=path or f"{key}.{field}", zprava=message))
 
             if "odhad" in result:
                 estimate = result["odhad"]
@@ -127,12 +131,17 @@ def check(result, purpose, keys, notes=None, skipped=()):
             for member in members:
                 doc = variant["osoby"].get(member, {}).get("doklad")
                 if doc is not None:
-                    for change in result["doklady"][doc]["korekce"]:
+                    record = result["doklady"][doc]
+                    for view in record.get("pouziteVyklady", []):
+                        notice(f"Hypotéza {view['nazev']} pro {member} ({view['id']}, revize {view['revize']}). "
+                               + view["predpoklad"] + " " + " ".join(view["omezeni"]), view["id"], "predpoklad",
+                               member + ".volbaVykladu.seskupeni")
+                    for change in record["korekce"]:
                         if not change["overeno"]:
                             notice(f"Korekce {change['id']} není ověřena pro tento rok.", "korekce", "predpoklad")
     control = dict(ucel=purpose, polozky=items, upozorneni=notices, uplne=all(i["uplne"] for i in items),
                    srovnatelne=all(i["srovnatelne"] for i in items))
-    if notes and result["pruzkum"]:
+    if notes and "volby" in valid[0]:
         # Kazda volba nahradi puvodni pole, tedy i priznak odhadu v zakladu.
         options = valid[0]["volby"]
         notes = [{k: v for k, v in notes[0].items() if not any(within(k, path) for path in options)}]
@@ -209,6 +218,8 @@ def derived_sources(row, docs):
         if person["doklad"] is None:
             continue
         prefix = f"doklady[{person['doklad']}].vstup."
+        if docs[person["doklad"]].get("pouziteVyklady"):
+            link(f"doklady[{person['doklad']}].pouziteVyklady", f"{who}.ostatni.skupinyDerivatu", f"{who}.volbaVykladu")
         if audit := docs[person["doklad"]].get("broker"):
             base = f"{who}.broker."
             method = base + "metodaKurzu"
@@ -325,17 +336,30 @@ def calculate(data, purpose, subjects, strict, notes=None, skipped=(), *, detail
         attach_receipts(result, bundle["quotes"])
     else:
         result = run_model(data, "propojene", parse_float=Decimal)
+    return finish(result, purpose, subjects, strict, notes, skipped)
+
+
+def finish(result, purpose, subjects, strict, notes=None, skipped=()):
+    """Stejne kontroly pro pevnou volbu a kazdou vetev porovnani."""
     if "odhad" in result:
         for variant in result["varianty"]:
             for group in ("osoby", "firmy", "fondy", "domacnosti"):
                 for record in variant.get(group, {}).values():
                     record["odhad"] = result["odhad"]
+    if notes:
+        for i, row in enumerate(result["varianty"]):
+            origin = notes[0 if "volby" in row else i]
+            for member, person in row.get("osoby", {}).items():
+                doc = person["doklad"]
+                if doc is not None and result["doklady"][doc].get("pouziteVyklady"):
+                    person["puvodVykladu"] = {k: v for k, v in origin.items()
+                                              if k.startswith((member + ".ostatni.skupinyDerivatu.", member + ".volbaVykladu."))}
     keys = selected(result, subjects)
     result["vyber"] = keys
     result["kontrola"] = check(result, purpose, keys, notes, skipped)
     if strict:
         review.require(result["kontrola"])
-    if result["pruzkum"]:
+    if "zakladPruzkumu" in result:
         result["skupiny"] = survey_groups(result)
     companies = [k for k in keys if result["subjekty"][k]["druh"] == "firma"]
     if len(companies) > 1:

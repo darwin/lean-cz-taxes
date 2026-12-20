@@ -37,6 +37,15 @@ def choice(value):
     return money_json(value) if not isinstance(value, str) else value
 
 
+def assumptions(result, row):
+    from interpretations import description
+    for key, person in row["osoby"].items():
+        if person["doklad"] is not None:
+            for view in result["doklady"][person["doklad"]].get("pouziteVyklady", []):
+                yield key + " · " + view["id"]
+                yield from description(dict(view, puvod=person.get("puvodVykladu", {})))
+
+
 def origins(result, row):
     base = result.get("zakladPruzkumu", row)
     positions = result["puvod"].get(base["nazev"], {})
@@ -113,6 +122,10 @@ def transfers(row, detail=False):
 
 
 def best(result):
+    if goal := result.get("rozhodnuti"):
+        from interpretations import decision_lines
+        yield from decision_lines(goal)
+        return
     if survey := active_survey(result):
         goal = "Nejnižší daň po bonusu" if survey["cil"] == "nejnizsiDan" else "Nejvyšší čistý tok"
         yield f"{goal} · {survey['subjekt']}"
@@ -170,6 +183,8 @@ def text(result, command, detail=False):
             if "zaklad" in row:
                 title += " proti variantě " + row["zaklad"]
             lines += ["", title]
+            if detail or command == "show":
+                lines.extend("  " + s for s in assumptions(result, row))
             if command == "show":
                 lines.extend("  " + s for s in origins(result, row))
             elif "volby" in row:
@@ -216,7 +231,8 @@ def render(result, html):
         if "chyba" in row:
             item["error"] = row["chyba"]
             continue
-        item["lines"] = list(transfers(row, detail=not result["pruzkum"]))
+        item["lines"] = list(transfers(row, detail="volby" not in row))
+        item["assumptions"] = list(assumptions(result, row))
         item["source"] = list(origins(result, row))
         item["subjects"] = [dict(key=k, name=name, values={f: str(n) if n is not None else None
                                                           for f, n in values.items()},
@@ -227,7 +243,7 @@ def render(result, html):
     for entry in result["kontrola"]["upozorneni"]:
         warnings.setdefault(entry["nazev"], []).append(entry["pole"] + " · " + entry["zprava"])
     data = dict(plans=plans, focus=result["vyber"], year=result["rok"], survey=result["pruzkum"],
-                best=list(best(result)), labels=LABEL, warnings=warnings, docs=result["doklady"],
+                best=list(best(result)), goal=result.get("rozhodnuti"), labels=LABEL, warnings=warnings, docs=result["doklady"],
                 rules=list(rule_lines(result)), notes=[v["text"] for v in result["vyklady"].values()])
     template = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
     return template.replace("__DATA__", money_json(data).replace("<", "\\u003c"))

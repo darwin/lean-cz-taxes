@@ -39,6 +39,7 @@ Každý rozhovor má stálé číslo. Název otevře zadání bez výsledků. V�
 | [21 · Cílová výplata ze tří firem](zadani/21.md) | Co když mi dvě firmy vyplatí podíl současně a výpis k odkupu ETF ještě nemám? |
 | [22 · Akcie, opce a futures u brokera](zadani/22.md) | Co lze spočítat bez derivátů a jak změní výsledek nižší zahraniční srážka? |
 | [23 · Společník s výpisem brokera](zadani/23.md) | Jak porovnat mzdu a podíly ze tří firem po opravě dividendy a doložení opcí? |
+| [24 · Změní seskupení opcí výběr firmy?](zadani/24.md) | Která možnost splní cíl s nejnižší výplatou všem společníkům? |
 
 ## Záznamy běhů
 
@@ -55,9 +56,10 @@ nebo libovolný výběr rozhovorů. Stejné číslo v různých bězích vždy o
 | [19. 12. 2026 · Roční úhrny derivátů](behy/2026-12-19-rocni-derivaty/README.md) | 22 | Codex CLI 0.179.0 | `gpt-6.3-astra` (`max`) | Agent odlišil posouzené úhrny od výpisu. Změnil pouze srážku u dividendy. |
 | [19. 12. 2026 · Společník s výpisem](behy/2026-12-19-investor/README.md) | 23 | Codex CLI 0.179.0 | `gpt-6.3-astra` (`max`) | Obě návštěvy vyžadovaly pomocný skript pro přenos mezi dvěma plány. |
 | [20. 12. 2026 · Výpis přímo u společníka](behy/2026-12-20-investor/README.md) | 23 | Codex CLI 0.179.0 | `gpt-6.3-astra` (`max`) | Jeden plán a dvě CSV stačily pro obě návštěvy. Všech sedm výsledků se shodlo s prvním během. |
+| [20. 12. 2026 · Seskupení a výplata](behy/2026-12-20-vyklady/README.md) | 24 | Codex CLI 0.179.0 | `gpt-6.3-astra` (`max`) | Řízená zkouška v jedné relaci. Uložení volby zachovalo původní porovnání i vítěze. |
 
-Verzi Codex CLI, přesné označení modelu a nastavení úsilí při uvažování (`effort`) jsme ověřili
-v metadatech relací zkoušených agentů. V každém z uvedených běhů bylo nastavení při obou návštěvách stejné.
+Verzi Codex CLI, označení modelu a nastavení úsilí (`effort`) jsme ověřili u běžících agentů.
+V každém z uvedených běhů bylo nastavení při obou návštěvách stejné.
 
 ## Jak zkoušku zopakovat
 
@@ -67,7 +69,7 @@ v metadatech relací zkoušených agentů. V každém z uvedených běhů bylo n
 2. Počkejte na otázky. Pak předejte upřesnění s případnými přílohami a nechte agenta uložit plán v Markdownu.
    Uschovejte si první verzi plánu, podklady a odpověď.
 3. V nové konverzaci předejte dalšímu agentovi plán s podklady a požadavek z druhé návštěvy.
-   U rozhovoru 19 přiložte i uložený snímek. Starší běhy si nechte pro vlastní srovnání.
+   U rozhovorů 19 a 24 přiložte i uložený snímek. Starší běhy si nechte pro vlastní srovnání.
 4. Porovnejte oba výpočty. Lze znovu získat první výsledek? Zůstaly sdílené podklady stejné?
    Vysvětlil agent, které údaje změnil a jak se projevily ve výsledku?
 
@@ -79,5 +81,6 @@ Do tabulky [Záznamy běhů](#záznamy-běhů) přidejte řádek s odkazem na no
 
 Po `lake build` přepočítá příkaz `python3 -BEs tests/test_visits.py` z kořene projektu obě návštěvy
 bez volání agentů. Pro automatické ověření dalšího běhu doplňte do [testu](../test_visits.py)
-jeho plány a očekávané výsledky. Hranici mezi návštěvami označuje v plánu `<!-- dalsi-navsteva -->`.
+jeho plány a očekávané výsledky. Hranici mezi návštěvami označuje `<!-- dalsi-navsteva -->`
+v plánu nebo u 24 v [podkladu opcí](behy/2026-12-20-vyklady/24/opce.md).
 [Správnost vůči nezávislým zdrojům](../../doc/overeni.md#vnější-případy) ověřujeme zvlášť.

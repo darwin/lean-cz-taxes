@@ -107,7 +107,7 @@ private def foreignDividend (o : InputObj) (data : Json) : Except String (Json �
   unless ← requiredFlag a "zahrnout" do return (data, none)
   return (mergePatch data patch, some (income - tax))
 
--- Klic je cely vstup v jedinem behu pro pevny rok a volbu korekci. Tuzemske podily DPFO nemeni.
+-- Tuzemske podily nemeni DPFO. Vstupy investora vcetne puvodnich skupin zustavaji soucasti klice. Tuzemske podily DPFO nemeni.
 structure Cache where
   indices : Std.TreeMap String Nat := {}
   assessed : Array Assessment := #[]
@@ -123,29 +123,34 @@ structure Annual where
 
 def prepare (p : Plan) (homes : List Family) (id : String) (index : Nat) (work : List Job) : Except String Annual := do
   let o ← p.get id
-  let mut data ← applyFamilies homes id o (only o ("broker" :: variantKeys))
+  let mut data ← applyFamilies homes id o (only o ("broker" :: "volbaVykladu" :: variantKeys))
   if !work.isEmpty then data := data.setObjVal! "prace" (← contracts index o work)
   else if has o "prohlaseniU" then throw s!"{o.path}.prohlaseniU: firma nevyplácí mzdu"
   let (raw, broker) ← expandBroker p.year o.path data
   if has o "zahranicniDividenda" && broker.any (fun b => (b.patch.getObjVal? "zapocetZahranicniDane").isOk) then
     throw s!"{o.path}.zahranicniDividenda: dividendy už vyplývají z výpisu"
+  if (data.getObjVal? "ostatni" >>= (·.getObjVal? "skupinyDerivatu")).isOk &&
+      homes.any (fun h => h.cooperation.any fun (src, dst, _) => id == src || id == dst) then
+    throw s!"{o.path}.ostatni.skupinyDerivatu: výklady zatím nelze spojit se spoluprací manželů"
   if broker.isSome && homes.any (fun h => h.cooperation.any fun (src, dst, _) => id == src || id == dst) then
     throw s!"{o.path}.broker: výpis zatím nelze spojit se spoluprací manželů"
   let (annual, abroad) ← foreignDividend o raw
   return ⟨id, annual, abroad, work, o, broker⟩
 
 def Cache.add (cache : Cache) (params : Params) (forms : Bool) (a : Annual)
-    (pair : Option (Json × Nat)) : Except String (Cache × Nat × Assessment) := do
+    (pair : Option (Json × Nat)) (mode : ViewInput.Mode) : Except String (Cache × Nat × Assessment) := do
   let ⟨id, data, _, _, o, broker⟩ := a
   let path := o.path
   let (source, column) := pair.getD (data, 0)
   -- Stejne rocni soucty mohou pochazet z ruznych radku vypisu.
   let original := if broker.isSome then source.setObjVal! "broker" (o.field "broker" .null) else source
-  let key := id ++ "." ++ toString column ++ "." ++ original.compress
+  let j ← inputObj path source annualVariantKeys
+  let view ← ViewInput.read params.year j mode
+  let applied := view.map fun v => (v.grouping.spec.id, v.grouping.spec.revision)
+  let key := (toJson (params.year, forms, id, column, applied, original)).compress
   if let some i := cache.indices.get? key then
     if let some r := cache.assessed[i]? then return (cache, i, r)
-  let j ← inputObj path source ("spoluprace" :: variantKeys)
-  let columns ← parseAnnualColumns params forms j id broker
+  let columns ← parseAnnualColumns params forms j id broker mode
   let some item := columns[column]? | throw s!"{path}: chybí poplatník"
   let audit := broker.map fun b => b.audit.setObjVal! "tokPodleVypisu" b.flow.json
   let v := { item with name := id, broker := audit }
@@ -196,7 +201,7 @@ structure Person where
   costs : List Pay
 
 def person (params : Params) (forms : Bool) (homes : List Family) (prepared : List Annual)
-    (a : Annual) (income : List Transfer) (cache : Cache) : Except String (Cache × Person) := do
+    (a : Annual) (income : List Transfer) (cache : Cache) (mode : ViewInput.Mode) : Except String (Cache × Person) := do
   let ⟨id, annual, abroad, work, o, broker⟩ := a
   let mut pair := none
   for (src, dst, spec) in homes.filterMap (·.cooperation) do
@@ -219,7 +224,7 @@ def person (params : Params) (forms : Bool) (homes : List Family) (prepared : Li
     let row := Json.mkObj (pay ++ missing ++ [("doklad", .null),
       ("upozorneni", toJson ("Chybí údaje pro roční daň osoby." :: reasons))])
     return (cache, ⟨row, []⟩)
-  let (next, i, r) ← cache.add params forms a pair
+  let (next, i, r) ← cache.add params forms a pair mode
   let costs : List Pay := work.flatMap fun job =>
     let rows := r.variant.insurance.filter (·.payer == some job.payer)
     rows.map fun i =>
