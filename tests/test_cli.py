@@ -1840,6 +1840,19 @@ class CommandLineTests(unittest.TestCase):
         self.assertNotIn("derivatives.scope", b["vyklady"])
         self.assertIn("CzLaw.Zdp.Dpfo.DerivativeIncome.gain", data["pravidla"])
 
+    def test_derivative_totals_and_loss(self):
+        for year in (2025, 2026, 2027, 2028):
+            estimate = {"odhad": dict(rustPrumerneMzdy=5, rustMinimalniMzdy=10)} if year == 2028 else {}
+            variants = [dict(zamestnani=589000, ostatni=dict(derivaty=dict(prijmy=180000, vydaje=cost)),
+                             drivejsiZtraty=[dict(rok=2024, zustatek=300000, uplatnit=300000)])
+                        for cost in (120000, 80000)]
+            self.input.write_text(json.dumps(dict(rok=year, varianty=variants, **estimate)))
+            result = invoke(DPFO, "--data", self.input)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            rows = json.loads(result.stdout)["varianty"]
+            self.assertEqual([v["radky"]["ztrata 2024: pro dalsi rok"] for v in rows], ["240 000", "200 000"])
+            self.assertEqual([v["castky"]["danPoBonusu"] for v in rows], [57510, 57510])
+
     def test_unknown_investment_keys(self):
         result = self.calculate({"varianty": [
             {"nazev": "A", "ostatni": {"futures": 500000, "cpPrijm": 200000}, "kapital": {"fond": 10}},

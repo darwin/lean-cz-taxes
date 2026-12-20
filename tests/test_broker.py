@@ -86,6 +86,19 @@ class BrokerTests(ScenarioCase):
                     self.assertEqual([(f.key, f.expected, f.action) for f in plan.fields],
                                      [(f.key, f.expected, f.action) for f in plans[0].fields])
 
+    def test_derivative_totals_and_credit(self):
+        # Druhy vstup kontroluje jen navazujici dan po omezeni vydaju.
+        event = dict(payment("2026-04-15", 100000), druh="dividenda", statZdroje="A",
+                     srazka=15000, sazbaSmlouvy=15, prostyZapocet=True)
+        broker = dict(metodaKurzu="jednotny", zaklad="obecny", udalosti=dict(duben=event))
+        variants = [dict(broker=broker, zamestnani=589000, ostatni=dict(derivaty=dict(prijmy=180000, vydaje=cost)))
+                    for cost in (120000, 80000)]
+        for mode, expected in (("zadne", [66510, 72510]), ("formulare", [66512, 72516])):
+            result = run_model(dict(rok=2026, korekce=mode, varianty=variants))
+            self.assertEqual([v["castky"]["danPoBonusu"] for v in result["varianty"]], expected)
+            self.assertTrue(annual(result, "dan")["uplne"])
+            self.assertFalse(annual(result, "auto")["uplne"])
+
     def test_manual_markdown_csv_and_epo(self):
         paths = [EXAMPLES / "broker.md", EXAMPLES / "broker-csv.md"]
         self.assertEqual(*[compile_document(p).data for p in paths])
