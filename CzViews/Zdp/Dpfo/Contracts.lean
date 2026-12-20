@@ -164,25 +164,48 @@ theorem excluded_expiry (p : Position) (h : p.expiredLong = true) :
     p.classify .mechanism = .denied ∧ p.classify .portfolio = .denied := by
   simp [Position.classify, Position.attaches, h]
 
-/-- Rozdeleni presnych castek do dvou roku nezavisi na tom, kterou vetvi byl rok pridelen. -/
+/-- Presne castky se pri rozdeleni do libovolne rady ruznych let zapocitaji prave jednou. -/
 def Entry.inYear (e : Entry) (year : Nat) (value : DerivativeIncome → Rat) : Rat :=
   if e.year == year then value e.amount else 0
 
-theorem allocation_conserved (items : List Entry) (a b : Nat) (hne : a ≠ b)
-    (value : DerivativeIncome → Rat) (h : ∀ e ∈ items, e.year = a ∨ e.year = b) :
-    (items.map (·.inYear a value)).sum + (items.map (·.inYear b value)).sum =
+private theorem entry_sum (e : Entry) (years : List Nat) (distinct : years.Nodup)
+    (value : DerivativeIncome → Rat) :
+    (years.map (fun y => e.inYear y value)).sum = if e.year ∈ years then value e.amount else 0 := by
+  induction years with
+  | nil => simp
+  | cons y ys ih =>
+    obtain ⟨hy, hys⟩ := List.nodup_cons.mp distinct
+    rw [List.map_cons, List.sum_cons, ih hys]
+    by_cases h : e.year = y
+    · simp [Entry.inYear, h, hy, Rat.add_zero]
+    · simp [Entry.inYear, h, Rat.zero_add]
+
+private theorem sum_years_add (years : List Nat) (f g : Nat → Rat) :
+    (years.map (fun y => f y + g y)).sum = (years.map f).sum + (years.map g).sum := by
+  induction years with
+  | nil => simp [Rat.add_zero]
+  | cons y ys ih =>
+    simp only [List.map_cons, List.sum_cons, ih]
+    ac_rfl
+
+theorem allocation_conserved (items : List Entry) (years : List Nat) (distinct : years.Nodup)
+    (value : DerivativeIncome → Rat) (covered : ∀ e ∈ items, e.year ∈ years) :
+    (years.map (fun y => (items.map (·.inYear y value)).sum)).sum =
       (items.map (fun e => value e.amount)).sum := by
   induction items with
-  | nil => simp [Rat.add_zero]
+  | nil =>
+    clear distinct covered
+    simp only [List.map_nil, List.sum_nil]
+    induction years with
+    | nil => rfl
+    | cons y ys ih => simp only [List.map_cons, List.sum_cons, ih, Rat.zero_add]
   | cons e tail ih =>
-    have step : e.inYear a value + e.inYear b value = value e.amount := by
-      rcases h e (by simp) with ha | hb
-      · simp [Entry.inYear, ha, hne, Rat.add_zero]
-      · simp [Entry.inYear, hb, Ne.symm hne, Rat.zero_add]
-    specialize ih (fun x hx => h x (List.mem_cons_of_mem _ hx))
+    have he := covered e (by simp)
+    specialize ih (fun x hx => covered x (List.mem_cons_of_mem _ hx))
     simp only [List.map_cons, List.sum_cons]
-    rw [← step, ← ih]
-    ac_rfl
+    rw [sum_years_add years (fun y => e.inYear y value) (fun y => (tail.map (·.inYear y value)).sum),
+        entry_sum e years distinct value, ih]
+    simp [he]
 
 theorem payments_preserved (p : Position) (a b : Policy) :
     (p.entries a).map (·.amount) = (p.entries b).map (·.amount) := by

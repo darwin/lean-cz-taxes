@@ -755,6 +755,24 @@ class PeriodTests(ScenarioCase):
         self.assertEqual([b["hodnota"] for b in result["vetve"]], [80000, -30000] * 4)
         self.assertTrue(all(b["hodnota"] == 50000 for b in result["celkem"]))
 
+    def test_year_without_payment(self):
+        closing = deepcopy(self.closing)
+        del self.closing["broker"]["kontrakty"]
+        row = closing["broker"]["kontrakty"]["zavreni"]
+        for field in ("den", "obchod", "narok", "vyporadani"):
+            row[field] = row[field].replace("2026", "2027")
+        self.data["roky"].append(dict(rok=2027, zmeny=closing))
+        result = calculate(self.data, False, "dan", True)
+        self.assertEqual(len(result["celkem"]), 4)
+        for total in result["celkem"]:
+            part = [b for b in result["vetve"] if b["id"] == total["id"]]
+            self.assertEqual([b["tokKontraktu"] for b in part], [80000, 0, -30000])
+            self.assertEqual(total["hodnota"], sum(b["hodnota"] for b in part))
+            entries = [e for b in part for view in receipt(result, b)["pouziteVyklady"]
+                       for e in view["vstupy"] if e["rok"] == b["rok"]]
+            self.assertCountEqual([e["id"] for e in entries], ["vypis", "zavreni"])
+            self.assertEqual(sum(e["prijmy"] - e["vydaje"] for e in entries), 50000)
+
     def test_future(self):
         def row(day, reason, amount=0, direction="zadny"):
             return event("f", reason, day, amount, direction, "future", "dlouha")
