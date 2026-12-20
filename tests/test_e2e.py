@@ -88,7 +88,8 @@ class E2ETests(unittest.TestCase):
             self.assertIn("**Agent**", part)
             self.assertIn("\n> ", part)
             root = folder / name
-            files = {f.name: sha256(f.read_bytes()).hexdigest() for f in root.iterdir()} if root.exists() else {}
+            files = {f.relative_to(root).as_posix(): sha256(f.read_bytes()).hexdigest()
+                     for f in root.rglob("*") if f.is_file()}
             self.assertEqual(files, visit["soubory"])
             for filename in files:
                 self.assertIn(f"]({name}/{filename})", part)
@@ -117,19 +118,34 @@ class E2ETests(unittest.TestCase):
 
     def replay(self, path, check):
         # Z textu rozhovoru ani z vystupu agenta nikdy nespoustime prikazy.
-        doc = compile_document(path)
+        views = check.get("vyklady")
+        ready = bool(check.get("chybi"))
+        doc = compile_document(path, ready=ready, survey=views["pruzkum"] if views else None)
         key = "roky" if doc.series else "varianty"
         if check["ucel"] == "inkaso":
             variants = query(path, "dph")["varianty"]
             self.assertEqual([v["penize"]["inkaso"] for v in variants], check["hodnoty"])
             return doc.data[key], variants
         args = ["--ucel", check["ucel"]]
+        if ready:
+            pending = query(path, "pending")["oddily"]
+            missing = {v["nazev"]: [item["pole"] for item in v["chybi"]] for v in pending if v["chybi"]}
+            self.assertEqual(missing, check["chybi"])
         if None not in check["hodnoty"]:
             args.append("--strict")
         if "subjekt" in check:
             args.extend(["--subjekt", check["subjekt"]])
-        result = query(path, "years" if doc.series else "run", *args)
+        if views:
+            return self.replay_views(path, doc, args, check)
+        selection = ["--ready"] if ready else []
+        result = query(path, "years" if doc.series else "run", *args, *selection)
         self.assertEqual(amounts(result), check["hodnoty"])
+        if None in check["hodnoty"] and not doc.series:
+            # Neurceny vysledek puvodni varianty nesmi skryt chybu v doplnene variante.
+            for item in result["kontrola"]["polozky"]:
+                if item["hodnota"] is not None:
+                    strict = query(path, "run", *args, "--varianta", item["nazev"], "--strict")
+                    self.assertEqual(amounts(strict), [item["hodnota"]])
         if survey := check.get("pruzkum"):
             choices = query(path, "run", *args, "--pruzkum", survey["nazev"])
             self.assertEqual(amounts(choices), survey["hodnoty"])
@@ -140,6 +156,25 @@ class E2ETests(unittest.TestCase):
                 self.assertEqual(group["nepripustne"], survey["nepripustne"])
                 self.assertEqual(group["hodnota"], survey["maximum"])
         return doc.data[key], result[key]
+
+    def replay_views(self, path, doc, args, check):
+        # Ulozena volba seskupeni smi zmenit jen vyber vetve, ne puvodni porovnani.
+        views = check["vyklady"]
+        args.extend(["--pruzkum", views["pruzkum"]])
+        result = query(path, "vyklady", *args, "--obe-korekce")
+        self.assertEqual(amounts(result), check["hodnoty"])
+        self.assertEqual([r["jedinySpolecny"] for r in result["zavery"]], views["vitezove"])
+        choice = views["volba"]
+        for branch in result["vetve"]:
+            self.assertEqual(branch.pop("ulozeno"), branch["id"] == choice)
+        if choice:
+            selected = query(path, "run", *args)
+            self.assertEqual(selected["rozhodnuti"]["vitezove"], views["vitezove"][:1])
+            for variant in doc.data["varianty"]:
+                person = variant["udaje"].get(check["subjekt"], {})
+                if "volbaVykladu" in person:
+                    self.assertEqual(person.pop("volbaVykladu"), {"seskupeni": choice})
+        return doc.data["varianty"], result["vetve"]
 
 
 if __name__ == "__main__":

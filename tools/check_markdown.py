@@ -11,11 +11,12 @@ from model_cli import ROOT
 
 def documents():
     yield from sorted(ROOT.glob("*.md"))
+    results = ROOT / "tests/e2e/vysledky"
     for folder in ("CzLaw", "CzFixes", "CzViews", "CzTax", "adrs", "doc", "backlog", "examples", "skills",
                    "tools", "tests", "validation"):
         for path in sorted((ROOT / folder).rglob("*.md")):
             # Soubory predane agentem uchovavame po bajtech, i kdyz obsahuji chybu.
-            if path.match("tests/e2e/vysledky/*/*/*/*.md"):
+            if path.is_relative_to(results) and len(path.relative_to(results).parts) > 3:
                 continue
             yield path
     # Generovana zneni v sources/esbirka overuje source_manifest.py podle SHA-256.
