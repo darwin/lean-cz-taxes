@@ -638,6 +638,15 @@ Příkaz vstup neupravuje. U více možných klíčů se stejnou vzdáleností n
 
 ## Výstup v terminálu
 
+Příkaz `pending` sdružuje zděděné otázky se stejným zdrojem. Nad skupinou uvádí všechny dotčené
+varianty. V JSON zůstává každá varianta samostatná. Příkaz `check` v terminálu doplní účel kontroly
+a navrhne příkaz k výpočtu se stejným výběrem.
+
+V propojeném plánu má každý vybraný subjekt vlastní sloupec. Příkaz `run` ukáže výsledky,
+`diff` jejich změny. Číslo ve sloupci **Proti** odkazuje na výchozí variantu daného řádku.
+Pomlčka označuje nedostupný rozdíl. Rozpis převodů a ostatních veličin otevřete pomocí `--detail`.
+U průzkumu uvidíte rovnou i přehled voleb.
+
 Tabulka se přizpůsobí šířce okna. Při zúžení zůstane v přehledu výsledek pro [vybraný účel](#stačí-údaje-pro-moji-otázku).
 Pokud se nevejde ani krátká tabulka, nástroj vypíše každou položku na samostatné řádky.
 Modrá zvýrazní vybranou částku, zelená úspěch, žlutá odhady a omezení, červená chyby.

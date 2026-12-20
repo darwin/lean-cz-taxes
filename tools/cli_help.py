@@ -18,7 +18,42 @@ def decimal_amount(text):
     return value
 
 
+def suggestion(word, choices, cutoff=0.65):
+    """Nabidneme jednu blizkou moznost. Zapis ani vyber nikdy neopravujeme sami."""
+    from difflib import get_close_matches
+    import unicodedata
+
+    def fold(name):
+        return "".join(c for c in unicodedata.normalize("NFD", name.casefold()) if not unicodedata.combining(c))
+
+    options = {fold(k): k for k in choices if isinstance(k, str) and k and k.isprintable() and len(k) <= 160}
+    matches = get_close_matches(fold(word), options, n=1, cutoff=cutoff) if len(word) <= 160 else []
+    if matches and options[matches[0]] != word:
+        return f" Možná jste mysleli `{options[matches[0]]}`."
+    return ""
+
+
+COMMAND_GROUPS = {
+    "Začínáme": ("init", "katalog"),
+    "Práce se scénářem": ("pending", "show", "compile"),
+    "Výpočty": ("run", "diff", "years", "dph", "vyklady"),
+    "Ověření": ("check", "kontrakty", "compare"),
+    "Zprávy a exporty": ("report", "epo", "snapshot"),
+    "Instalace": ("build", "doctor", "completion"),
+}
+
+
 class HelpFormatter(argparse.HelpFormatter):
+    def add_arguments(self, actions):
+        if len(actions) == 1 and isinstance(actions[0], argparse._SubParsersAction) and actions[0].dest == "command":
+            items = {a.dest: a for a in actions[0]._get_subactions()}
+            for title, names in COMMAND_GROUPS.items():
+                self.start_section(title)
+                super().add_arguments([items.pop(name) for name in names])
+                self.end_section()
+            return super().add_arguments(items.values())
+        return super().add_arguments(actions)
+
     def add_usage(self, usage, actions, groups, prefix=None):
         super().add_usage(usage, actions, groups, "Použití: " if prefix is None else prefix)
 
@@ -52,7 +87,11 @@ class CliParser(argparse.ArgumentParser):
             name, _, reason = message.partition(": ")
             if reason.startswith("invalid choice: "):
                 value = reason.removeprefix("invalid choice: ").partition(" (")[0]
-                message = f"Neplatná volba {value} pro {name}. Možnosti zobrazíte pomocí --help."
+                option = name.removeprefix("argument ")
+                keys = next((a.choices for a in self._actions if a.choices and
+                             (a.metavar == option or option in a.option_strings)), ())
+                hint = suggestion(value.strip("'\""), keys)
+                message = f"Neplatná volba {value} pro {name}." + (hint or " Možnosti zobrazíte pomocí --help.")
             elif reason.startswith("not allowed with argument "):
                 other = reason.removeprefix("not allowed with argument ")
                 message = f"Nelze zadat zároveň {name.removeprefix('argument ')} a {other}."

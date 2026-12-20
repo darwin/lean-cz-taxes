@@ -82,6 +82,25 @@ def broker_totals(group):
                f" · srážka {display(total['danKc'])} Kč")
 
 
+def pending_groups(entries):
+    """Dedene udaje se shodnym mistem, otazkou i vypoctenymi moznostmi spojime za rok."""
+    from model_cli import money_json
+    by_site = {}
+    for entry in entries:
+        name = entry.get("nazev") or entry.get("prevzato", {}).get("varianta")
+        for key in ("chybi", "odhady", "otevreneVyklady"):
+            for site in entry.get(key, []):
+                ref = (entry["rok"], key, money_json(site))
+                by_site.setdefault(ref, (site, []))[1].append(name)
+    groups = {}
+    for (year, key, _), (site, names) in by_site.items():
+        group = groups.setdefault((year, tuple(names)), dict(rok=year, nazev=", ".join(filter(None, names)),
+                                                             chybi=[], odhady=[], otevreneVyklady=[]))
+        group[key].append(site)
+    closed = [e for e in entries if not any(e.get(k) for k in ("chybi", "odhady", "otevreneVyklady"))]
+    return [*groups.values(), *closed]
+
+
 def pending(term, entries):
     blocks = []
     # Nejprve oddily s otaznikem, pak odhady a nakonec uzavrene oddily.
@@ -114,7 +133,10 @@ def notices(term, control):
     series = len({v["rok"] for v in control["polozky"]}) > 1
     for note in control["upozorneni"]:
         key = (note["id"], note["pole"], note["zprava"], note["druh"])
-        grouped.setdefault(key, []).append(str(note["rok"]) if series else note["nazev"])
+        owner = str(note["rok"]) if series else note["nazev"]
+        if subject := control["polozky"][note["index"]].get("subjekt"):
+            owner += " / " + subject
+        grouped.setdefault(key, []).append(owner)
     for (code, field, message, kind), owners in grouped.items():
         who = ", ".join(owners)
         if code == "vstup.odhad":
@@ -128,6 +150,7 @@ def notices(term, control):
 def check(term, info, control):
     summary = "Roky " + ", ".join(map(str, info["roky"])) if "roky" in info else (
         f"Rok {info['rok']}, počet variant {len(info['varianty'])}.")
+    summary += "  ·  " + ("Tuzemská DPH" if control["ucel"] == "dph" else purpose_label(control))
     if control["srovnatelne"]:
         status = term.pair("✓ V pořádku.", summary, "ok")
     else:

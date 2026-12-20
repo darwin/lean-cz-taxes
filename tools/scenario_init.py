@@ -143,6 +143,8 @@ def run(args, term, errors):
     except EOFError:
         print("\nZaložení scénáře bylo přerušeno.", file=sys.stderr)
         return 1
+    except BrokenPipeError:
+        raise
     except (ValueError, OSError, RuntimeError) as error:
         if args.json:
             print(money_json({"ok": False, "chyby": [{"druh": "init", "zprava": str(error)}]}), file=sys.stderr)

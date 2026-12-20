@@ -4,6 +4,7 @@
 import io
 import json
 import os
+import subprocess
 import threading
 import unittest
 from unittest.mock import patch
@@ -62,7 +63,10 @@ class TerminalTests(TerminalCase):
         self.assertEqual(self.tty("check", OSVC, TERM="dumb")[0], plain)
         self.assertEqual(self.tty("check", OSVC, "--plain")[0], plain)
         self.assertEqual(self.tty("--plain", "check", OSVC)[0], plain)
-        self.assertEqual(self.tty("check", OSVC, "--no-color")[0], "✓ " + plain.replace(". Rok", ".  Rok"))
+        status = self.tty("check", OSVC, "--no-color")[0]
+        self.assertIn("✓ V pořádku.", status)
+        self.assertIn("Čistý tok", status)
+        self.assertIn("cz-tax run", status)
         self.assertEqual(self.tty("check", OSVC, stderr=True), ("", plain))
 
     def test_pending_and_location(self):
@@ -82,6 +86,31 @@ class TerminalTests(TerminalCase):
         self.assertEqual(err, self.cli("check", PLAN, "--json", error=True))
         syntax, _ = self.tty("preklep", stderr=True, status=2)
         self.assertIn("--help", syntax)
+
+    def test_summary_and_hints(self):
+        template = ROOT / "examples/sablony/osvc.md"
+        self.assertEqual(self.cli("pending", template).count("osvc.zivnost"), 1)
+        self.assertEqual(len(json.loads(self.cli("pending", template, "--json"))["oddily"]), 2)
+        owner = EXAMPLES / "spolecnik.md"
+        text = self.tty("diff", owner, NO_COLOR="1")[0]
+        self.fits(text, 80)
+        self.assertLess(len(text.splitlines()), 30)
+        for part in ("+127 500", "−50 610", "Δ jan", "Základ 1", "Čistý tok".lower()):
+            self.assertIn(part, text)
+        self.assertIn("Skupina firem", self.tty("diff", owner, "--detail")[0])
+        self.fits(self.tty("run", owner, columns=32)[0], 32)
+        for args, hint in [(("dif",), "diff"), (("run", OSVC, "--varianta", "Skutecne vydaje"), "Skutečné výdaje"),
+                           (("katalog", "varianta", "osvc.vydaj"), "vydaje"), (("check", owner, "--subjekt", "jna"), "jan")]:
+            error = self.tty(*args, stderr=True, status=2 if args[0] in ("dif", "katalog") else 1)[0]
+            self.assertIn("`" + hint + "`", COLOR.sub("", error))
+        self.assertIn("cz-tax years", self.tty("run", YEARS, stderr=True, status=1)[0])
+
+    def test_closed_pipe(self):
+        with subprocess.Popen([ROOT / "cz-tax", "run", OSVC, "--json"], stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE) as proc:
+            proc.stdout.close()
+            self.assertEqual(proc.wait(timeout=30), 0)
+            self.assertEqual(proc.stderr.read(), b"")
 
     def test_unknown_field(self):
         path = self.write('rok 2026\nvarianta "A"\npouzij "udaje.md"')

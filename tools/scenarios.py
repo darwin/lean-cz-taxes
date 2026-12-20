@@ -5,6 +5,7 @@ from decimal import Decimal
 from pathlib import Path
 import re
 
+from cli_help import suggestion
 from model_cli import run_model
 from scenario_reader import ASSIGN, REMOVE, ScenarioError, Source, read_files, read_local, reference, statement_error
 from scenario_values import KEY, LABEL, PATH, TITLE, assigned_value, text_value
@@ -234,7 +235,8 @@ class Document:
         wanted = set(names)
         for name in wanted:
             if not any(s.name == name for s in self.sections):
-                raise self.site.error(f"Varianta {name!r} v tomto scénáři není.")
+                raise self.site.error(f"Varianta {name!r} v tomto scénáři není." +
+                                      suggestion(name, (s.name for s in self.sections)))
         if parents and wanted and "pruzkum" not in self.data:
             wanted.update([s.base for s in self.sections if s.name in wanted and s.base])
         kept = []

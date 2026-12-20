@@ -30,6 +30,7 @@ def pending(document, as_json, term):
     entries = list(document.pending())
     if as_json:
         return money_json({"verzeScenare": document.version, "oddily": entries})
+    entries = views.pending_groups(entries)
     if term:
         return views.pending(term, entries)
     lines = []
@@ -226,7 +227,7 @@ def execute(args, document, term, notify):
         raise document.site.error("Pro --obe-korekce zadejte také --vyklady.")
     if document.linked:
         from linked import execute as execute_linked
-        return execute_linked(args, document, notify)
+        return execute_linked(args, document, notify, term)
     if getattr(args, "subjekt", []) or getattr(args, "ucel", "") in review.LINKED_PURPOSES:
         raise document.site.error("Výběr subjektu a tento účel vyžadují propojený plán.")
     if document.series and args.command in ("run", "diff", "report", "dph"):
@@ -400,6 +401,32 @@ def command_parser():
     return parser, commands.choices
 
 
+def next_command(args, document, command=None):
+    """V napovede zachovame vyber, ucel i bezpecne uvozovky pro cestu."""
+    from shlex import join
+    if not command:
+        command = "years" if document.series else "dph" if scenario_vat.standalone(document.data) else "run"
+    parts = [sys.argv[0], command]
+    for key in ("root", "varianta", "subjekt", "pruzkum", "ready", "ucel", "strict"):
+        if command == "years" and key in ("pruzkum", "ready", "varianta"):
+            continue
+        if command == "dph" and key in ("pruzkum", "ucel", "strict"):
+            continue
+        value = getattr(args, key, None)
+        if not value or (key == "ucel" and value == "auto"):
+            continue
+        for item in value if isinstance(value, list) else [value]:
+            parts.append("--" + key)
+            if item is not True:
+                if str(item).startswith("-"):
+                    parts[-1] += "=" + str(item)
+                else:
+                    parts.append(str(item))
+    if str(args.file).startswith("-"):
+        parts.append("--")
+    return join([*parts, str(args.file)])
+
+
 def main():
     parser, commands = command_parser()
     args = parser.parse_args()
@@ -450,11 +477,17 @@ def main():
                                        survey=getattr(args, "pruzkum", None),
                                        views=args.command == "vyklady" or getattr(args, "vyklady", False))
                 output = pending(doc, args.json, term) if listing else execute(args, doc, term, notify)
+        if term and args.command == "check":
+            output += "\n" + term.pair("Výpočet", next_command(args, doc), "dim", "accent")
+        if term and args.command == "pending":
+            output += "\n\n" + term.line("Úplnost pro vybranou otázku ověří check s volbou --ucel.", "dim")
         print(output)
         if status:
             sys.exit(status)
     except KeyboardInterrupt:
         sys.exit(130)
+    except BrokenPipeError:
+        raise
     except (ValueError, OSError, ArithmeticError, RecursionError, RuntimeError) as error:
         control = error.control if isinstance(error, review.Incomplete) else None
         if control is not None:
@@ -468,4 +501,10 @@ def main():
             print(money_json(failure), file=sys.stderr)
         else:
             print(views.diagnostic(errors, error, control) if errors else error, file=sys.stderr)
+            if errors and args.command in ("run", "diff", "check", "years", "report"):
+                message = error.issues[0]["zprava"]
+                target = next((name for name in ("years", "run", "dph", "vyklady")
+                               if f"příkaz {name}" in message or f"použijte {name}" in message.lower()), None)
+                if target and target != args.command:
+                    print(errors.line(next_command(args, doc, target), "accent"), file=sys.stderr)
         sys.exit(1)

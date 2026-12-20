@@ -3,6 +3,7 @@
 import json
 import re
 
+from cli_help import suggestion
 from model_cli import ROOT
 from scenario_csv import BROKER_TABLES
 from scenario_reader import SUPPORTED_VERSIONS
@@ -100,7 +101,7 @@ def lookup(catalog, context, path):
                         rules[name] = rule
         if part is None:
             break
-        entry, named = step(catalog, current, part, named)
+        entry, next_named = step(catalog, current, part, named)
         csv = kind == "broker" if part in BROKER_TABLES else kind in ("dph", "dphPlanu")
         if csv and part in catalog["csv"] and index == len(parts) - 1:
             result["csv"] = catalog["csv"][part]
@@ -108,8 +109,10 @@ def lookup(catalog, context, path):
                 # Tabulky podrazenych radku se v CSV pripojuji pomoci ID rodice.
                 entry = dict(typ="text", zapis="csv", popis="Pouze import CSV. Ručně zadejte pod příslušný řádek.")
         if entry is None:
-            raise ValueError(f"V kontextu {context} nelze pokračovat částí {part}. Zkontrolujte cestu a indexy.")
-        current = entry
+            hint = suggestion(part, children(catalog, kind, named))
+            raise ValueError(f"V kontextu {context} nelze pokračovat částí {part}." +
+                             (hint or " Zkontrolujte cestu a indexy."))
+        current, named = entry, next_named
     result["definice"] = current
     result["zdroje"] = sources
     if parts and parts[-1] in catalog["znakProcenta"]:

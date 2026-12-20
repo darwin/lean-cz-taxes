@@ -6,7 +6,8 @@ import re
 import proofs
 from linked import GROUPS, PURPOSES, active_survey, subject
 from model_cli import money_json
-from scenario_views import location
+from presentation import display, signed
+from scenario_views import location, notices
 from scenarios import displayed_fields
 from terminal import safe
 
@@ -31,7 +32,7 @@ MODE = dict(zahranicniPodil="zahraniční podíl", zahranicniMatka="platba zahra
 def money(value, sign=False):
     if value is None:
         return "—"
-    return ("+" if sign and value > 0 else "") + f"{value:,}".replace(",", " ").replace(".", ",") + " Kč"
+    return (signed(value) if sign else display(value)) + " Kč"
 
 
 def choice(value):
@@ -159,6 +160,51 @@ def views(result, row, detail, all_subjects=False):
         yield k, meta["nazev"] + " [" + k + "]", current, delta
 
 
+def compact(term, result, command):
+    """Vypiseme zvoleny ucel pro kazdy subjekt. Rozdily pochazeji z Leanu."""
+    control = result["kontrola"]
+    items = {(i["nazev"], i["subjekt"]): i for i in control["polozky"]}
+    blocks = [term.line(f"Propojený plán {result['rok']}  ·  v Kč", "bold")]
+    if result["pruzkumy"]:
+        blocks.append(term.pair("Průzkumy (--pruzkum)", ", ".join(p["nazev"] for p in result["pruzkumy"])))
+    variants = [v for v in result["varianty"] if command != "diff" or "zaklad" in v or v["nazev"] in result["oddeleno"]]
+    if not variants:
+        blocks.append("Žádná odvozená varianta.")
+    numbers = {v["nazev"]: str(i) for i, v in enumerate(result["varianty"], 1)}
+    keys = result["vyber"]
+    questions = {i["subjekt"]: PURPOSES[i["ucel"]] for i in control["polozky"]}
+    for key in keys:
+        blocks.append(term.pair(key, f"{result['subjekty'][key]['nazev']} · {questions[key][1]}"))
+    rows = []
+    for v in variants:
+        name = v["nazev"]
+        base = v.get("zaklad", result["oddeleno"].get(name))
+        row = [numbers[name], name]
+        if command == "diff":
+            row.append(numbers.get(base, "—"))
+        for key in keys:
+            item = items[name, key]
+            if command == "run":
+                row.append(display(item["hodnota"]) if item["uplne"] else "—")
+                continue
+            group = GROUPS[result["subjekty"][key]["druh"]]
+            delta = v.get("rozdily", {}).get(group, {}).get(key, {}).get(questions[key][0])
+            valid = item["srovnatelne"] and items.get((base, key), {}).get("srovnatelne")
+            row.append(signed(delta) if valid else "—")
+        rows.append(row)
+    if command == "diff":
+        for name, number in numbers.items():
+            if not any(r[0] == number for r in rows):
+                blocks.append(term.pair(f"Základ {number}", name))
+        blocks.extend(term.line(f"{name} · základ {base} není ve výběru, rozdíl nelze určit.", "warn")
+                      for name, base in result["oddeleno"].items())
+    headers = ["Č.", "Varianta"] + (["Proti"] if command == "diff" else [])
+    headers += [("Δ " if command == "diff" else "") + k for k in keys]
+    blocks.append(term.table(headers, rows, right=range(2, len(headers))))
+    blocks.extend([notices(term, control), term.line("Další částky, změny a převody zobrazí --detail.", "dim")])
+    return "\n\n".join(filter(None, blocks))
+
+
 def text(result, command, detail=False):
     rows = result["varianty"]
     lines = [f"Propojený plán {result['rok']} · verze 1 · počet variant {len(rows)}"]
@@ -201,6 +247,8 @@ def text(result, command, detail=False):
             if command in ("show", "report") or detail or "skupinaFirem" in row:
                 lines.extend("  " + line for line in transfers(row, detail or command == "report"))
     if command == "check":
+        questions = {i["subjekt"]: PURPOSES[i["ucel"]][1] for i in result["kontrola"]["polozky"]}
+        lines.extend(f"{k} · {q}" for k, q in questions.items())
         lines.append("V pořádku." if result["kontrola"]["srovnatelne"] else "Omezené srovnání.")
     for warning in result["kontrola"]["upozorneni"]:
         lines.append(f"{warning['nazev']} · {warning['pole']} · {warning['zprava']}")

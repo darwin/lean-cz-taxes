@@ -10,4 +10,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "tools"))
 from scenario_cli import main
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+        sys.stdout.flush()
+    except BrokenPipeError:
+        # Ctenar roury (napr. head) skoncil drive. Pri ukonceni uz buffer neopakujeme.
+        import os
+        with open(os.devnull, "w") as sink:
+            os.dup2(sink.fileno(), sys.stdout.fileno())

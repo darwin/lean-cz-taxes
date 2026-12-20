@@ -3,6 +3,7 @@
 from decimal import Decimal
 from itertools import chain
 
+from cli_help import suggestion
 from model_cli import money_json, run_model, view_fields
 import review
 from scenarios import ancestors, leaves, within
@@ -26,16 +27,17 @@ def active_survey(result):
 def selected(result, requested):
     if len(set(requested)) != len(requested):
         raise ValueError("ID v --subjekt se opakuje.")
+    keys = [k for k, s in result["subjekty"].items() if s["druh"] != "hypoteka"
+            and any(subject(result, v, k) for v in result["varianty"])]
     for key in requested:
         if key not in result["subjekty"] or result["subjekty"][key]["druh"] == "hypoteka":
-            raise ValueError("Neznámý subjekt. Vyberte osobu, domácnost, firmu nebo fond.")
+            raise ValueError("Neznámý subjekt. Vyberte osobu, domácnost, firmu nebo fond." +
+                             (suggestion(key, keys) or (" Dostupná ID – " + ", ".join(keys) if keys else "")))
         if not any(subject(result, v, key) for v in result["varianty"] if "chyba" not in v) and any(
                 "chyba" not in v for v in result["varianty"]):
             raise ValueError(f"{key} je pouze v evidenci, nemá vlastní výpočet.")
     if requested:
         return list(requested)
-    keys = [k for k, s in result["subjekty"].items() if s["druh"] != "hypoteka"
-            and any(subject(result, v, k) for v in result["varianty"])]
     if survey := active_survey(result):
         keys.sort(key=lambda k: k != survey["subjekt"])
     return keys
@@ -415,8 +417,8 @@ def vat_command(data, args):
     return money_json(dict(rok=data["rok"], varianty=rows)) if args.json else "\n".join(lines)
 
 
-def execute(args, document, notify):
-    from linked_report import render, text
+def execute(args, document, notify, term=None):
+    from linked_report import compact, render, text
     if document.series:
         import linked_years
         return linked_years.execute(args, document, notify)
@@ -455,7 +457,10 @@ def execute(args, document, notify):
         if args.command == "diff":
             return money_json([v for v in result["varianty"] if "zaklad" in v or v["nazev"] in document.detached])
         return money_json(result)
-    output = text(result, args.command, getattr(args, "detail", False))
+    if term and args.command in ("diff", "run") and not args.detail and not result["pruzkum"]:
+        output = compact(term, result, args.command)
+    else:
+        output = text(result, args.command, getattr(args, "detail", False))
     if getattr(args, "vety", False):
         import proofs
         output += proofs.appendix(result)

@@ -1,12 +1,12 @@
 """Cteni bloku dane, vlozenych podkladu a hodnot bez provadeni uzivatelskeho kodu."""
 
 from dataclasses import dataclass, replace
-from difflib import get_close_matches
 import hashlib
 from itertools import chain
 from pathlib import Path
 import re
 
+from cli_help import suggestion
 from scenario_values import FIELD, PATH, QUOTED, text_value
 
 
@@ -23,9 +23,8 @@ def pointer(issue):
 
 def statement_error(site, line, message, commands):
     word = line.split()[0]
-    matches = get_close_matches(word, commands, n=1, cutoff=0.75)
-    if matches and matches[0] != word:
-        return site.error(f"Neznámý příkaz. Možná jste mysleli `{matches[0]}`.", word)
+    if hint := suggestion(word, commands, cutoff=0.75):
+        return site.error("Neznámý příkaz." + hint, word)
     return site.error(message)
 
 
