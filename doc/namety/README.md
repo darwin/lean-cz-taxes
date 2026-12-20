@@ -1,0 +1,23 @@
+# Náměty a rešerše
+
+[Dokumentace](../README.md) · [Rozvoj modelu](../rozvoj.md)
+
+Když se k nápadu po čase vrátíme, chceme vědět, koho se problém týkal, zda stále trvá
+a co už jsme vyzkoušeli. Proto tu spolu s návrhy uchováváme jejich motivaci, zdroje a výsledky pokusů.
+Zápis neslibuje realizaci ani neurčuje pořadí práce.
+
+| Zapsáno | Námět | Motivace | Dosavadní zjištění |
+| --- | --- | --- | --- |
+| 20. 12. 2026 | [Studijní materiály z daňového modelu](studijni-materialy.md) | Student potřebuje poznat, kdy se při změně zadání změní i postup, a ověřit si vlastní zdůvodnění. | U registrace k DPH jsme ověřili shodu stromu s výpočtem a vyzkoušeli samostatné hodnocení výsledku a důvodu. |
+
+## Jak přidat námět
+
+**Každý námět začněte motivací.** Popište konkrétní situaci. Kdo se v ní ocitá, čeho chce dosáhnout
+a co mu v tom dnes brání? Podle čeho pozná, že mu řešení pomohlo? Pak vysvětlete, jak by mohl pomoci model.
+
+Pro krátký nápad stačí řádek v přehledu. Delší rešerši dejte do souboru podle tématu,
+například `studijni-materialy.md`. Za úvodní oddíl **Motivace** přidejte návrh, zdroje,
+výsledky dosavadních pokusů a otevřené otázky.
+
+Když z námětu vznikne konkrétní zadání, odkažte z [backlogu](../../BACKLOG.md) na původní rešerši.
+Ta tu zůstane i po dokončení práce. Přijatá rozhodnutí o architektuře mají [vlastní přehled](../../adrs/README.md).
