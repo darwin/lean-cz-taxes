@@ -1,4 +1,6 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
+# Just 1.21 v Ubuntu 24.04 podporuje predani argumentu pres "$@" jen jako globalni nastaveni.
+set positional-arguments
 
 bulk := ".tmp/esel/.bulk"
 rumdl_version := "0.4.2"
@@ -21,7 +23,6 @@ check-docs: rumdl build
     python3 -BEs tests/test_grammar.py
 
 # priprav oddelene adresare pro obe navstevy, bez volani agentu
-[positional-arguments]
 e2e-prepare +args: build
     python3 -BEs tests/e2e_prepare.py "$@"
 
