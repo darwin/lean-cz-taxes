@@ -28,6 +28,11 @@ Jako první zvážíme běžný byt, dům nebo pozemek s doloženými místními
 - [Vlastní dotaz finanční správě k opcím](backlog/backlog_dotaz_fs_opce.md) se syntetickými příklady
   zjistí nezávazný postoj správce daně k propadlé opci, roku prémie a druhu příjmu.
 
+### Zahraniční zápočet
+
+- [Celé koruny u zápočtu jako porovnání výkladů](backlog/backlog_dpfo_zapocet_vyklady.md) ukáže dopad
+  zaokrouhlení dolů, nahoru a matematicky bez potvrzení jedné částky.
+
 ### Další mzdové odvody
 
 - [Slevy na sociálním pojistném zaměstnance a zaměstnavatele](backlog/backlog_mzdy_slevy.md)
