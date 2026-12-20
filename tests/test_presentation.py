@@ -70,6 +70,31 @@ class PresentationTests(TerminalCase):
         self.assertIn('class="highlight"><th scope="row">Peněžní tok po DPFO a pojistném</th><td>390 072 Kč', html)
         self.assertIn("Paušální zálohy (109 944 Kč) jsou o 16 Kč vyšší", html)
 
+    def test_annual_summary(self):
+        output = self.tty("run", OSVC, NO_COLOR="1")[0]
+        self.assertIn("390 056 Kč", output)
+        self.assertIn("beze změny hodnot", output)
+        self.assertIn("podmínek vstupu", output)
+        changes = self.tty("diff", OSVC, "--detail", NO_COLOR="1", columns=120)[0]
+        self.assertIn("zbude o 31 896 Kč více", changes)
+        self.assertIn("600 000 Kč → 500 000 Kč", changes)
+        limited = self.write("rok 2026\nvarianta A\nzamestnani = 100000\nvarianta B z A\nzamestnani = 200000")
+        self.assertNotIn("zbude", self.tty("diff", limited, "--ucel", "tok")[0])
+
+    def test_private_report(self):
+        for suffix, args in [("html", ("--html",)), ("md", ())]:
+            path = self.root / ("zpráva." + suffix)
+            call = ("report", OSVC, *args, "--out", path)
+            self.assertIn("uložena", self.cli(*call))
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+            self.assertEqual(path.read_text(encoding="utf-8"), self.cli("report", OSVC, *args))
+            path.write_text("Původní", encoding="utf-8")
+            self.assertIn("existuje", self.cli(*call, error=True))
+            self.assertEqual(path.read_text(encoding="utf-8"), "Původní")
+        missing = self.root / "bez-výsledku.md"
+        self.cli("report", OSVC, "--ucel", "doplatek", "--strict", "--out", missing, error=True)
+        self.assertFalse(missing.exists())
+
     def test_paid_cash_requires_matching_balances(self):
         record = {"castky": {"odvody": 100, "tokPoOdvodech": 200}, "radky": {
             "pausalni: uhrn zaloh § 38lk": 98, "pausalni: rozdil rocniho modelu proti zaloham": 2,

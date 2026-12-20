@@ -183,6 +183,7 @@ def incomplete_error(control, document, file):
 
 
 def vat_scenarios(data, args):
+    from presentation import display
     from legal_form import text
     calculated = scenario_vat.calculate(data, args.formy)
     result = calculated["varianty"]
@@ -193,16 +194,16 @@ def vat_scenarios(data, args):
         name = vat["nazev"]
         state, cash = vat["konecRoku"], vat["penize"]
         start = state["platceOd"] or "nevzniká"
-        lines += [name, f"Obrat {state['obrat']} Kč, plátcovství od {start}",
-                  f"Fakturace {cash['fakturace']} Kč, inkaso {cash['inkaso']} Kč, tok {cash['tok']} Kč"]
+        lines += [name, f"Obrat {display(state['obrat'])} Kč, plátcovství od {start}",
+                  f"Fakturace {display(cash['fakturace'])} Kč, inkaso {display(cash['inkaso'])} Kč, tok {display(cash['tok'])} Kč"]
         for period in vat["priznani"]:
-            lines.append(f"{period['od']} až {period['do']}  výstup {period['vystup']} Kč  "
-                         f"odpočet {period['odpocet']} Kč  daň {period['vlastniDan']} Kč  "
-                         f"nadměrný odpočet {period['nadmernyOdpocet']} Kč  lhůta {period['lhuta']['den']}")
+            lines.append(f"{period['od']} až {period['do']}  výstup {display(period['vystup'])} Kč  "
+                         f"odpočet {display(period['odpocet'])} Kč  daň {display(period['vlastniDan'])} Kč  "
+                         f"nadměrný odpočet {display(period['nadmernyOdpocet'])} Kč  lhůta {period['lhuta']['den']}")
             for number in ("1", "2", "40", "41"):
                 for entry in period["radky"][number]["doklady"]:
                     lines.append(f"  ř. {number}  {entry['id']}  {entry['druh']}  "
-                                 f"základ {entry['zaklad']} Kč  DPH {entry['dan']} Kč")
+                                 f"základ {display(entry['zaklad'])} Kč  DPH {display(entry['dan'])} Kč")
         if args.formy:
             lines.append(text(vat["srovnani"]))
         lines.append("")
@@ -366,6 +367,7 @@ def command_parser():
             view_options(sub, name == "vyklady")
         if name == "report":
             sub.add_argument("--html", action="store_true", help="HTML místo Markdownu")
+            sub.add_argument("--out", type=Path, metavar="SOUBOR", help="nová soukromá zpráva bez přepsání")
         else:
             sub.add_argument("--json", action="store_true", help="strojový výstup a chyby v JSON")
     inspect = commands.add_parser("kontrakty", help="Ověřit průběh opcí a futures a hotovost na účtech",
@@ -477,6 +479,15 @@ def main():
                                        survey=getattr(args, "pruzkum", None),
                                        views=args.command == "vyklady" or getattr(args, "vyklady", False))
                 output = pending(doc, args.json, term) if listing else execute(args, doc, term, notify)
+        if args.command == "report" and args.out:
+            from private_files import write_private
+            from terminal import safe
+            try:
+                write_private(args.out, output + "\n")
+            except (OSError, ValueError) as error:
+                print(safe(f"Zprávu nelze uložit do {args.out}. {error}"), file=sys.stderr)
+                sys.exit(1)
+            output = safe(f"Zpráva uložena do {args.out}.")
         if term and args.command == "check":
             output += "\n" + term.pair("Výpočet", next_command(args, doc), "dim", "accent")
         if term and args.command == "pending":

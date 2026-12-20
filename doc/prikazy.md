@@ -73,7 +73,7 @@ Použitelnost závisí i na zvoleném souboru a [účelu výpočtu](scenare.md#s
 | `show SCÉNÁŘ.md` | Rozbalené vstupy a původ | `--root ADRESÁŘ`, `--varianta NÁZEV`, `--ready`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--strict`, `--json` |
 | `run SCÉNÁŘ.md` | Roční výsledek | `--root ADRESÁŘ`, `--detail`, `--vety`, `--varianta NÁZEV`, `--ready`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--strict`, `--json` |
 | `diff SCÉNÁŘ.md` | Rozdíly | `--root ADRESÁŘ`, `--detail`, `--varianta NÁZEV`, `--ready`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--strict`, `--vyklady`, `--obe-korekce`, `--json` |
-| `report SCÉNÁŘ.md` | Zpráva v Markdownu | `--root ADRESÁŘ`, `--varianta NÁZEV`, `--ready`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--strict`, `--vyklady`, `--obe-korekce`, `--html` |
+| `report SCÉNÁŘ.md` | Zpráva v Markdownu | `--root ADRESÁŘ`, `--varianta NÁZEV`, `--ready`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--strict`, `--vyklady`, `--obe-korekce`, `--html`, `--out SOUBOR` |
 | `years SCÉNÁŘ.md` | Roční výsledky a přenosy | `--root ADRESÁŘ`, `--detail`, `--subjekt ID`, `--ucel ÚČEL`, `--strict`, `--json` |
 | `kontrakty SCÉNÁŘ.md` | Pozice, platby před daní a zůstatky účtů | `--root ADRESÁŘ`, `--varianta NÁZEV`, `--subjekt ID`, `--strict`, `--json` |
 | `vyklady SCÉNÁŘ.md` | Porovnání výkladů | `--root ADRESÁŘ`, `--detail`, `--vety`, `--varianta NÁZEV`, `--ready`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--strict`, `--obe-korekce`, `--json` |

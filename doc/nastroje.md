@@ -126,11 +126,13 @@ na okolí zlomu a mezi dva sousední úseky může vložit krátký přechodový
 `python3 tools/report.py examples/scenare/osvc.md` sestaví z dokladu srovnání variant v Markdownu.
 Stejný výstup pro Markdown dává `./cz-tax report examples/scenare/osvc.md`. S přepínačem
 `--html` dostanete samostatnou stránku pro prohlížeč. Zvolte nový soubor mimo repozitář.
-Přesměrování `>` může přepsat starší zprávu ještě před kontrolou vstupu.
+Volba `--out` uloží zprávu do nového souboru v existující složce. Odmítne i existující symbolický odkaz.
+Bez této volby se výsledek vypíše na standardní výstup. Přesměrování `>` může přepsat starší zprávu
+ještě před kontrolou vstupu.
 
 ```bash
-./cz-tax report examples/scenare/osvc.md --html > ~/srovnani.html
-./cz-tax report examples/denik/2026/plan.md --varianta Skutečnost --ucel doplatek --html > ~/doplatek.html
+./cz-tax report examples/scenare/osvc.md --html --out ~/srovnani.html
+./cz-tax report examples/denik/2026/plan.md --varianta Skutečnost --ucel doplatek --html --out ~/doplatek.html
 ```
 
 ![Porovnání tří variant OSVČ a složení odvodů v prvním pásmu](obrazky/zprava.png)

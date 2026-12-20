@@ -385,6 +385,7 @@ def finish(result, purpose, subjects, strict, notes=None, skipped=()):
 
 
 def vat_command(data, args):
+    from presentation import display
     if args.formy:
         raise ValueError("Pro --formy vyberte samostatnou evidenci DPH.")
     result = run_model(data, "propojene", parse_float=Decimal)
@@ -408,11 +409,11 @@ def vat_command(data, args):
                 continue
             status, cash = vat["konecRoku"], vat["penize"]
             included = "již zahrnuto" if who["dphZahrnuto"] else "přeneseno z evidence"
-            lines.append(f"  {k} · obrat {status['obrat']} Kč · plátce od {status['platceOd'] or '—'} · "
-                         f"tok {cash['tok']} Kč · {included}")
+            lines.append(f"  {k} · obrat {display(status['obrat'])} Kč · plátce od {status['platceOd'] or '—'} · "
+                         f"tok {display(cash['tok'])} Kč · {included}")
             for period in vat["priznani"]:
-                lines.append(f"    {period['do']} · výstup {period['vystup']} Kč · odpočet {period['odpocet']} Kč · "
-                             f"odvod {period['vlastniDan']} Kč · nadměrný odpočet {period['nadmernyOdpocet']} Kč")
+                lines.append(f"    {period['do']} · výstup {display(period['vystup'])} Kč · odpočet {display(period['odpocet'])} Kč · "
+                             f"odvod {display(period['vlastniDan'])} Kč · nadměrný odpočet {display(period['nadmernyOdpocet'])} Kč")
         rows.append(dict(nazev=row["nazev"], platci=ledgers))
     return money_json(dict(rok=data["rok"], varianty=rows)) if args.json else "\n".join(lines)
 

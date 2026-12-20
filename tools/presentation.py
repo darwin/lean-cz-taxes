@@ -160,6 +160,73 @@ def calculation(record, complete=True):
             yield group, [(label, value) for _, _, label, value in sorted(rows)]
 
 
+def row_cell(record, key):
+    value = record["radky"].get(key)
+    return cell_value(value) if isinstance(value, str) else value
+
+
+def paid_cash(record):
+    """Rozdil vysvetlime jen pri shode obou toku s rocnim vysledkem a uhrnem zaloh."""
+    from fractions import Fraction
+
+    delta = row_cell(record, "pausalni: rozdil rocniho modelu proti zaloham")
+    paid = row_cell(record, "pausalni: uhrn zaloh § 38lk")
+    cash = row_cell(record, "penezni tok pri radne uhrade stejneho pasma")
+    net = record["castky"]["tokPoOdvodech"]
+    if not delta or None in (paid, cash, net):
+        return ""
+    actual = Fraction(cash["citatel"], cash["jmenovatel"]) if isinstance(cash, dict) else Fraction(cash)
+    if actual - Fraction(net) != delta or record["castky"]["odvody"] - paid != delta:
+        return ""
+    direction = "vyšší" if delta < 0 else "nižší"
+    return (f'Při řádné úhradě ve stejném pásmu zbude {correction_value(cash)} Kč. '
+            f'Paušální zálohy ({display(paid)} Kč) jsou o {display(abs(delta))} Kč '
+            f'{direction} než roční odvody.')
+
+
+def correction_status(data):
+    if data["korekce"] == "zadne":
+        return "Bez korekcí"
+    changes = [c for v in data["varianty"] for c in v["korekce"]]
+    if any(not c["overeno"] for c in changes):
+        return "Korekce podle formulářů · některé změny nejsou pro tento rok ověřené"
+    if changes:
+        return "Korekce podle formulářů · změněné hodnoty jsou v rozpisu"
+    if any(v["omezeniKorekci"] for v in data["varianty"]):
+        return "Korekce podle formulářů · omezený rozsah"
+    return "Korekce podle formulářů · beze změny hodnot"
+
+
+def conditions(record):
+    notes = []
+    if row_cell(record, "pausalni: zvolene pasmo § 2a/1") is not None:
+        notes.append("Paušální režim předpokládá splnění podmínek vstupu do zvoleného pásma.")
+    if record.get("pouziteVyklady"):
+        notes.append("Výsledek závisí na zvoleném výkladu.")
+    return notes
+
+
+def summary_line(name, base, purpose, delta, estimated=False):
+    if delta is None:
+        return ""
+    start = ("Odhad · " if estimated else "") + f"„{name}“ oproti „{base}“"
+    label = "saldo daně" if purpose == "doplatek" else review.PURPOSES[purpose][1]
+    if not delta:
+        return f"{start} · {label} se nemění."
+    direction = "více" if delta > 0 else "méně"
+    if purpose == "tok":
+        return f"{start} · po odvodech zbude o {display(abs(delta))} Kč {direction}."
+    return f"{start} · {label} {signed(delta)} Kč."
+
+
+def tax_base_change(base, variant):
+    key = "zaklad dane § 5"
+    before, after = (row_cell(v, key) for v in (base, variant))
+    if before is None or after is None or before == after:
+        return ""
+    return f"Základ daně podle § 5 · {correction_value(before)} Kč → {correction_value(after)} Kč"
+
+
 def component_changes(base, variant):
     """Rozdil rozepiseme jen tehdy, kdyz muzeme porovnat vsechny jeho slozky."""
     rows = []

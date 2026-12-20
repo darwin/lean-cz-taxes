@@ -3,7 +3,8 @@
 import review
 import years
 from model_cli import form_notes
-from presentation import HEADERS, calculation, component_changes, correction_value, display, purpose_label, settlement, signed
+from presentation import (HEADERS, calculation, component_changes, conditions, correction_status, correction_value,
+                          display, paid_cash, purpose_label, settlement, signed, summary_line, tax_base_change)
 from scenario_reader import pointer
 from scenarios import displayed_fields
 
@@ -248,7 +249,7 @@ def amount_details(term, amounts, complete=True):
 
 def run(term, result, control, detail):
     records = result["varianty"]
-    mode = "Korekce podle formulářů" if result["korekce"] == "formulare" else "Bez korekcí"
+    mode = correction_status(result)
     blocks = [term.line(f"Rok {result['rok']}  ·  {purpose_label(control)}  ·  v Kč", "bold"),
               summary_table(term, records, control), notices(term, control)]
     if result.get("odhad"):
@@ -256,7 +257,11 @@ def run(term, result, control, detail):
         blocks.append(term.pair("Parametry odhadu", f"průměrná mzda {display(estimate['prumernaMzda'])} Kč, "
                                 f"minimální mzda {display(estimate['minimalniMzda'])} Kč, "
                                 f"rozhodný příjem dohody {display(estimate['rozhodnyPrijemDohody'])} Kč", "warn"))
-    for v in records:
+    for v, item in zip(records, control["polozky"]):
+        for note in conditions(v):
+            blocks.append(term.pair(v["nazev"], note, "warn"))
+        if control["ucel"] == "tok" and item["uplne"] and (cash := paid_cash(v)):
+            blocks.append(term.pair(v["nazev"], cash, "accent"))
         for note in form_notes(v, correction_value):
             blocks.append(term.pair(v["nazev"], note, "warn"))
     blocks.append(term.line(mode + ("" if detail else "  ·  Rozpis přes --detail"), "dim"))
@@ -297,6 +302,12 @@ def diff(term, computed, comparisons, control, detail):
         if change["srovnatelne"]:
             delta = change["rozdily"][0]
             row.extend(signed(delta[key]) for key in keys)
+            estimate = any(n["id"] in ("vstup.odhad", "rok.odhad") for n in change["upozorneni"])
+            if detail or len(comparisons) <= 3:
+                extra.append(term.line(summary_line(name, base, control["ucel"], delta.get(target), estimate)))
+            for record in (records[base], records[name]):
+                if notice := conditions(record):
+                    extra.append(term.pair(record["nazev"], " ".join(notice), "warn"))
             if "ucast" in delta:
                 status = delta["ucast"]
                 extra.append(term.pair(name, f"účast na pojištění {status['pred'] or '—'} → {status['po'] or '—'}"))
@@ -309,6 +320,8 @@ def diff(term, computed, comparisons, control, detail):
             fields = [[c["pole"], display(c["pred"]), display(c["po"])] for c in change["zmeny"]]
             extra.append(term.line(f"{name} proti variantě {base}", "bold") + "\n"
                          + (term.table(["Pole", "Před", "Po"], fields, right=(1, 2)) or "Žádné změny polí."))
+            if change["srovnatelne"] and (tax := tax_base_change(records[base], records[name])):
+                extra.append(term.line(tax))
             if change["srovnatelne"] and control["ucel"] in ("tok", "odvody"):
                 breakdown = component_changes(records[base], records[name])
                 if breakdown:

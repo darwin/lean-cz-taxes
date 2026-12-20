@@ -7,7 +7,8 @@ from pathlib import Path
 import proofs
 import review
 from model_cli import form_notes
-from presentation import HEADERS, LABELS, calculation, component_changes, correction_value, display, purpose_label, settlement, signed
+from presentation import (HEADERS, LABELS, calculation, component_changes, conditions, correction_status,
+                          correction_value, display, paid_cash, purpose_label, settlement, signed, tax_base_change)
 from scenarios import leaves
 
 HEADER = """
@@ -234,19 +235,8 @@ REFERENCES = {
 
 
 def cash_note(record):
-    """Rozdil vysvetlime jen pri shode obou toku s rocnim vysledkem a uhrnem zaloh."""
-    data = record["radky"]
-    delta = data.get("pausalni: rozdil rocniho modelu proti zaloham")
-    paid = data.get("pausalni: uhrn zaloh § 38lk")
-    cash = data.get("penezni tok pri radne uhrade stejneho pasma")
-    net = record["castky"]["tokPoOdvodech"]
-    if not delta or None in (paid, cash, net):
-        return ""
-    if cash - net != delta or record["castky"]["odvody"] - paid != delta:
-        return ""
-    direction = "vyšší" if delta < 0 else "nižší"
-    return (f'<p class="small">Paušální zálohy ({display(paid)} Kč) jsou o {display(abs(delta))} Kč '
-            f'{direction} než roční odvody.</p>')
+    text = paid_cash(record)
+    return f'<p class="small">{escape(text)}</p>' if text else ""
 
 
 def group_table(group, rows, variant, links):
@@ -276,7 +266,9 @@ def breakdown(receipt, links, order, bases):
         parts = [f'<article id="result-{i}" data-source="{index}"><div class="split">'
                  f'<h2>Jak vyšel výsledek <span>· {escape(v["nazev"])}</span></h2>'
                  f'<p class="links"><a href="#source-{index}">Ukázat podklady</a><a href="#laws">Použitá ustanovení</a></p></div>']
-        parts.extend(f'<p class="notice">{escape(note)}</p>' for note in form_notes(v, correction_value))
+        parts.extend(f'<p class="notice">{escape(note)}</p>' for note in [*conditions(v), *form_notes(v, correction_value)])
+        if i in bases and (tax := tax_base_change(receipt["varianty"][bases[i]], v)):
+            parts.append(f'<p class="small">{escape(tax)}</p>')
         primary, other = [], []
         rows = settlement(v, source) if "spoluprace" not in source else []
         if rows:
@@ -346,7 +338,7 @@ def html(receipt, parts):
     names = {items[i]["nazev"]: i for i in ranked}
     bases = {i: names[v["zaklad"]] for i, v in enumerate(receipt["varianty"])
              if items[i]["srovnatelne"] and v.get("zaklad") in names}
-    mode = "Korekce podle formulářů" if receipt["korekce"] == "formulare" else "Bez korekcí"
+    mode = correction_status(receipt)
     mode_link = f'<a href="#corrections">{mode}</a>'
     body = [HEADER.format(year=year), '<main id="overview">', overview(receipt, order, bases, mode_link),
             '<section id="calculation">', *breakdown(receipt, links, order, bases), '</section>',

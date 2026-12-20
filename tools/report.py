@@ -6,7 +6,7 @@ import proofs
 import review
 from cli_help import CliParser
 from model_cli import build_receipt, expand_scenarios, form_notes, read_with_document, with_quotes
-from presentation import LABELS, correction_value, settlement
+from presentation import LABELS, conditions, correction_value, paid_cash, settlement, tax_base_change
 from progress import silent, track
 from report_html import html
 from reserves import amount, reserves
@@ -51,6 +51,10 @@ def sections(receipt, limits):
         result.append(("Rozsah a předpoklady", list(review.warnings(control)), False))
     ranked = [line for _, line in sorted(order, key=lambda x: x[0], reverse=purpose == "tok")]
     result.append((title, ranked or ["Pro toto srovnání chybějí úplné varianty."], bool(ranked)))
+    notes = [f"{v['nazev']} · {note}" for v, item in zip(variants, control["polozky"])
+             for note in [*conditions(v), paid_cash(v) if purpose == "tok" and item["uplne"] else ""] if note]
+    if notes:
+        result.append(("Podmínky a skutečné platby", notes, False))
     for variant in variants:
         for view in variant.get("pouziteVyklady", []):
             from interpretations import description
@@ -72,6 +76,7 @@ def sections(receipt, limits):
     result.append(("Korekce podle formulářů", changes or [status], False))
     changes = []
     seen = {}
+    records = {v["nazev"]: v for v in variants}
     for v, item in zip(variants, control["polozky"]):
         if "zaklad" in v:
             base = seen.get(v["zaklad"])
@@ -83,6 +88,9 @@ def sections(receipt, limits):
                 changes.append(f"{prefix}: odvody {money(delta['odvody'])}, čistý tok {money(delta['tokPoOdvodech'])}")
             else:
                 changes.append(f"{prefix}: {label} {money(item['hodnota'] - base['hodnota'])}")
+            if item["srovnatelne"] and base and base["srovnatelne"]:
+                if tax := tax_base_change(records[v["zaklad"]], v):
+                    changes.append(tax)
         seen[v["nazev"]] = item
     if changes:
         result.append(("Rozdíly proti základu", changes, False))
@@ -95,11 +103,11 @@ def sections(receipt, limits):
             differing.append(f"`{name}` ({users}): {citation(rules[0])}")
     if len(variants) > 1:
         result.append(("Pravidla, která nepoužily všechny varianty", differing or ["Všechny varianty použily stejná pravidla."], False))
-    conditions = []
+    assumptions = []
     for name in sorted({name for v in variants for name in v["deklarace"]}):
         users = ", ".join(v["nazev"] for v in variants if name in v["deklarace"])
-        conditions += [f"`{name}` ({users}): {citation(q)}" for q in receipt["pravidla"][name] if q["druh"] == "input"]
-    result.append(("Podmínky převzaté ze vstupu", conditions or ["Doklad neuvádí žádnou podmínku převzatou ze vstupu."], False))
+        assumptions += [f"`{name}` ({users}): {citation(q)}" for q in receipt["pravidla"][name] if q["druh"] == "input"]
+    result.append(("Podmínky převzaté ze vstupu", assumptions or ["Doklad neuvádí žádnou podmínku převzatou ze vstupu."], False))
     notes = []
     for key in sorted(receipt["vyklady"]):
         users = ", ".join(v["nazev"] for v in variants if key in v["vyklady"])
