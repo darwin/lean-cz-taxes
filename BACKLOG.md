@@ -30,6 +30,8 @@ Jako první zvážíme běžný byt, dům nebo pozemek s doloženými místními
   týchž částek. Každý se spočítá s korekcemi i bez nich. Cílem je zjistit také to, zda se změní volba výplaty.
 - [Opce a futures ve více druzích a obdobích](backlog/backlog_dpfo_derivaty_vyklady.md) vyžadují
   doložit seskupení obchodů, rok uzavření pozice a zacházení s prémií při vypořádání akciemi.
+- [Vlastní dotaz finanční správě k opcím](backlog/backlog_dotaz_fs_opce.md) se syntetickými příklady
+  zjistí nezávazný postoj správce daně k propadlé opci, roku prémie a druhu příjmu.
 
 ### Doklad výpočtu
 
