@@ -33,6 +33,7 @@ Samotné spárování kontraktů nezachytí vynechanou celou pozici ani chyběj�
 ```
 
 V `broker.zustatky` zadejte [jeden řádek](../examples/scenare/kontrakty/zustatky.csv) za účet a měnu.
+Samotné zůstatky a další pohyby lze ověřit i bez obchodů. Uveďte také roční `broker.metodaKurzu`.
 Uveďte i měny bez pohybů. Povinné jsou `id`, `mena`, `pocatek` a `konec`. Zůstatky mohou být záporné.
 Pro více účtů přidejte k zůstatkům a platbám `ucet` s místním ID. Výchozí ID je `hlavni`.
 U přiřazeného nákupu a poplatku se přebírá účet nadřazené události.

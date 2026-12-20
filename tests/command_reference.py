@@ -34,7 +34,7 @@ OUTPUTS = {
     "katalog": "Přehled polí", "pending": "Otazníky, odhady a otevřené volby",
     "check": "Kontrola vstupů a rozsahu", "compile": "Vždy vstupní JSON", "show": "Rozbalené vstupy a původ",
     "run": "Roční výsledek", "diff": "Rozdíly", "report": "Zpráva v Markdownu",
-    "years": "Roční výsledky a přenosy", "kontrakty": "Pozice a platby před daní",
+    "years": "Roční výsledky a přenosy", "kontrakty": "Pozice, platby před daní a zůstatky účtů",
     "vyklady": "Porovnání výkladů", "dph": "Evidence a výpočet DPH",
     "epo guide": "Návod pro EPO", "epo export": "Soubor XML a potvrzení", "epo check": "Kontrola XML",
     "snapshot": "Snímek v JSON, s `--out` potvrzení", "compare": "Rozdíly snímků",

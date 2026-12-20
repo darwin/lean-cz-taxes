@@ -75,7 +75,7 @@ Použitelnost závisí i na zvoleném souboru a [účelu výpočtu](scenare.md#s
 | `diff SCÉNÁŘ.md` | Rozdíly | `--root ADRESÁŘ`, `--detail`, `--varianta NÁZEV`, `--ready`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--strict`, `--vyklady`, `--obe-korekce`, `--json` |
 | `report SCÉNÁŘ.md` | Zpráva v Markdownu | `--root ADRESÁŘ`, `--varianta NÁZEV`, `--ready`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--strict`, `--vyklady`, `--obe-korekce`, `--html` |
 | `years SCÉNÁŘ.md` | Roční výsledky a přenosy | `--root ADRESÁŘ`, `--detail`, `--subjekt ID`, `--ucel ÚČEL`, `--strict`, `--json` |
-| `kontrakty SCÉNÁŘ.md` | Pozice a platby před daní | `--root ADRESÁŘ`, `--varianta NÁZEV`, `--subjekt ID`, `--strict`, `--json` |
+| `kontrakty SCÉNÁŘ.md` | Pozice, platby před daní a zůstatky účtů | `--root ADRESÁŘ`, `--varianta NÁZEV`, `--subjekt ID`, `--strict`, `--json` |
 | `vyklady SCÉNÁŘ.md` | Porovnání výkladů | `--root ADRESÁŘ`, `--detail`, `--vety`, `--varianta NÁZEV`, `--ready`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--strict`, `--obe-korekce`, `--json` |
 | `dph SCÉNÁŘ.md` | Evidence a výpočet DPH | `--root ADRESÁŘ`, `--formy`, `--json`, `--subjekt ID`, `--varianta NÁZEV`, `--ready` |
 | `epo guide SCÉNÁŘ` | Návod pro EPO | `--subjekt ID`, `--varianta NÁZEV`, `--root ADRESÁŘ`, `--formular {DPFDP7,DPFZC2}`, `--out SOUBOR`, `--json`, `--html` |

@@ -232,7 +232,7 @@
         "overitHotovost": {"typ": "priznak", "vychozi": false, "popis": "Vyžadovat zůstatky. Při zadání zůstatků se kontrolují vždy."},
         "pohyby": {"typ": {"mapa": "pohybUctu", "klic": "id"}, "priVynechani": "Bez dalších pohybů.", "vyzaduje": ["zustatky"]},
         "uplnyPocatek": {"typ": "priznak", "vychozi": false, "vyzaduje": ["kontrakty"], "popis": "Potvrzení úplnosti počátečních pozic."},
-        "udalosti": {"typ": {"mapa": "udalostBrokera", "klic": "id"}, "priVynechani": "Pouze při zadání kontraktů.", "popis": "Stálé ID ve výpisu nebo v CSV."},
+        "udalosti": {"typ": {"mapa": "udalostBrokera", "klic": "id"}, "priVynechani": "Uveďte kontrakty nebo zůstatky účtů.", "popis": "Stálé ID ve výpisu nebo v CSV."},
         "potvrzeni": {"typ": {"mapa": "potvrzeniBrokera", "klic": "stát"}, "priVynechani": "Necelé úhrny vypíše pending."}
       }
     },
@@ -724,7 +724,7 @@
         "rodice": {"typ": {"seznam": "id"}, "vychozi": [], "popis": "Jiné deklarované osoby.", "jedinecne": true},
         "prohlaseniU": {"typ": ["id", {"mapa": {"seznam": "mesic"}, "klic": "firma"}], "priVynechani": "Při mzdě z firmy v plánu je povinné.", "popis": "Jeden plátce pro celý rok nebo seznamy měsíců podle firem. Prázdný objekt znamená žádné prohlášení."},
         "broker": {"typ": "broker", "priVynechani": "Bez výpisu.", "vylucuje": ["tok"], "popis": "Výpis této osoby bez spolupráce manželů. Odvozené částky nezadávejte také ručně. K osobnímu toku je třeba tokBrokera."},
-        "tokBrokera": {"typ": ["text", "pohyby"], "priVynechani": "S výpisem lze určit daň, osobní tok chybí.", "vyzaduje": ["broker"], "popis": "Hodnota podleVypisu potvrzuje datum a korunovou hodnotu každého pohybu. Jinak zadejte obě skutečné částky za rok pouze za tento výpis."},
+        "tokBrokera": {"typ": ["text", "pohyby"], "priVynechani": "S výpisem lze určit daň, osobní tok chybí.", "vyzaduje": ["broker"], "popis": "Hodnota podleVypisu potvrzuje datum a korunovou hodnotu každého pohybu. Při zadání broker.pohyby nebo odlišném toku zadejte obě skutečné částky za rok pouze za tento výpis."},
         "zahranicniDividenda": {"typ": "dividenda", "priVynechani": "Nezadáno.", "vylucuje": ["samostatnyZaklad", "zapocetZahranicniDane"]},
         "dalsiTok": {"typ": "pohyby", "priVynechani": "Další tok není doložen.", "vylucuje": ["tok"], "popis": "Pouze s automatickými příjmy. Vynechte vše zahrnuté do tokBrokera."},
         "dph": {"typ": "dphPlanu", "priVynechani": "Nezadáno."}

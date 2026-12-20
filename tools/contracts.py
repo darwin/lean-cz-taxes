@@ -140,7 +140,7 @@ def cash_lines(cash):
 def inspect(document, args):
     result = list(checks(document.data, document.notes(), args.subjekt, include_cash=True))
     if not result:
-        raise ValueError("Chybí broker.kontrakty u vybrané osoby.")
+        raise ValueError("U vybrané osoby zadejte broker.kontrakty nebo broker.zustatky.")
     errors = [f"{v['kontrakt']} · {v['duvod']}" for row in result for v in row["vynechane"]]
     for row in result:
         errors.extend(row["hotovost"]["chyby"] + row["hotovost"]["kPosouzeni"])

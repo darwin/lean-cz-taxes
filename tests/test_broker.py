@@ -589,6 +589,43 @@ class CashTests(ScenarioCase):
         cash = json.loads(dest.read_text())["vysledek"]["doklady"][0]["varianty"][0]["broker"]["hotovost"]
         self.assertEqual(cash["stav"], "souhlasi")
 
+    def test_fee_currency_and_duplicate(self):
+        fee = self.broker["kontrakty"]["koupe"]["nakladyKontraktu"]["naklad"]
+        fee.update(mena="USD", kurz=20, castka=5)
+        self.assertIn("USD", self.inspect()["hotovost"]["chyby"][-1])
+        states = self.broker["zustatky"]
+        states["dolary"] = dict(mena="USD", pocatek=10, konec=5, pocet=1, prijmy=0, vydaje=5)
+        states["eura"].update(konec=5004, pocet=2, vydaje=796)
+        self.assertEqual(self.inspect()["hotovost"]["stav"], "souhlasi")
+        self.broker["kontrakty"]["znovu"] = dict(self.broker["kontrakty"]["den"])
+        audit = self.inspect()
+        self.assertIn("Duplicitní", audit["vynechane"][0]["duvod"])
+        self.assertEqual({a["mena"]: a["rozdil"] for a in audit["hotovost"]["ucty"]},
+                         dict(CZK=60000, EUR=0, USD=0))
+
+    def test_own_accounts(self):
+        # Vyber a vklad se navzajem zrusi jen v osobnim toku. Kazdy ucet musi sedet samostatne.
+        movement = dict(den="2026-03-26", mena="CZK", castka=1000, doklad="Převod")
+        self.broker = dict(metodaKurzu="denni", zustatky=dict(
+            a=dict(ucet="prvni", mena="CZK", pocatek=1500, konec=500),
+            b=dict(ucet="druhy", mena="CZK", pocatek=0, konec=1000)), pohyby=dict(
+            ven=dict(movement, ucet="prvni", druh="vyber", smer="vydaj"),
+            sem=dict(movement, ucet="druhy", druh="vklad", smer="prijem")))
+        self.assertEqual(self.inspect()["hotovost"]["stav"], "souhlasi")
+        person = dict(broker=self.broker, tokBrokera="podleVypisu")
+        plan = dict(druh="propojeny", rok=2026, subjekty=dict(ja=dict(druh="osoba", nazev="Já")),
+                    varianty=[dict(nazev="Výpis", udaje=dict(ja=person))])
+        with self.assertRaisesRegex(ValueError, "tokBrokera"):
+            run_model(plan, "propojene")
+        person["tokBrokera"] = dict(prijato=1000, zaplaceno=1000)
+        result = run_model(plan, "propojene")
+        self.assertEqual(result["varianty"][0]["osoby"]["ja"]["tokBrokera"], 0)
+        self.broker["pohyby"]["sem"]["ucet"] = "prvni"
+        self.assertEqual({a["ucet"]: a["rozdil"] for a in self.inspect()["hotovost"]["ucty"]},
+                         dict(prvni=1000, druhy=-1000))
+        with self.assertRaisesRegex(ValueError, "zustatky"):
+            run_model(plan, "propojene")
+
     def test_both_sides(self):
         self.broker["zustatky"]["dalsi"] = dict(ucet="druhy", mena="EUR", pocatek=-5, konec=-5, pocet=2,
                                                  prijmy=100.000001, vydaje=100.000001)

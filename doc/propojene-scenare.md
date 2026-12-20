@@ -306,6 +306,8 @@ Pohyby na účtu před českou daní zůstávají stejné.
 **Když skutečné platby nesouhlasí s daňovým přepočtem**, zadejte místo `podleVypisu` celkové přijaté
 a vydané Kč za tyto obchody v daném roce do `tokBrokera.prijato` a `tokBrokera.zaplaceno`.
 Obě částky uveďte na haléře. U dividend odečtěte zahraniční srážku jen jednou.
+Stejně postupujte při zadání [dalších pohybů](kontrakty.md#kontrola-hotovosti) v `broker.pohyby`.
+U nich model kontroluje hotovost v původní měně. Převod mezi vlastními účty sám o sobě osobní tok nemění.
 Po změně výpisu ověřte, zda se změnily i tyto částky. Bez doložení toku lze stále spočítat daň.
 
 Mzdu a podíly z firem plán přidá sám. Jiné pohyby, třeba skutečné platby za zvlášť posouzené

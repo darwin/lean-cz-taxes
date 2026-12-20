@@ -367,12 +367,15 @@ def command_parser():
             sub.add_argument("--html", action="store_true", help="HTML místo Markdownu")
         else:
             sub.add_argument("--json", action="store_true", help="strojový výstup a chyby v JSON")
-    inspect = commands.add_parser("kontrakty", help="Ověřit průběh opcí a futures a pohyby ve výpisu")
+    inspect = commands.add_parser("kontrakty", help="Ověřit průběh opcí a futures a hotovost na účtech",
+                                  description="Kontrola kontraktů a zůstatků podle účtu a měny. "
+                                              "Přítomnost zůstatků vyžádáte přes broker.overitHotovost = ano.")
     inspect.add_argument("file", type=Path, metavar="SCÉNÁŘ.md")
     inspect.add_argument("--root", type=Path, metavar="ADRESÁŘ")
     selection(inspect, allow_ready=False)
     subject_option(inspect)
-    inspect.add_argument("--strict", action="store_true", help="odmítnout vynechané kontrakty")
+    inspect.add_argument("--strict", action="store_true",
+                         help="odmítnout vynechané kontrakty, nesoulad se zadanými zůstatky i neposouzené pohyby")
     inspect.add_argument("--json", action="store_true", help="pohyby podle ID včetně původu polí")
     snapshot = commands.add_parser("snapshot", help="Uložit soukromý snímek vstupu, dokladů a verze modelu",
                                    epilog="Příklad: ./cz-tax snapshot examples/scenare/osvc.md --out ~/plan.json")
