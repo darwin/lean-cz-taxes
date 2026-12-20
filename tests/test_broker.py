@@ -4,6 +4,7 @@
 import hashlib
 import json
 import unittest
+import xml.etree.ElementTree as ET
 
 from fixtures import ROOT
 from fixtures.scenario import EXAMPLES, ScenarioCase
@@ -511,6 +512,45 @@ class CashTests(ScenarioCase):
 
     def inspect(self):
         return run_model(dict(rok=2026, broker=self.broker), "kontrakty")
+
+    def test_synthetic_statement(self):
+        # Jen smysleny priklad pro navod. Kontrolni stavy nepocitame z obchodu.
+        statement = ET.parse(EXAMPLES / "kontrakty/vypis.xml").getroot()
+        self.assertEqual(statement.get("format"), "fictional-1")
+        self.assertEqual(int(statement.get("year")), self.data["rok"])
+        balances = {s["mena"]: s for s in self.broker["zustatky"].values()}
+        self.assertEqual(set(balances), {r.get("currency") for r in statement.findall("cash")})
+        for r in statement.findall("cash"):
+            currency = r.get("currency")
+            self.assertEqual(balances[currency], dict(mena=currency, pocatek=int(r.get("opening")),
+                konec=int(r.get("closing")), prijmy=int(r.get("credits")), vydaje=int(r.get("debits")),
+                pocet=int(r.get("entries"))))
+        events = self.broker["kontrakty"]
+        kinds = {"BUY_OPEN": ("koupe", "otevreni"), "TRANSFER": ("prodej", "prevod"),
+                 "OPEN": ("start", "otevreni"), "DAILY": ("den", "denni"), "FINAL": ("konec", "konecne")}
+        seen = []
+        for group in statement.findall("position"):
+            name = {"A": "opce", "B": "index"}[group.get("code")]
+            currency = group.get("currency")
+            for entry in group.findall("event"):
+                key, action = kinds[entry.get("kind")]
+                seen.append(key)
+                row = events[key]
+                self.assertEqual((row["kontrakt"], row["plneni"], row["pravidla"]),
+                                 (name, action, "Doklad " + entry.get("ref")))
+                self.assertEqual((row["nastroj"], row["mnozstvi"]), (group.get("instrument"), int(group.get("contracts"))))
+                self.assertEqual((row["obchod"], row["den"]), (entry.get("trade"), entry.get("settled")))
+                self.assertEqual((row["narok"], row["vyporadani"]), (row["obchod"], row["den"]))
+                self.assertEqual((row["kurz"], row["jednotek"]), ({"EUR": 25, "CZK": 1}[currency], 1))
+                sign = {"prijem": 1, "vydaj": -1, "zadny": 0}[row["smer"]]
+                self.assertEqual((row["mena"], sign * row["castka"]), (currency, int(entry.get("gross"))))
+                self.assertEqual(row["bezPoplatku"], entry.get("fee") == "0")
+                fees = row.get("nakladyKontraktu", {}).values()
+                self.assertEqual(sum(f["castka"] for f in fees), -int(entry.get("fee")))
+                for fee in fees:
+                    self.assertEqual((fee["den"], fee["mena"]), (row["den"], currency))
+        self.assertCountEqual(seen, events)
+        self.assertEqual(self.inspect()["celkem"], 60000)
 
     def test_missing_movements(self):
         report, = json.loads(self.cli("kontrakty", self.source, "--strict", "--json"))["varianty"]

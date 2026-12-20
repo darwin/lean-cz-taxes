@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<statement format="fictional-1" year="2026" openingPositions="0" closingPositions="0">
+  <cash currency="EUR" opening="1000" closing="5000" credits="4800" debits="800" entries="3"/>
+  <cash currency="CZK" opening="200000" closing="160000" credits="60000" debits="100000" entries="2"/>
+  <position code="A" instrument="call" side="long" contracts="1" currency="EUR">
+    <event ref="A1" kind="BUY_OPEN" trade="2026-03-02" settled="2026-03-03" gross="-796" fee="-4"/>
+    <event ref="A2" kind="TRANSFER" trade="2026-04-14" settled="2026-04-15" gross="4800" fee="0"/>
+  </position>
+  <position code="B" instrument="future" side="long" contracts="1" currency="CZK">
+    <event ref="B1" kind="OPEN" trade="2026-07-07" settled="2026-07-07" gross="0" fee="0"/>
+    <event ref="B2" kind="DAILY" trade="2026-07-07" settled="2026-07-07" gross="60000" fee="0"/>
+    <event ref="B3" kind="FINAL" trade="2026-07-08" settled="2026-07-08" gross="-100000" fee="0"/>
+  </position>
+</statement>

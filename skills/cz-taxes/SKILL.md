@@ -13,6 +13,8 @@ Pokud už má plán, přečti ho i s podklady. Na známé údaje se znovu neptej
 - Pokud má uživatel přepočet zahraničních příjmů a daně na haléře a váhá nad celými Kč, nabídni
   [porovnání zápočtu](../../doc/vstup/prijmy.md#porovnání-celých-korun). Ukaž zvlášť změnu zápočtu
   a výsledné daně. Pro EPO vyžádej potvrzené částky.
+- Pokud má uživatel export brokera, postupuj podle [místního převodu výpisu](references/vypisy.md).
+  Příkaz čte tabulky projektu. Převod nejdřív ověř na smyšleném výřezu s nezávislými zůstatky.
 - U derivátů zjisti, zda má uživatel posouzené roční úhrny, dvě vymezené skupiny, nebo události
   jednotlivých kontraktů. U opcí a futures nabídni [kontrolu výpisu](../../doc/kontrakty.md),
   u dvou skupin [porovnání seskupení](../../doc/scenare.md#porovnání-výkladů) i v plánu s firmami.
@@ -86,6 +88,8 @@ Zkontroluj hlavně podporu `--json`, výběr variant a subjektů a výjimky pro 
   Bez zůstatků z rekapitulace je výpis neověřený i po úspěšném běhu s `--strict`.
   U otevřeného zbytku dolož počet z koncového výpisu v `broker.konecnePozice`.
   [Poměrné rozdělení](../../doc/kontrakty.md#otevřené-pozice-a-dílčí-uzávěrky) stejných kusů musí uživatel potvrdit.
+  V ročním porovnání může být i [varianta bez opce](../../examples/scenare/prevod-opce.md).
+  U `protiZakladu` ověř, zda se změnil jen obchod. Rozpis a původ polí zobrazíš přes `vyklady --detail`.
 - Pro více osob, domácnost a souběh firem použij [propojený roční plán](../../doc/propojene-scenare.md).
   Ponech každému subjektu stálé ID. Ověř, koho se otázka týká, a použij `--subjekt ID` a odpovídající `--ucel`.
   Při `auto` čti účel pro každý subjekt a rok v `kontrola.polozky[].ucel`. Chceš-li ověřit srovnatelnost,

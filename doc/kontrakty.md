@@ -3,7 +3,9 @@
 [Dokumentace](README.md) · [Výpis brokera](vstup/prijmy.md#výpis-brokera) ·
 [Jak číst porovnání výkladů](vystup.md#jak-číst-porovnání-výkladů)
 
-Začněte [syntetickým výpisem](../examples/scenare/kontrakty.md). Zkontrolujte, které pozice se podařilo
+Výpisem zde rozumíme tabulky projektu. Máte-li export brokera, začněte
+[návodem pro místní převod](../skills/cz-taxes/references/vypisy.md).
+Na [syntetickém výpisu](../examples/scenare/kontrakty.md) zkontrolujte, které pozice se podařilo
 spojit, podle čeho a jaký byl jejich skutečný tok. K této kontrole nepotřebujete vybrat daňový výklad.
 
 <!-- overit -->

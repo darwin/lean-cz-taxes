@@ -236,6 +236,7 @@ Obě volby základu lze položit vedle sebe jako dvě varianty.
 ### Výpis brokera
 
 Výpisem zde rozumíme přepis do tabulek projektu. Původní XML ani PDF přímo nenačítáme.
+Vyzkoušejte si [místní převod na smyšleném XML](../../skills/cz-taxes/references/vypisy.md#zkušební-převod-xml).
 [Zkontrolujte zůstatky po měnách](../kontrakty.md#kontrola-hotovosti) ještě před výpočtem daně.
 
 Pro opce a futures použijte [kontrolu kontraktů](../kontrakty.md).

@@ -4,6 +4,10 @@ Na jednom účtu mám ve smyšleném ročním výpisu hotovost v korunách a eur
 přebírám z rekapitulace účtu nezávisle na [pohybech](kontrakty/udalosti.csv) a [poplatku](kontrakty/poplatky.csv).
 Počáteční pozice jsou prázdné. Používám stejný příklad jako v [kontrole kontraktů](kontrakty.md).
 
+Přepis si lze vyzkoušet na [smyšleném exportu XML](kontrakty/vypis.xml).
+[Návod pro agenta](../../skills/cz-taxes/references/vypisy.md#zkušební-převod-xml) popisuje význam jeho značek,
+přiřazení řádků a kontrolu výsledných tabulek.
+
 ```dane
 verze 1
 rok 2026

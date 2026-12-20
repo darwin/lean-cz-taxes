@@ -151,6 +151,8 @@ omezení výdajů změní daň a zůstatky ztrát. V [plánu s několika firmami
 zjistíte i to, zda seskupení změní volbu mezi mzdou a výplatou zisku. Zařazení obchodů zůstává k posouzení.
 Z [výpisu jednotlivých kontraktů](doc/kontrakty.md) lze ověřit i dopad na každý rok,
 zápočet s kryptoaktivy a cenu akcií při uplatnění či přiřazení opce.
+[Příklad převodu výpisu](skills/cz-taxes/references/vypisy.md) vede od smyšleného XML přes místní CSV
+až ke kontrole hotovosti podle účtu a měny.
 
 [Roční výpočet DPFO v CzTax](CzTax/README.md) standardně používá [korekce podle EPO](CzFixes/README.md)
 doložené pro roky 2025 a 2026.
