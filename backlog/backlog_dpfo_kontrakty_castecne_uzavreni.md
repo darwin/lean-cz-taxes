@@ -2,7 +2,7 @@
 
 [Poměrné rozdělení](../doc/kontrakty.md#otevřené-pozice-a-dílčí-uzávěrky) pokrývá stejnorodé kusy,
 několik uzávěrek, expiraci i zůstatek na konci roku. Věta `Event.divide_conserved` v
-[rekonstrukci pozice](../CzViews/Zdp/Dpfo/Events.lean) ověřuje zachování množství, částky a poplatků.
+[rekonstrukci pozice](../model/CzViews/Zdp/Dpfo/Events.lean) ověřuje zachování množství, částky a poplatků.
 Při odlišném přiřazení nákladů je dnes třeba každou dávku vypsat samostatně.
 
 ## Rozsah

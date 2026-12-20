@@ -17,9 +17,9 @@ import subprocess
 import sys
 import tempfile
 
-from external_cases import (CaseError, ROOT, annual_input, check_record, command_arguments, compare, compared_values,
+from external_cases import (CaseError, annual_input, check_record, command_arguments, compare, compared_values,
                             output_lookup, read_record, record_paths, row_lookup)
-from model_cli import money_json
+from model_cli import law_quotes, money_json, run_proposal
 import receipt
 
 
@@ -62,12 +62,7 @@ def run_steps(steps, requests, folder, index):
     kroky = [[] if step is None else [{"deklarace": step[0], "citatel": step[3].numerator, "jmenovatel": step[3].denominator,
                                        **({"rok": step[1]} if step[1] is not None else {})}] for step in steps]
     policy.write_text(json.dumps({"rok": 0, "vypocet": "pripady", "kroky": kroky}), encoding="utf-8")
-    env = dict(os.environ, CZLAW_PROPOSAL=str(policy), CZLAW_SCENARIOS=str(scenarios), CZLAW_KEEP_FAILED="1")
-    process = subprocess.run(["lake", "env", "lean", "tools/Proposal.lean"], cwd=ROOT, env=env,
-                             capture_output=True, text=True, encoding="utf-8")
-    if process.returncode:
-        raise ValueError("Lean nedokončil přepočet. " + (process.stderr or process.stdout).strip())
-    return json.loads(process.stdout)
+    return run_proposal(policy, scenarios, keep_failed=True)
 
 
 def values_of(result, context):
@@ -97,7 +92,7 @@ def main():
     parser.add_argument("--soubezne", type=int, default=os.cpu_count() or 2, help="pocet soubeznych behu Leanu")
     parser.add_argument("--json", action="store_true", help="vypise vysledek jako JSON")
     args = parser.parse_args()
-    legal = json.loads(subprocess.check_output(["lake", "exe", "lawQuotes"], cwd=ROOT, text=True))
+    legal = law_quotes()
     steps = mutations(legal["values"], args.deklarace)
     if not steps:
         raise ValueError("Výběru neodpovídá žádná číselná deklarace")

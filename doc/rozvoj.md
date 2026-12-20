@@ -53,7 +53,7 @@ firmy, zatímco v peněžním toku a příjmech OSVČ se projeví v lednu.
 
 ## Jak propojit výpočty
 
-[Pravidla v Leanu](../CzLaw/README.md) skládáme podle toho, komu částka patří, kdy vznikla
+[Pravidla v Leanu](../model/CzLaw/README.md) skládáme podle toho, komu částka patří, kdy vznikla
 a kdy se skutečně zaplatila.
 
 - **Účetnictví vede firma.** Do modelu přebíráme doložené údaje potřebné pro výpočet.

@@ -16,10 +16,9 @@ import re
 import subprocess
 import sys
 
-from model_cli import DPFO, money_json
+from model_cli import DPFO, ROOT, law_quotes, money_json
 import receipt
 
-ROOT = Path(__file__).resolve().parents[1]
 VALIDATION = ROOT / "validation"
 DOC = ROOT / "doc" / "overeni.md"
 DOC_START, DOC_END = "<!-- vnejsi-pripady:zacatek -->", "<!-- vnejsi-pripady:konec -->"
@@ -336,7 +335,7 @@ def compare(record, command, selectors, case, lookup):
 
 
 def rule_declarations():
-    data = json.loads(subprocess.check_output(["lake", "exe", "lawQuotes"], cwd=ROOT, text=True))
+    data = law_quotes()
     return {name for quote in data["quotes"] if quote["kind"] == "rule" for name in quote["ids"]}
 
 

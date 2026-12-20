@@ -54,8 +54,8 @@
 
 ## Jak je projekt postavený
 
-- [Vývoj a zdroje předpisů](vyvoj.md) · [CzLaw](../CzLaw/README.md) · [CzViews](../CzViews/README.md) ·
-  [CzFixes](../CzFixes/README.md) · [CzTax](../CzTax/README.md)
+- [Vývoj a zdroje předpisů](vyvoj.md) · [Model v Leanu](../model/README.md) · [CzLaw](../model/CzLaw/README.md) · [CzViews](../model/CzViews/README.md) ·
+  [CzFixes](../model/CzFixes/README.md) · [CzTax](../model/CzTax/README.md)
 - [Mapa nástrojů](../tools/README.md) · [Zdrojová znění předpisů](../sources/README.md)
 - [Dopad návrhu zákona](aviza.md) · [Lexifina](lexifina.md) · [Příbuzné projekty](pribuzne-projekty.md)
 - [Rozhodnutí o modelu a nástrojích](rozhodnuti/README.md) vysvětlují, proč

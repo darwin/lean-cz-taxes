@@ -191,7 +191,7 @@ zachycuje i následné překročení vyšší hranice.
 ### Výsledky pokusu
 
 V jednorázovém prototypu jsme připravili 15 variant mapy a 36 cvičných zadání. Den vzniku
-plátcovství jsme porovnali mezi [stručným výpočtem](../../CzLaw/Dph/Registrace/Model.lean)
+plátcovství jsme porovnali mezi [stručným výpočtem](../../model/CzLaw/Dph/Registrace/Model.lean)
 a [evidencí dokladů](../dph.md#roční-evidence-a-registrace). V testu jsme prošli všech
 576 kombinací zadání, nabízeného data a důvodu. Projekt zatím nemá výukový režim.
 
@@ -254,7 +254,7 @@ end StudyMap
 
 | Co už máme | Co by bylo potřeba doplnit pro výuku |
 | --- | --- |
-| [Pravidla, předpoklady a citace](../../CzLaw/README.md) | Osnovu, pořadí otázek, vysvětlení pro studenta a vazby mezi kapitolami. |
+| [Pravidla, předpoklady a citace](../../model/CzLaw/README.md) | Osnovu, pořadí otázek, vysvětlení pro studenta a vazby mezi kapitolami. |
 | [Scénáře a odvozené varianty](../scenare.md) | Šablony příběhů a výběr vstupů podle dovednosti, kterou má příklad prověřit. |
 | [Hledání hranic](../nastroje.md#rezervy-do-zákonných-hranic) a [průběh odvodů](../nastroje.md#průběh-odvodů-přes-rozsah-příjmu) | Propojení grafu s otázkami ve stromu a s příklady z obou stran zlomu. |
 | [Doklad a důkazy](../vystup.md#věty-k-použitým-pravidlům) | Klíč po krocích, vysvětlení typických omylů a výběr další úlohy podle předchozích odpovědí. |

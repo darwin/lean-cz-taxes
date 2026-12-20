@@ -43,7 +43,7 @@ Předpoklady jednotlivých funkcí označuje v kódu komentář `-- MODEL:`.
 ## Korekce podle formulářů
 
 Právní model `CzLaw` počítá přesně podle výkladů popsaných níže. Při [výchozí volbě](vstup.md#korekce-podle-formulářů)
-`"korekce": "formulare"` používá roční výpočet DPFO navíc modul [`CzFixes.Formulare`](../CzFixes/Formulare.lean). Korekce dokládají
+`"korekce": "formulare"` používá roční výpočet DPFO navíc modul [`CzFixes.Formulare`](../model/CzFixes/Formulare.lean). Korekce dokládají
 [běhy EPO za období 2025 a 2026](../validation/formulare/dpfdp7-prilohy.json). Pro jiné roky a odhady je použití stejného
 postupu neověřené. Volba `"korekce": "zadne"` ponechá jen čistý model.
 
@@ -162,7 +162,7 @@ Vstupy · [Ostatní příjmy](vstup/ostatni.md#ostatní-příjmy)
 - V [plánu s firmami](propojene-scenare.md#změní-výklad-výběr-firmy) se u jednoho investora bez spolupráce
   manželů porovnávají oba výklady při stejných investicích. Cíl `nejnizsiVyplata` minimalizuje hrubé
   výplaty starších zisků vyjmenovaných firem všem příjemcům. Mzda může cíl splnit s nulovou výplatou zisku.
-  [Věta o výběru](../CzTax/Linked/Decision.lean) zaručuje dosažení cíle a optimalitu společného vítěze
+  [Věta o výběru](../model/CzTax/Linked/Decision.lean) zaručuje dosažení cíle a optimalitu společného vítěze
   jen mezi zadanými možnostmi v neprázdném výběru větví. Správnost podkladů, daňového zařazení a přípustnost
   výplaty musí uživatel posoudit zvlášť. Závěry pro oba režimy korekcí uvádíme samostatně.
 - Strop 40 mil. Kč se v roce 2025 po hodnotovém testu rozděluje poměrně mezi dlouhodobé převody cenných papírů,

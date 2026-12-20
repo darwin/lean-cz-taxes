@@ -11,7 +11,7 @@ vymerovacim zakladem, dostane i rocni zdravotni pojistne OSVC. Varianta, ktera u
 hlavni nebo vedlejsi cinnosti, dostane i rocni duchodove pojistne OSVC. Varianta, ktera uvede
 pasmo pausalniho rezimu, dostane pripustna pasma, pausalni zalohy a, je-li dan rovna pausalni dani,
 pausalni dan a pojistne misto bezne DPFO. Vychozi hodnoty jednotlivych poli urcuje parser.
-Format popisuje `doc/vstup.md`, priklad je `examples/varianty.json`.
+Format popisuje `../doc/vstup.md`, priklad je `../examples/varianty.json`.
 
 Soubor se skutecnymi castkami patri mimo repozitar (viz AGENTS.md).
 -/
@@ -75,8 +75,8 @@ Další výpočty
   korekce                  Přehled korekcí a ověřených období
   -h, --help               Tato nápověda
 
-Příklad: lake exe dpfo examples/varianty.json
-Pro Markdown použijte ./cz-tax --help. Popis polí najdete v doc/vstup.md."
+V adresáři model/: lake exe dpfo ../examples/varianty.json
+Pro Markdown použijte ../cz-tax --help. Popis polí najdete v ../doc/vstup.md."
 
 def main (args : List String) : IO UInt32 := do
   let commands := ["propojene", "uroky", "dppo", "sro", "terminy", "dph", "rozbal", "kontrakty", "hranice-zivnost",
@@ -153,7 +153,7 @@ def main (args : List String) : IO UInt32 := do
         let bundle ← IO.ofExcept (Proofs.bundle (Json.mkObj [("data", data)]))
         if args.head? == some "--bundle" then IO.println (bundle.setObjVal! "vstup" input).compress; return 0
         let bin := (← IO.appPath).parent.getD "."
-        let script := bin / ".." / ".." / ".." / "tools" / "receipt.py"
+        let script := bin / ".." / ".." / ".." / ".." / "tools" / "receipt.py"
         let result ← IO.Process.output { cmd := "python3", args := #["-B", script.toString] }
           (some bundle.compress)
         if result.exitCode != 0 then IO.eprint result.stderr; return result.exitCode

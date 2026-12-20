@@ -20,7 +20,7 @@ Při úpravě modelu je důležité vědět, odkud každá očekávaná hodnota 
   Stejná otázka se dá položit více agentům. Verzi, model a nastavení evidujeme pro každou návštěvu zvlášť.
 - [Vnější případy](../../validation/README.md) uchovávají výsledky nezávislých zdrojů podle
   [rozhodnutí 0007](0007-2026-12-09-vnejsi-pripady.md).
-  Na tyto soubory odkazují také [doklady korekcí](../../CzFixes/README.md).
+  Na tyto soubory odkazují také [doklady korekcí](../../model/CzFixes/README.md).
 - [Nástroje](../../tools/README.md) lze spouštět bez importu testů. Důkazy v Leanu zůstávají u příslušných modelů.
 
 ## Zamítnuté alternativy

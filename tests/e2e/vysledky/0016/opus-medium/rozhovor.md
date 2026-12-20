@@ -199,6 +199,6 @@ otazníky a `--ready` přehraje varianty bez nich. Samostatná kontrola nové va
 zápočet 12 500 Kč a daň 113 350 Kč.
 
 Výhrada se týká výkladu společné chybové zprávy. Agent z ní vyvodil, že po doplnění smlouvy
-model přestal vyžadovat přímé náklady držby. [Kontrola](../../../../../CzTax/Linked/Payments.lean)
+model přestal vyžadovat přímé náklady držby. [Kontrola](../../../../../model/CzTax/Linked/Payments.lean)
 vyžaduje jejich zadání u osvobozeného příjmu. Uživatel od začátku uváděl neosvobozený podíl.
 Chybějící smlouva sama stačila k tomu, aby model původní výsledek neurčil.

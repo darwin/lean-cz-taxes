@@ -13,6 +13,7 @@ from fixtures.markdown import blocks, scenario_documents
 from fixtures.scenario import ScenarioCase
 
 import legal_form
+from model_cli import MODEL
 from scenario_catalog import DIRECTORY, VERSION, fields, load_catalog, lookup, references, variants
 from scenario_reader import ASSIGN, GROUP, REMOVE, SUPPORTED_VERSIONS, VERSION as VERSION_COMMAND, versioned_commands
 from scenario_values import FLAGS, KEY, PERCENT_FIELDS
@@ -27,7 +28,7 @@ def quoted(text):
 
 def lean_keys(module, marker):
     """Prvni doslovny seznam retezcu za jednoznacnym mistem, nezavisle na zalomeni."""
-    text = (ROOT / "CzTax" / (module + ".lean")).read_text(encoding="utf-8")
+    text = (MODEL / "CzTax" / (module + ".lean")).read_text(encoding="utf-8")
     if text.count(marker) != 1:
         raise AssertionError(f"{module}: ověřte deklaraci {marker}")
     match = re.search(r'\[\s*"[A-Za-z0-9_]+"(?:\s*,\s*"[A-Za-z0-9_]+")*\s*\]', text[text.index(marker):])
@@ -389,7 +390,7 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(rate["definice"]["hodnoty"], [12, 21])
         self.assertTrue(rate["znakProcenta"])
         self.assertIn("dph", rate["pravidla"])
-        self.assertEqual(rate["zdroje"]["prodej"], "CzTax/Vat/Input.lean")
+        self.assertEqual(rate["zdroje"]["prodej"], "model/CzTax/Vat/Input.lean")
         relation = query("sverenskyFond", "majetek.zdroj.vztah.jan")
         self.assertEqual(relation["definice"]["hodnoty"], ["pribuzny", "domacnost"])
         self.assertEqual(query("firma", "dph.platby")["csv"]["povinne"], ["id", "prodej"])

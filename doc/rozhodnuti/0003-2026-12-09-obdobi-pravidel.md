@@ -9,7 +9,7 @@ Při porovnání s formulářem za starší rok by pak nebylo jasné, odkud rozd
 
 ## Rozhodnutí
 
-[Parametry v Leanu](../../CzLaw/Zdp/Dpfo/Params.lean) vážou vyhlášené hodnoty a pravidla
+[Parametry v Leanu](../../model/CzLaw/Zdp/Dpfo/Params.lean) vážou vyhlášené hodnoty a pravidla
 na společné období. Stejné období platí pro daň i pojistné. Pro každé podporované
 období ověřujeme také příslušná znění a citace.
 

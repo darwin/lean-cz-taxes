@@ -62,8 +62,8 @@ flowchart TD
 ```
 
 Šipky ukazují tok dat. Knihovny mají jediný povolený směr závislosti.
-[`CzFixes`](../CzFixes/README.md) i [`CzViews`](../CzViews/README.md) smějí importovat
-[`CzLaw`](../CzLaw/README.md). Roční výpočet knihovny skládá v [`CzTax`](../CzTax/README.md).
+[`CzFixes`](../model/CzFixes/README.md) i [`CzViews`](../model/CzViews/README.md) smějí importovat
+[`CzLaw`](../model/CzLaw/README.md). Roční výpočet knihovny skládá v [`CzTax`](../model/CzTax/README.md).
 Korekce mohou změnit už základ,
 ze kterého se vypočítá pojistné. [Příklad s důkazem](halere.md)
 
@@ -77,6 +77,10 @@ Sdílejí pole pro úpravy základu, odpisy, ztráty a omezení výplaty.
 
 ## Struktura
 
+[Projekt Lake](../model/README.md) sídlí v `model/`. Z kořene repozitáře ho sestavíte příkazem `./cz-tax build` nebo `just build`. Příkazy
+jako `lake build CzLaw` nebo `lake exe dpfo ../examples/varianty.json` spouštějte přímo v `model/`, aby
+[elan vybral verzi Leanu pro tento projekt](rozhodnuti/0030-2026-12-20-projekt-lake.md).
+
 V rozhraní Leanu obsahuje `Other.derivatives` seznam posouzených druhů. Původní úhrn `d` se zapisuje jako
 `[d]`, vynechaný jako `[]`. Ve scénářích i JSON zůstává jediný úhrn v `ostatni.derivaty` beze změny.
 Každý druh přispívá do základu samostatně, pro příjmové testy se sčítají hrubé příjmy.
@@ -86,19 +90,19 @@ Každý druh přispívá do základu samostatně, pro příjmové testy se sčí
 | Co chcete změnit | Kde začít |
 | --- | --- |
 | Zápis a diagnostika Markdownu | [Čtení souborů](../tools/scenario_reader.py), [hodnoty a seznamy](../tools/scenario_values.py), [překlad](../tools/scenarios.py), [příkazy](../tools/scenario_cli.py) |
-| Vstupní JSON a varianty | [Vstupní pole](../CzTax/Input.lean), [profil a pojistné](../CzTax/Profile.lean), [odvození a výběr roku](../CzTax/Variants.lean) |
-| Mzdy a dohody | [Načtení rozpisu](../CzTax/Employment.lean) a [pravidla souběhů](../CzLaw/Zdp/Mzdy/) |
-| DPPO a výplata zisku | [Vstup firmy](../CzTax/Company.lean), [daň a ztráty](../CzLaw/Zdp/Dppo/), [odpisy](../CzLaw/Zdp/Odpisy/) |
-| Tuzemská DPH | [Evidence dokladů](../CzTax/Vat.lean), [vstupy a přiznání](../CzTax/Vat/), [výpočet](../CzLaw/Dph/Tuzemsko/) |
-| Roční výpočet a výstup | [Sestavení výpočtu](../CzTax/Assessment.lean), [řádky](../CzTax/Rows.lean), [formát čísel](../CzTax/Format.lean), [data dokladu](../CzTax/Data.lean) |
-| Příkazy `dpfo` | [Vstupní bod](../Main.lean), [samostatné výpočty](../CzTax/Commands.lean) |
+| Vstupní JSON a varianty | [Vstupní pole](../model/CzTax/Input.lean), [profil a pojistné](../model/CzTax/Profile.lean), [odvození a výběr roku](../model/CzTax/Variants.lean) |
+| Mzdy a dohody | [Načtení rozpisu](../model/CzTax/Employment.lean) a [pravidla souběhů](../model/CzLaw/Zdp/Mzdy/) |
+| DPPO a výplata zisku | [Vstup firmy](../model/CzTax/Company.lean), [daň a ztráty](../model/CzLaw/Zdp/Dppo/), [odpisy](../model/CzLaw/Zdp/Odpisy/) |
+| Tuzemská DPH | [Evidence dokladů](../model/CzTax/Vat.lean), [vstupy a přiznání](../model/CzTax/Vat/), [výpočet](../model/CzLaw/Dph/Tuzemsko/) |
+| Roční výpočet a výstup | [Sestavení výpočtu](../model/CzTax/Assessment.lean), [řádky](../model/CzTax/Rows.lean), [formát čísel](../model/CzTax/Format.lean), [data dokladu](../model/CzTax/Data.lean) |
+| Příkazy `dpfo` | [Vstupní bod](../model/Main.lean), [samostatné výpočty](../model/CzTax/Commands.lean) |
 | Zobrazení výsledků | [Názvy a jednotky](../tools/presentation.py), [terminál](../tools/scenario_views.py), [HTML](../tools/report_html.py) |
-| Roční parametry a odhady | [Params.lean](../CzLaw/Zdp/Dpfo/Params.lean) a [Estimate.lean](../CzLaw/Zdp/Dpfo/Estimate.lean) |
-| Pravidlo a jeho důkaz | [Mapa předpisů a témat](../CzLaw/README.md#kde-hledat-další-pravidla), [částky a zaokrouhlení](../CzLaw/Basic.lean), [citace](../CzLaw/Quote.lean) |
-| Mzdy, dohody, zahraniční příjmy | [Payroll](../CzLaw/Zdp/Dpfo/Payroll.lean), [Agreements](../CzLaw/Zdp/Dpfo/Agreements.lean), [ForeignCredit](../CzLaw/Zdp/Dpfo/ForeignCredit.lean) |
-| Firma, termíny, DPH | [DPPO](../CzLaw/Zdp/Dppo/), [lhůty](../CzLaw/DanovyRad/Deadlines/), [registrace](../CzLaw/Dph/Registrace/) |
-| Formulářová korekce | [Jak přidat korekci](../CzFixes/README.md#jak-přidat-korekci-podle-formuláře) a [doklady](../validation/formulare/) |
-| [Spustitelný výklad](../CzViews/README.md) | [Zápočet](../CzViews/Zdp/Dpfo/ForeignCredit.lean), [skupiny derivátů](../CzViews/Zdp/Dpfo/Derivatives.lean) a [kontrakty](../CzViews/Zdp/Dpfo/Contracts.lean) |
+| Roční parametry a odhady | [Params.lean](../model/CzLaw/Zdp/Dpfo/Params.lean) a [Estimate.lean](../model/CzLaw/Zdp/Dpfo/Estimate.lean) |
+| Pravidlo a jeho důkaz | [Mapa předpisů a témat](../model/CzLaw/README.md#kde-hledat-další-pravidla), [částky a zaokrouhlení](../model/CzLaw/Basic.lean), [citace](../model/CzLaw/Quote.lean) |
+| Mzdy, dohody, zahraniční příjmy | [Payroll](../model/CzLaw/Zdp/Dpfo/Payroll.lean), [Agreements](../model/CzLaw/Zdp/Dpfo/Agreements.lean), [ForeignCredit](../model/CzLaw/Zdp/Dpfo/ForeignCredit.lean) |
+| Firma, termíny, DPH | [DPPO](../model/CzLaw/Zdp/Dppo/), [lhůty](../model/CzLaw/DanovyRad/Deadlines/), [registrace](../model/CzLaw/Dph/Registrace/) |
+| Formulářová korekce | [Jak přidat korekci](../model/CzFixes/README.md#jak-přidat-korekci-podle-formuláře) a [doklady](../validation/formulare/) |
+| [Spustitelný výklad](../model/CzViews/README.md) | [Zápočet](../model/CzViews/Zdp/Dpfo/ForeignCredit.lean), [skupiny derivátů](../model/CzViews/Zdp/Dpfo/Derivatives.lean) a [kontrakty](../model/CzViews/Zdp/Dpfo/Contracts.lean) |
 | Nezávislé ověření | [Vnější případy](../validation/README.md), [formát záznamu](overeni.md#formát-záznamu) a [porovnání s modelem](../tools/external_cases.py) |
 | Přenosy, doklad, zpráva | [years.py](../tools/years.py), [receipt.py](../tools/receipt.py), [report.py](../tools/report.py) |
 | Kontroly | [Přehled testů](../tests/README.md), [zkoušky s agenty](../tests/e2e/README.md), [justfile](../justfile) a [ověření modelu](overeni.md) |
@@ -119,7 +123,7 @@ Každý druh přispívá do základu samostatně, pro příjmové testy se sčí
 - `just bench` změří medián ze tří samostatných běhů každého příkazu na syntetických scénářích.
   Porovnávejte na stejném stroji. Měření zahrnuje start procesů a sestavení výstupu, který se neukládá.
 
-`dpfo --bundle` předá nástrojům rozbalený vstup, výsledky, citace a [katalog vět](../CzTax/Proofs.lean).
+`dpfo --bundle` předá nástrojům rozbalený vstup, výsledky, citace a [katalog vět](../model/CzTax/Proofs.lean).
 `cz-tax` z nich sestaví stejný doklad jako `dpfo --json`. Při hledání hranic se znovu použije výchozí
 výsledek, další body propočítá model po dávkách. Snímek řady let používá jednu sadu citací a pro každý
 rok vybere účinné znění.
@@ -151,9 +155,9 @@ Generovaná znění v `sources/esbirka/` ověřuje [kontrola otisků](../sources
 ## Jak přidat pravidlo
 
 Příkladem je výpočet rozhodné částky pro vedlejší činnost. V
-[modulu OSVČ](../CzLaw/SocialniPojistne/Osvc/Model.lean) najdete `annualDecisiveAmount`,
-v [citacích](../CzLaw/SocialniPojistne/Osvc/Quotes.lean) jeho oporu a ve
-[větách](../CzLaw/SocialniPojistne/Osvc/Theorems.lean) případy kolem hranice.
+[modulu OSVČ](../model/CzLaw/SocialniPojistne/Osvc/Model.lean) najdete `annualDecisiveAmount`,
+v [citacích](../model/CzLaw/SocialniPojistne/Osvc/Quotes.lean) jeho oporu a ve
+[větách](../model/CzLaw/SocialniPojistne/Osvc/Theorems.lean) případy kolem hranice.
 
 1. **Vymezte působnost.** Určete předpis, téma a období. Oddělte údaje převzaté od uživatele,
    pravidlo výpočtu a vynechané situace. Pokud chybí předpis, postupujte podle
@@ -168,7 +172,7 @@ v [citacích](../CzLaw/SocialniPojistne/Osvc/Quotes.lean) jeho oporu a ve
 4. **Dokažte vlastnost.** Uveďte předpoklady. Ověřte také konkrétní vstupy pod hranicí,
    na ní a nad ní. Při změně výsledku pro starší rok doložte důvod.
 5. **Zapojte rozhraní.** Zkontrolujte povinná pole, jednotky, výchozí hodnoty a diagnostiku.
-   Pro roční doklad propojte skupiny pravidel v `CzTax/Data.lean` a `tools/receipt.py`. Při přidání částky
+   Pro roční doklad propojte skupiny pravidel v `model/CzTax/Data.lean` a `tools/receipt.py`. Při přidání částky
    projděte i rozdíly variant, přenos mezi roky a zprávu. Do překladače Markdownu daňová pravidla nepatří.
 6. **Ověřte příklad.** Doplňte test CLI a [návod k zadání](vstup.md). Pokud je k dispozici nezávislý
    výsledek, přidejte [vnější případ](overeni.md#formát-záznamu). Nakonec spusťte `just check`.
@@ -185,11 +189,11 @@ Předpoklady patří do `Assumption` bez citací a bez `law_rule`.
   instance `Enacted` a `Params.enacted_cases`. Doplňte citace `.ruleFor` pro nový rok.
 - [ ] **Pravidla.** Projděte změny v každém dotčeném tématu včetně pojistného, dohod, záloh,
   přechodů mezi obdobími a termínů následujícího roku. Zvlášť zkontrolujte větve pro nejnovější
-  rok a výchozí období odhadů. Doplňte důkazy vyžadující `[p.Enacted]` a spusťte `lake build`.
-- [ ] **Výstupy.** V `Main.lean` ověřte hlavičky se zněními a příkaz `radky`. U samostatných výpočtů ověřte volbu roku v
-      `CzTax/Commands.lean`, `CzTax/Company.lean` a `CzTax/Vat.lean`. V `CzTax/Vat/` zkontrolujte i meze dat plnění,
-      nákupů a oprav. Vyzkoušejte změnu roku v Markdownu, JSON i v navazující řadě. Přidání období samo o sobě
-      nevyžaduje změnu výchozího roku JSON.
+  rok a výchozí období odhadů. Doplňte důkazy vyžadující `[p.Enacted]` a spusťte `./cz-tax build`.
+- [ ] **Výstupy.** V `model/Main.lean` ověřte hlavičky se zněními a příkaz `radky`. U samostatných výpočtů ověřte volbu
+      roku v `model/CzTax/Commands.lean`, `model/CzTax/Company.lean` a `model/CzTax/Vat.lean`. V `model/CzTax/Vat/`
+      zkontrolujte i meze dat plnění, nákupů a oprav. Vyzkoušejte změnu roku v Markdownu, JSON i v navazující řadě.
+      Přidání období samo o sobě nevyžaduje změnu výchozího roku JSON.
 - [ ] **Vnější ověření.** K ověřeným obdobím každé korekce přidejte rok až s odpovídajícím
   [záznamem formuláře](overeni.md#ověření-formulářových-korekcí). Nedostupné podklady evidujte
   v [backlogu](../BACKLOG.md#sledovat).
@@ -200,21 +204,22 @@ Předpoklady patří do `Assumption` bez citací a bez `law_rule`.
 
 ## Jak přidat další předpis
 
-Pro předpis zvolte zažitou zkratku nebo krátký název. Cestu `CzLaw/<předpis>/<téma>/` kopíruje
-jmenný prostor. K zákonu o daních z příjmů tak patří například `CzLaw.Zdp.Dpfo` a `CzLaw.Zdp.PausalniRezim`.
+Pro předpis zvolte zažitou zkratku nebo krátký název. Jmenný prostor kopíruje cestu
+`CzLaw/<předpis>/<téma>/` uvnitř `model/`. K zákonu o daních z příjmů tak patří například
+`CzLaw.Zdp.Dpfo` a `CzLaw.Zdp.PausalniRezim`.
 
 1. Přidejte znění do [manifestu](../sources/manifest.json). Předpis, jehož pravidla model používá
    pro celé období, zapište také do `periods.<rok>.acts` se všemi zněními účinnými v tomto období.
    Obnovte [přiložené texty](#zdroj-dat) příkazem `just sources`.
 2. V adresáři tématu založte modul s pravidly, `Quotes.lean` a modul s větami.
    Postupujte podle [návodu k pravidlu](#jak-přidat-pravidlo).
-3. Přidejte importy nových modulů včetně vět do [CzLaw.lean](../CzLaw.lean) a seznam citací tématu
+3. Přidejte importy nových modulů včetně vět do [CzLaw.lean](../model/CzLaw.lean) a seznam citací tématu
    do `CzLaw.allQuotes`. Lake pak téma sestaví a exportér předá všechny jeho citace ke kontrole.
 4. Spusťte `just check`.
 
-Samostatné téma s pravidly a citacemi ukazuje [zaokrouhlování](../CzLaw/DanovyRad/Rounding/).
-Na jiný předpis navazuje [zdravotní pojistné](../CzLaw/ZdravotniPojistne/Osvc/).
-Změnu ustanovení během období ukazuje [důchodové pojistné](../CzLaw/SocialniPojistne/Osvc/).
+Samostatné téma s pravidly a citacemi ukazuje [zaokrouhlování](../model/CzLaw/DanovyRad/Rounding/).
+Na jiný předpis navazuje [zdravotní pojistné](../model/CzLaw/ZdravotniPojistne/Osvc/).
+Změnu ustanovení během období ukazuje [důchodové pojistné](../model/CzLaw/SocialniPojistne/Osvc/).
 
 ## Zdroj dat
 
@@ -245,9 +250,9 @@ citaci pro každý příslušný rok.
 
 `.inYear` vymezuje roční působnost, `.effectiveFrom` začátek pravidla a `.effectiveUntil` jeho konec. Citace platí pro
 znění účinná od uvedeného dne, respektive nejpozději k němu. Pravidlo, které novela nahradila, tak nese konec platnosti
-a jeho nástupce začátek (vzor: limity § 38g v `CzLaw/Zdp/Dpfo/Quotes.lean`). U každé věty `law_rule` s prvním parametrem
-typu `Params` kontrola vyžaduje právní oporu ve všech ročnících. Takto je ověřena například věta `tax16_mono` o
-neklesající dani podle § 16.
+a jeho nástupce začátek (vzor: limity § 38g v `model/CzLaw/Zdp/Dpfo/Quotes.lean`). U každé věty `law_rule` s prvním
+parametrem typu `Params` kontrola vyžaduje právní oporu ve všech ročnících. Takto je ověřena například věta `tax16_mono`
+o neklesající dani podle § 16.
 
 Po obnově zapíše `just sources` do manifestu SHA-256 každého přiloženého souboru. `just check` ověřuje otisky i to, že
 každé deklarované znění má právě soubory JSONL a Markdown, takže ruční úprava textu znění, chybějící nebo přebytečný

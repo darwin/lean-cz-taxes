@@ -15,10 +15,11 @@ např. `just e2e-prepare 0007 --profil opus-medium`. Příkaz doplní případn�
 vypíše cesty a volby klientů. Žádný model nespustí.
 
 1. Vyberte čísla v [přehledu](README.md#zkoušky) a jeden nebo oba profily. Stejná čísla mají ve všech bězích
-   stejné zadání. Zaznamenejte revizi projektu, sestavte ho přes `lake build` a pro porovnání profilů ponechte
+   stejné zadání. Zaznamenejte revizi projektu, sestavte ho přes `./cz-tax build` a pro porovnání profilů ponechte
    stejné podmínky, včetně návodu a přístupu k dokumentaci.
 2. Ve vypsané složce pod `.tmp/` má každá návštěva vlastní adresář (`prvni/`, `druha/`) s odkazy
-   na `cz-tax` a `lakefile.toml` a kopií `skills/cz-taxes/` a `doc/gramatika/`. Spusťte klienta uvnitř něj.
+   na `cz-tax`, `model/lakefile.toml` a `model/.lake/build/bin/dpfo` a kopiemi `skills/cz-taxes/` a `doc/gramatika/`.
+   Spusťte klienta uvnitř tohoto adresáře.
    Přístup omezte na tyto nástroje a předané soubory. Samotné oddělení složek přístup technicky neomezuje.
    Zkoušeným agentům nezpřístupňujte testy, hotové příklady, historii Gitu ani ostatní rozhovory.
 3. Pro `astra-max` použijte Codex CLI s `--model gpt-6.3-astra -c model_reasoning_effort='"max"'`.

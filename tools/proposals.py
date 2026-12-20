@@ -6,7 +6,6 @@ from datetime import date
 from decimal import Decimal
 from fractions import Fraction
 import json
-import os
 from pathlib import Path
 import subprocess
 import sys
@@ -15,7 +14,7 @@ from urllib.parse import urlencode
 from urllib.request import urlopen
 
 from check_quotes import provision
-from model_cli import ROOT, run_model
+from model_cli import ROOT, law_quotes, run_model, run_proposal
 
 LAWS = ("586/1992", "589/1992", "592/1992", "155/1995")
 CLOSED = {"Vyhlášeno", "Vzat zpět", "Zamítnuto", "Vráceno předkladateli"}
@@ -89,12 +88,7 @@ def hypothetical(config, profiles):
     with tempfile.TemporaryDirectory() as folder:
         policy = Path(folder) / "parametry.json"
         policy.write_text(json.dumps(config), encoding="utf-8")
-        env = dict(os.environ, CZLAW_PROPOSAL=str(policy), CZLAW_SCENARIOS=str(profiles.resolve()))
-        proc = subprocess.run(["lake", "env", "lean", "tools/Proposal.lean"], cwd=ROOT, env=env,
-                              capture_output=True, text=True, encoding="utf-8")
-    if proc.returncode:
-        raise ValueError("Lean nedokončil přepočet. " + (proc.stderr or proc.stdout).strip())
-    return json.loads(proc.stdout)
+        return run_proposal(policy, profiles)
 
 
 def monetary(profile):
@@ -207,7 +201,7 @@ def main():
             states = [alternative, profiles] if args.zpetne else [profiles, alternative]
         else:
             if legal is None:
-                legal = json.loads(subprocess.check_output(["lake", "-q", "exe", "lawQuotes"], cwd=ROOT, text=True))
+                legal = law_quotes()
             states = hypothetical(numeric_steps(bill, legal), args.profily)
         reference = states[-1] if args.zpetne else states[0]
         for report in impacts(bill, profiles, states, reference, structural):

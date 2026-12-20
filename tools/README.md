@@ -3,7 +3,7 @@
 [Dokumentace](../doc/README.md) · [Architektura](../doc/vyvoj.md#od-scénáře-k-dokladu) · [Příklady](../examples/README.md) · [Zdrojová znění](../sources/README.md)
 
 Pro vlastní výpočet začněte [tahákem](../doc/tahak.md). Tady najdete, kam sáhnout při změně
-příkazu a jak ji ověřit. Příkazy níže spouštějte z kořene projektu po `lake build`.
+příkazu a jak ji ověřit. Příkazy níže spouštějte z kořene projektu po `./cz-tax build`.
 Běžné příkazy [`cz-tax`](../cz-tax) vystačí s Pythonem 3.9 a jeho standardní knihovnou.
 
 ## Od scénáře k výsledku
@@ -14,14 +14,14 @@ Běžné příkazy [`cz-tax`](../cz-tax) vystačí s Pythonem 3.9 a jeho standar
 | Nový scénář | [scenario_init.py](scenario_init.py) vybere [šablonu](../examples/sablony/) a nastaví rok. Se snímky sdílí [private_files.py](private_files.py) pro vytvoření souboru bez přepsání původního. |
 | Zápis a diagnostika | [scenario_reader.py](scenario_reader.py) načte bloky `dane` a při každém vložení ověří [shodu verzí](../doc/scenare.md#verze-zápisu). [scenario_values.py](scenario_values.py) čte hodnoty a rozbaluje seznamy. [scenarios.py](scenarios.py) přeloží scénář do [JSON](../doc/vstup.md) a zachová původ údajů. |
 | Katalog polí | [scenario_catalog.py](scenario_catalog.py) vyhledá cestu od zvoleného kontextu v [katalogu JSON](../doc/gramatika/katalog-v1.json) pro [aktuální gramatiku](../doc/gramatika/v1.md). |
-| Volání výpočtu | [model_cli.py](model_cli.py) předá JSON programu `dpfo`. Odvození variant a vlastní výpočet patří do [CzTax](../CzTax/README.md) a [CzLaw](../CzLaw/README.md). [years.py](years.py) spojuje roční výpočty a přenáší zůstatky. |
+| Volání výpočtu | [model_cli.py](model_cli.py) spouští Lake v [model/](../model/README.md) a předává JSON programu `dpfo`. Odvození variant a vlastní výpočet patří do [CzTax](../model/CzTax/README.md) a [CzLaw](../model/CzLaw/README.md). [years.py](years.py) spojuje roční výpočty a přenáší zůstatky. |
 | Propojené subjekty | [linked.py](linked.py) vybírá ID, kontroluje úplnost a seskupuje průzkumy. [linked_years.py](linked_years.py) přenáší stav podle ID. [linked_report.py](linked_report.py) připraví společné výpisy i [offline zprávu](linked_report.html). [test_linked.py](../tests/test_linked.py) ověřuje vazby, částky a snímky. |
 | Odpověď na otázku uživatele | [review.py](review.py) hodnotí úplnost pro zvolený účel. [receipt.py](receipt.py) připojí k výsledku citace a výklady. [snapshots.py](snapshots.py) uchová a porovná snímky. |
-| Věty v dokladu | [proofs.py](proofs.py) vybere z [katalogu Leanu](../CzTax/Proofs.lean) věty k použitým deklaracím a vyznačí jejich rozsah. |
+| Věty v dokladu | [proofs.py](proofs.py) vybere z [katalogu Leanu](../model/CzTax/Proofs.lean) věty k použitým deklaracím a vyznačí jejich rozsah. |
 | Kontrakty | [contracts.py](contracts.py) předá události Leanu a sestaví kontrolu uzavřených pozic. [contract_years.py](contract_years.py) porovná dotčené roky. |
 | Porovnání výkladů | [interpretations.py](interpretations.py) spojuje roční doklady z Leanu, kontroluje úplnost každé větve a ukáže rozdíl při změně výkladu nebo režimu korekcí. |
 | Terminál | [presentation.py](presentation.py) sjednocuje názvy a formáty pro více výstupů. [scenario_views.py](scenario_views.py) skládá přehledy pomocí [terminal.py](terminal.py). Průběh na chybovém výstupu řídí [progress.py](progress.py). |
-| EPO pro DPFO | [epo.py](epo.py) řídí příkazy. [epo_fields.py](epo_fields.py) mapuje částky z [Leanu](../CzTax/Epo.lean) na řádky obou přiznání. [epo_transfer.py](epo_transfer.py) používá stejnou mapu pro srovnání, návod i export do [XML](epo_xml.py). [epo_html.py](epo_html.py) spojí přehled a [sazbu přiznání](epo_form.py) se styly [přehledu](epo.css) a [formuláře](epo_form.css) i s [ovládáním](epo.js) do samostatné stránky. |
+| EPO pro DPFO | [epo.py](epo.py) řídí příkazy. [epo_fields.py](epo_fields.py) mapuje částky z [Leanu](../model/CzTax/Epo.lean) na řádky obou přiznání. [epo_transfer.py](epo_transfer.py) používá stejnou mapu pro srovnání, návod i export do [XML](epo_xml.py). [epo_html.py](epo_html.py) spojí přehled a [sazbu přiznání](epo_form.py) se styly [přehledu](epo.css) a [formuláře](epo_form.css) i s [ovládáním](epo.js) do samostatné stránky. |
 | Zpráva | [report.py](report.py) sestaví zprávu nad výsledky a hranicemi. [report_html.py](report_html.py) vloží [styly](report.css) a [ovládání](report.js) přímo do souboru HTML. |
 
 ## Jak vybrat výpočet
@@ -34,7 +34,7 @@ Běžné příkazy [`cz-tax`](../cz-tax) vystačí s Pythonem 3.9 a jeho standar
 | Kde se mění výsledek? | Nad společným průchodem [scan.py](scan.py) pracují [citlivost](sensitivity.py), [profil příjmů](income_profile.py), [vzdálenost od hranic](reserves.py) a [hledání cíle](goal_seek.py). [find_boundary.py](find_boundary.py) srovnává konkrétní hranici živnosti s větou v Leanu. |
 | Jak se dělí příjem z více firem? | [Plán společníka](owner.py) a [samostatná stránka pro porovnání](owner.html) |
 | Kterou možnost porovnat? | [Paušální režim](flat_regime.py), [živnost a s. r. o.](legal_form.py), [rozdělení v domácnosti](household.py) a [výběr akcií k prodeji](share_lots.py) |
-| Jak promítnout DPH do ceny a plateb? | [Příkaz `cz-tax dph`](scenario_cli.py) přeloží [pojmenované doklady](scenario_vat.py) z Markdownu nebo [CSV](scenario_csv.py) do seznamů pro [model DPH](../CzTax/Vat.lean). Pro `--formy` připojí [srovnání s OSVČ](legal_form.py). |
+| Jak promítnout DPH do ceny a plateb? | [Příkaz `cz-tax dph`](scenario_cli.py) přeloží [pojmenované doklady](scenario_vat.py) z Markdownu nebo [CSV](scenario_csv.py) do seznamů pro [model DPH](../model/CzTax/Vat.lean). Pro `--formy` připojí [srovnání s OSVČ](legal_form.py). |
 | Kdy budu platit a co je zatím odhad? | [Kalendář plateb](payment_calendar.py) pro DPFO i [DPPO](../doc/dppo.md) a [porovnání odhadu s vyhlášeným rokem](estimate.py) |
 | Co by změnil návrh zákona? | [proposals.py](proposals.py) předá upravené hodnoty do dočasného prostředí [Proposal.lean](Proposal.lean). Stejnou cestu používá [mutate_constants.py](mutate_constants.py) ke zkoušce, které změny zachytí vnější případy. |
 

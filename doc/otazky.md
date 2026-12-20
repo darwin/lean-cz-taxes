@@ -172,7 +172,7 @@ uvádět částky v celých Kč.
 **Částečně vyřešeno 19. 12. 2026.** U procentních výdajů podle § 7 a § 9 máme pro roky 2025 a 2026
 [doložený postup EPO](#výdaje-procentem-a-dopad-na-pojistné).
 Podle [rozhodnutí 0011](rozhodnuti/0011-2026-12-12-korekce-formularu.md)
-ho reprodukují [korekce `formular.vydaje-7` a `formular.vydaje-9`](../CzFixes/Formulare/Zdp/Dpfo.lean).
+ho reprodukují [korekce `formular.vydaje-7` a `formular.vydaje-9`](../model/CzFixes/Formulare/Zdp/Dpfo.lean).
 U [stropu odpočtu darů](#strop-darů-v-přiznání-za-roky-2025-a-2026) zůstává otevřené, jak převést haléře
 na celé koruny. Částku zadává poplatník a EPO ji v ověřených případech převzalo beze změny.
 
@@ -191,7 +191,7 @@ na celé koruny. Částku zadává poplatník a EPO ji v ověřených případec
   s příjmy 293 801 Kč a paušálem 60 % má přesný dílčí základ 117 520,40 Kč, pod rozhodnou částkou 117 521 Kč, a
   pojistné nulové. Při zaokrouhlení výdajů dolů by vyšel základ 117 521 Kč a pojistné 18 877 Kč (věta
   `fractional_base_below_threshold_2026`). S korekcí podle EPO dosáhne živnost této hranice až při příjmech
-  293 802 Kč (věta [`secondary_threshold_2026`](../CzFixes/Formulare/Zdp/Dpfo/Theorems.lean)).
+  293 802 Kč (věta [`secondary_threshold_2026`](../model/CzFixes/Formulare/Zdp/Dpfo/Theorems.lean)).
 
 ### Strop darů v přiznání za roky 2025 a 2026
 

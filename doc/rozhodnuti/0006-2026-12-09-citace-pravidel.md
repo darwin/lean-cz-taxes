@@ -9,12 +9,12 @@ kterou model nepokrývá. Při prostém sčítání odkazů by všechny tři př
 
 ## Rozhodnutí
 
-[Citace v Leanu](../../CzLaw/Quote.lean) přiřazuje doslovný úryvek ke konkrétním
+[Citace v Leanu](../../model/CzLaw/Quote.lean) přiřazuje doslovný úryvek ke konkrétním
 deklaracím a rozlišuje `.rule`, `.input` a `.excluded`. Počítající deklarace
 `law_rule` potřebuje oporu `.rule`. Částka ze zákona má vlastní jméno a jednoznačnou
 oporu pro svou hodnotu.
 
-[Export](../../ExportQuotes.lean) předá vyhodnocené citace [kontrole](../../tools/check_quotes.py).
+[Export](../../model/ExportQuotes.lean) předá vyhodnocené citace [kontrole](../../tools/check_quotes.py).
 Ta úryvky a hodnoty porovná s příslušnými uzly [uložených znění](0005-2026-12-09-zneni-predpisu.md).
 
 ## Zamítnuté alternativy

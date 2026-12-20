@@ -20,7 +20,7 @@ from fixtures.console import TerminalCase
 from fixtures.markdown import LINK, anchors, blocks, links, scenario_documents
 
 from check_markdown import documents
-from model_cli import DPFO
+from model_cli import DPFO, MODEL
 from report import money
 from reserves import amount
 from scenario_cli import command_parser
@@ -60,8 +60,8 @@ def check_link(path, link):
 
 def example_command(line):
     """Nikdy nespousti uzivatelsky shell. Povoleny je jen vycet mistnich prikazu nad priklady."""
-    if model := re.fullmatch(r"lake exe dpfo (dppo|dph) (examples/\1\.json)", line):
-        return [DPFO, *model.groups()]
+    if re.fullmatch(r"model/\.lake/build/bin/dpfo (dppo|dph) examples/\1\.json", line):
+        return line.split()
     if line == "python3 -B tools/payment_calendar.py examples/dppo.json --dppo":
         return [sys.executable, *line.split()[1:]]
     if re.fullmatch(r"\./cz-tax dph examples/scenare/[\w-]+\.md( --formy)?( --json)?", line):
@@ -105,8 +105,8 @@ def example_command(line):
 
 
 class DocumentationTests(TerminalCase):
-    def execute(self, args, stdin=None):
-        result = subprocess.run(args, cwd=ROOT, input=stdin, text=True, encoding="utf-8",
+    def execute(self, args, stdin=None, *, cwd=ROOT):
+        result = subprocess.run(args, cwd=cwd, input=stdin, text=True, encoding="utf-8",
                                 capture_output=True, timeout=90)
         self.assertEqual(result.returncode, 0, f"{args}\n{result.stderr}\n{result.stdout[:400]}")
         return result.stdout
@@ -219,7 +219,7 @@ class DocumentationTests(TerminalCase):
         self.assertEqual((E2E / "README.md").read_text(encoding="utf-8"), render(), "Spusťte just e2e-index")
 
     def test_cztax_index(self):
-        folder = ROOT / "CzTax"
+        folder = MODEL / "CzTax"
         self.check_index(folder, folder.rglob("*.lean"))
 
     def json_example(self, command, body):
@@ -291,8 +291,8 @@ class DocumentationTests(TerminalCase):
                     elif lang in ("markdown", "dane"):
                         self.scenario(body if lang == "markdown" else f"```dane\n{body}\n```")
                     elif lang == "lean":
-                        output = self.execute(["lake", "env", "lean", "--stdin"], body)
-                        if path == ROOT / "CzLaw/README.md":
+                        output = self.execute(["lake", "env", "lean", "--stdin"], body, cwd=MODEL)
+                        if path == MODEL / "CzLaw/README.md":
                             self.assertIn("783", output.splitlines())
                     else:
                         self.fail(f"Za značkou overit chybí podporovaný blok")

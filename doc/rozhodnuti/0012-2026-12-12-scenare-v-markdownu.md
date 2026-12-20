@@ -13,7 +13,7 @@ mezi variantami a vidět, co se změnilo proti plánu.
 [Scénář](../scenare.md) je běžný Markdown. Překladač čte bloky `dane`,
 ponechává prostor pro volnou prózu a propojuje místní podklady příkazem `pouzij`.
 U ročních variant DPFO využívá [stávající JSON](../vstup.md). Dědění přes
-`zaklad` a výpočet rozdílů obstarává [Lean](../../CzTax/Variants.lean).
+`zaklad` a výpočet rozdílů obstarává [Lean](../../model/CzTax/Variants.lean).
 Překladač uchovává vazbu na zdrojové řádky a neobsahuje daňová pravidla.
 
 ## Zamítnuté alternativy

@@ -8,13 +8,13 @@ přiřazení vypsaného putu.
 
 ## Rozsah
 
-- Rozšířit [evidenci dávky](../CzViews/Zdp/Dpfo/Stock.lean) o jednotlivé prodeje s vlastními ID,
+- Rozšířit [evidenci dávky](../model/CzViews/Zdp/Dpfo/Stock.lean) o jednotlivé prodeje s vlastními ID,
   daty převodu a úhrady, počty kusů, tržbami a poplatky. Přenášet počet neprodaných akcií
   a zůstatek nákladů přes roky 2025–2027. Zachovat datum původního nabytí.
 - U každého výkladu doložit rozdělení pořizovací ceny a společných nákladů. V hypotéze `price`
   zohlednit prémii právě jednou. Oddělit poplatek konkrétního prodeje a rozdělení haléřového zbytku.
   Párování různých nákupů bez podkladů, štěpení akcií a přeměny ponechat mimo rozsah.
-- Každou část předat [stávajícím testům pro akcie](../CzLaw/Zdp/Dpfo/Securities.lean) se všemi
+- Každou část předat [stávajícím testům pro akcie](../model/CzLaw/Zdp/Dpfo/Securities.lean) se všemi
   ostatními prodeji daného roku. Odmítnout duplicitní vykázání stejného prodeje ve výpisu.
   [Částečné uzavření kontraktu](backlog_dpfo_kontrakty_castecne_uzavreni.md) je odlišný případ.
 

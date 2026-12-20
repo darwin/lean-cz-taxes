@@ -2,6 +2,8 @@
 
 import re
 
+from model_cli import MODEL, ROOT
+
 TITLE = "Věty k použitým pravidlům"
 SCOPE = {
     "CzLaw": ("cistyModel", "jen čistý model"),
@@ -69,8 +71,9 @@ def lines(*docs):
         for name, info in doc["vety"].items():
             entries[name] = info
             references.setdefault(name, set()).update(info["deklarace"])
+    directory = MODEL.relative_to(ROOT)
     for name, info in sorted(entries.items()):
-        place = f"{info['soubor']}:{info['radek']}:{info['sloupec']}"
+        place = f"{directory / info['soubor']}:{info['radek']}:{info['sloupec']}"
         scope = SCOPE[info["knihovna"]][1]
         refs = sorted(references[name])
         years = sorted(set(info["parametryRoku"]) - references[name])

@@ -10,12 +10,9 @@ from functools import lru_cache
 from fractions import Fraction
 import json
 import re
-import subprocess
-from pathlib import Path
 
+from model_cli import ROOT, law_quotes
 from source_batch import manifest, period_versions, version_key
-
-ROOT = Path(__file__).resolve().parents[1]
 
 # Cislo plati za hodnotu jen jako castka v Kc, procento, nasobek nebo desetinne cislo.
 # Cisla paragrafu, odstavcu a roku se tak za hodnotu nepocitaji.
@@ -156,7 +153,7 @@ def check_period(quotes, nodes, act, versions, all_versions=None, year=None, con
 
 
 def main():
-    data = json.loads(subprocess.check_output(["lake", "exe", "lawQuotes"], cwd=ROOT, text=True))
+    data = law_quotes()
     entries, values = data["quotes"], data["values"]
     if not entries or not values:
         raise SystemExit("V modelu chybi citace nebo ciselne hodnoty")

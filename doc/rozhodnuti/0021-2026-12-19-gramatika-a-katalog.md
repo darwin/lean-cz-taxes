@@ -17,7 +17,7 @@ Tuto informaci chceme dohledat i bez přístupu k soukromému dokumentu.
    [Místní příkaz](../../tools/scenario_catalog.py) čte tentýž soubor. Při dotazu na jednotlivé pole
    stačí znát druh subjektu a relativní cestu. Struktura katalogu má vlastní označení schématu.
 3. O přijetí vstupu dál rozhoduje [překladač](../../tools/scenarios.py)
-   a příslušný výpočet v [Leanu](../../CzTax/README.md).
+   a příslušný výpočet v [Leanu](../../model/CzTax/README.md).
    Katalog popisuje i podmínky, které lze ověřit až po rozvinutí variant a spojení podkladů.
 
 ## Zamítnuté alternativy

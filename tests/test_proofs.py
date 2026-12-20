@@ -9,7 +9,7 @@ import unittest
 
 from fixtures import ROOT
 from fixtures.scenario import EXAMPLES, ScenarioCase
-from model_cli import DPFO, run_model
+from model_cli import DPFO, MODEL, run_model
 import proofs
 import snapshots
 
@@ -29,11 +29,11 @@ class ProofTests(ScenarioCase):
         # Kontrola uplnosti nezavisla na pruchodu prostredim. Soukrome pomocne vety nejsou soucasti rozhrani.
         source = {}
         for folder in proofs.SCOPE:
-            for path in (ROOT / folder).rglob("*.lean"):
+            for path in (MODEL / folder).rglob("*.lean"):
                 for line, text in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
                     match = re.match(r"\s*(?:@\[[^]]+\] )?(?:protected )?(?:theorem|lemma) +([^\s:(]+)", text)
                     if match:
-                        source[str(path.relative_to(ROOT)), line] = (match.start(1) + 1, match[1])
+                        source[str(path.relative_to(MODEL)), line] = (match.start(1) + 1, match[1])
         self.assertTrue(source)
         for name, info in self.catalogue.items():
             pos = info["soubor"], info["radek"]
@@ -90,7 +90,7 @@ class ProofTests(ScenarioCase):
         for args in [("run", path, "--vety"), ("report", path), ("report", path, "--html")]:
             text = self.cli(*args)
             self.assertIn(proofs.TITLE, text)
-            self.assertIn(EXAMPLE + " · " + self.catalogue[EXAMPLE]["soubor"], text)
+            self.assertIn(EXAMPLE + " · model/" + self.catalogue[EXAMPLE]["soubor"], text)
             self.assertIn("jen čistý model", text)
         group = "CzViews.Zdp.Dpfo.Derivatives.joint_le_separate"
         decision = "CzTax.Linked.Decision.common_optimal"

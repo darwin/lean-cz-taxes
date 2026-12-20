@@ -8,7 +8,7 @@ Zjistíte, kolik živnostníkovi zbude ze zakázky za 200 000 Kč navíc. Použi
 ## Instalace
 
 Budete potřebovat Lean 4 s nástrojem Lake a Python 3.9 nebo novější. Python používá pouze standardní
-knihovnu. Správnou verzi Leanu vybere `elan` podle [lean-toolchain](../lean-toolchain).
+knihovnu. Správnou verzi Leanu vybere `elan` podle [lean-toolchain](../model/lean-toolchain).
 
 - **macOS s Homebrew** dovoluje nainstalovat obojí příkazem `brew install elan-init python`.
   [Balíček elan-init](https://formulae.brew.sh/formula/elan-init)
@@ -16,12 +16,13 @@ knihovnu. Správnou verzi Leanu vybere `elan` podle [lean-toolchain](../lean-too
   V Bashi pak načtěte prostředí příkazem `source "$HOME/.elan/env"`.
 
 ```bash
-lake build
+./cz-tax build
 ./cz-tax doctor
 ./cz-tax check examples/scenare/osvc.md
 ```
 
-Příkaz `doctor` zkontroluje verzi Pythonu, dostupnost nástrojů Lean a Lake
+Příkaz `build` spustí Lake v adresáři [model/](../model/README.md). Při prvním spuštění může `elan`
+stáhnout potřebnou verzi Leanu. Příkaz `doctor` zkontroluje verzi Pythonu, dostupnost nástrojů Lean a Lake
 a sestavení zkušebního dokladu s citacemi. Nic neinstaluje. Samotné `./cz-tax --version`
 ukáže verzi projektu, revizi zdrojů a začátek otisku programu `dpfo`. Funguje i před sestavením.
 
@@ -29,7 +30,7 @@ U ukázky OSVČ má `check` potvrdit rok 2026 a tři varianty.
 První příkaz `verze 1` v souboru určuje [zápis scénáře](scenare.md#verze-zápisu).
 Při změně roku nebo přidání varianty jej ponechte beze změny.
 [Zobrazení v terminálu](scenare.md#výstup-v-terminálu) můžete upravit volbami `--no-color` nebo `--plain`.
-Při dalších úpravách scénáře stačí spouštět `cz-tax`. Po změně zdrojů Leanu zopakujte `lake build`.
+Při dalších úpravách scénáře stačí spouštět `cz-tax`. Po změně zdrojů Leanu zopakujte `./cz-tax build`.
 Pro úplnou [kontrolu projektu](overeni.md) příkazem `just check` potřebují vývojáři navíc Bash,
 [just](https://just.systems/man/en/packages.html) a [rumdl ve verzi projektu](vyvoj.md#kontrola-markdownu).
 

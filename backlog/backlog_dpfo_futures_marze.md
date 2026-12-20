@@ -1,6 +1,6 @@
 # [backlog_dpfo_futures_marze] Blokace a vrácení marže u futures
 
-[Kontrola událostí](../CzViews/Zdp/Dpfo/Events.lean) zastaví pozici s plněním `zajisteni`.
+[Kontrola událostí](../model/CzViews/Zdp/Dpfo/Events.lean) zastaví pozici s plněním `zajisteni`.
 U futures tím rozumíme peněžní jistinu nebo marži. Zajišťovací obchody proti měnovému nebo
 cenovému riziku vyžadují vlastní posouzení.
 

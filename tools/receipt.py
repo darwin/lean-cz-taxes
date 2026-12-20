@@ -4,16 +4,14 @@
 from collections import defaultdict
 from functools import lru_cache
 import json
-from pathlib import Path
 import re
 import sys
 
 import proofs
 from check_quotes import normalized, provision
-from model_cli import cell_value
+from model_cli import MODEL, ROOT, cell_value
 from source_batch import manifest, period_versions, version_key
 
-ROOT = Path(__file__).resolve().parents[1]
 DPFO = "CzLaw.Zdp.Dpfo."
 FLAT = "CzLaw.Zdp.PausalniRezim."
 HEALTH = "CzLaw.ZdravotniPojistne.Osvc."
@@ -115,9 +113,9 @@ NOTE_GROUPS = {"ordinary.separate": "separate", "pension-counts.worked": "defaul
 
 def model_notes():
     notes = {}
-    paths = [ROOT / "Main.lean"]
+    paths = [MODEL / "Main.lean"]
     for folder in ("CzLaw", "CzTax", "CzViews"):
-        paths.extend(sorted((ROOT / folder).rglob("*.lean")))
+        paths.extend(sorted((MODEL / folder).rglob("*.lean")))
     for path in paths:
         lines = path.read_text(encoding="utf-8").splitlines()
         inside = False
@@ -142,7 +140,7 @@ def model_notes():
                 else:
                     break
             notes[match[1]] = {"text": " ".join(words).split("-/")[0].strip(),
-                               "soubor": str(path.relative_to(ROOT)), "radek": i + 1}
+                               "soubor": str(path.relative_to(MODEL)), "radek": i + 1}
     return notes
 
 

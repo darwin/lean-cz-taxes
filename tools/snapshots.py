@@ -6,7 +6,7 @@ import hashlib
 import json
 import subprocess
 
-from model_cli import DPFO, ROOT, build_receipt, money_json, run_model, with_quotes
+from model_cli import DPFO, MODEL, MODEL_LIBS, ROOT, build_receipt, money_json, run_model, with_quotes
 from private_files import write_private
 from progress import silent, track
 import review
@@ -44,12 +44,12 @@ def file_digest(path):
 
 
 def model_paths():
-    paths = [ROOT / "Main.lean", ROOT / "lakefile.toml", ROOT / "cz-tax"]
+    paths = [ROOT / "cz-tax", MODEL / "lakefile.toml", MODEL / "lake-manifest.json", MODEL / "lean-toolchain"]
+    paths.extend(MODEL.glob("*.lean"))
     # Diagnostika rocnich variant vklada katalog do programu pri sestaveni.
     paths.append(ROOT / "doc/gramatika/katalog-v1.json")
-    for folder in ("CzLaw", "CzFixes", "CzViews", "CzTax"):
-        paths.append(ROOT / f"{folder}.lean")
-        paths.extend((ROOT / folder).rglob("*.lean"))
+    for folder in MODEL_LIBS:
+        paths.extend((MODEL / folder).rglob("*.lean"))
     paths.extend((ROOT / "tools").glob("*.py"))
     paths.extend(ROOT / "tools" / name for name in ("report.css", "report.js", "epo.css", "epo_form.css", "epo.js",
                                                     "linked_report.html"))
@@ -62,7 +62,7 @@ def repository(files):
                                        text=True, timeout=10).strip()
     try:
         revision = git("rev-parse", "HEAD")
-        dirty = bool(git("status", "--porcelain", "--", *files, "sources/manifest.json", "lean-toolchain"))
+        dirty = bool(git("status", "--porcelain", "--", *files, "sources/manifest.json"))
     except (OSError, subprocess.SubprocessError):
         revision, dirty = None, None
     return revision, dirty
@@ -73,7 +73,7 @@ def version():
     files = {p.relative_to(ROOT).as_posix(): file_digest(p) for p in model_paths()}
     revision, dirty = repository(files)
     return {"revize": revision, "pracovniZmeny": dirty,
-            "lean": (ROOT / "lean-toolchain").read_text(encoding="utf-8").strip(),
+            "lean": (MODEL / "lean-toolchain").read_text(encoding="utf-8").strip(),
             "program": file_digest(DPFO), "kod": digest(files), "manifest": file_digest(ROOT / "sources/manifest.json")}
 
 

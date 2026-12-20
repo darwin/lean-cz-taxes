@@ -297,7 +297,7 @@ def annualVariantKeys := "volbaVykladu" :: "spoluprace" :: variantKeys
 
 private def annualKeyErrors (value : Json) (error : String) : String := Id.run do
   unless error.contains ": neznámý klíč" do return error
-  let .ok catalog := Json.parse (include_str "../doc/gramatika/katalog-v1.json") | return error
+  let .ok catalog := Json.parse (include_str "../../doc/gramatika/katalog-v1.json") | return error
   let .ok groups := catalog.getObjVal? "skupiny" | return error
   let mut errors := #[]
   if let .error msg := inputObj "$" value annualKeys then errors := errors.push msg

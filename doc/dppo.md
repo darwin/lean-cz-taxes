@@ -2,7 +2,7 @@
 
 <!-- overit -->
 ```bash
-lake exe dpfo dppo examples/dppo.json
+model/.lake/build/bin/dpfo dppo examples/dppo.json
 python3 -B tools/payment_calendar.py examples/dppo.json --dppo
 ```
 
@@ -90,4 +90,4 @@ odpočet `zpet` za dvě předchozí období do souhrnných 30 milionů Kč. Kaž
   500 000 Kč zůstane firmě 290 000 Kč a společník dostane po srážce 425 000 Kč.
   Přičtení reprezentace 100 000 Kč zvýší daň o 21 000 Kč a o tutéž částku sníží zisk po dani.
 
-[Hranice modelu](hranice-modelu.md#daň-z-příjmů-právnických-osob) · [Pravidla DPPO](../CzLaw/Zdp/Dppo/Model.lean) · [Odpisy](../CzLaw/Zdp/Odpisy/Model.lean)
+[Hranice modelu](hranice-modelu.md#daň-z-příjmů-právnických-osob) · [Pravidla DPPO](../model/CzLaw/Zdp/Dppo/Model.lean) · [Odpisy](../model/CzLaw/Zdp/Odpisy/Model.lean)

@@ -4,9 +4,11 @@
 import json
 import shutil
 import subprocess
+import sys
 import unittest
 from unittest.mock import patch
 
+from fixtures import ROOT
 from fixtures.scenario import ScenarioCase
 
 import doctor
@@ -14,6 +16,21 @@ from scenario_cli import command_parser
 
 
 class EnvironmentTests(ScenarioCase):
+    def test_build(self):
+        def build():
+            return subprocess.run([sys.executable, ROOT / "cz-tax", "build"], cwd=self.root,
+                                  env={"PATH": str(self.root)}, capture_output=True, text=True)
+
+        missing = build()
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn("Nelze spustit Lake", missing.stderr)
+        lake = self.root / "lake"
+        lake.write_text('#!/bin/sh\npwd\necho "$@"\nexit 17\n', encoding="utf-8")
+        lake.chmod(0o755)
+        result = build()
+        self.assertEqual(result.returncode, 17)
+        self.assertEqual(result.stdout.splitlines(), [str(ROOT / "model"), "build"])
+
     def test_doctor(self):
         version = self.cli("--version").strip()
         self.assertIn("cz-tax ", version)
@@ -25,7 +42,7 @@ class EnvironmentTests(ScenarioCase):
         with patch("doctor.DPFO", self.root / "missing"), patch("doctor.shutil.which", return_value=None):
             failed = doctor.inspect()
         self.assertFalse(failed["ok"])
-        self.assertIn("lake build", failed["kontroly"][-1]["zprava"])
+        self.assertIn("./cz-tax build", failed["kontroly"][-1]["zprava"])
         self.assertIn("nedostupné", failed["verze"])
 
     def test_generated_scripts(self):

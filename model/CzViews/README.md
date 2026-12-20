@@ -1,7 +1,7 @@
 # CzViews – spustitelné výklady
 
 Knihovna převádí stejná fakta na různé vstupy [CzLaw](../CzLaw/README.md).
-[Rozhodnutí 0025](../doc/rozhodnuti/0025-2026-12-20-czviews.md) odděluje výklad od korekcí podle formulářů.
+[Rozhodnutí 0025](../../doc/rozhodnuti/0025-2026-12-20-czviews.md) odděluje výklad od korekcí podle formulářů.
 
 [Registr](../CzViews.lean) při sestavení ověří jedinečnost ID, úplnost
 [popisu](Basic.lean) a odkazy na pravidla. Při změně významu přidejte nové ID.
@@ -14,12 +14,12 @@ platby i součtu poplatků. Při chybějících podkladech zachováme důvod a I
 [Vypořádání akciemi](Zdp/Dpfo/Stock.lean) přiřazuje prémii k jediné dávce.
 Věty `premium_once`, `payments_preserved` a `allocation_conserved` ověřují výlučnost přiřazení,
 shodu částek a rozdělení mezi libovolný počet různých let pokrývajících všechny položky.
-[Ukázka](../doc/kontrakty.md) vysvětluje dopady včetně dalších příjmů téhož druhu.
+[Ukázka](../../doc/kontrakty.md) vysvětluje dopady včetně dalších příjmů téhož druhu.
 
 ## Celé koruny u zahraničního zápočtu
 
-[Otázka 16](../doc/otazky.md#16-celé-koruny-u-zahraničního-zápočtu) má tři směry bez výchozí volby.
-[Roční porovnání](../doc/vstup/prijmy.md#porovnání-celých-korun) použije každý směr pro všechny
+[Otázka 16](../../doc/otazky.md#16-celé-koruny-u-zahraničního-zápočtu) má tři směry bez výchozí volby.
+[Roční porovnání](../../doc/vstup/prijmy.md#porovnání-celých-korun) použije každý směr pro všechny
 nepotvrzené částky. Při shodě vstupů do celého výpočtu zachová další ID jako `shodneVyklady`.
 
 | Směr | Zaokrouhlit rozdíl | Zaokrouhlit úhrny před odečtením výdajů |
@@ -40,7 +40,7 @@ Druhý postup se nabídne jen u ručních úhrnů s kladnými výdaji.
 
 ### Proč jedna koruna nestačí pro celou daň
 
-[Příklady v Leanu](../tests/Views.lean) ukazují dva různé kroky. V samostatném základu při dividendě
+[Příklady v Leanu](../../tests/Views.lean) ukazují dva různé kroky. V samostatném základu při dividendě
 99 999,50 Kč bez zahraniční daně dělí větve hranice celé stovky. Výsledná daň se liší o 15 Kč.
 V obecném základu 2 000 000 Kč při zahraničním příjmu 999 899,50 Kč, dani 300 000 Kč a smluvním
 limitu 30 % vychází bez korekcí rozdíl daně 1 Kč. S korekcí řádku 324 vyjdou podíly 49,99 % a 50,00 %.
@@ -56,7 +56,7 @@ a roste se základem. Ani zaokrouhlení daně na celé Kč a stejná sleva na po
 
 [První dvě hypotézy](Zdp/Dpfo/Derivatives.lean) přijímají dvě pojmenované nepřekrývající se skupiny
 už posouzených zdanitelných příjmů a výdajů. Předpokládají stejný rok, neměnné posouzení osvobození
-a oddělení od jiných druhů příjmů. [Otázka 17](../doc/otazky.md#17-deriváty-v--10) zůstává otevřená.
+a oddělení od jiných druhů příjmů. [Otázka 17](../../doc/otazky.md#17-deriváty-v--10) zůstává otevřená.
 
 - `derivatives.grouping.joint` sečte příjmy i výdaje před omezením ztráty.
 - `derivatives.grouping.separate` předá ročnímu výpočtu každý druh zvlášť.
@@ -65,8 +65,8 @@ a oddělení od jiných druhů příjmů. [Otázka 17](../doc/otazky.md#17-deriv
 Při opačných znaménkách se příspěvky liší o menší z obou absolutních hodnot. Při stejných znaménkách
 nebo nule vyjdou shodně. Z toho neplyne závěr o přípustnosti postupu ani o konečné dani.
 
-V [ukázce](../examples/scenare/vyklady.md) spustí [roční porovnání](../CzTax/Views.lean) obě větve.
+V [ukázce](../../examples/scenare/vyklady.md) spustí [roční porovnání](../CzTax/Views.lean) obě větve.
 Vstupy a příslušnou volbu zkontroluje [čtečka](../CzTax/ViewInput.lean) po dědění variant.
 
-Samostatnou knihovnu sestaví `lake build CzViews`. [Zkoušky registru a příkladu](../tests/Views.lean)
+V adresáři `model/` sestavíte knihovnu příkazem `lake build CzViews`. [Zkoušky registru a příkladu](../../tests/Views.lean)
 spouští `just check`.

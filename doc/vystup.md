@@ -120,8 +120,8 @@ Na srovnání všech odvodů chybějí měsíční mzdy.
 | --- | --- | --- |
 | Zadání | `./cz-tax compile scénář.md` | Vstupní JSON, včetně odkazů na základy |
 | Původ vstupu | `./cz-tax show scénář.md --json` | Rozbalená pole a jejich zdrojová místa |
-| Částky bez citací | `lake exe dpfo --data vstup.json` | Výsledky i rozbalený `vstup` |
-| Vysvětlení | `./cz-tax run scénář.md --json` nebo `lake exe dpfo --json vstup.json` | Roční doklad včetně pravidel |
+| Částky bez citací | `model/.lake/build/bin/dpfo --data vstup.json` | Výsledky i rozbalený `vstup` |
+| Vysvětlení | `./cz-tax run scénář.md --json` nebo `model/.lake/build/bin/dpfo --json vstup.json` | Roční doklad včetně pravidel |
 | Porovnání výkladů | `./cz-tax vyklady scénář.md --ucel dan --obe-korekce --json` | [Větve, rozdíly a roční doklady](#jak-číst-porovnání-výkladů) |
 | Přepočet po aktualizaci | `./cz-tax compare snímek.json --json` | Rozdíly proti uloženému výsledku |
 | Čitelný souhrn | `./cz-tax report scénář.md` | Zpráva v Markdownu, s `--html` v HTML |
@@ -129,7 +129,7 @@ Na srovnání všech odvodů chybějí měsíční mzdy.
 ## Doklad v JSON
 
 Roční doklad získáte příkazem `./cz-tax run examples/scenare/osvc.md --json` nebo pro vstup
-v JSON příkazem `lake exe dpfo --json examples/varianty.json`. Vzniká lokálně nad zdrojovými soubory
+v JSON příkazem `model/.lake/build/bin/dpfo --json examples/varianty.json`. Vzniká lokálně nad zdrojovými soubory
 repozitáře a celý se vypíše na standardní výstup.
 
 Příkaz `cz-tax run --json` přidává k dokladu modelu [kontrolu rozsahu](scenare.md#stačí-údaje-pro-moji-otázku).
@@ -145,7 +145,7 @@ s pravidly, větami a výklady pomocí společných slovníků v kořeni dokladu
 | `castky` | Daň po bonusu, daň mimo přiznání, obě pojistná OSVČ, OBZP, pojistné zaměstnance ze mzdy a dohod, součet odvodů a při zadání `tok` i čistý tok |
 | `platby` | Zálohy, měsíční platby a vypořádání podle vyplněných vstupů |
 | `prace` | U měsíčního rozpisu mzdy či dohod obsahuje `vyplaty` po měsících a plátcích, sociální základy a případný přeplatek. Samotné roční `zamestnani` tento objekt nevytvoří. |
-| `radky` | Objekt s částkami podle názvů řádků. Klíče jako `dilci zaklad § 6` vypíše `lake exe dpfo radky`. |
+| `radky` | Objekt s částkami podle názvů řádků. Klíče jako `dilci zaklad § 6` vypíše `model/.lake/build/bin/dpfo radky`. |
 | `rozdilProtiZakladu` | U odvozené varianty rozdíl odvodů a čistého toku proti přímému základu |
 | `deklarace` | Jména použitých deklarací. Pod stejným jménem v `pravidla` najdete druh citace, ustanovení, znění, ELI uzlu a doslovný text. |
 | `vyklady` | Stálé identifikátory výkladů. V kořenovém `vyklady` vedou k textu komentáře a jeho umístění v kódu. |
@@ -162,8 +162,11 @@ Zvolte jméno z `deklarace`. Pod stejným klíčem ve `vetyKPravidlum` najdete s
 Prázdný seznam znamená, že žádná veřejná věta zahrnutá do dokladu toto pravidlo přímo nezmiňuje.
 U každého jména ve `vety` najdete soubor, řádek a sloupec od jedničky, modul, knihovnu, druh,
 rozsah a dotčené deklarace. `parametryRoku` vypisují přímo zmíněné sady parametrů včetně jiných let.
+Pole `soubor` u vět a komentářů v `vyklady` udává cestu od [kořene projektu Lake](../model/README.md).
+Například `CzLaw/Zdp/Dpfo/Theorems.lean` najdete v repozitáři pod `model/CzLaw/Zdp/Dpfo/Theorems.lean`.
+Výpis `--vety` a zpráva uvádějí u vět celou cestu včetně `model/`.
 
-Například u `CzLaw.Zdp.Dpfo.compute` najdete [dvě odlišné věty](../CzLaw/Zdp/Dpfo/Theorems.lean).
+Například u `CzLaw.Zdp.Dpfo.compute` najdete [dvě odlišné věty](../model/CzLaw/Zdp/Dpfo/Theorems.lean).
 Obě pracují se zaměstnancem se základní slevou v roce 2026.
 
 | Jméno na konci cesty | `druh` | Co ověřil Lean |
@@ -205,7 +208,7 @@ i při shodě vybraného ukazatele. V `pouziteVyklady` najdete podrobnosti.
 - `zapocty` uvádí `koeficientPct`, `ceskyStrop`, `uznatelnaDan` a `zapocetPredOmezenim` za jednotlivé státy.
   Jejich součet může ještě omezit česká daň v příslušném základu. Zlomky mají `citatel` a `jmenovatel`.
 - `shodneVyklady` zachovává i předpoklady ostatních postupů sloučených do dané větve.
-  [Mez rozdílu](../CzViews/README.md#celé-koruny-u-zahraničního-zápočtu) platí za stát před souhrnným omezením.
+  [Mez rozdílu](../model/CzViews/README.md#celé-koruny-u-zahraničního-zápočtu) platí za stát před souhrnným omezením.
 
 U [skupin derivátů](vstup/ostatni.md#porovnání-dvou-skupin) má roční výsledek navíc `pouziteVyklady`.
 U každé hypotézy uvádí ID, revizi, předpoklady, nepočítané možnosti, zdroje a vazbu na pravidla.
@@ -265,7 +268,7 @@ Při přepočtu proto můžete vidět změnu pole `doklad` i při shodě všech 
 Částky jsou v Kč, koeficient řádku 324 v procentech. U něj `stat` a `polozka` odkazují na prvek
 `zapocetZahranicniDane` s indexem od nuly. Každá změna popisuje jediný krok po předchozích úpravách.
 Celý výpočet bez všech úprav získáte volbou [`"zadne"`](vstup.md#korekce-podle-formulářů).
-Pole `omezeniKorekci` zůstává pro kompatibilitu prázdné. Příkaz `lake exe dpfo korekce` vypíše seznam
+Pole `omezeniKorekci` zůstává pro kompatibilitu prázdné. Příkaz `model/.lake/build/bin/dpfo korekce` vypíše seznam
 pravidel, záznamů a ověřených období.
 
 ### Paušální režim a zálohy

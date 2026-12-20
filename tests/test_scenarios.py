@@ -195,7 +195,11 @@ varianta Nabídka z Plán
         self.assertEqual(json.loads(path.read_text(encoding="utf-8")), {"rok": 2026})
 
     def test_snapshot_replay_without_sources(self):
-        self.assertIn(ROOT / "doc/gramatika/katalog-v1.json", model_paths())
+        paths = {path.relative_to(ROOT).as_posix() for path in model_paths()}
+        self.assertTrue({"doc/gramatika/katalog-v1.json", "model/lean-toolchain", "model/lakefile.toml",
+                         "model/lake-manifest.json", "model/Main.lean", "model/CzLaw.lean",
+                         "model/CzTax/Variants.lean"} <= paths)
+        self.assertFalse(any(path.startswith("model/.lake/") for path in paths))
         main = self.write('rok 2026\npouzij "zdroje/cena.md"\nvarianta "Prodej"\nzamestnani = 600000')
         child = self.write('ostatni.cpPrijmy = 100 000,01 Kč\nostatni.cpNaklady = 50000', "zdroje/cena.md")
         saved = self.root / "snímek.json"

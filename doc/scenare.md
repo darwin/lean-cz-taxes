@@ -516,7 +516,7 @@ s průzkumy, snímek spuštěného průzkumu k tomu použít nelze.
 
 Při samostatném spuštění má rok jen své vlastní vstupy. V řadě se k nim přidají
 [přenosy z předchozího roku](vstup/roky.md#přenosy-podle-id). Rozbalený roční vstup po všech přenosech
-najdete v `roky[].vstup`. Použijte ho s `lake exe dpfo propojene SOUBOR.json` pro samostatné přepočítání.
+najdete v `roky[].vstup`. Použijte ho s `model/.lake/build/bin/dpfo propojene SOUBOR.json` pro samostatné přepočítání.
 Při [odhadu](vstup/roky.md#rok-bez-vyhlášených-parametrů) najdete předpokládané parametry i u jednotlivých subjektů.
 
 ## Stačí údaje pro moji otázku?

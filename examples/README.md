@@ -3,7 +3,7 @@
 [Rychlý start](../doc/rychly-start.md) · [Práce s agentem](../doc/s-agentem.md) · [Zápis scénáře](../doc/scenare.md) · [Katalog výpočtů](../skills/cz-taxes/references/vypocty.md)
 
 Všechny osobní příběhy a podklady jsou smyšlené. Hotové scénáře můžete spustit přímo z kořene projektu
-po `lake build`. Pro vlastní údaje si [založte scénář mimo repozitář](../doc/podklady.md#začněte-šablonou).
+po `./cz-tax build`. Pro vlastní údaje si [založte scénář mimo repozitář](../doc/podklady.md#začněte-šablonou).
 
 ## Co se změní, když…
 

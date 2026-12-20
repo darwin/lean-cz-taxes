@@ -10,5 +10,5 @@
 - Z odpovědi zapsat autora, datum, rok, ke kterému se vztahuje, závěr, oporu a případné podmínky.
   Do repa patří vlastní shrnutí a nejvýše krátká citace, ne celý text.
 - Ověření: shrnutí doplnit do rešerše a otázky 17 s dnem ověření. Pokud odpověď podpoří společný druh,
-  navrhnout úpravu předpokladů v [knihovně CzViews](../CzViews/README.md).
+  navrhnout úpravu předpokladů v [knihovně CzViews](../model/CzViews/README.md).
 - Zdroj položky je oponentura GPT-6.3 Astra z 20. 12. 2026. Odhad pracnosti je malý po zpřístupnění.

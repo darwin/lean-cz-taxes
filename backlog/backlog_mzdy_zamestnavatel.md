@@ -1,7 +1,7 @@
 # [backlog_mzdy_zamestnavatel] Měsíční odvody zaměstnavatele za více zaměstnanců
 
 [Propojená firma](../doc/propojene-scenare.md#dva-zaměstnanci) už počítá náklady více zaměstnanců.
-[Měsíční pojistné](../CzLaw/SocialniPojistne/Zamestnanec/Model.lean) se přitom vyčíslí za jednotlivce.
+[Měsíční pojistné](../model/CzLaw/SocialniPojistne/Zamestnanec/Model.lean) se přitom vyčíslí za jednotlivce.
 Pro souhrnné platby zaměstnavatele seskupit více výplat podle
 [§ 5a, § 7 až § 10 zákona č. 589/1992 Sb.](../sources/esbirka/sb-1992-589/2026-11-01.md#-5a) a [§ 2, § 3 a § 5 zákona č. 592/1992 Sb.](../sources/esbirka/sb-1992-592/2026-11-01.md#-5).
 

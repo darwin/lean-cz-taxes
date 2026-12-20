@@ -10,13 +10,13 @@ a současně dál dokazovat věty o výpočtu podle našeho výkladu zákona.
 
 ## Rozhodnutí
 
-[`CzFixes`](../../CzFixes/README.md) smí importovat `CzLaw`. Opačná závislost je zakázaná.
+[`CzFixes`](../../model/CzFixes/README.md) smí importovat `CzLaw`. Opačná závislost je zakázaná.
 Korekce členíme podle zdroje, aby vedle formulářů mohly přibýt další druhy.
-Korekce podle formulářů mají vlastní prostor `CzFixes/Formulare`, stálé ID,
+Korekce podle formulářů mají vlastní prostor `model/CzFixes/Formulare`, stálé ID,
 důvod a [doklad pro příslušné období](../overeni.md#ověření-formulářových-korekcí).
 Nenesou citace předpisu ani atribut `law_rule`.
 
-[Roční výpočet](../../CzTax/Assessment.lean) používá výchozí režim `formulare`.
+[Roční výpočet](../../model/CzTax/Assessment.lean) používá výchozí režim `formulare`.
 Volba `zadne` ponechá čistý výpočet. Doklad ukáže přesné hodnoty před úpravou i po ní.
 
 ## Zamítnuté alternativy
@@ -27,7 +27,7 @@ až v hotové tabulce by zase minulo navazující výpočet pojistného.
 ## Dopady
 
 Korekce vstupuje do výpočtu v místě, kde rozdíl vzniká. Její vliv
-[dokazujeme zvlášť](../../CzFixes/Formulare/Zdp/Dpfo/Theorems.lean).
+[dokazujeme zvlášť](../../model/CzFixes/Formulare/Zdp/Dpfo/Theorems.lean).
 Použití mimo doložená období označujeme jako neověřené.
 
 ## Historie

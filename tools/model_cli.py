@@ -1,14 +1,39 @@
-"""Volani sestaveneho modelu pro lokalni porovnani scenaru."""
+"""Cesty, sestaveni a volani modelu v Leanu."""
 
 from decimal import Decimal
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-DPFO = ROOT / ".lake/build/bin/dpfo"
+MODEL = ROOT / "model"
+MODEL_LIBS = ("CzLaw", "CzFixes", "CzViews", "CzTax")
+DPFO = MODEL / ".lake/build/bin/dpfo"
 EMPLOYMENT_INPUTS = ("zamestnani", "mzdyPoMesicich", "dpp", "prace")
+
+
+def run_lake(*args, **options):
+    """Elan vybira verzi Leanu podle pracovniho adresare jeste pred spustenim Lake."""
+    return subprocess.run(["lake", *args], cwd=MODEL, **options)
+
+
+def law_quotes():
+    """Export citaci a hodnot z aktualniho sestaveni projektu Lake."""
+    return json.loads(run_lake("-q", "exe", "lawQuotes", stdout=subprocess.PIPE, check=True).stdout)
+
+
+def run_proposal(policy, scenarios, *, keep_failed=False):
+    """Prepocet navrhu zakona i testovacich zmen konstant pres stejny vstup Leanu."""
+    env = dict(os.environ, CZLAW_PROPOSAL=str(policy.resolve()), CZLAW_SCENARIOS=str(scenarios.resolve()))
+    if keep_failed:
+        env["CZLAW_KEEP_FAILED"] = "1"
+    result = run_lake("env", "lean", ROOT / "tools/Proposal.lean", env=env,
+                      capture_output=True, text=True, encoding="utf-8")
+    if result.returncode:
+        raise ValueError("Lean nedokončil přepočet. " + (result.stderr or result.stdout).strip())
+    return json.loads(result.stdout)
 
 
 def cell_value(value):

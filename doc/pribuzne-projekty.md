@@ -87,7 +87,7 @@ posuzuje samostatně. U nálezů jako § 23a výše se tak dá odlišit změna �
 
 Výchozí výpočet používá zveřejněné vzorce. Odchylky kalkulaček PDOC a WebRAS lze zapnout jednotlivě
 nebo jako sadu pro konkrétní kalkulačku. Pro každou verzi parametrů má projekt společné požadavky na sazby,
-hranice a zaokrouhlení. Vedle nich ověřuje jednotlivé zaznamenané výplaty. Pro [CzFixes](../CzFixes/README.md)
+hranice a zaokrouhlení. Vedle nich ověřuje jednotlivé zaznamenané výplaty. Pro [CzFixes](../model/CzFixes/README.md)
 je užitečné, že lze vyčíslit vliv jediné korekce i tehdy, když jich na jednom dokladu působí několik.
 [Přepínače odchylek](https://github.com/amacgregor/lean-payroll-ca/blob/215ec44784e3c9cc825592b6b10c51c216f23680/TaxLean/Params.lean#L229-L288) ·
 [Společné vlastnosti ročníků](https://github.com/amacgregor/lean-payroll-ca/blob/215ec44784e3c9cc825592b6b10c51c216f23680/TaxLean/Verified.lean) ·
@@ -110,7 +110,7 @@ Pro rok 2025 porovnává [překlad vybraných funkcí z TypeScriptu do Leanu](ht
 s americkým modelem Lexifiny. Na řádku 12 přílohy Schedule SE dokazuje pro celočíselný zisk odlišný od 433 USD
 rozdíl nejvýše dolar. Při zisku 433 USD a nulové mzdě se 399,8755 USD na řádku 4a zaokrouhlí na 400 USD.
 OpenReturn tak spočítá odvod 62 USD, Lexifina nulu. U [českého případu vedlejší OSVČ](halere.md) už máme
-[důkaz o zaokrouhlení a konkrétních částkách](../CzFixes/Formulare/Zdp/Dpfo/Theorems.lean).
+[důkaz o zaokrouhlení a konkrétních částkách](../model/CzFixes/Formulare/Zdp/Dpfo/Theorems.lean).
 Další otázkou je, pro které všechny tržby může zaokrouhlení změnit účast na pojištění.
 [Mez rozdílu](https://github.com/captaincole/OpenReturn/blob/4ece71c2b4883c325d4bd781a8689181893b9f49/formal/proofs/SelfEmployment.lean#L39-L65) ·
 [Výjimka při 433 USD](https://github.com/captaincole/OpenReturn/blob/4ece71c2b4883c325d4bd781a8689181893b9f49/formal/proofs/SelfEmployment.lean#L96-L112)
@@ -130,7 +130,7 @@ u konkrétního řádku zdůvodnit přípustnou odchylku a přitom dál vyžadov
 Pro příjmy bez zvláštních sazeb v roce 2026/27 hledá nejnižší dodatečný odpočet, při kterém starý režim
 vychází stejně nebo lépe než nový. Hledání a ověření výsledku jsou samostatné. Z monotonie a kontroly
 sousedních částek plyne, že nevyhovuje žádný nižší odpočet. Tabulku nalezených mezí ověřuje další věta.
-Stejně postupuje [náš důkaz pro první pásmo](../CzLaw/Zdp/PausalniRezim/TradeBoundary.lean).
+Stejně postupuje [náš důkaz pro první pásmo](../model/CzLaw/Zdp/PausalniRezim/TradeBoundary.lean).
 U obecného [zpětného výpočtu](nastroje.md#zpětný-výpočet) se na monotonii spolehnout nelze.
 Čistý příjem může při přechodu mezi režimy i klesnout.
 [Hledání a důkaz minima](https://github.com/akhil-619/taxlean/blob/9dceeeac84a749614a62a04132cf0c33152d5782/TaxLean/Regime.lean) ·
@@ -258,7 +258,7 @@ Je to vzor pro výkladovou otázku, kde samotná doslovná citace výsledek nevy
 ### [lean-ritsuryo](https://github.com/conao3/lean-ritsuryo) — Japonsko, konec daňové lhůty
 
 Pokud hledání vrátí datum, věta dokazuje, že jde o první přípustný den od původního termínu. Každý přeskočený
-den musel být podle zvoleného kalendáře nepracovní. U nás [věta o posledním dni](../CzLaw/DanovyRad/Deadlines/Model.lean)
+den musel být podle zvoleného kalendáře nepracovní. U nás [věta o posledním dni](../model/CzLaw/DanovyRad/Deadlines/Model.lean)
 ověřuje pro všechny dny let 2025 až 2028, že výsledek je pracovní. Japonská věta by navíc zachytila posun
 z neděle až na úterý v případě, kdy se už v pondělí pracuje.
 [Vymezení dnů podle čl. 10](https://github.com/conao3/lean-ritsuryo/blob/0186b8af7d8361e57ac7a1e98f913b7dc4fd0c1a/Ritsuryo/Period/Spec/TaxGeneral10.lean) ·
@@ -268,7 +268,7 @@ z neděle až na úterý v případě, kdy se už v pondělí pracuje.
 
 Při kontrole objektivních podmínek zásahu podle čl. 10 nemůže uživatel vynutit kladný závěr tím, že označí
 zásah za přiměřený. Model výslovně ponechá posouzení otevřené. Autoři přikládají i pokus o opačný důkaz,
-který má Lean odmítnout. Podobně lze testovat, že [převzatá podmínka](../CzLaw/README.md) zůstane ve výstupu
+který má Lean odmítnout. Podobně lze testovat, že [převzatá podmínka](../model/CzLaw/README.md) zůstane ve výstupu
 odlišitelná od toho, co program sám odvodil.
 [Mez posouzení](https://github.com/mfurkanakinci/lean-echr/blob/9a7bfd05213fd872ed86080894723196bccaaece/lean/Echr/Reasoning/Articles8to11Defeasible.lean#L2398-L2419) ·
 [Záměrně chybný závěr](https://github.com/mfurkanakinci/lean-echr/blob/9a7bfd05213fd872ed86080894723196bccaaece/lean/NegativeControls/NC26_Art10ObjectiveOnlyCannotBeForcedSat.lean)

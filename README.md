@@ -17,15 +17,17 @@ Liší se výdaje uplatněné při výpočtu daně a pojistného.
 
 [První vlastní výpočet](doc/rychly-start.md) · [S agentem](doc/s-agentem.md) · [Tahák](doc/tahak.md) ·
 [Katalog výpočtů](doc/README.md#co-mohu-spočítat) · [Ověření výsledku](#proč-výsledkům-věřit) ·
-[Vývoj modelu](doc/vyvoj.md)
+[Model v Leanu](model/README.md) · [Vývoj modelu](doc/vyvoj.md)
 
 ## Jak to spustit
 
-V kořeni projektu potřebujete Lean 4 s Lake a pro `cz-tax` Python 3.9 nebo novější.
+Potřebujete Lean 4 s Lake a Python 3.9 nebo novější.
 [Instalace pro macOS a Ubuntu](doc/rychly-start.md#instalace) popisuje i výběr správné verze Leanu.
+Tyto tři příkazy z kořene repozitáře sestaví model, ověří instalaci a porovnají varianty.
 
 ```bash
-lake build
+./cz-tax build
+./cz-tax doctor
 ./cz-tax diff examples/scenare/osvc.md
 ```
 
@@ -134,7 +136,7 @@ Podmínky jednotlivých výpočtů a vynechané případy uvádějí [Hranice mo
 [Jak může 40 haléřů rozhodnout o 17 948 Kč?](doc/halere.md) Spusťte příklad a sledujte jednu částku
 od vstupu přes ustanovení zákona a chování formuláře až po důkaz v Leanu.
 
-- **Pravidla a důkazy.** [CzLaw](CzLaw/README.md) obsahuje spustitelná pravidla a
+- **Pravidla a důkazy.** [CzLaw](model/CzLaw/README.md) obsahuje spustitelná pravidla a
   [věty o jejich vlastnostech](doc/vysledky.md). Jejich důkazy ověřuje jádro Leanu.
   V [dokladu](doc/vystup.md#věty-k-použitým-pravidlům) zjistíte, která pravidla věta zmiňuje,
   kde v kódu si ověříte její předpoklady a jestli zahrnuje formulářovou korekci.
@@ -143,7 +145,7 @@ od vstupu přes ustanovení zákona a chování formuláře až po důkaz v Lean
 - **Vnější ověření.** [Porovnání po řádcích](doc/overeni.md) zachycuje shody i vysvětlené odchylky
   od formulářů a publikovaných příkladů. Samostatně lze výpočet srovnat s OECD, Lexifinou a otevřenými kalkulačkami.
 
-[CzViews](CzViews/README.md) umožňuje spočítat stejný případ za různých výslovných předpokladů.
+[CzViews](model/CzViews/README.md) umožňuje spočítat stejný případ za různých výslovných předpokladů.
 U [zahraničního zápočtu](examples/scenare/zapocet.md) porovnáte převod haléřů na celé Kč a uvidíte
 zvlášť dopad na zápočet a na výslednou daň.
 U [dvou skupin derivátů](examples/scenare/vyklady.md) zjistíte, o kolik se při společném a odděleném
@@ -154,7 +156,7 @@ zápočet s kryptoaktivy a cenu akcií při uplatnění či přiřazení opce.
 [Příklad převodu výpisu](skills/cz-taxes/references/vypisy.md) vede od smyšleného XML přes místní CSV
 až ke kontrole hotovosti podle účtu a měny.
 
-[Roční výpočet DPFO v CzTax](CzTax/README.md) standardně používá [korekce podle EPO](CzFixes/README.md)
+[Roční výpočet DPFO v CzTax](model/CzTax/README.md) standardně používá [korekce podle EPO](model/CzFixes/README.md)
 doložené pro roky 2025 a 2026.
 Pro další roky a odhady označí použité korekce jako neověřené. Pro čistý model nastavte v Markdownu
 za rok před první variantu `korekce = "zadne"`. [Volba v JSON a její dopady](doc/vstup.md#korekce-podle-formulářů)
@@ -180,14 +182,12 @@ a [lean-canadian-law](https://github.com/richardsondx/lean-canadian-law).
 
 ## English overview
 
-Compare Czech personal income tax and insurance contributions for 2025–2027. Write a
-[Markdown scenario](examples/scenare/osvc.md) yourself or with [your agent](skills/cz-taxes/SKILL.md),
-derive alternatives and carry losses across years. Run `lake build` and then `./cz-tax diff examples/scenare/osvc.md`.
-The CLI compiles the document to JSON for a Lean 4 model with machine-checked proofs, statutory quotations
-and comparisons with published examples. Separate commands cover [corporate income tax](doc/dppo.md)
-and [domestic VAT](doc/dph.md). Personal income tax calculations apply corrections observed in Czech
-electronic tax returns for 2025 and 2026 by default. Set `korekce = "zadne"` before the first variant
-to use the underlying model.
+Compare Czech personal income tax and insurance contributions for 2025–2027. Write a [Markdown scenario](examples/scenare/osvc.md) yourself or
+with [your agent](skills/cz-taxes/SKILL.md), derive alternatives and carry losses across years. Run `./cz-tax build` and then
+`./cz-tax diff examples/scenare/osvc.md`. The CLI compiles the document to JSON for a Lean 4 model with machine-checked
+proofs, statutory quotations and comparisons with published examples. Separate commands cover [corporate income tax](doc/dppo.md) and
+[domestic VAT](doc/dph.md). Personal income tax calculations apply corrections observed in Czech electronic tax returns for 2025 and
+2026 by default. Set `korekce = "zadne"` before the first variant to use the underlying model.
 
 ## Licence
 

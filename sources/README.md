@@ -1,6 +1,6 @@
 # Zdrojová znění předpisů
 
-[Dokumentace](../doc/README.md) · [Pravidla v Leanu](../CzLaw/README.md) · [Kontrola citací](../doc/vyvoj.md#platnost-citací) · [Nástroje](../tools/README.md)
+[Dokumentace](../doc/README.md) · [Pravidla v Leanu](../model/CzLaw/README.md) · [Kontrola citací](../doc/vyvoj.md#platnost-citací) · [Nástroje](../tools/README.md)
 
 [Adresář `esbirka/`](esbirka/) obsahuje výběr z otevřených dat e-Sbírky. Pro výpočet
 a běžnou kontrolu vystačíte s přiloženými soubory. Příkazy níže spouštějte z kořene projektu.
@@ -16,7 +16,7 @@ python3 -BEs tools/law_show.py sources/esbirka/sb-1992-586/2026-08-01.jsonl norm
 
 Každý řádek JSONL nese cestu uzlu, jeho typ a text. Cestu najdete i u textu v Markdownu.
 Úryvky pro jednotlivá pravidla jsou u příslušného tématu v Leanu, například v
-[Quotes.lean pro DPFO](../CzLaw/Zdp/Dpfo/Quotes.lean). [Historie vybraných odstavců](esbirka/bonus-history.json)
+[Quotes.lean pro DPFO](../model/CzLaw/Zdp/Dpfo/Quotes.lean). [Historie vybraných odstavců](esbirka/bonus-history.json)
 slouží k [samostatné kontrole odkazu na zrušený strop](../tools/findings.py).
 
 Pro lhůtu dosud neuplatněného odpočtu z roku 2024 slouží [tehdejší § 73](esbirka/sb-2004-235/2024-01-01.md#-73)

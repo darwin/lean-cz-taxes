@@ -2,15 +2,14 @@
 """Regrese hledani ciselnych hodnot v citacich."""
 
 from fractions import Fraction
-import json
-import subprocess
 import unittest
 from unittest.mock import patch
 
-from fixtures import ROOT
+from fixtures import temporary_directory
 
 import check_quotes
 from check_quotes import check_period, provision, stated_values, value_errors as check_values
+from model_cli import run_lake
 from source_batch import period_versions
 
 
@@ -60,13 +59,13 @@ class StatedValuesTests(unittest.TestCase):
         self.assertEqual(stated_values("5 % a 5 %", "15 % a 5 % nebo 5 % a 15 %"), set())
 
     def test_clipped_cap_in_model_export(self):
-        data = json.loads(subprocess.check_output(["lake", "exe", "lawQuotes"], cwd=check_quotes.ROOT, text=True))
+        data = check_quotes.law_quotes()
         name = "CzLaw.Zdp.Dpfo.flatCraftCap"
         data["values"][name][0]["amount"] = "600000"
         for quote in data["quotes"]:
             if name in quote["ids"]:
                 quote["text"] = "600 000 Kč"
-        with patch("check_quotes.subprocess.check_output", return_value=json.dumps(data)):
+        with patch("check_quotes.law_quotes", return_value=data):
             with self.assertRaisesRegex(SystemExit, "flatCraftCap.*600000"):
                 check_quotes.main()
 
@@ -207,21 +206,17 @@ class StatedValuesTests(unittest.TestCase):
 class AssumptionTests(unittest.TestCase):
     def test_assumption_marked_as_rule_is_refused(self):
         """Predpoklad roku bez vyhlasenych parametru nesmi nest law_rule: kontrola pravidel sestaveni odmitne."""
-        import subprocess
-        import tempfile
-        from pathlib import Path
         source = ("import CzLaw\nnamespace CzLaw.Zdp.Dpfo\ndef Assumption.guess : Int := 1\n"
                   "attribute [law_rule] Assumption.guess\nend CzLaw.Zdp.Dpfo\n"
                   "run_cmd Lean.Elab.Command.liftCoreM CzLaw.checkLawRules\n")
-        with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / "Guess.lean"
-            path.write_text(source, encoding="utf-8")
-            result = subprocess.run(["lake", "env", "lean", path], cwd=ROOT, text=True, capture_output=True)
-            self.assertNotEqual(result.returncode, 0)
-            self.assertIn("Predpoklad CzLaw.Zdp.Dpfo.Assumption.guess nesmi nest law_rule ani citaci", result.stdout + result.stderr)
-            # Stejna deklarace bez oznaceni kontrolou projde.
-            path.write_text(source.replace("attribute [law_rule] Assumption.guess\n", ""), encoding="utf-8")
-            self.assertEqual(subprocess.run(["lake", "env", "lean", path], cwd=ROOT, capture_output=True).returncode, 0)
+        path = temporary_directory(self) / "Guess.lean"
+        path.write_text(source, encoding="utf-8")
+        result = run_lake("env", "lean", path, text=True, capture_output=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Predpoklad CzLaw.Zdp.Dpfo.Assumption.guess nesmi nest law_rule ani citaci", result.stdout + result.stderr)
+        # Stejna deklarace bez oznaceni kontrolou projde.
+        path.write_text(source.replace("attribute [law_rule] Assumption.guess\n", ""), encoding="utf-8")
+        self.assertEqual(run_lake("env", "lean", path, capture_output=True).returncode, 0)
 
 
 if __name__ == "__main__":

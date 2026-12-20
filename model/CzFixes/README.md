@@ -1,10 +1,10 @@
 # CzFixes – korekce výpočtu
 
 Knihovna [`CzFixes`](../CzFixes.lean) sdružuje korekce výpočtu z [`CzLaw`](../CzLaw/README.md).
-Korekce členíme podle zdroje, který je dokládá. Zatím vycházíme z [úředních formulářů](../validation/formulare/).
+Korekce členíme podle zdroje, který je dokládá. Zatím vycházíme z [úředních formulářů](../../validation/formulare/).
 
-Knihovnu sestavíte příkazem `lake build CzFixes`. V Leanu použijte `import CzFixes` pro celou knihovnu
-nebo [`import CzFixes.Formulare`](Formulare.lean) pro korekce podle formulářů.
+Knihovnu sestavíte v adresáři `model/` příkazem `lake build CzFixes`. V Leanu použijte `import CzFixes` pro celou
+knihovnu nebo [`import CzFixes.Formulare`](Formulare.lean) pro korekce podle formulářů.
 
 ## Proč oddělujeme korekce od právního modelu
 
@@ -28,7 +28,7 @@ na důchodovém pojištění.
 | Čistý model | 167 603,40 Kč | 111 735,60 Kč | 0 Kč |
 | Po korekci výdajů podle EPO | 167 603 Kč | 111 736 Kč | 17 948 Kč |
 
-[Záznam EPO](../validation/formulare/dpfdp7-prilohy.json) dokládá výdaje a základ daně. Pojistné v obou
+[Záznam EPO](../../validation/formulare/dpfdp7-prilohy.json) dokládá výdaje a základ daně. Pojistné v obou
 řádcích počítá stejná funkce z `CzLaw`. Aby se změna projevila i v pojistném, korekce se uplatní už
 při výpočtu výdajů. Její dopad dokazuje věta [`secondary_threshold_2025`](Formulare/Zdp/Dpfo/Theorems.lean).
 
@@ -39,24 +39,24 @@ ověřuje dopad na pojistné podle modelu. Přehled ČSSZ za rok 2026 zatím neb
 ## Jak obě varianty porovnat
 
 [Roční výpočet](../CzTax/README.md) v [`CzTax.Assessment`](../CzTax/Assessment.lean) používá obě knihovny.
-[Spusťte přímo článek o 40 haléřích](../doc/halere.md) a v kopii vypněte korekce.
-Ve [vstupním JSON](../doc/vstup.md#korekce-podle-formulářů) k tomu místo výchozí volby
+[Spusťte přímo článek o 40 haléřích](../../doc/halere.md) a v kopii vypněte korekce.
+Ve [vstupním JSON](../../doc/vstup.md#korekce-podle-formulářů) k tomu místo výchozí volby
 `"korekce": "formulare"` zadejte `"korekce": "zadne"`.
-V [dokladu JSON](../doc/vystup.md#doklad-v-json) má každá provedená změna původní a upravenou hodnotu,
+V [dokladu JSON](../../doc/vystup.md#doklad-v-json) má každá provedená změna původní a upravenou hodnotu,
 důvod a odkaz na zdroj. Příkaz `lake exe dpfo korekce` vypíše [všechny korekce](Formulare/Zdp/Dpfo.lean)
 a období, pro která jsou doložené. Zatím jde o roky 2025 a 2026. Pro další roky a odhady výstup označí
 použité korekce jako neověřené. Kdy se jednotlivé korekce uplatní, popisují
-[Hranice modelu](../doc/hranice-modelu.md#korekce-podle-formulářů).
+[Hranice modelu](../../doc/hranice-modelu.md#korekce-podle-formulářů).
 
 ## Jak přidat korekci podle formuláře
 
-1. Uložte [záznam formuláře](../doc/overeni.md#formát-záznamu) pro syntetický vstup včetně období,
+1. Uložte [záznam formuláře](../../doc/overeni.md#formát-záznamu) pro syntetický vstup včetně období,
    verze formuláře a data ověření. Do formuláře nezadávejte osobní údaje a nic neodesílejte.
 2. V [`CzFixes.Formulare.Zdp.Dpfo`](Formulare/Zdp/Dpfo.lean) přidejte pravidlo `Rule` se stálým ID,
    důvodem, cestou k záznamu a ověřenými obdobími. Zařaďte ho do `rules` a při změně hodnoty
    vraťte `Change`. Deklarace v celé knihovně `CzFixes` nesmějí nést
    `law_rule` ani citaci zákona. Hlídá to [`ExportQuotes.lean`](../ExportQuotes.lean).
 3. V záznamu propojte ID s dopočítaným řádkem přes `overujeKorekce`. Po přidání případu obnovte
-   přehled příkazem `python3 -BEs tools/external_cases.py --write-doc` a spusťte `just check`.
-   [Kontrola](../doc/overeni.md#ověření-formulářových-korekcí) pro každé ověřené období vyžaduje případ,
+   přehled z kořene repozitáře příkazem `python3 -BEs tools/external_cases.py --write-doc` a spusťte `just check`.
+   [Kontrola](../../doc/overeni.md#ověření-formulářových-korekcí) pro každé ověřené období vyžaduje případ,
    kdy se korekce skutečně použije, výsledek souhlasí s formulářem a čistý výpočet se na daném řádku liší.

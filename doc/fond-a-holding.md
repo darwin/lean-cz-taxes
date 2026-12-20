@@ -2,7 +2,7 @@
 
 [Propojené scénáře](propojene-scenare.md) sledují také převody mezi českými firmami,
 svěřenským fondem a lidmi. Ve všech třech příbězích porovnáváme výplaty smyšlených českých rezidentů
-v roce 2026. Příkazy spusťte po `lake build`. [Rozsah a předpoklady](hranice-modelu.md#propojené-roční-plány)
+v roce 2026. Příkazy spusťte po `./cz-tax build`. [Rozsah a předpoklady](hranice-modelu.md#propojené-roční-plány)
 
 [Svěřenský fond](#kdo-dostane-první-plnění) · [Holding](#kolik-z-holdingu-dostane-hana) ·
 [Od dcer k matce](#kolik-může-most-znovu-investovat) ·
@@ -102,7 +102,7 @@ Nová inkasa sama nezvýší jeho zadaný starší zisk dostupný k rozdělení.
 <details>
 <summary>Jak samostatně ověřit obě srážky z Haniných podílů</summary>
 
-Uložte následující JSON jako `podily.json` a spusťte `lake exe dpfo sro podily.json`.
+Uložte následující JSON jako `podily.json` a spusťte `model/.lake/build/bin/dpfo sro podily.json`.
 Pro běžné podíly české fyzické osoby v české s.r.o. bez cenného papíru vyjdou srážky
 22 500 Kč a 30 000 Kč. [Rozsah výpočtu](hranice-modelu.md#mzda-a-dividenda-jednočlenné-sro)
 
@@ -186,7 +186,7 @@ Po [zaokrouhlení a zdanění 21 %](../sources/esbirka/sb-1992-586/2026-08-01.md
 <details>
 <summary>Jak samostatně ověřit daň Mostu</summary>
 
-Uložte JSON jako `most.json` a spusťte `lake exe dpfo dppo most.json`.
+Uložte JSON jako `most.json` a spusťte `model/.lake/build/bin/dpfo dppo most.json`.
 [Výpočet DPPO](dppo.md#úpravy-účtovaného-výsledku) přebírá osvobození i částky režie jako vstupy.
 Ověřte `zaklad` 232 500 Kč, `zaokrouhleno` 232 000 Kč a `dan` 48 720 Kč.
 

@@ -12,7 +12,7 @@ dvou variant chceme dohledat jak příjem člověka, tak náklad konkrétního p
 
 Každý subjekt má v [ročním plánu](../propojene-scenare.md) jedno stálé ID. Vazby mezi ID,
 rozhodnutí o platbě a skutečnou výplatu uchováváme zvlášť. Překladač sleduje zdroj každého pole
-a předá varianty do [Leanu](../../CzTax/Linked.lean). V něm rozbalíme zadání, ověříme vazby a jednou
+a předá varianty do [Leanu](../../model/CzTax/Linked.lean). V něm rozbalíme zadání, ověříme vazby a jednou
 spočítáme každé osobní zadání se všemi zaměstnavateli. Z téhož výsledku čteme náklad každé firmy.
 
 Každý převod má jediný rozpis pro oba konce. Domácnost sčítá osobní výsledky započtených členů.

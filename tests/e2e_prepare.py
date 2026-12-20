@@ -10,6 +10,7 @@ import tempfile
 
 from e2e_index import E2E, VISITS, assignments, read_json
 from fixtures import ROOT
+from model_cli import DPFO, MODEL
 
 
 def client(profile):
@@ -31,8 +32,10 @@ def prepare(root, cases, profiles):
                 work.mkdir(parents=True)
                 for name in ("skills/cz-taxes", "doc/gramatika"):
                     shutil.copytree(ROOT / name, work / name)
-                for name in ("cz-tax", "lakefile.toml"):
-                    (work / name).symlink_to(ROOT / name)
+                for source in (ROOT / "cz-tax", MODEL / "lakefile.toml", DPFO):
+                    link = work / source.relative_to(ROOT)
+                    link.parent.mkdir(parents=True, exist_ok=True)
+                    link.symlink_to(source)
             yield folder, shlex.join(client(profile))
 
 

@@ -1,12 +1,12 @@
 # CzTax – od vstupního JSON k výsledku
 
-Knihovna [`CzTax`](../CzTax.lean) v Leanu 4 načte [roční vstup](../doc/vstup.md), rozbalí odvozené
+Knihovna [`CzTax`](../CzTax.lean) v Leanu 4 načte [roční vstup](../../doc/vstup.md), rozbalí odvozené
 varianty a pro každou osobu sestaví výpočet z pravidel [`CzLaw`](../CzLaw/README.md). Ve výchozím
 režimu zapojí i [korekce podle formulářů](../CzFixes/README.md). Ze stejného výsledku vzniká
-tabulka příkazu [`dpfo`](../Main.lean) i data pro [doklad s citacemi](../doc/vystup.md#doklad-v-json).
+tabulka příkazu [`dpfo`](../Main.lean) i data pro [doklad s citacemi](../../doc/vystup.md#doklad-v-json).
 
-Knihovna také načítá samostatné vstupy pro [DPPO](../doc/dppo.md), [výplatu zisku](../doc/plany.md#výplata-ze-sro)
-a [DPH](../doc/dph.md). Pro evidenci DPH v Markdownu použijte `cz-tax dph`.
+Knihovna také načítá samostatné vstupy pro [DPPO](../../doc/dppo.md), [výplatu zisku](../../doc/plany.md#výplata-ze-sro)
+a [DPH](../../doc/dph.md). Pro evidenci DPH v Markdownu použijte `cz-tax dph`.
 
 ## Propojené subjekty
 
@@ -20,35 +20,35 @@ Příkaz `dpfo propojene` v [Linked.lean](Linked.lean) rozbalí varianty a páru
 [People.lean](Linked/People.lean) sestaví zaměstnání, zavolá roční výpočet a vrátí plátcům náklady.
 [Survey.lean](Linked/Survey.lean) ověří průzkum a rozvine nabídky nad stejným základem.
 [Decision.lean](Linked/Decision.lean) vybere nejnižší výplaty splňující cíl a dokazuje optimalitu společných vítězů.
-Vstup připraví `./cz-tax compile examples/scenare/spolecnik.md`.
+Z kořene repozitáře připravíte vstup příkazem `./cz-tax compile examples/scenare/spolecnik.md`.
 
 ## Jak výpočet spustit
 
-Z kořene repozitáře spusťte `lake build`. Máte-li už [JSON s variantami](../examples/varianty.json),
-předejte ho přímo příkazu `dpfo`. [Scénář v Markdownu](../examples/scenare/osvc.md) nejprve přeloží
+V adresáři `model/` spusťte `lake build`. Máte-li už [JSON s variantami](../../examples/varianty.json),
+předejte ho přímo příkazu `dpfo`. [Scénář v Markdownu](../../examples/scenare/osvc.md) nejprve přeloží
 `cz-tax compile`. S pomlčkou místo cesty k souboru čte `dpfo` JSON ze standardního vstupu.
 
 ```bash
-lake exe dpfo examples/varianty.json
-./cz-tax compile examples/scenare/osvc.md | .lake/build/bin/dpfo -
+lake exe dpfo ../examples/varianty.json
+../cz-tax compile ../examples/scenare/osvc.md | .lake/build/bin/dpfo -
 ```
 
 | Co chcete zjistit | Jaký výstup použít |
 | --- | --- |
-| Jak se liší jednotlivé řádky výpočtu? | Bez přepínače dostanete [tabulku](../examples/varianty.txt) se sloupcem pro každou osobu. |
+| Jak se liší jednotlivé řádky výpočtu? | Bez přepínače dostanete [tabulku](../../examples/varianty.txt) se sloupcem pro každou osobu. |
 | Jaké hodnoty převzala varianta ze základu? | `dpfo --data` vrátí rozbalený `vstup`, vypočtené částky a u odvozené varianty i `rozdilProtiZakladu`. |
-| O která ustanovení se výsledek opírá? | `dpfo --json` vrátí [doklad s citacemi a větami](../tools/receipt.py). Pro přímý přístup k podkladům slouží `--bundle`. |
-| Které vlastnosti ověřil Lean? | `dpfo vety` vrátí celý katalog. Doklad obsahuje [výběr pro použitá pravidla](../doc/vystup.md#věty-k-použitým-pravidlům). |
+| O která ustanovení se výsledek opírá? | `dpfo --json` vrátí [doklad s citacemi a větami](../../tools/receipt.py). Pro přímý přístup k podkladům slouží `--bundle`. |
+| Které vlastnosti ověřil Lean? | `dpfo vety` vrátí celý katalog. Doklad obsahuje [výběr pro použitá pravidla](../../doc/vystup.md#věty-k-použitým-pravidlům). |
 
 Pro kontrolu, zda jsou údaje pro zamýšlené srovnání úplné, použijte
-[`cz-tax check` s volbami `--ucel` a `--strict`](../doc/scenare.md#stačí-údaje-pro-moji-otázku).
+[`cz-tax check` s volbami `--ucel` a `--strict`](../../doc/scenare.md#stačí-údaje-pro-moji-otázku).
 Například pojistné, které model pro daný vstup nepočítal, má v `castky` hodnotu `null`
 a do součtu odvodů nevstoupí.
 
 ## Proč se změnil čistý tok, když odvody zůstaly stejné?
 
 Živnostník uplatňuje výdaje procentem z příjmů. V evidenci plateb našel dalších 10 000 Kč,
-které už zaplatil. V [odvozené variantě](../doc/vstup.md#varianta-ze-základu) proto opraví jen
+které už zaplatil. V [odvozené variantě](../../doc/vstup.md#varianta-ze-základu) proto opraví jen
 `tok.zaplaceno`. Příjmy, způsob uplatnění výdajů i údaje pro pojistné převezme z plánu.
 Příklad můžete uložit do souboru `Platby.lean` a spustit příkazem `lake env lean Platby.lean`.
 
@@ -81,7 +81,7 @@ def comparePayments : Except String (String × Int × Option Int) := do
 Funkce `baseDifference` vrátí název základu, změnu odvodů a změnu čistého toku.
 Oproti plánu zůstaly odvody stejné a čistý tok klesl o **10 000 Kč**.
 Pokud by některá varianta neměla zadaný tok, na místě posledního údaje by bylo `none`.
-Příkaz `#guard` ověří výsledek při každém běhu [`just check-docs`](../doc/overeni.md#kontrola-dokumentace).
+Příkaz `#guard` ověří výsledek při každém běhu [`just check-docs`](../../doc/overeni.md#kontrola-dokumentace).
 
 ## Kde hledat v kódu
 
@@ -92,17 +92,17 @@ Příkaz `#guard` ověří výsledek při každém běhu [`just check-docs`](../
 | [`Employment.lean`](Employment.lean) | Mzdy, DPP a rozpis pracovních vztahů, souběhy a podklady pro pojistné. |
 | [`Broker.lean`](Broker.lean) | Načtení výpisu brokera, [přepočty měn](Broker/Money.lean), [kontrola zůstatků](Broker/Cash.lean), [události derivátů](Broker/Contracts.lean) a přiřazení plateb k ročním částkám. |
 | [`CreditInput.lean`](CreditInput.lean) | Přesné úhrny za stát z výpisu či ručního zápočtu, zachování potvrzených částek a příprava jednotlivých větví. |
-| [`Variants.lean`](Variants.lean) | `parseVariants` vybírá rok, rozbaluje `zaklad`, připravuje korekce a při spolupráci rozdělí jeden vstup mezi dvě osoby. Při neznámém klíči dohledá další překlepy v ročním vstupu podle [katalogu polí](../doc/gramatika/katalog-v1.json) přiloženého při sestavení. |
+| [`Variants.lean`](Variants.lean) | `parseVariants` vybírá rok, rozbaluje `zaklad`, připravuje korekce a při spolupráci rozdělí jeden vstup mezi dvě osoby. Při neznámém klíči dohledá další překlepy v ročním vstupu podle [katalogu polí](../../doc/gramatika/katalog-v1.json) přiloženého při sestavení. |
 | [`Assessment.lean`](Assessment.lean) | `Variant.assess` sestaví roční výsledek. `Assessment.totals` vrací odvody a čistý tok, `baseDifference` je porovná se základem. |
 | [`Rows.lean`](Rows.lean) | Názvy a hodnoty řádků pro tabulku i JSON. Jejich seznam vypíše `lake exe dpfo radky`. |
 | [`Format.lean`](Format.lean) | Zápis částek a zarovnání sloupců v textové tabulce. |
 | [`Data.lean`](Data.lean) | `assessmentData` spojí částky, platby, hranice, skupiny pravidel a provedené korekce. |
 | [`ViewInput.lean`](ViewInput.lean) a [`Views.lean`](Views.lean) | Ověření skupin a uložené volby po dědění, dosazení výkladu před korekcemi a opakování celého ročního výpočtu pro každou kombinaci. |
-| [`Proofs.lean`](Proofs.lean) | Katalog veřejných vět podle [rozhodnutí 0027](../doc/rozhodnuti/0027-2026-12-20-vety-v-dokladu.md). |
-| [`Epo.lean`](Epo.lean) | `dpfo --epo` vrací částky z ročního výsledku pro [mapu řádků](../tools/epo_fields.py). [Příkazy EPO](../doc/epo.md) řeší výběr varianty, XML i návod. |
+| [`Proofs.lean`](Proofs.lean) | Katalog veřejných vět podle [rozhodnutí 0027](../../doc/rozhodnuti/0027-2026-12-20-vety-v-dokladu.md). |
+| [`Epo.lean`](Epo.lean) | `dpfo --epo` vrací částky z ročního výsledku pro [mapu řádků](../../tools/epo_fields.py). [Příkazy EPO](../../doc/epo.md) řeší výběr varianty, XML i návod. |
 | [`Commands.lean`](Commands.lean) | Paušální zálohy, lhůty a výpočet `sro` včetně hledání mzdy. |
 | [`Company.lean`](Company.lean) | Vstup a výsledek `dppo` včetně úprav a odpisů společných s `sro`. |
 | [`Vat.lean`](Vat.lean) | Evidence DPH a peněžní tok. Podmoduly načítají [doklady](Vat/Input.lean), [nákupy](Vat/Purchases.lean) a [opravy](Vat/Corrections.lean) a sestavují [přiznání](Vat/Returns.lean). |
 
 Samotnou knihovnu sestavíte příkazem `lake build CzTax`. Jak na roční výpočet navazují
-[přenosy mezi roky, doklad a zpráva](../doc/vyvoj.md#od-scénáře-k-dokladu), ukazuje schéma projektu.
+[přenosy mezi roky, doklad a zpráva](../../doc/vyvoj.md#od-scénáře-k-dokladu), ukazuje schéma projektu.

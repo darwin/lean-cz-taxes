@@ -121,7 +121,7 @@ Při neúplných údajích pro zvolený účel `snapshot --strict --json` vrát�
 pole `chyby` a `kontrola` jako [přísná kontrola](scenare.md#stačí-údaje-pro-moji-otázku). Snímek nevznikne.
 
 Příkaz `compare` s jedním souborem přepočítá původní zadání dnešním sestaveným programem.
-Původní Markdown ani Git k tomu nepotřebuje. Po změně zdrojového kódu nejprve spusťte `lake build`.
+Původní Markdown ani Git k tomu nepotřebuje. Po změně zdrojového kódu nejprve spusťte `./cz-tax build`.
 Při shodě uvidíte zprávu „Výsledek včetně dokladů se shoduje.“ Rozdílná revize může dát shodný výsledek.
 
 ### Co se od ledna změnilo

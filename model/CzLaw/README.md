@@ -28,7 +28,7 @@ vezme minimální mzdu 20 800 Kč z [parametrů roku](Zdp/Dpfo/Params.lean). Z r
 vypočte doplatek **783 Kč**.
 
 V [`Quotes.lean`](ZdravotniPojistne/Zamestnanec/Quotes.lean) najdete pod jménem `withMinimum` úryvky
-z [§ 3 zákona č. 592/1992 Sb.](../sources/esbirka/sb-1992-592/2025-01-01.md#-3) včetně údaje, jak je model používá.
+z [§ 3 zákona č. 592/1992 Sb.](../../sources/esbirka/sb-1992-592/2025-01-01.md#-3) včetně údaje, jak je model používá.
 
 | Druh citace | Příklad u doplatku |
 | --- | --- |
@@ -42,7 +42,7 @@ zahrnuje pojistné ze skutečné mzdy a právě jeden doplatek.
 
 Lean ověřuje důkazy vůči definicím v modelu. Správnost právního výkladu musí posoudit člověk.
 Předpoklady a zjednodušení označujeme v kódu komentářem `-- MODEL:` a popisujeme je v
-[hranicích modelu](../doc/hranice-modelu.md). Sporná místa evidujeme ve [výkladových otázkách](../doc/otazky.md).
+[hranicích modelu](../../doc/hranice-modelu.md). Sporná místa evidujeme ve [výkladových otázkách](../../doc/otazky.md).
 
 ## Kde hledat další pravidla
 
@@ -64,12 +64,12 @@ Společné výpočty s částkami v Kč najdete v [`Basic.lean`](Basic.lean), po
 
 ## Jak knihovnu ověřit
 
-Z kořene repozitáře spusťte `lake build CzLaw`. Příkaz sestaví samotnou knihovnu a ověří důkazy.
+V adresáři `model/` spusťte `lake build CzLaw`. Příkaz sestaví samotnou knihovnu a ověří důkazy.
 Ukázku výše můžete uložit do souboru s příponou `.lean` a spustit příkazem `lake env lean <cesta-k-souboru>`.
-Příkaz `just check` navíc porovná citace s přiloženými zněními z e-Sbírky a spustí
-[testy a porovnání s vnějšími případy](../doc/overeni.md).
+Příkaz `just check` z kořene repozitáře navíc porovná citace s přiloženými zněními z e-Sbírky a spustí
+[testy a porovnání s vnějšími případy](../../doc/overeni.md).
 
 Roční výpočet v příkazu `dpfo` standardně používá formulářové korekce. Pro běh bez korekcí přidejte
-do [vstupního JSON](../doc/vstup.md#korekce-podle-formulářů) na nejvyšší úroveň `"korekce": "zadne"`.
+do [vstupního JSON](../../doc/vstup.md#korekce-podle-formulářů) na nejvyšší úroveň `"korekce": "zadne"`.
 
-Při rozšiřování knihovny postupujte podle [návodu k přidání předpisu](../doc/vyvoj.md#jak-přidat-další-předpis).
+Při rozšiřování knihovny postupujte podle [návodu k přidání předpisu](../../doc/vyvoj.md#jak-přidat-další-předpis).

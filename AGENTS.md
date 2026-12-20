@@ -26,18 +26,19 @@ hranice modelu drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
   Kopie plánů ani příloh tam neukládej. Očekávané chování modelu ověřuj i nezávisle na odpovědích agentů.
   Samostatné ukázky v `examples/` ověřuj přímo podle
   [rozhodnutí 0022](doc/rozhodnuti/0022-2026-12-19-testy-a-overeni.md).
-- **Struktura `CzLaw/<předpis>/<téma>/`.** Kořen `CzLaw` je české právo, pod ním předpis podle zažité zkratky nebo
+- **Struktura `model/CzLaw/<předpis>/<téma>/`.** Kořen `CzLaw` je české právo, pod ním předpis podle zažité zkratky nebo
   krátkého názvu (`Zdp` = 586/1992 Sb., `Dph` = 235/2004 Sb., `DanovyRad` = 280/2009 Sb., `ZdravotniPojistne` = 592/1992
   Sb., `SocialniPojistne` = 589/1992 Sb.) a pod ním téma (`Zdp/Dpfo`, `Zdp/Dppo`, `Zdp/Mzdy`, `Zdp/PausalniRezim`,
-  `Dph/Tuzemsko`, `ZdravotniPojistne/Osvc`, `SocialniPojistne/Osvc`). Jmenný prostor kopíruje cestu (`CzLaw.Zdp.Dpfo`);
-  společné věci (peníze, citace) leží přímo v `CzLaw/`. Názvy modulů UpperCamelCase podle konvence Leanu.
-- **Spustitelné výklady** patří do [`CzViews/`](CzViews/README.md). Smějí importovat jen `CzLaw` z knihoven
+  `Dph/Tuzemsko`, `ZdravotniPojistne/Osvc`, `SocialniPojistne/Osvc`). Jmenný prostor kopíruje cestu od `model/`
+  (`CzLaw.Zdp.Dpfo`). Společné věci (peníze, citace) leží přímo v `model/CzLaw/`. Názvy modulů UpperCamelCase podle
+  konvence Leanu.
+- **Spustitelné výklady** patří do [`model/CzViews/`](model/CzViews/README.md). Smějí importovat jen `CzLaw` z knihoven
   projektu, nemají vlastní `law_rule` ani citace předpisu. V `CzTax` se vybraný výklad použije před
   korekcemi. ID, revizi, předpoklady a přiřazení vstupů zachovej v dokladu podle
   [rozhodnutí 0025](doc/rozhodnuti/0025-2026-12-20-czviews.md).
-- **Korekce** patří do samostatné knihovny [`CzFixes/`](CzFixes/README.md). Ta smí importovat `CzLaw`.
+- **Korekce** patří do samostatné knihovny [`model/CzFixes/`](model/CzFixes/README.md). Ta smí importovat `CzLaw`.
   Opačný import je zakázaný. Korekce nemají `law_rule` ani citace předpisu. Korekce podle formulářů
-  patří do `CzFixes/Formulare/`. Každá má stálé ID, důvod, přesné hodnoty před úpravou a po ní
+  patří do `model/CzFixes/Formulare/`. Každá má stálé ID, důvod, přesné hodnoty před úpravou a po ní
   a záznam v `validation/formulare/`, který ji pro dané období dokládá.
   Čistý výpočet a jeho věty nezávisí na chování formuláře.
 - **Každé ustanovení v modelu nese citaci.** Definice má v doc-komentáři odkaz na paragraf (`§ 16 odst. 1`)
@@ -52,7 +53,7 @@ hranice modelu drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
   citaci jako částku v Kč, procento, násobek nebo díl (dvanáctinu). Hodnotu odvozenou výpočtem (průměrná mzda) definuj z
   takových konstant bez vlastního čísla.
 - **Ustanovení změněné během období cituj v každé podobě**, která v období platila, a doplň přechodné
-  ustanovení, které mezi nimi rozhoduje (vzor: § 14 odst. 5 v `CzLaw/SocialniPojistne/Osvc/Quotes.lean`).
+  ustanovení, které mezi nimi rozhoduje (vzor: § 14 odst. 5 v `model/CzLaw/SocialniPojistne/Osvc/Quotes.lean`).
 - **Interpretace a zjednodušení se nepřikrývají.** Kde model zákon zužuje nebo vykládá, stojí to v komentáři
   jako `-- MODEL:` a v `doc/hranice-modelu.md`. Otevřené výkladové otázky patří do `doc/otazky.md`.
 - **Parametry roku** (průměrná mzda, minimální mzda) mají vlastní citaci prováděcího předpisu.
@@ -65,7 +66,7 @@ hranice modelu drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
   [doc/overeni.md](doc/overeni.md#formát-záznamu), přehled v něm obnoví
   `python3 -BEs tools/external_cases.py --write-doc`.
 - **Žádná osobní data v repu.** Repo je určené ke zveřejnění a nese jen syntetické scénáře. Soubor se
-  skutečnými částkami drží uživatel mimo repo a nástroji ho předává cestou (`lake exe dpfo <soubor.json>`);
+  skutečnými částkami drží uživatel mimo repo a nástroji ho předává cestou (`model/.lake/build/bin/dpfo <soubor.json>`);
   do repa, commitů ani reportů se jeho obsah nepropisuje.
 - **[Scénáře v Markdownu](doc/scenare.md)** se překládají do stávajícího JSON. Rozbalení `zaklad`
   a rozdíly variant počítá Lean, přenosy mezi roky `tools/years.py`. Do překladače nepatří daňová pravidla.
@@ -100,21 +101,21 @@ Scope je oblast repa, ne typ změny.
 
   | scope | oblast |
   | --- | --- |
-  | `dpfo` | model DPFO v `CzLaw/Zdp/Dpfo/` a mzdy v `CzLaw/Zdp/Mzdy/` |
-  | `dppo` | daň firmy, odpisy a výplata zisku (`CzLaw/Zdp/Dppo/` a `CzLaw/Zdp/Odpisy/`) |
-  | `dph` | registrace a tuzemská plnění v `CzLaw/Dph/` |
-  | `pausal` | paušální režim v `CzLaw/Zdp/PausalniRezim/` (pásma, paušální daň, zálohy, věty, citace) |
-  | `rad` | témata v `CzLaw/DanovyRad/` |
-  | `zdravotni` | témata v `CzLaw/ZdravotniPojistne/` (OSVČ, zaměstnanci a OBZP) |
-  | `socialni` | témata v `CzLaw/SocialniPojistne/` (OSVČ, zaměstnanci a účast na pojištění) |
-  | `law` | společné moduly `CzLaw/Basic.lean`, `CzLaw/Quote.lean`, kořen `CzLaw.lean` |
-  | `formulare` | korekce podle úředních formulářů v `CzFixes/Formulare/`, jejich doklady a ověření |
+  | `dpfo` | model DPFO v `model/CzLaw/Zdp/Dpfo/` a mzdy v `model/CzLaw/Zdp/Mzdy/` |
+  | `dppo` | daň firmy, odpisy a výplata zisku (`model/CzLaw/Zdp/Dppo/` a `model/CzLaw/Zdp/Odpisy/`) |
+  | `dph` | registrace a tuzemská plnění v `model/CzLaw/Dph/` |
+  | `pausal` | paušální režim v `model/CzLaw/Zdp/PausalniRezim/` (pásma, paušální daň, zálohy, věty, citace) |
+  | `rad` | témata v `model/CzLaw/DanovyRad/` |
+  | `zdravotni` | témata v `model/CzLaw/ZdravotniPojistne/` (OSVČ, zaměstnanci a OBZP) |
+  | `socialni` | témata v `model/CzLaw/SocialniPojistne/` (OSVČ, zaměstnanci a účast na pojištění) |
+  | `law` | společné moduly `model/CzLaw/Basic.lean`, `model/CzLaw/Quote.lean`, kořen `model/CzLaw.lean` |
+  | `formulare` | korekce podle úředních formulářů v `model/CzFixes/Formulare/`, jejich doklady a ověření |
   | `cli` | uživatelské rozhraní příkazu `dpfo`, vstup, diagnostika a výstup |
   | `tools` | skripty v `tools/` |
   | `tests` | společné vybavení testů a zkoušky s agenty v `tests/` |
   | `sources` | texty předpisů v `sources/esbirka/` |
   | `docs` | `README.md`, `doc/`, `AGENTS.md` |
-  | `build` | `lakefile.toml`, `lean-toolchain`, `lake-manifest.json`, `justfile`, CI |
+  | `build` | `model/lakefile.toml`, `model/lean-toolchain`, `model/lake-manifest.json`, `justfile`, CI |
 
   Nový předpis nebo téma dostane jednoslovný scope odvozený od svého adresáře.
 
@@ -140,11 +141,14 @@ Scope je oblast repa, ne typ změny.
 
 ## Příkazy
 
-- `lake build` — sestaví model a ověří všechny věty.
+Příkazy níže spouštěj z kořene repozitáře. Pro přímé volání `lake` přejdi do [model/](model/README.md),
+aby `elan` použil správnou verzi Leanu.
+
+- `./cz-tax build` nebo `just build` — sestaví model a ověří všechny věty.
 - `./cz-tax init --list --json` — nabídka [šablon a období](doc/podklady.md#začněte-šablonou) pro nový scénář.
 - `./cz-tax check examples/scenare/osvc.md` — ověří zápis i vstup v modelu.
 - `./cz-tax dph examples/scenare/dph.md --formy --json` — spočítá DPH z dokladů a porovná právní formy.
-- `lake exe dpfo dppo examples/dppo.json` — spočítá daň firmy a její vypořádání.
+- `model/.lake/build/bin/dpfo dppo examples/dppo.json` — spočítá daň firmy a její vypořádání.
 - `just rumdl` — [kontrola Markdownu](doc/vyvoj.md#kontrola-markdownu) bez sestavení a bez sítě.
 - `just rumdl-fmt` — zalomení dlouhých odstavců a nová kontrola.
 - `just check-fast` — kontrola Markdownu, sestavení, odkazy a vybrané testy scénářů, rozhraní a dokladu.

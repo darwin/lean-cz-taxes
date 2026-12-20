@@ -4,7 +4,7 @@
 
 <!-- overit -->
 ```bash
-lake exe dpfo dph examples/dph.json
+model/.lake/build/bin/dpfo dph examples/dph.json
 ./cz-tax dph examples/scenare/dph.md
 ./cz-tax dph examples/scenare/dph.md --formy --json
 ```

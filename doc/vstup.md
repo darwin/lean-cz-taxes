@@ -2,11 +2,10 @@
 
 [Dokumentace](README.md) · [První výpočet](rychly-start.md) · [Tahák](tahak.md) · [Scénáře](scenare.md) · [Výsledky](vystup.md)
 
-Nejjednodušší cestou k JSON je [scénář v Markdownu](scenare.md).
-Příkaz `./cz-tax compile examples/scenare/osvc.md` ukáže jeho překlad.
-Hotový JSON spustíte příkazem `lake exe dpfo examples/varianty.json`. Přehled příkazů a voleb
-zobrazíte pomocí `lake exe dpfo --help`.
-[Vstup jedenácti variant](../examples/varianty.json) · [Celá tabulka](../examples/varianty.txt)
+Nejjednodušší cestou k JSON je [scénář v Markdownu](scenare.md). Příkaz `./cz-tax compile examples/scenare/osvc.md` ukáže jeho
+překlad. Po sestavení modelu pomocí `./cz-tax build` spustíte hotový JSON příkazem
+`model/.lake/build/bin/dpfo examples/varianty.json`. Přehled příkazů a voleb zobrazíte pomocí
+`model/.lake/build/bin/dpfo --help`. [Vstup jedenácti variant](../examples/varianty.json) · [Celá tabulka](../examples/varianty.txt)
 
 Soubor se skutečnými částkami držte mimo repozitář. Názvy polí jsou stejné v obou zápisech.
 Například zápisu `osvc.zivnost = 100 000 Kč` odpovídá uvnitř jedné varianty `"osvc":{"zivnost":100000}`.
@@ -19,7 +18,7 @@ Například zápisu `osvc.zivnost = 100 000 Kč` odpovídá uvnitř jedné varia
 Z [plánu v Markdownu](scenare.md#propojený-plán) vytvoříte JSON i přímo pro Lean.
 
 ```bash
-./cz-tax compile examples/scenare/dite.md | .lake/build/bin/dpfo propojene -
+./cz-tax compile examples/scenare/dite.md | model/.lake/build/bin/dpfo propojene -
 ```
 
 Kořen vyžaduje `druh` s hodnotou `"propojeny"`, `rok`, slovník `subjekty` a neprázdný seznam `varianty`.
@@ -205,7 +204,7 @@ varianty. Výstup `--data` uvádí u varianty `zaklad` a `rozdilProtiZakladu` a 
 vstup po rozbalení. Odkaz na neznámou nebo pozdější variantu a název, který má víc dřívějších variant,
 skončí chybou s cestou k poli.
 
-Samotné dědění lze spustit příkazem `lake exe dpfo rozbal SOUBOR.json`. Přijímá objekt s jediným
+Samotné dědění lze spustit příkazem `model/.lake/build/bin/dpfo rozbal SOUBOR.json`. Přijímá objekt s jediným
 polem `varianty` jako v příkladu výše. Potřebuje jedinečné názvy a vrací seznam rozbalených variant.
 Překladač tak může vybrat i dokončenou variantu odvozenou z rozpracované. Částky a přípustnost
 vstupů ověří až běžný výpočet.

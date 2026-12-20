@@ -40,6 +40,7 @@ a co z rozhodnutí plyne pro práci s modelem.
 | 0027 | 2026-12-20 | [Vazba vět na pravidla v dokladu](0027-2026-12-20-vety-v-dokladu.md) |
 | 0028 | 2026-12-20 | [Porovnání zaokrouhlení zahraničního zápočtu](0028-2026-12-20-zapocet.md) |
 | 0029 | 2026-12-20 | [Kontrola hotovosti na účtu brokera](0029-2026-12-20-hotovost.md) |
+| 0030 | 2026-12-20 | [Projekt Lake v adresáři model](0030-2026-12-20-projekt-lake.md) |
 
 ## Jak vznikla první sada
 

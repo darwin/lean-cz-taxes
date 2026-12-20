@@ -12,7 +12,7 @@ nevznikne žádný řádek.
 Příklad se spouští z kořene repozitáře.
 
 ```sh
-lake build
+./cz-tax build
 python3 tools/proposals.py examples/varianty.json --zpetne --tisk 10/11
 ```
 

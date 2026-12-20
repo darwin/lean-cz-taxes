@@ -15,9 +15,9 @@ a den zaplacení u protistrany. Při větším počtu dokladů navíc uživatel 
 2. Doklad určujeme stálým ID. Platbu nebo uplatnění odpočtu určuje jméno uvnitř dokladu.
    [Ruční zápis](../../examples/scenare/dph.md) a [tabulky CSV](../../examples/scenare/dph-csv.md) vytvářejí
    stejné cesty k hodnotám. Při změně v potomkovi se zdědí ostatní pole i jejich původ.
-3. [Sloučení variant](../../CzTax/Variants.lean) provádí Lean nad pojmenovanými objekty. Překladač předá
+3. [Sloučení variant](../../model/CzTax/Variants.lean) provádí Lean nad pojmenovanými objekty. Překladač předá
    do stávajícího rozhraní každý změněný seznam v původním pořadí a bez pomocných jmen.
-   Výpočet i věcné kontroly zůstávají v [modelu DPH](../../CzTax/Vat.lean).
+   Výpočet i věcné kontroly zůstávají v [modelu DPH](../../model/CzTax/Vat.lean).
 4. CSV podléhá stejnému omezení místních cest jako `pouzij`. [Snímek](../podklady.md#snímek-výpočtu)
    obsahuje otisky čtených souborů i hodnoty potřebné k samostatnému přepočtu.
 

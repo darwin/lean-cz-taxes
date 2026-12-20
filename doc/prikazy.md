@@ -83,6 +83,7 @@ Použitelnost závisí i na zvoleném souboru a [účelu výpočtu](scenare.md#s
 | `epo check SCÉNÁŘ SOUBOR.xml` | Kontrola XML | `--subjekt ID`, `--varianta NÁZEV`, `--root ADRESÁŘ`, `--formular {DPFDP7,DPFZC2}`, `--out SOUBOR`, `--json`, `--html` |
 | `snapshot SCÉNÁŘ` | Snímek v JSON, s `--out` potvrzení | `--root ADRESÁŘ`, `--out SNÍMEK.json`, `--json`, `--varianta NÁZEV`, `--ready`, `--pruzkum NÁZEV`, `--subjekt ID`, `--vyklady`, `--obe-korekce`, `--ucel ÚČEL`, `--strict` |
 | `compare SNÍMEK.json [NOVÝ.json]` | Rozdíly snímků | `--detail`, `--json` |
+| `build` | Výpis sestavení modelu | — |
 | `doctor` | Kontrola instalace | `--json` |
 | `completion {fish,zsh,bash}` | Skript pro shell | — |
 

@@ -41,18 +41,18 @@ na řádku 102 přílohy č. 1. Sledujte změny až k poslednímu řádku pojist
 
 ## Kde přesně nastane skok
 
-1. **Výdaje.** [Čistý výpočet](../CzLaw/Zdp/Dpfo/Model.lean) odečte od příjmů přesných 60 %.
+1. **Výdaje.** [Čistý výpočet](../model/CzLaw/Zdp/Dpfo/Model.lean) odečte od příjmů přesných 60 %.
    Funkce `partial7` tak vrátí základ o 40 haléřů nižší, než je rozhodná částka.
 2. **Formulář.** V [záznamu EPO](../validation/formulare/dpfdp7-prilohy.json) vyhledejte `279339`
    pro rok 2025. Na řádku 102 vidíme 167 603 Kč, na řádku 104 už 111 736 Kč.
-   [CzFixes](../CzFixes/Formulare/Zdp/Dpfo.lean) upraví výdaje ještě před výpočtem základu.
-3. **Účast.** V [modelu pojištění](../CzLaw/SocialniPojistne/Osvc/Model.lean) porovná funkce
+   [CzFixes](../model/CzFixes/Formulare/Zdp/Dpfo.lean) upraví výdaje ještě před výpočtem základu.
+3. **Účast.** V [modelu pojištění](../model/CzLaw/SocialniPojistne/Osvc/Model.lean) porovná funkce
    `participates` základ s `decisiveAmount`. Rovnost stačí. Vstup do pojištění zapojí i minimální
    vyměřovací základ. Ustanovení § 10 zákona č. 155/1995 Sb. najdete
-   [u citací této funkce](../CzLaw/SocialniPojistne/Osvc/Quotes.lean).
+   [u citací této funkce](../model/CzLaw/SocialniPojistne/Osvc/Quotes.lean).
 
 EPO v tomto záznamu dokládá výdaje a daňový základ. Částku pojistného dopočítal model.
-[Věta `secondary_threshold_2025`](../CzFixes/Formulare/Zdp/Dpfo/Theorems.lean) dokazuje obě dvojice
+[Věta `secondary_threshold_2025`](../model/CzFixes/Formulare/Zdp/Dpfo/Theorems.lean) dokazuje obě dvojice
 základů a pojistného pro tento vstup. Zbývající [otázkou výkladu](otazky.md#výdaje-procentem-a-dopad-na-pojistné) je, jaké zaokrouhlení
 má oporu v předpisu. Samotné chování formuláře ji nerozhoduje.
 
@@ -68,5 +68,5 @@ K jednotlivým řádkům vedou [pravidla a citace](vystup.md#doklad-v-json). Pro
 si uložte kopii článku mimo repo a vložte za `rok 2025` řádek `korekce = "zadne"`.
 Po spuštění `run` s cestou ke kopii uvidíte výsledek čistého modelu. Řádky výpočtu vypíše `run --detail`.
 
-[Co se změní v roce 2026](../CzFixes/README.md#proč-záleží-na-40-haléřích) ·
+[Co se změní v roce 2026](../model/CzFixes/README.md#proč-záleží-na-40-haléřích) ·
 [Jak ověřujeme formuláře](overeni.md#ověření-formulářových-korekcí) · [Dokumentace](README.md)

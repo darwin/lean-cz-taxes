@@ -11,7 +11,7 @@ Přehled rozsahu výpočtu, dokázaných vět a konkrétních částek, které z
 
 Věty v `CzLaw` platí pro čistý model (`"korekce": "zadne"`). Výchozí roční výstup DPFO používá
 [korekce podle EPO](hranice-modelu.md#korekce-podle-formulářů) doložené pro období 2025 a 2026.
-[Samostatné věty](../CzFixes/Formulare/Zdp/Dpfo/Theorems.lean) dokazují, že celokorunové výdaje ve všech sazbách
+[Samostatné věty](../model/CzFixes/Formulare/Zdp/Dpfo/Theorems.lean) dokazují, že celokorunové výdaje ve všech sazbách
 i nájmu ponechají poplatníka beze změny a že zaokrouhlení posune každou částku nejvýše o půl koruny.
 [Spustitelná ukázka](halere.md) vysvětluje první řádek, který ověřuje věta `secondary_threshold_2025`.
 Pro oba příjmy z roku 2026 dokazuje `secondary_threshold_2026` základ a pojistné po korekci,
@@ -34,17 +34,16 @@ slevy § 35ba a § 35bb, daňové zvýhodnění a bonus § 35c a předepsanou da
 ## Mzdy, DPPO a DPH
 
 - U [souběžných zaměstnání](vstup/prijmy.md#více-vztahů-a-dpč) model přiřadí společný doplatek
-  zdravotního pojistného jednomu z plátců. Věta [`allocate_once`](../CzLaw/Zdp/Mzdy/Model.lean)
+  zdravotního pojistného jednomu z plátců. Věta [`allocate_once`](../model/CzLaw/Zdp/Mzdy/Model.lean)
   dokazuje, že při platném výběru plátce je součet přidělených částek roven jednomu doplatku.
-- U [daně firmy](dppo.md) dává výpočet bez úprav a odpočtů stejnou daň jako samotná funkce
-  `corporateTax` ([`unchanged`](../CzLaw/Zdp/Dppo/Model.lean)). [Věty o ztrátách](../CzLaw/Zdp/Dppo/Periods.lean)
-  omezují součet uplatněných částek dostupným základem (`forward_bound`) a při zpětném uplatnění
-  dostupnou ztrátou (`backward_bound`). [`total_le_price`](../CzLaw/Zdp/Odpisy/Model.lean)
-  omezuje součet odpisů vstupní cenou, pokud se cena v průběhu odpisování nezvýší.
+- U [daně firmy](dppo.md) dává výpočet bez úprav a odpočtů stejnou daň jako samotná funkce `corporateTax` ([`unchanged`](../model/CzLaw/Zdp/Dppo/Model.lean)).
+  [Věty o ztrátách](../model/CzLaw/Zdp/Dppo/Periods.lean) omezují součet uplatněných částek dostupným základem (`forward_bound`) a při zpětném uplatnění
+  dostupnou ztrátou (`backward_bound`). [`total_le_price`](../model/CzLaw/Zdp/Odpisy/Model.lean) omezuje součet odpisů vstupní cenou, pokud se cena v průběhu
+  odpisování nezvýší.
 - U [tuzemské DPH](dph.md) se při stejné sazbě daň ze záloh a doplatku před zaokrouhlením
-  sečte na daň z celé zakázky ([`tax_once`](../CzLaw/Dph/Tuzemsko/Model.lean)).
+  sečte na daň z celé zakázky ([`tax_once`](../model/CzLaw/Dph/Tuzemsko/Model.lean)).
   Pokud zálohy nepřesáhnou celkový základ, po vyúčtování se součet základů rovná základu zakázky
-  (`settled_base`). V jednom [přiznání](../CzLaw/Dph/Tuzemsko/Periods.lean) nemohou současně
+  (`settled_base`). V jednom [přiznání](../model/CzLaw/Dph/Tuzemsko/Periods.lean) nemohou současně
   vyjít kladná vlastní daň a kladný nadměrný odpočet (`exclusive`).
 
 Rozsah jednotlivých vět je užší než celý výpočet. [Porovnání s formuláři a příklady](overeni.md#pokrytí-podle-roku)
@@ -52,7 +51,7 @@ uvádí zvlášť, která čísla jsme ověřili na vnějších podkladech.
 
 ## Věty o změně příjmu
 
-Modul [`CzLaw/Zdp/Dpfo/Theorems.lean`](../CzLaw/Zdp/Dpfo/Theorems.lean).
+Modul [`model/CzLaw/Zdp/Dpfo/Theorems.lean`](../model/CzLaw/Zdp/Dpfo/Theorems.lean).
 
 - Každých dalších 100 Kč základu zvýší daň podle § 16 nejvýše o 23 Kč.
 - U zaměstnance bez dětí se sraženou zálohou připadne uvnitř jedné stovky celý přírůstek mzdy do modelovaného toku po
@@ -61,7 +60,7 @@ Modul [`CzLaw/Zdp/Dpfo/Theorems.lean`](../CzLaw/Zdp/Dpfo/Theorems.lean).
 
 ## Zápočet zahraniční daně a volba základu
 
-V [modulu pro § 38f](../CzLaw/Zdp/Dpfo/ForeignCredit.lean) věta `simpleCredit_bounds` omezuje zápočet za stát
+V [modulu pro § 38f](../model/CzLaw/Zdp/Dpfo/ForeignCredit.lean) věta `simpleCredit_bounds` omezuje zápočet za stát
 zdola nulou a shora zaplacenou daní i českou daní připadající na daný příjem. Předpokládá nezápornou daň,
 příjem a smluvní sazbu. Při nekladném základu je zápočet nulový. U zaokrouhleného podílu musí úprava zachovat
 nezápornost a český strop se počítá s týmž upraveným podílem.
@@ -84,7 +83,7 @@ z pásma 23 % do samostatného základu se sazbou 15 % ušetří osm procentníc
 Ve druhém případě pokryje základní sleva celou daň v obecném základu. Proti dani ze samostatného základu
 se sleva neuplatní.
 
-Shodu dokládá [věta `equal_example`](../CzLaw/Zdp/Dpfo/DividendChoice.lean). Při mzdě 600 000 Kč,
+Shodu dokládá [věta `equal_example`](../model/CzLaw/Zdp/Dpfo/DividendChoice.lean). Při mzdě 600 000 Kč,
 dividendě 100 000 Kč a srážce 15 000 Kč vychází v obou případech 59 160 Kč.
 
 ### Jak vysvětlit rozdíl
@@ -112,7 +111,7 @@ za roky 2025 a 2026. Chování formuláře za rok 2027 z nich nevyvozujeme.
 
 ## Zdravotní pojistné OSVČ za roky 2025 až 2027
 
-Modul [`CzLaw/ZdravotniPojistne/Osvc/`](../CzLaw/ZdravotniPojistne/Osvc/). Vyměřovacím základem je 50 % dílčího základu § 7, nejméně však minimální
+Modul [`model/CzLaw/ZdravotniPojistne/Osvc/`](../model/CzLaw/ZdravotniPojistne/Osvc/). Vyměřovacím základem je 50 % dílčího základu § 7, nejméně však minimální
 vyměřovací základ. V příkladech za rok 2026 činí minimum 24 483,50 Kč za každý kalendářní měsíc, ve kterém pro OSVČ
 platil, za celý rok 293 802 Kč. Pojistné činí 13,5 % a zaokrouhluje se na celé koruny nahoru.
 
@@ -124,9 +123,9 @@ platil, za celý rok 293 802 Kč. Pojistné činí 13,5 % a zaokrouhluje se na c
 
 ## Důchodové pojistné OSVČ za roky 2025 až 2027
 
-Modul [`CzLaw/SocialniPojistne/Osvc/`](../CzLaw/SocialniPojistne/Osvc/). Pojistné na důchodové pojištění a příspěvek na státní politiku zaměstnanosti
-činí 29,2 % vyměřovacího základu. Model vezme 55 % dílčího základu § 7, uplatní minimum a maximum a zaokrouhlí
-vyměřovací základ na celé koruny nahoru (§ 5d).
+Modul [`model/CzLaw/SocialniPojistne/Osvc/`](../model/CzLaw/SocialniPojistne/Osvc/). Pojistné na důchodové pojištění a příspěvek na státní politiku
+zaměstnanosti činí 29,2 % vyměřovacího základu. Model vezme 55 % dílčího základu § 7, uplatní minimum a maximum a
+zaokrouhlí vyměřovací základ na celé koruny nahoru (§ 5d).
 
 - Hlavní činnost zakládá účast na pojištění vždy. V příkladech za rok 2026 činí její celoroční minimální vyměřovací
   základ 205 668 Kč a pojistné z něj 60 056 Kč platí OSVČ až do dílčího základu 373 941 Kč včetně ztráty.
@@ -143,7 +142,7 @@ vyměřovací základ na celé koruny nahoru (§ 5d).
 
 ## Paušální režim za roky 2025 až 2027
 
-Modul [`CzLaw/Zdp/PausalniRezim/`](../CzLaw/Zdp/PausalniRezim/). Model určí rozhodné příjmy každého pásma podle skladby příjmů ze samostatné
+Modul [`model/CzLaw/Zdp/PausalniRezim/`](../model/CzLaw/Zdp/PausalniRezim/). Model určí rozhodné příjmy každého pásma podle skladby příjmů ze samostatné
 činnosti, přípustná pásma, zda je daň rovna paušální dani a roční částku daně a pojistného.
 
 - V příkladech za rok 2026 činí měsíční paušální zálohy 9 162, 16 745 a 27 139 Kč, shodně s částkami Finanční správy.
@@ -163,7 +162,7 @@ Modul [`CzLaw/Zdp/PausalniRezim/`](../CzLaw/Zdp/PausalniRezim/). Model určí ro
 Pro celoroční hlavní OSVČ s obecným minimem, bez dalších příjmů a odpočtů, udává tabulka první zisk v celých Kč, při
 kterém je příslušné pásmo přísně výhodnější než běžné zdanění. Poplatník musí splnit podmínky pásma. Každá buňka uvádí
 hranici podle roční částky modelu a podle dvanácti skutečně uhrazených záloh stejného pásma. Děti uplatňuje jeden rodič
-v pořadí od prvního dítěte po celý rok, bez ZTP/P. [Důkaz pro libovolný zisk a nezáporné skutečné výdaje](../CzLaw/Zdp/PausalniRezim/BreakEven.lean)
+v pořadí od prvního dítěte po celý rok, bez ZTP/P. [Důkaz pro libovolný zisk a nezáporné skutečné výdaje](../model/CzLaw/Zdp/PausalniRezim/BreakEven.lean)
 
 | Celoroční nároky vedle základní slevy | I. pásmo | II. pásmo | III. pásmo |
 | --- | ---: | ---: | ---: |
@@ -195,7 +194,7 @@ Od uvedené hranice až po 1 500 000 Kč tržeb včetně je v prvním pásmu sou
 `python3 tools/find_boundary.py --rok 2026` najde hranici průchodem celého pásma s vypnutými korekcemi a porovná ji s
 výsledkem Leanu. Průchod sdílí se [zpětným výpočtem](nastroje.md#zpětný-výpočet). Věta `trade_flat_cheaper_iff` dokazuje ekvivalenci pro každý
 celokorunový příjem v rozsahu pásma v obou letech. Používá přesné zlomkové výdaje a roční zaokrouhlení pojistného.
-Výstup připojí použité výklady včetně `flat-expenses.precision` a `flat-tax.rounding`. [Důkaz hranice a monotonie](../CzLaw/Zdp/PausalniRezim/TradeBoundary.lean)
+Výstup připojí použité výklady včetně `flat-expenses.precision` a `flat-tax.rounding`. [Důkaz hranice a monotonie](../model/CzLaw/Zdp/PausalniRezim/TradeBoundary.lean)
 
 ## Skoky
 

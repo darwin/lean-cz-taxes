@@ -2,7 +2,7 @@
 
 Z jedné změny v [ročním scénáři](scenare.md#propojený-plán) zjistíte dopad na oba manžele,
 na domácnost i na jednotlivé firmy. Každý příklad má vlastní spustitelný soubor s vymyšlenými údaji
-za rok 2026. Příkazy spouštějte z kořene projektu po `lake build`.
+za rok 2026. Příkazy spouštějte z kořene projektu po `./cz-tax build`.
 
 [Jeden živnostník](#kdy-stačí-jeden-člověk) · [Dítě](#kdo-uplatní-klárku) ·
 [Hypotéka](#co-změní-společná-hypotéka) · [Dvě firmy](#ze-které-firmy-vyplatit-zisk) ·
@@ -338,7 +338,7 @@ z 1 096 700 Kč na 1 134 510 Kč. Obě firmy mají pořád stejné mzdové nákl
 <details>
 <summary>Jak samostatně ověřit rozdíl 37 810 Kč</summary>
 
-Uložte JSON jako `zivnost.json` a spusťte `lake exe dpfo zivnost.json`. Pro kontrolu rozdílu stačí
+Uložte JSON jako `zivnost.json` a spusťte `model/.lake/build/bin/dpfo zivnost.json`. Pro kontrolu rozdílu stačí
 roční součet obou mezd. Pojistné zaměstnance je v obou možnostech stejné, z takto zkráceného zadání
 proto ověřujeme jen změnu daně a pojistného OSVČ. K úplnému toku jsme použili měsíční rozpis
 obou zaměstnání z [příkladu společníka](spolecnik.md#jak-číst-výsledek).

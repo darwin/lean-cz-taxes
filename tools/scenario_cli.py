@@ -16,7 +16,7 @@ import scenario_vat
 import scenario_views as views
 import years
 from cli_help import ScenarioParser
-from model_cli import DPFO, build_receipt, model_output, money_json, run_model, with_quotes
+from model_cli import DPFO, build_receipt, model_output, money_json, run_lake, run_model, with_quotes
 from progress import Progress
 from scenarios import ScenarioError, Source, compile_document, detailed, displayed_fields, leaves
 from terminal import terminal
@@ -234,7 +234,7 @@ def execute(args, document, term, notify):
     if not document.series and args.command == "years":
         raise document.site.error("Pro tento roční scénář použijte příkaz run.")
     if not DPFO.is_file():
-        raise document.site.error("V repozitáři nejprve spusťte lake build.")
+        raise document.site.error("V kořeni repozitáře nejprve spusťte ./cz-tax build.")
     try:
         if args.command == "dph":
             return vat_scenarios(data, args)
@@ -392,6 +392,7 @@ def command_parser():
     compare.add_argument("other", type=Path, nargs="?", metavar="NOVÝ.json", help="další snímek místo přepočtu")
     compare.add_argument("--detail", action="store_true", help="v terminálu vypsat i jednotlivé změny")
     compare.add_argument("--json", action="store_true", help="strojový výstup a chyby")
+    commands.add_parser("build", help="Sestavit model a ověřit věty v Leanu")
     diagnostics = commands.add_parser("doctor", help="Ověřit místní instalaci a zkušební výpočet")
     diagnostics.add_argument("--json", action="store_true", help="kontroly v JSON")
     shell = commands.add_parser("completion", help="Vypsat skript pro doplňování příkazů v shellu")
@@ -402,6 +403,13 @@ def command_parser():
 def main():
     parser, commands = command_parser()
     args = parser.parse_args()
+    if args.command == "build":
+        try:
+            sys.exit(run_lake("build").returncode)
+        except KeyboardInterrupt:
+            sys.exit(130)
+        except OSError as error:
+            commands["build"].error(f"Nelze spustit Lake. Viz doc/rychly-start.md. {error}")
     if args.command == "katalog":
         try:
             print(scenario_catalog.output(args))

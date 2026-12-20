@@ -81,7 +81,7 @@ návaznost skončí a v `poznamky` najdete upozornění. Při jeho návratu zade
 V [plánu firmy Jeřáb od Astry](../../examples/rozhovory.md#0019--tři-roky-jedné-firmy) se pro rok 2026 přenese
 `starsiZisk` z roku 2025. Samostatnému vstupu roku 2026 by tato povinná hodnota chyběla.
 Takový plán kontrolujte přes `check` a `years` nad celou řadou. Pro samostatný výpočet použijte
-úplný vstup po přenosech z `roky[].vstup` s `lake exe dpfo propojene SOUBOR.json`.
+úplný vstup po přenosech z `roky[].vstup` s `model/.lake/build/bin/dpfo propojene SOUBOR.json`.
 Pouhé doplnění staršího zisku do ročního souboru by ještě nezohlednilo dřívější daňovou ztrátu.
 
 - **Osoba** přebírá ztráty, předpokládané zálohy na daň a podklady pro přehledy jako u jednoho

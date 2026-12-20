@@ -38,7 +38,7 @@ OUTPUTS = {
     "vyklady": "Porovnání výkladů", "dph": "Evidence a výpočet DPH",
     "epo guide": "Návod pro EPO", "epo export": "Soubor XML a potvrzení", "epo check": "Kontrola XML",
     "snapshot": "Snímek v JSON, s `--out` potvrzení", "compare": "Rozdíly snímků",
-    "doctor": "Kontrola instalace", "completion": "Skript pro shell",
+    "build": "Výpis sestavení modelu", "doctor": "Kontrola instalace", "completion": "Skript pro shell",
 }
 
 

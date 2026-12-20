@@ -7,7 +7,7 @@ rumdl_version := "0.4.2"
 
 # sestavi model a overi vsechny vety
 build:
-    lake build
+    ./cz-tax build
 
 # zkontroluje Markdown bez sestaveni modelu
 rumdl:
@@ -69,8 +69,8 @@ bench: build
 
 # overi model, prilozene texty, citace, historicka zneni, extrakci zdroju, rozhrani prikazu a shodu s vnejsimi pripady
 check: check-docs
-    lake env lean tests/Views.lean
-    lake env lean tests/Proofs.lean
+    cd model && lake env lean ../tests/Views.lean
+    cd model && lake env lean ../tests/Proofs.lean
     python3 -BEs tests/test_proofs.py
     python3 -BEs tools/source_manifest.py verify
     python3 -BEs tools/check_quotes.py

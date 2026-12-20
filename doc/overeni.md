@@ -120,10 +120,10 @@ Zvlášť se spouští zkouška změnou konstant i srovnání s [OECD](#hromadn�
 
 ### Věty
 
-`lake build` ověří jádrem Leanu všechny věty modelu. Jejich přehled s konkrétními částkami uvádí
+`./cz-tax build` ověří jádrem Leanu všechny věty modelu. Jejich přehled s konkrétními částkami uvádí
 [Co model počítá a dokazuje](vysledky.md).
 
-`lake exe dpfo vety` vypíše katalog z téhož sestavení. [Kontrola v Leanu](../tests/Proofs.lean)
+`model/.lake/build/bin/dpfo vety` vypíše katalog z téhož sestavení. [Kontrola v Leanu](../tests/Proofs.lean)
 ověří existenci každé věty a shodu vazeb s jejím výrokem. [Testy dokladu](../tests/test_proofs.py)
 navíc porovnají veřejné deklarace ve zdrojích, druhy a umístění vět, zachování důkazů ve snímku
 a [rozsah důkazů po korekcích](vystup.md#věty-k-použitým-pravidlům).
@@ -149,7 +149,7 @@ kotvy nadpisů, pojmenované kotvy a rozsahy řádků. Popisek může pokračova
 odstavce. [Webové odkazy](#kontrola-webových-odkazů) mají vlastní kontrolu.
 U [mapy nástrojů](../tools/README.md) také vyžaduje odkaz na každý modul, skript a styl v `tools/`.
 [Přehled testů](../tests/README.md) musí odkazovat na všechny testovací skripty a sdílené pomocné moduly.
-[Mapa rozhraní](../CzTax/README.md) musí odkazovat na každý modul v `CzTax/`.
+[Mapa rozhraní](../model/CzTax/README.md) musí odkazovat na každý modul v `model/CzTax/`.
 U [rozhodnutí o modelu a nástrojích](rozhodnuti/README.md) ověřujeme jedinečnost čísel
 a shodu přehledu s názvy souborů, daty a titulky v pořadí podle čísla.
 U scénářů a podkladů v `examples/` a `tests/fixtures/` kontrolujeme výslovnou [verzi zápisu](scenare.md#verze-zápisu).
@@ -363,7 +363,7 @@ Roční případy se počítají po dávkách se stejným rokem, odhadem a reži
 ověření změn konstant. Samostatná porovnání s Lexifinou a OECD používají čistý model.
 U [otevřených kalkulaček](#otevřené-kalkulačky-osvč-a-mezd) ověřujeme oba režimy.
 
-Pro každou dvojici pravidla a období z `lake exe dpfo korekce` vyžaduje `just check` alespoň jeden běh
+Pro každou dvojici pravidla a období z `model/.lake/build/bin/dpfo korekce` vyžaduje `just check` alespoň jeden běh
 v uvedeném souboru `validation/formulare/`. Období zdroje a výpočtu se musí shodovat a nesmí jít o odhad.
 Například `"overujeKorekce": {"formular.vydaje-7":"113"}` ověřuje, že doklad uvádí skutečnou změnu výdajů
 a řádek 113 souhlasí s formulářem. Druhý výpočet s vypnutými korekcemi musí na tomtéž řádku dát jinou hodnotu.
@@ -446,7 +446,7 @@ a kontrola roku upozornila na možnost podání až od 1. 1. 2027. Všechny vstu
   Zjednodušené přiznání jsme vyplnili v polích formuláře a spustili přepočet.
 - U mzdy 600 000 Kč jsme přidali do oddílu B přílohy č. 1 příjmy 293 801 Kč a 293 802 Kč a sazbu 60 %.
   V obou případech formulář doplnil výdaje 176 281 Kč. Základ 117 520 Kč, resp. 117 521 Kč na řádku 113
-  se přenesl do řádku 37. [Výpočet pojistného v modelu](../CzFixes/Formulare/Zdp/Dpfo/Theorems.lean) ještě čeká na ověření proti přehledu ČSSZ za rok 2026.
+  se přenesl do řádku 37. [Výpočet pojistného v modelu](../model/CzFixes/Formulare/Zdp/Dpfo/Theorems.lean) ještě čeká na ověření proti přehledu ČSSZ za rok 2026.
 - Přepočet potvrdil také výdaje z nájmu 120 002 Kč při příjmu 400 005 Kč a oba směry zaokrouhlení
   koeficientu na řádku 324 na 33,33 % a 66,67 %. Každá ze tří korekcí má doklad pro oba roky.
 - Šest běhů se stejnou mzdou a darem dokládá [rozdíl ručně zadaných odpočtů](otazky.md#strop-darů-v-přiznání-za-roky-2025-a-2026).
@@ -479,7 +479,7 @@ porovnáváme stejný rok příjmů a zachováváme hodnoty, které formulář p
 ### Haléře v přehledu za rok 2025
 
 Při dvanácti měsících činnosti, pojištění i minima vyšlo v ČPZP a ve skriptech PDF následující pojistné a doporučení
-před volbou typu zálohy. [Věta v Leanu](../CzLaw/ZdravotniPojistne/Osvc/Theorems.lean) používá pro zálohu rok 2026. U těchto základů minimum výpočet nezmění.
+před volbou typu zálohy. [Věta v Leanu](../model/CzLaw/ZdravotniPojistne/Osvc/Theorems.lean) používá pro zálohu rok 2026. U těchto základů minimum výpočet nezmění.
 
 | Řádek 3 v Kč | ČPZP ř. 16 / 51 | Všechna tři PDF ř. 16 / 51 | Model – pojistné / záloha |
 | ---: | ---: | ---: | ---: |
@@ -638,7 +638,7 @@ Lexifiny. U mzdy, OSVČ, paušálních pásem a prodejů akcií kontroluje odpov
 Z kořene projektu spusťte `PYTHONDONTWRITEBYTECODE=1 uv run tools/compare_calculators.py`. Při prvním běhu
 `uv` stáhne Python 3.12 a potřebné balíčky, pokud v systému chybějí. [Skript](../tools/compare_calculators.py)
 sestaví `dpfo` a pro syntetické vstupy získá výsledky obou knihoven v připnutých revizích.
-Se stejnými výsledky porovná nejprve výpočet s [formulářovými korekcemi](../CzFixes/README.md)
+Se stejnými výsledky porovná nejprve výpočet s [formulářovými korekcemi](../model/CzFixes/README.md)
 (`formulare`) a poté čistý model (`zadne`). S korekcemi vyžaduje úplnou shodu. Bez korekcí kontroluje
 přesnou dvojici hodnot u každé známé odchylky. Nová, změněná i zmizelá odchylka způsobí nenulový návratový kód.
 
@@ -657,7 +657,7 @@ důchodové zálohy z 5 720 Kč v červnu na 5 005 Kč v červenci 2026. U živn
 sleduje základ § 7, daň před slevami a po nich a bonus na jedno dítě. Vstupy zahrnují hranice příjmu pro
 bonus, stropu výdajů, vyšší sazby i první stovky, u které se vyšší sazba projeví.
 
-V každém roce se [korekce `formular.vydaje-7`](../CzFixes/Formulare/Zdp/Dpfo.lean) uplatnila v šesti případech.
+V každém roce se [korekce `formular.vydaje-7`](../model/CzFixes/Formulare/Zdp/Dpfo.lean) uplatnila v šesti případech.
 Stejně jako [osvc-kalkulacka](https://github.com/fertek/osvc-kalkulacka/blob/77b69f94a65b34ac4be6cd3647afde5dce7a4953/osvc_kalkulacka/core.py)
 zaokrouhlí procentní výdaje na celé koruny ještě před výpočtem základu § 7. Čistý model zachovává haléře.
 Z jeho 20 odchylek za oba roky připadá 12 na základ § 7, čtyři na daň, dvě na účast a dvě na pojistné.

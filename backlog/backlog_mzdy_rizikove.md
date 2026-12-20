@@ -1,6 +1,6 @@
 # [backlog_mzdy_rizikove] Riziková práce a povinný příspěvek na spoření na stáří
 
-[Běžnou sazbu zaměstnavatele](../CzLaw/SocialniPojistne/Zamestnanec/Model.lean) rozšířit podle [§ 5a a § 7](../sources/esbirka/sb-1992-589/2026-11-01.md#-5a). Do zdrojů přidat [zákon č. 324/2025 Sb.](https://e-sbirka.gov.cz/sb/2025/324) pro povinný
+[Běžnou sazbu zaměstnavatele](../model/CzLaw/SocialniPojistne/Zamestnanec/Model.lean) rozšířit podle [§ 5a a § 7](../sources/esbirka/sb-1992-589/2026-11-01.md#-5a). Do zdrojů přidat [zákon č. 324/2025 Sb.](https://e-sbirka.gov.cz/sb/2025/324) pro povinný
 příspěvek.
 
 - Podle doložené kategorie práce, druhu profese a odpracované doby rozdělit základy mezi sazby. Zohlednit záchranáře,

@@ -222,13 +222,14 @@ pojistného uvádí k 11. červnu. **Částka 59 160 Kč k 3. květnu je celá r
 Pro určení doplatku chybějí [údaje o zaplacených zálohách](vstup/platby.md#zaplacené-zálohy).
 Stejně tak u obou pojistných vidíte roční částky před odečtením záloh.
 
-Samotné lhůty bez částek vypíše `lake exe dpfo terminy soubor.json` se vstupem
-`{"rok":2026,"lhutaPriznani":4}`. Samotný příkaz `terminy` přijme i [odhad roku](vstup/roky.md#rok-bez-vyhlášených-parametrů).
-Platební kalendář potřebuje rok s vyhlášenými parametry. [Předpoklady](hranice-modelu.md#lhůty-a-splatnost)
+Samotné lhůty bez částek vypíše `model/.lake/build/bin/dpfo terminy soubor.json` se vstupem
+`{"rok":2026,"lhutaPriznani":4}`. Samotný příkaz `terminy` přijme i [odhad roku](vstup/roky.md#rok-bez-vyhlášených-parametrů). Platební kalendář potřebuje rok s
+vyhlášenými parametry. [Předpoklady](hranice-modelu.md#lhůty-a-splatnost)
 
 ## Další příkazy
 
 - `python3 tools/proposals.py <soubor.json>` porovná zadané profily s místními verzemi sněmovních tisků.
   [Výběr tisku a čtení avíza](aviza.md)
-- `lake exe dpfo radky` vypíše jako seznam JSON všechny řádky, které tabulka umí zobrazit, s jedním zástupcem za měsíc,
-  plátce, rok ztráty a nemovitou věc. Z něj se počítá, které řádky porovnává některý [vnější případ](overeni.md#přehled-a-pokrytí).
+- `model/.lake/build/bin/dpfo radky` vypíše jako seznam JSON všechny řádky, které tabulka umí zobrazit, s jedním
+  zástupcem za měsíc, plátce, rok ztráty a nemovitou věc. Z něj se počítá, které řádky porovnává některý
+  [vnější případ](overeni.md#přehled-a-pokrytí).

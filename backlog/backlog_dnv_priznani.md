@@ -1,7 +1,7 @@
 # [backlog_dnv_priznani] Změny mezi roky, přiznání a splátky daně z nemovitých věcí
 
 K výsledku za jednotlivé správce daně přidat srovnání let a rozhodnutí o podání podle
-[§ 13a až § 15 zákona č. 338/1992 Sb.](https://e-sbirka.gov.cz/sb/1992/338). Využít [výpočet lhůt](../CzLaw/DanovyRad/Deadlines/) a [přenosy mezi roky](../tools/years.py).
+[§ 13a až § 15 zákona č. 338/1992 Sb.](https://e-sbirka.gov.cz/sb/1992/338). Využít [výpočet lhůt](../model/CzLaw/DanovyRad/Deadlines/) a [přenosy mezi roky](../tools/years.py).
 
 - Rozlišit koupi, prodej části majetku i poslední nemovitosti, změnu využití a samotnou změnu koeficientu. Vyhodnotit
   přiznání, možnost dílčího podání, oznámení a příslušné lhůty.

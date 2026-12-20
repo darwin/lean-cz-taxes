@@ -61,7 +61,7 @@ Při použití `--json` čtěte pole `chyby` na standardním chybovém výstupu.
 
 | Co vidíte | Co zkontrolovat |
 | --- | --- |
-| Chybí `lake` nebo sestavený model | [Nainstalujte nástroje](rychly-start.md#instalace) a spusťte `lake build` v kořeni projektu. |
+| Chybí `lake` nebo sestavený model | [Nainstalujte nástroje](rychly-start.md#instalace) a spusťte `./cz-tax build` v kořeni projektu. |
 | Chybějící údaj, `druh = chybi` | V `pending --json` zkontrolujte `chybi` a doplňte označená `?` i ve vložených podkladech. U zápočtu může být částka známá, ale v `otevreneVyklady` čeká na [potvrzení celých Kč](vstup/prijmy.md#porovnání-celých-korun). |
 | Nesouhlasí [verze zápisu](scenare.md#verze-zápisu) | Zkontrolujte soubor i odkaz uvedený v chybě. Bez hlavičky platí verze 1. Pro jinou verzi vyhledejte odpovídající vydání nástroje a postup migrace. |
 | Chybí hlavička nebo varianta | V bloku `dane` uveďte po `verze 1` řádek `rok 2026` a pak `varianta "Plán"`. Samotné nadpisy v próze se nepočítají. |

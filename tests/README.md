@@ -7,7 +7,7 @@ Z kořene projektu spusťte `just check-fast` pro rychlou kontrolu nebo `just ch
 včetně sestavení modelu, kontroly citací a porovnání s vnějšími případy.
 [Přesné příkazy](../justfile) používá i [CI](../.github/workflows/check.yml).
 
-Po `lake build` můžete spustit jednu sadu nebo jediný test.
+Po `./cz-tax build` můžete spustit jednu sadu nebo jediný test.
 
 ```bash
 just check-e2e

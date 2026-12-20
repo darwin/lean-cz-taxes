@@ -10,7 +10,6 @@
 """Porovna oba rezimy korekci s osvc-kalkulacka a OpenFisca Czechia na syntetickych vstupech."""
 
 from decimal import Decimal
-import subprocess
 
 from openfisca_core.simulations import SimulationBuilder
 from openfisca_czechia import CountryTaxBenefitSystem
@@ -18,7 +17,7 @@ from osvc_kalkulacka.config import load_builtin_year_rules
 from osvc_kalkulacka.core import compute, compute_insurance
 from osvc_kalkulacka.models import Inputs, Section7Item
 
-from model_cli import ROOT, amount, variant_table
+from model_cli import amount, run_lake, variant_table
 
 
 def around(*bounds):
@@ -185,7 +184,7 @@ def check(batches, *, mode, expected):
 
 
 def main():
-    subprocess.run(["lake", "build", "dpfo"], cwd=ROOT, check=True)
+    run_lake("build", "dpfo", check=True)
     rules = load_builtin_year_rules()
     # Oba rezimy porovname s tymiz vysledky vnejsich kalkulacek.
     batches = [("osvc-kalkulacka", year, list(business_cases(year, rules[year]))) for year in (2025, 2026)]

@@ -6,14 +6,16 @@ import json
 import subprocess
 import sys
 
-from model_cli import ROOT
+from model_cli import MODEL, MODEL_LIBS, ROOT
 
 
 def documents():
     yield from sorted(ROOT.glob("*.md"))
+    yield from sorted(MODEL.glob("*.md"))
+    for folder in MODEL_LIBS:
+        yield from sorted((MODEL / folder).rglob("*.md"))
     results = ROOT / "tests/e2e/vysledky"
-    for folder in ("CzLaw", "CzFixes", "CzViews", "CzTax", "doc", "backlog", "examples", "skills",
-                   "tools", "tests", "validation"):
+    for folder in ("doc", "backlog", "examples", "skills", "tools", "tests", "validation"):
         for path in sorted((ROOT / folder).rglob("*.md")):
             # Soubory predane agentem uchovavame po bajtech, i kdyz obsahuji chybu.
             if path.is_relative_to(results) and len(path.relative_to(results).parts) > 3:

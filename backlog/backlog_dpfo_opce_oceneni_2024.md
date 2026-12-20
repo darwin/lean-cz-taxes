@@ -2,8 +2,8 @@
 
 [Běžný prodej z výpisu](../doc/vstup/prijmy.md#spárované-prodeje-akcií) i
 [ruční prodej](../doc/vstup/ostatni.md#akcie-podle-data-nabytí) už podporují `trzniHodnota2024`.
-U [dávky přiřazené k opci](../CzViews/Zdp/Dpfo/Stock.lean) zatím tento údaj při převodu do
-`ShareSale` chybí. [Čtečka kontraktů](../CzTax/Broker/Contracts.lean) hlásí `trzniHodnota2024` jako
+U [dávky přiřazené k opci](../model/CzViews/Zdp/Dpfo/Stock.lean) zatím tento údaj při převodu do
+`ShareSale` chybí. [Čtečka kontraktů](../model/CzTax/Broker/Contracts.lean) hlásí `trzniHodnota2024` jako
 neznámý klíč. Jde zejména o dříve držené akcie prodané při uplatnění koupeného putu nebo
 přiřazení vypsaného callu.
 
@@ -16,7 +16,7 @@ přiřazení vypsaného callu.
 - Ponechat volbu mezi skutečnou cenou a doloženým oceněním. Zachovat skutečný tok a původní datum
   nabytí. V dokladu oddělit zvolenou cenu, prémii a poplatky. Prověřit jejich souběh s výkladem
   `price` a výluku pro budoucí převod podle [podkladů k opci](../doc/derivaty.md#přiřazení-a-uplatnění-opce).
-- Použít [společný výpočet pro akcie](../CzLaw/Zdp/Dpfo/Securities.lean). Nejprve ověřit celou dávku.
+- Použít [společný výpočet pro akcie](../model/CzLaw/Zdp/Dpfo/Securities.lean). Nejprve ověřit celou dávku.
   Při [prodeji po částech](backlog_dpfo_opce_prodej_po_castech.md) hlídat, že se neuplatní hodnota celé
   dávky opakovaně.
 

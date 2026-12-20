@@ -206,7 +206,7 @@ U spreadu je navíc třeba posoudit provázanost částí. Uznatelnost výdaje s
 
 ### Co z toho plyne pro návrh
 
-- [Registr výkladů](../CzViews/Zdp/Dpfo/Contracts.lean) nabízí jednotlivé hypotézy podle předložených dokladů.
+- [Registr výkladů](../model/CzViews/Zdp/Dpfo/Contracts.lean) nabízí jednotlivé hypotézy podle předložených dokladů.
   Porovnejte vždy stejná ID a stejný režim korekcí. Nejnižší výsledek nemá přednost v právním posouzení.
   K účinku na rozhodnutí přidejte všechny nepokryté alternativy. Při změně postupu zkontrolujte,
   zda se nemění dříve přiznané částky.
