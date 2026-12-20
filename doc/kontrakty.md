@@ -17,8 +17,41 @@ V JSON vyberte položku z `varianty` podle roku, názvu a subjektu. V `pozice` n
 V příkladu přidala opce 100 000 Kč a futures ubral 40 000 Kč. V `celkem` tak najdete 60 000 Kč před daní.
 
 U vynechané pozice hledejte ID a důvod ve `vynechane`. Zbytek má `dilciTok`, úplné `celkem` je `null`.
-Přepínač `--strict` vyžaduje úplnost.
+Přepínač `--strict` odmítne vynechanou pozici i nesoulad se zadanými zůstatky.
 V [propojeném plánu](propojene-scenare.md) lze vybrat osobu přes `--subjekt ID`.
+
+## Kontrola hotovosti
+
+Zkontrolujte [přepis s nezávislou rekapitulací účtu](../examples/scenare/hotovost.md).
+Samotné spárování kontraktů nezachytí vynechanou celou pozici ani chybějící denní vyrovnání futures.
+
+<!-- overit -->
+```bash
+./cz-tax kontrakty examples/scenare/hotovost.md --strict --json
+```
+
+V `broker.zustatky` zadejte [jeden řádek](../examples/scenare/kontrakty/zustatky.csv) za účet a měnu.
+Uveďte i měny bez pohybů. Povinné jsou `id`, `mena`, `pocatek` a `konec`. Zůstatky mohou být záporné.
+Pro více účtů přidejte k zůstatkům a platbám `ucet` s místním ID. Výchozí ID je `hlavni`.
+U přiřazeného nákupu a poplatku se přebírá účet nadřazené události.
+
+Model přičte k počátku všechny příjmy roku a odečte výdaje podle `den` v původní měně na šest desetinných
+míst. V příkladu tak k 1 000 EUR přičte 4 800 EUR, odečte 796 EUR a 4 EUR a porovná výsledek s 5 000 EUR.
+Volitelná pole `prijmy`, `vydaje` a `pocet` porovnají hrubé obraty a počet nenulových pohybů.
+Dividenda a nenulová srážka jsou dva pohyby. Dvě vynechané platby +100 a −100 ve stejné měně
+se v zůstatku ztratí, v obratech a počtu je uvidíte.
+
+Další platby uveďte v `broker.pohyby` s poli `id`, `den`, `mena`, kladná `castka`, `smer` (`prijem`
+nebo `vydaj`), `druh` a označení zdroje `doklad`. U vkladu použijte `vklad`, u výběru `vyber`.
+Obě strany směny mají druh `smena`, společné ID `par`, různé měny a opačný směr.
+U druhu `ostatni` doložte v `posouzeni`, jak byl pohyb daňově vyřešen. Bez něj lze zkontrolovat hotovost,
+roční výpočet se zastaví. Tyto pohyby samy do daně nevstupují. Neopakujte zde už zadané platby.
+V propojeném plánu s dalšími pohyby zadejte skutečné `tokBrokera.prijato` a `tokBrokera.zaplaceno`.
+
+V JSON je výsledek v `hotovost`, v ročním dokladu v `broker.hotovost`. Při nesouladu uvidíte rozdíl
+vypočteného stavu proti výpisu. Opravte podklad před výpočtem daně. Bez zůstatků hlásí kontrola
+`neovereno` i s `--strict`. Příznak `broker.overitHotovost = ano` jejich zadání vyžaduje.
+Zadané zůstatky se kontrolují vždy.
 
 ## Co připravit z výpisu
 

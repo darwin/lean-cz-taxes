@@ -196,7 +196,10 @@ private def brokerCash (o : InputObj) (broker : Option Broker.Prepared) : Except
     return some 0
   unless has o "tokBrokera" do return none
   match o.field "tokBrokera" .null with
-  | .str "podleVypisu" => return some b.flow.net
+  | .str "podleVypisu" =>
+    if (b.audit.getObjVal? "podklady" >>= (·.getObjVal? "pohyby")).isOk then
+      throw s!"{o.path}.tokBrokera: s dalšími pohyby zadejte skutečné částky prijato a zaplaceno"
+    return some b.flow.net
   | .obj _ => return some (← cashBalance o "tokBrokera")
   | _ => throw s!"{o.path}.tokBrokera: potvrďte podleVypisu nebo zadejte prijato a zaplaceno"
 

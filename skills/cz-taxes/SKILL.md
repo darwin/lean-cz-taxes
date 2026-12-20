@@ -82,6 +82,8 @@ Zkontroluj hlavně podporu `--json`, výběr variant a subjektů a výjimky pro 
   na zisku v jednočlenné s.r.o. slouží [příkaz `sro`](../../doc/plany.md#výplata-ze-sro).
 - U jednotlivých opcí a futures začni [kontrolou kontraktů](../../doc/kontrakty.md) přes
   `./cz-tax kontrakty CESTA.md --json`. Uveď vynechaná ID a důvody. Dílčí tok nikdy nevydávej za celý.
+  [Kontrolu hotovosti](../../doc/kontrakty.md#kontrola-hotovosti) prověř podle `hotovost.stav`.
+  Bez zůstatků z rekapitulace je výpis neověřený i po úspěšném běhu s `--strict`.
 - Pro více osob, domácnost a souběh firem použij [propojený roční plán](../../doc/propojene-scenare.md).
   Ponech každému subjektu stálé ID. Ověř, koho se otázka týká, a použij `--subjekt ID` a odpovídající `--ucel`.
   Při `auto` čti účel pro každý subjekt a rok v `kontrola.polozky[].ucel`. Chceš-li ověřit srovnatelnost,

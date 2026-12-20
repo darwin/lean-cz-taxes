@@ -112,11 +112,11 @@ def amountJson (x : Rat) : Json :=
   if x.den == 1 then toJson x.num else .num ⟨(x * 100).floor, 2⟩
 
 /-- Puvodni castka bez pruchodu pres Float. -/
-def preciseAmount (a : InputObj) (key : String) : Except String Rat := do
+def preciseAmount (a : InputObj) (key : String) (signed : Bool := false) : Except String Rat := do
   let .num n := a.field key .null | throw s!"{a.path}.{key}: chybí číslo"
   let some units := wholeValue (n.mantissa * 1000000) n.exponent
     | throw s!"{a.path}.{key}: nejvýše šest desetinných míst"
-  if units < 0 then throw s!"{a.path}.{key}: očekávám nezápornou částku"
+  if !signed && units < 0 then throw s!"{a.path}.{key}: očekávám nezápornou částku"
   return (units : Rat) / 1000000
 
 /-- Kurz za jednotku meny, popripade s kotaci za vice jednotek. -/

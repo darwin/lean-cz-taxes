@@ -502,5 +502,92 @@ varianta Oprava z Výpis
         self.assertIn("ja.broker.udalosti.duben.srazka", error)
 
 
+class CashTests(ScenarioCase):
+    def setUp(self):
+        super().setUp()
+        self.source = EXAMPLES / "hotovost.md"
+        self.data = compile_document(self.source).data
+        self.broker = self.data["varianty"][0]["broker"]
+
+    def inspect(self):
+        return run_model(dict(rok=2026, broker=self.broker), "kontrakty")
+
+    def test_missing_movements(self):
+        report, = json.loads(self.cli("kontrakty", self.source, "--strict", "--json"))["varianty"]
+        cash = report["hotovost"]
+        self.assertEqual(cash["stav"], "souhlasi")
+        self.assertEqual({a["mena"]: a["vypocteno"] for a in cash["ucty"]}, dict(CZK=160000, EUR=5000))
+        self.assertEqual(report["puvod"]["broker.zustatky.eura.konec"]["radek"], 3)
+        events = self.broker["kontrakty"]
+        for missing, currency, delta in [(("den",), "CZK", -60000), (("koupe", "prodej"), "EUR", -4000),
+                                         (("prodej",), "EUR", -4800)]:
+            with self.subTest(missing=missing):
+                self.broker["kontrakty"] = {k: v for k, v in events.items() if k not in missing}
+                failed = self.inspect()
+                self.assertIsNone(failed["celkem"])
+                self.assertEqual(failed["hotovost"]["stav"], "nesouhlasi")
+                row, = [a for a in failed["hotovost"]["ucty"] if a["mena"] == currency]
+                self.assertEqual(row["rozdil"], delta)
+                with self.assertRaisesRegex(ValueError, "zustatky"):
+                    run_model(self.data)
+        self.broker["kontrakty"] = events
+        del events["koupe"]["nakladyKontraktu"]
+        self.assertEqual(self.inspect()["hotovost"]["ucty"][0]["rozdil"], 4)
+
+    def test_inheritance(self):
+        import shutil
+        shutil.copytree(EXAMPLES / "kontrakty", self.root / "kontrakty")
+        path = self.root / "kontrola.md"
+        path.write_text(self.source.read_text().replace('\n```\n', '\nvarianta Chyba z Kontrola\n'
+                        '    odeber broker.kontrakty.den\n```\n'))
+        for command in ["kontrakty", "run", "vyklady"]:
+            error = self.cli(command, path, "--strict", "--varianta", "Chyba", error=True)
+            self.assertIn("rozdíl -60000", error)
+        self.cli("vyklady", path, "--obe-korekce", "--ucel", "dan", "--varianta", "Kontrola", "--strict")
+        dest = self.root / "snimek.json"
+        self.cli("snapshot", path, "--varianta", "Kontrola", "--ucel", "dan", "--out", dest)
+        cash = json.loads(dest.read_text())["vysledek"]["doklady"][0]["varianty"][0]["broker"]["hotovost"]
+        self.assertEqual(cash["stav"], "souhlasi")
+
+    def test_both_sides(self):
+        self.broker["zustatky"]["dalsi"] = dict(ucet="druhy", mena="EUR", pocatek=-5, konec=-5, pocet=2,
+                                                 prijmy=100.000001, vydaje=100.000001)
+        line = dict(den="2026-03-03", mena="EUR", castka=100.000001, ucet="druhy", doklad="Platba")
+        self.broker["pohyby"] = dict(a=dict(line, druh="vklad", smer="prijem"),
+                                      b=dict(line, druh="vyber", smer="vydaj"))
+        row = self.inspect()["hotovost"]["ucty"][0]
+        self.assertEqual((row["prijmy"], row["vydaje"], row["rozdil"]), (100.000001, 100.000001, 0))
+        del self.broker["pohyby"]
+        self.assertEqual(len(self.inspect()["hotovost"]["chyby"]), 3)
+        del self.broker["zustatky"]["dalsi"]
+        self.broker["kontrakty"]["den"]["ucet"] = "druhy"
+        self.assertIn("chybí zůstatek", self.inspect()["hotovost"]["chyby"][-1])
+        del self.broker["zustatky"]
+        with self.assertRaisesRegex(ValueError, "zustatky"):
+            self.inspect()
+
+    def test_other_payments(self):
+        self.broker = sales(sale=share("2025-01-03", "2026-05-04", 5000, 4000))["broker"]
+        self.broker.update(zaklad="obecny", zustatky=dict(
+            eur=dict(mena="EUR", pocatek=0, konec=10), czk=dict(mena="CZK", pocatek=30, konec=4780)))
+        self.broker["udalosti"]["div"] = dict(payment("2026-03-03", 10, "EUR", 25), druh="dividenda",
+                                                statZdroje="A", srazka=2, prostyZapocet=True, sazbaSmlouvy=20)
+        fx = dict(den="2026-03-05", druh="smena", par="x", doklad="Směna")
+        self.broker["pohyby"] = dict(a=dict(fx, mena="CZK", castka=250, smer="vydaj"))
+        with self.assertRaisesRegex(ValueError, "oba pohyby"):
+            self.inspect()
+        self.broker["pohyby"].update(b=dict(fx, mena="EUR", castka=10, smer="prijem"),
+                                     c=dict(druh="ostatni", den="2026-04-04", doklad="Nákup", mena="EUR",
+                                            castka=8, smer="vydaj"))
+        cash = self.inspect()["hotovost"]
+        self.assertEqual(cash["stav"], "souhlasi")
+        self.assertTrue(cash["kPosouzeni"])
+        annual = dict(rok=2026, varianty=[dict(broker=self.broker)])
+        with self.assertRaisesRegex(ValueError, "posouzeni"):
+            run_model(annual)
+        self.broker["pohyby"]["c"]["posouzeni"] = "Nákup dosud držených akcií"
+        self.assertEqual(run_model(annual)["varianty"][0]["broker"]["hotovost"]["stav"], "souhlasi")
+
+
 if __name__ == "__main__":
     unittest.main()

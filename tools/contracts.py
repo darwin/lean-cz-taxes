@@ -80,7 +80,7 @@ def reconcile(entries, notes=None, *, comparing=False):
     return entries
 
 
-def checks(data, notes, subjects):
+def checks(data, notes, subjects, *, include_cash=False):
     from years import read_years
     if "roky" in data:
         entries = read_years({k: v for k, v in data.items() if k != "druh"}, notes, comparing=True)
@@ -92,7 +92,10 @@ def checks(data, notes, subjects):
     for entry in entries:
         for key, who in people(entry).items():
             broker = who.get("broker", {})
-            if "kontrakty" not in broker or (subjects and key not in subjects):
+            if subjects and key not in subjects:
+                continue
+            if "kontrakty" not in broker and not (include_cash and (
+                    "zustatky" in broker or "pohyby" in broker or broker.get("overitHotovost"))):
                 continue
             prefix = (key + "." if data.get("druh") == "propojeny" else "") + "broker."
             origin = {path: site for path, site in entry.get("zdroje", {}).items() if path.startswith(prefix)}
@@ -115,11 +118,23 @@ def partial(data, both, purpose, notes, subjects, skipped):
                               vynechane=list(skipped), polozky=[], upozorneni=[]))
 
 
+def cash_lines(cash):
+    status = {"souhlasi": "souhlasí", "nesouhlasi": "nesouhlasí", "neovereno": "neověřeno"}[cash["stav"]]
+    yield f"Kontrola hotovosti · {status}"
+    for row in cash["ucty"]:
+        yield (f"{row['ucet']} · {row['mena']} · počátek {row['pocatek']} + {row['prijmy']} − {row['vydaje']} "
+               f"= {row['vypocteno']} · výpis {row['konec']} · rozdíl {row['rozdil']}")
+    yield from cash["chyby"]
+    yield from cash["kPosouzeni"]
+
+
 def inspect(document, args):
-    result = list(checks(document.data, document.notes(), args.subjekt))
+    result = list(checks(document.data, document.notes(), args.subjekt, include_cash=True))
     if not result:
         raise ValueError("Chybí broker.kontrakty u vybrané osoby.")
     errors = [f"{v['kontrakt']} · {v['duvod']}" for row in result for v in row["vynechane"]]
+    for row in result:
+        errors.extend(row["hotovost"]["chyby"] + row["hotovost"]["kPosouzeni"])
     if args.strict and errors:
         raise ValueError("\n".join(errors))
     if args.json:
@@ -127,6 +142,9 @@ def inspect(document, args):
     lines = []
     for row in result:
         lines.append(f"{row['rok']} · {row['nazev']} · {row['subjekt']} · pohyby kontraktů podle výpisu v Kč")
+        lines.extend("  " + line for line in cash_lines(row["hotovost"]))
+        if not (row["pozice"] or row["vynechane"]):
+            continue
         for p in row["pozice"]:
             lines.append(f"  {p['kontrakt']} · {p['otevreni']} → {p['uzavreni']} · tok {p['tok']}")
         for skipped in row["vynechane"]:

@@ -19,6 +19,7 @@ po `lake build`. Pro vlastní údaje si [založte scénář mimo repozitář](..
 | Co změní prémie v ceně akcií? | [Přiřazení opce](scenare/prirazeni.md) | Nákup a prodej stejné dávky |
 | Kam patří lednový odkup? | [Prosincová prémie](scenare/premie.md) | Dva roky, dva kurzy a původní zdanění |
 | Sedí vypořádání opcí a futures? | [Kontrakty](scenare/kontrakty.md) | Platby a poplatky přiřazené podle ID |
+| Nechybí v přepisu platba? | [Hotovost](scenare/hotovost.md) | Nezávislé zůstatky, obraty a počty plateb po měnách |
 | Jak se projeví zápočet za dva státy? | [Dividendové výplaty](scenare/broker.md) a [stejný výpis z CSV](scenare/broker-csv.md) | Přepočet, volba základu a srážky po státech |
 | Změní haléře výslednou daň? | [Zápočet se mzdou a bez ní](scenare/zapocet.md) | Tři směry zaokrouhlení, rozdíl v zápočtu a vliv slevy |
 | Záleží na seskupení derivátů? | [Dvě skupiny obchodů](scenare/vyklady.md) | Dvě hypotézy, zápočet zahraniční daně a vliv korekcí podle formuláře |

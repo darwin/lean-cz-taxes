@@ -1,0 +1,24 @@
+# Ověření zůstatků po měnách
+
+Na jednom účtu mám ve smyšleném ročním výpisu hotovost v korunách a eurech. [Zůstatky a hrubé obraty](kontrakty/zustatky.csv)
+přebírám z rekapitulace účtu nezávisle na [pohybech](kontrakty/udalosti.csv) a [poplatku](kontrakty/poplatky.csv).
+Počáteční pozice jsou prázdné. Používám stejný příklad jako v [kontrole kontraktů](kontrakty.md).
+
+```dane
+verze 1
+rok 2026
+varianta Kontrola
+    zamestnani = 589000
+    broker.metodaKurzu = jednotny
+    broker.uplnyPocatek = ano
+    broker.dalsiZbytkove.prijmy = 0
+    broker.dalsiZbytkove.vydaje = 0
+    broker.overitHotovost = ano
+    broker.zustatky = csv kontrakty/zustatky.csv
+    broker.kontrakty = csv kontrakty/udalosti.csv
+    broker.nakladyKontraktu = csv kontrakty/poplatky.csv
+    volbaVykladu.kontrakty = "derivatives.contracts.mechanism"
+```
+
+Na konci roku očekávám 5 000 EUR a 160 000 CZK. Nulové otevření futures není peněžní pohyb.
+Po odebrání denního vyrovnání bude na korunovém účtu chybět 60 000 CZK.

@@ -11,13 +11,15 @@ from scenario_values import AMOUNT, FLAGS, KEY, PATH, amount_text, calendar_date
 
 CSV = re.compile(rf"csv\s+({PATH})")
 COLUMNS = {
-    "kontrakty": "kontrakt nastroj role plneni obchod narok den vyporadani mnozstvi smer mena kurz jednotek castka castkaKc metodaKurzu "
+    "zustatky": "ucet mena pocatek konec prijmy vydaje pocet",
+    "pohyby": "ucet den mena castka smer druh doklad par posouzeni",
+    "kontrakty": "ucet kontrakt nastroj role plneni obchod narok den vyporadani mnozstvi smer mena kurz jednotek castka castkaKc metodaKurzu "
                  "definitivni pravidla bezPoplatku akcie strategie puvodniZdaneni budouciPrevod pocetAkcii",
-    "nakladyKontraktu": "den mena kurz jednotek castka castkaKc metodaKurzu",
-    "udalosti": "druh den mena kurz jednotek castka castkaKc statZdroje srazka srazkaKc sazbaSmlouvy prostyZapocet "
+    "nakladyKontraktu": "ucet den mena kurz jednotek castka castkaKc metodaKurzu",
+    "udalosti": "ucet druh den mena kurz jednotek castka castkaKc statZdroje srazka srazkaKc sazbaSmlouvy prostyZapocet "
                 "prodanaCast primeNabyti prirazeno bezPoplatku trzniHodnota2024 nakup.den nakup.mena nakup.kurz "
-                "nakup.jednotek nakup.castka nakup.castkaKc nakup.metodaKurzu",
-    "poplatky": "den mena kurz jednotek castka castkaKc metodaKurzu",
+                "nakup.jednotek nakup.castka nakup.castkaKc nakup.metodaKurzu nakup.ucet",
+    "poplatky": "ucet den mena kurz jednotek castka castkaKc metodaKurzu",
     "prodeje": "druh datum vystaveno smluvniDen rezim mimoradnyProdejMajetku "
                "sazba zarazeni puvod cena sDani vedlejsi sleva",
     "nakupy": "datum vystaveno doruceno zaklad dan sazba ucel zaplaceno majetek puvodneCtvrtletne",
@@ -27,11 +29,12 @@ COLUMNS = {
     "platby": "datum castka urcite sazba",
     "uplatneni": "obdobi castka podano ctvrtletne",
 }
-BROKER_TABLES = {"udalosti", "poplatky", "kontrakty", "nakladyKontraktu"}
+BROKER_TABLES = {"udalosti", "poplatky", "kontrakty", "nakladyKontraktu", "zustatky", "pohyby"}
 PARENTS = {"nakladyKontraktu": ("kontrakty", "udalost"),
            "poplatky": ("udalosti", "prodej"), "platby": ("prodeje", "prodej"), "uplatneni": ("nakupy", "nakup")}
 CHILDREN = {table: child for child, (table, _) in PARENTS.items()}
-AMOUNTS = {"pocetAkcii", "mnozstvi", "trzniHodnota2024", "castkaKc", "srazka", "srazkaKc", "jednotek", "kurz", "sazbaSmlouvy",
+AMOUNTS = {"pocatek", "konec", "prijmy", "vydaje", "pocet",
+           "pocetAkcii", "mnozstvi", "trzniHodnota2024", "castkaKc", "srazka", "srazkaKc", "jednotek", "kurz", "sazbaSmlouvy",
            "cena", "vedlejsi", "sleva", "zaklad", "dan", "castka", "odvod", "vratka"}
 FLAG_COLUMNS = {"definitivni", "budouciPrevod", "primeNabyti", "prirazeno", "bezPoplatku", "prostyZapocet", "sDani", "urcite", "majetek", "puvodneCtvrtletne", "ctvrtletne",
                 "mimoradnyProdejMajetku", "protistranaCtvrtletne"}

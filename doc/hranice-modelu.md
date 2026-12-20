@@ -90,6 +90,9 @@ zakládá povinnost přímo odstavec 7.
   skutečné příjmy a platby zvlášť. Výpis zahrnuje uvedené dividendy, uzavřené prodeje včetně
   přiřazených nákupů a poplatků a doložené pohyby z [kontraktů](kontrakty.md). Jiné pohyby na účtu
   včetně nákupů dosud držených akcií mimo kontrakty doplní uživatel.
+  [Kontrola hotovosti](kontrakty.md#kontrola-hotovosti) porovnává pohyby s dodanými zůstatky po měnách
+  a účtech. Shoda sama nezaručuje úplnost ani věcnou správnost. Další pohyby v `broker.pohyby` slouží
+  jen ke kontrole, daňové posouzení zůstává na uživateli.
   [Spárované prodeje](vstup/prijmy.md#spárované-prodeje-akcií) vyžadují úplný výpis za rok, přímé nabytí,
   přiřazené náklady a nulovou zahraniční srážku. Výběr kusů a přeměny model neřeší. Celá dávka vázaná
   na opci patří do [vypořádání akciemi](kontrakty.md#vypořádání-akciemi).

@@ -132,6 +132,9 @@ def check(result, purpose, keys, notes=None, skipped=()):
                 doc = variant["osoby"].get(member, {}).get("doklad")
                 if doc is not None:
                     record = result["doklady"][doc]
+                    if record.get("broker", {}).get("hotovost", {}).get("stav") == "neovereno":
+                        notice("Hotovost na účtu nebyla ověřena proti zůstatkům.", "broker.hotovost", "predpoklad",
+                               member + ".broker.zustatky")
                     for view in record.get("pouziteVyklady", []):
                         notice(f"Hypotéza {view['nazev']} pro {member} ({view['id']}, revize {view['revize']}). "
                                + view["predpoklad"] + " " + " ".join(view["omezeni"]), view["id"], "predpoklad",

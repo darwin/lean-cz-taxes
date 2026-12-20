@@ -1,4 +1,4 @@
-import CzTax.Broker.Money
+import CzTax.Broker.Cash
 import CzTax.ViewInput
 open CzLaw.Zdp.Dpfo
 
@@ -210,15 +210,5 @@ def describeProjection (p : Projection) (t : Taxpayer) : ViewInput.Record :=
   ⟨spec, notes, p.saved, [("drivejsiPosouzeni", toJson prior), ("tokKontraktu", amountJson cash),
     ("pole", toJson "volbaVykladu.kontrakty"), ("akcie", toJson (p.lots.map describeLot)),
     ("vstupy", toJson (p.entries.map src)), ("skupiny", toJson (kinds.map (describeGroup p t)))]⟩
-
-def inspectContracts (value : Json) : Except String String := do
-  let root ← inputObj "$" value ["rok", "broker"]
-  let year := (← requiredAmount root "rok").toNat
-  let .obj fields := root.field "broker" .null | throw "$.broker: chybí podklady"
-  let b : InputObj := ⟨"broker", fields⟩
-  let method ← requiredText b "metodaKurzu"
-  checkMethod b.path method
-  let audit ← ledger b method { methods := ({} : Std.TreeMap Int String).insert year method }
-  return (audit.json year).compress
 
 end CzTax.Broker

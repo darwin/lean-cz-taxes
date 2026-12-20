@@ -46,6 +46,8 @@ def evaluate(records, purpose):
             if kind != "predpoklad":
                 item["srovnatelne"] = False
 
+        if result.get("broker", {}).get("hotovost", {}).get("stav") == "neovereno":
+            note("broker.hotovost", "broker.zustatky", "Hotovost na účtu nebyla ověřena proti zůstatkům.", "predpoklad")
         for view in result.get("pouziteVyklady", []):
             note(view["id"], view.get("pole", "volbaVykladu.seskupeni"),
                  f"Hypotéza {view['nazev']}. {view['predpoklad']} " + " ".join(view["omezeni"]), "predpoklad")

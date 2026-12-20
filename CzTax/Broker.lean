@@ -164,11 +164,15 @@ private def sale (a : InputObj) (pay : Payment) (method : String) (initial : Rat
   return (item, converted, rates, { flow with
     sales := flow.sales + pay.czk, purchases := flow.purchases + purchasePaid, fees := flow.fees + paid })
 
+private def readBroker (j : InputObj) :=
+  j.object "broker" ["metodaKurzu", "zaklad", "udalosti", "potvrzeni", "vsechnyProdeje", "kontrakty",
+    "uplnyPocatek", "dalsiZbytkove", "zustatky", "pohyby", "overitHotovost"]
+
 def prepare (year : Nat) (path : String) (input : Json) (mode : ViewInput.Mode := .single)
     (pending := false) : Except String Prepared := do
   let .ok fields := input.getObj? | throw s!"{path} musí být objekt"
   let j : InputObj := ⟨path, fields⟩
-  let b ← j.object "broker" ["metodaKurzu", "zaklad", "udalosti", "potvrzeni", "vsechnyProdeje", "kontrakty", "uplnyPocatek", "dalsiZbytkove"]
+  let b ← readBroker j
   if (Params.ofYear? year).isNone || fields.contains "spoluprace" then
     throw s!"{b.path}: očekávám roční výpočet jedné osoby za rok 2025 až 2027"
   let method ← requiredText b "metodaKurzu"
@@ -177,7 +181,9 @@ def prepare (year : Nat) (path : String) (input : Json) (mode : ViewInput.Mode :
   if !active && (b.fields.contains "uplnyPocatek" || b.fields.contains "dalsiZbytkove") then
     throw s!"{b.path}.kontrakty: chybí plnění"
   let .obj entries := b.field "udalosti" (Json.mkObj []) | throw s!"{b.path}.udalosti: zadejte pojmenované události"
-  if entries.isEmpty && !active then throw s!"{b.path}.udalosti: chybí události"
+  let cash ← if pending then pure ({} : CashAudit) else auditCash year b
+  cash.requireComplete
+  if entries.isEmpty && !active && !b.fields.contains "zustatky" then throw s!"{b.path}.udalosti: chybí události"
   let mut totals : Std.TreeMap String Total := {}
   let mut rates : Rates := { methods := ({} : Std.TreeMap Int String).insert year method }
   let mut converted := []
@@ -231,7 +237,7 @@ def prepare (year : Nat) (path : String) (input : Json) (mode : ViewInput.Mode :
   else if b.fields.contains "vsechnyProdeje" && !(pending && active) then
     throw s!"{b.path}.vsechnyProdeje: chybí spárované prodeje"
   let patch := Json.mkObj derived
-  let audit := Json.mkObj (extra ++ [("podklady", .obj b.fields), ("prepocet", Json.mkObj converted),
+  let audit := Json.mkObj (extra ++ [("hotovost", cash.json), ("podklady", .obj b.fields), ("prepocet", Json.mkObj converted),
     ("soucty", .arr sources), ("vstup", patch), ("prodeje", toJson ids)])
   let net := totals.toList.foldl (fun n t => n + t.2.gross - t.2.withheld) 0
   return ⟨patch, audit, missing, rows, ids, { flow with dividends := net }, projection⟩
@@ -245,5 +251,19 @@ def Prepared.sourceError (r : Prepared) (path msg : String) : String := Id.run d
       let group := if attached then "kontrakty" else "udalosti"
       return msg.replace field s!"{path}.broker.{group}.{id}"
   return msg
+
+def inspectContracts (value : Json) : Except String String := do
+  let root ← inputObj "$" value ["rok", "broker"]
+  let year := (← requiredAmount root "rok").toNat
+  let b ← readBroker root
+  let method ← requiredText b "metodaKurzu"
+  checkMethod b.path method
+  let audit ← if b.fields.contains "kontrakty" then
+    ledger b method { methods := ({} : Std.TreeMap Int String).insert year method }
+    else pure ({} : Ledger)
+  let cash ← auditCash year b
+  let result := (audit.json year).setObjVal! "hotovost" cash.json
+  let result := if !cash.errors.isEmpty || !cash.pending.isEmpty then result.setObjVal! "celkem" .null else result
+  return result.compress
 
 end CzTax.Broker

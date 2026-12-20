@@ -33,15 +33,26 @@ def convert (a : InputObj) (key : String) (value rate : Rat) : Except String Rat
   checkConversion (a.path ++ "." ++ field) cents (confirmed * 100).floor
   return confirmed
 
+def account (a : InputObj) (fallback : String := "hlavni") : Except String String := do
+  unless a.fields.contains "ucet" do return fallback
+  let id ← label a "ucet"
+  checkId (a.path ++ ".ucet") id
+  return id
+
+def currencyCode (a : InputObj) : Except String String := do
+  let currency ← requiredText a "mena"
+  unless currency.length == 3 && currency.toList.all Char.isUpper do
+    throw s!"{a.path}.mena: očekávám třípísmenný kód měny"
+  return currency
+
 def payment (a : InputObj) (method : String) (rates : Rates) : Except String (Payment × Rates) := do
   let day ← requiredDate a "den"
   let method ← if a.fields.contains "metodaKurzu" then requiredText a "metodaKurzu" else pure method
   checkMethod a.path method
   if (rates.methods.get? day.year.toInt).any (· != method) then
     throw s!"{a.path}.metodaKurzu: různé metody pro stejný rok"
-  let currency ← requiredText a "mena"
-  unless currency.length == 3 && currency.toList.all Char.isUpper do
-    throw s!"{a.path}.mena: očekávám třípísmenný kód měny"
+  let _ ← account a
+  let currency ← currencyCode a
   let rate ← exchangeRate a currency (← requiredAmount a "jednotek")
   let key := currency ++ (if method == "denni" then toString day else toString day.year.toInt)
   if (rates.quotes.get? key).any (· != rate) then
@@ -51,7 +62,7 @@ def payment (a : InputObj) (method : String) (rates : Rates) : Except String (Pa
   return (⟨day, rate, original, czk⟩,
     ⟨rates.methods.insert day.year.toInt method, rates.quotes.insert key rate⟩)
 
-def paymentKeys := ["den", "mena", "kurz", "jednotek", "castka", "castkaKc"]
+def paymentKeys := ["den", "mena", "kurz", "jednotek", "castka", "castkaKc", "ucet"]
 def costKeys := "metodaKurzu" :: paymentKeys
 
 end CzTax.Broker
