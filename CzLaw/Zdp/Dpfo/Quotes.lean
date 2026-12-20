@@ -462,7 +462,7 @@ def quotes : List Quote := [
     "příjmy plynoucí poplatníkovi ve zdaňovacím období"⟩,
   ⟨.input, [``DerivativeIncome], "sb-1992-586_2026-08-01", "norma/cast_1/par_10/odst_4",
     "výdaje prokazatelně vynaložené na jeho dosažení"⟩,
-  ⟨.rule, [``exemptUpTo, ``DerivativeIncome.gain, ``PropertyIncome, ``PropertyIncome.gain, ``propertySales], "sb-1992-586_2026-08-01", "norma/cast_1/par_10/odst_4",
+  ⟨.rule, [``exemptUpTo, ``partial10, ``DerivativeIncome.gain, ``PropertyIncome, ``PropertyIncome.gain, ``propertySales], "sb-1992-586_2026-08-01", "norma/cast_1/par_10/odst_4",
     "Jsou-li výdaje spojené s jednotlivým druhem příjmu uvedeným v odstavci 1 vyšší než příjem, k rozdílu se nepřihlíží."⟩,
   ⟨.rule, [``giftDeduction, ``Deductions.gifts], "sb-1992-586_2026-08-01", "norma/cast_1/par_15/odst_1",
     "pokud úhrnná hodnota bezúplatných plnění ve zdaňovacím období přesáhne 2 % ze základu daně anebo činí alespoň 1000 Kč."⟩,

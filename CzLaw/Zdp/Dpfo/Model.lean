@@ -154,7 +154,7 @@ structure Other where
   occasionalCost : Int := 0
   gifts : List ReceivedGift := []
   property : PropertyIncome := {}
-  derivatives : DerivativeIncome := {}
+  derivatives : List DerivativeIncome := []
   deriving Repr
 
 /-- Nezdanitelne casti zakladu dane § 15. -/
@@ -340,19 +340,27 @@ osvobozene dobou drzby.
 def partial10 (t : Taxpayer) : Rat :=
   t.other.securities.gain securitiesExemptLimit + t.other.crypto.gain cryptoExemptLimit +
   (exemptUpTo otherIncomeExemptLimit t.other.occasional t.other.occasionalCost + taxableGifts t.other.gifts) +
-  t.other.property.gain + t.other.interests.gain 0 + t.other.derivatives.gain
+  t.other.property.gain + t.other.interests.gain 0 + (t.other.derivatives.map (·.gain)).sum
 
 theorem derivative_gain_nonneg (d : DerivativeIncome) : 0 ≤ d.gain := by
   unfold DerivativeIncome.gain
   grind
 
 /-- Rozdil v § 10 je stejny pro libovolne portfolio vcetne ztrat z akcii i krypta. -/
-theorem derivative_contribution (t : Taxpayer) (d : DerivativeIncome) :
-    partial10 { t with other.derivatives := d } - partial10 { t with other.derivatives := {} } =
-      d.gain := by
-  have zero : ({} : DerivativeIncome).gain = 0 := by decide +kernel
-  simp only [partial10, zero]
+theorem derivative_contribution (t : Taxpayer) (ds : List DerivativeIncome) :
+    partial10 { t with other.derivatives := ds } - partial10 { t with other.derivatives := [] } =
+      (ds.map (·.gain)).sum := by
+  simp only [partial10, List.map_nil, List.sum_nil]
   grind
+
+theorem derivative_single (t : Taxpayer) (d : DerivativeIncome) :
+    partial10 { t with other.derivatives := [d] } =
+      partial10 { t with other.derivatives := [] } + d.gain := by
+  simp [partial10, Rat.add_zero]
+
+theorem derivative_empty (t : Taxpayer) :
+    partial10 { t with other.derivatives := [{}] } = partial10 { t with other.derivatives := [] } := by
+  rw [derivative_single, show ({} : DerivativeIncome).gain = 0 by decide +kernel, Rat.add_zero]
 
 /-- § 5 odst. 2 a 3: zaklad dane je soucet dilcich zakladu; ztrata z § 7 a § 9
 snizuje jen uhrn dilcich zakladu § 7 az § 10, nikoli § 6.
@@ -474,7 +482,12 @@ def otherTaxableIncome (t : Taxpayer) : Rat :=
   t.capital.income + t.rent.income + proceeds t.other.securities securitiesExemptLimit +
     proceeds t.other.crypto cryptoExemptLimit +
     ((if t.other.occasional ≤ otherIncomeExemptLimit then 0 else t.other.occasional) + taxableGifts t.other.gifts) +
-    t.other.property.proceeds + proceeds t.other.interests 0 + t.other.derivatives.proceeds
+    t.other.property.proceeds + proceeds t.other.interests 0 + (t.other.derivatives.map (·.proceeds)).sum
+
+theorem derivative_proceeds (t : Taxpayer) (ds : List DerivativeIncome) :
+    otherTaxableIncome { t with other.derivatives := ds } =
+      otherTaxableIncome { t with other.derivatives := [] } + (ds.map (·.proceeds)).sum := by
+  simp [otherTaxableIncome, Rat.add_zero]
 
 /-- § 38b: celkove zdanitelne prijmy pred odectenim vydaju. -/
 def taxableIncome (t : Taxpayer) : Rat := partial6 t + t.selfEmployed.income + otherTaxableIncome t

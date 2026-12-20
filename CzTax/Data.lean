@@ -45,7 +45,7 @@ def Assessment.groups (r : Assessment) (p : Params) : List String := Id.run do
     ("capital", has v.input "kapital"), ("securities", sec), ("crypto", crypto),
     ("aggregate", (sec && !has other "akcie") || (crypto && !has other "kryptoPrevody")),
     ("shares", has other "akcie"), ("dated-crypto", has other "kryptoPrevody"),
-    ("interests", has other "podily"), ("derivatives", has other "derivaty"),
+    ("interests", has other "podily"), ("derivatives", v.hasDerivatives),
     ("cap2025", p.period == .tax2025 && (sec || crypto || has other "podily")), ("occasional", has other "prilezitostne"),
     ("gifts", has other "prijateDary"), ("gift", ordinary && t.deductions.gifts > 0),
     ("retirement", ordinary && t.deductions.retirement > 0), ("mortgage", ordinary && mort),

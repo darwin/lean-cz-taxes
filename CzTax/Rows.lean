@@ -142,7 +142,7 @@ def derivativeLabels : List String :=
   ["derivaty: prijmy", "derivaty: vydaje", "derivaty: neuplatnene vydaje", "derivaty: zaklad § 10"]
 
 def Variant.hasDerivatives (v : Variant) : Bool :=
-  ((v.input.getObjVal? "ostatni").bind (·.getObjVal? "derivaty")).isOk
+  !v.taxpayer.other.derivatives.isEmpty
 
 def transferKinds : List (String × (Other → Transfers) × Int) :=
   [("CP", Other.securities, securitiesExemptLimit), ("krypto", Other.crypto, cryptoExemptLimit),
@@ -383,8 +383,9 @@ def tableColumns (p : Params) (vs : List Assessment) (includeZeroAdvances : Bool
         else [])
       ++ transfers.flatMap (fun (_, field, limit) => ((field v.taxpayer.other).breakdown limit).map fmtAmount)
       ++ (if !showDerivatives then [] else if !v.hasDerivatives then List.replicate derivativeLabels.length "-" else
-        let d := v.taxpayer.other.derivatives
-        [d.proceeds, d.cost, max (d.cost - d.proceeds) 0, d.gain].map fmtAmount)
+        let ds := v.taxpayer.other.derivatives
+        [(ds.map (·.proceeds)).sum, (ds.map (·.cost)).sum,
+          (ds.map fun d => max (d.cost - d.proceeds) 0).sum, (ds.map (·.gain)).sum].map fmtAmount)
       ++ (if showCredit then match r.credit with
         | some (general, separate, unclaimed) => [fmtAmount general, fmtAmount separate, fmtAmount unclaimed]
         | none => ["-", "-", "-"] else []) ++ lossCells ++ wageCells ++ agreementCells

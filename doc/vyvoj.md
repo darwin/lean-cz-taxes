@@ -69,6 +69,10 @@ Sdílejí pole pro úpravy základu, odpisy, ztráty a omezení výplaty.
 
 ## Struktura
 
+V rozhraní Leanu obsahuje `Other.derivatives` seznam posouzených druhů. Původní úhrn `d` se zapisuje jako
+`[d]`, vynechaný jako `[]`. Ve scénářích i JSON zůstává jediný úhrn v `ostatni.derivaty` beze změny.
+Každý druh přispívá do základu samostatně, pro příjmové testy se sčítají hrubé příjmy.
+
 [Mapa nástrojů](../tools/README.md) · [Příklady podle situace](../examples/README.md) · [Zdrojová znění předpisů](../sources/README.md)
 
 | Co chcete změnit | Kde začít |

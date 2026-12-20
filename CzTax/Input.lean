@@ -367,11 +367,11 @@ def parseTaxpayer (p : Params) (j : InputObj) : Except String Taxpayer := do
     "prilezitostne", "prilezitostneNaklady", "prijateDary", "derivaty", "akcie", "podily", "nemovitosti", "cpNakladyCasovyTest", "kryptoCasovyTest", "kryptoPrevody"]
   let d ← j.object "odpocty" ["dary", "uroky", "urokyMesicu", "urokyStare", "urokyStareMesicu",
     "urokyDomacnostMesicu", "urokyPodilPoLimitu", "sporeni"]
-  let derivatives ← if (x.fields.get? "derivaty").isNone then pure ({} : DerivativeIncome) else do
+  let derivatives ← if (x.fields.get? "derivaty").isNone then pure [] else do
     let a ← x.object "derivaty" ["prijmy", "vydaje"]
     for key in ["prijmy", "vydaje"] do
       unless a.fields.contains key do throw s!"{a.path}.{key} je povinné"
-    pure { proceeds := ← centAmount a "prijmy", cost := ← centAmount a "vydaje" }
+    pure [({ proceeds := ← centAmount a "prijmy", cost := ← centAmount a "vydaje" } : DerivativeIncome)]
   let (securities, crypto, interests) := holdingTransfers p (← parseTransfers p x "cp")
     (← parseTransfers p x "krypto") (← parseInterests p x)
   let interest ← parseInterest d

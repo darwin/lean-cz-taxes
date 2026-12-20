@@ -59,7 +59,7 @@ private theorem below_break_even {p : Int} (lo : 100000 < p) (hi : p < 108820) :
       change ({} : Transfers).gain 0 = 0
       decide +kernel
     rw [partial10, hc, hi, Transfers.gain, limit]
-    change max ((p : Rat) - 50000 + 0 - 0) 0 + 0 + (0 + 0) + max ((0 : Rat) - 0) 0 + 0 + max ((0 : Rat) - 0) 0 = _
+    change max ((p : Rat) - 50000 + 0 - 0) 0 + 0 + (0 + 0) + max ((0 : Rat) - 0) 0 + 0 + 0 = _
     grind
   have h7 : partial7 t = 0 := by change partial7 {} = 0; decide +kernel
   have h8 : partial8 t = 0 := rfl
