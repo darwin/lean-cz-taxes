@@ -33,7 +33,7 @@ Příklady rozhovorů s ověřenými syntetickými částkami jsou v `doc/pribeh
 „Paušál“ může být výdajový paušál v běžném přiznání nebo zvolené pásmo paušálního režimu.
 Zjisti druh činnosti, tržby, daňové výdaje a rozhodné měsíce. Skutečné daňové výdaje a zaplacené peníze
 vedeme odděleně. Při změně tržeb měň i `tok.prijato`, jen pokud se změnil skutečný příjem peněz.
-Zkontroluj, zda se se zakázkou nezměnily i náklady.
+Zkontroluj, zda nová zakázka změnila i náklady.
 
 U pojistného rozlišuj měsíce hlavní a vedlejší činnosti, doby bez minima a výjimky.
 Vynechané skupiny pojistného mohou znamenat, že se příslušné pojistné vůbec nespočítalo.

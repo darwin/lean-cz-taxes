@@ -448,9 +448,10 @@ Body zvratu proti běžnému zdanění uvádí [přehled výsledků](vysledky.md
   roku odhadu. Ostatní podmínky vstupu a setrvání v režimu neposuzuje a zvýšení zálohy podle § 2b nepočítá. Odstup hledá
   u každého pole zvlášť při ostatních polích beze změny, nejvýše do změny o 2 000 000 Kč, a předpokládá jedinou změnu
   nejlepší volby v tomto rozsahu. Rok odhadu musí model obsahovat.
-- Přípustná pásma jsou pásma, jejichž rozhodné příjmy příjmy varianty nepřesáhly. Pro příjmy předchozího roku jsou to
-  pásma, která lze zvolit při vstupu nebo při změně pásma (§ 2a odst. 1 písm. b) a odst. 4). Pro letošní příjmy jsou to
-  pásma, podle kterých může být daň rovna paušální dani. Příjmy předchozího roku model nezná, splnění podmínky vstupu
+- Pásmo je přípustné, pokud poplatník v dané variantě nepřesáhl rozhodné příjmy pro toto pásmo.
+  Při plánování určují příjmy předchozího roku, která pásma lze zvolit při vstupu nebo změně pásma
+  (§ 2a odst. 1 písm. b) a odst. 4). Z letošních příjmů roční výpočet určí, podle kterých pásem může
+  být daň rovna paušální dani. Příjmy předchozího roku v roční variantě nezná, splnění podmínky vstupu
   proto přebírá.
 - Daň je rovna paušální dani, nemá-li poplatník příjmy ze zaměstnání zahrnované do základu daně a mají-li jeho
   zdanitelné příjmy podle § 8 až 10 před odpočtem výdajů celkem nejvýše 50 000 Kč (§ 7a odst. 1 písm. b). Úrok z
