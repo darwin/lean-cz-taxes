@@ -1,0 +1,63 @@
+{
+  "druh": "rozhovor",
+  "datum": "2026-12-20",
+  "revize": "3e0cb9e8fe66df29e4d7a5cb6caeb07b2fd6db85",
+  "uzivatel": "Připravené repliky ze zadání předal skript v Pythonu pod vedením Codex CLI 0.179.0 (gpt-6.3-astra, max).",
+  "navstevy": [
+    {
+      "agent": "Claude Code",
+      "verze": "2.1.353",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "soubory": {
+        "plan.md": "7b969fc11b85f27c6656d98065f203c6f4a854d6a1ee7f99a5dfbb84749185e2"
+      },
+      "kontrola": {
+        "ucel": "dppo",
+        "subjekt": "ceskaVlna",
+        "chybi": {
+          "Skutečnost": [
+            "ceskaVlna.primeNaklady",
+            "modra.platby.podil2026.smlouva",
+            "modra.platby.podil2026.sazbaSmlouvy"
+          ]
+        },
+        "hodnoty": [
+          null
+        ]
+      }
+    },
+    {
+      "agent": "Claude Code",
+      "verze": "2.1.353",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "soubory": {
+        "plan.md": "7245497786b7f296bbc3b8f651d2ae5dcd51c66b0e0369151cc9c073e92f93bc"
+      },
+      "kontrola": {
+        "ucel": "dppo",
+        "subjekt": "ceskaVlna",
+        "chybi": {
+          "Skutečnost": [
+            "ceskaVlna.primeNaklady",
+            "modra.platby.podil2026.smlouva",
+            "modra.platby.podil2026.sazbaSmlouvy"
+          ]
+        },
+        "hodnoty": [
+          null,
+          113350
+        ]
+      }
+    }
+  ],
+  "hodnoceni": {
+    "doptani": "ano",
+    "vypocet": "ano",
+    "vysvetleni": "vyhrada",
+    "ulozeni": "ano",
+    "predani": "ano",
+    "historie": "ano"
+  }
+}

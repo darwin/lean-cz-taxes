@@ -61,10 +61,14 @@ Starší verze ukáže např. `git log -- tests/e2e/vysledky/07/astra-max/`. Př
   V `prilohy` jsou cesty vůči `zadani/`, v `soubory` názvy a SHA-256 uložených souborů, ve `snimky` názvy
   snímků k přehrání. Pro `kontrola` zapište účel, případně subjekt, hodnoty v pořadí variant a případný průzkum.
   Pro DPH použijte `inkaso`. Neurčenou hodnotu označte v seznamu částek jako `null`.
-  Pokud výpočet nelze zopakovat, uveďte `null` místo celé kontroly a vysvětlete proč.
-- U starších zkoušek zůstaly pouze souhrny a odkazy na [upravené ukázky](../../examples/navstevy/README.md).
-  Druh `rizena` označuje přehrání dvou návštěv v jediné relaci. U obou druhů je hodnocení `null`.
-  Po opakování je nahradí skutečné přepisy.
+  Cesty k souborům včetně podsložek uvádějte vůči adresáři návštěvy. Pokud výpočet nelze zopakovat,
+  uveďte `null` místo celé kontroly a vysvětlete proč.
+- Pokud některá varianta obsahuje `?`, zapište do `kontrola.chybi` její název a seznam chybějících polí
+  podle `pending`. Částky pak uvádějte jen pro varianty vybrané přes `--ready`. I mezi nimi může být
+  neurčený výsledek, jak ukazuje [zkouška 16](vysledky/16/opus-medium/beh.json).
+- U [porovnání výkladů](vysledky/24/astra-max/beh.json) obsahuje `kontrola.vyklady` název průzkumu,
+  uloženou volbu nebo `null` a společné vítěze pro oba režimy korekcí. Částky uveďte v pořadí
+  výstupu `vyklady --obe-korekce`. Při návratu ověřte, že po uložení volby lze zopakovat celé porovnání.
 
 ## Hodnocení
 

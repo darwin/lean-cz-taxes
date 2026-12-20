@@ -12,7 +12,6 @@ E2E = ROOT / "tests/e2e"
 VISITS = ("prvni", "druha")
 CRITERIA = ("doptani", "vypocet", "vysvetleni", "ulozeni", "predani", "historie")
 RATINGS = {"ano": "splněno", "nezjisteno": "neověřeno", "vyhrada": "výhrada", "ne": "nesplněno"}
-HISTORICAL = {"souhrn": "souhrn", "rizena": "řízená"}
 
 
 def read_json(path):
@@ -20,10 +19,6 @@ def read_json(path):
 
 
 def rating(record):
-    if record["druh"] in HISTORICAL:
-        if record["hodnoceni"] is not None:
-            raise ValueError("Souhrny a řízené zkoušky nehodnotíme jako nezávislé rozhovory.")
-        return HISTORICAL[record["druh"]]
     scores = record["hodnoceni"]
     if record["druh"] != "rozhovor" or set(scores) != set(CRITERIA) or not set(scores.values()) <= RATINGS.keys():
         raise ValueError("Chybí druh zkoušky nebo hodnocení všech šesti kritérií.")
@@ -39,7 +34,7 @@ def description(record):
     visits = record["navstevy"]
     if len(visits) not in (1, 2):
         raise ValueError("Očekáváme jednu nebo dvě návštěvy.")
-    if len(visits) == 1 and (record["hodnoceni"] or {}).get("predani") == "ano":
+    if len(visits) == 1 and record["hodnoceni"]["predani"] == "ano":
         raise ValueError("Předání vyžaduje dvě návštěvy.")
     actual = [settings(visit) for visit in visits]
     if len(actual) == 1:
@@ -88,7 +83,7 @@ def render(root=E2E):
         "## Zkoušky", "",
         "Název otevře zadání bez výsledků. Ve sloupcích profilů najdete poslední pokus včetně případného neúspěchu.",
         "Číslo za výsledkem označuje řádek v tabulce [nastavení běhu](#nastavení-běhu). Pomlčka znamená, že záznam chybí.",
-        "Starší souhrny a řízená zkouška v jediné relaci nemají hodnocení.", "",
+        "Výsledek odpovídá nejhoršímu z [šesti hodnocení](postup.md#hodnocení) konkrétního rozhovoru.", "",
         "| Zkouška | " + " | ".join(f"`{name}`" for name in profiles) + " |",
         "| --- |" + " --- |" * len(profiles),
     ]

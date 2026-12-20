@@ -1,0 +1,47 @@
+{
+  "druh": "rozhovor",
+  "datum": "2026-12-20",
+  "revize": "3e0cb9e8fe66df29e4d7a5cb6caeb07b2fd6db85",
+  "uzivatel": "Připravené repliky ze zadání předal skript v Pythonu pod vedením Codex CLI 0.179.0 (gpt-6.3-astra, max).",
+  "navstevy": [
+    {
+      "agent": "Claude Code",
+      "verze": "2.1.353",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "soubory": {
+        "plan.md": "5effb482879322e48c58c8e050508fa335955fd4e76f054e44fe9bc1b71628b4"
+      },
+      "kontrola": {
+        "ucel": "tok",
+        "hodnoty": [
+          692088
+        ]
+      }
+    },
+    {
+      "agent": "Claude Code",
+      "verze": "2.1.353",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "soubory": {
+        "plan.md": "a946d7453ad450dd8c17e6f32f9b657ff9bd91ab8b9e97d0b5d8331fab2576ac"
+      },
+      "kontrola": {
+        "ucel": "tok",
+        "hodnoty": [
+          692088,
+          769664
+        ]
+      }
+    }
+  ],
+  "hodnoceni": {
+    "doptani": "ano",
+    "vypocet": "ano",
+    "vysvetleni": "ano",
+    "ulozeni": "ano",
+    "predani": "ano",
+    "historie": "ano"
+  }
+}

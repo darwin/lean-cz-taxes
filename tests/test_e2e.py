@@ -68,9 +68,7 @@ class E2ETests(unittest.TestCase):
                 text = (folder / "rozhovor.md").read_text(encoding="utf-8")
                 self.assertIn(f"](../../../zadani/{case}.md)", text)
                 self.assertIn("](beh.json)", text)
-                if record["druh"] != "rozhovor":
-                    self.assertIn(f"](../../../../../examples/navstevy/{case}/plan.md)", text)
-                    continue
+                self.assertEqual(record["druh"], "rozhovor")
                 self.check_conversation(folder, record, text)
 
     def check_conversation(self, folder, record, text):

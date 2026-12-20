@@ -260,8 +260,8 @@ průzkumem zkoušíme přes `just check-report` i při tisku.
 ### Předání scénáře dalšímu agentovi
 
 [E2E zkoušky s agenty](../tests/e2e/README.md) ukazují, co se stalo při skutečném rozhovoru.
-Každá buňka přehledu vede na poslední pokus daného profilu. U nových pokusů čtěte přesné otázky,
-odpovědi, přílohy a soubory po každé návštěvě. U starších zkoušek máme pouze souhrny.
+Každá buňka přehledu vede na poslední pokus daného profilu. V přepisu najdete přesné otázky,
+odpovědi, přílohy a soubory po každé návštěvě. Předchozí pokusy uchovává Git.
 [Postup](../tests/e2e/postup.md) popisuje oddělení relací i způsob hodnocení. Výsledky agentů
 nezapočítáváme mezi vnější případy.
 
