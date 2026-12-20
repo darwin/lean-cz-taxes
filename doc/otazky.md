@@ -458,11 +458,12 @@ v tabulce 8 uvádí jeden prodej derivátů se ztrátou. Neřeší souběh více
 2. Když investor zaplatí za uzavření vypsané opce až v dalším roce, ve kterém období může výdaj uplatnit?
 3. Při vypořádání akciemi se prémie posoudí samostatně, nebo vstoupí do pořizovací či prodejní ceny akcií?
 
-Pokyn GFŘ D-59 počítá mezi jiné věci podle písm. b) bodu 3 i měnový pár. Důvodová zpráva k zákonu
-č. 349/2023 Sb. tam řadí směnu měn na regulovaném trhu. Výsledky derivátů by pak mohly sdílet druh
-s kryptoaktivy. Plnění bez převodu věci, jako je expirace nebo finanční vypořádání, by naopak mohla spadat
-pod zbytkové písmeno s osvobozením do 50 000 Kč. Zdroje, rozpory praxe a ověřené výtky oponentury shrnuje
-[rešerše v zadání](../backlog/backlog_dpfo_derivaty_vyklady.md#rešerše-zdrojů-ověřeno-19-a-20-12-2026).
+Od roku 2024 tvoří podle důvodové zprávy k zákonu č. 349/2023 Sb. samostatný druh každé písmeno a bod
+§ 10 odst. 1. Pokyn GFŘ D-59 počítá mezi jiné věci podle písm. b) bodu 3 i nehmotné věci. Převod práva
+z derivátu tak sdílí druh se zdanitelnými převody kryptoaktiv. Plnění bez převodu, jako je vypsání,
+expirace nebo peněžní vypořádání, by spadala pod zbytkové písmeno s osvobozením do 50 000 Kč.
+Přijatou prémii řadí rozsudek NSS 8 Afs 261/2023-56 spíš do roku inkasa. Zdroje, rozpory praxe a ověřené výtky
+dvou oponentur shrnuje [rešerše v zadání](../backlog/backlog_dpfo_derivaty_vyklady.md#rešerše-zdrojů-ověřeno-19-a-20-12-2026).
 
 Model přijímá pouze [posouzené roční úhrny](vstup/ostatni.md#deriváty). Záměna s cennými papíry by mohla
 změnit základ i o celou ztrátu z akcií. K rozhodnutí potřebujeme současné stanovisko nebo případ s popsaným
@@ -482,16 +483,24 @@ podle § 10 odst. 3 písm. a). Do limitu se počítají všechny příjmy tohoto
 bodu 20 vložil nové písm. q) pro kvalifikované zaměstnanecké opce a dosavadní písmeno přeznačil na r).
 Odkazy v odstavcích 4 a 5 novela neupravila. Stejně zní i
 [znění od 1. 1. 2027](../sources/esbirka/sb-1992-586/2027-01-01.md#-10) (ověřeno 20. 12. 2026).
-Na chybu v odstavci 5 upozornila oponentura modelu Gemini 4 Neon.
+Na chybu v odstavci 5 upozornila oponentura modelu Gemini 4 Neon. Podle oponentury modelu GPT-6.3 Astra
+pozměňovací návrh, který písmena přeznačil (sněmovní dokument 6823 k tisku 926), změnu zdanění směny měn
+nezmiňuje. Komentář Sedlákové a Martincové k ZDP pro rok 2026 (i-poradce, placený) ve výkladu používá
+pro kurzový zisk i ztrátu písm. r).
 
 1. Jde o neopravený odkaz, takže kurzové rozdíly zůstávají ve zbytkovém písm. r)? Svědčí pro to záměr
    z roku 2023. Doslovné čtení je přiřazuje k druhu příjmu z kvalifikovaných zaměstnaneckých opcí.
 2. Jaké důsledky má doslovné čtení? Kurzová ztráta by snižovala příjem z kvalifikované zaměstnanecké opce
    a nesnižovala zbytkové příjmy. Osvobození podle § 10 odst. 3 písm. a) nevylučuje ani písm. q), ani r).
-   Kurzové zisky by tak měly vlastní limit 50 000 Kč vedle limitu zbytkových příjmů.
+   Kurzové zisky by tak měly limit 50 000 Kč oddělený od zbytkových příjmů, sdílený jen s příjmy
+   z kvalifikovaných zaměstnaneckých opcí. Kurzový zisk 35 000 Kč a jiný zbytkový příjem 25 000 Kč v roce 2026
+   by byly při doslovném čtení oba osvobozeny. Při čtení r) by úhrn 60 000 Kč limit překročil.
    Pravidlo písm. q) o roku zdanění se týká jen příjmu z uplatnění opce, rok zdanění kurzového zisku nemění.
 3. Patří kurzové rozdíly do stejného druhu jako výsledky derivátů bez převodu věci
    z [otázky 17](#17-deriváty-v--10)? Při ztrátě v jednom z nich na tom závisí, zda se výsledky započtou.
 
-Model kurzové rozdíly z účtu nepočítá. K rozhodnutí potřebujeme opravu znění, stanovisko správce daně
-nebo aktualizovaný pokyn GFŘ či pokyny k příloze č. 2. Podnět k technické opravě lze dát ministerstvu financí.
+Model kurzové rozdíly z účtu nepočítá. Pro výklad smyslu zákona svědčí písm. r). Popis vyhlášeného znění
+musí zachovat písm. q) a odchylku výslovně uvést. Volbu výhodnějšího čtení podle roku nebo částky
+nepodporujeme. K rozhodnutí potřebujeme opravu znění, stanovisko správce daně nebo aktualizovaný pokyn GFŘ
+či pokyny k příloze č. 2. Podnět k technické opravě lze dát ministerstvu financí. Stránka finanční správy
+o ostatních příjmech dosud používá staré označení q) pro zbytkový příjem.
