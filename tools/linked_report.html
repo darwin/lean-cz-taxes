@@ -120,7 +120,18 @@ if (choices.length) for (const key of Object.keys(choices[0].choices)) {
   label.append(input);
   $("options").append(label);
 }
-function number(v) { return v == null ? "—" : format.format(BigInt(v)); }
+function cents(value) {
+  if (value == null) return null;
+  const [whole, fraction = ""] = value.split(".");
+  return BigInt(whole + fraction.padEnd(2, "0"));
+}
+function number(v) {
+  if (v == null) return "—";
+  const amount = v < 0n ? -v : v;
+  const fraction = amount % 100n;
+  return (v < 0n ? "-" : "") + format.format(amount / 100n) +
+    (fraction ? "," + String(fraction).padStart(2, "0") : "");
+}
 function card(item, reference) {
   const section = element("article");
   section.append(element("h3",item.name));
@@ -130,10 +141,10 @@ function card(item, reference) {
   const body = table.createTBody();
   const same = JSON.stringify(item.members) === JSON.stringify(reference?.members);
   for (const [key,value] of Object.entries(item.values)) {
-    const old = reference?.values[key];
-    const delta = same && old != null && value != null ? BigInt(value) - BigInt(old) : null;
+    const old = cents(reference?.values[key]), amount = cents(value);
+    const delta = same && old != null && amount != null ? amount - old : null;
     const row = body.insertRow();
-    for (const text of [data.labels[key],number(old),number(value),(delta > 0 ? "+" : "") + number(delta)]) {
+    for (const text of [data.labels[key],number(old),number(amount),(delta > 0 ? "+" : "") + number(delta)]) {
       row.insertCell().textContent = text;
     }
   }

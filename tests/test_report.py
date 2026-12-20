@@ -268,6 +268,30 @@ class ReportTests(TerminalCase):
         self.assertIn("305000", "".join(text.split()))
         self.assertNotIn("Další vstup", text)
 
+    def test_linked_cents(self):
+        plan = self.folder / "halere.md"
+        plan.write_text("""```dane
+verze 1
+rok 2026
+osoba ja "Já"
+    prohlaseniU = a
+    dalsiTok.prijato = 1.15
+    dalsiTok.zaplaceno = 0
+firma a "Firma"
+    mzda.ja = 50 000 Kč
+    vysledekPredMzdou = 2 000 000 Kč
+    starsiZisk = 0 Kč
+varianta Dnes
+    a.vyplataZisku = 0
+varianta Změna z Dnes
+    ja.dalsiTok.prijato = 1.05
+```
+""", encoding="utf-8")
+        page = self.visit("halere", plan, "--subjekt", "ja", "--ucel", "tok")
+        row = page.locator("#cards article").first.locator("tbody tr").first
+        expect(row).to_contain_text("471 241,05")
+        expect(row).to_contain_text("-0,10")
+
     def test_sizes(self):
         long_names = self.write('rok 2026\nvarianta "Plán s rezervou na listopad a několik dalších měsíců"\n'
                                 'zamestnani = 55000000\nvarianta "VelmiDlouhýNázevBezJedinéMezery" '
