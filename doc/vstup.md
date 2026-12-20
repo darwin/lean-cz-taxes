@@ -29,6 +29,7 @@ Volba `korekce` platí pro celý plán. Volitelný `odhad` používá stejné
 [parametry](vstup/roky.md#rok-bez-vyhlášených-parametrů) jako u jednoho poplatníka.
 V [řadě let](vstup/roky.md#přenosy-podle-id) má každý rok vlastní seznam subjektů.
 
+<!-- overit: propojene -->
 ```json
 {
   "druh": "propojeny", "rok": 2026,
@@ -141,15 +142,17 @@ Následující příklad používá výchozí rok 2026.
 
 ## Částky a kontrola vstupu
 
-Neznámý klíč nebo chybný typ ukončí výpočet chybou s cestou k poli. Hodnota `null` má v ročním vstupu
+Neznámý klíč nebo chybný typ ukončí výpočet chybou s cestou k poli. V přímém ročním JSON má `null`
 dva zvláštní významy. V [odvozené variantě](#varianta-ze-základu) odebírá pole ze základu.
 Uvnitř seznamu [pracovních vztahů](vstup/prijmy.md#více-vztahů-a-dpč) znamená `"sjednano": null`,
 že u pracovního poměru nebo DPČ nebyla sjednána částka. U DPP se pole vynechává.
+[Blok `dane`](scenare.md#jak-se-zapisují-vstupy) hodnotu `null` nepřijímá. Pro odstranění pole použijte `odeber`.
 
-V roční variantě DPFO se částky zadávají jako nezáporná čísla v Kč. [Výsledek hospodaření firmy](dppo.md#vstup-a-výsledek) může být záporný. U
-vybraných polí lze zadat i haléře, například u cenných papírů, převodů v `kryptoCasovyTest` a částek na [dokladech DPH](dph.md#jeden-doklad).
-Platný zápis je `100000.01`. Ostatní částky se zadávají v celých Kč, například jako `1000`, `1000.0` nebo `1e3`. Úvodní
-značku BOM CLI přeskočí.
+V roční variantě DPFO se částky obvykle zadávají jako nezáporná čísla v celých Kč, například `1000`,
+`1000.0` nebo `1e3`. Haléře lze zadat třeba u cenných papírů, převodů v `kryptoCasovyTest`
+a částek na [dokladech DPH](dph.md#jeden-doklad). Platný zápis je `100000.01`.
+U [výpisu brokera](vstup/prijmy.md#výpis-brokera) se částky zadávají v měně platby spolu s kurzem.
+[Výsledek hospodaření firmy](dppo.md#vstup-a-výsledek) může být záporný. Úvodní značku BOM CLI přeskočí.
 
 ## Výchozí hodnoty
 

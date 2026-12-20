@@ -257,7 +257,7 @@ class DocumentationTests(TerminalCase):
             self.assertEqual(credit["obdobiOdberatele"]["do"], "2026-04-30")
         elif command == "dph" and "plneni" in data:
             self.assertIn("2026-09-11", self.execute([DPFO, command, "-"], body))
-        elif command in (None, "sro", "terminy", "dph", "dppo"):
+        elif command in (None, "sro", "terminy", "dph", "dppo", "propojene"):
             json.loads(self.execute([DPFO, command or "--data", "-"], body))
         else:
             self.assertIn(command, {"estimate", "years", "share_lots", "household", "legal_form", "flat_regime"})

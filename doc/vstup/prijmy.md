@@ -47,6 +47,10 @@ Pro souběhy, DPČ nebo část měsíce použijte místo všech tří polí `zam
 U dvou různých plátců vyjde čistá odměna dvakrát 5 100 Kč. Roční rozdíl záleží i na tom,
 zda srážky zahrnete do přiznání.
 
+Následující příklad s DPČ bez sjednané částky uložte jako [přímý JSON](../vstup.md#částky-a-kontrola-vstupu).
+Spustíte ho třeba příkazem `lake exe dpfo ~/moje-dane/prace.json`. Blok `dane` v Markdownu hodnotu
+`"sjednano": null` nepřijímá.
+
 <!-- overit -->
 ```json
 {
@@ -70,7 +74,7 @@ zda srážky zahrnete do přiznání.
   za měsíc zúčtování, i při nulové odměně. `od` a `do` jsou čísla dnů včetně, výchozí je celý měsíc.
   Při dodatečném příjmu uveďte místo dnů `poSkonceni` s číslem dřívějšího měsíce,
   ve kterém tentýž vztah skončil. U `pomer` a `dpc` je `sjednano` měsíční částka, případně
-  `null` pro nesjednaný příjem. U `dpp` ji vynechte.
+  `null` pro nesjednaný příjem. U `dpp` pole `sjednano` vynechte.
 - U `prace` jsou povinné číselné ID `osoba` a neprázdný seznam `vztahy`. Každý řádek obsahuje
   buď `castka`, nebo neprázdný seznam `slozky`.
 - U každého vztahu je `prohlaseni` povinné. U stejného plátce musí mít za daný měsíc stejnou hodnotu.
