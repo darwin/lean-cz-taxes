@@ -3,6 +3,7 @@
 
 import argparse
 from functools import lru_cache
+from itertools import groupby
 import json
 from pathlib import Path
 import re
@@ -26,10 +27,21 @@ from scenario_cli import command_parser
 from scenario_init import TEMPLATES
 from scenario_reader import SUPPORTED_VERSIONS
 
-# Podporovane jsou radkove odkazy Markdownu, ATX nadpisy a pojmenovane kotvy.
+# Podporovane jsou odkazy Markdownu v textu, ATX nadpisy a pojmenovane kotvy.
 LINK = re.compile(r'\[[^\]]*\]\((<[^>]+>|(?:[^()\s]|\([^)]*\))+)(?:\s+"[^"]*")?\)')
 ANCHOR = re.compile(r'<a\s+(?:name|id)="([^"]+)"')
 MARKER = re.compile(r"<!-- overit(?:: (\w+))? -->")
+
+
+def links(text):
+    """Popisek odkazu muze pokracovat na dalsim radku tehoz odstavce."""
+    for prose, lines in groupby(blocks(text), lambda row: row[1] is None and bool(row[2].strip())):
+        if not prose:
+            continue
+        rows = list(lines)
+        paragraph = "\n".join(line for _, _, line in rows)
+        for match in LINK.finditer(paragraph):
+            yield rows[paragraph.count("\n", 0, match.start())][0], match[1]
 
 
 @lru_cache(maxsize=None)
@@ -175,15 +187,12 @@ class DocumentationTests(TerminalCase):
         issues = []
         count = 0
         for path in documents():
-            for n, lang, line in blocks(path.read_text(encoding="utf-8")):
-                if lang is not None:
-                    continue
-                for match in LINK.finditer(line):
-                    try:
-                        check_link(path, match[1])
-                        count += 1
-                    except (ValueError, OSError) as error:
-                        issues.append(f"{path.relative_to(ROOT)}:{n}: {error} ({match[1]})")
+            for n, target in links(path.read_text(encoding="utf-8")):
+                try:
+                    check_link(path, target)
+                    count += 1
+                except (ValueError, OSError) as error:
+                    issues.append(f"{path.relative_to(ROOT)}:{n}: {error} ({target})")
         self.assertGreater(count, 0)
         self.assertFalse(issues, "\n".join(issues))
 
@@ -431,6 +440,8 @@ class DocumentationTests(TerminalCase):
             self.assertIn("2. srpna 2027", article)
 
     def test_parser(self):
+        prose = "Text\n[Dva\nřádky](a.md) a [další](b.md)\n\n[Začátek\n```\n[Kód](c.md)\n```\nkonec](d.md)"
+        self.assertEqual(list(links(prose)), [(2, "a.md"), (3, "b.md")])
         path = ROOT / "doc/README.md"
         check_link(path, "vstup.md#doklad-v-json")
         check_link(path, "vstup.md#v%C3%BDchoz%C3%AD-hodnoty")

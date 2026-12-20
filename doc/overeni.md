@@ -144,8 +144,9 @@ Jak se znění vybírají pro jednotlivá období, popisuje [Zdroj dat](vyvoj.md
 
 `just check-docs` zkontroluje [formát Markdownu](vyvoj.md#kontrola-markdownu), sestaví projekt
 a spustí [testy dokumentace](../tests/test_docs.py).
-Stejná kontrola je součástí `just check` i CI. Ověřuje místní řádkové odkazy Markdownu,
-kotvy nadpisů, pojmenované kotvy a rozsahy řádků. Odkazy na web při ní zůstávají bez kontroly.
+Stejná kontrola je součástí `just check` i CI. Ověřuje místní odkazy s cílem přímo za popiskem,
+kotvy nadpisů, pojmenované kotvy a rozsahy řádků. Popisek může pokračovat na dalším řádku téhož
+odstavce. Odkazy na web při této kontrole zůstávají bez ověření.
 U [mapy nástrojů](../tools/README.md) také vyžaduje odkaz na každý modul, skript a styl v `tools/`.
 [Přehled testů](../tests/README.md) musí odkazovat na všechny testovací skripty a sdílené pomocné moduly.
 [Mapa rozhraní](../CzTax/README.md) musí odkazovat na každý modul v `CzTax/`. U [rozhodnutí o architektuře](../adrs/README.md)

@@ -1,6 +1,7 @@
 # Prosincové rozhodnutí, lednová výplata
 
-Dílna rozdělí půl milionu, z toho 400 000 Kč připadá Mostu a 100 000 Kč Haně před srážkou.
+Podle [prosincového rozhodnutí](holding/rozhodnuti.md) rozdělí Dílna půl milionu.
+Z toho 400 000 Kč připadá Mostu a 100 000 Kč Haně před srážkou.
 Most se mezitím přejmenuje. Ponecháme mu ID `most`, aby mu zůstala účetní historie.
 
 ```dane
