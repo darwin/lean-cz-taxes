@@ -56,7 +56,7 @@ přidání nebo odebrání případu je obnoví `python3 -BEs tools/external_cas
 | výuka | 9 | 31 | 160 | 150 | 11 | 5 |
 | **celkem** | **37** | **255** | **1298** | **1176** | **45** | **33** |
 
-Z 404 deklarací s oporou pravidla se varianty vnějších případů dotknou 317.
+Z 406 deklarací s oporou pravidla se varianty vnějších případů dotknou 317.
 Z 148 druhů řádků tabulky porovnávají případy 95.
 
 <details>
