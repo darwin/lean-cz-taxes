@@ -24,6 +24,8 @@ def attach(doc, catalogue):
         layers.append("CzViews.Zdp.Dpfo.Derivatives.")
     if "derivatives.contracts" in questions:
         layers.append("CzViews.Zdp.Dpfo.Contracts.")
+    if "foreignCredit.rounding" in questions:
+        layers.append("CzViews.Zdp.Dpfo.ForeignCredit.")
     if doc.get("rozhodnuti"):
         layers.append("CzTax.Linked.Decision.")
 

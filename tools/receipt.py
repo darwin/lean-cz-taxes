@@ -127,7 +127,7 @@ def model_notes():
                 inside = line.rfind("/-") > line.rfind("-/")
             if not line.lstrip().startswith("-- MODEL:"):
                 continue
-            match = re.fullmatch(r"\s*-- MODEL: \[([a-z0-9.-]+)\] (.+)", line)
+            match = re.fullmatch(r"\s*-- MODEL: \[([a-z][a-zA-Z0-9.-]*)\] (.+)", line)
             if not match or match[1] in notes:
                 raise ValueError(f"{path.name}:{i+1}: chybí jedinečné ID výkladu")
             words = [match[2]]
@@ -247,7 +247,7 @@ def annual_rules(data, quotes):
             raise ValueError(f"Chybí časově příslušné citace pro {sorted(missing)}")
         selected = sorted(active | {key for key, note in notes.items()
                                     if not note["soubor"].startswith("CzViews/") and
-                                    not (active and key == "derivatives.scope") and
+                                    not (key == "derivatives.scope" and any(v.startswith("derivatives.") for v in active)) and
                                     NOTE_GROUPS.get(key, key.partition(".")[0]) in groups})
         variant.update(radky={k: cell_value(v) for k, v in variant["radky"].items()},
                        deklarace=sorted(ids), vyklady=selected)
