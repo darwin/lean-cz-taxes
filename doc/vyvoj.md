@@ -106,8 +106,11 @@ Každý druh přispívá do základu samostatně, pro příjmové testy se sčí
 
 - `just check-fast` zkontroluje Markdown, sestaví model, projde místní odkazy a ověří vzorové varianty, diagnostiku,
   shodu dokladů, terminál a HTML. Hodí se po malé změně rozhraní.
-- `just check-docs` ověří [formát Markdownu](#kontrola-markdownu), sestaví model, projde odkazy
-  a spustí označené příklady v dokumentaci.
+- `just check-docs` ověří [formát Markdownu](#kontrola-markdownu), sestaví model, projde místní odkazy
+  a spustí označené příklady v dokumentaci. Po změně rozhraní obnovte [přehled příkazů](prikazy.md)
+  pomocí `just cli-reference`.
+- `just check-links` ověří [webové odkazy a historické revize](overeni.md#kontrola-webových-odkazů).
+  Pro instalaci a veřejné formuláře stačí `just check-links --scope core`.
 - `just check-report` ověří [ovládání a tisk HTML zpráv v Chromu](overeni.md#kontrola-html-zprávy).
   Příkaz `just update-previews` po stejné kontrole obnoví náhledy zprávy a terminálu.
 - `just check` spustí úplnou kontrolu včetně zdrojových znění, citací a vnějších případů.

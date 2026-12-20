@@ -3,7 +3,6 @@
 
 import argparse
 from functools import lru_cache
-from itertools import groupby
 import json
 from pathlib import Path
 import re
@@ -18,7 +17,7 @@ import command_reference
 from e2e_index import E2E, render
 from fixtures import ROOT
 from fixtures.console import TerminalCase
-from fixtures.markdown import blocks, scenario_documents
+from fixtures.markdown import LINK, anchors, blocks, links, scenario_documents
 
 from check_markdown import documents
 from model_cli import DPFO
@@ -28,41 +27,12 @@ from scenario_cli import command_parser
 from scenario_init import TEMPLATES
 from scenario_reader import SUPPORTED_VERSIONS
 
-# Podporovane jsou odkazy Markdownu v textu, ATX nadpisy a pojmenovane kotvy.
-LINK = re.compile(r'\[[^\]]*\]\((<[^>]+>|(?:[^()\s]|\([^)]*\))+)(?:\s+"[^"]*")?\)')
-ANCHOR = re.compile(r'<a\s+(?:name|id)="([^"]+)"')
 MARKER = re.compile(r"<!-- overit(?:: (\w+))? -->")
 
 
-def links(text):
-    """Popisek odkazu muze pokracovat na dalsim radku tehoz odstavce."""
-    for prose, lines in groupby(blocks(text), lambda row: row[1] is None and bool(row[2].strip())):
-        if not prose:
-            continue
-        rows = list(lines)
-        paragraph = "\n".join(line for _, _, line in rows)
-        for match in LINK.finditer(paragraph):
-            yield rows[paragraph.count("\n", 0, match.start())][0], match[1]
-
-
 @lru_cache(maxsize=None)
-def anchors(path):
-    names = set()
-    for _, tag, line in blocks(path.read_text(encoding="utf-8")):
-        if tag is not None:
-            continue
-        names.update(ANCHOR.findall(line))
-        heading = re.match(r"^#{1,6}\s+(.+)", line)
-        if heading:
-            title = LINK.sub(lambda m: m[0][1:m[0].index("]")], heading[1]).strip()
-            base = re.sub(r"[^\w -]", "", title.lower()).replace(" ", "-")
-            name = base
-            index = 0
-            while name in names:
-                index += 1
-                name = f"{base}-{index}"
-            names.add(name)
-    return names
+def page_anchors(path):
+    return anchors(path.read_text(encoding="utf-8"))
 
 
 def check_link(path, link):
@@ -84,7 +54,7 @@ def check_link(path, link):
         with target.open(encoding="utf-8") as file:
             if not 1 <= int(line[1]) <= int(line[2] or line[1]) <= sum(1 for _ in file):
                 raise ValueError("Rozsah řádků je mimo soubor")
-    elif fragment not in anchors(target):
+    elif fragment not in page_anchors(target):
         raise ValueError("Chybí kotva")
 
 

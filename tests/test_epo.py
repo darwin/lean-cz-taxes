@@ -12,6 +12,7 @@ import xml.etree.ElementTree as ET
 
 from fixtures import ROOT
 from fixtures.console import PLAN, TerminalCase
+from fixtures.web import HASHES, SCHEMAS
 
 from epo_fields import FULL, SHORT, from_scenario, project
 from epo_form import Form
@@ -23,10 +24,6 @@ SALARY = ROOT / "doc/vystup.md"
 KNOWN = ("--varianta", "Znám sražené zálohy")
 ACTUAL = ("--varianta", "Skutečnost")
 XSD = "--xsd" in sys.argv
-HASHES = {
-    FULL: "31da46eee620bd8d72f136345f3387ddaf9ea4ad8be53df6f457370b6d9b8870",
-    SHORT: "1f265b785ffccb64f562dc872b0813bada039d671a125cab2880a632de4309cb",
-}
 
 
 def archived_row(field):
@@ -44,9 +41,9 @@ class EpoTests(TerminalCase):
         # Site pouzije jen samostatny recept. Do site neodchazi obsah XML.
         schema = self.root / (plan.form + ".xsd")
         if not schema.exists():
-            url = "https://adisspr.mfcr.cz/adis/jepo/schema/" + plan.form.lower() + "_epo2.xsd"
+            url = SCHEMAS[plan.form]
             raw = subprocess.check_output(["curl", "-q", "--fail", "--silent", "--show-error", "--max-time", "40", url])
-            self.assertEqual(hashlib.sha256(raw).hexdigest(), HASHES[plan.form], "Zkontrolujte novou verzi XSD.")
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), HASHES[url], "Zkontrolujte novou verzi XSD.")
             schema.write_bytes(raw)
         x = "{http://www.w3.org/2001/XMLSchema}"
         root = ET.parse(schema).getroot()

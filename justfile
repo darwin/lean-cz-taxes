@@ -21,6 +21,11 @@ rumdl-fmt:
 check-docs: rumdl build
     python3 -BEs tests/test_docs.py
     python3 -BEs tests/test_grammar.py
+    python3 -BEs tests/test_links.py
+
+# overi webove odkazy, otisky urednich podkladu a historicke revize
+check-links *args:
+    python3 -BEs tests/check_links.py "$@"
 
 # obnov prehled prikazu z parseru a behu nad verejnymi scenari
 cli-reference: build

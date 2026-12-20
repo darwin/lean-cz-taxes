@@ -144,9 +144,9 @@ Jak se znění vybírají pro jednotlivá období, popisuje [Zdroj dat](vyvoj.md
 
 `just check-docs` zkontroluje [formát Markdownu](vyvoj.md#kontrola-markdownu), sestaví projekt
 a spustí [testy dokumentace](../tests/test_docs.py).
-Stejná kontrola je součástí `just check` i CI. Ověřuje místní odkazy s cílem přímo za popiskem,
+Stejná kontrola je součástí `just check` i CI. Ověřuje místní odkazy s cílem u popisku nebo v definici,
 kotvy nadpisů, pojmenované kotvy a rozsahy řádků. Popisek může pokračovat na dalším řádku téhož
-odstavce. Odkazy na web při této kontrole zůstávají bez ověření.
+odstavce. [Webové odkazy](#kontrola-webových-odkazů) mají vlastní kontrolu.
 U [mapy nástrojů](../tools/README.md) také vyžaduje odkaz na každý modul, skript a styl v `tools/`.
 [Přehled testů](../tests/README.md) musí odkazovat na všechny testovací skripty a sdílené pomocné moduly.
 [Mapa rozhraní](../CzTax/README.md) musí odkazovat na každý modul v `CzTax/`. U [rozhodnutí o architektuře](../adrs/README.md)
@@ -190,6 +190,32 @@ Ověří otazníky i výpočet po doplnění syntetických částek.
 [Testy terminálu](../tests/test_terminal.py) spouštějí `cz-tax` na pseudoterminálu při různých šířkách
 a s přesměrovanými proudy. Ověřují také vypnutí barev, podrobné rozpisy, průběh a čisté výstupy pro agenty.
 Ukázky v README a rychlém startu se porovnávají s tabulkou při šířce 80 sloupců bez barev.
+
+### Kontrola webových odkazů
+
+`just check-links` projde verzované soubory z [výběru dokumentace](../tools/check_markdown.py).
+[Samostatná úloha na GitHubu](../.github/workflows/links.yml) ji spouští v pondělí v 05:17 UTC
+nebo na ruční pokyn. Běžné `just check-docs` a `just check` ověřují chování kontroly
+[na simulovaných odpovědích](../tests/test_links.py) bez přístupu k síti.
+
+- `just check-links --scope core` vybere odkazy z [instalace](rychly-start.md#instalace) a [návodu k EPO](epo.md),
+  stránky [veřejných formulářů](../validation/formulare/), soubory s uloženým otiskem a historické odkazy.
+- `just check-links --scope history` ověří jen odkazy na soubory tohoto projektu s plnou revizí na GitHubu.
+  Potřebuje místní historii Gitu. Přes `git show` ověří i kotvu nadpisu nebo rozsah řádků v tehdejším souboru.
+- Přidejte `--json` pro všechny výsledky včetně úspěšných. Pole `mista` obsahuje soubory a čísla řádků.
+
+[Kontrola](../tests/check_links.py) čte odkazy v Markdownu včetně definic a adres v lomených závorkách.
+Vynechá bloky kódu. Na webu ověří každou adresu jednou bez části za `#`. Při odmítnutí požadavku
+`HEAD` zkusí `GET`. Po HTTP 429 další adresy na témže webu vynechá a vypíše je k pozdějšímu ověření.
+
+Přesměrování vypíše s výslednou adresou. Výpadek serveru, vypršení času a omezený přístup jsou upozornění.
+U [dotazů na dosud nevydaná data OECD](../backlog/backlog_oecd_rok_2026.md) rozpozná odpověď
+`NoRecordsFound`. Běžná 404, chybějící revize nebo změna otisku ukončí kontrolu s chybou.
+
+U vybraných PDF a schémat XSD se porovnává [uložený otisk SHA-256](../tests/fixtures/web.py)
+s celým staženým souborem i po přesměrování. Při neshodě ověřte vydání, období a dopad změny
+na odkazované příklady. Teprve poté upravte otisk. U schématu znovu spusťte `just check-epo`.
+Kontrola sama otisky ani [záznamy vnějších případů](../validation/README.md) nemění.
 
 ### Kontrola pracovního XML
 

@@ -27,9 +27,11 @@ python3 -I tests/test_cli.py
 | Rozhraní | [Instalace a doplňování](test_environment.py), [terminál](test_terminal.py), [formátování a obsah HTML](test_presentation.py) a [pracovní XML pro EPO](test_epo.py) |
 | Podklady modelu | [Obnova znění](test_esel_extract.py), [citace](test_check_quotes.py) a [vnější případy](test_external_cases.py) |
 | Dokumentace | [Odkazy a spustitelné ukázky](test_docs.py), [přehled příkazů](command_reference.py) a [gramatika a katalog polí](test_grammar.py) |
+| Web | [Kontrola odkazů a otisků](check_links.py) a [testy odpovědí serveru bez sítě](test_links.py) |
 | Prohlížeč | [Ovládání a tisk HTML zpráv](test_report.py) |
 
-`just check-docs` spustí kontrolu dokumentace včetně Markdownu. `just check-epo` navíc oproti místním
+`just check-docs` spustí kontrolu dokumentace včetně Markdownu. [Web a historické revize](../doc/overeni.md#kontrola-webových-odkazů)
+ověří samostatně `just check-links`. Příkaz `just check-epo` navíc oproti místním
 testům EPO stáhne obě zveřejněná schémata XSD a ověří proti nim syntetické XML.
 [Kontrola v Chromu](../doc/overeni.md#kontrola-html-zprávy) má vlastní závislosti a běží zvlášť přes `just check-report`.
 
@@ -42,6 +44,7 @@ testům EPO stáhne obě zveřejněná schémata XSD a ověří proti nim syntet
 - [Čtení Markdownu](fixtures/markdown.py) prochází [uživatelské příklady](../examples/README.md).
   Testy načítají [doklady k DPH](e2e/zadani/0017.md) a [výpis brokera](e2e/zadani/0023.md) přímo z příloh zadání.
   Výpočet z výpisu porovnáváme s [přímo zadanými úhrny](fixtures/prenos.md).
+- [Otisky úředních souborů](fixtures/web.py) zahrnují i obě schémata XSD pro testy EPO.
 - [Přehled E2E zkoušek](e2e/README.md) sestavuje [generátor](e2e_index.py).
   [Příprava zkoušky](e2e_prepare.py) odděluje pracovní soubory profilů a návštěv.
   [Kontrola záznamů](test_e2e.py) ověřuje i [předání souborů](e2e/postup.md).
