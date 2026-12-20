@@ -4,6 +4,7 @@ import sys
 
 from cli_help import CliParser
 from model_cli import differences, money_json, read_scenarios, run_model
+from presentation import amount
 from scan import Series, UnreachableBoundary, crossing, plain
 
 KINDS = {"strop": "strop", "mez": "mez", "prah": "práh"}
@@ -41,13 +42,6 @@ def reserves(options, scenario, cash="auto", assessed=None):
             rows.append(row)
         result.append({"nazev": person["nazev"], "hranice": rows})
     return result
-
-
-def amount(value):
-    if value is None:
-        return "-"
-    text = f"{value:,.2f}" if value != int(value) else f"{int(value):,}"
-    return text.replace(",", " ").replace(".", ",")
 
 
 def table(variants):

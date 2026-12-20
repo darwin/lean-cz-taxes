@@ -145,11 +145,13 @@ def model_notes():
     return notes
 
 
-@lru_cache(maxsize=32)
+@lru_cache(maxsize=64)
 def nodes(source):
     act, version = source.split("_")
     with (ROOT / "sources/esbirka" / act / (version + ".jsonl")).open(encoding="utf-8") as file:
-        return {provision(n["path"]): (n["path"], normalized(n["text"])) for n in map(json.loads, file)}
+        # Prilozene JSONL cteme jednim pruchodem dekoderu. Normalizujeme jen pouzite uzly.
+        rows = json.loads("[" + ",".join(file) + "]")
+    return {provision(n["path"]): (n["path"], n["text"]) for n in rows}
 
 
 def witnesses(quotes, batch, year):
@@ -170,7 +172,7 @@ def witnesses(quotes, batch, year):
         act, reference_date = source.split("_")
         if source in annual and act.replace("-", "/") in active:
             key = provision(path)
-            ref_text = nodes(source)[key][1]
+            ref_text = normalized(nodes(source)[key][1])
             versions = active[act.replace("-", "/")]
             # Vlastni zneni ma prednost, jinak posledni prokazatelne shodny uzel v danem roce.
             dates = sorted(versions, key=lambda date: (source == act + "_" + date, date), reverse=True)
@@ -178,7 +180,7 @@ def witnesses(quotes, batch, year):
                 candidate = act + "_" + date
                 node = nodes(candidate).get(key)
                 if ((not q["since"] or date >= q["since"]) and (not q.get("until") or date <= q["until"])
-                        and node and node[1] == ref_text):
+                        and node and normalized(node[1]) == ref_text):
                     source, path = candidate, node[0]
                     break
             else:

@@ -6,7 +6,6 @@ from model_cli import form_notes
 from presentation import (HEADERS, calculation, component_changes, conditions, correction_status, correction_value,
                           display, paid_cash, purpose_label, settlement, signed, summary_line, tax_base_change)
 from scenario_reader import pointer
-from scenarios import displayed_fields
 
 
 def position(site):
@@ -165,6 +164,7 @@ def check(term, info, control):
 
 
 def show(term, data, groups, document):
+    from scenarios import displayed_fields
     labels = {"osvc": "Samostatná činnost", "pojistne": "Pojistné", "odpocty": "Odpočty",
               "platbyDane": "Platby daně", "osobni": "Osobní údaje", "tok": "Peněžní tok",
               "pausalniRezim": "Paušální režim", "odhad": "Parametry roku"}

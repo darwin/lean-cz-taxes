@@ -1,6 +1,6 @@
 """Strucny JSON pro rozhodovani bez sestaveni celeho dokladu. Poradi odpovida kontrole."""
 
-from presentation import conditions, paid_cash, row_cell
+from presentation import HEADLINES, conditions, paid_cash, row_cell
 import review
 from scenarios import input_changes
 
@@ -51,7 +51,6 @@ def annual(result, control, document):
 
 def linked(result, document):
     from linked import active_survey, comparable_delta, subject
-    from linked_report import HEADLINES
 
     control = result["kontrola"]
     data = overview(result, control, document)

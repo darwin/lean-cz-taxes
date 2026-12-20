@@ -6,9 +6,6 @@ import sys
 
 from model_cli import ROOT, money_json
 from private_files import write_private
-from scenario_reader import blocks, statements
-from scenarios import YEAR
-from source_batch import manifest
 from terminal import safe
 
 TEMPLATES = {
@@ -53,6 +50,8 @@ def catalogue(years, as_json, term):
 
 def render(name, year):
     """Posuneme jen hlavicky roku s odkazy a nadpis. V proze mohou byt i jina data."""
+    from scenario_reader import blocks, statements
+    from scenarios import YEAR
     path = ROOT / "examples/sablony" / (name + ".md")
     text = path.read_text(encoding="utf-8")
     lines = text.splitlines(keepends=True)
@@ -86,6 +85,7 @@ def choose(prompt, options, term):
 
 
 def create(args, term):
+    from source_batch import manifest
     years = sorted(map(int, manifest()["periods"]))
     target = args.file or args.out
     name = args.sablona

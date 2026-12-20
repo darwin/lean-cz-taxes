@@ -50,12 +50,18 @@ def cell_value(value):
 
 def money_json(value):
     """Zapise i desetinne castky jako JSON cisla bez mezikroku pres binarni float."""
+    if isinstance(value, str):
+        return json.encoder.encode_basestring(value)
+    if type(value) is int:
+        return str(value)
+    if value is None:
+        return "null"
     if isinstance(value, Decimal):
         if not value.is_finite():
             raise ValueError("Částka musí být konečná")
         return str(value)
     if isinstance(value, dict):
-        return "{" + ",".join(json.dumps(k, ensure_ascii=False) + ":" + money_json(v) for k, v in value.items()) + "}"
+        return "{" + ",".join(money_json(k) + ":" + money_json(v) for k, v in value.items()) + "}"
     if isinstance(value, list):
         return "[" + ",".join(money_json(item) for item in value) + "]"
     return json.dumps(value, ensure_ascii=False, allow_nan=False)

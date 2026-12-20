@@ -12,6 +12,11 @@ LABELS = {"danPoBonusu": "daň po bonusu", "danDppMimoPriznani": "daň DPP mimo 
           "obzp": "pojistné OBZP", "socialniZamestnance": "sociální pojistné zaměstnance",
           "zdravotniZamestnance": "zdravotní pojistné zaměstnance", "odvody": "odvody", "tokPoOdvodech": "čistý tok"}
 
+HEADLINES = {"osoba": ("danPoBonusu", "vyplaty", "tokPoOdvodech"),
+             "domacnost": ("danPoBonusu", "vyplaty", "tokPoOdvodech"),
+             "firma": ("naklad", "dan", "poDani", "nerozdeleno", "ostatnimHrube", "vyplaty"),
+             "sverenskyFond": ("dan", "poDani", "vyplaty", "vyplaceno", "zbyvaZisk", "zbyvaMajetek")}
+
 HEADERS = {"danPoBonusu": "Daň", "danDppMimoPriznani": "Daň DPP mimo přiznání",
            "danMzdyMimoPriznani": "Daň ze mzdy mimo přiznání",
            "zdravotni": "Zdravotní", "duchodove": "Důchodové", "obzp": "OBZP",
@@ -27,6 +32,19 @@ def display(value):
     if type(value) in (int, Decimal):
         return format(value, ",f" if isinstance(value, Decimal) else ",d").replace(",", " ").replace(".", ",")
     return money_json(value)
+
+
+def amount(value):
+    """Koruny s haleri pro tabulky hranic a zpravy."""
+    if value is None:
+        return "-"
+    if value == int(value):
+        return display(int(value))
+    return f"{value:,.2f}".replace(",", " ").replace(".", ",")
+
+
+def money(value):
+    return "neuvedeno" if value is None else amount(value) + " Kč"
 
 
 def signed(value):

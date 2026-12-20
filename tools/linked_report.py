@@ -6,7 +6,7 @@ import re
 import proofs
 from linked import GROUPS, PURPOSES, active_survey, comparable_delta, subject
 from model_cli import money_json
-from presentation import display, signed
+from presentation import HEADLINES, display, signed
 from scenario_views import location, notices
 from scenarios import displayed_fields
 from terminal import safe
@@ -18,10 +18,6 @@ LABEL = dict(danPoBonusu="Daň po bonusu", danCelkem="Daň celkem v ČR", odvody
              doplatekDane="Doplatek", zahraniciPoSrazce="Samostatně zadaná dividenda po srážce", naklad="Náklady na mzdy", dan="DPPO",
              poDani="Výsledek po dani", nerozdeleno="Zbývá ze staršího zisku", ostatnimHrube="Ostatním hrubého",
              vyplaceno="Vyplaceno hrubého", zbyvaZisk="Zbývá ze zisku", zbyvaMajetek="Zbývá z majetku")
-HEADLINES = {"osoba": ("danPoBonusu", "vyplaty", "tokPoOdvodech"),
-             "domacnost": ("danPoBonusu", "vyplaty", "tokPoOdvodech"),
-             "firma": ("naklad", "dan", "poDani", "nerozdeleno", "ostatnimHrube", "vyplaty"),
-             "sverenskyFond": ("dan", "poDani", "vyplaty", "vyplaceno", "zbyvaZisk", "zbyvaMajetek")}
 MODE = dict(zahranicniPodil="zahraniční podíl", zahranicniMatka="platba zahraniční matce",
             zahranicniOsvobozeni="doložené osvobození", danPlatce="daň plátce podle § 38s", srazka="srážka", bezVyplaty="bez výplaty", osvobozeno="osvobozeno",
             podminene="podmíněné osvobození", chybiPodklady="chybí podklady k osvobození",

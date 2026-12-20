@@ -121,7 +121,8 @@ Každý druh přispívá do základu samostatně, pro příjmové testy se sčí
   Příkaz `just update-previews` po stejné kontrole obnoví náhledy zprávy a terminálu.
 - `just check` spustí úplnou kontrolu včetně zdrojových znění, citací a vnějších případů.
 - `just bench` změří medián ze tří samostatných běhů každého příkazu na syntetických scénářích.
-  Porovnávejte na stejném stroji. Měření zahrnuje start procesů a sestavení výstupu, který se neukládá.
+  Porovnávejte na stejném stroji. Měření zahrnuje start procesů, sestavení výstupu a jeho velikost v bajtech.
+  Zvlášť měří plný doklad a souhrn pro OSVČ i společníka. Výstupy zůstávají jen v paměti.
 
 `dpfo --bundle` předá nástrojům rozbalený vstup, výsledky, citace a [katalog vět](../model/CzTax/Proofs.lean).
 `cz-tax` z nich sestaví stejný doklad jako `dpfo --json`. Při hledání hranic se znovu použije výchozí

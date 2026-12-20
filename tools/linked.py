@@ -426,7 +426,6 @@ def vat_command(data, args):
 
 
 def execute(args, document, notify, term=None):
-    from linked_report import compact, render, text
     if document.series:
         import linked_years
         return linked_years.execute(args, document, notify)
@@ -460,6 +459,7 @@ def execute(args, document, notify, term=None):
                 row["odvozeno"] = derived_sources(row, result["doklady"])
     result["oddeleno"] = document.detached
     if args.command == "report":
+        from linked_report import render
         return render(result, args.html)
     if args.json:
         if args.command == "check":
@@ -468,6 +468,7 @@ def execute(args, document, notify, term=None):
         if args.command == "diff":
             return money_json([v for v in result["varianty"] if "zaklad" in v or v["nazev"] in document.detached])
         return money_json(result)
+    from linked_report import compact, text
     if term and args.command in ("diff", "run") and not args.detail and not result["pruzkum"]:
         output = compact(term, result, args.command)
     else:

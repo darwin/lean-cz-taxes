@@ -7,8 +7,6 @@ import sys
 import completion
 import doctor
 import epo
-import proofs
-import report
 import review
 import scenario_catalog
 import scenario_init
@@ -18,11 +16,12 @@ import years
 from cli_help import ScenarioParser
 from model_cli import DPFO, build_receipt, model_output, money_json, run_lake, run_model, with_quotes
 from progress import Progress
-from scenarios import ScenarioError, Source, compile_document, detailed, displayed_fields, input_changes
+from scenario_reader import ScenarioError, Source
 from terminal import terminal
 
 
 def positions(sources):
+    from scenarios import detailed
     return {key: site.position() for key, site in detailed(sources).items()}
 
 
@@ -51,6 +50,7 @@ def pending(document, as_json, term, handover=False):
 
 def show(document, computed, as_json, term):
     """Hodnoty bere primo z rozbaleneho vstupu. Prenosy mezi roky maji vlastni doklad."""
+    from scenarios import displayed_fields
     groups = []
     root = document.options.sources({})
     if document.series:
@@ -109,6 +109,7 @@ def show(document, computed, as_json, term):
 
 def diff(document, computed, control, args, term):
     """Zmeny skutecnych vstupu proti rodici a rozdily spocitane Leanem za kazdou osobu."""
+    from scenarios import input_changes
     variants = computed["vstup"]["varianty"]
     by_name = {v["nazev"]: v for v in variants}
     results = iter(enumerate(computed["varianty"]))
@@ -150,6 +151,7 @@ def diff(document, computed, control, args, term):
         return money_json(comparisons)
     if term:
         return views.diff(term, computed, comparisons, control, args.detail)
+    from presentation import money
     lines = []
     for c in comparisons:
         lines.append(f"{c['nazev']} proti variantě {c['zaklad']}")
@@ -161,13 +163,13 @@ def diff(document, computed, control, args, term):
             continue
         delta = c["rozdily"][0]
         if purpose not in ("tok", "odvody"):
-            lines.append(f"  {label}, rozdíl {report.money(delta[field])}")
+            lines.append(f"  {label}, rozdíl {money(delta[field])}")
             if "ucast" in delta:
                 lines.append(f"  účast na pojištění {delta['ucast']['pred'] or '—'} → {delta['ucast']['po'] or '—'}")
         else:
             cash = delta["tokPoOdvodech"]
-            detail = "čistý tok nelze porovnat" if cash is None else f"rozdíl čistého toku {report.money(cash)}"
-            lines.append(f"  rozdíl odvodů {report.money(delta['odvody'])}, {detail}")
+            detail = "čistý tok nelze porovnat" if cash is None else f"rozdíl čistého toku {money(cash)}"
+            lines.append(f"  rozdíl odvodů {money(delta['odvody'])}, {detail}")
     return review.with_warnings("\n".join(lines) or "Žádná odvozená varianta.", control)
 
 
@@ -274,9 +276,11 @@ def execute(args, document, term, notify):
         output = (views.run(term, result, control, args.detail) if term
                   else review.present(model_output(data).rstrip("\n"), control))
         if args.vety:
+            import proofs
             output += proofs.appendix(build_receipt(result, quotes, document.notes()), term=term)
         return output
     if args.command == "report":
+        import report
         receipt, _, parts = report.build_data(result, quotes, control, notify, document.notes())
         return report.render(receipt, parts, args.html).rstrip("\n")
     if args.command == "years":
@@ -482,6 +486,7 @@ def main():
                 data, files, doc = read_input(args.file, args.root, args.varianta, args.ready, args.pruzkum, args.vyklady)
                 output = execute_snapshot(args, data, files, doc, term, notify)
             else:
+                from scenarios import compile_document
                 listing = args.command == "pending"
                 doc = compile_document(args.file, args.root, names=getattr(args, "varianta", []),
                                        ready=getattr(args, "ready", False), pending=listing, parents=args.command == "diff",

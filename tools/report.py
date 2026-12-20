@@ -6,18 +6,14 @@ import proofs
 import review
 from cli_help import CliParser
 from model_cli import build_receipt, expand_scenarios, form_notes, read_with_document, with_quotes
-from presentation import LABELS, conditions, correction_value, paid_cash, settlement, tax_base_change
+from presentation import LABELS, conditions, correction_value, money, paid_cash, settlement, tax_base_change
 from progress import silent, track
 from report_html import html
-from reserves import amount, reserves
+from reserves import reserves
 
 KINDS = {"strop": "strop", "mez": "mez", "prah": "práh"}
 # Kolik nejblizsich hranic zprava u varianty uvede.
 NEAREST = 3
-
-
-def money(value):
-    return "neuvedeno" if value is None else amount(value) + " Kč"
 
 
 def citation(quote):

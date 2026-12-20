@@ -3,10 +3,7 @@
 from itertools import groupby
 from pathlib import Path
 
-import epo_transfer
 import epo_xml
-from epo_fields import from_scenario
-from epo_transfer import STATES
 from model_cli import money_json
 from presentation import display, signed
 from private_files import write_private
@@ -55,6 +52,7 @@ def formatted(row, key):
 
 
 def render(data, term):
+    from epo_transfer import STATES
     term = term or Terminal(150, False)
     check = "pocty" in data
     lines = [term.line(f"{data['formular']} · {data['rok']} · {data['varianta']}", "bold")]
@@ -98,6 +96,8 @@ def render(data, term):
 
 
 def execute(args, term, notify):
+    import epo_transfer
+    from epo_fields import from_scenario
     notify("Načítám přiznání")
     source = args.xml if args.operation == "check" else getattr(args, "base", None)
     base = epo_xml.read(source) if source else None

@@ -8,15 +8,13 @@ import review
 from cli_help import CliParser
 from model_cli import (EMPLOYMENT_INPUTS, annual_options, cell_value, form_notes, money_json,
                        read_with_document, run_model, single_person_batch)
+from presentation import LABELS, display
 from progress import silent, track
 
 YEAR_KEYS = {"rok", "varianta", "zmeny", "mesicPrehledu", "odhad", "lhutaPriznani"}
-AMOUNTS = {
-    "danPoBonusu": "daň po bonusu", "danDppMimoPriznani": "daň DPP mimo přiznání",
-    "danMzdyMimoPriznani": "daň ze mzdy mimo přiznání", "zdravotni": "zdravotní OSVČ",
-    "duchodove": "důchodové OSVČ", "obzp": "zdravotní OBZP", "socialniZamestnance": "sociální zaměstnance",
-    "zdravotniZamestnance": "zdravotní zaměstnance", "odvody": "odvody celkem", "tokPoOdvodech": "tok po odvodech",
-}
+AMOUNTS = dict(LABELS, zdravotni="zdravotní OSVČ", duchodove="důchodové OSVČ", obzp="zdravotní OBZP",
+               socialniZamestnance="sociální zaměstnance", zdravotniZamestnance="zdravotní zaměstnance",
+               odvody="odvody celkem", tokPoOdvodech="tok po odvodech")
 # Pole, ktera patri jen svemu roku. Do dalsiho roku se nededi, plni je prenos nebo vstup toho roku.
 YEARLY = (("broker",), ("drivejsiZtraty",), ("platbyDane",), ("osvc", "prechod"), ("ostatni", "derivaty"),
           ("ostatni", "skupinyDerivatu"), ("volbaVykladu",),
@@ -294,7 +292,7 @@ def shift(years, field, value, origin):
 def cell(value):
     if isinstance(value, dict):
         return f"{value['citatel']}/{value['jmenovatel']}"
-    return "-" if value is None else f"{value:,}".replace(",", " ")
+    return "-" if value is None else display(value)
 
 
 def reference_label(info):

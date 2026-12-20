@@ -8,10 +8,10 @@ import shutil
 import sys
 
 from model_cli import DPFO, MODEL, ROOT, build_receipt, money_json, with_quotes
-from snapshots import file_digest, model_paths, repository
 
 
 def version():
+    from snapshots import file_digest, model_paths, repository
     config = (MODEL / "lakefile.toml").read_text(encoding="utf-8")
     number = re.search(r'^version\s*=\s*"([^"]+)"', config, re.M)
     revision, dirty = repository([p.relative_to(ROOT).as_posix() for p in model_paths()])
