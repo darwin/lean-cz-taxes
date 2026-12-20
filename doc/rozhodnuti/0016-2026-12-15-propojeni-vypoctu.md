@@ -1,6 +1,6 @@
-# ADR 0016 – Oddělené výpočty mezd, daně firmy a DPH
+# Rozhodnutí 0016 – Oddělené výpočty mezd, daně firmy a DPH
 
-Datum: 2026-12-15 · Status: accepted
+Datum: 2026-12-15 · Stav: přijato
 
 ## Kontext
 
@@ -10,9 +10,9 @@ dostupná firmě po zdanění liší od peněz vyplacených společníkovi.
 
 ## Rozhodnutí
 
-[Při propojení výpočtů](../doc/rozvoj.md#jak-propojit-výpočty) zachováváme, komu
+[Při propojení výpočtů](../rozvoj.md#jak-propojit-výpočty) zachováváme, komu
 částka patří, kdy vznikla a kdy byla zaplacena. Mzdy rozlišují vztah, plátce a měsíc.
-[DPPO](../doc/dppo.md) vychází z doloženého účetního výsledku a úprav. [DPH](../doc/dph.md)
+[DPPO](../dppo.md) vychází z doloženého účetního výsledku a úprav. [DPH](../dph.md)
 má vlastní evidenci plnění a plateb. Pro srovnání forem podnikání předáváme příslušné
 částky mezi samostatnými výpočty.
 
@@ -23,7 +23,7 @@ pro daň firmy uvnitř hledání mzdy by mohl dát jiný výsledek než výpoče
 
 ## Dopady
 
-[Porovnání forem podnikání](../tools/legal_form.py) musí zachovat rozdíly mezi
+[Porovnání forem podnikání](../../tools/legal_form.py) musí zachovat rozdíly mezi
 účtováním a inkasem. Při hledání mzdy se pro každou volbu přepočítá její náklad,
 daň firmy i čistý příjem společníka. Účetní podklady dodává uživatel.
 

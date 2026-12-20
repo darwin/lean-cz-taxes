@@ -1,6 +1,6 @@
-# ADR 0003 – Společné období pravidel a výslovné předpoklady
+# Rozhodnutí 0003 – Společné období pravidel a výslovné předpoklady
 
-Datum: 2026-12-09 · Status: accepted
+Datum: 2026-12-09 · Stav: přijato
 
 ## Kontext
 
@@ -9,11 +9,11 @@ Při porovnání s formulářem za starší rok by pak nebylo jasné, odkud rozd
 
 ## Rozhodnutí
 
-[Parametry v Leanu](../CzLaw/Zdp/Dpfo/Params.lean) vážou vyhlášené hodnoty a pravidla
+[Parametry v Leanu](../../CzLaw/Zdp/Dpfo/Params.lean) vážou vyhlášené hodnoty a pravidla
 na společné období. Stejné období platí pro daň i pojistné. Pro každé podporované
 období ověřujeme také příslušná znění a citace.
 
-[Odhad dalšího roku](../doc/vstup/roky.md#rok-bez-vyhlášených-parametrů) uvádí zvlášť
+[Odhad dalšího roku](../vstup/roky.md#rok-bez-vyhlášených-parametrů) uvádí zvlášť
 období použitých pravidel a předpoklad o mzdách. `Assumption` nenese atribut `law_rule`
 ani citaci. Věty pro vyhlášená období vyžadují `[p.Enacted]`.
 
@@ -24,7 +24,7 @@ Kopie celého modelu pro každý rok by vyžadovala opakovat i důkazy nezměně
 
 ## Dopady
 
-[Přidání období](../doc/vyvoj.md#jak-přidat-zdaňovací-období) zahrnuje kontrolu
+[Přidání období](../vyvoj.md#jak-přidat-zdaňovací-období) zahrnuje kontrolu
 starších roků. Doklad odhadu musí ukázat použité předpoklady a vynechat citace
 hodnot, které jsme nahradili.
 

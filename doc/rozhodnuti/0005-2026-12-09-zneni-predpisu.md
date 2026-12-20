@@ -1,6 +1,6 @@
-# ADR 0005 – Reprodukovatelný výběr znění z e-Sbírky
+# Rozhodnutí 0005 – Reprodukovatelný výběr znění z e-Sbírky
 
-Datum: 2026-12-09 · Status: accepted
+Datum: 2026-12-09 · Stav: přijato
 
 ## Kontext
 
@@ -10,8 +10,8 @@ určit, se kterými texty jsme tehdy pracovali.
 
 ## Rozhodnutí
 
-[Manifest](../sources/manifest.json) určuje vydání, otisky archivů, účinnost znění
-a očekávaný počet uzlů. Do repozitáře ukládáme [vybrané texty](../sources/README.md)
+[Manifest](../../sources/manifest.json) určuje vydání, otisky archivů, účinnost znění
+a očekávaný počet uzlů. Do repozitáře ukládáme [vybrané texty](../../sources/README.md)
 jako JSONL pro nástroje a Markdown pro čtenáře. Pro každý předpis a období zahrnujeme
 znění účinné na začátku období a všechny změny v jeho průběhu.
 
@@ -22,7 +22,7 @@ exportu. Pouhé znění ke konci roku by vynechalo dříve účinné části.
 
 ## Dopady
 
-Běžná kontrola ověří přiložené soubory bez sítě. [Obnova zdrojů](../doc/vyvoj.md#zdroj-dat)
+Běžná kontrola ověří přiložené soubory bez sítě. [Obnova zdrojů](../vyvoj.md#zdroj-dat)
 je samostatný krok. Po změně denního exportu potřebujeme pro zopakování původní
 extrakce archiv odpovídajícího vydání.
 

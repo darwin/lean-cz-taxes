@@ -12,7 +12,7 @@ from model_cli import ROOT
 def documents():
     yield from sorted(ROOT.glob("*.md"))
     results = ROOT / "tests/e2e/vysledky"
-    for folder in ("CzLaw", "CzFixes", "CzViews", "CzTax", "adrs", "doc", "backlog", "examples", "skills",
+    for folder in ("CzLaw", "CzFixes", "CzViews", "CzTax", "doc", "backlog", "examples", "skills",
                    "tools", "tests", "validation"):
         for path in sorted((ROOT / folder).rglob("*.md")):
             # Soubory predane agentem uchovavame po bajtech, i kdyz obsahuji chybu.

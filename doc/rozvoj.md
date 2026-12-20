@@ -71,8 +71,9 @@ Při volbě mezi mzdou a výplatou zisku se může změnit osobní daň, i když
 stále stejná možnost. Chceme proto umět odpovědět na dvě otázky. O kolik změní výklad výsledek?
 Změní také rozhodnutí při daném cíli?
 
-[CzViews](../adrs/0025-2026-12-20-czviews.md) odpovídá na první otázku u [dvou skupin derivátů](../examples/scenare/vyklady.md)
-v jednom roce. Lze oddělit dopad seskupení od formulářových korekcí a vrátit se k původním dokladům.
+[CzViews](rozhodnuti/0025-2026-12-20-czviews.md) odpovídá na první otázku u
+[dvou skupin derivátů](../examples/scenare/vyklady.md) v jednom roce. Lze oddělit dopad seskupení
+od formulářových korekcí a vrátit se k původním dokladům.
 U [společníka tří firem](propojene-scenare.md#změní-výklad-výběr-firmy) zjistíme i to, kdy výklad změní vítěze.
 Z [vypořádání kontraktů](kontrakty.md) zjistíme dopad společného druhu s kryptoaktivy, roku platby
 i zacházení s prémií u konkrétních akcií. Posouzení pro jednotlivé obchody zůstává otevřené.

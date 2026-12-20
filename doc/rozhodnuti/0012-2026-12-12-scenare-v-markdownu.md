@@ -1,6 +1,6 @@
-# ADR 0012 – Čitelný scénář v Markdownu nad vstupním JSON
+# Rozhodnutí 0012 – Čitelný scénář v Markdownu nad vstupním JSON
 
-Datum: 2026-12-12 · Status: accepted
+Datum: 2026-12-12 · Stav: přijato
 
 ## Kontext
 
@@ -10,10 +10,10 @@ mezi variantami a vidět, co se změnilo proti plánu.
 
 ## Rozhodnutí
 
-[Scénář](../doc/scenare.md) je běžný Markdown. Překladač čte bloky `dane`,
+[Scénář](../scenare.md) je běžný Markdown. Překladač čte bloky `dane`,
 ponechává prostor pro volnou prózu a propojuje místní podklady příkazem `pouzij`.
-U ročních variant DPFO využívá [stávající JSON](../doc/vstup.md). Dědění přes
-`zaklad` a výpočet rozdílů obstarává [Lean](../CzTax/Variants.lean).
+U ročních variant DPFO využívá [stávající JSON](../vstup.md). Dědění přes
+`zaklad` a výpočet rozdílů obstarává [Lean](../../CzTax/Variants.lean).
 Překladač uchovává vazbu na zdrojové řádky a neobsahuje daňová pravidla.
 
 ## Zamítnuté alternativy
@@ -23,12 +23,12 @@ vstupu rozhodovala konverzace s agentem, jiný člověk by ho ze souboru nezopak
 
 ## Dopady
 
-[Instrukce pro agenta](../skills/cz-taxes/SKILL.md) vedou k práci se stejnými
+[Instrukce pro agenta](../../skills/cz-taxes/SKILL.md) vedou k práci se stejnými
 soubory a příkazy, jaké má k dispozici uživatel. Změnu sdíleného podkladu uvidí
 každý scénář, který ho načte. Původ hodnot lze dohledat přes `show`.
 
 ## Historie
 
-V `db5813b` jsme na [třech příbězích](../doc/pribehy.md) popsali práci se scénářem.
+V `db5813b` jsme na [třech příbězích](../pribehy.md) popsali práci se scénářem.
 Následoval překlad Markdownu v `bf66780`, instrukce pro agenta v `d76b951`
 a zkouška předání rozpracovaných scénářů v `70b3bd4`.

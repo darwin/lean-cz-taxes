@@ -1,6 +1,6 @@
-# ADR 0013 – Úplnost a srovnatelnost podle účelu výpočtu
+# Rozhodnutí 0013 – Úplnost a srovnatelnost podle účelu výpočtu
 
-Datum: 2026-12-12 · Status: accepted
+Datum: 2026-12-12 · Stav: přijato
 
 ## Kontext
 
@@ -9,12 +9,12 @@ Ve zkoušce srovnání OSVČ se po vynechání údajů o pojistném objevila zd�
 
 ## Rozhodnutí
 
-Rozlišujeme [známou nulu, odhad a neznámou hodnotu](../doc/scenare.md#odhady-a-chybějící-údaje).
-Vynechané pole se řídí [výchozími hodnotami](../doc/vstup.md#výchozí-hodnoty).
+Rozlišujeme [známou nulu, odhad a neznámou hodnotu](../scenare.md#odhady-a-chybějící-údaje).
+Vynechané pole se řídí [výchozími hodnotami](../vstup.md#výchozí-hodnoty).
 S odhadem `~` se počítá a uživatel na něj dostane upozornění. Otazník `?` výpočet
 vybrané varianty zastaví. Původ a stav údaje se dědí s hodnotou a zůstávají u podkladů.
 
-Nad platným vstupem posuzujeme [úplnost podle účelu](../doc/scenare.md#stačí-údaje-pro-moji-otázku).
+Nad platným vstupem posuzujeme [úplnost podle účelu](../scenare.md#stačí-údaje-pro-moji-otázku).
 Nesrovnatelné varianty ve zprávě vyčleníme z pořadí. Při `--strict` kontrola
 neúplný nebo nesrovnatelný výsledek pro daný účel odmítne.
 

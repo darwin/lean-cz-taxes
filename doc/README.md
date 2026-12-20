@@ -58,7 +58,9 @@
   [CzFixes](../CzFixes/README.md) · [CzTax](../CzTax/README.md)
 - [Mapa nástrojů](../tools/README.md) · [Zdrojová znění předpisů](../sources/README.md)
 - [Dopad návrhu zákona](aviza.md) · [Lexifina](lexifina.md) · [Příbuzné projekty](pribuzne-projekty.md)
-- [Rozhodnutí o architektuře](../adrs/README.md) vysvětlují například [oddělení korekcí](../adrs/0011-2026-12-12-korekce-formularu.md),
-  [uchování výsledku](../adrs/0014-2026-12-12-snimky-vypoctu.md) a [verzování scénářů](../adrs/0017-2026-12-15-verze-scenaru.md).
+- [Rozhodnutí o modelu a nástrojích](rozhodnuti/README.md) vysvětlují, proč
+  [oddělujeme korekce podle formulářů](rozhodnuti/0011-2026-12-12-korekce-formularu.md), jak
+  [uchováváme výsledek](rozhodnuti/0014-2026-12-12-snimky-vypoctu.md) a jak
+  [verzujeme scénáře](rozhodnuti/0017-2026-12-15-verze-scenaru.md).
 - [Rozvoj modelu](rozvoj.md) · [Náměty a rešerše](namety/README.md) · [Backlog](../BACKLOG.md) ·
   [Pravidla pro přispěvatele](../AGENTS.md)

@@ -9,8 +9,9 @@ hranice modelu drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
 
 ## Pravidla
 
-- **[Rozhodnutí o architektuře](adrs/README.md)** eviduj v `adrs/` se stálým číslem, datem a odkazem z indexu.
-  U změn zápisu dodržuj [pravidla verzování scénářů](adrs/0017-2026-12-15-verze-scenaru.md).
+- **[Rozhodnutí o modelu a nástrojích](doc/rozhodnuti/README.md)** eviduj v `doc/rozhodnuti/` se stálým číslem,
+  datem a odkazem z přehledu. U změn zápisu dodržuj
+  [pravidla verzování scénářů](doc/rozhodnuti/0017-2026-12-15-verze-scenaru.md).
 - **Markdown** zalamuj na 120 znaků podle [.rumdl.toml](.rumdl.toml). Formátuj jen přes `just rumdl-fmt`
   a projdi diff včetně odkazů, ukázek a bloků `dane`. Výběr dokumentů sdílí rumdl s testy dokumentace.
   Generovaná znění v `sources/esbirka/` ověřuje manifest.
@@ -23,7 +24,8 @@ hranice modelu drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
   Neznámé údaje nedoplňuj odhadem. Přehled obnov příkazem `just e2e-index`.
   V [komentovaných rozhovorech](examples/rozhovory.md) odkazuj na zadání a konkrétní revizi přepisu.
   Kopie plánů ani příloh tam neukládej. Očekávané chování modelu ověřuj i nezávisle na odpovědích agentů.
-  Samostatné ukázky v `examples/` ověřuj přímo podle [ADR 0022](adrs/0022-2026-12-19-testy-a-overeni.md).
+  Samostatné ukázky v `examples/` ověřuj přímo podle
+  [rozhodnutí 0022](doc/rozhodnuti/0022-2026-12-19-testy-a-overeni.md).
 - **Struktura `CzLaw/<předpis>/<téma>/`.** Kořen `CzLaw` je české právo, pod ním předpis podle zažité zkratky nebo
   krátkého názvu (`Zdp` = 586/1992 Sb., `Dph` = 235/2004 Sb., `DanovyRad` = 280/2009 Sb., `ZdravotniPojistne` = 592/1992
   Sb., `SocialniPojistne` = 589/1992 Sb.) a pod ním téma (`Zdp/Dpfo`, `Zdp/Dppo`, `Zdp/Mzdy`, `Zdp/PausalniRezim`,
@@ -31,7 +33,8 @@ hranice modelu drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
   společné věci (peníze, citace) leží přímo v `CzLaw/`. Názvy modulů UpperCamelCase podle konvence Leanu.
 - **Spustitelné výklady** patří do [`CzViews/`](CzViews/README.md). Smějí importovat jen `CzLaw` z knihoven
   projektu, nemají vlastní `law_rule` ani citace předpisu. V `CzTax` se vybraný výklad použije před
-  korekcemi. ID, revizi, předpoklady a přiřazení vstupů zachovej v dokladu podle [ADR 0025](adrs/0025-2026-12-20-czviews.md).
+  korekcemi. ID, revizi, předpoklady a přiřazení vstupů zachovej v dokladu podle
+  [rozhodnutí 0025](doc/rozhodnuti/0025-2026-12-20-czviews.md).
 - **Korekce** patří do samostatné knihovny [`CzFixes/`](CzFixes/README.md). Ta smí importovat `CzLaw`.
   Opačný import je zakázaný. Korekce nemají `law_rule` ani citace předpisu. Korekce podle formulářů
   patří do `CzFixes/Formulare/`. Každá má stálé ID, důvod, přesné hodnoty před úpravou a po ní
@@ -110,7 +113,7 @@ Scope je oblast repa, ne typ změny.
   | `tools` | skripty v `tools/` |
   | `tests` | společné vybavení testů a zkoušky s agenty v `tests/` |
   | `sources` | texty předpisů v `sources/esbirka/` |
-  | `docs` | `README.md`, `doc/`, `adrs/`, `AGENTS.md` |
+  | `docs` | `README.md`, `doc/`, `AGENTS.md` |
   | `build` | `lakefile.toml`, `lean-toolchain`, `lake-manifest.json`, `justfile`, CI |
 
   Nový předpis nebo téma dostane jednoslovný scope odvozený od svého adresáře.

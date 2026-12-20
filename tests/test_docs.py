@@ -177,8 +177,8 @@ class DocumentationTests(TerminalCase):
         files = {path.relative_to(folder).as_posix() for path in paths}
         self.assertEqual(files - set(LINK.findall(index)), set(), f"Doplňte odkazy v {folder.name}/README.md")
 
-    def test_adr_index(self):
-        folder = ROOT / "adrs"
+    def test_decision_index(self):
+        folder = ROOT / "doc/rozhodnuti"
         index = (folder / "README.md").read_text(encoding="utf-8")
         # Cisla vyrazenych rozhodnuti mohou v rade chybet.
         expected = []
@@ -192,7 +192,7 @@ class DocumentationTests(TerminalCase):
             self.assertGreater(int(number), previous, path.name)
             previous = int(number)
             text = path.read_text(encoding="utf-8")
-            heading = re.match(rf"# ADR {number} – (.+)\n\nDatum: {date} · Status: ", text)
+            heading = re.match(rf"# Rozhodnutí {number} – (.+)\n\nDatum: {date} · Stav: ", text)
             self.assertIsNotNone(heading, path.name)
             expected.append(f"| {number} | {date} | [{heading[1]}]({path.name}) |")
         self.assertEqual([line for line in index.splitlines() if re.match(r"\| [0-9]", line)], expected)

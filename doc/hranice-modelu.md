@@ -93,7 +93,7 @@ zakládá povinnost přímo odstavec 7.
   [Spárované prodeje](vstup/prijmy.md#spárované-prodeje-akcií) vyžadují úplný výpis za rok, přímé nabytí,
   přiřazené náklady a nulovou zahraniční srážku. Výběr kusů a přeměny model neřeší. Celá dávka vázaná
   na opci patří do [vypořádání akciemi](kontrakty.md#vypořádání-akciemi).
-- [Výklady celých Kč](../adrs/0028-2026-12-20-zapocet.md) pro roky 2025–2027 používají společný směr
+- [Výklady celých Kč](rozhodnuti/0028-2026-12-20-zapocet.md) pro roky 2025–2027 používají společný směr
   pro všechny státy, daně i příjmy v porovnání. U ručních výdajů v obecném základu zkoušejí také zaokrouhlení
   obou úhrnů před odečtením. Ručně zadané příjmy v dílčích základech i částky podle § 10 zůstávají pevné.
   Porovnání pokrývá jeden rok a jednoho investora bez spolupráce manželů. Nelze v něm současně měnit

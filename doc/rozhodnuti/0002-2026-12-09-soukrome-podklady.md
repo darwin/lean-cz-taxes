@@ -1,6 +1,6 @@
-# ADR 0002 – Soukromé podklady mimo veřejný projekt
+# Rozhodnutí 0002 – Soukromé podklady mimo veřejný projekt
 
-Datum: 2026-12-09 · Status: accepted
+Datum: 2026-12-09 · Stav: přijato
 
 ## Kontext
 
@@ -10,7 +10,7 @@ poznámky, jména souborů nebo přílohy pracovního přiznání prozradit, kom
 ## Rozhodnutí
 
 Do repozitáře patří pouze syntetické scénáře včetně prózy a vložených podkladů.
-[Soukromé soubory](../doc/podklady.md) spravuje uživatel mimo projekt a místním nástrojům
+[Soukromé soubory](../podklady.md) spravuje uživatel mimo projekt a místním nástrojům
 je předává cestou. Stejnou hranici dodržujeme u výsledků, snímků, pracovního XML,
 popisů chyb a zpráv commitů.
 
@@ -22,7 +22,7 @@ jména ze skutečného případu by ponechalo kombinaci údajů, podle které ho
 ## Dopady
 
 Pro regresní test sestavíme umělý případ se stejnou vlastností. Při předání práce
-[agentovi](../doc/s-agentem.md#první-návštěva) záleží i na tom, ke kterým údajům
+[agentovi](../s-agentem.md#první-návštěva) záleží i na tom, ke kterým údajům
 má přístup jeho poskytovatel. Místní běh výpočtu tuto otázku sám neřeší.
 
 ## Historie

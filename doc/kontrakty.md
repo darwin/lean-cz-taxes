@@ -45,7 +45,7 @@ U posledních dvou uveďte `akcie` a `pocetAkcii`, stejná pole patří k návaz
 Poplatky ze samostatného `broker.nakladyKontraktu` se připojí k řádku jako `nakladyKontraktu.ID`.
 Pro každou platbu platí [kontroly kurzu](vstup/prijmy.md#výpis-brokera).
 Přehled ukazuje pohyby z těchto kontraktů před českou daní. U osoby ještě potvrďte skutečné pohyby
-podle [pravidel toku](../adrs/0024-2026-12-20-tok-brokera.md). Odstraňte odpovídající ruční částky z `dalsiTok`.
+podle [pravidel toku](rozhodnuti/0024-2026-12-20-tok-brokera.md). Odstraňte odpovídající ruční částky z `dalsiTok`.
 
 ## Porovnání dopadu na daň
 

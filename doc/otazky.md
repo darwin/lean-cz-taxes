@@ -170,7 +170,8 @@ stanoví pro výpočty s ukazateli přesnost na dvě desetinná místa a zakazuj
 uvádět částky v celých Kč.
 
 **Částečně vyřešeno 19. 12. 2026.** U procentních výdajů podle § 7 a § 9 máme pro roky 2025 a 2026
-[doložený postup EPO](#výdaje-procentem-a-dopad-na-pojistné). Podle [ADR 0011](../adrs/0011-2026-12-12-korekce-formularu.md)
+[doložený postup EPO](#výdaje-procentem-a-dopad-na-pojistné).
+Podle [rozhodnutí 0011](rozhodnuti/0011-2026-12-12-korekce-formularu.md)
 ho reprodukují [korekce `formular.vydaje-7` a `formular.vydaje-9`](../CzFixes/Formulare/Zdp/Dpfo.lean).
 U [stropu odpočtu darů](#strop-darů-v-přiznání-za-roky-2025-a-2026) zůstává otevřené, jak převést haléře
 na celé koruny. Částku zadává poplatník a EPO ji v ověřených případech převzalo beze změny.
@@ -433,7 +434,7 @@ Ověřit také, zda se celá částka podle [§ 38f odst. 3](../sources/esbirka/
 z rozdílu, nebo z již celokorunových úhrnů příjmů a výdajů. Obojí může dát jiný výsledek.
 
 Model umí [porovnat směry i pořadí odpočtu výdajů](vstup/prijmy.md#částky-po-přepočtu-měny).
-Pro jeden výpočet ponechává [ADR 0028](../adrs/0028-2026-12-20-zapocet.md) potvrzené celé Kč.
+Pro jeden výpočet vyžadujeme [potvrzené částky v celých Kč](rozhodnuti/0028-2026-12-20-zapocet.md).
 K rozhodnutí potřebujeme metodiku nebo úřední příklad s původní měnou, kurzem a výslednými řádky.
 Korekce koeficientu na řádku 324 v `CzFixes` řeší až následující krok.
 

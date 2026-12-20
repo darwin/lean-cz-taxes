@@ -1,24 +1,24 @@
-# ADR 0019 – Pojmenované doklady v Markdownu a CSV
+# Rozhodnutí 0019 – Pojmenované doklady v Markdownu a CSV
 
-Datum: 2026-12-19 · Status: accepted
+Datum: 2026-12-19 · Stav: přijato
 
 ## Kontext
 
-U [obchodu dvou firem](../examples/scenare/obchod.md) mění druhá varianta den úhrady.
+U [obchodu dvou firem](../../examples/scenare/obchod.md) mění druhá varianta den úhrady.
 Při zápisu seznamem JSON bylo nutné zopakovat celý prodej i celý nákup. Přitom stačí určit jednu platbu
 a den zaplacení u protistrany. Při větším počtu dokladů navíc uživatel často vede evidenci v tabulce.
 
 ## Rozhodnutí
 
-1. [Skupina polí](../doc/scenare.md#skupiny-polí) je zkratka pro společnou část cesty v bloku `dane`.
+1. [Skupina polí](../scenare.md#skupiny-polí) je zkratka pro společnou část cesty v bloku `dane`.
    [Verze 1](0017-2026-12-15-verze-scenaru.md) nadále přijímá i celé seznamy JSON.
 2. Doklad určujeme stálým ID. Platbu nebo uplatnění odpočtu určuje jméno uvnitř dokladu.
-   [Ruční zápis](../examples/scenare/dph.md) a [tabulky CSV](../examples/scenare/dph-csv.md) vytvářejí
+   [Ruční zápis](../../examples/scenare/dph.md) a [tabulky CSV](../../examples/scenare/dph-csv.md) vytvářejí
    stejné cesty k hodnotám. Při změně v potomkovi se zdědí ostatní pole i jejich původ.
-3. [Sloučení variant](../CzTax/Variants.lean) provádí Lean nad pojmenovanými objekty. Překladač předá
+3. [Sloučení variant](../../CzTax/Variants.lean) provádí Lean nad pojmenovanými objekty. Překladač předá
    do stávajícího rozhraní každý změněný seznam v původním pořadí a bez pomocných jmen.
-   Výpočet i věcné kontroly zůstávají v [modelu DPH](../CzTax/Vat.lean).
-4. CSV podléhá stejnému omezení místních cest jako `pouzij`. [Snímek](../doc/podklady.md#snímek-výpočtu)
+   Výpočet i věcné kontroly zůstávají v [modelu DPH](../../CzTax/Vat.lean).
+4. CSV podléhá stejnému omezení místních cest jako `pouzij`. [Snímek](../podklady.md#snímek-výpočtu)
    obsahuje otisky čtených souborů i hodnoty potřebné k samostatnému přepočtu.
 
 ## Zamítnuté alternativy

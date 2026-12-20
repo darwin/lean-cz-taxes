@@ -98,7 +98,7 @@ Příkaz `#guard` ověří výsledek při každém běhu [`just check-docs`](../
 | [`Format.lean`](Format.lean) | Zápis částek a zarovnání sloupců v textové tabulce. |
 | [`Data.lean`](Data.lean) | `assessmentData` spojí částky, platby, hranice, skupiny pravidel a provedené korekce. |
 | [`ViewInput.lean`](ViewInput.lean) a [`Views.lean`](Views.lean) | Ověření skupin a uložené volby po dědění, dosazení výkladu před korekcemi a opakování celého ročního výpočtu pro každou kombinaci. |
-| [`Proofs.lean`](Proofs.lean) | Katalog veřejných vět podle [ADR 0027](../adrs/0027-2026-12-20-vety-v-dokladu.md). |
+| [`Proofs.lean`](Proofs.lean) | Katalog veřejných vět podle [rozhodnutí 0027](../doc/rozhodnuti/0027-2026-12-20-vety-v-dokladu.md). |
 | [`Epo.lean`](Epo.lean) | `dpfo --epo` vrací částky z ročního výsledku pro [mapu řádků](../tools/epo_fields.py). [Příkazy EPO](../doc/epo.md) řeší výběr varianty, XML i návod. |
 | [`Commands.lean`](Commands.lean) | Paušální zálohy, lhůty a výpočet `sro` včetně hledání mzdy. |
 | [`Company.lean`](Company.lean) | Vstup a výsledek `dppo` včetně úprav a odpisů společných s `sro`. |

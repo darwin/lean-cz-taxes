@@ -10,7 +10,7 @@ cenovému riziku vyžadují vlastní posouzení.
   ztráty. Vyžadovat ID účtu či pozice, vazbu na původní částku, měnu, datum a doklad o povaze pohybu.
   Zajištění společné více pozicím nepřidělovat bez podkladu.
 - Vést zůstatek zajištění přes konec roku v letech 2025–2027. V přehledu oddělit změnu disponibilních
-  prostředků od [skutečného toku](../adrs/0024-2026-12-20-tok-brokera.md) a od definitivního vypořádání.
+  prostředků od [skutečného toku](../doc/rozhodnuti/0024-2026-12-20-tok-brokera.md) a od definitivního vypořádání.
   Při použití jistiny dohledat vypořádání podle ID, aby stejná ztráta nevstoupila dvakrát.
 - Doložit pravidla konkrétního brokera a posoudit jednotlivé druhy pohybů podle
   [rešerše o futures](../doc/derivaty.md#rok-vypsané-opce). Nejasné použití marže zachovat v dílčím

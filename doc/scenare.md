@@ -98,7 +98,7 @@ uchovává výsledek a má vlastní schéma JSON.
 Při rozdílu verzí se načítání zastaví. Chyba označí podklad i místo, odkud se načítá.
 Před migrací ověřte, které další roky podklad používají a co by změna znamenala pro jejich vstupy.
 Pouhá změna čísla v hlavičce může změnit význam údajů. Automatický převod při načítání neprobíhá.
-[ADR 0017 o společné verzi zápisu](../adrs/0017-2026-12-15-verze-scenaru.md)
+[Rozhodnutí 0017 o společné verzi zápisu](rozhodnuti/0017-2026-12-15-verze-scenaru.md)
 
 ## Jak se zapisují vstupy
 
@@ -344,7 +344,7 @@ porovnat daň i zápočet.
 
 Postupy se stejnými částkami dostanou společnou větev. `--obe-korekce` spustí každou větev s korekcemi
 i bez nich. Fungují také `diff --vyklady`, `report --vyklady` a `snapshot --vyklady`.
-Pro `run` nebo EPO potvrďte celé Kč. [Volbu směru neukládáme](../adrs/0028-2026-12-20-zapocet.md).
+Pro `run` nebo EPO potvrďte celé Kč. [Volbu směru neukládáme](rozhodnuti/0028-2026-12-20-zapocet.md).
 Pokud chcete porovnat výklady derivátů, nejprve potvrďte zápočet.
 
 U [jednotlivých kontraktů](kontrakty.md) začněte příkazem `kontrakty`. Poté spusťte `vyklady` nebo

@@ -10,7 +10,7 @@ Cílem je odlišit úplný výpis s několika uzávěrkami od chybějících poh
   plnění. Umožnit, aby zbývající část opce propadla. U futures přiřadit denní platby k dotčenému množství.
 - V dokladu uvést zůstatek po každém pohybu, vazbu na původní prémii a rozdělení nákladů. Vycházet
   z přiřazení brokera. Při chybějícím podkladu pro rozdělení ukázat, co doplnit. Poměrné rozdělení
-  posoudit samostatně podle [ADR 0025](../adrs/0025-2026-12-20-czviews.md).
+  posoudit samostatně podle [rozhodnutí 0025](../doc/rozhodnuti/0025-2026-12-20-czviews.md).
 - Zachovat [skutečné pohyby mezi roky](../doc/kontrakty.md#přelom-let), včetně dřívějšího zdanění.
   Zůstatek bez doloženého vypořádání ponechat v dílčím přehledu. Pozdější prodeje samotných akcií
   řeší [jiná položka](backlog_dpfo_opce_prodej_po_castech.md).
@@ -21,4 +21,4 @@ Cílem je odlišit úplný výpis s několika uzávěrkami od chybějících poh
   a třetí nechat propadnout. Ověřit zůstatky 3, 2, 1, 0, skutečný tok za oba roky a každý výklad.
 - V Leanu doložit zachování množství, celé prémie i poplatků včetně haléřového zbytku. Ověřit duplicitní
   uzávěrku, překročení otevřeného množství a chybějící poslední pohyb. Jediné úplné uzavření musí dát
-  dosavadní výsledek podle [ADR 0026](../adrs/0026-2026-12-20-kontrakty.md).
+  dosavadní výsledek podle [rozhodnutí 0026](../doc/rozhodnuti/0026-2026-12-20-kontrakty.md).

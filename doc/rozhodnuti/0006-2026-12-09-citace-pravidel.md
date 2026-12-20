@@ -1,6 +1,6 @@
-# ADR 0006 – Strojově ověřitelné citace podle role v modelu
+# Rozhodnutí 0006 – Strojově ověřitelné citace podle role v modelu
 
-Datum: 2026-12-09 · Status: accepted
+Datum: 2026-12-09 · Stav: přijato
 
 ## Kontext
 
@@ -9,12 +9,12 @@ kterou model nepokrývá. Při prostém sčítání odkazů by všechny tři př
 
 ## Rozhodnutí
 
-[Citace v Leanu](../CzLaw/Quote.lean) přiřazuje doslovný úryvek ke konkrétním
+[Citace v Leanu](../../CzLaw/Quote.lean) přiřazuje doslovný úryvek ke konkrétním
 deklaracím a rozlišuje `.rule`, `.input` a `.excluded`. Počítající deklarace
 `law_rule` potřebuje oporu `.rule`. Částka ze zákona má vlastní jméno a jednoznačnou
 oporu pro svou hodnotu.
 
-[Export](../ExportQuotes.lean) předá vyhodnocené citace [kontrole](../tools/check_quotes.py).
+[Export](../../ExportQuotes.lean) předá vyhodnocené citace [kontrole](../../tools/check_quotes.py).
 Ta úryvky a hodnoty porovná s příslušnými uzly [uložených znění](0005-2026-12-09-zneni-predpisu.md).
 
 ## Zamítnuté alternativy
@@ -26,7 +26,7 @@ s několika částkami navíc mohl zakrýt záměnu hodnot mezi pásmy.
 
 Změní-li se ustanovení během období, citujeme každou podobu, která v období platila,
 i přechodné ustanovení, které mezi nimi rozhoduje.
-[Kontrola shody](../doc/vyvoj.md#platnost-citací) ponechává
+[Kontrola shody](../vyvoj.md#platnost-citací) ponechává
 posouzení správnosti výkladu na čtenáři.
 
 ## Historie

@@ -162,7 +162,7 @@ za rok před první variantu `korekce = "zadne"`. [Volba v JSON a její dopady](
 [Rozcestník](doc/README.md) · [Příklady podle situace](examples/README.md) · [Scénáře v Markdownu](doc/scenare.md) ·
 [Reference JSON](doc/vstup.md) · [Čtení výsledků](doc/vystup.md) · [Časté otázky](doc/faq.md) ·
 [Otevřené otázky](doc/otazky.md) · [Náměty a rešerše](doc/namety/README.md) · [Backlog](BACKLOG.md) ·
-[Rozhodnutí o architektuře](adrs/README.md) · [Pravidla pro přispěvatele](AGENTS.md)
+[Rozhodnutí o modelu a nástrojích](doc/rozhodnuti/README.md) · [Pravidla pro přispěvatele](AGENTS.md)
 
 ## Příbuzné projekty
 

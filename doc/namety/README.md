@@ -21,4 +21,5 @@ například `studijni-materialy.md`. Za úvodní oddíl **Motivace** přidejte n
 výsledky dosavadních pokusů a otevřené otázky.
 
 Když z námětu vznikne konkrétní zadání, odkažte z [backlogu](../../BACKLOG.md) na původní rešerši.
-Ta tu zůstane i po dokončení práce. Přijatá rozhodnutí o architektuře mají [vlastní přehled](../../adrs/README.md).
+Ta tu zůstane i po dokončení práce. Přijatá [rozhodnutí o modelu a nástrojích](../rozhodnuti/README.md)
+mají vlastní přehled.

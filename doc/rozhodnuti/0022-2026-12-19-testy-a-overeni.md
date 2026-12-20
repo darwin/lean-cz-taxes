@@ -1,6 +1,6 @@
-# ADR 0022 – Oddělení testů, ukázek a nezávislých podkladů
+# Rozhodnutí 0022 – Oddělení testů, ukázek a nezávislých podkladů
 
-Datum: 2026-12-19 · Status: accepted
+Datum: 2026-12-19 · Stav: přijato
 
 ## Kontext
 
@@ -10,17 +10,18 @@ Při úpravě modelu je důležité vědět, odkud každá očekávaná hodnota 
 
 ## Rozhodnutí
 
-- [Příklady](../examples/README.md) slouží uživatelům. Testy je čtou přímo, aby ověřily zveřejněný postup.
-  [Výběr rozhovorů](../examples/rozhovory.md) komentuje průběh a závěry. Odkazuje na zadání a na revizi
+- [Příklady](../../examples/README.md) slouží uživatelům. Testy je čtou přímo, aby ověřily zveřejněný postup.
+  [Výběr rozhovorů](../../examples/rozhovory.md) komentuje průběh a závěry. Odkazuje na zadání a na revizi
   s hodnocenými přepisy. Plány ani podklady zkoušek do příkladů nekopírujeme.
-- [Testy](../tests/README.md) mají společné pomocné funkce v `tests/fixtures/`.
-  U [E2E zkoušek](../tests/e2e/README.md) má každý rozhovor stálé číslo a zadání bez výsledků.
+- [Testy](../../tests/README.md) mají společné pomocné funkce v `tests/fixtures/`.
+  U [E2E zkoušek](../../tests/e2e/README.md) má každý rozhovor stálé číslo a zadání bez výsledků.
   Ukládáme poslední pokus pro každou dvojici čísla a profilu, včetně neúspěchu. Historii uchovává Git.
-  [Postup](../tests/e2e/postup.md) odděluje doslovný přepis, soubory po každé návštěvě a hodnocení.
+  [Postup](../../tests/e2e/postup.md) odděluje doslovný přepis, soubory po každé návštěvě a hodnocení.
   Stejná otázka se dá položit více agentům. Verzi, model a nastavení evidujeme pro každou návštěvu zvlášť.
-- [Vnější případy](../validation/README.md) uchovávají výsledky nezávislých zdrojů podle [ADR 0007](0007-2026-12-09-vnejsi-pripady.md).
-  Na tyto soubory odkazují také [doklady korekcí](../CzFixes/README.md).
-- [Nástroje](../tools/README.md) lze spouštět bez importu testů. Důkazy v Leanu zůstávají u příslušných modelů.
+- [Vnější případy](../../validation/README.md) uchovávají výsledky nezávislých zdrojů podle
+  [rozhodnutí 0007](0007-2026-12-09-vnejsi-pripady.md).
+  Na tyto soubory odkazují také [doklady korekcí](../../CzFixes/README.md).
+- [Nástroje](../../tools/README.md) lze spouštět bez importu testů. Důkazy v Leanu zůstávají u příslušných modelů.
 
 ## Zamítnuté alternativy
 
@@ -39,4 +40,4 @@ mohou obsahovat i chyby. Regresní testy modelu proto používají vlastní oče
 spustitelné ukázky nebo přímo přílohy zadání.
 Kontrolujeme záznam a přehráváme doložené výpočty bez volání agentů. Při hodnocení rozhovoru
 odlišujeme správnost výsledku, srozumitelnost odpovědi a zachování původního vstupu.
-Do [přehledu nezávislého ověření](../doc/overeni.md#přehled-a-pokrytí) vstupují jen případy z `validation/`.
+Do [přehledu nezávislého ověření](../overeni.md#přehled-a-pokrytí) vstupují jen případy z `validation/`.

@@ -11,7 +11,7 @@ uvádí průběžnou změnu hodnoty pozice bez platby.
   Pouhý příznak `definitivni = ne` nestačí k určení druhu řádku.
 - Pro roky 2025–2027 ukázat ocenění v dokladu odděleně od plateb. Porovnat skutečná vypořádání
   s hypotézou `closure` včetně přelomu roku. Částka uvedená jen pro informaci nesmí sama změnit
-  [peněžní tok](../adrs/0024-2026-12-20-tok-brokera.md). U nejasného řádku uvést důvod neúplnosti.
+  [peněžní tok](../doc/rozhodnuti/0024-2026-12-20-tok-brokera.md). U nejasného řádku uvést důvod neúplnosti.
 - Mechanismus ověřit na [pravidlech trhu](../doc/derivaty.md#jak-ověřit-vypořádání) a dokladu brokera.
   Oddělit [marži](backlog_dpfo_futures_marze.md) a daňové posouzení podle
   [otázky 17](../doc/otazky.md#17-deriváty-v--10).

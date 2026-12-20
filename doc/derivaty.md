@@ -5,7 +5,7 @@ a který výdaj k tomu patří. K 20. 12. 2026 jsme nenašli současné stanovis
 přímo rozhodoval všechny tři otázky pro popsané burzovní obchody. [Otázka 17](otazky.md#17-deriváty-v--10)
 zůstává otevřená. I při stejném celkovém výsledku se může změnit daň v jednotlivých letech.
 
-[ADR 0026](../adrs/0026-2026-12-20-kontrakty.md) zavádí výslovnou volbu nad stejným výpisem.
+[Rozhodnutí 0026](rozhodnuti/0026-2026-12-20-kontrakty.md) zavádí výslovnou volbu nad stejným výpisem.
 [Návod](kontrakty.md) ukazuje kontrolu plnění, zdroj každé částky a porovnání včetně `diff --vyklady`.
 Dále rozlišujeme doslovné znění, analogii s jinou situací a kontrolní pokus bez dostatečné opory.
 Uložení hypotézy do plánu tuto sílu opory nemění.

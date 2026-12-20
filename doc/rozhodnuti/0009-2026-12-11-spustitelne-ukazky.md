@@ -1,6 +1,6 @@
-# ADR 0009 – Spustitelné ukázky v dokumentaci
+# Rozhodnutí 0009 – Spustitelné ukázky v dokumentaci
 
-Datum: 2026-12-11 · Status: accepted
+Datum: 2026-12-11 · Stav: přijato
 
 ## Kontext
 
@@ -9,7 +9,7 @@ mohl čtenář zopakovat příkaz a dostat jinou částku, i když všechny test
 
 ## Rozhodnutí
 
-[Kontrola dokumentace](../doc/overeni.md#kontrola-dokumentace) čte příklady přímo
+[Kontrola dokumentace](../overeni.md#kontrola-dokumentace) čte příklady přímo
 z Markdownu. Spustitelné bloky označujeme `<!-- overit -->`. U vybraných příkladů
 porovnáváme s výsledkem i navazující tabulku nebo částky v próze.
 `just check-docs` ověřuje také místní odkazy, kotvy a úplnost vybraných indexů.
@@ -21,7 +21,7 @@ každého bloku by zahrnulo i pokyny pro instalaci nebo práci se soukromými so
 
 ## Dopady
 
-[Test dokumentace](../tests/test_docs.py) používá syntetická data a povolené tvary
+[Test dokumentace](../../tests/test_docs.py) používá syntetická data a povolené tvary
 příkazů spouští bez shellu. Nový druh ukázky potřebuje obsluhu v testu.
 Správnost neoznačené prózy a cíle webových odkazů zůstávají na autorovi.
 

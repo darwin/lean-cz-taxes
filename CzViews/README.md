@@ -1,7 +1,7 @@
 # CzViews – spustitelné výklady
 
 Knihovna převádí stejná fakta na různé vstupy [CzLaw](../CzLaw/README.md).
-[ADR 0025](../adrs/0025-2026-12-20-czviews.md) odděluje výklad od korekcí podle formulářů.
+[Rozhodnutí 0025](../doc/rozhodnuti/0025-2026-12-20-czviews.md) odděluje výklad od korekcí podle formulářů.
 
 [Registr](../CzViews.lean) při sestavení ověří jedinečnost ID, úplnost
 [popisu](Basic.lean) a odkazy na pravidla. Při změně významu přidejte nové ID.

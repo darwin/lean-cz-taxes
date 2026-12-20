@@ -1,10 +1,15 @@
-# Rozhodnutí o architektuře (ADR)
+# Rozhodnutí o modelu a nástrojích
 
-[Dokumentace](../doc/README.md) · [Vývoj](../doc/vyvoj.md) · [Pravidla projektu](../AGENTS.md)
+[Dokumentace](../README.md) · [Vývoj](../vyvoj.md) · [Pravidla projektu](../../AGENTS.md)
 
-## Index
+Proč [oddělujeme úpravy podle formulářů od výpočtu podle zákona](0011-2026-12-12-korekce-formularu.md)?
+Kdy [můžeme porovnat dvě varianty](0013-2026-12-12-uplnost-vstupu.md), i když některé údaje chybějí?
+Každý záznam vysvětluje, proč jsme zvolili daný postup, jaké další možnosti jsme zvažovali
+a co z rozhodnutí plyne pro práci s modelem.
 
-| ADR | Datum | Rozhodnutí |
+## Přehled rozhodnutí
+
+| Číslo | Datum | Rozhodnutí |
 | --- | --- | --- |
 | 0001 | 2026-12-09 | [Stejné funkce pro výpočet a důkazy v Leanu](0001-2026-12-09-model-v-leanu.md) |
 | 0002 | 2026-12-09 | [Soukromé podklady mimo veřejný projekt](0002-2026-12-09-soukrome-podklady.md) |
@@ -37,7 +42,7 @@
 
 ## Jak vznikla první sada
 
-ADR 0001 až 0016 jsme sepsali zpětně 15. 12. 2026 podle projektových rozhovorů,
+Rozhodnutí 0001 až 0016 jsme sepsali zpětně 15. 12. 2026 podle projektových rozhovorů,
 historie Gitu a dnešní struktury kódu. Každé rozhodnutí jsme zařadili podle prvního
 commitu uvedeného v oddílu Historie. První dvě pocházejí ze stejné revize.
 Text zachycuje dnešní podobu rozhodnutí a v historii uvádíme i pozdější změny.
@@ -47,29 +52,29 @@ aby se ke scénáři mohl vrátit jiný agent. Z rozhovoru z 13. 12. vychází p
 v obou směrech. U starších rozhodnutí jsme důvody rekonstruovali také z popisů chyb
 v Gitu. Uvedené alternativy proto zahrnují i zpětné srovnání možností.
 
-ADR 0017 o verzování scénářů vzniklo při zavedení této sbírky.
+Rozhodnutí 0017 o verzování scénářů vzniklo při zavedení této sbírky.
 
-## Kdy napsat ADR
+## Kdy zapsat rozhodnutí
 
 Zapište rozhodnutí, ke kterému se bude další autor potřebovat vrátit. Patří sem například změna
 zdroje právních textů, hranice mezi knihovnami nebo pravidla kompatibility uživatelských souborů.
 Uveďte i zvažované možnosti a důvod, proč jsme je zamítli.
 
-Běžné úpravy popište v commitu. Návody a specifikace udržujte v [dokumentaci](../doc/README.md),
-výklad předpisů v [hranicích modelu](../doc/hranice-modelu.md) a [otázkách](../doc/otazky.md).
-Plánovaná práce patří do [backlogu](../BACKLOG.md).
+Běžné úpravy popište v commitu. Návody a specifikace udržujte v [dokumentaci](../README.md),
+výklad předpisů v [hranicích modelu](../hranice-modelu.md) a [otázkách](../otazky.md).
+Plánovaná práce patří do [backlogu](../../BACKLOG.md).
 
 ## Formát
 
 Dalšímu rozhodnutí přidělte číslo o jedna vyšší než nejvyšší dosud použité číslo.
 Soubor pojmenujte `NNNN-YYYY-MM-DD-<slug>.md` podle čísla, data rozhodnutí a krátkého
-názvu bez diakritiky. Přidejte řádek na konec indexu. Ze záznamu odkažte na příslušnou
+názvu bez diakritiky. Přidejte řádek na konec přehledu. Ze záznamu odkažte na příslušnou
 specifikaci nebo část kódu.
 
 ```markdown
-# ADR NNNN – Titulek rozhodnutí
+# Rozhodnutí NNNN – Titulek rozhodnutí
 
-Datum: YYYY-MM-DD · Status: accepted
+Datum: YYYY-MM-DD · Stav: přijato
 
 ## Kontext
 
@@ -92,6 +97,6 @@ Jaká omezení a povinnosti z rozhodnutí plynou?
 Které dřívější změny rozhodnutí dokládají? U nového rozhodnutí lze oddíl vynechat.
 ```
 
-ADR zachycuje platné rozhodnutí. Když se změní, upravte záznam a zachovejte zdůvodnění
-zamítnutých alternativ. Překonané rozhodnutí odstraňte i z indexu. Jeho číslo zůstává
+Každý záznam zachycuje platné rozhodnutí. Když se změní, upravte záznam a zachovejte zdůvodnění
+zamítnutých alternativ. Překonané rozhodnutí odstraňte i z přehledu. Jeho číslo zůstává
 obsazené a ostatní záznamy si ponechají svá čísla. Historii uchovává Git.
