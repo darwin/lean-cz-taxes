@@ -338,7 +338,7 @@ z 1 096 700 Kč na 1 134 510 Kč. Obě firmy mají pořád stejné mzdové nákl
 <details>
 <summary>Jak samostatně ověřit rozdíl 37 810 Kč</summary>
 
-Uložte JSON jako `zivnost.json` a spusťte `model/.lake/build/bin/dpfo zivnost.json`. Pro kontrolu rozdílu stačí
+Uložte JSON jako `zivnost.json` a spusťte `model/.lake/build/bin/berne-model zivnost.json`. Pro kontrolu rozdílu stačí
 roční součet obou mezd. Pojistné zaměstnance je v obou možnostech stejné, z takto zkráceného zadání
 proto ověřujeme jen změnu daně a pojistného OSVČ. K úplnému toku jsme použili měsíční rozpis
 obou zaměstnání z [příkladu společníka](spolecnik.md#jak-číst-výsledek).
@@ -388,7 +388,7 @@ Janovi zůstane stejných 127 500 Kč jako v příkladu se dvěma firmami. Tento
 zbývající části. V rodinném přehledu je 425 000 Kč po srážkách. Přičíst k tomu ještě
 Janův podíl nebo zbylý zisk firmy by nadhodnotilo rodinný příjem.
 
-Obě srážky můžete ověřit i jednotlivě přes `dpfo sro`.
+Obě srážky můžete ověřit i jednotlivě přes `berne-model sro`.
 
 <!-- overit: sro -->
 ```json

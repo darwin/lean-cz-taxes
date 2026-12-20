@@ -23,7 +23,7 @@ Starší výstup může patřit jiné verzi scénáře. U scénářů DPFO zkont
 | [Přenést nevyužitou ztrátu](../../../doc/vstup/roky.md#výpočet-přes-více-let) | `./cz-tax years examples/scenare/roky.md --ucel dan --strict --json` | Jedna osoba, po sobě jdoucí roky. Čtěte `prenosy`, `ztraty`, `vstup` a `poznamky`. |
 | Předat zadání jinému programu | `./cz-tax compile examples/scenare/osvc.md` | Vstupní JSON uchová odkazy na základy a změny. |
 
-U výpočtu z hotového ročního JSON použijte `model/.lake/build/bin/dpfo --json examples/varianty.json`.
+U výpočtu z hotového ročního JSON použijte `model/.lake/build/bin/berne-model --json examples/varianty.json`.
 U korekce v dokladu najdete `presne`, `podleFormulare`, důvod, období ověření a cestu k záznamu.
 Pro porovnání s čistým modelem použijte tentýž vstup s `korekce = "zadne"` v samostatném výpočtu.
 U položek s `overeno = false` výslovně uveďte omezení.
@@ -70,13 +70,13 @@ Název `vstup.json` níže zastupuje soubor s příslušným obsahem.
 | [Rozdělení odpočtů mezi manžele](../../../doc/plany.md#rozdělení-v-domácnosti) | `python3 -B tools/household.py vstup.json` | Dvě osoby a společné položky mimo jednotlivé varianty |
 | [Výběr nákupů akcií k prodeji](../../../doc/plany.md#prodej-akcií-po-jednotlivých-nákupech) | `python3 -B tools/share_lots.py vstup.json` | Nákupy, cílovou tržbu, den prodeje, dosavadní prodeje |
 | [Změna režimu na další rok](../../../doc/vstup/pausalni-rezim.md#paušální-režim-na-další-rok) | `python3 -B tools/flat_regime.py vstup.json` | Předchozí příjmy a odhad činnosti |
-| [Měsíční paušální záloha](../../../doc/vstup/pausalni-rezim.md#měsíční-paušální-záloha) | `model/.lake/build/bin/dpfo pausalni-zaloha 2027 1` | Rok a pásmo přímo na příkazové řádce |
-| [DPH a registrace](../../../doc/dph.md) | `model/.lake/build/bin/dpfo dph vstup.json` | Jeden doklad, roční evidence nebo krátký seznam plnění pro registraci |
+| [Měsíční paušální záloha](../../../doc/vstup/pausalni-rezim.md#měsíční-paušální-záloha) | `model/.lake/build/bin/berne-model pausalni-zaloha 2027 1` | Rok a pásmo přímo na příkazové řádce |
+| [DPH a registrace](../../../doc/dph.md) | `model/.lake/build/bin/berne-model dph vstup.json` | Jeden doklad, roční evidence nebo krátký seznam plnění pro registraci |
 | [DPH a peníze](../../../doc/dph.md#porovnání-s-podnikáním) | `./cz-tax dph examples/scenare/dph.md --formy --json` | Rozlišujte inkaso, přiznanou daň a skutečné platby. |
-| [Samotné lhůty](../../../doc/nastroje.md#platební-kalendář) | `model/.lake/build/bin/dpfo terminy vstup.json` | Rok, lhůtu a případné výjimky |
-| [DPPO](../../../doc/dppo.md) | `model/.lake/build/bin/dpfo dppo vstup.json`, `python3 -B tools/payment_calendar.py vstup.json --dppo` | Období, výsledek, úpravy, odpisy a zaplacené zálohy |
+| [Samotné lhůty](../../../doc/nastroje.md#platební-kalendář) | `model/.lake/build/bin/berne-model terminy vstup.json` | Rok, lhůtu a případné výjimky |
+| [DPPO](../../../doc/dppo.md) | `model/.lake/build/bin/berne-model dppo vstup.json`, `python3 -B tools/payment_calendar.py vstup.json --dppo` | Období, výsledek, úpravy, odpisy a zaplacené zálohy |
 | [Společník ve více firmách](../../../doc/spolecnik.md) | `python3 -B tools/owner.py vstup.json --html plan.html` | Mzdy po pololetích, poměr rozdělení a výplaty ze staršího zisku |
-| [Mzda či dividenda](../../../doc/plany.md#výplata-ze-sro) | `model/.lake/build/bin/dpfo sro vstup.json` | Rozpočet jednočlenné s.r.o. nebo samostatnou výplatu |
+| [Mzda či dividenda](../../../doc/plany.md#výplata-ze-sro) | `model/.lake/build/bin/berne-model sro vstup.json` | Rozpočet jednočlenné s.r.o. nebo samostatnou výplatu |
 | [OSVČ či s.r.o.](../../../doc/plany.md#osvč-nebo-sro) | `python3 -B tools/legal_form.py vstup.json` | Porovnatelné příjmy, výdaje a druh činnosti |
 | [Zpětná zkouška odhadu](../../../doc/vstup/roky.md#rok-bez-vyhlášených-parametrů) | `python3 -B tools/estimate.py vstup.json` | Známý rok a předpokládané parametry |
 

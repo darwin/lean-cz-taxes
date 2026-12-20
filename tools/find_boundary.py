@@ -5,7 +5,7 @@ import argparse
 import json
 import subprocess
 
-from model_cli import DPFO, run_model
+from model_cli import MODEL_BIN, run_model
 from scan import Series, metric, reached
 
 
@@ -17,7 +17,7 @@ def scenarios(receipts):
 
 
 def boundary(year):
-    cert = json.loads(subprocess.check_output([DPFO, "hranice-zivnost", str(year)], text=True))
+    cert = json.loads(subprocess.check_output([MODEL_BIN, "hranice-zivnost", str(year)], text=True))
     options = {"rok": year, "korekce": "zadne"}
     series = Series(options, scenarios(0), "osvc.zivnost")
     saving = metric(series, 0, "odvody", 1)

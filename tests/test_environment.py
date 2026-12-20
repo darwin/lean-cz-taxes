@@ -36,12 +36,12 @@ class EnvironmentTests(ScenarioCase):
     def test_doctor(self):
         version = self.cli("--version").strip()
         self.assertIn("cz-tax ", version)
-        self.assertIn("dpfo SHA-256", version)
+        self.assertIn("berne-model SHA-256", version)
         result = json.loads(self.cli("doctor", "--json"))
         self.assertTrue(result["ok"], result)
         self.assertEqual(result["verze"], version)
         self.assertTrue(all(c["ok"] for c in result["kontroly"]))
-        with patch("doctor.DPFO", self.root / "missing"), patch("doctor.shutil.which", return_value=None):
+        with patch("doctor.MODEL_BIN", self.root / "missing"), patch("doctor.shutil.which", return_value=None):
             failed = doctor.inspect()
         self.assertFalse(failed["ok"])
         self.assertIn("./cz-tax build", failed["kontroly"][-1]["zprava"])
@@ -60,20 +60,21 @@ class EnvironmentTests(ScenarioCase):
             self.assertTrue(doctor.inspect()["ok"])
 
     def test_transfer(self):
-        model = self.root / "model/.lake/build/bin/dpfo"
+        model = self.root / "model/.lake/build/bin/berne-model"
         model.parent.mkdir(parents=True)
         model.write_bytes(b"synthetic executable")
-        stamp = model.parent.parent / "dpfo.build.json"
+        stamp = model.parent.parent / "berne-model.build.json"
         source = self.root / "model/Main.lean"
         source.write_text("test")
         target = self.root / "test.tar.gz"
-        with patch.multiple(build_model, ROOT=self.root, STAMP=stamp, DPFO=model), \
+        with patch.multiple(build_model, ROOT=self.root, STAMP=stamp, MODEL_BIN=model), \
                 patch("build_model.source_paths", return_value=[source]), patch("builtins.print"):
             digest = build_model.file_digest(model)
             stamp.write_text(json.dumps(build_model.record(build_model.sources(), digest)))
             build_model.package(target)
             with tarfile.open(target) as archive:
-                self.assertEqual(archive.getnames(), ["model/.lake/build/bin/dpfo", "model/.lake/build/dpfo.build.json"])
+                self.assertEqual(archive.getnames(), ["model/.lake/build/bin/berne-model",
+                                                      "model/.lake/build/berne-model.build.json"])
                 info = archive.getmembers()[0]
                 self.assertEqual((info.mode, info.mtime, info.uname), (0o755, 0, ""))
                 self.assertEqual(archive.extractfile(info).read(), model.read_bytes())

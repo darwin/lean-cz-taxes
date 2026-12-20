@@ -1,9 +1,9 @@
 import CzTax
 
 /-!
-# dpfo — vypocet variant dane z prijmu fyzickych osob ze souboru JSON
+# berne-model — vypocet dani, pojistneho a lhut ze souboru JSON
 
-Pouziti: `lake exe dpfo <soubor.json>`
+Pouziti: `lake exe berne-model <soubor.json>`
 
 Soubor nese seznam variant; kazda varianta je jeden poplatnik za zvoleny rok. Vystup je
 tabulka radku vypoctu (sloupec = varianta). Varianta, ktera uvede pocet mesicu s minimalnim
@@ -47,8 +47,8 @@ def readJsonFile (path : String) : IO (Except String Json) := do
 
 /-- Stejna napoveda pri chybe pouziti i na vyslovnou zadost. -/
 def usage : String := "\
-Použití: lake exe dpfo [--json | --data] SOUBOR.json
-         lake exe dpfo PŘÍKAZ [ARGUMENTY]
+Použití: lake exe berne-model [--json | --data] SOUBOR.json
+         lake exe berne-model PŘÍKAZ [ARGUMENTY]
 
 Roční výpočet
   Bez volby vypíše tabulku. Místo souboru lze uvést - pro standardní vstup.
@@ -75,7 +75,7 @@ Další výpočty
   korekce                  Přehled korekcí a ověřených období
   -h, --help               Tato nápověda
 
-V adresáři model/: lake exe dpfo ../examples/varianty.json
+V adresáři model/: lake exe berne-model ../examples/varianty.json
 Pro Markdown použijte ../cz-tax --help. Popis polí najdete v ../doc/vstup.md."
 
 def main (args : List String) : IO UInt32 := do

@@ -20,7 +20,7 @@ from fixtures.console import TerminalCase
 from fixtures.markdown import LINK, anchors, blocks, links, scenario_documents
 
 from check_markdown import documents
-from model_cli import DPFO, MODEL
+from model_cli import MODEL_BIN, MODEL
 from report import money
 from reserves import amount
 from scenario_cli import command_parser
@@ -60,7 +60,7 @@ def check_link(path, link):
 
 def example_command(line):
     """Nikdy nespousti uzivatelsky shell. Povoleny je jen vycet mistnich prikazu nad priklady."""
-    if re.fullmatch(r"model/\.lake/build/bin/dpfo (dppo|dph) examples/\1\.json", line):
+    if re.fullmatch(r"model/\.lake/build/bin/berne-model (dppo|dph) examples/\1\.json", line):
         return line.split()
     if line == "python3 -B tools/payment_calendar.py examples/dppo.json --dppo":
         return [sys.executable, *line.split()[1:]]
@@ -227,14 +227,14 @@ class DocumentationTests(TerminalCase):
         if command == "dobropis":
             evidence = json.loads((ROOT / "examples/dph.json").read_text(encoding="utf-8"))
             evidence["opravy"] = [data]
-            credit, = json.loads(self.execute([DPFO, "dph", "-"], json.dumps(evidence)))["opravy"]
+            credit, = json.loads(self.execute([MODEL_BIN, "dph", "-"], json.dumps(evidence)))["opravy"]
             self.assertEqual((credit["zaklad"], credit["dan"]), (-1000, -210))
             self.assertEqual(credit["obdobiDodavatele"]["do"], "2026-05-31")
             self.assertEqual(credit["obdobiOdberatele"]["do"], "2026-04-30")
         elif command == "dph" and "plneni" in data:
-            self.assertIn("2026-09-11", self.execute([DPFO, command, "-"], body))
+            self.assertIn("2026-09-11", self.execute([MODEL_BIN, command, "-"], body))
         elif command in (None, "sro", "terminy", "dph", "dppo", "propojene"):
-            json.loads(self.execute([DPFO, command or "--data", "-"], body))
+            json.loads(self.execute([MODEL_BIN, command or "--data", "-"], body))
         else:
             self.assertIn(command, {"estimate", "years", "share_lots", "household", "legal_form", "flat_regime"})
             with tempfile.TemporaryDirectory() as directory:
@@ -406,7 +406,7 @@ class DocumentationTests(TerminalCase):
             self.assertIn(f"| {label} | " + " | ".join(map(amount, values)) + " |", article)
 
     def test_company_settlement(self):
-        company = json.loads(self.execute([DPFO, "dppo", "examples/dppo.json"]))
+        company = json.loads(self.execute([MODEL_BIN, "dppo", "examples/dppo.json"]))
         settlement = company["vyuctovani"]
         self.assertEqual(settlement["lhuta"]["den"], "2027-08-02")
         for page in ("dppo", "rozvoj"):
@@ -427,7 +427,7 @@ class DocumentationTests(TerminalCase):
         self.assertEqual(example_command('./cz-tax pending examples/denik/2026/plan.md --varianta "Čekám na dar"')[-1],
                          "Čekám na dar")
         for command in ("rm -rf .", "./cz-tax run /tmp/test.md", "./cz-tax run examples/scenare/a.md; id",
-                        "./cz-tax dph ../vlastni.md --formy", "lake exe dpfo dppo ../vlastni.json",
+                        "./cz-tax dph ../vlastni.md --formy", "lake exe berne-model dppo ../vlastni.json",
                         './cz-tax pending examples/denik/2026/plan.md --varianta "$(id)"',
                         "python3 -B tools/goal_seek.py ../vlastni.md --cil 100",
                         "python3 -B tools/other.py examples/scenare/osvc.md"):

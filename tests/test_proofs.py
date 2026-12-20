@@ -9,7 +9,7 @@ import unittest
 
 from fixtures import ROOT
 from fixtures.scenario import EXAMPLES, ScenarioCase
-from model_cli import DPFO, MODEL, run_model
+from model_cli import MODEL_BIN, MODEL, run_model
 import proofs
 import snapshots
 
@@ -23,7 +23,7 @@ PLAN = ROOT / "examples/scenare/vyplata.md"
 class ProofTests(ScenarioCase):
     @classmethod
     def setUpClass(cls):
-        cls.catalogue = json.loads(subprocess.check_output([DPFO, "vety"]))
+        cls.catalogue = json.loads(subprocess.check_output([MODEL_BIN, "vety"]))
 
     def test_public_sources(self):
         # Kontrola uplnosti nezavisla na pruchodu prostredim. Soukrome pomocne vety nejsou soucasti rozhrani.

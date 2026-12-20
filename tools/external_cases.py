@@ -16,7 +16,7 @@ import re
 import subprocess
 import sys
 
-from model_cli import DPFO, ROOT, law_quotes, money_json
+from model_cli import MODEL_BIN, ROOT, law_quotes, money_json
 import receipt
 
 VALIDATION = ROOT / "validation"
@@ -168,7 +168,7 @@ def check_case(record, command, selectors, case):
 
 
 def run(command, *args, data=None):
-    process = subprocess.run([DPFO, command, *args], input=None if data is None else money_json(data),
+    process = subprocess.run([MODEL_BIN, command, *args], input=None if data is None else money_json(data),
                              text=True, encoding="utf-8", capture_output=True)
     if process.returncode:
         raise CaseError(f"prikaz {command}: {process.stderr.strip()}")

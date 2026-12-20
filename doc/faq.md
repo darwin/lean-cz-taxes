@@ -7,7 +7,7 @@
 | Pojem | Význam při zadávání scénáře |
 | --- | --- |
 | DPFO | Daň z příjmů fyzických osob. Roční doklad uvádí zvlášť daň i pojistné. |
-| DPPO | [Daň z příjmů právnických osob](dppo.md). Pro samostatný výpočet firmy použijte `dpfo dppo`. |
+| DPPO | [Daň z příjmů právnických osob](dppo.md). Pro samostatný výpočet firmy použijte `berne-model dppo`. |
 | DPH | Daň z přidané hodnoty. [Evidence tuzemských dokladů](dph.md) má vlastní příkaz `cz-tax dph`. |
 | OSVČ | Osoba samostatně výdělečně činná. Pro pojistné záleží také na druhu činnosti a počtu měsíců. |
 | Výdajový paušál | Výdaje určené procentem z příjmu. Pro podnikání zvolte `osvc.vydaje = "pausal"`. |

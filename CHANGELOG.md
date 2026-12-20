@@ -2,6 +2,9 @@
 
 ## 21. prosince 2026
 
+- Výpočetní program se nově jmenuje `berne-model`. Po aktualizaci ho znovu sestavte. Ve skriptech,
+  které spouštějí přímo `dpfo`, změňte cestu na `model/.lake/build/bin/berne-model`.
+  Pro přenos na jiný stroj připravte nový [balíček](doc/rychly-start.md#hotový-model).
 - `doctor` rozpozná změny programu a vstupů sestavení. Pokud u staršího sestavení chybí záznam,
   spusťte jednou `./cz-tax build`. [Hotový model](doc/rychly-start.md#hotový-model) lze přenést
   na kompatibilní stroj a používat tam s Pythonem i bez Leanu.

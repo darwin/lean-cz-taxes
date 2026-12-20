@@ -4,7 +4,7 @@
 
 Nejdřív si ujasněte, na kterou otázku hledáte odpověď. V [terminálu](scenare.md#výstup-v-terminálu)
 má každá varianta nebo spolupracující osoba v přehledu `cz-tax run` vlastní řádek.
-Ve výpisu `--plain` a v tabulce `dpfo` má vlastní sloupec. Částky jsou v Kč.
+Ve výpisu `--plain` a v tabulce `berne-model` má vlastní sloupec. Částky jsou v Kč.
 
 | Otázka | V dokladu hledejte | Jak výsledek číst |
 | --- | --- | --- |
@@ -145,8 +145,8 @@ Na srovnání všech odvodů chybějí měsíční mzdy.
 | --- | --- | --- |
 | Zadání | `./cz-tax compile scénář.md` | Vstupní JSON, včetně odkazů na základy |
 | Původ vstupu | `./cz-tax show scénář.md --json` | Rozbalená pole a jejich zdrojová místa |
-| Částky bez citací | `model/.lake/build/bin/dpfo --data vstup.json` | Výsledky i rozbalený `vstup` |
-| Vysvětlení | `./cz-tax run scénář.md --json` nebo `model/.lake/build/bin/dpfo --json vstup.json` | Roční doklad včetně pravidel |
+| Částky bez citací | `model/.lake/build/bin/berne-model --data vstup.json` | Výsledky i rozbalený `vstup` |
+| Vysvětlení | `./cz-tax run scénář.md --json` nebo `model/.lake/build/bin/berne-model --json vstup.json` | Roční doklad včetně pravidel |
 | Porovnání výkladů | `./cz-tax vyklady scénář.md --ucel dan --obe-korekce --json` | [Větve, rozdíly a roční doklady](#jak-číst-porovnání-výkladů) |
 | Přepočet po aktualizaci | `./cz-tax compare snímek.json --json` | Rozdíly proti uloženému výsledku |
 | Čitelný souhrn | `./cz-tax report scénář.md` | Zpráva v Markdownu, s `--html` v HTML |
@@ -154,13 +154,13 @@ Na srovnání všech odvodů chybějí měsíční mzdy.
 ## Doklad v JSON
 
 Roční doklad získáte příkazem `./cz-tax run examples/scenare/osvc.md --json` nebo pro vstup
-v JSON příkazem `model/.lake/build/bin/dpfo --json examples/varianty.json`. Vzniká lokálně nad zdrojovými soubory
+v JSON příkazem `model/.lake/build/bin/berne-model --json examples/varianty.json`. Vzniká lokálně nad zdrojovými soubory
 repozitáře a celý se vypíše na standardní výstup.
 
 Příkaz `cz-tax run --json` přidává k dokladu modelu [kontrolu rozsahu](scenare.md#stačí-údaje-pro-moji-otázku).
 Nejdřív si přečtěte `kontrola.ucel`, `kontrola.srovnatelne` a `kontrola.upozorneni`.
 Součty a rozdíly v dokladu zahrnují jen vypočtené složky. Pro srovnání zvolené veličiny použijte
-`diff` se stejným účelem. Přímo volané `dpfo --json` vrací samotný doklad.
+`diff` se stejným účelem. Přímo volané `berne-model --json` vrací samotný doklad.
 
 Zkontrolujte `rok` a vyberte položku z `varianty` podle `nazev`. Každá položka propojuje výsledek
 s pravidly, větami a výklady pomocí společných slovníků v kořeni dokladu.
@@ -170,7 +170,7 @@ s pravidly, větami a výklady pomocí společných slovníků v kořeni dokladu
 | `castky` | Daň po bonusu, daň mimo přiznání, obě pojistná OSVČ, OBZP, pojistné zaměstnance ze mzdy a dohod, součet odvodů a při zadání `tok` i čistý tok |
 | `platby` | Zálohy, měsíční platby a vypořádání podle vyplněných vstupů |
 | `prace` | U měsíčního rozpisu mzdy či dohod obsahuje `vyplaty` po měsících a plátcích, sociální základy a případný přeplatek. Samotné roční `zamestnani` tento objekt nevytvoří. |
-| `radky` | Objekt s částkami podle názvů řádků. Klíče jako `dilci zaklad § 6` vypíše `model/.lake/build/bin/dpfo radky`. |
+| `radky` | Objekt s částkami podle názvů řádků. Klíče jako `dilci zaklad § 6` vypíše `model/.lake/build/bin/berne-model radky`. |
 | `rozdilProtiZakladu` | U odvozené varianty rozdíl odvodů a čistého toku proti přímému základu |
 | `deklarace` | Jména použitých deklarací. Pod stejným jménem v `pravidla` najdete druh citace, ustanovení, znění, ELI uzlu a doslovný text. |
 | `vyklady` | Stálé identifikátory výkladů. V kořenovém `vyklady` vedou k textu komentáře a jeho umístění v kódu. |
@@ -290,11 +290,10 @@ V kořeni dokladu udává `korekce` zvolený režim. U jednotlivých změn ve va
 Ve starších [snímcích](podklady.md#snímek-výpočtu) zůstává původní cesta k souboru.
 Při přepočtu proto můžete vidět změnu pole `doklad` i při shodě všech částek.
 
-Částky jsou v Kč, koeficient řádku 324 v procentech. U něj `stat` a `polozka` odkazují na prvek
-`zapocetZahranicniDane` s indexem od nuly. Každá změna popisuje jediný krok po předchozích úpravách.
-Celý výpočet bez všech úprav získáte volbou [`"zadne"`](vstup.md#korekce-podle-formulářů).
-Pole `omezeniKorekci` zůstává pro kompatibilitu prázdné. Příkaz `model/.lake/build/bin/dpfo korekce` vypíše seznam
-pravidel, záznamů a ověřených období.
+Částky jsou v Kč, koeficient řádku 324 v procentech. U něj `stat` a `polozka` odkazují na prvek `zapocetZahranicniDane`
+s indexem od nuly. Každá změna popisuje jediný krok po předchozích úpravách. Celý výpočet bez všech úprav získáte volbou
+[`"zadne"`](vstup.md#korekce-podle-formulářů). Pole `omezeniKorekci` zůstává pro kompatibilitu prázdné. Příkaz `model/.lake/build/bin/berne-model korekce`
+vypíše seznam pravidel, záznamů a ověřených období.
 
 ### Paušální režim a zálohy
 

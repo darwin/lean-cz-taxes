@@ -6,8 +6,7 @@ Do jednoho souboru můžete napsat otázku, předpoklady i vstupy výpočtu. Př
 bloky `dane`. Ostatní text zůstane pro vás a vašeho agenta. Výstupem překladu je běžný
 [vstupní JSON](vstup.md), který dál zpracuje stejný model v Leanu.
 
-[Šablony](podklady.md) · [Ruční zápis](#ruční-zápis) · [Verze zápisu](#verze-zápisu) · [Práce s agentem](#práce-s-agentem) ·
-[Příkazy](#příkazy) · [Výstup v terminálu](#výstup-v-terminálu) · [Řešení problémů](faq.md#řešení-problémů)
+[Šablony](podklady.md) · [Ruční zápis](#ruční-zápis) · [Verze zápisu](#verze-zápisu) · [Práce s agentem](#práce-s-agentem) · [Příkazy](#příkazy) · [Výstup v terminálu](#výstup-v-terminálu) · [Řešení problémů](faq.md#řešení-problémů)
 
 ## Práce s agentem
 
@@ -514,10 +513,10 @@ a [roční snímky](podklady.md#snímek-výpočtu). Všechny roky musejí mít o
 `--subjekt` se jeho ID musí vyskytovat v každém roce. Pojmenovanou variantu lze převzít i ze souboru
 s průzkumy, snímek spuštěného průzkumu k tomu použít nelze.
 
-Při samostatném spuštění má rok jen své vlastní vstupy. V řadě se k nim přidají
-[přenosy z předchozího roku](vstup/roky.md#přenosy-podle-id). Rozbalený roční vstup po všech přenosech
-najdete v `roky[].vstup`. Použijte ho s `model/.lake/build/bin/dpfo propojene SOUBOR.json` pro samostatné přepočítání.
-Při [odhadu](vstup/roky.md#rok-bez-vyhlášených-parametrů) najdete předpokládané parametry i u jednotlivých subjektů.
+Při samostatném spuštění má rok jen své vlastní vstupy. V řadě se k nim přidají [přenosy z předchozího roku](vstup/roky.md#přenosy-podle-id). Rozbalený
+roční vstup po všech přenosech najdete v `roky[].vstup`. Použijte ho s
+`model/.lake/build/bin/berne-model propojene SOUBOR.json` pro samostatné přepočítání. Při [odhadu](vstup/roky.md#rok-bez-vyhlášených-parametrů) najdete předpokládané
+parametry i u jednotlivých subjektů.
 
 ## Stačí údaje pro moji otázku?
 
@@ -647,10 +646,9 @@ V propojeném plánu má každý vybraný subjekt vlastní sloupec. Příkaz `ru
 Pomlčka označuje nedostupný rozdíl. Rozpis převodů a ostatních veličin otevřete pomocí `--detail`.
 U průzkumu uvidíte rovnou i přehled voleb.
 
-Tabulka se přizpůsobí šířce okna. Při zúžení zůstane v přehledu výsledek pro [vybraný účel](#stačí-údaje-pro-moji-otázku).
-Pokud se nevejde ani krátká tabulka, nástroj vypíše každou položku na samostatné řádky.
-Modrá zvýrazní vybranou částku, zelená úspěch, žlutá odhady a omezení, červená chyby.
-Význam zůstává čitelný i bez barev. Znaménko rozdílu udává směr změny.
+Tabulka se přizpůsobí šířce okna. Při zúžení zůstane v přehledu výsledek pro [vybraný účel](#stačí-údaje-pro-moji-otázku). Pokud se nevejde ani krátká
+tabulka, nástroj vypíše každou položku na samostatné řádky. Modrá zvýrazní vybranou částku, zelená úspěch, žlutá odhady
+a omezení, červená chyby. Význam zůstává čitelný i bez barev. Znaménko rozdílu udává směr změny.
 
 <!-- overit -->
 ```bash
@@ -680,11 +678,9 @@ průběh v terminálu. Zpráva zůstane čistým Markdownem nebo HTML.
 
 ## Další výpočty
 
-Jednoroční scénáře DPFO přijímají i [citlivost](nastroje.md#citlivost-varianty), [rezervy](nastroje.md#rezervy-do-zákonných-hranic),
-[zpětný výpočet](nastroje.md#zpětný-výpočet), [profil příjmů](nastroje.md#průběh-odvodů-přes-rozsah-příjmu),
-[platební kalendář](nastroje.md#platební-kalendář) a `report.py`. Víceletý Markdown přijímá `years.py`.
-Příklady samostatných nástrojů používají výchozí kořen podkladů. Potřebujete-li širší kořen,
-předejte jim výstup `compile --root …` uložený vedle soukromého dokumentu.
+Jednoroční scénáře DPFO přijímají i [citlivost](nastroje.md#citlivost-varianty), [rezervy](nastroje.md#rezervy-do-zákonných-hranic), [zpětný výpočet](nastroje.md#zpětný-výpočet), [profil příjmů](nastroje.md#průběh-odvodů-přes-rozsah-příjmu), [platební kalendář](nastroje.md#platební-kalendář) a
+`report.py`. Víceletý Markdown přijímá `years.py`. Příklady samostatných nástrojů používají výchozí kořen podkladů.
+Potřebujete-li širší kořen, předejte jim výstup `compile --root …` uložený vedle soukromého dokumentu.
 
 ```bash
 python3 -B tools/sensitivity.py examples/scenare/domacnost.md --varianta 1 --pole ostatni.cpPrijmy

@@ -195,7 +195,7 @@ Snímek vyžaduje samotnou evidenci. Obsahuje-li varianta doplňující údaje p
 převzít DPH jako součást propojeného plánu.
 
 V `model` najdete revizi Gitu a příznak změn sledovaných zdrojů (bez Gitu `null`), verzi Leanu,
-samostatné otisky SHA-256 sestaveného `dpfo`, zdrojů a manifestu. V `predpisy` jsou otisky přiložených
+samostatné otisky SHA-256 sestaveného `berne-model`, zdrojů a manifestu. V `predpisy` jsou otisky přiložených
 souborů JSONL pro znění citovaná v dokladech. Otisk celého snímku pomůže odhalit poškození souboru.
 Kdokoli s přístupem k zápisu ho může přepočítat, původ autora tedy nezaručuje.
 

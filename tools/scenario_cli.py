@@ -14,7 +14,7 @@ import scenario_vat
 import scenario_views as views
 import years
 from cli_help import ScenarioParser
-from model_cli import DPFO, build_receipt, model_output, money_json, run_model, with_quotes
+from model_cli import MODEL_BIN, build_receipt, model_output, money_json, run_model, with_quotes
 from progress import Progress
 from scenario_reader import ScenarioError, Source
 from terminal import terminal
@@ -237,7 +237,7 @@ def execute(args, document, term, notify):
         raise document.site.error("Pro tuto řadu let použijte příkaz years.")
     if not document.series and args.command == "years":
         raise document.site.error("Pro tento roční scénář použijte příkaz run.")
-    if not DPFO.is_file():
+    if not MODEL_BIN.is_file():
         raise document.site.error("V kořeni repozitáře nejprve spusťte ./cz-tax build.")
     try:
         if args.command == "dph":

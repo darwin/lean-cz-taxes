@@ -13,7 +13,7 @@ import unittest
 
 # V izolovanem rezimu Pythonu pridame jen adresar nastroju projektu.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from model_cli import DPFO, ROOT, amount, money_json, table_lines, variant_table
+from model_cli import MODEL_BIN, ROOT, amount, money_json, table_lines, variant_table
 
 EXAMPLES = ROOT / "examples"
 LAW_SHOW = [sys.executable, "-I", ROOT / "tools/law_show.py",
@@ -43,7 +43,7 @@ class CommandLineTests(unittest.TestCase):
 
     def calculate_text(self, text, encoding="utf-8"):
         self.input.write_text(text, encoding=encoding)
-        return invoke(DPFO, self.input)
+        return invoke(MODEL_BIN, self.input)
 
     def table(self, *variants, year=None, mode=None):
         data = {"varianty": variants}
@@ -69,14 +69,14 @@ class CommandLineTests(unittest.TestCase):
         self.assertIn(message, result.stderr)
 
     def test_published_example(self):
-        result = invoke(DPFO, EXAMPLES / "varianty.json")
+        result = invoke(MODEL_BIN, EXAMPLES / "varianty.json")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout, (EXAMPLES / "varianty.txt").read_text(encoding="utf-8"))
 
     def test_expand_named(self):
         def expand(*variants):
             self.input.write_text(json.dumps({"varianty": variants}), encoding="utf-8")
-            return invoke(DPFO, "rozbal", self.input)
+            return invoke(MODEL_BIN, "rozbal", self.input)
 
         base = {"nazev": "A", "odpocty": {"dary": "?", "uroky": 32000}, "osobni": {"deti": [False]}}
         patch = {"nazev": "B", "zaklad": "A", "odpocty": {"dary": 5000}, "osobni": None}
@@ -113,7 +113,7 @@ class CommandLineTests(unittest.TestCase):
         short = {"varianty": [first, {"zaklad": "OSVC pausal", "osvc": {"vydaje": "skutecne"}},
                               {"nazev": "bez toku", "zaklad": "varianta 2", "tok": None}]}
         self.input.write_text(json.dumps(short), encoding="utf-8")
-        data = json.loads(subprocess.check_output([DPFO, "--data", self.input], text=True, encoding="utf-8"))
+        data = json.loads(subprocess.check_output([MODEL_BIN, "--data", self.input], text=True, encoding="utf-8"))
         second, third = data["varianty"][1:]
         self.assertEqual((second["nazev"], second["zaklad"]), ("varianta 2", "OSVC pausal"))
         self.assertEqual(second["rozdilProtiZakladu"], {"odvody": -31896, "tokPoOdvodech": 31896})
@@ -132,7 +132,7 @@ class CommandLineTests(unittest.TestCase):
             self.assert_error(self.calculate({"varianty": variants}), 1, message)
 
     def test_receipt_examples_and_evidence(self):
-        result = invoke(DPFO, "--json", EXAMPLES / "varianty.json")
+        result = invoke(MODEL_BIN, "--json", EXAMPLES / "varianty.json")
         self.assertEqual(result.returncode, 0, result.stderr)
         receipt = json.loads(result.stdout)
         self.assertEqual(receipt["rok"], 2026)
@@ -154,7 +154,7 @@ class CommandLineTests(unittest.TestCase):
                         {"osvc": {"jine": 1900000}, "pausalniRezim": {"pasmo": 3}},
                         {"pojistne": {"duchodoveVedlejsiMesicu": 12, "duchodoveRozhodneMesicu": 12, "duchodoveVedlejsiVykonMesicu": 12}}]
             self.input.write_text(json.dumps({"rok": year, "varianty": profiles}))
-            result = invoke(DPFO, "--json", self.input)
+            result = invoke(MODEL_BIN, "--json", self.input)
             self.assertEqual(result.returncode, 0, result.stderr)
             data = json.loads(result.stdout)
             self.assertIn("CzLaw.Zdp.Dpfo.tax16Halere", data["pravidla"])
@@ -207,23 +207,23 @@ class CommandLineTests(unittest.TestCase):
             for months in (1, 7, 12):
                 request = {"rok": year, "zisk": 3500000, "mesicu": months, "hledatMzdu": True, "krokMzdy": 50000}
                 self.input.write_text(json.dumps(request))
-                points = json.loads(invoke(DPFO, "sro", self.input).stdout)["hledani"]["body"]
+                points = json.loads(invoke(MODEL_BIN, "sro", self.input).stdout)["hledani"]["body"]
                 wage, = (b["mesicniMzda"] for b in points if b["bod"] == "vyssi sazba dane")
                 if year == 2026 and months == 12:
                     self.assertEqual(wage, 146909)
                 self.input.write_text(json.dumps({"rok": year, "varianty": [
                     {"zamestnani": w * months} for w in (wage - 1, wage)]}))
-                people = json.loads(invoke(DPFO, "--data", self.input).stdout)["varianty"]
+                people = json.loads(invoke(MODEL_BIN, "--data", self.input).stdout)["varianty"]
                 self.assertEqual([b["splneno"] for person in people for b in person["hranice"]
                                   if b["id"] == "vyssiSazba"], [True, False])
                 self.input.write_text(json.dumps(dict(request, zisk=1000000)))
-                points = json.loads(invoke(DPFO, "sro", self.input).stdout)["hledani"]["body"]
+                points = json.loads(invoke(MODEL_BIN, "sro", self.input).stdout)["hledani"]["body"]
                 self.assertNotIn("vyssi sazba dane", [b["bod"] for b in points])
 
     def test_company_wage_and_dividends(self):
         def company(**fields):
             self.input.write_text(json.dumps(fields))
-            res = invoke(DPFO, "sro", self.input)
+            res = invoke(MODEL_BIN, "sro", self.input)
             self.assertEqual(res.returncode, 0, res.stderr)
             return json.loads(res.stdout)
         for profit, base, tax, net in [(999999, 999000, 209790, 671678), (1000000, 1000000, 210000, 671500)]:
@@ -275,7 +275,7 @@ class CommandLineTests(unittest.TestCase):
         for fields, message in ((dict(zisk=40000000, hledatMzdu=True), "průchod by přesáhl 500 000 mezd"),
                                 (dict(zisk=1000000, hledatMzdu=True, krokMzdy=0), "$.krokMzdy musí být kladný")):
             self.input.write_text(json.dumps(fields))
-            self.assert_error(invoke(DPFO, "sro", self.input), 1, message)
+            self.assert_error(invoke(MODEL_BIN, "sro", self.input), 1, message)
         rows = self.table({"samostatnyZaklad": {"zahranicniDividendy": 100099}},
                           {"zamestnani": 134400, "osobni": {"deti": [False]},
                            "samostatnyZaklad": {"zahranicniDividendy": 100000}},
@@ -310,7 +310,7 @@ class CommandLineTests(unittest.TestCase):
             data = {"rok": year, "odhad": {"pravidlaRoku": 2025, "prumernaMzda": 50000, "minimalniMzda": 30000},
                     "varianty": [{"zamestnani": 100000, "osobni": {"deti": [False]}}]}
             self.input.write_text(json.dumps(data))
-            result = json.loads(subprocess.check_output([DPFO, "--data", self.input]))
+            result = json.loads(subprocess.check_output([MODEL_BIN, "--data", self.input]))
             limits = {r["id"]: r["mez"] for r in result["varianty"][0]["hranice"]}
             self.assertEqual((limits["prijemProBonus"], limits["vyssiSazba"]), (180000, 1800000))
             scan = ("--pole", "zamestnani", "--do", "200000")
@@ -373,7 +373,7 @@ class CommandLineTests(unittest.TestCase):
                 sales = variant["ostatni"]
                 sales[key] = float(Decimal(str(sales[key])) + change)
         self.input.write_text(json.dumps({"varianty": variants}), encoding="utf-8")
-        changed = json.loads(invoke(DPFO, "--data", self.input).stdout)["varianty"]
+        changed = json.loads(invoke(MODEL_BIN, "--data", self.input).stdout)["varianty"]
         for (total, _), v in zip(cases, changed):
             b, = (h for h in v["hranice"] if h["id"] == "cennePapiry")
             self.assertEqual(b["splneno"], total > 100000)
@@ -491,7 +491,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual((result["nejlepsi"], result["ziskSro"]), ("OSVČ paušální režim, 1. pásmo", 500000))
         self.assertGreaterEqual(rows["s.r.o. nejvýhodnější mzda"]["cistaCastka"], 322428)
         self.input.write_text(json.dumps({"zisk": 500000, "mesicniMzda": 22400}))
-        company = json.loads(subprocess.check_output([DPFO, "sro", self.input], text=True))
+        company = json.loads(subprocess.check_output([MODEL_BIN, "sro", self.input], text=True))
         self.assertEqual((company["dividenda"]["net"], company["mzdaAZbylaDividenda"]["net"]), (335750, 322428))
         # Nad dva miliony prijmu pausalni rezim konci a kolem zisku dvou milionu zacne vyhravat s.r.o.
         change, = result["hranice"]["zmeny"]
@@ -539,11 +539,11 @@ class CommandLineTests(unittest.TestCase):
         solo = {"nazev": "B", "osvc": {"zivnost": 1000000}}
         batch = {"rok": 2025, "korekce": "zadne", "varianty": [owner, solo]}
         self.input.write_text(json.dumps(batch))
-        result = json.loads(subprocess.check_output([DPFO, "--data", self.input]))
+        result = json.loads(subprocess.check_output([MODEL_BIN, "--data", self.input]))
         self.assertEqual([(v["nazev"], v["radky"]["dilci zaklad § 7"]) for v in result["varianty"]],
                          [("A", "55 867,8"), ("A (manzel)", "55 867,8"), ("B", "400 000")])
         self.input.write_text(json.dumps(dict(batch, korekce="formulare")))
-        columns = json.loads(subprocess.check_output([DPFO, "--json", self.input]))["varianty"]
+        columns = json.loads(subprocess.check_output([MODEL_BIN, "--json", self.input]))["varianty"]
         self.assertEqual([v["radky"]["dilci zaklad § 7"] for v in columns], [55868, 55868, 400000])
         self.assertEqual([[c["id"] for c in v["korekce"]] for v in columns],
                          [["formular.vydaje-7"], ["formular.vydaje-7"], []])
@@ -710,7 +710,7 @@ class CommandLineTests(unittest.TestCase):
             return json.loads(self.tool("years.py", self.input, "--json", *args))
         def single(year, variant):
             self.input.write_text(json.dumps({"rok": year, "varianty": [variant]}), encoding="utf-8")
-            return json.loads(subprocess.check_output([DPFO, "--data", self.input], text=True, encoding="utf-8"))["varianty"][0]
+            return json.loads(subprocess.check_output([MODEL_BIN, "--data", self.input], text=True, encoding="utf-8"))["varianty"][0]
         loss = {"zamestnani": 600000, "osvc": {"zivnost": 400000, "vydaje": "skutecne", "skutecneVydaje": 480000}}
         result = years({"rok": 2025, "varianta": loss}, {"rok": 2026, "zmeny": {"osvc": {"zivnost": 530000}}})
         first, second = result["roky"]
@@ -900,7 +900,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual([(e["den"], e.get("puvodniDen")) for e in regime["udalosti"]][5], ("2026-06-22", "2026-06-20"))
         def dates(query):
             self.input.write_text(json.dumps(query), encoding="utf-8")
-            return invoke(DPFO, "terminy", self.input)
+            return invoke(MODEL_BIN, "terminy", self.input)
         direct = json.loads(dates({"rok": 2026, "lhutaPriznani": 6}).stdout)
         self.assertEqual((direct["priznani"]["den"], direct["prehledDuchodove"]["den"], direct["zalohyDane"][0]["den"]),
                          ("2027-07-01", "2027-08-02", "2028-03-15"))
@@ -965,7 +965,7 @@ class CommandLineTests(unittest.TestCase):
         edge = income["nahoru"]["posledniSeStejnouVolbou"]
         def odvody(amount, **extra):
             self.input.write_text(json.dumps({"rok": 2026, "varianty": [dict(family, osvc={"zivnost": amount}, **extra)]}), encoding="utf-8")
-            return json.loads(subprocess.check_output([DPFO, "--data", self.input], text=True, encoding="utf-8"))["varianty"][0]["castky"]["odvody"]
+            return json.loads(subprocess.check_output([MODEL_BIN, "--data", self.input], text=True, encoding="utf-8"))["varianty"][0]["castky"]["odvody"]
         band = odvody(edge, pausalniRezim={"pasmo": 1})
         self.assertLessEqual(odvody(edge), band)
         self.assertGreater(odvody(edge + 1), band)
@@ -990,7 +990,7 @@ class CommandLineTests(unittest.TestCase):
                  "pojistne": {"duchodoveHlavniMesicu": 12, "zdravotniMinimumMesicu": 12}}
         def model(query, command="--data"):
             self.input.write_text(json.dumps(query), encoding="utf-8")
-            return invoke(DPFO, *([command] if command else []), self.input)
+            return invoke(MODEL_BIN, *([command] if command else []), self.input)
         # Nulovy rust: parametry i vysledek jsou stejne jako v poslednim vyhlasenem roce.
         # Odhad pro rok 2028 odvozuje rozhodny prijem dohody z prumerne mzdy: 51 663 / 4 = 12 915,75, dolu na 12 500 Kc.
         still = json.loads(model({"rok": 2028, "odhad": {"rustPrumerneMzdy": 0, "rustMinimalniMzdy": 0}, "varianty": [trade]}).stdout)
@@ -1199,7 +1199,7 @@ class CommandLineTests(unittest.TestCase):
             "mzda[7].pojistneZamestnavatele": {"pred": 10140, "po": 10240, "rozdil": 100},
             "zdravotniZamestnance": {"pred": 1350, "po": 1400, "rozdil": 50},
             "odvody": {"pred": 3480, "po": 3530, "rozdil": 50}})
-        result = proposal("--navrhy", draft, "--tisk", "10/9999", "--model-navrhu", DPFO)
+        result = proposal("--navrhy", draft, "--tisk", "10/9999", "--model-navrhu", MODEL_BIN)
         self.assertEqual((result.returncode, result.stdout), (0, ""), result.stderr)
         payload["overenoK"] = "2024-12-01 00:00:00"
         draft.write_text(json.dumps(payload))
@@ -1283,7 +1283,7 @@ class CommandLineTests(unittest.TestCase):
 
     def form_receipt(self, *variants, **options):
         self.input.write_text(json.dumps(dict(options, varianty=variants)), encoding="utf-8")
-        return json.loads(subprocess.check_output([DPFO, "--json", self.input]))
+        return json.loads(subprocess.check_output([MODEL_BIN, "--json", self.input]))
 
     def test_variant_table_modes(self):
         variants = [{"nazev": "hranice", "osvc": {"zivnost": 293802},
@@ -1310,7 +1310,7 @@ class CommandLineTests(unittest.TestCase):
             self.assertEqual(change["presne"], {"citatel": income * 3, "jmenovatel": 5})
             self.assertEqual(change["podleFormulare"], income - adjusted)
             self.assertTrue(change["duvod"] and (ROOT / change["doklad"]).is_file())
-            text = invoke(DPFO, self.input).stdout
+            text = invoke(MODEL_BIN, self.input).stdout
             self.assertIn("korekce: formulare", text)
             self.assertNotIn("neověřeno pro toto období", text)
             if year == 2025:
@@ -1319,7 +1319,7 @@ class CommandLineTests(unittest.TestCase):
             clean = self.form_receipt(v, rok=year, korekce="zadne")["varianty"][0]
             self.assertEqual(clean["radky"]["dilci zaklad § 7"], {"citatel": exact, "jmenovatel": 5})
             self.assertEqual((clean["castky"]["duchodove"], clean["korekce"]), (0, []))
-            self.assertIn("korekce: zadne", invoke(DPFO, self.input).stdout)
+            self.assertIn("korekce: zadne", invoke(MODEL_BIN, self.input).stdout)
         for settings in ({"rok": 2027}, {"rok": 2026, "odhad": {"pravidlaRoku": 2025, "prumernaMzda": 48967, "minimalniMzda": 22400}}):
             self.assertFalse(self.form_receipt(v, **settings)["varianty"][0]["korekce"][0]["overeno"])
         for invalid in ("vypnuto", None, True, 1, []):
@@ -1578,7 +1578,7 @@ class CommandLineTests(unittest.TestCase):
         rows = self.table(schedule(prehled=low), year=2025)
         self.assertEqual([rows[f"duchodove: zaloha {m}"][0] for m in (1, 12)], ["4 759", "4 759"])
         self.input.write_text(json.dumps({"varianty": [schedule(prehled=report, zaplaceno=100000)]}), encoding="utf-8")
-        data = json.loads(subprocess.check_output([DPFO, "--json", self.input], text=True, encoding="utf-8"))
+        data = json.loads(subprocess.check_output([MODEL_BIN, "--json", self.input], text=True, encoding="utf-8"))
         case, = data["varianty"]
         self.assertEqual(case["platby"]["duchodoveZalohy"], [5720] * 4 + [8030] * 8)
         self.assertEqual(case["platby"]["doplatekDuchodove"], -3640)
@@ -1630,7 +1630,7 @@ class CommandLineTests(unittest.TestCase):
                 "pojistne": {"duchodoveHlavniMesicu": 12, "duchodovyUrcenyZaklad": 400000}}
         self.assert_error(self.calculate({"varianty": [flat]}), 1, "důchodové volby jsou určeny pro běžný režim")
         self.input.write_text(json.dumps({"varianty": [main]}), encoding="utf-8")
-        data = json.loads(subprocess.check_output([DPFO, "--json", self.input], text=True, encoding="utf-8"))
+        data = json.loads(subprocess.check_output([MODEL_BIN, "--json", self.input], text=True, encoding="utf-8"))
         self.assertIn("pension-choices.scope", data["varianty"][0]["vyklady"])
         self.assertTrue(data["pravidla"]["CzLaw.SocialniPojistne.Osvc.Result.withChoices"])
 
@@ -1654,7 +1654,7 @@ class CommandLineTests(unittest.TestCase):
         # Rocni udaj `zamestnani` mesice nezna, pojistne zamestnance proto nevycisli.
         self.assertEqual(rows["penezni tok po DPFO a pojistnem"], ["471 240", "-"])
         self.input.write_text(json.dumps({"varianty": [employee]}), encoding="utf-8")
-        data = json.loads(subprocess.check_output([DPFO, "--json", self.input], text=True, encoding="utf-8"))
+        data = json.loads(subprocess.check_output([MODEL_BIN, "--json", self.input], text=True, encoding="utf-8"))
         case, = data["varianty"]
         self.assertEqual({k: case["castky"][k] for k in ("socialniZamestnance", "zdravotniZamestnance", "odvody", "tokPoOdvodech")},
                          {"socialniZamestnance": 42600, "zdravotniZamestnance": 27000, "odvody": 128760, "tokPoOdvodech": 471240})
@@ -1664,7 +1664,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertTrue(data["pravidla"]["CzLaw.SocialniPojistne.Zamestnanec.year"])
         # Stejna mzda v prikazu sro dava stejne pojistne.
         self.input.write_text(json.dumps({"zisk": 1000000, "mesicu": 12, "mesicniMzda": 50000}), encoding="utf-8")
-        payroll = json.loads(subprocess.check_output([DPFO, "sro", self.input], text=True))["mzdaAZbylaDividenda"]["payroll"]
+        payroll = json.loads(subprocess.check_output([MODEL_BIN, "sro", self.input], text=True))["mzdaAZbylaDividenda"]["payroll"]
         self.assertEqual((payroll["employeeSocial"], payroll["employeeHealth"],
                           payroll["gross"] + payroll["companySocial"] + payroll["companyHealth"]), (42600, 27000, 802800))
 
@@ -1706,7 +1706,7 @@ class CommandLineTests(unittest.TestCase):
         for label in ("mzda 1: cista mzda", "penezni tok po DPFO a pojistnem"):
             self.assertEqual(rows[label], ["13 260", "12 477", "13 260"])
 
-        data = json.loads(subprocess.check_output([DPFO, "--json", self.input], text=True, encoding="utf-8"))
+        data = json.loads(subprocess.check_output([MODEL_BIN, "--json", self.input], text=True, encoding="utf-8"))
         basic, employee, company = data["varianty"]
         rule = "CzLaw.ZdravotniPojistne.Zamestnanec.withMinimum"
         self.assertNotIn(rule, basic["deklarace"])
@@ -1751,7 +1751,7 @@ class CommandLineTests(unittest.TestCase):
         # Bez zadanych stavu se vysledek ani tabulka nemeni.
         self.assertNotIn("uprava zakladu § 23/8", self.table(year, year=2025))
         self.input.write_text(json.dumps({"rok": 2025, "varianty": [year, changed]}), encoding="utf-8")
-        data = json.loads(subprocess.check_output([DPFO, "--json", self.input], text=True, encoding="utf-8"))
+        data = json.loads(subprocess.check_output([MODEL_BIN, "--json", self.input], text=True, encoding="utf-8"))
         plain, adjusted = data["varianty"]
         self.assertIn("transition.direction", adjusted["vyklady"])
         self.assertNotIn("transition.direction", plain["vyklady"])
@@ -1793,7 +1793,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual((boundary["pole"], boundary["pred"], boundary["po"], boundary["predOdvody"], boundary["poOdvody"]),
                          ("ostatni.nemovitosti[0].prodej", "2026-08-31", "2026-09-01", 426136, 59160))
         self.assertEqual(boundary["deklarace"], "CzLaw.Zdp.Dpfo.PropertySale.exempt")
-        data = json.loads(subprocess.check_output([DPFO, "--json", self.input], text=True, encoding="utf-8"))
+        data = json.loads(subprocess.check_output([MODEL_BIN, "--json", self.input], text=True, encoding="utf-8"))
         case, = data["varianty"]
         self.assertLessEqual({"property.private", "property.residence", "property.housing", "property.kind", "property.day"},
                              set(case["vyklady"]))
@@ -1834,7 +1834,7 @@ class CommandLineTests(unittest.TestCase):
         years = self.years_result({"rok": 2025, "varianta": gain}, {"rok": 2026, "zmeny": {}})
         self.assertNotIn("derivaty", years[1]["vstup"].get("ostatni", {}))
         self.input.write_text(json.dumps({"varianty": [loss, {}]}), encoding="utf-8")
-        data = json.loads(invoke(DPFO, "--json", self.input).stdout)
+        data = json.loads(invoke(MODEL_BIN, "--json", self.input).stdout)
         a, b = data["varianty"]
         self.assertIn("derivatives.scope", a["vyklady"])
         self.assertNotIn("derivatives.scope", b["vyklady"])
@@ -1847,7 +1847,7 @@ class CommandLineTests(unittest.TestCase):
                              drivejsiZtraty=[dict(rok=2024, zustatek=300000, uplatnit=300000)])
                         for cost in (120000, 80000)]
             self.input.write_text(json.dumps(dict(rok=year, varianty=variants, **estimate)))
-            result = invoke(DPFO, "--data", self.input)
+            result = invoke(MODEL_BIN, "--data", self.input)
             self.assertEqual(result.returncode, 0, result.stderr)
             rows = json.loads(result.stdout)["varianty"]
             self.assertEqual([v["radky"]["ztrata 2024: pro dalsi rok"] for v in rows], ["240 000", "200 000"])
@@ -1913,7 +1913,7 @@ class CommandLineTests(unittest.TestCase):
         rows = self.table(capped)
         self.assertEqual((rows["zapocet § 38f: samostatny zaklad"], rows["zapocet § 38f: nezapocteno"]), (["13 000"], ["3 000"]))
         self.input.write_text(json.dumps({"varianty": [dict(separate, zapocetZahranicniDane=[item(15000)])]}), encoding="utf-8")
-        data = json.loads(subprocess.check_output([DPFO, "--json", self.input], text=True, encoding="utf-8"))
+        data = json.loads(subprocess.check_output([MODEL_BIN, "--json", self.input], text=True, encoding="utf-8"))
         case, = data["varianty"]
         self.assertLessEqual({"foreign-credit.base", "foreign-credit.scope"}, set(case["vyklady"]))
         self.assertTrue(any("§ 38f odst. 8" in q["ustanoveni"] for q in data["pravidla"]["CzLaw.Zdp.Dpfo.foreignCredit"]))
@@ -2351,7 +2351,7 @@ class CommandLineTests(unittest.TestCase):
 
     def payroll(self, variant, year=2026):
         self.input.write_text(json.dumps({"rok": year, "varianty": [variant]}))
-        return json.loads(subprocess.check_output([DPFO, "--data", self.input]))["varianty"][0]["prace"]
+        return json.loads(subprocess.check_output([MODEL_BIN, "--data", self.input]))["varianty"][0]["prace"]
 
     def test_agreement_insurance(self):
         for year, dpp, dpc in [(2025, 11500, 4500), (2026, 12000, 4500), (2027, 12500, 5000)]:
@@ -2423,7 +2423,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(rows["doplatek/preplatek DPFO (r. 91)"][1], "-1 500")
         self.input.write_text(json.dumps({"varianty": [base, included, more, no_flow]}))
         for mode in ("--json", "--data"):
-            cases = json.loads(subprocess.check_output([DPFO, mode, self.input]))["varianty"]
+            cases = json.loads(subprocess.check_output([MODEL_BIN, mode, self.input]))["varianty"]
             for key, expected in (("odvody", [1500, 0, 3792, 1500]), ("danPoBonusu", [0] * 4),
                                   ("danDppMimoPriznani", [1500, 0, 2400, 1500]), ("tokPoOdvodech", [8500, 10000, 24208, None])):
                 self.assertEqual([v["castky"][key] for v in cases], expected)
@@ -2495,13 +2495,13 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(rows["doplatek/preplatek DPFO (r. 91)"][:2], ["0", "-1 800"])
         self.assertEqual(rows["mzda 1: cista mzda"], ["1 468"] * 3)
         self.input.write_text(json.dumps({"varianty": [base, included]}))
-        people = json.loads(invoke(DPFO, "--data", self.input).stdout)["varianty"]
+        people = json.loads(invoke(MODEL_BIN, "--data", self.input).stdout)["varianty"]
         self.assertEqual([v["castky"]["danMzdyMimoPriznani"] for v in people], [300, 0])
         self.assertEqual([v["castky"]["tokPoOdvodech"] for v in people], [9968, 11768])
         self.assertEqual([v["platby"]["mzda[1].srazka"] for v in people], [300, 300])
         flat = wage(3500, pausalniRezim={"pasmo": 1}, osvc={"zivnost": 800000})
         self.assertEqual(self.table(flat)["pausalni: dan rovna pausalni § 7a/1"], ["ano"])
-        self.assertIn("CzLaw.Zdp.Dpfo.wageThreshold", invoke(DPFO, "--json", self.input).stdout)
+        self.assertIn("CzLaw.Zdp.Dpfo.wageThreshold", invoke(MODEL_BIN, "--json", self.input).stdout)
 
     def test_monthly_wages(self):
         def month(m, wage, children=None):
@@ -2538,7 +2538,7 @@ class CommandLineTests(unittest.TestCase):
                          ["-", "12 100", "60 000", "37 600", "-", "20 900", "35 700", "12 900", "-"])
         self.assertEqual(rows["dan poplatnika § 16ab"][7], "302 160")
         self.input.write_text(json.dumps({"varianty": [rent(150015), EXAMPLE_TRADE]}), encoding="utf-8")
-        data = json.loads(subprocess.check_output([DPFO, "--json", self.input], text=True, encoding="utf-8"))
+        data = json.loads(subprocess.check_output([MODEL_BIN, "--json", self.input], text=True, encoding="utf-8"))
         quarterly, trade = data["varianty"]
         self.assertEqual(quarterly["platby"]["zalohyDalsiObdobi"], [{"mesic": m, "castka": 37600} for m in (3, 6, 9, 12)])
         self.assertEqual((trade["platby"]["posledniZnamaDan"], trade["platby"]["zalohyDalsiObdobi"]),
@@ -2708,7 +2708,7 @@ class CommandLineTests(unittest.TestCase):
 
     def test_monthly_flat_advance_2027(self):
         def calc(year, band, *options):
-            return invoke(DPFO, "pausalni-zaloha", year, band, *options)
+            return invoke(MODEL_BIN, "pausalni-zaloha", year, band, *options)
         for year, band, opts, total in [("2026", "1", [], "9 162"), ("2027", "1", [], "9 661"),
                                         ("2027", "1", ["--eet-off", "1000000"], "11 061"),
                                         ("2027", "2", [], "16 745"), ("2027", "3", [], "27 139")]:
@@ -2724,13 +2724,13 @@ class CommandLineTests(unittest.TestCase):
         """Rok 2027: pausalni zalohy shodne s mesicnim prikazem, prirazka, dohody podle § 6 odst. 4 a limity § 38g."""
         def data(*variants, year=2027, command="--data", **top):
             self.input.write_text(json.dumps(dict(rok=year, varianty=list(variants), **top)), encoding="utf-8")
-            result = invoke(DPFO, command, self.input)
+            result = invoke(MODEL_BIN, command, self.input)
             self.assertEqual(result.returncode, 0, result.stderr)
             return json.loads(result.stdout)
         flat = lambda income, **regime: {"osvc": {"zivnost": income}, "pausalniRezim": regime}
         first, surcharged, second, third = data(flat(900000, pasmo=1), flat(900000, pasmo=1, prirazka=True),
                                                 flat(1400000, pasmo=2), flat(1900000, pasmo=3))["varianty"]
-        monthly = lambda *options: invoke(DPFO, "pausalni-zaloha", "2027", *options).stdout.splitlines()[-1].removeprefix("celkem: ")
+        monthly = lambda *options: invoke(MODEL_BIN, "pausalni-zaloha", "2027", *options).stdout.splitlines()[-1].removeprefix("celkem: ")
         for variant, options in ((first, ["1"]), (surcharged, ["1", "--eet-off", "900000"]), (second, ["2"]), (third, ["3"])):
             self.assertEqual(variant["radky"]["pausalni: mesicni zaloha § 38lk"], monthly(*options))
         self.assertEqual([v["radky"]["pausalni: mesicni zaloha § 38lk"] for v in (first, surcharged, second, third)],
@@ -2809,7 +2809,7 @@ class CommandLineTests(unittest.TestCase):
         def vat(early, *supplies):
             self.input.write_text(json.dumps({"rok": 2026, "drivejsiPlatcovstvi": early,
                 "plneni": [{"datum": day, "uplata": amount} for day, amount in supplies]}), encoding="utf-8")
-            result = invoke(DPFO, "dph", self.input)
+            result = invoke(MODEL_BIN, "dph", self.input)
             self.assertEqual(result.returncode, 0, result.stderr)
             return result.stdout.splitlines()[-1]
         day = "2026-09-10"
@@ -2873,18 +2873,18 @@ class CommandLineTests(unittest.TestCase):
 
     def test_help(self):
         for arguments in [("--help",), ("-h",), ("sro", "--help"), ("dph", "-h")]:
-            result = invoke(DPFO, *arguments)
+            result = invoke(MODEL_BIN, *arguments)
             self.assertEqual((result.returncode, result.stderr), (0, ""))
             for phrase in ("Použití", "--data", "--json", "korekce", "doc/vstup.md", "standardní vstup"):
                 self.assertIn(phrase, result.stdout)
         for arguments in [("--json",), ("--data",), ("--preklep",), ("sro",), ("dph",), ("terminy",)]:
-            self.assert_error(invoke(DPFO, *arguments), 2, "Použití")
+            self.assert_error(invoke(MODEL_BIN, *arguments), 2, "Použití")
 
     def test_usage_and_file_errors(self):
-        self.assert_error(invoke(DPFO), 2, "Použití")
-        self.assert_error(invoke(DPFO, self.input), 1, str(self.input))
+        self.assert_error(invoke(MODEL_BIN), 2, "Použití")
+        self.assert_error(invoke(MODEL_BIN, self.input), 1, str(self.input))
         self.input.write_text("{", encoding="utf-8")
-        self.assert_error(invoke(DPFO, self.input), 1, "neplatný JSON")
+        self.assert_error(invoke(MODEL_BIN, self.input), 1, "neplatný JSON")
 
     def test_law_subtree(self):
         path = "norma/cast_1/par_16"

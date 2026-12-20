@@ -25,7 +25,7 @@ Příkaz `build` spustí Lake v adresáři [model/](../model/README.md). Při pr
 stáhnout potřebnou verzi Leanu. Příkaz `doctor` zkontroluje verzi Pythonu, dostupnost nástrojů Lean a Lake
 a shodu programu se zdroji. Při shodě sestaví zkušební doklad s citacemi. Nic neinstaluje.
 Samotné `./cz-tax --version`
-ukáže verzi projektu, revizi zdrojů a začátek otisku programu `dpfo`. Funguje i před sestavením.
+ukáže verzi projektu, revizi zdrojů a začátek otisku programu `berne-model`. Funguje i před sestavením.
 
 U ukázky OSVČ má `check` potvrdit rok 2026 a tři varianty.
 První příkaz `verze 1` v souboru určuje [zápis scénáře](scenare.md#verze-zápisu).
@@ -38,19 +38,19 @@ Pro úplnou [kontrolu projektu](overeni.md) příkazem `just check` potřebují 
 ### Hotový model
 
 Na počítači s Leanem můžete vytvořit místní balíček pro stejný operační systém a architekturu.
-Z kořene projektu spusťte `just package-model ~/dpfo.tar.gz`. Příkaz vypíše platformu a SHA-256 archivu.
+Z kořene projektu spusťte `just package-model ~/berne-model.tar.gz`. Příkaz vypíše platformu a SHA-256 archivu.
 Pro opakování zvolte nový název. Balíček obsahuje jen spustitelný program a záznam o sestavení.
 
 Na cílovém počítači potřebujete stejnou verzi projektu včetně textů předpisů, Python 3.9 nebo novější
 a kompatibilní systémové knihovny. Použijte vlastní balíček nebo balíček z důvěryhodného zdroje.
 Před rozbalením ověřte otisk proti původnímu výpisu. Například na macOS použijte
-`shasum -a 256 ~/dpfo.tar.gz`, na Ubuntu `sha256sum ~/dpfo.tar.gz`.
+`shasum -a 256 ~/berne-model.tar.gz`, na Ubuntu `sha256sum ~/berne-model.tar.gz`.
 
 V kořeni projektu bez dosavadního sestavení spusťte následující příkazy. Přepínač `-k` chrání
 existující soubory před přepsáním.
 
 ```bash
-tar -xzkf ~/dpfo.tar.gz model/.lake/build/bin/dpfo model/.lake/build/dpfo.build.json
+tar -xzkf ~/berne-model.tar.gz model/.lake/build/bin/berne-model model/.lake/build/berne-model.build.json
 ./cz-tax doctor
 ./cz-tax check examples/scenare/osvc.md
 ```

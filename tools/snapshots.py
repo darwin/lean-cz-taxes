@@ -7,7 +7,7 @@ import json
 import subprocess
 
 from build_model import file_digest, source_paths
-from model_cli import DPFO, MODEL, ROOT, build_receipt, money_json, run_model, with_quotes
+from model_cli import MODEL_BIN, MODEL, ROOT, build_receipt, money_json, run_model, with_quotes
 from private_files import write_private
 from progress import silent, track
 import review
@@ -63,7 +63,7 @@ def version():
     revision, dirty = repository(files)
     return {"revize": revision, "pracovniZmeny": dirty,
             "lean": (MODEL / "lean-toolchain").read_text(encoding="utf-8").strip(),
-            "program": file_digest(DPFO), "kod": digest(files), "manifest": file_digest(ROOT / "sources/manifest.json")}
+            "program": file_digest(MODEL_BIN), "kod": digest(files), "manifest": file_digest(ROOT / "sources/manifest.json")}
 
 
 def parse(raw):

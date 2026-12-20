@@ -1,4 +1,4 @@
-"""Otisk vstupu Lake a prenos sestaveneho dpfo mezi kompatibilnimi stroji."""
+"""Otisk vstupu Lake a prenos sestaveneho berne-model mezi kompatibilnimi stroji."""
 
 import hashlib
 import json
@@ -8,9 +8,9 @@ import platform
 import sys
 import tempfile
 
-from model_cli import DPFO, MODEL, MODEL_LIBS, ROOT, run_lake
+from model_cli import MODEL, MODEL_BIN, MODEL_LIBS, ROOT, run_lake
 
-STAMP = MODEL / ".lake/build/dpfo.build.json"
+STAMP = MODEL_BIN.parent.parent / f"{MODEL_BIN.name}.build.json"
 
 
 def file_digest(path):
@@ -49,7 +49,7 @@ def build():
     current = sources()
     if inputs and inputs != current:
         raise ValueError("Vstupy se během sestavení změnily. Zopakujte ./cz-tax build.")
-    data = record(current, file_digest(DPFO))
+    data = record(current, file_digest(MODEL_BIN))
     # Nezverejnime rozpracovany soubor soubezne bezicimu doctor.
     tmp = tempfile.NamedTemporaryFile(dir=STAMP.parent, delete=False, mode="w", encoding="utf-8")
     path = Path(tmp.name)
@@ -83,7 +83,7 @@ def package(target):
     import gzip
     import tarfile
 
-    digest = file_digest(DPFO)
+    digest = file_digest(MODEL_BIN)
     ok, message = status(digest)
     if not ok:
         raise ValueError(message + " Spusťte ./cz-tax build.")
@@ -92,13 +92,13 @@ def package(target):
         try:
             with gzip.GzipFile(filename="", mode="wb", fileobj=stream, mtime=0, compresslevel=6) as gz:
                 with tarfile.open(fileobj=gz, mode="w|") as archive:
-                    for path, mode in ((DPFO, 0o755), (STAMP, 0o644)):
+                    for path, mode in ((MODEL_BIN, 0o755), (STAMP, 0o644)):
                         info = tarfile.TarInfo(path.relative_to(ROOT).as_posix())
                         info.mode = mode
                         with path.open("rb") as src:
                             info.size = os.fstat(src.fileno()).st_size
                             archive.addfile(info, src)
-            if file_digest(DPFO) != digest or not status(digest)[0]:
+            if file_digest(MODEL_BIN) != digest or not status(digest)[0]:
                 raise ValueError("Sestavení se během přípravy balíčku změnilo.")
             stream.flush()
         except (OSError, ValueError, KeyboardInterrupt):

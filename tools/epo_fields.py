@@ -1,4 +1,4 @@
-"""Jedna mapa radku pro kontrolu, navod a zapis. Castky vraci dpfo --epo."""
+"""Jedna mapa radku pro kontrolu, navod a zapis. Castky vraci berne-model --epo."""
 
 from dataclasses import dataclass, field
 from decimal import Decimal

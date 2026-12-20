@@ -29,9 +29,9 @@ platí a s čím počítá. V [příkladu živnostníka](../../examples/scenare/
    U změněné podmínky najdeme příslušné ustanovení i [předpoklady modelu](../hranice-modelu.md#paušální-režim).
    Vidíme tak, co ještě potřebujeme ověřit pro můj případ.
 
-Odkaz by všem otevřel stejný vzorový příklad ve stejné verzi modelu. Vlastní částky by zůstaly v prohlížeči.
-Stránka by je nevkládala do odkazu ani neposílala na server. Překlad do WebAssembly (WASM) by umožnil
-spouštět v prohlížeči stejný výpočet v Leanu jako v příkazu `dpfo`. Daňová pravidla bychom udržovali na jednom místě.
+Odkaz by všem otevřel stejný vzorový příklad ve stejné verzi modelu. Vlastní částky by zůstaly v prohlížeči. Stránka by
+je nevkládala do odkazu ani neposílala na server. Překlad do WebAssembly (WASM) by umožnil spouštět v prohlížeči stejný
+výpočet v Leanu jako v příkazu `berne-model`. Daňová pravidla bychom udržovali na jednom místě.
 
 ## Co jsme vyzkoušeli
 

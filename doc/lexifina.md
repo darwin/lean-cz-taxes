@@ -17,9 +17,9 @@ výchozí výpočet dává základ 117 521 Kč a pojistné 18 877 Kč, stejně j
 
 | Syntetický vstup | První rozdíl | Dopad |
 | --- | --- | --- |
-| Mzda 1 000 000 Kč, uznatelný dar 300 000 Kč | `dpfo` odečte 300 000 Kč, Lexifina 150 000 Kč. | Daň po slevě na poplatníka 74 160 Kč a 96 660 Kč. Rozdíl 22 500 Kč. |
-| Mzda 300 099 Kč, příjem z nájmu 1 Kč s 30% výdaji | V `dpfo` přibude do základu 0,70 Kč, v Lexifině 1 Kč. | Základ zaokrouhlený na stovky je 300 000 Kč a 300 100 Kč. Daň po slevě 14 160 Kč a 14 175 Kč. |
-| Mzda 600 000 Kč, vedlejší živnost po celý rok, příjmy 293 801 Kč a 60% výdaje | Dílčí základ § 7 je 117 520,40 Kč v `dpfo` a 117 521 Kč v Lexifině. | Důchodové pojistné OSVČ 0 Kč a 18 877 Kč. Roční DPFO i zdravotní pojistné vyšly shodně. |
+| Mzda 1 000 000 Kč, uznatelný dar 300 000 Kč | `berne-model` odečte 300 000 Kč, Lexifina 150 000 Kč. | Daň po slevě na poplatníka 74 160 Kč a 96 660 Kč. Rozdíl 22 500 Kč. |
+| Mzda 300 099 Kč, příjem z nájmu 1 Kč s 30% výdaji | V `berne-model` přibude do základu 0,70 Kč, v Lexifině 1 Kč. | Základ zaokrouhlený na stovky je 300 000 Kč a 300 100 Kč. Daň po slevě 14 160 Kč a 14 175 Kč. |
+| Mzda 600 000 Kč, vedlejší živnost po celý rok, příjmy 293 801 Kč a 60% výdaje | Dílčí základ § 7 je 117 520,40 Kč v `berne-model` a 117 521 Kč v Lexifině. | Důchodové pojistné OSVČ 0 Kč a 18 877 Kč. Roční DPFO i zdravotní pojistné vyšly shodně. |
 
 U daru lze určit, které pravidlo pro rok 2026 platí. Lexifina omezuje odpočet na 15 % základu. § 1 odst. 1 zákona č.
 128/2022 Sb. zvyšuje strop pro fyzické osoby za roky 2022 až 2026 na 30 %. S menším darem 10 000 Kč při mzdě 600 000 Kč
@@ -33,9 +33,9 @@ přehledu. [Procentní výdaje v Lexifině](https://github.com/lexifina/lean-tax
 
 ## Co přesně test porovnává
 
-Test spouští `dpfo` nad variantami a `czglobal --global` nad odpovídajícími domácnostmi ve formátu JSONL. Nastavuje zemi
-CZ a rok 2026. Režim `--oecd` je vypnutý, aby se uplatnilo zaokrouhlení podle českého modulu. V každé domácnosti je
-jediný dospělý. Každý program se sestaví verzí Leanu ze svého projektu. [Vstupní bod podle roku](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/global/europe/cz/lean/CzGlobal/Main.lean#L13-L23) ·
+Test spouští `berne-model` nad variantami a `czglobal --global` nad odpovídajícími domácnostmi ve formátu JSONL.
+Nastavuje zemi CZ a rok 2026. Režim `--oecd` je vypnutý, aby se uplatnilo zaokrouhlení podle českého modulu. V každé
+domácnosti je jediný dospělý. Každý program se sestaví verzí Leanu ze svého projektu. [Vstupní bod podle roku](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/global/europe/cz/lean/CzGlobal/Main.lean#L13-L23) ·
 [Význam výstupů osoby](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/global/europe/cz/lean/CzGlobal/Y2026/Pit/Legacy.lean#L94-L130)
 
 | Oblast | Porovnávaná veličina a podmínky |
@@ -44,7 +44,7 @@ jediný dospělý. Každý program se sestaví verzí Leanu ze svého projektu. 
 | Děti a hranice sazeb | U dvou vyživovaných dětí bez ZTP/P a s celoročním nárokem oba modely zvýší bonus z 0 na 37 524 Kč při růstu mzdy ze 134 399 na 134 400 Kč. U vyšší sazby projdou i mzdy 1 762 899 a 1 762 900 Kč, mezi nimiž se změní už zaokrouhlený základ. |
 | Pojistné OSVČ | U hlavní činnosti bez zaměstnání porovnáváme dvě osobní pole pro sociální a zdravotní pojistné. Zisk 373 953 Kč dává v obou modelech důchodové pojistné 60 058 Kč. U vedlejší činnosti odečteme v Lexifině výsledek osoby se stejnou samotnou mzdou. Předpokládáme 50 000 Kč mzdy v každém měsíci, pojištěné zaměstnání celý rok a součet základů pod sociálním maximem. |
 | Paušální režim | Poplatník zvolil přípustné pásmo, po celý rok v něm splňuje podmínky a má jediný druh příjmů ze samostatné činnosti. Zvlášť porovnáváme výsledné pásmo, paušální daň a obě **roční** pojistná. V prvním pásmu se shodují částky 1 200, 69 064 a 39 664 Kč. Zálohy a zůstatek osobního účtu mají jiný význam. |
-| Soukromé akcie | Lexifina dostane prodej v `disposals` včetně pořizovací ceny a obou dat. Do seznamu `ostatni.akcie` dostane `dpfo` stejná data, tržbu i pořizovací cenu. U zaměstnance se mzdou 600 000 Kč, bez dětí a s jediným prodejem porovnáváme celou DPFO s položkou OECD 1100. Při tržbě 100 001 Kč a nákladu 80 000 Kč dávají oba programy v den třetího výročí daň 62 160 Kč, o den později 59 160 Kč. Trojice scénářů tak ověřuje hodnotový test, přesný den splnění časového testu a dopad do roční daně. |
+| Soukromé akcie | Lexifina dostane prodej v `disposals` včetně pořizovací ceny a obou dat. Do seznamu `ostatni.akcie` dostane `berne-model` stejná data, tržbu i pořizovací cenu. U zaměstnance se mzdou 600 000 Kč, bez dětí a s jediným prodejem porovnáváme celou DPFO s položkou OECD 1100. Při tržbě 100 001 Kč a nákladu 80 000 Kč dávají oba programy v den třetího výročí daň 62 160 Kč, o den později 59 160 Kč. Trojice scénářů tak ověřuje hodnotový test, přesný den splnění časového testu a dopad do roční daně. |
 
 Agregát OECD 2300 v Lexifině nepokrývá všechny vstupy OSVČ. Česká vrstva převádí dříve vypočtené pojistné pod tento kód
 jen pro vybrané případy. U sociálního pojištění v roce 2026 vyžaduje mimo jiné zisk zadaný přímo, bez mzdy a s

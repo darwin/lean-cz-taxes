@@ -75,7 +75,7 @@ postup s přepisy v jednotlivých sloupcích.
 ## Ověřuji model
 
 - Jedenáct variant můžete porovnat jako [Markdown](scenare/varianty.md), [vstupní JSON](varianty.json)
-  a [výstup programu `dpfo`](varianty.txt).
+  a [výstup programu `berne-model`](varianty.txt).
 - [Vnější případy](../validation/README.md) obsahují řádky formulářů a hodnoty z publikovaných příkladů.
   Jejich [vlastní formát](../doc/overeni.md#formát-záznamu) čte [external_cases.py](../tools/external_cases.py).
 - [Sněmovní tisk](navrhy/tisk-11.json) slouží k [výpočtu dopadu návrhu](../doc/aviza.md).

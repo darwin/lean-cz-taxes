@@ -53,9 +53,9 @@ první pásmo, splnění podmínek přihlášení přebírá ze vstupu. Tabulka 
 
 ## Měsíční paušální záloha
 
-Měsíční zálohu spočítá `model/.lake/build/bin/dpfo pausalni-zaloha 2027 1`. Příkaz vypíše daň, obě pojistná i součet.
-Platné přihlášení k EET OFF zadáte například volbou `--eet-off 1000000`, jejímž argumentem jsou rozhodné
-příjmy z předchozího roku. V prvním pásmu se záloha zvýší z 9 661 na 11 061 Kč.
+Měsíční zálohu spočítá `model/.lake/build/bin/berne-model pausalni-zaloha 2027 1`. Příkaz vypíše daň, obě pojistná i
+součet. Platné přihlášení k EET OFF zadáte například volbou `--eet-off 1000000`, jejímž argumentem jsou rozhodné příjmy
+z předchozího roku. V prvním pásmu se záloha zvýší z 9 661 na 11 061 Kč.
 
 Druhé a třetí pásmo činí 16 745 a 27 139 Kč. Za rok 2026 lze stejným příkazem spočítat zálohu po novele.
 Roční varianta za rok 2027 s `pausalniRezim` vypíše stejné měsíční zálohy. Roční přiznání v JSON má

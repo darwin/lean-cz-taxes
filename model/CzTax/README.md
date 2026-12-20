@@ -3,14 +3,14 @@
 Knihovna [`CzTax`](../CzTax.lean) v Leanu 4 načte [roční vstup](../../doc/vstup.md), rozbalí odvozené
 varianty a pro každou osobu sestaví výpočet z pravidel [`CzLaw`](../CzLaw/README.md). Ve výchozím
 režimu zapojí i [korekce podle formulářů](../CzFixes/README.md). Ze stejného výsledku vzniká
-tabulka příkazu [`dpfo`](../Main.lean) i data pro [doklad s citacemi](../../doc/vystup.md#doklad-v-json).
+tabulka příkazu [`berne-model`](../Main.lean) i data pro [doklad s citacemi](../../doc/vystup.md#doklad-v-json).
 
 Knihovna také načítá samostatné vstupy pro [DPPO](../../doc/dppo.md), [výplatu zisku](../../doc/plany.md#výplata-ze-sro)
 a [DPH](../../doc/dph.md). Pro evidenci DPH v Markdownu použijte `cz-tax dph`.
 
 ## Propojené subjekty
 
-Příkaz `dpfo propojene` v [Linked.lean](Linked.lean) rozbalí varianty a páruje výsledky podle ID.
+Příkaz `berne-model propojene` v [Linked.lean](Linked.lean) rozbalí varianty a páruje výsledky podle ID.
 [Inputs.lean](Linked/Inputs.lean) ověří deklarace a odkazy.
 [Households.lean](Linked/Households.lean) rozdělí měsíce nároků a úroky mezi členy domácností.
 [Payments.lean](Linked/Payments.lean) propojí příjemce s plátci a předá výsledek po mzdách do DPPO.
@@ -25,20 +25,20 @@ Z kořene repozitáře připravíte vstup příkazem `./cz-tax compile examples/
 ## Jak výpočet spustit
 
 V adresáři `model/` spusťte `lake build`. Máte-li už [JSON s variantami](../../examples/varianty.json),
-předejte ho přímo příkazu `dpfo`. [Scénář v Markdownu](../../examples/scenare/osvc.md) nejprve přeloží
-`cz-tax compile`. S pomlčkou místo cesty k souboru čte `dpfo` JSON ze standardního vstupu.
+předejte ho přímo příkazu `berne-model`. [Scénář v Markdownu](../../examples/scenare/osvc.md) nejprve přeloží
+`cz-tax compile`. S pomlčkou místo cesty k souboru čte `berne-model` JSON ze standardního vstupu.
 
 ```bash
-lake exe dpfo ../examples/varianty.json
-../cz-tax compile ../examples/scenare/osvc.md | .lake/build/bin/dpfo -
+lake exe berne-model ../examples/varianty.json
+../cz-tax compile ../examples/scenare/osvc.md | .lake/build/bin/berne-model -
 ```
 
 | Co chcete zjistit | Jaký výstup použít |
 | --- | --- |
 | Jak se liší jednotlivé řádky výpočtu? | Bez přepínače dostanete [tabulku](../../examples/varianty.txt) se sloupcem pro každou osobu. |
-| Jaké hodnoty převzala varianta ze základu? | `dpfo --data` vrátí rozbalený `vstup`, vypočtené částky a u odvozené varianty i `rozdilProtiZakladu`. |
-| O která ustanovení se výsledek opírá? | `dpfo --json` vrátí [doklad s citacemi a větami](../../tools/receipt.py). Pro přímý přístup k podkladům slouží `--bundle`. |
-| Které vlastnosti ověřil Lean? | `dpfo vety` vrátí celý katalog. Doklad obsahuje [výběr pro použitá pravidla](../../doc/vystup.md#věty-k-použitým-pravidlům). |
+| Jaké hodnoty převzala varianta ze základu? | `berne-model --data` vrátí rozbalený `vstup`, vypočtené částky a u odvozené varianty i `rozdilProtiZakladu`. |
+| O která ustanovení se výsledek opírá? | `berne-model --json` vrátí [doklad s citacemi a větami](../../tools/receipt.py). Pro přímý přístup k podkladům slouží `--bundle`. |
+| Které vlastnosti ověřil Lean? | `berne-model vety` vrátí celý katalog. Doklad obsahuje [výběr pro použitá pravidla](../../doc/vystup.md#věty-k-použitým-pravidlům). |
 
 Pro kontrolu, zda jsou údaje pro zamýšlené srovnání úplné, použijte
 [`cz-tax check` s volbami `--ucel` a `--strict`](../../doc/scenare.md#stačí-údaje-pro-moji-otázku).
@@ -94,12 +94,12 @@ Příkaz `#guard` ověří výsledek při každém běhu [`just check-docs`](../
 | [`CreditInput.lean`](CreditInput.lean) | Přesné úhrny za stát z výpisu či ručního zápočtu, zachování potvrzených částek a příprava jednotlivých větví. |
 | [`Variants.lean`](Variants.lean) | `parseVariants` vybírá rok, rozbaluje `zaklad`, připravuje korekce a při spolupráci rozdělí jeden vstup mezi dvě osoby. Při neznámém klíči dohledá další překlepy v ročním vstupu podle [katalogu polí](../../doc/gramatika/katalog-v1.json) přiloženého při sestavení. |
 | [`Assessment.lean`](Assessment.lean) | `Variant.assess` sestaví roční výsledek. `Assessment.totals` vrací odvody a čistý tok, `baseDifference` je porovná se základem. |
-| [`Rows.lean`](Rows.lean) | Názvy a hodnoty řádků pro tabulku i JSON. Jejich seznam vypíše `lake exe dpfo radky`. |
+| [`Rows.lean`](Rows.lean) | Názvy a hodnoty řádků pro tabulku i JSON. Jejich seznam vypíše `lake exe berne-model radky`. |
 | [`Format.lean`](Format.lean) | Zápis částek a zarovnání sloupců v textové tabulce. |
 | [`Data.lean`](Data.lean) | `assessmentData` spojí částky, platby, hranice, skupiny pravidel a provedené korekce. |
 | [`ViewInput.lean`](ViewInput.lean) a [`Views.lean`](Views.lean) | Ověření skupin a uložené volby po dědění, dosazení výkladu před korekcemi a opakování celého ročního výpočtu pro každou kombinaci. |
 | [`Proofs.lean`](Proofs.lean) | Katalog veřejných vět podle [rozhodnutí 0027](../../doc/rozhodnuti/0027-2026-12-20-vety-v-dokladu.md). |
-| [`Epo.lean`](Epo.lean) | `dpfo --epo` vrací částky z ročního výsledku pro [mapu řádků](../../tools/epo_fields.py). [Příkazy EPO](../../doc/epo.md) řeší výběr varianty, XML i návod. |
+| [`Epo.lean`](Epo.lean) | `berne-model --epo` vrací částky z ročního výsledku pro [mapu řádků](../../tools/epo_fields.py). [Příkazy EPO](../../doc/epo.md) řeší výběr varianty, XML i návod. |
 | [`Commands.lean`](Commands.lean) | Paušální zálohy, lhůty a výpočet `sro` včetně hledání mzdy. |
 | [`Company.lean`](Company.lean) | Vstup a výsledek `dppo` včetně úprav a odpisů společných s `sro`. |
 | [`Vat.lean`](Vat.lean) | Evidence DPH a peněžní tok. Podmoduly načítají [doklady](Vat/Input.lean), [nákupy](Vat/Purchases.lean) a [opravy](Vat/Corrections.lean) a sestavují [přiznání](Vat/Returns.lean). |

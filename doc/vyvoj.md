@@ -24,7 +24,7 @@ a ověřte přes `just check-docs` i výpis `./cz-tax katalog` pro dotčené ces
 flowchart TD
     md["Markdown a vložené podklady"] --> compile["cz-tax"]
     compile --> json["Vstupní JSON"]
-    json -->|roční varianty| cli["dpfo · CzTax.Variants"]
+    json -->|roční varianty| cli["berne-model · CzTax.Variants"]
     json -->|řada let| years["years.py"]
     years -->|po jednom roce| cli
     json -->|dph| vat["CzTax.Vat"]
@@ -72,13 +72,13 @@ U řady let předá `years.py` každému ročnímu výpočtu i použitelné výs
 Pro dohledání původu hodnoty použijte `show`, pro vysvětlení výsledku [roční doklad](vystup.md#doklad-v-json).
 
 [Scénář s evidencí DPH](dph.md) čte přímo `cz-tax dph`. Volba `--formy` přidá srovnání OSVČ se s.r.o.
-Příkazy [`dpfo dppo`](dppo.md) a [`dpfo sro`](plany.md#výplata-ze-sro) mají každý vlastní JSON.
+Příkazy [`berne-model dppo`](dppo.md) a [`berne-model sro`](plany.md#výplata-ze-sro) mají každý vlastní JSON.
 Sdílejí pole pro úpravy základu, odpisy, ztráty a omezení výplaty.
 
 ## Struktura
 
 [Projekt Lake](../model/README.md) sídlí v `model/`. Z kořene repozitáře ho sestavíte příkazem `./cz-tax build` nebo `just build`. Příkazy
-jako `lake build CzLaw` nebo `lake exe dpfo ../examples/varianty.json` spouštějte přímo v `model/`, aby
+jako `lake build CzLaw` nebo `lake exe berne-model ../examples/varianty.json` spouštějte přímo v `model/`, aby
 [elan vybral verzi Leanu pro tento projekt](rozhodnuti/0030-2026-12-20-projekt-lake.md).
 
 V rozhraní Leanu obsahuje `Other.derivatives` seznam posouzených druhů. Původní úhrn `d` se zapisuje jako
@@ -95,7 +95,7 @@ Každý druh přispívá do základu samostatně, pro příjmové testy se sčí
 | DPPO a výplata zisku | [Vstup firmy](../model/CzTax/Company.lean), [daň a ztráty](../model/CzLaw/Zdp/Dppo/), [odpisy](../model/CzLaw/Zdp/Odpisy/) |
 | Tuzemská DPH | [Evidence dokladů](../model/CzTax/Vat.lean), [vstupy a přiznání](../model/CzTax/Vat/), [výpočet](../model/CzLaw/Dph/Tuzemsko/) |
 | Roční výpočet a výstup | [Sestavení výpočtu](../model/CzTax/Assessment.lean), [řádky](../model/CzTax/Rows.lean), [formát čísel](../model/CzTax/Format.lean), [data dokladu](../model/CzTax/Data.lean) |
-| Příkazy `dpfo` | [Vstupní bod](../model/Main.lean), [samostatné výpočty](../model/CzTax/Commands.lean) |
+| Příkazy `berne-model` | [Vstupní bod](../model/Main.lean), [samostatné výpočty](../model/CzTax/Commands.lean) |
 | Zobrazení výsledků | [Názvy a jednotky](../tools/presentation.py), [terminál](../tools/scenario_views.py), [HTML](../tools/report_html.py) |
 | Roční parametry a odhady | [Params.lean](../model/CzLaw/Zdp/Dpfo/Params.lean) a [Estimate.lean](../model/CzLaw/Zdp/Dpfo/Estimate.lean) |
 | Pravidlo a jeho důkaz | [Mapa předpisů a témat](../model/CzLaw/README.md#kde-hledat-další-pravidla), [částky a zaokrouhlení](../model/CzLaw/Basic.lean), [citace](../model/CzLaw/Quote.lean) |
@@ -124,8 +124,8 @@ Každý druh přispívá do základu samostatně, pro příjmové testy se sčí
   Porovnávejte na stejném stroji. Měření zahrnuje start procesů, sestavení výstupu a jeho velikost v bajtech.
   Zvlášť měří plný doklad a souhrn pro OSVČ i společníka. Výstupy zůstávají jen v paměti.
 
-`dpfo --bundle` předá nástrojům rozbalený vstup, výsledky, citace a [katalog vět](../model/CzTax/Proofs.lean).
-`cz-tax` z nich sestaví stejný doklad jako `dpfo --json`. Při hledání hranic se znovu použije výchozí
+`berne-model --bundle` předá nástrojům rozbalený vstup, výsledky, citace a [katalog vět](../model/CzTax/Proofs.lean).
+`cz-tax` z nich sestaví stejný doklad jako `berne-model --json`. Při hledání hranic se znovu použije výchozí
 výsledek, další body propočítá model po dávkách. Snímek řady let používá jednu sadu citací a pro každý
 rok vybere účinné znění.
 

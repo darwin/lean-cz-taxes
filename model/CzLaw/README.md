@@ -69,7 +69,7 @@ Ukázku výše můžete uložit do souboru s příponou `.lean` a spustit přík
 Příkaz `just check` z kořene repozitáře navíc porovná citace s přiloženými zněními z e-Sbírky a spustí
 [testy a porovnání s vnějšími případy](../../doc/overeni.md).
 
-Roční výpočet v příkazu `dpfo` standardně používá formulářové korekce. Pro běh bez korekcí přidejte
+Roční výpočet v příkazu `berne-model` standardně používá formulářové korekce. Pro běh bez korekcí přidejte
 do [vstupního JSON](../../doc/vstup.md#korekce-podle-formulářů) na nejvyšší úroveň `"korekce": "zadne"`.
 
 Při rozšiřování knihovny postupujte podle [návodu k přidání předpisu](../../doc/vyvoj.md#jak-přidat-další-předpis).

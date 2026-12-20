@@ -8,7 +8,7 @@ import unittest
 
 from fixtures.console import OSVC, PLAN, TerminalCase
 
-from model_cli import DPFO
+from model_cli import MODEL_BIN
 from presentation import INDEX, ROWS, calculation, settlement
 from report_html import cash_note
 
@@ -31,7 +31,7 @@ class Page(HTMLParser):
 
 class PresentationTests(TerminalCase):
     def test_row_dictionary(self):
-        keys = json.loads(subprocess.check_output([DPFO, "radky"]))
+        keys = json.loads(subprocess.check_output([MODEL_BIN, "radky"]))
         self.assertEqual(set(ROWS), {INDEX.sub("#", k) for k in keys})
         groups = dict(calculation({"radky": {"zdravotni: zaloha 10": 1000, "zdravotni: zaloha 2": "0",
                                              "duchodove: druh cinnosti § 9": "hlavni + vedlejsi",

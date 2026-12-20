@@ -40,8 +40,8 @@ formuláře jen zopakují zadanou částku.
 - **Odchylka** je rozdíl proti zdroji. Ukládáme původní hodnotu, výsledek modelu a důvod rozdílu.
   Nová nevysvětlená odchylka kontrolu zastaví.
 - **Část mimo model** je údaj, který model vůbec nepočítá. Uvádíme ho zvlášť s vysvětlením.
-- **Pokrytí** pod tabulkou rozlišuje použití deklarace ve výpočtu a skutečné porovnání řádku.
-  I použitá sazba může být pro konkrétní výsledek bez vlivu. To zkoušíme [změnou konstant](#které-částky-případy-hlídají).
+- **Pokrytí** pod tabulkou rozlišuje použití deklarace ve výpočtu a skutečné porovnání řádku. I použitá sazba může být
+  pro konkrétní výsledek bez vlivu. To zkoušíme [změnou konstant](#které-částky-případy-hlídají).
 
 Přehled sestavuje `tools/external_cases.py` ze záznamů. Současně načítá seznam citací a katalog
 veřejných vět z Leanu pro [souhrn v README](../README.md#proč-výsledkům-věřit). Vygenerované počty
@@ -126,7 +126,7 @@ Zvlášť se spouští zkouška změnou konstant i srovnání s [OECD](#hromadn�
 `./cz-tax build` ověří jádrem Leanu všechny věty modelu. Jejich přehled s konkrétními částkami uvádí
 [Co model počítá a dokazuje](vysledky.md).
 
-`model/.lake/build/bin/dpfo vety` vypíše katalog z téhož sestavení. [Kontrola v Leanu](../tests/Proofs.lean)
+`model/.lake/build/bin/berne-model vety` vypíše katalog z téhož sestavení. [Kontrola v Leanu](../tests/Proofs.lean)
 ověří existenci každé věty a shodu vazeb s jejím výrokem. [Testy dokladu](../tests/test_proofs.py)
 navíc porovnají veřejné deklarace ve zdrojích, druhy a umístění vět, zachování důkazů ve snímku
 a [rozsah důkazů po korekcích](vystup.md#věty-k-použitým-pravidlům).
@@ -259,15 +259,12 @@ se syntetickým rozdílem v zálohách a ostatní obrázky [galerie](galerie.md)
 
 ### Překlad scénářů
 
-Příkaz `python3 -BEs tests/test_scenarios.py` je součástí `just check`. U všech jedenácti
-[variant v Markdownu](../examples/scenare/varianty.md) porovná rozbalené vstupy s [původním JSON](../examples/varianty.json)
-a znovu sestaví [očekávanou tabulku](../examples/varianty.txt). U [tří rozhovorů](pribehy.md) ověří
-rozdíly částek, původ údajů i shodu jednotlivých let se samostatným výpočtem po přenosu ztráty.
-Další testy kontrolují například neznámou částku, kolizi polí, cyklus v podkladech a odkaz mimo adresář.
-U DPH se ověřuje shoda [ručního zápisu](../examples/scenare/dph.md) s
-[importem ze čtyř tabulek](../examples/scenare/dph-csv.md), pořadí plateb a původ hodnot po změně varianty.
-U [snímků](podklady.md#snímek-výpočtu) ověřují i přepočet bez původních souborů, rozlišení změny poznámky
-od změny částky a odmítnutí poškozeného souboru.
+Příkaz `python3 -BEs tests/test_scenarios.py` je součástí `just check`. U všech jedenácti [variant v Markdownu](../examples/scenare/varianty.md) porovná
+rozbalené vstupy s [původním JSON](../examples/varianty.json) a znovu sestaví [očekávanou tabulku](../examples/varianty.txt). U [tří rozhovorů](pribehy.md) ověří rozdíly částek, původ
+údajů i shodu jednotlivých let se samostatným výpočtem po přenosu ztráty. Další testy kontrolují například neznámou
+částku, kolizi polí, cyklus v podkladech a odkaz mimo adresář. U DPH se ověřuje shoda [ručního zápisu](../examples/scenare/dph.md) s
+[importem ze čtyř tabulek](../examples/scenare/dph-csv.md), pořadí plateb a původ hodnot po změně varianty. U [snímků](podklady.md#snímek-výpočtu) ověřují i přepočet bez původních
+souborů, rozlišení změny poznámky od změny částky a odmítnutí poškozeného souboru.
 
 Příkaz `python3 -BEs tests/test_planning.py` prochází [příběh jednoho živnostníka](../examples/denik/README.md)
 po návštěvách, porovnává tabulky s výpočtem a hlídá, že se při doplnění dokladů nezměnil dřívější plán.
@@ -289,13 +286,10 @@ Na stejném stroji trval jeden běh `python3 -B tools/owner.py examples/spolecni
 z 50 na 55 MB. Výsledný JSON měl v obou případech shodných 156 826 bajtů.
 
 U [fondu a holdingu](fond-a-holding.md) sledujeme zdroj každé platby, hranice výše a doby účasti, neúplné doklady a vnitřní převody.
-[Podnikmag](../validation/priklady/podnikmag-fond.json) dokládá rozdělení 300 000 Kč na zisk a ostatní majetek.
-Výši srážky v Kč neuvádí.
-[Portál POHODA](../validation/priklady/pohoda-fond.json) rozepisuje daň fondu a z výplaty 30 000 Kč
-uvádí srážku 4 500 Kč a čistou částku 25 500 Kč. Částky příkladu za rok 2024 ověřujeme na shodných
-sazbách modelu 2025. [Poradce](../validation/priklady/poradce-holding.json) dokládá úpravu
-režie o 50 000 Kč při přijetí osvobozeného milionu. Změnu očekávání o korunu zachytí test každého záznamu. Zprávu s
-průzkumem zkoušíme přes `just check-report` i při tisku.
+[Podnikmag](../validation/priklady/podnikmag-fond.json) dokládá rozdělení 300 000 Kč na zisk a ostatní majetek. Výši srážky v Kč neuvádí. [Portál POHODA](../validation/priklady/pohoda-fond.json) rozepisuje
+daň fondu a z výplaty 30 000 Kč uvádí srážku 4 500 Kč a čistou částku 25 500 Kč. Částky příkladu za rok 2024 ověřujeme
+na shodných sazbách modelu 2025. [Poradce](../validation/priklady/poradce-holding.json) dokládá úpravu režie o 50 000 Kč při přijetí osvobozeného milionu. Změnu
+očekávání o korunu zachytí test každého záznamu. Zprávu s průzkumem zkoušíme přes `just check-report` i při tisku.
 
 ### Předání scénáře dalšímu agentovi
 
@@ -368,11 +362,11 @@ Roční případy se počítají po dávkách se stejným rokem, odhadem a reži
 ověření změn konstant. Samostatná porovnání s Lexifinou a OECD používají čistý model.
 U [otevřených kalkulaček](#otevřené-kalkulačky-osvč-a-mezd) ověřujeme oba režimy.
 
-Pro každou dvojici pravidla a období z `model/.lake/build/bin/dpfo korekce` vyžaduje `just check` alespoň jeden běh
-v uvedeném souboru `validation/formulare/`. Období zdroje a výpočtu se musí shodovat a nesmí jít o odhad.
-Například `"overujeKorekce": {"formular.vydaje-7":"113"}` ověřuje, že doklad uvádí skutečnou změnu výdajů
-a řádek 113 souhlasí s formulářem. Druhý výpočet s vypnutými korekcemi musí na tomtéž řádku dát jinou hodnotu.
-Ručně zadaná hodnota ani zaznamenaná odchylka nemohou sloužit jako doklad korekce.
+Pro každou dvojici pravidla a období z `model/.lake/build/bin/berne-model korekce` vyžaduje `just check` alespoň jeden
+běh v uvedeném souboru `validation/formulare/`. Období zdroje a výpočtu se musí shodovat a nesmí jít o odhad. Například
+`"overujeKorekce": {"formular.vydaje-7":"113"}` ověřuje, že doklad uvádí skutečnou změnu výdajů a řádek 113 souhlasí s
+formulářem. Druhý výpočet s vypnutými korekcemi musí na tomtéž řádku dát jinou hodnotu. Ručně zadaná hodnota ani
+zaznamenaná odchylka nemohou sloužit jako doklad korekce.
 
 ### Které částky případy hlídají
 
@@ -449,14 +443,14 @@ a kontrola roku upozornila na možnost podání až od 1. 1. 2027. Všechny vstu
   Všechny dříve zaznamenané částky se shodly. Plné přiznání jsme načetli ze souboru XML, otevřeli ve formuláři
   a přepočítali. U více činností je třeba vyplnit i kódy činností, jinak v našem běhu chyběly výdaje dalších řádků.
   Zjednodušené přiznání jsme vyplnili v polích formuláře a spustili přepočet.
-- U mzdy 600 000 Kč jsme přidali do oddílu B přílohy č. 1 příjmy 293 801 Kč a 293 802 Kč a sazbu 60 %.
-  V obou případech formulář doplnil výdaje 176 281 Kč. Základ 117 520 Kč, resp. 117 521 Kč na řádku 113
-  se přenesl do řádku 37. [Výpočet pojistného v modelu](../model/CzFixes/Formulare/Zdp/Dpfo/Theorems.lean) ještě čeká na ověření proti přehledu ČSSZ za rok 2026.
+- U mzdy 600 000 Kč jsme přidali do oddílu B přílohy č. 1 příjmy 293 801 Kč a 293 802 Kč a sazbu 60 %. V obou případech
+  formulář doplnil výdaje 176 281 Kč. Základ 117 520 Kč, resp. 117 521 Kč na řádku 113 se přenesl do řádku 37.
+  [Výpočet pojistného v modelu](../model/CzFixes/Formulare/Zdp/Dpfo/Theorems.lean) ještě čeká na ověření proti přehledu ČSSZ za rok 2026.
 - Přepočet potvrdil také výdaje z nájmu 120 002 Kč při příjmu 400 005 Kč a oba směry zaokrouhlení
   koeficientu na řádku 324 na 33,33 % a 66,67 %. Každá ze tří korekcí má doklad pro oba roky.
-- Šest běhů se stejnou mzdou a darem dokládá [rozdíl ručně zadaných odpočtů](otazky.md#strop-darů-v-přiznání-za-roky-2025-a-2026).
-  U všech šesti se odpočet liší od přesného stropu, v dalších řádcích se rozdíl může projevit opakovaně.
-  Čtyři běhy s příležitostným příjmem ověřují [zálohy po zápočtu a vyloučení § 10](otazky.md#12-poslední-známá-daňová-povinnost-pro-zálohy--38a).
+- Šest běhů se stejnou mzdou a darem dokládá [rozdíl ručně zadaných odpočtů](otazky.md#strop-darů-v-přiznání-za-roky-2025-a-2026). U všech šesti se odpočet liší od přesného
+  stropu, v dalších řádcích se rozdíl může projevit opakovaně. Čtyři běhy s příležitostným příjmem ověřují
+  [zálohy po zápočtu a vyloučení § 10](otazky.md#12-poslední-známá-daňová-povinnost-pro-zálohy--38a).
 
 ## Testovací data pro období 2025
 
@@ -642,7 +636,7 @@ Lexifiny. U mzdy, OSVČ, paušálních pásem a prodejů akcií kontroluje odpov
 
 Z kořene projektu spusťte `PYTHONDONTWRITEBYTECODE=1 uv run tools/compare_calculators.py`. Při prvním běhu
 `uv` stáhne Python 3.12 a potřebné balíčky, pokud v systému chybějí. [Skript](../tools/compare_calculators.py)
-sestaví `dpfo` a pro syntetické vstupy získá výsledky obou knihoven v připnutých revizích.
+sestaví `berne-model` a pro syntetické vstupy získá výsledky obou knihoven v připnutých revizích.
 Se stejnými výsledky porovná nejprve výpočet s [formulářovými korekcemi](../model/CzFixes/README.md)
 (`formulare`) a poté čistý model (`zadne`). S korekcemi vyžaduje úplnou shodu. Bez korekcí kontroluje
 přesnou dvojici hodnot u každé známé odchylky. Nová, změněná i zmizelá odchylka způsobí nenulový návratový kód.
@@ -662,10 +656,9 @@ důchodové zálohy z 5 720 Kč v červnu na 5 005 Kč v červenci 2026. U živn
 sleduje základ § 7, daň před slevami a po nich a bonus na jedno dítě. Vstupy zahrnují hranice příjmu pro
 bonus, stropu výdajů, vyšší sazby i první stovky, u které se vyšší sazba projeví.
 
-V každém roce se [korekce `formular.vydaje-7`](../model/CzFixes/Formulare/Zdp/Dpfo.lean) uplatnila v šesti případech.
-Stejně jako [osvc-kalkulacka](https://github.com/fertek/osvc-kalkulacka/blob/77b69f94a65b34ac4be6cd3647afde5dce7a4953/osvc_kalkulacka/core.py)
-zaokrouhlí procentní výdaje na celé koruny ještě před výpočtem základu § 7. Čistý model zachovává haléře.
-Z jeho 20 odchylek za oba roky připadá 12 na základ § 7, čtyři na daň, dvě na účast a dvě na pojistné.
+V každém roce se [korekce `formular.vydaje-7`](../model/CzFixes/Formulare/Zdp/Dpfo.lean) uplatnila v šesti případech. Stejně jako [osvc-kalkulacka](https://github.com/fertek/osvc-kalkulacka/blob/77b69f94a65b34ac4be6cd3647afde5dce7a4953/osvc_kalkulacka/core.py) zaokrouhlí
+procentní výdaje na celé koruny ještě před výpočtem základu § 7. Čistý model zachovává haléře. Z jeho 20 odchylek za oba
+roky připadá 12 na základ § 7, čtyři na daň, dvě na účast a dvě na pojistné.
 
 | Roční tržba | Základ § 7 bez korekcí | Základ § 7 s korekcí | Dopad korekce |
 | --- | ---: | ---: | --- |
@@ -673,8 +666,8 @@ Z jeho 20 odchylek za oba roky připadá 12 na základ § 7, čtyři na daň, dv
 | 279 339 Kč při vedlejší činnosti v roce 2025 | 111 735,60 Kč | 111 736 Kč | Důchodové pojistné 0 → 17 948 Kč |
 | 293 802 Kč při vedlejší činnosti v roce 2026 | 117 520,80 Kč | 117 521 Kč | Důchodové pojistné 0 → 18 877 Kč |
 
-Při tržbě 293 801 Kč vychází v obou programech nulové důchodové pojistné. [Lexifina](lexifina.md#kde-se-výsledky-rozcházejí)
-už tady vrací 18 877 Kč. [EPO za rok 2026](#přiznání-fyzických-osob-za-rok-2026) potvrdilo oba dílčí základy. Na přehled ČSSZ se čeká.
+Při tržbě 293 801 Kč vychází v obou programech nulové důchodové pojistné. [Lexifina](lexifina.md#kde-se-výsledky-rozcházejí) už tady vrací 18 877 Kč.
+[EPO za rok 2026](#přiznání-fyzických-osob-za-rok-2026) potvrdilo oba dílčí základy. Na přehled ČSSZ se čeká.
 
 **Mzdy a dohody.** Každá domácnost má jediný říjnový příjem, bez prohlášení, s prohlášením nebo s prohlášením
 a jedním dítětem. OpenFisca vykazuje bonus také jako zápornou zálohu, proto zvlášť porovnáváme nezápornou
@@ -683,9 +676,9 @@ zaměstnance. Při podepsaném prohlášení bez dítěte dává mzda 50 000 Kč
 zálohu 31 678 Kč. U DPP ověřujeme i účast kolem 12 000 Kč. U DPČ kolem 4 500 Kč v tomto srovnání ověřujeme jen daňové
 řádky prostřednictvím `mzdyPoMesicich`. Další trojice vstupů pokrývají nástup a konec bonusu i vyšší sazbu.
 
-**Výběr zdrojů.** [Záznamy kalkulačky Ministerstva financí pro paušální daň 2025](https://github.com/lexifina/tax-calculator-search)
-ukazují při zisku 2 000 000 Kč daň 269 160 Kč bez vyšší sazby a u minima součet dvanácti záloh místo ročního
-pojistného. Pro roční pojistné za rok 2026 jsme podle rešerše z 11. 12. 2026 vyřadili i daňové tabulky ACCA
-a kalkulačky se starým minimem před novelou č. 90/2026 Sb. To se netýká jednotlivých zkouškových příkladů
-slev. Zkoumané verze knihoven Legalios a Procezor končily rokem 2022. U EUROMOD sledujeme
+**Výběr zdrojů.** [Záznamy kalkulačky Ministerstva financí pro paušální daň 2025](https://github.com/lexifina/tax-calculator-search) ukazují při zisku 2 000 000 Kč daň 269
+160 Kč bez vyšší sazby a u minima součet dvanácti záloh místo ročního pojistného. Pro roční pojistné za rok 2026 jsme
+podle rešerše z 11. 12. 2026 vyřadili i daňové tabulky ACCA a kalkulačky se starým minimem před novelou č. 90/2026 Sb.
+To se netýká jednotlivých zkouškových příkladů slev. Zkoumané verze knihoven Legalios a Procezor končily rokem 2022. U
+EUROMOD sledujeme
 [stabilní vydání s aktualizovaným českým minimem](https://euromod-web.jrc.ec.europa.eu/download-euromod).

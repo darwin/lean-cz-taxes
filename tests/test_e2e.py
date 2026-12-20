@@ -8,7 +8,7 @@ from e2e_index import CRITERIA, E2E, RATINGS, VISITS, assignments, description, 
 from e2e_prepare import prepare
 from fixtures import ROOT, temporary_directory
 from fixtures.visits import query
-from model_cli import DPFO
+from model_cli import MODEL_BIN
 from scenarios import compile_document
 import snapshots
 
@@ -68,7 +68,7 @@ class E2ETests(unittest.TestCase):
             for name in VISITS:
                 self.assertEqual({f.name for f in (folder / name).iterdir()},
                                  {"skills", "doc", "cz-tax", "model"})
-                self.assertTrue((folder / name / "model/.lake/build/bin/dpfo").samefile(DPFO))
+                self.assertTrue((folder / name / "model/.lake/build/bin/berne-model").samefile(MODEL_BIN))
                 self.assertTrue((folder / name / "model/lakefile.toml").samefile(ROOT / "model/lakefile.toml"))
                 self.assertTrue((folder / name / "skills/cz-taxes/SKILL.md").is_file())
                 self.assertTrue((folder / name / "cz-tax").samefile(ROOT / "cz-tax"))

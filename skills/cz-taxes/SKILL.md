@@ -80,7 +80,7 @@ Zkontroluj hlavně podporu `--json`, výběr variant a subjektů a výjimky pro 
   Pro ruční zápis používej [pojmenované doklady](../../examples/scenare/dph.md) a v odvozené variantě
   měň jen dotčená pole. Pro [místní CSV](../../doc/dph.md#doklady-z-csv) ověř ID dokladů a vazby plateb
   a odpočtů. Prázdná buňka pole vynechá. Původ zkontroluj přes `./cz-tax show CESTA.md --json`.
-- U [daně firmy](../../doc/dppo.md) použij `model/.lake/build/bin/dpfo dppo CESTA.json` a pro kalendář
+- U [daně firmy](../../doc/dppo.md) použij `model/.lake/build/bin/berne-model dppo CESTA.json` a pro kalendář
   `python3 -B tools/payment_calendar.py CESTA.json --dppo --json`. Pro porovnání mzdy a podílu
   na zisku v jednočlenné s.r.o. slouží [příkaz `sro`](../../doc/plany.md#výplata-ze-sro).
 - U jednotlivých opcí a futures začni [kontrolou kontraktů](../../doc/kontrakty.md) přes

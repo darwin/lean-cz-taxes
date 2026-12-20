@@ -4,7 +4,7 @@ Datum: 2026-12-20 · Stav: přijato
 
 ## Kontext
 
-Na stroji bez Leanu může Python spustit hotový program `dpfo` a sestavit doklad z místních předpisů.
+Na stroji bez Leanu může Python spustit hotový program `berne-model` a sestavit doklad z místních předpisů.
 Po změně kódu či katalogu může starší program stále vracet věrohodné výsledky nad jinou verzí pravidel.
 
 ## Rozhodnutí

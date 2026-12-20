@@ -12,7 +12,7 @@ from fractions import Fraction
 from pathlib import Path
 import subprocess
 
-from model_cli import amount, run_lake, variant_table
+from model_cli import MODEL_BIN, amount, run_lake, variant_table
 
 
 HOUSEHOLDS = ("S_C0", "S_C2", "C_C0", "C_C2")
@@ -223,7 +223,7 @@ def main():
     args = parser.parse_args()
     points = observations(args.csv, args.rok)
     households = household_observations(args.domacnosti, args.rok) if args.domacnosti else None
-    run_lake("build", "dpfo", check=True)
+    run_lake("build", MODEL_BIN.name, check=True)
     report = Report()
     print(f"Rok příjmů {args.rok}, {len(HOUSEHOLDS) * len(WAGES)} mzdových scénářů")
     compare(points, report, args.rok)

@@ -65,9 +65,9 @@ hranice modelu drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
   Do formuláře nezadávej osobní údaje a nic neodesílej. Formát popisuje
   [doc/overeni.md](doc/overeni.md#formát-záznamu), přehled v něm obnoví
   `python3 -BEs tools/external_cases.py --write-doc`.
-- **Žádná osobní data v repu.** Repo je určené ke zveřejnění a nese jen syntetické scénáře. Soubor se
-  skutečnými částkami drží uživatel mimo repo a nástroji ho předává cestou (`model/.lake/build/bin/dpfo <soubor.json>`);
-  do repa, commitů ani reportů se jeho obsah nepropisuje.
+- **Žádná osobní data v repu.** Repo je určené ke zveřejnění a nese jen syntetické scénáře. Soubor se skutečnými
+  částkami drží uživatel mimo repo a nástroji ho předává cestou (`model/.lake/build/bin/berne-model <soubor.json>`); do
+  repa, commitů ani reportů se jeho obsah nepropisuje.
 - **[Scénáře v Markdownu](doc/scenare.md)** se překládají do stávajícího JSON. Rozbalení `zaklad`
   a rozdíly variant počítá Lean, přenosy mezi roky `tools/years.py`. Do překladače nepatří daňová pravidla.
   Ukázky v `examples/scenare/` a [příběh přes tři roky](examples/denik/README.md) jsou syntetické
@@ -110,7 +110,7 @@ Scope je oblast repa, ne typ změny.
   | `socialni` | témata v `model/CzLaw/SocialniPojistne/` (OSVČ, zaměstnanci a účast na pojištění) |
   | `law` | společné moduly `model/CzLaw/Basic.lean`, `model/CzLaw/Quote.lean`, kořen `model/CzLaw.lean` |
   | `formulare` | korekce podle úředních formulářů v `model/CzFixes/Formulare/`, jejich doklady a ověření |
-  | `cli` | uživatelské rozhraní příkazu `dpfo`, vstup, diagnostika a výstup |
+  | `cli` | uživatelské rozhraní příkazů `cz-tax` a `berne-model`, vstup, diagnostika a výstup |
   | `tools` | skripty v `tools/` |
   | `tests` | společné vybavení testů a zkoušky s agenty v `tests/` |
   | `sources` | texty předpisů v `sources/esbirka/` |
@@ -148,7 +148,7 @@ aby `elan` použil správnou verzi Leanu.
 - `./cz-tax init --list --json` — nabídka [šablon a období](doc/podklady.md#začněte-šablonou) pro nový scénář.
 - `./cz-tax check examples/scenare/osvc.md` — ověří zápis i vstup v modelu.
 - `./cz-tax dph examples/scenare/dph.md --formy --json` — spočítá DPH z dokladů a porovná právní formy.
-- `model/.lake/build/bin/dpfo dppo examples/dppo.json` — spočítá daň firmy a její vypořádání.
+- `model/.lake/build/bin/berne-model dppo examples/dppo.json` — spočítá daň firmy a její vypořádání.
 - `just rumdl` — [kontrola Markdownu](doc/vyvoj.md#kontrola-markdownu) bez sestavení a bez sítě.
 - `just rumdl-fmt` — zalomení dlouhých odstavců a nová kontrola.
 - `just check-fast` — kontrola Markdownu, sestavení, odkazy a vybrané testy scénářů, rozhraní a dokladu.

@@ -97,7 +97,7 @@ def main():
     if not steps:
         raise ValueError("Výběru neodpovídá žádná číselná deklarace")
     requests, context = case_requests()
-    # Prvni krok kazde davky je nezmeneny model: slouzi jako zaklad a overi shodu s prikazem dpfo.
+    # Prvni krok kazde davky je nezmeneny model: slouzi jako zaklad a overi shodu s prikazem berne-model.
     batches = [[None] + steps[i:i + args.davka] for i in range(0, len(steps), args.davka)]
     with tempfile.TemporaryDirectory() as folder:
         (Path(folder) / "pripady.json").write_text(money_json(requests), encoding="utf-8")

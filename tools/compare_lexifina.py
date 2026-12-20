@@ -9,7 +9,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-from model_cli import ROOT, amount, variant_table
+from model_cli import MODEL, MODEL_BIN, amount, variant_table
 
 
 ORDINARY = (
@@ -164,11 +164,11 @@ def compare(samples, executable):
             if local != external:
                 observed[key] = (local, external)
             if key in case.differences or local != external:
-                print(f"{case.name} | {label} | dpfo {local} | Lexifina {external}")
+                print(f"{case.name} | {label} | berne-model {local} | Lexifina {external}")
         if case.name.startswith("hranice-") and observed:
             first = next(iter(observed))
             local_pension = amount(rows["duchodove: pojistne OSVC § 7/1"][i])
-            print(f"{case.name} | první rozdíl {first} | rozdíl pojistného Lexifina − dpfo "
+            print(f"{case.name} | první rozdíl {first} | rozdíl pojistného Lexifina − berne-model "
                   f"{values['social_socialniPojisteni'] - local_pension} Kč")
         if observed != case.differences:
             print(f"{case.name} vyžaduje revizi. Očekávané rozdíly {case.differences}", file=sys.stderr)
@@ -189,7 +189,7 @@ def main():
     project = args.lexifina.resolve() / "global/europe/cz/lean"
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=project, text=True).strip()
     print(f"Lexifina {revision}", flush=True)
-    for directory, target in ((ROOT, "dpfo"), (project, "czglobal")):
+    for directory, target in ((MODEL, MODEL_BIN.name), (project, "czglobal")):
         subprocess.run(["lake", "--log-level=error", "build", target], cwd=directory, check=True)
     return compare(list(cases()), project / ".lake/build/bin/czglobal")
 

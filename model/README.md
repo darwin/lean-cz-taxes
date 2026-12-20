@@ -18,10 +18,10 @@ Pro práci přímo s Leanem přejděte do adresáře `model/`. Odtud můžete se
 ```bash
 lake build CzLaw
 lake build
-lake exe dpfo ../examples/varianty.json
+lake exe berne-model ../examples/varianty.json
 ```
 
-[Main.lean](Main.lean) spouští výpočty příkazu `dpfo`. [ExportQuotes.lean](ExportQuotes.lean) poskytuje
+[Main.lean](Main.lean) spouští výpočty příkazu `berne-model`. [ExportQuotes.lean](ExportQuotes.lean) poskytuje
 příkaz `lawQuotes` pro [kontrolu citací](../tools/check_quotes.py). Cíle sestavení najdete
 v [lakefile.toml](lakefile.toml), verzi Leanu v [lean-toolchain](lean-toolchain).
 

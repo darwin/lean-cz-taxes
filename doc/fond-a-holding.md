@@ -102,7 +102,7 @@ Nová inkasa sama nezvýší jeho zadaný starší zisk dostupný k rozdělení.
 <details>
 <summary>Jak samostatně ověřit obě srážky z Haniných podílů</summary>
 
-Uložte následující JSON jako `podily.json` a spusťte `model/.lake/build/bin/dpfo sro podily.json`.
+Uložte následující JSON jako `podily.json` a spusťte `model/.lake/build/bin/berne-model sro podily.json`.
 Pro běžné podíly české fyzické osoby v české s.r.o. bez cenného papíru vyjdou srážky
 22 500 Kč a 30 000 Kč. [Rozsah výpočtu](hranice-modelu.md#mzda-a-dividenda-jednočlenné-sro)
 
@@ -186,7 +186,7 @@ Po [zaokrouhlení a zdanění 21 %](../sources/esbirka/sb-1992-586/2026-08-01.md
 <details>
 <summary>Jak samostatně ověřit daň Mostu</summary>
 
-Uložte JSON jako `most.json` a spusťte `model/.lake/build/bin/dpfo dppo most.json`.
+Uložte JSON jako `most.json` a spusťte `model/.lake/build/bin/berne-model dppo most.json`.
 [Výpočet DPPO](dppo.md#úpravy-účtovaného-výsledku) přebírá osvobození i částky režie jako vstupy.
 Ověřte `zaklad` 232 500 Kč, `zaokrouhleno` 232 000 Kč a `dan` 48 720 Kč.
 

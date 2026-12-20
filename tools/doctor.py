@@ -7,7 +7,7 @@ import re
 import shutil
 import sys
 
-from model_cli import DPFO, MODEL, ROOT, build_receipt, money_json, with_quotes
+from model_cli import MODEL, MODEL_BIN, ROOT, build_receipt, money_json, with_quotes
 
 
 def version(digest=None):
@@ -19,10 +19,10 @@ def version(digest=None):
     if dirty:
         source += " + místní změny"
     try:
-        binary = "SHA-256 " + (digest or file_digest(DPFO))[:12]
+        binary = "SHA-256 " + (digest or file_digest(MODEL_BIN))[:12]
     except OSError:
         binary = "nedostupné"
-    return f"cz-tax {number[1] if number else '?'} · zdroje {source} · dpfo {binary}"
+    return f"cz-tax {number[1] if number else '?'} · zdroje {source} · {MODEL_BIN.name} {binary}"
 
 
 class Version(argparse.Action):
@@ -42,16 +42,16 @@ def inspect():
     check("Python", sys.version_info >= (3, 9), platform.python_version() + " (minimum 3.9)")
     toolchain = (MODEL / "lean-toolchain").read_text(encoding="utf-8").strip()
     missing = [name for name in ("lean", "lake") if not shutil.which(name)]
-    executable = DPFO.is_file() and os.access(DPFO, os.X_OK)
+    executable = MODEL_BIN.is_file() and os.access(MODEL_BIN, os.X_OK)
     if not missing:
         check("Lean a Lake", True, f"v PATH, projekt vyžaduje {toolchain}")
     elif not executable:
         check("Lean a Lake", False, "Chybí " + ", ".join(missing) + ". Viz doc/rychly-start.md.")
     if not executable:
-        check("dpfo", False, "Chybí spustitelný model. V kořeni projektu spusťte ./cz-tax build.")
+        check("berne-model", False, "Chybí spustitelný model. V kořeni projektu spusťte ./cz-tax build.")
     else:
         try:
-            digest = file_digest(DPFO)
+            digest = file_digest(MODEL_BIN)
             current, message = status(digest)
             check("Sestavení", current, message if current else message + " Spusťte ./cz-tax build.")
             if missing:
@@ -60,9 +60,9 @@ def inspect():
                 # Jednoduchy priklad overi i kompatibilitu programu s Pythonem a prilozena zneni.
                 data, quotes = with_quotes({"rok": 2026, "varianty": [{}]})
                 proof = build_receipt(data, quotes)
-                check("dpfo a citace", bool(proof["pravidla"]), "Zkušební výpočet a sestavení dokladu pro rok 2026.")
+                check("berne-model a citace", bool(proof["pravidla"]), "Zkušební výpočet a sestavení dokladu pro rok 2026.")
         except (ValueError, KeyError, TypeError, OSError) as exc:
-            check("dpfo a citace", False, f"{exc} Zkontrolujte zdroje a spusťte ./cz-tax build.")
+            check("berne-model a citace", False, f"{exc} Zkontrolujte zdroje a spusťte ./cz-tax build.")
     return {"ok": all(c["ok"] for c in checks), "verze": version(digest), "kontroly": checks}
 
 

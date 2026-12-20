@@ -10,7 +10,7 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = ROOT / "model"
 MODEL_LIBS = ("CzLaw", "CzFixes", "CzViews", "CzTax")
-DPFO = MODEL / ".lake/build/bin/dpfo"
+MODEL_BIN = MODEL / ".lake/build/bin/berne-model"
 EMPLOYMENT_INPUTS = ("zamestnani", "mzdyPoMesicich", "dpp", "prace")
 
 
@@ -69,7 +69,7 @@ def money_json(value):
 
 def model_output(data, command=None):
     """Tabulka i strojove vystupy prijimaji vstup na stdin bez pomocneho souboru."""
-    args = [DPFO, command, "-"] if command else [DPFO, "-"]
+    args = [MODEL_BIN, command, "-"] if command else [MODEL_BIN, "-"]
     proc = subprocess.run(args, input=money_json(data),
                           text=True, encoding="utf-8", capture_output=True)
     if proc.returncode:
@@ -89,16 +89,16 @@ def amount(cell):
 
 
 def variant_table(variants, year, *, mode="zadne"):
-    """Nacte tabulku dpfo pro porovnani s nezavislymi vypocty ve stejnem poradi variant."""
+    """Nacte tabulku berne-model pro porovnani s nezavislymi vypocty ve stejnem poradi variant."""
     output = model_output({"rok": year, "korekce": mode, "varianty": variants})
     rows = {}
     for line in table_lines(output):
         label, *cells = (cell.strip() for cell in line.split(" | "))
         if label in rows or len(cells) != len(variants):
-            raise ValueError(f"Neplatný řádek dpfo {label!r}")
+            raise ValueError(f"Neplatný řádek berne-model {label!r}")
         rows[label] = cells
     if rows["Varianta"] != [f"{i}. {v['nazev']}" for i, v in enumerate(variants, 1)]:
-        raise ValueError("Nesouhlasí názvy nebo pořadí variant dpfo")
+        raise ValueError("Nesouhlasí názvy nebo pořadí variant berne-model")
     return rows
 
 
