@@ -86,7 +86,9 @@ Zkontroluj hlavně podporu `--json`, výběr variant a subjektů a výjimky pro 
   `./cz-tax kontrakty CESTA.md --json`. Uveď vynechaná ID a důvody. Dílčí tok nikdy nevydávej za celý.
   [Kontrolu hotovosti](../../doc/kontrakty.md#kontrola-hotovosti) prověř podle `hotovost.stav`.
   Bez zůstatků z rekapitulace je výpis neověřený i po úspěšném běhu s `--strict`.
-  U otevřeného zbytku dolož počet z koncového výpisu v `broker.konecnePozice`.
+  U otevřeného zbytku dolož počet z koncového výpisu v `broker.konecnePozice`. U průběžného výpisu
+  zadej `broker.vypisDo` a uveď, ke kterému dni stav platí. Projdi
+  [párování plateb a kontrolu mezisoučtů](references/vypisy.md#párování-plateb-po-řádcích).
   [Poměrné rozdělení](../../doc/kontrakty.md#otevřené-pozice-a-dílčí-uzávěrky) stejných kusů musí uživatel potvrdit.
   V ročním porovnání může být i [varianta bez opce](../../examples/scenare/prevod-opce.md).
   U `protiZakladu` ověř, zda se změnil jen obchod. Rozpis a původ polí zobrazíš přes `vyklady --detail`.

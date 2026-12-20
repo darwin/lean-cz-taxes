@@ -1,0 +1,19 @@
+id;den;mena;castka;smer;druh;doklad;par;posouzeni
+C01;2026-01-02;EUR;500;prijem;vklad;V1;;
+C02;2026-01-02;EUR;60;vydaj;nakupAkcie;O7 obchod T1;;
+C03;2026-01-02;EUR;40;vydaj;nakupAkcie;O7 obchod T2;;
+C05;2026-04-15;EUR;12;vydaj;srazka;D1 původní srážka;;
+C06;2026-04-15;EUR;12;prijem;srazka;D1 storno C05;;
+C08;2026-04-15;EUR;10;prijem;nahradaDividendy;N1;;
+C09;2026-04-15;EUR;1.5;vydaj;srazkaNahrady;N1;;
+C10;2026-05-04;EUR;1.25;prijem;urok;U1;;
+C11;2026-06-03;EUR;0.75;prijem;urok;U2;;
+C12;2026-07-02;EUR;0.5;prijem;urok;U3;;Samostatný soupis U3
+C13;2026-07-03;EUR;2;vydaj;poplatek;P1;;
+C14;2026-07-03;EUR;0.42;vydaj;dphPoplatku;P1;;
+C15;2026-08-03;EUR;4;prijem;vraceniKapitalu;K1;;
+C16;2026-09-02;EUR;100;vydaj;smena;F1 výdej;fx;
+C17;2026-09-02;USD;108;prijem;smena;F1 příjem;fx;
+C18;2026-09-02;CHF;0.12000000000000000001;vydaj;poplatekSmeny;F1 poplatek;fx;
+C20;2026-10-16;USD;50;prijem;kratkyProdej;S1;;
+C21;2026-10-19;USD;0,0000000001;prijem;rabat;B1;;

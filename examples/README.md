@@ -22,6 +22,7 @@ po `./cz-tax build`. Pro vlastní údaje si [založte scénář mimo repozitář
 | Jak doložím pozici drženou přes Silvestra? | [Otevřené opce](scenare/otevrene.md) | Konečný stav dvou kusů i hotovosti |
 | Jak se projeví prodej práva koupeného loni? | [Převod opce](scenare/prevod-opce.md) | Rozdíl proti variantě bez opce |
 | Nechybí v přepisu platba? | [Hotovost](scenare/hotovost.md) | Nezávislé zůstatky, obraty a počty plateb po měnách |
+| Sedí druhy plateb? | [Rekapitulace](scenare/rekapitulace.md) | Posouzení skupiny, oprava srážky a směna s poplatkem |
 | Jak se projeví zápočet za dva státy? | [Dividendové výplaty](scenare/broker.md) a [stejný výpis z CSV](scenare/broker-csv.md) | Přepočet, volba základu a srážky po státech |
 | Změní haléře výslednou daň? | [Zápočet se mzdou a bez ní](scenare/zapocet.md) | Tři směry zaokrouhlení, rozdíl v zápočtu a vliv slevy |
 | Záleží na seskupení derivátů? | [Dvě skupiny obchodů](scenare/vyklady.md) | Dvě hypotézy, zápočet zahraniční daně a vliv korekcí podle formuláře |

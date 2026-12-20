@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Vypis brokera od radku CSV po rocni dan, doklad a navod EPO."""
 
+import csv
 from decimal import Decimal
 import hashlib
 import json
@@ -526,6 +527,95 @@ varianta Oprava z Výpis
         error = self.cli("check", path, "--varianta", "B", error=True)
         self.assertIn("vypis.csv:2:7", error)
         self.assertIn("ja.broker.udalosti.duben.srazka", error)
+
+
+class StatementTests(ScenarioCase):
+    def setUp(self):
+        super().setUp()
+        self.source = EXAMPLES / "rekapitulace.md"
+        self.data = compile_document(self.source).data
+        self.broker = self.data["varianty"][0]["broker"]
+
+    def cash(self):
+        return run_model(dict(rok=2026, broker=self.broker), "kontrakty", parse_float=Decimal)["hotovost"]
+
+    def test_source_rows(self):
+        with (EXAMPLES / "rekapitulace/zdroj.csv").open(newline="", encoding="utf-8") as file:
+            source = list(csv.DictReader(file, delimiter=";"))
+        audit, = json.loads(self.cli("kontrakty", self.source, "--strict", "--json"), parse_float=Decimal)["varianty"]
+        cash = audit["hotovost"]
+        self.assertEqual((cash["stav"], audit["celkem"]), ("souhlasi", 2000))
+        rows = [(a["mena"], m) for a in cash["ucty"] for m in a["pohyby"]]
+        self.assertEqual(len(rows), len(source))
+        self.assertEqual(len(rows), 21)
+        # Kazdemu puvodnimu ID odpovida prave jedna bunka, vcetne obou stran storna.
+        mapped = {"C04": "udalosti.C04.castka", "C07": "udalosti.C04.srazka", "C19": "kontrakty.C19.castka"}
+        expected = [("broker." + mapped.get(r["id"], f"pohyby.{r['id']}.castka"),
+                     r["mena"], r["den"], Decimal(r["zmena"])) for r in source]
+        self.assertCountEqual([(m["pole"].removeprefix("$."), currency, m["den"], m["castka"])
+                               for currency, m in rows], expected)
+        for field, *_ in expected:
+            self.assertTrue(audit["puvod"][field]["soubor"].endswith(".csv"))
+        trades = [r for r in source if r["vazba"] == "O7"]
+        self.assertEqual([(r["obchod"], r["den"]) for r in trades], [("2025-12-30", "2026-01-02")] * 2)
+        self.assertEqual({a["mena"]: a["vypocteno"] for a in cash["ucty"]},
+                         dict(EUR=Decimal("1397.58"), USD=Decimal("258.0000000001"), CHF=Decimal("4.87999999999999999999")))
+        totals = {s["id"]: s for s in cash["mezisoucty"]}
+        self.assertEqual(len(totals), 14)
+        self.assertEqual((totals["dan"]["vypocteno"], totals["dan"]["pocet"]), (-15, 3))
+        self.assertEqual(totals["danNahrady"]["vypocteno"], Decimal("-1.5"))
+        self.assertTrue(all(s["rozdil"] == 0 for s in totals.values()))
+        receipt, = json.loads(self.cli("run", self.source, "--ucel", "dan", "--strict", "--json"),
+                              parse_float=Decimal)["varianty"]
+        broker = receipt["broker"]
+        self.assertEqual(broker["prepocet"]["C04"], dict(castkaKc=2500, srazkaKc=375))
+        self.assertEqual(broker["hotovost"]["mezisoucty"], cash["mezisoucty"])
+        self.assertEqual(broker["puvod"]["broker.mezisoucty.dan.castka"]["radek"], 5)
+
+    def test_statement_mistakes(self):
+        movements = self.broker["pohyby"]
+        # Duplicitni nakup a podruhe prepsana platna srazka z hotovosti.
+        for key, price, group in [("C02", 60, "akcie"), ("C05", 15, "dan")]:
+            with self.subTest(key=key):
+                movements["kopie"] = dict(movements[key], castka=price)
+                cash = self.cash()
+                self.assertEqual(cash["stav"], "nesouhlasi")
+                self.assertEqual([(r["id"], r["rozdil"]) for r in cash["mezisoucty"] if r["rozdil"]],
+                                 [(group, -price)])
+                del movements["kopie"]
+        movements["C12"]["druh"] = "vraceniKapitalu"
+        cash = self.cash()
+        self.assertTrue(all(a["rozdil"] == 0 for a in cash["ucty"]))
+        self.assertEqual({s["id"]: s["rozdil"] for s in cash["mezisoucty"] if s["rozdil"]},
+                         {"uroky": Decimal("-0.5"), "kapital": Decimal("0.5")})
+        with self.assertRaisesRegex(ValueError, "mezisoucty"):
+            run_model(self.data)
+
+    def test_fee_is_not_an_exchange_leg(self):
+        movements = self.broker["pohyby"]
+        movements["C18"]["castka"] = Decimal("0.12")
+        cash = self.cash()
+        self.assertEqual(next(r for r in cash["mezisoucty"] if r["id"] == "naklad")["rozdil"], Decimal("1e-20"))
+        movements["C18"]["par"] = "chybi"
+        with self.assertRaisesRegex(ValueError, "chybí směna"):
+            self.cash()
+        movements["C18"]["par"] = "fx"
+        del movements["C16"]
+        with self.assertRaisesRegex(ValueError, "oba pohyby"):
+            self.cash()
+
+    def test_december_trade_paid_in_january(self):
+        events = self.broker["kontrakty"]
+        events["C19"].update(obchod="2025-12-30", narok="2025-12-30", den="2026-01-02", vyporadani="2026-01-02")
+        for year, income, count in [(2025, 0, 0), (2026, 100, 1)]:
+            with self.subTest(year=year):
+                broker = dict(metodaKurzu="denni", uplnyPocatek=True, kontrakty=events,
+                              konecnePozice=dict(callA=dict(mnozstvi=1, doklad=f"Prosinec {year}")),
+                              zustatky=dict(z=dict(mena="USD", pocatek=0, konec=income, pocet=count)))
+                audit = run_model(dict(rok=year, broker=broker), "kontrakty")
+                self.assertEqual(audit["pozice"][0]["zbyvaNaKonciRoku"], 1)
+                self.assertEqual(audit["hotovost"]["stav"], "souhlasi")
+                self.assertEqual(audit["celkem"], income * 20)
 
 
 class CashTests(ScenarioCase):

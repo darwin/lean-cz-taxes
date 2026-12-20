@@ -1,0 +1,15 @@
+id;mena;druh;castka
+prichozi;EUR;vklad;500
+akcie;EUR;nakupAkcie;-100
+vyplaty;EUR;dividenda;100
+dan;EUR;srazka;-15
+nahrady;EUR;nahradaDividendy;10
+danNahrady;EUR;srazkaNahrady;-1.5
+uroky;EUR;urok;2.5
+poplatky;EUR;poplatek;-2
+dph;EUR;dphPoplatku;-0.42
+kapital;EUR;vraceniKapitalu;4
+smenaVen;EUR;smena;-100
+smenaSem;USD;smena;108
+naklad;CHF;poplatekSmeny;-0.12000000000000000001
+opce;USD;kontrakt;100

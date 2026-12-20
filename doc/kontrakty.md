@@ -75,6 +75,9 @@ Roční výpočet i `kontrakty --strict` počkají na doplnění. Posouzení nem
 
 ### Kontrola mezisoučtů
 
+Ve [smyšlené rekapitulaci](../examples/scenare/rekapitulace.md) lze ověřit 14 mezisoučtů z 21 plateb.
+Při převodu dodržte [den platby a párování řádků](../skills/cz-taxes/references/vypisy.md#podle-kterého-dne-vést-hotovost).
+
 Uvádí-li rekapitulace jen součty po druzích, připojte `broker.mezisoucty = csv mezisoucty.csv`.
 Zadejte `id`, volitelný `ucet`, `mena`, `druh` a `castka` se znaménkem v původní měně.
 Příjmy přičtěte, výdaje odečtěte. Například `dan;hlavni;EUR;srazka;-15` dokládá čistý úbytek 15 EUR.
