@@ -118,8 +118,6 @@ def check(result, purpose, keys, notes=None, skipped=()):
                         reasons.extend(f"{member} – {message}" for message in record.get("upozorneni", []))
                 notice(f"Nelze určit {description}. " + (" ".join(reasons) or "Ověřte podklady a režim plateb."),
                        "subjekt.chybi", "chybi")
-            if pending:
-                notice("Doložte zahraniční převod před porovnáním.", "zahranici.chybi", "nesrovnatelne")
             if not same:
                 notice("Změnilo se složení domácnosti.", "domacnost.clenove", "nesrovnatelne")
             for t in variant["prevody"]:
@@ -128,8 +126,12 @@ def check(result, purpose, keys, notes=None, skipped=()):
                 if t["rezim"] == "podminene":
                     notice(f"Plátce {t['platce']} musí ověřit držbu k {t['overitDne']}.", "drzba", "predpoklad")
                 if t["kPosouzeni"]:
-                    notice(t.get("postup", "Doložte podmínky osvobození nebo původ majetku.") +
-                           f" Převod {t['platce']} → {t['prijemce']}.", "prevod", "predpoklad")
+                    message = t.get("postup", "Doložte podmínky osvobození nebo původ majetku.") + (
+                        f" Převod {t['platce']} → {t['prijemce']}, platba {t['id']}.")
+                    if "statZdroje" in t:
+                        notice(message, "zahranici.chybi", "nesrovnatelne")
+                    else:
+                        notice(message, "prevod", "predpoklad")
             for member in members:
                 doc = variant["osoby"].get(member, {}).get("doklad")
                 if doc is not None:

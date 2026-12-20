@@ -57,7 +57,11 @@ def international (p : Plan) (adults : List String) : Except String (List Transf
         ("role", toJson role), ("rezidence", toJson state), ("skutecnyPrijemce", owner), ("mena", toJson currency),
         ("kurz", a.field "kurz" .null), ("smlouva", toJson treaty), ("sazbaSmlouvy", a.field "sazbaSmlouvy" .null),
         ("vyplacenoDne", toJson (toString d)), ("osvobozeno", toJson exempt)]
-      let extra := if complete then [] else [("postup", .str "Doložte klasifikaci, příjemce, srážku a smluvní režim.")]
+      let missing := (if treaty.isEmpty then ["smlouva"] else []) ++
+        (if has a "sazbaSmlouvy" then [] else ["sazbaSmlouvy"])
+      let message := if missing.isEmpty then "Doložte klasifikaci, příjemce, srážku a smluvní režim."
+        else "Doplňte smluvní podklady (" ++ String.intercalate ", " missing ++ ") a znovu ověřte převod."
+      let extra := if complete then [] else [("postup", .str message)]
       let credit := if mode == "zahranicniPodil" then
         some (source, (⟨gross, tax.getD 0, pct⟩ : CzLaw.Zdp.Dpfo.ForeignIncome)) else none
       result := ({ payer := src, recipient := dst, event := key, gross, withheld := tax, mode,

@@ -293,8 +293,14 @@ def performance (year : Nat) (o : InputObj) (incoming : List Transfer) (cost : I
     else "Chybí výsledek před mzdou.")) :: missing
   let nonzero := incoming.filter (·.gross != 0)
   let exempt := ((nonzero.filter fun t => ["osvobozeno", "podminene", "zahranicniOsvobozeni"].contains t.mode).map (·.gross)).sum
-  if nonzero.any (·.unresolved) || (!nonzero.isEmpty && included.isNone) || (exempt > 0 && direct.isNone) then
-    return ("duvod", .str "Pro DPPO doložte režim a zaúčtování výnosů a přímé náklady držby.") :: missing
+  let reasons := (nonzero.filter (·.unresolved)).map fun t =>
+    s!"U platby {t.payer} → {t.recipient} ({t.event}) doložte režim příjmu."
+  let reasons := if !nonzero.isEmpty && included.isNone then
+    reasons ++ ["Uveďte, zda jsou výnosy už zaúčtované (vynosyZahrnuty)."] else reasons
+  let reasons := if exempt > 0 && direct.isNone then
+    reasons ++ ["U osvobozeného příjmu doložte přímé náklady držby (primeNaklady)."] else reasons
+  if !reasons.isEmpty then
+    return ("duvod", .str (String.intercalate " " reasons)) :: missing
   let income := (incoming.map (·.gross)).sum
   let adjustment := holdingCosts exempt (direct.getD 0) proven
   let booked := gross - cost + (if included == some true then 0 else income)

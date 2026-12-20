@@ -405,6 +405,12 @@ class LinkedTests(ScenarioCase):
         self.assertEqual(full["firmy"]["most"]["souvisejici"], 32500)
         data["varianty"][-1]["udaje"]["most"]["prokazanaRezie"] = 15000
         self.assertEqual(compute(data)["varianty"][-1]["firmy"]["most"]["souvisejici"], 15000)
+        parent = data["varianty"][-1]["udaje"]["most"]
+        del parent["primeNaklady"]
+        reason = compute(data)["varianty"][-1]["firmy"]["most"]["duvod"]
+        self.assertIn("primeNaklady", reason)
+        self.assertNotIn("vynosyZahrnuty", reason)
+        parent["primeNaklady"] = 0
         inputs = data["varianty"][0]["udaje"]
         stake = inputs["dilna"]["ucast"]["most"]
         del stake["podminkyOsvobozeni"]
@@ -593,6 +599,9 @@ varianta Smlouva z Bez smlouvy
         self.assertFalse(before["srovnatelne"])
         errors = json.loads(self.cli("check", *args, "--strict", error=True))["chyby"]
         self.assertIn("zahranici.chybi", [e["id"] for e in errors])
+        self.assertNotIn("náklady držby", str(errors))
+        self.assertNotIn("vynosyZahrnuty", str(errors))
+        self.assertIn("smlouva, sazbaSmlouvy", str(errors))
         valid = json.loads(self.cli("run", *args, "--strict", "--varianta", after["nazev"]))
         firm = valid["varianty"][0]["firmy"]["a"]
         self.assertEqual((firm["zapocet"], firm["dan"]), (12500, 113350))

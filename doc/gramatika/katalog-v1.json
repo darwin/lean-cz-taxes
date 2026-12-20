@@ -817,7 +817,7 @@
         "urokyMesicu": {"typ": "pocetMesicu", "priVynechani": "Při kladných úrocích 12, jinak 0.", "vylucuje": ["mesice"], "popis": "Počet měsíců."},
         "mesice": {"typ": {"seznam": "mesic"}, "priVynechani": "Podle urokyMesicu.", "vylucuje": ["urokyMesicu"], "jedinecne": true},
         "uplatnuje": {"typ": "text", "povinne": true, "popis": "ID dlužníka nebo rovnymDilem."},
-        "obstaranoDne": {"typ": "datum", "priVynechani": "U jediné smlouvy novější režim."},
+        "obstaranoDne": {"typ": "datum", "popis": "Datum obstarání bytové potřeby. Ověřte ho nezávisle na datu podpisu úvěru.", "priVynechani": "U jediné smlouvy novější režim."},
         "poradi": {"typ": "cislo", "vychozi": 0}
       }
     },
