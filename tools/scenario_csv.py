@@ -13,6 +13,7 @@ CSV = re.compile(rf"csv\s+({PATH})")
 COLUMNS = {
     "konecnePozice": "mnozstvi doklad",
     "zustatky": "ucet mena pocatek konec prijmy vydaje pocet",
+    "mezisoucty": "ucet mena druh castka",
     "pohyby": "ucet den mena castka smer druh doklad par posouzeni",
     "kontrakty": "ucet kontrakt nastroj role plneni obchod narok den vyporadani mnozstvi smer mena kurz jednotek castka castkaKc metodaKurzu "
                  "definitivni pravidla bezPoplatku akcie strategie rozdeleni puvodniZdaneni budouciPrevod pocetAkcii",
@@ -30,7 +31,8 @@ COLUMNS = {
     "platby": "datum castka urcite sazba",
     "uplatneni": "obdobi castka podano ctvrtletne",
 }
-BROKER_TABLES = {"udalosti", "poplatky", "kontrakty", "nakladyKontraktu", "zustatky", "pohyby", "konecnePozice"}
+BROKER_TABLES = {"udalosti", "poplatky", "kontrakty", "nakladyKontraktu", "zustatky", "pohyby",
+                 "mezisoucty", "konecnePozice"}
 PARENTS = {"nakladyKontraktu": ("kontrakty", "udalost"),
            "poplatky": ("udalosti", "prodej"), "platby": ("prodeje", "prodej"), "uplatneni": ("nakupy", "nakup")}
 CHILDREN = {table: child for child, (table, _) in PARENTS.items()}

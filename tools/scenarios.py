@@ -615,7 +615,7 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
             if not csv:
                 raise site.error('Za csv uveďte cestu. Cestu s mezerami uzavřete do uvozovek.', key)
             if series and key not in ("broker.kontrakty", "broker.nakladyKontraktu", "broker.zustatky", "broker.pohyby",
-                                       "broker.konecnePozice"):
+                                       "broker.mezisoucty", "broker.konecnePozice"):
                 raise site.error("CSV s doklady načtěte v ročním scénáři.", key)
             import_csv(fields, key, site, csv[1], root, fingerprints, document.linked)
             continue
@@ -626,7 +626,7 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
         else:
             value, site = assignment_value(command, assignment, key)
         if document.broker_field(key, ("broker.udalosti.", "broker.kontrakty.", "broker.zustatky.", "broker.pohyby.",
-                                       "broker.konecnePozice.")):
+                                       "broker.mezisoucty.", "broker.konecnePozice.")):
             parts = key.split(".")
             end = 4 if document.linked else 3
             event = ".".join(parts[:end + 2] if parts[end:end + 1] in (["poplatky"], ["nakladyKontraktu"]) else parts[:end])

@@ -538,6 +538,83 @@ class CashTests(ScenarioCase):
     def inspect(self):
         return run_model(dict(rok=2026, broker=self.broker), "kontrakty")
 
+    def test_group_review_and_row_override(self):
+        baseline = run_model(self.data)["varianty"][0]["castky"]
+        deposit = dict(den="2026-03-26", mena="EUR", castka=2, smer="prijem", druh="urok")
+        self.broker["pohyby"] = dict(a=dict(deposit, doklad="A"), b=dict(deposit, doklad="B"),
+                                     c=dict(deposit, doklad="C", posouzeni="Výjimka C"))
+        self.broker["zustatky"]["eura"].update(konec=5006, prijmy=4806, pocet=6)
+        report = self.inspect()
+        self.assertIsNone(report["celkem"])
+        issue, = report["hotovost"]["kPosouzeni"]
+        self.assertIn("posouzeni.urok", issue)
+        self.assertTrue(issue.endswith("a, b"))
+        with self.assertRaisesRegex(ValueError, "posouzeni.urok"):
+            run_model(self.data)
+        self.broker["posouzeni"] = dict(urok="Doloženo v soupisu U")
+        result = run_model(self.data)["varianty"][0]
+        self.assertEqual(result["castky"], baseline)
+        rows = result["broker"]["hotovost"]["ucty"][0]["pohyby"]
+        applied = {r["doklad"]: (r["posouzeni"], r["zdrojPosouzeni"].split(".broker.")[1])
+                   for r in rows if "posouzeni" in r}
+        self.assertEqual(applied, {"A": ("Doloženo v soupisu U", "posouzeni.urok"),
+                                   "B": ("Doloženo v soupisu U", "posouzeni.urok"),
+                                   "C": ("Výjimka C", "pohyby.c.posouzeni")})
+        self.broker["pohyby"]["a"]["druh"] = "ostatni"
+        with self.assertRaisesRegex(ValueError, "pohyby.a.posouzeni"):
+            run_model(self.data)
+        for reviews in (dict(ostatni="Vše"), dict(vklad="Vše"), dict(urok="?"), dict(urok=" ")):
+            self.broker["posouzeni"] = reviews
+            with self.assertRaisesRegex(ValueError, "posouzeni"):
+                self.inspect()
+
+    def test_subtotals_are_independent(self):
+        self.broker["mezisoucty"] = dict(cena=dict(mena="EUR", druh="kontrakt", castka=4004),
+                                         naklad=dict(mena="EUR", druh="poplatek", castka=-4))
+        report = self.inspect()["hotovost"]
+        self.assertEqual([(r["vypocteno"], r["pocet"]) for r in report["mezisoucty"]], [(4004, 2), (-4, 1)])
+        self.assertEqual(report["stav"], "souhlasi")
+        # Chybne prirazena cast poplatku nezmeni stav, hrube obraty ani pocty.
+        purchase = self.broker["kontrakty"]["koupe"]
+        purchase["castka"] += 1
+        purchase["nakladyKontraktu"]["naklad"]["castka"] -= 1
+        audit = self.inspect()
+        self.assertIsNone(audit["celkem"])
+        cash = audit["hotovost"]
+        self.assertEqual(cash["stav"], "nesouhlasi")
+        self.assertTrue(all(a["rozdil"] == 0 for a in cash["ucty"]))
+        self.assertEqual([r["rozdil"] for r in cash["mezisoucty"]], [-1, 1])
+        self.assertEqual(len(cash["chyby"]), 2)
+        with self.assertRaisesRegex(ValueError, "mezisoucty.cena.castka"):
+            run_model(self.data)
+        for field, value, reason in [("ucet", "hlavni", "opakovaný"), ("mena", "USD", "chybí zůstatek"),
+                                     ("druh", "chyba", "neznámý"), ("castka", Decimal("1e-21"), "překročit 20")]:
+            with self.subTest(field=field):
+                group = self.broker["mezisoucty"]
+                group["dalsi"] = {**group["cena"], field: value}
+                if field == "castka":
+                    group["dalsi"]["druh"] = "urok"
+                with self.assertRaisesRegex(ValueError, reason):
+                    self.inspect()
+
+    def test_subtotals_per_account_and_year(self):
+        (self.root / "m.csv").write_text("id;ucet;mena;druh;castka\nprvni;a;EUR;urok;1\n"
+                                         "druhy;b;EUR;urok;-1\nnula;b;EUR;poplatek;0\n")
+        (self.root / "p.csv").write_text("id;ucet;den;mena;castka;smer;druh;doklad\n"
+                                         "p;a;2026-01-03;EUR;1;prijem;urok;A\nq;b;2026-01-03;EUR;1;vydaj;urok;B\n")
+        code = ("zamestnani = 589000\nbroker.metodaKurzu = denni\nbroker.posouzeni.urok = \"Soupis U\"\n"
+                "broker.zustatky = {\"a\":{\"ucet\":\"a\",\"mena\":\"EUR\",\"pocatek\":0,\"konec\":1},"
+                "\"b\":{\"ucet\":\"b\",\"mena\":\"EUR\",\"pocatek\":2,\"konec\":1}}\n"
+                "broker.mezisoucty = csv m.csv\nbroker.pohyby = csv p.csv")
+        series = self.write("roky\nrok 2026\n" + code + "\nrok 2027 z 2026")
+        first, second = json.loads(self.cli("years", series, "--json"))["roky"]
+        self.assertEqual([r["pocet"] for r in first["broker"]["hotovost"]["mezisoucty"]], [1, 0, 1])
+        self.assertNotIn("broker", second)
+        derived = self.write("rok 2026\nvarianta A\n" + code + "\nvarianta B z A\nbroker.mezisoucty.prvni.castka = 0")
+        self.cli("kontrakty", derived, "--varianta", "A", "--strict")
+        for command in ("kontrakty", "run"):
+            self.assertIn("a EUR urok", self.cli(command, derived, "--varianta", "B", "--strict", error=True))
+
     def test_csv_precision_through_receipts_and_snapshot(self):
         # Vice nez 28 platnych cislic. Rozdil jedne platby nesmi zaniknout ani u velkeho zustatku.
         start = Decimal("-999999999.12345678901234567892")

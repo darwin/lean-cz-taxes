@@ -166,7 +166,8 @@ private def sale (a : InputObj) (pay : Payment) (method : String) (initial : Rat
 
 private def readBroker (j : InputObj) :=
   j.object "broker" ["metodaKurzu", "zaklad", "udalosti", "potvrzeni", "vsechnyProdeje", "kontrakty",
-    "uplnyPocatek", "dalsiZbytkove", "konecnePozice", "zustatky", "pohyby", "overitHotovost"]
+    "uplnyPocatek", "dalsiZbytkove", "konecnePozice", "zustatky", "pohyby", "overitHotovost",
+    "posouzeni", "mezisoucty"]
 
 def prepare (year : Nat) (path : String) (input : Json) (mode : ViewInput.Mode := .single)
     (pending := false) : Except String Prepared := do

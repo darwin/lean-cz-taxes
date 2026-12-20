@@ -103,8 +103,8 @@ def checks(data, notes, subjects, *, include_cash=False):
             broker = who.get("broker", {})
             if subjects and key not in subjects:
                 continue
-            if "kontrakty" not in broker and "konecnePozice" not in broker and not (include_cash and (
-                    "zustatky" in broker or "pohyby" in broker or broker.get("overitHotovost"))):
+            cash = any(key in broker for key in ("zustatky", "pohyby", "mezisoucty", "posouzeni")) or broker.get("overitHotovost")
+            if "kontrakty" not in broker and "konecnePozice" not in broker and not (include_cash and cash):
                 continue
             prefix = (key + "." if data.get("druh") == "propojeny" else "") + "broker."
             origin = {path: site for path, site in entry.get("zdroje", {}).items() if path.startswith(prefix)}
@@ -128,12 +128,17 @@ def partial(data, both, purpose, notes, subjects, skipped):
 
 
 def cash_lines(cash):
+    def amounts(row):
+        return {k: format(v, "f") if isinstance(v, Decimal) else v for k, v in row.items()}
+
     status = {"souhlasi": "souhlasí", "nesouhlasi": "nesouhlasí", "neovereno": "neověřeno"}[cash["stav"]]
     yield f"Kontrola hotovosti · {status}"
-    for account in cash["ucty"]:
-        row = {k: format(v, "f") if isinstance(v, Decimal) else v for k, v in account.items()}
+    for row in map(amounts, cash["ucty"]):
         yield (f"{row['ucet']} · {row['mena']} · počátek {row['pocatek']} + {row['prijmy']} − {row['vydaje']} "
                f"= {row['vypocteno']} · výpis {row['konec']} · rozdíl {row['rozdil']}")
+    for row in map(amounts, cash.get("mezisoucty", [])):
+        yield (f"  {row['ucet']} · {row['mena']} · {row['druh']} · součet {row['vypocteno']} "
+               f"· výpis {row['castka']} · rozdíl {row['rozdil']}")
     yield from cash["chyby"]
     yield from cash["kPosouzeni"]
 

@@ -235,8 +235,14 @@ class CatalogTests(unittest.TestCase):
     def test_broker_fields(self):
         def keys(group):
             return lean_keys("Broker/Money" if group == "payment" else "Broker", "def " + group + "Keys")
-        for table, group in (("pohyby", "pohybUctu"), ("zustatky", "zustatekUctu")):
+        for table, group in (("pohyby", "pohybUctu"), ("zustatky", "zustatekUctu"), ("mezisoucty", "mezisoucetUctu")):
             self.assertEqual(self.keys(group), set(COLUMNS[table].split()))
+        reviewed = lean_keys("Broker/Cash", "def reviewKinds")
+        self.assertEqual(self.keys("posouzeniPohybu"), reviewed)
+        movements = reviewed | lean_keys("Broker/Cash", "def movementKinds")
+        self.assertEqual(set(fields(self.catalog, "pohybUctu")["druh"]["hodnoty"]), movements)
+        self.assertEqual(set(fields(self.catalog, "mezisoucetUctu")["druh"]["hodnoty"]),
+                         movements | lean_keys("Broker/Cash", "def subtotalKinds"))
         self.assertEqual(self.keys("plneniKontraktu"), self.keys("nakladBrokera") | lean_keys("Broker/Contracts", "def contractKeys"))
         self.assertEqual(self.keys("udalostBrokera"), keys("payment") | keys("event") | keys("dividend") | keys("sale"))
         self.assertEqual(self.keys("nakladBrokera"), keys("payment") | {"metodaKurzu"})

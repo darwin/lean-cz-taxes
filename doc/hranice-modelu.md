@@ -92,8 +92,9 @@ zakládá povinnost přímo odstavec 7.
   přiřazených nákupů a poplatků a doložené pohyby z [kontraktů](kontrakty.md). Jiné pohyby na účtu
   včetně nákupů dosud držených akcií mimo kontrakty doplní uživatel.
   [Kontrola hotovosti](kontrakty.md#kontrola-hotovosti) porovnává pohyby s dodanými zůstatky po měnách
-  a účtech. Shoda sama nezaručuje úplnost ani věcnou správnost. Další pohyby v `broker.pohyby` slouží
-  jen ke kontrole, daňové posouzení zůstává na uživateli.
+  a účtech, případně i s dodanými mezisoučty po druzích. Shoda sama nezaručuje úplnost ani věcnou správnost.
+  Další pohyby v `broker.pohyby` slouží jen ke kontrole. Daňové posouzení zadává uživatel za druh
+  nebo jednotlivě. U druhu `ostatni` je vždy potřeba posoudit každý řádek.
   [Spárované prodeje](vstup/prijmy.md#spárované-prodeje-akcií) vyžadují úplný výpis za rok, přímé nabytí,
   přiřazené náklady a nulovou zahraniční srážku. Výběr kusů a přeměny model neřeší. Celá dávka vázaná
   na opci patří do [vypořádání akciemi](kontrakty.md#vypořádání-akciemi).

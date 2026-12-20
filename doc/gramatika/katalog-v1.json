@@ -41,6 +41,7 @@
   "csv": {
     "konecnePozice": {"povinne": ["id"], "sloupce": ["mnozstvi", "doklad"]},
     "zustatky": {"povinne": ["id"], "sloupce": ["ucet", "mena", "pocatek", "konec", "prijmy", "vydaje", "pocet"]},
+    "mezisoucty": {"povinne": ["id"], "sloupce": ["ucet", "mena", "druh", "castka"]},
     "pohyby": {"povinne": ["id"], "sloupce": ["ucet", "den", "mena", "castka", "smer", "druh", "doklad", "par", "posouzeni"]},
     "kontrakty": {"povinne": ["id"], "sloupce": ["ucet", "kontrakt", "nastroj", "role", "plneni", "obchod", "narok", "den", "vyporadani", "mnozstvi", "smer", "mena", "kurz", "jednotek", "castka", "castkaKc", "metodaKurzu", "definitivni", "pravidla", "bezPoplatku", "akcie", "strategie", "rozdeleni", "puvodniZdaneni", "budouciPrevod", "pocetAkcii"]},
     "nakladyKontraktu": {"povinne": ["id", "udalost"], "sloupce": ["ucet", "den", "mena", "kurz", "jednotek", "castka", "castkaKc", "metodaKurzu"], "rodic": "kontrakty"},
@@ -231,6 +232,8 @@
         "zustatky": {"typ": {"mapa": "zustatekUctu", "klic": "id"}, "priVynechani": "Hotovost neověřena. Povinné při overitHotovost nebo dalších pohybech."},
         "overitHotovost": {"typ": "priznak", "vychozi": false, "popis": "Vyžadovat zůstatky. Při zadání zůstatků se kontrolují vždy."},
         "pohyby": {"typ": {"mapa": "pohybUctu", "klic": "id"}, "priVynechani": "Bez dalších pohybů.", "vyzaduje": ["zustatky"]},
+        "mezisoucty": {"typ": {"mapa": "mezisoucetUctu", "klic": "id"}, "priVynechani": "Bez kontroly po druzích.", "vyzaduje": ["zustatky"]},
+        "posouzeni": {"typ": "posouzeniPohybu", "priVynechani": "Posouzení jednotlivě u dalších pohybů.", "vyzaduje": ["pohyby"]},
         "uplnyPocatek": {"typ": "priznak", "vychozi": false, "vyzaduje": ["kontrakty"], "popis": "Potvrzení úplnosti počátečních pozic."},
         "udalosti": {"typ": {"mapa": "udalostBrokera", "klic": "id"}, "priVynechani": "Uveďte kontrakty nebo zůstatky účtů.", "popis": "Stálé ID ve výpisu nebo v CSV."},
         "potvrzeni": {"typ": {"mapa": "potvrzeniBrokera", "klic": "stát"}, "priVynechani": "Necelé úhrny vypíše pending."}
@@ -249,6 +252,33 @@
         "pocet": {"typ": "cislo", "priVynechani": "Bez kontroly počtu nenulových pohybů."}
       }
     },
+    "mezisoucetUctu": {
+      "zdroj": "model/CzTax/Broker/Cash.lean",
+      "pravidlo": "Nejvýše jeden nezávislý mezisoučet pro účet, měnu a druh. Lze zadat i jen část druhů.",
+      "pole": {
+        "ucet": {"typ": "id", "vychozi": "hlavni"},
+        "mena": {"typ": "text", "povinne": true},
+        "druh": {"typ": "text", "povinne": true, "hodnoty": ["dividenda", "prodejAkcie", "kontrakt", "vklad", "vyber", "smena", "ostatni", "urok", "nahradaDividendy", "srazkaNahrady", "srazka", "poplatek", "dphPoplatku", "poplatekSmeny", "nakupAkcie", "kratkyProdej", "vraceniKapitalu", "rabat"]},
+        "castka": {"typ": "zustatek", "povinne": true, "popis": "Příjmy minus výdaje v původní měně."}
+      }
+    },
+    "posouzeniPohybu": {
+      "zdroj": "model/CzTax/Broker/Cash.lean",
+      "pravidlo": "Posouzení dalších pohybů stejného druhu v tomto výpisu. Vlastní posouzení řádku má přednost. Druh ostatni vyžaduje samostatné posouzení každého řádku.",
+      "pole": {
+        "urok": {"typ": "text", "priVynechani": "Posouzení na každém řádku tohoto druhu."},
+        "nahradaDividendy": {"typ": "text", "priVynechani": "Posouzení na každém řádku tohoto druhu."},
+        "srazkaNahrady": {"typ": "text", "priVynechani": "Posouzení na každém řádku tohoto druhu."},
+        "srazka": {"typ": "text", "priVynechani": "Posouzení na každém řádku tohoto druhu."},
+        "poplatek": {"typ": "text", "priVynechani": "Posouzení na každém řádku tohoto druhu."},
+        "dphPoplatku": {"typ": "text", "priVynechani": "Posouzení na každém řádku tohoto druhu."},
+        "poplatekSmeny": {"typ": "text", "priVynechani": "Posouzení na každém řádku tohoto druhu."},
+        "nakupAkcie": {"typ": "text", "priVynechani": "Posouzení na každém řádku tohoto druhu."},
+        "kratkyProdej": {"typ": "text", "priVynechani": "Posouzení na každém řádku tohoto druhu."},
+        "vraceniKapitalu": {"typ": "text", "priVynechani": "Posouzení na každém řádku tohoto druhu."},
+        "rabat": {"typ": "text", "priVynechani": "Posouzení na každém řádku tohoto druhu."}
+      }
+    },
     "pohybUctu": {
       "zdroj": "model/CzTax/Broker/Cash.lean",
       "pravidlo": "Pohyb pouze pro kontrolu zůstatků. Neopakujte platby v ostatních tabulkách.",
@@ -258,10 +288,10 @@
         "mena": {"typ": "text", "povinne": true},
         "castka": {"typ": "castkaBrokera", "povinne": true, "popis": "Kladná částka."},
         "smer": {"typ": "text", "povinne": true, "hodnoty": ["prijem", "vydaj"]},
-        "druh": {"typ": "text", "povinne": true, "hodnoty": ["vklad", "vyber", "smena", "ostatni"]},
+        "druh": {"typ": "text", "povinne": true, "hodnoty": ["vklad", "vyber", "smena", "ostatni", "urok", "nahradaDividendy", "srazkaNahrady", "srazka", "poplatek", "dphPoplatku", "poplatekSmeny", "nakupAkcie", "kratkyProdej", "vraceniKapitalu", "rabat"]},
         "doklad": {"typ": "text", "povinne": true},
-        "par": {"typ": "id", "povinneKdyz": {"druh": "smena"}, "priVynechani": "Mimo směnu vynechte."},
-        "posouzeni": {"typ": "text", "priVynechani": "U ostatního pohybu bez posouzení lze jen ověřit hotovost."}
+        "par": {"typ": "id", "povinneKdyz": {"druh": "smena"}, "priVynechani": "Volitelné u poplatku za směnu. Jinde mimo směnu vynechte."},
+        "posouzeni": {"typ": "text", "priVynechani": "U vkladu, výběru a směny vynechte. Jinak doložte na řádku nebo v broker.posouzeni podle druhu. U ostatni jen na řádku."}
       }
     },
     "udalostBrokera": {

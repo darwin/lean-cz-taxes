@@ -49,8 +49,8 @@ se v zůstatku ztratí, v obratech a počtu je uvidíte.
 Další platby uveďte v `broker.pohyby` s poli `id`, `den`, `mena`, kladná `castka`, `smer` (`prijem`
 nebo `vydaj`), `druh` a označení zdroje `doklad`. U vkladu použijte `vklad`, u výběru `vyber`.
 Obě strany směny mají druh `smena`, společné ID `par`, různé měny a opačný směr.
-U druhu `ostatni` doložte v `posouzeni`, jak byl pohyb daňově vyřešen. Bez něj lze zkontrolovat hotovost,
-roční výpočet se zastaví. Tyto pohyby samy do daně nevstupují. Neopakujte zde už zadané platby.
+Samostatný `poplatekSmeny` může mít totéž `par` i ve třetí měně. Každou platbu zapište právě jednou.
+Další pohyby samy do daně nevstupují.
 V propojeném plánu s dalšími pohyby zadejte skutečné `tokBrokera.prijato` a `tokBrokera.zaplaceno`.
 
 V JSON je výsledek v `hotovost`, v ročním dokladu v `broker.hotovost`. Při dalším zpracování čtěte čísla
@@ -58,6 +58,33 @@ přesně, v Pythonu například pomocí `json.loads(text, parse_float=Decimal)` 
 Při nesouladu uvidíte rozdíl vypočteného stavu proti výpisu. Opravte podklad před výpočtem daně.
 Bez zůstatků hlásí kontrola `neovereno` i s `--strict`. Příznak `broker.overitHotovost = ano` jejich zadání
 vyžaduje. Zadané zůstatky se kontrolují vždy.
+
+### Posouzení dalších pohybů
+
+Uveďte, kde a jak jste pohyb daňově vyřešili. Pro všechny úroky dané osoby v jednom výpisu stačí
+například `broker.posouzeni.urok = "Zahrnuto v ručním soupisu U"`. Toto posouzení platí i přes více
+účtů a měn. Případnou výjimku zapište do sloupce `posouzeni` nebo přímo u položky, třeba
+`broker.pohyby.u2.posouzeni = "Oprava položky U2 v soupisu U"`. Údaj řádku má přednost.
+V JSON u pohybu najdete použité posouzení a cestu `zdrojPosouzeni`.
+
+Společně lze posoudit druhy `urok`, `nahradaDividendy`, `srazkaNahrady`, `srazka`, `poplatek`,
+`dphPoplatku`, `poplatekSmeny`, `nakupAkcie`, `kratkyProdej`, `vraceniKapitalu` a `rabat`.
+U `ostatni` doložte každý řádek zvlášť. U `vklad`, `vyber` a `smena` posouzení vynechte.
+Bez potřebného posouzení lze zkontrolovat zůstatky. V `hotovost.kPosouzeni` uvidíte chybějící údaje.
+Roční výpočet i `kontrakty --strict` počkají na doplnění. Posouzení nemění částky ani daňové zařazení.
+
+### Kontrola mezisoučtů
+
+Uvádí-li rekapitulace jen součty po druzích, připojte `broker.mezisoucty = csv mezisoucty.csv`.
+Zadejte `id`, volitelný `ucet`, `mena`, `druh` a `castka` se znaménkem v původní měně.
+Příjmy přičtěte, výdaje odečtěte. Například `dan;hlavni;EUR;srazka;-15` dokládá čistý úbytek 15 EUR.
+Stačí jen dostupné druhy, každý nejvýše jednou za účet a měnu. Nula znamená požadavek na nulový součet.
+
+K dalším pohybům se pro tuto kontrolu přiřadí i platby z obchodů. Hrubá dividenda má druh `dividenda`,
+její srážka `srazka`, tržba `prodejAkcie`, nákup `nakupAkcie`, platba kontraktu `kontrakt`
+a přiřazené poplatky `poplatek`. Do `broker.pohyby` je znovu nepřidávejte.
+V `hotovost.mezisoucty` porovnejte `vypocteno` a `castka`. I při shodě celkového zůstatku
+zastaví rozdíl v jediném druhu roční výpočet.
 
 ## Co připravit z výpisu
 
