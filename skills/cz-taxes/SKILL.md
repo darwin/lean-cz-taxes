@@ -13,7 +13,7 @@ Pokud už má plán, přečti ho i s podklady. Na známé údaje se znovu neptej
 - U opcí, futures, CFD a dalších derivátů předem vysvětli, že model nezařadí jednotlivé obchody.
   Zjisti, zda uživatel zná posouzené roční úhrny, nebo má dvě vymezené skupiny a řeší už jen jejich
   seskupení. V druhém případě nabídni [porovnání výkladů](../../doc/scenare.md#porovnání-výkladů)
-  pro jednoho člověka a rok. U propojených plánů nebo chybějících podkladů postupuj podle
+  pro jednoho člověka a rok i v plánu s firmami. Při chybějících podkladech postupuj podle
   [návodu pro investice](references/rozhovor.md#zaměstnání-domácnost-a-investice).
 - Při nejasném cíli nabídni konkrétní možnosti jeho slovy. V prvním kole polož jen několik krátkých otázek,
   které rozhodnou o dalším postupu. Částky potřebné pro zvolenou možnost si vyžádej společně.
@@ -80,6 +80,8 @@ U pojmenovaných řádků DPH měň jednotlivá pole. Příklad je v [Ateliéru]
   použij `--strict` s výslovným účelem. Pro [průzkum](references/vypocty.md#propojený-roční-plán)
   zkontroluj také `skupiny` v `run --pruzkum NÁZEV --json`. Při prázdném `nejlepsi` čti `duvod`.
   Cíl `nejvyssiCistyPrijem` vyžaduje `tokPoOdvodech` i při úspěšné kontrole samotných výplat.
+  Při cíli `nejnizsiVyplata` čti `rozhodnuti` a při porovnání výkladů také `zavery`.
+  Začni tím, [zda výklad mění volbu](references/spolecnik.md#když-je-otevřené-seskupení-opcí).
   Rozliš podíl na kapitálu, podíl na zisku a jednotlivé převody. U [fondu a holdingu](../../doc/fond-a-holding.md)
   výslovně uveď nedoložené podmínky. Filtr ID nechrání soukromí ostatních subjektů v HTML, JSON ani snímku.
   DPH ověř přes `./cz-tax dph CESTA.md --subjekt ID`. Zjisti, co je už ve výsledku či v příjmech živnosti.
@@ -118,7 +120,8 @@ U pojmenovaných řádků DPH měň jednotlivá pole. Příklad je v [Ateliéru]
 5. [Vyber výpočet](references/vypocty.md) podle otázky. U ročních variant použij
    `./cz-tax run CESTA.md --json`, pro rozdíly `./cz-tax diff CESTA.md --json`.
    Pro [porovnání výkladů](../../doc/scenare.md#porovnání-výkladů) použij místo jednotlivého výpočtu
-   `./cz-tax vyklady CESTA.md --ucel dan --strict --obe-korekce --json`. Pro zprávu přidej k `report`
+   `./cz-tax vyklady CESTA.md --ucel dan --strict --obe-korekce --json`. Pro cíl výplaty nahraď `--ucel dan`
+   volbami `--pruzkum NÁZEV --ucel tok`. Pro zprávu přidej k `report`
    a pro snímek k `snapshot` stejné volby s přepínačem `--vyklady`.
    U navazujících let použij `./cz-tax years CESTA.md --json`. Cesty s mezerami uzavři do uvozovek.
    Částky a omezení čti z JSON. V terminálu se tabulka přizpůsobuje šířce a zvolenému účelu.

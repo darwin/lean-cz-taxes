@@ -3,10 +3,11 @@
 [Backlog](../BACKLOG.md#výklad-opcí-a-futures) · [Hranice knihoven](../adrs/0025-2026-12-20-czviews.md)
 · [Rešerše derivátů](backlog_dpfo_derivaty_vyklady.md) · [Otázka 17](../doc/otazky.md#17-deriváty-v--10)
 
-**Schváleno 20. 12. 2026. Etapy A a B jsou implementované.** Vedle [posouzeného úhrnu](../doc/vstup/ostatni.md#deriváty)
+**Schváleno 20. 12. 2026. Etapy A až C jsou implementované.** Vedle [posouzeného úhrnu](../doc/vstup/ostatni.md#deriváty)
 funguje [porovnání dvou skupin](../examples/scenare/vyklady.md) a [návrat ke snímku](../doc/podklady.md#snímek-porovnání-výkladů).
 Výsledky a omezení ověřují [regrese](../tests/test_views.py) a [Lean](../tests/Views.lean).
-Další samostatná dodávka je [C](#c-rozhodnutí-společníka). Níže zachováváme výchozí zadání a kritéria ověření.
+[Rozhodnutí společníka](../doc/propojene-scenare.md#změní-výklad-výběr-firmy) ověřuje i [zkouška 24](../tests/zkousky/behy/2026-12-20-vyklady/README.md).
+Níže zachováváme výchozí zadání a kritéria ověření.
 
 Plán a ADR v revizi `717ee55` posoudil Claude Code 2.1.353 (Opus 5.5, `claude-opus-5-5`, úsilí `max`).
 Připomínky jsme ověřili proti kódu, uloženým dokladům a syntetickým výpočtům.

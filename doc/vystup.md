@@ -172,6 +172,22 @@ V `rozdily` odkazují `pred` a `po` do `vetve`. `osa` říká, zda se změnil v�
 I při rozdílu 0 Kč zkontrolujte `zmenaZtrat` a `ztraty` v obou větvích. Při čerpání starší ztráty
 se může lišit zůstatek pro další rok. Dopad na daň v příštím roce záleží na dalších příjmech.
 
+U [společníka](propojene-scenare.md#změní-výklad-výběr-firmy) odkazuje `doklad` na celý plán pro zvolený
+výklad a režim korekcí. Ve variantě podle `sloupec` pokračujte přes `osoby.<id>.doklad` do `doklady` tohoto
+plánu. Vazby na původní místa zadání leží v `osoby.<id>.puvodVykladu` a `odvozeno`. Stejný roční výpočet
+osoby tak může použít více výplatních variant s různými zdroji. U průzkumu nad seznamy hodnot
+najdete v plánu `skupiny`. Nepřípustnou kombinaci poznáte podle stavu `nepripustne` a pole `duvod`.
+
+Pro `nejnizsiVyplata` čtěte `zavery` zvlášť za každý režim korekcí. `shodaCastek` a `shodaPoradi` se týkají
+osobních toků včetně základu, `shodaVitezu` množin nejlepších možností. `spolecni` je jejich průnik.
+`jedinySpolecny` má hodnotu jen při stejném jediném vítězi ve všech větvích. Při `remiza` zkontrolujte
+i rozdíly, při `rozdil` je průnik prázdný, při `nesplnitelne` aspoň v jedné větvi nikdo nedosáhl cíle.
+`neuplne` znamená, že pro společný výběr chybí podklady nebo podporovaná větev.
+
+Každý plán v `doklady` obsahuje vlastní `rozhodnuti` s výchozím tokem, hranicí, seznamem firem, výsledky
+a důvody vyřazení v `kandidati` i se všemi `vitezove`. U příkazu `run` s tímto průzkumem najdete
+`rozhodnuti` přímo v kořeni výsledku.
+
 ### Jak dohledat korekci
 
 V kořeni dokladu udává `korekce` zvolený režim. U jednotlivých změn ve variantě hledejte následující údaje.

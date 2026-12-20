@@ -381,13 +381,17 @@ varianta "Delší úvazek" z "Kratší úvazek"
 4. Za varianty můžete přidat `prozkoumej "Výplaty" z "Současný stav"`. Každé měněné pole musí v základu
    existovat a dostane seznam jedinečných možností. Ve [dvou firmách](../examples/scenare/spolecnik.md)
    je `[60000, [60000, 90000], 90000, 120000]` nabídka čtyř voleb. Vnořená dvojice značí dvě pololetí.
-   `subjekt` je ID osoby či domácnosti. `cil` je `"nejnizsiDan"` nebo `"nejvyssiCistyPrijem"`.
+   U těchto nabídek je `subjekt` ID osoby či domácnosti a `cil` je `"nejnizsiDan"` nebo `"nejvyssiCistyPrijem"`.
    První cíl porovná `danPoBonusu`, druhý `tokPoOdvodech`. Volba `--ucel` určuje, co kontrolujete.
    Například s `--ucel vyplaty --strict` mohou být všechny výplaty známé a přesto zůstane
    `skupiny[].nejlepsi` prázdné kvůli [chybějícímu ročnímu toku](../tests/zkousky/behy/2026-12-19-propojene/20/plan.md).
    V tom případě čtěte `skupiny[].duvod`.
    Volitelné `seskupitPodle` je seznam cest z nabídky. Seskupte například různé roční mzdy, abyste
    porovnávali daň při stejném příjmu. Na jeden průzkum připadá nejvýše 1 024 kombinací.
+5. Pro [nejnižší výplatu z firem](propojene-scenare.md#změní-výklad-výběr-firmy) použijte
+   `cil = nejnizsiVyplata`. Zadejte osobu, požadované zvýšení toku, firmy a kandidáty podle názvu.
+   Příkaz `vyklady` přijímá i `--pruzkum NÁZEV` a volitelně `--subjekt ID` jediného investora se skupinami.
+   Každá větev vyhodnotí průzkum zvlášť. Výklad ani původní skupiny nemohou být měněnými poli.
 
 Bez výběru se spočítají pojmenované varianty. `--pruzkum "Výplaty"`, `--varianta` a `--ready` jsou vzájemně
 výlučné. Příkaz `diff` porovnává s přímým základem. `--subjekt ID` lze opakovat a použít s `--ucel`

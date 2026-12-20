@@ -132,8 +132,9 @@ v Kč na haléře, včetně doložených nul. Souběžně nelze zadat `ostatni.d
 | `"derivatives.grouping.separate"` | U každé skupiny zvlášť |
 
 [Příkaz `vyklady`](../scenare.md#porovnání-výkladů) lze použít bez volby. Pro jednotlivý výsledek
-uložte výslovný předpoklad s jeho zdrojem. Platí jen pro jednoho poplatníka v samostatném ročním
-scénáři 2025–2027. Do spolupráce manželů, propojeného plánu ani řady let skupiny zatím nelze vložit.
+uložte výslovný předpoklad s jeho zdrojem. V roce 2025–2027 můžete skupiny zadat i u jedné osoby
+v [plánu s firmami](../propojene-scenare.md#změní-výklad-výběr-firmy). V záhlaví osoby pište stejné cesty,
+ve variantě přidejte před cestu ID osoby. Spolupráce manželů a řada let zůstávají mimo tento rozsah.
 Při změně osvobození nebo společném druhu s kryptoaktivy nestačí ani jedna z těchto hypotéz.
 
 ### Převody bez osvobození

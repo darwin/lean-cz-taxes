@@ -73,7 +73,7 @@ Změní také rozhodnutí při daném cíli?
 
 [CzViews](../adrs/0025-2026-12-20-czviews.md) odpovídá na první otázku u [dvou skupin derivátů](../examples/scenare/vyklady.md)
 v jednom roce. Lze oddělit dopad seskupení od formulářových korekcí a vrátit se k původním dokladům.
-[Další etapa](../backlog/backlog_czviews.md#c-rozhodnutí-společníka) má porovnat výplaty ze tří firem.
+U [společníka tří firem](propojene-scenare.md#změní-výklad-výběr-firmy) zjistíme i to, kdy výklad změní vítěze.
 Zpracování jednotlivých kontraktů vyžaduje další podklady k [výkladu opcí a futures](../BACKLOG.md#výklad-opcí-a-futures).
 
 ## Jak vybrat další rozšíření

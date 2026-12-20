@@ -233,6 +233,49 @@ nad [vstupem v JSON](../examples/spolecnik.json). Pro tabulku nechte zahraničn�
 Potom ji zkuste zapnout u současného stavu. Při modelovém příjmu 100 000 Kč, zahraniční srážce 10 000 Kč
 a zadaném smluvním limitu 15 % vyjde zápočet 10 000 Kč a čistý příjem 908 560 Kč.
 
+## Změní výklad výběr firmy?
+
+V [plánu tří firem](../tests/zkousky/behy/2026-12-20-vyklady/24/plan.md) má společník dostat alespoň
+250 000 Kč čistého navíc. Z variant splňujících cíl chce vybrat tu s nejnižší hrubou výplatou staršího zisku
+**všem společníkům**. U soukromých opcí zbývá posoudit, zda obě [skupiny](vstup/ostatni.md#porovnání-dvou-skupin)
+tvoří jeden druh příjmu. Pro oba výklady doložil i skutečná inkasa a platby mimo výpis v `dalsiTok`.
+
+<!-- overit -->
+```bash
+./cz-tax vyklady tests/zkousky/behy/2026-12-20-vyklady/24/plan.md --pruzkum "Výplata" --obe-korekce --strict
+```
+
+**Výplata C vyhrává v obou výkladech i v obou režimech korekcí.** Při společném seskupení činí výchozí tok
+798 890 Kč, při odděleném 792 890 Kč. Vyšší mzda A přidá v obou případech jen 176 160 Kč. Výplaty B a C
+přidají každá 255 000 Kč, ale v B se o zisk dělí i další společníci. B rozdělí 600 000 Kč, C jen 300 000 Kč.
+
+Takto je zapsaný cíl za poslední variantou plánu.
+
+```dane
+prozkoumej "Výplata" z "Bez výplaty"
+    subjekt = ja
+    cil = nejnizsiVyplata
+    minimalniPrirustek = 250 000 Kč
+    kandidati = ["Mzda A", "Výplata B", "Výplata C"]
+    firmy = [a, b, c]
+```
+
+- Za `z` patří jméno srovnávacího základu. Pořadí variant ani jejich dědění tento základ nemění.
+  `kandidati` obsahují jiné pojmenované varianty. Každou uveďte jen jednou.
+- Přírůstek `osoby.ja.tokPoOdvodech` musí dosáhnout cíle na haléře včetně přesné hranice.
+  Pro všechny uvedené firmy se sčítá `firmy.<id>.vyplaceno`. Zvažte, které firmy do součtu patří.
+  Náklady na mzdy, letošní zisk a schopnost rozdělit zisk posuzujte zvlášť.
+- Investice, tok mimo automatické příjmy i uloženou volbu udržte shodné. Změnu výpisu nebo částek opcí
+  nejdřív promítněte do společného základu nového porovnání. V ukázce vychází průzkum z opravené srážky.
+- Použijte `--ucel tok` nebo výchozí `auto`. Základ a tři kandidáti při dvou výkladech a dvou režimech
+  korekcí znamenají 4 × 2 × 2 = 16 kombinací. Limit je 1 024. Při překročení zúžte výběr.
+- Pro výpočet jedné uložené volby nahraďte `vyklady` příkazem `run` a vynechte `--obe-korekce`.
+  Pro návrat uložte celý [snímek porovnání](podklady.md#snímek-porovnání-výkladů).
+
+Na výkladu může záležet i při stejném pořadí toků. Při mzdách 100 000 a 128 500 Kč místo 50 000 a 70 000 Kč
+zvýšení mzdy přidá společně 251 016 Kč a odděleně 248 760 Kč. V první větvi vyhrává mzda A s nulovou
+výplatou zisku, ve druhé C. [Doklad](vystup.md#jak-číst-porovnání-výkladů) uvádí důvody pro každou možnost.
+
 ## Jak připojit soukromý výpis
 
 [Eva porovnává mzdu a podíl z Dílny](../examples/scenare/investor.md). Do stejného plánu si k osobě

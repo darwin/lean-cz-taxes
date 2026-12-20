@@ -65,6 +65,28 @@ Pro [osobní tok](../../../doc/propojene-scenare.md#jak-připojit-soukromý-výp
 Do `dalsiTok` zahrň jen ostatní pohyby, například doložené platby za opce mimo výpis.
 Při návratu vysvětli zvlášť změnu pohybů na účtu a změnu roční daně po zápočtu.
 
+## Když je otevřené seskupení opcí
+
+Ověř, že zbývá posoudit [jen seskupení](rozhovor.md#zaměstnání-domácnost-a-investice).
+Zeptej se, proti čemu má osobní tok vzrůst, o kolik a které firmy máš do celkové výplaty všem zahrnout.
+Ujisti se, že uživatel chce skutečně minimalizovat tuto výplatu. Může mu jít třeba o náklady včetně mezd.
+
+Pro [cíl výplaty](../../../doc/propojene-scenare.md#změní-výklad-výběr-firmy) ulož obě skupiny a pohyby
+u stejné osoby. V průzkumu vypiš názvy kandidátů a ID firem. Změnu soukromých investic proveď předem
+ve společném základu. Zachovej původní řádky i ID. Pro obě hypotézy použij
+`./cz-tax vyklady PLÁN.md --pruzkum NÁZEV --subjekt ja --ucel tok --obe-korekce --strict --json`.
+
+1. Začni odpovědí, zda se výběr změní. V `zavery` ověř každý režim korekcí zvlášť. Odklad rozhodnutí
+   o seskupení pro tento plán doporuč jen při stejném `jedinySpolecny` ve všech požadovaných režimech.
+   Podmínkou je úplný výsledek, potvrzené podklady a vyloučení dalších možností, které by změnily pořadí.
+2. Uveď, pro který rok, firmy, základ, cíl, hypotézy a režimy závěr platí. V `doklady[].rozhodnuti`
+   zkontroluj `vitezove`, přírůstky, hrubé výplaty a důvody. Při remíze vypiš průnik i rozdíly.
+   Když je průnik prázdný, uveď vítěze po větvích. Odliš nesplnitelný cíl od nedoloženého toku.
+3. Zmiň hranice z `pouziteVyklady`. Když by rozhodlo třeba jiné osvobození, přiřazení k akciím
+   nebo stejný druh s jinými příjmy, vyžádej posouzení. Závěr o volbě výplaty nerozhoduje o přiznání.
+4. Ulož [snímek](../../../doc/podklady.md#snímek-porovnání-výkladů) před volbou. Při návratu změň
+   jen vyžádaný údaj. Porovnej výsledek `run` se zvolenou větví a ověř původní snímek přes `compare`.
+
 ## Od plánu k odpovědi
 
 Pro dvě firmy se mzdami ověř nabídku let a použij náhled `./cz-tax init --sablona spolecnik --rok 2026 --json`.

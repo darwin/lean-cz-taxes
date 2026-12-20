@@ -54,6 +54,8 @@ z dokumentu. `--subjekt` a `--ucel` mění rozsah kontroly. Spusť například
 V `skupiny` čti `platne`, `nepripustne` a všechny shody v `nejlepsi`. Při prázdném výběru vysvětli `duvod`.
 Konkrétní chyby hledej ve `varianty[].chyba`, nedoložené zahraniční převody v `prevody` a `kontrola.upozorneni`.
 Zkontroluj předpoklady a stav všech plateb. Při změně členů domácnosti nelze srovnat součty.
+Pro [nejnižší hrubou výplatu při zvýšení toku](spolecnik.md#když-je-otevřené-seskupení-opcí)
+čti `rozhodnuti` v každém plánu a při porovnání výkladů `zavery` za každý režim korekcí.
 
 ## Samostatné vstupy
 

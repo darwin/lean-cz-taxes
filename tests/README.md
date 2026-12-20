@@ -22,7 +22,7 @@ python3 -I tests/test_cli.py
 | Výklady | [Registr a příspěvek skupin v Leanu](Views.lean) |
 | Výpočty | [Příkazy modelu](test_cli.py), [firmy](test_business.py), [DPH](test_vat.py) a [propojené subjekty](test_linked.py) |
 | Scénáře | [Zápis a výsledky](test_scenarios.py), [výpis brokera](test_broker.py), [plánování a snímky](test_planning.py) a [předání mezi návštěvami](test_visits.py) |
-| Výklady | [Porovnání seskupení derivátů](test_views.py) včetně ztrát, původu údajů, snímků a omezení EPO. [Kontroly v Leanu](Views.lean) ověřují registr a dosazení do modelu. |
+| Výklady | [Porovnání seskupení derivátů](test_views.py) včetně ztrát, původu údajů, snímků, výběru výplaty z firem a omezení EPO. [Kontroly v Leanu](Views.lean) ověřují registr a dosazení do modelu. |
 | Rozhraní | [Instalace a doplňování](test_environment.py), [terminál](test_terminal.py), [formátování a obsah HTML](test_presentation.py) a [pracovní XML pro EPO](test_epo.py) |
 | Podklady modelu | [Obnova znění](test_esel_extract.py), [citace](test_check_quotes.py) a [vnější případy](test_external_cases.py) |
 | Dokumentace | [Odkazy a spustitelné ukázky](test_docs.py) a [gramatika a katalog polí](test_grammar.py) |

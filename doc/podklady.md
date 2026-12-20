@@ -161,6 +161,12 @@ Formát `cz-tax.snapshot/views/1` uchová zadání, podklady, [větve a doklady]
 Přepočet funguje bez původních souborů. Při porovnání dvou takových snímků se párují rok, varianta, osoba,
 otázka, výklad a režim korekcí. V oddílu „Použité výklady“ uvidíte i změnu revize, vymezení skupiny
 nebo původu volby při stejné dani. Přepočet nedostupného výkladu původní doklad nezmění.
+
+V [plánu s firmami](propojene-scenare.md#změní-výklad-výběr-firmy) přidejte k `snapshot --vyklady`
+stejný `--pruzkum` a případně `--obe-korekce`. Snímek zahrnuje i firemní výsledky, převody
+a [výběr podle cíle](vystup.md#jak-číst-porovnání-výkladů). Změny vítězů najdete v `prehled`.
+Při návratu můžete doplnit jen volbu u osoby a původní snímek ověřit bez zdrojových souborů.
+Postup ukazuje [zkouška 24](../tests/zkousky/behy/2026-12-20-vyklady/README.md).
 Do řady let nelze převzít snímek porovnání ani roční variantu se skupinami.
 
 ### Co ve snímku zůstane
