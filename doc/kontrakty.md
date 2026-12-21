@@ -46,6 +46,10 @@ Volitelná pole `prijmy`, `vydaje` a `pocet` porovnají hrubé obraty a počet n
 Dividenda a nenulová srážka jsou dva pohyby. Dvě vynechané platby +100 a −100 ve stejné měně
 se v zůstatku ztratí, v obratech a počtu je uvidíte.
 
+Při [rozdělení jednoho nákupu mezi více prodejů](../skills/cz-taxes/references/vypisy.md#jeden-nákup-a-několik-prodejů)
+musí součet dílů přesně odpovídat původní platbě. Model počítá každý nenulový díl jako samostatný pohyb.
+Pole `pocet` vyplňte jen tehdy, když výpis počítá pohyby stejně.
+
 Další platby uveďte v `broker.pohyby` s poli `id`, `den`, `mena`, kladná `castka`, `smer` (`prijem`
 nebo `vydaj`), `druh` a označení zdroje `doklad`. U vkladu použijte `vklad`, u výběru `vyber`.
 Obě strany směny mají druh `smena`, společné ID `par`, různé měny a opačný směr.
@@ -81,6 +85,7 @@ Při převodu dodržte [den platby a párování řádků](../skills/cz-taxes/re
 Z rekapitulace opište dostupné mezisoučty se znaménkem v původní měně. Například u výpisu s
 [jedním řádkem pro všechny srážky](../examples/scenare/srazky.md) ponechte dividendy a náhrady dividend
 zvlášť. Pro srážky z dividend, náhrad a úroků zadejte do `broker.mezisoucty` jeden společný údaj.
+Stejně lze zkontrolovat [dividendy včetně vrácení kapitálu](../skills/cz-taxes/references/vypisy.md#dividendy-včetně-vrácení-kapitálu).
 
 V [tabulce CSV](../examples/scenare/srazky/mezisoucty.csv) vyplňte na každém řádku buď `druh`, nebo
 `druhy` se seznamem odděleným mezerami. Sloupec `ucet` lze vynechat pro účet `hlavni`.

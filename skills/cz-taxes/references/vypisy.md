@@ -12,12 +12,13 @@ co se liší od rekapitulace a co ještě vyžaduje rozhodnutí uživatele.
 2. Najdi rekapitulaci počáteční a konečné hotovosti za každý účet a měnu. Ověř, že nejde o hodnotu portfolia,
    volný úvěr nebo zůstatek po přepočtu do jedné měny. Zjisti, ke kterému datu se platby účtují.
    Vyžádej také počáteční a koncové pozice, případně předchozí doklady k otevření.
-3. Sepiš typy záznamů a jejich počty. Každý zdrojový řádek musí mít cílové ID nebo vysvětlení, proč se
+3. Sepiš typy záznamů a jejich počty. U každého zdrojového řádku uveď všechna cílová ID nebo vysvětli, proč se
    nezapočítal. Uchovej i vazbu mezi poplatkem a obchodem. U oprav a storen rozliš původní a platný záznam.
    Neznámý typ označ k posouzení. Nevytvářej řádek, který jen dorovná rozdíl.
 4. Převod nejdřív vyzkoušej na malém příkladu se známým výsledkem. Původní částky, poplatky, srážky,
    zůstatky a obraty čti přesně jako desetinná čísla. Zachovej až 20 desetinných míst. Vyšší přesnost
    ohlas u konkrétního řádku, hodnotu nezaokrouhluj. Kurzy mají až šest míst, potvrzené částky v Kč dvě.
+   Když další desetinná místa vzniknou až při [rozdělení nákupu](#jeden-nákup-a-několik-prodejů), zachovej součet dílů.
    V CSV projektu používej UTF-8, oddělovač středník a jedinečná ID začínající písmenem.
    V [katalogu polí](../../../doc/gramatika/katalog-v1.json) ověř hlavičky a povinné údaje.
 
@@ -87,8 +88,8 @@ u daného brokera. Počet otevřených kontraktů se naproti tomu mění dnem ob
 
 Vyzkoušej si [smyšlený výpis s 21 platbami](../../../examples/scenare/rekapitulace.md).
 Ve své místní mapě veď pro každý původní řádek soubor, číslo řádku, ID, účet, měnu, částku se znaménkem,
-datum a cílové pole. Stejná platba může být v přehledu obchodů i v peněžním deníku.
-Oba zdroje pak odkazují na jedinou platbu v modelu. Součty za den používej až ke kontrole.
+datum a cílová pole. Stejná platba může být v přehledu obchodů i v peněžním deníku.
+Oba zdroje pak spoj a platbu započti jen jednou. Součty za den používej až ke kontrole.
 
 - **Objednávka s více obchody.** Číslo objednávky vymezí kandidáty. U O7 přiřaď C02 a C03 podle
   částky, měny, směru, množství a obou dat k jednotlivým plněním T1 a T2. Hlídáš i to, zda poplatek
@@ -111,6 +112,57 @@ Oba zdroje pak odkazují na jedinou platbu v modelu. Součty za den používej a
 
 V místní kopii zdvoj C02 a očekávej rozdíl −60 EUR. Při druhém započtení C07 se objeví −15 EUR.
 Po záměně druhu C12 za `vraceniKapitalu` budou sedět všechny zůstatky, ale dva mezisoučty se rozcházejí.
+
+### Dividendy včetně vrácení kapitálu
+
+Představ si, že pro [původních 21 plateb](../../../examples/scenare/rekapitulace/zdroj.csv) uvádí broker
+na řádku dividend 104 EUR včetně vrácení kapitálu. V kopii [tabulky mezisoučtů](../../../examples/scenare/rekapitulace/mezisoucty.csv)
+přidej před `castka` sloupec `druhy`. Řádky `vyplaty` a `kapital` nahraď jedním řádkem s prázdnou buňkou
+ve sloupci `druh`. U ostatních řádků nech `druhy` prázdné.
+
+```csv
+id;mena;druh;druhy;castka
+vyplaty;EUR;;dividenda vraceniKapitalu;104
+```
+
+V `broker.udalosti` ponech hrubou dividendu C04 ve výši 100 EUR se srážkou 15 EUR. Vrácení kapitálu C15
+ve výši 4 EUR zůstává v `broker.pohyby` s vlastním posouzením. Náhrada dividendy C08 má dál samostatný
+mezisoučet. V `hotovost.mezisoucty` očekávej u `vyplaty` dva pohyby a nulový rozdíl. Rozdělení částky
+mezi oba druhy ověř podle dokladů.
+
+## Jeden nákup a několik prodejů
+
+Pokud broker uvádí cenu každé prodané části, převezmi ji přesně a ověř součet. Následující postup použij
+jen pro díly, které při převodu počítáš podle potvrzeného poměru.
+
+1. V místní mapě spoj ID nákupu se všemi díly. Zaznamenej jejich pořadí a počty kusů včetně případného
+   neprodaného zbytku. Ověř, že máš všechny kusy. Cenu a každý poplatek rozděl zvlášť v původní měně.
+2. Kladnou částku vyjádři v celých jednotkách 10⁻²⁰ původní měny. Pro každý díl kromě posledního vynásob
+   zbývající částku počtem kusů v dílu a celočíselně vyděl počtem dosud nerozdělených kusů. Odečti přidělenou
+   částku i kusy. Poslednímu dílu přiděl zbytek původní částky.
+3. Součet dílů porovnej s původní platbou. Při neshodě, nejasném přiřazení nebo nulovém dílu placeného
+   nákupu nech položku k dořešení. Rozdíl proti zůstatku účtu nikdy nerozpouštěj do dílů.
+
+V nákupu N1 stály tři stejné akcie dohromady 1 EUR. Každá se později prodala zvlášť za 1 EUR.
+Výřez z `broker.udalosti` ukazuje rozdělení nákupní ceny a potvrzený
+[přepočet na Kč](../../../doc/vstup/prijmy.md#spárované-prodeje-akcií) při smyšleném kurzu 24 Kč za euro.
+
+```csv
+id;prodanaCast;nakup.castka;nakup.castkaKc
+prodej1;Kus 1 z nákupu N1;0,33333333333333333333;8
+prodej2;Kus 2 z nákupu N1;0,33333333333333333333;8
+prodej3;Kus 3 z nákupu N1;0,33333333333333333334;8
+```
+
+Kdybys u třetího dílu zopakoval částku prvního, chybělo by ve výdajích 0,00000000000000000001 EUR.
+Celý nákup už do `broker.pohyby` nepřidávej. Pokud by část akcií z letošního nákupu zůstala v držení,
+uveď tam jako `nakupAkcie` jen cenu neprodané části. U [dílčích uzávěrek kontraktů](../../../doc/kontrakty.md#otevřené-pozice-a-dílčí-uzávěrky)
+s `rozdeleni = pomerne` nech rozdělení na modelu.
+
+**Počet pohybů.** Jeden nákup a tři prodeje v témže roce na stejném účtu v EUR bez poplatků jsou na výpisu
+čtyři platby. Model započte tři díly nákupu a tři prodeje, tedy šest pohybů. Původní počet ověř proti mapě
+zdrojových ID. Pole `pocet` v `broker.zustatky` vyplň jen při stejném členění. Počet z výpisu nenahrazuj
+počtem z modelu. Zůstatky, obraty a mezisoučty dál ověřuj nezávisle.
 
 ## Kde se převod často pokazí
 

@@ -9,6 +9,7 @@ import unittest
 import xml.etree.ElementTree as ET
 
 from fixtures import ROOT
+from fixtures.markdown import blocks
 from fixtures.scenario import EXAMPLES, ScenarioCase
 from epo_fields import FULL, from_scenario
 from model_cli import money_json, run_model
@@ -21,9 +22,10 @@ def payment(day, value, currency="CZK", rate=1):
     return dict(den=day, mena=currency, kurz=rate, jednotek=1, castka=value)
 
 
-def share(acquired, sold, proceeds, purchase):
-    return dict(payment(sold, proceeds), druh="prodejAkcie", srazka=0, prodanaCast="Jedna akcie z nákupu N1",
-                nakup=payment(acquired, purchase), primeNabyti=True, prirazeno=True, bezPoplatku=True)
+def share(acquired, sold, proceeds, purchase, currency="CZK", rate=1):
+    return dict(payment(sold, proceeds, currency, rate), druh="prodejAkcie", srazka=0,
+                prodanaCast="Jedna akcie z nákupu N1", nakup=payment(acquired, purchase, currency, rate),
+                primeNabyti=True, prirazeno=True, bezPoplatku=True)
 
 
 def sales(**trades):
@@ -527,6 +529,81 @@ varianta Oprava z Výpis
         error = self.cli("over", path, "--varianta", "B", error=True)
         self.assertIn("vypis.csv:2:7", error)
         self.assertIn("ja.broker.udalosti.duben.srazka", error)
+
+
+class StatementRecipeTests(ScenarioCase):
+    def recipe_table(self, table, column):
+        """Vyrez CSV z navodu projde stejnym prekladem jako soukromy vypis."""
+        recipe = (ROOT / "skills/cz-taxes/references/vypisy.md").read_text(encoding="utf-8")
+        snippet, = [body for _, lang, body in blocks(recipe)
+                    if lang == "csv" and column in body.partition("\n")[0].split(";")]
+        (self.root / "vyrez.csv").write_text(snippet, encoding="utf-8")
+        path = self.write(f"verze 1\nrok 2026\nvarianta Výpis\nbroker.{table} = csv vyrez.csv")
+        return compile_document(path).data["varianty"][0]["broker"][table]
+
+    def test_dividend_with_return_of_capital(self):
+        data = compile_document(EXAMPLES / "rekapitulace.md").data
+        before, = run_model(data, parse_float=Decimal)["varianty"]
+        totals = data["varianty"][0]["broker"]["mezisoucty"]
+        capital = totals.pop("kapital")
+        totals.update(self.recipe_table("mezisoucty", "druhy"))
+        after, = run_model(data, parse_float=Decimal)["varianty"]
+        cash = after["broker"]["hotovost"]
+        rows = {r["id"]: r for r in cash["mezisoucty"]}
+        self.assertEqual((cash["stav"], len(rows)), ("souhlasi", 13))
+        self.assertEqual(rows["vyplaty"], dict(id="vyplaty", ucet="hlavni", mena="EUR",
+                                               druhy=["dividenda", "vraceniKapitalu"],
+                                               castka=104, vypocteno=104, pocet=2, rozdil=0))
+        self.assertEqual(rows["nahrady"]["vypocteno"], 10)
+        self.assertEqual(after["broker"]["vstup"], before["broker"]["vstup"])
+        self.assertEqual(after["castky"], before["castky"])
+
+        totals["vyplaty"]["castka"] = 103
+        with self.assertRaisesRegex(ValueError, r"mezisoucty\.vyplaty\.castka: .*rozdíl 1"):
+            run_model(data)
+        totals["vyplaty"]["castka"] = 104
+        totals["kapital"] = capital
+        with self.assertRaisesRegex(ValueError, "opakovaný mezisoučet hlavni EUR vraceniKapitalu"):
+            run_model(data)
+
+    def test_purchase_split_across_sales(self):
+        parts = self.recipe_table("udalosti", "nakup.castka")
+        third, remainder = divmod(10**20, 3)
+        self.assertEqual([p["nakup"]["castka"] * 10**20 for p in parts.values()], [third, third, third + remainder])
+        trades = {}
+        for i, (key, part) in enumerate(parts.items(), 1):
+            trade = share("2026-01-02", f"2026-03-0{i}", 1, part["nakup"]["castka"], "EUR", 24)
+            trade["prodanaCast"] = part["prodanaCast"]
+            trade["nakup"]["castkaKc"] = part["nakup"]["castkaKc"]
+            trades[key] = trade
+        # Nezavisla rekapitulace uctu vychazi z jedineho nakupu za 1 EUR.
+        balance = dict(mena="EUR", pocatek=1, konec=3, prijmy=3, vydaje=1)
+        variant = sales(**trades)
+        broker = variant["broker"]
+        broker.update(zustatky=dict(eur=balance),
+                      mezisoucty=dict(nakup=dict(mena="EUR", druh="nakupAkcie", castka=-1)))
+        data = dict(rok=2026, varianty=[variant])
+        result, = run_model(data, parse_float=Decimal)["varianty"]
+        cash = result["broker"]["hotovost"]
+        account, = cash["ucty"]
+        purchase, = cash["mezisoucty"]
+        self.assertEqual((cash["stav"], account["vypocteno"], account["pocet"]), ("souhlasi", 3, 6))
+        self.assertEqual((purchase["vypocteno"], purchase["pocet"]), (-1, 3))
+        self.assertEqual([s["porizovaciCena"] for s in result["broker"]["vstup"]["ostatni"]["akcie"]], [8, 8, 8])
+
+        balance["pocet"] = 4
+        with self.assertRaisesRegex(ValueError, r"zustatky\.eur\.pocet: .*vypočteno 6, výpis 4"):
+            run_model(data)
+        del balance["pocet"]
+        last = trades["prodej3"]["nakup"]
+        last["castka"] = trades["prodej1"]["nakup"]["castka"]
+        cash = run_model(dict(rok=2026, broker=broker), "kontrakty", parse_float=Decimal)["hotovost"]
+        self.assertEqual(cash["stav"], "nesouhlasi")
+        self.assertEqual(cash["ucty"][0]["rozdil"], Decimal("1e-20"))
+        self.assertEqual(cash["mezisoucty"][0]["rozdil"], Decimal("1e-20"))
+        last["castka"] = Decimal("0.333333333333333333333")
+        with self.assertRaisesRegex(ValueError, r"prodej3\.nakup\.castka: .*překročit 20"):
+            run_model(data)
 
 
 class StatementTests(ScenarioCase):
