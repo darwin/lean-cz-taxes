@@ -1,6 +1,6 @@
 # lean-cz-taxes
 
-**Kolik mi po dani a pojistném zbude?** V nástroji **Berně** popíšete svou situaci v Markdownu, přidáte variantu
+**Kolik mi po dani a pojistném zbude?** Popíšete svou situaci v Markdownu, přidáte variantu
 a porovnáte, co se změnilo. Scénář si můžete vést sami nebo [s vlastním agentem](#s-vlastním-agentem).
 Výpočet běží lokálně v [Leanu 4](https://lean-lang.org).
 
