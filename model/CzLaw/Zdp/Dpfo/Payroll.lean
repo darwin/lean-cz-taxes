@@ -7,7 +7,7 @@ def monthlyRoundingUnit : Int := 100
 
 /-- § 38h odst. 2: hranice vyssi mesicni sazby v nasobcich prumerne mzdy. -/
 def monthlyRateMultiple : Period → Int
-  | .tax2023 => 4
+  | .tax2022 | .tax2023 => 4
   | _ => 3
 
 /-- § 35d odst. 4: nejmensi vyplatitelny mesicni bonus. -/

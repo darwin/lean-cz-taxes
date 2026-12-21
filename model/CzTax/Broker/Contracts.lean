@@ -181,7 +181,7 @@ def selectContracts (year : Nat) (j b : InputObj) (l : Ledger) (mode : ViewInput
 
 private def groupName (year : Nat) : Kind → String
   | .transfer => "§ 10 odst. 1 písm. b) bod 3"
-  | .residual => if year == 2023 then "§ 10 odst. 1 (jiný příjem)" else if year ≤ 2025 then "§ 10 odst. 1 písm. q)" else "§ 10 odst. 1 písm. r)"
+  | .residual => if year ≤ 2023 then "§ 10 odst. 1 (jiný příjem)" else if year ≤ 2025 then "§ 10 odst. 1 písm. q)" else "§ 10 odst. 1 písm. r)"
   | .independent => "Samostatný druh derivátů"
   | .denied => "Bez přiřazeného příjmu"
   | .deferred => "Otevřená pozice, čeká na vypořádání"

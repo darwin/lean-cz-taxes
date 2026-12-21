@@ -209,7 +209,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(case["zmeny"][-1]["vysledky"][0]["rozdil"]["danPoBonusu"], -7500)
 
     def test_company_higher_rate(self):
-        for year in range(2023, 2028):
+        for year in range(2022, 2028):
             for months in (1, 7, 12):
                 request = {"rok": year, "zisk": 3500000, "mesicu": months, "hledatMzdu": True, "krokMzdy": 50000}
                 self.input.write_text(json.dumps(request))
@@ -294,11 +294,11 @@ class CommandLineTests(unittest.TestCase):
         self.assertIn("ne", rows["pausalni: dan rovna pausalni § 7a/1"][2])
 
     def test_searched_boundary_matches_theorem(self):
-        for year, cut in ((2023, 613750), (2024, 649750), (2025, 677000), (2026, 684250), (2027, 692500)):
+        for year, cut in ((2022, 601750), (2023, 613750), (2024, 649750), (2025, 677000), (2026, 684250), (2027, 692500)):
             out = invoke(sys.executable, ROOT / "tools/find_boundary.py", "--rok", str(year))
             self.assertEqual(out.returncode, 0, out.stderr)
             case = json.loads(out.stdout)
-            self.assertEqual((case["pred"]["trzby"], case["od"]["trzby"], case["do"]), (cut-1, cut, 1500000))
+            self.assertEqual((case["pred"]["trzby"], case["od"]["trzby"], case["do"]), (cut-1, cut, 1000000 if year < 2023 else 1500000))
             self.assertLessEqual(case["pred"]["uspora"], 0)
             self.assertGreater(case["od"]["uspora"], 0)
             self.assertTrue(case["veta"].endswith(".trade_flat_cheaper_iff"))
@@ -907,6 +907,10 @@ class CommandLineTests(unittest.TestCase):
         def dates(query):
             self.input.write_text(json.dumps(query), encoding="utf-8")
             return invoke(MODEL_BIN, "terminy", self.input)
+        for months, end in [(3, "2023-04-03"), (4, "2023-05-02"), (6, "2023-07-03")]:
+            term = json.loads(dates({"rok": 2022, "lhutaPriznani": months}).stdout)
+            self.assertEqual(term["priznani"]["den"], end)
+            self.assertIsNone(term["oznameniJineVyse"])
         for months, end in [(3, "2024-04-02"), (4, "2024-05-02"), (6, "2024-07-01")]:
             term = json.loads(dates({"rok": 2023, "lhutaPriznani": months}).stdout)
             self.assertEqual(term["priznani"]["den"], end)
@@ -1038,7 +1042,7 @@ class CommandLineTests(unittest.TestCase):
                           "rok 2026 musí následovat nejvýše deset let po roce pravidel 2026")
         self.assert_error(bad({"rozhodnyPrijemDohody": 13000}, 2027), 1,
                           "rok 2027 musí následovat nejvýše deset let po roce pravidel 2027")
-        self.assert_error(bad({"pravidlaRoku": 2022, "prumernaMzda": 54000, "minimalniMzda": 27000}), 1, "$.odhad.pravidlaRoku: nepodporované období 2022")
+        self.assert_error(bad({"pravidlaRoku": 2021, "prumernaMzda": 54000, "minimalniMzda": 27000}), 1, "$.odhad.pravidlaRoku: nepodporované období 2021")
         self.assert_error(bad({"rustPrumerneMzdy": 5.123, "minimalniMzda": 27000}), 1, "přesnost nejvýše na setiny procenta")
 
     def test_estimated_2024_agreement(self):
@@ -1329,7 +1333,7 @@ class CommandLineTests(unittest.TestCase):
             self.assertEqual((person["radky"]["dilci zaklad § 7"], person["castky"]["duchodove"]), (adjusted, premium))
             change, = person["korekce"]
             self.assertEqual((change["id"], change["overeno"], change["overenoProObdobi"]),
-                             ("formular.vydaje-7", True, [2023, 2024, 2025, 2026]))
+                             ("formular.vydaje-7", True, [2022, 2023, 2024, 2025, 2026]))
             self.assertEqual(change["presne"], {"citatel": income * 3, "jmenovatel": 5})
             self.assertEqual(change["podleFormulare"], income - adjusted)
             self.assertTrue(change["duvod"] and (ROOT / change["doklad"]).is_file())
@@ -1836,7 +1840,7 @@ class CommandLineTests(unittest.TestCase):
             return {"ostatni": dict(other, derivaty={"prijmy": income, "vydaje": cost})}
         gain = trades(500000, 0, cpPrijmy=200000, cpNaklady=400000)
         loss = trades(150000, 160000)
-        for year in range(2023, 2028):
+        for year in range(2022, 2028):
             rows = self.table(gain, loss, trades(100, 100), trades(0.01, 0), trades(0, 0.01),
                               trades(100000, 300000, kryptoPrijmy=600000, kryptoNaklady=100000), {}, year=year)
             self.assertEqual(rows["dilci zaklad § 10"], ["500 000", "0", "0", "0,01", "0", "500 000", "0"])
@@ -1893,8 +1897,8 @@ class CommandLineTests(unittest.TestCase):
             self.assert_error(result, 1, f"{path}: neznámý klíč")
 
     def test_dividend_choice_threshold(self):
-        for year, wage in ((2023, 40324), (2024, 43967), (2025, 46557), (2026, 48967), (2027, 51663)):
-            limit = (48 if year == 2023 else 36) * wage
+        for year, wage in ((2022, 38911), (2023, 40324), (2024, 43967), (2025, 46557), (2026, 48967), (2027, 51663)):
+            limit = (48 if year <= 2023 else 36) * wage
 
             def tax(base):
                 base = base // 100 * 100
@@ -2380,6 +2384,30 @@ class CommandLineTests(unittest.TestCase):
         self.input.write_text(json.dumps({"rok": year, "varianty": [variant]}))
         return json.loads(subprocess.check_output([MODEL_BIN, "--data", self.input]))["varianty"][0]["prace"]
 
+    def test_earlier_filing(self):
+        for year in [2022]:
+            employee = dict(zamestnani=300000, priznani=dict(soubezniPlatci=False, prohlaseniUVsech=True))
+            rows = self.table(*[dict(kapital=dict(ostatni=x)) for x in (15000, 15001)],
+                              *[dict(employee, kapital=dict(ostatni=x)) for x in (6000, 6001)], year=year)
+            self.assertEqual([x.split()[0] for x in rows["podat priznani § 38g"]], ["ne", "ano", "ne", "ano"])
+
+    def test_single_flat(self):
+        def variant(income=1000000, other=0, interest=0, **extra):
+            return dict(osvc=dict(zivnost=income), pausalniRezim=dict(pasmo=1, **extra),
+                        kapital=dict(ostatni=other, urokyPodnikatelskehoUctu=interest))
+
+        for year, monthly in [(2022, "5 994")]:
+            cases = [variant(other=15000), variant(other=15001), variant(interest=1), variant(1000001)]
+            rows = self.table(*cases, year=year)
+            self.assertEqual(rows["pausalni: mesicni zaloha § 38lk"], [monthly] * 4)
+            self.assertEqual(rows["pausalni: dan rovna pausalni § 7a/1"], ["ano"] + ["ne (pism. a)"] * 3)
+            self.assertFalse(any("§ 38ldb" in k for k in rows))
+            receipt = self.form_receipt(*cases, rok=year)
+            self.assertIn("CzLaw.Zdp.PausalniRezim.earlierOtherLimit", receipt["pravidla"])
+            for invalid in [dict(pasmo=2), dict(pasmo=1, oznamenePasmo=1)]:
+                bad = dict(variant(), pausalniRezim=invalid)
+                self.assert_error(self.calculate(dict(rok=year, varianty=[bad])), 1, "pasmo 1")
+
     def test_2023_relief(self):
         personal = dict(manzel=True, prijemManzela=68000, student=True, mesiceStudia=[1, 2, 3, 4, 5, 6],
                         skolkovne=[20000, 3000])
@@ -2399,7 +2427,7 @@ class CommandLineTests(unittest.TestCase):
         for key in ["creditStudent", "preschoolCredit", "individualSavingsCap"]:
             self.assertIn("CzLaw.Zdp.Dpfo." + key, receipt["pravidla"])
         for year, bad, error in [
-                (2022, {}, "nepodporované období"), (2024, v, "2023"),
+                (2021, {}, "nepodporované období"), (2024, v, "2023"),
                 (2024, dict(osobni=dict(student=True)), "2023"),
                 (2023, dict(osobni=dict(mesiceStudia=[1])), "student"),
                 (2023, dict(osobni=dict(student=True, mesiceStudia=[2, 2])), "mesiceStudia"),
@@ -2505,7 +2533,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual((clean["castky"]["duchodove"], corrected["castky"]["duchodove"]), (0, 16949))
         change, = corrected["korekce"]
         self.assertTrue(change["overeno"])
-        self.assertEqual(change["overenoProObdobi"], [2023, 2024, 2025, 2026])
+        self.assertEqual(change["overenoProObdobi"], [2022, 2023, 2024, 2025, 2026])
 
     def test_2024_pension(self):
         def secondary(amount):
@@ -2523,7 +2551,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(self.table(flat, year=2024)["pausalni: dan rovna pausalni § 7a/1"], ["ano"])
 
     def test_agreement_insurance(self):
-        for year, dpp, dpc in [(2023, 10000, 4000), (2024, 10000, 4000), (2025, 11500, 4500), (2026, 12000, 4500), (2027, 12500, 5000)]:
+        for year, dpp, dpc in [(2022, 10000, 3500), (2023, 10000, 4000), (2024, 10000, 4000), (2025, 11500, 4500), (2026, 12000, 4500), (2027, 12500, 5000)]:
             for kind, threshold in [("dpp", dpp), ("dpc", dpc)]:
                 for diff in (-1, 0, 1):
                     job = dict(mesic=1, platce=1, vztah=1, druh=kind, castka=threshold+diff, prohlaseni=False)
@@ -2730,11 +2758,11 @@ class CommandLineTests(unittest.TestCase):
             return {"zamestnani": wage, "kapital": {"ostatni": other}, "dpp": dpp, "zahrnoutSrazkuDpp": included}
 
         def small(regular, other, included=True, months=range(1, 7)):
-            wages = [{"mesic": m, "platce": 2, "hrubaMzda": 4000, "prohlaseni": False} for m in months]
+            wages = [{"mesic": m, "platce": 2, "hrubaMzda": 3000, "prohlaseni": False} for m in months]
             wages += [{"mesic": m, "platce": 1, "hrubaMzda": regular, "prohlaseni": True} for m in range(7, 13)]
             return {"mzdyPoMesicich": wages, "kapital": {"ostatni": other}, "zahrnoutSrazkuDpp": included}
 
-        for year in range(2023, 2028):
+        for year in range(2022, 2028):
             # Od roku 2027 plati platce z prijmu podle § 6 odst. 4 samostatnou zalohu podle § 38h.
             counted = year == 2027
             # Zaklad dane 1 000 000 Kc s DPP 100 000 Kc: mzda pod hranici, presne na ni a nad ni.
@@ -2744,9 +2772,9 @@ class CommandLineTests(unittest.TestCase):
             self.assertEqual(rows[advance_rows[0]], ["119 160"] * 6)
             self.assertEqual(rows[advance_rows[1]], ["2", "2", "2", "2", "0", "0"])
             self.assertEqual(rows[advance_rows[2]], ["47 700", "23 900", "23 900", "23 900", "-", "-"])
-            # Zaklad 1 200 000 Kc s nizkou mzdou 24 000 Kc bez prohlaseni a beznou mzdou v sesti mesicich.
-            cases = [small(regular, 1176000 - 6 * regular) for limit in (180000, 600000) for step in (-1, 0, 1)
-                     for regular in [limit // 6 + step - (4000 if counted else 0)]]
+            # Zaklad 1 200 000 Kc s nizkou mzdou 18 000 Kc bez prohlaseni a beznou mzdou v sesti mesicich.
+            cases = [small(regular, 1182000 - 6 * regular) for limit in (180000, 600000) for step in (-1, 0, 1)
+                     for regular in [limit // 6 + step - (3000 if counted else 0)]]
             rows = self.table(*cases, year=year)
             self.assertEqual(rows[advance_rows[0]], ["149 160"] * 6)
             self.assertEqual(rows[advance_rows[1]], ["2", "2", "2", "2", "0", "0"])

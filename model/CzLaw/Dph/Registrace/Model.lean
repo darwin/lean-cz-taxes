@@ -5,8 +5,17 @@ namespace CzLaw.Dph.Registrace
 
 open Std.Time DanovyRad.Deadlines
 
+/-- § 6 odst. 1 do roku 2022: hranice pro vznik platcovstvi. -/
+def formerLimit : Int := 1000000
+
 /-- § 6 odst. 1: hranice za dvanact mesicu, od roku 2025 za kalendarni rok. -/
 def turnoverLimit : Int := 2000000
+/-- § 6 odst. 1 a cl. II body 2 a 4 zakona c. 366/2022 Sb.
+-- MODEL: [vat.transition] bez dobrovolneho potvrzeni registrace za listopad nebo prosinec 2022.
+Jiz vznikle platcovstvi se navysenim limitu nerusi. -/
+def rollingLimit (year month : Nat) : Int :=
+  if year < 2022 || (year == 2022 && month < 11) then formerLimit else turnoverLimit
+
 /-- § 6 odst. 2 pism. b): vyssi hranice pro vznik platcovstvi behem roku. -/
 def immediateLimit : Int := 2536500
 
@@ -40,7 +49,7 @@ def crossings (year : Nat) (supplies : List Supply) (month : Nat := 12) : Regist
   for s in ordered do
     let m := s.date.month.val.toNat
     let turnover := r.turnover + s.amount
-    let over := (turnoverLimit : Rat) < turnover + carried m
+    let over := (rollingLimit year m : Rat) < turnover + carried m
     credit := credit || s.credit
     let liable := year ≤ 2024 && over && (credit || (history m).any (·.credit))
     let first (old : Option PlainDate) (test : Bool) :=
@@ -67,6 +76,6 @@ theorem rolling_examples :
     ((crossings 2024 [sale 1, prior]).starts false).map ymd = some (2024, 3, 1) ∧
     (crossings 2024 [prior, sale 2]).starts false = none := by decide +kernel
 
-attribute [law_rule] turnoverLimit immediateLimit crossings Registration.starts
+attribute [law_rule] formerLimit rollingLimit turnoverLimit immediateLimit crossings Registration.starts
 
 end CzLaw.Dph.Registrace

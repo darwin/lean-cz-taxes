@@ -114,7 +114,7 @@ def sale (a : InputObj) : Except String Sale := do
     | _ => throw s!"{a.path}.druh: čekám sluzba, zbozi, dilci nebo dilo"
   if what != .work && contract.isSome then throw s!"{a.path}.smluvniDen je pro dílčí část díla"
   let point := taxPoint what delivery issued contract
-  if point.year.toInt < 2023 || point.year.toInt > 2027 then throw s!"{a.path}: nepodporované období plnění"
+  if point.year.toInt < 2022 || point.year.toInt > 2027 then throw s!"{a.path}: nepodporované období plnění"
   let x ← item point a (kind == .taxable)
   let payments ← (← a.entries "platby" ["datum", "castka", "urcite", "sazba"]).mapM fun p => do
     let date ← requiredDate p "datum"
@@ -122,8 +122,8 @@ def sale (a : InputObj) : Except String Sale := do
     let certain ← if advance then requiredFlag p "urcite" else pure false
     if !certain && (p.fields.get? "sazba").isSome then throw s!"{p.path}: sazba je jen pro určitou zálohu"
     let n ← if certain && (p.fields.get? "sazba").isSome then rate date p else pure x.rate
-    if certain && (date.year.toInt < 2023 || !(rates date).contains n) then
-      throw s!"{p.path}.sazba: doložte sazbu platnou ke dni zálohy od roku 2023"
+    if certain && (date.year.toInt < 2022 || !(rates date).contains n) then
+      throw s!"{p.path}.sazba: doložte sazbu platnou ke dni zálohy od roku 2022"
     return (⟨date, ← requiredMoney p "castka", certain, n⟩ : Payment)
   return ⟨id, x, kind, category, ← flag a "mimoradnyProdejMajetku", point, delivery, issued, payments⟩
 

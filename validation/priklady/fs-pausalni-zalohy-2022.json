@@ -1,0 +1,25 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "Finanční správa, měsíční paušální záloha v roce 2022",
+    "url": "https://financnisprava.gov.cz/cs/financni-sprava/novinky/novinky-2021/zmena-castky-pausalni-dane-a-pausalnich"
+  },
+  "prikaz": "pausalni-zaloha",
+  "radky": {
+    "dan": {"nazev": "Záloha na daň z příjmů", "model": "daň"},
+    "duchodove": {"nazev": "Záloha na důchodové pojistné", "model": "důchodové"},
+    "zdravotni": {"nazev": "Záloha na zdravotní pojistné", "model": "zdravotní"},
+    "celkem": {"nazev": "Měsíční paušální záloha celkem", "model": "celkem"}
+  },
+  "priklady": [
+    {
+      "nazev": "Paušální záloha 2022",
+      "popis": "Částky daně a obou pojistných ve společné měsíční záloze.",
+      "obdobi": 2022,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2022,
+      "vstup": {"rok": 2022, "pasmo": 1},
+      "hodnoty": {"dan": 100, "duchodove": 3267, "zdravotni": 2627, "celkem": 5994}
+    }
+  ]
+}

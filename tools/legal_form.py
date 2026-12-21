@@ -65,8 +65,8 @@ def self_employed(business, income):
     if "dph" in business and not business["dph"]["pausalMoznyDleDph"]:
         return ordinary
     return ordinary + [
-        variant(f"OSVČ paušální režim, {band}. pásmo", {activity: income}, pausalniRezim={"pasmo": band})
-        for band in (1, 2, 3)]
+        variant("OSVČ paušální režim" if business["rok"] < 2023 else f"OSVČ paušální režim, {band}. pásmo", {activity: income}, pausalniRezim={"pasmo": band})
+        for band in ((1,) if business["rok"] < 2023 else (1, 2, 3))]
 
 
 def company_profit(business, income):
@@ -100,7 +100,7 @@ def forms(business, incomes, steps=None):
         for v in assessed[i * width:(i + 1) * width]:
             flat = v["radky"].get("pausalni: dan rovna pausalni § 7a/1")
             # Pasmo, ve kterem dan neni rovna pausalni dani nebo ktere model nahradil vyssim, se do srovnani nepocita.
-            if flat is not None and (flat != "ano" or not v["nazev"].endswith(
+            if flat is not None and (flat != "ano" or business["rok"] >= 2023 and not v["nazev"].endswith(
                     f"{v['radky']['pausalni: pasmo pausalni dane § 7a/6']}. pásmo")):
                 continue
             rows.append({"forma": v["nazev"], "cistaCastka": v["castky"]["tokPoOdvodech"], "odvody": v["castky"]["odvody"]})

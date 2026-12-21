@@ -48,7 +48,7 @@ Uložte kopii [vstupního JSON](../examples/spolecnik.json) mimo repozitář, t�
 python3 -B tools/owner.py ~/moje-dane/plan.json --html ~/moje-dane/porovnani.html
 ```
 
-`rok` je podporovaný kalendářní rok 2023–2027. V `firmy` uveďte pro každou českou s.r.o.
+`rok` je podporovaný kalendářní rok 2022–2027. V `firmy` uveďte pro každou českou s.r.o.
 následující údaje v celých Kč, procenta v celých procentech.
 
 | Pole | Význam |

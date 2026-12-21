@@ -27,6 +27,7 @@ def Assessment.groups (r : Assessment) (p : Params) : List String := Id.run do
   let reduced := v.premiums.startHistory.any (·.reducedMinimum p)
   let bands := (v.flat.map (·.chosen)).toList ++ (r.flat.bind (·.amounts) |>.map (·.band)).toList
   let activity := CzLaw.Zdp.PausalniRezim.activityForBands v.forIncomeTests
+  let bandsAvailable := p.period.year ≥ 2023
   let mostlyCraft := CzLaw.Zdp.PausalniRezim.mostly activity activity.craft
   let mostlyTrade := CzLaw.Zdp.PausalniRezim.mostly activity (activity.craft + activity.trade)
   let credits := (if ordinary then [t.personal] else []) ++ (v.wages.filter (·.signed)).map (·.personal)
@@ -55,10 +56,10 @@ def Assessment.groups (r : Assessment) (p : Params) : List String := Id.run do
     ("retirement", ordinary && t.deductions.retirement > 0), ("mortgage", ordinary && mort),
     ("mortgage-mixed", ordinary && t.deductions.legacyInterest > 0 && t.deductions.mortgageInterest > 0),
     ("loss", ordinary && !t.priorLosses.isEmpty), ("loss-carry", !ordinary && !t.priorLosses.isEmpty), ("payment", r.taxBalance.isSome),
-    ("cooperation", v.cooperation), ("flat", v.flat.isSome), ("flat-tax", successful),
+    ("cooperation", v.cooperation), ("flat", v.flat.isSome && bandsAvailable), ("single-flat", v.flat.isSome && !bandsAvailable), ("flat-tax", successful),
     ("band-first", bands.contains .first), ("band-second", bands.contains .second), ("band-third", bands.contains .third),
-    ("craft-limit", v.flat.isSome && mostlyCraft), ("trade-limit", v.flat.isSome && !mostlyCraft && mostlyTrade),
-    ("basic-limit", v.flat.isSome && !mostlyTrade), ("qualified-second-limit", v.flat.isSome && mostlyTrade),
+    ("craft-limit", v.flat.isSome && bandsAvailable && mostlyCraft), ("trade-limit", v.flat.isSome && bandsAvailable && !mostlyCraft && mostlyTrade),
+    ("basic-limit", v.flat.isSome && bandsAvailable && !mostlyTrade), ("qualified-second-limit", v.flat.isSome && bandsAvailable && mostlyTrade),
     ("flat-pension", v.flat.isSome), ("flat-health", v.flat.isSome),
     ("flat-paid", successful && (r.flat.bind fun f => v.flat.bind fun x => f.costIfPaidInFull x.chosen).isSome),
     ("failed-flat", v.flat.isSome && ordinary), ("failed-default", v.flat.isSome && ordinary && v.premiums.pension.isNone),
@@ -67,7 +68,7 @@ def Assessment.groups (r : Assessment) (p : Params) : List String := Id.run do
     ("transition", ordinary && t.selfEmployed.transition.isSome),
     ("foreign-credit", r.credit.isSome), ("property", !v.properties.isEmpty),
     ("employee-insurance", !v.insurance.isEmpty), ("salary", !v.insurance.isEmpty),
-    ("payroll-bases", !v.insurance.isEmpty), ("agreement-limits", v.employment.person.isSome), ("holiday-limit", v.employment.person.isSome && (p.period.from2027 || p.period == .tax2023)),
+    ("payroll-bases", !v.insurance.isEmpty), ("agreement-limits", v.employment.person.isSome), ("holiday-limit", v.employment.person.isSome && (p.period.from2027 || p.period.year ≤ 2023)),
     ("health-minimum", v.wages.any (·.healthTopUp != .none)),
     ("pension-choices", r.pension.isSome && v.premiums.choices != {}),
     ("pension", r.pension.isSome), ("secondary", secondary), ("mixed", r.pension.any (·.2.mixed.isSome)),
@@ -136,19 +137,20 @@ def Assessment.boundaries (r : Assessment) (p : Params) : List Boundary := Id.ru
   if let some f := v.flat then
     let tests := { v.forIncomeTests with employment := t.employment + agreementWages v.agreements false p }
     let activity := CzLaw.Zdp.PausalniRezim.activityForBands tests
-    let craft := CzLaw.Zdp.PausalniRezim.mostly activity activity.craft
-    let trade := CzLaw.Zdp.PausalniRezim.mostly activity (activity.craft + activity.trade)
+    let craft := p.period.year ≥ 2023 && CzLaw.Zdp.PausalniRezim.mostly activity activity.craft
+    let trade := p.period.year ≥ 2023 && CzLaw.Zdp.PausalniRezim.mostly activity (activity.craft + activity.trade)
     for band in (f.notified.toList ++ [f.chosen]).eraseDups.mergeSort (·.number ≤ ·.number) do
       let rule := match band with
         | .first => if craft then ``CzLaw.Zdp.PausalniRezim.firstBandCraftLimit
             else if trade then ``CzLaw.Zdp.PausalniRezim.firstBandFlatRateLimit else ``CzLaw.Zdp.PausalniRezim.firstBandLimit
         | .second => if trade then ``CzLaw.Zdp.PausalniRezim.secondBandFlatRateLimit else ``CzLaw.Zdp.PausalniRezim.secondBandLimit
         | .third => ``CzLaw.Zdp.PausalniRezim.thirdBandLimit
-      result := result ++ [⟨s!"pasmo{band.number}", rule, "§ 2a odst. 5", "mez",
-        activity.income, CzLaw.Zdp.PausalniRezim.incomeLimit activity band, business⟩]
-    result := result ++ [⟨"pausalniOstatniPrijmy", ``CzLaw.Zdp.PausalniRezim.otherIncomeLimit,
-      "§ 7a odst. 1 písm. b)", "mez",
-      otherTaxableIncome tests p - tests.capital.businessInterest, CzLaw.Zdp.PausalniRezim.otherIncomeLimit,
+      result := result ++ [⟨s!"pasmo{band.number}", rule, if p.period.year < 2023 then "§ 7a odst. 1 písm. a)" else "§ 2a odst. 5", "mez",
+        activity.income, CzLaw.Zdp.PausalniRezim.incomeLimit activity band p, business⟩]
+    result := result ++ [⟨"pausalniOstatniPrijmy",
+      if p.period.year < 2023 then ``CzLaw.Zdp.PausalniRezim.earlierOtherLimit else ``CzLaw.Zdp.PausalniRezim.otherIncomeLimit,
+      if p.period.year < 2023 then "§ 7a odst. 1 písm. a)" else "§ 7a odst. 1 písm. b)", "mez",
+      otherTaxableIncome tests p - tests.capital.businessInterest, CzLaw.Zdp.PausalniRezim.minorLimit p,
       present "kapital" ["ostatni"] ++ present "najem" ["prijmy"] ++ present "ostatni" ["prilezitostne"]⟩]
   if let some tax := r.tax then
     result := result ++ [⟨"vyssiSazba", ``rateThreshold, "§ 16 odst. 1", "mez",
@@ -180,7 +182,7 @@ def Assessment.boundaries (r : Assessment) (p : Params) : List Boundary := Id.ru
       result := result ++ [⟨"urokyStare", ``legacyMortgageCap, "čl. IV zákona č. 386/2020 Sb.", "strop",
         d.legacyInterest, mortgageCap d.legacyMonths legacyMortgageCap, ["odpocty.urokyStare"]⟩]
     if t.personal.claimSpouse then
-      result := result ++ [⟨"prijemManzela", ``spouseIncomeLimit, if p.period == .tax2023 then "§ 35ba odst. 1 písm. b)" else "§ 35bb odst. 2 písm. b)", "mez",
+      result := result ++ [⟨"prijemManzela", ``spouseIncomeLimit, if p.period.year ≤ 2023 then "§ 35ba odst. 1 písm. b)" else "§ 35bb odst. 2 písm. b)", "mez",
         t.personal.spouseIncome, spouseIncomeLimit, ["osobni.prijemManzela"]⟩]
     if !t.personal.children.isEmpty then
       let income := { t with employment := v.annualEmployment p }

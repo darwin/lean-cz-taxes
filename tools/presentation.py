@@ -103,6 +103,8 @@ GROUPS = {
         "mzdy: náklad zaměstnavatele", "mzdy: daň mimo roční DPFO", "DPP: daň mimo roční DPFO",
         "mzdy a DPP: úhrn srážek"],
     "Paušální režim": [
+        "paušální: příjmy § 7a/1", "paušální: splněn příjmový limit § 2a/1",
+        "paušální: měsíců v režimu § 7a/5", "paušální: paušální daň § 7a/5", "paušální: saldo při řádné úhradě",
         "paušální: rozhodné příjmy § 2a/5", "paušální: přípustná pásma § 2a/5", "paušální: zvolené pásmo § 2a/1",
         "paušální: oznámené pásmo § 38ldb", "paušální: měsíců v režimu § 7a/6", "paušální: měsíční záloha § 38lk",
         "paušální: přirážka za rok § 2b a § 16ab/4", "paušální: úhrn záloh § 38lk",

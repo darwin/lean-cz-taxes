@@ -20,15 +20,15 @@ def standardRate : Int := 21
 /-- § 47 odst. 1 pism. b). -/
 def reducedRate : Int := 12
 
-/-- § 47 odst. 1 pism. b) v roce 2023: prvni snizena sazba. -/
+/-- § 47 odst. 1 pism. b) do konce roku 2023: prvni snizena sazba. -/
 def firstReducedRate : Int := 15
 
-/-- § 47 odst. 1 pism. c) v roce 2023: druha snizena sazba. -/
+/-- § 47 odst. 1 pism. c) do konce roku 2023: druha snizena sazba. -/
 def secondReducedRate : Int := 10
 
 /-- § 47 odst. 1: rozhoduje den vzniku povinnosti priznat dan. -/
 def rates (date : PlainDate) : List Int :=
-  if date.year.toInt == 2023 then [standardRate, firstReducedRate, secondReducedRate]
+  if date.year.toInt ≤ 2023 then [standardRate, firstReducedRate, secondReducedRate]
   else [standardRate, reducedRate]
 
 structure Amount where

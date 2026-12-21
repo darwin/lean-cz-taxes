@@ -42,7 +42,7 @@ def Assessment.epo (a : Assessment) (p : Params) : Json := Id.run do
   let separate := (separateTax v.separateIncome : Rat) - (a.credit.map (·.2.1)).getD 0
   let child := fun (c : Child) => Json.mkObj [("poradi", toJson c.order.val),
     ("ztpp", toJson c.ztpp), ("mesicu", toJson (claimCount c.months))]
-  let historical := if p.period == .tax2023 then [
+  let historical := if p.period.year ≤ 2023 then [
     ("penze", toJson (min d.pensionSaving individualSavingsCap)),
     ("zivotniPojisteni", toJson (min d.lifeInsurance individualSavingsCap)),
     ("mesiceStudia", toJson (claimCount x.studentMonths)), ("student", toJson (studentCredit p x)),

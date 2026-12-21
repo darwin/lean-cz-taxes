@@ -31,8 +31,12 @@ def read_plan(data):
 def admissible(plan, previous):
     """§ 2a odst. 1 pism. b) a odst. 4: pasma, jejichz rozhodne prijmy predchozi rok neprekrocil."""
     incomes = {k: v for k, v in previous["osvc"].items() if k not in ("vydaje", "skutecneVydaje", "prechod")}
-    probe = {**previous, "osvc": incomes, "pausalniRezim": {"pasmo": 3}}
-    row = run_model(dict(annual_options(plan), varianty=[probe]))["varianty"][0]["radky"][ALLOWED]
+    single = plan.get("rok", 2026) < 2023
+    probe = {**previous, "osvc": incomes, "pausalniRezim": {"pasmo": 1 if single else 3}}
+    rows = run_model(dict(annual_options(plan), varianty=[probe]))["varianty"][0]["radky"]
+    if single:
+        return [1] if rows["pausalni: splnen prijmovy limit § 2a/1"] == "ano" else []
+    row = rows[ALLOWED]
     return [] if row == "-" else [int(band) for band in row.split(", ")]
 
 
@@ -51,7 +55,7 @@ def options(plan, bands, estimate=None, actual=None):
     for band in bands:
         regime = copy.deepcopy(flat)
         regime["pausalniRezim"] = {"pasmo": band}
-        variants.append((f"paušální režim, {band}. pásmo", regime))
+        variants.append(("paušální režim" if plan.get("rok", 2026) < 2023 else f"paušální režim, {band}. pásmo", regime))
     assessed = single_person_batch({**annual_options(plan), "varianty": [dict(v, nazev=name) for name, v in variants]})["varianty"]
     result = []
     for (name, _), outcome in zip(variants, assessed):
@@ -136,7 +140,10 @@ def amount(value):
 
 def text(result):
     bands = ", ".join(str(b) for b in result["pripustnaPasma"]) or "žádné"
-    lines = [f"Zdanění odhadu roku {result['rok']}", "", f"Pásma přípustná podle příjmů předchozího roku: {bands}", ""]
+    single = result["rok"] < 2023
+    label = ("Příjmy předchozího roku " + ("splňují limit." if result["pripustnaPasma"] else "přesahují limit.")
+             if single else f"Pásma přípustná podle příjmů předchozího roku: {bands}")
+    lines = [f"Zdanění odhadu roku {result['rok']}", "", label, ""]
     for e in result["volby"]:
         state = "" if e.get("danRovnaPausalni", True) else f" · § 7a nesplněn ({e['duvody']}), zdaní se běžně"
         mark = " ← nejnižší odvody" if e["nazev"] == result["nejlepsi"] else f" (+{amount(e['rozdilProtiNejlepsi'])} Kč)"
@@ -151,7 +158,8 @@ def text(result):
         lines.append(f"Odstup pole {m['pole']} ({amount(m['hodnota'])} Kč): {'; '.join(parts)}")
     notice = result["lhutaOznameni"]
     moved = f", posun z {notice['puvodni']}" if notice["posun"] else ""
-    lines += ["", f"Oznámení o vstupu do paušálního režimu nebo o změně pásma pro rok {result['rok']}: "
+    change = "" if single else " nebo o změně pásma"
+    lines += ["", f"Oznámení o vstupu do paušálního režimu{change} pro rok {result['rok']}: "
                   f"do {notice['den']} ({notice['ustanoveni']}{moved})"]
     return "\n".join(lines)
 

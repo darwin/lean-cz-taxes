@@ -68,7 +68,7 @@ def computeCredited (p : Params) (t : Taxpayer) (separateIncome : Option Int)
     | none => (after - cc, bonus)
     | some amount => offsetSeparate (after - cc) bonus (((separateTax amount : Rat) - separateCredit).ceil)
   let income := match separateIncome with | none => taxableIncome t p | some amount => taxableIncome t p + amount
-  let due := assessedTax t.withheld income calculated
+  let due := assessedTax t.withheld income calculated p
   { result := {
       partial6 := partial6 t, partial7 := partial7 t, partial8 := partial8 t, partial9 := partial9 t,
       partial10 := partial10 t p, unusedLoss := unusedLoss t p, taxBase := taxBase t p, deductions := deductions t p,

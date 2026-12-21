@@ -74,6 +74,7 @@ RULES = {
     "holiday-limit": ("CzLaw.Zdp.Mzdy.", "holidayLimit"),
     "payroll": (DPFO, "payslip grossAdvance monthlyRoundingUnit monthlyRateMultiple monthlyBonusMinimum"),
     "joint-wage": (DPFO, "AgreementMonth.slipWithWage"),
+    "single-flat": (FLAT, "activityForBands admissibleBands withinBand incomeLimit firstBandLimit failedConditions incomeBand flatTaxBand onlyMinorOtherIncome earlierOtherLimit flatAdvance advancesTotal taxAdvance"),
     "flat": (FLAT, "activityForBands admissibleBands withinBand incomeLimit mostly qualifyingSharePct thirdBandLimit failedConditions incomeBand flatTaxBand onlyMinorOtherIncome otherIncomeLimit flatAdvance advancesTotal taxAdvance"),
     "craft-limit": (FLAT, "firstBandCraftLimit"),
     "trade-limit": (FLAT, "firstBandFlatRateLimit"),
@@ -113,7 +114,7 @@ BAND_RULES = {
 }
 
 # Nektere vyklady plati jen pro uzsi vetev nez zbytek stejneho modulu.
-NOTE_GROUPS = {"ordinary.separate": "separate", "pension-counts.worked": "default-worked",
+NOTE_GROUPS = {"flat.single": "single-flat","ordinary.separate": "separate", "pension-counts.worked": "default-worked",
                "pension-counts.participation": "default-participation", "flat-pension.discount": "flat-tax",
                "salary.cost": "company"}
 
@@ -235,6 +236,12 @@ def annual_rules(data, quotes):
                 ids.update(ns + name for name in names.split())
         if "ordinary" in groups:
             ids.add("CzLaw.DanovyRad.Rounding.roundUpFromHalere")
+        if year < 2023:
+            for current, earlier in (("filingIncomeLimit", "earlierIncomeLimit"), ("employeeOtherLimit", "earlierEmployeeLimit"),
+                                     ("unassessedIncomeLimit", "earlierIncomeLimit")):
+                if DPFO + current in ids:
+                    ids.remove(DPFO + current)
+                    ids.add(DPFO + earlier)
         if "health-minimum" in groups:
             ids.add(DPFO + "Params.minimumWage")
         if "advances" in groups:

@@ -10,12 +10,14 @@
 
 ## Rok 2023
 
+Stejný zápis platí i pro rok 2022. Limit školkovného určuje minimální mzda daného roku.
+
 Slevu na manžela ve společné domácnosti lze uplatnit i bez dítěte do tří let. Zadejte
 `osobni.manzel` a vlastní příjem manžela za rok. Nekombinujte obě volby manžela.
 `student` potvrzuje splnění podmínek studia. Bez `mesiceStudia` platí po celý rok.
 V měsíční mzdě potvrďte studium pro daný měsíc. U školkovného uveďte za každé dítě
 zvlášť zaplacenou částku za umístění v uznaném zařízení bez stravného. Uplatnit ji může
-jen jeden člen společné domácnosti, nejvýše 17 300 Kč za dítě.
+jen jeden člen společné domácnosti, v roce 2023 nejvýše 17 300 Kč za dítě.
 
 ```berne
 verze 1

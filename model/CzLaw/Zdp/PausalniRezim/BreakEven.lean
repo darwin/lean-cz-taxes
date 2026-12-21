@@ -68,7 +68,7 @@ private theorem levy_eq (r z : Int) (x : Personal) :
   rfl
 
 private theorem netAt_mono (r c : Int) {a b : Int} (h : a ≤ b) : netAt r a c ≤ netAt r b c := by
-  simp only [netAt, assessedTax, Bool.false_eq_true, ite_false, unassessedTaxLimit, bonusMin]
+  simp only [netAt, assessedTax, show ¬ p2026.period.year < 2023 by decide, Bool.false_eq_true, ite_false, unassessedTaxLimit, bonusMin]
   grind
 
 /-- Pri stejnych prijmech a rodinnych udajich jsou celkove odvody neklesajici v zisku. -/
@@ -91,7 +91,7 @@ def bandCost (b : Band) (paid : Bool) : Int :=
 private theorem sufficient_income {r : Int} (h : 134400 ≤ r) (z : Int) (x : Personal) :
     ordinaryLevy r z x = ordinaryLevy 134400 z x := by
   rw [levy_eq, levy_eq]
-  simp only [netAt, assessedTax, Bool.false_eq_true, ite_false, unassessedIncomeLimit,
+  simp only [netAt, assessedTax, show ¬ p2026.period.year < 2023 by decide, Bool.false_eq_true, ite_false, unassessedIncomeLimit,
     show bonusIncomeThreshold p2026 = 134400 by decide +kernel,
     show 134400 ≤ pos r by unfold pos; omega, show 134400 ≤ pos 134400 by decide,
     Rat.intCast_le_intCast, show ¬ r ≤ 50000 by omega, show ¬ (134400 : Int) ≤ 50000 by decide, true_and, or_false]
@@ -120,7 +120,7 @@ private theorem levy_cut (b : Band) (paid : Bool) (x : Personal) (k : Int)
       rw [ht, show pos (20160 - credits35ba x) = 0 by unfold pos; omega]
       have hn := childBenefit_nonneg x
       have hall : netAt r 0 (childBenefit x) = 0 := by
-        simp only [netAt, assessedTax, Bool.false_eq_true, ite_false, unassessedTaxLimit,
+        simp only [netAt, assessedTax, show ¬ p2026.period.year < 2023 by decide, Bool.false_eq_true, ite_false, unassessedTaxLimit,
           show min (childBenefit x) 0 = 0 by omega,
           show bonusIncomeThreshold p2026 = 134400 by decide +kernel,
           show ¬ 134400 ≤ pos r by unfold pos; omega, false_and, Int.sub_zero]

@@ -6,7 +6,7 @@ import CzLaw.Zdp.PausalniRezim.Band
 
 Rocni pojistne na duchodove pojisteni a prispevek na statni politiku zamestnanosti osoby
 samostatne vydelecne cinne. Ucast na pojisteni urcuje § 10 zakona c. 155/1995 Sb.: hlavni cinnost
-ji zaklada vzdy, vedlejsi az od rozhodne castky. Vymerovacim zakladem je v roce 2023 50 %, pote 55 % dilciho zakladu § 7
+ji zaklada vzdy, vedlejsi az od rozhodne castky. Vymerovacim zakladem je do konce roku 2023 50 %, pote 55 % dilciho zakladu § 7
 z modelu DPFO, nejmene minimalni a nejvyse maximalni vymerovaci zaklad. Podle § 5d se zaklad
 zaokrouhluje na cele koruny nahoru pred vypoctem pojistneho.
 
@@ -34,13 +34,13 @@ def ratePct : Rat := 29.2
 
 /-- § 5b odst. 1: vymerovaci zaklad cini od roku 2024 nejmene 55 % danoveho zakladu. -/
 def baseSharePct : WageYear → Nat
-  | .y2023 => 50
+  | .y2022 | .y2023 => 50
   | _ => 55
 
 /-- § 14 odst. 5 a cl. II bod 5 zakona c. 90/2026 Sb.: minimum pro rocni pojistne
 pri hlavni cinnosti. Zalohy v prvni polovine roku 2026 resi advanceMinimumBase. -/
 def mainMinimumPct : WageYear → Nat
-  | .y2023 => 25
+  | .y2022 | .y2023 => 25
   | .y2024 => 30
   | .y2025 | .y2026 | .y2027 => 35
 
@@ -61,9 +61,9 @@ def StartHistory.advanceExempt (h : StartHistory) (p : Params) (flat : Bool) : B
   p.period.year ≥ 2025 && !flat && 2025 ≤ h.startYear && h.startYear ≤ p.year && p.year ≤ h.startYear + 1 &&
     h.previousYear.all (fun y => y + 5 < h.startYear)
 
-/-- § 14 odst. 5 veta treti: pri vedlejsi cinnosti v roce 2023 10 %, pote 11 % prumerne mzdy. -/
+/-- § 14 odst. 5 veta treti: pri vedlejsi cinnosti do konce roku 2023 10 %, pote 11 % prumerne mzdy. -/
 def secondaryMinimumPct : WageYear → Nat
-  | .y2023 => 10
+  | .y2022 | .y2023 => 10
   | _ => 11
 
 /-- § 15a odst. 5: maximalni vymerovaci zaklad je 48nasobek prumerne mzdy. -/
@@ -146,7 +146,7 @@ def minimumBase (p : Params) (a : Activity) (months : Nat) (reduced : Bool := fa
 /-- § 15a odst. 5: maximalni vymerovaci zaklad OSVC. -/
 def maximumBase (p : Params) : Int := maximumMultiple * p.averageWage
 
-/-- § 5b odst. 1: nejmene 50 % danoveho zakladu v roce 2023, pote 55 %. -/
+/-- § 5b odst. 1: nejmene 50 % danoveho zakladu do konce roku 2023, pote 55 %. -/
 def assessmentBase (p : Params) (taxBase : Rat) : Rat := percent (baseSharePct p.wageYear) taxBase
 
 /-- § 5b odst. 1 a 2, § 5d a § 15a odst. 5: vymerovaci zaklad zaokrouhleny na cele koruny nahoru,
@@ -238,13 +238,19 @@ def settlement (premium advancesPaid refunded : Int) : Int := premium - (advance
 zaklad pri hlavni cinnosti zvyseny o 15 %. -/
 def firstBandIncreasePct : Nat := 15
 /-- § 14 odst. 3 pism. b): mesicni vymerovaci zaklad druheho pasma. -/
-def secondBandMonthlyBase : WageYear → Int
-  | .y2023 => 25500
-  | _ => 28050
+def secondBandMonthlyBase2023 : Int := 25500
+/-- § 14 odst. 3: od roku 2024. -/
+def secondBandMonthlyBaseLater : Int := 28050
+/-- § 14 odst. 3: pouze pri volbe prislusneho pasma od roku 2023. -/
+def secondBandMonthlyBase (y : WageYear) : Int :=
+  if y == .y2023 then secondBandMonthlyBase2023 else secondBandMonthlyBaseLater
 /-- § 14 odst. 3 pism. c): mesicni vymerovaci zaklad tretiho pasma. -/
-def thirdBandMonthlyBase : WageYear → Int
-  | .y2023 => 39000
-  | _ => 42900
+def thirdBandMonthlyBase2023 : Int := 39000
+/-- § 14 odst. 3: od roku 2024. -/
+def thirdBandMonthlyBaseLater : Int := 42900
+/-- § 14 odst. 3: pouze pri volbe prislusneho pasma od roku 2023. -/
+def thirdBandMonthlyBase (y : WageYear) : Int :=
+  if y == .y2023 then thirdBandMonthlyBase2023 else thirdBandMonthlyBaseLater
 
 /-- § 14 odst. 3 pism. a) a odst. 13: mesicni vymerovaci zaklad prvniho pasma z daneho nejnizsiho
 mesicniho vymerovaciho zakladu podle § 14 odst. 5 vety prvni, zaokrouhleny na cele Kc nahoru. -/
@@ -425,6 +431,7 @@ attribute [law_rule]
   monthlyMinimumBase minimumBase maximumBase assessmentBase premiumBase premiumFor premium
   mainMinimumPctBeforeAmendment mainMinimumBaseBeforeAmendment advanceMinimumBase advanceFor minimumAdvance
   refundOnRequest settlement firstBandIncreasePct secondBandMonthlyBase thirdBandMonthlyBase
+  secondBandMonthlyBase2023 secondBandMonthlyBaseLater thirdBandMonthlyBase2023 thirdBandMonthlyBaseLater
   firstBandMonthlyBase flatMonthlyBase flatAdvance flatPremiumBase flatPremium flatAdvanceOverpaid
   splitTaxBase mixedMinimumBase computeMixed starterMinimumPct StartHistory.reducedMinimum StartHistory.advanceExempt
   Result.withEmploymentBase Choices Result.withChoices

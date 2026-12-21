@@ -23,6 +23,7 @@ varianty.
 Tabulka ukáže měsíční zálohy před slevami i po nich, bonusy a oba součty. Skutečné platby z potvrzení patří
 do `platbyDane`. Dvanáct mezd po 30 001 Kč dává při základní slevě zálohy 23 340 Kč a roční daň 23 160 Kč.
 
+V roce 2022 je bez prohlášení hranicí pro srážku mzda 3 500 Kč a DPP 10 000 Kč včetně.
 Bez prohlášení se v letech 2023 a 2024 daní srážkou mzda do 4 000 Kč včetně a DPP do 10 000 Kč včetně.
 U DPČ za 4 000 Kč se už odvádí pojistné. U DPP vzniká účast až při překročení hranice.
 V letech 2025 a 2026 se mzda do 4 499 Kč bez prohlášení daní srážkou. Od roku 2027 se mzda do 4 999 Kč daní
@@ -244,7 +245,7 @@ Vyzkoušejte si [místní převod na smyšleném XML](../../skills/cz-taxes/refe
 Pro opce a futures použijte [kontrolu kontraktů](../kontrakty.md).
 
 [Ruční zápis](../../examples/scenare/broker.md) a [stejné dividendy z CSV](../../examples/scenare/broker-csv.md)
-ukazují roční výpočet jednoho českého rezidenta bez spolupráce za roky 2023–2027.
+ukazují roční výpočet jednoho českého rezidenta bez spolupráce za roky 2022–2027.
 V [propojeném plánu](../propojene-scenare.md#jak-připojit-soukromý-výpis) stejná pole patří ke konkrétní
 osobě. U dividend z výpisu vynechte zkratku `zahranicniDividenda` i příchozí zahraniční převod se zápočtem.
 Připravte místní tabulku ve [společném formátu](../../examples/scenare/broker/dividendy.csv).

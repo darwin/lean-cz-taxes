@@ -305,7 +305,7 @@ def parsePersonal (params : Params) (j : InputObj) (monthly : Bool := false) : E
   let p ← j.object "osobni" ["manzelSDitetemDo3", "prijemManzela", "manzelZtpp", "mesiceManzela",
     "invalidita", "ztpp", "deti", "manzel", "student", "mesiceStudia", "skolkovne"]
   for k in ["manzel", "student", "mesiceStudia", "skolkovne"] do
-    if params.period != .tax2023 && p.fields.contains k then
+    if params.period.year > 2023 && p.fields.contains k then
       throw s!"{p.path}.{k} patří jen do roku 2023"
   if p.fields.contains "manzel" && p.fields.contains "manzelSDitetemDo3" then
     throw s!"{p.path}: uveďte jen jeden příznak nároku na manžela"
@@ -390,10 +390,10 @@ def parseTaxpayer (p : Params) (j : InputObj) (grouped := false) : Except String
     throw s!"{x.path}.skupinyDerivatu: vyžaduje samostatný roční výpočet výkladu"
   let d ← j.object "odpocty" ["dary", "uroky", "urokyMesicu", "urokyStare", "urokyStareMesicu",
     "urokyDomacnostMesicu", "urokyPodilPoLimitu", "sporeni", "penze", "zivotniPojisteni"]
-  if p.period == .tax2023 && d.fields.contains "sporeni" then
-    throw s!"{d.path}.sporeni: za rok 2023 zadejte zvlášť penze a zivotniPojisteni"
+  if p.period.year ≤ 2023 && d.fields.contains "sporeni" then
+    throw s!"{d.path}.sporeni: do roku 2023 zadejte zvlášť penze a zivotniPojisteni"
   for key in ["penze", "zivotniPojisteni"] do
-    if p.period != .tax2023 && d.fields.contains key then
+    if p.period.year > 2023 && d.fields.contains key then
       throw s!"{d.path}.{key} patří jen do roku 2023, od roku 2024 zadejte sporeni"
   let derivatives ← if (x.fields.get? "derivaty").isNone then pure [] else do
     let a ← x.object "derivaty" ["prijmy", "vydaje"]

@@ -15,7 +15,7 @@ Za reprezentaci přičte 25 000 Kč a za pozdě uhrazené pojistné dalších 10
 ## Vstup a výsledek
 
 Povinná pole jsou `druh` s hodnotou `sro`, `rezident` s hodnotou `true`, data `od`, `do` včetně krajních dnů
-a účetní `vysledek` před daní se znaménkem v celých Kč. Podporujeme začátek v letech 2023–2027,
+a účetní `vysledek` před daní se znaménkem v celých Kč. Podporujeme začátek v letech 2022–2027,
 kalendářní a hospodářský rok a kratší přechod při změně roku, vždy celé měsíce.
 Výstupem je JSON. Odděluje výsledek `poUpravach`, `odecetZtrat`, `zaklad`, částku `zaokrouhleno`
 na tisíce Kč dolů a daň z obecného (`danObecna`) i samostatného základu (`danSamostatna`).

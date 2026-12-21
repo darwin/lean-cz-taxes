@@ -7,7 +7,7 @@ open Std.Time CzLaw.Dph.Tuzemsko CzLaw.DanovyRad.Deadlines
 
 /-- Historicke obraty nejsou prodeje v evidenci. Pocet let zvolime pred jejich pridanim. -/
 def firstYear (year : Nat) (turns : List Turn) : Nat :=
-  if year == 2023 || turns.any (·.date.year.toInt == 2023) then 2023 else 2024
+  turns.foldl (fun y t => min y t.date.year.toInt.toNat) (min year 2024)
 
 /-- Prazdny seznam potvrzuje nulu. Chybejici mesice v dolozenem soupisu maji nulovy obrat. -/
 def history (a : InputObj) (first year : Nat) (turns : List Turn) : Except String (List Turn) := do
@@ -16,9 +16,9 @@ def history (a : InputObj) (first year : Nat) (turns : List Turn) : Except Strin
   let known := opening.orElse fun _ => decision.map (·.addDays 1)
   let needed := year == first || turns.any (·.date.year.toInt == (first : Int))
   let key := s!"obrat{first - 1}"
-  for name in ["obrat2022", "obrat2023"] do
+  for name in ["obrat2021", "obrat2022", "obrat2023"] do
     if (name != key || !needed) && (a.fields.get? name).isSome then
-      throw s!"{a.path}.{name}: obrat zadejte jen za rok před začátkem evidence v letech 2023 a 2024"
+      throw s!"{a.path}.{name}: obrat zadejte jen za rok před začátkem evidence v letech 2022 až 2024"
   if (a.fields.get? key).isNone then
     if needed && !active known (dayOf first 1 1) then
       throw s!"{a.path}.{key}: doložte obrat od února do prosince {first - 1}, nulový potvrďte seznamem []"
@@ -32,7 +32,7 @@ def history (a : InputObj) (first year : Nat) (turns : List Turn) : Except Strin
     let kind := if ← flag x "jenBezNaroku" then Kind.exemptIncluded else Kind.taxable
     if amount == 0 then throw s!"{x.path}.obrat: uveďte jen měsíce s kladným obratem"
     prior := ⟨monthDay (first - 1 : Nat) m 1, amount, kind, false⟩ :: prior
-  if (prior.map (·.amount)).sum > (CzLaw.Dph.Registrace.turnoverLimit : Rat) &&
+  if (prior.map (·.amount)).sum > (CzLaw.Dph.Registrace.rollingLimit (first - 1) 12 : Rat) &&
       prior.any (·.kind == .taxable) && !active known (dayOf first 2 1) then
     throw s!"{a.path}.{key}: limit překročen už před rokem {first}, doložte platceOd"
   return prior

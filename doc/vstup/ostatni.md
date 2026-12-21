@@ -65,12 +65,12 @@ Soukromé peněžní dary obdarovaného rezidenta patří do `ostatni.prijateDar
 číselné označení `darce`, `castka`, příznak `prilezitostny` a případně `osvobozeni` podle § 10 odst. 3 písm.
 c) bodu 1 (`pribuzny`) nebo 2 (`domacnost`).
 
-Vstup potvrzuje všechny podmínky daného bodu. U ostatních příležitostných darů se limit 50 000 Kč (v roce 2023 jen 15
+Vstup potvrzuje všechny podmínky daného bodu. U ostatních příležitostných darů se limit 50 000 Kč (do roku 2023 jen 15
 000 Kč) posuzuje za každého dárce zvlášť. Zdanitelná část vstoupí do § 10 a do testu ostatních příjmů paušální daně.
 
 ### Kryptoaktiva v letech 2024 a 2025
 
-Za roky 2023 a 2024 model zahrnuje do zdanitelných převodů i částky do 100 000 Kč a převody po dlouhé držbě.
+Za roky 2022 až 2024 model zahrnuje do zdanitelných převodů i částky do 100 000 Kč a převody po dlouhé držbě.
 Uveďte i jejich náklady. To platí pro roční úhrny, `kryptoCasovyTest` i datované převody.
 Hodnotový ani časový test u kryptoaktiv tehdy neplatil.
 
@@ -137,7 +137,7 @@ v Kč na haléře, včetně doložených nul. Souběžně nelze zadat `ostatni.d
 | `"derivatives.grouping.separate"` | U každé skupiny zvlášť |
 
 [Příkaz `vyklady`](../scenare.md#porovnání-výkladů) lze použít bez volby. Pro jednotlivý výsledek
-uložte výslovný předpoklad s jeho zdrojem. V letech 2023–2027 můžete skupiny zadat i u jedné osoby
+uložte výslovný předpoklad s jeho zdrojem. V letech 2022–2027 můžete skupiny zadat i u jedné osoby
 v [plánu s firmami](../propojene-scenare.md#změní-výklad-výběr-firmy). V záhlaví osoby pište stejné cesty,
 ve variantě přidejte před cestu ID osoby. Spolupráce manželů a řada let zůstávají mimo tento rozsah.
 Při změně osvobození nebo společném druhu s kryptoaktivy nestačí ani jedna z těchto hypotéz.

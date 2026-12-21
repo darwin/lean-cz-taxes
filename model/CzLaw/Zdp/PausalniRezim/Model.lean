@@ -49,6 +49,11 @@ def qualifyingSharePct : Nat := 75
 a ostatnich prijmu vedle rozhodnych prijmu. -/
 def otherIncomeLimit : Int := 50000
 
+/-- § 7a odst. 1 pism. a) bod 5 v letech 2021 a 2022. -/
+def earlierOtherLimit : Int := 15000
+
+def minorLimit (p : Params) : Int := if p.period.year < 2023 then earlierOtherLimit else otherIncomeLimit
+
 /-- § 38lk odst. 7 pism. a): mesicni zaloha na dan v prvnim pasmu. -/
 def firstBandTaxAdvance : Int := 100
 /-- § 38lk odst. 7 pism. b): mesicni zaloha na dan ve druhem pasmu. -/
@@ -76,9 +81,11 @@ def mostly (s : SelfEmployed) (part : Rat) : Bool :=
 /-- § 2a odst. 5: rozhodne prijmy pasma, tedy hranice prijmu ze samostatne cinnosti. Vyssi hranice
 plati, tvori-li aspon 75 % prijmu prijmy s vydaji 80 % (§ 7 odst. 7 pism. a), pripadne s vydaji
 80 % nebo 60 % (pism. a) a b). -/
+-- MODEL: [flat.single] do roku 2022 je jedina pausalni dan oznacena cislem 1.
 -- MODEL: [flat.income] prijmy ze samostatne cinnosti jsou zdanitelne prijmy § 7 ze vstupu, bez prijmu osvobozenych
 -- a srazkove zdanenych (§ 2a odst. 6), doplnene o urok podle § 2a odst. 7 pism. b).
-def incomeLimit (s : SelfEmployed) : Band → Int
+def incomeLimit (s : SelfEmployed) (b : Band) (p : Params := Dpfo.p2026) : Int :=
+  if p.period.year < 2023 then firstBandLimit else match b with
   | .first =>
     if mostly s s.craft then firstBandCraftLimit
     else if mostly s (s.craft + s.trade) then firstBandFlatRateLimit
@@ -88,12 +95,13 @@ def incomeLimit (s : SelfEmployed) : Band → Int
 
 /-- § 2a odst. 1 pism. b), odst. 4 a § 7a odst. 1 pism. a) bod 1: poplatnik nepresahl rozhodne
 prijmy pasma. -/
-def withinBand (s : SelfEmployed) (b : Band) : Bool := decide (s.income ≤ incomeLimit s b)
+def withinBand (s : SelfEmployed) (b : Band) (p : Params := Dpfo.p2026) : Bool :=
+  if p.period.year < 2023 && b != .first then false else decide (s.income ≤ incomeLimit s b p)
 
 /-- Pasma, jejichz rozhodne prijmy poplatnik nepresahl. Pro prijmy predchoziho roku jsou to pasma,
 ktera muze zvolit pri vstupu do pausalniho rezimu nebo pri zmene pasma (§ 2a odst. 1 pism. b)
 a odst. 4). Pro prijmy beziciho roku pasma, podle kterych muze byt jeho dan rovna pausalni dani. -/
-def admissibleBands (s : SelfEmployed) : List Band := Band.all.filter (withinBand s)
+def admissibleBands (s : SelfEmployed) (p : Params := Dpfo.p2026) : List Band := Band.all.filter (withinBand s · p)
 
 /-! ## Pausalni dan -/
 
@@ -102,11 +110,11 @@ nejsou predmetem dane, prijmy zdanene srazkou a zdanitelne prijmy § 8 az 10 do 
 -- MODEL: [flat.employment] prijmy § 6 ve vstupu jsou prijmy zahrnovane do zakladu dane, ne prijmy zdanene srazkou
 -- podle zvlastni sazby. Urok z podnikatelskeho uctu uz patri mezi rozhodne prijmy pasma.
 def onlyMinorOtherIncome (t : Taxpayer) (p : Params := Dpfo.p2026) : Bool :=
-  decide (partial6 t = 0 ∧ otherTaxableIncome t p - t.capital.businessInterest ≤ otherIncomeLimit)
+  decide (partial6 t = 0 ∧ otherTaxableIncome t p - t.capital.businessInterest ≤ minorLimit p)
 
 /-- § 7a odst. 1 pism. a) a odst. 6: volba pasma po samotnem prijmovem testu. -/
-def incomeBand (t : Taxpayer) (chosen : Band) (notified : Option Band) : Option Band :=
-  (notified.toList ++ [chosen]).find? (withinBand (activityForBands t))
+def incomeBand (t : Taxpayer) (chosen : Band) (notified : Option Band) (p : Params := Dpfo.p2026) : Option Band :=
+  (notified.toList ++ [chosen]).find? (withinBand (activityForBands t) · p)
 
 inductive FailedCondition where
   | bandIncome | employment | otherIncome
@@ -114,9 +122,9 @@ inductive FailedCondition where
 
 /-- § 7a odst. 1 pism. a) a b): vsechny rozhodnutelne duvody, bez predcasneho ukonceni testu. -/
 def failedConditions (t : Taxpayer) (chosen : Band) (notified : Option Band) (p : Params := Dpfo.p2026) : List FailedCondition :=
-  (if (incomeBand t chosen notified).isNone then [.bandIncome] else []) ++
+  (if (incomeBand t chosen notified p).isNone then [.bandIncome] else []) ++
   (if 0 < partial6 t then [.employment] else []) ++
-  (if otherIncomeLimit < otherTaxableIncome t p - t.capital.businessInterest then [.otherIncome] else [])
+  (if minorLimit p < otherTaxableIncome t p - t.capital.businessInterest then [.otherIncome] else [])
 
 /-- § 7a odst. 1 a 6: pasmo urcujici pausalni dan. Prednost ma pasmo z oznameni o jine vysi dane,
 pokud jeho limit poplatnik splnuje. Jinak se posoudi zvolene pasmo. -/
@@ -126,7 +134,7 @@ pokud jeho limit poplatnik splnuje. Jinak se posoudi zvolene pasmo. -/
 -- MODEL: [flat.notice] vstupem je pasmo z vcasne podaneho oznameni (§ 38ldb odst. 1 az 3). Bez takoveho
 -- oznameni lze pouzit jen zvolene pasmo. Lhutu uvadi kalendar, skutecne podani neoveruje.
 def flatTaxBand (t : Taxpayer) (chosen : Band) (notified : Option Band := none) (p : Params := Dpfo.p2026) : Option Band :=
-  if onlyMinorOtherIncome t p then incomeBand t chosen notified else none
+  if onlyMinorOtherIncome t p then incomeBand t chosen notified p else none
 
 /-- § 7a odst. 6: pausalni dan je soucin poctu mesicu v pausalnim rezimu a zalohy na dan pasma. -/
 def flatTax (b : Band) (months : Nat) : Int := (min months 12 : Nat) * taxAdvance b
@@ -271,7 +279,7 @@ def compute (p : Params) (chosen : Band) (months : Nat) (t : Taxpayer) (notified
   let amounts := (flatTaxBand t chosen notified p).map fun b =>
     { band := b, tax := flatTax b months + extra, pension := SocialniPojistne.Osvc.flatPremium p b months,
       health := ZdravotniPojistne.Osvc.flatPremium p b months, total := annualAmount p b months + extra }
-  { income := (activityForBands t).income, admissible := admissibleBands (activityForBands t),
+  { income := (activityForBands t).income, admissible := admissibleBands (activityForBands t) p,
     considered := (notified.toList ++ [chosen]).eraseDups, failures := failedConditions t chosen notified p,
     onlyMinorOtherIncome := onlyMinorOtherIncome t p,
     monthlyAdvance := flatAdvance p chosen + (if surcharge then surchargeAmount else 0), advances,
@@ -297,7 +305,7 @@ def cash (flow : CashFlow) (a : Amounts) : Int := cashAfterTax flow a - a.pensio
 -- vysledky, proto bez `law_rule`.
 attribute [law_rule]
   firstBandLimit firstBandFlatRateLimit firstBandCraftLimit secondBandLimit secondBandFlatRateLimit
-  thirdBandLimit qualifyingSharePct otherIncomeLimit firstBandTaxAdvance secondBandTaxAdvance
+  thirdBandLimit qualifyingSharePct otherIncomeLimit earlierOtherLimit firstBandTaxAdvance secondBandTaxAdvance
   thirdBandTaxAdvance taxAdvance activityForBands mostly incomeLimit withinBand
   admissibleBands onlyMinorOtherIncome incomeBand failedConditions flatTaxBand flatTax annualAmount flatAdvance advancesTotal
   surchargeIncomeLimit surchargeAmount surchargeTotal withSurcharge liabilityWithSurcharge

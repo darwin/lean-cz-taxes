@@ -1,7 +1,7 @@
 {
   "zdroj": {
     "druh": "formular",
-    "nazev": "Přiznání k dani z příjmů fyzických osob za rok 2023, pouze příjmy ze závislé činnosti z tuzemska, MOJE daně",
+    "nazev": "Přiznání k dani z příjmů fyzických osob za roky 2022, 2023, pouze příjmy ze závislé činnosti z tuzemska, MOJE daně",
     "struktura": "DPFZC1, popis struktury 03.02.03 ze dne 29. 11. 2023",
     "url": "https://adisspr.mfcr.cz/pmd/epo/novy/DPF_ZC1",
     "popisStruktury": "https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFZC1"
@@ -29,6 +29,16 @@
     "28": {"nazev": "Soukromé životní pojištění"}
   },
   "priklady": [
+    {
+      "nazev": "2022 – vyšší sazba, oba odpočty a tři osobní slevy",
+      "popis": "Zadána mzda, dar, příspěvky na penzi, životní pojištění, měsíce manželství a studia, školkovné a sražené zálohy. Základní sleva se doplnila automaticky.",
+      "obdobi": 2022,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2022,
+      "varianta": {"zamestnani": 2100000, "odpocty": {"penze": 24000, "zivotniPojisteni": 15000, "dary": 20000}, "osobni": {"student": true, "mesiceStudia": [1, 2, 3, 4, 5, 6], "skolkovne": [16200], "manzel": true}, "platbyDane": {"srazeneZalohy": 250000}},
+      "zadano": {"22": 2100000, "25": 20000, "27": 24000, "28": 15000, "43": 16200, "52": 250000, "37 měsíců": 12, "42 měsíců": 6},
+      "hodnoty": {"22": 2100000, "24": 2100000, "25": 20000, "27": 24000, "28": 15000, "31": 59000, "32": 2041000, "33": 320011.76, "34": 320012, "36": 30840, "37": 24840, "42": 2010, "43": 16200, "44": 73890, "45": 246122, "48": 246122, "52": 250000, "55": -3878, "37 měsíců": 12, "42 měsíců": 6}
+    },
     {
       "nazev": "2023 – vyšší sazba, oba odpočty a tři osobní slevy",
       "popis": "Zadána mzda, dar, příspěvky na penzi, životní pojištění, měsíce manželství a studia, školkovné a sražené zálohy. Základní sleva se doplnila automaticky.",

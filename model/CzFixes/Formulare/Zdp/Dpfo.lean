@@ -10,22 +10,22 @@ structure Rule where
   id : String
   reason : String
   evidence : Nat → String := fun year =>
-    if year == 2023 then "validation/formulare/dpfdp6-prilohy.json" else "validation/formulare/dpfdp7-prilohy.json"
+    if year ≤ 2023 then "validation/formulare/dpfdp6-prilohy.json" else "validation/formulare/dpfdp7-prilohy.json"
   periods : List Nat
 
 def businessRule : Rule := {
   id := "formular.vydaje-7"
-  periods := [2023, 2024, 2025, 2026]
+  periods := [2022, 2023, 2024, 2025, 2026]
   reason := "EPO zaokrouhluje procentní výdaje každé činnosti na celé koruny před součtem na ř. 102." }
 
 def rentRule : Rule := {
   id := "formular.vydaje-9"
-  periods := [2023, 2024, 2025, 2026]
+  periods := [2022, 2023, 2024, 2025, 2026]
   reason := "EPO na ř. 202 zaokrouhluje procentní výdaje z nájmu na celé koruny." }
 
 def ratioRule : Rule := {
   id := "formular.koeficient-zapoctu"
-  periods := [2023, 2024, 2025, 2026]
+  periods := [2022, 2023, 2024, 2025, 2026]
   reason := "EPO počítá na ř. 324 procentní podíl na dvě desetinná místa před určením stropu zápočtu." }
 
 def rules : List Rule := [businessRule, rentRule, ratioRule]

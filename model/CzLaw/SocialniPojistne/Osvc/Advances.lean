@@ -20,13 +20,13 @@ structure PreviousReport where
   worked : Nat
   deriving Repr
 
-/-- § 14 odst. 2 a 13: mesicni vymerovaci zaklad je v roce 2023 50 %, potom 55 % prumeru danoveho zakladu na mesic vykonu,
+/-- § 14 odst. 2 a 13: mesicni vymerovaci zaklad je do konce roku 2023 50 %, potom 55 % prumeru danoveho zakladu na mesic vykonu,
 zaokrouhleny na cele koruny nahoru. -/
 def reportedMonthlyBase (p : Params) (r : PreviousReport) : Int :=
   (percent (baseSharePct p.wageYear) (r.taxBase / (r.worked : Nat))).ceil
 
 /-- § 14 odst. 1, 2, 5 a 6: zaloha za kalendarni mesic. Za mesice po mesici podani prehledu se plati
-zaloha z mesicniho vymerovaciho zakladu podle prehledu, do te doby dosavadni zaloha. V roce 2023 plati dosavadni zaloha az do prehledu, nizsi nova zaloha uz v mesici podani. Od roku 2024 zaklad nesmi
+zaloha z mesicniho vymerovaciho zakladu podle prehledu, do te doby dosavadni zaloha. Do konce roku 2023 plati dosavadni zaloha az do prehledu, nizsi nova zaloha uz v mesici podani. Od roku 2024 zaklad nesmi
 klesnout pod nejnizsi mesicni vymerovaci zaklad platny pro dany mesic. -/
 -- MODEL: [pension-schedule.report] prehled byl podan v zadanem mesici bezneho roku a dosavadni zalohu prebirame ze vstupu.
 -- Bez ni plati do podani prehledu minimalni zaloha. Snizeni zalohy na zadost (§ 14 odst. 4 a 7), zprosteni pri
@@ -36,11 +36,11 @@ klesnout pod nejnizsi mesicni vymerovaci zaklad platny pro dany mesic. -/
 def scheduledAdvance (p : Params) (a : Activity) (reduced : Bool) (month : Nat)
     (report : Option (Nat × PreviousReport)) (previous : Int) : Int :=
   let minimum := if reduced then monthlyMinimumBase p a true else advanceMinimumBase p a month
-  let prior := if p.period == .tax2023 && previous > 0 then previous else max previous (advanceFor minimum)
+  let prior := if p.period.year ≤ 2023 && previous > 0 then previous else max previous (advanceFor minimum)
   match report with
   | some (filed, r) =>
     let next := advanceFor (max (reportedMonthlyBase p r) minimum)
-    if filed < month || (p.period == .tax2023 && month == filed && next < prior) then next else prior
+    if filed < month || (p.period.year ≤ 2023 && month == filed && next < prior) then next else prior
   | none => prior
 
 theorem scheduled_advance_2026 :

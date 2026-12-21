@@ -45,12 +45,12 @@ def calendar(year, variant, assessed, filing_months, filed, next_filing=None):
     dates = run_model(query, "terminy")
 
     if in_regime:
-        monthly, months = whole(rows.get("pausalni: mesicni zaloha § 38lk")), whole(rows.get("pausalni: mesicu v rezimu § 7a/6"))
+        monthly, months = whole(rows.get("pausalni: mesicni zaloha § 38lk")), whole(rows.get("pausalni: mesicu v rezimu § 7a/5" if year < 2023 else "pausalni: mesicu v rezimu § 7a/6"))
         if months == 12:
             events += [event(d, f"paušální záloha za {d['mesic']}. měsíc", TAX, monthly) for d in dates["pausalniZalohy"]]
         else:
             notes.append("Paušální zálohy nejsou rozepsány, režim netrval celý rok.")
-        chosen = whole(rows["pausalni: zvolene pasmo § 2a/1"])
+        chosen = whole(rows.get("pausalni: zvolene pasmo § 2a/1"))
         final = whole(rows.get("pausalni: pasmo pausalni dane § 7a/6"))
         if flat_tax and final != chosen:
             change = f"za rok {year} ({chosen}. → {final}. pásmo)"

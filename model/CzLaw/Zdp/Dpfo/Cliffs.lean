@@ -92,7 +92,7 @@ private theorem below_break_even {p : Int} (lo : 100000 < p) (hi : p < 108820) :
   have credits : credits35ba t.personal = 30840 := rfl
   have children : childBenefit t.personal = 0 := rfl
   have high : ¬ taxableIncome t ≤ (unassessedIncomeLimit : Rat) := by change ¬ _ ≤ (50000 : Rat); grind
-  simp only [compute, rb, rate, credits, children, assessedTax, high, or_false, unassessedTaxLimit,
+  simp only [compute, rb, rate, credits, children, assessedTax, show ¬ p2026.period.year < 2023 by decide, high, or_false, unassessedTaxLimit,
     show t.withheld = false from rfl, Bool.false_eq_true, ite_false, pos, bonusMin]
   split <;> (try split) <;> omega
 

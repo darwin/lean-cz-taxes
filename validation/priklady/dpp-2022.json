@@ -1,0 +1,36 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "E15, dohoda o provedení práce v roce 2022, přivýdělek a student",
+    "url": "https://www.e15.cz/finexpert/vydelavame/dohoda-o-provedeni-prace-v-roce-2022-jak-se-pocitaji-dane-odvody-pojisteni-a-co-vypoved-1386667"
+  },
+  "radky": {
+    "hruba": {"nazev": "Hrubá odměna"},
+    "zdravotni": {"nazev": "Zdravotní pojistné zaměstnance", "model": "mzdy: zdravotni zamestnance"},
+    "socialni": {"nazev": "Sociální pojistné zaměstnance", "model": "mzdy: socialni zamestnance"},
+    "dan": {"nazev": "Daň po slevě", "model": {"plus": ["mzdy a DPP: uhrn srazek", "mzdy: uhrn zaloh"]}},
+    "cista": {"nazev": "Čistá mzda", "model": "mzdy: uhrn cistych mezd"}
+  },
+  "priklady": [
+    {
+      "nazev": "DPP 10000 Kč",
+      "popis": "Celý měsíc u jednoho zaměstnavatele bez prohlášení. Přivýdělek při zaměstnání.",
+      "obdobi": 2022,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2022,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "dpp", "castka": 10000, "prohlaseni": false, "slevy": false}]}},
+      "zadano": {"hruba": 10000},
+      "hodnoty": {"hruba": 10000, "zdravotni": 0, "socialni": 0, "dan": 1500, "cista": 8500}
+    },
+    {
+      "nazev": "DPP 19200 Kč",
+      "popis": "Celý měsíc u jednoho zaměstnavatele s prohlášením a slevami na poplatníka a studenta.",
+      "obdobi": 2022,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2022,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "dpp", "castka": 19200, "prohlaseni": true, "slevy": true, "osobni": {"student": true}}]}},
+      "zadano": {"hruba": 19200},
+      "hodnoty": {"hruba": 19200, "zdravotni": 864, "socialni": 1248, "dan": 0, "cista": 17088}
+    }
+  ]
+}

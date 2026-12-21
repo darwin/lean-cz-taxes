@@ -30,7 +30,7 @@ class Form:
     """Kazde obsazene pole odkazuje na stejny zaznam jako polozka prehledu."""
 
     def __init__(self, data):
-        self.old = data["rok"] == 2023
+        self.old = data["rok"] <= 2023
         self.short = data["formular"] in SHORT_FORMS
         self.check = "pocty" in data
         self.rows = data["radky"]

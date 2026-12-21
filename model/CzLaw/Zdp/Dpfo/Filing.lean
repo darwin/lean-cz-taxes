@@ -8,6 +8,9 @@ def filingIncomeLimit : Int := 50000
 /-- § 38g odst. 2 ve zneni do konce roku 2026: mez dalsich prijmu zamestnance vedle mzdy. -/
 def employeeOtherLimit : Int := 20000
 
+/-- § 38g odst. 2 do roku 2022: ostatni prijmy zamestnance. -/
+def earlierEmployeeLimit : Int := 6000
+
 /-- § 38g odst. 1 ve zneni od ledna 2027: mez hrubych rocnich zdanitelnych prijmu. -/
 def filingIncomeLimitFrom2027 : Int := 100000
 
@@ -16,11 +19,11 @@ def employeeOtherLimitFrom2027 : Int := 40000
 
 /-- § 38g odst. 1: mez platna v obdobi vypoctu. -/
 def Params.filingLimit (p : Params) : Int :=
-  if p.period.from2027 then filingIncomeLimitFrom2027 else filingIncomeLimit
+  if p.period.year < 2023 then earlierIncomeLimit else if p.period.from2027 then filingIncomeLimitFrom2027 else filingIncomeLimit
 
 /-- § 38g odst. 2: mez platna v obdobi vypoctu. -/
 def Params.employeeLimit (p : Params) : Int :=
-  if p.period.from2027 then employeeOtherLimitFrom2027 else employeeOtherLimit
+  if p.period.year < 2023 then earlierEmployeeLimit else if p.period.from2027 then employeeOtherLimitFrom2027 else employeeOtherLimit
 
 inductive FilingReason where
   | lowIncome | employeeExemption | flatTax
@@ -45,7 +48,7 @@ def filingReason (t : Taxpayer) (concurrent signed : Option Bool)
     if concurrent.isNone then .needEmployers else
     if signed.isNone then .needDeclarations else .employeeExemption
 
-attribute [law_rule] filingIncomeLimit employeeOtherLimit filingIncomeLimitFrom2027 employeeOtherLimitFrom2027
+attribute [law_rule] filingIncomeLimit employeeOtherLimit earlierEmployeeLimit filingIncomeLimitFrom2027 employeeOtherLimitFrom2027
   Params.filingLimit Params.employeeLimit filingReason
 
 end CzLaw.Zdp.Dpfo

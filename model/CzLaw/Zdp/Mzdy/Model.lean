@@ -23,18 +23,18 @@ structure Component where
 /-- § 6 odst. 9 pism. m) ZDP: spolecny rocni limit prispevku zamestnavatele. -/
 def savingsLimit : Int := 50000
 
-/-- § 6 odst. 9 pism. d) bod 1 v roce 2023 a bod 3 od roku 2027: rekreace a zajezdy. -/
+/-- § 6 odst. 9 pism. d) bod 1 do konce roku 2023 a bod 3 od roku 2027: rekreace a zajezdy. -/
 def holidayLimit : Int := 20000
 
 /-- § 6 odst. 9 pism. d), m) a p) ZDP. Narok na zakonnou nahradu je vstupem.
 -- MODEL: [employment.benefits] cerpani vedeme po zamestnavatelich, od ledna vcetne vsech drivejsich plneni.
 -- Oceneni a splneni podminek osvobozeni doklada uzivatel. -/
 def exempt (p : Params) (c : Component) (used : Int) : Rat :=
-  if p.period == .tax2023 && c.kind == .medical then c.value else
+  if p.period.year ≤ 2023 && c.kind == .medical then c.value else
   let limit : Rat := match c.kind with
     | .sickness => c.entitlement
     | .medical => if p.period == .tax2024 then (p.averageWage : Rat) / 2 else p.averageWage
-    | .leisure => if p.period == .tax2023 || p.period.from2027 then holidayLimit else (p.averageWage : Rat) / 2
+    | .leisure => if p.period.year ≤ 2023 || p.period.from2027 then holidayLimit else (p.averageWage : Rat) / 2
     | .savings => savingsLimit
     | _ => 0
   min (c.value : Rat) (max 0 (limit - if c.kind == .sickness then 0 else (used : Rat)))

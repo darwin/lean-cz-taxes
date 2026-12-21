@@ -80,10 +80,10 @@ theorem filing_deadline_2026 :
     [3, 4, 6].map (fun m => ymd (filingDeadline 2026 m).last) = [(2027, 4, 1), (2027, 5, 3), (2027, 7, 1)] := by
   decide +kernel
 
-/-- Velikonoce let 2023 az 2028 podle obcanskeho kalendare: 9. 4. 2023, 31. 3. 2024, 20. 4. 2025, 5. 4. 2026, 28. 3. 2027 a 16. 4. 2028. -/
+/-- Velikonoce let 2020 az 2028 podle obcanskeho kalendare: 12. 4. 2020, 4. 4. 2021, 17. 4. 2022, 9. 4. 2023, 31. 3. 2024, 20. 4. 2025, 5. 4. 2026, 28. 3. 2027 a 16. 4. 2028. -/
 theorem easter_examples :
-    [2023, 2024, 2025, 2026, 2027, 2028].map (fun y => ymd (easterSunday y)) =
-      [(2023, 4, 9), (2024, 3, 31), (2025, 4, 20), (2026, 4, 5), (2027, 3, 28), (2028, 4, 16)] := by decide +kernel
+    [2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028].map (fun y => ymd (easterSunday y)) =
+      [(2020, 4, 12), (2021, 4, 4), (2022, 4, 17), (2023, 4, 9), (2024, 3, 31), (2025, 4, 20), (2026, 4, 5), (2027, 3, 28), (2028, 4, 16)] := by decide +kernel
 
 /-- § 33 odst. 4: 10. leden 2027 je nedele, lhuta konci v pondeli 11. ledna. Sobota 1. kvetna 2027 je navic
 svatek, lhuta konci v pondeli 3. kvetna. Velikonocni pondeli 6. dubna 2026 posouva lhutu z 4. dubna na 7. dubna. -/
@@ -92,10 +92,32 @@ theorem last_day_examples :
      ymd (lastDay (dayOf 2027 6 15))) = ((2027, 1, 11), (2027, 5, 3), (2026, 4, 7), (2027, 6, 15)) := by
   decide +kernel
 
-/-- Posunuty den je vzdy pracovni, pokud ho hledani v mezich najde: overeno pro kazdy den let 2023 az 2028. -/
+/-- Vsechny dny jednoho kalendarniho roku vcetne 29. unora v prestupnem roce. -/
+private def workingAfterShift (year : Int) (days : Nat) : Bool :=
+  ((List.range days).map fun n => lastDay ((dayOf year 1 1).addDays (Day.Offset.ofNat n))).all isWorkingDay
+
+private theorem shift2020 : workingAfterShift 2020 366 = true := by decide +kernel
+private theorem shift2021 : workingAfterShift 2021 365 = true := by decide +kernel
+private theorem shift2022 : workingAfterShift 2022 365 = true := by decide +kernel
+private theorem shift2023 : workingAfterShift 2023 365 = true := by decide +kernel
+private theorem shift2024 : workingAfterShift 2024 366 = true := by decide +kernel
+private theorem shift2025 : workingAfterShift 2025 365 = true := by decide +kernel
+private theorem shift2026 : workingAfterShift 2026 365 = true := by decide +kernel
+private theorem shift2027 : workingAfterShift 2027 365 = true := by decide +kernel
+private theorem shift2028 : workingAfterShift 2028 366 = true := by decide +kernel
+
+/-- § 33 odst. 4: posunuty den je pracovni pro kazdy den let 2020 az 2028. -/
 theorem last_day_is_working :
-    ((List.range 2192).map fun n => lastDay ((dayOf 2023 1 1).addDays (Day.Offset.ofNat n))).all isWorkingDay = true := by
-  decide +kernel
+    workingAfterShift 2020 366 = true ∧
+    workingAfterShift 2021 365 = true ∧
+    workingAfterShift 2022 365 = true ∧
+    workingAfterShift 2023 365 = true ∧
+    workingAfterShift 2024 366 = true ∧
+    workingAfterShift 2025 365 = true ∧
+    workingAfterShift 2026 365 = true ∧
+    workingAfterShift 2027 365 = true ∧
+    workingAfterShift 2028 366 = true :=
+  ⟨shift2020, shift2021, shift2022, shift2023, shift2024, shift2025, shift2026, shift2027, shift2028⟩
 
 attribute [law_rule] holidays isWorkingDay lastDay Deadline.of monthsAfter filingDeadline taxDueDay
 

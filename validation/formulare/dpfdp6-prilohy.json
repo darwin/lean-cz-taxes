@@ -1,7 +1,7 @@
 {
   "zdroj": {
     "druh": "formular",
-    "nazev": "Přiznání k dani z příjmů fyzických osob za rok 2023, vzor č. 28 a přílohy č. 1 až 3, MOJE daně",
+    "nazev": "Přiznání k dani z příjmů fyzických osob za roky 2022, 2023, přílohy č. 1 až 3, MOJE daně",
     "struktura": "DPFDP6, popis struktury 03.01.01 ze dne 29. 11. 2023",
     "url": "https://adisspr.mfcr.cz/pmd/epo/novy/DPF_DP6",
     "popisStruktury": "https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFDP6"
@@ -63,6 +63,38 @@
     "69a": {"nazev": "Sleva za umístění dítěte", "model": "skolkovne § 35bb"}
   },
   "priklady": [
+    {
+      "nazev": "2022 – nájem a živnost na hranici povinné účasti",
+      "popis": "V příloze 1 se zadal příjem a sazba 60 %, v příloze 2 příjem z nájmu a volba výdajů procentem. Základ 93 387 Kč se použil i v přehledu ČSSZ.",
+      "obdobi": 2022,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2022,
+      "varianta": {"osvc": {"zivnost": 233467}, "pojistne": {"duchodoveVedlejsiMesicu": 12}, "najem": {"prijmy": 300005}, "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"příjmy hlavní činnosti": 233467, "sazba hlavní činnosti": 60, "201": 300005},
+      "hodnoty": {"101": 233467, "102": 140080, "104": 93387, "113": 93387, "201": 300005, "202": 90002, "203": 210003, "206": 210003, "sazba hlavní činnosti": 60, "příjmy hlavní činnosti": 233467, "výdaje hlavní činnosti": 140080},
+      "overujeKorekce": {"formular.vydaje-7": "113", "formular.vydaje-9": "206"}
+    },
+    {
+      "nazev": "2022 – prostý zápočet daně z Německa",
+      "popis": "V EPO se zadala mzda, kapitálový příjem a v příloze č. 3 příjem z Německa, nulové výdaje a zaplacená daň. Z podílu 33,3333 % použil formulář 33,33 %. Uznal 49 995 Kč.",
+      "obdobi": 2022,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2022,
+      "varianta": {"zamestnani": 666667, "kapital": {"ostatni": 333333}, "zapocetZahranicniDane": [{"stat": "DE", "prijem": 333333, "dan": 60000, "sazbaSmlouvy": 20}], "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"31": 666667, "38": 333333, "321": 333333, "322": 0, "323": 60000},
+      "hodnoty": {"31": 666667, "34": 666667, "36": 666667, "38": 333333, "41": 333333, "42": 1000000, "45": 1000000, "55": 1000000, "56": 1000000, "57": 150000, "321": 333333, "322": 0, "323": 60000, "324": 33.33, "325": 49995, "326": 49995, "327": 10005, "328": 49995, "329": 10005, "330": 100005},
+      "overujeKorekce": {"formular.koeficient-zapoctu": "326"}
+    },
+    {
+      "nazev": "2022 – vyšší sazba, oba odpočty a tři osobní slevy",
+      "popis": "Zadána mzda, dar, příspěvky na penzi, životní pojištění, měsíce manželství a studia, školkovné a sražené zálohy. Základní sleva se doplnila automaticky.",
+      "obdobi": 2022,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2022,
+      "varianta": {"zamestnani": 2100000, "odpocty": {"penze": 24000, "zivotniPojisteni": 15000, "dary": 20000}, "osobni": {"student": true, "mesiceStudia": [1, 2, 3, 4, 5, 6], "skolkovne": [16200], "manzel": true}, "platbyDane": {"srazeneZalohy": 250000}},
+      "zadano": {"31": 2100000, "46": 20000, "48": 24000, "49": 15000, "69a": 16200, "84": 250000, "65a měsíců": 12, "69 měsíců": 6},
+      "hodnoty": {"31": 2100000, "34": 2100000, "36": 2100000, "42": 2100000, "45": 2100000, "46": 20000, "48": 24000, "49": 15000, "54": 59000, "55": 2041000, "56": 2041000, "57": 320011.76, "58": 320011.76, "60": 320012, "64": 30840, "65a": 24840, "69": 2010, "69a": 16200, "70": 73890, "71": 246122, "74": 246122, "75": 246122, "77": 246122, "77a": 0, "84": 250000, "91": -3878, "65a měsíců": 12, "69 měsíců": 6}
+    },
     {
       "nazev": "2023 – nájem a živnost na hranici povinné účasti",
       "popis": "V příloze 1 se zadal příjem a sazba 60 %, v příloze 2 příjem z nájmu a volba výdajů procentem. Základ 96 777 Kč se použil i v přehledu ČSSZ.",

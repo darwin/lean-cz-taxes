@@ -168,7 +168,7 @@ def deductions(plan, data, r):
         "odpocty.uroky odpocty.urokyStare odpocty.urokyPodilPoLimitu")
     add(DEDUCTIONS, (47, 26), "S.m_uroky", "Doba placení úroků", r["mesiceUroku"] if r["uroky"] else 0,
         "odpocty.urokyMesicu odpocty.urokyStareMesicu odpocty.urokyDomacnostMesicu", unit="měs.")
-    if plan.year == 2023:
+    if plan.year <= 2023:
         add(DEDUCTIONS, (48, 27), "S.kc_op15_12", "Penzijní pojištění a spoření", r["penze"], "odpocty.penze")
         add(DEDUCTIONS, (49, 28), "S.kc_op15_13", "Životní pojištění", r["zivotniPojisteni"], "odpocty.zivotniPojisteni")
     elif r["sporeni"]:
@@ -201,7 +201,7 @@ def credits(plan, data, r):
         ((68, 41), "Průkaz ZTP/P", "m_ztpp", "kc_op15_1e2", r["ztpp"], 12, "osobni.ztpp")]:
         add(CREDITS, row, "D." + months, name, count if value else 0, source, unit="měs.")
         add(CREDITS, row, "D." + attr, "Sleva · " + name, value)
-    if plan.year == 2023:
+    if plan.year <= 2023:
         add(CREDITS, (69, 42), "D.m_stud", "Student", r["mesiceStudia"], "osobni.student osobni.mesiceStudia", unit="měs.")
         add(CREDITS, (69, 42), "D.kc_stud", "Sleva na studenta", r["student"])
         add(CREDITS, ("69a", 43), "D.kc_dite_ms", "Sleva za umístění dítěte", r["skolkovne"], "osobni.skolkovne")
@@ -257,7 +257,7 @@ def payments(plan, data, r):
 def project(form, year, data, r, sites):
     if r is None:
         raise ValueError("Pro daň rovnou paušální dani model nesestavuje běžné přiznání.")
-    full, short = (OLD_FULL, OLD_SHORT) if year == 2023 else (FULL, SHORT)
+    full, short = (OLD_FULL, OLD_SHORT) if year <= 2023 else (FULL, SHORT)
     form = form or full
     if form not in (full, short):
         raise ValueError(f"Pro rok {year} zvolte {full} nebo {short}.")
@@ -324,8 +324,8 @@ def from_scenario(path, root, name, form, year=None, subject=None):
         raise ValueError("--subjekt patří jen k propojenému plánu.")
     if "roky" in data:
         raise ValueError("Pro přiznání vyberte samostatný roční scénář.")
-    if "odhad" in data or data.get("rok") not in (2023, 2024, 2025, 2026):
-        raise ValueError("Mapování EPO je ověřeno pro roční scénáře 2023, 2024, 2025 a 2026 bez odhadu pravidel.")
+    if "odhad" in data or data.get("rok") not in (2022, 2023, 2024, 2025, 2026):
+        raise ValueError("Mapování EPO je ověřeno pro roční scénáře 2022, 2023, 2024, 2025 a 2026 bez odhadu pravidel.")
     if year is not None and data["rok"] != year:
         raise ValueError(f"Nesouhlasí rok. Scénář je pro {data['rok']}, XML pro {year}.")
     if data.get("korekce", "formulare") != "formulare":

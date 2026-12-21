@@ -410,7 +410,7 @@ class CreditTests(ScenarioCase):
         self.assertEqual(b["koeficientPct"], 50)
 
     def test_directions_and_whole_amounts(self):
-        for year in range(2023, 2028):
+        for year in range(2022, 2028):
             data = self.scenario(dict(prijemPresne=1000.20, danPresne=0), dict(prijemPresne=2000.80, dan=0),
                                  dict(prijemPresne=3000, danPresne=150.50), year=year)
             branches = calculate(data, False, "dan", True)["vetve"]
@@ -976,6 +976,7 @@ class PeriodTests(ScenarioCase):
         self.closing = self.data["roky"][1]["zmeny"]
 
     def test_transfer_from_2023(self):
+        self.check_transfer(2022)
         self.check_transfer(2023)
         self.check_transfer(2024)
 

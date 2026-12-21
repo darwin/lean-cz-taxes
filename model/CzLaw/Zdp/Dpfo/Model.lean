@@ -176,7 +176,7 @@ structure Deductions where
   /-- § 15 odst. 6 a 7: dolozene zpusobile prispevky vcetne pojisteni dlouhodobe pece. -/
   -- MODEL: [retirement.certificate] uzivatel zada zpusobilou cast z potvrzeni. Navraceni podpory podle § 15b je mimo model.
   retirement : Int := 0
-  /-- § 15 odst. 5 a 6 v roce 2023: uznatelne castky z potvrzeni pred uplatnenim stropu. -/
+  /-- § 15 odst. 5 a 6 do konce roku 2023: uznatelne castky z potvrzeni pred uplatnenim stropu. -/
   pensionSaving : Int := 0
   lifeInsurance : Int := 0
   deriving Repr
@@ -226,7 +226,7 @@ structure Personal where
   spouseIncome : Int := 0
   spouseZtpp : Bool := false
   spouseMonths : ClaimMonths := none
-  /-- § 35ba odst. 1 pism. f) a § 35bb v roce 2023. -/
+  /-- § 35ba odst. 1 pism. f) a § 35bb do konce roku 2023. -/
   studentMonths : ClaimMonths := some []
   preschool : List Int := []
   invalidity : Invalidity := .none
@@ -432,9 +432,9 @@ def Deductions.interest (d : Deductions) : Int :=
   let household := min (recent + legacy) (mortgageCap months legacyMortgageCap)
   min household (pos (d.allocatedInterest.getD household))
 
-/-- § 15 odst. 5 a 6: v roce 2023 dva samostatne stropy, od roku 2024 spolecny. -/
+/-- § 15 odst. 5 a 6: do konce roku 2023 dva samostatne stropy, od roku 2024 spolecny. -/
 def Deductions.savings (d : Deductions) (p : Params) : Int :=
-  if p.period == .tax2023 then
+  if p.period.year ≤ 2023 then
     min (pos d.pensionSaving) individualSavingsCap + min (pos d.lifeInsurance) individualSavingsCap
   else min (pos d.retirement) retirementCap
 
@@ -482,14 +482,14 @@ def spouseCredit (x : Personal) : Int :=
     prorate (if x.spouseZtpp then 2 * creditSpouse else creditSpouse) x.spouseMonths
   else 0
 
-/-- § 35ba odst. 1 pism. f) a odst. 3 v roce 2023: mesice studia potvrzuje vstup. -/
+/-- § 35ba odst. 1 pism. f) a odst. 3 do konce roku 2023: mesice studia potvrzuje vstup. -/
 def studentCredit (p : Params) (x : Personal) : Int :=
-  if p.period == .tax2023 then prorate creditStudent x.studentMonths else 0
+  if p.period.year ≤ 2023 then prorate creditStudent x.studentMonths else 0
 
-/-- § 35bb odst. 1 az 5 v roce 2023: rocni sleva omezena za kazde dite zvlast. -/
+/-- § 35bb odst. 1 az 5 do konce roku 2023: rocni sleva omezena za kazde dite zvlast. -/
 -- MODEL: [preschool.eligibility] vstup doklada naklady za jednotlive deti a jedineho uplatnujiciho.
 def preschoolCredit (p : Params) (x : Personal) : Int :=
-  if p.period == .tax2023 then (x.preschool.map fun fee => min (pos fee) p.minimumWage).sum else 0
+  if p.period.year ≤ 2023 then (x.preschool.map fun fee => min (pos fee) p.minimumWage).sum else 0
 
 /-- § 35ba odst. 1: soucet slev na dani. -/
 def credits35ba (x : Personal) (p : Params := p2026) : Int :=
@@ -531,8 +531,9 @@ theorem derivative_proceeds (t : Taxpayer) (ds : List DerivativeIncome) :
 def taxableIncome (t : Taxpayer) (p : Params := p2026) : Rat := partial6 t + t.selfEmployed.income + otherTaxableIncome t p
 
 /-- § 38b: mala dan se nepredepise, s vyjimkou dane nebo zalohy vybrane srazkou. -/
-def assessedTax (withheld : Bool) (income : Rat) (tax : Int) : Int :=
-  if withheld then tax else if tax ≤ unassessedTaxLimit ∨ income ≤ unassessedIncomeLimit then 0 else tax
+def assessedTax (withheld : Bool) (income : Rat) (tax : Int) (p : Params := p2026) : Int :=
+  let limit := if p.period.year < 2023 then earlierIncomeLimit else unassessedIncomeLimit
+  if withheld then tax else if tax ≤ unassessedTaxLimit ∨ income ≤ limit then 0 else tax
 
 /-! ## Vysledek -/
 
@@ -587,7 +588,7 @@ def compute (p : Params) (t : Taxpayer) (separateIncome : Option Int := none) : 
     | none => (after - cc, bonus)
     | some amount => offsetSeparate (after - cc) bonus (separateTax amount)
   let income := match separateIncome with | none => taxableIncome t p | some amount => taxableIncome t p + amount
-  let due := assessedTax t.withheld income calculated
+  let due := assessedTax t.withheld income calculated p
   { partial6 := partial6 t, partial7 := partial7 t, partial8 := partial8 t, partial9 := partial9 t,
     partial10 := partial10 t p, unusedLoss := unusedLoss t p, taxBase := taxBase t p, deductions := deductions t p,
     reducedBase := rb, tax16 := d16, credits35ba := c, taxAfterCredits := after,

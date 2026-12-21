@@ -26,7 +26,7 @@ private theorem trade_base {r : Int} (lo : 0 ≤ r) (hi : r ≤ firstBandFlatRat
 
 private theorem trade_levy_eq (p : Params) [p.Enacted] (r : Int) (lo : 0 ≤ r) (hi : r ≤ firstBandFlatRateLimit) :
     let z := (r : Rat) * 2 / 5
-    tradeLevy p r = assessedTax false r (pos (tax16 p (roundDown100 z.floor) - creditTaxpayer)) +
+    tradeLevy p r = assessedTax false r (pos (tax16 p (roundDown100 z.floor) - creditTaxpayer)) p +
       ZdravotniPojistne.Osvc.premiumFor p 12 z + SocialniPojistne.Osvc.premiumFor p .main 12 z := by
   let t := tradeProfile r
   let z := (r : Rat) * 2 / 5
@@ -42,7 +42,7 @@ private theorem trade_levy_eq (p : Params) [p.Enacted] (r : Int) (lo : 0 ≤ r) 
     rw [deductions, ns]
     change min (taxBase t p) (giftDeduction (taxBase t p) 0 p + 0 + 0) = 0
     rw [hb]
-    enacted_cases p <;> simp only [giftDeduction, giftMinPct, giftMinAmount, giftMaxPct2023, giftMaxPct2024, giftMaxPct2025, giftMaxPct2026, giftMaxPct2027] <;> grind
+    enacted_cases p <;> simp only [giftDeduction, giftMinPct, giftMinAmount, giftMaxPct2022, giftMaxPct2023, giftMaxPct2024, giftMaxPct2025, giftMaxPct2026, giftMaxPct2027] <;> grind
   have rb : reducedBase t p = roundDown100 z.floor := by
     rw [reducedBase, show baseAfterLoss t p = taxBase t p by rfl, nd, hb, show z - 0 = z by grind]
   have income : taxableIncome t p = (r : Rat) := by
@@ -74,16 +74,22 @@ theorem tradeLevy_mono (p : Params) [p.Enacted] {a b : Int} (lower : 0 ≤ a) (h
   grind
 
 def tradeCut (p : Params) : Int := match p.period with
+  | .tax2022 => 601750
   | .tax2023 => 613750
   | .tax2024 => 649750
   | .tax2025 => 677000
   | .tax2026 => 684250
   | .tax2027 => 692500
 
+/-- § 7a odst. 1 a § 2a: pro samotnou zivnost s 60% vydaji. -/
+def tradeMaximum (p : Params) : Int :=
+  if p.period.year < 2023 then firstBandLimit else firstBandFlatRateLimit
+
 /-- Rocni odvody prvniho pasma jsou prisne nizsi prave od nalezene hranice, pro vsechny
 celokorunove trzby v rozsahu pasma a pro vsechna vyhlasena obdobi. -/
-theorem trade_flat_cheaper_iff (p : Params) [p.Enacted] (r : Int) (lo : 0 ≤ r) (hi : r ≤ firstBandFlatRateLimit) :
+theorem trade_flat_cheaper_iff (p : Params) [p.Enacted] (r : Int) (lo : 0 ≤ r) (hi : r ≤ tradeMaximum p) :
     annualAmount p .first 12 < tradeLevy p r ↔ tradeCut p ≤ r := by
+  have hi : r ≤ firstBandFlatRateLimit := Int.le_trans hi (by enacted_cases p <;> decide)
   have h0 : 0 ≤ tradeCut p - 1 := by enacted_cases p <;> decide
   have h1 : tradeCut p ≤ firstBandFlatRateLimit := by enacted_cases p <;> decide
   have below : tradeLevy p (tradeCut p - 1) ≤ annualAmount p .first 12 := by enacted_cases p <;> decide +kernel

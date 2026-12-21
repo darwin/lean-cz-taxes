@@ -81,7 +81,13 @@ abbrev FlatRow := String × (FlatRegime → Zdp.PausalniRezim.Result → String)
 def flatRows (p : Params) : List FlatRow :=
   let amount (field : Zdp.PausalniRezim.Amounts → String) (r : Zdp.PausalniRezim.Result) :=
     (r.amounts.map field).getD "-"
-  let head : List FlatRow := [("pausalni: rozhodne prijmy § 2a/5", fun _ r => fmtAmount r.income),
+  let single := p.period.year < 2023
+  let head : List FlatRow := if single then [
+    ("pausalni: prijmy § 7a/1", fun _ r => fmtAmount r.income),
+    ("pausalni: splnen prijmovy limit § 2a/1", fun _ r => if r.admissible.isEmpty then "ne" else "ano"),
+    ("pausalni: mesicu v rezimu § 7a/5", fun f _ => toString f.months),
+    ("pausalni: mesicni zaloha § 38lk", fun _ r => fmt r.monthlyAdvance)]
+    else [("pausalni: rozhodne prijmy § 2a/5", fun _ r => fmtAmount r.income),
    ("pausalni: pripustna pasma § 2a/5", fun _ r => bandList r.admissible),
    ("pausalni: zvolene pasmo § 2a/1", fun f _ => toString f.chosen.number),
    ("pausalni: oznamene pasmo § 38ldb", fun f _ => (f.notified.map (toString ·.number)).getD "-"),
@@ -94,23 +100,26 @@ def flatRows (p : Params) : List FlatRow :=
   let tail : List FlatRow := [
    ("pausalni: uhrn zaloh § 38lk", fun _ r => fmt r.advances),
    ("pausalni: dan rovna pausalni § 7a/1", fun _ r =>
-     if r.amounts.isSome then "ano" else if r.onlyMinorOtherIncome then "ne (pism. a)"
+     if r.amounts.isSome then "ano" else if single || r.onlyMinorOtherIncome then "ne (pism. a)"
      else if r.failures.contains .bandIncome then "ne (pism. a, b)" else "ne (pism. b)"),
    ("pausalni: posuzovana pasma § 7a", fun _ r => bandList r.considered),
    ("pausalni: duvody § 7a", fun _ r => if r.failures.isEmpty then "-" else
      String.intercalate ", " (r.failures.map fun
-       | .bandIncome => "prijmy nad pasmo"
+       | .bandIncome => if single then "prijmy nad limit" else "prijmy nad pasmo"
        | .employment => "zamestnani"
        | .otherIncome => "uhrn § 8 az 10")),
    ("pausalni: pasmo pausalni dane § 7a/6", fun _ => amount fun a => toString a.band.number),
-   ("pausalni: pausalni dan § 7a/6", fun _ => amount fun a => fmt a.tax),
+   (if single then "pausalni: pausalni dan § 7a/5" else "pausalni: pausalni dan § 7a/6", fun _ => amount fun a => fmt a.tax),
    ("pausalni: duchodove pojistne § 5b/3", fun _ => amount fun a => fmt a.pension),
    ("pausalni: zdravotni pojistne § 3a/5", fun _ => amount fun a => fmt a.health),
    ("pausalni: dan a pojistne za rok", fun _ => amount fun a => fmt a.total),
    ("pausalni: rozdil rocniho modelu proti zaloham", fun _ r => (r.settlement.map fmt).getD "-"),
-   ("pausalni: saldo pri radne uhrade stejneho pasma", fun f r =>
+   (if single then "pausalni: saldo pri radne uhrade" else "pausalni: saldo pri radne uhrade stejneho pasma", fun f r =>
      ((r.costIfPaidInFull f.chosen).map fun cost => fmt (cost - r.advances)).getD "-")]
-  head ++ surcharge ++ tail
+  let shown := if single then tail.filter fun row =>
+    row.1 != "pausalni: posuzovana pasma § 7a" && row.1 != "pausalni: pasmo pausalni dane § 7a/6"
+    else tail
+  head ++ surcharge ++ shown
 
 /-- Skutecne zaplacene casti pausalnich zaloh a vysledky priznani a obou prehledu. -/
 def balanceRows : List (String × (CzLaw.Zdp.PausalniRezim.PaidAdvances → CzLaw.Zdp.PausalniRezim.Balances → Int)) := [
@@ -133,9 +142,9 @@ def advanceCells (r : Assessment) : List String :=
 
 def balanceLabels : List String := ["doplatek/preplatek DPFO (r. 91)", "podat priznani § 38g"]
 def personalRows (p : Params) : List (String × (Personal → Bool) × (Personal → Int)) :=
-  let spouse := if p.period == .tax2023 then "sleva na manzela § 35ba" else "sleva na manzela § 35bb"
+  let spouse := if p.period.year ≤ 2023 then "sleva na manzela § 35ba" else "sleva na manzela § 35bb"
   [(spouse, Personal.claimSpouse, spouseCredit)] ++
-    (if p.period == .tax2023 then [
+    (if p.period.year ≤ 2023 then [
       ("sleva na studenta § 35ba", (·.studentMonths != some []), studentCredit p),
       ("skolkovne § 35bb", (!·.preschool.isEmpty), preschoolCredit p)] else [])
 def separateLabels : List String := ["samostatny zaklad § 16a", "dan ze samostatneho zakladu § 16a"]

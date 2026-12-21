@@ -132,9 +132,9 @@ def project (year : Nat) (positions : List Position) (additional : DerivativeInc
   for p in positions do
     if p.physical then lots := (← p.lot (p.attaches policy)) :: lots
     -- Drivejsi nabyti lze dolozit pro cenu a dobu drzby. Dan za takovy rok nepocitame.
-    if p.events.any (fun e => (!p.physical && e.year < 2023) || e.year > 2027 ||
-        e.fees.any (fun f => (!p.physical && f.paid.year.toInt < 2023) || f.paid.year.toInt > 2027)) then
-      throw s!"{p.opening.contract}: mimo podporované roky 2023–2027."
+    if p.events.any (fun e => (!p.physical && e.year < 2022) || e.year > 2027 ||
+        e.fees.any (fun f => (!p.physical && f.paid.year.toInt < 2022) || f.paid.year.toInt > 2027)) then
+      throw s!"{p.opening.contract}: mimo podporované roky 2022–2027."
   let rows := positions.flatMap (·.entries policy)
   let other : List Entry := if additional.proceeds == 0 && additional.cost == 0 then []
     else [⟨"broker.dalsiZbytkove", "", "", "další příjmy", year, .residual, additional⟩]

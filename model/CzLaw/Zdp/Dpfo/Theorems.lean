@@ -176,7 +176,7 @@ theorem employee_zero_tax {e : Int} (h0 : 0 ≤ e) (h : e < 205700) :
   have he : pos e = e := by simp only [pos]; omega
   rw [he]
   simp only [tax16, tax16Halere, DanovyRad.Rounding.roundUpFromHalere, rateThreshold2026, rateBasic, rateHigh,
-    credits35ba, studentCredit, preschoolCredit, show p2026.period = .tax2026 by rfl, spouseCredit, creditTaxpayer, creditSpouse, spouseIncomeLimit, pos,
+    credits35ba, Period.year, studentCredit, preschoolCredit, show p2026.period = .tax2026 by rfl, spouseCredit, creditTaxpayer, creditSpouse, spouseIncomeLimit, pos,
     roundDown100]
   simp
   omega
@@ -244,7 +244,7 @@ theorem deductions_bounds (p : Params) [p.Enacted] (t : Taxpayer) :
   have hg := Rat.intCast_nonneg.mpr (pos_nonneg t.deductions.gifts)
   have hr := Rat.intCast_nonneg.mpr (show 0 ≤ t.deductions.savings p by
     unfold Deductions.savings pos individualSavingsCap retirementCap; split <;> omega)
-  enacted_cases p <;> simp only [deductions, giftDeduction, giftMaxPct2023, giftMaxPct2024, giftMaxPct2025, giftMaxPct2026, giftMaxPct2027, percent] <;>
+  enacted_cases p <;> simp only [deductions, giftDeduction, giftMaxPct2022, giftMaxPct2023, giftMaxPct2024, giftMaxPct2025, giftMaxPct2026, giftMaxPct2027, percent] <;>
     split <;> grind
 
 /-- § 35c odst. 3 a 4: narok vznika prave pri splneni obou dolnich mezi. -/
@@ -266,7 +266,7 @@ theorem positive_bonus_zero_tax (p : Params) [p.Enacted] (t : Taxpayer) (h : 0 <
     (compute p t).taxComputed = 0 ∧ (compute p t).taxDue = 0 := by
   have eligible := (positive_bonus_iff p t).mp h
   simp only [compute, bonusMin] at eligible ⊢
-  unfold assessedTax
+  simp only [assessedTax]
   split <;> (try split) <;> omega
 
 /-! ## § 7 — pausalni vydaje -/

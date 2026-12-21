@@ -13,7 +13,7 @@ Uložení hypotézy do plánu tuto sílu opory nemění.
 ## Období
 
 Porovnali jsme text dotčených odstavců ve všech osmnácti [uložených zněních ZDP](../sources/esbirka/sb-1992-586/)
-pro roky 2023–2027. U všech období je třeba nejprve prověřit, že příjem nepatří do jiné části zákona.
+pro roky 2022–2027. U všech období je třeba nejprve prověřit, že příjem nepatří do jiné části zákona.
 Od roku 2024 se znění § 10 odst. 1 písm. b) bodu 3, odst. 3 písm. a), odst. 5, § 5 odst. 1, § 24 odst. 7 písm. c)
 a § 38 odst. 1 pro toto porovnání nemění. Výčet výluk v § 10 odst. 3 písm. a) zahrnuje písm. b).
 Samotné zařazení do § 10 proto ještě nedává nárok na osvobození.

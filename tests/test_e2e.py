@@ -32,7 +32,7 @@ def annual_evidence(year):
 
 
 def expect_earlier_periods(result):
-    """Pro puvodni doklady 0019, 0023 a 0024 doplnime jen zmeny souvisejici s roky 2023 a 2024."""
+    """Pro puvodni doklady 0019, 0023 a 0024 doplnime jen zmeny souvisejici s roky 2022 az 2024."""
     for doc in snapshots.documents(result):
         citations, catalogue = annual_evidence(doc["rok"])
         rules = doc["pravidla"]
@@ -52,7 +52,7 @@ def expect_earlier_periods(result):
                     row["deklarace"] = sorted([*row["deklarace"], key])
                 for view in row.get("pouziteVyklady", []):
                     if view["otazka"] == "derivatives.grouping":
-                        view["roky"][:0] = [2023, 2024]
+                        view["roky"][:0] = [2022, 2023, 2024]
         # Posunuly se radky v definicich. U jednotlivych vykladu nadale kontrolujeme soubor i obsah.
         for key, entry in doc["vyklady"].items():
             entry["radek"] = model_notes()[key]["radek"]
@@ -62,7 +62,7 @@ def expect_earlier_periods(result):
                 if correction["id"] == "formular.koeficient-zapoctu" and correction["overenoProObdobi"] == [2025, 2026]:
                     correction["overenoProObdobi"].insert(0, 2024)
                 if correction["overenoProObdobi"] == [2024, 2025, 2026]:
-                    correction["overenoProObdobi"].insert(0, 2023)
+                    correction["overenoProObdobi"][:0] = [2022, 2023]
         # Vazby na vety i jejich zdrojove polohy odpovidaji dnesnimu katalogu Leanu.
         proofs.attach(doc, catalogue)
 

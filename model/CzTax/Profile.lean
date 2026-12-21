@@ -191,6 +191,8 @@ def parseFlatRegime (p : Params) (j : InputObj) : Except String (Option FlatRegi
     | _ => throw s!"{o.path}.{key} musí být 1, 2 nebo 3"
   let chosen ← band "pasmo"
   let notified ← if (o.fields.get? "oznamenePasmo").isSome then some <$> band "oznamenePasmo" else pure none
+  if p.period.year < 2023 && (chosen != .first || notified.isSome) then
+    throw s!"{o.path}: do roku 2022 zadejte pasmo 1 bez oznamenePasmo"
   let some months := (natValue (o.field "mesicu" (toJson 12))).filter (fun m => 1 ≤ m && m ≤ 12)
     | throw s!"{o.path}.mesicu musí být počet měsíců 1 až 12"
   let surcharge ← flag o "prirazka"

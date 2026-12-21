@@ -65,7 +65,7 @@ def flow (year : Int) (start : Option PlainDate) (bills : List Bill) (purchases 
     ("proRocniModel", Json.mkObj [("prijmy", toJson (rounded selfIncome)), ("vydaje", toJson (rounded selfExpense)),
       ("vynosy", toJson (rounded companyRevenue)), ("naklady", toJson (rounded companyExpense))])]
 
-def keys := ["rok", "keDni", "obrat2022", "obrat2023", "platceOd", "rozhodnuti", "volba", "ctvrtletne", "pokracovani", "minulyObrat",
+def keys := ["rok", "keDni", "obrat2021", "obrat2022", "obrat2023", "platceOd", "rozhodnuti", "volba", "ctvrtletne", "pokracovani", "minulyObrat",
   "oznameno", "nespolehlivyOd", "vyjimka", "skupina", "zauctovani", "prodeje", "nakupy", "opravy", "vyporadani"]
 
 def compute (data : Json) : Except String Json := do

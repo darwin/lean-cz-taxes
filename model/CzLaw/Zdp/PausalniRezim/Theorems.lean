@@ -4,7 +4,7 @@ import CzLaw.SocialniPojistne.Osvc.Theorems
 /-!
 # CzLaw.Zdp.PausalniRezim.Theorems — vlastnosti pausalniho rezimu
 
-Obecne vety plati pro kazde obdobi modelu, kazde pasmo, kazdy pocet mesicu a kazdou skladbu prijmu.
+Vety o trech pasmech pouzivaji pravidla od roku 2023.
 Cast o roce 2026 overuje pausalni zalohy zverejnene Financni spravou, jejich snizeni od cervence
 2026, rocni castky pasem a srovnani se dvema zpusoby bezneho zdaneni z `examples/`.
 -/
@@ -27,7 +27,7 @@ theorem incomeLimit_mono (s : SelfEmployed) (h : 0 ≤ s.trade) :
     incomeLimit s .first ≤ incomeLimit s .second ∧ incomeLimit s .second ≤ incomeLimit s .third := by
   have craft := mostly_craft h
   cases hc : mostly s s.craft <;> cases ht : mostly s (s.craft + s.trade) <;>
-    simp_all [incomeLimit, firstBandLimit, firstBandFlatRateLimit, firstBandCraftLimit, secondBandLimit,
+    simp_all [incomeLimit, show ¬ p2026.period.year < 2023 by decide, firstBandLimit, firstBandFlatRateLimit, firstBandCraftLimit, secondBandLimit,
       secondBandFlatRateLimit, thirdBandLimit]
 
 /-- Kdo nepresahl rozhodne prijmy pasma, nepresahl ani rozhodne prijmy kazdeho vyssiho pasma. -/
@@ -43,7 +43,7 @@ ze samostatne cinnosti prijmy s vydaji 80 %, maji vsechna tri pasma stejne rozho
 Nejlevnejsi prvni pasmo je mu tak pristupne vzdy, kdyz je pristupne nektere pasmo. -/
 theorem craft_limits (s : SelfEmployed) (h : 0 ≤ s.trade) (c : mostly s s.craft = true) :
     Band.all.map (incomeLimit s) = [2000000, 2000000, 2000000] := by
-  simp [Band.all, incomeLimit, c, mostly_craft h c, firstBandCraftLimit, secondBandFlatRateLimit,
+  simp [Band.all, incomeLimit, show ¬ p2026.period.year < 2023 by decide, c, mostly_craft h c, firstBandCraftLimit, secondBandFlatRateLimit,
     thirdBandLimit]
 
 /-! ## Pausalni dan -/
@@ -61,7 +61,7 @@ theorem flatTaxBand_spec {t : Taxpayer} {chosen b : Band} {notified : Option Ban
   unfold flatTaxBand at h
   split at h
   · have mem := List.mem_of_find?_eq_some h
-    exact ⟨by simpa using mem, List.find?_some h⟩
+    exact ⟨by simpa using mem, List.find?_some (p := fun b => withinBand (activityForBands t) b p2026) h⟩
   · contradiction
 
 /-- § 7a odst. 1 pism. b): s prijmy ze zamestnani zahrnovanymi do zakladu dane neni dan rovna

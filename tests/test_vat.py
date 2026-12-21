@@ -146,6 +146,23 @@ class VatTests(unittest.TestCase):
             if "obrat" in expected:
                 self.assertEqual(state["obrat"], expected["obrat"])
 
+    def test_rolling_transition(self):
+        def start(month, amount):
+            sold = sale(date=f"2022-{month:02}-01", price=amount)
+            return vat(rok=2022, obrat2021=[], prodeje=[sold])["registrace"]["platceOd"]
+
+        self.assertIsNone(start(10, 1000000))
+        self.assertEqual(start(10, 1000001), "2022-12-01")
+        for month in (11, 12):
+            self.assertIsNone(start(month, 2000000))
+            self.assertEqual(start(month, 2000001), f"2023-0{month - 10}-01")
+        for year in [2022]:
+            prior = {f"obrat{year-1}": [dict(mesic=2, obrat=1000000)]}
+            for month in [1, 2]:
+                sold = sale(date=f"{year}-0{month}-01", price=1)
+                state = vat(rok=year, prodeje=[sold], **prior)["registrace"]
+                self.assertEqual(state["platceOd"], f"{year}-03-01" if month == 1 else None)
+
     def test_rolling(self):
         prior = [dict(mesic=2, obrat=1500000), dict(mesic=11, obrat=200000)]
         first = sale(date="2024-01-03", price=300000)
