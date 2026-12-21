@@ -15,7 +15,7 @@ Za reprezentaci přičte 25 000 Kč a za pozdě uhrazené pojistné dalších 10
 ## Vstup a výsledek
 
 Povinná pole jsou `druh` s hodnotou `sro`, `rezident` s hodnotou `true`, data `od`, `do` včetně krajních dnů
-a účetní `vysledek` před daní se znaménkem v celých Kč. Podporujeme začátek v letech 2025–2027,
+a účetní `vysledek` před daní se znaménkem v celých Kč. Podporujeme začátek v letech 2024–2027,
 kalendářní a hospodářský rok a kratší přechod při změně roku, vždy celé měsíce.
 Výstupem je JSON. Odděluje výsledek `poUpravach`, `odecetZtrat`, `zaklad`, částku `zaokrouhleno`
 na tisíce Kč dolů a daň z obecného (`danObecna`) i samostatného základu (`danSamostatna`).
@@ -54,6 +54,11 @@ Předešlé vedlejší výdaje a zhodnocení už znovu nepřičítejte. V daném
 zůstatkovou cenu a její uplatnění. M1 skupiny 2 od roku 2024 má limit 2 000 000 Kč pro poměrné
 uznání odpisů. U metody `mimoradna` potvrďte `prvniOdpisovatel` a `bezemisni`. První dvanáctiměsíční
 úsek začne měsíc po zařazení. Zhodnocení takového vozidla má vlastní kartu.
+
+Do výpočtu za rok 2024 lze přenést i starší běžný majetek se stavem k počátku období.
+U karet M1 a mimořádných odpisů podporuje nástroj zařazení od 1. ledna 2024.
+U [propojených let](vstup/roky.md) se ze staršího zisku přenáší pouze nevyplacený zůstatek.
+O rozdělení zisku právě skončeného období se rozhoduje samostatně.
 
 ## Přenos ztráty
 

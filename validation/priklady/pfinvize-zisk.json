@@ -1,0 +1,28 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Podvojné účetnictví v praxi, oddíly 10.3 a 10.4, výplata celého zisku majiteli",
+    "url": "https://pfinvize.cz/edu/ucetnictvi#:~:text=Z%201%20000%20000%20K%C4%8D%20zisku"
+  },
+  "prikaz": "sro",
+  "radky": {
+    "zisk": {"nazev": "Zisk před daní", "model": "zisk"},
+    "dan": {"nazev": "Daň společnosti", "model": "dividenda.corporateTax"},
+    "vyplaceno": {"nazev": "Vyplacený podíl", "model": "dividenda.dividend"},
+    "srazka": {"nazev": "Sražená daň", "model": "dividenda.withholding"},
+    "cisty": {"nazev": "Čistý příjem majitele", "model": "dividenda.net"}
+  },
+  "priklady": [
+    {
+      "nazev": "Jediný společník bez mzdy",
+      "popis": "Příklad před oddílem 10.4 a první řádek tabulky 10.2. Společnost vyplatí celý zisk po dani jednomu českému rezidentovi. Základ před zaokrouhlením odpovídá zisku.",
+      "obdobi": 2026,
+      "obdobiModelu": 2024,
+      "overeno": "2026-12-21",
+      "srovnatelnost": "Pro tento výpočet platí v obou letech stejné znění § 21 odst. 1 a § 36 odst. 2 písm. b) ZDP. Společník nepobírá mzdu a neuplatňuje se osvobození. Neporovnáváme mzdové varianty ani čas rozhodnutí o výplatě.",
+      "vstup": {"rok": 2024, "zisk": 1000000, "mesicniMzda": 0},
+      "zadano": {"zisk": 1000000},
+      "hodnoty": {"zisk": 1000000, "dan": 210000, "vyplaceno": 790000, "srazka": 118500, "cisty": 671500}
+    }
+  ]
+}

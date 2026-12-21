@@ -753,6 +753,32 @@ varianta Smlouva z Bez smlouvy
         self.assertEqual(json.loads(self.cli("preloz", source)), example("roky-holdingu"))
         self.assertIn("roky", self.cli("spocitej", source, error=True))
 
+    def test_companies_from_2024(self):
+        def entry(year, profit, loss):
+            plan = payout_plan(dilna=(100, 0), most=(100, 900000))
+            variant, = plan["varianty"]
+            fields = variant["udaje"]
+            fields["dilna"].update(vysledekPredMzdou=loss)
+            fields["most"].update(vysledekPredMzdou=profit)
+            if year == 2024:
+                fields["most"]["vyplataZisku"] = 500000
+                fields["dilna"]["dppo"] = {"stanovenaZtrata": -loss}
+            else:
+                for key in ("dilna", "most"):
+                    del fields[key]["starsiZisk"]
+            return dict(rok=year, varianta=dict(variant, subjekty=plan["subjekty"]))
+
+        data = dict(druh="propojeny", roky=[entry(2024, 1000000, -60000), entry(2025, 0, 40000)])
+        first, second = linked_years.calculate(data, "dppo", ["dilna"], True)["roky"]
+        firm = first["vysledek"]["varianty"][0]["firmy"]["most"]
+        self.assertEqual((firm["dan"], firm["poDani"], firm["nerozdeleno"]), (210000, 790000, 400000))
+        row, = second["vysledek"]["varianty"]
+        previous = row["udaje"]["most"]
+        self.assertEqual((previous["starsiZisk"], previous["dppo"]["predchoziDan"]), (400000, 210000))
+        losses = row["firmy"]["dilna"]["evidenceZtrat"]["drivejsi"]
+        self.assertEqual([(r["uplatneno"], r["dalsi"]) for r in losses], [(40000, 20000)])
+        self.assertEqual(compute(second["vstup"])["varianty"][0]["firmy"], row["firmy"])
+
     def test_retained_profit_from_previous_year(self):
         data = example("roky-holdingu")
         _, second, third = data["roky"]

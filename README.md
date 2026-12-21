@@ -118,7 +118,7 @@ nebo [pracovní přiznání v EPO](doc/epo.md). [Další příklady podle situac
 | [Pravidla](doc/overeni.md#citace) | 410 | Deklarace s citací pravidla včetně konstant |
 | [Důkazy](doc/overeni.md#věty) | 289 | Veřejné věty v Leanu, z toho 172 obecných a 117 konkrétních příkladů |
 | [Citace](doc/overeni.md#citace) | 992 | Úryvky porovnávané s e-Sbírkou včetně podmínek a výluk |
-| [Vnější případy](doc/overeni.md#přehled-a-pokrytí) | 266 | Syntetická zadání s doloženým výsledkem včetně vysvětlených odchylek |
+| [Vnější případy](doc/overeni.md#přehled-a-pokrytí) | 267 | Syntetická zadání s doloženým výsledkem včetně vysvětlených odchylek |
 
 <!-- rozsah:konec -->
 
