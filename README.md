@@ -147,6 +147,10 @@ Na [příkladu dílny](examples/scenare/roky-historie.md) uvidíte, jak se mezi 
 
 <!-- rozsah:konec -->
 
+**Model včetně důkazů píšou jazykové modely.** Který z nich změnu napsal, uvádí historie commitů.
+Výsledky proto opíráme o tři kontroly níže. Správnost výkladu zákona z nich neplyne, a tak zapisujeme
+[předpoklady a zjednodušení](doc/hranice-modelu.md) i [sporná místa](doc/otazky.md).
+
 - **Pravidla a důkazy.** [CzLaw](model/CzLaw/README.md) obsahuje spustitelná pravidla a
   [věty o jejich vlastnostech](doc/vysledky.md). Jejich důkazy ověřuje jádro Leanu.
   V [dokladu](doc/vystup.md#věty-k-použitým-pravidlům) zjistíte, která pravidla věta zmiňuje,
@@ -185,6 +189,9 @@ and comparisons with published examples. By default, personal income tax calcula
 [corrections](model/CzFixes/README.md) verified against Czech electronic tax forms for 2020–2026.
 The model flags corrections for later years and estimates as unverified. To disable corrections,
 set `korekce = "zadne"` after the year and before the first variant.
+
+Language models write the model, including its proofs. [What Lean proves](doc/what-lean-proves.md) separates
+the proofs from checks against the statutes, comparisons with official forms and our own reading of the law.
 
 ## Licence
 
