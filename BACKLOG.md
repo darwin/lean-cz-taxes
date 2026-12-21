@@ -4,7 +4,21 @@
 
 ## Připraveno
 
-Zatím prázdné. Další náměty jsou [k posouzení](#k-posouzení).
+### Rok 2022
+
+Jediná paušální daň a přechod obratu na dva miliony.
+V [roce 2022](https://financnisprava.gov.cz/cs/financni-sprava/novinky/novinky-2021/zmena-castky-pausalni-dane-a-pausalnich)
+je jen jedna paušální záloha. Změnu hranice obratu nelze vázat na 1. leden 2023.
+Přechodná ustanovení se uplatní už při posouzení listopadu a prosince 2022.
+Před rozšířením výpočtu projdeme 29 účinných znění čtrnácti předpisů a přechodná ustanovení.
+Poté zkontrolujeme jednotlivé výpočty a přenos do roku 2023. Nakonec porovnáme výsledky s formuláři.
+
+1. [Znění předpisů a parametry](backlog/backlog_2022_zdroje.md)
+2. [Příjmy, pojistné a povinnost přiznání](backlog/backlog_2022_prijmy.md)
+3. [Paušální režim do jednoho milionu](backlog/backlog_2022_pausal.md)
+4. [Firmy, starší obrat a změna mezi listopadem a prosincem](backlog/backlog_2022_firmy.md)
+5. [Kalendář a šest navazujících období](backlog/backlog_2022_roky.md)
+6. [Dobové formuláře a korekce](backlog/backlog_2022_overeni.md)
 
 ## K posouzení
 
