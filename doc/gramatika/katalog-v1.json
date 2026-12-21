@@ -49,7 +49,7 @@
     "poplatky": {"povinne": ["id", "prodej"], "sloupce": ["ucet", "den", "mena", "kurz", "jednotek", "castka", "castkaKc", "metodaKurzu"], "rodic": "udalosti"},
     "prodeje": {"povinne": ["id"], "sloupce": ["druh", "datum", "vystaveno", "smluvniDen", "rezim", "mimoradnyProdejMajetku", "sazba", "zarazeni", "puvod", "cena", "sDani", "vedlejsi", "sleva"]},
     "nakupy": {"povinne": ["id"], "sloupce": ["datum", "vystaveno", "doruceno", "zaklad", "dan", "sazba", "ucel", "zaplaceno", "majetek", "puvodneCtvrtletne"]},
-    "opravy": {"povinne": ["id"], "sloupce": ["puvodni", "duvod", "datum", "zaklad", "vystaveno", "usili", "zjisteno", "doruceno", "spravnaSazba", "zaplaceno", "protistranaCtvrtletne"]},
+    "opravy": {"povinne": ["id"], "sloupce": ["puvodni", "duvod", "datum", "zaklad", "vystaveno", "usili", "zjisteno", "doruceno", "spravnaSazba", "zaplaceno", "protistranaCtvrtletne", "puvodneCtvrtletne"]},
     "vyporadani": {"povinne": ["id"], "sloupce": ["obdobi", "datum", "odvod", "vratka"]},
     "platby": {"povinne": ["id", "prodej"], "sloupce": ["datum", "castka", "urcite", "sazba"], "rodic": "prodeje"},
     "uplatneni": {"povinne": ["id", "nakup"], "sloupce": ["obdobi", "castka", "podano", "ctvrtletne"], "rodic": "nakupy"}
@@ -1102,9 +1102,10 @@
       "pravidlo": "Zadávejte bez vlastního roku. ID dokladů jsou jedinečná. U pojmenovaných řádků s idZKlice pole id uvnitř vynechte.",
       "pole": {
         "keDni": {"typ": "datum", "priVynechani": "Konec roku."},
+        "obrat2023": {"typ": {"seznam": "mesicObratu"}, "priVynechani": "Neznámý obrat. Pro neplátce na začátku roku 2024 při výpočtu za tento rok nebo s plněními z něj povinný.", "popis": "Únor až prosinec 2023. Prázdný seznam potvrzuje nulu."},
         "platceOd": {"typ": "datum", "priVynechani": "Nezadáno.", "vylucuje": ["rozhodnuti"]},
         "rozhodnuti": {"typ": "datum", "priVynechani": "Nezadáno.", "vylucuje": ["platceOd"], "popis": "Den oznámení rozhodnutí."},
-        "volba": {"typ": "datum", "priVynechani": "Nezadáno."},
+        "volba": {"typ": "datum", "priVynechani": "Nezadáno.", "popis": "Dřívější vznik plátcovství od roku 2025."},
         "oznameno": {"typ": "datum", "priVynechani": "Nezadáno."},
         "nespolehlivyOd": {"typ": "datum", "priVynechani": "Nezadáno."},
         "ctvrtletne": {"typ": "priznak", "vychozi": false},
@@ -1117,6 +1118,15 @@
         "nakupy": {"typ": [{"seznam": "nakup"}, {"mapa": "nakup", "klic": "řádek", "idZKlice": true}], "vychozi": [], "popis": "Také z místního CSV."},
         "opravy": {"typ": [{"seznam": "oprava"}, {"mapa": "oprava", "klic": "řádek", "idZKlice": true}], "vychozi": [], "popis": "Také z místního CSV."},
         "vyporadani": {"typ": [{"seznam": "vyporadani"}, {"mapa": "vyporadani", "klic": "řádek"}], "vychozi": [], "popis": "Také z místního CSV."}
+      }
+    },
+    "mesicObratu": {
+      "zdroj": "model/CzTax/Vat/Returns.lean",
+      "pravidlo": "Uveďte každý měsíc s kladným obratem právě jednou. Ostatní měsíce mají nulový obrat.",
+      "pole": {
+        "mesic": {"typ": "mesic", "povinne": true, "popis": "Únor až prosinec (2 až 12)."},
+        "obrat": {"typ": "halere", "povinne": true},
+        "jenBezNaroku": {"typ": "priznak", "vychozi": false, "popis": "V měsíci jen osvobozená plnění bez nároku na odpočet."}
       }
     },
     "dphPlanu": {
@@ -1171,7 +1181,7 @@
         "sazba": {"typ": "cislo", "hodnoty": [12, 21], "povinne": true},
         "ucel": {"typ": "text", "hodnoty": ["plny", "bezNaroku", "reprezentace"], "povinne": true, "popis": "Smíšené využití model odmítne."},
         "majetek": {"typ": "priznak", "vychozi": false},
-        "puvodneCtvrtletne": {"typ": "priznak", "vychozi": false, "popis": "U nároku z roku 2024 zadejte výslovně."},
+        "puvodneCtvrtletne": {"typ": "priznak", "priVynechani": "Podle režimu běžného roku. Při přenosu nároku z roku 2024 zadejte výslovně."},
         "uplatneni": {"typ": [{"seznam": "uplatneni"}, {"mapa": "uplatneni", "klic": "řádek"}], "vychozi": [], "popis": "V CSV se připojuje k dokladu podle jeho ID."}
       }
     },
@@ -1198,7 +1208,8 @@
         "zaklad": {"typ": "halere", "priVynechani": "Nezadáno.", "popis": "Vynechte u storna a chyby.", "povinneKdyz": {"duvod": ["sleva", "vraceni", "zvyseni"]}},
         "spravnaSazba": {"typ": "cislo", "hodnoty": [12, 21], "priVynechani": "Nezadáno.", "popis": "Jen u chyby.", "povinneKdyz": {"duvod": "chyba"}},
         "zaplaceno": {"typ": "datum", "priVynechani": "Nezadáno."},
-        "protistranaCtvrtletne": {"typ": "priznak", "vychozi": false}
+        "protistranaCtvrtletne": {"typ": "priznak", "priVynechani": "Měsíční režim. U opravy nákupu z roku 2024 v pozdějším roce je režim dodavatele povinný."},
+        "puvodneCtvrtletne": {"typ": "priznak", "priVynechani": "Podle režimu běžného roku. U opravy prodeje z roku 2024 v pozdějším roce povinné."}
       }
     },
     "vyporadani": {

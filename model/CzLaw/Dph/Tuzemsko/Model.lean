@@ -65,9 +65,10 @@ structure Turn where
 def included (x : Turn) : Bool :=
   !x.unusualAsset && [Kind.taxable, .exemptCredit, .exemptIncluded].contains x.kind
 
-/-- § 94 odst. 1 a 2. Den prekroceni se nezapocte. -/
+/-- § 94 odst. 1 a 2: do konce roku 2024 patnact dnu po konci mesice, pote deset pracovnich dnu. -/
 def application (event : PlainDate) : PlainDate :=
-  (List.range 10).foldl (fun d _ => lastDay (d.addDays 1)) event
+  if event.year.toInt == 2024 then lastDay (((dayOf 2024 event.month 1).addMonthsClip 1).addDays 14)
+  else (List.range 10).foldl (fun d _ => lastDay (d.addDays 1)) event
 
 structure Status where
   turnover : Registration
@@ -82,23 +83,26 @@ i pri prvnim pozdejsim plneni s narokem. U samotnych osvobozenych plneni bez nar
 se ceka na rozhodne plneni.
 -- MODEL: [vat.status] tuzemska osoba bez zruseni registrace, stav pred prvnim rokem doklada vstup. -/
 def status (year : Nat) (turns : List Turn) (known decision election : Option PlainDate)
-    (deferred : Bool) : Status :=
+    (deferred : Bool) (month : Nat := 12) (earlyChoice := false) : Status :=
   let events := turns.filter fun x => x.date.year.toInt == (year : Int) && included x
-  let r := crossings year (events.map fun x => ⟨x.date, x.amount⟩)
+  let supplies := if year == 2024 then turns.filter included else events
+  let r := crossings year (supplies.map fun x => ⟨x.date, x.amount, x.kind != .exemptIncluded⟩) month
   let taxable := events.foldl (fun acc x =>
     if x.kind == .exemptIncluded then acc else firstDate acc (some x.date)) none
   let trigger (d : Option PlainDate) := do return later (← d) (← taxable)
-  let lower := if deferred then taxable else trigger r.lowerCrossing
+  let lower := if year == 2024 then r.liable2024 else if deferred then taxable else trigger r.lowerCrossing
   let upper := trigger r.upperCrossing
   let existing := firstDate known (decision.map (·.addDays 1))
   let first := lower.filter fun d => !active existing d
-  let early := first.any fun d => election.any fun e => day d ≤ day e && day e ≤ day (application d)
+  let early := year != 2024 && first.any fun d =>
+    earlyChoice || election.any fun e => day d ≤ day e && day e ≤ day (application d)
   let mandatory := if deferred || early then lower.map (·.addDays 1)
     else if lower.isSome then r.starts false else none
   let obligated := if !deferred && !early then (upper.map (·.addDays 1)).orElse (fun _ => mandatory) else mandatory
   let start := firstDate existing obligated
   let second := upper.filter fun d => first != some d && !active start d
-  ⟨r, first, second, start, early, taxable.isNone && r.lowerCrossing.isSome⟩
+  let exempt := if year == 2024 then r.liable2024.isNone else taxable.isNone
+  ⟨r, first, second, start, early, exempt && r.lowerCrossing.isSome⟩
 
 inductive Delivery where
   | service | goods | part | work

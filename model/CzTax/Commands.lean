@@ -102,20 +102,25 @@ def deadlinesCommand (data : Json) : Except String String := do
 
 def vatCommand (data : Json) : Except String String := do
   if !(data.getObjVal? "plneni").isOk && !(data.getObjVal? "drivejsiPlatcovstvi").isOk then return ← Vat.command data
-  let root ← inputObj "$" data ["rok", "drivejsiPlatcovstvi", "plneni"]
+  let root ← inputObj "$" data ["rok", "drivejsiPlatcovstvi", "obrat2023", "plneni"]
   let year := (← requiredAmount root "rok").toNat
-  if year < 2025 || (Params.ofYear? year).isNone then throw s!"nepodporované období {year} pro obrat DPH"
+  if (Params.ofYear? year).isNone then throw s!"nepodporované období {year} pro obrat DPH"
   let early ← flag root "drivejsiPlatcovstvi"
   let .arr entries := root.field "plneni" .null | throw "$.plneni musí být seznam"
   let supplies ← entries.toList.zipIdx.mapM fun (value, i) => do
     let a ← inputObj s!"$.plneni[{i}]" value ["datum", "uplata"]
     let date ← requiredDate a "datum"
-    if date.year.toInt != (year : Int) then throw s!"{a.path}.datum patří do jiného roku"
+    if date.year.toInt != (year : Int) && !(year == 2025 && date.year.toInt == 2024) then
+      throw s!"{a.path}.datum patří do jiného roku"
     if (a.fields.get? "uplata").isNone then throw s!"{a.path}.uplata je povinná"
-    return { date, amount := ← centAmount a "uplata" : CzLaw.Dph.Registrace.Supply }
-  let r := CzLaw.Dph.Registrace.crossings year supplies
-  let day := ((r.starts early).map toString).getD "nevzniká"
-  return s!"Obrat za rok {year}: {fmtAmount r.turnover} Kč\nPlátcovství DPH: {day}"
+    return { date, amount := ← centAmount a "uplata", kind := .taxable, unusualAsset := false : CzLaw.Dph.Tuzemsko.Turn }
+  let prior ← Vat.history root year supplies
+  let s ← Vat.register root year (prior ++ supplies) 12 early
+  let day := (s.start.map toString).getD "nevzniká"
+  let limit := if year == 2024 then
+    "Přihláška do: " ++ ((s.first.map (toString ∘ CzLaw.Dph.Tuzemsko.application)).getD "nevzniká") ++ "\n"
+    else ""
+  return s!"Obrat za rok {year}: {fmtAmount s.turnover.turnover} Kč\n{limit}Plátcovství DPH: {day}"
 
 /-- Body, ve kterych se meni sklon ciste castky podle mesicni mzdy, serazene podle mzdy. -/
 def wageBreakpoints (p : Params) (profit : Int) (months : Nat) (person : Personal) (lo hi : Nat) : List (String × Nat) :=

@@ -2905,10 +2905,19 @@ class CommandLineTests(unittest.TestCase):
         bounds = {b["id"]: b["mez"] for b in data({"osvc": {"zivnost": 1200000}, "pojistne": insurance})["varianty"][0]["hranice"]}
         self.assertEqual(bounds["vyssiSazba"], 1859868)
 
-    def test_2024_vat_unavailable(self):
-        for fields, part in (({"plneni": []}, "obrat DPH"), ({"prodeje": []}, "DPH")):
+    def test_2024_vat(self):
+        def run(**fields):
             self.input.write_text(json.dumps(dict(rok=2024, **fields)))
-            self.assert_error(invoke(MODEL_BIN, "dph", self.input), 1, "nepodporované období 2024 pro " + part)
+            return invoke(MODEL_BIN, "dph", self.input)
+        for key in ("plneni", "prodeje"):
+            self.assert_error(run(**{key: []}), 1, "obrat2023")
+        self.assert_error(run(obrat2023=[], plneni=[], drivejsiPlatcovstvi=True), 1, "2025")
+        rows = [dict(datum="2024-01-31", uplata=1000000.01)]
+        result = run(obrat2023=[dict(mesic=2, obrat=1000000)], plneni=rows)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Přihláška do: 2024-02-15", result.stdout)
+        self.assertIn("Plátcovství DPH: 2024-03-01", result.stdout)
+        self.assertIn("Plátcovství DPH: nevzniká", run(obrat2023=[], plneni=rows).stdout)
 
     def test_vat_registration(self):
         def vat(early, *supplies):

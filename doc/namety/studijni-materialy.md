@@ -196,7 +196,7 @@ a [evidencí dokladů](../dph.md#roční-evidence-a-registrace). V testu jsme pr
 576 kombinací zadání, nabízeného data a důvodu. Projekt zatím nemá výukový režim.
 
 Pořadí otázek jsme navrhli ručně. Lean ověřuje, že čtyři větve zapsané níže dávají stejný den jako
-`Registration.starts` pro každý výsledek sledování obratu. Správnost právního výkladu i shodu popisků
+`Registration.starts` pro obrat sledovaný od roku 2025. Správnost právního výkladu i shodu popisků
 v diagramu s kódem musí posoudit člověk.
 
 <details>
@@ -228,15 +228,21 @@ def Reason.day : Reason → Option PlainDate
   | .election d | .automatic d => some (d.addDays 1)
   | .newYear d => some (PlainDate.ofYearMonthDayClip (d.year + 1) 1 1)
 
-theorem sameStart (r : Registration) (early : Bool) :
+theorem sameStart (r : Registration) (early : Bool)
+    (recent : ∀ d ∈ r.lowerCrossing, 2025 ≤ d.year.toInt) :
     (select r early).day = r.starts early := by
-  obtain ⟨_, lower, upper⟩ := r
-  cases lower <;> cases upper <;> cases early <;> rfl
+  obtain ⟨_, _, _, lower, upper⟩ := r
+  cases lower with
+  | none => rfl
+  | some d =>
+    have h := recent d rfl
+    have ne : d.year.toInt ≠ 2024 := by omega
+    cases upper <;> cases early <;> simp [select, Reason.day, Registration.starts, ne]
 
 def april := PlainDate.ofYearMonthDayClip 2026 4 15
 def june := PlainDate.ofYearMonthDayClip 2026 6 16
 def studio (a b : Rat) (early : Bool) : Reason :=
-  select (crossings 2026 [⟨april, a⟩, ⟨june, b⟩]) early
+  select (crossings 2026 [⟨april, a, true⟩, ⟨june, b, true⟩]) early
 
 #guard studio 2100000 436500 false == .newYear april
 #guard studio 2100000 436501 false == .automatic june

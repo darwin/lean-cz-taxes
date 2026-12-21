@@ -6,12 +6,7 @@
 
 ### Rok 2024
 
-[Roční výpočet 2024](doc/hranice-modelu.md#rok-2024), firmy a přenosy do roku 2025 jsou zavedené.
-K [rozsahu roku 2025](doc/overeni.md#pokrytí-podle-roku) zbývá registrace a přiznání k DPH
-a ověření proti dobovým formulářům.
-
-1. [Registrace k DPH, tuzemská plnění a přechod do roku 2025](backlog/backlog_2024_dph.md)
-2. [EPO a nezávislé ověření výsledků za rok 2024](backlog/backlog_2024_overeni.md)
+1. [EPO a nezávislé ověření výsledků za rok 2024](backlog/backlog_2024_overeni.md)
 
 ## K posouzení
 

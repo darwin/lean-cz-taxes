@@ -648,8 +648,12 @@ varianta Smlouva z Bez smlouvy
         values = plan["varianty"][0]["udaje"]
         self.assertIsNone(compute(plan)["varianty"][0]["osoby"]["jan"]["dph"])
         values["jan"]["dph"] = {"potvrzenaNula": True}
-        with self.assertRaisesRegex(ValueError, "nepodporované období 2024 pro DPH"):
+        with self.assertRaisesRegex(ValueError, "obrat2023"):
             compute(dict(plan, rok=2024))
+        values["jan"]["dph"]["obrat2023"] = []
+        old = compute(dict(plan, rok=2024))["varianty"][0]["osoby"]["jan"]["dph"]
+        self.assertEqual((old["rok"], old["priznani"], old["penize"]["tok"]), (2024, [], 0))
+        del values["jan"]["dph"]["obrat2023"]
         values["eva"].update(osvc=dict(zivnost=5000, vydaje="skutecne", skutecneVydaje=0),
                              dph=dict(example("dph")["varianty"][0]["dph"], zahrnuto=False))
         result = compute(plan)

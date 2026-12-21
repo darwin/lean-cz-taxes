@@ -92,7 +92,7 @@ Příkaz `./berne otazky examples/denik/vyhled.md` dohledá, co ještě čeká n
 
 Roční výpočet pro daňového rezidenta podporuje **2024 až 2027**.
 [Rok 2024](doc/hranice-modelu.md#rok-2024) má vlastní pravidla pro dohody, pojistné a investice.
-Registrace k DPH a výpočet z dokladů začínají rokem 2025.
+Při [registraci k DPH v roce 2024](doc/dph.md#obrat-v-roce-2024) doložte také obrat od února 2023.
 [Přehled pokrytí podle roku](doc/overeni.md#pokrytí-podle-roku) ukazuje, co už máme ověřené.
 Pro další roky lze [zadat předpoklady](doc/vstup/roky.md#rok-bez-vyhlášených-parametrů).
 
@@ -115,10 +115,10 @@ nebo [pracovní přiznání v EPO](doc/epo.md). [Další příklady podle situac
 
 | Co ověřujeme | Počet | Co počítáme do přehledu |
 | --- | ---: | --- |
-| [Pravidla](doc/overeni.md#citace) | 410 | Deklarace s citací pravidla včetně konstant |
-| [Důkazy](doc/overeni.md#věty) | 289 | Veřejné věty v Leanu, z toho 172 obecných a 117 konkrétních příkladů |
-| [Citace](doc/overeni.md#citace) | 992 | Úryvky porovnávané s e-Sbírkou včetně podmínek a výluk |
-| [Vnější případy](doc/overeni.md#přehled-a-pokrytí) | 267 | Syntetická zadání s doloženým výsledkem včetně vysvětlených odchylek |
+| [Pravidla](doc/overeni.md#citace) | 412 | Deklarace s citací pravidla včetně konstant |
+| [Důkazy](doc/overeni.md#věty) | 290 | Veřejné věty v Leanu, z toho 172 obecných a 118 konkrétních příkladů |
+| [Citace](doc/overeni.md#citace) | 1018 | Úryvky porovnávané s e-Sbírkou včetně podmínek a výluk |
+| [Vnější případy](doc/overeni.md#přehled-a-pokrytí) | 270 | Syntetická zadání s doloženým výsledkem včetně vysvětlených odchylek |
 
 <!-- rozsah:konec -->
 

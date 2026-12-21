@@ -6,7 +6,7 @@ Co model předpokládá, co přebírá ze vstupu a co nepočítá. Formát vstup
 [Vstupní JSON](vstup.md), výkladová rozhodnutí [Výkladové otázky](otazky.md).
 
 Roční výpočet DPFO včetně mezd a dohod, pojistného OSVČ, OBZP a paušálního režimu pokrývá roky 2024–2027. Pro roky
-2025–2027 lze samostatně spočítat registraci k DPH i daň z tuzemských dokladů. U DPPO rozhoduje začátek kalendářního,
+2024–2027 lze samostatně spočítat registraci k DPH i daň z tuzemských dokladů. U DPPO rozhoduje začátek kalendářního,
 hospodářského nebo kratšího přechodného období. Co se v roce 2027 liší, shrnuje [Rok 2027](#rok-2027). Číselné příklady níže bez
 vyznačeného roku odpovídají výchozímu období 2026.
 
@@ -52,7 +52,9 @@ Předpoklady jednotlivých funkcí označuje v kódu komentář `-- MODEL:`.
   k oznámení získání prostředků na bydlení.
 - Převody kryptoaktiv nemají osvobození podle hodnoty ani délky držby. Na dlouhodobé cenné papíry
   a podíly se ještě nevztahuje strop 40 mil. Kč.
-- Registraci k DPH ani tuzemské doklady za rok 2024 nástroj nepočítá. Ověření korekcí v EPO pro
+- [Obrat pro registraci k DPH](dph.md#obrat-v-roce-2024) zahrnuje až dvanáct po sobě jdoucích měsíců.
+  Samotný roční příjem OSVČ nestačí, proto v roce 2024 vynecháváme orientační upozornění `obratDph`.
+- Ověření korekcí v EPO pro
   tento rok chybí. Pro [čistý model](vstup.md#korekce-podle-formulářů) zvolte `korekce = "zadne"`.
 
 ## Korekce podle formulářů
@@ -536,8 +538,8 @@ Výkladová rozhodnutí modelu (např. „příjem podle § 6 nebo 7“ jako sou
 
 Vstupy · [Obrat pro registraci k DPH](plany.md#obrat-pro-registraci-k-dph)
 
-Krátký vstup `plneni` počítá obrat dosavadního neplátce z tuzemských zdanitelných služeb za jeden rok.
-[Evidence dokladů](dph.md) sleduje tuzemskou osobu v letech 2025–2027 včetně přechodu mezi roky. Předchozí stav a rozhodnutí o
+Krátký vstup `plneni` počítá obrat dosavadního neplátce z tuzemských zdanitelných služeb včetně přechodu do roku 2025.
+[Evidence dokladů](dph.md) sleduje tuzemskou osobu v letech 2024–2027 včetně přechodu mezi roky. Předchozí stav a rozhodnutí o
 dobrovolné registraci přebíráme ze vstupu. Neřešíme zrušení registrace, návrat po ukončení činnosti ani přeshraniční
 režimy. Zahrnutí osvobozených plnění a mimořádného prodeje majetku řešíme pro obrat. [Finanční správa k plátcovství](https://financnisprava.gov.cz/cs/financni-sprava/novinky/novinky-2025/informace-ke-zmenam-v-platcovstvi-dph-2025)
 
@@ -547,16 +549,17 @@ režimy. Zahrnutí osvobozených plnění a mimořádného prodeje majetku řeš
   Sazbu neodvozujeme z popisu zboží. Zaokrouhlujeme daň jedné položky matematicky na haléře
   a každý součet řádku na koruny. Zaokrouhlení hotovosti patří k úhradě. Při různých sazbách
   zúčtujeme zálohy v původních sazbách a doplatek v sazbě při uskutečnění.
-- Uplatnění plného nároku lze rozložit. Dřívější čerpání je nutné doložit. Z roku 2024 přebíráme jen
-  vznik nároku a tehdejší období. Bez údaje o podání předpokládáme podání po konci období do uplynutí
+- Uplatnění plného nároku lze rozložit. Dřívější čerpání je nutné doložit. U přenosu nároku z roku 2024 rozhoduje
+  tehdejší období. Bez údaje o podání předpokládáme podání po konci období do uplynutí
   lhůty. Mimo model zůstává poměrný a krácený odpočet, omezení vybraných vozidel, změny nároku
   při registraci, neuhrazené pohledávky a vstupy se samovyměřením. Nabídka přiznání pokrývá
   řádky 1, 2, 40, 41, 46 a 62 až 65. Nezahrnuje doplňující řádky majetku, osvobození ani hlášení.
-- Oprava navazuje na uskutečněné plnění od roku 2025 s jednou sazbou. U nákupu se předpokládá
+- Oprava navazuje na uskutečněné plnění od roku 2024 s jednou sazbou. U nákupu se předpokládá
   celý odpočet v jediném období nebo žádný nárok. Oprava chybné sazby se týká celé položky.
   Předpokládáme povinnost vystavit opravný doklad, u zvýšení čerpání v nejčasnějším období.
   Pro druhou stranu vycházíme ze stejného původního období a bez další volby z měsíčního režimu.
-  Časové omezení pro cenu po sedmi letech v podporovaných obdobích nenastane.
+  Pro změnu ceny u plnění z roku 2024 kontrolujeme skutečnost do tří let od konce původního období
+  dodavatele. Od roku 2025 počítáme sedm let od konce roku. Neřešíme stavení lhůty ani zvláštní režim leasingu.
 - [Srovnání forem](dph.md#porovnání-s-podnikáním) předpokládá stejné plátcovství obou forem,
   doložené inkaso včetně záloh a běžné daňově uznatelné provozní výdaje. U majetku oddělí
   pořizovací cenu, jeho odpisy se z nákupů samy nevytvoří. Nákup se platí najednou.

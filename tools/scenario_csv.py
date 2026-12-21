@@ -26,7 +26,7 @@ COLUMNS = {
                "sazba zarazeni puvod cena sDani vedlejsi sleva",
     "nakupy": "datum vystaveno doruceno zaklad dan sazba ucel zaplaceno majetek puvodneCtvrtletne",
     "opravy": "puvodni duvod datum zaklad vystaveno usili zjisteno doruceno spravnaSazba "
-              "zaplaceno protistranaCtvrtletne",
+              "zaplaceno protistranaCtvrtletne puvodneCtvrtletne",
     "vyporadani": "obdobi datum odvod vratka",
     "platby": "datum castka urcite sazba",
     "uplatneni": "obdobi castka podano ctvrtletne",

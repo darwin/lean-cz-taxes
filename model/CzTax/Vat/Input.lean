@@ -113,7 +113,7 @@ def sale (a : InputObj) : Except String Sale := do
     | _ => throw s!"{a.path}.druh: čekám sluzba, zbozi, dilci nebo dilo"
   if what != .work && contract.isSome then throw s!"{a.path}.smluvniDen je pro dílčí část díla"
   let point := taxPoint what delivery issued contract
-  if point.year.toInt < 2025 || point.year.toInt > 2027 then throw s!"{a.path}: nepodporované období plnění"
+  if point.year.toInt < 2024 || point.year.toInt > 2027 then throw s!"{a.path}: nepodporované období plnění"
   let payments ← (← a.entries "platby" ["datum", "castka", "urcite", "sazba"]).mapM fun p => do
     let date ← requiredDate p "datum"
     let advance := day date < day point && kind == .taxable

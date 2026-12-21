@@ -40,7 +40,7 @@ def references (bills : List Bill) (purchases : List Purchase) : List Reference 
   out ++ inputs
 
 def correctionKeys := ["id", "puvodni", "duvod", "datum", "zaklad", "vystaveno", "usili", "zjisteno",
-  "doruceno", "spravnaSazba", "zaplaceno", "protistranaCtvrtletne"]
+  "doruceno", "spravnaSazba", "zaplaceno", "protistranaCtvrtletne", "puvodneCtvrtletne"]
 
 def corrections (regime : Regime) (a : InputObj) (refs : List Reference) : Except String (List Adjustment) := do
   let rows ← a.entries "opravy" correctionKeys
@@ -59,8 +59,8 @@ def corrections (regime : Regime) (a : InputObj) (refs : List Reference) : Excep
     let learned ← requiredDate x "zjisteno"
     let receipt ← requiredDate x "doruceno"
     if day fact < day r.date || day issued < day fact || day effort < day issued || day learned < day fact ||
-        day receipt < day issued || fact.year.toInt > 2027 || r.date.year.toInt < 2025 then
-      throw s!"{x.path}: nesouhlasí data opravy nebo období mimo roky 2025–2027"
+        day receipt < day issued || fact.year.toInt > 2027 || r.date.year.toInt < 2024 then
+      throw s!"{x.path}: nesouhlasí data opravy nebo období mimo roky 2024–2027"
     let previous := result.filter (·.original == original)
     if previous.any (day ·.fact > day fact) || (error && !previous.isEmpty) ||
         previous.any (·.error) then
@@ -81,8 +81,18 @@ def corrections (regime : Regime) (a : InputObj) (refs : List Reference) : Excep
     let change := if error then revised.minus openAmount else correction r.rate openAmount value decrease
     let correctedBuyer := if error then inputCorrectionDay r.originalPeriod receipt (change.tax > 0) else buyer
     let useDate := if input then correctedBuyer else seller
-    let other ← flag x "protistranaCtvrtletne"
-    let outPeriod := containing seller (if input then other else quarterlyAt regime seller)
+    let historical := r.date.year.toInt == 2024 && regime.year != 2024
+    let other ← if input && historical then requiredFlag x "protistranaCtvrtletne"
+      else flag x "protistranaCtvrtletne"
+    let originalQuarter ← if input then pure other
+      else if historical then requiredFlag x "puvodneCtvrtletne"
+      else pure (quarterlyAt regime r.date)
+    if (x.fields.get? "puvodneCtvrtletne").isSome && (input || (← flag x "puvodneCtvrtletne") != originalQuarter) then
+      throw s!"{x.path}.puvodneCtvrtletne: ověřte původní režim prodeje"
+    let limit := priceLimit (containing r.date originalQuarter)
+    if !error && day fact > day limit then
+      throw s!"{x.path}.datum: skutečnost nastala po lhůtě pro opravu základu daně ({limit})"
+    let outPeriod := containing seller (if error then originalQuarter else if input then other else quarterlyAt regime seller)
     let inPeriod := containing correctedBuyer (if input then quarterlyAt regime correctedBuyer else other)
     let last := errorLimit outPeriod fact (change.tax > 0)
     if error && change.tax < 0 && day receipt > day last.last then

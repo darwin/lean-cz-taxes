@@ -89,7 +89,107 @@ class VatTests(unittest.TestCase):
             data = case["vstup"]
             rows = [sale(str(i), x["datum"], x["uplata"]) for i, x in enumerate(data["plneni"])]
             early = {"volba": rows[0]["datum"]} if data["drivejsiPlatcovstvi"] else {}
-            self.assertEqual(vat(rok=2025, prodeje=rows, **early)["registrace"]["platceOd"], case["hodnoty"]["platce"])
+            if "obrat2023" in data:
+                early["obrat2023"] = data["obrat2023"]
+            state = vat(rok=data["rok"], prodeje=rows, **early)["registrace"]
+            expected = case["hodnoty"]
+            self.assertEqual(state["platceOd"] or "nevzniká", expected["platce"])
+            if "prihlaska" in expected:
+                self.assertEqual(state["prihlaskaDo"], expected["prihlaska"])
+            if "obrat" in expected:
+                self.assertEqual(state["obrat"], expected["obrat"])
+
+    def test_rolling(self):
+        prior = [dict(mesic=2, obrat=1500000), dict(mesic=11, obrat=200000)]
+        first = sale(date="2024-01-03", price=300000)
+        second = sale("b", "2024-02-01", 1)
+        batch = dict(rok=2024, obrat2023=prior, prodeje=[second, first])
+        jan = vat(**batch, keDni="2024-01-31")
+        self.assertEqual(jan["registrace"]["obratZa12Mesicu"], 2000000)
+        self.assertIsNone(jan["konecRoku"]["platceOd"])
+        feb = vat(**batch, keDni="2024-02-29")["registrace"]
+        self.assertEqual((feb["obrat"], feb["obratZa12Mesicu"]), (300001, 500001))
+        first["cena"] += Decimal("0.01")
+        state = vat(**batch)["registrace"]
+        self.assertEqual((state["nizsi"], state["prihlaskaDo"], state["platceOd"]),
+                         ("2024-01-03", "2024-02-15", "2024-03-01"))
+        self.assertIsNone(state["vyssi"])
+        self.assertFalse(vat(**batch)["pausalMoznyDleDph"])
+        for bad in [None, prior * 2, [dict(mesic=1, obrat=3)], [dict(mesic=2, obrat=2000001)]]:
+            with self.assertRaisesRegex(ValueError, "obrat2023"):
+                vat(**dict(batch, obrat2023=bad))
+        with self.assertRaisesRegex(ValueError, "volba"):
+            vat(**batch, volba="2024-01-05")
+
+    def test_rolling_exempt(self):
+        sale24 = sale(date="2024-01-03", price=500001, rezim="osvobozenoObrat")
+        del sale24["sazba"]
+        for only in (False, True):
+            prior = [dict(mesic=2, obrat=1500000, jenBezNaroku=only)]
+            state = vat(rok=2024, obrat2023=prior, prodeje=[sale24])["registrace"]
+            self.assertEqual((state["jenBezNaroku"], state["platceOd"]),
+                             (only, None if only else "2024-03-01"))
+
+    def test_transition(self):
+        for date, due, start in [("2024-05-04", "2024-06-17", "2024-07-01"),
+                                 ("2024-11-05", "2024-12-16", "2025-01-01"),
+                                 ("2024-12-10", "2025-01-15", "2025-02-01")]:
+            state = vat(rok=2024, obrat2023=[], prodeje=[sale(date=date, price=3000000)])["registrace"]
+            self.assertEqual((state["prihlaskaDo"], state["platceOd"], state["vyssi"]), (due, start, None))
+        dec = sale(date="2024-12-10", price=2000001)
+        jan = sale("b", "2025-01-15", 2536501)
+        after = sale("c", "2025-01-16", 1210, gross=True)
+        result = vat(rok=2025, obrat2023=[], prodeje=[dec, jan, after])
+        self.assertEqual(result["registrace2024"]["platceOd"], "2025-02-01")
+        self.assertEqual(result["registrace2024"]["prihlaskaDo"], "2025-01-15")
+        self.assertEqual(result["registrace"]["prihlaskaDo"], "2025-01-29")
+        self.assertEqual(result["registrace"]["obrat"], 2537501)
+        self.assertEqual([r["dan"] for r in result["prodeje"]], [0, 0, 210])
+        self.assertEqual(result["priznani"][0]["od"], "2025-01-16")
+        exempt = dict(dec, rezim="osvobozenoObrat")
+        del exempt["sazba"]
+        self.assertIsNone(vat(rok=2025, obrat2023=[], prodeje=[exempt, after])["konecRoku"]["platceOd"])
+        with self.assertRaisesRegex(ValueError, "obrat2023"):
+            vat(rok=2025, prodeje=[dec, jan])
+
+    def test_2024_returns(self):
+        sold = sale(date="2024-02-29", price=10000, platby=[dict(datum="2024-03-01", castka=12100)])
+        bought = purchase(datum="2024-02-21", doruceno="2024-02-28", zaplaceno="2024-02-28",
+                          uplatneni=[claim("2024-02-29")])
+        data = dict(platceOd="2022-01-01", prodeje=[sold], nakupy=[bought],
+                    vyporadani=[dict(obdobi="2024-02-01", datum="2024-03-25", odvod=1260)])
+        r = vat(rok=2024, **data)
+        feb = r["priznani"][1]
+        self.assertEqual((feb["do"], feb["vystup"], feb["odpocet"], feb["vlastniDan"], feb["odvedeno"]),
+                         ("2024-02-29", 2100, 840, 1260, 1260))
+        form = compare(read_business(dict(rok=2024, dph=data)))
+        self.assertEqual((form["prijmy"], form["vydaje"], r["penize"]["tok"]), (10000, 4000, 6000))
+        quarter = dict(data, ctvrtletne=True, pokracovani=True, minulyObrat=10000000)
+        q = vat(rok=2024, **quarter)
+        self.assertEqual((len(q["priznani"]), q["priznani"][0]["vlastniDan"]), (4, 1260))
+        self.assertEqual(q["nakupy"][0]["lhuta"], "2027-04-01")
+        with self.assertRaisesRegex(ValueError, "ctvrtletne"):
+            vat(rok=2024, **dict(quarter, minulyObrat=10000001))
+        self.assertEqual(len(payer(rok=2025, ctvrtletne=True, pokracovani=True,
+                                   minulyObrat=15000000)["priznani"]), 4)
+        later = dict(bought, puvodneCtvrtletne=False, uplatneni=[claim("2024-12-20", 400, ctvrtletne=False),
+                                                                claim("2025-01-03", 440)])
+        self.assertEqual(payer(rok=2025, nakupy=[later])["priznani"][0]["odpocet"], 440)
+
+    def test_2024_price_limit(self):
+        def run(date, **flags):
+            sale24 = sale(date="2024-01-11")
+            change = correction("o", "sleva", date, vystaveno=date, zjisteno=date,
+                                usili=date, doruceno=date, zaklad=100, **flags)
+            return payer(rok=2027, prodeje=[sale24], opravy=[change])["priznani"]
+        with self.assertRaisesRegex(ValueError, "puvodneCtvrtletne"):
+            run("2027-01-31")
+        self.assertEqual(run("2027-01-31", puvodneCtvrtletne=False)[0]["vystup"], -21)
+        with self.assertRaisesRegex(ValueError, "2027-01-31"):
+            run("2027-02-01", puvodneCtvrtletne=False)
+        self.assertEqual(run("2027-03-31", puvodneCtvrtletne=True)[2]["vystup"], -21)
+        with self.assertRaisesRegex(ValueError, "2027-03-31"):
+            run("2027-04-01", puvodneCtvrtletne=True)
 
     def test_advances(self):
         payments = [{"datum": "2026-01-09", "castka": 605, "urcite": True},

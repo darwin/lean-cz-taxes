@@ -22,6 +22,39 @@ dokončení služby. Jak se liší možnosti po úhradě dodavateli a finanční
 | Zachovám koncovou cenu | 12 100 | 2 100 | 840 | 1 260 | 6 000 |
 | Zachovám cenu bez daně | 14 641 | 2 541 | 840 | 1 701 | 8 100 |
 
+## Obrat v roce 2024
+
+U neplátce na začátku roku doložte obrat od února do prosince 2023. Totéž platí, když do pozdějšího roku
+zahrnete plnění z roku 2024. V seznamu `obrat2023` uveďte za každý měsíc s kladným obratem jednu částku
+a při výhradně osvobozených plněních bez nároku na odpočet také `jenBezNaroku: true`.
+Vynechané měsíce v seznamu mají nulový obrat. Nulu za celé období potvrďte zápisem `dph.obrat2023 = []`.
+Pokud vám už dříve vzniklo plátcovství, uveďte den v `platceOd`.
+
+<!-- overit -->
+```berne
+verze 1
+rok 2024
+varianta Překročení
+    dph.keDni = 31.01.2024
+    dph.obrat2023 = [{"mesic": 2, "obrat": 1000000}]
+    dph.prodeje.servis:
+        druh = sluzba
+        datum = 31.01.2024
+        cena = 1 000 001 Kč
+        sDani = ne
+        sazba = 21 %
+        zarazeni = Servis počítače
+        puvod = Objednávka A
+```
+
+K 31. lednu je letošní `obrat` 1 000 001 Kč, ale `obratZa12Mesicu` činí 2 000 001 Kč. Přihláška připadá na
+15. února, plátcovství na 1. března. Při přesných 2 000 000 Kč povinnost nevzniká. Při prodeji až v únoru
+by už únor 2023 do součtu nepatřil. U plátce bez historie vracíme za neúplných dvanáct měsíců `null`.
+
+Od ledna 2025 se obrat počítá znovu za kalendářní rok. Při přechodu ponechte v evidenci i prodeje z roku 2024. Výsledek
+`registrace2024` zachytí stav na konci prosince. [Příklady GFŘ](../validation/priklady/fs-dph-platcovstvi-2025.json) ukazují, jak může lednový prodej urychlit vznik
+plátcovství z 1. února na 16. ledna.
+
 ## Pojmenované doklady
 
 V [ručním zápisu](../examples/scenare/dph.md) má prodej jméno `servis` a jeho dvě platby se jmenují
@@ -114,7 +147,7 @@ V samostatné evidenci je najdete u každé varianty, v propojeném plánu pod n
 ## Jeden doklad
 
 Příkaz `dph` rozliší [původní seznam plnění](plany.md#obrat-pro-registraci-k-dph) se stejným textovým
-výstupem, samotný `doklad` plátce a roční evidenci. Vždy uveďte `rok` od 2025 do 2027.
+výstupem, samotný `doklad` plátce a roční evidenci. Vždy uveďte `rok` od 2024 do 2027.
 Přímo v JSON jsou částky v Kč s přesností na haléře a data ve tvaru RRRR-MM-DD.
 
 <!-- overit: dph -->
@@ -145,10 +178,10 @@ Volba `--varianta` umožňuje počítat jen jeden případ.
 
 - Dřívější vznik plátcovství doložte dnem `platceOd`. Pro dobrovolnou registraci zadejte místo toho
   den oznámení rozhodnutí `rozhodnuti`. Plátcovství pak začíná následující den.
-- U dosavadního neplátce se sečtou uskutečněná plnění za každý kalendářní rok zvlášť. Pro přechod
+- Od roku 2025 se u dosavadního neplátce sečtou uskutečněná plnění za každý kalendářní rok zvlášť. Pro přechod
   do ledna ponechte v evidenci i předchozí rok. Obrat se vynuluje, stav plátce se zachová.
   `keDni` vybere den pro přehled `registrace`. Odděleně se vrací `konecRoku` a celoroční přiznání.
-- Po překročení 2 000 000 Kč počítáme se začátkem příštího roku. Pro dřívější vznik uveďte
+- Od roku 2025 po překročení 2 000 000 Kč počítáme se začátkem příštího roku. Pro dřívější vznik uveďte
   v `volba` datum přihlášky s touto volbou. Kontroluje se lhůta deseti pracovních dnů.
   Po překročení 2 536 500 Kč vznikne plátcovství další den. Pole `prihlaskaDo` a případně
   `druhaPrihlaskaDo` uvádějí lhůty. Rovnost nestačí. Pro samotná plnění bez nároku
@@ -184,21 +217,20 @@ a `ucel` s hodnotou `plny`, `bezNaroku` či `reprezentace`. Smíšené využití
 Dále lze uvést `vystaveno`, `doruceno`, `zaplaceno` a příznak pořízení `majetek`.
 Chybějící den doručení znamená chybějící doklad. Nárok může existovat i v takovém případě.
 
-Skutečné čerpání je seznam `uplatneni`. Zadejte za každé období jedinou `castka` a libovolný
-den `obdobi` uvnitř něj. Volitelné `podano` označuje skutečné podání. U čerpání v minulém roce
-doložte i `ctvrtletne`. Pro nárok z roku 2024 je povinné `puvodneCtvrtletne` kvůli tříleté lhůtě.
-Čerpání jednoho dokladu se sčítá včetně předchozích let, odpočet nad zbývající nárok výpočet odmítne.
-Uplatnění za část nároku rozdělí základ poměrně.
+Skutečné čerpání je seznam `uplatneni`. Zadejte za každé období jedinou `castka` a libovolný den `obdobi` uvnitř něj.
+Volitelné `podano` označuje skutečné podání. U čerpání v minulém roce doložte i `ctvrtletne`. Při přenosu nároku z roku
+2024 do dalšího roku je povinné `puvodneCtvrtletne` kvůli tříleté lhůtě. Čerpání jednoho dokladu se sčítá včetně
+předchozích let, odpočet nad zbývající nárok výpočet odmítne. Uplatnění za část nároku rozdělí základ poměrně.
 
 U [květnového nákupu z příkladu GFŘ](../validation/priklady/fs-dph-odpocet-2025.json) došel doklad
 3. července 2025. Nejčasnějším obdobím je červenec nebo třetí čtvrtletí. Poslední možností
 je listopad nebo třetí čtvrtletí 2027, přiznání musí být podáno do 31. prosince 2027.
 [Metodika GFŘ, příklad 2](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/94497_Novela_2025_Informace_zmeny_naroku_odpocet_dane.pdf#page=3)
 
-Měsíc je výchozí. Pro čtvrtletí nastavte `ctvrtletne: true`, `minulyObrat` a datum změny `oznameno`
-nebo `pokracovani: true`. Ověřuje se obrat do 15 milionů Kč, včasnost oznámení, příznak `skupina`,
-den `nespolehlivyOd` a rok registrace. Pro další rok po registraci je nutná doložená `vyjimka`.
-Po vzniku nespolehlivosti se od následujícího čtvrtletí počítá po měsících.
+Měsíc je výchozí. Pro čtvrtletí nastavte `ctvrtletne: true`, `minulyObrat` a datum změny `oznameno` nebo
+`pokracovani: true`. Ověřuje se obrat do 10 milionů Kč v roce 2024 a do 15 milionů Kč od roku 2025, včasnost oznámení,
+příznak `skupina`, den `nespolehlivyOd` a rok registrace. Pro další rok po registraci je nutná doložená `vyjimka`. Po
+vzniku nespolehlivosti se od následujícího čtvrtletí počítá po měsících.
 
 Každé období v `priznani` uvádí začátek a konec, řádky 1, 2, 40 a 41 s jednotlivými doklady,
 součty 46 a 62 až 65, lhůtu podání a úhrady s posunem na pracovní den. I prázdné období
@@ -207,6 +239,10 @@ dnem platby `datum` a buď částkou `odvod`, nebo `vratka`. Platba za prosinec 
 v lednu. U přiznání je přiřazená prosinci, v toku připadne na leden.
 
 ## Opravy
+
+Pro změnu ceny plnění z roku 2024 rozhodují tři roky od konce původního zdaňovacího období dodavatele.
+Při výpočtu v pozdějším roce proto v opravě prodeje vyplňte `puvodneCtvrtletne`, v opravě nákupu
+`protistranaCtvrtletne`. U nákupu je to údaj o dodavateli. Vlastní období nákupu zadáváte na původním dokladu.
 
 <!-- overit: dobropis -->
 ```json

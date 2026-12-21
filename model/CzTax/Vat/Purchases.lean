@@ -34,8 +34,12 @@ def purchase (r : Regime) (start : Option PlainDate) (atDate : PlainDate) (a : I
   if purpose == "smiseny" then throw s!"{a.path}.ucel: smíšené využití vyžaduje poměrný nebo krácený odpočet mimo model"
   let approved := entitlement start d (purpose == "plny") (cents (price n false base 0 0).tax) tax
   let earliest := doc.map (later d)
-  let original ← if d.year.toInt == 2024 && approved > 0 then requiredFlag a "puvodneCtvrtletne"
+  let current := d.year.toInt == r.year
+  let original ← if current then pure (quarterlyAt r d)
+    else if d.year.toInt == 2024 && approved > 0 then requiredFlag a "puvodneCtvrtletne"
     else flag a "puvodneCtvrtletne"
+  if current && (a.fields.get? "puvodneCtvrtletne").isSome && (← flag a "puvodneCtvrtletne") != original then
+    throw s!"{a.path}.puvodneCtvrtletne: nesouhlasí s režimem evidence"
   let limit := claimLimit d original
   let quarter (x : PlainDate) := if x.year.toInt == r.year then quarterlyAt r x else original
   let claims ← a.entries "uplatneni" ["obdobi", "castka", "podano", "ctvrtletne"]
@@ -44,7 +48,7 @@ def purchase (r : Regime) (start : Option PlainDate) (atDate : PlainDate) (a : I
   let mut seen : List String := []
   for c in claims do
     let whenApplied ← requiredDate c "obdobi"
-    if whenApplied.year.toInt == 2024 && (c.fields.get? "ctvrtletne").isSome && (← flag c "ctvrtletne") != original then
+    if whenApplied.year.toInt == 2024 && !current && (c.fields.get? "ctvrtletne").isSome && (← flag c "ctvrtletne") != original then
       throw s!"{c.path}: čtvrtletí neodpovídá původnímu režimu"
     let freq ← if whenApplied.year.toInt == r.year then pure (quarter whenApplied) else requiredFlag c "ctvrtletne"
     if (c.fields.get? "ctvrtletne").isSome && (← flag c "ctvrtletne") != freq then

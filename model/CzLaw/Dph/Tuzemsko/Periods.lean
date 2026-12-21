@@ -20,6 +20,9 @@ def containing (d : PlainDate) (quarterly : Bool) : Period :=
 /-- § 99a odst. 1 pism. a). -/
 def quarterLimit : Int := 15000000
 
+/-- § 99a odst. 1 pism. a) ve zneni pro volbu ctvrtleti v roce 2024. -/
+def quarterLimit2024 : Int := 10000000
+
 structure Regime where
   year : Int
   quarterly : Bool := false
@@ -33,7 +36,8 @@ structure Regime where
 /-- § 99a odst. 1 az 4. Rozhodnuti o vyjimce doklada vstup. -/
 def admissible (regime : Regime) (registered : PlainDate) : Bool :=
   let y := regime.year
-  !regime.quarterly || (regime.turnover ≤ (quarterLimit : Rat) && !regime.group &&
+  let limit := if y == 2024 then quarterLimit2024 else quarterLimit
+  !regime.quarterly || (regime.turnover ≤ (limit : Rat) && !regime.group &&
     (regime.kept || regime.notified.any (day · ≤ day (lastDay (dayOf y 1 31)))) &&
     (registered.year.toInt + 1 < y || (regime.exception && registered.year.toInt + 1 == y)) &&
     !(regime.unreliable.any (day · < day (dayOf y 1 1))))
@@ -84,6 +88,13 @@ def correctionDates (original fact effort learned receipt : PlainDate) (error de
     PlainDate × PlainDate :=
   if error then (original, original)
   else if decrease then (effort, learned) else (fact, receipt)
+
+/-- § 42 odst. 8 a cl. II bod 1 zakona c. 461/2024 Sb.: rozhoduje puvodni obdobi
+dodavatele. Kontrolujeme den zmeny ceny, nikoli datum doruceni dokladu.
+-- MODEL: [vat.price-limit] jen uskutecnena plneni, bez leasingu a staveni lhuty. -/
+def priceLimit (original : Period) : PlainDate :=
+  if original.finish.year.toInt == 2024 then original.finish.addMonthsClip 36
+  else dayOf (original.finish.year.toInt + 7) 12 31
 
 /-- § 43 odst. 4, § 141 odst. 1 danoveho radu. U snizeni chybne priznane
 dane rozhoduje lhuta od konce puvodniho obdobi. U zvyseni dane je rozhodne zjisteni chyby. -/
@@ -140,7 +151,7 @@ theorem exclusive (rs : List Record) : (balance rs).own = 0 ∨ (balance rs).exc
 def flatAllowed (s : Status) (year : Int) : Bool :=
   !active s.start (dayOf year 12 31) && s.first.isNone
 
-attribute [law_rule] quarterLimit admissible quarterlyAt periods deadline claimLimit latestPeriod
+attribute [law_rule] quarterLimit quarterLimit2024 priceLimit admissible quarterlyAt periods deadline claimLimit latestPeriod
   entitlement permitted correctionDates errorLimit inputCorrectionDay effortLimit correction line balance flatAllowed
 
 end CzLaw.Dph.Tuzemsko
