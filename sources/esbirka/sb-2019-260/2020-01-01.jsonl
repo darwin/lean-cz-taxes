@@ -1,0 +1,34 @@
+{"path": "prefix/frag_9255171", "type": "Prefix_Number", "text": "260"}
+{"path": "prefix/frag_9255173", "type": "Prefix_Type", "text": "NAŘÍZENÍ VLÁDY"}
+{"path": "prefix/frag_9255175", "type": "Prefix_Date", "text": "ze dne 30. září 2019"}
+{"path": "prefix/frag_9255177", "type": "Prefix_Title", "text": "o výši všeobecného vyměřovacího základu za rok 2018, přepočítacího koeficientu pro úpravu všeobecného vyměřovacího základu za rok 2018, redukčních hranic pro stanovení výpočtového základu pro rok 2020 a základní výměry důchodu stanovené pro rok 2020 a o zvýšení důchodů v roce 2020"}
+{"path": "prefix/frag_9255179", "type": "Prefix", "text": "Vláda stanoví podle § 107 odst. 1 písm. a) až d) zákona č. 155/1995 Sb., o důchodovém pojištění, ve znění zákona č. 212/2016 Sb.:"}
+{"path": "norma/par_1", "type": "Paragraf", "text": "§ 1"}
+{"path": "norma/par_1/frag_9255185", "type": "Nadpis_pod", "text": "Výše všeobecného vyměřovacího základu za rok 2018 a přepočítacího koeficientu pro úpravu tohoto všeobecného vyměřovacího základu"}
+{"path": "norma/par_1/odst_1", "type": "Odstavec_Dc", "text": "(1) Výše všeobecného vyměřovacího základu za rok 2018 činí 32 510 Kč."}
+{"path": "norma/par_1/odst_2", "type": "Odstavec_Dc", "text": "(2) Výše přepočítacího koeficientu pro úpravu všeobecného vyměřovacího základu za rok 2018 činí 1,0715."}
+{"path": "norma/par_2", "type": "Paragraf", "text": "§ 2"}
+{"path": "norma/par_2/frag_9255193", "type": "Nadpis_pod", "text": "Výše redukčních hranic pro stanovení výpočtového základu"}
+{"path": "norma/par_2/frag_9255195", "type": "Odstavec_Dc", "text": "Pro rok 2020 výše"}
+{"path": "norma/par_2/pism_a", "type": "Pismeno_Lb", "text": "a) první redukční hranice pro stanovení výpočtového základu činí 15 328 Kč,"}
+{"path": "norma/par_2/pism_b", "type": "Pismeno_Lb", "text": "b) druhé redukční hranice pro stanovení výpočtového základu činí 139 340 Kč."}
+{"path": "norma/par_3", "type": "Paragraf", "text": "§ 3"}
+{"path": "norma/par_3/frag_9255203", "type": "Nadpis_pod", "text": "Výše základní výměry důchodu"}
+{"path": "norma/par_3/frag_9255205", "type": "Odstavec_Dc", "text": "Výše základní výměry starobního, invalidního, vdovského, vdoveckého a sirotčího důchodu pro rok 2020 činí 3 490 Kč."}
+{"path": "norma/par_4", "type": "Paragraf", "text": "§ 4"}
+{"path": "norma/par_4/frag_9255209", "type": "Nadpis_pod", "text": "Zvýšení důchodů v roce 2020"}
+{"path": "norma/par_4/odst_1", "type": "Odstavec_Dc", "text": "(1) Důchody starobní, invalidní, vdovské, vdovecké a sirotčí přiznané před 1. lednem 2020 se zvyšují od splátky důchodu splatné po 31. prosinci 2019 tak, že"}
+{"path": "norma/par_4/odst_1/pism_a", "type": "Pismeno_Lb", "text": "a) základní výměra důchodu se zvyšuje o 220 Kč měsíčně,"}
+{"path": "norma/par_4/odst_1/pism_b", "type": "Pismeno_Lb", "text": "b) procentní výměra důchodu se zvyšuje"}
+{"path": "norma/par_4/odst_1/pism_b/bod_1", "type": "Bod_Dd", "text": "1. o 5,2 % procentní výměry důchodu, která náleží ke dni, od něhož se procentní výměra zvyšuje, a"}
+{"path": "norma/par_4/odst_1/pism_b/bod_2", "type": "Bod_Dd", "text": "2. o 151 Kč; jsou-li splněny podmínky nároku na výplatu více důchodů, zvyšuje se o tuto částku ten důchod, který se vyplácí v plné výši1)."}
+{"path": "norma/par_4/odst_2", "type": "Odstavec_Dc", "text": "(2) Je-li důchod upraven pro souběh s jiným důchodem nebo se vyplácí ve výši poloviny anebo se nevyplácí pro souběh s výdělečnou činností, upraví se při změně výše vypláceného důchodu, která souvisí s důvody úpravy důchodu, nebo při obnovení výplaty důchodu zvýšení procentní výměry důchodu podle odstavce 1 písm. b), a to podle té výše procentní výměry důchodu, která náleží ode dne této změny nebo obnovení výplaty důchodu. Procentní výměry vdovských, vdoveckých a sirotčích důchodů se zvyšují, jen jestliže nebyly vyměřeny z procentních výměr důchodů zvýšených podle odstavce 1."}
+{"path": "norma/par_5", "type": "Paragraf", "text": "§ 5"}
+{"path": "norma/par_5/frag_9255227", "type": "Nadpis_pod", "text": "Účinnost"}
+{"path": "norma/par_5/frag_12717121", "type": "Block_Ucinnostni_Ustanoveni", "text": ""}
+{"path": "norma/par_5/frag_9255229", "type": "Odstavec_Dc", "text": "Toto nařízení nabývá účinnosti dnem 1. ledna 2020."}
+{"path": "postfix/frag_9255233", "type": "Postfix", "text": "Předseda vlády:"}
+{"path": "postfix/frag_9255235", "type": "Postfix", "text": "Ing. Babiš v. r."}
+{"path": "postfix/frag_9255237", "type": "Postfix", "text": "Ministryně práce a sociálních věcí:"}
+{"path": "postfix/frag_9255239", "type": "Postfix", "text": "Dipl.-Pol. Maláčová, MSc., v. r."}
+{"path": "poznamkypodcarou/ppc_1", "type": "PPC", "text": "1) § 67b odst. 2 zákona č. 155/1995 Sb., o důchodovém pojištění, ve znění zákona č. 244/2019 Sb."}
