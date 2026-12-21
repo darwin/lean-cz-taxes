@@ -103,8 +103,11 @@ Oba zdroje pak odkazují na jedinou platbu v modelu. Součty za den používej a
   od dividendové srážky. Při opravě v jiném období nebo v jiný den, než umožňuje řádek dividendy,
   zachovej původní data a vyžádej posouzení. Nevytvářej fiktivní platbu v den dividendy.
 - **Kontrola po druzích.** Převezmi [mezisoučty](../../../doc/kontrakty.md#kontrola-mezisoučtů)
-  se znaménkem z rekapitulace, jen pro doložené kombinace účtu, měny a druhu. Pokud rekapitulace
-  slučuje různé druhy, nerozděluj ji odhadem. Součty vytvořené z vlastního přepisu nejsou nezávislé.
+  se znaménkem z rekapitulace za příslušný účet a měnu. Pro jeden druh použij `druh`. Když má výpis
+  [společný součet srážek](../../../examples/scenare/srazky.md), zapiš do jedné buňky `druhy` například
+  `srazka srazkaNahrady srazkaUroku` a do `castka` celý součet. Každý druh zahrň jen jednou.
+  Jednotlivé platby dál rozlišuj podle dokladu. Srážku z úroku uveď jako `srazkaUroku` a dolož její posouzení.
+  Ověřený je jen společný součet. Součty vytvořené z vlastního přepisu nejsou nezávislé.
 
 V místní kopii zdvoj C02 a očekávej rozdíl −60 EUR. Při druhém započtení C07 se objeví −15 EUR.
 Po záměně druhu C12 za `vraceniKapitalu` budou sedět všechny zůstatky, ale dva mezisoučty se rozcházejí.

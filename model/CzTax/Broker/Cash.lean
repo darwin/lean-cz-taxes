@@ -43,8 +43,8 @@ private structure Movement where
   detail : List (String × Json) := []
 
 -- Druh urcuje radek rekapitulace, sam o sobe o zdaneni nerozhoduje.
-private def reviewKinds := ["urok", "nahradaDividendy", "srazkaNahrady", "srazka", "poplatek", "dphPoplatku",
-  "poplatekSmeny", "nakupAkcie", "kratkyProdej", "vraceniKapitalu", "rabat"]
+private def reviewKinds := ["urok", "nahradaDividendy", "srazkaNahrady", "srazkaUroku", "srazka", "poplatek",
+  "dphPoplatku", "poplatekSmeny", "nakupAkcie", "kratkyProdej", "vraceniKapitalu", "rabat"]
 private def movementKinds := ["vklad", "vyber", "smena", "ostatni"] ++ reviewKinds
 private def subtotalKinds := ["dividenda", "prodejAkcie", "kontrakt"] ++ movementKinds
 
@@ -175,7 +175,18 @@ private def collect (b : InputObj) (year : Nat) : Except String (Array Movement 
 private def discrepancy (path label : String) (value expected : Rat) : String :=
   s!"{path}: {label}, vypočteno {cashText value}, výpis {cashText expected}, rozdíl {cashText (value - expected)}"
 
--- Zadani muze obsahovat jen nektere mezisoucty. Kazdy z nich je nezavisly na zustatku.
+private def selectedKinds (a : InputObj) : Except String (List String) := do
+  if a.fields.contains "druh" == a.fields.contains "druhy" then
+    throw s!"{a.path}: zadejte právě jedno z polí druh a druhy"
+  if a.fields.contains "druh" then return [← label a "druh"]
+  let .arr xs := a.field "druhy" .null | throw s!"{a.path}.druhy: očekávám seznam druhů"
+  if xs.isEmpty then throw s!"{a.path}.druhy: očekávám neprázdný seznam druhů"
+  xs.toList.zipIdx.mapM fun (value, i) => do
+    let .str kind := value | throw s!"{a.path}.druhy[{i}]: očekávám název druhu"
+    return kind
+
+-- Spolecny mezisoucet vychazi ze stejnych plateb jako jednotlive druhy. Kazdy druh
+-- lze za ucet a menu zahrnout jen jednou, i kdyz jeho soucet nebo pocet vychazi nulovy.
 private def checkSubtotals (b : InputObj) (items : Array Movement) (accounts : Std.HashSet (String × String)) :
     Except String (Array Json × Array String) := do
   let entries ← records b "mezisoucty"
@@ -189,21 +200,30 @@ private def checkSubtotals (b : InputObj) (items : Array Movement) (accounts : S
   let mut rows := #[]
   let mut errors := #[]
   for (id, raw) in entries do
-    let a ← inputObj raw.path (.obj raw.fields) ["ucet", "mena", "druh", "castka"]
+    let a ← inputObj raw.path (.obj raw.fields) ["ucet", "mena", "druh", "druhy", "castka"]
     let owner ← account a
     let currency ← currencyCode a
-    let kind ← label a "druh"
-    unless subtotalKinds.contains kind do throw s!"{a.path}.druh: neznámý druh mezisoučtu {kind}"
+    let kinds ← selectedKinds a
+    let grouped := a.fields.contains "druhy"
     unless accounts.contains (owner, currency) do throw s!"{a.path}: chybí zůstatek pro {owner} {currency}"
-    let key := (owner, currency, kind)
-    if seen.contains key then throw s!"{a.path}: opakovaný mezisoučet {owner} {currency} {kind}"
-    seen := seen.insert key
+    let mut value : Rat := 0
+    let mut count := 0
+    for (kind, i) in kinds.zipIdx do
+      let path := if grouped then s!"{a.path}.druhy[{i}]" else a.path ++ ".druh"
+      unless subtotalKinds.contains kind do throw s!"{path}: neznámý druh mezisoučtu {repr kind}"
+      let key := (owner, currency, kind)
+      if seen.contains key then throw s!"{path}: opakovaný mezisoučet {owner} {currency} {kind}"
+      seen := seen.insert key
+      let (amount, n) := totals.getD key (0, 0)
+      value := value + amount
+      count := count + n
     let expected ← statementAmount a "castka" true
-    let (value, count) := totals.getD key (0, 0)
+    let title := String.intercalate " + " kinds
     if value != expected then
-      errors := errors.push (discrepancy (a.path ++ ".castka") s!"{owner} {currency} {kind}" value expected)
+      errors := errors.push (discrepancy (a.path ++ ".castka") s!"{owner} {currency} {title}" value expected)
+    let selection := if grouped then ("druhy", toJson kinds) else ("druh", toJson title)
     rows := rows.push (Json.mkObj [("id", toJson id), ("ucet", toJson owner), ("mena", toJson currency),
-      ("druh", toJson kind), ("castka", decimal expected), ("vypocteno", decimal value),
+      selection, ("castka", decimal expected), ("vypocteno", decimal value),
       ("rozdil", decimal (value - expected)), ("pocet", toJson count)])
   return (rows, errors)
 

@@ -6,14 +6,14 @@ import io
 import re
 
 from scenario_reader import Source, read_local, reference
-from scenario_values import AMOUNT, FLAGS, KEY, PATH, amount_text, calendar_date, finite_number, text_value
+from scenario_values import AMOUNT, FLAGS, KEY, PATH, amount_text, calendar_date, finite_number, sequence, text_value
 
 
 CSV = re.compile(rf"csv\s+({PATH})")
 COLUMNS = {
     "konecnePozice": "mnozstvi doklad",
     "zustatky": "ucet mena pocatek konec prijmy vydaje pocet",
-    "mezisoucty": "ucet mena druh castka",
+    "mezisoucty": "ucet mena druh druhy castka",
     "pohyby": "ucet den mena castka smer druh doklad par posouzeni",
     "kontrakty": "ucet kontrakt nastroj role plneni obchod narok den vyporadani mnozstvi smer mena kurz jednotek castka castkaKc metodaKurzu "
                  "definitivni pravidla bezPoplatku akcie strategie rozdeleni puvodniZdaneni budouciPrevod pocetAkcii",
@@ -75,6 +75,8 @@ def cell(column, text, site, key):
         value = FLAGS[text]
     elif column in DATES:
         value = calendar_date(text, site, key)
+    elif column == "druhy":
+        value = sequence(text, site, key)
     else:
         value = text
     return value, replace(site, status=status)

@@ -41,7 +41,7 @@
   "csv": {
     "konecnePozice": {"povinne": ["id"], "sloupce": ["mnozstvi", "doklad"]},
     "zustatky": {"povinne": ["id"], "sloupce": ["ucet", "mena", "pocatek", "konec", "prijmy", "vydaje", "pocet"]},
-    "mezisoucty": {"povinne": ["id"], "sloupce": ["ucet", "mena", "druh", "castka"]},
+    "mezisoucty": {"povinne": ["id"], "sloupce": ["ucet", "mena", "druh", "druhy", "castka"]},
     "pohyby": {"povinne": ["id"], "sloupce": ["ucet", "den", "mena", "castka", "smer", "druh", "doklad", "par", "posouzeni"]},
     "kontrakty": {"povinne": ["id"], "sloupce": ["ucet", "kontrakt", "nastroj", "role", "plneni", "obchod", "narok", "den", "vyporadani", "mnozstvi", "smer", "mena", "kurz", "jednotek", "castka", "castkaKc", "metodaKurzu", "definitivni", "pravidla", "bezPoplatku", "akcie", "strategie", "rozdeleni", "puvodniZdaneni", "budouciPrevod", "pocetAkcii"]},
     "nakladyKontraktu": {"povinne": ["id", "udalost"], "sloupce": ["ucet", "den", "mena", "kurz", "jednotek", "castka", "castkaKc", "metodaKurzu"], "rodic": "kontrakty"},
@@ -255,11 +255,12 @@
     },
     "mezisoucetUctu": {
       "zdroj": "model/CzTax/Broker/Cash.lean",
-      "pravidlo": "Nejvýše jeden nezávislý mezisoučet pro účet, měnu a druh. Lze zadat i jen část druhů.",
+      "pravidlo": "Zadejte právě jedno z polí druh a druhy. Každý druh lze za účet a měnu zahrnout nejvýše jednou.",
       "pole": {
         "ucet": {"typ": "id", "vychozi": "hlavni"},
         "mena": {"typ": "text", "povinne": true},
-        "druh": {"typ": "text", "povinne": true, "hodnoty": ["dividenda", "prodejAkcie", "kontrakt", "vklad", "vyber", "smena", "ostatni", "urok", "nahradaDividendy", "srazkaNahrady", "srazka", "poplatek", "dphPoplatku", "poplatekSmeny", "nakupAkcie", "kratkyProdej", "vraceniKapitalu", "rabat"]},
+        "druh": {"typ": "text", "priVynechani": "Vyplňte druhy.", "vylucuje": ["druhy"], "hodnoty": ["dividenda", "prodejAkcie", "kontrakt", "vklad", "vyber", "smena", "ostatni", "urok", "nahradaDividendy", "srazkaNahrady", "srazkaUroku", "srazka", "poplatek", "dphPoplatku", "poplatekSmeny", "nakupAkcie", "kratkyProdej", "vraceniKapitalu", "rabat"]},
+        "druhy": {"typ": {"seznam": "text"}, "priVynechani": "Vyplňte druh.", "vylucuje": ["druh"], "jedinecne": true, "hodnotyPolozek": ["dividenda", "prodejAkcie", "kontrakt", "vklad", "vyber", "smena", "ostatni", "urok", "nahradaDividendy", "srazkaNahrady", "srazkaUroku", "srazka", "poplatek", "dphPoplatku", "poplatekSmeny", "nakupAkcie", "kratkyProdej", "vraceniKapitalu", "rabat"], "popis": "Neprázdný seznam pro jeden společný součet. V CSV oddělte druhy mezerou."},
         "castka": {"typ": "zustatek", "povinne": true, "popis": "Příjmy minus výdaje v původní měně."}
       }
     },
@@ -270,6 +271,7 @@
         "urok": {"typ": "text", "priVynechani": "Posouzení na každém řádku tohoto druhu."},
         "nahradaDividendy": {"typ": "text", "priVynechani": "Posouzení na každém řádku tohoto druhu."},
         "srazkaNahrady": {"typ": "text", "priVynechani": "Posouzení na každém řádku tohoto druhu."},
+        "srazkaUroku": {"typ": "text", "priVynechani": "Posouzení na každém řádku tohoto druhu."},
         "srazka": {"typ": "text", "priVynechani": "Posouzení na každém řádku tohoto druhu."},
         "poplatek": {"typ": "text", "priVynechani": "Posouzení na každém řádku tohoto druhu."},
         "dphPoplatku": {"typ": "text", "priVynechani": "Posouzení na každém řádku tohoto druhu."},
@@ -289,7 +291,7 @@
         "mena": {"typ": "text", "povinne": true},
         "castka": {"typ": "castkaBrokera", "povinne": true, "popis": "Kladná částka."},
         "smer": {"typ": "text", "povinne": true, "hodnoty": ["prijem", "vydaj"]},
-        "druh": {"typ": "text", "povinne": true, "hodnoty": ["vklad", "vyber", "smena", "ostatni", "urok", "nahradaDividendy", "srazkaNahrady", "srazka", "poplatek", "dphPoplatku", "poplatekSmeny", "nakupAkcie", "kratkyProdej", "vraceniKapitalu", "rabat"]},
+        "druh": {"typ": "text", "povinne": true, "hodnoty": ["vklad", "vyber", "smena", "ostatni", "urok", "nahradaDividendy", "srazkaNahrady", "srazkaUroku", "srazka", "poplatek", "dphPoplatku", "poplatekSmeny", "nakupAkcie", "kratkyProdej", "vraceniKapitalu", "rabat"]},
         "doklad": {"typ": "text", "povinne": true},
         "par": {"typ": "id", "povinneKdyz": {"druh": "smena"}, "priVynechani": "Volitelné u poplatku za směnu. Jinde mimo směnu vynechte."},
         "posouzeni": {"typ": "text", "priVynechani": "U vkladu, výběru a směny vynechte. Jinak doložte na řádku nebo v broker.posouzeni podle druhu. U ostatni jen na řádku."}

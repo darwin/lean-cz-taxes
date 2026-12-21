@@ -139,7 +139,8 @@ def cash_lines(cash):
         yield (f"{row['ucet']} · {row['mena']} · počátek {row['pocatek']} + {row['prijmy']} − {row['vydaje']} "
                f"= {row['vypocteno']} · výpis {row['konec']} · rozdíl {row['rozdil']}")
     for row in map(amounts, cash.get("mezisoucty", [])):
-        yield (f"  {row['ucet']} · {row['mena']} · {row['druh']} · součet {row['vypocteno']} "
+        kinds = " + ".join(row["druhy"]) if "druhy" in row else row["druh"]
+        yield (f"  {row['ucet']} · {row['mena']} · {kinds} · součet {row['vypocteno']} "
                f"· výpis {row['castka']} · rozdíl {row['rozdil']}")
     yield from cash["chyby"]
     yield from cash["kPosouzeni"]

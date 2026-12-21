@@ -241,8 +241,14 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(self.keys("posouzeniPohybu"), reviewed)
         movements = reviewed | lean_keys("Broker/Cash", "def movementKinds")
         self.assertEqual(set(fields(self.catalog, "pohybUctu")["druh"]["hodnoty"]), movements)
-        self.assertEqual(set(fields(self.catalog, "mezisoucetUctu")["druh"]["hodnoty"]),
-                         movements | lean_keys("Broker/Cash", "def subtotalKinds"))
+        subtotal = fields(self.catalog, "mezisoucetUctu")
+        allowed = movements | lean_keys("Broker/Cash", "def subtotalKinds")
+        self.assertEqual(set(subtotal["druh"]["hodnoty"]), allowed)
+        self.assertEqual(set(subtotal["druhy"]["hodnotyPolozek"]), allowed)
+        self.assertEqual(subtotal["druhy"]["typ"], {"seznam": "text"})
+        self.assertTrue(subtotal["druhy"]["jedinecne"])
+        for key, other in [("druh", "druhy"), ("druhy", "druh")]:
+            self.assertEqual(subtotal[key]["vylucuje"], [other])
         self.assertEqual(self.keys("plneniKontraktu"), self.keys("nakladBrokera") | lean_keys("Broker/Contracts", "def contractKeys"))
         self.assertEqual(self.keys("udalostBrokera"), keys("payment") | keys("event") | keys("dividend") | keys("sale"))
         self.assertEqual(self.keys("nakladBrokera"), keys("payment") | {"metodaKurzu"})

@@ -108,7 +108,8 @@ rok 2026 zakládá povinnost přímo odstavec 7.
   přiřazených nákupů a poplatků a doložené pohyby z [kontraktů](kontrakty.md). Jiné pohyby na účtu
   včetně nákupů dosud držených akcií mimo kontrakty doplní uživatel.
   [Kontrola hotovosti](kontrakty.md#kontrola-hotovosti) porovnává pohyby s dodanými zůstatky po měnách
-  a účtech, případně i s dodanými mezisoučty po druzích. Shoda sama nezaručuje úplnost ani věcnou správnost.
+  a účtech, případně i s [mezisoučty](kontrakty.md#kontrola-mezisoučtů) za jeden nebo více druhů.
+  Společný součet neodhalí záměnu druhů uvnitř skupiny. Shoda sama nezaručuje úplnost ani věcnou správnost.
   Další pohyby v `broker.pohyby` slouží jen ke kontrole. Daňové posouzení zadává uživatel za druh
   nebo jednotlivě. U druhu `ostatni` je vždy potřeba posoudit každý řádek.
   [Průběžný výpis](kontrakty.md#průběžný-výpis) od začátku roku umožňuje zkontrolovat stav

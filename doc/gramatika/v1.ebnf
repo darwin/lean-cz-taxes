@@ -46,6 +46,7 @@ value        = simple | list | jsonObject ;
 simple       = amount | percent | date | boolean | quoted | bare | jsonNumber ;
 boolean      = "ano" | "ne" | jsonBoolean ;
 list         = "[", [ items ], "]" ;
+(* V CSV broker.mezisoucty pouziva bunka druhy take items, bez vnejsich zavorek. *)
 items        = item, { ";", item } | item, { ",", item } | item, { space, item } ;
 item         = value | months | repeated ;
 months       = unsigned, "..", unsigned ;

@@ -67,7 +67,7 @@ například `broker.posouzeni.urok = "Zahrnuto v ručním soupisu U"`. Toto poso
 `broker.pohyby.u2.posouzeni = "Oprava položky U2 v soupisu U"`. Údaj řádku má přednost.
 V JSON u pohybu najdete použité posouzení a cestu `zdrojPosouzeni`.
 
-Společně lze posoudit druhy `urok`, `nahradaDividendy`, `srazkaNahrady`, `srazka`, `poplatek`,
+Společně lze posoudit druhy `urok`, `nahradaDividendy`, `srazkaNahrady`, `srazkaUroku`, `srazka`, `poplatek`,
 `dphPoplatku`, `poplatekSmeny`, `nakupAkcie`, `kratkyProdej`, `vraceniKapitalu` a `rabat`.
 U `ostatni` doložte každý řádek zvlášť. U `vklad`, `vyber` a `smena` posouzení vynechte.
 Bez potřebného posouzení lze zkontrolovat zůstatky. V `hotovost.kPosouzeni` uvidíte chybějící údaje.
@@ -78,16 +78,33 @@ Roční výpočet i `kontrakty --prisne` počkají na doplnění. Posouzení nem
 Ve [smyšlené rekapitulaci](../examples/scenare/rekapitulace.md) lze ověřit 14 mezisoučtů z 21 plateb.
 Při převodu dodržte [den platby a párování řádků](../skills/cz-taxes/references/vypisy.md#podle-kterého-dne-vést-hotovost).
 
-Uvádí-li rekapitulace jen součty po druzích, připojte `broker.mezisoucty = csv mezisoucty.csv`.
-Zadejte `id`, volitelný `ucet`, `mena`, `druh` a `castka` se znaménkem v původní měně.
-Příjmy přičtěte, výdaje odečtěte. Například `dan;hlavni;EUR;srazka;-15` dokládá čistý úbytek 15 EUR.
-Stačí jen dostupné druhy, každý nejvýše jednou za účet a měnu. Nula znamená požadavek na nulový součet.
+Z rekapitulace opište dostupné mezisoučty se znaménkem v původní měně. Například u výpisu s
+[jedním řádkem pro všechny srážky](../examples/scenare/srazky.md) ponechte dividendy a náhrady dividend
+zvlášť. Pro srážky z dividend, náhrad a úroků zadejte do `broker.mezisoucty` jeden společný údaj.
+
+V [tabulce CSV](../examples/scenare/srazky/mezisoucty.csv) vyplňte na každém řádku buď `druh`, nebo
+`druhy` se seznamem odděleným mezerami. Sloupec `ucet` lze vynechat pro účet `hlavni`.
+
+```csv
+id;mena;druh;druhy;castka
+dividendy;EUR;dividenda;;100
+nahrady;EUR;nahradaDividendy;;10
+dan;EUR;;srazka srazkaNahrady srazkaUroku;-16,80
+```
+
+Tabulku připojte přes `broker.mezisoucty = csv mezisoucty.csv`. Při ručním zápisu použijte u částky
+`broker.mezisoucty.dan.castka = -16,80` měnu `broker.mezisoucty.dan.mena = EUR` a seznam
+`broker.mezisoucty.dan.druhy: srazka srazkaNahrady srazkaUroku`. V JSON je `druhy` pole názvů.
+
+Každý druh uveďte za daný účet a měnu nejvýše jednou, včetně společných součtů. Seznam musí mít
+aspoň jednu položku. Druh bez pohybů přispěje nulou. Výslovná `castka = 0` vyžaduje nulový součet.
 
 K dalším pohybům se pro tuto kontrolu přiřadí i platby z obchodů. Hrubá dividenda má druh `dividenda`,
 její srážka `srazka`, tržba `prodejAkcie`, nákup `nakupAkcie`, platba kontraktu `kontrakt`
 a přiřazené poplatky `poplatek`. Do `broker.pohyby` je znovu nepřidávejte.
-V `hotovost.mezisoucty` porovnejte `vypocteno` a `castka`. I při shodě celkového zůstatku
-zastaví rozdíl v jediném druhu roční výpočet.
+V `hotovost.mezisoucty` porovnejte `vypocteno` a `castka`. U společného řádku najdete seznam `druhy`
+a celkový `pocet` pohybů včetně storen. Příjmy se přičtou, výdaje se odečtou. Rozdíl v kterémkoli
+mezisoučtu zastaví roční výpočet i při shodě zůstatků. Shoda společného součtu neověřuje rozdělení mezi druhy.
 
 ## Průběžný výpis
 

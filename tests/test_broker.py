@@ -591,6 +591,57 @@ class StatementTests(ScenarioCase):
         with self.assertRaisesRegex(ValueError, "mezisoucty"):
             run_model(self.data)
 
+    def test_grouped_withholding(self):
+        source = EXAMPLES / "srazky.md"
+        kinds = ["srazka", "srazkaNahrady", "srazkaUroku"]
+        report, = json.loads(self.cli("kontrakty", source, "--prisne", "--json"), parse_float=Decimal)["varianty"]
+        cash = report["hotovost"]
+        totals = {s["id"]: s for s in cash["mezisoucty"]}
+        self.assertEqual(totals["dan"], dict(id="dan", ucet="hlavni", mena="EUR", druhy=kinds,
+                                             castka=Decimal("-16.8"), vypocteno=Decimal("-16.8"), rozdil=0, pocet=3))
+        self.assertEqual((totals["dividendy"]["vypocteno"], totals["nahrady"]["vypocteno"]), (100, 10))
+        self.assertEqual((cash["ucty"][0]["pocet"], cash["ucty"][0]["vypocteno"]), (6, Decimal("95.2")))
+        self.assertIn(" + ".join(kinds), self.cli("kontrakty", source, "--prisne"))
+        row, = json.loads(self.cli("spocitej", source, "--prisne", "--json"), parse_float=Decimal)["varianty"]
+        self.assertEqual(row["broker"]["hotovost"]["mezisoucty"], cash["mezisoucty"])
+        place = row["broker"]["puvod"]["broker.mezisoucty.dan.druhy"]
+        self.assertEqual((place["radek"], place["sloupec"]), (4, 4))
+        data = compile_document(source).data
+        broker = data["varianty"][0]["broker"]
+        del broker["mezisoucty"]
+        self.assertEqual(run_model(data, "--json", parse_float=Decimal)["varianty"][0]["castky"], row["castky"])
+        del broker["posouzeni"]["srazkaUroku"]
+        with self.assertRaisesRegex(ValueError, "posouzeni.srazkaUroku"):
+            run_model(data)
+
+    def test_grouped_refund_and_precision(self):
+        totals = self.broker["mezisoucty"]
+        del totals["danNahrady"]
+        totals["dan"] = dict(mena="EUR", druhy=["srazkaNahrady", "srazka", "srazkaUroku"], castka=Decimal("-16.5"))
+        # C05 a C06 se rusi. Obe platby patri do poctu, srazka z uroku na vypisu neni.
+        cash = self.cash()
+        group, = [r for r in cash["mezisoucty"] if "druhy" in r]
+        self.assertEqual((cash["stav"], group["pocet"], group["vypocteno"]), ("souhlasi", 4, Decimal("-16.5")))
+        totals["dan"]["castka"] = Decimal("-16.50000000000000000001")
+        cash = self.cash()
+        self.assertTrue(all(a["rozdil"] == 0 for a in cash["ucty"]))
+        self.assertEqual([r["rozdil"] for r in cash["mezisoucty"] if r["rozdil"]], [Decimal("1e-20")])
+        self.assertIn("srazkaNahrady + srazka + srazkaUroku", cash["chyby"][0])
+        with self.assertRaisesRegex(ValueError, "mezisoucty.dan.castka"):
+            run_model(self.data)
+
+    def test_subtotal_selection(self):
+        totals = self.broker["mezisoucty"]
+        for fields, reason in [
+                ({}, "právě jedno"), (dict(druh="srazka", druhy=["urok"]), "právě jedno"),
+                (dict(druhy=[]), "neprázdný"), (dict(druhy="srazka"), "seznam"),
+                (dict(druhy=["srazka", 1]), r"druhy\[1\]"), (dict(druhy=["chyba"]), "neznámý"),
+                (dict(druhy=["srazka", "srazka"]), "opakovaný"),
+                (dict(druhy=["srazka", "srazkaNahrady"]), "opakovaný")]:
+            with self.subTest(fields=fields), self.assertRaisesRegex(ValueError, reason):
+                totals["dan"] = dict(mena="EUR", castka=0, **fields)
+                self.cash()
+
     def test_fee_is_not_an_exchange_leg(self):
         movements = self.broker["pohyby"]
         movements["C18"]["castka"] = Decimal("0.12")
@@ -773,6 +824,27 @@ broker.zustatky.usd.konec = 8600"""
         self.cli("kontrakty", derived, "--varianta", "A", "--prisne")
         for command in ("kontrakty", "spocitej"):
             self.assertIn("a EUR urok", self.cli(command, derived, "--varianta", "B", "--prisne", error=True))
+
+    def test_grouped_subtotals_in_markdown(self):
+        path = self.write("""rok 2026
+varianta Výpis
+    broker.metodaKurzu = denni
+    broker.zustatky.eur = {"mena":"EUR","pocatek":0,"konec":1}
+    broker.zustatky.usd = {"mena":"USD","pocatek":0,"konec":0}
+    broker.zustatky.jiny = {"ucet":"jiny","mena":"EUR","pocatek":0,"konec":0}
+    broker.pohyby.a = {"den":"2026-02-01","mena":"EUR","smer":"prijem","castka":1,"druh":"vklad","doklad":"A"}
+    broker.mezisoucty.a:
+        mena = EUR
+        druhy: vklad vyber
+        castka = 1
+    broker.mezisoucty.b = {"mena":"USD","druhy":["vklad","vyber"],"castka":0}
+    broker.mezisoucty.c = {"ucet":"jiny","mena":"EUR","druhy":["vklad","vyber"],"castka":0}
+varianta Chyba z Výpis
+    broker.mezisoucty.a.castka = 2""")
+        cmd = ("kontrakty", path)
+        data, = json.loads(self.cli(*cmd, "--varianta", "Výpis", "--prisne", "--json"))["varianty"]
+        self.assertEqual([r["pocet"] for r in data["hotovost"]["mezisoucty"]], [1, 0, 0])
+        self.assertIn("hlavni EUR vklad + vyber", self.cli(*cmd, "--varianta", "Chyba", "--prisne", error=True))
 
     def test_csv_precision_through_receipts_and_snapshot(self):
         # Vice nez 28 platnych cislic. Rozdil jedne platby nesmi zaniknout ani u velkeho zustatku.

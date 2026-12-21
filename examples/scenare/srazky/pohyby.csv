@@ -1,0 +1,5 @@
+id;den;mena;castka;smer;druh;doklad
+nahrada;2026-04-15;EUR;10;prijem;nahradaDividendy;N1
+danNahrady;2026-04-15;EUR;1,50;vydaj;srazkaNahrady;N1
+urok;2026-05-04;EUR;2;prijem;urok;U1
+danUroku;2026-05-04;EUR;0,30;vydaj;srazkaUroku;U1
