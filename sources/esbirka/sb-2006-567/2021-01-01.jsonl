@@ -1,0 +1,584 @@
+{"path": "prefix/frag_6818789", "type": "Prefix_Number", "text": "567"}
+{"path": "prefix/frag_6818791", "type": "Prefix_Type", "text": "NAŘÍZENÍ VLÁDY"}
+{"path": "prefix/frag_6818793", "type": "Prefix_Date", "text": "ze dne 6. prosince 2006"}
+{"path": "prefix/frag_6818795", "type": "Prefix_Title", "text": "o minimální mzdě, o nejnižších úrovních zaručené mzdy, o vymezení ztíženého pracovního prostředí a o výši příplatku ke mzdě za práci ve ztíženém pracovním prostředí"}
+{"path": "prefix/frag_6818797", "type": "Prefix", "text": "Vláda nařizuje k provedení zákona č. 262/2006 Sb., zákoník práce:"}
+{"path": "norma/par_1", "type": "Paragraf", "text": "§ 1"}
+{"path": "norma/par_1/frag_6818803", "type": "Nadpis_pod", "text": "Úvodní ustanovení"}
+{"path": "norma/par_1/frag_6818805", "type": "Odstavec_Dc", "text": "Toto nařízení stanoví"}
+{"path": "norma/par_1/pism_a", "type": "Pismeno_Lb", "text": "a) výši základní sazby minimální mzdy a podmínky pro její poskytování,"}
+{"path": "norma/par_1/pism_b", "type": "Pismeno_Lb", "text": "b) nejnižší úrovně zaručené mzdy a podmínky pro její poskytování zaměstnancům, jejichž mzda není sjednána v kolektivní smlouvě, a pro zaměstnance, kterým se za práci poskytuje plat,"}
+{"path": "norma/par_1/pism_c", "type": "Pismeno_Lb", "text": "c) vymezení ztíženého pracovního prostředí pro účely odměňování,"}
+{"path": "norma/par_1/pism_d", "type": "Pismeno_Lb", "text": "d) výši příplatku ke mzdě za práci ve ztíženém pracovním prostředí."}
+{"path": "norma/par_2", "type": "Paragraf", "text": "§ 2"}
+{"path": "norma/par_2/frag_6818817", "type": "Nadpis_pod", "text": "Základní sazba minimální mzdy"}
+{"path": "norma/par_2/frag_6820065", "type": "Odstavec_Dc", "text": "Základní sazba minimální mzdy pro stanovenou týdenní pracovní dobu 40 hodin činí 90,50 Kč za hodinu nebo 15 200 Kč za měsíc."}
+{"path": "norma/par_3", "type": "Paragraf", "text": "§ 3"}
+{"path": "norma/par_3/frag_6818823", "type": "Nadpis_pod", "text": "Nejnižší úrovně zaručené mzdy"}
+{"path": "norma/par_3/odst_1", "type": "Odstavec_Dc", "text": "(1) Nejnižší úrovně zaručené mzdy pro stanovenou týdenní pracovní dobu 40 hodin jsou odstupňovány podle složitosti, odpovědnosti a namáhavosti vykonávaných prací, zařazených do 8 skupin, a činí:"}
+{"path": "norma/par_3/odst_1/frag_6820069", "type": "Tabulka", "text": "Skupina prací | Nejnižší úroveň zaručené mzdy\nv Kč za hodinu | v Kč za měsíc\n1. | 90,50 | 15 200\n2. | 99,90 | 16 800\n3. | 110,30 | 18 500\n4. | 121,80 | 20 500\n5. | 134,40 | 22 600\n6. | 148,40 | 24 900\n7. | 163,90 | 27 500\n8. | 181,00 | 30 400", "markup": "<table class=\"TABLE0\"><tbody><tr><td rowspan=\"2\" style=\"width:100px;\">Skupina prací</td><td colspan=\"2\">Nejnižší úroveň zaručené mzdy</td></tr><tr><td style=\"width:150px;\">v Kč za hodinu</td><td style=\"width:150px;\">v Kč za měsíc</td></tr><tr><td style=\"width:100px;\">1.</td><td style=\"width:150px;text-align:center;\">90,50</td><td style=\"width:150px;text-align:center;\">15 200</td></tr><tr><td style=\"width:100px;\">2.</td><td style=\"width:150px;text-align:center;\">99,90</td><td style=\"width:150px;text-align:center;\">16 800</td></tr><tr><td style=\"width:100px;\">3.</td><td style=\"width:150px;text-align:center;\">110,30</td><td style=\"width:150px;text-align:center;\">18 500</td></tr><tr><td style=\"width:100px;\">4.</td><td style=\"width:150px;text-align:center;\">121,80</td><td style=\"width:150px;text-align:center;\">20 500</td></tr><tr><td style=\"width:100px;\">5.</td><td style=\"width:150px;text-align:center;\">134,40</td><td style=\"width:150px;text-align:center;\">22 600</td></tr><tr><td style=\"width:100px;\">6.</td><td style=\"width:150px;text-align:center;\">148,40</td><td style=\"width:150px;text-align:center;\">24 900</td></tr><tr><td style=\"width:100px;\">7.</td><td style=\"width:150px;text-align:center;\">163,90</td><td style=\"width:150px;text-align:center;\">27 500</td></tr><tr><td style=\"width:100px;\">8.</td><td style=\"width:150px;text-align:center;\">181,00</td><td style=\"width:150px;text-align:center;\">30 400</td></tr></tbody></table>"}
+{"path": "norma/par_3/odst_2", "type": "Odstavec_Dc", "text": "(2) Jde-li o zaměstnance, kterým je podle zákoníku práce poskytován plat1) zahrnují skupiny prací podle odstavce 1 práce zařazené do jednotlivých platových tříd zvláštním právním předpisem2), a to:"}
+{"path": "norma/par_3/odst_2/pism_a", "type": "Pismeno_Lb", "text": "a) 1. skupina prací zahrnuje práce v 1. a 2. platové třídě,"}
+{"path": "norma/par_3/odst_2/pism_b", "type": "Pismeno_Lb", "text": "b) 2. skupina prací zahrnuje práce ve 3. a 4. platové třídě,"}
+{"path": "norma/par_3/odst_2/pism_c", "type": "Pismeno_Lb", "text": "c) 3. skupina prací zahrnuje práce v 5. a 6. platové třídě,"}
+{"path": "norma/par_3/odst_2/pism_d", "type": "Pismeno_Lb", "text": "d) 4. skupina prací zahrnuje práce v 7. a 8. platové třídě,"}
+{"path": "norma/par_3/odst_2/pism_e", "type": "Pismeno_Lb", "text": "e) 5. skupina prací zahrnuje práce v 9. a 10. platové třídě,"}
+{"path": "norma/par_3/odst_2/pism_f", "type": "Pismeno_Lb", "text": "f) 6. skupina prací zahrnuje práce v 11. a 12. platové třídě,"}
+{"path": "norma/par_3/odst_2/pism_g", "type": "Pismeno_Lb", "text": "g) 7. skupina prací zahrnuje práce ve 13. a 14. platové třídě a"}
+{"path": "norma/par_3/odst_2/pism_h", "type": "Pismeno_Lb", "text": "h) 8. skupina prací zahrnuje práce v 15. a 16. platové třídě."}
+{"path": "norma/par_3/odst_3", "type": "Odstavec_Dc", "text": "(3) Jde-li o zaměstnance, kterým je podle zákoníku práce poskytována mzda3), jsou obecné charakteristiky skupin prací podle odstavce 1 a příklady prací v těchto skupinách stanoveny v příloze k tomuto nařízení."}
+{"path": "norma/par_5", "type": "Paragraf", "text": "§ 5"}
+{"path": "norma/par_5/frag_6818869", "type": "Nadpis_pod", "text": "Sazby minimální mzdy a nejnižší úrovně zaručené mzdy při jiné délce pracovní doby"}
+{"path": "norma/par_5/odst_1", "type": "Odstavec_Dc", "text": "(1) Při jiné délce stanovené týdenní pracovní doby5) než 40 hodin se hodinové sazby minimální mzdy a nejnižší úrovně zaručené mzdy úměrně zkrácení týdenní pracovní doby zvyšují."}
+{"path": "norma/par_5/odst_2", "type": "Odstavec_Dc", "text": "(2) Zaměstnanci, který má sjednánu kratší pracovní dobu6) nebo který neodpracoval v kalendářním měsíci příslušnou pracovní dobu odpovídající stanovené týdenní pracovní době, se měsíční sazby minimální mzdy a nejnižší úroveň zaručené mzdy snižují úměrně odpracované době."}
+{"path": "norma/par_6", "type": "Paragraf", "text": "§ 6"}
+{"path": "norma/par_6/frag_6818877", "type": "Nadpis_pod", "text": "Ztížené pracovní prostředí"}
+{"path": "norma/par_6/odst_1", "type": "Odstavec_Dc", "text": "(1) Ztíženým pracovním prostředím pro účely poskytování příplatku podle zákoníku práce7) je prostředí, ve kterém je výkon práce spojen s mimořádnými obtížemi vyplývajícími z vystavení účinkům ztěžujícího vlivu a z opatření k jejich snížení nebo odstranění."}
+{"path": "norma/par_6/odst_2", "type": "Odstavec_Dc", "text": "(2) Ztěžujícím vlivem podle odstavce 1 se rozumí"}
+{"path": "norma/par_6/odst_2/pism_a", "type": "Pismeno_Lb", "text": "a) prach, jehož průměrné celosměnové koncentrace v pracovním ovzduší jsou vyšší než trojnásobek hodnoty přípustného expozičního limitu stanoveného zvláštním právním předpisem8),"}
+{"path": "norma/par_6/odst_2/pism_b", "type": "Pismeno_Lb", "text": "b) chemické látky, jejichž průměrné celosměnové koncentrace v pracovním ovzduší překračují hodnotu nejvyšší přípustné koncentrace v pracovním ovzduší stanovené zvláštním právním předpisem8) nebo, pokud pro danou látku není hodnota nejvyšší přípustné koncentrace v pracovním ovzduší stanovena, překračují trojnásobek hodnoty jejího přípustného expozičního limitu stanoveného zvláštním právním předpisem8),"}
+{"path": "norma/par_6/odst_2/pism_c", "type": "Pismeno_Lb", "text": "c) směsi chemických látek s předpokládaným aditivním účinkem, jestliže součet podílů celosměnových průměrných koncentrací jednotlivých chemických látek v ovzduší z jejich hodnot přípustného expozičního limitu je vyšší než 2,"}
+{"path": "norma/par_6/odst_2/pism_d", "type": "Pismeno_Lb", "text": "d) pracovní procesy s rizikem chemické karcinogenity stanovené zvláštním právním předpisem9),"}
+{"path": "norma/par_6/odst_2/pism_e", "type": "Pismeno_Lb", "text": "e) ustálený a proměnný hluk nebo impulsní hluk, jehož ekvivalentní hladina akustického tlaku A LAeq,8h překračuje hygienický limit stanovený zvláštním právním předpisem10) nebo přípustný expoziční limit stanovený zvláštním právním předpisem11) nejméně o 20 dB, nebo impulsní hluk, jehož průměrná hladina špičkového akustického tlaku C stanovená zvláštním právním předpisem11) překračuje 145 dB,"}
+{"path": "norma/par_6/odst_2/pism_f", "type": "Pismeno_Lb", "text": "f) vibrace přenášené na ruce nebo celkové horizontální nebo vertikální vibrace přenášené na zaměstnance, jejichž průměrná souhrnná vážená hladina zrychlení Lahv,8h nebo průměrná vážená hladina zrychlení Law,8h překračuje přípustný expoziční limit pro osmihodinovou pracovní dobu stanovený zvláštním právním předpisem12) nejméně o 17 dB,"}
+{"path": "norma/par_6/odst_2/pism_g", "type": "Pismeno_Lb", "text": "g) pracovní prostředí, ve kterém jsou překračovány hodnoty přípustných mikroklimatických podmínek stanovené zvláštním právním předpisem13) a ani při používání dostupných použitelných osobních ochranných pracovních prostředků a úpravy režimu práce nelze vyloučit poškození zdraví,"}
+{"path": "norma/par_6/odst_2/pism_h", "type": "Pismeno_Lb", "text": "h) vědomé zacházení s biologickými činiteli nebo jejich zdroji nebo přenášeči, kterými jsou Guanarito, virus horečky Lasa, virus Junin (Argentinská nemoc), virus Machupo, Amapari, Sabia, virus krymskokonžské hemoragické horečky, virus Ebola, virus Marburské horečky, všechny typy viru varioly, Equine morbilli virus, Brucella abortus, Brucella melitensis, Brucella suis, Mycobacterium leprae, Burkholderia pseudomallei (Pseudomonas pseudomallei), Burkholderia mallei (Pseudomonas mallei), Rickettsia prowazekii, Rickettsia rickettsii, Rickettsia tsutsugamushi, Rickettsia typhi (Rickettsia mooseri), Yersinia pestis, virus opičích neštovic nebo viry lidské imunodeficience, Avia influenza virus typu A, podtypu H 5 nebo H 7 a jeho genetické mutace, Mycobacterium tuberculosis,"}
+{"path": "norma/par_6/odst_2/pism_i", "type": "Pismeno_Lb", "text": "i) zvýšený tlak nad 400 kPa, který u prací pod hladinou odpovídá hloubce nejméně 40 metrů,"}
+{"path": "norma/par_6/odst_2/pism_j", "type": "Pismeno_Lb", "text": "j) radiační činnosti vykonávané v kontrolovaném pásmu pracovníky kategorie A stanovenými ve zvláštním právním předpisu14),"}
+{"path": "norma/par_6/odst_2/pism_k", "type": "Pismeno_Lb", "text": "k) pracovní činnosti spojené s vyšetřováním a léčením osob hospitalizovaných na klinických pracovištích specializovaných na léčení infekčních onemocnění,"}
+{"path": "norma/par_6/odst_2/pism_l", "type": "Pismeno_Lb", "text": "l) rozdělení směny nebo výkonu práce zaměstnavatelem, které v souhrnu činí alespoň 90 minut, jestliže je v době přerušení výkonu práce pro zaměstnance nedostupné jeho obvyklé společenské prostředí a sociální zázemí, nebo je jejich dostupnost značně ztížena, nebo je ztížena ochrana místa, ve kterém musí zaměstnanec dobu přerušení práce trávit, před klimatickými a jinými nepříznivými vlivy."}
+{"path": "norma/par_7", "type": "Paragraf", "text": "§ 7"}
+{"path": "norma/par_7/frag_6818911", "type": "Nadpis_pod", "text": "Výše příplatku ke mzdě za práci ve ztíženém pracovním prostředí"}
+{"path": "norma/par_7/odst_1", "type": "Odstavec_Dc", "text": "(1) Výše příplatku ke mzdě za práci ve ztíženém pracovním prostředí činí za každý ztěžující vliv podle § 6 odst. 2 nejméně 10 % základní sazby minimální mzdy stanovené v § 2 a § 5 odst. 1."}
+{"path": "norma/par_7/odst_2", "type": "Odstavec_Dc", "text": "(2) Výše příplatku ke mzdě za práci ve ztíženém pracovním prostředí při rozdělení směny nebo výkonu práce podle § 6 odst. 2 písm. l) činí nejméně 10 % základní hodinové sazby minimální mzdy stanovené v § 2 a § 5 odst. 1 za hodinu práce odpracovanou v rozdělené směně nebo při rozděleném výkonu práce."}
+{"path": "norma/par_8", "type": "Paragraf", "text": "§ 8"}
+{"path": "norma/par_8/frag_6818919", "type": "Nadpis_pod", "text": "Zrušovací ustanovení"}
+{"path": "norma/par_8/frag_6818921", "type": "Odstavec_Dc", "text": "Zrušuje se:"}
+{"path": "norma/par_8/bod_1", "type": "Bod_Dd", "text": "1. Nařízení vlády č. 513/2005 Sb., kterým se mění nařízení vlády č. 303/1995 Sb., o minimální mzdě, ve znění pozdějších předpisů."}
+{"path": "norma/par_8/bod_2", "type": "Bod_Dd", "text": "2. Nařízení vlády č. 514/2005 Sb., kterým se mění nařízení vlády č. 333/1993 Sb., o stanovení minimálních mzdových tarifů a mzdového zvýhodnění za práci ve ztíženém a zdraví škodlivém pracovním prostředí a za práci v noci, ve znění pozdějších předpisů."}
+{"path": "norma/par_9", "type": "Paragraf", "text": "§ 9"}
+{"path": "norma/par_9/frag_12694545", "type": "Block_Ucinnostni_Ustanoveni", "text": ""}
+{"path": "norma/par_9/frag_6818929", "type": "Odstavec_Dc", "text": "Toto nařízení nabývá účinnosti dnem 1. ledna 2007."}
+{"path": "postfix/frag_6818933", "type": "Postfix", "text": "Předseda vlády:"}
+{"path": "postfix/frag_6820053", "type": "Postfix", "text": "Ing. Topolánek v. r."}
+{"path": "postfix/frag_6820055", "type": "Postfix", "text": "Místopředseda vlády a ministr práce a sociálních věcí:"}
+{"path": "postfix/frag_6820057", "type": "Postfix", "text": "RNDr. Nečas v. r."}
+{"path": "prilohy/frag_6820019", "type": "Block_Priloha", "text": ""}
+{"path": "prilohy/priloha_0", "type": "Hlavicka_priloha", "text": "Příloha k nařízení vlády č. 567/2006 Sb."}
+{"path": "prilohy/priloha_0/frag_6818939", "type": "Nadpis", "text": "Skupiny prací pro účely stanovení nejnižší úrovně zaručené mzdy"}
+{"path": "prilohy/priloha_0/bod_1", "type": "Bod_Rd", "text": "I. Obecné charakteristiky skupin"}
+{"path": "prilohy/priloha_0/bod_1/frag_6818943", "type": "Nadpis", "text": "1. skupina prací"}
+{"path": "prilohy/priloha_0/bod_1/frag_6818945", "type": "Odstavec_Dc", "text": "Jednotlivé pracovní úkony stejného druhu s předměty (prvky) tvořící jednoduchý celek konané podle přesného zadání a s přesně vymezenými výstupy a s rámcovými návaznostmi na další procesy. Manipulační práce s jednotlivými předměty, jednoduchými pomůckami a nástroji bez vazeb na další procesy a činnosti včetně prací s případným jednostranným zatížením drobných svalových skupin, v případném vnuceném pracovním rytmu, při mírně zhoršených pracovních podmínkách a s případným rizikem pracovního úrazu."}
+{"path": "prilohy/priloha_0/bod_1/frag_6818947", "type": "Nadpis", "text": "2. skupina prací"}
+{"path": "prilohy/priloha_0/bod_1/frag_6818949", "type": "Odstavec_Dc", "text": "Stejnorodé práce s rámcovým zadáním a s přesně vymezenými výstupy, s větší možností volby jiného postupu a s rámcovými návaznostmi na další procesy (dále jen „jednoduché odborné práce“). Práce s celky a sestavami několika jednotlivých prvků (předmětů) s logickým (účelovým) uspořádáním s dílčími vazbami na jiné celky (sestavy). Práce předpokládající jednoduché pracovní vztahy. Dlouhodobé a jednostranné zatížení větších svalových skupin. Mírně zvýšené psychické nároky spojené se samostatným řešením skupiny stejnorodých časově ustálených pracovních operací podle daných postupů."}
+{"path": "prilohy/priloha_0/bod_1/frag_6818951", "type": "Nadpis", "text": "3. skupina prací"}
+{"path": "prilohy/priloha_0/bod_1/frag_6818953", "type": "Odstavec_Dc", "text": "Různorodé, rámcově vymezené práce se zadáním podle obvyklých postupů, se stanovenými výstupy, postupy a vazbami na další procesy (dále jen „odborné práce“). Práce s ucelenými systémy složenými z mnoha prvků s dílčími vazbami na malý okruh dalších systémů. Koordinace prací v proměnlivých skupinách. Usměrňování jednoduchých rutinních a manipulačních prací a procesů v proměnlivých skupinách, týmech a jiných nestálých organizačních celcích a bez podřízenosti skupiny zaměstnanců spojené s odpovědností za škody, které nelze odstranit vlastními silami a v krátké době."}
+{"path": "prilohy/priloha_0/bod_1/frag_6818955", "type": "Odstavec_Dc", "text": "Zvýšené psychické nároky vyplývající ze samostatného řešení úkolů s různorodými konkrétními jevy a procesy a s nároky na představivost a předvídatelnost, schopnost srovnávání, pozornost a operativnost. Značná smyslová náročnost. Značná zátěž velkých svalových skupin ve velmi ztížených pracovních podmínkách."}
+{"path": "prilohy/priloha_0/bod_1/frag_6818957", "type": "Nadpis", "text": "4. skupina prací"}
+{"path": "prilohy/priloha_0/bod_1/frag_6818959", "type": "Odstavec_Dc", "text": "Odborné práce konané s ucelenými samostatnými systémy s případným členěním na dílčí subsystémy a s vazbami na další systémy. Zajišťování širšího souboru odborných prací s rámcově stanovenými vstupy a způsobem vykonávání a vymezenými výstupy, které jsou organickou součástí širších procesů (dále jen „odborné specializované práce“). Usměrňování a koordinace jednoduchých odborných prací. Práce v rámci komplexních systémů s vnitřním členěním na ucelené subsystémy s úzkými vazbami na další systémy a s vnitřním členěním i mimo rámec organizace."}
+{"path": "prilohy/priloha_0/bod_1/frag_6818961", "type": "Odstavec_Dc", "text": "Psychická námaha vyplývající ze samostatného řešení úkolů, kde jsou rovnoměrně zastoupeny konkrétní a abstraktní jevy a procesy různorodého charakteru. Nároky na aplikační schopnosti a přizpůsobivost různým podmínkám, na logické myšlení a určitou představivost. Vysoká náročnost na identifikaci velmi malých detailů, znaků nebo jiných zrakově důležitých informací a zvýšené nároky na vestibulární aparát. Nadměrné zatížení velkých svalových skupin v extrémních pracovních podmínkách."}
+{"path": "prilohy/priloha_0/bod_1/frag_6818963", "type": "Nadpis", "text": "5. skupina prací"}
+{"path": "prilohy/priloha_0/bod_1/frag_6818965", "type": "Odstavec_Dc", "text": "Odborné specializované práce, ve kterých je předmětem komplexní samostatný systém složený z několika dalších sourodých celků nebo nejsložitější samostatné celky. Koordinace a usměrňování odborných prací. Zajišťování komplexu činností s obecně vymezenými vstupy, rámcově stanovenými výstupy, značnou variantností způsobu řešení a postupů a specifickými vazbami na široký okruh procesů (dále jen „systémové práce“). Předmětem práce je komplexní systém složený ze samostatných různorodých systémů se zásadními určujícími vnitřními a vnějšími vazbami. Koordinace a usměrňování odborných specializovaných prací."}
+{"path": "prilohy/priloha_0/bod_1/frag_6818967", "type": "Odstavec_Dc", "text": "Zvýšená psychická námaha vyplývající ze samostatného řešení soustavy úkolů, kde jsou více zastoupeny abstraktní jevy a procesy, s nároky na poznávání, chápání a interpretaci jevů a procesů. Vysoké nároky na paměť, flexibilitu, schopnosti analýzy, syntézy a obecného srovnávání. Vysoké nároky na vestibulární aparát. Mimořádná zátěž nervové soustavy."}
+{"path": "prilohy/priloha_0/bod_1/frag_6818969", "type": "Nadpis", "text": "6. skupina prací"}
+{"path": "prilohy/priloha_0/bod_1/frag_6818971", "type": "Odstavec_Dc", "text": "Systémové práce, jejichž předmětem činnosti jsou dílčí obory činností se širokou působností. Komplex systémových činností s variantními obecnými vstupy, rámcově stanovenými výstupy a předem nespecifikovanými způsoby a postupy se širokými vazbami na další procesy (dále jen „systémové specializované práce“), kde jsou předmětem obory činnosti složené ze systémů s rozsáhlými vnějšími a vnitřními vazbami."}
+{"path": "prilohy/priloha_0/bod_1/frag_6818973", "type": "Odstavec_Dc", "text": "S výkonem prací je spojena značná psychická námaha vyplývající z velké složitosti kognitivních procesů a vyššího stupně abstraktního myšlení, představivosti, generalizace a z nutnosti rozhodování podle různých kriterií."}
+{"path": "prilohy/priloha_0/bod_1/frag_6818975", "type": "Nadpis", "text": "7. skupina prací"}
+{"path": "prilohy/priloha_0/bod_1/frag_6818977", "type": "Odstavec_Dc", "text": "Systémové specializované práce, jejichž předmětem činnosti je soubor oborů nebo obor s rozsáhlou vnitřní strukturou a vnějšími vazbami. Komplexní koordinace a usměrňování systémových prací. Činnosti s nespecifikovanými vstupy, způsoby řešení a velmi rámcově vymezenými výstupy s velmi širokými vazbami na další procesy, tvůrčí rozvojová a koncepční činnost a systémová koordinace (dále jen „tvůrčí systémové práce“). Předmětem je soubor oborů nebo obor s rozsáhlým vnitřním členěním a s četnými vazbami na další obory a s působností a dopadem na široké skupiny obyvatelstva nebo souhrn jinak náročných oborů. Koordinace a usměrňování systémových specializovaných prací."}
+{"path": "prilohy/priloha_0/bod_1/frag_6818979", "type": "Odstavec_Dc", "text": "Objevování nových postupů a způsobů a hledání řešení netradičním způsobem. Přenos a aplikace metod a způsobů z jiných odvětví a oblastí. Rozhodování v rámci značně kombinovatelných spíše abstraktních a různorodých jevů a procesů z různých odvětví a oborů."}
+{"path": "prilohy/priloha_0/bod_1/frag_6818981", "type": "Odstavec_Dc", "text": "Vysoká psychická námaha vyplývající z vysokých nároků na tvůrčí myšlení."}
+{"path": "prilohy/priloha_0/bod_1/frag_6818983", "type": "Nadpis", "text": "8. skupina prací"}
+{"path": "prilohy/priloha_0/bod_1/frag_6818985", "type": "Odstavec_Dc", "text": "Tvůrčí systémové práce, kdy předmětem je odvětví jako soubor vzájemně provázaných oborů nebo nejnáročnější obory zásadního významu. Činnosti s nespecifikovanými vstupy, způsobem řešení i výstupy s možnými vazbami na celé spektrum dalších činností, kde jsou předmětem jednotlivé vědní obory a disciplíny a jiné nejširší a nejnáročnější systémy."}
+{"path": "prilohy/priloha_0/bod_1/frag_6818987", "type": "Odstavec_Dc", "text": "Velmi vysoká psychická námaha vyplývající z vysokých nároků na tvůrčí myšlení ve vysoce abstraktní rovině při značné variabilitě a kombinovatelnosti procesů a jevů a na schopnosti nekonvenčního systémového nazírání v nejširších souvislostech."}
+{"path": "prilohy/priloha_0/bod_2", "type": "Bod_Rd", "text": "II. Příklady prací ve skupinách podle oborů"}
+{"path": "prilohy/priloha_0/bod_2/frag_6818991", "type": "Nadpis", "text": "Administrativní, ekonomické, provozní a správní činnosti"}
+{"path": "prilohy/priloha_0/bod_2/frag_6818993", "type": "Nadpis", "text": "2. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1", "type": "Bod_Dd", "text": "1. Zapisování, příjem, výdej a třídění omezeného počtu sourodých položek, vedení jednoduchých evidencí, výkazů a seznamů."}
+{"path": "prilohy/priloha_0/bod_2/bod_2", "type": "Bod_Dd", "text": "2. Poskytování různorodých informací, informačních a jiných písemností a materiálů podle obecně daných postupů."}
+{"path": "prilohy/priloha_0/bod_2/frag_6818999", "type": "Nadpis", "text": "3. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:2", "type": "Bod_Dd", "text": "1. Pokladní manipulace s peněžní hotovostí."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:2", "type": "Bod_Dd", "text": "2. Samostatné práce na počítačích v prostředí databázových systémů, tabulkových procesorů, textových editorů apod."}
+{"path": "prilohy/priloha_0/bod_2/bod_3", "type": "Bod_Dd", "text": "3. Fakturace a likvidace faktur, ukládání účetních písemností a záznamů účetních jednotek a jejich uschovávání, provádění jednotlivých účetních zápisů o účetních případech včetně shromažďování a kontroly náležitostí dokladů účetních případů, výpočet cestovních náhrad."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819007", "type": "Nadpis", "text": "4. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:3", "type": "Bod_Dd", "text": "1. Výpočet výše, zajišťování výplaty, zúčtovávání mzdy, náhrad mzdy, nemocenského a dalších plnění poskytovaných zaměstnancům, výpočet a provádění srážek ze mzdy, zajišťování agendy daně z příjmu ze závislé činnosti zaměstnanců, pojistného na sociální a zdravotní pojištění."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:3", "type": "Bod_Dd", "text": "2. Samostatné účtování pohledávek a závazků, na úseku zúčtovacích vztahů (k odběratelům, dodavatelům a zaměstnancům) a zúčtovávání daní a dotací, na úseku finančních prostředků a zdrojů, pohledávek a závazků. Sledování a evidování pohybu (finančních operací) a stavu finančních prostředků na bankovních účtech a kontrola bankovních zůstatků a hotovosti. Provádění platebního a zúčtovacího styku s bankou. Provádění oprav v účetních dokladech. Zajišťování inventarizace majetku a závazků."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:2", "type": "Bod_Dd", "text": "3. Provádění dílčích odborných technických agend nebo provádění odborných provozních a technických prací, například kontrola realizace investic, provádění vstupní, mezioperační a výstupní kontroly kvality, řízení a usměrňování obslužných a pomocných výrob a provozů, zajišťování provozuschopnosti a správy jednodušších technických a technologických zařízení a staveb."}
+{"path": "prilohy/priloha_0/bod_2/bod_4", "type": "Bod_Dd", "text": "4. Zajišťování oprav, údržby a uvádění do provozu jednoduchých strojních, dopravních, mechanizačních a jiných technických a provozních zařízení včetně zajišťování servisních činností nebo organizace provozu."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819017", "type": "Nadpis", "text": "5. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:4", "type": "Bod_Dd", "text": "1. Zajišťování personální a mzdové agendy."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:4", "type": "Bod_Dd", "text": "2. Vedení účetnictví účetní jednotky, koordinace účtování o stavu, pohybu a rozdílu majetku a závazků, o nákladech a výnosech, o výdajích a příjmech a o výsledku hospodaření včetně sestavování účetní závěrky a vedení účetních knih. Sestavování rozpočtu. Zajišťování financování, agendy finančních zdrojů, zúčtovacího a platebního styku, úvěrování. Analýza pohledávek a závazků."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:3", "type": "Bod_Dd", "text": "3. Samostatné zajišťování daňové agendy a daňového řízení se správcem daně."}
+{"path": "prilohy/priloha_0/bod_2/bod_4:2", "type": "Bod_Dd", "text": "4. Zajišťování jednotlivých úseků obchodní činnosti, například průzkumu trhu, zásobování a odbytu. Kalkulace."}
+{"path": "prilohy/priloha_0/bod_2/bod_5", "type": "Bod_Dd", "text": "5. Zajišťování správy rozsáhlého majetku."}
+{"path": "prilohy/priloha_0/bod_2/bod_6", "type": "Bod_Dd", "text": "6. Vytváření a testování aplikačního programového vybavení."}
+{"path": "prilohy/priloha_0/bod_2/bod_7", "type": "Bod_Dd", "text": "7. Zajišťování správné funkce a chodu vymezených uživatelských úseků informační a komunikační infrastruktury. Stanovování a organizování způsobů a postupů využívání komunikačních prostředků výpočetní techniky. Zajišťování ochrany, údržby a aktualizace složitých databází. Zajišťování správy, funkčnosti a bezpečnosti lokálního síťového prostředí. Monitorování a diagnostika sítí, definování a přidělování adres uživatelům a propojování na další sítě. Zajišťování bezpečnosti dat. Zajišťování integrity dat. Nastavování databází. Zajišťování servisu uživatelům na úseku správy databází. Monitorování a nastavování parametrů podle požadavků uživatelů."}
+{"path": "prilohy/priloha_0/bod_2/bod_8", "type": "Bod_Dd", "text": "8. Zajišťování bezpečnosti práce v rizikovém pracovním prostředí."}
+{"path": "prilohy/priloha_0/bod_2/bod_9", "type": "Bod_Dd", "text": "9. Zpracování projektových podkladů jednodušších sestav a konstrukčních řešení jednoduchých výrobků včetně stanovení technických podmínek."}
+{"path": "prilohy/priloha_0/bod_2/bod_10", "type": "Bod_Dd", "text": "10. Stanovování technologických postupů podle rámcových pokynů nebo standardních postupů."}
+{"path": "prilohy/priloha_0/bod_2/bod_11", "type": "Bod_Dd", "text": "11. Příprava nebo realizace investic menšího rozsahu nebo dílčích částí velkých investic."}
+{"path": "prilohy/priloha_0/bod_2/bod_12", "type": "Bod_Dd", "text": "12. Řízení odborných prací na vymezeném technologickém výrobním nebo provozním úseku (mistr, dispečer)."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819043", "type": "Nadpis", "text": "6. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:5", "type": "Bod_Dd", "text": "1. Tvorba koncepce organizačních vztahů, personalistiky a odměňování nebo přípravy a vzdělávání zaměstnanců."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:5", "type": "Bod_Dd", "text": "2. Zajišťování obchodní činnosti včetně zpracovávání programů a realizace mezinárodních obchodních vztahů. Organizace prodeje. Tvorba návrhů cen."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:4", "type": "Bod_Dd", "text": "3. Tvorba metodiky účetnictví."}
+{"path": "prilohy/priloha_0/bod_2/bod_4:3", "type": "Bod_Dd", "text": "4. Zajišťování systému financování."}
+{"path": "prilohy/priloha_0/bod_2/bod_5:2", "type": "Bod_Dd", "text": "5. Koordinace vývoje aplikačního programového vybavení, návrh jeho systémových komponent, externích rozhraní a databází a zajišťování jeho integrace včetně jejího testování a vývoje testů pro ověřování pro redukované nebo kombinované projekty vývoje informačních a komunikačních systémů, programového vybavení nebo informačních služeb, které jsou nezávislé na jiných informačních systémech nebo na ně mají omezené vazby, případně jsou kombinované s dalším externím nákupem a zavedením informačních systémů nebo rozvojem jejich provozu a údržby."}
+{"path": "prilohy/priloha_0/bod_2/bod_6:2", "type": "Bod_Dd", "text": "6. Zajišťování správy (administrování) systému výpočetní techniky. Metodické usměrňování uživatelů, definování jejich problémů a jejich řešení se všemi účastníky správy systému. Zajišťování nového nastavení systémů, řešení přístupových práv konkrétních uživatelů pro vstup do aplikací systémů výpočetní techniky. Zajišťování provozu při změnách projektů informačních a komunikačních systémů nebo programového vybavení, zpracovávání plánů, norem a postupů změn provozu a údržby, provozní testování, příprava a realizace modifikací a zajišťování jejich integrity a poskytování podpory uživatelům. Navrhování a optimalizace databází včetně jejich ochrany a údržby, vytváření nových modulů a nových verzí, řešení nestandardních problémů s dodavateli, aplikace aktualizací a změn. Výstavba, administrace a zajišťování provozu sítí LAN a vytváření uživatelských aplikací pro tyto sítě a pro jednotlivé pracovní stanice."}
+{"path": "prilohy/priloha_0/bod_2/bod_7:2", "type": "Bod_Dd", "text": "7. Tvorba koncepce informačních a komunikačních systémů."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819059", "type": "Nadpis", "text": "7. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:6", "type": "Bod_Dd", "text": "1. Stanovování finanční strategie organizace, provádění finančních operací na finančním a kapitálovém trhu, koordinace finančních a jiných aktivit a zajišťování rovnováhy ve zdrojích a potřebách organizace. Tvorba cenových koncepcí."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:6", "type": "Bod_Dd", "text": "2. Tvorba celkových marketingových strategií, marketingová koordinace všech činností. Zpracovávání marketingových prognóz."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:5", "type": "Bod_Dd", "text": "3. Tvorba koncepce informačních a komunikačních systémů s rozsáhlou hierarchickou strukturou a vazbami na jiné informační systémy a s rozsáhlými databázemi popřípadě."}
+{"path": "prilohy/priloha_0/bod_2/bod_4:4", "type": "Bod_Dd", "text": "4. Vývoj nového aplikačního programového vybavení a systémů výpočetní techniky, například operačních systémů a jejich nadstaveb, programovacích prostředků, vývojových nástrojů programovacích jazyků, multimediálních systémů, komunikačních systémů, informačních systémů, databázových systémů, vědeckých, vědeckotechnických, technických, inženýrských, grafických, kancelářských a jiných aplikací pro koncového uživatele, sítí, databází. Navrhování nových nástrojů a prostředků realizace těchto systémů."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819069", "type": "Nadpis", "text": "8. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:7", "type": "Bod_Dd", "text": "1. Stanovování podnikatelské, obchodní a finanční strategie organizace, provádění finančních operací na finančním a kapitálovém trhu, koordinace finančních a jiných aktivit a zajišťování rovnováhy ve zdrojích a potřebách organizace."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819073", "type": "Nadpis", "text": "Cestovní ruch"}
+{"path": "prilohy/priloha_0/bod_2/frag_6819075", "type": "Nadpis", "text": "2. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:8", "type": "Bod_Dd", "text": "1. Doprovod zájezdových skupin tuzemských i zahraničních s výkladem."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819079", "type": "Nadpis", "text": "3. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:9", "type": "Bod_Dd", "text": "1. Organizační zajišťování programů zájezdových skupin v tuzemsku i v zahraničí spojené s volbou tras a s odborným výkladem. Materiální a finanční zajišťování akce."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819083", "type": "Nadpis", "text": "4. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:10", "type": "Bod_Dd", "text": "1. Organizační doprovod zájezdových skupin v tuzemsku i v zahraničí spojený s tlumočením při specializovaných nebo tematických zájezdech, materiální a finanční zajišťování celé akce a jednání se zahraničními partnery."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819087", "type": "Nadpis", "text": "5. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:11", "type": "Bod_Dd", "text": "1. Organizační doprovod zájezdových skupin v zahraničí při trasách několika státy, jednání se zahraničními partnery, prodej a vyúčtovávání doplňkových služeb za valuty, kvalifikovaný výklad a tlumočení."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819091", "type": "Nadpis", "text": "Doprava"}
+{"path": "prilohy/priloha_0/bod_2/frag_6819093", "type": "Nadpis", "text": "2. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:12", "type": "Bod_Dd", "text": "1. Řízení a běžná údržba akumulátorových vozíků s provozem mimo veřejné komunikace včetně manipulace s náklady."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:7", "type": "Bod_Dd", "text": "2. Řízení silničních motorových vozidel s celkovou hmotností do 3,5 t."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:6", "type": "Bod_Dd", "text": "3. Přeprava cestujících na určeném přívozu na převozní lodi bez vlastního strojního pohonu s dodržováním všech bezpečnostních předpisů včetně inkasa a vyúčtováním tržeb. Provádění drobné údržby lodi a přistávacích míst."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819101", "type": "Nadpis", "text": "3. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:13", "type": "Bod_Dd", "text": "1. Řízení, údržba a opravy silničních motorových vozidel s více než 9 místy k sezení včetně řidiče nebo vozidel o celkové hmotnosti nad 3,5 t."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:8", "type": "Bod_Dd", "text": "2. Provádění středních a generálních oprav automobilů včetně seřízení chodu motoru, opravy a seřízení vzduchových, hydraulických a elektrických systémů."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:7", "type": "Bod_Dd", "text": "3. Řízení a obsluha souprav vlaků metra při přepravě osob."}
+{"path": "prilohy/priloha_0/bod_2/bod_4:5", "type": "Bod_Dd", "text": "4. Montáž a opravy funkčních částí motorových vozidel, například karburátorů, převodovek, rozdělovačů, startérů a náprav včetně seřízení geometrie."}
+{"path": "prilohy/priloha_0/bod_2/bod_5:3", "type": "Bod_Dd", "text": "5. Přeprava cestujících na převozních lodích na vodních cestách s dodržováním všech bezpečnostních předpisů včetně inkasa a vyúčtováním tržeb. Provádění údržby lodi a zajišťování provozuschopnosti a údržby motoru."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819113", "type": "Nadpis", "text": "4. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:14", "type": "Bod_Dd", "text": "1. Kontrola motorových vozidel po opravě nebo diagnostika závad a testování motorů a elektrického a elektronického příslušenství vozidel včetně odstranění závad."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:9", "type": "Bod_Dd", "text": "2. Řízení a údržba regenerační kolony a koordinace pracovních činností při opravě živičných povrchů vozovek."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:8", "type": "Bod_Dd", "text": "3. Řízení, obsluha a údržba hnacích vozidel osobních a nákladních vlaků na vedlejších železničních tratích."}
+{"path": "prilohy/priloha_0/bod_2/bod_4:6", "type": "Bod_Dd", "text": "4. Provádění nejsložitějších výměn agregátů letecké techniky nebo jejich částí, vyhledávání závad a jejich odstraňování."}
+{"path": "prilohy/priloha_0/bod_2/bod_5:4", "type": "Bod_Dd", "text": "5. Samostatné řízení plavidel, řízení nakládky a vykládky zboží z a do plavidel, odborné a bezpečné ukládání nákladů a kapitánské práce na remorkérech."}
+{"path": "prilohy/priloha_0/bod_2/frag_6820037", "type": "Nadpis", "text": "5. skupina"}
+{"path": "prilohy/priloha_0/bod_2/frag_6820039", "type": "Odstavec_Dc", "text": "Řízení, údržba a opravy motorových vozidel, jejichž délka přesahuje 8 metrů, a která jsou určena pro přepravu více než 16 osob."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819125", "type": "Nadpis", "text": "Guma, plastika"}
+{"path": "prilohy/priloha_0/bod_2/frag_6819127", "type": "Nadpis", "text": "2. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:15", "type": "Bod_Dd", "text": "1. Vulkanizace pryžových výrobků na etážovém lisu."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:10", "type": "Bod_Dd", "text": "2. Potírání textilu kaučukovými roztoky na potíracích strojích."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:9", "type": "Bod_Dd", "text": "3. Lisování nebo vstřikování tvarově velmi složitých výrobků z plastů."}
+{"path": "prilohy/priloha_0/bod_2/bod_4:7", "type": "Bod_Dd", "text": "4. Míchání směsí PVC na různých typech míchacích strojů."}
+{"path": "prilohy/priloha_0/bod_2/bod_5:5", "type": "Bod_Dd", "text": "5. Obsluha svařovacích linek."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819139", "type": "Nadpis", "text": "3. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:16", "type": "Bod_Dd", "text": "1. Řízení tříválcové linky na pogumovávání textilu."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:11", "type": "Bod_Dd", "text": "2. Seřizování a řízení vyfukovacího stroje s elektronickou regulací jednotlivých technologických prvků vyfukování s ořezáváním přetoků na výrobu sudů a složitých technických nádob."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:10", "type": "Bod_Dd", "text": "3. Řízení dvou– a vícebarevné potiskovací linky plastických hmot."}
+{"path": "prilohy/priloha_0/bod_2/bod_4:8", "type": "Bod_Dd", "text": "4. Obsluha a řízení potiskovacích válcových strojů, potisk výrobků z plastických hmot včetně přípravy barev."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819149", "type": "Nadpis", "text": "4. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:17", "type": "Bod_Dd", "text": "1. Řízení a vedení diskontinuální linky na výrobu vrstvených materiálů, např. plátovaných desek pro výrobu plošných spojů."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819153", "type": "Nadpis", "text": "Chemie, laboratorní práce"}
+{"path": "prilohy/priloha_0/bod_2/frag_6819155", "type": "Nadpis", "text": "3. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:18", "type": "Bod_Dd", "text": "1. Samostatné provádění speciálních laboratorních analýz i nestandardních látek."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:12", "type": "Bod_Dd", "text": "2. Ucelené provádění analýz z nestandardních vzorků instrumentálními metodami."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819161", "type": "Nadpis", "text": "4. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:19", "type": "Bod_Dd", "text": "1. Samostatné laboratorní práce ve výzkumných laboratořích včetně dokumentace, provádění analýz nestandardních látek na nejsložitějších přístrojích."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819165", "type": "Nadpis", "text": "5. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:20", "type": "Bod_Dd", "text": "1. Dálkové řízení kontinuálního štěpení benzinu ve výrobě monomeru vinylchloridu na aceton a etylén a komprimování štěpného plynu."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819169", "type": "Nadpis", "text": "Keramická výroba"}
+{"path": "prilohy/priloha_0/bod_2/frag_6819171", "type": "Nadpis", "text": "1. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:21", "type": "Bod_Dd", "text": "1. Příprava hmot, například odvzdušňování keramických hmot na vakuovém lisu, převážení hmot a svoz vratného odpadu."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:13", "type": "Bod_Dd", "text": "2. Vylévání výrobků, např. svícnů, korbelů, mís, kolen, mýdelníků apod."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:11", "type": "Bod_Dd", "text": "3. Glazování středně velkých výrobků stříkáním, poléváním, namáčením a nanášením včetně ručního glazování."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819179", "type": "Nadpis", "text": "2. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:22", "type": "Bod_Dd", "text": "1. Vytvářecí práce, např. obsluha lisovacích poloautomatů, odlévání sloupků a podobných výrobků včetně jejich retuše, ruční vylévání ložních mís, podložek pod bidety apod., vylévání dutých výrobků na karuselech, vylévání a úplné dohotovování ozdobného porcelánu a keramiky, vytáčení plochých výrobků na talířových poloautomatech apod."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:14", "type": "Bod_Dd", "text": "2. Glazování a pálení výrobků, např. glazování velkých nebo složitých výrobků figurální a užitkové keramiky, obsluha glazovacích strojů a zakládání výrobků na etážové vozy tunelových pecí."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819185", "type": "Nadpis", "text": "3. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:23", "type": "Bod_Dd", "text": "1. Vylévání nejsložitějších výrobků z mnohadílných forem, formování výrobků ozdobné a figurální keramiky a porcelánu se složitým reliéfem a vytáčení nebo zatáčení a dohotovování dutých výrobků."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:15", "type": "Bod_Dd", "text": "2. Glazování a pálení výrobků, např. ruční glazování výrobků zdravotnické keramiky, samostatné pálení výrobků odekorovaných drahými kovy, samostatné pálení výrobků v plynové tunelové peci apod."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819191", "type": "Nadpis", "text": "Komunální služby a drobná výroba"}
+{"path": "prilohy/priloha_0/bod_2/frag_6819193", "type": "Nadpis", "text": "2. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:24", "type": "Bod_Dd", "text": "1. Manipulace s nádobami při svozu tuhého komunálního odpadu."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:16", "type": "Bod_Dd", "text": "2. Obsluha výměníkových stanic bez automatické regulace a redukčních stanic dálkového vytápění."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:12", "type": "Bod_Dd", "text": "3. Fotografování černobílých informativních a dokumentačních snímků s případným vyvoláváním filmů a zhotovováním fotografií."}
+{"path": "prilohy/priloha_0/bod_2/bod_4:9", "type": "Bod_Dd", "text": "4. Provádění domovnických a školnických prací včetně drobné údržby."}
+{"path": "prilohy/priloha_0/bod_2/bod_5:6", "type": "Bod_Dd", "text": "5. Obsluha teplovodního nebo horkovodního kotle systému ústředního vytápění o výkonu kotle do 5,8 MW nebo nízkotlakého parního kotle o jmenovitém výkonu do 8 t/h."}
+{"path": "prilohy/priloha_0/bod_2/bod_6:3", "type": "Bod_Dd", "text": "6. Obsluha čistírny odpadních vod včetně čištění odpadních jímek."}
+{"path": "prilohy/priloha_0/bod_2/bod_7:3", "type": "Bod_Dd", "text": "7. Skladování tuhých komunálních odpadů na skládkách včetně inkasa poplatků."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819209", "type": "Nadpis", "text": "3. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:25", "type": "Bod_Dd", "text": "1. Opravy elektrických rotačních a tepelných spotřebičů, například mixérů, vysavačů, žehliček, kuchyňských robotů, kávovarů a grilů."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:17", "type": "Bod_Dd", "text": "2. Kominické práce při čištění kotlů, pecí, komínů, topenišť, kamen, jejich opravy včetně vložkování komínů."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:13", "type": "Bod_Dd", "text": "3. Odborné holičské a kadeřnické práce."}
+{"path": "prilohy/priloha_0/bod_2/bod_4:10", "type": "Bod_Dd", "text": "4. Dozor nad provozem sportovních a rekreačních center včetně dohledu při aplikaci cvičebních plánů."}
+{"path": "prilohy/priloha_0/bod_2/bod_5:7", "type": "Bod_Dd", "text": "5. Opravy a seřizování jízdních kol včetně závodních a jiných speciálních kol, např. horských."}
+{"path": "prilohy/priloha_0/bod_2/bod_6:4", "type": "Bod_Dd", "text": "6. Celková oprava náramkových hodinek."}
+{"path": "prilohy/priloha_0/bod_2/bod_7:4", "type": "Bod_Dd", "text": "7. Fotografování barevných snímků včetně reportážních."}
+{"path": "prilohy/priloha_0/bod_2/bod_8:2", "type": "Bod_Dd", "text": "8. Vyvolávání negativů pro barevnou fotografii včetně přípravy vyvolávacích roztoků a provádění negativní retuše."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819227", "type": "Nadpis", "text": "Kožedělná výroba"}
+{"path": "prilohy/priloha_0/bod_2/frag_6819229", "type": "Nadpis", "text": "1. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:26", "type": "Bod_Dd", "text": "1. Jednoduché strojní šití."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:18", "type": "Bod_Dd", "text": "2. Slepování celých ploch, natírání lepidlem, vlepování tvarově náročnějších dílců."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819235", "type": "Nadpis", "text": "2. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:27", "type": "Bod_Dd", "text": "1. Manipulování, vysekávání a ruční krájení usňových dílců pro méně technologicky náročné výrobky a dílců z ostatních materiálů."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:19", "type": "Bod_Dd", "text": "2. Kompletní sesazování jednoduchých galanterních výrobků šitím nebo zakládáním."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819241", "type": "Nadpis", "text": "3. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:28", "type": "Bod_Dd", "text": "1. Kompletní sesazování výrobků strojním šitím nebo zakládáním přes hrany."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:20", "type": "Bod_Dd", "text": "2. Komplexní zhotovování modelů složitých brašnářských výrobků, kabel, kabelek, míčů, hokejových nebo boxerských rukavic."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:14", "type": "Bod_Dd", "text": "3. Ruční mízdření kožišin na kožišnické kose."}
+{"path": "prilohy/priloha_0/bod_2/bod_4:11", "type": "Bod_Dd", "text": "4. Strojní šití na speciálních sedlářských strojích, ruční těžké šití sedlářských výrobků (postrojů, ohlávek, pobočin apod.)."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819251", "type": "Nadpis", "text": "4. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:29", "type": "Bod_Dd", "text": "1. Komplexní zhotovování modelů složitých brašnářských výrobků, kabel, kabelek, míčů, hokejových nebo boxerských rukavic."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:21", "type": "Bod_Dd", "text": "2. Komplexní kožišnické práce, např. třídění před vypouštěním, nasazováním, příčné přesazování a následné vypouštění včetně propočtu a rozkreslování ploch a řezů, třídění a sesazování pruhů při výrobě plášťů, palet a štol z ušlechtilých materiálů."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:15", "type": "Bod_Dd", "text": "3. Vysekávání a manipulování všech druhů svrškových dílců z tlačených usňových materiálů vysekávacím strojem."}
+{"path": "prilohy/priloha_0/bod_2/bod_4:12", "type": "Bod_Dd", "text": "4. Kompletní zhotovování svršků obuvi módních vzorů šitím nebo lepením včetně krájení a manipulování dílců."}
+{"path": "prilohy/priloha_0/bod_2/bod_5:8", "type": "Bod_Dd", "text": "5. Činění kůží chromem a tříslovinami."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819263", "type": "Nadpis", "text": "Lesní výroba"}
+{"path": "prilohy/priloha_0/bod_2/frag_6819265", "type": "Nadpis", "text": "2. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:30", "type": "Bod_Dd", "text": "1. Vyvětvování stromů spojené s výstupem do korun, kácení stromů ve ztížených podmínkách."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819269", "type": "Nadpis", "text": "3. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:31", "type": "Bod_Dd", "text": "1. Soustřeďování dříví mechanizačními prostředky (traktory, vyvážecí soupravy) včetně mechanizovaného shrnování klestu a jeho zpracování po těžbě."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:22", "type": "Bod_Dd", "text": "2. Těžba dřeva motorovými pilami včetně odvětvování s technologickou návazností na další práce těžební výroby."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819275", "type": "Nadpis", "text": "Obchodní provoz a pohostinství"}
+{"path": "prilohy/priloha_0/bod_2/frag_6819277", "type": "Nadpis", "text": "1. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:32", "type": "Bod_Dd", "text": "1. Přípravné a dílčí práce v obchodním provozu včetně ruční přepravy zboží a výkupu lahví."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:23", "type": "Bod_Dd", "text": "2. Pomocné práce při výrobě jídel, například sběr, mytí a čištění nádobí, obsluha ručních kuchyňských strojků."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:16", "type": "Bod_Dd", "text": "3. Služby hotelovým hostům včetně manipulace se zavazadly a vydávání klíčů od pokojů."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819285", "type": "Nadpis", "text": "2. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:33", "type": "Bod_Dd", "text": "1. Samostatný prodej zboží a teplých jídel v kantýnách a bufetech spojený s úpravou na talíře."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:24", "type": "Bod_Dd", "text": "2. Výroba jednoduchých druhů teplých a studených jídel zhotovovaných z polotovarů podle stanovených pracovních postupů, výroba polévek a příloh k hlavním jídlům."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:17", "type": "Bod_Dd", "text": "3. Obsluha v závodních jídelnách a obdobných stravovacích zařízeních s případným inkasem."}
+{"path": "prilohy/priloha_0/bod_2/bod_4:13", "type": "Bod_Dd", "text": "4. Péče o svěřené pokoje, jejich příslušenství a inventář v mezinárodních hotelech, péče o hosty. Vyřizování drobných reklamací, vedení příručního skladu prádla a pomocného materiálu."}
+{"path": "prilohy/priloha_0/bod_2/bod_5:9", "type": "Bod_Dd", "text": "5. Prodej pohonných hmot, maziv a doplňkového sortimentu u čerpacích stanic, inkaso tržeb v hotovosti nebo na úvěrové karty."}
+{"path": "prilohy/priloha_0/bod_2/bod_6:5", "type": "Bod_Dd", "text": "6. Třídění a jakostní kontrola zboží v balírnách, obsluha balících automatů nebo linek."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819299", "type": "Nadpis", "text": "3. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:34", "type": "Bod_Dd", "text": "1. Nabídka a samostatný prodej zboží, přejímka, uskladňování, vystavení a aranžování zboží v prodejně včetně inkasa."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:25", "type": "Bod_Dd", "text": "2. Kontrola zakoupeného zboží, inkaso peněz v hotovosti nebo na úvěrové karty např. v supermarketech."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:18", "type": "Bod_Dd", "text": "3. Výroba a výdej běžných druhů teplých jídel například gulášů, polévek, ovocných knedlíků a příloh k hlavním jídlům."}
+{"path": "prilohy/priloha_0/bod_2/bod_4:14", "type": "Bod_Dd", "text": "4. Výroba technologicky náročných specialit teplé kuchyně, například speciálních rolád, atypických jídel ze zvěřiny a ryb, složitých plněných a zapékaných minutek."}
+{"path": "prilohy/priloha_0/bod_2/bod_5:10", "type": "Bod_Dd", "text": "5. Samostatný prodej zboží nebo služeb vyžadující speciální odborné znalosti, samostatné vyřizování reklamací."}
+{"path": "prilohy/priloha_0/bod_2/bod_6:6", "type": "Bod_Dd", "text": "6. Výroba technologicky náročných teplých jídel, například svíčkové, plněných mas nebo specialit studené kuchyně."}
+{"path": "prilohy/priloha_0/bod_2/bod_7:5", "type": "Bod_Dd", "text": "7. Opracování a úprava jatečního masa, stahování, kuchání drůbeže a ryb pro kuchyňské zpracování včetně třídění podle druhů."}
+{"path": "prilohy/priloha_0/bod_2/bod_8:3", "type": "Bod_Dd", "text": "8. Organizace a zajišťování úklidových prací a doplňkových služeb v ubytovacích provozech, vyřizování běžných reklamací hotelových hostů."}
+{"path": "prilohy/priloha_0/bod_2/bod_9:2", "type": "Bod_Dd", "text": "9. Samostatné přijímání a vyřizování objednávek ubytovacích a jiných hotelových služeb, inkaso valut a úvěrových karet."}
+{"path": "prilohy/priloha_0/bod_2/bod_10:2", "type": "Bod_Dd", "text": "10. Obsluha zákazníků podle jejich objednávek v restauračních zařízeních nebo u baru včetně míchání nápojů, stolničení a inkasa tržeb."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819321", "type": "Nadpis", "text": "4. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:35", "type": "Bod_Dd", "text": "1. Výroba náročných specialit české kuchyně i kuchyní cizích národů, výroba specialit studené kuchyně pro bankety a recepce včetně sestavování vlastních receptur."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:26", "type": "Bod_Dd", "text": "2. Zajišťování pohostinského provozu s výrobou teplých jídel, vedení administrativně ekonomické agendy."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:19", "type": "Bod_Dd", "text": "3. Nákup a prodej uměleckých a starožitných předmětů včetně jejich oceňování nebo výkup zlata, jiných drahých kovů a kamenů."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819329", "type": "Nadpis", "text": "Oděvní výroba"}
+{"path": "prilohy/priloha_0/bod_2/frag_6819331", "type": "Nadpis", "text": "1. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:36", "type": "Bod_Dd", "text": "1. Drobné šicí práce, našívání kapes, poutek, obrubování, přišívání knoflíků."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819335", "type": "Nadpis", "text": "2. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:37", "type": "Bod_Dd", "text": "1. Montáž rukávů do společenských a vycházkových oděvů s ohledem na rozdílnost materiálů a na tvar oděvů včetně vytvarování průramků."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:27", "type": "Bod_Dd", "text": "2. Zhotovování a šití kalhot."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819341", "type": "Nadpis", "text": "3. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:38", "type": "Bod_Dd", "text": "1. Zhotovení celého výrobku při individuální zakázce."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819345", "type": "Nadpis", "text": "4. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:39", "type": "Bod_Dd", "text": "1. Zhotovování fraků, smokingů, historických oděvů, sak a plášťů podle individuální míry v modelové a zakázkové výrobě."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819349", "type": "Nadpis", "text": "Polygrafie"}
+{"path": "prilohy/priloha_0/bod_2/frag_6819351", "type": "Nadpis", "text": "3. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:40", "type": "Bod_Dd", "text": "1. Vykonávání odborných knihařských prací na knižních vazbách a převazbách, zpracování neprůmyslové vazby včetně zhotovení desek ručně, kartonážní a řezačské práce."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:28", "type": "Bod_Dd", "text": "2. Kartografické zpracovávání kresbou nebo rytinou včetně lepení popisu, značek a provádění oprav jednoduchých vydavatelských originálů."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:20", "type": "Bod_Dd", "text": "3. Zpracovávání náročných jedno- a dvoubarevných autotypií (např. náročných časopisů, publikací a propagačních skládaček), jednoduchých tří- a čtyřbarevných i barvotiskových reprodukcí časopisů, pohlednic, knih apod., popř. s používáním stabilizovaného procesu a maskovacích metod."}
+{"path": "prilohy/priloha_0/bod_2/bod_4:15", "type": "Bod_Dd", "text": "4. Opravy a seřizování nakládacích a vykládacích aparátů včetně předávání na dvoubarevných a vícebarevných tiskových strojích."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819361", "type": "Nadpis", "text": "4. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:41", "type": "Bod_Dd", "text": "1. Lámání včetně korektur časopisů jedno i dvousloupečných kombinovaných s obrázky, vzorci, tabulkami a podobně s dokreslováním netypických znaků a cizích liter."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819365", "type": "Nadpis", "text": "Provozně technické práce"}
+{"path": "prilohy/priloha_0/bod_2/frag_6819367", "type": "Nadpis", "text": "4. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:42", "type": "Bod_Dd", "text": "1. Určování technologických postupů a technických podmínek ucelených částí výrob využívajících běžné univerzální stroje a zařízení, omezený rozsah a kvalitu surovin a materiálu, nástrojů, přípravků apod."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:29", "type": "Bod_Dd", "text": "2. Samostatné provádění náročných ucelených technických prací nebo zajišťování dílčích odborných technických agend. Samostatné zajišťování technického provozu, montáží, servisních činností a uvádění do provozu technických a technologických zařízení. Technické zajišťování a organizace údržby a oprav technologických zařízení, budov a jiných rozsáhlých majetkových souborů."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819373", "type": "Nadpis", "text": "5. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:43", "type": "Bod_Dd", "text": "1. Určování technologických postupů nebo organizace výrobních a provozních systémů s vysokými nároky na přesnost a spolehlivost, například tváření a obrábění kovů, chemická úprava povrchů, opravy dopravních prostředků."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:30", "type": "Bod_Dd", "text": "2. Zajišťování přípravy nebo realizace investičních akcí, zpracovávání investičních záměrů podle zadání, způsobů financování, projektové přípravy apod. Řešení majetkoprávních vztahů podle investičních záměrů a technickoekonomických požadavků. Zpracovávání rozpočtů a plánů nákladů na přípravné, průzkumové a projektové práce, dozorování průběhu realizace investic, výběr a koordinace dodavatelů a jiných účastníků stavby, přebírání prací, příprava, uzavírání a provádění změn smluv, prověřování a zajišťování úplnosti investiční dokumentace a zpracovávání zápisů a protokolů o předání staveb, zajišťování odstraňování nedostatků v průběhu jejich realizace. Průběžná kontrola čerpání finančních prostředků z rozpočtu. Technicko-ekonomické hodnocení efektivnosti investic včetně návrhů opatření na změny. Posuzování technickoekonomických zadání investic z hlediska finančního zajištění."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:21", "type": "Bod_Dd", "text": "3. Zajišťování řádného technického stavu vybraných technických zařízení. Zajišťování údržby a organizace provádění oprav svěřených zařízení. Zajišťování náhradních dílů, plánů prohlídek, údržeb a běžných a středních oprav svěřených zařízení."}
+{"path": "prilohy/priloha_0/bod_2/bod_4:16", "type": "Bod_Dd", "text": "4. Vypracovávání technických, hygienických a jiných norem a normativů včetně uspořádání ve sbornících norem a normativů (katalogizace)."}
+{"path": "prilohy/priloha_0/bod_2/bod_5:11", "type": "Bod_Dd", "text": "5. Samostatné zpracovávání nebo posuzování projektů staveb, technologických zařízení nebo uspořádání provozních procesů včetně zpracovávání projektových dokumentací a územně plánovacích podkladů. Zpracovávání projektů stavebních a technologických částí."}
+{"path": "prilohy/priloha_0/bod_2/bod_6:7", "type": "Bod_Dd", "text": "6. Konstrukční řešení složitých výrobků a zařízení. Samostatná tvůrčí řešení typů, modelů, tvarů a vzorů. Provádění konstrukčního dozoru."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819387", "type": "Nadpis", "text": "6. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:44", "type": "Bod_Dd", "text": "1. Komplexní zajišťování technologické přípravy nebo organizace náročných výrob a provozů, například výroby speciálních jednoúčelových strojů a zařízení, investičních celků."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:31", "type": "Bod_Dd", "text": "2. Koordinace přípravy a realizace investic, zpracovávání investičních záměrů, koordinace finančního zajišťování investic a projektové, technické, provozní, obchodní a organizační přípravy a řešení rozporů, a zpracovávání odborných technických posudků, organizace vypořádání majetkoprávních vztahů."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:22", "type": "Bod_Dd", "text": "3. Organizační zajišťování technického provozu. Zajišťování a koordinace rozvoje systémů technických a technologických zařízení. Zpracovávání rozborů, studií, koncepcí a prognóz rozvoje technických a technologických zařízení podle potřeb organizace."}
+{"path": "prilohy/priloha_0/bod_2/bod_4:17", "type": "Bod_Dd", "text": "4. Samostatné vypracovávání a projednávání přípravných dokumentací a projektů rozsáhlých, významných a technicky náročných staveb a technologických zařízení včetně jejich projednávání s příslušnými orgány a organizacemi. Navrhování podstatných změn a rekonstrukcí provozů a projektů na nové uspořádání provozů s vysokou mechanizací a automatizací. Zajišťování funkce generálního projektanta na příslušných stavbách a autorského dozoru. 1. Architektonické ztvárňování, staveb městských i venkovských oblastí. Posuzování architektonických řešení v oblasti projektové a investiční činnosti z výtvarného hlediska. Vytváření koncepcí urbanistických řešení a vybavenosti měst a obcí."}
+{"path": "prilohy/priloha_0/bod_2/bod_5:12", "type": "Bod_Dd", "text": "5. Samostatné tvůrčí řešení konstrukcí nových technických zařízení nebo výrobků založených na funkčně nových principech, například prototypů nových strojů a zařízení a modernizace technologického zařízení."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819399", "type": "Nadpis", "text": "7. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:45", "type": "Bod_Dd", "text": "1. Koordinace přípravy úvodních projektů nejobtížnějších a mimořádně složitých staveb, progresivních technologických celků a typizačních a podobných prací této úrovně. Architektonická řešení a projektování velmi složitých staveb a technologických, územních a urbanistických celků. Metodické usměrňování zpracovávání urbanistických směrnic a podmínek pro stavby a soubory staveb."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:32", "type": "Bod_Dd", "text": "2. Koordinace a tvůrčí řešení nejsložitějších konstrukčních úkolů, například koordinace skupiny konstruktérů při konstrukčním řešení rozsáhlých investičních celků, unikátních technologických komplexů a zařízení."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819405", "type": "Nadpis", "text": "Sklářská výroba"}
+{"path": "prilohy/priloha_0/bod_2/frag_6819407", "type": "Nadpis", "text": "2. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:46", "type": "Bod_Dd", "text": "1. Ruční zabrušování, sámování, jemnění a leštění horních okrajů výrobků a polotovarů na volném brusivu."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:33", "type": "Bod_Dd", "text": "2. Malování jednoduchých motivů v plošném provedení drahými kovy s předškrábanou nebo předkreslenou kresbou."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:23", "type": "Bod_Dd", "text": "3. Ruční řezání tvarovaných skel z tlustého skla."}
+{"path": "prilohy/priloha_0/bod_2/bod_4:18", "type": "Bod_Dd", "text": "4. Nabírání a lisování malých výrobků s dezénem (např. misek, popelníků)."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819417", "type": "Nadpis", "text": "3. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:47", "type": "Bod_Dd", "text": "1. Hluboké řezy klínové a žlábkové (rovné i obloukové), vytvářející základní rozdělení povrchu broušeného tvaru."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:34", "type": "Bod_Dd", "text": "2. Plastické dekorování šestidílných květů, kopretin apod. vysokým smaltem v kombinaci s reliéfem."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:24", "type": "Bod_Dd", "text": "3. Sestavování, pájkování a pájení bižuterních výrobků v kombinaci slabých a silných drátů nebo filigránových a masivních výlisků."}
+{"path": "prilohy/priloha_0/bod_2/bod_4:19", "type": "Bod_Dd", "text": "4. Vícenásobné nabírání skloviny, foukání a tvarování výrobků (např. mís, váz apod.)."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819427", "type": "Nadpis", "text": "4. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:48", "type": "Bod_Dd", "text": "1. Ruční rytí hlubokých květinových a figurálních motivů, složitých písmen a ornamentů do skla."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:35", "type": "Bod_Dd", "text": "2. Navíjení a foukání obtížných druhů figurek z více druhů barev individuálního charakteru (např. postav a nejsložitějších zvířat)."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:25", "type": "Bod_Dd", "text": "3. Tvarování různých druhů uměleckých výrobků ze skla z volné ruky."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819435", "type": "Nadpis", "text": "Sociální péče"}
+{"path": "prilohy/priloha_0/bod_2/frag_6819437", "type": "Nadpis", "text": "2. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:49", "type": "Bod_Dd", "text": "1. Poskytování přímé obslužné péče o klienty, podpora jejich soběstačnosti, nácvik jednoduchých denních činností a poskytování pomoci při osobní hygieně a oblékání klientů, manipulace s přístroji, pomůckami a prádlem a udržování čistoty a hygieny u klientů."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:36", "type": "Bod_Dd", "text": "2. Provádění úkonů pečovatelské služby. Výdej a rozvoz jídla klientům. Provádění dílčích sociálně pečovatelských úkonů pro klienty."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819443", "type": "Nadpis", "text": "3. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:50", "type": "Bod_Dd", "text": "1. Rutinní práce při vytváření, prohlubování a upevňování základních hygienických a pracovních návyků a při péči o klienty, spolupráce na posilování sociálních a společenských kontaktů klientů."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:37", "type": "Bod_Dd", "text": "2. Provádění pečovatelských prací spojených s přímým stykem s občany s fyzickými a psychickými obtížemi, komplexní péče o jejich domácnost včetně péče o prádlo, donášky paliva, provádění pohybové aktivizace klientů."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:26", "type": "Bod_Dd", "text": "3. Provádění asistenční služby a osobní asistence osobám zdravotně postiženým."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819451", "type": "Nadpis", "text": "4. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:51", "type": "Bod_Dd", "text": "1. Fixace získaných společenských a pracovních návyků u dospělých mentálně postižených klientů. Rozvíjení pracovní aktivity. Provádění odborného pracovního výcviku včetně vyhledávání pracovních příležitostí pro léčbu prací. Rozvíjení individuální manuální zručnosti klientů. Zabezpečování zájmové a kulturní činnosti v zařízeních sociální péče."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:38", "type": "Bod_Dd", "text": "2. Vyhledávání, organizování a provádění volnočasových aktivit zaměřených zejména na rozvíjejí osobnosti, zájmů, znalostí a tvořivých schopností klientů formou výtvarné, hudební, dramatické nebo tělesné výchovy."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:27", "type": "Bod_Dd", "text": "3. Poskytování dílčí sociální pomoci, zabezpečování základních sociálních agend. Zajišťování informací a odborných podkladů pro sociální práci včetně jejich zpracování, provádění dílčích sociálních šetření. Komplexní zajišťování přímé obslužné péče, základních výchovných, aktivizačních služeb, sestavování individuálních plánů rozvoje osobnosti klienta."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819459", "type": "Nadpis", "text": "5. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:52", "type": "Bod_Dd", "text": "1. Sociálněprávní poradenství, analytická a metodická činnost v sociální péči. Vytváření podmínek pro zapojení klientů do společenského procesu. Poskytování soustavné sociální pomoci v přímém styku s občany, kteří se dostali do nepříznivé sociální situace."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:39", "type": "Bod_Dd", "text": "2. Řešení sociálněprávních a sociálně zdravotních problémů klientů aplikací odborných metod sociální práce, anamnézy, poradenství; účast na jednání se správními orgány a jinými organizacemi v zájmu klientů. Sociální práce v zařízeních sociální intervence (azylové domy, domovy pro matky s dětmi, noclehárny apod.)."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819465", "type": "Nadpis", "text": "6. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:53", "type": "Bod_Dd", "text": "1. Poskytování krizové intervence. Poskytování sociálněprávního poradenství a sociální práce s rodinami nebo jednotlivci v krizových situacích. Odborná činnost ve střediscích drogové a jiné závislosti."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:40", "type": "Bod_Dd", "text": "2. Provádění náročných metodických a specializovaných kontaktních činností se zaměřením na jedince a skupiny se zvýšeným rizikem sociálního vyloučení nebo vzniku problémů v osobním a sociálním vývoji a na vědomé, cílené a včasné vyhledávání jedinců a skupin v nepříznivé sociální situaci a na analýzu jejich sociálních potřeb v dané komunitě."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819471", "type": "Nadpis", "text": "Stavebnictví"}
+{"path": "prilohy/priloha_0/bod_2/frag_6819473", "type": "Nadpis", "text": "1. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:54", "type": "Bod_Dd", "text": "1. Ruční manipulace se zbožím, výrobky, materiálem, obaly a surovinami do 15 kg hmotnosti s případným využitím jednoduchých mechanizačních prostředků."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819477", "type": "Nadpis", "text": "2. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:55", "type": "Bod_Dd", "text": "1. Ruční manipulace s hmotami, materiály, polotovary a výrobky nebo zbožím o hmotnosti nad 15 kg."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:41", "type": "Bod_Dd", "text": "2. Kopáčské práce při hloubení stavebních rýh, jam a průkopů bez pažení."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:28", "type": "Bod_Dd", "text": "3. Přidavačské práce, například příprava maltovin, přesun stavebních hmot, obsluha jednoduchých stavebních mechanizmů, dopravních pásů, míchaček, mechanických lopat."}
+{"path": "prilohy/priloha_0/bod_2/bod_4:20", "type": "Bod_Dd", "text": "4. Opravy dlažeb chodníků a vozovek litým asfaltem, obalovanou drtí s případným použitím ručních stavebních strojů."}
+{"path": "prilohy/priloha_0/bod_2/bod_5:13", "type": "Bod_Dd", "text": "5. Montáž a demontáž trubkových a podobných lešení do výšky 10 m."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819489", "type": "Nadpis", "text": "3. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:56", "type": "Bod_Dd", "text": "1. Vyzdívání příček ze všech druhů materiálů včetně provedení a oprav omítek zatřených na ostro."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:42", "type": "Bod_Dd", "text": "2. Provádění a opravy vápenných, klihových a latexových maleb v bílých, světlých a polosvětlých tónech, maleb vzorkovaných válečkováním nebo jednoduchým šablonováním včetně škrábání."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:29", "type": "Bod_Dd", "text": "3. Vyzdívání zdiva z kamene včetně jeho opracování, vyzdívání režného zdiva a jednoduchých kleneb."}
+{"path": "prilohy/priloha_0/bod_2/bod_4:21", "type": "Bod_Dd", "text": "4. Provedení a opravy kombinovaných vnitřních dlažeb a obkladů všemi druhy materiálů."}
+{"path": "prilohy/priloha_0/bod_2/bod_5:14", "type": "Bod_Dd", "text": "5. Výroba, opravy a montáž tvarově nejsložitějších klempířských výrobků, například střešních žlabů, krytiny a dalších prvků z měděného a hliníkového plechu."}
+{"path": "prilohy/priloha_0/bod_2/bod_6:8", "type": "Bod_Dd", "text": "6. Zhotovování a osazování krovů a nosníků sedlových a pultových střech."}
+{"path": "prilohy/priloha_0/bod_2/bod_7:6", "type": "Bod_Dd", "text": "7. Zjišťování poruch, opravy a seřizování agregátů plynového topení."}
+{"path": "prilohy/priloha_0/bod_2/bod_8:4", "type": "Bod_Dd", "text": "8. Instalační a topenářské práce, například samostatná montáž domovních plynovodů s příslušenstvím, samostatná montáž a opravy systémů ústředního vytápění s kotelnami, montáž a opravy potrubí domovních vodovodů s příslušenstvím, včetně provádění zkoušek."}
+{"path": "prilohy/priloha_0/bod_2/bod_9:3", "type": "Bod_Dd", "text": "9. Kolaudační prohlídky komínů, kouřovodů a spotřebičů paliv."}
+{"path": "prilohy/priloha_0/bod_2/bod_10:3", "type": "Bod_Dd", "text": "10. Zdění lícového zdiva z cihel, tvárnic i luxférů."}
+{"path": "prilohy/priloha_0/bod_2/bod_11:2", "type": "Bod_Dd", "text": "11. Dlaždičské práce při kladení řádkových, kroužkových nebo litých asfaltobetonových dlažeb."}
+{"path": "prilohy/priloha_0/bod_2/bod_12:2", "type": "Bod_Dd", "text": "12. Provedení a opravy jednovrstvých hladkých omítek."}
+{"path": "prilohy/priloha_0/bod_2/bod_13", "type": "Bod_Dd", "text": "13. Provádění a opravy krytin na různých vazbách šikmých střech."}
+{"path": "prilohy/priloha_0/bod_2/bod_14", "type": "Bod_Dd", "text": "14. Řízení, obsluha a běžná údržba dozerů, skrejprů, grejdrů, silničních fréz a podobně s motorem o výkonu do 132 kW."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819519", "type": "Nadpis", "text": "4. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:57", "type": "Bod_Dd", "text": "1. Rozměřování a zakládání všech druhů zdiva s členitými základy podle stavebních výkresů, vynášení výšek, provádění a kontrola zdiva při křížení a podobně."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:43", "type": "Bod_Dd", "text": "2. Zhotovování, montáž a opravy krytin zvláštních tvarů střech, například jehlanových, kuželových, kopulí, bání, uměleckých nebo slohových nástavců a prvků podle historických předloh."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:30", "type": "Bod_Dd", "text": "3. Instalační a topenářské práce, například samostatná montáž a opravy rozvodů a zařízení ve složitých redukčních stanicích nebo kotelnách s kombinovaným rozvodem instalací a provedení zkoušek s vyregulováním a uvedením zařízení do provozu."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819527", "type": "Nadpis", "text": "Strojírenství a elektrotechnika"}
+{"path": "prilohy/priloha_0/bod_2/frag_6819529", "type": "Nadpis", "text": "1. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:58", "type": "Bod_Dd", "text": "1. Montáž přístrojů na desky nebo panely, např. spínačů, vypínačů, přepínačů a měřicích přístrojů. Propojování přístrojů vodiči do celkového počtu 50 vodičů."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:44", "type": "Bod_Dd", "text": "2. Rutinní ruční práce při odjehlování, obrušování, stříhání, řezání závitů a ručním ohýbání dílců, při práci s ručním elektrickým nářadím."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819535", "type": "Nadpis", "text": "2. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:59", "type": "Bod_Dd", "text": "1. Měření a nastavování všech parametrů servomechanizmů včetně oprav zjištěných závad."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:45", "type": "Bod_Dd", "text": "2. Vyvažování kol automobilů včetně montáže a demontáže."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:31", "type": "Bod_Dd", "text": "3. Konečné stříkání nebo natírání vrchními barvami, laky a emaily s vysokými nároky na jakost a vzhled povrchů."}
+{"path": "prilohy/priloha_0/bod_2/bod_4:22", "type": "Bod_Dd", "text": "4. Tryskání odlitků v uzavřené komoře v ochranném oděvu."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819545", "type": "Nadpis", "text": "3. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:60", "type": "Bod_Dd", "text": "1. Strojní i ruční obrábění materiálů v dílenské toleranci IT 10 a vyšší s funkčním požadavkem."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:46", "type": "Bod_Dd", "text": "2. Lisování součástek z plastických hmot včetně doseřízení stroje."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:32", "type": "Bod_Dd", "text": "3. Tváření kovových materiálů o tloušťce nad 8 mm postupovými nástroji."}
+{"path": "prilohy/priloha_0/bod_2/bod_4:23", "type": "Bod_Dd", "text": "4. Svařování elektrickým obloukem nebo plamenem ocelí jakostních tříd 10, 11, 12 ve všech polohách."}
+{"path": "prilohy/priloha_0/bod_2/bod_5:15", "type": "Bod_Dd", "text": "5. Strojní i ruční obrábění materiálu v toleranci nižší než IT 8 bez dalších zvláštních požadavků."}
+{"path": "prilohy/priloha_0/bod_2/bod_6:9", "type": "Bod_Dd", "text": "6. Svařování ocelí jakostních tříd 15 a 17 s požadavkem kontroly svaru RTG nebo ultrazvukem."}
+{"path": "prilohy/priloha_0/bod_2/bod_7:7", "type": "Bod_Dd", "text": "7. Ruční kování v rozsahu jedné až dvou kovářských prací, např. pěchování, prodlužování, ohýbání, nakrucování, sekání apod., s požadavkem na dodržování tolerancí."}
+{"path": "prilohy/priloha_0/bod_2/bod_8:5", "type": "Bod_Dd", "text": "8. Opravy elektrických instalací v průmyslových objektech a občanské vybavenosti."}
+{"path": "prilohy/priloha_0/bod_2/bod_9:4", "type": "Bod_Dd", "text": "9. Servisní opravy rozhlasových přijímačů, hudebních věží apod."}
+{"path": "prilohy/priloha_0/bod_2/bod_10:4", "type": "Bod_Dd", "text": "10. Montáž a opravy zážehových nebo vznětových motorů nebo brzdění motorů na brzdicích stanicích různého druhu včetně seřizování jejich chodu."}
+{"path": "prilohy/priloha_0/bod_2/bod_11:3", "type": "Bod_Dd", "text": "11. Opravy značně deformovaných karoserií ručně nebo hydraulickým zařízením."}
+{"path": "prilohy/priloha_0/bod_2/bod_12:3", "type": "Bod_Dd", "text": "12. Sestavování a seřizování narkotizačních, dýchacích a chirurgických, vyšetřovacích a kontrolních přístrojů."}
+{"path": "prilohy/priloha_0/bod_2/bod_13:2", "type": "Bod_Dd", "text": "13. Konečná montáž a justáž dioptrických dalekohledů."}
+{"path": "prilohy/priloha_0/bod_2/bod_14:2", "type": "Bod_Dd", "text": "14. Zápustkové kování s předkováváním nebo předlisováváním výchozích materiálů, např. s prosazováním, prodlužováním, osazováním, předkováváním v postupové zápustce."}
+{"path": "prilohy/priloha_0/bod_2/bod_15", "type": "Bod_Dd", "text": "15. Celková oprava mechanických budíků včetně nastavování přesnosti chodu."}
+{"path": "prilohy/priloha_0/bod_2/bod_16", "type": "Bod_Dd", "text": "16. Tavení litiny v klasických kuplovnách o průměru nístěje do 1 150 mm."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819579", "type": "Nadpis", "text": "4. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:61", "type": "Bod_Dd", "text": "1. Broušení čtyř a více ploch na rovinných bruskách v přesnosti IT 5 s výkresovým požadavkem dodržování rovinnosti, rovnoběžnosti nebo úhlové přesnosti."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:47", "type": "Bod_Dd", "text": "2. Frézování ozubení spirálově do šípu kuželových ozubených kol ve stupni přesnosti 5."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:33", "type": "Bod_Dd", "text": "3. Hoblování pěti a více různorodých ploch v přesnosti IT 6 při používání dělicího přístroje."}
+{"path": "prilohy/priloha_0/bod_2/bod_4:24", "type": "Bod_Dd", "text": "4. Soustružení šesti a více průměrů na konvenčních soustruzích včetně svislých a revolverových v přesnosti IT 6 s přepínáním obrobků a výkresovým požadavkem dodržování odchylek tvarů nebo poloh."}
+{"path": "prilohy/priloha_0/bod_2/bod_5:16", "type": "Bod_Dd", "text": "5. Řezání vnitřních vícechodých tvarových závitů o délce nad 500 mm."}
+{"path": "prilohy/priloha_0/bod_2/bod_6:10", "type": "Bod_Dd", "text": "6. Řízení, údržba a opravy automatických zařízení s měřicí, regulační a signalizační technikou s aplikovanou mikroelektronikou."}
+{"path": "prilohy/priloha_0/bod_2/bod_7:8", "type": "Bod_Dd", "text": "7. Broušení na rovinných a hrotových bruskách nebo bruskách na díry v přesnosti IT 4 - 2."}
+{"path": "prilohy/priloha_0/bod_2/bod_8:6", "type": "Bod_Dd", "text": "8. Frézování tvarových závitů v přesnosti 5 h a vyšší."}
+{"path": "prilohy/priloha_0/bod_2/bod_9:5", "type": "Bod_Dd", "text": "9. Hoblování v přesnosti IT 6 při používání dělicího přístroje."}
+{"path": "prilohy/priloha_0/bod_2/bod_10:5", "type": "Bod_Dd", "text": "10. Obrábění na konvenčních soustruzích včetně svislých, revolverových a vodorovných vyvrtávačkách v přesnosti IT 5."}
+{"path": "prilohy/priloha_0/bod_2/bod_11:4", "type": "Bod_Dd", "text": "11. Řezání vnějších vícechodých tvarových závitů o délce do 500 mm."}
+{"path": "prilohy/priloha_0/bod_2/bod_12:4", "type": "Bod_Dd", "text": "12. Vystružování děr v přesnosti IT 7 a vyšší při obrábění čtyř a více průměrů a obrábění ve čtyřech a více polohách."}
+{"path": "prilohy/priloha_0/bod_2/bod_13:3", "type": "Bod_Dd", "text": "13. Opravy závad, nastavování hodnot a oživování televizního přijímače pro příjem barevného signálu."}
+{"path": "prilohy/priloha_0/bod_2/bod_14:3", "type": "Bod_Dd", "text": "14. Kontrola chodu motorů a dalších funkcí vozidel na diagnostických přístrojích."}
+{"path": "prilohy/priloha_0/bod_2/bod_15:2", "type": "Bod_Dd", "text": "15. Vysoce odborné práce při strojním zpracovávání optických součástek včetně dokončovacích operací, např. vícevrstvé napařování, rytí optických křížů a leštění střechových hranolů."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819611", "type": "Nadpis", "text": "5. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:62", "type": "Bod_Dd", "text": "1. Zhotovování prototypů výrobků."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:48", "type": "Bod_Dd", "text": "2. Řízení zkoušek a oživování prototypových nejsložitějších systémů do provozu."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:34", "type": "Bod_Dd", "text": "3. Provádění oprav číslicových řídicích systémů."}
+{"path": "prilohy/priloha_0/bod_2/bod_4:25", "type": "Bod_Dd", "text": "4. Řízení procesu výroby ocelí různých jakostních tříd v ocelářských pecích (např. typu MB nebo v konvertorech) a kontrola technického stavu zařízení."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819621", "type": "Nadpis", "text": "Textilní výroba"}
+{"path": "prilohy/priloha_0/bod_2/frag_6819623", "type": "Nadpis", "text": "2. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:63", "type": "Bod_Dd", "text": "1. Obsluha soukacích strojů."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:49", "type": "Bod_Dd", "text": "2. Tkaní stuh a popruhů."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819629", "type": "Nadpis", "text": "3. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:64", "type": "Bod_Dd", "text": "1. Tkaní velmi náročných tkanin na stavech s listovkou nebo žakárem, např. smyčkových tkanin, těžkých brokátů, dvojplyšů, krojových šátků."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:50", "type": "Bod_Dd", "text": "2. Pletení vrchního ošacení na kotonových žakárových strojích."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:35", "type": "Bod_Dd", "text": "3. Řízení kontinuálních linek pro přípravu textilního materiálu k předení."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819637", "type": "Nadpis", "text": "Umělecká výroba"}
+{"path": "prilohy/priloha_0/bod_2/frag_6819639", "type": "Nadpis", "text": "3. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:65", "type": "Bod_Dd", "text": "1. Čalounění scénických prvků, dekorační práce, prospektů, koberců apod."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:51", "type": "Bod_Dd", "text": "2. Foukání sklářských výrobků do rotačních forem."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819645", "type": "Nadpis", "text": "4. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:66", "type": "Bod_Dd", "text": "1. Samostatné zhotovování a opravy veškerých slohových uměleckořemeslných čalounických individuálních výrobků a samostatné práce v interiérech s používáním materiálů náročných na zpracovávání podle návrhů výtvarníků a architektů."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:52", "type": "Bod_Dd", "text": "2. Zhotovování hliněných a sádrových odlitků architektonických prvků a článků podle originálu a sekání jednotlivých částí sochařských děl do kamene podle modelů nebo odlitků."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:36", "type": "Bod_Dd", "text": "3. Zhotovování dvoukřídlových mřížových vrat s nadsvětlíkem podle výtvarných návrhů s vlastním řešením mechanických funkčních dílů."}
+{"path": "prilohy/priloha_0/bod_2/bod_4:26", "type": "Bod_Dd", "text": "4. Zhotovování vitráží náročné kresby a barevnosti z barevných nebo malovaných skel do profilovaných olověných prutů včetně spájení a montáže."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819655", "type": "Nadpis", "text": "5. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:67", "type": "Bod_Dd", "text": "1. Zhotovování a restaurování náročných ornamentálních a figurálních intarzií včetně jejich oprav všemi technikami."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:53", "type": "Bod_Dd", "text": "2. Vypracovávání návrhů a samostatné zhotovování vzorů umělecky náročných knihařských výrobků."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:37", "type": "Bod_Dd", "text": "3. Rekonstrukce historicky cenných pasířských výrobků (např. přileb, štítů apod.)."}
+{"path": "prilohy/priloha_0/bod_2/bod_4:27", "type": "Bod_Dd", "text": "4. Řezby figurálních předmětů lidového a užitého umění při používání různých technik a vybíjení a vylévání kovem."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819665", "type": "Nadpis", "text": "Umění a umělecká realizace"}
+{"path": "prilohy/priloha_0/bod_2/frag_6819667", "type": "Nadpis", "text": "2. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:68", "type": "Bod_Dd", "text": "1. Sestavování a rozebírání dekorací, fundusových prvků, praktikáblů, schodišť, oken a dveří, jejich ukládání do skladu podle pořadí a druhu, skládání a přenášení dekoračních prvků, schodů, praktikáblů a ostatních prvků scénické výpravy. Obsluha jevištní mechanizace, například pevných točen, tahů na provazištích a propadel."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819671", "type": "Nadpis", "text": "3. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:69", "type": "Bod_Dd", "text": "1. Sledování textů paralelně s notovým záznamem a napovídání účinkujícím při zkouškách a představeních."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:54", "type": "Bod_Dd", "text": "2. Organizační zajišťování průběhu zkoušek, představení a koncertů na jevišti, pódiu i v zákulisí. Vystavování písemného hlášení o průběhu zkoušek."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:38", "type": "Bod_Dd", "text": "3. Pořizování videozáznamů pro dokumentační účely včetně stanovování podmínek pro snímání a provádění střihu."}
+{"path": "prilohy/priloha_0/bod_2/bod_4:28", "type": "Bod_Dd", "text": "4. Zajišťování kulturně osvětových akcí místního významu, činnosti klubů, souborů a jiných zájmových uskupení se zaměřením na kulturně výchovnou činnost."}
+{"path": "prilohy/priloha_0/bod_2/bod_5:17", "type": "Bod_Dd", "text": "5. Samostatné stavění členitých a velkorozměrných jevištních scénických úprav i v průběhu představení včetně obsluhy velké a složité mechanizace. Kompletní zajišťování technického zázemí a provozních podmínek pro uměleckou činnost komorních těles, menších operních a symfonických souborů."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819683", "type": "Nadpis", "text": "4. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:70", "type": "Bod_Dd", "text": "1. Úprava překladů textů libret pro titulkovací zařízení a jeho obsluha při představeních."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:55", "type": "Bod_Dd", "text": "2. Provozní technické práce při záznamu zvuku elektronickou cestou, například nastavování a obsluha zařízení pro tvorbu zvuku elektronickou cestou a řízení provozu souborů elektronických studiových i přenosových zařízení a zařízení pro magnetický záznam a reprodukci zvuku."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:39", "type": "Bod_Dd", "text": "3. Seřizování a nastavování světelného toku a světelné stopy s ohledem na intenzitu a rovnoměrné rozložení světla, rozvodných stoků a jejich mechanických a elektrických částí nebo obsluha tvarovacích i reportážních světlometů."}
+{"path": "prilohy/priloha_0/bod_2/bod_4:29", "type": "Bod_Dd", "text": "4. Samostatné zajišťování kulturně výchovných akcí a programů regionálního významu, činnosti klubů, souborů a jiných zájmových uskupení."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819693", "type": "Nadpis", "text": "5. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:71", "type": "Bod_Dd", "text": "1. Interpretace rolí dramatických děl."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:56", "type": "Bod_Dd", "text": "2. Interpretace kolektivních částí náročných baletních, instrumentálních, vokálních nebo vokálně instrumentálních děl."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:40", "type": "Bod_Dd", "text": "3. Nastudování pěveckých partů nebo baletních čísel hudebně dramatických děl a vokálně-symfonických děl nebo baletních děl se sólisty a sborem. Hudební doprovod nácviků nebo veřejných provádění baletních nebo tanečních děl."}
+{"path": "prilohy/priloha_0/bod_2/bod_4:30", "type": "Bod_Dd", "text": "4. Natáčení audiovizuálních programů, střihové a režijní zpracovávání. Samostatné tvůrčí sestavování krátkých pořadů včetně zpracování scénáře, střihu, titulkování, případně dodatečného ozvučování."}
+{"path": "prilohy/priloha_0/bod_2/bod_5:18", "type": "Bod_Dd", "text": "5. Koncipování organizačně náročných a složitě koncipovaných celostátních a mezinárodních přehlídek, festivalů, sympozií, konferencí a jiných akcí."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819705", "type": "Nadpis", "text": "6. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:72", "type": "Bod_Dd", "text": "1. Režie dramatických nebo hudebně dramatických děl."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:57", "type": "Bod_Dd", "text": "2. Nastudování lidových tanců, tanečních pásem, celovečerních tanečních vystoupení nebo tanečních nebo baletních součástí hudebně dramatických a dramatických děl."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:41", "type": "Bod_Dd", "text": "3. Nastudování sborových a vokálně-symfonických děl a sborových pěveckých částí hudebně dramatických děl."}
+{"path": "prilohy/priloha_0/bod_2/bod_4:31", "type": "Bod_Dd", "text": "4. Nastudování a dirigování symfonických, komorních, operních a baletních děl (hudební stránky) a muzikálů."}
+{"path": "prilohy/priloha_0/bod_2/bod_5:19", "type": "Bod_Dd", "text": "5. Tvůrčí interpretace hlavních nebo náročných rolí dramatických děl. Interpretace sólových rolí operních, baletních, operetních a muzikálových."}
+{"path": "prilohy/priloha_0/bod_2/bod_6:11", "type": "Bod_Dd", "text": "6. Interpretace kolektivních částí náročných instrumentálních nebo vokálních děl s nástrojovou nebo vokální skupinou včetně zajišťování umělecké úrovně skupiny. Interpretace sólových partů hudebních děl."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819719", "type": "Nadpis", "text": "7. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:73", "type": "Bod_Dd", "text": "1. Režie nejnáročnějších dramatických nebo hudebně dramatických děl nebo inscenační ztvárňování baletních a pantomimických děl, a to v divadle, které dlouhodobě dosahuje vysoké umělecké úrovně přispívající k rozvoji uměleckých žánrů."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:58", "type": "Bod_Dd", "text": "2. Tvorba umělecké koncepce velkého symfonického nebo velkého operního orchestru včetně nastudování a dirigování nejsložitějších symfonických a operních děl na tuzemských i zahraničních pódiích."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819725", "type": "Nadpis", "text": "Výroba potravin"}
+{"path": "prilohy/priloha_0/bod_2/frag_6819727", "type": "Nadpis", "text": "2. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:74", "type": "Bod_Dd", "text": "1. Výroba všech druhů zmrzlin (např. mléčných, smetanových apod.)."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:59", "type": "Bod_Dd", "text": "2. Zadělávání těsta ve výrobě sušenek, crackerů, perníků, sucharů a oplatek."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:42", "type": "Bod_Dd", "text": "3. Úprava jatečního masa pro kuchyňské zpracovávání včetně jeho třídění podle druhů."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819735", "type": "Nadpis", "text": "3. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:75", "type": "Bod_Dd", "text": "1. Porážení skotu a jateční zpracování masa."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:60", "type": "Bod_Dd", "text": "2. Sázení, předpékání a vypékání chleba a pečiva v sázecích a vytahovacích pecích, příprava a obsluha pecí."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:43", "type": "Bod_Dd", "text": "3. Samostatné zhotovování všech druhů cukrářských výrobků širokého sortimentu (např. mandlových piškotů, piškotů ananas-dezert, špiček s tekutou náplní, dortů apod.) včetně určování vhodnosti surovin k používání."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819743", "type": "Nadpis", "text": "Výzkum a vývoj"}
+{"path": "prilohy/priloha_0/bod_2/frag_6819745", "type": "Nadpis", "text": "6. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:76", "type": "Bod_Dd", "text": "1. Samostatné řešení dílčích výzkumných a vývojových úkolů nebo provádění výzkumných a vývojových prací při realizaci úkolů vědy a techniky pod vedením vedoucího týmu. Řešení přesně věcně i časově stanovených konkrétních výzkumných a vývojových úkolů, zpravidla dílčích částí větších celků s konkrétními návaznostmi na celek i další systémy pod vedením vedoucího týmu."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819749", "type": "Nadpis", "text": "7. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:77", "type": "Bod_Dd", "text": "1. Samostatné řešení výzkumných a vývojových úkolů nebo samostatné provádění náročných a obtížných výzkumných a vývojových prací při řešení a realizaci úkolů rozvoje vědy a techniky řešených výzkumným týmem. Komplexní řešení výzkumných a vývojových úkolů s definovanými vstupy a rámcově určenými výstupy ve stanoveném čase a s vazbami na příbuzné vědní obory."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819753", "type": "Nadpis", "text": "8. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:78", "type": "Bod_Dd", "text": "1. Tvůrčí řešení nejnáročnějších výzkumných a vývojových úkolů nebo provádění velmi náročných a obtížných výzkumných a vývojových prací při tvůrčím řešení úkolů celostátního významu pro rozvoj odvětví nebo vědního oboru a případně vedení výzkumného týmu. Řešení principiálně nových vědeckovýzkumných okruhů s rámcově velmi neurčitě vymezenými vstupy a nespecifikovatelnými výstupy zpravidla významově přesahující velmi dlouhé časové horizonty (generace) s dopady na široké spektrum dalších činnosti, vyžadující velmi vysoký stupeň zobecnění jevů."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819757", "type": "Nadpis", "text": "Vzdělávání a výchova"}
+{"path": "prilohy/priloha_0/bod_2/frag_6819759", "type": "Nadpis", "text": "4. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:79", "type": "Bod_Dd", "text": "1. Vzdělávací činnost v zájmových kurzech."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:61", "type": "Bod_Dd", "text": "2. Vychovatelská činnost v zájmovém vzdělávání."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819765", "type": "Nadpis", "text": "5. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:80", "type": "Bod_Dd", "text": "1. Praktický výcvik v řízení, technice jízdy a údržbě vozidel pro získání řidičského oprávnění k řízení motorových vozidel."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:62", "type": "Bod_Dd", "text": "2. Vzdělávací činnost zaměřená na odbornou přípravu a praktický výcvik ve speciálně zaměřených kurzech ukončená závěrečnou zkouškou."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:44", "type": "Bod_Dd", "text": "3. Vzdělávací a výchovná činnost směřující k získávání vědomostí, dovedností a návyků dětí předškolního věku."}
+{"path": "prilohy/priloha_0/bod_2/bod_4:32", "type": "Bod_Dd", "text": "4. Vzdělávací a výchovná činnost v praktickém vyučování v oborech středního vzdělání s maturitní zkouškou nebo v odborném výcviku v oborech středního vzdělání s výučním listem."}
+{"path": "prilohy/priloha_0/bod_2/bod_5:20", "type": "Bod_Dd", "text": "5. Komplexní vychovatelská, metodická, poradenská a další pedagogická činnost rozvíjející zájmy, znalosti a tvořivé schopnosti nebo specificky rozvíjející osobnost dítěte nebo žáka i studenta včetně využívání variantních výchovných metod a hodnocení jejich účinnosti. Koordinace práce vychovatelů."}
+{"path": "prilohy/priloha_0/bod_2/bod_6:12", "type": "Bod_Dd", "text": "6. Výchovná a vzdělávací činnost rozvíjející dříve získané návyky. Posilování dalšího rozvoje a fixace zbytkových schopností u mentálně postižených jedinců včetně rozvíjení jejich zájmové činnosti s využitím specifických výchovných a vzdělávacích metod na základě znalostí speciální pedagogiky."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819779", "type": "Nadpis", "text": "6. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:81", "type": "Bod_Dd", "text": "1. Vzdělávací a výchovná činnost zaměřená na získávání vědomostí a dovedností ve všeobecně vzdělávacích nebo odborných předmětech."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:63", "type": "Bod_Dd", "text": "2. Provádění speciálně pedagogických prací."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819785", "type": "Nadpis", "text": "7. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:82", "type": "Bod_Dd", "text": "1. Vzdělávací a tvůrčí činnost při vyučování studentů nebo absolventů vysokých škol, vedení cvičení, seminářů, průběžná kontrola studia, poskytování konzultací, popřípadě přednášení a řešení vědeckých, výzkumných a vývojových úkolů, provádění tvůrčí činnosti v oblasti umění nebo další tvůrčí činnosti."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:64", "type": "Bod_Dd", "text": "2. Tvorba koncepcí a programů vzdělávání a provádění dalších specializovaných metodologických prací v oblasti pedagogiky a psychologie."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:45", "type": "Bod_Dd", "text": "3. Metodická a specializovaná poradenská vychovatelská činnost, tvorba výchovných a vzdělávacích dokumentů, evaluačních nástrojů a preventivních programů. Preventivní, primárně diagnostická a konzultační činnost, koordinace aplikace speciálně pedagogických postupů, nových výchovných metod."}
+{"path": "prilohy/priloha_0/bod_2/bod_4:33", "type": "Bod_Dd", "text": "4. Vytváření koncepcí sociální rehabilitace osob se zdravotním postižením. Poskytování terapeutické péče klientům a jejich rodinným příslušníkům v obtížné životní situaci."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819795", "type": "Nadpis", "text": "8. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:83", "type": "Bod_Dd", "text": "1. Tvůrčí rozvíjení rozhodujících trendů vývoje vědy a výzkumu nebo umění spojené s aplikací výsledků vědecké, výzkumné a vývojové činnosti ve vzdělávání studentů nebo absolventů vysokých škol a v přípravě vědeckých nebo uměleckých pracovníků."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819799", "type": "Nadpis", "text": "Zemědělská výroba"}
+{"path": "prilohy/priloha_0/bod_2/frag_6819801", "type": "Nadpis", "text": "1. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:84", "type": "Bod_Dd", "text": "1. Ošetřování veřejné zeleně zaléváním, okopáváním a podobně."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:65", "type": "Bod_Dd", "text": "2. Balení a příprava sazenic k expedici."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819807", "type": "Nadpis", "text": "2. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:85", "type": "Bod_Dd", "text": "1. Pomocné práce při ošetřování zvířat."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:66", "type": "Bod_Dd", "text": "2. Ruční fyzicky namáhavé práce v zemědělství, obsluha jednoduchých závěsných zařízení, manipulační práce u zemědělských strojů."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:46", "type": "Bod_Dd", "text": "3. Příprava a kultivování půdy malou mechanizací, výsadba okrasných a ovocných stromů, provádění postřiků a dezinfekce půdy, ruční odvětvování."}
+{"path": "prilohy/priloha_0/bod_2/bod_4:34", "type": "Bod_Dd", "text": "4. Obsluha secích strojů při setí kukuřice a obilí a obsluha adaptérů pro výsev jetelovin."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819817", "type": "Nadpis", "text": "3. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:86", "type": "Bod_Dd", "text": "1. Pěstování okrasných druhů rostlin, jejich roubování a očkování, ošetřování zvlášť náročných druhů, například kaktusů, včetně případného setí."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:67", "type": "Bod_Dd", "text": "2. Řízení výlovů rybníků včetně přípravy (strojení) rybníků k výlovům."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:47", "type": "Bod_Dd", "text": "3. Ošetřování a kování koňských kopyt, úprava podkov, kování zdravých a nedeformovaných kopyt."}
+{"path": "prilohy/priloha_0/bod_2/bod_4:35", "type": "Bod_Dd", "text": "4. Ošetřování a regulace rychleného růstu rostlin nebo ošetřování tropických druhů rostlin."}
+{"path": "prilohy/priloha_0/bod_2/bod_5:21", "type": "Bod_Dd", "text": "5. Provádění výchovného a udržovacího řezu dřevin podle druhů nebo odrůd a klasifikace školkařských výpěstků. Aplikace chemických prostředků a přihnojování všech zahradnických kultur."}
+{"path": "prilohy/priloha_0/bod_2/bod_6:13", "type": "Bod_Dd", "text": "6. Řízení a údržba kolových traktorů."}
+{"path": "prilohy/priloha_0/bod_2/bod_7:9", "type": "Bod_Dd", "text": "7. Samostatné ošetřování zvířat včetně krmení, odborná pomoc při veterinárních zákrocích."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819833", "type": "Nadpis", "text": "4. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:87", "type": "Bod_Dd", "text": "1. Komplexní ošetřování vzácných a ohrožených druhů zvířat včetně umělého odchovu jejich mláďat."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:68", "type": "Bod_Dd", "text": "2. Řízení, obsluha a seřizování samojízdných strojů a zařízení a kombinovaných sklízečů pro sklizeň píce, slámy, technických plodin, okopanin, zeleniny apod."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819839", "type": "Nadpis", "text": "Zdravotnictví"}
+{"path": "prilohy/priloha_0/bod_2/frag_6819841", "type": "Nadpis", "text": "2. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:88", "type": "Bod_Dd", "text": "1. Vykonávání povolání sanitáře."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819845", "type": "Nadpis", "text": "3. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:89", "type": "Bod_Dd", "text": "1. Vykonávání povolání ošetřovatele, zubní instrumentářky nebo dezinfektora."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819849", "type": "Nadpis", "text": "4. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:90", "type": "Bod_Dd", "text": "1. Vykonávání povolání zdravotnického laboratorního nebo nutričního asistenta nebo asistenta zubního technika, ortoticko-protetického technika nebo ochrany veřejného zdraví. Vykonávání povolání všeobecné sestra, porodní asistentky, nutričního terapeuta, zdravotnického záchranáře, optometristy, ortoptisty, ortotika-protetika, ergoterapeuta, fyzioterapeuta, asistenta ochrany veřejného zdraví, zdravotního laboranta, biomedicínckého technika, radiologického asistenta, radiologického technika, farmaceutického asistenta nebo zubního technika pod odborným dohledem."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819853", "type": "Nadpis", "text": "5. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:91", "type": "Bod_Dd", "text": "1. Vykonávání povolání všeobecné sestra, porodní asistentky, nutričního terapeuta, zdravotnického záchranáře, optometristy, ortoptisty, ortotika-protetika, ergoterapeuta, fyzioterapeuta, asistenta ochrany veřejného zdraví, zdravotního laboranta, biomedicínckého technika, radiologického asistenta, radiologického technika, farmaceutického asistenta nebo zubního technika bez odborného dohledu."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819857", "type": "Nadpis", "text": "6. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:92", "type": "Bod_Dd", "text": "1. Samostatné vykonávání povolání psychologa ve zdravotnictví, koncepční, metodické a zvlášť náročné specializované činnosti v povolání fyzioterapeuta, povolání odborného pracovníka v ochraně veřejného zdraví, biomedicínckého inženýra, odborného pracovníka v laboratorních metodách a v přípravě léčivých přípravků nebo radiologického fyzika."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819861", "type": "Nadpis", "text": "7. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:93", "type": "Bod_Dd", "text": "1. Vykonávání povolání lékaře, zubního lékaře, farmaceuta, klinického psychologa nebo klinického logopeda."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819865", "type": "Nadpis", "text": "Zpracování dřeva"}
+{"path": "prilohy/priloha_0/bod_2/frag_6819867", "type": "Nadpis", "text": "2. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:94", "type": "Bod_Dd", "text": "1. Řízení vysoušecích procesů při sušení řeziva, hranolků a vlysů včetně obsluhy mechanizmů sušáren a provádění váhových zkoušek."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:69", "type": "Bod_Dd", "text": "2. Obsluha jednoduchých jednoúčelových strojů včetně jejich seřizování."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819873", "type": "Nadpis", "text": "3. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:95", "type": "Bod_Dd", "text": "1. Truhlářské opravy kancelářského nábytku."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:70", "type": "Bod_Dd", "text": "2. Hoblování řeziva, přířezů, vlysů a plošných materiálů na tloušťkovacích tří a čtyřstranných frézách (hoblovkách) a rovinných frézách včetně jejich seřizování."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:48", "type": "Bod_Dd", "text": "3. Obkládání stěn a stropů deskami, provádění záklopů a podbíjení z prken."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819881", "type": "Nadpis", "text": "4. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:96", "type": "Bod_Dd", "text": "1. Zhotovování slohového nábytku, kazetových stěn a stropů včetně zhotovování šablon a nábytku s výraznými uměleckými prvky včetně lidové umělecké výroby."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:71", "type": "Bod_Dd", "text": "2. Řízení, obsluha, údržba a běžné opravy víceúčelových strojů pro těžbu dřeva."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819887", "type": "Nadpis", "text": "Ostatní a společné pracovní činnosti"}
+{"path": "prilohy/priloha_0/bod_2/frag_6819889", "type": "Nadpis", "text": "1. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:97", "type": "Bod_Dd", "text": "1. Provádění běžného úklidu, vynášení odpadků, provádění dezinfekce, čištění koberců elektrickým vysavačem."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:72", "type": "Bod_Dd", "text": "2. Značkování a drobné opravy prádla a oděvů ručně i strojně, sestavování nebo vážení dávek pro určený způsob praní a typy praček."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:49", "type": "Bod_Dd", "text": "3. Obsluha jednoduchých rozmnožovacích zařízení."}
+{"path": "prilohy/priloha_0/bod_2/bod_4:36", "type": "Bod_Dd", "text": "4. Doručování různých druhů zásilek."}
+{"path": "prilohy/priloha_0/bod_2/bod_5:22", "type": "Bod_Dd", "text": "5. Kontrola příchodu a odchodu zaměstnanců a dalších osob, příjezdů a odjezdů vozidel, výdej klíčů."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819901", "type": "Nadpis", "text": "2. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:98", "type": "Bod_Dd", "text": "1. Provádění komplexního těžkého úklidu po malířích s případným použitím různých mechanizačních úklidových strojů nebo úklidu velkých ploch s použitím samohybných mechanizmů."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:73", "type": "Bod_Dd", "text": "2. Provádění odečtů energií v podnicích i domácnostech."}
+{"path": "prilohy/priloha_0/bod_2/bod_3:50", "type": "Bod_Dd", "text": "3. Provádění terénních úprav svahů a příkopů u silnic a cest včetně odstraňování křovin a větví ručně."}
+{"path": "prilohy/priloha_0/bod_2/bod_4:37", "type": "Bod_Dd", "text": "4. Obsluha pobočkových telefonních ústředen."}
+{"path": "prilohy/priloha_0/bod_2/bod_5:23", "type": "Bod_Dd", "text": "5. Prodej vstupenek a propagačního materiálu na sportovní, kulturní nebo jiné akce včetně vyúčtování."}
+{"path": "prilohy/priloha_0/bod_2/bod_6:14", "type": "Bod_Dd", "text": "6. Nabídka a prodej omezeného sortimentu nebo sortimentu s nižší náročností na jeho znalost, například tisku, cenin, tabákových výrobků, mražených výrobků, nápojů a suvenýrů ve stáncích i pochůzkovým prodejem."}
+{"path": "prilohy/priloha_0/bod_2/bod_7:10", "type": "Bod_Dd", "text": "7. Vybírání poplatků za výkon úzkého okruhu služeb."}
+{"path": "prilohy/priloha_0/bod_2/bod_8:7", "type": "Bod_Dd", "text": "8. Obsluha teplovodního nebo horkovodního kotle systému ústředního vytápění o výkonu kotle do 5,8 MW nebo nízkotlakého parního kotle o jmenovitém výkonu do 8 t/h."}
+{"path": "prilohy/priloha_0/bod_2/bod_9:6", "type": "Bod_Dd", "text": "9. Obsluha čistírny odpadních vod včetně čištění odpadních jímek."}
+{"path": "prilohy/priloha_0/bod_2/bod_10:6", "type": "Bod_Dd", "text": "10. Provádění domovnických a školnických prací včetně drobné údržby."}
+{"path": "prilohy/priloha_0/bod_2/bod_11:5", "type": "Bod_Dd", "text": "11. Obsluha provozu parního kotle o jmenovitém nebo přepočteném výkonu do 60 t/h nebo horkovodního kotle o jmenovitém nebo přepočteném výkonu do 35 MW."}
+{"path": "prilohy/priloha_0/bod_2/bod_12:5", "type": "Bod_Dd", "text": "12. Zajišťování ochrany objektů, zařízení, sbírek a podobně, zjišťování a předběžné šetření krádeží a poškození, spolupráce s policií."}
+{"path": "prilohy/priloha_0/bod_2/bod_13:4", "type": "Bod_Dd", "text": "13. Provádění obchůzek a obsluha bezpečnostního systému včetně kamerového, vyhodnocování a sledování snímání okolí budov, archivace nasnímaných záznamů."}
+{"path": "prilohy/priloha_0/bod_2/bod_14:4", "type": "Bod_Dd", "text": "14. Samostatná kvantitativní, případně kvalitativní přejímka zboží, výrobků, materiálů a surovin, obsluha skladovacích mechanizmů s využitím výpočetní techniky, kompletace pro odběratele a expedice."}
+{"path": "prilohy/priloha_0/bod_2/bod_15:3", "type": "Bod_Dd", "text": "15. Údržbářské práce elektro, strojního nebo stavebního charakteru, truhlářské, lakýrnické, malířské, instalatérské a údržbářské práce včetně provedení méně náročných oprav."}
+{"path": "prilohy/priloha_0/bod_2/bod_16:2", "type": "Bod_Dd", "text": "16. Napínání kožešinových výrobků."}
+{"path": "prilohy/priloha_0/bod_2/bod_17", "type": "Bod_Dd", "text": "17. Ozbrojený doprovod peněžních zásilek a cenin."}
+{"path": "prilohy/priloha_0/bod_2/frag_6819937", "type": "Nadpis", "text": "4. skupina"}
+{"path": "prilohy/priloha_0/bod_2/bod_1:99", "type": "Bod_Dd", "text": "1. Čalounické opravy a renovace starožitností a uměleckých památkových předmětů."}
+{"path": "prilohy/priloha_0/bod_2/bod_2:74", "type": "Bod_Dd", "text": "2. Zhotovování modelů nebo individuálních zakázek kožešinových plášťů a palet."}
+{"path": "poznamkypodcarou/ppc_1", "type": "PPC", "text": "1) § 109 odst. 3 zákoníku práce."}
+{"path": "poznamkypodcarou/ppc_2", "type": "PPC", "text": "2) Nařízení vlády č. 469/2002 Sb., kterým se stanoví katalog prací a kvalifikační předpoklady a kterým se mění nařízení vlády o platových poměrech zaměstnanců ve veřejných službách a správě, ve znění pozdějších předpisů."}
+{"path": "poznamkypodcarou/ppc_3", "type": "PPC", "text": "3) § 109 odst. 2 zákoníku práce."}
+{"path": "poznamkypodcarou/ppc_5", "type": "PPC", "text": "5) § 79 zákoníku práce."}
+{"path": "poznamkypodcarou/ppc_6", "type": "PPC", "text": "6) § 80 zákoníku práce."}
+{"path": "poznamkypodcarou/ppc_7", "type": "PPC", "text": "7) § 117 a § 128 odst. 1 zákoníku práce."}
+{"path": "poznamkypodcarou/ppc_8", "type": "PPC", "text": "8) § 14 odst. 4 nařízení vlády č. 178/2001 Sb., kterým se stanoví podmínky ochrany zdraví zaměstnanců při práci, ve znění pozdějších předpisů."}
+{"path": "poznamkypodcarou/ppc_9", "type": "PPC", "text": "9) § 17 nařízení vlády č. 178/2001 Sb."}
+{"path": "poznamkypodcarou/ppc_10", "type": "PPC", "text": "10) § 2 nařízení vlády č. 148/2006 Sb., o ochraně zdraví před nepříznivými účinky hluku a vibrací."}
+{"path": "poznamkypodcarou/ppc_11", "type": "PPC", "text": "11) § 3 nařízení vlády č. 148/2006 Sb."}
+{"path": "poznamkypodcarou/ppc_12", "type": "PPC", "text": "12) § 12 odst. 1 a 4 nařízení vlády č. 148/2006 Sb."}
+{"path": "poznamkypodcarou/ppc_13", "type": "PPC", "text": "13) § 4 odst. 2 nařízení vlády č. 178/2001 Sb."}
+{"path": "poznamkypodcarou/ppc_14", "type": "PPC", "text": "14) § 16 odst. 2 vyhlášky č. 307/2002 Sb., o radiační ochraně, ve znění vyhlášky č. 499/2005 Sb."}
