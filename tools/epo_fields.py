@@ -3,8 +3,9 @@
 from dataclasses import dataclass, field
 from decimal import Decimal
 
-from epo_xml import FULL, SHORT, FULL_2020, OLD_FULL, OLD_SHORT, SHORT_FORMS
+from epo_xml import FORMS_BY_YEAR, FULL, SHORT, SHORT_FORMS
 from model_cli import EMPLOYMENT_INPUTS, run_model
+from presentation import year_list
 from scenarios import compile_document
 
 INCOME = "Příjmy a základ daně"
@@ -271,9 +272,7 @@ def payments(plan, data, r):
 def project(form, year, data, r, sites):
     if r is None:
         raise ValueError("Pro daň rovnou paušální dani model nesestavuje běžné přiznání.")
-    full, short = (OLD_FULL, OLD_SHORT) if year <= 2023 else (FULL, SHORT)
-    if year == 2020:
-        full = FULL_2020
+    full, short = FORMS_BY_YEAR[year]
     form = form or full
     if form not in (full, short):
         raise ValueError(f"Pro rok {year} zvolte {full} nebo {short}.")
@@ -340,8 +339,9 @@ def from_scenario(path, root, name, form, year=None, subject=None):
         raise ValueError("--subjekt patří jen k propojenému plánu.")
     if "roky" in data:
         raise ValueError("Pro přiznání vyberte samostatný roční scénář.")
-    if "odhad" in data or data.get("rok") not in (2020, 2021, 2022, 2023, 2024, 2025, 2026):
-        raise ValueError("Mapování EPO je ověřeno pro roční scénáře 2020, 2021, 2022, 2023, 2024, 2025 a 2026 bez odhadu pravidel.")
+    if "odhad" in data or type(data.get("rok")) is not int or data["rok"] not in FORMS_BY_YEAR:
+        periods = year_list(sorted(FORMS_BY_YEAR))
+        raise ValueError(f"Pro EPO vyberte roční scénář z období {periods} bez odhadu pravidel.")
     if year is not None and data["rok"] != year:
         raise ValueError(f"Nesouhlasí rok. Scénář je pro {data['rok']}, XML pro {year}.")
     if data.get("korekce", "formulare") != "formulare":

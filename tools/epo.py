@@ -6,16 +6,25 @@ from pathlib import Path
 import epo_xml
 from cli_names import add_cli_command, add_option
 from model_cli import money_json
-from presentation import display, signed
+from presentation import display, signed, year_list
 from private_files import write_private
 from terminal import Terminal
 
 STYLES = {"shoda": "ok", "rozdil": "error", "odchylka": "warn", "neovereno": "warn"}
 
 
+def form_periods():
+    """Stejne dvojice formularu jako pri vyberu pro vypocet, seskupene pro napovedu a dokumentaci."""
+    forms = epo_xml.FORMS_BY_YEAR
+    for (full, short), years in groupby(sorted(forms), forms.get):
+        yield year_list(list(years)), full, short
+
+
 def add_command(commands):
+    periods = ", ".join(f"{years} {full}/{short}" for years, full, short in form_periods())
     group = add_cli_command(commands, "epo", help="Porovnat nebo připravit pracovní přiznání EPO",
-                            description="Práce s místním XML pro jednu roční variantu bez odesílání.")
+                            description="Práce s místním XML pro jednu roční variantu bez odesílání.",
+                            epilog=f"Podporujeme plné i zkrácené přiznání ({periods}). Návod najdete v doc/epo.md.")
     actions = group.add_subparsers(dest="operation", title="Příkazy EPO", metavar="PŘÍKAZ", required=True)
     for name, title in [("check", "Porovnat vyplněné XML se scénářem"),
                         ("guide", "Vypsat postup vyplnění a kontrolní částky"),
@@ -28,8 +37,9 @@ def add_command(commands):
         add_option(sub, "subjekt", action="append", metavar="ID", help="jedna osoba v propojeném plánu")
         add_option(sub, "varianta", action="append", metavar="NÁZEV", help="při více variantách vyberte jednu")
         add_option(sub, "root", type=Path, metavar="ADRESÁŘ", help="kořen pro vložené podklady")
-        add_option(sub, "formular", type=str.upper, choices=tuple(epo_xml.ORDER),
-                   help="druh přiznání, výchozí podle XML, bez něj plné přiznání podle roku")
+        add_option(sub, "formular", type=str.upper, choices=tuple(epo_xml.ORDER), metavar="KÓD",
+                   help=f"plné/zkrácené přiznání podle roku ({periods}). "
+                        "Výchozí je formulář z načteného XML, bez něj plné přiznání.")
         add_option(sub, "out", type=Path, metavar="SOUBOR", required=name == "export",
                    help="nový soukromý soubor, existující soubor nelze přepsat")
         formats = sub.add_mutually_exclusive_group()

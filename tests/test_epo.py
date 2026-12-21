@@ -17,7 +17,7 @@ from fixtures.web import HASHES, SCHEMAS
 from epo_fields import FULL, SHORT, from_scenario, project
 from epo_form import Form
 from epo_transfer import compare, export, guide
-from epo_xml import read
+from epo_xml import FORMS_BY_YEAR, read
 from model_cli import run_model
 
 SALARY = ROOT / "doc/vystup.md"
@@ -65,6 +65,7 @@ class EpoTests(TerminalCase):
     def test_records(self):
         # Porovname hodnoty zobrazenych radku nezavisle na zpetnem cteni vlastniho XML.
         count = matches = 0
+        covered = set()
         for path in sorted((ROOT / "validation/formulare").glob("dpf*.json")):
             form = path.stem.split("-")[0].upper()
             records = json.loads(path.read_text(encoding="utf-8"), parse_float=Decimal)
@@ -103,6 +104,7 @@ class EpoTests(TerminalCase):
                     out.write_text(xml, encoding="utf-8")
                     if XSD:
                         self.validate(plan, out)
+                    covered.add((year, plan.form))
                     checked = compare(plan, read(out))
                     self.check_fields(checked)
                     self.assertEqual(checked["omezeni"], plan.gaps)
@@ -110,6 +112,7 @@ class EpoTests(TerminalCase):
                     self.assertFalse(checked["pocty"]["rozdil"])
         self.assertGreaterEqual(count, 59)
         self.assertGreaterEqual(matches, 1200)
+        self.assertEqual(covered, {(year, form) for year, forms in FORMS_BY_YEAR.items() for form in forms})
 
     def mismatch(self, scenario, xml, *params):
         proc = subprocess.run([ROOT / "berne", "epo", "over", scenario, xml, *params, "--json"],
@@ -286,7 +289,8 @@ platbyDane.srazeneZalohy = 250000""")
         self.assertIn("vystup.md:", md["radky"][0]["puvod"])
         self.assertEqual([r["scenar"] for r in md["radky"]], [r["scenar"] for r in guide["radky"]])
         data = json.loads(json_file.read_text())
-        for change, message in [({"rok": 2027}, "2024"), ({"korekce": "zadne"}, "formulare")]:
+        for change, message in [({"rok": 2027}, "2020–2026"), ({"rok": []}, "2020–2026"),
+                                ({"korekce": "zadne"}, "formulare")]:
             json_file.write_text(json.dumps({**data, **change}))
             self.assertIn(message, self.cli("epo", "navod", json_file, *KNOWN, error=True))
 

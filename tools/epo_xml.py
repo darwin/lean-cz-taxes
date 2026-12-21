@@ -4,12 +4,17 @@ import re
 from decimal import Decimal
 import xml.etree.ElementTree as ET
 
-# Poradi vet podle xs:sequence se v obou dvojicich schemat nezmenilo.
 FULL, SHORT = "DPFDP7", "DPFZC2"
 FULL_2020 = "DPFDP5"
 OLD_FULL, OLD_SHORT = "DPFDP6", "DPFZC1"
 SHORT_FORMS = (SHORT, OLD_SHORT)
+FORMS_BY_YEAR = {
+    2020: (FULL_2020, OLD_SHORT),
+    **dict.fromkeys((2021, 2022, 2023), (OLD_FULL, OLD_SHORT)),
+    **dict.fromkeys((2024, 2025, 2026), (FULL, SHORT)),
+}
 VERSIONS = {FULL_2020: "06.03.02", FULL: "01.01.02", SHORT: "01.01.02", OLD_FULL: "03.01.01", OLD_SHORT: "03.02.03"}
+# Poradi vet podle xs:sequence prislusneho schematu.
 ORDER = {
     FULL: "D P O S A B T c U C E F G H I V J W R L M N b d UA UB UC UD UE X Y e Z T1 T2 T3 T4 T5 T6".split(),
     SHORT: "D P O S A B T1 T2 T3 T4 T5 T6 R N b".split(),

@@ -159,6 +159,19 @@ class DocumentationTests(TerminalCase):
         self.assertEqual(command_reference.PAGE.read_text(encoding="utf-8"), command_reference.render(),
                          "Spusťte just cli-reference a zkontrolujte rozdíly v doc/prikazy.md.")
 
+    def test_epo_periods(self):
+        from epo_xml import FORMS_BY_YEAR, SHORT_FORMS
+        from presentation import year_list
+
+        years = year_list(sorted(FORMS_BY_YEAR)).replace("–", " až ")
+        self.assertIn(f"**{years}**", (ROOT / "doc/epo.md").read_text(encoding="utf-8"))
+        self.assertIn(f"EPO za roky {years}", (ROOT / "doc/README.md").read_text(encoding="utf-8"))
+        skill = (ROOT / "skills/cz-taxes/SKILL.md").read_text(encoding="utf-8")
+        for code in SHORT_FORMS:
+            years = sorted(y for y, (_, short) in FORMS_BY_YEAR.items() if short == code)
+            period = year_list(years).replace("–", " až ")
+            self.assertIn(f"`--formular {code}` za roky {period}", " ".join(skill.split()))
+
     def test_links(self):
         issues = []
         count = 0

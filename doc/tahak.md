@@ -85,7 +85,8 @@ Pro práci s ním za `./berne` uveďte příkaz, cestu a případné volby.
 U [evidence DPH](scenare.md#další-výpočty) najdete otazníky přes `otazky`, původ údajů přes `ukaz`
 a výsledek přes `dph`. S dalšími poli pro srovnání právních forem použijte `dph --formy` místo `ukaz`.
 U DPH v propojeném plánu můžete vybrat plátce přes `dph --subjekt ID`.
-Příkazy EPO pracují s přiznáním fyzické osoby za rok 2023, 2024, 2025 nebo 2026.
+Pro EPO vyberte jednu roční variantu DPFO. Kód zkráceného přiznání najdete
+v [tabulce formulářů podle roku](prikazy.md#formuláře-epo-podle-roku).
 
 U DPFO [účel výpočtu](scenare.md#stačí-údaje-pro-moji-otázku) držte stejný u kontroly i výpočtu.
 [`--pripravene`](scenare.md#výběr-ročních-variant) přeskočí roční varianty s otazníkem a při běžném výpočtu

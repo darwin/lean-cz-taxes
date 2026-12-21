@@ -25,6 +25,13 @@ HEADERS = {"danPoBonusu": "Daň", "danDppMimoPriznani": "Daň DPP mimo přiznán
            "doplatekDane": "Doplatek DPFO"}
 
 
+def year_list(years, *, compact=True):
+    """Rozsah pouzijeme jen pro souvislou radu serazenych roku."""
+    if compact and len(years) > 1 and all(b == a + 1 for a, b in zip(years, years[1:])):
+        return f"{years[0]}–{years[-1]}"
+    return ", ".join(map(str, years))
+
+
 def display(value):
     """Cisla zobrazi stejne jako v zapisu scenare, vcetne presnych haleru."""
     if value is None:

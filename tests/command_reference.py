@@ -10,6 +10,7 @@ from fixtures import ROOT
 from fixtures.scenario import EXAMPLES
 
 from completion import branches, options
+from epo import form_periods
 from scenario_cli import command_parser
 
 PAGE = ROOT / "doc/prikazy.md"
@@ -125,8 +126,10 @@ def render():
             names.setdefault(child, []).append(path.replace(":", " "))
     children = {paths[0]: child for child, paths in names.items()}
     usage, aliases = catalogue(parser, children, names)
+    forms = ["| Rok scénáře | Plné přiznání | Zkrácené přiznání pro zaměstnance |", "| --- | --- | --- |"]
+    forms.extend(f"| {years} | `{full}` | `--formular {short}` |" for years, full, short in form_periods())
     text = PAGE.read_text(encoding="utf-8")
-    for tag, content in (("scenare", matrix(children)), ("volby", usage), ("aliasy", aliases)):
+    for tag, content in (("scenare", matrix(children)), ("epo", "\n".join(forms)), ("volby", usage), ("aliasy", aliases)):
         start, end = f"<!-- {tag} -->\n", f"\n<!-- /{tag} -->"
         before, tail = text.split(start)
         _, after = tail.split(end)

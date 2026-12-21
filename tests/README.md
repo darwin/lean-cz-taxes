@@ -32,7 +32,8 @@ python3 -I tests/test_cli.py
 
 `just check-docs` spustí kontrolu dokumentace včetně Markdownu. [Web a historické revize](../doc/overeni.md#kontrola-webových-odkazů)
 ověří samostatně `just check-links`. Příkaz `just check-epo` navíc oproti místním
-testům EPO stáhne obě zveřejněná schémata XSD a ověří proti nim syntetické XML.
+testům EPO stáhne [schémata podporovaných formulářů](../doc/overeni.md#kontrola-pracovního-xml)
+a ověří proti nim syntetické XML.
 [Kontrola v Chromu](../doc/overeni.md#kontrola-html-zprávy) má vlastní závislosti a běží zvlášť přes `just check-report`.
 
 ## Sdílené podklady
@@ -44,7 +45,7 @@ testům EPO stáhne obě zveřejněná schémata XSD a ověří proti nim syntet
 - [Čtení Markdownu](fixtures/markdown.py) prochází [uživatelské příklady](../examples/README.md).
   Testy načítají [doklady k DPH](e2e/zadani/0017.md) a [výpis brokera](e2e/zadani/0023.md) přímo z příloh zadání.
   Výpočet z výpisu porovnáváme s [přímo zadanými úhrny](fixtures/prenos.md).
-- [Otisky úředních souborů](fixtures/web.py) zahrnují i obě schémata XSD pro testy EPO.
+- [Otisky úředních souborů](fixtures/web.py) zahrnují i schémata XSD pro testy EPO.
 - [Přehled E2E zkoušek](e2e/README.md) sestavuje [generátor](e2e_index.py).
   [Příprava zkoušky](e2e_prepare.py) odděluje pracovní soubory profilů a návštěv.
   [Kontrola záznamů](test_e2e.py) ověřuje i [předání souborů](e2e/postup.md).

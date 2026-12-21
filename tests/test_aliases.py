@@ -77,6 +77,13 @@ class AliasTests(ScenarioCase):
         for year in (2020, 2021, 2022, 2023, 2024):
             self.check_earlier_year(year)
 
+    def test_epo_help(self):
+        for cz, en in [("navod", "guide"), ("over", "check")]:
+            help_text = self.cli("epo", cz, "--help")
+            self.assertEqual(help_text, self.cli("epo", en, "--help"))
+            for entry in ("2020 DPFDP5/DPFZC1", "2021–2023 DPFDP6/DPFZC1", "2024–2026 DPFDP7/DPFZC2"):
+                self.assertIn(entry, " ".join(help_text.split()))
+
     def check_earlier_year(self, year):
         path = self.root / "rok.md"
         path.write_text(f"```berne\nverze 1\nrok {year}\nvarianta Mzda\n    zamestnani = 1800000\n```\n", encoding="utf-8")

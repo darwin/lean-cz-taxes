@@ -6,6 +6,7 @@ import sys
 
 from cli_names import add_cli_command, add_option
 from model_cli import ROOT, money_json
+from presentation import year_list
 from private_files import write_private
 from terminal import safe
 
@@ -39,18 +40,11 @@ def start_years(years, name):
     return [year for year in years if name != "roky" or year + 1 in years]
 
 
-def year_choices(years, term):
-    """V terminalu zkratime jen souvislou radu serazenych roku z manifestu."""
-    if term and len(years) > 1 and years[-1] - years[0] + 1 == len(years):
-        return f"{years[0]}–{years[-1]}"
-    return ", ".join(map(str, years))
-
-
 def catalogue(years, as_json, term):
     items = [{"sablona": name, "popis": label, "roky": start_years(years, name)} for name, label in TEMPLATES.items()]
     if as_json:
         return money_json({"sablony": items})
-    rows = [(i["sablona"], i["popis"], year_choices(i["roky"], term)) for i in items]
+    rows = [(i["sablona"], i["popis"], year_list(i["roky"], compact=bool(term))) for i in items]
     if term:
         return term.table(("Šablona", "Situace", "Počáteční roky"), rows, focus=0)
     return "\n".join("  ".join(row) for row in rows)
@@ -113,7 +107,7 @@ def create(args, term):
         name = choose("Která situace vám odpovídá?", {**choices, **{k: k for k in TEMPLATES}}, term)
     starts = start_years(years, name)
     available = {str(y): y for y in starts}
-    options = year_choices(starts, term)
+    options = year_list(starts, compact=bool(term))
     if year is None:
         label = "První rok" if name == "roky" else "Rok"
         year = choose(f"{label} ({options})?", available, term)

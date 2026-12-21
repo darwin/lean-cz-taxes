@@ -192,7 +192,8 @@ nebo výslovně označenými odhady. Pokud soubor již existuje, nejdřív ho p�
 
 ## Přiznání v EPO
 
-Pro DPFO za rok 2023, 2024, 2025 nebo 2026 použij [návod k EPO](../../doc/epo.md). Vyber roční scénář, variantu a ověřené podklady.
+Pro DPFO použij [návod k EPO](../../doc/epo.md) a ověř [formulář podle roku](../../doc/prikazy.md#formuláře-epo-podle-roku).
+Vyber roční scénář, variantu a ověřené podklady.
 Pracovní XML předej příkazu místní cestou. Nevypisuj obsah XML, identifikační údaje ani přílohy.
 
 - Pro porovnání spusť `./berne epo over SCÉNÁŘ.md PŘIZNÁNÍ.xml --varianta "Skutečnost" --json`.
@@ -200,7 +201,8 @@ Pracovní XML předej příkazu místní cestou. Nevypisuj obsah XML, identifika
   soubor a řádek podkladu, rozdíl EPO minus scénář a dopad na doplatek. Rozliš odchylku a neověřený řádek.
 - Pro postup použij `./berne epo navod SCÉNÁŘ.md --varianta "Skutečnost" --html --vystup CESTA.html`.
   Zobrazení **Formulář** zachová polohu řádků v EPO. **Přehled** umožní filtrovat a odškrtávat kroky.
-  U zjednodušeného přiznání zaměstnance přidej `--formular DPFZC2`. Pro vlastní rozbor zvol `--json` místo HTML.
+  U zkráceného přiznání zaměstnance přidej `--formular DPFZC1` za roky 2020 až 2023
+  nebo `--formular DPFZC2` za roky 2024 až 2026. Pro vlastní rozbor zvol `--json` místo HTML.
 - Pro přípravu XML spusť `./berne epo export SCÉNÁŘ.md --varianta "Skutečnost" --vystup NOVÉ.xml --json`.
   Existující pracovní soubor lze doplnit přes `--zaklad PŮVODNÍ.xml`. Kódy úřadu a činností nehádej.
   Uveď `omezeni`, `poznamky` a zbývající ruční kroky. Nepřeváděj odhady přes JSON kvůli exportu.
