@@ -3,7 +3,8 @@
 [Backlog](../BACKLOG.md#český-zápis-scénářů) · [Slovník](#slovník) · [Postup](#postup-implementace) ·
 [Přejímací zkoušky](#přejímací-zkoušky) · [Závěry revize](#závěry-revize)
 
-**Návrh k posouzení.** Výchozí stav `96a4175` z 21. 12. 2026. Ukázky nového zápisu níže popisují cílové chování.
+**Schváleno 22. 12. 2026.** [Rozhodnutí 0036](../doc/rozhodnuti/0036-2026-12-22-nazvy-scenaru.md).
+Výchozí stav `96a4175` z 21. 12. 2026. Ukázky nového zápisu níže popisují cílové chování.
 Platný zápis zatím určují [gramatika](../doc/gramatika/v1.md) a [vstupy JSON](../doc/vstup.md).
 
 Návrh `e77048a` posoudil 22. 12. 2026 Claude Code 2.1.354 (Opus 5.6, `claude-opus-5-6`, úsilí `xhigh`).

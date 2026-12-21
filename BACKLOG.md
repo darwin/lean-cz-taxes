@@ -4,17 +4,15 @@
 
 ## Připraveno
 
-Zatím prázdné. Další náměty jsou [k posouzení](#k-posouzení).
+### Český zápis scénářů
+
+- [České názvy ve vstupním JSON a gramatice Markdownu](backlog/backlog_nazvoslovi_scenaru.md).
+  Zavádíme společný slovník podle [rozhodnutí 0036](doc/rozhodnuti/0036-2026-12-22-nazvy-scenaru.md).
 
 ## K posouzení
 
 Tato zadání už mají popsaný rozsah. Před další etapou [vyhodnotíme přínos a náklady](doc/rozvoj.md#jak-vybrat-další-rozšíření)
 a vybrané úkoly přesuneme do oddílu [Připraveno](#připraveno).
-
-### Český zápis scénářů
-
-- [České názvy ve vstupním JSON a gramatice Markdownu](backlog/backlog_nazvoslovi_scenaru.md).
-  Jeden slovník pro zadání, výpisy v CSV a katalog. Před změnou překladu posoudit dopad na skripty a starší scénáře.
 
 ### Daň z nemovitých věcí
 

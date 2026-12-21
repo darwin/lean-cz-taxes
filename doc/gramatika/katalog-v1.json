@@ -1,6 +1,41 @@
 {
   "schema": "cz-tax.pole/1",
   "verzeScenare": 1,
+  "nazvoslovi": {
+    "pole": {
+      "broker": {"nazev": "investicniVypis", "kontexty": ["varianta", "osoba"]},
+      "tokBrokera": {"nazev": "tokZVypisu", "kontexty": ["osoba"]}
+    },
+    "hodnoty": {
+      "broker.kontrakty.*.nastroj": {
+        "kontexty": ["varianta", "osoba"],
+        "nazvy": {"call": "kupniOpce", "put": "prodejniOpce", "future": "futures"}
+      },
+      "volbaVykladu.seskupeni": {
+        "kontexty": ["varianta", "osoba"],
+        "nazvy": {"derivatives.grouping.joint": "spolecne", "derivatives.grouping.separate": "oddelene"}
+      },
+      "volbaVykladu.kontrakty": {
+        "kontexty": ["varianta", "osoba"],
+        "nazvy": {
+          "derivatives.contracts.mechanism": "podlePlneni",
+          "derivatives.contracts.portfolio": "spolecnyDruh",
+          "derivatives.contracts.expiry": "podlePlneniSPropadlouPremii",
+          "derivatives.contracts.premium-year": "odkupKRokuPremie",
+          "derivatives.contracts.closure": "vRoceUzavreni",
+          "derivatives.contracts.price": "premieUAkcii",
+          "derivatives.contracts.all-costs": "spolecneSPropadlouPremii"
+        }
+      }
+    },
+    "skupiny": {
+      "broker": "investicniVypis",
+      "udalostBrokera": "udalostVypisu",
+      "nakladBrokera": "nakladVypisu",
+      "potvrzeniBrokera": "potvrzeniVypisu"
+    },
+    "typy": {"castkaBrokera": "castkaZVypisu"}
+  },
   "kontexty": {
     "hlavicka": "Před první variantou nebo před prvním rokem řady. Rok a verze mají samostatný příkaz.",
     "rokRady": "Volby pod hlavičkou roku v řadě. Po prevezmi lze doplnit jen mesicPrehledu a lhutaPriznani.",
@@ -238,7 +273,7 @@
         "posouzeni": {"typ": "posouzeniPohybu", "priVynechani": "Posouzení jednotlivě u dalších pohybů.", "vyzaduje": ["pohyby"]},
         "uplnyPocatek": {"typ": "priznak", "vychozi": false, "vyzaduje": ["kontrakty"], "popis": "Potvrzení úplnosti počátečních pozic."},
         "udalosti": {"typ": {"mapa": "udalostBrokera", "klic": "id"}, "priVynechani": "Uveďte kontrakty nebo zůstatky účtů.", "popis": "Stálé ID ve výpisu nebo v CSV."},
-        "potvrzeni": {"typ": {"mapa": "potvrzeniBrokera", "klic": "stát"}, "priVynechani": "Necelé úhrny vypíše pending."}
+        "potvrzeni": {"typ": {"mapa": "potvrzeniBrokera", "klic": "stát"}, "priVynechani": "Necelé úhrny vypíše příkaz otazky."}
       }
     },
     "zustatekUctu": {

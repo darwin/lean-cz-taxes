@@ -78,6 +78,9 @@ hranice modelu drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
 - **[Gramatiku scénářů](doc/gramatika/v1.md)** udržuj při změně zápisu v [EBNF](doc/gramatika/v1.ebnf).
   Při změně vstupů aktualizuj [katalog polí](doc/gramatika/katalog-v1.json) včetně výchozích hodnot a vazeb.
   Pole lze vyhledat přes `./berne katalog varianta osvc.vydaje --json`. Ověř `just check-docs`.
+- **[Názvy vstupů](doc/rozhodnuti/0036-2026-12-22-nazvy-scenaru.md)** a pojmenované volby piš zavedenými
+  českými výrazy bez diakritiky v `camelCase`. Další zápisy patří do `nazvoslovi` v katalogu.
+  V návodech a příkladech používej doporučené názvy. Zachovej čtení starých názvů a výchozí výstup `preloz`.
 - **[Příkazy nástroje](doc/rozhodnuti/0032-2026-12-21-berne.md)** mají trvale rovnocenné české a anglické názvy.
   Ve skriptech a testech repozitáře volej `berne` s českými příkazy a volbami.
   Anglické názvy používej v testech, které přímo ověřují jejich podporu.

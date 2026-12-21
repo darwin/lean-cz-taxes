@@ -10,6 +10,7 @@ import unittest
 
 from fixtures import ROOT
 from fixtures.markdown import blocks, scenario_documents
+from fixtures.names import VALUES
 from fixtures.scenario import ScenarioCase
 
 import legal_form
@@ -190,6 +191,43 @@ class CatalogTests(unittest.TestCase):
                     # Smisene vyuziti je rozpoznano jen pro hlaseni, ze je mimo model.
                     allowed.discard("smiseny")
                 self.assertEqual(set(fields(self.catalog, group)[key]["hodnoty"]), allowed)
+
+    def test_vocabulary(self):
+        names = self.catalog["nazvoslovi"]
+        kinds = self.catalog["skupiny"].keys() | self.catalog["typy"].keys()
+        labels = []
+        for section in ("skupiny", "typy"):
+            self.assertLessEqual(names[section].keys(), self.catalog[section].keys())
+            labels.extend(names[section].values())
+        self.assertEqual(len(labels), len(set(labels)))
+        self.assertFalse(kinds.intersection(labels))
+        self.assertEqual(names["skupiny"]["broker"], names["pole"]["broker"]["nazev"])
+        self.assertEqual({key: spec["nazvy"] for key, spec in names["hodnoty"].items()}, VALUES)
+        expected = {"varianta": {"broker": "investicniVypis"},
+                    "osoba": {"broker": "investicniVypis", "tokBrokera": "tokZVypisu"}}
+        for section in ("pole", "hodnoty"):
+            for spec in names[section].values():
+                self.assertTrue(spec["kontexty"])
+                self.assertLessEqual(set(spec["kontexty"]), self.catalog["kontexty"].keys())
+        for context in self.catalog["kontexty"]:
+            keys = self.keys(context)
+            renamed = {k: v["nazev"] for k, v in names["pole"].items() if context in v["kontexty"]}
+            self.assertEqual(renamed, expected.get(context, {}))
+            self.assertLessEqual(renamed.keys(), keys)
+            self.assertFalse(keys.intersection(renamed.values()))
+            self.assertEqual(len(renamed), len(set(renamed.values())))
+            for path, spec in names["hodnoty"].items():
+                self.assertEqual(context in spec["kontexty"], context in expected)
+                if context not in spec["kontexty"]:
+                    continue
+                with self.subTest(context=context, path=path):
+                    field = lookup(self.catalog, context, path.replace("*", "idZaznamu"))["definice"]
+                    choices = spec["nazvy"]
+                    self.assertEqual(set(field["hodnoty"]), choices.keys())
+                    self.assertEqual(len(choices), len(set(choices.values())))
+                    self.assertTrue(choices.keys().isdisjoint(choices.values()))
+                    for word in choices.values():
+                        self.assertRegex(word, r"^[a-z][A-Za-z0-9]*$")
 
     def test_requirements(self):
         jobs = lookup(self.catalog, "varianta", "prace.vztahy")["definice"]
