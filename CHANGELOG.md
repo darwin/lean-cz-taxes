@@ -2,6 +2,8 @@
 
 ## 21. prosince 2026
 
+- Samotné `./berne` nově vypíše [první kroky](doc/rychly-start.md) a skončí úspěšně. Úplná nápověda
+  zůstává pod `./berne --help`. Nabídka `./berne zaloz --seznam` v terminálu zkrátí souvislé roky na rozsah.
 - Nástroj **Berně** spustíte přes `./berne`. [České i anglické příkazy a volby](doc/prikazy.md)
   zůstávají rovnocenné. Dosavadní `./cz-tax` funguje dál. Doplňování v shellu obnovíte podle
   [návodu](doc/rychly-start.md#doplňování-příkazů).

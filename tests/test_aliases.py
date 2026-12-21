@@ -14,6 +14,10 @@ from scenario_cli import command_parser
 
 
 class AliasTests(ScenarioCase):
+    def test_start(self):
+        self.assertEqual(self.cli(), subprocess.check_output([ROOT / "cz-tax"], cwd=self.root, text=True))
+        self.assertEqual(self.cli("zaloz", "--seznam", "--json"), self.cli("init", "--list", "--json"))
+
     def test_commands(self):
         parser, commands = command_parser()
         paths = {path.replace(":", " "): child for path, child in branches(commands)

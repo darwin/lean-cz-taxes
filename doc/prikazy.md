@@ -2,6 +2,9 @@
 
 [Dokumentace](README.md) · [První výpočet](rychly-start.md) · [Scénáře](scenare.md) · [Výsledky](vystup.md)
 
+Samotné `./berne` ukáže první kroky a ukázkový příkaz. Všechny příkazy vypíše `./berne --help`.
+Pro volby konkrétního příkazu přidejte `--help` za jeho název, například `./berne porovnej --help`.
+
 České i anglické příkazy a volby mají trvalou podporu. Můžete je kombinovat.
 Následující příkazy vrátí stejný [stručný výsledek](vystup.md#stručný-výsledek-pro-agenta).
 

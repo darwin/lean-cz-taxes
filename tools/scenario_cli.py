@@ -334,7 +334,7 @@ def command_parser():
         description="Berně počítají české daně a pojistné ze scénáře v Markdownu. Vstupní soubory zůstanou beze změny.",
         epilog="Začněte příkazem ./berne porovnej examples/scenare/osvc.md. Návod najdete v doc/rychly-start.md.")
     parser.add_argument("--version", nargs=0, action=doctor.Version, help="verze, revize zdrojů a otisk sestaveného modelu")
-    commands = parser.add_subparsers(dest="command", title="Příkazy", metavar="PŘÍKAZ", required=True)
+    commands = parser.add_subparsers(dest="command", title="Příkazy", metavar="PŘÍKAZ")
     vat = add_cli_command(commands, "dph", help="Vyčíslit tuzemskou DPH z dokladů a porovnat inkaso",
                           epilog="Příklad: ./berne dph examples/scenare/dph.md --formy")
     vat.add_argument("file", type=Path, metavar="SCÉNÁŘ.md", help="cesta k hlavnímu dokumentu")
@@ -452,6 +452,9 @@ def next_command(args, document, command=None):
 def main():
     parser, commands = command_parser()
     args = parser.parse_args()
+    if args.command is None:
+        parser.print_start()
+        return
     if getattr(args, "souhrn", False) and (not args.json or args.detail or args.vety):
         commands["run"].error("Pro --souhrn použijte --json bez --detail a --vety.")
     if args.command == "build":

@@ -23,8 +23,8 @@ TEMPLATES = {
 def add_command(commands):
     sub = add_cli_command(commands, "init", help="Založit nový scénář podle situace a roku",
                           description="Bez argumentů vás provede výběrem šablony, roku a souboru. "
-                                      "Pro náhled zadejte obě volby bez cílového souboru.",
-                                      epilog="Příklad: ./berne zaloz --sablona osvc --rok 2026 --vystup ~/moje-dane/plan.md")
+                                      "Pro náhled zadejte --sablona a --rok bez cílového souboru.",
+                          epilog="Příklad: ./berne zaloz --sablona osvc --rok 2026 --vystup ~/moje-dane/plan.md")
     add_option(sub, "list", action="store_true", help="vypsat šablony a možné počáteční roky")
     add_option(sub, "sablona", choices=TEMPLATES, metavar="NÁZEV",
                help="název z nabídky zaloz --seznam (" + ", ".join(TEMPLATES) + ")")
@@ -39,11 +39,18 @@ def start_years(years, name):
     return [year for year in years if name != "roky" or year + 1 in years]
 
 
+def year_choices(years, term):
+    """V terminalu zkratime jen souvislou radu serazenych roku z manifestu."""
+    if term and len(years) > 1 and years[-1] - years[0] + 1 == len(years):
+        return f"{years[0]}–{years[-1]}"
+    return ", ".join(map(str, years))
+
+
 def catalogue(years, as_json, term):
     items = [{"sablona": name, "popis": label, "roky": start_years(years, name)} for name, label in TEMPLATES.items()]
     if as_json:
         return money_json({"sablony": items})
-    rows = [(i["sablona"], i["popis"], ", ".join(map(str, i["roky"]))) for i in items]
+    rows = [(i["sablona"], i["popis"], year_choices(i["roky"], term)) for i in items]
     if term:
         return term.table(("Šablona", "Situace", "Počáteční roky"), rows, focus=0)
     return "\n".join("  ".join(row) for row in rows)
@@ -104,8 +111,9 @@ def create(args, term):
             label = f"{TEMPLATES[key]} ({key})"
             print(term.pair(number + ".", label, "accent") if term else f"{number}. {label}")
         name = choose("Která situace vám odpovídá?", {**choices, **{k: k for k in TEMPLATES}}, term)
-    available = {str(y): y for y in start_years(years, name)}
-    options = ", ".join(available)
+    starts = start_years(years, name)
+    available = {str(y): y for y in starts}
+    options = year_choices(starts, term)
     if year is None:
         label = "První rok" if name == "roky" else "Rok"
         year = choose(f"{label} ({options})?", available, term)

@@ -14,16 +14,48 @@ from fixtures.console import COLOR, OSVC, PLAN, YEARS, TerminalCase
 from fixtures.scenario import EXAMPLES, UNSIGNED_DPP
 
 from progress import Progress, track
+from scenario_init import catalogue
 from terminal import Terminal, width
 
 
 class TerminalTests(TerminalCase):
+    def test_start(self):
+        output, error = self.tty()
+        self.assertFalse(error)
+        self.assertRegex(output, COLOR)
+        self.fits(output, 80)
+        self.assertLess(len(output.splitlines()), 20)
+        plain = self.cli()
+        self.assertEqual(COLOR.sub("", output), plain)
+        self.assertEqual(self.tty("--no-color")[0], plain)
+        self.assertEqual(self.tty("--plain")[0], plain)
+        narrow, _ = self.tty(columns=44, NO_COLOR="1")
+        self.fits(narrow, 44)
+        for step in ("sestav", "diagnostika", "porovnej examples/scenare/osvc.md", "zaloz", "--help"):
+            self.assertIn("./berne " + step, plain)
+            self.assertIn("./berne " + step, narrow)
+        self.assertIn("doc/rychly-start.md", plain)
+        self.assertEqual(list(self.root.iterdir()), [])
+
     def test_init(self):
         menu, err = self.tty("zaloz", "--seznam", columns=80)
         self.assertFalse(err)
         self.assertRegex(menu, COLOR)
         self.assertIn("zamestnani", menu)
         self.fits(menu, 80)
+        templates = json.loads(self.cli("zaloz", "--seznam", "--json"))["sablony"]
+        rows = COLOR.sub("", menu).splitlines()[2:]
+        self.assertEqual(len(rows), len(templates))
+        for row, item in zip(rows, templates):
+            years = item["roky"]
+            self.assertEqual(row.split()[0], item["sablona"])
+            self.assertTrue(row.endswith(f"{years[0]}–{years[-1]}"), row)
+        self.assertIn(", ".join(map(str, templates[0]["roky"])), self.cli("zaloz", "--seznam"))
+        years = [2020, 2021, 2024]
+        sparse = catalogue(years, False, Terminal(80, False))
+        self.assertIn("2020, 2021, 2024", sparse)
+        self.assertNotIn("2020–2024", sparse)
+        self.assertRegex(sparse, r"roky .* 2020\n")
         # Chybna sablona i rok se daji opravit. Prazdna cesta potvrdi navrzene umisteni.
         output, error = self.tty("zaloz", answers="nic\n1\n2019\n2025\n\n", HOME=str(self.root))
         self.assertFalse(error)
