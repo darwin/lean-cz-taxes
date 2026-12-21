@@ -124,15 +124,15 @@ na okolí zlomu a mezi dva sousední úseky může vložit krátký přechodový
 ## Zpráva o variantách
 
 `python3 tools/report.py examples/scenare/osvc.md` sestaví z dokladu srovnání variant v Markdownu.
-Stejný výstup pro Markdown dává `./cz-tax report examples/scenare/osvc.md`. S přepínačem
+Stejný výstup pro Markdown dává `./berne zprava examples/scenare/osvc.md`. S přepínačem
 `--html` dostanete samostatnou stránku pro prohlížeč. Zvolte nový soubor mimo repozitář.
-Volba `--out` uloží zprávu do nového souboru v existující složce. Odmítne i existující symbolický odkaz.
+Volba `--vystup` uloží zprávu do nového souboru v existující složce. Odmítne i existující symbolický odkaz.
 Bez této volby se výsledek vypíše na standardní výstup. Přesměrování `>` může přepsat starší zprávu
 ještě před kontrolou vstupu.
 
 ```bash
-./cz-tax report examples/scenare/osvc.md --html --out ~/srovnani.html
-./cz-tax report examples/denik/2026/plan.md --varianta Skutečnost --ucel doplatek --html --out ~/doplatek.html
+./berne zprava examples/scenare/osvc.md --html --vystup ~/srovnani.html
+./berne zprava examples/denik/2026/plan.md --varianta Skutečnost --ucel doplatek --html --vystup ~/doplatek.html
 ```
 
 ![Porovnání tří variant OSVČ a složení odvodů v prvním pásmu](obrazky/zprava.png)
@@ -172,7 +172,7 @@ na jednotlivé rozpisy.
 V obou formátech najdete
 
 - pořadí podle [účelu srovnání](scenare.md#stačí-údaje-pro-moji-otázku), neúplné varianty mimo pořadí
-  a upozornění na předpoklady. Volby `--ucel` a `--strict` přijímá i samostatný `report.py`,
+  a upozornění na předpoklady. Volby `--ucel` a `--prisne` přijímá i samostatný `report.py`,
 - složení odvodů a rozdíly proti základu, které spočítal model,
 - pravidla, která nepoužily všechny varianty, s citací a zněním,
 - podmínky převzaté ze vstupu a použité výklady,

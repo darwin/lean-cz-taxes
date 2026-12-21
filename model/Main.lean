@@ -54,10 +54,10 @@ Roční výpočet
   Bez volby vypíše tabulku. Místo souboru lze uvést - pro standardní vstup.
   --json  Doklad s částkami, použitými pravidly, citacemi, větami a korekcemi
   --data  Částky a rozbalený vstup bez citací
-  --epo  Podklady pro mapování formulářů v cz-tax epo
-  --views Porovnání výkladů pro cz-tax vyklady
+  --epo  Podklady pro mapování formulářů v berne epo
+  --views Porovnání výkladů pro berne vyklady
   kontrakty SOUBOR.json    Kontrola průběhu opcí a futures
-  --bundle  Data a citace pro sestavení dokladu v cz-tax
+  --bundle  Data a citace pro sestavení dokladu v berne
   rozbal SOUBOR.json       Jen dědění pojmenovaných variant bez kontroly částek
 
 Další výpočty
@@ -76,7 +76,7 @@ Další výpočty
   -h, --help               Tato nápověda
 
 V adresáři model/: lake exe berne-model ../examples/varianty.json
-Pro Markdown použijte ../cz-tax --help. Popis polí najdete v ../doc/vstup.md."
+Pro Markdown použijte ../berne --help. Popis polí najdete v ../doc/vstup.md."
 
 def main (args : List String) : IO UInt32 := do
   let commands := ["propojene", "uroky", "dppo", "sro", "terminy", "dph", "rozbal", "kontrakty", "hranice-zivnost",

@@ -11,7 +11,7 @@ V [plánu živnostníka](../examples/scenare/osvc.md) vyberte řádek **Skutečn
 Tlačítko **Tisk pro konzultaci** připraví stručný přehled pro vybranou dvojici.
 
 ```bash
-./cz-tax report examples/scenare/osvc.md --html --out ~/osvc.html
+./berne zprava examples/scenare/osvc.md --html --vystup ~/osvc.html
 ```
 
 ![Výchozí pohled na tři varianty OSVČ a rozklad rozdílu](obrazky/zprava.png)
@@ -22,7 +22,7 @@ Tlačítko **Tisk pro konzultaci** připraví stručný přehled pro vybranou dv
 když Klárku uplatní každý z rodičů. Potom vyberte obě možnosti při vyšší mzdě Evy.
 
 ```bash
-./cz-tax report examples/scenare/dite.md --subjekt rodina --ucel dan --html --out ~/rodina.html
+./berne zprava examples/scenare/dite.md --subjekt rodina --ucel dan --html --vystup ~/rodina.html
 ```
 
 ![Daň domácnosti a volba základu pro porovnání](obrazky/rodina.png)
@@ -33,7 +33,7 @@ V [plánu dvou firem](../examples/scenare/spolecnik.md) nastavte `atelier.vyplat
 U Jana porovnejte hrubý podíl, srážku a příjem na účet. U firmy zkontrolujte zůstatek po výplatě.
 
 ```bash
-./cz-tax report examples/scenare/spolecnik.md --pruzkum "Výplaty" --html --out ~/spolecnik.html
+./berne zprava examples/scenare/spolecnik.md --pruzkum "Výplaty" --html --vystup ~/spolecnik.html
 ```
 
 ![Výplaty ve dvou firmách a příjem společníka](obrazky/spolecnik.png)
@@ -45,7 +45,7 @@ Projděte [výklady](vystup.md#jak-číst-porovnání-výkladů) se mzdou a bez 
 Volba `--obe-korekce` ukáže zvlášť vliv formuláře.
 
 ```bash
-./cz-tax report examples/scenare/zapocet.md --vyklady --obe-korekce --ucel dan --html --out ~/investor.html
+./berne zprava examples/scenare/zapocet.md --vyklady --obe-korekce --ucel dan --html --vystup ~/investor.html
 ```
 
 ![Srovnání výkladů zápočtu a formulářových korekcí](obrazky/investor.png)
@@ -57,7 +57,7 @@ příjmy. Uvidíte zdroj v plánu i částku ke zkopírování. [Průvodce EPO](
 Podání zůstává na vás.
 
 ```bash
-./cz-tax epo guide examples/denik/2026/plan.md --varianta "Skutečnost" --html --out ~/priznani.html
+./berne epo navod examples/denik/2026/plan.md --varianta "Skutečnost" --html --vystup ~/priznani.html
 ```
 
 ![Pracovní přiznání s vazbami na řádky příloh](obrazky/priznani.png)

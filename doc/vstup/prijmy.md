@@ -250,9 +250,9 @@ Nepředávejte celý původní výpis s čísly účtů. Příklady mají smyšl
 
 <!-- overit -->
 ```bash
-./cz-tax show examples/scenare/broker-csv.md
-./cz-tax run examples/scenare/broker-csv.md --ucel dan --strict --json
-./cz-tax katalog varianta broker.udalosti.duben.srazka --json
+./berne ukaz examples/scenare/broker-csv.md
+./berne spocitej examples/scenare/broker-csv.md --ucel dan --prisne --json
+./berne katalog varianta broker.udalosti.duben.srazka --json
 ```
 
 Zvolte `broker.metodaKurzu` pro celé období (`denni` nebo `jednotny`). Podle [pravidel přepočtu](#částky-po-přepočtu-měny)
@@ -280,15 +280,15 @@ Pro všechny způsobilé příjmy podle [§ 8 odst. 8](../../sources/esbirka/sb-
 `kapital.ostatni`, volba `samostatny` vytvoří `samostatnyZaklad.zahranicniDividendy`. Zápočet se přesune
 spolu s dividendami. Žádné z obou polí ani `zapocetZahranicniDane` současně nezadávejte, ani v základu varianty.
 
-Sčítají se haléře za stát. Například dvě výplaty po 1 000,60 Kč mají součet 2 001,20 Kč. Příkaz `pending`
+Sčítají se haléře za stát. Například dvě výplaty po 1 000,60 Kč mají součet 2 001,20 Kč. Příkaz `otazky`
 ukáže pro `broker.potvrzeni.A.prijem` možnosti 2 001 a 2 002 Kč. Obdobně řešte `broker.potvrzeni.A.dan`.
 Potvrzení doplňte se [zdrojem](../podklady.md), třeba `broker.potvrzeni.A.prijem = 2001 zdroj "Potvrzení A"`.
 Při změně výplaty zkontrolujte i zděděné potvrzení. Dokud se rozhodujete, pole potvrzení vynechte a
 [porovnejte výklady](#částky-po-přepočtu-měny). Každá větev dosadí stejný příjem do zápočtu i do
 `kapital.ostatni` nebo `samostatnyZaklad.zahranicniDividendy`. Skutečný tok z výpisu se tím nemění.
 
-V `show --json` a dokladu z `run --json` najdete u varianty `broker.soucty` s ID plateb,
-`broker.prepocet` v Kč a `broker.vstup` pro roční výpočet. Uvedená ID vyhledejte v `puvod` u varianty v `show`
+V `ukaz --json` a dokladu z `spocitej --json` najdete u varianty `broker.soucty` s ID plateb,
+`broker.prepocet` v Kč a `broker.vstup` pro roční výpočet. Uvedená ID vyhledejte v `puvod` u varianty v `ukaz`
 nebo přímo v `broker.puvod` v dokladu. Snímek uchovává hodnoty i otisky souborů.
 
 ### Spárované prodeje akcií
@@ -355,7 +355,7 @@ Například 5 000,60 Kč po odečtení 50,40 Kč dává 4 950,20 Kč. Matematick
 
 V [ukázce](../../examples/scenare/zapocet.md) je příjem 10 000 Kč, daň 1 000,40 Kč a limit 12,25 %.
 Zápočet se liší o korunu. Bez mzdy rozdíl v konečné dani pohltí sleva. Postup porovnání a uložení
-výsledků popisují [scénáře](../scenare.md#porovnání-výkladů). Pro `run` a EPO nahraďte přesné úhrny
+výsledků popisují [scénáře](../scenare.md#porovnání-výkladů). Pro `spocitej` a EPO nahraďte přesné úhrny
 potvrzenými celými částkami a zachovejte zdroj.
 
 ### Část příjmu podle § 10

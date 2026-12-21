@@ -749,7 +749,7 @@ varianta Smlouva z Bez smlouvy
         self.assertIn("Dílna [dilna]", self.cli("years", source, "--subjekt", "dilna", "--ucel", "dppo"))
         self.assertIn("holding/2025.md", self.cli("show", source))
         self.assertEqual(json.loads(self.cli("compile", source)), example("roky-holdingu"))
-        self.assertIn("years", self.cli("run", source, error=True))
+        self.assertIn("roky", self.cli("run", source, error=True))
 
     def test_retained_profit_from_previous_year(self):
         data = example("roky-holdingu")

@@ -396,7 +396,7 @@ class CatalogTests(unittest.TestCase):
 
     def test_catalog_cli(self):
         def query(*args, expected=0):
-            p = subprocess.run([ROOT / "cz-tax", "katalog", *args, "--json"], cwd=DIRECTORY,
+            p = subprocess.run([ROOT / "berne", "katalog", *args, "--json"], cwd=DIRECTORY,
                                capture_output=True, text=True)
             self.assertEqual(p.returncode, expected, p.stderr)
             self.assertFalse(p.stdout if expected else p.stderr)

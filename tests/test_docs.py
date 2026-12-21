@@ -64,40 +64,40 @@ def example_command(line):
         return line.split()
     if line == "python3 -B tools/payment_calendar.py examples/dppo.json --dppo":
         return [sys.executable, *line.split()[1:]]
-    if re.fullmatch(r"\./cz-tax dph examples/scenare/[\w-]+\.md( --formy)?( --json)?", line):
-        return [ROOT / "cz-tax", *shlex.split(line)[1:]]
-    if re.fullmatch(r"\./cz-tax katalog(?: [A-Za-z][A-Za-z0-9_]*(?: [A-Za-z][A-Za-z0-9_.]*)?)?( --json)?", line):
-        return [ROOT / "cz-tax", *shlex.split(line)[1:]]
-    if re.fullmatch(r"\./cz-tax init (--list|--sablona [a-z]+ --rok [0-9]{4})( --json)?", line):
-        return [ROOT / "cz-tax", *shlex.split(line)[1:]]
-    if re.fullmatch(r"\./cz-tax (pending|check|compile|show|diff|run|years|report|epo guide|kontrakty) "
+    if re.fullmatch(r"\./berne dph examples/scenare/[\w-]+\.md( --formy)?( --json)?", line):
+        return [ROOT / "berne", *shlex.split(line)[1:]]
+    if re.fullmatch(r"\./berne katalog(?: [A-Za-z][A-Za-z0-9_]*(?: [A-Za-z][A-Za-z0-9_.]*)?)?( --json)?", line):
+        return [ROOT / "berne", *shlex.split(line)[1:]]
+    if re.fullmatch(r"\./berne zaloz (--seznam|--sablona [a-z]+ --rok [0-9]{4})( --json)?", line):
+        return [ROOT / "berne", *shlex.split(line)[1:]]
+    if re.fullmatch(r"\./berne (otazky|over|preloz|ukaz|porovnej|spocitej|roky|zprava|epo navod|kontrakty) "
                     r"(examples/scenare/[\w-]+|doc/(halere|vystup)"
                     r"|examples/denik/(vyhled|2025/skutecnost|2026/plan))\.md"
-                    r'( --ready| --varianta "[\w -]+")?'
-                    r"( --ucel (dan|dan-celkem|odvody|tok|doplatek|duchodove|zdravotni))?( --strict)?( --json)?"
+                    r'( --pripravene| --varianta "[\w -]+")?'
+                    r"( --ucel (dan|dan-celkem|odvody|tok|doplatek|duchodove|zdravotni))?( --prisne)?( --json)?"
                     r"( --(detail|no-color|no-progress|plain|vety))?", line):
-        return [ROOT / "cz-tax", *shlex.split(line)[1:]]
+        return [ROOT / "berne", *shlex.split(line)[1:]]
     if line in {
-            "./cz-tax vyklady examples/scenare/kontrakty.md --ucel dan --obe-korekce --strict",
-            "./cz-tax vyklady examples/scenare/kontrakty.md --ucel dan --vety",
-            "./cz-tax vyklady examples/scenare/prirazeni.md --ucel dan --strict",
-            "./cz-tax diff examples/scenare/premie.md --vyklady --ucel dan --obe-korekce --strict",
-            "./cz-tax report examples/scenare/premie.md --vyklady --ucel dan --html",
-            "./cz-tax vyklady examples/scenare/vyklady.md --ucel dan --strict --obe-korekce",
-            "./cz-tax vyklady examples/scenare/zapocet.md --ucel dan --strict --obe-korekce",
-            './cz-tax vyklady examples/scenare/vyplata.md --pruzkum "Výplata" --obe-korekce --strict',
-            "./cz-tax report examples/scenare/vyklady.md --vyklady --ucel dan --obe-korekce --html",
-            "./cz-tax diff examples/scenare/dite.md --subjekt rodina --ucel dan --strict",
-            './cz-tax run examples/scenare/uroky.md --pruzkum "Rozdělení v rodině" --json',
-            './cz-tax diff examples/scenare/spolecnik.md --varianta "Vyšší mzda od července" --subjekt atelier',
-            './cz-tax diff examples/scenare/spolecnik.md --varianta "Navíc živnost, skutečné výdaje" --subjekt jan --ucel tok --strict',
-            "./cz-tax diff examples/scenare/rodinna-firma.md --subjekt rodina --ucel vyplaty --strict",
-            "./cz-tax diff examples/scenare/fond.md --subjekt hana --ucel vyplaty --detail",
-            "./cz-tax diff examples/scenare/holding.md --subjekt hana --ucel vyplaty",
-            "./cz-tax run examples/scenare/holding.md --subjekt most --subjekt atelier --subjekt dilna --ucel vyplaty",
-            './cz-tax run examples/scenare/holding.md --varianta "Včetně účetnictví Mostu" --subjekt most --ucel dppo --strict',
-            "./cz-tax run examples/scenare/fond-a-holding.md --subjekt studium --subjekt hana --ucel vyplaty"}:
-        return [ROOT / "cz-tax", *shlex.split(line)[1:]]
+            "./berne vyklady examples/scenare/kontrakty.md --ucel dan --obe-korekce --prisne",
+            "./berne vyklady examples/scenare/kontrakty.md --ucel dan --vety",
+            "./berne vyklady examples/scenare/prirazeni.md --ucel dan --prisne",
+            "./berne porovnej examples/scenare/premie.md --vyklady --ucel dan --obe-korekce --prisne",
+            "./berne zprava examples/scenare/premie.md --vyklady --ucel dan --html",
+            "./berne vyklady examples/scenare/vyklady.md --ucel dan --prisne --obe-korekce",
+            "./berne vyklady examples/scenare/zapocet.md --ucel dan --prisne --obe-korekce",
+            './berne vyklady examples/scenare/vyplata.md --pruzkum "Výplata" --obe-korekce --prisne',
+            "./berne zprava examples/scenare/vyklady.md --vyklady --ucel dan --obe-korekce --html",
+            "./berne porovnej examples/scenare/dite.md --subjekt rodina --ucel dan --prisne",
+            './berne spocitej examples/scenare/uroky.md --pruzkum "Rozdělení v rodině" --json',
+            './berne porovnej examples/scenare/spolecnik.md --varianta "Vyšší mzda od července" --subjekt atelier',
+            './berne porovnej examples/scenare/spolecnik.md --varianta "Navíc živnost, skutečné výdaje" --subjekt jan --ucel tok --prisne',
+            "./berne porovnej examples/scenare/rodinna-firma.md --subjekt rodina --ucel vyplaty --prisne",
+            "./berne porovnej examples/scenare/fond.md --subjekt hana --ucel vyplaty --detail",
+            "./berne porovnej examples/scenare/holding.md --subjekt hana --ucel vyplaty",
+            "./berne spocitej examples/scenare/holding.md --subjekt most --subjekt atelier --subjekt dilna --ucel vyplaty",
+            './berne spocitej examples/scenare/holding.md --varianta "Včetně účetnictví Mostu" --subjekt most --ucel dppo --prisne',
+            "./berne spocitej examples/scenare/fond-a-holding.md --subjekt studium --subjekt hana --ucel vyplaty"}:
+        return [ROOT / "berne", *shlex.split(line)[1:]]
     if re.fullmatch(r"python3 -B tools/(sensitivity|goal_seek|income_profile)\.py "
                     r"examples/scenare/[\w-]+\.md(?: --[a-z-]+ [\w.]+)*", line):
         return [sys.executable, *line.split()[1:]]
@@ -116,7 +116,7 @@ class DocumentationTests(TerminalCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "scenar.md"
             path.write_text(text, encoding="utf-8")
-            return self.execute([ROOT / "cz-tax", command, path, *args])
+            return self.execute([ROOT / "berne", command, path, *args])
 
     def test_documented_options(self):
         """V ukazkach i v proze porovname nazvy voleb s CLI bez spousteni prikazu."""
@@ -133,7 +133,7 @@ class DocumentationTests(TerminalCase):
                 else:
                     continue
                 for snippet in snippets:
-                    if not snippet.startswith("./cz-tax "):
+                    if not snippet.startswith(("./berne ", "./cz-tax ")):
                         continue
                     with self.subTest(path=path.relative_to(ROOT), line=number, example=snippet):
                         args = shlex.split(snippet)[1:]
@@ -244,7 +244,7 @@ class DocumentationTests(TerminalCase):
 
     def command_example(self, line, check, text):
         output = self.execute(example_command(line))
-        if line == "./cz-tax check examples/scenare/spolecnik.md --json":
+        if line == "./berne over examples/scenare/spolecnik.md --json":
             control = json.loads(output)["kontrola"]
             self.assertEqual(control["ucel"], "auto")
             self.assertEqual({(item["subjekt"], item["ucel"]) for item in control["polozky"]},
@@ -325,7 +325,7 @@ class DocumentationTests(TerminalCase):
     def test_gift_settlement(self):
         page = (ROOT / "doc/tahak.md").read_text(encoding="utf-8")
         example, = [body for _, lang, body in blocks(page) if lang == "markdown"]
-        options = ("--ucel", "doplatek", "--strict", "--json")
+        options = ("--ucel", "doplatek", "--prisne", "--json")
         variants = json.loads(self.scenario(example, "run", *options))["varianty"]
         before, after = (v["platby"]["doplatekDane"] for v in variants)
         change, = json.loads(self.scenario(example, "diff", *options))
@@ -339,7 +339,7 @@ class DocumentationTests(TerminalCase):
 
     def test_article_results(self):
         def annual(page):
-            data = self.execute([ROOT / "cz-tax", "run", f"doc/{page}.md", "--json"])
+            data = self.execute([ROOT / "berne", "run", f"doc/{page}.md", "--json"])
             return json.loads(data)["varianty"]
 
         a, b = annual("vystup")
@@ -354,7 +354,7 @@ class DocumentationTests(TerminalCase):
 
     def test_linked_tables(self):
         def scenarios(name):
-            output = self.execute([ROOT / "cz-tax", "show", f"examples/scenare/{name}.md", "--json"])
+            output = self.execute([ROOT / "berne", "show", f"examples/scenare/{name}.md", "--json"])
             return json.loads(output)["varianty"]
 
         def verify(article, label, *values):
@@ -383,7 +383,7 @@ class DocumentationTests(TerminalCase):
 
     def test_payroll_table(self):
         article = (ROOT / "doc/rozvoj.md").read_text(encoding="utf-8")
-        output = self.execute([ROOT / "cz-tax", "run", "examples/scenare/prace.md", "--json"])
+        output = self.execute([ROOT / "berne", "run", "examples/scenare/prace.md", "--json"])
         same, different = json.loads(output)["varianty"]
         for label, variant in (("U stejného plátce", same), ("U dvou plátců", different)):
             # Platce 1 vyplaci beznou mzdu, ostatni dohody.
@@ -397,7 +397,7 @@ class DocumentationTests(TerminalCase):
 
     def test_vat_table(self):
         article = (ROOT / "doc/dph.md").read_text(encoding="utf-8")
-        output = self.execute([ROOT / "cz-tax", "dph", "examples/scenare/dph.md", "--json"])
+        output = self.execute([ROOT / "berne", "dph", "examples/scenare/dph.md", "--json"])
         first, second = json.loads(output)["varianty"]
         for label, variant in (("Zachovám koncovou cenu", first), ("Zachovám cenu bez daně", second)):
             cash = variant["penize"]
@@ -424,11 +424,11 @@ class DocumentationTests(TerminalCase):
         for link in ("#neexistuje", "chybi.md", "vstup.md#L999999", "../.."):
             with self.assertRaises(ValueError):
                 check_link(path, link)
-        self.assertEqual(example_command('./cz-tax pending examples/denik/2026/plan.md --varianta "Čekám na dar"')[-1],
+        self.assertEqual(example_command('./berne otazky examples/denik/2026/plan.md --varianta "Čekám na dar"')[-1],
                          "Čekám na dar")
-        for command in ("rm -rf .", "./cz-tax run /tmp/test.md", "./cz-tax run examples/scenare/a.md; id",
-                        "./cz-tax dph ../vlastni.md --formy", "lake exe berne-model dppo ../vlastni.json",
-                        './cz-tax pending examples/denik/2026/plan.md --varianta "$(id)"',
+        for command in ("rm -rf .", "./berne spocitej /tmp/test.md", "./berne spocitej examples/scenare/a.md; id",
+                        "./berne dph ../vlastni.md --formy", "lake exe berne-model dppo ../vlastni.json",
+                        './berne otazky examples/denik/2026/plan.md --varianta "$(id)"',
                         "python3 -B tools/goal_seek.py ../vlastni.md --cil 100",
                         "python3 -B tools/other.py examples/scenare/osvc.md"):
             with self.assertRaises(ValueError):

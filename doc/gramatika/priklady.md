@@ -3,7 +3,7 @@
 [Gramatika](v1.ebnf) · [Pravidla a katalog](v1.md) · [Návod ke scénářům](../scenare.md)
 
 Každý blok níže představuje samostatný soubor se smyšlenými údaji. Pozitivní příklady procházejí
-příkazem `check`. U chybných příkladů ověřují testy také druh a důvod chyby.
+příkazem `over`. U chybných příkladů ověřují testy také druh a důvod chyby.
 
 ## Živnost a změna jedné volby
 
@@ -52,8 +52,8 @@ varianta "Příjem z práce"
     ostatni.cpNaklady = ~100 000 zdroj Odhad pořizovací ceny
 ```
 
-**Chybějící údaj.** Označení `?` je platné. Při přípravě dokumentu ho najde `pending`.
-Výpočet této varianty přes `check` počká na doplnění hodnoty.
+**Chybějící údaj.** Označení `?` je platné. Při přípravě dokumentu ho najde `otazky`.
+Výpočet této varianty přes `over` počká na doplnění hodnoty.
 
 <!-- chyba: chybi Doplňte chybějící údaj -->
 ```dane
@@ -153,7 +153,7 @@ varianta Základ
 ## Seznam objektů
 
 U dohod je `platce` číselná značka. Druhá varianta nahradí obě dohody jedinou.
-U údajů s vlastními zdroji ukáže `show` například cestu `dpp[1].odmeny`.
+U údajů s vlastními zdroji ukáže `ukaz` například cestu `dpp[1].odmeny`.
 
 <!-- overit -->
 ```dane

@@ -1,6 +1,18 @@
-# Příkazy a volby cz-tax
+# Berně – příkazy a volby
 
 [Dokumentace](README.md) · [První výpočet](rychly-start.md) · [Scénáře](scenare.md) · [Výsledky](vystup.md)
+
+České i anglické příkazy a volby mají trvalou podporu. Můžete je kombinovat.
+Následující příkazy vrátí stejný [stručný výsledek](vystup.md#stručný-výsledek-pro-agenta).
+
+```bash
+./berne spocitej examples/scenare/osvc.md --souhrn --json
+./berne run examples/scenare/osvc.md --summary --json
+./cz-tax run examples/scenare/osvc.md --souhrn --json
+```
+
+Starší skripty mohou dál používat `./cz-tax`. Nápověda, zprávy i diagnostika jsou česky pro oba zápisy.
+Hodnoty jako `osvc` u šablony nebo `tok` u účelu, názvy polí a formáty JSON zůstávají stejné.
 
 ## Který příkaz přijme můj scénář
 
@@ -11,93 +23,125 @@ Pomlčka označuje odmítnutou kombinaci. Tabulka ukazuje běžný výpočet bez
 
 | Příkaz | [Roční DPFO](../examples/scenare/osvc.md) | [Propojený rok](../examples/scenare/rucne.md) | [Řada let](../examples/scenare/roky.md) | [Propojená řada](../examples/scenare/roky-holdingu.md) | [Samostatná DPH](../examples/scenare/dph.md) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `pending` | ano | ano | ano | ano | ano |
-| `check` | ano | ano | ano | ano | ano |
-| `check --ready` | ano | ano | — | — | ano |
-| `check --subjekt ID` | — | ano | — | ano | — |
-| `compile` | ano | ano | ano | ano | ano |
-| `show` | ano | ano | ano | ano | ano |
-| `run` | ano | ano | — | — | — |
-| `diff` | ano | ano | — | — | — |
-| `report` | ano | ano | — | — | — |
-| `years` | — | — | ano | ano | — |
+| `otazky` | ano | ano | ano | ano | ano |
+| `over` | ano | ano | ano | ano | ano |
+| `over --pripravene` | ano | ano | — | — | ano |
+| `over --subjekt ID` | — | ano | — | ano | — |
+| `preloz` | ano | ano | ano | ano | ano |
+| `ukaz` | ano | ano | ano | ano | ano |
+| `spocitej` | ano | ano | — | — | — |
+| `porovnej` | ano | ano | — | — | — |
+| `zprava` | ano | ano | — | — | — |
+| `roky` | — | — | ano | ano | — |
 | `dph` | — | ano | — | — | ano |
 | `dph --formy` | — | — | — | — | ano |
-| `snapshot` | ano | ano | ano | ano | ano |
+| `snimek vytvor` | ano | ano | ano | ano | ano |
 
 <!-- /scenare -->
 
-- Pro výběr roční varianty použijte jednu z voleb `--varianta NÁZEV`, `--ready` nebo u propojeného
-  plánu `--pruzkum NÁZEV`. Výběr pomocí `--ready` [ponechá odhady](scenare.md#výběr-ročních-variant).
+- Pro výběr roční varianty použijte jednu z voleb `--varianta NÁZEV`, `--pripravene` nebo u propojeného
+  plánu `--pruzkum NÁZEV`. Výběr pomocí `--pripravene` [ponechá odhady](scenare.md#výběr-ročních-variant).
   Řada let potřebuje všechny roky kvůli přenosům.
 - V [propojeném plánu](scenare.md#propojený-plán) vybírá `--subjekt ID` osobu či firmu pro přehled
   a kontrolu. Doklad může stále obsahovat údaje ostatních. U obou propojených příkladů tabulka
   zkouší výběr firmy, v jednom roce `atelier`, v řadě let `most`.
 - Propojený rok obsahuje [evidenci DPH](dph.md#evidence-v-propojeném-plánu) firmy Ateliér.
   U samostatné evidence s dalšími údaji pro [srovnání právních forem](dph.md#porovnání-s-podnikáním)
-  použijte pouze `pending` a `dph --formy`.
+  použijte pouze `otazky` a `dph --formy`.
 - [EPO](epo.md) pracuje s jednou roční variantou za rok 2025 nebo 2026. V propojeném plánu
   uveďte i `--subjekt ID` jedné osoby a `--varianta NÁZEV`.
 
-Při [návratu k plánu](podklady.md#jak-navázat-s-agentem) přidá `pending --predani` poslední potvrzená pole.
-Pro roční výsledky je k dispozici [stručný JSON](vystup.md#stručný-výsledek-pro-agenta) přes `run --json --souhrn`.
+Při [návratu k plánu](podklady.md#jak-navázat-s-agentem) přidá `otazky --predani` poslední potvrzená pole.
+Pro roční výsledky je k dispozici [stručný JSON](vystup.md#stručný-výsledek-pro-agenta) přes `spocitej --json --souhrn`.
 
 ## Porovnání výkladů
 
 U [zápočtu a derivátů](scenare.md#porovnání-výkladů) porovnejte možné postupy přes `vyklady` nebo
-`diff --vyklady`. Pro zprávu a snímek přidejte `--vyklady` k `report` a `snapshot`.
+`porovnej --vyklady`. Pro zprávu a snímek přidejte `--vyklady` k `zprava` a `snimek vytvor`.
 Volba `--obe-korekce` porovná i oba režimy korekcí. U samostatného příkazu `vyklady` stačí sama.
 
 U [kontraktů](kontrakty.md) ověřte před výpočtem pozice příkazem `kontrakty`. S výklady lze přes
-`diff` a `report` porovnat i [více let](kontrakty.md#přelom-let). Zkuste třeba tento postup.
+`porovnej` a `zprava` porovnat i [více let](kontrakty.md#přelom-let). Zkuste třeba tento postup.
 
 <!-- overit -->
 ```bash
-./cz-tax kontrakty examples/scenare/premie.md --strict
-./cz-tax diff examples/scenare/premie.md --vyklady --ucel dan --obe-korekce --strict
-./cz-tax report examples/scenare/premie.md --vyklady --ucel dan --html
+./berne kontrakty examples/scenare/premie.md --prisne
+./berne porovnej examples/scenare/premie.md --vyklady --ucel dan --obe-korekce --prisne
+./berne zprava examples/scenare/premie.md --vyklady --ucel dan --html
 ```
 
 ## Všechny příkazy a volby
 
-Před příkaz patří `./cz-tax`. Velká písmena nahraďte vlastní hodnotou. Hranaté závorky označují
+Před příkaz patří `./berne`. Velká písmena nahraďte vlastní hodnotou. Hranaté závorky označují
 nepovinný argument. Povinné volby jsou v prvním sloupci. Nabídka přepínačů se řídí parserem.
 Použitelnost závisí i na zvoleném souboru a [účelu výpočtu](scenare.md#stačí-údaje-pro-moji-otázku).
 
 <!-- volby -->
 
-| Příkaz a argumenty | Výsledek | Volby |
-| --- | --- | --- |
-| `init [SCÉNÁŘ.md]` | Šablona v Markdownu nebo seznam šablon | `--list`, `--sablona NÁZEV`, `--rok ROK`, `--out SCÉNÁŘ.md`, `--json` |
-| `katalog [KONTEXT] [POLE]` | Přehled polí | `--json` |
-| `pending SCÉNÁŘ.md` | Otazníky, odhady a otevřené volby | `--root ADRESÁŘ`, `--predani`, `--varianta NÁZEV`, `--json` |
-| `check SCÉNÁŘ.md` | Kontrola vstupů a rozsahu | `--root ADRESÁŘ`, `--varianta NÁZEV`, `--ready`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--strict`, `--json` |
-| `compile SCÉNÁŘ.md` | Vždy vstupní JSON | `--root ADRESÁŘ`, `--varianta NÁZEV`, `--ready`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--strict`, `--json` |
-| `show SCÉNÁŘ.md` | Rozbalené vstupy a původ | `--root ADRESÁŘ`, `--varianta NÁZEV`, `--ready`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--strict`, `--json` |
-| `run SCÉNÁŘ.md` | Roční výsledek | `--root ADRESÁŘ`, `--detail`, `--souhrn`, `--vety`, `--varianta NÁZEV`, `--ready`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--strict`, `--json` |
-| `diff SCÉNÁŘ.md` | Rozdíly | `--root ADRESÁŘ`, `--detail`, `--varianta NÁZEV`, `--ready`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--strict`, `--vyklady`, `--obe-korekce`, `--json` |
-| `report SCÉNÁŘ.md` | Zpráva v Markdownu | `--root ADRESÁŘ`, `--varianta NÁZEV`, `--ready`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--strict`, `--vyklady`, `--obe-korekce`, `--html`, `--out SOUBOR` |
-| `years SCÉNÁŘ.md` | Roční výsledky a přenosy | `--root ADRESÁŘ`, `--detail`, `--subjekt ID`, `--ucel ÚČEL`, `--strict`, `--json` |
-| `kontrakty SCÉNÁŘ.md` | Pozice, platby před daní a zůstatky účtů | `--root ADRESÁŘ`, `--varianta NÁZEV`, `--subjekt ID`, `--strict`, `--json` |
-| `vyklady SCÉNÁŘ.md` | Porovnání výkladů | `--root ADRESÁŘ`, `--detail`, `--vety`, `--varianta NÁZEV`, `--ready`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--strict`, `--obe-korekce`, `--json` |
-| `dph SCÉNÁŘ.md` | Evidence a výpočet DPH | `--root ADRESÁŘ`, `--formy`, `--json`, `--subjekt ID`, `--varianta NÁZEV`, `--ready` |
-| `epo guide SCÉNÁŘ` | Návod pro EPO | `--subjekt ID`, `--varianta NÁZEV`, `--root ADRESÁŘ`, `--formular {DPFDP7,DPFZC2}`, `--out SOUBOR`, `--json`, `--html` |
-| `epo export SCÉNÁŘ --out SOUBOR` | Soubor XML a potvrzení | `--subjekt ID`, `--varianta NÁZEV`, `--root ADRESÁŘ`, `--formular {DPFDP7,DPFZC2}`, `--json`, `--base SOUBOR.xml`, `--fu ČÍSLO`, `--nace KÓD` |
-| `epo check SCÉNÁŘ SOUBOR.xml` | Kontrola XML | `--subjekt ID`, `--varianta NÁZEV`, `--root ADRESÁŘ`, `--formular {DPFDP7,DPFZC2}`, `--out SOUBOR`, `--json`, `--html` |
-| `snapshot SCÉNÁŘ` | Snímek v JSON, s `--out` potvrzení | `--root ADRESÁŘ`, `--out SNÍMEK.json`, `--json`, `--varianta NÁZEV`, `--ready`, `--pruzkum NÁZEV`, `--subjekt ID`, `--vyklady`, `--obe-korekce`, `--ucel ÚČEL`, `--strict` |
-| `compare SNÍMEK.json [NOVÝ.json]` | Rozdíly snímků | `--detail`, `--json` |
-| `build` | Výpis sestavení modelu | — |
-| `doctor` | Kontrola instalace | `--json` |
-| `completion {fish,zsh,bash}` | Skript pro shell | — |
+| Příkaz a argumenty | Anglicky | Výsledek | Volby |
+| --- | --- | --- | --- |
+| `zaloz [SCÉNÁŘ.md]` | `init` | Šablona v Markdownu nebo seznam šablon | `--seznam`, `--sablona NÁZEV`, `--rok ROK`, `--vystup SCÉNÁŘ.md`, `--json` |
+| `katalog [KONTEXT] [POLE]` | `catalog` | Přehled polí | `--json` |
+| `otazky SCÉNÁŘ.md` | `pending` | Otazníky, odhady a otevřené volby | `--koren ADRESÁŘ`, `--predani`, `--varianta NÁZEV`, `--json` |
+| `over SCÉNÁŘ.md` | `check` | Kontrola vstupů a rozsahu | `--koren ADRESÁŘ`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--prisne`, `--json` |
+| `preloz SCÉNÁŘ.md` | `compile` | Vždy vstupní JSON | `--koren ADRESÁŘ`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--prisne`, `--json` |
+| `ukaz SCÉNÁŘ.md` | `show` | Rozbalené vstupy a původ | `--koren ADRESÁŘ`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--prisne`, `--json` |
+| `spocitej SCÉNÁŘ.md` | `run` | Roční výsledek | `--koren ADRESÁŘ`, `--detail`, `--souhrn`, `--vety`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--prisne`, `--json` |
+| `porovnej SCÉNÁŘ.md` | `diff` | Rozdíly | `--koren ADRESÁŘ`, `--detail`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--prisne`, `--vyklady`, `--obe-korekce`, `--json` |
+| `zprava SCÉNÁŘ.md` | `report` | Zpráva v Markdownu | `--koren ADRESÁŘ`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--prisne`, `--vyklady`, `--obe-korekce`, `--html`, `--vystup SOUBOR` |
+| `roky SCÉNÁŘ.md` | `years` | Roční výsledky a přenosy | `--koren ADRESÁŘ`, `--detail`, `--subjekt ID`, `--ucel ÚČEL`, `--prisne`, `--json` |
+| `kontrakty SCÉNÁŘ.md` | `contracts` | Pozice, platby před daní a zůstatky účtů | `--koren ADRESÁŘ`, `--varianta NÁZEV`, `--subjekt ID`, `--prisne`, `--json` |
+| `vyklady SCÉNÁŘ.md` | `interpretations` | Porovnání výkladů | `--koren ADRESÁŘ`, `--detail`, `--vety`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--prisne`, `--obe-korekce`, `--json` |
+| `dph SCÉNÁŘ.md` | `vat` | Evidence a výpočet DPH | `--koren ADRESÁŘ`, `--formy`, `--json`, `--subjekt ID`, `--varianta NÁZEV`, `--pripravene` |
+| `epo navod SCÉNÁŘ` | `epo guide` | Návod pro EPO | `--subjekt ID`, `--varianta NÁZEV`, `--koren ADRESÁŘ`, `--formular {DPFDP7,DPFZC2}`, `--vystup SOUBOR`, `--json`, `--html` |
+| `epo export SCÉNÁŘ --vystup SOUBOR` | `epo export` | Soubor XML a potvrzení | `--subjekt ID`, `--varianta NÁZEV`, `--koren ADRESÁŘ`, `--formular {DPFDP7,DPFZC2}`, `--json`, `--zaklad SOUBOR.xml`, `--fu ČÍSLO`, `--nace KÓD` |
+| `epo over SCÉNÁŘ SOUBOR.xml` | `epo check` | Kontrola XML | `--subjekt ID`, `--varianta NÁZEV`, `--koren ADRESÁŘ`, `--formular {DPFDP7,DPFZC2}`, `--vystup SOUBOR`, `--json`, `--html` |
+| `snimek vytvor SCÉNÁŘ` | `snapshot` | Snímek v JSON, s `--vystup` potvrzení | `--koren ADRESÁŘ`, `--vystup SNÍMEK.json`, `--json`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--vyklady`, `--obe-korekce`, `--ucel ÚČEL`, `--prisne` |
+| `snimek porovnej SNÍMEK.json [NOVÝ.json]` | `compare` | Rozdíly snímků | `--detail`, `--json` |
+| `sestav` | `build` | Výpis sestavení modelu | — |
+| `diagnostika` | `doctor` | Kontrola instalace | `--json` |
+| `doplnovani {fish,zsh,bash}` | `completion` | Skript pro shell | — |
 
 <!-- /volby -->
 
-- `--json` vybírá strojový výstup. `compile` vypisuje JSON vždy. U `report` získáte Markdown nebo
-  s `--html` samostatnou stránku. U `epo guide` a `epo check` se `--html` a `--json` vzájemně vylučují.
+- `--json` vybírá strojový výstup. `preloz` vypisuje JSON vždy. U `zprava` získáte Markdown nebo
+  s `--html` samostatnou stránku. U `epo navod` a `epo over` se `--html` a `--json` vzájemně vylučují.
 - Pro vlastní data vyberte [nový soukromý soubor](podklady.md). Přesměrování `>` může přepsat starší zprávu.
-- Nápovědu zobrazíte volbou `--help` nebo `-h`. Verzi zjistíte přes `./cz-tax --version`.
+- Nápovědu zobrazíte volbou `--help` nebo `-h`. Verzi zjistíte přes `./berne --version`.
   [Volby terminálu](scenare.md#výstup-v-terminálu) `--plain`, `--no-color` a `--no-progress`
   můžete zadat před příkazem i za ním.
 
-Obě tabulky obnoví `just cli-reference`. [Kontrola dokumentace](overeni.md#kontrola-dokumentace)
+## Anglické názvy voleb
+
+Přepínače bez druhého názvu, například `--json`, `--html` nebo `--detail`, jsou společné.
+Oba názvy jedné volby můžete použít na stejných místech v příkazu a se stejnými hodnotami.
+
+<!-- aliasy -->
+
+| Česky | Anglicky |
+| --- | --- |
+| `--formular` | `--form` |
+| `--formy` | `--forms` |
+| `--fu` | `--tax-office` |
+| `--koren` | `--root` |
+| `--obe-korekce` | `--both-corrections` |
+| `--predani` | `--handover` |
+| `--pripravene` | `--ready` |
+| `--prisne` | `--strict` |
+| `--pruzkum` | `--survey` |
+| `--rok` | `--year` |
+| `--sablona` | `--template` |
+| `--seznam` | `--list` |
+| `--souhrn` | `--summary` |
+| `--subjekt` | `--subject` |
+| `--ucel` | `--purpose` |
+| `--varianta` | `--variant` |
+| `--vety` | `--theorems` |
+| `--vyklady` | `--interpretations` |
+| `--vystup` | `--out` |
+| `--zaklad` | `--base` |
+
+<!-- /aliasy -->
+
+Tabulky obnoví `just cli-reference`. [Kontrola dokumentace](overeni.md#kontrola-dokumentace)
 ověří příklady a porovná tabulky s aktuálním rozhraním.

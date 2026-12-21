@@ -25,7 +25,7 @@ Po [sestavení](rychly-start.md#instalace) spusťte z kořene projektu následuj
 
 <!-- overit -->
 ```bash
-./cz-tax run doc/halere.md --ucel duchodove --strict --plain
+./berne spocitej doc/halere.md --ucel duchodove --prisne --plain
 ```
 
 Volba `--plain` vypíše nad tabulkou původní a upravené částky. Korekce `formular.vydaje-7` se týká výdajů
@@ -60,13 +60,13 @@ má oporu v předpisu. Samotné chování formuláře ji nerozhoduje.
 
 <!-- overit -->
 ```bash
-./cz-tax run doc/halere.md --json
+./berne spocitej doc/halere.md --json
 ```
 
 V první variantě najdete `korekce` s oběma hodnotami a odkazem na doklad.
 K jednotlivým řádkům vedou [pravidla a citace](vystup.md#doklad-v-json). Pro vlastní pokus
 si uložte kopii článku mimo repo a vložte za `rok 2025` řádek `korekce = "zadne"`.
-Po spuštění `run` s cestou ke kopii uvidíte výsledek čistého modelu. Řádky výpočtu vypíše `run --detail`.
+Po spuštění `spocitej` s cestou ke kopii uvidíte výsledek čistého modelu. Řádky výpočtu vypíše `spocitej --detail`.
 
 [Co se změní v roce 2026](../model/CzFixes/README.md#proč-záleží-na-40-haléřích) ·
 [Jak ověřujeme formuláře](overeni.md#ověření-formulářových-korekcí) · [Dokumentace](README.md)

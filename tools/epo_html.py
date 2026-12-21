@@ -84,7 +84,7 @@ def render(data):
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>{report} · {title}</title><style>{asset('epo.css')}{asset('epo_form.css')}</style></head>
 <body><div id="toolbar" hidden>
-<div class="brand">cz-tax<span> / EPO</span></div>
+<div class="brand">Berně<span> / EPO</span></div>
 <div class="views" role="group" aria-label="Zobrazení">
 <button id="form-view" type="button">Formulář</button><button id="list-view" type="button">Přehled</button></div>
 <span class="variant">{warnings}{title}</span>
@@ -96,10 +96,10 @@ def render(data):
 <div class="key"><b>{headline}</b><p>{summary}</p><p>{tip}</p>
 <p>Prázdná pole slouží k orientaci. Otazník označuje údaj k ručnímu ověření.</p>{remark}</div></nav>
 <div class="document"><div class="form-title"><h1>{form_title}</h1><span>Pracovní náhled · {data['rok']}</span></div>
-<div class="print-title">cz-tax · {report} · {title}</div>
+<div class="print-title">Berně · {report} · {title}</div>
 <div id="warnings">{notes}</div>
 <div class="paper {form_class}">{sheet}</div></div></div>
-<div id="list"><header><div class="kicker"><b>cz-tax</b> {title}</div>
+<div id="list"><header><div class="kicker"><b>Berně</b> {title}</div>
 <h1>{headline}</h1><p>{intro}</p>{notes}{remark}</header>
 <div id="bar" hidden><label><input id="filter" type="checkbox">{label}</label>
 <label><input id="pending" type="checkbox">Jen zbývající</label>

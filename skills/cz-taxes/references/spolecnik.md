@@ -50,7 +50,7 @@ U [holdingu](../../../doc/fond-a-holding.md) sleduj každý převod až ke kone�
   Samostatně lze porovnat třeba tuzemské podíly po srážce. V plánu uveď, která platba čeká na posouzení
   a ve kterých výsledcích tedy chybí. Při návratu zkontroluj i tyto poznámky.
   Neodstraňuj zadaný převod kvůli průchodu kontrolou. [Příklad s chybějícím posudkem](../../../examples/scenare/zahranici.md)
-  ukazuje, proč ani prázdné `pending` nestačí. Při `zahranici.chybi` nevyhlašuj celkové pořadí.
+  ukazuje, proč ani prázdné `otazky` nestačí. Při `zahranici.chybi` nevyhlašuj celkové pořadí.
 
 ## Když má společník soukromý výpis
 
@@ -74,7 +74,7 @@ Ujisti se, že uživatel chce skutečně minimalizovat tuto výplatu. Může mu 
 Pro [cíl výplaty](../../../doc/propojene-scenare.md#změní-výklad-výběr-firmy) ulož obě skupiny a pohyby
 u stejné osoby. V průzkumu vypiš názvy kandidátů a ID firem. Změnu soukromých investic proveď předem
 ve společném základu. Zachovej původní řádky i ID. Pro obě hypotézy použij
-`./cz-tax vyklady PLÁN.md --pruzkum NÁZEV --subjekt ja --ucel tok --obe-korekce --strict --json`.
+`./berne vyklady PLÁN.md --pruzkum NÁZEV --subjekt ja --ucel tok --obe-korekce --prisne --json`.
 
 1. Začni odpovědí, zda se výběr změní. V `zavery` ověř každý režim korekcí zvlášť. Odklad rozhodnutí
    o seskupení pro tento plán doporuč jen při stejném `jedinySpolecny` ve všech požadovaných režimech.
@@ -85,20 +85,20 @@ ve společném základu. Zachovej původní řádky i ID. Pro obě hypotézy pou
 3. Zmiň hranice z `pouziteVyklady`. Když by rozhodlo třeba jiné osvobození, přiřazení k akciím
    nebo stejný druh s jinými příjmy, vyžádej posouzení. Závěr o volbě výplaty nerozhoduje o přiznání.
 4. Ulož [snímek](../../../doc/podklady.md#snímek-porovnání-výkladů) před volbou. Při návratu změň
-   jen vyžádaný údaj. Porovnej výsledek `run` se zvolenou větví a ověř původní snímek přes `compare`.
+   jen vyžádaný údaj. Porovnej výsledek `spocitej` se zvolenou větví a ověř původní snímek přes `snimek porovnej`.
 
 ## Od plánu k odpovědi
 
-Pro dvě firmy se mzdami ověř nabídku let a použij náhled `./cz-tax init --sablona spolecnik --rok 2026 --json`.
+Pro dvě firmy se mzdami ověř nabídku let a použij náhled `./berne zaloz --sablona spolecnik --rok 2026 --json`.
 Přizpůsob [propojený plán](../../../doc/propojene-scenare.md#ze-které-firmy-vyplatit-zisk) skutečnému počtu firem.
 Pro samotné podíly stačí osoba, firmy s účastmi, starší zisky a výplaty. Nevyžaduj kvůli šabloně mzdy
 ani účetní výsledek. Při změně jedné firmy zachovej druhou i původní variantu.
 
 | Co kontroluješ | Příklad pro ID `ja` a `prvni` |
 | --- | --- |
-| Přijaté podíly po srážkách | `./cz-tax run PLÁN.md --subjekt ja --ucel vyplaty --strict --json` |
-| Osobní tok za celý rok včetně mezd | `./cz-tax run PLÁN.md --subjekt ja --ucel tok --strict --json` |
-| Výsledek firmy po dani | `./cz-tax run PLÁN.md --subjekt prvni --ucel vysledek --strict --json` |
+| Přijaté podíly po srážkách | `./berne spocitej PLÁN.md --subjekt ja --ucel vyplaty --prisne --json` |
+| Osobní tok za celý rok včetně mezd | `./berne spocitej PLÁN.md --subjekt ja --ucel tok --prisne --json` |
+| Výsledek firmy po dani | `./berne spocitej PLÁN.md --subjekt prvni --ucel vysledek --prisne --json` |
 
 Čti [výsledky podle ID](../../../doc/vystup.md#výsledky-propojeného-plánu). Ukaž, kolik dostane člověk,
 kolik firma rozdělí všem a kolik z toho připadne ostatním hrubého. Při změně mzdy doplň náklad firmy

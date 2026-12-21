@@ -19,7 +19,7 @@ varianta "Bez mzdy" z "Se mzdou"
     zamestnani = 0
 ```
 
-Spusťte `./cz-tax vyklady examples/scenare/zapocet.md --ucel dan --obe-korekce`.
+Spusťte `./berne vyklady examples/scenare/zapocet.md --ucel dan --obe-korekce`.
 [Porovnání výkladů](../../doc/scenare.md#porovnání-výkladů) sloučí zaokrouhlení dolů a matematicky.
 V obou režimech korekcí dostanete tyto částky.
 

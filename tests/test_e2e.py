@@ -67,11 +67,12 @@ class E2ETests(unittest.TestCase):
             self.assertIn(profile["effort"], command)
             for name in VISITS:
                 self.assertEqual({f.name for f in (folder / name).iterdir()},
-                                 {"skills", "doc", "cz-tax", "model"})
+                                 {"skills", "doc", "berne", "cz-tax", "model"})
                 self.assertTrue((folder / name / "model/.lake/build/bin/berne-model").samefile(MODEL_BIN))
                 self.assertTrue((folder / name / "model/lakefile.toml").samefile(ROOT / "model/lakefile.toml"))
                 self.assertTrue((folder / name / "skills/cz-taxes/SKILL.md").is_file())
-                self.assertTrue((folder / name / "cz-tax").samefile(ROOT / "cz-tax"))
+                for script in ("berne", "cz-tax"):
+                    self.assertTrue((folder / name / script).samefile(ROOT / "berne"))
             (folder / "prvni/plan.md").touch()
             self.assertFalse((folder / "druha/plan.md").exists())
 

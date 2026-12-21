@@ -430,7 +430,7 @@ def execute(args, document, notify, term=None):
         import linked_years
         return linked_years.execute(args, document, notify)
     if args.command == "years":
-        raise document.site.error("Pro roční plán použijte run.")
+        raise document.site.error("Pro roční plán použijte spocitej.")
     notify("Počítám propojené subjekty")
     try:
         if args.command == "dph":

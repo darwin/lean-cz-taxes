@@ -42,7 +42,7 @@ def terminal_page(text):
     return """<!doctype html><meta charset="UTF-8"><style>
 * {margin:0} body{background:#10222b} main{background:#10222b;display:inline-block;padding:31px 38px 35px;color:#deebe9;font:20px/1.5 Menlo,monospace;white-space:pre}
 b{color:#56dbaf} pre{font:inherit;margin-top:18px}</style>
-<main><b>❯</b> ./cz-tax run examples/scenare/osvc.md<pre>""" + body + "</pre></main>"
+<main><b>❯</b> ./berne spocitej examples/scenare/osvc.md<pre>""" + body + "</pre></main>"
 
 
 # Cely radek muze byt vyssi kvuli nazvu varianty. Merime jen text castky.

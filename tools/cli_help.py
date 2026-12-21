@@ -34,12 +34,12 @@ def suggestion(word, choices, cutoff=0.65):
 
 
 COMMAND_GROUPS = {
-    "Začínáme": ("init", "katalog"),
-    "Práce se scénářem": ("pending", "show", "compile"),
-    "Výpočty": ("run", "diff", "years", "dph", "vyklady"),
-    "Ověření": ("check", "kontrakty", "compare"),
-    "Zprávy a exporty": ("report", "epo", "snapshot"),
-    "Instalace": ("build", "doctor", "completion"),
+    "Začínáme": ("zaloz", "katalog"),
+    "Práce se scénářem": ("otazky", "ukaz", "preloz"),
+    "Výpočty": ("spocitej", "porovnej", "roky", "dph", "vyklady"),
+    "Ověření": ("over", "kontrakty"),
+    "Zprávy a exporty": ("zprava", "epo", "snimek"),
+    "Instalace": ("sestav", "diagnostika", "doplnovani"),
 }
 
 
@@ -89,7 +89,7 @@ class CliParser(argparse.ArgumentParser):
                 value = reason.removeprefix("invalid choice: ").partition(" (")[0]
                 option = name.removeprefix("argument ")
                 keys = next((a.choices for a in self._actions if a.choices and
-                             (a.metavar == option or option in a.option_strings)), ())
+                             (a.metavar == option or any(flag in a.option_strings for flag in option.split("/")))), ())
                 hint = suggestion(value.strip("'\""), keys)
                 message = f"Neplatná volba {value} pro {name}." + (hint or " Možnosti zobrazíte pomocí --help.")
             elif reason.startswith("not allowed with argument "):
@@ -135,7 +135,7 @@ class ScenarioParser(CliParser):
         for line in self.format_help().splitlines():
             if line.endswith(":") or line.startswith("Použití:"):
                 print(term.line(line, "bold"), file=file)
-            elif "./cz-tax" in line:
+            elif "./berne" in line:
                 print(term.line(line, "ok"), file=file)
             else:
                 print(re.sub(r"(?<!\w)--?[a-z][-a-z]*|^    [a-z]+\b",

@@ -7,7 +7,7 @@ Z kořene projektu spusťte `just check-fast` pro rychlou kontrolu nebo `just ch
 včetně sestavení modelu, kontroly citací a porovnání s vnějšími případy.
 [Přesné příkazy](../justfile) používá i [CI](../.github/workflows/check.yml).
 
-Po `./cz-tax build` můžete spustit jednu sadu nebo jediný test.
+Po `./berne sestav` můžete spustit jednu sadu nebo jediný test.
 
 ```bash
 just check-e2e
@@ -24,7 +24,7 @@ python3 -I tests/test_cli.py
 | Scénáře | [Zápis a výsledky](test_scenarios.py), [výpis brokera](test_broker.py) a [plánování a snímky](test_planning.py) |
 | E2E | [Předání plánu a přehrání doložených výpočtů](test_e2e.py) · [komentované rozhovory](../examples/rozhovory.md) |
 | Výklady | [Zahraniční zápočet, skupiny derivátů a kontrakty](test_views.py) včetně více let, akcií, ztrát, původu údajů, snímků, výběru výplaty z firem a omezení EPO. [Kontroly v Leanu](Views.lean) ověřují registr, dosazení do modelu a dopad koeficientu na zápočet. |
-| Rozhraní | [Instalace, přenos modelu, soukromý plán a doplňování](test_environment.py), [terminál](test_terminal.py), [formátování a obsah HTML](test_presentation.py) a [pracovní XML pro EPO](test_epo.py) |
+| Rozhraní | [Shoda českých a anglických názvů](test_aliases.py), [instalace, přenos modelu, soukromý plán a doplňování](test_environment.py), [terminál](test_terminal.py), [formátování a obsah HTML](test_presentation.py) a [pracovní XML pro EPO](test_epo.py) |
 | Podklady modelu | [Obnova znění](test_esel_extract.py), [citace](test_check_quotes.py) a [vnější případy](test_external_cases.py) |
 | Dokumentace | [Odkazy a spustitelné ukázky](test_docs.py), [přehled příkazů](command_reference.py) a [gramatika a katalog polí](test_grammar.py) |
 | Web | [Kontrola odkazů a otisků](check_links.py) a [testy odpovědí serveru bez sítě](test_links.py) |
@@ -39,7 +39,7 @@ testům EPO stáhne obě zveřejněná schémata XSD a ověří proti nim syntet
 
 - [Společné nastavení](fixtures/__init__.py) zpřístupní moduly z `tools/` při přímém spuštění testů
   a zajistí úklid dočasných adresářů. Test CLI běží samostatně v izolovaném režimu Pythonu.
-- [Scénáře](fixtures/scenario.py) připravují vstup mimo repozitář a spouštějí `cz-tax`.
+- [Scénáře](fixtures/scenario.py) připravují vstup mimo repozitář a spouštějí `berne`.
   [Pseudoterminál](fixtures/console.py) umožňuje otestovat barvy, šířku výstupu i odpovědi na dotazy.
 - [Čtení Markdownu](fixtures/markdown.py) prochází [uživatelské příklady](../examples/README.md).
   Testy načítají [doklady k DPH](e2e/zadani/0017.md) a [výpis brokera](e2e/zadani/0023.md) přímo z příloh zadání.

@@ -123,7 +123,7 @@ Zvlášť se spouští zkouška změnou konstant i srovnání s [OECD](#hromadn�
 
 ### Věty
 
-`./cz-tax build` ověří jádrem Leanu všechny věty modelu. Jejich přehled s konkrétními částkami uvádí
+`./berne sestav` ověří jádrem Leanu všechny věty modelu. Jejich přehled s konkrétními částkami uvádí
 [Co model počítá a dokazuje](vysledky.md).
 
 `model/.lake/build/bin/berne-model vety` vypíše katalog z téhož sestavení. [Kontrola v Leanu](../tests/Proofs.lean)
@@ -156,7 +156,7 @@ U [mapy nástrojů](../tools/README.md) také vyžaduje odkaz na každý modul, 
 U [rozhodnutí o modelu a nástrojích](rozhodnuti/README.md) ověřujeme jedinečnost čísel
 a shodu přehledu s názvy souborů, daty a titulky v pořadí podle čísla.
 U scénářů a podkladů v `examples/` a `tests/fixtures/` kontrolujeme výslovnou [verzi zápisu](scenare.md#verze-zápisu).
-Uvedené názvy příkazů a dlouhých voleb `./cz-tax` porovnáváme s parserem CLI také v běžném textu
+Uvedené názvy příkazů a dlouhých voleb `./berne` porovnáváme s parserem CLI také v běžném textu
 a ukázkách shellu bez jejich spuštění. Nabídku šablon kontrolujeme proti souborům a [návodu](podklady.md).
 [Revize dokumentace z 19. 12. 2026](revize-2026-12-19.md) uvádí konkrétní zjištění i meze kontrol.
 
@@ -169,7 +169,7 @@ znovu sestaví v paměti a ověří jejich shodu s uloženou verzí.
 [Kontrola gramatiky a katalogu](../tests/test_grammar.py) ověřuje stavbu a odkazy pravidel
 [EBNF](gramatika/v1.ebnf), porovnává seznamy polí v [katalogu](gramatika/katalog-v1.json) s Leanem,
 Pythonem a sloupci CSV a prochází cesty a typy v ukázkových scénářích. V [příkladech zápisu](gramatika/priklady.md)
-označte záměrnou chybu například `<!-- chyba: zapis platné datum -->`. Skutečný příkaz `check --json`
+označte záměrnou chybu například `<!-- chyba: zapis platné datum -->`. Skutečný příkaz `over --json`
 musí u prvního problému vrátit očekávaný druh chyby a uvedený úryvek zprávy.
 
 Chcete-li ověřit spustitelný příklad, na řádek těsně nad blok kódu vložte `<!-- overit -->`.
@@ -188,10 +188,10 @@ Poslední dva příkazy mají vlastní značku `<!-- overit: cil -->` a `<!-- ov
 porovnala výsledek i s tabulkou a částkami v textu.
 S výpočtem se porovnávají i [odměny ze dvou DPP](rozvoj.md), [vyúčtování firmy](dppo.md)
 a [dvě cenové varianty po registraci k DPH](dph.md).
-Testy scénářů založí přes `init` každou [šablonu](podklady.md) pro všechny nabízené roky.
+Testy scénářů založí přes `zaloz` každou [šablonu](podklady.md) pro všechny nabízené roky.
 Ověří otazníky i výpočet po doplnění syntetických částek.
 
-[Testy terminálu](../tests/test_terminal.py) spouštějí `cz-tax` na pseudoterminálu při různých šířkách
+[Testy terminálu](../tests/test_terminal.py) spouštějí `berne` na pseudoterminálu při různých šířkách
 a s přesměrovanými proudy. Ověřují také vypnutí barev, podrobné rozpisy, průběh a čisté výstupy pro agenty.
 Ukázky v README a rychlém startu se porovnávají s tabulkou při šířce 80 sloupců bez barev.
 

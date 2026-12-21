@@ -111,7 +111,7 @@ class EpoTests(TerminalCase):
         self.assertGreaterEqual(matches, 1200)
 
     def mismatch(self, scenario, xml, *params):
-        proc = subprocess.run([ROOT / "cz-tax", "epo", "check", scenario, xml, *params, "--json"],
+        proc = subprocess.run([ROOT / "berne", "epo", "check", scenario, xml, *params, "--json"],
                               cwd=self.root, capture_output=True, text=True, encoding="utf-8")
         self.assertEqual((proc.returncode, proc.stderr), (1, ""))
         result = json.loads(proc.stdout)

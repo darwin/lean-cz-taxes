@@ -1,27 +1,27 @@
 # Katalog výpočtů
 
-Příkazy spouštějte z kořene projektu po `./cz-tax build`. Ukázky používají syntetická data.
+Příkazy spouštějte z kořene projektu po `./berne sestav`. Ukázky používají syntetická data.
 Pro vlastní výpočty nahraďte cestu k příkladu cestou k soukromému dokumentu.
 Při chybě zkontrolujte návratový kód a [diagnostiku](../../../doc/faq.md#řešení-problémů).
 Starší výstup může patřit jiné verzi scénáře. U scénářů DPFO zkontrolujte
-[účel a rozsah](../../../doc/scenare.md#stačí-údaje-pro-moji-otázku), například `--ucel tok --strict`.
+[účel a rozsah](../../../doc/scenare.md#stačí-údaje-pro-moji-otázku), například `--ucel tok --prisne`.
 [Přehled příkazů a voleb](../../../doc/prikazy.md) rozlišuje roční scénář, propojený plán, řadu let a DPH.
 
 ## Od scénáře k výsledku
 
 | Potřebuji | Příkaz nad Markdownem | Na co dát pozor |
 | --- | --- | --- |
-| [Co zbývá potvrdit](../../../doc/scenare.md#odhady-a-chybějící-údaje) | `./cz-tax pending examples/sablony/osvc.md --json` | Otazníky a odhady, u ročních variant také `otevreneVyklady`. |
-| [Ověřit vstupy](../../../doc/scenare.md) | `./cz-tax check examples/scenare/osvc.md --json` | Každé `?` ve vybraných variantách vyžaduje doplnění. |
-| Dohledat původ údaje | `./cz-tax show examples/scenare/domacnost.md --json` | `puvod` popisuje zadaná pole před korekcemi. |
-| [Vyčíslit roční daň a pojistné](../../../doc/vystup.md) | `./cz-tax run examples/scenare/osvc.md --json` | Rozlišujte `castky` a `platby`. Pro vypořádání potřebujete zálohy. |
-| [Mzda, DPP a DPČ](../../../doc/vstup/prijmy.md#více-vztahů-a-dpč) | `./cz-tax run examples/scenare/prace.md --json` | Jeden člověk ve variantě. U dohod rozlište plátce, dny a výjimky z minima. |
-| Porovnat varianty | `./cz-tax diff examples/scenare/osvc.md --ucel tok --json` | Porovnává se s přímým základem. Při změně počtu osob zkontrolujte, komu částky patří. |
-| [Ověřit opce a futures](../../../doc/kontrakty.md) | `./cz-tax kontrakty examples/scenare/kontrakty.md --json` | Zkontrolujte `vynechane` a `celkem` u každé varianty. Pohyby jsou před daní. |
-| [Porovnat výklady](../../../doc/scenare.md#porovnání-výkladů) | `./cz-tax vyklady examples/scenare/zapocet.md --ucel dan --strict --obe-korekce` | U zápočtu porovnejte i samotný zápočet. Daň může vyjít stejně. |
-| [Připravit zprávu](../../../doc/nastroje.md#zpráva-o-variantách) | `./cz-tax report examples/scenare/osvc.md` | Vypíše Markdown, s `--html` stránku. Vyžaduje období bez odhadu parametrů. |
-| [Přenést nevyužitou ztrátu](../../../doc/vstup/roky.md#výpočet-přes-více-let) | `./cz-tax years examples/scenare/roky.md --ucel dan --strict --json` | Jedna osoba, po sobě jdoucí roky. Čtěte `prenosy`, `ztraty`, `vstup` a `poznamky`. |
-| Předat zadání jinému programu | `./cz-tax compile examples/scenare/osvc.md` | Vstupní JSON uchová odkazy na základy a změny. |
+| [Co zbývá potvrdit](../../../doc/scenare.md#odhady-a-chybějící-údaje) | `./berne otazky examples/sablony/osvc.md --json` | Otazníky a odhady, u ročních variant také `otevreneVyklady`. |
+| [Ověřit vstupy](../../../doc/scenare.md) | `./berne over examples/scenare/osvc.md --json` | Každé `?` ve vybraných variantách vyžaduje doplnění. |
+| Dohledat původ údaje | `./berne ukaz examples/scenare/domacnost.md --json` | `puvod` popisuje zadaná pole před korekcemi. |
+| [Vyčíslit roční daň a pojistné](../../../doc/vystup.md) | `./berne spocitej examples/scenare/osvc.md --json` | Rozlišujte `castky` a `platby`. Pro vypořádání potřebujete zálohy. |
+| [Mzda, DPP a DPČ](../../../doc/vstup/prijmy.md#více-vztahů-a-dpč) | `./berne spocitej examples/scenare/prace.md --json` | Jeden člověk ve variantě. U dohod rozlište plátce, dny a výjimky z minima. |
+| Porovnat varianty | `./berne porovnej examples/scenare/osvc.md --ucel tok --json` | Porovnává se s přímým základem. Při změně počtu osob zkontrolujte, komu částky patří. |
+| [Ověřit opce a futures](../../../doc/kontrakty.md) | `./berne kontrakty examples/scenare/kontrakty.md --json` | Zkontrolujte `vynechane` a `celkem` u každé varianty. Pohyby jsou před daní. |
+| [Porovnat výklady](../../../doc/scenare.md#porovnání-výkladů) | `./berne vyklady examples/scenare/zapocet.md --ucel dan --prisne --obe-korekce` | U zápočtu porovnejte i samotný zápočet. Daň může vyjít stejně. |
+| [Připravit zprávu](../../../doc/nastroje.md#zpráva-o-variantách) | `./berne zprava examples/scenare/osvc.md` | Vypíše Markdown, s `--html` stránku. Vyžaduje období bez odhadu parametrů. |
+| [Přenést nevyužitou ztrátu](../../../doc/vstup/roky.md#výpočet-přes-více-let) | `./berne roky examples/scenare/roky.md --ucel dan --prisne --json` | Jedna osoba, po sobě jdoucí roky. Čtěte `prenosy`, `ztraty`, `vstup` a `poznamky`. |
+| Předat zadání jinému programu | `./berne preloz examples/scenare/osvc.md` | Vstupní JSON uchová odkazy na základy a změny. |
 
 U výpočtu z hotového ročního JSON použijte `model/.lake/build/bin/berne-model --json examples/varianty.json`.
 U korekce v dokladu najdete `presne`, `podleFormulare`, důvod, období ověření a cestu k záznamu.
@@ -42,18 +42,18 @@ Následující příkazy přijímají roční Markdown nebo roční JSON bez odh
 | [Kdy zaplatím?](../../../doc/nastroje.md#platební-kalendář) | `python3 -B tools/payment_calendar.py examples/scenare/osvc.md --varianta 1 --lhuta 4 --json` | Ověřte lhůtu, podání přehledů a údaje o zálohách. |
 
 Pro [převzetí roční varianty](../../../doc/scenare.md#převzetí-roční-varianty) zkontrolujte
-rok, nastavení korekcí a původ v `show`. Pro přesun příjmů mezi roky použijte víceletý Markdown nebo JSON a
+rok, nastavení korekcí a původ v `ukaz`. Pro přesun příjmů mezi roky použijte víceletý Markdown nebo JSON a
 `python3 -B tools/years.py examples/scenare/roky.md --presun osvc.zivnost 10000 --z-roku 2026`.
 
 ## Propojený roční plán
 
 V [Markdownu se subjekty](../../../doc/scenare.md#propojený-plán) se při výpočtu zachovají všechny vazby.
-Příkaz `./cz-tax diff examples/scenare/dite.md --subjekt rodina --ucel dan --strict` posoudí součet daní.
+Příkaz `./berne porovnej examples/scenare/dite.md --subjekt rodina --ucel dan --prisne` posoudí součet daní.
 U [společníka](spolecnik.md) rozliš příjem z podílů po srážkách a celoroční tok včetně mezd.
 Pro [výplaty](../../../doc/fond-a-holding.md) použij `--ucel vyplaty`, pro daň jedné firmy `--ucel dppo`.
 Pro výsledek po dani použij `--ucel vysledek`. U průzkumu vybírá žebříček dvojice `subjekt` a `cil`
 z dokumentu. `--subjekt` a `--ucel` mění rozsah kontroly. Spusť například
-`./cz-tax run examples/scenare/uroky.md --pruzkum "Rozdělení v rodině" --json`.
+`./berne spocitej examples/scenare/uroky.md --pruzkum "Rozdělení v rodině" --json`.
 V `skupiny` čti `platne`, `nepripustne` a všechny shody v `nejlepsi`. Při prázdném výběru vysvětli `duvod`.
 Konkrétní chyby hledej ve `varianty[].chyba`, nedoložené zahraniční převody v `prevody` a `kontrola.upozorneni`.
 Zkontroluj předpoklady a stav všech plateb. Při změně členů domácnosti nelze srovnat součty.
@@ -72,7 +72,7 @@ Název `vstup.json` níže zastupuje soubor s příslušným obsahem.
 | [Změna režimu na další rok](../../../doc/vstup/pausalni-rezim.md#paušální-režim-na-další-rok) | `python3 -B tools/flat_regime.py vstup.json` | Předchozí příjmy a odhad činnosti |
 | [Měsíční paušální záloha](../../../doc/vstup/pausalni-rezim.md#měsíční-paušální-záloha) | `model/.lake/build/bin/berne-model pausalni-zaloha 2027 1` | Rok a pásmo přímo na příkazové řádce |
 | [DPH a registrace](../../../doc/dph.md) | `model/.lake/build/bin/berne-model dph vstup.json` | Jeden doklad, roční evidence nebo krátký seznam plnění pro registraci |
-| [DPH a peníze](../../../doc/dph.md#porovnání-s-podnikáním) | `./cz-tax dph examples/scenare/dph.md --formy --json` | Rozlišujte inkaso, přiznanou daň a skutečné platby. |
+| [DPH a peníze](../../../doc/dph.md#porovnání-s-podnikáním) | `./berne dph examples/scenare/dph.md --formy --json` | Rozlišujte inkaso, přiznanou daň a skutečné platby. |
 | [Samotné lhůty](../../../doc/nastroje.md#platební-kalendář) | `model/.lake/build/bin/berne-model terminy vstup.json` | Rok, lhůtu a případné výjimky |
 | [DPPO](../../../doc/dppo.md) | `model/.lake/build/bin/berne-model dppo vstup.json`, `python3 -B tools/payment_calendar.py vstup.json --dppo` | Období, výsledek, úpravy, odpisy a zaplacené zálohy |
 | [Společník ve více firmách](../../../doc/spolecnik.md) | `python3 -B tools/owner.py vstup.json --html plan.html` | Mzdy po pololetích, poměr rozdělení a výplaty ze staršího zisku |
@@ -84,15 +84,15 @@ Název `vstup.json` níže zastupuje soubor s příslušným obsahem.
 
 ## Přepočet po změně podkladů nebo modelu
 
-Chce-li uživatel uložit výsledek pro příští návštěvu, použij `./cz-tax snapshot CESTA.md --out NOVÝ.json`
-se stejnou volbou `--ucel` a případně `--root`. [Snímek](../../../doc/podklady.md#snímek-výpočtu)
-obsahuje soukromá čísla, patří k uživatelovým souborům. `./cz-tax compare STARÝ.json --json`
-přepočítá původní zadání. Při porovnání `./cz-tax compare STARÝ.json NOVÝ.json --json` čti také
+Chce-li uživatel uložit výsledek pro příští návštěvu, použij `./berne snimek vytvor CESTA.md --vystup NOVÝ.json`
+se stejnou volbou `--ucel` a případně `--koren`. [Snímek](../../../doc/podklady.md#snímek-výpočtu)
+obsahuje soukromá čísla, patří k uživatelovým souborům. `./berne snimek porovnej STARÝ.json --json`
+přepočítá původní zadání. Při porovnání `./berne snimek porovnej STARÝ.json NOVÝ.json --json` čti také
 změny zadání, přenosů, korekcí a pravidel. Příčinu změny částky ověř na řádcích obou dokladů.
 
 ## Soukromé soubory
 
-U podkladů v nadřazeném adresáři použijte u `cz-tax` volbu `--root` s nejmenším společným adresářem.
+U podkladů v nadřazeném adresáři použijte u `berne` volbu `--koren` s nejmenším společným adresářem.
 Doplňkové nástroje čtou Markdown s výchozím kořenem. Potřebujete-li širší kořen, použijte výstup
-`compile --root …` uložený vedle soukromých vstupů. Cizím stranám předávejte jen to, s čím uživatel souhlasí.
+`preloz --koren …` uložený vedle soukromých vstupů. Cizím stranám předávejte jen to, s čím uživatel souhlasí.
 Při samostatné instalaci skillu hledejte cíle odkazů pod `doc/` v projektu `lean-cz-taxes`.

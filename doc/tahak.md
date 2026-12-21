@@ -27,13 +27,13 @@ varianta S darem z Bez daru
 V kořeni projektu spusťte oba příkazy. Cestu přizpůsobte umístění souboru.
 
 ```bash
-./cz-tax run ~/moje-dane/plan.md --ucel doplatek --strict
-./cz-tax diff ~/moje-dane/plan.md --ucel doplatek --strict
+./berne spocitej ~/moje-dane/plan.md --ucel doplatek --prisne
+./berne porovnej ~/moje-dane/plan.md --ucel doplatek --prisne
 ```
 
-`run` ukáže [saldo daně](vystup.md#proč-přeplatek-nesnižuje-roční-daň) každé varianty.
+`spocitej` ukáže [saldo daně](vystup.md#proč-přeplatek-nesnižuje-roční-daň) každé varianty.
 Kladná částka znamená doplatek, záporná přeplatek. Bez daru vychází přeplatek **840 Kč**,
-s darem **2 640 Kč**. Výsledek `diff` je změna salda o **−1 800 Kč**. Přeplatek se tedy zvýšil o 1 800 Kč.
+s darem **2 640 Kč**. Výsledek `porovnej` je změna salda o **−1 800 Kč**. Přeplatek se tedy zvýšil o 1 800 Kč.
 
 ## Zápis v bloku `dane`
 
@@ -62,31 +62,31 @@ Vnořený objekt se doplňuje po polích. Seznam se nahrazuje celý.
 
 ## Který příkaz potřebuji
 
-[Průvodce `./cz-tax init`](podklady.md#začněte-šablonou) založí nový dokument.
-Pro práci s ním za `./cz-tax` uveďte příkaz, cestu a případné volby.
+[Průvodce `./berne zaloz`](podklady.md#začněte-šablonou) založí nový dokument.
+Pro práci s ním za `./berne` uveďte příkaz, cestu a případné volby.
 
 | Potřebuji | Příkaz | Užitečná volba |
 | --- | --- | --- |
-| Najít otazníky a odhady | `pending` | `--varianta "S darem"` |
+| Najít otazníky a odhady | `otazky` | `--varianta "S darem"` |
 | Porovnat [výklady](scenare.md#porovnání-výkladů) zápočtu či derivátů | `vyklady` | `--ucel dan --obe-korekce` |
-| Ověřit úplnost pro svou otázku | `check` | `--ucel doplatek --strict` |
-| Dohledat původ údaje | `show` | `--varianta "S darem"` |
-| Vidět roční výpočet nebo rozdíl | `run` nebo `diff` | `--detail` |
+| Ověřit úplnost pro svou otázku | `over` | `--ucel doplatek --prisne` |
+| Dohledat původ údaje | `ukaz` | `--varianta "S darem"` |
+| Vidět roční výpočet nebo rozdíl | `spocitej` nebo `porovnej` | `--detail` |
 | Porovnat [ceny a platby s DPH](dph.md) | `dph` | `--formy --json` |
-| Porovnat [oba rodiče](propojene-scenare.md#kdo-uplatní-klárku) | `diff` | `--subjekt rodina --ucel dan --strict` |
-| Projít [nabídku výplat](propojene-scenare.md#ze-které-firmy-vyplatit-zisk) | `report` | `--pruzkum "Výplaty" --html > ~/vyplaty.html` |
-| Spočítat navazující roky | `years` | `--ucel odvody` |
-| Uložit přehled pro prohlížeč | `report` | `--html > ~/prehled.html` |
-| Vyplnit [EPO](epo.md) po řádcích | `epo guide` | `--html --out ~/navod.html` |
-| Připravit pracovní XML | `epo export` | `--base ~/rozepsane.xml --out ~/nove.xml` |
-| Zkontrolovat přiznání | `epo check` | Za scénář doplňte cestu k XML z EPO. |
-| Získat vstup nebo doklad | `compile` nebo `run` | `compile` vrací JSON vždy, u `run` přidejte `--json` |
+| Porovnat [oba rodiče](propojene-scenare.md#kdo-uplatní-klárku) | `porovnej` | `--subjekt rodina --ucel dan --prisne` |
+| Projít [nabídku výplat](propojene-scenare.md#ze-které-firmy-vyplatit-zisk) | `zprava` | `--pruzkum "Výplaty" --html > ~/vyplaty.html` |
+| Spočítat navazující roky | `roky` | `--ucel odvody` |
+| Uložit přehled pro prohlížeč | `zprava` | `--html > ~/prehled.html` |
+| Vyplnit [EPO](epo.md) po řádcích | `epo navod` | `--html --vystup ~/navod.html` |
+| Připravit pracovní XML | `epo export` | `--zaklad ~/rozepsane.xml --vystup ~/nove.xml` |
+| Zkontrolovat přiznání | `epo over` | Za scénář doplňte cestu k XML z EPO. |
+| Získat vstup nebo doklad | `preloz` nebo `spocitej` | `preloz` vrací JSON vždy, u `spocitej` přidejte `--json` |
 
-U [evidence DPH](scenare.md#další-výpočty) najdete otazníky přes `pending`, původ údajů přes `show`
-a výsledek přes `dph`. S dalšími poli pro srovnání právních forem použijte `dph --formy` místo `show`.
+U [evidence DPH](scenare.md#další-výpočty) najdete otazníky přes `otazky`, původ údajů přes `ukaz`
+a výsledek přes `dph`. S dalšími poli pro srovnání právních forem použijte `dph --formy` místo `ukaz`.
 U DPH v propojeném plánu můžete vybrat plátce přes `dph --subjekt ID`.
 Příkazy EPO pracují s přiznáním fyzické osoby za rok 2025 nebo 2026.
 
 U DPFO [účel výpočtu](scenare.md#stačí-údaje-pro-moji-otázku) držte stejný u kontroly i výpočtu.
-[`--ready`](scenare.md#výběr-ročních-variant) přeskočí roční varianty s otazníkem a při běžném výpočtu
+[`--pripravene`](scenare.md#výběr-ročních-variant) přeskočí roční varianty s otazníkem a při běžném výpočtu
 i varianty s nepotvrzenými celými Kč pro zápočet. **Odhady zůstanou zahrnuté.**

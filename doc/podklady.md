@@ -8,7 +8,7 @@ a výsledky mějte mimo jeho adresář. [Co může vidět váš agent](s-agentem
 
 ## Začněte šablonou
 
-Spusťte v terminálu **`./cz-tax init`**. Vyberete situaci a rok, pak potvrdíte nebo změníte
+Spusťte v terminálu **`./berne zaloz`**. Vyberete situaci a rok, pak potvrdíte nebo změníte
 nabídnutou cestu mimo repozitář. Příkaz vytvoří chybějící adresáře a nový soubor s oprávněním
 jen pro vás. Existující soubor ani symbolický odkaz nepřepíše. K založení scénáře stačí Python.
 Šablony už obsahují [`verze 1`](scenare.md#verze-zápisu). Při přidání dalšího roku měňte `rok`,
@@ -26,23 +26,23 @@ jen pro vás. Existující soubor ani symbolický odkaz nepřepíše. K založen
 
 ### Nejdřív si prohlédněte šablonu
 
-`--list` vypíše dostupné roky pro každou situaci. U šablony `roky` vybíráte první rok dvojice.
+`--seznam` vypíše dostupné roky pro každou situaci. U šablony `roky` vybíráte první rok dvojice.
 Když zadáte šablonu i rok bez cesty, dostanete pouze náhled Markdownu.
 
 <!-- overit -->
 ```bash
-./cz-tax init --list
-./cz-tax init --sablona osvc --rok 2026
+./berne zaloz --seznam
+./berne zaloz --sablona osvc --rok 2026
 ```
 
 ### Uložte vlastní plán
 
 ```bash
-./cz-tax init --sablona osvc --rok 2026 --out ~/moje-dane/2026/zivnost.md
-./cz-tax pending ~/moje-dane/2026/zivnost.md
+./berne zaloz --sablona osvc --rok 2026 --vystup ~/moje-dane/2026/zivnost.md
+./berne otazky ~/moje-dane/2026/zivnost.md
 ```
 
-V tomto plánu čeká na doplnění šest údajů. `pending` je ukáže u obou variant, protože
+V tomto plánu čeká na doplnění šest údajů. `otazky` je ukáže u obou variant, protože
 skutečné výdaje dědí údaje z první varianty. Každé místo označené `?` stačí doplnit jednou.
 Upravte i výchozí předpoklady v próze. Neznámé údaje nechte označené, známou nulu zapište
 jako `0`. Než celou část vynecháte, zkontrolujte [výchozí chování](vstup.md#výchozí-hodnoty).
@@ -50,8 +50,8 @@ jako `0`. Než celou část vynecháte, zkontrolujte [výchozí chování](vstup
 Po doplnění a [sestavení modelu](rychly-start.md#instalace) ověřte, zda lze porovnat čistý tok.
 
 ```bash
-./cz-tax check ~/moje-dane/2026/zivnost.md --ucel tok --strict
-./cz-tax diff ~/moje-dane/2026/zivnost.md --ucel tok
+./berne over ~/moje-dane/2026/zivnost.md --ucel tok --prisne
+./berne porovnej ~/moje-dane/2026/zivnost.md --ucel tok
 ```
 
 [Když kontrola neprojde](faq.md#řešení-problémů) · [Založení scénáře pro agenta](scenare.md#příkazy)
@@ -83,7 +83,7 @@ Jedna možnost pro člověka, který se s agentem vrací každý rok, vypadá ta
   Chcete-li zachovat původní odhad, přidejte potvrzenou hodnotu do nové varianty
   nebo pořiďte samostatnou kopii podkladu pro skutečnost.
 - **Uzavření roku.** Do `skutecnost.md` dejte potvrzené údaje včetně plateb.
-  Příkazem `show` ověřte, že žádný odkaz nesměřuje na průběžně měněný plán.
+  Příkazem `ukaz` ověřte, že žádný odkaz nesměřuje na průběžně měněný plán.
   Pro pozdější přepočet uložte [snímek výpočtu](#snímek-výpočtu) vedle soukromých vstupů.
 
 ## Nový rok, nebo pokračování?
@@ -110,18 +110,18 @@ jako s původním scénářem.
 
 ```bash
 mkdir -p ~/moje-dane/2026
-./cz-tax snapshot examples/scenare/osvc.md --ucel tok --strict --out ~/moje-dane/2026/leden.json
-./cz-tax compare ~/moje-dane/2026/leden.json
+./berne snimek vytvor examples/scenare/osvc.md --ucel tok --prisne --vystup ~/moje-dane/2026/leden.json
+./berne snimek porovnej ~/moje-dane/2026/leden.json
 ```
 
-První příkaz `cz-tax` vytvoří nový soubor s přístupem jen pro vlastníka. Existující soubor
-nepřepíše. Bez `--out` vypíše celý snímek na standardní výstup. Přijímá i roční nebo víceletý
-vstupní JSON. U Markdownu použijte případně [volbu `--root`](scenare.md#sdílené-podklady-a-odvozené-varianty).
-Při neúplných údajích pro zvolený účel `snapshot --strict --json` vrátí na chybovém výstupu stejná
+První příkaz `berne` vytvoří nový soubor s přístupem jen pro vlastníka. Existující soubor
+nepřepíše. Bez `--vystup` vypíše celý snímek na standardní výstup. Přijímá i roční nebo víceletý
+vstupní JSON. U Markdownu použijte případně [volbu `--koren`](scenare.md#sdílené-podklady-a-odvozené-varianty).
+Při neúplných údajích pro zvolený účel `snimek vytvor --prisne --json` vrátí na chybovém výstupu stejná
 pole `chyby` a `kontrola` jako [přísná kontrola](scenare.md#stačí-údaje-pro-moji-otázku). Snímek nevznikne.
 
-Příkaz `compare` s jedním souborem přepočítá původní zadání dnešním sestaveným programem.
-Původní Markdown ani Git k tomu nepotřebuje. Po změně zdrojového kódu nejprve spusťte `./cz-tax build`.
+Příkaz `snimek porovnej` s jedním souborem přepočítá původní zadání dnešním sestaveným programem.
+Původní Markdown ani Git k tomu nepotřebuje. Po změně zdrojového kódu nejprve spusťte `./berne sestav`.
 Při shodě uvidíte zprávu „Výsledek včetně dokladů se shoduje.“ Rozdílná revize může dát shodný výsledek.
 
 ### Co se od ledna změnilo
@@ -130,8 +130,8 @@ Pro porovnání dvou uložených stavů připravte nový snímek, například z 
 Dva soubory porovnáte i bez sestaveného modelu.
 
 ```bash
-./cz-tax snapshot ~/moje-dane/2026/plan.md --ucel tok --out ~/moje-dane/2026/unor.json
-./cz-tax compare ~/moje-dane/2026/leden.json ~/moje-dane/2026/unor.json
+./berne snimek vytvor ~/moje-dane/2026/plan.md --ucel tok --vystup ~/moje-dane/2026/unor.json
+./berne snimek porovnej ~/moje-dane/2026/leden.json ~/moje-dane/2026/unor.json
 ```
 
 - **Změnila se jen próza?** `podklady` sledují SHA-256 skutečně načtených souborů včetně vnořených
@@ -156,8 +156,8 @@ volby v plánu. U zápočtu se uloží také přesné úhrny a seznam výkladů 
 Následující příkazy předpokládají existující soukromý adresář.
 
 ```bash
-./cz-tax snapshot examples/scenare/vyklady.md --vyklady --obe-korekce --ucel dan --strict --out ~/moje-dane/vyklady.json
-./cz-tax compare ~/moje-dane/vyklady.json --detail
+./berne snimek vytvor examples/scenare/vyklady.md --vyklady --obe-korekce --ucel dan --prisne --vystup ~/moje-dane/vyklady.json
+./berne snimek porovnej ~/moje-dane/vyklady.json --detail
 ```
 
 Formát `cz-tax.snapshot/views/1` uchová zadání, podklady, [větve a doklady](vystup.md#jak-číst-porovnání-výkladů).
@@ -165,7 +165,7 @@ Přepočet funguje bez původních souborů. Při porovnání dvou takových sn�
 otázka, výklad a režim korekcí. V oddílu „Použité výklady“ uvidíte i změnu revize, vymezení skupiny
 nebo původu volby při stejné dani. Přepočet nedostupného výkladu původní doklad nezmění.
 
-V [plánu s firmami](propojene-scenare.md#změní-výklad-výběr-firmy) přidejte k `snapshot --vyklady`
+V [plánu s firmami](propojene-scenare.md#změní-výklad-výběr-firmy) přidejte k `snimek vytvor --vyklady`
 stejný `--pruzkum` a případně `--obe-korekce`. Snímek zahrnuje i firemní výsledky, převody
 a [výběr podle cíle](vystup.md#jak-číst-porovnání-výkladů). Změny vítězů najdete v `prehled`.
 Při návratu můžete doplnit jen volbu u osoby a původní snímek ověřit bez zdrojových souborů.
@@ -174,54 +174,53 @@ Do řady let nelze převzít snímek porovnání ani roční variantu se skupina
 
 ### Co ve snímku zůstane
 
-Formát `cz-tax.snapshot/1` obsahuje přeložené zadání, rozbalené vstupy, zvolený rozsah a roční doklady.
-Ukládá relativní jména podkladů a jejich otisky. Při zadání [zdrojů, dat potvrzení nebo odhadů](scenare.md#odhady-a-chybějící-údaje)
-obsahuje i `udaje` v pořadí variant nebo let. Příkaz `compare` ukáže změnu původu i při stejné částce.
-Z ročního Markdownu lze uložit jedinou variantu pomocí `--varianta "Název"` nebo
-[vybrat varianty pomocí `--ready`](scenare.md#výběr-ročních-variant). Původní Markdown, poznámky
-a doklady od zaměstnavatele uchovávejte dál samostatně. Snímek neobsahuje binárku starého modelu.
+Formát `cz-tax.snapshot/1` obsahuje přeložené zadání, rozbalené vstupy, zvolený rozsah a roční doklady. Ukládá relativní
+jména podkladů a jejich otisky. Při zadání [zdrojů, dat potvrzení nebo odhadů](scenare.md#odhady-a-chybějící-údaje) obsahuje i `udaje` v pořadí variant nebo
+let. Příkaz `snimek porovnej` ukáže změnu původu i při stejné částce. Z ročního Markdownu lze uložit jedinou variantu
+pomocí `--varianta "Název"` nebo [vybrat varianty pomocí `--pripravene`](scenare.md#výběr-ročních-variant). Původní Markdown, poznámky a doklady od
+zaměstnavatele uchovávejte dál samostatně. Snímek neobsahuje binárku starého modelu.
 
 Pro [propojený plán](scenare.md#propojený-plán) se použije `cz-tax.snapshot/linked/1`.
 Zachová i vazby mezi ID, výběr subjektů, případný průzkum a převody. I při výběru jediného člověka
-jsou ve snímku také podklady ostatních. Příkaz `compare` umí výpočet zopakovat bez původních souborů.
+jsou ve snímku také podklady ostatních. Příkaz `snimek porovnej` umí výpočet zopakovat bez původních souborů.
 [Propojená řada let](scenare.md#propojená-řada-let) má vlastní schéma `cz-tax.snapshot/linked-years/1`.
 Zahrnuje vybraná roční zadání, přenosy i doklady. Při přepočtu nepotřebujete ani vložené snímky.
 
 [Samostatná evidence DPH](dph.md#doklady-z-csv) má schéma `cz-tax.snapshot/vat/1`. Uložte ji příkazem
-`./cz-tax snapshot evidence.md --out evidence.json`. Snímek obsahuje i hodnoty načtené z CSV a otisk
-každé tabulky. Příkaz `./cz-tax compare evidence.json` je přepočítá bez přístupu k původním souborům.
-Snímek vyžaduje samotnou evidenci. Obsahuje-li varianta doplňující údaje pro `--formy`, příkaz
-`snapshot` ji odmítne. Pro snímek vyberte samostatnou variantu obsahující jen `dph`. Do řady let lze přes `prevezmi`
-převzít DPH jako součást propojeného plánu.
+`./berne snimek vytvor evidence.md --vystup evidence.json`. Snímek obsahuje i hodnoty načtené z CSV a otisk každé
+tabulky. Příkaz `./berne snimek porovnej evidence.json` je přepočítá bez přístupu k původním souborům. Snímek vyžaduje
+samotnou evidenci. Obsahuje-li varianta doplňující údaje pro `--formy`, příkaz `snimek vytvor` ji odmítne. Pro snímek
+vyberte samostatnou variantu obsahující jen `dph`. Do řady let lze přes `prevezmi` převzít DPH jako součást propojeného
+plánu.
 
 V `model` najdete revizi Gitu a příznak změn sledovaných zdrojů (bez Gitu `null`), verzi Leanu,
 samostatné otisky SHA-256 sestaveného `berne-model`, zdrojů a manifestu. V `predpisy` jsou otisky přiložených
 souborů JSONL pro znění citovaná v dokladech. Otisk celého snímku pomůže odhalit poškození souboru.
 Kdokoli s přístupem k zápisu ho může přepočítat, původ autora tedy nezaručuje.
 
-V [terminálu](scenare.md#výstup-v-terminálu) ukáže `compare` počty změn podle oblasti a rozdíly částek. Volba `--detail` doplní jednotlivá pole a
-řádky. Volba `compare --json` vrací rozdíly strojově. Kód `0` znamená dokončené porovnání i při rozdílech. Při
+V [terminálu](scenare.md#výstup-v-terminálu) ukáže `snimek porovnej` počty změn podle oblasti a rozdíly částek. Volba `--detail` doplní jednotlivá pole
+a řádky. Volba `snimek porovnej --json` vrací rozdíly strojově. Kód `0` znamená dokončené porovnání i při rozdílech. Při
 poškozeném snímku nebo neplatném vstupu skončí příkaz s chybou.
 
 ## Jak navázat s agentem
 
 V [ukázkové složce jednoho živnostníka](../examples/denik/README.md) stačí při návratu otevřít
-`vyhled.md`. Příkaz `pending` zohlední, kterou variantu jste pro každý rok vybrali. Při návratu
+`vyhled.md`. Příkaz `otazky` zohlední, kterou variantu jste pro každý rok vybrali. Při návratu
 k celému plánu se v něm mohou objevit i staré odhady a otázky z dřívějších variant.
 
 ```bash
-./cz-tax pending examples/denik/vyhled.md --predani
+./berne otazky examples/denik/vyhled.md --predani
 ```
 
 Volba `--predani` přidá pro každý vybraný oddíl pole s nejnovějším datem `potvrzeno`.
 V JSON je najdete v `oddily[].posledniPotvrzeni` včetně zdroje, souboru a řádku.
 Bez výslovného data zůstane seznam prázdný. Datum potvrzení nemusí odpovídat poslední úpravě souboru.
 Pro změny vůči dřívějšímu stavu [porovnejte snímky](#co-se-od-ledna-změnilo).
-Skutečnost proti plánu ve stejném souboru ukáže `diff`. I bez otazníků prověřte účel pomocí `check --strict`.
+Skutečnost proti plánu ve stejném souboru ukáže `porovnej`. I bez otazníků prověřte účel pomocí `over --prisne`.
 
 > Přečti si `skills/cz-taxes/SKILL.md` a můj plán v `~/moje-dane/2026/plan.md`.
 > Potvrzené úroky se změnily. Zachovej lednový odhad, přidej variantu s potvrzenou
 > částkou a ukaž rozdíl v roční dani. Pokud chybí podklad, zeptej se mě.
 
-Po změně porovnejte `show` a `diff`. U víceletého výpočtu projděte i poznámky `years`.
+Po změně porovnejte `ukaz` a `porovnej`. U víceletého výpočtu projděte i poznámky `roky`.
 [Jak číst výsledky](vystup.md) · [Jazyk scénářů](scenare.md) · [Dokumentace](README.md)

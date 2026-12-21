@@ -402,7 +402,7 @@ def render(result, style="text", detail=True):
         lines = ['<!doctype html><html lang="cs"><meta charset="utf-8">',
                  '<meta name="viewport" content="width=device-width, initial-scale=1">',
                  f'<title>{title}</title><style>{css}</style><body><header><div class="bar">',
-                 f'<span class="brand">cz-tax</span><h1><span>{title}</span></h1>{TOOLBAR}</div></header><main>']
+                 f'<span class="brand">Berně</span><h1><span>{title}</span></h1>{TOOLBAR}</div></header><main>']
         for heading, items in surveys:
             lines.append(f"<section><h2>{escape(heading)}</h2>{listing(items)}</section>")
         for name, (rows, notes) in groups.items():

@@ -12,7 +12,7 @@ Markdownem.
 ## Obrat pro registraci k DPH
 
 Pro [sazby, zálohy, odpočty a přiznání](dph.md) slouží stejný příkaz s evidencí dokladů.
-`./cz-tax dph examples/scenare/dph.md --formy` porovná dvě ceny při přechodu na plátcovství.
+`./berne dph examples/scenare/dph.md --formy` porovná dvě ceny při přechodu na plátcovství.
 Následující krátké zadání stačí k samotnému obratu.
 
 Příkaz `model/.lake/build/bin/berne-model dph <soubor.json>` vypíše roční obrat a den vzniku plátcovství podle § 4a a §

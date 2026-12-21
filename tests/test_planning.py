@@ -108,7 +108,7 @@ varianta "Jiná"
         self.assertEqual(len(self.result("show", path, "--varianta", "Další", "--varianta", "Jiná")["varianty"]), 2)
         self.assertIn("vynecháno", self.cli("report", path, "--ready", "--ucel", "dan"))
         path = self.write('rok 2026\nvarianta "X"\nzamestnani = ?')
-        self.assertIn("pending", self.cli("run", path, "--ready", error=True))
+        self.assertIn("otazky", self.cli("run", path, "--ready", error=True))
 
     def test_pending_series(self):
         path = self.write('''roky

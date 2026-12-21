@@ -25,4 +25,4 @@ rok 2026 z 2025
 ```
 
 [Prémie](kontrakty/premie.csv) 80 000 Kč a [odkup](kontrakty/odkup.csv) za 30 000 Kč zůstávají
-vždy v roce platby. Daňové dopady porovnejte přes `./cz-tax diff examples/scenare/premie.md --vyklady --ucel dan`.
+vždy v roce platby. Daňové dopady porovnejte přes `./berne porovnej examples/scenare/premie.md --vyklady --ucel dan`.

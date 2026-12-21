@@ -9,7 +9,7 @@ Po změně kódu či katalogu může starší program stále vracet věrohodné 
 
 ## Rozhodnutí
 
-Po úspěšném `./cz-tax build` uloží [nástroj sestavení](../../tools/build_model.py) otisky zdrojů
+Po úspěšném `./berne sestav` uloží [nástroj sestavení](../../tools/build_model.py) otisky zdrojů
 a programu, operační systém a architekturu. [Kontrola instalace](../../tools/doctor.py) porovná záznam
 se současným stavem před zkušebním výpočtem. Při shodě lze použít i [lokální balíček](../rychly-start.md#hotový-model)
 ze stejné platformy. Obsahuje pouze program a záznam. Přípravu balíčku spouští vývojář, nic se nepublikuje.

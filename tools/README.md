@@ -3,14 +3,14 @@
 [Dokumentace](../doc/README.md) · [Architektura](../doc/vyvoj.md#od-scénáře-k-dokladu) · [Příklady](../examples/README.md) · [Zdrojová znění](../sources/README.md)
 
 Pro vlastní výpočet začněte [tahákem](../doc/tahak.md). Tady najdete, kam sáhnout při změně
-příkazu a jak ji ověřit. Příkazy níže spouštějte z kořene projektu po `./cz-tax build`.
-Běžné příkazy [`cz-tax`](../cz-tax) vystačí s Pythonem 3.9 a jeho standardní knihovnou.
+příkazu a jak ji ověřit. Příkazy níže spouštějte z kořene projektu po `./berne sestav`.
+Běžné příkazy [`berne`](../berne) vystačí s Pythonem 3.9 a jeho standardní knihovnou.
 
 ## Od scénáře k výsledku
 
 | Co potřebuji změnit | Kde začít |
 | --- | --- |
-| Příkaz, volby, nápověda | [scenario_cli.py](scenario_cli.py) řídí jednotlivé příkazy. [cli_help.py](cli_help.py) upravuje nápovědu a [completion.py](completion.py) z definic voleb vytváří doplňování pro shell. [doctor.py](doctor.py) ověřuje místní instalaci. [build_model.py](build_model.py) sleduje vstupy sestavení a vytvoří přenositelný balíček pro stejnou platformu. |
+| Příkaz, volby, nápověda | [scenario_cli.py](scenario_cli.py) řídí jednotlivé příkazy. [cli_names.py](cli_names.py) spojuje české a anglické názvy se stejnou akcí. [cli_help.py](cli_help.py) upravuje nápovědu a [completion.py](completion.py) z definic voleb vytváří doplňování pro shell. [doctor.py](doctor.py) ověřuje místní instalaci. [build_model.py](build_model.py) sleduje vstupy sestavení a vytvoří přenositelný balíček pro stejnou platformu. |
 | Nový scénář | [scenario_init.py](scenario_init.py) vybere [šablonu](../examples/sablony/) a nastaví rok. Se snímky sdílí [private_files.py](private_files.py) pro vytvoření souboru bez přepsání původního. |
 | Zápis a diagnostika | [scenario_reader.py](scenario_reader.py) načte bloky `dane` a při každém vložení ověří [shodu verzí](../doc/scenare.md#verze-zápisu). [scenario_values.py](scenario_values.py) čte hodnoty a rozbaluje seznamy. [scenarios.py](scenarios.py) přeloží scénář do [JSON](../doc/vstup.md) a zachová původ údajů. |
 | Katalog polí | [scenario_catalog.py](scenario_catalog.py) vyhledá cestu od zvoleného kontextu v [katalogu JSON](../doc/gramatika/katalog-v1.json) pro [aktuální gramatiku](../doc/gramatika/v1.md). |
@@ -34,7 +34,7 @@ Běžné příkazy [`cz-tax`](../cz-tax) vystačí s Pythonem 3.9 a jeho standar
 | Kde se mění výsledek? | Nad společným průchodem [scan.py](scan.py) pracují [citlivost](sensitivity.py), [profil příjmů](income_profile.py), [vzdálenost od hranic](reserves.py) a [hledání cíle](goal_seek.py). [find_boundary.py](find_boundary.py) srovnává konkrétní hranici živnosti s větou v Leanu. |
 | Jak se dělí příjem z více firem? | [Plán společníka](owner.py) a [samostatná stránka pro porovnání](owner.html) |
 | Kterou možnost porovnat? | [Paušální režim](flat_regime.py), [živnost a s. r. o.](legal_form.py), [rozdělení v domácnosti](household.py) a [výběr akcií k prodeji](share_lots.py) |
-| Jak promítnout DPH do ceny a plateb? | [Příkaz `cz-tax dph`](scenario_cli.py) přeloží [pojmenované doklady](scenario_vat.py) z Markdownu nebo [CSV](scenario_csv.py) do seznamů pro [model DPH](../model/CzTax/Vat.lean). Pro `--formy` připojí [srovnání s OSVČ](legal_form.py). |
+| Jak promítnout DPH do ceny a plateb? | [Příkaz `berne dph`](scenario_cli.py) přeloží [pojmenované doklady](scenario_vat.py) z Markdownu nebo [CSV](scenario_csv.py) do seznamů pro [model DPH](../model/CzTax/Vat.lean). Pro `--formy` připojí [srovnání s OSVČ](legal_form.py). |
 | Kdy budu platit a co je zatím odhad? | [Kalendář plateb](payment_calendar.py) pro DPFO i [DPPO](../doc/dppo.md) a [porovnání odhadu s vyhlášeným rokem](estimate.py) |
 | Co by změnil návrh zákona? | [proposals.py](proposals.py) předá upravené hodnoty do dočasného prostředí [Proposal.lean](Proposal.lean). Stejnou cestu používá [mutate_constants.py](mutate_constants.py) ke zkoušce, které změny zachytí vnější případy. |
 

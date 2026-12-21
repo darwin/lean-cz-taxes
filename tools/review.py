@@ -1,5 +1,8 @@
 """Rozsah odpovedi podle vysledku modelu. Nerozhoduje o naroku ani nedoplnuje chybejici castky."""
 
+from cli_names import add_option
+
+
 PURPOSES = {"dan-celkem": ("danCelkem", "daň včetně částek mimo přiznání"),
             "zdravotni": ("zdravotni", "zdravotní pojistné OSVČ"),
             "duchodove": ("duchodove", "důchodové pojistné OSVČ"),
@@ -15,10 +18,10 @@ def add_options(parser, linked=False):
                    "tok při jeho zadání, jinak odvody. U výkladů může zvolit také roční daň (dan).")
     if linked:
         description += " V propojeném plánu zvolí pro každý subjekt jeden účel přes všechny varianty."
-    parser.add_argument("--ucel", choices=("auto", *PURPOSES, *(LINKED_PURPOSES if linked else ())), default="auto", metavar="ÚČEL",
-                        help=description)
-    parser.add_argument("--strict", action="store_true",
-                        help="při neúplném rozsahu nebo nesrovnatelných osobách skončit chybou")
+    add_option(parser, "ucel", choices=("auto", *PURPOSES, *(LINKED_PURPOSES if linked else ())), default="auto", metavar="ÚČEL",
+               help=description)
+    add_option(parser, "strict", action="store_true",
+               help="při neúplném rozsahu nebo nesrovnatelných osobách skončit chybou")
 
 
 def evaluate(records, purpose):
@@ -131,7 +134,7 @@ def annotate(control, notes, skipped=()):
 
 
 def skipped_reason(entry, describe):
-    """Bez otazniku muze --ready vynechat variantu kvuli nepotvrzenemu zaokrouhleni."""
+    """Bez otazniku muze --pripravene vynechat variantu kvuli nepotvrzenemu zaokrouhleni."""
     if entry["chybi"]:
         return "chybí " + ", ".join(map(describe, entry["chybi"]))
     fields = (describe(v) for v in entry["otevreneVyklady"] if "moznosti" in v)

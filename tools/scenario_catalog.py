@@ -4,6 +4,7 @@ import json
 import re
 
 from cli_help import suggestion
+from cli_names import add_cli_command
 from model_cli import ROOT
 from scenario_csv import BROKER_TABLES
 from scenario_reader import SUPPORTED_VERSIONS
@@ -170,7 +171,7 @@ def output(args):
     if not args.context:
         return "\n".join([f"Katalog polí · verze {VERSION}",
                           *(f"  {k}  {v}" for k, v in catalog["kontexty"].items()),
-                          "Příklad použití  ./cz-tax katalog varianta osvc.vydaje"])
+                          "Příklad použití  ./berne katalog varianta osvc.vydaje"])
     title = f"{args.context} {args.path}".strip()
     lines = [f"{title}  {describe(result['definice'])}", *result.get("pravidla", {}).values()]
     if result.get("znakProcenta"):
@@ -183,8 +184,8 @@ def output(args):
 
 
 def add_command(commands):
-    parser = commands.add_parser("katalog", help="Najít pole scénáře, jeho typ, volby a výchozí hodnotu",
-                                 epilog="Příklad použití  ./cz-tax katalog firma mzda.jan --json")
+    parser = add_cli_command(commands, "katalog", help="Najít pole scénáře, jeho typ, volby a výchozí hodnotu",
+                             epilog="Příklad použití  ./berne katalog firma mzda.jan --json")
     parser.add_argument("context", nargs="?", metavar="KONTEXT", help="např. varianta, osoba, firma nebo evidence")
     parser.add_argument("path", nargs="?", default="", metavar="POLE", help="cesta od zvoleného kontextu")
     parser.add_argument("--json", action="store_true", help="jedno pole, skupina nebo celý katalog v JSON")

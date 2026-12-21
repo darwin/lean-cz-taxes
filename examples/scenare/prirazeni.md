@@ -17,5 +17,5 @@ varianta "Prodej dávky"
     broker.kontrakty = csv kontrakty/prirazeni.csv
 ```
 
-`./cz-tax vyklady examples/scenare/prirazeni.md --ucel dan --strict` porovná zdanění téže dávky.
+`./berne vyklady examples/scenare/prirazeni.md --ucel dan --prisne` porovná zdanění téže dávky.
 Při ceně 190 000 Kč už ve výpočtu nezbývá samostatná prémie. Skutečné pohyby dávají v každé větvi 50 000 Kč.

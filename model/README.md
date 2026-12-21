@@ -12,7 +12,7 @@ Tady je kořen projektu Lake. Jména modulů začínají názvem knihovny. Soubo
 
 ## Sestavení a spuštění
 
-V [kořeni repozitáře](../README.md#jak-to-spustit) spusťte `./cz-tax build` nebo `just build`.
+V [kořeni repozitáře](../README.md#jak-to-spustit) spusťte `./berne sestav` nebo `just build`.
 Pro práci přímo s Leanem přejděte do adresáře `model/`. Odtud můžete sestavit i jednotlivé knihovny.
 
 ```bash

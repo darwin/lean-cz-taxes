@@ -22,7 +22,7 @@ def version(digest=None):
         binary = "SHA-256 " + (digest or file_digest(MODEL_BIN))[:12]
     except OSError:
         binary = "nedostupné"
-    return f"cz-tax {number[1] if number else '?'} · zdroje {source} · {MODEL_BIN.name} {binary}"
+    return f"berne {number[1] if number else '?'} · zdroje {source} · {MODEL_BIN.name} {binary}"
 
 
 class Version(argparse.Action):
@@ -48,12 +48,12 @@ def inspect():
     elif not executable:
         check("Lean a Lake", False, "Chybí " + ", ".join(missing) + ". Viz doc/rychly-start.md.")
     if not executable:
-        check("berne-model", False, "Chybí spustitelný model. V kořeni projektu spusťte ./cz-tax build.")
+        check("berne-model", False, "Chybí spustitelný model. V kořeni projektu spusťte ./berne sestav.")
     else:
         try:
             digest = file_digest(MODEL_BIN)
             current, message = status(digest)
-            check("Sestavení", current, message if current else message + " Spusťte ./cz-tax build.")
+            check("Sestavení", current, message if current else message + " Spusťte ./berne sestav.")
             if missing:
                 check("Hotový model", current, "Pro nové sestavení chybí " + ", ".join(missing) + ". Viz doc/rychly-start.md.")
             if current:
@@ -62,7 +62,7 @@ def inspect():
                 proof = build_receipt(data, quotes)
                 check("berne-model a citace", bool(proof["pravidla"]), "Zkušební výpočet a sestavení dokladu pro rok 2026.")
         except (ValueError, KeyError, TypeError, OSError) as exc:
-            check("berne-model a citace", False, f"{exc} Zkontrolujte zdroje a spusťte ./cz-tax build.")
+            check("berne-model a citace", False, f"{exc} Zkontrolujte zdroje a spusťte ./berne sestav.")
     return {"ok": all(c["ok"] for c in checks), "verze": version(digest), "kontroly": checks}
 
 

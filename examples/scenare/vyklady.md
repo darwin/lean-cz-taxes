@@ -31,9 +31,9 @@ nestačí na porovnání odvodů včetně pojistného zaměstnance.
 
 <!-- overit -->
 ```bash
-./cz-tax run examples/scenare/vyklady.md --ucel dan --strict
-./cz-tax vyklady examples/scenare/vyklady.md --ucel dan --strict --obe-korekce
-./cz-tax report examples/scenare/vyklady.md --vyklady --ucel dan --obe-korekce --html
+./berne spocitej examples/scenare/vyklady.md --ucel dan --prisne
+./berne vyklady examples/scenare/vyklady.md --ucel dan --prisne --obe-korekce
+./berne zprava examples/scenare/vyklady.md --vyklady --ucel dan --obe-korekce --html
 ```
 
 | Způsob omezení výdajů | Příspěvek k § 10 | Neuplatněné výdaje | Daň bez korekcí | Daň s korekcemi |

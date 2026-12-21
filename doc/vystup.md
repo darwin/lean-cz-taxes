@@ -3,7 +3,7 @@
 [Dokumentace](README.md) · [První výpočet](rychly-start.md) · [Tahák](tahak.md) · [Scénáře](scenare.md) · [Vstupy](vstup.md)
 
 Nejdřív si ujasněte, na kterou otázku hledáte odpověď. V [terminálu](scenare.md#výstup-v-terminálu)
-má každá varianta nebo spolupracující osoba v přehledu `cz-tax run` vlastní řádek.
+má každá varianta nebo spolupracující osoba v přehledu `berne spocitej` vlastní řádek.
 Ve výpisu `--plain` a v tabulce `berne-model` má vlastní sloupec. Částky jsou v Kč.
 
 | Otázka | V dokladu hledejte | Jak výsledek číst |
@@ -17,23 +17,23 @@ Ve výpisu `--plain` a v tabulce `berne-model` má vlastní sloupec. Částky js
 | Kolik mi zbude? | `castky.tokPoOdvodech` | Přijaté peníze minus zaplacené peníze a roční odvody plus `prace.vraceno` |
 
 Před porovnáním ověřte [úplnost pro vybranou otázku](scenare.md#stačí-údaje-pro-moji-otázku).
-Například `./cz-tax check doc/vystup.md --ucel doplatek` u první varianty níže upozorní na chybějící zálohy.
+Například `./berne over doc/vystup.md --ucel doplatek` u první varianty níže upozorní na chybějící zálohy.
 
 ## Stručný výsledek pro agenta
 
 ```bash
-./cz-tax run examples/scenare/osvc.md --ucel tok --strict --souhrn --json
-./cz-tax run examples/scenare/dite.md --subjekt rodina --ucel dan --souhrn --json
+./berne spocitej examples/scenare/osvc.md --ucel tok --prisne --souhrn --json
+./berne spocitej examples/scenare/dite.md --subjekt rodina --ucel dan --souhrn --json
 ```
 
 Volba `--souhrn` s `--json` vrátí `cz-tax.summary/1` pro roční i propojený plán.
-Přečtěte nejdřív `kontrola`. Odpovídá úplnému `run --json` včetně vynechaných variant a upozornění.
+Přečtěte nejdřív `kontrola`. Odpovídá úplnému `spocitej --json` včetně vynechaných variant a upozornění.
 Položky `vysledky` mají stejné pořadí jako `kontrola.polozky`. Rozhodující částka je `hodnota` pro daný účel.
 Při `uplne = false` jde nanejvýš o dílčí výsledek. Pořadí vyvozujte jen ze srovnatelných položek.
 
 - U odvozené varianty je `rozdil` změna vybrané částky proti `zaklad`. Nula znamená shodu.
   Při chybějícím či nesrovnatelném základu rozdíl chybí nebo je `null`.
-  `zmenenaPole` označuje změny vstupů. Původní a nové hodnoty poskytne `diff --json`.
+  `zmenenaPole` označuje změny vstupů. Původní a nové hodnoty poskytne `porovnej --json`.
 - U jednotlivce rozlišujte `castky`, `zakladDane` a `doplatky`. Při neúplných odvodech
   jsou součet odvodů i čistý tok v `castky` prázdné. Podle situace se přidají podmínky, ID korekcí,
   jejich ověření a revize výkladů. V propojeném plánu jsou tyto údaje u členů v `osoby`.
@@ -61,9 +61,9 @@ varianta "Znám sražené zálohy" z "Jen mzda"
 
 <!-- overit -->
 ```bash
-./cz-tax run doc/vystup.md --ucel dan --strict
-./cz-tax run doc/vystup.md --ucel doplatek
-./cz-tax diff doc/vystup.md --ucel dan --strict
+./berne spocitej doc/vystup.md --ucel dan --prisne
+./berne spocitej doc/vystup.md --ucel doplatek
+./berne porovnej doc/vystup.md --ucel dan --prisne
 ```
 
 | Ve výstupu | Jen mzda | Znám sražené zálohy |
@@ -83,7 +83,7 @@ V [uzavřeném plánu živnostníka](../examples/denik/2026/plan.md) vyjde ročn
 
 <!-- overit -->
 ```bash
-./cz-tax run examples/denik/2026/plan.md --varianta "Skutečnost" --ucel doplatek --strict
+./berne spocitej examples/denik/2026/plan.md --varianta "Skutečnost" --ucel doplatek --prisne
 ```
 
 V terminálu uvidíte vedle výsledku i rozpis. V [HTML zprávě](nastroje.md#zpráva-o-variantách)
@@ -111,8 +111,8 @@ vratku `prace.vraceno`. Jen přijatá částka zvýší tok. [Co zadat do příj
 | Kde | Zápis | Význam |
 | --- | --- | --- |
 | Vstup | `0` | Znáte hodnotu a je nulová. Například nula měsíců zdravotního minima stále vyvolá výpočet pojistného OSVČ. |
-| Markdown | `?` | Čekáte na údaj. [Volba `--ready`](scenare.md#výběr-ročních-variant) umožní spočítat ostatní varianty. |
-| Markdown | `~36 000 Kč` | Odhad, se kterým se počítá. `pending` ho uvede mezi údaji k potvrzení. |
+| Markdown | `?` | Čekáte na údaj. [Volba `--pripravene`](scenare.md#výběr-ročních-variant) umožní spočítat ostatní varianty. |
+| Markdown | `~36 000 Kč` | Odhad, se kterým se počítá. `otazky` ho uvede mezi údaji k potvrzení. |
 | Vstup | vynechané pole | Může se zdědit, použít [výchozí hodnotu](vstup.md#výchozí-hodnoty) nebo vynechat část výpočtu. |
 | Odvozená varianta | `odeber tok` | Odstraní zděděný objekt. V JSON změn tomu odpovídá `"tok": null`. |
 | Výstup | pomlčka nebo `null` | Údaj se neuplatní nebo ho nelze určit. V seznamu změn může na jedné straně pole chybět. |
@@ -120,47 +120,47 @@ vratku `prace.vraceno`. Jen přijatá částka zvýší tok. [Co zadat do příj
 
 ## Od otázky k podkladu
 
-1. `check` ověří zápis a přípustnost vstupů. Správnost částek ověřujete vy.
-2. `show` dohledá soubor a řádek každého zadaného pole před případnou korekcí.
-3. `diff --detail` porovná změněná pole i výsledky s přímým základem. U samostatných variant použijte `run`.
-4. `run --json` přidá doklad. U řady let začněte `years --json` a projděte i `prenosy`, `ztraty` a `poznamky`.
+1. `over` ověří zápis a přípustnost vstupů. Správnost částek ověřujete vy.
+2. `ukaz` dohledá soubor a řádek každého zadaného pole před případnou korekcí.
+3. `porovnej --detail` porovná změněná pole i výsledky s přímým základem. U samostatných variant použijte `spocitej`.
+4. `spocitej --json` přidá doklad. U řady let začněte `roky --json` a projděte i `prenosy`, `ztraty` a `poznamky`.
 5. Pro další návštěvu můžete [uložit snímek](podklady.md#snímek-výpočtu) včetně vstupu a verze modelu.
 
 <!-- overit -->
 ```bash
-./cz-tax check examples/scenare/domacnost.md --ucel dan --strict
-./cz-tax show examples/scenare/domacnost.md
-./cz-tax diff examples/scenare/domacnost.md --ucel dan --strict
-./cz-tax run examples/scenare/domacnost.md --ucel dan --strict --json
+./berne over examples/scenare/domacnost.md --ucel dan --prisne
+./berne ukaz examples/scenare/domacnost.md
+./berne porovnej examples/scenare/domacnost.md --ucel dan --prisne
+./berne spocitej examples/scenare/domacnost.md --ucel dan --prisne --json
 ```
 
 U [prodeje cenných papírů](pribehy.md#2-zaměstnání-děti-hypotéka-a-prodej-cenných-papírů)
 uvidíte pod `puvod` stejné úroky i děti, ale dvě ceny. V `radky` si všimněte osvobozených příjmů
-a dílčího základu § 10. Příkaz `diff` ukáže u druhé ceny zvýšení daně o 7 500 Kč.
+a dílčího základu § 10. Příkaz `porovnej` ukáže u druhé ceny zvýšení daně o 7 500 Kč.
 Na srovnání všech odvodů chybějí měsíční mzdy.
 
 ## Co předat dalšímu programu
 
 | Potřebujete | Příkaz | Co dostanete |
 | --- | --- | --- |
-| Zadání | `./cz-tax compile scénář.md` | Vstupní JSON, včetně odkazů na základy |
-| Původ vstupu | `./cz-tax show scénář.md --json` | Rozbalená pole a jejich zdrojová místa |
+| Zadání | `./berne preloz scénář.md` | Vstupní JSON, včetně odkazů na základy |
+| Původ vstupu | `./berne ukaz scénář.md --json` | Rozbalená pole a jejich zdrojová místa |
 | Částky bez citací | `model/.lake/build/bin/berne-model --data vstup.json` | Výsledky i rozbalený `vstup` |
-| Vysvětlení | `./cz-tax run scénář.md --json` nebo `model/.lake/build/bin/berne-model --json vstup.json` | Roční doklad včetně pravidel |
-| Porovnání výkladů | `./cz-tax vyklady scénář.md --ucel dan --obe-korekce --json` | [Větve, rozdíly a roční doklady](#jak-číst-porovnání-výkladů) |
-| Přepočet po aktualizaci | `./cz-tax compare snímek.json --json` | Rozdíly proti uloženému výsledku |
-| Čitelný souhrn | `./cz-tax report scénář.md` | Zpráva v Markdownu, s `--html` v HTML |
+| Vysvětlení | `./berne spocitej scénář.md --json` nebo `model/.lake/build/bin/berne-model --json vstup.json` | Roční doklad včetně pravidel |
+| Porovnání výkladů | `./berne vyklady scénář.md --ucel dan --obe-korekce --json` | [Větve, rozdíly a roční doklady](#jak-číst-porovnání-výkladů) |
+| Přepočet po aktualizaci | `./berne snimek porovnej snímek.json --json` | Rozdíly proti uloženému výsledku |
+| Čitelný souhrn | `./berne zprava scénář.md` | Zpráva v Markdownu, s `--html` v HTML |
 
 ## Doklad v JSON
 
-Roční doklad získáte příkazem `./cz-tax run examples/scenare/osvc.md --json` nebo pro vstup
+Roční doklad získáte příkazem `./berne spocitej examples/scenare/osvc.md --json` nebo pro vstup
 v JSON příkazem `model/.lake/build/bin/berne-model --json examples/varianty.json`. Vzniká lokálně nad zdrojovými soubory
 repozitáře a celý se vypíše na standardní výstup.
 
-Příkaz `cz-tax run --json` přidává k dokladu modelu [kontrolu rozsahu](scenare.md#stačí-údaje-pro-moji-otázku).
+Příkaz `berne spocitej --json` přidává k dokladu modelu [kontrolu rozsahu](scenare.md#stačí-údaje-pro-moji-otázku).
 Nejdřív si přečtěte `kontrola.ucel`, `kontrola.srovnatelne` a `kontrola.upozorneni`.
 Součty a rozdíly v dokladu zahrnují jen vypočtené složky. Pro srovnání zvolené veličiny použijte
-`diff` se stejným účelem. Přímo volané `berne-model --json` vrací samotný doklad.
+`porovnej` se stejným účelem. Přímo volané `berne-model --json` vrací samotný doklad.
 
 Zkontrolujte `rok` a vyberte položku z `varianty` podle `nazev`. Každá položka propojuje výsledek
 s pravidly, větami a výklady pomocí společných slovníků v kořeni dokladu.
@@ -219,8 +219,8 @@ věty o dané vrstvě bez přímé vazby na některou z použitých deklarací.
 
 <!-- overit -->
 ```bash
-./cz-tax run examples/scenare/osvc.md --vety
-./cz-tax vyklady examples/scenare/kontrakty.md --ucel dan --vety
+./berne spocitej examples/scenare/osvc.md --vety
+./berne vyklady examples/scenare/kontrakty.md --ucel dan --vety
 ```
 
 ### Jak číst porovnání výkladů
@@ -249,7 +249,7 @@ V [ročním porovnání kontraktů](kontrakty.md#porovnání-dopadu-na-daň) mů
 Pokud je takový základ jediný, u ostatních srovnatelných větví najdete v `protiZakladu` jeho název
 a rozdíl zvoleného ukazatele. Pole `rozdily` dál porovnává výklady nebo korekce uvnitř jedné varianty.
 Při neúplném výpisu vrací `vyklady --json` dílčí přehled v `neuplneKontrakty` a `celkem` zůstává
-neurčené. S `--strict` se porovnání zastaví s chybou.
+neurčené. S `--prisne` se porovnání zastaví s chybou.
 V porovnání více let odkazují indexy `rozdilyCelkem` do `celkem` a roční rozdíly do `vetve`.
 
 V [porovnání](scenare.md#porovnání-výkladů) čtěte nejprve `kontrola` a `vetve`. U každé větve najdete
@@ -274,7 +274,7 @@ i rozdíly, při `rozdil` je průnik prázdný, při `nesplnitelne` aspoň v jed
 `neuplne` znamená, že pro společný výběr chybí podklady nebo podporovaná větev.
 
 Každý plán v `doklady` obsahuje vlastní `rozhodnuti` s výchozím tokem, hranicí, seznamem firem, výsledky
-a důvody vyřazení v `kandidati` i se všemi `vitezove`. U příkazu `run` s tímto průzkumem najdete
+a důvody vyřazení v `kandidati` i se všemi `vitezove`. U příkazu `spocitej` s tímto průzkumem najdete
 `rozhodnuti` přímo v kořeni výsledku.
 
 ### Jak dohledat korekci
@@ -336,11 +336,11 @@ v `prevody` najdete jen uskutečněné. `kontrolyDrzby` se vztahují k již vypl
 U vlastní DPPO čtěte `evidenceZtrat` a `vyuctovani`. U fondu ukazuje `zustatky` zbývající část každého
 vkladu. [Při přenosu do dalšího roku](vstup/roky.md#přenosy-podle-id) ověřte stavy označené `kPotvrzeni`.
 
-V `show --json` a `run --json` ukazuje `odvozeno` každé varianty, ze kterých polí vznikl například
+V `ukaz --json` a `spocitej --json` ukazuje `odvozeno` každé varianty, ze kterých polí vznikl například
 osobní odpočet úroků. U cest `dum.uroky` a `dum.uplatnuje` v [plánu manželů](../examples/scenare/uroky.md)
 hledejte v `puvod` potvrzení banky a volbu rozdělení. U polí přepsaných průzkumem platí `puvodVoleb`.
 
-`diff` ukazuje změny proti přímému základu, včetně nul. Kladné číslo je zvýšení dané veličiny.
+`porovnej` ukazuje změny proti přímému základu, včetně nul. Kladné číslo je zvýšení dané veličiny.
 Pomlčka či `null` znamená, že částka nebo rozdíl není k dispozici. Změna členů vyřadí součet
 domácnosti z porovnání. Pro konkrétní otázku zvolte `--subjekt ID` a `--ucel`.
 
@@ -356,11 +356,11 @@ Další osobní účely jsou `odvody`, `doplatek`, `zdravotni` a `duchodove`. V�
 subjekt jeden účel přes všechny jeho přípustné varianty. U osob a domácností má přednost dostupný `tok`,
 potom `dan` a nakonec `vyplaty`. U firem a fondů má přednost dostupná `dppo`, jinak se použijí `vyplaty`.
 Stačí, aby přednostní údaj byl dostupný v jedné variantě. V jiné může pak chybět.
-V propojené řadě se volba opakuje pro každý rok. Pro jednoznačné srovnání uveďte ID, účel a `--strict`.
+V propojené řadě se volba opakuje pro každý rok. Pro jednoznačné srovnání uveďte ID, účel a `--prisne`.
 
 <!-- overit -->
 ```bash
-./cz-tax check examples/scenare/spolecnik.md --json
+./berne over examples/scenare/spolecnik.md --json
 ```
 
 V tomto příkladu zůstane `kontrola.ucel` rovno `auto`. V `kontrola.polozky` se u `jan` sleduje `tok`,
@@ -370,9 +370,9 @@ Firmy svůj výsledek po dani uvádějí pod jiným účelem.
 U více vybraných firem ukazuje `skupinaFirem` převody uvnitř výběru, platby přes jeho hranici a srážky.
 Nepřičítejte jednotlivé podíly k součtu, který už je obsahuje.
 
-U průzkumu má každá možnost vlastní `volby`, případně `chyba`. `skupiny` v `run --json` vracejí
+U průzkumu má každá možnost vlastní `volby`, případně `chyba`. `skupiny` v `spocitej --json` vracejí
 všechny shodné nejlepší přípustné možnosti. U neúplné skupiny zůstane `nejlepsi` prázdné.
-Příkaz `report --html` vypíše HTML na standardní výstup. Přesměrováním do nového soukromého souboru
+Příkaz `zprava --html` vypíše HTML na standardní výstup. Přesměrováním do nového soukromého souboru
 získáte stránku s výběrem variant a základu srovnání.
 Při změně základu se rozdíly vztahují k právě zvolené variantě. Další možnosti přidáte do
 [zdrojového scénáře](scenare.md#propojený-plán) a zprávu připravíte znovu.

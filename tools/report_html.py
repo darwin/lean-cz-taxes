@@ -15,7 +15,7 @@ HEADER = """
 <header><div class="bar">
 <div class="brand"><svg aria-hidden="true" viewBox="0 0 32 32">
 <rect width="32" height="32" rx="8" fill="#08745b"/>
-<path d="M8 24v-7m8 7V12m8 12V7" stroke="white" stroke-width="4"/></svg>cz-tax</div>
+<path d="M8 24v-7m8 7V12m8 12V7" stroke="white" stroke-width="4"/></svg>Berně</div>
 <h1>Daňový přehled <span>{year}</span></h1>
 <nav aria-label="Oddíly zprávy"><a href="#overview">Přehled</a><a href="#calculation">Výpočet</a>
 <a href="#inputs">Podklady</a><a href="#rules">Pravidla</a></nav>
@@ -403,9 +403,9 @@ def html(receipt, parts):
             body.append(details(proofs.TITLE, intro + search + "<ul>" + rows + "</ul>", anchor="proofs"))
         elif part[0] != "Rozsah a předpoklady":
             body.append(appendix(*part))
-    body.append(f'</section></main><footer><span>cz-tax · Výpočet podle zadaných podkladů · {mode_link}</span>'
+    body.append(f'</section></main><footer><span>Berně · Výpočet podle zadaných podkladů · {mode_link}</span>'
                 '<a href="#top">Nahoru ↑</a></footer>')
     return (f'<!DOCTYPE html>\n<html lang="cs"><head><meta charset="utf-8">\n'
             f'<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-            f'<title>Daňový přehled za rok {year} · cz-tax</title>\n<style>{css}</style></head>\n<body id="top">\n'
+            f'<title>Daňový přehled za rok {year} · Berně</title>\n<style>{css}</style></head>\n<body id="top">\n'
             + "\n".join(body) + f'\n<script>{script}</script>\n</body></html>\n')

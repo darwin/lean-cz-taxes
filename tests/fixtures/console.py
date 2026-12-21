@@ -52,7 +52,7 @@ class TerminalCase(ScenarioCase):
             try:
                 if answers is not None:
                     os.write(master, answers.encode("utf-8"))
-                proc = subprocess.run([ROOT / "cz-tax", *args], cwd=self.root, env=environment,
+                proc = subprocess.run([ROOT / "berne", *args], cwd=self.root, env=environment,
                                       stdin=slave if answers is not None else subprocess.DEVNULL,
                                       stdout=subprocess.PIPE if stderr else slave,
                                       stderr=slave if stderr else subprocess.PIPE, timeout=8 if answers is not None else 90)

@@ -3,7 +3,7 @@
 [Rychlý start](../doc/rychly-start.md) · [Práce s agentem](../doc/s-agentem.md) · [Zápis scénáře](../doc/scenare.md) · [Katalog výpočtů](../skills/cz-taxes/references/vypocty.md)
 
 Všechny osobní příběhy a podklady jsou smyšlené. Hotové scénáře můžete spustit přímo z kořene projektu
-po `./cz-tax build`. Pro vlastní údaje si [založte scénář mimo repozitář](../doc/podklady.md#začněte-šablonou).
+po `./berne sestav`. Pro vlastní údaje si [založte scénář mimo repozitář](../doc/podklady.md#začněte-šablonou).
 
 ## Co se změní, když…
 
@@ -34,17 +34,17 @@ po `./cz-tax build`. Pro vlastní údaje si [založte scénář mimo repozitář
 
 <!-- overit -->
 ```bash
-./cz-tax diff examples/scenare/osvc.md
-./cz-tax diff examples/scenare/prace.md
-./cz-tax dph examples/scenare/dph.md
-./cz-tax diff examples/scenare/domacnost.md --ucel dan
-./cz-tax pending examples/denik/2026/plan.md
-./cz-tax years examples/denik/vyhled.md
+./berne porovnej examples/scenare/osvc.md
+./berne porovnej examples/scenare/prace.md
+./berne dph examples/scenare/dph.md
+./berne porovnej examples/scenare/domacnost.md --ucel dan
+./berne otazky examples/denik/2026/plan.md
+./berne roky examples/denik/vyhled.md
 ```
 
-`diff` ukáže rozdíl proti výchozí variantě. `pending` vypíše otazníky a odhady.
-Pro výpočet hotové části rozpracovaného plánu použijte [`--ready`](../doc/scenare.md#odhady-a-chybějící-údaje).
-`years` spočítá propojené roky.
+`porovnej` ukáže rozdíl proti výchozí variantě. `otazky` vypíše otazníky a odhady.
+Pro výpočet hotové části rozpracovaného plánu použijte [`--pripravene`](../doc/scenare.md#odhady-a-chybějící-údaje).
+`roky` spočítá propojené roky.
 
 ## Koho změna ovlivní
 
@@ -59,7 +59,7 @@ Pro výpočet hotové části rozpracovaného plánu použijte [`--ready`](../do
 
 ## Začínám s vlastními údaji
 
-[Průvodce `./cz-tax init`](../doc/podklady.md#začněte-šablonou) vytvoří scénář s otazníky `?` pro neznámé údaje.
+[Průvodce `./berne zaloz`](../doc/podklady.md#začněte-šablonou) vytvoří scénář s otazníky `?` pro neznámé údaje.
 Vyberte si [hlavní činnost](sablony/osvc.md), [mzdu a zálohy](sablony/zamestnani.md),
 [vedlejší činnost](sablony/vedlejsi.md),
 [děti a úroky](sablony/domacnost.md), [manžele](sablony/manzele.md),

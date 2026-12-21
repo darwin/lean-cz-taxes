@@ -1,4 +1,4 @@
-"""Terminalove prehledy pro cz-tax nad stejnymi daty jako strojove vystupy."""
+"""Terminalove prehledy pro berne nad stejnymi daty jako strojove vystupy."""
 
 import review
 import years
@@ -58,7 +58,7 @@ def diagnostic(term, error, control=None):
     if error.owners and any(issue.get("stav") == "chybi" for issue in error.issues):
         blocks.append(term.line("Doplňte hodnotu místo otazníku."))
     if error.ready:
-        blocks.append(term.line("Pro zpracování hotových variant použijte --ready.", "accent"))
+        blocks.append(term.line("Pro zpracování hotových variant použijte --pripravene.", "accent"))
     return "\n\n".join(blocks)
 
 

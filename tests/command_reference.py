@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tabulky prikazu podle parseru cz-tax a skutecnych behu nad verejnymi scenari."""
+"""Tabulky prikazu podle parseru berne a skutecnych behu nad verejnymi scenari."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -21,30 +21,30 @@ SAMPLES = (
     ("Propojená řada", "roky-holdingu", "most"),
     ("Samostatná DPH", "dph", "jan"),
 )
-TRIALS = ("pending", "check", "check --ready", "check --subjekt", "compile", "show",
-          "run", "diff", "report", "years", "dph", "dph --formy", "snapshot")
+TRIALS = ("otazky", "over", "over --pripravene", "over --subjekt", "preloz", "ukaz",
+          "spocitej", "porovnej", "zprava", "roky", "dph", "dph --formy", "snimek vytvor")
 # Chyba prikladu nebo sestaveni nesmi vygenerovat dalsi pomlcku.
-UNSUPPORTED = ("použijte příkaz years.", "použijte příkaz run.", "Pro roční plán použijte run.",
+UNSUPPORTED = ("použijte příkaz roky.", "použijte příkaz spocitej.", "Pro roční plán použijte spocitej.",
                "použijte příkaz dph.", "vyžaduje evidenci v poli dph", "vyžaduje roční scénář",
                "vyžadují propojený plán", "Pro --formy vyberte samostatnou evidenci DPH.")
 
 # Vychozi vystup nelze vycist ze syntaxe. U noveho prikazu musi autor doplnit jeho vyznam.
 OUTPUTS = {
-    "init": "Šablona v Markdownu nebo seznam šablon",
-    "katalog": "Přehled polí", "pending": "Otazníky, odhady a otevřené volby",
-    "check": "Kontrola vstupů a rozsahu", "compile": "Vždy vstupní JSON", "show": "Rozbalené vstupy a původ",
-    "run": "Roční výsledek", "diff": "Rozdíly", "report": "Zpráva v Markdownu",
-    "years": "Roční výsledky a přenosy", "kontrakty": "Pozice, platby před daní a zůstatky účtů",
+    "zaloz": "Šablona v Markdownu nebo seznam šablon",
+    "katalog": "Přehled polí", "otazky": "Otazníky, odhady a otevřené volby",
+    "over": "Kontrola vstupů a rozsahu", "preloz": "Vždy vstupní JSON", "ukaz": "Rozbalené vstupy a původ",
+    "spocitej": "Roční výsledek", "porovnej": "Rozdíly", "zprava": "Zpráva v Markdownu",
+    "roky": "Roční výsledky a přenosy", "kontrakty": "Pozice, platby před daní a zůstatky účtů",
     "vyklady": "Porovnání výkladů", "dph": "Evidence a výpočet DPH",
-    "epo guide": "Návod pro EPO", "epo export": "Soubor XML a potvrzení", "epo check": "Kontrola XML",
-    "snapshot": "Snímek v JSON, s `--out` potvrzení", "compare": "Rozdíly snímků",
-    "build": "Výpis sestavení modelu", "doctor": "Kontrola instalace", "completion": "Skript pro shell",
+    "epo navod": "Návod pro EPO", "epo export": "Soubor XML a potvrzení", "epo over": "Kontrola XML",
+    "snimek vytvor": "Snímek v JSON, s `--vystup` potvrzení", "snimek porovnej": "Rozdíly snímků",
+    "sestav": "Výpis sestavení modelu", "diagnostika": "Kontrola instalace", "doplnovani": "Skript pro shell",
 }
 
 
 def trial(argv):
     """Prikazy z pevne nabidky nic neukladaji, vystup zustava v pameti."""
-    proc = subprocess.run([ROOT / "cz-tax", *argv], cwd=ROOT, text=True, encoding="utf-8",
+    proc = subprocess.run([ROOT / "berne", *argv], cwd=ROOT, text=True, encoding="utf-8",
                           capture_output=True, timeout=90)
     if proc.returncode == 1 and any(reason in proc.stderr for reason in UNSUPPORTED):
         return "—"
@@ -60,12 +60,13 @@ def trial(argv):
 def matrix(commands):
     jobs = []
     for row in TRIALS:
-        command, *args = row.split()
-        flags = options(commands[command])
+        path, *parameters = row.split(" --")
+        args = ["--" + flag for flag in parameters]
+        flags = options(commands[path])
         for _, name, subject in SAMPLES:
             extra = [subject] if "--subjekt" in args else []
             output = [flag for flag in ("--json", "--html") if flag in flags][:1]
-            jobs.append([command, str((EXAMPLES / (name + ".md")).relative_to(ROOT)), *args, *extra, *output])
+            jobs.append([*path.split(), str((EXAMPLES / (name + ".md")).relative_to(ROOT)), *args, *extra, *output])
     with ThreadPoolExecutor(max_workers=3) as pool:
         results = list(pool.map(trial, jobs))
     labels = [f"[{title}](../examples/scenare/{name}.md)" for title, name, _ in SAMPLES]
@@ -85,13 +86,12 @@ def argument(action):
     return action.dest.upper()
 
 
-def catalogue(parser, commands):
+def catalogue(parser, children, names):
     common = set(options(parser)) - {"--version"}
-    children = {name.replace(":", " "): child for name, child in branches(commands)
-                if not any(isinstance(a, argparse._SubParsersAction) for a in child._actions)}
     if children.keys() != OUTPUTS.keys():
         raise ValueError(f"Doplňte výstupy příkazů {sorted(children.keys() ^ OUTPUTS.keys())}")
-    lines = ["| Příkaz a argumenty | Výsledek | Volby |", "| --- | --- | --- |"]
+    lines = ["| Příkaz a argumenty | Anglicky | Výsledek | Volby |", "| --- | --- | --- | --- |"]
+    aliases = set()
     for name, output in OUTPUTS.items():
         usage = [name]
         flags = []
@@ -100,21 +100,33 @@ def catalogue(parser, commands):
                 value = argument(action)
                 usage.append(f"[{value}]" if action.nargs == "?" else value)
                 continue
-            for flag in action.option_strings:
-                if flag.startswith("--") and flag not in common:
-                    item = flag if action.nargs == 0 else f"{flag} {argument(action)}"
-                    if action.required:
-                        usage.append(item)
-                    else:
-                        flags.append(f"`{item}`")
-        lines.append(f"| `{' '.join(usage)}` | {output} | {', '.join(flags) or '—'} |")
-    return "\n".join(lines)
+            flag, *alternatives = action.option_strings
+            if flag in common or not flag.startswith("--"):
+                continue
+            aliases.update((flag, alt) for alt in alternatives)
+            item = flag if action.nargs == 0 else f"{flag} {argument(action)}"
+            if action.required:
+                usage.append(item)
+            else:
+                flags.append(f"`{item}`")
+        english = names[children[name]][-1]
+        lines.append(f"| `{' '.join(usage)}` | `{english}` | {output} | {', '.join(flags) or '—'} |")
+    table = ["| Česky | Anglicky |", "| --- | --- |"]
+    table.extend(f"| `{cs}` | `{en}` |" for cs, en in sorted(aliases))
+    return "\n".join(lines), "\n".join(table)
 
 
 def render():
     parser, commands = command_parser()
+    # Stejny parser muze mit i dve ruzne dlouhe cesty (snimek vytvor, snapshot).
+    names = {}
+    for path, child in branches(commands):
+        if not any(isinstance(a, argparse._SubParsersAction) for a in child._actions):
+            names.setdefault(child, []).append(path.replace(":", " "))
+    children = {paths[0]: child for child, paths in names.items()}
+    usage, aliases = catalogue(parser, children, names)
     text = PAGE.read_text(encoding="utf-8")
-    for tag, content in (("scenare", matrix(commands)), ("volby", catalogue(parser, commands))):
+    for tag, content in (("scenare", matrix(children)), ("volby", usage), ("aliasy", aliases)):
         start, end = f"<!-- {tag} -->\n", f"\n<!-- /{tag} -->"
         before, tail = text.split(start)
         _, after = tail.split(end)

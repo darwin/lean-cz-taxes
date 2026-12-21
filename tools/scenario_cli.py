@@ -14,6 +14,7 @@ import scenario_vat
 import scenario_views as views
 import years
 from cli_help import ScenarioParser
+from cli_names import COMMANDS, OPTIONS, add_cli_command, add_option
 from model_cli import MODEL_BIN, build_receipt, model_output, money_json, run_model, with_quotes
 from progress import Progress
 from scenario_reader import ScenarioError, Source
@@ -234,11 +235,11 @@ def execute(args, document, term, notify):
     if getattr(args, "subjekt", []) or getattr(args, "ucel", "") in review.LINKED_PURPOSES:
         raise document.site.error("Výběr subjektu a tento účel vyžadují propojený plán.")
     if document.series and args.command in ("run", "diff", "report", "dph"):
-        raise document.site.error("Pro tuto řadu let použijte příkaz years.")
+        raise document.site.error("Pro tuto řadu let použijte příkaz roky.")
     if not document.series and args.command == "years":
-        raise document.site.error("Pro tento roční scénář použijte příkaz run.")
+        raise document.site.error("Pro tento roční scénář použijte příkaz spocitej.")
     if not MODEL_BIN.is_file():
-        raise document.site.error("V kořeni repozitáře nejprve spusťte ./cz-tax build.")
+        raise document.site.error("V kořeni repozitáře nejprve spusťte ./berne sestav.")
     try:
         if args.command == "dph":
             return vat_scenarios(data, args)
@@ -303,43 +304,44 @@ def execute(args, document, term, notify):
 
 def selection(parser, allow_ready=True, linked=False):
     group = parser.add_mutually_exclusive_group()
-    group.add_argument("--varianta", metavar="NÁZEV", action="append", default=[],
-                       help="jen pojmenovaná roční varianta, lze opakovat. U diff také její přímý základ")
+    add_option(group, "varianta", metavar="NÁZEV", action="append", default=[],
+               help="jen pojmenovaná roční varianta, lze opakovat. Příkaz porovnej zahrne také její přímý základ")
     if allow_ready:
         description = "přeskočit roční varianty s otazníkem"
         if linked:
             description += " a mimo porovnání výkladů také varianty s nepotvrzenými celými Kč pro zápočet"
-        group.add_argument("--ready", action="store_true", help=description)
+        add_option(group, "ready", action="store_true", help=description)
     if linked:
-        group.add_argument("--pruzkum", metavar="NÁZEV", help="propojený plán, všechny volby jednoho průzkumu")
+        add_option(group, "pruzkum", metavar="NÁZEV", help="propojený plán, všechny volby jednoho průzkumu")
         subject_option(parser)
 
 
 def subject_option(parser):
-    parser.add_argument("--subjekt", action="append", default=[], metavar="ID",
-                        help="zobrazení a kontrola účelu pro zvolené ID, lze opakovat")
+    add_option(parser, "subjekt", action="append", default=[], metavar="ID",
+               help="zobrazení a kontrola účelu pro zvolené ID, lze opakovat")
 
 
 def view_options(parser, standalone=False):
     if not standalone:
-        parser.add_argument("--vyklady", action="store_true", help="porovnat výklady derivátů nebo zápočtu")
-    parser.add_argument("--obe-korekce", action="store_true",
-                        help="porovnat výklady s korekcemi podle formulářů i bez nich")
+        add_option(parser, "vyklady", action="store_true", help="porovnat výklady derivátů nebo zápočtu")
+    add_option(parser, "obe_korekce", action="store_true",
+               help="porovnat výklady s korekcemi podle formulářů i bez nich")
 
 
 def command_parser():
-    parser = ScenarioParser(description="Výpočet českých daní ze scénáře v Markdownu. Vstupní soubory zůstanou beze změny.",
-                            epilog="Začněte příkazem ./cz-tax diff examples/scenare/osvc.md. "
-                                   "Návod najdete v doc/rychly-start.md.")
+    parser = ScenarioParser(
+        prog="berne",
+        description="Berně počítají české daně a pojistné ze scénáře v Markdownu. Vstupní soubory zůstanou beze změny.",
+        epilog="Začněte příkazem ./berne porovnej examples/scenare/osvc.md. Návod najdete v doc/rychly-start.md.")
     parser.add_argument("--version", nargs=0, action=doctor.Version, help="verze, revize zdrojů a otisk sestaveného modelu")
     commands = parser.add_subparsers(dest="command", title="Příkazy", metavar="PŘÍKAZ", required=True)
-    vat = commands.add_parser("dph", help="Vyčíslit tuzemskou DPH z dokladů a porovnat inkaso",
-                              epilog="Příklad: ./cz-tax dph examples/scenare/dph.md --formy")
+    vat = add_cli_command(commands, "dph", help="Vyčíslit tuzemskou DPH z dokladů a porovnat inkaso",
+                          epilog="Příklad: ./berne dph examples/scenare/dph.md --formy")
     vat.add_argument("file", type=Path, metavar="SCÉNÁŘ.md", help="cesta k hlavnímu dokumentu")
-    vat.add_argument("--root", type=Path, metavar="ADRESÁŘ", help="kořen pro vložené podklady")
-    vat.add_argument("--formy", action="store_true", help="porovnat OSVČ a s.r.o. ze stejné evidence")
+    add_option(vat, "root", type=Path, metavar="ADRESÁŘ", help="kořen pro vložené podklady")
+    add_option(vat, "formy", action="store_true", help="porovnat OSVČ a s.r.o. ze stejné evidence")
     vat.add_argument("--json", action="store_true", help="strojový výstup a chyby")
-    vat.add_argument("--subjekt", action="append", default=[], metavar="ID", help="plátce v propojeném plánu")
+    add_option(vat, "subjekt", action="append", default=[], metavar="ID", help="plátce v propojeném plánu")
     selection(vat)
     scenario_init.add_command(commands)
     scenario_catalog.add_command(commands)
@@ -356,18 +358,18 @@ def command_parser():
             ("years", "Spočítat řadu navazujících let")]:
         sample = {"years": "roky", "vyklady": "vyklady"}.get(name, "osvc")
         options = " --ucel dan --obe-korekce" if name == "vyklady" else ""
-        sub = commands.add_parser(name, help=description, description=description,
-                                  epilog=f"Příklad: ./cz-tax {name} examples/scenare/{sample}.md{options}")
+        sub = add_cli_command(commands, name, help=description, description=description,
+                              epilog=f"Příklad: ./berne {COMMANDS[name][0]} examples/scenare/{sample}.md{options}")
         sub.add_argument("file", type=Path, metavar="SCÉNÁŘ.md", help="cesta k hlavnímu dokumentu")
-        sub.add_argument("--root", type=Path, metavar="ADRESÁŘ", help="kořen pro vložené podklady, výchozí je adresář scénáře")
+        add_option(sub, "root", type=Path, metavar="ADRESÁŘ", help="kořen pro vložené podklady, výchozí je adresář scénáře")
         if name in ("run", "diff", "years", "vyklady"):
             sub.add_argument("--detail", action="store_true", help="v terminálu doplnit podrobný rozpis")
         if name == "run":
-            sub.add_argument("--souhrn", action="store_true", help="s --json vrátit částky a kontrolu bez úplného dokladu")
+            add_option(sub, "souhrn", action="store_true", help="s --json vrátit částky a kontrolu bez úplného dokladu")
         if name == "pending":
-            sub.add_argument("--predani", action="store_true", help="přidat poslední výslovně potvrzená pole každého oddílu")
+            add_option(sub, "predani", action="store_true", help="přidat poslední výslovně potvrzená pole každého oddílu")
         if name in ("run", "vyklady"):
-            sub.add_argument("--vety", action="store_true", help="přidat věty k pravidlům do textového výstupu")
+            add_option(sub, "vety", action="store_true", help="přidat věty k pravidlům do textového výstupu")
         if name != "years":
             selection(sub, name != "pending", linked=name != "pending")
         else:
@@ -378,38 +380,45 @@ def command_parser():
             view_options(sub, name == "vyklady")
         if name == "report":
             sub.add_argument("--html", action="store_true", help="HTML místo Markdownu")
-            sub.add_argument("--out", type=Path, metavar="SOUBOR", help="nová soukromá zpráva bez přepsání")
+            add_option(sub, "out", type=Path, metavar="SOUBOR", help="nová soukromá zpráva bez přepsání")
         else:
             sub.add_argument("--json", action="store_true", help="strojový výstup a chyby v JSON")
-    inspect = commands.add_parser("kontrakty", help="Ověřit průběh opcí a futures a hotovost na účtech",
-                                  description="Kontrola kontraktů a zůstatků podle účtu a měny. "
-                                              "Přítomnost zůstatků vyžádáte přes broker.overitHotovost = ano.")
+    inspect = add_cli_command(commands, "kontrakty", help="Ověřit průběh opcí a futures a hotovost na účtech",
+                              description="Kontrola kontraktů a zůstatků podle účtu a měny. "
+                                          "Přítomnost zůstatků vyžádáte přes broker.overitHotovost = ano.")
     inspect.add_argument("file", type=Path, metavar="SCÉNÁŘ.md")
-    inspect.add_argument("--root", type=Path, metavar="ADRESÁŘ")
+    add_option(inspect, "root", type=Path, metavar="ADRESÁŘ")
     selection(inspect, allow_ready=False)
     subject_option(inspect)
-    inspect.add_argument("--strict", action="store_true",
-                         help="odmítnout vynechané kontrakty, nesoulad se zadanými zůstatky i neposouzené pohyby")
+    add_option(inspect, "strict", action="store_true",
+               help="odmítnout vynechané kontrakty, nesoulad se zadanými zůstatky i neposouzené pohyby")
     inspect.add_argument("--json", action="store_true", help="pohyby podle ID včetně původu polí")
-    snapshot = commands.add_parser("snapshot", help="Uložit soukromý snímek vstupu, dokladů a verze modelu",
-                                   epilog="Příklad: ./cz-tax snapshot examples/scenare/osvc.md --out ~/plan.json")
+    group = commands.add_parser("snimek", help="Vytvořit nebo porovnat snímky (snapshot, compare)",
+                                epilog="Anglicky použijte přímo berne snapshot nebo berne compare.")
+    actions = group.add_subparsers(title="Snímky výpočtu", metavar="PŘÍKAZ", required=True)
+    snapshot = actions.add_parser("vytvor", help="Uložit soukromý snímek vstupu, dokladů a verze modelu",
+                                  epilog="Příklad: ./berne snimek vytvor examples/scenare/osvc.md --vystup ~/plan.json")
     snapshot.add_argument("file", type=Path, metavar="SCÉNÁŘ", help="Markdown nebo vstupní JSON, roční i víceletý")
-    snapshot.add_argument("--root", type=Path, metavar="ADRESÁŘ", help="kořen pro vložené podklady")
-    snapshot.add_argument("--out", type=Path, metavar="SNÍMEK.json", help="nový soukromý soubor, jinak standardní výstup")
+    add_option(snapshot, "root", type=Path, metavar="ADRESÁŘ", help="kořen pro vložené podklady")
+    add_option(snapshot, "out", type=Path, metavar="SNÍMEK.json", help="nový soukromý soubor, jinak standardní výstup")
     snapshot.add_argument("--json", action="store_true", help="strojové potvrzení a chyby")
     selection(snapshot, linked=True)
     view_options(snapshot)
     review.add_options(snapshot, linked=True)
-    compare = commands.add_parser("compare", help="Přepočítat uložené zadání nebo porovnat dva snímky",
-                                  epilog="Příklad: ./cz-tax compare ~/plan.json")
+    compare = actions.add_parser("porovnej", help="Přepočítat uložené zadání nebo porovnat dva snímky",
+                                 epilog="Příklad: ./berne snimek porovnej ~/plan.json")
     compare.add_argument("file", type=Path, metavar="SNÍMEK.json", help="výchozí snímek")
     compare.add_argument("other", type=Path, nargs="?", metavar="NOVÝ.json", help="další snímek místo přepočtu")
     compare.add_argument("--detail", action="store_true", help="v terminálu vypsat i jednotlivé změny")
     compare.add_argument("--json", action="store_true", help="strojový výstup a chyby")
-    commands.add_parser("build", help="Sestavit model a ověřit věty v Leanu")
-    diagnostics = commands.add_parser("doctor", help="Ověřit místní instalaci a zkušební výpočet")
+    # Puvodni jednoslovne prikazy sdileji i napovedu a volby se stejnou vetvi snimku.
+    for alias, child in (("snapshot", snapshot), ("compare", compare)):
+        child.set_defaults(command=alias)
+        commands.choices[alias] = child
+    add_cli_command(commands, "build", help="Sestavit model a ověřit věty v Leanu")
+    diagnostics = add_cli_command(commands, "doctor", help="Ověřit místní instalaci a zkušební výpočet")
     diagnostics.add_argument("--json", action="store_true", help="kontroly v JSON")
-    shell = commands.add_parser("completion", help="Vypsat skript pro doplňování příkazů v shellu")
+    shell = add_cli_command(commands, "completion", help="Vypsat skript pro doplňování příkazů v shellu")
     shell.add_argument("shell", choices=completion.SHELLS, help="shell, ve kterém příkaz používáte")
     return parser, commands.choices
 
@@ -419,7 +428,7 @@ def next_command(args, document, command=None):
     from shlex import join
     if not command:
         command = "years" if document.series else "dph" if scenario_vat.standalone(document.data) else "run"
-    parts = [sys.argv[0], command]
+    parts = [sys.argv[0], COMMANDS[command][0]]
     for key in ("root", "varianta", "subjekt", "pruzkum", "ready", "ucel", "strict"):
         if command == "years" and key in ("pruzkum", "ready", "varianta"):
             continue
@@ -429,7 +438,7 @@ def next_command(args, document, command=None):
         if not value or (key == "ucel" and value == "auto"):
             continue
         for item in value if isinstance(value, list) else [value]:
-            parts.append("--" + key)
+            parts.append(OPTIONS[key][0])
             if item is not True:
                 if str(item).startswith("-"):
                     parts[-1] += "=" + str(item)
@@ -506,7 +515,7 @@ def main():
         if term and args.command == "check":
             output += "\n" + term.pair("Výpočet", next_command(args, doc), "dim", "accent")
         if term and args.command == "pending":
-            output += "\n\n" + term.line("Úplnost pro vybranou otázku ověří check s volbou --ucel.", "dim")
+            output += "\n\n" + term.line("Úplnost pro vybranou otázku ověří příkaz over s volbou --ucel.", "dim")
         print(output)
         if status:
             sys.exit(status)
@@ -530,7 +539,8 @@ def main():
             if errors and args.command in ("run", "diff", "check", "years", "report"):
                 message = error.issues[0]["zprava"]
                 target = next((name for name in ("years", "run", "dph", "vyklady")
-                               if f"příkaz {name}" in message or f"použijte {name}" in message.lower()), None)
+                               if f"příkaz {COMMANDS[name][0]}" in message or
+                               f"použijte {COMMANDS[name][0]}" in message.lower()), None)
                 if target and target != args.command:
                     print(errors.line(next_command(args, doc, target), "accent"), file=sys.stderr)
         sys.exit(1)

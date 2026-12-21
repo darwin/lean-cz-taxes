@@ -32,7 +32,7 @@ def prepare(root, cases, profiles):
                 work.mkdir(parents=True)
                 for name in ("skills/cz-taxes", "doc/gramatika"):
                     shutil.copytree(ROOT / name, work / name)
-                for source in (ROOT / "cz-tax", MODEL / "lakefile.toml", MODEL_BIN):
+                for source in (ROOT / "berne", ROOT / "cz-tax", MODEL / "lakefile.toml", MODEL_BIN):
                     link = work / source.relative_to(ROOT)
                     link.parent.mkdir(parents=True, exist_ok=True)
                     link.symlink_to(source)

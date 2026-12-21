@@ -33,7 +33,7 @@ ani oba rozpisy záloh v `pojistne`.
 Samotný rozpis pracovních vztahů a výjimek se dědí. Při změně v dalším roce nahraďte příslušný seznam.
 Údaj `pojistne.zahajeniOsvc` se dědí a model posoudí nárok na snížené minimum pro každý rok zvlášť.
 
-U [kontraktů přes přelom let](../kontrakty.md#přelom-let) zadejte pro `years` stejnou volbu
+U [kontraktů přes přelom let](../kontrakty.md#přelom-let) zadejte pro `roky` stejnou volbu
 `volbaVykladu.kontrakty` v každém dotčeném roce. Pro `vyklady` ji můžete vynechat.
 [Dvě skupiny derivátů](ostatni.md#porovnání-dvou-skupin) lze zadat jen v samostatném ročním výpočtu.
 
@@ -73,14 +73,14 @@ vypíše změnu odvodů v obou letech i celkem. Bez `--z-roku` přesouvá z prvn
 
 ## Přenosy podle ID
 
-Pro [propojenou řadu](../scenare.md#propojená-řada-let) použijte `./cz-tax years`. V překladu má řada
+Pro [propojenou řadu](../scenare.md#propojená-řada-let) použijte `./berne roky`. V překladu má řada
 `druh = "propojeny"` a každá položka `roky` nese `varianta` s poli `nazev`, `subjekty` a `udaje`.
 [Přenosy](../../tools/linked_years.py) se týkají sousedních roků. Pokud subjekt v jednom roce chybí,
 návaznost skončí a v `poznamky` najdete upozornění. Při jeho návratu zadejte počáteční stav znovu.
 
 V [plánu firmy Jeřáb od Astry](../../examples/rozhovory.md#0019--tři-roky-jedné-firmy) se pro rok 2026 přenese
 `starsiZisk` z roku 2025. Samostatnému vstupu roku 2026 by tato povinná hodnota chyběla.
-Takový plán kontrolujte přes `check` a `years` nad celou řadou. Pro samostatný výpočet použijte
+Takový plán kontrolujte přes `over` a `roky` nad celou řadou. Pro samostatný výpočet použijte
 úplný vstup po přenosech z `roky[].vstup` s `model/.lake/build/bin/berne-model propojene SOUBOR.json`.
 Pouhé doplnění staršího zisku do ročního souboru by ještě nezohlednilo dřívější daňovou ztrátu.
 
@@ -133,7 +133,7 @@ Tabulka začíná řádkem `ODHAD` s použitým předpokladem. Výstup `--data` 
 vyhlášených hodnot, které předpoklad nahradil, a vyjmenuje je v `odhad.nahrazeneDeklarace`.
 
 Odhad s nulovým růstem má stejné parametry jako poslední vyhlášený rok. Víceletý výpočet přijme `odhad` u
-kteréhokoli roku a označí ho jako odhad. V terminálu `cz-tax years` označí i součet s odhadem.
+kteréhokoli roku a označí ho jako odhad. V terminálu `berne roky` označí i součet s odhadem.
 
 ### Zpětná zkouška odhadu
 

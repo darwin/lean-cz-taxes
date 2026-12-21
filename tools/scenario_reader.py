@@ -258,8 +258,8 @@ def versioned_commands(text, name, expected, requested):
         raise ScenarioError(site.issue(message, kind="verze"))
     if number not in versions:
         supported = ", ".join(f"verzi {v}" for v in versions)
-        message = (f"Nepodporovaná verze scénáře {number}. Toto vydání cz-tax podporuje {supported}. "
-                   "Použijte kompatibilní vydání cz-tax.")
+        message = (f"Nepodporovaná verze scénáře {number}. Toto vydání nástroje Berně podporuje {supported}. "
+                   "Použijte kompatibilní vydání nástroje Berně.")
         raise ScenarioError(site.issue(message, kind="verze"))
     if header:
         first = next(commands, None)

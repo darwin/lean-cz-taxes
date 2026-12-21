@@ -20,7 +20,7 @@ from scenario_cli import command_parser
 class EnvironmentTests(ScenarioCase):
     def test_build(self):
         def build():
-            return subprocess.run([sys.executable, ROOT / "cz-tax", "build"], cwd=self.root,
+            return subprocess.run([sys.executable, ROOT / "berne", "sestav"], cwd=self.root,
                                   env={"PATH": str(self.root)}, capture_output=True, text=True)
 
         missing = build()
@@ -35,7 +35,7 @@ class EnvironmentTests(ScenarioCase):
 
     def test_doctor(self):
         version = self.cli("--version").strip()
-        self.assertIn("cz-tax ", version)
+        self.assertIn("berne ", version)
         self.assertIn("berne-model SHA-256", version)
         result = json.loads(self.cli("doctor", "--json"))
         self.assertTrue(result["ok"], result)
@@ -44,14 +44,14 @@ class EnvironmentTests(ScenarioCase):
         with patch("doctor.MODEL_BIN", self.root / "missing"), patch("doctor.shutil.which", return_value=None):
             failed = doctor.inspect()
         self.assertFalse(failed["ok"])
-        self.assertIn("./cz-tax build", failed["kontroly"][-1]["zprava"])
+        self.assertIn("./berne sestav", failed["kontroly"][-1]["zprava"])
         self.assertIn("nedostupné", failed["verze"])
 
     def test_stale_model(self):
         with patch("build_model.sources", return_value="changed"), patch("doctor.with_quotes") as run:
             report = doctor.inspect()
             self.assertFalse(report["ok"])
-            self.assertIn("./cz-tax build", str(report["kontroly"]))
+            self.assertIn("./berne sestav", str(report["kontroly"]))
             run.assert_not_called()
         with patch("build_model.STAMP", self.root / "missing"):
             self.assertFalse(doctor.inspect()["ok"])
@@ -129,9 +129,9 @@ class EnvironmentTests(ScenarioCase):
 
     def test_options(self):
         examples = {
-            "fish": ('--no-config', 'complete -C "./cz-tax {args}"'),
-            "bash": ('--noprofile', 'COMP_WORDS=(cz-tax {args}); COMP_CWORD=3; _cz_tax; echo "$COMPREPLY"'),
-            "zsh": ('-f', 'words=(cz-tax {args}); CURRENT=4; _cz_tax'),
+            "fish": ('--no-config', 'complete -C "./berne {args}"'),
+            "bash": ('--noprofile', 'COMP_WORDS=(berne {args}); COMP_CWORD=3; _berne; printf "%s\\n" "${{COMPREPLY[@]}}"'),
+            "zsh": ('-f', 'words=(berne {args}); CURRENT=4; _berne'),
         }
         for shell, (flag, command) in examples.items():
             if not shutil.which(shell):
@@ -141,12 +141,15 @@ class EnvironmentTests(ScenarioCase):
                 if shell == "zsh":
                     # Bez interaktivniho editoru zachytime kandidaty pred jejich filtrovanim.
                     setup = 'compdef() { :; }; compadd() { print -l -- "$@"; }\n' + setup
-                for fragment, expected in (("run --ucel dop", "doplatek"), ("init --sablona zam", "zamestnani"),
-                                           ("epo export --na", "--nace"), ("epo check --fo", "--formular")):
+                for fragment, expected in (("spocitej --ucel dop", "doplatek"), ("run --purpose dop", "doplatek"),
+                                           ("zaloz --sablona zam", "zamestnani"), ("init --template zam", "zamestnani"),
+                                           ("epo export --na", "--nace"), ("epo check --fo", "--form"),
+                                           ("epo over --fo", "--formular"), ("snimek vytvor --vy", "--vystup"),
+                                           ("snimek vytvor --ou", "--out")):
                     query = command.format(args=fragment)
                     actual = subprocess.check_output([shell, flag, "-c", setup + "\n" + query], text=True)
                     self.assertIn(expected, actual.split())
-                    self.assertNotIn("--detail", actual)
+                    self.assertNotIn("--detail", actual.split())
 
 
 if __name__ == "__main__":

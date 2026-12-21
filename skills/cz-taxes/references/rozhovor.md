@@ -6,14 +6,14 @@ Příklady rozhovorů s ověřenými syntetickými částkami jsou v `doc/pribeh
 
 ## Návrat ke složce po roce
 
-1. Začni u dokumentu, který uživatel označil jako výhled nebo skutečnost. Zjisti z `show` a `prevzato`,
-   odkud jednotlivé roky přebírají údaje. Pokud výpočet čeká na otazníky, začni příkazem `pending`.
-2. Na vybrané řadě nebo pojmenované variantě projdi `pending --json`. Stejný údaj ze společného
+1. Začni u dokumentu, který uživatel označil jako výhled nebo skutečnost. Zjisti z `ukaz` a `prevzato`,
+   odkud jednotlivé roky přebírají údaje. Pokud výpočet čeká na otazníky, začni příkazem `otazky`.
+2. Na vybrané řadě nebo pojmenované variantě projdi `otazky --json`. Stejný údaj ze společného
    podkladu stačí ověřit jednou. U otevřeného odhadu sděl, na jakém předpokladu výsledek stojí.
 3. V [příběhu živnostníka](../../../examples/denik/README.md) zůstal dotaz na dar v prosincovém plánu.
    Výhled už přebírá potvrzenou skutečnost. Na starý dotaz se při uzavření roku znovu neptej.
-4. Při srovnání řekni, zda jde o původní plán nebo jeho pozdější úpravu. `diff` porovnává s přímým
-   základem. Pro dvě vzdálenější varianty použij `run` se dvěma volbami `--varianta` a stejným `--ucel`.
+4. Při srovnání řekni, zda jde o původní plán nebo jeho pozdější úpravu. `porovnej` porovnává s přímým
+   základem. Pro dvě vzdálenější varianty použij `spocitej` se dvěma volbami `--varianta` a stejným `--ucel`.
 
 ## Chybějící údaj
 
@@ -64,7 +64,7 @@ V plánu i odpovědi pojmenuj vynechané obchody. Z dílčího výpočtu nevyvoz
 Jestli zbývá posoudit pouze seskupení, ověř, že dvě vymezené skupiny mají v obou hypotézách stejné
 zdanitelné příjmy i výdaje, nepřekrývají se a nesdílejí druh s jinými příjmy. Pro jednotlivce v jednom
 roce 2025–2027 zapiš [obě skupiny](../../../examples/scenare/vyklady.md) bez `volbaVykladu` a bez
-`ostatni.derivaty`. Spusť `./cz-tax vyklady CESTA.md --ucel dan --strict --obe-korekce --json`.
+`ostatni.derivaty`. Spusť `./berne vyklady CESTA.md --ucel dan --prisne --obe-korekce --json`.
 Při návratu využij [snímek porovnání](../../../doc/podklady.md#snímek-porovnání-výkladů).
 
 Začni dopadem na otázku uživatele. Ukaž rozdíl v dani, zůstatcích ztrát a zvlášť vliv korekcí.
@@ -92,7 +92,7 @@ nepotvrzené položky `broker.potvrzeni`. U [ručního seznamu](../../../doc/vst
 použij `prijemPresne` nebo `danPresne` místo odpovídající celé částky. Při `vydajePresne` zadej
 `prijemPresne` před výdaji. Smluvní limit neodečítej od zahraniční daně předem.
 
-V `pending` odliš `otevreneVyklady` od `chybi`. Spusť `vyklady --ucel dan --strict --obe-korekce --json`.
+V `otazky` odliš `otevreneVyklady` od `chybi`. Spusť `vyklady --ucel dan --prisne --obe-korekce --json`.
 Ukaž `zapocet`, `danPoBonusu` a které postupy vyšly shodně. Změnu koeficientu vysvětli zvlášť.
 Pro běžný výpočet nebo EPO si nech za stát a základ potvrdit celé Kč se zdrojem. Hypotézy neukládej
 jako potvrzené částky, ani když vyjde stejná daň.

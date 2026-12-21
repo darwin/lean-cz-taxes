@@ -20,4 +20,4 @@ rok 2027
 V [prvním roce](holding/2025.md) se sníží starší zisk Dílny a Most zaúčtuje svůj podíl.
 Ve [druhém](holding/2026.md) přijdou peníze. Ve [třetím](holding/2027.md) je zaznamenané doložení držby.
 Hana i Dílna přitom samostatně čerpají ztráty z prvního roku. Pro výpočet včetně přenosů spusťte
-`./cz-tax years examples/scenare/roky-holdingu.md --detail`.
+`./berne roky examples/scenare/roky-holdingu.md --detail`.

@@ -25,8 +25,8 @@ Po sestavení projektu spusťte z jeho kořene tyto příkazy.
 
 <!-- overit -->
 ```bash
-./cz-tax pending examples/denik/vyhled.md
-./cz-tax years examples/denik/vyhled.md --ucel odvody --strict
+./berne otazky examples/denik/vyhled.md
+./berne roky examples/denik/vyhled.md --ucel odvody --prisne
 ```
 
 ## 1. Uzavření roku 2025
@@ -40,7 +40,7 @@ záloh vychází **doplatek DPFO 5 160 Kč**. Pojistná mají vlastní vypořád
 
 <!-- overit -->
 ```bash
-./cz-tax run examples/denik/2025/skutecnost.md --ucel doplatek --strict
+./berne spocitej examples/denik/2025/skutecnost.md --ucel doplatek --prisne
 ```
 
 ## 2. Lednový plán a dubnová zakázka
@@ -66,14 +66,14 @@ klesne daň i součet odvodů o **7 602 Kč**.
 > Můžeme spočítat aspoň dosavadní varianty?
 
 V oddílu „Čekám na dar“ najde agent `odpocty.dary = ?`. Ke stejnému oddílu patří i dva
-zděděné odhady. Příkaz `pending` ukáže, na který soubor a řádek se vrátit. Výběr `--ready`
+zděděné odhady. Příkaz `otazky` ukáže, na který soubor a řádek se vrátit. Výběr `--pripravene`
 zachová v porovnání všechny varianty bez otazníků. Když uživatel požádá o kontrolu celého
-souboru včetně historické pracovní verze, samotný `check` na otazník dál upozorní chybou.
+souboru včetně historické pracovní verze, samotný `over` na otazník dál upozorní chybou.
 
 <!-- overit -->
 ```bash
-./cz-tax pending examples/denik/2026/plan.md --varianta "Čekám na dar"
-./cz-tax diff examples/denik/2026/plan.md --ready --ucel odvody --strict
+./berne otazky examples/denik/2026/plan.md --varianta "Čekám na dar"
+./berne porovnej examples/denik/2026/plan.md --pripravene --ucel odvody --prisne
 ```
 
 ## 5. Skutečnost proti plánu
@@ -97,8 +97,8 @@ proto pojmenujte základ. Z roční daně 33 783 Kč po započtení plateb zbýv
 
 <!-- overit -->
 ```bash
-./cz-tax show examples/denik/2026/plan.md --varianta "Skutečnost"
-./cz-tax run examples/denik/2026/plan.md --varianta "Skutečnost" --ucel doplatek --strict
+./berne ukaz examples/denik/2026/plan.md --varianta "Skutečnost"
+./berne spocitej examples/denik/2026/plan.md --varianta "Skutečnost" --ucel doplatek --prisne
 ```
 
 ## 6. Výhled na rok 2027
@@ -124,12 +124,12 @@ společného podkladu, uložte si [snímek](../../doc/podklady.md#snímek-výpo�
 V následujícím příkladu předpokládáme kopii celé složky `denik` v `~/moje-dane`.
 
 ```bash
-./cz-tax snapshot ~/moje-dane/2026/plan.md --varianta "Skutečnost" --ucel odvody --strict --out ~/moje-dane/2026/uzavreno.json
+./berne snimek vytvor ~/moje-dane/2026/plan.md --varianta "Skutečnost" --ucel odvody --prisne --vystup ~/moje-dane/2026/uzavreno.json
 ```
 
 V soukromém `vyhled.md` nahraďte jen řádek převzetí pro rok 2026 zápisem
 `prevezmi "2026/uzavreno.json" variantu "Skutečnost"`. Zopakujte výpočet řady a zkontrolujte
-v `show`, odkud podklady pocházejí. Příkaz `compare` nad snímkem pak samostatně ověří,
+v `ukaz`, odkud podklady pocházejí. Příkaz `snimek porovnej` nad snímkem pak samostatně ověří,
 zda by stejný roční vstup po aktualizaci modelu dal stejný výsledek.
 
 [Zápis scénářů](../../doc/scenare.md) · [Návod pro agenta](../../skills/cz-taxes/SKILL.md) ·

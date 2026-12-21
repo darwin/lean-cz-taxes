@@ -37,7 +37,7 @@ def digest(value):
 
 
 def model_paths():
-    paths = [ROOT / "cz-tax", *source_paths()]
+    paths = [ROOT / "berne", *source_paths()]
     paths.extend((ROOT / "tools").glob("*.py"))
     paths.extend(ROOT / "tools" / name for name in ("report.css", "report.js", "report_theme.css",
                                                     "report_theme.js", "epo.css", "epo_form.css", "epo.js",
@@ -436,7 +436,7 @@ def introduction(diff):
         else:
             lines.append("Částky i platby zůstaly stejné. Rozdíl je v podrobnostech výsledku nebo dokladu.")
     if diff["model"] and not diff["shodaVstupu"]:
-        lines.append("Změnil se i model. Pro oddělení jeho vlivu přepočítejte původní snímek příkazem compare bez druhého souboru.")
+        lines.append("Změnil se i model. Pro oddělení jeho vlivu přepočítejte původní snímek příkazem snimek porovnej bez druhého souboru.")
     if diff["podklady"] and diff["shodaVstupu"]:
         lines.append("Změnily se podklady, ale přeložené údaje zůstaly stejné.")
 

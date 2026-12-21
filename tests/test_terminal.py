@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Vystup cz-tax na skutecnem pseudoterminalu i po presmerovani."""
+"""Vystup berne na skutecnem pseudoterminalu i po presmerovani."""
 
 import io
 import json
@@ -28,14 +28,14 @@ class TerminalTests(TerminalCase):
         output, error = self.tty("init", answers="nic\n1\n2019\n2025\n\n", HOME=str(self.root))
         self.assertFalse(error)
         self.assertEqual(output.count("Vyberte jednu"), 2)
-        self.assertIn("pending", output)
+        self.assertIn("otazky", output)
         path = self.root / "moje-dane/2025/osvc.md"
         self.assertIn("# Živnost v roce 2025", path.read_text(encoding="utf-8"))
         self.assertEqual(path.stat().st_mode & 0o777, 0o600)
         output, error = self.tty("init", "--rok", "2026", "dva roky.md", answers="roky\n", NO_COLOR="1")
         self.assertFalse(error)
         self.assertNotRegex(output, COLOR)
-        self.assertIn("pending 'dva roky.md'", output)
+        self.assertIn("otazky 'dva roky.md'", output)
         self.assertIn("rok 2027 z 2026", (self.root / "dva roky.md").read_text(encoding="utf-8"))
 
     def test_init_noninteractive(self):
@@ -66,7 +66,7 @@ class TerminalTests(TerminalCase):
         status = self.tty("check", OSVC, "--no-color")[0]
         self.assertIn("✓ V pořádku.", status)
         self.assertIn("Čistý tok", status)
-        self.assertIn("cz-tax run", status)
+        self.assertIn("berne spocitej", status)
         self.assertEqual(self.tty("check", OSVC, stderr=True), ("", plain))
 
     def test_pending_and_location(self):
@@ -77,7 +77,7 @@ class TerminalTests(TerminalCase):
         self.assertIn("Potvrzení od spolku", pending)
         err, output = self.tty("check", PLAN, stderr=True, status=1)
         self.assertEqual(output, "")
-        for part in ("Čekám na dar", "odpocty.dary", "plan.md:43:5", "--ready", "\033[1;31m"):
+        for part in ("Čekám na dar", "odpocty.dary", "plan.md:43:5", "--pripravene", "\033[1;31m"):
             self.assertIn(part, err)
         self.assertEqual(self.tty("check", PLAN, "--plain", stderr=True, status=1)[0],
                          self.cli("check", PLAN, error=True))
@@ -103,10 +103,10 @@ class TerminalTests(TerminalCase):
                            (("katalog", "varianta", "osvc.vydaj"), "vydaje"), (("check", owner, "--subjekt", "jna"), "jan")]:
             error = self.tty(*args, stderr=True, status=2 if args[0] in ("dif", "katalog") else 1)[0]
             self.assertIn("`" + hint + "`", COLOR.sub("", error))
-        self.assertIn("cz-tax years", self.tty("run", YEARS, stderr=True, status=1)[0])
+        self.assertIn("berne roky", self.tty("run", YEARS, stderr=True, status=1)[0])
 
     def test_closed_pipe(self):
-        with subprocess.Popen([ROOT / "cz-tax", "run", OSVC, "--json"], stdout=subprocess.PIPE,
+        with subprocess.Popen([ROOT / "berne", "run", OSVC, "--json"], stdout=subprocess.PIPE,
                               stderr=subprocess.PIPE) as proc:
             proc.stdout.close()
             self.assertEqual(proc.wait(timeout=30), 0)
@@ -135,7 +135,7 @@ class TerminalTests(TerminalCase):
         err, _ = self.tty("check", path, "--no-color", columns=28, stderr=True, status=1)
         self.fits(err, 28)
         self.assertNotIn("\033", err)
-        self.assertNotIn("--ready", err)
+        self.assertNotIn("--pripravene", err)
         self.assertIn("Stejná", err)
         self.assertEqual(err.count("odpocty.dary"), 1)
         self.assertEqual(width("e\u0301界"), 3)

@@ -2,8 +2,8 @@
 
 [Dokumentace](README.md) · [První výpočet](rychly-start.md) · [Tahák](tahak.md) · [Scénáře](scenare.md) · [Výsledky](vystup.md)
 
-Nejjednodušší cestou k JSON je [scénář v Markdownu](scenare.md). Příkaz `./cz-tax compile examples/scenare/osvc.md` ukáže jeho
-překlad. Po sestavení modelu pomocí `./cz-tax build` spustíte hotový JSON příkazem
+Nejjednodušší cestou k JSON je [scénář v Markdownu](scenare.md). Příkaz `./berne preloz examples/scenare/osvc.md` ukáže jeho
+překlad. Po sestavení modelu pomocí `./berne sestav` spustíte hotový JSON příkazem
 `model/.lake/build/bin/berne-model examples/varianty.json`. Přehled příkazů a voleb zobrazíte pomocí
 `model/.lake/build/bin/berne-model --help`. [Vstup jedenácti variant](../examples/varianty.json) · [Celá tabulka](../examples/varianty.txt)
 
@@ -18,7 +18,7 @@ Například zápisu `osvc.zivnost = 100 000 Kč` odpovídá uvnitř jedné varia
 Z [plánu v Markdownu](scenare.md#propojený-plán) vytvoříte JSON i přímo pro Lean.
 
 ```bash
-./cz-tax compile examples/scenare/dite.md | model/.lake/build/bin/berne-model propojene -
+./berne preloz examples/scenare/dite.md | model/.lake/build/bin/berne-model propojene -
 ```
 
 Kořen vyžaduje `druh` s hodnotou `"propojeny"`, `rok`, slovník `subjekty` a neprázdný seznam `varianty`.

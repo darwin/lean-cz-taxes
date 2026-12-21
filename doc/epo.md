@@ -2,7 +2,7 @@
 
 [Dokumentace](README.md) · [Scénáře](scenare.md) · [Jak číst výsledky](vystup.md) · [Ověření](overeni.md#přiznání-fyzických-osob-za-rok-2026)
 
-Příkazy `cz-tax epo` podporují přiznání fyzických osob za roky **2025 a 2026** (DPFDP7 a DPFZC2).
+Příkazy `berne epo` podporují přiznání fyzických osob za roky **2025 a 2026** (DPFDP7 a DPFZC2).
 U [daně firmy](dppo.md) a [tuzemské DPH](dph.md) slouží vybrané výsledky z EPO
 [k ověření výpočtu](overeni.md#pokrytí-podle-roku). XML pro tato přiznání nástroje nevytvářejí.
 
@@ -20,7 +20,7 @@ Ukažme si [živnostníka s dítětem, úroky a darem](../examples/denik/2026/pl
 
 <!-- overit -->
 ```bash
-./cz-tax epo guide examples/denik/2026/plan.md --varianta "Skutečnost"
+./berne epo navod examples/denik/2026/plan.md --varianta "Skutečnost"
 ```
 
 Začněte přílohou 1. V oddílu B vyberte výdaje procentem, zadejte příjem **1 320 000 Kč**
@@ -28,7 +28,7 @@ a sazbu **60 %**. Po přepočtu má být na ř. 102 částka 792 000 Kč a na ř
 Návod pokračuje na hlavním listu až k doplatku **5 583 Kč** na ř. 91.
 
 ```bash
-./cz-tax epo guide examples/denik/2026/plan.md --varianta "Skutečnost" --html --out ~/navod-epo.html
+./berne epo navod examples/denik/2026/plan.md --varianta "Skutečnost" --html --vystup ~/navod-epo.html
 ```
 
 U [podrobného rozpisu práce](vstup/prijmy.md#více-vztahů-a-dpč) vede odkaz u příjmů ze zaměstnání
@@ -61,21 +61,21 @@ Připravte nový soubor nebo doplňte kopii již rozepsaného přiznání. U ná
 nahraďte cesty a název varianty svými. U jediné varianty můžete `--varianta` vynechat.
 
 ```bash
-./cz-tax epo export ~/plan.md --varianta "Skutečnost" --out ~/navrh.xml
-./cz-tax epo export ~/plan.md --varianta "Skutečnost" --base ~/rozpracovane.xml --out ~/doplneno.xml
+./berne epo export ~/plan.md --varianta "Skutečnost" --vystup ~/navrh.xml
+./berne epo export ~/plan.md --varianta "Skutečnost" --zaklad ~/rozpracovane.xml --vystup ~/doplneno.xml
 ```
 
 - **Nové přiznání** vychází z řádného přiznání bez poradce a povinného auditu. Zkontrolujte hlavičku.
   Číslo finančního úřadu lze přidat přes `--fu ČÍSLO`. Bez něj dostanete pracovní návrh s upozorněním.
-  Ve zveřejněném XSD je `VetaD.c_ufo_cil` povinné. Doplňte ho v EPO nebo použijte `--base` s vybraným úřadem.
-- **S volbou `--base`** se změní mapované hodnoty. Osobní údaje, přílohy a žádost o vrácení přeplatku
+  Ve zveřejněném XSD je `VetaD.c_ufo_cil` povinné. Doplňte ho v EPO nebo použijte `--zaklad` s vybraným úřadem.
+- **S volbou `--zaklad`** se změní mapované hodnoty. Osobní údaje, přílohy a žádost o vrácení přeplatku
   zůstanou v kopii. Zkontrolujte je znovu, zejména částku žádosti a pořadí dětí. Původní protokol
   `Kontrola` pro upravený soubor neplatí a do kopie se nepřenáší. Při nesouladu roku, typu,
   počtu dětí nebo neznámých dalších výpočtech se export zastaví. Použijte návod.
 - **Více činností** vyžaduje kódy `--nace KÓD` v pořadí podle návodu, od nejvyššího příjmu.
   Volbu opakujte pro každou činnost, pokud kódy už nejsou ve výchozím XML. U jedné činnosti
   lze kód doplnit až v EPO. Správnost kódu ani čísla úřadu v číselníku příkaz neověřuje.
-- **Výstupní cesta musí být nová.** Volba `--out` vytvoří soubor s oprávněním jen pro vlastníka.
+- **Výstupní cesta musí být nová.** Volba `--vystup` vytvoří soubor s oprávněním jen pro vlastníka.
   U exportu je povinná. Volba `--json` při exportu vypíše potvrzení, omezení a počet změněných polí.
 
 V EPO zvolte [Načtení ze souboru → Procházet → Úprava ve formuláři](https://podpora.mojedane.gov.cz/cs/seznam-okruhu/navody-pro-praci-v-aplikaci-epo/jak-nacist-rozpracovane-podani-z-pracovn-4485).
@@ -86,8 +86,8 @@ ověří jen přenos hodnot. Až uložený přepočet ukáže, co s nimi udělal
 ## Kontrola XML
 
 ```bash
-./cz-tax epo check ~/plan.md ~/priznani.xml --varianta "Skutečnost"
-./cz-tax epo check ~/plan.md ~/priznani.xml --varianta "Skutečnost" --html --out ~/kontrola.html
+./berne epo over ~/plan.md ~/priznani.xml --varianta "Skutečnost"
+./berne epo over ~/plan.md ~/priznani.xml --varianta "Skutečnost" --html --vystup ~/kontrola.html
 ```
 
 Například [zaměstnanec s potvrzením](vystup.md#proč-přeplatek-nesnižuje-roční-daň) má při mzdě
@@ -123,7 +123,7 @@ U zjednodušeného přiznání jde o řádky 52 a 55.
 
 - `0` znamená shodu pokrytých řádků nebo úspěšné vytvoření návodu či návrhu.
 - `1` s výsledkem kontroly znamená neshodu nebo neúplné ověření. Při chybě zpracování je místo něj
-  na chybovém výstupu diagnostika `chyby`. S `--out` najdete přehled ve zvoleném souboru.
+  na chybovém výstupu diagnostika `chyby`. S `--vystup` najdete přehled ve zvoleném souboru.
 - `2` znamená chybné zadání příkazu.
 
 ## Jedna osoba z propojeného plánu
@@ -131,18 +131,18 @@ U zjednodušeného přiznání jde o řádky 52 a 55.
 U [rodičů](../examples/scenare/dite.md) zadejte u všech tří příkazů právě jednou ID osoby a název varianty.
 
 ```sh
-./cz-tax epo guide examples/scenare/dite.md --subjekt jan --varianta "Klárku uplatňuje Eva"
+./berne epo navod examples/scenare/dite.md --subjekt jan --varianta "Klárku uplatňuje Eva"
 ```
 
 Příkaz vezme řádky z Janova ročního dokladu po rozdělení nároků a spojení zaměstnání. Do nového XML
-se nedostanou příjmy Evy ani její nárok na dítě. U `--base` zkontrolujte, že jde o XML stejné osoby.
+se nedostanou příjmy Evy ani její nárok na dítě. U `--zaklad` zkontrolujte, že jde o XML stejné osoby.
 Vyberte poplatníka s úplným dokladem včetně záloh. Předem potvrďte odhady v celé vybrané variantě.
 Domácnost ani osoba pouze v evidenci nemá vlastní přiznání.
 
 ## Co přenášíme
 
 Použijte roční [Markdown](scenare.md) nebo [vstupní JSON](vstup.md) pro jednoho poplatníka, rok
-**2025 nebo 2026** a výchozí korekce `formulare`. U podkladů v jiném adresáři pomůže `--root`.
+**2025 nebo 2026** a výchozí korekce `formulare`. U podkladů v jiném adresáři pomůže `--koren`.
 Řady let, spolupráce, daň rovná paušální dani a dodatečná přiznání se nepodporují.
 Odstraňte otazníky a před exportem potvrďte odhady v Markdownu. Přeložený JSON příznaky odhadu
 a zdrojové řádky neobsahuje.

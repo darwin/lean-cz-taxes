@@ -6,7 +6,7 @@ přímo rozhodoval všechny tři otázky pro popsané burzovní obchody. [Otázk
 zůstává otevřená. I při stejném celkovém výsledku se může změnit daň v jednotlivých letech.
 
 [Rozhodnutí 0026](rozhodnuti/0026-2026-12-20-kontrakty.md) zavádí výslovnou volbu nad stejným výpisem.
-[Návod](kontrakty.md) ukazuje kontrolu plnění, zdroj každé částky a porovnání včetně `diff --vyklady`.
+[Návod](kontrakty.md) ukazuje kontrolu plnění, zdroj každé částky a porovnání včetně `porovnej --vyklady`.
 Dále rozlišujeme doslovné znění, analogii s jinou situací a kontrolní pokus bez dostatečné opory.
 Uložení hypotézy do plánu tuto sílu opory nemění.
 

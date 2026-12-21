@@ -16,13 +16,13 @@ jak [ověřujeme citace](rozhodnuti/0006-2026-12-09-citace-pravidel.md) a proč
 Při změně překladače ověřte [pravidla verzování](rozhodnuti/0017-2026-12-15-verze-scenaru.md)
 a aktualizujte [návod k zápisu](scenare.md#verze-zápisu), [gramatiku](gramatika/v1.md)
 i [příklady](gramatika/priklady.md). Při změně polí aktualizujte [katalog](gramatika/katalog-v1.json)
-a ověřte přes `just check-docs` i výpis `./cz-tax katalog` pro dotčené cesty.
+a ověřte přes `just check-docs` i výpis `./berne katalog` pro dotčené cesty.
 
 ## Od scénáře k dokladu
 
 ```mermaid
 flowchart TD
-    md["Markdown a vložené podklady"] --> compile["cz-tax"]
+    md["Markdown a vložené podklady"] --> compile["berne"]
     compile --> json["Vstupní JSON"]
     json -->|roční varianty| cli["berne-model · CzTax.Variants"]
     json -->|řada let| years["years.py"]
@@ -67,17 +67,17 @@ flowchart TD
 Korekce mohou změnit už základ,
 ze kterého se vypočítá pojistné. [Příklad s důkazem](halere.md)
 
-U DPFO `cz-tax compile` ověřuje i vstup v modelu, ale vrací JSON se zachovanými odkazy na základy.
+U DPFO `berne preloz` ověřuje i vstup v modelu, ale vrací JSON se zachovanými odkazy na základy.
 U řady let předá `years.py` každému ročnímu výpočtu i použitelné výsledky předchozích let.
-Pro dohledání původu hodnoty použijte `show`, pro vysvětlení výsledku [roční doklad](vystup.md#doklad-v-json).
+Pro dohledání původu hodnoty použijte `ukaz`, pro vysvětlení výsledku [roční doklad](vystup.md#doklad-v-json).
 
-[Scénář s evidencí DPH](dph.md) čte přímo `cz-tax dph`. Volba `--formy` přidá srovnání OSVČ se s.r.o.
+[Scénář s evidencí DPH](dph.md) čte přímo `berne dph`. Volba `--formy` přidá srovnání OSVČ se s.r.o.
 Příkazy [`berne-model dppo`](dppo.md) a [`berne-model sro`](plany.md#výplata-ze-sro) mají každý vlastní JSON.
 Sdílejí pole pro úpravy základu, odpisy, ztráty a omezení výplaty.
 
 ## Struktura
 
-[Projekt Lake](../model/README.md) sídlí v `model/`. Z kořene repozitáře ho sestavíte příkazem `./cz-tax build` nebo `just build`. Příkazy
+[Projekt Lake](../model/README.md) sídlí v `model/`. Z kořene repozitáře ho sestavíte příkazem `./berne sestav` nebo `just build`. Příkazy
 jako `lake build CzLaw` nebo `lake exe berne-model ../examples/varianty.json` spouštějte přímo v `model/`, aby
 [elan vybral verzi Leanu pro tento projekt](rozhodnuti/0030-2026-12-20-projekt-lake.md).
 
@@ -125,7 +125,7 @@ Každý druh přispívá do základu samostatně, pro příjmové testy se sčí
   Zvlášť měří plný doklad a souhrn pro OSVČ i společníka. Výstupy zůstávají jen v paměti.
 
 `berne-model --bundle` předá nástrojům rozbalený vstup, výsledky, citace a [katalog vět](../model/CzTax/Proofs.lean).
-`cz-tax` z nich sestaví stejný doklad jako `berne-model --json`. Při hledání hranic se znovu použije výchozí
+`berne` z nich sestaví stejný doklad jako `berne-model --json`. Při hledání hranic se znovu použije výchozí
 výsledek, další body propočítá model po dávkách. Snímek řady let používá jednu sadu citací a pro každý
 rok vybere účinné znění.
 
@@ -190,7 +190,7 @@ Předpoklady patří do `Assumption` bez citací a bez `law_rule`.
   instance `Enacted` a `Params.enacted_cases`. Doplňte citace `.ruleFor` pro nový rok.
 - [ ] **Pravidla.** Projděte změny v každém dotčeném tématu včetně pojistného, dohod, záloh,
   přechodů mezi obdobími a termínů následujícího roku. Zvlášť zkontrolujte větve pro nejnovější
-  rok a výchozí období odhadů. Doplňte důkazy vyžadující `[p.Enacted]` a spusťte `./cz-tax build`.
+  rok a výchozí období odhadů. Doplňte důkazy vyžadující `[p.Enacted]` a spusťte `./berne sestav`.
 - [ ] **Výstupy.** V `model/Main.lean` ověřte hlavičky se zněními a příkaz `radky`. U samostatných výpočtů ověřte volbu
       roku v `model/CzTax/Commands.lean`, `model/CzTax/Company.lean` a `model/CzTax/Vat.lean`. V `model/CzTax/Vat/`
       zkontrolujte i meze dat plnění, nákupů a oprav. Vyzkoušejte změnu roku v Markdownu, JSON i v navazující řadě.

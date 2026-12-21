@@ -48,7 +48,7 @@ def build():
         return status
     current = sources()
     if inputs and inputs != current:
-        raise ValueError("Vstupy se během sestavení změnily. Zopakujte ./cz-tax build.")
+        raise ValueError("Vstupy se během sestavení změnily. Zopakujte ./berne sestav.")
     data = record(current, file_digest(MODEL_BIN))
     # Nezverejnime rozpracovany soubor soubezne bezicimu doctor.
     tmp = tempfile.NamedTemporaryFile(dir=STAMP.parent, delete=False, mode="w", encoding="utf-8")
@@ -86,7 +86,7 @@ def package(target):
     digest = file_digest(MODEL_BIN)
     ok, message = status(digest)
     if not ok:
-        raise ValueError(message + " Spusťte ./cz-tax build.")
+        raise ValueError(message + " Spusťte ./berne sestav.")
     # Do archivu nepatri cesty, uzivatelske jmeno, cas sestaveni ani ostatni soubory v .lake.
     with target.open("xb") as stream:
         try:

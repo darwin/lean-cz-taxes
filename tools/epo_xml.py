@@ -103,7 +103,7 @@ def new(form, year):
 
 def serialize(form):
     # Puvodni kontrolni protokol se na pozmenenou pisemnost nevztahuje.
-    root = ET.Element("Pisemnost", nazevSW="cz-tax")
+    root = ET.Element("Pisemnost", nazevSW="berne")
     root.append(form)
     order = ["Veta" + code for code in ORDER[form.tag]] + ["Prilohy"]
     form[:] = sorted(form, key=lambda node: order.index(node.tag))

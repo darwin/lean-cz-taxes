@@ -1,4 +1,4 @@
-(* cz-tax, verze 1. Vstupem jsou logicke radky z bloku dane jednoho souboru.
+(* berne, verze 1. Vstupem jsou logicke radky z bloku dane jednoho souboru.
    Lexikalni pravidla, odsazeni, priorita oddelovacu a vazby viz v1.md.
    Mezi slovy je mezera, okolo operatoru je nepovinna. *)
 

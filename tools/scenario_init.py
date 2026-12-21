@@ -4,6 +4,7 @@ from pathlib import Path
 import shlex
 import sys
 
+from cli_names import add_cli_command, add_option
 from model_cli import ROOT, money_json
 from private_files import write_private
 from terminal import safe
@@ -20,17 +21,17 @@ TEMPLATES = {
 
 
 def add_command(commands):
-    sub = commands.add_parser("init", help="Založit nový scénář podle situace a roku",
-                              description="Bez argumentů vás provede výběrem šablony, roku a souboru. "
-                                          "Pro náhled zadejte obě volby bez cílového souboru.",
-                              epilog="Příklad: ./cz-tax init --sablona osvc --rok 2026 --out ~/moje-dane/plan.md")
-    sub.add_argument("--list", action="store_true", help="vypsat šablony a možné počáteční roky")
-    sub.add_argument("--sablona", choices=TEMPLATES, metavar="NÁZEV",
-                     help="název z nabídky init --list (" + ", ".join(TEMPLATES) + ")")
-    sub.add_argument("--rok", metavar="ROK", help="rok scénáře, u řady první rok")
+    sub = add_cli_command(commands, "init", help="Založit nový scénář podle situace a roku",
+                          description="Bez argumentů vás provede výběrem šablony, roku a souboru. "
+                                      "Pro náhled zadejte obě volby bez cílového souboru.",
+                                      epilog="Příklad: ./berne zaloz --sablona osvc --rok 2026 --vystup ~/moje-dane/plan.md")
+    add_option(sub, "list", action="store_true", help="vypsat šablony a možné počáteční roky")
+    add_option(sub, "sablona", choices=TEMPLATES, metavar="NÁZEV",
+               help="název z nabídky zaloz --seznam (" + ", ".join(TEMPLATES) + ")")
+    add_option(sub, "rok", metavar="ROK", help="rok scénáře, u řady první rok")
     target = sub.add_mutually_exclusive_group()
     target.add_argument("file", type=Path, nargs="?", metavar="SCÉNÁŘ.md", help="nový soubor mimo repozitář")
-    target.add_argument("--out", type=Path, metavar="SCÉNÁŘ.md", help="jiný zápis cesty k novému souboru")
+    add_option(target, "out", type=Path, metavar="SCÉNÁŘ.md", help="jiný zápis cesty k novému souboru")
     sub.add_argument("--json", action="store_true", help="bez dotazů, výsledek a chyby v JSON")
 
 
@@ -92,11 +93,11 @@ def create(args, term):
     year = args.rok
     if args.list:
         if target or name or year:
-            raise ValueError("Pro samotný přehled použijte init --list bez výběru a cesty.")
+            raise ValueError("Pro samotný přehled použijte zaloz --seznam bez výběru a cesty.")
         return catalogue(years, args.json, term)
     interactive = name is None or year is None
     if interactive and (args.json or not sys.stdin.isatty() or not sys.stdout.isatty()):
-        raise ValueError("Zadejte --sablona a --rok. Možnosti ukáže cz-tax init --list.")
+        raise ValueError("Zadejte --sablona a --rok. Možnosti ukáže berne zaloz --seznam.")
     if not name:
         choices = {str(n): key for n, key in enumerate(TEMPLATES, 1)}
         for number, key in choices.items():
@@ -128,7 +129,7 @@ def create(args, term):
     file = str(target)
     if file.startswith("-"):
         file = "./" + file
-    tip = shlex.join([sys.argv[0], "pending", file])
+    tip = shlex.join([sys.argv[0], "otazky", file])
     if term:
         return "\n".join([term.pair("✓ Vytvořeno", target, "ok"), term.line("Doplňte údaje označené otazníkem."),
                           term.line(tip, "accent")])

@@ -273,7 +273,7 @@ class Document:
         if not kept:
             if any(not entry["chybi"] and entry.get("otevreneVyklady") for entry in self.skipped):
                 raise self.site.error("Pro jeden výsledek potvrďte celé Kč u zápočtu. Pro porovnání použijte vyklady.")
-            raise self.site.error("Žádná varianta není bez otazníků. Seznam údajů zobrazí příkaz pending.")
+            raise self.site.error("Žádná varianta není bez otazníků. Seznam údajů zobrazí příkaz otazky.")
         if missing and not pending:
             raise ScenarioError(*missing.values(), owners=list(owners.values()),
                                 ready=complete and not self.series and not names)

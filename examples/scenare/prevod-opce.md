@@ -22,6 +22,6 @@ varianta "Prodej" z "Bez opce"
     broker.zustatky.koruny.pocet = 1
 ```
 
-Spusťte `./cz-tax vyklady examples/scenare/prevod-opce.md --ucel dan --obe-korekce`.
+Spusťte `./berne vyklady examples/scenare/prevod-opce.md --ucel dan --obe-korekce`.
 Daň po bonusu vychází 59 160 Kč bez opce a 66 660 Kč s převodem ve všech třech hypotézách.
 Rozdíl je 7 500 Kč. V roce 2026 přibylo na účtu 150 000 Kč a k základu se přičetlo 50 000 Kč.

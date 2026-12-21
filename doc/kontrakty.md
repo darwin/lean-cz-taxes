@@ -10,8 +10,8 @@ spojit, podle čeho a jaký byl jejich skutečný tok. K této kontrole nepotře
 
 <!-- overit -->
 ```bash
-./cz-tax kontrakty examples/scenare/kontrakty.md --json
-./cz-tax kontrakty examples/scenare/kontrakty.md --strict
+./berne kontrakty examples/scenare/kontrakty.md --json
+./berne kontrakty examples/scenare/kontrakty.md --prisne
 ```
 
 V JSON vyberte položku z `varianty` podle roku, názvu a subjektu. V `pozice` najdete ID otevření a uzavření.
@@ -19,7 +19,7 @@ V JSON vyberte položku z `varianty` podle roku, názvu a subjektu. V `pozice` n
 V příkladu přidala opce 100 000 Kč a futures ubral 40 000 Kč. V `celkem` tak najdete 60 000 Kč před daní.
 
 U vynechané pozice hledejte ID a důvod ve `vynechane`. Zbytek má `dilciTok`, úplné `celkem` je `null`.
-Přepínač `--strict` odmítne vynechanou pozici i nesoulad se zadanými zůstatky.
+Přepínač `--prisne` odmítne vynechanou pozici i nesoulad se zadanými zůstatky.
 V [propojeném plánu](propojene-scenare.md) lze vybrat osobu přes `--subjekt ID`.
 
 ## Kontrola hotovosti
@@ -29,7 +29,7 @@ Samotné spárování kontraktů nezachytí vynechanou celou pozici ani chyběj�
 
 <!-- overit -->
 ```bash
-./cz-tax kontrakty examples/scenare/hotovost.md --strict --json
+./berne kontrakty examples/scenare/hotovost.md --prisne --json
 ```
 
 V `broker.zustatky` zadejte [jeden řádek](../examples/scenare/kontrakty/zustatky.csv) za účet a měnu.
@@ -56,7 +56,7 @@ V propojeném plánu s dalšími pohyby zadejte skutečné `tokBrokera.prijato` 
 V JSON je výsledek v `hotovost`, v ročním dokladu v `broker.hotovost`. Při dalším zpracování čtěte čísla
 přesně, v Pythonu například pomocí `json.loads(text, parse_float=Decimal)` s typem `Decimal` z modulu `decimal`.
 Při nesouladu uvidíte rozdíl vypočteného stavu proti výpisu. Opravte podklad před výpočtem daně.
-Bez zůstatků hlásí kontrola `neovereno` i s `--strict`. Příznak `broker.overitHotovost = ano` jejich zadání
+Bez zůstatků hlásí kontrola `neovereno` i s `--prisne`. Příznak `broker.overitHotovost = ano` jejich zadání
 vyžaduje. Zadané zůstatky se kontrolují vždy.
 
 ### Posouzení dalších pohybů
@@ -71,7 +71,7 @@ Společně lze posoudit druhy `urok`, `nahradaDividendy`, `srazkaNahrady`, `sraz
 `dphPoplatku`, `poplatekSmeny`, `nakupAkcie`, `kratkyProdej`, `vraceniKapitalu` a `rabat`.
 U `ostatni` doložte každý řádek zvlášť. U `vklad`, `vyber` a `smena` posouzení vynechte.
 Bez potřebného posouzení lze zkontrolovat zůstatky. V `hotovost.kPosouzeni` uvidíte chybějící údaje.
-Roční výpočet i `kontrakty --strict` počkají na doplnění. Posouzení nemění částky ani daňové zařazení.
+Roční výpočet i `kontrakty --prisne` počkají na doplnění. Posouzení nemění částky ani daňové zařazení.
 
 ### Kontrola mezisoučtů
 
@@ -96,10 +96,10 @@ Začátkem období zůstává 1. leden. K uvedenému dni doložte zůstatky, př
 otevřených kusů v `broker.konecnePozice`. Pozice se řídí dnem obchodu, hotovost dnem platby.
 Platby po konci výpisu do těchto podkladů nezařazujte.
 
-Příkaz `kontrakty --strict` zkontroluje předložené období. V JSON najdete `prubezny = true`,
+Příkaz `kontrakty --prisne` zkontroluje předložené období. V JSON najdete `prubezny = true`,
 `vypisDo`, u pozic `zbyvaKVypisu` a za kontrakty jen `dilciTok`. Roční `celkem` zůstane `null`.
-Příkaz `vyklady` bez přepínače `--strict` umí uložit dílčí přehled bez daně i do snímku přes
-`snapshot --vyklady`. Roční výpočet a přísné porovnání vyžadují doplnění zbytku roku.
+Příkaz `vyklady` bez přepínače `--prisne` umí uložit dílčí přehled bez daně i do snímku přes
+`snimek vytvor --vyklady`. Roční výpočet a přísné porovnání vyžadují doplnění zbytku roku.
 
 Bez `vypisDo` se předpokládá celý rok. Stejný význam má datum 31. prosince. Před změnou data
 doplňte chybějící pohyby a nahraďte průběžnou rekapitulaci i stav otevřených pozic ročními podklady.
@@ -141,7 +141,7 @@ Při ručním zápisu použijte například
 
 <!-- overit -->
 ```bash
-./cz-tax kontrakty examples/scenare/otevrene.md --strict
+./berne kontrakty examples/scenare/otevrene.md --prisne
 ```
 
 Údaj o počtu převezměte z výpisu. Pokud chybí uzávěrka i doložený zůstatek, zůstane kontrakt stranou.
@@ -169,7 +169,7 @@ příslušnou uzávěrku. Samotné `@` na konci označuje otevřený zbytek. Pol
 
 <!-- overit -->
 ```bash
-./cz-tax vyklady examples/scenare/kontrakty.md --ucel dan --obe-korekce --strict
+./berne vyklady examples/scenare/kontrakty.md --ucel dan --obe-korekce --prisne
 ```
 
 K výpisu doložte ještě `broker.dalsiZbytkove.prijmy` a `broker.dalsiZbytkove.vydaje` za ostatní plnění
@@ -219,7 +219,7 @@ v roce 2026 tak přidají k základu druhého roku 50 000 Kč. Platby i jejich k
 
 V [řadě let](../examples/scenare/premie.md) zadejte každou událost právě jednou. U jednoho kontraktu
 zachovejte ID, u propojené osoby také její ID. V jejím případě převezměte roční plány příkazem `prevezmi`.
-V každém roce potvrďte úplnost, metodu kurzu i další zbytkové příjmy. Konkrétní volbu pro `years` zadejte
+V každém roce potvrďte úplnost, metodu kurzu i další zbytkové příjmy. Konkrétní volbu pro `roky` zadejte
 v každém dotčeném roce znovu a shodně. Pro porovnání ji můžete vynechat. V ukázce je uložená volba
 `derivatives.contracts.mechanism`, takže ji porovnání označí v obou letech.
 
@@ -231,12 +231,12 @@ hypotéze. Z výsledku nelze určit, co už bylo přiznáno ani zda je potřeba 
 
 <!-- overit -->
 ```bash
-./cz-tax kontrakty examples/scenare/premie.md --strict
-./cz-tax years examples/scenare/premie.md --ucel dan
-./cz-tax diff examples/scenare/premie.md --vyklady --ucel dan --obe-korekce --strict
+./berne kontrakty examples/scenare/premie.md --prisne
+./berne roky examples/scenare/premie.md --ucel dan
+./berne porovnej examples/scenare/premie.md --vyklady --ucel dan --obe-korekce --prisne
 ```
 
-Příkaz `vyklady` dává stejné porovnání jako `diff --vyklady`. Každý výklad počítá samostatnou řadu
+Příkaz `vyklady` dává stejné porovnání jako `porovnej --vyklady`. Každý výklad počítá samostatnou řadu
 včetně obvyklých ročních přenosů. `historie` ukazuje zdrojové roky jednotlivých událostí.
 Roční úhrny, volba a nevyužité výdaje derivátů se nepřenášejí. Jeden výpis nelze zadat podruhé.
 Při pozdějším doplnění uzavření vytvořte [nový snímek](podklady.md#snímek-porovnání-výkladů).
@@ -258,7 +258,7 @@ Nerozhoduje o přípustnosti ani lhůtě opravy. U futures porovnejte definitivn
 
 <!-- overit -->
 ```bash
-./cz-tax vyklady examples/scenare/prirazeni.md --ucel dan --strict
+./berne vyklady examples/scenare/prirazeni.md --ucel dan --prisne
 ```
 
 Při [přiřazení vypsaného putu](../examples/scenare/prirazeni.md) bylo za akcie zaplaceno 200 000 Kč.

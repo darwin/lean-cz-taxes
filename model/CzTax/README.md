@@ -6,7 +6,7 @@ režimu zapojí i [korekce podle formulářů](../CzFixes/README.md). Ze stejné
 tabulka příkazu [`berne-model`](../Main.lean) i data pro [doklad s citacemi](../../doc/vystup.md#doklad-v-json).
 
 Knihovna také načítá samostatné vstupy pro [DPPO](../../doc/dppo.md), [výplatu zisku](../../doc/plany.md#výplata-ze-sro)
-a [DPH](../../doc/dph.md). Pro evidenci DPH v Markdownu použijte `cz-tax dph`.
+a [DPH](../../doc/dph.md). Pro evidenci DPH v Markdownu použijte `berne dph`.
 
 ## Propojené subjekty
 
@@ -20,17 +20,17 @@ Příkaz `berne-model propojene` v [Linked.lean](Linked.lean) rozbalí varianty 
 [People.lean](Linked/People.lean) sestaví zaměstnání, zavolá roční výpočet a vrátí plátcům náklady.
 [Survey.lean](Linked/Survey.lean) ověří průzkum a rozvine nabídky nad stejným základem.
 [Decision.lean](Linked/Decision.lean) vybere nejnižší výplaty splňující cíl a dokazuje optimalitu společných vítězů.
-Z kořene repozitáře připravíte vstup příkazem `./cz-tax compile examples/scenare/spolecnik.md`.
+Z kořene repozitáře připravíte vstup příkazem `./berne preloz examples/scenare/spolecnik.md`.
 
 ## Jak výpočet spustit
 
 V adresáři `model/` spusťte `lake build`. Máte-li už [JSON s variantami](../../examples/varianty.json),
 předejte ho přímo příkazu `berne-model`. [Scénář v Markdownu](../../examples/scenare/osvc.md) nejprve přeloží
-`cz-tax compile`. S pomlčkou místo cesty k souboru čte `berne-model` JSON ze standardního vstupu.
+`berne preloz`. S pomlčkou místo cesty k souboru čte `berne-model` JSON ze standardního vstupu.
 
 ```bash
 lake exe berne-model ../examples/varianty.json
-../cz-tax compile ../examples/scenare/osvc.md | .lake/build/bin/berne-model -
+../berne preloz ../examples/scenare/osvc.md | .lake/build/bin/berne-model -
 ```
 
 | Co chcete zjistit | Jaký výstup použít |
@@ -41,7 +41,7 @@ lake exe berne-model ../examples/varianty.json
 | Které vlastnosti ověřil Lean? | `berne-model vety` vrátí celý katalog. Doklad obsahuje [výběr pro použitá pravidla](../../doc/vystup.md#věty-k-použitým-pravidlům). |
 
 Pro kontrolu, zda jsou údaje pro zamýšlené srovnání úplné, použijte
-[`cz-tax check` s volbami `--ucel` a `--strict`](../../doc/scenare.md#stačí-údaje-pro-moji-otázku).
+[`berne over` s volbami `--ucel` a `--prisne`](../../doc/scenare.md#stačí-údaje-pro-moji-otázku).
 Například pojistné, které model pro daný vstup nepočítal, má v `castky` hodnotu `null`
 a do součtu odvodů nevstoupí.
 

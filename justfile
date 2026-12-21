@@ -7,7 +7,7 @@ rumdl_version := "0.4.2"
 
 # sestavi model a overi vsechny vety
 build:
-    ./cz-tax build
+    ./berne sestav
 
 # ulozi balicek sestaveneho modelu pro totoznou platformu, vcetne zaznamu o sestaveni
 package-model target: build
@@ -66,6 +66,7 @@ check-fast: rumdl build
     python3 -BEs tests/test_scenarios.py ScenarioTests.test_init ScenarioTests.test_published_variants ScenarioTests.test_model_diagnostics ScenarioTests.test_receipt_reuse
     python3 -BEs tests/test_presentation.py
     python3 -BEs tests/test_environment.py
+    python3 -BEs tests/test_aliases.py
 
 # zmeri samostatne behy CLI nad prilozenymi scenari
 bench: build
@@ -92,6 +93,7 @@ check: check-docs
     python3 -BEs tests/test_terminal.py
     python3 -BEs tests/test_presentation.py
     python3 -BEs tests/test_environment.py
+    python3 -BEs tests/test_aliases.py
     python3 -BEs tests/test_planning.py
     python3 -BEs tests/test_e2e.py
     python3 -BEs tests/test_external_cases.py

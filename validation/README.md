@@ -10,7 +10,7 @@ Každý soubor JSON zachycuje hodnoty z jednoho nezávislého zdroje, syntetick�
 - [Publikované příklady](priklady/) vycházejí z úředních podkladů, zkoušek, výuky nebo jiných modelů.
   Například [tabulka ČSSZ](priklady/cssz-rozhodne-castky-2025.json) dokládá hranice účasti při vedlejší činnosti.
 
-Po `./cz-tax build` spusťte z kořene projektu `python3 -BEs tools/external_cases.py`.
+Po `./berne sestav` spusťte z kořene projektu `python3 -BEs tools/external_cases.py`.
 [Kontrola](../tools/external_cases.py) porovná záznamy s výsledky modelu a ověří doklady korekcí.
 Je součástí `just check`.
 

@@ -5,8 +5,8 @@
 <!-- overit -->
 ```bash
 model/.lake/build/bin/berne-model dph examples/dph.json
-./cz-tax dph examples/scenare/dph.md
-./cz-tax dph examples/scenare/dph.md --formy --json
+./berne dph examples/scenare/dph.md
+./berne dph examples/scenare/dph.md --formy --json
 ```
 
 První příkaz vrátí JSON za rok 2026. Plátce začíná 15. února, do konce měsíce prodá služby
@@ -72,9 +72,9 @@ Druhá mění jen vybraná pole. Žádný příkaz do tabulek nezapisuje.
 
 <!-- overit -->
 ```bash
-./cz-tax check examples/scenare/dph-csv.md
-./cz-tax show examples/scenare/dph-csv.md
-./cz-tax dph examples/scenare/dph-csv.md --json
+./berne over examples/scenare/dph-csv.md
+./berne ukaz examples/scenare/dph-csv.md
+./berne dph examples/scenare/dph-csv.md --json
 ```
 
 Každý řádek má `id` se stejnými pravidly jako jméno v Markdownu. Platby se přiřadí podle sloupce
@@ -106,8 +106,8 @@ Nulu zapište `0`, neznámou hodnotu `?` a odhad třeba `~1200,50`.
 
 Cesta k souboru `.csv` je místní, relativní vůči Markdownu s příkazem a omezená stejným
 [kořenem jako u `pouzij`](scenare.md#sdílené-podklady-a-odvozené-varianty).
-V `show` dohledáte soubor, řádek a sloupec každé hodnoty. U víceřádkové buňky se uvádí začátek záznamu.
-Výstup `show --json` přidá k pojmenovaným seznamům `jmenaRadku` v pořadí položek ve vstupu.
+V `ukaz` dohledáte soubor, řádek a sloupec každé hodnoty. U víceřádkové buňky se uvádí začátek záznamu.
+Výstup `ukaz --json` přidá k pojmenovaným seznamům `jmenaRadku` v pořadí položek ve vstupu.
 V samostatné evidenci je najdete u každé varianty, v propojeném plánu pod názvem varianty vedle `puvod`.
 [Snímek](podklady.md#snímek-výpočtu) uchová otisky tabulek a přeložené hodnoty pro pozdější přepočet.
 
@@ -224,7 +224,7 @@ Při měsíčním režimu proto strany upraví různá přiznání. Pro druhou s
 
 V [rozhovoru o dobropisu](../examples/rozhovory.md#0017--dobropis-po-úhradě) se datum vrácení peněz zákazníkovi
 liší od data předání dokladu. V `dph --json` čtěte u opravy `obdobiDodavatele`, `obdobiOdberatele` a částku
-`celkem`. Datum úhrady `zaplaceno` ověřte ve vstupu přes `show --json`. Vrácené peníze zákazníkovi
+`celkem`. Datum úhrady `zaplaceno` ověřte ve vstupu přes `ukaz --json`. Vrácené peníze zákazníkovi
 snižují `penize.inkaso`. Položka `penize.vraceno` patří k vypořádání s finančním úřadem.
 
 - U `sleva`, `vraceni` a `zvyseni` uveďte kladnou velikost změny základu. `storno` ruší celý
@@ -241,7 +241,7 @@ V [příkladu prosincové služby](../examples/scenare/obchod.md) otevřete obě
 jediného plátce. Pro porovnání s vlastním rozpisem použijte `--json` a `varianty[].platci.<id>`.
 
 ```sh
-./cz-tax dph examples/scenare/obchod.md --subjekt atelier --subjekt dilna
+./berne dph examples/scenare/obchod.md --subjekt atelier --subjekt dilna
 ```
 
 - Každá firma nebo osoba zadá vlastní `dph`. Evidenci chybějící u vybraného ID označí `null`.
@@ -260,14 +260,14 @@ inkaso 12 100 Kč i odpovídající výdaj z ledna do prosince. Výsledek firmy 
 
 ## Porovnání s podnikáním
 
-`./cz-tax dph --formy` a [porovnání OSVČ a s.r.o.](plany.md#osvč-nebo-sro) používají stejnou evidenci.
+`./berne dph --formy` a [porovnání OSVČ a s.r.o.](plany.md#osvč-nebo-sro) používají stejnou evidenci.
 V JSON pro `tools/legal_form.py` ponechte rok nahoře a místo `prijmy` a `vydaje` zadejte objekt
 `dph` s evidencí bez vlastního roku. Variantu bez DPH lze zadat jako dřív. Pro jinou cenovou politiku
 změňte konkrétní doklady a skutečné platby. Vyhledávání hranice podle pouhého ročního součtu
 není pro doklady dostupné. Srovnání vyžaduje, aby všechny prodeje byly v režimu `zdanitelne`.
-Ve výstupu `cz-tax dph --formy --json` je výsledek za každou variantu v `varianty[].srovnani`.
+Ve výstupu `berne dph --formy --json` je výsledek za každou variantu v `varianty[].srovnani`.
 U variant s [dalšími poli](gramatika/v1.md) jako `nakladySro` použijte přímo `dph --formy`.
-Samostatné `check`, `show`, `compile` a `snapshot` přijímají jen samotnou evidenci v `dph`.
+Samostatné `over`, `ukaz`, `preloz` a `snimek vytvor` přijímají jen samotnou evidenci v `dph`.
 V propojeném plánu vybírejte plátce přes `dph --subjekt ID`. Volba `--formy` patří k samostatné evidenci.
 
 Výstup `penize` rozliší fakturaci, příjmy a výdaje OSVČ podle plateb, výnosy a náklady firmy

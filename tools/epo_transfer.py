@@ -102,11 +102,11 @@ def compare(plan, form):
 def export(plan, base, office, nace):
     """Upravime pouze podrizene hodnoty se znamym vyznamem. Vstupni soubor zustane nedotceny."""
     if plan.hypothesis:
-        raise ValueError("Pracovní hypotézu nelze exportovat do XML. Doložte posouzený úhrn nebo použijte epo guide.")
+        raise ValueError("Pracovní hypotézu nelze exportovat do XML. Doložte posouzený úhrn nebo použijte epo navod.")
     if plan.estimates:
-        raise ValueError("Před exportem potvrďte odhady. Pro pracovní přehled použijte epo guide.")
+        raise ValueError("Před exportem potvrďte odhady. Pro pracovní přehled použijte epo navod.")
     if any(f.action == MANUAL and f.expected is not None for f in plan.fields):
-        raise ValueError("Některé řádky vyžadují volbu zaokrouhlení na celé Kč. Použijte epo guide.")
+        raise ValueError("Některé řádky vyžadují volbu zaokrouhlení na celé Kč. Použijte epo navod.")
     form = base if base is not None else new(plan.form, plan.year)
     header = form.find("VetaD")
     notes = []
@@ -124,18 +124,18 @@ def export(plan, base, office, nace):
         unknown = other_fields(form, plan.fields)
         if unknown:
             raise ValueError("Výchozí XML má další nemapované údaje (" + ", ".join(unknown) +
-                             "). Pro zachování jejich vazeb použijte epo guide nebo export do nové šablony.")
+                             "). Pro zachování jejich vazeb použijte epo navod nebo export do nové šablony.")
         if form.find("VetaN") is not None:
             notes.append("Žádost o vrácení přeplatku zůstala beze změny. Zkontrolujte její částku i účet.")
     # Uz zapsane osoby ani cinnosti nesmime tise preusporadat podle jineho scenare.
     children = [f for f in plan.fields if f.tag == "VetaA"]
     if form.findall("VetaA") and len(form.findall("VetaA")) != len(children):
-        raise ValueError("Počet dětí v XML se liší. Ověřte přiřazení měsíců ručně v epo guide.")
+        raise ValueError("Počet dětí v XML se liší. Ověřte přiřazení měsíců ručně v epo navod.")
     activities = [f for f in plan.fields if f.attr in ("pr_prij7", "prijmy7")]
     if nace and (len(nace) != len(activities) or any(not re.fullmatch(r"[0-9]{1,6}", code) for code in nace)):
-        raise ValueError("Uveďte jedno --nace s číselným kódem pro každou činnost v pořadí podle epo guide.")
+        raise ValueError("Uveďte jedno --nace s číselným kódem pro každou činnost v pořadí podle epo navod.")
     if len(activities) > 1 and not nace and base is None:
-        raise ValueError("Více činností vyžaduje kód --nace u každé z nich. Pořadí najdete v epo guide.")
+        raise ValueError("Více činností vyžaduje kód --nace u každé z nich. Pořadí najdete v epo navod.")
     for i, f in enumerate(activities):
         item = element(form, f, create=True)
         attr = "c_nace" if i == 0 else "c_nace_dal"
@@ -144,14 +144,14 @@ def export(plan, base, office, nace):
                 raise ValueError("Kód činnosti v XML se liší od --nace. Ověřte pořadí činností.")
             item.set(attr, nace[i])
         if len(activities) > 1 and not item.get(attr):
-            raise ValueError("Pro každou činnost doplňte --nace v pořadí podle epo guide.")
+            raise ValueError("Pro každou činnost doplňte --nace v pořadí podle epo navod.")
     filled = 0
     for f in plan.fields:
         item = element(form, f)
         before = value(item, f.attr)
         if f.expected is None:
             if before is not None:
-                raise ValueError(f"Pro ř. {f.row} ve výchozím XML chybí ve scénáři podklad. Použijte epo check.")
+                raise ValueError(f"Pro ř. {f.row} ve výchozím XML chybí ve scénáři podklad. Použijte epo over.")
             continue
         if not f.active and before is None:
             continue

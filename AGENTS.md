@@ -75,7 +75,10 @@ hranice modelu drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
   Model dostává hodnoty bez těchto doplňků. Neznámý údaj `?` nenahrazuj nulou.
 - **[Gramatiku scénářů](doc/gramatika/v1.md)** udržuj při změně zápisu v [EBNF](doc/gramatika/v1.ebnf).
   Při změně vstupů aktualizuj [katalog polí](doc/gramatika/katalog-v1.json) včetně výchozích hodnot a vazeb.
-  Pole lze vyhledat přes `./cz-tax katalog varianta osvc.vydaje --json`. Ověř `just check-docs`.
+  Pole lze vyhledat přes `./berne katalog varianta osvc.vydaje --json`. Ověř `just check-docs`.
+- **[Příkazy nástroje Berně](doc/rozhodnuti/0032-2026-12-21-berne.md)** mají trvale rovnocenné české a anglické názvy.
+  Při změně rozhraní udržuj oba tvary na stejném parseru, rozšiř [testy shody](tests/test_aliases.py)
+  a obnov přehled přes `just cli-reference`.
 - **Pro práci s uživatelovým scénářem** slouží [`skills/cz-taxes/SKILL.md`](skills/cz-taxes/SKILL.md).
   Při změnách rozhraní udržuj jeho příklady a odkazy v souladu s příkazy a dokumentací.
 - **Identifikátory anglicky, komentáře v kódu česky bez diakritiky** (Lean doc-komentáře, Python docstringy
@@ -110,7 +113,7 @@ Scope je oblast repa, ne typ změny.
   | `socialni` | témata v `model/CzLaw/SocialniPojistne/` (OSVČ, zaměstnanci a účast na pojištění) |
   | `law` | společné moduly `model/CzLaw/Basic.lean`, `model/CzLaw/Quote.lean`, kořen `model/CzLaw.lean` |
   | `formulare` | korekce podle úředních formulářů v `model/CzFixes/Formulare/`, jejich doklady a ověření |
-  | `cli` | uživatelské rozhraní příkazů `cz-tax` a `berne-model`, vstup, diagnostika a výstup |
+  | `cli` | uživatelské rozhraní příkazů `berne` a `berne-model`, vstup, diagnostika a výstup |
   | `tools` | skripty v `tools/` |
   | `tests` | společné vybavení testů a zkoušky s agenty v `tests/` |
   | `sources` | texty předpisů v `sources/esbirka/` |
@@ -144,10 +147,10 @@ Scope je oblast repa, ne typ změny.
 Příkazy níže spouštěj z kořene repozitáře. Pro přímé volání `lake` přejdi do [model/](model/README.md),
 aby `elan` použil správnou verzi Leanu.
 
-- `./cz-tax build` nebo `just build` — sestaví model a ověří všechny věty.
-- `./cz-tax init --list --json` — nabídka [šablon a období](doc/podklady.md#začněte-šablonou) pro nový scénář.
-- `./cz-tax check examples/scenare/osvc.md` — ověří zápis i vstup v modelu.
-- `./cz-tax dph examples/scenare/dph.md --formy --json` — spočítá DPH z dokladů a porovná právní formy.
+- `./berne sestav` nebo `just build` — sestaví model a ověří všechny věty.
+- `./berne zaloz --seznam --json` — nabídka [šablon a období](doc/podklady.md#začněte-šablonou) pro nový scénář.
+- `./berne over examples/scenare/osvc.md` — ověří zápis i vstup v modelu.
+- `./berne dph examples/scenare/dph.md --formy --json` — spočítá DPH z dokladů a porovná právní formy.
 - `model/.lake/build/bin/berne-model dppo examples/dppo.json` — spočítá daň firmy a její vypořádání.
 - `just rumdl` — [kontrola Markdownu](doc/vyvoj.md#kontrola-markdownu) bez sestavení a bez sítě.
 - `just rumdl-fmt` — zalomení dlouhých odstavců a nová kontrola.

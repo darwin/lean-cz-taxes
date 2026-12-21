@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Trvala smlouva ceskych a anglickych prikazu nezavisla na zdroji napovedy."""
+
+import argparse
+import json
+import subprocess
+import unittest
+
+from fixtures import ROOT
+from fixtures.scenario import EXAMPLES, ScenarioCase
+
+from completion import branches
+from scenario_cli import command_parser
+
+
+class AliasTests(ScenarioCase):
+    def test_commands(self):
+        parser, commands = command_parser()
+        paths = {path.replace(":", " "): child for path, child in branches(commands)
+                 if not any(isinstance(a, argparse._SubParsersAction) for a in child._actions)}
+        covered = set()
+        for cz, en, arguments in [
+            ("zaloz", "init", "--json"), ("katalog", "catalog", ""), ("otazky", "pending", "plan.md"),
+            ("ukaz", "show", "plan.md"), ("preloz", "compile", "plan.md"), ("over", "check", "plan.md"),
+            ("spocitej", "run", "plan.md"), ("porovnej", "diff", "plan.md"), ("roky", "years", "plan.md"),
+            ("dph", "vat", "plan.md"), ("vyklady", "interpretations", "plan.md"),
+            ("kontrakty", "contracts", "plan.md"), ("zprava", "report", "plan.md"),
+            ("snimek vytvor", "snapshot", "plan.md"), ("snimek porovnej", "compare", "a.json b.json"),
+            ("epo navod", "epo guide", "plan.md"), ("epo over", "epo check", "plan.md a.xml"),
+            ("epo export", "epo export", "plan.md --out a.xml"), ("sestav", "build", ""),
+            ("diagnostika", "doctor", ""), ("doplnovani", "completion", "fish"),
+        ]:
+            with self.subTest(cz=cz, en=en):
+                self.assertIs(paths[cz], paths[en])
+                self.assertEqual(parser.parse_args([*cz.split(), *arguments.split()]),
+                                 parser.parse_args([*en.split(), *arguments.split()]))
+                covered.update((cz, en))
+        self.assertEqual(covered, paths.keys())
+
+    def test_options(self):
+        parser, commands = command_parser()
+        shared = {"--help", "--version", "--plain", "--no-color", "--no-progress",
+                  "--json", "--html", "--detail", "--nace"}
+        pairs = set()
+        for child in [parser, *(sub for _, sub in branches(commands))]:
+            for action in child._actions:
+                flags = [f for f in action.option_strings if f.startswith("--") and f not in shared]
+                if flags:
+                    self.assertEqual(len(flags), 2, (child.prog, flags))
+                    pairs.add(tuple(flags))
+        self.assertEqual(pairs, {
+            ("--seznam", "--list"), ("--sablona", "--template"), ("--rok", "--year"),
+            ("--vystup", "--out"), ("--koren", "--root"), ("--zaklad", "--base"),
+            ("--pripravene", "--ready"), ("--prisne", "--strict"), ("--varianta", "--variant"),
+            ("--subjekt", "--subject"), ("--ucel", "--purpose"), ("--pruzkum", "--survey"),
+            ("--souhrn", "--summary"), ("--predani", "--handover"), ("--vety", "--theorems"),
+            ("--vyklady", "--interpretations"), ("--obe-korekce", "--both-corrections"),
+            ("--formy", "--forms"), ("--formular", "--form"), ("--fu", "--tax-office"),
+        })
+
+    def test_results_and_errors(self):
+        source = EXAMPLES / "osvc.md"
+        expected = self.cli("spocitej", source, "--ucel", "tok", "--prisne", "--souhrn", "--json")
+        self.assertEqual(expected, self.cli("run", source, "--purpose=tok", "--strict", "--summary", "--json"))
+        old = subprocess.check_output([ROOT / "cz-tax", "run", source, "--ucel", "tok", "--strict",
+                                       "--souhrn", "--json"], cwd=self.root, text=True)
+        self.assertEqual(expected, old)
+        self.assertEqual(self.cli("snimek", "vytvor", source), self.cli("snapshot", source))
+        self.assertEqual(self.cli("epo", "navod", source, "--varianta", "Skutečné výdaje", "--json"),
+                         self.cli("epo", "guide", source, "--variant", "Skutečné výdaje", "--json"))
+        errors = []
+        for command, ready, variant in [("over", "--pripravene", "--varianta"), ("check", "--ready", "--variant"),
+                                        ("over", "--ready", "--varianta")]:
+            result = subprocess.run([ROOT / "berne", command, source, ready, variant, "A", "--json"],
+                                    cwd=self.root, capture_output=True, text=True)
+            self.assertEqual((result.returncode, result.stdout), (2, ""))
+            self.assertEqual(json.loads(result.stderr)["chyby"][0]["druh"], "prikaz")
+            errors.append(result.stderr)
+        self.assertEqual(len(set(errors)), 1)
+
+    def test_names_are_not_rewritten_in_data(self):
+        parser, _ = command_parser()
+        args = parser.parse_args(["porovnej", "--variant", "run", "--varianta=--root", "--", "--out"])
+        self.assertEqual(args.varianta, ["run", "--root"])
+        self.assertEqual(str(args.file), "--out")
+        args = parser.parse_args(["snimek", "--plain", "porovnej", "snapshot", "compare"])
+        self.assertTrue(args.plain)
+        self.assertEqual(args.command, "compare")
+        self.assertEqual([str(args.file), str(args.other)], ["snapshot", "compare"])
+
+
+if __name__ == "__main__":
+    unittest.main()

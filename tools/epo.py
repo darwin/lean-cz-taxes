@@ -4,6 +4,7 @@ from itertools import groupby
 from pathlib import Path
 
 import epo_xml
+from cli_names import add_cli_command, add_option
 from model_cli import money_json
 from presentation import display, signed
 from private_files import write_private
@@ -13,31 +14,31 @@ STYLES = {"shoda": "ok", "rozdil": "error", "odchylka": "warn", "neovereno": "wa
 
 
 def add_command(commands):
-    group = commands.add_parser("epo", help="Porovnat nebo připravit pracovní přiznání EPO",
-                                description="Práce s místním XML pro jednu roční variantu bez odesílání.")
+    group = add_cli_command(commands, "epo", help="Porovnat nebo připravit pracovní přiznání EPO",
+                            description="Práce s místním XML pro jednu roční variantu bez odesílání.")
     actions = group.add_subparsers(dest="operation", title="Příkazy EPO", metavar="PŘÍKAZ", required=True)
     for name, title in [("check", "Porovnat vyplněné XML se scénářem"),
                         ("guide", "Vypsat postup vyplnění a kontrolní částky"),
                         ("export", "Připravit nový pracovní soubor XML")]:
-        sub = actions.add_parser(name, help=title, description=title,
-                                 epilog="Návod, podporovaná období a omezení najdete v doc/epo.md.")
+        sub = add_cli_command(actions, name, help=title, description=title,
+                              epilog="Návod, podporovaná období a omezení najdete v doc/epo.md.")
         sub.add_argument("file", type=Path, metavar="SCÉNÁŘ", help="roční scénář v Markdownu nebo JSON")
         if name == "check":
             sub.add_argument("xml", type=Path, metavar="SOUBOR.xml", help="pracovní XML uložené v EPO")
-        sub.add_argument("--subjekt", action="append", metavar="ID", help="jedna osoba v propojeném plánu")
-        sub.add_argument("--varianta", action="append", metavar="NÁZEV", help="při více variantách vyberte jednu")
-        sub.add_argument("--root", type=Path, metavar="ADRESÁŘ", help="kořen pro vložené podklady")
-        sub.add_argument("--formular", type=str.upper, choices=tuple(epo_xml.ORDER),
-                         help="druh přiznání, výchozí podle XML, bez něj DPFDP7")
-        sub.add_argument("--out", type=Path, metavar="SOUBOR", required=name == "export",
-                         help="nový soukromý soubor, existující soubor nelze přepsat")
+        add_option(sub, "subjekt", action="append", metavar="ID", help="jedna osoba v propojeném plánu")
+        add_option(sub, "varianta", action="append", metavar="NÁZEV", help="při více variantách vyberte jednu")
+        add_option(sub, "root", type=Path, metavar="ADRESÁŘ", help="kořen pro vložené podklady")
+        add_option(sub, "formular", type=str.upper, choices=tuple(epo_xml.ORDER),
+                   help="druh přiznání, výchozí podle XML, bez něj DPFDP7")
+        add_option(sub, "out", type=Path, metavar="SOUBOR", required=name == "export",
+                   help="nový soukromý soubor, existující soubor nelze přepsat")
         formats = sub.add_mutually_exclusive_group()
         formats.add_argument("--json", action="store_true", help="výsledek nebo potvrzení exportu v JSON")
         if name != "export":
             formats.add_argument("--html", action="store_true", help="samostatná stránka pro prohlížeč a tisk")
         else:
-            sub.add_argument("--base", type=Path, metavar="SOUBOR.xml", help="výchozí pracovní XML stejného roku")
-            sub.add_argument("--fu", metavar="ČÍSLO", help="číslo cílového finančního úřadu")
+            add_option(sub, "base", type=Path, metavar="SOUBOR.xml", help="výchozí pracovní XML stejného roku")
+            add_option(sub, "fu", metavar="ČÍSLO", help="číslo cílového finančního úřadu")
             sub.add_argument("--nace", metavar="KÓD", action="append", default=[],
                              help="kód činnosti, opakujte v pořadí podle návodu")
 

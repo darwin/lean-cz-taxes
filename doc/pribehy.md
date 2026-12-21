@@ -26,8 +26,8 @@ Přechod na skutečné výdaje mění jediné pole. První pásmo je samostatná
 
 <!-- overit -->
 ```bash
-./cz-tax diff examples/scenare/osvc.md
-./cz-tax run examples/scenare/osvc.md
+./berne porovnej examples/scenare/osvc.md
+./berne spocitej examples/scenare/osvc.md
 ```
 
 V tabulce projděte nejprve roční daň a obě pojistná, potom čistý tok.
@@ -40,7 +40,7 @@ Sloupec rozdílu níže porovnává, kolik zbude ze stejného půlmilionu před 
 | První pásmo | 109 928 Kč | 390 072 Kč | +86 092 Kč |
 
 Z čeho se skládá rozdíl **31 896 Kč** u skutečných výdajů? Příkaz
-`./cz-tax diff examples/scenare/osvc.md --detail` v terminálu ukáže pokles daně o 15 000 Kč,
+`./berne porovnej examples/scenare/osvc.md --detail` v terminálu ukáže pokles daně o 15 000 Kč,
 zdravotního pojistného o 836 Kč a důchodového pojistného o 16 060 Kč. Stejný rozpis najdete
 v [HTML zprávě](nastroje.md#zpráva-o-variantách) pod variantou „Skutečné výdaje“.
 
@@ -77,9 +77,9 @@ protože chybí sražené zálohy. K zodpovězení otázky je uživatel nepotře
 
 <!-- overit -->
 ```bash
-./cz-tax show examples/scenare/domacnost.md
-./cz-tax diff examples/scenare/domacnost.md --ucel dan --strict
-./cz-tax run examples/scenare/domacnost.md --ucel dan --strict
+./berne ukaz examples/scenare/domacnost.md
+./berne porovnej examples/scenare/domacnost.md --ucel dan --prisne
+./berne spocitej examples/scenare/domacnost.md --ucel dan --prisne
 ```
 
 | Co sledujete | Prodej za 100 000 Kč | O korunu víc |
@@ -114,8 +114,8 @@ chybějí podklady k přehledům. Agent o tom ví z poznámek výpočtu.
 
 <!-- overit -->
 ```bash
-./cz-tax years examples/scenare/roky.md --ucel dan --strict
-./cz-tax show examples/scenare/roky.md --json
+./berne roky examples/scenare/roky.md --ucel dan --prisne
+./berne ukaz examples/scenare/roky.md --json
 ```
 
 | Rok | Přenesená ztráta | Skutečně uplatněno | Zbývá do dalšího roku | Daň po bonusu |

@@ -42,7 +42,7 @@ class ScenarioTests(ScenarioCase):
         strict = self.cli("run", unknown, "--ucel", "doplatek", "--json", "--souhrn", "--strict", error=True)
         self.assertEqual(json.loads(strict)["chyby"][0]["id"], "dan.zalohy")
         for flags in [[], ["--json", "--vety"], ["--json", "--detail"]]:
-            proc = subprocess.run([ROOT / "cz-tax", "run", path, "--souhrn", *flags], capture_output=True)
+            proc = subprocess.run([ROOT / "berne", "run", path, "--souhrn", *flags], capture_output=True)
             self.assertEqual(proc.returncode, 2)
             self.assertIn(b"--souhrn", proc.stderr)
 
@@ -68,15 +68,15 @@ varianta Odhad z Plán
         self.assertNotIn("600000", text)
 
     def test_help_and_usage(self):
-        for command in ["check", "diff", "show", "run", "years", "compile", "report"]:
+        for command in ["over", "porovnej", "ukaz", "spocitej", "roky", "preloz", "zprava"]:
             help_text = self.cli(command, "--help")
             self.assertEqual(help_text.count("Použití:"), 1)
-            self.assertIn(f"./cz-tax {command} examples/scenare/", help_text)
+            self.assertIn(f"./berne {command} examples/scenare/", help_text)
             self.assertIn("--root", help_text)
-            self.assertIn("--html" if command == "report" else "--json", help_text)
+            self.assertIn("--html" if command == "zprava" else "--json", help_text)
         self.assertIn("doc/rychly-start.md", self.cli("-h"))
         for args in [["preklep"], ["run"], ["diff", "soubor.md", "--root"]]:
-            p = subprocess.run([ROOT / "cz-tax", *args], cwd=self.root, capture_output=True, text=True)
+            p = subprocess.run([ROOT / "berne", *args], cwd=self.root, capture_output=True, text=True)
             self.assertEqual((p.returncode, p.stdout), (2, ""))
             self.assertIn("chyba:", p.stderr)
             self.assertNotIn("Traceback", p.stderr)
@@ -418,9 +418,9 @@ varianta Nabídka z Plán
             error = json.loads(self.cli("init", "nový.md", *args, "--json", error=True))
             self.assertFalse(error["ok"])
             self.assertEqual(error["chyby"][0]["druh"], "init")
-        self.assertIn("init --list", self.cli("init", error=True))
+        self.assertIn("zaloz --seznam", self.cli("init", error=True))
         for args, hint in [(["--sablona", "../cizí"], "--sablona"), (["a.md", "--out", "b.md"], "zároveň")]:
-            result = subprocess.run([ROOT / "cz-tax", "init", *args, "--json"], cwd=self.root,
+            result = subprocess.run([ROOT / "berne", "init", *args, "--json"], cwd=self.root,
                                     capture_output=True, text=True)
             self.assertEqual((result.returncode, result.stdout), (2, ""))
             issue = json.loads(result.stderr)["chyby"][0]
@@ -494,8 +494,8 @@ varianta Nabídka z Plán
         for entry in result["roky"]:
             one = run_model({"rok": entry["rok"], "varianty": [entry["vstup"]]})["varianty"][0]
             self.assertEqual(one["castky"], entry["castky"])
-        self.assertIn("years", self.cli("run", path, error=True))
-        self.assertIn("run", self.cli("years", EXAMPLES / "domacnost.md", error=True))
+        self.assertIn("roky", self.cli("run", path, error=True))
+        self.assertIn("spocitej", self.cli("years", EXAMPLES / "domacnost.md", error=True))
 
     def test_annual_fields_and_estimates(self):
         path = self.write("""roky

@@ -3,7 +3,7 @@
 [Dokumentace](README.md) · [Tahák](tahak.md) · [Scénáře](scenare.md) · [Vstupy](vstup.md) · [Výsledky](vystup.md)
 
 Zjistíte, kolik živnostníkovi zbude ze zakázky za 200 000 Kč navíc. Použijete syntetický
-[příklad OSVČ](../examples/scenare/osvc.md). Otevřete terminál v kořeni projektu, kde leží `cz-tax`.
+[příklad OSVČ](../examples/scenare/osvc.md). Otevřete terminál v kořeni projektu, kde leží `berne`.
 
 ## Instalace
 
@@ -16,22 +16,22 @@ knihovnu. Správnou verzi Leanu vybere `elan` podle [lean-toolchain](../model/le
   V Bashi pak načtěte prostředí příkazem `source "$HOME/.elan/env"`.
 
 ```bash
-./cz-tax build
-./cz-tax doctor
-./cz-tax check examples/scenare/osvc.md
+./berne sestav
+./berne diagnostika
+./berne over examples/scenare/osvc.md
 ```
 
-Příkaz `build` spustí Lake v adresáři [model/](../model/README.md). Při prvním spuštění může `elan`
-stáhnout potřebnou verzi Leanu. Příkaz `doctor` zkontroluje verzi Pythonu, dostupnost nástrojů Lean a Lake
+Příkaz `sestav` spustí Lake v adresáři [model/](../model/README.md). Při prvním spuštění může `elan`
+stáhnout potřebnou verzi Leanu. Příkaz `diagnostika` zkontroluje verzi Pythonu, dostupnost nástrojů Lean a Lake
 a shodu programu se zdroji. Při shodě sestaví zkušební doklad s citacemi. Nic neinstaluje.
-Samotné `./cz-tax --version`
+Samotné `./berne --version`
 ukáže verzi projektu, revizi zdrojů a začátek otisku programu `berne-model`. Funguje i před sestavením.
 
-U ukázky OSVČ má `check` potvrdit rok 2026 a tři varianty.
+U ukázky OSVČ má `over` potvrdit rok 2026 a tři varianty.
 První příkaz `verze 1` v souboru určuje [zápis scénáře](scenare.md#verze-zápisu).
 Při změně roku nebo přidání varianty jej ponechte beze změny.
 [Zobrazení v terminálu](scenare.md#výstup-v-terminálu) můžete upravit volbami `--no-color` nebo `--plain`.
-Při dalších úpravách scénáře stačí spouštět `cz-tax`. Po změně zdrojů Leanu zopakujte `./cz-tax build`.
+Při dalších úpravách scénáře stačí spouštět `berne`. Po změně zdrojů Leanu zopakujte `./berne sestav`.
 Pro úplnou [kontrolu projektu](overeni.md) příkazem `just check` potřebují vývojáři navíc Bash,
 [just](https://just.systems/man/en/packages.html) a [rumdl ve verzi projektu](vyvoj.md#kontrola-markdownu).
 
@@ -51,12 +51,12 @@ existující soubory před přepsáním.
 
 ```bash
 tar -xzkf ~/berne-model.tar.gz model/.lake/build/bin/berne-model model/.lake/build/berne-model.build.json
-./cz-tax doctor
-./cz-tax check examples/scenare/osvc.md
+./berne diagnostika
+./berne over examples/scenare/osvc.md
 ```
 
 Při shodě programu a zdrojů můžete počítat i bez Leanu. Při změně zdrojů Leanu nebo
-[katalogu polí](gramatika/katalog-v1.json) přeneste aktuální sestavení nebo spusťte `./cz-tax build`
+[katalogu polí](gramatika/katalog-v1.json) přeneste aktuální sestavení nebo spusťte `./berne sestav`
 na stroji s Leanem. Stejný příkaz obnoví záznam po přímém `lake build`.
 [Jak kontrola funguje](rozhodnuti/0031-2026-12-20-sestaveny-model.md)
 
@@ -66,32 +66,33 @@ Pro aktuální terminál stačí načíst skript z kořene projektu. Vyberte ř�
 
 | Shell | Příkaz |
 | --- | --- |
-| fish | `./cz-tax completion fish \| source` |
-| zsh se zapnutým doplňováním (`compinit`) | `source <(./cz-tax completion zsh)` |
-| Bash | `source <(./cz-tax completion bash)` |
+| fish | `./berne doplnovani fish \| source` |
+| zsh se zapnutým doplňováním (`compinit`) | `source <(./berne doplnovani zsh)` |
+| Bash | `source <(./berne doplnovani bash)` |
 
-Po `./cz-tax run examples/scenare/osvc.md --ucel dop` stiskněte Tab. Shell doplní `doplatek`.
-Podobně `./cz-tax init --sablona zam` doplní název šablony `zamestnani`. Soubory doplňuje shell.
+Skript nabízí [české a anglické názvy](prikazy.md) pro `berne` i původní `cz-tax`.
+Po `./berne spocitej examples/scenare/osvc.md --ucel dop` stiskněte Tab. Shell doplní `doplatek`.
+Podobně `./berne zaloz --sablona zam` doplní název šablony `zamestnani`. Soubory doplňuje shell.
 
 ## 1. Porovnejte tři varianty
 
 <!-- overit -->
 ```bash
-./cz-tax diff examples/scenare/osvc.md
+./berne porovnej examples/scenare/osvc.md
 ```
 
 První srovnání mění způsob uplatnění výdajů. Při stejných tržbách a nákladech vycházejí
 skutečné výdaje o **31 896 Kč** lépe. Druhé srovnání předpokládá první pásmo paušálního
 režimu už od ledna. [Co jsme o živnostníkovi předpokládali](pribehy.md)
 
-Celé částky zobrazí `./cz-tax run examples/scenare/osvc.md`.
+Celé částky zobrazí `./berne spocitej examples/scenare/osvc.md`.
 
 ![Terminál s roční daní, oběma pojistnými, odvody a čistým tokem](obrazky/terminal.png)
 
 ## 2. Uložte vlastní kopii
 
 Pokračujeme s vyplněnou ukázkou. Pro vlastní údaje můžete kdykoli spustit
-[`./cz-tax init`](podklady.md#začněte-šablonou) a získat scénář s otazníky.
+[`./berne zaloz`](podklady.md#začněte-šablonou) a získat scénář s otazníky.
 
 Vytvořte si soukromou složku mimo projekt. Pokud v ní soubor `plan.md` už máte,
 vyberte jiné jméno. Příkaz `cp -n` existující soubor zachová.
@@ -124,8 +125,8 @@ Zadáváte **nové roční součty**. Pole `osvc.zivnost` určuje příjmy pro v
 ## 3. Ověřte změnu
 
 ```bash
-./cz-tax check ~/moje-dane/2026/plan.md
-./cz-tax diff ~/moje-dane/2026/plan.md
+./berne over ~/moje-dane/2026/plan.md
+./berne porovnej ~/moje-dane/2026/plan.md
 ```
 
 Kontrola teď ohlásí čtyři varianty. V posledním řádku tabulky jsou změny v Kč
@@ -141,8 +142,8 @@ Další zakázka    Skutečné výdaje   +69 706     +130 294
 ```
 
 Z dalších 200 000 Kč tedy po zvýšení odvodů o 69 706 Kč zbude **130 294 Kč navíc**.
-Pokud se částka liší, ověřte přes `./cz-tax show ~/moje-dane/2026/plan.md`, odkud se převzaly
-příjmy a výdaje. Volba `--detail` zobrazí u `diff` změny jednotlivých polí a u `run` mezivýsledky.
+Pokud se částka liší, ověřte přes `./berne ukaz ~/moje-dane/2026/plan.md`, odkud se převzaly
+příjmy a výdaje. Volba `--detail` zobrazí u `porovnej` změny jednotlivých polí a u `spocitej` mezivýsledky.
 
 [Jak číst výsledky](vystup.md) · [Jak psát vlastní scénáře](scenare.md) ·
 [Příběh jedné korekce](halere.md) · [Další návody](README.md)

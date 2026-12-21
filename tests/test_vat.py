@@ -200,7 +200,7 @@ class VatTests(unittest.TestCase):
         first, second = [compare(read_business({"rok": y, "dph": evidence})) for y in (2026, 2027)]
         self.assertEqual((first["prijmy"], first["ziskSro"], first["dph"]["penize"]["tok"]), (0, 1000, 0))
         self.assertEqual((second["prijmy"], second["ziskSro"], second["dph"]["penize"]["tok"]), (1000, 0, 1000))
-        rows = json.loads(subprocess.check_output([ROOT / "cz-tax", "dph", ROOT / "examples/scenare/dph.md",
+        rows = json.loads(subprocess.check_output([ROOT / "berne", "dph", ROOT / "examples/scenare/dph.md",
                                                    "--json", "--formy"]))["varianty"]
         self.assertEqual([x["penize"]["tok"] for x in rows], [6000, 8100])
         for row in rows:
