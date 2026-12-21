@@ -24,3 +24,18 @@ run_cmd do
     for ref in actual do
       if cited.contains ref && !refs.contains ref.toString then
         throwError "Chybi vazba {key} na {ref}"
+
+-- Kontrola axiomu musi odmitnout dukaz, ktery jadro samo neoverilo, i kdyz je skryty v pomocnem kroku.
+axiom assumed : 1 + 1 = 3
+private theorem compiled : 2 + 2 = 4 := by native_decide
+theorem viaAssumed : 3 = 1 + 1 := assumed.symm
+def viaCompiled : { n : Nat // n = 4 } := ⟨2 + 2, compiled⟩
+theorem viaKernel : 2 + 2 = 4 := by decide +kernel
+theorem viaStandard (p q : Prop) (h : p ↔ q) : p = q ∨ ¬ p := .inl (propext h)
+
+run_cmd Lean.Elab.Command.liftCoreM do
+  for name in [``assumed, ``viaAssumed, ``compiled, ``viaCompiled] do
+    if (← CzTax.Proofs.extraAxioms name).isEmpty then throwError "Kontrola axiomu propustila {name}"
+  for name in [``viaKernel, ``viaStandard, ``CzLaw.Zdp.Dpfo.tax16_marginal] do
+    let extra ← CzTax.Proofs.extraAxioms name
+    unless extra.isEmpty do throwError "Kontrola axiomu odmitla {name}: {extra}"

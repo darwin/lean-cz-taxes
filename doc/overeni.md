@@ -153,10 +153,15 @@ Zvlášť se spouští zkouška změnou konstant i srovnání s [OECD](#hromadn�
 `./berne sestav` ověří jádrem Leanu všechny věty modelu. Jejich přehled s konkrétními částkami uvádí
 [Co model počítá a dokazuje](vysledky.md).
 
+Při každém sestavení [kontrola axiomů](../model/CzTax/Proofs.lean) projde všechny deklarace knihoven
+včetně soukromých pomocných kroků. Povoluje jen tři standardní axiomy Leanu `propext`, `Quot.sound`
+a `Classical.choice`. Nedokončený důkaz přes `sorry`, vlastní axiom nebo `native_decide`, které spoléhá
+na překladač, sestavení zastaví a vypíše dotčené deklarace.
+
 `model/.lake/build/bin/berne-model vety` vypíše katalog z téhož sestavení. [Kontrola v Leanu](../tests/Proofs.lean)
-ověří existenci každé věty a shodu vazeb s jejím výrokem. [Testy dokladu](../tests/test_proofs.py)
-navíc porovnají veřejné deklarace ve zdrojích, druhy a umístění vět, zachování důkazů ve snímku
-a [rozsah důkazů po korekcích](vystup.md#věty-k-použitým-pravidlům).
+ověří existenci každé věty, shodu vazeb s jejím výrokem a na záporných vzorcích i kontrolu axiomů.
+[Testy dokladu](../tests/test_proofs.py) navíc porovnají veřejné deklarace ve zdrojích, druhy a umístění vět,
+zachování důkazů ve snímku a [rozsah důkazů po korekcích](vystup.md#věty-k-použitým-pravidlům).
 
 ### Citace
 

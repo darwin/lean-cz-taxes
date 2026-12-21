@@ -19,7 +19,7 @@ python3 -I tests/test_cli.py
 
 | Oblast | Testy |
 | --- | --- |
-| Doklady | [Existence vět v Leanu](Proofs.lean), [vazby na použitá pravidla, zpráva a snímek](test_proofs.py) |
+| Doklady | [Existence vět a povolené axiomy v Leanu](Proofs.lean), [vazby na použitá pravidla, zpráva a snímek](test_proofs.py) |
 | Výpočty | [Příkazy modelu](test_cli.py), [firmy](test_business.py), [DPH](test_vat.py) a [propojené subjekty](test_linked.py) |
 | Scénáře | [Zápis a výsledky](test_scenarios.py), [výpis brokera](test_broker.py) a [plánování a snímky](test_planning.py) |
 | E2E | [Předání plánu a přehrání doložených výpočtů](test_e2e.py) · [komentované rozhovory](../examples/rozhovory.md) |

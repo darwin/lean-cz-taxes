@@ -19,6 +19,29 @@ def selection? (env : Environment) (name : Name) : Option (Name × Name) := do
   if name.isInternal || env.isProjectionFn name || Meta.isInstanceCore env name then none
   else some (lib, mod)
 
+/-- Zakladni axiomy, na kterych stoji standardni knihovna Leanu. Vlastni axiom, `sorry` ani
+`native_decide`, ktere veri prekladaci misto jadru, mezi ne nepatri. -/
+def standardAxioms : List Name := [``propext, ``Quot.sound, ``Classical.choice]
+
+/-- Ostatni axiomy, na kterych deklarace stoji primo i pres pomocne vety a definice. -/
+def extraAxioms (name : Name) : CoreM (List Name) := do
+  return (← collectAxioms name).toList.filter (!standardAxioms.contains ·)
+
+/-- Prochazi i soukrome vety a definice, aby se nepovoleny axiom neskryl v pomocnem kroku. -/
+def checkAxioms : CoreM Unit := do
+  let env ← getEnv
+  let mut errors := []
+  for (name, _) in env.constants.toList do
+    let some idx := env.getModuleIdxFor? name | continue
+    let mod := env.header.moduleNames[idx.toNat]!
+    unless libraries.any (·.isPrefixOf mod) do continue
+    let extra ← extraAxioms name
+    unless extra.isEmpty do errors := s!"{name} ({mod}): {extra}" :: errors
+  unless errors.isEmpty do
+    throwError "Nepovolene axiomy:\n{"\n".intercalate (errors.mergeSort)}"
+
+run_cmd Lean.Elab.Command.liftCoreM checkAxioms
+
 private def hasParameter : Expr → Bool
   | .mdata _ e | .letE _ _ _ e _ => hasParameter e
   | .forallE .. => true
