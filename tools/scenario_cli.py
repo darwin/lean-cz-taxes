@@ -331,7 +331,7 @@ def view_options(parser, standalone=False):
 def command_parser():
     parser = ScenarioParser(
         prog="berne",
-        description="Berně počítají české daně a pojistné ze scénáře v Markdownu. Vstupní soubory zůstanou beze změny.",
+        description="Ze scénáře v Markdownu spočítáte české daně a pojistné. Vstupní soubory zůstanou beze změny.",
         epilog="Začněte příkazem ./berne porovnej examples/scenare/osvc.md. Návod najdete v doc/rychly-start.md.")
     parser.add_argument("--version", nargs=0, action=doctor.Version, help="verze, revize zdrojů a otisk sestaveného modelu")
     commands = parser.add_subparsers(dest="command", title="Příkazy", metavar="PŘÍKAZ")

@@ -403,7 +403,7 @@ def html(receipt, parts):
             body.append(details(proofs.TITLE, intro + search + "<ul>" + rows + "</ul>", anchor="proofs"))
         elif part[0] != "Rozsah a předpoklady":
             body.append(appendix(*part))
-    body.append(f'</section></main><footer><span>Berně · Výpočet podle zadaných podkladů · {mode_link}</span>'
+    body.append(f'</section></main><footer><span>Výpočet podle zadaných podkladů · {mode_link}</span>'
                 '<a href="#top">Nahoru ↑</a></footer>')
     return (f'<!DOCTYPE html>\n<html lang="cs"><head><meta charset="utf-8">\n'
             f'<meta name="viewport" content="width=device-width, initial-scale=1">\n'

@@ -233,7 +233,7 @@ function draw(){
 }
 $("year").textContent=plan.rok+(ukazka?" · Smyšlený příklad":" · Soukromý plán");
 $("demo").hidden=!ukazka;
-$("foot").textContent="Berně · "+rows.length+" předpočítaných variant · Funguje bez připojení. Soubor obsahuje i vstupní částky. Nic neodesílá.";
+$("foot").textContent=rows.length+" předpočítaných variant · Funguje bez připojení. Soubor obsahuje i vstupní částky. Nic neodesílá.";
 $("choices").addEventListener("change",draw);
 $("pin").onclick=()=>{base=current;draw()};
 function reset(){

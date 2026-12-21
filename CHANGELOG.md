@@ -17,8 +17,8 @@
 
 - Samotné `./berne` nově vypíše [první kroky](doc/rychly-start.md) a skončí úspěšně. Úplná nápověda
   zůstává pod `./berne --help`. Nabídka `./berne zaloz --seznam` v terminálu zkrátí souvislé roky na rozsah.
-- Při překlepu ve volbě nabídnou Berně opravu podle zadaného příkazu. V terminálu přidají příkaz pro jeho nápovědu.
-- Nástroj **Berně** spustíte přes `./berne`. [České i anglické příkazy a volby](doc/prikazy.md)
+- Při překlepu ve volbě nástroj navrhne opravu podle zadaného příkazu. V terminálu přidá příkaz pro zobrazení nápovědy.
+- Nástroj spustíte přes `./berne`. [České i anglické příkazy a volby](doc/prikazy.md)
   zůstávají rovnocenné. Dosavadní `./cz-tax` funguje dál. Doplňování v shellu obnovíte podle
   [návodu](doc/rychly-start.md#doplňování-příkazů).
 - Pro přísnou kontrolu nahraďte ve skriptech `--prisne` volbou `--striktni`. Původní český název vyvolá chybu

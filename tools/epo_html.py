@@ -99,7 +99,7 @@ def render(data):
 <div class="print-title">Berně · {report} · {title}</div>
 <div id="warnings">{notes}</div>
 <div class="paper {form_class}">{sheet}</div></div></div>
-<div id="list"><header><div class="kicker"><b>Berně</b> {title}</div>
+<div id="list"><header><div class="kicker">{title}</div>
 <h1>{headline}</h1><p>{intro}</p>{notes}{remark}</header>
 <div id="bar" hidden><label><input id="filter" type="checkbox">{label}</label>
 <label><input id="pending" type="checkbox">Jen zbývající</label>

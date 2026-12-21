@@ -1,10 +1,10 @@
-# Berně – příkazy a volby
+# Příkazy a volby
 
 [Dokumentace](README.md) · [První výpočet](rychly-start.md) · [Scénáře](scenare.md) · [Výsledky](vystup.md)
 
 Samotné `./berne` ukáže první kroky a ukázkový příkaz. Všechny příkazy vypíše `./berne --help`.
 Pro volby konkrétního příkazu přidejte `--help` za jeho název, například `./berne porovnej --help`.
-Při překlepu ve volbě nabídnou Berně podobný název z možností daného příkazu. Opravu zadejte sami.
+Při překlepu ve volbě vám nástroj nabídne podobný název z možností daného příkazu. Opravu zadejte sami.
 
 České i anglické příkazy a volby mají trvalou podporu. Můžete je kombinovat.
 Následující příkazy vrátí stejný [stručný výsledek](vystup.md#stručný-výsledek-pro-agenta).
@@ -60,7 +60,7 @@ Pro roční výsledky je k dispozici [stručný JSON](vystup.md#stručný-výsle
 
 Pro [EPO](epo.md) vyberte jednu roční variantu DPFO bez odhadu pravidel.
 V propojeném plánu uveďte `--subjekt ID` jedné osoby a `--varianta NÁZEV`.
-Při načtení pracovního XML se formulář pozná ze souboru. Jinak Berně zvolí plné přiznání podle roku.
+Při načtení pracovního XML se formulář pozná ze souboru. Bez XML je výchozí volbou plné přiznání pro daný rok.
 Pro zkrácené přiznání použijte u `epo navod` nebo `epo export` volbu z posledního sloupce.
 
 <!-- epo -->

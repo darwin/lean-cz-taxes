@@ -19,7 +19,6 @@ main { max-width: 990px; margin: auto; padding: 2rem 1rem; overflow-wrap: anywhe
 main [hidden], .copy { display: none }
 header { padding: .5rem .3rem 0 }
 .kicker, small, footer, p, #bar { color: var(--dim) }
-.kicker b { color: var(--accent); margin-right: .65rem }
 h1 { margin: .55rem 0; font-size: clamp(1.6rem, 5vw, 2.2rem); line-height: 1.15; letter-spacing: -.035em }
 p { margin: .45rem 0 }
 .notice { padding: .5rem .8rem; border-left: 3px solid; margin: .8rem 0 }
