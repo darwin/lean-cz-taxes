@@ -106,14 +106,15 @@ def parseVariant (p : Params) (j : InputObj) (fallback : String) (mode : ViewInp
   let signed ← fact "prohlaseniUVsech"
   let declared := !work.wages.any (fun w => !w.signed && !w.separate p && w.gross > 0) &&
     !work.agreements.any (fun g => !g.signed && !g.finalWithholding p)
-  if detailed && (concurrent.any (· != overlap) || signed.any (· != declared)) then
+  -- § 38k odst. 7: prohlaseni lze doplnit do 15. unora, mesicni zaloha se tim nemeni.
+  if detailed && (concurrent.any (· != overlap) || (signed == some false && declared)) then
     throw s!"{filing.path}: nesouhlasí s pracovními vztahy"
   return {
     name, input := .obj j.fields, view := view.map (·.record), separateIncome, foreignGeneral, foreignSeparate, properties := ← parsePropertySales p j, taxpayer, flow,
     premiums, flat, payments, employment := work
     includeWithholding
     concurrent := if detailed then some overlap else concurrent
-    signed := if detailed then some declared else signed
+    signed := if detailed then some (declared || signed == some true) else signed
     obzp := ← parseObzp p j work }
 
 def Variant.hasFlatTax (v : Variant) (p : Params) : Bool :=

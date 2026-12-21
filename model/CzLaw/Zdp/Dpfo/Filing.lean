@@ -32,7 +32,8 @@ inductive FilingReason where
   deriving Repr, DecidableEq
 
 /-- § 38g odst. 1 a 2 a od roku 2026 odst. 7: vysledek pro tuzemskeho rezidenta. Srazkove prijmy jsou
-vyloucene pred pripadnou dobrovolnou volbou podle § 36 odst. 6. -/
+vyloucene pred pripadnou dobrovolnou volbou podle § 36 odst. 6. Prohlaseni zahrnuje i dodatecne
+podle § 38k odst. 7. -/
 -- MODEL: [annual.filing] bez zahranici, zvlastnich duvodu odstavcu 3 az 6 a dodaneni drivejsich osvobozeni.
 -- MODEL: [annual.filing-separate] prijmy podle § 6 odst. 4 nezahrnute do priznani povinnost podat priznani nezakladaji ani od roku 2027, kdy uz nejsou zdaneny srazkou (doc/otazky.md, otazka 14).
 def filingReason (t : Taxpayer) (concurrent signed : Option Bool)

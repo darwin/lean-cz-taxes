@@ -394,6 +394,9 @@ Vstupy · [Zaměstnání a dohody](vstup/prijmy.md#zaměstnání-a-dohody)
 - Při souběhu s OSVČ odvodí model z mezd výchozí úhrn vyměřovacích základů pro společné maximum (§ 15a odst. 6) a pro
   rozpis zdravotních záloh měsíce, ve kterých zdravotní vyměřovací základ po případném doplatku dosahuje minimální mzdy
   (§ 3 odst. 6 a § 3a odst. 3 písm. b) zákona č. 592/1992 Sb.). Zaměstnání musí pokrýt celý měsíc.
+- Měsíce s prohlášením a slevami přebíráme ze vstupu. Včasný podpis a doložení nároku (§ 38k odst. 1 a 4)
+  nekontrolujeme. Dodatečné prohlášení podle odstavců 5 a 7 [potvrzuje uživatel](vstup/platby.md#přiznání-platby-a-peněžní-tok).
+  Ovlivní jen povinnost podat přiznání, měsíční zálohy se nezmění.
 - [Rozpis vztahů](vstup/prijmy.md#více-vztahů-a-dpč) počítá jednoho tuzemského zaměstnance ve variantě.
   V letech 2020–2027 sčítá v měsíci po plátcích DPP samostatně, pro zdravotní pojištění DPČ
   samostatně a pro sociální všechna zaměstnání malého rozsahu společně. Daň mimo DPP

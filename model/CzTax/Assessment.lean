@@ -77,7 +77,7 @@ def filingLabel (p : Params) (a : Assessment) : String := Id.run do
   let overlap := payers.any fun (m, p) => payers.any fun (n, q) => m == n && p != q
   let complete := v.taxpayer.employment = 0 || !wages.isEmpty
   let knownUnsigned := agreements.any (!·.signed) || wages.any (!·.signed)
-  let signed := if knownUnsigned then some false else v.signed.orElse fun _ =>
+  let signed := if knownUnsigned && v.signed != some true then some false else v.signed.orElse fun _ =>
     if complete then some true else none
   let employers := v.concurrent.orElse fun _ => if complete && !overlap then some false else none
   let t := { v.forIncomeTests with employment := v.taxpayer.employment + agreementWages agreements false p }

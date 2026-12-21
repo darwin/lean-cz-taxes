@@ -32,7 +32,8 @@ def annual_evidence(year):
 
 
 def expect_earlier_periods(result):
-    """Pro puvodni doklady 0019, 0023 a 0024 doplnime jen zmeny souvisejici s roky 2020 az 2024."""
+    """Pro puvodni doklady 0019, 0023 a 0024 doplnime jen zmeny souvisejici s roky 2020 az 2024
+    a pozdeji pridanou citaci."""
     for doc in snapshots.documents(result):
         citations, catalogue = annual_evidence(doc["rok"])
         rules = doc["pravidla"]
@@ -53,6 +54,12 @@ def expect_earlier_periods(result):
                 for view in row.get("pouziteVyklady", []):
                     if view["otazka"] == "derivatives.grouping":
                         view["roky"][:0] = [2020, 2021, 2022, 2023, 2024]
+        # Povinnost podat priznani nove cituje dodatecne prohlaseni podle § 38k odst. 7.
+        key = "CzLaw.Zdp.Dpfo.filingReason"
+        if key in rules:
+            quotes = [q for ids, q in citations if key in ids]
+            index, = [i for i, q in enumerate(quotes) if "§ 38k odst. 7" in q["ustanoveni"]]
+            rules[key].insert(index, quotes[index])
         # Nova deklarace zachovava halere solidarniho zvyseni pred zapoctem.
         credit = "CzLaw.Zdp.Dpfo.beforeCredit"
         if "CzLaw.Zdp.Dpfo.computeCredited" in rules:

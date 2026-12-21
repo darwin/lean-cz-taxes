@@ -30,7 +30,11 @@ potřebný údaj.
 
 V [rozpisu `prace`](prijmy.md#více-vztahů-a-dpč) určí model souběh podle jednotlivých dnů
 a prohlášení podle vztahů. U navazujících zaměstnání v jednom měsíci tedy záleží na `od` a `do`.
-Pokud uvedete i příznaky v `priznani`, musí odpovídat rozpisu.
+Pokud uvedete i příznaky v `priznani`, musí odpovídat rozpisu. Výjimkou je `prohlaseniUVsech: true`.
+
+Kdo prohlášení za chybějící měsíce podepsal dodatečně, nejpozději do 15. února následujícího roku, zadá u těchto
+měsíců `prohlaseni: false` a v `priznani` hodnotu `prohlaseniUVsech: true` (§ 38k odst. 7). Měsíční zálohy zůstanou
+bez slev a povinnost podat přiznání z důvodu chybějícího prohlášení nevznikne.
 
 ### Zaplacené zálohy
 

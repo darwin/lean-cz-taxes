@@ -2372,6 +2372,24 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(rows["podat priznani § 38g"], ["chybi soubeh platcu", "ne (vyjimka zamestnance)",
                          "ano (dalsi prijmy)", "ano (danova ztrata)", "ano (soubeh platcu)", "chybi prohlaseni"])
 
+    def test_late_declaration(self):
+        """§ 38k odst. 7: prohlaseni podepsane do 15. unora zaklada vyjimku i pro drivejsi mesice."""
+        months = range(1, 13)
+        wages = {"mzdyPoMesicich": [dict(mesic=m, hrubaMzda=30000, prohlaseni=m > 3) for m in months]}
+        jobs = {"prace": dict(osoba=1, vztahy=[
+            dict(platce=1, vztah=1, mesic=m, druh="pomer", sjednano=30000, castka=30000, prohlaseni=m > 3,
+                 slevy=m > 3) for m in months])}
+        late = {"priznani": {"prohlaseniUVsech": True}}
+        for year in (2020, 2026, 2027):
+            for work in (wages, jobs):
+                with self.subTest(year=year, work=list(work)):
+                    rows = self.table(work, {**work, **late}, year=year)
+                    self.assertEqual(rows["podat priznani § 38g"], ["ano (bez prohlaseni)", "ne (vyjimka zamestnance)"])
+                    self.assertEqual(*rows["mzda 1: zaloha po slevach"])
+        signed = {"prace": dict(osoba=1, vztahy=[dict(jobs["prace"]["vztahy"][11])])}
+        self.assert_error(self.calculate({"varianty": [dict(signed, priznani={"prohlaseniUVsech": False})]}), 1,
+                          "pracovními vztahy")
+
     def test_payroll_by_payer(self):
         def job(payer, contract=1, **fields):
             return dict({"platce": payer, "vztah": contract, "mesic": 1, "druh": "pomer", "sjednano": 30000,
