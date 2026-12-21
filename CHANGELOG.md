@@ -8,6 +8,8 @@
   [podklady ke mzdě, úrokům a pojistnému OSVČ](doc/podklady.md#podklady-pro-rok-2020).
 - V terminálu ukáže `roky` [přenosy ztrát a záloh](doc/scenare.md#výstup-v-terminálu) podle roku původu
   a použití. Přepínač `--detail` doplní zdroje částek. [Dílna přes osm let](examples/scenare/roky-historie.md)
+- V [propojené řadě let](doc/scenare.md#propojená-řada-let) porovnáte roky vedle sebe za každou osobu
+  i firmu. Samostatná tabulka ukáže přenosy, které čekají na potvrzení.
 - Příkazy EPO podporují přiznání za roky 2020 až 2026. [Kódy formulářů podle roku](doc/prikazy.md#formuláře-epo-podle-roku)
   najdete i v `./berne epo --help`.
 

@@ -428,7 +428,7 @@ def vat_command(data, args):
 def execute(args, document, notify, term=None):
     if document.series:
         import linked_years
-        return linked_years.execute(args, document, notify)
+        return linked_years.execute(args, document, notify, term)
     if args.command == "years":
         raise document.site.error("Pro roční plán použijte spocitej.")
     notify("Počítám propojené subjekty")
@@ -473,7 +473,9 @@ def execute(args, document, notify, term=None):
         output = compact(term, result, args.command)
     else:
         output = text(result, args.command, getattr(args, "detail", False))
+        if term:
+            output = term.block(output)
     if getattr(args, "vety", False):
         import proofs
-        output += proofs.appendix(result)
+        output += proofs.appendix(result, term=term)
     return output

@@ -82,6 +82,15 @@ class Terminal:
     def line(self, text, style=""):
         return "\n".join(self.paint(part, style) for part in wrap(safe(text), self.columns))
 
+    def block(self, text):
+        """U vice radku podrzime odsazeni i na pokracovani dlouhych radku."""
+        lines = []
+        for line in text.split("\n"):
+            body = line.lstrip(" ")
+            indent = " " * min(len(line) - len(body), max(0, self.columns - 2))
+            lines.extend(indent + part for part in wrap(safe(body), self.columns - len(indent)))
+        return "\n".join(lines)
+
     def pair(self, label, value, style="bold", value_style=""):
         label = safe(label)
         value = safe(value)

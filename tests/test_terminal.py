@@ -315,6 +315,47 @@ class TerminalTests(TerminalCase):
         args = ("roky", source, "--detail", "--plain")
         self.assertEqual(self.tty(*args)[0], self.cli(*args))
 
+    def test_linked_years(self):
+        source = EXAMPLES / "roky-holdingu.md"
+        summary = self.tty("roky", source, NO_COLOR="1")[0]
+        self.fits(summary, 80)
+        self.assertIn("Most [most] → Most investice [most]", summary)
+        self.assertRegex(summary, r"DPPO +46 200 +63 000 +63 000")
+        self.assertRegex(summary, r"Přijato po srážkách +0 +85 000 +0")
+        self.assertIn("čeká na výplatu 2026-01-12 · 500 000 Kč", summary)
+        self.assertIn("Přenosy k potvrzení", summary)
+        self.assertRegex(summary, r"2025 → 2026 +most\.dppo\.zalohy +splatnost 2026-06-15 +18 500")
+        self.assertRegex(summary, r"2026 → 2027 +most\.starsiZisk +účetní stav +0")
+        self.assertIn("2026-08-01", summary)
+        self.assertIn("--detail", summary)
+        chosen = self.tty("roky", source, "--subjekt", "dilna", "--ucel", "dppo", NO_COLOR="1")[0]
+        self.assertRegex(chosen, r"DPPO +0 +0 +16 800")
+        self.assertNotIn("most", chosen)
+        self.assertNotIn("Náklady na mzdy", chosen)
+        for flag in ("--plain", "--json"):
+            self.assertEqual(self.tty("roky", source, flag)[0], self.cli("roky", source, flag))
+
+    def test_linked_missing_year(self):
+        from linked_report import compact_years
+        data = json.loads(self.cli("roky", EXAMPLES / "roky-holdingu.md", "--json"))
+        middle = data["roky"][1]
+        middle["vysledek"]["vyber"].remove("most")
+        summary = compact_years(Terminal(80, False), data)
+        self.assertRegex(summary, r"DPPO +46 200 +— +63 000")
+        self.assertNotIn("2026-06-15", summary)
+        self.assertIn("2027-06-15", summary)
+
+    def test_linked_wrapping(self):
+        source = EXAMPLES / "roky-holdingu.md"
+        self.fits(self.tty("roky", source, columns=32)[0], 32)
+        for args in [("roky", source, "--detail"), ("ukaz", source),
+                     ("spocitej", EXAMPLES / "spolecnik.md", "--detail")]:
+            with self.subTest(command=args[0]):
+                output = self.tty(*args, columns=32, NO_COLOR="1")[0]
+                self.fits(output, 32)
+                self.assertEqual("".join(output.split()), "".join(self.cli(*args).split()))
+        self.fits(self.tty("over", source, columns=32)[0], 32)
+
     def test_transfer_sources(self):
         from scenario_views import transfer_table
         term = Terminal(100, False)

@@ -254,8 +254,8 @@ def calculate(data, purpose, subjects, strict, notes=None, *, detailed=False):
     return dict(druh="propojeneRoky", roky=records, kontrola=control)
 
 
-def execute(args, document, notify):
-    from linked_report import text, safe
+def execute(args, document, notify, term=None):
+    from linked_report import compact_years, text, safe
     if args.command not in ("compile", "check", "years", "show"):
         raise document.site.error("Pro tuto řadu let použijte příkaz roky.")
     notify("Počítám propojené roky")
@@ -267,6 +267,8 @@ def execute(args, document, notify):
         raise document.model_error(error) from None
     if args.command == "compile":
         return money_json(document.data)
+    if term and args.command == "years" and not args.detail and not args.json:
+        return compact_years(term, result)
     result["verzeScenare"] = document.version
     lines = []
     labels = {"automaticky": "automaticky", "kPotvrzeni": "k potvrzení", "potvrzeno": "potvrzeno", "zadano": "zadáno"}
@@ -280,6 +282,8 @@ def execute(args, document, notify):
             if section.vat_names:
                 outcome["jmenaRadku"] = {trial["nazev"]: section.vat_names}
         if not args.json:
+            if term and lines:
+                lines.append("")
             lines.append(text(dict(outcome, oddeleno={}), args.command, getattr(args, "detail", False)))
             for t in record["prenosy"]:
                 if t["subjekt"] in outcome["vyber"] and args.command != "check":
@@ -289,4 +293,7 @@ def execute(args, document, notify):
     if args.json and args.command == "check":
         return money_json(dict(ok=True, verzeScenare=document.version, roky=[r["rok"] for r in result["roky"]],
                                kontrola=result["kontrola"]))
-    return money_json(result) if args.json else "\n".join(lines)
+    if args.json:
+        return money_json(result)
+    output = "\n".join(lines)
+    return term.block(output) if term else output

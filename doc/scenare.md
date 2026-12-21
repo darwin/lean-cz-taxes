@@ -502,7 +502,13 @@ V [holdingu přes tři roky](../examples/scenare/roky-holdingu.md) se Most přej
 komu patří lednová platba i loňská daň. Změnou ID vznikne nový subjekt, i kdyby se jmenoval stejně.
 Stejné ID nelze později přidělit jinému druhu subjektu.
 
+V terminálu uvidíte pro každý subjekt tabulku s roky vedle sebe. Například v řádku **Přijato po srážkách**
+má Hana 85 000 Kč až v roce 2026, kdy skutečně dostala peníze. Pomlčka označuje chybějící výsledek.
+Pod tabulkami najdete **Přenosy k potvrzení** včetně splatností záloh. Všechny přenosy a jednotlivé platby
+zobrazíte pomocí `--detail`.
+
 ```sh
+./berne roky examples/scenare/roky-holdingu.md
 ./berne roky examples/scenare/roky-holdingu.md --detail
 ./berne roky examples/scenare/roky-holdingu.md --subjekt dilna --ucel dppo --json
 ./berne ukaz examples/scenare/roky-holdingu.md
@@ -648,7 +654,8 @@ celých 80 000 Kč. Dílna uplatní 50 000 Kč a do roku 2024 přenese zbývají
 U pojistného je před lomítkem základ z přehledu a za ním dosavadní záloha. Pomlčka znamená, že se údaj
 nepřenesl. Jednotlivá pole i zdroje částek ukáže `--detail`.
 
-V propojeném plánu má každý vybraný subjekt vlastní sloupec. Příkaz `spocitej` ukáže výsledky,
+V [propojené řadě let](#propojená-řada-let) má každý vybraný subjekt vlastní tabulku a každý rok vlastní sloupec.
+V ročním propojeném plánu má každý vybraný subjekt vlastní sloupec. Příkaz `spocitej` ukáže výsledky,
 `porovnej` jejich změny. Číslo ve sloupci **Proti** odkazuje na výchozí variantu daného řádku.
 Pomlčka označuje nedostupný rozdíl. Rozpis převodů a ostatních veličin otevřete pomocí `--detail`.
 U průzkumu uvidíte rovnou i přehled voleb.

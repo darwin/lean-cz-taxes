@@ -6,7 +6,7 @@ import re
 import proofs
 from linked import GROUPS, PURPOSES, active_survey, comparable_delta, subject
 from model_cli import money_json
-from presentation import HEADLINES, display, signed
+from presentation import HEADLINES, display, signed, year_list
 from scenario_views import location, notices
 from scenarios import displayed_fields
 from terminal import safe
@@ -57,6 +57,16 @@ def origins(result, row):
         yield target + "  ←  " + ", ".join(paths)
 
 
+def payment_notes(row, key):
+    for payment in row["firmy"][key]["platby"]:
+        if not payment["zaplaceno"]:
+            decision = row["udaje"][key]["rozhodnuti"][payment["rozhodnuti"]]
+            due = decision["platby"][payment["id"]]["den"]
+            yield f"{key} · {payment['id']} · čeká na výplatu {due} · {money(payment['castka'])}"
+        if payment["zbytek"]:
+            yield f"{key} · {payment['id']} · zbytek po zaokrouhlení {money(payment['zbytek'])}"
+
+
 def transfers(row, detail=False):
     for t in row["prevody"]:
         path = f"{t['platce']} → {t['prijemce']} · {t['id']}"
@@ -83,12 +93,7 @@ def transfers(row, detail=False):
             yield (f"{t['platce']} · {t['id']} · ze zdroje {source} {money(part['castka'])} · "
                    f"zůstatek {money(part['zustatek'])}")
     for key, firm in row["firmy"].items():
-        for p in firm["platby"]:
-            if not p["zaplaceno"]:
-                due = row["udaje"][key]["rozhodnuti"][p["rozhodnuti"]]["platby"][p["id"]]["den"]
-                yield f"{key} · {p['id']} · čeká na výplatu {due} · {money(p['castka'])}"
-            if p["zbytek"]:
-                yield f"{key} · {p['id']} · zbytek po zaokrouhlení {money(p['zbytek'])}"
+        yield from payment_notes(row, key)
         for c in firm["kontrolyDrzby"]:
             line = f"{key} → {c['prijemce']} · kontrola {c['id']} · {MODE[c['rezim']]}"
             if c["srazka"]:
@@ -195,6 +200,48 @@ def compact(term, result, command):
     headers += [("Δ " if command == "diff" else "") + k for k in keys]
     blocks.append(term.table(headers, rows, right=range(2, len(headers))))
     blocks.extend([notices(term, control), term.line("Další částky, změny a převody zobrazí --detail.", "dim")])
+    return "\n\n".join(filter(None, blocks))
+
+
+def compact_years(term, result):
+    """Radky spojujeme podle ID. Zmena nazvu ani chybejici rok nesmi posunout castky."""
+    periods = [r["rok"] for r in result["roky"]]
+    blocks = [term.line(f"Propojený plán {year_list(periods)} · v Kč", "bold")]
+    variants, pending, notes = [], [], []
+    names, amounts = {}, {}
+    for record in result["roky"]:
+        year, outcome = record["rok"], record["vysledek"]
+        row, = outcome["varianty"]
+        variants.append(term.pair(str(year), row["nazev"]))
+        for key, label, values, _ in views(outcome, row, False):
+            if key in row["firmy"]:
+                notes.extend(term.pair(str(year), note, "warn") for note in payment_notes(row, key))
+            labels = names.setdefault(key, [])
+            if not labels or labels[-1] != label:
+                labels.append(label)
+            fields = amounts.setdefault(key, {})
+            for field, value in values.items():
+                fields.setdefault(field, {})[year] = value
+        for item in record["prenosy"]:
+            if item["stav"] == "kPotvrzeni" and item["subjekt"] in outcome["vyber"]:
+                value = item["hodnota"]
+                shown = "viz --detail" if isinstance(value, (list, dict)) else display(value)
+                pending.append([f"{item['puvod']} → {year}", item["pole"], item["zdroj"], shown])
+        notes.extend(term.pair(str(year), note, "warn") for note in record["poznamky"])
+
+    blocks.append("\n".join(variants))
+    for key, fields in amounts.items():
+        rows = [[LABEL[field], *(display(by_year.get(y)) for y in periods)] for field, by_year in fields.items()]
+        table = term.table(["Položka", *map(str, periods)], rows, right=range(1, len(periods) + 1))
+        blocks.append(term.line(" → ".join(names[key]), "accent") + "\n" + table)
+    if pending:
+        blocks.append(term.line("Přenosy k potvrzení", "warn") + "\n" +
+                      term.table(["Roky přenosu", "Pole", "Důvod", "Hodnota"], pending, right=(3,)))
+    # Upozorneni k prenosum uz jsou v tabulce i s hodnotou a duvodem.
+    control = result["kontrola"]
+    warnings = [w for w in control["upozorneni"] if w["id"] != "prenos.potvrzeni"]
+    blocks.extend([notices(term, dict(control, upozorneni=warnings)), "\n".join(notes),
+                   term.line("Převody, všechny přenosy a další částky zobrazí --detail.", "dim")])
     return "\n\n".join(filter(None, blocks))
 
 
