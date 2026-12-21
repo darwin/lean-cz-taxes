@@ -16,6 +16,7 @@ from fixtures.scenario import EXAMPLES, UNSIGNED_DPP, ScenarioCase
 from model_cli import model_output, read_scenarios, run_model
 from review import annual
 from scenarios import ScenarioError, compile_document
+from years import inherited
 from snapshots import model_paths
 
 class ScenarioTests(ScenarioCase):
@@ -356,8 +357,8 @@ varianta Nabídka z Plán
         catalogue = json.loads(self.cli("zaloz", "--seznam", "--json"))["sablony"]
         choices = {item["sablona"]: item["roky"] for item in catalogue}
         self.assertEqual(set(choices), {p.stem for p in paths})
-        self.assertEqual(choices["roky"], [2021, 2022, 2023, 2024, 2025, 2026])
-        self.assertEqual(choices["zamestnani"], [2021, 2022, 2023, 2024, 2025, 2026, 2027])
+        self.assertEqual(choices["roky"], [2020, 2021, 2022, 2023, 2024, 2025, 2026])
+        self.assertEqual(choices["zamestnani"], [2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027])
         for path, year in ((p, y) for p in paths for y in choices[p.stem]):
             with self.subTest(template=path.name, year=year):
                 args = ["zaloz", "--sablona", path.stem, "--rok", str(year)]
@@ -480,10 +481,29 @@ varianta Nabídka z Plán
         self.assertIn("100 000 → 100 001", difference)
         self.assertIn("čistý tok nelze porovnat", difference)
 
+    def test_2020_interest(self):
+        path = self.write("""roky
+rok 2020
+    zamestnani = 600000
+    povinnePojistne = 202800
+    odpocty.uroky = 200000
+    odpocty.urokyMesicu = 10
+rok 2021 z 2020
+    odpocty.uroky = 50000""")
+        document = compile_document(path)
+        self.assertEqual(document.sections[1].sources["odpocty.urokyStare"], document.sections[0].sources["odpocty.uroky"])
+        data = json.loads(self.cli("roky", path, "--json"))["roky"][1]["vstup"]
+        self.assertNotIn("povinnePojistne", data)
+        self.assertEqual(data["odpocty"], dict(urokyStare=200000, urokyStareMesicu=10, uroky=50000))
+
     def test_earlier_transfers(self):
         years = json.loads(self.cli("roky", EXAMPLES / "roky-historie.md", "--json"))["roky"]
-        self.assertEqual([y["rok"] for y in years], list(range(2021, 2028)))
+        self.assertEqual([y["rok"] for y in years], list(range(2020, 2028)))
         by_year = {y["rok"]: y for y in years}
+        self.assertEqual(by_year[2021]["vstup"]["pojistne"]["duchodoveZalohy"]["dosavadniZaloha"], 2544)
+        self.assertEqual(inherited(dict(zamestnani=120000, povinnePojistne=40560,
+                                        pojistne=dict(ulevaHlavniMesicu=2, ulevaVedlejsiMesicu=4, ulevaZdravotniMesicu=6)), 2020),
+                         dict(zamestnani=120000, pojistne={}))
         self.assertEqual(by_year[2023]["ztraty"], [{"rok": 2022, "uplatneno": 50000, "proDalsiRok": 30000}])
         self.assertEqual(by_year[2024]["ztraty"], [{"rok": 2022, "uplatneno": 30000, "proDalsiRok": 0}])
         self.assertEqual(by_year[2023]["vstup"]["pojistne"]["duchodoveZalohy"]["dosavadniZaloha"], 2841)

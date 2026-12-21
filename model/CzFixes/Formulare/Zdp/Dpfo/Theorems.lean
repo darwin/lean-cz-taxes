@@ -31,6 +31,13 @@ theorem prepare_whole (t : Taxpayer)
       simp [h line mem]
   simp [prepare, empty, rentChanges, r]
 
+/-- Pred snizenim podle zakona c. 136/2020 Sb. spusti zaokrouhleni vydaju ucast na pojisteni. -/
+theorem secondary_threshold_2020 :
+    let t : Taxpayer := { selfEmployed := { trade := 209007 } }
+    partial7 t = 83602.8 ∧ premium p2020 .secondary 12 t = 0 ∧
+    partial7 (prepare t).1 = 83603 ∧ premium p2020 .secondary 12 (prepare t).1 = 12208 := by
+  decide +kernel
+
 /-- Za rok 2021 zvedne zaokrouhleni vydaju zaklad o ctyricet haleru na rozhodnou castku. -/
 theorem secondary_threshold_2021 :
     let t : Taxpayer := { selfEmployed := { trade := 212644 } }

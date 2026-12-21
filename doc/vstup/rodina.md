@@ -10,7 +10,7 @@
 
 ## Rok 2023
 
-Stejný zápis platí i pro roky 2021 a 2022. Limit školkovného určuje minimální mzda daného roku.
+Stejný zápis platí i pro roky 2020 až 2022. Limit školkovného určuje minimální mzda daného roku.
 
 Slevu na manžela ve společné domácnosti lze uplatnit i bez dítěte do tří let. Zadejte
 `osobni.manzel` a vlastní příjem manžela za rok. Nekombinujte obě volby manžela.
@@ -45,7 +45,10 @@ představuje vlastní poskytnuté dary a úroky za celý rok. [Přijaté dary](o
 
 ### Úroky z úvěrů na bydlení
 
-`uroky` a `urokyMesicu` jsou úroky a měsíce placení pro bytové potřeby obstarané od 1. 1. 2021 (150 000 Kč
+Za rok 2020 sečtěte všechny úroky do `uroky` a uveďte počet měsíců `urokyMesicu`. Můžete použít
+i dvojici `urokyStare` a `urokyStareMesicu`. Obě dvojice v tomto roce nekombinujte. Roční limit je 300 000 Kč.
+
+Od roku 2021 jsou `uroky` a `urokyMesicu` úroky a měsíce placení pro bytové potřeby obstarané od 1. 1. 2021 (150 000 Kč
 ročně). U dříve obstarané bytové potřeby a jejího kvalifikovaného refinancování zadejte `urokyStare` a
 `urokyStareMesicu` (300 000 Kč ročně).
 

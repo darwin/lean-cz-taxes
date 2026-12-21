@@ -59,8 +59,8 @@ def corrections (regime : Regime) (a : InputObj) (refs : List Reference) : Excep
     let learned ← requiredDate x "zjisteno"
     let receipt ← requiredDate x "doruceno"
     if day fact < day r.date || day issued < day fact || day effort < day issued || day learned < day fact ||
-        day receipt < day issued || fact.year.toInt > 2027 || r.date.year.toInt < 2021 then
-      throw s!"{x.path}: nesouhlasí data opravy nebo období mimo roky 2021–2027"
+        day receipt < day issued || fact.year.toInt > 2027 || r.date.year.toInt < 2020 then
+      throw s!"{x.path}: nesouhlasí data opravy nebo období mimo roky 2020–2027"
     let previous := result.filter (·.original == original)
     if previous.any (day ·.fact > day fact) || (error && !previous.isEmpty) ||
         previous.any (·.error) then

@@ -16,9 +16,9 @@ def history (a : InputObj) (first year : Nat) (turns : List Turn) : Except Strin
   let known := opening.orElse fun _ => decision.map (·.addDays 1)
   let needed := year == first || turns.any (·.date.year.toInt == (first : Int))
   let key := s!"obrat{first - 1}"
-  for name in ["obrat2020", "obrat2021", "obrat2022", "obrat2023"] do
+  for name in ["obrat2019", "obrat2020", "obrat2021", "obrat2022", "obrat2023"] do
     if (name != key || !needed) && (a.fields.get? name).isSome then
-      throw s!"{a.path}.{name}: obrat zadejte jen za rok před začátkem evidence v letech 2021 až 2024"
+      throw s!"{a.path}.{name}: obrat zadejte jen za rok před začátkem evidence v letech 2020 až 2024"
   if (a.fields.get? key).isNone then
     if needed && !active known (dayOf first 1 1) then
       throw s!"{a.path}.{key}: doložte obrat od února do prosince {first - 1}, nulový potvrďte seznamem []"

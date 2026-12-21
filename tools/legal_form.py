@@ -62,7 +62,7 @@ def self_employed(business, income):
     ordinary = [variant("OSVČ výdajový paušál", {activity: income, "vydaje": "pausal"}, pojistne=premiums),
             variant("OSVČ skutečné výdaje", {activity: income, "vydaje": "skutecne", "skutecneVydaje": business["vydaje"]},
                     pojistne=premiums)]
-    if "dph" in business and not business["dph"]["pausalMoznyDleDph"]:
+    if business["rok"] < 2021 or ("dph" in business and not business["dph"]["pausalMoznyDleDph"]):
         return ordinary
     return ordinary + [
         variant("OSVČ paušální režim" if business["rok"] < 2023 else f"OSVČ paušální režim, {band}. pásmo", {activity: income}, pausalniRezim={"pasmo": band})
@@ -194,8 +194,13 @@ def compare(business, upto=None, step=50000):
             "Jen tuzemská DPH. Ručení a budoucí důchodové nároky zůstávají mimo srovnání."]
         if any(value != vat["penize"][key] for key, value in vat["penize"]["proRocniModel"].items()):
             result["predpoklady"].append("Roční daňový model zaokrouhluje součty na celé Kč. Tok zůstává v haléřích.")
-        if not vat["pausalMoznyDleDph"]:
+        if business["rok"] >= 2021 and not vat["pausalMoznyDleDph"]:
             result["predpoklady"].append("Plátcovství nebo registrační povinnost vylučuje paušální daň.")
+    if business["rok"] == 2020:
+        result["predpoklady"] = [
+            "OSVČ má celoroční hlavní činnost s minimem a úlevou na obou pojistných za březen až srpen.",
+            "Výdaje jsou daňově uznatelné v obou formách. Paušální režim je dostupný od roku 2021.",
+            *result["predpoklady"][2:]]
     if upto is not None:
         result["hranice"] = {"od": business["prijmy"], "do": upto, "krok": step, "priblizne": True,
                              "zmeny": boundaries(business, business["prijmy"], upto, step)}

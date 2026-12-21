@@ -45,6 +45,7 @@ a co z rozhodnutí plyne pro práci s modelem.
 | 0032 | 2026-12-21 | [Berně a rovnocenné názvy příkazů](0032-2026-12-21-berne.md) |
 | 0033 | 2026-12-21 | [Starší období a zpětná účinnost změn](0033-2026-12-21-starsi-obdobi.md) |
 | 0034 | 2026-12-21 | [Dobové vstupy a přechod mezi roky](0034-2026-12-21-dobove-vstupy.md) |
+| 0035 | 2026-12-21 | [Potvrzené pojistné a měsíce úlev v roce 2020](0035-2026-12-21-rok-2020.md) |
 
 ## Jak vznikla první sada
 

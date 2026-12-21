@@ -223,8 +223,8 @@ def lossesJson (t : Term) (a : InputObj) (options : Policy) (r : Assessment) : E
   let waived ← flag a "vzdani"
   let previous ← (← a.entries "zpet" (lossKeys ++ ["zaklad"])).mapM fun x => do
     let (period, distance) ← origin t x
-    if period.start.year.toInt < 2021 || period.months != 12 then
-      throw s!"{x.path}: zpětný přepočet vyžaduje celý rok od roku 2021"
+    if period.start.year.toInt < 2020 || period.months != 12 then
+      throw s!"{x.path}: zpětný přepočet vyžaduje celý rok od roku 2020"
     return (⟨period, distance, ← requiredAmount x "zaklad", ← requiredAmount x "pozadovano", ← changed x⟩ : Previous)
   uniqueIds a.path (previous.map fun x => toString x.term.finish)
   uniqueIds a.path (previous.map fun x => toString x.distance)

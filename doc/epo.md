@@ -2,7 +2,7 @@
 
 [Dokumentace](README.md) · [Scénáře](scenare.md) · [Jak číst výsledky](vystup.md) · [Ověření](overeni.md#přiznání-fyzických-osob-za-rok-2026)
 
-Příkazy `berne epo` podporují přiznání fyzických osob za roky **2021 až 2026**. Verzi plného přiznání volí rok.
+Příkazy `berne epo` podporují přiznání fyzických osob za roky **2020 až 2026**. Verzi plného přiznání volí rok.
 U [daně firmy](dppo.md) a [tuzemské DPH](dph.md) slouží vybrané výsledky z EPO
 [k ověření výpočtu](overeni.md#pokrytí-podle-roku). XML pro tato přiznání nástroje nevytvářejí.
 
@@ -78,9 +78,8 @@ nahraďte cesty a název varianty svými. U jediné varianty můžete `--variant
 - **Výstupní cesta musí být nová.** Volba `--vystup` vytvoří soubor s oprávněním jen pro vlastníka.
   U exportu je povinná. Volba `--json` při exportu vypíše potvrzení, omezení a počet změněných polí.
 
-V EPO zvolte [Načtení ze souboru → Procházet → Úprava ve formuláři](https://podpora.mojedane.gov.cz/cs/seznam-okruhu/navody-pro-praci-v-aplikaci-epo/jak-nacist-rozpracovane-podani-z-pracovn-4485).
-Doplňte údaje podle seznamu v návodu, spusťte **Přepočet** a kontrolu chyb.
-Znovu uložte pracovní XML a porovnejte ho s původním scénářem. Kontrola přímo po exportu
+V EPO zvolte [Načtení ze souboru → Procházet → Úprava ve formuláři](https://podpora.mojedane.gov.cz/cs/seznam-okruhu/navody-pro-praci-v-aplikaci-epo/jak-nacist-rozpracovane-podani-z-pracovn-4485). Doplňte údaje podle seznamu v návodu, spusťte
+**Přepočet** a kontrolu chyb. Znovu uložte pracovní XML a porovnejte ho s původním scénářem. Kontrola přímo po exportu
 ověří jen přenos hodnot. Až uložený přepočet ukáže, co s nimi udělalo EPO.
 
 ## Kontrola XML
@@ -142,15 +141,19 @@ Domácnost ani osoba pouze v evidenci nemá vlastní přiznání.
 ## Co přenášíme
 
 Použijte roční [Markdown](scenare.md) nebo [vstupní JSON](vstup.md) pro jednoho poplatníka, rok
-**2021, 2022, 2023, 2024, 2025 nebo 2026** a výchozí korekce `formulare`. U podkladů v jiném adresáři pomůže `--koren`.
-Řady let, spolupráce, daň rovná paušální dani a dodatečná přiznání se nepodporují.
-Odstraňte otazníky a před exportem potvrďte odhady v Markdownu. Přeložený JSON příznaky odhadu
-a zdrojové řádky neobsahuje.
+**2020, 2021, 2022, 2023, 2024, 2025 nebo 2026** a výchozí korekce `formulare`. U podkladů v jiném adresáři pomůže
+`--koren`. Řady let, spolupráce, daň rovná paušální dani a dodatečná přiznání se nepodporují. Odstraňte otazníky a před
+exportem potvrďte odhady v Markdownu. Přeložený JSON příznaky odhadu a zdrojové řádky neobsahuje.
+
+Za rok 2020 zkontrolujte `povinnePojistne` podle potvrzení od zaměstnavatele. V plném přiznání
+je na řádku 32, ve zkráceném na řádku 23. Solidární zvýšení je na řádku 59 nebo 34.
+Daň po zaokrouhlení je na řádku 60 nebo 35. Zápočet zahraniční daně vyžaduje kontrolu přílohy č. 3.
 
 | Formulář | Kdy ho zvolit |
 | --- | --- |
+| [DPFDP5](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFDP5) | Plné přiznání za rok 2020 ve verzi 06.03.02 včetně povinného pojistného a solidárního zvýšení. |
 | [DPFDP6](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFDP6) | Plné přiznání za roky 2021 až 2023 včetně samostatných odpočtů na penzi a životní pojištění, studenta a školkovného. |
-| [DPFZC1](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFZC1) | Zkrácené přiznání za roky 2021 až 2023 pro tuzemské zaměstnání. Zvolte `--formular DPFZC1`. |
+| [DPFZC1](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFZC1) | Zkrácené přiznání za roky 2020 až 2023 pro tuzemské zaměstnání. Zvolte `--formular DPFZC1`. |
 | [DPFDP7](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFDP7) | Plné přiznání od roku 2024. Zaměstnání, podnikání včetně přílohy 1, kapitál, nájem v příloze 2, souhrn dalších příjmů, odpočty, slevy, děti a platby. |
 | [DPFZC2](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFZC2) | Zjednodušené přiznání od roku 2024 pro tuzemské zaměstnání. U návodu nebo nového XML použijte `--formular DPFZC2`. |
 
@@ -160,15 +163,13 @@ Pro [rok 2024](overeni.md#formuláře-za-rok-2024) jsme vyzkoušeli plné i zkr�
 Pro rok 2026 máme [záznamy z obou živých formulářů](overeni.md#přiznání-fyzických-osob-za-rok-2026).
 Při změně verze použijte návod a ověřte čísla řádků.
 
-**Co zbývá ručně** závisí na variantě. Typicky jde o identifikaci osob, údaje o činnosti,
-přílohy a žádost o přeplatek. Součet spoření rozdělte podle potvrzení na jednotlivé produkty.
-Rozpis § 10, ztrát z předchozích let, zahraničních zápočtů a samostatného základu vyžaduje
-další údaje. V takové situaci návrh přenese známé součty a vypíše, co ještě chybí.
-I u [výpisu brokera](vstup/prijmy.md#výpis-brokera) doplňte ručně přílohu 3 za státy v obecném základu
-nebo přílohu 4 u samostatného základu. Prodeje akcií zkontrolujte na řádku 40 a rozepište v příloze 2.
-Zkontrolujte daň podle zvolené varianty.
-U [posouzeného úhrnu derivátů](vstup/ostatni.md#deriváty) zkontrolujte součet na řádku 40 a v příloze 2 doplňte samostatný
-druh a příslušné výdaje. Kód podle charakteru obchodů určete ručně.
+**Co zbývá ručně** závisí na variantě. Typicky jde o identifikaci osob, údaje o činnosti, přílohy a žádost o přeplatek.
+Součet spoření rozdělte podle potvrzení na jednotlivé produkty. Rozpis § 10, ztrát z předchozích let, zahraničních
+zápočtů a samostatného základu vyžaduje další údaje. V takové situaci návrh přenese známé součty a vypíše, co ještě
+chybí. I u [výpisu brokera](vstup/prijmy.md#výpis-brokera) doplňte ručně přílohu 3 za státy v obecném základu nebo přílohu 4 u samostatného základu.
+Prodeje akcií zkontrolujte na řádku 40 a rozepište v příloze 2. Zkontrolujte daň podle zvolené varianty. U
+[posouzeného úhrnu derivátů](vstup/ostatni.md#deriváty) zkontrolujte součet na řádku 40 a v příloze 2 doplňte samostatný druh a příslušné výdaje.
+Kód podle charakteru obchodů určete ručně.
 
 [Porovnání výkladů](scenare.md#porovnání-výkladů) ani jeho snímek nelze pro EPO použít.
 U [zahraničního zápočtu](vstup/prijmy.md#porovnání-celých-korun) nejprve potvrďte celé roční částky za stát.

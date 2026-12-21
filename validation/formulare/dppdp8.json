@@ -1,0 +1,34 @@
+{
+  "zdroj": {
+    "druh": "formular",
+    "nazev": "EPO, daň z příjmů právnických osob za rok 2020, II. oddíl",
+    "struktura": "DPPDP8 06.02.01 z 21. 12. 2021",
+    "url": "https://adisspr.mfcr.cz/pmd/epo/novy/DPP_DP8"
+  },
+  "prikaz": "sro",
+  "radky": {
+    "10": {"nazev": "Výsledek hospodaření", "model": "zisk"},
+    "200": {"nazev": "Základ daně", "model": "dividenda.profitAfterWages"},
+    "220": {"nazev": "Základ daně po úpravách"},
+    "250": {"nazev": "Základ po odpočtech"},
+    "270": {"nazev": "Zaokrouhlený základ", "model": "dividenda.corporateBase"},
+    "280": {"nazev": "Sazba v procentech"},
+    "290": {"nazev": "Daň", "model": "dividenda.corporateTax"},
+    "310": {"nazev": "Daň po slevách"},
+    "330": {"nazev": "Daň po zápočtu", "model": "dividenda.corporateTax"},
+    "340": {"nazev": "Celková daň", "model": "dividenda.corporateTax"},
+    "360": {"nazev": "Výsledná daň"}
+  },
+  "priklady": [
+    {
+      "nazev": "2020 – zisk 123 Kč nad milionem",
+      "popis": "V běžném přiznání za kalendářní rok se do řádku 10 zadal zisk. Po přechodu na výpočet daně EPO doplnilo ostatní částky bez úprav, odpočtů, slev nebo zápočtu. Čistou výplatu společníka přiznání neuvádí.",
+      "obdobi": 2020,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2020,
+      "vstup": {"rok": 2020, "zisk": 1000123, "mesicniMzda": 0},
+      "hodnoty": {"10": 1000123, "200": 1000123, "220": 1000123, "250": 1000123, "270": 1000000, "280": 19, "290": 190000, "310": 190000, "330": 190000, "340": 190000, "360": 190000},
+      "zadano": {"10": 1000123}
+    }
+  ]
+}

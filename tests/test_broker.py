@@ -197,7 +197,7 @@ class BrokerTests(ScenarioCase):
             self.assertTrue(out.exists())
 
     def test_holding_period_and_limits(self):
-        for year in range(2021, 2028):
+        for year in range(2020, 2028):
             def variant(proceeds, acquired=year, sold=2):
                 return sales(s=share(f"{acquired}-01-02", f"{year}-01-0{sold}", proceeds, 80000))
 
@@ -205,7 +205,7 @@ class BrokerTests(ScenarioCase):
                         variant(100001, year - 3, 3), variant(50000000, year - 4, 3),
                         sales(a=share(f"{year}-01-01", f"{year}-02-01", 100001, 150000)),
                         sales(a=share(f"{year}-01-01", f"{year}-02-01", 80000, 50000),
-                              b=share("2018-01-02", f"{year}-05-01", 30000, 25000))]
+                              b=share(f"{year - 4}-01-02", f"{year}-05-01", 30000, 25000))]
             rows = run_model(dict(rok=year, varianty=variants))["varianty"]
             self.assertEqual([amount(r["radky"]["dilci zaklad § 10"]) for r in rows],
                              [0, 20001, 20001, 0, 9984000 if year == 2025 else 0, 0, 30000])

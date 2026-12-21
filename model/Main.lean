@@ -93,6 +93,9 @@ def main (args : List String) : IO UInt32 := do
     return 2
   | ["hranice-zivnost", year] =>
     let some p := year.toNat?.bind Params.ofYear? | IO.eprintln s!"chyba: nepodporovaný rok {year}"; return 1
+    if p.period.year < 2021 then
+      IO.eprintln "chyba: paušální režim je dostupný od roku 2021"
+      return 1
     IO.println (Json.mkObj [("maximum", toJson (CzLaw.Zdp.PausalniRezim.tradeMaximum p)),
       ("hranice", toJson (CzLaw.Zdp.PausalniRezim.tradeCut p)),
       ("veta", toJson (toString ``CzLaw.Zdp.PausalniRezim.trade_flat_cheaper_iff))]).compress
@@ -161,6 +164,7 @@ def main (args : List String) : IO UInt32 := do
         IO.print result.stdout
         return 0
       let (taxVersion, healthVersion, pensionVersion) := match p.period with
+        | .tax2020 => ("3. 11. 2020", "1. 6. 2020", "1. 6. 2020")
         | .tax2021 => ("1. 10. 2021", "2. 8. 2021", "1. 1. 2021")
         | .tax2022 => ("1. 10. 2022", "31. 8. 2022", "1. 1. 2022")
         | .tax2023 => ("1. 10. 2023", "23. 9. 2023", "1. 2. 2023")

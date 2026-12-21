@@ -8,6 +8,8 @@ private def annualRates (year : Nat) : List Quote := [
 ]
 
 def quotes : List Quote := [
+  ⟨.ruleFor 2020, [``employeeRate, ``month], "sb-1992-589_2020-06-01", "norma/par_7/odst_1/pism_b",
+    "b) u zaměstnance 6,5 % z vyměřovacího základu,"⟩,
   ⟨.ruleFor 2021, [``employeeRate, ``month], "sb-1992-589_2021-01-01", "norma/par_7/odst_1/pism_b",
     "b) u zaměstnance 6,5 % z vyměřovacího základu,"⟩,
   ⟨.ruleFor 2022, [``employeeRate, ``month], "sb-1992-589_2022-01-01", "norma/par_7/odst_1/pism_b",

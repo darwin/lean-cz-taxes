@@ -15,6 +15,7 @@ structure MonthlyWage where
   personal : Personal
   signed : Bool
   credits : Bool := true
+  employerPremium : Int := 0
 
 def MonthlyWage.samePayer (w : MonthlyWage) (payer month : Nat) : Bool :=
   w.month == month && w.payer == some payer
@@ -22,7 +23,7 @@ def MonthlyWage.samePayer (w : MonthlyWage) (payer month : Nat) : Bool :=
 def MonthlyWage.separate (w : MonthlyWage) (p : Params) : Bool := separateWage p w.gross w.signed
 
 def MonthlyWage.withheld (w : MonthlyWage) (p : Params) : Int :=
-  if w.separate p then separateWageTax p w.gross else 0
+  if w.separate p then separateWageTax p (w.gross + w.employerPremium) else 0
 
 def MonthlyWage.joint (w : MonthlyWage) (p : Params) (g : AgreementMonth) : Bool :=
   w.samePayer g.payer g.month && !w.separate p && !g.finalWithholding p
@@ -30,8 +31,8 @@ def MonthlyWage.joint (w : MonthlyWage) (p : Params) (g : AgreementMonth) : Bool
 def MonthlyWage.slip (w : MonthlyWage) (p : Params) (agreements : List AgreementMonth) : Payslip :=
   if w.separate p then ⟨0, 0, 0⟩ else
   match agreements.find? (w.joint p) with
-  | some g => g.slipWithWage w.gross w.personal p
-  | none => payslip p w.gross (w.signed && w.credits) w.personal
+  | some g => g.slipWithWage w.gross w.personal p w.employerPremium
+  | none => payslip p w.gross (w.signed && w.credits) w.personal w.employerPremium
 
 def parseWages (params : Params) (j : InputObj) : Except String (List MonthlyWage) := do
   let some data := j.fields.get? "mzdyPoMesicich" | return []
@@ -231,9 +232,9 @@ def parseEmployment (p : Params) (j : InputObj) : Except String Employment := do
   let cs ← coverage p a j
   let rows := (← cs.mapM (contributions p gs)).flatten
   let wages : List MonthlyWage := (gs.filter Group.hasWage).map fun g =>
-    ⟨g.month, g.wage, .none, g.payer, g.personal, g.signed, g.claim⟩
+    ⟨g.month, g.wage, .none, g.payer, g.personal, g.signed, g.claim, 0⟩
   let agreements : List AgreementMonth := (gs.filter Group.hasAgreement).map fun g =>
-    ⟨g.payer.getD 0, g.month, [g.agreement], g.signed, g.personal, g.claim⟩
+    ⟨g.payer.getD 0, g.month, [g.agreement], g.signed, g.personal, g.claim, 0⟩
   let mut seen := []
   for x in ← a.entries "potvrzeni" ["platce", "zaklad"] do
     let id := some (← requiredAmount x "platce").toNat
@@ -246,5 +247,23 @@ def parseEmployment (p : Params) (j : InputObj) : Except String Employment := do
   return {
     person := some (← requiredAmount a "osoba").toNat, wages, agreements, coverage := cs,
     insurance := rows, refunded }
+
+/-- § 6 odst. 12 a § 38h odst. 1 ZDP do roku 2020. U soubehu s DPP
+priradime pojistne nejprve bezne mzde a zbytek dohode. Doplatek do minima se nepricita. -/
+def Employment.withPremium (e : Employment) (p : Params) : Employment :=
+  if !p.superGross then e else
+  let all := e.insurance.flatMap (·.lines)
+  let parts (payer : Option Nat) (m : Nat) : Int × Int := Id.run do
+    let some i := e.insurance.find? (fun i => i.payer == payer && i.month == m) | return (0, 0)
+    let regular := i.lines.filter (·.kind != .dpp)
+    let sb := ((regular.filter (social p all)).map Earnings.base).sum.ceil
+    let hb := ((regular.filter (health p all)).map Earnings.base).sum.ceil
+    let wage := (CzLaw.SocialniPojistne.Zamestnanec.month p sb i.socialCharged).1 +
+      (CzLaw.ZdravotniPojistne.Zamestnanec.month hb).1
+    let both := i.companySocial + (CzLaw.ZdravotniPojistne.Zamestnanec.month i.healthBase).1
+    return (wage, both - wage)
+  { e with
+    wages := e.wages.map fun w => { w with employerPremium := (parts w.payer w.month).1 }
+    agreements := e.agreements.map fun g => { g with employerPremium := (parts (some g.payer) g.month).2 } }
 
 end CzTax

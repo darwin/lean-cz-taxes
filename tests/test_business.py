@@ -140,11 +140,23 @@ class CompanyTests(unittest.TestCase):
         car = dict(first, druh="m1", skupina=2, zarazeno="2024-01-02", cena=3000000, metoda="rovnomerna")
         asset, = company(0, 2023, majetek=[car], **fiscal)["majetek"]
         self.assertEqual(asset["uznanyOdpis"], 330000)
-        owner_row, = owner.compare(dict(rok=2023, firmy=[dict(nazev="Dílna", podilNaZisku=100,
-            vysledekPredMzdou=1802800, mzdyPoPololeti=[[50000, 50000]], starsiZisk=810000, vyplaty=[810000])]))["varianty"]
-        self.assertEqual(owner_row["firmy"][0]["dan"], 190000)
-        payout = run_model(dict(rok=2023, zisk=1802800, mesicniMzda=50000), "sro")["mzdaAZbylaDividenda"]
-        self.assertEqual(owner_row["cistyPrijem"], payout["net"])
+
+    def test_historical_owner(self):
+        for year, tax in [(2020, 95580), (2021, 62160), (2022, 59160), (2023, 59160)]:
+            firm = dict(nazev="Dílna", podilNaZisku=100, vysledekPredMzdou=1802800,
+                        mzdyPoPololeti=[[50000, 50000]], starsiZisk=810000, vyplaty=[810000])
+            row, = owner.compare(dict(rok=year, firmy=[firm]))["varianty"]
+            self.assertEqual((row["firmy"][0]["dan"], row["danOsoby"]), (190000, tax))
+            payout = run_model(dict(rok=year, zisk=1802800, mesicniMzda=50000), "sro")["mzdaAZbylaDividenda"]
+            self.assertEqual(payout["payroll"]["withheldAdvances"], tax)
+            self.assertEqual(row["cistyPrijem"], payout["net"])
+
+    def test_extraordinary_2020(self):
+        first = dict(id="pc", druh="vec", zarazeno="2020-01-02", skupina=1, zatrideni="CZ-CPA 26.20",
+                     nadRok=True, metoda="mimoradna", prvniOdpisovatel=True, cena=120000, ucetniOdpis=0)
+        start, = company(0, 2020, majetek=[first])["majetek"]
+        end, = company(0, 2021, majetek=[dict(first, **start["dalsi"])])["majetek"]
+        self.assertEqual((start["odpis"], end["odpis"], end["zustatek"]), (110000, 10000, 0))
 
     def test_2024(self):
         self.assertEqual(company(1000000, 2024)["dan"], 210000)

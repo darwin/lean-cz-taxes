@@ -33,6 +33,18 @@ def payout_plan(**stakes):
 
 
 class LinkedTests(ScenarioCase):
+    def test_2020_dividend(self):
+        dividend = dict(stat="DE", prijem=40000, dan=6000, sazbaSmlouvy=15)
+        employee = dict(zamestnani=400000, kapital=dict(ostatni=7000))
+        data = dict(druh="propojeny", rok=2020, subjekty=dict(ja=dict(druh="osoba", nazev="Společník")),
+                    varianty=[dict(nazev="Podíl", udaje=dict(ja=dict(employee, zahranicniDividenda=dict(dividend, zahrnout=True))))])
+        result = compute(data)
+        proof = result["doklady"][result["varianty"][0]["osoby"]["ja"]["doklad"]]
+        variant = dict(employee, kapital=dict(ostatni=47000), zapocetZahranicniDane=[dict(dividend, zaklad="obecny")])
+        direct, = run_model(dict(rok=2020, varianty=[variant]))["varianty"]
+        self.assertEqual(proof["castky"], direct["castky"])
+        self.assertEqual(proof["radky"], direct["radky"])
+
     def test_named_taxpayer(self):
         path = EXAMPLES / "osvc.md"
         text = path.read_text().replace("rok 2026", 'rok 2026\nosoba ja "Já"')

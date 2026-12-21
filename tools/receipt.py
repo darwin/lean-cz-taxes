@@ -43,7 +43,7 @@ RULES = {
     "flat-expenses": (DPFO, "SelfEmployed.flatExpenses flatCraftPct flatCraftCap flatTradePct flatTradeCap flatBizRentPct flatBizRentCap flatOtherPct flatOtherCap"),
     "property": (DPFO, "PropertySale PropertySale.legacy PropertySale.ownershipAnniversary PropertySale.longOwned "
                        "PropertySale.longResident PropertySale.exempt propertySales PropertyIncome PropertyIncome.gain"),
-    "foreign-credit": (DPFO, "GeneralSource.forAdvances ForeignIncome ForeignIncome.eligibleTax simpleCredit foreignCredit computeCredited"),
+    "foreign-credit": (DPFO, "GeneralSource.forAdvances ForeignIncome ForeignIncome.eligibleTax beforeCredit simpleCredit foreignCredit computeCredited"),
     "transition": (DPFO, "Transition SelfEmployed.transitionAdjustment"),
     "rent": (DPFO, "Rent Rent.expenses"),
     "flat-rent": (DPFO, "flatRentPct flatRentCap"),
@@ -114,7 +114,8 @@ BAND_RULES = {
 }
 
 # Nektere vyklady plati jen pro uzsi vetev nez zbytek stejneho modulu.
-NOTE_GROUPS = {"flat.single": "single-flat","ordinary.separate": "separate", "pension-counts.worked": "default-worked",
+NOTE_GROUPS = {"ordinary.solidarity": "solidarity", "salary.annual-premium": "annual-premium", "health.annual-relief": "annual-relief",
+               "flat.single": "single-flat", "ordinary.separate": "separate", "pension-counts.worked": "default-worked",
                "pension-counts.participation": "default-participation", "flat-pension.discount": "flat-tax",
                "salary.cost": "company"}
 
@@ -176,7 +177,12 @@ def witnesses(quotes, batch, year):
             continue
         source, path = q["source"], q["path"]
         act, reference_date = source.split("_")
-        if source in annual and act.replace("-", "/") in active:
+        # Cl. IV body 3 a 4 zakona c. 386/2020 Sb. zachovavaji zneni § 15 odst. 4
+        # pro starsi bytove potreby i v nasledujicich letech.
+        if (year > 2020 and source == "sb-1992-586_2020-11-03" and provision(path) == "norma/par_15/odst_4"
+                and {DPFO + "legacyMortgageCap", DPFO + "Deductions.householdMonths"}.intersection(q["ids"])):
+            pass
+        elif source in annual and act.replace("-", "/") in active:
             key = provision(path)
             ref_text = normalized(nodes(source)[key][1])
             versions = active[act.replace("-", "/")]
@@ -236,9 +242,24 @@ def annual_rules(data, quotes):
                 ids.update(ns + name for name in names.split())
         if "ordinary" in groups:
             ids.add("CzLaw.DanovyRad.Rounding.roundUpFromHalere")
-        if year == 2021 and DPFO + "creditTaxpayer" in ids:
+        if year <= 2021 and DPFO + "creditTaxpayer" in ids:
             ids.remove(DPFO + "creditTaxpayer")
-            ids.add(DPFO + "creditTaxpayer2021")
+            ids.add(DPFO + "creditTaxpayer" + str(year))
+        if year == 2020:
+            groups.add("solidarity")
+            ids.difference_update(DPFO + k for k in ("rateHigh", "childSecond", "childThird", "mortgageInterestCap", "legacyHousing"))
+            if "ordinary" in groups:
+                ids.update(DPFO + k for k in ("incomeTax", "solidarity", "solidarityRate"))
+            if "children" in groups:
+                ids.update(DPFO + k for k in ("cappedBonus", "annualBonusMaximum"))
+                if "second-child" in groups:
+                    ids.add(DPFO + "earlierSecond")
+                if "third-child" in groups:
+                    ids.add(DPFO + "earlierThird")
+            if "pension" in groups:
+                ids.update(PENSION + k for k in ("mainRelief", "secondaryRelief", "pandemicReduction"))
+            if "health" in groups:
+                ids.update(HEALTH + k for k in ("creditedAdvance", "ordinaryAdvance", "postponed"))
         if year <= 2021 and "payroll" in groups:
             ids.add(DPFO + "earlierMonthlyMaximum")
             for group, rule in (("second-child", "earlierSecond"), ("third-child", "earlierThird")):

@@ -22,7 +22,7 @@ výchozí výpočet dává základ 117 521 Kč a pojistné 18 877 Kč, stejně j
 | Mzda 600 000 Kč, vedlejší živnost po celý rok, příjmy 293 801 Kč a 60% výdaje | Dílčí základ § 7 je 117 520,40 Kč v `berne-model` a 117 521 Kč v Lexifině. | Důchodové pojistné OSVČ 0 Kč a 18 877 Kč. Roční DPFO i zdravotní pojistné vyšly shodně. |
 
 U daru lze určit, které pravidlo pro rok 2026 platí. Lexifina omezuje odpočet na 15 % základu. § 1 odst. 1 zákona č.
-128/2022 Sb. zvyšuje strop pro fyzické osoby za roky 2021 až 2026 na 30 %. S menším darem 10 000 Kč při mzdě 600 000 Kč
+128/2022 Sb. zvyšuje strop pro fyzické osoby za roky 2022 až 2026 na 30 %. S menším darem 10 000 Kč při mzdě 600 000 Kč
 oba programy odečtou celou částku. [Výpočet Lexifiny](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/global/europe/cz/lean/CzGlobal/Y2026/Pit/Tax.lean#L45-L48) · [Znění zvláštního zákona](../sources/esbirka/sb-2022-128/2025-02-11.md#-1) · [Výklad Finanční správy](https://financnisprava.gov.cz/cs/financni-sprava/novinky/novinky-2025/dary-a-dane-zvyseny-odpocet-prodlouzen)
 
 U nájmu a živnosti ponechává čistý model výdaje přesné, Lexifina při výpočtu procentních výdajů dělí celočíselně. Rozdíl

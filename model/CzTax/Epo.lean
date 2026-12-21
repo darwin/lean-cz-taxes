@@ -38,7 +38,7 @@ def Assessment.epo (a : Assessment) (p : Params) : Json := Id.run do
   let s := t.selfEmployed
   let d := t.deductions
   let afterLoss := baseAfterLoss t p
-  let general := (r.tax16 : Rat) - (a.credit.map (·.1)).getD 0
+  let general := beforeCredit p t - (a.credit.map (·.1)).getD 0
   let separate := (separateTax v.separateIncome : Rat) - (a.credit.map (·.2.1)).getD 0
   let child := fun (c : Child) => Json.mkObj [("poradi", toJson c.order.val),
     ("ztpp", toJson c.ztpp), ("mesicu", toJson (claimCount c.months))]
@@ -47,8 +47,10 @@ def Assessment.epo (a : Assessment) (p : Params) : Json := Id.run do
     ("zivotniPojisteni", toJson (min d.lifeInsurance individualSavingsCap)),
     ("mesiceStudia", toJson (claimCount x.studentMonths)), ("student", toJson (studentCredit p x)),
     ("skolkovne", toJson (preschoolCredit p x))] else []
-  return Json.mkObj (historical ++ v.view.toList.map (fun s => ("hypoteza", toJson s.spec.id)) ++ [
-    ("zamestnani", toJson r.partial6), ("podnikani", exactNumber r.partial7),
+  let early := if p.superGross then [("povinnePojistne", toJson t.employerPremium),
+    ("solidarniZvyseni", exactNumber (solidarity p t))] else []
+  return Json.mkObj (early ++ historical ++ v.view.toList.map (fun s => ("hypoteza", toJson s.spec.id)) ++ [
+    ("zamestnani", toJson t.employment), ("podnikani", exactNumber r.partial7),
     ("kapital", toJson r.partial8), ("najem", exactNumber r.partial9), ("ostatni", exactNumber r.partial10),
     ("soucet", exactNumber (r.partial7 + r.partial8 + r.partial9 + r.partial10)),
     ("prijmy7", exactNumber s.income), ("vydaje7", exactNumber s.expenses),

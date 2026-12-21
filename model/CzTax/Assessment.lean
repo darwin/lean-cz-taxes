@@ -86,6 +86,7 @@ def filingLabel (p : Params) (a : Assessment) : String := Id.run do
     | .employeeExemption => "ne (vyjimka zamestnance)"
     | .flatTax => "ne (pausalni dan)"
     | .loss => "ano (danova ztrata)"
+    | .solidarityTax => "ano (solidarni zvyseni)"
     | .grossIncome => "ano (prijmy nad limit)"
     | .otherIncome => "ano (dalsi prijmy)"
     | .concurrent => "ano (soubeh platcu)"
@@ -107,7 +108,8 @@ def Variant.assess (v : Variant) (p : Params) : Except String Assessment := do
       | throw (if v.premiums.choices.chosenBase.isSome then
           "duchodovyUrcenyZaklad vyžaduje účast na pojištění a částku od povinného základu do ročního maxima"
         else "nenulový dílčí základ § 7 nelze rozdělit bez započteného měsíce pro § 10 nebo § 5b")
-    pure (year, r)
+    let relief := CzLaw.SocialniPojistne.Osvc.pandemicReduction p v.premiums.reliefMain v.premiums.reliefSecondary r.premium
+    pure (year, { r with relief, premium := r.premium - relief })
   let withheld := if v.agreements.isEmpty then none else some (v.agreements.map (·.withheld p)).sum
   let wageWithheld := if v.wages.isEmpty then none else some (v.wages.map (·.withheld p)).sum
   let credit := if v.includeWithholding then withheld.getD 0 + wageWithheld.getD 0 else 0
@@ -147,7 +149,7 @@ def Variant.assess (v : Variant) (p : Params) : Except String Assessment := do
   let tax := if credited then c.result else compute p withPayments v.separateIncome
   let general := v.forms && !v.foreignGeneral.isEmpty
   let ratios := if general then v.foreignGeneral.filterMap fun f =>
-      ratioChange (taxBase withPayments) f.toForeignIncome f.state f.index
+      ratioChange tax.taxBase f.toForeignIncome f.state f.index
     else []
   -- Pri zmene zakladu po vylouceni § 10 nema prepocitany koeficient vlastni radek 324.
   let ratio := if v.forms && partial10 taxInput p == 0 && v.foreignGeneral.all (·.income10 == 0)
@@ -162,11 +164,17 @@ def Variant.assess (v : Variant) (p : Params) : Except String Assessment := do
     health := v.premiums.health.map fun m => (m, ZdravotniPojistne.Osvc.compute p m v.taxpayer)
     pension := ← v.premiums.pension.mapM assessPension }
 
+/-- § 28c odst. 6 zakona c. 592/1992 Sb.: v roce 2020 snizime vydaj OSVC o zapoctene zalohy.
+V prehledu zustava cele rocni pojistne a zapoctena castka oddelene. -/
+def Assessment.healthCost (r : Assessment) : Option Int :=
+  ((r.flat.bind (·.amounts)).map (·.health)).orElse fun _ =>
+    r.health.map fun (_, h) => h.premium - r.variant.premiums.healthCredit
+
 /-- Odvody a cisty tok z tehoz vymereni. Neuplatnene pojistne se do souctu nepocita. -/
 def Assessment.totals (r : Assessment) : Int × Option Int := Id.run do
   let a := r.flat.bind (·.amounts)
   let tax := (a.map (·.tax)).orElse fun _ => r.tax.map (·.annualNet)
-  let health := (a.map (·.health)).orElse fun _ => r.health.map (·.2.premium)
+  let health := r.healthCost
   let pension := (a.map (·.pension)).orElse fun _ => r.pension.map (·.2.premium)
   let total := tax.getD 0 + r.outsideTax + health.getD 0 + pension.getD 0 + (r.variant.obzp.map List.sum).getD 0
     + (r.variant.insurance.map (·.employee)).sum
@@ -176,7 +184,7 @@ def Assessment.totals (r : Assessment) : Int × Option Int := Id.run do
 def Assessment.amounts (r : Assessment) : Json := Id.run do
   let a := r.flat.bind (·.amounts)
   let tax := (a.map (·.tax)).orElse fun _ => r.tax.map (·.annualNet)
-  let health := (a.map (·.health)).orElse fun _ => r.health.map (·.2.premium)
+  let health := r.healthCost
   let pension := (a.map (·.pension)).orElse fun _ => r.pension.map (·.2.premium)
   let (total, cash) := r.totals
   let employee (field : WageInsurance → Int) : Json :=
@@ -201,7 +209,7 @@ def Assessment.paymentAmounts (r : Assessment) (p : Params) : Json := Id.run do
   let ordinaryHealthBalance := do
     let (_, annual) ← r.health
     let paid ← v.premiums.healthSchedule.bind (·.paid)
-    return CzLaw.ZdravotniPojistne.Osvc.advanceBalance annual.premium paid
+    return CzLaw.ZdravotniPojistne.Osvc.advanceBalance annual.premium (paid + v.premiums.healthCredit)
   let ordinaryPensionBalance := do
     let (_, annual) ← r.pension
     let paid ← v.premiums.pensionSchedule.bind (·.paid)

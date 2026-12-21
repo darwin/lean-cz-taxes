@@ -4,20 +4,21 @@ namespace CzLaw.Zdp.Dpfo
 
 /-- Obdobi, pro ktera zakon nebo sdeleni stanovilo castku rozhodnou pro ucast z dohody o provedeni prace. -/
 inductive AgreementYear where
-  | y2021 | y2022 | y2023 | y2024 | y2025 | y2026 | y2027
+  | y2020 | y2021 | y2022 | y2023 | y2024 | y2025 | y2026 | y2027
   deriving Repr, DecidableEq
 
-instance : LawPeriod AgreementYear := ⟨fun | .y2021 => 2021 | .y2022 => 2022 | .y2023 => 2023 | .y2024 => 2024 | .y2025 => 2025 | .y2026 => 2026 | .y2027 => 2027⟩
+instance : LawPeriod AgreementYear := ⟨fun | .y2020 => 2020 | .y2021 => 2021 | .y2022 => 2022 | .y2023 => 2023 | .y2024 => 2024 | .y2025 => 2025 | .y2026 => 2026 | .y2027 => 2027⟩
 
 /-- § 7a zakona c. 187/2006 Sb. a rocni sdeleni c. 476/2024 Sb., c. 396/2025 Sb. a c. 184/2026 Sb.: mesicni hranice ucasti. -/
 def AgreementYear.threshold : AgreementYear → Int
-  | .y2021 | .y2022 | .y2023 | .y2024 => 10000
+  | .y2020 | .y2021 | .y2022 | .y2023 | .y2024 => 10000
   | .y2025 => 11500
   | .y2026 => 12000
   | .y2027 => 12500
 
 /-- Obdobi pouzite pro hranici ucasti. -/
 def Period.agreementYear : Period → AgreementYear
+  | .tax2020 => .y2020
   | .tax2021 => .y2021
   | .tax2022 => .y2022
   | .tax2023 => .y2023
@@ -49,6 +50,7 @@ structure AgreementMonth where
   signed : Bool
   personal : Personal := {}
   credits : Bool := true
+  employerPremium : Int := 0
   deriving Repr
 
 /-- § 7a odst. 1 a 3 zakona c. 187/2006 Sb.: uhrn vsech DPP u tehoz zamestnavatele. -/
@@ -92,13 +94,13 @@ def AgreementMonth.withheld (a : AgreementMonth) (p : Params := p2026) : Int :=
 
 /-- § 38h a § 35d: DPP podrobena zalohove dani. -/
 def AgreementMonth.slip (a : AgreementMonth) (p : Params := p2026) : Payslip :=
-  if a.finalWithholding p then ⟨0, 0, 0⟩ else payslip p a.earnings.sum (a.signed && a.credits) a.personal
+  if a.finalWithholding p then ⟨0, 0, 0⟩ else payslip p a.earnings.sum (a.signed && a.credits) a.personal a.employerPremium
 
 /-- § 38h odst. 1: pri soubehu s beznou mzdou u tehoz platce se do mesicniho zakladu
 prictou jen odmeny podlehajici zaloze. Naroky z prohlaseni se pouziji jednou. -/
-def AgreementMonth.slipWithWage (a : AgreementMonth) (wage : Int) (personal : Personal) (p : Params := p2026) : Payslip :=
+def AgreementMonth.slipWithWage (a : AgreementMonth) (wage : Int) (personal : Personal) (p : Params := p2026) (premium : Int := 0) : Payslip :=
   let base := wage + if a.finalWithholding p then 0 else a.earnings.sum
-  payslip p base (a.signed && a.credits) personal
+  payslip p base (a.signed && a.credits) personal (premium + if a.finalWithholding p then 0 else a.employerPremium)
 
 /-- § 36 odst. 6: jedina rocni volba pro vsechny podporovane prijmy podle § 6 odst. 4. -/
 def agreementWages (months : List AgreementMonth) (includeWithholding : Bool) (p : Params := p2026) : Int :=
@@ -110,7 +112,7 @@ theorem agreement_limits_2024 :
     [3999, 4000, 4001].map (fun wage => separateWage p2024 wage false) = [true, true, false] ∧
     agreementInsured p2025 11500 ∧ !separateWage p2025 4500 false := by decide +kernel
 
-theorem wage_thresholds : [p2021, p2022, p2023, p2024, p2025, p2026, p2027].map wageThreshold = [3500, 3500, 4000, 4000, 4500, 4500, 5000] := by
+theorem wage_thresholds : [p2020, p2021, p2022, p2023, p2024, p2025, p2026, p2027].map wageThreshold = [3000, 3500, 3500, 4000, 4000, 4500, 4500, 5000] := by
   decide +kernel
 
 attribute [law_rule] wageThresholdDivisor wageThresholdUnit wageThreshold separateWage wageForReturn separateWageTax

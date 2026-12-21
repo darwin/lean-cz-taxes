@@ -38,29 +38,29 @@ def separateSaving := applied (separateTax c.dividend.income) (separate p c).sep
 def unusedWage := pos ((taxpayerCredit p) - wageTax p c)
 def unusedCombined := pos ((taxpayerCredit p) - (combinedTax p c - generalSaving p c))
 
-private theorem noChildren (t : Taxpayer) (s : Option Int) (g z : List ForeignIncome)
+private theorem noChildren (valid : p.superGross = false) (t : Taxpayer) (s : Option Int) (g z : List ForeignIncome)
     (h : t.personal = {}) (assessed : (computeCredited p t s g z).result.taxDue =
       (computeCredited p t s g z).result.taxComputed) :
     (computeCredited p t s g z).result.annualNet =
-      pos ((((tax16 p (reducedBase t p)) : Rat) - foreignCredit (tax16 p (reducedBase t p)) (taxBase t p) g).ceil -
+      pos ((((incomeTax p t) : Rat) - foreignCredit (incomeTax p t) (taxBase t p) g).ceil -
         (taxpayerCredit p)) +
       (match s with
        | none => 0
        | some d => ((separateTax d : Rat) - foreignCredit (separateTax d) (d : Rat) z).ceil) := by
   change (computeCredited p t s g z).result.taxDue - (computeCredited p t s g z).result.annualBonus = _
   rw [assessed]
-  have zero : childBenefit {} = 0 := rfl
+  have zero : childBenefit {} p.superGross = 0 := rfl
   have basic : credits35ba {} p = (taxpayerCredit p) := by
     obtain ⟨y, a⟩ := p; cases y <;> rfl
-  cases s <;> simp only [computeCredited, h, zero, basic, offsetSeparate] <;>
-    split <;> simp only [pos, bonusMin] at * <;> omega
+  cases s <;> simp only [computeCredited, beforeCredit_later p t valid, h, zero, basic, offsetSeparate] <;>
+    split <;> simp only [pos, bonusMin, cappedBonus, annualBonusMaximum] at * <;> omega
 
 /-- Rozdil v rocni dani, kladne znamena drazsi samostatny zaklad. -/
-theorem difference_eq [p.Enacted] (ha : Assessed p c) :
+theorem difference_eq [p.Enacted] (ha : Assessed p c) (valid : p.superGross = false) :
     difference p c = separateTax c.dividend.income - increment p c +
       generalSaving p c - separateSaving p c + unusedWage p c - unusedCombined p c := by
-  have g := noChildren p (c.taxpayer c.dividend.income) none [c.dividend] [] rfl ha.1
-  have s := noChildren p (c.taxpayer 0) (some c.dividend.income) [] [c.dividend] rfl ha.2
+  have g := noChildren p valid (c.taxpayer c.dividend.income) none [c.dividend] [] rfl ha.1
+  have s := noChildren p valid (c.taxpayer 0) (some c.dividend.income) [] [c.dividend] rfl ha.2
   have whole : ∀ i : Int, ((i : Rat) - foreignCredit i (taxBase (c.taxpayer 0) p) []).ceil = i := by
     intro i
     rw [foreignCredit, show (i : Rat) - 0 = i by grind, Rat.ceil_intCast]
@@ -68,16 +68,16 @@ theorem difference_eq [p.Enacted] (ha : Assessed p c) :
   unfold difference
   rw [show (general p c).result.annualNet = _ from g, show (separate p c).result.annualNet = _ from s]
   simp only [increment, unusedWage, unusedCombined, generalSaving, separateSaving, wageTax, combinedTax,
-    general, separate, computeCredited, applied, pos]
+    general, separate, computeCredited, beforeCredit_later p _ valid, applied, pos]
   omega
 
 /-- Celkovy dopad sazeb a zapoctu proti nevyuzite sleve. -/
-theorem comparison [p.Enacted] (ha : Assessed p c) :
+theorem comparison [p.Enacted] (ha : Assessed p c) (valid : p.superGross = false) :
     let benefit := increment p c - separateTax c.dividend.income + separateSaving p c - generalSaving p c
     let loss := unusedWage p c - unusedCombined p c
     (difference p c < 0 ↔ loss < benefit) ∧ (difference p c = 0 ↔ loss = benefit) ∧
     (0 < difference p c ↔ benefit < loss) := by
-  rw [difference_eq p c ha]
+  rw [difference_eq p c ha valid]
   omega
 
 private theorem base (d : Int) (hd : 0 ≤ d) :
@@ -93,6 +93,7 @@ private theorem base (d : Int) (hd : 0 ≤ d) :
       cases y <;> decide +kernel
     rw [taxBase, h7, h9, h10, show partial8 t = d by
       simp [t, Case.taxpayer, partial8, Capital.income, Capital.redemptionIncome], Rat.intCast_add]
+    rw [show partial6 t = pos c.wage by simp [t, Case.taxpayer, partial6]]
     change (pos c.wage : Rat) + max (0 + (d : Rat) + 0 + 0) 0 = _
     have := Rat.intCast_nonneg.mpr hd
     grind
@@ -113,11 +114,12 @@ private theorem base (d : Int) (hd : 0 ≤ d) :
   change roundDown100 (taxBase t p - deductions t p).floor = _
   rw [noDed, show taxBase t p - 0 = taxBase t p by grind, hb, Rat.floor_intCast]
 
-private theorem taxSteps {n : Int} (hn : 0 ≤ n) (hd : c.dividend.income = 100 * n) :
+private theorem taxSteps (valid : p.superGross = false) {n : Int} (hn : 0 ≤ n) (hd : c.dividend.income = 100 * n) :
     wageTax p c = tax16 p (roundDown100 (pos c.wage)) ∧
     combinedTax p c = tax16 p (roundDown100 (pos c.wage) + 100 * n) ∧
     separateTax c.dividend.income = 15 * n := by
-  change tax16 p (reducedBase (c.taxpayer 0) p) = _ ∧ tax16 p (reducedBase (c.taxpayer c.dividend.income) p) = _ ∧ _
+  change incomeTax p (c.taxpayer 0) = _ ∧ incomeTax p (c.taxpayer c.dividend.income) = _ ∧ _
+  simp only [incomeTax, solidarity, valid, Bool.false_eq_true, ite_false, show (0 : Rat).ceil = 0 by decide, Int.add_zero]
   rw [base p c 0 (by decide), base p c c.dividend.income (by omega), hd]
   refine ⟨?_, ?_, ?_⟩
   · simp
@@ -128,24 +130,24 @@ private theorem taxSteps {n : Int} (hn : 0 ≤ n) (hd : c.dividend.income = 100 
     omega
 
 /-- Cele stokoruny v hornim pasmu, stejny ucinny zapocet a vyuzita sleva. -/
-theorem high [p.Enacted] (ha : Assessed p c) {n : Int} (hn : 0 ≤ n) (hd : c.dividend.income = 100 * n)
+theorem high [p.Enacted] (ha : Assessed p c) (valid : p.superGross = false) {n : Int} (hn : 0 ≤ n) (hd : c.dividend.income = 100 * n)
     (above : rateThreshold p ≤ roundDown100 (pos c.wage))
     (same : generalSaving p c = separateSaving p c)
     (u : unusedWage p c = 0) (v : unusedCombined p c = 0) :
     difference p c = -(8 * n) := by
-  obtain ⟨w, d, z⟩ := taxSteps p c hn hd
-  rw [difference_eq p c ha, u, v, same, increment, w, d, z]
-  simp only [tax16, tax16Halere, rateBasic, rateHigh, pos, DanovyRad.Rounding.roundUpFromHalere]
+  obtain ⟨w, d, z⟩ := taxSteps p c valid hn hd
+  rw [difference_eq p c ha valid, u, v, same, increment, w, d, z]
+  simp only [tax16, tax16Halere, valid, Bool.false_eq_true, ite_false, rateBasic, rateHigh, pos, DanovyRad.Rounding.roundUpFromHalere]
   unfold pos at above
   omega
 
 /-- V dolnim pasmu je rozdilem prave zmena nevyuzite slevy. -/
-theorem low [p.Enacted] (ha : Assessed p c) {n : Int} (hn : 0 ≤ n) (hd : c.dividend.income = 100 * n)
+theorem low [p.Enacted] (ha : Assessed p c) (valid : p.superGross = false) {n : Int} (hn : 0 ≤ n) (hd : c.dividend.income = 100 * n)
     (below : roundDown100 (pos c.wage) + 100 * n ≤ rateThreshold p)
     (same : generalSaving p c = separateSaving p c) :
     difference p c = unusedWage p c - unusedCombined p c := by
-  obtain ⟨w, d, z⟩ := taxSteps p c hn hd
-  rw [difference_eq p c ha, same, increment, w, d, z, tax16_below p below,
+  obtain ⟨w, d, z⟩ := taxSteps p c valid hn hd
+  rw [difference_eq p c ha valid, same, increment, w, d, z, tax16_below p below,
     tax16_below p (b := roundDown100 (pos c.wage)) (by omega)]
   omega
 

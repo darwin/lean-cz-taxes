@@ -261,7 +261,7 @@ def monthsPaid (d : InputObj) (key : String) (fallback : Nat := 12) : Except Str
 
 /-- Uroky obou rezimu § 15 odst. 4. Pri soubehu jen po cast roku zavisi spolecny strop na prekryvu
 obou obdobi, proto ho uzivatel musi zadat. -/
-def parseInterest (d : InputObj) : Except String Deductions := do
+def parseInterest (p : Params) (d : InputObj) : Except String Deductions := do
   let interestMonths (key : String) (amount : Int) : Except String Nat := do
     let m ← monthsPaid d key (if amount > 0 then 12 else 0)
     if amount > 0 && m == 0 then throw s!"{d.path}.{key} musí být při kladných úrocích aspoň 1"
@@ -282,9 +282,13 @@ def parseInterest (d : InputObj) : Except String Deductions := do
   else if 0 < recent && 0 < legacy && partYear recentMonths && partYear legacyMonths then
     throw s!"{d.path}.{key} je povinné při souběhu obou režimů jen po část roku"
   else pure none
+  if p.superGross && recent > 0 && legacy > 0 then throw s!"{d.path}: za rok 2020 zadejte úroky společně do uroky"
   return {
-    mortgageInterest := recent, mortgageMonths := recentMonths
-    legacyInterest := legacy, legacyMonths := legacyMonths, householdMonths := household
+    mortgageInterest := if p.superGross then 0 else recent
+    mortgageMonths := if p.superGross then 0 else recentMonths
+    legacyInterest := if p.superGross then legacy + recent else legacy
+    legacyMonths := if p.superGross && recent > 0 then recentMonths else legacyMonths
+    householdMonths := household
     allocatedInterest := ← optionalAmount d "urokyPodilPoLimitu" }
 
 def claimMonths (object : InputObj) (key : String) (monthly : Bool) : Except String ClaimMonths := do
@@ -400,7 +404,7 @@ def parseTaxpayer (p : Params) (j : InputObj) (grouped := false) : Except String
     pure [← derivativeAmount a]
   let (securities, crypto, interests) := holdingTransfers p (← parseTransfers p x "cp")
     (← parseTransfers p x "krypto") (← parseInterests p x)
-  let interest ← parseInterest d
+  let interest ← parseInterest p d
   let (mode, actualExpenses) ← expenses o
   let transition ← if (o.fields.get? "prechod").isNone then pure none else do
     let a ← o.object "prechod" ["pohledavky", "dluhy", "zasoby"]

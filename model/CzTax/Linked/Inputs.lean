@@ -8,6 +8,18 @@ open Lean CzLaw.Zdp.Dpfo
 abbrev Registry := List (String × String)
 abbrev Fields := List (String × Json)
 
+/-- Pred zavedenim samostatneho zakladu vstupuje zahranicni podil do obecneho zakladu § 8. -/
+def dividendPatch (year : Nat) (data : Json) (income : Int) (sources : List Json) : Except String Json := do
+  let base := if year == 2020 then "obecny" else "samostatny"
+  let credits := sources.map fun s => s.setObjVal! "zaklad" (.str base)
+  let mut dest := ("samostatnyZaklad", Json.mkObj [("zahranicniDividendy", toJson income)])
+  if year == 2020 then
+    let .obj fields := (data.getObjVal? "kapital").toOption.getD (Json.mkObj [])
+      | throw "kapital musí být objekt"
+    let existing ← num ⟨"kapital", fields⟩ "ostatni"
+    dest := ("kapital", Json.mkObj [("ostatni", toJson (existing + income))])
+  return Json.mkObj [dest, ("zapocetZahranicniDane", toJson credits)]
+
 def ids (r : Registry) (kind : String) : List String := (r.filter (·.2 == kind)).map Prod.fst
 
 def keys : String → List String
@@ -82,7 +94,9 @@ def Plan.adults (p : Plan) : Except String (List String) := do
     return true
 
 def interestCommand (data : Json) : Except String String := do
-  let d ← inputObj "$" data ["uroky", "urokyMesicu", "urokyStare", "urokyStareMesicu", "urokyDomacnostMesicu"]
-  return toString (← parseInterest d).interest
+  let d ← inputObj "$" data ["rok", "uroky", "urokyMesicu", "urokyStare", "urokyStareMesicu", "urokyDomacnostMesicu"]
+  let some params := Params.ofYear? ((← optionalAmount d "rok").getD p2026.year).toNat
+    | throw "nepodporovaný rok úroků"
+  return toString (← parseInterest params d).interest
 
 end CzTax.Linked

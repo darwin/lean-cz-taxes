@@ -1,0 +1,54 @@
+{
+  "zdroj": {
+    "druh": "formular",
+    "nazev": "Přehled o příjmech a výdajích OSVČ za rok 2020, ePortál ČSSZ",
+    "struktura": "OSVC_2020 v1.13, verze uvedená v patičce interaktivního přehledu",
+    "url": "https://eportal.cssz.gov.cz/tiskopis-osvc-2020"
+  },
+  "radky": {
+    "20": {"nazev": "Daňový základ", "model": "dilci zaklad § 7"},
+    "22": {"nazev": "Počet měsíců, v nichž byla SVČ vykonávána aspoň po část měsíce", "model": "duchodove: mesicu cinnosti § 5b"},
+    "23": {"nazev": "Měsíce snížení pojistného"},
+    "26": {"nazev": "Vypočtený vyměřovací základ"},
+    "28": {"nazev": "Minimální vyměřovací základ"},
+    "29": {"nazev": "Určený vyměřovací základ"},
+    "32": {"nazev": "Vyměřovací základ ze SVČ", "model": "duchodove: vymerovaci zaklad § 5b"},
+    "33": {"nazev": "Pojistné před snížením", "model": "duchodove: pred snizenim"},
+    "34": {"nazev": "Snížení pojistného", "model": "duchodove: snizeni za brezen az srpen"},
+    "35": {"nazev": "Pojistné po snížení", "model": "duchodove: pojistne OSVC § 7/1"},
+    "37": {"nazev": "Výsledný doplatek/přeplatek"}
+  },
+  "priklady": [
+    {
+      "nazev": "Hlavní činnost po celý rok",
+      "popis": "V oddílu B byla vybrána celoroční hlavní činnost. Vyplněn řádek 20, bez zaplacených záloh a dobrovolné účasti.",
+      "obdobi": 2020,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2020,
+      "varianta": {"osvc": {"zivnost": 400013, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveHlavniMesicu": 12}},
+      "zadano": {"20": 400013},
+      "hodnoty": {"20": 400013, "22": 12, "23": 6, "26": 200007, "28": 200007, "29": 200007, "32": 200007, "33": 58403, "34": 15264, "35": 43139, "37": 43139}
+    },
+    {
+      "nazev": "Vedlejší činnost na rozhodné částce po korekci EPO",
+      "popis": "Celoroční vedlejší činnost. Do řádku 20 je přenesena částka z řádku 113 přílohy č. 1 za rok 2020.",
+      "obdobi": 2020,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2020,
+      "varianta": {"osvc": {"zivnost": 209007}, "pojistne": {"duchodoveVedlejsiMesicu": 12}},
+      "zadano": {"20": 83603},
+      "hodnoty": {"20": 83603, "22": 12, "23": 6, "26": 41802, "28": 41808, "29": 41808, "32": 41808, "33": 12208, "34": 6108, "35": 6100, "37": 6100},
+      "korekce": "formulare"
+    },
+    {
+      "nazev": "Vedlejší činnost korunu nad rozhodnou částkou",
+      "popis": "Celoroční vedlejší činnost bez zaplacených záloh a dobrovolné účasti.",
+      "obdobi": 2020,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2020,
+      "varianta": {"osvc": {"zivnost": 83604, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 12}},
+      "zadano": {"20": 83604},
+      "hodnoty": {"20": 83604, "22": 12, "23": 6, "26": 41802, "28": 41808, "29": 41808, "32": 41808, "33": 12208, "34": 6108, "35": 6100, "37": 6100}
+    }
+  ]
+}

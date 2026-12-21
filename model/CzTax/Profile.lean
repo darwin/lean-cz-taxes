@@ -32,6 +32,7 @@ c. 592/1992 Sb.). Duchodove pojistne urcuji mesice hlavni, nebo vedlejsi cinnost
 zakona c. 589/1992 Sb.). -/
 structure HealthSchedule where
   minimumMonths : Nat
+  credited : Int
   advances : List Int
   paid : Option Int
 
@@ -68,7 +69,11 @@ def parseHealthSchedule (p : Params) (o : InputObj) (jobMonths : List (Fin 12) :
       if since ≤ m.val + 1 then return advance minimum (some r)
     let some old := previous | throw s!"{a.path}.dosavadniZaloha je povinná před použitím přehledu"
     return max old (advance minimum none)
-  return some { minimumMonths := required.length, advances, paid := ← optionalAmount a "zaplaceno" }
+  let postponed := CzLaw.ZdravotniPojistne.Osvc.postponed p
+  let credited := (advances.zipIdx 1 |>.map fun (amount, month) =>
+    if postponed month then CzLaw.ZdravotniPojistne.Osvc.creditedAdvance p amount else 0).sum
+  let advances := advances.zipIdx 1 |>.map fun (amount, month) => if postponed month then 0 else amount
+  return some { minimumMonths := required.length, advances, credited, paid := ← optionalAmount a "zaplaceno" }
 
 /-- § 14 zakona c. 589/1992 Sb.: povinne mesicni zalohy na duchodove pojistne a skutecne zaplaceny uhrn. -/
 structure PensionSchedule where
@@ -102,6 +107,9 @@ structure Premiums where
   health : Option Nat
   /-- Bez druhu cinnosti a poctu jejich mesicu se duchodove pojistne nepocita. -/
   pension : Option ActivityYear
+  reliefMain : Nat := 0
+  reliefSecondary : Nat := 0
+  healthCredit : Int := 0
   startHistory : Option CzLaw.SocialniPojistne.Osvc.StartHistory := none
   employeeBase : Nat := 0
   retirementMonths : Option Nat := none
@@ -114,6 +122,7 @@ structure Premiums where
 -- ve kterych zaklad vcetne doplatku dosahuje minimalni mzdy (§ 3 odst. 6 a § 3a odst. 3 pism. b) zakona c. 592/1992 Sb.).
 def parsePremiums (p : Params) (j : InputObj) (wageBase : Nat := 0) (jobMonths : List (Fin 12) := []) : Except String Premiums := do
   let o ← j.object "pojistne" ["zdravotniMinimumMesicu", "duchodoveHlavniMesicu", "duchodoveVedlejsiMesicu",
+    "ulevaHlavniMesicu", "ulevaVedlejsiMesicu", "ulevaZdravotniMesicu",
     "duchodoveRozhodneMesicu", "duchodoveHlavniRozhodneMesicu", "duchodoveHlavniVykonMesicu",
     "duchodoveVedlejsiVykonMesicu", "zahajeniOsvc", "zakladyZeZamestnani", "starobniDuchodMesicu", "zdravotniZalohy", "duchodoveZalohy", "duchodovaPrihlaska", "duchodovyUrcenyZaklad"]
   let main ← parseActivityMonths o "duchodoveHlavniMesicu" "duchodoveHlavniVykonMesicu" "duchodoveHlavniRozhodneMesicu"
@@ -153,7 +162,29 @@ def parsePremiums (p : Params) (j : InputObj) (wageBase : Nat := 0) (jobMonths :
     | _ => throw s!"{o.path}: duchodovaPrihlaska a duchodovyUrcenyZaklad vyžadují jeden druh činnosti s počtem měsíců"
   let given ← num o "zakladyZeZamestnani"
   let employeeBase := if (o.fields.get? "zakladyZeZamestnani").isSome then given.toNat else wageBase
-  return { health, pension, startHistory, retirementMonths, healthSchedule, pensionSchedule, choices, employeeBase }
+  let relief (key : String) (months : Nat) : Except String Nat := do
+    let value ← optionalAmount o key
+    if value.isSome && (!p.superGross || months == 0) then
+      throw s!"{o.path}.{key} vyžaduje příslušnou činnost v roce 2020"
+    if !p.superGross || months == 0 then return 0
+    if months != 12 && value.isNone then throw s!"{o.path}.{key}: zadejte počet měsíců od března do srpna 2020"
+    let count := (value.getD 6).toNat
+    unless count ≤ min 6 months && months ≤ count + 6 do
+      throw s!"{o.path}.{key}: počet měsíců od března do srpna neodpovídá ročnímu počtu"
+    return count
+  let reliefMain ← relief "ulevaHlavniMesicu" ((main.map (·.worked)).getD 0)
+  let reliefSecondary ← relief "ulevaVedlejsiMesicu" ((secondary.map (·.worked)).getD 0)
+  if reliefMain + reliefSecondary > 6 || (p.superGross && pension.any (·.worked > reliefMain + reliefSecondary + 6)) then
+    throw s!"{o.path}: měsíce hlavní a vedlejší činnosti se překrývají"
+  -- MODEL: [health.annual-relief] ve zkracenem vstupu plati minimalni zaloha prave v mesicich s minimem.
+  let healthCredit ← if let some schedule := healthSchedule then do
+    if (o.fields.get? "ulevaZdravotniMesicu").isSome then
+      throw s!"{o.path}.ulevaZdravotniMesicu nahrazuje rozpis zdravotniZalohy"
+    pure schedule.credited
+  else do
+    let count ← relief "ulevaZdravotniMesicu" (health.getD 0)
+    pure (CzLaw.ZdravotniPojistne.Osvc.ordinaryAdvance p true none * count)
+  return { health, pension, reliefMain, reliefSecondary, healthCredit, startHistory, retirementMonths, healthSchedule, pensionSchedule, choices, employeeBase }
 
 /-- § 7a odst. 6 ZDP: zvolene pasmo pro zalohy, pocet mesicu a pripadne pasmo z oznameni za tento rok. -/
 structure FlatRegime where
@@ -183,6 +214,7 @@ def parsePaidAdvances (o : InputObj) : Except String (Option CzLaw.Zdp.PausalniR
 
 def parseFlatRegime (p : Params) (j : InputObj) : Except String (Option FlatRegime) := do
   if (j.fields.get? "pausalniRezim").isNone then return none
+  if p.period == .tax2020 then throw s!"{j.path}.pausalniRezim je dostupný od roku 2021"
   let o ← j.object "pausalniRezim" ["pasmo", "mesicu", "oznamenePasmo", "zaplaceneZalohy", "prirazka"]
   let band (key : String) : Except String Zdp.PausalniRezim.Band := match natValue (o.field key .null) with
     | some 1 => pure Zdp.PausalniRezim.Band.first
@@ -264,7 +296,11 @@ def Variant.annualEmployment (v : Variant) (p : Params) : Int :=
 
 /-- § 38a odst. 5: podil zamestnani pro zalohy bez prijmu, ze kterych platce nemel srazet zalohy. -/
 def Variant.employmentShare (v : Variant) (p : Params) (t : Taxpayer) : Rat :=
-  advanceShare t (withoutAdvanceDuty p (v.includedSeparate p)) p
+  let premium := if v.includeWithholding then
+      ((v.wages.filter (·.separate p)).map (·.employerPremium)).sum +
+      ((v.agreements.filter (·.finalWithholding p)).map (·.employerPremium)).sum
+    else 0
+  advanceShare t (withoutAdvanceDuty p (v.includedSeparate p + premium)) p
 
 /-- § 38g a § 7a: prijmy v samostatnem zakladu zustavaji zdanitelnymi prijmy § 8. -/
 def Variant.forIncomeTests (v : Variant) : Taxpayer :=

@@ -15,6 +15,8 @@ SEARCH_LIMIT = 2_000_000
 def read_plan(data):
     if not isinstance(data, dict) or set(data) - KEYS:
         raise ValueError(f"vstup smí obsahovat jen: {', '.join(sorted(KEYS))}")
+    if data.get("rok") == 2020:
+        raise ValueError("Paušální režim je dostupný od roku 2021")
     for key in ("predchoziRok", "odhad"):
         if not isinstance(data.get(key), dict) or not isinstance(data[key].get("osvc"), dict):
             raise ValueError(f"{key}.osvc je povinný objekt s příjmy ze samostatné činnosti")

@@ -91,7 +91,7 @@ def payroll (o : InputObj) (rows : List Pay) : Except String (Int × Int × Fiel
   return (cost, cost - booked, [("mzdoveMesice", .arr months), ("zauctovaneMzdy", toJson booked),
     ("zmenaNakladu", toJson (cost - booked))])
 
-private def foreignDividend (o : InputObj) (data : Json) : Except String (Json × Option Int) := do
+private def foreignDividend (year : Nat) (o : InputObj) (data : Json) : Except String (Json × Option Int) := do
   unless has o "zahranicniDividenda" do return (data, none)
   if has o "samostatnyZaklad" || has o "zapocetZahranicniDane" then
     throw s!"{o.path}.zahranicniDividenda: zahraniční příjem zadejte jen jednou"
@@ -100,9 +100,7 @@ private def foreignDividend (o : InputObj) (data : Json) : Except String (Json �
   let income ← requiredAmount a "prijem"
   let tax ← requiredAmount a "dan"
   if tax > income then throw s!"{a.path}.dan přesahuje příjem"
-  let source := (only a keys).setObjVal! "zaklad" (.str "samostatny")
-  let patch := Json.mkObj [("samostatnyZaklad", Json.mkObj [("zahranicniDividendy", toJson income)]),
-    ("zapocetZahranicniDane", .arr #[source])]
+  let patch ← dividendPatch year data income [only a keys]
   let _ ← parseForeign (← inputObj a.path patch variantKeys)
   unless ← requiredFlag a "zahrnout" do return (data, none)
   return (mergePatch data patch, some (income - tax))
@@ -137,7 +135,7 @@ def prepare (p : Plan) (homes : List Family) (id : String) (index : Nat) (work :
     throw s!"{o.path}.ostatni.skupinyDerivatu: výklady zatím nelze spojit se spoluprací manželů"
   if broker.isSome && homes.any (fun h => h.cooperation.any fun (src, dst, _) => id == src || id == dst) then
     throw s!"{o.path}.broker: výpis zatím nelze spojit se spoluprací manželů"
-  let (annual, abroad) ← foreignDividend o raw
+  let (annual, abroad) ← foreignDividend p.year o raw
   return ⟨id, annual, abroad, work, o, broker⟩
 
 def Cache.add (cache : Cache) (params : Params) (forms : Bool) (a : Annual)

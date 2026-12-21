@@ -3,7 +3,7 @@
 from dataclasses import dataclass, field
 from decimal import Decimal
 
-from epo_xml import FULL, SHORT, OLD_FULL, OLD_SHORT, SHORT_FORMS
+from epo_xml import FULL, SHORT, FULL_2020, OLD_FULL, OLD_SHORT, SHORT_FORMS
 from model_cli import EMPLOYMENT_INPUTS, run_model
 from scenarios import compile_document
 
@@ -75,7 +75,8 @@ class Plan:
             enter = bool(source)
         action = INPUT if enter else RESULT
         if expected is None or (isinstance(expected, Decimal) and expected != int(expected)
-                                and xml not in ("S.da_dan16", "D.da_dan16", "D.da_slezap")):
+                                and (xml not in ("S.da_dan16", "D.da_dan16", "D.da_slezap", "D.kc_solidzvys")
+                                     or expected != round(expected, 2))):
             action = MANUAL
         locations = []
         for path in source.split():
@@ -146,8 +147,14 @@ def income(plan, data, r):
     sources = ["prace.vztahy" if key == "prace" else key for key in EMPLOYMENT_INPUTS if key in data]
     add(INCOME, (31, 22), "O.kc_prij6", "Příjmy ze zaměstnání", r["zamestnani"],
         " ".join(sources) or "zamestnani")
-    add(INCOME, (34, None), "O.kc_zd6p", "Základ ze zaměstnání", r["zamestnani"])
-    add(INCOME, (36, 24), "O.kc_zd6", "Dílčí základ ze zaměstnání", r["zamestnani"])
+    if plan.year == 2020:
+        add(INCOME, (32, 23), "O.kc_poj6", "Povinné pojistné", r["povinnePojistne"],
+            "povinnePojistne" if "povinnePojistne" in data else " ".join(sources), enter=True)
+        if "zamestnani" in data and "povinnePojistne" not in data:
+            plan.manual.append("Ověřte dopočtené povinné pojistné podle potvrzení zaměstnavatele.")
+    base = r["zamestnani"] + r.get("povinnePojistne", 0)
+    add(INCOME, (34, None), "O.kc_zd6p", "Základ ze zaměstnání", base)
+    add(INCOME, (36, 24), "O.kc_zd6", "Dílčí základ ze zaměstnání", base)
     add(INCOME, (37, None), "O.kc_zd7", "Samostatná činnost", r["podnikani"])
     add(INCOME, (38, None), "O.kc_zakldan8", "Kapitálový majetek", r["kapital"], "kapital")
     add(INCOME, (39, None), "O.kc_zd9", "Nájem", r["najem"])
@@ -182,7 +189,9 @@ def deductions(plan, data, r):
     add(DEDUCTIONS, (57, 33), "S.da_dan16" if full else "D.da_dan16", "Daň před zaokrouhlením", r["dan16"])
     if not data.get("zapocetZahranicniDane"):
         add(DEDUCTIONS, (58, None), "D.da_slezap", "Daň před slevami", r["dan16"])
-    add(DEDUCTIONS, (60, 34), "D.da_celod13", "Daň po zaokrouhlení", r["dan"], active=True)
+    if plan.year == 2020:
+        add(DEDUCTIONS, (59, 34), "D.kc_solidzvys", "Solidární zvýšení daně", r["solidarniZvyseni"])
+    add(DEDUCTIONS, (60, 35 if plan.year == 2020 else 34), "D.da_celod13", "Daň po zaokrouhlení", r["dan"], active=True)
     add(DEDUCTIONS, (61, None), "D.kc_dztrata", "Daňová ztráta", r["ztrata"])
 
 
@@ -226,6 +235,9 @@ def credits(plan, data, r):
     add(CREDITS, (72, 46), "D.kc_dazvyhod", "Zvýhodnění na děti", r["zvyhodneni"])
     add(CREDITS, (73, 47), "D.kc_slevy35c", "Uplatněná sleva na děti", r["slevaDeti"])
     add(CREDITS, (74, 48), "D.da_slevy35c", "Daň po slevě na děti", r["poDetech"])
+    if plan.year == 2020:
+        add(CREDITS, (75, 49), "D.kc_danbonus", "Daňový bonus", r["bonus"])
+        return
     add(CREDITS, ("74a", None), "D.da_samzakl", "Daň ze samostatného základu", r["samostatna"])
     add(CREDITS, (75, None), "D.kc_dan_celk", "Daň celkem", r["celkem"])
     add(CREDITS, (76, 49), "D.kc_danbonus", "Daňový bonus", r["bonus"])
@@ -241,16 +253,18 @@ def payments(plan, data, r):
     add = plan.add
     if p["zalohy"] is None:
         plan.gaps.append("Chybí skutečně zaplacené zálohy. Doplňte platby ve scénáři pro kontrolu salda.")
-    if plan.form in SHORT_FORMS:
-        add(PAYMENTS, 50, "D.kc_vyplbonus", "Vyplacené bonusy", p["bonusy"], prefix + "vyplaceneBonusy")
-        add(PAYMENTS, 51, "D.kc_rozdbonus", "Rozdíl bonusu", None if p["bonusy"] is None else r["bonus"] - p["bonusy"])
+    if plan.form in SHORT_FORMS or plan.year == 2020:
+        add(PAYMENTS, (76, 50), "D.kc_vyplbonus", "Vyplacené bonusy", p["bonusy"], prefix + "vyplaceneBonusy")
+        add(PAYMENTS, (77, 51), "D.kc_rozdbonus", "Rozdíl bonusu", None if p["bonusy"] is None else r["bonus"] - p["bonusy"])
     add(PAYMENTS, (84, 52), "D.kc_zalzavc", "Sražené zálohy", p["zalohy"],
         prefix + "srazeneZalohy" + (" " + prefix + "vracenyPreplatek" if "vracenyPreplatek" in paid else ""),
         active=bool(r["zamestnani"] or p["zalohy"]))
     add(PAYMENTS, (85, None), "D.kc_zalpred", "Další zaplacené zálohy", p["ostatni"], prefix + "ostatniDanoveZalohy")
-    add(PAYMENTS, (86, None), "D.kc_pausal", "Paušální zálohy na daň", p["pausal"], prefix + "dan")
-    add(PAYMENTS, (87, 53), "D.kc_sraz_6_4", "Zahrnutá srážková daň", p["srazka"], "zahrnoutSrazkuDpp")
-    add(PAYMENTS, (89, None), "D.kc_vyplbonus", "Vyplacené bonusy", p["bonusy"], prefix + "vyplaceneBonusy")
+    if plan.year != 2020:
+        add(PAYMENTS, (86, None), "D.kc_pausal", "Paušální zálohy na daň", p["pausal"], prefix + "dan")
+    add(PAYMENTS, ("87a" if plan.year == 2020 else 87, 53), "D.kc_sraz_6_4", "Zahrnutá srážková daň", p["srazka"], "zahrnoutSrazkuDpp")
+    if plan.year != 2020:
+        add(PAYMENTS, (89, None), "D.kc_vyplbonus", "Vyplacené bonusy", p["bonusy"], prefix + "vyplaceneBonusy")
     add(PAYMENTS, (91, 55), "D.kc_zbyvpred", "Doplatek (+) / přeplatek (−)", p["doplatek"], active=True)
 
 
@@ -258,6 +272,8 @@ def project(form, year, data, r, sites):
     if r is None:
         raise ValueError("Pro daň rovnou paušální dani model nesestavuje běžné přiznání.")
     full, short = (OLD_FULL, OLD_SHORT) if year <= 2023 else (FULL, SHORT)
+    if year == 2020:
+        full = FULL_2020
     form = form or full
     if form not in (full, short):
         raise ValueError(f"Pro rok {year} zvolte {full} nebo {short}.")
@@ -324,8 +340,8 @@ def from_scenario(path, root, name, form, year=None, subject=None):
         raise ValueError("--subjekt patří jen k propojenému plánu.")
     if "roky" in data:
         raise ValueError("Pro přiznání vyberte samostatný roční scénář.")
-    if "odhad" in data or data.get("rok") not in (2021, 2022, 2023, 2024, 2025, 2026):
-        raise ValueError("Mapování EPO je ověřeno pro roční scénáře 2021, 2022, 2023, 2024, 2025 a 2026 bez odhadu pravidel.")
+    if "odhad" in data or data.get("rok") not in (2020, 2021, 2022, 2023, 2024, 2025, 2026):
+        raise ValueError("Mapování EPO je ověřeno pro roční scénáře 2020, 2021, 2022, 2023, 2024, 2025 a 2026 bez odhadu pravidel.")
     if year is not None and data["rok"] != year:
         raise ValueError(f"Nesouhlasí rok. Scénář je pro {data['rok']}, XML pro {year}.")
     if data.get("korekce", "formulare") != "formulare":

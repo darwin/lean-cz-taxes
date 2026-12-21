@@ -10,6 +10,12 @@ description: Sestav, aktualizuj a porovnej soukromé scénáře českých daní,
 Uživatel může začít jedinou větou. Zjisti, co chce rozhodnout, za který rok a komu mají peníze zůstat.
 Pokud už má plán, přečti ho i s podklady. Na známé údaje se znovu neptej. Když lze rovnou počítat, počítej.
 
+- Pro [rok 2020](../../doc/hranice-modelu.md#rok-2020) zjisti z potvrzení zaměstnavatele povinné pojistné.
+  U OSVČ ověř [měsíce od března do srpna](../../doc/vstup/pojistne.md#březen-až-srpen-2020).
+  V EPO použij DPFDP5 nebo DPFZC1. Paušální režim a samostatný základ pro dividendy jsou dostupné až od roku 2021.
+- Pro [rok 2021](../../doc/hranice-modelu.md#rok-2021) a [rok 2022](../../doc/hranice-modelu.md#rok-2022)
+  ověř stejné odpočty a slevy jako v roce 2023. Paušální režim má jedinou zálohu. Při změně obratu
+  [koncem roku 2022](../../doc/dph.md#obrat-v-roce-2022) zjisti měsíc překročení hranice.
 - Pro [rok 2023](../../doc/hranice-modelu.md#rok-2023) zjisti i studium, školkovné a samostatné odpočty
   na penzi a životní pojištění. Sleva na manžela nevyžaduje malé dítě. U neplátce ověř
   [obrat od února 2022](../../doc/dph.md#obrat-v-roce-2023). V EPO použij DPFDP6 nebo DPFZC1.

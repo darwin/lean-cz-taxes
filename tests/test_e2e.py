@@ -32,7 +32,7 @@ def annual_evidence(year):
 
 
 def expect_earlier_periods(result):
-    """Pro puvodni doklady 0019, 0023 a 0024 doplnime jen zmeny souvisejici s roky 2021 az 2024."""
+    """Pro puvodni doklady 0019, 0023 a 0024 doplnime jen zmeny souvisejici s roky 2020 az 2024."""
     for doc in snapshots.documents(result):
         citations, catalogue = annual_evidence(doc["rok"])
         rules = doc["pravidla"]
@@ -52,17 +52,31 @@ def expect_earlier_periods(result):
                     row["deklarace"] = sorted([*row["deklarace"], key])
                 for view in row.get("pouziteVyklady", []):
                     if view["otazka"] == "derivatives.grouping":
-                        view["roky"][:0] = [2021, 2022, 2023, 2024]
+                        view["roky"][:0] = [2020, 2021, 2022, 2023, 2024]
+        # Nova deklarace zachovava halere solidarniho zvyseni pred zapoctem.
+        credit = "CzLaw.Zdp.Dpfo.beforeCredit"
+        if "CzLaw.Zdp.Dpfo.computeCredited" in rules:
+            rules[credit] = [q for ids, q in citations if credit in ids]
+            for row in doc["doklady"]:
+                if "CzLaw.Zdp.Dpfo.computeCredited" in row["deklarace"]:
+                    row["deklarace"] = sorted([*row["deklarace"], credit])
         # Posunuly se radky v definicich. U jednotlivych vykladu nadale kontrolujeme soubor i obsah.
         for key, entry in doc["vyklady"].items():
             entry["radek"] = model_notes()[key]["radek"]
-        # Vsechny tri korekce dokladaji i vypocty DPFDP6.
+            if key == "foreign-credit.base":
+                entry["text"] = entry["text"].replace(
+                    "v samostatnem zakladu dan podle § 16a.",
+                    "v roce 2020 vcetne solidarniho zvyseni. U samostatneho zakladu od roku 2021 je to dan podle § 16a."
+                ).replace("EPO za roky 2025 a 2026.", "EPO za roky 2020 az 2026.")
+            elif key == "foreign-credit.scope":
+                entry["text"] = entry["text"].replace("Metodu vynetí,", "Metodu vyneti,")
+        # Vsechny tri korekce dokladaji i vypocty DPFDP5 a DPFDP6.
         for row in doc["doklady"]:
             for correction in row.get("korekce", []):
                 if correction["id"] == "formular.koeficient-zapoctu" and correction["overenoProObdobi"] == [2025, 2026]:
                     correction["overenoProObdobi"].insert(0, 2024)
                 if correction["overenoProObdobi"] == [2024, 2025, 2026]:
-                    correction["overenoProObdobi"][:0] = [2021, 2022, 2023]
+                    correction["overenoProObdobi"][:0] = [2020, 2021, 2022, 2023]
         # Vazby na vety i jejich zdrojove polohy odpovidaji dnesnimu katalogu Leanu.
         proofs.attach(doc, catalogue)
 
@@ -202,7 +216,8 @@ class E2ETests(unittest.TestCase):
                     if folder.parent.name in ("0023", "0024"):
                         self.assertTrue(expect_unverified_cash(expected["vysledek"]))
                     self.assertFalse(comparison["shodaVysledku"])
-                    self.assertEqual(comparison["vyklady"], [])
+                    self.assertEqual(comparison["vyklady"], snapshots.changes(
+                        snapshots.references(original, "vyklady"), snapshots.references(expected["vysledek"], "vyklady")))
                     self.assertTrue(all("po" in change for change in comparison["vety"]))
                     self.assertEqual(comparison["vysledky"], snapshots.amendments(original, expected["vysledek"]))
                     self.assertEqual(comparison["kontrola"],

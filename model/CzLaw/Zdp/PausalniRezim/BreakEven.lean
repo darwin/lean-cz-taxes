@@ -51,7 +51,7 @@ private theorem levy_eq (r z : Int) (x : Personal) :
     rw [reducedBase, show baseAfterLoss t = taxBase t by rfl, noDed, hb, show ((pos z : Rat) - 0) = (pos z : Rat) by grind, Rat.floor_intCast]
   have hi : taxableIncome t = (r : Rat) := by
     rw [taxableIncome, show otherTaxableIncome t = 0 by change otherTaxableIncome {} = 0; decide +kernel,
-      show partial6 t = 0 by rfl, show t.selfEmployed.income = r by change 0 + (r : Rat) + 0 + 0 = _; grind]
+      show pos t.employment = 0 by rfl, show t.selfEmployed.income = r by change 0 + (r : Rat) + 0 + 0 = _; grind]
     grind
   have hbi : bonusIncome t = (pos r : Rat) := by
     change 0 + max (0 + (r : Rat) + 0 + 0) 0 = (max r 0 : Int)
@@ -64,7 +64,8 @@ private theorem levy_eq (r z : Int) (x : Personal) :
       grind
   change (Dpfo.compute p2026 t).annualNet + ZdravotniPojistne.Osvc.premiumFor p2026 12 (partial7 t) +
     SocialniPojistne.Osvc.premiumFor p2026 .main 12 (partial7 t) = _
-  simp only [Dpfo.compute, hr, hp, hi, hbi, Rat.intCast_le_intCast]
+  simp only [Dpfo.compute, incomeTax, solidarity, cappedBonus, show p2026.superGross = false by rfl, show (0 : Rat).ceil = 0 by decide, Int.add_zero,
+    Bool.false_eq_true, ite_false, hr, hp, hi, hbi, Rat.intCast_le_intCast]
   rfl
 
 private theorem netAt_mono (r c : Int) {a b : Int} (h : a ≤ b) : netAt r a c ≤ netAt r b c := by

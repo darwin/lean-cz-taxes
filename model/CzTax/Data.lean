@@ -34,6 +34,8 @@ def Assessment.groups (r : Assessment) (p : Params) : List String := Id.run do
     ++ (v.agreements.filter fun g => g.signed && !(v.wages.any fun w => w.samePayer g.payer g.month)).map (·.personal)
   let children := credits.flatMap (·.children)
   let defaults := [("annual", true), ("estimate", p.assumed.isSome), ("ordinary", ordinary), ("advances", r.advances.isSome), ("ordinary-filing", ordinary && (v.flat.isNone || p.period.year < 2026)), ("employment", t.employment != 0),
+    ("annual-premium", p.superGross && t.employment > 0 && has v.input "zamestnani" && !has v.input "povinnePojistne"),
+    ("annual-relief", p.superGross && r.health.isSome && v.premiums.healthSchedule.isNone),
     ("personal", ordinary && has v.input "osobni"), ("children", !children.isEmpty),
     ("student", credits.any (·.studentMonths != some [])),
     ("preschool", ordinary && !t.personal.preschool.isEmpty),
@@ -153,8 +155,9 @@ def Assessment.boundaries (r : Assessment) (p : Params) : List Boundary := Id.ru
       otherTaxableIncome tests p - tests.capital.businessInterest, CzLaw.Zdp.PausalniRezim.minorLimit p,
       present "kapital" ["ostatni"] ++ present "najem" ["prijmy"] ++ present "ostatni" ["prilezitostne"]⟩]
   if let some tax := r.tax then
-    result := result ++ [⟨"vyssiSazba", ``rateThreshold, "§ 16 odst. 1", "mez",
-      tax.reducedBase, rateThreshold p, wage ++ business ++ present "najem" ["prijmy"]⟩]
+    result := result ++ [⟨"vyssiSazba", ``rateThreshold, if p.superGross then "§ 16a odst. 2" else "§ 16 odst. 1", "mez",
+      if p.superGross then v.annualEmployment p + partial7 t else tax.reducedBase, rateThreshold p,
+      wage ++ business ++ (if p.superGross then [] else present "najem" ["prijmy"])⟩]
     result := result ++ [⟨"nepredepsanaDan", ``unassessedTaxLimit, "§ 38b", "mez",
       tax.taxComputed, unassessedTaxLimit, wage ++ business ++ present "najem" ["prijmy"]⟩]
     if d.gifts > 0 then
@@ -179,8 +182,10 @@ def Assessment.boundaries (r : Assessment) (p : Params) : List Boundary := Id.ru
       result := result ++ [⟨"uroky", ``mortgageInterestCap, "§ 15 odst. 4", "strop",
         d.mortgageInterest, mortgageCap d.mortgageMonths, ["odpocty.uroky"]⟩]
     if d.legacyInterest > 0 then
-      result := result ++ [⟨"urokyStare", ``legacyMortgageCap, "čl. IV zákona č. 386/2020 Sb.", "strop",
-        d.legacyInterest, mortgageCap d.legacyMonths legacyMortgageCap, ["odpocty.urokyStare"]⟩]
+      let fields := if p.superGross then present "odpocty" ["uroky", "urokyStare"] else ["odpocty.urokyStare"]
+      let source := if p.superGross then "§ 15 odst. 4" else "čl. IV zákona č. 386/2020 Sb."
+      result := result ++ [⟨"urokyStare", ``legacyMortgageCap, source, "strop",
+        d.legacyInterest, mortgageCap d.legacyMonths legacyMortgageCap, fields⟩]
     if t.personal.claimSpouse then
       result := result ++ [⟨"prijemManzela", ``spouseIncomeLimit, if p.period.year ≤ 2023 then "§ 35ba odst. 1 písm. b)" else "§ 35bb odst. 2 písm. b)", "mez",
         t.personal.spouseIncome, spouseIncomeLimit, ["osobni.prijemManzela"]⟩]
@@ -232,17 +237,18 @@ def changeJson (p : Params) (c : Change) : Json :=
     c.state.toList.map (("stat", toJson ·)) ++ c.index.toList.map (("polozka", toJson ·)))
 
 /-- Dopad vykladu pred souhrnnym omezenim za staty i po nem, i kdyz ho prekryji slevy. -/
-private def Assessment.viewJson (r : Assessment) (view : ViewInput.Record) : Json := Id.run do
+private def Assessment.viewJson (r : Assessment) (p : Params) (view : ViewInput.Record) : Json := Id.run do
   unless view.spec.question == "foreignCredit.rounding" do return view.json
   let v := r.variant
-  let detail (kind : String) (liability : Int) (base : Rat) (ratio : Rat → Rat) (s : CreditSource) :=
+  let detail (kind : String) (liability : Rat) (base : Rat) (ratio : Rat → Rat) (s : CreditSource) :=
     let f := s.toForeignIncome
     let share := if base ≤ 0 then 0 else ratio ((f.income : Rat) / base)
     Json.mkObj [("stat", toJson s.state), ("zaklad", toJson kind), ("koeficientPct", exactNumber (share * 100)),
       ("ceskyStrop", exactNumber (CzViews.Zdp.Dpfo.ForeignCredit.cap liability base f.income ratio)),
       ("uznatelnaDan", exactNumber f.eligibleTax), ("zapocetPredOmezenim", exactNumber (simpleCredit liability base f ratio))]
   let sources := r.tax.toList.flatMap fun t =>
-    v.foreignGeneral.map (detail "obecny" t.tax16 t.taxBase v.generalRatio) ++
+    let liability := beforeCredit p { v.taxpayer with employment := v.annualEmployment p }
+    v.foreignGeneral.map (detail "obecny" liability t.taxBase v.generalRatio) ++
     v.foreignSeparate.map (detail "samostatny" (separateTax v.separateIncome) v.separateIncome id)
   let total := (r.credit.map (fun x => x.1 + x.2.1)).getD 0
   return (view.json.setObjVal! "zapocty" (toJson sources)).setObjVal! "zapocet" (exactNumber total)
@@ -259,7 +265,7 @@ def assessmentData (p : Params) (vs : List Assessment) : Json :=
       ("skupiny", toJson (r.groups p)), ("meze", r.limits p),
       ("hranice", toJson ((r.boundaries p).map Boundary.json)),
       ("radky", r.rowsJson p)] ++ r.variant.broker.toList.map (("broker", ·)) ++
-      r.variant.view.toList.map (fun v => ("pouziteVyklady", toJson [r.viewJson v])) ++
+      r.variant.view.toList.map (fun v => ("pouziteVyklady", toJson [r.viewJson p v])) ++
       (if r.variant.insurance.isEmpty then [] else [("prace", r.variant.payrollJson p)]) ++ base)))])
 
 end CzTax

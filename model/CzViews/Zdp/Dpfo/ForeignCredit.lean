@@ -172,7 +172,7 @@ theorem eligible_gap (p q : Policy) (f : Facts) (rate : Rat) (h0 : 0 ≤ rate) (
   grind
 
 /-- Cesky strop pred souctem za vsechny staty. Pri nekladnem zakladu se nezapocte nic. -/
-def cap (liability : Int) (base : Rat) (income : Int) (ratio : Rat → Rat) : Rat :=
+def cap (liability : Rat) (base : Rat) (income : Int) (ratio : Rat → Rat) : Rat :=
   if base ≤ 0 then 0 else (liability : Rat) * ratio ((income : Rat) / base)
 
 private theorem capped (l : Int) (b : Rat) (r : Rat → Rat) (f : ForeignIncome)

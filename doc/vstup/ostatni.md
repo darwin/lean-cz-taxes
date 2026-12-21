@@ -70,7 +70,7 @@ Vstup potvrzuje všechny podmínky daného bodu. U ostatních příležitostnýc
 
 ### Kryptoaktiva v letech 2024 a 2025
 
-Za roky 2021 až 2024 model zahrnuje do zdanitelných převodů i částky do 100 000 Kč a převody po dlouhé držbě.
+Za roky 2020 až 2024 model zahrnuje do zdanitelných převodů i částky do 100 000 Kč a převody po dlouhé držbě.
 Uveďte i jejich náklady. To platí pro roční úhrny, `kryptoCasovyTest` i datované převody.
 Hodnotový ani časový test u kryptoaktiv tehdy neplatil.
 
@@ -137,7 +137,7 @@ v Kč na haléře, včetně doložených nul. Souběžně nelze zadat `ostatni.d
 | `"derivatives.grouping.separate"` | U každé skupiny zvlášť |
 
 [Příkaz `vyklady`](../scenare.md#porovnání-výkladů) lze použít bez volby. Pro jednotlivý výsledek
-uložte výslovný předpoklad s jeho zdrojem. V letech 2021–2027 můžete skupiny zadat i u jedné osoby
+uložte výslovný předpoklad s jeho zdrojem. V letech 2020–2027 můžete skupiny zadat i u jedné osoby
 v [plánu s firmami](../propojene-scenare.md#změní-výklad-výběr-firmy). V záhlaví osoby pište stejné cesty,
 ve variantě přidejte před cestu ID osoby. Spolupráce manželů a řada let zůstávají mimo tento rozsah.
 Při změně osvobození nebo společném druhu s kryptoaktivy nestačí ani jedna z těchto hypotéz.

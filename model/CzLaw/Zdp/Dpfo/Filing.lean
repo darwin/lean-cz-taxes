@@ -27,7 +27,7 @@ def Params.employeeLimit (p : Params) : Int :=
 
 inductive FilingReason where
   | lowIncome | employeeExemption | flatTax
-  | loss | grossIncome | otherIncome | concurrent | unsigned | failedFlat
+  | solidarityTax | loss | grossIncome | otherIncome | concurrent | unsigned | failedFlat
   | needEmployers | needDeclarations
   deriving Repr, DecidableEq
 
@@ -39,6 +39,7 @@ def filingReason (t : Taxpayer) (concurrent signed : Option Bool)
     (flatTax : Option Bool := none) (p : Params := p2026) : FilingReason :=
   if flatTax == some true then .flatTax else
   if flatTax == some false && p.period.year ≥ 2026 then .failedFlat else
+    if 0 < solidarity p t then .solidarityTax else
     if 0 < unusedLoss t p then .loss else
     if taxableIncome t p ≤ p.filingLimit then .lowIncome else
     if partial6 t = 0 then .grossIncome else

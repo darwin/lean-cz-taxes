@@ -4,22 +4,7 @@
 
 ## Připraveno
 
-### Rok 2020
-
-Superhrubá mzda, solidární zvýšení a úlevy OSVČ.
-V posledním roce před změnou sazeb je nutné oddělit příjem zaměstnance od základu podle § 6.
-[Pokyny ČSSZ](https://eportal.cssz.cz/documents/20122/35805/OSVC_2020_Pokyny_k_vyplneni.pdf#page=2)
-navíc počítají s odpuštěným pojistným za březen až srpen. Ověříme přesně měsíce, za které se úleva počítá.
-Nejprve připojíme znění, potom doplníme změny DPFO a pojistného a vyloučíme pozdější režimy.
-Na závěr srovnáme formuláře a projdeme celou řadu 2020 až 2027.
-
-1. [Účinná znění a mimořádná pravidla](backlog/backlog_2020_zdroje.md)
-2. [Superhrubá mzda a solidarita](backlog/backlog_2020_prijmy.md)
-3. [Slevy, bonusy a odpočty](backlog/backlog_2020_rodina.md)
-4. [Přehledy OSVČ včetně prominutého pojistného](backlog/backlog_2020_odvody.md)
-5. [Společnosti, majetek a DPH](backlog/backlog_2020_firmy.md)
-6. [Přenosy a termíny nejstaršího roku](backlog/backlog_2020_roky.md)
-7. [Formuláře, ověření proti zdrojům a regrese](backlog/backlog_2020_overeni.md)
+Zatím prázdné. Další náměty jsou [k posouzení](#k-posouzení).
 
 ## K posouzení
 
@@ -120,7 +105,7 @@ V oddílu [Placené zdroje](#placené-zdroje) uveď, co má zdroj rozhodnout.
 Do oddílu [Plánováno](#plánováno) patří obecná témata k případnému rozpracování.
 
 Při implementaci postupuj podle [návodu k pravidlu](doc/vyvoj.md#jak-přidat-pravidlo). U každého výpočtu vyznač
-podporovaná období v letech 2023–2027 a změny během roku. Odkazy v zadání ukazují výchozí ustanovení.
+podporovaná období v letech 2020–2027 a změny během roku. Odkazy v zadání ukazují výchozí ustanovení.
 Pravidla, citace a důkazy patří do Leanu. Uprav i [hranice modelu](doc/hranice-modelu.md), příklady a dotčená rozhraní.
 Vnější výsledky dokládej podle [pravidel ověření](doc/overeni.md#formát-záznamu). Pracuj se syntetickými údaji
 a nic neodesílej. Dokončený úkol musí projít `just check`.

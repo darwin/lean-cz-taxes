@@ -79,6 +79,8 @@ GROUPS = {
         *(f"dílčí základ § {i}" for i in range(6, 11)),
         "úprava základu § 23/8", "nevyužitá letošní ztráta", "ztráta #: uplatněno", "ztráta #: pro další rok",
         "základ daně § 5", "nezdanitelné části § 15", "základ zaokr. § 16/2", "daň § 16",
+        "povinné pojistné § 6/12", "základ zaokr. § 16", "solidární zvýšení § 16a",
+        "daň včetně solidárního zvýšení", "daň po slevě na dítě § 35c",
         "samostatný základ § 16a", "daň ze samostatného základu § 16a", "zápočet § 38f: obecný základ",
         "zápočet § 38f: samostatný základ", "zápočet § 38f: nezapočteno", "sleva na manžela § 35bb",
         "sleva na manžela § 35ba", "sleva na studenta § 35ba", "školkovné § 35bb",
@@ -116,7 +118,7 @@ GROUPS = {
     "Zdravotní pojistné": [
         "zdravotní: měsíců s minimem § 3a", "zdravotní: 50 % základu § 7", "zdravotní: minimální základ § 3a",
         "zdravotní: vyměřovací základ § 3a", "zdravotní: pojistné OSVČ § 2", "zdravotní: záloha #",
-        "zdravotní: součet povinných záloh", "zdravotní: doplatek/přeplatek", "OBZP: měsíc #", "OBZP: rok"],
+        "zdravotní: započtené zálohy § 28c", "zdravotní: součet povinných záloh", "zdravotní: doplatek/přeplatek", "OBZP: měsíc #", "OBZP: rok"],
     "Důchodové pojistné": [
         "důchodové: druh činnosti § 9", "důchodové: měsíců činnosti § 5b", "důchodové: měsíců pro účast § 10",
         "důchodové: měsíců výkonu § 9", "důchodové: příjem vedlejší pro účast § 10",
@@ -124,6 +126,7 @@ GROUPS = {
         "důchodové: rozhodná částka § 10", "důchodové: účast na pojištění § 10", "důchodové: přihláška k účasti § 10/4",
         "důchodové: 50 % základu § 7", "důchodové: 55 % základu § 7", "důchodové: minimální základ § 5b", "důchodové: určený základ § 5b/1",
         "důchodové: vyměřovací základ § 5b", "důchodové: před slevou", "důchodové: poměrný základ § 14bb",
+        "důchodové: před snížením", "důchodové: snížení za březen až srpen",
         "důchodové: sleva § 14bb", "důchodové: pojistné OSVČ § 7/1", "důchodové: navíc proti povinnému",
         "důchodové: zproštění záloh za zahájení § 14/9", "důchodové: záloha #", "důchodové: součet povinných záloh",
         "důchodové: doplatek/přeplatek"],

@@ -20,7 +20,7 @@ def advanceDuty (p : Params) (minimum starting state secondaryToJob unableToWork
   if unableToWork then .exempt else
     match p.period with
     | .tax2026 | .tax2027 => if minimum then .withMinimum else .exempt
-    | .tax2021 | .tax2022 | .tax2023 | .tax2024 | .tax2025 =>
+    | .tax2020 | .tax2021 | .tax2022 | .tax2023 | .tax2024 | .tax2025 =>
       if secondaryToJob || (starting && state) then .exempt
       else if minimum || starting then .withMinimum else .fromReport
 
@@ -29,6 +29,20 @@ def ordinaryAdvance (p : Params) (minimum : Bool) (report : Option PreviousRepor
   if p.period.year ≥ 2026 && !minimum then 0 else
     let mean := report.elim 0 fun r => r.annualBase / (r.worked : Nat)
     (percent ratePct (max (if minimum then minimumBase p 1 else 0) mean)).ceil
+
+/-- § 28c odst. 3 az 6: cast zalohy, ktera se povazuje za zaplacenou. -/
+def creditedAdvance (p : Params) (amount : Int) : Int :=
+  if p.period == .tax2020 then min amount (ordinaryAdvance p true none) else 0
+
+/-- § 28c odst. 3 az 5: odklad rozdilu do doplatku. -/
+def postponed (p : Params) (month : Nat) : Bool :=
+  p.period == .tax2020 && 3 ≤ month && month ≤ 8
+
+attribute [law_rule] creditedAdvance postponed
+
+theorem credited_2020 :
+    creditedAdvance p2020 1000 = 1000 ∧ creditedAdvance p2020 4000 = 2352 ∧
+    creditedAdvance p2021 4000 = 0 := by decide +kernel
 
 /-- § 8 odst. 5: k vyporadani se pouziji skutecne platby na tento rok. -/
 def advanceBalance (annual paid : Int) : Int := annual - paid
@@ -45,7 +59,8 @@ def advanceDueDay (year : Int) (month : Nat) : DanovyRad.Deadlines.Deadline :=
 /-- § 24 odst. 2: prehled se predklada do jednoho mesice ode dne uplynuti lhuty pro podani priznani. -/
 -- § 24 odst. 2: bez povinnosti podat priznani plati pevny termin nasledujiciho roku.
 def reportDeadline (filing : Std.Time.PlainDate) (noReturn : Bool := false) : DanovyRad.Deadlines.Deadline :=
-  .of (if noReturn then DanovyRad.Deadlines.monthDay filing.year.toInt 4 8 else filing.addMonthsClip 1)
+  -- § 28d: zvlastni lhuta pro prehled za rok 2020.
+  .of (if filing.year.toInt = 2021 then DanovyRad.Deadlines.monthDay 2021 8 2 else if noReturn then DanovyRad.Deadlines.monthDay filing.year.toInt 4 8 else filing.addMonthsClip 1)
 
 /-- § 8 odst. 5: doplatek je splatny do 8 dnu po dni, kdy byl nebo mel byt podan prehled. -/
 -- § 24 odst. 2: po neuspesnem pausalnim rezimu se i drivejsi podani pocita k poslednimu dni lhuty.

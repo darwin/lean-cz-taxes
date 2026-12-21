@@ -1,0 +1,45 @@
+{
+  "zdroj": {
+    "druh": "formular",
+    "nazev": "ČPZP, přehled OSVČ za rok 2020 pro neregistrované uživatele",
+    "struktura": "Webový přehled 2020, výpočetní skript 2020.js?v=1v2.173.0",
+    "url": "https://portal.cpzp.cz/app/prehled-osvc-pro-neprihlasene/2020/"
+  },
+  "radky": {
+    "4": {"nazev": "Měsíce činnosti"},
+    "5": {"nazev": "Měsíce pojištění u ČPZP"},
+    "6": {"nazev": "Měsíce s minimem", "model": "zdravotni: mesicu s minimem § 3a"},
+    "9": {"nazev": "Minimální vyměřovací základ", "model": "zdravotni: minimalni zaklad § 3a"},
+    "14": {"nazev": "Vyměřovací základ", "model": "zdravotni: vymerovaci zaklad § 3a"},
+    "16": {"nazev": "Pojistné", "model": "zdravotni: pojistne OSVC § 2"},
+    "41": {"nazev": "Zaplacené zálohy"},
+    "43": {"nazev": "Přeplatek nebo záporný doplatek", "model": {"minus": ["zdravotni: doplatek/preplatek"]}},
+    "51": {"nazev": "Doporučená záloha před volbou typu"},
+    "12": {"nazev": "Daňový základ", "model": "dilci zaklad § 7"},
+    "1": {"nazev": "Příjmy"},
+    "2": {"nazev": "Výdaje"},
+    "41a": {"nazev": "Zálohy za březen až srpen považované za zaplacené", "model": "zdravotni: zapoctene zalohy § 28c"}
+  },
+  "priklady": [
+    {
+      "nazev": "Minimum a přeplatek",
+      "popis": "Činnost u ČPZP po celý rok s minimem. Vedle skutečných záloh se započítá šest záloh za březen až srpen. Záporné číslo na řádku 43 znamená doplatek.",
+      "obdobi": 2020,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2020,
+      "varianta": {"osvc": {"zivnost": 83604, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"zdravotniZalohy": {"dosavadniZaloha": 0, "zaplaceno": 14112, "zamestnaniSMinimem": []}}},
+      "zadano": {"1": 83604, "2": 0, "4": 12, "5": 12, "41": 14112},
+      "hodnoty": {"1": 83604, "2": 0, "12": 83604, "4": 12, "5": 12, "6": 12, "9": 209010, "14": 209010, "16": 28217, "41": 14112, "41a": 14112, "43": 7, "51": 471}
+    },
+    {
+      "nazev": "Skutečný základ a doplatek",
+      "popis": "Činnost u ČPZP po celý rok s minimem. Vedle skutečných záloh se započítá šest záloh za březen až srpen. Záporné číslo na řádku 43 znamená doplatek.",
+      "obdobi": 2020,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2020,
+      "varianta": {"osvc": {"zivnost": 800012, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"zdravotniZalohy": {"dosavadniZaloha": 0, "zaplaceno": 14112, "zamestnaniSMinimem": []}}},
+      "zadano": {"1": 800012, "2": 0, "4": 12, "5": 12, "41": 14112},
+      "hodnoty": {"1": 800012, "2": 0, "12": 800012, "4": 12, "5": 12, "6": 12, "9": 209010, "14": 400006, "16": 54001, "41": 14112, "41a": 14112, "43": -25777, "51": 4501}
+    }
+  ]
+}

@@ -24,7 +24,7 @@ private theorem trade_base {r : Int} (lo : 0 ≤ r) (hi : r ≤ firstBandFlatRat
   simp only [percent]
   grind
 
-private theorem trade_levy_eq (p : Params) [p.Enacted] (r : Int) (lo : 0 ≤ r) (hi : r ≤ firstBandFlatRateLimit) :
+private theorem trade_levy_eq (p : Params) [p.Enacted] (valid : p.superGross = false) (r : Int) (lo : 0 ≤ r) (hi : r ≤ firstBandFlatRateLimit) :
     let z := (r : Rat) * 2 / 5
     tradeLevy p r = assessedTax false r (pos (tax16 p (roundDown100 z.floor) - (taxpayerCredit p))) p +
       ZdravotniPojistne.Osvc.premiumFor p 12 z + SocialniPojistne.Osvc.premiumFor p .main 12 z := by
@@ -42,7 +42,7 @@ private theorem trade_levy_eq (p : Params) [p.Enacted] (r : Int) (lo : 0 ≤ r) 
     rw [deductions, ns]
     change min (taxBase t p) (giftDeduction (taxBase t p) 0 p + 0 + 0) = 0
     rw [hb]
-    enacted_cases p <;> simp only [giftDeduction, giftMinPct, giftMinAmount, giftMaxPct2021, giftMaxPct2022, giftMaxPct2023, giftMaxPct2024, giftMaxPct2025, giftMaxPct2026, giftMaxPct2027] <;> grind
+    enacted_cases p <;> simp only [giftDeduction, giftMinPct, giftMinAmount, giftMaxPct2020, giftMaxPct2021, giftMaxPct2022, giftMaxPct2023, giftMaxPct2024, giftMaxPct2025, giftMaxPct2026, giftMaxPct2027] <;> grind
   have rb : reducedBase t p = roundDown100 z.floor := by
     rw [reducedBase, show baseAfterLoss t p = taxBase t p by rfl, nd, hb, show z - 0 = z by grind]
   have income : taxableIncome t p = (r : Rat) := by
@@ -55,14 +55,15 @@ private theorem trade_levy_eq (p : Params) [p.Enacted] (r : Int) (lo : 0 ≤ r) 
     change credits35ba {} p = (taxpayerCredit p); enacted_cases p <;> decide +kernel
   have children : childBenefit t.personal = 0 := by rfl
   have positive := pos_nonneg (tax16 p (roundDown100 z.floor) - (taxpayerCredit p))
-  simp only [Dpfo.compute, hp, rb, credits, children, income, show t.withheld = false by rfl,
+  simp only [Dpfo.compute, incomeTax, solidarity, valid, Bool.false_eq_true, ite_false,
+    show (0 : Rat).ceil = 0 by decide, Int.add_zero, cappedBonus, hp, rb, credits, children, income, show t.withheld = false by rfl,
     show min 0 (pos (tax16 p (roundDown100 z.floor) - (taxpayerCredit p))) = 0 by omega, Int.sub_zero]
   simp [bonusMin, z]
 
 /-- Monotonie celkovych odvodu v trzbach vcetne zlomkovych vydaju, uvnitr celeho prvniho pasma. -/
-theorem tradeLevy_mono (p : Params) [p.Enacted] {a b : Int} (lower : 0 ≤ a) (h : a ≤ b) (upper : b ≤ firstBandFlatRateLimit) :
+theorem tradeLevy_mono (p : Params) [p.Enacted] (valid : p.superGross = false) {a b : Int} (lower : 0 ≤ a) (h : a ≤ b) (upper : b ≤ firstBandFlatRateLimit) :
     tradeLevy p a ≤ tradeLevy p b := by
-  rw [trade_levy_eq p a lower (by omega), trade_levy_eq p b (by omega) upper]
+  rw [trade_levy_eq p valid a lower (by omega), trade_levy_eq p valid b (by omega) upper]
   have hq := Rat.intCast_le_intCast.mpr h
   have hz : (a : Rat) * 2 / 5 ≤ (b : Rat) * 2 / 5 := by grind
   have ht := tax16_mono p (roundDown100_mono (Rat.floor_monotone hz))
@@ -74,6 +75,7 @@ theorem tradeLevy_mono (p : Params) [p.Enacted] {a b : Int} (lower : 0 ≤ a) (h
   grind
 
 def tradeCut (p : Params) : Int := match p.period with
+  | .tax2020 => 0
   | .tax2021 => 547000
   | .tax2022 => 601750
   | .tax2023 => 613750
@@ -88,21 +90,21 @@ def tradeMaximum (p : Params) : Int :=
 
 /-- Rocni odvody prvniho pasma jsou prisne nizsi prave od nalezene hranice, pro vsechny
 celokorunove trzby v rozsahu pasma a pro vsechna vyhlasena obdobi. -/
-theorem trade_flat_cheaper_iff (p : Params) [p.Enacted] (r : Int) (lo : 0 ≤ r) (hi : r ≤ tradeMaximum p) :
+theorem trade_flat_cheaper_iff (p : Params) [p.Enacted] (valid : p.superGross = false) (r : Int) (lo : 0 ≤ r) (hi : r ≤ tradeMaximum p) :
     annualAmount p .first 12 < tradeLevy p r ↔ tradeCut p ≤ r := by
-  have hi : r ≤ firstBandFlatRateLimit := Int.le_trans hi (by enacted_cases p <;> decide)
-  have h0 : 0 ≤ tradeCut p - 1 := by enacted_cases p <;> decide
-  have h1 : tradeCut p ≤ firstBandFlatRateLimit := by enacted_cases p <;> decide
-  have below : tradeLevy p (tradeCut p - 1) ≤ annualAmount p .first 12 := by enacted_cases p <;> decide +kernel
-  have above : annualAmount p .first 12 < tradeLevy p (tradeCut p) := by enacted_cases p <;> decide +kernel
+  have hi : r ≤ firstBandFlatRateLimit := Int.le_trans hi (by enacted_cases p <;> first | contradiction | decide)
+  have h0 : 0 ≤ tradeCut p - 1 := by enacted_cases p <;> first | contradiction | decide
+  have h1 : tradeCut p ≤ firstBandFlatRateLimit := by enacted_cases p <;> first | contradiction | decide
+  have below : tradeLevy p (tradeCut p - 1) ≤ annualAmount p .first 12 := by enacted_cases p <;> first | contradiction | decide +kernel
+  have above : annualAmount p .first 12 < tradeLevy p (tradeCut p) := by enacted_cases p <;> first | contradiction | decide +kernel
   constructor
   · intro cheaper
     by_cases inside : tradeCut p ≤ r
     · exact inside
-    have := tradeLevy_mono p lo (show r ≤ tradeCut p - 1 by omega) (by omega : tradeCut p - 1 ≤ firstBandFlatRateLimit)
+    have := tradeLevy_mono p valid lo (show r ≤ tradeCut p - 1 by omega) (by omega : tradeCut p - 1 ≤ firstBandFlatRateLimit)
     omega
   · intro inside
-    have := tradeLevy_mono p (by omega : 0 ≤ tradeCut p) inside hi
+    have := tradeLevy_mono p valid (by omega : 0 ≤ tradeCut p) inside hi
     omega
 
 end CzLaw.Zdp.PausalniRezim

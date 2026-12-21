@@ -46,7 +46,7 @@ def read_household(data):
 
 def allowed_interest(household):
     """Stejny strop jako v propojenem planu, nezavisly na prijmech manzelu."""
-    return run_model(household["uroky"], "uroky")
+    return run_model({**household["uroky"], "rok": household.get("rok", 2026)}, "uroky")
 
 
 def allocations(household):

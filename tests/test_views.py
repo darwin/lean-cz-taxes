@@ -410,7 +410,7 @@ class CreditTests(ScenarioCase):
         self.assertEqual(b["koeficientPct"], 50)
 
     def test_directions_and_whole_amounts(self):
-        for year in range(2021, 2028):
+        for year in range(2020, 2028):
             data = self.scenario(dict(prijemPresne=1000.20, danPresne=0), dict(prijemPresne=2000.80, dan=0),
                                  dict(prijemPresne=3000, danPresne=150.50), year=year)
             branches = calculate(data, False, "dan", True)["vetve"]
@@ -976,6 +976,7 @@ class PeriodTests(ScenarioCase):
         self.closing = self.data["roky"][1]["zmeny"]
 
     def test_earlier_transfers(self):
+        self.check_transfer(2020)
         self.check_transfer(2021)
         self.check_transfer(2022)
         self.check_transfer(2023)
@@ -990,7 +991,7 @@ class PeriodTests(ScenarioCase):
         for i, year in enumerate(self.data["roky"]):
             year["rok"] = start + i
         result = calculate(self.data, True, "dan", True)
-        self.assertEqual({(b["rok"], b["hodnota"]) for b in result["vetve"]}, {(start, 62160 if start == 2021 else 59160), (start + 1, 66660)})
+        self.assertEqual({(b["rok"], b["hodnota"]) for b in result["vetve"]}, {(start, {2020: 95580, 2021: 62160}.get(start, 59160)), (start + 1, 69660 if start == 2020 else 66660)})
         for b in result["vetve"]:
             view, = receipt(result, b)["pouziteVyklady"]
             self.assertEqual({e["rok"] for e in view["vstupy"]}, {start + 1})

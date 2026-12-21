@@ -17,6 +17,7 @@ def AdvanceParts.total (r : AdvanceParts) : Int := r.tax + r.pension + r.health
 -- MODEL: [flat-registration.notice] some znamena vcasne podane a trvajici prihlaseni, castka jsou rozhodne prijmy predchoziho roku.
 Poplatnik jiz splnil podminky vstupu do zvoleneho pasma. -/
 def monthlyByYear (y : WageYear) (b : Band) (registration : Option Int := none) : Except String AdvanceParts := do
+  if y == .y2020 then throw "paušální režim je dostupný od roku 2021"
   if LawPeriod.year y < 2023 && b != .first then throw "do roku 2022 existuje jen jediná paušální záloha (1)"
   let mut tax := taxAdvance b
   if let some previous := registration then
@@ -40,7 +41,7 @@ attribute [law_rule] monthlyByYear
 
 /-- Shoda samostatne mesicni zalohy s rocnim modelem pro vsechna dostupna pasma a obdobi. -/
 theorem monthly_matches_annual (p : Params) [p.Enacted] (b : Band)
-    (valid : 2023 ≤ p.period.year ∨ b = .first) :
+    (valid : 2021 ≤ p.period.year ∧ (2023 ≤ p.period.year ∨ b = .first)) :
     (monthlyByYear p.wageYear b).toOption.map AdvanceParts.total = some (flatAdvance p b) := by
   revert valid
   enacted_cases p <;> cases b <;> decide +kernel
@@ -54,7 +55,7 @@ theorem surcharge_2027 :
 
 theorem monthly_2026_preserved (b : Band) :
     (monthlyByYear .y2026 b).toOption.map AdvanceParts.total = some (flatAdvance p2026 b) :=
-  monthly_matches_annual p2026 b (.inl (by decide))
+  monthly_matches_annual p2026 b ⟨by decide, .inl (by decide)⟩
 
 /-- § 38lk odst. 5 ZDP a § 33 odst. 4 danoveho radu: pausalni zaloha je splatna do dvacateho dne mesice. -/
 -- MODEL: [calendar.flat-start] bez mesice zahajeni cinnosti, jehoz zaloha je splatna az do dvacateho dne dalsiho mesice.

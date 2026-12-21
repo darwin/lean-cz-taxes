@@ -65,7 +65,7 @@ def flow (year : Int) (start : Option PlainDate) (bills : List Bill) (purchases 
     ("proRocniModel", Json.mkObj [("prijmy", toJson (rounded selfIncome)), ("vydaje", toJson (rounded selfExpense)),
       ("vynosy", toJson (rounded companyRevenue)), ("naklady", toJson (rounded companyExpense))])]
 
-def keys := ["rok", "keDni", "obrat2020", "obrat2021", "obrat2022", "obrat2023", "platceOd", "rozhodnuti", "volba", "ctvrtletne", "pokracovani", "minulyObrat",
+def keys := ["rok", "keDni", "obrat2019", "obrat2020", "obrat2021", "obrat2022", "obrat2023", "platceOd", "rozhodnuti", "volba", "ctvrtletne", "pokracovani", "minulyObrat",
   "oznameno", "nespolehlivyOd", "vyjimka", "skupina", "zauctovani", "prodeje", "nakupy", "opravy", "vyporadani"]
 
 def compute (data : Json) : Except String Json := do
@@ -106,7 +106,7 @@ def compute (data : Json) : Except String Json := do
   return Json.mkObj (past ++ [
     ("rok", toJson year), ("registrace", statusJson today atDate complete),
     ("konecRoku", statusJson final (dayOf year 12 31)),
-    ("pausalMoznyDleDph", toJson (flatAllowed final year)),
+    ("pausalMoznyDleDph", toJson (year ≥ 2021 && flatAllowed final year)),
     ("prodeje", toJson (bills.map Bill.json)), ("nakupy", toJson (purchases.map (·.details))),
     ("opravy", toJson (changes.map (·.details))), ("priznani", toJson returns),
     ("penize", flow year final.start bills purchases changes movements booked)])

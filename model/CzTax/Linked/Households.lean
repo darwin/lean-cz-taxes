@@ -47,7 +47,7 @@ private def loans (p : Plan) (id : String) (members : List String) : Except Stri
         let count ← monthsPaid m "urokyMesicu" (if amount > 0 then 12 else 0)
         pure (allMonths.take count)
     if amount > 0 && months.isEmpty then throw s!"{m.path}.mesice: chybí měsíce platby"
-    items := { id := key, amount, months, priority, legacy := date.any (legacyHousing ·.year.toInt),
+    items := { id := key, amount, months, priority, legacy := p.year == 2020 || date.any (legacyHousing ·.year.toInt),
                recipients := if split then borrowers else [choice] } :: items
   if items.isEmpty then return ([], [])
   if items.length > 1 then
@@ -60,7 +60,7 @@ private def loans (p : Plan) (id : String) (members : List String) : Except Stri
   let fields := [("uroky", toJson (sum false)), ("urokyMesicu", toJson (months false)),
     ("urokyStare", toJson (sum true)), ("urokyStareMesicu", toJson (months true)),
     ("urokyDomacnostMesicu", toJson (items.flatMap (·.months)).eraseDups.length)]
-  let d ← parseInterest (← inputObj id (Json.mkObj fields) (fields.map Prod.fst))
+  let d ← parseInterest ((Params.ofYear? p.year).getD p2026) (← inputObj id (Json.mkObj fields) (fields.map Prod.fst))
   let mut total := d.interest
   let mut old := { d with mortgageInterest := 0 }.interest
   let mut recent := { d with legacyInterest := 0 }.interest

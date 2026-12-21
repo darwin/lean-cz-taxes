@@ -79,6 +79,7 @@ class EpoTests(TerminalCase):
                     self.assertEqual(len(plan.fields), len({f.key for f in plan.fields}))
                     amounts = {**case["zadano"], **case["hodnoty"]}
                     expected = case.get("odchylky", {}).get("model", {})
+                    gift_rounding = bool(set(expected) & {"31", "54"})
                     seen = 0
                     for field in plan.fields:
                         row = archived_row(field)
@@ -86,13 +87,13 @@ class EpoTests(TerminalCase):
                             continue
                         # U daru ma EPO jiny odpocet i navazujici soucty. Doklad uvadi
                         # model jen u nekterych radku. Ostatni odvozene radky nehadame.
-                        if expected and row not in expected and row in {"25", "33", "46", "55", "57", "58", "60", "74", "77"}:
+                        if gift_rounding and row not in expected and row in {"25", "33", "46", "55", "57", "58", "60", "74", "77"}:
                             continue
                         self.assertEqual(field.expected, expected.get(row, amounts[row]), row)
                         seen += 1
                     self.assertGreater(seen, 3)
                     matches += seen
-                    if expected:
+                    if gift_rounding:
                         with self.assertRaisesRegex(ValueError, "zaokrouhlení"):
                             export(plan, None, "451", [])
                         continue
@@ -117,6 +118,22 @@ class EpoTests(TerminalCase):
         result = json.loads(proc.stdout)
         self.assertFalse(result["ok"])
         return result
+
+    def test_2020_roundtrip(self):
+        scenario = self.write("""rok 2020
+varianta Mzda
+zamestnani = 2100000
+povinnePojistne = 603676
+platbyDane.srazeneZalohy = 250000""")
+        for form, version, options in [("DPFDP5", "06.03.02", ()), ("DPFZC1", "03.02.03", ("--formular", "DPFZC1"))]:
+            path = self.root / (form + ".xml")
+            self.cli("epo", "export", scenario, *options, "--vystup", path)
+            xml = read(path)
+            self.assertEqual((xml.tag, xml.get("verzePis")), (form, version))
+            self.assertEqual(xml.find("VetaO").get("kc_poj6"), "603676")
+            self.assertEqual(Decimal(xml.find("VetaD").get("kc_solidzvys")), Decimal("29954.40"))
+            self.assertEqual(xml.find("VetaD").get("da_celod13"), "435495")
+            self.assertTrue(json.loads(self.cli("epo", "over", scenario, path, "--json"))["ok"])
 
     def test_2023_roundtrip(self):
         scenario = self.write("""rok 2023

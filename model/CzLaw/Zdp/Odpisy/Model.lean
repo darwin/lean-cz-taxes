@@ -17,6 +17,8 @@ def schedules : List Schedule :=
    ⟨20, 2.15, 5.15, 5⟩, ⟨30, 1.4, 3.4, 3.4⟩, ⟨50, 1.02, 2.02, 2⟩]
 
 /-- § 26 odst. 2 pism. a) a § 33 odst. 1. -/
+-- MODEL: [depreciation.transition] u majetku a zhodnoceni z roku 2020 volime novou hranici podle cl. XII
+-- bodu 14 zakona c. 609/2020 Sb., u mimoradnych odpisu postup podle bodu 16.
 def threshold : Int := 80000
 /-- § 30e odst. 2. -/
 def vehicleLimit : Int := 2000000

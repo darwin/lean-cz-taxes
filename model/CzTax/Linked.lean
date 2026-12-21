@@ -46,7 +46,7 @@ def evaluate (p : Plan) (params : Params) (forms : Bool) (cache : Cache) (view :
     | none => .single
   let prepared ← adults.zipIdx.mapM fun (id, index) => do
     let a ← prepare p homes id (index + 1) (work.filter (·.person == id)) (modeFor id)
-    return { a with data := ← vatBusiness books id (← personalForeign id a.data cross) }
+    return { a with data := ← vatBusiness books id (← personalForeign p.year id a.data cross) }
   for a in prepared do
     let id := a.id
     let mode := modeFor id

@@ -16,7 +16,8 @@ AMOUNTS = dict(LABELS, zdravotni="zdravotní OSVČ", duchodove="důchodové OSV�
                socialniZamestnance="sociální zaměstnance", zdravotniZamestnance="zdravotní zaměstnance",
                odvody="odvody celkem", tokPoOdvodech="tok po odvodech")
 # Pole, ktera patri jen svemu roku. Do dalsiho roku se nededi, plni je prenos nebo vstup toho roku.
-YEARLY = (("broker",), ("drivejsiZtraty",), ("platbyDane",), ("osvc", "prechod"), ("ostatni", "derivaty"),
+YEARLY = (("povinnePojistne",), ("pojistne", "ulevaHlavniMesicu"), ("pojistne", "ulevaVedlejsiMesicu"),
+          ("pojistne", "ulevaZdravotniMesicu"), ("broker",), ("drivejsiZtraty",), ("platbyDane",), ("osvc", "prechod"), ("ostatni", "derivaty"),
           ("ostatni", "skupinyDerivatu"), ("volbaVykladu",),
           ("prace", "potvrzeni"), ("prace", "vraceno"),
           ("pausalniRezim", "zaplaceneZalohy"), ("pausalniRezim", "oznamenePasmo"),
@@ -45,8 +46,19 @@ def merge(base, patch):
     return result
 
 
-def inherited(variant):
+def carry_interest(fields, source_year, prefix=""):
+    """Urokum z roku 2020 zachovame i po zmene nazvu pole puvodni limit a odkaz na podklad."""
+    if source_year == 2020 and isinstance(fields, dict):
+        for old, new in (("uroky", "urokyStare"), ("urokyMesicu", "urokyStareMesicu")):
+            if prefix + old in fields:
+                value = fields.pop(prefix + old)
+                if value or prefix + new not in fields:
+                    fields[prefix + new] = value
+
+
+def inherited(variant, source_year):
     result = copy.deepcopy(variant)
+    carry_interest(result.get("odpocty"), source_year)
     for path in YEARLY:
         parent = result
         for key in path[:-1]:
@@ -82,7 +94,8 @@ def read_years(data, notes=None, *, comparing=False):
         month = entry.get("mesicPrehledu")
         if month is not None and (type(month) is not int or month not in range(1, 13)):
             raise ValueError(f"roky[{i}].mesicPrehledu musí být měsíc 1 až 12")
-        own = entry["varianta"] if "varianta" in entry else merge(inherited(result[-1]["vlastni"]), entry["zmeny"])
+        own = entry["varianta"] if "varianta" in entry else merge(
+            inherited(result[-1]["vlastni"], result[-1]["rok"]), entry["zmeny"])
         selected = own.get("volbaVykladu")
         if (("volbaVykladu" in own and (not isinstance(selected, dict) or set(selected) != {"kontrakty"}))
                 or (isinstance(own.get("ostatni"), dict) and "skupinyDerivatu" in own["ostatni"])):

@@ -82,7 +82,7 @@ private theorem below_break_even {p : Int} (lo : 100000 < p) (hi : p < 108820) :
   have rate := tax16_exact_hundreds p2026 ((550000 + p) / 100) (by rw [rateThreshold2026]; omega)
   have gross : 50000 < taxableIncome t := by
     simp only [taxableIncome, otherTaxableIncome, limit, Bool.false_eq_true, ite_false]
-    simp +decide [t, securitiesSale, partial6, SelfEmployed.income, Transfers.withinLimit,
+    simp +decide [t, securitiesSale, SelfEmployed.income, Transfers.withinLimit,
       Capital.income, Capital.redemptionIncome, taxableGifts, pos]
     rw [show max (600000 : Int) 0 = 600000 by decide, Rat.intCast_ofNat]
     grind
@@ -92,7 +92,8 @@ private theorem below_break_even {p : Int} (lo : 100000 < p) (hi : p < 108820) :
   have credits : credits35ba t.personal = 30840 := rfl
   have children : childBenefit t.personal = 0 := rfl
   have high : ¬ taxableIncome t ≤ (unassessedIncomeLimit : Rat) := by change ¬ _ ≤ (50000 : Rat); grind
-  simp only [compute, rb, rate, credits, children, assessedTax, show ¬ p2026.period.year < 2023 by decide, high, or_false, unassessedTaxLimit,
+  simp only [compute, incomeTax, solidarity, cappedBonus, show p2026.superGross = false by rfl, show (0 : Rat).ceil = 0 by decide, Int.add_zero,
+    rb, rate, credits, children, assessedTax, show ¬ p2026.period.year < 2023 by decide, high, or_false, unassessedTaxLimit,
     show t.withheld = false from rfl, Bool.false_eq_true, ite_false, pos, bonusMin]
   split <;> (try split) <;> omega
 

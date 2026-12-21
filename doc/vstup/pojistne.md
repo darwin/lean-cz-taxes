@@ -8,6 +8,27 @@ nespočítá. [Příklad vedlejší činnosti](../halere.md)
 
 [Zdravotní pojistné OSVČ](#zdravotní-pojistné-osvč) · [Důchodové pojistné OSVČ](#důchodové-pojistné-osvč) · [Zdravotní pojistné OBZP](#zdravotní-pojistné-obzp)
 
+## Březen až srpen 2020
+
+Při celoroční hlavní nebo vedlejší činnosti model započítá šest měsíců úlevy. U části roku uveďte
+v `pojistne` počty měsíců výkonu v období od března do srpna včetně.
+
+| Pole | Kdy ho zadat |
+| --- | --- |
+| `ulevaHlavniMesicu` | Hlavní činnost jen v části roku. Za měsíc odečteme až 2 544 Kč z důchodového pojistného. |
+| `ulevaVedlejsiMesicu` | Vedlejší činnost jen v části roku. Za měsíc odečteme až 1 018 Kč. |
+| `ulevaZdravotniMesicu` | Zdravotní minimum jen v části roku bez rozpisu záloh. Za měsíc považujeme za zaplacených 2 352 Kč. |
+
+Při změně druhu činnosti může součet prvních dvou polí dosáhnout nejvýše šesti. Například při změně
+z hlavní činnosti na vedlejší 1. července uveďte čtyři měsíce hlavní a dva vedlejší.
+
+Při použití `zdravotniZalohy` určí měsíce i částku rozpis. Nad minimální zálohu se platba odkládá
+do vypořádání. Do `zaplaceno` u obou pojištění patří pouze skutečně zaplacené zálohy započtené na tento rok.
+V souhrnu `castky.zdravotni` je částka po zápočtu. Tabulka pro přehled uvádí pojistné a zápočet zvlášť.
+[Pokyny ČSSZ](https://eportal.cssz.cz/documents/20122/35805/OSVC_2020_Pokyny_k_vyplneni.pdf#page=2) a
+[vysvětlení VZP](https://www.vzp.cz/o-nas/nejcasteji-resite/otazka/jak-je-to-ted-se-zalohami-osvc)
+popisují zvláštní postup v roce 2020.
+
 ## Zdravotní pojistné OSVČ
 
 `zdravotniMinimumMesicu` je počet kalendářních měsíců roku, ve kterých pro OSVČ platil minimální vyměřovací

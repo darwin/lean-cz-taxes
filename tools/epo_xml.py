@@ -6,14 +6,15 @@ import xml.etree.ElementTree as ET
 
 # Poradi vet podle xs:sequence se v obou dvojicich schemat nezmenilo.
 FULL, SHORT = "DPFDP7", "DPFZC2"
+FULL_2020 = "DPFDP5"
 OLD_FULL, OLD_SHORT = "DPFDP6", "DPFZC1"
 SHORT_FORMS = (SHORT, OLD_SHORT)
-VERSIONS = {FULL: "01.01.02", SHORT: "01.01.02", OLD_FULL: "03.01.01", OLD_SHORT: "03.02.03"}
+VERSIONS = {FULL_2020: "06.03.02", FULL: "01.01.02", SHORT: "01.01.02", OLD_FULL: "03.01.01", OLD_SHORT: "03.02.03"}
 ORDER = {
     FULL: "D P O S A B T c U C E F G H I V J W R L M N b d UA UB UC UD UE X Y e Z T1 T2 T3 T4 T5 T6".split(),
     SHORT: "D P O S A B T1 T2 T3 T4 T5 T6 R N b".split(),
 }
-ORDER.update({OLD_FULL: ORDER[FULL], OLD_SHORT: ORDER[SHORT]})
+ORDER.update({FULL_2020: ORDER[FULL][:ORDER[FULL].index("Z")], OLD_FULL: ORDER[FULL], OLD_SHORT: ORDER[SHORT]})
 SINGLE = set("D P O S B T U V W N Z".split())
 MAX_SIZE = 32 * 1024 * 1024
 NUMBER = re.compile(r"[+-]?[0-9]{1,14}(?:\.[0-9]{1,4})?")
@@ -44,7 +45,7 @@ def read(path):
         raise ValueError("Očekávám jednu nepodepsanou písemnost EPO ve formátu XML.")
     form = root[0]
     if form.tag not in ORDER:
-        raise ValueError("Podporováno je pouze přiznání fyzických osob DPFDP6, DPFZC1, DPFDP7 nebo DPFZC2.")
+        raise ValueError("Podporováno je pouze přiznání fyzických osob DPFDP5, DPFDP6, DPFZC1, DPFDP7 nebo DPFZC2.")
     version = VERSIONS[form.tag]
     if form.get("verzePis") not in (None, version):
         raise ValueError(f"Nepodporovaná verze XML. Ověřená struktura má verzi {version}.")

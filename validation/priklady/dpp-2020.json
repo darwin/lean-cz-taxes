@@ -1,0 +1,56 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Portál POHODA, dohody konané mimo pracovní poměr, příklady 1 a 2",
+    "url": "https://portal.pohoda.cz/dane-ucetnictvi-mzdy/mzdy-a-prace/dohody-konane-mimo-pracovni-pomer/"
+  },
+  "radky": {
+    "hruba": {"nazev": "Hrubá odměna"},
+    "zdravotni": {"nazev": "Zdravotní pojistné zaměstnance", "model": "mzdy: zdravotni zamestnance"},
+    "socialni": {"nazev": "Sociální pojistné zaměstnance", "model": "mzdy: socialni zamestnance"},
+    "dan": {"nazev": "Daň po slevě", "model": {"plus": ["mzdy a DPP: uhrn srazek", "mzdy: uhrn zaloh"]}},
+    "cista": {"nazev": "Čistá mzda", "model": "mzdy: uhrn cistych mezd"}
+  },
+  "priklady": [
+    {
+      "nazev": "DPP 9900 Kč bez prohlášení",
+      "popis": "Leden 2020, dohoda o provedení práce. Podepsané prohlášení znamená uplatnění slevy na poplatníka.",
+      "obdobi": 2020,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2020,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "dpp", "castka": 9900, "prohlaseni": false, "slevy": false}]}},
+      "zadano": {"hruba": 9900},
+      "hodnoty": {"hruba": 9900, "zdravotni": 0, "socialni": 0, "cista": 8415, "dan": 1485}
+    },
+    {
+      "nazev": "DPP 9900 Kč s prohlášením",
+      "popis": "Leden 2020, dohoda o provedení práce. Podepsané prohlášení znamená uplatnění slevy na poplatníka.",
+      "obdobi": 2020,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2020,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "dpp", "castka": 9900, "prohlaseni": true, "slevy": true}]}},
+      "zadano": {"hruba": 9900},
+      "hodnoty": {"hruba": 9900, "zdravotni": 0, "socialni": 0, "cista": 9900}
+    },
+    {
+      "nazev": "DPP 10100 Kč bez prohlášení",
+      "popis": "Leden 2020, dohoda starobního důchodce. Podepsané prohlášení znamená uplatnění slevy na poplatníka.",
+      "obdobi": 2020,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2020,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "dpp", "castka": 10100, "prohlaseni": false, "slevy": false}], "zdravotni": [{"mesic": 1, "doby": [{"duvod": "stat"}]}]}},
+      "zadano": {"hruba": 10100},
+      "hodnoty": {"hruba": 10100, "zdravotni": 455, "socialni": 657, "cista": 6948, "dan": 2040}
+    },
+    {
+      "nazev": "DPP 10100 Kč s prohlášením",
+      "popis": "Leden 2020, dohoda starobního důchodce. Podepsané prohlášení znamená uplatnění slevy na poplatníka.",
+      "obdobi": 2020,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2020,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "dpp", "castka": 10100, "prohlaseni": true, "slevy": true}], "zdravotni": [{"mesic": 1, "doby": [{"duvod": "stat"}]}]}},
+      "zadano": {"hruba": 10100},
+      "hodnoty": {"hruba": 10100, "zdravotni": 455, "socialni": 657, "cista": 8988}
+    }
+  ]
+}

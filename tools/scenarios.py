@@ -11,7 +11,7 @@ from scenario_reader import ASSIGN, REMOVE, ScenarioError, Source, read_files, r
 from scenario_values import KEY, LABEL, PATH, TITLE, assigned_value, text_value
 from scenario_csv import CSV, import_csv
 from scenario_vat import ROW, lower_tables, named_path, row_names, standalone
-from years import YEARLY
+from years import YEARLY, carry_interest
 
 
 def displayed_fields(value, positions, names=None):
@@ -661,6 +661,8 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
         if series:
             inherited = {key: site for key, site in inherited.items()
                          if not any(within(key, ".".join(p)) for p in YEARLY)}
+            if base:
+                carry_interest(inherited, int(base.name), "odpocty.")
             payload = "zmeny" if part.base else "varianta"
             values = part.inputs.as_object()
             if part.subjects:

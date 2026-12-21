@@ -48,7 +48,7 @@ Uložte kopii [vstupního JSON](../examples/spolecnik.json) mimo repozitář, t�
 python3 -B tools/owner.py ~/moje-dane/plan.json --html ~/moje-dane/porovnani.html
 ```
 
-`rok` je podporovaný kalendářní rok 2021–2027. V `firmy` uveďte pro každou českou s.r.o.
+`rok` je podporovaný kalendářní rok 2020–2027. V `firmy` uveďte pro každou českou s.r.o.
 následující údaje v celých Kč, procenta v celých procentech.
 
 | Pole | Význam |
@@ -60,7 +60,8 @@ následující údaje v celých Kč, procenta v celých procentech.
 | `starsiZisk` | Doložená část dřívějšího zisku dostupná pro výplatu letos. |
 | `vyplaty` | Nabídka celkových výplat všem společníkům ze staršího zisku včetně případné nuly. Váš hrubý podíl musí vyjít v celých Kč. |
 
-Volitelná `zahranicniDividenda` přidá varianty s jedním příjmem v samostatném základu.
+Volitelná `zahranicniDividenda` přidá varianty s jedním příjmem. Za rok 2020 ho výpočet zahrne
+do obecného základu podle § 8, od roku 2021 do samostatného základu.
 Uveďte stát, hrubý příjem v Kč, skutečně sraženou daň v Kč a doložený smluvní limit
 v celých procentech. [Podrobnější roční vstup](vstup/prijmy.md#zahraniční-příjmy-a-zápočet)
 umožňuje zadat i desetinnou sazbu.

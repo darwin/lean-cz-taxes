@@ -241,6 +241,8 @@ spolecniku v. o. s. a komplementaru k. s. Castky jsou v Kc. -/
 structure Taxpayer where
   /-- § 6: prijmy ze zavisle cinnosti zahrnovane do zakladu dane. -/
   employment : Int := 0
+  /-- § 6 odst. 12 do konce roku 2020: povinne pojistne zamestnavatele podle potvrzeni. Pote nula. -/
+  employerPremium : Int := 0
   /-- § 38b: z techto prijmu byla skutecne vybrana dan nebo zaloha srazkou. -/
   withheld : Bool := false
   selfEmployed : SelfEmployed := {}
@@ -254,11 +256,11 @@ structure Taxpayer where
 
 /-! ## Dilci zaklady dane -/
 
-/-- § 6: dilci zaklad dane je prijem (vydaje se neuplatnuji).
+/-- § 6: prijem vcetne povinneho pojistneho podle odst. 12 ve zneni pro rok 2020.
 -- MODEL: [employment.annual] vstup zahrnuje prijmy ze zamestnani v rocnim zakladu dane. U tuzemskych DPP
 rozhoduje o zahrnuti modul Agreements (§ 6 odst. 4, § 36 odst. 6). Vypocet pro zahranici
 podle § 6 odst. 13 neni zahrnut. -/
-def partial6 (t : Taxpayer) : Int := pos t.employment
+def partial6 (t : Taxpayer) : Int := pos (t.employment + t.employerPremium)
 
 /-- § 7 odst. 3: uhrn zahrnutych prijmu pred vydaji. -/
 def SelfEmployed.income (s : SelfEmployed) : Rat := s.craft + s.trade + s.bizRent + s.other
@@ -406,7 +408,8 @@ def baseAfterLoss (t : Taxpayer) (p : Params := p2026) : Rat :=
 
 /-! ## Nezdanitelne casti zakladu dane § 15 -/
 
-/-- § 15 odst. 1: dary jen nad 2 % zakladu dane nebo od 1 000 Kc, nejvyse 15 %, v letech 2023 az 2026 nejvyse 30 % (§ 1 zakona c. 128/2022 Sb.). -/
+/-- § 15 odst. 1: dary jen nad 2 % zakladu dane nebo od 1 000 Kc, nejvyse 15 %, v letech 2020 az 2026
+nejvyse 30 % (zakon c. 39/2021 Sb. a § 1 zakona c. 128/2022 Sb.). -/
 -- MODEL: [gift.eligibility] prijemce, ucel, oceneni a podil na daru jiz byly overeny.
 -- MODEL: [gift.precision] procentni strop ponechavame presny az do zaokrouhleni snizeneho zakladu (§ 16 odst. 2),
 -- radek 46 priznani prebira cele Kc zadane poplatnikem (doc/otazky.md, otazka 9).
@@ -454,13 +457,26 @@ def reducedBase (t : Taxpayer) (p : Params := p2026) : Int := roundDown100 (base
 
 /-- § 16 odst. 1: dan v halerich pred zaokrouhlenim, pro radek 57 priznani. -/
 def tax16Halere (p : Params) (b : Int) : Int :=
-  rateBasic * min b (rateThreshold p) + rateHigh * pos (b - rateThreshold p)
+  if p.superGross then rateBasic * b else rateBasic * min b (rateThreshold p) + rateHigh * pos (b - rateThreshold p)
 
 attribute [law_rule] tax16Halere
 
 /-- § 16: vysledek zaokrouhlen na cele Kc nahoru (§ 146 odst. 1 danoveho radu). -/
 def tax16 (p : Params) (b : Int) : Int :=
   DanovyRad.Rounding.roundUpFromHalere (tax16Halere p b)
+
+/-- § 16a odst. 2 a 3 do konce roku 2020: hrube prijmy § 6 a vysledek § 7, pred odpocty a slevami.
+-- MODEL: [ordinary.solidarity] ztratu ze samostatne cinnosti uplatnime i pro solidarni zvyseni.
+-/
+def solidarity (p : Params) (t : Taxpayer) : Rat :=
+  if p.superGross then
+    percent solidarityRate (max ((t.employment : Rat) + partial7 t - rateThreshold p) 0)
+  else 0
+
+/-- § 16 a § 16a ve zneni pro rok 2020: nejprve pricteme zvyseni, pote zaokrouhlime na cele Kc nahoru.
+Bezna dan ze zakladu v celych stokorunach je v roce 2020 celociselna. -/
+def incomeTax (p : Params) (t : Taxpayer) : Int :=
+  tax16 p (reducedBase t p) + (solidarity p t).ceil
 
 /-- § 16a odst. 1: samostatna sazba pro volbu podle § 8 odst. 8. -/
 def separateRate : Int := 15
@@ -530,7 +546,7 @@ theorem derivative_proceeds (t : Taxpayer) (ds : List DerivativeIncome) :
   simp [otherTaxableIncome, Rat.add_zero]
 
 /-- § 38b: celkove zdanitelne prijmy pred odectenim vydaju. -/
-def taxableIncome (t : Taxpayer) (p : Params := p2026) : Rat := partial6 t + t.selfEmployed.income + otherTaxableIncome t p
+def taxableIncome (t : Taxpayer) (p : Params := p2026) : Rat := pos t.employment + t.selfEmployed.income + otherTaxableIncome t p
 
 /-- § 38b: mala dan se nepredepise, s vyjimkou dane nebo zalohy vybrane srazkou. -/
 def assessedTax (withheld : Bool) (income : Rat) (tax : Int) (p : Params := p2026) : Int :=
@@ -573,19 +589,25 @@ structure Result where
 Vstup je po vylouceni osvobozenych, vyjmutych a konecne srazkove zdanenych prijmu. -/
 def bonusIncome (t : Taxpayer) : Rat := (pos t.employment : Rat) + max t.selfEmployed.income 0
 
+/-- § 35c odst. 3: rocni omezeni se naposledy pouzilo za rok 2020. -/
+def cappedBonus (p : Params) (raw : Int) : Int :=
+  if p.superGross then min raw annualBonusMaximum else raw
+
+attribute [law_rule] solidarity incomeTax cappedBonus
+
 /-- § 16ab, § 35ba, § 35c a § 38b: rocni vypocet a predepsana dan. -/
 def compute (p : Params) (t : Taxpayer) (separateIncome : Option Int := none) : Result :=
   -- MODEL: [ordinary.separate] samostatny zaklad tvori uhrn zvolenych zpusobilych zahranicnich dividend. Zapocet zahranicni dane pocita `computeCredited` jen ze zadanych polozek. Srazku z DPP pro § 36 odst. 6 predava modul Agreements.
   -- MODEL: [ordinary.deductions] bez odpoctu na vyzkum ci vzdelavani (§ 34 odst. 4) a bez slev § 35, 35a a 35b.
   let rb := reducedBase t p
-  let d16 := tax16 p rb
+  let d16 := incomeTax p t
   let c := credits35ba t.personal p
   -- MODEL: [ordinary.credits] slevy § 35ba snizuji dan nejvyse na nulu (§ 35c odst. 2 a 3, pokyny k radku 71)
   let after := pos (d16 - c)
-  let cb := childBenefit t.personal
+  let cb := childBenefit t.personal p.superGross
   let cc := min cb after
   let raw := cb - cc
-  let bonus := if bonusIncomeThreshold p ≤ bonusIncome t ∧ bonusMin ≤ raw then raw else 0
+  let bonus := if bonusIncomeThreshold p ≤ bonusIncome t ∧ bonusMin ≤ raw then cappedBonus p raw else 0
   let (calculated, bonus) := match separateIncome with
     | none => (after - cc, bonus)
     | some amount => offsetSeparate (after - cc) bonus (separateTax amount)

@@ -8,7 +8,7 @@ namespace CzLaw.Zdp.Dppo
 
 /-- § 21 odst. 1: zakladni sazba bezne pravnicke osoby. -/
 def corporateRate : Dpfo.Period → Int
-  | .tax2021 | .tax2022 | .tax2023 => 19
+  | .tax2020 | .tax2021 | .tax2022 | .tax2023 => 19
   | _ => 21
 /-- § 21 odst. 1: zaklad bezne pravnicke osoby se zaokrouhli na cele tisice dolu. -/
 def corporateRounding : Int := 1000
@@ -89,7 +89,7 @@ def payroll (p : Dpfo.Params) (months : Nat) (monthly : Int) : Payroll := Id.run
     let (cs, es) := SocialniPojistne.Zamestnanec.month p monthly (SocialniPojistne.Osvc.maximumBase p - result.gross)
     let (ch, eh) := ZdravotniPojistne.Zamestnanec.month monthly
     result := ⟨result.gross + monthly, result.companySocial + cs, result.employeeSocial + es,
-               result.companyHealth + ch, result.employeeHealth + eh, result.withheldAdvances + (Dpfo.payslip p monthly true {}).advance⟩
+               result.companyHealth + ch, result.employeeHealth + eh, result.withheldAdvances + (Dpfo.payslip p monthly true {} (cs + ch)).advance⟩
   return result
 
 def Payroll.cost (w : Payroll) : Int := w.gross + w.companySocial + w.companyHealth
@@ -128,7 +128,7 @@ def payout (p : Dpfo.Params) (profit : Int) (w : Payroll) (person : Dpfo.Persona
   let company := assess remaining policy p.period
   let ⟨after, available, dividend, retained⟩ := distribution (remaining - company.tax) policy true
   let withheld := dividendWithholding dividend
-  let tax := (Dpfo.compute p { employment := w.gross, personal := person, withheld := w.withheldAdvances > 0 }).annualNet
+  let tax := (Dpfo.compute p { employment := w.gross, employerPremium := if p.superGross then w.companySocial + w.companyHealth else 0, personal := person, withheld := w.withheldAdvances > 0 }).annualNet
   ⟨w, remaining, company.rounded, company.tax, after, available, retained, dividend, withheld, tax, w.gross - w.employeeSocial - w.employeeHealth - tax + dividend - withheld⟩
 
 /-- Nejvyssi shodna cela mesicni mzda, jejiz uplny naklad se vejde do rozpoctu. -/

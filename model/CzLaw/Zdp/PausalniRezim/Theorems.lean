@@ -11,7 +11,7 @@ Cast o roce 2026 overuje pausalni zalohy zverejnene Financni spravou, jejich sni
 
 namespace CzLaw.Zdp.PausalniRezim
 
-open CzLaw.Zdp.Dpfo (Params Taxpayer SelfEmployed ExpenseMode p2026 partial6 cashAfterPremiums)
+open CzLaw.Zdp.Dpfo (Params Taxpayer SelfEmployed ExpenseMode p2026 cashAfterPremiums)
 open CzLaw.ZdravotniPojistne.Osvc (tradeFlat tradeActual)
 
 /-! ## Rozhodne prijmy a pasma -/
@@ -68,7 +68,7 @@ theorem flatTaxBand_spec {t : Taxpayer} {chosen b : Band} {notified : Option Ban
 pausalni dani v zadnem pasmu. -/
 theorem flatTaxBand_employment {t : Taxpayer} (h : 0 < t.employment) (b : Band) (notified : Option Band := none) :
     flatTaxBand t b notified = none := by
-  have : partial6 t ≠ 0 := by simp only [partial6, pos]; omega
+  have : pos t.employment ≠ 0 := by simp only [pos]; omega
   simp [flatTaxBand, onlyMinorOtherIncome, this]
 
 /-- § 7a odst. 1 pism. b): financovani nesnizi hrube uroky pro limit ani pri nulovem zakladu § 8. -/

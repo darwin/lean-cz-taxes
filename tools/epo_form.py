@@ -30,6 +30,7 @@ class Form:
     """Kazde obsazene pole odkazuje na stejny zaznam jako polozka prehledu."""
 
     def __init__(self, data):
+        self.early = data["rok"] == 2020
         self.old = data["rok"] <= 2023
         self.short = data["formular"] in SHORT_FORMS
         self.check = "pocty" in data
@@ -113,9 +114,9 @@ class Form:
                      table('<div class="entry labels"><span></span><span>poplatník</span><span></span></div>',
                            self.lines([
                                (31, "Úhrn příjmů od všech zaměstnavatelů"),
-                               (32, EMPTY),
+                               (32, "Povinné pojistné" if self.early else EMPTY),
                                (33, "Zahraniční daň zaplacená z příjmů podle § 6 odst. 13"),
-                               (34, "Dílčí základ daně ze zaměstnání (ř. 31 − ř. 33)"),
+                               (34, "Dílčí základ daně ze zaměstnání"),
                                (35, "Příjmy ze závislé činnosti plynoucí ze zahraničí")]),
                            heading="1. Výpočet dílčího základu daně ze závislé činnosti (§ 6)") +
                      table(self.lines([
@@ -142,8 +143,8 @@ class Form:
             investment, care = "Odborové příspěvky", "Úhrada za zkoušky dalšího vzdělávání"
         if self.short:
             self.section("zaklad", "2. ODDÍL – Základ daně ze závislé činnosti (§ 6)",
-                         table(self.paired((line(22, "Úhrn příjmů od všech zaměstnavatelů"), line(23, EMPTY)),
-                                           (line(24, "Základ daně ze závislé činnosti (ř. 22)"),))),
+                         table(self.paired((line(22, "Úhrn příjmů od všech zaměstnavatelů"), line(23, "Povinné pojistné" if self.early else EMPTY)),
+                                           (line(24, "Základ daně ze závislé činnosti"),))),
                          "2. Základ daně")
             self.section("odpocty", "3. ODDÍL – Nezdanitelné části základu daně",
                          table(self.paired((line(25, gifts), line(28, life)),
@@ -153,6 +154,8 @@ class Form:
                                line(32, "Snížený základ daně zaokrouhlený dolů na stovky Kč (ř. 24 − ř. 31)")),
                          "3. Nezdanitelné části")
             self.section("dan", "4. ODDÍL – Daň celkem",
+                         table(self.lines([(33, "Daň podle § 16"), (34, "Solidární zvýšení daně podle § 16a"),
+                                           (35, "Daň celkem zaokrouhlená nahoru na celé Kč")])) if self.early else
                          table(self.paired((line(33, "Daň podle § 16"), line(34, "Daň zaokrouhlená nahoru na celé Kč")))),
                          "4. Daň celkem")
         else:
@@ -167,8 +170,8 @@ class Form:
                                            (56, "Základ daně zaokrouhlený dolů na stovky Kč"), (57, "Daň podle § 16")],
                                           months="blank")), "3. Odpočty a výpočet daně")
             self.section("dan", "4. ODDÍL – Daň celkem, ztráta",
-                         table(self.lines([(58, "Daň podle § 16 (ř. 57 nebo ř. 330 přílohy č. 3)"), (59, EMPTY),
-                                           (60, "Celková daň zaokrouhlená nahoru na celé Kč (ř. 58)"),
+                         table(self.lines([(58, "Daň podle § 16 (ř. 57 nebo ř. 330 přílohy č. 3)"), (59, "Solidární zvýšení daně podle § 16a" if self.early else EMPTY),
+                                           (60, "Celková daň zaokrouhlená nahoru na celé Kč"),
                                            (61, "Daňová ztráta v celých Kč bez záporného znaménka")])),
                          "4. Daň celkem a ztráta")
 
@@ -201,6 +204,9 @@ class Form:
         intro = table(line(35, "Sleva za zastavenou exekuci")) if self.short else table(self.lines([
             (62, "Součet slev podle § 35 odst. 1"), ("62a", "Sleva za zastavenou exekuci"),
             (63, "Sleva podle § 35a nebo § 35b")]))
+        if self.early:
+            intro = "" if self.short else table(self.lines([(62, "Součet slev podle § 35 odst. 1"),
+                                                          (63, "Sleva podle § 35a nebo § 35b")]))
         intro += table('<div class="identity"><span>Příjmení</span><span></span><span>Jméno</span>'
                        '<span></span><span>Titul</span><span></span></div>'
                        '<div class="identity"><span>Rodné číslo</span><span></span><span>Datum narození</span>'
@@ -215,7 +221,7 @@ class Form:
                             (line(37, spouse, months=True), line(41, card, months=True)),
                             (line(38, spouse + " se ZTP/P", months=True), line(42, student, months=True if self.old else "blank")),
                             (line(39, disabled, months=True), line(43, preschool, months="blank"))),
-                line(44, f"Úhrn slev na dani (ř. 35 až {43 if self.old else 41})"), line(45, "Daň po slevách (ř. 34 − ř. 44)"),
+                line(44, f"Úhrn slev na dani (ř. {36 if self.early else 35} až {43 if self.old else 41})"), line(45, "Daň po slevách"),
                 heading="Slevy podle § 35ba odst. 1 · počet měsíců a částka")
             bonus = table(self.paired((line(46, "Zvýhodnění na vyživované děti"), line(49, "Daňový bonus")),
                                       (line(47, "Sleva na děti do výše daně"), line(50, paid)),
@@ -231,11 +237,14 @@ class Form:
                                        (71, "Daň po uplatnění slev (ř. 60 − ř. 70)")], months="blank"))
             bonus = table(self.lines([
                 (72, "Daňové zvýhodnění na vyživované děti"), (73, "Sleva na děti do výše daně z ř. 71"),
-                (74, "Daň po slevě na děti (ř. 71 − ř. 73)"),
-                ("74a", "Daň ze samostatného základu podle § 16a (ř. 414 přílohy č. 4)")]))
-            bonus += table(self.lines([
-                (75, "Daň celkem (ř. 74 + ř. 74a)"), (76, "Daňový bonus (ř. 72 − ř. 73)"),
-                (77, "Daň po zohlednění bonusu"), ("77a", "Bonus po odpočtu daně")]))
+                (74, "Daň po slevě na děti (ř. 71 − ř. 73)")]))
+            if self.early:
+                bonus += table(self.lines([(75, "Daňový bonus"), (76, paid), (77, "Rozdíl na daňovém bonusu")]))
+            else:
+                bonus += table(self.lines([
+                    ("74a", "Daň ze samostatného základu podle § 16a (ř. 414 přílohy č. 4)"),
+                    (75, "Daň celkem (ř. 74 + ř. 74a)"), (76, "Daňový bonus (ř. 72 − ř. 73)"),
+                    (77, "Daň po zohlednění bonusu"), ("77a", "Bonus po odpočtu daně")]))
         self.section("slevy", "5. ODDÍL – Uplatnění slev na dani a daňového zvýhodnění",
                      intro + relief + self.children() + bonus, "5. Slevy a zvýhodnění na děti")
 
@@ -244,7 +253,7 @@ class Form:
         withheld = "Srážková daň podle § 36 odst."
         balance = "Zbývá doplatit (+) nebo bylo zaplaceno více (−)"
         if self.short:
-            rows = [(52, wage), (53, withheld + " 6"), (54, withheld + " 7"), (55, balance)]
+            rows = [(52, wage), (53, withheld + (" 7" if self.early else " 6")), (54, withheld + (" 8" if self.early else " 7")), (55, balance)]
         else:
             # Tuto cast ukazujeme prazdnou jen pro orientaci mezi oddily 5 a 7.
             self.section("dodatecne", "6. ODDÍL – Dodatečné DAP",
@@ -254,9 +263,9 @@ class Form:
                                            (83, "Rozdíl zjištěné a poslední známé ztráty")])),
                          "6. Dodatečné DAP · mimo kontrolu")
             rows = [(84, wage), (85, "Ostatní zálohy zaplacené poplatníkem"),
-                    (86, "Zálohy na daň v paušálním režimu podle § 38lk"),
+                    (86, "Daň stanovená paušální částkou podle § 7a" if self.early else "Zálohy na daň v paušálním režimu podle § 38lk"),
                     (87, withheld + " 6"), ("87a", withheld + " 7"), (88, "Zajištění daně plátcem podle § 38e"),
-                    (89, "Součet vyplacených měsíčních daňových bonusů včetně doplatku"),
+                    (89, "Sražená daň podle § 38f odst. 12" if self.early else "Součet vyplacených měsíčních daňových bonusů včetně doplatku"),
                     (90, "Zaplacená daň nebo záloha podle § 38gb odst. 2"), (91, balance)]
         number = 6 if self.short else 7
         self.section("placeni", f"{number}. ODDÍL – Placení daně", table(self.lines(rows)),

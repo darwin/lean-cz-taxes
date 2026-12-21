@@ -35,6 +35,8 @@ klesnout pod nejnizsi mesicni vymerovaci zaklad platny pro dany mesic. -/
 -- zaklada povinnost ucast z prijmu predchoziho roku (§ 13a odst. 1), mesice s narokem na davky vylucuje § 14 odst. 8.
 def scheduledAdvance (p : Params) (a : Activity) (reduced : Bool) (month : Nat)
     (report : Option (Nat × PreviousReport)) (previous : Int) : Int :=
+  -- § 1 odst. 1 zakona c. 136/2020 Sb.
+  if p.period == .tax2020 && 3 ≤ month && month ≤ 8 then 0 else
   let minimum := if reduced then monthlyMinimumBase p a true else advanceMinimumBase p a month
   let prior := if p.period.year ≤ 2023 && previous > 0 then previous else max previous (advanceFor minimum)
   match report with
@@ -53,6 +55,20 @@ theorem scheduled_advance_2026 :
     scheduledAdvance p2026 .secondary false 7 (some (4, ⟨300000, 12⟩)) 0 = 4015 := by decide +kernel
 
 attribute [law_rule] PreviousReport reportedMonthlyBase scheduledAdvance
+
+/-- § 1 odst. 2 zakona c. 136/2020 Sb.: snizeni za mesic hlavni a vedlejsi cinnosti. -/
+def mainRelief : Int := 2544
+def secondaryRelief : Int := 1018
+
+/-- § 1 odst. 2 zakona c. 136/2020 Sb.: mesice vykonu od brezna do srpna. -/
+def pandemicReduction (p : Params) (main secondary : Nat) (premium : Int) : Int :=
+  if p.period == .tax2020 then min premium (mainRelief * main + secondaryRelief * secondary) else 0
+
+attribute [law_rule] mainRelief secondaryRelief pandemicReduction
+
+theorem relief_2020 :
+    pandemicReduction p2020 6 0 31000 = 15264 ∧ pandemicReduction p2020 0 6 0 = 0 ∧
+    pandemicReduction p2020 2 4 20000 = 9160 ∧ pandemicReduction p2021 6 0 31000 = 0 := by decide +kernel
 
 /-- § 14a odst. 1 a § 23 odst. 3: zaloha je splatna do posledniho dne mesice, za ktery se plati. -/
 -- MODEL: [calendar.start] bez mesice zahajeni cinnosti a mesice prihlasky k ucasti, jejichz zaloha je splatna do konce

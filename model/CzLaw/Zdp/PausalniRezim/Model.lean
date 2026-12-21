@@ -22,7 +22,7 @@ Co model zamerne vynechava, je oznaceno `-- MODEL:` a shrnuto v `doc/hranice-mod
 
 namespace CzLaw.Zdp.PausalniRezim
 
-open CzLaw.Zdp.Dpfo (Params Taxpayer SelfEmployed CashFlow partial6 otherTaxableIncome)
+open CzLaw.Zdp.Dpfo (Params Taxpayer SelfEmployed CashFlow otherTaxableIncome)
 
 /-! ## Castky ze zakona -/
 
@@ -96,7 +96,7 @@ def incomeLimit (s : SelfEmployed) (b : Band) (p : Params := Dpfo.p2026) : Int :
 /-- § 2a odst. 1 pism. b), odst. 4 a § 7a odst. 1 pism. a) bod 1: poplatnik nepresahl rozhodne
 prijmy pasma. -/
 def withinBand (s : SelfEmployed) (b : Band) (p : Params := Dpfo.p2026) : Bool :=
-  if p.period.year < 2023 && b != .first then false else decide (s.income ≤ incomeLimit s b p)
+  if p.period.year < 2021 || (p.period.year < 2023 && b != .first) then false else decide (s.income ≤ incomeLimit s b p)
 
 /-- Pasma, jejichz rozhodne prijmy poplatnik nepresahl. Pro prijmy predchoziho roku jsou to pasma,
 ktera muze zvolit pri vstupu do pausalniho rezimu nebo pri zmene pasma (§ 2a odst. 1 pism. b)
@@ -110,7 +110,7 @@ nejsou predmetem dane, prijmy zdanene srazkou a zdanitelne prijmy § 8 az 10 do 
 -- MODEL: [flat.employment] prijmy § 6 ve vstupu jsou prijmy zahrnovane do zakladu dane, ne prijmy zdanene srazkou
 -- podle zvlastni sazby. Urok z podnikatelskeho uctu uz patri mezi rozhodne prijmy pasma.
 def onlyMinorOtherIncome (t : Taxpayer) (p : Params := Dpfo.p2026) : Bool :=
-  decide (partial6 t = 0 ∧ otherTaxableIncome t p - t.capital.businessInterest ≤ minorLimit p)
+  decide (pos t.employment = 0 ∧ otherTaxableIncome t p - t.capital.businessInterest ≤ minorLimit p)
 
 /-- § 7a odst. 1 pism. a) a odst. 6: volba pasma po samotnem prijmovem testu. -/
 def incomeBand (t : Taxpayer) (chosen : Band) (notified : Option Band) (p : Params := Dpfo.p2026) : Option Band :=
@@ -123,7 +123,7 @@ inductive FailedCondition where
 /-- § 7a odst. 1 pism. a) a b): vsechny rozhodnutelne duvody, bez predcasneho ukonceni testu. -/
 def failedConditions (t : Taxpayer) (chosen : Band) (notified : Option Band) (p : Params := Dpfo.p2026) : List FailedCondition :=
   (if (incomeBand t chosen notified p).isNone then [.bandIncome] else []) ++
-  (if 0 < partial6 t then [.employment] else []) ++
+  (if 0 < pos t.employment then [.employment] else []) ++
   (if minorLimit p < otherTaxableIncome t p - t.capital.businessInterest then [.otherIncome] else [])
 
 /-- § 7a odst. 1 a 6: pasmo urcujici pausalni dan. Prednost ma pasmo z oznameni o jine vysi dane,

@@ -156,12 +156,19 @@ class VatTests(unittest.TestCase):
         for month in (11, 12):
             self.assertIsNone(start(month, 2000000))
             self.assertEqual(start(month, 2000001), f"2023-0{month - 10}-01")
-        for year in [2021, 2022]:
+        for year in [2020, 2021, 2022]:
             prior = {f"obrat{year-1}": [dict(mesic=2, obrat=1000000)]}
             for month in [1, 2]:
                 sold = sale(date=f"{year}-0{month}-01", price=1)
                 state = vat(rok=year, prodeje=[sold], **prior)["registrace"]
                 self.assertEqual(state["platceOd"], f"{year}-03-01" if month == 1 else None)
+
+    def test_leap_year_2020(self):
+        sold = sale(date="2020-02-29", price=1000001, rate=15)
+        result = vat(rok=2020, obrat2019=[], prodeje=[sold])
+        self.assertEqual(result["registrace"]["platceOd"], "2020-04-01")
+        with self.assertRaisesRegex(ValueError, "datum"):
+            vat(rok=2021, obrat2020=[], prodeje=[dict(sold, datum="2021-02-29")])
 
     def test_rolling(self):
         prior = [dict(mesic=2, obrat=1500000), dict(mesic=11, obrat=200000)]

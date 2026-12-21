@@ -7,7 +7,7 @@ namespace CzTax
 
 open Lean CzLaw.Zdp.Dpfo CzFixes.Formulare.Zdp.Dpfo
 
-def variantKeys : List String := ["zapocetZahranicniDane", "samostatnyZaklad", "nazev", "tok", "zamestnani", "vybranoSrazkou", "osvc", "kapital", "najem", "ostatni", "odpocty", "osobni", "pojistne", "pausalniRezim", "platbyDane", "mzdyPoMesicich", "prace", "dpp", "zahrnoutSrazkuDpp", "priznani", "drivejsiZtraty", "obzp"]
+def variantKeys : List String := ["zapocetZahranicniDane", "samostatnyZaklad", "nazev", "tok", "zamestnani", "povinnePojistne", "vybranoSrazkou", "osvc", "kapital", "najem", "ostatni", "odpocty", "osobni", "pojistne", "pausalniRezim", "platbyDane", "mzdyPoMesicich", "prace", "dpp", "zahrnoutSrazkuDpp", "priznani", "drivejsiZtraty", "obzp"]
 
 /-- U prepoctu z cizi meny nema model potvrzeny smer zaokrouhleni na cele Kc. -/
 private def creditAmount (a : InputObj) (key : String) (required := true) : Except String Int :=
@@ -71,9 +71,12 @@ def parseVariant (p : Params) (j : InputObj) (fallback : String) (mode : ViewInp
     let _ ← requiredAmount a "srazeneZalohy"
     some <$> parseTaxPayments a
   else pure none
-  let work ← parseEmployment p j
+  if p.superGross && (j.fields.get? "samostatnyZaklad").isSome then
+    throw s!"{j.path}.samostatnyZaklad je dostupný od roku 2021"
+  let work := (← parseEmployment p j).withPremium p
   let wages := work.wages
   let (foreignGeneral, foreignSeparate) ← parseForeign j
+  if p.superGross && !foreignSeparate.isEmpty then throw s!"{j.path}.zapocetZahranicniDane: samostatný základ je dostupný od roku 2021"
   let separateIncome ← num (← j.object "samostatnyZaklad" ["zahranicniDividendy"]) "zahranicniDividendy"
   if (foreignSeparate.map (·.income)).sum > separateIncome then
     throw s!"{j.path}.zapocetZahranicniDane: příjmy v samostatném základu přesahují samostatnyZaklad.zahranicniDividendy"
@@ -83,7 +86,17 @@ def parseVariant (p : Params) (j : InputObj) (fallback : String) (mode : ViewInp
   let filing ← j.object "priznani" ["soubezniPlatci", "prohlaseniUVsech"]
   let fact (key : String) : Except String (Option Bool) :=
     if (filing.fields.get? key).isSome then some <$> flag filing key else pure none
-  let taxpayer := { t with employment := t.employment + (wages.map fun w => wageForReturn p w.gross w.signed false).sum }
+  let includeWithholding ← flag j "zahrnoutSrazkuDpp"
+  let given ← optionalAmount j "povinnePojistne"
+  if given.isSome && (!p.superGross || (j.fields.get? "zamestnani").isNone || (t.employment == 0 && given != some 0)) then
+    throw s!"{j.path}.povinnePojistne patří k ročnímu zaměstnání za rok 2020"
+  -- MODEL: [salary.annual-premium] bez potvrzeni predpokladame jeden pojisteny pomer a zaokrouhleni z rocniho uhrnu.
+  let annual := (CzLaw.SocialniPojistne.Zamestnanec.month p t.employment (CzLaw.SocialniPojistne.Osvc.maximumBase p)).1 +
+    (CzLaw.ZdravotniPojistne.Zamestnanec.month t.employment).1
+  let employerPremium := if !p.superGross then 0 else given.getD annual +
+    ((wages.filter fun w => includeWithholding || !w.separate p).map (·.employerPremium)).sum +
+    ((work.agreements.filter fun g => includeWithholding || !g.finalWithholding p).map (·.employerPremium)).sum
+  let taxpayer := { t with employerPremium, employment := t.employment + (wages.map fun w => wageForReturn p w.gross w.signed false).sum }
   let premiums ← parsePremiums p j work.base.toNat (work.jobMonths p)
   let detailed := work.person.isSome
   if detailed && premiums.employeeBase != work.base.toNat then
@@ -98,7 +111,7 @@ def parseVariant (p : Params) (j : InputObj) (fallback : String) (mode : ViewInp
   return {
     name, input := .obj j.fields, view := view.map (·.record), separateIncome, foreignGeneral, foreignSeparate, properties := ← parsePropertySales p j, taxpayer, flow,
     premiums, flat, payments, employment := work
-    includeWithholding := ← flag j "zahrnoutSrazkuDpp"
+    includeWithholding
     concurrent := if detailed then some overlap else concurrent
     signed := if detailed then some declared else signed
     obzp := ← parseObzp p j work }

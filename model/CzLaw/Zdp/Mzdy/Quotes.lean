@@ -3,6 +3,8 @@ import CzLaw.Zdp.Mzdy.Model
 namespace CzLaw.Zdp.Mzdy
 
 def quotes : List Quote := [
+  ⟨.ruleFor 2020, [``groups], "sb-1992-586_2020-11-03", "norma/cast_4/par_38h/odst_1",
+    "(1) Plátce daně vypočte zálohu na daň z příjmů fyzických osob ze závislé činnosti (dále jen „záloha“) ze základu pro výpočet zálohy. Tato záloha se spravuje jako daň podle daňového řádu. Základem pro výpočet zálohy je úhrn příjmů ze závislé činnosti zúčtovaný nebo vyplacený poplatníkovi za kalendářní měsíc nebo za zdaňovací období, vyjma příjmů zdanitelných daní vybíranou srážkou sazbou daně podle § 36 a příjmů, které nejsou předmětem daně"⟩,
   ⟨.effectiveUntil "2022-12-31" .rule, [``concurrent], "sb-1992-586_2022-10-01", "norma/cast_4/par_38g/odst_2",
     "Daňové přiznání není povinen podat poplatník, který má příjmy ze závislé činnosti podle § 6 pouze od jednoho a nebo postupně od více plátců daně včetně doplatků mezd od těchto plátců (§ 38ch odst. 4)."⟩,
   ⟨.effectiveUntil "2023-12-31" .rule, [``groups], "sb-1992-586_2023-10-01", "norma/cast_1/par_6/odst_4/pism_a",
@@ -95,7 +97,7 @@ def quotes : List Quote := [
     "(3) Pobírá-li poplatník za stejný kalendářní měsíc mzdu současně nebo postupně od více plátců daně, přihlédne k měsíční slevě na dani podle § 35ba a k měsíčnímu daňovému zvýhodnění pouze jeden plátce daně, u kterého uplatní poplatník nárok podle odstavce 1, a učiní prohlášení podle odstavce 4."⟩,
   ⟨.rule, [``declarations], "sb-1992-586_2027-01-01", "norma/cast_4/hlava_2/par_38k/odst_6",
     "(6) Poplatník může učinit prohlášení podle odstavce 4 na stejné období kalendářního roku pouze u jednoho plátce."⟩,
-  ⟨.rule, [``groups], "sb-1992-586_2026-08-01", "norma/cast_4/hlava_2/par_38h/odst_1",
+  ⟨.effectiveFrom "2021-01-01" .rule, [``groups], "sb-1992-586_2026-08-01", "norma/cast_4/hlava_2/par_38h/odst_1",
     "Základem pro výpočet zálohy je úhrn příjmů ze závislé činnosti zúčtovaných nebo vyplacených poplatníkovi za kalendářní měsíc"⟩,
   ⟨.rule, [``groups], "sb-1992-586_2027-01-01", "norma/cast_4/hlava_2/par_38h/odst_1",
     "Základem pro výpočet zálohy je úhrn příjmů ze závislé činnosti zúčtovaných nebo vyplacených poplatníkovi za kalendářní měsíc"⟩,

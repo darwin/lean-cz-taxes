@@ -13,6 +13,11 @@
 Pro roční daň ze mzdy zadejte `zamestnani` v celých Kč. Pro pojistné a měsíční zálohy zvolte měsíční rozpis.
 Stejnou mzdu zadejte jen jednou.
 
+V roce 2020 je `zamestnani` hrubý příjem. K němu uveďte `povinnePojistne` z potvrzení zaměstnavatele.
+Bez něj model odhadne pojistné z roční částky za jeden pojištěný pracovní poměr. Odchylku může způsobit
+zaokrouhlení jednotlivých měsíců, více plátců nebo mzda bez účasti na pojištění. Při měsíčním rozpisu
+částku počítá model. Pro pozdější roky pole vynechte.
+
 ### Měsíční rozpis mzdy
 
 Běžnou mzdu u jednoho zaměstnavatele za měsíc lze zadat polem `mzdyPoMesicich` místo ročního `zamestnani`.
@@ -23,6 +28,8 @@ varianty.
 Tabulka ukáže měsíční zálohy před slevami i po nich, bonusy a oba součty. Skutečné platby z potvrzení patří
 do `platbyDane`. Dvanáct mezd po 30 001 Kč dává při základní slevě zálohy 23 340 Kč a roční daň 23 160 Kč.
 
+V roce 2020 je při nepodepsaném prohlášení hranicí pro srážku mzda 3 000 Kč a DPP 10 000 Kč včetně.
+U pojištěné DPČ s odměnou přesně 3 000 Kč vstoupí do základu srážky i pojistné zaměstnavatele.
 V letech 2021 a 2022 je bez prohlášení hranicí pro srážku mzda 3 500 Kč a DPP 10 000 Kč včetně.
 Bez prohlášení se v letech 2023 a 2024 daní srážkou mzda do 4 000 Kč včetně a DPP do 10 000 Kč včetně.
 U DPČ za 4 000 Kč se už odvádí pojistné. U DPP vzniká účast až při překročení hranice.
@@ -212,7 +219,8 @@ zahraniční plnění uvádí [tabulka polí](../vstup.md#výchozí-hodnoty).
 
 ## Zahraniční příjmy a zápočet
 
-Volba samostatného základu v roční variantě má podobu `"samostatnyZaklad":{"zahranicniDividendy":100000}`.
+Za rok 2020 zadejte zahraniční dividendu do `kapital.ostatni` a pro zápočet použijte `zaklad = "obecny"`.
+Od roku 2021 má volba samostatného základu v roční variantě podobu `"samostatnyZaklad":{"zahranicniDividendy":100000}`.
 Stejné příjmy se do `kapital` znovu nezadávají. Tuzemskou dividendu s konečnou srážkou vypočítá příkaz
 `sro`.
 
@@ -245,7 +253,7 @@ Vyzkoušejte si [místní převod na smyšleném XML](../../skills/cz-taxes/refe
 Pro opce a futures použijte [kontrolu kontraktů](../kontrakty.md).
 
 [Ruční zápis](../../examples/scenare/broker.md) a [stejné dividendy z CSV](../../examples/scenare/broker-csv.md)
-ukazují roční výpočet jednoho českého rezidenta bez spolupráce za roky 2021–2027.
+ukazují roční výpočet jednoho českého rezidenta bez spolupráce za roky 2020–2027.
 V [propojeném plánu](../propojene-scenare.md#jak-připojit-soukromý-výpis) stejná pole patří ke konkrétní
 osobě. U dividend z výpisu vynechte zkratku `zahranicniDividenda` i příchozí zahraniční převod se zápočtem.
 Připravte místní tabulku ve [společném formátu](../../examples/scenare/broker/dividendy.csv).

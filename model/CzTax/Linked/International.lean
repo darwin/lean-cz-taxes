@@ -68,15 +68,14 @@ def international (p : Plan) (adults : List String) : Except String (List Transf
                    details := detail ++ extra, unresolved := !complete, foreign := credit } : Transfer) :: result
   return result.reverse
 
-def personalForeign (id : String) (data : Json) (income : List Transfer) : Except String Json := do
+def personalForeign (year : Nat) (id : String) (data : Json) (income : List Transfer) : Except String Json := do
   let totals ← foreignTotals (receipts income id)
   if totals.isEmpty then return data
   if (data.getObjVal? "samostatnyZaklad").isOk || (data.getObjVal? "zapocetZahranicniDane").isOk then
     throw s!"{id}: zahraniční podíly uveďte pouze v převodech"
   let sources := totals.map fun (state, f) => Json.mkObj [("stat", .str state), ("prijem", toJson f.income),
-    ("dan", toJson f.taxPaid), ("sazbaSmlouvy", .num ⟨(100 * f.treatyRatePct).floor, 2⟩), ("zaklad", .str "samostatny")]
+    ("dan", toJson f.taxPaid), ("sazbaSmlouvy", .num ⟨(100 * f.treatyRatePct).floor, 2⟩)]
   let amount := (totals.map (·.2.income)).sum
-  return mergePatch data (Json.mkObj [("zapocetZahranicniDane", toJson sources),
-    ("samostatnyZaklad", Json.mkObj [("zahranicniDividendy", toJson amount)])])
+  return mergePatch data (← dividendPatch year data amount sources)
 
 end CzTax.Linked

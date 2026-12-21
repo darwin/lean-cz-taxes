@@ -29,6 +29,11 @@ První rok nese celou variantu ve tvaru ročního výpočtu. Další rok ji uved
 proti předchozímu roku: objekty se spojují a hodnota `null` pole odebere. Znovu zadejte údaje vázané na
 jediný rok, pokud je chcete použít i v dalším roce.
 
+[Dílna v letech 2020 až 2027](../../examples/scenare/roky-historie.md) ukazuje návaznost záloh a přenos ztráty.
+Při přechodu z roku 2020 vynecháme `povinnePojistne` a tři [počty měsíců úlevy](pojistne.md#březen-až-srpen-2020).
+Převzaté `odpocty.uroky` a `odpocty.urokyMesicu` se v roce 2021 označí jako `odpocty.urokyStare`
+a `odpocty.urokyStareMesicu`. Úroky z nového úvěru tak mají vlastní limit.
+
 Nedědí se `broker`, `volbaVykladu`, `ostatni.derivaty`, `osvc.prechod`, `pausalniRezim.oznamenePasmo`,
 `pausalniRezim.zaplaceneZalohy`, `drivejsiZtraty`, `platbyDane`, `prace.potvrzeni`, `prace.vraceno`
 ani oba rozpisy záloh v `pojistne`.
@@ -128,7 +133,7 @@ vyhlášené hodnoty a výsledek se zaokrouhlí na celé Kč nahoru, takže 48 9
 roky 53 987 Kč.
 
 Rozhodný příjem dohody o provedení práce se odvodí jako čtvrtina průměrné mzdy zaokrouhlená na pětisetkoruny
-dolů. Při pravidlech let 2021 až 2024 zůstává hranice pevná i při jiné mzdě. V obou případech ji lze
+dolů. Při pravidlech let 2020 až 2024 zůstává hranice pevná i při jiné mzdě. V obou případech ji lze
 změnit polem `rozhodnyPrijemDohody`.
 
 Tabulka začíná řádkem `ODHAD` s použitým předpokladem. Výstup `--data` i doklad `--json` nesou objekt

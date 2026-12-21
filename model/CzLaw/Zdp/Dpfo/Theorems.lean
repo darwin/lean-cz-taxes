@@ -16,19 +16,19 @@ namespace CzLaw.Zdp.Dpfo
 @[law_rule] theorem tax16_mono (p : Params) {b b' : Int} (h : b ≤ b') :
     tax16 p b ≤ tax16 p b' := by
   simp only [tax16, tax16Halere, DanovyRad.Rounding.roundUpFromHalere, rateBasic, rateHigh, pos]
-  omega
+  split <;> omega
 
 /-- § 16: prirustek dane je nejvyse 23 % prirustku zakladu zaokrouhlenych nahoru. -/
 theorem tax16_marginal (p : Params) [p.Enacted] {b b' : Int} (h : b ≤ b') :
     tax16 p b' - tax16 p b ≤ (23 * (b' - b) + 99) / 100 := by
   simp only [tax16, tax16Halere, DanovyRad.Rounding.roundUpFromHalere, rateBasic, rateHigh, pos]
-  omega
+  split <;> omega
 
 /-- Do hranice vyssi sazby je dan presne 15 % (zaokrouhleno nahoru). -/
 theorem tax16_below (p : Params) [p.Enacted] {b : Int} (h : b ≤ rateThreshold p) :
     tax16 p b = (15 * b + 99) / 100 := by
   simp only [tax16, tax16Halere, DanovyRad.Rounding.roundUpFromHalere, rateBasic, rateHigh, pos]
-  omega
+  split <;> omega
 
 /-- Na zakladu zaokrouhlenem na stovky (§ 16 odst. 2) vychazi 15 % vzdy presne,
 zaokrouhleni nahoru se uplatni az v 23% pasmu. -/
@@ -45,14 +45,14 @@ def employee (e : Int) (x : Personal := {}) : Taxpayer := { employment := e, per
 def employeeCash (e : Int) (x : Personal := {}) : Int :=
   cash p2026 (employee e x) ⟨pos e, 0⟩
 
-theorem childrenBenefit_nonneg : ∀ (cs : List Child), 0 ≤ childrenBenefit cs
+theorem childrenBenefit_nonneg (earlier : Bool := false) : ∀ (cs : List Child), 0 ≤ childrenBenefit cs earlier
   | [] => by simp [childrenBenefit]
   | c :: cs => by
-    have := childrenBenefit_nonneg cs
-    have amount : 0 ≤ childAmount c := by
-      simp only [childAmount, childFirst, childSecond, childThird, Bool.false_eq_true, ite_false]
-      split <;> split <;> (try split) <;> omega
-    have portion : 0 ≤ prorate (childAmount c) c.months := by
+    have := childrenBenefit_nonneg earlier cs
+    have amount : 0 ≤ childAmount c earlier := by
+      simp only [childAmount, childFirst, childSecond, childThird, earlierSecond, earlierThird]
+      repeat' first | split | omega
+    have portion : 0 ≤ prorate (childAmount c earlier) c.months := by
       unfold prorate
       split
       · exact amount
@@ -60,8 +60,8 @@ theorem childrenBenefit_nonneg : ∀ (cs : List Child), 0 ≤ childrenBenefit cs
     simp only [childrenBenefit, List.map_cons, List.sum_cons] at this ⊢
     omega
 
-theorem childBenefit_nonneg (x : Personal) : 0 ≤ childBenefit x :=
-  childrenBenefit_nonneg x.children
+theorem childBenefit_nonneg (x : Personal) (earlier : Bool := false) : 0 ≤ childBenefit x earlier :=
+  childrenBenefit_nonneg earlier x.children
 
 @[simp] theorem empty_business_income : ({} : SelfEmployed).income = 0 := by decide +kernel
 @[simp] theorem empty_business_expenses : ({} : SelfEmployed).expenses = 0 := by decide +kernel
@@ -105,7 +105,8 @@ theorem employee_net (e : Int) (x : Personal) (hx : x.children = []) :
       pos (tax16 p2026 (roundDown100 (pos e)) - credits35ba x) := by
   have hb : childBenefit (employee e x).personal = 0 := by
     simp [employee, childBenefit, hx, childrenBenefit]
-  simp only [compute, hb, employee_reducedBase]
+  simp only [compute, show p2026.superGross = false by rfl, cappedBonus, incomeTax,
+    show solidarity p2026 (employee e x) = 0 by rfl, show (0 : Rat).ceil = 0 by decide, Int.add_zero, hb, employee_reducedBase]
   have hp : (employee e x).personal = x := rfl
   rw [hp]
   simp only [show (employee e x).withheld = true from rfl, assessedTax, ite_true]
@@ -176,7 +177,7 @@ theorem employee_zero_tax {e : Int} (h0 : 0 ≤ e) (h : e < 205700) :
   have he : pos e = e := by simp only [pos]; omega
   rw [he]
   simp only [tax16, tax16Halere, DanovyRad.Rounding.roundUpFromHalere, rateThreshold2026, rateBasic, rateHigh,
-    credits35ba, Period.year, studentCredit, preschoolCredit, show p2026.period = .tax2026 by rfl, spouseCredit, taxpayerCredit, creditTaxpayer, creditSpouse, spouseIncomeLimit, pos,
+    credits35ba, Period.year, studentCredit, preschoolCredit, show p2026.period = .tax2026 by rfl, spouseCredit, taxpayerCredit, show p2026.superGross = false by rfl, creditTaxpayer, creditSpouse, spouseIncomeLimit, pos,
     roundDown100]
   simp
   omega
@@ -189,7 +190,7 @@ theorem employee_pays_from {e : Int} (h : 205700 ≤ e) :
     0 < (compute p2026 (employee e)).taxComputed := by
   have lower := tax16_mono p2026 (roundDown100_mono (show 205700 ≤ pos e by unfold pos; omega))
   rw [show tax16 p2026 (roundDown100 205700) = 30855 by decide +kernel] at lower
-  simp only [compute, employee_reducedBase]
+  simp only [compute, incomeTax, show solidarity p2026 (employee e) = 0 by rfl, show (0 : Rat).ceil = 0 by decide, Int.add_zero, employee_reducedBase]
   change 0 < pos (tax16 p2026 (roundDown100 (pos e)) - 30840) -
     min 0 (pos (tax16 p2026 (roundDown100 (pos e)) - 30840))
   simp only [pos] at lower ⊢
@@ -201,8 +202,8 @@ theorem employee_pays_from {e : Int} (h : 205700 ≤ e) :
 theorem result_bounds (p : Params) [p.Enacted] (t : Taxpayer) :
     0 ≤ (compute p t).taxDue ∧ 0 ≤ (compute p t).annualBonus ∧
     (compute p t).annualBonus ≤ (compute p t).childBenefit := by
-  have := childBenefit_nonneg t.personal
-  simp only [compute]
+  have := childBenefit_nonneg t.personal p.superGross
+  simp only [compute, cappedBonus, annualBonusMaximum]
   refine ⟨?_, ?_, ?_⟩ <;> (try unfold assessedTax) <;> repeat' split
   all_goals simp only [pos, bonusMin] at * <;> omega
 
@@ -213,7 +214,7 @@ theorem employment_protected (t : Taxpayer) (p : Params := p2026) : (partial6 t 
 
 theorem taxBase_nonneg (t : Taxpayer) (p : Params := p2026) : 0 ≤ taxBase t p := by
   have := employment_protected t p
-  have h := Rat.intCast_nonneg.mpr (pos_nonneg t.employment)
+  have h := Rat.intCast_nonneg.mpr (pos_nonneg (t.employment + t.employerPremium))
   change 0 ≤ (partial6 t : Rat) at h
   grind
 
@@ -234,7 +235,7 @@ theorem interest_nonneg (d : Deductions) : 0 ≤ d.interest := by
 theorem deductions_bounds (p : Params) [p.Enacted] (t : Taxpayer) :
     0 ≤ deductions t p ∧ deductions t p ≤ taxBase t p := by
   have hb := taxBase_nonneg t p
-  have hw := Rat.intCast_nonneg.mpr (pos_nonneg t.employment)
+  have hw := Rat.intCast_nonneg.mpr (pos_nonneg (t.employment + t.employerPremium))
   have hc : 0 ≤ taxBase t p - partial6 t := by unfold taxBase; grind
   have ht := loss_total_bounds p.year t.priorLosses (taxBase t p - partial6 t) hc
   have ha : 0 ≤ baseAfterLoss t p ∧ baseAfterLoss t p ≤ taxBase t p := by
@@ -244,7 +245,7 @@ theorem deductions_bounds (p : Params) [p.Enacted] (t : Taxpayer) :
   have hg := Rat.intCast_nonneg.mpr (pos_nonneg t.deductions.gifts)
   have hr := Rat.intCast_nonneg.mpr (show 0 ≤ t.deductions.savings p by
     unfold Deductions.savings pos individualSavingsCap retirementCap; split <;> omega)
-  enacted_cases p <;> simp only [deductions, giftDeduction, giftMaxPct2021, giftMaxPct2022, giftMaxPct2023, giftMaxPct2024, giftMaxPct2025, giftMaxPct2026, giftMaxPct2027, percent] <;>
+  enacted_cases p <;> simp only [deductions, giftDeduction, giftMaxPct2020, giftMaxPct2021, giftMaxPct2022, giftMaxPct2023, giftMaxPct2024, giftMaxPct2025, giftMaxPct2026, giftMaxPct2027, percent] <;>
     split <;> grind
 
 /-- § 35c odst. 3 a 4: narok vznika prave pri splneni obou dolnich mezi. -/
@@ -252,12 +253,12 @@ theorem positive_bonus_iff (p : Params) [p.Enacted] (t : Taxpayer) :
     0 < (compute p t).annualBonus ↔ bonusIncomeThreshold p ≤ bonusIncome t ∧
       bonusMin ≤ (compute p t).childBenefit - (compute p t).childCredit := by
   simp only [compute]
-  split <;> simp_all [bonusMin] <;> omega
+  cases h : p.superGross <;> split <;> simp_all [bonusMin, cappedBonus, annualBonusMaximum] <;> omega
 
 theorem eligible_bonus_amount (p : Params) [p.Enacted] (t : Taxpayer)
     (income : bonusIncomeThreshold p ≤ bonusIncome t)
     (amount : bonusMin ≤ (compute p t).childBenefit - (compute p t).childCredit) :
-    (compute p t).annualBonus = (compute p t).childBenefit - (compute p t).childCredit := by
+    (compute p t).annualBonus = cappedBonus p ((compute p t).childBenefit - (compute p t).childCredit) := by
   simp only [compute] at amount ⊢
   simp [income, amount]
 
@@ -309,5 +310,15 @@ theorem exempt_all_or_nothing (limit proceeds cost : Int) (h : limit < proceeds)
 /-- § 10 odst. 3 pism. a): osvobozeni zahrnuje i samotnou mez. -/
 theorem exempt_at_or_below {limit proceeds cost : Int} (h : proceeds ≤ limit) :
     exemptUpTo limit proceeds cost = 0 := by simp [exemptUpTo, h]
+
+/-- § 6 odst. 12 a § 16a v roce 2020. Zvyseni se pocita z hrube mzdy,
+zatimco zaklad dane zahrnuje i pojistne. Ztrata podle § 7 snizi pouze zvyseni. -/
+theorem solidarity_2020 :
+    let t : Taxpayer := { employment := 2100000, employerPremium := 603676 }
+    let loss := { t with selfEmployed := { mode := .actual, actualExpenses := 427920 } }
+    partial6 t = 2703676 ∧ solidarity p2020 t = 29954.4 ∧
+    solidarity p2020 loss = 0 ∧ partial6 loss = 2703676 ∧
+    solidarity p2021 t = 0 ∧ cappedBonus p2020 65000 = 60300 ∧ cappedBonus p2021 65000 = 65000 := by
+  decide +kernel
 
 end CzLaw.Zdp.Dpfo

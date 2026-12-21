@@ -3,6 +3,8 @@ import CzLaw.DanovyRad.Deadlines.Model
 namespace CzLaw.DanovyRad.Deadlines
 
 def quotes : List Quote := [
+  ⟨.inYear 2020 .excluded, [``filingDeadline], "sb-2009-280_2019-04-24", "norma/cast_3/hlava_4/dil_1/par_136/odst_2",
+    "(2) Jde-li o daňový subjekt, který má zákonem uloženou povinnost mít účetní závěrku ověřenou auditorem, nebo jehož daňové přiznání zpracovává a podává poradce, podává se daňové přiznání podle odstavce 1 nejpozději do 6 měsíců po uplynutí zdaňovacího období. To platí jen, je-li příslušná plná moc udělená tomuto poradci uplatněna u správce daně před uplynutím tříměsíční lhůty podle odstavce 1. Pokud v šestiměsíční lhůtě podle věty první tento poradce zemře nebo zanikne, zůstává tato lhůta zachována."⟩,
   ⟨.rule, [``holidays], "sb-2000-245_2026-05-13", "norma/par_1/frag_4503141",
     "Dny 1. leden – Den obnovy samostatného českého státu, 8. květen – Den vítězství, 5. červenec – Den slovanských věrozvěstů Cyrila a Metoděje, 6. červenec – Den upálení mistra Jana Husa, 28. září – Den české státnosti, 28. říjen – Den vzniku samostatného československého státu a 17. listopad – Den boje za svobodu a demokracii a Mezinárodní den studentstva se prohlašují za státní svátky České republiky"⟩,
   ⟨.rule, [``holidays], "sb-2000-245_2026-05-13", "norma/par_2/frag_4503137",
@@ -17,11 +19,11 @@ def quotes : List Quote := [
     "Lhůta stanovená podle týdnů, měsíců nebo let počíná běžet dnem, který následuje po dni, kdy došlo ke skutečnosti určující počátek běhu lhůty, a končí uplynutím toho dne, který se svým pojmenováním nebo číselným označením shoduje se dnem, kdy započal běh lhůty."⟩,
   ⟨.rule, [``filingDeadline], "sb-2009-280_2026-01-01", "norma/cast_3/hlava_4/dil_1/par_136/odst_1",
     "se podává nejpozději do 3 měsíců po uplynutí zdaňovacího období"⟩,
-  ⟨.rule, [``filingDeadline], "sb-2009-280_2026-01-01", "norma/cast_3/hlava_4/dil_1/par_136/odst_2/pism_a",
+  ⟨.effectiveFrom "2021-01-01" .rule, [``filingDeadline], "sb-2009-280_2026-01-01", "norma/cast_3/hlava_4/dil_1/par_136/odst_2/pism_a",
     "4 měsíce po uplynutí zdaňovacího období, pokud daňové přiznání nebylo podáno nejpozději do 3 měsíců po uplynutí zdaňovacího období a následně bylo daňové přiznání podáno elektronicky"⟩,
-  ⟨.rule, [``filingDeadline], "sb-2009-280_2026-01-01", "norma/cast_3/hlava_4/dil_1/par_136/odst_2/pism_b",
+  ⟨.effectiveFrom "2021-01-01" .rule, [``filingDeadline], "sb-2009-280_2026-01-01", "norma/cast_3/hlava_4/dil_1/par_136/odst_2/pism_b",
     "6 měsíců po uplynutí zdaňovacího období, pokud"⟩,
-  ⟨.rule, [``filingDeadline], "sb-2009-280_2026-01-01", "norma/cast_3/hlava_4/dil_1/par_136/odst_2/pism_b/bod_2",
+  ⟨.effectiveFrom "2021-01-01" .rule, [``filingDeadline], "sb-2009-280_2026-01-01", "norma/cast_3/hlava_4/dil_1/par_136/odst_2/pism_b/bod_2",
     "daňové přiznání nebylo podáno nejpozději do 3 měsíců po uplynutí zdaňovacího období a následně daňové přiznání podal poradce"⟩,
   ⟨.excluded, [``filingDeadline], "sb-2009-280_2026-01-01", "norma/cast_3/hlava_4/dil_1/par_136/odst_4",
     "Je-li zdaňovací období kratší než 1 rok, podává se daňové přiznání do 25 dnů po uplynutí zdaňovacího období."⟩,
