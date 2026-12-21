@@ -2,7 +2,7 @@
 
 Obě roční mzdy pocházejí od jiných zaměstnavatelů. Sledujeme výplaty podílů po srážkách.
 
-```dane
+```berne
 verze 1
 rok 2026
 pouzij "spolecne/novakovi.md"

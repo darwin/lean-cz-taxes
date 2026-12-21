@@ -3,7 +3,7 @@
 Jako první dostane plnění Filip. Zbytek zisku pak připadne Haně. Správce doložil původ obou vkladů
 a čerpání v pořadí podle statutu.
 
-```dane
+```berne
 verze 1
 rok 2026
 osoba hana "Hana"

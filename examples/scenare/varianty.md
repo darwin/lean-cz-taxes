@@ -5,7 +5,7 @@ hranice mění jen příjem a odpovídající peněžní tok.
 
 ## Hlavní živnost a změna režimu
 
-```dane
+```berne
 verze 1
 rok 2026
 
@@ -30,7 +30,7 @@ varianta "OSVC pausalni dan" z "OSVC pausal"
 
 ## Vedlejší činnost a hranice účasti
 
-```dane
+```berne
 varianta "OSVC vedlejsi" z "OSVC skutecne"
     pojistne.zdravotniMinimumMesicu = 0
     odeber pojistne.duchodoveHlavniMesicu
@@ -50,7 +50,7 @@ varianta "vedlejsi 117 521" z "vedlejsi 117 520"
 
 ## Prodej cenných papírů
 
-```dane
+```berne
 varianta "CP 100 000"
     zamestnani = 600 000
     ostatni.cpPrijmy = 100 000
@@ -65,7 +65,7 @@ varianta "CP 100 001" z "CP 100 000"
 
 ## Příjem pro bonus na dvě děti
 
-```dane
+```berne
 varianta "2 deti 134399"
     zamestnani = 134 399
     osobni.deti = [false, false]
@@ -79,7 +79,7 @@ varianta "2 deti 134400" z "2 deti 134399"
 
 ## Úroky v paušálním režimu
 
-```dane
+```berne
 varianta "uroky 50 001"
     osvc.zivnost = 800 000
     kapital.zapujcky = [

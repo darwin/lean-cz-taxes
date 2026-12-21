@@ -114,7 +114,7 @@ class GrammarTests(ScenarioCase):
         lines = text.splitlines()
         checked = set()
         for line, kind, body in blocks(text):
-            if kind != "dane":
+            if kind != "berne":
                 continue
             marker = lines[line - 2]
             if marker == "<!-- overit -->":
@@ -362,7 +362,7 @@ class CatalogTests(unittest.TestCase):
         checked = set()
         for root, path in scenario_documents():
             text = path.read_text(encoding="utf-8")
-            if not any(lang == "dane" for _, lang, _ in blocks(text)):
+            if not any(lang == "berne" for _, lang, _ in blocks(text)):
                 continue
             with self.subTest(file=path):
                 _, commands = versioned_commands(text, path.name, None, None)

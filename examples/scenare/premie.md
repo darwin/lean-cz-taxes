@@ -4,7 +4,7 @@ Syntetický investor ve dvou letech. Za rok 2025 už přiznal celou prémii. V r
 stejné pozice bez převodu práva. Oba výpisy jsou úplné. Roční zaměstnání je vždy 600 000 Kč.
 Kurzy jsou smyšlené. Žádné jiné příjmy zbytkového druhu nemá.
 
-```dane
+```berne
 verze 1
 roky
 rok 2025

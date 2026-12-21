@@ -4,8 +4,7 @@ from itertools import groupby
 import re
 
 from . import ROOT
-
-FENCE = re.compile(r" {0,3}(`{3,}|~{3,})(.*)")
+from scenario_reader import FENCE
 
 
 def scenario_documents():

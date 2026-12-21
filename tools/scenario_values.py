@@ -1,4 +1,4 @@
-"""Hodnoty v blocich dane. Zkratky se rozbali bez vyhodnocovani vyrazu."""
+"""Hodnoty v blocich scenare. Zkratky se rozbali bez vyhodnocovani vyrazu."""
 
 from dataclasses import replace
 from datetime import date

@@ -1,4 +1,4 @@
-"""Cteni bloku dane, vlozenych podkladu a hodnot bez provadeni uzivatelskeho kodu."""
+"""Cteni bloku scenare, vlozenych podkladu a hodnot bez provadeni uzivatelskeho kodu."""
 
 from dataclasses import dataclass, replace
 import hashlib
@@ -78,10 +78,12 @@ GROUP = re.compile(rf"({FIELD})\s*:")
 REMOVE = re.compile(rf"odeber\s+({FIELD})")
 ITEM = re.compile(r"-[ \t]+(.+)", re.S)
 FENCE = re.compile(r" {0,3}(`{3,}|~{3,})(.*)")
+SCENARIO_TAG = "berne"
+LEGACY_TAG = "dane"
 
 
 def blocks(text, name):
-    """Cizi blok preskocime cely, vcetne ukazek dane uvnitr delsi ohradky."""
+    """Cizi blok preskocime cely, vcetne ukazek scenare uvnitr delsi ohradky."""
     fence = None
     opened = None
     found = False
@@ -91,11 +93,13 @@ def blocks(text, name):
             if marker:
                 fence, info = marker.groups()
                 body = []
-                if info.strip() == "dane":
+                words = info.split(maxsplit=1)
+                if words and words[0] in (SCENARIO_TAG, LEGACY_TAG):
+                    tag = words[0]
                     opened = Source(name, number)
+                    if len(words) > 1:
+                        raise opened.error(f"Za značkou {tag} už nic neuvádějte.")
                     found = True
-                elif info.split()[:1] == ["dane"]:
-                    raise Source(name, number).error("Za značkou dane už nic neuvádějte.")
             continue
         if marker and marker[1].startswith(fence) and not marker[2].strip():
             if opened:
@@ -104,9 +108,9 @@ def blocks(text, name):
         elif opened:
             body.append((Source(name, number), line))
     if opened:
-        raise opened.error("Blok dane nemá koncovou ohrádku.")
+        raise opened.error(f"Blok {tag} nemá koncovou ohrádku.")
     if not found:
-        raise Source(name).error("Chybí blok dane.")
+        raise Source(name).error(f"Chybí blok {SCENARIO_TAG}.")
 
 
 def statements(body):
@@ -133,7 +137,7 @@ def statements(body):
             lines = []
             level = 0
     if lines:
-        raise start.error("Neukončený seznam nebo objekt v bloku dane.")
+        raise start.error("Neukončený seznam nebo objekt v bloku scénáře.")
 
 
 @dataclass(frozen=True)
@@ -164,7 +168,7 @@ def object_rows(lines, index, parent):
 
 
 def grouped(lines, row_indent=None):
-    """Odsazeni ma vyznam jen pod hlavickou skupiny v tomtez bloku dane."""
+    """Odsazeni ma vyznam jen pod hlavickou skupiny v tomtez bloku scenare."""
     stack = []
     index = 0
     while index < len(lines):
@@ -238,7 +242,7 @@ def versioned_commands(text, name, expected, requested):
     commands = (item for _, body in blocks(text, name) for item in grouped(list(statements(body))))
     first = next(commands, None)
     if first is None:
-        raise Source(name).error("Bloky dane neobsahují žádné zadání.")
+        raise Source(name).error("Bloky scénáře neobsahují žádné zadání.")
     site, line = first.site, first.line
     header = VERSION.fullmatch(line)
     if header and first.prefix:
@@ -264,7 +268,7 @@ def versioned_commands(text, name, expected, requested):
     if header:
         first = next(commands, None)
         if first is None:
-            raise site.error("Za verzí chybí zadání v bloku dane.")
+            raise site.error("Za verzí chybí zadání scénáře.")
     return int(number), chain([first], commands)
 
 

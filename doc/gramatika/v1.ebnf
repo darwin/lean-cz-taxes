@@ -1,4 +1,4 @@
-(* berne, verze 1. Vstupem jsou logicke radky z bloku dane jednoho souboru.
+(* berne, verze 1. Vstupem jsou logicke radky z bloku berne jednoho souboru.
    Lexikalni pravidla, odsazeni, priorita oddelovacu a vazby viz v1.md.
    Mezi slovy je mezera, okolo operatoru je nepovinna. *)
 
@@ -82,4 +82,4 @@ quoted       = ? řetězec JSON v dvojitých uvozovkách s platnými znaky Unico
 
 eol          = ? konec logického řádku po odebrání komentářů mimo řetězce ? ;
 indent       = ? sloupec prvního odsazeného řádku za hlavičkou skupiny ? ;
-dedent       = ? návrat na úroveň hlavičky nebo výše, případně konec bloku dane ? ;
+dedent       = ? návrat na úroveň hlavičky nebo výše, případně konec bloku berne ? ;

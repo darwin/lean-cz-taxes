@@ -5,7 +5,7 @@ jsem cenu 100 000 Kč do přiznání nezahrnul. Ze staršího výpisu přebírá
 Na začátku roku 2026 bylo na účtu 5 000 Kč, po jediné platbě na konci roku 155 000 Kč.
 V obou variantách je stejná mzda. V první opci vůbec neobchoduji.
 
-```dane
+```berne
 verze 1
 rok 2026
 varianta "Bez opce"

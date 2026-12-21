@@ -6,7 +6,7 @@ a dvě definitivní platby z futures. Konečná platba už nezahrnuje předchoz�
 Všechny pohyby [výpisu](kontrakty/udalosti.csv) po přepočtu souhlasí s účtem. Na začátku roku
 jsem žádnou pozici nedržel. Jednotné kurzy jsou příkladem.
 
-```dane
+```berne
 verze 1
 rok 2026
 varianta "Výpis"

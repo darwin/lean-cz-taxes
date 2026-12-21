@@ -6,7 +6,7 @@ platba se v první variantě uskuteční až v lednu. Evidence obou firem je zad
 Obě firmy používají ID `servis`. Ve druhé variantě posuneme úhradu na prosinec u obou firem.
 [Jak propojit prodej s nákupem](../../doc/dph.md#evidence-v-propojeném-plánu)
 
-```dane
+```berne
 verze 1
 rok 2026
 

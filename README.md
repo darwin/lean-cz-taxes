@@ -7,7 +7,7 @@ Výpočet běží lokálně v [Leanu 4](https://lean-lang.org).
 Například živnostník za rok 2026 přijal 1 500 000 Kč a zaplatil 1 000 000 Kč uznatelných výdajů.
 V [jeho scénáři](examples/scenare/osvc.md) stačí k porovnání s výdajovým paušálem dva řádky.
 
-```dane
+```berne
 varianta "Skutečné výdaje" z "Výdajový paušál"
     osvc.vydaje = "skutecne"
 ```
@@ -67,7 +67,8 @@ Spusťte **`./berne zaloz`**. Průvodce vám pomůže [vybrat šablonu a rok](do
 a založí soukromý soubor s místy pro vaše údaje. Co ještě chybí, ukáže `./berne otazky CESTA.md`.
 V [rychlém startu](doc/rychly-start.md) si můžete nejdřív vyzkoušet přidání zakázky za 200 000 Kč.
 
-Do dokumentu můžete psát poznámky, sdílet podklady mezi variantami a [propojit několik let](doc/scenare.md#nezávislé-roky-a-řada-let).
+Bloky s údaji označte [značkou `berne`](doc/scenare.md#jak-se-zapisují-vstupy). Mezi ně můžete psát poznámky.
+Podklady můžete sdílet mezi variantami a [propojit několik let](doc/scenare.md#nezávislé-roky-a-řada-let).
 Před rozhodnutím zkontrolujte, [zda máte podklady pro svou otázku](doc/scenare.md#stačí-údaje-pro-moji-otázku).
 Příkaz `./berne over examples/scenare/osvc.md --ucel tok --prisne` hlídá i vynechané pojistné.
 [Snímek výpočtu](doc/podklady.md#snímek-výpočtu) umožní po aktualizaci modelu zopakovat původní zadání.

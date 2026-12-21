@@ -173,7 +173,7 @@ označte záměrnou chybu například `<!-- chyba: zapis platné datum -->`. Sku
 musí u prvního problému vrátit očekávaný druh chyby a uvedený úryvek zprávy.
 
 Chcete-li ověřit spustitelný příklad, na řádek těsně nad blok kódu vložte `<!-- overit -->`.
-Kontrola přijímá `dane`, celý dokument `markdown`, roční `json`, `lean` a vybrané příkazy `bash`.
+Kontrola přijímá `berne`, celý dokument `markdown`, roční `json`, `lean` a vybrané příkazy `bash`.
 Pro samostatný formát uveďte i nástroj, například `<!-- overit: sro -->` před blokem `json`.
 Značka `<!-- overit: dobropis -->` vloží opravu do [evidence DPH](../examples/dph.json)
 a ověří částky i období obou stran.

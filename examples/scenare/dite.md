@@ -2,7 +2,7 @@
 
 Porovnejte roční daně po bonusu. Zkuste změnit vyšší mzdu Evy na 134 399 Kč a potom na 134 400 Kč.
 
-```dane
+```berne
 verze 1
 rok 2026
 pouzij "spolecne/novakovi.md"

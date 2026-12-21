@@ -4,7 +4,7 @@ Propojuji dvě období jedné osoby. Zatím předpokládám stejný druh činnos
 a stejný počet měsíců v dalším roce. Změny zapíšu do druhého roku.
 Pro přenos ztráty ověřím, jaká část mi skutečně zbývá k uplatnění.
 
-```dane
+```berne
 verze 1
 roky
 rok 2026

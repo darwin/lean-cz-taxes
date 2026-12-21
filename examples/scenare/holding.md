@@ -3,7 +3,7 @@
 Všechny firmy jsou běžné české s.r.o. Předpokládáme doložené ostatní podmínky osvobození,
 včetně skutečného vlastnictví příjmu. Závěrku schvalují ve stejný den jako rozdělení zisku.
 
-```dane
+```berne
 verze 1
 rok 2026
 

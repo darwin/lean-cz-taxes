@@ -8,7 +8,7 @@ Přepis si lze vyzkoušet na [smyšleném exportu XML](kontrakty/vypis.xml).
 [Návod pro agenta](../../skills/cz-taxes/references/vypisy.md#zkušební-převod-xml) popisuje význam jeho značek,
 přiřazení řádků a kontrolu výsledných tabulek.
 
-```dane
+```berne
 verze 1
 rok 2026
 varianta Kontrola

@@ -4,7 +4,7 @@ Počítám daň jednoho zaměstnance. Uplatňuji děti celý rok a úroky z úv�
 na bytovou potřebu obstaranou od roku 2021. Ověřím svůj podíl na odpočtu.
 Děti zapíšu v pořadí, například `[ne ne]` pro dvě děti bez průkazu ZTP/P.
 
-```dane
+```berne
 verze 1
 rok 2026
 varianta "Moje přiznání"

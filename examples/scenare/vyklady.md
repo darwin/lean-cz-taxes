@@ -4,7 +4,7 @@ Fiktivní zaměstnanec má vedle mzdy zahraniční příjem a dvě skupiny obcho
 na druhé prodělal 40 000 Kč. Příjmy v obou skupinách už posoudil jako zdanitelné. Chce zjistit, jak by
 se změnil výsledek, kdyby se výdaje omezovaly u každé skupiny zvlášť.
 
-```dane
+```berne
 verze 1
 rok 2026
 varianta "Stejné obchody"

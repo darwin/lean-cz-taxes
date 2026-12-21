@@ -8,7 +8,7 @@ Všechny doklady a skutečné platby v tomto příběhu jsou smyšlené.
 [Stejný výpočet z CSV](dph-csv.md) načítá doklady ze čtyř tabulek. V obou zápisech stačí ve druhé
 variantě změnit cenu s daní na cenu bez daně, uvést novou objednávku a upravit doplatek i odvod.
 
-```dane
+```berne
 verze 1
 rok 2026
 

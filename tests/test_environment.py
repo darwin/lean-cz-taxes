@@ -104,7 +104,7 @@ class EnvironmentTests(ScenarioCase):
         self.assertEqual(short["vysledky"][1]["rozdil"], 31896)
         self.cli("snimek", "vytvor", *args, "--vystup", old)
         saved = old.read_bytes()
-        plan.write_text(original + '\n```dane\nvarianta "Zakázka" z "Skutečné výdaje"\n'
+        plan.write_text(original + '\n```berne\nvarianta "Zakázka" z "Skutečné výdaje"\n'
                         '    osvc.zivnost = 1700000\n    tok.prijato = 1700000\n```\n', encoding="utf-8")
         self.cli("snimek", "vytvor", *args, "--vystup", new)
         self.assertFalse(json.loads(self.cli("snimek", "porovnej", old, new, "--json"))["shodaVysledku"])

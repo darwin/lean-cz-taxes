@@ -2,7 +2,7 @@
 
 Obě plnění jsou v souladu se statutem. Vyčleněný majetek tvoří jediný doložený peněžní vklad za života.
 
-```dane
+```berne
 verze 1
 rok 2026
 

@@ -2,7 +2,7 @@
 
 Manželé splňují podmínky odpočtu. Pro každou mzdu Evy hledáme nejnižší daň rodiny zvlášť.
 
-```dane
+```berne
 verze 1
 rok 2026
 pouzij spolecne/novakovi.md

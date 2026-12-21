@@ -4,7 +4,7 @@
 smyšlené. U všech výplat předpokládáme potvrzený prostý zápočet a žádné související výdaje.
 Porovnáme obě možnosti zdanění v Česku. Podívejte se také na [zápis přes CSV](broker-csv.md).
 
-```dane
+```berne
 verze 1
 rok 2026
 

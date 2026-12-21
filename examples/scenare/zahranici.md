@@ -4,7 +4,7 @@ Země, formy a podmínky jsou smyšlené. Sazby zde představují údaje z podkl
 Česká firma přijímá výnos od zahraniční dcery a samostatně vyplácí zisk zahraniční matce.
 Hana dostává podíl od jiné české firmy a z cizího fondu.
 
-```dane
+```berne
 verze 1
 rok 2026
 

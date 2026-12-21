@@ -4,7 +4,7 @@ Chci znát roční daň a pojistné OSVČ. Používám výdajový paušál.
 Mzdu zadávám ročně, takže pojistné zaměstnance se zde nepočítá.
 Ověřím podmínky vedlejší činnosti a měsíce, kdy pro mě platí zdravotní minimum.
 
-```dane
+```berne
 verze 1
 rok 2026
 varianta "Při zaměstnání"

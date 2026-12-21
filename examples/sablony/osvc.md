@@ -3,7 +3,7 @@
 Porovnávám dva způsoby uplatnění výdajů při stejném pohybu peněz.
 Počítám jen hlavní činnost. Ověřím počet měsíců pro obě pojistná a případné výjimky.
 
-```dane
+```berne
 verze 1
 rok 2026
 varianta "Výdajový paušál"

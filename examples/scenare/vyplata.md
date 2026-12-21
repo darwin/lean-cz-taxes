@@ -12,7 +12,7 @@ Pro samostatný výpočet volím oddělené skupiny. Při
 [porovnání obou výkladů](../../doc/propojene-scenare.md#změní-výklad-výběr-firmy)
 zjistím, jestli se změnou výkladu změní i výběr firmy.
 
-```dane
+```berne
 verze 1
 rok 2026
 

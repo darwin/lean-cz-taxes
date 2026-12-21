@@ -4,7 +4,7 @@ Podle [prosincového rozhodnutí](holding/rozhodnuti.md) rozdělí Dílna půl m
 Z toho 400 000 Kč připadá Mostu a 100 000 Kč Haně před srážkou.
 Most se mezitím přejmenuje. Ponecháme mu ID `most`, aby mu zůstala účetní historie.
 
-```dane
+```berne
 verze 1
 roky
 rok 2025

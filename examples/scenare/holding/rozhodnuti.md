@@ -2,7 +2,7 @@
 
 Dílna rozhodne v prosinci. Podíly jsou určené pro toto rozhodnutí, i kdyby se mezitím změnili společníci.
 
-```dane
+```berne
 verze 1
 rozhodnuti.zima.zaverkaDne = "2025-12-10"
 rozhodnuti.zima.rozhodnutoDne = "2025-12-15"

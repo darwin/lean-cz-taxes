@@ -4,7 +4,7 @@ Syntetický investor doložil [tři plnění](kontrakty/prirazeni.csv) a přips�
 17. dubna, dva dny po přiřazení. V září převedl všech sto akcií. Žádné jiné akcie v roce neprodával,
 další zbytkové příjmy neměl. Jde o soukromé obchody mimo zaměstnání.
 
-```dane
+```berne
 verze 1
 rok 2026
 varianta "Prodej dávky"

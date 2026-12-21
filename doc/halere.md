@@ -12,7 +12,7 @@ nebo **17 948 Kč**.
 Tento soubor je zároveň spustitelný [scénář](scenare.md). Sledujeme pouze dopad na důchodové
 pojistné OSVČ. Nezadáváme měsíce pro zdravotní pojistné ani údaje pro peněžní tok.
 
-```dane
+```berne
 verze 1
 rok 2025
 varianta "Celoroční vedlejší živnost"

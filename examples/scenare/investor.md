@@ -5,7 +5,7 @@ Její soukromé [dividendy](broker/dividendy.csv), [prodej](broker/prodeje.csv) 
 patří jen jí. Pro tento příklad potvrzuje, že dny plateb a přepočty souhlasí s účtem.
 Ve třetí variantě se změnila říjnová srážka i skutečně přijatá částka.
 
-```dane
+```berne
 verze 1
 rok 2026
 

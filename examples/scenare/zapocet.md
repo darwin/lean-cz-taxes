@@ -4,7 +4,7 @@ Fiktivní poplatník dostal hrubou zahraniční dividendu 10 000 Kč. Ve státě
 1 000,40 Kč. Pro tento příklad předpokládáme prostý zápočet a smluvní limit 12,25 %.
 Příjem už je zahrnutý v obecném základu. Otevřený je jen převod zahraniční daně na celé Kč.
 
-```dane
+```berne
 verze 1
 rok 2026
 varianta "Se mzdou"

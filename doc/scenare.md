@@ -3,7 +3,7 @@
 [Dokumentace](README.md) · [První výpočet](rychly-start.md) · [Tahák](tahak.md) · [Vstupy](vstup.md) · [Výsledky](vystup.md)
 
 Do jednoho souboru můžete napsat otázku, předpoklady i vstupy výpočtu. Příkaz `berne` přečte označené
-bloky `dane`. Ostatní text zůstane pro vás a vašeho agenta. Výstupem překladu je běžný
+bloky `berne`. Ostatní text zůstane pro vás a vašeho agenta. Výstupem překladu je běžný
 [vstupní JSON](vstup.md), který dál zpracuje stejný model v Leanu.
 
 [Šablony](podklady.md) · [Ruční zápis](#ruční-zápis) · [Verze zápisu](#verze-zápisu) · [Práce s agentem](#práce-s-agentem) · [Příkazy](#příkazy) · [Výstup v terminálu](#výstup-v-terminálu) · [Řešení problémů](faq.md#řešení-problémů)
@@ -43,7 +43,7 @@ Pro vlastní scénář si **mimo repozitář** uložte třeba soubor `2026.md`. 
 
 Chci porovnat roční odvody při stejných tržbách a nákladech.
 
-```dane
+```berne
 verze 1
 rok 2026
 varianta Paušální výdaje
@@ -56,7 +56,7 @@ varianta Paušální výdaje
 
 ## Mám všechny doklady
 
-```dane
+```berne
 varianta Skutečné výdaje z Paušální výdaje
     osvc.vydaje = skutecne
 ```
@@ -68,7 +68,7 @@ plateb lišit. [Jak zadat peněžní tok](vstup/platby.md#přiznání-platby-a-p
 
 ## Verze zápisu
 
-Jako první příkaz v každém souboru uveďte **`verze 1`**. Platí pro všechny jeho bloky `dane`.
+Jako první příkaz v každém souboru uveďte **`verze 1`**. Platí pro všechny jeho bloky `berne`.
 Před příkazem může být próza, prázdné řádky i komentáře. V dalším bloku už verzi neopakujte.
 Číslo je kladné celé bez teček a úvodních nul. Nyní je podporována verze 1.
 **Starší soubor bez hlavičky má vždy verzi 1.** Můžete ho dál používat beze změny.
@@ -101,8 +101,8 @@ Pouhá změna čísla v hlavičce může změnit význam údajů. Automatický p
 
 ## Jak se zapisují vstupy
 
-- Dokument je v UTF-8. Označte blok kódu třemi zpětnými apostrofy a slovem `dane`.
-  Přípustné jsou také vlnovky. Blok uzavřete na samostatném řádku stejnou značkou.
+- Dokument je v UTF-8. Označte blok kódu třemi zpětnými apostrofy a slovem `berne`.
+  Přípustné jsou také vlnovky. Na poslední řádek bloku napište jen tři stejné znaky ohrádky.
   Překladač čte bloky shora dolů. Nový blok pokračuje v poslední variantě nebo roce.
   Odsazení určuje [skupiny polí](#skupiny-polí) a [řádky seznamů](#seznamy-objektů).
   Za `#` mimo uvozovky je komentář.
@@ -114,7 +114,7 @@ Pouhá změna čísla v hlavičce může změnit význam údajů. Automatický p
   jsou různé volby. [Všech jedenáct variant v Markdownu](../examples/scenare/varianty.md)
 - Za `=` napište jednu hodnotu. Můžete použít i seznam nebo objekt v JSON přes více řádků.
   V objektu se složenými závorkami platí pravidla JSON včetně uvozovek a desetinné tečky.
-  Pro odstranění pole použijte `odeber`. Překladač v bloku `dane` odmítne `null` i uvnitř objektu.
+  Pro odstranění pole použijte `odeber`. Překladač v bloku `berne` odmítne `null` i uvnitř objektu.
 - Neznámý údaj označte `?` na pravé straně přiřazení, třeba `odpocty.uroky = ?`. `0` je známá nula.
   Vynechané pole se řídí výchozím chováním modelu. Pouhé vynechání často k vyvolání chyby nestačí.
 - V jednom zadání se nesmí totéž pole objevit dvakrát ani současně s celým nadřazeným objektem.
@@ -184,7 +184,7 @@ Společnou část cesty můžete napsat jednou a zakončit ji dvojtečkou. Např
 v [propojeném plánu](#propojený-plán) lze společně zapsat Janův podíl a mzdy dvou lidí.
 
 <!-- overit -->
-```dane
+```berne
 verze 1
 rok 2026
 osoba jan Jan
@@ -207,7 +207,7 @@ varianta "Základ"
 
 První skupina znamená `ucast.jan.podilNaKapitalu = 30 %` a `ucast.jan.podilNaZisku = 40 %`.
 Tečky a skupiny můžete libovolně kombinovat. V jedné úrovni zarovnejte pole pod sebe. Každá skupina
-potřebuje alespoň jeden odsazený příkaz. Ukončí ji návrat na úroveň hlavičky nebo konec bloku `dane`.
+potřebuje alespoň jeden odsazený příkaz. Ukončí ji návrat na úroveň hlavičky nebo konec bloku `berne`.
 Prázdné řádky a komentáře ji neukončí. Hlavičky subjektů, variant a roků mají dosavadní rozsah.
 
 Uvnitř skupiny lze použít i `odeber` a `pouzij`. Vložená pole dostanou stejnou předponu.
@@ -220,7 +220,7 @@ Každý objekt začněte pomlčkou a prvním polem. Další pole zarovnejte s t�
 Uvnitř lze opět použít skupiny a seznamy. Takto jsou v [Ateliéru](../examples/scenare/rucne.md)
 zapsané dvě akce pro klienty.
 
-```dane
+```berne
 dppo.polozky:
     - id = jaro
       duvod = reprezentace
@@ -237,7 +237,7 @@ jednotlivých polí využít [pojmenované doklady](dph.md#pojmenované-doklady)
 
 ## Odhady a chybějící údaje
 
-```dane
+```berne
 verze 1
 rok 2026
 varianta "Čekám na banku"
@@ -301,7 +301,7 @@ proto se v ní žádný rok nepřeskakuje.
 
 [Domácnost](../examples/scenare/domacnost.md) vkládá [děti](../examples/scenare/spolecne/rodina.md)
 a [hypotéku](../examples/scenare/spolecne/hypoteka.md) příkazem `pouzij "spolecne/hypoteka.md"`.
-Podklad je další Markdown s bloky `dane`. Po [verzi zápisu](#verze-zápisu) následují pole, případně vnořené
+Podklad je další Markdown s bloky `berne`. Po [verzi zápisu](#verze-zápisu) následují pole, případně vnořené
 `pouzij`. V úvodu [propojeného plánu](#propojený-plán) může podklad deklarovat i subjekty.
 Ve změnách proti základu lze vložit také `odeber`.
 Rok, název varianty a volby výpočtu patří do hlavního souboru.
@@ -440,7 +440,7 @@ Pro **pokračování podnikání** uveďte po verzi zápisu příkaz `roky`. Ná
 pro každý jedna varianta jednoho poplatníka. [Úplný příklad s přenosem ztráty](../examples/scenare/roky.md)
 
 <!-- overit -->
-```dane
+```berne
 verze 1
 roky
 rok 2025
@@ -469,7 +469,7 @@ Vyzkoušejte si [výhled jednoho živnostníka](../examples/denik/README.md) nad
 Máte-li pro jednotlivé roky už hotové scénáře, vyberte z každého jednu variantu.
 V následujícím výhledu je rok 2025 uzavřen ve snímku. Rok 2026 se řídí aktuálním plánem.
 
-```dane
+```berne
 verze 1
 roky
 rok 2025

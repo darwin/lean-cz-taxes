@@ -4,7 +4,7 @@ Doplňte roční příjmy z potvrzení zaměstnavatelů. Ověřte společnou dom
 rodiče a pořadí dítěte. Do pole `rodice` patří seznam oprávněných osob, třeba `[a b]`.
 Pokud nárok netrvá celý rok, doplňte také `deti.dite.mesice`. Odstraňte variantu bez nároku.
 
-```dane
+```berne
 verze 1
 rok 2026
 

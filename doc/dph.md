@@ -28,7 +28,7 @@ V [ručním zápisu](../examples/scenare/dph.md) má prodej jméno `servis` a je
 `zaloha` a `doplatek`. Když se změní den doplatku, v další variantě stačí přepsat jediné pole.
 
 <!-- overit -->
-```dane
+```berne
 verze 1
 rok 2026
 varianta Objednávka

@@ -7,7 +7,7 @@ Všechny údaje jsou smyšlené.
 V první variantě uplatňuje zvýhodnění na Kláru Jan. Zajímá nás zvlášť vliv vyšší mzdy od července
 a vliv přesunu zvýhodnění na Evu. Obě změny proto porovnáme se stejným základem.
 
-```dane
+```berne
 verze 1
 rok 2026
 

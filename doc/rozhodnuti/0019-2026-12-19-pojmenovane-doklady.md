@@ -10,7 +10,7 @@ a den zaplacení u protistrany. Při větším počtu dokladů navíc uživatel 
 
 ## Rozhodnutí
 
-1. [Skupina polí](../scenare.md#skupiny-polí) je zkratka pro společnou část cesty v bloku `dane`.
+1. [Skupina polí](../scenare.md#skupiny-polí) je zkratka pro společnou část cesty v bloku `berne`.
    [Verze 1](0017-2026-12-15-verze-scenaru.md) nadále přijímá i celé seznamy JSON.
 2. Doklad určujeme stálým ID. Platbu nebo uplatnění odpočtu určuje jméno uvnitř dokladu.
    [Ruční zápis](../../examples/scenare/dph.md) a [tabulky CSV](../../examples/scenare/dph-csv.md) vytvářejí

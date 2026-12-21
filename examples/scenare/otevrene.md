@@ -5,7 +5,7 @@ V říjnu jsem vypsal dva cally. Všechny prémie mi byly definitivně připsán
 jsem žádné pozice nedržel. Podle pravidel trhu šlo u putu o zánik závazku. Kurz je smyšlený.
 [Události](kontrakty/otevrene.csv) doplňuje samostatný [přehled na konci roku](kontrakty/konec.csv).
 
-```dane
+```berne
 verze 1
 rok 2026
 varianta Prosinec

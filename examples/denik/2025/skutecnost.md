@@ -4,7 +4,7 @@ Celý rok jsem podnikal na hlavní činnost. Uplatňuji výdaje procentem z př�
 V roce 2025 ještě neuplatňuji žádné úroky ani děti. Na zálohách na daň jsem zaplatil
 30 000 Kč. Chci ověřit roční daň a doplatek. Všechny údaje v příběhu jsou smyšlené.
 
-```dane
+```berne
 verze 1
 rok 2025
 varianta "Finální"

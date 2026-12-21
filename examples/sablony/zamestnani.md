@@ -5,7 +5,7 @@ Počítám jen s příjmy ze zaměstnání a základní slevou na poplatníka.
 Obě roční částky opíšu z potvrzení zaměstnavatele. Pro výpočet čisté mzdy
 bych potřeboval měsíční rozpis.
 
-```dane
+```berne
 verze 1
 rok 2026
 varianta "Moje přiznání"

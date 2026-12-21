@@ -5,14 +5,14 @@
 
 ## Jedna otázka a dvě varianty
 
-Uložte následující text jako `plan.md` mimo repozitář. Příkazy patří do bloků `dane`.
+Uložte následující text jako `plan.md` mimo repozitář. Příkazy patří do bloků `berne`.
 Text okolo nich může vysvětlovat, proč jste se rozhodli právě takhle.
 
 <!-- overit -->
 ````markdown
 # Co změní potvrzený dar?
 
-```dane
+```berne
 verze 1
 rok 2026
 varianta Bez daru
@@ -35,7 +35,7 @@ V kořeni projektu spusťte oba příkazy. Cestu přizpůsobte umístění soubo
 Kladná částka znamená doplatek, záporná přeplatek. Bez daru vychází přeplatek **840 Kč**,
 s darem **2 640 Kč**. Výsledek `porovnej` je změna salda o **−1 800 Kč**. Přeplatek se tedy zvýšil o 1 800 Kč.
 
-## Zápis v bloku `dane`
+## Zápis v bloku `berne`
 
 | Záměr | Zápis |
 | --- | --- |

@@ -25,7 +25,7 @@ from report import money
 from reserves import amount
 from scenario_cli import command_parser
 from scenario_init import TEMPLATES
-from scenario_reader import SUPPORTED_VERSIONS
+from scenario_reader import FENCE, LEGACY_TAG, SUPPORTED_VERSIONS
 
 MARKER = re.compile(r"<!-- overit(?:: (\w+))? -->")
 
@@ -197,12 +197,22 @@ class DocumentationTests(TerminalCase):
             expected.append(f"| {number} | {date} | [{heading[1]}]({path.name}) |")
         self.assertEqual([line for line in index.splitlines() if re.match(r"\| [0-9]", line)], expected)
 
+    def test_scenario_tags(self):
+        """Kontrolujeme i ukazky uvnitr delsi ohradky Markdownu. Prepisy navstev jsou archiv."""
+        for path in documents():
+            if path.is_relative_to(E2E / "vysledky"):
+                continue
+            for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                marker = FENCE.fullmatch(line)
+                if marker and marker[2].split()[:1] == [LEGACY_TAG]:
+                    self.fail(f"{path.relative_to(ROOT)}:{number}: pro blok scénáře použijte berne.")
+
     def test_example_versions(self):
         headers = {f"verze {version}" for version in SUPPORTED_VERSIONS}
         for _, path in scenario_documents():
             text = path.read_text(encoding="utf-8")
             lines = (line.split("#", 1)[0].strip() for _, lang, body in blocks(text)
-                     if lang == "dane" for line in body.splitlines())
+                     if lang == "berne" for line in body.splitlines())
             first = next(filter(bool, lines), None)
             if first:
                 self.assertIn(first, headers, str(path))
@@ -288,8 +298,8 @@ class DocumentationTests(TerminalCase):
                                 checked.add(command or line)
                     elif lang == "json":
                         self.json_example(command, body)
-                    elif lang in ("markdown", "dane"):
-                        self.scenario(body if lang == "markdown" else f"```dane\n{body}\n```")
+                    elif lang in ("markdown", "berne"):
+                        self.scenario(body if lang == "markdown" else f"```{lang}\n{body}\n```")
                     elif lang == "lean":
                         output = self.execute(["lake", "env", "lean", "--stdin"], body, cwd=MODEL)
                         if path == MODEL / "CzLaw/README.md":
@@ -299,13 +309,14 @@ class DocumentationTests(TerminalCase):
                     checked.add(lang)
                 pending = None
             self.assertIsNone(pending, str(path))
-        self.assertTrue({"bash", "json", "dane", "markdown", "lean", "cil", "skok"} <= checked)
+        self.assertTrue({"bash", "json", "berne", "markdown", "lean", "cil", "skok"} <= checked)
 
     def test_readme_sample_matches_scenario(self):
         """Ukazka zmeny i vysledek v README pochazeji z publikovaneho scenare."""
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         scenario = ROOT / "examples/scenare/osvc.md"
-        self.assertIn(readme.split("```dane\n", 1)[1].split("```", 1)[0], scenario.read_text(encoding="utf-8"))
+        snippet, = [body for _, lang, body in blocks(readme) if lang == "berne"]
+        self.assertIn(snippet, scenario.read_text(encoding="utf-8"))
         sample = readme.split("<!-- vysledek: osvc -->\n```text\n", 1)[1].split("```", 1)[0]
         output, _ = self.tty("porovnej", scenario, "--no-color")
         self.assertEqual(output.split("\n\n")[1] + "\n", sample)
@@ -433,10 +444,10 @@ class DocumentationTests(TerminalCase):
                         "python3 -B tools/other.py examples/scenare/osvc.md"):
             with self.assertRaises(ValueError):
                 example_command(command)
-        self.assertEqual(list(blocks("````markdown\n```dane\n```\n````")),
-                         [(1, "markdown", "```dane\n```")])
+        self.assertEqual(list(blocks("````markdown\n```berne\n```\n````")),
+                         [(1, "markdown", "```berne\n```")])
         with self.assertRaises(ValueError):
-            list(blocks("~~~dane\nrok 2026"))
+            list(blocks("~~~berne\nrok 2026"))
 
 
 if __name__ == "__main__":

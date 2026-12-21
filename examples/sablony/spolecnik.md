@@ -5,7 +5,7 @@ starší zisk podle účetních podkladů. Zadejte ID celoročního zaměstnavat
 Podíly ověřte ve společenské smlouvě. Podle rozhodnutí o rozdělení zisku zadejte celou výplatu
 všem společníkům každé firmy, případně výslovnou nulu.
 
-```dane
+```berne
 verze 1
 rok 2026
 

@@ -48,7 +48,7 @@ U dvou různých plátců vyjde čistá odměna dvakrát 5 100 Kč. Roční rozd
 zda srážky zahrnete do přiznání.
 
 Následující příklad s DPČ bez sjednané částky uložte jako [přímý JSON](../vstup.md#částky-a-kontrola-vstupu).
-Spustíte ho třeba příkazem `model/.lake/build/bin/berne-model ~/moje-dane/prace.json`. Blok `dane` v Markdownu hodnotu
+Spustíte ho třeba příkazem `model/.lake/build/bin/berne-model ~/moje-dane/prace.json`. Blok `berne` v Markdownu hodnotu
 `"sjednano": null` nepřijímá.
 
 <!-- overit -->

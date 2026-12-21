@@ -145,7 +145,7 @@ Neznámý klíč nebo chybný typ ukončí výpočet chybou s cestou k poli. V p
 dva zvláštní významy. V [odvozené variantě](#varianta-ze-základu) odebírá pole ze základu.
 Uvnitř seznamu [pracovních vztahů](vstup/prijmy.md#více-vztahů-a-dpč) znamená `"sjednano": null`,
 že u pracovního poměru nebo DPČ nebyla sjednána částka. U DPP se pole vynechává.
-[Blok `dane`](scenare.md#jak-se-zapisují-vstupy) hodnotu `null` nepřijímá. Pro odstranění pole použijte `odeber`.
+[Blok `berne`](scenare.md#jak-se-zapisují-vstupy) hodnotu `null` nepřijímá. Pro odstranění pole použijte `odeber`.
 
 V roční variantě DPFO se částky obvykle zadávají jako nezáporná čísla v celých Kč, například `1000`,
 `1000.0` nebo `1e3`. Haléře lze zadat třeba u cenných papírů, převodů v `kryptoCasovyTest`

@@ -49,7 +49,7 @@ koho porovnat. Souhrn nekombinujte s `--detail` ani `--vety`.
 Tento návod lze přímo spustit. Zaměstnanec má roční hrubou mzdu 600 000 Kč.
 Sledujeme jen daň a její vypořádání. Do druhé varianty doplníme údaj z potvrzení zaměstnavatele.
 
-```dane
+```berne
 verze 1
 rok 2026
 varianta "Jen mzda"

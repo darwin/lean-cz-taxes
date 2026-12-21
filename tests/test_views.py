@@ -393,8 +393,9 @@ class CreditTests(ScenarioCase):
             self.assertFalse(xml.exists())
 
     def test_explicit_unknown_is_missing(self):
-        body = self.example.read_text().split("```dane\n")[1].split("```")[0]
-        path = self.write(body.replace('1 000,40 Kč zdroj "Přepočet srážky za stát A"', '?'))
+        text = self.example.read_text(encoding="utf-8")
+        path = self.root / self.example.name
+        path.write_text(text.replace('1 000,40 Kč zdroj "Přepočet srážky za stát A"', '?'), encoding="utf-8")
         for item in json.loads(self.cli("otazky", path, "--json"))["oddily"]:
             self.assertNotIn("otevreneVyklady", item)
             self.assertEqual(item["chybi"][0]["pole"], "zapocetZahranicniDane[0].danPresne")

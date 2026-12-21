@@ -4,7 +4,7 @@ V roce 2027 počítám se stejnou činností. Dítě uplatním po celý rok.
 S darem zatím nepočítám. Úroky a tržby vycházejí z nového plánu.
 Pro všechny tři roky mě zajímají roční odvody. Měsíce podání přehledů zatím neřeším.
 
-```dane
+```berne
 verze 1
 roky
 rok 2025

@@ -33,7 +33,7 @@ V zápisu `osoba jan "Jan"` je `jan` stálé označení osoby a `"Jan"` jméno d
 | Evina roční mzda | — | `eva.zamestnani = 120 000 Kč` |
 
 Kdyby Jan vedle živnosti pobíral mzdu ze dvou firem, všechny tři příjmy by se sešly v jeho
-jednom ročním výpočtu. Eva by měla vlastní. Dokument používá stejné bloky `dane`.
+jednom ročním výpočtu. Eva by měla vlastní. Dokument používá stejné bloky `berne`.
 Mezi ně můžete napsat, proč danou variantu zvažujete. Další příklady začínají vždy vlastním zadáním.
 
 ## Kdo uplatní Klárku
@@ -251,7 +251,7 @@ přidají každá 255 000 Kč, ale v B se o zisk dělí i další společníci. 
 
 Takto je zapsaný cíl za poslední variantou plánu.
 
-```dane
+```berne
 prozkoumej "Výplata" z "Bez výplaty"
     subjekt = ja
     cil = nejnizsiVyplata

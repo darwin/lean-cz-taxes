@@ -2,7 +2,7 @@
 
 Společné údaje pro roční plány. Oba rodiče mohou uplatnit dceru po celý rok.
 
-```dane
+```berne
 verze 1
 
 osoba jan Jan

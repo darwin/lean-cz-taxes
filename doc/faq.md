@@ -65,7 +65,7 @@ Při použití `--json` čtěte pole `chyby` na standardním chybovém výstupu.
 | Chybí `lake` nebo sestavený model | [Nainstalujte nástroje](rychly-start.md#instalace) a spusťte `./berne sestav` v kořeni projektu. |
 | Chybějící údaj, `druh = chybi` | V `otazky --json` zkontrolujte `chybi` a doplňte označená `?` i ve vložených podkladech. U zápočtu může být částka známá, ale v `otevreneVyklady` čeká na [potvrzení celých Kč](vstup/prijmy.md#porovnání-celých-korun). |
 | Nesouhlasí [verze zápisu](scenare.md#verze-zápisu) | Zkontrolujte soubor i odkaz uvedený v chybě. Bez hlavičky platí verze 1. Pro jinou verzi vyhledejte odpovídající vydání nástroje a postup migrace. |
-| Chybí hlavička nebo varianta | V bloku `dane` uveďte po `verze 1` řádek `rok 2026` a pak `varianta "Plán"`. Samotné nadpisy v próze se nepočítají. |
+| Chybí hlavička nebo varianta | V bloku `berne` uveďte po `verze 1` řádek `rok 2026` a pak `varianta "Plán"`. Samotné nadpisy v próze se nepočítají. |
 | Kolize polí | Zkontrolujte obě uvedená místa. Objekt a jeho podřízené pole nelze zadat zároveň. Výjimku ze společného podkladu vložte do odvozené varianty. |
 | Neznámý základ nebo opakovaný název | Rodiče zapište před potomka. Zkontrolujte přesný název včetně velikosti písmen. |
 | Pole nelze odebrat | `odeber` vyžaduje skutečně zadané nebo zděděné pole. Výchozí hodnotu modelu v podkladu nenajdete. |

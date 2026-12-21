@@ -5,6 +5,8 @@
 - Nástroj **Berně** spustíte přes `./berne`. [České i anglické příkazy a volby](doc/prikazy.md)
   zůstávají rovnocenné. Dosavadní `./cz-tax` funguje dál. Doplňování v shellu obnovíte podle
   [návodu](doc/rychly-start.md#doplňování-příkazů).
+- Bloky [scénáře v Markdownu](doc/scenare.md#jak-se-zapisují-vstupy) označujte `berne`.
+  Příkaz `./berne zaloz` už tuto značku používá. Starší soubory fungují bez úprav.
 - Výpočetní program se nově jmenuje `berne-model`. Po aktualizaci ho znovu sestavte. Ve skriptech,
   které spouštějí přímo `dpfo`, změňte cestu na `model/.lake/build/bin/berne-model`.
   Pro přenos na jiný stroj připravte nový [balíček](doc/rychly-start.md#hotový-model).

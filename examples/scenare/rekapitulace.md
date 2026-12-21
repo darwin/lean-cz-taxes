@@ -25,7 +25,7 @@ V [dalších pohybech](rekapitulace/pohyby.csv) jsou všechny řádky kromě C04
 Posouzení odkazují na samostatné rozpisy mimo příklad. Do výpočtu se z nich automaticky nic nepřenáší.
 Příklad slouží ke kontrole přepisu, výsledná daň nezahrnuje samostatné rozpisy.
 
-```dane
+```berne
 verze 1
 rok 2026
 varianta Rekapitulace

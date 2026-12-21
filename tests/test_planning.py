@@ -312,7 +312,7 @@ class DiaryTests(PlanningCase):
         self.assertEqual(after["roky"][1]["prevzato"]["typ"], "snimek")
         self.assertEqual(after["roky"][1]["vstup"], closed["vstup"])
         self.assertTrue(self.result("snimek", "porovnej", history)["shodaVysledku"])
-        self.timeline.write_text('```dane\nroky\nrok 2025\nprevezmi "vyhled.json" variantu "Finální"\nrok 2026\n```\n',
+        self.timeline.write_text('```berne\nroky\nrok 2025\nprevezmi "vyhled.json" variantu "Finální"\nrok 2026\n```\n',
                                  encoding="utf-8")
         self.assertIn("pouze roční", self.cli("over", self.timeline, error=True))
 

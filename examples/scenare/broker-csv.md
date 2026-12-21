@@ -4,7 +4,7 @@ Stejné smyšlené údaje jako v [ručním zápisu](broker.md) načteme z [tabul
 Ve třetí a čtvrté variantě přidáme [prodej](broker/prodeje.csv) a jeho [poplatky](broker/poplatky.csv).
 Sloupec `prodej` spojuje oba poplatky s událostí `leto`.
 
-```dane
+```berne
 verze 1
 rok 2026
 

@@ -3,7 +3,7 @@
 Manželé mají starší dům a novější byt. Obě bytové potřeby splňují podmínky, oba úvěry platí celý rok.
 Nejdřív chtějí využít odpočet na dům, potom na byt.
 
-```dane
+```berne
 verze 1
 rok 2026
 pouzij "spolecne/novakovi.md"

@@ -5,7 +5,7 @@ Měsíční rozpis záloh zatím neřeším.
 
 ## Uzavřený rok 2025
 
-```dane
+```berne
 verze 1
 roky
 rok 2025
@@ -21,7 +21,7 @@ rok 2025
 
 Mzdu a skutečné výdaje předpokládám stejné jako loni. Mění se tržby.
 
-```dane
+```berne
 rok 2026 z 2025
     osvc.zivnost = 250 000
 ```
@@ -30,7 +30,7 @@ rok 2026 z 2025
 
 Mám nabídku další zakázky za 50 tisíc bez dodatečných výdajů.
 
-```dane
+```berne
 rok 2027 z 2026
     osvc.zivnost = 300 000
 ```

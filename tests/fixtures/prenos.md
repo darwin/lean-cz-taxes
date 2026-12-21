@@ -4,7 +4,7 @@ Pro srovnání s [výpisem brokera](../e2e/zadani/0023/vypis.csv) a [poplatky](.
 výdaje a zaplacenou srážku jednotlivě. Částky vycházejí z původního ručního přenosu v revizi
 `94544cc`. Platby z opcí jsou zahrnuté v celkových pohybech.
 
-```dane
+```berne
 verze 1
 rok 2026
 osoba ja "Já"

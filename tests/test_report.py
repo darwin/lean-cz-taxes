@@ -339,7 +339,7 @@ class ReportTests(TerminalCase):
 
     def test_linked_cents(self):
         plan = self.folder / "halere.md"
-        plan.write_text("""```dane
+        plan.write_text("""```berne
 verze 1
 rok 2026
 osoba ja "Já"
