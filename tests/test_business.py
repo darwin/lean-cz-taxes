@@ -186,6 +186,19 @@ class CompanyTests(unittest.TestCase):
         self.assertEqual((second["odpis"], second["uznanyOdpis"]), (1250000, {"citatel": 2500000, "jmenovatel": 3}))
         final, = company(0, 2026, majetek=[dict(car, **second["dalsi"])])["majetek"]
         self.assertEqual((final["odpis"], final["dalsi"]["uznano"]), (100000, 2000000))
+        # § 30e odst. 5: zhodnoceni s vlastnimi odpisy prebira pomer vozidla dve tretiny.
+        upgrade = dict(id="zhodnoceni", druh="m1", zarazeno="2024-06-01", skupina=2, zatrideni="CZ-CPA 29.10.2",
+                       nadRok=True, metoda="rovnomerna", cena=300000, ucetniOdpis=0, cenaVozidla=3000000)
+        part, = company(0, 2024, majetek=[upgrade])["majetek"]
+        self.assertEqual((part["odpis"], part["uznanyOdpis"]), (33000, 22000))
+        part, = company(0, 2025, majetek=[dict(upgrade, **part["dalsi"])])["majetek"]
+        self.assertEqual((part["odpis"], part["uznanyOdpis"]), (66750, 44500))
+        part, = company(0, 2024, majetek=[dict(upgrade, cenaVozidla=2000000)])["majetek"]
+        self.assertEqual(part["uznanyOdpis"], 33000)
+        for bad in [dict(upgrade, druh="vec"), dict(upgrade, cenaVozidla=0), dict(upgrade, zhodnoceni=90000),
+                    dict(car, cenaVozidla=3000000)]:
+            with self.assertRaisesRegex(ValueError, "cenaVozidla"):
+                company(0, 2024, majetek=[bad])
         old = dict(car, zarazeno="2023-12-31", let=0, odepsano=0, uznano=0)
         old["bezemisni"] = False
         previous, = company(0, 2024, majetek=[old])["majetek"]

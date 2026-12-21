@@ -1062,7 +1062,8 @@
         "uznano": {"typ": ["kc", "zlomek"], "vychozi": 0, "popis": "Dříve uznaná částka v Kč."},
         "vyrazeni": {"typ": "datum", "priVynechani": "Nezadáno."},
         "prvniOdpisovatel": {"typ": "priznak", "priVynechani": "Nezadáno.", "popis": "Při mimořádném odpisu musí být ano.", "povinneKdyz": {"metoda": "mimoradna"}},
-        "bezemisni": {"typ": "priznak", "priVynechani": "Nezadáno.", "popis": "Při mimořádném odpisu musí být ano.", "povinneKdyz": {"metoda": "mimoradna"}}
+        "bezemisni": {"typ": "priznak", "priVynechani": "Nezadáno.", "popis": "Při mimořádném odpisu musí být ano.", "povinneKdyz": {"metoda": "mimoradna"}},
+        "cenaVozidla": {"typ": "kc", "priVynechani": "Nezadáno.", "popis": "Jen u karty zhodnocení M1 s mimořádnými odpisy."}
       }
     },
     "ztrataFirmy": {

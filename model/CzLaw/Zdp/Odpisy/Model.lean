@@ -44,6 +44,8 @@ structure Card where
   improved : Bool
   suspended : Bool
   limitedVehicle : Bool
+  /-- Vstupni cena vozidla s mimoradnymi odpisy, na kterem bylo provedeno zhodnoceni z teto karty. -/
+  improvedVehicle : Option Int := none
   allowedBefore : Rat
   sale : Bool
   opening : Bool
@@ -86,11 +88,31 @@ structure Charge where
   deductibleResidual : Int
   nextYears : Nat
 
+/-- § 30e odst. 1 a 2: pomer pri vstupni cene vozidla. -/
+def priceRatio (price : Int) : Rat := min 1 ((vehicleLimit : Rat) / price)
+
+/-- § 30e odst. 1 az 3 a 5. Zhodnoceni vozidla s mimoradnymi odpisy prebira jeho pomer.
+Vstupni cena takoveho vozidla se podle § 30a odst. 3 nemeni, proto se nemeni ani pomer (`ratio_constant`).
+-- MODEL: [asset.vehicle-improvement] pomer po dalsim zhodnoceni tehoz vozidla podle odst. 5 vety druhe nepocitame. -/
+def allowedRatio (c : Card) (left : Int) : Rat :=
+  if !c.limitedVehicle || left ≤ 0 then 1 else
+    match c.improvedVehicle with
+    | some price => priceRatio price
+    | none => min 1 (max 0 ((vehicleLimit - c.allowedBefore) / left))
+
+/-- Pomer spocteny znovu ze zbyvajiciho limitu a zustatkove ceny vyjde stejne jako na zacatku. -/
+theorem ratio_constant (limit price depreciated : Rat) (h0 : 0 < price) (h1 : depreciated < price) :
+    (limit - depreciated * (limit / price)) / (price - depreciated) = limit / price := by
+  have h2 : price ≠ 0 := by grind
+  have h3 : price - depreciated ≠ 0 := by grind
+  grind
+
 /-- § 26 odst. 6 az 8, § 29 odst. 2 a 3, § 30e, § 30g a § 24 odst. 2 pism. b).
 -- MODEL: [asset.scope] koupe majetku pro zdanitelne prijmy, bez zvyseni prvniho odpisu.
 -- Prodej nebo likvidace celeho majetku. U omezenych M1 vyzadujeme neprerusovanou historii.
 -- Vychazime z nemenneho zacatku hospodarskeho roku, porizeni souhlasi s datem zarazeni.
--- Zhodnoceni u mimoradnych odpisu vyzaduje samostatnou kartu podle § 30a odst. 3. -/
+-- Zhodnoceni u mimoradnych odpisu vyzaduje samostatnou kartu podle § 30a odst. 3.
+-- MODEL: [asset.reclassified] zkracenou dobu odpisovani po zmene uzivani stavby (§ 32 odst. 4) nerozlisujeme. -/
 def charge (c : Card) : Charge :=
   let price := c.price + c.costs + c.improvement
   let left := price - c.depreciated
@@ -99,10 +121,8 @@ def charge (c : Card) : Charge :=
   let amount := bounded left (if c.suspended || !eligible c then 0
     else if [Method.extraordinaryFirst, .extraordinary].contains c.method || !partialYear then full
     else if c.opening then (full + 1) / 2 else 0)
-  let ratio := if c.limitedVehicle && left > 0 then
-    min 1 (max 0 ((vehicleLimit - c.allowedBefore) / left)) else 1
   let rest := left - amount
-  ⟨price, amount, amount * ratio, rest, if c.sale && eligible c then rest else 0,
+  ⟨price, amount, amount * allowedRatio c left, rest, if c.sale && eligible c then rest else 0,
     (if c.improvement > 0 then 0 else c.years) + (if amount > 0 then 1 else 0)⟩
 
 /-- Libovolny sled rocnich odpisu vcetne preruseni, bez zvyseni ceny. -/
@@ -119,6 +139,7 @@ theorem total_le_price (price : Int) (h : 0 ≤ price) (xs : List Int) : total p
     specialize ih (price - bounded price a) (by omega)
     omega
 
-attribute [law_rule] schedules threshold vehicleLimit earlyRate lateRate eligible annual bounded charge
+attribute [law_rule] schedules threshold vehicleLimit earlyRate lateRate eligible annual bounded priceRatio
+  allowedRatio charge
 
 end CzLaw.Zdp.Odpisy

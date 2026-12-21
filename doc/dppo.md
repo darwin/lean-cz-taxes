@@ -58,7 +58,12 @@ U M1 skupiny 2 se limit 2 000 000 Kč použije až u pořízení od začátku pr
 v roce 2024. Předpokládáme stálý počátek hospodářského roku a pořízení ke dni zařazení.
 U metody `mimoradna` potvrďte `prvniOdpisovatel`. Při pořízení v letech 2020 až 2023 se první skupina
 odepisuje 12 měsíců, druhá 24 měsíců v poměru 60 a 40 %. Od roku 2024 u nových karet potvrďte
-také `bezemisni`. Odpis začíná měsíc po zařazení. Zhodnocení má vlastní kartu.
+také `bezemisni`. Odpis začíná měsíc po zařazení. Zhodnocení má vlastní kartu s běžnými odpisy.
+
+Pokud se na takové auto vztahuje limit 2 000 000 Kč, zadejte u karty zhodnocení druh `m1` a do pole `cenaVozidla`
+vstupní cenu auta. Zhodnocení pak převezme jeho poměr (§ 30e odst. 5). U auta za 3 000 000 Kč a zhodnocení
+za 300 000 Kč činí v prvním roce rovnoměrný odpis 33 000 Kč a uznaná část 22 000 Kč. **Bez `cenaVozidla`
+by karta zhodnocení čerpala vlastní limit a uznal by se celý odpis.**
 
 U [propojených let](vstup/roky.md) se ze staršího zisku přenáší pouze nevyplacený zůstatek.
 O rozdělení zisku právě skončeného období se rozhoduje samostatně.

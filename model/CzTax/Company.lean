@@ -20,7 +20,7 @@ def inTerm (t : Term) (d : PlainDate) : Bool :=
 
 def assetKeys := ["id", "druh", "zarazeno", "skupina", "zatrideni", "metoda", "cena", "vedlejsi",
   "nadRok", "zhodnoceni", "odepsano", "let", "zvysenaCena", "prerusit", "uznano", "vyrazeni",
-  "ucetniOdpis", "ucetniZustatek", "prvniOdpisovatel", "bezemisni"]
+  "ucetniOdpis", "ucetniZustatek", "prvniOdpisovatel", "bezemisni", "cenaVozidla"]
 
 def asset (t : Term) (a : InputObj) : Except String (Entry × Json) := do
   let id ← requiredText a "id"
@@ -71,9 +71,14 @@ def asset (t : Term) (a : InputObj) : Except String (Entry × Json) := do
         throw s!"{a.path}: v letech 2020 až 2023 lze mimořádně odepsat jen skupinu 1 nebo 2"
     else if !(← requiredFlag a "bezemisni") then
       throw s!"{a.path}: od roku 2024 vyžaduje mimořádný odpis bezemisní vozidlo"
+  let improvedVehicle ← optionalAmount a "cenaVozidla"
+  if improvedVehicle.any (· == 0) || (improvedVehicle.isSome &&
+      (!limitedVehicle || improvement > 0 || improved || [Method.extraordinaryFirst, .extraordinary].contains method)) then
+    throw s!"{a.path}.cenaVozidla: samostatná karta jediného zhodnocení M1 s limitem a běžnými odpisy vyžaduje kladnou cenu"
   let last := sold.getD t.finish
   let c : Card := {
     schedule, method, building := kind == "stavba", longLife := ← requiredFlag a "nadRok", limitedVehicle,
+    improvedVehicle,
     price, costs, improvement, depreciated := prev, years := years.toNat, improved, suspended,
     allowedBefore := prior, sale := sold.isSome, opening, short := t.months < 12,
     monthsBefore := (monthIndex t.start - monthIndex date - 1).toNat

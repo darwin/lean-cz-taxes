@@ -748,6 +748,12 @@ Model nesleduje pozdější změny stanovené daně mezi soubory.
 [Odpisy](dppo.md#majetek) pokrývají koupi pro plně zdanitelné podnikání při doloženém zatřídění a způsobilosti k užívání, standardní
 sazby bez zvýšení prvního odpisu, prodej či likvidaci celé věci. Neřeší spoluvlastnictví, leasing ani výjimky M1. U M1
 od roku 2024 předpokládáme nepřerušené odpisování po minimální dobu. U mimořádných odpisů se zhodnocení zadává zvlášť.
+Podporujeme jediné zhodnocení takového vozidla. Po dalším se poměr pro vozidlo i zhodnocení počítá znovu
+(§ 30e odst. 5 věta druhá), což model neumí.
+
+Změní-li se hlavní užívání stavby a s ním odpisová skupina, zadejte novou skupinu. Zvláštní pravidlo § 32 odst. 4
+pro zkrácenou dobu odpisování nepočítáme. Projeví se jen u zrychlených odpisů v kratším zdaňovacím období, pokud už
+stavbu odpisujete alespoň tolik let, kolik činí nová doba. Model pak odepíše celou zůstatkovou cenu místo poloviny.
 Karta funguje nezávisle na účtování firmy, do výdajů OSVČ se výsledek nepřenáší automaticky.
 
 ## Společník ve více firmách
