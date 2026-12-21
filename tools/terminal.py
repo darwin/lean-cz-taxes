@@ -1,7 +1,10 @@
 """Vystup pro interaktivni terminal. Sirku merime pred pridanim barev."""
 
 import os
+import re
 import unicodedata
+
+NUMBER_TAIL = re.compile(r"\d{3}(?!\d)|Kč\b|%")
 
 
 def safe(text):
@@ -19,17 +22,21 @@ def wrap(text, columns):
     if width(text) <= columns:
         return [text]
     lines = []
-    start = space = used = 0
+    start = space = fallback = used = 0
     for i, c in enumerate(text):
         if c == " ":
-            space = i
+            # Mezeru uvnitr castky nebo pred jednotkou pouzijeme jen v prilis uzkem sloupci.
+            fallback = i
+            if not (i and text[i - 1].isdecimal() and NUMBER_TAIL.match(text, i + 1)):
+                space = i
         size = width(c)
         if used + size > columns and start < i:
-            if space > start:
-                lines.append(text[start:space])
-                start = space + 1
+            split = space if space > start else fallback
+            if split > start:
+                lines.append(text[start:split])
+                start = split + 1
                 used = width(text[start:i])
-                if space == i:
+                if split == i:
                     continue
             else:
                 lines.append(text[start:i])

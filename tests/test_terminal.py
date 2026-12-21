@@ -15,7 +15,7 @@ from fixtures.scenario import EXAMPLES, UNSIGNED_DPP
 
 from progress import Progress, track
 from scenario_init import catalogue
-from terminal import Terminal, width
+from terminal import Terminal, width, wrap
 
 
 class TerminalTests(TerminalCase):
@@ -198,6 +198,19 @@ class TerminalTests(TerminalCase):
         table = Terminal(22, False).table(["Pole", "Údaj"], [["A" * 60, "10 000"]])
         self.fits(table, 22)
         self.assertEqual(table.count("A"), 60)
+
+    def test_amount_wrap(self):
+        for size in range(32, 101):
+            term = Terminal(size, False)
+            text = term.pair("První pásmo", "Při řádné úhradě ve stejném pásmu zbude 390 056 Kč. "
+                             "Paušální zálohy (109 944 Kč) jsou o 16 Kč vyšší než roční odvody.")
+            self.fits(text, size)
+            for value in ("390 056 Kč", "(109 944 Kč)", "16 Kč"):
+                self.assertIn(value, text)
+        self.assertEqual(wrap("Rozdíl −1 234 567,89 Kč", 16), ["Rozdíl", "−1 234 567,89 Kč"])
+        self.assertEqual(wrap("Sazba je 15 %", 11), ["Sazba je", "15 %"])
+        self.assertEqual(wrap("Záloha 100 000 Kč", 8), ["Záloha", "100 000", "Kč"])
+        self.assertEqual(wrap("Roky 2020 2021", 10), ["Roky 2020", "2021"])
 
     def test_show(self):
         output, _ = self.tty("ukaz", PLAN, "--varianta", "Skutečnost", columns=48)
