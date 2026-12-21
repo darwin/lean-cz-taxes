@@ -4,7 +4,21 @@
 
 ## Připraveno
 
-Zatím prázdné. Další náměty jsou [k posouzení](#k-posouzení).
+### Rok 2021
+
+První rok bez superhrubé mzdy a s paušálním režimem.
+Ze srovnání pěti znění ZDP vyplývá rozdíl mezi ročním a měsíčním zvýhodněním na děti.
+[Novela](https://financnisprava.gov.cz/cs/financni-sprava/novinky/novinky-2021/informace-ke-zvyseni-danoveho)
+mění už roční přiznání za rok 2021, na výplatních páskách se projeví až od ledna 2022.
+Přidáme roční parametry a citace, pak oddělíme oba výpočty a ověříme časové hranice i přenosy.
+Teprve s dobovými výstupy EPO rozšíříme doklady korekcí.
+
+1. [Dobová znění a přechodná ustanovení](backlog/backlog_2021_zdroje.md)
+2. [Sleva na poplatníka, děti a dary](backlog/backlog_2021_rodina.md)
+3. [Dohody, pojistné a paušální režim](backlog/backlog_2021_odvody.md)
+4. [Firma, registrace a doklady DPH](backlog/backlog_2021_firmy.md)
+5. [Sedm let, termíny a navazující výpočty](backlog/backlog_2021_roky.md)
+6. [Dobové formuláře a přehledy](backlog/backlog_2021_overeni.md)
 
 ## K posouzení
 
