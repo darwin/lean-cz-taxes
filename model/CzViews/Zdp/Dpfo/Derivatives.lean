@@ -46,7 +46,7 @@ def check (year : Nat) (choice : Option Grouping) : Status :=
 def limitations (f : Facts) : List String := Id.run do
   let mut notes := ["Porovnáváme pouze seskupení. Osvobození a uznatelnost výdajů přebíráme ze zadání."]
   for group in [f.a, f.b] do
-    if group.amount.proceeds ≤ otherIncomeExemptLimit then
+    if f.year ≥ 2024 && group.amount.proceeds ≤ otherIncomeExemptLimit .tax2024 then
       notes := notes ++ [s!"Skupina {group.id} může vyžadovat nové posouzení osvobození podle druhu příjmu (otázka 17)."]
   if f.crypto then
     notes := notes ++ ["Společný druh s kryptoaktivy není v porovnání zahrnutý (otázka 17)."]

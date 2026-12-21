@@ -36,10 +36,10 @@ def filingReason (t : Taxpayer) (concurrent signed : Option Bool)
     (flatTax : Option Bool := none) (p : Params := p2026) : FilingReason :=
   if flatTax == some true then .flatTax else
   if flatTax == some false && p.period.year ≥ 2026 then .failedFlat else
-    if 0 < unusedLoss t then .loss else
-    if taxableIncome t ≤ p.filingLimit then .lowIncome else
+    if 0 < unusedLoss t p then .loss else
+    if taxableIncome t p ≤ p.filingLimit then .lowIncome else
     if partial6 t = 0 then .grossIncome else
-    if t.selfEmployed.income + otherTaxableIncome t > p.employeeLimit then .otherIncome else
+    if t.selfEmployed.income + otherTaxableIncome t p > p.employeeLimit then .otherIncome else
     if concurrent == some true then .concurrent else
     if signed == some false then .unsigned else
     if concurrent.isNone then .needEmployers else

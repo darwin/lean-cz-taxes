@@ -42,6 +42,53 @@ def correction(name, reason, date="2026-04-30", **fields):
 
 
 class VatTests(unittest.TestCase):
+    def test_2023_registration(self):
+        before = [dict(mesic=2, obrat=1700000)]
+        jan = sale(date="2023-01-31", price=300001)
+        state = vat(rok=2023, obrat2022=before, prodeje=[jan])["registrace"]
+        self.assertEqual((state["prihlaskaDo"], state["platceOd"]), ("2023-02-15", "2023-03-01"))
+        feb = dict(jan, datum="2023-02-01")
+        self.assertIsNone(vat(rok=2023, obrat2022=before, prodeje=[feb])["registrace"]["platceOd"])
+        dec = sale(date="2023-12-30", price=2000001)
+        later = vat(rok=2024, obrat2022=[], prodeje=[dec, sale("b", "2024-02-01", rate=12)])
+        self.assertEqual(later["registrace2023"]["prihlaskaDo"], "2024-01-15")
+        self.assertEqual(later["registrace"]["platceOd"], "2024-02-01")
+        self.assertEqual(later["priznani"][0]["vystup"], 120)
+        for extra in [{}, dict(obrat2023=[]), dict(obrat2022=[], obrat2023=[])]:
+            with self.assertRaisesRegex(ValueError, "obrat202"):
+                vat(rok=2023, **extra)
+
+    def test_2023_rates(self):
+        lines = [item(rate=rate) for rate in (21, 15, 10)]
+        bill = vat(rok=2023, doklad=dict(polozky=lines))
+        self.assertEqual([g["dan"] for g in bill["sazby"]], [210, 150, 100])
+        sales = [sale(str(i), "2023-02-10", rate=line["sazba"],
+                      platby=[dict(datum="2023-02-10", castka=1000 + 10 * line["sazba"])])
+                 for i, line in enumerate(lines)]
+        data = dict(platceOd="2020-01-01", prodeje=sales)
+        for quarter in (True, False):
+            out = vat(rok=2023, **data, ctvrtletne=quarter, pokracovani=quarter, minulyObrat=10000000)
+            self.assertEqual(out["priznani"][0 if quarter else 1]["radky"]["2"]["dan"], 250)
+        self.assertEqual(compare(read_business(dict(rok=2023, dph=data)))["prijmy"], 3000)
+        for year, rate in ((2023, 12), (2024, 10), (2024, 15)):
+            with self.assertRaisesRegex(ValueError, "sazba"):
+                vat(rok=year, doklad=dict(polozky=[item(rate=rate)]))
+        paid = dict(datum="2023-12-20", castka=575, urcite=True)
+        s = sale(date="2024-02-01", rate=12, platby=[paid])
+        with self.assertRaisesRegex(ValueError, "sazba"):
+            payer(rok=2024, prodeje=[s])
+        paid["sazba"] = 15
+        result = payer(rok=2024, prodeje=[s])
+        self.assertEqual([p["dan"] for p in result["prodeje"][0]["udalosti"]], [75, 60])
+        self.assertEqual(result["priznani"][1]["vystup"], 60)
+        bought = purchase(datum="2023-02-01", doruceno="2023-02-02", sazba=10, dan=400,
+                          puvodneCtvrtletne=False, uplatneni=[claim("2024-01-01", 400)])
+        change = correction("o", "sleva", "2024-01-03", vystaveno="2024-01-03", zjisteno="2024-01-03",
+                            usili="2024-01-03", doruceno="2024-01-04", zaklad=100, puvodneCtvrtletne=False)
+        records = payer(rok=2024, nakupy=[bought], prodeje=[sale(date="2023-02-01", rate=15)], opravy=[change])
+        self.assertEqual(records["priznani"][0]["radky"]["2"]["dan"], -15)
+        self.assertEqual(records["priznani"][0]["radky"]["41"]["dan"], 400)
+
     def test_price(self):
         for rate, total in [(21, 1210), (12, 1120)]:
             for price, gross in [(1000, False), (total, True)]:

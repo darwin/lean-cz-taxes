@@ -132,9 +132,9 @@ def project (year : Nat) (positions : List Position) (additional : DerivativeInc
   for p in positions do
     if p.physical then lots := (← p.lot (p.attaches policy)) :: lots
     -- Drivejsi nabyti lze dolozit pro cenu a dobu drzby. Dan za takovy rok nepocitame.
-    if p.events.any (fun e => (!p.physical && e.year < 2024) || e.year > 2027 ||
-        e.fees.any (fun f => (!p.physical && f.paid.year.toInt < 2024) || f.paid.year.toInt > 2027)) then
-      throw s!"{p.opening.contract}: mimo podporované roky 2024–2027."
+    if p.events.any (fun e => (!p.physical && e.year < 2023) || e.year > 2027 ||
+        e.fees.any (fun f => (!p.physical && f.paid.year.toInt < 2023) || f.paid.year.toInt > 2027)) then
+      throw s!"{p.opening.contract}: mimo podporované roky 2023–2027."
   let rows := positions.flatMap (·.entries policy)
   let other : List Entry := if additional.proceeds == 0 && additional.cost == 0 then []
     else [⟨"broker.dalsiZbytkove", "", "", "další příjmy", year, .residual, additional⟩]
@@ -150,7 +150,7 @@ def Projection.total (p : Projection) (kind : Kind) : DerivativeIncome :=
 def Projection.separate (p : Projection) : List DerivativeIncome :=
   [Kind.residual, .independent].filterMap fun k =>
     if (p.inKind k).isEmpty then none
-    else if k == .residual then some (p.total k).afterExemption else some (p.total k)
+    else if k == .residual then some ((p.total k).afterExemption p.year) else some (p.total k)
 
 /-- Prevody prava se setkaji s neosvobozenou casti ostatnich prevodu tehoz bodu pred omezenim vydaju. -/
 def Projection.apply (p : Projection) (t : Taxpayer) : Taxpayer :=

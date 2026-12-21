@@ -4,22 +4,7 @@
 
 ## Připraveno
 
-### Rok 2023
-
-Cílem je [rozsah roku 2024](doc/overeni.md#pokrytí-podle-roku) a souvislá řada 2023–2027.
-Na rozdíly před účinností zákona č. 349/2023 Sb. nestačí dosadit starší mzdy. Období určuje i násobky,
-sazby a podmínky osvobození. U hospodářského roku, opravy DPH a záloh OSVČ se mohou v jednom výpočtu
-uplatnit pravidla dvou let. Nejdřív ověříme znění, potom jednotlivé výpočty a přenosy, nakonec doklady
-a pracovní XML. Výchozí rok i význam dosavadních scénářů zůstanou stejné.
-
-1. [Znění předpisů a parametry roku 2023](backlog/backlog_2023_zdroje.md)
-2. [Roční DPFO, pojistné a paušální režim za rok 2023](backlog/backlog_2023_osvc.md)
-3. [Mzdy, benefity a dohody v roce 2023](backlog/backlog_2023_mzdy.md)
-4. [Ostatní příjmy, investice a výpis brokera za rok 2023](backlog/backlog_2023_investice.md)
-5. [Kalendář, přenos do roku 2024 a pětiletý scénář](backlog/backlog_2023_roky.md)
-6. [Daň firem, odpisy a výplaty od roku 2023](backlog/backlog_2023_dppo.md)
-7. [Registrace, tři sazby DPH a přechod do roku 2024](backlog/backlog_2023_dph.md)
-8. [Dobové formuláře, pracovní XML a nezávislé ověření roku 2023](backlog/backlog_2023_overeni.md)
+Zatím prázdné. Další náměty jsou [k posouzení](#k-posouzení).
 
 ## K posouzení
 

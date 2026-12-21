@@ -47,7 +47,7 @@ e2e-index:
 check-e2e: build
     python3 -BEs tests/test_e2e.py
 
-# over i strukturu pracovnich XML proti obema zverejnenym schematum
+# over i strukturu pracovnich XML proti vsem ctyrem zverejnenym schematum
 check-epo: build
     python3 -BEs tests/test_epo.py --xsd
 

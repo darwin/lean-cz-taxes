@@ -35,6 +35,8 @@ def QuoteKind.excluded : QuoteKind := { role := .excluded }
 def QuoteKind.inYear (year : Nat) (role : QuoteRole) : QuoteKind := { role, year := some year }
 def QuoteKind.ruleFor (year : Nat) : QuoteKind := .inYear year .rule
 def QuoteKind.effectiveFrom (date : String) (role : QuoteRole) : QuoteKind := { role, since := some date }
+def QuoteKind.effectiveBetween (first last : String) (role : QuoteRole) : QuoteKind :=
+  { role, since := some first, «until» := some last }
 def QuoteKind.effectiveUntil (date : String) (role : QuoteRole) : QuoteKind := { role, «until» := some date }
 
 structure Quote where

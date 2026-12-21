@@ -33,7 +33,7 @@ def MonthlyWage.slip (w : MonthlyWage) (p : Params) (agreements : List Agreement
   | some g => g.slipWithWage w.gross w.personal p
   | none => payslip p w.gross (w.signed && w.credits) w.personal
 
-def parseWages (j : InputObj) : Except String (List MonthlyWage) := do
+def parseWages (params : Params) (j : InputObj) : Except String (List MonthlyWage) := do
   let some data := j.fields.get? "mzdyPoMesicich" | return []
   if (j.fields.get? "zamestnani").isSome then throw s!"{j.path}: mzdyPoMesicich a zamestnani zadávají stejnou mzdu"
   let .arr entries := data | throw s!"{j.path}.mzdyPoMesicich musí být seznam"
@@ -52,10 +52,10 @@ def parseWages (j : InputObj) : Except String (List MonthlyWage) := do
       | _ => throw s!"{a.path}.doplatekZdravotniho musí být zadny, zamestnanec nebo zamestnavatel"
     let signed ← if (a.fields.get? "prohlaseni").isSome then flag a "prohlaseni" else pure true
     let payer := (← optionalAmount a "platce").map Int.toNat
-    wages := { month := m.toNat, gross, healthTopUp, payer, signed, personal := ← parsePersonal a true } :: wages
+    wages := { month := m.toNat, gross, healthTopUp, payer, signed, personal := ← parsePersonal params a true } :: wages
   return wages.reverse
 
-def parseAgreements (j : InputObj) (wages : List MonthlyWage) : Except String (List AgreementMonth) := do
+def parseAgreements (params : Params) (j : InputObj) (wages : List MonthlyWage) : Except String (List AgreementMonth) := do
   let .arr entries := j.field "dpp" (.arr #[]) | throw s!"{j.path}.dpp musí být seznam"
   let mut result := []
   for (value, i) in entries.toList.zipIdx do
@@ -78,7 +78,7 @@ def parseAgreements (j : InputObj) (wages : List MonthlyWage) : Except String (L
     let earnings ← pay.toList.mapM fun v => do
       let some n := natValue v | throw s!"{a.path}.odmeny musí být v celých nezáporných Kč"
       pure (n : Int)
-    result := { payer, month, earnings, signed, personal := ← parsePersonal a true } :: result
+    result := { payer, month, earnings, signed, personal := ← parsePersonal params a true } :: result
   return result.reverse
 
 private def monthNumber (a : InputObj) : Except String Nat := do
@@ -140,7 +140,7 @@ private def parseJobs (p : Params) (a : InputObj) : Except String (List Job) := 
       payer := some (← requiredAmount x "platce").toNat, contract := (← requiredAmount x "vztah").toNat,
       month, ended, kind, agreed, days := ← if ended.isSome then pure [] else interval x (daysIn p month),
       signed := ← requiredFlag x "prohlaseni", claim := ← flag x "slevy",
-      personal := ← parsePersonal x true, items := ← items x }
+      personal := ← parsePersonal p x true, items := ← items x }
     if (j.claim && !j.signed) || (!j.claim && (x.fields.get? "osobni").isSome) then
       throw s!"{x.path}: slevy vyžadují prohlášení, osobní údaje patří ke slevám"
     for b in jobs do
@@ -201,8 +201,8 @@ def Employment.jobMonths (e : Employment) (p : Params) : List (Fin 12) :=
       (rows.map (·.health.base)).sum ≥ p.minimumWage
 
 private def legacyEmployment (p : Params) (j : InputObj) : Except String Employment := do
-  let wages ← parseWages j
-  let agreements ← parseAgreements j wages
+  let wages ← parseWages p j
+  let agreements ← parseAgreements p j wages
   let days (m : Nat) := List.range' 1 (daysIn p m)
   let regular : List Job := wages.map fun w =>
     { payer := w.payer, contract := 0, month := w.month, days := days w.month, kind := .regular,

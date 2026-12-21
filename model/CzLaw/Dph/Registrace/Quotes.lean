@@ -3,13 +3,13 @@ import CzLaw.Dph.Registrace.Model
 namespace CzLaw.Dph.Registrace
 
 def quotes : List Quote := [
-  ⟨.ruleFor 2024, [``crossings], "sb-2004-235_2024-01-01", "norma/cast_1/hlava_1/par_4a/odst_1",
+  ⟨.effectiveUntil "2024-12-31" .rule, [``crossings], "sb-2004-235_2024-01-01", "norma/cast_1/hlava_1/par_4a/odst_1",
     "(1) Obratem se pro účely tohoto zákona rozumí souhrn úplat bez daně, které osobě povinné k dani náleží za uskutečněná plnění s místem plnění v tuzemsku, jde-li o úplaty za"⟩,
-  ⟨.ruleFor 2024, [``crossings], "sb-2004-235_2024-01-01", "norma/cast_1/hlava_1/par_4a/odst_1/pism_a",
+  ⟨.effectiveUntil "2024-12-31" .rule, [``crossings], "sb-2004-235_2024-01-01", "norma/cast_1/hlava_1/par_4a/odst_1/pism_a",
     "a) zdanitelné plnění,"⟩,
-  ⟨.ruleFor 2024, [``crossings, ``turnoverLimit, ``Registration.starts], "sb-2004-235_2024-01-01", "norma/cast_1/hlava_2/dil_1/par_6/odst_1",
+  ⟨.effectiveUntil "2024-12-31" .rule, [``crossings, ``turnoverLimit, ``Registration.starts], "sb-2004-235_2024-01-01", "norma/cast_1/hlava_2/dil_1/par_6/odst_1",
     "(1) Plátcem se stane osoba povinná k dani se sídlem v tuzemsku, jejíž obrat za nejvýše 12 bezprostředně předcházejících po sobě jdoucích kalendářních měsíců přesáhne 2 000 000 Kč, s výjimkou osoby, která uskutečňuje pouze plnění osvobozená od daně bez nároku na odpočet daně."⟩,
-  ⟨.ruleFor 2024, [``Registration.starts], "sb-2004-235_2024-01-01", "norma/cast_1/hlava_2/dil_1/par_6/odst_2",
+  ⟨.effectiveUntil "2024-12-31" .rule, [``Registration.starts], "sb-2004-235_2024-01-01", "norma/cast_1/hlava_2/dil_1/par_6/odst_2",
     "(2) Osoba povinná k dani uvedená v odstavci 1 je plátcem od prvního dne druhého měsíce následujícího po měsíci, ve kterém překročila stanovený obrat, nestane-li se podle tohoto zákona plátcem dříve."⟩,
   ⟨.rule, [``crossings, ``Registration.starts], "sb-2024-461_2025-01-01", "novela/cast_1/cl_2/bod_4",
     "se splnění podmínek podle § 6 odst. 1 zákona č. 235/2004 Sb., ve znění účinném přede dnem nabytí účinnosti tohoto zákona, posuzuje podle zákona č. 235/2004 Sb., ve znění účinném přede dnem nabytí účinnosti tohoto zákona"⟩,

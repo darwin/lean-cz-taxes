@@ -13,15 +13,16 @@ Uložení hypotézy do plánu tuto sílu opory nemění.
 ## Období
 
 Porovnali jsme text dotčených odstavců ve všech osmnácti [uložených zněních ZDP](../sources/esbirka/sb-1992-586/)
-pro roky 2024–2027. U všech období je třeba nejprve prověřit, že příjem nepatří do jiné části zákona.
-Znění § 10 odst. 1 písm. b) bodu 3, odst. 3 písm. a), odst. 5, § 5 odst. 1, § 24 odst. 7 písm. c)
-a § 38 odst. 1 zůstává pro toto porovnání stejné. Výčet výluk v § 10 odst. 3 písm. a) zahrnuje písm. b).
+pro roky 2023–2027. U všech období je třeba nejprve prověřit, že příjem nepatří do jiné části zákona.
+Od roku 2024 se znění § 10 odst. 1 písm. b) bodu 3, odst. 3 písm. a), odst. 5, § 5 odst. 1, § 24 odst. 7 písm. c)
+a § 38 odst. 1 pro toto porovnání nemění. Výčet výluk v § 10 odst. 3 písm. a) zahrnuje písm. b).
 Samotné zařazení do § 10 proto ještě nedává nárok na osvobození.
 V § 10 odst. 4 se od roku 2025 mění text o výdajích. Pravidlo pro převahu výdajů nad příjmy
 jednoho druhu zůstává stejné.
 
 | Účinnost v přiložených datech | Kontrola před sestavením společného druhu |
 | --- | --- |
+| 1. 1., 23. 9. a [1. 10. 2023](../sources/esbirka/sb-1992-586/2023-10-01.md#-10) | Zbytkový příjem spadá pod úvod § 10 odst. 1. Hranice 30 000 Kč se týká pouze písm. a). |
 | 1. 1., 20. 6., 1. 7., 19. 7. a [1. 8. 2024](../sources/esbirka/sb-1992-586/2024-08-01.md#-10) | Zbytkový druh je q). Pro osvobození dlouhodobých akcií a podílů ještě neplatí společný strop. |
 | [1. 1. 2025](../sources/esbirka/sb-1992-586/2025-01-01.md#-10) | Zbytkový druh je q). U kryptoaktiv ještě neplatí nové hodnotové a časové osvobození. |
 | [15. 2. 2025](../sources/esbirka/sb-1992-586/2025-02-15.md#-4) | Přibývají písm. zj) a zk). U dlouhodobých převodů se posuzuje společný strop s cennými papíry a podíly. |

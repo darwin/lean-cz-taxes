@@ -301,9 +301,22 @@ def claimMonths (object : InputObj) (key : String) (monthly : Bool) : Except Str
     else throw s!"{object.path}.{key} musí obsahovat měsíce 1 až 12"
   return some result
 
-def parsePersonal (j : InputObj) (monthly : Bool := false) : Except String Personal := do
+def parsePersonal (params : Params) (j : InputObj) (monthly : Bool := false) : Except String Personal := do
   let p ← j.object "osobni" ["manzelSDitetemDo3", "prijemManzela", "manzelZtpp", "mesiceManzela",
-    "invalidita", "ztpp", "deti"]
+    "invalidita", "ztpp", "deti", "manzel", "student", "mesiceStudia", "skolkovne"]
+  for k in ["manzel", "student", "mesiceStudia", "skolkovne"] do
+    if params.period != .tax2023 && p.fields.contains k then
+      throw s!"{p.path}.{k} patří jen do roku 2023"
+  if p.fields.contains "manzel" && p.fields.contains "manzelSDitetemDo3" then
+    throw s!"{p.path}: uveďte jen jeden příznak nároku na manžela"
+  if monthly && (p.fields.contains "skolkovne" || p.fields.contains "manzel") then
+    throw s!"{p.path}: školkovné a slevu na manžela uplatněte za rok"
+  let student ← flag p "student"
+  if !student && p.fields.contains "mesiceStudia" then throw s!"{p.path}.mesiceStudia vyžadují student = ano"
+  let .arr fees := p.field "skolkovne" (.arr #[]) | throw s!"{p.path}.skolkovne musí být seznam částek za děti"
+  let preschool ← fees.toList.mapM fun v => do
+    let some n := natValue v | throw s!"{p.path}.skolkovne: očekávám nezápornou částku v celých Kč za každé dítě"
+    pure (n : Int)
   let inv ← match p.field "invalidita" (.str "zadna") with
     | .str "zadna" => pure Invalidity.none
     | .str "1-2" => pure .firstOrSecond
@@ -326,8 +339,11 @@ def parsePersonal (j : InputObj) (monthly : Bool := false) : Except String Perso
       if seen.contains (child.order.val, m) then
         throw s!"{p.path}.deti[{i}].poradi: pořadí {child.order.val} je použito dvakrát v měsíci {m.val + 1}"
       seen := (child.order.val, m) :: seen
+  let studentMonths ← if student then claimMonths p "mesiceStudia" monthly else pure (some [])
   return {
-      spouseWithToddler := (← flag p "manzelSDitetemDo3")
+      claimSpouse := (← flag p "manzelSDitetemDo3") || (← flag p "manzel")
+      studentMonths
+      preschool
       spouseIncome := (← num p "prijemManzela")
       spouseZtpp := (← flag p "manzelZtpp")
       spouseMonths := ← claimMonths p "mesiceManzela" monthly
@@ -373,7 +389,12 @@ def parseTaxpayer (p : Params) (j : InputObj) (grouped := false) : Except String
   if x.fields.contains "skupinyDerivatu" && !grouped then
     throw s!"{x.path}.skupinyDerivatu: vyžaduje samostatný roční výpočet výkladu"
   let d ← j.object "odpocty" ["dary", "uroky", "urokyMesicu", "urokyStare", "urokyStareMesicu",
-    "urokyDomacnostMesicu", "urokyPodilPoLimitu", "sporeni"]
+    "urokyDomacnostMesicu", "urokyPodilPoLimitu", "sporeni", "penze", "zivotniPojisteni"]
+  if p.period == .tax2023 && d.fields.contains "sporeni" then
+    throw s!"{d.path}.sporeni: za rok 2023 zadejte zvlášť penze a zivotniPojisteni"
+  for key in ["penze", "zivotniPojisteni"] do
+    if p.period != .tax2023 && d.fields.contains key then
+      throw s!"{d.path}.{key} patří jen do roku 2023, od roku 2024 zadejte sporeni"
   let derivatives ← if (x.fields.get? "derivaty").isNone then pure [] else do
     let a ← x.object "derivaty" ["prijmy", "vydaje"]
     pure [← derivativeAmount a]
@@ -407,8 +428,10 @@ def parseTaxpayer (p : Params) (j : InputObj) (grouped := false) : Except String
       property := propertySales (← parsePropertySales p j) }
     deductions := { interest with
       gifts := (← num d "dary")
-      retirement := (← num d "sporeni") }
-    personal := ← parsePersonal j }
+      retirement := (← num d "sporeni")
+      pensionSaving := ← num d "penze"
+      lifeInsurance := ← num d "zivotniPojisteni" }
+    personal := ← parsePersonal p j }
 
 /-- Rok bez vyhlasenych parametru: pravidla zavedeneho obdobi a predpoklad mezd ze vstupu. -/
 -- MODEL: [estimate.scope] predpoklad prijima jen rocni vypocet, ostatni prikazy pocitaji vyhlasena obdobi.

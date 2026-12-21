@@ -8,6 +8,33 @@
 
 [Odpočty](#odpočty) · [Manžel a děti](#manžel-a-děti)
 
+## Rok 2023
+
+Slevu na manžela ve společné domácnosti lze uplatnit i bez dítěte do tří let. Zadejte
+`osobni.manzel` a vlastní příjem manžela za rok. Nekombinujte obě volby manžela.
+`student` potvrzuje splnění podmínek studia. Bez `mesiceStudia` platí po celý rok.
+V měsíční mzdě potvrďte studium pro daný měsíc. U školkovného uveďte za každé dítě
+zvlášť zaplacenou částku za umístění v uznaném zařízení bez stravného. Uplatnit ji může
+jen jeden člen společné domácnosti, nejvýše 17 300 Kč za dítě.
+
+```berne
+verze 1
+rok 2023
+varianta rodina
+    zamestnani = 800 000
+    osobni.manzel = ano
+    osobni.prijemManzela = 40 000
+    osobni.student = ano
+    osobni.mesiceStudia = [1, 2, 3]
+    osobni.skolkovne = [20 000, 6 000]
+    odpocty.penze = 28 000
+    odpocty.zivotniPojisteni = 9 000
+```
+
+Uveďte částky způsobilé k odpočtu podle potvrzení. Model použije pro každý produkt
+vlastní strop 24 000 Kč. Společné pole `sporeni` používejte až od roku 2024.
+Při změně roku tyto starší údaje odstraňte a nárok posuďte znovu.
+
 ## Odpočty
 
 Následující pole patří do objektu `odpocty`. Například `{"dary":10000,"uroky":48000,"urokyMesicu":12}`

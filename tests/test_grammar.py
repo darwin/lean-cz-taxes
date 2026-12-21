@@ -410,7 +410,7 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(query(), self.catalog)
         self.assertEqual(query("osoba", "osvc.vydaje")["definice"]["vychozi"], "pausal")
         rate = query("firma", "dph.prodeje.servis.sazba")
-        self.assertEqual(rate["definice"]["hodnoty"], [12, 21])
+        self.assertEqual(rate["definice"]["hodnoty"], [10, 12, 15, 21])
         self.assertTrue(rate["znakProcenta"])
         self.assertIn("dph", rate["pravidla"])
         self.assertEqual(rate["zdroje"]["prodej"], "model/CzTax/Vat/Input.lean")

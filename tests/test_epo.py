@@ -66,7 +66,7 @@ class EpoTests(TerminalCase):
         # Porovname hodnoty zobrazenych radku nezavisle na zpetnem cteni vlastniho XML.
         count = matches = 0
         for path in sorted((ROOT / "validation/formulare").glob("dpf*.json")):
-            form = SHORT if path.stem == "dpfzc2" else FULL
+            form = path.stem.split("-")[0].upper()
             records = json.loads(path.read_text(encoding="utf-8"), parse_float=Decimal)
             for case in records["priklady"]:
                 count += 1
@@ -117,6 +117,27 @@ class EpoTests(TerminalCase):
         result = json.loads(proc.stdout)
         self.assertFalse(result["ok"])
         return result
+
+    def test_2023_roundtrip(self):
+        scenario = self.write("""rok 2023
+varianta Studium
+zamestnani = 2100000
+odpocty.penze = 25000
+odpocty.zivotniPojisteni = 15000
+osobni.student = ano
+osobni.mesiceStudia = [1, 2, 3, 4, 5, 6]
+osobni.skolkovne = [18000]
+platbyDane.srazeneZalohy = 250000""")
+        for form, version, options in [("DPFDP6", "03.01.01", ()), ("DPFZC1", "03.02.03", ("--formular", "DPFZC1"))]:
+            path = self.root / (form + ".xml")
+            self.cli("epo", "export", scenario, *options, "--vystup", path)
+            xml = read(path)
+            self.assertEqual((xml.tag, xml.get("verzePis")), (form, version))
+            self.assertEqual(xml.find("VetaD").get("kc_stud"), "2010")
+            self.assertEqual(xml.find("VetaD").get("kc_dite_ms"), "17300")
+            self.assertEqual(xml.find("VetaS").get("kc_op15_12"), "24000")
+            self.assertTrue(json.loads(self.cli("epo", "over", scenario, path, "--json"))["ok"])
+        self.assertIn("DPFDP6", self.cli("epo", "navod", scenario, "--formular", FULL, error=True))
 
     def test_2024_roundtrip(self):
         scenario = self.write("rok 2024\nvarianta Mzda\nzamestnani = 1800000\nodpocty.dary = 20000\nplatbyDane.srazeneZalohy = 250000")

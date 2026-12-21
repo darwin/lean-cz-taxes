@@ -29,7 +29,7 @@ def add_command(commands):
         add_option(sub, "varianta", action="append", metavar="NÁZEV", help="při více variantách vyberte jednu")
         add_option(sub, "root", type=Path, metavar="ADRESÁŘ", help="kořen pro vložené podklady")
         add_option(sub, "formular", type=str.upper, choices=tuple(epo_xml.ORDER),
-                   help="druh přiznání, výchozí podle XML, bez něj DPFDP7")
+                   help="druh přiznání, výchozí podle XML, bez něj plné přiznání podle roku")
         add_option(sub, "out", type=Path, metavar="SOUBOR", required=name == "export",
                    help="nový soukromý soubor, existující soubor nelze přepsat")
         formats = sub.add_mutually_exclusive_group()
@@ -104,7 +104,7 @@ def execute(args, term, notify):
     base = epo_xml.read(source) if source else None
     if base is not None and args.formular and base.tag != args.formular:
         raise ValueError("Formulář v XML neodpovídá volbě --formular.")
-    form = base.tag if base is not None else args.formular or epo_xml.FULL
+    form = base.tag if base is not None else args.formular
     year = int(base.find("VetaD").get("rok")) if base is not None else None
     notify("Počítám vybranou variantu")
     if len(args.varianta or []) > 1 or len(args.subjekt or []) > 1:

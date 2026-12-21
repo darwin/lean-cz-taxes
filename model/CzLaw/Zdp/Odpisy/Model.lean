@@ -20,13 +20,13 @@ def schedules : List Schedule :=
 def threshold : Int := 80000
 /-- § 30e odst. 2. -/
 def vehicleLimit : Int := 2000000
-/-- § 30a odst. 1. -/
+/-- § 30a odst. 2 do roku 2023, pote odst. 1. -/
 def earlyRate : Int := 60
-/-- § 30a odst. 1. -/
+/-- § 30a odst. 2 do roku 2023, pote odst. 1. -/
 def lateRate : Int := 40
 
 inductive Method where
-  | linear | accelerated | emissionFree
+  | linear | accelerated | extraordinaryFirst | extraordinary
   deriving BEq
 
 structure Card where
@@ -41,7 +41,7 @@ structure Card where
   years : Nat
   improved : Bool
   suspended : Bool
-  vehicle : Bool
+  limitedVehicle : Bool
   allowedBefore : Rat
   sale : Bool
   opening : Bool
@@ -56,7 +56,8 @@ def eligible (c : Card) : Bool :=
 
 /-- § 31 odst. 7 az 9, § 32 odst. 2, 3 a 5. Koeficient pro dalsi roky je
 doba odpisovani plus jedna, pro zvysenou cenu odpovida dobe odpisovani.
-§ 30a odst. 1 a 2: u bezemisnich vozidel presne mesice od mesice po zarazeni. -/
+§ 30a a cl. XVI bod 9 zakona c. 349/2023 Sb.: cele mesice po zarazeni.
+Skupina 1 do roku 2023 ma dvanact mesicu, skupina 2 a nove bezemisni vozidla dva roky. -/
 def annual (c : Card) (price left : Int) : Int :=
   let s := c.schedule
   let improved := c.improvement > 0 || c.improved
@@ -66,7 +67,8 @@ def annual (c : Card) (price left : Int) : Int :=
     let years := if c.improvement > 0 then 0 else c.years
     if !improved && years == 0 then ((price : Rat) / s.years).ceil
     else ((2 * (left : Rat)) / max 1 (s.years + (if improved then 0 else 1) - years)).ceil
-  | .emissionFree =>
+  | .extraordinaryFirst => ((price : Rat) * min c.months (12 - c.monthsBefore) / 12).ceil
+  | .extraordinary =>
     let first := min c.months (12 - c.monthsBefore)
     let second := min (c.months - first) (24 - c.monthsBefore - first)
     ((percent earlyRate price * first + percent lateRate price * second) / 12).ceil
@@ -84,7 +86,8 @@ structure Charge where
 
 /-- § 26 odst. 6 az 8, § 29 odst. 2 a 3, § 30e, § 30g a § 24 odst. 2 pism. b).
 -- MODEL: [asset.scope] koupe majetku pro zdanitelne prijmy, bez zvyseni prvniho odpisu.
--- Prodej nebo likvidace celeho majetku. U M1 vyzadujeme neprerusovanou historii.
+-- Prodej nebo likvidace celeho majetku. U omezenych M1 vyzadujeme neprerusovanou historii.
+-- Vychazime z nemenneho zacatku hospodarskeho roku, porizeni souhlasi s datem zarazeni.
 -- Zhodnoceni u mimoradnych odpisu vyzaduje samostatnou kartu podle § 30a odst. 3. -/
 def charge (c : Card) : Charge :=
   let price := c.price + c.costs + c.improvement
@@ -92,9 +95,9 @@ def charge (c : Card) : Charge :=
   let full := annual c price left
   let partialYear := c.short || c.sale
   let amount := bounded left (if c.suspended || !eligible c then 0
-    else if c.method == .emissionFree || !partialYear then full
+    else if [Method.extraordinaryFirst, .extraordinary].contains c.method || !partialYear then full
     else if c.opening then (full + 1) / 2 else 0)
-  let ratio := if c.vehicle && left > 0 then
+  let ratio := if c.limitedVehicle && left > 0 then
     min 1 (max 0 ((vehicleLimit - c.allowedBefore) / left)) else 1
   let rest := left - amount
   ⟨price, amount, amount * ratio, rest, if c.sale && eligible c then rest else 0,

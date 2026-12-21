@@ -99,7 +99,7 @@ theorem computeYear_single (p : Params) [p.Enacted] (a : Activity) (m : Activity
 theorem premiumBase_of_participates {p : Params} [p.Enacted] {a : Activity} {m : Nat} {b : Rat}
     (h : participates p a m b = true) (minimumMonths : Nat := m) :
     premiumBase p a minimumMonths b m =
-      min (max ((assessmentBase b).ceil : Rat) (minimumBase p a minimumMonths)) (maximumBase p) := by
+      min (max ((assessmentBase p b).ceil : Rat) (minimumBase p a minimumMonths)) (maximumBase p) := by
   simp [premiumBase, h]
 
 /-- Bez ucasti na pojisteni se pojistne neplati. -/
@@ -148,10 +148,10 @@ theorem premiumFor_ge_minimum {p : Params} [p.Enacted] {a : Activity} {m d : Nat
   grind
 
 /-- **Pod hranici minima uz nizsi zaklad pojistne nesnizi.** Dva ucastnici se stejnym poctem
-mesicu, jejichz 55 % danoveho zakladu nepresahne minimalni vymerovaci zaklad, plati stejne. -/
+mesicu, jejichz podil danoveho zakladu nepresahne minimalni vymerovaci zaklad, plati stejne. -/
 theorem premiumFor_const_below_minimum {p : Params} [p.Enacted] {a : Activity} {m d : Nat} {b b' : Rat}
     (hp : participates p a d b = true) (hp' : participates p a d b' = true)
-    (h : assessmentBase b ≤ minimumBase p a m) (h' : assessmentBase b' ≤ minimumBase p a m) :
+    (h : assessmentBase p b ≤ minimumBase p a m) (h' : assessmentBase p b' ≤ minimumBase p a m) :
     premiumFor p a m b d = premiumFor p a m b' d := by
   have base : premiumBase p a m b d = premiumBase p a m b' d := by
     rw [premiumBase_of_participates hp m, premiumBase_of_participates hp' m]
@@ -169,9 +169,8 @@ theorem premiumFor_mono (p : Params) [p.Enacted] (a : Activity) (m : Nat) {b b' 
     exact premiumFor_nonneg p a m b' d
   | true =>
     have hb' := participates_mono p a d h hb
-    have raw : assessmentBase b ≤ assessmentBase b' := by
-      simp only [assessmentBase, percent, baseSharePct]
-      grind
+    have raw : assessmentBase p b ≤ assessmentBase p b' := by
+      cases hyear : p.wageYear <;> simp only [assessmentBase, hyear, percent, baseSharePct] <;> grind
     have := Rat.intCast_le_intCast.mpr (ceil_mono raw)
     apply ceil_mono
     simp only [premiumBase_of_participates hb m, premiumBase_of_participates hb' m, percent, ratePct]
@@ -190,21 +189,19 @@ theorem premiumFor_mono_months (p : Params) [p.Enacted] {m m' : Nat} (h : m ≤ 
 Zaokrouhluje se vymerovaci zaklad (§ 5d) i samotne pojistne (§ 7 odst. 3). -/
 theorem premiumFor_marginal {p : Params} [p.Enacted] {a : Activity} {d : Nat} {b b' : Rat} (h : b ≤ b')
     (hp : participates p a d b = true) (m : Nat := d) :
-    premiumFor p a m b' d - premiumFor p a m b d ≤ (percent ratePct (assessmentBase (b' - b)).ceil).ceil := by
+    premiumFor p a m b' d - premiumFor p a m b d ≤ (percent ratePct (assessmentBase p (b' - b)).ceil).ceil := by
   have hp' := participates_mono p a d h hp
-  let step := (assessmentBase (b' - b)).ceil
-  have raw : assessmentBase b' ≤ assessmentBase b + (step : Rat) := by
-    have := @Rat.le_ceil (assessmentBase (b' - b))
-    simp only [step, assessmentBase, percent, baseSharePct] at *
-    grind
+  let step := (assessmentBase p (b' - b)).ceil
+  have raw : assessmentBase p b' ≤ assessmentBase p b + (step : Rat) := by
+    have := @Rat.le_ceil (assessmentBase p (b' - b))
+    cases hyear : p.wageYear <;> simp only [step, assessmentBase, hyear, percent, baseSharePct] at * <;> grind
   have rounded := ceil_mono raw
   rw [Rat.ceil_add_intCast] at rounded
   have delta := Rat.intCast_le_intCast.mpr rounded
   rw [Rat.intCast_add] at delta
   have nonneg : 0 ≤ (step : Rat) := by
-    have := @Rat.le_ceil (assessmentBase (b' - b))
-    simp only [step, assessmentBase, percent, baseSharePct] at *
-    grind
+    have := @Rat.le_ceil (assessmentBase p (b' - b))
+    cases hyear : p.wageYear <;> simp only [step, assessmentBase, hyear, percent, baseSharePct] at * <;> grind
   have upper := @Rat.le_ceil (percent ratePct (premiumBase p a m b d))
   have limit := @Rat.le_ceil (percent ratePct step)
   have bound : premiumFor p a m b' d ≤ premiumFor p a m b d + (percent ratePct step).ceil := by
@@ -222,11 +219,10 @@ theorem premium_per_thousand {p : Params} [p.Enacted] {a : Activity} {d : Nat} {
     (h' : b' ≤ b + 1000) (hp : participates p a d b = true) (m : Nat := d) :
     premiumFor p a m b' d - premiumFor p a m b d ≤ 161 := by
   have step := premiumFor_marginal h hp m
-  have base : (assessmentBase (b' - b)).ceil ≤ 550 := by
+  have base : (assessmentBase p (b' - b)).ceil ≤ 550 := by
     apply Rat.ceil_le_iff.mpr
-    simp only [assessmentBase, percent, baseSharePct]
-    grind
-  have cap : (percent ratePct (assessmentBase (b' - b)).ceil).ceil ≤ 161 := by
+    cases hyear : p.wageYear <;> simp only [assessmentBase, hyear, percent, baseSharePct] <;> grind
+  have cap : (percent ratePct (assessmentBase p (b' - b)).ceil).ceil ≤ 161 := by
     have := Rat.intCast_le_intCast.mpr base
     apply Rat.ceil_le_iff.mpr
     simp only [percent, ratePct]
@@ -342,9 +338,9 @@ theorem secondary_without_months_2026 (b : Rat) :
       simp [hp] at this
     have base : premiumBase p2026 .main 0 b = 0 := by
       rw [premiumBase_of_participates (participates_main p2026 0 b)]
-      have raw : (assessmentBase b).ceil ≤ 0 := by
+      have raw : (assessmentBase p2026 b).ceil ≤ 0 := by
         apply Rat.ceil_le_iff.mpr
-        simp only [amount, assessmentBase, percent, baseSharePct] at *
+        simp only [amount, assessmentBase, percent, show p2026.wageYear = .y2026 by rfl, baseSharePct] at *
         grind
       have := Rat.intCast_le_intCast.mpr raw
       simp only [minimumBase_zero, maximum] at *
@@ -383,7 +379,7 @@ theorem premium_full_year_minimum_2026 {b : Rat} (h : b ≤ 373941) : premiumFor
   have minimum : minimumBase p2026 .main 12 = 205668 := by decide +kernel
   rw [← zero]
   apply premiumFor_const_below_minimum (participates_main ..) (participates_main ..) <;>
-    simp only [minimum, assessmentBase, percent, baseSharePct] <;> grind
+    simp only [minimum, assessmentBase, percent, show p2026.wageYear = .y2026 by rfl, baseSharePct] <;> grind
 
 /-- Rocni pojistne pri celorocni hlavni cinnosti v roce 2026 neklesne pod 60 056 Kc. -/
 theorem premium_lower_bound_2026 (b : Rat) : 60056 ≤ premiumFor p2026 .main 12 b := by
@@ -416,7 +412,7 @@ theorem premium_maximum_2026 :
     have maximum : maximumBase p2026 = 2350416 := by decide +kernel
     have base : premiumBase p2026 .main m 4273484 = 2350416 := by
       rw [premiumBase_of_participates (participates_main ..)]
-      have rounded : (assessmentBase 4273484).ceil = 2350417 := by decide +kernel
+      have rounded : (assessmentBase p2026 4273484).ceil = 2350417 := by decide +kernel
       rw [rounded, maximum]
       grind
     simp only [premiumFor, base]

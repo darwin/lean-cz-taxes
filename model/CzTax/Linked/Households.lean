@@ -167,7 +167,7 @@ def applyFamilies (homes : List Family) (id : String) (o : InputObj) (data : Jso
     let claims := ((mine.flatMap (·.children)).filter (·.1 == id)).map Prod.snd
     unless claims.isEmpty do
       result := mergePatch result (Json.mkObj [("osobni", Json.mkObj [("deti", toJson claims)])])
-  if personal.lookup "manzelSDitetemDo3" == some (.bool true) && !mine.isEmpty then
+  if !mine.isEmpty && ["manzelSDitetemDo3", "manzel"].any (fun key => personal.lookup key == some (.bool true)) then
     let [h] := mine.filter (·.spouses.contains id) | throw s!"{o.path}.osobni: ověřte vazbu manželů"
     let some partner := (h.spouses.erase id).head? | throw s!"{o.path}: chybí manžel"
     let a ← o.object "osobni" (personal.map Prod.fst)

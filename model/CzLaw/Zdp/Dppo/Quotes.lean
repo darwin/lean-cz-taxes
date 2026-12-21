@@ -2,7 +2,22 @@ import CzLaw.Zdp.Dppo.Payments
 
 namespace CzLaw.Zdp.Dppo
 
-def quotes : List Quote := [
+private def annualRates (year : Nat) : List Quote := [
+  ⟨.ruleFor year, [``corporateRate, ``corporateTax], "sb-1992-586_2026-08-01", "norma/cast_2/par_21/odst_1",
+    "Sazba daně činí 21 %"⟩
+]
+
+def quotes : List Quote := [2024, 2025, 2026, 2027].flatMap annualRates ++ [
+  ⟨.ruleFor 2023, [``assess, ``corporateTax], "sb-2023-349_2024-01-01", "novela/cast_10/cl_16/bod_1",
+    "1. Pro daňové povinnosti u daně z příjmů za zdaňovací období započaté přede dnem nabytí účinnosti tohoto zákona, jakož i pro práva a povinnosti s nimi související se použije zákon č. 586/1992 Sb., ve znění účinném přede dnem nabytí účinnosti tohoto zákona."⟩,
+  ⟨.ruleFor 2023, [``corporateRate, ``corporateTax], "sb-1992-586_2023-10-01", "norma/cast_2/par_21/odst_1",
+    "Sazba daně činí 19 %"⟩,
+  ⟨.ruleFor 2023, [``corporateRounding, ``corporateBase, ``corporateTax], "sb-1992-586_2023-10-01", "norma/cast_2/par_21/odst_1",
+    "zaokrouhleného na celé tisíce Kč dolů"⟩,
+  ⟨.ruleFor 2023, [``assess], "sb-1992-586_2023-10-01", "norma/cast_2/par_21/odst_1",
+    "Sazba daně činí 19 %"⟩,
+  ⟨.ruleFor 2023, [``adjustment], "sb-1992-586_2023-10-01", "norma/cast_3/par_25/odst_1/pism_t",
+    "t) výdaje na reprezentaci, kterými jsou zejména výdaje na pohoštění, občerstvení a dar; za dar se nepovažuje reklamní nebo propagační předmět, který je opatřen jménem nebo ochrannou známkou poskytovatele tohoto předmětu nebo názvem propagovaného zboží nebo služby, jehož hodnota bez daně z přidané hodnoty nepřesahuje"⟩,
   ⟨.rule, [``remittanceDue], "sb-1992-586_2026-08-01", "norma/cast_3/par_38d/odst_3",
     "do konce kalendářního měsíce následujícího po kalendářním měsíci, ve kterém byl povinen provést srážku"⟩,
   ⟨.rule, [``linkedAssessment], "sb-1992-586_2026-08-01", "norma/cast_2/par_17/odst_1/pism_f",
@@ -57,9 +72,7 @@ def quotes : List Quote := [
     "obmyšleného z jeho majetku, který do svěřenského fondu vyčlenil nebo kterým zvýšil majetek tohoto fondu, nebo z majetku, který byl do svěřenského fondu vyčleněn nebo který zvýšil majetek tohoto fondu osobou uvedenou v bodě 1 nebo 2"⟩,
   ⟨.rule, [``validManagers], "sb-2012-89_2026-01-01", "norma/cast_3/hlava_2/dil_6/oddil_4/pododdil_2/par_1454/frag_7986135",
     "musí mít svěřenský fond dalšího svěřenského správce, kterým je osoba třetí, a správci musí právně jednat společně"⟩,
-  ⟨.rule, [``corporateRate, ``corporateTax], "sb-1992-586_2026-08-01", "norma/cast_2/par_21/odst_1",
-    "Sazba daně činí 21 %"⟩,
-  ⟨.rule, [``corporateRounding, ``corporateBase, ``corporateTax], "sb-1992-586_2026-08-01", "norma/cast_2/par_21/odst_1",
+  ⟨.effectiveFrom "2024-01-01" .rule, [``corporateRounding, ``corporateBase, ``corporateTax], "sb-1992-586_2026-08-01", "norma/cast_2/par_21/odst_1",
     "zaokrouhleného na celé tisíce Kč dolů"⟩,
   ⟨.rule, [``corporateBase, ``corporateTax], "sb-1992-586_2026-08-01", "norma/cast_3/par_23/odst_2/pism_a",
     "z výsledku hospodaření (zisk nebo ztráta)"⟩,
@@ -83,7 +96,7 @@ def quotes : List Quote := [
     "a) kalendářní rok,"⟩,
   ⟨.rule, [``termKind], "sb-1992-586_2027-01-01", "norma/cast_2/par_21a/pism_b",
     "b) hospodářský rok,"⟩,
-  ⟨.rule, [``assess], "sb-1992-586_2027-01-01", "norma/cast_2/par_21/odst_1",
+  ⟨.effectiveFrom "2024-01-01" .rule, [``assess], "sb-1992-586_2027-01-01", "norma/cast_2/par_21/odst_1",
     "Sazba daně činí 21 %"⟩,
   ⟨.rule, [``separateRate, ``assess], "sb-1992-586_2027-01-01", "norma/cast_2/par_21/odst_4",
     "(4) Sazba daně 15 % se vztahuje na samostatný základ daně podle § 20b zaokrouhlený na celé tisícikoruny dolů."⟩,
@@ -123,7 +136,7 @@ def quotes : List Quote := [
     "f) penále, úroky z prodlení a pokuty s výjimkou uvedenou v § 24 odst. 2 písm. zi), úroky z posečkané částky, peněžité tresty, přirážky k pojistnému na sociální zabezpečení a příspěvku na státní politiku zaměstnanosti a k pojistnému na veřejné zdravotní pojištění, a náklady spojené s trestem uveřejnění rozsudku podle"⟩,
   ⟨.rule, [``adjustment], "sb-1992-586_2027-01-01", "norma/cast_3/par_25/odst_1/pism_i",
     "i) výdaje vynaložené na příjmy, které nejsou předmětem daně, na příjmy od daně osvobozené nebo nezahrnované do základu daně a u poplatníka daně z příjmů fyzických osob, který je daňovým rezidentem České republiky, výdaje vynaložené na příjmy vyňaté podle mezinárodní smlouvy, převyšující tyto příjmy; obdobně to platí"⟩,
-  ⟨.rule, [``adjustment], "sb-1992-586_2026-08-01", "norma/cast_3/par_25/odst_1/pism_t",
+  ⟨.effectiveFrom "2024-01-01" .rule, [``adjustment], "sb-1992-586_2026-08-01", "norma/cast_3/par_25/odst_1/pism_t",
     "t) výdaje na reprezentaci, kterými jsou zejména výdaje na pohoštění, občerstvení a dar; za dar se nepovažuje reklamní nebo propagační předmět, který je opatřen jménem nebo ochrannou známkou poskytovatele tohoto předmětu nebo názvem propagovaného zboží nebo služby, jehož hodnota bez daně z přidané hodnoty nepřesahuje"⟩,
   ⟨.rule, [``adjustment], "sb-1992-586_2027-01-01", "norma/cast_3/par_25/odst_1/pism_t",
     "t) výdaje na reprezentaci, kterými jsou zejména výdaje na pohoštění, občerstvení a dar; za dar se nepovažuje reklamní nebo propagační předmět, který je opatřen jménem nebo ochrannou známkou poskytovatele tohoto předmětu nebo názvem propagovaného zboží nebo služby, jehož hodnota bez daně z přidané hodnoty nepřesahuje"⟩,

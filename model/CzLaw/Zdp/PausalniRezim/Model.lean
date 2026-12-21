@@ -101,8 +101,8 @@ def admissibleBands (s : SelfEmployed) : List Band := Band.all.filter (withinBan
 nejsou predmetem dane, prijmy zdanene srazkou a zdanitelne prijmy § 8 az 10 do 50 000 Kc. -/
 -- MODEL: [flat.employment] prijmy § 6 ve vstupu jsou prijmy zahrnovane do zakladu dane, ne prijmy zdanene srazkou
 -- podle zvlastni sazby. Urok z podnikatelskeho uctu uz patri mezi rozhodne prijmy pasma.
-def onlyMinorOtherIncome (t : Taxpayer) : Bool :=
-  decide (partial6 t = 0 ∧ otherTaxableIncome t - t.capital.businessInterest ≤ otherIncomeLimit)
+def onlyMinorOtherIncome (t : Taxpayer) (p : Params := Dpfo.p2026) : Bool :=
+  decide (partial6 t = 0 ∧ otherTaxableIncome t p - t.capital.businessInterest ≤ otherIncomeLimit)
 
 /-- § 7a odst. 1 pism. a) a odst. 6: volba pasma po samotnem prijmovem testu. -/
 def incomeBand (t : Taxpayer) (chosen : Band) (notified : Option Band) : Option Band :=
@@ -113,10 +113,10 @@ inductive FailedCondition where
   deriving Repr, DecidableEq
 
 /-- § 7a odst. 1 pism. a) a b): vsechny rozhodnutelne duvody, bez predcasneho ukonceni testu. -/
-def failedConditions (t : Taxpayer) (chosen : Band) (notified : Option Band) : List FailedCondition :=
+def failedConditions (t : Taxpayer) (chosen : Band) (notified : Option Band) (p : Params := Dpfo.p2026) : List FailedCondition :=
   (if (incomeBand t chosen notified).isNone then [.bandIncome] else []) ++
   (if 0 < partial6 t then [.employment] else []) ++
-  (if otherIncomeLimit < otherTaxableIncome t - t.capital.businessInterest then [.otherIncome] else [])
+  (if otherIncomeLimit < otherTaxableIncome t p - t.capital.businessInterest then [.otherIncome] else [])
 
 /-- § 7a odst. 1 a 6: pasmo urcujici pausalni dan. Prednost ma pasmo z oznameni o jine vysi dane,
 pokud jeho limit poplatnik splnuje. Jinak se posoudi zvolene pasmo. -/
@@ -125,8 +125,8 @@ pokud jeho limit poplatnik splnuje. Jinak se posoudi zvolene pasmo. -/
 -- zdaneni (§ 7a odst. 5).
 -- MODEL: [flat.notice] vstupem je pasmo z vcasne podaneho oznameni (§ 38ldb odst. 1 az 3). Bez takoveho
 -- oznameni lze pouzit jen zvolene pasmo. Lhutu uvadi kalendar, skutecne podani neoveruje.
-def flatTaxBand (t : Taxpayer) (chosen : Band) (notified : Option Band := none) : Option Band :=
-  if onlyMinorOtherIncome t then incomeBand t chosen notified else none
+def flatTaxBand (t : Taxpayer) (chosen : Band) (notified : Option Band := none) (p : Params := Dpfo.p2026) : Option Band :=
+  if onlyMinorOtherIncome t p then incomeBand t chosen notified else none
 
 /-- § 7a odst. 6: pausalni dan je soucin poctu mesicu v pausalnim rezimu a zalohy na dan pasma. -/
 def flatTax (b : Band) (months : Nat) : Int := (min months 12 : Nat) * taxAdvance b
@@ -268,12 +268,12 @@ def compute (p : Params) (chosen : Band) (months : Nat) (t : Taxpayer) (notified
     (surcharge : Bool := false) : Result :=
   let extra := if surcharge then surchargeTotal months else 0
   let advances := advancesTotal p chosen months + extra
-  let amounts := (flatTaxBand t chosen notified).map fun b =>
+  let amounts := (flatTaxBand t chosen notified p).map fun b =>
     { band := b, tax := flatTax b months + extra, pension := SocialniPojistne.Osvc.flatPremium p b months,
       health := ZdravotniPojistne.Osvc.flatPremium p b months, total := annualAmount p b months + extra }
   { income := (activityForBands t).income, admissible := admissibleBands (activityForBands t),
-    considered := (notified.toList ++ [chosen]).eraseDups, failures := failedConditions t chosen notified,
-    onlyMinorOtherIncome := onlyMinorOtherIncome t,
+    considered := (notified.toList ++ [chosen]).eraseDups, failures := failedConditions t chosen notified p,
+    onlyMinorOtherIncome := onlyMinorOtherIncome t p,
     monthlyAdvance := flatAdvance p chosen + (if surcharge then surchargeAmount else 0), advances,
     amounts, settlement := amounts.map fun a => settlement a.total advances }
 

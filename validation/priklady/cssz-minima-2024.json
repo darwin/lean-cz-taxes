@@ -1,5 +1,5 @@
 {
-  "zdroj": {"druh": "uredni-priklad", "nazev": "ČSSZ, minima a maxima důchodového pojištění OSVČ pro rok 2024, strana 1", "url": "https://www.cssz.gov.cz/documents/20143/2571627/OSV%C4%8C23%2BTabulka%2Bminim.pdf/f13fc3a2-ba67-43d3-c3d5-63a8fa96a90a#page=1"},
+  "zdroj": {"druh": "uredni-priklad", "nazev": "ČSSZ, minima a maxima důchodového pojištění OSVČ pro roky 2023 a 2024, strana 1", "url": "https://www.cssz.gov.cz/documents/20143/2571627/OSV%C4%8C23%2BTabulka%2Bminim.pdf/f13fc3a2-ba67-43d3-c3d5-63a8fa96a90a#page=1"},
   "radky": {
     "rozhodna": {"nazev": "Rozhodná částka pro povinnou účast při vedlejší činnosti", "model": "duchodove: rozhodna castka § 10"},
     "maximalniZaklad": {"nazev": "Maximální vyměřovací základ (48násobek průměrné mzdy)", "model": "duchodove: vymerovaci zaklad § 5b"},
@@ -8,6 +8,33 @@
     "pojistne": {"nazev": "Roční pojistné", "model": "duchodove: pojistne OSVC § 7/1"}
   },
   "priklady": [
+    {
+      "nazev": "Hlavní činnost",
+      "obdobi": 2023,
+      "obdobiModelu": 2023,
+      "overeno": "2026-12-21",
+      "popis": "Celý rok činnosti s daňovým základem 100 000 Kč.",
+      "varianta": {"osvc": {"zivnost": 100000, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveHlavniMesicu": 12, "duchodoveZalohy": {}}},
+      "hodnoty": {"minimum": 120972, "zaloha": 2944, "pojistne": 35324}
+    },
+    {
+      "nazev": "Vedlejší činnost na hranici povinné účasti",
+      "obdobi": 2023,
+      "obdobiModelu": 2023,
+      "overeno": "2026-12-21",
+      "popis": "Celý rok činnosti s daňovým základem 96 777 Kč.",
+      "varianta": {"osvc": {"zivnost": 96777, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 12, "duchodoveZalohy": {}}},
+      "hodnoty": {"rozhodna": 96777, "minimum": 48396, "zaloha": 1178, "pojistne": 14132}
+    },
+    {
+      "nazev": "Hlavní činnost nad maximem",
+      "obdobi": 2023,
+      "obdobiModelu": 2023,
+      "overeno": "2026-12-21",
+      "popis": "Celý rok činnosti s daňovým základem 5 000 000 Kč.",
+      "varianta": {"osvc": {"zivnost": 5000000, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveHlavniMesicu": 12}},
+      "hodnoty": {"maximalniZaklad": 1935552, "pojistne": 565182}
+    },
     {
       "nazev": "Hlavní činnost",
       "obdobi": 2024,
@@ -68,7 +95,7 @@
     }
   ],
   "mimoModel": [
-    {"nazev": "Hodnoty za rok 2023", "duvod": "První podporovaný roční výpočet je za rok 2024."},
+    {"nazev": "Maximální měsíční základ 161 296 Kč a platba 47 099 Kč", "duvod": "Model uplatňuje maximum na roční základ. Samostatnou maximální měsíční platbu z tabulky nepočítá."},
     {"nazev": "Maximální měsíční základ 175 868 Kč a platba 51 354 Kč", "duvod": "Model uplatňuje maximum na roční základ. Samostatnou maximální měsíční platbu z tabulky nepočítá."}
   ]
 }

@@ -23,11 +23,11 @@ def purchaseKeys := ["id", "datum", "vystaveno", "doruceno", "zaklad", "dan", "s
 def purchase (r : Regime) (start : Option PlainDate) (atDate : PlainDate) (a : InputObj) : Except String Purchase := do
   let id ← requiredText a "id"
   let d ← requiredDate a "datum"
-  if d.year.toInt < 2024 || d.year.toInt > 2027 then throw s!"{a.path}.datum: podporujeme nároky od roku 2024 do 2027"
+  if d.year.toInt < 2023 || d.year.toInt > 2027 then throw s!"{a.path}.datum: podporujeme nároky od roku 2023 do 2027"
   let issued ← optionalDate a "vystaveno"
   let doc ← optionalDate a "doruceno"
   if issued.any (fun i => doc.any (day · < day i)) then throw s!"{a.path}: doklad doručen před vystavením"
-  let n ← rate a
+  let n ← rate d a
   let base ← requiredMoney a "zaklad"
   let tax ← requiredMoney a "dan"
   let purpose ← code a "ucel" ["plny", "bezNaroku", "reprezentace", "smiseny"]
@@ -36,7 +36,7 @@ def purchase (r : Regime) (start : Option PlainDate) (atDate : PlainDate) (a : I
   let earliest := doc.map (later d)
   let current := d.year.toInt == r.year
   let original ← if current then pure (quarterlyAt r d)
-    else if d.year.toInt == 2024 && approved > 0 then requiredFlag a "puvodneCtvrtletne"
+    else if d.year.toInt < 2025 && approved > 0 then requiredFlag a "puvodneCtvrtletne"
     else flag a "puvodneCtvrtletne"
   if current && (a.fields.get? "puvodneCtvrtletne").isSome && (← flag a "puvodneCtvrtletne") != original then
     throw s!"{a.path}.puvodneCtvrtletne: nesouhlasí s režimem evidence"
@@ -48,7 +48,8 @@ def purchase (r : Regime) (start : Option PlainDate) (atDate : PlainDate) (a : I
   let mut seen : List String := []
   for c in claims do
     let whenApplied ← requiredDate c "obdobi"
-    if whenApplied.year.toInt == 2024 && !current && (c.fields.get? "ctvrtletne").isSome && (← flag c "ctvrtletne") != original then
+    if whenApplied.year.toInt == d.year.toInt && d.year.toInt < 2025 && !current &&
+        (c.fields.get? "ctvrtletne").isSome && (← flag c "ctvrtletne") != original then
       throw s!"{c.path}: čtvrtletí neodpovídá původnímu režimu"
     let freq ← if whenApplied.year.toInt == r.year then pure (quarter whenApplied) else requiredFlag c "ctvrtletne"
     if (c.fields.get? "ctvrtletne").isSome && (← flag c "ctvrtletne") != freq then

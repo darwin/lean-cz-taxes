@@ -90,7 +90,9 @@ Příkaz `./berne otazky examples/denik/vyhled.md` dohledá, co ještě čeká n
 
 ## Co model pokrývá
 
-Roční výpočet pro daňového rezidenta podporuje **2024 až 2027**.
+Roční výpočet pro daňového rezidenta podporuje **2023 až 2027**.
+[Rok 2023](doc/hranice-modelu.md#rok-2023) zahrnuje slevu na studenta, školkovné a dvě snížené sazby DPH.
+[Pět let v truhlárně](examples/scenare/roky-2023.md) ukazuje přenos ztráty a záloh.
 [Rok 2024](doc/hranice-modelu.md#rok-2024) má vlastní pravidla pro dohody, pojistné a investice.
 Při [registraci k DPH v roce 2024](doc/dph.md#obrat-v-roce-2024) doložte také obrat od února 2023.
 [Přehled pokrytí podle roku](doc/overeni.md#pokrytí-podle-roku) ukazuje, co už máme ověřené.
@@ -115,10 +117,10 @@ nebo [pracovní přiznání v EPO](doc/epo.md). [Další příklady podle situac
 
 | Co ověřujeme | Počet | Co počítáme do přehledu |
 | --- | ---: | --- |
-| [Pravidla](doc/overeni.md#citace) | 412 | Deklarace s citací pravidla včetně konstant |
-| [Důkazy](doc/overeni.md#věty) | 291 | Veřejné věty v Leanu, z toho 172 obecných a 119 konkrétních příkladů |
-| [Citace](doc/overeni.md#citace) | 1018 | Úryvky porovnávané s e-Sbírkou včetně podmínek a výluk |
-| [Vnější případy](doc/overeni.md#přehled-a-pokrytí) | 288 | Syntetická zadání s doloženým výsledkem včetně vysvětlených odchylek |
+| [Pravidla](doc/overeni.md#citace) | 422 | Deklarace s citací pravidla včetně konstant |
+| [Důkazy](doc/overeni.md#věty) | 295 | Veřejné věty v Leanu, z toho 172 obecných a 123 konkrétních příkladů |
+| [Citace](doc/overeni.md#citace) | 1191 | Úryvky porovnávané s e-Sbírkou včetně podmínek a výluk |
+| [Vnější případy](doc/overeni.md#přehled-a-pokrytí) | 312 | Syntetická zadání s doloženým výsledkem včetně vysvětlených odchylek |
 
 <!-- rozsah:konec -->
 
@@ -135,7 +137,7 @@ nebo [pracovní přiznání v EPO](doc/epo.md). [Další příklady podle situac
 u [zahraničního zápočtu](examples/scenare/zapocet.md). Právní posouzení vstupů zůstává na uživateli.
 
 [Roční výpočet DPFO v CzTax](model/CzTax/README.md) standardně používá [korekce podle EPO](model/CzFixes/README.md)
-doložené pro roky 2024 až 2026.
+doložené pro roky 2023 až 2026.
 Pro další roky a odhady označí použité korekce jako neověřené. Pro čistý model nastavte v Markdownu
 za rok před první variantu `korekce = "zadne"`. [Volba v JSON a její dopady](doc/vstup.md#korekce-podle-formulářů)
 
@@ -150,7 +152,7 @@ za rok před první variantu `korekce = "zadne"`. [Volba v JSON a její dopady](
 
 ## English overview
 
-Compare Czech personal income tax and insurance contributions for 2024–2027. Write a [Markdown scenario](examples/scenare/osvc.md) yourself or
+Compare Czech personal income tax and insurance contributions for 2023–2027. Write a [Markdown scenario](examples/scenare/osvc.md) yourself or
 with [your agent](skills/cz-taxes/SKILL.md), derive alternatives and carry losses across years. Run `./berne build` and then
 `./berne diff examples/scenare/osvc.md`. The CLI compiles the document to JSON for a Lean 4 model with machine-checked
 proofs, statutory quotations and comparisons with published examples. Separate commands cover [corporate income tax](doc/dppo.md) and

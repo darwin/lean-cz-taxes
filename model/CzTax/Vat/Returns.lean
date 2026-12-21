@@ -5,47 +5,55 @@ namespace CzTax.Vat
 open Lean (Json toJson)
 open Std.Time CzLaw.Dph.Tuzemsko CzLaw.DanovyRad.Deadlines
 
+/-- Historicke obraty nejsou prodeje v evidenci. Pocet let zvolime pred jejich pridanim. -/
+def firstYear (year : Nat) (turns : List Turn) : Nat :=
+  if year == 2023 || turns.any (·.date.year.toInt == 2023) then 2023 else 2024
+
 /-- Prazdny seznam potvrzuje nulu. Chybejici mesice v dolozenem soupisu maji nulovy obrat. -/
-def history (a : InputObj) (year : Nat) (turns : List Turn) : Except String (List Turn) := do
+def history (a : InputObj) (first year : Nat) (turns : List Turn) : Except String (List Turn) := do
   let opening ← optionalDate a "platceOd"
   let decision ← optionalDate a "rozhodnuti"
   let known := opening.orElse fun _ => decision.map (·.addDays 1)
-  let needed := year == 2024 || turns.any (·.date.year.toInt == 2024)
-  if (a.fields.get? "obrat2023").isNone then
-    if needed && !active known (dayOf 2024 1 1) then
-      throw s!"{a.path}.obrat2023: doložte obrat od února do prosince 2023, nulový potvrďte seznamem []"
+  let needed := year == first || turns.any (·.date.year.toInt == (first : Int))
+  let key := s!"obrat{first - 1}"
+  for name in ["obrat2022", "obrat2023"] do
+    if (name != key || !needed) && (a.fields.get? name).isSome then
+      throw s!"{a.path}.{name}: obrat zadejte jen za rok před začátkem evidence v letech 2023 a 2024"
+  if (a.fields.get? key).isNone then
+    if needed && !active known (dayOf first 1 1) then
+      throw s!"{a.path}.{key}: doložte obrat od února do prosince {first - 1}, nulový potvrďte seznamem []"
     return []
-  if !needed then throw s!"{a.path}.obrat2023: zadejte jen k roku 2024 nebo k plněním z roku 2024"
   let mut prior : List Turn := []
-  for x in ← a.entries "obrat2023" ["mesic", "obrat", "jenBezNaroku"] do
+  for x in ← a.entries key ["mesic", "obrat", "jenBezNaroku"] do
     let m := (← requiredAmount x "mesic").toNat
     if m < 2 || m > 12 || prior.any (·.date.month.val.toNat == m) then
       throw s!"{x.path}.mesic: očekávám měsíc 2 až 12 právě jednou"
     let amount ← requiredMoney x "obrat"
     let kind := if ← flag x "jenBezNaroku" then Kind.exemptIncluded else Kind.taxable
     if amount == 0 then throw s!"{x.path}.obrat: uveďte jen měsíce s kladným obratem"
-    prior := ⟨monthDay 2023 m 1, amount, kind, false⟩ :: prior
+    prior := ⟨monthDay (first - 1 : Nat) m 1, amount, kind, false⟩ :: prior
   if (prior.map (·.amount)).sum > (CzLaw.Dph.Registrace.turnoverLimit : Rat) &&
-      prior.any (·.kind == .taxable) && !active known (dayOf 2024 2 1) then
-    throw s!"{a.path}.obrat2023: limit překročen už před rokem 2024, doložte platceOd"
+      prior.any (·.kind == .taxable) && !active known (dayOf first 2 1) then
+    throw s!"{a.path}.{key}: limit překročen už před rokem {first}, doložte platceOd"
   return prior
 
-def register (a : InputObj) (year : Nat) (turns : List Turn) (month : Nat := 12)
+def register (a : InputObj) (first year : Nat) (turns : List Turn) (month : Nat := 12)
     (earlyChoice := false) : Except String Status := do
   let opening ← optionalDate a "platceOd"
   let decision ← optionalDate a "rozhodnuti"
   let election ← optionalDate a "volba"
   if opening.isSome && decision.isSome then throw s!"{a.path}: zadejte jen platceOd nebo rozhodnuti"
-  if election.any (·.year.toInt < 2025) || (year == 2024 && earlyChoice) then
+  if election.any (·.year.toInt < 2025) || (year ≤ 2024 && earlyChoice) then
     throw s!"{a.path}: volbu dřívějšího plátcovství podle § 6 lze použít až od roku 2025"
-  let mut result := status 2024 turns opening decision none false (if year == 2024 then month else 12)
-  for y in [2025:year + 1] do
-    result := status y turns result.start decision election (y > 2025 && result.exempt) 12 (y == year && earlyChoice)
+  let mut result := status first turns opening decision none false (if year == first then month else 12)
+  for y in [first + 1:year + 1] do
+    result := status y turns result.start decision election (y > 2025 && result.exempt)
+      (if y == year then month else 12) (y == year && earlyChoice)
   return result
 
 def statusJson (s : Status) (date : PlainDate) (hasHistory := true) : Json :=
   let r := s.turnover
-  let window := if date.year.toInt == 2024 then
+  let window := if date.year.toInt < 2025 then
     [("obratZa12Mesicu", if hasHistory || date.month.val == 12 then money r.rolling else Json.null)]
     else []
   Json.mkObj (window ++ [("keDni", toJson (toString date)), ("platce", toJson (active s.start date)),

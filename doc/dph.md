@@ -22,6 +22,18 @@ dokončení služby. Jak se liší možnosti po úhradě dodavateli a finanční
 | Zachovám koncovou cenu | 12 100 | 2 100 | 840 | 1 260 | 6 000 |
 | Zachovám cenu bez daně | 14 641 | 2 541 | 840 | 1 701 | 8 100 |
 
+## Obrat v roce 2023
+
+Pokud evidence neplátce začíná v roce 2023, doložte v `obrat2022` měsíce od února do prosince 2022
+stejně jako v ukázce níže. Zápis `dph.obrat2022 = []` potvrzuje nulový obrat. Při překročení
+2 000 000 Kč v prosinci vychází přihláška do 15. ledna a plátcovství od 1. února 2024.
+Při přenosu ponechte v evidenci prodeje roku 2023 a `obrat2022`. Nepřidávejte druhý souhrn
+`obrat2023`. Stav za prosinec vrací `registrace2023`.
+
+Pro rok 2023 má doklad sazby 21, 15 a 10 %. Obě snížené sazby se v přiznání sčítají.
+Od roku 2024 se pro nová plnění používá 21 a 12 %. U zdaněné zálohy před změnou sazby uveďte
+také její původní `sazba`. Oprava vychází ze sazby původního plnění.
+
 ## Obrat v roce 2024
 
 U neplátce na začátku roku doložte obrat od února do prosince 2023. Totéž platí, když do pozdějšího roku
@@ -147,7 +159,7 @@ V samostatné evidenci je najdete u každé varianty, v propojeném plánu pod n
 ## Jeden doklad
 
 Příkaz `dph` rozliší [původní seznam plnění](plany.md#obrat-pro-registraci-k-dph) se stejným textovým
-výstupem, samotný `doklad` plátce a roční evidenci. Vždy uveďte `rok` od 2024 do 2027.
+výstupem, samotný `doklad` plátce a roční evidenci. Vždy uveďte `rok` od 2023 do 2027.
 Přímo v JSON jsou částky v Kč s přesností na haléře a data ve tvaru RRRR-MM-DD.
 
 <!-- overit: dph -->
@@ -219,8 +231,8 @@ Chybějící den doručení znamená chybějící doklad. Nárok může existova
 
 Skutečné čerpání je seznam `uplatneni`. Zadejte za každé období jedinou `castka` a libovolný den `obdobi` uvnitř něj.
 Volitelné `podano` označuje skutečné podání. U čerpání v minulém roce doložte i `ctvrtletne`. Při přenosu nároku z roku
-2024 do dalšího roku je povinné `puvodneCtvrtletne` kvůli tříleté lhůtě. Čerpání jednoho dokladu se sčítá včetně
-předchozích let, odpočet nad zbývající nárok výpočet odmítne. Uplatnění za část nároku rozdělí základ poměrně.
+2023 nebo 2024 do dalšího roku je povinné `puvodneCtvrtletne` kvůli tříleté lhůtě. Čerpání jednoho dokladu se sčítá
+včetně předchozích let, odpočet nad zbývající nárok výpočet odmítne. Uplatnění za část nároku rozdělí základ poměrně.
 
 U [květnového nákupu z příkladu GFŘ](../validation/priklady/fs-dph-odpocet-2025.json) došel doklad
 3. července 2025. Nejčasnějším obdobím je červenec nebo třetí čtvrtletí. Poslední možností
@@ -228,7 +240,7 @@ je listopad nebo třetí čtvrtletí 2027, přiznání musí být podáno do 31.
 [Metodika GFŘ, příklad 2](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/94497_Novela_2025_Informace_zmeny_naroku_odpocet_dane.pdf#page=3)
 
 Měsíc je výchozí. Pro čtvrtletí nastavte `ctvrtletne: true`, `minulyObrat` a datum změny `oznameno` nebo
-`pokracovani: true`. Ověřuje se obrat do 10 milionů Kč v roce 2024 a do 15 milionů Kč od roku 2025, včasnost oznámení,
+`pokracovani: true`. Ověřuje se obrat do 10 milionů Kč do roku 2024 a do 15 milionů Kč od roku 2025, včasnost oznámení,
 příznak `skupina`, den `nespolehlivyOd` a rok registrace. Pro další rok po registraci je nutná doložená `vyjimka`. Po
 vzniku nespolehlivosti se od následujícího čtvrtletí počítá po měsících.
 
@@ -240,7 +252,7 @@ v lednu. U přiznání je přiřazená prosinci, v toku připadne na leden.
 
 ## Opravy
 
-Pro změnu ceny plnění z roku 2024 rozhodují tři roky od konce původního zdaňovacího období dodavatele.
+Pro změnu ceny plnění z roku 2023 či 2024 rozhodují tři roky od konce původního zdaňovacího období dodavatele.
 Při výpočtu v pozdějším roce proto v opravě prodeje vyplňte `puvodneCtvrtletne`, v opravě nákupu
 `protistranaCtvrtletne`. U nákupu je to údaj o dodavateli. Vlastní období nákupu zadáváte na původním dokladu.
 

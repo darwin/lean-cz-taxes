@@ -5,8 +5,8 @@
 Co model předpokládá, co přebírá ze vstupu a co nepočítá. Formát vstupního souboru a jednotlivá pole popisuje
 [Vstupní JSON](vstup.md), výkladová rozhodnutí [Výkladové otázky](otazky.md).
 
-Roční výpočet DPFO včetně mezd a dohod, pojistného OSVČ, OBZP a paušálního režimu pokrývá roky 2024–2027. Pro roky
-2024–2027 lze samostatně spočítat registraci k DPH i daň z tuzemských dokladů. U DPPO rozhoduje začátek kalendářního,
+Roční výpočet DPFO včetně mezd a dohod, pojistného OSVČ, OBZP a paušálního režimu pokrývá roky 2023–2027. Pro roky
+2023–2027 lze samostatně spočítat registraci k DPH i daň z tuzemských dokladů. U DPPO rozhoduje začátek kalendářního,
 hospodářského nebo kratšího přechodného období. Co se v roce 2027 liší, shrnuje [Rok 2027](#rok-2027). Číselné příklady níže bez
 vyznačeného roku odpovídají výchozímu období 2026.
 
@@ -30,15 +30,34 @@ Začněte u své situace. Podrobnosti o jednotlivých polích najdete v [referen
 
 ## Parametry jednotlivých let
 
-| Vybrané hodnoty | 2024 | 2025 | 2026 | 2027 |
-| --- | ---: | ---: | ---: | ---: |
-| Průměrná mzda pro zákonné limity | 43 967 Kč | 46 557 Kč | 48 967 Kč | 51 663 Kč |
-| Měsíční minimální mzda | 18 900 Kč | 20 800 Kč | 22 400 Kč | 24 900 Kč |
-| Roční hranice vyšší sazby DPFO | 1 582 812 Kč | 1 676 052 Kč | 1 762 812 Kč | 1 859 868 Kč |
-| Měsíční hranice účasti u DPP | nad 10 000 Kč | 11 500 Kč | 12 000 Kč | [12 500 Kč](../sources/esbirka/sb-2026-184/2026-10-13.md) |
-| Paušální záloha prvního pásma po vypořádání změn během roku | 7 498 Kč | 8 716 Kč | 9 162 Kč | 9 661 Kč |
+| Vybrané hodnoty | 2023 | 2024 | 2025 | 2026 | 2027 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Průměrná mzda pro zákonné limity | 40 324 Kč | 43 967 Kč | 46 557 Kč | 48 967 Kč | 51 663 Kč |
+| Měsíční minimální mzda | 17 300 Kč | 18 900 Kč | 20 800 Kč | 22 400 Kč | 24 900 Kč |
+| Roční hranice vyšší sazby DPFO | 1 935 552 Kč | 1 582 812 Kč | 1 676 052 Kč | 1 762 812 Kč | 1 859 868 Kč |
+| Měsíční hranice účasti u DPP | nad 10 000 Kč | nad 10 000 Kč | 11 500 Kč | 12 000 Kč | [12 500 Kč](../sources/esbirka/sb-2026-184/2026-10-13.md) |
+| Paušální záloha prvního pásma po vypořádání změn během roku | 6 208 Kč | 7 498 Kč | 8 716 Kč | 9 162 Kč | 9 661 Kč |
 
 Předpoklady jednotlivých funkcí označuje v kódu komentář `-- MODEL:`.
+
+## Rok 2023
+
+- Hranice vyšší sazby je 48násobek průměrné mzdy ročně a čtyřnásobek měsíčně. Odpočet darů až do 30 %
+  základu zohledňuje i [pozdější změnu](../sources/esbirka/sb-2023-349/2024-01-01.md).
+  [Manžel, student, školkovné a spoření](vstup/rodina.md#rok-2023) mají vlastní vstupy. Podmínky studia,
+  způsobilost výdajů na umístění dítěte a uplatnění jediným poplatníkem potvrzuje zadavatel.
+- Zaměstnanec odvádí na sociální pojištění 6,5 %. Rekreace a zájezdy mají strop 20 000 Kč,
+  uznatelné nepeněžní zdravotní benefity do něj nevstupují. DPP a DPČ mají stejné meze jako v roce 2024.
+- Důchodové pojištění OSVČ vychází z poloviny základu. Měsíční minimum odpovídá 25 % průměrné mzdy
+  u hlavní a 10 % u vedlejší činnosti. Před přehledem se vychází z doložené dřívější zálohy.
+  Bez ní při zahájení počítáme s minimem daného roku. Nižší základ při podání platí už za měsíc podání.
+- Příležitostné příjmy mají hranici 30 000 Kč a příležitostné dary 15 000 Kč od jednoho dárce.
+  U zbytkového druhu příjmu z derivátů se neuplatní osvobození zavedené od roku 2024.
+  Kryptoaktiva nemají časový ani hodnotový test.
+- U [firem](dppo.md#majetek) rozhoduje o sazbě 19 % první den období. Datum zařazení majetku
+  považujeme i za datum pořízení a počátek hospodářského roku za stálý.
+- Pro [DPH](dph.md#obrat-v-roce-2023) doložte obrat od února 2022. Sazbu 21, 15 či 10 % vybírá zadavatel.
+  V [řadě let](vstup/roky.md) se mění pravidla výpočtu i při přenosu stejných částek.
 
 ## Rok 2024
 
@@ -60,7 +79,7 @@ Předpoklady jednotlivých funkcí označuje v kódu komentář `-- MODEL:`.
 ## Korekce podle formulářů
 
 Právní model `CzLaw` počítá přesně podle výkladů popsaných níže. Při [výchozí volbě](vstup.md#korekce-podle-formulářů) `"korekce": "formulare"` používá
-roční výpočet DPFO navíc modul [`CzFixes.Formulare`](../model/CzFixes/Formulare.lean). Korekce dokládají [běhy EPO za období 2024 až 2026](../validation/formulare/dpfdp7-prilohy.json). Pro jiné roky
+roční výpočet DPFO navíc modul [`CzFixes.Formulare`](../model/CzFixes/Formulare.lean). Korekce dokládají [běhy EPO za období 2023 až 2026](overeni.md#pokrytí-podle-roku). Pro jiné roky
 a odhady je použití stejného postupu neověřené. Volba `"korekce": "zadne"` ponechá jen čistý model.
 
 - `formular.vydaje-7` a `formular.vydaje-9` zaokrouhlí výdaje po uplatnění stropu na celé koruny od poloviny nahoru.
@@ -80,7 +99,7 @@ a odhady je použití stejného postupu neověřené. Volba `"korekce": "zadne"`
 
 Vstupy · [Zaměstnání a dohody](vstup/prijmy.md#zaměstnání-a-dohody) · [Samostatná činnost](vstup/prijmy.md#samostatná-činnost)
 
-Při nesplnění paušální daně se za roky 2024 a 2025 důvod k podání přiznání vyhodnotí podle obecných podmínek § 38g. Pro
+Při nesplnění paušální daně se za roky 2023 až 2025 důvod k podání přiznání vyhodnotí podle obecných podmínek § 38g. Pro
 rok 2026 zakládá povinnost přímo odstavec 7.
 
 - Model DPFO pokrývá rezidenta s tuzemskými příjmy a se zahraničními kapitálovými příjmy v obecném základu nebo s volbou
@@ -96,7 +115,7 @@ rok 2026 zakládá povinnost přímo odstavec 7.
   § 38f popisuje následující odrážka. Obecné slevy se uplatní proti dani podle § 16, zbývající roční bonus může snížit
   daň podle § 16a (§ 16ab odst. 2 a 3). Zvláštní sazbu podle § 36 model počítá u tuzemských DPP zadaných do seznamu
   `dpp`.
-- [Výpis brokera](vstup/prijmy.md#výpis-brokera) přijímá za roky 2024–2027 soukromé dividendy jednoho rezidenta
+- [Výpis brokera](vstup/prijmy.md#výpis-brokera) přijímá za roky 2023–2027 soukromé dividendy jednoho rezidenta
   bez souvisejících výdajů. Druh příjmu, datum, kurz, stát a použití smlouvy potvrzuje uživatel.
   Částky v původní měně mají až 20 desetinných míst, kurz až šest. Přepočet se kontroluje na haléře.
   [Směr zaokrouhlení](otazky.md#16-celé-koruny-u-zahraničního-zápočtu)
@@ -117,7 +136,7 @@ rok 2026 zakládá povinnost přímo odstavec 7.
   [Spárované prodeje](vstup/prijmy.md#spárované-prodeje-akcií) vyžadují úplný výpis za rok, přímé nabytí,
   přiřazené náklady a nulovou zahraniční srážku. Výběr kusů a přeměny model neřeší. Celá dávka vázaná
   na opci patří do [vypořádání akciemi](kontrakty.md#vypořádání-akciemi).
-- [Výklady celých Kč](rozhodnuti/0028-2026-12-20-zapocet.md) pro roky 2024–2027 používají společný směr
+- [Výklady celých Kč](rozhodnuti/0028-2026-12-20-zapocet.md) pro roky 2023–2027 používají společný směr
   pro všechny státy, daně i příjmy v porovnání. U ručních výdajů v obecném základu zkoušejí také zaokrouhlení
   obou úhrnů před odečtením. Ručně zadané příjmy v dílčích základech i částky podle § 10 zůstávají pevné.
   Porovnání pokrývá jeden rok a jednoho investora bez spolupráce manželů. Nelze v něm současně měnit
@@ -161,7 +180,7 @@ Vstupy · [Ostatní příjmy](vstup/ostatni.md#ostatní-příjmy)
   u vypsané opce počítáme i přijatou prémii, pokud výklad nečeká na uzavření.
   Vynechané pozice brání celkovému součtu.
   [Porovnání podle plnění](kontrakty.md#porovnání-dopadu-na-daň) spojuje při skutečném převodu práva
-  bod 3 s kryptoaktivy před omezením výdajů. U zbytkového druhu zkouší limit 50 000 Kč na celý úhrn.
+  bod 3 s kryptoaktivy před omezením výdajů. U zbytkového druhu od roku 2024 zkouší limit 50 000 Kč na celý úhrn.
   Pokusy se samostatným druhem a s výdajem propadlé opce nenahrazují individuální posouzení.
 - Přes [přelom let](kontrakty.md#přelom-let) porovnáváme inkaso, přiřazení odkupu k prémii a uzavření
   pozice. Řada přepočte i dřívější roky. Při neznámém původním posouzení prémie zobrazí varování.
@@ -170,7 +189,7 @@ Vstupy · [Ostatní příjmy](vstup/ostatni.md#ostatní-příjmy)
   cenu a související poplatky k roku příjmu z převodu ve všech větvích. Předpokládáme jejich průkaznost.
 - U [vypořádání akciemi](kontrakty.md#vypořádání-akciemi) porovnáváme samostatnou prémii s jejím
   přiřazením k ceně, tržbě či výdajům jediné dávky. Zvlášť doložte datum připsání a budoucí převod.
-- U [derivátů](vstup/ostatni.md#deriváty) přijímá model za roky 2024–2027 roční úhrny jediného potvrzeného
+- U [derivátů](vstup/ostatni.md#deriváty) přijímá model za roky 2023–2027 roční úhrny jediného potvrzeného
   samostatného druhu v § 10. Uživatel potvrzuje zařazení, období, posouzení osvobození i přiřazení výdajů
   ke zdanitelným příjmům (`derivatives.scope`). Model neuplatňuje na tyto úhrny limit 50 000 Kč ani testy
   cenných papírů. Z ročních úhrnů nevyhodnotí jednotlivé kontrakty ani vztah prémie k pořizovací nebo
@@ -197,11 +216,11 @@ Vstupy · [Ostatní příjmy](vstup/ostatni.md#ostatní-příjmy)
   100 000 Kč. Model ho nepočítá a do `cpPrijmy` ani `cpUhrn` nepatří. Pořadí obou testů dokládá Finanční správa jen pro
   cenné papíry, u kryptoaktiv jde o analogii modelu. Zda do úhrnu patří i převody bez nároku na osvobození, zůstává
   otevřené ([otázka 2](otazky.md#2-co-se-počítá-do-limitu-100-000-kč-u-cenných-papírů-a-kryptoaktiv--4-odst-1-písm-t-a-zj)).
-- Limit 50 000 Kč se v tomto modelu vztahuje na úhrn běžných příležitostných příjmů podle § 10 odst. 1 písm. a). Převody
-  podle písm. b) a c) mají jiné podmínky. Zvláštní výdaje zemědělské výroby ani zákonný příjem 1 000 Kč na včelstvo při
-  nejvýše 50 včelstvech nejsou zahrnuty. U zdanitelných prodejů zahrňte prokazatelné výdaje podle § 10 odst. 4 a 5, u
-  papírů také příslušnou nabývací či pořizovací cenu a související poplatky při nákupu a prodeji. Náklady osvobozené
-  části se do daňových výdajů nezapočtou, u částečného osvobození je rozdělte poměrně.
+- Limit 50 000 Kč (v roce 2023 pouze 30 000 Kč) se v tomto modelu vztahuje na úhrn běžných příležitostných příjmů podle
+  § 10 odst. 1 písm. a). Převody podle písm. b) a c) mají jiné podmínky. Zvláštní výdaje zemědělské výroby ani zákonný
+  příjem 1 000 Kč na včelstvo při nejvýše 50 včelstvech nejsou zahrnuty. U zdanitelných prodejů zahrňte prokazatelné
+  výdaje podle § 10 odst. 4 a 5, u papírů také příslušnou nabývací či pořizovací cenu a související poplatky při nákupu
+  a prodeji. Náklady osvobozené části se do daňových výdajů nezapočtou, u částečného osvobození je rozdělte poměrně.
 - Ze zdanitelných převodů jiných věcí podle § 10 odst. 1 písm. b) bodu 3 jsou podporována pouze kryptoaktiva. Rozsah
   společného započtení s jinými věcmi řeší [otázka 5](otazky.md#5-kryptoaktiva-jako-druh-příjmu-v--10).
 - Přehled držených nákupů akcií (`tools/share_lots.py`) prodává vždy celý nákup za zadaný odhad tržní ceny. Částečný
@@ -227,7 +246,7 @@ Vstupy · [Odpočty](vstup/rodina.md#odpočty)
 Úroky připadající na podíl v bytovém družstvu podle novely č. 176/2025 Sb. lze do uznatelného vstupu zahrnout od roku
 2026. Za roky 2024 a 2025 platí pro úroky § 15 odst. 3 a 4 a pro příspěvky na stáří § 15 odst. 5 a 6.
 
-- Za roky 2024 až 2026 lze u darů odečíst až 30 % základu podle § 1 odst. 1 zákona č. 128/2022 Sb. Do `dary` patří
+- Za roky 2023 až 2026 lze u darů odečíst až 30 % základu podle § 1 odst. 1 zákona č. 128/2022 Sb. Do `dary` patří
   doložená hodnota po ověření příjemce, účelu, ocenění a podílu poplatníka na společném daru (§ 15 odst. 1). Model
   ponechává procentní strop přesný až do zaokrouhlení sníženého základu podle § 16 odst. 2. Při základu 300 142 Kč je 30
   % přesně 90 042,60 Kč. Po maximálním odpočtu se zdaní 210 000 Kč. Řádek 46 přiznání je v celých Kč a elektronický
@@ -295,16 +314,16 @@ Vstupy · [Přiznání, platby a peněžní tok](vstup/platby.md#přiznání-pla
 Vstupy · [Zaměstnání a dohody](vstup/prijmy.md#zaměstnání-a-dohody)
 
 - Pojistné zaměstnance a zaměstnavatele počítá model z `mzdyPoMesicich`, `dpp` a `prace`. U každého zaměstnavatele
-  počítá z hrubé mzdy běžné pojistné v pracovním poměru se sazbami 7,1 % a 24,8 % na sociálním pojištění (§ 7 odst. 1
-  zákona č. 589/1992 Sb.) a třetinou z 13,5 % na zdravotním (§ 9 odst. 2 zákona č. 48/1997 Sb.). Pojistné zaokrouhluje
-  každý měsíc.
+  počítá z hrubé mzdy běžné pojistné v pracovním poměru se sazbami 7,1 % (v roce 2023 jen 6,5 %) a 24,8 % na sociálním
+  pojištění (§ 7 odst. 1 zákona č. 589/1992 Sb.) a třetinou z 13,5 % na zdravotním (§ 9 odst. 2 zákona č. 48/1997 Sb.).
+  Pojistné zaokrouhluje každý měsíc.
 - Sociální pojistné se platí do ročního maxima, které se načítá po měsících (§ 15a odst. 1 a 2). Při mzdě 400 000 Kč
   měsíčně zbývá v červnu 2026 základ 350 416 Kč a od července se sociální pojistné neplatí.
-- Mzdu bez prohlášení do rozhodné částky včetně v roce 2024 a pod ní od roku 2025 model daní srážkou a od roku 2027
-  samostatnou zálohou (§ 6 odst. 4 písm. b). Měsíční částka 4 000 Kč v roce 2024, 4 500 Kč v letech 2025 a 2026 a 5 000
-  Kč v roce 2027 vychází z desetiny součinu všeobecného vyměřovacího základu a přepočítacího koeficientu zaokrouhlené na
-  pětisetkoruny dolů (§ 6 odst. 2 zákona č. 187/2006 Sb.). U odhadu použijeme předpokládanou mzdu a zachováme alespoň
-  hranici výchozího období. Ve zkráceném zápisu mezd počítáme s pojištěným pracovním poměrem.
+- Mzdu bez prohlášení do rozhodné částky včetně v letech 2023 a 2024 a pod ní od roku 2025 model daní srážkou a od roku
+  2027 samostatnou zálohou (§ 6 odst. 4 písm. b). Měsíční částka 4 000 Kč v letech 2023 a 2024, 4 500 Kč v letech 2025 a
+  2026 a 5 000 Kč v roce 2027 vychází z desetiny součinu všeobecného vyměřovacího základu a přepočítacího koeficientu
+  zaokrouhlené na pětisetkoruny dolů (§ 6 odst. 2 zákona č. 187/2006 Sb.). U odhadu použijeme předpokládanou mzdu a
+  zachováme alespoň hranici výchozího období. Ve zkráceném zápisu mezd počítáme s pojištěným pracovním poměrem.
   [Finanční správa, dotaz č. 457](https://app.fs.gov.cz/dotazy-verejnosti/dotaz/pouziti-dane-vybirane-srazkou-podle-zvlastni-sazby-dane-pri-nizkem-prijmu-s-odvodem-zdravotniho-a-socialni-pojisteni-4600)
 - U `mzdyPoMesicich` při mzdě pod minimem přebírá model z pole `doplatekZdravotniho`, zda se u tohoto zaměstnavatele
   uplatní celé měsíční minimum a kdo doplatek hradí. Zaměstnanec doplácí 13,5 % z rozdílu mezi minimální a skutečnou
@@ -318,17 +337,17 @@ Vstupy · [Zaměstnání a dohody](vstup/prijmy.md#zaměstnání-a-dohody)
   rozpis zdravotních záloh měsíce, ve kterých zdravotní vyměřovací základ po případném doplatku dosahuje minimální mzdy
   (§ 3 odst. 6 a § 3a odst. 3 písm. b) zákona č. 592/1992 Sb.). Zaměstnání musí pokrýt celý měsíc.
 - [Rozpis vztahů](vstup/prijmy.md#více-vztahů-a-dpč) počítá jednoho tuzemského zaměstnance ve variantě.
-  V letech 2024–2027 sčítá v měsíci po plátcích DPP samostatně, pro zdravotní pojištění DPČ
+  V letech 2023–2027 sčítá v měsíci po plátcích DPP samostatně, pro zdravotní pojištění DPČ
   samostatně a pro sociální všechna zaměstnání malého rozsahu společně. Daň mimo DPP
   vychází ze zúčtovaného příjmu, účast na sociálním pojištění závisí i na sjednané částce.
   U navazujících zaměstnání lze podepsat dvě prohlášení a použít jen jednu měsíční slevu
   ([pokyn GFŘ D-59](https://financnisprava.gov.cz/assets/cs/prilohy/d-sprava-dani-a-poplatku/Pokyn_GFR-D-59.pdf#page=42)).
 - Zákonný nárok, ocenění a splnění podmínek benefitů podle § 6 odst. 9 přebíráme z dokladu. Čerpání u plátce začíná v
-  lednu. V roce 2024 je limit společný i se zdravotními benefity. U rekreace a zájezdů sledujeme do roku 2026 polovinu
-  průměrné mzdy, od roku 2027 samostatných 20 000 Kč. Podporujeme jen uvedené druhy benefitů. Zlomek z limitu ponecháme
-  v rozpisu a pro celočíselnou mzdu zaokrouhlíme měsíční základ nahoru. Ocenění je současně nákladem plátce. Dodatečná
-  odměna v témže roce se pro test účasti z dohody nebo malého rozsahu přiřadí měsíci skončení. Výplata zůstane v měsíci
-  zúčtování.
+  lednu. V roce 2024 je limit společný i se zdravotními benefity. U rekreace a zájezdů sledujeme v letech 2024 až 2026
+  polovinu průměrné mzdy, od roku 2027 samostatných 20 000 Kč. Podporujeme jen uvedené druhy benefitů. Zlomek z limitu
+  ponecháme v rozpisu a pro celočíselnou mzdu zaokrouhlíme měsíční základ nahoru. Ocenění je současně nákladem plátce.
+  Dodatečná odměna v témže roce se pro test účasti z dohody nebo malého rozsahu přiřadí měsíci skončení. Výplata zůstane
+  v měsíci zúčtování.
 - Zdravotní minimum vychází ze sjednocení pojištěných dnů po odečtení výjimek. Zohlední i
   celé měsíce státu v rozpisu záloh OSVČ. Překážku zaměstnavatele zadávejte, pokud vysvětluje
   celý nedoplatek. Při více příčinách ho nedělíme. OBZP vyžaduje samostatný vstup, dny
@@ -398,22 +417,22 @@ Vstupy · [Důchodové pojistné OSVČ](vstup/pojistne.md#důchodové-pojistné-
 - Dvanáct zaokrouhlených dvanáctin převyšuje rozhodnou částku o 7 Kč. Bez jediného započteného měsíce tak vychází
   rozhodná částka záporná, při nulovém počtu měsíců i pro minimum to pojistné neovlivní (věta
   `secondary_without_months_2026`).
-- Při jediném druhu činnosti vychází model z 55 % daňového základu a uplatní příslušné minimum. Podle § 5d se vyměřovací
-  základ zaokrouhlí na celé koruny nahoru. Například při dílčím základu 373 953 Kč a celoroční hlavní činnosti vyjde 55
-  % na 205 674,15 Kč. Pojistné z 205 675 Kč činí 60 058 Kč. Vyšší základ, který si OSVČ může určit (§ 5b odst. 1),
-  přebírá model ze vstupu v roce s jediným druhem činnosti. Dopad na výši důchodu a nemocenské pojištění OSVČ jsou mimo
-  výpočet. Nejnižší měsíční vyměřovací základ činí při hlavní činnosti 35 % průměrné mzdy, tedy 17 139 Kč, a při
-  vedlejší 11 %, tedy 5 387 Kč. Při zahájení po dvaceti kalendářních letech bez SVČ se za hlavní měsíce uplatní nižší
-  základ 12 242 Kč v roce zahájení a dvou následujících letech. Do `pojistne.zahajeniOsvc` zadejte `rok` zahájení a
-  případně `posledniPredchoziRok` výkonu před zahájením. Vynechaný předchozí rok znamená první zahájení. Bez objektu
-  platí obecné minimum. Zproštění záloh po pětileté přestávce trvá jen v roce zahájení a následujícím roce mimo paušální
-  režim. Roční pojistné se vypočte i při zproštění. [ČSSZ k zahájení činnosti](https://www.cssz.gov.cz/web/cz/zalohy-na-pojistne-na-duchodove-pojisteni)
-- Při změně druhu činnosti model podle pokynů ČSSZ zaokrouhluje 55 % z poměrného daňového základu každého pojištěného
-  druhu zvlášť nahoru. Při účasti i za vedlejší činnost porovná tři částky. První je součet obou takto vypočtených
-  základů, druhá je součet minim za hlavní a vedlejší měsíce a třetí je hlavní minimum plus vypočtený základ z vedlejší
-  činnosti. Na nejvyšší z nich uplatní roční maximum. Například při šesti měsících každého druhu a základu 240 000 Kč
-  rozhodne třetí částka, tedy 102 834 + 66 000 = 168 834 Kč. Bez účasti za vedlejší měsíce použije model jen hlavní
-  podíl a jeho minimum. [Pokyny ČSSZ k přehledu za rok 2025, řádky 25 až 27](https://eportal.cssz.cz/documents/20122/35805/OSVC_2025_Pokyny%2Bk%2Bvypln%C4%9Bn%C3%AD.pdf#page=2)
+- Při jediném druhu činnosti vychází model z 55 % (v roce 2023 z 50 %) daňového základu a uplatní příslušné minimum.
+  Podle § 5d se vyměřovací základ zaokrouhlí na celé koruny nahoru. Například při dílčím základu 373 953 Kč a celoroční
+  hlavní činnosti vyjde 55 % na 205 674,15 Kč. Pojistné z 205 675 Kč činí 60 058 Kč. Vyšší základ, který si OSVČ může
+  určit (§ 5b odst. 1), přebírá model ze vstupu v roce s jediným druhem činnosti. Dopad na výši důchodu a nemocenské
+  pojištění OSVČ jsou mimo výpočet. Nejnižší měsíční vyměřovací základ činí při hlavní činnosti 35 % průměrné mzdy, tedy
+  17 139 Kč, a při vedlejší 11 %, tedy 5 387 Kč. Při zahájení po dvaceti kalendářních letech bez SVČ se za hlavní měsíce
+  uplatní nižší základ 12 242 Kč v roce zahájení a dvou následujících letech. Do `pojistne.zahajeniOsvc` zadejte `rok`
+  zahájení a případně `posledniPredchoziRok` výkonu před zahájením. Vynechaný předchozí rok znamená první zahájení. Bez
+  objektu platí obecné minimum. Zproštění záloh po pětileté přestávce trvá jen v roce zahájení a následujícím roce mimo
+  paušální režim. Roční pojistné se vypočte i při zproštění. [ČSSZ k zahájení činnosti](https://www.cssz.gov.cz/web/cz/zalohy-na-pojistne-na-duchodove-pojisteni)
+- Při změně druhu činnosti model podle pokynů ČSSZ zaokrouhluje 55 % (v roce 2023 polovinu) z poměrného daňového základu
+  každého pojištěného druhu zvlášť nahoru. Při účasti i za vedlejší činnost porovná tři částky. První je součet obou
+  takto vypočtených základů, druhá je součet minim za hlavní a vedlejší měsíce a třetí je hlavní minimum plus vypočtený
+  základ z vedlejší činnosti. Na nejvyšší z nich uplatní roční maximum. Například při šesti měsících každého druhu a
+  základu 240 000 Kč rozhodne třetí částka, tedy 102 834 + 66 000 = 168 834 Kč. Bez účasti za vedlejší měsíce použije
+  model jen hlavní podíl a jeho minimum. [Pokyny ČSSZ k přehledu za rok 2025, řádky 25 až 27](https://eportal.cssz.cz/documents/20122/35805/OSVC_2025_Pokyny%2Bk%2Bvypln%C4%9Bn%C3%AD.pdf#page=2)
 - Zákon č. 90/2026 Sb. snížil od 1. 7. 2026 nejnižší měsíční vyměřovací základ při hlavní činnosti ze 40 % na 35 %
   průměrné mzdy. Podle jeho čl. II bodu 5 se roční vyměřovací základ za rok 2026 počítá z nižšího základu ve všech
   měsících. Model proto cituje obě podoby § 14 odst. 5 i přechodné ustanovení ([otázka 6](otazky.md#6-které-znění-platí-pro-rok-2026)).
@@ -540,7 +559,7 @@ Výkladová rozhodnutí modelu (např. „příjem podle § 6 nebo 7“ jako sou
 Vstupy · [Obrat pro registraci k DPH](plany.md#obrat-pro-registraci-k-dph)
 
 Krátký vstup `plneni` počítá obrat dosavadního neplátce z tuzemských zdanitelných služeb včetně přechodu do roku 2025.
-[Evidence dokladů](dph.md) sleduje tuzemskou osobu v letech 2024–2027 včetně přechodu mezi roky. Předchozí stav a rozhodnutí o
+[Evidence dokladů](dph.md) sleduje tuzemskou osobu v letech 2023–2027 včetně přechodu mezi roky. Předchozí stav a rozhodnutí o
 dobrovolné registraci přebíráme ze vstupu. Neřešíme zrušení registrace, návrat po ukončení činnosti ani přeshraniční
 režimy. Zahrnutí osvobozených plnění a mimořádného prodeje majetku řešíme pro obrat. [Finanční správa k plátcovství](https://financnisprava.gov.cz/cs/financni-sprava/novinky/novinky-2025/informace-ke-zmenam-v-platcovstvi-dph-2025)
 
@@ -550,16 +569,16 @@ režimy. Zahrnutí osvobozených plnění a mimořádného prodeje majetku řeš
   Sazbu neodvozujeme z popisu zboží. Zaokrouhlujeme daň jedné položky matematicky na haléře
   a každý součet řádku na koruny. Zaokrouhlení hotovosti patří k úhradě. Při různých sazbách
   zúčtujeme zálohy v původních sazbách a doplatek v sazbě při uskutečnění.
-- Uplatnění plného nároku lze rozložit. Dřívější čerpání je nutné doložit. U přenosu nároku z roku 2024 rozhoduje
+- Uplatnění plného nároku lze rozložit. Dřívější čerpání je nutné doložit. U přenosu nároku z let 2023 a 2024 rozhoduje
   tehdejší období. Bez údaje o podání předpokládáme podání po konci období do uplynutí
   lhůty. Mimo model zůstává poměrný a krácený odpočet, omezení vybraných vozidel, změny nároku
   při registraci, neuhrazené pohledávky a vstupy se samovyměřením. Nabídka přiznání pokrývá
   řádky 1, 2, 40, 41, 46 a 62 až 65. Nezahrnuje doplňující řádky majetku, osvobození ani hlášení.
-- Oprava navazuje na uskutečněné plnění od roku 2024 s jednou sazbou. U nákupu se předpokládá
+- Oprava navazuje na uskutečněné plnění od roku 2023 s jednou sazbou. U nákupu se předpokládá
   celý odpočet v jediném období nebo žádný nárok. Oprava chybné sazby se týká celé položky.
   Předpokládáme povinnost vystavit opravný doklad, u zvýšení čerpání v nejčasnějším období.
   Pro druhou stranu vycházíme ze stejného původního období a bez další volby z měsíčního režimu.
-  Pro změnu ceny u plnění z roku 2024 kontrolujeme skutečnost do tří let od konce původního období
+  Pro změnu ceny u plnění z let 2023 a 2024 kontrolujeme skutečnost do tří let od konce původního období
   dodavatele. Od roku 2025 počítáme sedm let od konce roku. Neřešíme stavení lhůty ani zvláštní režim leasingu.
 - [Srovnání forem](dph.md#porovnání-s-podnikáním) předpokládá stejné plátcovství obou forem,
   doložené inkaso včetně záloh a běžné daňově uznatelné provozní výdaje. U majetku oddělí
@@ -575,7 +594,7 @@ Vstupy · [Platební kalendář](nastroje.md#platební-kalendář)
 - Poslední den lhůty, který připadne na sobotu, neděli nebo svátek, posouvá model na nejbližší pracovní den (§ 33 odst.
   4 daňového řádu, § 23 odst. 3 zákona č. 589/1992 Sb.). Svátky bere ze zákona č. 245/2000 Sb. Velký pátek a Velikonoční
   pondělí zákon jen jmenuje, jejich den model počítá gregoriánským výpočtem Velikonoc (věta `easter_examples` pro roky
-  2024 až 2028).
+  2023 až 2028).
 - Zákon č. 592/1992 Sb. posun splatnosti ani počítání lhůt neupravuje. Zdravotní zálohy, přehled a doplatek model
   posouvá podle § 607 občanského zákoníku a měsíční lhůtu přehledu počítá podle jeho § 605 odst. 2 ([otázka 13](otazky.md#13-posun-splatnosti-zdravotního-pojistného-na-pracovní-den)).
 - Lhůty po skončení roku počítá model podle znění účinného v období výpočtu. Příkaz `terminy` pro fyzické osoby lhůtu
@@ -655,14 +674,14 @@ identifikátory jsou u příslušných komentářů v Leanu. [Formát dokladu](v
 ## Daň z příjmů právnických osob
 
 [Samostatný výpočet](dppo.md) předpokládá běžnou českou rezidentní s.r.o. účtující v Kč, která podává přiznání i při ztrátě.
-Začíná celým měsícem v letech 2024–2027, končí po nejvýše dvanácti měsících. Kratší období předpokládá změnu roku podle
+Začíná celým měsícem v letech 2023–2027, končí po nejvýše dvanácti měsících. Kratší období předpokládá změnu roku podle
 § 38ma odst. 1 písm. c). Bez přeměn, likvidace, nestandardních sazeb, zápočtu zahraniční daně a dalších odpočtů či slev.
 Firma odpovídá za klasifikaci výnosů a nákladů, jejich částky, časové rozlišení, podmínky osvobození a nárok na zápočet
 srážky. Při dalším podání předpokládáme celý rok, nezměněný režim a stejný způsob podání, pokud není zadaný jiný.
 
 U ztrát vycházíme z pořadí celých zdaňovacích období, připouštíme jeden krátký přechod mezi nimi. Změnu vlastnictví a
 nejnižší podíl stejných tržeb potvrzuje uživatel za všechna rozhodná období. Zpětný přepočet předpokládá běžnou sazbu v
-celém předchozím roce od roku 2024 a nepočítá úroky. Při současném podání vyčká na doložení pravomocného stanovení.
+celém předchozím roce od roku 2023 a nepočítá úroky. Při současném podání vyčká na doložení pravomocného stanovení.
 Model nesleduje pozdější změny stanovené daně mezi soubory.
 
 [Odpisy](dppo.md#majetek) pokrývají koupi pro plně zdanitelné podnikání při doloženém zatřídění a způsobilosti k užívání, standardní
@@ -689,7 +708,7 @@ plán neřeší.
 
 ## Propojené roční plány
 
-[Scénáře s ID](propojene-scenare.md) a [výplaty](fond-a-holding.md) pokrývají kalendářní roky 2024 až 2027
+[Scénáře s ID](propojene-scenare.md) a [výplaty](fond-a-holding.md) pokrývají kalendářní roky 2023 až 2027
 a [odhady](vstup/roky.md#rok-bez-vyhlášených-parametrů) s výslovným rokem pravidel a parametry.
 Počítají českou daň a předpokládají doložené oprávnění k jednotlivým volbám.
 Pro propojené výplaty jsou použita shodná pravidla ve všech třech obdobích.

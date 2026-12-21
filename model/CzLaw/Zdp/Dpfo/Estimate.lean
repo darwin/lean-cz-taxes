@@ -17,7 +17,7 @@ def Assumption.grown (amount : Int) (growthPct : Rat) (years : Nat) : Int :=
   ((amount : Rat) * (1 + growthPct / 100) ^ years).ceil
 
 /-- Rozhodny prijem dohody o provedeni prace odhadnuty z prumerne mzdy. -/
--- MODEL: [estimate.agreement] pri pravidlech roku 2024 ponechame pevnou hranici. Od roku 2025
+-- MODEL: [estimate.agreement] pri pravidlech do roku 2024 ponechame pevnou hranici. Od roku 2025
 -- pouzijeme ctvrtinu predpokladane prumerne mzdy zaokrouhlenou na cele petisetkoruny dolu.
 def Assumption.agreementFrom (averageWage : Int) : Int := averageWage / 4 / 500 * 500
 
@@ -28,7 +28,7 @@ def Params.estimate (base : Params) (year : Nat) (averageWage minimumWage : Opti
   let years := year - base.year
   let average := averageWage.getD (Assumption.grown base.averageWage averageGrowthPct years)
   let minimum := minimumWage.getD (Assumption.grown base.minimumWage minimumGrowthPct years)
-  let threshold := if base.period == .tax2024 then agreementThreshold base else Assumption.agreementFrom average
+  let threshold := if base.period.year ≤ 2024 then agreementThreshold base else Assumption.agreementFrom average
   { period := base.period
     assumed := some ⟨year, average, minimum, agreement.getD threshold⟩ }
 

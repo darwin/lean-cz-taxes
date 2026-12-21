@@ -10,6 +10,9 @@ description: Sestav, aktualizuj a porovnej soukromé scénáře českých daní,
 Uživatel může začít jedinou větou. Zjisti, co chce rozhodnout, za který rok a komu mají peníze zůstat.
 Pokud už má plán, přečti ho i s podklady. Na známé údaje se znovu neptej. Když lze rovnou počítat, počítej.
 
+- Pro [rok 2023](../../doc/hranice-modelu.md#rok-2023) zjisti i studium, školkovné a samostatné odpočty
+  na penzi a životní pojištění. Sleva na manžela nevyžaduje malé dítě. U neplátce ověř
+  [obrat od února 2022](../../doc/dph.md#obrat-v-roce-2023). V EPO použij DPFDP6 nebo DPFZC1.
 - Pro [rok 2024](../../doc/hranice-modelu.md#rok-2024) použij přímo vyhlášené období. U vedlejší činnosti
   poblíž rozhodné částky ukaž i čistý výpočet, pokud korekce výdajů ovlivní účast na pojištění.
   Pro [registraci k DPH](../../doc/dph.md#obrat-v-roce-2024)
@@ -183,7 +186,7 @@ nebo výslovně označenými odhady. Pokud soubor již existuje, nejdřív ho p�
 
 ## Přiznání v EPO
 
-Pro DPFO za rok 2024, 2025 nebo 2026 použij [návod k EPO](../../doc/epo.md). Vyber roční scénář, variantu a ověřené podklady.
+Pro DPFO za rok 2023, 2024, 2025 nebo 2026 použij [návod k EPO](../../doc/epo.md). Vyber roční scénář, variantu a ověřené podklady.
 Pracovní XML předej příkazu místní cestou. Nevypisuj obsah XML, identifikační údaje ani přílohy.
 
 - Pro porovnání spusť `./berne epo over SCÉNÁŘ.md PŘIZNÁNÍ.xml --varianta "Skutečnost" --json`.

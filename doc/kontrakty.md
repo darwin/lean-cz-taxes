@@ -79,13 +79,11 @@ Roční výpočet i `kontrakty --striktni` počkají na doplnění. Posouzení n
 
 ### Kontrola mezisoučtů
 
-Ve [smyšlené rekapitulaci](../examples/scenare/rekapitulace.md) lze ověřit 14 mezisoučtů z 21 plateb.
-Při převodu dodržte [den platby a párování řádků](../skills/cz-taxes/references/vypisy.md#podle-kterého-dne-vést-hotovost).
+Ve [smyšlené rekapitulaci](../examples/scenare/rekapitulace.md) lze ověřit 14 mezisoučtů z 21 plateb. Při převodu dodržte [den platby a párování řádků](../skills/cz-taxes/references/vypisy.md#podle-kterého-dne-vést-hotovost).
 
 Z rekapitulace opište dostupné mezisoučty se znaménkem v původní měně. Například u výpisu s
-[jedním řádkem pro všechny srážky](../examples/scenare/srazky.md) ponechte dividendy a náhrady dividend
-zvlášť. Pro srážky z dividend, náhrad a úroků zadejte do `broker.mezisoucty` jeden společný údaj.
-Stejně lze zkontrolovat [dividendy včetně vrácení kapitálu](../skills/cz-taxes/references/vypisy.md#dividendy-včetně-vrácení-kapitálu).
+[jedním řádkem pro všechny srážky](../examples/scenare/srazky.md) ponechte dividendy a náhrady dividend zvlášť. Pro srážky z dividend, náhrad a úroků
+zadejte do `broker.mezisoucty` jeden společný údaj. Stejně lze zkontrolovat [dividendy včetně vrácení kapitálu](../skills/cz-taxes/references/vypisy.md#dividendy-včetně-vrácení-kapitálu).
 
 V [tabulce CSV](../examples/scenare/srazky/mezisoucty.csv) vyplňte na každém řádku buď `druh`, nebo
 `druhy` se seznamem odděleným mezerami. Sloupec `ucet` lze vynechat pro účet `hlavni`.
@@ -222,11 +220,11 @@ Pro `all-costs` musí být navíc ve výpisu skutečný převod jiné opce.
 | `expiry` | Při expiraci koupené opce navíc zkusí výdaj i bez přímého příjmu ve zbytkovém druhu. V prvních dvou větvích je takový výdaj vyřazen před omezením ztráty. |
 | `all-costs` | Vedle skutečného převodu jiné opce ukáže dopad společného zdanitelného druhu i se započtením propadlé prémie. Jde o kontrolní pokus. |
 
-U `mechanism` a `expiry` patří vznik závazku, protisměrný obchod bez převodu práva a konečná peněžní
-plnění do zbytkového druhu. Ten má v letech 2024 a 2025 písmeno q), od roku 2026 r). Uvažované osvobození
-se kontroluje před odečtením výdajů. Při prémii 40 000 Kč a dalších 10 000 Kč je celý úhrn osvobozený.
-Při dalších 15 000 Kč se posuzuje všech 55 000 Kč. U bodu 3 naopak nevstupuje převod práva
-do limitu kryptoaktiv. Ke zdanitelným převodům se přidá až po jejich vlastních testech.
+U `mechanism` a `expiry` patří vznik závazku, protisměrný obchod bez převodu práva a konečná peněžní plnění do
+zbytkového druhu. V roce 2023 jde o jiný příjem bez zvláštního osvobození. Tento druh má v letech 2024 a 2025 písmeno
+q), od roku 2026 r). Uvažované osvobození se kontroluje před odečtením výdajů. Při prémii 40 000 Kč a dalších 10 000 Kč
+je celý úhrn osvobozený. Při dalších 15 000 Kč se posuzuje všech 55 000 Kč. U bodu 3 naopak nevstupuje převod práva do
+limitu kryptoaktiv. Ke zdanitelným převodům se přidá až po jejich vlastních testech.
 
 V `pouziteVyklady` dohledáte přiřazení událostí a poplatků do druhů, osvobození, odmítnuté výdaje a oporu.
 Řádky `bod 3` zahrnují i přidané převody práv. Řádky `derivaty` uvádějí samostatně počítané druhy po osvobození.

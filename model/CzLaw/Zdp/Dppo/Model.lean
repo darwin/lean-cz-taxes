@@ -7,7 +7,9 @@ import CzLaw.ZdravotniPojistne.Obzp.Model
 namespace CzLaw.Zdp.Dppo
 
 /-- § 21 odst. 1: zakladni sazba bezne pravnicke osoby. -/
-def corporateRate : Int := 21
+def corporateRate : Dpfo.Period → Int
+  | .tax2023 => 19
+  | _ => 21
 /-- § 21 odst. 1: zaklad bezne pravnicke osoby se zaokrouhli na cele tisice dolu. -/
 def corporateRounding : Int := 1000
 /-- § 36 odst. 2 pism. b): vyplata podilu rezidentovi z ceske s.r.o. -/
@@ -19,8 +21,8 @@ def corporateBase (profit : Int) : Int :=
   pos profit / corporateRounding * corporateRounding
 
 /-- § 21 odst. 1: dan z upraveneho a zaokrouhleneho zakladu. -/
-def corporateTax (profit : Int) : Int :=
-  corporateBase profit * corporateRate / 100
+def corporateTax (profit : Int) (period : Dpfo.Period := .tax2026) : Int :=
+  corporateBase profit * corporateRate period / 100
 
 /-- § 36 odst. 2 pism. b) a odst. 3: zaklad jedne vyplaty podilu v s.r.o. v celych Kc dolu. -/
 -- MODEL: [company.interest] podil neni predstavovan cennym papirem, bez soubehu vice podilu.
@@ -29,8 +31,8 @@ def dividendBase (amount : Rat) : Int := pos amount.floor
 /-- § 36 odst. 2 pism. b) a odst. 3: jedna vyplata v celych Kc, srazka zaokrouhlena dolu. -/
 def dividendWithholding (payout : Int) : Int := pos payout * dividendRate / 100
 
-def netDistribution (profit : Int) : Int :=
-  let payout := pos profit - corporateTax profit
+def netDistribution (profit : Int) (period : Dpfo.Period := .tax2026) : Int :=
+  let payout := pos profit - corporateTax profit period
   payout - dividendWithholding payout
 
 /-- § 21 odst. 4 ZDP. -/
@@ -55,16 +57,16 @@ structure Assessment where
 
 /-- § 21 odst. 1, 4 a 7, § 23 odst. 2, § 34 odst. 1 a § 38n odst. 1 ZDP.
 Do vymereni vstupuje vysledek se znamenkem, pripadnou ztratu urcime az po upravach. -/
-def assess (profit : Int) (policy : Policy) : Assessment :=
+def assess (profit : Int) (policy : Policy) (period : Dpfo.Period) : Assessment :=
   let adjusted := (profit : Rat) + policy.adjustment
   let capacity := max adjusted 0
   let used := ((forward capacity policy.losses).map (·.used)).sum
   let base := capacity - used
-  let ordinary := corporateTax base.floor
+  let ordinary := corporateTax base.floor period
   let separate := corporateBase policy.separate * separateRate / 100
   ⟨adjusted, max 0 (-adjusted), used, base, corporateBase base.floor, ordinary, separate, ordinary + separate⟩
 
-theorem unchanged (profit : Int) : (assess profit {}).tax = corporateTax profit := by
+theorem unchanged (profit : Int) (period : Dpfo.Period) : (assess profit {} period).tax = corporateTax profit period := by
   have zero : (0 : Rat).floor = 0 := rfl
   simp [assess, forward, Dpfo.applyLosses, Rat.sub_eq_add_neg, Rat.add_zero, corporateTax, corporateBase, pos]
   simp only [Rat.max_def, Rat.intCast_nonpos]
@@ -84,7 +86,7 @@ structure Payroll where
 def payroll (p : Dpfo.Params) (months : Nat) (monthly : Int) : Payroll := Id.run do
   let mut result : Payroll := {}
   for _ in [:months] do
-    let (cs, es) := SocialniPojistne.Zamestnanec.month monthly (SocialniPojistne.Osvc.maximumBase p - result.gross)
+    let (cs, es) := SocialniPojistne.Zamestnanec.month p monthly (SocialniPojistne.Osvc.maximumBase p - result.gross)
     let (ch, eh) := ZdravotniPojistne.Zamestnanec.month monthly
     result := ⟨result.gross + monthly, result.companySocial + cs, result.employeeSocial + es,
                result.companyHealth + ch, result.employeeHealth + eh, result.withheldAdvances + (Dpfo.payslip p monthly true {}).advance⟩
@@ -123,7 +125,7 @@ structure Payout where
 zajistene jinak, nebo ho plati jako osoba bez zdanitelnych prijmu (`uncoveredPremium`). -/
 def payout (p : Dpfo.Params) (profit : Int) (w : Payroll) (person : Dpfo.Personal) (policy : Policy := {}) : Payout :=
   let remaining := profit - w.cost
-  let company := assess remaining policy
+  let company := assess remaining policy p.period
   let ⟨after, available, dividend, retained⟩ := distribution (remaining - company.tax) policy true
   let withheld := dividendWithholding dividend
   let tax := (Dpfo.compute p { employment := w.gross, personal := person, withheld := w.withheldAdvances > 0 }).annualNet
@@ -166,7 +168,11 @@ def bestWage (p : Dpfo.Params) (profit : Int) (months : Nat) (person : Dpfo.Pers
     if best.2 < n then best := (w, n)
   return best
 
-/-- Pri stejne mzde kazdych dalsich 100 000 Kc rozdelitelneho zisku prinese 67 150 Kc cisteho. -/
+/-- § 21 odst. 1 a 7: sazba k prvnimu dni obdobi. -/
+theorem distribution_2023 :
+    corporateTax 1000000 .tax2023 = 190000 ∧ netDistribution 1000000 .tax2023 = 688500 := by decide +kernel
+
+/-- Od roku 2024 pri stejne mzde kazdych dalsich 100 000 Kc rozdelitelneho zisku prinese 67 150 Kc cisteho. -/
 theorem distribution_period {profit : Int} (h : 0 ≤ profit) :
     netDistribution (profit + 100000) = netDistribution profit + 67150 := by
   simp only [netDistribution, corporateTax, corporateBase, dividendWithholding, corporateRate, corporateRounding, dividendRate, pos]

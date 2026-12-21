@@ -236,7 +236,7 @@ theorem sameStart (r : Registration) (early : Bool)
   | none => rfl
   | some d =>
     have h := recent d rfl
-    have ne : d.year.toInt ≠ 2024 := by omega
+    have ne : ¬ d.year.toInt < 2025 := by omega
     cases upper <;> cases early <;> simp [select, Reason.day, Registration.starts, ne]
 
 def april := PlainDate.ofYearMonthDayClip 2026 4 15

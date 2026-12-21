@@ -3,7 +3,9 @@ import CzLaw.Zdp.Dpfo.Params
 namespace CzLaw.Zdp.Dpfo
 
 /-- § 10 odst. 3 pism. c) bod 5: rocni mez prilezitostnych bezplatnych prijmu od jednoho darce. -/
-def occasionalGiftLimit : Int := 50000
+def occasionalGiftLimit : Period → Int
+  | .tax2023 => 15000
+  | _ => 50000
 
 inductive GiftExemption where
   | none | relative | household
@@ -19,13 +21,13 @@ structure ReceivedGift where
   deriving Repr
 
 /-- § 10 odst. 3 pism. c): kazdy darce ma samostatny rocni test prilezitostnych prijmu. -/
-def taxableGifts (gifts : List ReceivedGift) : Int :=
+def taxableGifts (gifts : List ReceivedGift) (p : Params := p2026) : Int :=
   let ordinary := gifts.filter (·.exemption == .none)
   let occasional := ordinary.filter (·.occasional)
   let donors := (occasional.map (·.donor)).eraseDups
   let taxable := donors.map fun donor =>
     let sum := ((occasional.filter (·.donor == donor)).map (·.amount)).sum
-    if sum ≤ occasionalGiftLimit then 0 else sum
+    if sum ≤ occasionalGiftLimit p.period then 0 else sum
   ((ordinary.filter (!·.occasional)).map (·.amount)).sum + taxable.sum
 
 attribute [law_rule] occasionalGiftLimit taxableGifts

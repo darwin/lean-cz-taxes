@@ -6,7 +6,7 @@ import CzLaw.Zdp.PausalniRezim.Band
 
 Rocni pojistne na duchodove pojisteni a prispevek na statni politiku zamestnanosti osoby
 samostatne vydelecne cinne. Ucast na pojisteni urcuje § 10 zakona c. 155/1995 Sb.: hlavni cinnost
-ji zaklada vzdy, vedlejsi az od rozhodne castky. Vymerovacim zakladem je 55 % dilciho zakladu § 7
+ji zaklada vzdy, vedlejsi az od rozhodne castky. Vymerovacim zakladem je v roce 2023 50 %, pote 55 % dilciho zakladu § 7
 z modelu DPFO, nejmene minimalni a nejvyse maximalni vymerovaci zaklad. Podle § 5d se zaklad
 zaokrouhluje na cele koruny nahoru pred vypoctem pojistneho.
 
@@ -33,11 +33,14 @@ a 1,2 % na statni politiku zamestnanosti. -/
 def ratePct : Rat := 29.2
 
 /-- § 5b odst. 1: vymerovaci zaklad cini od roku 2024 nejmene 55 % danoveho zakladu. -/
-def baseSharePct : Nat := 55
+def baseSharePct : WageYear → Nat
+  | .y2023 => 50
+  | _ => 55
 
 /-- § 14 odst. 5 a cl. II bod 5 zakona c. 90/2026 Sb.: minimum pro rocni pojistne
 pri hlavni cinnosti. Zalohy v prvni polovine roku 2026 resi advanceMinimumBase. -/
 def mainMinimumPct : WageYear → Nat
+  | .y2023 => 25
   | .y2024 => 30
   | .y2025 | .y2026 | .y2027 => 35
 
@@ -51,15 +54,17 @@ structure StartHistory where
 
 /-- § 14 odst. 5: rok zahajeni a dva nasledujici roky po dvaceti letech bez SVC. -/
 def StartHistory.reducedMinimum (h : StartHistory) (p : Params) : Bool :=
-  h.startYear ≤ p.year && p.year ≤ h.startYear + 2 && h.previousYear.all (fun y => y + 20 < h.startYear)
+  p.period.year ≥ 2024 && h.startYear ≤ p.year && p.year ≤ h.startYear + 2 && h.previousYear.all (fun y => y + 20 < h.startYear)
 
 /-- § 14 odst. 9: zprosteni zaloh v roce zahajeni a nasledujicim roce po petilete prestavce. -/
 def StartHistory.advanceExempt (h : StartHistory) (p : Params) (flat : Bool) : Bool :=
   p.period.year ≥ 2025 && !flat && 2025 ≤ h.startYear && h.startYear ≤ p.year && p.year ≤ h.startYear + 1 &&
     h.previousYear.all (fun y => y + 5 < h.startYear)
 
-/-- § 14 odst. 5 veta treti: pri vedlejsi cinnosti 11 % prumerne mzdy. -/
-def secondaryMinimumPct : Nat := 11
+/-- § 14 odst. 5 veta treti: pri vedlejsi cinnosti v roce 2023 10 %, pote 11 % prumerne mzdy. -/
+def secondaryMinimumPct : WageYear → Nat
+  | .y2023 => 10
+  | _ => 11
 
 /-- § 15a odst. 5: maximalni vymerovaci zaklad je 48nasobek prumerne mzdy. -/
 def maximumMultiple : Nat := 48
@@ -130,7 +135,7 @@ def participates (p : Params) (a : Activity) (months : Nat) (taxBase : Rat) : Bo
 def monthlyMinimumBase (p : Params) (a : Activity) (reduced : Bool := false) : Int :=
   match a with
   | .main => (percent (if reduced then starterMinimumPct else mainMinimumPct p.wageYear) p.averageWage).ceil
-  | .secondary => (percent secondaryMinimumPct p.averageWage).ceil
+  | .secondary => (percent (secondaryMinimumPct p.wageYear) p.averageWage).ceil
 
 /-- § 5b odst. 2 pism. a) a b): minimalni vymerovaci zaklad je soucin nejnizsiho mesicniho
 vymerovaciho zakladu a poctu mesicu cinnosti. Cl. II bod 5 zakona c. 90/2026 Sb.: za rok 2026 se
@@ -141,8 +146,8 @@ def minimumBase (p : Params) (a : Activity) (months : Nat) (reduced : Bool := fa
 /-- § 15a odst. 5: maximalni vymerovaci zaklad OSVC. -/
 def maximumBase (p : Params) : Int := maximumMultiple * p.averageWage
 
-/-- § 5b odst. 1: nejmene 55 % danoveho zakladu. -/
-def assessmentBase (taxBase : Rat) : Rat := percent baseSharePct taxBase
+/-- § 5b odst. 1: nejmene 50 % danoveho zakladu v roce 2023, pote 55 %. -/
+def assessmentBase (p : Params) (taxBase : Rat) : Rat := percent (baseSharePct p.wageYear) taxBase
 
 /-- § 5b odst. 1 a 2, § 5d a § 15a odst. 5: vymerovaci zaklad zaokrouhleny na cele koruny nahoru,
 omezeny celokorunovym minimem a maximem. Bez ucasti na pojisteni je nulovy. -/
@@ -152,7 +157,7 @@ omezeny celokorunovym minimem a maximem. Bez ucasti na pojisteni je nulovy. -/
 def premiumBase (p : Params) (a : Activity) (months : Nat) (taxBase : Rat)
     (decisiveMonths : Nat := months) (reduced : Bool := false) : Rat :=
   if participates p a decisiveMonths taxBase then
-    min (max ((assessmentBase taxBase).ceil : Rat) (minimumBase p a months reduced)) (maximumBase p)
+    min (max ((assessmentBase p taxBase).ceil : Rat) (minimumBase p a months reduced)) (maximumBase p)
   else 0
 
 /-! ## Pojistne -/
@@ -233,9 +238,13 @@ def settlement (premium advancesPaid refunded : Int) : Int := premium - (advance
 zaklad pri hlavni cinnosti zvyseny o 15 %. -/
 def firstBandIncreasePct : Nat := 15
 /-- § 14 odst. 3 pism. b): mesicni vymerovaci zaklad druheho pasma. -/
-def secondBandMonthlyBase : Int := 28050
+def secondBandMonthlyBase : WageYear → Int
+  | .y2023 => 25500
+  | _ => 28050
 /-- § 14 odst. 3 pism. c): mesicni vymerovaci zaklad tretiho pasma. -/
-def thirdBandMonthlyBase : Int := 42900
+def thirdBandMonthlyBase : WageYear → Int
+  | .y2023 => 39000
+  | _ => 42900
 
 /-- § 14 odst. 3 pism. a) a odst. 13: mesicni vymerovaci zaklad prvniho pasma z daneho nejnizsiho
 mesicniho vymerovaciho zakladu podle § 14 odst. 5 vety prvni, zaokrouhleny na cele Kc nahoru. -/
@@ -246,8 +255,8 @@ zakona c. 90/2026 Sb.: zalohy od 1. 1. 2026 i vymerovaci zaklad za rok 2026 vych
 od 1. 7. 2026, prvni pasmo tedy z nejnizsiho zakladu 35 % prumerne mzdy. -/
 def flatMonthlyBase (p : Params) : Band → Int
   | .first => firstBandMonthlyBase (monthlyMinimumBase p .main)
-  | .second => secondBandMonthlyBase
-  | .third => thirdBandMonthlyBase
+  | .second => secondBandMonthlyBase p.wageYear
+  | .third => thirdBandMonthlyBase p.wageYear
 
 /-- § 14 odst. 1 a 3: mesicni zaloha poplatnika v pausalnim rezimu pro zvolene pasmo. -/
 def flatAdvance (p : Params) (b : Band) : Int := advanceFor (flatMonthlyBase p b)
@@ -302,7 +311,7 @@ def ActivityYear.worked : ActivityYear → Nat
   | .mixed a b => a.worked + b.worked
 
 /-- Mezivysledky pro vypis: rozhodna castka (jen u vedlejsi cinnosti), ucast na pojisteni,
-55 % danoveho zakladu, minimalni a vysledny vymerovaci zaklad a pojistne. -/
+podil danoveho zakladu, minimalni a vysledny vymerovaci zaklad a pojistne. -/
 structure Result where
   decisiveAmount : Option Int
   participates : Bool
@@ -322,7 +331,7 @@ def compute (p : Params) (a : Activity) (months : Nat) (t : Taxpayer)
       | .main => none
       | .secondary => some (decisiveAmount p decisiveMonths)
     participates := participates p a decisiveMonths (partial7 t)
-    assessmentBase := assessmentBase (partial7 t)
+    assessmentBase := assessmentBase p (partial7 t)
     minimumBase := minimumBase p a months reduced
     premiumBase := premiumBase p a months (partial7 t) decisiveMonths reduced
     premium := premium p a months t decisiveMonths reduced }
@@ -346,7 +355,7 @@ def mixedMinimumBase (p : Params) (main secondary : Nat) (secondaryInsured : Boo
 
 /-- § 10 odst. 1 az 3 zakona c. 155/1995 Sb. a § 5b odst. 1 a 2, § 5d, § 7 a § 15a odst. 5
 zakona c. 589/1992 Sb.: ucast za obe casti roku, spolecny vymerovaci zaklad a rocni pojistne. -/
--- MODEL: [mixed.rounding] podle pokynu CSSZ k radkum 25 az 27 zaokrouhlujeme 55 % za kazdy druh cinnosti
+-- MODEL: [mixed.rounding] podle pokynu CSSZ k radkum 25 az 27 zaokrouhlujeme podil zakladu za kazdy druh cinnosti
 -- zvlast. Pro vedlejsi cinnost bez ucasti se do zakladu ani do minima jeji cast nezahrne.
 def computeMixed (p : Params) (main secondary : ActivityMonths) (taxBase : Rat)
     (reduced : Bool := false) : Option Result := do
@@ -355,8 +364,8 @@ def computeMixed (p : Params) (main secondary : ActivityMonths) (taxBase : Rat)
   let (_, income) ← splitTaxBase taxBase main.forParticipation secondary.forParticipation
   let insured := participates p .secondary secondary.forParticipation income
   let (mainBase, secondaryBase) ← splitTaxBase taxBase main.forBase secondary.forBase
-  let mainAssessment := assessmentBase mainBase
-  let secondaryAssessment := if insured then assessmentBase secondaryBase else 0
+  let mainAssessment := assessmentBase p mainBase
+  let secondaryAssessment := if insured then assessmentBase p secondaryBase else 0
   let minimum := mixedMinimumBase p main.forBase secondary.forBase insured secondaryAssessment.ceil reduced
   let base := min (max (mainAssessment.ceil + secondaryAssessment.ceil) minimum) (maximumBase p)
   return {

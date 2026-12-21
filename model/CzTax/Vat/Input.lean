@@ -21,9 +21,11 @@ def requiredMoney (a : InputObj) (k : String) : Except String Rat := do
   if (a.fields.get? k).isNone then throw s!"{a.path}.{k} je povinné"
   centAmount a k
 
-def rate (a : InputObj) (k := "sazba") : Except String Int := do
+def rate (date : PlainDate) (a : InputObj) (k := "sazba") : Except String Int := do
   let n ← requiredAmount a k
-  if n != standardRate && n != reducedRate then throw s!"{a.path}.{k}: očekávám 21 nebo 12"
+  if !(rates date).contains n then
+    let expected := String.intercalate " nebo " ((rates date).map toString)
+    throw s!"{a.path}.{k}: očekávám {expected} podle data {date}"
   return n
 
 def code (a : InputObj) (k : String) (values : List String) : Except String String := do
@@ -42,13 +44,13 @@ structure Item where
 
 def itemKeys := ["sazba", "zarazeni", "puvod", "cena", "sDani", "vedlejsi", "sleva"]
 
-def item (a : InputObj) (taxable := true) : Except String Item := do
+def item (date : PlainDate) (a : InputObj) (taxable := true) : Except String Item := do
   let value ← requiredMoney a "cena"
   let costs ← centAmount a "vedlejsi"
   let discount ← centAmount a "sleva"
   if discount > value + costs then throw s!"{a.path}.sleva převyšuje cenu včetně vedlejších výdajů"
   if !taxable && (a.fields.get? "sazba").isSome then throw s!"{a.path}: osvobozené plnění je bez sazby"
-  return ⟨← if taxable then rate a else pure 0, ← requiredText a "zarazeni", ← requiredText a "puvod",
+  return ⟨← if taxable then rate date a else pure 0, ← requiredText a "zarazeni", ← requiredText a "puvod",
     value, costs, discount, ← requiredFlag a "sDani"⟩
 
 def Item.total (x : Item) := x.value + x.costs - x.discount
@@ -57,9 +59,9 @@ def Item.label (x : Item) : List (String × Json) :=
   [("sazba", toJson x.rate), ("zarazeni", toJson x.classification), ("puvod", toJson x.source),
    ("cena", money x.value), ("sDani", toJson x.gross), ("vedlejsi", money x.costs), ("sleva", money x.discount)]
 
-def invoice (a : InputObj) : Except String Json := do
+def invoice (date : PlainDate) (a : InputObj) : Except String Json := do
   let rows ← (← a.entries "polozky" itemKeys).mapM fun r => do
-    let x ← item r
+    let x ← item date r
     let exact := price x.rate x.gross x.value x.costs x.discount
     let billed := invoiced x.gross exact
     let j := Json.mkObj (x.label ++ amounts billed ++ [("presnyZaklad", exactNumber exact.base),
@@ -68,7 +70,7 @@ def invoice (a : InputObj) : Except String Json := do
   if rows.isEmpty then throw s!"{a.path}.polozky: prázdný doklad"
   let total := sum (rows.map (·.2.1))
   let payment := if ← flag a "hotove" then (rounded total.gross : Rat) else total.gross
-  let groups := [standardRate, reducedRate].filterMap fun n => do
+  let groups := (rates date).filterMap fun n => do
     let lines := rows.filter (·.1 == n)
     guard (!lines.isEmpty)
     return Json.mkObj (("sazba", toJson n) :: amounts (sum (lines.map (·.2.1))))
@@ -101,7 +103,6 @@ def sale (a : InputObj) : Except String Sale := do
     | "osvobozenoOstatni" => pure .exemptOther
     | "prilezitostneDoplnkove" => pure .occasional
     | _ => throw s!"{a.path}.rezim: neznámé zařazení do obratu"
-  let x ← item a (kind == .taxable)
   let delivery ← requiredDate a "datum"
   let issued ← optionalDate a "vystaveno"
   let contract ← optionalDate a "smluvniDen"
@@ -113,13 +114,16 @@ def sale (a : InputObj) : Except String Sale := do
     | _ => throw s!"{a.path}.druh: čekám sluzba, zbozi, dilci nebo dilo"
   if what != .work && contract.isSome then throw s!"{a.path}.smluvniDen je pro dílčí část díla"
   let point := taxPoint what delivery issued contract
-  if point.year.toInt < 2024 || point.year.toInt > 2027 then throw s!"{a.path}: nepodporované období plnění"
+  if point.year.toInt < 2023 || point.year.toInt > 2027 then throw s!"{a.path}: nepodporované období plnění"
+  let x ← item point a (kind == .taxable)
   let payments ← (← a.entries "platby" ["datum", "castka", "urcite", "sazba"]).mapM fun p => do
     let date ← requiredDate p "datum"
     let advance := day date < day point && kind == .taxable
     let certain ← if advance then requiredFlag p "urcite" else pure false
     if !certain && (p.fields.get? "sazba").isSome then throw s!"{p.path}: sazba je jen pro určitou zálohu"
-    let n ← if certain && (p.fields.get? "sazba").isSome then rate p else pure x.rate
+    let n ← if certain && (p.fields.get? "sazba").isSome then rate date p else pure x.rate
+    if certain && (date.year.toInt < 2023 || !(rates date).contains n) then
+      throw s!"{p.path}.sazba: doložte sazbu platnou ke dni zálohy od roku 2023"
     return (⟨date, ← requiredMoney p "castka", certain, n⟩ : Payment)
   return ⟨id, x, kind, category, ← flag a "mimoradnyProdejMajetku", point, delivery, issued, payments⟩
 

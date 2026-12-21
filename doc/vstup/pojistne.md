@@ -85,10 +85,10 @@ Volby vyžadují jediný druh činnosti a běžný režim.
 
 ### Důchodové zálohy
 
-Měsíční rozpis záloh přidá `pojistne.duchodoveZalohy`. Objekt `prehled` uvádí `mesic` podání přehledu v
-běžném roce, `danovyZaklad` předchozího roku a `mesicuVykonu`. Od následujícího měsíce platí záloha z 55 %
-průměrného měsíčního základu, do té doby `dosavadniZaloha`, vždy aspoň ve výši minimální zálohy daného
-měsíce.
+Měsíční rozpis záloh přidá `pojistne.duchodoveZalohy`. Objekt `prehled` uvádí `mesic` podání přehledu v běžném roce,
+`danovyZaklad` předchozího roku a `mesicuVykonu`. V roce 2023 se použije 50 %, při snížení už v měsíci podání. Od roku
+2024 platí od následujícího měsíce záloha z 55 % průměrného měsíčního základu, do té doby `dosavadniZaloha`, vždy aspoň
+ve výši minimální zálohy daného měsíce.
 
 Při základu 600 000 Kč za dvanáct měsíců vychází 8 030 Kč. Seznam `mesice` omezí rozpis na měsíce, za které
 se záloha platí (výchozí celý rok). Volitelné `zaplaceno` doplní řádek doplatku nebo přeplatku proti ročnímu

@@ -33,6 +33,8 @@ def asset (t : Term) (a : InputObj) : Except String (Entry × Json) := do
   let kind ← requiredText a "druh"
   unless ["vec", "stavba", "m1"].contains kind do throw s!"{a.path}.druh: čekám vec, stavba nebo m1"
   let vehicle := kind == "m1"
+  let firstLimited := dayOf 2024 t.start.month 1
+  let limitedVehicle := vehicle && date.toEpochDay.val ≥ firstLimited.toEpochDay.val
   let code ← requiredText a "zatrideni"
   let n := (← requiredAmount a "skupina").toNat
   let some schedule := schedules[n - 1]? | throw s!"{a.path}.skupina musí být 1 až 6"
@@ -40,7 +42,7 @@ def asset (t : Term) (a : InputObj) : Except String (Entry × Json) := do
   let method ← match ← requiredText a "metoda" with
     | "rovnomerna" => pure Method.linear
     | "zrychlena" => pure .accelerated
-    | "mimoradna" => pure .emissionFree
+    | "mimoradna" => pure (if date.year.toInt < 2024 && n == 1 then .extraordinaryFirst else .extraordinary)
     | _ => throw s!"{a.path}.metoda: neznámý způsob odpisování"
   let improvement ← num a "zhodnoceni"
   let suspended ← flag a "prerusit"
@@ -54,20 +56,24 @@ def asset (t : Term) (a : InputObj) : Except String (Entry × Json) := do
       if d == 0 then throw s!"{f.path}: nulový jmenovatel"
       pure ((← requiredAmount f "citatel" : Int) / (d : Rat))
     | _ => do
-      if opening && vehicle && (a.fields.get? "uznano").isNone then throw s!"{a.path}.uznano je povinné"
-      pure ((← num a "uznano" : Int) : Rat)
+      if opening && limitedVehicle && (a.fields.get? "uznano").isNone then throw s!"{a.path}.uznano je povinné"
+      pure (((← optionalAmount a "uznano").getD prev : Int) : Rat)
   let price ← requiredAmount a "cena"
   let costs ← num a "vedlejsi"
   if (!opening && (prev != 0 || years != 0 || improved)) || prev > price + costs || prior > prev ||
-      (vehicle && (prior > vehicleLimit || suspended || date.year.toInt < 2024)) then
+      (limitedVehicle && (prior > vehicleLimit || suspended)) then
     throw s!"{a.path}: neplatný počáteční stav odpisů nebo nepodporované přerušení M1"
-  if method == .emissionFree then
-    if !(← requiredFlag a "prvniOdpisovatel") || !(← requiredFlag a "bezemisni") || kind == "stavba" ||
-        suspended || improvement > 0 || improved || date.year.toInt < 2024 then
-      throw s!"{a.path}: mimořádný odpis vyžaduje první bezemisní vozidlo bez přerušení, zhodnocení patří zvlášť"
+  if [Method.extraordinaryFirst, .extraordinary].contains method then
+    if !(← requiredFlag a "prvniOdpisovatel") || kind == "stavba" || suspended || improvement > 0 || improved then
+      throw s!"{a.path}: mimořádný odpis vyžaduje prvního odpisovatele bez přerušení, zhodnocení patří zvlášť"
+    if date.year.toInt < 2024 then
+      if date.year.toInt < 2020 || n > 2 then
+        throw s!"{a.path}: v letech 2020 až 2023 lze mimořádně odepsat jen skupinu 1 nebo 2"
+    else if !(← requiredFlag a "bezemisni") then
+      throw s!"{a.path}: od roku 2024 vyžaduje mimořádný odpis bezemisní vozidlo"
   let last := sold.getD t.finish
   let c : Card := {
-    schedule, method, building := kind == "stavba", longLife := ← requiredFlag a "nadRok", vehicle,
+    schedule, method, building := kind == "stavba", longLife := ← requiredFlag a "nadRok", limitedVehicle,
     price, costs, improvement, depreciated := prev, years := years.toNat, improved, suspended,
     allowedBefore := prior, sale := sold.isSome, opening, short := t.months < 12,
     monthsBefore := (monthIndex t.start - monthIndex date - 1).toNat
@@ -217,8 +223,8 @@ def lossesJson (t : Term) (a : InputObj) (options : Policy) (r : Assessment) : E
   let waived ← flag a "vzdani"
   let previous ← (← a.entries "zpet" (lossKeys ++ ["zaklad"])).mapM fun x => do
     let (period, distance) ← origin t x
-    if period.start.year.toInt < 2024 || period.months != 12 then
-      throw s!"{x.path}: zpětný přepočet vyžaduje celý rok se shodnou sazbou"
+    if period.start.year.toInt < 2023 || period.months != 12 then
+      throw s!"{x.path}: zpětný přepočet vyžaduje celý rok od roku 2023"
     return (⟨period, distance, ← requiredAmount x "zaklad", ← requiredAmount x "pozadovano", ← changed x⟩ : Previous)
   uniqueIds a.path (previous.map fun x => toString x.term.finish)
   uniqueIds a.path (previous.map fun x => toString x.distance)
@@ -227,13 +233,18 @@ def lossesJson (t : Term) (a : InputObj) (options : Policy) (r : Assessment) : E
   if !previous.isEmpty && assessed.isNone && !together then
     throw "$.zpet vyžaduje stanovenou ztrátu nebo souběžné podání"
   let amounts := backward (min backwardLimit (assessed.getD 0)) previous
+  let backwardRows ← (previous.zip amounts).mapM fun (x, amount) => do
+    let some params := CzLaw.Zdp.Dpfo.Params.ofYear? x.term.start.year.toInt.toNat
+      | throw "$.zpet: nepodporované období pro přepočet daně"
+    let reduction := corporateTax x.capacity params.period - corporateTax (x.capacity - amount) params.period
+    return Json.mkObj [
+      ("obdobi", periodJson x.term), ("pozadovano", toJson x.request), ("uplatneno", toJson amount),
+      ("stejnaCinnostSplnena", toJson x.allowed), ("snizeniDane", toJson reduction)]
   let remainder := assessed.map fun x => if waived then 0 else x - amounts.sum
   return Json.mkObj [
     ("vznikla", exactNumber r.loss), ("stanovena", toJson assessed), ("vzdani", toJson waived),
     ("cekaNaStanoveni", toJson (together && assessed.isNone)), ("zpetCelkem", toJson amounts.sum), ("dostupna", toJson remainder),
-    ("zpet", toJson ((previous.zip amounts).map fun (x, amount) => Json.mkObj [
-      ("obdobi", periodJson x.term), ("pozadovano", toJson x.request), ("uplatneno", toJson amount), ("stejnaCinnostSplnena", toJson x.allowed),
-      ("snizeniDane", toJson (corporateTax x.capacity - corporateTax (x.capacity - amount)))])),
+    ("zpet", toJson backwardRows),
     ("drivejsi", toJson ((options.losses.zip used).map fun (l, use) => Json.mkObj [
       ("obdobi", periodJson l.term), ("stanovena", toJson l.assessed), ("jizPouzito", toJson l.spent),
       ("vzdani", toJson l.waived), ("stejnaCinnostSplnena", toJson l.allowed),
@@ -245,10 +256,10 @@ def command (data : Json) : Except String String := do
   unless (← requiredText a "druh") == "sro" && (← requiredFlag a "rezident") do
     throw "Výpočet DPPO je určen pro běžnou českou rezidentní s.r.o."
   let t ← term a
-  if (CzLaw.Zdp.Dpfo.Params.ofYear? t.start.year.toInt.toNat).isNone then throw "nepodporované období DPPO"
+  let some params := CzLaw.Zdp.Dpfo.Params.ofYear? t.start.year.toInt.toNat | throw "nepodporované období DPPO"
   let profit ← signedAmount a "vysledek"
   let detail ← policy t a
-  let r := assess profit detail.policy
+  let r := assess profit detail.policy params.period
   let ⟨after, available, payout, retained⟩ := distribution (profit - r.tax) detail.policy false
   return (Json.mkObj [
     ("obdobi", periodJson t), ("vysledek", toJson profit), ("polozky", toJson detail.entries),

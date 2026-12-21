@@ -197,7 +197,7 @@ class BrokerTests(ScenarioCase):
             self.assertTrue(out.exists())
 
     def test_holding_period_and_limits(self):
-        for year in (2024, 2025, 2026, 2027):
+        for year in range(2023, 2028):
             def variant(proceeds, acquired=year, sold=2):
                 return sales(s=share(f"{acquired}-01-02", f"{year}-01-0{sold}", proceeds, 80000))
 

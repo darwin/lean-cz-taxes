@@ -4,20 +4,21 @@ namespace CzLaw.Zdp.Dpfo
 
 /-- Obdobi, pro ktera zakon nebo sdeleni stanovilo castku rozhodnou pro ucast z dohody o provedeni prace. -/
 inductive AgreementYear where
-  | y2024 | y2025 | y2026 | y2027
+  | y2023 | y2024 | y2025 | y2026 | y2027
   deriving Repr, DecidableEq
 
-instance : LawPeriod AgreementYear := ⟨fun | .y2024 => 2024 | .y2025 => 2025 | .y2026 => 2026 | .y2027 => 2027⟩
+instance : LawPeriod AgreementYear := ⟨fun | .y2023 => 2023 | .y2024 => 2024 | .y2025 => 2025 | .y2026 => 2026 | .y2027 => 2027⟩
 
 /-- § 7a zakona c. 187/2006 Sb. a rocni sdeleni c. 476/2024 Sb., c. 396/2025 Sb. a c. 184/2026 Sb.: mesicni hranice ucasti. -/
 def AgreementYear.threshold : AgreementYear → Int
-  | .y2024 => 10000
+  | .y2023 | .y2024 => 10000
   | .y2025 => 11500
   | .y2026 => 12000
   | .y2027 => 12500
 
 /-- Obdobi pouzite pro hranici ucasti. -/
 def Period.agreementYear : Period → AgreementYear
+  | .tax2023 => .y2023
   | .tax2024 => .y2024
   | .tax2025 => .y2025
   | .tax2026 => .y2026
@@ -31,9 +32,9 @@ def agreementThreshold (p : Params) : Int :=
 
 abbrev agreementThreshold2026 := agreementThreshold p2026
 
-/-- § 7a odst. 1 zakona c. 187/2006 Sb.: v roce 2024 prijem presahl hranici, od roku 2025 ji dosahl. -/
+/-- § 7a odst. 1 zakona c. 187/2006 Sb.: do roku 2024 prijem presahl hranici, od roku 2025 ji dosahl. -/
 def agreementInsured (p : Params) (income : Rat) : Bool :=
-  if p.period == .tax2024 then income > agreementThreshold p else income ≥ agreementThreshold p
+  if p.period.year ≤ 2024 then income > agreementThreshold p else income ≥ agreementThreshold p
 
 /-- § 36 odst. 2 pism. m): zvlastni sazba z prijmu podle § 6 odst. 4. -/
 def agreementWithholdingRate : Int := 15
@@ -69,7 +70,7 @@ def wageThreshold (p : Params) : Int :=
 
 /-- § 6 odst. 4 pism. b): rozhoduje skutecne zuctovana mzda za mesic u jednoho platce. -/
 def separateWage (p : Params) (gross : Int) (signed : Bool) : Bool :=
-  !signed && 0 < gross && (if p.period == .tax2024 then gross ≤ wageThreshold p else gross < wageThreshold p)
+  !signed && 0 < gross && (if p.period.year ≤ 2024 then gross ≤ wageThreshold p else gross < wageThreshold p)
 
 /-- § 36 odst. 6 a od roku 2027 § 38h odst. 10: spolecna volba pro prijmy podle § 6 odst. 4. -/
 def wageForReturn (p : Params) (gross : Int) (signed includeWithholding : Bool) : Int :=
@@ -107,7 +108,7 @@ theorem agreement_limits_2024 :
     [3999, 4000, 4001].map (fun wage => separateWage p2024 wage false) = [true, true, false] ∧
     agreementInsured p2025 11500 ∧ !separateWage p2025 4500 false := by decide +kernel
 
-theorem wage_thresholds : [p2024, p2025, p2026, p2027].map wageThreshold = [4000, 4500, 4500, 5000] := by
+theorem wage_thresholds : [p2023, p2024, p2025, p2026, p2027].map wageThreshold = [4000, 4000, 4500, 4500, 5000] := by
   decide +kernel
 
 attribute [law_rule] wageThresholdDivisor wageThresholdUnit wageThreshold separateWage wageForReturn separateWageTax

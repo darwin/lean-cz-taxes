@@ -3,7 +3,7 @@
 from dataclasses import dataclass, field
 from decimal import Decimal
 
-from epo_xml import FULL, SHORT
+from epo_xml import FULL, SHORT, OLD_FULL, OLD_SHORT, SHORT_FORMS
 from model_cli import EMPLOYMENT_INPUTS, run_model
 from scenarios import compile_document
 
@@ -63,7 +63,7 @@ class Plan:
 
     def add(self, section, row, xml, label, expected, source="", *, unit="Kč", index=0, active=None, enter=None):
         if isinstance(row, tuple):
-            row = row[self.form == SHORT]
+            row = row[self.form in SHORT_FORMS]
             if row is None:
                 return
         if self.hypothesis and ((section == INCOME and row >= 40) or section in (DEDUCTIONS, CREDITS, PAYMENTS)):
@@ -160,7 +160,7 @@ def income(plan, data, r):
 
 def deductions(plan, data, r):
     add = plan.add
-    full = plan.form == FULL
+    full = plan.form not in SHORT_FORMS
     add(DEDUCTIONS, (46, 25), "S.kc_op15_8", "Uplatněné dary", r["dary"], "odpocty.dary")
     if isinstance(r["dary"], dict):
         plan.gaps.append("Odpočet darů vychází na část koruny. V EPO zvolte celé Kč a ověřte vliv na daň.")
@@ -168,7 +168,10 @@ def deductions(plan, data, r):
         "odpocty.uroky odpocty.urokyStare odpocty.urokyPodilPoLimitu")
     add(DEDUCTIONS, (47, 26), "S.m_uroky", "Doba placení úroků", r["mesiceUroku"] if r["uroky"] else 0,
         "odpocty.urokyMesicu odpocty.urokyStareMesicu odpocty.urokyDomacnostMesicu", unit="měs.")
-    if r["sporeni"]:
+    if plan.year == 2023:
+        add(DEDUCTIONS, (48, 27), "S.kc_op15_12", "Penzijní pojištění a spoření", r["penze"], "odpocty.penze")
+        add(DEDUCTIONS, (49, 28), "S.kc_op15_13", "Životní pojištění", r["zivotniPojisteni"], "odpocty.zivotniPojisteni")
+    elif r["sporeni"]:
         numbers = "48–51" if full else "27–30"
         plan.gaps.append(f"Rozdělte spoření a péči ({r['sporeni']} Kč) na ř. {numbers} podle potvrzení.")
     if data.get("odpocty"):
@@ -198,6 +201,12 @@ def credits(plan, data, r):
         ((68, 41), "Průkaz ZTP/P", "m_ztpp", "kc_op15_1e2", r["ztpp"], 12, "osobni.ztpp")]:
         add(CREDITS, row, "D." + months, name, count if value else 0, source, unit="měs.")
         add(CREDITS, row, "D." + attr, "Sleva · " + name, value)
+    if plan.year == 2023:
+        add(CREDITS, (69, 42), "D.m_stud", "Student", r["mesiceStudia"], "osobni.student osobni.mesiceStudia", unit="měs.")
+        add(CREDITS, (69, 42), "D.kc_stud", "Sleva na studenta", r["student"])
+        add(CREDITS, ("69a", 43), "D.kc_dite_ms", "Sleva za umístění dítěte", r["skolkovne"], "osobni.skolkovne")
+        if r["student"] or r["skolkovne"]:
+            plan.manual.append("Doložte uplatněnou slevu potvrzením o studiu nebo o výdajích za umístění dítěte.")
     add(CREDITS, (70, 44), "D.uhrn_slevy35ba", "Úhrn slev", r["slevy"])
     add(CREDITS, (71, 45), "D.da_slevy35ba", "Daň po slevách", r["poSlevach"])
     months_by_order = {}
@@ -232,7 +241,7 @@ def payments(plan, data, r):
     add = plan.add
     if p["zalohy"] is None:
         plan.gaps.append("Chybí skutečně zaplacené zálohy. Doplňte platby ve scénáři pro kontrolu salda.")
-    if plan.form == SHORT:
+    if plan.form in SHORT_FORMS:
         add(PAYMENTS, 50, "D.kc_vyplbonus", "Vyplacené bonusy", p["bonusy"], prefix + "vyplaceneBonusy")
         add(PAYMENTS, 51, "D.kc_rozdbonus", "Rozdíl bonusu", None if p["bonusy"] is None else r["bonus"] - p["bonusy"])
     add(PAYMENTS, (84, 52), "D.kc_zalzavc", "Sražené zálohy", p["zalohy"],
@@ -248,10 +257,14 @@ def payments(plan, data, r):
 def project(form, year, data, r, sites):
     if r is None:
         raise ValueError("Pro daň rovnou paušální dani model nesestavuje běžné přiznání.")
-    if form == SHORT and (not r["zamestnani"] or r["platby"]["ostatni"] or
+    full, short = (OLD_FULL, OLD_SHORT) if year == 2023 else (FULL, SHORT)
+    form = form or full
+    if form not in (full, short):
+        raise ValueError(f"Pro rok {year} zvolte {full} nebo {short}.")
+    if form == short and (not r["zamestnani"] or r["platby"]["ostatni"] or
                           any(key in data for key in ("osvc", "kapital", "najem", "ostatni", "pausalniRezim",
                                                       "zapocetZahranicniDane", "samostatnyZaklad", "drivejsiZtraty"))):
-        raise ValueError("DPFZC2 vyžaduje jen tuzemské zaměstnání bez dalších příjmů a záloh. Zvolte DPFDP7.")
+        raise ValueError(f"{short} vyžaduje jen tuzemské zaměstnání bez dalších příjmů a záloh. Zvolte {full}.")
     plan = Plan(form, year, data.get("nazev", "1"), sites)
     plan.hypothesis = r.get("hypoteza", "")
     if plan.hypothesis:
@@ -311,8 +324,8 @@ def from_scenario(path, root, name, form, year=None, subject=None):
         raise ValueError("--subjekt patří jen k propojenému plánu.")
     if "roky" in data:
         raise ValueError("Pro přiznání vyberte samostatný roční scénář.")
-    if "odhad" in data or data.get("rok") not in (2024, 2025, 2026):
-        raise ValueError("Mapování EPO je ověřeno pro roční scénáře 2024, 2025 a 2026 bez odhadu pravidel.")
+    if "odhad" in data or data.get("rok") not in (2023, 2024, 2025, 2026):
+        raise ValueError("Mapování EPO je ověřeno pro roční scénáře 2023, 2024, 2025 a 2026 bez odhadu pravidel.")
     if year is not None and data["rok"] != year:
         raise ValueError(f"Nesouhlasí rok. Scénář je pro {data['rok']}, XML pro {year}.")
     if data.get("korekce", "formulare") != "formulare":

@@ -48,7 +48,7 @@ Pomlčka označuje odmítnutou kombinaci. Tabulka ukazuje běžný výpočet bez
 - Propojený rok obsahuje [evidenci DPH](dph.md#evidence-v-propojeném-plánu) firmy Ateliér.
   U samostatné evidence s dalšími údaji pro [srovnání právních forem](dph.md#porovnání-s-podnikáním)
   použijte pouze `otazky` a `dph --formy`.
-- [EPO](epo.md) pracuje s jednou roční variantou za rok 2024, 2025 nebo 2026. V propojeném plánu
+- [EPO](epo.md) pracuje s jednou roční variantou za rok 2023, 2024, 2025 nebo 2026. V propojeném plánu
   uveďte i `--subjekt ID` jedné osoby a `--varianta NÁZEV`.
 
 Při [návratu k plánu](podklady.md#jak-navázat-s-agentem) přidá `otazky --predani` poslední potvrzená pole.
@@ -93,9 +93,9 @@ Použitelnost závisí i na zvoleném souboru a [účelu výpočtu](scenare.md#s
 | `kontrakty SCÉNÁŘ.md` | `contracts` | Pozice, platby před daní a zůstatky účtů | `--koren ADRESÁŘ`, `--varianta NÁZEV`, `--subjekt ID`, `--striktni`, `--json` |
 | `vyklady SCÉNÁŘ.md` | `interpretations` | Porovnání výkladů | `--koren ADRESÁŘ`, `--detail`, `--vety`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--striktni`, `--obe-korekce`, `--json` |
 | `dph SCÉNÁŘ.md` | `vat` | Evidence a výpočet DPH | `--koren ADRESÁŘ`, `--formy`, `--json`, `--subjekt ID`, `--varianta NÁZEV`, `--pripravene` |
-| `epo navod SCÉNÁŘ` | `epo guide` | Návod pro EPO | `--subjekt ID`, `--varianta NÁZEV`, `--koren ADRESÁŘ`, `--formular {DPFDP7,DPFZC2}`, `--vystup SOUBOR`, `--json`, `--html` |
-| `epo export SCÉNÁŘ --vystup SOUBOR` | `epo export` | Soubor XML a potvrzení | `--subjekt ID`, `--varianta NÁZEV`, `--koren ADRESÁŘ`, `--formular {DPFDP7,DPFZC2}`, `--json`, `--zaklad SOUBOR.xml`, `--fu ČÍSLO`, `--nace KÓD` |
-| `epo over SCÉNÁŘ SOUBOR.xml` | `epo check` | Kontrola XML | `--subjekt ID`, `--varianta NÁZEV`, `--koren ADRESÁŘ`, `--formular {DPFDP7,DPFZC2}`, `--vystup SOUBOR`, `--json`, `--html` |
+| `epo navod SCÉNÁŘ` | `epo guide` | Návod pro EPO | `--subjekt ID`, `--varianta NÁZEV`, `--koren ADRESÁŘ`, `--formular {DPFDP7,DPFZC2,DPFDP6,DPFZC1}`, `--vystup SOUBOR`, `--json`, `--html` |
+| `epo export SCÉNÁŘ --vystup SOUBOR` | `epo export` | Soubor XML a potvrzení | `--subjekt ID`, `--varianta NÁZEV`, `--koren ADRESÁŘ`, `--formular {DPFDP7,DPFZC2,DPFDP6,DPFZC1}`, `--json`, `--zaklad SOUBOR.xml`, `--fu ČÍSLO`, `--nace KÓD` |
+| `epo over SCÉNÁŘ SOUBOR.xml` | `epo check` | Kontrola XML | `--subjekt ID`, `--varianta NÁZEV`, `--koren ADRESÁŘ`, `--formular {DPFDP7,DPFZC2,DPFDP6,DPFZC1}`, `--vystup SOUBOR`, `--json`, `--html` |
 | `snimek vytvor SCÉNÁŘ` | `snapshot` | Snímek v JSON, s `--vystup` potvrzení | `--koren ADRESÁŘ`, `--vystup SNÍMEK.json`, `--json`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--vyklady`, `--obe-korekce`, `--ucel ÚČEL`, `--striktni` |
 | `snimek porovnej SNÍMEK.json [NOVÝ.json]` | `compare` | Rozdíly snímků | `--detail`, `--json` |
 | `sestav` | `build` | Výpis sestavení modelu | — |

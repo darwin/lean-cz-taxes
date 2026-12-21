@@ -10,7 +10,8 @@ open Lean CzLaw.Zdp.Dpfo
 
 def advanceCommand (year band : String) (args : List String) : Except String String := do
   let y ← match year with
-    | "2024" => pure WageYear.y2024
+    | "2023" => pure WageYear.y2023
+    | "2024" => pure .y2024
     | "2025" => pure .y2025
     | "2026" => pure .y2026
     | "2027" => pure .y2027
@@ -102,7 +103,7 @@ def deadlinesCommand (data : Json) : Except String String := do
 
 def vatCommand (data : Json) : Except String String := do
   if !(data.getObjVal? "plneni").isOk && !(data.getObjVal? "drivejsiPlatcovstvi").isOk then return ← Vat.command data
-  let root ← inputObj "$" data ["rok", "drivejsiPlatcovstvi", "obrat2023", "plneni"]
+  let root ← inputObj "$" data ["rok", "drivejsiPlatcovstvi", "obrat2022", "obrat2023", "plneni"]
   let year := (← requiredAmount root "rok").toNat
   if (Params.ofYear? year).isNone then throw s!"nepodporované období {year} pro obrat DPH"
   let early ← flag root "drivejsiPlatcovstvi"
@@ -110,14 +111,15 @@ def vatCommand (data : Json) : Except String String := do
   let supplies ← entries.toList.zipIdx.mapM fun (value, i) => do
     let a ← inputObj s!"$.plneni[{i}]" value ["datum", "uplata"]
     let date ← requiredDate a "datum"
-    if date.year.toInt != (year : Int) && !(year == 2025 && date.year.toInt == 2024) then
+    if date.year.toInt != (year : Int) && !(year > 2023 && year ≤ 2025 && date.year.toInt + 1 == (year : Int)) then
       throw s!"{a.path}.datum patří do jiného roku"
     if (a.fields.get? "uplata").isNone then throw s!"{a.path}.uplata je povinná"
     return { date, amount := ← centAmount a "uplata", kind := .taxable, unusualAsset := false : CzLaw.Dph.Tuzemsko.Turn }
-  let prior ← Vat.history root year supplies
-  let s ← Vat.register root year (prior ++ supplies) 12 early
+  let first := Vat.firstYear year supplies
+  let prior ← Vat.history root first year supplies
+  let s ← Vat.register root first year (prior ++ supplies) 12 early
   let day := (s.start.map toString).getD "nevzniká"
-  let limit := if year == 2024 then
+  let limit := if year ≤ 2024 then
     "Přihláška do: " ++ ((s.first.map (toString ∘ CzLaw.Dph.Tuzemsko.application)).getD "nevzniká") ++ "\n"
     else ""
   return s!"Obrat za rok {year}: {fmtAmount s.turnover.turnover} Kč\n{limit}Plátcovství DPH: {day}"
@@ -163,7 +165,7 @@ def companyCommand (data : Json) : Except String String := do
   if wage < p.minimumWage && !explicitZero then throw "rozpočet nebo zadaná mzda nedosahuje minimální mzdy za plný měsíc"
   let pay := if explicitZero then {} else CzLaw.Zdp.Dppo.payroll p months wage
   if profit < pay.cost then throw "mzda a odvody firmy převyšují zisk"
-  let person ← parsePersonal j
+  let person ← parsePersonal p j
   let coveredFlag ← flag j "zdravotniPojisteniJinak"
   let covered := (j.fields.get? "zdravotniPojisteniJinak").isNone || coveredFlag
   let d := CzLaw.Zdp.Dppo.payout p profit {} person policy

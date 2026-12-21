@@ -69,9 +69,13 @@ class AliasTests(ScenarioCase):
         self.assertEqual(self.cli("epo", "navod", source, "--varianta", "Skutečné výdaje", "--json"),
                          self.cli("epo", "guide", source, "--variant", "Skutečné výdaje", "--json"))
 
-    def test_2024(self):
+    def test_earlier_years(self):
+        for year in (2023, 2024):
+            self.check_earlier_year(year)
+
+    def check_earlier_year(self, year):
         path = self.root / "rok.md"
-        path.write_text("```berne\nverze 1\nrok 2024\nvarianta Mzda\n    zamestnani = 1800000\n```\n", encoding="utf-8")
+        path.write_text(f"```berne\nverze 1\nrok {year}\nvarianta Mzda\n    zamestnani = 1800000\n```\n", encoding="utf-8")
         self.assertEqual(self.cli("epo", "navod", path, "--json"), self.cli("epo", "guide", path, "--json"))
         self.assertEqual(self.cli("spocitej", path, "--json"), self.cli("run", path, "--json"))
 

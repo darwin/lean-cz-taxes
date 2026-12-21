@@ -1,13 +1,15 @@
 """Overene otisky verejnych podkladu. Zmeny posuzujeme rucne, kontrola je neprepisuje."""
 
-from epo_xml import FULL, SHORT
+from epo_xml import FULL, SHORT, OLD_FULL, OLD_SHORT, ORDER
 
-SCHEMAS = {form: f"https://adisspr.mfcr.cz/adis/jepo/schema/{form.lower()}_epo2.xsd" for form in (FULL, SHORT)}
+SCHEMAS = {form: f"https://adisspr.mfcr.cz/adis/jepo/schema/{form.lower()}_epo2.xsd" for form in ORDER}
 CSSZ = "https://www.cssz.gov.cz/documents/20143/3201321/"
 FORMS = "https://financnisprava.gov.cz/assets/tiskopisy/"
 
 # XSD sdilime s testy EPO. Otisky PDF overeny 20. 12. 2026.
 HASHES = {
+    SCHEMAS[OLD_FULL]: "bc380d7137aafe49703285687c44c45bf28667ff564281f4c8a99e16be51425c",
+    SCHEMAS[OLD_SHORT]: "81d344bd2c0d3229c5a8cd35e2d58abefe389d15cee4fa479e9c691826bb1c3f",
     SCHEMAS[FULL]: "31da46eee620bd8d72f136345f3387ddaf9ea4ad8be53df6f457370b6d9b8870",
     SCHEMAS[SHORT]: "1f265b785ffccb64f562dc872b0813bada039d671a125cab2880a632de4309cb",
     FORMS + "5405-1_33.pdf": "7cbb7b21f221e41149cb44e4e422be2ec2c6a1ef39b60a0b215b83d7c863968a",

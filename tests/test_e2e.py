@@ -31,8 +31,8 @@ def annual_evidence(year):
     return list(witnesses(evidence["quotes"], manifest(), year)), evidence["vety"]
 
 
-def expect_2024_coverage(result):
-    """Pro puvodni doklady 0019, 0023 a 0024 doplnime jen zmeny souvisejici s rokem 2024."""
+def expect_earlier_periods(result):
+    """Pro puvodni doklady 0019, 0023 a 0024 doplnime jen zmeny souvisejici s roky 2023 a 2024."""
     for doc in snapshots.documents(result):
         citations, catalogue = annual_evidence(doc["rok"])
         rules = doc["pravidla"]
@@ -47,18 +47,22 @@ def expect_2024_coverage(result):
             # Evidence cerpani limitu benefitu a rozsireni platnosti vykladu derivatu.
             key = "CzLaw.Zdp.Mzdy.earnings"
             rules[key] = [q for ids, q in citations if key in ids]
-            doc["vyklady"]["employment.units"]["radek"] = model_notes()["employment.units"]["radek"]
             for row in doc["doklady"]:
                 if "CzLaw.Zdp.Mzdy.exempt" in row["deklarace"]:
                     row["deklarace"] = sorted([*row["deklarace"], key])
                 for view in row.get("pouziteVyklady", []):
                     if view["otazka"] == "derivatives.grouping":
-                        view["roky"].insert(0, 2024)
-        # K puvodnim obdobim korekce zahranicniho zapoctu pribyl beh EPO za rok 2024.
+                        view["roky"][:0] = [2023, 2024]
+        # Posunuly se radky v definicich. U jednotlivych vykladu nadale kontrolujeme soubor i obsah.
+        for key, entry in doc["vyklady"].items():
+            entry["radek"] = model_notes()[key]["radek"]
+        # Vsechny tri korekce dokladaji i vypocty DPFDP6.
         for row in doc["doklady"]:
             for correction in row.get("korekce", []):
                 if correction["id"] == "formular.koeficient-zapoctu" and correction["overenoProObdobi"] == [2025, 2026]:
                     correction["overenoProObdobi"].insert(0, 2024)
+                if correction["overenoProObdobi"] == [2024, 2025, 2026]:
+                    correction["overenoProObdobi"].insert(0, 2023)
         # Vazby na vety i jejich zdrojove polohy odpovidaji dnesnimu katalogu Leanu.
         proofs.attach(doc, catalogue)
 
@@ -194,7 +198,7 @@ class E2ETests(unittest.TestCase):
                 if folder.parent.name in ("0019", "0023", "0024") and expected["model"]["manifest"] == MANIFEST_2025_2027:
                     # Archiv zustane beze zmen. Po doplneni ocekavanych rozdilu porovname cely otisk.
                     original = deepcopy(expected["vysledek"])
-                    expect_2024_coverage(expected["vysledek"])
+                    expect_earlier_periods(expected["vysledek"])
                     if folder.parent.name in ("0023", "0024"):
                         self.assertTrue(expect_unverified_cash(expected["vysledek"]))
                     self.assertFalse(comparison["shodaVysledku"])

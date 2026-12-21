@@ -59,12 +59,12 @@ def restoredBase (paid : Int) : Int := pos paid * 100 / (100 - dividendRate)
 /-- § 17 odst. 1 pism. f), § 20b odst. 1, § 23 odst. 4, § 38f odst. 2 a 8 ZDP.
 -- MODEL: [holding.foreign] vstup doklada osvobozeni nebo samostatny zaklad, smluvni sazbu
 -- a zaplacenou dan. Pro samostatny zaklad bez souvisejicich vydaju pocitame prosty zapocet po statech. -/
-def linkedAssessment (profit : Int) (policy : Policy) (excluded : Int) (costs : Rat)
+def linkedAssessment (period : Dpfo.Period) (profit : Int) (policy : Policy) (excluded : Int) (costs : Rat)
     (foreign : List Dpfo.ForeignIncome) : Assessment × Rat :=
   let separate := (foreign.map (·.income)).sum
   let r := assess profit { policy with
     adjustment := policy.adjustment + costs - excluded
-    separate := policy.separate + separate }
+    separate := policy.separate + separate } period
   let credit := Dpfo.foreignCredit r.separate (policy.separate + separate) foreign
   let due := ((r.separate : Rat) - credit).ceil
   ({ r with separate := due, tax := r.ordinary + due }, credit)

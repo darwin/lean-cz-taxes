@@ -1,7 +1,7 @@
 {
   "zdroj": {
     "druh": "formular",
-    "nazev": "EPO, přiznání k dani z přidané hodnoty za roky 2024 a 2026, oddíl C",
+    "nazev": "EPO, přiznání k dani z přidané hodnoty za roky 2023, 2024 a 2026, oddíl C",
     "struktura": "DPHDP3 03.01.04 z 11. 8. 2026",
     "url": "https://adisspr.mfcr.cz/pmd/epo/novy/DPH_DP3"
   },
@@ -15,6 +15,8 @@
       "nazev": "Řádek 1, daň",
       "model": "priznani[0].radky.1.dan"
     },
+    "2z": {"nazev": "Řádek 2, základ", "model": "priznani[0].radky.2.zaklad"},
+    "2d": {"nazev": "Řádek 2, daň", "model": "priznani[0].radky.2.dan"},
     "40z": {
       "nazev": "Řádek 40, základ",
       "model": "priznani[0].radky.40.zaklad"
@@ -45,6 +47,16 @@
     }
   },
   "priklady": [
+    {
+      "nazev": "Únor 2023, vlastní daň",
+      "popis": "Do oddílu C se zadaly základy a částky daně. Na řádku 2 jsou společně základy 1 000 Kč při sazbě 15 % a 2 000 Kč při sazbě 10 %. EPO dopočítalo řádky 46 a 62 až 65.",
+      "obdobi": 2023,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2023,
+      "vstup": {"rok": 2023, "platceOd": "2023-02-01", "prodeje": [{"id": "servis", "druh": "sluzba", "datum": "2023-02-24", "vystaveno": "2023-02-25", "sazba": 21, "zarazeni": "Servis počítače", "puvod": "Objednávka A", "sDani": false, "cena": 10000}, {"id": "prodej15", "druh": "zbozi", "datum": "2023-02-24", "vystaveno": "2023-02-25", "sazba": 15, "zarazeni": "Doložená snížená sazba", "puvod": "Objednávka A", "sDani": false, "cena": 1000}, {"id": "prodej10", "druh": "zbozi", "datum": "2023-02-24", "vystaveno": "2023-02-25", "sazba": 10, "zarazeni": "Doložená snížená sazba", "puvod": "Objednávka A", "sDani": false, "cena": 2000}], "nakupy": [{"id": "dily", "datum": "2023-02-17", "doruceno": "2023-02-18", "ucel": "plny", "zaklad": 4000, "dan": 840, "sazba": 21, "zaplaceno": "2023-02-19", "uplatneni": [{"obdobi": "2023-02-28", "castka": 840}]}], "obrat2022": []},
+      "hodnoty": {"1z": 10000, "1d": 2100, "2z": 3000, "2d": 350, "40z": 4000, "40d": 840, "46": 840, "62": 2450, "63": 840, "64": 1610, "65": 0},
+      "zadano": {"1z": 10000, "1d": 2100, "40z": 4000, "40d": 840, "2z": 3000, "2d": 350}
+    },
     {
       "nazev": "Únor 2024, vlastní daň",
       "popis": "Do oddílu C se zadaly oba základy a částky daně. EPO dopočítalo řádky 46 a 62 až 65. Volba období dokladů je vstupem modelu.",

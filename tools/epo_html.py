@@ -7,7 +7,7 @@ from pathlib import Path
 from epo import formatted
 from epo_form import Form, annotation
 from epo_transfer import STATES
-from epo_xml import SHORT, encode
+from epo_xml import SHORT_FORMS, encode
 from presentation import signed
 
 HERE = Path(__file__).parent
@@ -69,7 +69,7 @@ def render(data):
     label = "Jen neshody" if check else "Jen k vyplnění"
     title = f"{data['formular']} · {data['rok']} · {escape(data['varianta'])}"
     links, sheet = Form(data).render()
-    short = data["formular"] == SHORT
+    short = data["formular"] in SHORT_FORMS
     form_title = "Daň z příjmů fyzických osob" + (" ze závislé činnosti" if short else "")
     remark = "".join(f'<p class="note">{escape(text)}</p>' for text in data["poznamky"])
     quick = "Další neshoda" if check else "Další vstup"

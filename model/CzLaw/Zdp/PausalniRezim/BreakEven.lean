@@ -135,7 +135,7 @@ inductive Children where
   deriving DecidableEq
 
 def family (spouse : Bool) (n : Children) : Personal :=
-  { spouseWithToddler := spouse, children := kids (match n with
+  { claimSpouse := spouse, children := kids (match n with
     | .none => [] | .one => [false] | .two => [false, false] | .three => [false, false, false]) }
 
 private def byBand (b : Band) (first second third : Int) : Int :=

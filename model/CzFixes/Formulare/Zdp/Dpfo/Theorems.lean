@@ -31,6 +31,13 @@ theorem prepare_whole (t : Taxpayer)
       simp [h line mem]
   simp [prepare, empty, rentChanges, r]
 
+/-- Za rok 2023 zvedne zaokrouhleni vydaju zaklad o dvacet haleru na rozhodnou castku. -/
+theorem secondary_threshold_2023 :
+    let t : Taxpayer := { selfEmployed := { trade := 241942 } }
+    partial7 t = 96776.8 ∧ premium p2023 .secondary 12 t = 0 ∧
+    partial7 (prepare t).1 = 96777 ∧ premium p2023 .secondary 12 (prepare t).1 = 14132 := by
+  decide +kernel
+
 /-- Za rok 2024 je opraveny zaklad z EPO presne na hranici ucasti podle prehledu CSSZ. -/
 theorem secondary_threshold_2024 :
     let t : Taxpayer := { selfEmployed := { trade := 263799 } }

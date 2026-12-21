@@ -1,0 +1,43 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "Finanční správa, měsíční zálohy podle pásma paušálního režimu v roce 2023",
+    "url": "https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/informace-stanoviska-a-sdeleni/2022/informace-fo-zmeny-v-zakone-o-danich-z-prijmu-2023"
+  },
+  "prikaz": "pausalni-zaloha",
+  "radky": {
+    "dan": {"nazev": "Záloha na daň z příjmů", "model": "daň"},
+    "duchodove": {"nazev": "Záloha na důchodové pojistné", "model": "důchodové"},
+    "zdravotni": {"nazev": "Záloha na zdravotní pojistné", "model": "zdravotní"},
+    "celkem": {"nazev": "Měsíční paušální záloha celkem", "model": "celkem"}
+  },
+  "priklady": [
+    {
+      "nazev": "Rok 2023, 1. pásmo",
+      "popis": "Měsíční částky v 1. pásmu podle tabulky pro rok 2023.",
+      "obdobi": 2023,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2023,
+      "vstup": {"rok": 2023, "pasmo": 1},
+      "hodnoty": {"dan": 100, "duchodove": 3386, "zdravotni": 2722, "celkem": 6208}
+    },
+    {
+      "nazev": "Rok 2023, 2. pásmo",
+      "popis": "Měsíční částky v 2. pásmu podle tabulky pro rok 2023.",
+      "obdobi": 2023,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2023,
+      "vstup": {"rok": 2023, "pasmo": 2},
+      "hodnoty": {"dan": 4963, "duchodove": 7446, "zdravotni": 3591, "celkem": 16000}
+    },
+    {
+      "nazev": "Rok 2023, 3. pásmo",
+      "popis": "Měsíční částky v 3. pásmu podle tabulky pro rok 2023.",
+      "obdobi": 2023,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2023,
+      "vstup": {"rok": 2023, "pasmo": 3},
+      "hodnoty": {"dan": 9320, "duchodove": 11388, "zdravotni": 5292, "celkem": 26000}
+    }
+  ]
+}

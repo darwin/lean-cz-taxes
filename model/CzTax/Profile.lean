@@ -262,7 +262,7 @@ def Variant.annualEmployment (v : Variant) (p : Params) : Int :=
 
 /-- § 38a odst. 5: podil zamestnani pro zalohy bez prijmu, ze kterych platce nemel srazet zalohy. -/
 def Variant.employmentShare (v : Variant) (p : Params) (t : Taxpayer) : Rat :=
-  advanceShare t (withoutAdvanceDuty p (v.includedSeparate p))
+  advanceShare t (withoutAdvanceDuty p (v.includedSeparate p)) p
 
 /-- § 38g a § 7a: prijmy v samostatnem zakladu zustavaji zdanitelnymi prijmy § 8. -/
 def Variant.forIncomeTests (v : Variant) : Taxpayer :=

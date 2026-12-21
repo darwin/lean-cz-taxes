@@ -1,7 +1,7 @@
 {
   "zdroj": {
     "druh": "uredni-priklad",
-    "nazev": "Finanční správa, tiskové zprávy k lhůtám přiznání za roky 2024 a 2025 a k oznámením o paušálním režimu pro roky 2024 až 2027",
+    "nazev": "Finanční správa, lhůty přiznání za roky 2023 až 2025 a k oznámením o paušálním režimu pro roky 2024 až 2027",
     "url": "https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2026/pausalni-dan-2027-nove-zalohy-a-moznost-eet-off"
   },
   "prikaz": "terminy",
@@ -11,6 +11,26 @@
     "prvniZaloha": {"nazev": "Splatnost lednové paušální zálohy", "model": "pausalniZalohy[0].den"}
   },
   "priklady": [
+    {
+      "obdobi": 2023,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2023,
+      "nazev": "Přiznání za rok 2023 v základní lhůtě",
+      "url": "https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/dotazy-a-odpovedi/dan-z-prijmu-fyzickych-osob/aktualne-k-dani-z-prijmu-fyzickych-osob-2023",
+      "popis": "Poslední den základní lhůty po Velikonočním pondělí.",
+      "vstup": {"rok": 2023, "lhutaPriznani": 3},
+      "hodnoty": {"priznani": "2024-04-02"}
+    },
+    {
+      "obdobi": 2023,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2023,
+      "nazev": "Přiznání za rok 2023 elektronicky po základní lhůtě",
+      "url": "https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/dotazy-a-odpovedi/dan-z-prijmu-fyzickych-osob/aktualne-k-dani-z-prijmu-fyzickych-osob-2023",
+      "popis": "Podání elektronicky po základní lhůtě.",
+      "vstup": {"rok": 2023, "lhutaPriznani": 4},
+      "hodnoty": {"priznani": "2024-05-02"}
+    },
     {
       "obdobi": 2024,
       "overeno": "2026-12-21",

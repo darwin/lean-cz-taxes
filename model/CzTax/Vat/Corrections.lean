@@ -59,8 +59,8 @@ def corrections (regime : Regime) (a : InputObj) (refs : List Reference) : Excep
     let learned ← requiredDate x "zjisteno"
     let receipt ← requiredDate x "doruceno"
     if day fact < day r.date || day issued < day fact || day effort < day issued || day learned < day fact ||
-        day receipt < day issued || fact.year.toInt > 2027 || r.date.year.toInt < 2024 then
-      throw s!"{x.path}: nesouhlasí data opravy nebo období mimo roky 2024–2027"
+        day receipt < day issued || fact.year.toInt > 2027 || r.date.year.toInt < 2023 then
+      throw s!"{x.path}: nesouhlasí data opravy nebo období mimo roky 2023–2027"
     let previous := result.filter (·.original == original)
     if previous.any (day ·.fact > day fact) || (error && !previous.isEmpty) ||
         previous.any (·.error) then
@@ -74,14 +74,14 @@ def corrections (regime : Regime) (a : InputObj) (refs : List Reference) : Excep
     if value ≤ 0 || (decrease && value > openAmount.base) then throw s!"{x.path}: neplatná výše opravy"
     let (seller, buyer) := correctionDates r.date fact effort learned receipt error decrease
     let input := r.turn.isNone
-    let n ← if error then rate x "spravnaSazba" else pure r.rate
+    let n ← if error then rate r.date x "spravnaSazba" else pure r.rate
     if !error && (x.fields.get? "spravnaSazba").isSome then throw s!"{x.path}: zachovejte původní sazbu"
     if error && n == r.rate then throw s!"{x.path}: správná sazba se neliší"
     let revised := invoiced false (price n false value 0 0)
     let change := if error then revised.minus openAmount else correction r.rate openAmount value decrease
     let correctedBuyer := if error then inputCorrectionDay r.originalPeriod receipt (change.tax > 0) else buyer
     let useDate := if input then correctedBuyer else seller
-    let historical := r.date.year.toInt == 2024 && regime.year != 2024
+    let historical := r.date.year.toInt < 2025 && regime.year != r.date.year.toInt.toNat
     let other ← if input && historical then requiredFlag x "protistranaCtvrtletne"
       else flag x "protistranaCtvrtletne"
     let originalQuarter ← if input then pure other

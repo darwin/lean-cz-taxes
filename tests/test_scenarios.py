@@ -356,8 +356,8 @@ varianta Nabídka z Plán
         catalogue = json.loads(self.cli("zaloz", "--seznam", "--json"))["sablony"]
         choices = {item["sablona"]: item["roky"] for item in catalogue}
         self.assertEqual(set(choices), {p.stem for p in paths})
-        self.assertEqual(choices["roky"], [2024, 2025, 2026])
-        self.assertEqual(choices["zamestnani"], [2024, 2025, 2026, 2027])
+        self.assertEqual(choices["roky"], [2023, 2024, 2025, 2026])
+        self.assertEqual(choices["zamestnani"], [2023, 2024, 2025, 2026, 2027])
         for path, year in ((p, y) for p in paths for y in choices[p.stem]):
             with self.subTest(template=path.name, year=year):
                 args = ["zaloz", "--sablona", path.stem, "--rok", str(year)]
@@ -479,6 +479,20 @@ varianta Nabídka z Plán
         difference = self.cli("porovnej", path)
         self.assertIn("100 000 → 100 001", difference)
         self.assertIn("čistý tok nelze porovnat", difference)
+
+    def test_years_from_2023(self):
+        years = json.loads(self.cli("roky", EXAMPLES / "roky-2023.md", "--json"))["roky"]
+        self.assertEqual([y["rok"] for y in years], list(range(2023, 2028)))
+        self.assertEqual([y["ztraty"] for y in years], [
+            [], [{"rok": 2023, "uplatneno": 50000, "proDalsiRok": 30000}],
+            [{"rok": 2023, "uplatneno": 30000, "proDalsiRok": 0}], [], []])
+        second = years[1]["vstup"]["pojistne"]
+        self.assertEqual(second["duchodoveZalohy"]["dosavadniZaloha"], 2944)
+        self.assertEqual(second["zdravotniZalohy"]["prehled"]["vymerovaciZaklad"], 241944)
+        for y in years:
+            one, = run_model({"rok": y["rok"], "korekce": "zadne", "varianty": [y["vstup"]]})["varianty"]
+            self.assertEqual(one["castky"], y["castky"])
+        self.assertEqual(years[2]["vstup"]["pojistne"]["duchodoveZalohy"]["dosavadniZaloha"], 3852)
 
     def test_years_from_2024(self):
         path = EXAMPLES / "roky-2024.md"

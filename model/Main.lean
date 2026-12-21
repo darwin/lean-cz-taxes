@@ -99,11 +99,12 @@ def main (args : List String) : IO UInt32 := do
     return 0
   | ["korekce"] =>
     IO.println (toJson (CzFixes.Formulare.Zdp.Dpfo.rules.map fun r => Json.mkObj [("id", toJson r.id),
-      ("doklad", toJson r.evidence), ("overenoProObdobi", toJson r.periods)])).compress
+      ("doklad", toJson (r.evidence 2026)), ("overenoProObdobi", toJson r.periods),
+      ("dokladyPodleRoku", Json.mkObj (r.periods.map fun year => (toString year, toJson (r.evidence year))))])).compress
     return 0
   | ["vety"] => IO.println Proofs.catalogue; return 0
   | ["radky"] =>
-    IO.println (toJson (allRowLabels p2027)).compress
+    IO.println (toJson allRowLabels).compress
     return 0
   | ["dppo", path] | ["sro", path] | ["dph", path] | ["terminy", path] | ["rozbal", path] | ["broker", path] | ["kontrakty", path]
   | ["propojene", path] | ["--linked-epo", path] | ["--linked-bundle", path] | ["uroky", path] | ["--views", path] =>
@@ -160,6 +161,7 @@ def main (args : List String) : IO UInt32 := do
         IO.print result.stdout
         return 0
       let (taxVersion, healthVersion, pensionVersion) := match p.period with
+        | .tax2023 => ("1. 10. 2023", "23. 9. 2023", "1. 2. 2023")
         | .tax2024 => ("1. 8. 2024", "1. 7. 2024", "1. 7. a 19. 12. 2024")
         | .tax2025 => ("1. 10. 2025", "1. 7. 2025", "1. 7. a 1. 9. 2025")
         | .tax2026 => ("1. 8. 2026", "1. 11. 2026", "1. 11. 2026")

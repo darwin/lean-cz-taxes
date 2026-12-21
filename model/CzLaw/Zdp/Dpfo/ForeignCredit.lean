@@ -54,8 +54,8 @@ def computeCredited (p : Params) (t : Taxpayer) (separateIncome : Option Int)
     (general separate : List ForeignIncome) (generalRatio : Rat → Rat := id) : CreditedResult :=
   let rb := reducedBase t p
   let d16 := tax16 p rb
-  let generalCredit := foreignCredit d16 (taxBase t) general generalRatio
-  let c := credits35ba t.personal
+  let generalCredit := foreignCredit d16 (taxBase t p) general generalRatio
+  let c := credits35ba t.personal p
   let after := pos (((d16 : Rat) - generalCredit).ceil - c)
   let cb := childBenefit t.personal
   let cc := min cb after
@@ -67,11 +67,11 @@ def computeCredited (p : Params) (t : Taxpayer) (separateIncome : Option Int)
   let (calculated, bonus) := match separateIncome with
     | none => (after - cc, bonus)
     | some amount => offsetSeparate (after - cc) bonus (((separateTax amount : Rat) - separateCredit).ceil)
-  let income := match separateIncome with | none => taxableIncome t | some amount => taxableIncome t + amount
+  let income := match separateIncome with | none => taxableIncome t p | some amount => taxableIncome t p + amount
   let due := assessedTax t.withheld income calculated
   { result := {
       partial6 := partial6 t, partial7 := partial7 t, partial8 := partial8 t, partial9 := partial9 t,
-      partial10 := partial10 t, unusedLoss := unusedLoss t, taxBase := taxBase t, deductions := deductions t p,
+      partial10 := partial10 t p, unusedLoss := unusedLoss t p, taxBase := taxBase t p, deductions := deductions t p,
       reducedBase := rb, tax16 := d16, credits35ba := c, taxAfterCredits := after,
       childBenefit := cb, childCredit := cc, annualBonus := bonus, taxComputed := calculated, taxDue := due,
       annualNet := due - bonus }
@@ -139,7 +139,7 @@ theorem computeCredited_unclaimed_nonneg (p : Params) (t : Taxpayer) (s : Option
     (general separate : List ForeignIncome) (ratio : Rat → Rat)
     (hg : ∀ f ∈ general, 0 ≤ f.taxPaid) (hs : ∀ f ∈ separate, 0 ≤ f.taxPaid) :
     0 ≤ (computeCredited p t s general separate ratio).unclaimed := by
-  have g := foreignCredit_le_paid (tax16 p (reducedBase t p)) (taxBase t) general ratio hg
+  have g := foreignCredit_le_paid (tax16 p (reducedBase t p)) (taxBase t p) general ratio hg
   simp only [computeCredited, List.map_append, List.sum_append]
   cases s with
   | none =>

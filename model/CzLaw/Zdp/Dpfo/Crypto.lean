@@ -42,7 +42,7 @@ def HoldingGroup.taxable (g : HoldingGroup) (ratio : Rat) : Transfers :=
 /-- § 10 odst. 1 pism. b) bod 3 a § 4 odst. 3: v roce 2025 je strop spolecny pro podily, CP a kryptoaktiva, pote jen pro kryptoaktiva.
 -- MODEL: [cap2025.order] hodnotove osvobozeni predchazi casovemu testu. Podily hodnotovy test nemaji. -/
 def holdingTransfers (p : Params) (shares crypto interests : HoldingGroup) : Transfers × Transfers × Transfers :=
-  if p.period == .tax2024 then
+  if p.period.year ≤ 2024 then
     -- § 10 odst. 1 pism. b) bod 3: pred novelou c. 32/2025 Sb. zadny z testu kryptoaktiv neplati.
     let s := crypto.ordinary
     (shares.taxable 0,

@@ -106,7 +106,7 @@ def parseVariant (p : Params) (j : InputObj) (fallback : String) (mode : ViewInp
 def Variant.hasFlatTax (v : Variant) (p : Params) : Bool :=
   v.flat.any fun f =>
     let t := { v.forIncomeTests with employment := v.taxpayer.employment + agreementWages v.agreements false p }
-    (CzLaw.Zdp.PausalniRezim.flatTaxBand t f.chosen f.notified).isSome
+    (CzLaw.Zdp.PausalniRezim.flatTaxBand t f.chosen f.notified p).isSome
 
 /-- Pausalni dan bez priznani formulare nepouziva. -/
 def Variant.prepareForms (v : Variant) (p : Params) (forms : Bool) : Variant :=
@@ -256,8 +256,8 @@ def parseColumns (p : Params) (forms : Bool) (j : InputObj) (fallback : String) 
   -- Horni mez po rozdeleni spoluprace, pred vydaji a ztratami. Tuzemske mzdy ani
   -- samostatny zaklad nemohou pokryt zahranicni prijmy obecneho zakladu.
   for (v, k) in columns.zipIdx do
-    let available := v.taxpayer.selfEmployed.income + otherTaxableIncome v.taxpayer
-    let excluded := otherTaxableIncome { other := v.taxpayer.other }
+    let available := v.taxpayer.selfEmployed.income + otherTaxableIncome v.taxpayer p
+    let excluded := otherTaxableIncome { other := v.taxpayer.other } p
     let assigned := (v.foreignGeneral.map (·.income10)).sum
     if assigned > excluded || (v.foreignGeneral.map (·.income)).sum - assigned > available - excluded then
       let source := if k == 0 then j.path else j.path ++ ".spoluprace.manzel"

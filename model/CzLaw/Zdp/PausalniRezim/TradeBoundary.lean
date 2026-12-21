@@ -32,24 +32,27 @@ private theorem trade_levy_eq (p : Params) [p.Enacted] (r : Int) (lo : 0 ≤ r) 
   let z := (r : Rat) * 2 / 5
   have hz : 0 ≤ z := by have := Rat.intCast_nonneg.mpr lo; dsimp [z]; grind
   have hp : partial7 t = z := trade_base lo hi
-  have hb : taxBase t = z := by
+  have hb : taxBase t p = z := by
     rw [taxBase, hp, show partial8 t = 0 by rfl, show partial9 t = 0 by change partial9 {} = 0; decide +kernel,
-      show partial10 t = 0 by change partial10 {} = 0; decide +kernel]
+      show partial10 t p = 0 by change partial10 {} p = 0; enacted_cases p <;> decide +kernel]
     change (0 : Rat) + max (z + 0 + 0 + 0) 0 = z
     grind
   have nd : deductions t p = 0 := by
-    change min (taxBase t) (giftDeduction (taxBase t) 0 p + 0 + 0) = 0
+    have ns : t.deductions.savings p = 0 := by unfold Deductions.savings; split <;> rfl
+    rw [deductions, ns]
+    change min (taxBase t p) (giftDeduction (taxBase t p) 0 p + 0 + 0) = 0
     rw [hb]
-    enacted_cases p <;> simp only [giftDeduction, giftMinPct, giftMinAmount, giftMaxPct2024, giftMaxPct2025, giftMaxPct2026, giftMaxPct2027] <;> grind
+    enacted_cases p <;> simp only [giftDeduction, giftMinPct, giftMinAmount, giftMaxPct2023, giftMaxPct2024, giftMaxPct2025, giftMaxPct2026, giftMaxPct2027] <;> grind
   have rb : reducedBase t p = roundDown100 z.floor := by
-    rw [reducedBase, show baseAfterLoss t p = taxBase t by rfl, nd, hb, show z - 0 = z by grind]
-  have income : taxableIncome t = (r : Rat) := by
-    rw [taxableIncome, show otherTaxableIncome t = 0 by change otherTaxableIncome {} = 0; decide +kernel]
+    rw [reducedBase, show baseAfterLoss t p = taxBase t p by rfl, nd, hb, show z - 0 = z by grind]
+  have income : taxableIncome t p = (r : Rat) := by
+    rw [taxableIncome, show otherTaxableIncome t p = 0 by change otherTaxableIncome {} p = 0; enacted_cases p <;> decide +kernel]
     change (0 : Rat) + (0 + (r : Rat) + 0 + 0) + 0 = r
     grind
   change (Dpfo.compute p t).annualNet + ZdravotniPojistne.Osvc.premiumFor p 12 (partial7 t) +
     SocialniPojistne.Osvc.premiumFor p .main 12 (partial7 t) = _
-  have credits : credits35ba t.personal = creditTaxpayer := by change credits35ba {} = creditTaxpayer; decide +kernel
+  have credits : credits35ba t.personal p = creditTaxpayer := by
+    change credits35ba {} p = creditTaxpayer; enacted_cases p <;> decide +kernel
   have children : childBenefit t.personal = 0 := by rfl
   have positive := pos_nonneg (tax16 p (roundDown100 z.floor) - creditTaxpayer)
   simp only [Dpfo.compute, hp, rb, credits, children, income, show t.withheld = false by rfl,
@@ -71,6 +74,7 @@ theorem tradeLevy_mono (p : Params) [p.Enacted] {a b : Int} (lower : 0 ≤ a) (h
   grind
 
 def tradeCut (p : Params) : Int := match p.period with
+  | .tax2023 => 613750
   | .tax2024 => 649750
   | .tax2025 => 677000
   | .tax2026 => 684250

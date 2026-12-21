@@ -6,7 +6,9 @@ namespace CzLaw.Zdp.Dpfo
 def monthlyRoundingUnit : Int := 100
 
 /-- § 38h odst. 2: hranice vyssi mesicni sazby v nasobcich prumerne mzdy. -/
-def monthlyRateMultiple : Int := 3
+def monthlyRateMultiple : Period → Int
+  | .tax2023 => 4
+  | _ => 3
 
 /-- § 35d odst. 4: nejmensi vyplatitelny mesicni bonus. -/
 def monthlyBonusMinimum : Int := 50
@@ -15,7 +17,7 @@ def monthlyBonusMinimum : Int := 50
 def grossAdvance (p : Params) (wage : Int) : Int :=
   let base := if wage ≤ monthlyRoundingUnit then wage else
     ((wage + monthlyRoundingUnit - 1) / monthlyRoundingUnit) * monthlyRoundingUnit
-  let threshold := monthlyRateMultiple * p.averageWage
+  let threshold := monthlyRateMultiple p.period * p.averageWage
   DanovyRad.Rounding.roundUpFromHalere (rateBasic * min base threshold + rateHigh * pos (base - threshold))
 
 structure Payslip where
@@ -30,7 +32,7 @@ structure Payslip where
 def payslip (p : Params) (wage : Int) (signed : Bool) (personal : Personal) : Payslip :=
   let gross := grossAdvance p wage
   if !signed then ⟨gross, gross, 0⟩ else
-    let after := pos (gross - (credits35ba personal - spouseCredit personal) / 12)
+    let after := pos (gross - (credits35ba personal p - spouseCredit personal - preschoolCredit p personal) / 12)
     let benefit := childBenefit personal / 12
     let raw := pos (benefit - after)
     ⟨gross, pos (after - benefit), if p.minimumWage / 2 ≤ wage ∧ monthlyBonusMinimum ≤ raw then raw else 0⟩
@@ -43,7 +45,7 @@ theorem twelve_advances_2026 (w : Int) (h : 0 ≤ w) :
     0 ≤ diff ∧ diff ≤ 312 := by
   have hm : p2026.averageWage = 48967 := by decide +kernel
   unfold grossAdvance tax16 tax16Halere roundDown100 DanovyRad.Rounding.roundUpFromHalere rateThreshold
-  simp only [monthlyRoundingUnit, monthlyRateMultiple, rateThresholdMultiple, hm, rateBasic, rateHigh, pos]
+  simp only [monthlyRoundingUnit, monthlyRateMultiple, rateThresholdMultiple, show p2026.period = .tax2026 by rfl, hm, rateBasic, rateHigh, pos]
   by_cases low : w ≤ 100 <;> simp only [low, ite_true, ite_false] <;> omega
 
 end CzLaw.Zdp.Dpfo

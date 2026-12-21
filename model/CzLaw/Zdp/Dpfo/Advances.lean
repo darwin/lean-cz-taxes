@@ -84,12 +84,12 @@ Bez jinych dilcich zakladu nez § 6 se zalohy neplati. -/
 -- MODEL: [advances.employment] ze vsech prijmu § 6 ve vstupu mimo `withoutDuty` mel platce povinnost srazit
 -- zalohy (§ 38h). Prijmy ze zavisle cinnosti ze zahranici podle § 38a odst. 9 jsou mimo vypocet. Jine prijmy
 -- podle odst. 9 posuzujeme podle kladneho souctu ostatnich dilcich zakladu.
-def advanceShare (t : Taxpayer) (withoutDuty : Int := 0) : Rat :=
+def advanceShare (t : Taxpayer) (withoutDuty : Int := 0) (p : Params := p2026) : Rat :=
   let wages : Rat := partial6 t - withoutDuty
-  if 0 < partial6 t ∧ taxBase t ≤ partial6 t then 0
+  if 0 < partial6 t ∧ taxBase t p ≤ partial6 t then 0
   else if wages ≤ 0 then 1
-  else if percent advanceWaiverSharePct (taxBase t) ≤ wages then 0
-  else if percent advanceHalfSharePct (taxBase t) ≤ wages then 1 / 2
+  else if percent advanceWaiverSharePct (taxBase t p) ≤ wages then 0
+  else if percent advanceHalfSharePct (taxBase t p) ≤ wages then 1 / 2
   else 1
 
 /-- § 38a odst. 2 az 5 a § 146 odst. 2 danoveho radu: zalohy na nasledujici zalohove obdobi.
@@ -111,7 +111,7 @@ def incomeTaxAdvances (liability : Int) (share : Rat) : List Advance :=
 
 /-- Zalohy na dalsi zalohove obdobi z rocniho vypoctu poplatnika. -/
 def nextAdvances (p : Params) (t : Taxpayer) (general : List GeneralSource := []) : List Advance :=
-  incomeTaxAdvances (lastKnownLiability p t general) (advanceShare t)
+  incomeTaxAdvances (lastKnownLiability p t general) (advanceShare t 0 p)
 
 theorem advances_example :
     incomeTaxAdvances 59160 1 = [⟨6, 23700⟩, ⟨12, 23700⟩] ∧ incomeTaxAdvances 30000 1 = [] ∧

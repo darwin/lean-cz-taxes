@@ -124,6 +124,28 @@ class CompanyTests(unittest.TestCase):
         self.assertEqual(loss["zpet"][1]["snizeniDane"], 2100000)
         self.assertTrue(company(-1000, soucasne=True, zpet=back)["ztraty"]["cekaNaStanoveni"])
 
+    def test_2023(self):
+        self.assertEqual(company(1000123, 2023)["dan"], 190000)
+        fiscal = dict(od="2023-04-01", do="2024-03-31", podani="elektronicky")
+        annual = company(1000000, 2023, **fiscal)
+        self.assertEqual((annual["dan"], annual["vyuctovani"]["lhuta"]["den"]), (190000, "2024-08-01"))
+        first = dict(id="pc", druh="vec", zarazeno="2023-01-02", skupina=1, zatrideni="CZ-CPA 26.20",
+                     nadRok=True, metoda="mimoradna", prvniOdpisovatel=True, cena=120000, ucetniOdpis=0)
+        start, = company(0, 2023, majetek=[first])["majetek"]
+        end, = company(0, 2024, majetek=[dict(first, **start["dalsi"])])["majetek"]
+        self.assertEqual((start["odpis"], end["odpis"], end["zustatek"]), (110000, 10000, 0))
+        for bad in [dict(first, skupina=3), dict(first, prvniOdpisovatel=False), dict(first, prerusit=True)]:
+            with self.assertRaises(ValueError):
+                company(0, 2023, majetek=[bad])
+        car = dict(first, druh="m1", skupina=2, zarazeno="2024-01-02", cena=3000000, metoda="rovnomerna")
+        asset, = company(0, 2023, majetek=[car], **fiscal)["majetek"]
+        self.assertEqual(asset["uznanyOdpis"], 330000)
+        owner_row, = owner.compare(dict(rok=2023, firmy=[dict(nazev="Dílna", podilNaZisku=100,
+            vysledekPredMzdou=1802800, mzdyPoPololeti=[[50000, 50000]], starsiZisk=810000, vyplaty=[810000])]))["varianty"]
+        self.assertEqual(owner_row["firmy"][0]["dan"], 190000)
+        payout = run_model(dict(rok=2023, zisk=1802800, mesicniMzda=50000), "sro")["mzdaAZbylaDividenda"]
+        self.assertEqual(owner_row["cistyPrijem"], payout["net"])
+
     def test_2024(self):
         self.assertEqual(company(1000000, 2024)["dan"], 210000)
         fiscal = company(1000000, 2024, od="2024-04-01", do="2025-03-31", podani="elektronicky")
@@ -153,8 +175,11 @@ class CompanyTests(unittest.TestCase):
         final, = company(0, 2026, majetek=[dict(car, **second["dalsi"])])["majetek"]
         self.assertEqual((final["odpis"], final["dalsi"]["uznano"]), (100000, 2000000))
         old = dict(car, zarazeno="2023-12-31", let=0, odepsano=0, uznano=0)
+        old["bezemisni"] = False
+        previous, = company(0, 2024, majetek=[old])["majetek"]
+        self.assertEqual((previous["odpis"], previous["uznanyOdpis"]), (1800000, 1800000))
         with self.assertRaises(ValueError):
-            company(0, 2024, majetek=[old])
+            company(0, 2024, majetek=[dict(car, bezemisni=False)])
         equipment = dict(id="server", druh="vec", zarazeno="2023-01-01", skupina=1, zatrideni="CZ-CPA 26.20",
                          nadRok=True, metoda="rovnomerna", cena=120000, ucetniOdpis=48000, odepsano=24000, let=1)
         prior, = company(0, 2024, majetek=[equipment])["majetek"]

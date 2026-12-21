@@ -1,0 +1,46 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "E15, zdanění dohody o pracovní činnosti v roce 2023, příklady přivýdělku, důchodce a podnikatelky",
+    "url": "https://www.e15.cz/finexpert/danove-priznani/zdaneni-dohody-o-pracovni-cinnosti-v-roce-2023-v-prikladech-1394030"
+  },
+  "radky": {
+    "hruba": {"nazev": "Hrubá odměna"},
+    "zdravotni": {"nazev": "Zdravotní pojistné zaměstnance", "model": "mzdy: zdravotni zamestnance"},
+    "socialni": {"nazev": "Sociální pojistné zaměstnance", "model": "mzdy: socialni zamestnance"},
+    "dan": {"nazev": "Daň po slevě", "model": {"plus": ["mzdy a DPP: uhrn srazek", "mzdy: uhrn zaloh"]}},
+    "cista": {"nazev": "Čistá mzda", "model": "mzdy: uhrn cistych mezd"}
+  },
+  "priklady": [
+    {
+      "nazev": "DPČ 3900 Kč",
+      "popis": "Celý měsíc u jednoho zaměstnavatele bez prohlášení.",
+      "obdobi": 2023,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2023,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "dpc", "castka": 3900, "prohlaseni": false, "slevy": false, "sjednano": 3900}]}},
+      "zadano": {"hruba": 3900},
+      "hodnoty": {"hruba": 3900, "dan": 585, "cista": 3315}
+    },
+    {
+      "nazev": "DPČ 15000 Kč",
+      "popis": "Celý měsíc u jednoho zaměstnavatele s prohlášením a základní slevou. Státní pojištěnec bez doplatku do minima.",
+      "obdobi": 2023,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2023,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "dpc", "castka": 15000, "prohlaseni": true, "slevy": true, "sjednano": 15000}], "zdravotni": [{"mesic": 1, "doby": [{"duvod": "stat"}]}]}},
+      "zadano": {"hruba": 15000},
+      "hodnoty": {"hruba": 15000, "zdravotni": 675, "socialni": 975, "cista": 13350}
+    },
+    {
+      "nazev": "DPČ 24000 Kč",
+      "popis": "Celý měsíc u jednoho zaměstnavatele s prohlášením a základní slevou.",
+      "obdobi": 2023,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2023,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "dpc", "castka": 24000, "prohlaseni": true, "slevy": true, "sjednano": 24000}]}},
+      "zadano": {"hruba": 24000},
+      "hodnoty": {"hruba": 24000, "zdravotni": 1080, "socialni": 1560, "dan": 1030}
+    }
+  ]
+}

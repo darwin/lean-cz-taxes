@@ -305,7 +305,8 @@ def performance (year : Nat) (o : InputObj) (incoming : List Transfer) (cost : I
   let adjustment := holdingCosts exempt (direct.getD 0) proven
   let booked := gross - cost + (if included == some true then 0 else income)
   let abroad ← foreignTotals nonzero
-  let (r, credit) := linkedAssessment booked detail.policy income adjustment (abroad.map Prod.snd)
+  let some params := CzLaw.Zdp.Dpfo.Params.ofYear? year | throw s!"nepodporované období DPPO {year}"
+  let (r, credit) := linkedAssessment params.period booked detail.policy income adjustment (abroad.map Prod.snd)
   let foreignGross := (abroad.map (·.2.income)).sum
   return [("vysledek", toJson booked), ("osvobozeno", toJson exempt), ("souvisejici", exactNumber adjustment),
     ("zdanenoSrazkou", toJson (income - exempt - foreignGross)), ("polozky", toJson detail.entries),

@@ -176,7 +176,7 @@ def prepare (year : Nat) (path : String) (input : Json) (mode : ViewInput.Mode :
   let b ← readBroker j
   unless pending do requireAnnual year b
   if (Params.ofYear? year).isNone || fields.contains "spoluprace" then
-    throw s!"{b.path}: očekávám roční výpočet jedné osoby za rok 2024 až 2027"
+    throw s!"{b.path}: očekávám roční výpočet jedné osoby za rok 2023 až 2027"
   let method ← requiredText b "metodaKurzu"
   checkMethod b.path method
   let active := b.fields.contains "kontrakty"

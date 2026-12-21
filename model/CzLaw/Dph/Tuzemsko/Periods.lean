@@ -20,7 +20,7 @@ def containing (d : PlainDate) (quarterly : Bool) : Period :=
 /-- § 99a odst. 1 pism. a). -/
 def quarterLimit : Int := 15000000
 
-/-- § 99a odst. 1 pism. a) ve zneni pro volbu ctvrtleti v roce 2024. -/
+/-- § 99a odst. 1 pism. a) ve zneni pro volbu ctvrtleti do konce roku 2024. -/
 def quarterLimit2024 : Int := 10000000
 
 structure Regime where
@@ -36,7 +36,7 @@ structure Regime where
 /-- § 99a odst. 1 az 4. Rozhodnuti o vyjimce doklada vstup. -/
 def admissible (regime : Regime) (registered : PlainDate) : Bool :=
   let y := regime.year
-  let limit := if y == 2024 then quarterLimit2024 else quarterLimit
+  let limit := if y ≤ 2024 then quarterLimit2024 else quarterLimit
   !regime.quarterly || (regime.turnover ≤ (limit : Rat) && !regime.group &&
     (regime.kept || regime.notified.any (day · ≤ day (lastDay (dayOf y 1 31)))) &&
     (registered.year.toInt + 1 < y || (regime.exception && registered.year.toInt + 1 == y)) &&
@@ -60,7 +60,7 @@ def deadline (p : Period) : Deadline := .of (p.finish.addDays 25)
 
 /-- § 73 odst. 3 a cl. II bod 1 zakona c. 461/2024 Sb.
 -- MODEL: [vat.claim] jen tuzemska plneni od jineho platce, bez samovymereni.
--- U naroku z roku 2024 je rozhodna tehdejsi delka zdanovaciho obdobi. -/
+-- U naroku do konce roku 2024 je rozhodna tehdejsi delka zdanovaciho obdobi. -/
 def claimLimit (taxDay : PlainDate) (oldQuarter : Bool) : PlainDate :=
   if taxDay.year.toInt < 2025 then
     lastDay (((containing taxDay oldQuarter).finish.addDays 1).addMonthsClip 36)
@@ -93,7 +93,7 @@ def correctionDates (original fact effort learned receipt : PlainDate) (error de
 dodavatele. Kontrolujeme den zmeny ceny, nikoli datum doruceni dokladu.
 -- MODEL: [vat.price-limit] jen uskutecnena plneni, bez leasingu a staveni lhuty. -/
 def priceLimit (original : Period) : PlainDate :=
-  if original.finish.year.toInt == 2024 then original.finish.addMonthsClip 36
+  if original.finish.year.toInt < 2025 then original.finish.addMonthsClip 36
   else dayOf (original.finish.year.toInt + 7) 12 31
 
 /-- § 43 odst. 4, § 141 odst. 1 danoveho radu. U snizeni chybne priznane
@@ -125,7 +125,7 @@ structure Record extends Posting where
 -- MODEL: [vat.lines] vstup pouze s plnym odpoctem, samostatne soucty po sazbach.
 -- Cele koruny podle pokynu k priznani DPHDP3, matematicky po secteni radku. -/
 def line (r : Record) : Nat :=
-  (if r.input then 40 else 1) + (if r.rate == reducedRate then 1 else 0)
+  (if r.input then 40 else 1) + (if r.rate == standardRate then 0 else 1)
 
 def lineAmount (rs : List Record) (n : Nat) : Amount :=
   sum ((rs.filter (fun r => line r == n)).map (·.amount))

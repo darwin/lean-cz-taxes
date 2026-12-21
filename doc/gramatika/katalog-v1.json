@@ -79,7 +79,7 @@
         "rustPrumerneMzdy": {"typ": "procenta", "priVynechani": "Vyžaduje pevnou částku.", "vylucuje": ["prumernaMzda"], "popis": "Procenta za rok jako číslo bez znaku %."},
         "minimalniMzda": {"typ": "kladneKc", "priVynechani": "Odvozeno z výchozího roku a růstu.", "vylucuje": ["rustMinimalniMzdy"]},
         "rustMinimalniMzdy": {"typ": "procenta", "priVynechani": "Vyžaduje pevnou částku.", "vylucuje": ["minimalniMzda"], "popis": "Procenta za rok jako číslo bez znaku %."},
-        "rozhodnyPrijemDohody": {"typ": "kc", "priVynechani": "Podle pravidel roku 2024 pevná hranice, od roku 2025 odvozeno z odhadu průměrné mzdy."}
+        "rozhodnyPrijemDohody": {"typ": "kc", "priVynechani": "Podle pravidel let 2023 a 2024 pevná hranice, od roku 2025 odvozeno z odhadu průměrné mzdy."}
       }
     },
     "pruzkum": {
@@ -124,7 +124,7 @@
       "zdroj": "model/CzTax/Variants.lean",
       "rozsiruje": "dpfo",
       "pole": {
-        "broker": {"typ": "broker", "priVynechani": "Bez výpisu.", "vylucuje": ["spoluprace"], "popis": "Jedna osoba za rok 2024 až 2027. Odvozené částky nezadávejte také ručně."},
+        "broker": {"typ": "broker", "priVynechani": "Bez výpisu.", "vylucuje": ["spoluprace"], "popis": "Jedna osoba za rok 2023 až 2027. Odvozené částky nezadávejte také ručně."},
         "volbaVykladu": {"typ": "volbaVykladu", "priVynechani": "Bez volby lze jen porovnat výklady skupin či kontraktů.", "vylucuje": ["spoluprace"]},
         "spoluprace": {"typ": "spoluprace", "priVynechani": "Nezadáno.", "popis": "Jen samostatný rok. V propojeném plánu použijte domacnost.spoluprace."}
       }
@@ -412,7 +412,9 @@
         "dary": {"typ": "kc", "vychozi": 0},
         "uroky": {"typ": "kc", "vychozi": 0},
         "urokyStare": {"typ": "kc", "vychozi": 0},
-        "sporeni": {"typ": "kc", "vychozi": 0},
+        "penze": {"typ": "kc", "vychozi": 0, "popis": "Jen 2023. Uznatelné příspěvky před omezením na 24 000 Kč."},
+        "zivotniPojisteni": {"typ": "kc", "vychozi": 0, "popis": "Jen 2023. Uznatelné pojistné před omezením na 24 000 Kč."},
+        "sporeni": {"typ": "kc", "vychozi": 0, "popis": "Od roku 2024 společný odpočet za spoření a péči."},
         "urokyMesicu": {"typ": "pocetMesicu", "priVynechani": "Při kladných úrocích 12, jinak 0.", "popis": "Kladné úroky vyžadují nejméně jeden měsíc."},
         "urokyStareMesicu": {"typ": "pocetMesicu", "priVynechani": "Při kladných úrocích 12, jinak 0.", "popis": "Kladné úroky vyžadují nejméně jeden měsíc."},
         "urokyDomacnostMesicu": {"typ": "pocetMesicu", "priVynechani": "Odvozeno, je-li to jednoznačné.", "popis": "Povinné při dvou kladných částkách úroků za části roku. Počet různých měsíců."},
@@ -423,7 +425,11 @@
       "zdroj": "model/CzTax/Input.lean",
       "pravidlo": "V měsíčních záznamech vynechte mesiceManzela a mesice u dětí.",
       "pole": {
-        "manzelSDitetemDo3": {"typ": "priznak", "vychozi": false},
+        "manzel": {"typ": "priznak", "vychozi": false, "vylucuje": ["manzelSDitetemDo3"], "popis": "Jen roční nárok za rok 2023 bez podmínky dítěte."},
+        "manzelSDitetemDo3": {"typ": "priznak", "vychozi": false, "vylucuje": ["manzel"]},
+        "student": {"typ": "priznak", "vychozi": false, "popis": "Jen 2023. Potvrzený nárok na slevu na studenta."},
+        "mesiceStudia": {"typ": {"seznam": "mesic"}, "jedinecne": true, "priVynechani": "Při student = ano všech dvanáct měsíců, jinak žádný.", "popis": "Jen v ročním zadání 2023 se student = ano."},
+        "skolkovne": {"typ": {"seznam": "kc"}, "vychozi": [], "popis": "Jen roční zadání 2023. Jedna částka za každé dítě před omezením."},
         "manzelZtpp": {"typ": "priznak", "vychozi": false},
         "ztpp": {"typ": "priznak", "vychozi": false},
         "prijemManzela": {"typ": "kc", "vychozi": 0, "popis": "V plánu s domácností a uplatněním slevy na manžela zadejte výslovně."},
@@ -462,7 +468,7 @@
     },
     "skupinaDerivatu": {
       "zdroj": "model/CzTax/ViewInput.lean",
-      "pravidlo": "Jeden investor za rok 2024–2027 samostatně nebo v propojeném plánu bez spolupráce manželů. Dvě nepřekrývající se skupiny, stejná zdanitelnost i výdaje v obou hypotézách. Bez zaměstnaneckých opcí.",
+      "pravidlo": "Jeden investor za rok 2023–2027 samostatně nebo v propojeném plánu bez spolupráce manželů. Dvě nepřekrývající se skupiny, stejná zdanitelnost i výdaje v obou hypotézách. Bez zaměstnaneckých opcí.",
       "rozsiruje": "uhrnyDerivatu",
       "pole": {
         "vymezeni": {"typ": "text", "povinne": true, "popis": "Které obchody patří do této skupiny. Bez překryvu s druhou skupinou."}
@@ -472,7 +478,7 @@
       "zdroj": "model/CzTax/Input.lean",
       "pole": {
         "derivaty": {"typ": "derivaty", "priVynechani": "Bez ručního úhrnu.", "vylucuje": ["skupinyDerivatu"], "popis": "Posouzené roční úhrny jednoho druhu v § 10. Jednotlivé obchody model nezařazuje."},
-        "skupinyDerivatu": {"typ": {"mapa": "skupinaDerivatu", "klic": "id"}, "priVynechani": "Bez porovnání výkladů.", "vylucuje": ["derivaty"], "popis": "Právě dvě vymezené skupiny se stejnou zdanitelností v obou hypotézách. Jeden investor v ročním plánu 2024–2027, i s firmami."},
+        "skupinyDerivatu": {"typ": {"mapa": "skupinaDerivatu", "klic": "id"}, "priVynechani": "Bez porovnání výkladů.", "vylucuje": ["derivaty"], "popis": "Právě dvě vymezené skupiny se stejnou zdanitelností v obou hypotézách. Jeden investor v ročním plánu 2023–2027, i s firmami."},
         "cpPrijmy": {"typ": "halere", "vychozi": 0},
         "cpNaklady": {"typ": "halere", "vychozi": 0},
         "cpBezTestu": {"typ": "halere", "vychozi": 0, "popis": "Pouze zdanitelné příjmy z převodů cenných papírů bez nároku na hodnotové osvobození. Opce, futures ani jiné deriváty sem nepatří."},
@@ -485,7 +491,7 @@
         "kryptoBezTestu": {"typ": "halere", "vychozi": 0, "popis": "Bez kryptoPrevody vyžaduje celé Kč."},
         "kryptoNakladyBezTestu": {"typ": "halere", "vychozi": 0, "popis": "Bez kryptoPrevody vyžaduje celé Kč."},
         "kryptoUhrn": {"typ": "kc", "priVynechani": "Bez samostatného ročního úhrnu.", "popis": "Nejméně kryptoPrijmy."},
-        "kryptoCasovyTest": {"typ": {"seznam": "drzeneKrypto"}, "vychozi": [], "popis": "Převody z roku 2024 se zdaňují i po dlouhé držbě."},
+        "kryptoCasovyTest": {"typ": {"seznam": "drzeneKrypto"}, "vychozi": [], "popis": "Převody z let 2023 a 2024 se zdaňují i po dlouhé držbě."},
         "kryptoPrevody": {"typ": {"seznam": "prevodKrypta"}, "vychozi": [], "vylucuje": ["kryptoPrijmy", "kryptoNaklady", "kryptoUhrn", "kryptoCasovyTest"]},
         "prilezitostne": {"typ": "kc", "vychozi": 0},
         "prilezitostneNaklady": {"typ": "kc", "vychozi": 0},
@@ -1104,7 +1110,8 @@
       "pravidlo": "Zadávejte bez vlastního roku. ID dokladů jsou jedinečná. U pojmenovaných řádků s idZKlice pole id uvnitř vynechte.",
       "pole": {
         "keDni": {"typ": "datum", "priVynechani": "Konec roku."},
-        "obrat2023": {"typ": {"seznam": "mesicObratu"}, "priVynechani": "Neznámý obrat. Pro neplátce na začátku roku 2024 při výpočtu za tento rok nebo s plněními z něj povinný.", "popis": "Únor až prosinec 2023. Prázdný seznam potvrzuje nulu."},
+        "obrat2022": {"typ": {"seznam": "mesicObratu"}, "priVynechani": "Neznámý obrat. Povinný pro neplátce se začátkem evidence v roce 2023.", "popis": "Únor až prosinec 2022. Prázdný seznam potvrzuje nulu.", "vylucuje": ["obrat2023"]},
+        "obrat2023": {"typ": {"seznam": "mesicObratu"}, "priVynechani": "Neznámý obrat. Pro neplátce na začátku roku 2024 při začátku evidence v tomto roce povinný.", "popis": "Únor až prosinec 2023. Prázdný seznam potvrzuje nulu."},
         "platceOd": {"typ": "datum", "priVynechani": "Nezadáno.", "vylucuje": ["rozhodnuti"]},
         "rozhodnuti": {"typ": "datum", "priVynechani": "Nezadáno.", "vylucuje": ["platceOd"], "popis": "Den oznámení rozhodnutí."},
         "volba": {"typ": "datum", "priVynechani": "Nezadáno.", "popis": "Dřívější vznik plátcovství od roku 2025."},
@@ -1151,7 +1158,7 @@
         "smluvniDen": {"typ": "datum", "priVynechani": "Nezadáno.", "popis": "Jen pro druh dilo."},
         "rezim": {"typ": "text", "hodnoty": ["zdanitelne", "osvobozenoSNarokem", "osvobozenoObrat", "osvobozenoOstatni", "prilezitostneDoplnkove"], "vychozi": "zdanitelne"},
         "mimoradnyProdejMajetku": {"typ": "priznak", "vychozi": false},
-        "sazba": {"typ": "cislo", "hodnoty": [12, 21], "priVynechani": "Nezadáno.", "popis": "Vynechte mimo režim zdanitelne.", "povinneKdyz": {"rezim": "zdanitelne"}},
+        "sazba": {"typ": "cislo", "hodnoty": [10, 12, 15, 21], "priVynechani": "Nezadáno.", "popis": "Vynechte mimo režim zdanitelne. V roce 2023 platí 10, 15 a 21 %, později 12 a 21 %.", "povinneKdyz": {"rezim": "zdanitelne"}},
         "zarazeni": {"typ": "text", "povinne": true},
         "puvod": {"typ": "text", "povinne": true},
         "cena": {"typ": "halere", "povinne": true},
@@ -1167,7 +1174,7 @@
         "datum": {"typ": "datum", "povinne": true},
         "castka": {"typ": "halere", "povinne": true},
         "urcite": {"typ": "priznak", "vychozi": false, "popis": "U zálohy před zdanitelným plněním vyplňte výslovně."},
-        "sazba": {"typ": "cislo", "hodnoty": [12, 21], "priVynechani": "Sazba prodeje.", "popis": "Jen pro určitou zálohu."}
+        "sazba": {"typ": "cislo", "hodnoty": [10, 12, 15, 21], "priVynechani": "Sazba prodeje.", "popis": "Jen pro určitou zálohu. Při změně sazby uveďte sazbu ke dni přijetí."}
       }
     },
     "nakup": {
@@ -1180,10 +1187,10 @@
         "zaplaceno": {"typ": "datum", "priVynechani": "Nezadáno."},
         "zaklad": {"typ": "halere", "povinne": true},
         "dan": {"typ": "halere", "povinne": true},
-        "sazba": {"typ": "cislo", "hodnoty": [12, 21], "povinne": true},
+        "sazba": {"typ": "cislo", "hodnoty": [10, 12, 15, 21], "povinne": true},
         "ucel": {"typ": "text", "hodnoty": ["plny", "bezNaroku", "reprezentace"], "povinne": true, "popis": "Smíšené využití model odmítne."},
         "majetek": {"typ": "priznak", "vychozi": false},
-        "puvodneCtvrtletne": {"typ": "priznak", "priVynechani": "Podle režimu běžného roku. Při přenosu nároku z roku 2024 zadejte výslovně."},
+        "puvodneCtvrtletne": {"typ": "priznak", "priVynechani": "Podle režimu běžného roku. Při přenosu nároku z let 2023 a 2024 zadejte výslovně."},
         "uplatneni": {"typ": [{"seznam": "uplatneni"}, {"mapa": "uplatneni", "klic": "řádek"}], "vychozi": [], "popis": "V CSV se připojuje k dokladu podle jeho ID."}
       }
     },
@@ -1208,10 +1215,10 @@
         "zjisteno": {"typ": "datum", "povinne": true},
         "doruceno": {"typ": "datum", "povinne": true},
         "zaklad": {"typ": "halere", "priVynechani": "Nezadáno.", "popis": "Vynechte u storna a chyby.", "povinneKdyz": {"duvod": ["sleva", "vraceni", "zvyseni"]}},
-        "spravnaSazba": {"typ": "cislo", "hodnoty": [12, 21], "priVynechani": "Nezadáno.", "popis": "Jen u chyby.", "povinneKdyz": {"duvod": "chyba"}},
+        "spravnaSazba": {"typ": "cislo", "hodnoty": [10, 12, 15, 21], "priVynechani": "Nezadáno.", "popis": "Jen u chyby.", "povinneKdyz": {"duvod": "chyba"}},
         "zaplaceno": {"typ": "datum", "priVynechani": "Nezadáno."},
-        "protistranaCtvrtletne": {"typ": "priznak", "priVynechani": "Měsíční režim. U opravy nákupu z roku 2024 v pozdějším roce je režim dodavatele povinný."},
-        "puvodneCtvrtletne": {"typ": "priznak", "priVynechani": "Podle režimu běžného roku. U opravy prodeje z roku 2024 v pozdějším roce povinné."}
+        "protistranaCtvrtletne": {"typ": "priznak", "priVynechani": "Měsíční režim. U opravy nákupu z let 2023 a 2024 v pozdějším roce je režim dodavatele povinný."},
+        "puvodneCtvrtletne": {"typ": "priznak", "priVynechani": "Podle režimu běžného roku. U opravy prodeje z let 2023 a 2024 v pozdějším roce povinné."}
       }
     },
     "vyporadani": {

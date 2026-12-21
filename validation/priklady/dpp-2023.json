@@ -1,0 +1,26 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "iPoradce, dohoda o provedení práce v roce 2023, příklad se studentem při odměně 10 001 Kč",
+    "url": "https://www.i-poradce.cz/dokument/dohoda-o-provedeni-prace/162134"
+  },
+  "radky": {
+    "hruba": {"nazev": "Hrubá odměna"},
+    "zdravotni": {"nazev": "Zdravotní pojistné zaměstnance", "model": "mzdy: zdravotni zamestnance"},
+    "socialni": {"nazev": "Sociální pojistné zaměstnance", "model": "mzdy: socialni zamestnance"},
+    "dan": {"nazev": "Daň po slevě", "model": {"plus": ["mzdy a DPP: uhrn srazek", "mzdy: uhrn zaloh"]}},
+    "cista": {"nazev": "Čistá mzda", "model": "mzdy: uhrn cistych mezd"}
+  },
+  "priklady": [
+    {
+      "nazev": "DPP 10001 Kč",
+      "popis": "Celý měsíc u jednoho zaměstnavatele bez prohlášení. Státní pojištěnec bez doplatku do minima.",
+      "obdobi": 2023,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2023,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "dpp", "castka": 10001, "prohlaseni": false, "slevy": false}], "zdravotni": [{"mesic": 1, "doby": [{"duvod": "stat"}]}]}},
+      "zadano": {"hruba": 10001},
+      "hodnoty": {"hruba": 10001, "zdravotni": 451, "socialni": 651, "dan": 1515, "cista": 7384}
+    }
+  ]
+}

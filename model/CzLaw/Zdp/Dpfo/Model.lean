@@ -176,6 +176,9 @@ structure Deductions where
   /-- § 15 odst. 6 a 7: dolozene zpusobile prispevky vcetne pojisteni dlouhodobe pece. -/
   -- MODEL: [retirement.certificate] uzivatel zada zpusobilou cast z potvrzeni. Navraceni podpory podle § 15b je mimo model.
   retirement : Int := 0
+  /-- § 15 odst. 5 a 6 v roce 2023: uznatelne castky z potvrzeni pred uplatnenim stropu. -/
+  pensionSaving : Int := 0
+  lifeInsurance : Int := 0
   deriving Repr
 
 inductive Invalidity where
@@ -217,13 +220,15 @@ def kids (ks : List Bool) : List Child := kidsFrom 0 ks
 /-- Udaje pro slevy a zvyhodneni podle § 35ba az 35c. -/
 -- MODEL: [personal.entitlement] vztah, bydliste a splneni podminek v zadanych mesicich potvrzuje vstup.
 structure Personal where
-  /-- Poplatnik zije ve spolecne domacnosti s manzelem a ditetem do 3 let
-  (§ 35bb odst. 2 pism. a). -/
-  spouseWithToddler : Bool := false
+  /-- § 35ba odst. 1 pism. b): spolecna domacnost s manzelem, od roku 2024 i s ditetem do 3 let. -/
+  claimSpouse : Bool := false
   /-- Vlastni prijem manzela za rok (§ 35bb odst. 2 pism. b, odst. 4). -/
   spouseIncome : Int := 0
   spouseZtpp : Bool := false
   spouseMonths : ClaimMonths := none
+  /-- § 35ba odst. 1 pism. f) a § 35bb v roce 2023. -/
+  studentMonths : ClaimMonths := some []
+  preschool : List Int := []
   invalidity : Invalidity := .none
   ztpp : Bool := false
   /-- Deti, na ktere poplatnik uplatnuje zvyhodneni. -/
@@ -346,8 +351,8 @@ theorem Transfers.gain_withTaxable (s : Transfers) (d : DerivativeIncome) (limit
         (s.excludedProceeds + d.proceeds) - (s.excludedCost + d.cost)) 0 := rfl
 
 /-- § 10 odst. 3 pism. a): jen pro druh zpusobily k osvobozeni a cely rocni uhrn. -/
-def DerivativeIncome.afterExemption (d : DerivativeIncome) : DerivativeIncome :=
-  if d.proceeds ≤ otherIncomeExemptLimit then {} else d
+def DerivativeIncome.afterExemption (d : DerivativeIncome) (year : Nat) : DerivativeIncome :=
+  if year ≥ 2024 && d.proceeds ≤ otherIncomeExemptLimit .tax2024 then {} else d
 
 /-- § 10: dilci zaklad dane z vybranych druhu ostatnich prijmu.
 -- MODEL: [aggregate.holding] u souhrnnych vstupu casovy test (§ 4 odst. 1 pism. u, zk) potvrzuje uzivatel.
@@ -355,9 +360,9 @@ Modul Crypto prideli zdanitelnou cast kvalifikovanych prevodu podle § 4 odst. 3
 osvobozene dobou drzby.
 -- MODEL: [crypto.types] k prevodum podle § 10 odst. 1 pism. b) bodu 3 lze vedle kryptoaktiv pridat
 jen zdanitelne prevody prav vyclenene zvolenym vykladem. Samostatne druhy v derivatives se neprekryvaji. -/
-def partial10 (t : Taxpayer) : Rat :=
+def partial10 (t : Taxpayer) (p : Params := p2026) : Rat :=
   t.other.securities.gain securitiesExemptLimit + t.other.crypto.gain cryptoExemptLimit +
-  (exemptUpTo otherIncomeExemptLimit t.other.occasional t.other.occasionalCost + taxableGifts t.other.gifts) +
+  (exemptUpTo (otherIncomeExemptLimit p.period) t.other.occasional t.other.occasionalCost + taxableGifts t.other.gifts p) +
   t.other.property.gain + t.other.interests.gain 0 + (t.other.derivatives.map (·.gain)).sum
 
 theorem derivative_gain_nonneg (d : DerivativeIncome) : 0 ≤ d.gain := by
@@ -383,25 +388,25 @@ theorem derivative_empty (t : Taxpayer) :
 /-- § 5 odst. 2 a 3: zaklad dane je soucet dilcich zakladu; ztrata z § 7 a § 9
 snizuje jen uhrn dilcich zakladu § 7 az § 10, nikoli § 6.
 -- MODEL: [ordinary.base] radek 42 pred odectem drivejsi ztraty podle § 34. -/
-def taxBase (t : Taxpayer) : Rat :=
-  partial6 t + max (partial7 t + partial8 t + partial9 t + partial10 t) 0
+def taxBase (t : Taxpayer) (p : Params := p2026) : Rat :=
+  partial6 t + max (partial7 t + partial8 t + partial9 t + partial10 t p) 0
 
 /-- § 5 odst. 3: letosni ztrata zbyvajici po zapocteni proti § 7 az 10. -/
-def unusedLoss (t : Taxpayer) : Rat := max (-(partial7 t + partial8 t + partial9 t + partial10 t)) 0
+def unusedLoss (t : Taxpayer) (p : Params := p2026) : Rat := max (-(partial7 t + partial8 t + partial9 t + partial10 t p)) 0
 
 /-- § 34 odst. 1: odepisovani dle poradi zvoleneho poplatnikem, mzda se proti ztrate nezapocte. -/
 def lossUses (p : Params) (t : Taxpayer) : List LossUse :=
-  applyLosses p.year (taxBase t - partial6 t) t.priorLosses
+  applyLosses p.year (taxBase t p - partial6 t) t.priorLosses
 
 /-- § 34 odst. 1: zaklad po uplatneni drivejsich ztrat (radek 45). -/
 def baseAfterLoss (t : Taxpayer) (p : Params := p2026) : Rat :=
   match t.priorLosses with
-  | [] => taxBase t
-  | _ => taxBase t - ((lossUses p t).map (·.used)).sum
+  | [] => taxBase t p
+  | _ => taxBase t p - ((lossUses p t).map (·.used)).sum
 
 /-! ## Nezdanitelne casti zakladu dane § 15 -/
 
-/-- § 15 odst. 1: dary jen nad 2 % zakladu dane nebo od 1 000 Kc, nejvyse 15 %, v letech 2024 az 2026 nejvyse 30 % (§ 1 zakona c. 128/2022 Sb.). -/
+/-- § 15 odst. 1: dary jen nad 2 % zakladu dane nebo od 1 000 Kc, nejvyse 15 %, v letech 2023 az 2026 nejvyse 30 % (§ 1 zakona c. 128/2022 Sb.). -/
 -- MODEL: [gift.eligibility] prijemce, ucel, oceneni a podil na daru jiz byly overeny.
 -- MODEL: [gift.precision] procentni strop ponechavame presny az do zaokrouhleni snizeneho zakladu (§ 16 odst. 2),
 -- radek 46 priznani prebira cele Kc zadane poplatnikem (doc/otazky.md, otazka 9).
@@ -427,14 +432,20 @@ def Deductions.interest (d : Deductions) : Int :=
   let household := min (recent + legacy) (mortgageCap months legacyMortgageCap)
   min household (pos (d.allocatedInterest.getD household))
 
+/-- § 15 odst. 5 a 6: v roce 2023 dva samostatne stropy, od roku 2024 spolecny. -/
+def Deductions.savings (d : Deductions) (p : Params) : Int :=
+  if p.period == .tax2023 then
+    min (pos d.pensionSaving) individualSavingsCap + min (pos d.lifeInsurance) individualSavingsCap
+  else min (pos d.retirement) retirementCap
+
 /-- Uhrn nezdanitelnych casti, nejvyse do vyse zakladu dane.
 -- MODEL: [mortgage.allocation] vstup je uhrn uznatelnych uroku domacnosti. Jediny uplatnujici
 pouzije cely odpocet; pri rozdeleni uzivatel zada svuj podil po omezeni. -/
 def deductions (t : Taxpayer) (p : Params := p2026) : Rat :=
-  let b := taxBase t
+  let b := taxBase t p
   min (baseAfterLoss t p) (giftDeduction b (pos t.deductions.gifts) p +
     t.deductions.interest +
-    min (pos t.deductions.retirement) retirementCap)
+    t.deductions.savings p)
 
 /-- § 16 odst. 2: zaklad snizeny o nezdanitelne casti, zaokrouhleny na sta Kc dolu. -/
 def reducedBase (t : Taxpayer) (p : Params := p2026) : Int := roundDown100 (baseAfterLoss t p - deductions t p).floor
@@ -465,20 +476,29 @@ attribute [law_rule] separateRate separateTax offsetSeparate
 
 /-! ## Slevy § 35ba a zvyhodneni § 35c -/
 
-/-- § 35bb odst. 1 a 2: narok a vyse slevy na manzela. -/
+/-- § 35ba odst. 1 pism. b), od roku 2024 § 35bb odst. 1 a 2: narok a vyse slevy na manzela. -/
 def spouseCredit (x : Personal) : Int :=
-  if x.spouseWithToddler ∧ x.spouseIncome ≤ spouseIncomeLimit then
+  if x.claimSpouse ∧ x.spouseIncome ≤ spouseIncomeLimit then
     prorate (if x.spouseZtpp then 2 * creditSpouse else creditSpouse) x.spouseMonths
   else 0
 
+/-- § 35ba odst. 1 pism. f) a odst. 3 v roce 2023: mesice studia potvrzuje vstup. -/
+def studentCredit (p : Params) (x : Personal) : Int :=
+  if p.period == .tax2023 then prorate creditStudent x.studentMonths else 0
+
+/-- § 35bb odst. 1 az 5 v roce 2023: rocni sleva omezena za kazde dite zvlast. -/
+-- MODEL: [preschool.eligibility] vstup doklada naklady za jednotlive deti a jedineho uplatnujiciho.
+def preschoolCredit (p : Params) (x : Personal) : Int :=
+  if p.period == .tax2023 then (x.preschool.map fun fee => min (pos fee) p.minimumWage).sum else 0
+
 /-- § 35ba odst. 1: soucet slev na dani. -/
-def credits35ba (x : Personal) : Int :=
+def credits35ba (x : Personal) (p : Params := p2026) : Int :=
   creditTaxpayer + spouseCredit x +
   (match x.invalidity with
    | .none => 0
    | .firstOrSecond => creditInvalidity12
    | .third => creditInvalidity3) +
-  (if x.ztpp then creditZtpp else 0)
+  (if x.ztpp then creditZtpp else 0) + studentCredit p x + preschoolCredit p x
 
 /-- § 35c odst. 1 a 7: castka zvyhodneni na dite podle poradi v domacnosti (1 = prvni). -/
 def childAmount (c : Child) : Int :=
@@ -494,12 +514,12 @@ def childBenefit (x : Personal) : Int := childrenBenefit x.children
 
 /-- Zdanitelne prijmy podle § 8 az 10 pred odectenim vydaju, bez prijmu
 osvobozenych podle § 4 a § 10 odst. 3. -/
-def otherTaxableIncome (t : Taxpayer) : Rat :=
+def otherTaxableIncome (t : Taxpayer) (p : Params := p2026) : Rat :=
   let proceeds (s : Transfers) (limit : Int) :=
     s.excludedProceeds + (if s.withinLimit limit then 0 else s.proceeds)
   t.capital.income + t.rent.income + proceeds t.other.securities securitiesExemptLimit +
     proceeds t.other.crypto cryptoExemptLimit +
-    ((if t.other.occasional ≤ otherIncomeExemptLimit then 0 else t.other.occasional) + taxableGifts t.other.gifts) +
+    ((if t.other.occasional ≤ otherIncomeExemptLimit p.period then 0 else t.other.occasional) + taxableGifts t.other.gifts p) +
     t.other.property.proceeds + proceeds t.other.interests 0 + (t.other.derivatives.map (·.proceeds)).sum
 
 theorem derivative_proceeds (t : Taxpayer) (ds : List DerivativeIncome) :
@@ -508,7 +528,7 @@ theorem derivative_proceeds (t : Taxpayer) (ds : List DerivativeIncome) :
   simp [otherTaxableIncome, Rat.add_zero]
 
 /-- § 38b: celkove zdanitelne prijmy pred odectenim vydaju. -/
-def taxableIncome (t : Taxpayer) : Rat := partial6 t + t.selfEmployed.income + otherTaxableIncome t
+def taxableIncome (t : Taxpayer) (p : Params := p2026) : Rat := partial6 t + t.selfEmployed.income + otherTaxableIncome t p
 
 /-- § 38b: mala dan se nepredepise, s vyjimkou dane nebo zalohy vybrane srazkou. -/
 def assessedTax (withheld : Bool) (income : Rat) (tax : Int) : Int :=
@@ -556,7 +576,7 @@ def compute (p : Params) (t : Taxpayer) (separateIncome : Option Int := none) : 
   -- MODEL: [ordinary.deductions] bez odpoctu na vyzkum ci vzdelavani (§ 34 odst. 4) a bez slev § 35, 35a a 35b.
   let rb := reducedBase t p
   let d16 := tax16 p rb
-  let c := credits35ba t.personal
+  let c := credits35ba t.personal p
   -- MODEL: [ordinary.credits] slevy § 35ba snizuji dan nejvyse na nulu (§ 35c odst. 2 a 3, pokyny k radku 71)
   let after := pos (d16 - c)
   let cb := childBenefit t.personal
@@ -566,10 +586,10 @@ def compute (p : Params) (t : Taxpayer) (separateIncome : Option Int := none) : 
   let (calculated, bonus) := match separateIncome with
     | none => (after - cc, bonus)
     | some amount => offsetSeparate (after - cc) bonus (separateTax amount)
-  let income := match separateIncome with | none => taxableIncome t | some amount => taxableIncome t + amount
+  let income := match separateIncome with | none => taxableIncome t p | some amount => taxableIncome t p + amount
   let due := assessedTax t.withheld income calculated
   { partial6 := partial6 t, partial7 := partial7 t, partial8 := partial8 t, partial9 := partial9 t,
-    partial10 := partial10 t, unusedLoss := unusedLoss t, taxBase := taxBase t, deductions := deductions t p,
+    partial10 := partial10 t p, unusedLoss := unusedLoss t p, taxBase := taxBase t p, deductions := deductions t p,
     reducedBase := rb, tax16 := d16, credits35ba := c, taxAfterCredits := after,
     childBenefit := cb, childCredit := cc, annualBonus := bonus, taxComputed := calculated, taxDue := due,
     annualNet := due - bonus }
@@ -624,6 +644,8 @@ attribute [law_rule]
   giftDeduction mortgageCap otherTaxableIncome partial10 reducedBase spouseCredit tax16 taxBase unusedLoss
 
 attribute [law_rule] Transition SelfEmployed.transitionAdjustment PropertyIncome PropertyIncome.gain
+attribute [law_rule] studentCredit preschoolCredit Deductions.savings
+
 attribute [law_rule] Capital.redemptionIncome Capital.income partial6 partial7 partial8 partial9 deductions Deductions.gifts taxableIncome Result.taxComputed
   Result.taxDue Transfers.withinLimit SelfEmployed.income childrenBenefit
 

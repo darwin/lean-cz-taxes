@@ -27,8 +27,8 @@ def monthlyByYear (y : WageYear) (b : Band) (registration : Option Int := none) 
   let pension := match b with
     | .first => SocialniPojistne.Osvc.advanceFor (SocialniPojistne.Osvc.firstBandMonthlyBase
         (percent (SocialniPojistne.Osvc.mainMinimumPct y) wage).ceil)
-    | .second => SocialniPojistne.Osvc.advanceFor SocialniPojistne.Osvc.secondBandMonthlyBase
-    | .third => SocialniPojistne.Osvc.advanceFor SocialniPojistne.Osvc.thirdBandMonthlyBase
+    | .second => SocialniPojistne.Osvc.advanceFor (SocialniPojistne.Osvc.secondBandMonthlyBase y)
+    | .third => SocialniPojistne.Osvc.advanceFor (SocialniPojistne.Osvc.thirdBandMonthlyBase y)
   let healthBase : Rat := match b with
     | .first => percent ZdravotniPojistne.Osvc.minimumWagePct wage
     | .second => (ZdravotniPojistne.Osvc.secondBandBase : Rat) / ZdravotniPojistne.Osvc.advanceParts

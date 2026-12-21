@@ -65,7 +65,7 @@ def flow (year : Int) (start : Option PlainDate) (bills : List Bill) (purchases 
     ("proRocniModel", Json.mkObj [("prijmy", toJson (rounded selfIncome)), ("vydaje", toJson (rounded selfExpense)),
       ("vynosy", toJson (rounded companyRevenue)), ("naklady", toJson (rounded companyExpense))])]
 
-def keys := ["rok", "keDni", "obrat2023", "platceOd", "rozhodnuti", "volba", "ctvrtletne", "pokracovani", "minulyObrat",
+def keys := ["rok", "keDni", "obrat2022", "obrat2023", "platceOd", "rozhodnuti", "volba", "ctvrtletne", "pokracovani", "minulyObrat",
   "oznameno", "nespolehlivyOd", "vyjimka", "skupina", "zauctovani", "prodeje", "nakupy", "opravy", "vyporadani"]
 
 def compute (data : Json) : Except String Json := do
@@ -73,15 +73,16 @@ def compute (data : Json) : Except String Json := do
   let a ← inputObj "$" data (if single then ["rok", "doklad"] else keys)
   let year := (← requiredAmount a "rok").toNat
   if (CzLaw.Zdp.Dpfo.Params.ofYear? year).isNone then throw s!"nepodporované období {year} pro DPH"
-  if single then return ← invoice (← a.object "doklad" ["polozky", "hotove"])
+  if single then return ← invoice (dayOf year 1 1) (← a.object "doklad" ["polozky", "hotove"])
   let atDate := (← optionalDate a "keDni").getD (dayOf year 12 31)
   if atDate.year.toInt != (year : Int) then throw "$.keDni: očekávám datum ze zvoleného roku"
-  if year == 2024 && (a.fields.get? "volba").isSome then throw "$.volba: volbu lze použít až od roku 2025"
+  if year ≤ 2024 && (a.fields.get? "volba").isSome then throw "$.volba: volbu lze použít až od roku 2025"
   let sales ← (← a.entries "prodeje" saleKeys).mapM sale
   -- Az do dne prekroceni vcetne neni rozdil mezi uplatou neplatce a obratem.
   let untaxed := sales.map (fun s => (s.bill none).turn)
-  let prior ← history a year untaxed
-  let initial ← register a year (prior ++ untaxed)
+  let first := firstYear year untaxed
+  let prior ← history a first year untaxed
+  let initial ← register a first year (prior ++ untaxed)
   let bills := sales.map (·.bill initial.start)
   let schedule ← regime a year initial.start
   let purchases ← (← a.entries "nakupy" purchaseKeys).mapM (purchase schedule initial.start atDate)
@@ -90,18 +91,20 @@ def compute (data : Json) : Except String Json := do
   let dates ← a.object "zauctovani" (sales.map (·.id) ++ purchases.map (·.id))
   let booked ← dates.fields.toList.mapM fun (id, _) => do return (id, ← requiredDate dates id)
   let turns := prior ++ bills.map (·.turn) ++ changes.filterMap (·.turn)
-  let final ← register a year turns
+  let final ← register a first year turns
   if final.start != initial.start then throw "Evidence neodpovídá doloženému vzniku plátcovství"
-  let today ← register a year (turns.filter (day ·.date ≤ day atDate)) atDate.month.val.toNat
-  let past ← if year > 2024 && turns.any (·.date.year.toInt == 2024) then do
-      let previous ← register a 2024 turns
-      pure [("registrace2024", statusJson previous (dayOf 2024 12 31))]
-    else pure []
+  let today ← register a first year (turns.filter (day ·.date ≤ day atDate)) atDate.month.val.toNat
+  let mut past := []
+  for y in [first:min year 2025] do
+    if untaxed.any (·.date.year.toInt == (y : Int)) then
+      let previous ← register a first y turns
+      past := (s!"registrace{y}", statusJson previous (dayOf y 12 31)) :: past
+  let complete := year > first || (a.fields.get? s!"obrat{first - 1}").isSome
   let movements ← transfers a
   let records := bills.flatMap (·.entries) ++ purchases.flatMap (·.entries) ++ changes.flatMap (·.entries)
   let returns := (periods schedule final.start).map (returnJson records movements)
   return Json.mkObj (past ++ [
-    ("rok", toJson year), ("registrace", statusJson today atDate (a.fields.get? "obrat2023").isSome),
+    ("rok", toJson year), ("registrace", statusJson today atDate complete),
     ("konecRoku", statusJson final (dayOf year 12 31)),
     ("pausalMoznyDleDph", toJson (flatAllowed final year)),
     ("prodeje", toJson (bills.map Bill.json)), ("nakupy", toJson (purchases.map (·.details))),

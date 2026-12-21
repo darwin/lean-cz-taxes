@@ -23,17 +23,18 @@ structure Component where
 /-- § 6 odst. 9 pism. m) ZDP: spolecny rocni limit prispevku zamestnavatele. -/
 def savingsLimit : Int := 50000
 
-/-- § 6 odst. 9 pism. d) bod 3 od roku 2027: rekreace a zajezdy. -/
+/-- § 6 odst. 9 pism. d) bod 1 v roce 2023 a bod 3 od roku 2027: rekreace a zajezdy. -/
 def holidayLimit : Int := 20000
 
 /-- § 6 odst. 9 pism. d), m) a p) ZDP. Narok na zakonnou nahradu je vstupem.
 -- MODEL: [employment.benefits] cerpani vedeme po zamestnavatelich, od ledna vcetne vsech drivejsich plneni.
 -- Oceneni a splneni podminek osvobozeni doklada uzivatel. -/
 def exempt (p : Params) (c : Component) (used : Int) : Rat :=
+  if p.period == .tax2023 && c.kind == .medical then c.value else
   let limit : Rat := match c.kind with
     | .sickness => c.entitlement
     | .medical => if p.period == .tax2024 then (p.averageWage : Rat) / 2 else p.averageWage
-    | .leisure => if p.period.from2027 then holidayLimit else (p.averageWage : Rat) / 2
+    | .leisure => if p.period == .tax2023 || p.period.from2027 then holidayLimit else (p.averageWage : Rat) / 2
     | .savings => savingsLimit
     | _ => 0
   min (c.value : Rat) (max 0 (limit - if c.kind == .sickness then 0 else (used : Rat)))
@@ -222,7 +223,7 @@ def contributions (p : Params) (gs : List Group) (c : Coverage) : Except String 
   return (rows.zip split).map fun (g, top) =>
     let previous := ((gs.filter fun a => a.payer == g.payer && a.month < c.month).map (·.socialBase)).sum
     let left := pos (SocialniPojistne.Osvc.maximumBase p - previous)
-    let (cs, es) := SocialniPojistne.Zamestnanec.month g.socialBase left
+    let (cs, es) := SocialniPojistne.Zamestnanec.month p g.socialBase left
     let (ch, eh) := ZdravotniPojistne.Zamestnanec.month g.healthBase
     let gap := if top > 0 then target.ceil - total else 0
     let employer := c.obstacle || c.legacy == some .employer
@@ -232,7 +233,7 @@ def contributions (p : Params) (gs : List Group) (c : Coverage) : Except String 
 /-- § 15a odst. 2 pism. b) a § 17 odst. 3 zakona c. 589/1992 Sb. Vratka vyzaduje zadost. -/
 def overpayment (p : Params) (rows : List Insurance) : Int :=
   let excess := pos ((rows.map (·.socialCharged)).sum - SocialniPojistne.Osvc.maximumBase p)
-  min (rows.map (·.employeeSocial)).sum (percent SocialniPojistne.Zamestnanec.employeeRate excess).ceil
+  min (rows.map (·.employeeSocial)).sum (percent (SocialniPojistne.Zamestnanec.employeeRate p.period) excess).ceil
 
 attribute [law_rule] earnings holidayLimit savingsLimit exempt component small social health declarations groups concurrent
   minimum supplement contributions overpayment

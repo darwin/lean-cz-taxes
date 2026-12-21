@@ -15,16 +15,16 @@ namespace CzLaw.Zdp.Dpfo
 /-- Dan § 16 je neklesajici v zakladu dane. -/
 @[law_rule] theorem tax16_mono (p : Params) {b b' : Int} (h : b ≤ b') :
     tax16 p b ≤ tax16 p b' := by
-  simp only [tax16, tax16Halere, DanovyRad.Rounding.roundUpFromHalere, rateThreshold, rateThresholdMultiple, rateBasic, rateHigh, pos]
+  simp only [tax16, tax16Halere, DanovyRad.Rounding.roundUpFromHalere, rateBasic, rateHigh, pos]
   omega
 
 /-- § 16: prirustek dane je nejvyse 23 % prirustku zakladu zaokrouhlenych nahoru. -/
 theorem tax16_marginal (p : Params) [p.Enacted] {b b' : Int} (h : b ≤ b') :
     tax16 p b' - tax16 p b ≤ (23 * (b' - b) + 99) / 100 := by
-  simp only [tax16, tax16Halere, DanovyRad.Rounding.roundUpFromHalere, rateThreshold, rateThresholdMultiple, rateBasic, rateHigh, pos]
+  simp only [tax16, tax16Halere, DanovyRad.Rounding.roundUpFromHalere, rateBasic, rateHigh, pos]
   omega
 
-/-- Do hranice 36nasobku prumerne mzdy je dan presne 15 % (zaokrouhleno nahoru). -/
+/-- Do hranice vyssi sazby je dan presne 15 % (zaokrouhleno nahoru). -/
 theorem tax16_below (p : Params) [p.Enacted] {b : Int} (h : b ≤ rateThreshold p) :
     tax16 p b = (15 * b + 99) / 100 := by
   simp only [tax16, tax16Halere, DanovyRad.Rounding.roundUpFromHalere, rateBasic, rateHigh, pos]
@@ -176,7 +176,7 @@ theorem employee_zero_tax {e : Int} (h0 : 0 ≤ e) (h : e < 205700) :
   have he : pos e = e := by simp only [pos]; omega
   rw [he]
   simp only [tax16, tax16Halere, DanovyRad.Rounding.roundUpFromHalere, rateThreshold2026, rateBasic, rateHigh,
-    credits35ba, spouseCredit, creditTaxpayer, creditSpouse, spouseIncomeLimit, pos,
+    credits35ba, studentCredit, preschoolCredit, show p2026.period = .tax2026 by rfl, spouseCredit, creditTaxpayer, creditSpouse, spouseIncomeLimit, pos,
     roundDown100]
   simp
   omega
@@ -207,12 +207,12 @@ theorem result_bounds (p : Params) [p.Enacted] (t : Taxpayer) :
   all_goals simp only [pos, bonusMin] at * <;> omega
 
 /-- § 5 odst. 3: ztrata z ostatnich cinnosti nesnizi dilci zaklad § 6. -/
-theorem employment_protected (t : Taxpayer) : (partial6 t : Rat) ≤ taxBase t := by
+theorem employment_protected (t : Taxpayer) (p : Params := p2026) : (partial6 t : Rat) ≤ taxBase t p := by
   unfold taxBase
   grind
 
-theorem taxBase_nonneg (t : Taxpayer) : 0 ≤ taxBase t := by
-  have := employment_protected t
+theorem taxBase_nonneg (t : Taxpayer) (p : Params := p2026) : 0 ≤ taxBase t p := by
+  have := employment_protected t p
   have h := Rat.intCast_nonneg.mpr (pos_nonneg t.employment)
   change 0 ≤ (partial6 t : Rat) at h
   grind
@@ -232,18 +232,19 @@ theorem interest_nonneg (d : Deductions) : 0 ≤ d.interest := by
 
 /-- § 15: nezdanitelne casti lze uplatnit pouze do vyse zakladu. -/
 theorem deductions_bounds (p : Params) [p.Enacted] (t : Taxpayer) :
-    0 ≤ deductions t p ∧ deductions t p ≤ taxBase t := by
-  have hb := taxBase_nonneg t
+    0 ≤ deductions t p ∧ deductions t p ≤ taxBase t p := by
+  have hb := taxBase_nonneg t p
   have hw := Rat.intCast_nonneg.mpr (pos_nonneg t.employment)
-  have hc : 0 ≤ taxBase t - partial6 t := by unfold taxBase; grind
-  have ht := loss_total_bounds p.year t.priorLosses (taxBase t - partial6 t) hc
-  have ha : 0 ≤ baseAfterLoss t p ∧ baseAfterLoss t p ≤ taxBase t := by
+  have hc : 0 ≤ taxBase t p - partial6 t := by unfold taxBase; grind
+  have ht := loss_total_bounds p.year t.priorLosses (taxBase t p - partial6 t) hc
+  have ha : 0 ≤ baseAfterLoss t p ∧ baseAfterLoss t p ≤ taxBase t p := by
     unfold baseAfterLoss lossUses
     split <;> unfold partial6 at * <;> grind
   have hi := Rat.intCast_nonneg.mpr (interest_nonneg t.deductions)
   have hg := Rat.intCast_nonneg.mpr (pos_nonneg t.deductions.gifts)
-  have hr := Rat.intCast_nonneg.mpr (show 0 ≤ min (pos t.deductions.retirement) 48000 by unfold pos; omega)
-  enacted_cases p <;> simp only [deductions, giftDeduction, giftMaxPct2024, giftMaxPct2025, giftMaxPct2026, giftMaxPct2027, percent, retirementCap] <;>
+  have hr := Rat.intCast_nonneg.mpr (show 0 ≤ t.deductions.savings p by
+    unfold Deductions.savings pos individualSavingsCap retirementCap; split <;> omega)
+  enacted_cases p <;> simp only [deductions, giftDeduction, giftMaxPct2023, giftMaxPct2024, giftMaxPct2025, giftMaxPct2026, giftMaxPct2027, percent] <;>
     split <;> grind
 
 /-- § 35c odst. 3 a 4: narok vznika prave pri splneni obou dolnich mezi. -/

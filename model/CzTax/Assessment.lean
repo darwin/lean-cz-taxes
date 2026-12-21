@@ -100,7 +100,7 @@ def Variant.generalRatio (v : Variant) : Rat → Rat := if v.forms then roundedR
 def Variant.assess (v : Variant) (p : Params) : Except String Assessment := do
   let assessPension (year : ActivityYear) := do
     let eligible := v.premiums.retirementMonths.getD 0
-    if eligible > 0 && p.period == .tax2024 then throw "starobniDuchodMesicu: sleva na pojistném platí až od roku 2025"
+    if eligible > 0 && p.period.year ≤ 2024 then throw "starobniDuchodMesicu: sleva na pojistném platí až od roku 2025"
     if year.worked < eligible then throw "starobniDuchodMesicu přesahuje počet měsíců výkonu"
     let some r := CzLaw.SocialniPojistne.Osvc.computeYear p year v.taxpayer v.premiums.startHistory v.premiums.employeeBase eligible
       (if v.premiums.choices == {} then none else some v.premiums.choices)
@@ -150,7 +150,7 @@ def Variant.assess (v : Variant) (p : Params) : Except String Assessment := do
       ratioChange (taxBase withPayments) f.toForeignIncome f.state f.index
     else []
   -- Pri zmene zakladu po vylouceni § 10 nema prepocitany koeficient vlastni radek 324.
-  let ratio := if v.forms && partial10 taxInput == 0 && v.foreignGeneral.all (·.income10 == 0)
+  let ratio := if v.forms && partial10 taxInput p == 0 && v.foreignGeneral.all (·.income10 == 0)
     then roundedRatio else id
   let liability := lastKnownLiability p taxInput (v.foreignGeneral.map (·.toGeneralSource)) ratio
   let advances := (liability, incomeTaxAdvances liability (v.employmentShare p taxInput))

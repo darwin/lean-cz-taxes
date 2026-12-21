@@ -109,7 +109,7 @@ theorem securities_break_even :
 /-- Poplatnik s ditetem do 3 let a manzelem, jehoz vlastni prijem je `i` Kc. -/
 def spouseCase (i : Int) : Taxpayer :=
   { employment := 600000,
-    personal := { spouseWithToddler := true, spouseIncome := i, children := kids [false] } }
+    personal := { claimSpouse := true, spouseIncome := i, children := kids [false] } }
 
 /-- Scenar domacnosti, ve kterem je vlastni prijem manzela (§ 35bb odst. 4)
 cely penezni, vyplaceny v danem roce a bez dalsi dane ci vydaju. -/

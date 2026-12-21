@@ -4,13 +4,16 @@ import re
 from decimal import Decimal
 import xml.etree.ElementTree as ET
 
-# Poradi vet podle xs:sequence v dpfdp7_epo2.xsd a dpfzc2_epo2.xsd.
-VERSION = "01.01.02"
+# Poradi vet podle xs:sequence se v obou dvojicich schemat nezmenilo.
 FULL, SHORT = "DPFDP7", "DPFZC2"
+OLD_FULL, OLD_SHORT = "DPFDP6", "DPFZC1"
+SHORT_FORMS = (SHORT, OLD_SHORT)
+VERSIONS = {FULL: "01.01.02", SHORT: "01.01.02", OLD_FULL: "03.01.01", OLD_SHORT: "03.02.03"}
 ORDER = {
     FULL: "D P O S A B T c U C E F G H I V J W R L M N b d UA UB UC UD UE X Y e Z T1 T2 T3 T4 T5 T6".split(),
     SHORT: "D P O S A B T1 T2 T3 T4 T5 T6 R N b".split(),
 }
+ORDER.update({OLD_FULL: ORDER[FULL], OLD_SHORT: ORDER[SHORT]})
 SINGLE = set("D P O S B T U V W N Z".split())
 MAX_SIZE = 32 * 1024 * 1024
 NUMBER = re.compile(r"[+-]?[0-9]{1,14}(?:\.[0-9]{1,4})?")
@@ -41,9 +44,10 @@ def read(path):
         raise ValueError("Očekávám jednu nepodepsanou písemnost EPO ve formátu XML.")
     form = root[0]
     if form.tag not in ORDER:
-        raise ValueError("Podporováno je pouze přiznání fyzických osob DPFDP7 nebo DPFZC2.")
-    if form.get("verzePis") not in (None, VERSION):
-        raise ValueError(f"Nepodporovaná verze XML. Ověřená struktura má verzi {VERSION}.")
+        raise ValueError("Podporováno je pouze přiznání fyzických osob DPFDP6, DPFZC1, DPFDP7 nebo DPFZC2.")
+    version = VERSIONS[form.tag]
+    if form.get("verzePis") not in (None, version):
+        raise ValueError(f"Nepodporovaná verze XML. Ověřená struktura má verzi {version}.")
     if len(form) > 5000 or any(item.tag != "Prilohy" and len(item) for item in form):
         raise ValueError("Neplatná struktura vět EPO.")
     known = {"Veta" + code for code in ORDER[form.tag]} | {"Prilohy"}
@@ -93,10 +97,10 @@ def encode(number):
 
 
 def new(form, year):
-    doc = ET.Element(form, verzePis=VERSION)
+    doc = ET.Element(form, verzePis=VERSIONS[form])
     header = ET.SubElement(doc, "VetaD", dokument=form[3:], k_uladis="DPF", rok=str(year),
                            zdobd_od=f"01.01.{year}", zdobd_do=f"31.12.{year}", dap_typ="B", pln_moc="N")
-    if form == FULL:
+    if form not in SHORT_FORMS:
         header.set("audit", "N")
     return doc
 

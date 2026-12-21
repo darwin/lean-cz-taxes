@@ -42,7 +42,7 @@ private theorem noChildren (t : Taxpayer) (s : Option Int) (g z : List ForeignIn
     (h : t.personal = {}) (assessed : (computeCredited p t s g z).result.taxDue =
       (computeCredited p t s g z).result.taxComputed) :
     (computeCredited p t s g z).result.annualNet =
-      pos ((((tax16 p (reducedBase t p)) : Rat) - foreignCredit (tax16 p (reducedBase t p)) (taxBase t) g).ceil -
+      pos ((((tax16 p (reducedBase t p)) : Rat) - foreignCredit (tax16 p (reducedBase t p)) (taxBase t p) g).ceil -
         creditTaxpayer) +
       (match s with
        | none => 0
@@ -50,7 +50,8 @@ private theorem noChildren (t : Taxpayer) (s : Option Int) (g z : List ForeignIn
   change (computeCredited p t s g z).result.taxDue - (computeCredited p t s g z).result.annualBonus = _
   rw [assessed]
   have zero : childBenefit {} = 0 := rfl
-  have basic : credits35ba {} = creditTaxpayer := by decide +kernel
+  have basic : credits35ba {} p = creditTaxpayer := by
+    obtain ⟨y, a⟩ := p; cases y <;> rfl
   cases s <;> simp only [computeCredited, h, zero, basic, offsetSeparate] <;>
     split <;> simp only [pos, bonusMin] at * <;> omega
 
@@ -60,7 +61,7 @@ theorem difference_eq [p.Enacted] (ha : Assessed p c) :
       generalSaving p c - separateSaving p c + unusedWage p c - unusedCombined p c := by
   have g := noChildren p (c.taxpayer c.dividend.income) none [c.dividend] [] rfl ha.1
   have s := noChildren p (c.taxpayer 0) (some c.dividend.income) [] [c.dividend] rfl ha.2
-  have whole : ∀ i : Int, ((i : Rat) - foreignCredit i (taxBase (c.taxpayer 0)) []).ceil = i := by
+  have whole : ∀ i : Int, ((i : Rat) - foreignCredit i (taxBase (c.taxpayer 0) p) []).ceil = i := by
     intro i
     rw [foreignCredit, show (i : Rat) - 0 = i by grind, Rat.ceil_intCast]
   simp only [whole] at s
@@ -82,10 +83,14 @@ theorem comparison [p.Enacted] (ha : Assessed p c) :
 private theorem base (d : Int) (hd : 0 ≤ d) :
     reducedBase (c.taxpayer d) p = roundDown100 (pos c.wage + d) := by
   let t := c.taxpayer d
-  have hb : taxBase t = ((pos c.wage + d : Int) : Rat) := by
+  have hb : taxBase t p = ((pos c.wage + d : Int) : Rat) := by
     have h7 : partial7 t = 0 := by change partial7 {} = 0; decide +kernel
     have h9 : partial9 t = 0 := by change partial9 {} = 0; decide +kernel
-    have h10 : partial10 t = 0 := by change partial10 {} = 0; decide +kernel
+    have h10 : partial10 t p = 0 := by
+      change partial10 {} p = 0
+      obtain ⟨y, a⟩ := p
+      change partial10 {} { period := y } = 0
+      cases y <;> decide +kernel
     rw [taxBase, h7, h9, h10, show partial8 t = d by
       simp [t, Case.taxpayer, partial8, Capital.income, Capital.redemptionIncome], Rat.intCast_add]
     change (pos c.wage : Rat) + max (0 + (d : Rat) + 0 + 0) 0 = _
@@ -93,7 +98,9 @@ private theorem base (d : Int) (hd : 0 ≤ d) :
     grind
   have nz := Rat.intCast_nonneg.mpr (Int.add_nonneg (pos_nonneg c.wage) hd)
   have noDed : deductions t p = 0 := by
-    change min (taxBase t) (giftDeduction (taxBase t) 0 p + 0 + 0) = 0
+    have ns : t.deductions.savings p = 0 := by unfold Deductions.savings; split <;> rfl
+    rw [deductions, ns]
+    change min (taxBase t p) (giftDeduction (taxBase t p) 0 p + 0 + 0) = 0
     rw [hb]
     have ded : giftDeduction ((pos c.wage + d : Int) : Rat) 0 p = 0 := by
       unfold giftDeduction
@@ -103,8 +110,8 @@ private theorem base (d : Int) (hd : 0 ≤ d) :
       · rfl
     rw [ded]
     grind
-  change roundDown100 (taxBase t - deductions t p).floor = _
-  rw [noDed, show taxBase t - 0 = taxBase t by grind, hb, Rat.floor_intCast]
+  change roundDown100 (taxBase t p - deductions t p).floor = _
+  rw [noDed, show taxBase t p - 0 = taxBase t p by grind, hb, Rat.floor_intCast]
 
 private theorem taxSteps {n : Int} (hn : 0 ≤ n) (hd : c.dividend.income = 100 * n) :
     wageTax p c = tax16 p (roundDown100 (pos c.wage)) ∧

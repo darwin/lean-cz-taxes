@@ -44,6 +44,7 @@ a co z rozhodnutí plyne pro práci s modelem.
 | 0031 | 2026-12-20 | [Přenos sestaveného modelu](0031-2026-12-20-sestaveny-model.md) |
 | 0032 | 2026-12-21 | [Berně a rovnocenné názvy příkazů](0032-2026-12-21-berne.md) |
 | 0033 | 2026-12-21 | [Starší období a zpětná účinnost změn](0033-2026-12-21-starsi-obdobi.md) |
+| 0034 | 2026-12-21 | [Dobové vstupy a přechod mezi roky](0034-2026-12-21-dobove-vstupy.md) |
 
 ## Jak vznikla první sada
 

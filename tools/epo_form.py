@@ -5,7 +5,7 @@ from html import escape
 from epo import formatted
 from epo_fields import BUSINESS, INPUT, MANUAL, RENT
 from epo_transfer import STATES
-from epo_xml import SHORT
+from epo_xml import SHORT_FORMS
 
 
 # Poradi a barvy poli odpovidaji obrazovkam elektronickeho formulare.
@@ -30,7 +30,8 @@ class Form:
     """Kazde obsazene pole odkazuje na stejny zaznam jako polozka prehledu."""
 
     def __init__(self, data):
-        self.short = data["formular"] == SHORT
+        self.old = data["rok"] == 2023
+        self.short = data["formular"] in SHORT_FORMS
         self.check = "pocty" in data
         self.rows = data["radky"]
         self.by_row = {(r["radek"], r["jednotka"]): i for i, r in enumerate(self.rows)}
@@ -137,6 +138,8 @@ class Form:
         interest = "Odpočet úroků (§ 15 odst. 3 a 4)"
         pension = "Penzijní připojištění, doplňkové penzijní spoření a penzijní pojištění"
         life, investment, care = "Soukromé životní pojištění", "Dlouhodobý investiční produkt", "Pojištění dlouhodobé péče"
+        if self.old:
+            investment, care = "Odborové příspěvky", "Úhrada za zkoušky dalšího vzdělávání"
         if self.short:
             self.section("zaklad", "2. ODDÍL – Základ daně ze závislé činnosti (§ 6)",
                          table(self.paired((line(22, "Úhrn příjmů od všech zaměstnavatelů"), line(23, EMPTY)),
@@ -202,15 +205,17 @@ class Form:
                        '<span></span><span>Titul</span><span></span></div>'
                        '<div class="identity"><span>Rodné číslo</span><span></span><span>Datum narození</span>'
                        '<span></span></div>', heading="Tab. č. 1 – Údaje o manželce nebo manželovi")
+        student = "Sleva na studenta" if self.old else EMPTY
+        preschool = "Sleva za umístění dítěte" if self.old else EMPTY
         head = ('<div class="entry labels months"><span>Slevy podle § 35ba odst. 1</span>'
                 '<span>Počet měsíců</span><span></span><span></span></div>')
         if self.short:
             relief = table(
                 self.paired((line(36, taxpayer, months="blank"), line(40, "Rozšířená sleva na invaliditu", months=True)),
                             (line(37, spouse, months=True), line(41, card, months=True)),
-                            (line(38, spouse + " se ZTP/P", months=True), line(42, EMPTY, months="blank")),
-                            (line(39, disabled, months=True), line(43, EMPTY, months="blank"))),
-                line(44, "Úhrn slev na dani (ř. 35 až 41)"), line(45, "Daň po slevách (ř. 34 − ř. 44)"),
+                            (line(38, spouse + " se ZTP/P", months=True), line(42, student, months=True if self.old else "blank")),
+                            (line(39, disabled, months=True), line(43, preschool, months="blank"))),
+                line(44, f"Úhrn slev na dani (ř. 35 až {43 if self.old else 41})"), line(45, "Daň po slevách (ř. 34 − ř. 44)"),
                 heading="Slevy podle § 35ba odst. 1 · počet měsíců a částka")
             bonus = table(self.paired((line(46, "Zvýhodnění na vyživované děti"), line(49, "Daňový bonus")),
                                       (line(47, "Sleva na děti do výše daně"), line(50, paid)),
@@ -220,7 +225,8 @@ class Form:
             relief = table(head, line(64, taxpayer, months="blank"),
                            self.lines([("65a", spouse), ("65b", spouse + " se ZTP/P"), (66, disabled),
                                        (67, "Rozšířená sleva na invaliditu"), (68, card)], months=True),
-                           self.lines([(69, EMPTY), ("69a", EMPTY), ("69b", EMPTY),
+                           line(69, student, months=True if self.old else "blank"),
+                           self.lines([("69a", preschool), ("69b", EMPTY),
                                        (70, "Úhrn slev na dani podle § 35, § 35a, § 35b a § 35ba"),
                                        (71, "Daň po uplatnění slev (ř. 60 − ř. 70)")], months="blank"))
             bonus = table(self.lines([

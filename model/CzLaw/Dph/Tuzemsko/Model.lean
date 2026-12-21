@@ -20,6 +20,17 @@ def standardRate : Int := 21
 /-- § 47 odst. 1 pism. b). -/
 def reducedRate : Int := 12
 
+/-- § 47 odst. 1 pism. b) v roce 2023: prvni snizena sazba. -/
+def firstReducedRate : Int := 15
+
+/-- § 47 odst. 1 pism. c) v roce 2023: druha snizena sazba. -/
+def secondReducedRate : Int := 10
+
+/-- § 47 odst. 1: rozhoduje den vzniku povinnosti priznat dan. -/
+def rates (date : PlainDate) : List Int :=
+  if date.year.toInt == 2023 then [standardRate, firstReducedRate, secondReducedRate]
+  else [standardRate, reducedRate]
+
 structure Amount where
   base : Rat
   tax : Rat
@@ -67,7 +78,7 @@ def included (x : Turn) : Bool :=
 
 /-- § 94 odst. 1 a 2: do konce roku 2024 patnact dnu po konci mesice, pote deset pracovnich dnu. -/
 def application (event : PlainDate) : PlainDate :=
-  if event.year.toInt == 2024 then lastDay (((dayOf 2024 event.month 1).addMonthsClip 1).addDays 14)
+  if event.year.toInt < 2025 then lastDay (((dayOf event.year.toInt event.month 1).addMonthsClip 1).addDays 14)
   else (List.range 10).foldl (fun d _ => lastDay (d.addDays 1)) event
 
 structure Status where
@@ -85,23 +96,23 @@ se ceka na rozhodne plneni.
 def status (year : Nat) (turns : List Turn) (known decision election : Option PlainDate)
     (deferred : Bool) (month : Nat := 12) (earlyChoice := false) : Status :=
   let events := turns.filter fun x => x.date.year.toInt == (year : Int) && included x
-  let supplies := if year == 2024 then turns.filter included else events
+  let supplies := if year ≤ 2024 then turns.filter included else events
   let r := crossings year (supplies.map fun x => ⟨x.date, x.amount, x.kind != .exemptIncluded⟩) month
   let taxable := events.foldl (fun acc x =>
     if x.kind == .exemptIncluded then acc else firstDate acc (some x.date)) none
   let trigger (d : Option PlainDate) := do return later (← d) (← taxable)
-  let lower := if year == 2024 then r.liable2024 else if deferred then taxable else trigger r.lowerCrossing
+  let lower := if year ≤ 2024 then r.rollingLiability else if deferred then taxable else trigger r.lowerCrossing
   let upper := trigger r.upperCrossing
   let existing := firstDate known (decision.map (·.addDays 1))
   let first := lower.filter fun d => !active existing d
-  let early := year != 2024 && first.any fun d =>
+  let early := year > 2024 && first.any fun d =>
     earlyChoice || election.any fun e => day d ≤ day e && day e ≤ day (application d)
   let mandatory := if deferred || early then lower.map (·.addDays 1)
     else if lower.isSome then r.starts false else none
   let obligated := if !deferred && !early then (upper.map (·.addDays 1)).orElse (fun _ => mandatory) else mandatory
   let start := firstDate existing obligated
   let second := upper.filter fun d => first != some d && !active start d
-  let exempt := if year == 2024 then r.liable2024.isNone else taxable.isNone
+  let exempt := if year ≤ 2024 then r.rollingLiability.isNone else taxable.isNone
   ⟨r, first, second, start, early, exempt && r.lowerCrossing.isSome⟩
 
 inductive Delivery where
@@ -177,7 +188,7 @@ theorem settled_base (d : PlainDate) (rate : Int) (target : Rat) (paid : List Po
     List.map_singleton, List.sum_singleton, invoiced, price, Rat.sub_eq_add_neg, Rat.neg_zero, Rat.add_zero]
   exact once _ _
 
-attribute [law_rule] standardRate reducedRate price rounded included application status taxPoint
+attribute [law_rule] standardRate reducedRate firstReducedRate secondReducedRate rates price rounded included application status taxPoint
   advances remaining refund settle
 
 end CzLaw.Dph.Tuzemsko

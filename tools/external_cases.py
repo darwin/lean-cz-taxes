@@ -285,12 +285,14 @@ def evaluate(command, cases):
             declared = names([(COMPANY, "dividendBase dividendRate dividendWithholding")])
         elif command == "sro" and data.get("mesicniMzda") == 0:
             declared = names([(COMPANY, DISTRIBUTION)])
-        if command == "dph" and data["rok"] == 2024:
+        if command == "dph" and data["rok"] <= 2024:
             declared.discard("CzLaw.Dph.Registrace.immediateLimit")
             if "plneni" in data:
                 declared.add("CzLaw.Dph.Tuzemsko.application")
         if command == "dph" and "plneni" not in data:
             rules = "periods quarterlyAt deadline line balance status"
+            if data.get("prodeje") or data.get("nakupy"):
+                rules += " rates standardRate"
             if data.get("prodeje"):
                 rules += " included price taxPoint advances settle remaining"
             if data.get("nakupy"):
@@ -298,7 +300,7 @@ def evaluate(command, cases):
                 if any(x.get("uplatneni") for x in data["nakupy"]):
                     rules += " permitted"
             if data.get("ctvrtletne"):
-                rules += " quarterLimit2024 admissible" if data["rok"] == 2024 else " quarterLimit admissible"
+                rules += " quarterLimit2024 admissible" if data["rok"] <= 2024 else " quarterLimit admissible"
             declared |= names([("CzLaw.Dph.Tuzemsko.", rules)])
         arguments = command_arguments(command, data)
         if arguments is None:
@@ -350,7 +352,8 @@ def required_evidence(rules):
         key = rule["id"]
         require(key not in seen and rule["overenoProObdobi"], f"Nejedinecna korekce nebo chybejici obdobi: {key}")
         seen.add(key)
-        required.update((key, rule["doklad"], year) for year in rule["overenoProObdobi"])
+        documents = rule.get("dokladyPodleRoku", {})
+        required.update((key, documents.get(str(year), rule["doklad"]), year) for year in rule["overenoProObdobi"])
     return required
 
 

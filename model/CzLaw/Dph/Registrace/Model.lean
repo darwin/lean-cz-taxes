@@ -20,19 +20,19 @@ structure Supply where
 structure Registration where
   turnover : Rat := 0
   rolling : Rat := 0
-  liable2024 : Option PlainDate := none
+  rollingLiability : Option PlainDate := none
   lowerCrossing : Option PlainDate := none
   upperCrossing : Option PlainDate := none
   deriving Repr
 
-/-- § 4a a § 6 odst. 1: v roce 2024 se k lednu az danemu mesici pripoctou jen mesice
+/-- § 4a a § 6 odst. 1: do roku 2024 se k lednu az danemu mesici pripoctou jen mesice
 predchoziho roku s vyssim poradovym cislem. Od roku 2025 zacina obrat vzdy v lednu. -/
 -- MODEL: [vat.services] pred zacatkem evidence je znam stav platcovstvi. Za unor az prosinec
--- 2023 jsou vstupem mesicni obraty bez dane, u osvobozenych plneni i druh naroku.
+-- predchoziho roku jsou vstupem mesicni obraty bez dane, u osvobozenych plneni i druh naroku.
 def crossings (year : Nat) (supplies : List Supply) (month : Nat := 12) : Registration := Id.run do
   let ordered := (supplies.filter (·.date.year.toInt == (year : Int))).mergeSort fun a b =>
     a.date.toEpochDay.val ≤ b.date.toEpochDay.val
-  let prior := if year == 2024 then supplies.filter (·.date.year.toInt == 2023) else []
+  let prior := if year ≤ 2024 then supplies.filter (·.date.year.toInt + 1 == (year : Int)) else []
   let history (m : Nat) := prior.filter (·.date.month.val.toNat > m)
   let carried (m : Nat) := ((history m).map (·.amount)).sum
   let mut r : Registration := {}
@@ -42,21 +42,21 @@ def crossings (year : Nat) (supplies : List Supply) (month : Nat := 12) : Regist
     let turnover := r.turnover + s.amount
     let over := (turnoverLimit : Rat) < turnover + carried m
     credit := credit || s.credit
-    let liable := year == 2024 && over && (credit || (history m).any (·.credit))
+    let liable := year ≤ 2024 && over && (credit || (history m).any (·.credit))
     let first (old : Option PlainDate) (test : Bool) :=
       old.orElse fun _ => if test then some s.date else none
     r := {
-      turnover, lowerCrossing := first r.lowerCrossing over, liable2024 := first r.liable2024 liable,
-      upperCrossing := first r.upperCrossing (year != 2024 && (immediateLimit : Rat) < turnover) }
+      turnover, lowerCrossing := first r.lowerCrossing over, rollingLiability := first r.rollingLiability liable,
+      upperCrossing := first r.upperCrossing (year > 2024 && (immediateLimit : Rat) < turnover) }
   return { r with rolling := r.turnover + carried month }
 
 /-- § 6 odst. 1 a 2 a cl. II bod 4 zakona c. 461/2024 Sb.: do konce roku 2024 prvni den
 druheho nasledujiciho mesice. Od roku 2025 se uplatni vcasna volba nebo vyssi hranice. -/
 def Registration.starts (r : Registration) (early : Bool) : Option PlainDate := do
   let lower ← r.lowerCrossing
-  if lower.year.toInt == 2024 then
-    let d ← r.liable2024
-    return (dayOf 2024 d.month 1).addMonthsClip 2
+  if lower.year.toInt < 2025 then
+    let d ← r.rollingLiability
+    return (dayOf d.year.toInt d.month 1).addMonthsClip 2
   if early then return lower.addDays 1
   if let some upper := r.upperCrossing then return upper.addDays 1
   return PlainDate.ofYearMonthDayClip (lower.year + 1) 1 1

@@ -20,7 +20,7 @@ def advanceDuty (p : Params) (minimum starting state secondaryToJob unableToWork
   if unableToWork then .exempt else
     match p.period with
     | .tax2026 | .tax2027 => if minimum then .withMinimum else .exempt
-    | .tax2024 | .tax2025 =>
+    | .tax2023 | .tax2024 | .tax2025 =>
       if secondaryToJob || (starting && state) then .exempt
       else if minimum || starting then .withMinimum else .fromReport
 
