@@ -99,9 +99,13 @@ class TerminalTests(TerminalCase):
             self.assertIn(part, text)
         self.assertIn("Skupina firem", self.tty("diff", owner, "--detail")[0])
         self.fits(self.tty("run", owner, columns=32)[0], 32)
-        for args, hint in [(("dif",), "diff"), (("run", OSVC, "--varianta", "Skutecne vydaje"), "Skutečné výdaje"),
-                           (("katalog", "varianta", "osvc.vydaj"), "vydaje"), (("check", owner, "--subjekt", "jna"), "jan")]:
-            error = self.tty(*args, stderr=True, status=2 if args[0] in ("dif", "katalog") else 1)[0]
+        for args, hint, status in [
+                (("dif",), "diff", 2), (("porovnj",), "porovnej", 2),
+                (("init", "--template", "osvcx"), "osvc", 2),
+                (("run", OSVC, "--varianta", "Skutecne vydaje"), "Skutečné výdaje", 1),
+                (("katalog", "varianta", "osvc.vydaj"), "vydaje", 2),
+                (("check", owner, "--subjekt", "jna"), "jan", 1)]:
+            error = self.tty(*args, stderr=True, status=status)[0]
             self.assertIn("`" + hint + "`", COLOR.sub("", error))
         self.assertIn("berne roky", self.tty("run", YEARS, stderr=True, status=1)[0])
 

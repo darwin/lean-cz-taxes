@@ -114,6 +114,7 @@ class ScenarioParser(CliParser):
     def __init__(self, **options):
         super().__init__(**options)
         self.color = False  # Vlastni pravidla barev i v Pythonu s barevnym argparse.
+        self.suggest_on_error = False  # Navrhy pro obe sady nazvu vypise CliParser cesky.
         group = self.add_argument_group("Terminál")
         for flag, text in [
                 ("--plain", "původní text bez úprav pro terminál"),
