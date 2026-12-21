@@ -33,7 +33,7 @@ def read_terminal(master):
             if not chunk:
                 break
             chunks.append(chunk)
-        return b"".join(chunks).decode("utf-8").replace("\r\n", "\n")
+        return b"".join(chunks).decode("utf-8")
     finally:
         os.close(master)
 
@@ -45,6 +45,11 @@ class TerminalCase(ScenarioCase):
             environment.pop(key, None)
         environment.update(env)
         master, slave = os.openpty()
+        # macOS pri plnem vystupnim bufferu nekdy prelozi LF na CR CR LF.
+        # Cteme presne znaky programu vcetne vlastnich CR ukazatele prubehu.
+        attributes = termios.tcgetattr(slave)
+        attributes[1] &= ~termios.ONLCR
+        termios.tcsetattr(slave, termios.TCSANOW, attributes)
         fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 24, columns, 0, 0))
         # Pseudoterminal cteme soubezne i pro vystupy vetsi nez jeho vyrovnavaci pamet.
         with ThreadPoolExecutor(1) as pool:

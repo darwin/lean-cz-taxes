@@ -311,6 +311,9 @@ class TerminalTests(TerminalCase):
         self.assertNotIn(field, table)
         self.assertIn(field, self.tty("roky", source, "--detail")[0])
         self.assertIn(field, self.cli("roky", source))
+        # Dlouhy vypis pretece pres vyrovnavaci pamet pseudoterminalu.
+        args = ("roky", source, "--detail", "--plain")
+        self.assertEqual(self.tty(*args)[0], self.cli(*args))
 
     def test_transfer_sources(self):
         from scenario_views import transfer_table
