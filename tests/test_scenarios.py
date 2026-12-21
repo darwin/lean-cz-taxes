@@ -367,7 +367,9 @@ varianta Nabídka z Plán
                 if year == 2026:
                     self.assertEqual(text, path.read_text(encoding="utf-8"))
                 if path.stem == "domacnost":
+                    self.assertIn("Za rok 2020", text)
                     self.assertIn("od roku 2021", text)
+                    self.assertIn("odpocty.urokyStareMesicu", text)
                 if path.stem == "roky":
                     self.assertIn(f"rok {year + 1} z {year}\n", text)
                 lines = text.splitlines()

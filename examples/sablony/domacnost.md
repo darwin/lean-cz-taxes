@@ -1,8 +1,11 @@
 # Děti a úroky v mém přiznání
 
-Počítám daň jednoho zaměstnance. Uplatňuji děti celý rok a úroky z úvěru
-na bytovou potřebu obstaranou od roku 2021. Ověřím svůj podíl na odpočtu.
+Počítám daň jednoho zaměstnance. Uplatňuji děti celý rok.
 Děti zapíšu v pořadí, například `[ne ne]` pro dvě děti bez průkazu ZTP/P.
+
+Ověřím svůj podíl na odpočtu úroků. Za rok 2020 uvedu do `odpocty.uroky` všechny způsobilé úroky.
+V dalších letech patří do tohoto pole jen úroky za bytovou potřebu obstaranou od roku 2021.
+Pro dříve obstaranou bytovou potřebu pak použiji `odpocty.urokyStare` a `odpocty.urokyStareMesicu`.
 
 ```berne
 verze 1

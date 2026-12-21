@@ -56,6 +56,14 @@ Po doplnění a [sestavení modelu](rychly-start.md#instalace) ověřte, zda lze
 
 [Když kontrola neprojde](faq.md#řešení-problémů) · [Založení scénáře pro agenta](scenare.md#příkazy)
 
+### Podklady pro rok 2020
+
+- U [roční mzdy](vstup/prijmy.md#zaměstnání-a-dohody) doplňte k `zamestnani` také `povinnePojistne`
+  z potvrzení zaměstnavatele. Bez něj model odhadne pojistné za jeden pracovní poměr.
+- V šabloně `domacnost` zadejte [úroky](vstup/rodina.md#úroky-z-úvěrů-na-bydlení) za rok 2020 společně
+  do `odpocty.uroky`. Zvlášť se úroky podle data obstarání bytové potřeby zadávají až od roku 2021.
+- U podnikání jen po část roku ověřte [měsíce úlevy od března do srpna](vstup/pojistne.md#březen-až-srpen-2020).
+
 ## Uspořádání podkladů
 
 Jedna možnost pro člověka, který se s agentem vrací každý rok, vypadá takto.
