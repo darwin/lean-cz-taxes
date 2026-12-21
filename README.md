@@ -38,6 +38,11 @@ Samotné `./berne` ukáže první kroky. Úplný přehled příkazů získáte p
 Všechny příkazy mají i [anglickou podobu](doc/prikazy.md#všechny-příkazy-a-volby).
 Například `./berne diff examples/scenare/osvc.md` provede stejné porovnání.
 
+> **Proč `berne`?** [Berně](https://ssjc.ujc.cas.cz/search.php?heslo=bern%C4%9B&hsubstr=no) je starší výraz pro daň.
+> Odtud pochází i dnešní [„berňák“](https://statistikaamy.csu.gov.cz/berni-rula-zavedla-poradek).
+> V názvech obou programů píšeme *berně* bez diakritiky. Přes `berne` zadáváte příkazy,
+> `berne-model` počítá daně a pojistné v Leanu.
+
 ## Ukázka
 
 V terminálu uvidíte rozdíly v Kč. Obě varianty porovnáváme s výdajovým paušálem.
