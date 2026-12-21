@@ -84,10 +84,12 @@ class Terminal:
 
     def pair(self, label, value, style="bold", value_style=""):
         label = safe(label)
+        value = safe(value)
         prefix = width(label) + 2
-        if self.columns - prefix < 16:
+        available = self.columns - prefix
+        if available < 16 and width(value) > available:
             return self.line(label, style) + "\n" + self.line(value, value_style)
-        lines = wrap(safe(value), self.columns - prefix)
+        lines = wrap(value, available)
         start = self.paint(label, style) + "  "
         return start + ("\n" + " " * prefix).join(self.paint(part, value_style) for part in lines)
 

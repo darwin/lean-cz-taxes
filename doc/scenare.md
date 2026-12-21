@@ -642,8 +642,9 @@ varianty. V JSON zůstává každá varianta samostatná. Příkaz `over` v term
 a navrhne příkaz k výpočtu se stejným výběrem.
 
 U jednoho poplatníka ukáže `roky` pod ročními výsledky tabulku [přenosů](vstup/roky.md#výpočet-přes-více-let).
-Šipka vede od roku původu k roku použití. V [příkladu dílny](../examples/scenare/roky-historie.md) tak
-ztráta z roku 2022 vstupuje do roku 2023 částkou 80 000 Kč a do roku 2024 zbývajícími 30 000 Kč.
+Šipka vede od roku původu k roku použití. **Ztráta na vstupu** je zůstatek před uplatněním v cílovém roce.
+V [příkladu dílny](../examples/scenare/roky-historie.md) zbývá ze ztráty roku 2022 na začátku roku 2023
+celých 80 000 Kč. Dílna uplatní 50 000 Kč a do roku 2024 přenese zbývajících 30 000 Kč.
 U pojistného je před lomítkem základ z přehledu a za ním dosavadní záloha. Pomlčka znamená, že se údaj
 nepřenesl. Jednotlivá pole i zdroje částek ukáže `--detail`.
 

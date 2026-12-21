@@ -343,7 +343,7 @@ def diff(term, computed, comparisons, control, detail):
 
 
 TRANSFER_COLUMNS = {
-    "Ztráta": ("drivejsiZtraty",),
+    "Ztráta na vstupu": ("drivejsiZtraty",),
     "Zálohy DPFO": ("platbyDane.ostatniDanoveZalohy",),
     "Důchodové": ("pojistne.duchodoveZalohy.prehled.danovyZaklad", "pojistne.duchodoveZalohy.dosavadniZaloha"),
     "Zdravotní": ("pojistne.zdravotniZalohy.prehled.vymerovaciZaklad", "pojistne.zdravotniZalohy.dosavadniZaloha"),
@@ -379,7 +379,7 @@ def transfer_table(term, records):
 
     rows = [[f"{source} → {target}", *(cell(group, fields) for fields in columns.values())]
             for (target, source), group in sorted(groups.items())]
-    headers = ["Z roku → do roku", *columns]
+    headers = ["Roky přenosu", *columns]
 
     def narrow():
         blocks = []
