@@ -2,8 +2,20 @@
 
 ## 21. prosince 2026
 
+### Výpočty a přiznání za starší roky
+
+- [Roční výpočet](README.md#co-se-liší-podle-roku) pokrývá roky 2020 až 2027. Pro rok 2020 zkontrolujte
+  [podklady ke mzdě, úrokům a pojistnému OSVČ](doc/podklady.md#podklady-pro-rok-2020).
+- V terminálu ukáže `roky` [přenosy ztrát a záloh](doc/scenare.md#výstup-v-terminálu) podle roku původu
+  a použití. Přepínač `--detail` doplní zdroje částek. [Dílna přes osm let](examples/scenare/roky-historie.md)
+- Příkazy EPO podporují přiznání za roky 2020 až 2026. [Kódy formulářů podle roku](doc/prikazy.md#formuláře-epo-podle-roku)
+  najdete i v `./berne epo --help`.
+
+### První spuštění a příkazy
+
 - Samotné `./berne` nově vypíše [první kroky](doc/rychly-start.md) a skončí úspěšně. Úplná nápověda
   zůstává pod `./berne --help`. Nabídka `./berne zaloz --seznam` v terminálu zkrátí souvislé roky na rozsah.
+- Při překlepu ve volbě nabídnou Berně opravu podle zadaného příkazu. V terminálu přidají příkaz pro jeho nápovědu.
 - Nástroj **Berně** spustíte přes `./berne`. [České i anglické příkazy a volby](doc/prikazy.md)
   zůstávají rovnocenné. Dosavadní `./cz-tax` funguje dál. Doplňování v shellu obnovíte podle
   [návodu](doc/rychly-start.md#doplňování-příkazů).

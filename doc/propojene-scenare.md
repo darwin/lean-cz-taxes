@@ -202,11 +202,12 @@ Otevřete ji v prohlížeči. U `atelier.vyplataZisku` zvolte 500 000 Kč, stisk
 a přesuňte výplatu do Dílny. Zkuste i zvýšení mzdy jen ve druhém pololetí.
 
 ```bash
-./berne zprava examples/scenare/spolecnik.md --pruzkum "Výplaty" --html > ~/vyplaty.html
+./berne zprava examples/scenare/spolecnik.md --pruzkum "Výplaty" --html --vystup ~/vyplaty.html
 ```
 
 Všech 288 možností připraví Lean předem. Zpráva funguje bez internetu a obsahuje i údaje dalších osob
-a firem. U vlastních scénářů vyberte nový soukromý soubor mimo repozitář. Přesměrování `>` přepisuje soubor.
+a firem. U vlastních scénářů vyberte nový soukromý soubor mimo repozitář.
+Volba `--vystup` vytvoří soubor přístupný jen vám a odmítne přepsat starší zprávu.
 
 `vyplataZisku` je hrubá částka pro **všechny** společníky dané firmy. Janův podíl se z ní teprve určí
 podle `ucast.jan.podilNaZisku`. Samotná účast ve firmě Janovi žádné peníze na účet nepřidá.

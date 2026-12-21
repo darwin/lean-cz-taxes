@@ -74,9 +74,9 @@ Pro práci s ním za `./berne` uveďte příkaz, cestu a případné volby.
 | Vidět roční výpočet nebo rozdíl | `spocitej` nebo `porovnej` | `--detail` |
 | Porovnat [ceny a platby s DPH](dph.md) | `dph` | `--formy --json` |
 | Porovnat [oba rodiče](propojene-scenare.md#kdo-uplatní-klárku) | `porovnej` | `--subjekt rodina --ucel dan --striktni` |
-| Projít [nabídku výplat](propojene-scenare.md#ze-které-firmy-vyplatit-zisk) | `zprava` | `--pruzkum "Výplaty" --html > ~/vyplaty.html` |
+| Projít [nabídku výplat](propojene-scenare.md#ze-které-firmy-vyplatit-zisk) | `zprava` | `--pruzkum "Výplaty" --html --vystup ~/vyplaty.html` |
 | Spočítat navazující roky | `roky` | `--ucel odvody` |
-| Uložit přehled pro prohlížeč | `zprava` | `--html > ~/prehled.html` |
+| Uložit přehled pro prohlížeč | `zprava` | `--html --vystup ~/prehled.html` |
 | Vyplnit [EPO](epo.md) po řádcích | `epo navod` | `--html --vystup ~/navod.html` |
 | Připravit pracovní XML | `epo export` | `--zaklad ~/rozepsane.xml --vystup ~/nove.xml` |
 | Zkontrolovat přiznání | `epo over` | Za scénář doplňte cestu k XML z EPO. |

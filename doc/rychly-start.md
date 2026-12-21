@@ -4,9 +4,12 @@
 
 Zjistíte, kolik živnostníkovi zbude ze zakázky za 200 000 Kč navíc. Použijete syntetický
 [příklad OSVČ](../examples/scenare/osvc.md). Otevřete terminál v kořeni projektu, kde leží `berne`.
+Samotné `./berne` ukáže první kroky. Pokud už máte funkční instalaci, přejděte k
+[porovnání variant](#1-porovnejte-tři-varianty).
 
 ## Instalace
 
+Máte-li balíček pro svůj počítač, použijte [hotový model](#hotový-model).
 Pro sestavení potřebujete Lean 4 s nástrojem Lake a Python 3.9 nebo novější. Python používá pouze standardní
 knihovnu. Správnou verzi Leanu vybere `elan` podle [lean-toolchain](../model/lean-toolchain).
 
@@ -24,55 +27,15 @@ knihovnu. Správnou verzi Leanu vybere `elan` podle [lean-toolchain](../model/le
 Příkaz `sestav` spustí Lake v adresáři [model/](../model/README.md). Při prvním spuštění může `elan`
 stáhnout potřebnou verzi Leanu. Příkaz `diagnostika` zkontroluje verzi Pythonu, dostupnost nástrojů Lean a Lake
 a shodu programu se zdroji. Při shodě sestaví zkušební doklad s citacemi. Nic neinstaluje.
-Samotné `./berne --version`
-ukáže verzi projektu, revizi zdrojů a začátek otisku programu `berne-model`. Funguje i před sestavením.
+Příkaz `./berne --version` ukáže verzi projektu, revizi zdrojů a začátek otisku programu `berne-model`.
+Funguje i před sestavením.
 
 U ukázky OSVČ má `over` potvrdit rok 2026 a tři varianty.
 První příkaz `verze 1` v souboru určuje [zápis scénáře](scenare.md#verze-zápisu).
 Při změně roku nebo přidání varianty jej ponechte beze změny.
 [Zobrazení v terminálu](scenare.md#výstup-v-terminálu) můžete upravit volbami `--no-color` nebo `--plain`.
 Při dalších úpravách scénáře stačí spouštět `berne`. Po změně zdrojů Leanu zopakujte `./berne sestav`.
-Pro úplnou [kontrolu projektu](overeni.md) příkazem `just check` potřebují vývojáři navíc Bash,
-[just](https://just.systems/man/en/packages.html) a [rumdl ve verzi projektu](vyvoj.md#kontrola-markdownu).
-
-### Hotový model
-
-Na počítači s Leanem můžete vytvořit místní balíček pro stejný operační systém a architekturu.
-Z kořene projektu spusťte `just package-model ~/berne-model.tar.gz`. Příkaz vypíše platformu a SHA-256 archivu.
-Pro opakování zvolte nový název. Balíček obsahuje jen spustitelný program a záznam o sestavení.
-
-Na cílovém počítači potřebujete stejnou verzi projektu včetně textů předpisů, Python 3.9 nebo novější
-a kompatibilní systémové knihovny. Použijte vlastní balíček nebo balíček z důvěryhodného zdroje.
-Před rozbalením ověřte otisk proti původnímu výpisu. Například na macOS použijte
-`shasum -a 256 ~/berne-model.tar.gz`, na Ubuntu `sha256sum ~/berne-model.tar.gz`.
-
-V kořeni projektu bez dosavadního sestavení spusťte následující příkazy. Přepínač `-k` chrání
-existující soubory před přepsáním.
-
-```bash
-tar -xzkf ~/berne-model.tar.gz model/.lake/build/bin/berne-model model/.lake/build/berne-model.build.json
-./berne diagnostika
-./berne over examples/scenare/osvc.md
-```
-
-Při shodě programu a zdrojů můžete počítat i bez Leanu. Při změně zdrojů Leanu nebo
-[katalogu polí](gramatika/katalog-v1.json) přeneste aktuální sestavení nebo spusťte `./berne sestav`
-na stroji s Leanem. Stejný příkaz obnoví záznam po přímém `lake build`.
-[Jak kontrola funguje](rozhodnuti/0031-2026-12-20-sestaveny-model.md)
-
-### Doplňování příkazů
-
-Pro aktuální terminál stačí načíst skript z kořene projektu. Vyberte řádek podle shellu.
-
-| Shell | Příkaz |
-| --- | --- |
-| fish | `./berne doplnovani fish \| source` |
-| zsh se zapnutým doplňováním (`compinit`) | `source <(./berne doplnovani zsh)` |
-| Bash | `source <(./berne doplnovani bash)` |
-
-Skript nabízí [české a anglické názvy](prikazy.md) pro `berne` i původní `cz-tax`.
-Po `./berne spocitej examples/scenare/osvc.md --ucel dop` stiskněte Tab. Shell doplní `doplatek`.
-Podobně `./berne zaloz --sablona zam` doplní název šablony `zamestnani`. Soubory doplňuje shell.
+V terminálu si můžete zapnout [doplňování příkazů](#doplňování-příkazů).
 
 ## 1. Porovnejte tři varianty
 
@@ -144,6 +107,50 @@ Další zakázka    Skutečné výdaje   +69 706     +130 294
 Z dalších 200 000 Kč tedy po zvýšení odvodů o 69 706 Kč zbude **130 294 Kč navíc**.
 Pokud se částka liší, ověřte přes `./berne ukaz ~/moje-dane/2026/plan.md`, odkud se převzaly
 příjmy a výdaje. Volba `--detail` zobrazí u `porovnej` změny jednotlivých polí a u `spocitej` mezivýsledky.
+
+## Hotový model
+
+Na počítači s Leanem můžete vytvořit místní balíček pro stejný operační systém a architekturu.
+Z kořene projektu spusťte `just package-model ~/berne-model.tar.gz`. Příkaz vypíše platformu a SHA-256 archivu.
+Pro opakování zvolte nový název. Balíček obsahuje jen spustitelný program a záznam o sestavení.
+
+Na cílovém počítači potřebujete stejnou verzi projektu včetně textů předpisů, Python 3.9 nebo novější
+a kompatibilní systémové knihovny. Použijte vlastní balíček nebo balíček z důvěryhodného zdroje.
+Před rozbalením ověřte otisk proti původnímu výpisu. Například na macOS použijte
+`shasum -a 256 ~/berne-model.tar.gz`, na Ubuntu `sha256sum ~/berne-model.tar.gz`.
+
+V kořeni projektu bez dosavadního sestavení spusťte následující příkazy. Přepínač `-k` chrání
+existující soubory před přepsáním.
+
+```bash
+tar -xzkf ~/berne-model.tar.gz model/.lake/build/bin/berne-model model/.lake/build/berne-model.build.json
+./berne diagnostika
+./berne over examples/scenare/osvc.md
+```
+
+Při shodě programu a zdrojů můžete počítat i bez Leanu. Při změně zdrojů Leanu nebo
+[katalogu polí](gramatika/katalog-v1.json) přeneste aktuální sestavení nebo spusťte `./berne sestav`
+na stroji s Leanem. Stejný příkaz obnoví záznam po přímém `lake build`.
+[Jak kontrola funguje](rozhodnuti/0031-2026-12-20-sestaveny-model.md)
+
+## Doplňování příkazů
+
+Pro aktuální terminál stačí načíst skript z kořene projektu. Vyberte řádek podle shellu.
+
+| Shell | Příkaz |
+| --- | --- |
+| fish | `./berne doplnovani fish \| source` |
+| zsh se zapnutým doplňováním (`compinit`) | `source <(./berne doplnovani zsh)` |
+| Bash | `source <(./berne doplnovani bash)` |
+
+Skript nabízí [české a anglické názvy](prikazy.md) pro `berne` i původní `cz-tax`.
+Po `./berne spocitej examples/scenare/osvc.md --ucel dop` stiskněte Tab. Shell doplní `doplatek`.
+Podobně `./berne zaloz --sablona zam` doplní název šablony `zamestnani`. Soubory doplňuje shell.
+
+## Další kroky
+
+Pro úplnou [kontrolu projektu](overeni.md) příkazem `just check` potřebují vývojáři navíc Bash,
+[just](https://just.systems/man/en/packages.html) a [rumdl ve verzi projektu](vyvoj.md#kontrola-markdownu).
 
 [Jak číst výsledky](vystup.md) · [Jak psát vlastní scénáře](scenare.md) ·
 [Příběh jedné korekce](halere.md) · [Další návody](README.md)

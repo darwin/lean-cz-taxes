@@ -34,6 +34,7 @@ Tyto tři příkazy z kořene repozitáře sestaví model, ověří instalaci a 
 ./berne porovnej examples/scenare/osvc.md
 ```
 
+Samotné `./berne` ukáže první kroky. Úplný přehled příkazů získáte přes `./berne --help`.
 Všechny příkazy mají i [anglickou podobu](doc/prikazy.md#všechny-příkazy-a-volby).
 Například `./berne diff examples/scenare/osvc.md` provede stejné porovnání.
 
@@ -90,17 +91,9 @@ Příkaz `./berne otazky examples/denik/vyhled.md` dohledá, co ještě čeká n
 
 ## Co model pokrývá
 
-Roční výpočet pro daňového rezidenta podporuje **2020 až 2027**.
-[Rok 2020](doc/hranice-modelu.md#rok-2020) počítá superhrubou mzdu, solidární zvýšení a úlevy OSVČ.
-[Příklad dílny](examples/scenare/roky-historie.md) propojuje všech osm let.
-[Rok 2021](doc/hranice-modelu.md#rok-2021) rozlišuje měsíční a roční zvýhodnění na děti.
-[Rok 2022](doc/hranice-modelu.md#rok-2022) má jedinou paušální zálohu a změnu limitu pro registraci k DPH.
-[Rok 2023](doc/hranice-modelu.md#rok-2023) zahrnuje slevu na studenta, školkovné a dvě snížené sazby DPH.
-[Pět let v truhlárně](examples/scenare/roky-2023.md) ukazuje přenos ztráty a záloh.
-[Rok 2024](doc/hranice-modelu.md#rok-2024) má vlastní pravidla pro dohody, pojistné a investice.
-Při [registraci k DPH v roce 2024](doc/dph.md#obrat-v-roce-2024) doložte také obrat od února 2023.
-[Přehled pokrytí podle roku](doc/overeni.md#pokrytí-podle-roku) ukazuje, co už máme ověřené.
-Pro další roky lze [zadat předpoklady](doc/vstup/roky.md#rok-bez-vyhlášených-parametrů).
+Roční výpočet pro daňového rezidenta podporuje **roky 2020 až 2027**.
+Pracovní přiznání fyzické osoby v [EPO](doc/prikazy.md#formuláře-epo-podle-roku) můžete připravit
+nebo zkontrolovat za **roky 2020 až 2026**.
 
 | Co řešíte | Co lze porovnat |
 | --- | --- |
@@ -110,10 +103,31 @@ Pro další roky lze [zadat předpoklady](doc/vstup/roky.md#rok-bez-vyhlášený
 | [Plánování](doc/nastroje.md#platební-kalendář) | Hranice, doplatky, zálohy, termíny a přenos ztráty mezi roky |
 | [Samostatné výpočty](doc/plany.md#osvč-nebo-sro) | [DPPO, odpisy, ztráty](doc/dppo.md), [příjem z více firem](doc/spolecnik.md), srovnání s OSVČ a [tuzemská DPH z dokladů](doc/dph.md) |
 
-Podmínky jednotlivých výpočtů a vynechané případy uvádějí [Hranice modelu](doc/hranice-modelu.md).
+[Hranice modelu](doc/hranice-modelu.md) · [Plán rodičů a firem](doc/propojene-scenare.md) ·
+[Výpis brokera](doc/kontrakty.md) · [Další příklady podle situace](examples/README.md)
 
-Projděte si [plán rodičů a firem](doc/propojene-scenare.md), [výpis brokera](doc/kontrakty.md)
-nebo [pracovní přiznání v EPO](doc/epo.md). [Další příklady podle situace](examples/README.md)
+### Co se liší podle roku
+
+| Rok | Na co se zaměřit |
+| --- | --- |
+| [2020](doc/hranice-modelu.md#rok-2020) | Superhrubá mzda, solidární zvýšení a úlevy OSVČ. [Co si připravit](doc/podklady.md#podklady-pro-rok-2020) |
+| [2021](doc/hranice-modelu.md#rok-2021) | Rozdíl mezi měsíčním a ročním zvýhodněním na děti |
+| [2022](doc/hranice-modelu.md#rok-2022) | Jedna výše paušální zálohy a [změna limitu pro registraci k DPH](doc/dph.md#obrat-v-roce-2022) |
+| [2023](doc/hranice-modelu.md#rok-2023) | Sleva na studenta, školkovné a dvě snížené sazby DPH. [Pět let v truhlárně](examples/scenare/roky-2023.md) |
+| [2024](doc/hranice-modelu.md#rok-2024) | Dohody, pojistné a investice. Pro [registraci k DPH](doc/dph.md#obrat-v-roce-2024) potřebujete obrat od února 2023. |
+| [2025](doc/overeni.md#testovací-data-pro-období-2025) a [2026](doc/overeni.md#přiznání-fyzických-osob-za-rok-2026) | [Deník živnostníka](examples/denik/README.md) ukazuje přechod od uzavřeného roku k plánu a skutečnosti. |
+| [2027](doc/hranice-modelu.md#rok-2027) | Model používá vyhlášené parametry. Některé nové slevy zatím vynechává. |
+
+Na [příkladu dílny](examples/scenare/roky-historie.md) uvidíte, jak se mezi osmi roky přenášejí ztráty a zálohy.
+
+<!-- overit -->
+```bash
+./berne roky examples/scenare/roky-historie.md
+```
+
+[Parametry jednotlivých let](doc/hranice-modelu.md#parametry-jednotlivých-let) ·
+[Ověření podle roku](doc/overeni.md#pokrytí-podle-roku) ·
+[Odhad pro další roky](doc/vstup/roky.md#rok-bez-vyhlášených-parametrů)
 
 ## Proč výsledkům věřit
 
@@ -156,12 +170,16 @@ za rok před první variantu `korekce = "zadne"`. [Volba v JSON a její dopady](
 
 ## English overview
 
-Compare Czech personal income tax and insurance contributions for 2020–2027. Write a [Markdown scenario](examples/scenare/osvc.md) yourself or
-with [your agent](skills/cz-taxes/SKILL.md), derive alternatives and carry losses across years. Run `./berne build` and then
-`./berne diff examples/scenare/osvc.md`. The CLI compiles the document to JSON for a Lean 4 model with machine-checked
-proofs, statutory quotations and comparisons with published examples. Separate commands cover [corporate income tax](doc/dppo.md) and
-[domestic VAT](doc/dph.md). Personal income tax calculations apply corrections observed in Czech electronic tax returns for 2025 and
-2026 by default. Set `korekce = "zadne"` before the first variant to use the underlying model.
+Compare Czech personal income tax and insurance contributions for 2020–2027. Run `./berne build`, then
+`./berne diff examples/scenare/osvc.md`. Write a [Markdown scenario](examples/scenare/osvc.md) yourself or with
+[your agent](skills/cz-taxes/SKILL.md), compare alternatives and carry losses across years.
+Separate commands cover [corporate income tax](doc/dppo.md) and [domestic VAT](doc/dph.md).
+
+The CLI compiles your scenario to JSON for a Lean 4 model with machine-checked proofs, statutory quotations
+and comparisons with published examples. By default, personal income tax calculations apply
+[corrections](model/CzFixes/README.md) verified against Czech electronic tax forms for 2020–2026.
+The model flags corrections for later years and estimates as unverified. To disable corrections,
+set `korekce = "zadne"` after the year and before the first variant.
 
 ## Licence
 
