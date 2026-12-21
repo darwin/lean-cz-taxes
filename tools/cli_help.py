@@ -86,12 +86,23 @@ class CliParser(argparse.ArgumentParser):
         self.add_argument("--krok", type=int, default=1000,
                           help="krok v Kč, výchozí 1 000. Pro úplný průchod zadejte 1.")
 
+    def switch_hint(self, word):
+        names = {"help": "--help", "napoveda": "--help", "nápověda": "--help",
+                 "version": "--version", "verze": "--version"}
+        flag = names.get(word.removeprefix("--").casefold())
+        if flag in self._option_string_actions:
+            return f" Použijte `{flag}`."
+        return ""
+
     def error(self, message):
         # argparse dodava chyby syntaxe sam. Zachovame nazvy voleb a zadane hodnoty.
         for prefix, label in (("the following arguments are required: ", "Chybí povinné argumenty"),
                               ("unrecognized arguments: ", "Neznámé argumenty")):
             if message.startswith(prefix):
                 message = f"{label}: {message[len(prefix):]}"
+        if message.startswith("ambiguous option: "):
+            option, _, matches = message.removeprefix("ambiguous option: ").partition(" could match ")
+            message = f"Nejednoznačná volba {option.partition('=')[0]!r}. Možné názvy jsou {matches}."
         if message.startswith("argument "):
             name, _, reason = message.partition(": ")
             if reason.startswith("invalid choice: "):
@@ -99,8 +110,14 @@ class CliParser(argparse.ArgumentParser):
                 option = name.removeprefix("argument ")
                 keys = next((a.choices for a in self._actions if a.choices and
                              (a.metavar == option or any(flag in a.option_strings for flag in option.split("/")))), ())
-                hint = suggestion(value.strip("'\""), keys)
-                message = f"Neplatná volba {value} pro {name}." + (hint or " Možnosti zobrazíte pomocí --help.")
+                word = value.strip("'\"")
+                if option == "PŘÍKAZ":
+                    message = f"Neznámý příkaz {value}."
+                    hint = self.switch_hint(word) or suggestion(word, keys)
+                else:
+                    message = f"Neplatná volba {value} pro {name}."
+                    hint = suggestion(word, keys)
+                message += hint or " Možnosti zobrazíte pomocí --help."
             elif reason.startswith("not allowed with argument "):
                 other = reason.removeprefix("not allowed with argument ")
                 message = f"Nelze zadat zároveň {name.removeprefix('argument ')} a {other}."
@@ -122,6 +139,8 @@ class ScenarioParser(CliParser):
 
     def __init__(self, **options):
         super().__init__(**options)
+        # Nezname argumenty vraci argparse az korenovemu parseru. Napovedu da posledni zvoleny prikaz.
+        self.set_defaults(_parser=self)
         self.color = False  # Vlastni pravidla barev i v Pythonu s barevnym argparse.
         self.suggest_on_error = False  # Navrhy pro obe sady nazvu vypise CliParser cesky.
         group = self.add_argument_group("Terminál")
@@ -131,10 +150,28 @@ class ScenarioParser(CliParser):
                 ("--no-color", "bez barev a zvýraznění, stejně jako neprázdné NO_COLOR")]:
             group.add_argument(flag, action="store_true", default=argparse.SUPPRESS, help=text)
 
+    @staticmethod
+    def option_args(args):
+        return args[:args.index("--")] if "--" in args else args
+
+    def parse_args(self, args=None, namespace=None):
+        argv = sys.argv[1:] if args is None else list(args)
+        parsed, extra = self.parse_known_args(argv, namespace)
+        command = vars(parsed).pop("_parser")
+        if extra:
+            options = self.option_args(argv)
+            for arg in extra:
+                if arg.startswith("--") and arg in options:
+                    flag = arg.partition("=")[0]
+                    hint = command.switch_hint(flag) or suggestion(flag, command._option_string_actions, cutoff=0.8)
+                    command.usage_error(f"Neznámá volba {flag!r}." + hint)
+            command.usage_error("Neznámé argumenty: " + " ".join(extra))
+        return parsed
+
     def output(self, stream):
         # Napovedu a syntakticke chyby tiskne argparse jeste pred dokoncenim rozboru.
         from terminal import terminal
-        args = sys.argv[1:]
+        args = self.option_args(sys.argv[1:])
         return terminal(stream, plain="--plain" in args or "--json" in args, no_color="--no-color" in args)
 
     def print_start(self):
@@ -175,11 +212,11 @@ class ScenarioParser(CliParser):
                              lambda m: term.paint(m[0], "accent"), term.line(line)), file=file)
 
     def usage_error(self, message):
-        if "--json" in sys.argv[1:]:
+        if "--json" in self.option_args(sys.argv[1:]):
             issue = {"druh": "prikaz", "zprava": message}
             self.exit(2, json.dumps({"ok": False, "chyby": [issue]}, ensure_ascii=False) + "\n")
         term = self.output(sys.stderr)
         if not term:
             return super().usage_error(message)
         print(term.pair("Chyba", message, "error"), file=sys.stderr)
-        self.exit(2, term.line(f"Nápověda pro příkaz {self.prog} je dostupná přes --help.", "dim") + "\n")
+        self.exit(2, term.pair("Nápověda", f"./{self.prog} --help", "dim", "accent") + "\n")

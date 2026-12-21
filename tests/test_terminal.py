@@ -141,6 +141,26 @@ class TerminalTests(TerminalCase):
             self.assertIn("`" + hint + "`", COLOR.sub("", error))
         self.assertIn("berne roky", self.tty("spocitej", YEARS, stderr=True, status=1)[0])
 
+    def test_command_help(self):
+        for command, typo, hint in [
+                (("porovnej", OSVC), "--detial", "--detail"),
+                (("epo", "navod", OSVC), "--formualr", "--formular"),
+                (("snimek", "porovnej", "stary.json"), "--detial", "--detail")]:
+            with self.subTest(command=command):
+                message, output = self.tty(*command, typo, stderr=True, columns=48, status=2)
+                self.assertFalse(output)
+                self.fits(message, 48)
+                self.assertIn("`" + hint + "`", message)
+                self.assertIn("./berne " + " ".join(command[:-1]) + " --help", message)
+        for spelling, flag in [("verze", "--version"), ("nápověda", "--help")]:
+            self.assertIn("`" + flag + "`", self.tty(spelling, stderr=True, status=2)[0])
+        # Volba jineho prikazu ani nazev souboru za -- nejsou preklepy ve volbach.
+        self.assertNotIn("--detail", self.tty("over", OSVC, "--detial", stderr=True, status=2)[0])
+        message, _ = self.tty("porovnej", OSVC, "--", "--detial", "--json", stderr=True, status=2)
+        self.assertIn("Neznámé argumenty", message)
+        self.assertNotIn("--detail", message)
+        self.assertIn("Nápověda", message)
+
     def test_closed_pipe(self):
         with subprocess.Popen([ROOT / "berne", "spocitej", OSVC, "--json"], stdout=subprocess.PIPE,
                               stderr=subprocess.PIPE) as proc:

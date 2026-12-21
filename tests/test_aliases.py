@@ -97,6 +97,21 @@ class AliasTests(ScenarioCase):
         hint = error("zaloz", "--sablona", "osvcx")
         self.assertIn("`osvc`", hint)
         self.assertEqual(hint, error("init", "--template", "osvcx"))
+        for cz, en, typo, option in [
+                ("spocitej", "run", "--variatna", "--varianta"),
+                ("porovnej", "diff", "--purpsoe", "--purpose"),
+                ("epo navod", "epo guide", "--formualr", "--formular"),
+                ("snimek vytvor", "snapshot", "--subjct", "--subject")]:
+            with self.subTest(command=cz, typo=typo):
+                hint = error(*cz.split(), source, typo + "=Soukromé")
+                self.assertEqual(hint, error(*en.split(), source, typo, "Soukromé"))
+                self.assertIn("`" + option + "`", hint)
+                self.assertNotIn("Soukromé", hint)
+        ambiguous = error("over", source, "--stri")
+        self.assertIn("Nejednoznačná", ambiguous)
+        self.assertIn("--striktni", ambiguous)
+        self.assertIn("--strict", ambiguous)
+        self.assertEqual(ambiguous, error("check", source, "--stri"))
 
     def test_renamed_strict_option(self):
         source = EXAMPLES / "osvc.md"

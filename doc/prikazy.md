@@ -4,6 +4,7 @@
 
 Samotné `./berne` ukáže první kroky a ukázkový příkaz. Všechny příkazy vypíše `./berne --help`.
 Pro volby konkrétního příkazu přidejte `--help` za jeho název, například `./berne porovnej --help`.
+Při překlepu ve volbě nabídnou Berně podobný název z možností daného příkazu. Opravu zadejte sami.
 
 České i anglické příkazy a volby mají trvalou podporu. Můžete je kombinovat.
 Následující příkazy vrátí stejný [stručný výsledek](vystup.md#stručný-výsledek-pro-agenta).
