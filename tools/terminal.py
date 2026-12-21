@@ -84,7 +84,7 @@ class Terminal:
         start = self.paint(label, style) + "  "
         return start + ("\n" + " " * prefix).join(self.paint(part, value_style) for part in lines)
 
-    def table(self, headers, rows, *, right=(), focus=None, compact=(), total=False, styles=None):
+    def table(self, headers, rows, *, right=(), focus=None, compact=(), total=False, styles=None, narrow=None):
         """Sloupce podle obsahu, uzsi vyber nebo svisle zaznamy bez zkraceni hodnot."""
         if not rows:
             return ""
@@ -103,6 +103,8 @@ class Terminal:
         if length(indices) > self.columns and compact:
             indices = compact
         if length(indices) > self.columns:
+            if narrow is not None:
+                return narrow()
             return "\n\n".join("\n".join(self.pair(headers[i], row[i], "dim", style(r, i))
                                          for i in indices) for r, row in enumerate(rows))
 

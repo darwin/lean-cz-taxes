@@ -175,7 +175,7 @@ class ScenarioParser(CliParser):
         return terminal(stream, plain="--plain" in args or "--json" in args, no_color="--no-color" in args)
 
     def print_start(self):
-        from terminal import Terminal, width
+        from terminal import Terminal
         term = self.output(sys.stdout) or Terminal(80, False)
         steps = [
             ("Sestavit model", "./berne sestav"),
@@ -184,16 +184,15 @@ class ScenarioParser(CliParser):
             ("Vybrat šablonu a rok", "./berne zaloz"),
             ("Zobrazit všechny příkazy", "./berne --help"),
         ]
+
+        def narrow():
+            lines = [term.line("V kořeni projektu", "bold")]
+            lines.extend(term.line(label) + "\n" + term.line(command, "accent") for label, command in steps)
+            return "\n\n".join(lines)
+
         print(term.line("Berně  ·  České daně a pojistné ze scénáře v Markdownu", "bold"))
         print()
-        if sum(max(map(width, column)) for column in zip(*steps)) + 2 <= term.columns:
-            print(term.table(("Co chcete udělat", "Příkaz v kořeni projektu"), steps, focus=1))
-        else:
-            print(term.line("V kořeni projektu", "bold"))
-            for label, command in steps:
-                print()
-                print(term.line(label))
-                print(term.line(command, "accent"))
+        print(term.table(("Co chcete udělat", "Příkaz v kořeni projektu"), steps, focus=1, narrow=narrow))
         print()
         print(term.line("První vlastní výpočet najdete v doc/rychly-start.md.", "dim"))
 

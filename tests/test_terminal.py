@@ -279,6 +279,42 @@ class TerminalTests(TerminalCase):
         self.assertIn("původ rok 2026", detail)
         self.assertEqual(self.tty("roky", YEARS, "--plain")[0], self.cli("roky", YEARS))
 
+    def test_transfer_table(self):
+        source = EXAMPLES / "roky-historie.md"
+        output, _ = self.tty("roky", source)
+        self.fits(output, 80)
+        table = COLOR.sub("", output)
+        self.assertLess(len(table.splitlines()), 30)
+        self.assertIn("1 040 097", table)
+        self.assertRegex(table, r"2022 → 2023 +80 000 +— +0 / 2 841 +233 466 / 2 627")
+        self.assertRegex(table, r"2022 → 2024 +30 000 +— +— +—")
+        self.assertRegex(table, r"2024 → 2025 +— +2 × 18 900 +550 000 / 3 852 +275 000 / 2 968")
+        narrow, _ = self.tty("roky", source, columns=32, NO_COLOR="1")
+        self.fits(narrow, 32)
+        self.assertIn("Důchodové  0 / 2 841", narrow)
+        self.assertIn("2022 → 2024\nZtráta  30 000\n\n2023 → 2024", narrow)
+        field = "pojistne.duchodoveZalohy.prehled.danovyZaklad"
+        self.assertNotIn(field, table)
+        self.assertIn(field, self.tty("roky", source, "--detail")[0])
+        self.assertIn(field, self.cli("roky", source))
+
+    def test_transfer_sources(self):
+        from scenario_views import transfer_table
+        term = Terminal(100, False)
+        self.assertEqual(transfer_table(term, [{"rok": 2026, "prenosy": []}]), "")
+        transfers = [
+            {"pole": "drivejsiZtraty[0].zustatek", "puvod": 2022, "hodnota": 10000},
+            {"pole": "drivejsiZtraty[1].zustatek", "puvod": 2023, "hodnota": 20000},
+            {"pole": "pojistne.zdravotniZalohy.prehled.vymerovaciZaklad", "puvod": 2025, "hodnota": 0},
+            {"pole": "dalsiPole", "puvod": 2025, "hodnota": 700},
+        ]
+        table = transfer_table(term, [{"rok": 2026, "prenosy": transfers}])
+        self.assertRegex(table, r"2022 → 2026 +10 000")
+        self.assertRegex(table, r"2023 → 2026 +20 000")
+        self.assertIn("dalsiPole", table)
+        self.assertRegex(table, r"2025 → 2026 +— +0 / — +700")
+        self.assertNotIn("Důchodové", table)
+
     def test_comparison(self):
         old, new = self.root / "plan.json", self.root / "nakonec.json"
         for value, target in [(600000, old), (700000, new)]:

@@ -1,5 +1,7 @@
 """Terminalove prehledy pro berne nad stejnymi daty jako strojove vystupy."""
 
+from collections import Counter
+
 import review
 import years
 from model_cli import form_notes
@@ -340,11 +342,67 @@ def diff(term, computed, comparisons, control, detail):
     return "\n\n".join(filter(None, blocks))
 
 
+TRANSFER_COLUMNS = {
+    "Ztráta": ("drivejsiZtraty",),
+    "Zálohy DPFO": ("platbyDane.ostatniDanoveZalohy",),
+    "Důchodové": ("pojistne.duchodoveZalohy.prehled.danovyZaklad", "pojistne.duchodoveZalohy.dosavadniZaloha"),
+    "Zdravotní": ("pojistne.zdravotniZalohy.prehled.vymerovaciZaklad", "pojistne.zdravotniZalohy.dosavadniZaloha"),
+}
+
+
+def transfer_table(term, records):
+    """Kazdy puvod ma vlastni radek, i kdyz se v jednom roce sejde vice ztrat nebo zaloh."""
+    groups = {}
+    for record in records:
+        for entry in record["prenosy"]:
+            group = groups.setdefault((record["rok"], entry["puvod"]), {})
+            field = entry["pole"]
+            if field.startswith("drivejsiZtraty[") and field.endswith("].zustatek"):
+                field = "drivejsiZtraty"
+            group.setdefault(field, Counter())[years.cell(entry["hodnota"])] += 1
+    if not groups:
+        return ""
+    used = {field for group in groups.values() for field in group}
+    columns = {name: fields for name, fields in TRANSFER_COLUMNS.items() if used.intersection(fields)}
+    # Novy druh prenosu ukazeme pod puvodnim nazvem, dokud nema vlastni sloupec.
+    for field in sorted(used.difference(*columns.values())):
+        columns[field] = (field,)
+
+    def cell(group, fields):
+        if not any(field in group for field in fields):
+            return "—"
+        parts = []
+        for field in fields:
+            values = group.get(field, {})
+            parts.append(" + ".join(f"{n} × {v}" if n > 1 else v for v, n in values.items()) or "—")
+        return " / ".join(parts)
+
+    rows = [[f"{source} → {target}", *(cell(group, fields) for fields in columns.values())]
+            for (target, source), group in sorted(groups.items())]
+    headers = ["Z roku → do roku", *columns]
+
+    def narrow():
+        blocks = []
+        for origin, *values in rows:
+            lines = [term.line(origin, "accent")]
+            lines.extend(term.pair(key, value, "dim") for key, value in zip(columns, values) if value != "—")
+            blocks.append("\n".join(lines))
+        return "\n\n".join(blocks)
+
+    title = "Přenosy v Kč"
+    if any(len(fields) == 2 for fields in columns.values()):
+        title += "  ·  U pojistného je vlevo základ, vpravo dosavadní záloha."
+    table = term.table(headers, rows, right=range(1, len(headers)), focus=0, narrow=narrow)
+    return term.line(title, "bold") + "\n" + table
+
+
 def series(term, result, detail):
     records, control = result["roky"], result["kontrola"]
     period = f"{records[0]['rok']}–{records[-1]['rok']}"
     blocks = [term.line(f"Roky {period}  ·  {purpose_label(control)}  ·  v Kč", "bold"),
               summary_table(term, records, control, result["soucet"]), notices(term, control)]
+    if not detail:
+        blocks.append(transfer_table(term, records))
     for record in records:
         lines = []
         for view in record.get("pouziteVyklady", []):
@@ -353,14 +411,6 @@ def series(term, result, detail):
             lines.append(amount_details(term, record["castky"]))
             lines.append(term.pair("Lhůta přiznání v měsících", str(record["lhutaPriznani"])))
             lines.extend(term.line(line) for line in years.details(record))
-        else:
-            transfers = {}
-            for entry in record["prenosy"]:
-                key = (entry["pole"], entry["puvod"], years.cell(entry["hodnota"]))
-                transfers[key] = transfers.get(key, 0) + 1
-            for (field, year, value), count in transfers.items():
-                multiple = f"{count} × " if count > 1 else ""
-                lines.append(term.pair(f"Přenos z roku {year}", f"{field} · {multiple}{value} Kč"))
         lines.extend(term.line(note, "warn") for note in form_notes(record, correction_value))
         lines.extend(term.line(note, "warn") for note in record["poznamky"])
         if lines:

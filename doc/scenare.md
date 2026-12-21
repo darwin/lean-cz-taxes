@@ -641,6 +641,12 @@ Příkaz `otazky` sdružuje zděděné otázky se stejným zdrojem. Nad skupinou
 varianty. V JSON zůstává každá varianta samostatná. Příkaz `over` v terminálu doplní účel kontroly
 a navrhne příkaz k výpočtu se stejným výběrem.
 
+U jednoho poplatníka ukáže `roky` pod ročními výsledky tabulku [přenosů](vstup/roky.md#výpočet-přes-více-let).
+Šipka vede od roku původu k roku použití. V [příkladu dílny](../examples/scenare/roky-historie.md) tak
+ztráta z roku 2022 vstupuje do roku 2023 částkou 80 000 Kč a do roku 2024 zbývajícími 30 000 Kč.
+U pojistného je před lomítkem základ z přehledu a za ním dosavadní záloha. Pomlčka znamená, že se údaj
+nepřenesl. Jednotlivá pole i zdroje částek ukáže `--detail`.
+
 V propojeném plánu má každý vybraný subjekt vlastní sloupec. Příkaz `spocitej` ukáže výsledky,
 `porovnej` jejich změny. Číslo ve sloupci **Proti** odkazuje na výchozí variantu daného řádku.
 Pomlčka označuje nedostupný rozdíl. Rozpis převodů a ostatních veličin otevřete pomocí `--detail`.
@@ -654,6 +660,7 @@ a omezení, červená chyby. Význam zůstává čitelný i bez barev. Znaménko
 ```bash
 ./berne spocitej examples/scenare/osvc.md --detail
 ./berne porovnej examples/denik/2026/plan.md --pripravene --ucel odvody --no-color
+./berne roky examples/scenare/roky-historie.md
 ./berne roky examples/denik/vyhled.md --no-progress
 ./berne over examples/scenare/osvc.md --plain
 ```
