@@ -73,8 +73,9 @@ polí se 431 různými názvy. Změna klíčů se týká tří definic ve dvou k
 hodnoty, 14 druhů CSV, cesty k polím, text nápovědy a [samostatná zadání JSON](../doc/plany.md).
 Vedle slov, která se píší ve scénáři, má [EBNF](../doc/gramatika/v1.ebnf) 73 pojmenovaných pravidel.
 
-- Nová jména polí i pojmenované volby budou česky, bez diakritiky, ve stávajícím `camelCase`.
-  Popisky, zprávy a návody budou česky s diakritikou. Zachováme zkratky jako `osvc`, `dph`, `dpp`, `id` a `csv`.
+- Pro pole a volby používat názvy zavedené v češtině včetně odborných výrazů jako `futures`.
+  Psát je bez diakritiky ve stávajícím `camelCase`. Zachovat zkratky jako `osvc`, `dph`, `dpp`, `id` a `csv`.
+  Popisky, zprávy a návody budou česky s diakritikou.
 - Stávající názvy zůstanou platné bez časového omezení. Nové pole dostane české jméno. Zavedení dalšího
   anglického názvu nebude povinné. Jazyk [příkazu](../doc/rozhodnuti/0032-2026-12-21-berne.md) nic nepřepíná.
 - Zůstává `verze 1` včetně souborů bez hlavičky. Všechny scénáře platné podle dnešního popisu musí mít
@@ -97,7 +98,7 @@ Vedle slov, která se píší ve scénáři, má [EBNF](../doc/gramatika/v1.ebnf
 | Pouze propojená osoba | `tokZVypisu` | `tokBrokera` | Potvrzení `podleVypisu` nebo dvojice skutečných částek `prijato` a `zaplaceno`. |
 | `investicniVypis.kontrakty.<id>.nastroj` | `kupniOpce` | `call` | Druh opce. Koupi či vypsání odlišuje `role`. |
 | Totéž pole | `prodejniOpce` | `put` | Druh opce bez změny role. |
-| Totéž pole | `pevnyTerminovyKontrakt` | `future` | V tomto poli pouze futures. V nápovědě uvést tento výraz a odkaz na [podmínky výpisu](../doc/kontrakty.md). |
+| Totéž pole | `futures` | `future` | Tvar `futures` platí i pro jeden kontrakt. V nápovědě odkázat na [podmínky výpisu](../doc/kontrakty.md). |
 | Samostatný vstup `sro`, pole `krokMzdy` | `automaticky` | `auto` | Automatický výběr kroku při `hledatMzdu`. Krok lze dál zadat i jako kladnou částku v celých Kč. |
 
 U `tokZVypisu` zůstává význam [výslovného potvrzení](../doc/rozhodnuti/0024-2026-12-20-tok-brokera.md).
@@ -328,7 +329,8 @@ a přímý JSON v obou zápisech dá stejný výstup včetně průzkumů a zázn
 ### E. Vydat českou gramatiku a ukázky
 
 1. Přeložit názvy pravidel podle [převodní tabulky](#názvy-pravidel-ebnf). Upravit odkazy mezi pravidly,
-   [výklad EBNF](../doc/gramatika/v1.md) a [testy](../tests/test_grammar.py) včetně kořene `document`.
+   [výklad EBNF](../doc/gramatika/v1.md) a [testy](../tests/test_grammar.py) včetně kořene `dokument`
+   a kontroly přípustných hodnot v pravidlech `priznak` a `jsonPriznak`.
    Přeložit zvláštní popisy jako `ASCII A-Z or a-z`, opravit odkazy v popisech a komentář u
    `broker.mezisoucty`. Zkontrolovat šest povolených tabulek proti překladači. Samotné přejmenování
    pravidel musí zachovat strukturu gramatiky i všechna slova v uvozovkách. Pro nástroje, které používají
@@ -341,6 +343,7 @@ a přímý JSON v obou zápisech dá stejný výstup včetně průzkumů a zázn
 3. V [příkladech](../examples/README.md) a šablonách používat české názvy. Ve výchozí revizi je v blocích
    `berne` pod `examples/` 24 přímých přiřazení `true` nebo `false` v 11 souborech. U delších objektů JSON
    zvážit přepis na odsazené skupiny. V CSV je 16 hodnot nástrojů, šest `call`, sedm `put` a tři `future`.
+   Ve sloupci `nastroj` je nahradit hodnotami `kupniOpce`, `prodejniOpce` a `futures`.
    Zachovat názvy skutečných cest, například `broker/dividendy.csv`, i ID událostí.
 4. Přidat test vzorových vstupů před převodem. Rozpoznat staré názvy na příslušných místech zápisu,
    vynechat data uživatele a standardní JSON. Ponechat cílené zkoušky kompatibility, texty historických
@@ -395,6 +398,7 @@ pořadí a počet variant, výklady, korekce, přenosy a vazby na podklady.
 | Zkouška | Očekávaný výsledek |
 | --- | --- |
 | `katalog osoba investicniVypis.kontrakty.call.nastroj` a dotaz přes `broker` | Stejný typ, nabídka a zdroj. Zachovat ID `call`. `tokZVypisu` najde pouze `osoba`. |
+| `nastroj` v Markdownu, JSON a CSV | `futures` a `future` dají stejný výsledek. Český export použije `futures`, výchozí zachová `future`. ID kontraktu `future` zůstane v obou exportech stejné. |
 | Dosavadní výřez `katalog --json` | Po odebrání přidaných položek zachovat strukturu, názvy, typy, výchozí hodnoty a vazby. Ověřit i `investicniVypis.poplatky`, které slouží jen pro CSV. |
 | `preloz` a `compile` | Bez volby na starých vzorech shoda po bajtech. Obě jména volby pro český export dají stejný výstup. Přímý model z něj načte stejný vstup včetně `zaklad`. |
 | Doslovná hodnota, uvozovky, CSV, vložený objekt, zkrácená a plná cesta | Převod závisí na poli. `"put"` v popisku, `zdroj "broker"`, ID `investicniVypis`, jméno kandidáta `spolecne` a původní název souboru zůstanou beze změny. |
@@ -428,9 +432,8 @@ Opus doporučil přijmout návrh po úpravách. Návrh nyní zahrnuje obě podst
 - **Rozhraní.** Uživatel dostane český slovník v katalogu, návodech a exportu s `--ceske-nazvy`.
   Skripty využívající výchozí `preloz` zůstanou funkční. Plán zahrnuje zkoušky cest v nástrojích,
   průzkumu i diagnostice a společné vzory pro porovnání obou čteček.
-- **Názvy.** Obě větve s propadlou prémií výslovně jmenují způsob seskupení. U `future` Opus navrhl
-  používat obvyklé `futures`. Kvůli českému zadání doporučuji `pevnyTerminovyKontrakt` s vysvětlením
-  „v tomto poli pouze futures“. Před přijetím slovníku rozhodnout, zda zde dát přednost odbornému výrazu.
+- **Názvy.** Obě větve s propadlou prémií výslovně jmenují způsob seskupení. Podle doporučení Opusu
+  jsme zvolili zavedený výraz `futures`. Dosavadní `future` zůstane platné.
 - **Rozsah.** Sdílet slovník a ověřovací příklady. Převody se omezí na uvedené cesty. Samostatnou
   volbu kroku mzdy lze obsloužit přímo v příkazu `sro`.
 
@@ -438,7 +441,9 @@ Opus doporučil přijmout návrh po úpravách. Návrh nyní zahrnuje obě podst
 
 Tabulka uvádí jména pravidel v [původním pořadí](../doc/gramatika/v1.ebnf) shora dolů po sloupcích.
 Jde o názvy v publikované specifikaci. Uvozovky dál vyznačují to, co se skutečně píše do scénáře.
-Zkratku `csv` ponechat. Dvojici odlišných významů slova pole vyjádřit jako cestu k údaji a pole JSON.
+Zkratku `csv` ponechat. U pravidel začínajících na `json` zachovat předponu a přeložit druhou část názvu.
+Pravidlo `pole` popisuje cestu k údaji a `jsonPole` popisuje pole hodnot v JSON.
+Pravidlo `jsonPriznak` připouští pouze `true` a `false`. Pravidlo `priznak` připouští navíc `ano` a `ne`.
 
 | Dokument a příkazy | Pole a hodnoty | Čísla, text a odsazení |
 | --- | --- | --- |
@@ -455,12 +460,12 @@ Zkratku `csv` ponechat. Dvojici odlišných významů slova pole vyjádřit jako
 | `period` → `rokRady` | `confirmed` → `potvrzeni` | `path` → `cesta` |
 | `yearInput` → `udajRoku` | `value` → `hodnota` | `space` → `mezera` |
 | `contractCsv` → `tabulkaVypisu` | `simple` → `jednoduchaHodnota` | `thousandsSpace` → `oddelovacTisicu` |
-| `yearGroup` → `skupinaRoku` | `boolean` → `priznak` | `jsonObject` → `objektJson` |
+| `yearGroup` → `skupinaRoku` | `boolean` → `priznak` | `jsonObject` → `jsonObjekt` |
 | `timing` → `lhutaNeboMesic` | `list` → `seznam` | `pair` → `dvojice` |
-| `take` → `prevzeti` | `items` → `polozky` | `jsonValue` → `hodnotaJson` |
-| `statement` → `prikaz` | `item` → `polozka` | `jsonArray` → `poleJson` |
-| `include` → `vlozeni` | `months` → `rozsahMesicu` | `jsonBoolean` → `priznakJson` |
-| `remove` → `odebrani` | `repeated` → `opakovani` | `jsonNumber` → `cisloJson` |
+| `take` → `prevzeti` | `items` → `polozky` | `jsonValue` → `jsonHodnota` |
+| `statement` → `prikaz` | `item` → `polozka` | `jsonArray` → `jsonPole` |
+| `include` → `vlozeni` | `months` → `rozsahMesicu` | `jsonBoolean` → `jsonPriznak` |
+| `remove` → `odebrani` | `repeated` → `opakovani` | `jsonNumber` → `jsonCislo` |
 | `setting` → `nastaveni` | `date` → `datum` | `quoted` → `retezec` |
 | `group` → `skupina` | `dayMonth` → `denNeboMesic` | `eol` → `konecRadku` |
 | `records` → `seznamZaznamu` | `year` → `rok` | `indent` → `odsazeni` |
