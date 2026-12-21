@@ -7,11 +7,14 @@ def monthlyRoundingUnit : Int := 100
 
 /-- § 38h odst. 2: hranice vyssi mesicni sazby v nasobcich prumerne mzdy. -/
 def monthlyRateMultiple : Period → Int
-  | .tax2022 | .tax2023 => 4
+  | .tax2021 | .tax2022 | .tax2023 => 4
   | _ => 3
 
 /-- § 35d odst. 4: nejmensi vyplatitelny mesicni bonus. -/
 def monthlyBonusMinimum : Int := 50
+
+/-- § 35d odst. 4 pred novelou c. 285/2021 Sb., cl. IV bod 2: strop plati i pro prosinec 2021. -/
+def earlierMonthlyMaximum : Int := 5025
 
 /-- § 38h odst. 1 az 3: zaloha pred slevami z bezne mesicni mzdy v celych Kc. -/
 def grossAdvance (p : Params) (wage : Int) : Int :=
@@ -33,11 +36,14 @@ def payslip (p : Params) (wage : Int) (signed : Bool) (personal : Personal) : Pa
   let gross := grossAdvance p wage
   if !signed then ⟨gross, gross, 0⟩ else
     let after := pos (gross - (credits35ba personal p - spouseCredit personal - preschoolCredit p personal) / 12)
-    let benefit := childBenefit personal / 12
+    -- Cl. IV bod 1 zakona c. 285/2021 Sb.: rocni zvyseni se nepouzije u mesicnich zaloh za rok 2021.
+    let earlier := p.period.year ≤ 2021
+    let benefit := childBenefit personal earlier / 12
     let raw := pos (benefit - after)
-    ⟨gross, pos (after - benefit), if p.minimumWage / 2 ≤ wage ∧ monthlyBonusMinimum ≤ raw then raw else 0⟩
+    ⟨gross, pos (after - benefit), if p.minimumWage / 2 ≤ wage ∧ monthlyBonusMinimum ≤ raw then
+        (if earlier then min raw earlierMonthlyMaximum else raw) else 0⟩
 
-attribute [law_rule] monthlyRoundingUnit monthlyRateMultiple monthlyBonusMinimum grossAdvance payslip
+attribute [law_rule] monthlyRoundingUnit monthlyRateMultiple monthlyBonusMinimum earlierMonthlyMaximum grossAdvance payslip
 
 /-- Dvanact stejnych mezd: meze rozdilu zaloh a rocni dane pred slevami pro rok 2026. -/
 theorem twelve_advances_2026 (w : Int) (h : 0 ≤ w) :

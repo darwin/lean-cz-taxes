@@ -156,7 +156,7 @@ U [výpisu brokera](vstup/prijmy.md#výpis-brokera) se částky zadávají v mě
 ## Výchozí hodnoty
 
 Kořenový objekt pro DPFO musí mít neprázdný seznam `varianty`. Pole `rok` vybere období pro všechny
-varianty. Bez [odhadu](vstup/roky.md#rok-bez-vyhlášených-parametrů) lze zvolit roky 2022 až 2027.
+varianty. Bez [odhadu](vstup/roky.md#rok-bez-vyhlášených-parametrů) lze zvolit roky 2021 až 2027.
 Při vynechání roku se počítá rok 2026. Volitelný text `popis` slouží jako poznámka. V každé variantě
 lze vynechat celé skupiny údajů. Pro vynechaná pole platí tyto výchozí hodnoty.
 
@@ -212,7 +212,7 @@ vstupů ověří až běžný výpočet.
 ## Korekce podle formulářů
 
 Pole `korekce` v kořeni platí pro všechny varianty i obě osoby při spolupráci. Výchozí `"formulare"` používá
-postup pozorovaný v elektronickém přiznání EPO za roky 2022 až 2026. Hodnota `"zadne"` spustí čistý model.
+postup pozorovaný v elektronickém přiznání EPO za roky 2021 až 2026. Hodnota `"zadne"` spustí čistý model.
 Jiné hodnoty příkaz odmítne.
 
 <!-- overit -->

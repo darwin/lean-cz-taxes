@@ -1,0 +1,26 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Portál POHODA, DPČ s doplatkem do minima, výpočet v roce 2021",
+    "url": "https://firmy.pohoda.cz/dane-ucetnictvi-mzdy/mzdy-a-prace/dohody-o-provedeni-prace-a-pracovni-cinnosti-v-roc/"
+  },
+  "radky": {
+    "hruba": {"nazev": "Hrubá odměna"},
+    "zdravotni": {"nazev": "Zdravotní pojistné zaměstnance", "model": "mzdy: zdravotni zamestnance"},
+    "socialni": {"nazev": "Sociální pojistné zaměstnance", "model": "mzdy: socialni zamestnance"},
+    "dan": {"nazev": "Daň po slevě", "model": {"plus": ["mzdy a DPP: uhrn srazek", "mzdy: uhrn zaloh"]}},
+    "cista": {"nazev": "Čistá mzda", "model": "mzdy: uhrn cistych mezd"}
+  },
+  "priklady": [
+    {
+      "nazev": "DPČ 7000 Kč",
+      "popis": "Celý měsíc u jednoho zaměstnavatele bez prohlášení.",
+      "obdobi": 2021,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2021,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "dpc", "castka": 7000, "prohlaseni": false, "slevy": false, "sjednano": 7000}]}},
+      "zadano": {"hruba": 7000},
+      "hodnoty": {"hruba": 7000, "zdravotni": 1422, "socialni": 455, "dan": 1050, "cista": 4073}
+    }
+  ]
+}

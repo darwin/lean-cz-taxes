@@ -5,21 +5,22 @@
 Přehled rozsahu výpočtu, dokázaných vět a konkrétních částek, které z nich plynou. Předpoklady a vynechané případy uvádí
 [Hranice modelu](hranice-modelu.md).
 
-[Mzdy, DPPO a DPH](#mzdy-dppo-a-dph) · [Změna příjmu](#věty-o-změně-příjmu) · [Zdravotní](#zdravotní-pojistné-osvč-za-roky-2022-až-2027) · [Důchodové](#důchodové-pojistné-osvč-za-roky-2022-až-2027) · [Paušální režim](#paušální-režim-za-roky-2022-až-2027) · [Body zvratu](#kdy-se-paušální-režim-vyplatí) · [Skoky](#skoky)
+[Mzdy, DPPO a DPH](#mzdy-dppo-a-dph) · [Změna příjmu](#věty-o-změně-příjmu) · [Zdravotní](#zdravotní-pojistné-osvč-za-roky-2021-až-2027) · [Důchodové](#důchodové-pojistné-osvč-za-roky-2021-až-2027) · [Paušální režim](#paušální-režim-za-roky-2021-až-2027) · [Body zvratu](#kdy-se-paušální-režim-vyplatí) · [Skoky](#skoky)
 
 ## Čistý výpočet a výpočet podle formuláře
 
 Věty v `CzLaw` platí pro čistý model (`"korekce": "zadne"`). Výchozí roční výstup DPFO používá [korekce podle EPO](hranice-modelu.md#korekce-podle-formulářů)
-doložené pro období 2022 až 2026. [Samostatné věty](../model/CzFixes/Formulare/Zdp/Dpfo/Theorems.lean) dokazují, že celokorunové výdaje ve všech sazbách i nájmu ponechají
-poplatníka beze změny a že zaokrouhlení posune každou částku nejvýše o půl koruny. Pro roky 2022 až 2024 platí věty
-`secondary_threshold_2022`, `secondary_threshold_2023` a `secondary_threshold_2024`. Hodnoty po korekci potvrdily
-[příloha č. 1 a přehled ČSSZ za rok 2023](overeni.md#formuláře-za-rok-2023) i [za rok 2024](overeni.md#formuláře-za-rok-2024). [Spustitelná ukázka](halere.md) vysvětluje řádek za rok 2025, který
-ověřuje věta `secondary_threshold_2025`. Pro oba příjmy z roku 2026 dokazuje `secondary_threshold_2026` základ a
-pojistné po korekci, pro vyšší příjem i hodnoty bez korekce. Oba případy hlídají také testy CLI. EPO v těchto případech
-dokládá základy, pojistné počítá model.
+doložené pro období 2021 až 2026. [Samostatné věty](../model/CzFixes/Formulare/Zdp/Dpfo/Theorems.lean) dokazují, že celokorunové výdaje ve všech sazbách i nájmu ponechají
+poplatníka beze změny a že zaokrouhlení posune každou částku nejvýše o půl koruny. Pro roky 2021 až 2024 platí věty
+`secondary_threshold_2021`, `secondary_threshold_2022`, `secondary_threshold_2023` a `secondary_threshold_2024`. Hodnoty
+po korekci potvrdily [příloha č. 1 a přehled ČSSZ za rok 2023](overeni.md#formuláře-za-rok-2023) i [za rok 2024](overeni.md#formuláře-za-rok-2024). [Spustitelná ukázka](halere.md) vysvětluje řádek za
+rok 2025, který ověřuje věta `secondary_threshold_2025`. Pro oba příjmy z roku 2026 dokazuje `secondary_threshold_2026`
+základ a pojistné po korekci, pro vyšší příjem i hodnoty bez korekce. Oba případy hlídají také testy CLI. EPO v těchto
+případech dokládá základy, pojistné počítá model.
 
 | Celoroční vedlejší živnost, výdaje 60 % | Čistý základ § 7 | Čisté pojistné | Základ s korekcí | Pojistné s korekcí |
 | --- | ---: | ---: | ---: | ---: |
+| 2021, příjem 212 644 Kč | 85 057,60 Kč | 0 Kč | 85 058 Kč | 12 422 Kč |
 | 2022, příjem 233 467 Kč | 93 386,80 Kč | 0 Kč | 93 387 Kč | 13 638 Kč |
 | 2023, příjem 241 942 Kč | 96 776,80 Kč | 0 Kč | 96 777 Kč | 14 132 Kč |
 | 2024, příjem 263 799 Kč | 105 519,60 Kč | 0 Kč | 105 520 Kč | 16 949 Kč |
@@ -29,7 +30,7 @@ dokládá základy, pojistné počítá model.
 
 ## Rozsah výpočtu
 
-Roční výpočet DPFO za roky 2022 až 2027 pro daňového rezidenta zahrnuje dílčí základy § 6, § 7 (paušál i skutečné
+Roční výpočet DPFO za roky 2021 až 2027 pro daňového rezidenta zahrnuje dílčí základy § 6, § 7 (paušál i skutečné
 výdaje), § 8 (kapitálový majetek), § 9, vybrané § 10 s osvobozením do limitu (cenné papíry, kryptoaktiva, příležitostné
 příjmy), skladba základu podle § 5, nezdanitelné části § 15 (dary, úroky, spoření na stáří), daň § 16 se zaokrouhlením,
 slevy § 35ba a § 35bb, daňové zvýhodnění a bonus § 35c a předepsanou daň podle § 38b.
@@ -112,7 +113,7 @@ Věty platí pro čistý model. Nezahrnují bonus na děti ani vypořádání z�
 změnit zápočet. Dokládají ho [příloha č. 3 za rok 2024 a přílohy č. 3 a 4](../validation/formulare/dpfdp7-prilohy.json) za roky 2025 a 2026. Chování formuláře za rok
 2027 z nich nevyvozujeme.
 
-## Zdravotní pojistné OSVČ za roky 2022 až 2027
+## Zdravotní pojistné OSVČ za roky 2021 až 2027
 
 Modul [`model/CzLaw/ZdravotniPojistne/Osvc/`](../model/CzLaw/ZdravotniPojistne/Osvc/). Vyměřovacím základem je 50 % dílčího základu § 7, nejméně však minimální
 vyměřovací základ. V příkladech za rok 2026 činí minimum 24 483,50 Kč za každý kalendářní měsíc, ve kterém pro OSVČ
@@ -124,7 +125,7 @@ platil, za celý rok 293 802 Kč. Pojistné činí 13,5 % a zaokrouhluje se na c
 - Živnosti s příjmy 1 500 000 Kč ušetří skutečné výdaje 1 000 000 Kč proti paušálu 15 000 Kč na dani. Na pojistném
   ušetří s minimem po celý rok jen 836 Kč, bez minima 6 750 Kč.
 
-## Důchodové pojistné OSVČ za roky 2022 až 2027
+## Důchodové pojistné OSVČ za roky 2021 až 2027
 
 Modul [`model/CzLaw/SocialniPojistne/Osvc/`](../model/CzLaw/SocialniPojistne/Osvc/). Pojistné na důchodové pojištění a příspěvek na státní politiku
 zaměstnanosti činí 29,2 % vyměřovacího základu. Model vezme 55 % dílčího základu § 7, uplatní minimum a maximum a
@@ -143,7 +144,7 @@ zaokrouhlí vyměřovací základ na celé koruny nahoru (§ 5d).
   minimálních zálohách 5 720 Kč do června a 5 005 Kč od července celkem 64 350 Kč, o 4 294 Kč víc než roční pojistné. Na
   žádost podle zákona č. 90/2026 Sb. jí správa vrátí 4 290 Kč už v roce 2026.
 
-## Paušální režim za roky 2022 až 2027
+## Paušální režim za roky 2021 až 2027
 
 Modul [`model/CzLaw/Zdp/PausalniRezim/`](../model/CzLaw/Zdp/PausalniRezim/). Model určí rozhodné příjmy každého pásma podle skladby příjmů ze samostatné
 činnosti, přípustná pásma, zda je daň rovna paušální dani a roční částku daně a pojistného.
@@ -186,11 +187,12 @@ tuto hranici na 684 249 Kč.
 ## První pásmo proti živnosti s 60% výdaji
 
 Tabulka uvádí výsledek čistého modelu pro celoroční hlavní činnost s běžnými minimy, jedinou živností a základní slevou.
-Od uvedené hranice je součet roční daně a obou pojistných přísně nižší. V roce 2022 platí výsledek
+Od uvedené hranice je součet roční daně a obou pojistných přísně nižší. V letech 2021 a 2022 platí výsledek
 do 1 000 000 Kč tržeb, od roku 2023 do 1 500 000 Kč včetně.
 
 | Rok | Poslední tržby před hranicí | Běžné odvody před hranicí | První výhodnější tržby | Běžné odvody na hranici | Roční odvody prvního pásma |
 | --- | ---: | ---: | ---: | ---: | ---: |
+| 2021 | 546 999 Kč | 65 618 Kč | 547 000 Kč | 65 633 Kč | 65 618 Kč |
 | 2022 | 601 749 Kč | 71 911 Kč | 601 750 Kč | 71 926 Kč | 71 921 Kč |
 | 2023 | 613 749 Kč | 74 476 Kč | 613 750 Kč | 74 491 Kč | 74 489 Kč |
 | 2024 | 649 749 Kč | 89 966 Kč | 649 750 Kč | 89 981 Kč | 89 970 Kč |

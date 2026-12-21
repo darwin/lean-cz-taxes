@@ -236,6 +236,14 @@ def annual_rules(data, quotes):
                 ids.update(ns + name for name in names.split())
         if "ordinary" in groups:
             ids.add("CzLaw.DanovyRad.Rounding.roundUpFromHalere")
+        if year == 2021 and DPFO + "creditTaxpayer" in ids:
+            ids.remove(DPFO + "creditTaxpayer")
+            ids.add(DPFO + "creditTaxpayer2021")
+        if year <= 2021 and "payroll" in groups:
+            ids.add(DPFO + "earlierMonthlyMaximum")
+            for group, rule in (("second-child", "earlierSecond"), ("third-child", "earlierThird")):
+                if group in groups:
+                    ids.add(DPFO + rule)
         if year < 2023:
             for current, earlier in (("filingIncomeLimit", "earlierIncomeLimit"), ("employeeOtherLimit", "earlierEmployeeLimit"),
                                      ("unassessedIncomeLimit", "earlierIncomeLimit")):

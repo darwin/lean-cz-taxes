@@ -8,14 +8,18 @@ platí zálohy na obě pojistná a přehledy podává v dubnu. Dílna je smyšle
 verze 1
 roky
 korekce = "zadne"
-rok 2022
-    osvc.remeslo = 420 000
+rok 2021
+    osvc.remeslo = 520 000
     osvc.vydaje = "skutecne"
     osvc.skutecneVydaje = 500 000
     pojistne.zdravotniMinimumMesicu = 12
     pojistne.duchodoveHlavniMesicu = 12
-    pojistne.zdravotniZalohy.dosavadniZaloha = 2 627
-    pojistne.duchodoveZalohy.dosavadniZaloha = 2 841
+    pojistne.zdravotniZalohy.dosavadniZaloha = 2 393
+    pojistne.duchodoveZalohy.dosavadniZaloha = 2 588
+
+rok 2022 z 2021
+    mesicPrehledu = 4
+    osvc.remeslo = 420 000
 
 rok 2023 z 2022
     mesicPrehledu = 4

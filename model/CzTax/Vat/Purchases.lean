@@ -23,7 +23,7 @@ def purchaseKeys := ["id", "datum", "vystaveno", "doruceno", "zaklad", "dan", "s
 def purchase (r : Regime) (start : Option PlainDate) (atDate : PlainDate) (a : InputObj) : Except String Purchase := do
   let id ← requiredText a "id"
   let d ← requiredDate a "datum"
-  if d.year.toInt < 2022 || d.year.toInt > 2027 then throw s!"{a.path}.datum: podporujeme nároky od roku 2022 do 2027"
+  if d.year.toInt < 2021 || d.year.toInt > 2027 then throw s!"{a.path}.datum: podporujeme nároky od roku 2021 do 2027"
   let issued ← optionalDate a "vystaveno"
   let doc ← optionalDate a "doruceno"
   if issued.any (fun i => doc.any (day · < day i)) then throw s!"{a.path}: doklad doručen před vystavením"

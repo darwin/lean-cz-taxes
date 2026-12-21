@@ -34,13 +34,13 @@ def ratePct : Rat := 29.2
 
 /-- § 5b odst. 1: vymerovaci zaklad cini od roku 2024 nejmene 55 % danoveho zakladu. -/
 def baseSharePct : WageYear → Nat
-  | .y2022 | .y2023 => 50
+  | .y2021 | .y2022 | .y2023 => 50
   | _ => 55
 
 /-- § 14 odst. 5 a cl. II bod 5 zakona c. 90/2026 Sb.: minimum pro rocni pojistne
 pri hlavni cinnosti. Zalohy v prvni polovine roku 2026 resi advanceMinimumBase. -/
 def mainMinimumPct : WageYear → Nat
-  | .y2022 | .y2023 => 25
+  | .y2021 | .y2022 | .y2023 => 25
   | .y2024 => 30
   | .y2025 | .y2026 | .y2027 => 35
 
@@ -63,7 +63,7 @@ def StartHistory.advanceExempt (h : StartHistory) (p : Params) (flat : Bool) : B
 
 /-- § 14 odst. 5 veta treti: pri vedlejsi cinnosti do konce roku 2023 10 %, pote 11 % prumerne mzdy. -/
 def secondaryMinimumPct : WageYear → Nat
-  | .y2022 | .y2023 => 10
+  | .y2021 | .y2022 | .y2023 => 10
   | _ => 11
 
 /-- § 15a odst. 5: maximalni vymerovaci zaklad je 48nasobek prumerne mzdy. -/

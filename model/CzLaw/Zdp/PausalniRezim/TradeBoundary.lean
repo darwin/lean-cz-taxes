@@ -26,7 +26,7 @@ private theorem trade_base {r : Int} (lo : 0 ≤ r) (hi : r ≤ firstBandFlatRat
 
 private theorem trade_levy_eq (p : Params) [p.Enacted] (r : Int) (lo : 0 ≤ r) (hi : r ≤ firstBandFlatRateLimit) :
     let z := (r : Rat) * 2 / 5
-    tradeLevy p r = assessedTax false r (pos (tax16 p (roundDown100 z.floor) - creditTaxpayer)) p +
+    tradeLevy p r = assessedTax false r (pos (tax16 p (roundDown100 z.floor) - (taxpayerCredit p))) p +
       ZdravotniPojistne.Osvc.premiumFor p 12 z + SocialniPojistne.Osvc.premiumFor p .main 12 z := by
   let t := tradeProfile r
   let z := (r : Rat) * 2 / 5
@@ -42,7 +42,7 @@ private theorem trade_levy_eq (p : Params) [p.Enacted] (r : Int) (lo : 0 ≤ r) 
     rw [deductions, ns]
     change min (taxBase t p) (giftDeduction (taxBase t p) 0 p + 0 + 0) = 0
     rw [hb]
-    enacted_cases p <;> simp only [giftDeduction, giftMinPct, giftMinAmount, giftMaxPct2022, giftMaxPct2023, giftMaxPct2024, giftMaxPct2025, giftMaxPct2026, giftMaxPct2027] <;> grind
+    enacted_cases p <;> simp only [giftDeduction, giftMinPct, giftMinAmount, giftMaxPct2021, giftMaxPct2022, giftMaxPct2023, giftMaxPct2024, giftMaxPct2025, giftMaxPct2026, giftMaxPct2027] <;> grind
   have rb : reducedBase t p = roundDown100 z.floor := by
     rw [reducedBase, show baseAfterLoss t p = taxBase t p by rfl, nd, hb, show z - 0 = z by grind]
   have income : taxableIncome t p = (r : Rat) := by
@@ -51,12 +51,12 @@ private theorem trade_levy_eq (p : Params) [p.Enacted] (r : Int) (lo : 0 ≤ r) 
     grind
   change (Dpfo.compute p t).annualNet + ZdravotniPojistne.Osvc.premiumFor p 12 (partial7 t) +
     SocialniPojistne.Osvc.premiumFor p .main 12 (partial7 t) = _
-  have credits : credits35ba t.personal p = creditTaxpayer := by
-    change credits35ba {} p = creditTaxpayer; enacted_cases p <;> decide +kernel
+  have credits : credits35ba t.personal p = (taxpayerCredit p) := by
+    change credits35ba {} p = (taxpayerCredit p); enacted_cases p <;> decide +kernel
   have children : childBenefit t.personal = 0 := by rfl
-  have positive := pos_nonneg (tax16 p (roundDown100 z.floor) - creditTaxpayer)
+  have positive := pos_nonneg (tax16 p (roundDown100 z.floor) - (taxpayerCredit p))
   simp only [Dpfo.compute, hp, rb, credits, children, income, show t.withheld = false by rfl,
-    show min 0 (pos (tax16 p (roundDown100 z.floor) - creditTaxpayer)) = 0 by omega, Int.sub_zero]
+    show min 0 (pos (tax16 p (roundDown100 z.floor) - (taxpayerCredit p))) = 0 by omega, Int.sub_zero]
   simp [bonusMin, z]
 
 /-- Monotonie celkovych odvodu v trzbach vcetne zlomkovych vydaju, uvnitr celeho prvniho pasma. -/
@@ -66,14 +66,15 @@ theorem tradeLevy_mono (p : Params) [p.Enacted] {a b : Int} (lower : 0 ≤ a) (h
   have hq := Rat.intCast_le_intCast.mpr h
   have hz : (a : Rat) * 2 / 5 ≤ (b : Rat) * 2 / 5 := by grind
   have ht := tax16_mono p (roundDown100_mono (Rat.floor_monotone hz))
-  have hm := pos_mono (Int.sub_le_sub_right ht creditTaxpayer)
+  have hm := pos_mono (Int.sub_le_sub_right ht (taxpayerCredit p))
   have hh := ZdravotniPojistne.Osvc.premiumFor_mono p 12 hz
   have hs := SocialniPojistne.Osvc.premiumFor_mono p .main 12 hz
   simp only [assessedTax, Bool.false_eq_true, ite_false, Rat.intCast_le_intCast] at *
-  have := pos_nonneg (tax16 p (roundDown100 ((b : Rat) * 2 / 5).floor) - creditTaxpayer)
+  have := pos_nonneg (tax16 p (roundDown100 ((b : Rat) * 2 / 5).floor) - (taxpayerCredit p))
   grind
 
 def tradeCut (p : Params) : Int := match p.period with
+  | .tax2021 => 547000
   | .tax2022 => 601750
   | .tax2023 => 613750
   | .tax2024 => 649750

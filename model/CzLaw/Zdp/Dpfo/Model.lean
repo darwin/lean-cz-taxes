@@ -493,7 +493,7 @@ def preschoolCredit (p : Params) (x : Personal) : Int :=
 
 /-- § 35ba odst. 1: soucet slev na dani. -/
 def credits35ba (x : Personal) (p : Params := p2026) : Int :=
-  creditTaxpayer + spouseCredit x +
+  taxpayerCredit p + spouseCredit x +
   (match x.invalidity with
    | .none => 0
    | .firstOrSecond => creditInvalidity12
@@ -501,16 +501,18 @@ def credits35ba (x : Personal) (p : Params := p2026) : Int :=
   (if x.ztpp then creditZtpp else 0) + studentCredit p x + preschoolCredit p x
 
 /-- § 35c odst. 1 a 7: castka zvyhodneni na dite podle poradi v domacnosti (1 = prvni). -/
-def childAmount (c : Child) : Int :=
-  let a := if c.order.val = 1 then childFirst else if c.order.val = 2 then childSecond else childThird
+def childAmount (c : Child) (earlier : Bool := false) : Int :=
+  let a := if c.order.val = 1 then childFirst else
+    if c.order.val = 2 then (if earlier then earlierSecond else childSecond)
+    else (if earlier then earlierThird else childThird)
   if c.ztpp then 2 * a else a
 
 /-- § 35c odst. 1 a 7: soucet naroku podle poradi a ZTP/P. -/
-def childrenBenefit (children : List Child) : Int :=
-  (children.map fun c => prorate (childAmount c) c.months).sum
+def childrenBenefit (children : List Child) (earlier : Bool := false) : Int :=
+  (children.map fun c => prorate (childAmount c earlier) c.months).sum
 
 /-- § 35c odst. 1: celkove zvyhodneni poplatnika. -/
-def childBenefit (x : Personal) : Int := childrenBenefit x.children
+def childBenefit (x : Personal) (earlier : Bool := false) : Int := childrenBenefit x.children earlier
 
 /-- Zdanitelne prijmy podle § 8 az 10 pred odectenim vydaju, bez prijmu
 osvobozenych podle § 4 a § 10 odst. 3. -/

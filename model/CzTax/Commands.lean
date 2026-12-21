@@ -10,6 +10,7 @@ open Lean CzLaw.Zdp.Dpfo
 
 def advanceCommand (year band : String) (args : List String) : Except String String := do
   let y ← match year with
+    | "2021" => pure WageYear.y2021
     | "2022" => pure WageYear.y2022
     | "2023" => pure WageYear.y2023
     | "2024" => pure .y2024
@@ -72,7 +73,7 @@ def deadlinesCommand (data : Json) : Except String String := do
     ("oznameniPausalnihoRezimu", deadlineJson (CzLaw.Zdp.PausalniRezim.notificationDeadline y)
       ``CzLaw.Zdp.PausalniRezim.notificationDeadline (if y < 2023 then "§ 38lc odst. 1" else "§ 38lc odst. 1 a § 38lda odst. 1")),
     ("oznameniPausalnihoRezimuDalsiRok", deadlineJson (CzLaw.Zdp.PausalniRezim.notificationDeadline (y + 1))
-      ``CzLaw.Zdp.PausalniRezim.notificationDeadline "§ 38lc odst. 1 a § 38lda odst. 1"),
+      ``CzLaw.Zdp.PausalniRezim.notificationDeadline (if y + 1 < 2023 then "§ 38lc odst. 1" else "§ 38lc odst. 1 a § 38lda odst. 1")),
     ("oznameniJineVyse", if y < 2023 then .null else deadlineJson (CzLaw.Zdp.PausalniRezim.otherAmountDeadline y)
       ``CzLaw.Zdp.PausalniRezim.otherAmountDeadline "§ 38ldb odst. 1"),
     ("vyporadaniPausalniDane", deadlineJson (CzLaw.Zdp.PausalniRezim.settlementDeadline y)
@@ -104,7 +105,7 @@ def deadlinesCommand (data : Json) : Except String String := do
 
 def vatCommand (data : Json) : Except String String := do
   if !(data.getObjVal? "plneni").isOk && !(data.getObjVal? "drivejsiPlatcovstvi").isOk then return ← Vat.command data
-  let root ← inputObj "$" data ["rok", "drivejsiPlatcovstvi", "obrat2021", "obrat2022", "obrat2023", "plneni"]
+  let root ← inputObj "$" data ["rok", "drivejsiPlatcovstvi", "obrat2020", "obrat2021", "obrat2022", "obrat2023", "plneni"]
   let year := (← requiredAmount root "rok").toNat
   if (Params.ofYear? year).isNone then throw s!"nepodporované období {year} pro obrat DPH"
   let early ← flag root "drivejsiPlatcovstvi"
@@ -112,7 +113,7 @@ def vatCommand (data : Json) : Except String String := do
   let supplies ← entries.toList.zipIdx.mapM fun (value, i) => do
     let a ← inputObj s!"$.plneni[{i}]" value ["datum", "uplata"]
     let date ← requiredDate a "datum"
-    if date.year.toInt != (year : Int) && !(year > 2022 && year ≤ 2025 && date.year.toInt + 1 == (year : Int)) then
+    if date.year.toInt != (year : Int) && !(year > 2021 && year ≤ 2025 && date.year.toInt + 1 == (year : Int)) then
       throw s!"{a.path}.datum patří do jiného roku"
     if (a.fields.get? "uplata").isNone then throw s!"{a.path}.uplata je povinná"
     return { date, amount := ← centAmount a "uplata", kind := .taxable, unusualAsset := false : CzLaw.Dph.Tuzemsko.Turn }

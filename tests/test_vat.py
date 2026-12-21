@@ -156,7 +156,7 @@ class VatTests(unittest.TestCase):
         for month in (11, 12):
             self.assertIsNone(start(month, 2000000))
             self.assertEqual(start(month, 2000001), f"2023-0{month - 10}-01")
-        for year in [2022]:
+        for year in [2021, 2022]:
             prior = {f"obrat{year-1}": [dict(mesic=2, obrat=1000000)]}
             for month in [1, 2]:
                 sold = sale(date=f"{year}-0{month}-01", price=1)

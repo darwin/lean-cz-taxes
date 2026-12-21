@@ -8,15 +8,17 @@ private def annualRates (year : Nat) : List Quote := [
 ]
 
 def quotes : List Quote := [2024, 2025, 2026, 2027].flatMap annualRates ++ [
+  ⟨.ruleFor 2021, [``corporateRate, ``corporateTax], "sb-1992-586_2021-10-01", "norma/cast_2/par_21/odst_1",
+    "Sazba daně činí 19 %"⟩,
   ⟨.ruleFor 2022, [``corporateRate, ``corporateTax], "sb-1992-586_2022-10-01", "norma/cast_2/par_21/odst_1",
     "Sazba daně činí 19 %"⟩,
-  ⟨.ruleFor 2022, [``assess], "sb-1992-586_2022-10-01", "norma/cast_2/par_21/odst_6",
+  ⟨.effectiveUntil "2022-12-31" .rule, [``assess], "sb-1992-586_2022-10-01", "norma/cast_2/par_21/odst_6",
     "(6) Pro stanovení daně se použije sazba daně podle předchozích odstavců účinná k prvnímu dni zdaňovacího období nebo období, za něž je podáváno daňové přiznání."⟩,
-  ⟨.ruleFor 2022, [``credited], "sb-1992-586_2022-10-01", "norma/cast_3/par_38a/odst_1",
+  ⟨.effectiveUntil "2022-12-31" .rule, [``credited], "sb-1992-586_2022-10-01", "norma/cast_3/par_38a/odst_1",
     "Po skončení zdaňovacího období nebo období, za něž je podáváno daňové přiznání, se zaplacené zálohy na daň, splatné v jeho průběhu, započítávají na úhradu skutečné výše daně. Ze záloh, u nichž došlo k prodlení s placením, se na úhradu skutečné výše daně započítají pouze zálohy zaplacené do lhůty pro podání daňového přiznání."⟩,
-  ⟨.ruleFor 2022, [``knownTax, ``installments], "sb-1992-586_2022-10-01", "norma/cast_3/par_38a/odst_1",
+  ⟨.effectiveUntil "2022-12-31" .rule, [``knownTax, ``installments], "sb-1992-586_2022-10-01", "norma/cast_3/par_38a/odst_1",
     "s platností od následujícího dne po termínu pro podání daňového (dodatečného) přiznání, a bylo-li daňové (dodatečné) přiznání podáno opožděně, s platností od následujícího dne po dni jeho podání"⟩,
-  ⟨.ruleFor 2022, [``knownTax], "sb-1992-586_2022-10-01", "norma/cast_3/par_38a/odst_1",
+  ⟨.effectiveUntil "2022-12-31" .rule, [``knownTax], "sb-1992-586_2022-10-01", "norma/cast_3/par_38a/odst_1",
     "Do poslední známé daňové povinnosti se nezahrnuje daň ze samostatného základu daně zdaňovaného sazbou daně podle § 16a nebo § 21 odst. 4."⟩,
   ⟨.ruleFor 2023, [``assess, ``corporateTax], "sb-2023-349_2024-01-01", "novela/cast_10/cl_16/bod_1",
     "1. Pro daňové povinnosti u daně z příjmů za zdaňovací období započaté přede dnem nabytí účinnosti tohoto zákona, jakož i pro práva a povinnosti s nimi související se použije zákon č. 586/1992 Sb., ve znění účinném přede dnem nabytí účinnosti tohoto zákona."⟩,

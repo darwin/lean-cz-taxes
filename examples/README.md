@@ -30,7 +30,7 @@ po `./berne sestav`. Pro vlastní údaje si [založte scénář mimo repozitář
 | Co udělá s daní prodej akcií? | [Zaměstnání a prodej](scenare/domacnost.md) | Dvě ceny lišící se o korunu, společné podklady pro [děti](scenare/spolecne/rodina.md) a [úroky](scenare/spolecne/hypoteka.md) |
 | Jaký bude doplatek? | [Zálohy ze mzdy](../doc/vystup.md#proč-přeplatek-nesnižuje-roční-daň) a [dar OSVČ](denik/2026/plan.md) | Rozdíl mezi roční daní a zaplacenými zálohami |
 | Kdy vznikne účast na důchodovém pojištění? | [Vedlejší živnost](../doc/halere.md) | Jak může o pojistném rozhodnout 40 haléřů |
-| Jak uplatnit ztrátu z roku 2022? | [Dílna se ztrátou](scenare/roky-historie.md) | Zálohy a ztráta přes šest období |
+| Jak uplatnit ztrátu z roku 2022? | [Dílna se ztrátou](scenare/roky-historie.md) | Zálohy a ztráta přes sedm období |
 | Jak se změní minimum po roce 2023? | [Pět let v truhlárně](scenare/roky-2023.md) | Ztráta a pojistné přes změnu pravidel |
 | Jak se přenesou ztráta a zálohy z roku 2024? | [Čtyři roky živnosti](scenare/roky-2024.md) | Dva odpočty ztráty a dubnové přehledy |
 | Jak se využije ztráta z minulého roku? | [Tři roky podnikání](scenare/roky.md) | Přenos zůstatku, jeho uplatnění a další rok |

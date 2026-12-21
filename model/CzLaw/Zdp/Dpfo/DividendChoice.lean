@@ -35,22 +35,22 @@ def combinedTax := (general p c).result.tax16
 def increment := combinedTax p c - wageTax p c
 def generalSaving := applied (combinedTax p c) (general p c).generalCredit
 def separateSaving := applied (separateTax c.dividend.income) (separate p c).separateCredit
-def unusedWage := pos (creditTaxpayer - wageTax p c)
-def unusedCombined := pos (creditTaxpayer - (combinedTax p c - generalSaving p c))
+def unusedWage := pos ((taxpayerCredit p) - wageTax p c)
+def unusedCombined := pos ((taxpayerCredit p) - (combinedTax p c - generalSaving p c))
 
 private theorem noChildren (t : Taxpayer) (s : Option Int) (g z : List ForeignIncome)
     (h : t.personal = {}) (assessed : (computeCredited p t s g z).result.taxDue =
       (computeCredited p t s g z).result.taxComputed) :
     (computeCredited p t s g z).result.annualNet =
       pos ((((tax16 p (reducedBase t p)) : Rat) - foreignCredit (tax16 p (reducedBase t p)) (taxBase t p) g).ceil -
-        creditTaxpayer) +
+        (taxpayerCredit p)) +
       (match s with
        | none => 0
        | some d => ((separateTax d : Rat) - foreignCredit (separateTax d) (d : Rat) z).ceil) := by
   change (computeCredited p t s g z).result.taxDue - (computeCredited p t s g z).result.annualBonus = _
   rw [assessed]
   have zero : childBenefit {} = 0 := rfl
-  have basic : credits35ba {} p = creditTaxpayer := by
+  have basic : credits35ba {} p = (taxpayerCredit p) := by
     obtain ⟨y, a⟩ := p; cases y <;> rfl
   cases s <;> simp only [computeCredited, h, zero, basic, offsetSeparate] <;>
     split <;> simp only [pos, bonusMin] at * <;> omega

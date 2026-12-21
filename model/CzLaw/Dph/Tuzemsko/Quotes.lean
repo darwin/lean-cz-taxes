@@ -3,11 +3,15 @@ import CzLaw.Dph.Tuzemsko.Periods
 namespace CzLaw.Dph.Tuzemsko
 
 def quotes : List Quote := [
-  ⟨.ruleFor 2022, [``status], "sb-2004-235_2022-07-01", "norma/cast_1/hlava_2/dil_1/par_6/odst_1",
+  ⟨.ruleFor 2021, [``price, ``rounded], "sb-2004-235_2021-01-01", "norma/cast_1/hlava_2/dil_6/oddil_1/par_36/odst_5",
+    "(5) Základ daně se sníží o slevu z ceny, pokud je poskytnuta ke dni uskutečnění zdanitelného plnění. Do základu daně se nezahrnuje částka vzniklá zaokrouhlením celkové úplaty při platbě v hotovosti při dodání zboží nebo poskytnutí služby na celou korunu."⟩,
+  ⟨.ruleFor 2021, [``price], "sb-2004-235_2021-01-01", "norma/cast_1/hlava_2/dil_6/oddil_1/par_37/pism_b/bod_1",
+    "1. částkou odpovídající výši úplaty za zdanitelné plnění, která je včetně daně, nebo výši částky stanovené podle § 36 odst. 6, která je včetně daně bez zahrnutí částky vzniklé zaokrouhlením celkové úplaty při platbě v hotovosti, a"⟩,
+  ⟨.effectiveUntil "2022-12-31" .rule, [``status], "sb-2004-235_2022-07-01", "norma/cast_1/hlava_2/dil_1/par_6/odst_1",
     "(1) Plátcem se stane osoba povinná k dani se sídlem v tuzemsku, jejíž obrat za nejvýše 12 bezprostředně předcházejících po sobě jdoucích kalendářních měsíců přesáhne 1 000 000 Kč, s výjimkou osoby, která uskutečňuje pouze plnění osvobozená od daně bez nároku na odpočet daně."⟩,
-  ⟨.ruleFor 2022, [``correctionDates, ``priceLimit], "sb-2004-235_2022-07-01", "norma/cast_1/hlava_2/dil_6/oddil_2/par_42/odst_8",
+  ⟨.effectiveUntil "2022-12-31" .rule, [``correctionDates, ``priceLimit], "sb-2004-235_2022-07-01", "norma/cast_1/hlava_2/dil_6/oddil_2/par_42/odst_8",
     "(8) Opravu základu daně nelze provést, pokud den uvedený v odstavci 3 nastane po uplynutí 3 let od konce zdaňovacího období, ve kterém vznikla povinnost přiznat daň u původního uskutečněného zdanitelného plnění"⟩,
-  ⟨.ruleFor 2022, [``flatAllowed], "sb-1992-586_2022-10-01", "norma/cast_1/par_7a/odst_1/pism_b",
+  ⟨.effectiveUntil "2022-12-31" .rule, [``flatAllowed], "sb-1992-586_2022-10-01", "norma/cast_1/par_7a/odst_1/pism_b",
     "b) není plátcem daně z přidané hodnoty a nemá registrační povinnost k dani z přidané hodnoty, s výjimkou registrační povinnosti identifikované osoby, a"⟩,
   ⟨.effectiveUntil "2023-12-31" .rule, [``rates, ``firstReducedRate, ``price], "sb-2004-235_2023-09-23", "norma/cast_1/hlava_2/dil_7/par_47/odst_1/pism_b",
     "b) první snížená sazba daně ve výši 15 %, nebo"⟩,

@@ -6,7 +6,7 @@ namespace CzLaw.SocialniPojistne.Zamestnanec
 def employerRate : Rat := 24.8
 /-- § 7 odst. 1: do konce roku 2023 jen duchodove pojisteni, pote celkova sazba zamestnance. -/
 def employeeRate : Zdp.Dpfo.Period → Rat
-  | .tax2022 | .tax2023 => 6.5
+  | .tax2021 | .tax2022 | .tax2023 => 6.5
   | _ => 7.1
 
 /-- § 5a odst. 1 pism. a) a § 7 odst. 3: soucet zakladu po osobnich stropech za mesic.

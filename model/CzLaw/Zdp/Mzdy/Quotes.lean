@@ -3,7 +3,7 @@ import CzLaw.Zdp.Mzdy.Model
 namespace CzLaw.Zdp.Mzdy
 
 def quotes : List Quote := [
-  ⟨.ruleFor 2022, [``concurrent], "sb-1992-586_2022-10-01", "norma/cast_4/par_38g/odst_2",
+  ⟨.effectiveUntil "2022-12-31" .rule, [``concurrent], "sb-1992-586_2022-10-01", "norma/cast_4/par_38g/odst_2",
     "Daňové přiznání není povinen podat poplatník, který má příjmy ze závislé činnosti podle § 6 pouze od jednoho a nebo postupně od více plátců daně včetně doplatků mezd od těchto plátců (§ 38ch odst. 4)."⟩,
   ⟨.effectiveUntil "2023-12-31" .rule, [``groups], "sb-1992-586_2023-10-01", "norma/cast_1/par_6/odst_4/pism_a",
     "jejichž úhrnná výše u téhož plátce daně nepřesáhne za kalendářní měsíc částku 10 000 Kč"⟩,

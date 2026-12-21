@@ -8,7 +8,7 @@ namespace CzLaw.Zdp.Dppo
 
 /-- § 21 odst. 1: zakladni sazba bezne pravnicke osoby. -/
 def corporateRate : Dpfo.Period → Int
-  | .tax2022 | .tax2023 => 19
+  | .tax2021 | .tax2022 | .tax2023 => 19
   | _ => 21
 /-- § 21 odst. 1: zaklad bezne pravnicke osoby se zaokrouhli na cele tisice dolu. -/
 def corporateRounding : Int := 1000

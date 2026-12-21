@@ -4,20 +4,21 @@ namespace CzLaw.Zdp.Dpfo
 
 /-- Obdobi, pro ktera zakon nebo sdeleni stanovilo castku rozhodnou pro ucast z dohody o provedeni prace. -/
 inductive AgreementYear where
-  | y2022 | y2023 | y2024 | y2025 | y2026 | y2027
+  | y2021 | y2022 | y2023 | y2024 | y2025 | y2026 | y2027
   deriving Repr, DecidableEq
 
-instance : LawPeriod AgreementYear := ⟨fun | .y2022 => 2022 | .y2023 => 2023 | .y2024 => 2024 | .y2025 => 2025 | .y2026 => 2026 | .y2027 => 2027⟩
+instance : LawPeriod AgreementYear := ⟨fun | .y2021 => 2021 | .y2022 => 2022 | .y2023 => 2023 | .y2024 => 2024 | .y2025 => 2025 | .y2026 => 2026 | .y2027 => 2027⟩
 
 /-- § 7a zakona c. 187/2006 Sb. a rocni sdeleni c. 476/2024 Sb., c. 396/2025 Sb. a c. 184/2026 Sb.: mesicni hranice ucasti. -/
 def AgreementYear.threshold : AgreementYear → Int
-  | .y2022 | .y2023 | .y2024 => 10000
+  | .y2021 | .y2022 | .y2023 | .y2024 => 10000
   | .y2025 => 11500
   | .y2026 => 12000
   | .y2027 => 12500
 
 /-- Obdobi pouzite pro hranici ucasti. -/
 def Period.agreementYear : Period → AgreementYear
+  | .tax2021 => .y2021
   | .tax2022 => .y2022
   | .tax2023 => .y2023
   | .tax2024 => .y2024
@@ -109,7 +110,7 @@ theorem agreement_limits_2024 :
     [3999, 4000, 4001].map (fun wage => separateWage p2024 wage false) = [true, true, false] ∧
     agreementInsured p2025 11500 ∧ !separateWage p2025 4500 false := by decide +kernel
 
-theorem wage_thresholds : [p2022, p2023, p2024, p2025, p2026, p2027].map wageThreshold = [3500, 4000, 4000, 4500, 4500, 5000] := by
+theorem wage_thresholds : [p2021, p2022, p2023, p2024, p2025, p2026, p2027].map wageThreshold = [3500, 3500, 4000, 4000, 4500, 4500, 5000] := by
   decide +kernel
 
 attribute [law_rule] wageThresholdDivisor wageThresholdUnit wageThreshold separateWage wageForReturn separateWageTax

@@ -4,7 +4,7 @@ namespace CzLaw.Zdp.Dpfo
 
 /-- § 10 odst. 3 pism. c) bod 5: rocni mez prilezitostnych bezplatnych prijmu od jednoho darce. -/
 def occasionalGiftLimit : Period → Int
-  | .tax2022 | .tax2023 => 15000
+  | .tax2021 | .tax2022 | .tax2023 => 15000
   | _ => 50000
 
 inductive GiftExemption where

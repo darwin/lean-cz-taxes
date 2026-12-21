@@ -31,6 +31,13 @@ theorem prepare_whole (t : Taxpayer)
       simp [h line mem]
   simp [prepare, empty, rentChanges, r]
 
+/-- Za rok 2021 zvedne zaokrouhleni vydaju zaklad o ctyricet haleru na rozhodnou castku. -/
+theorem secondary_threshold_2021 :
+    let t : Taxpayer := { selfEmployed := { trade := 212644 } }
+    partial7 t = 85057.6 ∧ premium p2021 .secondary 12 t = 0 ∧
+    partial7 (prepare t).1 = 85058 ∧ premium p2021 .secondary 12 (prepare t).1 = 12422 := by
+  decide +kernel
+
 /-- Za rok 2022 zvedne zaokrouhleni vydaju zaklad o dvacet haleru na rozhodnou castku. -/
 theorem secondary_threshold_2022 :
     let t : Taxpayer := { selfEmployed := { trade := 233467 } }

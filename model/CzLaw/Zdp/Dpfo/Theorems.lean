@@ -50,7 +50,7 @@ theorem childrenBenefit_nonneg : ∀ (cs : List Child), 0 ≤ childrenBenefit cs
   | c :: cs => by
     have := childrenBenefit_nonneg cs
     have amount : 0 ≤ childAmount c := by
-      simp only [childAmount, childFirst, childSecond, childThird]
+      simp only [childAmount, childFirst, childSecond, childThird, Bool.false_eq_true, ite_false]
       split <;> split <;> (try split) <;> omega
     have portion : 0 ≤ prorate (childAmount c) c.months := by
       unfold prorate
@@ -176,7 +176,7 @@ theorem employee_zero_tax {e : Int} (h0 : 0 ≤ e) (h : e < 205700) :
   have he : pos e = e := by simp only [pos]; omega
   rw [he]
   simp only [tax16, tax16Halere, DanovyRad.Rounding.roundUpFromHalere, rateThreshold2026, rateBasic, rateHigh,
-    credits35ba, Period.year, studentCredit, preschoolCredit, show p2026.period = .tax2026 by rfl, spouseCredit, creditTaxpayer, creditSpouse, spouseIncomeLimit, pos,
+    credits35ba, Period.year, studentCredit, preschoolCredit, show p2026.period = .tax2026 by rfl, spouseCredit, taxpayerCredit, creditTaxpayer, creditSpouse, spouseIncomeLimit, pos,
     roundDown100]
   simp
   omega
@@ -244,7 +244,7 @@ theorem deductions_bounds (p : Params) [p.Enacted] (t : Taxpayer) :
   have hg := Rat.intCast_nonneg.mpr (pos_nonneg t.deductions.gifts)
   have hr := Rat.intCast_nonneg.mpr (show 0 ≤ t.deductions.savings p by
     unfold Deductions.savings pos individualSavingsCap retirementCap; split <;> omega)
-  enacted_cases p <;> simp only [deductions, giftDeduction, giftMaxPct2022, giftMaxPct2023, giftMaxPct2024, giftMaxPct2025, giftMaxPct2026, giftMaxPct2027, percent] <;>
+  enacted_cases p <;> simp only [deductions, giftDeduction, giftMaxPct2021, giftMaxPct2022, giftMaxPct2023, giftMaxPct2024, giftMaxPct2025, giftMaxPct2026, giftMaxPct2027, percent] <;>
     split <;> grind
 
 /-- § 35c odst. 3 a 4: narok vznika prave pri splneni obou dolnich mezi. -/

@@ -22,6 +22,12 @@ dokončení služby. Jak se liší možnosti po úhradě dodavateli a finanční
 | Zachovám koncovou cenu | 12 100 | 2 100 | 840 | 1 260 | 6 000 |
 | Zachovám cenu bez daně | 14 641 | 2 541 | 840 | 1 701 | 8 100 |
 
+## Obrat v roce 2021
+
+U neplátce se začátkem evidence v roce 2021 uveďte v `obrat2020` únor až prosinec 2020.
+Nulový obrat potvrďte prázdným seznamem. Po celý rok platí limit 1 000 000 Kč.
+U dokladů se sazbami 21, 15 a 10 % potvrďte zařazení podle tehdejší úpravy.
+
 ## Obrat v roce 2022
 
 Začíná-li evidence neplátce v roce 2022, uveďte v `obrat2021` měsíce od února do prosince 2021.
@@ -172,7 +178,7 @@ V samostatné evidenci je najdete u každé varianty, v propojeném plánu pod n
 ## Jeden doklad
 
 Příkaz `dph` rozliší [původní seznam plnění](plany.md#obrat-pro-registraci-k-dph) se stejným textovým
-výstupem, samotný `doklad` plátce a roční evidenci. Vždy uveďte `rok` od 2022 do 2027.
+výstupem, samotný `doklad` plátce a roční evidenci. Vždy uveďte `rok` od 2021 do 2027.
 Přímo v JSON jsou částky v Kč s přesností na haléře a data ve tvaru RRRR-MM-DD.
 
 <!-- overit: dph -->
@@ -244,7 +250,7 @@ Chybějící den doručení znamená chybějící doklad. Nárok může existova
 
 Skutečné čerpání je seznam `uplatneni`. Zadejte za každé období jedinou `castka` a libovolný den `obdobi` uvnitř něj.
 Volitelné `podano` označuje skutečné podání. U čerpání v minulém roce doložte i `ctvrtletne`. Při přenosu nároku z roku
-2022 až 2024 do dalšího roku je povinné `puvodneCtvrtletne` kvůli tříleté lhůtě. Čerpání jednoho dokladu se sčítá
+2021 až 2024 do dalšího roku je povinné `puvodneCtvrtletne` kvůli tříleté lhůtě. Čerpání jednoho dokladu se sčítá
 včetně předchozích let, odpočet nad zbývající nárok výpočet odmítne. Uplatnění za část nároku rozdělí základ poměrně.
 
 U [květnového nákupu z příkladu GFŘ](../validation/priklady/fs-dph-odpocet-2025.json) došel doklad
@@ -265,7 +271,7 @@ v lednu. U přiznání je přiřazená prosinci, v toku připadne na leden.
 
 ## Opravy
 
-Pro změnu ceny plnění z let 2022 až 2024 rozhodují tři roky od konce původního zdaňovacího období dodavatele.
+Pro změnu ceny plnění z let 2021 až 2024 rozhodují tři roky od konce původního zdaňovacího období dodavatele.
 Při výpočtu v pozdějším roce proto v opravě prodeje vyplňte `puvodneCtvrtletne`, v opravě nákupu
 `protistranaCtvrtletne`. U nákupu je to údaj o dodavateli. Vlastní období nákupu zadáváte na původním dokladu.
 

@@ -128,7 +128,7 @@ vyhlášené hodnoty a výsledek se zaokrouhlí na celé Kč nahoru, takže 48 9
 roky 53 987 Kč.
 
 Rozhodný příjem dohody o provedení práce se odvodí jako čtvrtina průměrné mzdy zaokrouhlená na pětisetkoruny
-dolů. Při pravidlech let 2022 až 2024 zůstává hranice pevná i při jiné mzdě. V obou případech ji lze
+dolů. Při pravidlech let 2021 až 2024 zůstává hranice pevná i při jiné mzdě. V obou případech ji lze
 změnit polem `rozhodnyPrijemDohody`.
 
 Tabulka začíná řádkem `ODHAD` s použitým předpokladem. Výstup `--data` i doklad `--json` nesou objekt

@@ -1,7 +1,7 @@
 {
   "zdroj": {
     "druh": "formular",
-    "nazev": "EPO, daň z příjmů právnických osob za roky 2022, 2023, 2024 a 2025, II. oddíl",
+    "nazev": "EPO, daň z příjmů právnických osob za roky 2021, 2022, 2023, 2024 a 2025, II. oddíl",
     "struktura": "DPPDP9 05.01.01 z 21. 10. 2025",
     "url": "https://adisspr.mfcr.cz/pmd/epo/novy/DPP_DP9"
   },
@@ -20,6 +20,16 @@
     "360": {"nazev": "Výsledná daň"}
   },
   "priklady": [
+    {
+      "nazev": "2021 – zisk 123 Kč nad milionem",
+      "popis": "V běžném přiznání za kalendářní rok se do řádku 10 zadal zisk. Po přechodu na výpočet daně EPO doplnilo ostatní částky bez úprav, odpočtů, slev nebo zápočtu. Čistou výplatu společníka přiznání neuvádí.",
+      "obdobi": 2021,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2021,
+      "vstup": {"rok": 2021, "zisk": 1000123, "mesicniMzda": 0},
+      "hodnoty": {"10": 1000123, "200": 1000123, "220": 1000123, "250": 1000123, "270": 1000000, "280": 19, "290": 190000, "310": 190000, "330": 190000, "340": 190000, "360": 190000},
+      "zadano": {"10": 1000123}
+    },
     {
       "nazev": "2022 – zisk 123 Kč nad milionem",
       "popis": "V běžném přiznání za kalendářní rok se do řádku 10 zadal zisk. Po přechodu na výpočet daně EPO doplnilo ostatní částky bez úprav, odpočtů, slev nebo zápočtu. Čistou výplatu společníka přiznání neuvádí.",

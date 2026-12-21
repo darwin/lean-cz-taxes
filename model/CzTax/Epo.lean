@@ -62,7 +62,7 @@ def Assessment.epo (a : Assessment) (p : Params) : Json := Id.run do
     ("sporeni", toJson (min d.retirement retirementCap)),
     ("odpocty", exactNumber r.deductions), ("snizeny", exactNumber (afterLoss - r.deductions)),
     ("zaokrouhleny", toJson r.reducedBase), ("dan16", Json.num ⟨tax16Halere p r.reducedBase, 2⟩),
-    ("dan", toJson general.ceil), ("poplatnik", toJson creditTaxpayer),
+    ("dan", toJson general.ceil), ("poplatnik", toJson (taxpayerCredit p)),
     ("manzel", toJson (spouseCredit x)), ("mesiceManzela", toJson (claimCount x.spouseMonths)),
     ("manzelZtpp", toJson x.spouseZtpp),
     ("invalidita12", toJson (match x.invalidity with | .firstOrSecond => creditInvalidity12 | _ => 0)),

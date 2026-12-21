@@ -2,7 +2,7 @@
 
 [Dokumentace](README.md) · [Scénáře](scenare.md) · [Jak číst výsledky](vystup.md) · [Ověření](overeni.md#přiznání-fyzických-osob-za-rok-2026)
 
-Příkazy `berne epo` podporují přiznání fyzických osob za roky **2022 až 2026**. Verzi plného přiznání volí rok.
+Příkazy `berne epo` podporují přiznání fyzických osob za roky **2021 až 2026**. Verzi plného přiznání volí rok.
 U [daně firmy](dppo.md) a [tuzemské DPH](dph.md) slouží vybrané výsledky z EPO
 [k ověření výpočtu](overeni.md#pokrytí-podle-roku). XML pro tato přiznání nástroje nevytvářejí.
 
@@ -142,15 +142,15 @@ Domácnost ani osoba pouze v evidenci nemá vlastní přiznání.
 ## Co přenášíme
 
 Použijte roční [Markdown](scenare.md) nebo [vstupní JSON](vstup.md) pro jednoho poplatníka, rok
-**2022, 2023, 2024, 2025 nebo 2026** a výchozí korekce `formulare`. U podkladů v jiném adresáři pomůže `--koren`.
+**2021, 2022, 2023, 2024, 2025 nebo 2026** a výchozí korekce `formulare`. U podkladů v jiném adresáři pomůže `--koren`.
 Řady let, spolupráce, daň rovná paušální dani a dodatečná přiznání se nepodporují.
 Odstraňte otazníky a před exportem potvrďte odhady v Markdownu. Přeložený JSON příznaky odhadu
 a zdrojové řádky neobsahuje.
 
 | Formulář | Kdy ho zvolit |
 | --- | --- |
-| [DPFDP6](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFDP6) | Plné přiznání za roky 2022 a 2023 včetně samostatných odpočtů na penzi a životní pojištění, studenta a školkovného. |
-| [DPFZC1](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFZC1) | Zkrácené přiznání za roky 2022 a 2023 pro tuzemské zaměstnání. Zvolte `--formular DPFZC1`. |
+| [DPFDP6](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFDP6) | Plné přiznání za roky 2021 až 2023 včetně samostatných odpočtů na penzi a životní pojištění, studenta a školkovného. |
+| [DPFZC1](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFZC1) | Zkrácené přiznání za roky 2021 až 2023 pro tuzemské zaměstnání. Zvolte `--formular DPFZC1`. |
 | [DPFDP7](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFDP7) | Plné přiznání od roku 2024. Zaměstnání, podnikání včetně přílohy 1, kapitál, nájem v příloze 2, souhrn dalších příjmů, odpočty, slevy, děti a platby. |
 | [DPFZC2](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFZC2) | Zjednodušené přiznání od roku 2024 pro tuzemské zaměstnání. U návodu nebo nového XML použijte `--formular DPFZC2`. |
 

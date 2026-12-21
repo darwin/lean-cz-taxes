@@ -70,7 +70,7 @@ class AliasTests(ScenarioCase):
                          self.cli("epo", "guide", source, "--variant", "Skutečné výdaje", "--json"))
 
     def test_earlier_years(self):
-        for year in (2022, 2023, 2024):
+        for year in (2021, 2022, 2023, 2024):
             self.check_earlier_year(year)
 
     def check_earlier_year(self, year):

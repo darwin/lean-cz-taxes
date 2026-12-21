@@ -10,7 +10,7 @@
 
 ## Rok 2023
 
-Stejný zápis platí i pro rok 2022. Limit školkovného určuje minimální mzda daného roku.
+Stejný zápis platí i pro roky 2021 a 2022. Limit školkovného určuje minimální mzda daného roku.
 
 Slevu na manžela ve společné domácnosti lze uplatnit i bez dítěte do tří let. Zadejte
 `osobni.manzel` a vlastní příjem manžela za rok. Nekombinujte obě volby manžela.
