@@ -1,0 +1,42 @@
+{
+  "zdroj": {
+    "druh": "formular",
+    "nazev": "ČPZP, přehled OSVČ za rok 2024 pro neregistrované uživatele",
+    "struktura": "Webový přehled 2024, výpočetní skript 2024.js?v=1v2.173.0",
+    "url": "https://portal.cpzp.cz/app/prehled-osvc-pro-neprihlasene/2024/"
+  },
+  "radky": {
+    "3": {"nazev": "Daňový základ", "model": "dilci zaklad § 7"},
+    "4": {"nazev": "Měsíce činnosti"},
+    "5": {"nazev": "Měsíce pojištění u ČPZP"},
+    "6": {"nazev": "Měsíce s minimem", "model": "zdravotni: mesicu s minimem § 3a"},
+    "9": {"nazev": "Minimální vyměřovací základ", "model": "zdravotni: minimalni zaklad § 3a"},
+    "14": {"nazev": "Vyměřovací základ", "model": "zdravotni: vymerovaci zaklad § 3a"},
+    "16": {"nazev": "Pojistné", "model": "zdravotni: pojistne OSVC § 2"},
+    "41": {"nazev": "Zaplacené zálohy"},
+    "43": {"nazev": "Přeplatek nebo záporný doplatek", "model": {"minus": ["zdravotni: doplatek/preplatek"]}},
+    "51": {"nazev": "Doporučená záloha před volbou typu"}
+  },
+  "priklady": [
+    {
+      "nazev": "Minimum a přeplatek",
+      "popis": "Činnost a pojištění u ČPZP po celý rok bez výjimky z minima. Zadán daňový základ, oba počty měsíců a zaplacené zálohy. Záporná částka na řádku 43 znamená doplatek.",
+      "obdobi": 2024,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2024,
+      "varianta": {"osvc": {"zivnost": 105520, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"zdravotniZalohy": {"dosavadniZaloha": 0, "zaplaceno": 35616, "zamestnaniSMinimem": []}}},
+      "zadano": {"3": 105520, "4": 12, "5": 12, "41": 35616},
+      "hodnoty": {"3": 105520, "4": 12, "5": 12, "6": 12, "9": 263802, "14": 263802, "16": 35614, "41": 35616, "43": 2, "51": 594}
+    },
+    {
+      "nazev": "Skutečný základ a doplatek",
+      "popis": "Činnost a pojištění u ČPZP po celý rok bez výjimky z minima. Zadán daňový základ, oba počty měsíců a zaplacené zálohy. Záporná částka na řádku 43 znamená doplatek.",
+      "obdobi": 2024,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2024,
+      "varianta": {"osvc": {"zivnost": 650013, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"zdravotniZalohy": {"dosavadniZaloha": 0, "zaplaceno": 35616, "zamestnaniSMinimem": []}}},
+      "zadano": {"3": 650013, "4": 12, "5": 12, "41": 35616},
+      "hodnoty": {"3": 650013, "4": 12, "5": 12, "6": 12, "9": 263802, "14": 325006.5, "16": 43876, "41": 35616, "43": -8260, "51": 3657}
+    }
+  ]
+}

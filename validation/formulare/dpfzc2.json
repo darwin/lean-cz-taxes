@@ -38,6 +38,16 @@
   },
   "priklady": [
     {
+      "nazev": "2024 – mzda zasahující do vyšší sazby",
+      "popis": "V přiznání pro příjmy ze závislé činnosti se vyplnila mzda, dar a úhrn sražených záloh. Z částky 282 775,04 Kč na řádku 33 EPO vypočítalo daň 282 776 Kč před slevou.",
+      "obdobi": 2024,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2024,
+      "varianta": {"zamestnani": 1800000, "odpocty": {"dary": 20000}, "platbyDane": {"srazeneZalohy": 250000}},
+      "zadano": {"22": 1800000, "25": 20000, "52": 250000},
+      "hodnoty": {"22": 1800000, "24": 1800000, "25": 20000, "31": 20000, "32": 1780000, "33": 282775.04, "34": 282776, "36": 30840, "44": 30840, "45": 251936, "48": 251936, "52": 250000, "55": 1936}
+    },
+    {
       "nazev": "Zjednodušené přiznání: odpočty, sleva na manžela a invaliditu, jedno dítě",
       "popis": "Mzda 600 000 Kč, dar 50 000 Kč, úroky 100 000 Kč za 12 měsíců, penzijní produkty 24 000 Kč, sleva na manžela za 5 měsíců, základní sleva na invaliditu za 12 měsíců, jedno dítě 12 měsíců a sražené zálohy 20 000 Kč. Částky slev a zvýhodnění dopočítal formulář z měsíců. Hodnoty se zapsaly přímo do polí formuláře, řádky dopočítal „Přepočet“.",
       "obdobi": 2025,

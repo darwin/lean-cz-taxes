@@ -2,7 +2,7 @@
   "zdroj": {
     "druh": "formular",
     "nazev": "Přiznání k dani z příjmů fyzických osob, přílohy č. 1 až 4, slevy a stránka Zálohy elektronického formuláře „Daň z příjmů fyzických osob - od roku 2024 včetně“ na portálu MOJE daně",
-    "struktura": "DPFDP7, popis struktury 01.01.02 ze dne 23. 9. 2025 pro roky 2024 a 2025. Běhy za rok 2026 v EPO 52.2.1.13292 ze dne 4. 12. 2026.",
+    "struktura": "DPFDP7, popis struktury 01.01.02 ze dne 23. 9. 2025 pro roky 2024 a 2025. Za rok 2024 vzor č. 29. Běhy za rok 2026 v EPO 52.2.1.13292 ze dne 4. 12. 2026.",
     "url": "https://adisspr.mfcr.cz/pmd/epo/novy/DPF_DP7",
     "popisStruktury": "https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFDP7"
   },
@@ -104,6 +104,39 @@
     "zálohy: výše": {"nazev": "Stránka Zálohy: výše jedné zálohy", "model": "zalohy § 38a: vyse jedne zalohy"}
   },
   "priklady": [
+    {
+      "nazev": "2024 – živnost a základ na hranici vedlejší činnosti",
+      "popis": "Při ručním zadání příjmu a sazby v příloze č. 1 zaokrouhlilo EPO výdaje z 158 279,40 Kč na 158 279 Kč. Celoroční vedlejší činnost je údaj pro výpočet pojistného mimo EPO.",
+      "obdobi": 2024,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2024,
+      "varianta": {"osvc": {"zivnost": 263799}, "pojistne": {"duchodoveVedlejsiMesicu": 12}},
+      "zadano": {"příjmy hlavní činnosti": 263799, "sazba hlavní činnosti": 60},
+      "hodnoty": {"příjmy hlavní činnosti": 263799, "sazba hlavní činnosti": 60, "výdaje hlavní činnosti": 158279, "101": 263799, "102": 158279, "104": 105520, "113": 105520, "37": 105520, "41": 105520, "42": 105520, "45": 105520, "55": 105520, "56": 105500, "57": 15825, "58": 15825, "60": 15825, "61": 0},
+      "overujeKorekce": {"formular.vydaje-7": "113"}
+    },
+    {
+      "nazev": "2024 – živnost a nájem s výdaji na půlkoruně",
+      "popis": "K příloze č. 1 přibyl nájem s výdaji ve výši 30 % v příloze č. 2. Z 90 001,50 Kč EPO vypočítalo výdaje 90 002 Kč. Sleva na poplatníka se vyplnila automaticky.",
+      "obdobi": 2024,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2024,
+      "varianta": {"osvc": {"zivnost": 263799}, "pojistne": {"duchodoveVedlejsiMesicu": 12}, "najem": {"prijmy": 300005}, "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"příjmy hlavní činnosti": 263799, "sazba hlavní činnosti": 60, "201": 300005},
+      "hodnoty": {"příjmy hlavní činnosti": 263799, "sazba hlavní činnosti": 60, "výdaje hlavní činnosti": 158279, "101": 263799, "102": 158279, "104": 105520, "113": 105520, "37": 105520, "201": 300005, "202": 90002, "203": 210003, "206": 210003, "39": 210003, "41": 315523, "42": 315523, "45": 315523, "55": 315523, "56": 315500, "57": 47325, "58": 47325, "60": 47325, "64": 30840, "70": 30840, "71": 16485, "74": 16485, "75": 16485, "77": 16485, "91": 16485, "77a": 0},
+      "overujeKorekce": {"formular.vydaje-7": "113", "formular.vydaje-9": "206"}
+    },
+    {
+      "nazev": "2024 – prostý zápočet daně z Německa",
+      "popis": "V EPO se zadala mzda, kapitálový příjem a v příloze č. 3 příjem z Německa, nulové výdaje a zaplacená daň. Z podílu 33,3333 % použil formulář 33,33 %. Uznal 49 995 Kč.",
+      "obdobi": 2024,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2024,
+      "varianta": {"zamestnani": 666667, "kapital": {"ostatni": 333333}, "zapocetZahranicniDane": [{"stat": "DE", "prijem": 333333, "dan": 60000, "sazbaSmlouvy": 20}], "platbyDane": {"srazeneZalohy": 0}},
+      "zadano": {"31": 666667, "38": 333333, "321": 333333, "322": 0, "323": 60000},
+      "hodnoty": {"31": 666667, "34": 666667, "36": 666667, "38": 333333, "42": 1000000, "45": 1000000, "55": 1000000, "56": 1000000, "57": 150000, "321": 333333, "322": 0, "323": 60000, "324": 33.33, "325": 49995, "326": 49995, "328": 49995, "327": 10005, "329": 10005, "330": 100005, "58": 100005, "60": 100005, "64": 30840, "70": 30840, "71": 69165, "74": 69165, "75": 69165, "77": 69165, "91": 69165, "77a": 0, "41": 333333},
+      "overujeKorekce": {"formular.koeficient-zapoctu": "326"}
+    },
     {
       "nazev": "Příloha č. 1: živnost 279 339 Kč, výdaje 60 %, základ na rozhodné částce roku 2025",
       "popis": "Přesné výdaje jsou 167 603,40 Kč a přesný dílčí základ 111 735,60 Kč. Formulář zapsal výdaje v celých Kč a základ 111 736 Kč, tedy rozhodnou částku vedlejší činnosti roku 2025. Soubor s údaji se nahrál volbou „Načíst ze souboru“, řádky dopočítal „Přepočet“.",

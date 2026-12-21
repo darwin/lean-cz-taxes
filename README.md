@@ -116,9 +116,9 @@ nebo [pracovní přiznání v EPO](doc/epo.md). [Další příklady podle situac
 | Co ověřujeme | Počet | Co počítáme do přehledu |
 | --- | ---: | --- |
 | [Pravidla](doc/overeni.md#citace) | 412 | Deklarace s citací pravidla včetně konstant |
-| [Důkazy](doc/overeni.md#věty) | 290 | Veřejné věty v Leanu, z toho 172 obecných a 118 konkrétních příkladů |
+| [Důkazy](doc/overeni.md#věty) | 291 | Veřejné věty v Leanu, z toho 172 obecných a 119 konkrétních příkladů |
 | [Citace](doc/overeni.md#citace) | 1018 | Úryvky porovnávané s e-Sbírkou včetně podmínek a výluk |
-| [Vnější případy](doc/overeni.md#přehled-a-pokrytí) | 270 | Syntetická zadání s doloženým výsledkem včetně vysvětlených odchylek |
+| [Vnější případy](doc/overeni.md#přehled-a-pokrytí) | 288 | Syntetická zadání s doloženým výsledkem včetně vysvětlených odchylek |
 
 <!-- rozsah:konec -->
 
@@ -135,7 +135,7 @@ nebo [pracovní přiznání v EPO](doc/epo.md). [Další příklady podle situac
 u [zahraničního zápočtu](examples/scenare/zapocet.md). Právní posouzení vstupů zůstává na uživateli.
 
 [Roční výpočet DPFO v CzTax](model/CzTax/README.md) standardně používá [korekce podle EPO](model/CzFixes/README.md)
-doložené pro roky 2025 a 2026.
+doložené pro roky 2024 až 2026.
 Pro další roky a odhady označí použité korekce jako neověřené. Pro čistý model nastavte v Markdownu
 za rok před první variantu `korekce = "zadne"`. [Volba v JSON a její dopady](doc/vstup.md#korekce-podle-formulářů)
 

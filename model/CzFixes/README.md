@@ -19,6 +19,11 @@ o čistém výpočtu. Vlastnosti výpočtu s korekcemi dokazujeme zvlášť.
 
 ## Proč záleží na 40 haléřích
 
+Pro rok 2024 potvrdilo [EPO](../../validation/formulare/dpfdp7-prilohy.json) ze živnosti 263 799 Kč
+základ 105 520 Kč. [Přehled ČSSZ](../../validation/formulare/cssz-osvc-2024.json) z něj při celoroční vedlejší
+činnosti dopočítal pojistné 16 949 Kč. Dopad korekce dokazuje
+[`secondary_threshold_2024`](Formulare/Zdp/Dpfo/Theorems.lean).
+
 U živnosti s příjmem 279 339 Kč a výdaji 60 % za rok 2025 ukázalo EPO v příloze č. 1 na řádku 102
 výdaje 167 603 Kč. Při celoroční vedlejší činnosti stačí tento rozdíl k dosažení hranice účasti
 na důchodovém pojištění.
@@ -44,7 +49,7 @@ Ve [vstupním JSON](../../doc/vstup.md#korekce-podle-formulářů) k tomu místo
 `"korekce": "formulare"` zadejte `"korekce": "zadne"`.
 V [dokladu JSON](../../doc/vystup.md#doklad-v-json) má každá provedená změna původní a upravenou hodnotu,
 důvod a odkaz na zdroj. Příkaz `lake exe berne-model korekce` vypíše [všechny korekce](Formulare/Zdp/Dpfo.lean)
-a období, pro která jsou doložené. Zatím jde o roky 2025 a 2026. Pro další roky a odhady výstup označí
+a období, pro která jsou doložené. Zatím jde o roky 2024 až 2026. Pro další roky a odhady výstup označí
 použité korekce jako neověřené. Kdy se jednotlivé korekce uplatní, popisují
 [Hranice modelu](../../doc/hranice-modelu.md#korekce-podle-formulářů).
 

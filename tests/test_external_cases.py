@@ -87,7 +87,7 @@ class RecordTests(unittest.TestCase):
     def test_form_evidence_and_separate_modes(self):
         path = VALIDATION / "formulare" / "dpfdp7-prilohy.json"
         record = read_record(path)
-        case = record["priklady"][0]
+        case = next(c for c in record["priklady"] if c["obdobi"] == 2025 and c["hodnoty"].get("101") == 279339)
         command, selectors = check_record(record)
         exact = {k: v for k, v in case.items() if k != "overujeKorekce"}
         exact.update(korekce="zadne", duvodKorekci="Zkouška přesné hodnoty")

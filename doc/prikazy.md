@@ -48,7 +48,7 @@ Pomlčka označuje odmítnutou kombinaci. Tabulka ukazuje běžný výpočet bez
 - Propojený rok obsahuje [evidenci DPH](dph.md#evidence-v-propojeném-plánu) firmy Ateliér.
   U samostatné evidence s dalšími údaji pro [srovnání právních forem](dph.md#porovnání-s-podnikáním)
   použijte pouze `otazky` a `dph --formy`.
-- [EPO](epo.md) pracuje s jednou roční variantou za rok 2025 nebo 2026. V propojeném plánu
+- [EPO](epo.md) pracuje s jednou roční variantou za rok 2024, 2025 nebo 2026. V propojeném plánu
   uveďte i `--subjekt ID` jedné osoby a `--varianta NÁZEV`.
 
 Při [návratu k plánu](podklady.md#jak-navázat-s-agentem) přidá `otazky --predani` poslední potvrzená pole.

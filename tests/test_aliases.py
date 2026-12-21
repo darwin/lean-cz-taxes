@@ -69,6 +69,12 @@ class AliasTests(ScenarioCase):
         self.assertEqual(self.cli("epo", "navod", source, "--varianta", "Skutečné výdaje", "--json"),
                          self.cli("epo", "guide", source, "--variant", "Skutečné výdaje", "--json"))
 
+    def test_2024(self):
+        path = self.root / "rok.md"
+        path.write_text("```berne\nverze 1\nrok 2024\nvarianta Mzda\n    zamestnani = 1800000\n```\n", encoding="utf-8")
+        self.assertEqual(self.cli("epo", "navod", path, "--json"), self.cli("epo", "guide", path, "--json"))
+        self.assertEqual(self.cli("spocitej", path, "--json"), self.cli("run", path, "--json"))
+
     def test_errors(self):
         def error(*args):
             result = subprocess.run([ROOT / "berne", *args, "--json"], cwd=self.root, capture_output=True, text=True)

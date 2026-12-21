@@ -31,6 +31,13 @@ theorem prepare_whole (t : Taxpayer)
       simp [h line mem]
   simp [prepare, empty, rentChanges, r]
 
+/-- Za rok 2024 je opraveny zaklad z EPO presne na hranici ucasti podle prehledu CSSZ. -/
+theorem secondary_threshold_2024 :
+    let t : Taxpayer := { selfEmployed := { trade := 263799 } }
+    partial7 t = 105519.6 ∧ premium p2024 .secondary 12 t = 0 ∧
+    partial7 (prepare t).1 = 105520 ∧ premium p2024 .secondary 12 (prepare t).1 = 16949 := by
+  decide +kernel
+
 /-- Castka ve formulari rozhodne o ucasti na pojisteni. -/
 theorem secondary_threshold_2025 :
     let t : Taxpayer := { selfEmployed := { trade := 279339 } }

@@ -610,7 +610,7 @@ Výsledek vypíše `dph`. S dalšími poli použijte `otazky` a `dph --formy`.
 | `vyklady` | [Výklady zápočtu, skupin či kontraktů](#porovnání-výkladů). S `--obe-korekce` také druhý režim korekcí. |
 | `zprava` | [Zpráva o variantách](nastroje.md#zpráva-o-variantách) v Markdownu, s `--html` v HTML. |
 | `roky` | Výpočet řady let s přenosy a poznámkami k chybějícím podkladům. |
-| [`epo navod`, `epo export`, `epo over`](epo.md) | Návod, pracovní XML nebo srovnání s přiznáním fyzické osoby za rok 2025 nebo 2026. |
+| [`epo navod`, `epo export`, `epo over`](epo.md) | Návod, pracovní XML nebo srovnání s přiznáním fyzické osoby za rok 2024, 2025 nebo 2026. |
 
 Původní soubory zůstávají beze změny. Výsledky se vypisují na standardní výstup. Pro
 [uložení výsledku a pozdější přepočet](podklady.md#snímek-výpočtu) slouží `snimek vytvor` a `snimek porovnej`. Nový soubor vytváří `zaloz` s cestou,

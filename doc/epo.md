@@ -2,7 +2,7 @@
 
 [Dokumentace](README.md) · [Scénáře](scenare.md) · [Jak číst výsledky](vystup.md) · [Ověření](overeni.md#přiznání-fyzických-osob-za-rok-2026)
 
-Příkazy `berne epo` podporují přiznání fyzických osob za roky **2025 a 2026** (DPFDP7 a DPFZC2).
+Příkazy `berne epo` podporují přiznání fyzických osob za roky **2024 až 2026** (DPFDP7 a DPFZC2).
 U [daně firmy](dppo.md) a [tuzemské DPH](dph.md) slouží vybrané výsledky z EPO
 [k ověření výpočtu](overeni.md#pokrytí-podle-roku). XML pro tato přiznání nástroje nevytvářejí.
 
@@ -142,7 +142,7 @@ Domácnost ani osoba pouze v evidenci nemá vlastní přiznání.
 ## Co přenášíme
 
 Použijte roční [Markdown](scenare.md) nebo [vstupní JSON](vstup.md) pro jednoho poplatníka, rok
-**2025 nebo 2026** a výchozí korekce `formulare`. U podkladů v jiném adresáři pomůže `--koren`.
+**2024, 2025 nebo 2026** a výchozí korekce `formulare`. U podkladů v jiném adresáři pomůže `--koren`.
 Řady let, spolupráce, daň rovná paušální dani a dodatečná přiznání se nepodporují.
 Odstraňte otazníky a před exportem potvrďte odhady v Markdownu. Přeložený JSON příznaky odhadu
 a zdrojové řádky neobsahuje.
@@ -154,6 +154,7 @@ a zdrojové řádky neobsahuje.
 
 U načítaného XML se typ zjistí ze souboru. Podporujeme nepodepsané pracovní XML do 32 MiB
 v UTF-8, Windows-1250 nebo ISO-8859-2. Popisy struktury verze 01.01.02 uvádějí roky 2024 a 2025.
+Pro [rok 2024](overeni.md#formuláře-za-rok-2024) jsme vyzkoušeli plné i zkrácené přiznání.
 Pro rok 2026 máme [záznamy z obou živých formulářů](overeni.md#přiznání-fyzických-osob-za-rok-2026).
 Při změně verze použijte návod a ověřte čísla řádků.
 

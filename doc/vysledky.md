@@ -10,16 +10,19 @@ Přehled rozsahu výpočtu, dokázaných vět a konkrétních částek, které z
 ## Čistý výpočet a výpočet podle formuláře
 
 Věty v `CzLaw` platí pro čistý model (`"korekce": "zadne"`). Výchozí roční výstup DPFO používá
-[korekce podle EPO](hranice-modelu.md#korekce-podle-formulářů) doložené pro období 2025 a 2026.
+[korekce podle EPO](hranice-modelu.md#korekce-podle-formulářů) doložené pro období 2024 až 2026.
 [Samostatné věty](../model/CzFixes/Formulare/Zdp/Dpfo/Theorems.lean) dokazují, že celokorunové výdaje ve všech sazbách
 i nájmu ponechají poplatníka beze změny a že zaokrouhlení posune každou částku nejvýše o půl koruny.
-[Spustitelná ukázka](halere.md) vysvětluje první řádek, který ověřuje věta `secondary_threshold_2025`.
+První řádek dokazuje věta `secondary_threshold_2024`. Hodnoty po korekci potvrdily
+[příloha č. 1 a přehled ČSSZ](overeni.md#formuláře-za-rok-2024).
+[Spustitelná ukázka](halere.md) vysvětluje druhý řádek, který ověřuje věta `secondary_threshold_2025`.
 Pro oba příjmy z roku 2026 dokazuje `secondary_threshold_2026` základ a pojistné po korekci,
 pro vyšší příjem i hodnoty bez korekce. Oba případy hlídají také testy CLI.
 EPO v těchto případech dokládá základy, pojistné počítá model.
 
 | Celoroční vedlejší živnost, výdaje 60 % | Čistý základ § 7 | Čisté pojistné | Základ s korekcí | Pojistné s korekcí |
 | --- | ---: | ---: | ---: | ---: |
+| 2024, příjem 263 799 Kč | 105 519,60 Kč | 0 Kč | 105 520 Kč | 16 949 Kč |
 | 2025, příjem 279 339 Kč | 111 735,60 Kč | 0 Kč | 111 736 Kč | 17 948 Kč |
 | 2026, příjem 293 801 Kč | 117 520,40 Kč | 0 Kč | 117 520 Kč | 0 Kč |
 | 2026, příjem 293 802 Kč | 117 520,80 Kč | 0 Kč | 117 521 Kč | 18 877 Kč |
@@ -106,7 +109,7 @@ hranice vyšší sazby a sleva je v obou případech vyčerpaná, úspora je 8 �
 včetně dividendy je rozdíl U − V (`low`). Při stejné nevyužité slevě jsou obě daně shodné.
 
 Věty platí pro čistý model. Nezahrnují bonus na děti ani vypořádání záloh. Zaokrouhlení koeficientu
-v `CzFixes` může změnit zápočet. Dokládají ho [přílohy 3 a 4](../validation/formulare/dpfdp7-prilohy.json)
+v `CzFixes` může změnit zápočet. Dokládají ho [příloha č. 3 za rok 2024 a přílohy č. 3 a 4](../validation/formulare/dpfdp7-prilohy.json)
 za roky 2025 a 2026. Chování formuláře za rok 2027 z nich nevyvozujeme.
 
 ## Zdravotní pojistné OSVČ za roky 2024 až 2027

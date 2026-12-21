@@ -1,0 +1,51 @@
+{
+  "zdroj": {
+    "druh": "formular",
+    "nazev": "Přehled o příjmech a výdajích OSVČ za rok 2024, ePortál ČSSZ",
+    "struktura": "OSVC_2024 v1.04, verze uvedená v patičce interaktivního přehledu",
+    "url": "https://eportal.cssz.gov.cz/tiskopis-osvc-2024"
+  },
+  "radky": {
+    "20": {"nazev": "Daňový základ", "model": "dilci zaklad § 7"},
+    "21": {"nazev": "Počet měsíců, v nichž je SVČ považována za hlavní či vedlejší činnost"},
+    "22": {"nazev": "Počet měsíců, v nichž byla SVČ vykonávána aspoň po část měsíce", "model": "duchodove: mesicu cinnosti § 5b"},
+    "25": {"nazev": "Vypočtený vyměřovací základ"},
+    "27": {"nazev": "Minimální vyměřovací základ"},
+    "28": {"nazev": "Určený vyměřovací základ"},
+    "31": {"nazev": "Vyměřovací základ ze SVČ", "model": "duchodove: vymerovaci zaklad § 5b"},
+    "32": {"nazev": "Pojistné na DP", "model": "duchodove: pojistne OSVC § 7/1"},
+    "34": {"nazev": "Výsledný doplatek/přeplatek"}
+  },
+  "priklady": [
+    {
+      "nazev": "Hlavní činnost po celý rok",
+      "popis": "V oddílu B byla vybrána celoroční hlavní činnost. Vyplněn řádek 20, bez zaplacených záloh a dobrovolné účasti.",
+      "obdobi": 2024,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2024,
+      "varianta": {"osvc": {"zivnost": 400013, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveHlavniMesicu": 12}},
+      "zadano": {"20": 400013},
+      "hodnoty": {"20": 400013, "21": 12, "22": 12, "25": 220008, "27": 220008, "28": 220008, "31": 220008, "32": 64243, "34": 64243}
+    },
+    {
+      "nazev": "Vedlejší činnost korunu pod rozhodnou částkou",
+      "popis": "V oddílu B byla vybrána celoroční vedlejší činnost. Vyplněn řádek 20, bez zaplacených záloh a dobrovolné účasti.",
+      "obdobi": 2024,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2024,
+      "varianta": {"osvc": {"zivnost": 105519, "vydaje": "skutecne", "skutecneVydaje": 0}, "pojistne": {"duchodoveVedlejsiMesicu": 12}},
+      "zadano": {"20": 105519},
+      "hodnoty": {"20": 105519, "21": 12, "22": 12, "25": 0, "27": 0, "28": 0, "31": 0, "32": 0, "34": 0}
+    },
+    {
+      "nazev": "Vedlejší činnost přesně na rozhodné částce",
+      "popis": "V oddílu B byla vybrána celoroční vedlejší činnost. Vyplněn řádek 20, bez zaplacených záloh a dobrovolné účasti. Model přebírá výpočet základu ze živnosti 263 799 Kč podle přílohy č. 1 přiznání k dani z příjmů.",
+      "obdobi": 2024,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2024,
+      "varianta": {"osvc": {"zivnost": 263799}, "pojistne": {"duchodoveVedlejsiMesicu": 12}},
+      "zadano": {"20": 105520},
+      "hodnoty": {"20": 105520, "21": 12, "22": 12, "25": 58036, "27": 58044, "28": 58044, "31": 58044, "32": 16949, "34": 16949}
+    }
+  ]
+}

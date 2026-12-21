@@ -1,0 +1,107 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Finance.cz, zdanění práce na dohodu v roce 2024, tabulky DPP v prvním pololetí a DPČ",
+    "url": "https://www.finance.cz/clanky/545142-jake-je-zdaneni-prace-na-dohodu-v-roce-2023/"
+  },
+  "radky": {
+    "hruba": {"nazev": "Hrubá odměna"},
+    "zdravotni": {"nazev": "Zdravotní pojistné zaměstnance včetně doplatku", "model": "mzdy: zdravotni zamestnance"},
+    "socialni": {"nazev": "Sociální pojistné zaměstnance", "model": "mzdy: socialni zamestnance"},
+    "dan": {"nazev": "Daň po slevě", "model": {"plus": ["mzdy a DPP: uhrn srazek", "mzdy: uhrn zaloh"]}},
+    "cista": {"nazev": "Čistá mzda", "model": "mzdy: uhrn cistych mezd"}
+  },
+  "priklady": [
+    {
+      "nazev": "DPP 10000 Kč bez prohlášení",
+      "popis": "Tabulka DPP, sloupec 1. Jedna celoměsíční dohoda, bez výjimky ze zdravotního minima. Porovnáváme odměnu před případnou samostatnou platbou OBZP.",
+      "obdobi": 2024,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2024,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "dpp", "castka": 10000, "prohlaseni": false, "slevy": false}]}},
+      "zadano": {"hruba": 10000},
+      "hodnoty": {"hruba": 10000, "zdravotni": 0, "socialni": 0, "dan": 1500, "cista": 8500}
+    },
+    {
+      "nazev": "DPP 10000 Kč s prohlášením",
+      "popis": "Tabulka DPP, sloupec 2. Jedna celoměsíční dohoda, bez výjimky ze zdravotního minima. Porovnáváme odměnu před případnou samostatnou platbou OBZP.",
+      "obdobi": 2024,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2024,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "dpp", "castka": 10000, "prohlaseni": true, "slevy": true}]}},
+      "zadano": {"hruba": 10000},
+      "hodnoty": {"hruba": 10000, "zdravotni": 0, "socialni": 0, "dan": 0, "cista": 10000}
+    },
+    {
+      "nazev": "DPP 10001 Kč bez prohlášení",
+      "popis": "Tabulka DPP, sloupec 3. Jedna celoměsíční dohoda, bez výjimky ze zdravotního minima. Porovnáváme odměnu před případnou samostatnou platbou OBZP.",
+      "obdobi": 2024,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2024,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "dpp", "castka": 10001, "prohlaseni": false, "slevy": false}]}},
+      "zadano": {"hruba": 10001},
+      "hodnoty": {"hruba": 10001, "zdravotni": 1651, "socialni": 711, "dan": 1515, "cista": 6184},
+      "odchylky": {"duvod": "Model zaokrouhluje zvlášť podíl zaměstnance ze mzdy (451 Kč) a doplatek do minima (1 202 Kč). Ani po odečtení částek v tabulce nevychází uvedená čistá mzda. Z 10 001 Kč po odečtení 1 651 Kč, 711 Kč a 1 515 Kč zbývá 6 124 Kč.", "model": {"zdravotni": 1653, "cista": 6122}}
+    },
+    {
+      "nazev": "DPP 10001 Kč s prohlášením",
+      "popis": "Tabulka DPP, sloupec 4. Jedna celoměsíční dohoda, bez výjimky ze zdravotního minima. Porovnáváme odměnu před případnou samostatnou platbou OBZP.",
+      "obdobi": 2024,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2024,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "dpp", "castka": 10001, "prohlaseni": true, "slevy": true}]}},
+      "zadano": {"hruba": 10001},
+      "hodnoty": {"hruba": 10001, "zdravotni": 1651, "socialni": 711, "dan": 0, "cista": 7639},
+      "odchylky": {"duvod": "Model zaokrouhluje zvlášť podíl zaměstnance ze mzdy (451 Kč) a doplatek do minima (1 202 Kč).", "model": {"zdravotni": 1653, "cista": 7637}}
+    },
+    {
+      "nazev": "DPČ 3999 Kč bez prohlášení",
+      "popis": "Tabulka DPČ, sloupec 1. Jedna celoměsíční dohoda, bez výjimky ze zdravotního minima. Porovnáváme odměnu před případnou samostatnou platbou OBZP.",
+      "obdobi": 2024,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2024,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "dpc", "castka": 3999, "prohlaseni": false, "slevy": false, "sjednano": null}]}},
+      "zadano": {"hruba": 3999},
+      "hodnoty": {"hruba": 3999, "zdravotni": 0, "socialni": 0, "dan": 600, "cista": 3399},
+      "odchylky": {"duvod": "Model zaokrouhluje srážkovou daň 599,85 Kč dolů na 599 Kč. Tabulka uvádí 600 Kč.", "model": {"dan": 599, "cista": 3400}}
+    },
+    {
+      "nazev": "DPČ 3999 Kč s prohlášením",
+      "popis": "Tabulka DPČ, sloupec 2. Jedna celoměsíční dohoda, bez výjimky ze zdravotního minima. Porovnáváme odměnu před případnou samostatnou platbou OBZP.",
+      "obdobi": 2024,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2024,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "dpc", "castka": 3999, "prohlaseni": true, "slevy": true, "sjednano": null}]}},
+      "zadano": {"hruba": 3999},
+      "hodnoty": {"hruba": 3999, "zdravotni": 0, "socialni": 0, "dan": 0, "cista": 3999}
+    },
+    {
+      "nazev": "DPČ 4000 Kč bez prohlášení",
+      "popis": "Tabulka DPČ, sloupec 3. Jedna celoměsíční dohoda, bez výjimky ze zdravotního minima. Porovnáváme odměnu před případnou samostatnou platbou OBZP.",
+      "obdobi": 2024,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2024,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "dpc", "castka": 4000, "prohlaseni": false, "slevy": false, "sjednano": null}]}},
+      "zadano": {"hruba": 4000},
+      "hodnoty": {"hruba": 4000, "zdravotni": 2192, "socialni": 284, "dan": 600, "cista": 925},
+      "odchylky": {"duvod": "Čistá odměna v tabulce je o korunu vyšší než rozdíl hrubé odměny a uvedených odvodů. Při přesných 4 000 Kč bez prohlášení používá model za rok 2024 srážku, tabulka zálohu. Výše daně je stejná.", "model": {"cista": 924}}
+    },
+    {
+      "nazev": "DPČ 4000 Kč s prohlášením",
+      "popis": "Tabulka DPČ, sloupec 4. Jedna celoměsíční dohoda, bez výjimky ze zdravotního minima. Porovnáváme odměnu před případnou samostatnou platbou OBZP.",
+      "obdobi": 2024,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2024,
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "dpc", "castka": 4000, "prohlaseni": true, "slevy": true, "sjednano": null}]}},
+      "zadano": {"hruba": 4000},
+      "hodnoty": {"hruba": 4000, "zdravotni": 2192, "socialni": 284, "dan": 0, "cista": 1525},
+      "odchylky": {"duvod": "Čistá odměna v tabulce je o korunu vyšší než rozdíl hrubé odměny a uvedených odvodů.", "model": {"cista": 1524}}
+    }
+  ],
+  "mimoModel": [
+    {
+      "nazev": "Výdělky státních pojištěnců a po samostatné úhradě OBZP",
+      "duvod": "Jde o jiné situace než porovnávaná výplata. Samostatnou platbu OBZP nelze určit jen z výše odměny."
+    }
+  ]
+}

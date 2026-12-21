@@ -4,9 +4,7 @@
 
 ## Připraveno
 
-### Rok 2024
-
-1. [EPO a nezávislé ověření výsledků za rok 2024](backlog/backlog_2024_overeni.md)
+Zatím prázdné. Další náměty jsou [k posouzení](#k-posouzení).
 
 ## K posouzení
 

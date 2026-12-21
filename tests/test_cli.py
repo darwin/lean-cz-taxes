@@ -1326,7 +1326,7 @@ class CommandLineTests(unittest.TestCase):
             self.assertEqual((person["radky"]["dilci zaklad § 7"], person["castky"]["duchodove"]), (adjusted, premium))
             change, = person["korekce"]
             self.assertEqual((change["id"], change["overeno"], change["overenoProObdobi"]),
-                             ("formular.vydaje-7", True, [2025, 2026]))
+                             ("formular.vydaje-7", True, [2024, 2025, 2026]))
             self.assertEqual(change["presne"], {"citatel": income * 3, "jmenovatel": 5})
             self.assertEqual(change["podleFormulare"], income - adjusted)
             self.assertTrue(change["duvod"] and (ROOT / change["doklad"]).is_file())
@@ -2432,8 +2432,8 @@ class CommandLineTests(unittest.TestCase):
         clean, = self.form_receipt(v, rok=2024, korekce="zadne")["varianty"]
         self.assertEqual((clean["castky"]["duchodove"], corrected["castky"]["duchodove"]), (0, 16949))
         change, = corrected["korekce"]
-        self.assertFalse(change["overeno"])
-        self.assertEqual(change["overenoProObdobi"], [2025, 2026])
+        self.assertTrue(change["overeno"])
+        self.assertEqual(change["overenoProObdobi"], [2024, 2025, 2026])
 
     def test_2024_pension(self):
         def secondary(amount):

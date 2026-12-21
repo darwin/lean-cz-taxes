@@ -212,7 +212,7 @@ vstupů ověří až běžný výpočet.
 ## Korekce podle formulářů
 
 Pole `korekce` v kořeni platí pro všechny varianty i obě osoby při spolupráci. Výchozí `"formulare"` používá
-postup pozorovaný v elektronickém přiznání EPO za roky 2025 a 2026. Hodnota `"zadne"` spustí čistý model.
+postup pozorovaný v elektronickém přiznání EPO za roky 2024 až 2026. Hodnota `"zadne"` spustí čistý model.
 Jiné hodnoty příkaz odmítne.
 
 <!-- overit -->

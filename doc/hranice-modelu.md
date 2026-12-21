@@ -54,13 +54,13 @@ Předpoklady jednotlivých funkcí označuje v kódu komentář `-- MODEL:`.
   a podíly se ještě nevztahuje strop 40 mil. Kč.
 - [Obrat pro registraci k DPH](dph.md#obrat-v-roce-2024) zahrnuje až dvanáct po sobě jdoucích měsíců.
   Samotný roční příjem OSVČ nestačí, proto v roce 2024 vynecháváme orientační upozornění `obratDph`.
-- Ověření korekcí v EPO pro
-  tento rok chybí. Pro [čistý model](vstup.md#korekce-podle-formulářů) zvolte `korekce = "zadne"`.
+- [Přiznání v EPO a přehled ČSSZ](overeni.md#formuláře-za-rok-2024) dokládají dopad zaokrouhlení
+  výdajů na účast vedlejší OSVČ. Pro [čistý model](vstup.md#korekce-podle-formulářů) zvolte `korekce = "zadne"`.
 
 ## Korekce podle formulářů
 
 Právní model `CzLaw` počítá přesně podle výkladů popsaných níže. Při [výchozí volbě](vstup.md#korekce-podle-formulářů) `"korekce": "formulare"` používá
-roční výpočet DPFO navíc modul [`CzFixes.Formulare`](../model/CzFixes/Formulare.lean). Korekce dokládají [běhy EPO za období 2025 a 2026](../validation/formulare/dpfdp7-prilohy.json). Pro jiné roky
+roční výpočet DPFO navíc modul [`CzFixes.Formulare`](../model/CzFixes/Formulare.lean). Korekce dokládají [běhy EPO za období 2024 až 2026](../validation/formulare/dpfdp7-prilohy.json). Pro jiné roky
 a odhady je použití stejného postupu neověřené. Volba `"korekce": "zadne"` ponechá jen čistý model.
 
 - `formular.vydaje-7` a `formular.vydaje-9` zaokrouhlí výdaje po uplatnění stropu na celé koruny od poloviny nahoru.

@@ -118,6 +118,17 @@ class EpoTests(TerminalCase):
         self.assertFalse(result["ok"])
         return result
 
+    def test_2024_roundtrip(self):
+        scenario = self.write("rok 2024\nvarianta Mzda\nzamestnani = 1800000\nodpocty.dary = 20000\nplatbyDane.srazeneZalohy = 250000")
+        for form in (FULL, SHORT):
+            with self.subTest(form=form):
+                path = self.root / (form + ".xml")
+                self.cli("epo", "export", scenario, "--formular", form, "--vystup", path)
+                header = ET.parse(path).find(form + "/VetaD")
+                self.assertEqual((header.get("rok"), header.get("kc_zbyvpred")), ("2024", "1936"))
+                checked = json.loads(self.cli("epo", "over", scenario, path, "--json"))
+                self.assertTrue(checked["ok"])
+
     def test_roundtrip(self):
         for form, row, end in [(FULL, "84", "91"), (SHORT, "52", "55")]:
             with self.subTest(form=form):
@@ -237,7 +248,7 @@ class EpoTests(TerminalCase):
         self.assertIn("vystup.md:", md["radky"][0]["puvod"])
         self.assertEqual([r["scenar"] for r in md["radky"]], [r["scenar"] for r in guide["radky"]])
         data = json.loads(json_file.read_text())
-        for change, message in [({"rok": 2024}, "2025"), ({"rok": 2027}, "2025"), ({"korekce": "zadne"}, "formulare")]:
+        for change, message in [({"rok": 2027}, "2024"), ({"korekce": "zadne"}, "formulare")]:
             json_file.write_text(json.dumps({**data, **change}))
             self.assertIn(message, self.cli("epo", "navod", json_file, *KNOWN, error=True))
 

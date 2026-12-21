@@ -169,7 +169,7 @@ stanoví pro výpočty s ukazateli přesnost na dvě desetinná místa a zakazuj
 [k příloze č. 2](https://financnisprava.gov.cz/assets/tiskopisy/5405-P2_22.pdf#page=2) zároveň vyžadují
 uvádět částky v celých Kč.
 
-**Částečně vyřešeno 19. 12. 2026.** U procentních výdajů podle § 7 a § 9 máme pro roky 2025 a 2026
+**Částečně vyřešeno 19. 12. 2026.** U procentních výdajů podle § 7 a § 9 máme pro roky 2024 až 2026
 [doložený postup EPO](#výdaje-procentem-a-dopad-na-pojistné).
 Podle [rozhodnutí 0011](rozhodnuti/0011-2026-12-12-korekce-formularu.md)
 ho reprodukují [korekce `formular.vydaje-7` a `formular.vydaje-9`](../model/CzFixes/Formulare/Zdp/Dpfo.lean).
@@ -242,12 +242,14 @@ hodnota daru, strop vychází na haléře a zdroj uvádí maximální odpočet n
 
 ### Výdaje procentem a dopad na pojistné
 
-- **Výdaje procentem z příjmů ve formuláři** (ověřeno 12. 12. 2026 na obdobích 2025 a 2026). Přílohy č. 1 a č. 2
+- **Výdaje procentem z příjmů ve formuláři** (ověřeno za roky 2024 až 2026). Přílohy č. 1 a č. 2
   dopočítávají výdaje samy a zapisují je v celých Kč, zaokrouhlené matematicky. Dílčí základ pak vychází v celých Kč. U
   výdajů procentem tedy formulář postupuje podle čtení B. [Záznam běhů](../validation/formulare/dpfdp7-prilohy.json)
 
   | Příjmy a sazba | Přesné výdaje | Výdaje ve formuláři | Dílčí základ ve formuláři | Dílčí základ v čistém modelu |
   | --- | ---: | ---: | ---: | ---: |
+  | živnost 263 799 Kč, 60 % | 158 279,40 Kč | 158 279 Kč | 105 520 Kč | 105 519,60 Kč |
+  | nájem 300 005 Kč, 30 % | 90 001,50 Kč | 90 002 Kč | 210 003 Kč | 210 003,50 Kč |
   | živnost 279 339 Kč, 60 % | 167 603,40 Kč | 167 603 Kč | 111 736 Kč | 111 735,60 Kč |
   | živnost 279 338 Kč, 60 % | 167 602,80 Kč | 167 603 Kč | 111 735 Kč | 111 735,20 Kč |
   | nájem 400 005 Kč, 30 % | 120 001,50 Kč | 120 002 Kč | 280 003 Kč | 280 003,50 Kč |

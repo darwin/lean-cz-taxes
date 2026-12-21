@@ -311,8 +311,8 @@ def from_scenario(path, root, name, form, year=None, subject=None):
         raise ValueError("--subjekt patří jen k propojenému plánu.")
     if "roky" in data:
         raise ValueError("Pro přiznání vyberte samostatný roční scénář.")
-    if "odhad" in data or data.get("rok") not in (2025, 2026):
-        raise ValueError("Mapování EPO je ověřeno pro roční scénáře 2025 a 2026 bez odhadu pravidel.")
+    if "odhad" in data or data.get("rok") not in (2024, 2025, 2026):
+        raise ValueError("Mapování EPO je ověřeno pro roční scénáře 2024, 2025 a 2026 bez odhadu pravidel.")
     if year is not None and data["rok"] != year:
         raise ValueError(f"Nesouhlasí rok. Scénář je pro {data['rok']}, XML pro {year}.")
     if data.get("korekce", "formulare") != "formulare":

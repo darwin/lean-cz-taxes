@@ -54,6 +54,11 @@ def expect_2024_coverage(result):
                 for view in row.get("pouziteVyklady", []):
                     if view["otazka"] == "derivatives.grouping":
                         view["roky"].insert(0, 2024)
+        # K puvodnim obdobim korekce zahranicniho zapoctu pribyl beh EPO za rok 2024.
+        for row in doc["doklady"]:
+            for correction in row.get("korekce", []):
+                if correction["id"] == "formular.koeficient-zapoctu" and correction["overenoProObdobi"] == [2025, 2026]:
+                    correction["overenoProObdobi"].insert(0, 2024)
         # Vazby na vety i jejich zdrojove polohy odpovidaji dnesnimu katalogu Leanu.
         proofs.attach(doc, catalogue)
 
