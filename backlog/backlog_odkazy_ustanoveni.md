@@ -23,9 +23,20 @@ Zkušební průchod 21. 12. 2026 četl odkazy na paragrafy a odstavce včetně v
   [příbuzný projekt](../doc/pribuzne-projekty.md).
 - Ostatní případy vznikly chybným čtením výčtu, odkazem na jiný zákon nebo přechodným ustanovením,
   které záměrně míří na dřívější znění.
-- Citovaná pravidla odkazují na 15 odstavců zákona o daních z příjmů, které model nikde necituje: § 2 odst. 2,
-  § 6 odst. 1 a 5, § 7 odst. 1, § 9 odst. 1, § 30e odst. 5, § 30f odst. 1 a 5, § 32 odst. 4, § 36 odst. 8,
-  § 38ch odst. 4 a § 38k odst. 1, 4, 5 a 7. Zatím nevíme, které z nich mění výpočet.
+- Citovaná pravidla odkazovala na 15 odstavců zákona o daních z příjmů, které model necitoval. Ruční kontrola
+  22. 12. 2026 mezi nimi našla dvě chyby výpočtu, obě jsou opravené.
+
+| Odstavec | Výsledek ruční kontroly |
+| --- | --- |
+| § 30e odst. 5 | Chyba. Zhodnocení auta s mimořádnými odpisy nepřebíralo jeho poměr. |
+| § 38k odst. 7 | Chyba. Dodatečné prohlášení nešlo zadat a model hlásil povinnost podat přiznání. |
+| § 32 odst. 4 | Omezení doplněné do [hranic modelu](../doc/hranice-modelu.md#daň-z-příjmů-právnických-osob). |
+| § 38k odst. 1, 4 a 5 | Lhůty a doložení nároku přebíráme ze vstupu, doplněno do hranic modelu. |
+| § 6 odst. 1, § 7 odst. 1, § 9 odst. 1 | Druh příjmu určuje uživatel, doplněno do hranic modelu. |
+| § 38ch odst. 4 | Roční zúčtování zaměstnavatele je mimo výpočet, omezení už bylo uvedené. |
+| § 30f odst. 1 a 5 | Leasing je mimo výpočet, omezení už bylo uvedené. Nově i citované. |
+| § 2 odst. 2, § 6 odst. 5 | Počítáme jen rezidenta bez příjmů ze zaměstnání v zahraničí, omezení už bylo uvedené. |
+| § 36 odst. 8 | Existuje jen ve znění pro rok 2020 a týká se nerezidentů. Výsledek neovlivní. |
 
 ## Rozsah
 

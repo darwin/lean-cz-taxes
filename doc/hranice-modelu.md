@@ -226,6 +226,9 @@ rok 2026 zakládá povinnost přímo odstavec 7.
   zásoby přičítá a dluhy odečítá. Rezervy, finanční leasing, účetnictví (bod 1), opačný směr změny, přerušení či
   ukončení činnosti a nájem podle § 9 nepočítá. Zda pohledávka či dluh podmínky splňují a že jejich pozdější úhrada do
   základu podruhé nevstoupí (§ 23 odst. 4 písm. d)), ponechává na vstupu. Zbývající letošní ztrátu model vypíše.
+- Druh příjmu určuje uživatel volbou pole. Model nezkoumá, zda jde o závislou činnost (§ 6 odst. 1), samostatnou
+  činnost (§ 7 odst. 1) nebo nájem (§ 9 odst. 1). Úrok z prodlení se zaplacením mzdy od roku 2026 mezi příjmy ze
+  závislé činnosti nepatří.
 
 ## Ostatní příjmy a osvobození
 
@@ -345,8 +348,8 @@ Vstupy · [Přiznání, platby a peněžní tok](vstup/platby.md#přiznání-pla
   daně a doplatku zůstávají oddělené.
 - Roční nárok na bonus a rozdíl předepsané daně a tohoto nároku jsou výsledky za celý rok. U dvou dětí činí při příjmu
   134 400 Kč roční bonus 37 524 Kč. Skutečná platba či vratka závisí také na zálohách, již vyplacených měsíčních
-  bonusech a žádosti o výplatu (§ 35c odst. 11 a 12). Roční zúčtování zaměstnavatele včetně pravidla zachování měsíčních
-  bonusů (§ 35d odst. 6) je mimo výpočet.
+  bonusech a žádosti o výplatu (§ 35c odst. 11 a 12). Roční zúčtování zaměstnavatele (§ 38ch odst. 4) včetně pravidla
+  zachování měsíčních bonusů (§ 35d odst. 6) je mimo výpočet.
 - Zálohy na další zálohové období podle § 38a vycházejí z daně po zápočtu a slevách vypočtené z téhož vstupu bez příjmů
   a výdajů podle § 10 a bez samostatného základu. Od roku 2027 při nesplnění § 7a přirážka podle § 16ab odst. 4 až 6
   nejprve sníží přepočtený bonus a zbývající část zvýší poslední známou daň. Jde o výklad [otázky 12](otazky.md#12-poslední-známá-daňová-povinnost-pro-zálohy--38a) dosud neověřený
