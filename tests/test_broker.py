@@ -846,6 +846,24 @@ varianta Chyba z Výpis
         self.assertEqual([r["pocet"] for r in data["hotovost"]["mezisoucty"]], [1, 0, 0])
         self.assertIn("hlavni EUR vklad + vyber", self.cli(*cmd, "--varianta", "Chyba", "--prisne", error=True))
 
+    def test_contract_issues_point_to_csv_cells(self):
+        table = self.root / "soucty.csv"
+        header = "id;mena;druhy;castka\n"
+        code = ('broker.metodaKurzu = denni\nbroker.zustatky.eur = {"mena":"EUR","pocatek":0,"konec":0}\n'
+                'broker.mezisoucty = csv soucty.csv')
+        # Prvni varianta ci rok nema vypis, index vysledku tedy neni indexem vstupu.
+        for start, prefix in [
+                ("rok 2026\nvarianta A\nzamestnani = 120000\nvarianta B\n", "$.varianty[1]"),
+                ("roky\nrok 2025\nzamestnani = 120000\nrok 2026\n", "roky[1]"),
+                ("rok 2026\nosoba ja Já\nvarianta B\n", "$.varianty[0].udaje.ja")]:
+            path = self.write(start + code)
+            for kind, field, column in [("chyba", "druhy[1]", 3), ("srazkaUroku", "castka", 4)]:
+                with self.subTest(prefix=prefix, field=field):
+                    table.write_text(header + f"dan;EUR;srazka {kind};-1\n")
+                    error, = json.loads(self.cli("kontrakty", path, "--prisne", "--json", error=True))["chyby"]
+                    self.assertEqual(error["pole"], f"{prefix}.broker.mezisoucty.dan.{field}")
+                    self.assertEqual((error["soubor"], error["radek"], error["sloupec"]), ("soucty.csv", 2, column))
+
     def test_csv_precision_through_receipts_and_snapshot(self):
         # Vice nez 28 platnych cislic. Rozdil jedne platby nesmi zaniknout ani u velkeho zustatku.
         start = Decimal("-999999999.12345678901234567892")

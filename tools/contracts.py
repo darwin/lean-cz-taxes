@@ -4,6 +4,7 @@ from copy import deepcopy
 from decimal import Decimal
 
 from model_cli import money_json, run_model
+from scenario_reader import ScenarioError
 
 
 def people(entry):
@@ -91,7 +92,13 @@ def reconcile(entries, notes=None, *, comparing=False):
     return entries
 
 
-def checks(data, notes, subjects, *, include_cash=False):
+def broker_message(message, root):
+    """Samostatny vypocet zacina v $.broker. Pro dohledani bunky obnovime cestu v puvodnim scenari."""
+    text = message.removeprefix("chyba: ")
+    return root + text[1:] if text.startswith("$.broker") else text
+
+
+def checks(data, notes, subjects, *, include_cash=False, strict_errors=None):
     from years import read_years
     if "roky" in data:
         entries = read_years({k: v for k, v in data.items() if k != "druh"}, notes, comparing=True)
@@ -100,17 +107,27 @@ def checks(data, notes, subjects, *, include_cash=False):
         values = run_model(dict(varianty=variants), "rozbal", parse_float=Decimal)
         entries = [dict(rok=data.get("rok", 2026), vlastni=row, zdroje=notes[i] if notes else {})
                    for i, row in enumerate(values)]
-    for entry in entries:
+    linked = data.get("druh") == "propojeny"
+    for i, entry in enumerate(entries):
+        section = f"roky[{i}]" if "roky" in data else f"$.varianty[{i}]"
         for key, who in people(entry).items():
             broker = who.get("broker", {})
             if subjects and key not in subjects:
                 continue
-            cash = any(key in broker for key in ("zustatky", "pohyby", "mezisoucty", "posouzeni")) or broker.get("overitHotovost")
-            if "kontrakty" not in broker and "konecnePozice" not in broker and not (include_cash and cash):
+            has_cash = any(k in broker for k in ("zustatky", "pohyby", "mezisoucty", "posouzeni")) or broker.get("overitHotovost")
+            if "kontrakty" not in broker and "konecnePozice" not in broker and not (include_cash and has_cash):
                 continue
-            prefix = (key + "." if data.get("druh") == "propojeny" else "") + "broker."
+            prefix = (key + "." if linked else "") + "broker."
             origin = {path: site for path, site in entry.get("zdroje", {}).items() if path.startswith(prefix)}
-            audit = run_model(dict(rok=entry["rok"], broker=broker), "kontrakty", parse_float=Decimal)
+            root = f"{section}.udaje.{key}" if linked else section
+            try:
+                audit = run_model(dict(rok=entry["rok"], broker=broker), "kontrakty", parse_float=Decimal)
+            except ValueError as error:
+                raise ValueError(broker_message(str(error), root)) from None
+            if strict_errors is not None:
+                strict_errors.extend(f"{v['kontrakt']} · {v['duvod']}" for v in audit["vynechane"])
+                cash = audit["hotovost"]
+                strict_errors.extend(broker_message(m, root) for m in cash["chyby"] + cash["kPosouzeni"])
             yield dict(rok=entry["rok"], nazev=entry["vlastni"].get("nazev", str(entry["rok"])),
                        subjekt=key, puvod=origin, historie=entry.get("historie", []), **audit)
 
@@ -147,14 +164,16 @@ def cash_lines(cash):
 
 
 def inspect(document, args):
-    result = list(checks(document.data, document.notes(), args.subjekt, include_cash=True))
+    errors = []
+    try:
+        result = list(checks(document.data, document.notes(), args.subjekt, include_cash=True,
+                             strict_errors=errors if args.strict else None))
+    except ValueError as error:
+        raise document.model_error(error) from None
     if not result:
         raise ValueError("U vybrané osoby zadejte broker.kontrakty nebo broker.zustatky.")
-    errors = [f"{v['kontrakt']} · {v['duvod']}" for row in result for v in row["vynechane"]]
-    for row in result:
-        errors.extend(row["hotovost"]["chyby"] + row["hotovost"]["kPosouzeni"])
-    if args.strict and errors:
-        raise ValueError("\n".join(errors))
+    if errors:
+        raise ScenarioError(*(document.model_issue(message) for message in errors))
     if args.json:
         return money_json(dict(rok=document.data.get("rok"), varianty=result))
     lines = []
