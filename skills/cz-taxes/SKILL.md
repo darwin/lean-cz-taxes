@@ -80,7 +80,7 @@ Zkontroluj hlavně podporu `--json`, výběr variant a subjektů a výjimky pro 
   Evidenci zpracuj přímo přes `./berne dph CESTA.md --json`. Pro porovnání OSVČ a s.r.o. přidej
   `--formy`. Při dodatečných polích jako `nakladySro` použij rovnou `dph --formy`. Příkazy `over`,
   `ukaz`, `preloz` a `snimek vytvor` přijímají jen samotnou evidenci. Rozlišuj přiznanou daň a skutečné platby.
-  Příkaz `dph` nemá volby `--ucel` a `--prisne`.
+  Příkaz `dph` nemá volby `--ucel` a `--striktni`.
   Pro ruční zápis používej [pojmenované doklady](../../examples/scenare/dph.md) a v odvozené variantě
   měň jen dotčená pole. Pro [místní CSV](../../doc/dph.md#doklady-z-csv) ověř ID dokladů a vazby plateb
   a odpočtů. Prázdná buňka pole vynechá. Původ zkontroluj přes `./berne ukaz CESTA.md --json`.
@@ -90,7 +90,7 @@ Zkontroluj hlavně podporu `--json`, výběr variant a subjektů a výjimky pro 
 - U jednotlivých opcí a futures začni [kontrolou kontraktů](../../doc/kontrakty.md) přes
   `./berne kontrakty CESTA.md --json`. Uveď vynechaná ID a důvody. Dílčí tok nikdy nevydávej za celý.
   [Kontrolu hotovosti](../../doc/kontrakty.md#kontrola-hotovosti) prověř podle `hotovost.stav`.
-  Bez zůstatků z rekapitulace je výpis neověřený i po úspěšném běhu s `--prisne`.
+  Bez zůstatků z rekapitulace je výpis neověřený i po úspěšném běhu s `--striktni`.
   U otevřeného zbytku dolož počet z koncového výpisu v `broker.konecnePozice`. U průběžného výpisu
   zadej `broker.vypisDo` a uveď, ke kterému dni stav platí. Projdi
   [párování plateb a kontrolu mezisoučtů](references/vypisy.md#párování-plateb-po-řádcích).
@@ -100,7 +100,7 @@ Zkontroluj hlavně podporu `--json`, výběr variant a subjektů a výjimky pro 
 - Pro více osob, domácnost a souběh firem použij [propojený roční plán](../../doc/propojene-scenare.md).
   Ponech každému subjektu stálé ID. Ověř, koho se otázka týká, a použij `--subjekt ID` a odpovídající `--ucel`.
   Při `auto` čti účel pro každý subjekt a rok v `kontrola.polozky[].ucel`. Chceš-li ověřit srovnatelnost,
-  použij `--prisne` s výslovným účelem. Pro [průzkum](references/vypocty.md#propojený-roční-plán)
+  použij `--striktni` s výslovným účelem. Pro [průzkum](references/vypocty.md#propojený-roční-plán)
   zkontroluj také `skupiny` v `spocitej --pruzkum NÁZEV --json`. Při prázdném `nejlepsi` čti `duvod`.
   Cíl `nejvyssiCistyPrijem` vyžaduje `tokPoOdvodech` i při úspěšné kontrole samotných výplat.
   Při cíli `nejnizsiVyplata` čti `rozhodnuti` a při porovnání výkladů také `zavery`.
@@ -140,12 +140,12 @@ Zkontroluj hlavně podporu `--json`, výběr variant a subjektů a výjimky pro 
 4. Zvol účel podle otázky. Použij `--ucel dan` pro roční daň po bonusu, `doplatek` pro vypořádání DPFO,
    `dan-celkem` pro daň včetně částek mimo přiznání, `duchodove` nebo `zdravotni` pro konkrétní
    pojistné OSVČ, `odvody` pro součet včetně pojistného nebo `tok` pro čistý tok. Spusť například
-   `./berne over CESTA.md --ucel tok --prisne --json`. Stejný účel použij i pro výpočet a srovnání.
+   `./berne over CESTA.md --ucel tok --striktni --json`. Stejný účel použij i pro výpočet a srovnání.
    Čti `kontrola.upozorneni` a při chybě `chyby` na chybovém výstupu. I po prázdném `otazky` ověř
    zvolený účel. U rozpracovaného dokumentu použij `--varianta "Název"` nebo `--pripravene` a uveď,
    které varianty zůstaly stranou. Obě volby platí pro roční scénář. [`--pripravene`](../../doc/scenare.md#výběr-ročních-variant)
    dovoluje odhady. Při běžném výpočtu přeskočí i varianty s nepotvrzenými celými Kč pro zápočet.
-   U otevřené volby ověř rozsah přímo přes `vyklady --prisne` podle následujícího bodu.
+   U otevřené volby ověř rozsah přímo přes `vyklady --striktni` podle následujícího bodu.
    U dílčího výpočtu vysvětli jeho rozsah. Při `srovnatelne = false` nevyvozuj úsporu ani pořadí ze surových částek.
    Neřeš chyby zahozením údaje, neověřenou nulou ani přepnutím režimu. Při nejasném dědění
    zkontroluj `./berne ukaz CESTA.md --json` a `puvod`.
@@ -154,7 +154,7 @@ Zkontroluj hlavně podporu `--json`, výběr variant a subjektů a výjimky pro 
    Pro změny hodnot použij `./berne porovnej CESTA.md --json`. Pro řádky, citace, ověření mezí a výkladů
    spusť `./berne spocitej CESTA.md --json` bez `--souhrn`. Zachovej vybraný účel, subjekty a varianty.
    Pro [porovnání výkladů](../../doc/scenare.md#porovnání-výkladů) použij místo jednotlivého výpočtu
-   `./berne vyklady CESTA.md --ucel dan --prisne --obe-korekce --json`. Pro cíl výplaty nahraď `--ucel dan`
+   `./berne vyklady CESTA.md --ucel dan --striktni --obe-korekce --json`. Pro cíl výplaty nahraď `--ucel dan`
    volbami `--pruzkum NÁZEV --ucel tok`. Pro stejné porovnání v `zprava` a `snimek vytvor` přidej `--vyklady`.
    U `zprava` vynech `--json`. Pro HTML přidej `--html`.
    U navazujících let použij `./berne roky CESTA.md --json`. Cesty s mezerami uzavři do uvozovek.

@@ -15,7 +15,7 @@ S odhadem `~` se počítá a uživatel na něj dostane upozornění. Otazník `?
 vybrané varianty zastaví. Původ a stav údaje se dědí s hodnotou a zůstávají u podkladů.
 
 Nad platným vstupem posuzujeme [úplnost podle účelu](../scenare.md#stačí-údaje-pro-moji-otázku).
-Nesrovnatelné varianty ve zprávě vyčleníme z pořadí. Při `--prisne` kontrola
+Nesrovnatelné varianty ve zprávě vyčleníme z pořadí. Při `--striktni` kontrola
 neúplný nebo nesrovnatelný výsledek pro daný účel odmítne.
 
 ## Zamítnuté alternativy

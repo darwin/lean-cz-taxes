@@ -22,7 +22,7 @@ Například `./berne over doc/vystup.md --ucel doplatek` u první varianty níž
 ## Stručný výsledek pro agenta
 
 ```bash
-./berne spocitej examples/scenare/osvc.md --ucel tok --prisne --souhrn --json
+./berne spocitej examples/scenare/osvc.md --ucel tok --striktni --souhrn --json
 ./berne spocitej examples/scenare/dite.md --subjekt rodina --ucel dan --souhrn --json
 ```
 
@@ -61,9 +61,9 @@ varianta "Znám sražené zálohy" z "Jen mzda"
 
 <!-- overit -->
 ```bash
-./berne spocitej doc/vystup.md --ucel dan --prisne
+./berne spocitej doc/vystup.md --ucel dan --striktni
 ./berne spocitej doc/vystup.md --ucel doplatek
-./berne porovnej doc/vystup.md --ucel dan --prisne
+./berne porovnej doc/vystup.md --ucel dan --striktni
 ```
 
 | Ve výstupu | Jen mzda | Znám sražené zálohy |
@@ -83,7 +83,7 @@ V [uzavřeném plánu živnostníka](../examples/denik/2026/plan.md) vyjde ročn
 
 <!-- overit -->
 ```bash
-./berne spocitej examples/denik/2026/plan.md --varianta "Skutečnost" --ucel doplatek --prisne
+./berne spocitej examples/denik/2026/plan.md --varianta "Skutečnost" --ucel doplatek --striktni
 ```
 
 V terminálu uvidíte vedle výsledku i rozpis. V [HTML zprávě](nastroje.md#zpráva-o-variantách)
@@ -128,10 +128,10 @@ vratku `prace.vraceno`. Jen přijatá částka zvýší tok. [Co zadat do příj
 
 <!-- overit -->
 ```bash
-./berne over examples/scenare/domacnost.md --ucel dan --prisne
+./berne over examples/scenare/domacnost.md --ucel dan --striktni
 ./berne ukaz examples/scenare/domacnost.md
-./berne porovnej examples/scenare/domacnost.md --ucel dan --prisne
-./berne spocitej examples/scenare/domacnost.md --ucel dan --prisne --json
+./berne porovnej examples/scenare/domacnost.md --ucel dan --striktni
+./berne spocitej examples/scenare/domacnost.md --ucel dan --striktni --json
 ```
 
 U [prodeje cenných papírů](pribehy.md#2-zaměstnání-děti-hypotéka-a-prodej-cenných-papírů)
@@ -249,7 +249,7 @@ V [ročním porovnání kontraktů](kontrakty.md#porovnání-dopadu-na-daň) mů
 Pokud je takový základ jediný, u ostatních srovnatelných větví najdete v `protiZakladu` jeho název
 a rozdíl zvoleného ukazatele. Pole `rozdily` dál porovnává výklady nebo korekce uvnitř jedné varianty.
 Při neúplném výpisu vrací `vyklady --json` dílčí přehled v `neuplneKontrakty` a `celkem` zůstává
-neurčené. S `--prisne` se porovnání zastaví s chybou.
+neurčené. S `--striktni` se porovnání zastaví s chybou.
 V porovnání více let odkazují indexy `rozdilyCelkem` do `celkem` a roční rozdíly do `vetve`.
 
 V [porovnání](scenare.md#porovnání-výkladů) čtěte nejprve `kontrola` a `vetve`. U každé větve najdete
@@ -356,7 +356,7 @@ Další osobní účely jsou `odvody`, `doplatek`, `zdravotni` a `duchodove`. V�
 subjekt jeden účel přes všechny jeho přípustné varianty. U osob a domácností má přednost dostupný `tok`,
 potom `dan` a nakonec `vyplaty`. U firem a fondů má přednost dostupná `dppo`, jinak se použijí `vyplaty`.
 Stačí, aby přednostní údaj byl dostupný v jedné variantě. V jiné může pak chybět.
-V propojené řadě se volba opakuje pro každý rok. Pro jednoznačné srovnání uveďte ID, účel a `--prisne`.
+V propojené řadě se volba opakuje pro každý rok. Pro jednoznačné srovnání uveďte ID, účel a `--striktni`.
 
 <!-- overit -->
 ```bash

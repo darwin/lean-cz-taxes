@@ -65,8 +65,8 @@ U [kontraktů](kontrakty.md) ověřte před výpočtem pozice příkazem `kontra
 
 <!-- overit -->
 ```bash
-./berne kontrakty examples/scenare/premie.md --prisne
-./berne porovnej examples/scenare/premie.md --vyklady --ucel dan --obe-korekce --prisne
+./berne kontrakty examples/scenare/premie.md --striktni
+./berne porovnej examples/scenare/premie.md --vyklady --ucel dan --obe-korekce --striktni
 ./berne zprava examples/scenare/premie.md --vyklady --ucel dan --html
 ```
 
@@ -83,20 +83,20 @@ Použitelnost závisí i na zvoleném souboru a [účelu výpočtu](scenare.md#s
 | `zaloz [SCÉNÁŘ.md]` | `init` | Šablona v Markdownu nebo seznam šablon | `--seznam`, `--sablona NÁZEV`, `--rok ROK`, `--vystup SCÉNÁŘ.md`, `--json` |
 | `katalog [KONTEXT] [POLE]` | `catalog` | Přehled polí | `--json` |
 | `otazky SCÉNÁŘ.md` | `pending` | Otazníky, odhady a otevřené volby | `--koren ADRESÁŘ`, `--predani`, `--varianta NÁZEV`, `--json` |
-| `over SCÉNÁŘ.md` | `check` | Kontrola vstupů a rozsahu | `--koren ADRESÁŘ`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--prisne`, `--json` |
-| `preloz SCÉNÁŘ.md` | `compile` | Vždy vstupní JSON | `--koren ADRESÁŘ`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--prisne`, `--json` |
-| `ukaz SCÉNÁŘ.md` | `show` | Rozbalené vstupy a původ | `--koren ADRESÁŘ`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--prisne`, `--json` |
-| `spocitej SCÉNÁŘ.md` | `run` | Roční výsledek | `--koren ADRESÁŘ`, `--detail`, `--souhrn`, `--vety`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--prisne`, `--json` |
-| `porovnej SCÉNÁŘ.md` | `diff` | Rozdíly | `--koren ADRESÁŘ`, `--detail`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--prisne`, `--vyklady`, `--obe-korekce`, `--json` |
-| `zprava SCÉNÁŘ.md` | `report` | Zpráva v Markdownu | `--koren ADRESÁŘ`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--prisne`, `--vyklady`, `--obe-korekce`, `--html`, `--vystup SOUBOR` |
-| `roky SCÉNÁŘ.md` | `years` | Roční výsledky a přenosy | `--koren ADRESÁŘ`, `--detail`, `--subjekt ID`, `--ucel ÚČEL`, `--prisne`, `--json` |
-| `kontrakty SCÉNÁŘ.md` | `contracts` | Pozice, platby před daní a zůstatky účtů | `--koren ADRESÁŘ`, `--varianta NÁZEV`, `--subjekt ID`, `--prisne`, `--json` |
-| `vyklady SCÉNÁŘ.md` | `interpretations` | Porovnání výkladů | `--koren ADRESÁŘ`, `--detail`, `--vety`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--prisne`, `--obe-korekce`, `--json` |
+| `over SCÉNÁŘ.md` | `check` | Kontrola vstupů a rozsahu | `--koren ADRESÁŘ`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--striktni`, `--json` |
+| `preloz SCÉNÁŘ.md` | `compile` | Vždy vstupní JSON | `--koren ADRESÁŘ`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--striktni`, `--json` |
+| `ukaz SCÉNÁŘ.md` | `show` | Rozbalené vstupy a původ | `--koren ADRESÁŘ`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--striktni`, `--json` |
+| `spocitej SCÉNÁŘ.md` | `run` | Roční výsledek | `--koren ADRESÁŘ`, `--detail`, `--souhrn`, `--vety`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--striktni`, `--json` |
+| `porovnej SCÉNÁŘ.md` | `diff` | Rozdíly | `--koren ADRESÁŘ`, `--detail`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--striktni`, `--vyklady`, `--obe-korekce`, `--json` |
+| `zprava SCÉNÁŘ.md` | `report` | Zpráva v Markdownu | `--koren ADRESÁŘ`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--striktni`, `--vyklady`, `--obe-korekce`, `--html`, `--vystup SOUBOR` |
+| `roky SCÉNÁŘ.md` | `years` | Roční výsledky a přenosy | `--koren ADRESÁŘ`, `--detail`, `--subjekt ID`, `--ucel ÚČEL`, `--striktni`, `--json` |
+| `kontrakty SCÉNÁŘ.md` | `contracts` | Pozice, platby před daní a zůstatky účtů | `--koren ADRESÁŘ`, `--varianta NÁZEV`, `--subjekt ID`, `--striktni`, `--json` |
+| `vyklady SCÉNÁŘ.md` | `interpretations` | Porovnání výkladů | `--koren ADRESÁŘ`, `--detail`, `--vety`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--striktni`, `--obe-korekce`, `--json` |
 | `dph SCÉNÁŘ.md` | `vat` | Evidence a výpočet DPH | `--koren ADRESÁŘ`, `--formy`, `--json`, `--subjekt ID`, `--varianta NÁZEV`, `--pripravene` |
 | `epo navod SCÉNÁŘ` | `epo guide` | Návod pro EPO | `--subjekt ID`, `--varianta NÁZEV`, `--koren ADRESÁŘ`, `--formular {DPFDP7,DPFZC2}`, `--vystup SOUBOR`, `--json`, `--html` |
 | `epo export SCÉNÁŘ --vystup SOUBOR` | `epo export` | Soubor XML a potvrzení | `--subjekt ID`, `--varianta NÁZEV`, `--koren ADRESÁŘ`, `--formular {DPFDP7,DPFZC2}`, `--json`, `--zaklad SOUBOR.xml`, `--fu ČÍSLO`, `--nace KÓD` |
 | `epo over SCÉNÁŘ SOUBOR.xml` | `epo check` | Kontrola XML | `--subjekt ID`, `--varianta NÁZEV`, `--koren ADRESÁŘ`, `--formular {DPFDP7,DPFZC2}`, `--vystup SOUBOR`, `--json`, `--html` |
-| `snimek vytvor SCÉNÁŘ` | `snapshot` | Snímek v JSON, s `--vystup` potvrzení | `--koren ADRESÁŘ`, `--vystup SNÍMEK.json`, `--json`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--vyklady`, `--obe-korekce`, `--ucel ÚČEL`, `--prisne` |
+| `snimek vytvor SCÉNÁŘ` | `snapshot` | Snímek v JSON, s `--vystup` potvrzení | `--koren ADRESÁŘ`, `--vystup SNÍMEK.json`, `--json`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--vyklady`, `--obe-korekce`, `--ucel ÚČEL`, `--striktni` |
 | `snimek porovnej SNÍMEK.json [NOVÝ.json]` | `compare` | Rozdíly snímků | `--detail`, `--json` |
 | `sestav` | `build` | Výpis sestavení modelu | — |
 | `diagnostika` | `doctor` | Kontrola instalace | `--json` |
@@ -127,12 +127,12 @@ Oba názvy jedné volby můžete použít na stejných místech v příkazu a se
 | `--obe-korekce` | `--both-corrections` |
 | `--predani` | `--handover` |
 | `--pripravene` | `--ready` |
-| `--prisne` | `--strict` |
 | `--pruzkum` | `--survey` |
 | `--rok` | `--year` |
 | `--sablona` | `--template` |
 | `--seznam` | `--list` |
 | `--souhrn` | `--summary` |
+| `--striktni` | `--strict` |
 | `--subjekt` | `--subject` |
 | `--ucel` | `--purpose` |
 | `--varianta` | `--variant` |

@@ -51,7 +51,7 @@ class AliasTests(ScenarioCase):
         self.assertEqual(pairs, {
             ("--seznam", "--list"), ("--sablona", "--template"), ("--rok", "--year"),
             ("--vystup", "--out"), ("--koren", "--root"), ("--zaklad", "--base"),
-            ("--pripravene", "--ready"), ("--prisne", "--strict"), ("--varianta", "--variant"),
+            ("--pripravene", "--ready"), ("--striktni", "--strict"), ("--varianta", "--variant"),
             ("--subjekt", "--subject"), ("--ucel", "--purpose"), ("--pruzkum", "--survey"),
             ("--souhrn", "--summary"), ("--predani", "--handover"), ("--vety", "--theorems"),
             ("--vyklady", "--interpretations"), ("--obe-korekce", "--both-corrections"),
@@ -60,7 +60,7 @@ class AliasTests(ScenarioCase):
 
     def test_results(self):
         source = EXAMPLES / "osvc.md"
-        expected = self.cli("spocitej", source, "--ucel", "tok", "--prisne", "--souhrn", "--json")
+        expected = self.cli("spocitej", source, "--ucel", "tok", "--striktni", "--souhrn", "--json")
         self.assertEqual(expected, self.cli("run", source, "--purpose=tok", "--strict", "--summary", "--json"))
         old = subprocess.check_output([ROOT / "cz-tax", "run", source, "--ucel", "tok", "--strict",
                                        "--souhrn", "--json"], cwd=self.root, text=True)
@@ -90,11 +90,29 @@ class AliasTests(ScenarioCase):
         self.assertIn("`osvc`", hint)
         self.assertEqual(hint, error("init", "--template", "osvcx"))
 
+    def test_renamed_strict_option(self):
+        source = EXAMPLES / "osvc.md"
+        for args in [("kontrakty", source, "--prisne"), ("over", "--prisne", source, "--json"),
+                     ("snimek", "vytvor", source, "--prisne", "--json")]:
+            with self.subTest(args=args):
+                result = subprocess.run([ROOT / "berne", *args], cwd=self.root, capture_output=True, text=True)
+                self.assertEqual((result.returncode, result.stdout), (2, ""))
+                message = result.stderr
+                if "--json" in args:
+                    issue, = json.loads(message)["chyby"]
+                    self.assertEqual(issue["druh"], "prikaz")
+                    message = issue["zprava"]
+                self.assertIn("--prisne", message)
+                self.assertIn("Použijte --striktni", message)
+
     def test_names_are_not_rewritten_in_data(self):
         parser, _ = command_parser()
         args = parser.parse_args(["porovnej", "--variant", "run", "--varianta=--root", "--", "--out"])
         self.assertEqual(args.varianta, ["run", "--root"])
         self.assertEqual(str(args.file), "--out")
+        args = parser.parse_args(["over", "--varianta=--prisne", "--", "--prisne"])
+        self.assertEqual(args.varianta, ["--prisne"])
+        self.assertEqual(str(args.file), "--prisne")
         args = parser.parse_args(["snimek", "--plain", "porovnej", "snapshot", "compare"])
         self.assertTrue(args.plain)
         self.assertEqual(args.command, "compare")

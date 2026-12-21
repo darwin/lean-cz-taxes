@@ -55,7 +55,7 @@ class LinkedTests(ScenarioCase):
         data = compile_document(source).data
         result = linked.calculate(data, "tok", ["ja"], True)
         self.assertEqual(result["varianty"][0]["osoby"]["ja"]["tokPoOdvodech"], 8500)
-        self.assertIn("dan-celkem", self.cli("over", source, "--ucel", "dan", "--prisne"))
+        self.assertIn("dan-celkem", self.cli("over", source, "--ucel", "dan", "--striktni"))
         personal = data["varianty"][0]["udaje"]["ja"]
         personal["dpp"][0]["odmeny"] = [15000]
         personal["tok"]["prijato"] = 15000
@@ -122,10 +122,10 @@ class LinkedTests(ScenarioCase):
         self.assertEqual([v["domacnosti"]["rodina"]["danPoBonusu"] for v in result["varianty"]],
                          [43956, 59160, 43956, 43956])
         self.assertTrue(all(v["domacnosti"]["rodina"]["tokPoOdvodech"] is None for v in result["varianty"]))
-        diff = json.loads(self.cli("porovnej", f, "--subjekt", "rodina", "--ucel", "dan", "--prisne", "--json"))
+        diff = json.loads(self.cli("porovnej", f, "--subjekt", "rodina", "--ucel", "dan", "--striktni", "--json"))
         self.assertEqual(diff[-1]["rozdily"]["domacnosti"]["rodina"]["danPoBonusu"], 0)
         self.assertEqual(diff[-1]["rozdily"]["osoby"]["eva"]["danPoBonusu"], -15204)
-        self.assertIn("pojistné", self.cli("over", f, "--subjekt", "rodina", "--ucel", "tok", "--prisne", error=True))
+        self.assertIn("pojistné", self.cli("over", f, "--subjekt", "rodina", "--ucel", "tok", "--striktni", error=True))
         for wage, change in [(134399, 15204), (134400, 0)]:
             data["varianty"][0]["udaje"]["eva"]["zamestnani"] = wage
             self.assertEqual(compute(data)["varianty"][1]["rozdily"]["domacnosti"]["rodina"]["danPoBonusu"], change)
@@ -610,12 +610,12 @@ varianta Smlouva z Bez smlouvy
         before, after = json.loads(self.cli("spocitej", *args))["kontrola"]["polozky"]
         self.assertIsNone(before["hodnota"])
         self.assertFalse(before["srovnatelne"])
-        errors = json.loads(self.cli("over", *args, "--prisne", error=True))["chyby"]
+        errors = json.loads(self.cli("over", *args, "--striktni", error=True))["chyby"]
         self.assertIn("zahranici.chybi", [e["id"] for e in errors])
         self.assertNotIn("náklady držby", str(errors))
         self.assertNotIn("vynosyZahrnuty", str(errors))
         self.assertIn("smlouva, sazbaSmlouvy", str(errors))
-        valid = json.loads(self.cli("spocitej", *args, "--prisne", "--varianta", after["nazev"]))
+        valid = json.loads(self.cli("spocitej", *args, "--striktni", "--varianta", after["nazev"]))
         firm = valid["varianty"][0]["firmy"]["a"]
         self.assertEqual((firm["zapocet"], firm["dan"]), (12500, 113350))
 
@@ -729,7 +729,7 @@ varianta Smlouva z Bez smlouvy
 
     def test_linked_years(self):
         source = EXAMPLES / "roky-holdingu.md"
-        result = json.loads(self.cli("roky", source, "--json", "--prisne"))
+        result = json.loads(self.cli("roky", source, "--json", "--striktni"))
         first, second, third = result["roky"]
         rows = [r["vysledek"]["varianty"][0] for r in result["roky"]]
         for r, row in zip(result["roky"], rows):

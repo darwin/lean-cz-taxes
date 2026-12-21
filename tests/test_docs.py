@@ -74,28 +74,28 @@ def example_command(line):
                     r"(examples/scenare/[\w-]+|doc/(halere|vystup)"
                     r"|examples/denik/(vyhled|2025/skutecnost|2026/plan))\.md"
                     r'( --pripravene| --varianta "[\w -]+")?'
-                    r"( --ucel (dan|dan-celkem|odvody|tok|doplatek|duchodove|zdravotni))?( --prisne)?( --json)?"
+                    r"( --ucel (dan|dan-celkem|odvody|tok|doplatek|duchodove|zdravotni))?( --striktni)?( --json)?"
                     r"( --(detail|no-color|no-progress|plain|vety))?", line):
         return [ROOT / "berne", *shlex.split(line)[1:]]
     if line in {
-            "./berne vyklady examples/scenare/kontrakty.md --ucel dan --obe-korekce --prisne",
+            "./berne vyklady examples/scenare/kontrakty.md --ucel dan --obe-korekce --striktni",
             "./berne vyklady examples/scenare/kontrakty.md --ucel dan --vety",
-            "./berne vyklady examples/scenare/prirazeni.md --ucel dan --prisne",
-            "./berne porovnej examples/scenare/premie.md --vyklady --ucel dan --obe-korekce --prisne",
+            "./berne vyklady examples/scenare/prirazeni.md --ucel dan --striktni",
+            "./berne porovnej examples/scenare/premie.md --vyklady --ucel dan --obe-korekce --striktni",
             "./berne zprava examples/scenare/premie.md --vyklady --ucel dan --html",
-            "./berne vyklady examples/scenare/vyklady.md --ucel dan --prisne --obe-korekce",
-            "./berne vyklady examples/scenare/zapocet.md --ucel dan --prisne --obe-korekce",
-            './berne vyklady examples/scenare/vyplata.md --pruzkum "Výplata" --obe-korekce --prisne',
+            "./berne vyklady examples/scenare/vyklady.md --ucel dan --striktni --obe-korekce",
+            "./berne vyklady examples/scenare/zapocet.md --ucel dan --striktni --obe-korekce",
+            './berne vyklady examples/scenare/vyplata.md --pruzkum "Výplata" --obe-korekce --striktni',
             "./berne zprava examples/scenare/vyklady.md --vyklady --ucel dan --obe-korekce --html",
-            "./berne porovnej examples/scenare/dite.md --subjekt rodina --ucel dan --prisne",
+            "./berne porovnej examples/scenare/dite.md --subjekt rodina --ucel dan --striktni",
             './berne spocitej examples/scenare/uroky.md --pruzkum "Rozdělení v rodině" --json',
             './berne porovnej examples/scenare/spolecnik.md --varianta "Vyšší mzda od července" --subjekt atelier',
-            './berne porovnej examples/scenare/spolecnik.md --varianta "Navíc živnost, skutečné výdaje" --subjekt jan --ucel tok --prisne',
-            "./berne porovnej examples/scenare/rodinna-firma.md --subjekt rodina --ucel vyplaty --prisne",
+            './berne porovnej examples/scenare/spolecnik.md --varianta "Navíc živnost, skutečné výdaje" --subjekt jan --ucel tok --striktni',
+            "./berne porovnej examples/scenare/rodinna-firma.md --subjekt rodina --ucel vyplaty --striktni",
             "./berne porovnej examples/scenare/fond.md --subjekt hana --ucel vyplaty --detail",
             "./berne porovnej examples/scenare/holding.md --subjekt hana --ucel vyplaty",
             "./berne spocitej examples/scenare/holding.md --subjekt most --subjekt atelier --subjekt dilna --ucel vyplaty",
-            './berne spocitej examples/scenare/holding.md --varianta "Včetně účetnictví Mostu" --subjekt most --ucel dppo --prisne',
+            './berne spocitej examples/scenare/holding.md --varianta "Včetně účetnictví Mostu" --subjekt most --ucel dppo --striktni',
             "./berne spocitej examples/scenare/fond-a-holding.md --subjekt studium --subjekt hana --ucel vyplaty"}:
         return [ROOT / "berne", *shlex.split(line)[1:]]
     if re.fullmatch(r"python3 -B tools/(sensitivity|goal_seek|income_profile)\.py "
@@ -336,7 +336,7 @@ class DocumentationTests(TerminalCase):
     def test_gift_settlement(self):
         page = (ROOT / "doc/tahak.md").read_text(encoding="utf-8")
         example, = [body for _, lang, body in blocks(page) if lang == "markdown"]
-        options = ("--ucel", "doplatek", "--prisne", "--json")
+        options = ("--ucel", "doplatek", "--striktni", "--json")
         variants = json.loads(self.scenario(example, "spocitej", *options))["varianty"]
         before, after = (v["platby"]["doplatekDane"] for v in variants)
         change, = json.loads(self.scenario(example, "porovnej", *options))

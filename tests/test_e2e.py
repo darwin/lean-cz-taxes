@@ -222,7 +222,7 @@ class E2ETests(unittest.TestCase):
             missing = {v["nazev"]: [item["pole"] for item in v["chybi"]] for v in pending if v["chybi"]}
             self.assertEqual(missing, check["chybi"])
         if None not in check["hodnoty"]:
-            args.append("--prisne")
+            args.append("--striktni")
         if "subjekt" in check:
             args.extend(["--subjekt", check["subjekt"]])
         if views:
@@ -234,7 +234,7 @@ class E2ETests(unittest.TestCase):
             # Neurceny vysledek puvodni varianty nesmi skryt chybu v doplnene variante.
             for item in result["kontrola"]["polozky"]:
                 if item["hodnota"] is not None:
-                    strict = query("spocitej", path, *args, "--varianta", item["nazev"], "--prisne")
+                    strict = query("spocitej", path, *args, "--varianta", item["nazev"], "--striktni")
                     self.assertEqual(amounts(strict), [item["hodnota"]])
         if survey := check.get("pruzkum"):
             choices = query("spocitej", path, *args, "--pruzkum", survey["nazev"])

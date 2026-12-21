@@ -98,7 +98,7 @@ class EnvironmentTests(ScenarioCase):
         for name, value in fields.items():
             original = original.replace(f"{name} = ?", f"{name} = {value} potvrzeno 2026-01-15")
         plan.write_text(original, encoding="utf-8")
-        args = (plan, "--ucel", "tok", "--prisne")
+        args = (plan, "--ucel", "tok", "--striktni")
         self.cli("over", *args)
         short = json.loads(self.cli("spocitej", *args, "--souhrn", "--json"))
         self.assertEqual(short["vysledky"][1]["rozdil"], 31896)

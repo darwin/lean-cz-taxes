@@ -20,7 +20,7 @@ from years import read_years
 
 EXAMPLE = EXAMPLES / "vyklady.md"
 JOINT, SEPARATE = ("derivatives.grouping." + s for s in ("joint", "separate"))
-OPTIONS = ("--ucel", "dan", "--prisne", "--obe-korekce")
+OPTIONS = ("--ucel", "dan", "--striktni", "--obe-korekce")
 GROUPS = """ostatni.skupinyDerivatu.a.vymezeni = "X"
 ostatni.skupinyDerivatu.a.prijmy = 120000
 ostatni.skupinyDerivatu.a.vydaje = 20000
@@ -51,7 +51,7 @@ class ViewTests(ScenarioCase):
         self.assertTrue(result["kontrola"]["srovnatelne"])
         self.assertEqual([(v["osa"], v["rozdil"]) for v in result["rozdily"]],
                          [("vyklad", 6004), ("korekce", 2), ("korekce", 6), ("vyklad", 6000)])
-        single = json.loads(self.cli("spocitej", EXAMPLE, "--ucel", "dan", "--prisne", "--json"))
+        single = json.loads(self.cli("spocitej", EXAMPLE, "--ucel", "dan", "--striktni", "--json"))
         data = compile_document(EXAMPLE).data
         self.assertEqual(len(result["vetve"]), 4)
         for b, value in zip(result["vetve"], [66512, 72516, 66510, 72510]):
@@ -178,7 +178,7 @@ class ViewTests(ScenarioCase):
         self.assertIn("vyklady", self.cli("otazky", path))
         for command in ("over", "spocitej", "porovnej"):
             self.assertIn("vyklady", self.cli(command, path, error=True))
-        result = json.loads(self.cli("vyklady", path, "--pripravene", "--ucel", "dan", "--prisne", "--json"))
+        result = json.loads(self.cli("vyklady", path, "--pripravene", "--ucel", "dan", "--striktni", "--json"))
         self.assertEqual([v["ulozeno"] for v in result["vetve"]], [False, False])
         path = self.write(SAVED + '\nvarianta B z A\nostatni.skupinyDerivatu.b.vydaje = 70000 zdroj "Oprava"'
                           '\nvarianta C z B\nodeber volbaVykladu')
@@ -209,14 +209,14 @@ class ViewTests(ScenarioCase):
             self.assertEqual(part["chybi"][0]["pole"], field)
             self.assertEqual(part["chybi"][0]["zdroj"], "Chybí doklad")
             self.assertIn(field, self.cli("vyklady", path, error=True))
-            self.assertIn("všechny", self.cli("vyklady", path, "--pripravene", "--prisne", error=True))
+            self.assertIn("všechny", self.cli("vyklady", path, "--pripravene", "--striktni", error=True))
             partial = json.loads(self.cli("vyklady", path, "--pripravene", "--ucel", "dan", "--json"))
             self.assertEqual([v["varianta"] for v in partial["vetve"]], ["A", "A"])
             self.assertFalse(partial["kontrola"]["srovnatelne"])
             self.assertEqual(partial["kontrola"]["vynechane"][0]["nazev"], "B")
         estimated = self.write(OPEN.replace("120000", "~120000"))
         self.assertIn("vstup.odhad", self.cli("vyklady", estimated, "--ucel", "dan"))
-        failure = json.loads(self.cli("vyklady", estimated, "--ucel", "tok", "--prisne", "--json", error=True))
+        failure = json.loads(self.cli("vyklady", estimated, "--ucel", "tok", "--striktni", "--json", error=True))
         self.assertFalse(failure["kontrola"]["uplne"])
 
     def test_scope_and_id_compatibility(self):
@@ -351,7 +351,7 @@ class CreditTests(ScenarioCase):
         for command in ("spocitej", "over"):
             self.assertIn("vyklady", self.cli(command, self.example, error=True))
         self.assertIn("vyklady", self.cli("spocitej", self.example, "--pripravene", error=True))
-        default = json.loads(self.cli("vyklady", self.example, "--prisne", "--json"))
+        default = json.loads(self.cli("vyklady", self.example, "--striktni", "--json"))
         self.assertEqual(default["kontrola"]["ucel"], "dan")
         self.assertTrue(all(b["hodnota"] == b["danPoBonusu"] for b in default["vetve"]))
         result = json.loads(self.cli("vyklady", self.example, *OPTIONS, "--json"))
@@ -495,7 +495,7 @@ class InvestorTests(ScenarioCase):
 
     def test_matrix(self):
         result = json.loads(self.cli("vyklady", INVESTOR, "--pruzkum", "Výplata", "--subjekt", "ja",
-                                     "--obe-korekce", "--prisne", "--json"))
+                                     "--obe-korekce", "--striktni", "--json"))
         self.assertEqual(result["kombinace"], [4, 2, 2])
         self.assertEqual(result["kontrola"]["ucel"], "tok")
         self.assertEqual(len(result["vetve"]), 16)
@@ -650,7 +650,7 @@ class InvestorTests(ScenarioCase):
         pending = json.loads(self.cli("otazky", path, "--json"))["oddily"]
         self.assertTrue(all(v["otevreneVyklady"][0]["pole"] == "ja.volbaVykladu.seskupeni" for v in pending))
         snapshot = self.root / "vyklady.json"
-        self.cli("snimek", "vytvor", path, "--pruzkum", "Výplata", "--subjekt", "ja", "--prisne",
+        self.cli("snimek", "vytvor", path, "--pruzkum", "Výplata", "--subjekt", "ja", "--striktni",
                  "--vyklady", "--obe-korekce", "--vystup", snapshot)
         path.unlink()
         saved = snapshot.read_bytes()
@@ -720,7 +720,7 @@ class ContractTests(ScenarioCase):
         return run_model(dict(rok=2026, broker=self.sale), "kontrakty", parse_float=Decimal)
 
     def test_import(self):
-        row, = json.loads(self.cli("kontrakty", CONTRACTS, "--prisne", "--json"))["varianty"]
+        row, = json.loads(self.cli("kontrakty", CONTRACTS, "--striktni", "--json"))["varianty"]
         self.assertEqual(row["celkem"], 60000)
         self.assertEqual(row["prepocet"]["koupe"]["poplatkyKc"], {"naklad": 100})
         self.assertEqual([p["tok"] for p in row["pozice"]], [-40000, 100000])
@@ -758,7 +758,7 @@ class ContractTests(ScenarioCase):
 
     def test_open_written(self):
         source = EXAMPLES / "otevrene.md"
-        row, = json.loads(self.cli("kontrakty", source, "--prisne", "--json"))["varianty"]
+        row, = json.loads(self.cli("kontrakty", source, "--striktni", "--json"))["varianty"]
         self.assertEqual(row["celkem"], 72000)
         self.assertEqual(row["hotovost"]["stav"], "souhlasi")
         self.assertEqual(row["pozice"][1]["zbyvaNaKonciRoku"], 2)

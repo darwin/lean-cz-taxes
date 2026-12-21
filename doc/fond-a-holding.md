@@ -180,7 +180,7 @@ Po [zaokrouhlení a zdanění 21 %](../sources/esbirka/sb-1992-586/2026-08-01.md
 
 <!-- overit -->
 ```bash
-./berne spocitej examples/scenare/holding.md --varianta "Včetně účetnictví Mostu" --subjekt most --ucel dppo --prisne
+./berne spocitej examples/scenare/holding.md --varianta "Včetně účetnictví Mostu" --subjekt most --ucel dppo --striktni
 ```
 
 <details>

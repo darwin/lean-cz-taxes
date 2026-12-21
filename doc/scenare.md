@@ -253,7 +253,7 @@ varianta "Skutečnost" z "Plán"
 ```
 
 - **Známou hodnotu** zadejte jako dosud. **Odhad** označte `~` před hodnotou. Počítá se s ním
-  i při `--prisne`, v upozorněních ho najdete pod `vstup.odhad`. **Neznámá hodnota** `?` zastaví
+  i při `--striktni`, v upozorněních ho najdete pod `vstup.odhad`. **Neznámá hodnota** `?` zastaví
   výpočet varianty, dokud ji nedoplníte nebo nenahradíte v odvozené variantě.
 - Za hodnotu lze připojit `zdroj Krátký popis` a u známého údaje také `potvrzeno 15.2.2027` nebo `potvrzeno 2027-02-15`.
   Obě části jsou volitelné, v uvedeném pořadí. Komentář patří až za ně. Popis je jednořádkový text,
@@ -278,9 +278,9 @@ U předchozího příkladu uloženého jako `plan.md` můžete pokračovat i bě
 
 ```bash
 ./berne otazky plan.md --json
-./berne spocitej plan.md --pripravene --ucel dan --prisne
+./berne spocitej plan.md --pripravene --ucel dan --striktni
 ./berne ukaz plan.md --varianta "Skutečnost"
-./berne porovnej plan.md --varianta "Skutečnost" --ucel dan --prisne
+./berne porovnej plan.md --varianta "Skutečnost" --ucel dan --striktni
 ```
 
 `--pripravene` přeskočí varianty s otazníkem. **Odhady zůstanou zahrnuté.** Při běžném výpočtu přeskočí
@@ -338,7 +338,7 @@ porovnat daň i zápočet.
 <!-- overit -->
 ```bash
 ./berne otazky examples/scenare/zapocet.md --json
-./berne vyklady examples/scenare/zapocet.md --ucel dan --prisne --obe-korekce
+./berne vyklady examples/scenare/zapocet.md --ucel dan --striktni --obe-korekce
 ```
 
 Postupy se stejnými částkami dostanou společnou větev. `--obe-korekce` spustí každou větev s korekcemi
@@ -356,7 +356,7 @@ zda na jejich seskupení záleží, spusťte nad [příkladem](../examples/scena
 
 <!-- overit -->
 ```bash
-./berne vyklady examples/scenare/vyklady.md --ucel dan --prisne --obe-korekce
+./berne vyklady examples/scenare/vyklady.md --ucel dan --striktni --obe-korekce
 ```
 
 Bez `--obe-korekce` se použije režim ze scénáře. S přepínačem dostanete u dvou skupin pro každou variantu čtyři
@@ -369,7 +369,7 @@ Porovnání ji označí a spočítá i druhou možnost. Varianta odvozená pomoc
 Pomocí `odeber volbaVykladu.seskupeni` nebo `odeber volbaVykladu` ji znovu otevřete.
 
 Výslovný `?` u částky i u volby patří mezi `chybi`. S `--pripravene` se vynechá celá dotčená varianta
-a porovnání uvede důvod. V kombinaci s `--prisne` takové porovnání selže. Pro záměrný výběr použijte
+a porovnání uvede důvod. V kombinaci s `--striktni` takové porovnání selže. Pro záměrný výběr použijte
 `--varianta`. Pro účel `tok` doložte skutečné pohyby peněz, samotné skupiny k tomu nestačí.
 
 ## Propojený plán
@@ -409,7 +409,7 @@ varianta "Delší úvazek" z "Kratší úvazek"
    je `[60000, [60000, 90000], 90000, 120000]` nabídka čtyř voleb. Vnořená dvojice značí dvě pololetí.
    U těchto nabídek je `subjekt` ID osoby či domácnosti a `cil` je `"nejnizsiDan"` nebo `"nejvyssiCistyPrijem"`.
    První cíl porovná `danPoBonusu`, druhý `tokPoOdvodech`. Volba `--ucel` určuje, co kontrolujete.
-   Například s `--ucel vyplaty --prisne` mohou být všechny výplaty známé a přesto zůstane
+   Například s `--ucel vyplaty --striktni` mohou být všechny výplaty známé a přesto zůstane
    `skupiny[].nejlepsi` prázdné kvůli [chybějícímu ročnímu toku](vystup.md#nula-chybějící-údaj-a-pomlčka).
    V tom případě čtěte `skupiny[].duvod`. Například u [výplat ze dvou firem](../tests/e2e/zadani/0020.md)
    Simona potvrdila, že nemá mzdu ani jiné příjmy. Zápis `simona.zamestnani = 0 Kč` umožní porovnat
@@ -423,7 +423,7 @@ varianta "Delší úvazek" z "Kratší úvazek"
 
 Bez výběru se spočítají pojmenované varianty. `--pruzkum "Výplaty"`, `--varianta` a `--pripravene` jsou vzájemně
 výlučné. Příkaz `porovnej` porovnává s přímým základem. `--subjekt ID` lze opakovat a použít s `--ucel`
-i `--prisne`. Výběr omezuje přehled a kontrolu úplnosti. Zdrojová data ostatních subjektů zůstávají
+i `--striktni`. Výběr omezuje přehled a kontrolu úplnosti. Zdrojová data ostatních subjektů zůstávají
 ve výpočtu, JSON, zprávě i snímku. [Jak číst výsledky](vystup.md#výsledky-propojeného-plánu)
 
 Z ročních plánů lze sestavit [propojenou řadu let](#propojená-řada-let), včetně odhadu budoucích parametrů.
@@ -539,7 +539,7 @@ Při [porovnání výkladů kontraktů přes více let](kontrakty.md#přelom-let
 
 <!-- overit -->
 ```bash
-./berne over examples/scenare/domacnost.md --ucel dan --prisne --json
+./berne over examples/scenare/domacnost.md --ucel dan --striktni --json
 ./berne porovnej examples/scenare/domacnost.md --ucel dan
 ```
 
@@ -547,14 +547,14 @@ V tomto příkladu roční mzda stačí k porovnání daně. Pro výpočet odvod
 Při zadání nuly měsíců zdravotního minima model zdravotní pojistné OSVČ **spočítá**. Při vynechání
 skupiny ho může zcela vynechat. V úspěšném paušálním režimu už obě pojistná vyplývají z pásma.
 
-- `over` přijme částečný výpočet a upozorní na omezení. S `--prisne` skončí kódem `1`, když některý
+- `over` přijme částečný výpočet a upozorní na omezení. S `--striktni` skončí kódem `1`, když některý
   výsledek pro daný účel chybí nebo je nesrovnatelný. Předpoklady odhadu a neověřené korekce vypíše
   i při úspěchu. Otazník `?` ve vybraných variantách vždy zastaví výpočet.
 - `porovnej --detail` uvede změny polí. U nesrovnatelné dvojice nechá `porovnej --json` pole `rozdily` prázdné. `zprava`
   vyčlení dotčené varianty mimo pořadí. Při otázce na daň, doplatek nebo jedno pojistné se porovnává jen zvolená
   veličina.
 - `spocitej` a `roky` v terminálovém souhrnu označí neúplné odvody a tok pomlčkou. Podrobný rozpis i JSON obsahují také
-  dílčí součty modelu. Bez `--prisne` je před interpretací zkontrolujte. U `ukaz` a `preloz` můžete přísnou kontrolou
+  dílčí součty modelu. Bez `--striktni` je před interpretací zkontrolujte. U `ukaz` a `preloz` můžete přísnou kontrolou
   podmínit výstup, formát překladu se nemění.
 - V JSON pro `over`, `spocitej` a `roky` čtěte v objektu `kontrola` pole `ucel`, `uplne`, `srovnatelne`,
   `polozky` a `upozorneni`.
@@ -693,7 +693,7 @@ a `roky`, zpráva s hranicemi ho nepodporuje. Příkazy `sro` a [`dppo`](dppo.md
 Pro [tuzemskou DPH](dph.md) zadejte rok ve společné hlavičce a do každé varianty vložte
 evidenci v poli `dph` bez dalšího roku. Zkuste [ruční zápis](../examples/scenare/dph.md)
 nebo [stejnou službu z CSV](../examples/scenare/dph-csv.md). Použijte přímo `./berne dph`. Výběr pomocí
-`--varianta` nebo `--pripravene` funguje stejně jako u DPFO. Příkaz nepřijímá `--ucel` ani `--prisne`.
+`--varianta` nebo `--pripravene` funguje stejně jako u DPFO. Příkaz nepřijímá `--ucel` ani `--striktni`.
 S volbou `--formy` můžete doplnit [údaje pro srovnání OSVČ a s.r.o.](plany.md#osvč-nebo-sro).
 Příjmy a výdaje se pak odvodí z dokladů.
 

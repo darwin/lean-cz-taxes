@@ -52,8 +52,8 @@ a potvrzených nulových úhrnů mimo výpis. Při zkoušce vlastního převodu 
 ke svým třem CSV. Příkazy nad přiloženými tabulkami dávají kontrolní výsledek.
 
 ```bash
-./berne kontrakty examples/scenare/hotovost.md --prisne --json
-./berne vyklady examples/scenare/hotovost.md --ucel dan --obe-korekce --prisne
+./berne kontrakty examples/scenare/hotovost.md --striktni --json
+./berne vyklady examples/scenare/hotovost.md --ucel dan --obe-korekce --striktni
 ```
 
 Očekávej 1 000 + 4 800 − 796 − 4 = 5 000 EUR a 200 000 + 60 000 − 100 000 = 160 000 CZK.
@@ -63,7 +63,7 @@ správnost právního zařazení.
 
 V pracovní kopii odeber B2. Při nezměněném `cash` musí kontrola ohlásit rozdíl −60 000 CZK.
 V druhé zkoušce odeber místo B2 oba řádky A i poplatek. Očekávej rozdíl −4 000 EUR. Při obou chybách
-musí `--prisne` skončit neúspěšně. Dvě opačné platby mohou vypadnout bez změny zůstatku.
+musí `--striktni` skončit neúspěšně. Dvě opačné platby mohou vypadnout bez změny zůstatku.
 Použij také nezávislé počty, obraty nebo mezisoučty po druzích, pokud je výpis uvádí.
 
 ## Podle kterého dne vést hotovost
@@ -134,7 +134,7 @@ Po záměně druhu C12 za `vraceniKapitalu` budou sedět všechny zůstatky, ale
 
 Pokud máš rekapitulaci, použij `broker.overitHotovost = ano`. V `kontrakty --json` ověř
 `hotovost.stav`, `ucty`, případné `mezisoucty`, `chyby`, `kPosouzeni`, `vynechane` a počty kusů ke dni výpisu.
-Bez rekapitulace uveď „hotovost neověřena“ i po úspěšném běhu s `--prisne`. Nesrovnalosti vypiš podle
+Bez rekapitulace uveď „hotovost neověřena“ i po úspěšném běhu s `--striktni`. Nesrovnalosti vypiš podle
 účtu, měny a dokladu. Poté zopakuj kontrolu a porovnej výklady. Podrobnosti přiřazení zobrazí `vyklady --detail`.
 
 Pro nový komunitní recept přilož smyšlený výřez, označení a verzi formátu, význam sloupců, očekávaná CSV,

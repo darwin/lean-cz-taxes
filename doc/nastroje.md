@@ -172,7 +172,7 @@ na jednotlivé rozpisy.
 V obou formátech najdete
 
 - pořadí podle [účelu srovnání](scenare.md#stačí-údaje-pro-moji-otázku), neúplné varianty mimo pořadí
-  a upozornění na předpoklady. Volby `--ucel` a `--prisne` přijímá i samostatný `report.py`,
+  a upozornění na předpoklady. Volby `--ucel` a `--striktni` přijímá i samostatný `report.py`,
 - složení odvodů a rozdíly proti základu, které spočítal model,
 - pravidla, která nepoužily všechny varianty, s citací a zněním,
 - podmínky převzaté ze vstupu a použité výklady,

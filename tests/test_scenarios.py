@@ -21,8 +21,8 @@ from snapshots import model_paths
 class ScenarioTests(ScenarioCase):
     def test_summary(self):
         path = EXAMPLES / "osvc.md"
-        summary = self.cli("spocitej", path, "--json", "--souhrn", "--prisne")
-        full = self.cli("spocitej", path, "--json", "--prisne")
+        summary = self.cli("spocitej", path, "--json", "--souhrn", "--striktni")
+        full = self.cli("spocitej", path, "--json", "--striktni")
         self.assertLess(len(summary) * 10, len(full))
         result = json.loads(summary)
         self.assertEqual(result["schema"], "cz-tax.summary/1")
@@ -39,7 +39,7 @@ class ScenarioTests(ScenarioCase):
         self.assertIsNone(second["castky"]["odvody"])
         self.assertEqual(second["doplatky"]["doplatekDane"], -840)
         self.assertFalse(limited["kontrola"]["uplne"])
-        strict = self.cli("spocitej", unknown, "--ucel", "doplatek", "--json", "--souhrn", "--prisne", error=True)
+        strict = self.cli("spocitej", unknown, "--ucel", "doplatek", "--json", "--souhrn", "--striktni", error=True)
         self.assertEqual(json.loads(strict)["chyby"][0]["id"], "dan.zalohy")
         for flags in [[], ["--json", "--vety"], ["--json", "--detail"]]:
             proc = subprocess.run([ROOT / "berne", "spocitej", path, "--souhrn", *flags], capture_output=True)
@@ -119,13 +119,13 @@ varianta Odhad z Plán
         self.assertEqual({n["id"] for n in scope["upozorneni"]}, {"osvc.zdravotni", "osvc.duchodove"})
         self.assertEqual(scope, json.loads(self.cli("spocitej", path, "--json"))["kontrola"])
         for command in [("over",), ("spocitej",), ("porovnej",), ("ukaz",), ("preloz",), ("snimek", "vytvor")]:
-            error = json.loads(self.cli(*command, path, "--prisne", "--json", error=True))
+            error = json.loads(self.cli(*command, path, "--striktni", "--json", error=True))
             self.assertFalse(error["ok"])
             self.assertEqual(error["kontrola"], scope)
             self.assertEqual(error["chyby"][0]["soubor"], path.name)
             self.assertEqual(error["chyby"][0]["radek"], text.count("\n") + 3)
-        self.assertIn("důchodové", self.cli("zprava", path, "--prisne", error=True))
-        self.assertIn("V pořádku", self.cli("over", path, "--ucel", "dan", "--prisne"))
+        self.assertIn("důchodové", self.cli("zprava", path, "--striktni", error=True))
+        self.assertIn("V pořádku", self.cli("over", path, "--ucel", "dan", "--striktni"))
         last = json.loads(self.cli("porovnej", path, "--json"))[-1]
         self.assertFalse(last["srovnatelne"])
         self.assertEqual(last["rozdily"], [])
@@ -144,19 +144,19 @@ varianta Odhad z Plán
     def test_scope_by_purpose(self):
         path = self.write('rok 2026\nvarianta "A"\nzamestnani = 600000\n'
                           'varianta "B" z "A"\nplatbyDane.srazeneZalohy = 60000')
-        self.assertIn("daň po bonusu, rozdíl 0 Kč", self.cli("porovnej", path, "--ucel", "dan", "--prisne"))
-        self.assertIn("mzdyPoMesicich", self.cli("over", path, "--ucel", "odvody", "--prisne", error=True))
-        self.assertIn("tok.prijato", self.cli("over", path, "--ucel", "tok", "--prisne", error=True))
+        self.assertIn("daň po bonusu, rozdíl 0 Kč", self.cli("porovnej", path, "--ucel", "dan", "--striktni"))
+        self.assertIn("mzdyPoMesicich", self.cli("over", path, "--ucel", "odvody", "--striktni", error=True))
+        self.assertIn("tok.prijato", self.cli("over", path, "--ucel", "tok", "--striktni", error=True))
         check = json.loads(self.cli("over", path, "--ucel", "doplatek", "--json"))["kontrola"]
         self.assertEqual([v["hodnota"] for v in check["polozky"]], [None, -840])
         self.assertEqual([n["id"] for n in check["upozorneni"]], ["dan.zalohy"])
         self.assertIn("doplatek daně -840 Kč", self.cli("zprava", path, "--ucel", "doplatek"))
         path = self.write('rok 2025\nvarianta "A"\nosvc.zivnost = 10000\n'
                           'pojistne.zdravotniMinimumMesicu = 0\npojistne.duchodoveVedlejsiMesicu = 12')
-        self.assertIn("V pořádku", self.cli("over", path, "--prisne"))
+        self.assertIn("V pořádku", self.cli("over", path, "--striktni"))
         path = self.write('rok 2026\nvarianta "Na dohodu"\n'
                           'dpp = [{"platce":1,"mesic":1,"odmeny":[15000],"prohlaseni":false}]')
-        self.assertIn("z DPP", self.cli("over", path, "--prisne", error=True))
+        self.assertIn("z DPP", self.cli("over", path, "--striktni", error=True))
 
     def test_annual_changes(self):
         def check(purpose, base, change, expected):
@@ -188,12 +188,12 @@ varianta Odhad z Plán
     def test_years_review_and_assumptions(self):
         path = self.write('roky\nrok 2026\nzamestnani = 600000\nrok 2027 z 2026\n'
                           'platbyDane.srazeneZalohy = 0')
-        error = json.loads(self.cli("roky", path, "--ucel", "doplatek", "--prisne", "--json", error=True))
+        error = json.loads(self.cli("roky", path, "--ucel", "doplatek", "--striktni", "--json", error=True))
         self.assertEqual([issue["rok"] for issue in error["chyby"]], [2026])
-        self.assertTrue(json.loads(self.cli("roky", path, "--ucel", "dan", "--prisne", "--json"))["kontrola"]["uplne"])
+        self.assertTrue(json.loads(self.cli("roky", path, "--ucel", "dan", "--striktni", "--json"))["kontrola"]["uplne"])
         path = self.write('rok 2028\nodhad.rustPrumerneMzdy = 3\nodhad.rustMinimalniMzdy = 4\n'
                           'varianta "Odhad"\nosvc.zivnost = 279339')
-        scope = json.loads(self.cli("over", path, "--ucel", "dan", "--prisne", "--json"))["kontrola"]
+        scope = json.loads(self.cli("over", path, "--ucel", "dan", "--striktni", "--json"))["kontrola"]
         self.assertEqual({n["id"] for n in scope["upozorneni"]}, {"rok.odhad", "korekce.neoverena"})
 
     def test_estimated_year_without_estimated_fields(self):
@@ -210,7 +210,7 @@ varianta Nabídka z Plán
     osvc.zivnost = 950000""")
         pending = json.loads(self.cli("otazky", path, "--json"))["oddily"]
         self.assertEqual([item["odhady"] for item in pending], [[], []])
-        control = json.loads(self.cli("spocitej", path, "--ucel", "odvody", "--prisne", "--json"))["kontrola"]
+        control = json.loads(self.cli("spocitej", path, "--ucel", "odvody", "--striktni", "--json"))["kontrola"]
         self.assertIn("rok.odhad", [n["id"] for n in control["upozorneni"]])
         self.assertEqual([item["hodnota"] for item in control["polozky"]], [133632, 136632])
 
@@ -218,12 +218,12 @@ varianta Nabídka z Plán
         path = self.write(f'rok 2026\nvarianta "Mimo"\n{UNSIGNED_DPP}\n'
                           'varianta "Uvnitř" z "Mimo"\nzahrnoutSrazkuDpp = true')
         self.assertIn("dan.mimo", self.cli("over", path, "--ucel", "dan"))
-        self.assertIn("-1 500 Kč", self.cli("porovnej", path, "--ucel", "dan-celkem", "--prisne"))
+        self.assertIn("-1 500 Kč", self.cli("porovnej", path, "--ucel", "dan-celkem", "--striktni"))
         self.assertIn("daň včetně částek mimo přiznání 1 500 Kč", self.cli("spocitej", path, "--ucel", "dan-celkem"))
         path = self.write('rok 2025\nvarianta "Nad"\nosvc.zivnost = 279339\n'
                           'pojistne.duchodoveVedlejsiMesicu = 12\nvarianta "Pod" z "Nad"\nosvc.zivnost = 279338')
-        self.assertIn("zdravotní", self.cli("over", path, "--ucel", "zdravotni", "--prisne", error=True))
-        pair, = json.loads(self.cli("porovnej", path, "--ucel", "duchodove", "--prisne", "--json"))
+        self.assertIn("zdravotní", self.cli("over", path, "--ucel", "zdravotni", "--striktni", error=True))
+        pair, = json.loads(self.cli("porovnej", path, "--ucel", "duchodove", "--striktni", "--json"))
         self.assertEqual(pair["rozdily"][0]["ucast"], {"pred": "ano", "po": "ne"})
         self.assertEqual(pair["rozdily"][0]["duchodove"], -17948)
 
@@ -253,7 +253,7 @@ varianta Nabídka z Plán
         child = self.write('ostatni.cpPrijmy = 100 000,01 Kč\nostatni.cpNaklady = 50000', "zdroje/cena.md")
         saved = self.root / "snímek.json"
         status = json.loads(self.cli("snimek", "vytvor", main, "--vystup", saved,
-                                     "--ucel", "dan", "--prisne", "--json"))
+                                     "--ucel", "dan", "--striktni", "--json"))
         raw = saved.read_bytes()
         doc = json.loads(raw, parse_float=Decimal)
         self.assertEqual(status["otisk"], doc["otisk"])
@@ -307,7 +307,7 @@ varianta Nabídka z Plán
         source = self.root / "vstup.json"
         source.write_text(self.cli("preloz", EXAMPLES / "roky.md"), encoding="utf-8")
         saved = self.root / "roky.json"
-        self.cli("snimek", "vytvor", source, "--vystup", saved, "--ucel", "dan", "--prisne")
+        self.cli("snimek", "vytvor", source, "--vystup", saved, "--ucel", "dan", "--striktni")
         result = json.loads(saved.read_bytes())["vysledek"]
         self.assertEqual([d["rok"] for d in result["doklady"]], [2025, 2026, 2027])
         self.assertEqual(result["roky"][2]["prenosy"][0]["hodnota"], 30000)
@@ -334,7 +334,7 @@ varianta Nabídka z Plán
                 self.assertIn(f"roky[1].{message}", error["chyby"][0]["zprava"])
                 self.assertFalse(target.exists())
         source.write_text(json.dumps({"rok": 2026, "varianty": [{"zamestnani": 600000}]}), encoding="utf-8")
-        error = json.loads(self.cli("snimek", "vytvor", source, "--vystup", target, "--prisne", "--json", error=True))
+        error = json.loads(self.cli("snimek", "vytvor", source, "--vystup", target, "--striktni", "--json", error=True))
         self.assertEqual(error["chyby"][0]["id"], "mzda.pojistne")
         self.assertFalse(error["kontrola"]["srovnatelne"])
         self.assertFalse(target.exists())

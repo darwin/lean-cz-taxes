@@ -26,7 +26,7 @@ Po sestavení projektu spusťte z jeho kořene tyto příkazy.
 <!-- overit -->
 ```bash
 ./berne otazky examples/denik/vyhled.md
-./berne roky examples/denik/vyhled.md --ucel odvody --prisne
+./berne roky examples/denik/vyhled.md --ucel odvody --striktni
 ```
 
 ## 1. Uzavření roku 2025
@@ -40,7 +40,7 @@ záloh vychází **doplatek DPFO 5 160 Kč**. Pojistná mají vlastní vypořád
 
 <!-- overit -->
 ```bash
-./berne spocitej examples/denik/2025/skutecnost.md --ucel doplatek --prisne
+./berne spocitej examples/denik/2025/skutecnost.md --ucel doplatek --striktni
 ```
 
 ## 2. Lednový plán a dubnová zakázka
@@ -73,7 +73,7 @@ souboru včetně historické pracovní verze, samotný `over` na otazník dál u
 <!-- overit -->
 ```bash
 ./berne otazky examples/denik/2026/plan.md --varianta "Čekám na dar"
-./berne porovnej examples/denik/2026/plan.md --pripravene --ucel odvody --prisne
+./berne porovnej examples/denik/2026/plan.md --pripravene --ucel odvody --striktni
 ```
 
 ## 5. Skutečnost proti plánu
@@ -98,7 +98,7 @@ proto pojmenujte základ. Z roční daně 33 783 Kč po započtení plateb zbýv
 <!-- overit -->
 ```bash
 ./berne ukaz examples/denik/2026/plan.md --varianta "Skutečnost"
-./berne spocitej examples/denik/2026/plan.md --varianta "Skutečnost" --ucel doplatek --prisne
+./berne spocitej examples/denik/2026/plan.md --varianta "Skutečnost" --ucel doplatek --striktni
 ```
 
 ## 6. Výhled na rok 2027
@@ -124,7 +124,7 @@ společného podkladu, uložte si [snímek](../../doc/podklady.md#snímek-výpo�
 V následujícím příkladu předpokládáme kopii celé složky `denik` v `~/moje-dane`.
 
 ```bash
-./berne snimek vytvor ~/moje-dane/2026/plan.md --varianta "Skutečnost" --ucel odvody --prisne --vystup ~/moje-dane/2026/uzavreno.json
+./berne snimek vytvor ~/moje-dane/2026/plan.md --varianta "Skutečnost" --ucel odvody --striktni --vystup ~/moje-dane/2026/uzavreno.json
 ```
 
 V soukromém `vyhled.md` nahraďte jen řádek převzetí pro rok 2026 zápisem

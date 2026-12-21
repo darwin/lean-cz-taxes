@@ -25,7 +25,7 @@ Po [sestavení](rychly-start.md#instalace) spusťte z kořene projektu následuj
 
 <!-- overit -->
 ```bash
-./berne spocitej doc/halere.md --ucel duchodove --prisne --plain
+./berne spocitej doc/halere.md --ucel duchodove --striktni --plain
 ```
 
 Volba `--plain` vypíše nad tabulkou původní a upravené částky. Korekce `formular.vydaje-7` se týká výdajů

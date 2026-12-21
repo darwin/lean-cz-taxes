@@ -65,7 +65,7 @@ S filtrem uvidíte dopad na celou rodinu, bez něj také obě osoby.
 
 <!-- overit -->
 ```bash
-./berne porovnej examples/scenare/dite.md --subjekt rodina --ucel dan --prisne
+./berne porovnej examples/scenare/dite.md --subjekt rodina --ucel dan --striktni
 ```
 
 | Roční mzda Evy | Kdo uplatní Klárku | Jan po bonusu | Eva po bonusu | Rodina celkem |
@@ -242,7 +242,7 @@ tvoří jeden druh příjmu. Pro oba výklady doložil i skutečná inkasa a pla
 
 <!-- overit -->
 ```bash
-./berne vyklady examples/scenare/vyplata.md --pruzkum "Výplata" --obe-korekce --prisne
+./berne vyklady examples/scenare/vyplata.md --pruzkum "Výplata" --obe-korekce --striktni
 ```
 
 **Výplata C vyhrává v obou výkladech i v obou režimech korekcí.** Při společném seskupení činí výchozí tok
@@ -298,7 +298,7 @@ Spusťte `./berne vyklady PLÁN.md --subjekt eva --ucel tok --obe-korekce`. Uvid
 Pohyby na účtu před českou daní zůstávají stejné.
 
 ```bash
-./berne porovnej examples/scenare/investor.md --subjekt eva --ucel tok --prisne --detail
+./berne porovnej examples/scenare/investor.md --subjekt eva --ucel tok --striktni --detail
 ./berne ukaz examples/scenare/investor.md --json
 ./berne katalog osoba tokBrokera --json
 ```
@@ -328,7 +328,7 @@ U obou ponechte `jan.dalsiTok.zaplaceno = 1 000 000 Kč`. Měňte jen `jan.osvc.
 
 <!-- overit -->
 ```bash
-./berne porovnej examples/scenare/spolecnik.md --varianta "Navíc živnost, skutečné výdaje" --subjekt jan --ucel tok --prisne
+./berne porovnej examples/scenare/spolecnik.md --varianta "Navíc živnost, skutečné výdaje" --subjekt jan --ucel tok --striktni
 ```
 
 **Při doložení skutečných výdajů zůstane Janovi o 37 810 Kč víc.** Roční daň klesne o 15 000 Kč,
@@ -375,7 +375,7 @@ ve stejné české společnosti jako v [příkladu výplaty](plany.md#výplata-z
 <!-- overit -->
 ```bash
 ./berne ukaz examples/scenare/rodinna-firma.md --varianta "Výplata oběma"
-./berne porovnej examples/scenare/rodinna-firma.md --subjekt rodina --ucel vyplaty --prisne
+./berne porovnej examples/scenare/rodinna-firma.md --subjekt rodina --ucel vyplaty --striktni
 ```
 
 | Příjemce | Hrubý podíl | Srážka | Čistý podíl |

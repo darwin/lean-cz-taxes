@@ -27,8 +27,8 @@ varianta S darem z Bez daru
 V kořeni projektu spusťte oba příkazy. Cestu přizpůsobte umístění souboru.
 
 ```bash
-./berne spocitej ~/moje-dane/plan.md --ucel doplatek --prisne
-./berne porovnej ~/moje-dane/plan.md --ucel doplatek --prisne
+./berne spocitej ~/moje-dane/plan.md --ucel doplatek --striktni
+./berne porovnej ~/moje-dane/plan.md --ucel doplatek --striktni
 ```
 
 `spocitej` ukáže [saldo daně](vystup.md#proč-přeplatek-nesnižuje-roční-daň) každé varianty.
@@ -69,11 +69,11 @@ Pro práci s ním za `./berne` uveďte příkaz, cestu a případné volby.
 | --- | --- | --- |
 | Najít otazníky a odhady | `otazky` | `--varianta "S darem"` |
 | Porovnat [výklady](scenare.md#porovnání-výkladů) zápočtu či derivátů | `vyklady` | `--ucel dan --obe-korekce` |
-| Ověřit úplnost pro svou otázku | `over` | `--ucel doplatek --prisne` |
+| Ověřit úplnost pro svou otázku | `over` | `--ucel doplatek --striktni` |
 | Dohledat původ údaje | `ukaz` | `--varianta "S darem"` |
 | Vidět roční výpočet nebo rozdíl | `spocitej` nebo `porovnej` | `--detail` |
 | Porovnat [ceny a platby s DPH](dph.md) | `dph` | `--formy --json` |
-| Porovnat [oba rodiče](propojene-scenare.md#kdo-uplatní-klárku) | `porovnej` | `--subjekt rodina --ucel dan --prisne` |
+| Porovnat [oba rodiče](propojene-scenare.md#kdo-uplatní-klárku) | `porovnej` | `--subjekt rodina --ucel dan --striktni` |
 | Projít [nabídku výplat](propojene-scenare.md#ze-které-firmy-vyplatit-zisk) | `zprava` | `--pruzkum "Výplaty" --html > ~/vyplaty.html` |
 | Spočítat navazující roky | `roky` | `--ucel odvody` |
 | Uložit přehled pro prohlížeč | `zprava` | `--html > ~/prehled.html` |

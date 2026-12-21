@@ -4,7 +4,7 @@ Příkazy spouštějte z kořene projektu po `./berne sestav`. Ukázky používa
 Pro vlastní výpočty nahraďte cestu k příkladu cestou k soukromému dokumentu.
 Při chybě zkontrolujte návratový kód a [diagnostiku](../../../doc/faq.md#řešení-problémů).
 Starší výstup může patřit jiné verzi scénáře. U scénářů DPFO zkontrolujte
-[účel a rozsah](../../../doc/scenare.md#stačí-údaje-pro-moji-otázku), například `--ucel tok --prisne`.
+[účel a rozsah](../../../doc/scenare.md#stačí-údaje-pro-moji-otázku), například `--ucel tok --striktni`.
 [Přehled příkazů a voleb](../../../doc/prikazy.md) rozlišuje roční scénář, propojený plán, řadu let a DPH.
 
 ## Od scénáře k výsledku
@@ -18,9 +18,9 @@ Starší výstup může patřit jiné verzi scénáře. U scénářů DPFO zkont
 | [Mzda, DPP a DPČ](../../../doc/vstup/prijmy.md#více-vztahů-a-dpč) | `./berne spocitej examples/scenare/prace.md --json` | Jeden člověk ve variantě. U dohod rozlište plátce, dny a výjimky z minima. |
 | Porovnat varianty | `./berne porovnej examples/scenare/osvc.md --ucel tok --json` | Porovnává se s přímým základem. Při změně počtu osob zkontrolujte, komu částky patří. |
 | [Ověřit opce a futures](../../../doc/kontrakty.md) | `./berne kontrakty examples/scenare/kontrakty.md --json` | Zkontrolujte `vynechane` a `celkem` u každé varianty. Pohyby jsou před daní. |
-| [Porovnat výklady](../../../doc/scenare.md#porovnání-výkladů) | `./berne vyklady examples/scenare/zapocet.md --ucel dan --prisne --obe-korekce` | U zápočtu porovnejte i samotný zápočet. Daň může vyjít stejně. |
+| [Porovnat výklady](../../../doc/scenare.md#porovnání-výkladů) | `./berne vyklady examples/scenare/zapocet.md --ucel dan --striktni --obe-korekce` | U zápočtu porovnejte i samotný zápočet. Daň může vyjít stejně. |
 | [Připravit zprávu](../../../doc/nastroje.md#zpráva-o-variantách) | `./berne zprava examples/scenare/osvc.md` | Vypíše Markdown, s `--html` stránku. Vyžaduje období bez odhadu parametrů. |
-| [Přenést nevyužitou ztrátu](../../../doc/vstup/roky.md#výpočet-přes-více-let) | `./berne roky examples/scenare/roky.md --ucel dan --prisne --json` | Jedna osoba, po sobě jdoucí roky. Čtěte `prenosy`, `ztraty`, `vstup` a `poznamky`. |
+| [Přenést nevyužitou ztrátu](../../../doc/vstup/roky.md#výpočet-přes-více-let) | `./berne roky examples/scenare/roky.md --ucel dan --striktni --json` | Jedna osoba, po sobě jdoucí roky. Čtěte `prenosy`, `ztraty`, `vstup` a `poznamky`. |
 | Předat zadání jinému programu | `./berne preloz examples/scenare/osvc.md` | Vstupní JSON uchová odkazy na základy a změny. |
 
 U výpočtu z hotového ročního JSON použijte `model/.lake/build/bin/berne-model --json examples/varianty.json`.
@@ -48,7 +48,7 @@ rok, nastavení korekcí a původ v `ukaz`. Pro přesun příjmů mezi roky pou�
 ## Propojený roční plán
 
 V [Markdownu se subjekty](../../../doc/scenare.md#propojený-plán) se při výpočtu zachovají všechny vazby.
-Příkaz `./berne porovnej examples/scenare/dite.md --subjekt rodina --ucel dan --prisne` posoudí součet daní.
+Příkaz `./berne porovnej examples/scenare/dite.md --subjekt rodina --ucel dan --striktni` posoudí součet daní.
 U [společníka](spolecnik.md) rozliš příjem z podílů po srážkách a celoroční tok včetně mezd.
 Pro [výplaty](../../../doc/fond-a-holding.md) použij `--ucel vyplaty`, pro daň jedné firmy `--ucel dppo`.
 Pro výsledek po dani použij `--ucel vysledek`. U průzkumu vybírá žebříček dvojice `subjekt` a `cil`

@@ -96,7 +96,7 @@ class ProofTests(ScenarioCase):
             self.assertIn("jen čistý model", text)
         group = "CzViews.Zdp.Dpfo.Derivatives.joint_le_separate"
         decision = "CzTax.Linked.Decision.common_optimal"
-        args = (PLAN, "--pruzkum", "Výplata", "--prisne")
+        args = (PLAN, "--pruzkum", "Výplata", "--striktni")
         result = json.loads(self.cli("vyklady", *args, "--json"))
         for doc in result["doklady"]:
             self.verify_receipt(doc)

@@ -34,7 +34,7 @@ OPTIONS = {
     "pruzkum": ("--pruzkum", "--survey"),
     "subjekt": ("--subjekt", "--subject"),
     "ucel": ("--ucel", "--purpose"),
-    "strict": ("--prisne", "--strict"),
+    "strict": ("--striktni", "--strict"),
     "predani": ("--predani", "--handover"),
     "souhrn": ("--souhrn", "--summary"),
     "vety": ("--vety", "--theorems"),
@@ -45,6 +45,8 @@ OPTIONS = {
     "base": ("--zaklad", "--base"),
     "fu": ("--fu", "--tax-office"),
 }
+
+RENAMED_OPTIONS = {"--prisne": OPTIONS["strict"][0]}
 
 
 def add_cli_command(group, key, **kwargs):

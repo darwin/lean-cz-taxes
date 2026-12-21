@@ -50,7 +50,7 @@ jako `0`. Než celou část vynecháte, zkontrolujte [výchozí chování](vstup
 Po doplnění a [sestavení modelu](rychly-start.md#instalace) ověřte, zda lze porovnat čistý tok.
 
 ```bash
-./berne over ~/moje-dane/2026/zivnost.md --ucel tok --prisne
+./berne over ~/moje-dane/2026/zivnost.md --ucel tok --striktni
 ./berne porovnej ~/moje-dane/2026/zivnost.md --ucel tok
 ```
 
@@ -110,14 +110,14 @@ jako s původním scénářem.
 
 ```bash
 mkdir -p ~/moje-dane/2026
-./berne snimek vytvor examples/scenare/osvc.md --ucel tok --prisne --vystup ~/moje-dane/2026/leden.json
+./berne snimek vytvor examples/scenare/osvc.md --ucel tok --striktni --vystup ~/moje-dane/2026/leden.json
 ./berne snimek porovnej ~/moje-dane/2026/leden.json
 ```
 
 První příkaz `berne` vytvoří nový soubor s přístupem jen pro vlastníka. Existující soubor
 nepřepíše. Bez `--vystup` vypíše celý snímek na standardní výstup. Přijímá i roční nebo víceletý
 vstupní JSON. U Markdownu použijte případně [volbu `--koren`](scenare.md#sdílené-podklady-a-odvozené-varianty).
-Při neúplných údajích pro zvolený účel `snimek vytvor --prisne --json` vrátí na chybovém výstupu stejná
+Při neúplných údajích pro zvolený účel `snimek vytvor --striktni --json` vrátí na chybovém výstupu stejná
 pole `chyby` a `kontrola` jako [přísná kontrola](scenare.md#stačí-údaje-pro-moji-otázku). Snímek nevznikne.
 
 Příkaz `snimek porovnej` s jedním souborem přepočítá původní zadání dnešním sestaveným programem.
@@ -156,7 +156,7 @@ volby v plánu. U zápočtu se uloží také přesné úhrny a seznam výkladů 
 Následující příkazy předpokládají existující soukromý adresář.
 
 ```bash
-./berne snimek vytvor examples/scenare/vyklady.md --vyklady --obe-korekce --ucel dan --prisne --vystup ~/moje-dane/vyklady.json
+./berne snimek vytvor examples/scenare/vyklady.md --vyklady --obe-korekce --ucel dan --striktni --vystup ~/moje-dane/vyklady.json
 ./berne snimek porovnej ~/moje-dane/vyklady.json --detail
 ```
 
@@ -216,7 +216,7 @@ Volba `--predani` přidá pro každý vybraný oddíl pole s nejnovějším date
 V JSON je najdete v `oddily[].posledniPotvrzeni` včetně zdroje, souboru a řádku.
 Bez výslovného data zůstane seznam prázdný. Datum potvrzení nemusí odpovídat poslední úpravě souboru.
 Pro změny vůči dřívějšímu stavu [porovnejte snímky](#co-se-od-ledna-změnilo).
-Skutečnost proti plánu ve stejném souboru ukáže `porovnej`. I bez otazníků prověřte účel pomocí `over --prisne`.
+Skutečnost proti plánu ve stejném souboru ukáže `porovnej`. I bez otazníků prověřte účel pomocí `over --striktni`.
 
 > Přečti si `skills/cz-taxes/SKILL.md` a můj plán v `~/moje-dane/2026/plan.md`.
 > Potvrzené úroky se změnily. Zachovej lednový odhad, přidej variantu s potvrzenou

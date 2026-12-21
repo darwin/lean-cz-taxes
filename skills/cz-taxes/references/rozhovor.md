@@ -64,7 +64,7 @@ V plánu i odpovědi pojmenuj vynechané obchody. Z dílčího výpočtu nevyvoz
 Jestli zbývá posoudit pouze seskupení, ověř, že dvě vymezené skupiny mají v obou hypotézách stejné
 zdanitelné příjmy i výdaje, nepřekrývají se a nesdílejí druh s jinými příjmy. Pro jednotlivce v jednom
 roce 2024–2027 zapiš [obě skupiny](../../../examples/scenare/vyklady.md) bez `volbaVykladu` a bez
-`ostatni.derivaty`. Spusť `./berne vyklady CESTA.md --ucel dan --prisne --obe-korekce --json`.
+`ostatni.derivaty`. Spusť `./berne vyklady CESTA.md --ucel dan --striktni --obe-korekce --json`.
 Při návratu využij [snímek porovnání](../../../doc/podklady.md#snímek-porovnání-výkladů).
 
 Začni dopadem na otázku uživatele. Ukaž rozdíl v dani, zůstatcích ztrát a zvlášť vliv korekcí.
@@ -92,7 +92,7 @@ nepotvrzené položky `broker.potvrzeni`. U [ručního seznamu](../../../doc/vst
 použij `prijemPresne` nebo `danPresne` místo odpovídající celé částky. Při `vydajePresne` zadej
 `prijemPresne` před výdaji. Smluvní limit neodečítej od zahraniční daně předem.
 
-V `otazky` odliš `otevreneVyklady` od `chybi`. Spusť `vyklady --ucel dan --prisne --obe-korekce --json`.
+V `otazky` odliš `otevreneVyklady` od `chybi`. Spusť `vyklady --ucel dan --striktni --obe-korekce --json`.
 Ukaž `zapocet`, `danPoBonusu` a které postupy vyšly shodně. Změnu koeficientu vysvětli zvlášť.
 Pro běžný výpočet nebo EPO si nech za stát a základ potvrdit celé Kč se zdrojem. Hypotézy neukládej
 jako potvrzené částky, ani když vyjde stejná daň.

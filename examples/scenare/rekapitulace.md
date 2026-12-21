@@ -62,8 +62,8 @@ varianta Rekapitulace
 
 <!-- overit -->
 ```bash
-./berne kontrakty examples/scenare/rekapitulace.md --prisne
-./berne over examples/scenare/rekapitulace.md --ucel dan --prisne
+./berne kontrakty examples/scenare/rekapitulace.md --striktni
+./berne over examples/scenare/rekapitulace.md --ucel dan --striktni
 ```
 
 Výsledek má 21 pohybů a 14 ověřených mezisoučtů. Zůstatky jsou 1 397,58 EUR, 258,0000000001 USD

@@ -92,7 +92,7 @@ class PresentationTests(TerminalCase):
             self.assertIn("existuje", self.cli(*call, error=True))
             self.assertEqual(path.read_text(encoding="utf-8"), "Původní")
         missing = self.root / "bez-výsledku.md"
-        self.cli("zprava", OSVC, "--ucel", "doplatek", "--prisne", "--vystup", missing, error=True)
+        self.cli("zprava", OSVC, "--ucel", "doplatek", "--striktni", "--vystup", missing, error=True)
         self.assertFalse(missing.exists())
 
     def test_paid_cash_requires_matching_balances(self):

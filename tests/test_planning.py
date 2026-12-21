@@ -43,14 +43,14 @@ varianta "Bez" z "Plán"
         self.assertEqual(b["puvod"]["odpocty.dary"]["potvrzeno"], "2027-01-30")
         self.assertNotIn("odpocty.dary", c["puvod"])
         self.assertIn("Spolek, potvrzeno 2027-01-30", self.cli("ukaz", path))
-        flags = ("--ucel", "dan", "--prisne")
+        flags = ("--ucel", "dan", "--striktni")
         control = self.result("over", path, *flags)["kontrola"]
         self.assertEqual([n["id"] for n in control["upozorneni"]], ["vstup.odhad"])
         self.assertEqual(control, self.result("spocitej", path, *flags)["kontrola"])
         report = self.cli("zprava", path, *flags)
         self.assertIn("vstup.odhad", report)
         self.assertEqual(self.standalone("report.py", path, *flags), report)
-        strict = ("--ucel", "odvody", "--prisne")
+        strict = ("--ucel", "odvody", "--striktni")
         self.assertEqual(self.result("snimek", "vytvor", path, *strict, error=True),
                          self.result("over", path, *strict, error=True))
         raw = self.cli("preloz", path)
@@ -72,7 +72,7 @@ varianta Potvrzení z Odhad
         self.assertEqual(after["odhady"], [])
         plan, final = compile_document(path).sections
         self.assertEqual([v.sources["odpocty.uroky"].file for v in (plan, final)], [shared.name, path.name])
-        result = self.result("spocitej", path, "--prisne", "--ucel", "dan")
+        result = self.result("spocitej", path, "--striktni", "--ucel", "dan")
         self.assertEqual([x["hodnota"] for x in result["kontrola"]["polozky"]], [31236, 29886])
         # Popis v proze ani jmeno varianty nenahradi oznaceni odhadu u castky.
         shared.write_text("Odhad úroků\n" + shared.read_text().replace("~36000", "36000"))
@@ -99,7 +99,7 @@ varianta "Jiná"
         self.assertEqual(selected[0], {"nazev": "S potvrzením", "zamestnani": 600000, "odpocty": {"dary": 10000}})
         self.assertEqual(selected[1]["zaklad"], "S potvrzením")
         self.assertEqual(len(selected), 3)
-        check = self.result("over", path, "--pripravene", "--ucel", "dan", "--prisne")
+        check = self.result("over", path, "--pripravene", "--ucel", "dan", "--striktni")
         self.assertEqual([v["nazev"] for v in check["kontrola"]["vynechane"]], ["Neznámá", "Také čeká"])
         single, = self.result("spocitej", path, "--varianta", "Další")["varianty"]
         self.assertEqual(single["nazev"], "Další")
@@ -135,7 +135,7 @@ rok 2026 z 2025
         source = self.write('rok 2026\nvarianta "Plán"\nzamestnani = ~600000 zdroj "Rozpočet"\n'
                             'varianta "Bez údajů"\nzamestnani = ?')
         a, b = self.root / "plan.json", self.root / "potvrzeno.json"
-        flags = ("--varianta", "Plán", "--ucel", "dan", "--prisne")
+        flags = ("--varianta", "Plán", "--ucel", "dan", "--striktni")
         self.cli("snimek", "vytvor", source, *flags, "--vystup", a)
         self.assertEqual(json.loads(a.read_bytes())["udaje"][0]["zamestnani"]["zdroj"], "Rozpočet")
         source.write_text(source.read_text(encoding="utf-8").replace('~600000 zdroj "Rozpočet"',
@@ -197,7 +197,7 @@ varianta "Bez daru" z "Čekám"
         self.assertEqual(a["puvod"]["odpocty.dary"]["zdroj"], "Rozpočet")
         self.assertEqual(a["puvod"]["odpocty.dary"]["soubor"], "rok.json")
         self.assertNotIn("odpocty.dary", b["puvod"])
-        result = self.result("roky", path, "--ucel", "dan", "--prisne")
+        result = self.result("roky", path, "--ucel", "dan", "--striktni")
         self.assertEqual([x["hodnota"] for x in result["kontrola"]["polozky"]], [57660, 59160])
         self.assertEqual([n["id"] for n in result["kontrola"]["upozorneni"]], ["vstup.odhad"])
         frozen.write_bytes(frozen.read_bytes().replace(b"600000", b"600001", 1))
@@ -253,7 +253,7 @@ class DiaryTests(PlanningCase):
         self.timeline = self.root / "vyhled.md"
 
     def test_visits(self):
-        flags = ("--ucel", "odvody", "--prisne")
+        flags = ("--ucel", "odvody", "--striktni")
         parts = self.plan.read_text(encoding="utf-8").split("\n## ")
         self.assertEqual(len(parts), 6)
         previous = []
@@ -276,12 +276,12 @@ class DiaryTests(PlanningCase):
             amount = "—" if delta is None else ("+" if delta > 0 else "−") + crowns(abs(delta))
             self.assertIn(f"| {item['nazev']} | {crowns(item['hodnota'])} | {amount} |", self.text)
         for path, name, due in [(self.root / "2025/skutecnost.md", "Finální", 5160), (self.plan, "Skutečnost", 5583)]:
-            control = self.result("over", path, "--varianta", name, "--ucel", "doplatek", "--prisne")["kontrola"]
+            control = self.result("over", path, "--varianta", name, "--ucel", "doplatek", "--striktni")["kontrola"]
             self.assertEqual(control["polozky"][0]["hodnota"], due)
             self.assertIn(crowns(due), self.text)
 
     def test_live_and_frozen(self):
-        flags = ("--ucel", "odvody", "--prisne")
+        flags = ("--ucel", "odvody", "--striktni")
         live = self.result("roky", self.timeline, *flags)
         self.assertEqual(live["soucet"]["odvody"], 473082)
         self.assertEqual(json.loads(self.standalone("years.py", self.timeline, *flags, "--json")), live)

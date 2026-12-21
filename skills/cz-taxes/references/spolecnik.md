@@ -74,7 +74,7 @@ Ujisti se, že uživatel chce skutečně minimalizovat tuto výplatu. Může mu 
 Pro [cíl výplaty](../../../doc/propojene-scenare.md#změní-výklad-výběr-firmy) ulož obě skupiny a pohyby
 u stejné osoby. V průzkumu vypiš názvy kandidátů a ID firem. Změnu soukromých investic proveď předem
 ve společném základu. Zachovej původní řádky i ID. Pro obě hypotézy použij
-`./berne vyklady PLÁN.md --pruzkum NÁZEV --subjekt ja --ucel tok --obe-korekce --prisne --json`.
+`./berne vyklady PLÁN.md --pruzkum NÁZEV --subjekt ja --ucel tok --obe-korekce --striktni --json`.
 
 1. Začni odpovědí, zda se výběr změní. V `zavery` ověř každý režim korekcí zvlášť. Odklad rozhodnutí
    o seskupení pro tento plán doporuč jen při stejném `jedinySpolecny` ve všech požadovaných režimech.
@@ -96,9 +96,9 @@ ani účetní výsledek. Při změně jedné firmy zachovej druhou i původní v
 
 | Co kontroluješ | Příklad pro ID `ja` a `prvni` |
 | --- | --- |
-| Přijaté podíly po srážkách | `./berne spocitej PLÁN.md --subjekt ja --ucel vyplaty --prisne --json` |
-| Osobní tok za celý rok včetně mezd | `./berne spocitej PLÁN.md --subjekt ja --ucel tok --prisne --json` |
-| Výsledek firmy po dani | `./berne spocitej PLÁN.md --subjekt prvni --ucel vysledek --prisne --json` |
+| Přijaté podíly po srážkách | `./berne spocitej PLÁN.md --subjekt ja --ucel vyplaty --striktni --json` |
+| Osobní tok za celý rok včetně mezd | `./berne spocitej PLÁN.md --subjekt ja --ucel tok --striktni --json` |
+| Výsledek firmy po dani | `./berne spocitej PLÁN.md --subjekt prvni --ucel vysledek --striktni --json` |
 
 Čti [výsledky podle ID](../../../doc/vystup.md#výsledky-propojeného-plánu). Ukaž, kolik dostane člověk,
 kolik firma rozdělí všem a kolik z toho připadne ostatním hrubého. Při změně mzdy doplň náklad firmy

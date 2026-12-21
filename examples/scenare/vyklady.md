@@ -31,8 +31,8 @@ nestačí na porovnání odvodů včetně pojistného zaměstnance.
 
 <!-- overit -->
 ```bash
-./berne spocitej examples/scenare/vyklady.md --ucel dan --prisne
-./berne vyklady examples/scenare/vyklady.md --ucel dan --prisne --obe-korekce
+./berne spocitej examples/scenare/vyklady.md --ucel dan --striktni
+./berne vyklady examples/scenare/vyklady.md --ucel dan --striktni --obe-korekce
 ./berne zprava examples/scenare/vyklady.md --vyklady --ucel dan --obe-korekce --html
 ```
 

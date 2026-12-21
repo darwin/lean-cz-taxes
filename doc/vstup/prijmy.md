@@ -253,7 +253,7 @@ Nepředávejte celý původní výpis s čísly účtů. Příklady mají smyšl
 <!-- overit -->
 ```bash
 ./berne ukaz examples/scenare/broker-csv.md
-./berne spocitej examples/scenare/broker-csv.md --ucel dan --prisne --json
+./berne spocitej examples/scenare/broker-csv.md --ucel dan --striktni --json
 ./berne katalog varianta broker.udalosti.duben.srazka --json
 ```
 

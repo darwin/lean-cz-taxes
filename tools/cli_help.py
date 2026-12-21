@@ -6,6 +6,8 @@ import json
 import re
 import sys
 
+from cli_names import RENAMED_OPTIONS
+
 
 def decimal_amount(text):
     """Chybu cisla vrati argparse i s nazvem prislusne volby."""
@@ -66,6 +68,13 @@ class CliParser(argparse.ArgumentParser):
     def __init__(self, **options):
         super().__init__(formatter_class=HelpFormatter, add_help=False, **options)
         self.add_argument("-h", "--help", action="help", help="zobrazit nápovědu a skončit")
+
+    def _parse_optional(self, arg_string):
+        # Hodnoty za -- sem argparse neposila. Radime jen tam, kde nova volba plati.
+        replacement = RENAMED_OPTIONS.get(arg_string)
+        if replacement and replacement in self._option_string_actions:
+            self.usage_error(f"Volba {arg_string} už neplatí. Použijte {replacement}.")
+        return super()._parse_optional(arg_string)
 
     def add_cash_option(self):
         self.add_argument("--tok", choices=("auto", "prijato", "zaplaceno", "beze-zmeny"), default="auto",

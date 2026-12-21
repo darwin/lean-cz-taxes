@@ -29,7 +29,7 @@ varianta Srážky
 
 <!-- overit -->
 ```bash
-./berne kontrakty examples/scenare/srazky.md --prisne
+./berne kontrakty examples/scenare/srazky.md --striktni
 ```
 
 Kontrola sečte šest pohybů a ověří zůstatek 95,20 EUR. U společného mezisoučtu uvidíte v JSON

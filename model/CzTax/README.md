@@ -41,7 +41,7 @@ lake exe berne-model ../examples/varianty.json
 | Které vlastnosti ověřil Lean? | `berne-model vety` vrátí celý katalog. Doklad obsahuje [výběr pro použitá pravidla](../../doc/vystup.md#věty-k-použitým-pravidlům). |
 
 Pro kontrolu, zda jsou údaje pro zamýšlené srovnání úplné, použijte
-[`berne over` s volbami `--ucel` a `--prisne`](../../doc/scenare.md#stačí-údaje-pro-moji-otázku).
+[`berne over` s volbami `--ucel` a `--striktni`](../../doc/scenare.md#stačí-údaje-pro-moji-otázku).
 Například pojistné, které model pro daný vstup nepočítal, má v `castky` hodnotu `null`
 a do součtu odvodů nevstoupí.
 

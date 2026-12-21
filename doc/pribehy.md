@@ -78,8 +78,8 @@ protože chybí sražené zálohy. K zodpovězení otázky je uživatel nepotře
 <!-- overit -->
 ```bash
 ./berne ukaz examples/scenare/domacnost.md
-./berne porovnej examples/scenare/domacnost.md --ucel dan --prisne
-./berne spocitej examples/scenare/domacnost.md --ucel dan --prisne
+./berne porovnej examples/scenare/domacnost.md --ucel dan --striktni
+./berne spocitej examples/scenare/domacnost.md --ucel dan --striktni
 ```
 
 | Co sledujete | Prodej za 100 000 Kč | O korunu víc |
@@ -114,7 +114,7 @@ chybějí podklady k přehledům. Agent o tom ví z poznámek výpočtu.
 
 <!-- overit -->
 ```bash
-./berne roky examples/scenare/roky.md --ucel dan --prisne
+./berne roky examples/scenare/roky.md --ucel dan --striktni
 ./berne ukaz examples/scenare/roky.md --json
 ```
 

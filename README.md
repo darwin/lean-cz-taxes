@@ -70,7 +70,7 @@ V [rychlém startu](doc/rychly-start.md) si můžete nejdřív vyzkoušet přid�
 Bloky s údaji označte [značkou `berne`](doc/scenare.md#jak-se-zapisují-vstupy). Mezi ně můžete psát poznámky.
 Podklady můžete sdílet mezi variantami a [propojit několik let](doc/scenare.md#nezávislé-roky-a-řada-let).
 Před rozhodnutím zkontrolujte, [zda máte podklady pro svou otázku](doc/scenare.md#stačí-údaje-pro-moji-otázku).
-Příkaz `./berne over examples/scenare/osvc.md --ucel tok --prisne` hlídá i vynechané pojistné.
+Příkaz `./berne over examples/scenare/osvc.md --ucel tok --striktni` hlídá i vynechané pojistné.
 [Snímek výpočtu](doc/podklady.md#snímek-výpočtu) umožní po aktualizaci modelu zopakovat původní zadání.
 Dokumenty a výstupy se skutečnými údaji ukládejte **mimo tento veřejný repozitář**.
 
