@@ -1,0 +1,115 @@
+# What Lean proves
+
+[English overview](../README.md#english-overview) · [Documentation in Czech](README.md) ·
+[Verification](overeni.md) · [Limits of the model](hranice-modelu.md)
+
+lean-cz-taxes writes Czech tax and insurance rules as executable functions in Lean 4. The theorems talk about
+the same functions that compute your result. This page separates what Lean proves from what we check in other ways
+and from what we assume.
+
+**A proof shows that a property follows from the model. It does not show that the model reads the statute correctly.**
+
+## Four kinds of evidence
+
+| Question | What answers it | What stays open |
+| --- | --- | --- |
+| Does the rule behave as claimed? | A theorem checked by the Lean kernel | Whether the rule says what the statute says |
+| Is the quoted text in the statute? | [A script](../tools/check_quotes.py) compares every quotation with the official [e-Sbírka](https://opendata.eselpoint.cz/) text in force in the given period and looks up statutory amounts in the quotations | Whether we understood the text |
+| Do others get the same number? | [Recorded cases](overeni.md#přehled-a-pokrytí) from official forms, official examples, exams and teaching materials | Every situation without a recorded case |
+| What did we decide ourselves? | `-- MODEL:` notes in the code, the [limits of the model](hranice-modelu.md) and [open legal questions](otazky.md) | Whether a tax office or a court would agree |
+
+<!-- rozsah:zacatek -->
+
+| Evidence | Count | What is counted |
+| --- | ---: | --- |
+| Theorems | 309 | Public theorems, 174 with parameters and 135 about concrete cases |
+| Rules | 453 | Lean declarations backed by a quotation of the rule, including constants |
+| Quotations | 1490 | Verbatim excerpts, including conditions and provisions left out of the model |
+| Outside cases | 356 | Synthetic inputs with a published result, including explained differences |
+
+<!-- rozsah:konec -->
+
+The counts show how much we check. They do not measure how much of Czech tax law the model covers.
+A case that differs from the model keeps the published value together with the reason for the difference.
+
+## What is proved
+
+Theorems cover selected properties, not the whole calculation. These examples show the range.
+
+- **Every turnover in a range.** For each year from 2021 to 2027,
+  [`trade_flat_cheaper_iff`](../model/CzLaw/Zdp/PausalniRezim/TradeBoundary.lean) gives the exact turnover from which
+  the first band of the flat-rate regime costs less than ordinary taxation. It holds for every whole-crown turnover
+  the band allows, for a trade with 60% flat expenses, the basic credit and no other income.
+- **Cliffs.** In [`securities_break_even`](../model/CzLaw/Zdp/Dpfo/Cliffs.lean), an employee who earns CZK 600,000 in 2026 sells shares bought for CZK
+  50,000. Selling them for any amount from CZK 100,001 to CZK 108,819 leaves less money after income tax than selling
+  them for CZK 100,000.
+- **Bounds.** Depreciation never exceeds the purchase price ([`total_le_price`](../model/CzLaw/Zdp/Odpisy/Model.lean)). The credit for foreign tax never
+  exceeds the foreign tax paid ([`foreignCredit_le_paid`](../model/CzLaw/Zdp/Dpfo/ForeignCredit.lean)).
+- **Deadlines.** For every day from 2020 to 2028, moving a deadline off a weekend or public holiday ends on a working
+  day ([`last_day_is_working`](../model/CzLaw/DanovyRad/Deadlines/Model.lean)).
+- **Open legal questions.** Where the law allows several readings, [CzViews](../model/CzViews/README.md) computes them side by side. For two groups
+  of derivatives, [`equal_iff`](../model/CzViews/Zdp/Dpfo/Theorems.lean) states exactly when joint and separate grouping give the same tax base, and
+  `opposite_signs` gives the difference.
+
+This one says that an employee without children who earns more in 2026 never ends up more than CZK 22 worse off
+after income tax. Insurance contributions are not part of the statement.
+
+<!-- overit -->
+```lean
+import CzLaw
+
+open CzLaw.Zdp.Dpfo
+
+example (x : Personal) (noChildren : x.children = []) {e e' : Int} (h0 : 0 ≤ e) (more : e ≤ e') :
+    employeeCash e x - 22 ≤ employeeCash e' x :=
+  employee_more_pays x noChildren h0 more
+
+#print axioms employee_more_pays
+```
+
+[More theorems with concrete amounts](vysledky.md) are described in Czech.
+
+## What the model does with time and missing facts
+
+- **Rules belong to a period.** Each year from 2020 to 2027 has its own cited parameters. When a cited provision changes
+  during a year, the check requires a quotation of every version in force in that year.
+- **An estimate is not law.** A year without enacted parameters runs on an explicit [`Assumption`](../model/CzLaw/Zdp/Dpfo/Params.lean), which carries no
+  citation. Theorems about enacted years do not apply to it.
+- **Unknown stays unknown.** While a deciding fact is missing, the exemption for profit shares between companies returns
+  `unknown` instead of a tax result ([`parentRelief`](../model/CzLaw/Zdp/Dppo/Payments.lean)).
+
+## What the proofs leave out
+
+- **Reading the law.** The choice of rules, their translation into Lean and the legal classification of your facts.
+- **Input and presentation.** Python compiles scenarios, carries values between years and formats reports.
+  Reading JSON happens in Lean. We test these steps but have not proved them.
+- **Corrections after official forms.** By default, annual personal income tax applies [corrections](../model/CzFixes/README.md) observed in
+  electronic tax returns. Theorems in `CzLaw` describe the calculation without them. The corrections have their own
+  theorems, and a [receipt](vystup.md#věty-k-použitým-pravidlům) marks the scope of each one.
+- **The compiled program.** The kernel checks the definitions. Running them as `berne-model` also relies on the Lean
+  compiler.
+
+## What the proofs rest on
+
+Every declaration in the model's libraries, including private helper steps, may depend only on Lean's standard axioms
+`propext`, `Quot.sound` and `Classical.choice`. [The build](../model/CzTax/Proofs.lean) fails on `sorry`, on any axiom
+of our own and on `native_decide`, which trusts the compiler instead of the kernel. The model uses no Lean packages
+beyond the standard distribution.
+
+## Who writes the model
+
+Language models write it, including the proofs. Commits that change the model name the language model that wrote them.
+The kernel, the quotation check and the recorded cases catch many mistakes. A rule can still pass all of them
+and misread the statute, so we list assumptions and open questions next to the results.
+
+## Check it yourself
+
+[Installation](rychly-start.md#instalace) is described in Czech. From the root of the repository, the first command checks every proof and its
+axioms. The second lists the theorems with their location and kind. The third also runs the quotation check, the
+recorded cases and all other local tests.
+
+```bash
+./berne build
+model/.lake/build/bin/berne-model vety
+just check
+```

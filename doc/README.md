@@ -52,6 +52,7 @@
 - [Pokrytí podle roku](overeni.md#pokrytí-podle-roku) ukazuje, které formuláře a období už máme ověřené.
 - [Výsledky ověření](overeni.md#přehled-a-pokrytí) shrnují porovnání s formuláři a nezávislými příklady.
 - [Výkladové otázky](otazky.md) zachycují otevřené problémy i zdůvodnění zvolených postupů.
+- [What Lean proves](what-lean-proves.md) anglicky vysvětluje, co je dokázané, co kontrolujeme jinak a co předpokládáme.
 
 ## Jak je projekt postavený
 

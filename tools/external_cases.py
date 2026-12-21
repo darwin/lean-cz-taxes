@@ -459,16 +459,25 @@ def summary(sources, touched, rows, rules):
 
 
 def project_scope(sources, rules, quotes, proofs):
+    """Tytez pocty pro README a pro anglickou stranku o dukazech."""
     general = sum(p["druh"] == "obecna" for p in proofs.values())
+    examples = len(proofs) - general
     cases = sum(s["pripady"] for s in sources)
-    return ["| Co ověřujeme | Počet | Co počítáme do přehledu |",
-            "| --- | ---: | --- |",
-            f"| [Pravidla](doc/overeni.md#citace) | {len(rules)} | Deklarace s citací pravidla včetně konstant |",
-            f"| [Důkazy](doc/overeni.md#věty) | {len(proofs)} | Veřejné věty v Leanu, z toho {general} obecných a "
-            f"{len(proofs) - general} konkrétních příkladů |",
-            f"| [Citace](doc/overeni.md#citace) | {len(quotes)} | Úryvky porovnávané s e-Sbírkou včetně podmínek a výluk |",
-            f"| [Vnější případy](doc/overeni.md#přehled-a-pokrytí) | {cases} | Syntetická zadání s doloženým výsledkem "
-            "včetně vysvětlených odchylek |"]
+    czech = ["| Co ověřujeme | Počet | Co počítáme do přehledu |",
+             "| --- | ---: | --- |",
+             f"| [Pravidla](doc/overeni.md#citace) | {len(rules)} | Deklarace s citací pravidla včetně konstant |",
+             f"| [Důkazy](doc/overeni.md#věty) | {len(proofs)} | Veřejné věty v Leanu, z toho {general} obecných a "
+             f"{examples} konkrétních příkladů |",
+             f"| [Citace](doc/overeni.md#citace) | {len(quotes)} | Úryvky porovnávané s e-Sbírkou včetně podmínek a výluk |",
+             f"| [Vnější případy](doc/overeni.md#přehled-a-pokrytí) | {cases} | Syntetická zadání s doloženým výsledkem "
+             "včetně vysvětlených odchylek |"]
+    english = ["| Evidence | Count | What is counted |",
+               "| --- | ---: | --- |",
+               f"| Theorems | {len(proofs)} | Public theorems, {general} with parameters and {examples} about concrete cases |",
+               f"| Rules | {len(rules)} | Lean declarations backed by a quotation of the rule, including constants |",
+               f"| Quotations | {len(quotes)} | Verbatim excerpts, including conditions and provisions left out of the model |",
+               f"| Outside cases | {cases} | Synthetic inputs with a published result, including explained differences |"]
+    return czech, english
 
 
 def update_block(path, begin, finish, doc, write):
@@ -493,9 +502,10 @@ def main(arguments):
     quotes = law_quotes()["quotes"]
     rules = rule_declarations(quotes)
     lines, doc = summary(sources, touched, rows, rules)
-    overview = project_scope(sources, rules, quotes, json.loads(run("vety")))
+    czech, english = project_scope(sources, rules, quotes, json.loads(run("vety")))
     update_block(DOC, DOC_START, DOC_END, doc, bool(arguments))
-    update_block(ROOT / "README.md", "<!-- rozsah:zacatek -->", "<!-- rozsah:konec -->", overview, bool(arguments))
+    for path, overview in ((ROOT / "README.md", czech), (ROOT / "doc/what-lean-proves.md", english)):
+        update_block(path, "<!-- rozsah:zacatek -->", "<!-- rozsah:konec -->", overview, bool(arguments))
     print("\n".join(lines))
 
 

@@ -24,10 +24,12 @@ class RecordTests(unittest.TestCase):
         quotes = [dict(kind="rule", ids=["a", "b"]), dict(kind="rule", ids=["a"]), dict(kind="input", ids=["c"])]
         rules = rule_declarations(quotes)
         self.assertEqual(rules, {"a", "b"})
-        lines = project_scope([dict(pripady=2), dict(pripady=3)], rules, quotes,
-                              {"a": dict(druh="obecna"), "b": dict(druh="priklad")})
-        self.assertEqual([line.split("|")[2].strip() for line in lines[2:]], ["2", "2", "3", "5"])
-        self.assertIn("1 obecných a 1 konkrétních", lines[3])
+        czech, english = project_scope([dict(pripady=2), dict(pripady=3)], rules, quotes,
+                                       {"a": dict(druh="obecna"), "b": dict(druh="priklad"), "c": dict(druh="obecna")})
+        self.assertEqual([line.split("|")[2].strip() for line in czech[2:]], ["2", "3", "3", "5"])
+        self.assertEqual([line.split("|")[2].strip() for line in english[2:]], ["3", "2", "3", "5"])
+        self.assertIn("2 obecných a 1 konkrétních", czech[3])
+        self.assertIn("2 with parameters and 1 about concrete cases", english[2])
 
     def test_linked_sources(self):
         for file, field in [("podnikmag-fond", "majetek"), ("poradce-holding", "rezie"), ("pohoda-fond", "srazka")]:
