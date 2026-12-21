@@ -10,6 +10,9 @@ description: Sestav, aktualizuj a porovnej soukromé scénáře českých daní,
 Uživatel může začít jedinou větou. Zjisti, co chce rozhodnout, za který rok a komu mají peníze zůstat.
 Pokud už má plán, přečti ho i s podklady. Na známé údaje se znovu neptej. Když lze rovnou počítat, počítej.
 
+- Pro [rok 2024](../../doc/hranice-modelu.md#rok-2024) použij přímo vyhlášené období. Vysvětli,
+  že případné korekce podle formulářů nejsou pro tento rok ověřené. Ukaž i čistý výpočet,
+  pokud korekce mění výsledek. Registraci k DPH a výpočet z dokladů lze zadat od roku 2025.
 - Pokud má uživatel přepočet zahraničních příjmů a daně na haléře a váhá nad celými Kč, nabídni
   [porovnání zápočtu](../../doc/vstup/prijmy.md#porovnání-celých-korun). Ukaž zvlášť změnu zápočtu
   a výsledné daně. Pro EPO vyžádej potvrzené částky.

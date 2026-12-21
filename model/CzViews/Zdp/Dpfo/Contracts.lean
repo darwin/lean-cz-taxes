@@ -50,7 +50,7 @@ def Policy.spec (choice : Policy) : ViewSpec :=
       "Stejně jako podle plnění, navíc s výdajem za izolovanou propadlou opci ve zbytkovém druhu.")
   { id := "derivatives.contracts." ++ slug
     question := "derivatives.contracts"
-    title, premise, revision := if choice == .allCosts then 3 else 4, years := [2025, 2026, 2027]
+    title, premise, revision := if choice == .allCosts then 3 else 4, years := CzLaw.Zdp.Dpfo.Params.all.map (·.year)
     support := if choice == .mechanism then "hypoteza" else "modelovyPokus"
     sources := [support choice, ⟨"doc/derivaty.md#převod-koupeného-práva", "2026-12-20",
       "Při doloženém převodu přiřazujeme pořizovací cenu a související poplatky k příjmu z převodu."⟩,
@@ -132,9 +132,9 @@ def project (year : Nat) (positions : List Position) (additional : DerivativeInc
   for p in positions do
     if p.physical then lots := (← p.lot (p.attaches policy)) :: lots
     -- Drivejsi nabyti lze dolozit pro cenu a dobu drzby. Dan za takovy rok nepocitame.
-    if p.events.any (fun e => (!p.physical && e.year < 2025) || e.year > 2027 ||
-        e.fees.any (fun f => (!p.physical && f.paid.year.toInt < 2025) || f.paid.year.toInt > 2027)) then
-      throw s!"{p.opening.contract}: mimo podporované roky 2025–2027."
+    if p.events.any (fun e => (!p.physical && e.year < 2024) || e.year > 2027 ||
+        e.fees.any (fun f => (!p.physical && f.paid.year.toInt < 2024) || f.paid.year.toInt > 2027)) then
+      throw s!"{p.opening.contract}: mimo podporované roky 2024–2027."
   let rows := positions.flatMap (·.entries policy)
   let other : List Entry := if additional.proceeds == 0 && additional.cost == 0 then []
     else [⟨"broker.dalsiZbytkove", "", "", "další příjmy", year, .residual, additional⟩]

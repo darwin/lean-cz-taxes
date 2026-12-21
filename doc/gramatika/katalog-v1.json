@@ -79,7 +79,7 @@
         "rustPrumerneMzdy": {"typ": "procenta", "priVynechani": "Vyžaduje pevnou částku.", "vylucuje": ["prumernaMzda"], "popis": "Procenta za rok jako číslo bez znaku %."},
         "minimalniMzda": {"typ": "kladneKc", "priVynechani": "Odvozeno z výchozího roku a růstu.", "vylucuje": ["rustMinimalniMzdy"]},
         "rustMinimalniMzdy": {"typ": "procenta", "priVynechani": "Vyžaduje pevnou částku.", "vylucuje": ["minimalniMzda"], "popis": "Procenta za rok jako číslo bez znaku %."},
-        "rozhodnyPrijemDohody": {"typ": "kc", "priVynechani": "Odvozeno při odhadu."}
+        "rozhodnyPrijemDohody": {"typ": "kc", "priVynechani": "Podle pravidel roku 2024 pevná hranice, od roku 2025 odvozeno z odhadu průměrné mzdy."}
       }
     },
     "pruzkum": {
@@ -124,7 +124,7 @@
       "zdroj": "model/CzTax/Variants.lean",
       "rozsiruje": "dpfo",
       "pole": {
-        "broker": {"typ": "broker", "priVynechani": "Bez výpisu.", "vylucuje": ["spoluprace"], "popis": "Jedna osoba za rok 2025 až 2027. Odvozené částky nezadávejte také ručně."},
+        "broker": {"typ": "broker", "priVynechani": "Bez výpisu.", "vylucuje": ["spoluprace"], "popis": "Jedna osoba za rok 2024 až 2027. Odvozené částky nezadávejte také ručně."},
         "volbaVykladu": {"typ": "volbaVykladu", "priVynechani": "Bez volby lze jen porovnat výklady skupin či kontraktů.", "vylucuje": ["spoluprace"]},
         "spoluprace": {"typ": "spoluprace", "priVynechani": "Nezadáno.", "popis": "Jen samostatný rok. V propojeném plánu použijte domacnost.spoluprace."}
       }
@@ -460,7 +460,7 @@
     },
     "skupinaDerivatu": {
       "zdroj": "model/CzTax/ViewInput.lean",
-      "pravidlo": "Jeden investor za rok 2025–2027 samostatně nebo v propojeném plánu bez spolupráce manželů. Dvě nepřekrývající se skupiny, stejná zdanitelnost i výdaje v obou hypotézách. Bez zaměstnaneckých opcí.",
+      "pravidlo": "Jeden investor za rok 2024–2027 samostatně nebo v propojeném plánu bez spolupráce manželů. Dvě nepřekrývající se skupiny, stejná zdanitelnost i výdaje v obou hypotézách. Bez zaměstnaneckých opcí.",
       "rozsiruje": "uhrnyDerivatu",
       "pole": {
         "vymezeni": {"typ": "text", "povinne": true, "popis": "Které obchody patří do této skupiny. Bez překryvu s druhou skupinou."}
@@ -470,7 +470,7 @@
       "zdroj": "model/CzTax/Input.lean",
       "pole": {
         "derivaty": {"typ": "derivaty", "priVynechani": "Bez ručního úhrnu.", "vylucuje": ["skupinyDerivatu"], "popis": "Posouzené roční úhrny jednoho druhu v § 10. Jednotlivé obchody model nezařazuje."},
-        "skupinyDerivatu": {"typ": {"mapa": "skupinaDerivatu", "klic": "id"}, "priVynechani": "Bez porovnání výkladů.", "vylucuje": ["derivaty"], "popis": "Právě dvě vymezené skupiny se stejnou zdanitelností v obou hypotézách. Jeden investor v ročním plánu 2025–2027, i s firmami."},
+        "skupinyDerivatu": {"typ": {"mapa": "skupinaDerivatu", "klic": "id"}, "priVynechani": "Bez porovnání výkladů.", "vylucuje": ["derivaty"], "popis": "Právě dvě vymezené skupiny se stejnou zdanitelností v obou hypotézách. Jeden investor v ročním plánu 2024–2027, i s firmami."},
         "cpPrijmy": {"typ": "halere", "vychozi": 0},
         "cpNaklady": {"typ": "halere", "vychozi": 0},
         "cpBezTestu": {"typ": "halere", "vychozi": 0, "popis": "Pouze zdanitelné příjmy z převodů cenných papírů bez nároku na hodnotové osvobození. Opce, futures ani jiné deriváty sem nepatří."},
@@ -483,7 +483,7 @@
         "kryptoBezTestu": {"typ": "halere", "vychozi": 0, "popis": "Bez kryptoPrevody vyžaduje celé Kč."},
         "kryptoNakladyBezTestu": {"typ": "halere", "vychozi": 0, "popis": "Bez kryptoPrevody vyžaduje celé Kč."},
         "kryptoUhrn": {"typ": "kc", "priVynechani": "Bez samostatného ročního úhrnu.", "popis": "Nejméně kryptoPrijmy."},
-        "kryptoCasovyTest": {"typ": {"seznam": "drzeneKrypto"}, "vychozi": []},
+        "kryptoCasovyTest": {"typ": {"seznam": "drzeneKrypto"}, "vychozi": [], "popis": "Převody z roku 2024 se zdaňují i po dlouhé držbě."},
         "kryptoPrevody": {"typ": {"seznam": "prevodKrypta"}, "vychozi": [], "vylucuje": ["kryptoPrijmy", "kryptoNaklady", "kryptoUhrn", "kryptoCasovyTest"]},
         "prilezitostne": {"typ": "kc", "vychozi": 0},
         "prilezitostneNaklady": {"typ": "kc", "vychozi": 0},
@@ -648,7 +648,7 @@
         "duchodoveVedlejsiVykonMesicu": {"typ": "pocetMesicu", "priVynechani": "Vyšší z počtů pro základ a účast.", "vyzaduje": ["duchodoveVedlejsiMesicu"], "popis": "Součet měsíců výkonu obou činností nepřesáhne 12."},
         "zahajeniOsvc": {"typ": "zahajeni", "priVynechani": "Nezadáno."},
         "zakladyZeZamestnani": {"typ": "kc", "priVynechani": "Odvozeno ze zadaných mezd.", "popis": "Při podrobném výpočtu musí souhlasit."},
-        "starobniDuchodMesicu": {"typ": "pocetMesicu", "priVynechani": "Nezadáno."},
+        "starobniDuchodMesicu": {"typ": "pocetMesicu", "priVynechani": "Nezadáno.", "popis": "Sleva na důchodovém pojistném OSVČ od roku 2025."},
         "zdravotniZalohy": {"typ": "zdravotniZalohy", "priVynechani": "Nezadáno."},
         "duchodoveZalohy": {"typ": "duchodoveZalohy", "priVynechani": "Nezadáno.", "popis": "Vyžaduje jediný druh činnosti s počtem měsíců."},
         "duchodovaPrihlaska": {"typ": "priznak", "vychozi": false, "popis": "Volba pro jediný druh činnosti s počtem měsíců."},

@@ -214,7 +214,7 @@ def parseHeldCrypto (p : Params) (o : InputObj) (short : Transfers) : Except Str
     if longHeld < group.heldProceeds then
       throw s!"{o.path}.kryptoUhrn je menší než úhrn zadaných převodu"
     -- V roce 2025 se strop sdili i s cennymi papiry.
-    if group.heldProceeds < longHeld && (p.period == .tax2025 || cryptoTaxableShare longHeld > 0) then
+    if group.heldProceeds < longHeld && (p.period.year ≤ 2025 || cryptoTaxableShare longHeld > 0) then
       throw s!"{o.path}.kryptoCasovyTest musí zachytit dlouhodobé převody zahrnuté v kryptoUhrn včetně nákladů"
   return group
 

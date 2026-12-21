@@ -1,0 +1,39 @@
+{
+  "zdroj": {"druh": "uredni-priklad", "nazev": "Finanční správa, měsíční zálohy podle pásma paušálního režimu v roce 2024", "url": "https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/informace-k-zakladnim-zmenam-v"},
+  "prikaz": "pausalni-zaloha",
+  "radky": {
+    "dan": {"nazev": "Záloha na daň z příjmů", "model": "daň"},
+    "duchodove": {"nazev": "Záloha na důchodové pojistné", "model": "důchodové"},
+    "zdravotni": {"nazev": "Záloha na zdravotní pojistné", "model": "zdravotní"},
+    "celkem": {"nazev": "Měsíční paušální záloha celkem", "model": "celkem"}
+  },
+  "priklady": [
+    {
+      "nazev": "Rok 2024, 1. pásmo",
+      "popis": "Měsíční částky v 1. pásmu podle tabulky pro rok 2024.",
+      "obdobi": 2024,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2024,
+      "vstup": {"rok": 2024, "pasmo": 1},
+      "hodnoty": {"dan": 100, "duchodove": 4430, "zdravotni": 2968, "celkem": 7498}
+    },
+    {
+      "nazev": "Rok 2024, 2. pásmo",
+      "popis": "Měsíční částky v 2. pásmu podle tabulky pro rok 2024.",
+      "obdobi": 2024,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2024,
+      "vstup": {"rok": 2024, "pasmo": 2},
+      "hodnoty": {"dan": 4963, "duchodove": 8191, "zdravotni": 3591, "celkem": 16745}
+    },
+    {
+      "nazev": "Rok 2024, 3. pásmo",
+      "popis": "Měsíční částky v 3. pásmu podle tabulky pro rok 2024.",
+      "obdobi": 2024,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2024,
+      "vstup": {"rok": 2024, "pasmo": 3},
+      "hodnoty": {"dan": 9320, "duchodove": 12527, "zdravotni": 5292, "celkem": 27139}
+    }
+  ]
+}

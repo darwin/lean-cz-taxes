@@ -23,7 +23,7 @@ nejnizsi zaklad podle prechodnych ustanoveni uz od 1. 1. 2026, a to pro zalohy i
 
 namespace CzLaw.SocialniPojistne.Osvc
 
-open CzLaw.Zdp.Dpfo (Params Taxpayer partial7)
+open CzLaw.Zdp.Dpfo (Params WageYear Taxpayer partial7)
 open CzLaw.Zdp.PausalniRezim (Band)
 
 /-! ## Castky ze zakona -/
@@ -35,9 +35,11 @@ def ratePct : Rat := 29.2
 /-- § 5b odst. 1: vymerovaci zaklad cini od roku 2024 nejmene 55 % danoveho zakladu. -/
 def baseSharePct : Nat := 55
 
-/-- § 14 odst. 5 veta prvni ve zneni od 1. 7. 2026: nejnizsi mesicni vymerovaci zaklad pri hlavni
-cinnosti je 35 % prumerne mzdy. -/
-def mainMinimumPct : Nat := 35
+/-- § 14 odst. 5 a cl. II bod 5 zakona c. 90/2026 Sb.: minimum pro rocni pojistne
+pri hlavni cinnosti. Zalohy v prvni polovine roku 2026 resi advanceMinimumBase. -/
+def mainMinimumPct : WageYear → Nat
+  | .y2024 => 30
+  | .y2025 | .y2026 | .y2027 => 35
 
 /-- § 14 odst. 5 veta druha: nejnizsi mesicni zaklad pri zahajeni hlavni cinnosti. -/
 def starterMinimumPct : Nat := 25
@@ -53,7 +55,8 @@ def StartHistory.reducedMinimum (h : StartHistory) (p : Params) : Bool :=
 
 /-- § 14 odst. 9: zprosteni zaloh v roce zahajeni a nasledujicim roce po petilete prestavce. -/
 def StartHistory.advanceExempt (h : StartHistory) (p : Params) (flat : Bool) : Bool :=
-  !flat && 2025 ≤ h.startYear && h.startYear ≤ p.year && p.year ≤ h.startYear + 1 && h.previousYear.all (fun y => y + 5 < h.startYear)
+  p.period.year ≥ 2025 && !flat && 2025 ≤ h.startYear && h.startYear ≤ p.year && p.year ≤ h.startYear + 1 &&
+    h.previousYear.all (fun y => y + 5 < h.startYear)
 
 /-- § 14 odst. 5 veta treti: pri vedlejsi cinnosti 11 % prumerne mzdy. -/
 def secondaryMinimumPct : Nat := 11
@@ -126,7 +129,7 @@ def participates (p : Params) (a : Activity) (months : Nat) (taxBase : Rat) : Bo
 /-- § 14 odst. 5 a 13: nejnizsi mesicni vymerovaci zaklad, zaokrouhleny na cele Kc nahoru. -/
 def monthlyMinimumBase (p : Params) (a : Activity) (reduced : Bool := false) : Int :=
   match a with
-  | .main => (percent (if reduced then starterMinimumPct else mainMinimumPct) p.averageWage).ceil
+  | .main => (percent (if reduced then starterMinimumPct else mainMinimumPct p.wageYear) p.averageWage).ceil
   | .secondary => (percent secondaryMinimumPct p.averageWage).ceil
 
 /-- § 5b odst. 2 pism. a) a b): minimalni vymerovaci zaklad je soucin nejnizsiho mesicniho
@@ -401,7 +404,7 @@ def computeYear (p : Params) (year : ActivityYear) (t : Taxpayer)
     | .mixed .., some _ => none
   let capped := if employeeBase = 0 then r else r.withEmploymentBase p employeeBase
   if eligibleMonths = 0 then return capped
-  guard (eligibleMonths ≤ year.worked)
+  guard (p.period.year ≥ 2025 && eligibleMonths ≤ year.worked)
   let discount := retirementDiscount capped.premiumBase year.worked eligibleMonths
   return { capped with retirementBasis := retirementBase capped.premiumBase year.worked eligibleMonths,
                        discount, premium := capped.premium - discount }

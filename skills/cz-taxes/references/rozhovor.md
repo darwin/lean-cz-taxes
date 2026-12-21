@@ -63,7 +63,7 @@ V plánu i odpovědi pojmenuj vynechané obchody. Z dílčího výpočtu nevyvoz
 
 Jestli zbývá posoudit pouze seskupení, ověř, že dvě vymezené skupiny mají v obou hypotézách stejné
 zdanitelné příjmy i výdaje, nepřekrývají se a nesdílejí druh s jinými příjmy. Pro jednotlivce v jednom
-roce 2025–2027 zapiš [obě skupiny](../../../examples/scenare/vyklady.md) bez `volbaVykladu` a bez
+roce 2024–2027 zapiš [obě skupiny](../../../examples/scenare/vyklady.md) bez `volbaVykladu` a bez
 `ostatni.derivaty`. Spusť `./berne vyklady CESTA.md --ucel dan --prisne --obe-korekce --json`.
 Při návratu využij [snímek porovnání](../../../doc/podklady.md#snímek-porovnání-výkladů).
 

@@ -46,6 +46,7 @@ RULES = {
     "flat-rent": (DPFO, "flatRentPct flatRentCap"),
     "capital": (DPFO, "Capital.income Capital.redemptionIncome partial8"),
     "securities": (DPFO, "securitiesExemptLimit Transfers.breakdown Transfers.withinLimit Transfers.gain Transfers.cost Transfers.excludedProceeds"),
+    "crypto-2024": (DPFO, "Transfers.breakdown holdingTransfers Transfers.gain"),
     "crypto": (DPFO, "cryptoExemptLimit Transfers.breakdown cryptoHoldingCap cryptoTaxableShare holdingTransfers HoldingGroup.taxable Transfers.withinLimit Transfers.gain"),
     "shares": (DPFO, "ShareSale.longHeld shareSalesGroup"),
     "interests": (DPFO, "InterestSale.longHeld interestSalesGroup Transfers.breakdown Transfers.gain"),
@@ -63,10 +64,10 @@ RULES = {
     "payment": (DPFO, "TaxPayments.balance"),
     "cooperation": (DPFO, "cooperate splitActivity spouseShareAnnualLimit spouseShareMonthlyLimit spouseSharePercent"),
     "small-wage": (DPFO, "wageThresholdDivisor wageThresholdUnit wageThreshold separateWage wageForReturn separateWageTax"),
-    "agreements": (DPFO, "separateWageTax agreementThreshold agreementWages AgreementMonth.insured AgreementMonth.finalWithholding AgreementMonth.withheld AgreementMonth.slip"),
+    "agreements": (DPFO, "separateWageTax agreementThreshold agreementInsured agreementWages AgreementMonth.insured AgreementMonth.finalWithholding AgreementMonth.withheld AgreementMonth.slip"),
     "agreements-withholding": (DPFO, "agreementWithholdingRate"),
     "agreement-limits": (DPFO, "agreementThreshold wageThresholdDivisor wageThresholdUnit wageThreshold"),
-    "payroll-bases": ("CzLaw.Zdp.Mzdy.", "exempt savingsLimit component small social health declarations groups concurrent minimum supplement contributions overpayment"),
+    "payroll-bases": ("CzLaw.Zdp.Mzdy.", "earnings exempt savingsLimit component small social health declarations groups concurrent minimum supplement contributions overpayment"),
     "holiday-limit": ("CzLaw.Zdp.Mzdy.", "holidayLimit"),
     "payroll": (DPFO, "payslip grossAdvance monthlyRoundingUnit monthlyRateMultiple monthlyBonusMinimum"),
     "joint-wage": (DPFO, "AgreementMonth.slipWithWage"),
@@ -91,7 +92,8 @@ RULES = {
     "main-minimum": (PENSION, "mainMinimumPct"),
     "starter-minimum": (PENSION, "starterMinimumPct"),
     "mixed": (PENSION, "computeMixed splitTaxBase mixedMinimumBase"),
-    "pension-start": (PENSION, "StartHistory.reducedMinimum StartHistory.advanceExempt"),
+    "pension-start": (PENSION, "StartHistory.reducedMinimum"),
+    "pension-exemption": (PENSION, "StartHistory.advanceExempt"),
     "pension-discount": (PENSION, "retirementDiscount retirementDiscountPct retirementBase"),
     "obzp": ("CzLaw.ZdravotniPojistne.Obzp.", "liable monthlyPremium"),
     "employee-insurance": ("CzLaw.SocialniPojistne.Zamestnanec.", "employerRate employeeRate month year"),
@@ -186,7 +188,9 @@ def witnesses(quotes, batch, year):
             else:
                 continue
         elif ((source in annual and act.replace("-", "/") not in active)
-              or max(reference_date, q["since"] or "") > periods[str(year)]["through"]
+              # Vyslovne urceny rok pouziti muze predchazet novele (dary za rok 2024).
+              or (q["year"] is None and reference_date > periods[str(year)]["through"])
+              or (q["since"] or "") > periods[str(year)]["through"]
               or (q.get("until") or "9999") < periods[str(year)]["from"]):
             continue
         label = " ".join(part.replace("par_", "§ ").replace("odst_", "odst. ").replace("pism_", "písm. ").replace("bod_", "bod ").replace("cl_", "čl. ")

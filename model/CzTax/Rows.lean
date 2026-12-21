@@ -226,8 +226,8 @@ def tableColumns (p : Params) (vs : List Assessment) (includeZeroAdvances : Bool
   let showChoices := vs.any fun r => r.pension.isSome && r.variant.premiums.choices != {}
   let showPension := vs.any (·.pension.isSome)
   let pensionFields := pensionRows (vs.any fun r => r.pension.any (·.2.mixed.isSome))
-  let showDiscount := vs.any fun r => r.pension.isSome && r.variant.premiums.retirementMonths.isSome
-  let showStart := vs.any fun r => r.pension.isSome && r.variant.premiums.startHistory.isSome
+  let showDiscount := p.period.year ≥ 2025 && vs.any fun r => r.pension.isSome && r.variant.premiums.retirementMonths.isSome
+  let showStart := p.period.year ≥ 2025 && vs.any fun r => r.pension.isSome && r.variant.premiums.startHistory.isSome
   let showFlat := vs.any (·.flat.isSome)
   let showBalances := vs.any (fun v => v.flat.isSome && v.tax.isSome)
   let showNet := showFlow && (showHealth || showPension || showFlat || showObzp || vs.any (!·.variant.insurance.isEmpty))

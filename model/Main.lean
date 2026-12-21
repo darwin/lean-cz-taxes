@@ -160,6 +160,7 @@ def main (args : List String) : IO UInt32 := do
         IO.print result.stdout
         return 0
       let (taxVersion, healthVersion, pensionVersion) := match p.period with
+        | .tax2024 => ("1. 8. 2024", "1. 7. 2024", "1. 7. a 19. 12. 2024")
         | .tax2025 => ("1. 10. 2025", "1. 7. 2025", "1. 7. a 1. 9. 2025")
         | .tax2026 => ("1. 8. 2026", "1. 11. 2026", "1. 11. 2026")
         | .tax2027 => ("1. 1. 2027", "1. 11. 2026", "1. 1. 2027")

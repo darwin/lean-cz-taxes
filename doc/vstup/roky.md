@@ -3,6 +3,7 @@
 [Reference JSON](../vstup.md) · [Scénáře](../scenare.md) · [Výsledky](../vystup.md) · [Dokumentace](../README.md)
 
 [Příklad v Markdownu](../../examples/scenare/roky.md) ·
+[Ztráta a zálohy v letech 2024 až 2027](../../examples/scenare/roky-2024.md) ·
 [Kdy propojit roky](../podklady.md#nový-rok-nebo-pokračování) ·
 [Odhad parametrů](../hranice-modelu.md#rok-bez-vyhlášených-parametrů)
 
@@ -126,7 +127,8 @@ vyhlášené hodnoty a výsledek se zaokrouhlí na celé Kč nahoru, takže 48 9
 roky 53 987 Kč.
 
 Rozhodný příjem dohody o provedení práce se odvodí jako čtvrtina průměrné mzdy zaokrouhlená na pětisetkoruny
-dolů, jinou hodnotu zadá `rozhodnyPrijemDohody`.
+dolů. Při `pravidlaRoku = 2024` zůstává hranice pevná i při jiné mzdě. V obou případech ji lze
+změnit polem `rozhodnyPrijemDohody`.
 
 Tabulka začíná řádkem `ODHAD` s použitým předpokladem. Výstup `--data` i doklad `--json` nesou objekt
 `odhad` s rokem pravidel a všemi třemi částkami. Doklad cituje pravidla zvoleného období, vynechá citace

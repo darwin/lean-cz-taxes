@@ -410,7 +410,7 @@ class CreditTests(ScenarioCase):
         self.assertEqual(b["koeficientPct"], 50)
 
     def test_directions_and_whole_amounts(self):
-        for year in (2025, 2026, 2027):
+        for year in (2024, 2025, 2026, 2027):
             data = self.scenario(dict(prijemPresne=1000.20, danPresne=0), dict(prijemPresne=2000.80, dan=0),
                                  dict(prijemPresne=3000, danPresne=150.50), year=year)
             branches = calculate(data, False, "dan", True)["vetve"]
@@ -974,6 +974,20 @@ class PeriodTests(ScenarioCase):
         self.data = self.plan.data
         self.opening = self.data["roky"][0]["varianta"]
         self.closing = self.data["roky"][1]["zmeny"]
+
+    def test_transfer_from_2024(self):
+        buy = event("call", "otevreni", "2024-06-11", 100000, "vydaj", "call", "dlouha",
+                    puvodniZdaneni="nezahrnuto")
+        sale = event("call", "prevod", "2025-01-14", 150000, "prijem", "call", "dlouha")
+        self.opening["broker"]["kontrakty"] = dict(koupe=buy)
+        self.closing["broker"]["kontrakty"] = dict(prodej=sale)
+        for year in self.data["roky"]:
+            year["rok"] -= 1
+        result = calculate(self.data, True, "dan", True)
+        self.assertEqual({(b["rok"], b["hodnota"]) for b in result["vetve"]}, {(2024, 59160), (2025, 66660)})
+        for b in result["vetve"]:
+            view, = receipt(result, b)["pouziteVyklady"]
+            self.assertEqual({e["rok"] for e in view["vstupy"]}, {2025})
 
     def test_long_transfer(self):
         buy = event("call", "otevreni", "2025-06-11", 100000, "vydaj", "call", "dlouha",

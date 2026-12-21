@@ -100,6 +100,7 @@ def Variant.generalRatio (v : Variant) : Rat → Rat := if v.forms then roundedR
 def Variant.assess (v : Variant) (p : Params) : Except String Assessment := do
   let assessPension (year : ActivityYear) := do
     let eligible := v.premiums.retirementMonths.getD 0
+    if eligible > 0 && p.period == .tax2024 then throw "starobniDuchodMesicu: sleva na pojistném platí až od roku 2025"
     if year.worked < eligible then throw "starobniDuchodMesicu přesahuje počet měsíců výkonu"
     let some r := CzLaw.SocialniPojistne.Osvc.computeYear p year v.taxpayer v.premiums.startHistory v.premiums.employeeBase eligible
       (if v.premiums.choices == {} then none else some v.premiums.choices)

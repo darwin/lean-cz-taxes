@@ -127,7 +127,7 @@ def compare_variant(options, scenario, args):
             tests = {"ostatni.cpPrijmy": ("cennePapiry", "cpUhrn", "securitiesExemptLimit", "§ 4 odst. 1 písm. t)"),
                      "ostatni.kryptoPrijmy": ("krypto", "kryptoUhrn", "cryptoExemptLimit", "§ 4 odst. 1 písm. zj)"),
                      "ostatni.prilezitostne": ("prilezitostne", "", "otherIncomeExemptLimit", "§ 10 odst. 3 písm. a)")}
-            if path in tests:
+            if path in tests and limits[tests[path][0]] is not None:
                 name, total, rule, law = tests[path]
                 cutoff = number(limits[name]) - (number(other.get(total, current)) - cur)
                 if cutoff >= 0:

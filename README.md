@@ -90,7 +90,9 @@ Příkaz `./berne otazky examples/denik/vyhled.md` dohledá, co ještě čeká n
 
 ## Co model pokrývá
 
-Roční výpočet pro daňového rezidenta podporuje **2025, 2026 a 2027**.
+Roční výpočet pro daňového rezidenta podporuje **2024 až 2027**.
+[Rok 2024](doc/hranice-modelu.md#rok-2024) má vlastní pravidla pro dohody, pojistné a investice.
+Registrace k DPH a výpočet z dokladů začínají rokem 2025.
 [Přehled pokrytí podle roku](doc/overeni.md#pokrytí-podle-roku) ukazuje, co už máme ověřené.
 Pro další roky lze [zadat předpoklady](doc/vstup/roky.md#rok-bez-vyhlášených-parametrů).
 
@@ -113,10 +115,10 @@ nebo [pracovní přiznání v EPO](doc/epo.md). [Další příklady podle situac
 
 | Co ověřujeme | Počet | Co počítáme do přehledu |
 | --- | ---: | --- |
-| [Pravidla](doc/overeni.md#citace) | 406 | Deklarace s citací pravidla včetně konstant |
-| [Důkazy](doc/overeni.md#věty) | 284 | Veřejné věty v Leanu, z toho 172 obecných a 112 konkrétních příkladů |
-| [Citace](doc/overeni.md#citace) | 950 | Úryvky porovnávané s e-Sbírkou včetně podmínek a výluk |
-| [Vnější případy](doc/overeni.md#přehled-a-pokrytí) | 255 | Syntetická zadání s doloženým výsledkem včetně vysvětlených odchylek |
+| [Pravidla](doc/overeni.md#citace) | 410 | Deklarace s citací pravidla včetně konstant |
+| [Důkazy](doc/overeni.md#věty) | 289 | Veřejné věty v Leanu, z toho 172 obecných a 117 konkrétních příkladů |
+| [Citace](doc/overeni.md#citace) | 992 | Úryvky porovnávané s e-Sbírkou včetně podmínek a výluk |
+| [Vnější případy](doc/overeni.md#přehled-a-pokrytí) | 266 | Syntetická zadání s doloženým výsledkem včetně vysvětlených odchylek |
 
 <!-- rozsah:konec -->
 
@@ -148,7 +150,7 @@ za rok před první variantu `korekce = "zadne"`. [Volba v JSON a její dopady](
 
 ## English overview
 
-Compare Czech personal income tax and insurance contributions for 2025–2027. Write a [Markdown scenario](examples/scenare/osvc.md) yourself or
+Compare Czech personal income tax and insurance contributions for 2024–2027. Write a [Markdown scenario](examples/scenare/osvc.md) yourself or
 with [your agent](skills/cz-taxes/SKILL.md), derive alternatives and carry losses across years. Run `./berne build` and then
 `./berne diff examples/scenare/osvc.md`. The CLI compiles the document to JSON for a Lean 4 model with machine-checked
 proofs, statutory quotations and comparisons with published examples. Separate commands cover [corporate income tax](doc/dppo.md) and

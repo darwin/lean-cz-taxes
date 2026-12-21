@@ -39,9 +39,16 @@ def HoldingGroup.taxable (g : HoldingGroup) (ratio : Rat) : Transfers :=
                     excludedCost := g.ordinary.excludedCost + g.heldCost * ratio,
                     heldTaxable := g.heldProceeds * ratio, heldExpense := g.heldCost * ratio }
 
-/-- § 4 odst. 3: v roce 2025 je strop spolecny pro podily, CP a kryptoaktiva, pote jen pro kryptoaktiva.
+/-- § 10 odst. 1 pism. b) bod 3 a § 4 odst. 3: v roce 2025 je strop spolecny pro podily, CP a kryptoaktiva, pote jen pro kryptoaktiva.
 -- MODEL: [cap2025.order] hodnotove osvobozeni predchazi casovemu testu. Podily hodnotovy test nemaji. -/
 def holdingTransfers (p : Params) (shares crypto interests : HoldingGroup) : Transfers × Transfers × Transfers :=
+  if p.period == .tax2024 then
+    -- § 10 odst. 1 pism. b) bod 3: pred novelou c. 32/2025 Sb. zadny z testu kryptoaktiv neplati.
+    let s := crypto.ordinary
+    (shares.taxable 0,
+      { excludedProceeds := s.excludedProceeds + s.proceeds + crypto.heldProceeds,
+        excludedCost := s.excludedCost + s.cost + crypto.heldCost }, interests.taxable 0)
+  else
   let countedShares := p.period == .tax2025 && !shares.ordinary.withinLimit securitiesExemptLimit
   let countedCrypto := !crypto.ordinary.withinLimit cryptoExemptLimit
   let ratio := cryptoTaxableShare ((if countedShares then shares.heldProceeds else 0) +
@@ -78,6 +85,12 @@ theorem crypto_share_sum (q : Rat) (amounts : List Rat) :
   induction amounts with
   | nil => simp
   | cons a rest ih => simp only [List.map_cons, List.sum_cons, ih, Rat.add_mul]
+
+theorem crypto_without_exemption_2024 :
+    let transfers := cryptoGroup { proceeds := 90000, cost := 10000 } [⟨10000, 3000⟩]
+    ((holdingTransfers p2024 {} transfers {}).2.1.gain cryptoExemptLimit,
+      (holdingTransfers p2025 {} transfers {}).2.1.gain cryptoExemptLimit) = (87000, 0) := by
+  decide +kernel
 
 theorem shared_cap_example :
     let group (n : Rat) : HoldingGroup := { heldProceeds := n, ordinary := { annualTotal := some n } }

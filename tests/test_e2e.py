@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Kontrola zaznamu E2E a prehrani dolozenych vypoctu bez spousteni agentu."""
 
+from copy import deepcopy
+from functools import cache
 from hashlib import sha256
 import unittest
 
@@ -8,13 +10,52 @@ from e2e_index import CRITERIA, E2E, RATINGS, VISITS, assignments, description, 
 from e2e_prepare import prepare
 from fixtures import ROOT, temporary_directory
 from fixtures.visits import query
-from model_cli import MODEL_BIN
+from model_cli import MODEL_BIN, with_quotes
+import proofs
+from receipt import model_notes, witnesses
 from scenarios import compile_document
 import snapshots
+from source_batch import manifest
+
+# Snimky pred rozsirenim na rok 2024. Na nove zaznamy stejneho zadani zmeny neaplikujeme.
+MANIFEST_2025_2027 = "c611a239bc41749d876acd04abb1fd421600b0c3c073083ab3ffdebc60584685"
 
 
 def amounts(result):
     return [item["hodnota"] for item in result["kontrola"]["polozky"]]
+
+
+@cache
+def annual_evidence(year):
+    _, evidence = with_quotes(dict(rok=year, varianty=[{}]))
+    return list(witnesses(evidence["quotes"], manifest(), year)), evidence["vety"]
+
+
+def expect_2024_coverage(result):
+    """Pro puvodni doklady 0019, 0023 a 0024 doplnime jen zmeny souvisejici s rokem 2024."""
+    for doc in snapshots.documents(result):
+        citations, catalogue = annual_evidence(doc["rok"])
+        rules = doc["pravidla"]
+        if doc["rok"] == 2025:
+            # Pozdeji ucinna prechodna ustanoveni k roku 2025.
+            for name, source, index in (("deductions", "sb-2025-176_2026-01-01", 2),
+                                        ("filingReason", "sb-2025-360_2026-01-01", 0)):
+                key = "CzLaw.Zdp.Dpfo." + name
+                quote, = [q for ids, q in citations if key in ids and q["zneni"] == source]
+                rules[key].insert(index, quote)
+        else:
+            # Evidence cerpani limitu benefitu a rozsireni platnosti vykladu derivatu.
+            key = "CzLaw.Zdp.Mzdy.earnings"
+            rules[key] = [q for ids, q in citations if key in ids]
+            doc["vyklady"]["employment.units"]["radek"] = model_notes()["employment.units"]["radek"]
+            for row in doc["doklady"]:
+                if "CzLaw.Zdp.Mzdy.exempt" in row["deklarace"]:
+                    row["deklarace"] = sorted([*row["deklarace"], key])
+                for view in row.get("pouziteVyklady", []):
+                    if view["otazka"] == "derivatives.grouping":
+                        view["roky"].insert(0, 2024)
+        # Vazby na vety i jejich zdrojove polohy odpovidaji dnesnimu katalogu Leanu.
+        proofs.attach(doc, catalogue)
 
 
 def expect_unverified_cash(result):
@@ -144,14 +185,20 @@ class E2ETests(unittest.TestCase):
                 self.assertIn(snapshot, files)
                 comparison = query("snimek", "porovnej", root / snapshot)
                 self.assertTrue(comparison["shodaVstupu"])
-                if folder.parent.name in ("0023", "0024"):
-                    # Archiv zustane beze zmen. Pro dnesni prepocet overime i presny obsah nove kontroly.
-                    expected = snapshots.load(root / snapshot)
-                    if expect_unverified_cash(expected["vysledek"]):
-                        self.assertFalse(comparison["shodaVysledku"])
-                        self.assertEqual(comparison["vysledky"], [])
-                        self.assertEqual([c["pole"] for c in comparison["kontrola"]], ["upozorneni"])
-                        comparison = snapshots.compare(expected)
+                expected = snapshots.load(root / snapshot)
+                if folder.parent.name in ("0019", "0023", "0024") and expected["model"]["manifest"] == MANIFEST_2025_2027:
+                    # Archiv zustane beze zmen. Po doplneni ocekavanych rozdilu porovname cely otisk.
+                    original = deepcopy(expected["vysledek"])
+                    expect_2024_coverage(expected["vysledek"])
+                    if folder.parent.name in ("0023", "0024"):
+                        self.assertTrue(expect_unverified_cash(expected["vysledek"]))
+                    self.assertFalse(comparison["shodaVysledku"])
+                    self.assertEqual(comparison["vyklady"], [])
+                    self.assertTrue(all("po" in change for change in comparison["vety"]))
+                    self.assertEqual(comparison["vysledky"], snapshots.amendments(original, expected["vysledek"]))
+                    self.assertEqual(comparison["kontrola"],
+                                     snapshots.changes(original["kontrola"], expected["vysledek"]["kontrola"]))
+                    comparison = snapshots.compare(expected)
                 self.assertTrue(comparison["shodaVysledku"])
 
     def replay(self, path, check):

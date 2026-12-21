@@ -259,7 +259,7 @@ Je to vzor pro výkladovou otázku, kde samotná doslovná citace výsledek nevy
 
 Pokud hledání vrátí datum, věta dokazuje, že jde o první přípustný den od původního termínu. Každý přeskočený
 den musel být podle zvoleného kalendáře nepracovní. U nás [věta o posledním dni](../model/CzLaw/DanovyRad/Deadlines/Model.lean)
-ověřuje pro všechny dny let 2025 až 2028, že výsledek je pracovní. Japonská věta by navíc zachytila posun
+ověřuje pro všechny dny let 2024 až 2028, že výsledek je pracovní. Japonská věta by navíc zachytila posun
 z neděle až na úterý v případě, kdy se už v pondělí pracuje.
 [Vymezení dnů podle čl. 10](https://github.com/conao3/lean-ritsuryo/blob/0186b8af7d8361e57ac7a1e98f913b7dc4fd0c1a/Ritsuryo/Period/Spec/TaxGeneral10.lean) ·
 [Důkaz prvního přípustného dne](https://github.com/conao3/lean-ritsuryo/blob/0186b8af7d8361e57ac7a1e98f913b7dc4fd0c1a/Ritsuryo/Period/Proofs/Rollover.lean#L49-L66)

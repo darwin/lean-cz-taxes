@@ -17,7 +17,8 @@ def Assumption.grown (amount : Int) (growthPct : Rat) (years : Nat) : Int :=
   ((amount : Rat) * (1 + growthPct / 100) ^ years).ceil
 
 /-- Rozhodny prijem dohody o provedeni prace odhadnuty z prumerne mzdy. -/
--- MODEL: [estimate.agreement] rozhodny prijem dohody je ctvrtina predpokladane prumerne mzdy zaokrouhlena na cele petisetkoruny dolu.
+-- MODEL: [estimate.agreement] pri pravidlech roku 2024 ponechame pevnou hranici. Od roku 2025
+-- pouzijeme ctvrtinu predpokladane prumerne mzdy zaokrouhlenou na cele petisetkoruny dolu.
 def Assumption.agreementFrom (averageWage : Int) : Int := averageWage / 4 / 500 * 500
 
 /-- Parametry roku `year` podle pravidel obdobi `base`. Mzdu lze zadat primo, jinak roste
@@ -27,8 +28,14 @@ def Params.estimate (base : Params) (year : Nat) (averageWage minimumWage : Opti
   let years := year - base.year
   let average := averageWage.getD (Assumption.grown base.averageWage averageGrowthPct years)
   let minimum := minimumWage.getD (Assumption.grown base.minimumWage minimumGrowthPct years)
+  let threshold := if base.period == .tax2024 then agreementThreshold base else Assumption.agreementFrom average
   { period := base.period
-    assumed := some ⟨year, average, minimum, agreement.getD (Assumption.agreementFrom average)⟩ }
+    assumed := some ⟨year, average, minimum, agreement.getD threshold⟩ }
+
+/-- § 7a ve zneni roku 2024: pri zpetnem porovnani samotny rust mezd nezmeni hranici DPP. -/
+theorem estimate_agreement_2024 :
+    let p := p2024.estimate 2025 (some 46557) (some 20800) 0 0
+    !agreementInsured p 10000 ∧ agreementInsured p 10001 := by decide +kernel
 
 /-- Odhad s nulovym rustem ma stejne parametry jako posledni vyhlasene obdobi. -/
 theorem zero_growth_keeps_parameters :

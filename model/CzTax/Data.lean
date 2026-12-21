@@ -32,7 +32,7 @@ def Assessment.groups (r : Assessment) (p : Params) : List String := Id.run do
   let credits := (if ordinary then [t.personal] else []) ++ (v.wages.filter (·.signed)).map (·.personal)
     ++ (v.agreements.filter fun g => g.signed && !(v.wages.any fun w => w.samePayer g.payer g.month)).map (·.personal)
   let children := credits.flatMap (·.children)
-  let defaults := [("annual", true), ("estimate", p.assumed.isSome), ("ordinary", ordinary), ("advances", r.advances.isSome), ("ordinary-filing", ordinary && (v.flat.isNone || p.period == .tax2025)), ("employment", t.employment != 0),
+  let defaults := [("annual", true), ("estimate", p.assumed.isSome), ("ordinary", ordinary), ("advances", r.advances.isSome), ("ordinary-filing", ordinary && (v.flat.isNone || p.period.year < 2026)), ("employment", t.employment != 0),
     ("personal", ordinary && has v.input "osobni"), ("children", !children.isEmpty),
     ("spouse-test", ordinary && t.personal.spouseWithToddler),
     ("spouse-credit", ordinary && t.personal.spouseWithToddler && t.personal.spouseIncome ≤ spouseIncomeLimit),
@@ -42,9 +42,10 @@ def Assessment.groups (r : Assessment) (p : Params) : List String := Id.run do
     ("separate", ordinary && v.separateIncome > 0), ("business", business), ("flat-expenses", business && t.selfEmployed.mode == .flat),
     ("actual-expenses", business && t.selfEmployed.mode == .actual), ("rent", ordinary && has v.input "najem"),
     ("flat-rent", ordinary && has v.input "najem" && t.rent.mode == .flat),
-    ("capital", has v.input "kapital"), ("securities", sec), ("crypto", crypto),
+    ("capital", has v.input "kapital"), ("securities", sec), ("crypto", crypto && p.period.year ≥ 2025),
+    ("crypto-2024", crypto && p.period == .tax2024),
     ("aggregate", (sec && !has other "akcie") || (crypto && !has other "kryptoPrevody")),
-    ("shares", has other "akcie"), ("dated-crypto", has other "kryptoPrevody"),
+    ("shares", has other "akcie"), ("dated-crypto", p.period.year ≥ 2025 && has other "kryptoPrevody"),
     ("interests", has other "podily"), ("derivatives", v.hasDerivatives),
     ("cap2025", p.period == .tax2025 && (sec || crypto || has other "podily")), ("occasional", has other "prilezitostne"),
     ("gifts", has other "prijateDary"), ("gift", ordinary && t.deductions.gifts > 0),
@@ -74,6 +75,7 @@ def Assessment.groups (r : Assessment) (p : Params) : List String := Id.run do
     ("default-participation", secondary && ((has ins "duchodoveVedlejsiMesicu" && !has ins "duchodoveRozhodneMesicu")
       || (mainActivity && !has ins "duchodoveHlavniRozhodneMesicu"))),
     ("pension-start", r.pension.isSome && v.premiums.startHistory.isSome),
+    ("pension-exemption", p.period.year ≥ 2025 && r.pension.isSome && v.premiums.startHistory.isSome),
     ("pension-discount", r.pension.isSome && v.premiums.retirementMonths.getD 0 > 0),
     ("obzp", v.obzp.isSome), ("agreements", !v.agreements.isEmpty),
     ("small-wage", v.wages.any (!·.signed)),
@@ -88,13 +90,13 @@ def Assessment.groups (r : Assessment) (p : Params) : List String := Id.run do
   return (defaults.filter Prod.snd).map Prod.fst
 
 /-- Hranice pro porovnani sousednich vstupu; pravidlo delky drzby i rocni limity poskytuje model. -/
-def Assessment.limits (r : Assessment) : Json := Id.run do
+def Assessment.limits (r : Assessment) (p : Params) : Json := Id.run do
   let shares := (r.variant.input.getObjVal? "ostatni" >>= (·.getObjVal? "akcie") >>= Json.getArr?).toOption.getD #[]
   let days := shares.filterMap fun sale => do
     let text ← (sale.getObjVal? "nabyti" >>= Json.getStr?).toOption
     let date ← (Std.Time.PlainDate.fromLeanDateString text).toOption
     return toString (holdingAnniversary date)
-  return Json.mkObj [("cennePapiry", toJson securitiesExemptLimit), ("krypto", toJson cryptoExemptLimit),
+  return Json.mkObj [("cennePapiry", toJson securitiesExemptLimit), ("krypto", if p.period == .tax2024 then .null else toJson cryptoExemptLimit),
     ("prilezitostne", toJson otherIncomeExemptLimit), ("vyrociAkcii", toJson days),
     ("osvobozeniNemovitosti", toJson (r.variant.properties.map fun sale => toString sale.firstExemptDay)),
     ("hledatUcast", toJson (r.pension.any fun (y, _) => match y with
@@ -158,7 +160,8 @@ def Assessment.boundaries (r : Assessment) (p : Params) : List Boundary := Id.ru
         ⟨"daryStrop", ``Params.giftMaxPct, "§ 15 odst. 1", "strop",
           d.gifts, CzLaw.percent p.giftMaxPct tax.taxBase, ["odpocty.dary"]⟩]
     if d.retirement > 0 then
-      result := result ++ [⟨"sporeni", ``retirementCap, "§ 15 odst. 6", "strop",
+      result := result ++ [⟨"sporeni", ``retirementCap,
+        if p.period.year < 2026 then "§ 15 odst. 5" else "§ 15 odst. 6", "strop",
         d.retirement, retirementCap, ["odpocty.sporeni"]⟩]
     if d.mortgageInterest > 0 then
       result := result ++ [⟨"uroky", ``mortgageInterestCap, "§ 15 odst. 4", "strop",
@@ -179,7 +182,7 @@ def Assessment.boundaries (r : Assessment) (p : Params) : List Boundary := Id.ru
   if has "cpPrijmy" || has "cpUhrn" || has "akcie" then
     result := result ++ [⟨"cennePapiry", ``securitiesExemptLimit, "§ 4 odst. 1 písm. t)", "mez",
       transfers t.other.securities, securitiesExemptLimit, present "ostatni" ["cpPrijmy"]⟩]
-  if has "kryptoPrijmy" || has "kryptoUhrn" || has "kryptoPrevody" then
+  if p.period.year ≥ 2025 && (has "kryptoPrijmy" || has "kryptoUhrn" || has "kryptoPrevody") then
     result := result ++ [⟨"krypto", ``cryptoExemptLimit, "§ 4 odst. 1 písm. zj)", "mez",
       transfers t.other.crypto, cryptoExemptLimit, present "ostatni" ["kryptoPrijmy"]⟩]
   if has "prilezitostne" then
@@ -195,7 +198,7 @@ def Assessment.boundaries (r : Assessment) (p : Params) : List Boundary := Id.ru
       pension.assessmentBase + v.premiums.employeeBase, CzLaw.SocialniPojistne.Osvc.maximumBase p, business⟩]
   -- MODEL: [limits.turnover] obrat pro DPH odhadujeme prijmy ze samostatne cinnosti za kalendarni rok. Skutecny obrat
   -- podle § 4a zakona c. 235/2004 Sb. pocita uplaty bez dane podle dne uskutecneni plneni, viz prikaz `dph`.
-  if t.selfEmployed.income > 0 then
+  if p.period.year ≥ 2025 && t.selfEmployed.income > 0 then
     result := result ++ [⟨"obratDph", ``CzLaw.Dph.Registrace.turnoverLimit, "§ 6 odst. 1 zákona č. 235/2004 Sb.",
       "mez", t.selfEmployed.income, CzLaw.Dph.Registrace.turnoverLimit, business⟩]
   return result
@@ -241,7 +244,7 @@ def assessmentData (p : Params) (vs : List Assessment) : Json :=
       | none => []
     Json.mkObj ([("nazev", toJson r.variant.name), ("korekce", toJson (r.variant.changes.map (changeJson p))),
       ("omezeniKorekci", Json.arr #[]), ("castky", r.amounts), ("platby", r.paymentAmounts p),
-      ("skupiny", toJson (r.groups p)), ("meze", r.limits),
+      ("skupiny", toJson (r.groups p)), ("meze", r.limits p),
       ("hranice", toJson ((r.boundaries p).map Boundary.json)),
       ("radky", r.rowsJson p)] ++ r.variant.broker.toList.map (("broker", ·)) ++
       r.variant.view.toList.map (fun v => ("pouziteVyklady", toJson [r.viewJson v])) ++

@@ -237,7 +237,7 @@ class EpoTests(TerminalCase):
         self.assertIn("vystup.md:", md["radky"][0]["puvod"])
         self.assertEqual([r["scenar"] for r in md["radky"]], [r["scenar"] for r in guide["radky"]])
         data = json.loads(json_file.read_text())
-        for change, message in [({"rok": 2027}, "2025"), ({"korekce": "zadne"}, "formulare")]:
+        for change, message in [({"rok": 2024}, "2025"), ({"rok": 2027}, "2025"), ({"korekce": "zadne"}, "formulare")]:
             json_file.write_text(json.dumps({**data, **change}))
             self.assertIn(message, self.cli("epo", "navod", json_file, *KNOWN, error=True))
 

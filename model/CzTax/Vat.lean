@@ -72,7 +72,7 @@ def compute (data : Json) : Except String Json := do
   let single := (data.getObjVal? "doklad").isOk
   let a ← inputObj "$" data (if single then ["rok", "doklad"] else keys)
   let year := (← requiredAmount a "rok").toNat
-  if (CzLaw.Zdp.Dpfo.Params.ofYear? year).isNone then throw s!"nepodporované období {year} pro DPH"
+  if year < 2025 || (CzLaw.Zdp.Dpfo.Params.ofYear? year).isNone then throw s!"nepodporované období {year} pro DPH"
   if single then return ← invoice (← a.object "doklad" ["polozky", "hotove"])
   let atDate := (← optionalDate a "keDni").getD (dayOf year 12 31)
   if atDate.year.toInt != (year : Int) then throw "$.keDni: očekávám datum ze zvoleného roku"

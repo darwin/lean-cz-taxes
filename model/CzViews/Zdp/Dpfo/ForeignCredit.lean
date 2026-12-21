@@ -27,7 +27,7 @@ def Policy.spec (p : Policy) : ViewSpec :=
     question := "foreignCredit.rounding"
     title := title ++ if p.totals then " po úhrnech" else ""
     revision := 1
-    years := [2025, 2026, 2027]
+    years := CzLaw.Zdp.Dpfo.Params.all.map (·.year)
     premise := (if p.totals then "Příjmy a výdaje zaokrouhlíme před odečtením."
       else "Příjem zaokrouhlíme až po odečtení výdajů.") ++
       " Stejný směr použijeme pro daň ve všech státech. Potvrzené částky zachováme." ++

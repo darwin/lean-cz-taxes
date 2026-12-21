@@ -243,7 +243,7 @@ theorem deductions_bounds (p : Params) [p.Enacted] (t : Taxpayer) :
   have hi := Rat.intCast_nonneg.mpr (interest_nonneg t.deductions)
   have hg := Rat.intCast_nonneg.mpr (pos_nonneg t.deductions.gifts)
   have hr := Rat.intCast_nonneg.mpr (show 0 ≤ min (pos t.deductions.retirement) 48000 by unfold pos; omega)
-  enacted_cases p <;> simp only [deductions, giftDeduction, giftMaxPct2025, giftMaxPct2026, giftMaxPct2027, percent, retirementCap] <;>
+  enacted_cases p <;> simp only [deductions, giftDeduction, giftMaxPct2024, giftMaxPct2025, giftMaxPct2026, giftMaxPct2027, percent, retirementCap] <;>
     split <;> grind
 
 /-- § 35c odst. 3 a 4: narok vznika prave pri splneni obou dolnich mezi. -/

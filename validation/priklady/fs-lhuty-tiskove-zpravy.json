@@ -1,7 +1,7 @@
 {
   "zdroj": {
     "druh": "uredni-priklad",
-    "nazev": "Finanční správa, tiskové zprávy k lhůtám přiznání za rok 2025 a k oznámením o paušálním režimu pro roky 2025 až 2027",
+    "nazev": "Finanční správa, tiskové zprávy k lhůtám přiznání za roky 2024 a 2025 a k oznámením o paušálním režimu pro roky 2024 až 2027",
     "url": "https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2026/pausalni-dan-2027-nove-zalohy-a-moznost-eet-off"
   },
   "prikaz": "terminy",
@@ -11,6 +11,47 @@
     "prvniZaloha": {"nazev": "Splatnost lednové paušální zálohy", "model": "pausalniZalohy[0].den"}
   },
   "priklady": [
+    {
+      "obdobi": 2024,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2024,
+      "nazev": "Přiznání za rok 2024 v základní lhůtě",
+      "url": "https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2025/vyplnujete-danove-priznani-pozor-zmeny-od-2024",
+      "popis": "Podle tiskové zprávy ze 17. 3. 2025 bylo přiznání podáno v základní lhůtě podle § 136 odst. 1 daňového řádu.",
+      "vstup": {"rok": 2024, "lhutaPriznani": 3},
+      "hodnoty": {"priznani": "2025-04-01"}
+    },
+    {
+      "obdobi": 2024,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2024,
+      "nazev": "Přiznání za rok 2024 elektronicky po základní lhůtě",
+      "url": "https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2025/vyplnujete-danove-priznani-pozor-zmeny-od-2024",
+      "popis": "Podle tiskové zprávy ze 17. 3. 2025 bylo přiznání podáno elektronicky po základní lhůtě.",
+      "vstup": {"rok": 2024, "lhutaPriznani": 4},
+      "hodnoty": {"priznani": "2025-05-02"}
+    },
+    {
+      "obdobi": 2024,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2024,
+      "nazev": "Přiznání za rok 2024 poradcem po základní lhůtě",
+      "url": "https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2025/vyplnujete-danove-priznani-pozor-zmeny-od-2024",
+      "popis": "Podle tiskové zprávy ze 17. 3. 2025 bylo přiznání podáno poradcem po základní lhůtě nebo při povinném auditu.",
+      "vstup": {"rok": 2024, "lhutaPriznani": 6},
+      "hodnoty": {"priznani": "2025-07-01"}
+    },
+    {
+      "obdobi": 2024,
+      "overeno": "2026-12-21",
+      "obdobiModelu": 2024,
+      "nazev": "Oznámení k paušálnímu režimu pro rok 2024",
+      "url": "https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2023/do-10-ledna-se-lze-prihlasit-odhlasit-a",
+      "popis": "Tisková zpráva z 22. 12. 2023 uvádí poslední den pro oznámení i splatnost první zálohy nového účastníka.",
+      "vstup": {"rok": 2024},
+      "hodnoty": {"oznameni": "2024-01-10", "prvniZaloha": "2024-01-20"},
+      "odchylky": {"duvod": "Zpráva uvádí 20. leden. Ten v roce 2024 připadl na sobotu. Model podle § 33 odst. 4 daňového řádu posouvá splatnost na pondělí.", "model": {"prvniZaloha": "2024-01-22"}}
+    },
     {
       "obdobi": 2025,
       "overeno": "2026-12-11",

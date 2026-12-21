@@ -65,6 +65,8 @@ class ProofTests(ScenarioCase):
             self.assertIn(name, doc["vetyKPravidlum"][COMPUTE])
             self.assertEqual(doc["vety"][name]["druh"], kind)
             self.assertEqual(doc["vety"][name]["rozsah"], "cistyModel")
+        self.assertEqual(doc["vety"]["CzLaw.Zdp.Dpfo.wage_thresholds"]["parametryRoku"],
+                         [f"CzLaw.Zdp.Dpfo.p{year}" for year in range(2024, 2028)])
         self.assertIn("nemají vlastní důkaz", doc["rozsahDukazu"]["vstup"])
         self.assertEqual({v["knihovna"] for v in doc["vety"].values()}, {"CzLaw"})
         self.assertNotIn("vety", run_model(dict(rok=2026, varianty=[{}])))

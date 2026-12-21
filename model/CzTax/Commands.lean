@@ -10,7 +10,8 @@ open Lean CzLaw.Zdp.Dpfo
 
 def advanceCommand (year band : String) (args : List String) : Except String String := do
   let y ← match year with
-    | "2025" => pure WageYear.y2025
+    | "2024" => pure WageYear.y2024
+    | "2025" => pure .y2025
     | "2026" => pure .y2026
     | "2027" => pure .y2027
     | _ => throw s!"nepodporované období {year} pro paušální zálohu"
@@ -103,7 +104,7 @@ def vatCommand (data : Json) : Except String String := do
   if !(data.getObjVal? "plneni").isOk && !(data.getObjVal? "drivejsiPlatcovstvi").isOk then return ← Vat.command data
   let root ← inputObj "$" data ["rok", "drivejsiPlatcovstvi", "plneni"]
   let year := (← requiredAmount root "rok").toNat
-  if (Params.ofYear? year).isNone then throw s!"nepodporované období {year} pro obrat DPH"
+  if year < 2025 || (Params.ofYear? year).isNone then throw s!"nepodporované období {year} pro obrat DPH"
   let early ← flag root "drivejsiPlatcovstvi"
   let .arr entries := root.field "plneni" .null | throw "$.plneni musí být seznam"
   let supplies ← entries.toList.zipIdx.mapM fun (value, i) => do

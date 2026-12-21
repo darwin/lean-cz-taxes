@@ -7,7 +7,7 @@ Dve skupiny cisel:
 
 * **parametry roku** — prumerna a minimalni mzda; zakon na ne jen odkazuje (§ 21g)
   a jejich vysi stanovuji provadeci predpisy,
-* **castky primo v zakone** — slevy, limity, procenta pausalnich vydaju. Pouzitelnost ve znenich obou let hlida kontrola citaci.
+* **castky primo v zakone** — slevy, limity, procenta pausalnich vydaju. Pouzitelnost ve znenich vsech let hlida kontrola citaci.
 
 Parametry mezd a castky podle ZDP vychazeji z prislusnych ustanoveni. Doslovny text je v `CzLaw.Zdp.Dpfo.Quotes` a overuje
 ho `tools/check_quotes.py`. Tentyz skript hlida, ze hodnota kazde ciselne deklarace `law_rule`
@@ -20,10 +20,11 @@ namespace CzLaw.Zdp.Dpfo
 /-- Obdobi, pro ktera model obsahuje uplnou sadu pravidel a vyhlasenych parametru. -/
 -- MODEL: [annual.period] pro jine zdanovaci obdobi neni sada pravidel zavedena.
 inductive Period where
-  | tax2025 | tax2026 | tax2027
+  | tax2024 | tax2025 | tax2026 | tax2027
   deriving Repr, DecidableEq
 
 def Period.year : Period → Nat
+  | .tax2024 => 2024
   | .tax2025 => 2025
   | .tax2026 => 2026
   | .tax2027 => 2027
@@ -33,7 +34,7 @@ instance : LawPeriod Period := ⟨Period.year⟩
 /-- Obdobi, ve kterem uz plati zmeny ZDP ucinne od 1. 1. 2027 (zakon c. 180/2026 Sb.). -/
 def Period.from2027 : Period → Bool
   | .tax2027 => true
-  | .tax2025 | .tax2026 => false
+  | .tax2024 | .tax2025 | .tax2026 => false
 
 /-- Predpoklad pro rok, jehoz parametry vyhlaseny nejsou. Neni pravidlem: zadna jeho hodnota nenese
 `law_rule` ani citaci a vety dokazane pro vyhlasena obdobi se na vypocet s predpokladem nevztahuji. -/
@@ -55,6 +56,7 @@ structure Params where
   assumed : Option Assumption := none
   deriving Repr, DecidableEq
 
+def p2024 : Params := { period := .tax2024 }
 def p2025 : Params := { period := .tax2025 }
 def p2026 : Params := { period := .tax2026 }
 def p2027 : Params := { period := .tax2027 }
@@ -62,7 +64,7 @@ def p2027 : Params := { period := .tax2027 }
 /-- Rok vypoctu: rok vyhlaseneho obdobi, nebo rok predpokladu. -/
 def Params.year (p : Params) : Nat := (p.assumed.map (·.year)).getD p.period.year
 
-def Params.all : List Params := [p2025, p2026, p2027]
+def Params.all : List Params := [p2024, p2025, p2026, p2027]
 
 /-- Vypocet vyhlaseneho obdobi. Prechodne ustanoveni vazane na kalendarni rok se na rok
 s predpokladem nepouzije, i kdyz prebira pravidla tohoto obdobi. -/
@@ -72,52 +74,57 @@ def Params.is (p : Params) (period : Period) : Bool := p.assumed.isNone && p.per
 class Params.Enacted (p : Params) : Prop where
   assumed : p.assumed = none
 
+instance : p2024.Enacted := ⟨rfl⟩
 instance : p2025.Enacted := ⟨rfl⟩
 instance : p2026.Enacted := ⟨rfl⟩
 instance : p2027.Enacted := ⟨rfl⟩
 
 /-- Vypocet bez predpokladu je vypoctem nektereho vyhlaseneho obdobi. -/
-theorem Params.enacted_cases (p : Params) [h : p.Enacted] : p = p2025 ∨ p = p2026 ∨ p = p2027 := by
+theorem Params.enacted_cases (p : Params) [h : p.Enacted] : p = p2024 ∨ p = p2025 ∨ p = p2026 ∨ p = p2027 := by
   obtain ⟨period, assumed⟩ := p
   have := h.assumed
   subst this
   cases period
   · exact .inl rfl
   · exact .inr (.inl rfl)
-  · exact .inr (.inr rfl)
+  · exact .inr (.inr (.inl rfl))
+  · exact .inr (.inr (.inr rfl))
 
 theorem Params.mem_all (p : Params) [p.Enacted] : p ∈ Params.all := by
-  rcases p.enacted_cases with rfl | rfl | rfl <;> decide
+  rcases p.enacted_cases with rfl | rfl | rfl | rfl <;> decide
 
 /-- Rozbor vyhlasenych obdobi v dukazu vety, ktera plati po jednotlivych rocich. -/
 macro "enacted_cases " p:ident : tactic =>
-  `(tactic| (obtain h | h | h := Params.enacted_cases $p <;> subst h))
+  `(tactic| (obtain h | h | h | h := Params.enacted_cases $p <;> subst h))
 
 def Params.ofYear? (year : Nat) : Option Params :=
   Params.all.find? (fun p => p.year == year)
 
 /-- Obdobi se znamou prumernou mzdou pro vypocet zaloh. -/
 inductive WageYear where
-  | y2025 | y2026 | y2027
+  | y2024 | y2025 | y2026 | y2027
   deriving Repr, DecidableEq
 
-instance : LawPeriod WageYear := ⟨fun | .y2025 => 2025 | .y2026 => 2026 | .y2027 => 2027⟩
+instance : LawPeriod WageYear := ⟨fun | .y2024 => 2024 | .y2025 => 2025 | .y2026 => 2026 | .y2027 => 2027⟩
 
 def Period.wageYear : Period → WageYear
+  | .tax2024 => .y2024
   | .tax2025 => .y2025
   | .tax2026 => .y2026
   | .tax2027 => .y2027
 
 def Params.wageYear (p : Params) : WageYear := p.period.wageYear
 
-/-- § 1 odst. 1 narizeni vlady c. 282/2024 Sb., c. 365/2025 Sb. a c. 177/2026 Sb.: vseobecny vymerovaci zaklad. -/
+/-- § 1 odst. 1 narizeni vlady c. 286/2023 Sb., c. 282/2024 Sb., c. 365/2025 Sb. a c. 177/2026 Sb.: vseobecny vymerovaci zaklad. -/
 def WageYear.assessmentBase : WageYear → Int
+  | .y2024 => 40638
   | .y2025 => 43682
   | .y2026 => 46278
   | .y2027 => 48900
 
 /-- § 1 odst. 2 prislusneho narizeni: prepocitaci koeficient pro prislusne obdobi. -/
 def WageYear.conversionCoefficient : WageYear → Rat
+  | .y2024 => 10819 / 10000
   | .y2025 => 10658 / 10000
   | .y2026 => 10581 / 10000
   | .y2027 => 10565 / 10000
@@ -140,8 +147,9 @@ def Params.averageWage (p : Params) : Int :=
   | some a => a.averageWage
   | none => (p.assessmentBase * p.conversionCoefficient).ceil
 
-/-- § 21g odst. 1 a sdeleni MPSV c. 286/2024 Sb., c. 356/2025 Sb. a c. 171/2026 Sb. k pocatku obdobi. -/
+/-- § 21g odst. 1, § 2 narizeni vlady c. 567/2006 Sb. a sdeleni MPSV c. 286/2024 Sb., c. 356/2025 Sb. a c. 171/2026 Sb. k pocatku obdobi. -/
 def Period.minimumWage : Period → Int
+  | .tax2024 => 18900
   | .tax2025 => 20800
   | .tax2026 => 22400
   | .tax2027 => 24900
@@ -151,6 +159,9 @@ def Params.minimumWage (p : Params) : Int :=
   match p.assumed with
   | some a => a.minimumWage
   | none => p.period.minimumWage
+
+/-- Prumerna mzda podle § 23b odst. 4 zakona c. 589/1992 Sb. a narizeni c. 286/2023 Sb. -/
+theorem averageWage2024 : p2024.averageWage = 43967 := by decide +kernel
 
 /-- Prumerna mzda podle § 23b odst. 4 zakona c. 589/1992 Sb. a narizeni c. 282/2024 Sb. -/
 theorem averageWage2025 : p2025.averageWage = 46557 := by decide +kernel
@@ -222,10 +233,11 @@ def giftMinAmount : Int := 1000
 /-- § 1 odst. 1 zakona c. 128/2022 Sb.: zvyseny strop pro obdobi 2022 az 2026. Od roku 2027 plati
 § 15 odst. 1 ZDP: nejvyse 15 % ze zakladu dane. -/
 def Period.giftMaxPct : Period → Nat
-  | .tax2025 | .tax2026 => 30
+  | .tax2024 | .tax2025 | .tax2026 => 30
   | .tax2027 => 15
 /-- § 1 odst. 1 zakona c. 128/2022 Sb.: strop podle pravidel obdobi. -/
 def Params.giftMaxPct (p : Params) : Nat := p.period.giftMaxPct
+theorem giftMaxPct2024 : p2024.giftMaxPct = 30 := rfl
 theorem giftMaxPct2025 : p2025.giftMaxPct = 30 := rfl
 theorem giftMaxPct2026 : p2026.giftMaxPct = 30 := rfl
 theorem giftMaxPct2027 : p2027.giftMaxPct = 15 := rfl
@@ -278,10 +290,10 @@ def unassessedIncomeLimit : Int := 50000
 
 attribute [law_rule]
   Params.assessmentBase Params.averageWage Params.conversionCoefficient Params.giftMaxPct
-  Period.giftMaxPct Period.minimumWage Params.minimumWage averageWage2025 averageWage2026 averageWage2027 unassessedIncomeLimit unassessedTaxLimit
+  Period.giftMaxPct Period.minimumWage Params.minimumWage averageWage2024 averageWage2025 averageWage2026 averageWage2027 unassessedIncomeLimit unassessedTaxLimit
   bonusIncomeMultiple bonusMin childFirst creditInvalidity12 creditInvalidity3 creditSpouse
   creditTaxpayer creditZtpp cryptoExemptLimit flatBizRentPct flatCraftPct flatOtherPct
-  flatRentPct flatTradePct legacyMortgageCap mortgageInterestCap otherIncomeExemptLimit p2025 p2026 p2027
+  flatRentPct flatTradePct legacyMortgageCap mortgageInterestCap otherIncomeExemptLimit p2024 p2025 p2026 p2027
   rateBasic rateHigh retirementCap securitiesExemptLimit spouseIncomeLimit
 
 attribute [law_rule] rateThresholdMultiple rateThreshold flatCraftCap flatTradeCap flatBizRentCap

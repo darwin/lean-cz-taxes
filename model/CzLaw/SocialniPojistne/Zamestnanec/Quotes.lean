@@ -3,11 +3,17 @@ import CzLaw.SocialniPojistne.Zamestnanec.Model
 namespace CzLaw.SocialniPojistne.Zamestnanec
 
 def quotes : List Quote := [
-  ⟨.rule, [``employerMonth], "sb-1992-589_2026-11-01", "norma/par_5a/odst_1/pism_a",
+  ⟨.ruleFor 2024, [``employerMonth], "sb-1992-589_2024-01-01", "norma/par_5a/odst_1/pism_a",
     "částka odpovídající úhrnu vyměřovacích základů jeho zaměstnanců uvedených v § 3 odst. 3"⟩,
-  ⟨.rule, [``employerRate, ``month, ``employerMonth], "sb-1992-589_2026-11-01", "norma/par_7/odst_1/pism_a",
+  ⟨.effectiveFrom "2025-01-01" .rule, [``employerMonth], "sb-1992-589_2026-11-01", "norma/par_5a/odst_1/pism_a",
+    "částka odpovídající úhrnu vyměřovacích základů jeho zaměstnanců uvedených v § 3 odst. 3"⟩,
+  ⟨.ruleFor 2024, [``employerRate, ``month, ``employerMonth], "sb-1992-589_2024-01-01", "norma/par_7/odst_1/pism_a",
     "u zaměstnavatele 24,8 %"⟩,
-  ⟨.rule, [``employeeRate, ``month], "sb-1992-589_2026-11-01", "norma/par_7/odst_1/pism_d",
+  ⟨.effectiveFrom "2025-01-01" .rule, [``employerRate, ``month, ``employerMonth], "sb-1992-589_2026-11-01", "norma/par_7/odst_1/pism_a",
+    "u zaměstnavatele 24,8 %"⟩,
+  ⟨.ruleFor 2024, [``employeeRate, ``month], "sb-1992-589_2024-01-01", "norma/par_7/odst_1/pism_c",
+    "u zaměstnance 7,1 %"⟩,
+  ⟨.effectiveFrom "2025-01-01" .rule, [``employeeRate, ``month], "sb-1992-589_2026-11-01", "norma/par_7/odst_1/pism_d",
     "u zaměstnance 7,1 %"⟩,
   ⟨.rule, [``month, ``employerMonth], "sb-1992-589_2026-11-01", "norma/par_7/odst_3",
     "Pojistné se zaokrouhluje na celé koruny směrem nahoru."⟩,

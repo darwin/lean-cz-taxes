@@ -21,7 +21,7 @@ slouží k [samostatné kontrole odkazu na zrušený strop](../tools/findings.py
 
 Pro lhůtu dosud neuplatněného odpočtu z roku 2024 slouží [tehdejší § 73](esbirka/sb-2004-235/2024-01-01.md#-73)
 a [čl. II bod 1 novely č. 461/2024 Sb.](esbirka/sb-2024-461/2025-01-01.md). Jsou to historické podklady
-pro přechod do období modelu. Samostatné přiznání za rok 2024 model nesestaví.
+pro přechod do období modelu. Samostatné přiznání k DPH za rok 2024 model nesestaví.
 
 ## Jak ověřit původ a úplnost
 

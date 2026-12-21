@@ -80,10 +80,10 @@ theorem filing_deadline_2026 :
     [3, 4, 6].map (fun m => ymd (filingDeadline 2026 m).last) = [(2027, 4, 1), (2027, 5, 3), (2027, 7, 1)] := by
   decide +kernel
 
-/-- Velikonoce let 2025 az 2028 podle obcanskeho kalendare: 20. 4. 2025, 5. 4. 2026, 28. 3. 2027 a 16. 4. 2028. -/
+/-- Velikonoce let 2024 az 2028 podle obcanskeho kalendare: 31. 3. 2024, 20. 4. 2025, 5. 4. 2026, 28. 3. 2027 a 16. 4. 2028. -/
 theorem easter_examples :
-    [2025, 2026, 2027, 2028].map (fun y => ymd (easterSunday y)) =
-      [(2025, 4, 20), (2026, 4, 5), (2027, 3, 28), (2028, 4, 16)] := by decide +kernel
+    [2024, 2025, 2026, 2027, 2028].map (fun y => ymd (easterSunday y)) =
+      [(2024, 3, 31), (2025, 4, 20), (2026, 4, 5), (2027, 3, 28), (2028, 4, 16)] := by decide +kernel
 
 /-- § 33 odst. 4: 10. leden 2027 je nedele, lhuta konci v pondeli 11. ledna. Sobota 1. kvetna 2027 je navic
 svatek, lhuta konci v pondeli 3. kvetna. Velikonocni pondeli 6. dubna 2026 posouva lhutu z 4. dubna na 7. dubna. -/
@@ -92,9 +92,9 @@ theorem last_day_examples :
      ymd (lastDay (dayOf 2027 6 15))) = ((2027, 1, 11), (2027, 5, 3), (2026, 4, 7), (2027, 6, 15)) := by
   decide +kernel
 
-/-- Posunuty den je vzdy pracovni, pokud ho hledani v mezich najde: overeno pro kazdy den let 2025 az 2028. -/
+/-- Posunuty den je vzdy pracovni, pokud ho hledani v mezich najde: overeno pro kazdy den let 2024 az 2028. -/
 theorem last_day_is_working :
-    ((List.range 1461).map fun n => lastDay ((dayOf 2025 1 1).addDays (Day.Offset.ofNat n))).all isWorkingDay = true := by
+    ((List.range 1827).map fun n => lastDay ((dayOf 2024 1 1).addDays (Day.Offset.ofNat n))).all isWorkingDay = true := by
   decide +kernel
 
 attribute [law_rule] holidays isWorkingDay lastDay Deadline.of monthsAfter filingDeadline taxDueDay

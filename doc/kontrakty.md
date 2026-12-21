@@ -201,7 +201,7 @@ Pro `all-costs` musí být navíc ve výpisu skutečný převod jiné opce.
 | `all-costs` | Vedle skutečného převodu jiné opce ukáže dopad společného zdanitelného druhu i se započtením propadlé prémie. Jde o kontrolní pokus. |
 
 U `mechanism` a `expiry` patří vznik závazku, protisměrný obchod bez převodu práva a konečná peněžní
-plnění do zbytkového druhu. Ten má v roce 2025 písmeno q), v dalších dvou letech r). Uvažované osvobození
+plnění do zbytkového druhu. Ten má v letech 2024 a 2025 písmeno q), od roku 2026 r). Uvažované osvobození
 se kontroluje před odečtením výdajů. Při prémii 40 000 Kč a dalších 10 000 Kč je celý úhrn osvobozený.
 Při dalších 15 000 Kč se posuzuje všech 55 000 Kč. U bodu 3 naopak nevstupuje převod práva
 do limitu kryptoaktiv. Ke zdanitelným převodům se přidá až po jejich vlastních testech.
@@ -282,7 +282,7 @@ Uveďte `akcie` a `pocetAkcii` na obou řádcích dávky. U každého prodeje do
 a potvrďte `broker.vsechnyProdeje = ano` v roce převodu. Neopakujte prodej mezi `broker.udalosti` nebo
 `ostatni.akcie`. Rozhodné datum nabytí zaknihovaných akcií je den připsání v poli `vyporadani`.
 Prodej převzatý z kontraktu prochází [stejnými testy](vstup/ostatni.md#akcie-podle-data-nabytí) spolu
-s dalšími akciemi. Dřívější nákup může sloužit k doložení ceny a doby držby i před rokem 2025.
+s dalšími akciemi. Dřívější nákup může sloužit k doložení ceny a doby držby i před rokem 2024.
 
 U převodu dříve držených akcií po časovém testu doložte, zda se uplatní výluka pro budoucí převod.
 `budouciPrevod = ne` vyžaduje předchozí posouzení. Kladný výsledek nebo chybějící posouzení brání použití

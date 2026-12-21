@@ -32,7 +32,7 @@ def holidayLimit : Int := 20000
 def exempt (p : Params) (c : Component) (used : Int) : Rat :=
   let limit : Rat := match c.kind with
     | .sickness => c.entitlement
-    | .medical => p.averageWage
+    | .medical => if p.period == .tax2024 then (p.averageWage : Rat) / 2 else p.averageWage
     | .leisure => if p.period.from2027 then holidayLimit else (p.averageWage : Rat) / 2
     | .savings => savingsLimit
     | _ => 0
@@ -72,13 +72,15 @@ structure Earnings extends Job where
 def Earnings.base (e : Earnings) := (e.parts.map (·.base)).sum
 def Earnings.taxable (e : Earnings) := (e.parts.map (·.taxable)).sum
 
+/-- § 6 odst. 9 pism. d): v roce 2024 sdileji zdravotni a volnocasova plneni jeden limit. -/
 def earnings (p : Params) (jobs : List Job) : List Earnings := Id.run do
+  let bucket (kind : Item) := if p.period == .tax2024 && kind == .medical then Item.leisure else kind
   let mut history : List (Option Nat × Component) := []
   let mut result := []
   for j in jobs.mergeSort (fun a b => a.month ≤ b.month) do
     let mut parts := []
     for c in j.items do
-      let used := ((history.filter fun (k, i) => k == j.payer && i.kind == c.kind).map (·.2.value)).sum
+      let used := ((history.filter fun (k, i) => k == j.payer && bucket i.kind == bucket c.kind).map (·.2.value)).sum
       parts := component p c used :: parts
       history := (j.payer, c) :: history
     result := (⟨j, parts.reverse⟩ : Earnings) :: result
@@ -95,15 +97,16 @@ def social (p : Params) (all : List Earnings) (e : Earnings) : Bool :=
   let group := all.filter fun a => a.payer == e.payer && a.ended.getD a.month == e.ended.getD e.month &&
     (if dpp then a.kind == .dpp else small p a.toJob)
   if !dpp && !small p e.toJob then true else
-    ((group.map Earnings.base).sum ≥ ((if dpp then agreementThreshold p else wageThreshold p : Int) : Rat))
+    let income := (group.map Earnings.base).sum
+    if dpp then agreementInsured p income else income ≥ wageThreshold p
 
 /-- § 5 pism. a) body 3 a 6 zakona c. 48/1997 Sb. U DPC rozhoduje skutecny prijem
 ze vsech DPC, bez ohledu na sjednanou castku. -/
 def health (p : Params) (all : List Earnings) (e : Earnings) : Bool :=
   let group := all.filter fun a => a.payer == e.payer && a.kind == e.kind &&
     a.ended.getD a.month == e.ended.getD e.month
-  e.kind == .regular || ((group.map Earnings.base).sum ≥
-    ((if e.kind == .dpp then agreementThreshold p else wageThreshold p : Int) : Rat))
+  let income := (group.map Earnings.base).sum
+  e.kind == .regular || (if e.kind == .dpp then agreementInsured p income else income ≥ wageThreshold p)
 
 /-- § 38k odst. 3 a 6 ZDP. -/
 def declarations (a b : Job) : Bool :=
@@ -144,7 +147,7 @@ def Group.value (g : Group) := (g.lines.flatMap (·.items) |>.map (·.value)).su
 /-- § 38g odst. 2 ZDP. Doplatek po skonceni sam o sobe neznamena soubeh. -/
 def concurrent (p : Params) (gs : List Group) : Bool :=
   let regular := gs.filter fun g => wageForReturn p g.wage g.signed false > 0 ||
-    (g.agreement > 0 && (g.signed || g.agreement ≥ agreementThreshold p))
+    (g.agreement > 0 && (g.signed || agreementInsured p g.agreement))
   regular.any fun g => regular.any fun h => g.month == h.month && g.payer != h.payer &&
     (g.lines.flatMap (·.days)).any (h.lines.flatMap (·.days)).contains
 
@@ -231,7 +234,7 @@ def overpayment (p : Params) (rows : List Insurance) : Int :=
   let excess := pos ((rows.map (·.socialCharged)).sum - SocialniPojistne.Osvc.maximumBase p)
   min (rows.map (·.employeeSocial)).sum (percent SocialniPojistne.Zamestnanec.employeeRate excess).ceil
 
-attribute [law_rule] holidayLimit savingsLimit exempt component small social health declarations groups concurrent
+attribute [law_rule] earnings holidayLimit savingsLimit exempt component small social health declarations groups concurrent
   minimum supplement contributions overpayment
 
 end CzLaw.Zdp.Mzdy

@@ -12,14 +12,17 @@ Uložení hypotézy do plánu tuto sílu opory nemění.
 
 ## Období
 
-Porovnali jsme text dotčených odstavců ve všech třinácti [uložených zněních ZDP](../sources/esbirka/sb-1992-586/)
-pro roky 2025–2027. U všech období je třeba nejprve prověřit, že příjem nepatří do jiné části zákona.
-Znění § 10 odst. 1 písm. b) bodu 3, odst. 3 písm. a), odst. 4 a 5, § 5 odst. 1, § 24 odst. 7 písm. c)
+Porovnali jsme text dotčených odstavců ve všech osmnácti [uložených zněních ZDP](../sources/esbirka/sb-1992-586/)
+pro roky 2024–2027. U všech období je třeba nejprve prověřit, že příjem nepatří do jiné části zákona.
+Znění § 10 odst. 1 písm. b) bodu 3, odst. 3 písm. a), odst. 5, § 5 odst. 1, § 24 odst. 7 písm. c)
 a § 38 odst. 1 zůstává pro toto porovnání stejné. Výčet výluk v § 10 odst. 3 písm. a) zahrnuje písm. b).
 Samotné zařazení do § 10 proto ještě nedává nárok na osvobození.
+V § 10 odst. 4 se od roku 2025 mění text o výdajích. Pravidlo pro převahu výdajů nad příjmy
+jednoho druhu zůstává stejné.
 
 | Účinnost v přiložených datech | Kontrola před sestavením společného druhu |
 | --- | --- |
+| 1. 1., 20. 6., 1. 7., 19. 7. a [1. 8. 2024](../sources/esbirka/sb-1992-586/2024-08-01.md#-10) | Zbytkový druh je q). Pro osvobození dlouhodobých akcií a podílů ještě neplatí společný strop. |
 | [1. 1. 2025](../sources/esbirka/sb-1992-586/2025-01-01.md#-10) | Zbytkový druh je q). U kryptoaktiv ještě neplatí nové hodnotové a časové osvobození. |
 | [15. 2. 2025](../sources/esbirka/sb-1992-586/2025-02-15.md#-4) | Přibývají písm. zj) a zk). U dlouhodobých převodů se posuzuje společný strop s cennými papíry a podíly. |
 | 1. 3., 1. 4., 1. 5., 1. 6., 1. 8., 1. 9. a [1. 10. 2025](../sources/esbirka/sb-1992-586/2025-10-01.md#-10) | Další změny nepřinášejí v ověřených ustanoveních nový postup pro tyto případy. |
@@ -89,7 +92,7 @@ které jsme sami neotevřeli, nesou poznámku „podle oponentury“.
   platí jen jako omezení vstupu na předem oddělenou skupinu, ne jako pravidlo zákona
   ([otázka 5](../doc/otazky.md#5-kryptoaktiva-jako-druh-příjmu-v--10)).
 - **Plnění bez převodu míří spíš do zbytkového písmene.** Prostá expirace, peněžní vypořádání a definitivní
-  denní vypořádání futures nepřevádějí existující právo. Zbývá pro ně písm. q) v roce 2025 a r) od roku 2026.
+  denní vypořádání futures nepřevádějí existující právo. Zbývá pro ně písm. q) v letech 2024 a 2025 a r) od roku 2026.
   Vypsání opce zakládá nové právo protistrany, takže přijatá prémie také spíš spadá do zbytkového písmene.
   Uzavření protisměrným obchodem je převodem jen tehdy, když se původní právo skutečně převádí.
   Jedno portfolio se tak dělí podle právního mechanismu plnění. Záznam `SELL` nebo `BUY` ve výpisu

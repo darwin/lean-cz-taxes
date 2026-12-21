@@ -68,7 +68,11 @@ c) bodu 1 (`pribuzny`) nebo 2 (`domacnost`).
 Vstup potvrzuje všechny podmínky daného bodu. U ostatních příležitostných darů se limit 50 000 Kč posuzuje
 za každého dárce zvlášť. Zdanitelná část vstoupí do § 10 a do testu ostatních příjmů paušální daně.
 
-### Kryptoaktiva v roce 2025
+### Kryptoaktiva v letech 2024 a 2025
+
+Za rok 2024 model zahrnuje do zdanitelných převodů i částky do 100 000 Kč a převody po dlouhé držbě.
+Uveďte i jejich náklady. To platí pro roční úhrny, `kryptoCasovyTest` i datované převody.
+Hodnotový ani časový test u kryptoaktiv tehdy neplatil.
 
 V roce 2025 lze zadat `ostatni.kryptoPrevody` s položkami `prevod` (datum), `prijmy`, `naklady` a
 `casovyTest` (potvrzené splnění podmínek držby). Příjem do 14. února včetně vstupuje do § 10. Teprve od 15.
@@ -84,12 +88,10 @@ uveďte jen převody od účinnosti a všechny dlouhodobé z nich rozepište v `
 držby. Do `cpPrijmy` či `kryptoPrijmy` patří zbývající převody a do nákladů jen výdaje k nim. Při vynechání
 úhrnu jej tvoří samotné zadané příjmy.
 
-Při souhrnném vstupu splnění časového testu potvrzuje uživatel. Do `ostatni.kryptoCasovyTest` lze zadat
-seznam kvalifikovaných převodů s poli `prijmy` a `naklady`. Z převodů za 50 mil. Kč s náklady 10 mil. Kč
-model po uplatnění stropu zahrne do § 10 příjem 10 mil.
-
-Kč a výdaje 2 mil. Kč. Při současném zadání `kryptoUhrn` do něj zahrňte i tyto kvalifikované převody, jinak
-jej model sestaví ze zadaných částek. Každý převod patří pouze do jedné skupiny.
+Při souhrnném vstupu splnění časového testu potvrzuje uživatel. Do `ostatni.kryptoCasovyTest` lze zadat seznam
+kvalifikovaných převodů s poli `prijmy` a `naklady`. Při převodech po zavedení stropu zahrne model z 50 mil. Kč s
+náklady 10 mil. Kč do § 10 příjem 10 mil. Kč a výdaje 2 mil. Kč. Při současném zadání `kryptoUhrn` do něj zahrňte i tyto
+kvalifikované převody, jinak jej model sestaví ze zadaných částek. Každý převod patří pouze do jedné skupiny.
 
 Od roku 2026 lze rozpis dlouhodobých převodů vynechat, pokud rozdíl `kryptoUhrn − kryptoPrijmy` nepřesáhne
 40 milionů Kč. Nad touto hranicí musí `kryptoCasovyTest` pokrýt celý rozdíl a u každé položky musí být
@@ -135,7 +137,7 @@ v Kč na haléře, včetně doložených nul. Souběžně nelze zadat `ostatni.d
 | `"derivatives.grouping.separate"` | U každé skupiny zvlášť |
 
 [Příkaz `vyklady`](../scenare.md#porovnání-výkladů) lze použít bez volby. Pro jednotlivý výsledek
-uložte výslovný předpoklad s jeho zdrojem. V roce 2025–2027 můžete skupiny zadat i u jedné osoby
+uložte výslovný předpoklad s jeho zdrojem. V letech 2024–2027 můžete skupiny zadat i u jedné osoby
 v [plánu s firmami](../propojene-scenare.md#změní-výklad-výběr-firmy). V záhlaví osoby pište stejné cesty,
 ve variantě přidejte před cestu ID osoby. Spolupráce manželů a řada let zůstávají mimo tento rozsah.
 Při změně osvobození nebo společném druhu s kryptoaktivy nestačí ani jedna z těchto hypotéz.

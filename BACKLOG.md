@@ -6,18 +6,12 @@
 
 ### Rok 2024
 
-Cílem je [rozsah roku 2025](doc/overeni.md#pokrytí-podle-roku) včetně návaznosti let. Nejprve zpřístupníme
-výpočet pro fyzické osoby, potom firmy a DPH. Vnější případy doplňujeme průběžně. Každý výpočet má vlastní
-kontrolu hranic a oporu v dobovém znění. Dosud nepodporovanou kombinaci má nástroj odmítnout.
+[Roční výpočet pro fyzické osoby](doc/hranice-modelu.md#rok-2024) již zahrnuje rok 2024.
+Zbývá ověřit firemní výpočty a doplnit DPH a dobové formuláře.
 
-1. [Znění předpisů a parametry pro rok 2024](backlog/backlog_2024_zdroje.md)
-2. [Roční DPFO, pojistné OSVČ a paušální režim za rok 2024](backlog/backlog_2024_osvc.md)
-3. [Mzdy, DPP a DPČ v roce 2024](backlog/backlog_2024_mzdy.md)
-4. [Investice, ostatní příjmy a výpis brokera za rok 2024](backlog/backlog_2024_investice.md)
-5. [Lhůty, přenos do roku 2025 a čtyřletý scénář](backlog/backlog_2024_roky.md)
-6. [Daň firem, odpisy a propojené plány od roku 2024](backlog/backlog_2024_dppo.md)
-7. [Registrace k DPH, tuzemská plnění a přechod do roku 2025](backlog/backlog_2024_dph.md)
-8. [EPO a nezávislé ověření výsledků za rok 2024](backlog/backlog_2024_overeni.md)
+1. [Daň firem, odpisy a propojené plány od roku 2024](backlog/backlog_2024_dppo.md)
+2. [Registrace k DPH, tuzemská plnění a přechod do roku 2025](backlog/backlog_2024_dph.md)
+3. [EPO a nezávislé ověření výsledků za rok 2024](backlog/backlog_2024_overeni.md)
 
 ## K posouzení
 

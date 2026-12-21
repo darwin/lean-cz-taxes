@@ -15,7 +15,7 @@ def Grouping.spec (g : Grouping) : ViewSpec := {
   question := "derivatives.grouping"
   title := if g == .joint then "Společně" else "Odděleně"
   revision := 1
-  years := [2025, 2026, 2027]
+  years := CzLaw.Zdp.Dpfo.Params.all.map (·.year)
   premise := "Stejný rok, zdanitelné příjmy a přiřazené výdaje. Skupiny se nepřekrývají a nesdílejí druh s jinými příjmy."
   support := "hypoteza"
   sources := [⟨"doc/otazky.md#17-deriváty-v--10", "2026-12-20",
