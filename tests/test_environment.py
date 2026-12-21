@@ -37,7 +37,7 @@ class EnvironmentTests(ScenarioCase):
         version = self.cli("--version").strip()
         self.assertIn("berne ", version)
         self.assertIn("berne-model SHA-256", version)
-        result = json.loads(self.cli("doctor", "--json"))
+        result = json.loads(self.cli("diagnostika", "--json"))
         self.assertTrue(result["ok"], result)
         self.assertEqual(result["verze"], version)
         self.assertTrue(all(c["ok"] for c in result["kontroly"]))
@@ -89,28 +89,28 @@ class EnvironmentTests(ScenarioCase):
         folder = self.root / "Moje plány"
         folder.mkdir()
         plan, old, new, html = [folder / p for p in ("Živnost.md", "Leden.json", "Únor.json", "Zpráva.html")]
-        self.cli("init", "--sablona", "osvc", "--rok", "2026", "--out", plan)
+        self.cli("zaloz", "--sablona", "osvc", "--rok", "2026", "--vystup", plan)
         original = plan.read_text(encoding="utf-8")
-        questions = json.loads(self.cli("pending", plan, "--json"))["oddily"]
+        questions = json.loads(self.cli("otazky", plan, "--json"))["oddily"]
         fields = {"osvc.zivnost": 1500000, "osvc.skutecneVydaje": 1000000, "pojistne.zdravotniMinimumMesicu": 12,
                   "pojistne.duchodoveHlavniMesicu": 12, "tok.prijato": 1500000, "tok.zaplaceno": 1000000}
         self.assertEqual({q["pole"] for q in questions[0]["chybi"]}, set(fields))
         for name, value in fields.items():
             original = original.replace(f"{name} = ?", f"{name} = {value} potvrzeno 2026-01-15")
         plan.write_text(original, encoding="utf-8")
-        args = (plan, "--ucel", "tok", "--strict")
-        self.cli("check", *args)
-        short = json.loads(self.cli("run", *args, "--souhrn", "--json"))
+        args = (plan, "--ucel", "tok", "--prisne")
+        self.cli("over", *args)
+        short = json.loads(self.cli("spocitej", *args, "--souhrn", "--json"))
         self.assertEqual(short["vysledky"][1]["rozdil"], 31896)
-        self.cli("snapshot", *args, "--out", old)
+        self.cli("snimek", "vytvor", *args, "--vystup", old)
         saved = old.read_bytes()
         plan.write_text(original + '\n```dane\nvarianta "Zakázka" z "Skutečné výdaje"\n'
                         '    osvc.zivnost = 1700000\n    tok.prijato = 1700000\n```\n', encoding="utf-8")
-        self.cli("snapshot", *args, "--out", new)
-        self.assertFalse(json.loads(self.cli("compare", old, new, "--json"))["shodaVysledku"])
-        self.assertTrue(json.loads(self.cli("compare", old, "--json"))["shodaVysledku"])
+        self.cli("snimek", "vytvor", *args, "--vystup", new)
+        self.assertFalse(json.loads(self.cli("snimek", "porovnej", old, new, "--json"))["shodaVysledku"])
+        self.assertTrue(json.loads(self.cli("snimek", "porovnej", old, "--json"))["shodaVysledku"])
         self.assertEqual(old.read_bytes(), saved)
-        self.cli("report", *args, "--html", "--out", html)
+        self.cli("zprava", *args, "--html", "--vystup", html)
         self.assertIn("Zakázka", html.read_text(encoding="utf-8"))
         self.assertEqual(set(folder.iterdir()), {plan, old, new, html})
         for path in folder.iterdir():
@@ -120,7 +120,7 @@ class EnvironmentTests(ScenarioCase):
         _, commands = command_parser()
         for shell in ("fish", "zsh", "bash"):
             with self.subTest(shell=shell):
-                text = self.cli("completion", shell)
+                text = self.cli("doplnovani", shell)
                 for name in commands:
                     self.assertIn(name, text)
                 self.assertIn("dan-celkem", text)
@@ -137,7 +137,7 @@ class EnvironmentTests(ScenarioCase):
             if not shutil.which(shell):
                 continue
             with self.subTest(shell=shell):
-                setup = self.cli("completion", shell)
+                setup = self.cli("doplnovani", shell)
                 if shell == "zsh":
                     # Bez interaktivniho editoru zachytime kandidaty pred jejich filtrovanim.
                     setup = 'compdef() { :; }; compadd() { print -l -- "$@"; }\n' + setup

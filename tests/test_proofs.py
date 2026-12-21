@@ -86,22 +86,22 @@ class ProofTests(ScenarioCase):
 
     def test_reports(self):
         path = EXAMPLES / "osvc.md"
-        self.assertNotIn(proofs.TITLE, self.cli("run", path))
-        for args in [("run", path, "--vety"), ("report", path), ("report", path, "--html")]:
+        self.assertNotIn(proofs.TITLE, self.cli("spocitej", path))
+        for args in [("spocitej", path, "--vety"), ("zprava", path), ("zprava", path, "--html")]:
             text = self.cli(*args)
             self.assertIn(proofs.TITLE, text)
             self.assertIn(EXAMPLE + " · model/" + self.catalogue[EXAMPLE]["soubor"], text)
             self.assertIn("jen čistý model", text)
         group = "CzViews.Zdp.Dpfo.Derivatives.joint_le_separate"
         decision = "CzTax.Linked.Decision.common_optimal"
-        args = (PLAN, "--pruzkum", "Výplata", "--strict")
+        args = (PLAN, "--pruzkum", "Výplata", "--prisne")
         result = json.loads(self.cli("vyklady", *args, "--json"))
         for doc in result["doklady"]:
             self.verify_receipt(doc)
             self.assertEqual(doc["vety"][group]["rozsah"], "vyklad")
             self.assertEqual(doc["vety"][decision]["rozsah"], "vyber")
             self.assertFalse(any(".Contracts." in name for name in doc["vety"]))
-        for text in [self.cli("vyklady", *args, "--vety"), self.cli("report", *args, "--vyklady", "--html")]:
+        for text in [self.cli("vyklady", *args, "--vety"), self.cli("zprava", *args, "--vyklady", "--html")]:
             self.assertEqual(text.count(decision), 1)
             self.assertEqual(text.count(group), 1)
         self.assertIn("CzViews.Zdp.Dpfo.Contracts.premium_once",

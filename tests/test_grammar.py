@@ -123,7 +123,7 @@ class GrammarTests(ScenarioCase):
             with self.subTest(line=line):
                 self.assertRegex(marker, r"^<!-- chyba: (zapis|model|chybi|verze) .+ -->$")
                 expected, message = marker[12:-4].split(" ", 1)
-                error = json.loads(self.cli("check", self.write(body), "--json", error=True))
+                error = json.loads(self.cli("over", self.write(body), "--json", error=True))
                 first = error["chyby"][0]
                 self.assertEqual(first["druh"], expected)
                 self.assertIn(message, first["zprava"])

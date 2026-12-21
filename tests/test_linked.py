@@ -55,7 +55,7 @@ class LinkedTests(ScenarioCase):
         data = compile_document(source).data
         result = linked.calculate(data, "tok", ["ja"], True)
         self.assertEqual(result["varianty"][0]["osoby"]["ja"]["tokPoOdvodech"], 8500)
-        self.assertIn("dan-celkem", self.cli("check", source, "--ucel", "dan", "--strict"))
+        self.assertIn("dan-celkem", self.cli("over", source, "--ucel", "dan", "--prisne"))
         personal = data["varianty"][0]["udaje"]["ja"]
         personal["dpp"][0]["odmeny"] = [15000]
         personal["tok"]["prijato"] = 15000
@@ -67,15 +67,15 @@ class LinkedTests(ScenarioCase):
         self.write('osoba a "Jan"\npouzij "mzda.md"\nosoba b "Jan"', "lidi.md")
         path = self.write('rok 2026\npouzij "lidi.md"\nvarianta "A"\nb.zamestnani = ~400000\n'
                           'varianta "B" z "A"\na.zamestnani = 250000\nodeber b.zamestnani')
-        first, second = json.loads(self.cli("pending", path, "--json"))["oddily"]
+        first, second = json.loads(self.cli("otazky", path, "--json"))["oddily"]
         self.assertEqual((first["chybi"][0]["pole"], first["chybi"][0]["soubor"]), ("a.zamestnani", "mzda.md"))
         self.assertFalse(second["chybi"] or second["odhady"])
-        result = json.loads(self.cli("show", path, "--ready", "--json"))
+        result = json.loads(self.cli("ukaz", path, "--pripravene", "--json"))
         self.assertEqual(result["oddeleno"], {"B": "A"})
         self.assertEqual(result["varianty"][0]["osoby"]["a"]["danPoBonusu"], 6660)
         self.assertNotIn("zdroj", result["puvod"]["B"]["a.zamestnani"])
         self.assertNotIn("b.zamestnani", result["puvod"]["B"])
-        self.assertIn("nelze určit", self.cli("diff", path, "--ready"))
+        self.assertIn("nelze určit", self.cli("porovnej", path, "--pripravene"))
         self.write('verze 2\nzamestnani = 3', "mzda.md")
         with self.assertRaisesRegex(ScenarioError, "migrací"):
             compile_document(path)
@@ -90,7 +90,7 @@ class LinkedTests(ScenarioCase):
         self.write('mzda.neznamy = 987654 zdroj "Poznámka"', "spatne.md")
         path = self.write('rok 2026\nfirma firmaA "A"\npouzij "spatne.md"\nstarsiZisk = 0\n'
                           'vyplataZisku = 0\nosoba clovek "A"\nvarianta "V"')
-        error = self.cli("check", path, "--json", error=True)
+        error = self.cli("over", path, "--json", error=True)
         issue = json.loads(error)["chyby"][0]
         self.assertEqual((issue["soubor"], issue["radek"]), ("spatne.md", 4))
         self.assertIn("firmaA.mzda.neznamy", issue["pole"])
@@ -98,7 +98,7 @@ class LinkedTests(ScenarioCase):
         self.assertNotIn("Poznámka", error)
         bad = self.write('rok 2026\nosoba a "Jan"\nvarianta "V"\na.zamestnani = 120000\n'
                          'prozkoumej "Mzdy" z "V"\nsubjekt = "a"\ncil = "nejnizsiDan"\na.zamestnani = [1, 1]')
-        issue = json.loads(self.cli("check", bad, "--json", error=True))["chyby"][0]
+        issue = json.loads(self.cli("over", bad, "--json", error=True))["chyby"][0]
         self.assertEqual(issue["radek"], bad.read_text().splitlines().index("a.zamestnani = [1, 1]") + 1)
         for code in ('osoba a "A"\nfirma a "B"', 'osoba a "A"\nosoba b "B"\nvarianta "V"\nzamestnani = 1',
                      'osoba a "A"\nvarianta "V"\nzamestnani = 20 %',
@@ -106,12 +106,12 @@ class LinkedTests(ScenarioCase):
                      'zamestnani = 2\nosoba a "A"\nvarianta "V"'):
             with self.subTest(code=code), self.assertRaises(ScenarioError):
                 compile_document(self.write("rok 2026\n" + code))
-        self.assertIn("EPO", self.cli("epo", "guide", EXAMPLES / "dite.md", error=True))
+        self.assertIn("EPO", self.cli("epo", "navod", EXAMPLES / "dite.md", error=True))
         self.assertIn("DPH", self.cli("dph", EXAMPLES / "holding.md", error=True))
 
     def test_family(self):
         f = EXAMPLES / "dite.md"
-        data = json.loads(self.cli("compile", f))
+        data = json.loads(self.cli("preloz", f))
         self.assertEqual(data, example("dite"))
         result = compute(data)
         self.assertEqual(result["varianty"][0]["domacnosti"]["rodina"]["hrubaMzda"], 720000)
@@ -122,10 +122,10 @@ class LinkedTests(ScenarioCase):
         self.assertEqual([v["domacnosti"]["rodina"]["danPoBonusu"] for v in result["varianty"]],
                          [43956, 59160, 43956, 43956])
         self.assertTrue(all(v["domacnosti"]["rodina"]["tokPoOdvodech"] is None for v in result["varianty"]))
-        diff = json.loads(self.cli("diff", f, "--subjekt", "rodina", "--ucel", "dan", "--strict", "--json"))
+        diff = json.loads(self.cli("porovnej", f, "--subjekt", "rodina", "--ucel", "dan", "--prisne", "--json"))
         self.assertEqual(diff[-1]["rozdily"]["domacnosti"]["rodina"]["danPoBonusu"], 0)
         self.assertEqual(diff[-1]["rozdily"]["osoby"]["eva"]["danPoBonusu"], -15204)
-        self.assertIn("pojistné", self.cli("check", f, "--subjekt", "rodina", "--ucel", "tok", "--strict", error=True))
+        self.assertIn("pojistné", self.cli("over", f, "--subjekt", "rodina", "--ucel", "tok", "--prisne", error=True))
         for wage, change in [(134399, 15204), (134400, 0)]:
             data["varianty"][0]["udaje"]["eva"]["zamestnani"] = wage
             self.assertEqual(compute(data)["varianty"][1]["rozdily"]["domacnosti"]["rodina"]["danPoBonusu"], change)
@@ -259,7 +259,7 @@ class LinkedTests(ScenarioCase):
 
     def test_effective_sources(self):
         source = EXAMPLES / "uroky.md"
-        result = json.loads(self.cli("show", source, "--json"))
+        result = json.loads(self.cli("ukaz", source, "--json"))
         row = result["varianty"][1]
         for person in row["osoby"].values():
             path = f"doklady[{person['doklad']}].vstup.odpocty.urokyPodilPoLimitu"
@@ -271,7 +271,7 @@ class LinkedTests(ScenarioCase):
         notes = [{"eva.zamestnani": {"stav": "odhad"}, "jan.zamestnani": {"stav": "odhad"}}]
         trial = linked.calculate(data, "dan", ["rodina"], True, notes)
         self.assertEqual({w["pole"] for w in trial["kontrola"]["upozorneni"]}, {"jan.zamestnani"})
-        first = json.loads(self.cli("show", EXAMPLES / "fond.md", "--json"))["varianty"][0]["odvozeno"]
+        first = json.loads(self.cli("ukaz", EXAMPLES / "fond.md", "--json"))["varianty"][0]["odvozeno"]
         self.assertNotIn("studium.plneni.listopad.den", first["prevody[0]"])
         self.assertIn("studium.plneni.zari.castka", first["prevody[1]"])
         plan = linked.calculate(example("holding"), "auto", ["most"], False)
@@ -568,14 +568,14 @@ class LinkedTests(ScenarioCase):
         self.assertEqual((group["platne"], group["nepripustne"], group["nejlepsi"]), (1, 1, ["Test 2"]))
 
     def test_summary(self):
-        args = ("run", EXAMPLES / "dite.md", "--subjekt", "rodina", "--json")
+        args = ("spocitej", EXAMPLES / "dite.md", "--subjekt", "rodina", "--json")
         result = json.loads(self.cli(*args, "--souhrn"))
         self.assertEqual(result["kontrola"], json.loads(self.cli(*args))["kontrola"])
         self.assertNotIn("doklady", result)
         rows = result["vysledky"]
         self.assertEqual([r["subjekt"] for r in rows], ["rodina"] * 4)
         self.assertEqual([r["rozdil"] for r in rows[1:]], [15204, 0, 0])
-        survey = json.loads(self.cli("run", EXAMPLES / "uroky.md", "--pruzkum", "Rozdělení v rodině",
+        survey = json.loads(self.cli("spocitej", EXAMPLES / "uroky.md", "--pruzkum", "Rozdělení v rodině",
                                      "--json", "--souhrn"))
         self.assertTrue(survey["skupiny"][0]["nejlepsi"])
         self.assertTrue(survey["vysledky"][0]["volby"])
@@ -606,16 +606,16 @@ varianta Smlouva z Bez smlouvy
     b.platby.p.smlouva = "XY, článek 10, prostý zápočet"
     b.platby.p.sazbaSmlouvy = 10 %""")
         args = (path, "--subjekt", "a", "--ucel", "dppo", "--json")
-        self.assertEqual([x["chybi"] for x in json.loads(self.cli("pending", path, "--json"))["oddily"]], [[], []])
-        before, after = json.loads(self.cli("run", *args))["kontrola"]["polozky"]
+        self.assertEqual([x["chybi"] for x in json.loads(self.cli("otazky", path, "--json"))["oddily"]], [[], []])
+        before, after = json.loads(self.cli("spocitej", *args))["kontrola"]["polozky"]
         self.assertIsNone(before["hodnota"])
         self.assertFalse(before["srovnatelne"])
-        errors = json.loads(self.cli("check", *args, "--strict", error=True))["chyby"]
+        errors = json.loads(self.cli("over", *args, "--prisne", error=True))["chyby"]
         self.assertIn("zahranici.chybi", [e["id"] for e in errors])
         self.assertNotIn("náklady držby", str(errors))
         self.assertNotIn("vynosyZahrnuty", str(errors))
         self.assertIn("smlouva, sazbaSmlouvy", str(errors))
-        valid = json.loads(self.cli("run", *args, "--strict", "--varianta", after["nazev"]))
+        valid = json.loads(self.cli("spocitej", *args, "--prisne", "--varianta", after["nazev"]))
         firm = valid["varianty"][0]["firmy"]["a"]
         self.assertEqual((firm["zapocet"], firm["dan"]), (12500, 113350))
 
@@ -723,7 +723,7 @@ varianta Smlouva z Bez smlouvy
 
     def test_linked_years(self):
         source = EXAMPLES / "roky-holdingu.md"
-        result = json.loads(self.cli("years", source, "--json", "--strict"))
+        result = json.loads(self.cli("roky", source, "--json", "--prisne"))
         first, second, third = result["roky"]
         rows = [r["vysledek"]["varianty"][0] for r in result["roky"]]
         for r, row in zip(result["roky"], rows):
@@ -746,10 +746,10 @@ varianta Smlouva z Bez smlouvy
         self.assertEqual({t["stav"] for t in second["prenosy"]},
                          {"automaticky", "zadano", "potvrzeno", "kPotvrzeni"})
         self.assertTrue(all(y["prevzato"]["typ"] == "scenar" for y in (first, second, third)))
-        self.assertIn("Dílna [dilna]", self.cli("years", source, "--subjekt", "dilna", "--ucel", "dppo"))
-        self.assertIn("holding/2025.md", self.cli("show", source))
-        self.assertEqual(json.loads(self.cli("compile", source)), example("roky-holdingu"))
-        self.assertIn("roky", self.cli("run", source, error=True))
+        self.assertIn("Dílna [dilna]", self.cli("roky", source, "--subjekt", "dilna", "--ucel", "dppo"))
+        self.assertIn("holding/2025.md", self.cli("ukaz", source))
+        self.assertEqual(json.loads(self.cli("preloz", source)), example("roky-holdingu"))
+        self.assertIn("roky", self.cli("spocitej", source, error=True))
 
     def test_retained_profit_from_previous_year(self):
         data = example("roky-holdingu")
@@ -828,24 +828,24 @@ varianta Smlouva z Bez smlouvy
         path.write_text(path.read_text().replace("rok 2027", "rok 2027\nodhad.pravidlaRoku = 2026\n"
                                                  "odhad.rustPrumerneMzdy = 3\nodhad.rustMinimalniMzdy = 2"))
         annual = self.root / "2026.json"
-        self.cli("snapshot", self.root / "holding/2026.md", "--out", annual)
+        self.cli("snimek", "vytvor", self.root / "holding/2026.md", "--vystup", annual)
         (self.root / "holding/2026.md").unlink()
         series = self.root / "roky.md"
         series.write_text((EXAMPLES / "roky-holdingu.md").read_text().replace('"holding/2026.md" variantu "Výplata"',
                                                                               '"2026.json" variantu "Vyšší tržby"'))
         proof = self.root / "roky.json"
-        rows = json.loads(self.cli("years", series, "--json"))["roky"]
+        rows = json.loads(self.cli("roky", series, "--json"))["roky"]
         self.assertEqual(rows[1]["prevzato"]["typ"], "snimek")
         self.assertEqual(rows[1]["vstup"]["varianty"][0]["udaje"]["hana"]["osvc"]["zivnost"], 1800000)
         last = rows[2]["vysledek"]["varianty"][0]
         for group, key in [("osoby", "hana"), ("firmy", "most")]:
             self.assertEqual(last[group][key]["odhad"]["pravidlaRoku"], 2026)
         self.assertGreater(last["udaje"]["hana"]["platbyDane"]["ostatniDanoveZalohy"], 0)
-        self.cli("snapshot", series, "--out", proof)
+        self.cli("snimek", "vytvor", series, "--vystup", proof)
         annual.unlink()
         series.unlink()
         rmtree(self.root / "holding")
-        replay = json.loads(self.cli("compare", proof, "--json"))
+        replay = json.loads(self.cli("snimek", "porovnej", proof, "--json"))
         self.assertTrue(replay["shodaVysledku"])
         self.assertFalse(replay["prenosy"])
 
@@ -865,23 +865,23 @@ varianta Smlouva z Bez smlouvy
         from snapshots import create, compare
         path = self.root / "plan.md"
         path.write_text((EXAMPLES / "spolecnik.md").read_text().replace('jan "Jan"', 'jan "Jan </script>"'))
-        page = self.cli("report", path, "--html")
+        page = self.cli("zprava", path, "--html")
         self.assertNotIn("Jan </script>", page)
         self.assertIn(r"Jan \u003c/script>", page)
-        self.assertEqual(self.cli("report", path, "--html"), page)
-        rules = json.loads(self.cli("run", EXAMPLES / "holding.md", "--json"))["pravidla"]
+        self.assertEqual(self.cli("zprava", path, "--html"), page)
+        rules = json.loads(self.cli("spocitej", EXAMPLES / "holding.md", "--json"))["pravidla"]
         self.assertEqual(list(rules), sorted(rules))
         snapshot = self.root / "private.json"
-        args = ["snapshot", path, "--out", snapshot, "--subjekt", "jan", "--pruzkum", "Výplaty"]
+        args = ["snimek", "vytvor", path, "--vystup", snapshot, "--subjekt", "jan", "--pruzkum", "Výplaty"]
         self.cli(*args)
         self.cli(*args, error=True)
         self.assertEqual(snapshot.stat().st_mode & 0o777, 0o600)
         path.unlink()
-        self.assertTrue(json.loads(self.cli("compare", snapshot, "--json"))["shodaVysledku"])
+        self.assertTrue(json.loads(self.cli("snimek", "porovnej", snapshot, "--json"))["shodaVysledku"])
         changed = json.loads(snapshot.read_text())
         changed["vstup"]["rok"] = 2027
         snapshot.write_text(money_json(changed))
-        self.assertIn("Otisk", self.cli("compare", snapshot, error=True))
+        self.assertIn("Otisk", self.cli("snimek", "porovnej", snapshot, error=True))
         data = example("dite")
         old = create(data, {})
         renamed = deepcopy(data)

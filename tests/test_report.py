@@ -107,7 +107,7 @@ class ReportTests(TerminalCase):
         suffix = "-" + hashlib.sha256(repr(args).encode()).hexdigest()[:12] if args else ""
         path = self.folder / (name + suffix + ".html")
         if not path.exists():
-            path.write_text(self.cli("report", *(args or (OSVC,)), "--html"), encoding="utf-8")
+            path.write_text(self.cli("zprava", *(args or (OSVC,)), "--html"), encoding="utf-8")
         page = self.browser.new_page(viewport=DESKTOP, color_scheme="dark" if dark else "light",
                                      java_script_enabled=script, offline=True)
         page.set_default_timeout(5000)
@@ -225,7 +225,7 @@ class ReportTests(TerminalCase):
 
     def test_epo(self):
         path = self.folder / "epo.html"
-        self.cli("epo", "guide", PLAN, "--varianta", "Skutečnost", "--html", "--out", path)
+        self.cli("epo", "navod", PLAN, "--varianta", "Skutečnost", "--html", "--vystup", path)
         page = self.browser.new_page(offline=True)
         self.addCleanup(page.close)
         page.set_default_timeout(5000)
@@ -276,11 +276,11 @@ class ReportTests(TerminalCase):
         plan = self.write('rok 2025\nvarianta "Mzda"\nzamestnani = 600000\nplatbyDane.srazeneZalohy = 60000')
         xml = self.root / "mzda.xml"
         path = self.root / "kontrola.html"
-        self.cli("epo", "export", plan, "--out", xml)
+        self.cli("epo", "export", plan, "--vystup", xml)
         raw = xml.read_text(encoding="utf-8")
         xml.write_text(raw.replace('kc_zalzavc="60000"', 'kc_zalzavc="59000"')
                        .replace('kc_zbyvpred="-840"', 'kc_zbyvpred="160"'), encoding="utf-8")
-        self.tty("epo", "check", plan, xml, "--html", "--out", path, status=1)
+        self.tty("epo", "over", plan, xml, "--html", "--vystup", path, status=1)
         page = self.browser.new_page(offline=True, viewport=MOBILE, color_scheme="dark")
         self.addCleanup(page.close)
         page.set_default_timeout(5000)
@@ -317,7 +317,7 @@ class ReportTests(TerminalCase):
         plan = self.write('rok 2025\nvarianta "Zaměstnání"\nzamestnani = 2500000\n'
                           'odpocty.uroky = 20000\nodpocty.urokyMesicu = 10\nplatbyDane.srazeneZalohy = 305000')
         path = self.root / "kratke.html"
-        self.cli("epo", "guide", plan, "--formular", "DPFZC2", "--html", "--out", path)
+        self.cli("epo", "navod", plan, "--formular", "DPFZC2", "--html", "--vystup", path)
         page = self.browser.new_page(offline=True, viewport=DESKTOP)
         self.addCleanup(page.close)
         page.set_default_timeout(5000)
@@ -430,7 +430,7 @@ varianta Změna z Dnes
                 ("osvc", (OSVC,)),
                 ("dlouhe", (long_names, "--ucel", "dan")),
                 ("doplatek", (PLAN, "--varianta", "Skutečnost", "--ucel", "doplatek")),
-                ("odhady", (PLAN, "--ready", "--ucel", "odvody")),
+                ("odhady", (PLAN, "--pripravene", "--ucel", "odvody")),
                 ("varianty", (OSVC.with_name("varianty.md"),))]:
             page = self.visit(name, *args)
             page.evaluate("document.querySelectorAll('details').forEach(el => el.open = true)")
@@ -535,7 +535,7 @@ varianta Změna z Dnes
             if name == "spolecnik":
                 page.get_by_label("atelier.vyplataZisku").select_option("500000")
             self.previews[name + ".png"] = page.screenshot()
-        output, error = self.tty("run", OSVC, columns=90)
+        output, error = self.tty("spocitej", OSVC, columns=90)
         self.assertFalse(error)
         page.set_content(terminal_page(output))
         self.previews["terminal.png"] = page.locator("main").screenshot()

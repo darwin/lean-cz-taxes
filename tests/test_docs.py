@@ -111,7 +111,7 @@ class DocumentationTests(TerminalCase):
         self.assertEqual(result.returncode, 0, f"{args}\n{result.stderr}\n{result.stdout[:400]}")
         return result.stdout
 
-    def scenario(self, text, command="check", *args):
+    def scenario(self, text, command="over", *args):
         # Vzdy soukroma kopie. Neni treba zapisovat do adresare ukazek.
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "scenar.md"
@@ -307,7 +307,7 @@ class DocumentationTests(TerminalCase):
         scenario = ROOT / "examples/scenare/osvc.md"
         self.assertIn(readme.split("```dane\n", 1)[1].split("```", 1)[0], scenario.read_text(encoding="utf-8"))
         sample = readme.split("<!-- vysledek: osvc -->\n```text\n", 1)[1].split("```", 1)[0]
-        output, _ = self.tty("diff", scenario, "--no-color")
+        output, _ = self.tty("porovnej", scenario, "--no-color")
         self.assertEqual(output.split("\n\n")[1] + "\n", sample)
         self.assertIn("+31 896", sample)
 
@@ -318,7 +318,7 @@ class DocumentationTests(TerminalCase):
         base = (ROOT / "examples/scenare/osvc.md").read_text(encoding="utf-8")
         path = self.root / "plan.md"
         path.write_text(base + "\n" + extra, encoding="utf-8")
-        result, _ = self.tty("diff", path, "--no-color")
+        result, _ = self.tty("porovnej", path, "--no-color")
         self.assertEqual(result.split("\n\n")[1] + "\n", expected)
         self.assertIn("+130 294", expected)
 
@@ -326,9 +326,9 @@ class DocumentationTests(TerminalCase):
         page = (ROOT / "doc/tahak.md").read_text(encoding="utf-8")
         example, = [body for _, lang, body in blocks(page) if lang == "markdown"]
         options = ("--ucel", "doplatek", "--prisne", "--json")
-        variants = json.loads(self.scenario(example, "run", *options))["varianty"]
+        variants = json.loads(self.scenario(example, "spocitej", *options))["varianty"]
         before, after = (v["platby"]["doplatekDane"] for v in variants)
-        change, = json.loads(self.scenario(example, "diff", *options))
+        change, = json.loads(self.scenario(example, "porovnej", *options))
         delta = change["rozdily"][0]["doplatekDane"]
         self.assertLess(after, before)
         self.assertLess(before, 0)
@@ -339,7 +339,7 @@ class DocumentationTests(TerminalCase):
 
     def test_article_results(self):
         def annual(page):
-            data = self.execute([ROOT / "berne", "run", f"doc/{page}.md", "--json"])
+            data = self.execute([ROOT / "berne", "spocitej", f"doc/{page}.md", "--json"])
             return json.loads(data)["varianty"]
 
         a, b = annual("vystup")
@@ -349,12 +349,12 @@ class DocumentationTests(TerminalCase):
         self.assertEqual(corrected["korekce"][0]["id"], "formular.vydaje-7")
         clean = (ROOT / "doc/halere.md").read_text(encoding="utf-8").replace(
             "rok 2025\n", 'rok 2025\nkorekce = "zadne"\n')
-        original, = json.loads(self.scenario(clean, "run", "--json"))["varianty"]
+        original, = json.loads(self.scenario(clean, "spocitej", "--json"))["varianty"]
         self.assertEqual([v["castky"]["duchodove"] for v in (original, corrected)], [0, 17948])
 
     def test_linked_tables(self):
         def scenarios(name):
-            output = self.execute([ROOT / "berne", "show", f"examples/scenare/{name}.md", "--json"])
+            output = self.execute([ROOT / "berne", "ukaz", f"examples/scenare/{name}.md", "--json"])
             return json.loads(output)["varianty"]
 
         def verify(article, label, *values):
@@ -383,7 +383,7 @@ class DocumentationTests(TerminalCase):
 
     def test_payroll_table(self):
         article = (ROOT / "doc/rozvoj.md").read_text(encoding="utf-8")
-        output = self.execute([ROOT / "berne", "run", "examples/scenare/prace.md", "--json"])
+        output = self.execute([ROOT / "berne", "spocitej", "examples/scenare/prace.md", "--json"])
         same, different = json.loads(output)["varianty"]
         for label, variant in (("U stejného plátce", same), ("U dvou plátců", different)):
             # Platce 1 vyplaci beznou mzdu, ostatni dohody.

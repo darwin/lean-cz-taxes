@@ -111,7 +111,7 @@ class EpoTests(TerminalCase):
         self.assertGreaterEqual(matches, 1200)
 
     def mismatch(self, scenario, xml, *params):
-        proc = subprocess.run([ROOT / "berne", "epo", "check", scenario, xml, *params, "--json"],
+        proc = subprocess.run([ROOT / "berne", "epo", "over", scenario, xml, *params, "--json"],
                               cwd=self.root, capture_output=True, text=True, encoding="utf-8")
         self.assertEqual((proc.returncode, proc.stderr), (1, ""))
         result = json.loads(proc.stdout)
@@ -122,10 +122,10 @@ class EpoTests(TerminalCase):
         for form, row, end in [(FULL, "84", "91"), (SHORT, "52", "55")]:
             with self.subTest(form=form):
                 path = self.root / (form + ".xml")
-                result = self.cli("epo", "export", SALARY, *KNOWN, "--formular", form, "--out", path, "--json")
+                result = self.cli("epo", "export", SALARY, *KNOWN, "--formular", form, "--vystup", path, "--json")
                 self.assertIn("--fu", result)
                 self.assertEqual(path.stat().st_mode & 0o777, 0o600)
-                ok = json.loads(self.cli("epo", "check", SALARY, path, *KNOWN, "--json"))
+                ok = json.loads(self.cli("epo", "over", SALARY, path, *KNOWN, "--json"))
                 self.assertTrue(ok["ok"])
                 self.assertEqual(ok["formular"], form)
                 tree = ET.parse(path)
@@ -135,7 +135,7 @@ class EpoTests(TerminalCase):
                 header.set("kc_zbyvpred", "160")
                 tree.write(path, encoding="utf-8")
                 result = self.mismatch(SALARY, path, *KNOWN)
-                terminal, _ = self.tty("epo", "check", SALARY, path, *KNOWN, status=1)
+                terminal, _ = self.tty("epo", "over", SALARY, path, *KNOWN, status=1)
                 self.assertIn("\033[1;31mRozdíl", terminal)
                 self.fits(terminal, 80)
                 issues = [r for r in result["radky"] if r["stav"] == "rozdil"]
@@ -151,7 +151,7 @@ class EpoTests(TerminalCase):
 
     def test_base(self):
         base, out = self.root / "start.xml", self.root / "end.xml"
-        self.cli("epo", "export", PLAN, *ACTUAL, "--fu", "451", "--nace", "12345", "--out", base)
+        self.cli("epo", "export", PLAN, *ACTUAL, "--fu", "451", "--nace", "12345", "--vystup", base)
         tree = ET.parse(base)
         form = tree.find(FULL)
         form.find("VetaD").set("kc_zbyvpred", "1")
@@ -162,11 +162,11 @@ class EpoTests(TerminalCase):
         ET.SubElement(tree.getroot(), "Kontrola", kod="X")
         tree.write(base, encoding="utf-8")
         original = base.read_bytes()
-        args = ("epo", "export", PLAN, *ACTUAL, "--base", base, "--json")
-        self.assertIn("existuje", self.cli(*args, "--out", base, error=True))
-        self.assertIn("liší", self.cli(*args, "--fu", "452", "--out", out, error=True))
+        args = ("epo", "export", PLAN, *ACTUAL, "--zaklad", base, "--json")
+        self.assertIn("existuje", self.cli(*args, "--vystup", base, error=True))
+        self.assertIn("liší", self.cli(*args, "--fu", "452", "--vystup", out, error=True))
         self.assertFalse(out.exists())
-        exported = self.cli(*args, "--out", out)
+        exported = self.cli(*args, "--vystup", out)
         self.assertNotIn("SYNTHETIC", exported)
         self.assertEqual(json.loads(exported)["zapsano"], 1)
         self.assertEqual(original, base.read_bytes())
@@ -179,7 +179,7 @@ class EpoTests(TerminalCase):
         self.assertEqual(corrected.find("VetaN").get("zvp_pbu"), "SYNTHETIC")
         self.assertEqual(corrected.findtext("Prilohy/ObecnaPriloha"), "U1lOVEhFVElD")
         for flag in ["--html", "--json", "--plain"]:
-            checked = self.cli("epo", "check", PLAN, out, *ACTUAL, flag)
+            checked = self.cli("epo", "over", PLAN, out, *ACTUAL, flag)
             self.assertNotIn("SYNTHETIC", checked)
             self.assertNotIn("U1lOVEhFVElD", checked)
 
@@ -188,12 +188,12 @@ class EpoTests(TerminalCase):
         path = self.root / "mzda.xml"
         for form, row, rounded in [(FULL, "57", "60"), (SHORT, "33", "34")]:
             original = self.root / (form + ".xml")
-            self.cli("epo", "export", plan, "--formular", form, "--out", original)
+            self.cli("epo", "export", plan, "--formular", form, "--vystup", original)
             xml = original.read_text(encoding="utf-8").replace("<VetaO", '<VetaP prijmeni="TEST čř"/><VetaO')
             for encoding in ("utf-8", "windows-1250", "iso-8859-2"):
                 path.write_bytes(xml.replace("utf-8", encoding).encode(encoding))
                 self.assertEqual(read(path).find("VetaP").get("prijmeni"), "TEST čř")
-                checked = self.cli("epo", "check", plan, path, "--json")
+                checked = self.cli("epo", "over", plan, path, "--json")
                 self.assertNotIn("TEST", checked)
                 values = {r["radek"]: r["epo"] for r in json.loads(checked, parse_float=Decimal)["radky"]}
                 self.assertEqual(values[row], Decimal("433975.04"))
@@ -213,32 +213,33 @@ class EpoTests(TerminalCase):
                 ('<Pisemnost><DPFDP7><VetaD rok="2026" kc_zbyvpred="SYNTHETIC"/></DPFDP7></Pisemnost>', "kc_zbyvpred")]:
             with self.subTest(reason=reason):
                 path.write_text(xml, encoding="utf-8")
-                error = self.cli("epo", "check", SALARY, path, *KNOWN, "--json", error=True)
+                error = self.cli("epo", "over", SALARY, path, *KNOWN, "--json", error=True)
                 self.assertIn(reason, json.loads(error)["chyby"][0]["zprava"])
                 self.assertNotIn("SYNTHETIC", error)
         path.write_text('<Pisemnost><DPFDP7><VetaD rok="2026" kc_sleva_exe="1"/></DPFDP7></Pisemnost>')
         self.assertIn("VetaD", str(self.mismatch(SALARY, path, *KNOWN)["omezeni"]))
         out = self.root / "new.xml"
-        self.assertIn("nemapované", self.cli("epo", "export", SALARY, *KNOWN, "--base", path, "--out", out, error=True))
+        error = self.cli("epo", "export", SALARY, *KNOWN, "--zaklad", path, "--vystup", out, error=True)
+        self.assertIn("nemapované", error)
         self.assertFalse(out.exists())
 
     def test_selection(self):
-        self.assertIn("varianta", self.cli("epo", "guide", SALARY, error=True))
-        self.assertIn("DPFDP7", self.cli("epo", "guide", PLAN, *ACTUAL, "--formular", SHORT, error=True))
+        self.assertIn("varianta", self.cli("epo", "navod", SALARY, error=True))
+        self.assertIn("DPFDP7", self.cli("epo", "navod", PLAN, *ACTUAL, "--formular", SHORT, error=True))
         self.assertIn("odhady", self.cli("epo", "export", PLAN, "--varianta", "Leden",
-                                         "--out", self.root / "x.xml", error=True))
-        self.assertIn("odhadované", self.cli("epo", "guide", PLAN, "--varianta", "Leden"))
+                                         "--vystup", self.root / "x.xml", error=True))
+        self.assertIn("odhadované", self.cli("epo", "navod", PLAN, "--varianta", "Leden"))
         json_file = self.root / "vstup.json"
-        json_file.write_text(self.cli("compile", SALARY), encoding="utf-8")
-        guide = json.loads(self.cli("epo", "guide", json_file, *KNOWN, "--json"))
+        json_file.write_text(self.cli("preloz", SALARY), encoding="utf-8")
+        guide = json.loads(self.cli("epo", "navod", json_file, *KNOWN, "--json"))
         self.assertEqual(guide["radky"][-1]["scenar"], -840)
-        md = json.loads(self.cli("epo", "guide", SALARY, *KNOWN, "--json"))
+        md = json.loads(self.cli("epo", "navod", SALARY, *KNOWN, "--json"))
         self.assertIn("vystup.md:", md["radky"][0]["puvod"])
         self.assertEqual([r["scenar"] for r in md["radky"]], [r["scenar"] for r in guide["radky"]])
         data = json.loads(json_file.read_text())
         for change, message in [({"rok": 2027}, "2025"), ({"korekce": "zadne"}, "formulare")]:
             json_file.write_text(json.dumps({**data, **change}))
-            self.assertIn(message, self.cli("epo", "guide", json_file, *KNOWN, error=True))
+            self.assertIn(message, self.cli("epo", "navod", json_file, *KNOWN, error=True))
 
     def test_linked_selection(self):
         path = ROOT / "examples/scenare/dite.md"
@@ -257,18 +258,18 @@ class EpoTests(TerminalCase):
                 reference = from_scenario(single, None, None, FULL)
                 self.assertEqual(export(plan, None, "1", [])[0], export(reference, None, "1", [])[0])
                 xml = self.root / (person + parent + ".xml")
-                self.cli("epo", "export", path, *args, "--out", xml, "--fu", "1")
+                self.cli("epo", "export", path, *args, "--vystup", xml, "--fu", "1")
                 self.assertEqual(len(read(xml).findall("VetaA")), int(claims))
                 self.assertNotIn(str(720000 - salary), xml.read_bytes().decode("latin-1"))
-                self.assertTrue(json.loads(self.cli("epo", "check", path, xml, *args, "--json"))["ok"])
+                self.assertTrue(json.loads(self.cli("epo", "over", path, xml, *args, "--json"))["ok"])
                 if XSD:
                     self.validate(plan, xml)
         for args in [choice, ("--subjekt", "jan"), (*choice, "--subjekt", "klara"),
                      (*choice, "--subjekt", "rodina"), (*choice, "--subjekt", "jan", "--subjekt", "eva")]:
-            self.assertIn("EPO", self.cli("epo", "guide", path, *args, error=True))
+            self.assertIn("EPO", self.cli("epo", "navod", path, *args, error=True))
 
     def test_income_sources(self):
-        guide = json.loads(self.cli("epo", "guide", ROOT / "examples/scenare/prace.md",
+        guide = json.loads(self.cli("epo", "navod", ROOT / "examples/scenare/prace.md",
                                     "--varianta", "Stejný plátce", "--json"))
         row, = [r for r in guide["radky"] if r["radek"] == "31"]
         self.assertIn("prace.vztahy · prace.md:", row["puvod"])
@@ -281,7 +282,7 @@ pausalniRezim.zaplaceneZalohy.zdravotni = 39672
 pausalniRezim.zaplaceneZalohy.duchodove = 69072
 pausalniRezim.zaplaceneZalohy.srazeneZalohy = 15000
 pausalniRezim.zaplaceneZalohy.vracenyPreplatek = 500''')
-        guide = json.loads(self.cli("epo", "guide", path, "--json"))
+        guide = json.loads(self.cli("epo", "navod", path, "--json"))
         row, = [r for r in guide["radky"] if r["radek"] == "84"]
         self.assertEqual(row["scenar"], 14500)
         for field in ("srazeneZalohy", "vracenyPreplatek"):
@@ -294,14 +295,14 @@ pausalniRezim.zaplaceneZalohy.vracenyPreplatek = 500''')
         result = self.mismatch(path, base)
         gift, = [r for r in result["radky"] if r["radek"] == "46"]
         self.assertEqual((gift["stav"], gift["scenar"], gift["rozdil"]), ("odchylka", 90042.6, 0.4))
-        self.assertIn("zaokrouhlení", self.cli("epo", "export", path, "--out", self.root / "b.xml", error=True))
+        self.assertIn("zaokrouhlení", self.cli("epo", "export", path, "--vystup", self.root / "b.xml", error=True))
 
     def test_guide(self):
         html = self.root / "navod.html"
         scenario = self.root / "data.json"
         content = {"rok": 2025, "varianty": [{"nazev": "</title><script>test()</script>", "zamestnani": 600000}]}
         scenario.write_text(json.dumps(content))
-        self.cli("epo", "guide", scenario, "--html", "--out", html)
+        self.cli("epo", "navod", scenario, "--html", "--vystup", html)
         self.assertEqual(html.stat().st_mode & 0o777, 0o600)
         page = html.read_text(encoding="utf-8")
         self.assertIn("&lt;script&gt;", page)
@@ -309,8 +310,8 @@ pausalniRezim.zaplaceneZalohy.vracenyPreplatek = 500''')
         self.assertIn("default-src 'none'", page)
         self.assertIn('data-copy="600000"', page)
         self.assertNotIn("localStorage", page)
-        self.assertIn("existuje", self.cli("epo", "guide", scenario, "--html", "--out", html, error=True))
-        tty, _ = self.tty("epo", "guide", PLAN, *ACTUAL, columns=43, NO_COLOR="1")
+        self.assertIn("existuje", self.cli("epo", "navod", scenario, "--html", "--vystup", html, error=True))
+        tty, _ = self.tty("epo", "navod", PLAN, *ACTUAL, columns=43, NO_COLOR="1")
         self.assertNotIn("\033", tty)
         self.fits(tty, 43)
         self.assertIn("5 583", tty)

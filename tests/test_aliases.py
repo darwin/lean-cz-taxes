@@ -58,7 +58,7 @@ class AliasTests(ScenarioCase):
             ("--formy", "--forms"), ("--formular", "--form"), ("--fu", "--tax-office"),
         })
 
-    def test_results_and_errors(self):
+    def test_results(self):
         source = EXAMPLES / "osvc.md"
         expected = self.cli("spocitej", source, "--ucel", "tok", "--prisne", "--souhrn", "--json")
         self.assertEqual(expected, self.cli("run", source, "--purpose=tok", "--strict", "--summary", "--json"))
@@ -68,15 +68,21 @@ class AliasTests(ScenarioCase):
         self.assertEqual(self.cli("snimek", "vytvor", source), self.cli("snapshot", source))
         self.assertEqual(self.cli("epo", "navod", source, "--varianta", "Skutečné výdaje", "--json"),
                          self.cli("epo", "guide", source, "--variant", "Skutečné výdaje", "--json"))
-        errors = []
-        for command, ready, variant in [("over", "--pripravene", "--varianta"), ("check", "--ready", "--variant"),
-                                        ("over", "--ready", "--varianta")]:
-            result = subprocess.run([ROOT / "berne", command, source, ready, variant, "A", "--json"],
-                                    cwd=self.root, capture_output=True, text=True)
+
+    def test_errors(self):
+        def error(*args):
+            result = subprocess.run([ROOT / "berne", *args, "--json"], cwd=self.root, capture_output=True, text=True)
             self.assertEqual((result.returncode, result.stdout), (2, ""))
             self.assertEqual(json.loads(result.stderr)["chyby"][0]["druh"], "prikaz")
-            errors.append(result.stderr)
-        self.assertEqual(len(set(errors)), 1)
+            return result.stderr
+
+        source = EXAMPLES / "osvc.md"
+        expected = error("over", source, "--pripravene", "--varianta", "A")
+        self.assertEqual(expected, error("check", source, "--ready", "--variant", "A"))
+        self.assertEqual(expected, error("over", source, "--ready", "--varianta", "A"))
+        hint = error("zaloz", "--sablona", "osvcx")
+        self.assertIn("`osvc`", hint)
+        self.assertEqual(hint, error("init", "--template", "osvcx"))
 
     def test_names_are_not_rewritten_in_data(self):
         parser, _ = command_parser()

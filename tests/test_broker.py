@@ -111,7 +111,7 @@ class BrokerTests(ScenarioCase):
 
     def test_sources_and_replay(self):
         path = self.write(self.code + "\nvarianta B z A\nbroker.udalosti.rijen.srazka = 200")
-        result = json.loads(self.cli("run", path, "--json"))
+        result = json.loads(self.cli("spocitej", path, "--json"))
         a, b = [v["broker"] for v in result["varianty"]]
         self.assertEqual(a["soucty"][0]["danKc"], 15000)
         self.assertEqual(b["soucty"][0], dict(stat="A", prijemKc=100000, danKc=12500, udalosti=["duben", "rijen"]))
@@ -119,46 +119,46 @@ class BrokerTests(ScenarioCase):
         for i, key in enumerate(("duben", "rijen", "kveten"), 2):
             site = b["puvod"][f"broker.udalosti.{key}.castka"]
             self.assertEqual((site["soubor"], site["radek"]), ("vypis.csv", i))
-        view = json.loads(self.cli("show", path, "--json", "--varianta", "B"))["varianty"][0]
+        view = json.loads(self.cli("ukaz", path, "--json", "--varianta", "B"))["varianty"][0]
         self.assertEqual(view["broker"]["soucty"], b["soucty"])
-        self.assertIn("duben, rijen", self.cli("show", path))
+        self.assertIn("duben, rijen", self.cli("ukaz", path))
         saved = self.root / "snimek.json"
-        self.cli("snapshot", path, "--out", saved, "--ucel", "dan", "--strict")
+        self.cli("snimek", "vytvor", path, "--vystup", saved, "--ucel", "dan", "--prisne")
         data = json.loads(saved.read_text())
         self.assertEqual(data["podklady"][self.csv.name], hashlib.sha256(self.csv.read_bytes()).hexdigest())
         self.assertEqual(data["vysledek"]["doklady"][0]["varianty"][1]["broker"], b)
         self.csv.unlink()
-        self.assertTrue(json.loads(self.cli("compare", saved, "--json"))["shodaVysledku"])
+        self.assertTrue(json.loads(self.cli("snimek", "porovnej", saved, "--json"))["shodaVysledku"])
 
     def test_rounding(self):
         # Dvakrat 1000,60 a 150,10 Kc. Soucet az po prepoctu, nikdy ne po zaokrouhleni na koruny.
         self.csv.write_text(self.original.replace("2000;300;25;1", "4002,4;600,4;25;100"))
-        entry, = json.loads(self.cli("pending", self.scenario, "--json"))["oddily"]
+        entry, = json.loads(self.cli("otazky", self.scenario, "--json"))["oddily"]
         self.assertEqual(entry["chybi"], [])
         problems = entry["otevreneVyklady"]
         self.assertEqual([(x["pole"], x["moznosti"]) for x in problems],
                          [("broker.potvrzeni.A.prijem", [2001, 2002]), ("broker.potvrzeni.A.dan", [300, 301])])
-        self.assertIn("2001 nebo 2002", self.cli("pending", self.scenario))
-        self.assertIn("potvrzeni.A.dan", self.cli("run", self.scenario, "--strict", error=True))
+        self.assertIn("2001 nebo 2002", self.cli("otazky", self.scenario))
+        self.assertIn("potvrzeni.A.dan", self.cli("spocitej", self.scenario, "--prisne", error=True))
         question = self.write(self.code + "\nbroker.potvrzeni.A.dan = ?", "otaznik.md")
-        entry, = json.loads(self.cli("pending", question, "--json"))["oddily"]
+        entry, = json.loads(self.cli("otazky", question, "--json"))["oddily"]
         self.assertEqual([x["pole"] for x in entry["chybi"]], ["broker.potvrzeni.A.dan"])
         self.assertEqual([x["pole"] for x in entry["otevreneVyklady"]], ["broker.potvrzeni.A.prijem"])
         self.assertIn("potvrzeni.A.dan", self.cli("vyklady", question, error=True))
         partial = self.write(self.code + '\nbroker.potvrzeni.A.dan = 301 zdroj "Potvrzení"', "srazka.md")
-        compared = json.loads(self.cli("vyklady", partial, "--ready", "--ucel", "dan", "--json"))
+        compared = json.loads(self.cli("vyklady", partial, "--pripravene", "--ucel", "dan", "--json"))
         credits = [d["varianty"][0]["broker"]["vstup"]["zapocetZahranicniDane"][0] for d in compared["doklady"]]
         self.assertEqual([(v["prijem"], v["dan"]) for v in credits], [(2001, 301), (2002, 301)])
         path = self.write(self.code + '\nvarianta B z A\nbroker.potvrzeni.A.prijem = 2001 zdroj "Doklad"\n'
                           'broker.potvrzeni.A.dan = 301 zdroj "Doklad"')
-        result = json.loads(self.cli("run", path, "--json", "--ready"))
+        result = json.loads(self.cli("spocitej", path, "--json", "--pripravene"))
         b, = result["varianty"]
         audit = b["broker"]
         self.assertEqual(audit["soucty"][0]["prijemKc"], 2001.2)
         self.assertEqual(audit["vstup"]["kapital"]["ostatni"], 42001)
         self.assertEqual(audit["vstup"]["zapocetZahranicniDane"][0]["dan"], 301)
         self.assertEqual(audit["puvod"]["broker.potvrzeni.A.dan"]["zdroj"], "Doklad")
-        self.assertIn("potvrďte 300 nebo 301", self.cli("check", self.write(
+        self.assertIn("potvrďte 300 nebo 301", self.cli("over", self.write(
             self.code + "\nbroker.potvrzeni.A.dan = 302"), error=True))
 
     def test_credit_views_match_confirmed_runs(self):
@@ -169,7 +169,7 @@ class BrokerTests(ScenarioCase):
                                  ("samostatny", "samostatnyZaklad", "zahranicniDividendy")]:
             code = self.code.replace("obecny", base)
             path = self.write(code)
-            result = json.loads(self.cli("vyklady", path, "--obe-korekce", "--ucel", "dan", "--strict", "--json"))
+            result = json.loads(self.cli("vyklady", path, "--obe-korekce", "--ucel", "dan", "--prisne", "--json"))
             self.assertEqual(len(result["doklady"]), 4)
             self.assertEqual({v["id"] for v in result["vetve"]},
                              {"foreignCredit.rounding.down", "foreignCredit.rounding.up"})
@@ -191,7 +191,7 @@ class BrokerTests(ScenarioCase):
                 for name in ("castky", "platby", "korekce", "hranice"):
                     self.assertEqual(row[name], reference[name])
             out = self.root / (base + ".xml")
-            self.cli("epo", "export", fixed, "--fu", "451", "--out", out)
+            self.cli("epo", "export", fixed, "--fu", "451", "--vystup", out)
             self.assertTrue(out.exists())
 
     def test_holding_period_and_limits(self):
@@ -225,7 +225,7 @@ class BrokerTests(ScenarioCase):
 
     def test_share_provenance(self):
         path = EXAMPLES / "broker-csv.md"
-        report = json.loads(self.cli("run", path, "--json", "--varianta", "Samostatný s akciemi"))
+        report = json.loads(self.cli("spocitej", path, "--json", "--varianta", "Samostatný s akciemi"))
         item, = report["varianty"]
         self.assertEqual(item["radky"]["dilci zaklad § 10"], 49000)
         broker = item["broker"]
@@ -235,7 +235,7 @@ class BrokerTests(ScenarioCase):
                                 ("poplatky.vstup.castka", "poplatky", 2), ("poplatky.vystup.castka", "poplatky", 3)):
             pos = broker["puvod"]["broker.udalosti.leto." + key]
             self.assertEqual((pos["soubor"], pos["radek"]), (f"broker/{file}.csv", line))
-        self.assertIn("Prodej leto", self.cli("show", path))
+        self.assertIn("Prodej leto", self.cli("ukaz", path))
 
     def test_costs_and_rates(self):
         traded = share("2024-01-01", "2026-03-19", 200000, 0)
@@ -263,27 +263,27 @@ class BrokerTests(ScenarioCase):
         fees.write_text((EXAMPLES / "broker/poplatky.csv").read_text())
         path = self.write(code)
         self.csv.write_text(csv.replace(";6000;", ";;"))
-        error = self.cli("check", path, error=True)
+        error = self.cli("over", path, error=True)
         self.assertIn("vypis.csv:2:", error)
         self.assertIn("broker.udalosti.leto.nakup.castka", error)
         self.csv.write_text(csv)
-        self.assertIn("vsechnyProdeje", self.cli("check", self.write(code.replace(" = ano", " = ne")), error=True))
+        self.assertIn("vsechnyProdeje", self.cli("over", self.write(code.replace(" = ano", " = ne")), error=True))
         for key, value in [("akcie", "[]"), ("cpUhrn", 0), ("cpBezTestu", 1), ("cpNaklady", 50)]:
             derived = self.write(code + f"\nvarianta B z A\nostatni.{key} = {value}")
-            self.assertIn("ostatni." + key, self.cli("check", derived, error=True))
+            self.assertIn("ostatni." + key, self.cli("over", derived, error=True))
         fees.write_text(fees.read_text().replace("leto;", "chyba;", 1))
-        self.assertIn("vydaje.csv:2:", self.cli("check", self.write(code), error=True))
+        self.assertIn("vydaje.csv:2:", self.cli("over", self.write(code), error=True))
 
     def test_missing_and_fractional_cents(self):
         headers, first, *_ = self.original.splitlines()
         self.csv.write_text(headers + "\n" + first.replace(";2000;300;", ";2000,0001;0;"))
-        self.assertIn("castkaKc", self.cli("check", self.scenario, error=True))
+        self.assertIn("castkaKc", self.cli("over", self.scenario, error=True))
         self.csv.write_text(headers + ";castkaKc\n" + first.replace(";2000;300;", ";2000,0001;0;") + ";50000")
-        item, = json.loads(self.cli("run", self.scenario, "--json"))["varianty"]
+        item, = json.loads(self.cli("spocitej", self.scenario, "--json"))["varianty"]
         self.assertEqual(item["broker"]["vstup"]["kapital"]["ostatni"], 50000)
         self.assertEqual(item["broker"]["vstup"]["zapocetZahranicniDane"][0]["dan"], 0)
         self.csv.write_text(headers + "\n" + first.replace(";300;", ";?;"))
-        missing, = json.loads(self.cli("pending", self.scenario, "--json"))["oddily"][0]["chybi"]
+        missing, = json.loads(self.cli("otazky", self.scenario, "--json"))["oddily"][0]["chybi"]
         self.assertEqual((missing["soubor"], missing["radek"], missing["sloupec"]), ("vypis.csv", 2, 7))
 
     def test_statement_and_conversion_precision(self):
@@ -320,18 +320,18 @@ class BrokerTests(ScenarioCase):
                 (";A;EUR", ";CZ;EUR", "statZdroje"), (";25;1", ";25.1234567;1", "kurz")]:
             with self.subTest(field=key, after=after):
                 self.csv.write_text(self.original.replace(before, after, 1))
-                error = self.cli("check", self.scenario, error=True)
+                error = self.cli("over", self.scenario, error=True)
                 self.assertIn("vypis.csv:2:", error)
                 self.assertIn("broker.udalosti.duben." + key, error)
         self.csv.write_text(self.original.replace("rijen;", "duben;"))
-        self.assertIn("vypis.csv:3:", self.cli("check", self.scenario, error=True))
+        self.assertIn("vypis.csv:3:", self.cli("over", self.scenario, error=True))
         self.csv.write_text(self.original)
         for patch in ("kapital.ostatni = 0", "samostatnyZaklad.zahranicniDividendy = 0",
                       "zapocetZahranicniDane = []", "broker.udalosti.rijen.sazbaSmlouvy = 10",
                       "broker.udalosti.rijen.kurz = 20", "broker.udalosti.duben.menaSrazky = USD",
                       "broker.udalosti.duben.castkaKc = 50001"):
             path = self.write(self.code + "\nvarianta B z A\n" + patch)
-            self.assertIn(patch.split()[0], self.cli("check", path, error=True))
+            self.assertIn(patch.split()[0], self.cli("over", path, error=True))
 
 
 class LinkedBrokerTests(ScenarioCase):
@@ -342,7 +342,7 @@ class LinkedBrokerTests(ScenarioCase):
         self.csv.write_text(self.original)
         self.code = ('rok 2026\nosoba ja "Já"\nbroker.metodaKurzu = jednotny\n'
                      'broker.zaklad = obecny\nbroker.udalosti = csv vypis.csv\n')
-        self.flow = ("--subjekt", "ja", "--ucel", "tok", "--strict")
+        self.flow = ("--subjekt", "ja", "--ucel", "tok", "--prisne")
 
     def test_statement_matches_manual_transfer(self):
         self.copy_csv("0023")
@@ -399,7 +399,7 @@ varianta Oprava z Výpis
 
     def test_company_and_audit(self):
         path = EXAMPLES / "investor.md"
-        result = json.loads(self.cli("run", path, "--json", "--subjekt", "eva", "--ucel", "tok", "--strict"))
+        result = json.loads(self.cli("spocitej", path, "--json", "--subjekt", "eva", "--ucel", "tok", "--prisne"))
         rows = result["varianty"]
         self.assertEqual([v["osoby"]["eva"]["tokPoOdvodech"] for v in rows], [631884, 801884, 801890])
         self.assertEqual([v["osoby"]["eva"]["doklad"] for v in rows], [0, 0, 1])
@@ -422,11 +422,11 @@ varianta Oprava z Výpis
 
     def test_confirmed_flow_and_snapshot(self):
         path = self.write(self.code + 'varianta A')
-        self.cli("check", path, "--ucel", "dan", "--strict")
-        self.assertIn("tokBrokera", self.cli("run", path, *self.flow, error=True))
+        self.cli("over", path, "--ucel", "dan", "--prisne")
+        self.assertIn("tokBrokera", self.cli("spocitej", path, *self.flow, error=True))
         path = self.write(self.code + 'varianta A\ntokBrokera.prijato = 120000,20\ntokBrokera.zaplaceno = 10,05\n'
                           'varianta B z A\ntokBrokera = podleVypisu\nvarianta C z B\nbroker.zaklad = samostatny')
-        result = json.loads(self.cli("run", path, *self.flow, "--json"))
+        result = json.loads(self.cli("spocitej", path, *self.flow, "--json"))
         a, b, c = result["varianty"]
         self.assertEqual([v["osoby"]["ja"]["tokBrokera"] for v in (a, b, c)], [119990.15, 121000, 121000])
         self.assertEqual([v["osoby"]["ja"]["doklad"] for v in (a, b, c)], [0, 0, 1])
@@ -434,18 +434,18 @@ varianta Oprava z Výpis
         self.assertNotIn("kapital", result["doklady"][1]["vstup"])
         self.assertEqual(a["odvozeno"]["osoby.ja.tokBrokera"], ["ja.tokBrokera.prijato", "ja.tokBrokera.zaplaceno"])
         saved = self.root / "snimek.json"
-        self.cli("snapshot", path, "--out", saved, *self.flow)
+        self.cli("snimek", "vytvor", path, "--vystup", saved, *self.flow)
         data = json.loads(saved.read_text())
         self.assertEqual(data["udaje"][0]["ja.broker.udalosti.duben.castka"]["radek"], 2)
         self.csv.unlink()
-        self.assertTrue(json.loads(self.cli("compare", saved, "--json"))["shodaVysledku"])
+        self.assertTrue(json.loads(self.cli("snimek", "porovnej", saved, "--json"))["shodaVysledku"])
 
     def test_pending_by_person_and_variant(self):
         self.csv.write_text(self.original.replace("2000;300;25;1", "4002,4;600,4;25;100"))
         path = self.write(self.code + 'tokBrokera = podleVypisu\nosoba eva "Eva"\nzamestnani = 0\n'
                           'varianta A\nvarianta B z A\nja.broker.potvrzeni.A.prijem = 2001\n'
                           'ja.broker.potvrzeni.A.dan = 301')
-        a, b = json.loads(self.cli("pending", path, "--json"))["oddily"]
+        a, b = json.loads(self.cli("otazky", path, "--json"))["oddily"]
         self.assertEqual(a["chybi"], [])
         self.assertEqual([(x["pole"], x["moznosti"]) for x in a["otevreneVyklady"]],
                          [("ja.broker.potvrzeni.A.prijem", [2001, 2002]), ("ja.broker.potvrzeni.A.dan", [300, 301])])
@@ -459,7 +459,7 @@ varianta Oprava z Výpis
             self.assertIn("ja.broker.udalosti.duben.castka", investor["puvodVykladu"])
             fixed = doc["varianty"][1]["osoby"]["ja"]["doklad"]
             self.assertEqual(doc["doklady"][fixed]["broker"]["vstup"]["kapital"]["ostatni"], 42001)
-        row, = json.loads(self.cli("run", path, "--json", "--ready", *self.flow))["varianty"]
+        row, = json.loads(self.cli("spocitej", path, "--json", "--pripravene", *self.flow))["varianty"]
         self.assertEqual((row["nazev"], row["osoby"]["ja"]["tokBrokera"]), ("B", 37701))
 
     def test_old_purchase_exempt_sale_and_household(self):
@@ -484,7 +484,7 @@ varianta Oprava z Výpis
     def test_distinct_statements_with_same_totals(self):
         path = self.write(self.code + 'varianta A\nvarianta B z A\nbroker.udalosti.duben.srazka = 200\n'
                           'broker.udalosti.rijen.srazka = 400')
-        docs = json.loads(self.cli("show", path, "--json"))["doklady"]
+        docs = json.loads(self.cli("ukaz", path, "--json"))["doklady"]
         a, b = docs
         self.assertEqual(a["vstup"], b["vstup"])
         self.assertEqual([d["broker"]["prepocet"]["rijen"]["srazkaKc"] for d in docs], [7500, 10000])
@@ -492,13 +492,13 @@ varianta Oprava z Výpis
     def test_distinguish_annual_and_other_cash(self):
         path = self.write(self.code + 'tokBrokera = podleVypisu\nvarianta A\nostatni.derivaty.prijmy = 120000\n'
                           'ostatni.derivaty.vydaje = 80000')
-        self.cli("check", path, "--ucel", "dan", "--strict")
-        self.assertIn("dalsiTok", self.cli("check", path, *self.flow, error=True))
+        self.cli("over", path, "--ucel", "dan", "--prisne")
+        self.assertIn("dalsiTok", self.cli("over", path, *self.flow, error=True))
         code = self.code + 'tokBrokera = podleVypisu\nvarianta A\ndalsiTok.prijato = 120000,05\ndalsiTok.zaplaceno = 80000,17'
-        row, = json.loads(self.cli("run", self.write(code), *self.flow, "--json"))["varianty"]
+        row, = json.loads(self.cli("spocitej", self.write(code), *self.flow, "--json"))["varianty"]
         self.assertEqual(row["osoby"]["ja"]["tokPoOdvodech"], 160999.88)
         path = self.write('rok 2026\nosoba ja Já\nvarianta A\ntokBrokera = podleVypisu')
-        self.assertIn("tokBrokera", self.cli("check", path, error=True))
+        self.assertIn("tokBrokera", self.cli("over", path, error=True))
 
     def test_no_second_dividend_and_no_spouse(self):
         data = compile_document(self.write(self.code + 'varianta A')).data
@@ -521,10 +521,10 @@ varianta Oprava z Výpis
                              ("broker.udalosti.duben.castka = 0", "Stejné ID")]:
             with self.subTest(extra=extra):
                 path = self.write(self.code + extra + "\nvarianta A")
-                self.assertIn(field, self.cli("check", path, error=True))
+                self.assertIn(field, self.cli("over", path, error=True))
         path = self.write(self.code + 'varianta A\nvarianta B z A\nbroker.udalosti.duben.castka = 900')
         self.csv.write_text(self.original.replace(";300;25;", ";;25;"))
-        error = self.cli("check", path, "--varianta", "B", error=True)
+        error = self.cli("over", path, "--varianta", "B", error=True)
         self.assertIn("vypis.csv:2:7", error)
         self.assertIn("ja.broker.udalosti.duben.srazka", error)
 
@@ -542,7 +542,7 @@ class StatementTests(ScenarioCase):
     def test_source_rows(self):
         with (EXAMPLES / "rekapitulace/zdroj.csv").open(newline="", encoding="utf-8") as file:
             source = list(csv.DictReader(file, delimiter=";"))
-        audit, = json.loads(self.cli("kontrakty", self.source, "--strict", "--json"), parse_float=Decimal)["varianty"]
+        audit, = json.loads(self.cli("kontrakty", self.source, "--prisne", "--json"), parse_float=Decimal)["varianty"]
         cash = audit["hotovost"]
         self.assertEqual((cash["stav"], audit["celkem"]), ("souhlasi", 2000))
         rows = [(a["mena"], m) for a in cash["ucty"] for m in a["pohyby"]]
@@ -565,7 +565,7 @@ class StatementTests(ScenarioCase):
         self.assertEqual((totals["dan"]["vypocteno"], totals["dan"]["pocet"]), (-15, 3))
         self.assertEqual(totals["danNahrady"]["vypocteno"], Decimal("-1.5"))
         self.assertTrue(all(s["rozdil"] == 0 for s in totals.values()))
-        receipt, = json.loads(self.cli("run", self.source, "--ucel", "dan", "--strict", "--json"),
+        receipt, = json.loads(self.cli("spocitej", self.source, "--ucel", "dan", "--prisne", "--json"),
                               parse_float=Decimal)["varianty"]
         broker = receipt["broker"]
         self.assertEqual(broker["prepocet"]["C04"], dict(castkaKc=2500, srazkaKc=375))
@@ -641,7 +641,7 @@ broker.zustatky.usd.mena = USD
 broker.zustatky.usd.pocatek = 5000
 broker.zustatky.usd.konec = 8600"""
         path = self.write("rok 2026\nvarianta Listopad\n" + code)
-        report, = json.loads(self.cli("kontrakty", path, "--strict", "--json"))["varianty"]
+        report, = json.loads(self.cli("kontrakty", path, "--prisne", "--json"))["varianty"]
         self.assertTrue(report["prubezny"])
         self.assertEqual((report["vypisDo"], report["dilciTok"], report["celkem"]), ("2026-11-30", 72000, None))
         self.assertEqual(report["vyklady"], [])
@@ -652,20 +652,20 @@ broker.zustatky.usd.konec = 8600"""
         text = self.cli("kontrakty", path)
         self.assertIn("k 2026-11-30 zbývá 2", text)
         self.assertNotIn("31. 12.", text)
-        for cmd in ("run", "check", "vyklady"):
-            self.assertIn("průběžný výpis", self.cli(cmd, path, "--strict", error=True))
+        for cmd in ("spocitej", "over", "vyklady"):
+            self.assertIn("průběžný výpis", self.cli(cmd, path, "--prisne", error=True))
         partial = json.loads(self.cli("vyklady", path, "--json"))
         self.assertEqual(partial["doklady"], [])
         self.assertFalse(partial["kontrola"]["uplne"])
         self.assertEqual(partial["neuplneKontrakty"][0]["vypisDo"], "2026-11-30")
         saved = self.root / "stav.json"
-        self.cli("snapshot", path, "--vyklady", "--out", saved)
-        self.assertTrue(json.loads(self.cli("compare", saved, "--json"))["shodaVysledku"])
+        self.cli("snimek", "vytvor", path, "--vyklady", "--vystup", saved)
+        self.assertTrue(json.loads(self.cli("snimek", "porovnej", saved, "--json"))["shodaVysledku"])
         # Listopadovy stav nedoklada prevod dvou kusu do dalsiho roku.
         series = self.write("roky\nrok 2026\n" + code + "\nrok 2027\nzamestnani = 600000", "roky.md")
-        audit, = json.loads(self.cli("kontrakty", series, "--strict", "--json"))["varianty"]
+        audit, = json.loads(self.cli("kontrakty", series, "--prisne", "--json"))["varianty"]
         self.assertEqual(audit["vypisDo"], "2026-11-30")
-        self.assertIn("průběžný výpis", self.cli("years", series, error=True))
+        self.assertIn("průběžný výpis", self.cli("roky", series, error=True))
         self.broker = compile_document(path).data["varianty"][0]["broker"]
         del self.broker["konecnePozice"]
         self.assertIn("k 2026-11-30", self.inspect()["vynechane"][0]["duvod"])
@@ -766,13 +766,13 @@ broker.zustatky.usd.konec = 8600"""
                 "\"b\":{\"ucet\":\"b\",\"mena\":\"EUR\",\"pocatek\":2,\"konec\":1}}\n"
                 "broker.mezisoucty = csv m.csv\nbroker.pohyby = csv p.csv")
         series = self.write("roky\nrok 2026\n" + code + "\nrok 2027 z 2026")
-        first, second = json.loads(self.cli("years", series, "--json"))["roky"]
+        first, second = json.loads(self.cli("roky", series, "--json"))["roky"]
         self.assertEqual([r["pocet"] for r in first["broker"]["hotovost"]["mezisoucty"]], [1, 0, 1])
         self.assertNotIn("broker", second)
         derived = self.write("rok 2026\nvarianta A\n" + code + "\nvarianta B z A\nbroker.mezisoucty.prvni.castka = 0")
-        self.cli("kontrakty", derived, "--varianta", "A", "--strict")
-        for command in ("kontrakty", "run"):
-            self.assertIn("a EUR urok", self.cli(command, derived, "--varianta", "B", "--strict", error=True))
+        self.cli("kontrakty", derived, "--varianta", "A", "--prisne")
+        for command in ("kontrakty", "spocitej"):
+            self.assertIn("a EUR urok", self.cli(command, derived, "--varianta", "B", "--prisne", error=True))
 
     def test_csv_precision_through_receipts_and_snapshot(self):
         # Vice nez 28 platnych cislic. Rozdil jedne platby nesmi zaniknout ani u velkeho zustatku.
@@ -787,27 +787,27 @@ broker.zustatky.usd.konec = 8600"""
         code = ("zamestnani = 589000\nbroker.metodaKurzu = denni\nbroker.overitHotovost = ano\n"
                 "broker.zustatky = csv z.csv\nbroker.pohyby = csv p.csv")
         path = self.write("rok 2026\nvarianta Test\n" + code)
-        audit = json.loads(self.cli("kontrakty", path, "--strict", "--json"), parse_float=Decimal)["varianty"][0]
+        audit = json.loads(self.cli("kontrakty", path, "--prisne", "--json"), parse_float=Decimal)["varianty"][0]
         cash = audit["hotovost"]
         row, = cash["ucty"]
         self.assertEqual((row["pocatek"], row["prijmy"], row["konec"], row["vypocteno"]), (start, step, end, end))
         self.assertEqual(row["pohyby"][0]["castka"], step)
         self.assertIn(" + 0.00000000000000000001 ", self.cli("kontrakty", path))
         data = compile_document(path).data
-        annual = json.loads(self.cli("run", path, "--json"), parse_float=Decimal)
+        annual = json.loads(self.cli("spocitej", path, "--json"), parse_float=Decimal)
         direct = run_model(data, "--json", parse_float=Decimal)
         series = self.write("roky\nrok 2026\n" + code + "\nrok 2027 z 2026", "roky.md")
-        years = json.loads(self.cli("years", series, "--json"), parse_float=Decimal)
+        years = json.loads(self.cli("roky", series, "--json"), parse_float=Decimal)
         saved = self.root / "snimek.json"
-        self.cli("snapshot", path, "--ucel", "dan", "--out", saved)
+        self.cli("snimek", "vytvor", path, "--ucel", "dan", "--vystup", saved)
         snapshot = json.loads(saved.read_text(), parse_float=Decimal)["vysledek"]["doklady"][0]
         expected = annual["varianty"][0]["broker"]["hotovost"]
         self.assertEqual(expected["ucty"][0]["vypocteno"], end)
         for record in (direct["varianty"][0], years["roky"][0], snapshot["varianty"][0]):
             self.assertEqual(record["broker"]["hotovost"], expected)
         balances.write_text(balances.read_text().replace(str(end), str(start)))
-        self.assertIn("rozdíl 0.00000000000000000001", self.cli("kontrakty", path, "--strict", error=True))
-        replay = json.loads(self.cli("compare", saved, "--json"))
+        self.assertIn("rozdíl 0.00000000000000000001", self.cli("kontrakty", path, "--prisne", error=True))
+        replay = json.loads(self.cli("snimek", "porovnej", saved, "--json"))
         self.assertTrue(replay["shodaVstupu"] and replay["shodaVysledku"])
 
     def test_last_decimal_place(self):
@@ -874,7 +874,7 @@ broker.zustatky.usd.konec = 8600"""
         self.assertEqual(self.inspect()["celkem"], 60000)
 
     def test_missing_movements(self):
-        report, = json.loads(self.cli("kontrakty", self.source, "--strict", "--json"))["varianty"]
+        report, = json.loads(self.cli("kontrakty", self.source, "--prisne", "--json"))["varianty"]
         cash = report["hotovost"]
         self.assertEqual(cash["stav"], "souhlasi")
         self.assertEqual({a["mena"]: a["vypocteno"] for a in cash["ucty"]}, dict(CZK=160000, EUR=5000))
@@ -901,12 +901,12 @@ broker.zustatky.usd.konec = 8600"""
         path = self.root / "kontrola.md"
         path.write_text(self.source.read_text().replace('\n```\n', '\nvarianta Chyba z Kontrola\n'
                         '    odeber broker.kontrakty.den\n```\n'))
-        for command in ["kontrakty", "run", "vyklady"]:
-            error = self.cli(command, path, "--strict", "--varianta", "Chyba", error=True)
+        for command in ["kontrakty", "spocitej", "vyklady"]:
+            error = self.cli(command, path, "--prisne", "--varianta", "Chyba", error=True)
             self.assertIn("rozdíl -60000", error)
-        self.cli("vyklady", path, "--obe-korekce", "--ucel", "dan", "--varianta", "Kontrola", "--strict")
+        self.cli("vyklady", path, "--obe-korekce", "--ucel", "dan", "--varianta", "Kontrola", "--prisne")
         dest = self.root / "snimek.json"
-        self.cli("snapshot", path, "--varianta", "Kontrola", "--ucel", "dan", "--out", dest)
+        self.cli("snimek", "vytvor", path, "--varianta", "Kontrola", "--ucel", "dan", "--vystup", dest)
         cash = json.loads(dest.read_text())["vysledek"]["doklady"][0]["varianty"][0]["broker"]["hotovost"]
         self.assertEqual(cash["stav"], "souhlasi")
 

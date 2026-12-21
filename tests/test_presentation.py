@@ -52,8 +52,8 @@ class PresentationTests(TerminalCase):
         self.assertEqual(settlement(record, {}), [])
 
     def test_explain_difference(self):
-        tty, _ = self.tty("diff", OSVC, "--detail")
-        html = self.cli("report", OSVC, "--html")
+        tty, _ = self.tty("porovnej", OSVC, "--detail")
+        html = self.cli("zprava", OSVC, "--html")
         for text in (tty, html):
             for amount in ("−15 000", "−836", "−16 060", "−31 896"):
                 self.assertIn(amount, text)
@@ -71,28 +71,28 @@ class PresentationTests(TerminalCase):
         self.assertIn("Paušální zálohy (109 944 Kč) jsou o 16 Kč vyšší", html)
 
     def test_annual_summary(self):
-        output = self.tty("run", OSVC, NO_COLOR="1")[0]
+        output = self.tty("spocitej", OSVC, NO_COLOR="1")[0]
         self.assertIn("390 056 Kč", output)
         self.assertIn("beze změny hodnot", output)
         self.assertIn("podmínek vstupu", output)
-        changes = self.tty("diff", OSVC, "--detail", NO_COLOR="1", columns=120)[0]
+        changes = self.tty("porovnej", OSVC, "--detail", NO_COLOR="1", columns=120)[0]
         self.assertIn("zbude o 31 896 Kč více", changes)
         self.assertIn("600 000 Kč → 500 000 Kč", changes)
         limited = self.write("rok 2026\nvarianta A\nzamestnani = 100000\nvarianta B z A\nzamestnani = 200000")
-        self.assertNotIn("zbude", self.tty("diff", limited, "--ucel", "tok")[0])
+        self.assertNotIn("zbude", self.tty("porovnej", limited, "--ucel", "tok")[0])
 
     def test_private_report(self):
         for suffix, args in [("html", ("--html",)), ("md", ())]:
             path = self.root / ("zpráva." + suffix)
-            call = ("report", OSVC, *args, "--out", path)
+            call = ("zprava", OSVC, *args, "--vystup", path)
             self.assertIn("uložena", self.cli(*call))
             self.assertEqual(path.stat().st_mode & 0o777, 0o600)
-            self.assertEqual(path.read_text(encoding="utf-8"), self.cli("report", OSVC, *args))
+            self.assertEqual(path.read_text(encoding="utf-8"), self.cli("zprava", OSVC, *args))
             path.write_text("Původní", encoding="utf-8")
             self.assertIn("existuje", self.cli(*call, error=True))
             self.assertEqual(path.read_text(encoding="utf-8"), "Původní")
         missing = self.root / "bez-výsledku.md"
-        self.cli("report", OSVC, "--ucel", "doplatek", "--strict", "--out", missing, error=True)
+        self.cli("zprava", OSVC, "--ucel", "doplatek", "--prisne", "--vystup", missing, error=True)
         self.assertFalse(missing.exists())
 
     def test_paid_cash_requires_matching_balances(self):
@@ -107,7 +107,7 @@ class PresentationTests(TerminalCase):
         self.assertEqual(cash_note(record), "")
 
     def test_estimates_and_chained_bases(self):
-        html = self.cli("report", PLAN, "--ready", "--ucel", "odvody", "--html")
+        html = self.cli("zprava", PLAN, "--pripravene", "--ucel", "odvody", "--html")
         self.assertIn("Odhadované vstupy (3 varianty)", html)
         self.assertIn("vynecháno zadání „Čekám na dar“", html)
         self.assertIn('aria-sort="ascending"', html)
@@ -130,20 +130,20 @@ varianta Výpis z Potvrzeno
           prijem = 10000
           danPresne = 1000,40
           sazbaSmlouvy = 12""")
-        args = (path, "--ucel", "dan", "--ready")
-        error, _ = self.tty("check", path, "--no-color", stderr=True, status=1)
+        args = (path, "--ucel", "dan", "--pripravene")
+        error, _ = self.tty("over", path, "--no-color", stderr=True, status=1)
         self.assertIn("vyklady", error)
         self.assertNotIn("otazníku", error)
-        for output in (self.cli("check", *args), self.tty("check", *args, "--no-color", columns=120)[0],
-                       self.cli("report", *args, "--html")):
+        for output in (self.cli("over", *args), self.tty("over", *args, "--no-color", columns=120)[0],
+                       self.cli("zprava", *args, "--html")):
             self.assertIn("Výpis", output)
             self.assertIn("celé Kč", output)
             self.assertIn("zapocetZahranicniDane[0].danPresne", output)
 
     def test_settlement_report(self):
         args = (PLAN, "--varianta", "Skutečnost", "--ucel", "doplatek")
-        tty, _ = self.tty("run", *args, columns=48)
-        html = self.cli("report", *args, "--html")
+        tty, _ = self.tty("spocitej", *args, columns=48)
+        html = self.cli("zprava", *args, "--html")
         for text in (tty, html):
             for word in ("Roční daň po bonusu", "33 783 Kč", "−28 200 Kč", "Zbývá doplatit", "= 5 583 Kč"):
                 self.assertIn(word, text)
@@ -161,7 +161,7 @@ varianta Výpis z Potvrzeno
         path = self.write('rok 2026\nvarianta "<img src=x>"\n'
                           'zamestnani = ~440000 zdroj "</script><iframe>"\n'
                           'varianta "Čekám" z "<img src=x>"\nodpocty.dary = ?')
-        html = self.cli("report", path, "--html", "--ready", "--ucel", "dan")
+        html = self.cli("zprava", path, "--html", "--pripravene", "--ucel", "dan")
         page = Page()
         page.feed(html)
         self.assertEqual(page.tags.count("script"), 1)
@@ -173,7 +173,7 @@ varianta Výpis z Potvrzeno
         self.assertLess(html.index("vynecháno"), html.index('<div class="hero"'))
         self.assertIn("Vstupní údaj je odhad", html)
         self.assertIn("Roční mzda nezahrnuje výpočet pojistného zaměstnance", html)
-        self.assertEqual(html, self.cli("report", path, "--html", "--ready", "--ucel", "dan"))
+        self.assertEqual(html, self.cli("zprava", path, "--html", "--pripravene", "--ucel", "dan"))
 
 
 if __name__ == "__main__":
