@@ -186,7 +186,7 @@ rok 2026 zakládá povinnost přímo odstavec 7.
   [Kontrola hotovosti](kontrakty.md#kontrola-hotovosti) porovnává pohyby s dodanými zůstatky po měnách
   a účtech, případně i s [mezisoučty](kontrakty.md#kontrola-mezisoučtů) za jeden nebo více druhů.
   Společný součet neodhalí záměnu druhů uvnitř skupiny. Shoda sama nezaručuje úplnost ani věcnou správnost.
-  Další pohyby v `broker.pohyby` slouží jen ke kontrole. Daňové posouzení zadává uživatel za druh
+  Další pohyby v `investicniVypis.pohyby` slouží jen ke kontrole. Daňové posouzení zadává uživatel za druh
   nebo jednotlivě. U druhu `ostatni` je vždy potřeba posoudit každý řádek.
   [Průběžný výpis](kontrakty.md#průběžný-výpis) od začátku roku umožňuje zkontrolovat stav
   k zadanému dni. Roční výpočet vyžaduje podklady do 31. prosince.
@@ -255,7 +255,7 @@ Vstupy · [Ostatní příjmy](vstup/ostatni.md#ostatní-příjmy)
   cenných papírů. Z ročních úhrnů nevyhodnotí jednotlivé kontrakty ani vztah prémie k pořizovací nebo
   prodejní ceně akcií. [Otázka 17](otazky.md#17-deriváty-v--10) zůstává otevřená.
 - U jednoho investora za rok lze místo úhrnu [porovnat dvě skupiny](vstup/ostatni.md#porovnání-dvou-skupin).
-  Při `derivatives.grouping.joint` se výdaje omezí po součtu, při `derivatives.grouping.separate` zvlášť.
+  Při [volbě](vstup/ostatni.md#porovnání-dvou-skupin) `spolecne` se výdaje omezí po součtu, při `oddelene` zvlášť.
   Obě hypotézy přebírají zdanitelnost, výdaje a vymezení nepřekrývajících se obchodů. Nezahrnují společný
   druh s jinými příjmy ani případnou změnu osvobození. Shoda výsledků platí jen za těchto předpokladů.
   Ani uložená volba neumožňuje export do pracovního XML.

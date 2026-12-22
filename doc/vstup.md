@@ -13,6 +13,45 @@ Například zápisu `osvc.zivnost = 100 000 Kč` odpovídá uvnitř jedné varia
 [Příklad](#příklad) · [Částky](#částky-a-kontrola-vstupu) · [Výchozí hodnoty](#výchozí-hodnoty) ·
 [Dědění](#varianta-ze-základu) · [Korekce](#korekce-podle-formulářů) · [Hranice modelu](hranice-modelu.md)
 
+## České názvy v JSON
+
+První příkaz vypíše vstup, druhý ho rovnou předá modelu. Zkuste v překladu najít `investicniVypis`,
+`"nastroj":"kupniOpce"` a `"kontrakty":"podlePlneni"`. Zápis `futures` platí i pro jeden kontrakt.
+
+<!-- overit -->
+```bash
+./berne preloz examples/scenare/hotovost.md --ceske-nazvy
+./berne preloz examples/scenare/hotovost.md --ceske-nazvy | model/.lake/build/bin/berne-model -
+```
+
+[Přehled názvů](gramatika/v1.md#názvy-polí-a-voleb) platí i uvnitř objektu vloženého do Markdownu.
+JSON vyžaduje dvojité uvozovky u jmen a textů, pro příznaky používejte `true` a `false`.
+V témže objektu uveďte jen jeden název pole. Současné zadání `broker` a `investicniVypis` je chyba,
+i kdyby měly stejný obsah. Různé varianty nebo různé osoby mohou každá používat jiný zápis.
+
+Výchozí [překlad pro skripty](vystup.md#co-předat-dalšímu-programu) používá dosavadní klíče.
+Stálá ID výkladů a cesty k původu v dokladech zůstávají stejná při obou zápisech.
+
+V této variantě označuje `duben` jednu smyšlenou výplatu dividendy. Při opravě srážky stačí v odvozené
+variantě změnit `investicniVypis.udalosti.duben.srazka`. Příklad používá vymyšlený stát a kurz.
+
+<!-- overit -->
+```json
+{"rok": 2026, "varianty": [{
+  "nazev": "Duben",
+  "zamestnani": 600000,
+  "investicniVypis": {
+    "metodaKurzu": "jednotny",
+    "zaklad": "obecny",
+    "udalosti": {"duben": {
+      "druh": "dividenda", "den": "2026-04-15", "statZdroje": "A", "mena": "EUR",
+      "castka": 2000, "srazka": 300, "kurz": 25, "jednotek": 1,
+      "sazbaSmlouvy": 15, "prostyZapocet": true
+    }}
+  }
+}]}
+```
+
 ## Propojený roční vstup
 
 Z [plánu v Markdownu](scenare.md#propojený-plán) vytvoříte JSON i přímo pro Lean.
@@ -53,8 +92,8 @@ Společné odpočty a děti vynechte v osobních polích. Mzdy z propojených fi
 zdroje zaměstnání. U `zahranicniDividenda` zadejte `stat`, `prijem`, `dan`, `sazbaSmlouvy` a přepínač
 `zahrnout`. Tato zkratka obsadí samostatný základ a zápočet. K automaticky zahrnutým mzdám, podílům
 a zahraniční dividendě připojte jen další platby přes `dalsiTok.prijato` a `dalsiTok.zaplaceno`.
-[Soukromý výpis](propojene-scenare.md#jak-připojit-soukromý-výpis) patří do `broker` příslušné osoby.
-Tok z něj doložte přes `tokBrokera` a jeho pohyby z `dalsiTok` vynechte.
+[Soukromý výpis](propojene-scenare.md#jak-připojit-soukromý-výpis) patří do `investicniVypis` příslušné osoby.
+Tok z něj doložte přes `tokZVypisu` a jeho pohyby z `dalsiTok` vynechte.
 Při samostatném výpočtu bez těchto vazeb použijte obvyklý celkový `tok`.
 
 U `ucast.<id>` určete `podilNaZisku` a případný `podilNaKapitalu` v procentech nebo zlomkem.
@@ -78,7 +117,7 @@ pro spuštění průzkumu. Propojený vstup ověřuje i samotný příkaz `berne
 | <a name="samostatná-činnost"></a>[Samostatná činnost](vstup/prijmy.md#samostatná-činnost) | `osvc`, `najem`, `drivejsiZtraty`, `spoluprace` | [Živnost](../examples/scenare/osvc.md) · [výdaje z nájmu](vstup/prijmy.md#výdaje) |
 | <a name="ostatní-příjmy"></a>[Ostatní příjmy](vstup/ostatni.md#ostatní-příjmy) | `ostatni` včetně akcií, podílů, nemovitostí, kryptoaktiv a darů | [Prodej akcií](../examples/scenare/domacnost.md) |
 | [Deriváty](vstup/ostatni.md#deriváty) | `ostatni.derivaty` nebo dvě skupiny `ostatni.skupinyDerivatu` s volitelným `volbaVykladu.seskupeni` | [Porovnání výkladů](../examples/scenare/vyklady.md) |
-| [Jednotlivé opce a futures](kontrakty.md) | `broker.kontrakty`, `broker.nakladyKontraktu`, `broker.dalsiZbytkove`, `volbaVykladu.kontrakty` | [Výpis](../examples/scenare/kontrakty.md) · [Přelom let](../examples/scenare/premie.md) |
+| [Jednotlivé opce a futures](kontrakty.md) | `investicniVypis.kontrakty`, `investicniVypis.nakladyKontraktu`, `investicniVypis.dalsiZbytkove`, `volbaVykladu.kontrakty` | [Výpis](../examples/scenare/kontrakty.md) · [Přelom let](../examples/scenare/premie.md) |
 | <a name="odpočty"></a>[Odpočty](vstup/rodina.md#odpočty) | `odpocty` pro dary, úroky a spoření | [Úroky](../examples/scenare/spolecne/hypoteka.md) · [dar](../examples/denik/2026/plan.md) |
 | <a name="manžel-a-děti"></a>[Manžel a děti](vstup/rodina.md#manžel-a-děti) | `osobni` a měsíce nároku | [Děti](../examples/scenare/spolecne/rodina.md) |
 | <a name="zdravotní-pojistné-osvč"></a>[Zdravotní pojistné OSVČ](vstup/pojistne.md#zdravotní-pojistné-osvč) | `pojistne.zdravotniMinimumMesicu`, `pojistne.zdravotniZalohy` | [Hlavní činnost](../examples/scenare/osvc.md) |
@@ -89,7 +128,7 @@ pro spuštění průzkumu. Propojený vstup ověřuje i samotný příkaz `berne
 | <a name="přiznání-platby-a-peněžní-tok"></a>[Přiznání, platby a peněžní tok](vstup/platby.md#přiznání-platby-a-peněžní-tok) | `priznani`, `platbyDane`, `tok` | [Zaplacené zálohy](vystup.md#proč-přeplatek-nesnižuje-roční-daň) · [tok](../examples/scenare/osvc.md) |
 | <a name="výpočet-přes-více-let"></a>[Výpočet přes více let](vstup/roky.md#výpočet-přes-více-let) | `roky`, `varianta`, `zmeny`, `mesicPrehledu` a `lhutaPriznani` | [Přenos ztráty](../examples/scenare/roky.md) |
 | <a name="rok-bez-vyhlášených-parametrů"></a>[Rok bez vyhlášených parametrů](vstup/roky.md#rok-bez-vyhlášených-parametrů) | `odhad` a zpětná zkouška | [Výhled na rok 2028](vstup/roky.md#rok-bez-vyhlášených-parametrů) |
-| [Výpis brokera](vstup/prijmy.md#výpis-brokera) | `broker.udalosti`, `broker.metodaKurzu`, `broker.zaklad`, `broker.potvrzeni`, [`broker.vsechnyProdeje`](vstup/prijmy.md#spárované-prodeje-akcií) | [Markdown](../examples/scenare/broker.md) · [CSV](../examples/scenare/broker-csv.md) |
+| [Výpis brokera](vstup/prijmy.md#výpis-brokera) | `investicniVypis.udalosti`, `investicniVypis.metodaKurzu`, `investicniVypis.zaklad`, `investicniVypis.potvrzeni`, [`investicniVypis.vsechnyProdeje`](vstup/prijmy.md#spárované-prodeje-akcií) | [Markdown](../examples/scenare/broker.md) · [CSV](../examples/scenare/broker-csv.md) |
 | [Kapitál a zahraniční příjmy](vstup/prijmy.md#kapitálové-příjmy) | `kapital`, `samostatnyZaklad`, [`zapocetZahranicniDane`](vstup/prijmy.md#zahraniční-příjmy-a-zápočet) | [Zápůjčky](../examples/scenare/varianty.md) · [zápočet](../validation/formulare/dpfdp7-prilohy.json) |
 | [Celé Kč u zápočtu](vstup/prijmy.md#porovnání-celých-korun) | `prijemPresne`, `vydajePresne` a `danPresne` v položce zápočtu nebo nepotvrzený úhrn z výpisu | [Vliv na zápočet a daň](../examples/scenare/zapocet.md) |
 
@@ -186,6 +225,14 @@ lze vynechat celé skupiny údajů. Pro vynechaná pole platí tyto výchozí ho
 Varianta může uvést `zaklad` se jménem dřívější varianty a jen pole, která se liší. Objekty se slučují do
 hloubky, seznam nahradí původní seznam celý a hodnota `null` pole ze základu odstraní. Název se nedědí.
 Varianta bez vlastního pole `nazev` dostane výchozí název podle pořadí.
+
+Při odebrání celého výpisu použijte stejný klíč jako v základu. Pokud se v předcích vyskytl pouze
+`broker`, zadejte `"broker": null`. Zápis `"investicniVypis": null` by dřívější čtečka v tomto případě
+ignorovala. Dnes dostanete chybu s návodem. Pro zachování dat položku vynechte. U českého základu
+fungují pro odebrání obě jména. Stejné pravidlo platí pro `tokBrokera` a `tokZVypisu` u osoby.
+V Markdownu můžete vždy použít `odeber investicniVypis` i `odeber broker`.
+Zachování dřívějšího významu ve snímcích popisuje
+[rozhodnutí 0036](rozhodnuti/0036-2026-12-22-nazvy-scenaru.md#odebrání-v-přímém-json).
 
 <!-- overit -->
 ```json

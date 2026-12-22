@@ -144,12 +144,21 @@ Na srovnání všech odvodů chybějí měsíční mzdy.
 | Potřebujete | Příkaz | Co dostanete |
 | --- | --- | --- |
 | Zadání | `./berne preloz scénář.md` | Vstupní JSON, včetně odkazů na základy |
+| Zadání k další úpravě v češtině | `./berne preloz scénář.md --ceske-nazvy` | Stejné zadání s českými názvy polí a voleb |
 | Původ vstupu | `./berne ukaz scénář.md --json` | Rozbalená pole a jejich zdrojová místa |
 | Částky bez citací | `model/.lake/build/bin/berne-model --data vstup.json` | Výsledky i rozbalený `vstup` |
 | Vysvětlení | `./berne spocitej scénář.md --json` nebo `model/.lake/build/bin/berne-model --json vstup.json` | Roční doklad včetně pravidel |
 | Porovnání výkladů | `./berne vyklady scénář.md --ucel dan --obe-korekce --json` | [Větve, rozdíly a roční doklady](#jak-číst-porovnání-výkladů) |
 | Přepočet po aktualizaci | `./berne snimek porovnej snímek.json --json` | Rozdíly proti uloženému výsledku |
 | Čitelný souhrn | `./berne zprava scénář.md` | Zpráva v Markdownu, s `--html` v HTML |
+
+Bez volby `--ceske-nazvy` (anglicky `--czech-names`) dostane váš skript vždy původní klíče.
+Například `jq '.varianty[0].broker.udalosti | length'` funguje i pro scénář zapsaný s `investicniVypis`.
+V českém překladu použijte `.varianty[0].investicniVypis.udalosti`. Obě podoby přijímá přímo `berne-model`.
+
+Příkaz `ukaz` zobrazí českou cestu k hodnotě. V `ukaz --json`, ve snímku i v dokladu hledejte hodnotu
+a její původ pod stejnou [vnitřní cestou](gramatika/v1.md#názvy-polí-a-voleb), například `broker.zaklad`.
+Při chybě můžete v `chyby[].pole` najít vnitřní cestu a v `zadano` odlišný zápis z podkladu.
 
 ## Doklad v JSON
 

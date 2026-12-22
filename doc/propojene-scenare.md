@@ -281,7 +281,7 @@ výplatou zisku, ve druhé C. [Doklad](vystup.md#jak-číst-porovnání-výklad�
 
 [Eva porovnává mzdu a podíl z Dílny](../examples/scenare/investor.md). Do stejného plánu si k osobě
 `eva` přidala [výpis brokera](vstup/prijmy.md#výpis-brokera). Z účtu doložila, že částky v Kč po přepočtu
-i data odpovídají skutečným platbám. Proto zadala `tokBrokera = podleVypisu`.
+i data odpovídají skutečným platbám. Proto zadala `tokZVypisu = podleVypisu`.
 
 - Z dividend jí po zahraniční srážce zůstalo 121 000 Kč.
 - Letos prodala akcie za 200 000 Kč, zaplatila za ně 150 000 Kč a na poplatcích dalších 1 000 Kč.
@@ -289,11 +289,11 @@ i data odpovídají skutečným platbám. Proto zadala `tokBrokera = podleVypisu
 - Z výpisu tedy přibylo 170 000 Kč před českou daní. Čistý roční tok včetně mzdy činí 631 884 Kč.
   Po rozdělení zisku Dílny vzroste na 801 884 Kč.
 
-Ve třetí variantě stačí opravit `eva.broker.udalosti.rijen.srazka`. Eva tehdy skutečně dostala o 2 500 Kč víc.
+Ve třetí variantě stačí opravit `eva.investicniVypis.udalosti.rijen.srazka`. Eva tehdy skutečně dostala o 2 500 Kč víc.
 Po přepočtu zápočtu vyšla česká daň vyšší o 2 494 Kč. Celkem zůstalo 801 890 Kč.
 Původní CSV i první dvě varianty se zachovaly.
 
-Pokud zatím znáte jen haléřové úhrny za stát, vynechte příslušné `eva.broker.potvrzeni`.
+Pokud zatím znáte jen haléřové úhrny za stát, vynechte příslušné `eva.investicniVypis.potvrzeni`.
 Spusťte `./berne vyklady PLÁN.md --subjekt eva --ucel tok --obe-korekce`. Uvidíte dopad
 [převodu na celé Kč](vstup/prijmy.md#porovnání-celých-korun) na zápočet, daň i čistý tok.
 Pohyby na účtu před českou daní zůstávají stejné.
@@ -301,13 +301,13 @@ Pohyby na účtu před českou daní zůstávají stejné.
 ```bash
 ./berne porovnej examples/scenare/investor.md --subjekt eva --ucel tok --striktni --detail
 ./berne ukaz examples/scenare/investor.md --json
-./berne katalog osoba tokBrokera --json
+./berne katalog osoba tokZVypisu --json
 ```
 
 **Když skutečné platby nesouhlasí s daňovým přepočtem**, zadejte místo `podleVypisu` celkové přijaté
-a vydané Kč za tyto obchody v daném roce do `tokBrokera.prijato` a `tokBrokera.zaplaceno`.
+a vydané Kč za tyto obchody v daném roce do `tokZVypisu.prijato` a `tokZVypisu.zaplaceno`.
 Obě částky uveďte na haléře. U dividend odečtěte zahraniční srážku jen jednou.
-Stejně postupujte při zadání [dalších pohybů](kontrakty.md#kontrola-hotovosti) v `broker.pohyby`.
+Stejně postupujte při zadání [dalších pohybů](kontrakty.md#kontrola-hotovosti) v `investicniVypis.pohyby`.
 U nich model kontroluje hotovost v původní měně. Převod mezi vlastními účty sám o sobě osobní tok nemění.
 Po změně výpisu ověřte, zda se změnily i tyto částky. Bez doložení toku lze stále spočítat daň.
 

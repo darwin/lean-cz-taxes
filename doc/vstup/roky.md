@@ -34,7 +34,7 @@ Při přechodu z roku 2020 vynecháme `povinnePojistne` a tři [počty měsíců
 Převzaté `odpocty.uroky` a `odpocty.urokyMesicu` se v roce 2021 označí jako `odpocty.urokyStare`
 a `odpocty.urokyStareMesicu`. Úroky z nového úvěru tak mají vlastní limit.
 
-Nedědí se `broker`, `volbaVykladu`, `ostatni.derivaty`, `osvc.prechod`, `pausalniRezim.oznamenePasmo`,
+Nedědí se `investicniVypis`, `volbaVykladu`, `ostatni.derivaty`, `osvc.prechod`, `pausalniRezim.oznamenePasmo`,
 `pausalniRezim.zaplaceneZalohy`, `drivejsiZtraty`, `platbyDane`, `prace.potvrzeni`, `prace.vraceno`
 ani oba rozpisy záloh v `pojistne`.
 Samotný rozpis pracovních vztahů a výjimek se dědí. Při změně v dalším roce nahraďte příslušný seznam.

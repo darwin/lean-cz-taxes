@@ -174,7 +174,7 @@ Kód podle charakteru obchodů určete ručně.
 
 [Porovnání výkladů](scenare.md#porovnání-výkladů) ani jeho snímek nelze pro EPO použít.
 U [zahraničního zápočtu](vstup/prijmy.md#porovnání-celých-korun) nejprve potvrďte celé roční částky za stát.
-U výpisu doplňte `broker.potvrzeni`, u ruční položky přejděte na `prijem` po výdajích a `dan`.
+U výpisu doplňte `investicniVypis.potvrzeni`, u ruční položky přejděte na `prijem` po výdajích a `dan`.
 To platí i při shodě hypotéz. U jednotlivé varianty derivátů s uloženou
 hypotézou nechá návod od řádku 40 částky hlavní části prázdné, včetně daně a salda. Kontrola je označí
 jako neověřené. Export XML se zastaví i při shodě výsledků všech výkladů nebo při použití výchozího XML.

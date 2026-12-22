@@ -72,6 +72,11 @@ Názvy, typy, výchozí hodnoty a vazby polí ověřuj po částech. Kontexty vy
 Pro OSVČ zkus `./berne katalog varianta osvc.vydaje --json`. U propojeného plánu použij druh subjektu
 a cestu bez jeho ID, třeba `./berne katalog firma mzda.jan --json`. Hotový vstup vždy ověř příkazem pro daný výpočet.
 
+V novém zadání používej [české názvy](../../doc/gramatika/v1.md#názvy-polí-a-voleb) z `doporucenaCesta`
+a `nazvoslovi`. Piš `ano` a `ne`, v objektech JSON `true` a `false`. Starší zápis v dodaném scénáři zachovej.
+Pro český vstupní JSON použij `preloz --ceske-nazvy`. V dokladech a v `ukaz --json` hledej podklady
+pod původními klíči, například `broker` pro `investicniVypis`. ID výkladu i jeho revizi opiš z dokladu.
+
 Při [ručním zápisu](../../doc/scenare.md#ruční-zápis) zachovej styl dokumentu. Můžeš použít
 `15.3.2026`, `ano` a `ne`, částky s volitelným `Kč` a jednoduché názvy bez uvozovek.
 Pro seznam použij třeba `clenove: jan eva`, `mesice: 1..6` nebo `mzda.jan: 6x60000 6x90000`.
@@ -100,8 +105,8 @@ Zkontroluj hlavně podporu `--json`, výběr variant a subjektů a výjimky pro 
   `./berne kontrakty CESTA.md --json`. Uveď vynechaná ID a důvody. Dílčí tok nikdy nevydávej za celý.
   [Kontrolu hotovosti](../../doc/kontrakty.md#kontrola-hotovosti) prověř podle `hotovost.stav`.
   Bez zůstatků z rekapitulace je výpis neověřený i po úspěšném běhu s `--striktni`.
-  U otevřeného zbytku dolož počet z koncového výpisu v `broker.konecnePozice`. U průběžného výpisu
-  zadej `broker.vypisDo` a uveď, ke kterému dni stav platí. Projdi
+  U otevřeného zbytku dolož počet z koncového výpisu v `investicniVypis.konecnePozice`. U průběžného výpisu
+  zadej `investicniVypis.vypisDo` a uveď, ke kterému dni stav platí. Projdi
   [párování plateb a kontrolu mezisoučtů](references/vypisy.md#párování-plateb-po-řádcích).
   [Poměrné rozdělení](../../doc/kontrakty.md#otevřené-pozice-a-dílčí-uzávěrky) stejných kusů musí uživatel potvrdit.
   V ročním porovnání může být i [varianta bez opce](../../examples/scenare/prevod-opce.md).

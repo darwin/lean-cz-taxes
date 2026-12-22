@@ -31,7 +31,11 @@ Platba i vypořádání nastávají v den `settled`. Částka `gross` je za cel�
 Poplatek `fee` se účtuje samostatně v měně pozice ve stejný den jako platba. Pro tento příklad
 je potvrzený smyšlený jednotný kurz 25 Kč za 1 EUR. Česká koruna má kurz 1 za 1.
 
-| Doklad | Význam v tomto formátu | Cíl v `broker.kontrakty` | Změna hotovosti |
+Do sloupce `nastroj` v CSV převeď `instrument="call"` na `kupniOpce` a `instrument="future"` na `futures`.
+Pro prodejní opci použij `prodejniOpce`. Názvy ve zdrojovém XML, ID událostí i označení dokladů zachovej.
+Zkontroluj [volby výkladu](../../../doc/gramatika/v1.md#názvy-polí-a-voleb) zvlášť, samotný nástroj je neurčuje.
+
+| Doklad | Význam v tomto formátu | Cíl v `investicniVypis.kontrakty` | Změna hotovosti |
 | --- | --- | --- | ---: |
 | A1 | Koupě opčního práva | `koupe` · `opce` · `otevreni` | −796 EUR a −4 EUR |
 | A2 | Doložený převod tohoto práva | `prodej` · `opce` · `prevod` | +4 800 EUR |
@@ -80,7 +84,7 @@ u daného brokera. Počet otevřených kontraktů se naproti tomu mění dnem ob
    Bez srovnatelného dokladu nech údaj otevřený. Počátek nedopočítávej zpětně z konce a pohybů.
 3. Na přelomu roku projdi zvlášť nevypořádané obchody z obou stran hranice. Prosincový nákup zaplacený
    v lednu odečti z hotovosti až v lednu. Loňskou platbu při pozdějším prodeji neopakuj.
-4. Končí-li výpis před 31. prosincem, uveď poslední zahrnutý den v `broker.vypisDo`. Zkontroluj
+4. Končí-li výpis před 31. prosincem, uveď poslední zahrnutý den v `investicniVypis.vypisDo`. Zkontroluj
    [průběžný stav](../../../doc/kontrakty.md#průběžný-výpis) od 1. ledna, včetně počtu kusů k témuž dni.
    Roční výpočet nech na doplnění zbytku roku a novou kontrolu všech konečných stavů.
 
@@ -94,13 +98,13 @@ Oba zdroje pak spoj a platbu započti jen jednou. Součty za den používej až 
 - **Objednávka s více obchody.** Číslo objednávky vymezí kandidáty. U O7 přiřaď C02 a C03 podle
   částky, měny, směru, množství a obou dat k jednotlivým plněním T1 a T2. Hlídáš i to, zda poplatek
   už není v čisté částce. Při více možných shodách si vyžádej další doklad. Až přiřadíš nákup
-  k prodeji do `nakup`, odstraň případnou druhou kopii téže platby v `broker.pohyby`.
+  k prodeji do `nakup`, odstraň případnou druhou kopii téže platby v `investicniVypis.pohyby`.
 - **Směna s poplatkem.** Obě strany mají svá ID. C16 a C17 spoj podle dokladu F1 společným
   `par = fx`. Ponech opačné směry a původní měny. C18 zapiš samostatně jako `poplatekSmeny`
   se stejným `par` a vlastní měnou CHF. Dolož i posouzení tohoto poplatku.
 - **Opravená srážka.** Ověř původní zápis, jeho storno i novou platbu podle vazby na konkrétní výplatu.
   V ukázce C05 a C06 zůstávají opačnými pohyby druhu `srazka`. Platnou C07 přepiš právě jednou
-  do `broker.udalosti.C04.srazka`. Srážku C09 k náhradě N1 uveď jako `srazkaNahrady` odděleně
+  do `investicniVypis.udalosti.C04.srazka`. Srážku C09 k náhradě N1 uveď jako `srazkaNahrady` odděleně
   od dividendové srážky. Při opravě v jiném období nebo v jiný den, než umožňuje řádek dividendy,
   zachovej původní data a vyžádej posouzení. Nevytvářej fiktivní platbu v den dividendy.
 - **Kontrola po druzích.** Převezmi [mezisoučty](../../../doc/kontrakty.md#kontrola-mezisoučtů)
@@ -125,8 +129,8 @@ id;mena;druh;druhy;castka
 vyplaty;EUR;;dividenda vraceniKapitalu;104
 ```
 
-V `broker.udalosti` ponech hrubou dividendu C04 ve výši 100 EUR se srážkou 15 EUR. Vrácení kapitálu C15
-ve výši 4 EUR zůstává v `broker.pohyby` s vlastním posouzením. Náhrada dividendy C08 má dál samostatný
+V `investicniVypis.udalosti` ponech hrubou dividendu C04 ve výši 100 EUR se srážkou 15 EUR. Vrácení kapitálu C15
+ve výši 4 EUR zůstává v `investicniVypis.pohyby` s vlastním posouzením. Náhrada dividendy C08 má dál samostatný
 mezisoučet. V `hotovost.mezisoucty` očekávej u `vyplaty` dva pohyby a nulový rozdíl. Rozdělení částky
 mezi oba druhy ověř podle dokladů.
 
@@ -144,7 +148,7 @@ jen pro díly, které při převodu počítáš podle potvrzeného poměru.
    nákupu nech položku k dořešení. Rozdíl proti zůstatku účtu nikdy nerozpouštěj do dílů.
 
 V nákupu N1 stály tři stejné akcie dohromady 1 EUR. Každá se později prodala zvlášť za 1 EUR.
-Výřez z `broker.udalosti` ukazuje rozdělení nákupní ceny a potvrzený
+Výřez z `investicniVypis.udalosti` ukazuje rozdělení nákupní ceny a potvrzený
 [přepočet na Kč](../../../doc/vstup/prijmy.md#spárované-prodeje-akcií) při smyšleném kurzu 24 Kč za euro.
 
 ```csv
@@ -155,13 +159,13 @@ prodej3;Kus 3 z nákupu N1;0,33333333333333333334;8
 ```
 
 Kdybys u třetího dílu zopakoval částku prvního, chybělo by ve výdajích 0,00000000000000000001 EUR.
-Celý nákup už do `broker.pohyby` nepřidávej. Pokud by část akcií z letošního nákupu zůstala v držení,
+Celý nákup už do `investicniVypis.pohyby` nepřidávej. Pokud by část akcií z letošního nákupu zůstala v držení,
 uveď tam jako `nakupAkcie` jen cenu neprodané části. U [dílčích uzávěrek kontraktů](../../../doc/kontrakty.md#otevřené-pozice-a-dílčí-uzávěrky)
 s `rozdeleni = pomerne` nech rozdělení na modelu.
 
 **Počet pohybů.** Jeden nákup a tři prodeje v témže roce na stejném účtu v EUR bez poplatků jsou na výpisu
 čtyři platby. Model započte tři díly nákupu a tři prodeje, tedy šest pohybů. Původní počet ověř proti mapě
-zdrojových ID. Pole `pocet` v `broker.zustatky` vyplň jen při stejném členění. Počet z výpisu nenahrazuj
+zdrojových ID. Pole `pocet` v `investicniVypis.zustatky` vyplň jen při stejném členění. Počet z výpisu nenahrazuj
 počtem z modelu. Zůstatky, obraty a mezisoučty dál ověřuj nezávisle.
 
 ## Kde se převod často pokazí
@@ -172,19 +176,19 @@ počtem z modelu. Zůstatky, obraty a mezisoučty dál ověřuj nezávisle.
   Odliš blokaci a přecenění od definitivní platby. Před násobením počtem kusů ověř jednotku ceny.
   Pozor na souhrn, který už zahrnuje denní vyrovnání, a na čistou cenu po poplatku.
 - [Otevřený zbytek](../../../doc/kontrakty.md#otevřené-pozice-a-dílčí-uzávěrky) dolož počtem
-  v `broker.konecnePozice`. U dílčí uzávěrky ověř shodnost kusů a souhlas s poměrným rozdělením.
+  v `investicniVypis.konecnePozice`. U dílčí uzávěrky ověř shodnost kusů a souhlas s poměrným rozdělením.
   Vynechaný obchod ani neznámou uzávěrku nenahrazuj expirací.
 - Dividendu přepiš v hrubé výši se samostatnou srážkou. U prodeje akcií dolož přiřazení nákupu.
   Akcie spojené s plněním opce nezapisuj podruhé. Vklady, výběry a obě strany směny patří do
   [dalších pohybů](../../../doc/kontrakty.md#kontrola-hotovosti).
 - U dalších pohybů vyber [druh a způsob posouzení](../../../doc/kontrakty.md#posouzení-dalších-pohybů).
-  Před použitím `broker.posouzeni.urok` ověř s uživatelem rozsah přes všechny účty a měny výpisu.
+  Před použitím `investicniVypis.posouzeni.urok` ověř s uživatelem rozsah přes všechny účty a měny výpisu.
   Výjimku zapiš u jednotlivé platby. U `ostatni` dolož každý řádek zvlášť. Samotné posouzení
   částku do daně nepřenese. Ověř, kde ji uživatel skutečně zohlednil. Nepeněžní změny sleduj u pozic.
 
 ## Před předáním
 
-Pokud máš rekapitulaci, použij `broker.overitHotovost = ano`. V `kontrakty --json` ověř
+Pokud máš rekapitulaci, použij `investicniVypis.overitHotovost = ano`. V `kontrakty --json` ověř
 `hotovost.stav`, `ucty`, případné `mezisoucty`, `chyby`, `kPosouzeni`, `vynechane` a počty kusů ke dni výpisu.
 Bez rekapitulace uveď „hotovost neověřena“ i po úspěšném běhu s `--striktni`. Nesrovnalosti vypiš podle
 účtu, měny a dokladu. Poté zopakuj kontrolu a porovnej výklady. Podrobnosti přiřazení zobrazí `vyklady --detail`.

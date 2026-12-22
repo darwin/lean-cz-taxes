@@ -32,8 +32,8 @@ Samotné spárování kontraktů nezachytí vynechanou celou pozici ani chyběj�
 ./berne kontrakty examples/scenare/hotovost.md --striktni --json
 ```
 
-V `broker.zustatky` zadejte [jeden řádek](../examples/scenare/kontrakty/zustatky.csv) za účet a měnu.
-Samotné zůstatky a další pohyby lze ověřit i bez obchodů. Uveďte také roční `broker.metodaKurzu`.
+V `investicniVypis.zustatky` zadejte [jeden řádek](../examples/scenare/kontrakty/zustatky.csv) za účet a měnu.
+Samotné zůstatky a další pohyby lze ověřit i bez obchodů. Uveďte také roční `investicniVypis.metodaKurzu`.
 Uveďte i měny bez pohybů. Povinné jsou `id`, `mena`, `pocatek` a `konec`. Zůstatky mohou být záporné.
 Pro více účtů přidejte k zůstatkům a platbám `ucet` s místním ID. Výchozí ID je `hlavni`.
 U přiřazeného nákupu a poplatku se přebírá účet nadřazené události.
@@ -50,25 +50,25 @@ Při [rozdělení jednoho nákupu mezi více prodejů](../skills/cz-taxes/refere
 musí součet dílů přesně odpovídat původní platbě. Model počítá každý nenulový díl jako samostatný pohyb.
 Pole `pocet` vyplňte jen tehdy, když výpis počítá pohyby stejně.
 
-Další platby uveďte v `broker.pohyby` s poli `id`, `den`, `mena`, kladná `castka`, `smer` (`prijem`
+Další platby uveďte v `investicniVypis.pohyby` s poli `id`, `den`, `mena`, kladná `castka`, `smer` (`prijem`
 nebo `vydaj`), `druh` a označení zdroje `doklad`. U vkladu použijte `vklad`, u výběru `vyber`.
 Obě strany směny mají druh `smena`, společné ID `par`, různé měny a opačný směr.
 Samostatný `poplatekSmeny` může mít totéž `par` i ve třetí měně. Každou platbu zapište právě jednou.
 Další pohyby samy do daně nevstupují.
-V propojeném plánu s dalšími pohyby zadejte skutečné `tokBrokera.prijato` a `tokBrokera.zaplaceno`.
+V propojeném plánu s dalšími pohyby zadejte skutečné `tokZVypisu.prijato` a `tokZVypisu.zaplaceno`.
 
 V JSON je výsledek v `hotovost`, v ročním dokladu v `broker.hotovost`. Při dalším zpracování čtěte čísla
 přesně, v Pythonu například pomocí `json.loads(text, parse_float=Decimal)` s typem `Decimal` z modulu `decimal`.
 Při nesouladu uvidíte rozdíl vypočteného stavu proti výpisu. Opravte podklad před výpočtem daně.
-Bez zůstatků hlásí kontrola `neovereno` i s `--striktni`. Příznak `broker.overitHotovost = ano` jejich zadání
+Bez zůstatků hlásí kontrola `neovereno` i s `--striktni`. Příznak `investicniVypis.overitHotovost = ano` jejich zadání
 vyžaduje. Zadané zůstatky se kontrolují vždy.
 
 ### Posouzení dalších pohybů
 
 Uveďte, kde a jak jste pohyb daňově vyřešili. Pro všechny úroky dané osoby v jednom výpisu stačí
-například `broker.posouzeni.urok = "Zahrnuto v ručním soupisu U"`. Toto posouzení platí i přes více
+například `investicniVypis.posouzeni.urok = "Zahrnuto v ručním soupisu U"`. Toto posouzení platí i přes více
 účtů a měn. Případnou výjimku zapište do sloupce `posouzeni` nebo přímo u položky, třeba
-`broker.pohyby.u2.posouzeni = "Oprava položky U2 v soupisu U"`. Údaj řádku má přednost.
+`investicniVypis.pohyby.u2.posouzeni = "Oprava položky U2 v soupisu U"`. Údaj řádku má přednost.
 V JSON u pohybu najdete použité posouzení a cestu `zdrojPosouzeni`.
 
 Společně lze posoudit druhy `urok`, `nahradaDividendy`, `srazkaNahrady`, `srazkaUroku`, `srazka`, `poplatek`,
@@ -83,7 +83,8 @@ Ve [smyšlené rekapitulaci](../examples/scenare/rekapitulace.md) lze ověřit 1
 
 Z rekapitulace opište dostupné mezisoučty se znaménkem v původní měně. Například u výpisu s
 [jedním řádkem pro všechny srážky](../examples/scenare/srazky.md) ponechte dividendy a náhrady dividend zvlášť. Pro srážky z dividend, náhrad a úroků
-zadejte do `broker.mezisoucty` jeden společný údaj. Stejně lze zkontrolovat [dividendy včetně vrácení kapitálu](../skills/cz-taxes/references/vypisy.md#dividendy-včetně-vrácení-kapitálu).
+zadejte do `investicniVypis.mezisoucty` jeden společný údaj. Stejně lze zkontrolovat
+[dividendy včetně vrácení kapitálu](../skills/cz-taxes/references/vypisy.md#dividendy-včetně-vrácení-kapitálu).
 
 V [tabulce CSV](../examples/scenare/srazky/mezisoucty.csv) vyplňte na každém řádku buď `druh`, nebo
 `druhy` se seznamem odděleným mezerami. Sloupec `ucet` lze vynechat pro účet `hlavni`.
@@ -95,25 +96,25 @@ nahrady;EUR;nahradaDividendy;;10
 dan;EUR;;srazka srazkaNahrady srazkaUroku;-16,80
 ```
 
-Tabulku připojte přes `broker.mezisoucty = csv mezisoucty.csv`. Při ručním zápisu použijte u částky
-`broker.mezisoucty.dan.castka = -16,80` měnu `broker.mezisoucty.dan.mena = EUR` a seznam
-`broker.mezisoucty.dan.druhy: srazka srazkaNahrady srazkaUroku`. V JSON je `druhy` pole názvů.
+Tabulku připojte přes `investicniVypis.mezisoucty = csv mezisoucty.csv`. Při ručním zápisu použijte u částky
+`investicniVypis.mezisoucty.dan.castka = -16,80` měnu `investicniVypis.mezisoucty.dan.mena = EUR` a seznam
+`investicniVypis.mezisoucty.dan.druhy: srazka srazkaNahrady srazkaUroku`. V JSON je `druhy` pole názvů.
 
 Každý druh uveďte za daný účet a měnu nejvýše jednou, včetně společných součtů. Seznam musí mít
 aspoň jednu položku. Druh bez pohybů přispěje nulou. Výslovná `castka = 0` vyžaduje nulový součet.
 
 K dalším pohybům se pro tuto kontrolu přiřadí i platby z obchodů. Hrubá dividenda má druh `dividenda`,
 její srážka `srazka`, tržba `prodejAkcie`, nákup `nakupAkcie`, platba kontraktu `kontrakt`
-a přiřazené poplatky `poplatek`. Do `broker.pohyby` je znovu nepřidávejte.
+a přiřazené poplatky `poplatek`. Do `investicniVypis.pohyby` je znovu nepřidávejte.
 V `hotovost.mezisoucty` porovnejte `vypocteno` a `castka`. U společného řádku najdete seznam `druhy`
 a celkový `pocet` pohybů včetně storen. Příjmy se přičtou, výdaje se odečtou. Rozdíl v kterémkoli
 mezisoučtu zastaví roční výpočet i při shodě zůstatků. Shoda společného součtu neověřuje rozdělení mezi druhy.
 
 ## Průběžný výpis
 
-Končí-li výpis před 31. prosincem, uveďte poslední zahrnutý den, například `broker.vypisDo = 2026-11-30`.
+Končí-li výpis před 31. prosincem, uveďte poslední zahrnutý den, například `investicniVypis.vypisDo = 2026-11-30`.
 Začátkem období zůstává 1. leden. K uvedenému dni doložte zůstatky, případné mezisoučty i počty
-otevřených kusů v `broker.konecnePozice`. Pozice se řídí dnem obchodu, hotovost dnem platby.
+otevřených kusů v `investicniVypis.konecnePozice`. Pozice se řídí dnem obchodu, hotovost dnem platby.
 Platby po konci výpisu do těchto podkladů nezařazujte.
 
 Příkaz `kontrakty --striktni` zkontroluje předložené období. V JSON najdete `prubezny = true`,
@@ -126,15 +127,15 @@ doplňte chybějící pohyby a nahraďte průběžnou rekapitulaci i stav otevř
 
 ## Co připravit z výpisu
 
-Uveďte `broker.metodaKurzu` a doložte všechny počáteční pozice pomocí `broker.uplnyPocatek = ano`.
-Použijte zkrácený místní CSV bez osobních údajů. V `broker.kontrakty` může mít každý řádek
+Uveďte `investicniVypis.metodaKurzu` a doložte všechny počáteční pozice pomocí `investicniVypis.uplnyPocatek = ano`.
+Použijte zkrácený místní CSV bez osobních údajů. V `investicniVypis.kontrakty` může mít každý řádek
 [vlastní ID](../examples/scenare/kontrakty/udalosti.csv). Při ručním zápisu odpovídá např.
-`broker.kontrakty.koupe.castka` buňce `castka` v řádku `koupe`. Tak lze opravit i jedinou platbu ve variantě.
+`investicniVypis.kontrakty.koupe.castka` buňce `castka` v řádku `koupe`. Tak lze opravit i jedinou platbu ve variantě.
 
 | Pole | Co doložit |
 | --- | --- |
 | `id`, `kontrakt` | Jedinečné ID události a společné ID jedné celé pozice. |
-| `nastroj`, `role`, `mnozstvi` | `put`, `call` nebo `future`, `dlouha` nebo `kratka`, kladný počet kontraktů. |
+| `nastroj`, `role`, `mnozstvi` | `prodejniOpce`, `kupniOpce` nebo `futures`, `dlouha` nebo `kratka`, kladný počet kontraktů. |
 | `obchod`, `narok`, `den`, `vyporadani` | Den obchodu, vzniku nároku, platby a vypořádání ve formátu RRRR-MM-DD. |
 | `castka`, `mena`, `kurz`, `jednotek` | Hrubá nezáporná platba za celé množství. Pro Kč použijte CZK, 1, 1. |
 | `smer`, `definitivni`, `pravidla` | `prijem`, `vydaj` nebo při nule `zadny`, potvrzení konečnosti pohybu a označení dokladu o mechanismu. |
@@ -146,18 +147,18 @@ U posledních dvou uveďte `akcie` a `pocetAkcii`, stejná pole patří k návaz
 `nakupAkcii`. U futures odlište `denni` a poslední `konecne` vyrovnání. Nepřičítejte znovu `souhrn`.
 `zajisteni`, průběžné přecenění a více částí pod ID `strategie` vyžadují samostatné posouzení.
 
-Poplatky ze samostatného `broker.nakladyKontraktu` se připojí k řádku jako `nakladyKontraktu.ID`.
+Poplatky ze samostatného `investicniVypis.nakladyKontraktu` se připojí k řádku jako `nakladyKontraktu.ID`.
 Pro každou platbu platí [kontroly kurzu](vstup/prijmy.md#výpis-brokera).
 Přehled ukazuje pohyby z těchto kontraktů před českou daní. U osoby ještě potvrďte skutečné pohyby
 podle [pravidel toku](rozhodnuti/0024-2026-12-20-tok-brokera.md). Odstraňte odpovídající ruční částky z `dalsiTok`.
 
 ## Otevřené pozice a dílčí uzávěrky
 
-V [ukázce otevřených opcí](../examples/scenare/otevrene.md) dokládá samostatná rekapitulace dva dosud
-otevřené cally. V `broker.konecnePozice` je `id` shodné s hodnotou `kontrakt`. Zadejte
+V [ukázce otevřených opcí](../examples/scenare/otevrene.md) dokládá samostatná rekapitulace dvě dosud
+otevřené kupní opce. V `investicniVypis.konecnePozice` je `id` shodné s hodnotou `kontrakt`. Zadejte
 `mnozstvi` k 31. prosinci nebo ke konci [průběžného výpisu](#průběžný-výpis) a označení zdroje `doklad`.
 Při ručním zápisu použijte například
-`broker.konecnePozice.rijen.mnozstvi = 2` a `broker.konecnePozice.rijen.doklad = "Roční stav"`.
+`investicniVypis.konecnePozice.rijen.mnozstvi = 2` a `investicniVypis.konecnePozice.rijen.doklad = "Roční stav"`.
 
 <!-- overit -->
 ```bash
@@ -192,10 +193,10 @@ příslušnou uzávěrku. Samotné `@` na konci označuje otevřený zbytek. Pol
 ./berne vyklady examples/scenare/kontrakty.md --ucel dan --obe-korekce --striktni
 ```
 
-K výpisu doložte ještě `broker.dalsiZbytkove.prijmy` a `broker.dalsiZbytkove.vydaje` za ostatní plnění
+K výpisu doložte ještě `investicniVypis.dalsiZbytkove.prijmy` a `investicniVypis.dalsiZbytkove.vydaje` za ostatní plnění
 téhož zbytkového druhu v daném roce. I nulové úhrny potvrďte výslovně. Uveďte i případná
 [kryptoaktiva](vstup/ostatni.md). Vynechte `ostatni.derivaty` a `ostatni.skupinyDerivatu`.
-Pro výpočet jedné větve slouží např. `volbaVykladu.kontrakty = "derivatives.contracts.mechanism"`.
+Pro výpočet jedné větve slouží např. `volbaVykladu.kontrakty = podlePlneni`.
 Uložená volba v porovnání jen označí větev. Na ní závislé hodnoty nelze převzít do EPO.
 
 V terminálu uvidíte výsledky, rozdíly, předpoklady a varování. Přidejte `--detail` pro rozpis událostí,
@@ -206,25 +207,26 @@ Pokud je právě jedna varianta bez derivátů, výstup ukáže rozdíl každé 
 ve stejném režimu korekcí. Rozdíl zahrnuje i všechny další změny mezi variantami.
 Pro samostatný pohled na obchod vyberte `--varianta Prodej`.
 
-Úplné ID tvoří `derivatives.contracts.` a název v tabulce. Žádná volba není výchozí. Jde o pracovní
+Ve scénáři zapište název z tabulky. [Stálé ID výkladu](gramatika/v1.md#názvy-polí-a-voleb) najdete v dokladu
+a můžete ho použít i při zadání. Žádná volba není výchozí. Jde o pracovní
 hypotézy k [otevřené otázce 17](otazky.md#17-deriváty-v--10) pro soukromé obchody mimo zaměstnání.
 [Rešerše](derivaty.md) rozlišuje oporu jednotlivých kroků, období i výhrady.
 
-V úvodní ukázce uvidíte jen `mechanism` a `portfolio`. Pro `expiry` musí koupená opce vypršet bez uplatnění.
-Pro `all-costs` musí být navíc ve výpisu skutečný převod jiné opce.
+V úvodní ukázce uvidíte jen `podlePlneni` a `spolecnyDruh`. Pro `podlePlneniSPropadlouPremii` musí koupená opce vypršet
+bez uplatnění. Pro `spolecneSPropadlouPremii` musí být navíc ve výpisu skutečný převod jiné opce.
 
 | Název | Předpoklad a jeho dopad v syntetickém příkladu |
 | --- | --- |
-| `mechanism` | Převod práva sdílí bod 3 se zdanitelnými převody kryptoaktiv. Ztráta z futures zůstane zvlášť. Základ z těchto obchodů je 100 000 Kč a celková daň 72 510 Kč. |
-| `portfolio` | Kontrolní pokus společně omezí výdaje všech derivátů bez osvobození. Příspěvek je 60 000 Kč a daň 66 510 Kč. |
-| `expiry` | Při expiraci koupené opce navíc zkusí výdaj i bez přímého příjmu ve zbytkovém druhu. V prvních dvou větvích je takový výdaj vyřazen před omezením ztráty. |
-| `all-costs` | Vedle skutečného převodu jiné opce ukáže dopad společného zdanitelného druhu i se započtením propadlé prémie. Jde o kontrolní pokus. |
+| `podlePlneni` | Převod práva sdílí bod 3 se zdanitelnými převody kryptoaktiv. Ztráta z futures zůstane zvlášť. Základ z těchto obchodů je 100 000 Kč a celková daň 72 510 Kč. |
+| `spolecnyDruh` | Kontrolní pokus společně omezí výdaje všech derivátů bez osvobození. Příspěvek je 60 000 Kč a daň 66 510 Kč. |
+| `podlePlneniSPropadlouPremii` | Při expiraci koupené opce navíc zkusí výdaj i bez přímého příjmu ve zbytkovém druhu. V prvních dvou větvích je takový výdaj vyřazen před omezením ztráty. |
+| `spolecneSPropadlouPremii` | Vedle skutečného převodu jiné opce ukáže dopad společného zdanitelného druhu i se započtením propadlé prémie. Jde o kontrolní pokus. |
 
-U `mechanism` a `expiry` patří vznik závazku, protisměrný obchod bez převodu práva a konečná peněžní plnění do
-zbytkového druhu. V roce 2023 jde o jiný příjem bez zvláštního osvobození. Tento druh má v letech 2024 a 2025 písmeno
-q), od roku 2026 r). Uvažované osvobození se kontroluje před odečtením výdajů. Při prémii 40 000 Kč a dalších 10 000 Kč
-je celý úhrn osvobozený. Při dalších 15 000 Kč se posuzuje všech 55 000 Kč. U bodu 3 naopak nevstupuje převod práva do
-limitu kryptoaktiv. Ke zdanitelným převodům se přidá až po jejich vlastních testech.
+U `podlePlneni` a `podlePlneniSPropadlouPremii` patří vznik závazku, protisměrný obchod bez převodu práva a konečná
+peněžní plnění do zbytkového druhu. V roce 2023 jde o jiný příjem bez zvláštního osvobození. Tento druh má v letech 2024
+a 2025 písmeno q), od roku 2026 r). Uvažované osvobození se kontroluje před odečtením výdajů. Při prémii 40 000 Kč a
+dalších 10 000 Kč je celý úhrn osvobozený. Při dalších 15 000 Kč se posuzuje všech 55 000 Kč. U bodu 3 naopak nevstupuje
+převod práva do limitu kryptoaktiv. Ke zdanitelným převodům se přidá až po jejich vlastních testech.
 
 V `pouziteVyklady` dohledáte přiřazení událostí a poplatků do druhů, osvobození, odmítnuté výdaje a oporu.
 Řádky `bod 3` zahrnují i přidané převody práv. Řádky `derivaty` uvádějí samostatně počítané druhy po osvobození.
@@ -241,7 +243,7 @@ V [řadě let](../examples/scenare/premie.md) zadejte každou událost právě j
 zachovejte ID, u propojené osoby také její ID. V jejím případě převezměte roční plány příkazem `prevezmi`.
 V každém roce potvrďte úplnost, metodu kurzu i další zbytkové příjmy. Konkrétní volbu pro `roky` zadejte
 v každém dotčeném roce znovu a shodně. Pro porovnání ji můžete vynechat. V ukázce je uložená volba
-`derivatives.contracts.mechanism`, takže ji porovnání označí v obou letech.
+`podlePlneni`, takže ji porovnání označí v obou letech.
 
 Znáte-li původní posouzení prémie, uveďte u otevření opce `puvodniZdaneni` podle skutečného přiznání.
 Rozlište `nepodano`, `zdaneno`, `osvobozeno` a `nezahrnuto`. Poslední možnost vyjadřuje doložené nezahrnutí.
@@ -264,15 +266,15 @@ Pro porovnání je třeba jeden investor s navazujícími doklady ve všech poč
 
 | Předpoklad u vypsané opce | Daň 2025 | Daň 2026 | Celkem |
 | --- | ---: | ---: | ---: |
-| `mechanism` a kontrolní `portfolio` podle plateb | 71 160 | 59 160 | 130 320 |
-| `premium-year` přiřadí odkup k původní prémii | 66 660 | 59 160 | 125 820 |
-| `closure` přiřadí všechna plnění k uzavření | 59 160 | 66 660 | 125 820 |
+| `podlePlneni` a kontrolní `spolecnyDruh` podle plateb | 71 160 | 59 160 | 130 320 |
+| `odkupKRokuPremie` přiřadí odkup k původní prémii | 66 660 | 59 160 | 125 820 |
+| `vRoceUzavreni` přiřadí všechna plnění k uzavření | 59 160 | 66 660 | 125 820 |
 
 Tok zůstává +80 000 Kč v roce 2025 a −30 000 Kč v roce 2026. Poslední dvě možnosti jsou modelové pokusy.
 V prvním z nich by při již zdaněné celé prémii bylo třeba řešit změnu roku 2025 o 4 500 Kč, ve druhém
 o 12 000 Kč a současně vykázání výsledku v roce 2026. Doklad označí potřebu ověřit původní přiznání.
 Nerozhoduje o přípustnosti ani lhůtě opravy. U futures porovnejte definitivní denní platby s pokusem
-`closure`. Blokované prostředky do této volby nevstupují.
+`vRoceUzavreni`. Blokované prostředky do této volby nevstupují.
 
 ## Vypořádání akciemi
 
@@ -281,25 +283,25 @@ Nerozhoduje o přípustnosti ani lhůtě opravy. U futures porovnejte definitivn
 ./berne vyklady examples/scenare/prirazeni.md --ucel dan --striktni
 ```
 
-Při [přiřazení vypsaného putu](../examples/scenare/prirazeni.md) bylo za akcie zaplaceno 200 000 Kč.
-Přijatá prémie je 10 000 Kč. Při pozdějším prodeji za 240 000 Kč dává `mechanism` cenu 200 000 Kč
-a při splnění předpokladů samostatnou osvobozenou prémii. `price` zkusí cenu 190 000 Kč. Daň pak činí
-66 660 Kč místo 65 160 Kč. Také `portfolio` dává 66 660 Kč, ale prémii daní samostatně a cenu akcií
+Při [přiřazení vypsané prodejní opce](../examples/scenare/prirazeni.md) bylo za akcie zaplaceno 200 000 Kč.
+Přijatá prémie je 10 000 Kč. Při pozdějším prodeji za 240 000 Kč dává `podlePlneni` cenu 200 000 Kč
+a při splnění předpokladů samostatnou osvobozenou prémii. `premieUAkcii` zkusí cenu 190 000 Kč. Daň pak činí
+66 660 Kč místo 65 160 Kč. Také `spolecnyDruh` dává 66 660 Kč, ale prémii daní samostatně a cenu akcií
 ponechává na 200 000 Kč. Ve všech třech případech přibylo na účtu před daní 50 000 Kč.
 
-| Pozice a plnění | Protipohyb stejné dávky | Modelový pokus `derivatives.contracts.price` |
+| Pozice a plnění | Protipohyb stejné dávky | Modelový pokus `premieUAkcii` |
 | --- | --- | --- |
-| Koupený call, `uplatneni` | Volitelný pozdější `prodejAkcii` | Zaplacená prémie zvyšuje cenu pořízení. |
-| Vypsaný put, `prirazeni` | Volitelný pozdější `prodejAkcii` | Přijatá prémie snižuje cenu pořízení. |
-| Koupený put, `uplatneni` | Povinný původní `nakupAkcii` | Zaplacená prémie patří do výdajů při prodeji. Hrubá tržba zůstává stejná. |
-| Vypsaný call, `prirazeni` | Povinný původní `nakupAkcii` | Přijatá prémie zvyšuje tržbu ještě před hodnotovým testem. |
+| Koupená kupní opce, `uplatneni` | Volitelný pozdější `prodejAkcii` | Zaplacená prémie zvyšuje cenu pořízení. |
+| Vypsaná prodejní opce, `prirazeni` | Volitelný pozdější `prodejAkcii` | Přijatá prémie snižuje cenu pořízení. |
+| Koupená prodejní opce, `uplatneni` | Povinný původní `nakupAkcii` | Zaplacená prémie patří do výdajů při prodeji. Hrubá tržba zůstává stejná. |
+| Vypsaná kupní opce, `prirazeni` | Povinný původní `nakupAkcii` | Přijatá prémie zvyšuje tržbu ještě před hodnotovým testem. |
 
 V ostatních větvích ponecháme prémii samostatně. U nakoupené opce vypořádané akciemi pak chybí přímý
-peněžní příjem z opce, takže samostatný výdaj neuplatníme. U `price` nesmí stejná prémie ani její poplatek
+peněžní příjem z opce, takže samostatný výdaj neuplatníme. U `premieUAkcii` nesmí stejná prémie ani její poplatek
 vstoupit znovu do skupiny derivátů. Výdaje za nabytí a převod akcií zůstávají u dané dávky.
 
 Uveďte `akcie` a `pocetAkcii` na obou řádcích dávky. U každého prodeje doložte všechny ostatní prodeje
-a potvrďte `broker.vsechnyProdeje = ano` v roce převodu. Neopakujte prodej mezi `broker.udalosti` nebo
+a potvrďte `investicniVypis.vsechnyProdeje = ano` v roce převodu. Neopakujte prodej mezi `investicniVypis.udalosti` nebo
 `ostatni.akcie`. Rozhodné datum nabytí zaknihovaných akcií je den připsání v poli `vyporadani`.
 Prodej převzatý z kontraktu prochází [stejnými testy](vstup/ostatni.md#akcie-podle-data-nabytí) spolu
 s dalšími akciemi. Dřívější nákup může sloužit k doložení ceny a doby držby i před rokem 2024.

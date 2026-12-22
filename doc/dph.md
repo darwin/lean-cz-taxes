@@ -325,12 +325,12 @@ jediného plátce. Pro porovnání s vlastním rozpisem použijte `--json` a `va
 ```
 
 - Každá firma nebo osoba zadá vlastní `dph`. Evidenci chybějící u vybraného ID označí `null`.
-  Výslovné `dph.potvrzenaNula = true` znamená prázdnou evidenci. Případné plátcovství doložte i při nule.
+  Výslovné `dph.potvrzenaNula = ano` znamená prázdnou evidenci. Případné plátcovství doložte i při nule.
 - Společný doklad má u prodeje i nákupu shodné ID. Oba plátci uvedou `dph.vazby.servis` s ID protistrany.
   Porovná se uskutečnění plnění, sazba, základ, daň a jediná plná úhrada nebo dosud nezaplacený stav.
   Vazba slouží ke kontrole. V penězích zůstane jedna platba na každé straně.
-- `dph.zauctovani.servis` určuje den výnosu či nákladu, jinak platí den plnění. Volba `dph.zahrnuto = true`
-  potvrzuje zahrnutí částek do účetního výsledku či vstupu živnostníka. Při `false` model připočte výnosy
+- `dph.zauctovani.servis` určuje den výnosu či nákladu, jinak platí den plnění. Volba `dph.zahrnuto = ano`
+  potvrzuje zahrnutí částek do účetního výsledku či vstupu živnostníka. Při `ne` model připočte výnosy
   a odečte náklady firmy, u živnosti doplní `osvc.zivnost` a při skutečných výdajích i `skutecneVydaje`.
   Přesný tok evidence `tokDph` ukazuje platby včetně vypořádání daně. V osobním `tok` nebo `dalsiTok`
   zadejte celý skutečný tok včetně této části. Samostatný údaj `tokDph` se k němu znovu nepřičítá.

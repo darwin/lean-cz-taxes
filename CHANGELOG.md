@@ -1,5 +1,19 @@
 # Změny pro uživatele
 
+## 22. prosince 2026
+
+### České názvy ve scénářích
+
+- V Markdownu a JSON můžete psát `investicniVypis`, u propojené osoby také `tokZVypisu`.
+  Pro opce a futures použijte i v CSV `kupniOpce`, `prodejniOpce` a `futures`. Pro výběr výkladu
+  stačí například `volbaVykladu.kontrakty = podlePlneni`. [Slovník](doc/gramatika/v1.md#názvy-polí-a-voleb)
+  uvádí všechny dvojice názvů. Dosavadní zápis zůstává platný ve verzi 1.
+- `./berne preloz examples/scenare/hotovost.md --ceske-nazvy` vydá JSON s českými názvy.
+  Bez této volby zůstane překlad stejný pro skripty čtoucí například `varianty[0].broker.kontrakty`.
+  V dokladu najdete stejná ID výkladů i cesty k podkladům.
+- V [samostatném hledání mzdy](doc/plany.md#hledání-mzdy) můžete zadat `"krokMzdy":"automaticky"`.
+  Pro nástroje čtoucí EBNF je k dispozici [převod názvů pravidel](doc/gramatika/v1.md#převod-názvů-pravidel-ebnf).
+
 ## 21. prosince 2026
 
 ### Výpočty a přiznání za starší roky

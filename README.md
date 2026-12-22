@@ -80,6 +80,10 @@ Příkaz `./berne over examples/scenare/osvc.md --ucel tok --striktni` hlídá i
 [Snímek výpočtu](doc/podklady.md#snímek-výpočtu) umožní po aktualizaci modelu zopakovat původní zadání.
 Dokumenty a výstupy se skutečnými údaji ukládejte **mimo tento veřejný repozitář**.
 
+České názvy polí a voleb najdete v [katalogu](doc/gramatika/v1.md#názvy-polí-a-voleb).
+Zápis v JSON získáte příkazem `./berne preloz examples/scenare/hotovost.md --ceske-nazvy`.
+Starší scénáře můžete dál používat beze změny.
+
 ### S vlastním agentem
 
 Agentovi s přístupem k souborům a terminálu můžete dát rovnou tento úkol.

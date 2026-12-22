@@ -101,6 +101,18 @@ Pouhá změna čísla v hlavičce může změnit význam údajů. Automatický p
 
 ## Jak se zapisují vstupy
 
+České názvy pište bez diakritiky. Například `investicniVypis.kontrakty = csv kontrakty.csv` načte tabulku
+z místního souboru. Do sloupce `nastroj` patří `kupniOpce`, `prodejniOpce` nebo `futures`. Jméno kontraktu
+si zvolíte sami. [Katalog](gramatika/v1.md#názvy-polí-a-voleb) ukáže i dosavadní platné názvy.
+
+<!-- overit -->
+```bash
+./berne katalog varianta investicniVypis.kontrakty.koupe.nastroj
+./berne preloz examples/scenare/hotovost.md --ceske-nazvy
+```
+
+Ve [výsledném JSON pro skripty](vystup.md#co-předat-dalšímu-programu) zůstávají bez této volby původní názvy.
+
 - Dokument je v UTF-8. Označte blok kódu třemi zpětnými apostrofy a slovem `berne`.
   Přípustné jsou také vlnovky. Na poslední řádek bloku napište jen tři stejné znaky ohrádky.
   Překladač čte bloky shora dolů. Nový blok pokračuje v poslední variantě nebo roce.
@@ -139,7 +151,7 @@ rozbalení zkratek i místo, odkud se převzaly.
 | Haléře | `12 500,50 Kč`, `12500.50` |
 | Sazba nebo podíl v celých procentech | `21%`, `21 %`, `21` |
 | Desetinná [smluvní sazba](../examples/scenare/zapocet.md) | `sazbaSmlouvy = 12,25` nebo `sazbaSmlouvy = 12.25`, obojí bez znaku `%` |
-| Pravdivostní hodnota | `ano` nebo `true` pro souhlas, `ne` nebo `false` pro nesouhlas |
+| Pravdivostní hodnota | `ano` pro souhlas, `ne` pro nesouhlas. Vložený objekt JSON vyžaduje `true` a `false`, obě hodnoty platí i mimo něj. |
 | Text | `zarazeni = Servis počítače`, `zarazeni = "Servis počítače"` |
 
 Datum bez uvozovek musí existovat v kalendáři. Do JSON se převede na `RRRR-MM-DD`. Překladač uchová
@@ -608,7 +620,7 @@ Výsledek vypíše `dph`. S dalšími poli použijte `otazky` a `dph --formy`.
 | --- | --- |
 | `otazky` | [Otazníky a odhady](#odhady-a-chybějící-údaje) pro každou variantu nebo rok. U ročních variant také otevřené volby výkladu. |
 | `over` | Ověření zápisu i vstupu v modelu. Neověřuje pravdivost zadaných předpokladů. |
-| `preloz` | Původní JSON včetně `zaklad` nebo `zmeny`. Překlad projde stejnou kontrolou jako `over`. |
+| `preloz` | Vstupní JSON včetně `zaklad` nebo `zmeny`. Pro český zápis přidejte `--ceske-nazvy`. Překlad projde stejnou kontrolou jako `over`. |
 | `ukaz` | Rozbalené vstupy se souborem, řádkem a sloupcem přiřazení. U řady let také původ přenesených částek. |
 | `porovnej` | Rozdíly proti přímému základu podle vybraného účelu. S `--detail` i změněná pole. |
 | `spocitej` | Roční tabulka. S `--json` celý [doklad s pravidly a korekcemi](vystup.md#doklad-v-json). |

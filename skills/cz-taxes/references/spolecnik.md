@@ -54,14 +54,14 @@ U [holdingu](../../../doc/fond-a-holding.md) sleduj každý převod až ke kone�
 
 ## Když má společník soukromý výpis
 
-Ponech [výpis u osoby ve stejném plánu jako firmy](../../../examples/scenare/investor.md).
-Pod hlavičkou `osoba` použij `broker.udalosti = csv vypis.csv` a případně `broker.poplatky = csv poplatky.csv`.
-Roční úhrny vytvoří model. Při opravě v nové variantě stačí třeba `ja.broker.udalosti.leden.srazka`.
-Původní soubory zachovej. Dividendy z výpisu už nezadávej ani jako převod, ani přes `zahranicniDividenda`.
+Ponech [výpis u osoby ve stejném plánu jako firmy](../../../examples/scenare/investor.md). Pod hlavičkou `osoba` použij
+`investicniVypis.udalosti = csv vypis.csv` a případně `investicniVypis.poplatky = csv poplatky.csv`. Roční úhrny vytvoří
+model. Při opravě v nové variantě stačí třeba `ja.investicniVypis.udalosti.leden.srazka`. Původní soubory zachovej.
+Dividendy z výpisu už nezadávej ani jako převod, ani přes `zahranicniDividenda`.
 
 Pro [osobní tok](../../../doc/propojene-scenare.md#jak-připojit-soukromý-výpis) ověř skutečné pohyby.
-`tokBrokera = podleVypisu` použij jen po potvrzení dat a korunových částek. Jinak vyžádej skutečné
-`tokBrokera.prijato` a `tokBrokera.zaplaceno` za rok. Nákup zaplacený dříve už letošní tok nesnižuje.
+`tokZVypisu = podleVypisu` použij jen po potvrzení dat a korunových částek. Jinak vyžádej skutečné
+`tokZVypisu.prijato` a `tokZVypisu.zaplaceno` za rok. Nákup zaplacený dříve už letošní tok nesnižuje.
 Do `dalsiTok` zahrň jen ostatní pohyby, například doložené platby za opce mimo výpis.
 Při návratu vysvětli zvlášť změnu pohybů na účtu a změnu roční daně po zápočtu.
 

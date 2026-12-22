@@ -70,6 +70,8 @@ def example_command(line):
         return [ROOT / "berne", *shlex.split(line)[1:]]
     if re.fullmatch(r"\./berne zaloz (--seznam|--sablona [a-z]+ --rok [0-9]{4})( --json)?", line):
         return [ROOT / "berne", *shlex.split(line)[1:]]
+    if re.fullmatch(r"\./berne preloz examples/scenare/[\w-]+\.md --ceske-nazvy", line):
+        return [ROOT / "berne", *shlex.split(line)[1:]]
     if re.fullmatch(r"\./berne (otazky|over|preloz|ukaz|porovnej|spocitej|roky|zprava|epo navod|kontrakty) "
                     r"(examples/scenare/[\w-]+|doc/(halere|vystup)"
                     r"|examples/denik/(vyhled|2025/skutecnost|2026/plan))\.md"
@@ -266,6 +268,13 @@ class DocumentationTests(TerminalCase):
                 self.execute([sys.executable, "-B", ROOT / "tools" / f"{command}.py", path])
 
     def command_example(self, line, check, text):
+        if line == "./berne preloz examples/scenare/hotovost.md --ceske-nazvy | model/.lake/build/bin/berne-model -":
+            source = self.execute(example_command(line.partition(" | ")[0]))
+            variant, = json.loads(source)["varianty"]
+            self.assertEqual(variant["investicniVypis"]["kontrakty"]["koupe"]["nastroj"], "kupniOpce")
+            self.assertEqual(variant["volbaVykladu"]["kontrakty"], "podlePlneni")
+            self.assertIn("derivatives.contracts.mechanism", self.execute([MODEL_BIN, "-"], source))
+            return
         output = self.execute(example_command(line))
         if line == "./berne over examples/scenare/spolecnik.md --json":
             control = json.loads(output)["kontrola"]

@@ -77,18 +77,18 @@ Případnou volbu ulož jen na přání uživatele se zdrojem. Hypotézy nelze e
 U potvrzených zahraničních dividend jednotlivce nabídni [výpis brokera](../../../doc/vstup/prijmy.md#výpis-brokera)
 v Markdownu nebo místním CSV. Stačí potřebné řádky bez osobních údajů. Ověř stát zdroje, hrubou částku,
 srážku v téže měně, kurz a jeho jednotky, metodu za rok, použití prostého zápočtu a smluvní limit.
-Obě volby porovnej změnou `broker.zaklad`. Odvozené součty už ručně nepřidávej.
+Obě volby porovnej změnou `investicniVypis.zaklad`. Odvozené součty už ručně nepřidávej.
 U [osoby v propojeném plánu](spolecnik.md#když-má-společník-soukromý-výpis) připoj výpis přímo k ní.
 Původ řádku pak hledej přes `odvozeno` a `puvod` příslušné varianty.
 
 U [spárovaných prodejů akcií](../../../doc/vstup/prijmy.md#spárované-prodeje-akcií) ověř přímé nabytí,
 prodanou část, cenu nákupu, tržbu, poplatky, příslušné kurzy a zahrnutí všech brokerů. Nevybírej sám
-prodané kusy. Akcie vázané na opci sleduj přes ID dávky v `broker.kontrakty`. Do běžných prodejů
+prodané kusy. Akcie vázané na opci sleduj přes ID dávky v `investicniVypis.kontrakty`. Do běžných prodejů
 je znovu nevkládej. Zastav se u nejasné vazby, přeměny, zahraniční srážky či nepřiřazených výdajů.
 Převzaté částky dohledáš přes ID v `broker.prodeje` a `broker.puvod` v dokladu.
 
 U zápočtu směr zaokrouhlení nevybírej za uživatele. Má-li přepočet na haléře, u výpisu vynech
-nepotvrzené položky `broker.potvrzeni`. U [ručního seznamu](../../../doc/vstup/prijmy.md#porovnání-celých-korun)
+nepotvrzené položky `investicniVypis.potvrzeni`. U [ručního seznamu](../../../doc/vstup/prijmy.md#porovnání-celých-korun)
 použij `prijemPresne` nebo `danPresne` místo odpovídající celé částky. Při `vydajePresne` zadej
 `prijemPresne` před výdaji. Smluvní limit neodečítej od zahraniční daně předem.
 
@@ -104,7 +104,7 @@ Tento rozpis nahrazuje `zamestnani`, `mzdyPoMesicich` i `dpp`. U přeplatku poji
 a skutečnou vratku. Pro doplatek daně zkontroluj sražené zálohy podle potvrzení.
 
 Seznam `osobni.deti` obsahuje
-u jednoduchých hodnot příznak ZTP/P, takže `[false, false]` označuje dvě děti. Ověř pořadí,
+u jednoduchých hodnot příznak ZTP/P, takže `[ne, ne]` označuje dvě děti. Ověř pořadí,
 měsíce a rozdělení mezi rodiče.
 
 U úroků ověř režim úvěru, období, podíl domácnosti a způsobilou část úroků podle podkladu uživatele.

@@ -4,10 +4,7 @@
 
 ## Připraveno
 
-### Český zápis scénářů
-
-- [České názvy ve vstupním JSON a gramatice Markdownu](backlog/backlog_nazvoslovi_scenaru.md).
-  Zavádíme společný slovník podle [rozhodnutí 0036](doc/rozhodnuti/0036-2026-12-22-nazvy-scenaru.md).
+Zatím prázdné. Další náměty jsou [k posouzení](#k-posouzení).
 
 ## K posouzení
 

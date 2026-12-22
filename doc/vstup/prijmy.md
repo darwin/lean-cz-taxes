@@ -263,14 +263,14 @@ Nepředávejte celý původní výpis s čísly účtů. Příklady mají smyšl
 ```bash
 ./berne ukaz examples/scenare/broker-csv.md
 ./berne spocitej examples/scenare/broker-csv.md --ucel dan --striktni --json
-./berne katalog varianta broker.udalosti.duben.srazka --json
+./berne katalog varianta investicniVypis.udalosti.duben.srazka --json
 ```
 
-Zvolte `broker.metodaKurzu` pro celé období (`denni` nebo `jednotny`). Podle [pravidel přepočtu](#částky-po-přepočtu-měny)
-doložte kurz u každé platby. Model ověří shodu kurzu téže měny za den nebo rok, sazby nevyhledává.
-V poli `broker.udalosti` má každý řádek stálé ID začínající písmenem. V CSV je to sloupec `id`.
-Přiřazení `broker.udalosti = csv broker/dividendy.csv` používá [stejné cesty jako doklady DPH](../dph.md#doklady-z-csv).
-V odvozené variantě lze opravit jen `broker.udalosti.rijen.srazka = 200`.
+Zvolte `investicniVypis.metodaKurzu` pro celé období (`denni` nebo `jednotny`). Podle [pravidel přepočtu](#částky-po-přepočtu-měny) doložte kurz u
+každé platby. Model ověří shodu kurzu téže měny za den nebo rok, sazby nevyhledává. V poli `investicniVypis.udalosti` má
+každý řádek stálé ID začínající písmenem. V CSV je to sloupec `id`. Přiřazení
+`investicniVypis.udalosti = csv broker/dividendy.csv` používá [stejné cesty jako doklady DPH](../dph.md#doklady-z-csv). V odvozené variantě lze
+opravit jen `investicniVypis.udalosti.rijen.srazka = 200`.
 
 Částky v původní měně včetně nákupů, poplatků a srážek zadejte s přesností až na 20 desetinných míst.
 Totéž platí pro [zůstatky a hrubé obraty](../kontrakty.md#kontrola-hotovosti). Kurz má nejvýše šest
@@ -287,16 +287,16 @@ desetinných míst. Doložené přepočty v Kč uvádějte na haléře.
 | `prostyZapocet`, `sazbaSmlouvy` | Potvrzení `ano` u dividend bez výdajů a smluvní limit v procentech. Odlišné sazby v jednom státě vyžadují zvláštní posouzení. |
 
 Pro všechny způsobilé příjmy podle [§ 8 odst. 8](../../sources/esbirka/sb-1992-586/2026-08-01.md#-8) zvolte společný
-`broker.zaklad`. Výpis předpokládá, že tyto příjmy tvoří jen doložené dividendy. Volba `obecny` vytvoří
+`investicniVypis.zaklad`. Výpis předpokládá, že tyto příjmy tvoří jen doložené dividendy. Volba `obecny` vytvoří
 `kapital.ostatni`, volba `samostatny` vytvoří `samostatnyZaklad.zahranicniDividendy`. Zápočet se přesune
 spolu s dividendami. Žádné z obou polí ani `zapocetZahranicniDane` současně nezadávejte, ani v základu varianty.
 
-Sčítají se haléře za stát. Například dvě výplaty po 1 000,60 Kč mají součet 2 001,20 Kč. Příkaz `otazky`
-ukáže pro `broker.potvrzeni.A.prijem` možnosti 2 001 a 2 002 Kč. Obdobně řešte `broker.potvrzeni.A.dan`.
-Potvrzení doplňte se [zdrojem](../podklady.md), třeba `broker.potvrzeni.A.prijem = 2001 zdroj "Potvrzení A"`.
-Při změně výplaty zkontrolujte i zděděné potvrzení. Dokud se rozhodujete, pole potvrzení vynechte a
-[porovnejte výklady](#částky-po-přepočtu-měny). Každá větev dosadí stejný příjem do zápočtu i do
-`kapital.ostatni` nebo `samostatnyZaklad.zahranicniDividendy`. Skutečný tok z výpisu se tím nemění.
+Sčítají se haléře za stát. Například dvě výplaty po 1 000,60 Kč mají součet 2 001,20 Kč. Příkaz `otazky` ukáže pro
+`investicniVypis.potvrzeni.A.prijem` možnosti 2 001 a 2 002 Kč. Obdobně řešte `investicniVypis.potvrzeni.A.dan`.
+Potvrzení doplňte se [zdrojem](../podklady.md), třeba `investicniVypis.potvrzeni.A.prijem = 2001 zdroj "Potvrzení A"`. Při změně výplaty
+zkontrolujte i zděděné potvrzení. Dokud se rozhodujete, pole potvrzení vynechte a [porovnejte výklady](#částky-po-přepočtu-měny). Každá větev
+dosadí stejný příjem do zápočtu i do `kapital.ostatni` nebo `samostatnyZaklad.zahranicniDividendy`. Skutečný tok z
+výpisu se tím nemění.
 
 V `ukaz --json` a dokladu z `spocitej --json` najdete u varianty `broker.soucty` s ID plateb,
 `broker.prepocet` v Kč a `broker.vstup` pro roční výpočet. Uvedená ID vyhledejte v `puvod` u varianty v `ukaz`
@@ -305,11 +305,11 @@ nebo přímo v `broker.puvod` v dokladu. Snímek uchovává hodnoty i otisky sou
 ### Spárované prodeje akcií
 
 Ve [třetí a čtvrté variantě](../../examples/scenare/broker.md) se k dividendám přidávají soukromé akcie.
-Při samotném prodeji vynechte `broker.zaklad` i `broker.potvrzeni`. Prodej sám nezakládá zápočet.
+Při samotném prodeji vynechte `investicniVypis.zaklad` i `investicniVypis.potvrzeni`. Prodej sám nezakládá zápočet.
 Vyžaduje přiřazení prodané části ke konkrétnímu nákupu. O pořadí prodaných kusů rozhodujete vy.
 
 1. Zahrňte všechny potřebné prodeje za rok včetně obchodů u jiných brokerů a potvrďte
-   `broker.vsechnyProdeje = ano`. Dejte každému prodeji vlastní ID v `broker.udalosti`.
+   `investicniVypis.vsechnyProdeje = ano`. Dejte každému prodeji vlastní ID v `investicniVypis.udalosti`.
    [Tabulka prodejů](../../examples/scenare/broker/prodeje.csv) může být v samostatném CSV.
 2. Uveďte `druh = prodejAkcie` a v `prodanaCast` označte nákup i prodané množství.
    Potvrďte `primeNabyti = ano` u přímo nabytých soukromých akcií bez přeměn, dědictví a vazby na opce.
@@ -318,7 +318,7 @@ Vyžaduje přiřazení prodané části ke konkrétnímu nákupu. O pořadí pro
    Při zahraniční srážce z prodeje tento postup nepoužijte. Nákup má vlastní `nakup.den`,
    `nakup.castka` (cena prodané části), `nakup.mena`, `nakup.kurz` a `nakup.jednotek`.
 4. V `poplatky` má každý poplatek své ID a stejné údaje jako nákup. Při načtení přes
-   `broker.poplatky = csv broker/poplatky.csv` odkazuje sloupec `prodej` na ID události
+   `investicniVypis.poplatky = csv broker/poplatky.csv` odkazuje sloupec `prodej` na ID události
    ([příklad](../../examples/scenare/broker/poplatky.csv)). Bez dalších výdajů potvrďte `bezPoplatku = ano`.
    Poplatek započítejte jen jednou, v ceně nebo samostatně.
 5. [Přepočet](#výpis-brokera) proběhne u nákupu, prodeje i každého poplatku zvlášť. Případné potvrzení
@@ -346,7 +346,7 @@ včetně společného stropu za rok 2025. Pro volbu ocenění dlouhodobých akci
 
 #### Porovnání celých korun
 
-U [výpisu](#výpis-brokera) vynechte nepotvrzené položky `broker.potvrzeni`. U ručního seznamu
+U [výpisu](#výpis-brokera) vynechte nepotvrzené položky `investicniVypis.potvrzeni`. U ručního seznamu
 `zapocetZahranicniDane` zadejte pro každou částku buď celé Kč, nebo přesný úhrn v Kč na nejvýše dvě
 desetinná místa. Můžete tedy kombinovat `prijem` s `danPresne`. Potvrzené hodnoty zachová každá větev.
 

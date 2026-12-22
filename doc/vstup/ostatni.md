@@ -133,10 +133,11 @@ v Kč na haléře, včetně doložených nul. Souběžně nelze zadat `ostatni.d
 
 | Hodnota `volbaVykladu.seskupeni` | Kdy se omezí výdaje do výše příjmů |
 | --- | --- |
-| `"derivatives.grouping.joint"` | Jednou po součtu obou skupin |
-| `"derivatives.grouping.separate"` | U každé skupiny zvlášť |
+| `"spolecne"` | Jednou po součtu obou skupin |
+| `"oddelene"` | U každé skupiny zvlášť |
 
-[Příkaz `vyklady`](../scenare.md#porovnání-výkladů) lze použít bez volby. Pro jednotlivý výsledek
+V Markdownu můžete napsat například `volbaVykladu.seskupeni = spolecne`. [Stálá ID v dokladu](../gramatika/v1.md#názvy-polí-a-voleb)
+platí dál i ve vstupu. [Příkaz `vyklady`](../scenare.md#porovnání-výkladů) lze použít bez volby. Pro jednotlivý výsledek
 uložte výslovný předpoklad s jeho zdrojem. V letech 2020–2027 můžete skupiny zadat i u jedné osoby
 v [plánu s firmami](../propojene-scenare.md#změní-výklad-výběr-firmy). V záhlaví osoby pište stejné cesty,
 ve variantě přidejte před cestu ID osoby. Spolupráce manželů a řada let zůstávají mimo tento rozsah.

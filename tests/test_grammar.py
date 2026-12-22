@@ -254,6 +254,16 @@ class CatalogTests(unittest.TestCase):
                     for word in choices.values():
                         self.assertRegex(word, r"^[a-z][A-Za-z0-9]*$")
 
+    def test_published_names(self):
+        names = self.catalog["nazvoslovi"]
+        doc = (DIRECTORY / "v1.md").read_text(encoding="utf-8").split("## Názvy polí a voleb")[1].split("\n## ")[0]
+        for key, spec in names["pole"].items():
+            self.assertIn(f'| `{spec["nazev"]}` | `{key}` |', doc)
+        for path, spec in names["hodnoty"].items():
+            prefix = f'| `{path.split(".")[1]}` ' if path.startswith("volbaVykladu.") else ""
+            for old, new in spec["nazvy"].items():
+                self.assertIn(f'{prefix}| `{new}` | `{old}` |', doc)
+
     def test_requirements(self):
         jobs = lookup(self.catalog, "varianta", "prace.vztahy")["definice"]
         self.assertTrue(jobs["povinne"])

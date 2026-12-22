@@ -121,7 +121,7 @@ Pro běžné podíly české fyzické osoby v české s.r.o. bez cenného papír
 > Ateliér a Dílna už ze svého zisku zaplatily daň. Dostane Most celých 650 000 Kč?
 
 **Ano, pokud obě výplaty splní podmínky osvobození.** Každou dceru posoudíme zvlášť.
-V souboru `holding.md` znamená `ucast.most.podminkyOsvobozeni = true` potvrzení všech ostatních podmínek.
+V souboru `holding.md` znamená `ucast.most.podminkyOsvobozeni = ano` potvrzení všech ostatních podmínek.
 Velikost účasti a dobu jejího trvání ověří model. Zkuste řádek s potvrzením odstranit jen u Dílny.
 Čisté inkaso Mostu pak zůstane neurčené, Hanin přímý podíl z Ateliéru bude dál známý.
 Vyplacený podíl dceři nesníží základ daně podle
@@ -150,7 +150,7 @@ Vyzkoušejte dvě změny oproti tomuto zadání.
 
 - **Podíl je dostatečný, chybí čas.** Kdyby Most získal celou Dílnu až 1. ledna 2026, srpnovou výplatu
   by při splnění ostatních podmínek šlo osvobodit už před uplynutím 12 měsíců. Držbu je nutné následně
-  dokončit. Pro tuto možnost nastavte `ucast.most.uplatnitPredem = true`. Pokud Most podmínku nesplní,
+  dokončit. Pro tuto možnost nastavte `ucast.most.uplatnitPredem = ano`. Pokud Most podmínku nesplní,
   podle § 19 odst. 4 písm. b) nese následky Dílna jako plátce daně. Když daň nesrazí ani dodatečně,
   použije se [§ 38s ZDP](../sources/esbirka/sb-1992-586/2026-08-01.md#-38s).
 - **Podíl je příliš malý.** Kdyby měl Most při rozhodnutí 11. srpna jen 9 % kapitálu Dílny
@@ -176,7 +176,7 @@ Přímé náklady nemá, nižší režii nedokládá a žádné další úpravy 
 Po odečtení osvobozených 650 000 Kč a přičtení 32 500 Kč režie zbude základ 232 500 Kč.
 Po [zaokrouhlení a zdanění 21 %](../sources/esbirka/sb-1992-586/2026-08-01.md#-21) vyjde
 **48 720 Kč za celý Most**. V poslední variantě ověřte, že má Most oba výnosy už v účetnictví
-(`vynosyZahrnuty = true`). Zkuste přidat `most.prokazanaRezie = 15 000 Kč`.
+(`vynosyZahrnuty = ano`). Zkuste přidat `most.prokazanaRezie = 15 000 Kč`.
 
 <!-- overit -->
 ```bash
@@ -232,7 +232,7 @@ a doložit stav zisku fondu k jeho datu. Částku přijatou od Mostu nelze rovno
 z minulých let v první ukázce.
 
 V poslední variantě `Před inkasem a po něm` dostane Filip ze dvou plnění čistých 112 000 Kč.
-Fond samostatně vykáže daň 23 100 Kč. Uveďte `ceskyFond = true`, `vynosy`, `naklady` a pro každý
+Fond samostatně vykáže daň 23 100 Kč. Uveďte `ceskyFond = ano`, `vynosy`, `naklady` a pro každý
 takový souběh `plneni.<id>.ziskPred`. Bez doloženého mezistavu zůstane hrubá částka známá, rozpis
 a zůstatky od tohoto plnění budou neznámé. Přijetí podílu, jeho zaúčtování a změnu disponibilního zisku
 můžete ověřit odděleně v `prevody`, `fondy` a `zmenaZisku`.
@@ -263,12 +263,12 @@ zbytek vykáže u platby a ponechá ho ve firmě.
 
 Pod `rozhodnuti.<id>` zadejte `zaverkaDne`, `rozhodnutoDne`, volitelně `rozhodnyDen`, `zauctovanoDne`
 a vlastní úplnou `ucast`. Obě volitelná data jinak odpovídají dni rozhodnutí.
-Každá položka `platby.<id>` má `den` a `castka`. U příjemce použijte `vynosyZahrnuty = false`, pokud mají
-být přijaté podíly teprve připočteny k výsledku. Zadejte `true`, pokud už v něm jsou. Do `dppo.polozky`,
+Každá položka `platby.<id>` má `den` a `castka`. U příjemce použijte `vynosyZahrnuty = ne`, pokud mají
+být přijaté podíly teprve připočteny k výsledku. Zadejte `ano`, pokud už v něm jsou. Do `dppo.polozky`,
 `dppo.majetek` a `dppo.ztraty` patří [ostatní úpravy](dppo.md). Používají je firmy i české fondy.
 
 U tuzemské srážky zkontrolujte `srazkaDne` a `odvodDo` podle
-[§ 38d ZDP](../sources/esbirka/sb-1992-586/2026-08-01.md#-38d). Při `drzbaSplnena = false` může být
+[§ 38d ZDP](../sources/esbirka/sb-1992-586/2026-08-01.md#-38d). Při `drzbaSplnena = ne` může být
 `dodatecneSrazeno` pravda, nepravda nebo chybět. Při nepravdě u už vyplacených 300 000 Kč vychází
 `zaklad38s` 352 941 Kč a `danPlatce` 52 941 Kč. Chybějící potvrzení nechá postup otevřený.
 

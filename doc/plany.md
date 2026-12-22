@@ -170,7 +170,8 @@ mzda, od které roční daň převýší slevy a zvýhodnění, první mzda s ro
 nad hranicí vyšší sazby, maximální vyměřovací základ a nejvyšší mzda z rozpočtu.
 
 Volitelný `krokMzdy` (výchozí 1 Kč) průchod zkrátí. Při více než 500 000 krocích skončí výpočet chybou.
-Hodnota `"krokMzdy":"auto"` zvolí nejmenší celý krok, který se do tohoto limitu vejde. Výslovná
+Hodnota `"krokMzdy":"automaticky"` zvolí nejmenší celý krok, který se do tohoto limitu vejde.
+Stejný význam má dosavadní `"auto"`. Krok lze také zadat přímo v celých kladných Kč. Výslovná
 `"mesicniMzda":0` znamená samou dividendu i ve mzdové variantě. Seznam zadání místo jednoho objektu vrátí
 seznam výsledků z jediného volání.
 
