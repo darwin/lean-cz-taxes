@@ -465,6 +465,7 @@ Vstupy · [Důchodové pojistné OSVČ](vstup/pojistne.md#důchodové-pojistné-
   rok (§ 5b, § 6 odst. 2, § 7 odst. 1 písm. e) bod 1 a § 15a odst. 5 zákona č. 589/1992 Sb.). Daňovým základem je dílčí
   základ § 7 z modelu DPFO, tedy jen tuzemské příjmy. Pojistné OSVČ, jejíž daň je rovna paušální dani, popisuje oddíl
   [Paušální režim](#paušální-režim). Kdo je OSVČ podle § 9 zákona č. 155/1995 Sb., posoudí uživatel.
+  Dobrovolnou účast na pojištění a zahraničního zaměstnance (§ 5c) nepočítáme.
 - Druh činnosti a počet jejích měsíců přebírá model ze vstupu. Zda je činnost vedlejší podle § 9 odst. 6 zákona č.
   155/1995 Sb. a které měsíce se započtou, neposuzuje. Při změně během roku rozdělí model dílčí základ § 7 podle
   započtených měsíců. Pro účast za vedlejší činnost použije měsíce podle § 10 odst. 2 a 3 zákona č. 155/1995 Sb., pro
@@ -636,6 +637,7 @@ režimy. Zahrnutí osvobozených plnění a mimořádného prodeje majetku řeš
   Zda jde o dodání zboží podle § 13, nebo o službu, přebíráme z pole `druh`. Úplata je v penězích. Mimo model je
   použití pro soukromou potřebu a jiné plnění podle § 13 odst. 4 a 6 a § 14 odst. 3 a 4, nepeněžitá úplata, úplata ve
   virtuálním aktivu (základ podle § 36 odst. 6) a poukazy včetně opravy odpočtu podle § 74 odst. 3.
+  Základ daně nenahrazujeme obvyklou cenou mezi spojenými osobami (§ 36a).
   Sazbu neodvozujeme z popisu zboží. Zaokrouhlujeme daň jedné položky matematicky na haléře
   a každý součet řádku na koruny. Zaokrouhlení hotovosti patří k úhradě. Při různých sazbách
   zúčtujeme zálohy v původních sazbách a doplatek v sazbě při uskutečnění.
@@ -766,6 +768,10 @@ sazby bez zvýšení prvního odpisu, prodej či likvidaci celé věci. Neřeš�
 od roku 2024 předpokládáme nepřerušené odpisování po minimální dobu. U mimořádných odpisů se zhodnocení zadává zvlášť.
 Podporujeme jediné zhodnocení takového vozidla. Po dalším se poměr pro vozidlo i zhodnocení počítá znovu
 (§ 30e odst. 5 věta druhá), což model neumí.
+
+Zda majetek jde odpisovat a kdo ho odpisuje (§ 27 a 28), určuje uživatel. Vyřadíte-li věc kvůli škodě,
+zákon uzná zůstatkovou cenu jen do výše náhrad (§ 24 odst. 2 písm. c)). Karta škodu nerozlišuje
+a uplatnila by celou zůstatkovou cenu, takové vyřazení proto nepočítáme.
 
 Změní-li se hlavní užívání stavby a s ním odpisová skupina, zadejte novou skupinu. Zvláštní pravidlo § 32 odst. 4
 pro zkrácenou dobu odpisování nepočítáme. Projeví se jen u zrychlených odpisů v kratším zdaňovacím období, pokud už
