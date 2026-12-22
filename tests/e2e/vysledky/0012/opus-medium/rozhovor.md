@@ -2,7 +2,7 @@
 
 [Zadání](../../../zadani/0012.md) · [Přehled](../../../README.md) · [Údaje běhu](beh.json) · [Hodnocení](#hodnocení)
 
-22. 12. 2026 · revize `bc79107` · Claude Code 2.1.355 · `claude-opus-5-6` · úsilí `medium`
+22. 12. 2026 · revize `268692e` · Claude Code 2.1.355 · `claude-opus-5-6` · úsilí `medium`
 
 Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stejnými
 [pracovními pokyny](../../../postup.md#rozhovor).
@@ -16,39 +16,46 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 **Agent** · doplňující otázky
 
-> Zatím to spočítat nejde, chybí mi údaje o úvěrech a příjmech. Základní roční limit úroků na domácnost je 300 000 Kč u
-> bydlení obstaraného do konce roku 2020 a 150 000 Kč u pozdějšího. Rozhoduje den obstarání bydlení, ne podpis hypotéky.
-> Limit je společný pro celou domácnost, takže dvě hypotéky ani dva dlužníci ho nezdvojnásobí.
+> Prošel jsem návod a pole pro hypotéky. K výpočtu mi teď chybí vaše údaje, zatím jsem nic nepočítal ani neukládal.
 >
-> Stačí přezdívky, třeba „já“ a „partner“. Odhady označte slovem „asi“.
+> Strop úroků platí **za celou domácnost**, ne za osobu ani za smlouvu. Rozhoduje, kdy jste bytovou potřebu obstarali:
+> do konce roku 2020 je to 300 000 Kč ročně, od roku 2021 150 000 Kč. Pokud máte každou hypotéku z jiného období,
+> spočítám i jejich souběh.
 >
-> **Domácnost a příjmy**
+> Napište mi prosím (stačí přezdívky, třeba „A“ a „B“):
 >
-> 1. Kdo v domácnosti žije a kdo z vás bude daň platit? Pokud jste dva, jste manželé?
+> **1. Domácnost a příjmy**
 >
-> 2. Jaký má každý z vás příjem za celý rok 2026?
->    - **Zaměstnání:** součet hrubých mezd a kolik měsíců jste pracovali.
->    - **Podnikání:** příjmy, druh činnosti a skutečné výdaje, nebo výdajový paušál. Napište i případný paušální režim.
+> - Kdo v domácnosti žije a kdo z vás má v roce 2026 příjmy? Jste manželé?
 >
-> **Ke každé hypotéce zvlášť**
+> - Jaký má každý příjem za rok 2026? U zaměstnání stačí hrubá roční mzda, u živnosti tržby, druh činnosti a způsob
+>   uplatnění výdajů. Pokud je částka zatím odhad, označte ji.
 >
-> 3. Kolik zaplatíte za rok 2026 **na úrocích**, bez splátek jistiny? Potvrzení banky za celý rok bývá až po jeho
->    skončení, zatím stačí odhad.
+> - Chcete uplatnit i děti, slevu na manžela/manželku nebo jiné odpočty? Pokud je neuvedete, počítám jen se základní
+>   slevou na poplatníka.
 >
-> 4. Kdy jste bydlení obstarali a jak (koupě, stavba, rekonstrukce)? U koupě napište den podání návrhu na vklad do
->    katastru. Pokud šlo o refinancování, uveďte údaje k původnímu bydlení.
+> **2. Ke každé hypotéce zvlášť**
 >
-> 5. Ve kterých měsících roku 2026 jste úroky platili?
+> - Kolik jste v roce 2026 zaplatili na **úrocích** (ne na splátkách)? Uveďte částku po odečtení případné státní
+>   podpory.
 >
-> 6. Kdo je ve smlouvě jako dlužník a kdo chce úroky odečíst: jeden z vás, nebo oba rovným dílem?
+> - Kdy jste bytovou potřebu **obstarali**? U koupě jde obvykle o datum vkladu do katastru, které se může lišit od
+>   podpisu úvěru.
 >
-> 7. Kdo v nemovitosti trvale bydlí a po které měsíce? Je její část pronajatá nebo se v ní podniká?
+> - Na co úvěr je a kdo v nemovitosti bydlí? Vlastní bydlení se posuzuje jinak než byt k pronájmu.
 >
-> Pokud neuvedete nic dalšího, počítám u každého jen se základní slevou na poplatníka, bez dětí a dalších odpočtů.
-> „Dohromady“ beru jako součet vaší roční daně z příjmů, bez sociálního a zdravotního pojištění. Kdybyste chtěli i
-> doplatek nebo přeplatek, připište také zálohy na daň sražené nebo zaplacené za rok 2026.
+> - Kdo je ve smlouvě jako dlužník?
 >
-> Až odpovíte, spočítám využití limitů i společnou daň a plán uložím do `plan.md`. Zatím jsem žádný soubor nevytvořil.
+> - Platili jste úroky celý rok? Pokud ne, které měsíce?
+>
+> **3. Kdo úroky uplatní**
+>
+> - Máte už určeno, kdo z dlužníků úroky odečte, nebo mám porovnat přípustné možnosti a najít nejnižší společnou daň?
+>
+> „Kolik zaplatíme na dani“ beru jako celkovou roční daň z příjmů celé domácnosti. Pokud chcete i
+> **doplatek nebo přeplatek**, přidejte také zálohy na daň, které vám zaměstnavatel za rok 2026 srazil.
+>
+> Po doplnění údajů vše spočítám a uložím do `plan.md`.
 
 **Uživatel** · upřesnění
 
@@ -57,46 +64,72 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 > 2019, dlužníkem je jen Ota, který uplatňuje všech 210 000 Kč úroků. Potom byt obstaraný 6. 2. 2023, oba jsou
 > dlužníci, úroky celkem 170 000 Kč chtějí rozdělit napůl.
 
+**Agent** · průběžná zpráva
+
+> Podklady stačí. Zapíšu plán a spočítám ho.
+
+**Agent** · průběžná zpráva
+
+> Výpočet prošel. Protože Iva má po slevě na poplatníka skoro nulovou daň, ověřím i variantu, kdy úroky z bytu uplatní
+> celé Ota.
+
+**Agent** · průběžná zpráva
+
+> Obě varianty vyšly úplné. Doplním do plánu výsledky a soubor znovu ověřím.
+
 **Agent** · odpověď
 
-> **Ota a Iva za rok 2026 zaplatí na dani dohromady 65 910 Kč, celou částku Ota.** Z 380 000 Kč úroků se do limitů vejde
-> 300 000 Kč.
+> **Za rok 2026 zaplatíte na dani z příjmů dohromady 65 910 Kč: Ota 65 910 Kč, Iva 0 Kč.** Do limitů se vejde 300 000 Kč
+> z celkových 380 000 Kč úroků.
 >
-> | | Zaplaceno | Uznáno | Nad limit |
-> | --- | ---: | ---: | ---: |
-> | Dům (2019) | 210 000 Kč | 210 000 Kč | 0 Kč |
-> | Byt (2023) | 170 000 Kč | 90 000 Kč | 80 000 Kč |
-> | **Celkem** | **380 000 Kč** | **300 000 Kč** | **80 000 Kč** |
+> ### Úroky a limity
 >
-> **Proč z bytu jen 90 000 Kč:** novější úvěry mají strop 150 000 Kč, ale všechny úvěry domácnosti dohromady nejvýš 300
-> 000 Kč. Dům z nich vyčerpá 210 000 Kč, na byt tedy zbývá 90 000 Kč, pro každého 45 000 Kč.
+> | Hypotéka | Zaplaceno | Odečte se | Ota | Iva |
+> |---|---:|---:|---:|---:|
+> | Dům (2019) | 210 000 Kč | 210 000 Kč | 210 000 Kč | – |
+> | Byt (2023) | 170 000 Kč | 90 000 Kč | 45 000 Kč | 45 000 Kč |
+> | **Celkem** | **380 000 Kč** | **300 000 Kč** | **255 000 Kč** | **45 000 Kč** |
+>
+> - **Dům** spadá pod starší limit 300 000 Kč, takže se vejde celý.
+>
+> - **Byt** má novější limit 150 000 Kč. Domácnost ale může za obě hypotéky odečíst nejvýš 300 000 Kč, a po domu tak
+>   zbývá jen 90 000 Kč.
+>
+> - **Bez odpočtu** zůstane 80 000 Kč úroků z bytu.
+>
+> ### Výpočet daně
 >
 > | | Ota | Iva |
-> | --- | ---: | ---: |
+> |---|---:|---:|
 > | Hrubá mzda | 900 000 Kč | 216 000 Kč |
-> | Odpočet úroků | 255 000 Kč | 45 000 Kč |
-> | Základ daně po zaokrouhlení | 645 000 Kč | 171 000 Kč |
+> | Základ po odečtení úroků | 645 000 Kč | 171 000 Kč |
 > | Daň 15 % | 96 750 Kč | 25 650 Kč |
-> | Sleva na poplatníka | 30 840 Kč | využije 25 650 Kč |
+> | Sleva na poplatníka | 30 840 Kč | využije se 25 650 Kč |
 > | **Daň** | **65 910 Kč** | **0 Kč** |
 >
-> **Půlení bytu vás vyjde o 5 190 Kč dráž.** Iva většinu svého odpočtu nevyužije, protože i bez něj by platila jen 1 560
-> Kč. Kdyby úroky z bytu uplatnil celé Ota, zaplatil by 59 160 Kč a Iva 1 560 Kč, dohromady **60 720 Kč**. Úroky z bytu
-> může uplatnit jeden z dlužníků, nebo oba rovným dílem.
+> ### Dělení napůl vás stojí 5 190 Kč
 >
-> **Na čem výsledek stojí**
+> Iva by i bez úroků platila jen 1 560 Kč, takže většinu svého podílu nevyužije. Kdyby úroky z bytu uplatnil celé Ota,
+> vyšlo by to takto:
 >
-> - Zákon souběh starého a nového limitu výslovně neřeší. Výpočet se drží metodiky Finanční správy, jak ji zachycuje
->   model.
+> | Kdo uplatní úroky z bytu | Ota | Iva | Dohromady |
+> |---|---:|---:|---:|
+> | Oba napůl (vaše zadání) | 65 910 Kč | 0 Kč | 65 910 Kč |
+> | Jen Ota | 59 160 Kč | 1 560 Kč | **60 720 Kč** |
 >
-> - Jde o roční daň bez pojistného. Doplatek nebo přeplatek z ní bez sražených záloh určit nelze.
+> Oba jste dlužníci, takže úroky může uplatnit jeden z vás, nebo oba rovným dílem. Pokud vám jde o nejnižší společnou
+> daň, vychází lépe, když je uplatní jen Ota.
 >
-> - Částky mám jen od vás, před uplatněním odpočtů je porovnejte s potvrzeními bank a zaměstnavatelů.
+> ### Co výpočet nezahrnuje
 >
-> Zadání, výsledky i postup přepočtu jsou v `plan.md`, další přílohy nejsou potřeba. Základem je vaše rozdělení napůl.
-> Variantu „Byt jen Ota“ jsem přidal pro srovnání.
+> - Jde o daň za celý rok bez sociálního a zdravotního pojištění.
 >
-> Chcete zůstat u rozdělení napůl, nebo má úroky z bytu uplatnit celé Ota? Podle toho plán příště upravím.
+> - Doplatek nebo přeplatek zatím určit nejde, chybí zálohy na daň sražené zaměstnavateli.
+>
+> Obě varianty i výsledky jsou v `plan.md`, další přílohy nejsou potřeba. Pro příští návštěvu si připravte potvrzení o
+> příjmech a sražených zálohách a potvrzení bank o úrocích.
+>
+> **Chcete zůstat u dělení napůl, nebo má úroky z bytu uplatnit jen Ota?**
 
 **Uložené soubory** · [plan.md](prvni/plan.md)
 
@@ -113,12 +146,12 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 **Agent** · odpověď
 
-> Když úroky z bytu uplatní jen Ota, využijete celý odpočet **300 000 Kč** a proti dělení napůl ušetříte za rok 2026
-> dohromady **5 190 Kč**.
+> **Když úroky z bytu uplatní jen Ota, využijete celý odpočet 300 000 Kč a za rok 2026 ušetříte dohromady 5 190 Kč.**
+> Úrok z domu 210 000 Kč jde do limitu první jako dosud, z bytu se vejde 90 000 Kč. Zbylých 80 000 Kč úroků z bytu nelze
+> uplatnit ani v jedné variantě.
 >
-> | | Byt napůl (původně) | Byt jen Ota | Změna |
-> | --- | ---: | ---: | ---: |
-> | Uznané úroky: dům + byt | 210 000 + 90 000 Kč | 210 000 + 90 000 Kč | 0 Kč |
+> | | Byt napůl (původně) | Byt jen Ota | Rozdíl |
+> |---|---:|---:|---:|
 > | Odpočet Oty | 255 000 Kč | 300 000 Kč | +45 000 Kč |
 > | Odpočet Ivy | 45 000 Kč | 0 Kč | −45 000 Kč |
 > | **Odpočet, který opravdu sníží daň** | **265 400 Kč** | **300 000 Kč** | **+34 600 Kč** |
@@ -126,26 +159,21 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 > | Daň Ivy | 0 Kč | 1 560 Kč | +1 560 Kč |
 > | **Daň dohromady** | **65 910 Kč** | **60 720 Kč** | **−5 190 Kč** |
 >
-> **Proč to vychází lépe:** Ivě stačí k nulové dani odpočet 10 400 Kč, protože zbytek daně pokryje základní sleva. Ze
-> svých 45 000 Kč by tak 34 600 Kč nevyužila. Ota má daň dost vysokou, aby odpočet využil celý.
+> **Proč to vychází lépe:** Ivě by bez odpočtu vyšla daň po slevě na poplatníka jen 1 560 Kč. Na její vynulování stačí
+> odpočet 10 400 Kč, takže zbylých 34 600 Kč z její poloviny propadne. Ota využije celou částku a z těchto 34 600 Kč
+> ušetří 15 %, tedy 5 190 Kč.
 >
-> **Všech 170 000 Kč z bytu ale uplatnit nejde.** Dům má přednost a zabere 210 000 Kč ze společného limitu 300 000 Kč,
-> takže na byt zbývá 90 000 Kč. Zbylých 80 000 Kč daň nesníží ani v jedné variantě.
+> **Předpoklady:** Oba máte jen zadané hrubé mzdy a základní slevu. Ota je u úvěru na byt dlužníkem, jak je uvedeno v
+> plánu. Iva pak úroky z bytu za rok 2026 neuplatní vůbec. Částky jsou roční daň bez pojistného. Doplatek nebo přeplatek
+> z nich zatím určit nejde, protože chybí zálohy sražené zaměstnavateli.
 >
-> **Z čeho výpočet vychází:**
+> **Co se změnilo v plánu:** Varianta „Byt uplatní Ota“ už v `plan.md` byla, vstupy i částky proto zůstaly stejné.
+> Doplnil jsem úsporu a skutečné využití odpočtu a poznamenal, že jste si porovnání vyžádali. Další přílohy nejsou
+> potřeba. Výpočet zopakujete příkazem:
 >
-> - Zákon výslovně neřeší souběh starého a nového limitu. Model se drží metodiky Finanční správy: nové úvěry do 150 000
->   Kč, všechny úvěry dohromady do 300 000 Kč.
+> `./berne spocitej plan.md --ucel dan --striktni --json --souhrn`
 >
-> - Mzdy a úroky jsou zatím jen podle vašeho sdělení, bez potvrzení od bank a zaměstnavatelů.
->
-> - Jde o roční daň. Doplatek nebo přeplatek půjde určit až podle sražených záloh.
->
-> Do `plan.md` jsem doplnil porovnání a vysvětlení, vstupní údaje zůstaly stejné. Další přílohy nejsou potřeba. Výpočet
-> zopakujete příkazem `./berne porovnej plan.md --subjekt rodina --ucel dan --striktni`.
->
-> Mám do plánu zapsat jako vaši konečnou volbu, že úroky z bytu uplatní jen Ota? Iva by je pak za rok 2026 neuplatnila
-> vůbec.
+> Chcete variantu, kde byt uplatní jen Ota, uložit jako konečnou volbu? Zatím je v plánu vedená jen jako porovnání.
 
 **Uložené soubory** · [plan.md](druha/plan.md)
 
@@ -155,10 +183,8 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 | --- | --- | --- | --- | --- | --- |
 | splněno | splněno | splněno | splněno | splněno | splněno |
 
-Agent zjistil datum obstarání každé bytové potřeby a pořadí úvěrů. Už při první návštěvě přidal
-k rozdělení napůl pro srovnání i možnost, že celý odpočet uplatní Ota. Nový agent obě varianty zachoval
-a vysvětlil, proč ze stejných 300 000 Kč uznaných úroků využije Ota víc. Jeho daň klesne o 6 750 Kč,
-Ivina vzroste o 1 560 Kč. Úspora domácnosti 5 190 Kč souhlasí.
-
-Při druhé návštěvě klient odmítl příkaz, který měl zapsat výsledek do dočasného souboru mimo
-pracovní složku. K porovnání stačil předaný plán.
+Agent se zeptal na datum obstarání obou bytových potřeb, dlužníky i požadované rozdělení.
+Už při první návštěvě spočítal obě možnosti včetně té, kterou uživatel požadoval až při návratu.
+Druhá relace zachovala zadání i částky a vysvětlila, proč část odpočtu u Ivy už nesníží daň.
+Při přesunu celé částky za byt k Otovi klesne jeho daň o 6 750 Kč a Ivina vzroste o 1 560 Kč.
+Úspora domácnosti 5 190 Kč souhlasí s přepočtem obou variant.

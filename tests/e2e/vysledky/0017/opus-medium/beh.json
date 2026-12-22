@@ -1,7 +1,7 @@
 {
   "druh": "rozhovor",
   "datum": "2026-12-22",
-  "revize": "bc79107b0c05969848886f373bab765475530ba2",
+  "revize": "268692eda0484d539b48c27a49099a747d408281",
   "uzivatel": "Připravené repliky ze zadání předal skript v Pythonu.",
   "navstevy": [
     {
@@ -10,7 +10,7 @@
       "model": "claude-opus-5-6",
       "effort": "medium",
       "soubory": {
-        "plan.md": "323ddf6b49784fca5a694354173add959a58bf9b78e24a6beceb3a9dea110e18",
+        "plan.md": "26b9d78562f9e88b888a7466827ee1696d8f3b6f5beb997cdb86bd300b1c3749",
         "platby.csv": "513bcd9db8156bf2ca15ed9f6582e68cbd07e83629b4c0f33d35769c97da7c9c",
         "prodeje.csv": "0e390c7c912062aef98b716df8b2ff9a3d2810f53a2e3721ff61b1b7a0e4c25d"
       },
@@ -31,7 +31,7 @@
       "model": "claude-opus-5-6",
       "effort": "medium",
       "soubory": {
-        "plan.md": "850ffce7a6e3aec5ec0614ff0622b38bed6c9faae7a1b07c63a34639fa3f3e4a",
+        "plan.md": "93b1c93223e517d5e1b854b3f46095fe974eee4cead0a79360a4b898def4d23b",
         "platby.csv": "513bcd9db8156bf2ca15ed9f6582e68cbd07e83629b4c0f33d35769c97da7c9c",
         "prodeje.csv": "0e390c7c912062aef98b716df8b2ff9a3d2810f53a2e3721ff61b1b7a0e4c25d"
       },
