@@ -205,6 +205,13 @@ def quotes : List Quote := [
     "(5) Nárok na odpočet daně vzniká plátci okamžikem, kdy nastaly skutečnosti zakládající povinnost tuto daň přiznat."⟩,
   ⟨.effectiveBetween "2024-01-01" "2026-12-31" .rule, [``entitlement], "sb-2004-235_2026-01-01", "norma/cast_1/hlava_2/dil_10/par_72/odst_6",
     "(6) Plátce nemá nárok na odpočet daně u přijatého zdanitelného plnění použitého pro reprezentaci, které nelze podle zvláštního právního předpisu53) uznat za výdaje vynaložené k dosažení, zajištění a udržení příjmů, s výjimkou plnění podle § 13 odst. 7 písm. c)."⟩,
+  -- Plny narok na odpocet stal postupne v odstavcich 5, 7, 8 a od roku 2027 stoji v odstavci 6.
+  ⟨.effectiveUntil "2023-12-31" .rule, [``entitlement], "sb-2004-235_2023-09-23", "norma/cast_1/hlava_2/dil_10/par_72/odst_5",
+    "(5) Plátce má nárok na odpočet daně v plné výši u přijatého zdanitelného plnění, které použije výhradně pro uskutečňování plnění uvedených v odstavci 1."⟩,
+  ⟨.effectiveBetween "2024-01-01" "2024-12-31" .rule, [``entitlement], "sb-2004-235_2024-01-01", "norma/cast_1/hlava_2/dil_10/par_72/odst_7",
+    "(7) Plátce má nárok na odpočet daně v plné výši u přijatého zdanitelného plnění, které použije výhradně pro uskutečňování plnění uvedených v odstavci 1."⟩,
+  ⟨.effectiveBetween "2025-01-01" "2026-12-31" .rule, [``entitlement], "sb-2004-235_2026-01-01", "norma/cast_1/hlava_2/dil_10/par_72/odst_8",
+    "(8) Plátce má nárok na odpočet daně v plné výši u přijatého zdanitelného plnění, které použije výhradně pro uskutečňování plnění uvedených v odstavci 1."⟩,
   -- Od roku 2027 se vznik naroku a reprezentace vraci do odstavcu 3 a 4.
   ⟨.effectiveFrom "2027-01-01" .rule, [``entitlement], "sb-2004-235_2027-01-01", "norma/cast_1/hlava_2/dil_10/par_72/odst_3",
     "(3) Nárok na odpočet daně vzniká plátci okamžikem, kdy nastaly skutečnosti zakládající povinnost tuto daň přiznat."⟩,

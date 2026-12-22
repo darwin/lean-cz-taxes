@@ -71,7 +71,7 @@ U pozdejsiho podani overujeme i den skutecneho uplatneni. -/
 def latestPeriod (limit : PlainDate) (quarter : Bool) : Period :=
   containing ((containing limit quarter).start.addDays (-1)) quarter
 
-/-- § 72 odst. 1, 5 a 6 a § 73 odst. 1, 2 a 6. -/
+/-- § 72 odst. 1, 5, 6 a 8 a § 73 odst. 1, 2 a 6 ve zneni pro rok 2026. -/
 def entitlement (start : Option PlainDate) (d : PlainDate) (eligible : Bool) (tax charged : Rat) : Rat :=
   if active start d && eligible then min tax charged else 0
 
