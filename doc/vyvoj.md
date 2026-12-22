@@ -173,7 +173,8 @@ v [citacích](../model/CzLaw/SocialniPojistne/Osvc/Quotes.lean) jeho oporu a ve
 3. **Propojte citaci.** Do `Quotes.lean` přidejte doslovný úryvek, ELI a jména deklarací.
    Výpočet s `law_rule` potřebuje `.rule`. Převzatou podmínku označte `.input`, vyloučený případ
    `.excluded`. Výklad označte `-- MODEL:` a popište v [hranicích](hranice-modelu.md).
-   Nevyřešenou otázku přidejte do [rejstříku](otazky.md).
+   Nevyřešenou otázku přidejte do [rejstříku](otazky.md). Odkazuje-li úryvek na další ustanovení, citujte je také,
+   nebo důvod vynechání zapište do [evidence odkazů](overeni.md#odkazy-mezi-ustanoveními).
 4. **Dokažte vlastnost.** Uveďte předpoklady. Ověřte také konkrétní vstupy pod hranicí,
    na ní a nad ní. Při změně výsledku pro starší rok doložte důvod.
 5. **Zapojte rozhraní.** Zkontrolujte povinná pole, jednotky, výchozí hodnoty a diagnostiku.

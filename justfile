@@ -80,6 +80,8 @@ check: check-docs
     python3 -BEs tools/source_manifest.py verify
     python3 -BEs tools/check_quotes.py
     python3 -BEs tests/test_check_quotes.py
+    python3 -BEs tools/check_references.py
+    python3 -BEs tests/test_check_references.py
     python3 -BEs tests/test_esel_extract.py
     python3 -BEs tools/findings.py
     python3 -I tests/test_cli.py

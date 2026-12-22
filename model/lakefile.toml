@@ -27,3 +27,7 @@ root = "Main"
 [[lean_exe]]
 name = "lawQuotes"
 root = "ExportQuotes"
+
+[[lean_exe]]
+name = "lawReferences"
+root = "CheckReferences"

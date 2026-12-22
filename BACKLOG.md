@@ -78,11 +78,6 @@ dohledat každou platbu i poplatek. Při chybě ponecháme ID a důvod ve `vynec
 - [DPH při výstavbě, prodeji a nájmu nemovitostí](backlog/backlog_dph_nemovitosti.md)
 - [Kontrolní a souhrnné hlášení z evidence DPH](backlog/backlog_dph_hlaseni.md)
 
-### Vazby mezi ustanoveními
-
-- [Kontrola odkazů mezi ustanoveními](backlog/backlog_odkazy_ustanoveni.md) najde odkazy na zrušené odstavce
-  a pravidla, na která citovaný text odkazuje, ale model je nezmiňuje.
-
 ## Placené zdroje
 
 Výklady za placeným přístupem, na které odkazuje rešerše. Přístup zajistí vlastník repa.

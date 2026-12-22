@@ -1,0 +1,888 @@
+{
+  "bezCile": [
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": [
+        "§ 23a odst. 5 písm. c)",
+        "§ 23c odst. 8 písm. c)"
+      ],
+      "cil": "§ 34 odst. 5",
+      "od": "2026-01-01",
+      "duvod": "Odstavec 5 od 1. 1. 2026 v § 34 chybí, odkaz na něj zůstal. Převod závodu, fúze a rozdělení nepočítáme."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 35b odst. 7",
+      "cil": "§ 35b odst. 2 písm. d)",
+      "duvod": "Slova „v odstavci 2“ pokračují v odkazu na § 35a odst. 2, kde písmeno d) je. Podle polohy textu vychází § 35b."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 40 odst. 4",
+      "cil": "§ 36 odst. 2 písm. a) bod 8",
+      "duvod": "Přechodné ustanovení z roku 1993 míří na tehdejší znění zákona."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 40 odst. 13",
+      "cil": "§ 25 písm. w)",
+      "duvod": "Přechodné ustanovení z roku 1993 míří na tehdejší znění zákona."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 40 odst. 19",
+      "cil": "§ 25 písm. k)",
+      "duvod": "Přechodné ustanovení z roku 1993 míří na tehdejší znění zákona."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 40 odst. 20",
+      "cil": "§ 18 odst. 3",
+      "duvod": "Přechodné ustanovení z roku 1993 míří na tehdejší znění zákona."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 40 odst. 23",
+      "cil": "§ 24 odst. 1 písm. i)",
+      "duvod": "Přechodné ustanovení z roku 1993 míří na tehdejší znění zákona."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 40 odst. 24",
+      "cil": "§ 36 odst. 2 písm. a) bod 8",
+      "duvod": "Přechodné ustanovení z roku 1993 míří na tehdejší znění zákona."
+    },
+    {
+      "predpis": "589/1992 Sb.",
+      "misto": "§ 15 odst. 1",
+      "cil": "§ 9 odst. 6 písm. e) zákona č. 155/1995 Sb.",
+      "do": "2023-10-01",
+      "duvod": "Stejný odkaz jako v § 9 odst. 8 zákona č. 155/1995 Sb. Odstavec 6 tehdy končil písmenem d)."
+    },
+    {
+      "predpis": "589/1992 Sb.",
+      "misto": "§ 26 odst. 4",
+      "cil": "§ 5 odst. 1 písm. c)",
+      "duvod": "Přechodné ustanovení z roku 1993 míří na tehdejší znění zákona."
+    },
+    {
+      "predpis": "592/1992 Sb.",
+      "misto": "§ 21e odst. 3",
+      "cil": [
+        "§ 21e odst. 1 písm. a)",
+        "§ 21e odst. 1 písm. b)"
+      ],
+      "od": "2022-01-01",
+      "do": "2022-08-31",
+      "duvod": "Odkaz platil od 1. 1. 2022, písmena a) a b) dostal odstavec 1 až od 1. 1. 2023."
+    },
+    {
+      "predpis": "155/1995 Sb.",
+      "misto": "§ 9 odst. 8",
+      "cil": "§ 9 odst. 6 písm. e)",
+      "do": "2023-10-01",
+      "duvod": "Odstavec 6 tehdy končil písmenem d). Písmeno e) přibylo až od roku 2024."
+    },
+    {
+      "predpis": "155/1995 Sb.",
+      "misto": "§ 67ca odst. 1",
+      "cil": "§ 67 odst. 16",
+      "od": "2023-10-01",
+      "duvod": "Zvýšení z června 2023 odkazuje na znění § 67 před přečíslováním od 1. 10. 2023."
+    },
+    {
+      "predpis": "155/1995 Sb.",
+      "misto": "§ 75",
+      "cil": "§ 30",
+      "duvod": "Přechodné ustanovení z roku 1996 míří na tehdejší znění zákona."
+    },
+    {
+      "predpis": "155/1995 Sb.",
+      "misto": "§ 76 odst. 1",
+      "cil": "§ 2 odst. 2 písm. c)",
+      "duvod": "Přechodné ustanovení z roku 1996 míří na tehdejší znění zákona."
+    },
+    {
+      "predpis": "155/1995 Sb.",
+      "misto": "§ 79",
+      "cil": "§ 39 odst. 1 písm. b)",
+      "duvod": "Přechodné ustanovení z roku 1996 míří na tehdejší znění zákona."
+    },
+    {
+      "predpis": "155/1995 Sb.",
+      "misto": "§ 80",
+      "cil": [
+        "§ 46",
+        "§ 46 odst. 1 písm. a)",
+        "§ 47 odst. 6",
+        "§ 47 odst. 7"
+      ],
+      "duvod": "Přechodné ustanovení z roku 1996 míří na tehdejší znění zákona."
+    },
+    {
+      "predpis": "155/1995 Sb.",
+      "misto": "§ 81",
+      "cil": "§ 44 odst. 2",
+      "duvod": "Přechodné ustanovení z roku 1996 míří na tehdejší znění zákona."
+    },
+    {
+      "predpis": "155/1995 Sb.",
+      "misto": "§ 89 odst. 2",
+      "cil": [
+        "§ 46 odst. 1 písm. b)",
+        "§ 46 odst. 1 písm. c)"
+      ],
+      "duvod": "Přechodné ustanovení z roku 1996 míří na tehdejší znění zákona."
+    },
+    {
+      "predpis": "48/1997 Sb.",
+      "misto": "§ 40 odst. 9",
+      "cil": "§ 40 odst. 12",
+      "od": "2026-01-01",
+      "duvod": "Údaje shromažďoval do konce roku 2025 odstavec 12. Po přečíslování je upravuje odstavec 8, odkaz zůstal."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 79 odst. 4 písm. c)",
+      "cil": "§ 83a",
+      "od": "2025-01-01",
+      "do": "2025-07-01",
+      "duvod": "Odkaz platil od 1. 1. 2025, § 83a zákon obsahuje až od 1. 1. 2026."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 79d odst. 1",
+      "cil": "§ 106 odst. 2 písm. b)",
+      "od": "2025-01-01",
+      "duvod": "Odstavec 2 § 106 přišel od 1. 1. 2025 o písmena, odkaz na písmeno b) začal platit ve stejný den."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 111 bod 22",
+      "cil": "§ 81",
+      "od": "2025-01-01",
+      "do": "2025-07-01",
+      "duvod": "Přechodné ustanovení z roku 2004. Paragraf 81 v roce 2025 chyběl a od roku 2026 upravuje něco jiného."
+    },
+    {
+      "predpis": "280/2009 Sb.",
+      "misto": "§ 245 odst. 1",
+      "cil": [
+        "§ 240e odst. 2",
+        "§ 240e odst. 3"
+      ],
+      "od": "2025-07-01",
+      "do": "2025-07-01",
+      "duvod": "Odkaz platil od 1. 7. 2025, § 240e zákon obsahuje až od 1. 1. 2026."
+    },
+    {
+      "predpis": "280/2009 Sb.",
+      "misto": "§ 263",
+      "cil": "§ 194 odst. 6",
+      "do": "2024-01-01",
+      "duvod": "Paragraf 194 má jen pět odstavců. Zmocnění ke zrušenému odstavci od 1. 7. 2025 v textu není."
+    },
+    {
+      "predpis": "280/2009 Sb.",
+      "misto": "§ 264 odst. 7",
+      "cil": "§ 232",
+      "od": "2025-07-01",
+      "duvod": "Přechodné ustanovení k rozvrhovému řízení. Paragraf 232 od 1. 7. 2025 v zákoně není."
+    },
+    {
+      "predpis": "89/2012 Sb.",
+      "misto": "§ 2531 odst. 4",
+      "cil": [
+        "§ 2528 písm. b)",
+        "§ 2528 písm. d)",
+        "§ 2528 písm. f)"
+      ],
+      "do": "2023-01-05",
+      "duvod": "Písmena jsou v § 2528 odst. 1, odkaz odstavec vynechal. Od 6. 1. 2023 už v textu není."
+    }
+  ],
+  "necitovane": [
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": [
+        "§ 5 odst. 3",
+        "§ 8 odst. 1 písm. g)",
+        "§ 38g odst. 2"
+      ],
+      "cil": "§ 7a",
+      "do": "2020-11-03",
+      "duvod": "V roce 2020 upravoval § 7a daň stanovenou paušální částkou po dohodě se správcem daně. Tento zrušený režim nepočítáme."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": [
+        "§ 5 odst. 3",
+        "§ 38g odst. 2"
+      ],
+      "cil": "§ 7b",
+      "duvod": "Daňová evidence je způsob vedení údajů. Příjmy a výdaje přebíráme ze vstupu."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 6 odst. 3",
+      "cil": "§ 6 odst. 1",
+      "duvod": "Zda jde o příjem ze závislé činnosti, určuje uživatel."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 6 odst. 4",
+      "cil": "§ 6 odst. 1",
+      "do": "2020-11-03",
+      "duvod": "Zda jde o příjem ze závislé činnosti, určuje uživatel."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 6 odst. 4",
+      "cil": "§ 36 odst. 8",
+      "do": "2020-11-03",
+      "duvod": "Odstavec je jen ve znění pro rok 2020 a týká se nerezidentů."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 6 odst. 4",
+      "cil": [
+        "§ 38k odst. 4",
+        "§ 38k odst. 5"
+      ],
+      "do": "2020-11-03",
+      "duvod": "Včasný podpis prohlášení a doložení nároků přebíráme ze vstupu."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 6 odst. 12",
+      "cil": "§ 6 odst. 5",
+      "do": "2020-11-03",
+      "duvod": "Příjmy ze zaměstnání v zahraničí nepočítáme."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 7 odst. 7 písm. d)",
+      "cil": "§ 7 odst. 1 písm. d)",
+      "duvod": "Podíl společníka veřejné obchodní společnosti a komplementáře nepočítáme."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 8 odst. 4",
+      "cil": [
+        "§ 8 odst. 1 písm. a)",
+        "§ 8 odst. 1 písm. b)",
+        "§ 8 odst. 1 písm. c)",
+        "§ 8 odst. 1 písm. d)"
+      ],
+      "duvod": "Písmena rozlišují druhy kapitálových příjmů. Hrubou částku zadává uživatel a do základu vstupuje stejně."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 8 odst. 4",
+      "cil": [
+        "§ 8 odst. 1 písm. e)",
+        "§ 8 odst. 1 písm. f)"
+      ],
+      "do": "2020-11-03",
+      "duvod": "Písmena rozlišují druhy kapitálových příjmů. Hrubou částku zadává uživatel a do základu vstupuje stejně."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 8 odst. 5",
+      "cil": "§ 2 odst. 2",
+      "do": "2020-11-03",
+      "duvod": "Ustanovení vymezuje poplatníky. Model fyzických osob počítá jen českého daňového rezidenta."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 8 odst. 5",
+      "cil": "§ 8 odst. 1 písm. h)",
+      "duvod": "Písmena rozlišují druhy kapitálových příjmů. Hrubou částku zadává uživatel a do základu vstupuje stejně."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": [
+        "§ 9 odst. 3",
+        "§ 9 odst. 4"
+      ],
+      "cil": "§ 9 odst. 1",
+      "duvod": "Zda jde o příjem z nájmu podle § 9, určuje uživatel."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 10 odst. 3 písm. a)",
+      "cil": "§ 10 odst. 1 písm. a)",
+      "do": "2023-10-01",
+      "duvod": "Druh ostatního příjmu určuje uživatel, příležitostné příjmy mají vlastní pole."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 23 odst. 4 písm. a)",
+      "cil": "§ 2 odst. 2",
+      "duvod": "Ustanovení vymezuje poplatníky. Model fyzických osob počítá jen českého daňového rezidenta."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 23 odst. 8 písm. b)",
+      "cil": "§ 2",
+      "do": "2020-11-03",
+      "duvod": "Ustanovení vymezuje poplatníky. Model fyzických osob počítá jen českého daňového rezidenta."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 24 odst. 2 písm. a)",
+      "cil": [
+        "§ 27",
+        "§ 28",
+        "§ 30c",
+        "§ 32b",
+        "§ 32c",
+        "§ 32d"
+      ],
+      "duvod": "Odpisy počítáme jen u koupeného majetku určeného plně k podnikání. Zda jde majetek odpisovat, určuje uživatel. Nehmotný majetek, solární elektrárny, spoluvlastnictví, zvláštní pravidlo pro kulturní památky, pacht závodu ani majetek ze zahraničí nepočítáme."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": [
+        "§ 24 odst. 2 písm. a)",
+        "§ 29 odst. 2"
+      ],
+      "cil": "§ 30b",
+      "do": "2025-06-01",
+      "duvod": "Odpisy počítáme jen u koupeného majetku určeného plně k podnikání. Zda jde majetek odpisovat, určuje uživatel. Nehmotný majetek, solární elektrárny, spoluvlastnictví, zvláštní pravidlo pro kulturní památky, pacht závodu ani majetek ze zahraničí nepočítáme."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": [
+        "§ 24 odst. 2 písm. a)",
+        "§ 29 odst. 2"
+      ],
+      "cil": "§ 30d",
+      "od": "2023-01-01",
+      "duvod": "Odpisy počítáme jen u koupeného majetku určeného plně k podnikání. Zda jde majetek odpisovat, určuje uživatel. Nehmotný majetek, solární elektrárny, spoluvlastnictví, zvláštní pravidlo pro kulturní památky, pacht závodu ani majetek ze zahraničí nepočítáme."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 24 odst. 2 písm. a)",
+      "cil": "§ 32a",
+      "do": "2020-11-03",
+      "duvod": "Odpisy počítáme jen u koupeného majetku určeného plně k podnikání. Zda jde majetek odpisovat, určuje uživatel. Nehmotný majetek, solární elektrárny, spoluvlastnictví, zvláštní pravidlo pro kulturní památky, pacht závodu ani majetek ze zahraničí nepočítáme."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 24 odst. 2 písm. b)",
+      "cil": "§ 24 odst. 2 písm. c)",
+      "duvod": "Vyřazení kvůli škodě karta majetku nerozlišuje, uvádíme to v hranicích modelu."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": [
+        "§ 25 odst. 1 písm. i)",
+        "§ 38f odst. 1"
+      ],
+      "cil": "§ 2 odst. 2",
+      "do": "2020-07-01",
+      "duvod": "Ustanovení vymezuje poplatníky. Model fyzických osob počítá jen českého daňového rezidenta."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 26 odst. 6",
+      "cil": [
+        "§ 26 odst. 7 písm. b)",
+        "§ 26 odst. 7 písm. c)",
+        "§ 26 odst. 7 písm. d)"
+      ],
+      "duvod": "Pokračování v odpisech po předchůdci, úpadek, likvidace a přeměny jsou mimo model."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 26 odst. 7 písm. a) bod 1",
+      "cil": [
+        "§ 26 odst. 7 písm. a) bod 2",
+        "§ 26 odst. 7 písm. a) bod 3"
+      ],
+      "duvod": "Převod majetku na jinou osobu podle zvláštních předpisů, ukončení činnosti a přeměny jsou mimo model."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 29 odst. 2",
+      "cil": [
+        "§ 28 odst. 6",
+        "§ 30c"
+      ],
+      "duvod": "Odpisy počítáme jen u koupeného majetku určeného plně k podnikání. Zda jde majetek odpisovat, určuje uživatel. Nehmotný majetek, solární elektrárny, spoluvlastnictví, zvláštní pravidlo pro kulturní památky, pacht závodu ani majetek ze zahraničí nepočítáme."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 34 odst. 1",
+      "cil": "§ 7b",
+      "od": "2026-01-01",
+      "duvod": "Daňová evidence je způsob vedení údajů. Příjmy a výdaje přebíráme ze vstupu."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 35c odst. 1",
+      "cil": "§ 2",
+      "do": "2020-11-03",
+      "duvod": "Ustanovení vymezuje poplatníky. Model fyzických osob počítá jen českého daňového rezidenta."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 35c odst. 2",
+      "cil": "§ 35",
+      "od": "2021-01-01",
+      "duvod": "Slevy za zaměstnance se zdravotním postižením a za zastavenou exekuci nepočítáme, uvádíme to v hranicích modelu."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 36 odst. 7",
+      "cil": "§ 10 odst. 1 písm. h) bod 1",
+      "do": "2020-11-03",
+      "duvod": "Výhry z loterií zdaněné srážkou nepočítáme."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 38a odst. 1",
+      "cil": "§ 2",
+      "duvod": "Ustanovení vymezuje poplatníky. Model fyzických osob počítá jen českého daňového rezidenta."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 38g odst. 2",
+      "cil": "§ 38ch odst. 4",
+      "duvod": "Roční zúčtování u zaměstnavatele nepočítáme, uvádíme to v hranicích modelu."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 38k odst. 3",
+      "cil": [
+        "§ 38k odst. 1",
+        "§ 38k odst. 4"
+      ],
+      "duvod": "Včasný podpis prohlášení a doložení nároků přebíráme ze vstupu."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 38k odst. 6",
+      "cil": "§ 38k odst. 4",
+      "duvod": "Včasný podpis prohlášení a doložení nároků přebíráme ze vstupu."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 38ma odst. 2 písm. b)",
+      "cil": "§ 38ma odst. 2 písm. a)",
+      "duvod": "Fúze, převod jmění a rozdělení společnosti jsou mimo model."
+    },
+    {
+      "predpis": "589/1992 Sb.",
+      "misto": "§ 5a",
+      "cil": "§ 3 odst. 3",
+      "do": "2022-01-01",
+      "duvod": "Účast zaměstnance na pojištění počítá samostatné pravidlo."
+    },
+    {
+      "predpis": "589/1992 Sb.",
+      "misto": "§ 5a odst. 1 písm. a)",
+      "cil": "§ 3 odst. 3",
+      "od": "2023-01-01",
+      "duvod": "Účast zaměstnance na pojištění počítá samostatné pravidlo."
+    },
+    {
+      "predpis": "589/1992 Sb.",
+      "misto": "§ 5d",
+      "cil": "§ 5c",
+      "duvod": "Dobrovolnou účast na pojištění a zahraničního zaměstnance nepočítáme."
+    },
+    {
+      "predpis": "589/1992 Sb.",
+      "misto": "§ 14 odst. 5",
+      "cil": [
+        "§ 13a odst. 7",
+        "§ 13a odst. 8"
+      ],
+      "od": "2024-01-01",
+      "duvod": "Druh činnosti v jednotlivých měsících přebíráme ze vstupu."
+    },
+    {
+      "predpis": "589/1992 Sb.",
+      "misto": "§ 15 odst. 1",
+      "cil": "§ 13a odst. 9",
+      "do": "2020-06-01",
+      "duvod": "Oznámení vedlejší činnosti přebíráme ze vstupu."
+    },
+    {
+      "predpis": "155/1995 Sb.",
+      "misto": "§ 10 odst. 2",
+      "cil": [
+        "§ 17 odst. 2",
+        "§ 17 odst. 4"
+      ],
+      "duvod": "Rozhodnou částku vyhlášených let citujeme z nařízení vlády. Pro odhad ji počítáme z průměrné mzdy."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 4 odst. 1 písm. c)",
+      "cil": "§ 13a",
+      "od": "2021-10-01",
+      "duvod": "Počítáme jen běžná tuzemská plnění. Dovoz, obchod s jinými členskými státy, prodej na dálku a poukazy jsou mimo model."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 4 odst. 1 písm. c)",
+      "cil": "§ 14",
+      "duvod": "Zda jde o poskytnutí služby, určuje uživatel polem `druh`."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 4 odst. 1 písm. c)",
+      "cil": [
+        "§ 15",
+        "§ 15a",
+        "§ 15b",
+        "§ 16",
+        "§ 17",
+        "§ 19",
+        "§ 20"
+      ],
+      "duvod": "Počítáme jen běžná tuzemská plnění. Dovoz, obchod s jinými členskými státy, prodej na dálku a poukazy jsou mimo model."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 4 odst. 1 písm. c)",
+      "cil": "§ 18",
+      "od": "2020-09-01",
+      "duvod": "Počítáme jen běžná tuzemská plnění. Dovoz, obchod s jinými členskými státy, prodej na dálku a poukazy jsou mimo model."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 4 odst. 1 písm. c)",
+      "cil": [
+        "§ 19a",
+        "§ 19b",
+        "§ 19c",
+        "§ 19d"
+      ],
+      "od": "2025-01-01",
+      "duvod": "Počítáme jen běžná tuzemská plnění. Dovoz, obchod s jinými členskými státy, prodej na dálku a poukazy jsou mimo model."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 4a odst. 1 písm. c)",
+      "cil": [
+        "§ 54",
+        "§ 54a",
+        "§ 55",
+        "§ 56",
+        "§ 56a"
+      ],
+      "duvod": "Druh osvobozeného plnění určuje uživatel. Do obratu se všechna počítají stejně."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 4a odst. 1 písm. c)",
+      "cil": "§ 55a",
+      "od": "2025-07-01",
+      "duvod": "Druh osvobozeného plnění určuje uživatel. Do obratu se všechna počítají stejně."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 4a odst. 1 písm. c)",
+      "cil": "§ 62",
+      "od": "2025-01-01",
+      "duvod": "Druh osvobozeného plnění určuje uživatel. Do obratu se všechna počítají stejně."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 21 odst. 1 písm. a)",
+      "cil": "§ 13 odst. 1",
+      "do": "2024-01-01",
+      "duvod": "Zda jde o dodání zboží, určuje uživatel polem `druh`."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 37 písm. b) bod 1",
+      "cil": "§ 36 odst. 6",
+      "duvod": "Úplata ve virtuálním aktivu je mimo model."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 42 odst. 1 písm. f)",
+      "cil": "§ 36a",
+      "do": "2024-01-01",
+      "duvod": "Obvyklou cenu mezi spojenými osobami nepočítáme."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 42 odst. 7 písm. a)",
+      "cil": "§ 42 odst. 1 písm. b)",
+      "od": "2025-01-01",
+      "duvod": "Zboží přenechané k užívání, které na uživatele nakonec nepřejde, je mimo model."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 74 odst. 4",
+      "cil": "§ 74 odst. 2",
+      "duvod": "Propadlou zálohu lze zadat jako storno, postup a omezení popisují hranice modelu."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 74 odst. 4",
+      "cil": "§ 74 odst. 3",
+      "duvod": "Poukazy jsou mimo model."
+    }
+  ],
+  "presunute": [
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 7a odst. 1 písm. a) bod 3",
+      "cil": "§ 39a odst. 5 písm. a)",
+      "deklarace": "CzLaw.Zdp.PausalniRezim.onlyMinorOtherIncome",
+      "od": "2021-01-01",
+      "do": "2020-11-03",
+      "duvod": "Náhodná shoda krátkého textu. Paragraf 39a upravuje registraci neziskových poplatníků."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 7a odst. 1 písm. a) bod 5",
+      "cil": "§ 7a odst. 1 písm. b) bod 4",
+      "deklarace": "CzLaw.Zdp.PausalniRezim.earlierOtherLimit",
+      "od": "2022-10-01",
+      "do": "2023-01-01",
+      "duvod": "Limit 15 000 Kč do roku 2022 a 50 000 Kč od roku 2023 mají vlastní deklarace, každá cituje své znění."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 7a odst. 1 písm. b) bod 4",
+      "cil": "§ 7a odst. 1 písm. a) bod 5",
+      "deklarace": "CzLaw.Zdp.PausalniRezim.otherIncomeLimit",
+      "od": "2023-01-01",
+      "do": "2022-10-01",
+      "duvod": "Limit 15 000 Kč do roku 2022 a 50 000 Kč od roku 2023 mají vlastní deklarace, každá cituje své znění."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 30a odst. 2",
+      "cil": "§ 30b odst. 2",
+      "deklarace": "CzLaw.Zdp.Odpisy.annual",
+      "od": "2024-01-01",
+      "do": "2023-10-01",
+      "duvod": "V roce 2023 platila stejná věta v § 30b pro solární elektrárny, které nepočítáme. Celé měsíce tehdy pro mimořádné odpisy stanovil § 30a odst. 3, ten citujeme."
+    },
+    {
+      "predpis": "592/1992 Sb.",
+      "misto": "§ 3a odst. 5",
+      "cil": "§ 3a odst. 7",
+      "deklarace": "CzLaw.ZdravotniPojistne.Osvc.flatBase",
+      "od": "2022-08-31",
+      "do": "2023-01-01",
+      "duvod": "Krácení podle měsíců se přesunulo z odstavce 5 do odstavce 7. Počítá a cituje ho deklarace `flatPremiumBase`."
+    },
+    {
+      "predpis": "592/1992 Sb.",
+      "misto": "§ 28d",
+      "cil": "§ 28c odst. 1",
+      "deklarace": "CzLaw.ZdravotniPojistne.Osvc.reportDeadline",
+      "od": "2021-04-10",
+      "do": "2021-01-01",
+      "duvod": "Paragraf 28c odložil přehled za rok 2019, § 28d za rok 2020. Deklarace počítá lhůtu pro rok 2020."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 47 odst. 1 písm. b)",
+      "cil": "§ 47 odst. 1 písm. c)",
+      "deklarace": "CzLaw.Dph.Tuzemsko.reducedRate",
+      "od": "2024-01-01",
+      "do": "2023-09-23",
+      "duvod": "Dvě snížené sazby 15 a 10 % se od roku 2024 sloučily do jedné ve výši 12 %. Každou cituje vlastní deklarace."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 47 odst. 1 písm. c)",
+      "cil": "§ 47 odst. 1 písm. b)",
+      "deklarace": [
+        "CzLaw.Dph.Tuzemsko.price",
+        "CzLaw.Dph.Tuzemsko.secondReducedRate"
+      ],
+      "od": "2023-09-23",
+      "do": "2024-01-01",
+      "duvod": "Dvě snížené sazby 15 a 10 % se od roku 2024 sloučily do jedné ve výši 12 %. Každou cituje vlastní deklarace."
+    }
+  ],
+  "zmenene": [
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": [
+        "§ 2a odst. 1 písm. b)",
+        "§ 2a odst. 4 písm. a) bod 1",
+        "§ 7a odst. 1 písm. a) bod 1"
+      ],
+      "od": "2022-10-01",
+      "do": "2023-01-01",
+      "duvod": "Od roku 2023 má paušální režim tři pásma místo jediné hranice 1 000 000 Kč."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": [
+        "§ 6 odst. 9 písm. d) bod 1",
+        "§ 6 odst. 9 písm. d) bod 2"
+      ],
+      "od": "2024-08-01",
+      "do": "2025-01-01",
+      "duvod": "Od roku 2025 mají zdravotní benefity vlastní limit. Ostatní se přesunuly do bodu 2."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 6 odst. 9 písm. p)",
+      "od": "2023-10-01",
+      "do": "2024-01-01",
+      "duvod": "Písmeno od roku 2024 upravuje náhradu mzdy z dřívějšího písmene t). Příspěvek na spoření je v písmenu m). Citujeme všechna tato místa."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 6 odst. 12",
+      "od": "2020-11-03",
+      "do": "2021-01-01",
+      "duvod": "Od roku 2021 se základ daně nezvyšuje o pojistné zaměstnavatele."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 8 odst. 6",
+      "od": "2023-10-01",
+      "do": "2024-01-01",
+      "duvod": "Od roku 2024 odstavec společně upravuje plnění z penzijních produktů i z pojištění osob."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 10 odst. 3 písm. a)",
+      "od": "2023-10-01",
+      "do": "2024-01-01",
+      "duvod": "Od roku 2024 se osvobození posuzuje za každý druh ostatního příjmu zvlášť do 50 000 Kč."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 15 odst. 5",
+      "od": "2023-10-01",
+      "do": "2024-01-01",
+      "duvod": "Od roku 2024 platí společný strop 48 000 Kč pro produkty spoření na stáří a dlouhodobou péči."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": [
+        "§ 30a odst. 1",
+        "§ 30a odst. 2"
+      ],
+      "od": "2023-10-01",
+      "do": "2024-01-01",
+      "duvod": "Od roku 2024 se mimořádné odpisy týkají jen bezemisních vozidel a mají jiný průběh."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 35c odst. 2",
+      "od": "2020-11-03",
+      "do": "2021-01-01",
+      "duvod": "Od roku 2021 stanoví odstavec výslovně pořadí slev. Strop ve výši daně zůstal."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 38f odst. 1",
+      "od": "2020-07-01",
+      "do": "2020-09-01",
+      "duvod": "Od září 2020 zákon používá pojem daňový rezident. Postup podle smluv zůstal."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 38h odst. 2",
+      "od": "2020-11-03",
+      "do": "2021-01-01",
+      "duvod": "Od roku 2021 má záloha dvě sazby a základ bez pojistného zaměstnavatele."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 38lk odst. 7 písm. a)",
+      "od": "2026-08-01",
+      "do": "2027-01-01",
+      "duvod": "Od roku 2027 se záloha prvního pásma zvyšuje u přihlášeného poplatníka o přirážku."
+    },
+    {
+      "predpis": "589/1992 Sb.",
+      "misto": "§ 14 odst. 1",
+      "od": "2024-07-01",
+      "do": "2025-01-01",
+      "duvod": "Od roku 2025 přibyla nižší sazba záloh pro osoby se starobním důchodem."
+    },
+    {
+      "predpis": "589/1992 Sb.",
+      "misto": "§ 14 odst. 5",
+      "od": "2023-02-01",
+      "do": "2024-01-01",
+      "duvod": "Od roku 2024 roste minimální základ hlavní činnosti z 25 na 30 % průměrné mzdy a dále podle let."
+    },
+    {
+      "predpis": "592/1992 Sb.",
+      "misto": "§ 3a odst. 1",
+      "od": "2020-06-01",
+      "do": "2021-01-01",
+      "duvod": "Od roku 2021 text vypustil sazby pro dávno uplynulé roky. Vyměřovací základ zůstal na 50 %."
+    },
+    {
+      "predpis": "592/1992 Sb.",
+      "misto": "§ 8 odst. 5",
+      "od": "2020-06-01",
+      "do": "2021-01-01",
+      "duvod": "V letech 2021 a 2022 odstavec upravoval i zálohy zaplacené finanční správě v paušálním režimu."
+    },
+    {
+      "predpis": "592/1992 Sb.",
+      "misto": "§ 8 odst. 5",
+      "od": "2022-08-31",
+      "do": "2023-01-01",
+      "duvod": "V letech 2021 a 2022 odstavec upravoval i zálohy zaplacené finanční správě v paušálním režimu."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": [
+        "§ 6 odst. 1",
+        "§ 6 odst. 2",
+        "§ 94 odst. 1"
+      ],
+      "od": "2024-01-01",
+      "do": "2025-01-01",
+      "duvod": "Od roku 2025 se obrat posuzuje za kalendářní rok a změnil se vznik plátcovství i lhůta přihlášky."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 21 odst. 1 písm. a)",
+      "od": "2024-01-01",
+      "do": "2025-01-01",
+      "duvod": "Novela od roku 2025 zjednodušila vymezení dne dodání a vypustila odkaz na § 13."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 42 odst. 1 písm. a)",
+      "od": "2024-01-01",
+      "do": "2025-01-01",
+      "duvod": "Novela od roku 2025 nahradila výčet důvodů opravy základu daně obecnou podmínkou."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 73 odst. 3",
+      "od": "2024-01-01",
+      "do": "2025-01-01",
+      "duvod": "Od roku 2025 je lhůta pro odpočet dva kalendářní roky místo tří let."
+    },
+    {
+      "predpis": "187/2006 Sb.",
+      "misto": "§ 7a odst. 1",
+      "od": "2024-07-01",
+      "do": "2025-01-01",
+      "duvod": "Od roku 2025 zakládá účast u dohody o provedení práce čtvrtina průměrné mzdy místo pevných 10 000 Kč."
+    },
+    {
+      "predpis": "280/2009 Sb.",
+      "misto": "§ 146 odst. 1",
+      "od": "2019-04-24",
+      "do": "2021-01-01",
+      "duvod": "Od roku 2021 se text o zaokrouhlení zkrátil, směr nahoru na celé koruny zůstal."
+    }
+  ]
+}

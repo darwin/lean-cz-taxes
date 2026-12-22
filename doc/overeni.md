@@ -175,6 +175,48 @@ historická znění. Průměrná mzda a hranice sazby a bonusu se z takto ověř
 
 Jak se znění vybírají pro jednotlivá období, popisuje [Zdroj dat](vyvoj.md#zdroj-dat).
 
+### Odkazy mezi ustanoveními
+
+[Kontrola odkazů](../tools/check_references.py) čte v textu předpisů odkazy jako „podle § 34 odst. 4 a 5“ nebo „podle
+odstavce 3“. Projde všechna znění, která model používá, a hledá čtyři druhy nálezů:
+
+| Oddíl evidence | Co kontrola našla |
+| --- | --- |
+| `bezCile` | Odkaz míří na ustanovení, které v témže znění není. |
+| `necitovane` | Úsek citovaný jako opora pravidla odkazuje na ustanovení, které model necituje. |
+| `presunute` | Citovaný text je v sousedním znění pod jiným číslem a táž deklarace ho tam necituje. |
+| `zmenene` | Táž deklarace cituje stejné místo ve dvou zněních, ale text se z velké části změnil. |
+
+Python připraví odkazy a osnovu znění. O tom, zda cíl v osnově je, rozhodne
+[Lean](../model/CheckReferences.lean). Věta `orphans_eq_nil` říká, že výpis je prázdný právě tehdy, když má každý
+předaný odkaz cíl v osnově každého svého znění. Správné přečtení odkazu z textu věta nezaručuje, ověřují ho
+[testy](../tests/test_check_references.py). Tvar, který nástroj nepřečte, ohlásí jako chybu.
+
+Existenci cíle neověřujeme u odkazů na předpisy mimo `sources/`, na články a přílohy, na výslovně uvedené dřívější
+znění, uvnitř příloh a ve zrušovacích ustanoveních. Počty těchto odkazů kontrola vypíše. U rozsahu typu
+§ 26 až 33 ověřuje oba krajní cíle.
+
+Každý nález má v [evidenci](../validation/odkazy.json) důvod. Nový nález kontrolu zastaví, stejně jako záznam, který už
+neplatí. Pokud nález neukazuje na chybu modelu, doplňte citaci, omezení do [hranic modelu](hranice-modelu.md) nebo
+záznam s důvodem. V záznamu smí být seznamem jedno z polí `misto`, `cil` a `deklarace`:
+
+```json
+{
+  "predpis": "586/1992 Sb.",
+  "misto": ["§ 23a odst. 5 písm. c)", "§ 23c odst. 8 písm. c)"],
+  "cil": "§ 34 odst. 5",
+  "od": "2026-01-01",
+  "duvod": "Odstavec 5 od 1. 1. 2026 v § 34 chybí, odkaz na něj zůstal."
+}
+```
+
+Pole `od` a `do` uvádějí začátek účinnosti prvního a posledního znění s nálezem. Chybějí, pokud nález trvá od prvního
+nebo do posledního sledovaného znění. U přesunutého a změněného textu označují obě porovnávaná znění.
+
+Porovnání slov najde přesun nebo výraznou změnu textu. Drobnou změnu čísla nebo podmínky nezachytí. Proto má
+[odkaz na zrušený strop v § 35c odst. 7](otazky.md#7-osiřelý-odkaz-v--35c-odst-7) dál
+[vlastní kontrolu](../tools/findings.py): odstavec 3, na který míří, existuje, jen už neobsahuje maximum.
+
 ### Kontrola dokumentace
 
 `just check-docs` zkontroluje [formát Markdownu](vyvoj.md#kontrola-markdownu), sestaví projekt

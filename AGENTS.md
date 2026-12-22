@@ -44,6 +44,9 @@ hranice modelu drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
 - **Každé ustanovení v modelu nese citaci.** Definice má v doc-komentáři odkaz na paragraf (`§ 16 odst. 1`)
   a v `Quotes.lean` svého tématu doslovný úryvek; `tools/check_quotes.py` ho ověří proti textu
   znění v `sources/esbirka/`. Úryvek, který v textu není, je chyba buildu (`just check`).
+- **Odkaz v citovaném textu nesmí zapadnout.** `tools/check_references.py` hlásí ustanovení, na která pravidlo
+  odkazuje a model je necituje, a citace posunuté přečíslováním. Doplň citaci, omezení do `doc/hranice-modelu.md`
+  nebo důvod do `validation/odkazy.json` podle [rozhodnutí 0037](doc/rozhodnuti/0037-2026-12-22-odkazy-ustanoveni.md).
 - **Citace uvádí druh.** `.rule` dokládá, co deklarace počítá, `.input` podmínku, jejíž splnění model přebírá
   ze vstupu, a `.excluded` ustanovení, které model nepoužije. Počítající deklarace `law_rule` potřebuje aspoň
   jednu citaci `.rule`. Konstrukce modelu bez opory v předpisu atribut `law_rule` nenese.

@@ -47,6 +47,7 @@ a co z rozhodnutí plyne pro práci s modelem.
 | 0034 | 2026-12-21 | [Dobové vstupy a přechod mezi roky](0034-2026-12-21-dobove-vstupy.md) |
 | 0035 | 2026-12-21 | [Potvrzené pojistné a měsíce úlev v roce 2020](0035-2026-12-21-rok-2020.md) |
 | 0036 | 2026-12-22 | [České názvy vstupů a stálý výstup překladu](0036-2026-12-22-nazvy-scenaru.md) |
+| 0037 | 2026-12-22 | [Evidence nálezů v odkazech mezi ustanoveními](0037-2026-12-22-odkazy-ustanoveni.md) |
 
 ## Jak vznikla první sada
 

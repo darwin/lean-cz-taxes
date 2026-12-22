@@ -12,7 +12,7 @@ import json
 import re
 
 from model_cli import ROOT, law_quotes
-from source_batch import manifest, period_versions, version_key
+from source_batch import act_versions, manifest
 
 # Cislo plati za hodnotu jen jako castka v Kc, procento, nasobek nebo desetinne cislo.
 # Cisla paragrafu, odstavcu a roku se tak za hodnotu nepocitaji.
@@ -178,13 +178,10 @@ def main():
     periods = batch["periods"]
     if {str(y) for y in data["periods"]} != set(periods):
         errors.append("Roky modelu a manifestu se lisi")
-    by_act = defaultdict(dict)
     for year, period in periods.items():
         if period["from"] != f"{year}-01-01" or period["through"] != f"{year}-12-31" or not period["acts"]:
             errors.append(f"Neuplne rocni obdobi {year}")
-        for law in period["acts"]:
-            dates = [e["effective"] for e in batch["versions"] if version_key(e)[0] == law]
-            by_act[law.replace("/", "-")][int(year)] = period_versions(dates, period)
+    by_act = act_versions(batch)
     constants = {name: Fraction(group[0]["amount"]) for name, group in values.items()
                  if len(group) == 1 and group[0]["year"] is None}
     annual_rules = defaultdict(set)

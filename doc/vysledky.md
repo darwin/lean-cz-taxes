@@ -215,7 +215,11 @@ pojistného. Výstup připojí použité výklady včetně `flat-expenses.precis
 Při zvýšení ceny cenných papírů ze 100 000 na 100 001 Kč může roční tok po dani klesnout o 7 499 Kč. Modul `Cliffs.lean`
 dokazuje i celé pásmo cen do bodu zvratu pro tento scénář.
 
-## Nález v textu zákona
+## Nálezy v textu zákona
 
 § 35c odst. 7 odkazuje na „maximální výši daňového bonusu podle odstavce 3“, kterou odstavec 3 od 1. 1. 2021 neobsahuje.
 Nález ověřuje [`tools/findings.py`](../tools/findings.py) při každém `just check`. [Otázka 7](otazky.md#7-osiřelý-odkaz-v--35c-odst-7)
+
+§ 23a odst. 5 písm. c) a § 23c odst. 8 písm. c) odkazují i po 1. 1. 2026 na § 34 odst. 5, který od tohoto dne v zákoně
+není. Další odkazy bez cíle v sousedních předpisech uvádí [evidence](../validation/odkazy.json), hledá je
+[kontrola odkazů](overeni.md#odkazy-mezi-ustanoveními).

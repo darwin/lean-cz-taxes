@@ -45,3 +45,15 @@ def period_versions(dates, period):
     dates = sorted(dates)
     return ([d for d in dates if d <= period["from"]][-1:]
             + [d for d in dates if period["from"] < d <= period["through"]])
+
+
+def act_versions(batch):
+    """Pro kazdy predpis (`sb-1992-586`) a rok modelu zneni, ktera v nem platila."""
+    dates = {}
+    for entry in batch["versions"]:
+        dates.setdefault(version_key(entry)[0], []).append(entry["effective"])
+    found = {}
+    for year, period in batch["periods"].items():
+        for act in period["acts"]:
+            found.setdefault(act.replace("/", "-"), {})[int(year)] = period_versions(dates.get(act, []), period)
+    return found
