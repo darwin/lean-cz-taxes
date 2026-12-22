@@ -252,6 +252,8 @@ Do obratu vstupuje celé uskutečněné plnění bez daně jen jednou.
 
 U nákupu uveďte `id`, den vzniku povinnosti dodavatele `datum`, `zaklad`, `sazba`, `dan` z dokladu
 a `ucel` s hodnotou `plny`, `bezNaroku` či `reprezentace`. Smíšené využití `smiseny` výpočet odmítne.
+Dárek s pořizovací cenou do 500 Kč bez daně a obchodní vzorek mají odpočet, i když jde o reprezentaci
+(§ 13 odst. 7 písm. c). Zadejte u nich `plny`.
 Dále lze uvést `vystaveno`, `doruceno`, `zaplaceno` a příznak pořízení `majetek`.
 Chybějící den doručení znamená chybějící doklad. Nárok může existovat i v takovém případě.
 
@@ -295,6 +297,10 @@ Takový záznam v seznamu `opravy` sníží prodej z [ukázky](../examples/dph.j
 a daň o 210 Kč. Dodavatel vyvine úsilí k předání dokladu v květnu. Odběratel o slevě ví už v dubnu.
 Při měsíčním režimu proto strany upraví různá přiznání. Pro druhou stranu lze uvést
 `protistranaCtvrtletne`. Do vlastních řádků vstoupí pouze oprava odpovídající směru původního dokladu.
+
+Zálohu na nákup, který se neuskuteční a peníze se nevrátí, opravte důvodem `storno` bez `zaplaceno`. Do `zjisteno`
+patří den, kdy jste se o tom dozvěděli nebo dozvědět měli. V tomto období se odpočet sníží. Opravný doklad v takovém
+případě nebývá, do `vystaveno`, `usili` a `doruceno` uveďte stejný den.
 
 V [rozhovoru o dobropisu](../examples/rozhovory.md#0017--dobropis-po-úhradě) se datum vrácení peněz zákazníkovi
 liší od data předání dokladu. V `dph --json` čtěte u opravy `obdobiDodavatele`, `obdobiOdberatele` a částku

@@ -633,6 +633,9 @@ režimy. Zahrnutí osvobozených plnění a mimořádného prodeje majetku řeš
 ### Doklady, odpočet a platby
 
 - Jen běžné tuzemské prodeje v Kč s doloženým zařazením do sazby a nákupy od jiného plátce.
+  Zda jde o dodání zboží podle § 13, nebo o službu, přebíráme z pole `druh`. Úplata je v penězích. Mimo model je
+  použití pro soukromou potřebu a jiné plnění podle § 13 odst. 4 a 6 a § 14 odst. 3 a 4, nepeněžitá úplata, úplata ve
+  virtuálním aktivu (základ podle § 36 odst. 6) a poukazy včetně opravy odpočtu podle § 74 odst. 3.
   Sazbu neodvozujeme z popisu zboží. Zaokrouhlujeme daň jedné položky matematicky na haléře
   a každý součet řádku na koruny. Zaokrouhlení hotovosti patří k úhradě. Při různých sazbách
   zúčtujeme zálohy v původních sazbách a doplatek v sazbě při uskutečnění.
@@ -641,7 +644,11 @@ režimy. Zahrnutí osvobozených plnění a mimořádného prodeje majetku řeš
   lhůty. Mimo model zůstává poměrný a krácený odpočet, omezení vybraných vozidel, změny nároku
   při registraci, neuhrazené pohledávky a vstupy se samovyměřením. Nabídka přiznání pokrývá
   řádky 1, 2, 40, 41, 46 a 62 až 65. Nezahrnuje doplňující řádky majetku, osvobození ani hlášení.
-- Oprava navazuje na uskutečněné plnění od roku 2020 s jednou sazbou. U nákupu se předpokládá
+- Zálohu na nákup, který se neuskuteční a peníze se nevrátí (§ 74 odst. 2), lze opravit jako
+  [storno](dph.md#opravy). U zálohy do konce roku 2024 počítáme lhůtu tří let od období dodavatele, ne od
+  pozdějšího doručení dokladu, a opravu po ní výpočet odmítne. Pozdější zálohy se do lhůty v podporovaných
+  letech vejdou vždy. Vliv ztracené zálohy na daň z příjmů neposuzujeme.
+- Jinak oprava navazuje na uskutečněné plnění od roku 2020 s jednou sazbou. U nákupu se předpokládá
   celý odpočet v jediném období nebo žádný nárok. Oprava chybné sazby se týká celé položky.
   Předpokládáme povinnost vystavit opravný doklad, u zvýšení čerpání v nejčasnějším období.
   Pro druhou stranu vycházíme ze stejného původního období a bez další volby z měsíčního režimu.

@@ -2699,6 +2699,10 @@ class CommandLineTests(unittest.TestCase):
                         base = job["castka"] + (744 + 270 if year == 2020 and kind == "dpc" and diff == 0 else 0)
                         self.assertEqual(pay["srazka"], base * 15 // 100 if diff <= 0 else 0)
         job = dict(mesic=1, platce=1, vztah=1, druh="dpc", castka=3000, sjednano=None, prohlaseni=False)
+        # Dohoda o pracovni cinnosti se od roku 2026 presunula z bodu 5 do bodu 6.
+        for year, point in ((2025, "§ 5 písm. a bod 5"), (2026, "§ 5 písm. a bod 6")):
+            rules = self.form_receipt(dict(prace=dict(osoba=1, vztahy=[dict(job, sjednano=3000)])), rok=year)["pravidla"]
+            self.assertEqual([c["ustanoveni"] for c in rules["CzLaw.Zdp.Mzdy.health"] if "dohody o pracovní činnosti" in c["text"]], [point])
         def one(*jobs):
             return self.payroll({"prace": {"osoba": 1, "vztahy": jobs}})["vyplaty"][0]
         self.assertEqual(one(job, dict(job, vztah=2))["socialniZaklad"], 6000)

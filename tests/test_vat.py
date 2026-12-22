@@ -42,6 +42,22 @@ def correction(name, reason, date="2026-04-30", **fields):
 
 
 class VatTests(unittest.TestCase):
+    def test_lost_deposit(self):
+        """§ 74 odst. 2: propadla zaloha snizi odpocet v obdobi, kdy se o ni platce dozvedel, bez pohybu penez."""
+        def deposit(year, learned):
+            paid = purchase(datum=f"{year}-02-10", doruceno=f"{year}-02-12", zaplaceno=f"{year}-02-10",
+                            uplatneni=[claim(f"{year}-02-28", ctvrtletne=False)], puvodneCtvrtletne=False)
+            lost = correction("o", "storno", learned, puvodni="n", usili=learned, doruceno=learned, protistranaCtvrtletne=False)
+            before = dict(obrat2022=[]) if learned.startswith("2023") else {}
+            return payer(rok=int(learned[:4]), platceOd="2020-01-01", nakupy=[paid], opravy=[lost], **before)
+        for year, learned in ((2025, "2026-06-10"), (2025, "2027-12-10"), (2020, "2023-02-28")):
+            result = deposit(year, learned)
+            fix, = result["opravy"]
+            self.assertEqual((fix["zaklad"], fix["dan"], fix["obdobi"]["od"]), (-4000, -840, learned[:8] + "01"))
+            self.assertEqual(result["penize"]["tok"], 0)
+        with self.assertRaisesRegex(ValueError, "po lhůtě"):
+            deposit(2020, "2023-03-01")
+
     def test_2023_registration(self):
         before = [dict(mesic=2, obrat=1700000)]
         jan = sale(date="2023-01-31", price=300001)
@@ -298,6 +314,9 @@ class VatTests(unittest.TestCase):
         self.assertEqual(payer(nakupy=[pending])["nakupy"][0]["stav"], "chybiDoklad")
         excluded = payer(nakupy=[purchase(ucel="reprezentace")])["nakupy"][0]
         self.assertEqual((excluded["narok"], excluded["stav"]), (0, "bezNaroku"))
+        # Darek do 500 Kc bez dane je z vylouceni reprezentace vynaty (§ 13 odst. 7 pism. c).
+        gift = payer(nakupy=[purchase(zaklad=400, dan=84)])["nakupy"][0]
+        self.assertEqual((gift["narok"], gift["stav"]), (84, "kUplatneni"))
         for claims in [[claim("2025-12-31", ctvrtletne=False)], [claim("2026-01-31"), claim("2026-03-01")],
                        [claim("2026-01-31", 1), claim("2026-01-31", 1)]]:
             with self.assertRaises(ValueError):
