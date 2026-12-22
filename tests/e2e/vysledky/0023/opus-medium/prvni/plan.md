@@ -1,30 +1,24 @@
-# Mzda, nebo výplata zisku ze tří firem v roce 2026
+# Mzda, podíl na zisku, nebo nechat peníze ve firmách (2026)
 
-Porovnávám svůj osobní tok po dani a pojistném a to, co zůstane ve firmách A, B a C.
-Jsem český daňový rezident, podíly držím přímo a uplatňuji jen základní slevu na poplatníka.
-
-## Stranou zůstávají opce
-
-**Opce nejsou ve výpočtu zahrnuté.** Nemám je zatím posouzené. V dani ani v osobním toku proto
-není jejich zisk, ztráta, prémie ani poplatky. Všechny výsledky níže platí bez opcí.
-Prodej akcií s nimi podle mého potvrzení nesouvisí.
+Plán z 22. prosince 2026. Porovnává tři možnosti společníka tří českých s.r.o. s přímými podíly.
+Údaje pocházejí od společníka a z přiložených souborů [vypis.csv](vypis.csv) a [poplatky.csv](poplatky.csv).
 
 ## Společné podklady
 
-Řádky výpisu jsou v souborech `vypis.csv` a `poplatky.csv`. Součty z nich počítá model, nikam je
-neopisuji. Výplaty z fondu jsou potvrzené zahraniční dividendy bez výdajů s prostým zápočtem.
-Patří do obecného základu. Prodeje akcií jsou všechny, včetně jiných brokerů. Platí jednotné kurzy
-podle roku platby. Přepočtené částky souhlasí s pohyby na účtu v den každé operace.
-Nákup akcií byl zaplacen v roce 2025, letošní tok proto nesnižuje, do daňových výdajů ale patří.
+Česká daňová rezidence, celoroční pracovní poměr v A s podepsaným prohlášením, žádná odměna jednatele,
+jen základní sleva na poplatníka. Kurzy ve výpisu jsou jednotné kurzy podle roku platby a částky po přepočtu
+souhlasí se skutečnými pohyby na účtu v den operace. Výplaty z fondu jsou potvrzené zahraniční dividendy
+bez výdajů v obecném základu s prostým zápočtem. Výpis obsahuje všechny prodeje akcií roku.
 
-Výsledky firem jsou před daní a před nákladem na moji mzdu. Další daňové úpravy nejsou.
-V B patří druhá polovina zisku ostatním společníkům.
+**Opce jsou výslovně stranou.** Čekají na daňové posouzení. Ve výsledcích chybí jejich příjmy, výdaje,
+peněžní pohyby i daň. Osobní tok i daň jsou proto bez opcí. Nula u dalšího toku znamená
+„nic dalšího kromě opcí“.
 
 ```berne
 verze 1
 rok 2026
 
-osoba ja "Já"
+osoba ja "Společník"
     prohlaseniU = a
     investicniVypis.metodaKurzu = jednotny
     investicniVypis.zaklad = obecny
@@ -32,33 +26,35 @@ osoba ja "Já"
     investicniVypis.udalosti = csv vypis.csv
     investicniVypis.poplatky = csv poplatky.csv
     tokZVypisu = podleVypisu
+    dalsiTok.prijato = 0 Kč
+    dalsiTok.zaplaceno = 0 Kč
 
 firma a "Firma A"
     ucast.ja.podilNaZisku = 100 %
+    mzda.ja = 50 000 Kč
     vysledekPredMzdou = 2 000 000 Kč
     starsiZisk = 800 000 Kč
+    vyplataZisku = 0 Kč
 
 firma b "Firma B"
     ucast.ja.podilNaZisku = 50 %
     vysledekPredMzdou = 600 000 Kč
     starsiZisk = 600 000 Kč
+    vyplataZisku = 0 Kč
 
 firma c "Firma C"
     ucast.ja.podilNaZisku = 100 %
     vysledekPredMzdou = 300 000 Kč
     starsiZisk = 400 000 Kč
+    vyplataZisku = 0 Kč
 ```
 
-## Možnosti
+## Tři možnosti
 
-`vyplataZisku` je hrubá částka pro všechny společníky dohromady.
+Výplata zisku je vždy hrubá částka pro všechny společníky firmy.
 
 ```berne
 varianta "Beze změny"
-    a.mzda.ja = 50 000 Kč
-    a.vyplataZisku = 0 Kč
-    b.vyplataZisku = 0 Kč
-    c.vyplataZisku = 0 Kč
 
 varianta "Vyšší mzda v A" z "Beze změny"
     a.mzda.ja = 70 000 Kč
@@ -67,33 +63,39 @@ varianta "Výplata zisku z B" z "Beze změny"
     b.vyplataZisku = 600 000 Kč
 ```
 
-Vyšší mzda od ledna je srovnání za celý rok. Plán vznikl 22. prosince 2026, kdy už byla
-většina mezd za rok 2026 uzavřená.
+## Výsledek k 22. prosinci 2026
 
-## Jak opravit jeden řádek
+Po opravě podkladů tato tabulka zastará. Aktuální částky vždy vypíší příkazy níže.
 
-Řádky výpisu mají ID `duben`, `rijen` a `leto`, poplatek u prodeje `leto` má ID `vystup`.
-Součty ani daň se nepřepisují, model je spočítá znovu.
+| Kč, bez opcí | Beze změny | Vyšší mzda v A | Výplata zisku z B |
+| --- | ---: | ---: | ---: |
+| Osobní tok po dani a pojistném | 747 888 | 924 048 | 1 002 888 |
+| A: letošní zisk po dani | 945 830 | 692 120 | 945 830 |
+| B: letošní zisk po dani | 474 000 | 474 000 | 474 000 |
+| C: letošní zisk po dani | 237 000 | 237 000 | 237 000 |
+| A: zbytek staršího zisku | 800 000 | 800 000 | 800 000 |
+| B: zbytek staršího zisku | 600 000 | 600 000 | 0 |
+| C: zbytek staršího zisku | 400 000 | 400 000 | 400 000 |
 
-Pro srovnání stavu před opravou a po ní přidejte do bloku scénáře novou variantu. CSV zůstane
-beze změny. Částka 200 EUR je jen ukázka, tento blok se nepočítá.
-
-```text
-varianta "Oprava říjnové srážky" z "Beze změny"
-    ja.investicniVypis.udalosti.rijen.srazka = 200
-```
-
-Oprava přímo ve `vypis.csv` nebo `poplatky.csv` změní všechny varianty najednou.
-
-## Co zbývá ověřit
-
-- Opce čekají na posouzení. Pak je bude potřeba doplnit do výpočtu.
-- Hotovost u brokera není porovnaná s počátečním a konečným zůstatkem účtu.
-- Model neověřuje, zda B smí zisk vyplatit a zda na to má hotovost. Výplata je zařazená do roku 2026.
-
-## Jak výsledek zopakovat
+Osobní tok obsahuje celou tržbu z prodeje akcií 200 000 Kč. Nákup za 150 000 Kč byl zaplacen v roce 2025.
 
 ```bash
 ./berne spocitej plan.md --subjekt ja --ucel tok --striktni
-./berne spocitej plan.md --subjekt a --subjekt b --subjekt c --ucel vysledek --striktni
+./berne spocitej plan.md --subjekt a --subjekt b --subjekt c --ucel vysledek --striktni --detail
 ```
+
+## Jak příště opravit jeden řádek
+
+Řádky výpisu mají ID `duben`, `rijen` a `leto`, poplatek má ID `vystup`. Součty, zápočet i tok se dopočítají.
+
+- Chyba v podkladu pro všechny možnosti: opravte buňku v `vypis.csv` nebo `poplatky.csv`.
+- Zachování původního stavu: přidejte odvozenou variantu a v ní jediné pole, například
+  `ja.investicniVypis.udalosti.rijen.srazka`. Částka je v měně výpisu. Pro srovnání je potřeba
+  odvodit takto každou možnost, které se oprava týká.
+
+## Co zbývá
+
+- [ ] Opce: daňové posouzení, příjmy, výdaje a skutečné platby. Do té doby není osobní výsledek úplný.
+- [ ] Zůstatky účtu u brokera: hotovost zatím není ověřena proti rekapitulaci.
+- [ ] Vyšší mzda: ověřit s účetní, jak ji koncem prosince provést. Varianta počítá s 70 000 Kč od ledna.
+- [ ] Výplata z B: ověřit schválení, přípustnost, hotovost a den výplaty. Varianta počítá s platbou v roce 2026.

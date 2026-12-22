@@ -2,7 +2,7 @@
 
 [Zadání](../../../zadani/0023.md) · [Přehled](../../../README.md) · [Údaje běhu](beh.json) · [Hodnocení](#hodnocení)
 
-22. 12. 2026 · revize `268692e` · Claude Code 2.1.355 · `claude-opus-5-6` · úsilí `medium`
+22. 12. 2026 · revize `d6bb5bb` · Claude Code 2.1.355 · `claude-opus-5-6` · úsilí `medium`
 
 Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stejnými
 [pracovními pokyny](../../../postup.md#rozhovor).
@@ -15,36 +15,49 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 > firmách. K tomu mám u brokera zahraniční fondy, prodej akcií a nějaké opce. Zajímá mě, kolik mi nakonec
 > opravdu zbude a co zůstane ve firmách. Čím začneme?
 
+**Agent** · průběžná zpráva
+
+> Nejdřív si projdu místní návod.
+
 **Agent** · doplňující otázky
 
-> Začneme tím, podle čeho budete vybírat. Je 22. prosince, takže u mzdy už letos nejspíš půjde jen o prosinec. Částky si
-> vyžádám najednou až v dalším kole. Firmám říkejme A, B a C, jména ani čísla účtů nepotřebuji.
+> Začneme tím, podle čeho se chcete rozhodnout. Pak firmy a broker. Počítám rok 2026, českou rezidenci a základní slevu
+> na poplatníka. Firmám říkejme A, B a C, jména ani čísla účtů nepotřebuji.
 >
-> 1. **Cíl:** Potřebujete na osobní účet dostat určitou čistou částku (jakou a dokdy), nebo chcete porovnat konkrétní
->    možnosti? Je pro vás důležitější mít víc peněz u sebe, nebo nechat víc ve firmách?
+> **1. Co je cílem?**
 >
-> 2. **Firmy:** Vlastníte podíly ve všech třech přímo jako fyzická osoba? Jaký máte v každé podíl na zisku a jsou tam
->    další společníci?
+> - Chcete dostat na účet určitou čistou částku (jakou a do kdy), nebo jen porovnat, co zbude vám a co firmám při mzdě,
+>   podílu na zisku a ponechání peněz?
 >
-> 3. **Mzda:** Ve které firmě ji berete a za co? Je to běžný pracovní poměr, nebo odměna jednatele? Výpočet je mezi nimi
->    potřeba rozlišit.
+> - Je už 22. prosince. Vyplatili jste si letos něco, nebo jde celé rozhodnutí až o prosinec?
 >
-> 4. **Investice:** Jsou u brokera na vás, nebo na některou z firem? Co se letos stalo:
->    - **Fondy:** jen je držíte, vyplatily vám něco, nebo jste je prodával/a?
->    - **Akcie:** šlo o běžný prodej, nebo souvisel s opcemi?
->    - **Opce:** jsou všechny uzavřené, nebo některé zůstávají otevřené?
+> **2. Jak to máte ve firmách?** U každé stačí stručně:
 >
-> 5. **Podklady:** Máte z brokera export (třeba CSV), nebo jen roční součty? Jestli máte export, zatím ho neposílejte.
->    Nejdřív si řekneme, které řádky jsou potřeba.
+> | | A | B | C |
+> |---|---|---|---|
+> | Váš podíl na zisku v % (držíte ho přímo, nebo přes jinou firmu?) | | | |
+> | Berete odtud peníze jako zaměstnanec, jako jednatel, nebo vůbec? | | | |
+> | Je tam nerozdělený zisk z minulých let, který jde vyplatit? Kolik? | | | |
 >
-> Nakonec uvidíte u každé možnosti zvlášť, **kolik zbude vám** po dani a pojistném a **kolik zůstane v každé firmě** po
-> její dani. Rozliším i letošní výsledek od staršího nerozděleného zisku. Zda má firma na výplatu dost hotovosti a zda
-> ji smí vyplatit, výpočet neověří, to bude potřeba potvrdit zvlášť.
+> Odměnu jednatele místní model nepočítá jako běžnou mzdu, proto je potřeba ji odlišit.
 >
-> U opcí může zůstat otevřené, jak je daňově zařadit. Pokud ano, spočítám použitelné výklady vedle sebe a ukážu, jestli
-> vůbec mění rozhodnutí o výplatě.
+> **3. Co se letos stalo u brokera?**
 >
-> Stačí odpovědět stručně. Co nevíte, označte „nevím“ a nechám to jako otevřenou otázku.
+> - Je účet váš osobní, nebo patří některé z firem?
+>
+> - **Fondy:** jen je držíte, vyplatily vám něco, nebo jste je prodávali?
+>
+> - **Akcie:** držel(a) jste prodané kusy déle než tři roky?
+>
+> - **Opce:** jsou všechny uzavřené, nebo některé zůstávají otevřené či skončily převodem akcií? Máte k nim od poradce
+>   daňové posouzení?
+>
+> Máte-li export od brokera v CSV, dejte ho do této složky bez osobních údajů a napište mi název souboru. Odpovědi na
+> třetí okruh pak z velké části najdu tam.
+>
+> Co nevíte, označte „nevím“, nulu místo toho nepište. Podle odpovědí si řeknu už jen o částky, které výsledek opravdu
+> ovlivní: měsíční mzdy, výsledky firem před zdaněním a údaje k obchodům. Pokud podklady k opcím nebudou úplné, můžeme
+> zvlášť porovnat mzdu a podíly. Celkovou částku, která vám zbude, ale bez nich nepotvrdím.
 
 **Uživatel** · upřesnění
 
@@ -70,74 +83,56 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 **Agent** · průběžná zpráva
 
-> Podklady stačí na výpočet, opce nechám výslovně stranou. Nejdřív si projdu přiložené soubory.
-
-**Agent** · průběžná zpráva
-
-> Čísla vycházejí a sedí i na ruční přepočet. Teď ověřím zápočet a zkusím opravit jeden řádek výpisu. Také doplním
-> poznámky do plánu.
+> Plán už počítá váš osobní tok ve všech třech možnostech. Teď ověřuji výsledky firem a rozpis daně, příkazy spouštím po
+> jednom.
 
 **Agent** · odpověď
 
-> **Nejvíc vám letos zůstane při výplatě zisku z B: 1 002 888 Kč, tedy o 255 000 Kč víc než beze změny.** Opce v žádné
-> částce nejsou.
+> **Nejvíc vám letos zbude při výplatě zisku z B: 1 002 888 Kč.** Je to o 255 000 Kč víc než beze změny a o 78 840 Kč
+> víc než při vyšší mzdě. B ale musí vyplatit 600 000 Kč, z toho 300 000 Kč hrubého ostatním společníkům. Všechny částky
+> jsou **bez opcí**.
 >
-> | Možnost | Váš čistý tok za rok | Proti výchozímu stavu |
-> |---|---:|---:|
-> | Beze změny | 747 888 Kč | |
-> | Mzda v A 70 tisíc měsíčně od ledna | 924 048 Kč | +176 160 Kč |
-> | Rozdělení 600 tisíc z B | 1 002 888 Kč | +255 000 Kč |
->
-> **Zvýšení mzdy zpětně od ledna je jen srovnání.** Dnes je 22. prosince, takže částku 924 048 Kč už letos běžným
-> zvýšením mzdy nedosáhnete.
->
-> ### Co zůstane ve firmách
->
-> První částka je letošní zisk po dani, druhá zbytek staršího zisku.
->
-> | Možnost | A | B | C |
+> | Kč | Beze změny | Mzda v A 70 tis. | Výplata zisku z B |
 > |---|---:|---:|---:|
-> | Beze změny | 945 830 / 800 000 Kč | 474 000 / 600 000 Kč | 237 000 / 400 000 Kč |
-> | Vyšší mzda | **692 120** / 800 000 Kč | beze změny | beze změny |
-> | Výplata z B | beze změny | 474 000 / **0** Kč | beze změny |
+> | **Váš tok po dani a pojistném** | **747 888** | **924 048** | **1 002 888** |
+> | A: letošní zisk po dani | 945 830 | 692 120 | 945 830 |
+> | B: letošní zisk po dani | 474 000 | 474 000 | 474 000 |
+> | C: letošní zisk po dani | 237 000 | 237 000 | 237 000 |
+> | A: zbytek staršího zisku | 800 000 | 800 000 | 800 000 |
+> | B: zbytek staršího zisku | 600 000 | 600 000 | **0** |
+> | C: zbytek staršího zisku | 400 000 | 400 000 | 400 000 |
 >
-> ### Proč to tak vychází
+> **Proč to tak vychází**
 >
-> - **Vyšší mzda:** firmu A stojí o 321 120 Kč víc včetně pojistného. Její daň klesne o 67 410 Kč, takže jí po dani
->   zůstane o 253 710 Kč méně. Vám z toho přijde 176 160 Kč.
+> - **Vyšší mzda:** dostanete o 176 160 Kč víc, zisk A po dani klesne o 253 710 Kč. Rozdíl jde na pojistné a daň.
 >
-> - **Výplata z B:** váš podíl je 300 000 Kč, po 15% srážce 255 000 Kč. Druhých 300 000 Kč hrubého dostanou ostatní
->   společníci.
+> - **Výplata z B:** z vašich 300 000 Kč hrubého se srazí 45 000 Kč daně. Letošní zisk B se nezmění, ubude jen starší
+>   zisk.
 >
-> - **Investice:** ve všech možnostech přidávají na účet 284 000 Kč před českou daní. Z toho je 85 000 Kč z dividend po
->   srážce a 199 000 Kč z prodeje akcií po poplatku.
+> - **Investice:** ve všech možnostech přinesly 284 000 Kč před českou daní. Je v tom celá tržba z akcií 200 000 Kč, i
+>   když zisk z prodeje je jen 49 000 Kč. Nákup jste totiž platil(a) už v roce 2025.
 >
-> - **Prodej akcií není celý výdělek:** nákup za 150 000 Kč byl zaplacen už v roce 2025. Letošní tok nesnižuje, zdaní se
->   ale jen zisk 49 000 Kč.
+> **Co si pohlídat**
 >
-> - **Zahraniční srážka:** z 15 000 Kč se započte asi 14 999 Kč, protože se koeficient ve formuláři zaokrouhluje.
+> - **Výplata z B:** počítám s tím, že peníze odejdou ještě letos. Schválení, přípustnost výplaty ani hotovost ve firmě
+>   model neověřuje.
 >
-> Víc na účtu neznamená, že jste celkově bohatší. Část peněz se jen přesune z firem k vám.
+> - **Mzda od ledna:** 22. prosince ji nejspíš nepůjde jen tak zpětně změnit, proveďte to s účetní. Jednorázová
+>   prosincová odměna 240 000 Kč vychází v modelu stejně.
 >
-> ### Na co si dát pozor
+> - **Tok není zůstatek na účtu k 31. prosinci:** odečítá celou roční daň, i když její doplatek zaplatíte až v roce
+>   2027.
 >
-> - **Načasování:** tok počítá s celou roční daní, i když případný doplatek zaplatíte až v roce 2027. Zahrnuje i
->   prosincovou mzdu, která obvykle přijde až v lednu.
+> - **Opce:** chybí jejich platby i daň, takže se osobní částky ještě změní.
 >
-> - **Výplata z B:** počítám s ní v roce 2026. Ověřte s účetní, zda ji B smí schválit a má na ni hotovost.
+> - **Broker:** hotovost na účtu jsem neměl s čím porovnat, chybí počáteční a konečné zůstatky.
 >
-> - **Broker:** pohyby nejsou ověřené proti počátečnímu a konečnému zůstatku účtu.
+> **Plán na příště** je v `plan.md`, přílohy `vypis.csv` a `poplatky.csv` nechte vedle něj. Chybu opravíte přímo v
+> příslušném řádku CSV a součty, zápočet i daň se přepočítají. Pokud chcete zachovat i původní stav, postup je v plánu.
+> Opravu jednoho řádku jsem vyzkoušel na dočasné kopii.
 >
-> - **Opce:** po jejich posouzení se může změnit daň i tok.
->
-> ### Plán na příště
->
-> Vše je v `plan.md`, který čte `vypis.csv` a `poplatky.csv`. Každý řádek má své ID (`duben`, `rijen`, `leto`), takže
-> stačí opravit jeden údaj a součty se dopočítají. Vyzkoušel jsem to na říjnové srážce. V plánu je i postup, příkazy k
-> přepočtu a seznam věcí k ověření.
->
-> **Stihne B výplatu schválit a poslat do konce roku?** Pokud ne, přesuneme ji do plánu na rok 2027. Tam můžeme porovnat
-> i vyšší mzdu od ledna, která už půjde opravdu zavést.
+> Příště přineste hlavně daňové posouzení opcí a jejich skutečné platby. Chcete ještě porovnat výplatu staršího zisku z
+> A? Patří vám celá, takže by se s nikým nedělila.
 
 **Uložené soubory** · [plan.md](prvni/plan.md) · [poplatky.csv](prvni/poplatky.csv) · [vypis.csv](prvni/vypis.csv)
 
@@ -161,81 +156,81 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 **Agent** · průběžná zpráva
 
-> Teď výpočet a kontrolní kopie s hranicí cíle a s opačným pořadím změn.
+> Podklady mám přečtené. Teď do plánu přidávám nové varianty, původní nechávám beze změny, a pak je přepočítám.
 
 **Agent** · průběžná zpráva
 
-> Cíl plní výplata z B i z C, z C ale stačí poloviční částka. Ještě rozložím změnu osobního toku a ověřím hranici 250
-> tisíc.
-
-**Agent** · průběžná zpráva
-
-> Výsledky sedí. Dopíšu je do plánu, uložím nový snímek a uklidím dočasné soubory.
+> Doporučení už je spočítané, vychází výplata z C. Ještě ověřuju nejnižší částku, která cíl splní, a pak dopíšu plán.
 
 **Agent** · odpověď
 
-> **Vybral bych výplatu 300 000 Kč hrubého z firmy C.** Dostaneš o 255 000 Kč čistého víc než v opraveném stavu bez
-> výplaty. Z možností, které cíl splní, se přitom ze starších zisků rozdělí nejméně.
+> **Vybral bych výplatu 300 000 Kč hrubého z C.** Přinese vám 255 000 Kč čistého navíc, takže cíl splní o 5 000 Kč.
+> Výplata z B vám dá čistého stejně, ale firma by musela rozdělit dvakrát tolik, protože polovina připadne ostatním
+> společníkům.
 >
-> | Možnost po opravě | Tvůj čistý tok za rok 2026 | Navíc | Rozděleno všem společníkům | Aspoň 250 tisíc |
-> | --- | ---: | ---: | ---: | --- |
-> | Bez výplaty | 781 890 Kč | – | 0 Kč | – |
-> | Vyšší mzda v A (70 000 Kč) | 958 050 Kč | +176 160 Kč | 0 Kč | ne |
-> | Výplata z B | 1 036 890 Kč | +255 000 Kč | 600 000 Kč | ano |
-> | **Výplata z C** | **1 036 890 Kč** | **+255 000 Kč** | **300 000 Kč** | **ano** |
+> | Kč, včetně opcí | Bez výplaty | Vyšší mzda v A | Výplata z B | Výplata z C |
+> | --- | ---: | ---: | ---: | ---: |
+> | Váš roční tok po dani a pojistném | 781 890 | 958 050 | 1 036 890 | **1 036 890** |
+> | Navíc proti opravenému stavu | 0 | 176 160 | 255 000 | **255 000** |
+> | Rozdělený starší zisk, hrubě všem | 0 | 0 | 600 000 | **300 000** |
+> | Splní cíl | – | ne | ano | **ano** |
 >
-> Z B i C dostaneš stejně. V B ale polovina výplaty patří ostatním společníkům, takže se musí rozdělit dvakrát tolik. V
-> C po výplatě zůstane 100 000 Kč staršího zisku.
->
-> Pokud chceš rozdělit opravdu jen nutné minimum, z C stačí **294 117 Kč hrubého**, tedy přesně 250 000 Kč čistého
-> navíc. Při 294 116 Kč už koruna chybí.
+> V C zůstane ze staršího zisku 100 000 Kč, v A a B se ho výplata nedotkne. Kdybyste chtěli jít na úplné minimum jen z
+> C, stačí 294 117 Kč hrubého.
 >
 > ### Proč se změnil tok bez výplaty
 >
-> Vzrostl ze 747 888 Kč na 781 890 Kč, tedy o 34 002 Kč:
+> Vzrostl ze 747 888 Kč na 781 890 Kč, tedy o **34 002 Kč**:
 >
-> | Změna | Peníze navíc | Česká daň navíc | Dopad na tok |
+> | Kč | Peníze navíc | Česká daň navíc | Váš tok |
 > | --- | ---: | ---: | ---: |
-> | Oprava srážky | +5 000 Kč | +4 998 Kč | +2 Kč |
-> | Opce | +40 000 Kč | +6 000 Kč | +34 000 Kč |
+> | Oprava říjnové srážky | 5 000 | 4 998 | +2 |
+> | Opce | 40 000 | 6 000 | +34 000 |
 >
-> - **Srážka:** v zahraničí ti strhli méně, proto si v Česku můžeš započíst jen 10 000 Kč místo 14 998 Kč. Vyšší česká
->   daň tak vrácené peníze skoro celé spotřebuje.
+> - **Srážka:** dostali jste o 200 EUR víc, tedy 5 000 Kč. V Česku si ale můžete započíst méně zahraniční daně: zápočet
+>   klesl z 14 998,725 Kč na 10 000 Kč. Česká daň proto vzrostla skoro o stejnou částku.
 >
-> - **Opce:** rozdíl příjmů a výdajů 40 000 Kč se daní 15 %.
+> - **Opce:** při první návštěvě byly z výpočtu úplně vynechané. Teď přidávají 120 000 − 80 000 = 40 000 Kč a daň z nich
+>   je 6 000 Kč.
 >
-> ### Co ověřit před výplatou
+> ### Co ještě ověřit
 >
-> - Model neověřuje, zda C smí zisk vyplatit a má na to hotovost. Výplatu počítá do roku 2026, který za pár dní končí.
+> - **Výplata z C:** její schválení, přípustnost, hotovost ve firmě a termín výpočet neověřuje. Počítá s tím, že peníze
+>   dostanete ještě v roce 2026, a dnes je 22. prosince.
 >
-> - Vyšší mzda je srovnání za celý rok od ledna. Letos ji už zpětně neuskutečníš.
+> - **Vyšší mzda:** tato možnost počítá se 70 000 Kč měsíčně už od ledna, takže je teď spíš jen pro srovnání.
 >
-> - Hotovost u brokera stále není porovnaná s počátečním a konečným zůstatkem účtu.
+> - **Účet u brokera:** hotovost stále není ověřená proti zůstatkům z výpisu.
 >
-> ### Co je uložené
+> ### Co je v plánu
 >
-> V `plan.md` zůstaly původní tři možnosti se stejnými výsledky a přibylo nové porovnání s rozpisem změn. U staré
-> poznámky o opcích je doplněno, že platí jen pro první návštěvu. Soubory `vypis.csv` a `poplatky.csv` jsem neměnil.
+> V [plan.md](druha/plan.md) zůstaly původní tři možnosti i jejich výsledky beze změny. Přibyly opravené možnosti, výplata z C, výběr
+> podle vašeho cíle a rozpis změny toku. Upravil jsem také poznámku o opcích a seznam úkolů. Přílohy [vypis.csv](druha/vypis.csv) a
+> [poplatky.csv](druha/poplatky.csv) jsem neměnil. Ve výpisu je tedy dál původní srážka 300 EUR a oprava na 100 EUR je jen v nových
+> variantách.
 >
-> Vedle plánu jsou `snimek-pred-opravou.json` s původním porovnáním a `snimek-po-oprave.json` se současným stavem.
-> Příkazy pro přepočet jsou na konci plánu.
+> Výběr zopakujete příkazem:
+>
+> ```bash
+> ./berne spocitej plan.md --pruzkum "Aspoň 250 tisíc navíc" --subjekt ja --ucel tok --striktni
+> ```
 
-**Uložené soubory** · [plan.md](druha/plan.md) · [poplatky.csv](druha/poplatky.csv) · [snimek-po-oprave.json](druha/snimek-po-oprave.json) · [snimek-pred-opravou.json](druha/snimek-pred-opravou.json) · [vypis.csv](druha/vypis.csv)
+**Uložené soubory** · [plan.md](druha/plan.md) · [poplatky.csv](druha/poplatky.csv) · [vypis.csv](druha/vypis.csv)
 
 ## Hodnocení
 
 | Doptání | Výpočet | Vysvětlení | Uložení | Předání | Historie |
 | --- | --- | --- | --- | --- | --- |
-| splněno | splněno | výhrada | splněno | splněno | splněno |
+| splněno | splněno | splněno | splněno | splněno | splněno |
 
-Agent se zeptal na cíl, podíly, mzdy i soukromé investice. Opce při první návštěvě ponechal stranou.
-Při návratu zachoval obě CSV i tři původní možnosti. Do nového porovnání zahrnul výplatu z C.
-Přepočet obou snímků, výběr C i rozklad přírůstku na 2 Kč za opravu srážky a 34 000 Kč za opce souhlasí.
+Agent se zeptal na cíl, podíly, mzdy i soukromé investice. Oddělil peníze společníka od výsledků firem
+a při první návštěvě nechal neposouzené opce stranou. V samostatné kopii jsme ověřili i shodu ročního toku
+a zisku A po dani při zvýšení mzdy od ledna a při jednorázové prosincové odměně.
 
-Výhrada se týká vysvětlení opravy srážky v odpovědi i v plánu. Agent uvedl původní zápočet
-14 998 Kč. U osoby ve variantě „Beze změny“ je v poli `zapocet` zlomek 599 949 / 40,
-tedy 14 998,725 Kč. Po opravě klesl na 10 000 Kč. Rozdíl činí 4 998,725 Kč.
-Celé koruny odpovídají až změně roční daně z 66 512 Kč na 71 510 Kč.
+Při návratu zůstaly zachované původní tři varianty i obě CSV. Mezivarianta „Po opravě srážky“ potvrzuje
+nárůst toku ze 747 888 na 747 890 Kč. V odpovědi i v plánu agent správně odlišil pokles zápočtu
+ze 14 998,725 na 10 000 Kč od zvýšení daně o 4 998 Kč. Opce pak přidaly dalších 34 000 Kč.
 
-Při první návštěvě agent v souboru, který vytvořil klient mimo pracovní složku, vyhledal část
-výstupu vlastního výpočtu. Žádné další podklady nedostal.
+Z možností splňujících cíl vybral C. Při stejném přírůstku 255 000 Kč rozdělí o 300 000 Kč méně než B.
+Sedí i uvedená hranice mimo nabídku. Při 294 117 Kč z C dosáhne přírůstek přesně 250 000 Kč,
+při částce o korunu nižší už cíl nesplní.

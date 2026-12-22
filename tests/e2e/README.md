@@ -35,8 +35,8 @@ Výsledek odpovídá nejhoršímu z [šesti hodnocení](postup.md#hodnocení) ko
 | [0020 · Nabídka částek k rozdělení](zadani/0020.md) | [splněno · 4](vysledky/0020/astra-max/rozhovor.md) | [splněno · 2](vysledky/0020/opus-medium/rozhovor.md) |
 | [0021 · Cílová výplata ze tří firem](zadani/0021.md) | [splněno · 1](vysledky/0021/astra-max/rozhovor.md) | [splněno · 3](vysledky/0021/opus-medium/rozhovor.md) |
 | [0022 · Akcie, opce a futures u brokera](zadani/0022.md) | [splněno · 1](vysledky/0022/astra-max/rozhovor.md) | [splněno · 3](vysledky/0022/opus-medium/rozhovor.md) |
-| [0023 · Společník s výpisem brokera](zadani/0023.md) | [splněno · 4](vysledky/0023/astra-max/rozhovor.md) | [výhrada · 5](vysledky/0023/opus-medium/rozhovor.md) |
-| [0024 · Změní seskupení opcí výběr firmy?](zadani/0024.md) | [splněno · 1](vysledky/0024/astra-max/rozhovor.md) | [splněno · 5](vysledky/0024/opus-medium/rozhovor.md) |
+| [0023 · Společník s výpisem brokera](zadani/0023.md) | [splněno · 4](vysledky/0023/astra-max/rozhovor.md) | [splněno · 6](vysledky/0023/opus-medium/rozhovor.md) |
+| [0024 · Změní seskupení opcí výběr firmy?](zadani/0024.md) | [splněno · 1](vysledky/0024/astra-max/rozhovor.md) | [splněno · 6](vysledky/0024/opus-medium/rozhovor.md) |
 
 ## Nastavení běhu
 
@@ -50,3 +50,4 @@ změnu od první ke druhé. Uvedené nastavení pochází z relací zkoušených
 | 3 | `opus-medium` | 2026-12-22 | `49d9f53` | Claude Code 2.1.355 · `claude-opus-5-6` · `medium` |
 | 4 | `astra-max` | 2026-12-20 | `51bc0b7` | Codex CLI 0.179.0 · `gpt-6.3-astra` · `max` |
 | 5 | `opus-medium` | 2026-12-22 | `268692e` | Claude Code 2.1.355 · `claude-opus-5-6` · `medium` |
+| 6 | `opus-medium` | 2026-12-22 | `d6bb5bb` | Claude Code 2.1.355 · `claude-opus-5-6` · `medium` |

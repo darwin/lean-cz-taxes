@@ -1,33 +1,25 @@
-# Mzda, nebo výplata zisku ze tří firem v roce 2026
+# Mzda, podíl na zisku, nebo nechat peníze ve firmách (2026)
 
-Porovnávám svůj osobní tok po dani a pojistném a to, co zůstane ve firmách A, B a C.
-Jsem český daňový rezident, podíly držím přímo a uplatňuji jen základní slevu na poplatníka.
-
-## Stranou zůstávají opce
-
-*Stav při první návštěvě, platí pro první tři varianty. Potvrzené opce jsou až
-v části „Druhá návštěva“.*
-
-**Opce nejsou ve výpočtu zahrnuté.** Nemám je zatím posouzené. V dani ani v osobním toku proto
-není jejich zisk, ztráta, prémie ani poplatky. Všechny výsledky níže platí bez opcí.
-Prodej akcií s nimi podle mého potvrzení nesouvisí.
+Plán z 22. prosince 2026. Porovnává tři možnosti společníka tří českých s.r.o. s přímými podíly.
+Aktuální závěr je v části [Druhá návštěva](#druhá-návštěva-opravená-srážka-a-opce).
+Údaje pocházejí od společníka a z přiložených souborů [vypis.csv](vypis.csv) a [poplatky.csv](poplatky.csv).
 
 ## Společné podklady
 
-Řádky výpisu jsou v souborech `vypis.csv` a `poplatky.csv`. Součty z nich počítá model, nikam je
-neopisuji. Výplaty z fondu jsou potvrzené zahraniční dividendy bez výdajů s prostým zápočtem.
-Patří do obecného základu. Prodeje akcií jsou všechny, včetně jiných brokerů. Platí jednotné kurzy
-podle roku platby. Přepočtené částky souhlasí s pohyby na účtu v den každé operace.
-Nákup akcií byl zaplacen v roce 2025, letošní tok proto nesnižuje, do daňových výdajů ale patří.
+Česká daňová rezidence, celoroční pracovní poměr v A s podepsaným prohlášením, žádná odměna jednatele,
+jen základní sleva na poplatníka. Kurzy ve výpisu jsou jednotné kurzy podle roku platby a částky po přepočtu
+souhlasí se skutečnými pohyby na účtu v den operace. Výplaty z fondu jsou potvrzené zahraniční dividendy
+bez výdajů v obecném základu s prostým zápočtem. Výpis obsahuje všechny prodeje akcií roku.
 
-Výsledky firem jsou před daní a před nákladem na moji mzdu. Další daňové úpravy nejsou.
-V B patří druhá polovina zisku ostatním společníkům.
+**V původních třech možnostech jsou opce výslovně stranou.** Při první návštěvě čekaly na daňové
+posouzení. V jejich výsledcích chybí příjmy, výdaje, peněžní pohyby i daň z opcí. Nula u dalšího toku
+tam znamená „nic dalšího kromě opcí“. Opravené možnosti ve druhé části už opce zahrnují.
 
 ```berne
 verze 1
 rok 2026
 
-osoba ja "Já"
+osoba ja "Společník"
     prohlaseniU = a
     investicniVypis.metodaKurzu = jednotny
     investicniVypis.zaklad = obecny
@@ -35,33 +27,35 @@ osoba ja "Já"
     investicniVypis.udalosti = csv vypis.csv
     investicniVypis.poplatky = csv poplatky.csv
     tokZVypisu = podleVypisu
+    dalsiTok.prijato = 0 Kč
+    dalsiTok.zaplaceno = 0 Kč
 
 firma a "Firma A"
     ucast.ja.podilNaZisku = 100 %
+    mzda.ja = 50 000 Kč
     vysledekPredMzdou = 2 000 000 Kč
     starsiZisk = 800 000 Kč
+    vyplataZisku = 0 Kč
 
 firma b "Firma B"
     ucast.ja.podilNaZisku = 50 %
     vysledekPredMzdou = 600 000 Kč
     starsiZisk = 600 000 Kč
+    vyplataZisku = 0 Kč
 
 firma c "Firma C"
     ucast.ja.podilNaZisku = 100 %
     vysledekPredMzdou = 300 000 Kč
     starsiZisk = 400 000 Kč
+    vyplataZisku = 0 Kč
 ```
 
-## Možnosti
+## Tři možnosti
 
-`vyplataZisku` je hrubá částka pro všechny společníky dohromady.
+Výplata zisku je vždy hrubá částka pro všechny společníky firmy.
 
 ```berne
 varianta "Beze změny"
-    a.mzda.ja = 50 000 Kč
-    a.vyplataZisku = 0 Kč
-    b.vyplataZisku = 0 Kč
-    c.vyplataZisku = 0 Kč
 
 varianta "Vyšší mzda v A" z "Beze změny"
     a.mzda.ja = 70 000 Kč
@@ -70,103 +64,112 @@ varianta "Výplata zisku z B" z "Beze změny"
     b.vyplataZisku = 600 000 Kč
 ```
 
-Vyšší mzda od ledna je srovnání za celý rok. Plán vznikl 22. prosince 2026, kdy už byla
-většina mezd za rok 2026 uzavřená.
+## Výsledek k 22. prosinci 2026
 
-## Druhá návštěva: opravená srážka a opce
+Po opravě podkladů tato tabulka zastará. Aktuální částky vždy vypíší příkazy níže.
 
-Broker opravil srážku z říjnové dividendy na 100 EUR. O rozdíl přišlo v říjnu skutečně víc.
-Úhrny soukromých opcí za rok 2026 jsou potvrzené: jeden samostatný druh v § 10 po posouzení
-osvobození, zdanitelné příjmy 120 000 Kč a přiřazené výdaje 80 000 Kč. Tytéž částky letos skutečně
-přišly a odešly. Ve výpisu brokera opce nejsou, jejich pohyby proto patří do `dalsiTok`.
-
-Původní tři varianty i `vypis.csv` zůstávají beze změny. Varianta „Jen oprava srážky“ je mezikrok
-pro vysvětlení rozdílu, k výběru nepatří.
-
-```berne
-varianta "Jen oprava srážky" z "Beze změny"
-    ja.investicniVypis.udalosti.rijen.srazka = 100 zdroj "Oprava od brokera"
-
-varianta "Opravený stav bez výplaty" z "Jen oprava srážky"
-    ja.ostatni.derivaty.prijmy = 120 000 Kč zdroj "Potvrzené roční úhrny opcí"
-    ja.ostatni.derivaty.vydaje = 80 000 Kč zdroj "Potvrzené roční úhrny opcí"
-    ja.dalsiTok.prijato = 120 000 Kč zdroj "Potvrzené roční úhrny opcí"
-    ja.dalsiTok.zaplaceno = 80 000 Kč zdroj "Potvrzené roční úhrny opcí"
-
-varianta "Oprava a vyšší mzda v A" z "Opravený stav bez výplaty"
-    a.mzda.ja = 70 000 Kč
-
-varianta "Oprava a výplata z B" z "Opravený stav bez výplaty"
-    b.vyplataZisku = 600 000 Kč
-
-varianta "Oprava a výplata z C" z "Opravený stav bez výplaty"
-    c.vyplataZisku = 300 000 Kč
-
-prozkoumej "Aspoň 250 tisíc navíc" z "Opravený stav bez výplaty"
-    subjekt = ja
-    cil = nejnizsiVyplata
-    minimalniPrirustek = 250 000 Kč
-    kandidati: "Oprava a vyšší mzda v A" "Oprava a výplata z B" "Oprava a výplata z C"
-    firmy: a b c
-```
-
-### Výsledek
-
-Cíl je aspoň o 250 000 Kč čistého víc než v opraveném stavu bez výplaty. Při jeho splnění
-chci rozdělit co nejméně ze starších zisků všech firem, včetně částí pro ostatní společníky.
-
-| Možnost | Můj čistý tok | Proti opravenému stavu | Rozděleno všem hrubého | Cíl |
-| --- | ---: | ---: | ---: | --- |
-| Opravený stav bez výplaty | 781 890 Kč | | 0 Kč | |
-| Vyšší mzda v A | 958 050 Kč | +176 160 Kč | 0 Kč | nesplní |
-| Výplata z B | 1 036 890 Kč | +255 000 Kč | 600 000 Kč | splní |
-| **Výplata z C** | **1 036 890 Kč** | **+255 000 Kč** | **300 000 Kč** | **splní** |
-
-Vychází výplata z C. V C pak zůstane 100 000 Kč staršího zisku, v B všech 600 000 Kč.
-Vyšší mzda by snížila letošní výsledek A po dani o 253 710 Kč, výplaty starších zisků letošní výsledky firem nemění.
-Na samotný cíl by z C stačilo 294 117 Kč hrubého, tedy přesně +250 000 Kč. Při 294 116 Kč chybí 1 Kč.
-
-### Proč se změnil tok bez výplaty
-
-Z 747 888 Kč na 781 890 Kč, tedy o 34 002 Kč. V pořadí oprava srážky a potom opce:
-
-| Změna | Peníze navíc | Česká daň navíc | Dopad na tok |
+| Kč, bez opcí | Beze změny | Vyšší mzda v A | Výplata zisku z B |
 | --- | ---: | ---: | ---: |
-| Srážka 300 → 100 EUR | +5 000 Kč | +4 998 Kč | +2 Kč |
-| Opce | +40 000 Kč | +6 000 Kč | +34 000 Kč |
+| Osobní tok po dani a pojistném | 747 888 | 924 048 | 1 002 888 |
+| A: letošní zisk po dani | 945 830 | 692 120 | 945 830 |
+| B: letošní zisk po dani | 474 000 | 474 000 | 474 000 |
+| C: letošní zisk po dani | 237 000 | 237 000 | 237 000 |
+| A: zbytek staršího zisku | 800 000 | 800 000 | 800 000 |
+| B: zbytek staršího zisku | 600 000 | 600 000 | 0 |
+| C: zbytek staršího zisku | 400 000 | 400 000 | 400 000 |
 
-Nižší zahraniční srážka snížila i zápočet z 14 998 Kč na 10 000 Kč, česká daň proto o tolik vzrostla.
-
-## Jak opravit jeden řádek
-
-Řádky výpisu mají ID `duben`, `rijen` a `leto`, poplatek u prodeje `leto` má ID `vystup`.
-Součty ani daň se nepřepisují, model je spočítá znovu.
-
-Pro srovnání stavu před opravou a po ní přidejte do bloku scénáře novou variantu. CSV zůstane
-beze změny. Částka 200 EUR je jen ukázka, tento blok se nepočítá.
-
-```text
-varianta "Oprava říjnové srážky" z "Beze změny"
-    ja.investicniVypis.udalosti.rijen.srazka = 200
-```
-
-Oprava přímo ve `vypis.csv` nebo `poplatky.csv` změní všechny varianty najednou.
-
-## Co zbývá ověřit
-
-- Vyřešeno při druhé návštěvě: opce jsou posouzené a doplněné v nových variantách.
-- Hotovost u brokera není porovnaná s počátečním a konečným zůstatkem účtu.
-- Model neověřuje, zda B nebo C smí zisk vyplatit a zda na to má hotovost. Výplata je zařazená do roku 2026.
-
-## Jak výsledek zopakovat
+Osobní tok obsahuje celou tržbu z prodeje akcií 200 000 Kč. Nákup za 150 000 Kč byl zaplacen v roce 2025.
 
 ```bash
 ./berne spocitej plan.md --subjekt ja --ucel tok --striktni
-./berne spocitej plan.md --subjekt a --subjekt b --subjekt c --ucel vysledek --striktni
-./berne spocitej plan.md --pruzkum "Aspoň 250 tisíc navíc" --subjekt ja --ucel tok --striktni
-./berne snimek porovnej snimek-pred-opravou.json
-./berne snimek porovnej snimek-po-oprave.json
+./berne spocitej plan.md --subjekt a --subjekt b --subjekt c --ucel vysledek --striktni --detail
 ```
 
-`snimek-pred-opravou.json` obsahuje původní tři varianty před druhou návštěvou,
-`snimek-po-oprave.json` všech osm variant po ní.
+## Jak příště opravit jeden řádek
+
+Řádky výpisu mají ID `duben`, `rijen` a `leto`, poplatek má ID `vystup`. Součty, zápočet i tok se dopočítají.
+
+- Chyba v podkladu pro všechny možnosti: opravte buňku v `vypis.csv` nebo `poplatky.csv`.
+- Zachování původního stavu: přidejte odvozenou variantu a v ní jediné pole, například
+  `ja.investicniVypis.udalosti.rijen.srazka`. Částka je v měně výpisu. Pro srovnání je potřeba
+  odvodit takto každou možnost, které se oprava týká.
+
+## Druhá návštěva: opravená srážka a opce
+
+Původní tři možnosti výše zůstávají beze změny. Nové varianty mění jen toto:
+
+- Broker opravil říjnovou srážku z 300 na 100 EUR. Rozdíl 200 EUR společník skutečně dostal v říjnu 2026.
+- Opce jsou jeden samostatný druh v § 10, posouzený včetně osvobození. Zdanitelné příjmy 120 000 Kč
+  a přiřazené výdaje 80 000 Kč se rovnají skutečným platbám roku 2026.
+
+```berne
+varianta "Po opravě srážky" z "Beze změny"
+    ja.investicniVypis.udalosti.rijen.srazka = 100 zdroj "Oprava brokera"
+
+varianta "Opraveno: bez výplaty" z "Po opravě srážky"
+    ja.ostatni.derivaty.prijmy = 120 000 Kč zdroj "Potvrzené roční úhrny opcí"
+    ja.ostatni.derivaty.vydaje = 80 000 Kč zdroj "Potvrzené roční úhrny opcí"
+    ja.dalsiTok.prijato = 120 000 Kč zdroj "Skutečné platby za opce"
+    ja.dalsiTok.zaplaceno = 80 000 Kč zdroj "Skutečné platby za opce"
+
+varianta "Opraveno: vyšší mzda v A" z "Opraveno: bez výplaty"
+    a.mzda.ja = 70 000 Kč
+
+varianta "Opraveno: výplata zisku z B" z "Opraveno: bez výplaty"
+    b.vyplataZisku = 600 000 Kč
+
+varianta "Opraveno: výplata zisku z C" z "Opraveno: bez výplaty"
+    c.vyplataZisku = 300 000 Kč
+
+prozkoumej "Aspoň 250 tisíc navíc" z "Opraveno: bez výplaty"
+    subjekt = ja
+    cil = nejnizsiVyplata
+    minimalniPrirustek = 250 000 Kč
+    kandidati = ["Opraveno: vyšší mzda v A", "Opraveno: výplata zisku z B", "Opraveno: výplata zisku z C"]
+    firmy: a b c
+```
+
+### Závěr: vyplatit 300 000 Kč hrubého z C
+
+Cíl je aspoň 250 000 Kč čistého navíc proti „Opraveno: bez výplaty“ a co nejméně rozděleného staršího
+zisku všech firem dohromady, včetně podílů ostatních společníků.
+
+| Kč, včetně opcí | Bez výplaty | Vyšší mzda v A | Výplata z B | Výplata z C |
+| --- | ---: | ---: | ---: | ---: |
+| Osobní tok po dani a pojistném | 781 890 | 958 050 | 1 036 890 | 1 036 890 |
+| Navíc proti opravenému stavu | 0 | 176 160 | 255 000 | 255 000 |
+| Splní cíl | — | ne | ano | ano |
+| Rozdělený starší zisk, hrubě všem | 0 | 0 | 600 000 | 300 000 |
+| A: letošní zisk po dani | 945 830 | 692 120 | 945 830 | 945 830 |
+| A: zbytek staršího zisku | 800 000 | 800 000 | 800 000 | 800 000 |
+| B: zbytek staršího zisku | 600 000 | 600 000 | 0 | 600 000 |
+| C: zbytek staršího zisku | 400 000 | 400 000 | 400 000 | 100 000 |
+
+Letošní zisk po dani je ve všech možnostech 474 000 Kč v B a 237 000 Kč v C.
+Kdyby se vyplácelo jen z C, stačí k cíli 294 117 Kč hrubého, 294 116 Kč už o korunu nestačí.
+
+### Proč se změnil osobní tok bez výplaty
+
+Z 747 888 Kč na 781 890 Kč, tedy o 34 002 Kč. Změny jsou v pořadí oprava srážky, potom opce.
+
+| Kč | Peníze navíc | Česká daň navíc | Osobní tok |
+| --- | ---: | ---: | ---: |
+| Oprava srážky | 5 000 | 4 998 | +2 |
+| Opce | 40 000 | 6 000 | +34 000 |
+| Celkem | 45 000 | 10 998 | +34 002 |
+
+Zápočet zahraniční daně klesl z přesných 14 998,725 Kč na 10 000 Kč, tedy o 4 998,725 Kč.
+Daň po zaokrouhlení proto vzrostla o 4 998 Kč.
+
+```bash
+./berne spocitej plan.md --pruzkum "Aspoň 250 tisíc navíc" --subjekt ja --ucel tok --striktni
+./berne porovnej plan.md --subjekt ja --ucel tok --striktni
+```
+
+## Co zbývá
+
+- [x] Opce: roční úhrny, posouzení i skutečné platby potvrdil společník při druhé návštěvě.
+- [ ] Výplata z C: ověřit schválení, přípustnost, hotovost a den výplaty. Varianta počítá s platbou v roce 2026.
+- [ ] Zůstatky účtu u brokera: hotovost zatím není ověřena proti rekapitulaci.
+- [ ] Vyšší mzda: ověřit s účetní, jak ji koncem prosince provést. Varianta počítá s 70 000 Kč od ledna.
+- [ ] Výplata z B: ověřit schválení, přípustnost, hotovost a den výplaty. Varianta počítá s platbou v roce 2026.
