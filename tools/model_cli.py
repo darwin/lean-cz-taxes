@@ -73,7 +73,8 @@ def model_output(data, command=None):
     proc = subprocess.run(args, input=money_json(data),
                           text=True, encoding="utf-8", capture_output=True)
     if proc.returncode:
-        raise ValueError(proc.stderr.strip())
+        from scenario_names import diagnostic
+        raise ValueError(diagnostic(data, proc.stderr.strip()))
     return proc.stdout
 
 

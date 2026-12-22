@@ -10,7 +10,7 @@ from model_cli import (EMPLOYMENT_INPUTS, annual_options, cell_value, form_notes
                        read_with_document, run_model, single_person_batch)
 from presentation import LABELS, display
 from progress import silent, track
-from scenario_names import field_path, year_names
+from scenario_names import InputFields, field_path, year_names
 
 YEAR_KEYS = {"rok", "varianta", "zmeny", "mesicPrehledu", "odhad", "lhutaPriznani"}
 AMOUNTS = dict(LABELS, zdravotni="zdravotní OSVČ", duchodove="důchodové OSVČ", obzp="zdravotní OBZP",
@@ -44,7 +44,7 @@ def merge(base, patch):
             result[key] = merge(result[key], value)
         else:
             result[key] = copy.deepcopy(value)
-    return result
+    return InputFields(result, patch.paths) if isinstance(patch, InputFields) else result
 
 
 def carry_interest(fields, source_year, prefix=""):
@@ -58,7 +58,8 @@ def carry_interest(fields, source_year, prefix=""):
 
 
 def inherited(variant, source_year):
-    result = copy.deepcopy(variant)
+    # Cesty k vypisu predchoziho roku nepatri k letosnimu zadani.
+    result = copy.deepcopy(dict(variant))
     carry_interest(result.get("odpocty"), source_year)
     for path in YEARLY:
         parent = result

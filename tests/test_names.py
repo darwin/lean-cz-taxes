@@ -303,6 +303,63 @@ class NameTests(ScenarioCase):
         self.assertEqual(plan["varianta"], expected)
         wages = dict(pravidlaRoku=2025, prumernaMzda=50000, minimalniMzda=30000)
         self.assertEqual(estimate.backtest(dict(CZECH, odhad=wages)), estimate.backtest(dict(OLD, odhad=wages)))
+        broken = dict(person, investicniVypis=dict(metodaKurzu="chyba"))
+        _, options = household.assess(household.read_household(dict(osoby=[dict(nazev="B"), broken])))
+        self.assertIn("$.osoby[1].investicniVypis.metodaKurzu", options[0]["chyba"])
+        plan = share_lots.read_plan(dict(denProdeje="2026-04-15", varianta=broken, nakupy=[lot]))
+        with self.assertRaises(ValueError) as error:
+            share_lots.plan_sales(plan)
+        self.assertIn("$.varianta.investicniVypis.metodaKurzu", str(error.exception))
+
+    def test_json_error_paths(self):
+        source = self.root / "vstup.json"
+        invalid = deepcopy(CZECH)
+        row = invalid["varianty"][0]
+        del row["investicniVypis"]["udalosti"]["call"]["kurz"]
+        internal = "$.varianty[0].broker.udalosti.call.kurz"
+        written = "investicniVypis.udalosti.call.kurz"
+        annual = "$.varianty[0]." + written
+        series = [
+            (dict(roky=[dict(rok=2026, varianta=row), dict(rok=2027, zmeny={})]), "$.roky[0].varianta."),
+            (dict(roky=[dict(rok=2025, varianta=dict(zamestnani=600000)), dict(rok=2026, zmeny=row)]), "$.roky[1].zmeny.")]
+        for data, original, tool, args in [(invalid, annual, "sensitivity", ["--pole", "zamestnani"])] + [
+                (years_input, prefix + written, "years", []) for years_input, prefix in series]:
+            with self.subTest(path=original):
+                source.write_text(money_json(data), encoding="utf-8")
+                result = subprocess.run([sys.executable, "-BEs", ROOT / "tools" / (tool + ".py"), source, *args],
+                                        capture_output=True, text=True)
+                self.assertEqual(result.returncode, 1)
+                for text in (result.stderr, self.cli("snimek", "vytvor", source, "--json", error=True)):
+                    self.assertIn(internal, text)
+                    self.assertIn(original, text)
+        linked = linked_april()
+        del linked["pruzkumy"], linked["pruzkum"]
+        linked["varianty"][0]["udaje"]["broker"]["investicniVypis"] = row["investicniVypis"]
+        with self.assertRaises(ValueError) as error:
+            snapshots.create(linked, {})
+        self.assertIn("$.varianty[0].udaje.broker." + written, str(error.exception))
+
+    def test_json_error_context(self):
+        unknown = dict(preklepA=1, preklepB=2)
+        data = dict(rok=2026, varianty=[dict(investicniVypis=unknown), dict(broker=unknown)])
+        self.assertNotIn("investicniVypis", money_json(input_names(data)))
+        for raw in (data, input_names(data)):
+            with self.assertRaises(ValueError) as error:
+                run_model(raw)
+            for name in unknown:
+                self.assertIn("$.varianty[0].investicniVypis." + name, str(error.exception))
+                self.assertIn("$.varianty[1].broker." + name, str(error.exception))
+            self.assertNotIn("$.varianty[1].investicniVypis", str(error.exception))
+        with self.assertRaises(ValueError) as error:
+            run_model(dict(rok=2026, investicniVypis=unknown), "kontrakty")
+        for name in unknown:
+            self.assertIn("$.investicniVypis." + name, str(error.exception))
+        data = dict(roky=[dict(rok=2026, varianta=CZECH["varianty"][0]),
+                          dict(rok=2027, zmeny=dict(broker=dict(metodaKurzu="chyba")))])
+        with self.assertRaises(ValueError) as error:
+            years.compute(years.read_years(data))
+        self.assertIn("$.varianty[0].broker.metodaKurzu", str(error.exception))
+        self.assertNotIn("investicniVypis", str(error.exception))
 
     def test_snapshots(self):
         markdown = self.write(MARKDOWN.replace("broker", "investicniVypis"))

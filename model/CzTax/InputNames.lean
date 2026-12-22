@@ -51,15 +51,15 @@ private def spelling (base : String) (data : Json) (keys : Pairs) (line : String
     -- Preklep se stejnou predponou nepovazujeme za zadanou skupinu.
     unless tail.startsWith "." || tail.startsWith ":" || tail.startsWith " " do continue
     let suffix := tail.takeWhile fun c => c != ':' && c != ' '
-    return s!"{line} Zadáno jako {base}.{name}{suffix}."
+    return s!"{line} (cesta {base}.{name}{suffix})"
   return line
 
 /-- V primem JSON nema prikaz k dispozici pozice z Markdownu. U chyb ponechame
 vnitrni cestu a pripojime skutecny zapis, jen pokud jej zadal prislusny subjekt. -/
 def diagnostic (value : Json) (message : String) : String := Id.run do
   let source := (value.getObjVal? "vstup").toOption.getD value
-  let .ok (.arr rows) := source.getObjVal? "varianty" | return spelling "$" source annualKeys message
   return String.intercalate "\n" <| (message.splitOn "\n").map fun line => Id.run do
+    let .ok (.arr rows) := source.getObjVal? "varianty" | return spelling "$" source annualKeys line
     unless line.startsWith "$.varianty[" do return line
     let some i := ((line.drop "$.varianty[".length).takeWhile Char.isDigit).toString.toNat? | return line
     let some row := rows[i]? | return line

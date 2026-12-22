@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 import json
+import re
 
 from model_cli import ROOT
 from scenario_reader import SUPPORTED_VERSIONS
@@ -10,6 +11,41 @@ from scenario_values import unique_object
 
 VERSION = SUPPORTED_VERSIONS[-1]
 DIRECTORY = ROOT / "doc" / "gramatika"
+
+
+class InputFields(dict):
+    """Cesty k prejmenovanym polim puvodniho JSON. Nejsou soucasti dat, otisku ani vystupu."""
+
+    def __init__(self, values, paths):
+        super().__init__(values)
+        self.paths = paths
+
+
+def diagnostic(data, message):
+    """V davce muze jedine variante odpovidat napr. zmena ve druhem roce nebo druha osoba."""
+    if not isinstance(data, dict):
+        return message
+    source = data.get("vstup", data)
+    if not isinstance(source, dict) or not isinstance(source.get("varianty"), list):
+        return message
+    rows = source["varianty"]
+
+    def explain(line):
+        match = re.match(r"(?:chyba: )?\$\.varianty\[(\d+)\]\.(?:udaje\.(\w+)\.)?"
+                         r"(\w+)((?:\.\w+|\[\d+\])*)(?=[: ]|$)", line)
+        if not match or int(match[1]) >= len(rows):
+            return line
+        index, owner, key, suffix = match.groups()
+        fields = rows[int(index)]
+        if owner:
+            if not isinstance(fields, dict) or not isinstance(fields.get("udaje"), dict):
+                return line
+            fields = fields["udaje"].get(owner)
+        if isinstance(fields, InputFields) and key in fields.paths:
+            return f"{line} (cesta {fields.paths[key]}{suffix})"
+        return line
+
+    return "\n".join(explain(line) for line in message.split("\n"))
 
 
 @lru_cache(maxsize=1)
@@ -110,10 +146,13 @@ def convert_fields(data, context, where, *, czech=False, history=None, replay=Fa
         else:
             history[name] = key in data or history.get(name, False)
     result = {}
+    paths = dict(data.paths) if isinstance(data, InputFields) and not czech else {}
     for key, value in data.items():
         name = keys.get(key, key)
         result[name] = translate(value, choices.get(key if czech else name))
-    return result
+        if name != key and not czech and where.startswith("$"):
+            paths[name] = f"{where}.{key}"
+    return InputFields(result, paths) if paths else result
 
 
 def variant(data, where, subjects=None, *, czech=False, history=None, replay=False):
