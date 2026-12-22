@@ -303,13 +303,26 @@ def evaluate(command, cases):
                 rules += " claimLimit latestPeriod"
                 if any(x.get("uplatneni") for x in domestic):
                     rules += " permitted"
-            if foreign:
-                services = "prepaid statusDay identifiedFrom liable taxDay"
+            abroad = [x for x in data.get("prodeje", []) if x.get("odberatel", "tuzemsky") != "tuzemsky" or "plneni" in x]
+            if foreign or abroad:
+                declared |= names([("CzLaw.Dph.MistoPlneni.", "general place"), ("CzLaw.Dph.PrijateSluzby.",
+                                    "Step.amount prepaid completionDay statusDay identifiedFrom events")])
                 if "platceOd" not in data:
-                    services += " registrationDeadline identifiedPeriods"
+                    declared.add("CzLaw.Dph.PrijateSluzby.registrationDeadline")
+            if foreign:
+                services = "scope yearEnds liable"
+                if "platceOd" not in data:
+                    services += " identifiedPeriods"
                 if any(x.get("uplatneni") for x in foreign):
                     services += " claimable"
+                if data.get("opravy"):
+                    services += " ownCorrection"
                 declared |= names([("CzLaw.Dph.PrijateSluzby.", services)])
+            if abroad:
+                declared |= names([("CzLaw.Dph.MistoPlneni.", "inTurnover"),
+                                   ("CzLaw.Dph.PoskytnuteSluzby.", "identifies reported declares ownYearEnds ownScope")])
+                if any("dic" in x for x in abroad):
+                    declared |= names([("CzLaw.Dph.PoskytnuteSluzby.", "reportPeriod reportTotal")])
             if data.get("ctvrtletne"):
                 rules += " quarterLimit2024 admissible" if data["rok"] <= 2024 else " quarterLimit admissible"
             declared |= names([("CzLaw.Dph.Tuzemsko.", rules)])

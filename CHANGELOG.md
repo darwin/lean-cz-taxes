@@ -2,6 +2,19 @@
 
 ## 22. prosince 2026
 
+### Služby pro zahraniční zákazníky v DPH
+
+- [Služba pro firmu z EU](doc/dph.md#služby-do-zahraničí) nevstoupí do obratu ani do české daně. Plátci ji výpočet uvede
+  na řádku 21 nebo 26, u zákazníka s DIČ připraví údaje pro souhrnné hlášení. Neplátci ukáže den, od kterého je
+  identifikovanou osobou. [Tři služby pro rakouskou firmu](examples/scenare/dph-konzultace-eu.md)
+- U prodeje doplňte `odberatel`, `plneni` a případně `dic`. Dosavadní prodeje zůstávají tuzemské.
+- U prodeje i nákupu lze zadat [zvláštní místo plnění](doc/dph.md#místo-plnění), například u nemovitosti, vstupenky nebo
+  krátkodobého nájmu auta, a osvobozenou službu.
+- Doklad může být [v cizí měně](doc/dph.md#cizí-měna-více-plateb-a-dlouhé-služby) s doloženým kurzem. Nákup ze zahraničí
+  přijme více plateb předem a službu delší než dvanáct měsíců. V CSV přiřadíte platbu nákupu sloupcem `nakup`.
+- [Slevu, zvýšení ceny i storno](doc/dph.md#opravy-služeb-přes-hranice) lze zapsat i u služby ze zahraničí a do zahraničí.
+- Kdo čte JSON, najde den a období daně u nákupu v seznamu `udalosti`, protože jich může být víc.
+
 ### Služby ze zahraničí v DPH
 
 - [Evidence DPH](doc/dph.md#služby-ze-zahraničí) spočítá daň ze softwaru, reklamy a dalších služeb koupených od firem

@@ -1,0 +1,186 @@
+import CzTax.Vat.CrossBorder
+
+namespace CzTax.Vat
+
+open Lean (Json toJson)
+open Std.Time CzLaw.Dph.Tuzemsko CzLaw.Dph.MistoPlneni CzLaw.Dph.PrijateSluzby CzLaw.Dph.PoskytnuteSluzby
+
+/-- Vlastni sluzba s mistem plneni mimo tuzemsko. -/
+structure Abroad where
+  rule : Rule
+  customer : Customer
+  place : Territory
+  exempt : Bool
+  /-- DIC odberatele, jen u sluzby do souhrnneho hlaseni. -/
+  vatId : Option String
+  terms : Terms
+
+def Abroad.inReport (x : Abroad) : Bool := reported x.rule x.customer && !x.exempt
+
+/-- Den, ke kteremu sluzba z neplatce udela identifikovanou osobu. -/
+def Abroad.status (x : Abroad) : Option PlainDate :=
+  if identifies x.rule x.customer && !x.exempt then some (statusDay x.terms.service) else none
+
+structure Sale where
+  id : String
+  item : Item
+  kind : Kind
+  category : String
+  unusualAsset : Bool
+  point : PlainDate
+  delivery : PlainDate
+  invoice : Option PlainDate
+  payments : List Payment
+  abroad : Option Abroad
+  /-- Udaje o odberateli a miste plneni pro rozpis. -/
+  location : List (String × Json)
+
+def saleKeys := ["id", "druh", "datum", "vystaveno", "smluvniDen", "rezim", "mimoradnyProdejMajetku",
+  "platby", "odberatel", "dic"] ++ itemKeys ++ crossKeys
+
+private def saleAbroad (a : InputObj) (id : String) (delivery : PlainDate) (issued : Option PlainDate)
+    (who : Customer) (what : Subject) (site : Territory) (location : List (String × Json)) : Except String Sale := do
+  if (← requiredText a "druh") != "sluzba" then
+    throw s!"{a.path}.druh: mimo tuzemsko výpočet posuzuje jen služby, zadejte sluzba"
+  forbid a ["rezim", "sazba", "sDani", "smluvniDen", "mimoradnyProdejMajetku"]
+    "u služby s místem plnění mimo tuzemsko se česká daň neurčuje, pole vynechte"
+  let (rule, exempt) := match what with
+    | .service r => (r, false)
+    | .exempt => (Rule.recipient, true)
+  let inReport := reported rule who && !exempt
+  if !inReport then forbid a ["dic"] "DIČ patří jen ke službě v souhrnném hlášení"
+  let vatId ← if inReport then some <$> vatId a else pure none
+  let value ← requiredMoney a "cena"
+  let costs ← centAmount a "vedlejsi"
+  let discount ← centAmount a "sleva"
+  if discount > value + costs then throw s!"{a.path}.sleva převyšuje cenu včetně vedlejších výdajů"
+  let text (k : String) := if given a k then requiredText a k else pure ""
+  let point := completionDay inReport delivery issued
+  let terms ← terms a point (value + costs - discount) false true true
+  let item : Item := ⟨0, ← text "zarazeni", ← text "puvod", value, costs, discount, false⟩
+  return { id, item, kind := .taxable, category := "mimoTuzemsko", unusualAsset := false, point, delivery, invoice := issued
+           payments := terms.payments.map fun (d, x) => ⟨d, x, false, 0⟩
+           abroad := some ⟨rule, who, site, exempt, vatId, terms⟩, location }
+
+def sale (a : InputObj) : Except String Sale := do
+  let id ← requiredText a "id"
+  let who ← customer a
+  let delivery ← requiredDate a "datum"
+  let issued ← optionalDate a "vystaveno"
+  let known := given a "odberatel" || given a "plneni"
+  let what ← if given a "plneni" || general who != .domestic then subject a else pure (.service .recipient)
+  let site ← territory a what who
+  let location := if known then [("odberatel", a.field "odberatel" "tuzemsky"),
+    ("plneni", a.field "plneni" "sluzbaPodleOdberatele"), ("mistoPlneni", toJson (territoryCode site))] ++
+    (match who, what with
+      | .consumer, .service .recipient => [("predpoklad", toJson ("Místo plnění počítáme v Česku (§ 9 odst. 2). " ++
+          "Ověřte výjimky pro digitální a další služby spotřebitelům z ciziny (§ 10e až 10i)."))]
+      | _, _ => []) else []
+  if site != .domestic then return ← saleAbroad a id delivery issued who what site location
+  if let .exempt := what then
+    throw s!"{a.path}.plneni: osvobození v tuzemsku zapište do pole rezim"
+  forbid a (["dic", "zahajeni", "rocniCasti", "mena", "jednotek"] ++ quoteKeys)
+    "pole patří jen ke službě s místem plnění mimo tuzemsko. Tuzemský doklad zadejte v Kč"
+  let category ← match a.fields.get? "rezim" with
+    | none => pure "zdanitelne"
+    | some _ => requiredText a "rezim"
+  let kind ← match category with
+    | "zdanitelne" => pure Kind.taxable
+    | "osvobozenoSNarokem" => pure .exemptCredit
+    | "osvobozenoObrat" => pure .exemptIncluded
+    | "osvobozenoOstatni" => pure .exemptOther
+    | "prilezitostneDoplnkove" => pure .occasional
+    | _ => throw s!"{a.path}.rezim: neznámé zařazení do obratu"
+  let contract ← optionalDate a "smluvniDen"
+  let what ← match ← requiredText a "druh" with
+    | "sluzba" => pure Delivery.service
+    | "zbozi" => pure .goods
+    | "dilci" => pure .part
+    | "dilo" => pure .work
+    | _ => throw s!"{a.path}.druh: čekám sluzba, zbozi, dilci nebo dilo"
+  if what != .work && contract.isSome then throw s!"{a.path}.smluvniDen je pro dílčí část díla"
+  let point := taxPoint what delivery issued contract
+  if point.year.toInt < 2020 || point.year.toInt > 2027 then throw s!"{a.path}: nepodporované období plnění"
+  let x ← item point a (kind == .taxable)
+  let payments ← (← a.entries "platby" ["datum", "castka", "urcite", "sazba"]).mapM fun p => do
+    let date ← requiredDate p "datum"
+    let advance := day date < day point && kind == .taxable
+    let certain ← if advance then requiredFlag p "urcite" else pure false
+    if !certain && (p.fields.get? "sazba").isSome then throw s!"{p.path}: sazba je jen pro určitou zálohu"
+    let n ← if certain && (p.fields.get? "sazba").isSome then rate date p else pure x.rate
+    if certain && (date.year.toInt < 2020 || !(rates date).contains n) then
+      throw s!"{p.path}.sazba: doložte sazbu platnou ke dni zálohy od roku 2020"
+    return (⟨date, ← requiredMoney p "castka", certain, n⟩ : Payment)
+  return ⟨id, x, kind, category, ← flag a "mimoradnyProdejMajetku", point, delivery, issued, payments, none, location⟩
+
+structure Bill where
+  sale : Sale
+  entries : List Record
+  amount : Amount
+  /-- Uplata do obratu, u mista plneni mimo tuzemsko zadna. -/
+  turn : Option Turn
+  taxable : Bool
+  /-- Casti ceny sluzby mimo tuzemsko, i kdyz je nikdo nepriznava. -/
+  events : List Event := []
+
+def Sale.domestic (s : Sale) (start : Option PlainDate) : Bill :=
+  let taxable := active start s.point && s.kind == .taxable
+  let paid := advances start s.point s.payments
+  let posts := if taxable then paid ++ settle s.point s.item.rate s.item.gross s.item.total paid else []
+  let amount := if taxable then sum (posts.map (·.amount)) else ⟨s.item.total, 0⟩
+  let turn : Turn := ⟨s.point, amount.base, s.kind, s.unusualAsset⟩
+  ⟨s, posts.map (fun p => {p with id := s.id}), amount, some turn, taxable, []⟩
+
+/-- Az do dne prekroceni vcetne neni rozdil mezi uplatou neplatce a obratem. -/
+def Sale.untaxed (s : Sale) : Option Turn := if s.abroad.isSome then none else (s.domestic none).turn
+
+/-- § 24a a § 102: hodnotu vykaze platce. Neplatce jen u sluzby do souhrnneho hlaseni jako identifikovana osoba. -/
+def Sale.bill (a : InputObj) (who : Identity) (s : Sale) : Except String Bill := do
+  let some x := s.abroad | return s.domestic who.payer
+  let events ← x.terms.events a (declares who.payer who.start x.inReport) (ownYearEnds x.inReport)
+  if events.any fun e => e.date.year.toInt < 2020 || e.date.year.toInt > 2027 then
+    throw s!"{a.path}: nepodporované období plnění"
+  if x.exempt && events.any (active who.payer ·.date) then
+    throw s!"{a.path}.plneni: osvobozené služby plátce vyžadují posoudit nárok na odpočet, evidence je nepočítá"
+  let shown := events.filter fun e => active who.payer e.date || x.inReport
+  let entries := shown.map fun e => ({
+    date := e.date, rate := 0, amount := e.amount, source := causeCode e.cause, id := s.id
+    scope := ownScope x.inReport, partner := x.vatId } : Record)
+  return ⟨s, entries, eventsTotal events, none, false, events⟩
+
+private def reason (b : Bill) : String :=
+  if b.sale.abroad.isSome then "Místo plnění mimo tuzemsko (§ 4a odst. 1)"
+  else if b.sale.unusualAsset then "Dlouhodobý majetek mimo obvyklou činnost (§ 4a odst. 3)"
+  else match b.sale.kind with
+    | .taxable => "Zdanitelné plnění (§ 4a odst. 1 písm. a)"
+    | .exemptCredit => "Osvobozené s nárokem (§ 4a odst. 1 písm. b)"
+    | .exemptIncluded => "Vybrané osvobozené plnění (§ 4a odst. 1 písm. c)"
+    | .occasional => "Příležitostná doplňková činnost mimo obrat"
+    | .exemptOther => "Ostatní osvobozené plnění bez nároku mimo obrat"
+
+def Bill.json (b : Bill) : Json :=
+  let s := b.sale
+  let paid := (s.payments.map (·.paid)).sum
+  let advances := sum ((b.entries.filter (·.source == "zaloha")).map (·.amount))
+  let movements := s.payments.map fun p => Json.mkObj [
+    ("datum", toJson (toString p.date)), ("castka", money p.paid),
+    ("danZeZalohy", toJson (decide (day p.date < day s.point) && p.certain &&
+      b.entries.any (fun x => x.date == p.date && x.source == "zaloha")))]
+  -- Nedoplatek v cizi mene prepocteme kurzem dokladu, prijate koruny se od nej lisi o kurzovy rozdil.
+  let due := s.abroad.elim (b.amount.gross - paid) fun x =>
+    cents ((x.terms.service.value - x.terms.settled) * x.terms.service.exchange)
+  let abroad := s.abroad.elim [] fun x =>
+    [("souhrnneHlaseni", toJson x.inReport), ("dic", toJson x.vatId)] ++ x.terms.currencyFields x.terms.service.value ++
+    (if x.rule != .recipient then
+      [("predpoklad", toJson "Místo plnění je v jiném státě. Ověřte tamní registraci a daň, evidence je nepočítá.")] else [])
+  let label := if s.abroad.isNone then s.item.label else s.item.label.filter fun (k, v) =>
+    !["sazba", "sDani"].contains k && v != toJson ""
+  Json.mkObj (label ++ amounts b.amount ++ [("id", toJson s.id), ("datum", toJson (toString s.delivery)),
+    ("vystaveno", dateJson s.invoice), ("uskutecneni", toJson (toString s.point)), ("zdaneno", toJson b.taxable),
+    ("rezim", toJson s.category), ("doObratu", money (if b.turn.any included then b.amount.base else 0)),
+    ("duvod", toJson (reason b)), ("prijato", money paid), ("zbyvaUhradit", money due),
+    ("platby", toJson movements), ("jizPriznano", Json.mkObj (amounts advances)),
+    ("vyuctovani", Json.mkObj (amounts (b.amount.minus advances))), ("udalosti", toJson (b.entries.map recordJson))] ++
+    s.location ++ abroad)
+
+end CzTax.Vat

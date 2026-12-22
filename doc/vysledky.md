@@ -56,7 +56,11 @@ slevy § 35ba a § 35bb, daňové zvýhodnění a bonus § 35c a předepsanou da
 - U [služby ze zahraničí](dph.md#služby-ze-zahraničí) je v den vzniku daně příjemce vždy plátcem nebo identifikovanou
   osobou, ať má jakékoli další služby, platby předem a předchozí registraci
   ([`always_liable`](../model/CzLaw/Dph/PrijateSluzby/Model.lean)). Plátci s plným nárokem odpočet přiznanou daň přesně
-  vyrovná (`neutral`), identifikované osobě žádný odpočet nevznikne (`no_deduction`).
+  vyrovná (`neutral`), identifikované osobě žádný odpočet nevznikne (`no_deduction`). Zálohy, konce let a vyúčtování
+  dají dohromady vždy celou cenu (`events_total`).
+- [Služba v souhrnném hlášení](dph.md#služby-do-zahraničí) nikdy nevstoupí do obratu a neplátce se s ní vždy stane
+  identifikovanou osobou ([`reported_abroad`](../model/CzLaw/Dph/PoskytnuteSluzby/Model.lean)). Hodnoty na řádcích 21 a 26
+  nemění daň ani odpočet ([`untaxed_neutral`](../model/CzLaw/Dph/Tuzemsko/Periods.lean)).
 
 Rozsah jednotlivých vět je užší než celý výpočet. [Porovnání s formuláři a příklady](overeni.md#pokrytí-podle-roku)
 uvádí zvlášť, která čísla jsme ověřili na vnějších podkladech.

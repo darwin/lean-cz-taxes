@@ -6,7 +6,7 @@ from itertools import chain
 from cli_help import suggestion
 from model_cli import money_json, run_model, view_fields
 import review
-from scenario_vat import status_lines, supplier_notices
+from scenario_vat import status_lines, assumption_notices
 from scenarios import ancestors, input_changes, leaves, within
 
 
@@ -111,7 +111,7 @@ def check(result, purpose, keys, notes=None, skipped=()):
                        f"Předpoklady v Kč – průměrná mzda {estimate['prumernaMzda']}, "
                        f"minimální mzda {estimate['minimalniMzda']}, rozhodný příjem dohody "
                        f"{estimate['rozhodnyPrijemDohody']}.", "pravidla.odhad", "predpoklad")
-            for entry in supplier_notices(who["dph"], key + ".") if who.get("dph") else ():
+            for entry in assumption_notices(who["dph"], key + ".") if who.get("dph") else ():
                 notice(entry["zprava"], entry["id"], entry["druh"], entry["pole"])
             for control in who.get("kontrolyDrzby", []):
                 if control["rezim"] in ("podminene", "poruseniDrzby"):

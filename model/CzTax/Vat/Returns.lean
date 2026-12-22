@@ -3,7 +3,7 @@ import CzTax.Vat.Corrections
 namespace CzTax.Vat
 
 open Lean (Json toJson)
-open Std.Time CzLaw.Dph.Tuzemsko CzLaw.DanovyRad.Deadlines
+open Std.Time CzLaw.Dph.Tuzemsko CzLaw.Dph.PoskytnuteSluzby CzLaw.DanovyRad.Deadlines
 
 /-- Historicke obraty nejsou prodeje v evidenci. Pocet let zvolime pred jejich pridanim. -/
 def firstYear (year : Nat) (turns : List Turn) : Nat :=
@@ -89,8 +89,9 @@ def transfers (a : InputObj) : Except String (List Transfer) := do
 
 def rowJson (rs : List Record) (n : Nat) : Json :=
   let x := lineAmount rs n
-  Json.mkObj [("zaklad", toJson (rounded x.base)), ("dan", toJson (rounded x.tax)),
-    ("doklady", toJson ((rs.filter (fun r => line r == n)).map recordJson))]
+  let values := if valueLines.contains n then [("hodnota", toJson (rounded x.base))]
+    else [("zaklad", toJson (rounded x.base)), ("dan", toJson (rounded x.tax))]
+  Json.mkObj (values ++ [("doklady", toJson ((rs.filter (fun r => line r == n)).map recordJson))])
 
 /-- Radky bezneho platce vypisujeme vzdy, ostatni sledovane radky jen s dokladem. -/
 def shown (rs : List Record) (n : Nat) : Bool := [1, 2, 40, 41].contains n || rs.any (line · == n)
@@ -100,7 +101,7 @@ def returnJson (records : List Record) (payments : List Transfer) (p : Period) (
   let r := balance rs
   let before := balance (rs.filter (·.source != "chyba"))
   let movements := payments.filter (p.contains ·.period)
-  let lines := ((outputLines ++ inputLines).filter (shown rs)).map fun n => (toString n, rowJson rs n)
+  let lines := ((outputLines ++ valueLines ++ inputLines).filter (shown rs)).map fun n => (toString n, rowJson rs n)
   -- Obdobi identifikovane osoby je cely mesic, i kdyz se behem nej stala platcem.
   let due := deadline (if identified then containing p.start false else p)
   Json.mkObj (periodFields p ++ (if identified then [("podava", toJson "identifikovanaOsoba")] else []) ++ [
@@ -111,5 +112,22 @@ def returnJson (records : List Record) (payments : List Transfer) (p : Period) (
     ("zmenaDodatecnym", toJson (r.output - r.deducted - (before.output - before.deducted))),
     ("lhuta", deadlineJson due ``deadline "§ 101 ZDPH, § 136 odst. 4 a § 135 odst. 3 DŘ"),
     ("odvedeno", money (movements.map (·.paid)).sum), ("vraceno", money (movements.map (·.refund)).sum)])
+
+/-- § 102: souhrnne hlaseni za kazde obdobi roku, ve kterem byla sluzba nebo jeji oprava. Osoba, ktera se behem mesice
+stane platcem, podava za mesic jedine hlaseni. -/
+def reports (r : Regime) (who : Identity) (records : List Record) : List Json :=
+  let rows := (records.filter fun x => x.scope == .reported && x.date.year.toInt == r.year).mergeSort
+    fun a b => day a.date ≤ day b.date
+  let distinct (known : List Period) (p : Period) := if known.any (·.start == p.start) then known else known ++ [p]
+  let grouped := (rows.map fun x => reportPeriod r who.payer x.date).foldl distinct []
+  grouped.map fun p =>
+    let here := rows.filter (p.contains ·.date)
+    let lines := (here.map (·.partner)).eraseDups.map fun id =>
+      let own := here.filter (·.partner == id)
+      let (count, value) := reportTotal own
+      Json.mkObj [("dic", toJson id), ("kod", toJson (3 : Nat)), ("pocet", toJson count), ("hodnota", toJson value),
+        ("doklady", toJson (own.map recordJson))]
+    Json.mkObj (periodFields p ++ [("podava", toJson (who.role p.finish)), ("radky", toJson lines),
+      ("lhuta", deadlineJson (deadline p) ``deadline "§ 102 ZDPH, § 136 odst. 4 DŘ")])
 
 end CzTax.Vat

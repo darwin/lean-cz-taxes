@@ -1,6 +1,6 @@
-# Tuzemská DPH z dokladů
+# DPH z dokladů
 
-[Ukázka evidence](../examples/dph.json) · [Dvě ceny stejné služby](../examples/scenare/dph.md) · [Software ze zahraničí](#služby-ze-zahraničí) · [Hranice modelu](hranice-modelu.md#obrat-pro-registraci-k-dph)
+[Ukázka evidence](../examples/dph.json) · [Dvě ceny stejné služby](../examples/scenare/dph.md) · [Software ze zahraničí](#služby-ze-zahraničí) · [Zakázka pro firmu z EU](#služby-do-zahraničí) · [Hranice modelu](hranice-modelu.md#obrat-pro-registraci-k-dph)
 
 <!-- overit -->
 ```bash
@@ -148,9 +148,9 @@ Druhá mění jen vybraná pole. Žádný příkaz do tabulek nezapisuje.
 ./berne dph examples/scenare/dph-csv.md --json
 ```
 
-Každý řádek má `id` se stejnými pravidly jako jméno v Markdownu. Platby se přiřadí podle sloupce
-`prodej`, uplatnění odpočtu podle `nakup`. Více plateb za jeden prodej má různé `id` a stejný `prodej`.
-Například v [tabulce plateb](../examples/scenare/dph/platby.csv) je doplatek na třetím řádku.
+Každý řádek má `id` se stejnými pravidly jako jméno v Markdownu. Platby se přiřadí podle sloupce `prodej`, u služby ze
+zahraničí podle `nakup`. Uplatnění odpočtu má vždy sloupec `nakup`. Více plateb za jeden prodej má různé `id` a stejný
+`prodej`. Například v [tabulce plateb](../examples/scenare/dph/platby.csv) je doplatek na třetím řádku.
 
 ```csv
 prodej;id;datum;castka;urcite
@@ -160,8 +160,8 @@ servis;doplatek;18.06.2026;10100,00;
 
 | Přiřazení uvnitř varianty nebo u plátce | Co obsahuje řádek kromě `id` |
 | --- | --- |
-| [`dph.prodeje = csv dph/prodeje.csv`](../examples/scenare/dph/prodeje.csv) | [Prodej](#uskutečnění-a-zálohy) včetně ceny, sazby a původu |
-| [`dph.platby = csv dph/platby.csv`](../examples/scenare/dph/platby.csv) | `prodej`, `datum`, `castka`, případně `urcite` a `sazba` |
+| [`dph.prodeje = csv dph/prodeje.csv`](../examples/scenare/dph/prodeje.csv) | [Prodej](#uskutečnění-a-zálohy) včetně ceny, sazby a původu, případně [služba do zahraničí](#služby-do-zahraničí) |
+| [`dph.platby = csv dph/platby.csv`](../examples/scenare/dph/platby.csv) | `prodej` nebo `nakup`, `datum`, `castka`, případně `urcite`, `sazba` a [údaje o cizí měně](#cizí-měna-více-plateb-a-dlouhé-služby) |
 | [`dph.nakupy = csv dph/nakupy.csv`](../examples/scenare/dph/nakupy.csv) | [Nákup](#odpočty-a-přiznání) s údaji o dokladu a použití, případně [zahraniční službu](#služby-ze-zahraničí) |
 | [`dph.uplatneni = csv dph/uplatneni.csv`](../examples/scenare/dph/uplatneni.csv) | `nakup`, `obdobi`, `castka`, případně `podano` a `ctvrtletne` |
 | `dph.opravy = csv dph/opravy.csv` | [Oprava](#opravy) s odkazem `puvodni` na ID dokladu |
@@ -274,7 +274,7 @@ vzniku nespolehlivosti se od následujícího čtvrtletí počítá po měsící
 
 Každé období v `priznani` uvádí začátek a konec, řádky 1, 2, 40 a 41 s jednotlivými doklady,
 součty 46 a 62 až 65, lhůtu podání a úhrady s posunem na pracovní den. [Služby ze zahraničí](#služby-ze-zahraničí)
-přidají řádky 5, 6, 12, 13, 43 a 44. I prázdné období plátce
+přidají řádky 5, 6, 12, 13, 43 a 44, [služby do zahraničí](#služby-do-zahraničí) řádky 21 a 26. I prázdné období plátce
 má přiznání. Do `vyporadani` patří skutečné platby s dnem uvnitř příslušného `obdobi`,
 dnem platby `datum` a buď částkou `odvod`, nebo `vratka`. Platba za prosinec může přijít
 v lednu. U přiznání je přiřazená prosinci, v toku připadne na leden.
@@ -299,20 +299,17 @@ daň odvede a odpočet nemá. Plátce daň v témže přiznání zpravidla přiz
 | Přiznání za další měsíce | Jen když v nich vznikne další daň | Každý měsíc |
 | Kolik licence stojí | 12 100 Kč | 10 000 Kč |
 
-K běžným údajům nákupu přidejte tato pole. `dan` vynechte, dopočítá se ze `zaklad` v Kč a `sazba`.
+K běžným údajům nákupu přidejte tato pole. `dan` vynechte, dopočítá se ze `zaklad` a `sazba`.
 
 | Pole | Hodnota |
 | --- | --- |
 | `dodavatel` | `registrovanyVEu`, pokud má DIČ jiného členského státu, jinak `ostatniNeusazeny`. Výchozí je `tuzemsky`. |
-| `plneni` | `sluzbaPodleOdberatele`, tedy služba s místem plnění v sídle podnikatele, který ji koupil (§ 9 odst. 1) |
-| `datum` | Den poskytnutí služby. Den vystavení faktury nerozhoduje. |
+| `plneni` | `sluzbaPodleOdberatele` pro běžnou službu, jinak [výjimka z místa plnění](#místo-plnění) nebo `osvobozenaSluzba` |
+| `datum` | Den poskytnutí služby. U `sluzbaPodleOdberatele` den vystavení faktury nerozhoduje. |
 | `urcite` | Povinné při platbě před `datum`. Byla v den platby známa služba, sazba i místo plnění? |
 
 - Služby od firem s DIČ z EU patří na řádky 5 a 6, od ostatních na řádky 12 a 13. Mezi ostatní patří i firmy
   z USA nebo ze Spojeného království. První řádek dvojice je pro základní sazbu, druhý pro sníženou.
-- Nejčastější služby pro podnikatele se řídí § 9 odst. 1. Zvláštní místo plnění mají například ubytování,
-  služby k nemovitosti, vstupné, přeprava osob nebo krátkodobý nájem auta (§ 10 až 10d). Ty výpočet odmítne
-  stejně jako zboží a osvobozené služby, třeba finanční nebo pojišťovací.
 - Zaplatíte-li předem, vzniká daň už dnem platby. Od roku 2025 se tím dnem neplátce stane i identifikovanou
   osobou. Prosincová platba z roku 2024 za lednovou službu ještě rozhodovala jen u toho, kdo už byl registrován.
 - Pokud jste identifikovanou osobou z dřívějška nebo dobrovolně, uveďte první den v `identifikovanaOd`.
@@ -326,11 +323,101 @@ K běžným údajům nákupu přidejte tato pole. `dan` vynechte, dopočítá se
 - Paušální režim podnikatele identifikovaná osoba neztrácí. `pausalMoznyDleDph` zůstává `true`.
 - Pokud dodavatel daň na faktuře účtoval, bral vás zpravidla jako spotřebitele. Kladnou částku v `dan` výpočet odmítne.
   Nahlaste mu své DIČ a vyžádejte si opravený doklad.
+- Finanční nebo pojišťovací službu osvobozenou i v Česku zapište jako `osvobozenaSluzba` bez pole `sazba`.
+  Daň z ní nevzniká a neplátce se kvůli ní neregistruje.
 
 Nákup s nulovou daní bez pole `dodavatel` počítá výpočet jako tuzemský od neplátce a upozorní na to. Potvrďte ho
 zápisem `dodavatel = tuzemsky`, nebo doplňte údaje o zahraniční službě.
 
 Stejný postup popisuje [informace GFŘ pro řidiče s mobilní aplikací, strana 4](https://financnisprava.gov.cz/assets/cs/prilohy/Informace_GFR_k_danovemu_posouzeni_povinnosti_poskytovatelu_.pdf#page=4).
+
+## Služby do zahraničí
+
+Programujete nebo radíte firmě z jiného státu EU. Daň přizná ona ve své zemi, vy fakturujete bez české daně.
+Do obratu pro plátcovství taková služba nepatří. I neplátce se s ní ale stane identifikovanou osobou a službu
+uvede v souhrnném hlášení.
+
+<!-- overit -->
+```bash
+./berne dph examples/scenare/dph-konzultace-eu.md
+```
+
+[Příklad](../examples/scenare/dph-konzultace-eu.md) ukazuje tři květnové služby pro tutéž rakouskou firmu.
+
+| | Konzultace za 2 000 EUR | Dohled na stavbě ve Vídni | Projekt bytu v Praze |
+| --- | --- | --- | --- |
+| Místo plnění | Rakousko podle zákazníka | Rakousko podle nemovitosti | Česko podle nemovitosti |
+| Obrat neplátce | 0 Kč | 0 Kč | 40 000 Kč |
+| Přiznání plátce | Řádek 21, hodnota 50 000 Kč | Řádek 26, hodnota 30 000 Kč | Řádek 1, daň 8 400 Kč |
+| Souhrnné hlášení | 50 000 Kč do 25. června | Nepatří | Nepatří |
+
+U prodeje doplňte `odberatel`, `plneni` a u služby do hlášení také `dic`.
+
+| `odberatel` | Kdo to je | Služba podle odběratele |
+| --- | --- | --- |
+| `tuzemsky` | Zákazník z Česka, výchozí hodnota | Běžný prodej s českou daní |
+| `registrovanyVEu` | Podnikatel s DIČ jiného členského státu | Řádek 21 a souhrnné hlášení |
+| `neregistrovanyVEu` | Podnikatel z EU bez DIČ | Řádek 26, bez hlášení. Neplátce se přesto stane identifikovanou osobou (§ 6i). |
+| `mimoEu` | Podnikatel ze třetí země | Řádek 26, bez hlášení i bez registrace |
+| `spotrebitel` | Zákazník z ciziny, který nenakupuje pro podnikání | Běžný prodej s českou daní, s výjimkami níže |
+
+- `dic` pište s kódem státu a bez mezer, například `DE123456789`. Řecko má kód `EL`. Výpočet zkontroluje kód a délku,
+  platnost ověřte v systému [VIES](https://ec.europa.eu/taxation_customs/vies/).
+- U služby mimo tuzemsko vynechte `rezim`, `sazba` a `sDani`. `zarazeni` a `puvod` jsou nepovinné.
+- U spotřebitelů z ciziny mají jiné místo plnění například digitální služby (§ 10i) nebo poradenství pro zákazníka
+  mimo EU (§ 10h). Výpočet je nepozná, proto na ně u každého takového prodeje upozorní.
+- Hodnotu na řádku 21 nebo 26 uvádí jen plátce. Identifikovaná osoba podá přiznání, jen když v měsíci přiznává
+  i daň, například ze zahraničního softwaru. Službu z řádku 21 pak v přiznání uvede také.
+- Zálohu na službu, která je dost určitá, přizná plátce ke dni přijetí. Identifikovaná osoba ji hlásí od roku 2025,
+  dříve ohlásila až dokončenou službu.
+- `souhrnnaHlaseni` obsahuje za každé období řádek pro každé DIČ s kódem plnění 3, počtem, hodnotou a doklady.
+  Identifikovaná osoba podává za měsíc, plátce jen s takovými službami za své zdaňovací období. Lhůta je 25 dnů po jeho
+  konci. Hodnota se zaokrouhluje na koruny nahoru a oprava se odečte. Do počtu vstupuje každá záloha, vyúčtování i
+  oprava.
+- Osvobozenou službu, například finanční, přijme výpočet jen u neplátce. U plátce by bylo potřeba posoudit
+  nárok na odpočet.
+
+Úřední popis řádků hlášení najdete v [pokynech k tiskopisu 25 5525](https://financnisprava.gov.cz/assets/tiskopisy/5525_7.pdf).
+
+## Místo plnění
+
+Běžná služba pro podnikatele má místo plnění v jeho sídle (§ 9 odst. 1). U těchto výjimek rozhoduje něco jiného
+a do pole `misto` proto zapište `tuzemsko`, `jinyStatEU` nebo `tretiZeme`.
+
+| `plneni` | Co rozhoduje o `misto` |
+| --- | --- |
+| `nemovitost` | Kde nemovitost leží. Patří sem opravy, projekt, stavební dozor, ubytování i nájem (§ 10). |
+| `prepravaOsob` | Kde se úsek přepravy uskuteční (§ 10a) |
+| `vstupNaAkci` | Kde se koná veletrh, konference nebo koncert, na který se platí vstupné (§ 10b) |
+| `stravovani` | Kde se jídlo podává. U stravování na palubě během přepravy v EU místo zahájení přepravy (§ 10c). |
+| `najemVozidla` | Kde zákazník vozidlo převezme. Jen nájem do 30 dnů, u lodí do 90 dnů (§ 10d). |
+
+- Koupíte-li takovou službu od neusazeného dodavatele s místem v Česku, přiznáte daň vždy na řádku 12 nebo 13.
+  Den určí dřívější z poskytnutí služby, vystavení dokladu a platby.
+- Hotel ve Vídni nebo vstupenka na veletrh v Mnichově českou daň nemají. Vynechte `sazba` a cizí daň zahrňte do
+  `zaklad`. Vrácení cizí daně výpočet neřeší.
+- Vaše vlastní služba s místem v jiném státě nevstupuje do českého obratu, ani když ji koupí český zákazník.
+  Může ale vyžadovat registraci v tom státě. Výpočet na to upozorní v `over` i `dph`.
+
+## Cizí měna, více plateb a dlouhé služby
+
+Pole platí pro služby ze zahraničí i do zahraničí. U dokladu v eurech uveďte cenu v eurech a kurz.
+
+| Pole | Hodnota |
+| --- | --- |
+| `mena` | Třípísmenný kód, například `EUR`. V této měně je pak cena i `castka` u plateb. |
+| `kurz`, `denKurzu` | Kurz ČNB nebo ECB a den, ke kterému byl vyhlášen. U měn kotovaných po sto doplňte `jednotek = 100`. |
+| `kurzPodlePredpisu` | `ano`, pokud účetní jednotka používá pevný kurz podle vnitřního předpisu |
+| `platby` | Skutečné platby. U nákupu nahrazují jediné datum v `zaplaceno`. |
+| `castkaKc` | Skutečně zaplacené koruny, uvnitř platby. Bez nich se použije kurz platby. |
+| `zahajeni`, `rocniCasti` | První den služby delší než dvanáct měsíců a části základu ke konci roku |
+
+- Pro přiznání rozhoduje kurz ke dni povinnosti přiznat daň nebo hodnotu, ne ke dni bankovní platby (§ 4 odst. 8).
+  O víkendu platí poslední vyhlášený kurz. Hodnotu kurzu výpočet neověří, jen její den.
+- Každá určitá záloha má vlastní den, sazbu a kurz. Zbytek ceny se přizná ke dni uskutečnění s kurzem dokladu.
+  Do příjmů a výdajů daňové evidence vstoupí skutečné koruny.
+- U služby od června 2025 do března 2027 zadejte v `rocniCasti` část základu za rok 2026. První kalendářní rok se od
+  roku 2025 vynechává. Rok, ve kterém proběhla určitá platba předem, také část nemá (§ 24 odst. 4).
 
 ## Opravy
 
@@ -369,6 +456,18 @@ snižují `penize.inkaso`. Položka `penize.vraceno` patří k vypořádání s 
   odúčtuje ji a vloží správnou. `predOpravouChyb` a `zmenaDodatecnym` oddělí původní saldo
   od rozdílu. Pro chybu použijte samostatnou opravu bez souběžných změn ceny.
 
+### Opravy služeb přes hranice
+
+- `zaklad` uveďte v měně původního dokladu. Použije se jeho původní sazba i kurz (§ 42 odst. 7).
+- U služby ze zahraničí opravíte přiznanou daň v období, do kterého patří `datum`. Plátce navíc sníží odpočet
+  podle dne `zjisteno` nebo ho zvýší podle `doruceno`. Původní odpočet musí být uplatněný celý.
+- Identifikované osobě může po slevě vyjít na řádku 65 daň k vrácení, i když nárok na odpočet nemá.
+- U služby do zahraničí doplňte `vystaveno` a při snížení ceny i `usili`. Záporná hodnota vstoupí na řádek 21 nebo 26
+  a u služby s `dic` i do souhrnného hlášení.
+- Nákup bez české daně změní jen cenu.
+- Skládá-li se cena z částí s různou sazbou nebo kurzem, lze zadat jen `storno` celého dokladu.
+- Chybu v zápisu opravte přímo u původního dokladu. Důvod `chyba` tu nelze použít.
+
 ## Evidence v propojeném plánu
 
 V [příkladu prosincové služby](../examples/scenare/obchod.md) otevřete obě evidence najednou nebo vyberte
@@ -398,7 +497,7 @@ inkaso 12 100 Kč i odpovídající výdaj z ledna do prosince. Výsledek firmy 
 V JSON pro `tools/legal_form.py` ponechte rok nahoře a místo `prijmy` a `vydaje` zadejte objekt
 `dph` s evidencí bez vlastního roku. Variantu bez DPH lze zadat jako dřív. Pro jinou cenovou politiku
 změňte konkrétní doklady a skutečné platby. Vyhledávání hranice podle pouhého ročního součtu
-není pro doklady dostupné. Srovnání vyžaduje, aby všechny prodeje byly v režimu `zdanitelne`.
+není pro doklady dostupné. Srovnání přijme prodeje v režimu `zdanitelne` a [služby do zahraničí](#služby-do-zahraničí).
 Ve výstupu `berne dph --formy --json` je výsledek za každou variantu v `varianty[].srovnani`.
 U variant s [dalšími poli](gramatika/v1.md) jako `nakladySro` použijte přímo `dph --formy`.
 Samostatné `over`, `ukaz`, `preloz` a `snimek vytvor` přijímají jen samotnou evidenci v `dph`.

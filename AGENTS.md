@@ -29,9 +29,9 @@ hranice modelu drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
 - **Struktura `model/CzLaw/<předpis>/<téma>/`.** Kořen `CzLaw` je české právo, pod ním předpis podle zažité zkratky nebo
   krátkého názvu (`Zdp` = 586/1992 Sb., `Dph` = 235/2004 Sb., `DanovyRad` = 280/2009 Sb., `ZdravotniPojistne` = 592/1992
   Sb., `SocialniPojistne` = 589/1992 Sb.) a pod ním téma (`Zdp/Dpfo`, `Zdp/Dppo`, `Zdp/Mzdy`, `Zdp/PausalniRezim`,
-  `Dph/Tuzemsko`, `Dph/PrijateSluzby`, `ZdravotniPojistne/Osvc`, `SocialniPojistne/Osvc`). Jmenný prostor kopíruje cestu
-  od `model/` (`CzLaw.Zdp.Dpfo`). Společné věci (peníze, citace) leží přímo v `model/CzLaw/`. Názvy modulů
-  UpperCamelCase podle konvence Leanu.
+  `Dph/Tuzemsko`, `Dph/PrijateSluzby`, `Dph/PoskytnuteSluzby`, `ZdravotniPojistne/Osvc`, `SocialniPojistne/Osvc`).
+  Jmenný prostor kopíruje cestu od `model/` (`CzLaw.Zdp.Dpfo`). Společné věci (peníze, citace) leží přímo v
+  `model/CzLaw/`. Názvy modulů UpperCamelCase podle konvence Leanu.
 - **Spustitelné výklady** patří do [`model/CzViews/`](model/CzViews/README.md). Smějí importovat jen `CzLaw` z knihoven
   projektu, nemají vlastní `law_rule` ani citace předpisu. V `CzTax` se vybraný výklad použije před
   korekcemi. ID, revizi, předpoklady a přiřazení vstupů zachovej v dokladu podle

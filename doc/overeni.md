@@ -53,13 +53,13 @@ citace nebo věty přehledy obnoví `python3 -BEs tools/external_cases.py --writ
 
 | Druh zdroje | Zdrojů | Případů | Porovnaných hodnot | Z toho dopočítal zdroj | Odchylek s důvodem | Částí mimo model |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| formulář | 24 | 150 | 1248 | 1095 | 37 | 4 |
+| formulář | 24 | 155 | 1281 | 1112 | 37 | 4 |
 | úřední příklad | 20 | 142 | 336 | 285 | 1 | 17 |
 | zkouška | 4 | 16 | 65 | 63 | 1 | 8 |
-| výuka | 17 | 52 | 239 | 227 | 19 | 6 |
-| **celkem** | **65** | **360** | **1888** | **1670** | **58** | **35** |
+| výuka | 18 | 54 | 245 | 231 | 19 | 6 |
+| **celkem** | **66** | **367** | **1927** | **1691** | **58** | **35** |
 
-Z 463 deklarací s oporou pravidla se varianty vnějších případů dotknou 355.
+Z 479 deklarací s oporou pravidla se varianty vnějších případů dotknou 370.
 Z 165 druhů řádků tabulky porovnávají případy 107.
 
 <details>
@@ -87,7 +87,7 @@ Z 165 druhů řádků tabulky porovnávají případy 107.
 | [Přiznání k dani z příjmů fyzických osob za rok 2020, pouze příjmy ze závislé činnosti z tuzemska, MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_ZC1) | formulář | `dpfo` | 1 | 14 | 0 | [dpfzc1-2020.json](../validation/formulare/dpfzc1-2020.json) |
 | [Přiznání k dani z příjmů fyzických osob za roky 2021, 2022, 2023, pouze příjmy ze závislé činnosti z tuzemska, MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_ZC1) | formulář | `dpfo` | 3 | 33 | 0 | [dpfzc1.json](../validation/formulare/dpfzc1.json) |
 | [Přiznání k dani z příjmů fyzických osob pro poplatníky mající pouze příjmy ze závislé činnosti ze zdrojů na území České republiky, elektronický formulář na portálu MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_ZC2) | formulář | `dpfo` | 8 | 76 | 13 | [dpfzc2.json](../validation/formulare/dpfzc2.json) |
-| [EPO, přiznání k dani z přidané hodnoty za roky 2020, 2021, 2022, 2023, 2024 a 2026, oddíl C](https://adisspr.mfcr.cz/pmd/epo/novy/DPH_DP3) | formulář | `dph` | 13 | 129 | 0 | [dphdp3.json](../validation/formulare/dphdp3.json) |
+| [EPO, přiznání k dani z přidané hodnoty za roky 2020, 2021, 2022, 2023, 2024 a 2026, oddíl C](https://adisspr.mfcr.cz/pmd/epo/novy/DPH_DP3) | formulář | `dph` | 18 | 162 | 0 | [dphdp3.json](../validation/formulare/dphdp3.json) |
 | [EPO, daň z příjmů právnických osob za rok 2026, II. oddíl](https://adisspr.mfcr.cz/pmd/epo/novy/DPP_D10) | formulář | `sro` | 2 | 12 | 0 | [dppd10.json](../validation/formulare/dppd10.json) |
 | [EPO, daň z příjmů právnických osob za rok 2020, II. oddíl](https://adisspr.mfcr.cz/pmd/epo/novy/DPP_DP8) | formulář | `sro` | 1 | 6 | 0 | [dppdp8.json](../validation/formulare/dppdp8.json) |
 | [EPO, daň z příjmů právnických osob za roky 2021, 2022, 2023, 2024 a 2025, II. oddíl](https://adisspr.mfcr.cz/pmd/epo/novy/DPP_DP9) | formulář | `sro` | 6 | 36 | 0 | [dppdp9.json](../validation/formulare/dppdp9.json) |
@@ -97,6 +97,7 @@ Z 165 druhů řádků tabulky porovnávají případy 107.
 | [ČSSZ, přehled o příjmech a výdajích OSVČ za rok 2025: lhůty podání](https://www.cssz.gov.cz/web/cz/prehled-o-prijmech-a-vydajich) | úřední příklad | `terminy` | 3 | 3 | 0 | [cssz-prehled-lhuty-2025.json](../validation/priklady/cssz-prehled-lhuty-2025.json) |
 | [ČSSZ, rozhodné částky pro účast OSVČ na důchodovém pojištění při vedlejší činnosti v roce 2025](https://www.cssz.gov.cz/documents/20143/3201321/OSVC25%2BRozhodn%C3%A9%2B%C4%8D%C3%A1stky.pdf/7cc1a387-fad8-bec3-520e-8a4a788f61ac) | úřední příklad | `dpfo` | 36 | 108 | 0 | [cssz-rozhodne-castky-2025.json](../validation/priklady/cssz-rozhodne-castky-2025.json) |
 | [ČSSZ, údaje důchodového a nemocenského pojištění pro rok 2027 (zveřejněno 9. 12. 2026)](https://www.cssz.gov.cz/web/cz/uvod/-/asset_publisher/GQ48v1KeNe0J/content/id/3375422) | úřední příklad | `dpfo` | 8 | 20 | 0 | [cssz-udaje-2027.json](../validation/priklady/cssz-udaje-2027.json) |
+| [DAUČ, Kdy se podává souhrnné hlášení (12. 3. 2025), příklady 3 a 4 na služby pro firmy z EU](https://www.dauc.cz/clanky/14889/kdy-se-podava-souhrnne-hlaseni) | výuka | `dph` | 2 | 6 | 0 | [dauc-souhrnne-hlaseni-2025.json](../validation/priklady/dauc-souhrnne-hlaseni-2025.json) |
 | [Portál POHODA, DPČ s doplatkem do minima, výpočet v roce 2021](https://firmy.pohoda.cz/dane-ucetnictvi-mzdy/mzdy-a-prace/dohody-o-provedeni-prace-a-pracovni-cinnosti-v-roc/) | výuka | `dpfo` | 1 | 4 | 0 | [dpc-2021.json](../validation/priklady/dpc-2021.json) |
 | [E15, zdanění dohody o pracovní činnosti v roce 2023, příklady přivýdělku, důchodce a podnikatelky](https://www.e15.cz/finexpert/danove-priznani/zdaneni-dohody-o-pracovni-cinnosti-v-roce-2023-v-prikladech-1394030) | výuka | `dpfo` | 3 | 8 | 0 | [dpc-2023.json](../validation/priklady/dpc-2023.json) |
 | [Portál POHODA, dohody konané mimo pracovní poměr, příklady 1 a 2](https://portal.pohoda.cz/dane-ucetnictvi-mzdy/mzdy-a-prace/dohody-konane-mimo-pracovni-pomer/) | výuka | `dpfo` | 4 | 14 | 0 | [dpp-2020.json](../validation/priklady/dpp-2020.json) |
@@ -499,12 +500,18 @@ Výběr sazby a přiřazení dokladů k období ověřují [samostatné testy](.
 | [První období od 15. února](../examples/dph.json) | 1 260 Kč | 0 Kč |
 | První čtvrtletí se zálohou | 630 Kč | 0 Kč |
 
-Dne 22. 12. 2026 jsme do přiznání za květen 2026 zadali základy a daně [služeb ze zahraničí](dph.md#služby-ze-zahraničí).
-EPO přijalo řádek 5 u typu Identifikovaná osoba a dopočítalo vlastní daň 2 100 Kč. Plátci se stejnou službou
-na řádcích 5 a 43 vyšla nula. Třetí přiznání spojuje dodavatele z EU i ze třetí země v obou sazbách.
-[Příklad Pohody](../validation/priklady/pohoda-dph-sluzby-2020.json) z května 2020 dokládá den vzniku
+Dne 22. 12. 2026 jsme do přiznání za květen 2026 zadali základy a daně [služeb ze zahraničí](dph.md#služby-ze-zahraničí). EPO přijalo řádek 5 u typu
+Identifikovaná osoba a dopočítalo vlastní daň 2 100 Kč. Plátci se stejnou službou na řádcích 5 a 43 vyšla nula. Třetí
+přiznání spojuje dodavatele z EU i ze třetí země v obou sazbách. [Příklad Pohody](../validation/priklady/pohoda-dph-sluzby-2020.json) z května 2020 dokládá den vzniku
 identifikované osoby, řádek 5 a lhůtu do 25. června. Rozdíl mezi platbou předem v letech 2024 a 2025, měsíc s oběma
 rolemi a odmítnuté případy hlídají [samostatné testy](../tests/test_vat.py).
+
+Týž den jsme zadali také [služby do zahraničí](dph.md#služby-do-zahraničí), opravy a službu k české nemovitosti od neusazené firmy. Hodnoty na
+řádcích 21 a 26 výslednou daň v EPO nezměnily. Se zápornými částkami na řádku 5 nebo 12 dopočítal formulář daň k vrácení
+210 Kč na řádku 65, a to i u typu Identifikovaná osoba. Řádek 21 přijal u plátce i u identifikované osoby. Souhrnné
+hlášení v EPO přijalo kód 3, zápornou hodnotu i kód Řecka `EL`, jiné hodnoty než součty ale samo nepočítá, a do
+porovnání proto nevstupuje. Formuláře jsme neodeslali. [Dva příklady DAUČ](../validation/priklady/dauc-souhrnne-hlaseni-2025.json) dokládají řádek 21 i kód plnění 3 u služby
+pro německou a polskou firmu.
 
 ## Přiznání s.r.o. a výplata podílu
 

@@ -36,8 +36,8 @@ def read_business(data, vat=None):
             raise ValueError("dph musí být evidence plnění bez vlastního roku")
         if vat is None:
             vat = run_model({**evidence, "rok": business["rok"]}, "dph", parse_float=Decimal)
-        if any(s["rezim"] != "zdanitelne" for s in vat["prodeje"]):
-            raise ValueError("Srovnání právních forem vyžaduje jen běžné tuzemské prodeje.")
+        if any(s["rezim"] not in ("zdanitelne", "mimoTuzemsko") for s in vat["prodeje"]):
+            raise ValueError("Srovnání právních forem vyžaduje jen běžné zdanitelné prodeje a služby mimo tuzemsko.")
         cash = vat["penize"]["proRocniModel"]
         data = {**data, "prijmy": cash["prijmy"], "vydaje": cash["vydaje"]}
         business["dph"] = vat

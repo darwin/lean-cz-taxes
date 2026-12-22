@@ -34,17 +34,21 @@ def flow (year : Int) (start : Option PlainDate) (bills : List Bill) (purchases 
   let during (d : PlainDate) := d.year.toInt == year
   let outgoing := changes.filter (fun c => !c.input)
   let incoming := changes.filter (·.input)
-  let paid := purchases.filter (fun p => p.paid.any during)
-  let costs (p : Purchase) := p.amount.gross - p.entitlement
+  let paid (p : Purchase) := ((p.payments.filter (during ·.1)).map (·.2)).sum
   -- MODEL: [vat.own-tax] dan z prijate sluzby bez odpoctu je v danove evidenci vydajem az dnem prvniho vyporadani
   -- jejiho priznani. V ucetnictvi je soucasti nakladu nebo porizovaci ceny. Rozdil celych korun priznani neresime.
-  let settled (p : Purchase) := (p.filing.bind fun f =>
-    (payments.filter (f.contains ·.period)).foldl (fun acc t => firstDate acc (some t.date)) none).any during
-  let expense (c : Adjustment) := if c.deductible then c.delta.base else c.delta.gross
+  let settled (f : Period) :=
+    ((payments.filter (f.contains ·.period)).foldl (fun acc t => firstDate acc (some t.date)) none).any during
+  let own (dues : List (Period × Rat)) := ((dues.filter (settled ·.1)).map (·.2)).sum
+  -- Tuzemsky doklad se plati najednou, a jeho vydaj proto obsahuje i dan bez odpoctu. Sluzba od osoby neusazene
+  -- v tuzemsku ma vydajem skutecne zaplacene koruny a samostatne vyporadanou dan.
+  let spent (p : Purchase) := if p.foreign.isSome then paid p + own p.dues
+    else if p.payments.any (during ·.1) then p.cost else 0
+  let refunded (c : Adjustment) := (if c.received.any during then c.cost - (c.due.map (·.2)).getD 0 else 0) + own c.due.toList
   let goods := purchases.filter (fun p => during ((booked.lookup p.id).getD p.date))
   let cashIn := (((bills.flatMap (·.sale.payments)).filter (during ·.date)).map (·.paid)).sum +
-    ((outgoing.filter (·.received.any during)).map (·.delta.gross)).sum
-  let cashOut := (paid.map (·.price)).sum + ((incoming.filter (·.received.any during)).map (·.delta.gross)).sum
+    ((outgoing.filter (·.received.any during)).map (·.cash)).sum
+  let cashOut := (purchases.map paid).sum + ((incoming.filter (·.received.any during)).map (·.cash)).sum
   let taxPayments := payments.filter (during ·.date)
   let sent := (taxPayments.map (·.paid)).sum
   let received := (taxPayments.map (·.refund)).sum
@@ -53,15 +57,13 @@ def flow (year : Int) (start : Option PlainDate) (bills : List Bill) (purchases 
   let supplied := bills.filter (fun b => during ((booked.lookup b.sale.id).getD b.sale.point))
   let adjusted := outgoing.filter (during ·.fact)
   let companyRevenue := (supplied.map (·.amount.base)).sum + (adjusted.map (·.delta.base)).sum
-  let companyExpense := ((goods.filter (!·.capital)).map costs).sum +
-    ((incoming.filter (fun c => !c.capital && during c.fact)).map expense).sum
-  let capital := ((goods.filter (·.capital)).map costs).sum +
-    ((incoming.filter (fun c => c.capital && during c.fact)).map expense).sum
+  let companyExpense := ((goods.filter (!·.capital)).map (·.cost)).sum +
+    ((incoming.filter (fun c => !c.capital && during c.fact)).map (·.cost)).sum
+  let capital := ((goods.filter (·.capital)).map (·.cost)).sum +
+    ((incoming.filter (fun c => c.capital && during c.fact)).map (·.cost)).sum
   let selfIncome := (bills.map (receivedNet year start)).sum +
     ((outgoing.filter (·.received.any during)).map (·.delta.base)).sum
-  let selfExpense := ((paid.filter (!·.capital)).map fun p => costs p - p.ownTax).sum +
-    ((purchases.filter fun p => !p.capital && settled p).map (·.ownTax)).sum +
-    ((incoming.filter (fun c => !c.capital && c.received.any during)).map expense).sum
+  let selfExpense := ((purchases.filter (!·.capital)).map spent).sum + ((incoming.filter (!·.capital)).map refunded).sum
   Json.mkObj [("fakturace", money ((billed.map (·.amount.gross)).sum + (adjusted.map (·.delta.gross)).sum)),
     ("inkaso", money cashIn), ("uhrazenoDodavatelum", money cashOut), ("odvedeno", money sent),
     ("vraceno", money received), ("tok", money netCash), ("prijmy", money selfIncome), ("vydaje", money selfExpense),
@@ -82,22 +84,25 @@ def compute (data : Json) : Except String Json := do
   let atDate := (← optionalDate a "keDni").getD (dayOf year 12 31)
   if atDate.year.toInt != (year : Int) then throw "$.keDni: očekávám datum ze zvoleného roku"
   if year ≤ 2024 && (a.fields.get? "volba").isSome then throw "$.volba: volbu lze použít až od roku 2025"
-  let sales ← (← a.entries "prodeje" saleKeys).mapM sale
-  -- Az do dne prekroceni vcetne neni rozdil mezi uplatou neplatce a obratem.
-  let untaxed := sales.map (fun s => (s.bill none).turn)
+  let sales ← (← a.entries "prodeje" saleKeys).mapM fun x => do return (x, ← sale x)
+  let untaxed := sales.filterMap (·.2.untaxed)
   let first := firstYear year untaxed
   let prior ← history a first year untaxed
   let initial ← register a first year (prior ++ untaxed)
-  let bills := sales.map (·.bill initial.start)
   let schedule ← regime a year initial.start
-  let received ← (← a.entries "nakupy" purchaseKeys).mapM fun x => do return (x, ← received x)
-  let who ← identification a initial.start (received.filterMap (·.2))
-  let purchases ← received.mapM fun (x, service) => purchase schedule who atDate x service
-  let changes ← corrections schedule a (references bills purchases)
-  uniqueIds a.path (sales.map (·.id) ++ purchases.map (·.id) ++ changes.map (·.id))
-  let dates ← a.object "zauctovani" (sales.map (·.id) ++ purchases.map (·.id))
+  let bought ← (← a.entries "nakupy" purchaseKeys).mapM fun x => do return (x, ← incoming x)
+  let who ← identification a initial.start
+    (bought.filterMap (·.2.bind (·.status)) ++ sales.filterMap (·.2.abroad.bind (·.status)))
+  let bills ← sales.mapM fun (x, s) => s.bill x who
+  let purchases ← bought.mapM fun (x, foreign) => match foreign with
+    | some service => servicePurchase schedule who x service
+    | none => domesticPurchase schedule who.payer atDate x
+  let changes ← corrections schedule who a bills purchases
+  let named := bills.map (·.sale.id) ++ purchases.map (·.id)
+  uniqueIds a.path (named ++ changes.map (·.id))
+  let dates ← a.object "zauctovani" named
   let booked ← dates.fields.toList.mapM fun (id, _) => do return (id, ← requiredDate dates id)
-  let turns := prior ++ bills.map (·.turn) ++ changes.filterMap (·.turn)
+  let turns := prior ++ bills.filterMap (·.turn) ++ changes.filterMap (·.turn)
   let final ← register a first year turns
   if final.start != initial.start then throw "Evidence neodpovídá doloženému vzniku plátcovství"
   let today ← register a first year (turns.filter (day ·.date ≤ day atDate)) atDate.month.val.toNat
@@ -109,16 +114,18 @@ def compute (data : Json) : Except String Json := do
   let complete := year > first || (a.fields.get? s!"obrat{first - 1}").isSome
   let movements ← transfers a
   let records := bills.flatMap (·.entries) ++ purchases.flatMap (·.entries) ++ changes.flatMap (·.entries)
-  let taxed := (records.filter (fun r => !r.input && r.supplier != .domestic)).map (·.date)
+  let taxed := (records.filter (fun r => !r.input && r.scope.selfAssessed)).map (·.date)
   let returns := (identifiedPeriods year who.payer taxed).map (returnJson records movements · true) ++
     (periods schedule final.start).map (returnJson records movements)
+  let summary := reports schedule who records
   return Json.mkObj (past ++ who.json ++ [
     ("rok", toJson year), ("registrace", statusJson today atDate complete),
     ("konecRoku", statusJson final (dayOf year 12 31)),
     ("pausalMoznyDleDph", toJson (year ≥ 2021 && flatAllowed final year)),
     ("prodeje", toJson (bills.map Bill.json)), ("nakupy", toJson (purchases.map (·.details))),
     ("opravy", toJson (changes.map (·.details))), ("priznani", toJson returns),
-    ("penize", flow year final.start bills purchases changes movements booked)])
+    ("penize", flow year final.start bills purchases changes movements booked)] ++
+    (if summary.isEmpty then [] else [("souhrnnaHlaseni", toJson summary)]))
 
 def command (data : Json) : Except String String := do return (← compute data).compress
 

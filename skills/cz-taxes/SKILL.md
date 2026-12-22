@@ -103,6 +103,10 @@ Zkontroluj hlavně podporu `--json`, výběr variant a subjektů a výjimky pro 
   Software, reklama nebo aplikace od zahraniční firmy není nákup s nulovou daní, ani u neplátce. Zjisti, zda má
   dodavatel DIČ z EU, den poskytnutí a den platby, a doplň pole pro [službu ze zahraničí](../../doc/dph.md#služby-ze-zahraničí).
   Uživateli řekni o přihlášce identifikované osoby, přiznání a dani bez odpočtu.
+  U prodeje zahraničnímu zákazníkovi zjisti, zda podniká, zda má DIČ jiného státu EU a co přesně kupuje. Podle
+  [služeb do zahraničí](../../doc/dph.md#služby-do-zahraničí) doplň `odberatel`, `plneni` a `dic`. U nemovitosti, vstupenky,
+  stravování, přepravy osob a nájmu vozidla rozhoduje [místo plnění](../../doc/dph.md#místo-plnění), ne sídlo zákazníka.
+  Přečti `souhrnnaHlaseni` a uživateli řekni lhůtu. U cizí měny se ptej na kurz a jeho den, sám ho neodhaduj.
   Pro ruční zápis používej [pojmenované doklady](../../examples/scenare/dph.md) a v odvozené variantě
   měň jen dotčená pole. Pro [místní CSV](../../doc/dph.md#doklady-z-csv) ověř ID dokladů a vazby plateb
   a odpočtů. Prázdná buňka pole vynechá. Původ zkontroluj přes `./berne ukaz CESTA.md --json`.

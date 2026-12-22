@@ -216,8 +216,9 @@ def vat_scenarios(data, args):
             forms = {int(k): row for k, row in period["radky"].items() if isinstance(row, dict)}
             for number, row in sorted(forms.items()):
                 for entry in row["doklady"]:
-                    lines.append(f"  ř. {number}  {entry['id']}  {entry['druh']}  "
-                                 f"základ {display(entry['zaklad'])} Kč  DPH {display(entry['dan'])} Kč")
+                    amounts = (f"hodnota {display(entry['zaklad'])} Kč" if "hodnota" in row else
+                               f"základ {display(entry['zaklad'])} Kč  DPH {display(entry['dan'])} Kč")
+                    lines.append(f"  ř. {number}  {entry['id']}  {entry['druh']}  {amounts}")
         if args.formy:
             lines.append(text(vat["srovnani"]))
         lines.append("")

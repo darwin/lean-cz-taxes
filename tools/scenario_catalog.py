@@ -221,6 +221,8 @@ def output(args):
         lines.append("Celé procento lze zapsat i se znakem %.")
     if table := result.get("csv"):
         lines.append("CSV · povinná ID " + ", ".join(table["povinne"]))
+        if "praveJeden" in table:
+            lines.append("CSV · právě jedno ID z " + ", ".join(table["praveJeden"]))
         lines.append("CSV · sloupce " + ", ".join(table["sloupce"]))
     for name, entry in result.get("pole", {}).items():
         label = name if path else spelling(name, keys.get(name, name))

@@ -122,7 +122,8 @@ def transfers(row, detail=False):
         if info.get("dph") is not None:
             state = "již zahrnuto" if info["dphZahrnuto"] else "přeneseno do výpočtu"
             yield f"{key} · tok evidence DPH {money(info['tokDph'])} · {state}"
-            yield from (f"{key} · {line}" for line in status_lines(info["dph"]) if line.startswith("Identifikovaná"))
+            yield from (f"{key} · {line}" for line in status_lines(info["dph"])
+                       if line.startswith(("Identifikovaná", "Souhrnné")))
     for key, info in row["hypoteky"].items():
         shares = ", ".join(f"{k} {money(v)}" for k, v in info["podily"].items())
         yield f"{key} · po limitu {money(info['poLimitu'])} · {shares} · neuplatněno {money(info['neuplatneno'])}"

@@ -103,7 +103,7 @@ Příkaz `#guard` ověří výsledek při každém běhu [`just check-docs`](../
 | [`Epo.lean`](Epo.lean) | `berne-model --epo` vrací částky z ročního výsledku pro [mapu řádků](../../tools/epo_fields.py). [Příkazy EPO](../../doc/epo.md) řeší výběr varianty, XML i návod. |
 | [`Commands.lean`](Commands.lean) | Paušální zálohy, lhůty a výpočet `sro` včetně hledání mzdy. |
 | [`Company.lean`](Company.lean) | Vstup a výsledek `dppo` včetně úprav a odpisů společných s `sro`. |
-| [`Vat.lean`](Vat.lean) | Evidence DPH a peněžní tok. Podmoduly načítají [doklady](Vat/Input.lean), [nákupy](Vat/Purchases.lean) a [opravy](Vat/Corrections.lean) a sestavují [přiznání](Vat/Returns.lean). |
+| [`Vat.lean`](Vat.lean) | Evidence DPH a peněžní tok. Podmoduly načítají [doklady](Vat/Input.lean), [prodeje](Vat/Sales.lean), [nákupy](Vat/Purchases.lean), [služby přes hranice](Vat/CrossBorder.lean) a [opravy](Vat/Corrections.lean) a sestavují [přiznání a souhrnná hlášení](Vat/Returns.lean). |
 
 Samotnou knihovnu sestavíte příkazem `lake build CzTax`. Jak na roční výpočet navazují
 [přenosy mezi roky, doklad a zpráva](../../doc/vyvoj.md#od-scénáře-k-dokladu), ukazuje schéma projektu.

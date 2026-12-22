@@ -1112,14 +1112,60 @@ varianta "B" z "A"
                          "nejasny;;;12.05.2026;500;21;plny;;;0\n")
         source = self.write("rok 2026\nvarianta A\n    dph.nakupy = csv nakupy.csv")
         result, = json.loads(self.cli("dph", source, "--json"))["varianty"]
-        self.assertEqual([(p["id"], p["dan"], p.get("denDane")) for p in result["nakupy"]],
-                         [("licence", 2100, "2026-05-01"), ("nejasny", 0, None)])
+        self.assertEqual([(p["id"], p["dan"], [e["datum"] for e in p.get("udalosti", [])]) for p in result["nakupy"]],
+                         [("licence", 2100, ["2026-05-01"]), ("nejasny", 0, [])])
         text = self.cli("dph", source)
         for part in ("Identifikovaná osoba od 2026-05-01, přihláška do 2026-05-18", "ř. 5  licence", "Nákup nejasny · "):
             self.assertIn(part, text)
         review = self.cli("over", source)
         self.assertIn("dph.nakupy.nejasny.dodavatel", review)
         self.assertNotIn("dph.nakupy.licence.dodavatel", review)
+
+    def test_exports_from_csv(self):
+        """Jedna tabulka plateb slouzi prodejum i nakupum. Hlaseni a radek 21 jsou ve vypisu."""
+        def table(name, text):
+            (self.root / name).write_text(text)
+        table("prodeje.csv", "id;druh;datum;odberatel;dic;plneni;misto;cena;mena;kurz;denKurzu\n"
+                             "studie;sluzba;12.05.2026;registrovanyVEu;DE123456789;sluzbaPodleOdberatele;;2000;EUR;25;12.05.2026\n"
+                             "oprava;sluzba;20.05.2026;tuzemsky;;nemovitost;jinyStatEU;30000;;;\n")
+        table("nakupy.csv", "id;dodavatel;plneni;datum;zaklad;sazba;ucel\n"
+                            "hosting;registrovanyVEu;sluzbaPodleOdberatele;12.05.2026;1000;21;plny\n")
+        payments = "id;prodej;nakup;datum;castka;castkaKc;urcite\np1;studie;;01.06.2026;2000;49800;\np2;;hosting;01.05.2026;400;;ano\n"
+        table("platby.csv", payments)
+        source = self.write("rok 2026\nvarianta A\n    dph.platceOd = 2023-01-01\n    dph.prodeje = csv prodeje.csv\n"
+                            "    dph.nakupy = csv nakupy.csv\n    dph.platby = csv platby.csv")
+        result, = json.loads(self.cli("dph", source, "--json"))["varianty"]
+        self.assertEqual([p["prijato"] for p in result["prodeje"]], [49800, 0])
+        self.assertEqual([(e["datum"], e["zaklad"]) for e in result["nakupy"][0]["udalosti"]], [("2026-05-01", 400), ("2026-05-12", 600)])
+        self.assertEqual(result["souhrnnaHlaseni"][0]["radky"][0]["hodnota"], 50000)
+        text = " ".join(self.cli("dph", source).split())
+        for part in ("Souhrnné hlášení 2026-05-01 až 2026-05-31 DE123456789 kód 3 počet 1 hodnota 50 000 Kč lhůta 2026-06-25",
+                     "ř. 21 studie vyuctovani hodnota 50 000 Kč", "ř. 26 oprava vyuctovani hodnota 30 000 Kč", "Prodej oprava · "):
+            self.assertIn(part, text)
+        self.assertIn("dph.prodeje.oprava.misto", self.cli("over", source))
+        for broken, message in ((payments.replace("p1;studie;;", "p1;studie;hosting;"), "jen jeden ze sloupců"),
+                                (payments.replace("p1;studie;;", "p1;;;"), "ID začíná písmenem"),
+                                ("id;datum;castka\np1;01.06.2026;1\n", "prodej nebo nakup")):
+            table("platby.csv", broken)
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                compile_document(source)
+        # Rocni casti se zapisuji pojmenovanymi radky v Markdownu.
+        long = self.write("""rok 2027
+varianta A
+    dph.nakupy.sprava:
+        dodavatel = registrovanyVEu
+        plneni = sluzbaPodleOdberatele
+        zahajeni = 1.6.2025
+        datum = 31.3.2027
+        zaklad = 30000
+        sazba = 21
+        ucel = plny
+        rocniCasti:
+            prvni:
+                rok = 2026
+                zaklad = 15000""", "dlouha.md")
+        ledger, = json.loads(self.cli("dph", long, "--json"))["varianty"]
+        self.assertEqual([e["druh"] for e in ledger["nakupy"][0]["udalosti"]], ["konecRoku", "samovymereni"])
 
     def test_order_changes_and_removals(self):
         path = self.write('''rok 2026

@@ -1,49 +1,107 @@
+import CzLaw.Dph.MistoPlneni.Model
 import CzLaw.Dph.Tuzemsko.Periods
 
 /-!
 # CzLaw.Dph.PrijateSluzby — sluzby od osoby neusazene v tuzemsku
 
-Osoba povinna k dani se sidlem v tuzemsku prijme sluzbu s mistem plneni podle § 9 odst. 1. Dan z ni prizna sama,
+Osoba povinna k dani se sidlem v tuzemsku prijme sluzbu s mistem plneni v tuzemsku. Dan z ni prizna sama,
 jako platce, nebo jako identifikovana osoba, kterou se tim muze teprve stat. Odpocet ma jen platce.
+Rozdeleni sluzby na uplaty predem, konce roku a doplatek pouziva i modul poskytnutych sluzeb.
 -/
 
 namespace CzLaw.Dph.PrijateSluzby
 
-open Std.Time DanovyRad.Deadlines Tuzemsko
+open Std.Time DanovyRad.Deadlines Tuzemsko MistoPlneni
 
-/-- Prijata sluzba. Urcitost znamena, ze v den uplaty byla znama sluzba, sazba i misto plneni.
--- MODEL: [vat.received] jedina uplata za celou sluzbu. Sluzba trva nejdele dvanact mesicu, neni osvobozena
--- a misto plneni ma podle § 9 odst. 1 v tuzemsku. Tyto skutecnosti doklada vstup. -/
-structure Service where
-  supply : PlainDate
-  paid : Option PlainDate := none
-  certain : Bool := false
+/-- Kdo sluzbu poskytl. U osoby neusazene v tuzemsku rozlisujeme, zda je registrovana k dani v jinem
+clenskem state, protoze priznani pro ni ma jine radky. -/
+inductive Supplier where
+  | domestic | registered | unestablished
+  deriving DecidableEq, Repr
 
-/-- § 24 odst. 3 a § 20a odst. 3: uplata pred poskytnutim sluzby zname dostatecne urcite. -/
-def prepaid (s : Service) : Option PlainDate :=
-  s.paid.filter fun p => s.certain && day p < day s.supply
+/-- § 100 a § 101: radky 5 a 6 ma jen sluzba podle § 9 odst. 1 od osoby registrovane v jinem clenskem state. -/
+def scope (supplier : Supplier) (rule : Rule) : Scope :=
+  match supplier with
+  | .domestic => .domestic
+  | .registered => if rule == .recipient then .member else .foreign
+  | .unestablished => .foreign
 
-/-- § 6h: den, ke kteremu sluzba zaklada postaveni identifikovane osoby. Do konce roku 2024 den prijeti,
-pote drivejsi z prijeti a uplaty, ze ktere vznikla povinnost priznat dan. Uplata neregistrovane osoby
-z roku 2024 tuto povinnost nezalozila, proto u ni zustava den prijeti. -/
+/-- Cast ceny k jednomu dni. Hodnota je v mene dokladu, kurz v korunach za jednotku. -/
+structure Step where
+  date : PlainDate
+  value : Rat
+  rate : Int := 0
+  exchange : Rat := 1
+  deriving Repr
+
+/-- § 4 odst. 8 a § 37: zaklad v korunach a dan z nej. Sluzba bez ceske dane ma sazbu nula. -/
+def Step.amount (s : Step) : Amount := invoiced false (price s.rate false (cents (s.value * s.exchange)) 0 0)
+
+/-- § 4 odst. 8: kurz platny ke dni vzniku povinnosti. Posledni kurz se vyhlasuje v pracovni den, u svatku
+prijmeme i pozdejsi kurz Evropske centralni banky.
+-- MODEL: [vat.exchange] kurz doklada vstup. Vyhlasenou hodnotu neoverujeme, kontrolujeme jen jeji den. Pevny kurz
+-- nebo kurz jineho dne podle vnitrniho predpisu musi vstup vyslovne potvrdit. -/
+def validQuote (event quoted : PlainDate) (internal : Bool) : Bool :=
+  let working := ((List.range 10).map fun n => event.addDays (-(Day.Offset.ofNat n))).find? isWorkingDay |>.getD event
+  day quoted ≤ day event && (internal || day working ≤ day quoted)
+
+/-- Sluzba s cenou bez ceske dane. Uplaty predem jsou jen ty, u kterych byla znama sluzba, sazba i misto plneni,
+rocni casti pripadaji na konec kalendarniho roku.
+-- MODEL: [vat.received] sluzba neni osvobozena a misto plneni i cenu dolozi vstup. Vyssi uplaty predem nez cena
+-- vypocet odmitne, vracenou cast zapisuje oprava. -/
+structure Service extends Step where
+  advances : List Step := []
+  yearly : List Step := []
+
+/-- § 24 odst. 3, § 24a odst. 3 a § 20a odst. 3: uplata pred uskutecnenim sluzby zname dostatecne urcite. -/
+def prepaid (supply paid : PlainDate) (certain : Bool) : Bool := certain && day paid < day supply
+
+/-- § 24 odst. 2 a § 24a odst. 2: sluzba podle § 9 odst. 1 se uskutecni dnem poskytnuti, ostatni podle § 21,
+tedy uz drivejsim vystavenim dokladu. U vlastni sluzby plati prvni cast jen pro souhrnne hlaseni. -/
+def completionDay (byRecipient : Bool) (delivery : PlainDate) (invoice : Option PlainDate) : PlainDate :=
+  if byRecipient then delivery else taxPoint .service delivery invoice none
+
+/-- § 24 odst. 4 a § 24a odst. 4: konce roku, ke kterym se povazuje za uskutecnenou sluzba delsi nez dvanact mesicu.
+Od roku 2025 az rok po zahajeni a jen rok bez zdanene uplaty. Drive kazdy rok, dokud zadna zdanena uplata neprisla.
+-- MODEL: [vat.yearly] zneni do konce roku 2024 posuzujeme k poslednimu dni kazdeho roku podle uplat do tohoto dne. -/
+def yearEnds (start supply : PlainDate) (paid : List PlainDate) : List PlainDate :=
+  if day supply < day (start.addMonthsClip 12) then [] else
+  (List.range (supply.year.toInt - start.year.toInt).toNat).filterMap fun (n : Nat) => do
+    let y := start.year.toInt + (n : Int)
+    let finish := dayOf y 12 31
+    guard (if y ≤ 2024 then !paid.any (day · ≤ day finish) else 0 < n && !paid.any (·.year.toInt == y))
+    return finish
+
+/-- § 6h a § 6i: den, ke kteremu sluzba zaklada postaveni identifikovane osoby. Od roku 2025 i den uplaty predem.
+Uplata neregistrovane osoby z roku 2024 tuto povinnost nezalozila, proto u ni zustava den uskutecneni. -/
 def statusDay (s : Service) : PlainDate :=
-  ((prepaid s).filter (·.year.toInt ≥ 2025)).getD s.supply
+  (((s.advances.map (·.date)).filter (·.year.toInt ≥ 2025)) ++ s.yearly.map (·.date)).foldl earlier s.date
 
-/-- § 6h, § 6l a § 107 odst. 4: prvni den identifikovane osoby podle predchozi registrace nebo prijatych sluzeb.
-Sluzba prijata uz jako platce toto postaveni nezaklada.
+/-- § 6h, § 6i, § 6l a § 107 odst. 4: prvni den identifikovane osoby podle predchozi registrace nebo dnu, ke kterym
+toto postaveni zalozila nektera sluzba. Kdo uz je platcem, identifikovanou osobou se nestane.
 -- MODEL: [vat.identified] bez zruseni registrace a clenstvi ve skupine. Predchozi registraci doklada vstup. -/
-def identifiedFrom (payer registered : Option PlainDate) (services : List Service) : Option PlainDate :=
-  services.foldr (fun s known => if active payer (statusDay s) then known else firstDate (some (statusDay s)) known)
-    registered
+def identifiedFrom (payer registered : Option PlainDate) (days : List PlainDate) : Option PlainDate :=
+  days.foldr (fun d known => if active payer d then known else firstDate (some d) known) registered
 
 /-- § 108 odst. 3 pism. a) bod 1: dan priznava platce nebo identifikovana osoba. -/
 def liable (payer identified : Option PlainDate) (d : PlainDate) : Bool :=
   active payer d || active identified d
 
-/-- § 24 odst. 1 az 3: den vzniku povinnosti priznat dan. Uplata predem rozhoduje jen u toho, kdo v jeji den dan
-priznava, jinak den poskytnuti sluzby. Na dni vystaveni dokladu nezalezi. -/
-def taxDay (payer identified : Option PlainDate) (s : Service) : PlainDate :=
-  ((prepaid s).filter (liable payer identified)).getD s.supply
+/-- Cim povinnost priznat dan nebo plneni vznikla. -/
+inductive Cause where
+  | advance | yearEnd | completion
+  deriving DecidableEq, Repr
+
+structure Event extends Step where
+  cause : Cause
+  deriving Repr
+
+/-- § 24 a § 24a, § 37a odst. 1 a 2: uplata predem rozhoduje jen u toho, kdo ji v jeji den priznava. Zbytek ceny
+patri ke dni uskutecneni a pouzije jeho sazbu a kurz. -/
+def events (declares : PlainDate → Bool) (s : Service) : List Event :=
+  let before := (s.advances.filter (declares ·.date)).map (fun x => (⟨x, .advance⟩ : Event)) ++
+    s.yearly.map (fun x => (⟨x, .yearEnd⟩ : Event))
+  before ++ [⟨{ s.toStep with value := remaining s.value (before.map (·.value)) }, .completion⟩]
 
 /-- § 97: patnact dnu ode dne, ve kterem se osoba stala identifikovanou, s posunem na pracovni den. -/
 def registrationDeadline (start : PlainDate) : Deadline := .of (start.addDays 15)
@@ -52,6 +110,13 @@ def registrationDeadline (start : PlainDate) : Deadline := .of (start.addDays 15
 dukazem a po uplynuti lhuty narok trva, protoze platci vznikla povinnost dan priznat. -/
 def claimable (p : Period) (taxed : PlainDate) (submitted : Option PlainDate) : Bool :=
   day taxed ≤ day p.finish && submitted.all (day p.finish < day ·)
+
+/-- § 42 odst. 3 a 6 a § 74 odst. 1, 4 a 6: prijemce opravi priznanou dan ke dni zmeny ceny, protoze opravny doklad
+sam nevystavuje. Odpocet snizi v obdobi, kdy se o zmene dozvedel, a zvysi nejdrive s dorucenym dokladem.
+-- MODEL: [vat.own-correction] stejne postupuje i identifikovana osoba. Od roku 2025 to § 42 uvadi vyslovne uz jen
+-- pro porizeni a dovoz zbozi. -/
+def ownCorrection (fact learned receipt : PlainDate) (decrease : Bool) : PlainDate × PlainDate :=
+  (fact, if decrease then learned else receipt)
 
 /-- § 99, § 101 odst. 1 pism. b) a odst. 5 a § 107 odst. 4: obdobim identifikovane osoby je mesic a priznani podava
 jen za mesic, ve kterem ji vznikla povinnost priznat dan.
@@ -72,17 +137,23 @@ theorem active_mono (start : Option PlainDate) {a b : PlainDate} (h : day a ≤ 
   | none => simp [active] at ha
   | some x => simp only [active, Option.any_some, decide_eq_true_eq] at ha ⊢; omega
 
-theorem status_before_supply (s : Service) : day (statusDay s) ≤ day s.supply := by
-  unfold statusDay prepaid
-  cases s.paid with
-  | none => simp
-  | some p =>
-    by_cases h : (s.certain && decide (day p < day s.supply)) = true
-    · by_cases y : p.year.toInt ≥ 2025
-      · simp only [Bool.and_eq_true, decide_eq_true_eq] at h
-        simp [Option.filter, h, y]; omega
-      · simp [Option.filter, h, y]
-    · simp [Option.filter, h]
+theorem earlier_left (a b : PlainDate) : day (earlier a b) ≤ day a := by
+  unfold earlier; split <;> omega
+
+theorem earlier_right (a b : PlainDate) : day (earlier a b) ≤ day b := by
+  unfold earlier; split <;> omega
+
+theorem foldl_earlier (ds : List PlainDate) (x : PlainDate) :
+    day (ds.foldl earlier x) ≤ day x ∧ ∀ d ∈ ds, day (ds.foldl earlier x) ≤ day d := by
+  induction ds generalizing x with
+  | nil => simp
+  | cons a as ih =>
+    have h := ih (earlier x a)
+    refine ⟨Int.le_trans h.1 (earlier_left x a), ?_⟩
+    intro d hd
+    cases hd with
+    | head => exact Int.le_trans h.1 (earlier_right x a)
+    | tail _ hd => exact h.2 d hd
 
 theorem firstDate_left (a : PlainDate) (b : Option PlainDate) (d : PlainDate) (h : day a ≤ day d) :
     active (firstDate (some a) b) d = true := by
@@ -97,37 +168,46 @@ theorem firstDate_right (a : PlainDate) (b : Option PlainDate) (d : PlainDate) (
   | some x =>
     simp only [firstDate, active, earlier, Option.any_some, decide_eq_true_eq] at h ⊢; split <;> omega
 
-/-- Dan z prijate sluzby ma vzdy koho zatizit. V den vzniku povinnosti je prijemce platcem nebo
-identifikovanou osobou, at ma jakekoli dalsi sluzby, uplaty predem i predchozi registraci. -/
-theorem always_liable (payer registered : Option PlainDate) (services : List Service) (s : Service)
-    (h : s ∈ services) :
-    let start := identifiedFrom payer registered services
-    liable payer start (taxDay payer start s) = true := by
-  intro start
-  have atSupply : liable payer start s.supply = true := by
+theorem identified_active (payer registered : Option PlainDate) (days : List PlainDate) (d : PlainDate)
+    (h : d ∈ days) (p : ¬active payer d = true) : active (identifiedFrom payer registered days) d = true := by
+  induction days with
+  | nil => cases h
+  | cons x xs ih =>
+    simp only [identifiedFrom, List.foldr_cons]
+    cases h with
+    | head => rw [ite_eq_right p]; exact firstDate_left _ _ _ (Int.le_refl _)
+    | tail _ hx =>
+      split
+      · exact ih hx
+      · exact firstDate_right _ _ _ (ih hx)
+
+/-- Ke kazde sluzbe existuje ten, kdo ji priznava. V den uplaty predem, konce roku i uskutecneni je osoba platcem
+nebo identifikovanou osobou, at ma jakekoli dalsi sluzby a predchozi registraci. -/
+theorem always_liable (payer registered : Option PlainDate) (days : List PlainDate) (declares : PlainDate → Bool)
+    (s : Service) (h : statusDay s ∈ days)
+    (own : ∀ d, declares d = true → liable payer (identifiedFrom payer registered days) d = true) :
+    ∀ e ∈ events declares s, liable payer (identifiedFrom payer registered days) e.date = true := by
+  have after (d : PlainDate) (hd : day (statusDay s) ≤ day d) :
+      liable payer (identifiedFrom payer registered days) d = true := by
     unfold liable
     by_cases p : active payer (statusDay s) = true
-    · simp [active_mono payer (status_before_supply s) p]
-    · have own : active start (statusDay s) = true := by
-        simp only [start]
-        clear start
-        induction services with
-        | nil => cases h
-        | cons x xs ih =>
-          simp only [identifiedFrom, List.foldr_cons]
-          cases h with
-          | head =>
-            rw [ite_eq_right p]
-            exact firstDate_left _ _ _ (Int.le_refl _)
-          | tail _ hx =>
-            split
-            · exact ih hx
-            · exact firstDate_right _ _ _ (ih hx)
-      simp [active_mono start (status_before_supply s) own]
-  unfold taxDay
-  cases hp : (prepaid s).filter (liable payer start) with
-  | none => simpa using atSupply
-  | some d => simpa using (Option.filter_eq_some_iff.mp hp).2
+    · simp [active_mono payer hd p]
+    · simp [active_mono _ hd (identified_active payer registered days _ h p)]
+  have bound := foldl_earlier
+    (((s.advances.map (·.date)).filter (·.year.toInt ≥ 2025)) ++ s.yearly.map (·.date)) s.date
+  intro e he
+  simp only [events, List.mem_append, List.mem_map, List.mem_filter, List.mem_singleton] at he
+  rcases he with (⟨x, ⟨_, hx⟩, rfl⟩ | ⟨x, hx, rfl⟩) | rfl
+  · exact own _ hx
+  · exact after _ (bound.2 _ (List.mem_append_right _ (List.mem_map_of_mem hx)))
+  · exact after _ bound.1
+
+/-- Uplaty predem, rocni casti a zbytek daji dohromady prave sjednanou cenu v mene dokladu. -/
+theorem events_total (declares : PlainDate → Bool) (s : Service) :
+    ((events declares s).map (·.value)).sum = s.value := by
+  simp only [events, List.map_append, List.sum_append, List.map_singleton, List.sum_singleton]
+  rw [← List.sum_append]
+  exact once _ _
 
 /-- Platce s plnym narokem odecte prave tu dan, kterou priznal, a jeho vlastni dan se nezmeni. -/
 theorem neutral (payer : Option PlainDate) (d : PlainDate) (tax : Rat) (h : active payer d = true) :
@@ -144,22 +224,40 @@ theorem no_deduction (payer : Option PlainDate) (d : PlainDate) (eligible : Bool
 postaveni identifikovane osoby nezalozila, a dan proto vznika az poskytnutim sluzby v lednu 2025. -/
 theorem prepayment_examples :
     [2024, 2025].map (fun y =>
-      let s : Service := ⟨dayOf (y + 1) 1 10, some (dayOf y 12 20), true⟩
-      let start := identifiedFrom none none [s]
-      (start.map ymd, ymd (taxDay none start s), start.map (ymd <| registrationDeadline · |>.last))) =
-    [(some (2025, 1, 10), (2025, 1, 10), some (2025, 1, 27)),
-     (some (2025, 12, 20), (2025, 12, 20), some (2026, 1, 5))] := by decide +kernel
+      let s : Service := { date := dayOf (y + 1) 1 10, value := 100, advances := [{date := dayOf y 12 20, value := 100}] }
+      let start := identifiedFrom none none [statusDay s]
+      (start.map ymd, ((events (liable none start) s).filter (·.value != 0)).map (ymd ·.date),
+        start.map (ymd <| registrationDeadline · |>.last))) =
+    [(some (2025, 1, 10), [(2025, 1, 10)], some (2025, 1, 27)),
+     (some (2025, 12, 20), [(2025, 12, 20)], some (2026, 1, 5))] := by decide +kernel
+
+/-- Sluzba od cervna 2023 do brezna 2027. Bez uplat vznika dan ke konci let 2023 az 2026, rok zahajeni se do roku 2024
+nevynechava. Zdanena uplata v roce 2025 vyradi konec tohoto roku. Dvanact mesicu presne jeste nestaci. -/
+theorem year_end_examples :
+    let start := dayOf 2023 6 1
+    [[], [dayOf 2025 5 5]].map (fun paid => (yearEnds start (dayOf 2027 3 31) paid).map (·.year.toInt)) =
+        [[2023, 2024, 2025, 2026], [2023, 2024, 2026]] ∧
+      yearEnds start (dayOf 2024 5 31) [] = [] ∧
+      (yearEnds (dayOf 2025 6 1) (dayOf 2027 3 31) []).map (·.year.toInt) = [2026] := by decide +kernel
+
+/-- Pro nedeli 17. kvetna 2026 plati patecni kurz. Pondelni jeste ne, ctvrtecni jen podle vnitrniho predpisu. -/
+theorem quote_examples :
+    let event := dayOf 2026 5 17
+    [(14, false), (15, false), (17, false), (18, false), (14, true), (18, true)].map
+        (fun (d, own) => validQuote event (dayOf 2026 5 d) own) = [false, true, true, false, true, false] := by
+  decide +kernel
 
 /-- Platce od 15. kvetna. Dan ze sluzby z 10. kvetna patri identifikovane osobe za dny pred platcovstvim,
 ze sluzby z 20. kvetna uz platci. Samotna pozdejsi sluzba by identifikovanou osobu nezalozila. -/
 theorem role_examples :
     let payer := some (dayOf 2026 5 15)
-    let early : Service := ⟨dayOf 2026 5 10, none, false⟩
-    let late : Service := ⟨dayOf 2026 5 20, none, false⟩
-    (identifiedPeriods 2026 payer [early.supply, late.supply]).map
+    let early := dayOf 2026 5 10
+    let late := dayOf 2026 5 20
+    (identifiedPeriods 2026 payer [early, late]).map
         (fun p => (ymd p.start, ymd p.finish)) = [((2026, 5, 1), (2026, 5, 14))] ∧
       identifiedFrom payer none [late] = none := by decide +kernel
 
-attribute [law_rule] prepaid statusDay identifiedFrom liable taxDay registrationDeadline claimable identifiedPeriods
+attribute [law_rule] scope Step.amount validQuote prepaid completionDay yearEnds statusDay identifiedFrom liable events
+  registrationDeadline claimable ownCorrection identifiedPeriods
 
 end CzLaw.Dph.PrijateSluzby

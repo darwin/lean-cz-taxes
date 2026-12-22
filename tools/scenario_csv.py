@@ -24,26 +24,29 @@ COLUMNS = {
                 "nakup.jednotek nakup.castka nakup.castkaKc nakup.metodaKurzu nakup.ucet",
     "poplatky": "ucet den mena kurz jednotek castka castkaKc metodaKurzu",
     "prodeje": "druh datum vystaveno smluvniDen rezim mimoradnyProdejMajetku "
-               "sazba zarazeni puvod cena sDani vedlejsi sleva",
-    "nakupy": "datum vystaveno doruceno zaklad dan sazba ucel zaplaceno majetek puvodneCtvrtletne dodavatel plneni urcite",
+               "sazba zarazeni puvod cena sDani vedlejsi sleva odberatel dic plneni misto zahajeni "
+               "mena jednotek kurz denKurzu kurzPodlePredpisu",
+    "nakupy": "datum vystaveno doruceno zaklad dan sazba ucel zaplaceno majetek puvodneCtvrtletne dodavatel plneni urcite "
+              "misto zahajeni mena jednotek kurz denKurzu kurzPodlePredpisu",
     "opravy": "puvodni duvod datum zaklad vystaveno usili zjisteno doruceno spravnaSazba "
               "zaplaceno protistranaCtvrtletne puvodneCtvrtletne",
     "vyporadani": "obdobi datum odvod vratka",
-    "platby": "datum castka urcite sazba",
+    "platby": "datum castka urcite sazba castkaKc kurz denKurzu kurzPodlePredpisu",
     "uplatneni": "obdobi castka podano ctvrtletne",
 }
 BROKER_TABLES = {"udalosti", "poplatky", "kontrakty", "nakladyKontraktu", "zustatky", "pohyby",
                  "mezisoucty", "konecnePozice"}
 YEAR_TABLES = BROKER_TABLES - {"udalosti", "poplatky"}
-PARENTS = {"nakladyKontraktu": ("kontrakty", "udalost"),
-           "poplatky": ("udalosti", "prodej"), "platby": ("prodeje", "prodej"), "uplatneni": ("nakupy", "nakup")}
-CHILDREN = {table: child for child, (table, _) in PARENTS.items()}
+# Sloupec s ID rodice a tabulka, do ktere ukazuje. Platba patri prave k jednomu z nabizenych dokladu.
+PARENTS = {"nakladyKontraktu": {"udalost": "kontrakty"}, "poplatky": {"prodej": "udalosti"},
+           "platby": {"prodej": "prodeje", "nakup": "nakupy"}, "uplatneni": {"nakup": "nakupy"}}
 AMOUNTS = {"pocatek", "konec", "prijmy", "vydaje", "pocet",
            "pocetAkcii", "mnozstvi", "trzniHodnota2024", "castkaKc", "srazka", "srazkaKc", "jednotek", "kurz", "sazbaSmlouvy",
            "cena", "vedlejsi", "sleva", "zaklad", "dan", "castka", "odvod", "vratka"}
 FLAG_COLUMNS = {"definitivni", "budouciPrevod", "primeNabyti", "prirazeno", "bezPoplatku", "prostyZapocet", "sDani", "urcite", "majetek", "puvodneCtvrtletne", "ctvrtletne",
-                "mimoradnyProdejMajetku", "protistranaCtvrtletne"}
-DATES = {"obchod", "narok", "vyporadani", "den", "datum", "vystaveno", "smluvniDen", "doruceno", "zaplaceno", "usili", "zjisteno", "obdobi", "podano"}
+                "mimoradnyProdejMajetku", "protistranaCtvrtletne", "kurzPodlePredpisu"}
+DATES = {"obchod", "narok", "vyporadani", "den", "datum", "vystaveno", "smluvniDen", "doruceno", "zaplaceno", "usili", "zjisteno", "obdobi", "podano",
+         "zahajeni", "denKurzu"}
 
 
 def cell(column, text, site, key):
@@ -92,10 +95,8 @@ def table_rows(raw, name, table):
         raise Source(name).error("Tabulka musí být v UTF-8.") from None
     first = text.lstrip("\r\n").partition("\n")[0]
     reader = csv.reader(io.StringIO(text, newline=""), delimiter=";" if ";" in first else ",", strict=True)
-    required = ["id"]
-    if table in PARENTS:
-        required.append(PARENTS[table][1])
-    allowed = set(COLUMNS[table].split() + required)
+    links = list(PARENTS.get(table, ()))
+    allowed = {"id", *links, *COLUMNS[table].split()}
     header = []
     count = 0
     try:
@@ -115,16 +116,21 @@ def table_rows(raw, name, table):
                     if column in header:
                         raise site.error("Opakovaný sloupec v hlavičce CSV.", column)
                     header.append(column)
-                for key in required:
-                    if key not in header:
-                        raise start.error("Chybí povinný sloupec v hlavičce CSV.", key)
+                if "id" not in header:
+                    raise start.error("Chybí povinný sloupec v hlavičce CSV.", "id")
+                if links and not set(links) & set(header):
+                    raise start.error("Chybí povinný sloupec v hlavičce CSV.", " nebo ".join(links))
                 continue
             if len(row) != len(header):
                 raise replace(start, column=min(len(row), len(header)) + 1).error(
                     f"Řádek CSV má {len(row)} polí, hlavička má {len(header)}.")
             cells = {key: (token.strip(), replace(start, column=i))
                      for i, (key, token) in enumerate(zip(header, row), 1)}
-            for key in required:
+            filled = [key for key in links if key in cells and cells[key][0]]
+            if len(filled) > 1:
+                raise cells[filled[1]][1].error(f"Vyplňte jen jeden ze sloupců {', '.join(filled)}.", filled[1])
+            # Bez vyplneneho rodice ukazeme na prvni prazdnou bunku, kam patri.
+            for key in ["id", *(filled or [key for key in links if key in cells][:1])]:
                 value, site = cells[key]
                 if not re.fullmatch(KEY, value):
                     raise site.error("ID začíná písmenem a obsahuje jen písmena bez diakritiky, číslice a _.", key)
@@ -158,9 +164,9 @@ def import_csv(fields, key, site, token, root, fingerprints, subjects):
         prefix = ledger
         name, position = cells.pop("id")
         if table in PARENTS:
-            parent, column = PARENTS[table]
-            target, link = cells.pop(column)
-            prefix += f".{parent}.{target}"
+            linked_to = {column: cells.pop(column) for column in PARENTS[table] if column in cells}
+            column, (target, link) = next((c, entry) for c, entry in linked_to.items() if entry[0])
+            prefix += f".{PARENTS[table][column]}.{target}"
             fields.csv_links.setdefault(prefix, original(link, prefix))
         record = f"{prefix}.{table}.{name}"
         position = original(position, record)

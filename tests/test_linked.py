@@ -687,6 +687,27 @@ varianta Smlouva z Bez smlouvy
         self.assertIn("eva · Identifikovaná osoba od 2026-11-20, přihláška do 2026-12-07",
                       list(linked_report.transfers(result["varianty"][0])))
 
+    def test_exported_services(self):
+        """Sluzba firmy pro zakaznika z EU zvysi jeji vysledek bez dane a do hlaseni. Zakaznik neni v planu."""
+        plan = example("obchod")
+        plan["varianty"].pop()
+        seller = plan["varianty"][0]["udaje"]["atelier"]
+        seller["dph"]["zahrnuto"] = False
+        before = compute(plan)["varianty"][0]["firmy"]["atelier"]
+        shared = deepcopy(plan)
+        study = dict(id="studie", druh="sluzba", odberatel="registrovanyVEu", dic="DE123456789", plneni="sluzbaPodleOdberatele",
+                     datum="2026-11-20", cena=5000, platby=[dict(datum="2026-12-10", castka=5000)])
+        seller["dph"]["prodeje"].append(study)
+        row, = compute(plan)["varianty"]
+        after = row["firmy"]["atelier"]
+        self.assertEqual((after["vysledek"], after["tokDph"]), (before["vysledek"] + 5000, before["tokDph"] + 5000))
+        self.assertIn("atelier · Souhrnné hlášení 2026-11-01 až 2026-11-30  DE123456789  kód 3  počet 1  hodnota 5 000 Kč  "
+                      "lhůta 2026-12-28", [line.replace("\u00a0", " ") for line in linked_report.transfers(row)])
+        sold = shared["varianty"][0]["udaje"]["atelier"]["dph"]["prodeje"][0]
+        sold.update(odberatel="registrovanyVEu", plneni="nemovitost", misto="tuzemsko")
+        with self.assertRaisesRegex(ValueError, "zahraničnímu odběrateli nelze propojit"):
+            compute(shared)
+
     def test_vat_self_employed(self):
         plan = example("dite", names=["Klárku uplatňuje Jan"])
         values = plan["varianty"][0]["udaje"]

@@ -25,6 +25,8 @@
     "12d": {"nazev": "Řádek 12, daň", "model": "priznani[0].radky.12.dan"},
     "13z": {"nazev": "Řádek 13, základ", "model": "priznani[0].radky.13.zaklad"},
     "13d": {"nazev": "Řádek 13, daň", "model": "priznani[0].radky.13.dan"},
+    "21": {"nazev": "Řádek 21, hodnota", "model": "priznani[0].radky.21.hodnota"},
+    "26": {"nazev": "Řádek 26, hodnota", "model": "priznani[0].radky.26.hodnota"},
     "40z": {
       "nazev": "Řádek 40, základ",
       "model": "priznani[0].radky.40.zaklad"
@@ -476,6 +478,56 @@
       "vstup": {"rok": 2026, "platceOd": "2026-05-01", "nakupy": [{"id": "licence", "dodavatel": "registrovanyVEu", "plneni": "sluzbaPodleOdberatele", "datum": "2026-05-12", "ucel": "plny", "sazba": 21, "zaklad": 10000, "uplatneni": [{"obdobi": "2026-05-31", "castka": 2100}]}, {"id": "sluzbaA", "dodavatel": "registrovanyVEu", "plneni": "sluzbaPodleOdberatele", "datum": "2026-05-12", "ucel": "plny", "sazba": 12, "zaklad": 1000, "uplatneni": [{"obdobi": "2026-05-31", "castka": 120}]}, {"id": "reklama", "dodavatel": "ostatniNeusazeny", "plneni": "sluzbaPodleOdberatele", "datum": "2026-05-12", "ucel": "plny", "sazba": 21, "zaklad": 3000}, {"id": "sluzbaB", "dodavatel": "ostatniNeusazeny", "plneni": "sluzbaPodleOdberatele", "datum": "2026-05-12", "ucel": "plny", "sazba": 12, "zaklad": 500, "uplatneni": [{"obdobi": "2026-05-31", "castka": 60}]}]},
       "hodnoty": {"5z": 10000, "5d": 2100, "6z": 1000, "6d": 120, "12z": 3000, "12d": 630, "13z": 500, "13d": 60, "43z": 10000, "43d": 2100, "44z": 1500, "44d": 180, "46": 2280, "62": 2910, "63": 2280, "64": 630, "65": 0},
       "zadano": {"5z": 10000, "5d": 2100, "6z": 1000, "6d": 120, "12z": 3000, "12d": 630, "13z": 500, "13d": 60, "43z": 10000, "43d": 2100, "44z": 1500, "44d": 180}
+    },
+    {
+      "nazev": "Květen 2026, plátce se třemi službami pro rakouskou firmu",
+      "popis": "Na řádku 1 se zadal základ a daň, na řádcích 21 a 26 hodnoty. EPO dopočítalo řádky 62, 64 a 65. O místě plnění nerozhoduje.",
+      "obdobi": 2026,
+      "overeno": "2026-12-22",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "platceOd": "2026-05-01", "prodeje": [{"id": "konzultace", "druh": "sluzba", "odberatel": "registrovanyVEu", "dic": "ATU12345678", "plneni": "sluzbaPodleOdberatele", "datum": "2026-05-12", "cena": 50000}, {"id": "dohled", "druh": "sluzba", "odberatel": "registrovanyVEu", "plneni": "nemovitost", "misto": "jinyStatEU", "datum": "2026-05-20", "cena": 30000}, {"id": "projekt", "druh": "sluzba", "odberatel": "registrovanyVEu", "plneni": "nemovitost", "misto": "tuzemsko", "datum": "2026-05-28", "sazba": 21, "zarazeni": "Projektové práce", "puvod": "Smlouva", "cena": 40000, "sDani": false}]},
+      "hodnoty": {"1z": 40000, "1d": 8400, "21": 50000, "26": 30000, "62": 8400, "64": 8400, "65": 0},
+      "zadano": {"1z": 40000, "1d": 8400, "21": 50000, "26": 30000}
+    },
+    {
+      "nazev": "Květen 2026, plátce se službou zahraniční firmy k české nemovitosti",
+      "popis": "Na řádcích 12 a 43 se zadal základ a daň. EPO dopočítalo řádky 46 a 62 až 65.",
+      "obdobi": 2026,
+      "overeno": "2026-12-22",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "platceOd": "2026-05-01", "nakupy": [{"id": "oprava", "dodavatel": "registrovanyVEu", "plneni": "nemovitost", "datum": "2026-05-12", "ucel": "plny", "sazba": 21, "zaklad": 10000, "misto": "tuzemsko", "uplatneni": [{"obdobi": "2026-05-31", "castka": 2100}]}]},
+      "hodnoty": {"12z": 10000, "12d": 2100, "43z": 10000, "43d": 2100, "46": 2100, "62": 2100, "63": 2100, "64": 0, "65": 0},
+      "zadano": {"12z": 10000, "12d": 2100, "43z": 10000, "43d": 2100}
+    },
+    {
+      "nazev": "Květen 2026, identifikovaná osoba s přijatou i poskytnutou službou",
+      "popis": "Typ podávající osoby byl Identifikovaná osoba. Na řádku 5 se zadal základ a daň, na řádku 21 hodnota. EPO dopočítalo řádky 62, 64 a 65.",
+      "obdobi": 2026,
+      "overeno": "2026-12-22",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "prodeje": [{"id": "konzultace", "druh": "sluzba", "odberatel": "registrovanyVEu", "dic": "ATU12345678", "plneni": "sluzbaPodleOdberatele", "datum": "2026-05-12", "cena": 50000}], "nakupy": [{"id": "licence", "dodavatel": "registrovanyVEu", "plneni": "sluzbaPodleOdberatele", "datum": "2026-05-12", "ucel": "plny", "sazba": 21, "zaklad": 10000}]},
+      "hodnoty": {"5z": 10000, "5d": 2100, "21": 50000, "62": 2100, "64": 2100, "65": 0},
+      "zadano": {"5z": 10000, "5d": 2100, "21": 50000}
+    },
+    {
+      "nazev": "Leden 2026, plátce se slevami na prosincové služby",
+      "popis": "Záporné základy, daň a hodnota se zadaly na řádcích 12 a 21. EPO dopočítalo řádky 62, 64 a 65.",
+      "obdobi": 2026,
+      "overeno": "2026-12-22",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "platceOd": "2025-01-01", "prodeje": [{"id": "konzultace", "druh": "sluzba", "odberatel": "registrovanyVEu", "dic": "ATU12345678", "plneni": "sluzbaPodleOdberatele", "datum": "2025-12-10", "cena": 50000}], "nakupy": [{"id": "reklama", "dodavatel": "ostatniNeusazeny", "plneni": "sluzbaPodleOdberatele", "datum": "2025-12-10", "ucel": "bezNaroku", "sazba": 21, "zaklad": 10000}], "opravy": [{"id": "slevaA", "puvodni": "konzultace", "duvod": "sleva", "datum": "2026-01-15", "zaklad": 1000, "vystaveno": "2026-01-15", "usili": "2026-01-15"}, {"id": "slevaB", "puvodni": "reklama", "duvod": "sleva", "datum": "2026-01-15", "zaklad": 1000}]},
+      "hodnoty": {"12z": -1000, "12d": -210, "21": -1000, "62": -210, "64": 0, "65": 210},
+      "zadano": {"12z": -1000, "12d": -210, "21": -1000}
+    },
+    {
+      "nazev": "Leden 2026, identifikovaná osoba se slevou na prosincový software",
+      "popis": "Na řádku 5 se zadal záporný základ a daň. EPO přijalo typ Identifikovaná osoba a dopočítalo řádky 62, 64 a 65. Nadměrný odpočet vychází i bez nároku na odpočet.",
+      "obdobi": 2026,
+      "overeno": "2026-12-22",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "nakupy": [{"id": "licence", "dodavatel": "registrovanyVEu", "plneni": "sluzbaPodleOdberatele", "datum": "2025-12-10", "ucel": "plny", "sazba": 21, "zaklad": 10000}], "opravy": [{"id": "sleva", "puvodni": "licence", "duvod": "sleva", "datum": "2026-01-15", "zaklad": 1000}]},
+      "hodnoty": {"5z": -1000, "5d": -210, "62": -210, "64": 0, "65": 210},
+      "zadano": {"5z": -1000, "5d": -210}
     }
   ]
 }

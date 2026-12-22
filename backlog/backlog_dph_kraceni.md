@@ -7,5 +7,7 @@ nárokem a bez nároku.
   Vysvětlit, která plnění vstupují do čitatele a jmenovatele.
 - Zpracovat odhad, skutečné využití a vypořádání za poslední období roku. Zvlášť vyřešit první rok bez minulého
   koeficientu.
+- Přijmout osvobozenou [službu do zahraničí](../doc/dph.md#služby-do-zahraničí) u plátce. Rozlišit službu s nárokem na
+  odpočet a bez něj podle § 72 odst. 1.
 - Porovnat soukromé užití, osvobozený nájem a jejich kombinaci. Ověřit nulový jmenovatel, zaokrouhlení u zákonné hranice
   a shodu plného využití s původním výpočtem.

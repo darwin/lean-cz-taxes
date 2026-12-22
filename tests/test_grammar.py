@@ -211,13 +211,17 @@ class CatalogTests(unittest.TestCase):
                 ("zahranicniSubjekt", "role", "Linked/International", "let role ←"),
                 ("oprava", "duvod", "Vat/Corrections", 'code x "duvod"'),
                 ("nakup", "ucel", "Vat/Purchases", 'code a "ucel"'),
-                ("nakup", "dodavatel", "Vat/Purchases", 'code a "dodavatel"'),
-                ("nakup", "plneni", "Vat/Purchases", 'code a "plneni"')]:
+                ("nakup", "dodavatel", "Vat/CrossBorder", 'code a "dodavatel"'),
+                ("nakup", "plneni", "Vat/CrossBorder", 'code a "plneni"'),
+                ("nakup", "misto", "Vat/CrossBorder", 'code a "misto"'),
+                ("prodej", "odberatel", "Vat/CrossBorder", 'code a "odberatel"'),
+                ("prodej", "plneni", "Vat/CrossBorder", 'code a "plneni"'),
+                ("prodej", "misto", "Vat/CrossBorder", 'code a "misto"')]:
             with self.subTest(group=group, key=key):
                 allowed = lean_keys(module, marker)
-                if group == "nakup":
+                if group in ("nakup", "prodej"):
                     # Tyto volby jsou rozpoznane jen pro hlaseni, ze jsou mimo model.
-                    allowed -= {"smiseny", "sluzbaZvlastniMisto", "osvobozenaSluzba", "zbozi"}
+                    allowed -= {"smiseny", "zbozi"}
                 self.assertEqual(set(fields(self.catalog, group)[key]["hodnoty"]), allowed)
 
     def test_vocabulary(self):
@@ -296,9 +300,11 @@ class CatalogTests(unittest.TestCase):
         for table, columns in COLUMNS.items():
             entry = self.catalog["csv"][table]
             self.assertEqual(entry["sloupce"], columns.split())
-            parent, key = PARENTS.get(table, (None, None))
-            self.assertEqual(entry.get("rodic"), parent)
-            self.assertEqual(entry["povinne"], ["id", key] if key else ["id"])
+            links = PARENTS.get(table, {})
+            keys, parents = list(links), list(links.values())
+            self.assertEqual(entry.get("rodic"), parents if len(parents) > 1 else next(iter(parents), None))
+            self.assertEqual(entry["povinne"], ["id", *keys] if len(keys) == 1 else ["id"])
+            self.assertEqual(entry.get("praveJeden", []), keys if len(keys) > 1 else [])
 
     def test_grouped_income(self):
         manual = lookup(self.catalog, "varianta", "ostatni.derivaty.prijmy")
@@ -352,10 +358,10 @@ class CatalogTests(unittest.TestCase):
                 ("Employment", "prace vztahy slozky zdravotni doby potvrzeni"),
                 ("Company", "zmena polozky zalohy"),
                 ("Linked/Payments", "dppo"), ("Linked/Trusts", "platnost"),
-                ("Vat/Input", "platby"), ("Vat/Purchases", "uplatneni"), ("Vat/Returns", "vyporadani")]:
+                ("Vat/Purchases", "uplatneni"), ("Vat/Returns", "vyporadani")]:
             aliases = dict(zahajeniOsvc="zahajeni", zaplaceneZalohy="pausalniPlatby", vztahy="vztah",
                            slozky="slozka", zdravotni="kryti", doby="doba", zmena="zmenaFirmy", polozky="polozkaFirmy",
-                           zalohy="zalohaFirmy", platnost="platnostRoli", platby="platbaDph")
+                           zalohy="zalohaFirmy", platnost="platnostRoli")
             for key in names.split():
                 with self.subTest(module=module, field=key):
                     self.assertEqual(self.keys(aliases.get(key, key)), lean_keys(module, f'"{key}" ['))
@@ -378,12 +384,17 @@ class CatalogTests(unittest.TestCase):
                 ("plneniFondu", "Linked/Trusts", '".plneni." ++ event) data'),
                 ("zahranicniPlatba", "Linked/International", '".platby." ++ key) data'),
                 ("vyplata", "Linked/Payments", '".platby." ++ key) value'),
-                ("nakup", "Vat/Purchases", "def purchaseKeys"), ("oprava", "Vat/Corrections", "def correctionKeys")]:
+                ("oprava", "Vat/Corrections", "def correctionKeys")]:
             with self.subTest(group=group):
                 self.assertEqual(self.keys(group), lean_keys(module, marker))
         self.assertEqual(self.keys("zapocet"), lean_keys("Variants", '.zapocetZahranicniDane[{i}]" value') |
                          lean_keys("CreditInput", "def exactKeys"))
-        self.assertEqual(self.keys("prodej"), lean_keys("Vat/Input", "def saleKeys") | lean_keys("Vat/Input", "def itemKeys"))
+        quoted_keys = lean_keys("Vat/CrossBorder", "def quoteKeys")
+        cross = lean_keys("Vat/CrossBorder", "def crossKeys") | quoted_keys
+        self.assertEqual(self.keys("prodej"), lean_keys("Vat/Sales", "def saleKeys") | lean_keys("Vat/Input", "def itemKeys") | cross)
+        self.assertEqual(self.keys("nakup"), lean_keys("Vat/Purchases", "def purchaseKeys") | cross)
+        self.assertEqual(self.keys("rocniCast"), lean_keys("Vat/CrossBorder", '"rocniCasti" ([') | quoted_keys)
+        self.assertEqual(self.keys("platbaDph"), lean_keys("Vat/CrossBorder", "def paymentKeys") | quoted_keys)
         self.assertEqual(self.keys("ztrataFirmy"), lean_keys("Company", "def lossKeys") | lean_keys("Company", "(lossKeys ++ [\"stanovena\""))
         self.assertEqual(self.keys("rozhodnuti"), lean_keys("Linked/Payments", "let dates :=") |
                          lean_keys("Linked/Payments", "(dates ++"))
@@ -497,10 +508,10 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(rate["definice"]["hodnoty"], [10, 12, 15, 21])
         self.assertTrue(rate["znakProcenta"])
         self.assertIn("dph", rate["pravidla"])
-        self.assertEqual(rate["zdroje"]["prodej"], "model/CzTax/Vat/Input.lean")
+        self.assertEqual(rate["zdroje"]["prodej"], "model/CzTax/Vat/Sales.lean")
         relation = query("sverenskyFond", "majetek.zdroj.vztah.jan")
         self.assertEqual(relation["definice"]["hodnoty"], ["pribuzny", "domacnost"])
-        self.assertEqual(query("firma", "dph.platby")["csv"]["povinne"], ["id", "prodej"])
+        self.assertEqual(query("firma", "dph.platby")["csv"]["praveJeden"], ["prodej", "nakup"])
         self.assertNotIn("id", query("evidence", "dph.prodeje.servis")["pole"])
         self.assertIn("id", query("evidence", "dph.prodeje[]")["pole"])
         self.assertIn("castka", query("firma", "mzda.jan[3]")["pole"])

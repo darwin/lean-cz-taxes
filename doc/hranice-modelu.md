@@ -629,12 +629,13 @@ Vstupy · [Obrat pro registraci k DPH](plany.md#obrat-pro-registraci-k-dph)
 Krátký vstup `plneni` počítá obrat dosavadního neplátce z tuzemských zdanitelných služeb včetně přechodu do roku 2025.
 [Evidence dokladů](dph.md) sleduje tuzemskou osobu v letech 2020–2027 včetně přechodu mezi roky. Předchozí stav a rozhodnutí o
 dobrovolné registraci přebíráme ze vstupu. Neřešíme zrušení registrace ani návrat po ukončení činnosti. Z přeshraničních
-plnění počítáme jen [přijaté služby](#přijaté-služby-ze-zahraničí). Zahrnutí osvobozených plnění a mimořádného prodeje majetku řešíme pro obrat.
+plnění počítáme jen [služby](#služby-přes-hranice). Zahrnutí osvobozených plnění a mimořádného prodeje majetku řešíme pro obrat.
 [Finanční správa k plátcovství](https://financnisprava.gov.cz/cs/financni-sprava/novinky/novinky-2025/informace-ke-zmenam-v-platcovstvi-dph-2025)
 
 ### Doklady, odpočet a platby
 
-- Jen běžné tuzemské prodeje v Kč s doloženým zařazením do sazby a nákupy od jiného plátce.
+- Běžné tuzemské prodeje v Kč s doloženým zařazením do sazby a nákupy od jiného plátce. Další pravidla mají
+  [služby přes hranice](#služby-přes-hranice).
   Zda jde o dodání zboží podle § 13, nebo o službu, přebíráme z pole `druh`. Úplata je v penězích. Mimo model je
   použití pro soukromou potřebu a jiné plnění podle § 13 odst. 4 a 6 a § 14 odst. 3 a 4, nepeněžitá úplata, úplata ve
   virtuálním aktivu (základ podle § 36 odst. 6) a poukazy včetně opravy odpočtu podle § 74 odst. 3.
@@ -646,7 +647,8 @@ plnění počítáme jen [přijaté služby](#přijaté-služby-ze-zahraničí).
   tehdejší období. Bez údaje o podání předpokládáme podání po konci období do uplynutí
   lhůty. Mimo model zůstává poměrný a krácený odpočet, omezení vybraných vozidel, změny nároku
   při registraci a neuhrazené pohledávky. Nabídka přiznání pokrývá
-  řádky 1, 2, 5, 6, 12, 13, 40, 41, 43, 44, 46 a 62 až 65. Nezahrnuje doplňující řádky majetku, osvobození ani hlášení.
+  řádky 1, 2, 5, 6, 12, 13, 21, 26, 40, 41, 43, 44, 46 a 62 až 65. Nezahrnuje doplňující řádky majetku, osvobození ani
+  kontrolní hlášení.
 - Zálohu na nákup, který se neuskuteční a peníze se nevrátí (§ 74 odst. 2), lze opravit jako
   [storno](dph.md#opravy). U zálohy do konce roku 2024 počítáme lhůtu tří let od období dodavatele, ne od
   pozdějšího doručení dokladu, a opravu po ní výpočet odmítne. Pozdější zálohy se do lhůty v podporovaných
@@ -664,23 +666,34 @@ plnění počítáme jen [přijaté služby](#přijaté-služby-ze-zahraničí).
   zaokrouhlených na koruny, skutečné platby zůstávají v haléřích. Výplata může vyžadovat
   financování z jiných peněz. [Otevřené otázky](otazky.md#15-zaokrouhlení-a-přechod-na-plátcovství-dph)
 
-### Přijaté služby ze zahraničí
+### Služby přes hranice
 
-Vstupy · [Služby ze zahraničí](dph.md#služby-ze-zahraničí) · Roky 2020 až 2027
+Vstupy · [Služby ze zahraničí](dph.md#služby-ze-zahraničí) · [Služby do zahraničí](dph.md#služby-do-zahraničí) · Roky 2020 až 2027
 
-- Příjemcem je podnikatel se sídlem v tuzemsku, který službu koupil pro své podnikání a nemá provozovnu v jiném státě.
-  Službu poskytne osoba neusazená v tuzemsku. Obojí i místo plnění podle § 9 odst. 1 přebíráme ze vstupu.
-  Služby se zvláštním místem plnění (§ 10 až 10d), osvobozené služby, pořízení a dovoz zboží výpočet odmítne.
-- Základ zadáváte v Kč. Kurz ke dni vzniku povinnosti přiznat daň (§ 4 odst. 8) nedohledáme ani neověříme.
-  Služba má jedinou úplatu a trvá nejdéle dvanáct měsíců. Dílčí platby předem ani zdanění
-  ke konci roku u delších služeb (§ 24 odst. 4) neřešíme.
-- Opravu služby, ze které daň přiznal příjemce, výpočet odmítne, včetně slevy, storna a změny základu.
-- Registraci identifikované osoby neumíme zrušit. Pořízení zboží z jiného členského státu ani poskytnutí služby do EU
-  jako další důvody jejího vzniku (§ 6g a § 6i) nesledujeme. Dřívější postavení doložte v `identifikovanaOd`.
+- Podnikatel má sídlo v tuzemsku a nemá provozovnu v jiném státě. Postavení protistrany, druh služby i místo plnění
+  u výjimek podle § 10 až 10d přebíráme ze vstupu. Další výjimky (§ 9a a § 10e až 10k) a digitální služby
+  spotřebitelům z jiného státu (§ 10i) nepočítáme. Přeprava osob přes více států potřebuje samostatný doklad za
+  každý úsek. Pořízení, dodání a dovoz zboží výpočet odmítne.
+- Osvobození služby přebíráme ze vstupu. Osvobozenou službu plátce s místem mimo tuzemsko odmítneme, protože by měnila
+  jeho nárok na odpočet. Službu osvobozenou ve státě odběratele zapište jako `osvobozenaSluzba`, do hlášení pak nepatří.
+- Registraci identifikované osoby neumíme zrušit a pořízení zboží z jiného členského státu jako důvod jejího vzniku
+  (§ 6g) nesledujeme. Dřívější postavení doložte v `identifikovanaOd`.
 - Stane-li se identifikovaná osoba během měsíce plátcem, vedeme její daň v samostatném přiznání.
   Výslovný úřední postup jsme nenašli. [Otázka 19](otazky.md#19-měsíc-ve-kterém-se-identifikovaná-osoba-stane-plátcem)
+- Kurz ani jeho zdroj neověřujeme. Kontrolujeme jen, že jde o poslední kurz vyhlášený do dne povinnosti.
+  Pevný kurz podle vnitřního předpisu přijmeme s výslovným `kurzPodlePredpisu`.
+- Úhrn plateb vyšší než cena nepočítáme, původní cenu upraví oprava. U služeb delších než dvanáct měsíců posuzujeme
+  do konce roku 2024 každý 31. prosinec podle plateb přijatých do tohoto dne. Velikost ročních částí dokládá vstup.
+- Opravu daně přiznané příjemcem počítáme stejně u plátce i identifikované osoby. Od roku 2025 ji § 42 pro
+  identifikovanou osobu výslovně popisuje jen u zboží. Opravu odmítneme, když část daně vznikla identifikované osobě
+  a část už plátci s odpočtem.
+- Na řádek 26 dáváme všechny ostatní služby plátce s místem mimo tuzemsko. Od roku 2025 váže § 24a odst. 1 písm. a) tuto
+  povinnost na související nákupy s nárokem na odpočet. Výše daně se tím nemění.
+- Souhrnné hlášení obsahuje jen služby s kódem 3. Dodání nebo přemístění zboží do EU by čtvrtletního plátce převedlo na
+  měsíční hlášení (§ 102 odst. 6), výpočet ho nezná. Počet plnění je počet záloh, vyúčtování a oprav v období. Následné
+  hlášení po opravě chyby ani kontrolní hlášení model nesestavuje.
 - V daňové evidenci započteme neodečtenou daň v haléřích do výdajů dnem prvního vypořádání přiznání. Zaplacená částka
-  v celých korunách se může o haléře lišit. Kontrolní hlášení plátce model nesestavuje.
+  v celých korunách se může o haléře lišit. Kurzové rozdíly v účetnictví firmy neúčtujeme.
 
 ## Lhůty a splatnost
 

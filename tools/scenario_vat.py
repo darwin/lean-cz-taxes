@@ -4,11 +4,14 @@ from decimal import Decimal
 import re
 
 from model_cli import run_model
-from scenario_csv import BROKER_TABLES, CHILDREN, COLUMNS, PARENTS
+from presentation import display
+from scenario_csv import BROKER_TABLES, COLUMNS, PARENTS
 from scenario_values import KEY
 
 
 TABLES = tuple(name for name in COLUMNS if name not in PARENTS and name not in BROKER_TABLES)
+# Seznamy uvnitr dokladu, ktere lze zapsat pojmenovanymi radky. Rocni casti nemaji vlastni tabulku CSV.
+NESTED = {"prodeje": ("platby", "rocniCasti"), "nakupy": ("platby", "uplatneni", "rocniCasti")}
 ROW = re.compile(rf"((?:{KEY}\.)?dph\.({'|'.join(TABLES)}))\.({KEY})(?:\.({KEY})(?:\.({KEY}))?)?")
 
 
@@ -20,7 +23,7 @@ def row_names(sources, base):
         if not match:
             continue
         path, table, name, column, child = match.groups()
-        if column and CHILDREN.get(table) == column:
+        if column in NESTED.get(table, ()):
             if not child:
                 continue
             path, name = f"{path}.{name}.{column}", child
@@ -64,11 +67,11 @@ def as_list(part, path, table, records):
             source = next((site for k, site in part.sources.items()
                            if k == key + ".id" or k.startswith(key + ".id.")), part.site)
             raise source.error("ID je už v názvu řádku. Pole id vynechte.", key)
-        child = CHILDREN.get(table)
-        if child and isinstance(row.get(child), dict):
-            if len(row) == 1:
-                site = part.inputs.csv_links.get(key, part.site)
-                raise site.error("K těmto položkám chybí doklad se stejným ID.", key)
+        nested = [child for child in NESTED.get(table, ()) if isinstance(row.get(child), dict)]
+        if nested and len(row) == len(nested):
+            site = part.inputs.csv_links.get(key, part.site)
+            raise site.error("K těmto položkám chybí doklad se stejným ID.", key)
+        for child in nested:
             row[child] = as_list(part, f"{key}.{child}", child, row[child])
         if table in ("prodeje", "nakupy", "opravy"):
             row = {"id": name, **row}
@@ -137,19 +140,34 @@ def calculate(data, forms=False):
     return {"rok": data["rok"], "varianty": result, "vstup": {"rok": data["rok"], "varianty": inputs}}
 
 
+def assumed(vat):
+    """Doklady, u kterych model okolnost jen predpoklada."""
+    for kind, table in (("Prodej", "prodeje"), ("Nákup", "nakupy")):
+        for entry in vat[table]:
+            if "predpoklad" in entry:
+                field = "dodavatel" if table == "nakupy" else "misto" if entry["rezim"] == "mimoTuzemsko" else "odberatel"
+                yield kind, f"dph.{table}.{entry['id']}.{field}", entry
+
+
 def status_lines(vat):
-    """Identifikovana osoba a nakupy, u kterych model dodavatele jen predpoklada."""
+    """Identifikovana osoba, souhrnna hlaseni a doklady s predpokladem."""
     lines = []
     if who := vat.get("identifikovanaOsoba"):
         lines.append(f"Identifikovaná osoba od {who['od']}" + (f" do {who['do']}" if who["do"] else "") +
                      (f", přihláška do {who['prihlaskaDo']}" if who["prihlaskaDo"] else ""))
-    return lines + [f"Nákup {p['id']} · {p['predpoklad']}" for p in vat["nakupy"] if "predpoklad" in p]
+    return lines + report_lines(vat) + [f"{kind} {entry['id']} · {entry['predpoklad']}" for kind, _, entry in assumed(vat)]
 
 
-def supplier_notices(vat, prefix=""):
-    """Predpoklady o dodavateli pro kontrolu uplnosti."""
-    return [dict(id="dph.dodavatel", druh="predpoklad", pole=f"{prefix}dph.nakupy.{p['id']}.dodavatel", zprava=p["predpoklad"])
-            for p in vat["nakupy"] if "predpoklad" in p]
+def report_lines(vat):
+    return [f"Souhrnné hlášení {report['od']} až {report['do']}  {row['dic']}  kód {row['kod']}  "
+            f"počet {row['pocet']}  hodnota {display(row['hodnota'])} Kč  lhůta {report['lhuta']['den']}"
+            for report in vat.get("souhrnnaHlaseni", []) for row in report["radky"]]
+
+
+def assumption_notices(vat, prefix=""):
+    """Predpoklady o dodavateli a miste plneni pro kontrolu uplnosti."""
+    return [dict(id="dph." + ("dodavatel" if field.endswith(".dodavatel") else "mistoPlneni"), druh="predpoklad",
+                 pole=prefix + field, zprava=entry["predpoklad"]) for _, field, entry in assumed(vat)]
 
 
 def checked(data, purpose, notes, skipped=()):
@@ -160,7 +178,7 @@ def checked(data, purpose, notes, skipped=()):
     items = [dict(rok=data["rok"], nazev=v["nazev"], oddil=i, uplne=True, srovnatelne=True,
                   hodnota=v["penize"]["tok"]) for i, v in enumerate(result["varianty"])]
     notices = [dict(n, rok=data["rok"], nazev=v["nazev"], index=i)
-               for i, v in enumerate(result["varianty"]) for n in supplier_notices(v)]
+               for i, v in enumerate(result["varianty"]) for n in assumption_notices(v)]
     control = dict(ucel="dph", uplne=True, srovnatelne=True, polozky=items, upozorneni=notices)
     review.annotate(control, notes, skipped)
     return dict(result, druh="dph", kontrola=control)

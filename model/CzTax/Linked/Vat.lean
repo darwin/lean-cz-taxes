@@ -28,6 +28,8 @@ private def verify (ledgers : List Ledger) (l : Ledger) (id other : String) : Ex
   let read (v : Json) (key : String) := (v.getObjVal? key).toOption.getD .null
   if !(read purchase "dodavatel").isNull then
     throw s!"{path}: službu od dodavatele neusazeného v tuzemsku nelze propojit s tuzemským prodejem"
+  if (read sale "odberatel").getStr?.toOption.getD "tuzemsky" != "tuzemsky" then
+    throw s!"{path}: prodej zahraničnímu odběrateli nelze propojit s tuzemským nákupem"
   if read sale "uskutecneni" != read purchase "datum" ||
       ["sazba", "zaklad", "dan"].any (fun k => read sale k != read purchase k) then
     throw s!"{path}: datum plnění, sazba, základ a daň musí souhlasit"

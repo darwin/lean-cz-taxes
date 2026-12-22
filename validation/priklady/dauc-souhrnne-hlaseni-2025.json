@@ -1,0 +1,35 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "DAUČ, Kdy se podává souhrnné hlášení (12. 3. 2025), příklady 3 a 4 na služby pro firmy z EU",
+    "url": "https://www.dauc.cz/clanky/14889/kdy-se-podava-souhrnne-hlaseni"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "21": {"nazev": "Řádek 21 přiznání, hodnota", "model": "priznani[5].radky.21.hodnota"},
+    "hodnota": {"nazev": "Celková hodnota v souhrnném hlášení", "model": "souhrnnaHlaseni[0].radky[0].hodnota"},
+    "kod": {"nazev": "Kód plnění v souhrnném hlášení", "model": "souhrnnaHlaseni[0].radky[0].kod"}
+  },
+  "priklady": [
+    {
+      "nazev": "IT služba pro německou firmu",
+      "popis": "Plátce od 1. února 2023 poskytl službu za 80 000 Kč firmě s německým DIČ. Červnový den a DIČ jsou zvolené pro běh modelu.",
+      "obdobi": 2025,
+      "overeno": "2026-12-22",
+      "obdobiModelu": 2025,
+      "vstup": {"rok": 2025, "platceOd": "2023-02-01", "prodeje": [{"id": "sluzba", "druh": "sluzba", "odberatel": "registrovanyVEu", "dic": "DE123456789", "plneni": "sluzbaPodleOdberatele", "datum": "2025-06-10", "cena": 80000}]},
+      "hodnoty": {"21": 80000, "kod": 3, "hodnota": 80000},
+      "zadano": {"21": 80000}
+    },
+    {
+      "nazev": "Marketing pro polskou firmu v červnu 2024",
+      "popis": "Služba za 1 000 000 Kč patří na řádek 21 i do hlášení. Úrok z prodlení 50 000 Kč se nevykazuje, proto ve vstupu není. Den v měsíci a DIČ jsou zvolené pro běh modelu.",
+      "obdobi": 2024,
+      "overeno": "2026-12-22",
+      "obdobiModelu": 2024,
+      "vstup": {"rok": 2024, "platceOd": "2023-02-01", "prodeje": [{"id": "sluzba", "druh": "sluzba", "odberatel": "registrovanyVEu", "dic": "PL1234567890", "plneni": "sluzbaPodleOdberatele", "datum": "2024-06-10", "cena": 1000000}]},
+      "hodnoty": {"21": 1000000, "kod": 3, "hodnota": 1000000},
+      "zadano": {"21": 1000000}
+    }
+  ]
+}

@@ -115,41 +115,56 @@ def correction (rate : Int) (openAmount : Amount) (value : Rat) (decrease : Bool
   let change := invoiced false (price rate false value 0 0)
   if !decrease then change else if value == openAmount.base then openAmount.neg else change.neg
 
-/-- Kdo plneni uskutecnil. U osoby neusazene v tuzemsku rozlisujeme, zda je registrovana k dani v jinem
-clenskem state, protoze priznani pro ni ma jine radky. -/
-inductive Supplier where
-  | domestic | registered | unestablished
-  deriving BEq, Repr
+/-- Ktere radky priznani plneni pouzije. Tuzemske plneni, sluzba podle § 9 odst. 1 od osoby registrovane k dani
+v jinem clenskem state a ostatni sluzby od osoby neusazene v tuzemsku, ze kterych dan priznava prijemce.
+Posledni dve jsou vlastni sluzby s mistem plneni mimo tuzemsko, vykazane v souhrnnem hlaseni a ostatni. -/
+inductive Scope where
+  | domestic | member | foreign | reported | abroad
+  deriving DecidableEq, Repr
+
+/-- Dan priznava prijemce sluzby. -/
+def Scope.selfAssessed (s : Scope) : Bool := s == .member || s == .foreign
+
+/-- Vlastni sluzba bez ceske dane. -/
+def Scope.untaxed (s : Scope) : Bool := s == .reported || s == .abroad
 
 structure Record extends Posting where
   id : String
   input : Bool := false
   original : Option String := none
-  supplier : Supplier := .domestic
+  scope : Scope := .domestic
+  /-- DIC odberatele pro souhrnne hlaseni. -/
+  partner : Option String := none
   deriving Repr
 
 /-- § 100 a § 101. Radky 1, 2, 40 a 41 tuzemskych plneni, 5 a 6 sluzeb podle § 9 odst. 1 od osoby registrovane
 k dani v jinem clenskem state, 12 a 13 od ostatnich neusazenych osob a 43 a 44 odpoctu dane, kterou priznal prijemce.
+Na radky 21 a 26 patri vlastni sluzby s mistem plneni mimo tuzemsko.
 -- MODEL: [vat.lines] vstup pouze s plnym odpoctem, samostatne soucty po sazbach.
 -- Cele koruny podle pokynu k priznani DPHDP3, matematicky po secteni radku. -/
 def line (r : Record) : Nat :=
-  let standard := match r.supplier, r.input with
-    | .domestic, false => 1
-    | .registered, false => 5
-    | .unestablished, false => 12
-    | .domestic, true => 40
-    | _, true => 43
-  standard + (if r.rate == standardRate then 0 else 1)
+  let shift := if r.rate == standardRate then 0 else 1
+  match r.scope, r.input with
+  | .reported, _ => 21
+  | .abroad, _ => 26
+  | .domestic, false => 1 + shift
+  | .member, false => 5 + shift
+  | .foreign, false => 12 + shift
+  | .domestic, true => 40 + shift
+  | _, true => 43 + shift
 
 /-- Radky dane na vystupu v poradi tiskopisu. -/
 def outputLines : List Nat := [1, 2, 5, 6, 12, 13]
+/-- Radky hodnoty plneni bez dane v poradi tiskopisu. -/
+def valueLines : List Nat := [21, 26]
 /-- Radky naroku na odpocet v poradi tiskopisu. -/
 def inputLines : List Nat := [40, 41, 43, 44]
 
-/-- Kazdy doklad patri prave na jeden ze sledovanych radku, na vystupu nebo u odpoctu podle sveho smeru. -/
-theorem line_known (r : Record) : line r ∈ if r.input then inputLines else outputLines := by
-  unfold line inputLines outputLines
-  cases r.supplier <;> cases r.input <;> by_cases h : r.rate == standardRate <;> simp [h]
+/-- Kazdy doklad patri prave na jeden ze sledovanych radku podle druhu plneni a sveho smeru. -/
+theorem line_known (r : Record) :
+    line r ∈ if r.scope.untaxed then valueLines else if r.input then inputLines else outputLines := by
+  unfold line Scope.untaxed valueLines inputLines outputLines
+  cases r.scope <;> cases r.input <;> by_cases h : r.rate == standardRate <;> simp [h]
 
 def lineAmount (rs : List Record) (n : Nat) : Amount :=
   sum ((rs.filter (fun r => line r == n)).map (·.amount))
@@ -170,6 +185,17 @@ def balance (rs : List Record) : Balance :=
 theorem exclusive (rs : List Record) : (balance rs).own = 0 ∨ (balance rs).excess = 0 := by
   simp only [balance, pos]
   omega
+
+/-- Vlastni sluzba s mistem plneni mimo tuzemsko nemeni dan ani odpocet v priznani. -/
+theorem untaxed_neutral (r : Record) (rs : List Record) (h : r.scope.untaxed = true) :
+    balance (r :: rs) = balance rs := by
+  have known := line_known r
+  simp only [h, ite_true, valueLines, List.mem_cons, List.not_mem_nil, or_false] at known
+  have skip (n : Nat) (hn : n ≠ 21 ∧ n ≠ 26) : lineAmount (r :: rs) n = lineAmount rs n := by
+    have : (line r == n) = false := by
+      rcases known with k | k <;> simp [k] <;> omega
+    simp [lineAmount, this]
+  simp [balance, outputLines, inputLines, skip]
 
 /-- § 2a odst. 1 pism. a) bod 3 a § 7a odst. 1 pism. c) ZDP. Jen tuzemska registrace k DPH. -/
 def flatAllowed (s : Status) (year : Int) : Bool :=

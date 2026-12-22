@@ -639,21 +639,90 @@
     {
       "predpis": "235/2004 Sb.",
       "misto": "§ 108 odst. 3 písm. a) bod 1",
-      "cil": [
-        "§ 10",
-        "§ 10a",
-        "§ 10b",
-        "§ 10c",
-        "§ 10d"
-      ],
-      "duvod": "Přijmeme jen službu se základním pravidlem podle § 9 odst. 1. Zvláštní pravidlo pro místo plnění výpočet odmítne."
+      "cil": "§ 10ba",
+      "od": "2025-01-01",
+      "duvod": "Pravidlo platí pro příjemce, který není osobou povinnou k dani. V modelu službu přijímá podnikatel."
     },
     {
       "predpis": "235/2004 Sb.",
-      "misto": "§ 108 odst. 3 písm. a) bod 1",
-      "cil": "§ 10ba",
+      "misto": "§ 24a odst. 3",
+      "cil": [
+        "§ 24a odst. 1 písm. b)",
+        "§ 24a odst. 1 písm. c)"
+      ],
       "od": "2025-01-01",
-      "duvod": "Přijmeme jen službu se základním pravidlem podle § 9 odst. 1. Zvláštní pravidlo pro místo plnění výpočet odmítne."
+      "duvod": "Dodání zboží přes hranice je mimo model."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 24a odst. 4",
+      "cil": [
+        "§ 24a odst. 1 písm. b)",
+        "§ 24a odst. 1 písm. c)"
+      ],
+      "od": "2025-01-01",
+      "duvod": "Dodání zboží přes hranice je mimo model."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": [
+        "§ 24a odst. 3",
+        "§ 24a odst. 4"
+      ],
+      "cil": "§ 24a odst. 1 písm. f)",
+      "od": "2025-01-01",
+      "duvod": "Osvobozenou službu plátce s místem plnění mimo tuzemsko výpočet odmítne."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 42 odst. 6",
+      "cil": [
+        "§ 42 odst. 3 písm. b)",
+        "§ 42 odst. 3 písm. c)",
+        "§ 42 odst. 3 písm. d)"
+      ],
+      "duvod": "Reorganizace a konkurs jsou mimo model."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 42 odst. 6",
+      "cil": [
+        "§ 42 odst. 3 písm. e)",
+        "§ 42 odst. 3 písm. f)"
+      ],
+      "od": "2025-01-01",
+      "duvod": "Restrukturalizační plán je mimo model."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 42 odst. 12",
+      "cil": [
+        "§ 42 odst. 2",
+        "§ 42 odst. 9"
+      ],
+      "od": "2023-09-23",
+      "do": "2024-01-01",
+      "duvod": "Reorganizace, restrukturalizace a stavění lhůty po dobu sporu jsou mimo model."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 42 odst. 12",
+      "cil": "§ 42 odst. 4",
+      "od": "2023-09-23",
+      "do": "2024-01-01",
+      "duvod": "Den vystavení opravného dokladu zadává vstup, náležitosti dokladu model neposuzuje."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 74 odst. 1",
+      "cil": "§ 74 odst. 2",
+      "duvod": "Propadlou zálohu lze zadat jako storno, postup a omezení popisují hranice modelu."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 74 odst. 1",
+      "cil": "§ 74 odst. 3",
+      "duvod": "Poukazy jsou mimo model."
     }
   ],
   "presunute": [
@@ -731,6 +800,33 @@
       "od": "2023-09-23",
       "do": "2024-01-01",
       "duvod": "Dvě snížené sazby 15 a 10 % se od roku 2024 sloučily do jedné ve výši 12 %. Každou cituje vlastní deklarace."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 24a odst. 4 písm. a)",
+      "cil": "§ 24a odst. 2 písm. b)",
+      "deklarace": "CzLaw.Dph.PoskytnuteSluzby.ownYearEnds",
+      "od": "2024-01-01",
+      "do": "2025-01-01",
+      "duvod": "Do konce roku 2024 tato slova vymezovala i službu delší než 12 měsíců. Od roku 2025 platí odstavec 4 pro každou službu podle odstavce 1."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 42 odst. 12",
+      "cil": "§ 42 odst. 11",
+      "deklarace": "CzLaw.Dph.PrijateSluzby.ownCorrection",
+      "od": "2023-09-23",
+      "do": "2023-01-01",
+      "duvod": "Odstavec o opravě přijaté služby se v roce 2023 dvakrát přečísloval, obsah zůstal."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 42 odst. 12",
+      "cil": "§ 42 odst. 13",
+      "deklarace": "CzLaw.Dph.PrijateSluzby.ownCorrection",
+      "od": "2023-01-01",
+      "do": "2023-09-23",
+      "duvod": "Odstavec o opravě přijaté služby se v roce 2023 dvakrát přečísloval, obsah zůstal."
     }
   ],
   "zmenene": [
@@ -915,6 +1011,40 @@
       "od": "2019-04-24",
       "do": "2021-01-01",
       "duvod": "Od roku 2021 se text o zaokrouhlení zkrátil, směr nahoru na celé koruny zůstal."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 10b odst. 1",
+      "od": "2024-01-01",
+      "do": "2025-01-01",
+      "duvod": "Od roku 2025 má služba pro osobu nepovinnou k dani vlastní § 10ba. Vstup podnikatele na akci zůstal v místě jejího konání."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": [
+        "§ 24 odst. 4",
+        "§ 24 odst. 4 písm. a)"
+      ],
+      "od": "2024-01-01",
+      "do": "2025-01-01",
+      "duvod": "Od roku 2025 se první kalendářní rok dlouhé služby vynechá a výjimka se posuzuje za každý rok zvlášť."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 24a odst. 4",
+      "od": "2024-01-01",
+      "do": "2025-01-01",
+      "duvod": "Od roku 2025 se pravidlo pro konec roku týká každé služby podle odstavce 1, nejen služby v souhrnném hlášení."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": [
+        "§ 4 odst. 8 písm. a)",
+        "§ 4 odst. 8 písm. b)"
+      ],
+      "od": "2024-01-01",
+      "do": "2025-01-01",
+      "duvod": "Novela od roku 2025 přeskupila zdroje kurzu a doplnila měny, které centrální banky denně nevyhlašují."
     }
   ]
 }

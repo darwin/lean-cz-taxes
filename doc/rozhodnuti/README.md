@@ -49,6 +49,7 @@ a co z rozhodnutí plyne pro práci s modelem.
 | 0036 | 2026-12-22 | [České názvy vstupů a stálý výstup překladu](0036-2026-12-22-nazvy-scenaru.md) |
 | 0037 | 2026-12-22 | [Evidence nálezů v odkazech mezi ustanoveními](0037-2026-12-22-odkazy-ustanoveni.md) |
 | 0038 | 2026-12-22 | [Daň ze služeb ze zahraničí](0038-2026-12-22-prijate-sluzby.md) |
+| 0039 | 2026-12-22 | [Služby přes hranice](0039-2026-12-22-sluzby-pres-hranice.md) |
 
 ## Jak vznikla první sada
 

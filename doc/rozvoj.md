@@ -51,6 +51,7 @@ a dodavateli zbude 8 100 Kč. Obě částky jsou před daní z příjmů a pojis
 Prosincová služba uhrazená v lednu tak může vstoupit do prosincového přiznání a výnosů
 firmy, zatímco v peněžním toku a příjmech OSVČ se projeví v lednu.
 [Zahraniční software](../examples/scenare/dph-software.md) za 10 000 Kč přijde neplátce o 2 100 Kč dráž než plátce.
+Ze [tří služeb pro rakouskou firmu](../examples/scenare/dph-konzultace-eu.md) vstoupí do obratu jen projekt pražského bytu.
 
 ## Jak propojit výpočty
 
