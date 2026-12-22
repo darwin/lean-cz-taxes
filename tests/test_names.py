@@ -260,6 +260,25 @@ class NameTests(ScenarioCase):
             snapshots.create(data, {}, views=True, strict=True)
         self.assertIn("$.roky[1].zmeny." + written, str(error.exception))
 
+    def test_multiple_year_errors_in_json(self):
+        source = self.root / "roky.json"
+        example = compile_document(EXAMPLES / "premie.md")
+        for nested in (True, False):
+            with self.subTest(event=nested):
+                data = input_names(example.data, czech=True)
+                statement = data["roky"][1]["zmeny"]["investicniVypis"]
+                fields = statement["kontrakty"]["zavreni"] if nested else statement
+                fields.update(preklepA=1, preklepB=2)
+                source.write_text(money_json(data), encoding="utf-8")
+                result = self.cli("snimek", "vytvor", source, "--vyklady", "--striktni", "--json", error=True)
+                issue, = json.loads(result)["chyby"]
+                lines = issue["zprava"].splitlines()
+                self.assertEqual(len(lines), 2)
+                for line, name in zip(lines, ("preklepA", "preklepB")):
+                    suffix = (".kontrakty.zavreni." if nested else ".") + name
+                    self.assertIn("roky[1].broker" + suffix + ":", line)
+                    self.assertIn("(cesta $.roky[1].zmeny.investicniVypis" + suffix + ")", line)
+
     def test_csv_and_inheritance(self):
         table = self.root / "broker.csv"
         table.write_text(FUTURES, encoding="utf-8")

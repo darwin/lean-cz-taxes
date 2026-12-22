@@ -100,15 +100,28 @@ def reconcile(entries, notes=None, *, comparing=False):
     return entries
 
 
-def broker_message(message, root):
-    """Samostatny vypocet zacina v $.broker. Pro dohledani bunky obnovime cestu v puvodnim scenari."""
-    text = message.removeprefix("chyba: ")
-    return "\n".join(root + line[1:] if line.startswith("$.broker") else line for line in text.split("\n"))
+def broker_message(message, entries, index, owner, series):
+    """Samostatna kontrola zacina v $.broker. Kazde hlaseni spojime s jeho vlastnim polem."""
+    def locate(line):
+        if not line.startswith("$.broker"):
+            return line
+        path = line[2:].partition(":")[0].partition(" ")[0]
+        source = index
+        if series and path.startswith("broker.kontrakty."):
+            # Sdilena udalost patri do jedineho zdrojoveho roku.
+            event = path.split(".", 3)[2]
+            for record in entries[index].get("historie", ()):
+                if owner == record["subjekt"] and event == record["udalost"]:
+                    source = next(i for i, entry in enumerate(entries) if entry["rok"] == record["puvod"])
+                    break
+        entry = entries[source]
+        root = f"roky[{source}]" if series else f"$.varianty[{source}]"
+        if "udaje" in entry["vlastni"]:
+            root += f".udaje.{owner}"
+        written = original_path(people(entry)[owner], path)
+        return root + line[1:] + (f" (cesta {written})" if written else "")
 
-
-def audit_root(entry, index, owner, series):
-    root = f"roky[{index}]" if series else f"$.varianty[{index}]"
-    return f"{root}.udaje.{owner}" if "udaje" in entry["vlastni"] else root
+    return "\n".join(locate(line) for line in message.removeprefix("chyba: ").split("\n"))
 
 
 def skipped_message(item, entries, index, owner, series):
@@ -120,18 +133,7 @@ def skipped_message(item, entries, index, owner, series):
             reason = "$.broker.kontrakty." + reason
         else:
             reason = "$.broker.kontrakty: " + reason
-    path = reason.removeprefix("$.").split(":", 1)[0].split(" ", 1)[0]
-    if series:
-        # Chybejici udaj u sdilene udalosti patri do jedineho zdrojoveho roku.
-        for record in entries[index].get("historie", ()):
-            event = "broker.kontrakty." + record["udalost"]
-            if owner == record["subjekt"] and (path == event or path.startswith(event + ".")):
-                index = next(i for i, entry in enumerate(entries) if entry["rok"] == record["puvod"])
-                break
-    root = audit_root(entries[index], index, owner, series)
-    written = original_path(people(entries[index])[owner], path)
-    message = f"{broker_message(reason, root)} (kontrakt {item['kontrakt']})."
-    return message + (f" (cesta {written})" if written else "")
+    return broker_message(f"{reason} (kontrakt {item['kontrakt']}).", entries, index, owner, series)
 
 
 def checks(data, notes, subjects, *, include_cash=False, strict_errors=None):
@@ -155,15 +157,14 @@ def checks(data, notes, subjects, *, include_cash=False, strict_errors=None):
                 continue
             prefix = (key + "." if linked else "") + "broker."
             origin = {path: site for path, site in entry.get("zdroje", {}).items() if path.startswith(prefix)}
-            root = audit_root(entry, i, key, series)
             try:
                 audit = run_model(dict(rok=entry["rok"], broker=broker), "kontrakty", parse_float=Decimal)
             except ValueError as error:
-                raise ValueError(broker_message(str(error), root)) from None
+                raise ValueError(broker_message(str(error), entries, i, key, series)) from None
             if strict_errors is not None:
                 strict_errors.extend(skipped_message(v, entries, i, key, series) for v in audit["vynechane"])
                 cash = audit["hotovost"]
-                strict_errors.extend(broker_message(m, root) for m in cash["chyby"] + cash["kPosouzeni"])
+                strict_errors.extend(broker_message(m, entries, i, key, series) for m in cash["chyby"] + cash["kPosouzeni"])
             yield dict(rok=entry["rok"], nazev=entry["vlastni"].get("nazev", str(entry["rok"])),
                        subjekt=key, puvod=origin, historie=entry.get("historie", []), **audit)
 
