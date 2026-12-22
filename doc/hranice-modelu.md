@@ -628,8 +628,9 @@ Vstupy · [Obrat pro registraci k DPH](plany.md#obrat-pro-registraci-k-dph)
 
 Krátký vstup `plneni` počítá obrat dosavadního neplátce z tuzemských zdanitelných služeb včetně přechodu do roku 2025.
 [Evidence dokladů](dph.md) sleduje tuzemskou osobu v letech 2020–2027 včetně přechodu mezi roky. Předchozí stav a rozhodnutí o
-dobrovolné registraci přebíráme ze vstupu. Neřešíme zrušení registrace, návrat po ukončení činnosti ani přeshraniční
-režimy. Zahrnutí osvobozených plnění a mimořádného prodeje majetku řešíme pro obrat. [Finanční správa k plátcovství](https://financnisprava.gov.cz/cs/financni-sprava/novinky/novinky-2025/informace-ke-zmenam-v-platcovstvi-dph-2025)
+dobrovolné registraci přebíráme ze vstupu. Neřešíme zrušení registrace ani návrat po ukončení činnosti. Z přeshraničních
+plnění počítáme jen [přijaté služby](#přijaté-služby-ze-zahraničí). Zahrnutí osvobozených plnění a mimořádného prodeje majetku řešíme pro obrat.
+[Finanční správa k plátcovství](https://financnisprava.gov.cz/cs/financni-sprava/novinky/novinky-2025/informace-ke-zmenam-v-platcovstvi-dph-2025)
 
 ### Doklady, odpočet a platby
 
@@ -644,8 +645,8 @@ režimy. Zahrnutí osvobozených plnění a mimořádného prodeje majetku řeš
 - Uplatnění plného nároku lze rozložit. Dřívější čerpání je nutné doložit. U přenosu nároku z let 2020 až 2024 rozhoduje
   tehdejší období. Bez údaje o podání předpokládáme podání po konci období do uplynutí
   lhůty. Mimo model zůstává poměrný a krácený odpočet, omezení vybraných vozidel, změny nároku
-  při registraci, neuhrazené pohledávky a vstupy se samovyměřením. Nabídka přiznání pokrývá
-  řádky 1, 2, 40, 41, 46 a 62 až 65. Nezahrnuje doplňující řádky majetku, osvobození ani hlášení.
+  při registraci a neuhrazené pohledávky. Nabídka přiznání pokrývá
+  řádky 1, 2, 5, 6, 12, 13, 40, 41, 43, 44, 46 a 62 až 65. Nezahrnuje doplňující řádky majetku, osvobození ani hlášení.
 - Zálohu na nákup, který se neuskuteční a peníze se nevrátí (§ 74 odst. 2), lze opravit jako
   [storno](dph.md#opravy). U zálohy do konce roku 2024 počítáme lhůtu tří let od období dodavatele, ne od
   pozdějšího doručení dokladu, a opravu po ní výpočet odmítne. Pozdější zálohy se do lhůty v podporovaných
@@ -662,6 +663,24 @@ režimy. Zahrnutí osvobozených plnění a mimořádného prodeje majetku řeš
   U dílčích inkas rozdělujeme zbývající DPH poměrně. Přímé daně počítáme z ročních částek
   zaokrouhlených na koruny, skutečné platby zůstávají v haléřích. Výplata může vyžadovat
   financování z jiných peněz. [Otevřené otázky](otazky.md#15-zaokrouhlení-a-přechod-na-plátcovství-dph)
+
+### Přijaté služby ze zahraničí
+
+Vstupy · [Služby ze zahraničí](dph.md#služby-ze-zahraničí) · Roky 2020 až 2027
+
+- Příjemcem je podnikatel se sídlem v tuzemsku, který službu koupil pro své podnikání a nemá provozovnu v jiném státě.
+  Službu poskytne osoba neusazená v tuzemsku. Obojí i místo plnění podle § 9 odst. 1 přebíráme ze vstupu.
+  Služby se zvláštním místem plnění (§ 10 až 10d), osvobozené služby, pořízení a dovoz zboží výpočet odmítne.
+- Základ zadáváte v Kč. Kurz ke dni vzniku povinnosti přiznat daň (§ 4 odst. 8) nedohledáme ani neověříme.
+  Služba má jedinou úplatu a trvá nejdéle dvanáct měsíců. Dílčí platby předem ani zdanění
+  ke konci roku u delších služeb (§ 24 odst. 4) neřešíme.
+- Opravu služby, ze které daň přiznal příjemce, výpočet odmítne, včetně slevy, storna a změny základu.
+- Registraci identifikované osoby neumíme zrušit. Pořízení zboží z jiného členského státu ani poskytnutí služby do EU
+  jako další důvody jejího vzniku (§ 6g a § 6i) nesledujeme. Dřívější postavení doložte v `identifikovanaOd`.
+- Stane-li se identifikovaná osoba během měsíce plátcem, vedeme její daň v samostatném přiznání.
+  Výslovný úřední postup jsme nenašli. [Otázka 19](otazky.md#19-měsíc-ve-kterém-se-identifikovaná-osoba-stane-plátcem)
+- V daňové evidenci započteme neodečtenou daň v haléřích do výdajů dnem prvního vypořádání přiznání. Zaplacená částka
+  v celých korunách se může o haléře lišit. Kontrolní hlášení plátce model nesestavuje.
 
 ## Lhůty a splatnost
 

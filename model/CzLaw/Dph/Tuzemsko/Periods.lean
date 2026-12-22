@@ -59,7 +59,7 @@ def periods (r : Regime) (start : Option PlainDate) : List Period :=
 def deadline (p : Period) : Deadline := .of (p.finish.addDays 25)
 
 /-- § 73 odst. 3 a cl. II bod 1 zakona c. 461/2024 Sb.
--- MODEL: [vat.claim] jen tuzemska plneni od jineho platce, bez samovymereni.
+-- MODEL: [vat.claim] jen tuzemska plneni od jineho platce. Dan, kterou priznal prijemce, ma vlastni pravidlo.
 -- U naroku do konce roku 2024 je rozhodna tehdejsi delka zdanovaciho obdobi. -/
 def claimLimit (taxDay : PlainDate) (oldQuarter : Bool) : PlainDate :=
   if taxDay.year.toInt < 2025 then
@@ -115,17 +115,41 @@ def correction (rate : Int) (openAmount : Amount) (value : Rat) (decrease : Bool
   let change := invoiced false (price rate false value 0 0)
   if !decrease then change else if value == openAmount.base then openAmount.neg else change.neg
 
+/-- Kdo plneni uskutecnil. U osoby neusazene v tuzemsku rozlisujeme, zda je registrovana k dani v jinem
+clenskem state, protoze priznani pro ni ma jine radky. -/
+inductive Supplier where
+  | domestic | registered | unestablished
+  deriving BEq, Repr
+
 structure Record extends Posting where
   id : String
   input : Bool := false
   original : Option String := none
+  supplier : Supplier := .domestic
   deriving Repr
 
-/-- § 100 a § 101. Vazba na radky 1, 2, 40 a 41 tuzemskeho priznani.
+/-- § 100 a § 101. Radky 1, 2, 40 a 41 tuzemskych plneni, 5 a 6 sluzeb podle § 9 odst. 1 od osoby registrovane
+k dani v jinem clenskem state, 12 a 13 od ostatnich neusazenych osob a 43 a 44 odpoctu dane, kterou priznal prijemce.
 -- MODEL: [vat.lines] vstup pouze s plnym odpoctem, samostatne soucty po sazbach.
 -- Cele koruny podle pokynu k priznani DPHDP3, matematicky po secteni radku. -/
 def line (r : Record) : Nat :=
-  (if r.input then 40 else 1) + (if r.rate == standardRate then 0 else 1)
+  let standard := match r.supplier, r.input with
+    | .domestic, false => 1
+    | .registered, false => 5
+    | .unestablished, false => 12
+    | .domestic, true => 40
+    | _, true => 43
+  standard + (if r.rate == standardRate then 0 else 1)
+
+/-- Radky dane na vystupu v poradi tiskopisu. -/
+def outputLines : List Nat := [1, 2, 5, 6, 12, 13]
+/-- Radky naroku na odpocet v poradi tiskopisu. -/
+def inputLines : List Nat := [40, 41, 43, 44]
+
+/-- Kazdy doklad patri prave na jeden ze sledovanych radku, na vystupu nebo u odpoctu podle sveho smeru. -/
+theorem line_known (r : Record) : line r ∈ if r.input then inputLines else outputLines := by
+  unfold line inputLines outputLines
+  cases r.supplier <;> cases r.input <;> by_cases h : r.rate == standardRate <;> simp [h]
 
 def lineAmount (rs : List Record) (n : Nat) : Amount :=
   sum ((rs.filter (fun r => line r == n)).map (·.amount))
@@ -139,8 +163,8 @@ structure Balance where
 /-- § 4 odst. 1, § 72 a § 101. Rady 62 az 65. -/
 def balance (rs : List Record) : Balance :=
   let vat (n : Nat) := rounded (lineAmount rs n).tax
-  let output := vat 1 + vat 2
-  let deducted := vat 40 + vat 41
+  let output := (outputLines.map vat).sum
+  let deducted := (inputLines.map vat).sum
   ⟨output, deducted, pos (output - deducted), pos (deducted - output)⟩
 
 theorem exclusive (rs : List Record) : (balance rs).own = 0 ∨ (balance rs).excess = 0 := by

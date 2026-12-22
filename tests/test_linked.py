@@ -10,6 +10,7 @@ from fixtures.scenario import EXAMPLES, UNSIGNED_DPP, ScenarioCase
 
 import household
 import linked
+import linked_report
 import linked_years
 from model_cli import run_model, money_json
 from scenarios import compile_document, ScenarioError
@@ -654,6 +655,37 @@ varianta Smlouva z Bez smlouvy
         item["zaplaceno"] = "2027-01-06"
         with self.assertRaisesRegex(ValueError, "úhradu"):
             compute(plan)
+
+    def test_foreign_services(self):
+        """Zahranicni sluzba firmy vstoupi do jejiho vysledku i s dani, ktere se nezbavi odpoctem."""
+        plan = example("obchod")
+        plan["varianty"].pop()
+        buyer = plan["varianty"][0]["udaje"]["dilna"]
+        buyer["dph"]["zahrnuto"] = False
+        before = compute(plan)["varianty"][0]["firmy"]["dilna"]
+        software = dict(id="licence", dodavatel="ostatniNeusazeny", plneni="sluzbaPodleOdberatele", datum="2026-11-20",
+                        zaplaceno="2026-11-20", zaklad=1000, sazba=21, ucel="bezNaroku")
+        buyer["dph"]["nakupy"].append(software)
+        after = compute(plan)["varianty"][0]["firmy"]["dilna"]
+        self.assertEqual((after["vysledek"], after["tokDph"]), (before["vysledek"] - 1210, before["tokDph"] - 1000))
+        shared = deepcopy(plan)
+        shared["varianty"][0]["udaje"]["dilna"]["dph"]["nakupy"][0].update(
+            dodavatel="registrovanyVEu", plneni="sluzbaPodleOdberatele", dan=0)
+        with self.assertRaisesRegex(ValueError, "nelze propojit s tuzemským prodejem"):
+            compute(shared)
+        def assumed():
+            control = linked.calculate(plan, "auto", ["dilna"], False)["kontrola"]
+            return [n["pole"] for n in control["upozorneni"] if n["id"] == "dph.dodavatel"]
+        self.assertEqual(assumed(), [])
+        buyer["dph"]["nakupy"][1] = dict(id="nejasny", datum="2026-11-20", zaklad=1000, dan=0, sazba=21, ucel="bezNaroku")
+        self.assertEqual(assumed(), ["dilna.dph.nakupy.nejasny.dodavatel"])
+        family = example("dite", names=["Klárku uplatňuje Jan"])
+        family["varianty"][0]["udaje"]["eva"].update(
+            osvc=dict(zivnost=5000, vydaje="skutecne", skutecneVydaje=0), dph=dict(zahrnuto=False, nakupy=[dict(software, zaklad=10000)]))
+        result = linked.calculate(family, "auto", ["eva"], False)
+        self.assertEqual(result["varianty"][0]["osoby"]["eva"]["dph"]["identifikovanaOsoba"]["prihlaskaDo"], "2026-12-07")
+        self.assertIn("eva · Identifikovaná osoba od 2026-11-20, přihláška do 2026-12-07",
+                      list(linked_report.transfers(result["varianty"][0])))
 
     def test_vat_self_employed(self):
         plan = example("dite", names=["Klárku uplatňuje Jan"])

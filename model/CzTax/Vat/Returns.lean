@@ -92,19 +92,24 @@ def rowJson (rs : List Record) (n : Nat) : Json :=
   Json.mkObj [("zaklad", toJson (rounded x.base)), ("dan", toJson (rounded x.tax)),
     ("doklady", toJson ((rs.filter (fun r => line r == n)).map recordJson))]
 
-def returnJson (records : List Record) (payments : List Transfer) (p : Period) : Json :=
+/-- Radky bezneho platce vypisujeme vzdy, ostatni sledovane radky jen s dokladem. -/
+def shown (rs : List Record) (n : Nat) : Bool := [1, 2, 40, 41].contains n || rs.any (line · == n)
+
+def returnJson (records : List Record) (payments : List Transfer) (p : Period) (identified := false) : Json :=
   let rs := records.filter (p.contains ·.date)
   let r := balance rs
   let before := balance (rs.filter (·.source != "chyba"))
   let movements := payments.filter (p.contains ·.period)
-  let lines := [1, 2, 40, 41].map fun n => (toString n, rowJson rs n)
-  Json.mkObj (periodFields p ++ [
+  let lines := ((outputLines ++ inputLines).filter (shown rs)).map fun n => (toString n, rowJson rs n)
+  -- Obdobi identifikovane osoby je cely mesic, i kdyz se behem nej stala platcem.
+  let due := deadline (if identified then containing p.start false else p)
+  Json.mkObj (periodFields p ++ (if identified then [("podava", toJson "identifikovanaOsoba")] else []) ++ [
     ("radky", Json.mkObj (lines ++ [("46", toJson r.deducted), ("62", toJson r.output), ("63", toJson r.deducted),
       ("64", toJson r.own), ("65", toJson r.excess)])), ("vystup", toJson r.output),
     ("odpocet", toJson r.deducted), ("vlastniDan", toJson r.own), ("nadmernyOdpocet", toJson r.excess),
     ("predOpravouChyb", toJson (before.output - before.deducted)),
     ("zmenaDodatecnym", toJson (r.output - r.deducted - (before.output - before.deducted))),
-    ("lhuta", deadlineJson (deadline p) ``deadline "§ 101 ZDPH, § 136 odst. 4 a § 135 odst. 3 DŘ"),
+    ("lhuta", deadlineJson due ``deadline "§ 101 ZDPH, § 136 odst. 4 a § 135 odst. 3 DŘ"),
     ("odvedeno", money (movements.map (·.paid)).sum), ("vraceno", money (movements.map (·.refund)).sum)])
 
 end CzTax.Vat

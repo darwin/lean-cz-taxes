@@ -1,0 +1,28 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Portál POHODA, přijetí služeb ze zahraničí z pohledu DPH (22. 5. 2020), příklad neplátce s reklamou od irské společnosti",
+    "url": "https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dph/prijeti-sluzeb-ze-zahranici-z-pohledu-dph/"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "vznik": {"nazev": "První den identifikované osoby", "model": "identifikovanaOsoba.od"},
+    "5z": {"nazev": "Řádek 5, základ", "model": "priznani[0].radky.5.zaklad"},
+    "5d": {"nazev": "Řádek 5, daň", "model": "priznani[0].radky.5.dan"},
+    "lhuta": {"nazev": "Poslední den pro přiznání i úhradu", "model": "priznani[0].lhuta.den"}
+  },
+  "priklady": [
+    {
+      "nazev": "Reklama od irské společnosti v květnu 2020",
+      "popis": "Neplátce přijal poslední květnový den reklamu za 1 000 Kč v základní sazbě. Daň přizná bez odpočtu. Použití v podnikání a nulový obrat za rok 2019 jsou zvolené pro běh modelu.",
+      "obdobi": 2020,
+      "overeno": "2026-12-22",
+      "obdobiModelu": 2020,
+      "vstup": {"rok": 2020, "obrat2019": [], "nakupy": [
+        {"id": "reklama", "dodavatel": "registrovanyVEu", "plneni": "sluzbaPodleOdberatele", "datum": "2020-05-31", "ucel": "plny", "sazba": 21, "zaklad": 1000}
+      ]},
+      "hodnoty": {"vznik": "2020-05-31", "5z": 1000, "5d": 210, "lhuta": "2020-06-25"},
+      "zadano": {"5z": 1000}
+    }
+  ]
+}

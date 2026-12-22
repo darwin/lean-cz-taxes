@@ -17,6 +17,14 @@
     },
     "2z": {"nazev": "Řádek 2, základ", "model": "priznani[0].radky.2.zaklad"},
     "2d": {"nazev": "Řádek 2, daň", "model": "priznani[0].radky.2.dan"},
+    "5z": {"nazev": "Řádek 5, základ", "model": "priznani[0].radky.5.zaklad"},
+    "5d": {"nazev": "Řádek 5, daň", "model": "priznani[0].radky.5.dan"},
+    "6z": {"nazev": "Řádek 6, základ", "model": "priznani[0].radky.6.zaklad"},
+    "6d": {"nazev": "Řádek 6, daň", "model": "priznani[0].radky.6.dan"},
+    "12z": {"nazev": "Řádek 12, základ", "model": "priznani[0].radky.12.zaklad"},
+    "12d": {"nazev": "Řádek 12, daň", "model": "priznani[0].radky.12.dan"},
+    "13z": {"nazev": "Řádek 13, základ", "model": "priznani[0].radky.13.zaklad"},
+    "13d": {"nazev": "Řádek 13, daň", "model": "priznani[0].radky.13.dan"},
     "40z": {
       "nazev": "Řádek 40, základ",
       "model": "priznani[0].radky.40.zaklad"
@@ -25,6 +33,10 @@
       "nazev": "Řádek 40, plný odpočet",
       "model": "priznani[0].radky.40.dan"
     },
+    "43z": {"nazev": "Řádek 43, základ", "model": "priznani[0].radky.43.zaklad"},
+    "43d": {"nazev": "Řádek 43, plný odpočet", "model": "priznani[0].radky.43.dan"},
+    "44z": {"nazev": "Řádek 44, základ", "model": "priznani[0].radky.44.zaklad"},
+    "44d": {"nazev": "Řádek 44, plný odpočet", "model": "priznani[0].radky.44.dan"},
     "46": {
       "nazev": "Celkový plný odpočet",
       "model": "priznani[0].radky.46"
@@ -434,6 +446,36 @@
         "40z": 0,
         "40d": 0
       }
+    },
+    {
+      "nazev": "Květen 2026, identifikovaná osoba se zahraničním softwarem",
+      "popis": "Typ podávající osoby byl Identifikovaná osoba. Na řádku 5 se zadal základ a daň, EPO dopočítalo řádky 62, 64 a 65. Řádky 46 a 63 zůstaly prázdné.",
+      "obdobi": 2026,
+      "overeno": "2026-12-22",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "nakupy": [{"id": "licence", "dodavatel": "registrovanyVEu", "plneni": "sluzbaPodleOdberatele", "datum": "2026-05-12", "ucel": "plny", "sazba": 21, "zaklad": 10000}]},
+      "hodnoty": {"5z": 10000, "5d": 2100, "62": 2100, "64": 2100, "65": 0},
+      "zadano": {"5z": 10000, "5d": 2100}
+    },
+    {
+      "nazev": "Květen 2026, plátce se stejným softwarem",
+      "popis": "Na řádcích 5 a 43 se zadal základ a daň. EPO dopočítalo řádky 46 a 62 až 65.",
+      "obdobi": 2026,
+      "overeno": "2026-12-22",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "platceOd": "2026-05-01", "nakupy": [{"id": "licence", "dodavatel": "registrovanyVEu", "plneni": "sluzbaPodleOdberatele", "datum": "2026-05-12", "ucel": "plny", "sazba": 21, "zaklad": 10000, "uplatneni": [{"obdobi": "2026-05-31", "castka": 2100}]}]},
+      "hodnoty": {"5z": 10000, "5d": 2100, "43z": 10000, "43d": 2100, "46": 2100, "62": 2100, "63": 2100, "64": 0, "65": 0},
+      "zadano": {"5z": 10000, "5d": 2100, "43z": 10000, "43d": 2100}
+    },
+    {
+      "nazev": "Květen 2026, služby z EU i ze třetí země v obou sazbách",
+      "popis": "Na řádcích 5, 6, 12, 13, 43 a 44 se zadaly základy a daně. Odpočet služby na řádku 12 zatím uplatněný není. EPO dopočítalo řádky 46 a 62 až 65. O zařazení služeb do sazeb nerozhoduje.",
+      "obdobi": 2026,
+      "overeno": "2026-12-22",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "platceOd": "2026-05-01", "nakupy": [{"id": "licence", "dodavatel": "registrovanyVEu", "plneni": "sluzbaPodleOdberatele", "datum": "2026-05-12", "ucel": "plny", "sazba": 21, "zaklad": 10000, "uplatneni": [{"obdobi": "2026-05-31", "castka": 2100}]}, {"id": "sluzbaA", "dodavatel": "registrovanyVEu", "plneni": "sluzbaPodleOdberatele", "datum": "2026-05-12", "ucel": "plny", "sazba": 12, "zaklad": 1000, "uplatneni": [{"obdobi": "2026-05-31", "castka": 120}]}, {"id": "reklama", "dodavatel": "ostatniNeusazeny", "plneni": "sluzbaPodleOdberatele", "datum": "2026-05-12", "ucel": "plny", "sazba": 21, "zaklad": 3000}, {"id": "sluzbaB", "dodavatel": "ostatniNeusazeny", "plneni": "sluzbaPodleOdberatele", "datum": "2026-05-12", "ucel": "plny", "sazba": 12, "zaklad": 500, "uplatneni": [{"obdobi": "2026-05-31", "castka": 60}]}]},
+      "hodnoty": {"5z": 10000, "5d": 2100, "6z": 1000, "6d": 120, "12z": 3000, "12d": 630, "13z": 500, "13d": 60, "43z": 10000, "43d": 2100, "44z": 1500, "44d": 180, "46": 2280, "62": 2910, "63": 2280, "64": 630, "65": 0},
+      "zadano": {"5z": 10000, "5d": 2100, "6z": 1000, "6d": 120, "12z": 3000, "12d": 630, "13z": 500, "13d": 60, "43z": 10000, "43d": 2100, "44z": 1500, "44d": 180}
     }
   ]
 }

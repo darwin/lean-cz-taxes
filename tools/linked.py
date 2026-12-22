@@ -6,6 +6,7 @@ from itertools import chain
 from cli_help import suggestion
 from model_cli import money_json, run_model, view_fields
 import review
+from scenario_vat import status_lines, supplier_notices
 from scenarios import ancestors, input_changes, leaves, within
 
 
@@ -110,6 +111,8 @@ def check(result, purpose, keys, notes=None, skipped=()):
                        f"Předpoklady v Kč – průměrná mzda {estimate['prumernaMzda']}, "
                        f"minimální mzda {estimate['minimalniMzda']}, rozhodný příjem dohody "
                        f"{estimate['rozhodnyPrijemDohody']}.", "pravidla.odhad", "predpoklad")
+            for entry in supplier_notices(who["dph"], key + ".") if who.get("dph") else ():
+                notice(entry["zprava"], entry["id"], entry["druh"], entry["pole"])
             for control in who.get("kontrolyDrzby", []):
                 if control["rezim"] in ("podminene", "poruseniDrzby"):
                     notice(f"Platba {control['id']} → {control['prijemce']}. " +
@@ -418,9 +421,11 @@ def vat_command(data, args):
             included = "již zahrnuto" if who["dphZahrnuto"] else "přeneseno z evidence"
             lines.append(f"  {k} · obrat {display(status['obrat'])} Kč · plátce od {status['platceOd'] or '—'} · "
                          f"tok {display(cash['tok'])} Kč · {included}")
+            lines += [f"    {line}" for line in status_lines(vat)]
             for period in vat["priznani"]:
                 lines.append(f"    {period['do']} · výstup {display(period['vystup'])} Kč · odpočet {display(period['odpocet'])} Kč · "
-                             f"odvod {display(period['vlastniDan'])} Kč · nadměrný odpočet {display(period['nadmernyOdpocet'])} Kč")
+                             f"odvod {display(period['vlastniDan'])} Kč · nadměrný odpočet {display(period['nadmernyOdpocet'])} Kč" +
+                             (" · identifikovaná osoba" if "podava" in period else ""))
         rows.append(dict(nazev=row["nazev"], platci=ledgers))
     return money_json(dict(rok=data["rok"], varianty=rows)) if args.json else "\n".join(lines)
 

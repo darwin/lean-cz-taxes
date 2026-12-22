@@ -629,6 +629,31 @@
       "misto": "§ 74 odst. 4",
       "cil": "§ 74 odst. 3",
       "duvod": "Poukazy jsou mimo model."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 108 odst. 3 písm. a) bod 1",
+      "cil": "§ 9a",
+      "duvod": "Pravidlo se týká příjemce se sídlem nebo provozovnou ve třetí zemi. Počítáme jen osobu se sídlem v tuzemsku."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 108 odst. 3 písm. a) bod 1",
+      "cil": [
+        "§ 10",
+        "§ 10a",
+        "§ 10b",
+        "§ 10c",
+        "§ 10d"
+      ],
+      "duvod": "Přijmeme jen službu se základním pravidlem podle § 9 odst. 1. Zvláštní pravidlo pro místo plnění výpočet odmítne."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 108 odst. 3 písm. a) bod 1",
+      "cil": "§ 10ba",
+      "od": "2025-01-01",
+      "duvod": "Přijmeme jen službu se základním pravidlem podle § 9 odst. 1. Zvláštní pravidlo pro místo plnění výpočet odmítne."
     }
   ],
   "presunute": [
@@ -869,6 +894,13 @@
       "od": "2024-01-01",
       "do": "2025-01-01",
       "duvod": "Od roku 2025 je lhůta pro odpočet dva kalendářní roky místo tří let."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 107 odst. 4",
+      "od": "2024-01-01",
+      "do": "2025-01-01",
+      "duvod": "Registrace identifikované osoby od roku 2025 zaniká ze zákona, do té doby ji rušil správce daně. Rozhodný den se nezměnil."
     },
     {
       "predpis": "187/2006 Sb.",

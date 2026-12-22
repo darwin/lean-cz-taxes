@@ -55,7 +55,7 @@ Důkazy najdete přímo u funkcí nebo v samostatném souboru, například [`The
 | Daň z příjmů | [Fyzické osoby](Zdp/Dpfo/), [paušální režim](Zdp/PausalniRezim/), [právnické osoby](Zdp/Dppo/), [odpisy](Zdp/Odpisy/), [mzdy a dohody](Zdp/Mzdy/) |
 | Zdravotní pojistné | [OSVČ](ZdravotniPojistne/Osvc/), [zaměstnanec](ZdravotniPojistne/Zamestnanec/), [osoba bez zdanitelných příjmů](ZdravotniPojistne/Obzp/) |
 | Sociální pojistné | [OSVČ](SocialniPojistne/Osvc/), [zaměstnanec](SocialniPojistne/Zamestnanec/) |
-| DPH | [Registrace](Dph/Registrace/), [doklady a přiznání](Dph/Tuzemsko/) |
+| DPH | [Registrace](Dph/Registrace/), [doklady a přiznání](Dph/Tuzemsko/), [služby ze zahraničí](Dph/PrijateSluzby/) |
 | Daňový řád | [Zaokrouhlování](DanovyRad/Rounding/), [lhůty](DanovyRad/Deadlines/) |
 
 Společné výpočty s částkami v Kč najdete v [`Basic.lean`](Basic.lean), podobu citací v

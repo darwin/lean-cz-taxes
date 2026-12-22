@@ -97,7 +97,7 @@ Každý druh přispívá do základu samostatně, pro příjmové testy se sčí
 | Vstupní JSON a varianty | [Vstupní pole](../model/CzTax/Input.lean), [profil a pojistné](../model/CzTax/Profile.lean), [odvození a výběr roku](../model/CzTax/Variants.lean) |
 | Mzdy a dohody | [Načtení rozpisu](../model/CzTax/Employment.lean) a [pravidla souběhů](../model/CzLaw/Zdp/Mzdy/) |
 | DPPO a výplata zisku | [Vstup firmy](../model/CzTax/Company.lean), [daň a ztráty](../model/CzLaw/Zdp/Dppo/), [odpisy](../model/CzLaw/Zdp/Odpisy/) |
-| Tuzemská DPH | [Evidence dokladů](../model/CzTax/Vat.lean), [vstupy a přiznání](../model/CzTax/Vat/), [výpočet](../model/CzLaw/Dph/Tuzemsko/) |
+| DPH | [Evidence dokladů](../model/CzTax/Vat.lean), [vstupy a přiznání](../model/CzTax/Vat/), [výpočet](../model/CzLaw/Dph/Tuzemsko/), [služby ze zahraničí](../model/CzLaw/Dph/PrijateSluzby/) |
 | Roční výpočet a výstup | [Sestavení výpočtu](../model/CzTax/Assessment.lean), [řádky](../model/CzTax/Rows.lean), [formát čísel](../model/CzTax/Format.lean), [data dokladu](../model/CzTax/Data.lean) |
 | Příkazy `berne-model` | [Vstupní bod](../model/Main.lean), [samostatné výpočty](../model/CzTax/Commands.lean) |
 | Zobrazení výsledků | [Názvy a jednotky](../tools/presentation.py), [terminál](../tools/scenario_views.py), [HTML](../tools/report_html.py) |

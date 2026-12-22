@@ -53,6 +53,10 @@ slevy § 35ba a § 35bb, daňové zvýhodnění a bonus § 35c a předepsanou da
   Pokud zálohy nepřesáhnou celkový základ, po vyúčtování se součet základů rovná základu zakázky
   (`settled_base`). V jednom [přiznání](../model/CzLaw/Dph/Tuzemsko/Periods.lean) nemohou současně
   vyjít kladná vlastní daň a kladný nadměrný odpočet (`exclusive`).
+- U [služby ze zahraničí](dph.md#služby-ze-zahraničí) je v den vzniku daně příjemce vždy plátcem nebo identifikovanou
+  osobou, ať má jakékoli další služby, platby předem a předchozí registraci
+  ([`always_liable`](../model/CzLaw/Dph/PrijateSluzby/Model.lean)). Plátci s plným nárokem odpočet přiznanou daň přesně
+  vyrovná (`neutral`), identifikované osobě žádný odpočet nevznikne (`no_deduction`).
 
 Rozsah jednotlivých vět je užší než celý výpočet. [Porovnání s formuláři a příklady](overeni.md#pokrytí-podle-roku)
 uvádí zvlášť, která čísla jsme ověřili na vnějších podkladech.

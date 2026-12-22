@@ -2,6 +2,15 @@
 
 ## 22. prosince 2026
 
+### Služby ze zahraničí v DPH
+
+- [Evidence DPH](doc/dph.md#služby-ze-zahraničí) spočítá daň ze softwaru, reklamy a dalších služeb koupených od firem
+  z jiného státu. Neplátci určí den, kdy se stal identifikovanou osobou, lhůtu přihlášky a přiznání jen za měsíce
+  s daní. Plátci daň přizná a podle zadaného uplatnění odečte. [Stejný software v obou rolích](examples/scenare/dph-software.md)
+- U nákupu doplňte `dodavatel` a `plneni`, při platbě předem i `urcite`. Dosavadní evidence platí beze změny.
+  Nákup s nulovou daní bez dodavatele model dál počítá jako tuzemský, nově na to ale upozorní v `over` i `dph`.
+  Dříve takto mohla bez upozornění projít i zahraniční faktura, ze které má daň odvést zákazník.
+
 ### České názvy ve scénářích
 
 - V Markdownu a JSON můžete psát `investicniVypis`, u propojené osoby také `tokZVypisu`.

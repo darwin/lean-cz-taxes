@@ -206,13 +206,16 @@ def vat_scenarios(data, args):
         state, cash = vat["konecRoku"], vat["penize"]
         start = state["platceOd"] or "nevzniká"
         lines += [name, f"Obrat {display(state['obrat'])} Kč, plátcovství od {start}",
-                  f"Fakturace {display(cash['fakturace'])} Kč, inkaso {display(cash['inkaso'])} Kč, tok {display(cash['tok'])} Kč"]
+                  f"Fakturace {display(cash['fakturace'])} Kč, inkaso {display(cash['inkaso'])} Kč, tok {display(cash['tok'])} Kč",
+                  *scenario_vat.status_lines(vat)]
         for period in vat["priznani"]:
             lines.append(f"{period['od']} až {period['do']}  výstup {display(period['vystup'])} Kč  "
                          f"odpočet {display(period['odpocet'])} Kč  daň {display(period['vlastniDan'])} Kč  "
-                         f"nadměrný odpočet {display(period['nadmernyOdpocet'])} Kč  lhůta {period['lhuta']['den']}")
-            for number in ("1", "2", "40", "41"):
-                for entry in period["radky"][number]["doklady"]:
+                         f"nadměrný odpočet {display(period['nadmernyOdpocet'])} Kč  lhůta {period['lhuta']['den']}" +
+                         ("  identifikovaná osoba" if "podava" in period else ""))
+            forms = {int(k): row for k, row in period["radky"].items() if isinstance(row, dict)}
+            for number, row in sorted(forms.items()):
+                for entry in row["doklady"]:
                     lines.append(f"  ř. {number}  {entry['id']}  {entry['druh']}  "
                                  f"základ {display(entry['zaklad'])} Kč  DPH {display(entry['dan'])} Kč")
         if args.formy:
@@ -343,7 +346,7 @@ def command_parser():
         epilog="Začněte příkazem ./berne porovnej examples/scenare/osvc.md. Návod najdete v doc/rychly-start.md.")
     parser.add_argument("--version", nargs=0, action=doctor.Version, help="verze, revize zdrojů a otisk sestaveného modelu")
     commands = parser.add_subparsers(dest="command", title="Příkazy", metavar="PŘÍKAZ")
-    vat = add_cli_command(commands, "dph", help="Vyčíslit tuzemskou DPH z dokladů a porovnat inkaso",
+    vat = add_cli_command(commands, "dph", help="Vyčíslit DPH z dokladů a porovnat inkaso",
                           epilog="Příklad: ./berne dph examples/scenare/dph.md --formy")
     vat.add_argument("file", type=Path, metavar="SCÉNÁŘ.md", help="cesta k hlavnímu dokumentu")
     add_option(vat, "root", type=Path, metavar="ADRESÁŘ", help="kořen pro vložené podklady")

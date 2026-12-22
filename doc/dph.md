@@ -1,6 +1,6 @@
 # Tuzemská DPH z dokladů
 
-[Ukázka evidence](../examples/dph.json) · [Dvě ceny stejné služby](../examples/scenare/dph.md) · [Hranice modelu](hranice-modelu.md#obrat-pro-registraci-k-dph)
+[Ukázka evidence](../examples/dph.json) · [Dvě ceny stejné služby](../examples/scenare/dph.md) · [Software ze zahraničí](#služby-ze-zahraničí) · [Hranice modelu](hranice-modelu.md#obrat-pro-registraci-k-dph)
 
 <!-- overit -->
 ```bash
@@ -162,7 +162,7 @@ servis;doplatek;18.06.2026;10100,00;
 | --- | --- |
 | [`dph.prodeje = csv dph/prodeje.csv`](../examples/scenare/dph/prodeje.csv) | [Prodej](#uskutečnění-a-zálohy) včetně ceny, sazby a původu |
 | [`dph.platby = csv dph/platby.csv`](../examples/scenare/dph/platby.csv) | `prodej`, `datum`, `castka`, případně `urcite` a `sazba` |
-| [`dph.nakupy = csv dph/nakupy.csv`](../examples/scenare/dph/nakupy.csv) | [Nákup](#odpočty-a-přiznání) s údaji o dokladu a použití |
+| [`dph.nakupy = csv dph/nakupy.csv`](../examples/scenare/dph/nakupy.csv) | [Nákup](#odpočty-a-přiznání) s údaji o dokladu a použití, případně [zahraniční službu](#služby-ze-zahraničí) |
 | [`dph.uplatneni = csv dph/uplatneni.csv`](../examples/scenare/dph/uplatneni.csv) | `nakup`, `obdobi`, `castka`, případně `podano` a `ctvrtletne` |
 | `dph.opravy = csv dph/opravy.csv` | [Oprava](#opravy) s odkazem `puvodni` na ID dokladu |
 | `dph.vyporadani = csv dph/vyporadani.csv` | `obdobi`, `datum` a právě jedno z polí `odvod`, `vratka` |
@@ -273,10 +273,64 @@ příznak `skupina`, den `nespolehlivyOd` a rok registrace. Pro další rok po r
 vzniku nespolehlivosti se od následujícího čtvrtletí počítá po měsících.
 
 Každé období v `priznani` uvádí začátek a konec, řádky 1, 2, 40 a 41 s jednotlivými doklady,
-součty 46 a 62 až 65, lhůtu podání a úhrady s posunem na pracovní den. I prázdné období
+součty 46 a 62 až 65, lhůtu podání a úhrady s posunem na pracovní den. [Služby ze zahraničí](#služby-ze-zahraničí)
+přidají řádky 5, 6, 12, 13, 43 a 44. I prázdné období plátce
 má přiznání. Do `vyporadani` patří skutečné platby s dnem uvnitř příslušného `obdobi`,
 dnem platby `datum` a buď částkou `odvod`, nebo `vratka`. Platba za prosinec může přijít
 v lednu. U přiznání je přiřazená prosinci, v toku připadne na leden.
+
+## Služby ze zahraničí
+
+Koupíte software, reklamu nebo přístup k aplikaci od firmy z jiného státu. Faktura přijde bez daně,
+protože ji má přiznat zákazník. To se týká i neplátce. Prvním takovým nákupem se stane identifikovanou osobou,
+daň odvede a odpočet nemá. Plátce daň v témže přiznání zpravidla přizná i odečte.
+
+<!-- overit -->
+```bash
+./berne dph examples/scenare/dph-software.md
+```
+
+[Příklad](../examples/scenare/dph-software.md) počítá stejnou licenci za 10 000 Kč s datem 12. května 2026.
+
+| | Neplátce | Plátce |
+| --- | --- | --- |
+| Přihláška k registraci | Do 27. května jako identifikovaná osoba | Už je registrován |
+| Přiznání za květen do 25. června | Řádek 5, daň 2 100 Kč | Řádky 5 a 43, daň i odpočet 2 100 Kč |
+| Přiznání za další měsíce | Jen když v nich vznikne další daň | Každý měsíc |
+| Kolik licence stojí | 12 100 Kč | 10 000 Kč |
+
+K běžným údajům nákupu přidejte tato pole. `dan` vynechte, dopočítá se ze `zaklad` v Kč a `sazba`.
+
+| Pole | Hodnota |
+| --- | --- |
+| `dodavatel` | `registrovanyVEu`, pokud má DIČ jiného členského státu, jinak `ostatniNeusazeny`. Výchozí je `tuzemsky`. |
+| `plneni` | `sluzbaPodleOdberatele`, tedy služba s místem plnění v sídle podnikatele, který ji koupil (§ 9 odst. 1) |
+| `datum` | Den poskytnutí služby. Den vystavení faktury nerozhoduje. |
+| `urcite` | Povinné při platbě před `datum`. Byla v den platby známa služba, sazba i místo plnění? |
+
+- Služby od firem s DIČ z EU patří na řádky 5 a 6, od ostatních na řádky 12 a 13. Mezi ostatní patří i firmy
+  z USA nebo ze Spojeného království. První řádek dvojice je pro základní sazbu, druhý pro sníženou.
+- Nejčastější služby pro podnikatele se řídí § 9 odst. 1. Zvláštní místo plnění mají například ubytování,
+  služby k nemovitosti, vstupné, přeprava osob nebo krátkodobý nájem auta (§ 10 až 10d). Ty výpočet odmítne
+  stejně jako zboží a osvobozené služby, třeba finanční nebo pojišťovací.
+- Zaplatíte-li předem, vzniká daň už dnem platby. Od roku 2025 se tím dnem neplátce stane i identifikovanou
+  osobou. Prosincová platba z roku 2024 za lednovou službu ještě rozhodovala jen u toho, kdo už byl registrován.
+- Pokud jste identifikovanou osobou z dřívějška nebo dobrovolně, uveďte první den v `identifikovanaOd`.
+  Lhůta přihlášky se pak nepočítá. Jinak den i lhůtu vrátí `identifikovanaOsoba`.
+- Obdobím identifikované osoby je vždy kalendářní měsíc. V `priznani` má takové období `podava: identifikovanaOsoba`.
+  Stane-li se během měsíce plátcem, uvidíte dvě přiznání rozdělená tímto dnem.
+- Odpočet zadejte v `uplatneni` jako u jiných nákupů. Doklad lze nahradit jiným důkazem, proto se `doruceno`
+  nevyžaduje, a obecná lhůta pro odpočet tu neplatí (§ 73 odst. 1 písm. b) a odst. 3).
+- Dodavateli zaplatíte jen `zaklad`. Daň pro stát zadejte do `vyporadani`. Firma má neodečtenou daň v nákladech spolu
+  se službou. V daňové evidenci vstoupí do výdajů až dnem prvního vypořádání daného přiznání.
+- Paušální režim podnikatele identifikovaná osoba neztrácí. `pausalMoznyDleDph` zůstává `true`.
+- Pokud dodavatel daň na faktuře účtoval, bral vás zpravidla jako spotřebitele. Kladnou částku v `dan` výpočet odmítne.
+  Nahlaste mu své DIČ a vyžádejte si opravený doklad.
+
+Nákup s nulovou daní bez pole `dodavatel` počítá výpočet jako tuzemský od neplátce a upozorní na to. Potvrďte ho
+zápisem `dodavatel = tuzemsky`, nebo doplňte údaje o zahraniční službě.
+
+Stejný postup popisuje [informace GFŘ pro řidiče s mobilní aplikací, strana 4](https://financnisprava.gov.cz/assets/cs/prilohy/Informace_GFR_k_danovemu_posouzeni_povinnosti_poskytovatelu_.pdf#page=4).
 
 ## Opravy
 

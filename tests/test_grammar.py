@@ -210,12 +210,14 @@ class CatalogTests(unittest.TestCase):
                 ("zdrojFondu", "zpusob", "Linked/Trusts", "let method ←"),
                 ("zahranicniSubjekt", "role", "Linked/International", "let role ←"),
                 ("oprava", "duvod", "Vat/Corrections", 'code x "duvod"'),
-                ("nakup", "ucel", "Vat/Purchases", 'code a "ucel"')]:
+                ("nakup", "ucel", "Vat/Purchases", 'code a "ucel"'),
+                ("nakup", "dodavatel", "Vat/Purchases", 'code a "dodavatel"'),
+                ("nakup", "plneni", "Vat/Purchases", 'code a "plneni"')]:
             with self.subTest(group=group, key=key):
                 allowed = lean_keys(module, marker)
                 if group == "nakup":
-                    # Smisene vyuziti je rozpoznano jen pro hlaseni, ze je mimo model.
-                    allowed.discard("smiseny")
+                    # Tyto volby jsou rozpoznane jen pro hlaseni, ze jsou mimo model.
+                    allowed -= {"smiseny", "sluzbaZvlastniMisto", "osvobozenaSluzba", "zbozi"}
                 self.assertEqual(set(fields(self.catalog, group)[key]["hodnoty"]), allowed)
 
     def test_vocabulary(self):

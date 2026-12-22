@@ -16,6 +16,7 @@ po `./berne sestav`. Pro vlastní údaje si [založte scénář mimo repozitář
 | Kolik má doplatit s.r.o.? | [Hospodářský rok](dppo.json) | [Výpočet DPPO](../doc/dppo.md) po odpisu, ztrátě a zaplacených zálohách |
 | Ze které firmy vyplatit zisk? | [Tři firmy a opce](scenare/vyplata.md) | Nejmenší hrubá výplata při daném cíli ve dvou výkladech |
 | Co se stane s cenou po registraci k DPH? | [Servis se zálohou](scenare/dph.md) | [Dvě ceny](../doc/dph.md), odpočet z dílů a skutečný odvod |
+| Kolik mě stojí software ze zahraničí? | [Neplátce a plátce](scenare/dph-software.md) | [Identifikovaná osoba](../doc/dph.md#služby-ze-zahraničí), lhůty, daň a odpočet |
 | Co změní prémie v ceně akcií? | [Přiřazení opce](scenare/prirazeni.md) | Nákup a prodej stejné dávky |
 | Kam patří lednový odkup? | [Prosincová prémie](scenare/premie.md) | Dva roky, dva kurzy a původní zdanění |
 | Sedí vypořádání opcí a futures? | [Kontrakty](scenare/kontrakty.md) | Platby a poplatky přiřazené podle ID |

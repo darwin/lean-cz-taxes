@@ -274,6 +274,8 @@ def quotes : List Quote := [
     "(6) Zjistil-li plátce, pro něhož se uskutečnilo plnění, že ve lhůtě pro opravu základu daně nastaly skutečnosti rozhodné pro provedení opravy základu daně, na základě kterých dojde ke zvýšení uplatněného odpočtu daně, je oprávněn uplatněný odpočet daně zvýšit. Tuto opravu odpočtu daně je plátce oprávněn provést"⟩,
   ⟨.effectiveFrom "2025-01-01" .rule, [``line], "sb-2004-235_2027-01-01", "norma/cast_1/hlava_5/dil_1/par_100/odst_1/pism_a",
     "a) veškeré údaje vztahující se k jejich daňovým povinnostem, a to v členění potřebném pro sestavení daňového přiznání, souhrnného hlášení nebo kontrolního hlášení, a"⟩,
+  ⟨.input, [``line], "sb-2004-235_2027-01-01", "norma/cast_1/hlava_1/par_4/odst_1/pism_f",
+    "f) osobou registrovanou k dani osoba, které bylo přiděleno daňové identifikační číslo pro účely daně z přidané hodnoty v rámci obchodování mezi členskými státy,"⟩,
   ⟨.rule, [``balance], "sb-2004-235_2027-01-01", "norma/cast_1/hlava_1/par_4/odst_1/pism_c",
     "c) daní na výstupu daň uplatněná plátcem za zdanitelné plnění podle § 13 až 20 nebo z přijaté úplaty vztahující se k tomuto plnění,"⟩,
   ⟨.rule, [``balance], "sb-2004-235_2027-01-01", "norma/cast_1/hlava_1/par_4/odst_1/pism_d",

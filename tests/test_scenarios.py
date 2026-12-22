@@ -1104,6 +1104,23 @@ varianta "B" z "A"
         self.assertEqual(shown["puvod"][key + "datum"]["soubor"], "dph/platby.csv")
         self.assertIn(key + "castka", self.cli("ukaz", csv))
 
+    def test_foreign_purchases_from_csv(self):
+        """Zahranicni sluzba z CSV da totez co rucni zapis a neznamy dodavatel zustane videt v kontrole i ve vypisu."""
+        table = self.root / "nakupy.csv"
+        table.write_text("id;dodavatel;plneni;datum;zaklad;sazba;ucel;zaplaceno;urcite;dan\n"
+                         "licence;registrovanyVEu;sluzbaPodleOdberatele;12.05.2026;10000;21 %;plny;01.05.2026;ano;\n"
+                         "nejasny;;;12.05.2026;500;21;plny;;;0\n")
+        source = self.write("rok 2026\nvarianta A\n    dph.nakupy = csv nakupy.csv")
+        result, = json.loads(self.cli("dph", source, "--json"))["varianty"]
+        self.assertEqual([(p["id"], p["dan"], p.get("denDane")) for p in result["nakupy"]],
+                         [("licence", 2100, "2026-05-01"), ("nejasny", 0, None)])
+        text = self.cli("dph", source)
+        for part in ("Identifikovaná osoba od 2026-05-01, přihláška do 2026-05-18", "ř. 5  licence", "Nákup nejasny · "):
+            self.assertIn(part, text)
+        review = self.cli("over", source)
+        self.assertIn("dph.nakupy.nejasny.dodavatel", review)
+        self.assertNotIn("dph.nakupy.licence.dodavatel", review)
+
     def test_order_changes_and_removals(self):
         path = self.write('''rok 2026
 varianta "A"

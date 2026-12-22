@@ -8,6 +8,7 @@ from linked import GROUPS, PURPOSES, active_survey, comparable_delta, subject
 from model_cli import money_json
 from presentation import HEADLINES, display, signed, year_list
 from scenario_names import field_path, field_value
+from scenario_vat import status_lines
 from scenario_views import location, notices
 from scenarios import displayed_change, displayed_fields
 from terminal import safe
@@ -121,6 +122,7 @@ def transfers(row, detail=False):
         if info.get("dph") is not None:
             state = "již zahrnuto" if info["dphZahrnuto"] else "přeneseno do výpočtu"
             yield f"{key} · tok evidence DPH {money(info['tokDph'])} · {state}"
+            yield from (f"{key} · {line}" for line in status_lines(info["dph"]) if line.startswith("Identifikovaná"))
     for key, info in row["hypoteky"].items():
         shares = ", ".join(f"{k} {money(v)}" for k, v in info["podily"].items())
         yield f"{key} · po limitu {money(info['poLimitu'])} · {shares} · neuplatněno {money(info['neuplatneno'])}"

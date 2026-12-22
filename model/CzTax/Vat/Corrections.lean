@@ -14,6 +14,7 @@ structure Reference where
   deductible : Bool
   capital : Bool
   originalPeriod : PlainDate
+  supplier : Supplier
 
 structure Adjustment where
   id : String
@@ -32,11 +33,11 @@ structure Adjustment where
 def references (bills : List Bill) (purchases : List Purchase) : List Reference :=
   let out := bills.filterMap fun b => do
     guard (b.taxable && b.entries.all (·.rate == b.sale.item.rate))
-    return (⟨b.sale.id, b.sale.point, b.sale.item.rate, b.amount, some b.turn, true, false, b.sale.point⟩ : Reference)
+    return (⟨b.sale.id, b.sale.point, b.sale.item.rate, b.amount, some b.turn, true, false, b.sale.point, .domestic⟩ : Reference)
   let inputs := purchases.filterMap fun p => do
-    guard (p.entitlement == 0 || (p.used == p.amount.tax && p.entries.length == 1))
+    guard (p.supplier != .domestic || p.entitlement == 0 || (p.used == p.amount.tax && p.entries.length == 1))
     return (⟨p.id, p.date, p.rate, p.amount, none, p.used > 0, p.capital,
-      (p.entries.head?.map (·.date)).getD p.date⟩ : Reference)
+      (p.entries.head?.map (·.date)).getD p.date, p.supplier⟩ : Reference)
   out ++ inputs
 
 def correctionKeys := ["id", "puvodni", "duvod", "datum", "zaklad", "vystaveno", "usili", "zjisteno",
@@ -50,6 +51,8 @@ def corrections (regime : Regime) (a : InputObj) (refs : List Reference) : Excep
     let original ← requiredText x "puvodni"
     let some r := refs.find? (·.id == original)
       | throw s!"{x.path}.puvodni: chybí původní zdaněný doklad s jednou sazbou a jednoznačným odpočtem"
+    if r.supplier != .domestic then
+      throw s!"{x.path}.puvodni: opravu služby, ze které daň přiznal příjemce, výpočet nepodporuje"
     let reason ← code x "duvod" ["sleva", "vraceni", "storno", "zvyseni", "chyba"]
     let error := reason == "chyba"
     let decrease := reason != "zvyseni"

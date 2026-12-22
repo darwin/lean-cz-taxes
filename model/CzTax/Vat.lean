@@ -3,7 +3,7 @@ import CzTax.Vat.Returns
 namespace CzTax.Vat
 
 open Lean (Json toJson)
-open Std.Time CzLaw.Dph.Tuzemsko CzLaw.DanovyRad.Deadlines
+open Std.Time CzLaw.Dph.Tuzemsko CzLaw.Dph.PrijateSluzby CzLaw.DanovyRad.Deadlines
 
 /-- Prirazeni inkasa pro srovnani pravnich forem.
 -- MODEL: [vat.cash] zadane platby jsou skutecna inkasa vcetne DPH. Zalohy s povinnosti
@@ -36,11 +36,15 @@ def flow (year : Int) (start : Option PlainDate) (bills : List Bill) (purchases 
   let incoming := changes.filter (·.input)
   let paid := purchases.filter (fun p => p.paid.any during)
   let costs (p : Purchase) := p.amount.gross - p.entitlement
+  -- MODEL: [vat.own-tax] dan z prijate sluzby bez odpoctu je v danove evidenci vydajem az dnem prvniho vyporadani
+  -- jejiho priznani. V ucetnictvi je soucasti nakladu nebo porizovaci ceny. Rozdil celych korun priznani neresime.
+  let settled (p : Purchase) := (p.filing.bind fun f =>
+    (payments.filter (f.contains ·.period)).foldl (fun acc t => firstDate acc (some t.date)) none).any during
   let expense (c : Adjustment) := if c.deductible then c.delta.base else c.delta.gross
   let goods := purchases.filter (fun p => during ((booked.lookup p.id).getD p.date))
   let cashIn := (((bills.flatMap (·.sale.payments)).filter (during ·.date)).map (·.paid)).sum +
     ((outgoing.filter (·.received.any during)).map (·.delta.gross)).sum
-  let cashOut := (paid.map (·.amount.gross)).sum + ((incoming.filter (·.received.any during)).map (·.delta.gross)).sum
+  let cashOut := (paid.map (·.price)).sum + ((incoming.filter (·.received.any during)).map (·.delta.gross)).sum
   let taxPayments := payments.filter (during ·.date)
   let sent := (taxPayments.map (·.paid)).sum
   let received := (taxPayments.map (·.refund)).sum
@@ -55,7 +59,8 @@ def flow (year : Int) (start : Option PlainDate) (bills : List Bill) (purchases 
     ((incoming.filter (fun c => c.capital && during c.fact)).map expense).sum
   let selfIncome := (bills.map (receivedNet year start)).sum +
     ((outgoing.filter (·.received.any during)).map (·.delta.base)).sum
-  let selfExpense := ((paid.filter (!·.capital)).map costs).sum +
+  let selfExpense := ((paid.filter (!·.capital)).map fun p => costs p - p.ownTax).sum +
+    ((purchases.filter fun p => !p.capital && settled p).map (·.ownTax)).sum +
     ((incoming.filter (fun c => !c.capital && c.received.any during)).map expense).sum
   Json.mkObj [("fakturace", money ((billed.map (·.amount.gross)).sum + (adjusted.map (·.delta.gross)).sum)),
     ("inkaso", money cashIn), ("uhrazenoDodavatelum", money cashOut), ("odvedeno", money sent),
@@ -65,7 +70,7 @@ def flow (year : Int) (start : Option PlainDate) (bills : List Bill) (purchases 
     ("proRocniModel", Json.mkObj [("prijmy", toJson (rounded selfIncome)), ("vydaje", toJson (rounded selfExpense)),
       ("vynosy", toJson (rounded companyRevenue)), ("naklady", toJson (rounded companyExpense))])]
 
-def keys := ["rok", "keDni", "obrat2019", "obrat2020", "obrat2021", "obrat2022", "obrat2023", "platceOd", "rozhodnuti", "volba", "ctvrtletne", "pokracovani", "minulyObrat",
+def keys := ["rok", "keDni", "obrat2019", "obrat2020", "obrat2021", "obrat2022", "obrat2023", "platceOd", "rozhodnuti", "identifikovanaOd", "volba", "ctvrtletne", "pokracovani", "minulyObrat",
   "oznameno", "nespolehlivyOd", "vyjimka", "skupina", "zauctovani", "prodeje", "nakupy", "opravy", "vyporadani"]
 
 def compute (data : Json) : Except String Json := do
@@ -85,7 +90,9 @@ def compute (data : Json) : Except String Json := do
   let initial ← register a first year (prior ++ untaxed)
   let bills := sales.map (·.bill initial.start)
   let schedule ← regime a year initial.start
-  let purchases ← (← a.entries "nakupy" purchaseKeys).mapM (purchase schedule initial.start atDate)
+  let received ← (← a.entries "nakupy" purchaseKeys).mapM fun x => do return (x, ← received x)
+  let who ← identification a initial.start (received.filterMap (·.2))
+  let purchases ← received.mapM fun (x, service) => purchase schedule who atDate x service
   let changes ← corrections schedule a (references bills purchases)
   uniqueIds a.path (sales.map (·.id) ++ purchases.map (·.id) ++ changes.map (·.id))
   let dates ← a.object "zauctovani" (sales.map (·.id) ++ purchases.map (·.id))
@@ -102,8 +109,10 @@ def compute (data : Json) : Except String Json := do
   let complete := year > first || (a.fields.get? s!"obrat{first - 1}").isSome
   let movements ← transfers a
   let records := bills.flatMap (·.entries) ++ purchases.flatMap (·.entries) ++ changes.flatMap (·.entries)
-  let returns := (periods schedule final.start).map (returnJson records movements)
-  return Json.mkObj (past ++ [
+  let taxed := (records.filter (fun r => !r.input && r.supplier != .domestic)).map (·.date)
+  let returns := (identifiedPeriods year who.payer taxed).map (returnJson records movements · true) ++
+    (periods schedule final.start).map (returnJson records movements)
+  return Json.mkObj (past ++ who.json ++ [
     ("rok", toJson year), ("registrace", statusJson today atDate complete),
     ("konecRoku", statusJson final (dayOf year 12 31)),
     ("pausalMoznyDleDph", toJson (year ≥ 2021 && flatAllowed final year)),

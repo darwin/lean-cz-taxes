@@ -295,10 +295,21 @@ def evaluate(command, cases):
                 rules += " rates standardRate"
             if data.get("prodeje"):
                 rules += " included price taxPoint advances settle remaining"
+            foreign = [x for x in data.get("nakupy", []) if x.get("dodavatel", "tuzemsky") != "tuzemsky"]
+            domestic = [x for x in data.get("nakupy", []) if x not in foreign]
             if data.get("nakupy"):
-                rules += " entitlement claimLimit latestPeriod"
-                if any(x.get("uplatneni") for x in data["nakupy"]):
+                rules += " entitlement"
+            if domestic:
+                rules += " claimLimit latestPeriod"
+                if any(x.get("uplatneni") for x in domestic):
                     rules += " permitted"
+            if foreign:
+                services = "prepaid statusDay identifiedFrom liable taxDay"
+                if "platceOd" not in data:
+                    services += " registrationDeadline identifiedPeriods"
+                if any(x.get("uplatneni") for x in foreign):
+                    services += " claimable"
+                declared |= names([("CzLaw.Dph.PrijateSluzby.", services)])
             if data.get("ctvrtletne"):
                 rules += " quarterLimit2024 admissible" if data["rok"] <= 2024 else " quarterLimit admissible"
             declared |= names([("CzLaw.Dph.Tuzemsko.", rules)])

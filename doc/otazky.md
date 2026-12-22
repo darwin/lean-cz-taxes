@@ -29,6 +29,7 @@ v [přehledu ověření](overeni.md#pokrytí-podle-roku). Čísla odkazují na p
 | [16. Zahraniční zápočet](#16-celé-koruny-u-zahraničního-zápočtu) | Otevřeno | Jak z přepočtených částek s haléři určit celé Kč pro příjmy, výdaje a zaplacenou daň? |
 | [17. Deriváty v § 10](#17-deriváty-v--10) | Otevřeno | Které obchody lze spojit, kdy uplatnit výdaj a kam patří prémie při vypořádání akciemi? |
 | [18. Kurzové rozdíly v § 10](#18-odkaz-na-písm-q-u-kurzových-rozdílů--10-odst-4-a-5) | Otevřeno | Odkazy v odst. 4 a 5 po přeznačení písmen míří na zaměstnanecké opce. Platí zbytkové písm. r)? |
+| [19. Identifikovaná osoba a plátce](#19-měsíc-ve-kterém-se-identifikovaná-osoba-stane-plátcem) | Otevřeno | Jedno, nebo dvě přiznání za měsíc přechodu? Mění platbu, ne výši daně a odpočtu. |
 
 ## 1. „Příjem podle § 6 nebo 7“ pro nárok na daňový bonus (§ 35c odst. 4)
 
@@ -512,3 +513,16 @@ musí zachovat písm. q) a odchylku výslovně uvést. Volbu výhodnějšího č
 nepodporujeme. K rozhodnutí potřebujeme opravu znění, stanovisko správce daně nebo aktualizovaný pokyn GFŘ
 či pokyny k příloze č. 2. Podnět k technické opravě lze dát ministerstvu financí. Stránka finanční správy
 o ostatních příjmech dosud používá staré označení q) pro zbytkový příjem.
+
+## 19. Měsíc, ve kterém se identifikovaná osoba stane plátcem
+
+Registrace identifikované osoby zaniká ke dni předcházejícímu dni, kdy se stala plátcem
+([§ 107 odst. 4 ZDPH](../sources/esbirka/sb-2004-235/2026-01-01.md#-107)). Obě role přitom mají za zdaňovací období
+kalendářní měsíc a oběma ukládá přiznání [§ 101 odst. 1](../sources/esbirka/sb-2004-235/2026-01-01.md#-101).
+[Pokyny k přiznání](https://formulare.kurzy.cz/formulare/financni-sprava/2025/5412_21.pdf) chtějí označit typ
+podávající osoby. Souběh v jednom měsíci nevysvětlují (ověřeno 22. 12. 2026).
+
+Model vrátí dvě přiznání rozdělená dnem vzniku plátcovství, obě se lhůtou od konce celého měsíce. Výše daně ani odpočtu
+na tom nezávisí, protože o nároku rozhoduje role v den vzniku povinnosti. Při jediném přiznání by se
+odpočet plátce odečetl přímo od daně identifikované osoby a změnila by se jen platba. Zbývá doložit
+postup metodikou nebo vyjádřením finanční správy.

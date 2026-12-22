@@ -26,6 +26,8 @@ private def verify (ledgers : List Ledger) (l : Ledger) (id other : String) : Ex
     return
   let some purchase := r.find "nakupy" id | throw s!"{path}: chybí nákup protistrany"
   let read (v : Json) (key : String) := (v.getObjVal? key).toOption.getD .null
+  if !(read purchase "dodavatel").isNull then
+    throw s!"{path}: službu od dodavatele neusazeného v tuzemsku nelze propojit s tuzemským prodejem"
   if read sale "uskutecneni" != read purchase "datum" ||
       ["sazba", "zaklad", "dan"].any (fun k => read sale k != read purchase k) then
     throw s!"{path}: datum plnění, sazba, základ a daň musí souhlasit"

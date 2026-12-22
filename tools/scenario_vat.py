@@ -137,6 +137,21 @@ def calculate(data, forms=False):
     return {"rok": data["rok"], "varianty": result, "vstup": {"rok": data["rok"], "varianty": inputs}}
 
 
+def status_lines(vat):
+    """Identifikovana osoba a nakupy, u kterych model dodavatele jen predpoklada."""
+    lines = []
+    if who := vat.get("identifikovanaOsoba"):
+        lines.append(f"Identifikovaná osoba od {who['od']}" + (f" do {who['do']}" if who["do"] else "") +
+                     (f", přihláška do {who['prihlaskaDo']}" if who["prihlaskaDo"] else ""))
+    return lines + [f"Nákup {p['id']} · {p['predpoklad']}" for p in vat["nakupy"] if "predpoklad" in p]
+
+
+def supplier_notices(vat, prefix=""):
+    """Predpoklady o dodavateli pro kontrolu uplnosti."""
+    return [dict(id="dph.dodavatel", druh="predpoklad", pole=f"{prefix}dph.nakupy.{p['id']}.dodavatel", zprava=p["predpoklad"])
+            for p in vat["nakupy"] if "predpoklad" in p]
+
+
 def checked(data, purpose, notes, skipped=()):
     import review
     if purpose not in ("auto", "dph"):
@@ -144,6 +159,8 @@ def checked(data, purpose, notes, skipped=()):
     result = calculate(data)
     items = [dict(rok=data["rok"], nazev=v["nazev"], oddil=i, uplne=True, srovnatelne=True,
                   hodnota=v["penize"]["tok"]) for i, v in enumerate(result["varianty"])]
-    control = dict(ucel="dph", uplne=True, srovnatelne=True, polozky=items, upozorneni=[])
+    notices = [dict(n, rok=data["rok"], nazev=v["nazev"], index=i)
+               for i, v in enumerate(result["varianty"]) for n in supplier_notices(v)]
+    control = dict(ucel="dph", uplne=True, srovnatelne=True, polozky=items, upozorneni=notices)
     review.annotate(control, notes, skipped)
     return dict(result, druh="dph", kontrola=control)

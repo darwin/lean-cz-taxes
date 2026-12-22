@@ -100,6 +100,9 @@ Zkontroluj hlavně podporu `--json`, výběr variant a subjektů a výjimky pro 
   `--formy`. Při dodatečných polích jako `nakladySro` použij rovnou `dph --formy`. Příkazy `over`,
   `ukaz`, `preloz` a `snimek vytvor` přijímají jen samotnou evidenci. Rozlišuj přiznanou daň a skutečné platby.
   Příkaz `dph` nemá volby `--ucel` a `--striktni`.
+  Software, reklama nebo aplikace od zahraniční firmy není nákup s nulovou daní, ani u neplátce. Zjisti, zda má
+  dodavatel DIČ z EU, den poskytnutí a den platby, a doplň pole pro [službu ze zahraničí](../../doc/dph.md#služby-ze-zahraničí).
+  Uživateli řekni o přihlášce identifikované osoby, přiznání a dani bez odpočtu.
   Pro ruční zápis používej [pojmenované doklady](../../examples/scenare/dph.md) a v odvozené variantě
   měň jen dotčená pole. Pro [místní CSV](../../doc/dph.md#doklady-z-csv) ověř ID dokladů a vazby plateb
   a odpočtů. Prázdná buňka pole vynechá. Původ zkontroluj přes `./berne ukaz CESTA.md --json`.
