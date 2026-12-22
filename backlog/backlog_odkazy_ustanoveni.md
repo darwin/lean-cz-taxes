@@ -23,8 +23,10 @@ Zkušební průchod 21. 12. 2026 četl odkazy na paragrafy a odstavce včetně v
   [příbuzný projekt](../doc/pribuzne-projekty.md).
 - Ostatní případy vznikly chybným čtením výčtu, odkazem na jiný zákon nebo přechodným ustanovením,
   které záměrně míří na dřívější znění.
-- Citovaná pravidla odkazovala na 15 odstavců zákona o daních z příjmů, které model necitoval. Ruční kontrola
-  22. 12. 2026 mezi nimi našla dvě chyby výpočtu, obě jsou opravené.
+- Citovaná pravidla odkazovala na 15 odstavců zákona o daních z příjmů a 12 odstavců zákonů o DPH a pojistném,
+  které model necitoval. Ruční kontrola 22. 12. 2026 mezi nimi našla tři chyby výpočtu, všechny jsou opravené.
+
+Zákon o daních z příjmů:
 
 | Odstavec | Výsledek ruční kontroly |
 | --- | --- |
@@ -38,6 +40,24 @@ Zkušební průchod 21. 12. 2026 četl odkazy na paragrafy a odstavce včetně v
 | § 2 odst. 2, § 6 odst. 5 | Počítáme jen rezidenta bez příjmů ze zaměstnání v zahraničí, omezení už bylo uvedené. |
 | § 36 odst. 8 | Existuje jen ve znění pro rok 2020 a týká se nerezidentů. Výsledek neovlivní. |
 
+DPH a pojistné:
+
+| Odstavec | Výsledek ruční kontroly |
+| --- | --- |
+| § 17 odst. 2 a 4 zákona č. 155/1995 Sb. | Chyba. Odhad roku neměnil rozhodnou částku vedlejší činnosti podle zadané mzdy. Hodnoty vyhlášených let citujeme z nařízení vlády. |
+| § 13 odst. 7 zákona č. 235/2004 Sb. (do 31. 8. 2020 odst. 9) | Drobný dárek a vzorek se zadává s účelem `plny`. Doplněno do [návodu](../doc/dph.md#odpočty-a-přiznání) a citací. |
+| § 13 odst. 1 zákona č. 235/2004 Sb. | Zda jde o dodání zboží, určuje uživatel, doplněno do [hranic modelu](../doc/hranice-modelu.md#doklady-odpočet-a-platby). |
+| § 36 odst. 6 zákona č. 235/2004 Sb. | Plnění bez peněžní úplaty je mimo výpočet, doplněno do hranic modelu. |
+| § 74 odst. 2 zákona č. 235/2004 Sb. | Propadlou zálohu lze zadat jako storno. Doplněn návod, omezení a test. |
+| § 74 odst. 3 zákona č. 235/2004 Sb. | Poukazy jsou mimo výpočet, doplněno do hranic modelu. |
+| § 13a odst. 7 a 8 zákona č. 589/1992 Sb. | Druh činnosti v měsíci přebíráme ze vstupu, omezení už bylo uvedené. |
+| § 3 odst. 3 zákona č. 589/1992 Sb. | Účast zaměstnance na pojištění počítá samostatné pravidlo. Výsledek neovlivní. |
+| § 9 odst. 6 zákona č. 589/1992 Sb. | Falešný nález. Odkaz míří na zákon č. 155/1995 Sb., kde je odstavec citovaný. |
+
+Kontrola odhalila také dvě citace, které po přečíslování mířily na jiné pravidlo, výpočet byl v obou případech správný.
+Šlo o reprezentaci v § 72 zákona o DPH od roku 2027 a dohodu o pracovní činnosti v § 5 písm. a) zákona č. 48/1997 Sb.
+do roku 2025.
+
 ## Rozsah
 
 - Vytáhnout z textu odkaz, jeho umístění a cíl. Rozlišit týž předpis, jiný předpis a záměrný odkaz na dřívější znění.
@@ -45,6 +65,8 @@ Zkušební průchod 21. 12. 2026 četl odkazy na paragrafy a odstavce včetně v
 - Existenci cíle v osnově znění ověřit v Leanu. Python smí odkazy a osnovu jen připravit.
 - U citovaných pravidel vypsat odkazy na ustanovení, která model necituje. Ke každému doplnit citaci,
   omezení v [hranicích modelu](../doc/hranice-modelu.md) nebo důvod, proč výpočet neovlivní.
+- U téhož pravidla citovaného v různých letech porovnat celé znění a ohlásit ustanovení, které po přečíslování
+  upravuje něco jiného. Zkušební porovnání slov vypsalo i záměrné změny, výjimky proto evidovat s důvodem.
 - Známé osiřelé odkazy evidovat s důvodem. Nový nález i zánik známého nálezu musí kontrola ohlásit.
 - Posoudit, zda sem přesunout i hlídání § 35c odst. 7. Tam cíl existuje a změnil se jen jeho obsah,
   takže samotná existence odstavce nestačí.
