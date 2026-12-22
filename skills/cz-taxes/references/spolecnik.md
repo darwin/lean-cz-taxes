@@ -63,7 +63,21 @@ Pro [osobní tok](../../../doc/propojene-scenare.md#jak-připojit-soukromý-výp
 `tokZVypisu = podleVypisu` použij jen po potvrzení dat a korunových částek. Jinak vyžádej skutečné
 `tokZVypisu.prijato` a `tokZVypisu.zaplaceno` za rok. Nákup zaplacený dříve už letošní tok nesnižuje.
 Do `dalsiTok` zahrň jen ostatní pohyby, například doložené platby za opce mimo výpis.
-Při návratu vysvětli zvlášť změnu pohybů na účtu a změnu roční daně po zápočtu.
+
+Při opravě srážky porovnej dvě varianty, které se liší jen touto opravou. Pokud přibyly i další obchody,
+ověř jejich dopad zvlášť. U osoby s ID `ja` porovnej v `varianty[].osoby.ja` pohyb na účtu (`tokBrokera`),
+uplatněný `zapocet`, roční daň (`danPoBonusu`) a výsledný `tokPoOdvodech`. Zápočet může být přesný zlomek
+(`citatel` / `jmenovatel`). Kvůli limitu a zaokrouhlení se změny těchto částek mohou lišit.
+
+Při otevřeném výkladu může původní stav chybět v průzkumu výplat. Místo `--pruzkum` vyber oba stavy jménem.
+
+```bash
+./berne vyklady PLÁN.md --varianta "Před" --varianta "Po" --subjekt ja --ucel tok --obe-korekce --striktni --json
+```
+
+V poli `vetve` spáruj „Před“ a „Po“ podle stejného `id` výkladu a režimu `korekce`. Údaje osoby najdeš
+v `doklady[doklad].varianty[sloupec].osoby.ja`. Uvádíš-li přesné částky, vyčísli je i pro případnou výjimku.
+Shoda vítězů průzkumu o dopadu opravy nevypovídá.
 
 ## Když je otevřené seskupení opcí
 

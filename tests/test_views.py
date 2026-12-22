@@ -556,6 +556,30 @@ class InvestorTests(ScenarioCase):
         self.assertEqual((s["stav"], s["spolecni"], s["jedinySpolecny"]), ("remiza", ["Výplata C"], None))
         self.assertFalse(s["shodaVitezu"])
 
+    def test_withholding_change_by_branch(self):
+        # Puvodni srazka lezi mimo pruzkum. Porovname oba stavy pri stejnem vykladu a korekcich.
+        original = 'varianta "Před opravou" z "Bez výplaty"\n    ja.investicniVypis.udalosti.rijen.srazka = 600\n\n'
+        path = self.root / "plan.md"
+        source = INVESTOR.read_text(encoding="utf-8")
+        survey = source.index("\nprozkoumej ") + 1
+        path.write_text(source[:survey] + original + source[survey:], encoding="utf-8")
+        result = json.loads(self.cli("vyklady", path, "--varianta", "Před opravou", "--varianta", "Bez výplaty",
+                                     "--subjekt", "ja", "--ucel", "tok", "--obe-korekce", "--striktni", "--json"))
+        people = {(b["id"], b["korekce"], b["varianta"]): receipt(result, b)["osoby"]["ja"]
+                  for b in result["vetve"]}
+        self.assertEqual(len(people), 8)
+        for view in (JOINT, SEPARATE):
+            for mode in ("formulare", "zadne"):
+                with self.subTest(view=view, mode=mode):
+                    before = people[view, mode, "Před opravou"]
+                    after = people[view, mode, "Bez výplaty"]
+                    limited = view == JOINT and mode == "formulare"
+                    self.assertEqual(before["zapocet"], {"citatel": 749943, "jmenovatel": 50} if limited else 15000)
+                    self.assertEqual(after["zapocet"], 10000)
+                    self.assertEqual(after["tokBrokera"] - before["tokBrokera"], 5000)
+                    self.assertEqual(after["danPoBonusu"] - before["danPoBonusu"], 4998 if limited else 5000)
+                    self.assertEqual(after["tokPoOdvodech"] - before["tokPoOdvodech"], 2 if limited else 0)
+
     def test_switch_by_corrections(self):
         self.who["broker"]["udalosti"]["rijen"]["srazka"] = 600
         self.goal["minimalniPrirustek"] = 176160

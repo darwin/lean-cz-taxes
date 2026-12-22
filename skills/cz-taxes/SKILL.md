@@ -45,6 +45,11 @@ Pokud už má plán, přečti ho i s podklady. Na známé údaje se znovu neptej
 
 ## Soukromí a místní výpočet
 
+Ukládej všechny soubory včetně kopií do dohodnuté složky. Při omezení na tuto složku spouštěj
+příkazy `./berne` jednotlivě a čti výstup přímo. I dočasný JSON musí od začátku vzniknout v této složce.
+Nepoužívej systémový adresář pro dočasné soubory ani jako mezikrok před přesunem. Místo hledání
+ukázek mimo složku využij `./berne --help` a katalog polí.
+
 Pracuj s místním modelem `lean-cz-taxes`. V dodaném projektu vede ze složky skillu k příkazu cesta `../../berne`. Pokud
 byl návod zkopírován jinam, najdi projekt podle cesty od uživatele nebo v pracovním adresáři. Ověř přítomnost `berne` a
 `model/lakefile.toml`. Následující cesty platí vůči kořeni projektu. Při potížích s instalací použij
@@ -218,11 +223,14 @@ Pracovní XML předej příkazu místní cestou. Nevypisuj obsah XML, identifika
 
 Drž pořadí **výsledek → důvod → předpoklady a chybějící údaje → co se změnilo v plánu**.
 Při návratu připoj poslední potvrzení, změny od předchozího stavu a konkrétní další otázku, pokud zbývá.
-Dodrž dohodnutou složku pro všechny soubory včetně kopií. Zápis oznam až po ověření výsledku.
+Zápis oznam až po ověření výsledku.
 
 - U hranice přepočítej obě varianty přímo na hranici a po obou stranách. Zohledni zaokrouhlení.
   Při více změnách ověř každou mezivariantu a součet příspěvků v uvedeném pořadí. Když rozklad
   nemůžeš ověřit, sděl jen ověřený celek. [Příklady chyb](../../examples/rozhovory.md#co-změnit-po-osmi-výhradách)
+- I pro tvrzení „o stejnou částku“ nebo „beze změny“ porovnej stav před a po změně v každé větvi,
+  které se tvrzení týká. Stejný vítěz může mít v různých výkladech a režimech korekcí různé částky.
+  U [opravy srážky](references/spolecnik.md#když-má-společník-soukromý-výpis) ověř zvlášť zápočet a výslednou daň.
 - Začni odpovědí na původní otázku pro daný rok. U srovnání pojmenuj výchozí stav a vysvětli, komu
   se částka změní, o kolik a proč. Více variant ukaž v krátké tabulce. Technické detaily nech až za výsledkem.
   Význam částek ověř v `doc/vystup.md`. Rozlišuj roční povinnost, úhrady, doplatek či přeplatek a tok po odvodech.
