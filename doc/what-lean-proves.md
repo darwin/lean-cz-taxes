@@ -22,7 +22,7 @@ and from what we assume.
 
 | Evidence | Count | What is counted |
 | --- | ---: | --- |
-| Theorems | 311 | Public theorems, 175 with parameters and 136 about concrete cases |
+| Theorems | 312 | Public theorems, 176 with parameters and 136 about concrete cases |
 | Rules | 455 | Lean declarations backed by a quotation of the rule, including constants |
 | Quotations | 1505 | Verbatim excerpts, including conditions and provisions left out of the model |
 | Outside cases | 356 | Synthetic inputs with a published result, including explained differences |
@@ -76,7 +76,8 @@ example (x : Personal) (noChildren : x.children = []) {e e' : Int} (h0 : 0 ≤ e
 - **An estimate is not law.** A year without enacted parameters runs on an explicit [`Assumption`](../model/CzLaw/Zdp/Dpfo/Params.lean), which carries no
   citation. Theorems about enacted years do not apply to it.
 - **Unknown stays unknown.** While a deciding fact is missing, the exemption for profit shares between companies returns
-  `unknown` instead of a tax result ([`parentRelief`](../model/CzLaw/Zdp/Dppo/Payments.lean)).
+  `unknown` instead of a tax result ([`parentRelief`](../model/CzLaw/Zdp/Dppo/Payments.lean)). Once the result is
+  settled, filling in the missing facts never changes it (`parentRelief_settled`).
 
 ## What the proofs leave out
 

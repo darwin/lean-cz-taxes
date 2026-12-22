@@ -34,6 +34,23 @@ def parentRelief (capital : Option Int) (since recordDay : Option PlainDate)
     | some false => .breached
     | none => .conditional
 
+/-- Doplneni chybejiciho udaje. Udaj, ktery uz zname, zustava stejny. -/
+def Fills {α : Type} (known filled : Option α) : Prop := known = none ∨ filled = known
+
+/-- Jakmile je osvobozeni rozhodnute, doplneni chybejicich udaju vysledek nezmeni.
+Zmenit se smi jen `unknown` (chybi podklady) a `conditional` (ceka se na splneni doby drzby). -/
+theorem parentRelief_settled {capital capital' : Option Int} {since since' recordDay recordDay' : Option PlainDate}
+    {eligible eligible' completed completed' : Option Bool} (early : Bool)
+    (hc : Fills capital capital') (hs : Fills since since') (hd : Fills recordDay recordDay')
+    (he : Fills eligible eligible') (hf : Fills completed completed')
+    (known : parentRelief capital since recordDay eligible early completed ≠ .unknown)
+    (settled : parentRelief capital since recordDay eligible early completed ≠ .conditional) :
+    parentRelief capital' since' recordDay' eligible' early completed' =
+      parentRelief capital since recordDay eligible early completed := by
+  unfold Fills at *
+  cases capital <;> cases since <;> cases recordDay <;> cases eligible <;> cases completed <;>
+    simp_all [parentRelief, Id.run, pure] <;> grind
+
 /-- § 25 odst. 1 pism. zk) ZDP, procenta prijatych podilu. -/
 def indirectRate : Int := 5
 
