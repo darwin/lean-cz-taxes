@@ -923,6 +923,24 @@ varianta Chyba z Výpis
         self.assertEqual([r["pocet"] for r in data["hotovost"]["mezisoucty"]], [1, 0, 0])
         self.assertIn("hlavni EUR vklad + vyber", self.cli(*cmd, "--varianta", "Chyba", "--striktni", error=True))
 
+    def test_multiple_statement_errors(self):
+        for header, prefix in [("rok 2026\nvarianta A", "$.varianty[0]"), ("roky\nrok 2025\nrok 2026", "roky[1]")]:
+            for group in ("broker", "investicniVypis"):
+                with self.subTest(prefix=prefix, group=group):
+                    path = self.write(header + f"\n{group}.zustatky = {{}}\n{group}.preklepA = 1\n{group}.preklepB = 2")
+                    issues = json.loads(self.cli("kontrakty", path, "--json", error=True))["chyby"]
+                    self.assertEqual(len(issues), 2)
+                    for i, issue in enumerate(issues):
+                        key = ("preklepA", "preklepB")[i]
+                        self.assertEqual(issue["pole"], f"{prefix}.broker.{key}")
+                        self.assertEqual(issue["radek"], len(header.splitlines()) + 5 + i)
+                        self.assertEqual(issue.get("zadano"), None if group == "broker" else f"{group}.{key}")
+        event = "investicniVypis.kontrakty.radek"
+        path = self.write("rok 2026\nvarianta A\ninvesticniVypis.metodaKurzu = jednotny\n"
+                          f"{event}.kontrakt = future\n{event}.preklepA = 1\n{event}.preklepB = 2")
+        issues = json.loads(self.cli("kontrakty", path, "--striktni", "--json", error=True))["chyby"]
+        self.assertEqual([(i["zadano"], i["radek"]) for i in issues], [(event + ".preklepA", 8), (event + ".preklepB", 9)])
+
     def test_contract_issues_point_to_csv_cells(self):
         table = self.root / "soucty.csv"
         header = "id;mena;druhy;castka\n"

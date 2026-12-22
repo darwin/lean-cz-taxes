@@ -103,7 +103,7 @@ def reconcile(entries, notes=None, *, comparing=False):
 def broker_message(message, root):
     """Samostatny vypocet zacina v $.broker. Pro dohledani bunky obnovime cestu v puvodnim scenari."""
     text = message.removeprefix("chyba: ")
-    return root + text[1:] if text.startswith("$.broker") else text
+    return "\n".join(root + line[1:] if line.startswith("$.broker") else line for line in text.split("\n"))
 
 
 def audit_root(entry, index, owner, series):
@@ -209,7 +209,8 @@ def inspect(document, args):
     if not result:
         raise ValueError("U vybrané osoby zadejte investicniVypis.kontrakty nebo investicniVypis.zustatky.")
     if errors:
-        raise ScenarioError(*(document.model_issue(message) for message in dict.fromkeys(errors)))
+        raise ScenarioError(*(issue for message in dict.fromkeys(errors)
+                             for issue in document.model_error(message).issues))
     if args.json:
         return money_json(dict(rok=document.data.get("rok"), varianty=result))
     lines = []
