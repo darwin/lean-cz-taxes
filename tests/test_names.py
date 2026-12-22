@@ -204,8 +204,61 @@ class NameTests(ScenarioCase):
         table.write_text("\n".join(";".join(row[:column] + row[column + 1:]) for row in rows), encoding="utf-8")
         for group in ("broker", "investicniVypis"):
             code = CSV_INPUT.replace("broker.", group + ".").replace(group + ".csv", "broker.csv")
-            issue, = self.check_model_paths(self.write(code), group, ["kontrakty.den.kurz"])
+            path = self.write(code)
+            issue, = self.check_model_paths(path, group, ["kontrakty.den.kurz"])
             self.assertEqual((issue["soubor"], issue["radek"], issue["sloupec"]), ("broker.csv", 3, 1))
+            for command in ("kontrakty", "vyklady"):
+                with self.subTest(group=group, command=command):
+                    err, = json.loads(self.cli(command, path, "--striktni", "--json", error=True))["chyby"]
+                    for key in ("soubor", "radek", "sloupec", "pole", "zadano"):
+                        self.assertEqual(err.get(key), issue.get(key))
+                    self.assertIn("future", err["zprava"])
+        data = json.loads(compile_document(path).export(True))
+        for raw in (data, input_names(data)):
+            for command, query in (("--data", raw), ("--views", dict(vstup=raw))):
+                with self.subTest(command=command), self.assertRaises(ValueError) as error:
+                    run_model(query, command)
+                self.assertIn("$.varianty[0].investicniVypis.kontrakty.den.kurz", str(error.exception))
+
+    def test_fee_and_sale_spelling(self):
+        source = self.root / "broker-csv.md"
+        text = (EXAMPLES / source.name).read_text(encoding="utf-8")
+        (self.root / "broker").mkdir()
+        for name in ("prodeje.csv", "poplatky.csv", "dividendy.csv"):
+            (self.root / "broker" / name).write_bytes((EXAMPLES / "broker" / name).read_bytes())
+        for sale, fees in (("investicniVypis", "broker"), ("broker", "investicniVypis")):
+            code = text.replace("investicniVypis.udalosti", sale + ".udalosti")
+            code = code.replace("investicniVypis.poplatky", fees + ".poplatky")
+            code = code.replace("\n```\n", f"\n    {sale}.udalosti.leto.bezPoplatku = ano\n```\n")
+            source.write_text(code, encoding="utf-8")
+            issue, = json.loads(self.cli("over", source, "--json", error=True))["chyby"]
+            suffix = ".udalosti.leto.poplatky"
+            self.assertEqual(issue["pole"], "$.varianty[3].broker" + suffix)
+            self.assertEqual(issue.get("zadano"), fees + suffix if fees != "broker" else None)
+
+    def test_contract_error_across_years(self):
+        source = self.root / "premie.md"
+        source.write_bytes((EXAMPLES / source.name).read_bytes())
+        (self.root / "kontrakty").mkdir()
+        for name in ("premie.csv", "odkup.csv"):
+            text = (EXAMPLES / "kontrakty" / name).read_text(encoding="utf-8")
+            (self.root / "kontrakty" / name).write_text(text.replace(";USD;20;1;", ";USD;;1;"), encoding="utf-8")
+        # Chybu z ledna muzeme odhalit uz v prosinci pri kontrole cele pozice.
+        written = "investicniVypis.kontrakty.zavreni.kurz"
+        for command in ("over", "kontrakty", "vyklady", "roky"):
+            with self.subTest(command=command):
+                issue, = json.loads(self.cli(command, source, "--striktni", "--json", error=True))["chyby"]
+                self.assertEqual((issue["soubor"], issue["radek"], issue["sloupec"]), ("kontrakty/odkup.csv", 2, 13))
+                self.assertEqual(issue["zadano"], written)
+                if command in ("kontrakty", "vyklady"):
+                    self.assertEqual(issue["pole"], "roky[1].broker.kontrakty.zavreni.kurz")
+        data = json.loads(compile_document(source).export(True))
+        with self.assertRaises(ValueError) as error:
+            years.compute(years.read_years(data))
+        self.assertIn("$.roky[1].zmeny." + written, str(error.exception))
+        with self.assertRaises(ValueError) as error:
+            snapshots.create(data, {}, views=True, strict=True)
+        self.assertIn("$.roky[1].zmeny." + written, str(error.exception))
 
     def test_csv_and_inheritance(self):
         table = self.root / "broker.csv"

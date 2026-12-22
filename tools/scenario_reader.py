@@ -10,6 +10,10 @@ from cli_help import suggestion
 from scenario_values import FIELD, PATH, QUOTED, text_value
 
 
+def model_path_error(error):
+    return re.match(r"(?:chyba: )?(?:rok \d+: )?(?:\$\.(?:varianty|pruzkumy)|roky)\[", str(error))
+
+
 def pointer(issue):
     """Ukazeme jen cestu k poli, bez cisel a poznamek z radku se soukromymi udaji."""
     if issue["druh"] not in ("model", "zapis"):

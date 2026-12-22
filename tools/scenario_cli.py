@@ -18,7 +18,7 @@ from cli_names import COMMANDS, OPTIONS, add_cli_command, add_option
 from model_cli import MODEL_BIN, build_receipt, model_output, money_json, run_model, with_quotes
 from progress import Progress
 from scenario_names import field_path
-from scenario_reader import ScenarioError, Source
+from scenario_reader import ScenarioError, Source, model_path_error
 from terminal import terminal
 
 
@@ -232,7 +232,7 @@ def execute(args, document, term, notify):
         try:
             return compare_views(args, document)
         except ValueError as error:
-            if str(error).removeprefix("chyba: ").startswith(("$.varianty[", "$.pruzkumy[")):
+            if model_path_error(error):
                 raise document.model_error(error) from None
             raise
     if getattr(args, "obe_korekce", False):

@@ -2,7 +2,7 @@
 
 from copy import deepcopy
 
-from contracts import checks, people
+from contracts import checks, people, skipped_message
 from progress import silent
 import review
 import years
@@ -35,7 +35,7 @@ def compare(data, both, purpose, strict, notes, subjects):
     if subjects and list(subjects) != [owner]:
         raise ValueError(f"Pro porovnání vyberte --subjekt {owner}.")
     saved = []
-    for entry, facts in zip(entries, inputs):
+    for i, (entry, facts) in enumerate(zip(entries, inputs)):
         if facts.get("prubezny"):
             raise ValueError(f"{entry['rok']} · průběžný výpis do {facts['vypisDo']}. Viz příkaz kontrakty.")
         who = people(entry)[owner]
@@ -45,7 +45,7 @@ def compare(data, both, purpose, strict, notes, subjects):
             raise ValueError(f"{entry['rok']} · neznámý výklad nebo chybějí potřebná plnění.")
         saved.append(old.get("kontrakty"))
         for problem in facts["vynechane"]:
-            raise ValueError(f"{entry['rok']} / {problem['kontrakt']} · {problem['duvod']} Viz příkaz kontrakty.")
+            raise ValueError(skipped_message(problem, entries, i, owner, True) + " Viz příkaz kontrakty.")
     options = [k for k in inputs[0]["vyklady"] if all(k in r["vyklady"] for r in inputs)]
     if not options:
         raise ValueError("Žádný výklad nelze použít na všechny zadané roky.")

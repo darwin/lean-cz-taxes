@@ -98,6 +98,16 @@ def Ledger.json (l : Ledger) (year : Nat) (through : Option Std.Time.PlainDate :
 private def omission (id : String) (ids : List String) (reason : String) :=
   Json.mkObj [("kontrakt", toJson id), ("udalosti", toJson ids), ("duvod", toJson reason)]
 
+/-- Klice v tabulce identifikuji udalosti. ID celeho kontraktu nemusi byt klicem zadneho radku. -/
+def omissionError (b : InputObj) (item : Json) : String := Id.run do
+  let id := (item.getObjValAs? String "kontrakt").toOption.getD ""
+  let reason := (item.getObjValAs? String "duvod").toOption.getD ""
+  if reason.startsWith "$." then return s!"{reason} (kontrakt {id})."
+  let events := (item.getObjValAs? (List String) "udalosti").toOption.getD []
+  if events.any (fun event => reason.startsWith (event ++ ": ")) then
+    return s!"{b.path}.kontrakty.{reason} (kontrakt {id})."
+  return s!"{b.path}.kontrakty: kontrakt {id} · {reason}"
+
 def ledger (year : Nat) (b : InputObj) (method : String) (initial : Rates)
     (through : Option Std.Time.PlainDate := none) : Except String Ledger := do
   let .obj items := b.field "kontrakty" .null | throw s!"{b.path}.kontrakty: očekávám události podle ID"
@@ -162,9 +172,7 @@ def selectContracts (year : Nat) (j b : InputObj) (l : Ledger) (mode : ViewInput
     Except String Projection := do
   let loc := b.path ++ ".kontrakty"
   if let some item := l.skipped.head? then
-    let id := (item.getObjValAs? String "kontrakt").toOption.getD ""
-    let reason := (item.getObjValAs? String "duvod").toOption.getD ""
-    throw s!"{loc}.{id}: {reason} Dílčí přehled a vynechaná ID zobrazí příkaz kontrakty."
+    throw s!"{omissionError b item} Dílčí přehled a vynechaná ID zobrazí příkaz kontrakty."
   if let .compare _ := mode then throw s!"{loc}: nelze spojit různé otázky v jednom porovnání"
   if let .disabled := mode then throw s!"{loc}: vyžaduje roční výpočet"
   let other := j.field "ostatni" (Json.mkObj [])

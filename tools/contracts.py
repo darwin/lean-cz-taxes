@@ -4,6 +4,7 @@ from copy import deepcopy
 from decimal import Decimal
 
 from model_cli import money_json, run_model
+from scenario_names import InputFields, original_path
 from scenario_reader import ScenarioError
 
 
@@ -81,6 +82,13 @@ def reconcile(entries, notes=None, *, comparing=False):
             for origin, key, event, sources in rows:
                 if i == origin:
                     continue
+                source = people(entries[origin])[owner]
+                if isinstance(source, InputFields) or isinstance(person, InputFields):
+                    # I puvodni vnitrni nazev v jinem roce ma prednost pred nazvem letosniho vypisu.
+                    if not isinstance(ledger, InputFields):
+                        ledger = InputFields(ledger, {})
+                        person["broker"]["kontrakty"] = ledger
+                    ledger.paths[key] = original_path(source, "broker.kontrakty." + key)
                 ledger[key] = deepcopy(event)
                 if notes:
                     entry["zdroje"].update(sources)
@@ -98,9 +106,38 @@ def broker_message(message, root):
     return root + text[1:] if text.startswith("$.broker") else text
 
 
+def audit_root(entry, index, owner, series):
+    root = f"roky[{index}]" if series else f"$.varianty[{index}]"
+    return f"{root}.udaje.{owner}" if "udaje" in entry["vlastni"] else root
+
+
+def skipped_message(item, entries, index, owner, series):
+    """Cestu k oprave urcuje duvod vyrazeni, nikoli ID celeho kontraktu."""
+    reason = item["duvod"]
+    if not reason.startswith("$."):
+        event, sep, _ = reason.partition(": ")
+        if sep and event in item["udalosti"]:
+            reason = "$.broker.kontrakty." + reason
+        else:
+            reason = "$.broker.kontrakty: " + reason
+    path = reason.removeprefix("$.").split(":", 1)[0].split(" ", 1)[0]
+    if series:
+        # Chybejici udaj u sdilene udalosti patri do jedineho zdrojoveho roku.
+        for record in entries[index].get("historie", ()):
+            event = "broker.kontrakty." + record["udalost"]
+            if owner == record["subjekt"] and (path == event or path.startswith(event + ".")):
+                index = next(i for i, entry in enumerate(entries) if entry["rok"] == record["puvod"])
+                break
+    root = audit_root(entries[index], index, owner, series)
+    written = original_path(people(entries[index])[owner], path)
+    message = f"{broker_message(reason, root)} (kontrakt {item['kontrakt']})."
+    return message + (f" (cesta {written})" if written else "")
+
+
 def checks(data, notes, subjects, *, include_cash=False, strict_errors=None):
     from years import read_years
-    if "roky" in data:
+    series = "roky" in data
+    if series:
         entries = read_years({k: v for k, v in data.items() if k != "druh"}, notes, comparing=True)
     else:
         variants = [dict(row, nazev=row.get("nazev", f"varianta {i}")) for i, row in enumerate(data["varianty"], 1)]
@@ -109,7 +146,6 @@ def checks(data, notes, subjects, *, include_cash=False, strict_errors=None):
                    for i, row in enumerate(values)]
     linked = data.get("druh") == "propojeny"
     for i, entry in enumerate(entries):
-        section = f"roky[{i}]" if "roky" in data else f"$.varianty[{i}]"
         for key, who in people(entry).items():
             broker = who.get("broker", {})
             if subjects and key not in subjects:
@@ -119,13 +155,13 @@ def checks(data, notes, subjects, *, include_cash=False, strict_errors=None):
                 continue
             prefix = (key + "." if linked else "") + "broker."
             origin = {path: site for path, site in entry.get("zdroje", {}).items() if path.startswith(prefix)}
-            root = f"{section}.udaje.{key}" if linked else section
+            root = audit_root(entry, i, key, series)
             try:
                 audit = run_model(dict(rok=entry["rok"], broker=broker), "kontrakty", parse_float=Decimal)
             except ValueError as error:
                 raise ValueError(broker_message(str(error), root)) from None
             if strict_errors is not None:
-                strict_errors.extend(f"{v['kontrakt']} · {v['duvod']}" for v in audit["vynechane"])
+                strict_errors.extend(skipped_message(v, entries, i, key, series) for v in audit["vynechane"])
                 cash = audit["hotovost"]
                 strict_errors.extend(broker_message(m, root) for m in cash["chyby"] + cash["kPosouzeni"])
             yield dict(rok=entry["rok"], nazev=entry["vlastni"].get("nazev", str(entry["rok"])),
@@ -173,7 +209,7 @@ def inspect(document, args):
     if not result:
         raise ValueError("U vybrané osoby zadejte investicniVypis.kontrakty nebo investicniVypis.zustatky.")
     if errors:
-        raise ScenarioError(*(document.model_issue(message) for message in errors))
+        raise ScenarioError(*(document.model_issue(message) for message in dict.fromkeys(errors)))
     if args.json:
         return money_json(dict(rok=document.data.get("rok"), varianty=result))
     lines = []

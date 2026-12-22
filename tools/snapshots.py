@@ -13,6 +13,7 @@ from progress import silent, track
 import review
 import scenario_vat
 from scenario_names import input_names
+from scenario_reader import model_path_error
 from scenario_values import finite_number, unique_object
 from scenarios import compile_document
 import years
@@ -501,7 +502,7 @@ def execute_snapshot(args, data, files, document, term, notify):
         result = create(data, files, args.ucel, args.strict, document.notes() if document else None, notify, args.subjekt,
                         views=args.vyklady, both=args.obe_korekce, skipped=document.skipped if document else ())
     except ValueError as error:
-        if document and str(error).removeprefix("chyba: ").startswith("$.varianty["):
+        if document and model_path_error(error):
             raise document.model_error(error) from None
         raise
     if args.out is None:

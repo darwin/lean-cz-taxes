@@ -21,6 +21,18 @@ class InputFields(dict):
         self.paths = paths
 
 
+def original_path(fields, path):
+    """Prevzata udalost muze mit jinou cestu nez vypis, ve kterem ji model prave posuzuje."""
+    written = None
+    for key in path.split("."):
+        if isinstance(fields, InputFields) and key in fields.paths:
+            written = fields.paths[key]
+        elif written:
+            written += "." + key
+        fields = fields.get(key) if isinstance(fields, dict) else None
+    return written
+
+
 def diagnostic(data, message):
     """V davce muze jedine variante odpovidat napr. zmena ve druhem roce nebo druha osoba."""
     if not isinstance(data, dict):
@@ -41,8 +53,8 @@ def diagnostic(data, message):
             if not isinstance(fields, dict) or not isinstance(fields.get("udaje"), dict):
                 return line
             fields = fields["udaje"].get(owner)
-        if isinstance(fields, InputFields) and key in fields.paths:
-            return f"{line} (cesta {fields.paths[key]}{suffix})"
+        if written := original_path(fields, key + suffix):
+            return f"{line} (cesta {written})"
         return line
 
     return "\n".join(explain(line) for line in message.split("\n"))

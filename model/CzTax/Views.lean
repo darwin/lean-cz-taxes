@@ -52,9 +52,8 @@ private def comparisons (value : Json) (linked : Bool) :
       let l ← Broker.ledger year b (← requiredText b "metodaKurzu") {}
       positions := l.positions ++ positions
       if !l.skipped.isEmpty then
-        let reasons := l.skipped.map fun item => (item.getObjValAs? String "kontrakt").toOption.getD "" ++
-          " · " ++ (item.getObjValAs? String "duvod").toOption.getD ""
-        throw s!"{b.path}: {String.intercalate "\n" reasons} Dílčí přehled zobrazí příkaz kontrakty."
+        let reasons := l.skipped.map (Broker.omissionError b)
+        throw s!"{String.intercalate "\n" reasons} Dílčí přehled zobrazí příkaz kontrakty."
   if !openFor.isEmpty && (grouping || !positions.isEmpty) then
     throw "$.varianty: pro porovnání derivátů potvrďte celé Kč u zápočtu. Různé otázky nelze porovnávat současně."
   if !positions.isEmpty then

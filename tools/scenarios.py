@@ -106,8 +106,8 @@ def model_source(path, sites, fallback, subjects, *, detached=False):
             site, = nearby
             break
         key = key.rpartition(".")[0]
-    if czech:
-        return replace(site, spelling=written if written != path else "")
+    if czech is not None:
+        return replace(site, spelling=written if czech and written != path else "")
     return site
 
 
@@ -368,13 +368,11 @@ class Document:
         message = str(error).removeprefix("chyba: ")
         year = re.match(r"rok \d+: ", message)
         prefix = year[0] if year else ""
-        lines = re.split(r"\n(?=\$\.)", message.removeprefix(prefix))
+        lines = re.split(r"\n(?=\$\.|roky\[)", message.removeprefix(prefix))
         return ScenarioError(*(self.model_issue(prefix + line) for line in lines))
 
     def model_issue(self, message):
         message = message.replace(".dph: $.", ".dph.")
-        # Pred duvodem vyrazeni muze byt ID celeho kontraktu. Na radek CSV ukazuje az cesta udalosti.
-        message = re.sub(r"^((?:rok \d+: )?)\$(?:\.\w+|\[\d+\])+\.kontrakty\.\w+: (?=\$\.)", r"\1", message)
         site = self.site
         root = self.options.positions()
         year = re.match(r"rok (\d+): ", message)
@@ -386,6 +384,15 @@ class Document:
             section = self.sections[int(index[1] or index[2])]
         else:
             section = None
+        match = re.search(r"(?:\$|roky\[\d+\])(?:\.\w+|\[\d+\])+", message)
+        path = match[0] if match else None
+        key = re.sub(r"^(?:\$\.(?:varianty\[\d+\]\.?)?|roky\[\d+\]\.)", "", path or "")
+        if self.linked:
+            key = key.removeprefix("udaje.").removeprefix("subjekty.")
+        if section and self.series:
+            # Pri spojeni pozic ma kazda udalost jediny zdrojovy rok pro daneho vlastnika.
+            if event := re.match(r"(?:\w+\.)?broker\.kontrakty\.\w+", key):
+                section = next((s for s in self.sections if any(within(k, event[0]) for k in s.sources)), section)
         if section:
             site = section.site
             root = {**section.inputs.csv_links, **section.inputs.csv_sites, **self.sites(section),
@@ -395,14 +402,10 @@ class Document:
             definition = self.surveys[plan["nazev"]]
             site = definition.options.positions().get(survey[2], definition.site)
             if survey[2] == "volby" and survey[3] and int(survey[3]) < len(plan["volby"]):
-                key = plan["volby"][int(survey[3])]["pole"]
-                site = definition.inputs.positions()[key]
-        match = re.search(r"(?:\$|roky\[\d+\])(?:\.\w+|\[\d+\])+", message)
-        path = match[0] if match else None
+                choice = plan["volby"][int(survey[3])]["pole"]
+                site = definition.inputs.positions()[choice]
         if path:
-            key = re.sub(r"^(?:\$\.(?:varianty\[\d+\]\.?)?|roky\[\d+\]\.)", "", path)
             if self.linked:
-                key = key.removeprefix("udaje.").removeprefix("subjekty.")
                 root = {**self.declarations, **root}
             if section:
                 logical = named_path(key, section.vat_names)
