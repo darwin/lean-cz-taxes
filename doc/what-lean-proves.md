@@ -79,6 +79,20 @@ example (x : Personal) (noChildren : x.children = []) {e e' : Int} (h0 : 0 ≤ e
   `unknown` instead of a tax result ([`parentRelief`](../model/CzLaw/Zdp/Dppo/Payments.lean)). Once the result is
   settled, filling in the missing facts never changes it (`parentRelief_settled`).
 
+## References between provisions
+
+A rule can quote the statute correctly and still miss a provision that the quoted text points to.
+[A check](../tools/check_references.py) reads the references in every version of the acts and regulations the model
+uses. Python parses the text. [A Lean program](../model/CheckReferences.lean) decides whether each target exists in the
+same version. Its theorem `orphans_eq_nil` says the list of missing targets is empty exactly when every reference
+it received has a target. Reading the reference from the text is tested, not proved. References to acts outside
+our sources, to annexes and in a few other special places are counted, but their targets are not checked.
+
+One example is § 23a(5)(c) of the Income Tax Act, which refers to § 34(5). That paragraph disappeared at the
+start of 2026. The check also lists provisions that a quoted rule refers to and the model does not cite, and quotations
+left under an old number after renumbering. Every finding needs a [recorded reason](../validation/odkazy.json). A new finding fails the check, and
+so does a reason that no longer matches one.
+
 ## What the proofs leave out
 
 - **Reading the law.** The choice of rules, their translation into Lean and the legal classification of your facts.
@@ -106,8 +120,8 @@ and misread the statute, so we list assumptions and open questions next to the r
 ## Check it yourself
 
 [Installation](rychly-start.md#instalace) is described in Czech. From the root of the repository, the first command checks every proof and its
-axioms. The second lists the theorems with their location and kind. The third also runs the quotation check, the
-recorded cases and all other local tests.
+axioms. The second lists the theorems with their location and kind. The third also runs the quotation and reference
+checks, the recorded cases and all other local tests.
 
 ```bash
 ./berne build
