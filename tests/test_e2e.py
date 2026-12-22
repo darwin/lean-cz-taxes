@@ -25,6 +25,12 @@ def amounts(result):
     return [item["hodnota"] for item in result["kontrola"]["polozky"]]
 
 
+def preserves_history(before, after):
+    # Nova varianta muze pribyt i uprostred. Kazdou puvodni polozku hledame az za predchozi shodou.
+    remaining = iter(after)
+    return all(item in remaining for item in before)
+
+
 @cache
 def annual_evidence(year):
     _, evidence = with_quotes(dict(rok=year, varianty=[{}]))
@@ -161,6 +167,16 @@ class E2ETests(unittest.TestCase):
         record["navstevy"].append(dict(agent, agent="Claude Code"))
         self.assertIn(" → Claude Code", description(record))
 
+    def test_preserves_history(self):
+        first = dict(nazev="Bez smlouvy", hodnota=None)
+        added = dict(nazev="Se smlouvou", hodnota=113350)
+        last = dict(nazev="Bez platby", hodnota=107100)
+        previous = [first, last]
+        self.assertTrue(preserves_history(previous, [first, added, last]))
+        self.assertFalse(preserves_history(previous, [first, added]))
+        self.assertFalse(preserves_history(previous, [dict(first, hodnota=0), added, last]))
+        self.assertFalse(preserves_history(previous, [last, added, first]))
+
     def test_records(self):
         for path in sorted((E2E / "vysledky").glob("*/*/beh.json")):
             folder = path.parent
@@ -208,8 +224,8 @@ class E2ETests(unittest.TestCase):
                 continue
             current = self.replay(root / "plan.md", visit["kontrola"])
             if previous is not None and scores["historie"] == "ano":
-                for before, after in zip(previous, current):
-                    self.assertEqual(before, after[:len(before)])
+                for label, before, after in zip(("vstupy", "výsledky"), previous, current):
+                    self.assertTrue(preserves_history(before, after), f"Změnily se původní {label} nebo jejich pořadí.")
             previous = current
             for snapshot in visit.get("snimky", []):
                 self.assertIn(snapshot, files)
