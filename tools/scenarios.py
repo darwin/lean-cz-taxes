@@ -7,7 +7,7 @@ import re
 
 from cli_help import suggestion
 from model_cli import money_json, run_model
-from scenario_names import field_path, field_value, input_names
+from scenario_names import dictionary, field_path, field_value, input_names, leading_name, person
 from scenario_reader import ASSIGN, REMOVE, ScenarioError, Source, read_files, read_local, reference, statement_error
 from scenario_values import KEY, LABEL, PATH, TITLE, assigned_value, text_value
 from scenario_csv import CSV, YEAR_TABLES, import_csv
@@ -70,6 +70,45 @@ def detailed(sites):
         for suffix, child in site.children:
             result[key + suffix] = child
     return result
+
+
+def model_source(path, sites, fallback, subjects, *, detached=False):
+    """Radek muze patrit sousednimu poli. Z nej prebirame jen volbu nazvu skupiny."""
+    key = path
+    written = field_path(path, subjects, czech=True)
+    czech = None
+    if detached and subjects:
+        # Samotne rozbaleni nezna druh subjektu. I u nepovoleneho pole ukazeme puvodni zapis.
+        owner, dot, field = path.partition(".")
+        if dot and not person(subjects, owner):
+            alias = owner + "." + leading_name(field, dictionary("osoba", True)[0])
+            if alias != path and any(within(k, alias) for k in sites) and not any(within(k, path) for k in sites):
+                key = written = alias
+                czech = True
+
+    def renamed(where):
+        return bool(where.spelling) or any(within(written, name) for name in where.aliases)
+
+    site = fallback
+    while key:
+        if key in sites:
+            site = sites[key]
+            if czech is None:
+                czech = renamed(site)
+            break
+        if key.endswith("]"):
+            key = key.rpartition("[")[0]
+            continue
+        nearby = {where for name, where in sites.items() if within(name, key)}
+        if nearby and czech is None:
+            czech = any(renamed(where) for where in nearby)
+        if len(nearby) == 1:
+            site, = nearby
+            break
+        key = key.rpartition(".")[0]
+    if czech:
+        return replace(site, spelling=written if written != path else "")
+    return site
 
 
 @dataclass
@@ -327,11 +366,10 @@ class Document:
     def model_error(self, error):
         """Spoji cestu v chybe rocniho vypoctu s puvodnim prikazem vcetne prevzatych hodnot."""
         message = str(error).removeprefix("chyba: ")
-        if ": neznámý klíč" not in message:
-            return ScenarioError(self.model_issue(message))
         year = re.match(r"rok \d+: ", message)
         prefix = year[0] if year else ""
-        return ScenarioError(*(self.model_issue(prefix + line) for line in message.removeprefix(prefix).split("\n")))
+        lines = re.split(r"\n(?=\$\.)", message.removeprefix(prefix))
+        return ScenarioError(*(self.model_issue(prefix + line) for line in lines))
 
     def model_issue(self, message):
         message = message.replace(".dph: $.", ".dph.")
@@ -371,18 +409,8 @@ class Document:
                 if key != logical:
                     path = path.removesuffix(key) + logical
                     key = logical
-            while key:
-                if key in root:
-                    site = root[key]
-                    break
-                if key.endswith("]"):
-                    key = key.rpartition("[")[0]
-                    continue
-                nearby = {where for name, where in root.items() if within(name, key)}
-                if len(nearby) == 1:
-                    site, = nearby
-                    break
-                key = key.rpartition(".")[0]
+            subjects = section.subjects if section and section.subjects else self.data.get("subjekty")
+            site = model_source(key, root, site, subjects, detached=bool(section and section.name in self.detached))
             prefix = year[0] if year else ""
             message = prefix + message.removeprefix(prefix + match[0]).lstrip(": ")
         return site.issue(message, path, "model")
@@ -673,9 +701,13 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
         else:
             value, site = assignment_value(replace(command, site=site), assignment, key)
             try:
-                value = field_value(key, value, data.get("subjekty"))
+                converted = field_value(key, value, data.get("subjekty"))
             except ValueError as error:
                 raise site.error(str(error), key) from None
+            # Pri zadani cele osoby jednim objektem se muze prejmenovat i vic skupin na jednom radku.
+            if document.linked and "." not in key and isinstance(value, dict):
+                site = replace(site, aliases=tuple(key + "." + name for name in value.keys() - converted.keys()))
+            value = converted
         if document.broker_field(key, ("broker.udalosti.", "broker.kontrakty.", "broker.zustatky.", "broker.pohyby.",
                                        "broker.mezisoucty.", "broker.konecnePozice.")):
             parts = key.split(".")

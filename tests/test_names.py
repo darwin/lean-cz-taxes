@@ -143,6 +143,70 @@ class NameTests(ScenarioCase):
         with self.assertRaisesRegex(ScenarioError, "označují totéž"):
             compile_document(self.write(start + '{"investicniVypis":{},"broker":{}}'))
 
+    def check_model_paths(self, path, group, suffixes, *, owner=""):
+        issues = json.loads(self.cli("over", path, "--json", error=True))["chyby"]
+        text = self.cli("over", path, error=True)
+        prefix = "$.varianty[0]." + ("udaje." + owner if owner else "")
+        self.assertEqual([e["pole"] for e in issues], [prefix + "broker." + s for s in suffixes])
+        for issue, suffix in zip(issues, suffixes):
+            written = owner + group + "." + suffix
+            if group == "broker":
+                self.assertNotIn("zadano", issue)
+            else:
+                self.assertEqual(issue["zadano"], written)
+                self.assertIn(written, issue["zprava"])
+            start = written.rfind(".") + 1
+            self.assertIn(written + "\n" + " " * start + "^" * (len(written) - start), text)
+        return issues
+
+    def test_missing_model_fields(self):
+        simple = "rok 2026\nvarianta A\nzamestnani = 600000\n"
+        example = (EXAMPLES / "srazky.md").read_text(encoding="utf-8").split("```berne\n")[1]
+        for table in ("rekapitulace/dividendy.csv", "srazky/pohyby.csv", "srazky/mezisoucty.csv"):
+            (self.root / table).parent.mkdir(exist_ok=True)
+            (self.root / table).write_bytes((EXAMPLES / table).read_bytes())
+        missing = ("posouzeni.srazkaNahrady", "posouzeni.srazkaUroku", "posouzeni.urok")
+        ledger = MARKDOWN.replace("      kurz = 25\n", "")
+        for group in ("broker", "investicniVypis"):
+            with self.subTest(group=group):
+                path = self.write(simple + group + ".metodaKurzu = jednotny")
+                issue, = self.check_model_paths(path, group, ["udalosti"])
+                self.assertEqual(issue["radek"], 7)
+                code = example.split("    investicniVypis.posouzeni.srazkaNahrady")[0].replace("investicniVypis", group)
+                issues = self.check_model_paths(self.write(code), group, missing)
+                self.assertEqual({e["radek"] for e in issues}, {3 + len(code.splitlines())})
+                self.check_model_paths(self.write(ledger.replace("broker", group)), group, ["udalosti.call.kurz"])
+        code = ledger.split('varianta "Bez')[0].replace("broker", "investicniVypis")
+        code = code.replace("varianta Duben", 'osoba broker "Jana"') + "varianta Duben"
+        self.check_model_paths(self.write(code), "investicniVypis", ["udalosti.call.kurz"], owner="broker.")
+
+    def test_subject_diagnostics(self):
+        owner = "investicniVypis"
+        intro = f'rok 2026\nosoba {owner} "Katka"\nvarianta A\n{owner} = '
+        for group in ("broker", "investicniVypis"):
+            raw = {group: dict(metodaKurzu="chyba"), "tokZVypisu": "podleVypisu"}
+            code = intro + money_json(raw)
+            path = self.write(code)
+            error, = json.loads(self.cli("over", path, "--json", error=True))["chyby"]
+            self.assertEqual(error["pole"], f"$.varianty[0].udaje.{owner}.broker.metodaKurzu")
+            self.assertEqual(error.get("zadano"), None if group == "broker" else f"{owner}.{group}.metodaKurzu")
+            code = f'rok 2026\nfirma a "Firma A"\nvarianta A\na.{group}.metodaKurzu = jednotny\nvarianta B z A'
+            path = self.write(code)
+            error, = json.loads(self.cli("over", path, "--varianta", "B", "--json", error=True))["chyby"]
+            self.assertIn("neznámý klíč", error["zprava"])
+            self.assertEqual(error["radek"], 7)
+            self.assertEqual(error.get("zadano"), None if group == "broker" else "a." + group)
+
+    def test_missing_csv_column(self):
+        rows = [line.split(";") for line in FUTURES.splitlines()]
+        column = rows[0].index("kurz")
+        table = self.root / "broker.csv"
+        table.write_text("\n".join(";".join(row[:column] + row[column + 1:]) for row in rows), encoding="utf-8")
+        for group in ("broker", "investicniVypis"):
+            code = CSV_INPUT.replace("broker.", group + ".").replace(group + ".csv", "broker.csv")
+            issue, = self.check_model_paths(self.write(code), group, ["kontrakty.den.kurz"])
+            self.assertEqual((issue["soubor"], issue["radek"], issue["sloupec"]), ("broker.csv", 3, 1))
+
     def test_csv_and_inheritance(self):
         table = self.root / "broker.csv"
         table.write_text(FUTURES, encoding="utf-8")

@@ -49,6 +49,7 @@ class Source:
     confirmed: str = ""
     children: tuple = ()
     spelling: str = ""
+    aliases: tuple = ()
 
     def annotation(self):
         result = {}
@@ -70,7 +71,7 @@ class Source:
             where.pop("potvrzeno", None)
             if self.spelling:
                 where["zadano"] = self.spelling
-                message += f" Zadáno jako {self.spelling}."
+                message += f" (cesta {self.spelling})"
         return dict(where, druh=kind, zprava=message, **({"pole": field} if field else {}))
 
     def error(self, message, field=None):
