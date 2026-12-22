@@ -427,6 +427,52 @@ class ModelNameTests(ScenarioCase):
 
 
 class ExportTests(ScenarioCase):
+    def test_display_and_origins(self):
+        (self.root / "broker.csv").write_text(FUTURES, encoding="utf-8")
+        path = self.write(CSV_INPUT)
+        text = self.cli("ukaz", path)
+        self.assertIn('investicniVypis.kontrakty.den.nastroj = "futures"  (broker.csv:3:3)', text)
+        self.assertIn('investicniVypis.kontrakty.den.kontrakt = "future"', text)
+        self.assertIn("investicniVypis.uplnyPocatek = ano", text)
+        self.assertIn('volbaVykladu.kontrakty = "podlePlneni"', text)
+        row, = json.loads(self.cli("ukaz", path, "--json"))["varianty"]
+        self.assertEqual(row["puvod"]["broker.kontrakty.den.nastroj"]["radek"], 3)
+        self.assertEqual(row["vstup"]["broker"]["kontrakty"]["den"]["nastroj"], "future")
+        self.assertEqual(row["vstup"]["volbaVykladu"]["kontrakty"], "derivatives.contracts.mechanism")
+        report = self.cli("zprava", path)
+        self.assertIn("volbaVykladu.kontrakty = podlePlneni", report)
+        self.assertIn("derivatives.contracts.mechanism", report)
+        self.assertIn("investicniVypis.kontrakty.den.nastroj", self.cli("zprava", path, "--html"))
+
+    def test_questions_and_changes(self):
+        path = self.write(MARKDOWN)
+        key = "investicniVypis.udalosti.call.castka"
+        old = "broker.udalosti.call.castka"
+        self.assertIn(key + ": 2 000 → —", self.cli("porovnej", path))
+        change, = json.loads(self.cli("porovnej", path, "--json"))
+        self.assertIn(dict(pole=old, pred=2000, po=None), change["zmeny"])
+        self.assertIn("investicniVypis.zustatky", self.cli("over", path))
+        path = self.write(MARKDOWN.replace("2 000", "?").replace("broker", "investicniVypis"))
+        self.assertIn(key, self.cli("otazky", path))
+        item, = json.loads(self.cli("otazky", path, "--json"))["oddily"][0]["chybi"]
+        self.assertEqual(item["pole"], old)
+        issue, = json.loads(self.cli("over", path, "--json", error=True))["chyby"]
+        self.assertEqual((issue["pole"], issue["zadano"]), (old, key))
+        self.assertIn(key, self.cli("over", path, error=True))
+
+    def test_linked_display(self):
+        path = self.write(SURVEY)
+        text = self.cli("ukaz", path, "--pruzkum", "Test")
+        self.assertIn("broker.investicniVypis.zaklad = obecny", text)
+        self.assertIn("broker.investicniVypis.udalosti.call.castka = 2000", text)
+        self.assertNotIn("broker.broker.", text)
+        self.assertIn("broker.investicniVypis.zaklad", self.cli("zprava", path, "--pruzkum", "Test", "--html"))
+        shown = self.cli("ukaz", EXAMPLES / "investor.md")
+        self.assertIn("eva.tokZVypisu = podleVypisu", shown)
+        self.assertIn("eva.investicniVypis.udalosti.duben.castka = 2000  (broker/dividendy.csv:2:6)", shown)
+        row = json.loads(self.cli("ukaz", EXAMPLES / "investor.md", "--json"))["varianty"][0]
+        self.assertIn("eva.tokBrokera", row["odvozeno"]["osoby.eva.tokBrokera"])
+
     def test_catalog(self):
         source = self.cli("katalog", "osoba", "broker.kontrakty.broker.nastroj")
         self.assertEqual(source, self.cli("katalog", "osoba", "investicniVypis.kontrakty.broker.nastroj"))

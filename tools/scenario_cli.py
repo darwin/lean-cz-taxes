@@ -17,6 +17,7 @@ from cli_help import ScenarioParser
 from cli_names import COMMANDS, OPTIONS, add_cli_command, add_option
 from model_cli import MODEL_BIN, build_receipt, model_output, money_json, run_model, with_quotes
 from progress import Progress
+from scenario_names import field_path
 from scenario_reader import ScenarioError, Source
 from terminal import terminal
 
@@ -30,6 +31,11 @@ def pending(document, as_json, term, handover=False):
     entries = list(document.pending(handover))
     if as_json:
         return money_json({"verzeScenare": document.version, "oddily": entries})
+    for entry, section in zip(entries, document.sections):
+        subjects = section.subjects or document.data.get("subjekty")
+        for key in views.PENDING_GROUPS:
+            for site in entry.get(key, []):
+                site["pole"] = field_path(site["pole"], subjects, czech=True)
     entries = views.pending_groups(entries)
     if term:
         return views.pending(term, entries)
@@ -83,8 +89,8 @@ def show(document, computed, as_json, term):
         return views.show(term, data, groups, document)
 
     def fields(values, sources, names=None):
-        for key, value in displayed_fields(values, sources, names):
-            origin = sources.get(key)
+        for path, key, value in displayed_fields(values, sources, names):
+            origin = sources.get(path)
             suffix = f"  ({views.location(origin)})" if origin else ""
             shown = str(value) if key in ("rok", "odhad.pravidlaRoku") else views.display(value)
             yield f"  {key} = {shown}{suffix}"
@@ -110,7 +116,7 @@ def show(document, computed, as_json, term):
 
 def diff(document, computed, control, args, term):
     """Zmeny skutecnych vstupu proti rodici a rozdily spocitane Leanem za kazdou osobu."""
-    from scenarios import input_changes
+    from scenarios import displayed_change, input_changes
     variants = computed["vstup"]["varianty"]
     by_name = {v["nazev"]: v for v in variants}
     results = iter(enumerate(computed["varianty"]))
@@ -150,6 +156,8 @@ def diff(document, computed, control, args, term):
                             "upozorneni": [n for n in control["upozorneni"] if n["index"] in indices]})
     if args.json:
         return money_json(comparisons)
+    for comparison in comparisons:
+        comparison["zmeny"] = [displayed_change(change) for change in comparison["zmeny"]]
     if term:
         return views.diff(term, computed, comparisons, control, args.detail)
     from presentation import money

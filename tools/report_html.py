@@ -9,6 +9,7 @@ import review
 from model_cli import form_notes, money_json
 from presentation import (HEADERS, LABELS, calculation, component_changes, conditions, correction_status,
                           correction_value, display, paid_cash, purpose_label, settlement, signed, tax_base_change)
+from scenario_names import field_path, field_value
 from scenarios import leaves
 
 HEADER = """
@@ -93,15 +94,15 @@ def warnings(control):
     lines = []
     skipped = control.get("vynechane", [])
     for entry in skipped:
-        reason = review.skipped_reason(entry, lambda issue: f'<code>{escape(issue["pole"])}</code>')
+        reason = review.skipped_reason(entry, lambda issue: f'<code>{escape(field_path(issue["pole"], czech=True))}</code>')
         lines.append(f'<li>Ze srovnání je vynecháno zadání „{escape(entry["nazev"])}“ – {reason}.</li>')
     grouped = defaultdict(list)
     estimates = defaultdict(list)
     for n in control["upozorneni"]:
         if n["id"] == "vstup.odhad":
-            estimates[n["index"]].append(n["pole"])
+            estimates[n["index"]].append(field_path(n["pole"], czech=True))
         else:
-            grouped[n["zprava"], n["id"], n["pole"]].append(n["nazev"])
+            grouped[n["zprava"], n["id"], field_path(n["pole"], czech=True)].append(n["nazev"])
     for (message, code, field), names in grouped.items():
         who = "" if len(names) == len(control["polozky"]) else f"<b>{escape(', '.join(names))}</b> · "
         lines.append(f"<li>{who}{escape(message)} <code>{escape(code)} · {escape(field)}</code></li>")
@@ -185,7 +186,7 @@ def consultation(receipt, bases):
     plans = []
     for i, (item, record) in enumerate(zip(control["polozky"], receipt["varianty"])):
         alerts = [n for n in control["upozorneni"] if n["index"] == i]
-        notes = [*conditions(record), *(n["pole"] + " · " + n["zprava"] for n in alerts),
+        notes = [*conditions(record), *(field_path(n["pole"], czech=True) + " · " + n["zprava"] for n in alerts),
                  *form_notes(record, correction_value)]
         if purpose == "tok" and item["uplne"] and (cash := paid_cash(record)):
             notes.append(cash)
@@ -258,17 +259,18 @@ def evidence(receipt, order):
         for field in sorted(changed) + sorted(fields - changed):
             site = notes[i].get(field, {}) if notes else {}
             origin = [site.get("zdroj"), site.get("potvrzeno"), "odhad" if site.get("stav") == "odhad" else ""]
-            value = display(values.get(field))
+            value = display(field_value(field, values.get(field), czech=True))
             if field in changed:
-                value = display(base.get(field)) + " → " + value
-            rows.append((field, value, " · ".join(filter(None, origin))))
+                value = display(field_value(field, base.get(field), czech=True)) + " → " + value
+            rows.append((field_path(field, czech=True), value, " · ".join(filter(None, origin))))
         seen[name] = values
         subtitle = f'Změny proti variantě {record["zaklad"]}' if base else ""
         headers = ["Pole", "Hodnota", "Podklad a potvrzení"]
         if not any(row[-1] for row in rows):
             headers.pop()
             rows = [row[:2] for row in rows]
-        content = table(headers, rows, changed) if rows else "Bez zadaných polí."
+        highlight = {field_path(key, czech=True) for key in changed}
+        content = table(headers, rows, highlight) if rows else "Bez zadaných polí."
         sources.append(details(name, content, subtitle, f"source-{i}"))
     for index in dict.fromkeys(receipt["kontrola"]["polozky"][i]["oddil"] for i in order):
         yield sources[index]

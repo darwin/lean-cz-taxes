@@ -33,7 +33,8 @@ def diagnostic(term, error, control=None):
         blocking = (n for n in control["upozorneni"] if n["druh"] != "predpoklad")
         for issue, note in zip(error.issues, blocking):
             owner = f"{note['rok']} / {note['nazev']}"
-            grouped.setdefault((note["zprava"], note["pole"]), []).append(f"{owner} · {position(issue)}")
+            field = review.notice_field(control, note["pole"])
+            grouped.setdefault((note["zprava"], field), []).append(f"{owner} · {position(issue)}")
         for (message, field), places in grouped.items():
             lines = [term.pair("Chyba", message, "error"), term.pair("Pole", field, "dim")]
             lines.extend(term.pair("Místo", place, "dim", "accent") for place in places)
@@ -44,7 +45,7 @@ def diagnostic(term, error, control=None):
     for i, issue in enumerate(error.issues):
         field = issue.get("pole")
         missing = issue.get("stav") == "chybi" and error.owners
-        message = f"Chybí hodnota {field}" if missing else issue["zprava"]
+        message = f"Chybí hodnota {issue.get('zadano', field)}" if missing else issue["zprava"]
         lines = [term.pair("Chyba", message, "error")]
         mark = pointer(issue)
         if mark and len(mark[0]) <= term.columns:
@@ -134,12 +135,12 @@ def notices(term, control):
     """Spojime opakovana upozorneni, vzdy se zachovanim dotcenych osob nebo let."""
     lines = []
     for entry in control.get("vynechane", []):
-        reason = review.skipped_reason(entry, lambda e: f"{e['pole']} ({location(e)})")
+        reason = review.skipped_reason(entry, lambda e: f"{review.notice_field(control, e['pole'])} ({location(e)})")
         lines.append(term.pair("Vynecháno", f"{entry['nazev']} · {reason}", "warn"))
     grouped = {}
     series = len({v["rok"] for v in control["polozky"]}) > 1
     for note in control["upozorneni"]:
-        key = (note["id"], note["pole"], note["zprava"], note["druh"])
+        key = (note["id"], review.notice_field(control, note["pole"]), note["zprava"], note["druh"])
         owner = str(note["rok"]) if series else note["nazev"]
         if subject := control["polozky"][note["index"]].get("subjekt"):
             owner += " / " + subject
@@ -173,9 +174,9 @@ def show(term, data, groups, document):
 
     def fields(values, sources, names=None):
         topics = {}
-        for key, value in displayed_fields(values, sources, names):
+        for path, key, value in displayed_fields(values, sources, names):
             topic = key.partition(".")[0] if "." in key else "Základní údaje"
-            topics.setdefault(topic, []).append((key, value, sources.get(key)))
+            topics.setdefault(topic, []).append((key, value, sources.get(path)))
         for topic, entries in topics.items():
             lines = [term.line(labels.get(topic, topic), "bold")]
             for key, value, site in entries:

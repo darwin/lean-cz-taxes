@@ -15,10 +15,19 @@ from scenario_vat import ROW, lower_tables, named_path, row_names, standalone
 from years import YEARLY, carry_interest
 
 
-def displayed_fields(value, positions, names=None):
+def displayed_fields(value, positions, names=None, subjects=None):
     """Ve snimku jsou mista jen u polozek s poznamkou. Prvni radek ji mit nemusi."""
     indexed = {key[:m.start()] for key in positions for m in re.finditer(r"\[\d+\]", key)}
-    return leaves(value, names=names, indexed=indexed)
+    for path, leaf in leaves(value, names=names, indexed=indexed):
+        yield path, field_path(path, subjects, czech=True), field_value(path, leaf, subjects, czech=True)
+
+
+def displayed_change(change, subjects=None):
+    """Rozdil se pocita na vnitrnich datech. Ceske nazvy dosadime az pri vypisu."""
+    path = change["pole"]
+    return dict(pole=field_path(path, subjects, czech=True),
+                pred=field_value(path, change["pred"], subjects, czech=True),
+                po=field_value(path, change["po"], subjects, czech=True))
 
 
 def leaves(value, path="", names=None, indexed=()):
@@ -225,7 +234,7 @@ class Document:
                     missing.update(item)
                     continue
                 site = sites.get(item["pole"], sites.get(item["pole"].partition("[")[0], part.site))
-                target = item["pole"].removesuffix("Presne")
+                target = field_path(item["pole"].removesuffix("Presne"), self.data.get("subjekty"), czech=True)
                 entry.setdefault("otevreneVyklady", []).append(dict(
                     **site.position(), **item, otazka="foreignCredit.rounding",
                     zprava=f"Použijte vyklady nebo potvrďte celé Kč v {target}."))
@@ -272,9 +281,14 @@ class Document:
             kept.append(part)
             if not problems:
                 complete = True
+            sites = self.sites(part) if problems else {}
             for problem in problems:
                 key = (problem["soubor"], problem["radek"], problem["sloupec"], problem["pole"])
                 missing[key] = dict(problem, druh="chybi", zprava=problem.get("zprava", "Doplňte chybějící údaj."))
+                site = sites.get(problem["pole"])
+                if site and site.spelling:
+                    missing[key]["zadano"] = site.spelling
+                    missing[key]["zprava"] += f" Zadáno jako {site.spelling}."
                 owners.setdefault(key, []).append(("Rok " if self.series else "") + part.name)
         if not kept:
             if any(not entry["chybi"] and entry.get("otevreneVyklady") for entry in self.skipped):

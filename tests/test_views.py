@@ -864,7 +864,7 @@ class ContractTests(ScenarioCase):
         self.assertIn("proti „Bez opce“ 7 500 Kč", short)
         self.assertEqual(short.count("Pohyby kontraktů"), 1)
         self.assertIn("ověřte potřebu změny", short)
-        field = "broker.kontrakty.nakup.castka"
+        field = "investicniVypis.kontrakty.nakup.castka"
         self.assertNotIn(field, short)
         self.assertIn(field, self.cli("porovnej", source, "--vyklady", *OPTIONS, "--detail"))
         self.assertIn(field, render(result, "html"))

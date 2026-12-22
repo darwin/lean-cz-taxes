@@ -7,8 +7,9 @@ import proofs
 from linked import GROUPS, PURPOSES, active_survey, comparable_delta, subject
 from model_cli import money_json
 from presentation import HEADLINES, display, signed, year_list
+from scenario_names import field_path, field_value
 from scenario_views import location, notices
-from scenarios import displayed_fields
+from scenarios import displayed_change, displayed_fields
 from terminal import safe
 
 LABEL = dict(danPoBonusu="Daň po bonusu", danCelkem="Daň celkem v ČR", odvody="Odvody v ČR",
@@ -32,7 +33,14 @@ def money(value, sign=False):
 
 
 def choice(value):
+    if isinstance(value, bool):
+        return display(value)
     return money_json(value) if not isinstance(value, str) else value
+
+
+def choices(result, options):
+    subjects = result["subjekty"]
+    return {field_path(k, subjects, czech=True): field_value(k, v, subjects, czech=True) for k, v in options.items()}
 
 
 def assumptions(result, row):
@@ -41,20 +49,21 @@ def assumptions(result, row):
         if person["doklad"] is not None:
             for view in result["doklady"][person["doklad"]].get("pouziteVyklady", []):
                 yield key + " · " + view["id"]
-                yield from description(dict(view, puvod=person.get("puvodVykladu", {})))
+                yield from description(dict(view, puvod=person.get("puvodVykladu", {})), subjects=result["subjekty"])
 
 
 def origins(result, row):
     base = result.get("zakladPruzkumu", row)
     positions = result["puvod"].get(base["nazev"], {})
     names = result.get("jmenaRadku", {}).get(base["nazev"])
-    for path, value in displayed_fields(row["udaje"], positions, names):
+    subjects = result["subjekty"]
+    for path, name, value in displayed_fields(row["udaje"], positions, names, subjects):
         source = positions.get(path)
         if path in row.get("volby", {}):
             source = result.get("puvodVoleb", {}).get(path)
-        yield f"{path} = {choice(value)}" + (f"  ({location(source)})" if source else "")
+        yield f"{name} = {choice(value)}" + (f"  ({location(source)})" if source else "")
     for target, paths in row["odvozeno"].items():
-        yield target + "  ←  " + ", ".join(paths)
+        yield target + "  ←  " + ", ".join(field_path(path, subjects, czech=True) for path in paths)
 
 
 def payment_notes(row, key):
@@ -133,7 +142,8 @@ def best(result):
         goal = "Nejnižší daň po bonusu" if survey["cil"] == "nejnizsiDan" else "Nejvyšší čistý tok"
         yield f"{goal} · {survey['subjekt']}"
     for g in result.get("skupiny", []):
-        key = ", ".join(f"{k} = {choice(v)}" for k, v in g["podle"].items()) or "Všechny možnosti"
+        selected = choices(result, g["podle"])
+        key = ", ".join(f"{k} = {choice(v)}" for k, v in selected.items()) or "Všechny možnosti"
         outcome = g.get("duvod") or f"{money(g['hodnota'])} · " + ", ".join(g["nejlepsi"])
         yield f"{key} · {outcome} · přípustných {g['platne']}, vyřazených {g['nepripustne']}"
 
@@ -262,7 +272,7 @@ def text(result, command, detail=False):
             lines.append("Žádná odvozená varianta.")
         for row in rows:
             if "chyba" in row:
-                lines += ["", row["nazev"] + " · " + row["chyba"], money_json(row["volby"])]
+                lines += ["", row["nazev"] + " · " + row["chyba"], money_json(choices(result, row["volby"]))]
                 continue
             if command == "diff" and "zaklad" not in row:
                 continue
@@ -275,9 +285,10 @@ def text(result, command, detail=False):
             if command == "show":
                 lines.extend("  " + s for s in origins(result, row))
             elif "volby" in row:
-                lines.extend(f"  {k} = {choice(v)}" for k, v in row["volby"].items())
+                lines.extend(f"  {k} = {choice(v)}" for k, v in choices(result, row["volby"]).items())
             elif command == "diff" or detail:
-                for change in row.get("zmeny", []):
+                for item in row.get("zmeny", []):
+                    change = displayed_change(item, result["subjekty"])
                     lines.append(f"  {change['pole']}  {choice(change['pred'])} → {choice(change['po'])}")
             for _, label, values, diff in views(result, row, detail, command == "report"):
                 lines.append("  " + label)
@@ -291,7 +302,8 @@ def text(result, command, detail=False):
         lines.extend(f"{k} · {q}" for k, q in questions.items())
         lines.append("V pořádku." if result["kontrola"]["srovnatelne"] else "Omezené srovnání.")
     for warning in result["kontrola"]["upozorneni"]:
-        lines.append(f"{warning['nazev']} · {warning['pole']} · {warning['zprava']}")
+        field = field_path(warning["pole"], result["subjekty"], czech=True)
+        lines.append(f"{warning['nazev']} · {field} · {warning['zprava']}")
     return "\n".join(safe(line) for line in lines)
 
 
@@ -317,7 +329,7 @@ def render(result, html):
     plans = []
     baseline = result.get("zakladPruzkumu")
     for row in ([baseline] if baseline else []) + result["varianty"]:
-        item = {"name": row["nazev"], "choices": row.get("volby", {}), "base": row.get("zaklad")}
+        item = {"name": row["nazev"], "choices": choices(result, row.get("volby", {})), "base": row.get("zaklad")}
         plans.append(item)
         if "chyba" in row:
             item["error"] = row["chyba"]
@@ -333,7 +345,8 @@ def render(result, html):
                                          members=who.get("clenstvi", who.get("clenove"))))
     warnings = {}
     for entry in result["kontrola"]["upozorneni"]:
-        warnings.setdefault(entry["nazev"], []).append(entry["pole"] + " · " + entry["zprava"])
+        field = field_path(entry["pole"], result["subjekty"], czech=True)
+        warnings.setdefault(entry["nazev"], []).append(field + " · " + entry["zprava"])
     data = dict(plans=plans, focus=result["vyber"], year=result["rok"], survey=result["pruzkum"],
                 best=list(best(result)), goal=result.get("rozhodnuti"), labels=LABEL, warnings=warnings, docs=result["doklady"],
                 rules=list(rule_lines(result)), notes=[v["text"] for v in result["vyklady"].values()],

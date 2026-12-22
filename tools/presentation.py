@@ -36,6 +36,8 @@ def display(value):
     """Cisla zobrazi stejne jako v zapisu scenare, vcetne presnych haleru."""
     if value is None:
         return "—"
+    if isinstance(value, bool):
+        return "ano" if value else "ne"
     if type(value) in (int, Decimal):
         return format(value, ",f" if isinstance(value, Decimal) else ",d").replace(",", " ").replace(".", ",")
     return money_json(value)

@@ -9,6 +9,7 @@ import proofs
 import review
 from model_cli import build_receipt, cell_value, money_json, run_model
 from presentation import correction_value
+from scenario_names import field_path, field_value
 from years import amount, prior_losses
 
 
@@ -179,12 +180,16 @@ def money(value):
     return "neurčeno" if value is None else correction_value(value) + " Kč"
 
 
-def description(view, detail=True):
+def description(view, detail=True, subjects=None):
     """Totez prirazeni ve zprave pro jednu volbu i pro cele porovnani."""
     heading = f"{view['nazev']} · {view['id']} · revize {view['revize']}"
     experiment = view["opora"] == "modelovyPokus"
     if detail:
         yield heading + " · pracovní hypotéza"
+        field = view.get("pole", "volbaVykladu.seskupeni")
+        name = field_value(field, view["id"], czech=True)
+        if name != view["id"]:
+            yield f"{field} = {name}"
         if experiment:
             yield "Modelový pokus bez dostatečné přímé opory."
         yield view["predpoklad"]
@@ -235,11 +240,12 @@ def description(view, detail=True):
         yield (f"{' + '.join(allocation['vstupy'])} → příspěvek k § 10 {money(allocation['zaklad'])}, "
                f"neuplatněné výdaje {money(allocation['neuplatneneVydaje'])}")
     for field, site in view.get("puvod", {}).items():
-        if not detail and not field.startswith("volbaVykladu."):
+        if not detail and not (field.partition(".")[2] if subjects else field).startswith("volbaVykladu."):
             continue
         place = f"{site['soubor']}:{site['radek']}:{site['sloupec']}" if "soubor" in site else ""
         certainty = "odhad" if site.get("stav") == "odhad" else ""
-        yield " · ".join(filter(None, (field, place, site.get("zdroj"), site.get("potvrzeno"), certainty)))
+        path = field_path(field, subjects, czech=True)
+        yield " · ".join(filter(None, (path, place, site.get("zdroj"), site.get("potvrzeno"), certainty)))
 
 
 def mode(row):
@@ -355,8 +361,9 @@ def descriptions(result, detail=True):
     for b in result["vetve"]:
         if "doklad" not in b:
             continue
-        row = personal(result["doklady"][b["doklad"]], b["sloupec"], b["subjekt"])
-        lines = [text for view in row.get("pouziteVyklady", []) for text in description(view, detail)]
+        doc = result["doklady"][b["doklad"]]
+        row = personal(doc, b["sloupec"], b["subjekt"])
+        lines = [text for view in row.get("pouziteVyklady", []) for text in description(view, detail, doc.get("subjekty"))]
         if not detail:
             if lines:
                 compact.setdefault(b["varianta"], {}).update(dict.fromkeys(lines))

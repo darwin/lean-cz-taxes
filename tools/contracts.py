@@ -30,7 +30,7 @@ def reconcile(entries, notes=None, *, comparing=False):
             broker = person["broker"]
             closing = broker.get("konecnePozice", {})
             if not isinstance(closing, dict):
-                raise ValueError(f"{year} / {owner} · broker.konecnePozice vyžaduje stavy podle ID kontraktu.")
+                raise ValueError(f"{year} / {owner} · investicniVypis.konecnePozice vyžaduje stavy podle ID kontraktu.")
             # Jen prosincovy konec roku doklada preneseni pozice do dalsiho obdobi.
             annual = "vypisDo" not in broker or broker["vypisDo"] == f"{year}-12-31"
             for contract, state in closing.items():
@@ -40,7 +40,7 @@ def reconcile(entries, notes=None, *, comparing=False):
                     periods.append(i + 1)
             events = broker.get("kontrakty", {})
             if not isinstance(events, dict):
-                raise ValueError(f"{year} / {owner} · broker.kontrakty musí být objekt podle ID.")
+                raise ValueError(f"{year} / {owner} · investicniVypis.kontrakty musí být objekt podle ID.")
             for key, raw in events.items():
                 if not isinstance(raw, dict) or not isinstance(raw.get("kontrakt"), str):
                     raise ValueError(f"{year} / {owner} / {key} · chybí ID kontraktu.")
@@ -171,7 +171,7 @@ def inspect(document, args):
     except ValueError as error:
         raise document.model_error(error) from None
     if not result:
-        raise ValueError("U vybrané osoby zadejte broker.kontrakty nebo broker.zustatky.")
+        raise ValueError("U vybrané osoby zadejte investicniVypis.kontrakty nebo investicniVypis.zustatky.")
     if errors:
         raise ScenarioError(*(document.model_issue(message) for message in errors))
     if args.json:

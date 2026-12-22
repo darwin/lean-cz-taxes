@@ -1,6 +1,7 @@
 """Rozsah odpovedi podle vysledku modelu. Nerozhoduje o naroku ani nedoplnuje chybejici castky."""
 
 from cli_names import add_option
+from scenario_names import dictionary, field_path, leading_name
 
 
 PURPOSES = {"dan-celkem": ("danCelkem", "daň včetně částek mimo přiznání"),
@@ -141,15 +142,23 @@ def skipped_reason(entry, describe):
     return "nepotvrzené celé Kč pro zápočet u " + ", ".join(fields)
 
 
+def notice_field(control, path):
+    """V kontrole propojeneho planu chybi registr. Prvni cast cesty je vzdy ID."""
+    if control.get("polozky") and "subjekt" in control["polozky"][0]:
+        owner, dot, field = path.partition(".")
+        return owner + dot + leading_name(field, dictionary("osoba", True)[0])
+    return field_path(path, czech=True)
+
+
 def warnings(review, blocking_only=False):
     if not blocking_only:
         for entry in review.get("vynechane", []):
-            reason = skipped_reason(entry, lambda issue: issue["pole"])
+            reason = skipped_reason(entry, lambda issue: notice_field(review, issue["pole"]))
             yield f"{entry['rok']} / {entry['nazev']} – vynecháno, {reason}."
     for n in review["upozorneni"]:
         if blocking_only and n["druh"] == "predpoklad":
             continue
-        yield f"{n['rok']} / {n['nazev']} [{n['id']}, {n['pole']}] {n['zprava']}"
+        yield f"{n['rok']} / {n['nazev']} [{n['id']}, {notice_field(review, n['pole'])}] {n['zprava']}"
 
 
 def with_warnings(text, review):

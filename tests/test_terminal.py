@@ -19,6 +19,19 @@ from terminal import Terminal, width, wrap
 
 
 class TerminalTests(TerminalCase):
+    def test_input_names(self):
+        for command, example, label in (("ukaz", "hotovost", "investicniVypis.kontrakty.den.nastroj"),
+                                        ("porovnej", "broker", "investicniVypis.zaklad"),
+                                        ("over", "investor", "eva.investicniVypis.zustatky")):
+            options = ["--detail"] if command == "porovnej" else []
+            output, error = self.tty(command, EXAMPLES / (example + ".md"), *options, columns=120, NO_COLOR="1")
+            self.assertFalse(error)
+            self.assertIn(label, output)
+            self.fits(output, 120)
+            if command == "ukaz":
+                self.assertIn('"futures"', output)
+                self.assertIn("kontrakty/udalosti.csv:5:3", output)
+
     def test_start(self):
         output, error = self.tty()
         self.assertFalse(error)
