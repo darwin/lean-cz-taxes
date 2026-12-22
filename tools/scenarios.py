@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 
 from cli_help import suggestion
-from model_cli import run_model
+from model_cli import money_json, run_model
 from scenario_names import field_path, field_value, input_names
 from scenario_reader import ASSIGN, REMOVE, ScenarioError, Source, read_files, read_local, reference, statement_error
 from scenario_values import KEY, LABEL, PATH, TITLE, assigned_value, text_value
@@ -170,6 +170,10 @@ class Document:
     @property
     def linked(self):
         return self.data.get("druh") == "propojeny"
+
+    def export(self, czech):
+        """Az po overeni zmenime zapis. Puvod ani rozbalene hodnoty do prekladu nepatri."""
+        return money_json(input_names(self.data, czech=True) if czech else self.data)
 
     def sites(self, part):
         return detailed({**self.options.sources({}), **part.options.sources({}), **part.sources})

@@ -20,7 +20,7 @@ def decimal_amount(text):
     return value
 
 
-def suggestion(word, choices, cutoff=0.65):
+def suggestion(word, choices, cutoff=0.65, *, preferred=None):
     """Nabidneme jednu blizkou moznost. Zapis ani vyber nikdy neopravujeme sami."""
     from difflib import get_close_matches
     import unicodedata
@@ -31,7 +31,8 @@ def suggestion(word, choices, cutoff=0.65):
     options = {fold(k): k for k in choices if isinstance(k, str) and k and k.isprintable() and len(k) <= 160}
     matches = get_close_matches(fold(word), options, n=1, cutoff=cutoff) if len(word) <= 160 else []
     if matches and options[matches[0]] != word:
-        return f" Možná jste mysleli `{options[matches[0]]}`."
+        name = options[matches[0]]
+        return f" Možná jste mysleli `{(preferred or {}).get(name, name)}`."
     return ""
 
 

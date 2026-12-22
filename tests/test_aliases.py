@@ -56,6 +56,7 @@ class AliasTests(ScenarioCase):
             ("--seznam", "--list"), ("--sablona", "--template"), ("--rok", "--year"),
             ("--vystup", "--out"), ("--koren", "--root"), ("--zaklad", "--base"),
             ("--pripravene", "--ready"), ("--striktni", "--strict"), ("--varianta", "--variant"),
+            ("--ceske-nazvy", "--czech-names"),
             ("--subjekt", "--subject"), ("--ucel", "--purpose"), ("--pruzkum", "--survey"),
             ("--souhrn", "--summary"), ("--predani", "--handover"), ("--vety", "--theorems"),
             ("--vyklady", "--interpretations"), ("--obe-korekce", "--both-corrections"),
@@ -64,6 +65,12 @@ class AliasTests(ScenarioCase):
 
     def test_results(self):
         source = EXAMPLES / "osvc.md"
+        investor = EXAMPLES / "investor.md"
+        expected = self.cli("preloz", investor, "--ceske-nazvy")
+        self.assertEqual(expected, self.cli("compile", investor, "--czech-names"))
+        self.assertEqual(expected, self.cli("preloz", investor, "--czech-names"))
+        self.assertIn("investicniVypis", expected)
+        self.assertEqual(self.cli("preloz", investor), self.cli("compile", investor))
         expected = self.cli("spocitej", source, "--ucel", "tok", "--striktni", "--souhrn", "--json")
         self.assertEqual(expected, self.cli("run", source, "--purpose=tok", "--strict", "--summary", "--json"))
         old = subprocess.check_output([ROOT / "cz-tax", "run", source, "--ucel", "tok", "--strict",
@@ -98,6 +105,8 @@ class AliasTests(ScenarioCase):
             return result.stderr
 
         source = EXAMPLES / "osvc.md"
+        error("over", source, "--ceske-nazvy")
+        error("run", source, "--czech-names")
         expected = error("over", source, "--pripravene", "--varianta", "A")
         self.assertEqual(expected, error("check", source, "--ready", "--variant", "A"))
         self.assertEqual(expected, error("over", source, "--ready", "--varianta", "A"))

@@ -266,7 +266,7 @@ def execute(args, document, notify, term=None):
     except ValueError as error:
         raise document.model_error(error) from None
     if args.command == "compile":
-        return money_json(document.data)
+        return document.export(args.czech_names)
     if term and args.command == "years" and not args.detail and not args.json:
         return compact_years(term, result)
     result["verzeScenare"] = document.version

@@ -442,7 +442,7 @@ def execute(args, document, notify, term=None):
     except ValueError as error:
         raise document.model_error(error) from None
     if args.command == "compile":
-        return money_json(document.data)
+        return document.export(args.czech_names)
     if getattr(args, "souhrn", False):
         from scenario_summary import linked
         return money_json(linked(result, document))

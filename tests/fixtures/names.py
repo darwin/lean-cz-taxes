@@ -30,6 +30,13 @@ varianta Duben
 varianta "Bez výpisu" z Duben
   odeber broker"""
 
+SURVEY = MARKDOWN.split('varianta "Bez')[0].replace('varianta Duben', 'osoba broker "Katka"') + """varianta Duben
+prozkoumej Test z Duben
+  subjekt = broker
+  cil = nejnizsiDan
+  broker.broker.zaklad = [obecny, samostatny]
+  seskupitPodle = [broker.investicniVypis.zaklad]"""
+
 FUTURES = """id;kontrakt;nastroj;role;plneni;obchod;narok;den;vyporadani;mnozstvi;smer;mena;kurz;jednotek;castka;definitivni;pravidla;bezPoplatku
 start;future;future;dlouha;otevreni;2026-07-07;2026-07-07;2026-07-07;2026-07-07;1;zadny;CZK;1;1;0;ano;Doklad B1;ano
 den;future;future;dlouha;denni;2026-07-07;2026-07-07;2026-07-07;2026-07-07;1;prijem;CZK;1;1;60000;ano;Doklad B2;ano

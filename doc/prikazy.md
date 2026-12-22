@@ -105,7 +105,7 @@ Použitelnost závisí i na zvoleném souboru a [účelu výpočtu](scenare.md#s
 | `katalog [KONTEXT] [POLE]` | `catalog` | Přehled polí | `--json` |
 | `otazky SCÉNÁŘ.md` | `pending` | Otazníky, odhady a otevřené volby | `--koren ADRESÁŘ`, `--predani`, `--varianta NÁZEV`, `--json` |
 | `over SCÉNÁŘ.md` | `check` | Kontrola vstupů a rozsahu | `--koren ADRESÁŘ`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--striktni`, `--json` |
-| `preloz SCÉNÁŘ.md` | `compile` | Vždy vstupní JSON | `--koren ADRESÁŘ`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--striktni`, `--json` |
+| `preloz SCÉNÁŘ.md` | `compile` | Vždy vstupní JSON | `--koren ADRESÁŘ`, `--ceske-nazvy`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--striktni`, `--json` |
 | `ukaz SCÉNÁŘ.md` | `show` | Rozbalené vstupy a původ | `--koren ADRESÁŘ`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--striktni`, `--json` |
 | `spocitej SCÉNÁŘ.md` | `run` | Roční výsledek | `--koren ADRESÁŘ`, `--detail`, `--souhrn`, `--vety`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--striktni`, `--json` |
 | `porovnej SCÉNÁŘ.md` | `diff` | Rozdíly | `--koren ADRESÁŘ`, `--detail`, `--varianta NÁZEV`, `--pripravene`, `--pruzkum NÁZEV`, `--subjekt ID`, `--ucel ÚČEL`, `--striktni`, `--vyklady`, `--obe-korekce`, `--json` |
@@ -141,6 +141,7 @@ Oba názvy jedné volby můžete použít na stejných místech v příkazu a se
 
 | Česky | Anglicky |
 | --- | --- |
+| `--ceske-nazvy` | `--czech-names` |
 | `--formular` | `--form` |
 | `--formy` | `--forms` |
 | `--fu` | `--tax-office` |

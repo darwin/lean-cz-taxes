@@ -31,6 +31,7 @@ OPTIONS = {
     "root": ("--koren", "--root"),
     "varianta": ("--varianta", "--variant"),
     "ready": ("--pripravene", "--ready"),
+    "czech_names": ("--ceske-nazvy", "--czech-names"),
     "pruzkum": ("--pruzkum", "--survey"),
     "subjekt": ("--subjekt", "--subject"),
     "ucel": ("--ucel", "--purpose"),

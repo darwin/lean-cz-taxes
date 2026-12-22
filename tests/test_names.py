@@ -9,8 +9,8 @@ import sys
 import unittest
 
 from fixtures import ROOT
-from fixtures.names import (CSV_INPUT, CZECH, FUTURES, MARKDOWN, OLD, STATEMENT, ambiguous_inputs, collisions, linked_april,
-                            spellings)
+from fixtures.names import (CSV_INPUT, CZECH, FUTURES, MARKDOWN, OLD, STATEMENT, SURVEY, ambiguous_inputs,
+                            collisions, linked_april, spellings)
 from fixtures.scenario import EXAMPLES, ScenarioCase
 from model_cli import MODEL_BIN, money_json, read_input, run_model
 from scenario_names import input_names
@@ -151,13 +151,7 @@ class NameTests(ScenarioCase):
         self.assertEqual(issue["zadano"], "investicniVypis.kontrakty.start.nastroj")
 
     def test_survey(self):
-        start = MARKDOWN.split('varianta "Bez')[0].replace('varianta Duben', 'osoba broker "Katka"')
-        code = start.replace("broker:", "investicniVypis:") + """varianta Duben
-prozkoumej Test z Duben
-  subjekt = broker
-  cil = nejnizsiDan
-  broker.investicniVypis.zaklad = [obecny, samostatny]
-  seskupitPodle = [broker.broker.zaklad]"""
+        code = SURVEY.replace("broker:", "investicniVypis:").replace("broker.broker.", "broker.investicniVypis.")
         data = compile_document(self.write(code), survey="Test").data
         self.assertEqual(data, input_names(linked_april()))
         self.assertEqual(input_names(data, czech=True), linked_april())
@@ -430,6 +424,67 @@ class ModelNameTests(ScenarioCase):
         for wrong in (0, "samo"):
             with self.assertRaisesRegex(ValueError, "krokMzdy"):
                 run_model(dict(case, krokMzdy=wrong), "sro")
+
+
+class ExportTests(ScenarioCase):
+    def test_catalog(self):
+        source = self.cli("katalog", "osoba", "broker.kontrakty.broker.nastroj")
+        self.assertEqual(source, self.cli("katalog", "osoba", "investicniVypis.kontrakty.broker.nastroj"))
+        self.assertTrue(source.startswith("osoba investicniVypis.kontrakty.broker.nastroj"))
+        for key in ("kupniOpce", "prodejniOpce", "futures", '"call"', '"put"', '"future"'):
+            self.assertIn(key, source)
+        self.assertIn("vyžaduje investicniVypis", self.cli("katalog", "osoba", "tokZVypisu"))
+        self.assertIn("výchozí ne", self.cli("katalog", "varianta", "broker.overitHotovost"))
+        self.assertIn("povinné při ctvrtletne = ano", self.cli("katalog", "evidence", "dph.minulyObrat"))
+        self.assertIn("povinné při potvrzenaNula = ne", self.cli("katalog", "osoba", "dph.zahrnuto"))
+        amount = "investicniVypis.udalosti.broker.castka"
+        self.assertIn("castkaZVypisu", self.cli("katalog", "varianta", amount))
+        field = json.loads(self.cli("katalog", "varianta", amount, "--json"))
+        self.assertEqual(field["definice"]["typ"], "castkaBrokera")
+        self.assertEqual(field["doporucenaCesta"], amount)
+        self.assertEqual(field["nazvoslovi"]["pole"]["broker"]["nazev"], "investicniVypis")
+
+    def test_annual_export(self):
+        path = self.write(MARKDOWN)
+        self.assertEqual(self.cli("preloz", path, "--ceske-nazvy"), money_json(CZECH) + "\n")
+        self.assertEqual(self.cli("preloz", path), money_json(OLD) + "\n")
+        self.assertEqual(json.loads(self.cli("preloz", path, "--varianta", "Bez výpisu", "--ceske-nazvy")),
+                         {"rok": 2026, "varianty": [dict(nazev="Bez výpisu", zamestnani=600000)]})
+        path = self.write(MARKDOWN.replace("2 000", "?").replace("odeber broker", "odeber investicniVypis"))
+        self.assertEqual(self.cli("preloz", path, "--pripravene", "--ceske-nazvy"),
+                         self.cli("preloz", path, "--varianta", "Bez výpisu"))
+        decimal = "2000.00000000000000000001"
+        path = self.write(MARKDOWN.replace("2 000", decimal + "\n      castkaKc = 50000"))
+        output = self.cli("preloz", path, "--ceske-nazvy")
+        self.assertIn(decimal, output)
+        loaded = json.loads(output, parse_float=Decimal)
+        self.assertEqual(input_names(loaded), json.loads(self.cli("preloz", path), parse_float=Decimal))
+
+    def test_export_roundtrip(self):
+        for name in ("hotovost", "investor", "vyplata", "premie", "roky-holdingu", "osvc", "dph-csv", "vyklady"):
+            path = EXAMPLES / (name + ".md")
+            with self.subTest(name=name):
+                normal = self.cli("preloz", path)
+                preferred = self.cli("preloz", path, "--ceske-nazvy")
+                raw = json.loads(preferred, parse_float=Decimal)
+                self.assertEqual(money_json(input_names(raw)) + "\n", normal)
+                if name in ("osvc", "dph-csv", "roky-holdingu"):
+                    self.assertEqual(preferred, normal)
+                elif name == "premie":
+                    self.assertIn("investicniVypis", raw["roky"][1]["zmeny"])
+                    self.assertIn("podlePlneni", preferred)
+                elif name == "investor":
+                    self.assertEqual(raw["varianty"][0]["udaje"]["eva"]["tokZVypisu"], "podleVypisu")
+                elif name == "hotovost":
+                    self.assertIn('"nastroj":"futures"', preferred)
+                elif name == "vyklady":
+                    self.assertIn('"spolecne"', preferred)
+                else:
+                    self.assertIn('"oddelene"', preferred)
+
+    def test_survey_export(self):
+        path = self.write(SURVEY)
+        self.assertEqual(json.loads(self.cli("preloz", path, "--pruzkum", "Test", "--ceske-nazvy")), linked_april())
 
 
 if __name__ == "__main__":

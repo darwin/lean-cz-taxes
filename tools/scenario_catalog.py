@@ -6,7 +6,7 @@ import re
 from cli_help import suggestion
 from cli_names import add_cli_command
 from scenario_csv import BROKER_TABLES
-from scenario_names import DIRECTORY, VERSION, load_catalog
+from scenario_names import DIRECTORY, VERSION, field_names, labels, leading_name, load_catalog
 from scenario_values import KEY
 
 
@@ -74,12 +74,38 @@ def step(catalog, current, part, named):
     return children(catalog, kind, named).get(part), False
 
 
+def matches(pattern, parts, *, subtree=False):
+    route = pattern.split(".")
+    if len(parts) != len(route) and not (subtree and len(parts) < len(route)):
+        return False
+    return all(name == "*" or name == part for name, part in zip(route, parts))
+
+
+def vocabulary(catalog, context, parts, current, nested, groups, types):
+    """Ve vyrezu nechame jen jmena pro danou cestu, zobrazene vazby a volby pod ni."""
+    spec = catalog["nazvoslovi"]
+    keys = set(parts[:1]) if parts else set(nested)
+    if len(parts) == 1:
+        for relation in ("vyzaduje", "vylucuje", "povinneKdyz"):
+            keys.update(current.get(relation, []))
+    return {
+        "pole": {k: v for k, v in spec["pole"].items() if k in keys and context in v["kontexty"]},
+        "hodnoty": {k: v for k, v in spec["hodnoty"].items()
+                    if context in v["kontexty"] and matches(k, parts, subtree=True)},
+        "skupiny": {k: v for k, v in spec["skupiny"].items() if k in groups},
+        "typy": {k: v for k, v in spec["typy"].items() if k in types},
+    }
+
+
 def lookup(catalog, context, path):
     if context not in catalog["kontexty"]:
         raise ValueError("Vyberte kontext z nabídky " + ", ".join(catalog["kontexty"]) + ".")
     if path and not re.fullmatch(rf"{SEGMENT}(?:\.{SEGMENT})*", path):
         raise ValueError("Zadejte cestu jako osvc.zivnost nebo dpp[0].odmeny.")
     result = dict(schema=catalog["schema"], verzeScenare=catalog["verzeScenare"], kontext=context, cesta=path)
+    preferred = field_names(catalog, context)
+    path = leading_name(path, labels(preferred, False))
+    result["doporucenaCesta"] = leading_name(path, preferred)
     current = {"typ": context, "popis": catalog["kontexty"][context]}
     named = False
     rules, sources = {}, {}
@@ -102,7 +128,11 @@ def lookup(catalog, context, path):
                 # Tabulky podrazenych radku se v CSV pripojuji pomoci ID rodice.
                 entry = dict(typ="text", zapis="csv", popis="Pouze import CSV. Ručně zadejte pod příslušný řádek.")
         if entry is None:
-            hint = suggestion(part, children(catalog, kind, named))
+            options = list(children(catalog, kind, named))
+            aliases = preferred if index == 0 else {}
+            if kind == "broker":
+                options.extend(BROKER_TABLES)
+            hint = suggestion(part, [*options, *aliases.values()], preferred=aliases)
             raise ValueError(f"V kontextu {context} nelze pokračovat částí {part}." +
                              (hint or " Zkontrolujte cestu a indexy."))
         current, named = entry, next_named
@@ -116,38 +146,56 @@ def lookup(catalog, context, path):
         result["pravidla"] = rules
     names = {name for field in [current, *nested.values()] for name in references(field["typ"])}
     result["typy"] = {name: spec for name, spec in catalog["typy"].items() if name in names}
+    result["nazvoslovi"] = vocabulary(catalog, context, parts, current, nested, sources.keys() | names, result["typy"])
     return result
 
 
-def type_name(kind):
+def type_name(kind, names):
     if isinstance(kind, list):
-        return " nebo ".join(map(type_name, kind))
+        return " nebo ".join(type_name(k, names) for k in kind)
     if isinstance(kind, dict):
         if "mapa" in kind:
-            return f"mapa podle ID ({kind['klic']}) → {type_name(kind['mapa'])}"
-        return f"seznam ({type_name(kind['seznam'])})"
-    return kind
+            return f"mapa podle ID ({kind['klic']}) → {type_name(kind['mapa'], names)}"
+        return f"seznam ({type_name(kind['seznam'], names)})"
+    return names["skupiny"].get(kind, names["typy"].get(kind, kind))
 
 
-def describe(entry):
-    details = [type_name(entry["typ"])]
+def spelling(old, new):
+    return new if new == old else f"{new} (také {old})"
+
+
+def literal(value):
+    if isinstance(value, bool):
+        return "ano" if value else "ne"
+    return json.dumps(value, ensure_ascii=False)
+
+
+def describe(entry, path, names):
+    parts = path.split(".")
+    keys = {k: v["nazev"] for k, v in names["pole"].items()} if len(parts) == 1 else {}
+    choices = next((v["nazvy"] for k, v in names["hodnoty"].items() if matches(k, parts)), {})
+
+    def option(value):
+        return spelling(literal(value), literal(choices.get(value, value))) if isinstance(value, str) else literal(value)
+
+    details = [type_name(entry["typ"], names)]
     if entry.get("povinne"):
         details.append("povinné")
     for key, label in [("hodnoty", "volby"), ("hodnotyPolozek", "hodnoty položek")]:
         if values := entry.get(key):
-            details.append(label + " " + ", ".join(json.dumps(x, ensure_ascii=False) for x in values))
+            details.append(label + " " + ", ".join(map(option, values)))
     if entry.get("jedinecne"):
         details.append("bez opakování")
     if "delka" in entry:
         details.append(f"počet položek {entry['delka']}")
     if "vychozi" in entry:
-        details.append("výchozí " + json.dumps(entry["vychozi"], ensure_ascii=False))
+        details.append("výchozí " + option(entry["vychozi"]))
     if condition := entry.get("povinneKdyz"):
-        details.append("povinné při " + ", ".join(f"{k} = {json.dumps(v, ensure_ascii=False)}"
+        details.append("povinné při " + ", ".join(f"{keys.get(k, k)} = {literal(v)}"
                                                    for k, v in condition.items()))
     for key, label in [("vyzaduje", "vyžaduje"), ("vylucuje", "vylučuje")]:
         if entry.get(key):
-            details.append(label + " " + ", ".join(entry[key]))
+            details.append(label + " " + ", ".join(keys.get(k, k) for k in entry[key]))
     if "priVynechani" in entry:
         details.append("Při vynechání – " + entry["priVynechani"])
     if entry.get("popis"):
@@ -164,14 +212,20 @@ def output(args):
         return "\n".join([f"Katalog polí · verze {VERSION}",
                           *(f"  {k}  {v}" for k, v in catalog["kontexty"].items()),
                           "Příklad použití  ./berne katalog varianta osvc.vydaje"])
-    title = f"{args.context} {args.path}".strip()
-    lines = [f"{title}  {describe(result['definice'])}", *result.get("pravidla", {}).values()]
+    names = result["nazvoslovi"]
+    keys = field_names(catalog, args.context)
+    path = leading_name(args.path, labels(keys, False))
+    title = f"{args.context} {spelling(path, result['doporucenaCesta'])}".strip()
+    lines = [f"{title}  {describe(result['definice'], path, names)}", *result.get("pravidla", {}).values()]
     if result.get("znakProcenta"):
         lines.append("Celé procento lze zapsat i se znakem %.")
     if table := result.get("csv"):
         lines.append("CSV · povinná ID " + ", ".join(table["povinne"]))
         lines.append("CSV · sloupce " + ", ".join(table["sloupce"]))
-    lines.extend(f"  {name}  {describe(entry)}" for name, entry in result.get("pole", {}).items())
+    for name, entry in result.get("pole", {}).items():
+        label = name if path else spelling(name, keys.get(name, name))
+        child = f"{path}.{name}" if path else name
+        lines.append(f"  {label}  {describe(entry, child, names)}")
     return "\n".join(lines)
 
 

@@ -265,7 +265,7 @@ def execute(args, document, term, notify):
     if args.strict:
         review.require(control)
     if args.command == "compile":
-        return money_json(data)
+        return document.export(args.czech_names)
     if args.command == "show":
         return show(document, result, args.json, term)
     if args.command == "run":
@@ -366,6 +366,9 @@ def command_parser():
             sub.add_argument("--detail", action="store_true", help="v terminálu doplnit podrobný rozpis")
         if name == "run":
             add_option(sub, "souhrn", action="store_true", help="s --json vrátit částky a kontrolu bez úplného dokladu")
+        if name == "compile":
+            add_option(sub, "czech_names", action="store_true",
+                       help="vypsat české názvy polí a voleb, bez této volby zachovat JSON pro dosavadní skripty")
         if name == "pending":
             add_option(sub, "predani", action="store_true", help="přidat poslední výslovně potvrzená pole každého oddílu")
         if name in ("run", "vyklady"):
@@ -385,7 +388,7 @@ def command_parser():
             sub.add_argument("--json", action="store_true", help="strojový výstup a chyby v JSON")
     inspect = add_cli_command(commands, "kontrakty", help="Ověřit průběh opcí a futures a hotovost na účtech",
                               description="Kontrola kontraktů a zůstatků podle účtu a měny. "
-                                          "Přítomnost zůstatků vyžádáte přes broker.overitHotovost = ano.")
+                                          "Přítomnost zůstatků vyžádáte přes investicniVypis.overitHotovost = ano.")
     inspect.add_argument("file", type=Path, metavar="SCÉNÁŘ.md")
     add_option(inspect, "root", type=Path, metavar="ADRESÁŘ")
     selection(inspect, allow_ready=False)

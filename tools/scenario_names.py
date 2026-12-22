@@ -22,11 +22,15 @@ def labels(pairs, czech):
     return pairs if czech else {new: old for old, new in pairs.items()}
 
 
+def field_names(catalog, context):
+    return {k: item["nazev"] for k, item in catalog["nazvoslovi"]["pole"].items() if context in item["kontexty"]}
+
+
 @lru_cache(maxsize=None)
 def dictionary(context, czech):
     """Cesty k hodnotam jsou v obou smerech ve vnitrnim tvaru. Hvezdicka spotrebuje jedno ID."""
     names = load_catalog()["nazvoslovi"]
-    keys = {key: item["nazev"] for key, item in names["pole"].items() if context in item["kontexty"]}
+    keys = field_names(load_catalog(), context)
     choices = {}
     for path, item in names["hodnoty"].items():
         if context in item["kontexty"]:
@@ -60,14 +64,18 @@ def scope(path, subjects):
     return owner + dot, "osoba" if person(subjects, owner) else "", field
 
 
+def leading_name(path, keys):
+    first, dot, rest = path.partition(".")
+    return keys.get(first, first) + dot + rest
+
+
 def field_path(path, subjects=None, *, czech=False):
     """ID subjektu ma prednost i pri shode s nazvem pole."""
     if not isinstance(path, str):
         return path
     prefix, context, field = scope(path, subjects)
-    first, dot, rest = field.partition(".")
     keys, _ = dictionary(context, czech)
-    return prefix + keys.get(first, first) + dot + rest
+    return prefix + leading_name(field, keys)
 
 
 def field_value(path, value, subjects=None, *, czech=False):

@@ -470,6 +470,38 @@ class CatalogTests(unittest.TestCase):
         for args in [("firma", "mzda..jan"), ("varianta", "osvc.vydaj"), ("osoba", "mzda"), ("neznama",)]:
             self.assertEqual(query(*args, expected=2)["chyby"][0]["druh"], "prikaz")
 
+    def test_preferred_paths(self):
+        for context in ("varianta", "osoba"):
+            for suffix in ("", ".poplatky", ".kontrakty.broker.nastroj", ".udalosti.investicniVypis.castka",
+                           ".potvrzeni.tokBrokera", ".udalosti.call.nakup", ".nakladyKontraktu"):
+                old = lookup(self.catalog, context, "broker" + suffix)
+                new = lookup(self.catalog, context, "investicniVypis" + suffix)
+                self.assertEqual(old["cesta"], "broker" + suffix)
+                self.assertEqual(old["doporucenaCesta"], "investicniVypis" + suffix)
+                self.assertEqual(dict(old, cesta=new["cesta"]), new)
+            for pattern, pairs in VALUES.items():
+                path = pattern.replace("*", "broker")
+                field = lookup(self.catalog, context, path)
+                self.assertEqual(field["definice"]["hodnoty"], list(pairs))
+                choices = field["nazvoslovi"]["hodnoty"]
+                self.assertEqual(list(choices), [pattern])
+                self.assertEqual(choices[pattern]["nazvy"], pairs)
+        amount = lookup(self.catalog, "osoba", "investicniVypis.udalosti.put.castka")
+        self.assertEqual(amount["nazvoslovi"]["typy"], {"castkaBrokera": "castkaZVypisu"})
+        self.assertEqual(amount["nazvoslovi"]["skupiny"]["udalostBrokera"], "udalostVypisu")
+        self.assertEqual(amount["nazvoslovi"]["hodnoty"], {})
+        self.assertEqual(amount["typy"]["castkaBrokera"]["desetinnychMist"], 20)
+        flow = lookup(self.catalog, "osoba", "tokZVypisu")
+        self.assertEqual(flow["definice"]["vyzaduje"], ["broker"])
+        self.assertEqual(set(flow["nazvoslovi"]["pole"]), {"broker", "tokBrokera"})
+        self.assertEqual(lookup(self.catalog, "firma", "mzda.broker")["doporucenaCesta"], "mzda.broker")
+        for context, path in (("firma", "investicniVypis"), ("varianta", "tokZVypisu"), ("osoba", "udalostVypisu")):
+            with self.assertRaises(ValueError):
+                lookup(self.catalog, context, path)
+        for typo in ("brokr", "investicnVypis"):
+            with self.assertRaisesRegex(ValueError, "`investicniVypis`"):
+                lookup(self.catalog, "osoba", typo)
+
 
 if __name__ == "__main__":
     unittest.main()
