@@ -230,7 +230,8 @@ Zápis oznam až po ověření výsledku.
   nemůžeš ověřit, sděl jen ověřený celek. [Příklady chyb](../../examples/rozhovory.md#co-změnit-po-osmi-výhradách)
 - I pro tvrzení „o stejnou částku“ nebo „beze změny“ porovnej stav před a po změně v každé větvi,
   které se tvrzení týká. Stejný vítěz může mít v různých výkladech a režimech korekcí různé částky.
-  U [opravy srážky](references/spolecnik.md#když-má-společník-soukromý-výpis) ověř zvlášť zápočet a výslednou daň.
+  U [opravy srážky](references/spolecnik.md#když-má-společník-soukromý-výpis) ověř zvlášť přesný zápočet
+  včetně zlomku koruny a výslednou daň.
 - Začni odpovědí na původní otázku pro daný rok. U srovnání pojmenuj výchozí stav a vysvětli, komu
   se částka změní, o kolik a proč. Více variant ukaž v krátké tabulce. Technické detaily nech až za výsledkem.
   Význam částek ověř v `doc/vystup.md`. Rozlišuj roční povinnost, úhrady, doplatek či přeplatek a tok po odvodech.

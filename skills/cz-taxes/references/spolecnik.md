@@ -65,9 +65,13 @@ Pro [osobní tok](../../../doc/propojene-scenare.md#jak-připojit-soukromý-výp
 Do `dalsiTok` zahrň jen ostatní pohyby, například doložené platby za opce mimo výpis.
 
 Při opravě srážky porovnej dvě varianty, které se liší jen touto opravou. Pokud přibyly i další obchody,
-ověř jejich dopad zvlášť. U osoby s ID `ja` porovnej v `varianty[].osoby.ja` pohyb na účtu (`tokBrokera`),
-uplatněný `zapocet`, roční daň (`danPoBonusu`) a výsledný `tokPoOdvodech`. Zápočet může být přesný zlomek
-(`citatel` / `jmenovatel`). Kvůli limitu a zaokrouhlení se změny těchto částek mohou lišit.
+ověř jejich dopad zvlášť. V plném výstupu `spocitej --json` bez `--souhrn` najdi pro osobu s ID `ja`
+obě položky `varianty[].osoby.ja`. Porovnej `tokBrokera`, `zapocet`, `danPoBonusu` a `tokPoOdvodech`.
+
+**Zápočet čti přímo z pole `zapocet` před opravou a po ní.** Z rozdílu celokorunových daní ho kvůli
+zaokrouhlení nezjistíš. Zlomek `citatel` / `jmenovatel` zachovej přesně i při odečítání.
+Například `{"citatel":847,"jmenovatel":8}` znamená 105,875 Kč. Pokud v odpovědi nebo v plánu
+částku zaokrouhlíš, označ ji jako přibližnou. Přesný dopad na daň uveď zvlášť.
 
 Při otevřeném výkladu může původní stav chybět v průzkumu výplat. Místo `--pruzkum` vyber oba stavy jménem.
 
