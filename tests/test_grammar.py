@@ -18,7 +18,7 @@ from model_cli import MODEL, run_lake
 from scenario_catalog import DIRECTORY, VERSION, fields, load_catalog, lookup, references, variants
 from scenario_reader import ASSIGN, GROUP, REMOVE, SUPPORTED_VERSIONS, VERSION as VERSION_COMMAND, versioned_commands
 from scenario_values import FLAGS, KEY, PERCENT_FIELDS
-from scenario_csv import COLUMNS, CSV, PARENTS
+from scenario_csv import COLUMNS, CSV, PARENTS, YEAR_TABLES
 from scenarios import DECLARE, IMPORT, SUBJECT_KINDS, SURVEY, SURVEY_OPTIONS, VARIANT, YEAR, compile_document
 from years import YEAR_KEYS, YEARLY
 
@@ -73,7 +73,7 @@ def productions(text):
                 if atom.isalpha():
                     visit(atom)
 
-    visit("document")
+    visit("dokument")
     if used != set(rules):
         raise ValueError(f"Nedosažitelná pravidla {set(rules) - used}")
     return rules
@@ -83,27 +83,42 @@ class GrammarTests(ScenarioCase):
     def test_ebnf(self):
         for version in SUPPORTED_VERSIONS:
             rules = productions((DIRECTORY / f"v{version}.ebnf").read_text(encoding="utf-8"))
-            self.assertIn(f'"{version}"', rules["version"])
+            self.assertIn(f'"{version}"', rules["verze"])
             self.assertTrue((DIRECTORY / f"v{version}.md").is_file())
             if version == VERSION:
-                subjects = quoted(" ".join(rules["subject"]))
+                subjects = quoted(" ".join(rules["subjekt"]))
                 self.assertEqual(subjects, set(SUBJECT_KINDS))
-                self.assertEqual(quoted(" ".join(rules["boolean"] + rules["jsonBoolean"])), set(FLAGS))
+                self.assertEqual(set(rules["priznak"]), {'"ano"', '"ne"', "jsonPriznak"})
+                self.assertEqual(set(rules["jsonPriznak"]), {'"true"', '"false"'})
+                self.assertEqual(quoted(" ".join(rules["priznak"] + rules["jsonPriznak"])), set(FLAGS))
+                self.assertEqual(quoted(" ".join(rules["tabulkaVypisu"])),
+                                 YEAR_TABLES | {"investicniVypis", "broker", ".", "=", "csv"})
+
+    def test_rule_names(self):
+        """Prevodni tabulka pro puvodni gramatiku se nesmi rozchazet se skutecnymi jmeny."""
+        doc = (DIRECTORY / "v1.md").read_text(encoding="utf-8").split("## Převod názvů pravidel EBNF")[1]
+        pairs = re.findall(r"`([a-zA-Z]+)` → `([a-zA-Z]+)`", doc)
+        rules = productions((DIRECTORY / "v1.ebnf").read_text(encoding="utf-8"))
+        self.assertEqual(len(pairs), 73)
+        self.assertEqual(len(dict(pairs)), len(pairs))
+        self.assertEqual({name for _, name in pairs}, set(rules))
+        self.assertEqual({name for name in rules if name.startswith("json")},
+                         {"jsonObjekt", "jsonPole", "jsonHodnota", "jsonPriznak", "jsonCislo"})
 
     def test_commands(self):
         """Doslovne casti prikazu z gramatiky musi rozpoznat i prekladac."""
         rules = productions((DIRECTORY / f"v{VERSION}.ebnf").read_text(encoding="utf-8"))
-        examples = {"year": "2026", "title": "Plan", "label": "Nazev", "path": "plan.md", "key": "id",
-                    "field": "osvc.zivnost", "subject": SUBJECT_KINDS[0]}
-        for rule, pattern in [("version", VERSION_COMMAND), ("declaration", DECLARE), ("take", IMPORT),
-                              ("survey", SURVEY), ("remove", REMOVE), ("csv", CSV), ("annual", YEAR),
-                              ("variant", VARIANT), ("group", GROUP), ("scalar", ASSIGN)]:
+        examples = {"rok": "2026", "nazev": "Plan", "popisek": "Nazev", "cesta": "plan.md", "klic": "id",
+                    "pole": "osvc.zivnost", "subjekt": SUBJECT_KINDS[0]}
+        for rule, pattern in [("verze", VERSION_COMMAND), ("deklarace", DECLARE), ("prevzeti", IMPORT),
+                              ("pruzkum", SURVEY), ("odebrani", REMOVE), ("csv", CSV), ("rocniScenar", YEAR),
+                              ("varianta", VARIANT), ("skupina", GROUP), ("jednaHodnota", ASSIGN)]:
             with self.subTest(rule=rule):
                 atoms = rules[rule]
-                if "eol" in atoms:
-                    atoms = atoms[:atoms.index("eol")]
-                if rule == "scalar":
-                    atoms = ["field", atoms[0], '"100"']
+                if "konecRadku" in atoms:
+                    atoms = atoms[:atoms.index("konecRadku")]
+                if rule == "jednaHodnota":
+                    atoms = ["pole", atoms[0], '"100"']
                 if rule == "csv":
                     atoms = atoms[2:]
                 command = " ".join(examples.get(t, t.strip('"')) for t in atoms)

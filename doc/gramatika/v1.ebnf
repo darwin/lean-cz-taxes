@@ -2,86 +2,87 @@
    Lexikalni pravidla, odsazeni, priorita oddelovacu a vazby viz v1.md.
    Mezi slovy je mezera, okolo operatoru je nepovinna. *)
 
-document     = [ version ], ( annual | series | fragment ) ;
-version      = "verze", "1", eol ;
-annual       = "rok", year, eol, { statement | declaration },
-               variant, { variant }, { survey } ;
-series       = "roky", eol, [ corrections ], period, period, { period } ;
-corrections  = "korekce", scalar, eol ;
-fragment     = ( statement | declaration ), { statement | declaration } ;
-declaration  = subject, key, label, eol ;
-subject      = "osoba" | "firma" | "domacnost" | "hypoteka" | "sverenskyFond" | "zahranicniSubjekt" ;
-variant      = "varianta", title, [ "z", title ], eol, { statement } ;
-survey       = "prozkoumej", title, "z", title, eol, member, { member } ;
-period       = "rok", year, ( "z", year, eol, { yearInput }
-             | eol, ( { yearInput } | { timing }, take, { timing } ) ) ;
-yearInput    = assignment | records | include | remove | yearGroup | contractCsv ;
-contractCsv  = ( "investicniVypis" | "broker" ), ".",
-               ( "kontrakty" | "nakladyKontraktu" | "zustatky" | "pohyby" | "mezisoucty" | "konecnePozice" ),
-               "=", "csv", path, eol ;
-yearGroup    = field, ":", eol, indent, yearInput, { yearInput }, dedent ;
-timing       = ( "mesicPrehledu" | "lhutaPriznani" ), scalar, eol ;
-take         = "prevezmi", path, "variantu", label, eol ;
-statement    = setting | include | remove ;
-include      = "pouzij", path, eol ;
-remove       = "odeber", field, eol ;
-setting      = assignment | group | records | csv ;
-group        = field, ":", eol, indent, statement, { statement }, dedent ;
-records      = field, ":", eol, indent, record, { record }, dedent ;
-record       = "-", space, member, { member } ;
-member       = assignment | records | memberGroup ;
-memberGroup  = field, ":", eol, indent, member, { member }, dedent ;
-csv          = field, "=", "csv", path, eol ;
-field        = key, { ".", key } ;
-key          = letter, { letter | digit | "_" } ;
+dokument           = [ verze ], ( rocniScenar | radaLet | podklad ) ;
+verze              = "verze", "1", konecRadku ;
+rocniScenar        = "rok", rok, konecRadku, { prikaz | deklarace },
+                     varianta, { varianta }, { pruzkum } ;
+radaLet            = "roky", konecRadku, [ korekce ], rokRady, rokRady, { rokRady } ;
+korekce            = "korekce", jednaHodnota, konecRadku ;
+podklad            = ( prikaz | deklarace ), { prikaz | deklarace } ;
+deklarace          = subjekt, klic, popisek, konecRadku ;
+subjekt            = "osoba" | "firma" | "domacnost" | "hypoteka" | "sverenskyFond" | "zahranicniSubjekt" ;
+varianta           = "varianta", nazev, [ "z", nazev ], konecRadku, { prikaz } ;
+pruzkum            = "prozkoumej", nazev, "z", nazev, konecRadku, clen, { clen } ;
+rokRady            = "rok", rok, ( "z", rok, konecRadku, { udajRoku }
+                     | konecRadku, ( { udajRoku } | { lhutaNeboMesic }, prevzeti, { lhutaNeboMesic } ) ) ;
+udajRoku           = prirazeni | seznamZaznamu | vlozeni | odebrani | skupinaRoku | tabulkaVypisu ;
+tabulkaVypisu      = ( "investicniVypis" | "broker" ), ".",
+                     ( "kontrakty" | "nakladyKontraktu" | "zustatky" | "pohyby" | "mezisoucty" | "konecnePozice" ),
+                     "=", "csv", cesta, konecRadku ;
+skupinaRoku        = pole, ":", konecRadku, odsazeni, udajRoku, { udajRoku }, konecOdsazeni ;
+lhutaNeboMesic     = ( "mesicPrehledu" | "lhutaPriznani" ), jednaHodnota, konecRadku ;
+prevzeti           = "prevezmi", cesta, "variantu", popisek, konecRadku ;
+prikaz             = nastaveni | vlozeni | odebrani ;
+vlozeni            = "pouzij", cesta, konecRadku ;
+odebrani           = "odeber", pole, konecRadku ;
+nastaveni          = prirazeni | skupina | seznamZaznamu | csv ;
+skupina            = pole, ":", konecRadku, odsazeni, prikaz, { prikaz }, konecOdsazeni ;
+seznamZaznamu      = pole, ":", konecRadku, odsazeni, zaznam, { zaznam }, konecOdsazeni ;
+zaznam             = "-", mezera, clen, { clen } ;
+clen               = prirazeni | seznamZaznamu | skupinaClenu ;
+skupinaClenu       = pole, ":", konecRadku, odsazeni, clen, { clen }, konecOdsazeni ;
+csv                = pole, "=", "csv", cesta, konecRadku ;
+pole               = klic, { ".", klic } ;
+klic               = pismeno, { pismeno | cislice | "_" } ;
 
-assignment   = field, ( scalar | inlineList ), eol ;
-scalar       = "=", ( missing | estimate | known ) ;
-inlineList   = ":", ( missing | "~", items, [ source ] | items, [ source ], [ confirmed ] ) ;
-missing      = "?", [ source ] ;
-estimate     = "~", value, [ source ] ;
-known        = value, [ source ], [ confirmed ] ;
-source       = "zdroj", label ;
-confirmed    = "potvrzeno", date ;
-value        = simple | list | jsonObject ;
-simple       = amount | percent | date | boolean | quoted | bare | jsonNumber ;
-boolean      = "ano" | "ne" | jsonBoolean ;
-list         = "[", [ items ], "]" ;
-(* V CSV broker.mezisoucty pouziva bunka druhy take items, bez vnejsich zavorek. *)
-items        = item, { ";", item } | item, { ",", item } | item, { space, item } ;
-item         = value | months | repeated ;
-months       = unsigned, "..", unsigned ;
-repeated     = unsigned, "x", simple ;
+prirazeni          = pole, ( jednaHodnota | seznamNaRadku ), konecRadku ;
+jednaHodnota       = "=", ( chybejici | odhad | znamaHodnota ) ;
+seznamNaRadku      = ":", ( chybejici | "~", polozky, [ zdroj ] | polozky, [ zdroj ], [ potvrzeni ] ) ;
+chybejici          = "?", [ zdroj ] ;
+odhad              = "~", hodnota, [ zdroj ] ;
+znamaHodnota       = hodnota, [ zdroj ], [ potvrzeni ] ;
+zdroj              = "zdroj", popisek ;
+potvrzeni          = "potvrzeno", datum ;
+hodnota            = jednoduchaHodnota | seznam | jsonObjekt ;
+jednoduchaHodnota  = castka | procenta | datum | priznak | retezec | volnyText | jsonCislo ;
+priznak            = "ano" | "ne" | jsonPriznak ;
+seznam             = "[", [ polozky ], "]" ;
+(* V CSV investicniVypis.mezisoucty obsahuje bunka druhy seznam podle pravidla polozky bez vnejsich zavorek. *)
+polozky            = polozka, { ";", polozka } | polozka, { ",", polozka } | polozka, { mezera, polozka } ;
+polozka            = hodnota | rozsahMesicu | opakovani ;
+rozsahMesicu       = nezaporneCeleCislo, "..", nezaporneCeleCislo ;
+opakovani          = nezaporneCeleCislo, "x", jednoduchaHodnota ;
 
-date         = dayMonth, ".", [ space ], dayMonth, ".", [ space ], year
-             | year, "-", digit, digit, "-", digit, digit ;
-dayMonth     = digit, [ digit ] ;
-year         = digit, digit, digit, digit ;
-amount       = [ "-" ], ( unsigned | spaced | underscored ), [ ( "," | "." ), unsigned ], [ "Kč" ] ;
-spaced       = leading, thousandsSpace, triple, { thousandsSpace, triple } ;
-underscored  = leading, "_", triple, { "_", triple } ;
-leading      = digit, [ digit, [ digit ] ] ;
-triple       = digit, digit, digit ;
-percent      = unsigned, "%" ;
-unsigned     = digit, { digit } ;
-digit        = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
-letter       = ? ASCII A-Z or a-z ? ;
-bare         = ? text začínající písmenem Unicode, slova jako v label, mimo vyhrazené hodnoty ? ;
-label        = quoted | word, { space, word } ;
-word         = ? písmeno Unicode, číslice nebo podtržítko, dále také tečky a spojovníky ? ;
-title        = quoted | ? label bez uvozovek a bez samostatného z ? ;
-path         = quoted | ? místní relativní cesta bez mezer, uvozovek, =, #, ; a závorek [] či {} ? ;
-space        = ? jeden nebo více bílých znaků na dané úrovni ? ;
-thousandsSpace = ? jedna mezera, U+00A0 nebo U+202F ? ;
+datum              = denNeboMesic, ".", [ mezera ], denNeboMesic, ".", [ mezera ], rok
+                     | rok, "-", cislice, cislice, "-", cislice, cislice ;
+denNeboMesic       = cislice, [ cislice ] ;
+rok                = cislice, cislice, cislice, cislice ;
+castka             = [ "-" ], ( nezaporneCeleCislo | cisloSMezerami | cisloSPodtrzitky ),
+                     [ ( "," | "." ), nezaporneCeleCislo ], [ "Kč" ] ;
+cisloSMezerami     = prvniSkupina, oddelovacTisicu, trojice, { oddelovacTisicu, trojice } ;
+cisloSPodtrzitky   = prvniSkupina, "_", trojice, { "_", trojice } ;
+prvniSkupina       = cislice, [ cislice, [ cislice ] ] ;
+trojice            = cislice, cislice, cislice ;
+procenta           = nezaporneCeleCislo, "%" ;
+nezaporneCeleCislo = cislice, { cislice } ;
+cislice            = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
+pismeno            = ? písmeno ASCII z rozsahu A-Z nebo a-z ? ;
+volnyText          = ? text začínající písmenem Unicode, slova podle pravidla popisek, mimo vyhrazené hodnoty ? ;
+popisek            = retezec | slovo, { mezera, slovo } ;
+slovo              = ? písmeno Unicode, číslice nebo podtržítko, dále také tečky a spojovníky ? ;
+nazev              = retezec | ? popisek bez uvozovek a bez samostatného z ? ;
+cesta              = retezec | ? místní relativní cesta bez mezer, uvozovek, =, #, ; a závorek [] či {} ? ;
+mezera             = ? jeden nebo více bílých znaků na dané úrovni ? ;
+oddelovacTisicu    = ? jedna mezera, U+00A0 nebo U+202F ? ;
 
-jsonObject   = "{", [ pair, { ",", pair } ], "}" ;
-pair         = quoted, ":", jsonValue ;
-jsonValue    = jsonObject | jsonArray | jsonBoolean | jsonNumber | quoted ;
-jsonArray    = "[", [ jsonValue, { ",", jsonValue } ], "]" ;
-jsonBoolean  = "true" | "false" ;
-jsonNumber   = ? konečné číslo v zápisu JSON podle scenario_values.finite_number ? ;
-quoted       = ? řetězec JSON v dvojitých uvozovkách s platnými znaky Unicode ? ;
+jsonObjekt         = "{", [ dvojice, { ",", dvojice } ], "}" ;
+dvojice            = retezec, ":", jsonHodnota ;
+jsonHodnota        = jsonObjekt | jsonPole | jsonPriznak | jsonCislo | retezec ;
+jsonPole           = "[", [ jsonHodnota, { ",", jsonHodnota } ], "]" ;
+jsonPriznak        = "true" | "false" ;
+jsonCislo          = ? konečné číslo v zápisu JSON podle scenario_values.finite_number ? ;
+retezec            = ? řetězec JSON v dvojitých uvozovkách s platnými znaky Unicode ? ;
 
-eol          = ? konec logického řádku po odebrání komentářů mimo řetězce ? ;
-indent       = ? sloupec prvního odsazeného řádku za hlavičkou skupiny ? ;
-dedent       = ? návrat na úroveň hlavičky nebo výše, případně konec bloku berne ? ;
+konecRadku         = ? konec logického řádku po odebrání komentářů mimo řetězce ? ;
+odsazeni           = ? sloupec prvního odsazeného řádku za hlavičkou skupiny ? ;
+konecOdsazeni      = ? návrat na úroveň hlavičky nebo výše, případně konec bloku berne ? ;
