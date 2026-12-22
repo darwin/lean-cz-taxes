@@ -378,6 +378,18 @@ class VatTests(unittest.TestCase):
         self.assertEqual((p["predOpravouChyb"], p["zmenaDodatecnym"], p["vystup"]), (210, -90, 120))
         self.assertEqual((p["radky"]["1"]["dan"], p["radky"]["2"]["dan"]), (0, 120))
 
+    def test_untaxed_purchase_correction(self):
+        """Sleva na nakup bez dane snizi naklad jen o cenu, dan na dokladu nebyla."""
+        bought = purchase(datum="2026-02-10", doruceno="2026-02-12", zaplaceno="2026-02-12", zaklad=1000, dan=0,
+                          dodavatel="tuzemsky")
+        for reason, sign in (("sleva", -1), ("zvyseni", 1), ("storno", -10)):
+            value = {} if reason == "storno" else {"zaklad": 100}
+            fix = correction("o", reason, puvodni="n", zaplaceno="2026-05-04", **value)
+            result = payer(nakupy=[bought], opravy=[fix])
+            self.assertEqual([result["opravy"][0][k] for k in ("zaklad", "dan")], [100 * sign, 0])
+            self.assertEqual([result["penize"][k] for k in ("naklady", "vydaje", "tok")],
+                             [1000 + 100 * sign, 1000 + 100 * sign, -1000 - 100 * sign])
+
     def test_examples_and_cents(self):
         record = json.loads((ROOT / "validation/priklady/fs-dph-odpocet-2025.json").read_text())
         data = record["priklady"][0]["vstup"]

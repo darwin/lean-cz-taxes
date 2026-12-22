@@ -11,6 +11,11 @@
   Nákup s nulovou daní bez dodavatele model dál počítá jako tuzemský, nově na to ale upozorní v `over` i `dph`.
   Dříve takto mohla bez upozornění projít i zahraniční faktura, ze které má daň odvést zákazník.
 
+### Oprava nákupu bez daně
+
+- Sleva nebo zvýšení ceny u nákupu s nulovou daní změní výdaj i náklad jen o zadaný základ. Dříve výpočet
+  přidal i daň, která na dokladu nebyla. [Opravy v evidenci DPH](doc/dph.md#opravy)
+
 ### České názvy ve scénářích
 
 - V Markdownu a JSON můžete psát `investicniVypis`, u propojené osoby také `tokZVypisu`.

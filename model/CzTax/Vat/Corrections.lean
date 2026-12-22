@@ -81,7 +81,10 @@ def corrections (regime : Regime) (a : InputObj) (refs : List Reference) : Excep
     if !error && (x.fields.get? "spravnaSazba").isSome then throw s!"{x.path}: zachovejte původní sazbu"
     if error && n == r.rate then throw s!"{x.path}: správná sazba se neliší"
     let revised := invoiced false (price n false value 0 0)
-    let change := if error then revised.minus openAmount else correction r.rate openAmount value decrease
+    -- Nakup bez dane z dokladu nema ani v oprave dan, kterou by slo odecist nebo pripocist k nakladu.
+    let change := if error then revised.minus openAmount
+      else if input && r.amount.tax == 0 then ⟨if decrease then -value else value, 0⟩
+      else correction r.rate openAmount value decrease
     let correctedBuyer := if error then inputCorrectionDay r.originalPeriod receipt (change.tax > 0) else buyer
     let useDate := if input then correctedBuyer else seller
     let historical := r.date.year.toInt < 2025 && regime.year != r.date.year.toInt.toNat
