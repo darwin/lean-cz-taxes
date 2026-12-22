@@ -8,6 +8,7 @@ from pathlib import Path
 
 from cli_help import CliParser
 from model_cli import annual_options, money_json, single_person_batch
+from scenario_names import convert_fields
 
 KEYS = {"rok", "korekce", "denProdeje", "denDalsihoRoku", "trzba", "nakupy", "varianta"}
 LOT_KEYS = {"nazev", "nabyti", "porizovaciCena", "trzniCena", "vydaje"}
@@ -44,7 +45,7 @@ def read_plan(data):
     if not isinstance(target, int) or isinstance(target, bool) or target < 0:
         raise ValueError("trzba musí být nezáporné celé Kč")
     return {**annual_options(data), "den": day, "pozdeji": later, "trzba": target, "nakupy": lots, "nazvy": names,
-            "varianta": data.get("varianta", {})}
+            "varianta": convert_fields(data.get("varianta", {}), "varianta", "$.varianta")}
 
 
 def with_sales(base, lots, day, keep_existing=True):

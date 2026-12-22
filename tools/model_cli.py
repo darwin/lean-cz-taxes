@@ -172,7 +172,8 @@ def read_with_document(path):
         from scenarios import compile_document
         document = compile_document(path)
         return document.data, document
-    return json.loads(path.read_text(encoding="utf-8-sig"), parse_float=Decimal), None
+    from scenario_names import input_names
+    return input_names(json.loads(path.read_text(encoding="utf-8-sig"), parse_float=Decimal)), None
 
 
 def read_input(path):

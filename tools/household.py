@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import copy
+from decimal import Decimal
 from itertools import product
 import json
 from pathlib import Path
@@ -8,6 +9,7 @@ import re
 from cli_help import CliParser
 from model_cli import annual_options, money_json, run_model
 from report import citation
+from scenario_names import convert_fields
 
 KEYS = {"rok", "korekce", "osoby", "deti", "uroky", "spoluprace"}
 INTEREST = ("uroky", "urokyMesicu", "urokyStare", "urokyStareMesicu", "urokyDomacnostMesicu")
@@ -21,6 +23,7 @@ def read_household(data):
     people = data.get("osoby")
     if not isinstance(people, list) or len(people) != 2 or not all(isinstance(p, dict) for p in people):
         raise ValueError("osoby musí být seznam dvou variant")
+    people = [convert_fields(person, "varianta", f"$.osoby[{i}]") for i, person in enumerate(people)]
     children, interest, cooperation = data.get("deti", []), data.get("uroky"), data.get("spoluprace")
     for i, person in enumerate(people):
         if children and "deti" in person.get("osobni", {}):
@@ -176,7 +179,7 @@ def main():
     parser.add_argument("--nejvyse", type=int, help="počet vypsaných rozdělení v textovém výstupu")
     args = parser.parse_args()
     try:
-        result = split(read_household(json.loads(args.soubor.read_text(encoding="utf-8-sig"))))
+        result = split(read_household(json.loads(args.soubor.read_text(encoding="utf-8-sig"), parse_float=Decimal)))
     except (ValueError, OSError) as error:
         parser.exit(1, f"chyba: {error}\n")
     print(money_json(result) if args.json else text(result, args.nejvyse))

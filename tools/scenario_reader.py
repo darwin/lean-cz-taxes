@@ -14,7 +14,7 @@ def pointer(issue):
     """Ukazeme jen cestu k poli, bez cisel a poznamek z radku se soukromymi udaji."""
     if issue["druh"] not in ("model", "zapis"):
         return None
-    field = re.sub(r"^(?:\$\.(?:varianty\[\d+\]\.)?|roky\[\d+\]\.)", "", issue.get("pole", ""))
+    field = issue.get("zadano") or re.sub(r"^(?:\$\.(?:varianty\[\d+\]\.)?|roky\[\d+\]\.)", "", issue.get("pole", ""))
     if not field or len(field) > 160 or not re.fullmatch(r"[a-zA-Z0-9_.\[\]]+", field):
         return None
     start = field.rfind(".") + 1
@@ -48,6 +48,7 @@ class Source:
     origin: str = ""
     confirmed: str = ""
     children: tuple = ()
+    spelling: str = ""
 
     def annotation(self):
         result = {}
@@ -67,6 +68,9 @@ class Source:
         if kind in ("zapis", "model"):
             where.pop("zdroj", None)
             where.pop("potvrzeno", None)
+            if self.spelling:
+                where["zadano"] = self.spelling
+                message += f" Zadáno jako {self.spelling}."
         return dict(where, druh=kind, zprava=message, **({"pole": field} if field else {}))
 
     def error(self, message, field=None):

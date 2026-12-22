@@ -10,6 +10,7 @@ from model_cli import (EMPLOYMENT_INPUTS, annual_options, cell_value, form_notes
                        read_with_document, run_model, single_person_batch)
 from presentation import LABELS, display
 from progress import silent, track
+from scenario_names import field_path, year_names
 
 YEAR_KEYS = {"rok", "varianta", "zmeny", "mesicPrehledu", "odhad", "lhutaPriznani"}
 AMOUNTS = dict(LABELS, zdravotni="zdravotní OSVČ", duchodove="důchodové OSVČ", obzp="zdravotní OBZP",
@@ -94,6 +95,7 @@ def read_years(data, notes=None, *, comparing=False):
         month = entry.get("mesicPrehledu")
         if month is not None and (type(month) is not int or month not in range(1, 13)):
             raise ValueError(f"roky[{i}].mesicPrehledu musí být měsíc 1 až 12")
+        entry = year_names(entry, i)
         own = entry["varianta"] if "varianta" in entry else merge(
             inherited(result[-1]["vlastni"], result[-1]["rok"]), entry["zmeny"])
         selected = own.get("volbaVykladu")
@@ -282,6 +284,7 @@ def evaluate(entries, purpose, document, notify=silent):
 
 def shift(years, field, value, origin):
     """Presune castku pole z roku puvodu do roku nasledujiciho a porovna odvody obou let."""
+    field = field_path(field)
     index = next((i for i, y in enumerate(years) if y["rok"] == origin), None)
     if index is None or index + 1 >= len(years):
         raise ValueError("--z-roku musí být rok, po kterém následuje další rok výpočtu")

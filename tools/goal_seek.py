@@ -4,6 +4,7 @@ import sys
 
 from cli_help import CliParser, decimal_amount
 from model_cli import money_json, read_scenarios
+from scenario_names import field_path
 from scan import AMOUNTS, Series, metric, plain, reached
 
 
@@ -37,7 +38,7 @@ def main():
     parser.add_argument("soubor", type=Path, metavar="SOUBOR", help="roční scénář v Markdownu nebo JSON")
     parser.add_argument("--varianta", type=int, default=1, help="pořadí vstupní varianty od 1")
     parser.add_argument("--proti", type=int, help="pořadí varianty, jejíž částka se odečte")
-    parser.add_argument("--pole", required=True, help="např. osvc.zivnost")
+    parser.add_argument("--pole", type=field_path, required=True, help="např. osvc.zivnost")
     parser.add_argument("--castka", choices=AMOUNTS, default="tokPoOdvodech",
                         help="sledovaná částka, výchozí je čistý tok po odvodech")
     parser.add_argument("--cil", type=decimal_amount, required=True, help="cílová částka v Kč")

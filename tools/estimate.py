@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
+from decimal import Decimal
 import json
 from pathlib import Path
 
 from cli_help import CliParser
 from model_cli import money_json, run_model
+from scenario_names import input_names
 
 
 def provisions(citations):
@@ -29,6 +31,7 @@ def changed_rules(estimated, enacted, names):
 def backtest(data):
     if not isinstance(data, dict) or not isinstance(data.get("odhad"), dict):
         raise ValueError("vstup musí obsahovat objekt odhad s rokem pravidel a mzdami")
+    data = input_names(data)
     estimated = run_model(data, "--json")
     try:
         enacted = run_model({k: v for k, v in data.items() if k != "odhad"}, "--json")
@@ -74,7 +77,7 @@ def main():
     parser.add_argument("--json", action="store_true", help="výsledek v JSON")
     args = parser.parse_args()
     try:
-        result = backtest(json.loads(args.soubor.read_text(encoding="utf-8-sig")))
+        result = backtest(json.loads(args.soubor.read_text(encoding="utf-8-sig"), parse_float=Decimal))
     except (ValueError, OSError) as error:
         parser.exit(1, f"chyba: {str(error).removeprefix('chyba: ')}\n")
     print(money_json(result) if args.json else text(result))

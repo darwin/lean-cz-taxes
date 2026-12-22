@@ -12,6 +12,7 @@ from private_files import write_private
 from progress import silent, track
 import review
 import scenario_vat
+from scenario_names import input_names
 from scenario_values import finite_number, unique_object
 from scenarios import compile_document
 import years
@@ -76,7 +77,7 @@ def read_input(path, root=None, names=(), ready=False, survey=None, views=False)
         if names or ready or survey is not None:
             raise ValueError("Výběr variant pro snímek vyžaduje scénář v Markdownu.")
         raw = path.read_bytes()
-        return parse(raw), {path.name: hashlib.sha256(raw).hexdigest()}, None
+        return input_names(parse(raw)), {path.name: hashlib.sha256(raw).hexdigest()}, None
     files = {}
     document = compile_document(path, root, files, names=names, ready=ready, survey=survey, views=views)
     return document.data, files, document
@@ -118,9 +119,13 @@ def calculate(data, purpose, strict, notes, notify):
 
 
 def create(data, files, purpose="auto", strict=False, notes=None, notify=silent, subjects=(),
-           *, views=False, both=False, skipped=()):
+           *, views=False, both=False, skipped=(), replay=False):
     if both and not views:
         raise ValueError("Pro --obe-korekce zadejte také --vyklady.")
+    # Stary snimek porovnavame podle overeneho vstupu vcetne drive ignorovanych null.
+    original = data
+    data = input_names(data, replay=replay)
+    stored = original if replay else data
     notify("Ověřuji verzi modelu")
     model = version()
     linked = isinstance(data, dict) and data.get("druh") == "propojeny"
@@ -151,8 +156,8 @@ def create(data, files, purpose="auto", strict=False, notes=None, notify=silent,
     if model != version():
         raise ValueError("Model se během výpočtu změnil. Zopakujte výpočet nad jednou verzí.")
     rows(result)  # Jmena vystupnich osob musi byt jednoznacna uz pri ulozeni.
-    payload = {"schema": SCHEMA, "model": model, "podklady": files, "vstup": data,
-               "otiskVstupu": digest(data), "predpisy": laws, "vysledek": result}
+    payload = {"schema": SCHEMA, "model": model, "podklady": files, "vstup": stored,
+               "otiskVstupu": digest(stored), "predpisy": laws, "vysledek": result}
     if views:
         payload["schema"] = VIEWS_SCHEMA
         if linked:
@@ -381,7 +386,7 @@ def compare(old, new=None, notify=silent):
             new = create(old["vstup"], {}, saved["kontrola"]["ucel"],
                          notes=old.get("udaje"), notify=notify, subjects=old.get("subjekty", []),
                          views=old["schema"] == VIEWS_SCHEMA, both=saved.get("obeKorekce", False),
-                         skipped=saved["kontrola"].get("vynechane", []))
+                         skipped=saved["kontrola"].get("vynechane", []), replay=True)
         except ValueError as error:
             if "neznámý výklad" in str(error):
                 raise ValueError(f"Přepočet nedostupný. Původní doklad zůstává ve snímku. {error}") from None

@@ -5,6 +5,7 @@ import sys
 
 from cli_help import CliParser
 from model_cli import money_json, read_scenarios, single_person_batch
+from scenario_names import field_path
 from scan import TOLERANCE, Series, breakpoints, jumps, metric, plain, reached, segments
 
 
@@ -60,7 +61,7 @@ def main():
                        epilog="Podrobnosti najdete v doc/nastroje.md.")
     parser.add_argument("soubor", type=Path, metavar="SOUBOR", help="roční scénář v Markdownu nebo JSON")
     parser.add_argument("--varianta", type=int, action="append", help="pořadí vstupní varianty od 1, lze opakovat")
-    parser.add_argument("--pole", required=True, help="např. osvc.zivnost")
+    parser.add_argument("--pole", type=field_path, required=True, help="např. osvc.zivnost")
     parser.add_scan_range()
     parser.add_cash_option()
     parser.add_argument("--csv", action="store_true", help="úseky jako CSV místo JSON")

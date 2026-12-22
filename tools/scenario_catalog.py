@@ -5,20 +5,12 @@ import re
 
 from cli_help import suggestion
 from cli_names import add_cli_command
-from model_cli import ROOT
 from scenario_csv import BROKER_TABLES
-from scenario_reader import SUPPORTED_VERSIONS
-from scenario_values import KEY, unique_object
+from scenario_names import DIRECTORY, VERSION, load_catalog
+from scenario_values import KEY
 
 
-VERSION = SUPPORTED_VERSIONS[-1]
-DIRECTORY = ROOT / "doc" / "gramatika"
 SEGMENT = rf"{KEY}(?:\[[0-9]*\])*"
-
-
-def load_catalog():
-    path = DIRECTORY / f"katalog-v{VERSION}.json"
-    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
 
 
 def lineage(catalog, group):

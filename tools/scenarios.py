@@ -7,9 +7,10 @@ import re
 
 from cli_help import suggestion
 from model_cli import run_model
+from scenario_names import field_path, field_value, input_names
 from scenario_reader import ASSIGN, REMOVE, ScenarioError, Source, read_files, read_local, reference, statement_error
 from scenario_values import KEY, LABEL, PATH, TITLE, assigned_value, text_value
-from scenario_csv import CSV, import_csv
+from scenario_csv import CSV, YEAR_TABLES, import_csv
 from scenario_vat import ROW, lower_tables, named_path, row_names, standalone
 from years import YEARLY, carry_interest
 
@@ -76,7 +77,8 @@ class Fields:
             other = next((p for p in ancestors(path) if p in self.entries), None)
         if other:
             previous = self.entries[other][1]
-            raise site.error(f"Kolize s polem {scope}{other} z {previous.file}:{previous.line}.", scope + path)
+            name = previous.spelling or scope + other
+            raise site.error(f"Kolize s polem {name} z {previous.file}:{previous.line}.", scope + path)
         self.entries[path] = value, site
         for parent in ancestors(path):
             self.branches.setdefault(parent, path)
@@ -315,6 +317,8 @@ class Document:
 
     def model_issue(self, message):
         message = message.replace(".dph: $.", ".dph.")
+        # Pred duvodem vyrazeni muze byt ID celeho kontraktu. Na radek CSV ukazuje az cesta udalosti.
+        message = re.sub(r"^((?:rok \d+: )?)\$(?:\.\w+|\[\d+\])+\.kontrakty\.\w+: (?=\$\.)", r"\1", message)
         site = self.site
         root = self.options.positions()
         year = re.match(r"rok (\d+): ", message)
@@ -390,6 +394,12 @@ def scoped_path(document, key, site):
         return f"{first}.{key}"
     raise site.error(f"Neznámé ID nebo chybějící označení subjektu. Začněte např. {first}.", key)
 
+
+def input_path(data, key, site):
+    path = field_path(key, data.get("subjekty"))
+    return path, replace(site, spelling=key) if path != key else site
+
+
 IMPORT = re.compile(rf"prevezmi\s+({PATH})\s+variantu\s+({LABEL})")
 
 
@@ -404,7 +414,7 @@ def frozen_variant(raw, site, name):
         if "roky" in result:
             raise ValueError("Převzít lze pouze roční snímek.")
         if snapshot["vstup"].get("druh") == "propojeny":
-            data = snapshot["vstup"]
+            data = input_names(snapshot["vstup"], replay=True)
             if data.get("pruzkum"):
                 raise ValueError("Převzít lze pojmenovanou variantu ročního plánu bez průzkumu.")
             data = dict(data, varianty=run_model({"varianty": data["varianty"]}, "rozbal", parse_float=Decimal))
@@ -590,13 +600,18 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
         if exploring:
             if remove or included:
                 raise site.error("V průzkumu uveďte přímo seznamy možností a jejich porovnání.")
-            value, site = assignment_value(command, assignment, key)
+            option = key in SURVEY_OPTIONS
+            if not option:
+                key, site = input_path(data, scoped_path(document, key, site), site)
+            value, site = assignment_value(replace(command, site=site), assignment, key)
             if site.status != "znamy" or any(child.status in ("odhad", "chybi") for _, child in site.children):
                 raise site.error("V průzkumu uveďte konkrétní možnosti.", key)
-            if key in SURVEY_OPTIONS:
+            if option:
+                if key == "seskupitPodle" and isinstance(value, list):
+                    value = [field_path(path, data["subjekty"]) for path in value]
                 section.options.put(key, value, site)
             else:
-                section.inputs.put(scoped_path(document, key, site), value, site)
+                section.inputs.put(key, value, site)
             continue
         top = key.split(".")[0]
         if section and section.imported and top not in {"mesicPrehledu", "lhutaPriznani"}:
@@ -622,29 +637,35 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
                     key = scoped_path(document, key, site)
                 else:
                     raise site.error("Společné údaje patří pod hlavičku subjektu.", key)
+            key, site = input_path(data, key, site)
 
         if assignment and assignment[2] == "=" and re.match(r"csv\s", assignment[3]):
             csv = CSV.fullmatch(assignment[3])
             if not csv:
                 raise site.error('Za csv uveďte cestu. Cestu s mezerami uzavřete do uvozovek.', key)
-            if series and key not in ("broker.kontrakty", "broker.nakladyKontraktu", "broker.zustatky", "broker.pohyby",
-                                       "broker.mezisoucty", "broker.konecnePozice"):
+            ledger, _, table = key.rpartition(".")
+            if series and (ledger != "broker" or table not in YEAR_TABLES):
                 raise site.error("CSV s doklady načtěte v ročním scénáři.", key)
-            import_csv(fields, key, site, csv[1], root, fingerprints, document.linked)
+            import_csv(fields, key, site, csv[1], root, fingerprints, data.get("subjekty"))
             continue
         if remove:
             if not section or not section.base:
                 raise site.error("odeber lze použít jen ve změnách proti základu.", key)
             value = None
         else:
-            value, site = assignment_value(command, assignment, key)
+            value, site = assignment_value(replace(command, site=site), assignment, key)
+            try:
+                value = field_value(key, value, data.get("subjekty"))
+            except ValueError as error:
+                raise site.error(str(error), key) from None
         if document.broker_field(key, ("broker.udalosti.", "broker.kontrakty.", "broker.zustatky.", "broker.pohyby.",
                                        "broker.mezisoucty.", "broker.konecnePozice.")):
             parts = key.split(".")
             end = 4 if document.linked else 3
             event = ".".join(parts[:end + 2] if parts[end:end + 1] in (["poplatky"], ["nakladyKontraktu"]) else parts[:end])
             if event in fields.csv_sites:
-                raise site.error("Stejné ID je už v CSV této varianty.", key)
+                previous = fields.csv_sites[event]
+                raise site.error(f"Stejné ID je už v CSV této varianty v {previous.file}:{previous.line}.", key)
         fields.put(key, value, site)
 
     if not document.sections:

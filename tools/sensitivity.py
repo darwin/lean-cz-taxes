@@ -8,6 +8,7 @@ import sys
 
 from cli_help import CliParser, decimal_amount
 from model_cli import differences, money_json, read_scenarios, run_model
+from scenario_names import field_path
 
 RECEIPTS = {"zamestnani", "zivnost", "remeslo", "jine", "najemObchodni", "prijmy", "cpPrijmy",
             "kryptoPrijmy", "prilezitostne", "ostatni", "trzba", "hrubaMzda", "urokyPodnikatelskehoUctu",
@@ -195,12 +196,12 @@ def main():
                        epilog="Podrobnosti najdete v doc/nastroje.md.")
     parser.add_argument("soubor", type=Path, metavar="SOUBOR", help="roční scénář v Markdownu nebo JSON")
     parser.add_argument("--varianta", type=int, help="pořadí vstupní varianty od 1")
-    parser.add_argument("--pole", action="append", help="např. osvc.zivnost nebo ostatni.akcie[0].prevod")
+    parser.add_argument("--pole", type=field_path, action="append", help="např. osvc.zivnost nebo ostatni.akcie[0].prevod")
     parser.add_argument("--krok", type=decimal_amount, default=Decimal(1),
                         help="změna v Kč, výchozí 1. Pro haléře zadejte 0.01.")
-    parser.add_argument("--podminka", action="append", default=[], metavar="POLE",
+    parser.add_argument("--podminka", type=field_path, action="append", default=[], metavar="POLE",
                         help="obrátit zadanou podmínku, lze opakovat")
-    parser.add_argument("--presun", nargs=2, action="append", default=[], metavar=("ODKUD", "KAM"),
+    parser.add_argument("--presun", type=field_path, nargs=2, action="append", default=[], metavar=("ODKUD", "KAM"),
                         help="přesunout příjem mezi dvěma poli, lze opakovat")
     parser.add_argument("--castka-presunu", type=decimal_amount, metavar="KČ",
                         help="přesunout jen tuto část příjmu, výchozí je celý příjem")

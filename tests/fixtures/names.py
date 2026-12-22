@@ -79,3 +79,42 @@ def spellings():
     for person in ("broker", "investicniVypis", "volbaVykladu"):
         yield ([dict(nazev="A", udaje={person: dict(investicniVypis=STATEMENT, tokZVypisu="podleVypisu")})],
                [dict(nazev="A", udaje={person: dict(broker=STATEMENT, tokBrokera="podleVypisu")})])
+
+
+def linked_april():
+    """ID osoby, nazvy skupin i ID udalosti se mohou shodovat se slovnikem."""
+    path = "broker.investicniVypis.zaklad"
+    return dict(rok=2026, druh="propojeny", subjekty={"broker": dict(druh="osoba", nazev="Katka")},
+                varianty=[dict(nazev="Duben", udaje={"broker": dict(zamestnani=600000, investicniVypis=STATEMENT)})],
+                pruzkumy=[dict(nazev="Test", zaklad="Duben", subjekt="broker", cil="nejnizsiDan",
+                               volby=[dict(pole=path, hodnoty=["obecny", "samostatny"])], seskupitPodle=[path])],
+                pruzkum="Test")
+
+
+def collisions():
+    for value in (None, {}, STATEMENT):
+        for old, new in (("broker", "investicniVypis"), ("tokBrokera", "tokZVypisu")):
+            for a, b in ((old, new), (new, old)):
+                both = {a: value, b: value}
+                if old == "broker":
+                    yield {"varianty": [APRIL, dict(nazev="B", zaklad="Duben", **both)]}, new
+                data = linked_april()
+                data["varianty"].append(dict(nazev="B", zaklad="Duben", udaje={"broker": both}))
+                yield data, "udaje.broker." + new
+
+
+def ambiguous_inputs():
+    """Druhy nazev se vyskytl u jine osoby nebo v sourozenecke vetvi, nikdy u daneho predka."""
+    yield {"rok": 2026, "varianty": [
+        APRIL, dict(nazev="B", zaklad="Duben", investicniVypis={}),
+        dict(nazev="C", zaklad="Duben", zamestnani=400000),
+        dict(nazev="D", zaklad="C", investicniVypis=None)]}, "investicniVypis", "broker"
+    data = linked_april()
+    data["subjekty"]["eva"] = dict(druh="osoba", nazev="Eva")
+    data["varianty"][0]["udaje"]["eva"] = dict(broker=STATEMENT, tokBrokera="podleVypisu")
+    data["varianty"][0]["udaje"]["broker"]["tokZVypisu"] = "podleVypisu"
+    data["varianty"] += [
+        dict(nazev="B", zaklad="Duben", udaje={"eva": dict(tokZVypisu="podleVypisu")}),
+        dict(nazev="C", zaklad="Duben", udaje={"eva": dict(investicniVypis={})}),
+        dict(nazev="D", zaklad="C", udaje={"eva": dict(tokZVypisu=None)})]
+    yield data, "udaje.eva.tokZVypisu", "tokBrokera"

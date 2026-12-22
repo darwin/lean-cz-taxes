@@ -5,6 +5,7 @@ from dataclasses import replace
 import io
 import re
 
+from scenario_names import field_value
 from scenario_reader import Source, read_local, reference
 from scenario_values import AMOUNT, FLAGS, KEY, PATH, amount_text, calendar_date, finite_number, sequence, text_value
 
@@ -33,6 +34,7 @@ COLUMNS = {
 }
 BROKER_TABLES = {"udalosti", "poplatky", "kontrakty", "nakladyKontraktu", "zustatky", "pohyby",
                  "mezisoucty", "konecnePozice"}
+YEAR_TABLES = BROKER_TABLES - {"udalosti", "poplatky"}
 PARENTS = {"nakladyKontraktu": ("kontrakty", "udalost"),
            "poplatky": ("udalosti", "prodej"), "platby": ("prodeje", "prodej"), "uplatneni": ("nakupy", "nakup")}
 CHILDREN = {table: child for child, (table, _) in PARENTS.items()}
@@ -134,8 +136,16 @@ def table_rows(raw, name, table):
         raise Source(name).error("CSV musí mít hlavičku a alespoň jeden datový řádek.")
 
 
-def import_csv(fields, key, site, token, root, fingerprints, linked):
+def import_csv(fields, key, site, token, root, fingerprints, subjects):
+    linked = subjects is not None
     ledger, _, table = key.rpartition(".")
+
+    def original(location, field):
+        if not site.spelling:
+            return location
+        prefix = site.spelling.rpartition(".")[0]
+        return replace(location, spelling=prefix + field.removeprefix(ledger))
+
     if table in BROKER_TABLES:
         allowed = re.fullmatch(rf"{KEY}\.broker" if linked else "broker", ledger)
     else:
@@ -151,22 +161,29 @@ def import_csv(fields, key, site, token, root, fingerprints, linked):
             parent, column = PARENTS[table]
             target, link = cells.pop(column)
             prefix += f".{parent}.{target}"
-            fields.csv_links.setdefault(prefix, link)
+            fields.csv_links.setdefault(prefix, original(link, prefix))
         record = f"{prefix}.{table}.{name}"
+        position = original(position, record)
         if record in fields.csv_sites:
             previous = fields.csv_sites[record]
             raise position.error(f"Stejné ID je už v {previous.file}:{previous.line}.", record)
         fields.csv_sites[record] = position
         if table in BROKER_TABLES and record in fields.branches:
             # Pripojene poplatky mohou prijit pred vlastnim prodejem.
-            if table in PARENTS or any(record + "." + col in fields.entries for col in COLUMNS[table].split()):
-                raise position.error("Stejné ID je už v této variantě.", record)
+            prior = fields.branches[record] if table in PARENTS else next(
+                (record + "." + col for col in COLUMNS[table].split() if record + "." + col in fields.entries), None)
+            if prior:
+                previous = fields.entries[prior][1]
+                raise position.error(f"Stejné ID je už v této variantě v {previous.file}:{previous.line}.", record)
         if not any(text for text, _ in cells.values()):
             raise position.error("Kromě ID zadejte alespoň jeden údaj.", record)
         for column, (text, location) in cells.items():
             field = f"{record}.{column}"
+            location = original(location, field)
             if text:
                 value, source = cell(column, text, location, field)
+                if column == "nastroj":
+                    value = field_value(field, value, subjects)
                 fields.put(field, value, source)
             else:
                 # Prazdna bunka nic neprepise. Kdyz model pole vyzaduje, ukazeme na ni.
