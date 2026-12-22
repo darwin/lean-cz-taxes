@@ -359,6 +359,9 @@ class ModelNameTests(ScenarioCase):
         self.assertEqual(run_model(mixed)["varianty"][-1]["castky"]["danPoBonusu"], 59160)
 
     def test_bad_keys(self):
+        incomplete = dict(zamestnani=600000, volbaVykladu=dict(kontrakty="podlePlneni"))
+        with self.assertRaisesRegex(ValueError, r"volbaVykladu\.kontrakty: chybí investicniVypis\.kontrakty"):
+            run_model(dict(rok=2026, varianty=[incomplete]))
         row = dict(CZECH["varianty"][0], osvc={"zivnsot": 2000}, osobni={"detii": []})
         with self.assertRaises(ValueError) as error:
             run_model({"rok": 2026, "varianty": [row]})

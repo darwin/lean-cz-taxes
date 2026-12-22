@@ -41,7 +41,7 @@ def inputs (year : Nat) (j : InputObj) (mode : Mode) : Except String (Option (Fa
   let path := j.path ++ ".ostatni.skupinyDerivatu"
   -- Po odeber volbaVykladu.seskupeni zustane podle RFC 7396 prazdny objekt.
   let v ← j.object "volbaVykladu" ["seskupeni", "kontrakty"]
-  if v.fields.contains "kontrakty" then throw s!"{v.path}.kontrakty: chybí broker.kontrakty"
+  if v.fields.contains "kontrakty" then throw s!"{v.path}.kontrakty: chybí investicniVypis.kontrakty"
   let selected := v.fields.contains "seskupeni"
   let .ok value := other.getObjVal? "skupinyDerivatu" | do
     if selected then throw s!"{j.path}.volbaVykladu: chybí ostatni.skupinyDerivatu"

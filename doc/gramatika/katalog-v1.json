@@ -371,7 +371,7 @@
       "pravidlo": "Jeden řádek na událost. Den platby je den. Částka je hrubá bez znaménka. Poplatky mají vlastní ID.",
       "pole": {
         "kontrakt": {"typ": "id", "povinne": true},
-        "nastroj": {"typ": "text", "povinne": true, "hodnoty": ["call", "put", "future"], "popis": "Stejné volby platí pro sloupec nastroj v CSV. ID kontraktu zůstává podle výpisu."},
+        "nastroj": {"typ": "text", "povinne": true, "hodnoty": ["call", "put", "future"], "popis": "Stejné volby platí pro sloupec nastroj v CSV. ID kontraktu zůstává podle výpisu. Zápis futures platí i pro jeden kontrakt. Podmínky výpisu popisuje doc/kontrakty.md."},
         "role": {"typ": "text", "povinne": true, "hodnoty": ["dlouha", "kratka"]},
         "plneni": {"typ": "text", "povinne": true, "popis": "Mechanismus podle podmínek trhu. Otevření, převod, uzavření, expirace, přiřazení, uplatnění nebo vypořádání."},
         "obchod": {"typ": "datum", "povinne": true},
@@ -498,7 +498,7 @@
     "volbaVykladu": {
       "zdroj": "model/CzTax/ViewInput.lean",
       "pole": {
-        "kontrakty": {"typ": "text", "priVynechani": "Otevřená volba pro porovnání.", "vylucuje": ["seskupeni"], "hodnoty": ["derivatives.contracts.mechanism", "derivatives.contracts.portfolio", "derivatives.contracts.expiry", "derivatives.contracts.premium-year", "derivatives.contracts.closure", "derivatives.contracts.price", "derivatives.contracts.all-costs"], "popis": "Výslovná volba pro události kontraktů."},
+        "kontrakty": {"typ": "text", "priVynechani": "Otevřená volba pro porovnání.", "vylucuje": ["seskupeni"], "hodnoty": ["derivatives.contracts.mechanism", "derivatives.contracts.portfolio", "derivatives.contracts.expiry", "derivatives.contracts.premium-year", "derivatives.contracts.closure", "derivatives.contracts.price", "derivatives.contracts.all-costs"], "popis": "Výslovná volba pro události kontraktů. Propadlou prémii u koupené opce lze porovnat při třídění podle plnění nebo ve společném druhu. Ve druhém případě je třeba i převod jiné opce. Viz doc/kontrakty.md."},
         "seskupeni": {"typ": "text", "priVynechani": "Otevřená volba pro porovnání.", "hodnoty": ["derivatives.grouping.joint", "derivatives.grouping.separate"], "popis": "Vyžaduje dvě skupiny v ostatni.skupinyDerivatu. Povinné pro výpočet jedné větve."}
       }
     },
