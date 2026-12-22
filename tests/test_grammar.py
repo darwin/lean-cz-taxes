@@ -14,7 +14,7 @@ from fixtures.names import VALUES
 from fixtures.scenario import ScenarioCase
 
 import legal_form
-from model_cli import MODEL
+from model_cli import MODEL, run_lake
 from scenario_catalog import DIRECTORY, VERSION, fields, load_catalog, lookup, references, variants
 from scenario_reader import ASSIGN, GROUP, REMOVE, SUPPORTED_VERSIONS, VERSION as VERSION_COMMAND, versioned_commands
 from scenario_values import FLAGS, KEY, PERCENT_FIELDS
@@ -139,6 +139,15 @@ class CatalogTests(unittest.TestCase):
 
     def keys(self, name):
         return set(fields(self.catalog, name))
+
+    def test_embedded_catalog(self):
+        # Porovname hodnotu importovanou ze sestaveneho modulu, ne nove include_str.
+        check = """import CzTax.InputNames
+#eval IO.println ((CzTax.InputNames.catalog.toOption.getD Lean.Json.null).compress)
+"""
+        result = run_lake("env", "lean", "--stdin", input=check, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout), self.catalog)
 
     def test_references(self):
         c = self.catalog

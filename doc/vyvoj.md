@@ -18,6 +18,10 @@ a aktualizujte [návod k zápisu](scenare.md#verze-zápisu), [gramatiku](gramati
 i [příklady](gramatika/priklady.md). Při změně polí aktualizujte [katalog](gramatika/katalog-v1.json)
 a ověřte přes `just check-docs` i výpis `./berne katalog` pro dotčené cesty.
 
+Katalog čte Python ze souboru a modul [InputNames](../model/CzTax/InputNames.lean) jej vkládá při sestavení.
+Proto je v [nastavení Lake](../model/lakefile.toml) také vstupem knihovny `CzTax`. Samotná změna JSON tak
+obnoví i vloženou kopii. Jejich shodu porovnává [test gramatiky](../tests/test_grammar.py).
+
 ## Od scénáře k dokladu
 
 ```mermaid

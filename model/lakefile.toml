@@ -11,8 +11,14 @@ name = "CzFixes"
 [[lean_lib]]
 name = "CzViews"
 
+[[input_file]]
+name = "scenarioCatalog"
+path = "../doc/gramatika/katalog-v1.json"
+text = true
+
 [[lean_lib]]
 name = "CzTax"
+needs = ["@/scenarioCatalog"]
 
 [[lean_exe]]
 name = "berne-model"
