@@ -1022,6 +1022,12 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(still["odhad"], {"pravidlaRoku": 2027, "prumernaMzda": 51663, "minimalniMzda": 24900, "rozhodnyPrijemDohody": 12500})
         self.assertEqual((still["rok"], still["varianty"][0]["castky"], still["varianty"][0]["radky"]),
                          (2028, enacted["varianty"][0]["castky"], enacted["varianty"][0]["radky"]))
+        # 2,4 × 48 900 × 1,0565 = 123 990,84 Kc. Ze zaokrouhlene mzdy by vyslo 123 992 Kc.
+        side = {"osvc": {"zivnost": 400000, "vydaje": "skutecne", "skutecneVydaje": 276009}, "pojistne": {"duchodoveVedlejsiMesicu": 12}}
+        for growth, amount, insured in ((0, "123 991", "ano"), (10, "136 392", "ne")):
+            rows = json.loads(model({"rok": 2028, "odhad": {"rustPrumerneMzdy": growth, "rustMinimalniMzdy": 0},
+                                     "varianty": [side]}).stdout)["varianty"][0]["radky"]
+            self.assertEqual((rows["duchodove: rozhodna castka § 10"], rows["duchodove: ucast na pojisteni § 10"]), (amount, insured))
         self.assertIn("estimate", still["varianty"][0]["skupiny"])
         self.assertNotIn("odhad", enacted)
         # Rust se sklada po letech a zaokrouhluje nahoru: 48 967 × 1,05² = 53 986,12 Kc, 22 400 × 1,1² = 27 104 Kc.
@@ -1078,13 +1084,15 @@ class CommandLineTests(unittest.TestCase):
         variants = [{"nazev": "zivnost", "osvc": {"zivnost": 1200000}, "osobni": {"deti": [False]}, "pojistne": insurance},
                     {"nazev": "najem", "najem": {"prijmy": 400000}, "zamestnani": 600000},
                     {"nazev": "zalohy", "osvc": {"zivnost": 1200000}, "pojistne": schedule},
-                    {"nazev": "nad limit", "osvc": {"zivnost": 2100000}, "pausalniRezim": {"pasmo": 1}, "pojistne": insurance}]
+                    {"nazev": "nad limit", "osvc": {"zivnost": 2100000}, "pausalniRezim": {"pasmo": 1}, "pojistne": insurance},
+                    # Rozhodna castka 2,4 × 48 967 = 117 521 Kc jako vyhlasena, zaklad 115 000 Kc ucast nezaklada.
+                    {"nazev": "vedlejsi", "osvc": {"zivnost": 300000, "vydaje": "skutecne", "skutecneVydaje": 185000}, "pojistne": {"duchodoveVedlejsiMesicu": 12}}]
         plan = {"rok": 2026, "odhad": {"pravidlaRoku": 2025, "prumernaMzda": 48967, "minimalniMzda": 22400}, "varianty": variants}
         self.input.write_text(json.dumps(plan), encoding="utf-8")
         result = json.loads(self.tool("estimate.py", self.input, "--json"))
-        same, rent, advances, over = result["varianty"]
+        same, rent, advances, over, secondary = result["varianty"]
         self.assertEqual((result["odhad"]["prumernaMzda"], result["odhad"]["rozhodnyPrijemDohody"]), (48967, 12000))
-        self.assertEqual((same["rozdilneRadky"], rent["rozdilneRadky"]), ([], []))
+        self.assertEqual((same["rozdilneRadky"], rent["rozdilneRadky"], secondary["rozdilneRadky"]), ([], [], []))
         self.assertEqual(same["odvody"], {"odhad": 142708, "vyhlaseno": 142708})
         # Zalohy do cervna 2026 se ridily prechodnym ustanovenim zakona c. 90/2026 Sb., ktere pravidla roku 2025 neznaji.
         self.assertEqual(advances["rozdilneRadky"][1], {"radek": "duchodove: zaloha 1", "odhad": 5354, "vyhlaseno": 5720})

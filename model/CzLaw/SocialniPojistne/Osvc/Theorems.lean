@@ -1,4 +1,5 @@
 import CzLaw.SocialniPojistne.Osvc.Model
+import CzLaw.Zdp.Dpfo.Estimate
 import CzLaw.ZdravotniPojistne.Osvc.Theorems
 
 /-!
@@ -248,6 +249,12 @@ theorem premium_flat_le_actual (p : Params) [p.Enacted] (a : Activity) (m : Nat)
 cele Kc nahoru 117 521 Kc. Jeji dvanactina cini po zaokrouhleni 9 794 Kc. Obe castky se shoduji
 s udaji, ktere pro rok 2026 zverejnila CSSZ. -/
 theorem decisiveAmount2026 : annualDecisiveAmount p2026 = 117521 ∧ decisiveTwelfth p2026 = 9794 := by
+  decide +kernel
+
+/-- Odhad se skutecnou prumernou mzdou da vyhlasenou rozhodnou castku. Odhad bez rustu mzdy ji nezmeni. -/
+theorem estimated_decisive_amount :
+    annualDecisiveAmount (p2025.estimate 2026 (some 48967) (some 22400) 0 0) = annualDecisiveAmount p2026 ∧
+    annualDecisiveAmount (p2026.estimate 2027 none none 0 0) = annualDecisiveAmount p2026 := by
   decide +kernel
 
 /-- Rozhodna castka v roce 2026 podle poctu mesicu vedlejsi cinnosti, od zadneho po vsech dvanact.

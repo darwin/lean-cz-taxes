@@ -136,6 +136,8 @@ Rozhodný příjem dohody o provedení práce se odvodí jako čtvrtina průměr
 dolů. Při pravidlech let 2020 až 2024 zůstává hranice pevná i při jiné mzdě. V obou případech ji lze
 změnit polem `rozhodnyPrijemDohody`.
 
+S průměrnou mzdou roste i rozhodná částka pro účast OSVČ s vedlejší činností na důchodovém pojištění.
+
 Tabulka začíná řádkem `ODHAD` s použitým předpokladem. Výstup `--data` i doklad `--json` nesou objekt
 `odhad` s rokem pravidel a všemi třemi částkami. Doklad cituje pravidla zvoleného období, vynechá citace
 vyhlášených hodnot, které předpoklad nahradil, a vyjmenuje je v `odhad.nahrazeneDeklarace`.

@@ -103,8 +103,14 @@ inductive ActivityYear where
 
 /-- § 10 odst. 2 zakona c. 155/1995 Sb.: rozhodna castka za cely rok vedlejsi cinnosti,
 zaokrouhlena na cele Kc nahoru. Na rozdil od prumerne mzdy se soucin predem nezaokrouhluje. -/
+-- MODEL: [estimate.decisive] rozhodnou castku vedlejsi cinnosti odhadneme z predpokladane prumerne mzdy. Kdyz se mzda
+-- od vyhlasene nelisi, zustava nezaokrouhleny soucin.
 def annualDecisiveAmount (p : Params) : Int :=
-  (decisiveMultiple * (p.assessmentBase * p.conversionCoefficient)).ceil
+  let product : Rat := p.assessmentBase * p.conversionCoefficient
+  let product := match p.assumed with
+    | some a => if a.averageWage == product.ceil then product else a.averageWage
+    | none => product
+  (decisiveMultiple * product).ceil
 
 /-- § 10 odst. 3 zakona c. 155/1995 Sb.: dvanactina rozhodne castky, zaokrouhlena na cele Kc
 nahoru. -/
