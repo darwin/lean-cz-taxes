@@ -180,7 +180,7 @@ def expandBase (path : String) (value : Json) (earlier : List (String × Json ×
 /-- Samotne dedeni pro vyber varianty z rozepsaneho dokumentu. Teprve vybrane
 vstupy projdou kontrolou a vypoctem, podklad muze jeste obsahovat otaznik. -/
 def expandedValues (value : Json) (allowUnnamed := false) : Except String (List Json) := do
-  let root ← inputObj "$" value ["varianty"]
+  let root ← inputObj "$" (← InputNames.normalize value .draft) ["varianty"]
   let .arr vs := root.field "varianty" .null | throw "$.varianty musí být seznam"
   let mut earlier : List (String × Json × Nat × Nat) := []
   for (v, i) in vs.toList.zipIdx do
@@ -296,7 +296,7 @@ private partial def collectKeyErrors (groups : Json) (path : String) (kind value
   let members := own.toList ++ (parent.map (·.toList)).getD []
   let keys := members.map Prod.fst
   let keys := if group == "varianta" then "nazev" :: keys else keys
-  let here := match inputObj path value keys with
+  let here := match inputObj path value keys (if group == "varianta" then InputNames.annualKeys else []) with
     | .error msg => [msg]
     | .ok _ => []
   return here ++ fields.toList.flatMap fun (key, v) => Id.run do
@@ -311,7 +311,7 @@ def annualVariantKeys := "volbaVykladu" :: "spoluprace" :: variantKeys
 
 private def annualKeyErrors (value : Json) (error : String) : String := Id.run do
   unless error.contains ": neznámý klíč" do return error
-  let .ok catalog := Json.parse (include_str "../../doc/gramatika/katalog-v1.json") | return error
+  let .ok catalog := InputNames.catalog | return error
   let .ok groups := catalog.getObjVal? "skupiny" | return error
   let mut errors := #[]
   if let .error msg := inputObj "$" value annualKeys then errors := errors.push msg
@@ -347,7 +347,7 @@ private def parseAnnual (value : Json) (mode : ViewInput.Mode) : Except String (
     let path := s!"$.varianty[{i}]"
     let (input, base) ← expandBase path value earlier
     let (annual, prepared) ← expandBroker p.year path input mode
-    let j ← inputObj path annual annualVariantKeys
+    let j ← inputObj path annual annualVariantKeys InputNames.annualKeys
     -- Samostatnou rocni variantu bez kontraktu muzeme ukazat jako zaklad srovnani.
     let baseline := mode.policy.isSome && (prepared.bind (·.projection)).isNone
     if baseline then
@@ -369,7 +369,8 @@ private def parseAnnual (value : Json) (mode : ViewInput.Mode) : Except String (
     ("korekce", toJson (if forms then "formulare" else "zadne"))]
     ++ (root.fields.get? "odhad").toList.map (("odhad", ·))))
 
-def parseWithViews (value : Json) (mode : ViewInput.Mode) : Except String (Params × List Variant × Json) :=
+def parseWithViews (value : Json) (mode : ViewInput.Mode) : Except String (Params × List Variant × Json) := do
+  let value ← InputNames.normalize value
   (parseAnnual value mode).mapError (annualKeyErrors value)
 
 def parseVariants (value : Json) : Except String (Params × List Variant × Json) :=

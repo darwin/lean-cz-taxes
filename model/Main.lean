@@ -111,7 +111,8 @@ def main (args : List String) : IO UInt32 := do
     return 0
   | ["dppo", path] | ["sro", path] | ["dph", path] | ["terminy", path] | ["rozbal", path] | ["broker", path] | ["kontrakty", path]
   | ["propojene", path] | ["--linked-epo", path] | ["--linked-bundle", path] | ["uroky", path] | ["--views", path] =>
-    match (← readJsonFile path) >>= (match args.head? with
+    let parsed ← readJsonFile path
+    match parsed >>= (match args.head? with
       | some "rozbal" => expandNamed
       | some "broker" => brokerPending
       | some "kontrakty" => Broker.inspectContracts
@@ -127,7 +128,7 @@ def main (args : List String) : IO UInt32 := do
       | some "terminy" => deadlinesCommand
       | _ => vatCommand) with
     | .ok result => IO.println result; return 0
-    | .error e => IO.eprintln s!"chyba: {e}"; return 1
+    | .error e => IO.eprintln s!"chyba: {InputNames.diagnostic (parsed.toOption.getD .null) e}"; return 1
   | "pausalni-zaloha" :: year :: band :: rest =>
     match advanceCommand year band rest with
     | .ok result => IO.println result; return 0
@@ -197,7 +198,7 @@ def main (args : List String) : IO UInt32 := do
       IO.print (table p assessed)
       return 0
     | .error e =>
-      IO.eprintln s!"chyba: {e}"
+      IO.eprintln s!"chyba: {InputNames.diagnostic (parsed.toOption.getD .null) e}"
       return 1
   | _ =>
     IO.eprintln usage

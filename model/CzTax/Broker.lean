@@ -255,7 +255,7 @@ def Prepared.sourceError (r : Prepared) (path msg : String) : String := Id.run d
   return msg
 
 def inspectContracts (value : Json) : Except String String := do
-  let root ← inputObj "$" value ["rok", "broker"]
+  let root ← inputObj "$" (← InputNames.statement value) ["rok", "broker"] InputNames.annualKeys
   let year := (← requiredAmount root "rok").toNat
   let b ← readBroker root
   let through ← interimEnd year b

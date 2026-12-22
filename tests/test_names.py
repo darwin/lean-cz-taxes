@@ -9,7 +9,7 @@ import sys
 import unittest
 
 from fixtures import ROOT
-from fixtures.names import (CSV_INPUT, CZECH, FUTURES, MARKDOWN, OLD, ambiguous_inputs, collisions, linked_april,
+from fixtures.names import (CSV_INPUT, CZECH, FUTURES, MARKDOWN, OLD, STATEMENT, ambiguous_inputs, collisions, linked_april,
                             spellings)
 from fixtures.scenario import EXAMPLES, ScenarioCase
 from model_cli import MODEL_BIN, money_json, read_input, run_model
@@ -289,6 +289,147 @@ prozkoumej Test z Duben
         res = subprocess.run([MODEL_BIN, "--data", "-"], text=True, input=raw, capture_output=True)
         self.assertNotEqual(res.returncode, 0)
         self.assertIn("duplicate object key", res.stderr)
+
+
+
+class ModelNameTests(ScenarioCase):
+    def test_multiple_ambiguous_removals(self):
+        names = ["tokBrokera", "broker"]
+        details = {name: dict(tokBrokera="podleVypisu", broker=STATEMENT) for name in names}
+        changes = {name: dict(tokZVypisu=None, investicniVypis=None) for name in names}
+        data = dict(druh="propojeny", subjekty={name: dict(druh="osoba") for name in names},
+                    varianty=[dict(nazev="A", udaje=details), dict(nazev="B", zaklad="A", udaje=changes)])
+        with self.assertRaises(ValueError) as first:
+            input_names(data)
+        with self.assertRaises(ValueError) as second:
+            run_model(dict(varianty=data["varianty"]), "rozbal")
+        self.assertIn("$.varianty[1].udaje.broker.investicniVypis", str(first.exception))
+        self.assertEqual(str(first.exception), str(second.exception).removeprefix("chyba: "))
+
+    def test_expansion(self):
+        for raw, expected in spellings():
+            self.assertEqual(run_model(dict(varianty=raw), "rozbal"), run_model(dict(varianty=expected), "rozbal"))
+        for data, key in collisions():
+            with self.assertRaises(ValueError) as error:
+                run_model(dict(varianty=data["varianty"]), "rozbal")
+            self.assertIn(f"$.varianty[1].{key}", str(error.exception))
+            self.assertIn("označují totéž", str(error.exception))
+        for data, key, old in ambiguous_inputs():
+            for cmd in ("rozbal", "propojene" if "druh" in data else "--data"):
+                with self.assertRaises(ValueError) as error:
+                    run_model(dict(varianty=data["varianty"]) if cmd == "rozbal" else data, cmd)
+                self.assertIn(f"$.varianty[3].{key}", str(error.exception))
+                self.assertIn(f'"{old}": null', str(error.exception))
+            data["varianty"][-1]["zaklad"] = "B"
+            raw = dict(varianty=data["varianty"])
+            canonical = dict(varianty=input_names(data)["varianty"])
+            self.assertEqual(run_model(raw, "rozbal"), run_model(canonical, "rozbal"))
+
+    def test_direct_input(self):
+        source = self.root / "duben.json"
+        source.write_text(money_json(CZECH), encoding="utf-8")
+        for cmd in ("--data", "--bundle", "--epo", "--json", "broker"):
+            with self.subTest(cmd=cmd):
+                before = run_model(OLD, cmd)
+                self.assertEqual(run_model(CZECH, cmd), before)
+                actual = subprocess.run([MODEL_BIN, cmd, source], capture_output=True, text=True)
+                self.assertEqual(actual.returncode, 0, actual.stderr)
+                self.assertEqual(json.loads(actual.stdout), before)
+        mixed = deepcopy(CZECH)
+        mixed["varianty"].insert(1, dict(nazev="Oprava", zaklad="Duben", broker=dict(udalosti={"call": dict(srazka=200)})))
+        mixed["varianty"][-1]["zaklad"] = "Oprava"
+        self.assertEqual(run_model(mixed), run_model(input_names(mixed)))
+        self.assertEqual(run_model(mixed)["varianty"][-1]["castky"]["danPoBonusu"], 59160)
+
+    def test_bad_keys(self):
+        row = dict(CZECH["varianty"][0], osvc={"zivnsot": 2000}, osobni={"detii": []})
+        with self.assertRaises(ValueError) as error:
+            run_model({"rok": 2026, "varianty": [row]})
+        message = str(error.exception)
+        self.assertEqual(message.count("neznámý klíč"), 2)
+        for word in ("osvc.zivnsot", "`zivnost`", "osobni.detii", "`deti`"):
+            self.assertIn(word, message)
+        invalid = deepcopy(CZECH)
+        invalid["varianty"][0]["investicniVypis"]["metodaKurzu"] = "chyba"
+        with self.assertRaises(ValueError) as error:
+            run_model(invalid)
+        self.assertIn("$.varianty[0].broker.metodaKurzu", str(error.exception))
+        self.assertIn("$.varianty[0].investicniVypis.metodaKurzu", str(error.exception))
+        for wrong in ("tokZVypisu", "tokBrokera", "investicnVypis", "brokre"):
+            with self.assertRaises(ValueError) as error:
+                run_model({"rok": 2026, "varianty": [{wrong: {}}]})
+            self.assertIn("$.varianty[0]." + wrong, str(error.exception))
+            if not wrong.startswith("tok"):
+                self.assertIn("`investicniVypis`", str(error.exception))
+        data = linked_april()
+        del data["pruzkumy"], data["pruzkum"]
+        data["varianty"][0]["udaje"]["broker"]["tokZVypis"] = "podleVypisu"
+        with self.assertRaisesRegex(ValueError, "tokZVypisu"):
+            run_model(data, "propojene")
+        data["subjekty"]["broker"]["druh"] = "firma"
+        with self.assertRaisesRegex(ValueError, "investicniVypis: neznámý klíč"):
+            run_model(data, "propojene")
+
+    def test_ledger_and_views(self):
+        data = compile_document(EXAMPLES / "hotovost.md").data
+        czech = input_names(data, czech=True)
+        for cmd in ("--data", "broker"):
+            self.assertEqual(run_model(czech, cmd), run_model(data, cmd))
+        new = czech["varianty"][0]["investicniVypis"]
+        old = data["varianty"][0]["broker"]
+        self.assertEqual(run_model(dict(rok=2026, investicniVypis=new), "kontrakty"),
+                         run_model(dict(rok=2026, broker=old), "kontrakty"))
+        with self.assertRaisesRegex(ValueError, "označují totéž"):
+            run_model(dict(rok=2026, broker=old, investicniVypis=None), "kontrakty")
+        for name in ("vyklady", "kontrakty", "prirazeni", "vyplata"):
+            plan = compile_document(EXAMPLES / (name + ".md"), views=True).data
+            expected = run_model(dict(vstup=plan, obeKorekce=True), "--views")
+            self.assertEqual(run_model(dict(vstup=input_names(plan, czech=True), obeKorekce=True), "--views"), expected)
+
+    def test_names_and_survey(self):
+        from linked import survey_groups
+        source = linked_april()
+        result = run_model(source, "propojene")
+        self.assertEqual(result, run_model(input_names(source), "propojene"))
+        path = "broker.broker.zaklad"
+        self.assertEqual(result["pruzkumy"][0]["seskupitPodle"], [path])
+        self.assertEqual([x["hodnota"] for x in survey_groups(result)], [59163, 59160])
+        source["pruzkumy"][0]["volby"].append(dict(pole=path, hodnoty=["obecny"]))
+        with self.assertRaisesRegex(ValueError, "překrývající"):
+            run_model(source, "propojene")
+        ids = ["broker", "investicniVypis", "tokBrokera", "tokZVypisu"]
+        registry = {name: dict(druh="osoba", nazev=f"Osoba {i}") for i, name in enumerate(ids)}
+        details = {name: dict(zamestnani=600000) for name in ids}
+        events = {name: STATEMENT["udalosti"]["call"] for name in ids}
+        details["broker"]["investicniVypis"] = dict(STATEMENT, udalosti=events)
+        data = dict(rok=2026, druh="propojeny", subjekty=registry, varianty=[dict(nazev="Test", udaje=details)])
+        result = run_model(data, "propojene")
+        self.assertEqual(result, run_model(input_names(data), "propojene"))
+        self.assertEqual(set(result["varianty"][0]["osoby"]), set(ids))
+        self.assertEqual(set(result["subjekty"]), set(ids))
+
+    def test_payout(self):
+        plan = compile_document(EXAMPLES / "vyplata.md", survey="Výplata").data
+        original = run_model(plan, "propojene")
+        variant = plan["varianty"][1]
+        person = variant["udaje"].setdefault("ja", {})
+        person.update(investicniVypis=dict(zaklad="obecny"), volbaVykladu=dict(seskupeni="oddelene"),
+                      tokZVypisu="podleVypisu")
+        self.assertEqual(run_model(plan, "propojene"), original)
+        person["volbaVykladu"]["seskupeni"] = "spolecne"
+        with self.assertRaisesRegex(ValueError, "mění soukromé investice"):
+            run_model(plan, "propojene")
+
+    def test_salary_step(self):
+        case = dict(rok=2026, zisk=365000, hledatMzdu=True)
+        old, new = (dict(case, krokMzdy=name) for name in ("auto", "automaticky"))
+        expected = run_model(old, "sro")
+        self.assertEqual(run_model(new, "sro"), expected)
+        self.assertEqual(run_model([old, new], "sro"), [expected, expected])
+        self.assertEqual(run_model(dict(case, krokMzdy=2), "sro")["hledani"]["krok"], 2)
+        for wrong in (0, "samo"):
+            with self.assertRaisesRegex(ValueError, "krokMzdy"):
+                run_model(dict(case, krokMzdy=wrong), "sro")
 
 
 if __name__ == "__main__":

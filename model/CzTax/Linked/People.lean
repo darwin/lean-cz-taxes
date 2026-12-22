@@ -251,7 +251,7 @@ def person (params : Params) (forms : Bool) (homes : List Family) (prepared : Li
   let mut after := flow.map fun n => (n : Rat)
   if auto then
     if portfolio.isNone then
-      reasons := "Potvrďte tokBrokera = podleVypisu nebo zadejte tokBrokera.prijato a tokBrokera.zaplaceno." :: reasons
+      reasons := "Potvrďte tokZVypisu = podleVypisu nebo zadejte tokZVypisu.prijato a tokZVypisu.zaplaceno." :: reasons
     if needsFlow && !has o "dalsiTok" then
       reasons := "Doplňte dalsiTok.prijato a dalsiTok.zaplaceno mimo automatické příjmy." :: reasons
     else

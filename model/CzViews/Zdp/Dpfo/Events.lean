@@ -207,7 +207,7 @@ def reconstruct (events : List Event) (year : Nat) (confirmed : Option Nat)
     throw s!"Konečný stav k {date} nesouhlasí, podle obchodů zbývá {remaining}."
   if opening.quantity > 0 then
     if confirmed.isNone || remaining == 0 then
-      throw s!"Doložte uzavření nebo broker.konecnePozice.{o.contract} k {date} včetně množství a dokladu."
+      throw s!"Doložte uzavření nebo investicniVypis.konecnePozice.{o.contract} k {date} včetně množství a dokladu."
     parts := ⟨opening, none, none, opening :: daily.reverse, opening.quantity != o.quantity⟩ :: parts
   if !(events.any (fun e => e.year == year || e.fees.any (·.paid.year.toInt == (year : Int)))) &&
       !(events.any (·.year < year) && events.any (·.year > year)) && remaining == 0 then

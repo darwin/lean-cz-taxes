@@ -425,7 +425,7 @@ varianta Oprava z Výpis
     def test_confirmed_flow_and_snapshot(self):
         path = self.write(self.code + 'varianta A')
         self.cli("over", path, "--ucel", "dan", "--striktni")
-        self.assertIn("tokBrokera", self.cli("spocitej", path, *self.flow, error=True))
+        self.assertIn("tokZVypisu", self.cli("spocitej", path, *self.flow, error=True))
         path = self.write(self.code + 'varianta A\ntokBrokera.prijato = 120000,20\ntokBrokera.zaplaceno = 10,05\n'
                           'varianta B z A\ntokBrokera = podleVypisu\nvarianta C z B\nbroker.zaklad = samostatny')
         result = json.loads(self.cli("spocitej", path, *self.flow, "--json"))

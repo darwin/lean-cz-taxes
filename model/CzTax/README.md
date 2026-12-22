@@ -87,6 +87,7 @@ Příkaz `#guard` ověří výsledek při každém běhu [`just check-docs`](../
 
 | Modul | Co v něm najdete |
 | --- | --- |
+| [`InputNames.lean`](InputNames.lean) | Převod názvů podle [katalogu polí](../../doc/gramatika/katalog-v1.json) před děděním včetně cest v průzkumech. |
 | [`Input.lean`](Input.lean) | Kontrolu polí JSON, načtení částek, údajů poplatníka a parametrů odhadu. |
 | [`Profile.lean`](Profile.lean) | Strukturu `Variant`, pojistné, paušální režim a zaplacené zálohy. |
 | [`Employment.lean`](Employment.lean) | Mzdy, DPP a rozpis pracovních vztahů, souběhy a podklady pro pojistné. |

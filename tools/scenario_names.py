@@ -88,23 +88,22 @@ def convert_fields(data, context, where, *, czech=False, history=None, replay=Fa
     if not isinstance(data, dict):
         return data
     keys, choices = dictionary(context, czech)
+    if replay:
+        data = {k: v for k, v in data.items() if k not in keys or v is not None}
+    for key, name in keys.items():
+        if key in data and name in data:
+            raise ValueError(f"{where}.{key}: pole {key} a {name} označují totéž. Použijte jen jeden název.")
+        if history is None or (key not in data and name not in data):
+            continue
+        if data.get(key, data.get(name)) is None:
+            if history.pop(name, None) is False and key in data:
+                raise ValueError(f"{where}.{key}: základ používá {name}. Pro odebrání zadejte "
+                                 f'"{name}": null, pro zachování údaj vynechte.')
+        else:
+            history[name] = key in data or history.get(name, False)
     result = {}
     for key, value in data.items():
         name = keys.get(key, key)
-        if name != key:
-            if replay and value is None:
-                continue
-            if name in data:
-                raise ValueError(f"{where}.{key}: pole {key} a {name} označují totéž. Použijte jen jeden název.")
-        if history is not None and (name != key or name in keys.values()):
-            if value is None:
-                if history.pop(name, None) == name and name != key:
-                    raise ValueError(f"{where}.{key}: základ používá {name}. Pro odebrání zadejte "
-                                     f'"{name}": null, pro zachování údaj vynechte.')
-            elif name != key:
-                history[name] = key
-            else:
-                history.setdefault(name, key)
         result[name] = translate(value, choices.get(key if czech else name))
     return result
 
@@ -119,8 +118,10 @@ def variant(data, where, subjects=None, *, czech=False, history=None, replay=Fal
             history.clear()
         return data
     people = dict(data["udaje"])
-    for owner, fields in people.items():
+    # Lean cte objekty podle klice. Pri vice chybach vybereme stejnou prvni osobu, poradi dat nechame.
+    for owner in sorted(people):
         if person(subjects, owner):
+            fields = people[owner]
             prior = None
             if history is not None:
                 prior = dict(history.get(owner, {}))

@@ -63,7 +63,7 @@ def Plan.list (p : Plan) (kind : String) := ids p.registry kind
 
 def Plan.get (p : Plan) (id : String) : Except String InputObj := do
   let some kind := p.registry.lookup id | throw s!"{p.data.path}.{id}: neznámé ID"
-  p.data.object id (keys kind)
+  p.data.object id (keys kind) (if kind == "osoba" then InputNames.personKeys else [])
 
 def has (o : InputObj) (k : String) : Bool := o.fields.contains k
 

@@ -16,31 +16,36 @@ structure InputObj where
   fields : Std.TreeMap.Raw String Json compare
 
 /-- Navrh vybirame jen mezi klici konkretniho objektu. Pri shode vzdalenosti nehadame. -/
-private def keyHint (key : String) (keys : List String) : String := Id.run do
+private def keyHint (key : String) (keys : List String) (aliases : List (String × String)) : String := Id.run do
   let cutoff := if key.length < 5 then 1 else 2
   let mut best := cutoff + 1
   let mut found : Option String := none
-  for candidate in keys do
+  let candidates := if aliases.isEmpty then keys else
+    (keys ++ aliases.flatMap fun (old, name) => [old, name]).eraseDups
+  for candidate in candidates do
     let some distance := EditDistance.levenshtein key candidate cutoff | continue
+    let name := (aliases.lookup candidate).getD candidate
     if distance < best then
       best := distance
-      found := some candidate
-    else if distance == best then
+      found := some name
+    else if distance == best && found != some name then
       found := none
   return (found.map fun k => s!". Možná jste mysleli `{k}`.").getD ""
 
-def inputObj (path : String) (value : Json) (keys : List String) : Except String InputObj := do
+def inputObj (path : String) (value : Json) (keys : List String) (aliases : List (String × String) := []) :
+    Except String InputObj := do
   let .ok fields := value.getObj? | throw s!"{path} musí být objekt"
   let errors := fields.toList.filterMap fun (key, _) =>
-    if keys.contains key then none else some s!"{path}.{key}: neznámý klíč{keyHint key keys}"
+    if keys.contains key then none else some s!"{path}.{key}: neznámý klíč{keyHint key keys aliases}"
   unless errors.isEmpty do throw (String.intercalate "\n" errors)
   return ⟨path, fields⟩
 
 def InputObj.field (o : InputObj) (key : String) (fallback : Json) : Json :=
   (o.fields.get? key).getD fallback
 
-def InputObj.object (o : InputObj) (key : String) (keys : List String) : Except String InputObj :=
-  inputObj (o.path ++ "." ++ key) (o.field key (Json.mkObj [])) keys
+def InputObj.object (o : InputObj) (key : String) (keys : List String) (aliases : List (String × String) := []) :
+    Except String InputObj :=
+  inputObj (o.path ++ "." ++ key) (o.field key (Json.mkObj [])) keys aliases
 
 /-- Hodnota cisla `m · 10^(-e)`, je-li cela. Postupuje po cislicich: JSON zaporny exponent
 neomezuje, takze mocninu `10^e` nelze pocitat. -/

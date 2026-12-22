@@ -1,5 +1,6 @@
 import CzTax.Broker.Cash
 import CzTax.ViewInput
+import CzTax.InputNames
 open CzLaw.Zdp.Dpfo
 
 /-! Parsovani radku, kontrola ID a uplnosti, prirazeni nakladu k jednotlivym udalostem. -/
@@ -14,7 +15,9 @@ private def contractKeys := ["kontrakt", "nastroj", "role", "plneni", "obchod", 
 
 private def code (a : InputObj) (key : String) (values : List String) : Except String String := do
   let value ← label a key
-  unless values.contains value do throw s!"{a.path}.{key}: očekávám {String.intercalate ", " values}"
+  unless values.contains value do
+    let options := if key == "nastroj" then values.map (InputNames.preferred "broker.kontrakty.*.nastroj") else values
+    throw s!"{a.path}.{key}: očekávám {String.intercalate ", " options}"
   return value
 
 private def reference (a : InputObj) (key : String) : Except String (Option String) := do

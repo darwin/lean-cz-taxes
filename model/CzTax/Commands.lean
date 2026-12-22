@@ -186,7 +186,7 @@ def companyCommand (data : Json) : Except String String := do
   let search ← if !(← flag j "hledatMzdu") then pure [] else do
     let lo := p.minimumWage.toNat
     let maxSteps := 500000
-    let step ← if j.field "krokMzdy" .null == .str "auto" then
+    let step ← if [.str "automaticky", .str "auto"].contains (j.field "krokMzdy" .null) then
         pure ((affordable - lo) / (maxSteps + 1) + 1)
       else pure ((← optionalAmount j "krokMzdy").getD 1).toNat
     if step = 0 then throw "$.krokMzdy musí být kladný"

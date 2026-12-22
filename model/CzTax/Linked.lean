@@ -130,6 +130,8 @@ def prepareRun (data : Json) (factors : List Nat := []) (creditInvestor : Option
   let _ ← requiredAmount root "rok"
   let (params, forms) ← annualParams root
   let r ← registry root
+  let normalized ← InputNames.normalize data (.linked (ids r "osoba"))
+  let root := { root with fields := ← normalized.getObj? }
   let .arr variants := root.field "varianty" .null | throw "$.varianty: očekávám seznam"
   if variants.isEmpty then throw "$.varianty: chybí zadání"
   let mut earlier := []
@@ -165,7 +167,7 @@ def prepareRun (data : Json) (factors : List Nat := []) (creditInvestor : Option
     unless (ids r "osoba").contains id do throw s!"$.varianty: {id} musí být osoba"
     for v in expandedRows do
       let .ok value := v.data.getObjVal? id | throw s!"{v.path}.udaje.{id}: chybí investor"
-      let o ← inputObj (v.path ++ ".udaje." ++ id) value (keys "osoba")
+      let o ← inputObj (v.path ++ ".udaje." ++ id) value (keys "osoba") InputNames.personKeys
       if creditInvestor.isSome then continue
       if (value.getObjVal? "broker" >>= (·.getObjVal? "kontrakty")).isOk then continue
       let some _ ← ViewInput.inputs params.year o .single
