@@ -4,7 +4,8 @@
 
 ## Připraveno
 
-Zatím prázdné. Další náměty jsou [k posouzení](#k-posouzení).
+- [Přeshraniční služby a identifikovaná osoba](backlog/backlog_dph_sluzby.md) — první etapa řeší přijaté služby,
+  například zahraniční software, u neplátce i plátce. Poskytnuté služby zůstávají na druhou etapu.
 
 ## K posouzení
 
@@ -68,7 +69,6 @@ dohledat každou platbu i poplatek. Při chybě ponecháme ID a důvod ve `vynec
 - [Změny odpočtu u majetku a při registraci či jejím zrušení](backlog/backlog_dph_majetek.md)
 - [DPH u neuhrazených a nedobytných pohledávek](backlog/backlog_dph_pohledavky.md)
 - [Tuzemské přenesení daňové povinnosti](backlog/backlog_dph_preneseni.md)
-- [Přeshraniční služby a identifikovaná osoba](backlog/backlog_dph_sluzby.md)
 - [Pořízení a dodání zboží v EU, dovoz a vývoz](backlog/backlog_dph_zbozi.md)
 - [Prodej na dálku a režim jednoho správního místa](backlog/backlog_dph_oss.md)
 - [Přeshraniční režim DPH pro malé podniky](backlog/backlog_dph_sme.md)
