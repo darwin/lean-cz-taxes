@@ -638,8 +638,12 @@ Diagnostika jde na chybový výstup. S volbou `--json` najdete zprávu v `chyby[
 `init` a chyba v argumentech příkazu druh `prikaz`. Nepodporovaná nebo nesouhlasící verze má druh `verze`, chybný zápis
 hlavičky má druh `zapis`.
 
-S výjimkou `zprava` podporují příkazy nad dokumentem `--json`. V tomto režimu má chyba scénáře pole `chyby`
-se záznamy `druh`, `soubor`, `radek`, `sloupec`, `zprava` a podle dostupnosti `pole`.
+S výjimkou `zprava` podporují příkazy nad dokumentem `--json`. U chyb ve scénáři najdete v seznamu `chyby`
+údaje `druh`, `soubor`, `radek`, `sloupec` a `zprava`. Pokud lze určit cestu k údaji, najdete ji v `pole`.
+U chyby modelu může vedle vnitřní cesty `$.varianty[0].broker.udalosti.duben.kurz` stát v `zadano`
+také `investicniVypis.udalosti.duben.kurz`. Když údaj chybí, cesta ukazuje, které pole doplnit.
+Číslo řádku pak může odkazovat na nejbližší zadaný údaj nebo na hlavičku varianty.
+
 U seznamů a objektů zadaných přímo v JSON odkazuje původ na začátek přiřazení.
 U pojmenovaných dokladů a [řádků s pomlčkami](#seznamy-objektů) odkazuje na jednotlivá pole,
 v CSV na řádek a pořadí sloupce od jedničky.

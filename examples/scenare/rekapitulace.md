@@ -14,7 +14,7 @@ Na konci roku držím jednu otevřenou opci. Na začátku jsem žádnou neměl.
   Akcie dosud držím. Obchody z 30. prosince 2025 změnily hotovost 2. ledna 2026.
   Počáteční stav 1 000 EUR je vypořádaný zůstatek z konce roku 2025.
 - **C04 a C07** jsou hrubá [dividenda a její platná srážka](rekapitulace/dividendy.csv) k D1.
-  C07 patří do `broker.udalosti.C04.srazka`. Původní stržení C05 a jeho storno C06 zůstávají
+  C07 patří do `investicniVypis.udalosti.C04.srazka`. Původní stržení C05 a jeho storno C06 zůstávají
   v hotovosti. C08 a C09 se týkají náhrady dividendy N1 vyplacené téhož dne.
 - **C10 až C12** jsou úroky. Pro první dva platí společný soupis U, třetí má na řádku vlastní posouzení.
 - **C16 a C17** tvoří směnu F1. C18 je samostatný poplatek ve francích. Všechny tři řádky mají `par = fx`.

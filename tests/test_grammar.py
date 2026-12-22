@@ -17,6 +17,7 @@ from fixtures.scenario import ScenarioCase
 import legal_form
 from model_cli import MODEL, run_lake
 from scenario_catalog import DIRECTORY, VERSION, fields, load_catalog, lookup, references, variants
+from scenario_names import field_path
 from scenario_reader import ASSIGN, GROUP, REMOVE, SUPPORTED_VERSIONS, VERSION as VERSION_COMMAND, versioned_commands
 from scenario_values import FLAGS, KEY, PERCENT_FIELDS
 from scenario_csv import COLUMNS, CSV, PARENTS, YEAR_TABLES
@@ -449,6 +450,13 @@ class CatalogTests(unittest.TestCase):
                     continue
                 with preferred_inputs(self) if root == ROOT / "examples" else nullcontext():
                     doc = compile_document(path, root, pending=True)
+                if root == ROOT / "examples":
+                    # I v proze prikladu odkazujeme na zadana pole pod doporucenymi nazvy.
+                    paths = {key for part in doc.sections for key in doc.sites(part)}
+                    for number, lang, line in blocks(text):
+                        if lang is None:
+                            for key in paths.intersection(re.findall(r"`([^`]+)`", line)):
+                                self.assertEqual(key, field_path(key, doc.data.get("subjekty"), czech=True), number)
                 self.check_fields("hlavicka", doc.options.as_object())
                 for part in doc.sections:
                     values = part.inputs.as_object()

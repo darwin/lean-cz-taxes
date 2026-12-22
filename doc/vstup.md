@@ -7,8 +7,10 @@ překlad. Po sestavení modelu pomocí `./berne sestav` spustíte hotový JSON p
 `model/.lake/build/bin/berne-model examples/varianty.json`. Přehled příkazů a voleb zobrazíte pomocí
 `model/.lake/build/bin/berne-model --help`. [Vstup jedenácti variant](../examples/varianty.json) · [Celá tabulka](../examples/varianty.txt)
 
-Soubor se skutečnými částkami držte mimo repozitář. Názvy polí jsou stejné v obou zápisech.
-Například zápisu `osvc.zivnost = 100 000 Kč` odpovídá uvnitř jedné varianty `"osvc":{"zivnost":100000}`.
+Soubor se skutečnými částkami držte mimo repozitář. V Markdownu i JSON můžete použít
+[stejné názvy polí](#české-názvy-v-json). Příkaz `preloz` ve výchozím nastavení vypíše dosavadní názvy.
+Tečku v cestě nahrazuje v JSON vnořený objekt. Zápisu `osvc.zivnost = 100 000 Kč` tak uvnitř jedné
+varianty odpovídá `"osvc":{"zivnost":100000}`.
 
 [Příklad](#příklad) · [Částky](#částky-a-kontrola-vstupu) · [Výchozí hodnoty](#výchozí-hodnoty) ·
 [Dědění](#varianta-ze-základu) · [Korekce](#korekce-podle-formulářů) · [Hranice modelu](hranice-modelu.md)
