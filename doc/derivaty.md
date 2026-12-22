@@ -218,10 +218,7 @@ U spreadu je navíc třeba posoudit provázanost částí. Uznatelnost výdaje s
   zápisy 2015–2026. Závazné posouzení podle [§ 24a](../sources/esbirka/sb-1992-586/2026-08-01.md#-24a) se týká
   rozdělení výdajů. Neřeší samotné zařazení příjmu. Potřebujeme ještě
   [odpověď DAUČ č. 43891](../backlog/backlog_zdroj_dauc_43891.md) a
-  [výklady Poradce](../backlog/backlog_zdroj_poradce_2026.md). Další možností je
-  [vlastní dotaz finanční správě](../backlog/backlog_dotaz_fs_opce.md) místo neidentifikované odpovědi, na kterou se
-  odvolávají Taxomat a Hedger, a existující metodiku GFŘ
-  podle zákona č. 106/1999 Sb. Otázku 18 řešit samostatným podnětem ministerstvu financí. Pro ostatní
+  [výklady Poradce](../backlog/backlog_zdroj_poradce_2026.md). Otázku 18 řešit samostatným podnětem ministerstvu financí. Pro ostatní
   otázky slouží následující podklad k projednání.
 
 ## Podklad k projednání v Koordinačním výboru

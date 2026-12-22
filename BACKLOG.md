@@ -23,11 +23,6 @@ Jako první zvážíme běžný byt, dům nebo pozemek s doloženými místními
 - [Výpočtové listy, spoluvlastnictví a celková daň](backlog/backlog_dnv_listy.md)
 - [Změny mezi roky, přiznání a splátky daně z nemovitých věcí](backlog/backlog_dnv_priznani.md)
 
-### Výklad opcí a futures
-
-- [Vlastní dotaz finanční správě k opcím](backlog/backlog_dotaz_fs_opce.md) se syntetickými příklady
-  zjistí nezávazný postoj správce daně k propadlé opci, roku prémie a druhu příjmu.
-
 ### Rozšíření výpisu kontraktů
 
 U [výpisu opcí a futures](doc/kontrakty.md) počítáme i dílčí peněžní uzávěrky stejných kusů a doložený

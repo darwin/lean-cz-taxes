@@ -97,7 +97,7 @@ druhu příjmu a výdajů. U [výpisu brokera](vstup/prijmy.md#výpis-brokera) l
 prodeje akcií. [Rozdíl mezi základy](vysledky.md#jak-vysvětlit-rozdíl) vysvětluje obecná věta pro jednu dividendu.
 Při [návratu společníka](../tests/e2e/zadani/0023.md) zkoušíme opravu jednoho řádku výpisu
 a doplnění posouzených opcí ve stejném plánu jako mzdu a výplaty ze tří firem.
-Další rozšíření závisí na [výkladu opcí a futures](../BACKLOG.md#výklad-opcí-a-futures).
+Další rozšíření závisí na [výkladu opcí a futures](otazky.md#17-deriváty-v--10).
 
 Další možností je **daň z nemovitých věcí** pro běžný byt, dům nebo pozemek. Místní koeficient
 bychom nejdřív převzali jako doložený vstup pro konkrétní místo a rok. Automatický výběr
