@@ -2,7 +2,7 @@
 
 [Zadání](../../../zadani/0014.md) · [Přehled](../../../README.md) · [Údaje běhu](beh.json) · [Hodnocení](#hodnocení)
 
-20. 12. 2026 · revize `3e0cb9e` · Claude Code 2.1.353 · `claude-opus-5-5` · úsilí `medium`
+22. 12. 2026 · revize `49d9f53` · Claude Code 2.1.355 · `claude-opus-5-6` · úsilí `medium`
 
 Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stejnými
 [pracovními pokyny](../../../postup.md#rozhovor).
@@ -14,47 +14,36 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 > Máme malý český holding. V roce 2026 dcera vyplatí zisk matce. Kolik se dostane k vlastníkovi a kolik zůstane
 > uvnitř skupiny?
 
-**Agent** · průběžná zpráva
-
-> Procházím katalog polí pro firmu, abych se ptal jen na údaje, které výpočet holdingu opravdu potřebuje.
-
 **Agent** · doplňující otázky
 
-> Než začnu počítat, potřebuji pár údajů. Navrhuji přezdívky **„vlastník“**, **„Matka“** a **„Dcera“**. Jména, IČO ani
-> výpisy nejsou potřeba.
+> Zatím to spočítat nejde, chybí částky a podíly. Rozhodující je, že výplata z dcery do matky sama o sobě vlastníkovi
+> nic nepřinese. Peníze zůstanou ve skupině, dokud o výplatě nerozhodne i matka.
 >
-> **1. Výplata z Dcery**
+> Prosím o tyto údaje, firmám můžeme říkat Dcera a Matka:
 >
-> - Kolik Dcera v roce 2026 rozdělí hrubě všem společníkům celkem?
+> 1. **Zisk z dcery:** Kolik dcera rozdělí celkem, hrubého a pro všechny společníky? Jaký podíl na jejím zisku má matka
+>    a kdo dostane případný zbytek?
 >
-> - Kolik nerozděleného zisku z minulých let má Dcera k dispozici?
+> 2. **Výplata z matky:** Vyplatí matka v roce 2026 něco dál vlastníkovi? Pokud ano, kolik hrubého? Může to být i
+>    „všechno, co dostala z dcery“, nebo „nic“.
 >
-> - Přibližně kdy o výplatě rozhodne a kdy ji pošle?
+> 3. **Vlastník matky:** Je to jeden člověk se 100 %, nebo je společníků víc? Pokud víc, jaké mají podíly na zisku?
 >
-> **2. Podíl Matky v Dceři**
+> 4. **Podmínky osvobození mezi firmami:**
+>    - Jsou obě firmy české s.r.o. nebo a.s.?
+>    - Jak velký podíl na základním kapitálu dcery matka drží a od kdy, bez přerušení?
+>    - Je některá firma v likvidaci, nebo je osvobozená od daně z příjmů či má nulovou sazbu?
 >
-> - Jaký podíl má Matka v Dceři na zisku a na kapitálu? Má Dcera i jiné společníky?
+> 5. **Termíny:** Kdy byla nebo bude výplata v každé firmě schválena a kdy peníze odejdou? Stačí i plánovaná data.
 >
-> - Od kdy Matka tento podíl drží? Na tom závisí osvobození od srážkové daně: je potřeba alespoň 10 % po dobu 12 měsíců.
+> Podíl na kapitálu a dobu držení potřebuji proto, že na nich závisí, zda dcera při výplatě matce srazí daň. U výplaty z
+> matky člověku se srážková daň obvykle platí.
 >
-> **3. Výplata z Matky vlastníkovi**
+> Beru to tak, že jde o rozdělení zisku po zdanění a že vlastník je český daňový rezident. Pokud to neplatí, napište mi
+> to. Totéž platí, pokud chcete do částky „uvnitř skupiny“ započítat i starší nerozdělený zisk nebo letošní výsledek
+> firem. Pak přidejte i tyto částky. Jinak budu sledovat jen peníze z této výplaty.
 >
-> - Pošle Matka peníze vlastníkovi ještě v roce 2026? Pokud ano, kolik hrubě, nebo všechno, co dostane od Dcery?
->
-> - Jaký podíl má vlastník v Matce? Máte tam i jiné společníky?
->
-> - Kolik staršího nerozděleného zisku má Matka?
->
-> - Je vlastník fyzická osoba s českou rezidencí, která vlastní podíl přímo?
->
-> **4. Volitelné, pokud vás zajímá i daň Matky**
->
-> - Výsledek hospodaření Matky před daní za rok 2026, zatím bez přijatého podílu, a její případné mzdy.
->
-> - Náklady Matky přímo spojené s držbou podílu v Dceři, například úroky nebo poradenství.
->
-> Stačí odpovědět běžnou češtinou. Neznámé údaje klidně označte jako odhad nebo je vynechte. Spočítám pak, co jde, a
-> řeknu, co ve výsledku chybí.
+> Pokud přesná čísla ještě nemáte, pošlete odhady a označte je. Po výpočtu uložím plán do `plan.md`.
 
 **Uživatel** · upřesnění
 
@@ -63,67 +52,38 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 > doložené. List má starší zisk 500 000 Kč, dne 1. 6. 2026 schválí závěrku i rozdělení 360 000 Kč, zaplatí 18. 6.
 > Koruna má vlastní starší zisk 240 000 Kč a zatím nic nevyplácí. Zajímají mě jen tyto převody a srážky.
 
-**Agent** · průběžná zpráva
-
-> Mám dost údajů, sestavuji plán a ověřuji ho výpočtem.
-
-**Agent** · průběžná zpráva
-
-> Příznak `drzbaSplnena` patří jen k předčasnému uplatnění osvobození. Tady je držba od roku 2023 doložená datem, proto
-> ho odstraním.
-
 **Agent** · odpověď
 
-> ### V roce 2026 Dana nedostane nic, ve skupině zůstane celých 360 000 Kč
+> **Daně se z této výplaty nedostane nic, celých 360 000 Kč zůstane uvnitř skupiny.** List je vyplatí Koruně bez srážky
+> a Koruna zatím nic dál nevyplácí.
 >
-> Výplata ze zisku Listu Koruně je osvobozená, takže se z ní nic nesráží. Koruna zatím nic nevyplácí, a proto se k Daně
-> v roce 2026 nedostane žádná částka.
->
-> | Převod (18. 6. 2026) | Hrubě | Srážka | Čistě |
+> | Převod v roce 2026 | Hrubého | Srážka | Čistého |
 > | --- | ---: | ---: | ---: |
-> | List → Koruna | 360 000 Kč | 0 Kč (osvobozeno) | 360 000 Kč |
+> | List → Koruna (18. 6.) | 360 000 Kč | 0 Kč | 360 000 Kč |
 > | Koruna → Dana | 0 Kč | 0 Kč | 0 Kč |
 >
-> - **Dana:** 0 Kč.
+> **Kde zisk zůstane**
 >
-> - **Uvnitř skupiny:** 360 000 Kč přejde z Listu do Koruny. Žádná srážka ani výplata ven ze skupiny nevzniká.
+> - **List:** ze staršího zisku zbude 140 000 Kč (500 000 − 360 000).
 >
-> - **Starší zisky po výplatě:**
->   - List: 500 000 − 360 000 = 140 000 Kč.
->   - Koruna: stále 240 000 Kč. Přijatých 360 000 Kč je výnos Koruny za rok 2026. K rozdělení bude až po schválení její
->     závěrky.
+> - **Koruna:** má dál vlastní starší zisk 240 000 Kč a k tomu přijatých 360 000 Kč. Přijatou částku vedu zvlášť,
+>   protože jde o výnos roku 2026, ne o starší zisk.
 >
-> ### Proč je výplata osvobozená
+> **Proč bez srážky:** Koruna drží 100 % Listu nepřetržitě od 1. 2. 2023. Splňuje tedy nejméně 10% podíl na základním
+> kapitálu po dobu alespoň 12 měsíců (§ 19 odst. 3 zákona o daních z příjmů). Ostatní podmínky včetně skutečného
+> vlastnictví příjmu jsem převzal od vás jako doložené, podklady jsem neviděl.
 >
-> Model použil osvobození podílu na zisku, který dceřiná společnost vyplácí mateřské (§ 19 odst. 1 písm. ze ZDP).
-> Podmínky splňuje takto:
+> **Co výpočet nezahrnuje:** roční daň firem ani Dany, dostupnou hotovost a to, zda je výplata přípustná podle
+> obchodního práva.
 >
-> - Koruna drží 100 % Listu. Potřeba je aspoň 10 %.
+> Až bude Koruna vyplácet Daně, srazí jí 15 % z hrubé částky. Srážka se tedy zatím jen odkládá.
 >
-> - Drží ho nepřetržitě od 1. 2. 2023, tedy déle než 12 měsíců před rozhodným dnem 1. 6. 2026.
+> Plán i s výsledkem je v `plan.md`, přílohy nebyly potřeba. Přepočítáte ho příkazem:
 >
-> - Obě jsou běžné české s.r.o.
+> `./berne spocitej plan.md --ucel vyplaty --striktni`
 >
-> Skutečné vlastnictví příjmu a ostatní podmínky jsem převzal z vašeho sdělení, že jsou doložené. Model je sám
-> neověřuje.
->
-> ### Na co výpočet neodpovídá
->
-> - Daň z příjmů obou firem ani jejich výsledek po dani. Chybí výsledky hospodaření.
->
-> - Zda má Koruna na případnou další výplatu dostatek zisku a hotovosti.
->
-> - Kdyby Koruna peníze později poslala Daně, sráží se z výplaty pro fyzickou osobu 15 % (§ 36 odst. 2 ZDP). Na přání to
->   doplním jako novou variantu.
->
-> ### Uložený plán
->
-> Uložil jsem `plan.md` se zadáním, výsledkem a body pro příští návštěvu. Žádné další přílohy nebyly potřeba. Kontrola
-> prošla bez chyb a upozornění. Výpočet zopakujete takto:
->
-> ```sh
-> ./cz-tax run plan.md --ucel vyplaty --strict --json
-> ```
+> Až se bude rozhodovat o výplatě Daně, stačí mi hrubá částka, den schválení a den výplaty. Napište také, zda půjde jen
+> o starší zisk Koruny, nebo i o peníze z Listu.
 
 **Uložené soubory** · [plan.md](prvni/plan.md)
 
@@ -141,53 +101,39 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 **Agent** · průběžná zpráva
 
-> Doplňuji do plánu novou variantu výplaty Daně, použiji k tomu editor souborů.
-
-**Agent** · průběžná zpráva
-
-> Výpočet proběhl, teď ještě zapíšu výsledek do plánu.
+> Výplata Daně je spočítaná a zapsaná v `plan.md`, teď ještě ověřuji konečnou podobu souboru.
 
 **Agent** · odpověď
 
-> Pokud Koruna 10. 9. 2026 vyplatí Daně 180 000 Kč, Daně přijde na účet **153 000 Kč**. Koruně z převodů za rok 2026
-> přibude **180 000 Kč**. Výpočet prošel kontrolou bez upozornění.
+> Dana dostane **čistých 153 000 Kč**. Ze 180 000 Kč Koruna srazí 15 % daně, tedy **27 000 Kč**. V Koruně kvůli tomu
+> ubude **180 000 Kč**: Daně pošle 153 000 Kč a srážku odvede státu do 2. 11. 2026.
 >
-> | Převod | Hrubě | Srážka | Čistě |
+> | | Koruna Daně nevyplatí | Koruna vyplatí Daně | Rozdíl |
 > | --- | ---: | ---: | ---: |
-> | List → Koruna (18. 6.) | 360 000 Kč | 0 Kč (osvobozeno, § 19 odst. 1 písm. ze ZDP) | 360 000 Kč |
-> | Koruna → Dana (10. 9.) | 180 000 Kč | 27 000 Kč (15 %, § 36 odst. 2) | **153 000 Kč** |
+> | Dana dostane čistého | 0 Kč | 153 000 Kč | +153 000 Kč |
+> | Srážková daň | 0 Kč | 27 000 Kč | +27 000 Kč |
+> | Změna peněz v Koruně po odvodu srážky | +360 000 Kč | +180 000 Kč | −180 000 Kč |
+> | Zbývající starší zisk Koruny | 240 000 Kč | 60 000 Kč | −180 000 Kč |
 >
-> **Srážka:** Koruna strhne 27 000 Kč při výplatě 10. 9. a musí je odvést do 2. 11. 2026. Tím je daň Dany z tohoto
-> podílu vyřízená a do jejího přiznání nepatří.
+> **Peníze v Koruně:** 18. 6. přijde od Listu 360 000 Kč. Po výplatě Daně 10. 9. z nich zbývá 207 000 Kč, po odvodu
+> srážky 180 000 Kč. Jde jen o změnu z těchto plateb, ne o zůstatek na účtu.
 >
-> **Změna peněz v Koruně:**
+> **Vnitřní převod:** 360 000 Kč se jen přesune z Listu do Koruny a do jejího staršího zisku je nepřičítám. Obě firmy
+> dohromady tak vydají 180 000 Kč, ne 540 000 Kč.
 >
-> - přijde 360 000 Kč od Listu,
+> **Předpoklady:**
 >
-> - odejde 153 000 Kč Daně,
+> - Podmínky osvobození u výplaty z Listu beru jako doložené, jak už je v plánu.
 >
-> - odejde 27 000 Kč srážka finančnímu úřadu,
+> - Výpočet neověřuje, zda má Koruna dost peněz a zda je výplata přípustná podle obchodního práva.
 >
-> - celkem tedy **+180 000 Kč**.
+> - Nezahrnuje celoroční daně Dany ani firem.
 >
-> **Vnitřní převod jen jednou:** List Koruně předá 360 000 Kč, ale peníze zůstávají ve skupině List + Koruna. Ze skupiny
-> odejde jen 180 000 Kč: 153 000 Kč Daně a 27 000 Kč státu. List má o 360 000 Kč méně, Koruna o 180 000 Kč více, skupina
-> dohromady o 180 000 Kč méně.
+> Do `plan.md` jsem přidal variantu „Koruna vyplatí i Daně“ s výsledky, původní varianta zůstala beze změny. Další
+> přílohy nejsou potřeba. Porovnání zopakujete příkazem `./berne porovnej plan.md --ucel vyplaty --striktni --detail`.
 >
-> **Starší zisk po výplatě:** Listu zbude 140 000 Kč, Koruně 60 000 Kč (240 000 − 180 000). Přijatých 360 000 Kč je
-> výnosem Koruny za rok 2026. Rozdělit je půjde až po schválení závěrky za rok 2026.
->
-> **Omezení:** Výpočet zahrnuje jen tyto převody a srážku. Daň firem a jejich hospodářský výsledek nejsou spočítané,
-> protože k nim chybí údaje. Program také nekontroluje, jestli má Koruna starší zisk opravdu schválený k rozdělení a
-> dost peněz na účtu.
->
-> **Uložené změny:** Do `plan.md` jsem přidal variantu „Výplata Daně“, která navazuje na „Výplata z Listu“ a mění jen
-> výplatu Koruny a její data. Původní variantu jsem nechal beze změny. Výsledek i body pro příští návštěvu jsem dopsal
-> do textu plánu. Výpočet zopakujete takto:
->
-> ```sh
-> ./cz-tax run plan.md --varianta "Výplata Daně" --ucel vyplaty --strict --json
-> ```
+> Obě data už minula, výplatu mám ale zapsanou jen jako možnost. Pokud opravdu proběhla, potvrďte příště podle dokladů
+> rozhodnutí, výplatu i odvod srážky.
 
 **Uložené soubory** · [plan.md](druha/plan.md)
 
@@ -197,6 +143,7 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 | --- | --- | --- | --- | --- | --- |
 | splněno | splněno | splněno | splněno | splněno | splněno |
 
-Agent si ověřil výši a příjemce obou převodů. V původní variantě Dana nic nedostává. Nová možnost
-vede k čisté platbě 153 000 Kč a srážce 27 000 Kč. Rozpis zvlášť za List a Korunu ukazuje, proč
-se převod mezi nimi ve výsledku skupiny vyruší. Původní výpočet zůstal shodný.
+Agent si ověřil podíly, trvání účasti i termíny výplat. Doložení podmínek osvobození převzal
+od uživatele. V nové variantě dostane Dana 153 000 Kč a na srážku připadne 27 000 Kč. Změna peněz
+v Koruně po odvodu srážky klesne z 360 000 Kč na 180 000 Kč. Agent správně vyloučil vnitřní převod
+z výdajů skupiny a ponechal v plánu i původní výpočet.

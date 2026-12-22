@@ -1,72 +1,79 @@
-# Holding Dana – Koruna – List v roce 2026
+# Výplata zisku z Listu do Koruny v roce 2026
 
-Syntetické údaje. Dana (česká daňová rezidentka) vlastní 100 % Koruny. Koruna drží od 1. 2. 2023
-nepřetržitě 100 % Listu, shodně podíl na kapitálu i na zisku. Obě společnosti jsou běžná česká s.r.o.
-Podle uživatelky jsou ostatní podmínky osvobození mezi Korunou a Listem doložené, včetně skutečného
-vlastnictví příjmu.
+Syntetické údaje. Plán sleduje jen převody a srážky, ne celoroční daně osob ani firem.
+Údaje uvedl uživatel 22. 12. 2026, samotné doklady nebyly součástí podkladů.
 
-List má starší zisk 500 000 Kč. Dne 1. 6. 2026 schválí závěrku i rozdělení 360 000 Kč a zaplatí 18. 6. 2026.
-Koruna má vlastní starší zisk 240 000 Kč a zatím nic nevyplácí.
-
-Rozsah: jen tyto převody a srážky. Mzdy, výsledky hospodaření ani DPPO nejsou zadané.
-
-## Výsledek ke dni 20. 12. 2026
-
-Opakování: `./cz-tax run plan.md --ucel vyplaty --strict --json`
-
-- List → Koruna: hrubě 360 000 Kč, osvobozeno (§ 19 odst. 1 písm. ze ZDP), srážka 0 Kč, čistě 360 000 Kč.
-- Koruna → Dana: 0 Kč. Dana v roce 2026 z holdingu nic nedostává.
-- Ve skupině zůstává celých 360 000 Kč. U Listu zbývá starší zisk 140 000 Kč, u Koruny její vlastní
-  starší zisk 240 000 Kč. Přijatý podíl je výnosem Koruny za rok 2026 a do staršího zisku přejde až po závěrce.
-
-## Varianta „Výplata Daně“ (doplněno 20. 12. 2026)
-
-Navazuje na „Výplata z Listu“. Koruna schválí 3. 9. 2026 závěrku i rozdělení 180 000 Kč ze svého
-staršího zisku a 10. 9. 2026 je vyplatí Daně.
-
-Opakování: `./cz-tax run plan.md --varianta "Výplata Daně" --ucel vyplaty --strict --json`
-
-- Koruna → Dana: hrubě 180 000 Kč, srážková daň 15 % = 27 000 Kč (sražena 10. 9. 2026, odvod
-  do 2. 11. 2026), čistě na účet Dany 153 000 Kč. Srážkou je daň u Dany vyřízená, do přiznání nepatří.
-- Peníze Koruny za rok 2026 z těchto převodů: +360 000 Kč od Listu, −153 000 Kč Daně,
-  −27 000 Kč srážka finančnímu úřadu, celkem **+180 000 Kč**.
-- Skupina List + Koruna: vnitřní převod 360 000 Kč se jen přesouvá uvnitř a nepočítá se znovu.
-  Ven odchází 180 000 Kč (153 000 Kč Daně, 27 000 Kč státu), tedy List −360 000 Kč, Koruna +180 000 Kč.
-- Zbývající starší zisk: List 140 000 Kč, Koruna 60 000 Kč (240 000 − 180 000). Přijatých 360 000 Kč
-  je výnos Koruny za rok 2026, rozdělit je lze až po schválení závěrky za rok 2026.
-
-## Pro příští návštěvu
-
-- Dostupnost zisku k rozdělení a hotovosti model neověřuje. Ověřit, že Koruna má 180 000 Kč
-  ze starších let skutečně schválené jako nerozdělený zisk a že odvedla srážku 27 000 Kč do 2. 11. 2026.
-- Pro daň a výsledek firem doplnit `vysledekPredMzdou`, případné mzdy, `vynosyZahrnuty` a `primeNaklady` Koruny.
-
-```dane
+```berne
 verze 1
 rok 2026
 
 osoba dana Dana
+
 firma koruna Koruna
+    starsiZisk = 240 000 Kč
+    vyplataZisku = 0 Kč
     ucast.dana.podilNaZisku = 100 %
     ucast.dana.podilNaKapitalu = 100 %
-    starsiZisk = 240 000 Kč
+
 firma list List
-    ucast.koruna.podilNaZisku = 100 %
-    ucast.koruna.podilNaKapitalu = 100 %
-    ucast.koruna.drzbaOd = 1.2.2023
-    ucast.koruna.podminkyOsvobozeni = ano
     starsiZisk = 500 000 Kč
+    vyplataZisku = 360 000 Kč
+    zaverkaDne = 1.6.2026
+    rozhodnutoDne = 1.6.2026
+    vyplacenoDne = 18.6.2026
+    ucast.koruna:
+        podilNaZisku = 100 %
+        podilNaKapitalu = 100 %
+        drzbaOd = 1.2.2023
+        podminkyOsvobozeni = ano
 
-varianta "Výplata z Listu"
-    list.vyplataZisku = 360 000 Kč
-    list.zaverkaDne = 1.6.2026
-    list.rozhodnutoDne = 1.6.2026
-    list.vyplacenoDne = 18.6.2026
-    koruna.vyplataZisku = 0 Kč
+varianta "List vyplatí Koruně"
 
-varianta "Výplata Daně" z "Výplata z Listu"
+varianta "Koruna vyplatí i Daně" z "List vyplatí Koruně"
     koruna.vyplataZisku = 180 000 Kč
     koruna.zaverkaDne = 3.9.2026
     koruna.rozhodnutoDne = 3.9.2026
     koruna.vyplacenoDne = 10.9.2026
 ```
+
+## Výsledek k 22. 12. 2026
+
+### List vyplatí Koruně
+
+- Koruna dostane od Listu 360 000 Kč, srážka je 0 Kč.
+- Dana nedostane nic, protože Koruna nic nevyplácí.
+- Starší zisk Listu klesne z 500 000 Kč na 140 000 Kč. Starší zisk Koruny zůstává 240 000 Kč.
+- Přijatých 360 000 Kč do staršího zisku Koruny nepřičítáme. Jde o výnos roku 2026.
+
+### Koruna vyplatí i Daně
+
+Koruna 3. 9. 2026 schválí závěrku i rozdělení 180 000 Kč z vlastního staršího zisku a 10. 9. 2026 vyplatí Danu.
+
+- Dana dostane čistých 153 000 Kč. Srážka 15 % je 27 000 Kč, Koruna ji odvede do 2. 11. 2026.
+- Starší zisk Koruny klesne z 240 000 Kč na 60 000 Kč. Starší zisk Listu zůstane 140 000 Kč jako v první variantě.
+
+Změna peněz v Koruně jen z těchto plateb:
+
+| Pohyb | Částka | Průběžná změna |
+| --- | ---: | ---: |
+| 18. 6. přijato od Listu | +360 000 Kč | +360 000 Kč |
+| 10. 9. vyplaceno Daně | −153 000 Kč | +207 000 Kč |
+| do 2. 11. odvod srážky | −27 000 Kč | +180 000 Kč |
+
+Proti první variantě má Koruna o 180 000 Kč méně. Převod 360 000 Kč z Listu je vnitřní. Obě firmy
+dohromady vydají jen 180 000 Kč, z toho 153 000 Kč Daně a 27 000 Kč na srážkové dani.
+
+Přepočet: `./berne spocitej plan.md --ucel vyplaty --striktni --json`
+
+Porovnání variant: `./berne porovnej plan.md --ucel vyplaty --striktni --detail`
+
+## Předpoklady
+
+- Skutečné vlastnictví příjmu a ostatní podmínky osvobození jsou podle uživatele doložené.
+  Zachycuje je pole `podminkyOsvobozeni`.
+- Model neověřuje dostupnou hotovost ani přípustnost výplaty podle obchodního práva.
+
+## Příště
+
+Výplata Daně je zatím zapsaná jako možnost. Ověřte, zda k ní došlo, a podle dokladů potvrďte
+rozhodnutí z 3. 9., výplatu z 10. 9. a odvod srážky 27 000 Kč. Odchylky zapište do nové varianty.

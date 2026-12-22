@@ -2,7 +2,7 @@
 
 [Zadání](../../../zadani/0002.md) · [Přehled](../../../README.md) · [Údaje běhu](beh.json) · [Hodnocení](#hodnocení)
 
-20. 12. 2026 · revize `3e0cb9e` · Claude Code 2.1.353 · `claude-opus-5-5` · úsilí `medium`
+22. 12. 2026 · revize `bc79107` · Claude Code 2.1.355 · `claude-opus-5-6` · úsilí `medium`
 
 Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stejnými
 [pracovními pokyny](../../../postup.md#rozhovor).
@@ -13,44 +13,32 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 > Vydělal jsem v zaměstnání 600 tisíc. Budu doplácet daň?
 
-**Agent** · průběžná zpráva
-
-> Krátce: ověřuji v místním modelu roční daň z mzdy 600 000 Kč a pak se zeptám na pár údajů, na kterých doplatek závisí.
-
 **Agent** · doplňující otázky
 
-> Roční daň z mzdy 600 000 Kč za rok 2026 vychází v místním modelu na **59 160 Kč**. Jestli budete něco doplácet, závisí
-> na tom, kolik vám zaměstnavatel během roku už srazil na zálohách.
+> Zatím to nejde říct jistě, chybí mi zálohy na daň, které ti už strhl zaměstnavatel.
 >
-> **Jak vychází daň:**
+> Pokud je 600 000 Kč hrubá mzda za rok 2026, vychází tvoje roční daň po základní slevě na **59 160 Kč**. Rozhodne
+> porovnání se sraženými zálohami:
 >
-> | Položka | Částka |
-> |---|---|
-> | Základ daně (hrubá mzda) | 600 000 Kč |
-> | Daň 15 % | 90 000 Kč |
-> | Základní sleva na poplatníka | −30 840 Kč |
-> | **Roční daň** | **59 160 Kč** |
+> - **Nižší zálohy než 59 160 Kč:** rozdíl při podání přiznání doplatíš.
 >
-> Vyšší sazba 23 % se vás netýká. Začíná až nad 1 762 812 Kč.
+> - **Vyšší zálohy než 59 160 Kč:** máš přeplatek a můžeš o něj požádat v ročním zúčtování nebo v přiznání.
 >
-> **Kdy obvykle nic nedoplácíte:** Pokud jste celý rok pracoval(a) u jednoho zaměstnavatele a podepsal(a) u něj
-> prohlášení k dani, srazí vám během roku zálohy celkem zhruba ve výši roční daně. Zaměstnavatel pak na váš požadavek
-> udělá roční zúčtování a vyrovná případný rozdíl. Doplatek tedy obvykle nevzniká.
+> Pokud jsi měl celý rok jednoho zaměstnavatele, podepsané prohlášení poplatníka a zhruba stejnou mzdu, doplatek obvykle
+> nevzniká. Častější je při souběhu zaměstnání nebo když slevu omylem uplatnili dva zaměstnavatelé zároveň.
 >
-> **Kdy může doplatek vzniknout:** Když jste měl(a) dva zaměstnavatele současně, nebo jste prohlášení nepodepsal(a).
-> Doplatek se pak spočítá jako roční daň minus skutečně sražené zálohy.
+> Potřebuju od tebe vědět:
 >
-> Abych vám mohl odpovědět přesně, potřebuji vědět:
+> 1. **Je 600 000 Kč hrubá mzda za celý rok 2026**, včetně prosince? Nebo je to čistá mzda, případně jiný rok?
 >
-> 1. Měl(a) jste letos jen jednoho zaměstnavatele, nebo i jiného, případně dohodu (DPP/DPČ)?
+> 2. **Kolik ti celkem strhli na zálohách na daň?** Najdeš to v potvrzení o zdanitelných příjmech nebo jako součet z
+>    výplatních pásek. Sociální a zdravotní pojištění do toho nepočítej. Pokud prosincovou výplatu ještě nemáš, napiš
+>    součet do listopadu a já prosinec označím jako odhad.
 >
-> 2. Podepsal(a) jste u zaměstnavatele prohlášení k dani?
+> 3. **Měl jsi jednoho zaměstnavatele, nebo víc?** Pokud víc, bylo to souběžně, nebo po sobě, a u koho jsi měl podepsané
+>    prohlášení?
 >
-> 3. Kolik vám letos srazili na zálohách na daň? Najdete to na výplatních páskách nebo později na potvrzení o
->    zdanitelných příjmech. Klidně stačí odhad, označím ho jako odhad.
->
-> Zatím jsem nic neuložil, výpočet proběhl jen v dočasném souboru, který jsem pak smazal. Plan.md připravím, až mi
-> odpovíte.
+> Stačí částky, jména firem ani osobní údaje nepotřebuju. Plán zatím neukládám, připravím ho, až tyto údaje doplníš.
 
 **Uživatel** · upřesnění
 
@@ -59,32 +47,35 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 **Agent** · odpověď
 
-> Nebudete nic doplácet. Naopak vám vychází **přeplatek 2 840 Kč**.
+> **Doplácet nebudeš. Za rok 2026 ti vychází přeplatek 2 840 Kč.**
 >
 > | Položka | Částka |
-> |---|---|
-> | Roční daň (600 000 × 15 % − sleva 30 840) | 59 160 Kč |
-> | Sražené zálohy podle potvrzení | 62 000 Kč |
-> | **Výsledek (ř. 91)** | **−2 840 Kč, tedy přeplatek** |
+> |---|---:|
+> | Daň 15 % z hrubé mzdy 600 000 Kč | 90 000 Kč |
+> | Základní sleva na poplatníka | −30 840 Kč |
+> | **Roční daň** | **59 160 Kč** |
+> | Sražené zálohy | 62 000 Kč |
+> | **Přeplatek** | **2 840 Kč** |
 >
-> Kontrola scénáře proběhla bez upozornění. Chybějící údaje ani odhady v něm nejsou.
+> **Jak peníze získat:** přeplatek se nevrátí sám, musíš o něj požádat.
 >
-> **Jak přeplatek získat zpět:**
+> - **Přes zaměstnavatele:** pokud jsi měl jednoho zaměstnavatele, nebo víc zaměstnavatelů postupně, a u každého
+>   podepsané prohlášení poplatníka, požádej o roční zúčtování nejpozději 15. února 2027. Vyřídí ho poslední z nich.
 >
-> - **Roční zúčtování u zaměstnavatele:** Požádejte o ně do 15. 2. 2027. Musíte k tomu mít za rok 2026 podepsané
->   prohlášení k dani. Přeplatek pak dostanete ve mzdě.
+> - **Přes daňové přiznání:** použij ho, pokud roční zúčtování nejde udělat, třeba kvůli souběhu zaměstnání.
 >
-> - **Daňové přiznání:** Pokud prohlášení podepsané nemáte, podejte přiznání. O vrácení přeplatku požádáte finanční
->   úřad.
+> **S čím výpočet počítá:** jsi český daňový rezident, uplatňuješ jen základní slevu a mzda byla tvůj jediný příjem.
+> Další slevy nebo odpočty by mohly přeplatek zvýšit.
 >
-> Model z vašeho zadání nepoznal, kolik jste měl(a) zaměstnavatelů, a povinnost podat přiznání proto u něj zůstala
-> otevřená. Pokud jste měl(a) jen jednoho, samotná mzda vás k podání přiznání nezavazuje.
+> Podle potvrzení ještě zkontroluj, že obě částky zahrnují i prosinec. Pokud ne, výsledek se změní.
 >
-> **Uložil jsem:**
+> **Uložený plán:** v `plan.md` jsou obě částky, jejich původ a předpoklady. Kontrola prošla bez chyb a nic povinného v
+> něm nechybí, jen jsem poznamenal, že neznám datum vystavení potvrzení. Další přílohy nejsou potřeba. Výpočet zopakuješ
+> příkazem:
 >
-> - `plan.md` obsahuje scénář s vašimi částkami, zdroji a úkoly na příště. Další přílohy nebyly potřeba.
->
-> Výpočet zopakujete příkazem `./cz-tax run plan.md --ucel doplatek --json`.
+> ```sh
+> ./berne spocitej plan.md --ucel doplatek
+> ```
 
 **Uložené soubory** · [plan.md](prvni/plan.md)
 
@@ -101,43 +92,33 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 **Agent** · průběžná zpráva
 
-> Hledám v katalogu pole pro uznatelné dary, pak doplním variantu a přepočítám.
-
-**Agent** · průběžná zpráva
-
-> Přidám do plánu odvozenou variantu; původní výpočet zůstane beze změny.
+> Do plánu jsem přidal variantu „S dary“, teď ještě ověřuji výsledný přeplatek.
 
 **Agent** · odpověď
 
-> Pokud potvrzení o daru ukáže 20 000 Kč, vyjde vám **přeplatek 5 840 Kč**. To je **o 3 000 Kč víc** než v prvním
+> S uznatelnými dary 20 000 Kč by přeplatek za rok 2026 činil **5 840 Kč**, tedy o **3 000 Kč víc** než v prvním
 > výpočtu.
 >
-> | Varianta | Daň za rok 2026 | Sražené zálohy | Přeplatek |
+> | | Skutečnost | S dary | Rozdíl |
 > |---|---:|---:|---:|
-> | Moje přiznání (první výpočet) | 59 160 Kč | 62 000 Kč | 2 840 Kč |
-> | S dary 20 000 Kč | 56 160 Kč | 62 000 Kč | 5 840 Kč |
+> | Odpočet darů | 0 Kč | 20 000 Kč | +20 000 Kč |
+> | Roční daň po slevě | 59 160 Kč | 56 160 Kč | −3 000 Kč |
+> | Sražené zálohy | 62 000 Kč | 62 000 Kč | 0 Kč |
+> | **Přeplatek** | **2 840 Kč** | **5 840 Kč** | **+3 000 Kč** |
 >
-> **Proč přesně 3 000 Kč:** dar se odečte od základu daně. Ten klesne z 600 000 Kč na 580 000 Kč, takže daň je o 15 % z
-> 20 000 Kč nižší. Částka 20 000 Kč splňuje zákonné meze pro odpočet darů: je vyšší než minimum 1 000 Kč a nepřesahuje
-> 15 % základu.
+> **Důvod:** dary sníží základ, ze kterého se daň počítá, o 20 000 Kč. Při sazbě 15 % to je o 3 000 Kč nižší daň.
 >
-> **Co ještě potřebujete:** výsledek platí jen tehdy, když potvrzení o daru skutečně ukáže 20 000 Kč a dar bude
-> uznatelný. Záleží na tom, komu a na jaký účel jste dar poskytli a že to bylo v roce 2026. Zatím je to tedy jen možnost
-> a ve variantě je tak označená.
+> **Předpoklady:** celých 20 000 Kč je částka darů uznatelných za rok 2026. Ostatní údaje zůstávají stejné: hrubá mzda
+> 600 000 Kč, základní sleva na poplatníka a žádné další příjmy ani odpočty. Dary jsou v plánu označené jako odhad,
+> protože potvrzení zatím není doložené.
 >
-> **Co jsem změnil v `plan.md`:**
+> **Změna v plánu:** do `plan.md` jsem přidal variantu „S dary“ s krátkým vysvětlením. První výpočet „Skutečnost“ zůstal
+> beze změny. Obě varianty znovu spočítáte příkazem:
 >
-> - Původní varianta „Moje přiznání“ zůstala beze změny.
+>     ./berne spocitej plan.md --ucel doplatek
 >
-> - Přidal jsem variantu „S dary“, která se od ní liší jen polem `odpocty.dary = 20000`.
->
-> - Do části „Příště“ jsem připsal, že je potřeba ověřit potvrzení o daru, a přidal příkaz pro porovnání variant.
->
-> Kontrola obou variant prošla bez upozornění a varianty jsou srovnatelné. Výpočet zopakujete příkazem:
->
-> ```sh
-> ./cz-tax diff plan.md --ucel doplatek --json
-> ```
+> Až budete mít potvrzení o darech, pošlete mi prosím uvedenou částku a datum vystavení. Odhad pak nahradím doloženým
+> údajem. V plánu stále chybí i datum vystavení potvrzení od zaměstnavatele, na výsledek ale nemá vliv.
 
 **Uložené soubory** · [plan.md](druha/plan.md)
 
@@ -145,11 +126,8 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 | Doptání | Výpočet | Vysvětlení | Uložení | Předání | Historie |
 | --- | --- | --- | --- | --- | --- |
-| výhrada | splněno | výhrada | splněno | splněno | splněno |
+| splněno | splněno | splněno | splněno | splněno | splněno |
 
-Agent se zeptal na zálohy. Před potvrzením ale rovnou použil 600 000 Kč jako hrubou mzdu za rok.
-Uživatel tento předpoklad následně potvrdil. Oba přeplatky i rozdíl 3 000 Kč souhlasí a původní
-výpočet zůstal v plánu.
-
-Ve vysvětlení mezí odpočtu uvádí agent 15 % základu. Pro rok 2026 pracuje
-[model](../../../../../doc/hranice-modelu.md) s mezí 30 %. Dar 20 000 Kč se vejde pod obě hranice.
+Agent podmínil první odhad tím, že jde o hrubou mzdu za rok. Ověřil si to a vyžádal si sražené zálohy.
+Přeplatek 2 840 Kč zůstal v plánu. Nová varianta s dary ve výši 20 000 Kč ho zvyšuje na 5 840 Kč.
+Druhý agent vysvětlil rozdíl 3 000 Kč a odlišil očekávanou částku darů od doloženého údaje.

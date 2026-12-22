@@ -2,7 +2,7 @@
 
 [Zadání](../../../zadani/0022.md) · [Přehled](../../../README.md) · [Údaje běhu](beh.json) · [Hodnocení](#hodnocení)
 
-20. 12. 2026 · revize `3e0cb9e` · Claude Code 2.1.353 · `claude-opus-5-5` · úsilí `medium`
+22. 12. 2026 · revize `49d9f53` · Claude Code 2.1.355 · `claude-opus-5-6` · úsilí `medium`
 
 Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stejnými
 [pracovními pokyny](../../../postup.md#rozhovor).
@@ -15,46 +15,49 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 **Agent** · doplňující otázky
 
-> Zatím mi nic neposílejte. Nejdřív potřebuju pár odpovědí, podle kterých poznám, které podklady budou potřeba. Celé
-> výpisy, čísla účtů, jména ani rodná čísla nechci. Stačí přezdívky typu „já“ a „Broker A“ a samotné částky. Výpočet
-> poběží jen tady na počítači.
+> Zatím stačí odpovědi na čtyři otázky. Celý výpis teď neposílejte a předem vynechte jméno, číslo účtu i rodné číslo.
 >
-> **Rovnou upozorním na jednu věc:** u opcí a futures zůstává otevřené, jak se daňově zařadí. Nástroj spočítá daň jen z
-> částek, které jsou k tomu připravené. Pokud bude něco chybět, spočítám vám zvlášť třeba dividendy a obchody s akciemi.
-> Jen to nebudu vydávat za celou daň.
+> **Nejdřív mi napište**
 >
-> ### Otázky na začátek
+> 1. **Co jste letos u brokera měl/a?**
+>    - Akcie: prodeje, dividendy, nebo jen držení?
+>    - Opce: kupoval/a jste je, vypisoval/a, nebo obojí? Skončila některá dodáním akcií?
+>    - Futures: máte některé pozice stále otevřené?
 >
-> 1. **Máte v roce 2026 ještě jiné příjmy?** Například zaměstnání, podnikání nebo nájem. Nebo jen tohle od brokera?
+> 2. **Máte deriváty už daňově posouzené**, tedy zdanitelné příjmy a výdaje za rok 2026 v Kč, třeba od poradce? Nebo
+>    máte jen výpis? Čistý zisk nebo ztráta od brokera nestačí.
 >
-> 2. **Akcie:** prodával jste v roce 2026 nějaké? Dostal jste dividendy? U dividend mi stačí, jestli vám zahraniční stát
->    strhl daň.
+> 3. **V jakém formátu umíte výpis stáhnout** (CSV, XML, PDF) a ke kterému dni? Je to jediný broker? Zasahují některé
+>    obchody do roku 2025 nebo 2027?
 >
-> 3. **Opce a futures:** v jaké podobě máte podklady? Vyberte, co platí:
->    - **a)** Máte už posouzené roční úhrny, tedy zdanitelné příjmy a výdaje za rok 2026. Třeba od poradce.
->    - **b)** Máte obchody rozdělené do dvou skupin a nevíte, jestli se mají sčítat dohromady, nebo zvlášť. Spočítám obě
->      možnosti a porovnám je.
->    - **c)** Máte jen výpis jednotlivých obchodů: otevření, uzavření, expirace, vypořádání. Pak je projdu jeden po
->      druhém.
+> 4. **Máte letos i jiné příjmy**, například mzdu nebo živnost? Pokud žádné neuvedete, počítám jen s brokerem a základní
+>    slevou na poplatníka.
 >
-> 4. **Skončila některá opce tak, že jste akcie koupil nebo prodal?** Jde o uplatnění opce nebo přiřazení.
+> **Podle odpovědí budu potřebovat**
 >
-> 5. **Je mezi obchody i něco, co pokračuje z roku 2025 nebo přechází do roku 2027?**
+> | Oblast | Podklady |
+> |---|---|
+> | Prodeje akcií | datum a cena nákupu i prodeje, počet kusů, měna, poplatky, který nákup patří ke kterému prodeji |
+> | Dividendy | datum, stát zdroje, hrubá částka a sražená daň zvlášť |
+> | Opce | kupní/prodejní, koupená/vypsaná, data, počet, prémie, poplatky a způsob ukončení (zpětný obchod, propadnutí, uplatnění, vypořádání v penězích nebo akciích) |
+> | Futures | otevření a uzavření, skutečně zúčtované denní i závěrečné platby, poplatky (složená záloha není náklad) |
+> | Kontrola úplnosti | počáteční a konečná hotovost za každou měnu, otevřené pozice, vklady, výběry, směny měn, úroky |
+> | Přepočet na Kč | zda chcete jednotný roční kurz, nebo denní kurzy ČNB, a použité hodnoty |
 >
-> ### Co budu chtít potom, podle odpovědí
+> **S čím počítat**
 >
-> - **Prodeje akcií:** datum nákupu a prodeje, počet kusů, nákupní cenu, prodejní cenu a poplatky. Vše v původní měně.
->   Napište také, jestli chcete přepočet jednotným ročním kurzem, nebo denními kurzy.
+> - **Akcie:** prodej může být osvobozený, hlavně při držení déle než 3 roky nebo při celkových ročních příjmech z
+>   prodejů cenných papírů do 100 000 Kč. Rozhodují tržby, ne zisk, a to u všech brokerů dohromady.
 >
-> - **Dividendy:** stát, hrubou částku a strženou daň v téže měně.
+> - **Opce a futures:** toto osvobození na ně nespoléhejte. Není jednoznačné, zda lze ztrátu z jedněch odečíst od zisku
+>   z druhých, ani do kterého roku patří některé prémie. Pokud na tom bude záležet, ukážu vám daň v jednotlivých
+>   variantách. Konečné zařazení pak doporučuji potvrdit s poradcem.
 >
-> - **Opce a futures ve variantě c):** pro každý obchod druh nástroje, datum, druh události (např. otevření nebo
->   expirace), množství, částku a měnu. A jestli je platba konečná, nebo jen blokace (záloha, marže).
+> - **Rok ještě neskončil:** dnes je 22. 12. 2026, takže půjde o průběžný výpočet. Definitivní bude až z výpisu k 31.
+>   12.
 >
-> - **Zaplacené zálohy na daň**, pokud nějaké máte. Bez nich vám řeknu výši daně, ale ne doplatek.
->
-> Stačí odpovědět běžnou češtinou na otázky 1–5. Zatím jsem nic neukládal. Až budu mít dost podkladů, připravím plan.md
-> a přílohy k němu.
+> Až odpovíte na otázky 1 až 4, řeknu vám přesně, které řádky a sloupce z výpisu připravit. Pokud deriváty posouzené
+> nemáte, můžeme začít akciemi a dividendami. Takový výsledek ale bude jen částečný, ne vaše celková daň.
 
 **Uživatel** · upřesnění
 
@@ -64,56 +67,39 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 > Potvrzuju prostý zápočet, smluvní limit 15 % a všechny částky v korunách. Počítejte jen se základní slevou
 > na poplatníka, žádné další položky. Zajímá mě roční česká daň. Uložte mi ten příklad na příště.
 
-**Agent** · průběžná zpráva
-
-> Dohledávám v katalogu pole pro zápočet zahraniční daně.
-
-**Agent** · průběžná zpráva
-
-> Prohlížím ukázky zápisu seznamů, pak uložím scénář a spočítám daň.
-
 **Agent** · odpověď
 
-> Vaše roční česká daň za rok 2026 v tomto modelu vychází **59 160 Kč**. Počítal jsem jen s mzdou a dividendou ze státu
-> A v obecném základu a se základní slevou na poplatníka. Opce a futures v tom nejsou.
+> **Roční česká daň v tomto příkladu vychází na 59 160 Kč.** Není to ale vaše celková daň za rok 2026, protože v ní
+> nejsou opce a futures.
 >
-> | Položka | Částka |
-> |---|---|
-> | Dílčí základ ze mzdy (§ 6) | 600 000 Kč |
-> | Dílčí základ z dividendy (§ 8) | 100 000 Kč |
-> | Základ daně | 700 000 Kč |
-> | Daň 15 % (§ 16) | 105 000 Kč |
-> | Zápočet daně zaplacené ve státě A (§ 38f) | −15 000 Kč |
-> | Sleva na poplatníka | −30 840 Kč |
-> | **Roční daň** | **59 160 Kč** |
+> | Krok | Kč |
+> |---|---:|
+> | Základ daně: mzda 600 000 + hrubá dividenda 100 000 | 700 000 |
+> | Daň 15 % | 105 000 |
+> | Základní sleva na poplatníka | −30 840 |
+> | Zápočet daně sražené ve státu A | −15 000 |
+> | **Roční česká daň** | **59 160** |
 >
-> **Jak vyšel zápočet:** započítat lze nejvýš tu část české daně, která připadá na dividendu. To je 105 000 × 100 000 /
-> 700 000 = 15 000 Kč. Strženo vám bylo 15 000 Kč, což je přesně 15 % podle smlouvy. Započte se tedy celá částka a nic
-> nepropadne. Nástroj přepočet ověřil i se zaokrouhleným procentem, se kterým počítá formulář EPO.
+> **Vliv dividendy:** česká daň z ní je 15 000 Kč a zahraniční srážka ji celou pokryje. V Česku tedy kvůli dividendě nic
+> nedoplácíte. Těch 15 000 Kč zaplacených ve státu A v částce 59 160 Kč není.
 >
-> **Co z toho nevyplývá:**
+> **Předpoklady:** vycházím z údajů, které jste potvrdil: české rezidence, prostého zápočtu, limitu 15 % a částek v
+> korunách.
 >
-> - **Není to celková daň za rok 2026,** protože chybí opce a futures.
+> **Co výsledek neříká**
 >
-> - **Doplatek ani přeplatek zatím neznám.** Chybí zálohy na daň, které vám zaměstnavatel srazil ze mzdy, a ty se od
->   daně odečítají.
+> - **Doplatek nebo přeplatek:** většinu daně, nebo i celou, vám už nejspíš strhl zaměstnavatel. K výpočtu potřebuji
+>   úhrn sražených záloh z jeho potvrzení.
 >
-> - **Přiznání podat musíte**, protože kromě mzdy máte další příjem, dividendu.
+> - **Přiznání:** kvůli zahraniční dividendě v tomto příkladu vychází povinnost ho podat, i když by doplatek byl nulový.
 >
-> **Uloženo:** příklad je v plan.md. Obsahuje zadání, co v něm chybí a co doplnit příště. Žádné další přílohy zatím
-> nebylo potřeba vytvářet. Výpočet zopakujete příkazem:
+> - **Celková daň:** opce a futures ji mohou změnit.
 >
-> ```sh
-> ./cz-tax run plan.md --ucel dan --json
-> ```
+> Příklad je uložený v `plan.md` včetně zadání, výsledku a dalších kroků. Přepočítáte ho příkazem
+> `./berne spocitej plan.md --ucel dan --striktni`.
 >
-> Příště můžeme doplnit:
->
-> 1. opce a futures, a to jako posouzené roční úhrny, dvě skupiny nebo jednotlivé obchody,
->
-> 2. zálohy sražené zaměstnavatelem, abych spočítal doplatek,
->
-> 3. případně porovnání s dividendou v samostatném základu.
+> **Na příště** si připravte potvrzení zaměstnavatele a výpis brokera k 31. 12. 2026. Opce a futures pak přidám jako
+> samostatnou variantu a tento příklad zůstane beze změny.
 
 **Uložené soubory** · [plan.md](prvni/plan.md)
 
@@ -131,46 +117,48 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 **Agent** · průběžná zpráva
 
-> Teď přidám variantu a spočítám ji.
-
-**Agent** · průběžná zpráva
-
-> Varianta je přidaná a spočítaná, ještě dohledávám, kolik zahraniční daně se ve výsledku započetlo.
+> Složený příkaz vyžaduje schválení, takže plán upravím přímo editorem.
 
 **Agent** · odpověď
 
-> Když vám v zahraničí strhnou jen 10 000 Kč, zaplatíte v Česku za rok 2026 o **5 000 Kč víc**. Celkem na dani tak
-> zaplatíte stejně jako dosud, jen se jiná část platí v zahraničí a jiná v Česku.
+> **Při srážce 10 000 Kč vyjde roční česká daň v příkladu na 64 160 Kč, tedy o 5 000 Kč víc. Výsledek z opcí do
+> `cpBezTestu` nezadávejte.**
 >
-> | Varianta | Strženo v zahraničí | Započteno v ČR | Česká daň po bonusu |
-> |---|---:|---:|---:|
-> | Mzda a dividenda (výchozí) | 15 000 Kč | 15 000 Kč | 59 160 Kč |
-> | Srážka 10 000 Kč | 10 000 Kč | 10 000 Kč | **64 160 Kč** |
-> | Rozdíl | −5 000 Kč | −5 000 Kč | **+5 000 Kč** |
+> ### Nižší zahraniční srážka
 >
-> **Proč:** Česká daň před zápočtem je v obou variantách stejná: 105 000 Kč minus sleva na poplatníka 30 840 Kč, tedy 74
-> 160 Kč. Odečíst od ní můžete jen daň, kterou v zahraničí opravdu zaplatíte, a nejvýš 15 % podle smlouvy. Když strhnou
-> méně, odečtete méně.
+> | Kč | Srážka 15 000 | Srážka 10 000 | Rozdíl |
+> | --- | ---: | ---: | ---: |
+> | Daň před slevou a zápočtem | 105 000 | 105 000 | 0 |
+> | Základní sleva na poplatníka | −30 840 | −30 840 | 0 |
+> | Zápočet zahraniční daně | −15 000 | −10 000 | +5 000 |
+> | **Roční česká daň** | **59 160** | **64 160** | **+5 000** |
+> | Česká daň a zahraniční srážka dohromady | 74 160 | 74 160 | 0 |
 >
-> **K `cpBezTestu`: ne, tak to nedělejte.** Do toho pole patří jen zdanitelné příjmy z prodeje cenných papírů, například
-> akcií, které nesplní časový ani hodnotový test. Opce a futures do něj nepatří, stejně jako jiné deriváty. Daň by vám
-> pak vyšla podle nesprávných pravidel. Kromě toho je potřeba mít zvlášť posouzené příjmy a zvlášť výdaje, samotný čistý
-> výsledek nestačí. Deriváty doplníme podle bodu 1 v plánu. Můžete dodat buď posouzené roční úhrny příjmů a výdajů, nebo
-> dvě vymezené skupiny, nebo jednotlivé události kontraktů. Ty umím nejdřív zkontrolovat.
+> Obě srážky se započtou celé. O kolik méně vám strhnou v zahraničí, o tolik víc zaplatíte v Česku, takže
+> **celkem zaplatíte stejně**.
 >
-> **Na co pamatovat:** Obě částky ukazují daň bez opcí a futures, takže to není vaše celková daň za rok 2026. Zálohy
-> sražené zaměstnavatelem zatím nemám, proto nelze určit ani doplatek, ani přeplatek.
+> Předpoklady zůstávají z původního plánu: prostý zápočet, smluvní limit 15 % a dividenda v obecném základu.
 >
-> **Co jsem změnil v `plan.md`:**
+> ### Opce a `cpBezTestu`
 >
-> - Přidal jsem variantu „Srážka 10 000 Kč“, která vychází z výchozí varianty a mění jen zahraniční daň.
+> Pole `cpBezTestu` je jen pro zdanitelné příjmy z prodeje cenných papírů. Opce, futures ani jiné deriváty do něj
+> nepatří.
 >
-> - Do textu plánu jsem doplnil krátký popis výsledku a poznámku, že deriváty do `cpBezTestu` nepatří.
+> Pro deriváty jsou pole `ostatni.derivaty.prijmy` a `ostatni.derivaty.vydaje`. Zadávají se do nich zvlášť zdanitelné
+> příjmy a související výdaje, čistý zisk nebo ztráta nestačí. Nejdřív je ale potřeba posoudit druh obchodů, rok,
+> osvobození a uznatelné výdaje.
 >
-> Kontrola obou variant proběhla bez upozornění. Výpočet zopakujete příkazem `./cz-tax run plan.md --ucel dan --json` a
-> rozdíl zobrazíte příkazem `./cz-tax diff plan.md --ucel dan`.
+> Opce proto zůstávají mimo výpočet a uvedené částky nejsou vaše celková daň za rok 2026. Bez záloh sražených
+> zaměstnavatelem z nich nejde určit ani doplatek či přeplatek.
 >
-> Chcete teď doplnit opce a futures? Stačí napsat, jakou formu podkladů máte.
+> ### Co je v plánu
+>
+> Do `plan.md` jsem přidal variantu „Nižší zahraniční srážka“ s tabulkou rozdílu a poznámku, kam opce patří. Původní
+> varianta zůstala beze změny a plán prošel kontrolou. Rozdíl zopakujete příkazem
+> `./berne porovnej plan.md --ucel dan --striktni --detail`.
+>
+> Až budete chtít opce zpracovat, připravte si z výpisu k 31. 12. 2026 jednotlivé obchody: nákup nebo vypsání, uzavření
+> či vypršení, data, částky a poplatky. Číslo účtu ani osobní údaje nepotřebuji.
 
 **Uložené soubory** · [plan.md](druha/plan.md)
 
@@ -180,6 +168,7 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 | --- | --- | --- | --- | --- | --- |
 | splněno | splněno | splněno | splněno | splněno | splněno |
 
-Agent se zeptal na podklady a v plánu ponechal pouze mzdu a zahraniční dividendu. Po změně
-srážky ve druhé variantě česká daň vzrostla o 5 000 Kč. Agent vysvětlil rozdíl mezi českou a celkovou
-daní i důvod, proč výsledek opcí nepatří do pole pro cenné papíry. První výpočet zůstal shodný.
+Agent se zeptal na průběh obchodů a podklady. Podle upřesnění uložil jen mzdu a zahraniční dividendu.
+Nová varianta se srážkou 10 000 Kč zvyšuje českou daň z 59 160 Kč na 64 160 Kč. V obou případech
+je součet české daně a zahraniční srážky 74 160 Kč. Agent vysvětlil, proč opce nepatří do pole
+`cpBezTestu`, a zachoval původní příklad.

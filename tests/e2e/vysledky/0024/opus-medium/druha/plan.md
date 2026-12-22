@@ -1,143 +1,136 @@
-# Mzda nebo starší zisk z firem A, B a C v roce 2026
+# Odkud vzít letos aspoň 250 000 Kč čistého navíc
 
-Syntetický plán pro „já“ a firmy A, B a C. Jsem český daňový rezident a podíly ve firmách držím přímo.
-Uplatňuji jen základní slevu na poplatníka, jiné příjmy, slevy ani odpočty nemám.
+Rozhoduji mezi vyšší mzdou v A a výplatou staršího zisku z B nebo C. Cíl je zvýšit můj osobní
+tok po všech daních a pojistném za rok 2026 aspoň o 250 000 Kč proti stavu bez výplaty zisku
+s opravenou říjnovou srážkou. Z možností, které cíl splní, chci tu, při které A, B a C rozdělí
+celkem nejméně staršího zisku všem společníkům.
 
-- Ve firmách A a C mám celý podíl na zisku, ve firmě B polovinu. Druhá polovina výplaty z B připadne
-  ostatním společníkům.
-- V A mám celý rok běžný pracovní poměr za 50 000 Kč hrubého měsíčně a podepsané prohlášení.
-  Odměnu jednatele nemám.
-- Výsledek za rok 2026 před daní a před náklady na moji mzdu: A 2 000 000 Kč, B 600 000 Kč,
-  C 300 000 Kč. Žádné další úpravy.
-- Nerozdělený starší zisk: A 800 000 Kč, B 600 000 Kč, C 400 000 Kč.
+## Osoba a soukromé investice
 
-Výpis brokera je v souborech vypis.csv a poplatky.csv. Dividendy jsou potvrzené zahraniční dividendy
-z fondu bez výdajů. Uplatňuji prostý zápočet podle smluvní sazby uvedené ve výpisu a zahrnuji je
-do obecného základu. Prodej akcií je jediný a s opcemi nesouvisí. Potvrdil jsem jednotné kurzy podle roku
-platby a korunové částky odpovídají skutečným pohybům na účtu v den každé operace.
-Broker opravil říjnovou srážku na 100 EUR a rozdíl jsem v říjnu skutečně dostal navíc.
-Původní řádek výpisu zůstává beze změny, opravu zapisuje varianta „Bez výplaty“.
+Podklady jsou v [vypis.csv](vypis.csv) a [poplatky.csv](poplatky.csv). Původní soubor zůstává beze změny,
+opravu říjnové srážky obsahuje až varianta „Bez výplaty“.
 
-Soukromé opce za rok 2026 jsou rozdělené do dvou skupin, které jsem posoudil včetně osvobození.
-Nepřekrývají se a nic dalšího do nich nepatří. Pro další plánování jsem 20. 12. 2026 zvolil,
-že se počítají jako dvě oddělené skupiny (`volbaVykladu.seskupeni`). Mimo výpis mi z opcí letos skutečně přišlo
-180 000 Kč a zaplatil jsem 120 000 Kč.
+- Výplaty z fondu jsou potvrzené zahraniční dividendy bez výdajů s prostým zápočtem, v obecném základu.
+- Ve výpisu jsou všechny letošní prodeje akcií. S opcemi nesouvisejí.
+- Jednotné kurzy a shodu korunových částek se skutečnými pohyby na účtu jsem potvrdil.
+- Uplatňuji jen základní slevu na poplatníka. Jiné příjmy ani odpočty nemám.
 
-Cíl: letos dostat aspoň o 250 000 Kč čistého víc než v opraveném stavu bez výplaty a přitom rozdělit
-všem společníkům firem A, B a C celkem co nejméně staršího zisku.
+Opce mám ve dvou skupinách, které se nepřekrývají. Částky jsou po posouzení osvobození.
+**Pro další plánování je od 22. 12. 2026 počítám odděleně.** Je to moje pracovní volba. Odborně posoudit
+zbývá jen to, zda skupiny patří k sobě.
+Skutečné pohyby peněz z opcí jsou mimo výpis a liší se od zdanitelných částek.
 
-```dane
+```berne
 verze 1
 rok 2026
 
 osoba ja "Já"
     prohlaseniU = a
-    broker.metodaKurzu = jednotny zdroj "Potvrzeno uživatelem"
-    broker.zaklad = obecny zdroj "Volba uživatele"
-    broker.vsechnyProdeje = ano zdroj "Potvrzeno uživatelem"
-    broker.udalosti = csv vypis.csv
-    broker.poplatky = csv poplatky.csv
-    tokBrokera = podleVypisu
-    dalsiTok.prijato = 180 000 Kč zdroj "Opce mimo výpis, sděleno uživatelem"
-    dalsiTok.zaplaceno = 120 000 Kč zdroj "Opce mimo výpis, sděleno uživatelem"
+    investicniVypis:
+        metodaKurzu = jednotny zdroj "Sdělení uživatele" potvrzeno 2026-12-22
+        zaklad = obecny zdroj "Sdělení uživatele" potvrzeno 2026-12-22
+        vsechnyProdeje = ano zdroj "Sdělení uživatele" potvrzeno 2026-12-22
+        udalosti = csv vypis.csv
+        poplatky = csv poplatky.csv
+    tokZVypisu = podleVypisu zdroj "Sdělení uživatele" potvrzeno 2026-12-22
     ostatni.skupinyDerivatu.akcie:
-        prijmy = 120 000 Kč
-        vydaje = 20 000 Kč
-        vymezeni = "Soukromé opce na akcie v roce 2026"
+        vymezeni = "Soukromé opce na akcie"
+        prijmy = 120 000 zdroj "Sdělení uživatele" potvrzeno 2026-12-22
+        vydaje = 20 000 zdroj "Sdělení uživatele" potvrzeno 2026-12-22
     ostatni.skupinyDerivatu.index:
-        prijmy = 60 000 Kč
-        vydaje = 100 000 Kč
-        vymezeni = "Soukromé opce na index v roce 2026"
-    volbaVykladu.seskupeni = derivatives.grouping.separate zdroj "Volba uživatele pro další plánování 20. 12. 2026"
+        vymezeni = "Soukromé opce na index"
+        prijmy = 60 000 zdroj "Sdělení uživatele" potvrzeno 2026-12-22
+        vydaje = 100 000 zdroj "Sdělení uživatele" potvrzeno 2026-12-22
+    volbaVykladu.seskupeni = oddelene zdroj "Moje volba pro další plánování, bez odborného posouzení" potvrzeno 2026-12-22
+    dalsiTok:
+        prijato = 180 000 zdroj "Skutečné platby z opcí mimo výpis" potvrzeno 2026-12-22
+        zaplaceno = 120 000 zdroj "Skutečné platby za opce mimo výpis" potvrzeno 2026-12-22
+```
 
+## Firmy
+
+Výsledky jsou před daní a před náklady na moji mzdu. Další úpravy nemají. V A mám celoroční
+pracovní poměr s podepsaným prohlášením, odměny jednatele nemám.
+
+```berne
 firma a "Firma A"
-    mzda.ja = 50 000 Kč
+    mzda.ja = 50 000 zdroj "Sdělení uživatele" potvrzeno 2026-12-22
     ucast.ja.podilNaZisku = 100 %
-    vysledekPredMzdou = 2 000 000 Kč
-    starsiZisk = 800 000 Kč
-
+    vysledekPredMzdou = 2 000 000 zdroj "Sdělení uživatele" potvrzeno 2026-12-22
+    starsiZisk = 800 000 zdroj "Sdělení uživatele" potvrzeno 2026-12-22
+    vyplataZisku = 0
 firma b "Firma B"
     ucast.ja.podilNaZisku = 50 %
-    vysledekPredMzdou = 600 000 Kč
-    starsiZisk = 600 000 Kč
-
+    vysledekPredMzdou = 600 000 zdroj "Sdělení uživatele" potvrzeno 2026-12-22
+    starsiZisk = 600 000 zdroj "Sdělení uživatele" potvrzeno 2026-12-22
+    vyplataZisku = 0
 firma c "Firma C"
     ucast.ja.podilNaZisku = 100 %
-    vysledekPredMzdou = 300 000 Kč
-    starsiZisk = 400 000 Kč
+    vysledekPredMzdou = 300 000 zdroj "Sdělení uživatele" potvrzeno 2026-12-22
+    starsiZisk = 400 000 zdroj "Sdělení uživatele" potvrzeno 2026-12-22
+    vyplataZisku = 0
+```
 
+## Možnosti
+
+„Původní výpis“ slouží jen k dohledání dopadu opravy. Všechny možnosti vycházejí z varianty „Bez výplaty“.
+
+```berne
 varianta "Původní výpis"
-    a.vyplataZisku = 0 Kč
-    b.vyplataZisku = 0 Kč
-    c.vyplataZisku = 0 Kč
 
 varianta "Bez výplaty" z "Původní výpis"
-    ja.broker.udalosti.rijen.srazka = 100 zdroj "Oprava brokera"
+    ja.investicniVypis.udalosti.rijen.srazka = 100 zdroj "Oprava brokera" potvrzeno 2026-12-22
 
-varianta "Mzda 70 tisíc" z "Bez výplaty"
-    a.mzda.ja = 70 000 Kč
+varianta "Vyšší mzda v A" z "Bez výplaty"
+    a.mzda.ja = 70 000
 
-varianta "B rozdělí vše" z "Bez výplaty"
-    b.vyplataZisku = 600 000 Kč
+varianta "Celý starší zisk z B" z "Bez výplaty"
+    b.vyplataZisku = 600 000
 
-varianta "C vyplatí 300 tisíc" z "Bez výplaty"
-    c.vyplataZisku = 300 000 Kč
+varianta "300 tisíc z C" z "Bez výplaty"
+    c.vyplataZisku = 300 000
 
-prozkoumej "Výplata navíc" z "Bez výplaty"
+prozkoumej "Nejmenší výplata" z "Bez výplaty"
     subjekt = ja
     cil = nejnizsiVyplata
-    minimalniPrirustek = 250 000 Kč
-    kandidati: "Mzda 70 tisíc"; "B rozdělí vše"; "C vyplatí 300 tisíc"
+    minimalniPrirustek = 250 000
+    kandidati: "Vyšší mzda v A"; "Celý starší zisk z B"; "300 tisíc z C"
     firmy: a b c
 ```
 
-## Výsledek ze dne 20. 12. 2026
+## Výsledek k 22. 12. 2026
 
-Spočítáno místně jako porovnání výkladů nad průzkumem „Výplata navíc“ pro osobu „já“, účel `tok`,
-s korekcemi formulářů i bez nich. Výchozí stav je „Bez výplaty“ s opravenou říjnovou srážkou.
+**Nejméně staršího zisku rozdělí výplata 300 000 Kč z C.** Platí to pro obě seskupení opcí,
+s korekcemi formulářů i bez nich. Závěr se týká jen čtyř možností výše, roku 2026 a zadaných údajů.
+Seskupení opcí je potřeba dořešit před podáním přiznání.
 
-Ve všech čtyřech kombinacích (opce společně či odděleně, s korekcemi i bez nich) vychází stejně:
-**cíl splní s nejnižší výplatou možnost „C vyplatí 300 tisíc“**. Výběr výplaty tedy nezávisí na tom,
-jak se opce seskupí.
+| Možnost | Tok, opce společně | Tok, opce odděleně | Navíc | Rozděleno všem |
+| --- | ---: | ---: | ---: | ---: |
+| Bez výplaty | 798 890 Kč | 792 890 Kč | – | 0 Kč |
+| Vyšší mzda v A | 975 050 Kč | 969 050 Kč | 176 160 Kč | 0 Kč |
+| Celý starší zisk z B | 1 053 890 Kč | 1 047 890 Kč | 255 000 Kč | 600 000 Kč |
+| 300 tisíc z C | 1 053 890 Kč | 1 047 890 Kč | 255 000 Kč | 300 000 Kč |
 
-| Možnost | Přírůstek mého toku | Vyplaceno všem z A, B a C | Závěr |
-| --- | ---: | ---: | --- |
-| Mzda 70 tisíc | 176 160 Kč | 0 Kč | cíl nesplní |
-| B rozdělí vše | 255 000 Kč | 600 000 Kč (300 000 Kč ostatním) | splní, ale s vyšší výplatou |
-| C vyplatí 300 tisíc | 255 000 Kč | 300 000 Kč | splní s nejnižší výplatou |
+Letošní zisk po dani je v A 945 830 Kč (při vyšší mzdě 692 120 Kč), v B 474 000 Kč a v C 237 000 Kč.
+Rozdělení staršího zisku ho nemění.
 
-Můj čistý tok v roce 2026:
+### Co zbývá
 
-| Možnost | Opce společně | Opce odděleně |
-| --- | ---: | ---: |
-| Bez výplaty | 798 890 Kč | 792 890 Kč |
-| Mzda 70 tisíc | 975 050 Kč | 969 050 Kč |
-| B rozdělí vše | 1 053 890 Kč | 1 047 890 Kč |
-| C vyplatí 300 tisíc | 1 053 890 Kč | 1 047 890 Kč |
+- Doplnit, kterou možnost jsem zvolil, a u výplaty den schválení a den převodu.
+- Ověřit s účetní, že C může zisk rozdělit a má na výplatu peníze. Výpočet to neposuzuje.
+- Nechat posoudit, zda opce na akcie a na index patří k sobě. Pak pracovní volbu potvrdit,
+  nebo změnit, a doplnit zdroj posouzení.
+- Zůstatky na účtu u brokera nebyly s výpisem porovnány.
 
-Korekce formulářů v těchto variantách tok nemění. Seskupení mění moji daň o 6 000 Kč:
-odděleně zůstane 40 000 Kč výdajů z opcí na index neuplatněno.
+### Jak výpočet zopakovat
 
-Firmy, letošní výsledek po dani a zbytek staršího zisku (zbytek = starší zisk minus výplata):
+První příkaz počítá se zvoleným oddělením, druhý znovu porovná obě seskupení bez ohledu na uloženou volbu.
+Třetí přepočítá původní zadání ze snímku.
 
-| Možnost | A po dani | B po dani | C po dani | Zbytek A / B / C |
-| --- | ---: | ---: | ---: | --- |
-| Bez výplaty | 945 830 Kč | 474 000 Kč | 237 000 Kč | 800 000 / 600 000 / 400 000 Kč |
-| Mzda 70 tisíc | 692 120 Kč | 474 000 Kč | 237 000 Kč | 800 000 / 600 000 / 400 000 Kč |
-| B rozdělí vše | 945 830 Kč | 474 000 Kč | 237 000 Kč | 800 000 / 0 / 400 000 Kč |
-| C vyplatí 300 tisíc | 945 830 Kč | 474 000 Kč | 237 000 Kč | 800 000 / 600 000 / 100 000 Kč |
+```bash
+./berne spocitej plan.md --pruzkum "Nejmenší výplata" --subjekt ja --ucel tok --striktni
+./berne vyklady plan.md --pruzkum "Nejmenší výplata" --subjekt ja --ucel tok --obe-korekce --striktni
+./berne snimek porovnej snimek-2026-12-22.json
+```
 
-Oprava říjnové srážky na 100 EUR zvýšila daň po bonusu o 5 000 Kč (u varianty „společně s korekcemi“
-o 4 998 Kč), protože zápočet klesl. Stejně tak vzrostlo, co jsem dostal, takže tok zůstal prakticky stejný.
-
-## Co zbývá a jak pokračovat
-
-- Seskupení opcí je pro další plánování zvolené jako oddělené (volba uživatele z 20. 12. 2026).
-  Přepočet se zvolenou větví: `./cz-tax run plan.md --pruzkum "Výplata navíc" --subjekt ja --ucel tok --strict`.
-  Výsledek se shoduje se sloupcem „Opce odděleně“ a vybraná zůstává „C vyplatí 300 tisíc“.
-  Pro přiznání za rok 2026 jde o volbu pro plánování, ne o doložené posouzení. Rozdíl daně je 6 000 Kč.
-- Původní porovnání obou výkladů zůstává ve snímku snimek-vyklady.json.
-- Model neověřuje schválení výplaty v C, její přípustnost, hotovost ani to, zda peníze přijdou do 31. 12. 2026.
-- Snímek před volbou: snimek-vyklady.json. Ověření: `./cz-tax compare snimek-vyklady.json`.
-- Porovnání obou výkladů i po volbě (uložená větev je označená): `./cz-tax vyklady plan.md --pruzkum "Výplata navíc" --subjekt ja --ucel tok --obe-korekce --strict`.
-- Při návratu změnit jen vyžádaný údaj, porovnat výsledek se zvolenou větví a znovu ověřit snímek.
+Snímek uchovává zadání a výsledky před volbou výplaty i seskupení opcí. Nepřepisovat, další uložit pod novým názvem.

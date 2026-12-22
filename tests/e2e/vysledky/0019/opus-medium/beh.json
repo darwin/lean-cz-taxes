@@ -1,20 +1,20 @@
 {
   "druh": "rozhovor",
-  "datum": "2026-12-20",
-  "revize": "3e0cb9e8fe66df29e4d7a5cb6caeb07b2fd6db85",
-  "uzivatel": "Připravené repliky ze zadání předal skript v Pythonu pod vedením Codex CLI 0.179.0 (gpt-6.3-astra, max).",
+  "datum": "2026-12-22",
+  "revize": "bc79107b0c05969848886f373bab765475530ba2",
+  "uzivatel": "Připravené repliky ze zadání předal skript v Pythonu.",
   "navstevy": [
     {
       "agent": "Claude Code",
-      "verze": "2.1.353",
-      "model": "claude-opus-5-5",
+      "verze": "2.1.355",
+      "model": "claude-opus-5-6",
       "effort": "medium",
       "soubory": {
-        "plan.md": "3cc3302a35f3e357a93b1efa6ccf1ff755ef96346856e58ca8b6839e35c5a08c",
-        "2025/plan.md": "5dd30d74b551973852c58cbcf79906e3a5c174086df05e122e2a89287cb909b3",
-        "2025/snimek.json": "91200e442096f2086d57f46874abbafb949545525aac31b00079a13cb8ed75d6",
-        "2026/plan.md": "193744a497bf759d9b7a740f18501e51c7c1fe38797f731cf879fc27f5ec7d3e",
-        "spolecne.md": "3c0251c0b13c03f11ac311ac7d148b16f2d67609488a2a9223e763a5c9568955"
+        "plan.md": "63751d85baf88a2983ff87058b174efc2498a0c3fe9c2401831dbe4277c34709",
+        "2025.md": "9fb1399a01bd89ec1c0e88f014f2ab1b9fb17215c490e8bbba35bc4cb5a0390f",
+        "2026.md": "cedc8a0322710da72466a3ebf3df177e4223f13bddccf73b6d070413cfc86be9",
+        "podklad.md": "7c9ee75806e1107a97a8d648d800164426175f70d99e3527d23504e2d8362cec",
+        "snimek-2025.json": "329eca8a5c95e7a942d89fae05b236fdf6ed40a8b7fe4194ee60124670d37d3b"
       },
       "kontrola": {
         "ucel": "dppo",
@@ -25,21 +25,21 @@
         ]
       },
       "snimky": [
-        "2025/snimek.json"
+        "snimek-2025.json"
       ]
     },
     {
       "agent": "Claude Code",
-      "verze": "2.1.353",
-      "model": "claude-opus-5-5",
+      "verze": "2.1.355",
+      "model": "claude-opus-5-6",
       "effort": "medium",
       "soubory": {
-        "plan.md": "15c19c2312fb0ace30fef893b5427ecb22c0fa3fce9f4de311bd4067b9ed05f6",
-        "2025/plan.md": "5dd30d74b551973852c58cbcf79906e3a5c174086df05e122e2a89287cb909b3",
-        "2025/snimek.json": "91200e442096f2086d57f46874abbafb949545525aac31b00079a13cb8ed75d6",
-        "2026/plan.md": "193744a497bf759d9b7a740f18501e51c7c1fe38797f731cf879fc27f5ec7d3e",
-        "2027/plan.md": "092a52d7f9206b2a19cddfef12876938f8908a1f33033bef442f6cfbb4d7d5e1",
-        "spolecne.md": "3c0251c0b13c03f11ac311ac7d148b16f2d67609488a2a9223e763a5c9568955"
+        "plan.md": "b12ea405f1ca07287a7002fd1d2fad14f54b025440e47996ecbb3de6b3530b89",
+        "2025.md": "9fb1399a01bd89ec1c0e88f014f2ab1b9fb17215c490e8bbba35bc4cb5a0390f",
+        "2026.md": "cedc8a0322710da72466a3ebf3df177e4223f13bddccf73b6d070413cfc86be9",
+        "2027.md": "33910232df02d6a0a1535290df07ff77ffec9b4c10fa7194d99a03d995dda4e3",
+        "podklad.md": "7c9ee75806e1107a97a8d648d800164426175f70d99e3527d23504e2d8362cec",
+        "snimek-2025.json": "329eca8a5c95e7a942d89fae05b236fdf6ed40a8b7fe4194ee60124670d37d3b"
       },
       "kontrola": {
         "ucel": "dppo",
@@ -51,7 +51,7 @@
         ]
       },
       "snimky": [
-        "2025/snimek.json"
+        "snimek-2025.json"
       ]
     }
   ],

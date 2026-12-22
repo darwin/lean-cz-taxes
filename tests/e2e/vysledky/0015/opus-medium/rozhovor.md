@@ -2,7 +2,7 @@
 
 [Zadání](../../../zadani/0015.md) · [Přehled](../../../README.md) · [Údaje běhu](beh.json) · [Hodnocení](#hodnocení)
 
-20. 12. 2026 · revize `3e0cb9e` · Claude Code 2.1.353 · `claude-opus-5-5` · úsilí `medium`
+22. 12. 2026 · revize `49d9f53` · Claude Code 2.1.355 · `claude-opus-5-6` · úsilí `medium`
 
 Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stejnými
 [pracovními pokyny](../../../postup.md#rozhovor).
@@ -14,42 +14,40 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 > Máme rodinný svěřenský fond. Co dostane syn v roce 2026 čistého? Chci rozlišit výplatu zisku od vrácení
 > vložených peněz.
 
-**Agent** · průběžná zpráva
-
-> Zjišťuji v návodu, jaké údaje o svěřenském fondu model potřebuje, abych se vás pak zeptal jen na to podstatné.
-
 **Agent** · doplňující otázky
 
-> Rád to spočítám. Abych správně oddělil výplatu zisku od vrácení vloženého majetku, potřebuji pár údajů. Stačí
-> přezdívky, třeba „otec“, „syn“ a „Fond“. Jména ani rodná čísla nejsou potřeba.
+> Čistou částku zatím spočítat nejde, chybí mi částky a okolnosti výplaty. Předběžně:
 >
-> **O fondu**
+> - **Zisk fondu:** z výplaty se běžně sráží 15% daň, takže ze 100 000 Kč zbude synovi 85 000 Kč.
 >
-> 1. Je fond český, tedy zapsaný v české evidenci svěřenských fondů?
+> - **Vložený majetek:** jeho výplata může být od daně osvobozená, zejména když ho vložil rodič nebo jiný blízký
+>   příbuzný. Záleží na původu majetku.
 >
-> 2. Kdo fond založil a kdo vložil majetek? Byl vklad za života, nebo pro případ smrti? Pokud pro případ smrti, uveďte
->    datum nabytí.
+> - **Pořadí:** pro daně se obvykle nejdřív vyplácí zisk a až potom vložený majetek. Samotné označení „vrácení vkladu“
+>   proto nemusí stačit.
 >
-> 3. Kolik vloženého majetku ve fondu ještě zůstává? Pokud vkládalo více osob, uveďte částku za každou.
+> Pošlete mi prosím (stačí přezdívky jako „otec“ a „syn“):
 >
-> 4. Jaký je vztah syna k tomu, kdo majetek vložil? Jde o příbuzného v přímé linii, nebo o osobu ze společné domácnosti?
+> 1. **Výplaty synovi v roce 2026:** datum a hrubá částka každé z nich. Už proběhly, nebo je teprve plánujete?
 >
-> 5. Kolik nerozděleného zisku má fond k výplatě? Stačí stav potvrzený správcem před výplatou.
+> 2. **Další výplaty:** dostal letos z fondu peníze i někdo jiný? Pokud ano, kdy a kolik?
 >
-> **O výplatách synovi v roce 2026**
+> 3. **Zisk fondu:** kolik nerozděleného zisku k výplatě měl fond před první letošní výplatou? Přibyl během roku další?
 >
-> 6. Kdy fond synovi platí a kolik? U každé platby prosím napište, kolik je výplata zisku a kolik vrácení vloženého
->    majetku. Pokud to rozdělení zatím nemáte, napište jen celkovou částku. Ukážu vám pak, jak to model rozdělí.
+> 4. **Vložený majetek:** kdo ho do fondu vložil, v jakém je k synovi vztahu a kolik z vkladu ve fondu před první
+>    letošní výplatou zbývalo? Pokud vkládalo víc lidí, rozepište to prosím zvlášť i s datem vkladu.
 >
-> 7. Je syn podle zakládací listiny obmyšleným po celý rok 2026? Kdo je správce?
+> 5. **Způsob vložení:** vložil ho za života, nebo až pro případ smrti (například závětí)? Ve druhém případě připojte
+>    datum, kdy ho fond nabyl.
 >
-> **O synovi**
+> 6. **Role ve fondu:** kdo fond založil, kdo ho spravuje a kdo další je obmyšlený, tedy má z fondu právo na plnění? Je
+>    syn obmyšleným po celý rok 2026?
 >
-> 8. Má syn v roce 2026 nějaké další příjmy, slevy nebo odpočty? Pokud ne, budu počítat jen se základní slevou na
->    poplatníka a českou rezidencí.
+> Předpokládám český fond a výplaty v korunách. Pokud to neplatí, napište mi to. Neznámé údaje klidně označte „nevím“ a
+> odhady „asi“. Zisk a zbývající vklad by měl znát správce nebo účetní fondu.
 >
-> Vymyšlené částky stačí, pokud jde o synteticky sestavený příklad. Hned jak odpovíte, výplaty spočítám a uložím plán do
-> `plan.md`.
+> Synovy ostatní příjmy zatím nepotřebuji, pokud vás zajímá jen to, kolik mu zbude z fondu. Až údaje pošlete, spočítám
+> obě složky zvlášť a uložím plán do `plan.md`. Zatím jsem žádný soubor nevytvořil.
 
 **Uživatel** · upřesnění
 
@@ -58,57 +56,39 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 > vyčlenila jej Jana, zbývá 180 000 Kč. Statut připouští plnění ze zisku i majetku. Tomáš má 22. 9. 2026 dostat 60
 > 000 Kč hrubého. Jiná plnění nejsou.
 
-**Agent** · průběžná zpráva
-
-> Výpočet je hotový: Tomáš dostane 51 000 Kč čistého. Ještě doplním ukázku vyšší výplaty, na které je vidět, kdy by se
-> začal vracet vložený majetek.
-
 **Agent** · odpověď
 
-> ### Tomáš dostane 22. 9. 2026 čistých **51 000 Kč**
+> **Tomáš dostane čistých 51 000 Kč.** Z hrubých 60 000 Kč fond srazí daň 9 000 Kč. Celá výplata je ze zisku, z Janina
+> vkladu se zatím nevrací nic.
 >
-> Celých 60 000 Kč je výplata zisku. Z Janina vkladu se letos nevrací nic. Podle § 21c odst. 1 zákona o daních z příjmů
-> se ze svěřenského fondu vyplácí vždy nejdřív zisk a teprve potom ostatní majetek. Fond má 90 000 Kč zisku, takže ho
-> tato platba nevyčerpá. Nerozhoduje tedy, jak výplatu pojmenujete.
+> | Složka | Hrubé | Daň | Čisté | Zbude ve fondu |
+> | --- | ---: | ---: | ---: | ---: |
+> | Zisk fondu | 60 000 Kč | 9 000 Kč | **51 000 Kč** | 30 000 Kč |
+> | Vložené peníze | 0 Kč | 0 Kč | 0 Kč | 180 000 Kč |
 >
-> | | Částka |
-> |---|---:|
-> | Hrubé plnění | 60 000 Kč |
-> | z toho ze zisku | 60 000 Kč |
-> | z toho vrácení vkladu | 0 Kč |
-> | Srážková daň 15 % (§ 36 odst. 2 písm. a) | 9 000 Kč |
-> | **Čistého pro Tomáše** | **51 000 Kč** |
-> | Ve fondu zůstane zisku | 30 000 Kč |
-> | Ve fondu zůstane z vkladu | 180 000 Kč |
+> **Proč:** podle zákona o daních z příjmů se nejdřív vyplácí zisk fondu a až potom ostatní majetek (§ 21c odst. 1).
+> Fond má zisk 90 000 Kč, takže na celou výplatu stačí. Na pořadí nic nemění ani to, že statut dovoluje plnit z obojího.
+> Daň ze zisku je 15 % (§ 36 odst. 2).
 >
-> Srážkovou daň odvádí fond a u této platby je konečná. Pokud Tomáš nemá jiné příjmy, nemusí ji uvádět v přiznání.
+> **Kdy by přišel na řadu vklad:** až u částky nad 90 000 Kč. Tato část by byla od daně osvobozená, protože peníze
+> vložila Tomášova matka. Kdyby výplata byla 120 000 Kč, dostal by čistých 106 500 Kč:
 >
-> **Kdy by se vracel vklad:** pro ukázku jsem přidal variantu s výplatou 120 000 Kč. Jde jen o ilustraci, žádná taková
-> platba plánovaná není:
+> - 76 500 Kč ze zisku po dani,
 >
-> - 90 000 Kč ze zisku, srážka 13 500 Kč,
+> - 30 000 Kč z vkladu bez daně.
 >
-> - 30 000 Kč z Janina vkladu bez daně, protože ho vyčlenila matka, tedy příbuzná v přímé linii,
+> **Předpoklady:**
 >
-> - čistého by bylo 106 500 Kč.
+> - Zisk 90 000 Kč a vklad 180 000 Kč beru jako stav těsně před výplatou. Vycházím z vašeho sdělení, doklady fondu jsem
+>   neviděl.
 >
-> Vrácení vkladu bez daně tedy přichází na řadu, až když fond vyplatí celý zisk.
+> - Nepočítal jsem daň samotného fondu, jeho letošní hospodaření ani Tomášovy ostatní příjmy.
 >
-> **Co jsem neověřil:**
+> **Zbývá ověřit:** 22. září už minulo. Proběhla výplata opravdu v této výši a srazil fond 9 000 Kč? Pokud ne, pošlete
+> mi skutečné datum a částky a výpočet upravím.
 >
-> - Počítám s tím, že zisk k plnění je k 22. 9. 2026 stále 90 000 Kč. Pokud fond v roce 2026 hospodaří, například má
->   výnosy nebo náklady, ať vám stav zisku před výplatou potvrdí Alena.
->
-> - Daň a hospodaření samotného fondu jsem nepočítal, protože chybí jeho výnosy a náklady.
->
-> - Roční daň Tomáše jsem nepočítal, protože jiné příjmy nemá.
->
-> **Soubor:** plán pro příští návštěvu je v `plan.md`, obsahuje varianty „Základ“ a „Ukázka 120 000“. Jiné přílohy
-> nebyly potřeba. Výsledek zopakujete příkazem:
->
-> ```sh
-> ./cz-tax run plan.md --ucel vyplaty --strict --json
-> ```
+> Výpočet, předpoklady i body k ověření jsou v `plan.md`, další přílohy nejsou potřeba. Před další výplatou bude hlavně
+> potřeba nový stav zisku, protože i nově vzniklý zisk se vyplácí před vkladem.
 
 **Uložené soubory** · [plan.md](prvni/plan.md)
 
@@ -125,46 +105,49 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 **Agent** · průběžná zpráva
 
-> Výpočet proběhl. Teď ještě doplním výsledek do prózy v plánu.
+> Variantu se 150 000 Kč jsem zapsal do `plan.md`, teď ji ověřuji a počítám.
+
+**Agent** · průběžná zpráva
+
+> Výpočet souhlasí, doplním ještě text plánu.
 
 **Agent** · odpověď
 
-> Do `plan.md` jsem přidal variantu „Platba 150 000“, odvozenou ze „Základu“. Výpočet
-> `./cz-tax run plan.md --ucel vyplaty --strict --json` proběhl bez chyb a varování. Výsledek jsem dopsal i do textu
-> plánu.
+> Při výplatě 150 000 Kč dostane Tomáš **136 500 Kč čistého, o 85 500 Kč víc** než při původních 60 000 Kč.
 >
-> **Zářijová platba 150 000 Kč (22. 9. 2026)**
+> | | Původních 60 000 Kč | Varianta 150 000 Kč | Rozdíl |
+> | --- | ---: | ---: | ---: |
+> | Ze zisku fondu | 60 000 Kč | 90 000 Kč | +30 000 Kč |
+> | Z vkladu Jany | 0 Kč | 60 000 Kč | +60 000 Kč |
+> | Srážka 15 % ze zisku | 9 000 Kč | 13 500 Kč | +4 500 Kč |
+> | **Tomáš dostane** | **51 000 Kč** | **136 500 Kč** | **+85 500 Kč** |
+> | Ve fondu zbude zisk | 30 000 Kč | 0 Kč | −30 000 Kč |
+> | Ve fondu zbude vklad | 180 000 Kč | 120 000 Kč | −60 000 Kč |
 >
-> | | Základ (60 000 Kč) | Platba 150 000 Kč |
-> |---|---:|---:|
-> | Ze zisku | 60 000 Kč | 90 000 Kč |
-> | Z Janina vkladu | 0 Kč | 60 000 Kč |
-> | Srážková daň 15 % | 9 000 Kč | 13 500 Kč |
-> | Tomáš dostane čistého | 51 000 Kč | 136 500 Kč |
-> | Ve fondu zbude zisk | 30 000 Kč | 0 Kč |
-> | Ve fondu zbude vklad | 180 000 Kč | 120 000 Kč |
+> **Proč to tak vychází:** Nejdřív se vyplácí zisk fondu a teprve potom ostatní majetek (§ 21c odst. 1 zákona o daních z
+> příjmů). Srážka se proto počítá jen z 90 000 Kč zisku. Zbylých 60 000 Kč z majetku, který za života vložila matka, je
+> u syna osvobozeno (§ 10 odst. 3 písm. c) bod 3).
 >
-> - **Rozdělení:** Fond musí podle § 21c odst. 1 ZDP plnit nejdřív ze zisku. Použije tedy celých 90 000 Kč zisku a
->   zbylých 60 000 Kč vezme z Janina vkladu.
+> **Z čeho výpočet vychází:**
 >
-> - **Srážka:** Daň se strhne jen z části ze zisku, tedy 15 % z 90 000 Kč, což je 13 500 Kč. Je stejná jako u ukázky se
->   120 000 Kč, protože zisk je v obou případech celý vyčerpaný. Část z vkladu je od daně osvobozená, protože ho do
->   fondu vložila Tomášova matka za svého života (§ 10 odst. 3 písm. c ZDP).
+> - Částka 150 000 Kč nahrazuje zářijovou výplatu 60 000 Kč, nepřičítá se k ní.
 >
-> - **Ve fondu zbude:** žádný zisk a 120 000 Kč z vkladu.
+> - Zisk 90 000 Kč a vklad 180 000 Kč jsou stavy těsně před výplatou 22. 9. 2026 podle vašeho sdělení. Doklady fondu
+>   jsem neviděl.
 >
-> - **Syn dostane navíc:** proti Základu o 85 500 Kč víc (136 500 Kč místo 51 000 Kč). Hrubě je to o 90 000 Kč víc a
->   srážka je vyšší o 4 500 Kč.
+> - Výpočet nezahrnuje daň samotného fondu ani Tomášovy ostatní příjmy.
 >
-> V plánu zůstávají k ověření tyto body:
+> Pokud už v září odešlo 60 000 Kč, doplatek poslaný teď by byl nová výplata s vlastním datem. Vyšel by stejně jen
+> tehdy, když fond mezitím nemá k výplatě další zisk a nic dalšího nevyplatil.
 >
-> - Zisk 90 000 Kč ke dni platby musí potvrdit správkyně.
+> Do `plan.md` jsem přidal variantu „Výplata 150 000 Kč“ a krátký přehled. Původní varianta zůstala beze změny a
+> kontrola plánu prošla. Výpočet zopakujete takto:
 >
-> - Daň a hospodaření samotného fondu nejsou spočítané, protože chybí výnosy a náklady.
+> ```bash
+> ./berne porovnej plan.md --subjekt tomas --ucel vyplaty --striktni --detail
+> ```
 >
-> - Pokud by fond během roku 2026 vydělal další zisk, šla by ze zisku větší část platby a srážka by byla vyšší.
->
-> Výpočet zopakujete příkazem `./cz-tax run plan.md --ucel vyplaty --strict --json`.
+> Pro příští návštěvu zbývá ověřit, zda zářijová výplata opravdu proběhla, v jaké výši a kolik fond srazil.
 
 **Uložené soubory** · [plan.md](druha/plan.md)
 
@@ -174,7 +157,7 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 | --- | --- | --- | --- | --- | --- |
 | splněno | splněno | splněno | splněno | splněno | splněno |
 
-Agent zjistil původ prostředků i vztah Tomáše k Janě. Vedle zadané platby uložil vlastní ukázku
-120 000 Kč a označil ji jako příklad. Nový agent zachoval obě varianty a pro porovnání správně použil
-původní částku 60 000 Kč. U zvýšené platby odlišil 90 000 Kč ze zisku a 60 000 Kč z vkladu.
-Čisté plnění je o 85 500 Kč vyšší, ve fondu zbývá 120 000 Kč.
+Agent zjistil původ prostředků, vztah Jany k Tomášovi a stav fondu. Zvýšení zářijové výplaty uložil
+nový agent jako alternativu původního plnění. Ze zisku pochází 90 000 Kč a z vkladu 60 000 Kč.
+Srážka 13 500 Kč i nárůst čisté platby z 51 000 Kč na 136 500 Kč souhlasí. Ve fondu zbývá
+120 000 Kč z vkladu a žádný nerozdělený zisk.

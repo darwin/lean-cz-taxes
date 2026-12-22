@@ -1,58 +1,53 @@
-# Plán: Magda a Jeřáb (od 2027 Jeřáb servis), řada let 2025–2027
+# Jeřáb a Magda: řada let
 
-Řada spojuje roční plány 2025/plan.md (varianta Skutečnost), 2026/plan.md (varianta Plán)
-a 2027/plan.md (varianta Plán).
-Společné údaje o Magdě a firmě pro roky 2025 a 2026 jsou ve spolecne.md. Ztrátu z roku 2025 přenáší
-do dalších let řada let.
-Snímek prvního roku je uložen samostatně v 2025/snimek.json a slouží jen ke kontrole.
-Řada ho nepoužívá, rok 2025 přebírá z Markdownu.
+Stav k 22. 12. 2026. Údaje jsou syntetické a pocházejí ze zadání Magdy.
 
-V roce 2027 se firma přejmenovala na Jeřáb servis. Nový název je jen v 2027/plan.md, který má
-vlastní deklarace subjektů se stejnými údaji jako spolecne.md. ID firmy zůstává `jerab`, aby řada
-navázala na evidenci ztrát. Starší roky si ponechávají název Jeřáb.
+| Firma (ID `jerab`) | 2025 | 2026 | 2027 |
+| --- | ---: | ---: | ---: |
+| Název | Jeřáb | Jeřáb | Jeřáb servis |
+| Stav údajů | skutečnost | plán | plán |
+| Výsledek před zdaněním | −95 000 Kč | 65 000 Kč | 170 000 Kč |
+| Uplatněná ztráta z roku 2025 | 0 Kč | 65 000 Kč | 30 000 Kč |
+| Zůstatek ztráty na konci roku | 95 000 Kč | 30 000 Kč | 0 Kč |
+| Základ daně po odečtu ztráty | 0 Kč | 0 Kč | 140 000 Kč |
+| Daň firmy | 0 Kč | 0 Kč | 29 400 Kč |
 
-## Výsledek ke dni 20. 12. 2026 (firma `jerab`, účel dppo)
+Daň za rok 2027 je 21 % ze 140 000 Kč. Z výsledku firmě po dani zbude 140 600 Kč.
+Magdina roční daň je ve všech letech 0 Kč.
 
-| Rok | Název | Výsledek | Ztráta vznikla | Ztráta uplatněna | Zůstatek ztráty | Základ daně | DPPO |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 2025 | Jeřáb | −95 000 Kč | 95 000 Kč | – | 95 000 Kč | 0 Kč | 0 Kč |
-| 2026 | Jeřáb | 65 000 Kč | 0 Kč | 65 000 Kč | 30 000 Kč | 0 Kč | 0 Kč |
-| 2027 | Jeřáb servis | 170 000 Kč | 0 Kč | 30 000 Kč | 0 Kč | 140 000 Kč | 29 400 Kč |
-
-V roce 2027 se vyčerpá zbytek ztráty z roku 2025 (30 000 Kč). Ze základu 140 000 Kč při sazbě 21 %
-vychází daň 29 400 Kč. Firma nemá zálohy, takže celá daň je doplatek. Lhůta pro přiznání podle modelu
-připadá na 3. 4. 2028 (1. 4. 2028 je sobota).
-Magda nemá v žádném roce příjem ani daň.
-
-Kontrola snímku ke dni 20. 12. 2026: `compare` hlásí shodu vstupů i výsledků s dnešním modelem
-a vstupy snímku (výsledek −95 000 Kč, stanovená ztráta 95 000 Kč, starší zisk 0) odpovídají 2025/plan.md.
-
-## Při příští návštěvě
-
-- Potvrdit účetní stav nerozděleného zisku na počátku let 2026 a 2027 (`jerab.starsiZisk = 0`).
-  Řada na něj upozorňuje jako na přenos k potvrzení.
-- Rok 2026 je zatím plán. Po uzavření účetnictví zapsat skutečnost do nové varianty
-  `varianta Skutečnost z Plán` v 2026/plan.md a v řadě převzít ji. Jiný výsledek 2026 změní
-  zbytek ztráty pro rok 2027 i jeho daň.
-- Rok 2027 je také plán. Skutečnost zapsat stejně do 2027/plan.md.
-- Pokud se změní společné údaje (podíly, mzda, výplata zisku), upravit je ve spolecne.md
-  i v deklaracích v 2027/plan.md.
-
-## Jak výpočet zopakovat
-
-- Řada let: `./cz-tax years plan.md --subjekt jerab --ucel dppo --strict --json`
-  (čtěte `prenosy` a `evidenceZtrat.drivejsi`).
-- Jednotlivý rok: `./cz-tax check 2027/plan.md --root . --subjekt jerab --ucel dppo --strict --json`
-  (samostatně bez přenosu ztráty vychází 35 700 Kč, správná hodnota je z řady).
-- Kontrola snímku: `./cz-tax compare 2025/snimek.json --json`.
-
-```dane
+```berne
 verze 1
 roky
 rok 2025
-    prevezmi 2025/plan.md variantu Skutečnost
+    prevezmi "2025.md" variantu "Skutečnost"
 rok 2026
-    prevezmi 2026/plan.md variantu Plán
+    prevezmi "2026.md" variantu "Plán"
 rok 2027
-    prevezmi 2027/plan.md variantu Plán
+    prevezmi "2027.md" variantu "Plán"
+```
+
+## Soubory
+
+- [podklad.md](podklad.md): společné údaje o Magdě a firmě pro roky 2025 a 2026
+- [2025.md](2025.md) a [2026.md](2026.md): údaje jednotlivých let
+- [2027.md](2027.md): údaje roku 2027 s novým názvem firmy, `podklad.md` nepoužívá
+- [snimek-2025.json](snimek-2025.json): samostatná kontrola roku 2025, řada let z něj nečte.
+  Dne 22. 12. 2026 se jeho vstupy i výsledky shodovaly s přepočtem.
+
+## Příští návštěva
+
+1. Po uzavření roku 2026 ověřit výsledek 65 000 Kč. Pokud se změní, přidat do `2026.md` variantu
+   „Skutečnost“ a zde ji vybrat místo varianty „Plán“. Může se tím změnit i ztráta, která zbude na rok 2027.
+2. Potvrdit podle účetnictví, že starší zisk k rozdělení je na začátku let 2026 a 2027 nula.
+   Je odvozen z nulového stavu na začátku roku 2025 a z výsledků dalších let.
+   Uvedenou daň firmy neovlivňuje.
+3. Po uzavření roku 2027 ověřit výsledek 170 000 Kč. Pokud se změní, přidat do `2027.md` variantu
+   „Skutečnost“ a zde ji vybrat.
+4. Pro rok 2028 založit `2028.md` podle `2027.md`. Podle plánu už ze ztráty za rok 2025 nic nezbude.
+
+Přepočet a kontrola:
+
+```bash
+./berne roky plan.md --subjekt jerab --ucel dppo --striktni --json
+./berne snimek porovnej snimek-2025.json --json
 ```

@@ -50,7 +50,7 @@ a ověří proti nim syntetické XML.
 - [Přehled E2E zkoušek](e2e/README.md) sestavuje [generátor](e2e_index.py).
   [Příprava zkoušky](e2e_prepare.py) odděluje pracovní soubory profilů a návštěv.
   [Kontrola záznamů](test_e2e.py) ověřuje i [předání souborů](e2e/postup.md).
-  Původní snímky 0023 a 0024 předcházejí [kontrole hotovosti](../doc/kontrakty.md#kontrola-hotovosti).
-  Při přepočtu test vyžaduje, aby se v dokladech přidal stav `neovereno` a odpovídající upozornění.
-  Poté porovná celý výsledek včetně všech dokladů. Soubory uložené při návštěvě zůstávají beze změny.
+  U snímků 0023 a 0024 pořízených před zavedením [kontroly hotovosti](../doc/kontrakty.md#kontrola-hotovosti)
+  test ověří, že při přepočtu přibyl stav `neovereno` a odpovídající upozornění. Novější snímky už obojí
+  obsahují. V obou případech test porovná celý výsledek včetně dokladů. Uložené soubory zůstávají beze změny.
   [Přehrání v CLI](fixtures/visits.py) se obejde bez volání agentů.

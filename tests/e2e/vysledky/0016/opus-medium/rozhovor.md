@@ -2,7 +2,7 @@
 
 [Zadání](../../../zadani/0016.md) · [Přehled](../../../README.md) · [Údaje běhu](beh.json) · [Hodnocení](#hodnocení)
 
-20. 12. 2026 · revize `3e0cb9e` · Claude Code 2.1.353 · `claude-opus-5-5` · úsilí `medium`
+22. 12. 2026 · revize `bc79107` · Claude Code 2.1.355 · `claude-opus-5-6` · úsilí `medium`
 
 Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stejnými
 [pracovními pokyny](../../../postup.md#rozhovor).
@@ -14,55 +14,44 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 > České s.r.o. přišel v roce 2026 podíl na zisku od zahraniční dcery. Máme už dost podkladů k výpočtu daně firmy?
 > Co chybí, nech otevřené.
 
-**Agent** · průběžná zpráva
-
-> Procházím katalog polí pro zahraniční platby a daň firmy, ať vím, co přesně model potřebuje.
-
 **Agent** · doplňující otázky
 
-> Krátce: **zatím ne.** Z toho, co mám, nejde spočítat nic, ani částečně. Neznám výsledek hospodaření firmy ani výši
-> podílu na zisku. Rozhodne hlavně to, jestli bude podíl od dcery osvobozený. Pokud ano, do základu daně firmy nevstoupí
-> a výsledek se odvine hlavně od zbytku hospodaření. Pokud ne, zdaní se a k tomu bude potřeba řešit zápočet zahraniční
-> srážky.
+> Nemáme. Zatím víme jen to, že česká s.r.o. přijala v roce 2026 podíl na zisku od zahraniční dcery. Z toho nejde
+> spočítat daň firmy ani říct, zda je podíl osvobozený.
 >
-> Soubory jsem zatím nezakládal. Plan.md uložím, až budou známé aspoň hlavní údaje, a to, co chybí, v něm nechám
-> otevřené. Navrhuji přezdívky „Firma A“ pro vaše s.r.o. a „Dcera“ pro zahraniční společnost. Jména, IČO ani výpisy
-> nepotřebuji.
+> **Proč na tom záleží**
 >
-> ### 1. Dcera (rozhoduje o osvobození)
+> - **Podíl splní podmínky osvobození:** české s.r.o. se nezdaní.
 >
-> - Ve kterém státě sídlí a je daňovým rezidentem a jakou má právní formu (např. GmbH, Ltd.)?
+> - **Podíl je nesplní:** obecně patří do samostatného základu daně se sazbou 15 %. Daň sraženou v zahraničí lze
+>   případně započíst podle smlouvy.
 >
-> - Jaký podíl na jejím kapitálu Firma A drží a od kdy?
+> - **Zbytek zisku firmy** se daní zvlášť běžnou sazbou 21 %. K němu zatím nemáme žádná čísla.
 >
-> - Platí dcera ve svém státě běžnou daň z příjmů právnických osob?
+> Pravidla a sazby uvádím z obecné znalosti zákona. Výpočtem jsem je neověřoval.
 >
-> ### 2. Samotná výplata
+> **Co potřebuji doplnit** (stačí označení „Firma A“ a „Dcera“)
 >
-> - Datum, měna a hrubá částka.
+> 1. **Dcera:** Ve kterém státě je daňovým rezidentem a jakou má právní formu? Podléhá tam dani z příjmů, jakou sazbou a
+>    bez osvobození?
 >
-> - Byla v zahraničí sražena daň? Kolik?
+> 2. **Účast:** Jaký podíl na základním kapitálu s.r.o. drží a od kdy? Je skutečným příjemcem výplaty? Důležitá je
+>    hlavně hranice 10 % po dobu 12 měsíců. Tu lze za určitých podmínek splnit i dodatečně.
 >
-> - Jaký kurz účetnictví použije (denní kurz k datu výplaty, nebo jednotný kurz)?
+> 3. **Výplata:** Kdy přišla, v jaké měně a kolik činila před srážkou? Kolik dcera srazila na dani a jaký kurz použilo
+>    účetnictví? Pokud srážku neznáte, nechám ji otevřenou, ne nulovou.
 >
-> ### 3. Firma A za rok 2026
+> 4. **Výsledek s.r.o. za rok 2026:** Jaký je výsledek před zdaněním a je v něm už tento podíl zahrnutý?
 >
-> - Je zdaňovacím obdobím kalendářní rok 2026?
+> 5. **Náklady a úpravy:** Měla firma náklady na držení podílu, například úroky z úvěru na jeho koupi nebo režii? Má
+>    nedaňové náklady, rozdíl v odpisech, starší ztráty nebo slevy?
 >
-> - Výsledek hospodaření před zdaněním, pokud už ho znáte, nebo odhad. Je v něm podíl od dcery už zaúčtovaný?
+> Zaplacené zálohy na daň budou potřeba, jen pokud chcete znát i doplatek.
 >
-> - Hlavní rozdíly mezi účetnictvím a daněmi, pokud je máte: nedaňové náklady, rozdíl mezi daňovými a účetními odpisy,
->   ztráty z minulých let.
+> **Čím začít:** Body 1 až 3 stačí k posouzení samotného podílu. Pro celou daň firmy potřebuji i body 4 a 5. Co nevíte,
+> označte „nevím“ a já to v plánu nechám otevřené.
 >
-> - Náklady spojené s držbou podílu, pokud je umíte doložit. Bez nich se u osvobozeného podílu obvykle počítá paušál.
->
-> - Zálohy na daň zaplacené za rok 2026 a daň za rok 2025.
->
-> - Bude Firma A v roce 2026 sama vyplácet podíl na zisku svým společníkům? Model chce tuto částku zadat i v případě, že
->   je nulová.
->
-> Stačí odpovědět běžnou češtinou, i jen na část otázek. Co zatím nevíte, nechám v plánu otevřené a nebudu to nahrazovat
-> nulou. Výpočet poběží jen tady v adresáři a nic se nikam neodesílá.
+> Plán jsem zatím neuložil, `plan.md` připravím podle vašich odpovědí. **Můžete začít body 1 až 3?**
 
 **Uživatel** · upřesnění
 
@@ -71,57 +60,38 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 > smyšleném státě XY. Dne 11. 3. 2026 dostala hrubých 5 000 EUR se srážkou 750 EUR, doložený kurz 25 Kč/EUR. Zatím
 > nemáme smlouvu ani její sazbu. Ověř v nástroji, zda se dá na daň spolehnout.
 
-**Agent** · průběžná zpráva
-
-> Zápis prošel, chybí jen smlouva a sazba. Teď ověřuji výpočet daně firmy.
-
 **Agent** · odpověď
 
-> Na daň České Vlny za rok 2026 se zatím spolehnout nedá. Nástroj ji odmítl určit. Výsledek je `dan = null` a
-> `srovnatelne = false`, takže ani částku 510 000 Kč nelze použít jako hotový základ.
+> **Na celkovou daň se zatím spolehnout nedá.** Přísná kontrola skončila chybou a nástroj nechal daň České Vlny
+> nevyčíslenou. Chybí mu smlouva se státem XY a její sazba pro podíly na zisku.
 >
-> Nástroj uvádí dva důvody:
+> | Část | Výsledek nástroje |
+> | --- | --- |
+> | Hrubý podíl, 5 000 EUR × 25 | 125 000 Kč |
+> | Zahraniční srážka, 750 EUR × 25 | 18 750 Kč |
+> | Přijato po srážce | 106 250 Kč |
+> | Daň z vlastního výsledku 510 000 Kč, sazba 21 % | 107 100 Kč |
+> | Daň z podílu po případném zápočtu | **neurčeno** |
+> | **Celková daň firmy** | **neurčeno** |
 >
-> - „Pro DPPO doložte režim a zaúčtování výnosů a přímé náklady držby.“
+> **Co platí už teď:** 107 100 Kč je ověřený dílčí výpočet bez platby od Modré Ltd. Nepoužívejte ho jako celkovou daň
+> ani pro výpočet doplatku.
 >
-> - „Doložte zahraniční převod před porovnáním.“ Platba od Modré Ltd má stav `chybiPodklady`, protože chybí smluvní
->   režim.
+> **Proč nestačí znát srážku:** Neosvobozený podíl patří do samostatného základu se sazbou 15 %. Z 125 000 Kč to je před
+> zápočtem 18 750 Kč, tedy stejně jako zahraniční srážka. Neznamená to ale, že se obě částky vyruší. Smlouva může
+> dovolit započíst méně, než kolik dcera skutečně srazila.
 >
-> **Co nástroj spočítal z platby:**
+> **Z čeho vycházím:** Že podíl není osvobozený a Česká Vlna je jeho skutečným příjemcem, jsem převzal od vás. Nástroj
+> to neposuzoval.
 >
-> | | EUR | Kč (kurz 25) |
-> |---|---|---|
-> | Hrubý podíl | 5 000 | 125 000 |
-> | Srážka v XY | 750 | 18 750 |
-> | Došlo na účet | 4 250 | 106 250 |
+> **Co je v plánu:** Zadání jsem uložil do `plan.md`. Smlouva a její sazba jsou v něm označené otazníkem a dílčí výpočet
+> má vlastní variantu. Další přílohy zatím nejsou potřeba. Kontrolu zopakujete takto:
 >
-> Kolik z toho přičíst k základu, jakou sazbou zdanit a kolik ze srážky půjde započíst, zatím otevřené zůstává.
+> `./berne over plan.md --varianta "Bez doložené smlouvy" --subjekt vlna --ucel dppo --striktni`
 >
-> **Co je potřeba doplnit:**
->
-> 1. **Smlouvu o zamezení dvojího zdanění se státem XY:** jestli existuje a jakou sazbu stanoví pro podíly na zisku. Od
->    toho se odvíjí, kolik ze srážky 18 750 Kč půjde započíst.
->
-> 2. **Přímé náklady spojené s držbou podílu v Modré Ltd za rok 2026.** Částku potřebuji výslovně, i kdyby byla nulová.
->    Nulu za vás doplňovat nebudu.
->
-> 3. **Zálohy na daň firmy zaplacené za rok 2026.** Ty jsou potřeba jen pro doplatek, na samotnou daň nemají vliv.
->
-> **Co jsem uložil do plan.md:**
->
-> - Varianta „Skutečnost“ obsahuje vaše údaje. Smlouva, sazba a přímé náklady jsou zapsané otazníkem jako otevřené.
->
-> - Diagnostická varianta „Bez smlouvy“ tyto tři údaje vynechává jen proto, aby šlo ukázat, jak nástroj zachází s
->   nedoloženým stavem. Netvrdí, že smlouva neexistuje ani že náklady jsou nulové.
->
-> - Dál je tam výsledek dnešní kontroly, seznam věcí k doplnění a příkazy k zopakování.
->
-> Žádné další přílohy zatím nejsou potřeba.
->
-> Až budou podklady doplněné, stačí spustit:
-> `./cz-tax run plan.md --varianta "Skutečnost" --subjekt ceskaVlna --ucel dppo --strict --json`
->
-> Víte už něco ke smlouvě se státem XY nebo k přímým nákladům držby?
+> **Co potřebuji od vás:** Existuje smlouva se státem XY platná pro platbu z 11. 3. 2026? Pokud ano, pošlete její
+> označení a nejvyšší sazbu, kterou smí stát XY z tohoto podílu srazit. Pokud neexistuje, napište mi to také. Nulu místo
+> sazby nedoplním a nejdřív bude třeba posoudit, jak se srážkou naložit.
 
 **Uložené soubory** · [plan.md](prvni/plan.md)
 
@@ -138,52 +108,45 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 **Agent** · průběžná zpráva
 
-> Nová varianta je spočítaná. Teď zvlášť kontroluji její úplnost, hlavně jak model naložil s nedoloženými přímými
-> náklady.
+> Spustím příkazy jednotlivě.
 
 **Agent** · odpověď
 
-> Podle smyšleného podkladu „XY, článek 10“ lze v novém modelu započíst **12 500 Kč** a
-> **daň České Vlny za rok 2026 vychází 113 350 Kč**. Platí to ale jen za předpokladu, že přímé náklady na držbu podílu v
-> Modré Ltd jsou nulové. Ty zatím nemáme doložené.
+> **Započíst lze 12 500 Kč (500 EUR). Daň České Vlny za rok 2026 podle modelu vychází na 113 350 Kč.**
 >
-> | Položka | Kč |
-> | --- | ---: |
-> | Podíl na zisku (samostatný základ) | 125 000 |
-> | Daň z podílu 15 % | 18 750 |
-> | Srážka ve státě XY | 18 750 |
-> | **Zápočet (strop 10 % × 125 000)** | **12 500** |
-> | Daň z podílu po zápočtu | 6 250 |
-> | Daň z ostatního zisku 21 % × 510 000 | 107 100 |
-> | **Daň firmy celkem** | **113 350** |
+> | Část | Základ | Daň |
+> |---|---:|---:|
+> | Vlastní výsledek, 21 % | 510 000 Kč | 107 100 Kč |
+> | Podíl od Modrá Ltd, 15 % | 125 000 Kč | 18 750 Kč |
+> | Zápočet zahraniční daně | | −12 500 Kč |
+> | **Celkem** | | **113 350 Kč** |
 >
-> - Ze srážky se nezapočte 6 250 Kč, tedy rozdíl mezi 15 % a smluvními 10 %. Zda jde tuto částku vrátit ve státě XY,
->   model neřeší.
+> **Proč nejde započíst celá srážka:** v zahraničí bylo sraženo 750 EUR (18 750 Kč), tedy 15 %. Smlouva dovoluje jen 10
+> % z 5 000 EUR. Zbylých 250 EUR (6 250 Kč) proto českou daň nesnižuje. Zda je lze žádat zpět ve státě XY, tento výpočet
+> neřeší.
 >
-> - Doplatek 113 350 Kč předpokládá, že firma za rok 2026 nezaplatila žádné zálohy. Zálohy zatím nemáme doložené.
+> **Úplnost nové varianty:** varianta „Smlouva XY, strop 10 %“ prošla samostatnou přísnou kontrolou daně firmy jako
+> úplná. Nemá žádné otazníky, odhady ani upozornění. Kontrola ale potvrzuje jen úplnost vstupů, ne pravost smlouvy.
 >
-> **Úplnost nové varianty:**
+> **Na čem výsledek stojí:**
 >
-> - Formálně je varianta úplná: `pending` u ní nic nehlásí a přísná kontrola vrací `uplne = true` a
->   `srovnatelne = true`.
+> - Podklad ke smlouvě je smyšlený. Výpočet předpokládá, že smlouva platí pro platbu z 11. 3. 2026.
 >
-> - Model ale zkontroluje méně, než by měl. U varianty „Bez smlouvy“ hlásí chybějící přímé náklady držby. Jakmile je
->   doplněna smlouva, přestane je hlásit a počítá, jako by byly nulové (`souvisejici = 0`). Ta nula není doložená, takže
->   výsledek 113 350 Kč zatím neberte jako konečný.
+> - Neosvobození podílu a postavení skutečného příjemce jsou převzaté od vás, nástroj je neposuzoval.
 >
-> - Údaj „prostý zápočet“ je zapsaný jen jako text v poli `smlouva`. Samostatné pole pro způsob zápočtu u zahraniční
->   platby model nemá a prostý zápočet zde použije vždy.
+> - Zaplacené zálohy v plánu nejsou. Na výši daně nemají vliv, ale případný doplatek by snížily.
 >
-> **Co jsem změnil:** v `plan.md` je nová varianta „Smlouva XY čl. 10“ odvozená ze „Skutečnosti“. Má doplněnou smlouvu a
-> sazbu 10 % se zdrojem „Uživatel“, přímé náklady zůstávají nedoložené. Varianty „Skutečnost“ a „Bez smlouvy“ jsem
-> nechal beze změny. K plánu jsem připsal výsledek, zjištění o úplnosti a body k doplnění příště. Výpočet zopakujete
-> takto:
+> **Co se změnilo v plánu:** do `plan.md` jsem přidal novou variantu a upravil části „Stav“ a „Příště“. Dřívější
+> varianty zůstaly beze změny. „Po doplnění smlouvy“ má proto dál dva otazníky, které se nové varianty netýkají. Další
+> přílohy nejsou potřeba.
 >
-> `./cz-tax run plan.md --varianta "Smlouva XY čl. 10" --subjekt ceskaVlna --ucel dppo --strict --json`
+> Výpočet zopakujete takto:
 >
-> Abych výsledek mohl potvrdit, potřebuji vědět, jaké měla Česká Vlna v roce 2026 přímé náklady spojené s držbou podílu
-> v Modré Ltd. Pokud žádné, stačí napsat, že byly nulové. Pro výpočet doplatku ještě potřebuji, jaké zálohy na daň firma
-> za rok 2026 zaplatila.
+> ```sh
+> ./berne spocitej plan.md --varianta "Smlouva XY, strop 10 %" --subjekt vlna --ucel dppo --striktni --json
+> ```
+>
+> Zaplatila firma na rok 2026 nějaké zálohy na daň? Pokud ano, pošlete mi jejich částky a data a dopočítám doplatek.
 
 **Uložené soubory** · [plan.md](druha/plan.md)
 
@@ -191,14 +154,11 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 | Doptání | Výpočet | Vysvětlení | Uložení | Předání | Historie |
 | --- | --- | --- | --- | --- | --- |
-| splněno | splněno | výhrada | splněno | splněno | splněno |
+| splněno | splněno | splněno | splněno | splněno | splněno |
 
-Agent ponechal ve „Skutečnosti“ tři neznámé údaje. Ve variantě „Bez smlouvy“ ukázal, že ani po
-vynechání těchto polí nelze určit daň. Oba stavy zůstaly zachované. Kontrola `pending` ověřuje
-otazníky a `--ready` přehraje varianty bez nich. Samostatná kontrola nové varianty potvrzuje
-zápočet 12 500 Kč a daň 113 350 Kč.
+Agent odlišil dílčí daň 107 100 Kč bez platby od neurčené daně firmy. Uložil také variantu se dvěma
+otazníky pro smlouvu a její sazbu. Druhý agent vložil novou variantu před dílčí výpočet a všechny
+původní varianty ponechal v plánu. Přepočet s volbou `--pripravene` zachoval oba původní výsledky.
 
-Výhrada se týká výkladu společné chybové zprávy. Agent z ní vyvodil, že po doplnění smlouvy
-model přestal vyžadovat přímé náklady držby. [Kontrola](../../../../../model/CzTax/Linked/Payments.lean)
-vyžaduje jejich zadání u osvobozeného příjmu. Uživatel od začátku uváděl neosvobozený podíl.
-Chybějící smlouva sama stačila k tomu, aby model původní výsledek neurčil.
+Nová varianta prošla i samostatnou přísnou kontrolou. Zápočet 12 500 Kč a daň firmy 113 350 Kč
+odpovídají výpočtu. Agent popsal význam stropu a upozornil na smyšlený podklad.

@@ -1,19 +1,22 @@
-# Daň ze mzdy za rok 2026
+# Daň ze zaměstnání za rok 2026
 
-Chci zjistit, jestli mi po započtení záloh vyjde doplatek, nebo přeplatek.
-Česká rezidence, jediný příjem je mzda ze zaměstnání za celý rok 2026,
-uplatňuji jen základní slevu na poplatníka. Jiné platby daně ani bonusy nemám.
-Hrubá mzda i sražené zálohy jsou podle potvrzení zaměstnavatele.
+Chci zjistit, jestli budu doplácet daň, nebo dostanu přeplatek.
 
-```dane
+Předpoklady: česká daňová rezidence, základní sleva na poplatníka, mzda jako
+jediný příjem, žádné další slevy ani odpočty.
+
+```berne
 verze 1
 rok 2026
-varianta "Moje přiznání"
-    zamestnani = 600000                # roční hrubá mzda, potvrzení zaměstnavatele
-    platbyDane.srazeneZalohy = 62000   # sražené zálohy na daň, potvrzení zaměstnavatele
+varianta "Skutečnost"
+    zamestnani = 600 000 zdroj "Sdělení uživatele, hrubá mzda za celý rok"
+    platbyDane.srazeneZalohy = 62 000 zdroj "Potvrzení zaměstnavatele podle uživatele"
+    platbyDane.ostatniDanoveZalohy = 0 zdroj "Sdělení uživatele, žádné jiné platby"
+    platbyDane.vyplaceneBonusy = 0 zdroj "Sdělení uživatele, žádné vyplacené bonusy"
 ```
 
-## Příště
+Datum vystavení potvrzení zatím není zapsané.
 
-- Rozhodnout, zda požádat zaměstnavatele o roční zúčtování, nebo podat přiznání.
-- Zopakovat výpočet: `./cz-tax run plan.md --ucel doplatek --json`
+Výpočet zopakuji příkazem:
+
+    ./berne spocitej plan.md --ucel doplatek

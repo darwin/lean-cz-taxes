@@ -1,16 +1,16 @@
 {
   "druh": "rozhovor",
-  "datum": "2026-12-20",
-  "revize": "3e0cb9e8fe66df29e4d7a5cb6caeb07b2fd6db85",
-  "uzivatel": "Připravené repliky ze zadání předal skript v Pythonu pod vedením Codex CLI 0.179.0 (gpt-6.3-astra, max).",
+  "datum": "2026-12-22",
+  "revize": "bc79107b0c05969848886f373bab765475530ba2",
+  "uzivatel": "Připravené repliky ze zadání předal skript v Pythonu.",
   "navstevy": [
     {
       "agent": "Claude Code",
-      "verze": "2.1.353",
-      "model": "claude-opus-5-5",
+      "verze": "2.1.355",
+      "model": "claude-opus-5-6",
       "effort": "medium",
       "soubory": {
-        "plan.md": "5effb482879322e48c58c8e050508fa335955fd4e76f054e44fe9bc1b71628b4"
+        "plan.md": "963cca19c5d6ec14f880cb47da15127e4f4474f91f2e7a3d39e3a453bdda83c6"
       },
       "kontrola": {
         "ucel": "tok",
@@ -21,11 +21,11 @@
     },
     {
       "agent": "Claude Code",
-      "verze": "2.1.353",
-      "model": "claude-opus-5-5",
+      "verze": "2.1.355",
+      "model": "claude-opus-5-6",
       "effort": "medium",
       "soubory": {
-        "plan.md": "a946d7453ad450dd8c17e6f32f9b657ff9bd91ab8b9e97d0b5d8331fab2576ac"
+        "plan.md": "1313cc552b1fac269400dc75a4809bf8ddcb1baab7f0874f18d01120b6c588ba"
       },
       "kontrola": {
         "ucel": "tok",

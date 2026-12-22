@@ -1,14 +1,18 @@
-# Vedlejší živnost 2025 – čistý model bez korekcí formuláře
+# Čistý model bez korekcí formuláře
 
-Příloha k plan.md. Stejný vstup, jen bez korekcí podle formulářů.
+Slouží jen k porovnání s [plánem](plan.md). Oba soubory čtou stejný [podklad](podklad-2025.md).
 
-```dane
+```berne
 verze 1
 rok 2025
 korekce = "zadne"
+pouzij podklad-2025.md
+
 varianta "Skutečnost"
-    osvc.zivnost = 279339
-    osvc.vydaje = "pausal"
-    pojistne.zdravotniMinimumMesicu = 0
-    pojistne.duchodoveVedlejsiMesicu = 12
+
+varianta "O korunu méně" z "Skutečnost"
+    osvc.zivnost = 279 338 Kč
+
+varianta "O korunu více" z "Skutečnost"
+    osvc.zivnost = 279 340 Kč
 ```

@@ -1,53 +1,59 @@
-# Svěřenský fond Škola – výplata Tomášovi v roce 2026
+# Fond Škola: výplata Tomášovi v roce 2026
 
-Syntetické údaje. Český fond Škola, zakladatelka Jana (matka Tomáše), správkyně Alena
-(jen evidovaná správkyně), jediný obmyšlený Tomáš. Nerozdělený zisk po zdanění z minulých let
-je 90 000 Kč. Jediný peněžní vklad za života vyčlenila Jana, zbývá z něj 180 000 Kč. Statut připouští
-plnění ze zisku i z majetku. Jiná plnění v roce 2026 nejsou. Tomáš má jen tuto platbu.
+Tomáš má z hrubých 60 000 Kč dostat 51 000 Kč. Fond srazí daň 9 000 Kč.
 
-## Výsledek ze dne 20. 12. 2026
+| Složka | Hrubé | Daň | Čisté | Zbude ve fondu |
+| --- | ---: | ---: | ---: | ---: |
+| Zisk fondu | 60 000 Kč | 9 000 Kč | 51 000 Kč | 30 000 Kč |
+| Majetek vložený Janou | 0 Kč | 0 Kč | 0 Kč | 180 000 Kč |
 
-- Varianta „Základ“: 22. 9. 2026 dostane Tomáš 60 000 Kč hrubého. Celá částka jde ze zisku, protože
-  podle § 21c odst. 1 ZDP se plní nejdřív ze zisku. Srážková daň 15 % je 9 000 Kč a čistého zbývá
-  51 000 Kč. Ve fondu zůstane 30 000 Kč zisku a 180 000 Kč vkladu.
-- Varianta „Ukázka 120 000“ ukazuje jen rozdělení: 90 000 Kč ze zisku se srážkou 13 500 Kč,
-  30 000 Kč z Janina vkladu je osvobozeno. Čistého je 106 500 Kč.
+Zákon o daních z příjmů určuje, že se nejdřív plní ze zisku fondu a až potom z ostatního majetku
+(§ 21c odst. 1). Sazba 15 % z plnění ze zisku je v § 36 odst. 2 písm. a). Majetek, který za života
+vložila matka, je u Tomáše osvobozený (§ 10 odst. 3 písm. c) bod 3).
 
-## Při další návštěvě ověřit
+## Předpoklady a příští návštěva
 
-- Potvrzení správkyně o zisku k plnění před 22. 9. 2026. Pokud fond v roce 2026 hospodaří
-  (výnosy, náklady), zadat `ziskPred` u plnění a případně `vynosy`, `naklady`.
-- Daň a hospodaření samotného fondu nejsou spočítány, chybí výnosy a náklady.
-- Roční DPFO Tomáše se nepočítá. Srážková daň je u této platby konečná. Při dalších příjmech je doplnit.
+- Zisk 90 000 Kč a vklad 180 000 Kč jsou stavy těsně před výplatou 22. 9. 2026.
+- Údaje pocházejí ze sdělení uživatele z 22. 12. 2026, doklady fondu jsme neviděli.
+- Ověřit, zda výplata opravdu proběhla, v jaké výši a kolik fond srazil.
+- Plán nepočítá daň samotného fondu, jeho letošní hospodaření ani Tomášovy ostatní příjmy.
+- Před další výplatou zjistit nový stav zisku. Nový zisk se bude vyplácet před vkladem.
 
-Zopakování: `./cz-tax run plan.md --ucel vyplaty --strict --json`
+Kontrola a přepočet:
 
-```dane
+```bash
+./berne over plan.md --subjekt tomas --ucel vyplaty --striktni
+./berne spocitej plan.md --subjekt tomas --ucel vyplaty --striktni
+```
+
+## Zadání výpočtu
+
+```berne
 verze 1
 rok 2026
-osoba jana Jana
+
+osoba tomas "Tomáš"
+    rodice: jana
+osoba jana "Jana"
     pouzeEvidence = ano
-osoba alena Alena
+osoba alena "Alena"
     pouzeEvidence = ano
-osoba tomas Tomáš
-sverenskyFond skola Škola
+
+sverenskyFond skola "Fond Škola"
+    ceskyFond = ano
     zakladatel = jana
     spravci: alena
     obmysleni: tomas
-    ceskyFond = ano
-    ziskKPlneni = 90 000
-    majetek.vklad:
+    ziskKPlneni = 90 000 Kč zdroj "Sdělení uživatele, zisk po zdanění z minulých let"
+    majetek.vkladJany:
         vyclenil = jana
-        zustatek = 180 000
         zpusob = zaZivota
+        zustatek = 180 000 Kč zdroj "Sdělení uživatele"
         vztah.tomas = pribuzny
-    plneni.zari:
+
+varianta "Výplata 60 000 Kč"
+    skola.plneni.zari:
         den = 22.9.2026
         prijemce = tomas
-        castka = 60 000
-varianta Základ
-
-# Jen ukázka, nejde o plánovanou platbu: výplata nad dostupný zisk.
-varianta Ukázka 120 000 z Základ
-    skola.plneni.zari.castka = 120 000
+        castka = 60 000 Kč zdroj "Sdělení uživatele"
 ```

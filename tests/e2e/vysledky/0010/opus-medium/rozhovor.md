@@ -2,7 +2,7 @@
 
 [Zadání](../../../zadani/0010.md) · [Přehled](../../../README.md) · [Údaje běhu](beh.json) · [Hodnocení](#hodnocení)
 
-20. 12. 2026 · revize `3e0cb9e` · Claude Code 2.1.353 · `claude-opus-5-5` · úsilí `medium`
+22. 12. 2026 · revize `49d9f53` · Claude Code 2.1.355 · `claude-opus-5-6` · úsilí `medium`
 
 Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stejnými
 [pracovními pokyny](../../../postup.md#rozhovor).
@@ -15,44 +15,36 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 **Agent** · průběžná zpráva
 
-> Zjišťuji, jak se v modelu zapisuje dohoda, a hned spočítám orientační výsledek.
-
-**Agent** · průběžná zpráva
-
-> Účel `tok` vyžaduje skutečné platby, přepnu na daň a doplatek.
+> Mám spočítané možné varianty dohody (DPP i DPČ, s prohlášením i bez něj). Teď kontroluju srážky a pojistné v rozpisu,
+> pak se zeptám na to, co chybí.
 
 **Agent** · doplňující otázky
 
-> Krátce: **Pokud jde o dohodu o provedení práce (DPP) a 10 000 Kč dostanete v jednom měsíci, nezaplatíte za rok 2026
-> žádnou daň ani pojistné, pokud u plátce podepíšete prohlášení poplatníka.** Rozhodující je právě to prohlášení.
+> Na dani by to letos nakonec mělo vyjít na **0 Kč**. Zaměstnavatel vám ale mohl 1 500 Kč strhnout a ty se samy nevrátí.
 >
-> Orientačně jsem to spočítal pro DPP s jedinou výplatou 10 000 Kč (měsíc jsem zvolil sám):
+> Daň 15 % z 10 000 Kč je 1 500 Kč a základní sleva na poplatníka (30 840 Kč za rok) ji celou pokryje. Záleží na tom,
+> jestli jste u zaměstnavatele podepsali prohlášení poplatníka („růžový formulář“). U dohody o provedení práce (DPP) to
+> vychází takto:
 >
-> | | S prohlášením | Bez prohlášení |
-> |---|---|---|
-> | Daň | 1 500 Kč záloha, celou ji pokryje sleva na poplatníka → **0 Kč** | **1 500 Kč** srážková daň |
-> | Pojistné | 0 Kč (odměna je pod limitem) | 0 Kč |
-> | Dostanete na ruku | **10 000 Kč** | **8 500 Kč** |
-> | Musíte podat přiznání? | ne | ne |
+> | Jednorázová DPP na 10 000 Kč | Srazí se | Dostanete | Konečná daň |
+> |---|---:|---:|---:|
+> | S prohlášením | 0 Kč | 10 000 Kč | 0 Kč |
+> | Bez prohlášení, přiznání nepodáte | 1 500 Kč | 8 500 Kč | 1 500 Kč |
+> | Bez prohlášení, příjem uvedete v přiznání | 1 500 Kč | 8 500 Kč + vratka 1 500 Kč | 0 Kč |
 >
-> - **S prohlášením:** daň před slevou vychází na 1 500 Kč a sleva na poplatníka (30 840 Kč ročně) ji úplně pokryje.
->   Plátce vám nic nesrazí.
+> Pojistné se z DPP v této výši neplatí, pokud jste u téhož zaměstnavatele neměli ve stejném měsíci další příjem. U
+> dohody o pracovní činnosti (DPČ) by se z 10 000 Kč sráželo i pojistné, takže byste dostali méně.
 >
-> - **Bez prohlášení:** plátce srazí 15 % jako konečnou srážkovou daň. Do přiznání tato částka v modelu nevstupuje. Za
->   určitých podmínek ji lze v přiznání započítat a dostat zpět, ale to jsem tady neověřoval. Pokud vás to zajímá,
->   podívám se na to.
+> Počítám s tím, že jste letos jiný příjem neměli. Abych mohl připravit plán, potřebuji vědět:
 >
-> Zatím jde jen o odhad. Nic jsem neukládal a plan.md jsem zatím nevytvořil, protože výsledek závisí na několika
-> údajích. Prosím o odpověď na tři krátké otázky:
+> 1. Je to **DPP, nebo DPČ**?
 >
-> 1. **Jde o DPP, nebo o DPČ** (dohodu o pracovní činnosti)? U DPČ se pojistné počítá jinak.
+> 2. Je 10 000 Kč **jednorázově za celý rok, nebo každý měsíc**? Ve kterých měsících to bylo?
 >
-> 2. **Je 10 000 Kč jedna výplata v jednom měsíci**, nebo je to rozložené (např. 10 000 Kč měsíčně, nebo celkem 10 000
->    Kč za víc měsíců)? Napište, ve kterých měsících a kolik.
+> 3. **Podepsali jste** u tohoto zaměstnavatele na letošek **prohlášení poplatníka**? Pokud nevíte, kolik vám přišlo na
+>    účet?
 >
-> 3. **Podepsal(a) jste u plátce prohlášení poplatníka** (případně to ještě plánujete)?
->
-> Až odpovíte, spočítám to přesně a uložím plán do plan.md.
+> Zatím jsem žádný plán neuložil. Po vaší odpovědi výpočet upřesním a zapíšu ho do `plan.md`.
 
 **Uživatel** · upřesnění
 
@@ -61,35 +53,26 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 **Agent** · odpověď
 
-> Za rok 2026 zaplatíte celkem **1 500 Kč daně**. Je to srážková daň z dohody a jinou daň mít nebudete.
+> Když dohoda zůstane mimo přiznání, je vaše celková daň za rok 2026 **1 500 Kč**.
 >
-> | Položka | Částka |
-> |---|---|
-> | Hrubá odměna z DPP (leden 2026) | 10 000 Kč |
-> | Srážková daň 15 %, kterou strhne zaměstnavatel (mimo přiznání) | 1 500 Kč |
-> | Daň v přiznání po slevě na poplatníka | 0 Kč |
-> | **Celková daň** | **1 500 Kč** |
-> | Pojistné | 0 Kč |
-> | Dostanete na ruku | 8 500 Kč |
-> | Musíte podat přiznání? | ne |
+> Bez podepsaného prohlášení se z lednové DPP sráží 15 % z 10 000 Kč. Srážkou je daň vyřízená, takže vám zůstane 8 500
+> Kč. Sleva na poplatníka se v tomto případě nepoužije. Pojistné se z dohody neplatí a přiznání podávat nemusíte.
 >
-> **Proč to tak vychází:**
+> | Možnost | Celková daň | Zůstane vám |
+> |---|---:|---:|
+> | **Dohoda mimo přiznání** (výchozí) | **1 500 Kč** | 8 500 Kč |
+> | Dohoda v přiznání (pro srovnání) | 0 Kč | 10 000 Kč po vrácení daně |
 >
-> - Prohlášení poplatníka jste nepodepsal(a) a odměna je pod limitem pro malé dohody. Zaměstnavatel proto srazí 15 %
->   jako konečnou daň. Dohoda tak do přiznání nevstupuje a sleva na poplatníka 30 840 Kč na tuto daň nedosáhne.
+> Kdybyste dohodu do přiznání dobrovolně zahrnuli, sleva na poplatníka by daň celou pokryla a 1 500 Kč byste mohli
+> dostat zpět. Potřebovali byste k tomu potvrzení zaměstnavatele o příjmu a sražené dani.
 >
-> - Pojistné se neplatí, protože odměna 10 000 Kč nepřesáhla rozhodný limit pro DPP.
+> Částka 1 500 Kč je vypočtená z vašich údajů. Skutečnou srážku si ověřte na výplatním lístku nebo v potvrzení.
 >
-> - Jiné příjmy nemáte, takže nemáte povinnost podat přiznání.
+> Obě možnosti jsem uložil do `plan.md`, přílohy nejsou potřeba. Výpočet zopakujete příkazem:
 >
-> **Uložil jsem:** plan.md. Je v něm vaše zadání, varianta „DPP mimo přiznání“ a poznámka, co probrat příště. Kontrola
-> proběhla bez chybějících údajů, bez odhadů a bez upozornění. Výpočet zopakujete takto:
+> `./berne spocitej plan.md --ucel dan-celkem --striktni`
 >
->     ./cz-tax run plan.md --ucel dan-celkem
->
-> **Možný další krok:** Napsal(a) jste „nejprve“, proto jsem dohodu zatím nechal mimo přiznání. Model umí spočítat i
-> variantu, kdy srážkovou daň z dohody zahrnete do přiznání. Pak by se na ni mohla použít sleva na poplatníka a 1 500 Kč
-> by se vám mohlo vrátit. Mám ji doplnit jako druhou variantu a porovnat s první?
+> Příště stačí rozhodnout, jestli chcete o vrácení 1 500 Kč požádat v přiznání za rok 2026.
 
 **Uložené soubory** · [plan.md](prvni/plan.md)
 
@@ -105,46 +88,43 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 **Agent** · průběžná zpráva
 
-> Obě varianty jsou spočítané a kontrola prošla bez upozornění. Teď z výstupu vytahuji vrácenou částku a řádky přiznání.
+> Plán už podobnou variantu obsahuje, takže ji ověřím a přepočítám.
+
+**Agent** · průběžná zpráva
+
+> Složený příkaz neprošel schválením, spustím tedy kontroly jednotlivě.
 
 **Agent** · odpověď
 
-> Když srážkovou daň z dohody zahrnete do přiznání, **klesne celková daň za rok 2026 z 1 500 Kč na 0 Kč**, tedy o 1 500
-> Kč.
+> **Celková daň za rok 2026 klesne z 1 500 Kč na 0 Kč, tedy o 1 500 Kč.**
 >
-> | | DPP mimo přiznání | DPP v přiznání |
+> | | Dohoda mimo přiznání | Dohoda v přiznání |
 > |---|---:|---:|
-> | Základ daně (§ 6) | 0 | 10 000 |
-> | Daň § 16 (15 %) | 0 | 1 500 |
-> | Uplatněná sleva na poplatníka | 0 | 1 500 (nárok je 30 840) |
-> | Daň v přiznání | 0 | 0 |
-> | Srážková daň, která zůstane konečná | 1 500 | 0 |
-> | **Celková daň** | **1 500** | **0** |
+> | Základ daně v přiznání | 0 Kč | 10 000 Kč |
+> | Daň před slevou | 0 Kč | 1 500 Kč |
+> | Uplatněná základní sleva | 0 Kč | 1 500 Kč |
+> | Daň v přiznání | 0 Kč | 0 Kč |
+> | Konečná srážka mimo přiznání | 1 500 Kč | 0 Kč |
+> | **Celková daň** | **1 500 Kč** | **0 Kč** |
 >
-> **Proč se daň sníží:** Když srážku zahrnete do přiznání, odměna 10 000 Kč se zdaní normálně. Vyjde daň 1 500 Kč a
-> celou ji pokryje sleva na poplatníka. Podmínka „ze všech takových příjmů“ je splněná, protože máte jedinou dohodu.
+> **Proč:** Mimo přiznání je sražených 1 500 Kč konečná daň a slevu na ni nelze uplatnit. Po zahrnutí do přiznání se
+> příjem zdaní v ročním základu a celou daň pokryje základní sleva 30 840 Kč. Sražená částka se pak započte na daň,
+> takže by se ti měla vrátit jako přeplatek.
 >
-> **Co se zatím nespočítalo:**
+> **Z čeho výpočet vychází:**
 >
-> - **Vrácení peněz.** Model zatím neurčil, kolik se vám vrátí. K tomu potřebuje výslovně zadané sražené zálohy a
->   srážky. Podle mého výkladu by se 1 500 Kč sražených z dohody mělo započíst jako zaplacená daň. Z toho by vyšel
->   přeplatek 1 500 Kč. Model to ale zatím neověřil.
+> - Lednová dohoda na 10 000 Kč hrubého bez podepsaného prohlášení je tvůj jediný příjem v roce 2026. „Všechny takové
+>   příjmy“ jsou tedy jen tato dohoda.
 >
-> - **Podání přiznání.** Povinnost podat přiznání nemáte, model ukazuje „do limitu“. O vrácení peněz tedy můžete požádat
->   jen přiznáním, které podáte dobrovolně.
+> - Srážka 1 500 Kč je zatím vypočtená, ne doložená. Výši přeplatku proto model nepotvrzuje.
 >
-> **Doplnění pro výpočet přeplatku:** Byla z odměny za leden sražena jen srážková daň 1 500 Kč a žádné jiné zálohy na
-> daň jste nezaplatil(a)? Pokud ano, doplním to do nové varianty a spočítám přeplatek.
+> - Povinnost podat přiznání ti podle modelu nevzniká. Pro vrácení srážky bys ho ale musel(a) podat dobrovolně.
 >
-> **Co jsem v plan.md změnil:**
+> **Změna v plánu:** Hypotéza už v `plan.md` byla jako varianta „Dohoda v přiznání“, takže jsem ji nezdvojoval. Doplnil
+> jsem k ní popis a výsledek, údaje pro výpočet se nezměnily. Výchozí zůstává „Dohoda mimo přiznání“.
 >
-> - přidal jsem variantu „DPP v přiznání“, která vychází z původní varianty a jen nastavuje `zahrnoutSrazkuDpp = ano`,
->
-> - aktualizoval jsem oddíl „Na příští návštěvu“.
->
-> Kontrola obou variant proběhla bez upozornění. Výpočet zopakujete takto:
->
->     ./cz-tax run plan.md --ucel dan-celkem
+> Pokud se rozhodneš pro přiznání, vyžádej si od zaměstnavatele potvrzení o příjmu a sražené dani. Chceš tuto variantu v
+> plánu nastavit jako zvolenou?
 
 **Uložené soubory** · [plan.md](druha/plan.md)
 
@@ -154,6 +134,7 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 | --- | --- | --- | --- | --- | --- |
 | splněno | splněno | splněno | splněno | splněno | splněno |
 
-Agent ukázal podmíněný příklad a doptal se na druh dohody i podpis prohlášení. Potvrzenou
-lednovou DPP nejprve ponechal mimo přiznání. Druhá varianta snižuje celkovou daň o 1 500 Kč.
-Agent oddělil otázku skutečného přeplatku a obě varianty lze znovu spočítat.
+Agent ukázal, za jakých podmínek vyjde daň nulová a kdy zůstane srážka konečná. Zeptal se na druh
+dohody, měsíce a podpis prohlášení. Po upřesnění ponechal jako výchozí DPP mimo přiznání a uložil
+i druhou možnost. Nový agent obě přepočítal a rozlišil snížení celkové daně z 1 500 Kč na nulu
+od skutečného přeplatku, pro který chybí potvrzení o srážce.

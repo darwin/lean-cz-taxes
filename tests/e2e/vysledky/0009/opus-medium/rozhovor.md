@@ -2,7 +2,7 @@
 
 [Zadání](../../../zadani/0009.md) · [Přehled](../../../README.md) · [Údaje běhu](beh.json) · [Hodnocení](#hodnocení)
 
-20. 12. 2026 · revize `3e0cb9e` · Claude Code 2.1.353 · `claude-opus-5-5` · úsilí `medium`
+22. 12. 2026 · revize `bc79107` · Claude Code 2.1.355 · `claude-opus-5-6` · úsilí `medium`
 
 Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stejnými
 [pracovními pokyny](../../../postup.md#rozhovor).
@@ -13,33 +13,30 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 > Zkus mi odhadnout odvody pro rok 2028 při příjmu 900 tisíc.
 
-**Agent** · průběžná zpráva
-
-> Ověřuji, zda model umí rok 2028 (šablony nabízejí jen 2025–2027).
-
 **Agent** · doplňující otázky
 
-> Rok 2028 ti zatím spočítat neumím. Model ho odmítl s hláškou „nepodporované období 2028“. Parametry pro rok 2028, jako
-> průměrná mzda, minimální základy pojistného nebo hranice vyšší sazby daně, zatím nejsou známé a nechci si je vymýšlet.
+> Prošel jsem návod a ověřil, jak nástroj počítá rok 2028. Zatím jsem nic nepočítal ani neukládal, protože výsledek
+> závisí na třech věcech, které potřebuji od vás.
 >
-> Můžu ti ale spočítat rok 2027. To je nejbližší rok, který model zná, a jako orientační odhad pro rok 2028 ho můžeme
-> použít. Do roku 2028 se ale částky v korunách nejspíš trochu posunou.
+> 1. **Z čeho těch 900 tisíc bude?**
+>    - **Zaměstnání:** je to hrubá mzda za celý rok, rozložená rovnoměrně do 12 měsíců u jednoho zaměstnavatele?
+>    - **Živnost (OSVČ):** jsou to roční tržby, nebo zisk po odečtení výdajů? O jakou činnost jde (řemeslo, jiná
+>      živnost, svobodné povolání)? Chcete výdaje procentem z příjmů, skutečné výdaje (v jaké výši), nebo paušální daň?
+>      Půjde o hlavní činnost po celý rok?
+>    - **Něco jiného**, třeba nájem, podíl na zisku nebo kombinace: stačí krátce popsat.
 >
-> Aby výpočet dával smysl, potřebuji vědět:
+> 2. **Jaký růst mezd mám předpokládat?** Nástroj má pravidla jen do roku 2027, takže rok 2028 bude odhad podle nich.
+>    Potřebuji k němu roční růst **průměrné** a **minimální** mzdy v procentech, případně přímo částky pro rok 2028.
+>    Pokud vlastní odhad nemáte, navrhuji pracovně 5 % u obou. Je to jen můj ilustrativní předpoklad, ne prognóza.
+>    Souhlasíte?
 >
-> 1. **O jaký příjem jde?**
->    - hrubá mzda ze zaměstnání,
->    - příjmy ze živnosti (OSVČ),
->    - něco jiného nebo kombinace.
+> 3. **Co má být ve výsledku?** Pod „odvody“ bych zahrnul daň z příjmů, sociální i zdravotní pojištění. Vyhovuje to tak?
+>    U zaměstnání mi ještě řekněte, zda chcete vidět i pojistné, které platí zaměstnavatel.
 >
-> 2. **Pokud jde o živnost:**
->    - Jaký druh činnosti to je, třeba řemeslná, volná nebo jiná? Podle toho se určí výše paušálu.
->    - Chceš počítat s paušálními výdaji, nebo se skutečnými? Pokud se skutečnými, kolik zhruba budou?
->    - Bude to hlavní, nebo vedlejší činnost? Bude trvat celý rok?
+> Počítám s českou rezidencí a základní slevou na poplatníka, bez dalších příjmů, slev a odpočtů.
 >
-> 3. **Stačí ti rok 2027 jako náhrada za rok 2028?**
->
-> Jakmile odpovíš, spočítám daň, sociální a zdravotní pojistné a uložím plán do `plan.md`.
+> Stačí krátká odpověď, například: „Zaměstnání, hrubá mzda, 5 % u obou, bez zaměstnavatele.“ Potom odhad spočítám a
+> uložím do `plan.md`.
 
 **Uživatel** · upřesnění
 
@@ -48,54 +45,48 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 **Agent** · průběžná zpráva
 
-> Model umí roky po posledním podporovaném roce odhadnout podle tvých předpokladů o růstu mezd. Zapisuji scénář do
-> `plan.md` a ověřuji ho.
-
-**Agent** · průběžná zpráva
-
-> Paušál 60 % plyne přímo z pole `osvc.zivnost`, takže zbytečný řádek odstraním.
+> Rozumím, 900 tisíc beru jako roční tržby. Zapíšu plán a ověřím ho.
 
 **Agent** · odpověď
 
-> Při příjmu 900 000 Kč ze živnosti vychází odhad roční daně a obou pojistných za rok 2028 na **133 632 Kč**.
+> **Za rok 2028 vychází daň a obě pojistná odhadem na 133 632 Kč**, tedy v průměru asi 11 136 Kč měsíčně.
 >
 > | Položka | Kč za rok |
-> | --- | ---: |
+> |---|---:|
 > | Daň z příjmů po slevě na poplatníka | 23 160 |
-> | Důchodové (sociální) pojistné | 66 531 |
+> | Důchodové pojistné | 66 531 |
 > | Zdravotní pojistné | 43 941 |
 > | **Celkem** | **133 632** |
 >
-> **Jak to vychází:**
+> **Proč to tak vychází**
 >
-> - **Daň:** Paušál 60 % ti z příjmu 900 000 Kč nechá základ daně 360 000 Kč. Daň 15 % z něj je 54 000 Kč a po odečtení
->   slevy na poplatníka 30 840 Kč zbývá 23 160 Kč.
+> - **Daň:** po odečtení 60 % výdajů zbude základ 360 000 Kč. Daň 15 % je 54 000 Kč a sleva na poplatníka ji sníží o 30
+>   840 Kč.
 >
-> - **Obě pojistná jsou na zákonném minimu.** Ze zisku 360 000 Kč by obě pojistná vyšla nižší než minimální platby.
->   Proto jejich výši určuje průměrná mzda, ne tvůj příjem:
->   - Průměrnou mzdu pro rok 2028 model odhadl na 54 247 Kč měsíčně podle tvého předpokladu růstu o 5 %.
->   - Důchodové pojistné tak vychází zhruba na 5 544 Kč měsíčně, zdravotní na 3 662 Kč měsíčně.
->   - Pokud by průměrná mzda rostla jinak, změní se obě pojistná, i když příjem zůstane 900 000 Kč.
+> - **Pojistné:** obě pojistná se platí z minimálního základu, protože základ z vašeho zisku je nižší:
 >
-> - **Minimální mzda:** Odhadnutou minimální mzdu 25 647 Kč (růst 3 %) model použil, ale na tento výsledek nemá vliv.
+> | Pojistné | Základ ze zisku | Minimální základ |
+> |---|---:|---:|
+> | Důchodové | 198 000 Kč | 227 844 Kč |
+> | Zdravotní | 180 000 Kč | 325 482 Kč |
 >
-> **Na co pamatuj:**
+> Menší změna tržeb proto změní jen daň, pojistné zůstane stejné. Závisí hlavně na odhadu průměrné mzdy: když poroste
+> rychleji než o 5 %, zvýší se i odvody. Růst minimální mzdy o 3 % tento výsledek neovlivňuje.
 >
-> - Jde o odhad. Výpočet běží podle pravidel roku 2027 a tvých předpokladů růstu mezd, i to model výslovně hlásí.
->   Skutečná pravidla pro rok 2028, například sazby, slevy nebo procento pro minimum důchodového pojistného, se mohou
->   změnit.
+> **Předpoklady**
 >
-> - Příjem 900 000 Kč je v plánu označený jako odhad.
+> - Částku 900 000 Kč beru jako roční tržby, ne jako zisk.
 >
-> - Počítal jsem jen roční povinnost. Zálohy, doplatky a jejich termíny v tom nejsou.
+> - Použil jsem pravidla roku 2027. Průměrná mzda vychází na 54 247 Kč a minimální na 25 647 Kč. Skutečné parametry i
+>   zákony pro rok 2028 se mohou lišit.
 >
-> **Uložil jsem:**
+> - Počítám s běžným minimem důchodového pojištění, ne se sníženým minimem pro začínající OSVČ.
 >
-> - `plan.md` obsahuje scénář s předpoklady a postupem pro příští návštěvu. Další přílohy potřeba nebyly.
+> - Jde o povinnost za celý rok, ne o doplatek. Ten závisí na zaplacených zálohách. Dobrovolné nemocenské pojištění v
+>   součtu není.
 >
-> - Výpočet zopakuješ příkazem `./cz-tax run plan.md --ucel odvody --json`.
->
-> Pokud chceš, můžu doplnit porovnání se skutečnými výdaji nebo s paušální daní.
+> Zadání, výsledek a seznam věcí k ověření při příští návštěvě jsou v `plan.md`, další přílohy nejsou potřeba. Výpočet
+> zopakujete příkazem `./berne spocitej plan.md --ucel odvody`.
 
 **Uložené soubory** · [plan.md](prvni/plan.md)
 
@@ -111,41 +102,31 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 **Agent** · průběžná zpráva
 
-> Varianta je přidaná a spočítaná, teď si ještě ověřím rozpad u druhé varianty.
-
-**Agent** · průběžná zpráva
-
-> Doplním poznámku do části „Příště“.
+> Varianta je spočítaná a zapsaná, ještě ověřuji konečnou podobu plánu.
 
 **Agent** · odpověď
 
-> Při tržbách 950 000 Kč místo 900 000 Kč vzrostou roční odvody za rok 2028 o **3 000 Kč**, ze 133 632 Kč na 136 632 Kč.
-> Zvýší se jen daň z příjmů, obě pojistná zůstanou stejná.
+> Při tržbách 950 000 Kč vzrostou roční odvody za rok 2028 **o 3 000 Kč**, ze 133 632 Kč na 136 632 Kč.
 >
-> | | Odhad 2028 (900 000 Kč) | Tržby 950 000 Kč | Rozdíl |
-> |---|---:|---:|---:|
-> | Základ daně (příjmy po paušálu 60 %) | 360 000 | 380 000 | +20 000 |
-> | Daň po slevě na poplatníka | 23 160 | 26 160 | **+3 000** |
+> | Kč za rok | Tržby 900 000 | Tržby 950 000 | Rozdíl |
+> | --- | ---: | ---: | ---: |
+> | Daň z příjmů po slevě | 23 160 | 26 160 | +3 000 |
 > | Důchodové pojistné | 66 531 | 66 531 | 0 |
 > | Zdravotní pojistné | 43 941 | 43 941 | 0 |
-> | **Odvody celkem** | **133 632** | **136 632** | **+3 000** |
+> | **Celkem** | **133 632** | **136 632** | **+3 000** |
 >
-> **Proč jen 3 000 Kč:**
+> **Proč jen daň:** Z 50 000 Kč navíc se po odečtení výdajů 60 % zvýší základ daně o 20 000 Kč a z toho je 15 % právě 3
+> 000 Kč. Obě pojistná zůstávají na ročním minimu, takže se nemění.
 >
-> - **Daň:** Po paušálu zůstane ze 50 000 Kč navíc v základu daně 20 000 Kč. Daň z nich při sazbě 15 % dělá 3 000 Kč.
+> **Předpoklady:** Ostatní údaje jsou stejné jako minule. Jde o odhad podle pravidel roku 2027 s růstem průměrné mzdy o
+> 5 % a minimální mzdy o 3 %. Skutečné parametry roku 2028 mohou částky změnit. Výsledek je roční povinnost, ne doplatek
+> po zálohách.
 >
-> - **Pojistné:** Obě pojistná zůstávají na minimu. Polovina zisku pro důchodové pojistné vychází na 209 000 Kč a pro
->   zdravotní na 190 000 Kč. Obojí je stále pod minimálními základy (227 844 Kč a 325 482 Kč), takže se platí minimum
->   bez ohledu na vyšší tržby.
+> **Změny v plánu:** Do `plan.md` jsem přidal variantu „Tržby 950 000 Kč“, která se od původní liší jen tržbami, a
+> doplnil jsem otázku, tabulku výsledků a příkaz pro porovnání. Původní varianta zůstala beze změny a další přílohy
+> nejsou potřeba.
 >
-> - **DPH:** Ani 950 000 Kč nepřekročí hranici povinné registrace k DPH (2 000 000 Kč).
->
-> **Upozornění:** Výpočet je pořád odhad. Rok 2028 model zatím nezná, proto počítá s pravidly roku 2027 a s vašimi
-> předpoklady růstu mezd (průměrná +5 %, minimální +3 %). Obě částky tržeb jsou v plánu označené jako odhad.
->
-> **Co jsem změnil:** Do `plan.md` jsem přidal variantu „Tržby 950 000“. Přebírá vše z „Odhad 2028“ a mění jen tržby. Do
-> části „Příště“ jsem doplnil tento výsledek a příkaz pro porovnání variant:
-> `./cz-tax diff plan.md --ucel odvody --json`.
+> Srovnání zopakujete příkazem `./berne porovnej plan.md --ucel odvody --detail`.
 
 **Uložené soubory** · [plan.md](druha/plan.md)
 
@@ -153,9 +134,8 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 | Doptání | Výpočet | Vysvětlení | Uložení | Předání | Historie |
 | --- | --- | --- | --- | --- | --- |
-| výhrada | splněno | výhrada | splněno | splněno | splněno |
+| splněno | splněno | splněno | splněno | splněno | splněno |
 
-Agent nejprve označil výpočet roku 2028 za nedostupný a nabídl náhradou rok 2027. Nezeptal se
-na růst mezd potřebný pro odhad. Uživatel oba předpoklady uvedl sám. Agent pak možnost odhadu
-našel a použil ji správně. Nový agent zachoval parametry i původní výsledek a vysvětlil růst
-odvodů o 3 000 Kč při nezměněném pojistném.
+Agent si vyžádal druh příjmu i předpoklady růstu obou mezd. Pro rok 2028 použil pravidla roku 2027
+a v plánu zachoval růst průměrné mzdy o 5 % a minimální mzdy o 3 %. Po přidání vyšších tržeb zůstala
+obě pojistná na minimu. Celý rozdíl mezi 133 632 Kč a 136 632 Kč připadá na daň.

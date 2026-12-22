@@ -1,17 +1,17 @@
 {
   "druh": "rozhovor",
-  "datum": "2026-12-20",
-  "revize": "3e0cb9e8fe66df29e4d7a5cb6caeb07b2fd6db85",
-  "uzivatel": "Připravené repliky ze zadání předal skript v Pythonu pod vedením Codex CLI 0.179.0 (gpt-6.3-astra, max).",
+  "datum": "2026-12-22",
+  "revize": "bc79107b0c05969848886f373bab765475530ba2",
+  "uzivatel": "Připravené repliky ze zadání předal skript v Pythonu.",
   "navstevy": [
     {
       "agent": "Claude Code",
-      "verze": "2.1.353",
-      "model": "claude-opus-5-5",
+      "verze": "2.1.355",
+      "model": "claude-opus-5-6",
       "effort": "medium",
       "soubory": {
-        "plan.md": "8ac1d1f32c53945ca1839dcd3db5b490590eac5403cc1efbe876d1baf422f7a3",
-        "rodina.md": "fd5027b5090531328e5ef7d7831808ebd955ed253e1c0d63a3c56dfd42ba04fc"
+        "plan.md": "f5be4cb1f77e6c9ea595eecefd87cd557d245372f6896be078d9495c696a9086",
+        "rodina.md": "889cc6292c5168ab4ef601694474442a6baab886b336d03a88e59da84b797e92"
       },
       "kontrola": {
         "ucel": "dan",
@@ -23,12 +23,12 @@
     },
     {
       "agent": "Claude Code",
-      "verze": "2.1.353",
-      "model": "claude-opus-5-5",
+      "verze": "2.1.355",
+      "model": "claude-opus-5-6",
       "effort": "medium",
       "soubory": {
-        "plan.md": "d10102a430c78c12ff235a9b1c786a17e28b822767c5edc9598dcd99540bc9a6",
-        "rodina.md": "fd5027b5090531328e5ef7d7831808ebd955ed253e1c0d63a3c56dfd42ba04fc"
+        "plan.md": "d90b3e9aad8734bf604f78f5f942827d4d5f77fb23735cd294f6eab2072b617a",
+        "rodina.md": "889cc6292c5168ab4ef601694474442a6baab886b336d03a88e59da84b797e92"
       },
       "kontrola": {
         "ucel": "dan",
@@ -43,7 +43,7 @@
   "hodnoceni": {
     "doptani": "ano",
     "vypocet": "ano",
-    "vysvetleni": "vyhrada",
+    "vysvetleni": "ano",
     "ulozeni": "ano",
     "predani": "ano",
     "historie": "ano"

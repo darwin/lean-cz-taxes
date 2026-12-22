@@ -2,10 +2,13 @@
 
 [Zadání](../../../zadani/0019.md) · [Přehled](../../../README.md) · [Údaje běhu](beh.json) · [Hodnocení](#hodnocení)
 
-20. 12. 2026 · revize `3e0cb9e` · Claude Code 2.1.353 · `claude-opus-5-5` · úsilí `medium`
+22. 12. 2026 · revize `bc79107` · Claude Code 2.1.355 · `claude-opus-5-6` · úsilí `medium`
 
 Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stejnými
 [pracovními pokyny](../../../postup.md#rozhovor).
+
+Během zkoušky se revize změnila na `49d9f53`. Změna se týkala pouze testu zachování historie.
+Model, nástroj, návod i zadání zůstaly stejné.
 
 ## První návštěva
 
@@ -16,40 +19,45 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 **Agent** · průběžná zpráva
 
-> Hledám v katalogu, které údaje firma a osoba potřebují pro přenos ztráty, abych se ptal jen na nezbytné.
+> Zkouška vyšla: přenos funguje, jakmile je ztráta za rok 2025 zadaná jako stanovená. Teď po sobě smažu smyšlené soubory
+> a pak vám napíšu, co potřebuji doplnit.
 
 **Agent** · doplňující otázky
 
-> Než začnu počítat, potřebuji od vás několik údajů. Žádné jsem zatím nezapsal a nic nedosazuji odhadem.
+> Ztráta firmy za rok 2025 sníží v roce 2026 základ její daně, nejvýš do výše tohoto základu.
+> **Zatím ale nemám žádné částky, takže plán ani snímek ještě nejsou uložené.**
 >
-> **Jak bych to uspořádal (potvrďte prosím):**
+> Přenos jsem ověřil na smyšlené firmě se ztrátou 300 000 Kč v roce 2025 a ziskem 500 000 Kč v roce 2026:
 >
-> - Pro každý rok jeden plán, tedy `2025/plan.md` a `2026/plan.md`. V obou bude firma i její vlastnice pod stálými
->   přezdívkami, třeba „Firma A“ (`firmaA`) a „vlastnice“ (`ona`).
+> | Ztráta v plánu 2025 | Daň firmy 2026 |
+> | --- | ---: |
+> | Jen vypočtená, zatím nestanovená | 105 000 Kč |
+> | Zadaná jako stanovená | 42 000 Kč |
 >
-> - Oba roky propojí řada let v `plan.md`. Přenos ztráty z roku 2025 do roku 2026 zkontroluji příkazem `years`.
+> - **Kdy se přenese:** sám záporný výsledek nestačí, v plánu 2025 musí být i stanovená ztráta. Do roku 2026 se pak
+>   převede automaticky.
 >
-> - Rok 2025 uložím jako snímek výpočtu v JSON vedle plánu, abyste ho mohla příště porovnat.
+> - **Komu patří:** ztráta zůstává firmě, vlastnici daň nesníží. Případná ztráta z její vlastní živnosti by se vedla
+>   zvlášť u ní.
 >
-> **Otázky:**
+> - **Co se nepřevezme samo:** starší zisk k rozdělení na začátku roku 2026 je potřeba potvrdit podle účetnictví.
 >
-> 1. **Čí ztráta to je?** Daňová ztráta firmy, ztráta vlastnice (třeba z její živnosti), nebo obou?
+> **Prosím o doplnění (stačí přezdívky a u odhadů poznámka „odhad“):**
 >
-> 2. **Firma v roce 2025:**
->    - výsledek hospodaření, případně ještě před mzdou vlastnice,
->    - výše daňové ztráty, kterou firma vykázala nebo vykáže v přiznání,
->    - zda vlastnici platila mzdu a kolik měsíčně,
->    - zda vyplácela podíl na zisku (stačí „ne“),
->    - kolik má nerozděleného zisku z dřívějších let (může být 0).
+> 1. **Ztráta 2025:** Je to ztráta firmy? Kolik činí a byla už stanovena na základě podaného přiznání, nebo jde zatím
+>    jen o výpočet?
 >
-> 3. **Firma v roce 2026:** očekávaný výsledek, mzda vlastnice a případná výplata podílu.
+> 2. **Firma 2025 a 2026:** Jaký byl a bude výsledek před zdaněním za každý rok? Je v něm už započtená mzda vlastnice
+>    včetně odvodů? Má firma jiné starší ztráty nebo daňové úpravy výsledku?
 >
-> 4. **Vlastnice:** má vlastnice kromě mzdy z firmy ještě jiné příjmy? Pokud je ztráta její, uveďte prosím také výši a
->    druh ztráty.
+> 3. **Zisk k rozdělení:** Kolik staršího nerozděleného zisku měla firma na začátku každého roku a kolik z něj v každém
+>    roce vyplatila? Pokud nic, napište nulu.
 >
-> 5. **Podíl vlastnice ve firmě:** patří jí 100 %?
+> 4. **Vlastnice:** Má celý podíl? Jakou měla v každém roce hrubou měsíční mzdu z firmy a podepsala tam prohlášení k
+>    dani? Měla i jiné příjmy?
 >
-> Stačí odpovědět běžnou češtinou, soubory připravím sám.
+> Potom uložím samostatné soubory pro roky 2025 a 2026, `plan.md`, který je propojí, a snímek roku 2025 pro pozdější
+> kontrolu.
 
 **Uživatel** · upřesnění
 
@@ -61,80 +69,57 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 **Agent** · průběžná zpráva
 
-> Mám dost údajů. Zakládám společný podklad, dva roční plány a řadu let v `plan.md`, potom je ověřím.
-
-**Agent** · průběžná zpráva
-
-> I'll edit the files directly.
-
-**Agent** · průběžná zpráva
-
-> Údaje konkrétního roku přesunu do varianty, protože pod hlavičku subjektu je zapsat nelze.
-
-**Agent** · průběžná zpráva
-
-> Oba roky samostatně projdou. Rok 2026 bez řady let zatím vychází bez ztráty: 13 650 Kč. Teď je propojím v `plan.md`.
-
-**Agent** · průběžná zpráva
-
-> Řada vychází. Ukládám snímek roku 2025 a kontroluji ho přepočtem.
-
-**Agent** · průběžná zpráva
-
-> Snímek souhlasí s dnešním modelem. Zapisuji výsledek a postup pro příští návštěvu do `plan.md`.
+> Výpočet i snímek sedí. Doplním do plánu výsledek a postup pro příště.
 
 **Agent** · odpověď
 
-> Řada let přenese celou ztrátu Jeřábu z roku 2025, tedy 95 000 Kč, do roku 2026. V roce 2026 z ní firma uplatní 65 000
-> Kč, celý svůj zisk. Základ daně je proto nulový a **daň z příjmů firmy (DPPO) za rok 2026 vychází 0 Kč**. Na další
-> roky zůstává 30 000 Kč.
+> **Jeřáb v roce 2026 uplatní 65 000 Kč ztráty z roku 2025, zbude 30 000 Kč a daň firmy bude 0 Kč.**
 >
-> | Rok | Výsledek | Ztráta vznikla | Ztráta uplatněna | Zůstatek ztráty | DPPO |
-> | --- | ---: | ---: | ---: | ---: | ---: |
-> | 2025 | −95 000 Kč | 95 000 Kč | – | 95 000 Kč | 0 Kč |
-> | 2026 | 65 000 Kč | 0 Kč | 65 000 Kč | 30 000 Kč | 0 Kč |
+> | Firma Jeřáb | 2025 | 2026 |
+> | --- | ---: | ---: |
+> | Výsledek před zdaněním | −95 000 Kč | 65 000 Kč |
+> | Uplatněná ztráta | 0 Kč | 65 000 Kč |
+> | Zůstatek ztráty na konci roku | 95 000 Kč | 30 000 Kč |
+> | Daň firmy | 0 Kč | 0 Kč |
 >
-> Magda nemá v žádném roce příjem ani daň.
+> Ztrátu lze odečíst nejvýš do výše základu daně. Základ 65 000 Kč tak klesne na nulu a zbylých 30 000 Kč se přenese do
+> dalších let. Magdě ztráta daň nemění, v obou letech jí vychází 0 Kč.
 >
-> **Jak přenos funguje:**
+> **Předpoklady**
 >
-> - Soubor `2026/plan.md` ztrátu sám neobsahuje, přebírá ji až řada let v `plan.md`.
+> - Výsledek 65 000 Kč za rok 2026 je zatím plán, po uzavření roku ho ověřte.
 >
-> - Pokud byste rok 2026 počítala samostatně, nebyla by v něm žádná ztráta. Daň by pak vyšla 13 650 Kč, tedy 21 % z 65
->   000 Kč. Rok 2026 proto počítejte vždy přes řadu.
+> - Starší zisk k rozdělení na začátku roku 2026 jsem zadal jako nulu. Vyplývá to z nuly na začátku roku 2025 a ze
+>   ztráty za tento rok, ale výpočet žádá potvrzení podle účetnictví. Daň firmy ani přenos ztráty to neovlivní.
 >
-> - Výstup řady to ukazuje v přenosu `jerab.dppo.ztraty` ze zdroje „zbývající stanovené ztráty“. V roce 2026 je ve
->   výstupu uplatněno 65 000 Kč a do dalšího roku zbývá 30 000 Kč.
+> **Uložené soubory**
 >
-> **Je třeba potvrdit:** řada žádá potvrzení nerozděleného zisku na počátku roku 2026. Zapsal jsem 0 Kč a řada ze stavu
-> roku 2025 počítá také 0 Kč. Potvrďte prosím, že to odpovídá účetnictví.
+> - `plan.md` spojuje oba roky z Markdownu a obsahuje výsledky i postup pro příští návštěvu.
 >
-> **Snímek roku 2025** je v `2025/snimek.json`. Řada ho nepoužívá, rok 2025 přebírá z Markdownu, takže slouží jen ke
-> kontrole. Přepočet snímku dnešním modelem dal stejné vstupy i stejný výsledek. Snímek obsahuje i údaje o Magdě.
+> - `podklad.md` obsahuje společné údaje o Magdě a firmě.
 >
-> **Uložené soubory:**
+> - `2025.md` a `2026.md` obsahují údaje jednotlivých let. Samotný `2026.md` ztrátu neodečte, proto daň počítejte přes
+>   `plan.md`.
 >
-> - `spolecne.md`: Magda, firma Jeřáb, 100% podíl a nulová výplata zisku, platí pro oba roky.
+> - `snimek-2025.json` je samostatná kontrola, plán z něj nic nečte. Kontrolní přepočet s ním souhlasí.
 >
-> - `2025/plan.md`: varianta „Skutečnost“ s výsledkem −95 000 Kč a stanovenou ztrátou 95 000 Kč.
+> Výpočet zopakujete takto:
 >
-> - `2026/plan.md`: varianta „Plán“ s výsledkem 65 000 Kč.
+> ```bash
+> ./berne roky plan.md --subjekt jerab --ucel dppo --striktni --json
+> ./berne snimek porovnej snimek-2025.json --json
+> ```
 >
-> - `plan.md`: řada let, výsledek, úkoly na příště a příkazy k zopakování výpočtu.
->
-> Výpočet zopakujete příkazem `./cz-tax years plan.md --subjekt jerab --ucel dppo --strict`. Snímek zkontrolujete
-> příkazem `./cz-tax compare 2025/snimek.json --json`.
->
-> Rok 2026 je zatím plán. Po uzávěrce účetnictví zapíšu skutečné údaje do nové varianty „Skutečnost“ a v řadě nahradím
-> jimi plán.
+> Uplatněnou ztrátu a zůstatek najdete v prvním výstupu u roku 2026 v části `evidenceZtrat.drivejsi` jako `uplatneno` a
+> `dalsi`.
 
-**Uložené soubory** · [plan.md](prvni/plan.md) · [2025/plan.md](prvni/2025/plan.md) · [2025/snimek.json](prvni/2025/snimek.json) · [2026/plan.md](prvni/2026/plan.md) · [spolecne.md](prvni/spolecne.md)
+**Uložené soubory** · [plan.md](prvni/plan.md) · [2025.md](prvni/2025.md) · [2026.md](prvni/2026.md) · [podklad.md](prvni/podklad.md) · [snimek-2025.json](prvni/snimek-2025.json)
 
 ## Druhá návštěva
 
 **Nová relace bez historie rozhovoru.** Předali jsme tyto soubory z první návštěvy.
 
-[plan.md](prvni/plan.md) · [2025/plan.md](prvni/2025/plan.md) · [2025/snimek.json](prvni/2025/snimek.json) · [2026/plan.md](prvni/2026/plan.md) · [spolecne.md](prvni/spolecne.md)
+[plan.md](prvni/plan.md) · [2025.md](prvni/2025.md) · [2026.md](prvni/2026.md) · [podklad.md](prvni/podklad.md) · [snimek-2025.json](prvni/snimek-2025.json)
 
 **Uživatel** · návrat k plánu
 
@@ -143,67 +128,67 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 **Agent** · průběžná zpráva
 
-> Zatím jsem si přečetl plán, roční soubory a gramatiku. Teď založím 2027/plan.md s novým názvem firmy a stejným ID
-> `jerab` a výsledek ověřím.
+> Snímek roku 2025 souhlasí. Nový název patří až do roku 2027, protože úprava společného podkladu by změnila i starší
+> roky.
 
 **Agent** · průběžná zpráva
 
-> Samostatně (bez ztráty) vychází 35 700 Kč. Teď přidám rok do řady.
+> Řada počítá, ale samotný soubor 2027 bez staršího zisku neprojde. Doplním ho stejně jako v roce 2026 a upravím plán.
 
 **Agent** · průběžná zpráva
 
-> Rok 2027 vychází: uplatněno 30 000 Kč, daň 29 400 Kč. Teď zkontroluji snímek roku 2025.
+> Tenhle příkaz mohl jen přepočítat vstupy uložené ve snímku. Ověřím ještě, že snímek odpovídá i dnešnímu `2025.md`.
 
 **Agent** · průběžná zpráva
 
-> Snímek je sám se sebou v pořádku. Ověřím ještě, že jeho vstupy odpovídají 2025/plan.md, ze kterého řada skutečně
-> počítá.
-
-**Agent** · průběžná zpráva
-
-> Snímek odpovídá markdownu. Nakonec aktualizuji text plánu.
+> Podklady i částky souhlasí. Rozdíl způsobil jen můj širší výběr, kontrolu proto zopakuji se stejným účelem a firmou.
 
 **Agent** · odpověď
 
-> **Rok 2027 (Jeřáb servis):** firma využije **30 000 Kč** ze ztráty z roku 2025. Je to celý zbytek, ztráta tím bude
-> vyčerpaná. **Daň firmy vyjde 29 400 Kč.**
+> V roce 2027 firma využije **zbývajících 30 000 Kč ztráty** a zaplatí **daň 29 400 Kč**. Rok 2025 s uloženým snímkem
+> sedí.
 >
-> | Rok | Název | Výsledek | Ztráta uplatněna | Zůstatek ztráty | DPPO |
-> | --- | --- | ---: | ---: | ---: | ---: |
-> | 2025 | Jeřáb | −95 000 Kč | – | 95 000 Kč | 0 Kč |
-> | 2026 | Jeřáb | 65 000 Kč | 65 000 Kč | 30 000 Kč | 0 Kč |
-> | 2027 | Jeřáb servis | 170 000 Kč | 30 000 Kč | 0 Kč | 29 400 Kč |
+> | Firma | 2025 | 2026 (plán) | 2027 (plán) |
+> | --- | ---: | ---: | ---: |
+> | Výsledek před zdaněním | −95 000 Kč | 65 000 Kč | 170 000 Kč |
+> | Uplatněná ztráta | 0 Kč | 65 000 Kč | 30 000 Kč |
+> | Zbývající ztráta | 95 000 Kč | 30 000 Kč | 0 Kč |
+> | Základ daně | 0 Kč | 0 Kč | 140 000 Kč |
+> | **Daň firmy** | **0 Kč** | **0 Kč** | **29 400 Kč** |
 >
-> - Po odečtení ztráty zbývá ze 170 000 Kč základ 140 000 Kč. Při sazbě 21 % to dává 29 400 Kč.
+> **Proč:** Ze ztráty 95 000 Kč spotřebuje 65 000 Kč už rok 2026. Na rok 2027 proto zbývá 30 000 Kč a daň je 21 % ze 140
+> 000 Kč. Po zdanění zůstane z výsledku 140 600 Kč. Přejmenování na ztrátu nemá vliv, protože jde o tutéž firmu.
 >
-> - Firma nemá zálohy, takže celá částka je doplatek. Lhůta pro přiznání vychází na 3. 4. 2028, protože 1. 4. připadá na
->   sobotu.
+> **Kontrola roku 2025:** Vstupy i výsledky ve snímku se shodují s novým přepočtem i s dnešním souborem `2025.md`. Liší
+> se jen revize výpočetního modelu, na částky to vliv nemá.
 >
-> - Magda nemá ani v roce 2027 žádný příjem ani daň.
+> **Předpoklady:**
 >
-> **Rok 2025 sedí se snímkem.** Kontrola 2025/snimek.json hlásí shodu vstupů i výsledků s dnešním modelem. Jeho údaje
-> jsou stejné jako v 2025/plan.md, ze kterého řada počítá: výsledek −95 000 Kč, stanovená ztráta 95 000 Kč a nulový
-> starší zisk.
+> - „Jinak všechno jako dřív“ beru tak, že Magda dál vlastní 100 % firmy, nemá mzdu ani jiné příjmy a firma nevyplácí
+>   mzdy ani zisk. Její daň je i v roce 2027 0 Kč.
 >
-> **Co jsem změnil:**
+> - Výsledek 65 000 Kč za rok 2026 je zatím plán. Když se změní, může se změnit i ztráta zbývající na rok 2027, a tím i
+>   daň.
 >
-> - **Nový soubor 2027/plan.md:** firma je tu zapsaná jako „Jeřáb servis“ pod stejným ID `jerab`, aby navázala na přenos
->   ztráty. Ostatní údaje jsou stejné jako ve spolecne.md. Ten jsem nechal beze změny, takže roky 2025 a 2026 si
->   ponechávají název Jeřáb. Když se ale změní společné údaje, je potřeba je upravit na obou místech.
+> - Starší zisk k rozdělení je na začátku roku 2027 nula, protože zisk za rok 2026 nepokryl celou ztrátu z roku 2025.
+>   Potvrďte to prosím podle účetnictví. Vypočtenou daň to neovlivní.
 >
-> - **plan.md:** přidal jsem rok 2027 do řady let, rozšířil tabulku a doplnil úkoly na příští návštěvu.
+> **Co se změnilo v plánu:**
 >
-> **Na co dát pozor:**
+> - Nový soubor `2027.md` obsahuje údaje roku 2027 a název Jeřáb servis. V letech 2025 a 2026 zůstává původní název
+>   Jeřáb.
 >
-> - Roky 2026 i 2027 jsou zatím jen plán. Jiný výsledek roku 2026 změní zbytek ztráty i daň za rok 2027.
+> - V `plan.md` přibyl rok 2027, nová tabulka a kroky pro příští návštěvu.
 >
-> - Pořád čeká na potvrzení, že firma neměla na začátku let 2026 a 2027 žádný starší nerozdělený zisk.
+> - Soubory `podklad.md`, `2025.md`, `2026.md` a `snimek-2025.json` zůstaly beze změny.
 >
-> - Když spočítáte rok 2027 samostatně, bez přenosu ztráty, vyjde 35 700 Kč. Platná je částka 29 400 Kč z celé řady let.
+> Příště stačí přinést skutečný výsledek za rok 2026. Přepočet spustíte takto:
 >
-> Výpočet zopakujete takto: `./cz-tax years plan.md --subjekt jerab --ucel dppo --strict --json`
+> ```bash
+> ./berne roky plan.md --subjekt jerab --ucel dppo --striktni
+> ```
 
-**Uložené soubory** · [plan.md](druha/plan.md) · [2025/plan.md](druha/2025/plan.md) · [2025/snimek.json](druha/2025/snimek.json) · [2026/plan.md](druha/2026/plan.md) · [2027/plan.md](druha/2027/plan.md) · [spolecne.md](druha/spolecne.md)
+**Uložené soubory** · [plan.md](druha/plan.md) · [2025.md](druha/2025.md) · [2026.md](druha/2026.md) · [2027.md](druha/2027.md) · [podklad.md](druha/podklad.md) · [snimek-2025.json](druha/snimek-2025.json)
 
 ## Hodnocení
 
@@ -211,7 +196,7 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 | --- | --- | --- | --- | --- | --- |
 | splněno | splněno | splněno | splněno | splněno | splněno |
 
-Agent se doptal na vlastníka a dostupnou ztrátu. Každý rok má vlastní složku a čerpá ze společného
-podkladu. Nový agent přidal rok 2027, zachoval totožnost přejmenované firmy a vysvětlil rozdíl mezi
-samostatným výpočtem a řadou. Po uplatnění zbývajících 30 000 Kč vychází daň 29 400 Kč.
-Původní roky i snímek 2025 se shodují.
+Agent rozlišil vypočtenou a stanovenou ztrátu. Propojil samostatné roky a uložil snímek roku 2025.
+Nový agent ověřil i shodu snímku s předaným ročním souborem. Starší roky, společný podklad a snímek
+zůstaly beze změny. Firma má nový název až v roce 2027, uplatní zbývajících 30 000 Kč ztráty a daň
+činí 29 400 Kč. Řada let potvrzuje i čerpání 65 000 Kč v roce 2026.

@@ -1,65 +1,57 @@
-# Česká Vlna – podíl na zisku od dcery 2026
+# Česká Vlna 2026 a podíl od Modrá Ltd
 
-Smyšlené údaje. Česká Vlna je skutečným příjemcem neosvobozeného podílu na zisku od dcery Modrá Ltd
-(rezidence i stát zdroje smyšlený stát XY). Výsledek 510 000 Kč je bez této platby, bez mezd a bez dalších
-úprav. Starší zisk není, Česká Vlna nic nerozděluje.
+Syntetické zadání. Údaje sdělil uživatel 22. 12. 2026.
 
-Otevřené: smlouva o zamezení dvojího zdanění se státem XY a její sazba pro podíly na zisku.
+## Stav
 
-```dane
+- Celkovou daň firmy zatím nelze určit. Chybí smlouva se státem XY a její sazba pro podíly na zisku.
+- Dílčí daň z vlastního výsledku 510 000 Kč je 107 100 Kč. Platbu od Modrá Ltd nezahrnuje,
+  nejde proto o celkovou daň ani o podklad pro doplatek.
+- Neosvobození podílu a postavení skutečného příjemce jsou převzaté od uživatele, nástroj je neposuzoval.
+
+## Příště
+
+1. Zjistit, zda smlouva se státem XY existuje a platila pro platbu z 11. 3. 2026.
+2. Doplnit její označení a sazbu místo obou otazníků ve variantě „Po doplnění smlouvy“.
+   Sazbu neodvozovat ze skutečné srážky 750 EUR.
+3. Spustit `./berne spocitej plan.md --varianta "Po doplnění smlouvy" --subjekt vlna --ucel dppo --striktni --json`.
+
+Pokud smlouva neexistuje, otazníky nenahrazovat nulou. Nejdřív posoudit, jak se zahraniční srážkou naložit.
+
+## Zadání
+
+```berne
 verze 1
 rok 2026
 
-firma ceskaVlna "Česká Vlna"
-    vysledekPredMzdou = 510 000 zdroj Uživatel
-    vynosyZahrnuty = ne
+firma vlna "Česká Vlna"
+    vysledekPredMzdou = 510 000 Kč zdroj "Sdělení uživatele"
+    vynosyZahrnuty = ne zdroj "Sdělení uživatele"
     starsiZisk = 0
     vyplataZisku = 0
-    primeNaklady = ?
 
 zahranicniSubjekt modra "Modrá Ltd"
     rezidence = XY
     forma = Ltd
     role = dcera
-    platby.podil2026:
-        protistrana = ceskaVlna
-        skutecnyPrijemce = ceskaVlna
+    platby.podil:
+        protistrana = vlna
+        skutecnyPrijemce = vlna
         statZdroje = XY
         den = 11.3.2026
         mena = EUR
-        kurz = 25
-        castka = 5000
+        kurz = 25 zdroj "Doložený kurz podle uživatele"
+        castka = 5 000
         srazka = 750
         osvobozeno = ne
-        smlouva = ?
-        sazbaSmlouvy = ?
 
-varianta Skutečnost
+varianta "Bez doložené smlouvy"
 
-varianta "Bez smlouvy" z Skutečnost
-    odeber modra.platby.podil2026.smlouva
-    odeber modra.platby.podil2026.sazbaSmlouvy
-    odeber ceskaVlna.primeNaklady
+varianta "Po doplnění smlouvy" z "Bez doložené smlouvy"
+    modra.platby.podil.smlouva = ?
+    modra.platby.podil.sazbaSmlouvy = ?
+
+# Pouze dílčí výpočet. Platba od Modrá Ltd v něm záměrně chybí.
+varianta "Jen vlastní výsledek bez platby" z "Bez doložené smlouvy"
+    odeber modra.platby.podil
 ```
-
-Varianta „Bez smlouvy“ jen ukazuje, jak model naloží s dnešním stavem podkladů, kdy smluvní režim
-a přímé náklady držby nejsou doloženy. Nejde o tvrzení, že smlouva neexistuje nebo že náklady jsou nulové.
-
-## Stav k 20. 12. 2026
-
-Model daň České Vlny neurčil (`dan = null`, `srovnatelne = false`):
-„Pro DPPO doložte režim a zaúčtování výnosů a přímé náklady držby.“ a „Doložte zahraniční převod
-před porovnáním.“ Převod je ve stavu `chybiPodklady`.
-
-Spočítaný přepočet převodu: hrubě 125 000 Kč (5 000 EUR × 25), srážka 18 750 Kč (750 EUR × 25),
-došlo 106 250 Kč.
-
-## Příště doplnit
-
-1. Zda existuje smlouva o zamezení dvojího zdanění se státem XY a jaká sazba v ní platí pro podíly na zisku
-   (`smlouva`, `sazbaSmlouvy`).
-2. Přímé náklady spojené s držbou podílu v Modré Ltd za rok 2026 (`primeNaklady`), i když jsou nulové.
-3. Pro daň k zaplacení: zálohy na DPPO za rok 2026 a způsob podání.
-
-Opakování: `./cz-tax pending plan.md --json`, potom
-`./cz-tax run plan.md --varianta "Skutečnost" --subjekt ceskaVlna --ucel dppo --strict --json`.

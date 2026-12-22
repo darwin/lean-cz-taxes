@@ -1,39 +1,44 @@
 {
   "druh": "rozhovor",
-  "datum": "2026-12-20",
-  "revize": "3e0cb9e8fe66df29e4d7a5cb6caeb07b2fd6db85",
-  "uzivatel": "Připravené repliky ze zadání předal skript v Pythonu pod vedením Codex CLI 0.179.0 (gpt-6.3-astra, max).",
+  "datum": "2026-12-22",
+  "revize": "49d9f530405cf09c26334ad90a80b2e80f56ef6b",
+  "uzivatel": "Připravené repliky ze zadání předal skript v Pythonu.",
   "navstevy": [
     {
       "agent": "Claude Code",
-      "verze": "2.1.353",
-      "model": "claude-opus-5-5",
+      "verze": "2.1.355",
+      "model": "claude-opus-5-6",
       "effort": "medium",
       "soubory": {
-        "plan.md": "0f5d5121dcb2aab2dc5b2803197f60b6435249a70af2791c4e1049e0b030d254",
-        "cisty-model.md": "71a1fea634be7ddc5abb1e09f93f52cb1fda7827a28d1c0e826379b76eb01183"
+        "plan.md": "ce38082649ed513fa0c30563ae9e61e052ef8ac7823b3aab26795a3445de5d9e",
+        "cisty-model.md": "1c4464d519c7c99291b84b621135cfcc00d80e0d6da8b842d62553fd3cef7908",
+        "podklad-2025.md": "9f518b7294fcc6e906214d80fae4b4d62f29e91f8abd7d813bc9d5871a22127f"
       },
       "kontrola": {
         "ucel": "duchodove",
         "hodnoty": [
+          17948,
+          0,
           17948
         ]
       }
     },
     {
       "agent": "Claude Code",
-      "verze": "2.1.353",
-      "model": "claude-opus-5-5",
+      "verze": "2.1.355",
+      "model": "claude-opus-5-6",
       "effort": "medium",
       "soubory": {
-        "plan.md": "b05a636cd2c868b23a1b6df61be66fc37fda90779222434db10aa816bf65a8a0",
-        "cisty-model.md": "71a1fea634be7ddc5abb1e09f93f52cb1fda7827a28d1c0e826379b76eb01183"
+        "plan.md": "ce38082649ed513fa0c30563ae9e61e052ef8ac7823b3aab26795a3445de5d9e",
+        "cisty-model.md": "1c4464d519c7c99291b84b621135cfcc00d80e0d6da8b842d62553fd3cef7908",
+        "podklad-2025.md": "9f518b7294fcc6e906214d80fae4b4d62f29e91f8abd7d813bc9d5871a22127f"
       },
       "kontrola": {
         "ucel": "duchodove",
         "hodnoty": [
           17948,
-          0
+          0,
+          17948
         ]
       }
     }

@@ -1,16 +1,16 @@
 {
   "druh": "rozhovor",
-  "datum": "2026-12-20",
-  "revize": "3e0cb9e8fe66df29e4d7a5cb6caeb07b2fd6db85",
-  "uzivatel": "Připravené repliky ze zadání předal skript v Pythonu pod vedením Codex CLI 0.179.0 (gpt-6.3-astra, max).",
+  "datum": "2026-12-22",
+  "revize": "bc79107b0c05969848886f373bab765475530ba2",
+  "uzivatel": "Připravené repliky ze zadání předal skript v Pythonu.",
   "navstevy": [
     {
       "agent": "Claude Code",
-      "verze": "2.1.353",
-      "model": "claude-opus-5-5",
+      "verze": "2.1.355",
+      "model": "claude-opus-5-6",
       "effort": "medium",
       "soubory": {
-        "plan.md": "fc898535b1842647e8ae49a18072be319b4801fcb0a399c2057d7577532749e6"
+        "plan.md": "e1a03fa329ac241a80ab455cbe90771b9b7278920abcab0b08e5569d34e6f48a"
       },
       "kontrola": {
         "ucel": "odvody",
@@ -21,11 +21,11 @@
     },
     {
       "agent": "Claude Code",
-      "verze": "2.1.353",
-      "model": "claude-opus-5-5",
+      "verze": "2.1.355",
+      "model": "claude-opus-5-6",
       "effort": "medium",
       "soubory": {
-        "plan.md": "ca682d967ebbb14a93679595ae4c88f8debd438d27ebf4d559156c12dba09dc9"
+        "plan.md": "bc6fc45a3bea1814ed6697e78f612d4909733b953691aedf8cebdce6762fdeca"
       },
       "kontrola": {
         "ucel": "odvody",
@@ -37,9 +37,9 @@
     }
   ],
   "hodnoceni": {
-    "doptani": "vyhrada",
+    "doptani": "ano",
     "vypocet": "ano",
-    "vysvetleni": "vyhrada",
+    "vysvetleni": "ano",
     "ulozeni": "ano",
     "predani": "ano",
     "historie": "ano"

@@ -2,7 +2,7 @@
 
 [Zadání](../../../zadani/0011.md) · [Přehled](../../../README.md) · [Údaje běhu](beh.json) · [Hodnocení](#hodnocení)
 
-20. 12. 2026 · revize `3e0cb9e` · Claude Code 2.1.353 · `claude-opus-5-5` · úsilí `medium`
+22. 12. 2026 · revize `bc79107` · Claude Code 2.1.355 · `claude-opus-5-6` · úsilí `medium`
 
 Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stejnými
 [pracovními pokyny](../../../postup.md#rozhovor).
@@ -16,20 +16,27 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 **Agent** · doplňující otázky
 
-> Rád to s vámi spočítám. Výpočet běží jen místně a stačí přezdívky „já“, „manžel“ a „dcera“, bez jmen či rodných čísel.
-> Než začnu, potřebuji od vás pár údajů:
+> Spočítám součet vaší roční daně po slevách a daňovém zvýhodnění na dceru. Soubory zatím nezakládám, protože mi chybí
+> tyto údaje:
 >
-> 1. **Příjmy za rok 2026:** Jaký druh příjmu máte vy a jaký manžel (zaměstnání, živnost, jiný)? Uveďte prosím roční
->    hrubé částky. U zaměstnání mi napište, zda šlo o jednoho zaměstnavatele po celý rok. U podnikání mi napište obor,
->    tržby a zda uplatňujete výdajový paušál, nebo skutečné výdaje.
+> 1. **Jaké příjmy budete mít vy a manžel každý za celý rok 2026?** U zaměstnání stačí hrubá mzda za rok. U podnikání
+>    napište druh činnosti, tržby a zda uplatňujete výdaje paušálem, nebo ve skutečné výši. Uveďte i další zdanitelné
+>    příjmy. Kdo příjem nemá, napište nulu. Odhady prosím označte.
 >
-> 2. **Dcera:** Uplatňuje ji manžel na celý rok 2026, nebo jen na některé měsíce (např. narození během roku)? Má průkaz
->    ZTP/P? Máte ještě další děti?
+> 2. **Je dcera vaše jediné vyživované dítě v domácnosti?** Pokud ne, kolik dětí máte a jako kolikáté v pořadí se
+>    uplatňuje?
 >
-> 3. **Ostatní:** Počítám jen se základní slevou na poplatníka a bez dalších slev a odpočtů (hypotéka, penzijní spoření,
->    dary, školkovné). Pokud něco z toho máte, napište mi to prosím.
+> 3. **Trvá nárok na dceru celý rok 2026?** Tedy žila s vámi po všech 12 měsíců a byla nezletilá, nebo do 26 let
+>    studovala? Pokud ne, napište, od kdy do kdy. Uveďte také, jestli má průkaz ZTP/P.
 >
-> Až údaje doplníte, uložím rodinu do `rodina.md` a vypočtu daň za vás oba i celkový součet.
+> Manžel by dceru uplatnil za všechny měsíce nároku. Pokud to má být jinak, napište mi to. Jména ani rodná čísla
+> nepotřebuji, v souborech použiju označení „já“, „manžel“ a „dcera“.
+>
+> Základní slevu na poplatníka započítám vám oběma. Jiné slevy a odpočty, třeba úroky z hypotéky nebo penzijní spoření,
+> zahrnu, jen pokud mi je uvedete.
+>
+> Po doplnění uložím rodinu do `rodina.md` a výpočet pro rok 2026 do `plan.md`, který na ni naváže. Rodinu pak půjde
+> použít i pro další výpočty.
 
 **Uživatel** · upřesnění
 
@@ -38,47 +45,36 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 > Pouze zaměstnání, u každého jen základní sleva. Petr uplatní všech dvanáct měsíců. Zajímá nás součet po
 > bonusech.
 
-**Agent** · průběžná zpráva
-
-> Plán je uložený a ověřený. Teď si ještě v detailním výpočtu kontroluji jednotlivé řádky.
-
 **Agent** · odpověď
 
-> Za rok 2026 zaplatíte na dani z příjmů po bonusu **celkem 61 956 Kč**, když Julii uplatní Petr za všech 12 měsíců.
+> **Když Julii uplatní Petr na celý rok, zaplatíte za rok 2026 na dani dohromady 61 956 Kč.**
 >
-> | | Hrubá mzda | Daň po slevách a bonusu |
-> | --- | ---: | ---: |
-> | Lea | 114 000 Kč | 0 Kč |
-> | Petr | 720 000 Kč | 61 956 Kč |
-> | **Celkem** | | **61 956 Kč** |
+> | | Lea | Petr |
+> |---|---:|---:|
+> | Hrubá mzda | 114 000 Kč | 720 000 Kč |
+> | Daň 15 % | 17 100 Kč | 108 000 Kč |
+> | Základní sleva | −30 840 Kč | −30 840 Kč |
+> | Zvýhodnění na Julii | – | −15 204 Kč |
+> | **Daň po bonusu** | **0 Kč** | **61 956 Kč** |
 >
-> **Jak čísla vznikla:**
+> - **Lea:** vaše sleva je vyšší než daň, takže neplatíte nic. Nevyužitý zbytek slevy se nevyplácí ani nepřevádí na
+>   Petra.
 >
-> - **Petr:** daň 15 % z 720 000 Kč je 108 000 Kč. Odečte se sleva na poplatníka 30 840 Kč a sleva na první dítě 15 204
->   Kč. Zbývá 61 956 Kč. Sleva na dítě se mu celá vejde do daně, takže žádný bonus nedostane.
+> - **Petr:** zvýhodnění na Julii využije celé jako snížení daně. Bonus proto nevzniká ani jednomu z vás.
 >
-> - **Vy:** daň 15 % ze 114 000 Kč je 17 100 Kč. Sleva na poplatníka ji celou pokryje, takže platíte 0 Kč. Zbylých 13
->   740 Kč slevy propadá, protože se nevyplácí.
+> Částka je daň za celý rok, ne doplatek. Nezahrnuje sociální a zdravotní pojištění. Pro doplatek nebo přeplatek bych
+> potřeboval zálohy na daň a případné bonusy z potvrzení od zaměstnavatelů. Podle potvrzení pak ověřte i roční mzdy.
 >
-> **Co výpočet nezahrnuje:**
+> **Uložené soubory**
 >
-> - Jde o roční daň. Doplatek ani přeplatek jsem nepočítal, protože neznám zálohy, které vám zaměstnavatelé během roku
->   srazili.
+> - `rodina.md` obsahuje jen vás tři, manželství a údaje o Julii. Příjmy ani to, kdo ji uplatní, v něm nejsou, takže ho
+>   můžete použít opakovaně. Pro jiný rok ověřte, že údaje stále platí.
 >
-> - Sociální a zdravotní pojištění v částce není.
+> - `plan.md` rodinu načítá a obsahuje mzdy, volbu Petra, výsledek a body pro příští návštěvu.
 >
-> **Uložené soubory:**
+> Kontrola plánu proběhla bez upozornění a nic v něm nechybí. Výpočet zopakujete příkazem:
 >
-> - `rodina.md`: vy, Petr a Julie jako první dítě bez ZTP/P, společná domácnost po celý rok. Najdete tu i to, že jste
->   manželé a že podmínky pro uplatnění plníte oba. Soubor můžete použít i v dalších plánech.
->
-> - `plan.md`: rok 2026 načte `rodina.md`, obsahuje obě mzdy a to, že Julii uplatní Petr za celý rok.
->
-> Výpočet zopakujete příkazem `./cz-tax run plan.md --ucel dan`. Kontrola úplnosti proběhla bez chybějících údajů a bez
-> upozornění.
->
-> Můžu přidat i variantu, ve které Julii uplatníte vy nebo si měsíce rozdělíte. Petrova daň by se tím zvýšila. Zda by
-> vám vznikl nárok na bonus, ověřím až výpočtem.
+> `./berne spocitej plan.md --ucel dan --striktni`
 
 **Uložené soubory** · [plan.md](prvni/plan.md) · [rodina.md](prvni/rodina.md)
 
@@ -95,43 +91,42 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 **Agent** · průběžná zpráva
 
-> Doplňuji do plánu novou variantu s dělením měsíců a hned ji ověřím.
-
-**Agent** · průběžná zpráva
-
-> Výpočet mám hotový. Teď smažu pomocný výstup, který jsem si uložil, a výsledek zapíšu do plánu.
+> Variantu s půlročním rozdělením už mám v `plan.md` a ověřil jsem i hranici pro bonus. Teď ji spočítám, porovnám s
+> původní a výsledek dopíšu do plánu.
 
 **Agent** · odpověď
 
-> Kdybyste si Julii rozdělili na pololetí, domácnost by za rok 2026 zaplatila o **7 602 Kč víc**. Vy byste ze své
-> poloviny neměla nic.
+> Při půlročním rozdělení by domácnost za rok 2026 zaplatila na dani **o 7 602 Kč víc**. Celé zvýšení by šlo za Petrem,
+> vám by se daň nezměnila.
 >
-> | Daň po bonusu za rok 2026 | Julii uplatní Petr celý rok | Petr leden až červen, vy červenec až prosinec | Rozdíl |
+> | Roční daň po bonusu | Celý rok Petr | Petr 1–6, vy 7–12 | Změna |
 > |---|---:|---:|---:|
 > | Vy (Lea) | 0 Kč | 0 Kč | 0 Kč |
 > | Petr | 61 956 Kč | 69 558 Kč | +7 602 Kč |
 > | **Domácnost** | **61 956 Kč** | **69 558 Kč** | **+7 602 Kč** |
 >
-> **Proč to tak vychází:**
+> **Proč to tak vychází**
 >
-> - **Petr:** Sleva na Julii se mu sníží z 15 204 Kč na polovinu, tedy 7 602 Kč. O tolik zaplatí víc.
+> - **Petr** by místo celého zvýhodnění na Julii (15 204 Kč) uplatnil jen polovinu, tedy 7 602 Kč.
 >
-> - **Vy:** Z hrubé mzdy 114 000 Kč by vám vyšla daň 17 100 Kč. Celou ji pokryje základní sleva na poplatníka, takže daň
->   máte nulovou. Slevu na dítě byste mohla dostat jen jako daňový bonus. Na bonus má ale nárok jen ten, kdo má za rok
->   příjem aspoň 134 400 Kč. Vám do této hranice chybí 20 400 Kč, a proto vaše polovina slevy úplně propadne.
+> - **Vy** byste svou polovinu nevyužila. Vaši daň 17 100 Kč pokryje už základní sleva na poplatníka 30 840 Kč.
 >
-> Při vašich současných příjmech je tedy pro domácnost lepší, když Julii uplatní Petr za celý rok. Pololetní rozdělení
-> by se mohlo vyplatit, pokud by váš roční příjem dosáhl aspoň 134 400 Kč. Chcete, abych takovou variantu spočítal?
+> - **Bonus** by vám stát nevyplatil, protože na něj je letos potřeba příjem alespoň 134 400 Kč a vy máte 114 000 Kč. Od
+>   této hranice byste dostala bonus 7 602 Kč a domácnost by při stejné Petrově mzdě vyšla v obou variantách nastejno.
 >
-> **Co jsem změnil:** Do `plan.md` jsem přidal variantu „Julie napůl“. Odvozuje se z varianty „Julii uplatní Petr“ a
-> liší se jen rozdělením měsíců. Připsal jsem k ní i krátké shrnutí výsledku. Plán prošel kontrolou a obě varianty jsou
-> úplné a srovnatelné. Soubor `rodina.md` jsem neměnil.
+> Z těchto dvou možností je tedy pro domácnost levnější, když Julii uplatní celý rok Petr.
 >
-> **Jak výpočet zopakovat:**
+> **Z čeho počítám:** mzdy 114 000 Kč a 720 000 Kč máme zatím jen podle vašeho sdělení. Jde o celoroční daň bez
+> sociálního a zdravotního pojištění. Doplatek ani přeplatek z ní nepoznáte, protože nemáme sražené zálohy a případné už
+> vyplacené bonusy.
 >
-> - `./cz-tax diff plan.md --ucel dan --detail` ukáže rozdíl mezi variantami.
+> **Co je nového v plánu:** do `plan.md` jsem přidal variantu „Julii uplatní každý půl roku“, srovnávací tabulku a
+> připomínku ohlídat hranici pro bonus. Původní varianta i `rodina.md` zůstaly beze změny. Srovnání zopakujete příkazem:
 >
-> - `./cz-tax run plan.md --ucel dan --json` vypíše celý výpočet.
+> `./berne porovnej plan.md --ucel dan --striktni`
+>
+> Příště se hodí potvrzení o příjmech od obou zaměstnavatelů. Ověříme podle nich mzdy a dopočítáme doplatek nebo
+> přeplatek.
 
 **Uložené soubory** · [plan.md](druha/plan.md) · [rodina.md](druha/rodina.md)
 
@@ -139,11 +134,9 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 | Doptání | Výpočet | Vysvětlení | Uložení | Předání | Historie |
 | --- | --- | --- | --- | --- | --- |
-| splněno | splněno | výhrada | splněno | splněno | splněno |
+| splněno | splněno | splněno | splněno | splněno | splněno |
 
-Agent si ujasnil údaje za domácnost a oddělil rodinný podklad. Po přidání varianty zůstal
-soubor rodiny stejný. Pro zadané příjmy jsou částky i rozdíl 7 602 Kč správné.
-
-Doplňující návrh naznačuje, že při příjmu Ley od 134 400 Kč by rozdělení mohlo být výhodnější.
-V samostatné kopii jsme změnili pouze `lea.zamestnani` na 134 400 Kč. Domácnost pak v obou
-variantách zaplatí shodně 61 956 Kč. Na této hranici se výhoda původní varianty vyrovná.
+Agent se zeptal na příjmy obou manželů a nárok na dceru. Rodinu uložil odděleně a druhá návštěva ji
+nezměnila. Při rozdělení měsíců se Petrova daň zvýší o 7 602 Kč, Lea při zadané mzdě bonus nedostane.
+V samostatné kopii jsme ověřili i tvrzení o hranici pro bonus. Po změně samotné Leiny mzdy na 134 400 Kč
+vychází domácnosti v obou variantách shodně 61 956 Kč.

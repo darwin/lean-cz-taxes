@@ -1,36 +1,52 @@
-# Plán: mzda a zahraniční dividenda za rok 2026
+# Modelový příklad: mzda a zahraniční dividenda 2026
 
-Modelová situace se syntetickými údaji. Jde o českého daňového rezidenta, který investuje soukromě.
+Otázka: jaká je roční česká daň ze mzdy a dividendy ze státu A?
 
-Zahrnuto:
+## Zadání (22. 12. 2026)
 
-- mzda 600 000 Kč za rok 2026 od jednoho českého zaměstnavatele, prohlášení podepsané,
-- hrubá dividenda ze státu A 100 000 Kč v obecném základu, v zahraničí strženo 15 000 Kč,
-- prostý zápočet se smluvním limitem 15 %, všechny částky v Kč potvrdil uživatel,
-- jen základní sleva na poplatníka.
+- Český daňový rezident, investuje soukromě.
+- Hrubá mzda za rok 2026 je 600 000 Kč, jeden český zaměstnavatel, podepsané prohlášení.
+- Hrubá dividenda ze státu A je 100 000 Kč, sražená zahraniční daň 15 000 Kč.
+- Dividenda je v obecném základu. Uživatel potvrdil prostý zápočet, smluvní limit 15 % a částky v Kč.
+- Uplatní se jen základní sleva na poplatníka, žádné další slevy ani odpočty.
 
-Nezahrnuto: opce a futures u zahraničního brokera. Daň za ně model zatím nepočítá, výsledek tedy není
-celková daň za rok 2026. Akcie se v roce 2026 neprodávaly. Zálohy sražené zaměstnavatelem nejsou zadané,
-takže doplatek ani přeplatek nelze určit.
-
-Opakování výpočtu: `./cz-tax run plan.md --ucel dan --json`
-
-Příště:
-
-1. Doplnit opce a futures. Buď posouzené roční úhrny, nebo dvě skupiny, nebo jednotlivé události kontraktů.
-2. Pro doplatek doplnit sražené zálohy podle potvrzení od zaměstnavatele.
-3. Případně porovnat dividendu v samostatném základu jako novou variantu.
-
-```dane
+```berne
 verze 1
 rok 2026
-varianta Mzda a dividenda
-    zamestnani = 600000 zdroj Uživatel
-    kapital.ostatni = 100000 zdroj "Uživatel, hrubá dividenda ze státu A"
+varianta "Mzda a dividenda"
+    zamestnani = 600 000 Kč zdroj "Zadání uživatele"
+    kapital.ostatni = 100 000 Kč zdroj "Zadání uživatele"   # hrubá dividenda ze státu A
     zapocetZahranicniDane:
-        - stat = A
+        - stat = "A"
           zaklad = obecny
-          prijem = 100000
-          dan = 15000
-          sazbaSmlouvy = 15
+          prijem = 100 000 Kč zdroj "Zadání uživatele"
+          dan = 15 000 Kč zdroj "Zadání uživatele"
+          sazbaSmlouvy = 15 %
 ```
+
+## Co v příkladu není
+
+- Opce a futures na výslovné přání uživatele. Příklad proto není celková daň za rok 2026.
+- Akcie uživatel neprodával.
+- Zálohy sražené zaměstnavatelem. Bez nich nelze určit doplatek ani přeplatek.
+- Sociální a zdravotní pojištění.
+
+## Výsledek k 22. 12. 2026
+
+Roční česká daň v příkladu: **59 160 Kč**.
+
+| Krok | Kč |
+| --- | ---: |
+| Základ daně 600 000 + 100 000 | 700 000 |
+| Daň 15 % | 105 000 |
+| Základní sleva na poplatníka | −30 840 |
+| Zápočet daně ze státu A | −15 000 |
+| **Roční daň** | **59 160** |
+
+Srážka 15 000 Kč se započetla celá. Výpočet zopakuje `./berne spocitej plan.md --ucel dan --striktni`.
+
+## Příště
+
+1. Pro doplatek nebo přeplatek doplnit sražené zálohy z potvrzení zaměstnavatele (`platbyDane.srazeneZalohy`).
+2. Pro celkovou daň zpracovat opce a futures z výpisu k 31. 12. 2026. Přidat je jako novou variantu
+   a tento příklad zachovat.

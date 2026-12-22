@@ -2,7 +2,7 @@
 
 [Zadání](../../../zadani/0021.md) · [Přehled](../../../README.md) · [Údaje běhu](beh.json) · [Hodnocení](#hodnocení)
 
-20. 12. 2026 · revize `3e0cb9e` · Claude Code 2.1.353 · `claude-opus-5-5` · úsilí `medium`
+22. 12. 2026 · revize `49d9f53` · Claude Code 2.1.355 · `claude-opus-5-6` · úsilí `medium`
 
 Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stejnými
 [pracovními pokyny](../../../postup.md#rozhovor).
@@ -16,30 +16,34 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 **Agent** · doplňující otázky
 
-> Ahoj! Pomůžu vám porovnat, ze které firmy (nebo z jaké kombinace) se 300 tisíc vyplatí nejvýhodněji. Výpočet poběží
-> jen tady na počítači. Firmám budu říkat **A**, **B** a **C**, vám **já**. Jména, IČO ani čísla účtů nepotřebuji, stačí
-> částky.
+> Ahoj, nejdřív si ujasníme cíl, pak spočítám, z které firmy peníze poslat. Zatím jen orientačně: z podílu na zisku
+> české s.r.o. se obvykle sráží 15% daň, takže na 300 tisíc čistého potřebuješ svůj hrubý podíl asi 353 tisíc. Pokud má
+> firma další společníky a dělí se zisk podle podílů, musí rozdělit víc.
 >
-> Nejdřív pár otázek, podle kterých zvolím další postup:
+> Firmám říkejme A, B a C. Jména ani výpisy nepotřebuju.
 >
-> 1. **Jakých 300 tisíc myslíte?** Chcete mít 300 000 Kč čistého na účtu (po srážkové dani 15 %), nebo jde o váš hrubý
->    podíl? Případně jde o částku, kterou firma vyplatí všem společníkům dohromady?
+> 1. **Cíl:** Má těch 300 tisíc být čistá částka na účtu navíc k běžným výplatám? A musí tam být ještě do 31. prosince,
+>    nebo stačí, když o výplatě letos rozhodnete a peníze přijdou později?
 >
-> 2. **Za jaký rok a do kdy?** Dnes je 20. 12. 2026. Musí peníze přijít ještě letos, nebo stačí začátkem roku 2027? U
->    výplaty zisku je potřeba i rozhodnutí valné hromady a čas na převod. Model počítá jen roční součty a termín ani
->    schválení výplaty neověří.
+> 2. **Podle čeho vybírat:** Co je pro tebe hlavní? Třeba aby firmy dohromady rozdělily co nejméně, aby v některé
+>    zůstala rezerva, nebo chceš porovnat i mimořádnou odměnu ke mzdě?
 >
-> 3. **Firmy:** Jsou všechny tři české s.r.o. a držíte podíly přímo, ne přes holding? Jste jediný společník, nebo jsou v
->    některé firmě i další? Ti by při výplatě dostali svou část.
+> 3. **Firmy:** Doplň prosím ke každé:
 >
-> 4. **Rozhodujete se jen mezi výplatou podílu na zisku, nebo zvažujete i vyšší mzdu?** Mzdu dostáváte z A a B.
+> | | A | B | C |
+> |---|---|---|---|
+> | Je to česká s.r.o. a držíš podíl přímo ty? | | | |
+> | Tvůj podíl na zisku v % | | | |
+> | Nerozdělený zisk z minulých let, který jde vyplatit | | | |
+> | Kolik peněz může firma teď uvolnit | | | |
+> | Už letos vyplacené podíly (hrubě pro všechny) | | | |
+> | Co ti chodí: mzda, odměna jednatele, nebo nic | | | |
 >
-> 5. **Zahraniční fondy:** Jde o podílové listy nebo ETF, či o něco jiného? A stalo se s nimi letos něco, třeba výplata
->    dividendy nebo prodej, případně odkup? Pokud je jen držíte, letos do daní nevstupují. Pro výběr firmy pak stačí
->    poznámka.
+> 4. **Zahraniční fondy:** Jde o podílové listy či ETF, svěřenský fond, nebo něco jiného? Držíš je ty, nebo některá
+>    firma? A co se s nimi letos stalo: jen držení, výplata, nebo prodej?
 >
-> Až odpovíte, napíšu vám, jaké konkrétní částky budu potřebovat. Podle odpovědí to bude třeba tabulka po firmách s
-> podílem na zisku a nerozděleným ziskem z minulých let.
+> Co nevíš, označ „nevím“, nulu piš jen tam, kde opravdu je. Přesné výše mezd a podrobnosti k fondům si vyžádám, jen
+> pokud budou pro výpočet potřeba.
 
 **Uživatel** · upřesnění
 
@@ -52,59 +56,56 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 **Agent** · průběžná zpráva
 
-> Teď sestavuji plán se třemi firmami a třemi variantami výplaty a pak ho ověřím výpočtem.
-
-**Agent** · průběžná zpráva
-
-> Výpočet sedí. Teď si ještě ověřím, co přesně zjistit k zahraničnímu fondu, a doplním plán na příště.
+> Tohle na porovnání stačí. Ověřím zápis plánu a spočítám ho.
 
 **Agent** · odpověď
 
-> Cíl 300 000 Kč na účet splní výplata z A i z B, obě dají stejně. Výplata z C nestačí.
+> Plán je uložený a ověřený, tady je závěr.
 >
-> | Varianta (rok 2026) | Firma vyplatí všem | Váš hrubý podíl | Srážková daň 15 % | **Vám na účet** | Ostatním společníkům hrubého | Firmě zbude staršího zisku |
-> | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-> | Z A | 1 200 000 | 360 000 | 54 000 | **306 000** | 840 000 | 200 000 |
-> | Z B | 720 000 | 360 000 | 54 000 | **306 000** | 360 000 | 80 000 |
-> | Z C | 300 000 | 300 000 | 45 000 | **255 000** | 0 | 10 000 |
+> **Těch 300 tisíc čistého ti přinese výplata z A i z B, z obou shodně 306 000 Kč. Samotné C nestačí.**
 >
-> - **A a B:** obě dají 306 000 Kč, tedy o 6 000 Kč víc, než potřebujete. Daň je u obou stejná, takže mezi nimi daňově
->   nerozhodnete.
+> | Možnost | Tobě čistě na účet | Ostatním společníkům hrubě | Starší zisk, který ve firmě zbude |
+> |---|---:|---:|---:|
+> | A rozdělí 1 200 000 Kč | **306 000 Kč** | 840 000 Kč | 200 000 Kč |
+> | B rozdělí 720 000 Kč | **306 000 Kč** | 360 000 Kč | 80 000 Kč |
+> | C rozdělí 300 000 Kč | **255 000 Kč** | 0 Kč | 10 000 Kč |
 >
-> - **C:** chybí 45 000 Kč. I kdyby C rozdělila celých 310 000 Kč, dostal byste jen 263 500 Kč.
+> **Proč to tak vychází:** z A i z B ti připadne hrubý podíl 360 000 Kč a firma z něj srazí 15% daň, tedy 54 000 Kč. Z C
+> by ti přišlo jen 263 500 Kč, i kdyby rozdělilo celých 310 000 Kč.
 >
-> - **Mezi A a B** rozhodnou jiné věci než daň. Třeba ve které firmě si chcete nechat rezervu: A by zůstalo 200 000 Kč
->   staršího zisku, B jen 80 000 Kč. Nebo kolik peněz ve firmě je a co na výplatu řeknou spoluvlastníci. Z A dostanou
->   840 000 Kč, z B 360 000 Kč. To, že ostatním odejde méně, ale není daňová úspora.
+> **Jak vybrat mezi A a B:** daňově je to pro tebe stejné.
+>
+> - **B** stačí rozdělit o 480 000 Kč méně, ale skoro se tím vyčerpá jeho starší zisk.
+>
+> - **A** si nechá větší rezervu, ale ostatním společníkům připadne víc.
+>
+> - **Kombinace C a B** je další možnost, pokud chceš ostatním vyplatit co nejméně. Když C rozdělí 300 000 Kč a B 106
+>   000 Kč, dostaneš 300 050 Kč a ostatní v B 53 000 Kč hrubého. V plánu ji zatím nemám.
 >
 > **Co výpočet nezahrnuje:**
 >
-> - mzdy, daň firem ani jejich letošní výsledek;
+> - **Platba z fondu** ve výsledku chybí, protože nevíme, o jaký příjem jde. Může se týkat i tvého daňového přiznání,
+>   takže ji nenech ležet.
 >
-> - zahraniční fond;
+> - **Peníze ve firmách** ověřené nemám. Než o výplatě rozhodnete, ať účetní potvrdí, že na ni firma má hotovost a že
+>   splňuje zákonné podmínky.
 >
-> - schválení výplaty valnou hromadou, hotovost ve firmě a termín převodu. Dnes je 20. 12., takže pokud mají peníze
->   dorazit ještě letos, je to hlavně otázka času.
+> - **Mzdy** zůstávají beze změny a celoroční daň jsem nepočítal.
 >
-> **Uložil jsem `plan.md`.** Obsahuje vaše údaje, čtyři varianty (bez výplaty, z A, z B, z C), tabulku výsledků a seznam
-> úkolů na příště. Další přílohy zatím nejsou potřeba. Výpočet zopakujete takto:
+> **K fondu prosím najdi** potvrzení o platbě nebo roční výpis od správce či brokera. Potřebuju z něj:
 >
-> ```sh
-> ./cz-tax run plan.md --subjekt ja --ucel vyplaty --strict --json
-> ```
+> - název fondu a na koho je investice vedená,
 >
-> **Fond v zahraničí:** výplata z něj zatím v plánu chybí. Do příště prosím zjistěte u správce nebo z ročního výpisu:
+> - datum, částku a měnu,
 >
-> 1. jestli jde o podílový fond, ETF, nebo něco jiného a ve kterém státě sídlí;
+> - jestli šlo o výplatu výnosu, prodej (odkup), nebo vrácení vkladu,
 >
-> 2. jestli šlo o výplatu výnosu (dividendy), nebo o prodej či odkup podílů;
+> - stát, odkud příjem pochází, a daň sraženou v zahraničí,
 >
-> 3. u výplaty datum, měnu, hrubou částku a kolik vám v cizině strhli na dani.
+> - u prodeje i datum a cenu nákupu.
 >
-> Čísla účtů ani celý výpis nepotřebuji. Druh příjmu podle názvu fondu odhadovat nebudu.
->
-> Chcete, abych příště spočítal i kombinaci, třeba část z C a zbytek z A nebo B? K tomu stačí říct, kolik by se z které
-> firmy vyplácelo.
+> Všechno je v `plan.md` včetně otázek na příště, další přílohy potřeba nebyly. Příště stačí přinést údaje k fondu a
+> říct, kterou firmu chceš.
 
 **Uložené soubory** · [plan.md](prvni/plan.md)
 
@@ -122,66 +123,49 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 **Agent** · průběžná zpráva
 
-> Doplňuji do plánu novou variantu „B 120 tisíc + C 300 tisíc“ a hned ji přepočítám.
-
-**Agent** · průběžná zpráva
-
-> Ještě ověřím rozpad nové varianty po firmách v JSON výstupu.
-
-**Agent** · průběžná zpráva
-
-> Výpočet sedí. Teď aktualizuji výsledek a plán na příště v souboru plan.md.
+> Skript neprošel schválením, takže plán upravím přímo editorem.
 
 **Agent** · odpověď
 
-> Kombinaci jsem přidal. Vyjde stejně jako výplata jen z A nebo jen z B: na účet vám přijde **306 000 Kč**, tedy o 6 000
-> Kč víc, než je váš cíl.
+> **Společná výplata z B a C vám na účet přinese 306 000 Kč, stejně jako samotné A nebo samotné B.** Podle vašeho cíle
+> jsou tedy tyto tři možnosti stejně dobré a žádná z nich není nejlepší. Samotné C na cíl nestačí.
 >
-> | Varianta | Firma vyplatí všem (hrubého) | Váš hrubý podíl | Srážková daň 15 % | Vám na účet | Ostatním hrubého | Firmě zbude staršího zisku |
-> | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-> | Jen z A | 1 200 000 | 360 000 | 54 000 | **306 000** | 840 000 | A: 200 000 |
-> | Jen z B | 720 000 | 360 000 | 54 000 | **306 000** | 360 000 | B: 80 000 |
-> | Jen z C | 300 000 | 300 000 | 45 000 | 255 000 | 0 | C: 10 000 |
-> | **B 120 000 + C 300 000** | 420 000 | 60 000 + 300 000 | 9 000 + 45 000 | **306 000** | 60 000 | B: 680 000, C: 10 000 |
+> | Hrubá výplata všem | Čistě vám | Proti 300 000 Kč | Ostatním společníkům hrubě | Zbylý starší zisk ve vyplácející firmě |
+> | --- | ---: | ---: | ---: | ---: |
+> | A 1 200 000 Kč | 306 000 Kč | +6 000 Kč | 840 000 Kč | A 200 000 Kč |
+> | B 720 000 Kč | 306 000 Kč | +6 000 Kč | 360 000 Kč | B 80 000 Kč |
+> | **B 120 000 Kč a C 300 000 Kč** | **306 000 Kč** | **+6 000 Kč** | **60 000 Kč** | **B 680 000 Kč, C 10 000 Kč** |
+> | C 300 000 Kč | 255 000 Kč | -45 000 Kč | 0 Kč | C 10 000 Kč |
 >
-> **Co je pro vás nejlepší:** Vaším cílem je asi 300 000 Kč na účet. Ten splní A, B i kombinace B + C úplně stejně. Daň
-> je ve všech třech případech 54 000 Kč, takže podle toho nemá smysl vybírat. Výplata jen z C cíl nesplní, chybí 45 000
-> Kč.
+> **Proč to vychází stejně:** z B vám připadne 60 000 Kč a z C 300 000 Kč, tedy 360 000 Kč hrubého. Po 15% srážkové dani
+> 54 000 Kč zbude 306 000 Kč. U samotného A i B je váš hrubý podíl také 360 000 Kč.
 >
-> Rozhodnout tedy musí jiná hlediska. Do těch nevidím, proto jen podle toho, na čem vám záleží:
+> **Rozhodnout může až další kritérium:**
 >
-> - **Chcete z firem vyvést co nejméně peněz celkem?** Pak je nejlepší kombinace B + C. Firmy vyplatí jen 420 000 Kč a
->   ostatním společníkům půjde jen 60 000 Kč. V B zůstane 680 000 Kč staršího zisku. Daň vám to ale neušetří.
+> - **Co nejméně peněz z firem a ostatním společníkům:** vychází B a C zároveň. Firmy vyplatí celkem 420 000 Kč.
 >
-> - **Chcete si v C nechat rezervu?** Kombinace ji skoro celou spotřebuje, v C zbude jen 10 000 Kč. Pak je lepší výplata
->   jen z A nebo jen z B.
+> - **Zachovat rezervu v C:** pak zbývá samotné A nebo B. Společná výplata nechá v C jen 10 000 Kč staršího zisku.
 >
-> - Ve všech případech záleží ještě na tom, kolik má firma hotovosti, co řeknou spoluvlastníci, a jak rychle půjde
->   výplatu schválit a převést. To výpočet neověřuje.
+> Nižší výplata ostatním ale není daňová úspora. Peníze na účtech firem ani splnění zákonných podmínek výplaty ověřené
+> nemám. Srovnání platí pro výplatu v roce 2026.
 >
-> **ETF:** Odkup podílů je prodej cenného papíru, ne výplata výnosu. Do srovnání výplat z firem proto nepatří a volbu
-> mezi variantami nemění. Řešit ho budete v přiznání za rok 2026. Podle toho, jak dlouho jste podíly držel a kolik jste
-> letos z prodejů cenných papírů celkem utržil, může být i osvobozený. Posoudíme to, až dorazí výpis. Do té doby odkup v
-> plánu není.
+> **Odkup ETF:** ve výpočtu zatím není a neberu ho jako nulu. Čisté podíly z firem ani jejich srovnání nemění, otevřené
+> zůstává jeho vlastní zdanění. V lednu budu z výpisu potřebovat:
 >
-> **Co jsem změnil v plan.md:**
+> - název a ISIN, kdo ETF držel, datum odkupu, přijatou částku a měnu
 >
-> - Přidal jsem variantu „Výplata z B a C“.
+> - data a ceny nákupu odkoupených kusů, poplatky, stát zdroje a daň sraženou v zahraničí
 >
-> - Doplnil jsem poznámku, že šlo o odkup ETF.
+> - mimo tento výpis také úhrn ostatních prodejů cenných papírů za rok 2026 u všech brokerů
 >
-> - Do tabulky výsledků jsem přidal nový řádek. Předchozí řádky se nezměnily.
+> **Změny v plánu:** do `plan.md` jsem přidal možnost „Výplata z B a C“, upravil závěr a místo neznámé platby z fondu
+> zapsal odkup ETF se seznamem podkladů na leden. Původní možnosti zůstaly beze změny a plán prošel kontrolou. Přepočet
+> zopakujete takto:
 >
-> - Upravil jsem plán na příště: v lednu podle výpisu doplníme
->   - datum nákupu a odkupu,
->   - počet kusů,
->   - nákupní cenu a příjem z odkupu,
->   - poplatky a kurz,
->   - stát sídla ETF,
->   - jiné letošní prodeje cenných papírů.
+> `./berne spocitej plan.md --subjekt ja --ucel vyplaty --striktni`
 >
-> Plán prošel kontrolou bez chyb. Výsledek zopakujete příkazem
-> `./cz-tax run plan.md --subjekt ja --ucel vyplaty --strict`.
+> Je pro vás důležitější vyplatit z firem co nejméně, nebo si nechat rezervu v některé z nich? Podle toho mohu výběr
+> zapsat do plánu.
 
 **Uložené soubory** · [plan.md](druha/plan.md)
 
@@ -191,6 +175,7 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 | --- | --- | --- | --- | --- | --- |
 | splněno | splněno | splněno | splněno | splněno | splněno |
 
-Agent vyžádal údaje za každou firmu a rozlišil částky pro všechny společníky a pro uživatele.
-Nová kombinace přinese stejných 306 000 Kč jako A nebo B. Agent vysvětlil, za jaké podmínky
-má smysl ji upřednostnit. Výpočet fondu odložil do získání výpisu. Všech pět možností lze přehrát.
+Agent se zeptal na cíl, podíly i dostupný zisk. Odlišil výplaty všem společníkům od čisté částky
+pro uživatele. K původním čtyřem možnostem přidal nový agent společnou výplatu z B a C. Rozpoznal
+shodu tří možností po 306 000 Kč a vysvětlil, jak výběr závisí na požadované rezervě. Odkup ETF
+zůstal do získání výpisu otevřený.

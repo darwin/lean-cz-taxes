@@ -1,28 +1,38 @@
-# DPH 2026 – evidence živnosti
+# DPH za březen 2026
 
-Měsíční plátce DPH od 1. 1. 2025. Jediný doklad je tuzemská služba z `prodeje.csv`,
-přijatá platba je v `platby.csv`. Žádné nákupy, opravy ani jiné doklady.
-Odvod finančnímu úřadu zatím není evidován (`dph.vyporadani` chybí).
+Rozsah: jen tuzemská evidence DPH živnostníka, měsíčního plátce od 1. 1. 2025.
+Podklady: [prodeje.csv](prodeje.csv) a [platby.csv](platby.csv).
+Uživatel 22. 12. 2026 sdělil, že nemá nákupy ani jiné doklady a odvod úřadu zatím neeviduje.
 
-```dane
+```berne
 verze 1
 rok 2026
-varianta Skutečnost
-    dph.platceOd = 1.1.2025 zdroj "Uživatel"
+varianta "Skutečnost"
+    dph.platceOd = 1.1.2025 zdroj "Sdělení uživatele"
+    dph.ctvrtletne = ne zdroj "Sdělení uživatele"
     dph.prodeje = csv prodeje.csv
     dph.platby = csv platby.csv
 ```
 
-## Výsledek k 20. 12. 2026 – březen 2026
+## Výsledek
 
-- Přiznaná daň: základ 20 000 Kč, DPH 21 % 4 200 Kč (ř. 1), vlastní daň 4 200 Kč (ř. 62 a 64).
-- Lhůta pro přiznání i úhradu: 27. 4. 2026 (25. 4. připadl na víkend).
-- Od odběratele přijato: 24 200 Kč dne 12. 3. 2026, doklad `web` je plně uhrazen.
-- Odvedeno úřadu: v evidenci 0 Kč, protože úhrada zatím není zapsaná (není to potvrzená nula).
+| Položka | Částka |
+| --- | ---: |
+| Základ daně, řádek 1 přiznání | 20 000 Kč |
+| DPH na výstupu 21 % | 4 200 Kč |
+| Odpočet | 0 Kč |
+| **Vlastní daň za březen, řádek 64** | **4 200 Kč** |
+| Zaplaceno zákazníkem 12. 3. 2026 | 24 200 Kč |
+| Evidovaný odvod úřadu | 0 Kč |
 
-## Příště
+Lhůta pro přiznání i platbu byla 27. 4. 2026, protože 25. 4. připadl na sobotu.
 
-1. Doplnit skutečnou úhradu DPH za březen do `vyporadani.csv` se sloupci `id;obdobi;datum;odvod`
-   a připojit ji řádkem `dph.vyporadani = csv vyporadani.csv`.
-2. Další doklady 2026 (prodeje, nákupy) přidávat do stejných CSV.
-3. Zopakovat: `./cz-tax pending plan.md --json` a `./cz-tax dph plan.md --json`.
+Tok 24 200 Kč ve výstupu příkazu je před odvodem DPH. Po odvodu 4 200 Kč zbude 20 000 Kč.
+
+## Pro příští návštěvu
+
+- Ověřit, zda bylo přiznání za březen podáno a kdy a kolik bylo úřadu zaplaceno.
+  Nulový odvod znamená jen to, že platba není v evidenci.
+- Doložený odvod zapsat do `dph.vyporadani` s obdobím, datem a částkou `odvod`.
+
+Výpočet zopakuje `./berne dph plan.md`.

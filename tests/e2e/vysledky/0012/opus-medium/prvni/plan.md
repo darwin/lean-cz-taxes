@@ -1,43 +1,71 @@
-# Úroky ze dvou hypoték a daň domácnosti za rok 2026
+# Dvě hypotéky v domácnosti Oty a Ivy, rok 2026
 
-Manželé Ota a Iva žijí ve společné domácnosti a mají jen mzdy, nemají děti. Každý uplatňuje
-základní slevu na poplatníka. Obě hypotéky slouží k bytovým potřebám splňujícím podmínky
-a úroky se platily celý rok 2026.
+Ota a Iva jsou manželé, mají společnou domácnost a žádné děti. Každý má jen mzdu a základní slevu
+na poplatníka. Obě bytové potřeby podle nich splňují podmínky a oba úvěry běžely celý rok.
 
-- Dům: smlouva uzavřena 5. 5. 2019, dlužníkem je jen Ota, uplatňuje všech 210 000 Kč úroků.
-- Byt: smlouva uzavřena 6. 2. 2023, dlužníci jsou oba, 170 000 Kč úroků dělí rovným dílem.
-
-Zdroj: údaje uživatele z 20. 12. 2026. Sražené zálohy zatím neznáme, proto plán počítá roční
-daň, ne doplatek ani přeplatek.
-
-```dane
+```berne
 verze 1
 rok 2026
 
-osoba ota "Ota"
-    zamestnani = 900000
-osoba iva "Iva"
-    zamestnani = 216000
+osoba ota Ota
+    zamestnani = 900 000 zdroj "Sdělení uživatele"
 
-domacnost rodina "Domácnost"
+osoba iva Iva
+    zamestnani = 216 000 zdroj "Sdělení uživatele"
+
+domacnost rodina "Ota a Iva"
     clenove: ota iva
     manzele: ota iva
 
+# Dům: dlužníkem je jen Ota.
 hypoteka dum "Dům"
     domacnost = rodina
     dluznici: ota
-    uroky = 210000
-    obstaranoDne = 5.5.2019
-    poradi = 1
+    uroky = 210 000 zdroj "Sdělení uživatele"
+    urokyMesicu = 12
     uplatnuje = ota
+    obstaranoDne = 5.5.2019 zdroj "Sdělení uživatele"
+    poradi = 1
 
+# Byt: dlužníky jsou oba.
 hypoteka byt "Byt"
     domacnost = rodina
     dluznici: ota iva
-    uroky = 170000
-    obstaranoDne = 6.2.2023
-    poradi = 2
+    uroky = 170 000 zdroj "Sdělení uživatele"
+    urokyMesicu = 12
     uplatnuje = rovnymDilem
+    obstaranoDne = 6.2.2023 zdroj "Sdělení uživatele"
+    poradi = 2
 
-varianta "Skutečnost"
+varianta "Byt napůl"
+
+varianta "Byt jen Ota" z "Byt napůl"
+    byt.uplatnuje = ota
 ```
+
+## Výsledek k 22. 12. 2026
+
+Zadání uživatele je „Byt napůl“. Variantu „Byt jen Ota“ přidal agent jen pro srovnání, nikdo ji zatím nezvolil.
+
+| | Byt napůl | Byt jen Ota |
+| --- | ---: | ---: |
+| Uznané úroky z domu | 210 000 Kč | 210 000 Kč |
+| Uznané úroky z bytu | 90 000 Kč | 90 000 Kč |
+| Odpočet Oty | 255 000 Kč | 300 000 Kč |
+| Odpočet Ivy | 45 000 Kč | 0 Kč |
+| Daň Oty | 65 910 Kč | 59 160 Kč |
+| Daň Ivy | 0 Kč | 1 560 Kč |
+| **Daň dohromady** | **65 910 Kč** | **60 720 Kč** |
+
+Přechodné ustanovení souběh starého a nového limitu výslovně neřeší. Model podle metodiky Finanční
+správy uznává nové úvěry do 150 000 Kč a všechny úvěry dohromady do 300 000 Kč.
+
+Zopakování výpočtu:
+
+    ./berne porovnej plan.md --subjekt rodina --ucel dan --striktni
+
+## Příště
+
+- Nahradit částky úroků a mezd údaji z potvrzení bank a zaměstnavatelů.
+- Potvrdit, kdo uplatní úroky z bytu.
+- Pro doplatek nebo přeplatek doplnit sražené zálohy na daň.

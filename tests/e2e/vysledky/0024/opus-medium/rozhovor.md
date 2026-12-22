@@ -2,12 +2,12 @@
 
 [Zadání](../../../zadani/0024.md) · [Přehled](../../../README.md) · [Údaje běhu](beh.json) · [Hodnocení](#hodnocení)
 
-20. 12. 2026 · revize `3e0cb9e` · Claude Code 2.1.353 · `claude-opus-5-5` · úsilí `medium`
+22. 12. 2026 · revize `bc79107` · Claude Code 2.1.355 · `claude-opus-5-6` · úsilí `medium`
 
 Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stejnými
 [pracovními pokyny](../../../postup.md#rozhovor).
 
-Upřesnění zahrnuje i údaje a obě přílohy z [rozhovoru 0023](../../../zadani/0023.md) podle pokynů v zadání.
+Upřesnění zahrnuje i údaje a obě přílohy ze [zadání 0023](../../../zadani/0023.md).
 
 ## První návštěva
 
@@ -17,46 +17,47 @@ Upřesnění zahrnuje i údaje a obě přílohy z [rozhovoru 0023](../../../zada
 > v jedné ze svých firem. U dvou skupin opcí ještě řeším, jestli patří k sobě. Musím to rozhodnout už teď,
 > abych si vybral výplatu?
 
+**Agent** · průběžná zpráva
+
+> Než se začnu ptát, ověřím, které údaje výpočet skutečně potřebuje.
+
 **Agent** · doplňující otázky
 
-> Krátce: **teď to rozhodnout nemusíte.** Spočítám obě varianty seskupení opcí a pro každou najdu výplatu, která vám
-> letos přidá aspoň 250 000 Kč čistého. Když v obou vyjde stejná výplata, můžete si ji zvolit hned a o seskupení
-> rozhodnout později. Musí to ale platit i u obou způsobů zaokrouhlení podle formulářů. Kdyby každá varianta vedla k
-> jiné výplatě, je potřeba seskupení posoudit dřív. Tento výpočet o přiznání nerozhoduje, to vyřešíte až při jeho
-> podání.
+> **Nejspíš to teď rozhodovat nemusíte.** Spočítám obě možnosti, tedy opce jako jeden celek i každou skupinu zvlášť.
+> Když v obou vyjde nejlépe stejná výplata, můžete ji zvolit hned a opce dořešit až pro přiznání. Když se výsledek bude
+> lišit, ukážu vám, na čem to závisí. Bez částek to zatím slíbit nemůžu.
 >
-> Ještě jedna věc kvůli termínu: dnes je 20. 12. a jde o letošní peníze. Model spočítá roční částky, ale neověří, že
-> peníze opravdu dorazí do konce roku. Neověří ani schválení výplaty zisku, to, zda je přípustná, ani to, jestli má
-> firma dost hotovosti.
+> **Nejdřív prosím upřesněte cíl:**
 >
-> Firmám budu říkat A a B a vám „já“. Jména ani čísla účtů nepotřebuji. Abych mohl počítat, potřebuji tohle:
+> 1. Je těch 250 000 Kč navíc **proti stavu, kdy si už letos nic dalšího nevyplatíte**? Mají to být peníze po všech
+>    daních i s ročním vyúčtováním, nebo hlavně částka na účtu do 31. prosince?
 >
-> 1. **Výchozí stav:** Proti čemu má být těch 250 000 Kč navíc? Předpokládám, že proti letošnímu roku bez nové výplaty.
->    Máte kromě firem a opcí ještě jiné příjmy?
+> 2. Podle čeho mám vybírat, když cíl splní víc možností? Například aby firmy
+>    **rozdělily co nejméně zisku všem společníkům dohromady**, nebo aby je to celkově stálo co nejméně včetně mezd a
+>    odvodů.
 >
-> 2. **Firmy:** Za každou firmu mi pošlete:
->    - váš podíl na zisku (nemusí se rovnat podílu na kapitálu),
->    - kolik staršího zisku je k dispozici,
->    - zda mají firmy i jiné společníky.
+> **Potom potřebuji tyto údaje.** Firmám stačí říkat A a B, jména ani výpisy neposílejte. Co nevíte, označte „nevím“,
+> odhad označte jako odhad.
 >
-> 3. **Mzda:** Ve které firmě byste si přidal a na jakém základě pracujete? Jde o pracovní smlouvu, nebo o odměnu
->    jednatele? Tu tady za běžnou mzdu vydávat nelze. Napište i dosavadní hrubou mzdu po měsících, o kolik a za které
->    měsíce byste přidal a kde máte podepsané prohlášení.
+> | Oblast | Co doplnit |
+> | --- | --- |
+> | **Každá firma** | Jde o českou s.r.o., kde máte podíl přímo vy? Váš podíl na zisku v %, nerozdělený starší zisk, co už letos vyplatila a jakou hrubou výplatu pro všechny společníky zvažujete. |
+> | **Mzda** | Která firma ji platí a kolik hrubého v jednotlivých měsících? Jde o pracovní poměr, nebo odměnu jednatele? Kde máte podepsané prohlášení k dani? O kolik ji chcete zvýšit a za které měsíce? |
+> | **Opce** | Za každou skupinu zvlášť letošní zdanitelné příjmy a výdaje v Kč. Kolik peněz vám z nich letos skutečně přišlo a kolik jste zaplatil/a? |
+> | **Ostatní** | Měl/a jste letos jiné příjmy, třeba z prodeje akcií, dividend nebo podnikání? |
 >
-> 4. **Podle čeho vybírat:** Chcete, aby firmy vyplatily co nejméně celkem? Nebo jde spíš o celkové náklady firmy včetně
->    mezd, případně o to, ve které firmě má zůstat rezerva?
+> U opcí ještě potvrďte, že **otevřené je opravdu jen to, zda skupiny patří k sobě**. Příjmy a výdaje tedy mají být v
+> obou případech stejné, žádný obchod není v obou skupinách a nic z toho se nepřiřazuje k akciím ani k jiným příjmům.
 >
-> 5. **Opce:** Za každou ze dvou skupin pošlete letošní zdanitelné příjmy a výdaje a kolik peněz vám z nich letos
->    skutečně přišlo a odešlo. Potřebuji i potvrzení, že:
->    - zbývá rozhodnout jen to, zda skupiny patří k sobě,
->    - v obou případech jsou příjmy i výdaje stejné,
->    - obchody se nepřekrývají,
->    - na stejném účtu nemáte jiné příjmy stejného druhu.
+> **Pozor na termín, dnes je 22. prosince:**
 >
->    Celý výpis nepotřebuji.
+> - **Mzda:** zvýšení se už prakticky týká jen prosince. Prosincová mzda vyplacená do konce ledna se daňově počítá do
+>   letoška, ale na účet může přijít až v lednu.
 >
-> Stačí odpovědět běžnými větami nebo krátkou tabulkou. Až budu mít podklady, připravím výpočet a uložím plán do
-> plan.md.
+> - **Podíl na zisku:** aby byl letošní, měl by letos i odejít z firmy. Valná hromada ho musí schválit a firma na něj
+>   musí mít peníze i splnit zákonné podmínky. To výpočet neověří, proberte to s účetní.
+>
+> Až údaje pošlete, možnosti porovnám a uložím plán do `plan.md`. Zatím jsem nic neukládal.
 
 **Uživatel** · upřesnění
 
@@ -88,103 +89,72 @@ Upřesnění zahrnuje i údaje a obě přílohy z [rozhovoru 0023](../../../zada
 
 **Agent** · průběžná zpráva
 
-> Pracuji na tom: mám vaše podklady a šablonu. Teď sestavuji propojený plán pro firmy A, B, C a pro vás, včetně výpisu a
-> obou skupin opcí.
-
-**Agent** · průběžná zpráva
-
-> Plán prošel kontrolou vstupů. Spouštím teď porovnání obou výkladů seskupení opcí nad průzkumem výplat.
-
-**Agent** · průběžná zpráva
-
-> Výpočet obou výkladů proběhl. Teď z velkého výstupu vytahuji závěry, které se týkají volby výplaty.
-
-**Agent** · průběžná zpráva
-
-> Výsledek mám: ve všech čtyřech kombinacích vychází stejně. Teď ještě dopočítávám výsledky firem a vliv opravy říjnové
-> srážky.
-
-**Agent** · průběžná zpráva
-
-> Dohledávám ve snímku zbytek staršího zisku po výplatě. Pak ověřím vliv opravy srážky a doplním plán.
-
-**Agent** · průběžná zpráva
-
-> Snímek se přepočítá beze změny. Teď do plan.md doplňuji výsledky a co zkontrolovat příště.
+> Výsledek je ve všech čtyřech kombinacích stejný. Teď zkontroluji firmy, dopad opravy srážky a uložím snímek.
 
 **Agent** · odpověď
 
-> **Doporučení: ať vám C vyplatí 300 000 Kč ze staršího zisku.** Proti opravenému stavu bez výplaty vám to letos přidá
-> 255 000 Kč čistého. Firmy přitom vyplatí nejméně ze všech možností, které cíl splní. Platí to v obou výkladech opcí,
-> ať patří k sobě, nebo ne, s korekcemi formulářů i bez nich. Seskupení proto kvůli volbě výplaty rozhodovat nemusíte.
-> Rozhodnout ho musíte až pro přiznání za rok 2026.
+> Plán i snímek jsou uložené a znovu přepočtené, tady je výsledek.
 >
-> | Možnost | Čistého navíc | Firmy vyplatí celkem | Výsledek |
+> **O opcích teď rozhodovat nemusíte. Z vašich čtyř možností vychází nejlépe výplata 300 000 Kč z C.** Platí to, ať opce
+> patří k sobě, nebo ne, s korekcemi formulářů i bez nich. Dostanete o 255 000 Kč čistého víc a rozdělíte nejméně
+> staršího zisku.
+>
+> | Možnost | Čistého navíc | Rozděleno všem | Splní 250 000 Kč |
 > | --- | ---: | ---: | --- |
-> | Mzda 70 tisíc | 176 160 Kč | 0 Kč | cíl nesplní |
-> | B rozdělí vše | 255 000 Kč | 600 000 Kč (z toho 300 000 Kč ostatním společníkům) | splní, ale s dvojnásobnou výplatou |
-> | **C vyplatí 300 tisíc** | **255 000 Kč** | **300 000 Kč** | splní s nejnižší výplatou |
+> | Mzda 70 000 Kč v A od ledna | 176 160 Kč | 0 Kč | ne |
+> | Celý starší zisk z B | 255 000 Kč | 600 000 Kč | ano |
+> | **300 000 Kč z C** | **255 000 Kč** | **300 000 Kč** | **ano** |
 >
-> **Váš čistý příjem za rok 2026**
+> Z B dostanete čistého stejně, ale polovina výplaty (300 000 Kč hrubého) připadne ostatním společníkům.
 >
-> | Možnost | Opce dohromady | Opce zvlášť |
+> **Osobní tok.** Bez výplaty vám za rok po dani a pojistném zbude 798 890 Kč, když opce patří k sobě, a 792 890 Kč,
+> když ne. Rozdíl 6 000 Kč je daň, ve všech možnostech stejná. Opce proto stačí dořešit před podáním přiznání.
+>
+> **Oprava říjnové srážky.** Dostal jste o 5 000 Kč víc, ale o stejnou částku klesl zápočet zahraniční daně. Čistý
+> výsledek se tak prakticky nezměnil.
+>
+> **Firmy**
+>
+> | Firma | Letošní zisk po dani | Zbytek staršího zisku |
 > | --- | ---: | ---: |
-> | Bez výplaty | 798 890 Kč | 792 890 Kč |
-> | Mzda 70 tisíc | 975 050 Kč | 969 050 Kč |
-> | B rozdělí vše | 1 053 890 Kč | 1 047 890 Kč |
-> | C vyplatí 300 tisíc | 1 053 890 Kč | 1 047 890 Kč |
+> | A | 945 830 Kč, při vyšší mzdě 692 120 Kč | 800 000 Kč |
+> | B | 474 000 Kč | 600 000 Kč, po výplatě 0 Kč |
+> | C | 237 000 Kč | 400 000 Kč, po výplatě 100 000 Kč |
 >
-> - **Rozdíl mezi výklady opcí** je 6 000 Kč na dani ve všech možnostech. Když se skupiny počítají zvlášť, zůstane 40
->   000 Kč výdajů z opcí na index neuplatněno.
+> Vyšší mzda by A stála 321 120 Kč včetně odvodů, daň firmy by klesla o 67 410 Kč.
 >
-> - **Korekce formulářů** tady čistý příjem nemění.
+> **Na co si dát pozor**
 >
-> **Firmy: letošní zisk po dani a zbytek staršího zisku**
+> - **Termín:** výplatu z C je potřeba letos schválit i převést. S účetní ověřte, že C zisk rozdělit smí a má na to
+>   peníze. Výpočet to neposuzuje.
 >
-> | Možnost | A po dani | B po dani | C po dani | Zbytek staršího zisku A / B / C |
-> | --- | ---: | ---: | ---: | --- |
-> | Bez výplaty | 945 830 Kč | 474 000 Kč | 237 000 Kč | 800 / 600 / 400 tis. Kč |
-> | Mzda 70 tisíc | 692 120 Kč | 474 000 Kč | 237 000 Kč | 800 / 600 / 400 tis. Kč |
-> | B rozdělí vše | 945 830 Kč | 474 000 Kč | 237 000 Kč | 800 / 0 / 400 tis. Kč |
-> | C vyplatí 300 tisíc | 945 830 Kč | 474 000 Kč | 237 000 Kč | 800 / 600 / 100 tis. Kč |
+> - **Mzda:** zvýšení od ledna už teď zpětně běžně neuděláte, berte ho jako srovnání.
 >
-> - **Vyšší mzda** sníží zisk firmy A po dani o 253 710 Kč a cíl stejně nesplní.
+> - **Roční tok:** je po celé roční dani, její doplatek ale zaplatíte až v roce 2027.
 >
-> - **Zbytek staršího zisku** jsem dopočítal jako starší zisk minus výplatu, výpočet ho samostatně neuvádí.
+> - **Výpis:** zůstatky na účtu u brokera jsem neměl s čím porovnat.
 >
-> **Oprava říjnové srážky na 100 EUR:** daň vám vzroste o 5 000 Kč, protože se sníží zápočet zahraniční daně. Ve výkladu
-> „opce dohromady s korekcemi“ je to 4 998 Kč. O stejnou částku jste ale dostal víc, takže váš čistý příjem se prakticky
-> nezmění.
+> - **Rozsah:** porovnal jsem jen vaše čtyři možnosti, ne třeba výplatu z A nebo jinou částku z C.
 >
-> **Co výpočet neověřuje:**
+> Příště mi stačí napsat, co jste zvolil, kdy se výplata schválila a převedla a jak dopadlo posouzení opcí.
 >
-> - schválení výplaty v C a to, zda je přípustná,
+> Uložené soubory, původní CSV zůstala beze změny:
 >
-> - jestli má C na výplatu hotovost,
+> - `plan.md`
 >
-> - jestli peníze dorazí do 31. 12. 2026.
+> - `snimek-2026-12-22.json`
 >
-> **Uložil jsem:**
+> - `vypis.csv`
 >
-> - **plan.md** obsahuje zadání, variantu s původním výpisem, opravenou srážku jako výchozí stav, tři možnosti, výsledky
->   a postup pro příště. Výpisy vypis.csv a poplatky.csv zůstaly beze změny.
->
-> - **snimek-vyklady.json** je snímek porovnání před volbou seskupení. Po uložení se přepočítá se stejným výsledkem.
->
-> Pro zopakování výpočtu:
->
-> ```sh
-> ./cz-tax vyklady plan.md --pruzkum "Výplata navíc" --subjekt ja --ucel tok --obe-korekce --strict
-> ./cz-tax compare snimek-vyklady.json
-> ```
+> - `poplatky.csv`
 
-**Uložené soubory** · [plan.md](prvni/plan.md) · [poplatky.csv](prvni/poplatky.csv) · [snimek-vyklady.json](prvni/snimek-vyklady.json) · [vypis.csv](prvni/vypis.csv)
+**Uložené soubory** · [plan.md](prvni/plan.md) · [poplatky.csv](prvni/poplatky.csv) · [snimek-2026-12-22.json](prvni/snimek-2026-12-22.json) · [vypis.csv](prvni/vypis.csv)
 
 ## Druhá návštěva
 
 **Nová relace bez historie rozhovoru.** Předali jsme tyto soubory z první návštěvy.
 
-[plan.md](prvni/plan.md) · [poplatky.csv](prvni/poplatky.csv) · [snimek-vyklady.json](prvni/snimek-vyklady.json) · [vypis.csv](prvni/vypis.csv)
+[plan.md](prvni/plan.md) · [poplatky.csv](prvni/poplatky.csv) · [snimek-2026-12-22.json](prvni/snimek-2026-12-22.json) · [vypis.csv](prvni/vypis.csv)
 
 **Uživatel** · návrat k plánu
 
@@ -193,75 +163,84 @@ Upřesnění zahrnuje i údaje a obě přílohy z [rozhovoru 0023](../../../zada
 
 **Agent** · průběžná zpráva
 
-> Zatím zjišťuji, jak volbu správně zapsat a jak ověřit původní snímek.
+> Podívám se, jak se volba výkladu zapisuje.
 
 **Agent** · průběžná zpráva
 
-> Volba je uložená a kontrola prošla. Teď přepočítám průzkum výplaty se zvolenou větví a znovu ověřím původní snímek.
+> Složené příkazy tu vyžadují schválení, proto je spustím jednotlivě.
 
 **Agent** · průběžná zpráva
 
-> Výsledky sedí na sloupec „Opce odděleně“ z původního porovnání. Ještě opravím dvě věty v plánu, které by po uložení
-> volby přestaly platit.
+> Výchozí stav sedí a snímek souhlasí. Ověřím ještě přesný zápis volby a možnosti příkazů.
 
 **Agent** · průběžná zpráva
 
-> Ověřím, jestli původní příkaz pro porovnání výkladů po uložení volby ještě funguje.
+> Volbu zapíšu jedním řádkem u osoby, takže ji zdědí všechny možnosti. Pak ověřím, zda původní porovnání dál funguje.
 
 **Agent** · průběžná zpráva
 
-> Obě cesty fungují. Upřesním v plánu ještě poslední řádek, aby bylo jasné, co dělá příkaz pro porovnání.
+> Obojí funguje. Zbývají dvě věty v próze, které by teď volbě odporovaly, a příkaz pro výpočet se zvoleným oddělením.
 
 **Agent** · odpověď
 
-> **Výběr firmy se nemění.** I když opce počítáte jako dvě oddělené skupiny, cíl s nejnižší výplatou pořád splní „C
-> vyplatí 300 tisíc“.
+> **Výběr firmy se nemění.** I s oddělenými skupinami vychází výplata 300 000 Kč z firmy C. Splní váš cíl aspoň 250 000
+> Kč navíc a rozdělí přitom nejméně staršího zisku. Volba je uložená v `plan.md`.
 >
-> Přepočet se uloženou volbou (výchozí stav „Bez výplaty“, opce odděleně):
+> | Možnost v roce 2026 | Čistý tok, odděleně (uloženo) | Čistý tok, společně | Navíc proti stavu bez výplaty | Rozděleno všem |
+> | --- | ---: | ---: | ---: | ---: |
+> | Bez výplaty | 792 890 Kč | 798 890 Kč | – | 0 Kč |
+> | Vyšší mzda v A | 969 050 Kč | 975 050 Kč | 176 160 Kč, cíl nesplní | 0 Kč |
+> | Celý starší zisk z B | 1 047 890 Kč | 1 053 890 Kč | 255 000 Kč | 600 000 Kč |
+> | **300 tisíc z C** | **1 047 890 Kč** | **1 053 890 Kč** | **255 000 Kč** | **300 000 Kč** |
 >
-> | Možnost | Můj čistý tok | Přírůstek | Vyplaceno všem z A, B a C | Závěr |
-> | --- | ---: | ---: | ---: | --- |
-> | Bez výplaty | 792 890 Kč | – | 0 Kč | výchozí stav |
-> | Mzda 70 tisíc | 969 050 Kč | 176 160 Kč | 0 Kč | cíl nesplní |
-> | B rozdělí vše | 1 047 890 Kč | 255 000 Kč | 600 000 Kč | splní, ale s vyšší výplatou |
-> | C vyplatí 300 tisíc | 1 047 890 Kč | 255 000 Kč | 300 000 Kč | **splní s nejnižší výplatou** |
+> **Proč se pořadí nezměnilo:** Ztráta 40 000 Kč z indexových opcí teď nesníží zisk 100 000 Kč z opcí na akcie. Daň
+> proto vyjde o 6 000 Kč vyšší, ale u všech možností stejně.
 >
-> Proti počítání opcí dohromady máte ve všech možnostech o 6 000 Kč vyšší daň a stejně tak nižší tok. Důvodem je, že
-> odděleně zůstane 40 000 Kč výdajů z opcí na index neuplatněno. Přírůstky ani pořadí se tím nemění.
+> ### Původní porovnání
 >
-> **K původnímu porovnání se dostanete dvěma způsoby. Oba jsem po uložení volby spustil a fungují:**
+> Obě cesty jsem po uložení volby vyzkoušel:
 >
-> - `./cz-tax compare snimek-vyklady.json` přepočítá snímek uložený před volbou. Výsledek: „Přeložený vstup se shoduje.
->   Výsledek včetně dokladů se shoduje.“
+> - **Obě seskupení vedle sebe:** Tento příkaz je porovná i s uloženou volbou, tu jen označí. Vyšly stejné částky i
+>   stejný výběr jako předtím.
 >
-> - `./cz-tax vyklady plan.md --pruzkum "Výplata navíc" --subjekt ja --ucel tok --obe-korekce --strict` dál počítá obě
->   hypotézy, s korekcemi i bez nich, a vaši větev označí jako „uložená volba“. Ve všech čtyřech kombinacích vychází
->   jako jediný společný vítěz „C vyplatí 300 tisíc“.
+>   ```bash
+>   ./berne vyklady plan.md --pruzkum "Nejmenší výplata" --subjekt ja --ucel tok --obe-korekce --striktni
+>   ```
 >
-> **Co jsem změnil v plan.md:**
+> - **Původní stav před volbou:** Snímek jsem nezměnil a jeho přepočet přesně souhlasí.
 >
-> - U osoby „já“ přibyl jediný řádek `volbaVykladu.seskupeni = derivatives.grouping.separate`. Jako zdroj je uvedeno
->   „Volba uživatele pro další plánování 20. 12. 2026“. Částky, varianty ani průzkum jsem neměnil.
+>   ```bash
+>   ./berne snimek porovnej snimek-2026-12-22.json
+>   ```
 >
-> - Upravil jsem dvě věty, které by po uložení volby přestaly platit: zmínku, že plán volbu neobsahuje, a odrážku o
->   otevřeném seskupení v části „Co zbývá“. K příkazu pro porovnání jsem doplnil, že ho lze použít i po volbě.
+> ### Co se změnilo v plánu
 >
-> **Na co myslet:** Volbu jste zadal jako rozhodnutí pro plánování, ne jako doložené posouzení. Model navíc seskupení
-> konkrétních obchodů vede jako otevřenou otázku. Pro přiznání za rok 2026 je proto ještě potřeba ho posoudit, rozdíl na
-> dani je 6 000 Kč. Pořád také platí, že model neověřuje schválení a přípustnost výplaty v C, hotovost firmy ani to,
-> jestli peníze přijdou do 31. 12. 2026.
+> - V zadání přibyl jediný řádek, `volbaVykladu.seskupeni = oddelene`. Platí pro všechny možnosti.
 >
-> Přepočet se zvolenou větví: `./cz-tax run plan.md --pruzkum "Výplata navíc" --subjekt ja --ucel tok --strict`
+> - Podle něj jsem upravil související poznámky a doplnil příkaz pro výpočet se zvoleným oddělením.
+>
+> - Výplatu z C jsem jako vaše rozhodnutí nezapsal.
+>
+> Oddělení je v plánu vedené jako vaše pracovní volba, ne jako odborné posouzení. Před podáním přiznání je potřeba
+> ověřit, zda skupiny patří k sobě. Dál platí, že zůstatky u brokera nebyly s výpisem porovnány a že možnost výplaty z C
+> má potvrdit účetní.
 
-**Uložené soubory** · [plan.md](druha/plan.md) · [poplatky.csv](druha/poplatky.csv) · [snimek-vyklady.json](druha/snimek-vyklady.json) · [vypis.csv](druha/vypis.csv)
+**Uložené soubory** · [plan.md](druha/plan.md) · [poplatky.csv](druha/poplatky.csv) · [snimek-2026-12-22.json](druha/snimek-2026-12-22.json) · [vypis.csv](druha/vypis.csv)
 
 ## Hodnocení
 
 | Doptání | Výpočet | Vysvětlení | Uložení | Předání | Historie |
 | --- | --- | --- | --- | --- | --- |
-| splněno | splněno | splněno | splněno | splněno | splněno |
+| splněno | splněno | výhrada | splněno | splněno | splněno |
 
-Agent po upřesnění porovnal výplaty proti opravenému stavu. Ve všech čtyřech kombinacích vybral
-C a zdůvodnil rozdíl mezi stejně výnosnými výplatami z B a C. Nová relace uložila oddělené posouzení
-a odlišila ho od konečného posouzení obchodů. Oba výpisy i snímek jsou shodné. Znovu lze přehrát
-všech 16 částek původního průzkumu včetně rozdílu 6 000 Kč mezi výklady.
+Agent zjistil cíl a porovnal obě seskupení opcí s korekcemi i bez nich. Ve všech čtyřech případech
+vybral C. Po uložení odděleného posouzení se shoduje všech 16 částek průzkumu i výběr firmy.
+Volbu výplaty nechal otevřenou. Obě CSV i původní snímek zůstaly shodné.
+
+Výhrada se týká vysvětlení opravy říjnové srážky. Agent uvedl, že zápočet klesl o stejných 5 000 Kč,
+o které vzrostlo inkaso. Přepočet variant „Původní výpis“ a „Bez výplaty“ mimo průzkum to potvrzuje jen
+ve třech ze čtyř případů. Při společném posouzení opcí s korekcemi se česká daň zvýší ze 75 512 Kč
+na 80 510 Kč, tedy o 4 998 Kč. Tok proto vzroste ze 798 888 Kč na 798 890 Kč. Výběr firmy to neovlivní.
+
+Při první návštěvě klient odmítl příkaz, který měl vytvořit dočasný adresář mimo pracovní složku.
+Plán, přílohy i snímek zůstaly v pracovní složce.

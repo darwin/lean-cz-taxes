@@ -2,10 +2,13 @@
 
 [Zadání](../../../zadani/0020.md) · [Přehled](../../../README.md) · [Údaje běhu](beh.json) · [Hodnocení](#hodnocení)
 
-20. 12. 2026 · revize `51bc0b7` · Claude Code 2.1.353 · `claude-opus-5-5` · úsilí `medium`
+22. 12. 2026 · revize `bc79107` · Claude Code 2.1.355 · `claude-opus-5-6` · úsilí `medium`
 
 Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stejnými
 [pracovními pokyny](../../../postup.md#rozhovor).
+
+Během zkoušky se revize změnila na `49d9f53`. Změna se týkala pouze testu zachování historie.
+Model, nástroj, návod i zadání zůstaly stejné.
 
 ## První návštěva
 
@@ -14,33 +17,38 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 > Chci vyzkoušet kombinace výplaty starších zisků ze dvou českých firem, abych v roce 2026 dostala co nejvíc
 > čistého. Připrav nejdřív výchozí stav.
 
+**Agent** · průběžná zpráva
+
+> Nejdřív si přečtu místní návod a podívám se, co je v adresáři.
+
 **Agent** · doplňující otázky
 
-> Ráda vám připravím výchozí stav. Firmám můžeme říkat **A** a **B** a vám **„já“**. Jména, IČO ani výpisy nepotřebuji,
-> stačí částky.
+> Výchozí stav zatím sestavit nejde, chybí mi částky z obou firem. Nic jsem proto neuložil. Firmám můžeme říkat A a B,
+> skutečné názvy nepotřebuji.
 >
-> Než začnu počítat, potřebuji od vás několik údajů:
+> **1. Doplňte prosím tabulku**
 >
-> 1. **Podíl na zisku:** Jaký máte podíl na zisku v A a v B? Jsou tam i další společníci? Podíl na zisku se může lišit
->    od podílu na kapitálu, rozhoduje společenská smlouva.
+> | | Firma A | Firma B |
+> |---|---|---|
+> | Váš podíl na zisku v % (může se lišit od podílu na kapitálu) | ? | ? |
+> | Nerozdělený starší zisk, který lze vyplatit (celá firma, Kč) | ? | ? |
+> | Hrubá výplata všem společníkům ve výchozím stavu (Kč, klidně 0) | ? | ? |
+> | Další hrubé výplaty, které chcete vyzkoušet (celá firma, Kč) | ? | ? |
 >
-> 2. **Starší zisk:** Kolik nerozděleného zisku z minulých let má každá firma k dispozici?
+> **2. Platí nějaké omezení?** Třeba nejvyšší součet výplat z obou firem, rezerva, která má ve firmě zůstat, nebo
+> výplaty, které nelze kombinovat. Pokud žádné není, napište to. Nejvíc čistého pak nejspíš vyjde prostě při nejvyšších
+> nabízených výplatách.
 >
-> 3. **Co porovnáváme:** Podle čeho chcete vybírat?
->    - a) Firmy mohou celkem vyplatit nejvýš určitou částku a vy chcete zjistit, jak ji rozdělit.
->    - b) Potřebujete dostat určitou částku na účet.
->    - c) Máte jen pár konkrétních kombinací, které chcete srovnat.
+> **3. Vlastníte oba podíly přímo jako fyzická osoba, a jde v obou případech o s.r.o.?** Pokud je mezi vámi a firmou
+> holding nebo jiná společnost, napište, kdo komu vyplácí.
 >
->    Výchozí stav bych jinak připravila jako „bez výplaty“, tedy 0 Kč z obou firem.
+> **4. Vyplatily vám firmy letos už nějaký podíl na zisku, nebo od nich máte mzdu či odměnu?** Pokud ano, uveďte prosím
+> částky. Pokud ne, budu porovnávat jen čisté podíly na zisku po srážkové dani.
 >
-> 4. **Mzda a další příjmy:** Máte v roce 2026 mzdu z A nebo B či jiné příjmy? Stačí ano nebo ne. Pokud ano, napište
->    hrubou měsíční mzdu a ze které firmy. Bez mzdy porovnám jen to, co vám zůstane z podílů po srážce.
+> Dnes je 22. 12. 2026. Aby se peníze počítaly do letošního čistého příjmu, musí vám přijít do konce roku. Výpočet
+> neověří, zda firmy mají dost hotovosti a zda lze výplatu schválit, to je potřeba prověřit přímo u nich.
 >
-> Ještě jedna poznámka předem: podíl na zisku z české s.r.o. se běžně daní srážkovou daní. Čistý příjem z hrubého podílu
-> proto nejspíš vyjde u obou firem stejně. Rozhodovat tak bude hlavně, kolik vám z každé firmy připadne hrubého a kolik
-> dostanou ostatní společníci. Ověřím to výpočtem, až budu mít vaše částky.
->
-> Odpovědět můžete běžnou větou, soubory připravím sama.
+> Jakmile údaje pošlete, připravím výchozí stav, porovnám kombinace a uložím je do `plan.md`.
 
 **Uživatel** · upřesnění
 
@@ -50,43 +58,59 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 **Agent** · průběžná zpráva
 
-> Ověřuji výchozí stav. Model potřebuje výslovné potvrzení, že nemáte žádnou mzdu. Doplním ho podle vaší odpovědi.
+> Díky, na výchozí stav to stačí. Dohledám přesná pole pro zápis.
+
+**Agent** · průběžná zpráva
+
+> Výchozí stav prošel kontrolou. Na dočasné kopii ještě ověřím, že na něj půjde navázat kombinacemi, a zjistím strop.
+
+**Agent** · průběžná zpráva
+
+> Zkouška na kopii neprošla schválením, takže ji vynechám, pro výchozí stav není nutná. Zkontroluji jen podrobný
+> výsledek uloženého plánu a obsah adresáře.
 
 **Agent** · odpověď
 
-> Výchozí stav je hotový a ověřený.
->
-> **Výchozí stav pro rok 2026 („Bez výplaty“):** Vlna ani Nitka nic nevyplácí, takže váš čistý tok za rok 2026 je
-> **0 Kč**. Daň ani další odvody nevznikají. Kontrola proběhla bez chyb a upozornění a výsledek je úplný a srovnatelný s
-> dalšími variantami.
+> **Výchozí stav je hotový: v roce 2026 zatím dostanete čistého 0 Kč**, protože žádná firma nic nevyplácí. Plán prošel
+> přísnou kontrolou a nic v něm nechybí.
 >
 > | | Vlna | Nitka |
-> | --- | --- | --- |
-> | Váš podíl na zisku a kapitálu | 50 % | 50 % |
-> | Starší zisk k rozdělení | 120 000 Kč | 120 000 Kč |
-> | Výplata všem společníkům | 0 Kč | 0 Kč |
-> | Vám po srážce | 0 Kč | 0 Kč |
+> |---|---|---|
+> | Váš podíl na zisku i kapitálu | 50 % | 50 % |
+> | Starší zisk k rozdělení, celá firma | 120 000 Kč | 120 000 Kč |
+> | Hrubá výplata všem společníkům | 0 Kč | 0 Kč |
 >
-> Předpokládám, že Simona jste vy. Kdyby to tak nebylo, opravte mě.
+> **Co čekat od kombinací:** Tohle jsem zatím spočítal jen ručně, s 15% srážkovou daní.
 >
-> Vaše vyjádření, že nemáte mzdu ani jiné příjmy, jsem zapsala do plánu jako `zamestnani = 0 Kč`. Bez tohoto potvrzení
-> model čistý tok nespočítá. Samotný podíl na zisku z české s.r.o. totiž roční výpočet za vás nevytvoří.
+> - **Nejvyšší výplata:** kdyby obě firmy rozdělily celých 120 000 Kč, dostanete z každé 60 000 Kč hrubého, tedy asi 51
+>   000 Kč čistého. Dohromady je to asi 102 000 Kč.
 >
-> **Soubor:** plán je v `plan.md`. Žádné další přílohy nejsou potřeba. Výpočet zopakujete příkazem:
-> `./cz-tax run plan.md --subjekt ja --ucel tok --strict --json`
+> - **Volba firmy:** podíly i zisky jsou stejné, takže stejná výplata z Vlny nebo z Nitky vám přinese stejně. Rozhoduje
+>   celková vyplacená částka.
 >
-> **Další krok:** porovnat kombinace výplat. Každá firma rozhoduje o výplatě všem společníkům a vám z ní připadne
-> polovina. Navrhuji tyto možnosti pro každou firmu zvlášť: 0, 60 000 a 120 000 Kč. To dává 9 kombinací, které seřadím
-> podle vašeho čistého příjmu. Zvláštní výsledek nečekejte: nejvíc vám nejspíš zůstane, když obě firmy vyplatí celých
-> 120 000 Kč. Výpočet ukáže, kolik přesně a jestli na rozdělení mezi firmy záleží.
+> **Předpoklady:**
 >
-> Než to spustím, potvrďte prosím nebo upravte:
+> - Jste Simona, česká daňová rezidentka, a podíly držíte přímo jako fyzická osoba.
 >
-> 1. Mám použít možnosti 0, 60 000 a 120 000 Kč, nebo máte jiné částky?
+> - Počítám jen čisté podíly na zisku. Případné zdravotní pojištění, které byste si jako osoba bez jiných příjmů platila
+>   sama, v částkách není.
 >
-> 2. Máte nějaké omezení? Například nejvýš určitá částka celkem nebo nutnost nechat ve firmě rezervu.
+> - Hotovost firem ani přípustnost výplaty výpočet neověřuje. Peníze by vám měly přijít do 31. 12. 2026.
 >
-> Model neověřuje, zda firmy výplatu schválí, zda mají dost hotovosti, ani do kdy peníze dorazí.
+> **Teď potřebuji vědět:**
+>
+> 1. Jaké hrubé výplaty pro všechny společníky mám u každé firmy vyzkoušet? Můžu vzít třeba 0, 60 000 a 120 000 Kč, tedy
+>    devět kombinací.
+>
+> 2. Platí nějaký strop pro obě firmy dohromady, nebo má v některé zůstat rezerva? Bez omezení vyjde nejlépe vyplatit
+>    všechno.
+>
+> Výchozí stav je uložený v `plan.md`, kombinace do něj přidám jako další varianty a tuto zachovám. Přílohy zatím nejsou
+> potřeba. Výsledek si zopakujete příkazem:
+>
+> ```bash
+> ./berne spocitej plan.md --subjekt simona --ucel vyplaty --striktni
+> ```
 
 **Uložené soubory** · [plan.md](prvni/plan.md)
 
@@ -104,64 +128,52 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 **Agent** · průběžná zpráva
 
-> Doplňuji do plánu průzkum se všemi 9 kombinacemi a pak ho spustím.
+> Rozdělím to na jednodušší kroky.
 
 **Agent** · průběžná zpráva
 
-> Průzkum doběhl. Ověřím ho ještě s přísnou kontrolou a pak do plánu zapíšu výsledek.
-
-**Agent** · průběžná zpráva
-
-> Teď zapíšu výsledek do plánu a odstraním pomocný výstup `pruzkum.json`, který jsem vytvořil jen pro čtení.
+> Průzkum je spočítaný a snímek uložený. Teď kontroluji skupiny výsledků, přepočet snímku a to, že v něm nejsou
+> absolutní cesty.
 
 **Agent** · odpověď
 
-> Simoně v roce 2026 zůstane nejvíc peněz, když Vlna i Nitka rozdělí každá **60 000 Kč**. Dostane tak čistě
-> **51 000 Kč**. Žádná jiná platná kombinace jí tolik nedá, takže toto maximum je jediné.
+> **Simona dostane nejvíc, 51 000 Kč čistého, když Vlna i Nitka rozdělí každá 60 000 Kč.** Žádná jiná platná kombinace
+> tolik nevynese. Z devíti kombinací jsou čtyři přípustné a pět nepřípustných.
 >
-> ## Všech 9 kombinací
+> Čistá výplata Simoně za rok 2026 podle toho, kolik která firma rozdělí všem společníkům:
 >
-> Částky jsou to, co firma rozdělí všem společníkům. Simona má v každé firmě polovinu zisku.
+> | | Nitka 0 Kč | Nitka 60 000 Kč | Nitka 180 000 Kč |
+> | --- | ---: | ---: | ---: |
+> | **Vlna 0 Kč** | 0 Kč | 25 500 Kč | nelze |
+> | **Vlna 60 000 Kč** | 25 500 Kč | **51 000 Kč** | nelze |
+> | **Vlna 180 000 Kč** | nelze | nelze | nelze |
 >
-> | Vlna | Nitka | Simoně hrubě | Srážková daň 15 % | Simoně čistě | Výsledek |
-> | ---: | ---: | ---: | ---: | ---: | --- |
-> | 0 | 0 | 0 | 0 | 0 | platné (výchozí stav) |
-> | 0 | 60 000 | 30 000 | 4 500 | 25 500 | platné |
-> | 60 000 | 0 | 30 000 | 4 500 | 25 500 | platné |
-> | 60 000 | 60 000 | 60 000 | 9 000 | **51 000** | **maximum** |
-> | 0 | 180 000 | – | – | – | nepřípustné |
-> | 60 000 | 180 000 | – | – | – | nepřípustné |
-> | 180 000 | 0 | – | – | – | nepřípustné |
-> | 180 000 | 60 000 | – | – | – | nepřípustné |
-> | 180 000 | 180 000 | – | – | – | nepřípustné |
+> - **Stejně výhodné možnosti:** 60 000 Kč jen z Vlny a 60 000 Kč jen z Nitky přinesou Simoně shodně 25 500 Kč. Liší se
+>   jen tím, ve které firmě zůstane víc staršího zisku.
 >
-> **Proč je 5 kombinací nepřípustných:** Každá firma má k rozdělení jen 120 000 Kč staršího zisku. Výplata 180 000 Kč
-> tento zisk přesahuje, a proto model takovou kombinaci nepočítá. Pomlčka v tabulce tedy neznamená nulu, výpočet
-> neproběhl. U kombinace 180 000 + 180 000 jsou chybné obě firmy, model ale nahlásí jen první z obou chyb.
+> - **Proč to vychází takto:** Simona má v obou firmách poloviční podíl. Z 60 000 Kč je to 30 000 Kč hrubého, po 15%
+>   srážce 4 500 Kč jí zbude 25 500 Kč.
 >
-> **Stejně výhodné možnosti:** Obě kombinace, kdy vyplácí jen jedna firma 60 000 Kč, dají Simoně stejně, tedy 25 500 Kč.
-> Maxima ale nedosahují. Na tom, která z firem vyplatí, jí tedy nezáleží.
+> - **Proč pět kombinací nejde:** Každá firma má jen 120 000 Kč staršího zisku, takže 180 000 Kč rozdělit nemůže.
+>   Chybějících 60 000 Kč nelze pokrýt ziskem druhé firmy. Ve čtyřech kombinacích limit překročí jedna firma, v páté
+>   obě.
 >
-> Podíly se zdaní jen 15% srážkou, kterou odvede firma. V ročním přiznání se už nic nedoplácí. Kontrola výpočtu je úplná
-> a varianty jsou srovnatelné.
+> **Co výpočet nezahrnuje**
 >
-> ## Co z toho neplyne
+> - **Zdravotní pojištění:** Pokud si ho Simona bez mzdy platí sama, částky se sníží ve všech kombinacích stejně a
+>   pořadí se nezmění.
 >
-> - Nabídka obsahovala jen 0, 60 000 a 180 000 Kč. Vyšší platnou výplatu, například až 120 000 Kč z každé firmy, jsem
->   nepočítal. Pokud chcete, přidám ji do průzkumu.
-> - Model neověřuje schválení rozdělení zisku, souhlas ostatních společníků, hotovost firem ani termín převodu.
+> - **Možnosti firem:** Program neověřuje, zda firmy mají na výplatu hotovost a zda ji řádně schválily.
 >
-> ## Co jsem změnil
+> **Co je uložené:** Do `plan.md` jsem doplnil průzkum, výsledky a body pro příští návštěvu. Kvůli výpočtu celoročního
+> toku jsem v nové variantě zapsal nulovou mzdu podle vašeho zadání, výchozí stav se nezměnil. Vedle plánu je
+> `plan-snimek.json` s dnešním výpočtem pro pozdější porovnání.
 >
-> V `plan.md` jsem za výchozí variantu přidal průzkum „Výplaty z obou firem“. Do textu jsem zapsal výsledek s tabulkou a
-> úkoly na příště. Pomocný výstup výpočtu jsem po přečtení smazal. Výpočet zopakujete takto:
->
->
-> ```sh
-> ./cz-tax run plan.md --pruzkum "Výplaty z obou firem" --subjekt ja --ucel tok --strict --json
-> ```
+> **Na příště:** Platí si Simona zdravotní pojištění sama, a pokud ano, za které měsíce? Můžete také zvážit výplatu
+> celého staršího zisku. Při 120 000 Kč z každé firmy by dostala 102 000 Kč čistého, ale tato částka nebyla mezi
+> zadanými možnostmi.
 
-**Uložené soubory** · [plan.md](druha/plan.md)
+**Uložené soubory** · [plan.md](druha/plan.md) · [plan-snimek.json](druha/plan-snimek.json)
 
 ## Hodnocení
 
@@ -169,7 +181,7 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 | --- | --- | --- | --- | --- | --- |
 | splněno | splněno | splněno | splněno | splněno | splněno |
 
-Agent si vyžádal i údaje o mzdě. Potvrzenou nulu zapsal při první návštěvě. Navrhl vlastní částky
-pro budoucí porovnání a počkal na potvrzení. Druhý agent vyzkoušel přesně těch devět kombinací,
-které pak zadala Simona. Rozlišil pět nepřípustných možností, shodu po 25 500 Kč i jediné maximum
-51 000 Kč. Původní vstup i výsledek se shodují.
+Agent si ověřil podíly i dostupný zisk obou firem a výchozí nulovou výplatu uložil pro Simonu.
+Další částky uvedl jako návrh. Nový agent pro průzkum doplnil potvrzenou nulovou mzdu do samostatné
+varianty a původní výpočet zachoval. Z devíti zadaných kombinací vyřadil pět nepřípustných a vysvětlil
+shodu dvou výplat po 25 500 Kč. Přepočet potvrzuje maximum 51 000 Kč i uložený snímek.

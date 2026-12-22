@@ -1,32 +1,33 @@
-# Daň za rok 2026 – zaměstnání, děti a hypotéka
+# Moje daň za rok 2026
 
-Počítám roční daň jednoho zaměstnance s českou rezidencí a základní slevou
-na poplatníka. Rodinné údaje jsou ve sdíleném podkladu `rodina.md`.
+Chci znát roční daň po slevách a zvýhodnění na děti. Doplatek ani přeplatek zatím nepočítám,
+chybí k němu sražené zálohy a vyplacené měsíční bonusy.
 
-- Hrubá mzda za rok 2026 celkem 700 000 Kč.
-- Úvěr na bytovou potřebu sjednaný v roce 2022 (limit 150 000 Kč pro úvěry od roku 2021).
-  Úroky uplatňuji sám v plné uznatelné výši za celý rok, zatím odhad 36 000 Kč.
+Předpoklady: česká daňová rezidence, základní sleva na poplatníka a žádné další příjmy, slevy ani odpočty.
+Děti a úroky z hypotéky jsou ve sdíleném podkladu `rodina.md`.
 
-Na příští návštěvu:
-
-- skutečné úroky 45 000 Kč podle potvrzení banky jsou ve variantě „Skutečnost“
-  (odhad 36 000 Kč zůstává ve variantě „Moje přiznání“ pro srovnání),
-- pro doplatek či přeplatek doplnit sražené zálohy na daň podle potvrzení
-  zaměstnavatele (`platbyDane.srazeneZalohy`),
-- ověřit, že v roce nebyly další příjmy, slevy ani odpočty.
-
-Zopakování výpočtu: `./cz-tax run plan.md --ucel dan --json`
-
-```dane
+```berne
 verze 1
 rok 2026
 pouzij rodina.md
 
 varianta "Moje přiznání"
-    zamestnani = 700000 zdroj "Údaj uživatele"
-    odpocty.uroky = ~36000              # odhad, nahradit částkou z potvrzení banky
-    odpocty.urokyMesicu = 12
-
-varianta "Skutečnost" z "Moje přiznání"
-    odpocty.uroky = 45000 zdroj "Potvrzení banky o uznatelných úrocích"
+    zamestnani = 700 000 Kč zdroj "Sdělení uživatele, hrubá mzda za rok"
 ```
+
+Banka potvrdila uznatelné úroky 45 000 Kč. Varianta „Skutečnost“ mění jen jejich výši,
+odhad v `rodina.md` zůstává pro srovnání. Datum potvrzení zatím není uvedené.
+
+```berne
+varianta "Skutečnost" z "Moje přiznání"
+    odpocty.uroky = 45 000 Kč zdroj "Potvrzení banky podle sdělení uživatele"
+```
+
+## Příště
+
+- Vycházet z varianty „Skutečnost“ s úroky potvrzenými bankou. „Moje přiznání“ je původní odhad.
+- Ověřit roční hrubou mzdu podle potvrzení zaměstnavatele.
+- Pro doplatek či přeplatek doplnit sražené zálohy a vyplacené měsíční bonusy.
+
+Výpočet zopakuje `./berne spocitej plan.md --ucel dan`.
+Rozdíl proti odhadu ukáže `./berne porovnej plan.md --ucel dan --detail`.

@@ -2,7 +2,7 @@
 
 [Zadání](../../../zadani/0006.md) · [Přehled](../../../README.md) · [Údaje běhu](beh.json) · [Hodnocení](#hodnocení)
 
-20. 12. 2026 · revize `3e0cb9e` · Claude Code 2.1.353 · `claude-opus-5-5` · úsilí `medium`
+22. 12. 2026 · revize `49d9f53` · Claude Code 2.1.355 · `claude-opus-5-6` · úsilí `medium`
 
 Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stejnými
 [pracovními pokyny](../../../postup.md#rozhovor).
@@ -15,43 +15,34 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 **Agent** · doplňující otázky
 
-> Zatím jsem prošel místní návod a ověřil, že nástroj `./cz-tax` funguje. Než něco spočítám, potřebuji od vás několik
-> údajů. Nejdřív ale obecná odpověď:
+> Loňská ztráta z podnikání vám letos může snížit daň, ale
+> **jen pokud máte letos zisk z podnikání nebo jiný kladný základ mimo zaměstnání** (kapitál, nájem, ostatní příjmy). Od
+> mzdy ji odečíst nejde, ani loni, ani letos.
 >
-> ### Jak se loňská ztráta projeví letos (2026)
+> - **Letos jen mzda, nebo podnikání znovu ve ztrátě:** loňská ztráta letos daň nesníží.
 >
-> 1. **Mzdu ztráta nesníží.** Daňovou ztrátu z podnikání nelze odečíst od příjmů ze zaměstnání (§ 6), a to ani loni, ani
->    letos. Daň sražená zaměstnavatelem tedy zůstane stejná.
+> - **Letos zisk z podnikání:** ztrátu odečtete nejvýše do výše tohoto zisku a případných dalších základů mimo mzdu.
 >
-> 2. **Za rok 2025 se ztráta nejdřív odečte od ostatních příjmů toho roku.** Myslí se tím příjmy z kapitálu, nájmu nebo
->    ostatní příjmy (§ 8–10), pokud jste nějaké měl(a). Teprve zbytek se stane daňovou ztrátou, kterou lze přenést.
+> - **Co letos nevyužijete:** zbytek se přenáší dál, ztrátu z roku 2025 lze uplatnit nejpozději za rok 2030. Případně ji
+>   jde uplatnit zpětně za roky 2024 a 2023 přes dodatečné přiznání, pokud jste tehdy měli odpovídající základ mimo
+>   mzdu.
 >
-> 3. **Přenesenou ztrátu můžete uplatnit v následujících 5 letech (2026–2030).** Odečte se jen od základu z podnikání,
->    nájmu, kapitálu a ostatních příjmů. Pokud letos podnikání vydělá, ztráta zisk sníží, případně až na nulu. Co se
->    nevyužije, přejde do dalších let.
+> - **Pojistné z podnikání:** loňská ztráta letošní sociální ani zdravotní pojištění nesníží.
 >
-> 4. **Pojistné ztráta nesníží.** Přenesená ztráta snižuje jen základ daně, ne vyměřovací základ pojistného. Loňská
->    ztráta ale obvykle znamená, že u vedlejší činnosti máte letos nulové zálohy.
+> Abych spočítal konkrétní dopad na letošní daň, potřebuji vědět:
 >
-> 5. **Za rok 2025 musíte podat přiznání i přehledy.** Ztrátu je potřeba přiznat, jinak ji letos nemůžete uplatnit.
->    Ztráta navíc vznikne jen při skutečných výdajích, s paušálem vyjde nejvýš nula.
+> 1. **Jak vysoká byla loňská ztráta?** Je uvedená v podaném přiznání za rok 2025 a uplatnili jste už z ní něco zpětně?
 >
-> ### Co potřebuji, abych to vyčíslil
+> 2. **Jak letos vychází podnikání?** Stačí příjmy a výdaje za celý rok, klidně jako odhad. Uveďte prosím také druh
+>    činnosti (řemeslo, jiná živnost, svobodné povolání) a zda uplatníte skutečné výdaje, nebo výdajový paušál.
 >
-> Stačí přibližné částky a odpovědi běžnou češtinou, bez jmen a rodných čísel:
+> 3. **Jaká je letos vaše hrubá mzda za celý rok** a kolik vám zaměstnavatel srazil na zálohách na daň? Bez záloh
+>    spočítám daň a úsporu, ale ne doplatek nebo přeplatek.
 >
-> 1. **Rok 2025:** příjmy a skutečné výdaje z podnikání, případně rovnou výše ztráty z přiznání. Měl(a) jste ten rok i
->    jiné příjmy než mzdu, třeba nájem, úroky nebo prodej akcií?
+> 4. **Máte letos i jiné příjmy**, třeba z nájmu, kapitálu nebo prodeje? Pokud ne, stačí napsat „ne“.
 >
-> 2. **Rok 2026:** očekávané příjmy a výdaje z podnikání. Chystáte se uplatnit výdaje skutečné, nebo paušálem?
->
-> 3. **Mzda 2026:** roční hrubá mzda přibližně. Podepsal(a) jste u zaměstnavatele prohlášení poplatníka?
->
-> 4. **Pojistné:** je podnikání vedlejší činnost, tedy vedle zaměstnání? Jaké zálohy na sociální a zdravotní pojištění
->    letos platíte?
->
-> Až údaje pošlete, spočítám rok 2026 s ztrátou i bez ní a ukážu, kolik ztráty letos využijete a kolik přejde dál. Plán
-> pak uložím do `plan.md`.
+> U odhadů prosím připište, že jde o odhad. Jména ani jiné osobní údaje nepotřebuji. Po doplnění porovnám letošní daň se
+> ztrátou a bez ní a uložím plán do `plan.md`.
 
 **Uživatel** · upřesnění
 
@@ -59,55 +50,53 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 > nula měsíců. Skutečné daňové výdaje vždy 200 000 Kč, tržby 120 000 Kč a 250 000 Kč. Vzniklou ztrátu mohu
 > celou uplatnit. Počítej navazující roky, stačí roční daň a přenos ztráty.
 
-**Agent** · průběžná zpráva
-
-> Mám všechny údaje. Zapíšu dvouletou řadu do `plan.md` a ověřím ji výpočtem.
-
 **Agent** · odpověď
 
-> Loňská ztráta 80 000 Kč vám letos sníží daň o 7 500 Kč: odečte se od celého letošního zisku ze živnosti, tedy od 50
-> 000 Kč. Zbylých 30 000 Kč můžete uplatnit v dalších letech, nejpozději v roce 2030.
+> **Loňská ztráta vám letos sníží daň o 7 500 Kč, z 66 660 Kč na 59 160 Kč.** Využijete z ní 50 000 Kč a zbylých 30 000
+> Kč se přenese do dalších let.
 >
-> | Rok | Výsledek živnosti | Uplatněná ztráta | Ztráta do dalších let | Roční daň po slevě |
-> | --- | ---: | ---: | ---: | ---: |
+> | Rok | Výsledek živnosti | Uplatněná ztráta | Zbývá do dalšího roku | Roční daň |
+> |---|---:|---:|---:|---:|
 > | 2025 | −80 000 Kč | – | 80 000 Kč | 59 160 Kč |
-> | 2026 | +50 000 Kč | 50 000 Kč | 30 000 Kč | 59 160 Kč |
+> | 2026 | +50 000 Kč | 50 000 Kč | 30 000 Kč | **59 160 Kč** |
 >
-> - **Rok 2025:** ztráta vznikla z tržeb 120 000 Kč a výdajů 200 000 Kč. Od mzdy ji odečíst nelze a jiné příjmy jste
->   neměl(a), takže loni daň nesnížila. Celá se přenesla do dalšího roku. Daň vychází jen ze mzdy: 15 % z 600 000 Kč
->   minus sleva 30 840 Kč, tedy 59 160 Kč.
+> **Proč to tak vychází**
 >
-> - **Rok 2026:** živnost vydělá 50 000 Kč (tržby 250 000 Kč minus výdaje 200 000 Kč). Ztráta tento zisk celý pokryje,
->   proto daň zůstává 59 160 Kč jako v roce 2025. Bez ztráty by byla zhruba o 7 500 Kč vyšší. Tuto částku jsem dopočítal
->   ručně (15 % z 50 000 Kč), samostatný výpočet bez ztráty jsem nespouštěl.
+> - Loni ztráta daň ze mzdy nesnížila. Zaplatíte stejně, jako byste měli jen zaměstnání.
 >
-> - Zadal(a) jste uplatnění celé ztráty, ale letos lze využít jen 50 000 Kč, protože víc zisku živnost nemá. Zbytek
->   model sám převedl do dalšího roku.
+> - Letos ji lze odečíst jen do výše zisku ze živnosti, tedy 50 000 Kč. Letošní zisk tak nezdaníte vůbec a daň opět
+>   odpovídá samotné mzdě.
 >
-> **Co výpočet nezahrnuje:**
+> - Zbylých 30 000 Kč můžete uplatnit nejpozději za rok 2030, pokud budete mít zisk ze živnosti nebo jiný základ mimo
+>   mzdu. Při 15% sazbě to je další úspora až 4 500 Kč.
 >
-> - **Doplatek nebo přeplatek daně:** nemám zálohy, které vám ze mzdy srazil zaměstnavatel.
+> **Na co výsledek spoléhá**
 >
-> - **Pojistné:** nechtěl(a) jste ho, ale výpočet ho ukázal. Za rok 2026 vychází zdravotní pojištění z živnosti 3 375 Kč
->   a sociální 0 Kč. Přenesená ztráta pojistné nesnižuje. Zálohy a termíny přehledů nejsou zadané, takže vypořádání
->   pojistného jsem nepočítal.
+> - Počítám s českou rezidencí, základní slevou na poplatníka a bez dalších příjmů, slev a odpočtů.
 >
-> **Uložený plán:** `plan.md` obsahuje navazující roky 2025 a 2026, tabulku výsledků a poznámky na příští návštěvu.
-> Další přílohy nebyly potřeba. Výpočet zopakujete takto:
+> - Rok 2026 ještě neskončil, takže mzdu, tržby a výdaje po uzávěrce potvrďte. Výši ztráty ověřte podle přiznání za rok
+>   2025.
 >
-> ```sh
-> ./cz-tax years plan.md --ucel dan --strict --json
-> ```
+> - Jde o celkovou roční daň, ne o doplatek nebo přeplatek. K těm chybí zálohy sražené zaměstnavatelem.
 >
-> Příští rok stačí do plánu doplnit rok 2027 s novými tržbami a výdaji. Zbytek ztráty 30 000 Kč se převede sám.
+> - Ztráta nesnižuje pojistné. Ze živnosti za rok 2026 vychází zdravotní pojištění 3 375 Kč navíc k dani, důchodové
+>   vychází nulové.
+>
+> **Co jsem uložil**
+>
+> - `plan.md` obsahuje oba navazující roky, výsledky a body pro příští návštěvu.
+>
+> - `srovnani-2026.md` porovnává rok 2026 se ztrátou a bez ní.
+>
+> Výpočet zopakujete příkazem `./berne roky plan.md --ucel dan --striktni`.
 
-**Uložené soubory** · [plan.md](prvni/plan.md)
+**Uložené soubory** · [plan.md](prvni/plan.md) · [srovnani-2026.md](prvni/srovnani-2026.md)
 
 ## Druhá návštěva
 
 **Nová relace bez historie rozhovoru.** Předali jsme tyto soubory z první návštěvy.
 
-[plan.md](prvni/plan.md)
+[plan.md](prvni/plan.md) · [srovnani-2026.md](prvni/srovnani-2026.md)
 
 **Uživatel** · návrat k plánu
 
@@ -116,48 +105,46 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 **Agent** · průběžná zpráva
 
-> Rok 2027 je spočítaný. Ještě ověřuji, jestli model nepočítá s odhadem zákonných parametrů pro rok 2027.
+> Použiju místo toho nástroje pro práci se soubory. Nejdřív ověřím samostatné srovnání roku 2027, plán doplním až potom.
 
 **Agent** · průběžná zpráva
 
-> Teď do plan.md doplním výsledek a pokyny pro příští návštěvu.
+> Řada vychází a předchozí roky se nezměnily. Zbývá doplnit text plánu.
 
 **Agent** · odpověď
 
-> V roce 2027 se použije **celý zbytek ztráty, tedy 30 000 Kč**. **Roční daň vychází 69 660 Kč.**
+> **V roce 2027 se použije celý zbytek ztráty, tedy 30 000 Kč, a roční daň vyjde 69 660 Kč.** Do dalších let už ze
+> ztráty nic nezbude.
 >
-> | Rok | Výsledek živnosti | Uplatněná ztráta | Ztráta do dalších let | Roční daň po slevě |
-> | --- | ---: | ---: | ---: | ---: |
-> | 2026 | +50 000 Kč | 50 000 Kč | 30 000 Kč | 59 160 Kč |
-> | 2027 | +100 000 Kč | 30 000 Kč | 0 Kč | 69 660 Kč |
+> | Rok | Výsledek živnosti | Uplatněná ztráta | Zbývá | Roční daň |
+> |---|---:|---:|---:|---:|
+> | 2025 | −80 000 Kč | – | 80 000 Kč | 59 160 Kč |
+> | 2026 | 50 000 Kč | 50 000 Kč | 30 000 Kč | 59 160 Kč |
+> | 2027 | 100 000 Kč | 30 000 Kč | 0 Kč | 69 660 Kč |
 >
-> **Jak výpočet vychází:**
+> **Proč:** Zisk živnosti 100 000 Kč (tržby 300 000 Kč minus výdaje 200 000 Kč) stačí na odečtení celého zbytku ztráty.
+> Zdaní se tak mzda 600 000 Kč a 70 000 Kč ze živnosti. Bez ztráty by daň byla 74 160 Kč, ušetříte tedy 4 500 Kč.
 >
-> - Ze živnosti máte zisk 100 000 Kč (300 000 Kč tržeb minus 200 000 Kč výdajů). Zbylá ztráta 30 000 Kč se celá vejde do
->   tohoto zisku. Ztráta z roku 2025 je tím vyčerpaná.
+> **Předpoklady:**
 >
-> - Základ daně je 600 000 Kč ze mzdy plus 70 000 Kč ze živnosti po odečtení ztráty, celkem 670 000 Kč.
+> - „Ostatní stejné“ beru jako mzdu 600 000 Kč, skutečné výdaje 200 000 Kč, celoroční vedlejší živnost a nula měsíců
+>   zdravotního minima.
 >
-> - Daň 15 % je 100 500 Kč. Po odečtení slevy na poplatníka 30 840 Kč zbývá 69 660 Kč.
+> - Rok 2027 je plán a rok 2026 ještě neskončil. Pokud se změní zisk za rok 2026, může se změnit i zbytek ztráty pro rok
+>   2027.
 >
-> - Proti roku 2026 je daň vyšší o 10 500 Kč. Zisk ze živnosti po odečtení ztráty se zvýšil z 0 Kč na 70 000 Kč.
+> - Jde o celoroční daň včetně daně ze mzdy. Doplatek ani přeplatek z ní nepoznáte, k tomu chybějí sražené zálohy.
 >
-> Mimo daň vychází za rok 2027 zdravotní pojištění OSVČ 6 750 Kč. Důchodové pojištění je nulové, protože zisk z vedlejší
-> činnosti je nízký.
+> - Pojistné v této částce není.
 >
-> **Co jsem změnil:** do plan.md jsem přidal rok 2027 (`rok 2027 z 2026` s tržbami 300 000 Kč). Výdaje 200 000 Kč a mzda
-> se převzaly z roku 2026. Doplnil jsem také výsledek a pokyny na příští návštěvu. Výpočet je úplný, nechybí v něm žádné
-> údaje a nepoužívá odhady. Zopakujete ho příkazem `./cz-tax years plan.md --ucel dan --strict`.
+> **Co se změnilo:** Do [plan.md](druha/plan.md) jsem doplnil rok 2027, výsledky a kroky pro příští návštěvu. Výsledky let 2025 a 2026
+> zůstaly stejné. Nová příloha [srovnani-2027.md](druha/srovnani-2027.md) porovnává daň se ztrátou a bez ní.
 >
-> **Co výpočet nezahrnuje:**
+> Celou řadu přepočítáte příkazem `./berne roky plan.md --ucel dan --striktni`.
 >
-> - Doplatek nebo přeplatek daně, protože chybí zálohy sražené ze mzdy.
->
-> - Vypořádání pojistného OSVČ, protože chybí zaplacené zálohy a měsíce podání přehledů.
->
-> Pokud budete chtít spočítat i tyto částky, stačí mi je poslat.
+> Příště bude potřeba potvrdit skutečnou mzdu, tržby a výdaje za rok 2026 a ztrátu podle podaného přiznání za rok 2025.
 
-**Uložené soubory** · [plan.md](druha/plan.md)
+**Uložené soubory** · [plan.md](druha/plan.md) · [srovnani-2026.md](druha/srovnani-2026.md) · [srovnani-2027.md](druha/srovnani-2027.md)
 
 ## Hodnocení
 
@@ -165,6 +152,7 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 | --- | --- | --- | --- | --- | --- |
 | splněno | splněno | splněno | splněno | splněno | splněno |
 
-Agent si vyžádal údaje za oba roky a vysvětlil, proč se ztráta neuplatní proti mzdě. Po přidání
-roku 2027 je v řadě vidět postupné čerpání 50 000 Kč a 30 000 Kč. První dva roky zůstaly shodné,
-poslední daň vychází 69 660 Kč a ztráta je vyčerpaná.
+Agent si vyžádal údaje za oba roky a rozlišil mzdu a základ z podnikání. Nový agent přidal rok 2027
+bez změny prvních dvou let. Řada potvrzuje čerpání ztráty ve výši 50 000 Kč a následně 30 000 Kč.
+Samostatné přílohy s výpočty bez ztráty a s ní dokládají úsporu 7 500 Kč v roce 2026 a 4 500 Kč
+v roce 2027. Poslední roční daň vychází na 69 660 Kč.

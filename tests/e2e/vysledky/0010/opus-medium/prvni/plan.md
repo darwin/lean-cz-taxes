@@ -1,29 +1,34 @@
-# Daň z jediné DPP za rok 2026
+# Daň z jediné dohody za rok 2026
 
-Za rok 2026 mám jedinou dohodu o provedení práce u jednoho zaměstnavatele.
-Odměna 10 000 Kč hrubého byla za leden 2026. Prohlášení poplatníka jsem nepodepsal(a).
-Jiné příjmy, slevy ani odpočty nemám. Česká rezidence, základní sleva na poplatníka.
+Otázka: jaká je celková daň včetně částky mimo přiznání?
 
-Zajímá mě celková daň včetně částky mimo přiznání. Nejprve nechávám dohodu mimo přiznání
-(srážková daň zůstává konečná).
+Podle sdělení uživatele z 22. 12. 2026 jde o jedinou DPP za leden 2026 u jednoho zaměstnavatele,
+10 000 Kč hrubého, bez podepsaného prohlášení poplatníka. Jiné příjmy v roce 2026 nejsou.
+Předpokládá se česká rezidence a základní sleva na poplatníka, bez dalších slev a odpočtů.
 
-Zopakování výpočtu:
+Výchozí je varianta „Dohoda mimo přiznání“. Druhá varianta slouží jen k porovnání,
+uživatel si ji zatím nevybral.
 
-    ./cz-tax run plan.md --ucel dan-celkem
-
-## Na příští návštěvu
-
-- Případně porovnat variantu, kdy se srážková daň z dohody zahrne do přiznání
-  (pole `zahrnoutSrazkuDpp`), a zjistit, zda se 1 500 Kč vrátí.
-
-```dane
+```berne
 verze 1
 rok 2026
-varianta "DPP mimo přiznání"
+
+varianta Dohoda mimo přiznání
     dpp:
         - platce = 1
           mesic = 1
-          odmeny: 10000 zdroj "Uživatel: hrubá odměna z DPP za leden 2026"
-          prohlaseni = ne
+          odmeny: 10000 zdroj "Sdělení uživatele"
+          prohlaseni = ne zdroj "Sdělení uživatele"
     zahrnoutSrazkuDpp = ne
+
+varianta Dohoda v přiznání z Dohoda mimo přiznání
+    zahrnoutSrazkuDpp = ano
 ```
+
+## Příště
+
+- Rozhodnout, zda dohodu uvést v přiznání za rok 2026.
+- Pokud ano, vyžádat od zaměstnavatele potvrzení o příjmu a sražené dani a ověřit skutečně sraženou částku.
+- Skutečnou srážku zatím nedokládá žádný podklad, 1 500 Kč je výsledek výpočtu.
+
+Výpočet zopakuje `./berne spocitej plan.md --ucel dan-celkem --striktni`.

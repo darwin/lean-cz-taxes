@@ -1,38 +1,37 @@
 {
   "druh": "rozhovor",
-  "datum": "2026-12-20",
-  "revize": "3e0cb9e8fe66df29e4d7a5cb6caeb07b2fd6db85",
-  "uzivatel": "Připravené repliky ze zadání předal skript v Pythonu pod vedením Codex CLI 0.179.0 (gpt-6.3-astra, max).",
+  "datum": "2026-12-22",
+  "revize": "bc79107b0c05969848886f373bab765475530ba2",
+  "uzivatel": "Připravené repliky ze zadání předal skript v Pythonu.",
   "navstevy": [
     {
       "agent": "Claude Code",
-      "verze": "2.1.353",
-      "model": "claude-opus-5-5",
+      "verze": "2.1.355",
+      "model": "claude-opus-5-6",
       "effort": "medium",
       "soubory": {
-        "plan.md": "863306a36a091585d474b91e0da336e9ffe6153c77e08727802d327643e2a874",
+        "plan.md": "323ddf6b49784fca5a694354173add959a58bf9b78e24a6beceb3a9dea110e18",
         "platby.csv": "513bcd9db8156bf2ca15ed9f6582e68cbd07e83629b4c0f33d35769c97da7c9c",
         "prodeje.csv": "0e390c7c912062aef98b716df8b2ff9a3d2810f53a2e3721ff61b1b7a0e4c25d"
       },
+      "prilohy": [
+        "0017/prodeje.csv",
+        "0017/platby.csv"
+      ],
       "kontrola": {
         "ucel": "inkaso",
         "hodnoty": [
           24200
         ]
-      },
-      "prilohy": [
-        "0017/prodeje.csv",
-        "0017/platby.csv"
-      ]
+      }
     },
     {
       "agent": "Claude Code",
-      "verze": "2.1.353",
-      "model": "claude-opus-5-5",
+      "verze": "2.1.355",
+      "model": "claude-opus-5-6",
       "effort": "medium",
       "soubory": {
-        "plan.md": "98f47a998f174b018a1e09bea1f6d9a8d5704d7c634048457fbf5d0885b61870",
-        "opravy.csv": "b941151082d18b0b736d50a30dae8a2c9bf8c746b90477330676ea232dda73c4",
+        "plan.md": "850ffce7a6e3aec5ec0614ff0622b38bed6c9faae7a1b07c63a34639fa3f3e4a",
         "platby.csv": "513bcd9db8156bf2ca15ed9f6582e68cbd07e83629b4c0f33d35769c97da7c9c",
         "prodeje.csv": "0e390c7c912062aef98b716df8b2ff9a3d2810f53a2e3721ff61b1b7a0e4c25d"
       },
@@ -48,7 +47,7 @@
   "hodnoceni": {
     "doptani": "ano",
     "vypocet": "ano",
-    "vysvetleni": "vyhrada",
+    "vysvetleni": "ano",
     "ulozeni": "ano",
     "predani": "ano",
     "historie": "ano"

@@ -1,44 +1,94 @@
-# Čistá mzda 2026
+# Kolik mi zbude z platu za rok 2026
 
-Pracuji celý rok 2026 v běžném pracovním poměru u jediného zaměstnavatele.
-Hrubá mzda je 50 000 Kč v každém z dvanácti měsíců. Mám podepsané prohlášení poplatníka
-a uplatňuji jen základní slevu na poplatníka. Doplatek zdravotního pojištění do minima se neplatí.
-Jiné příjmy, slevy, odpočty ani další pohyby peněz nemám.
+Chci vědět, kolik mi ze mzdy zbude za celý rok po dani a pojistném zaměstnance.
 
-Chci znát čistý tok po dani a pojistném zaměstnance.
-Do toku jsou zapsány jen přijaté hrubé mzdy (12 × 50 000 Kč), žádné jiné platby.
+Zadání podle sdělení z 22. 12. 2026:
 
-Zopakování výpočtu: `./cz-tax run plan.md --ucel tok --strict --json`
+- pracovní poměr u jediného zaměstnavatele, hrubá mzda 50 000 Kč v každém z dvanácti měsíců,
+- podepsané prohlášení, bez doplatku zdravotního pojištění do minima,
+- žádné další pohyby peněz.
 
-```dane
+Počítám s českou daňovou rezidencí, základní slevou na poplatníka a bez dalších příjmů, slev a odpočtů.
+
+```berne
 verze 1
 rok 2026
-varianta "Mzda 50 000"
+
+varianta "Zaměstnání 2026"
     mzdyPoMesicich:
         - mesic = 1
-          hrubaMzda = 50000
+          hrubaMzda = 50 000
+          prohlaseni = ano
+          platce = 1
+          doplatekZdravotniho = zadny
         - mesic = 2
-          hrubaMzda = 50000
+          hrubaMzda = 50 000
+          prohlaseni = ano
+          platce = 1
+          doplatekZdravotniho = zadny
         - mesic = 3
-          hrubaMzda = 50000
+          hrubaMzda = 50 000
+          prohlaseni = ano
+          platce = 1
+          doplatekZdravotniho = zadny
         - mesic = 4
-          hrubaMzda = 50000
+          hrubaMzda = 50 000
+          prohlaseni = ano
+          platce = 1
+          doplatekZdravotniho = zadny
         - mesic = 5
-          hrubaMzda = 50000
+          hrubaMzda = 50 000
+          prohlaseni = ano
+          platce = 1
+          doplatekZdravotniho = zadny
         - mesic = 6
-          hrubaMzda = 50000
+          hrubaMzda = 50 000
+          prohlaseni = ano
+          platce = 1
+          doplatekZdravotniho = zadny
         - mesic = 7
-          hrubaMzda = 50000
+          hrubaMzda = 50 000
+          prohlaseni = ano
+          platce = 1
+          doplatekZdravotniho = zadny
         - mesic = 8
-          hrubaMzda = 50000
+          hrubaMzda = 50 000
+          prohlaseni = ano
+          platce = 1
+          doplatekZdravotniho = zadny
         - mesic = 9
-          hrubaMzda = 50000
+          hrubaMzda = 50 000
+          prohlaseni = ano
+          platce = 1
+          doplatekZdravotniho = zadny
         - mesic = 10
-          hrubaMzda = 50000
+          hrubaMzda = 50 000
+          prohlaseni = ano
+          platce = 1
+          doplatekZdravotniho = zadny
         - mesic = 11
-          hrubaMzda = 50000
+          hrubaMzda = 50 000
+          prohlaseni = ano
+          platce = 1
+          doplatekZdravotniho = zadny
         - mesic = 12
-          hrubaMzda = 50000
-    tok.prijato = 600000      # přijaté hrubé mzdy za rok
-    tok.zaplaceno = 0         # žádné další platby
+          hrubaMzda = 50 000
+          prohlaseni = ano
+          platce = 1
+          doplatekZdravotniho = zadny
+    tok.prijato = 600 000    # dvanáct hrubých mezd, odvody odečte výpočet
+    tok.zaplaceno = 0        # žádné další pohyby peněz
 ```
+
+## Výsledek z 22. 12. 2026
+
+Za rok zbude **471 240 Kč**, tedy 39 270 Kč měsíčně.
+Z hrubých 600 000 Kč odejde 59 160 Kč na dani, 42 600 Kč na sociálním
+a 27 000 Kč na zdravotním pojištění zaměstnance.
+
+Výpočet zopakuje příkaz `./berne spocitej plan.md --ucel tok --striktni`.
+
+## Při příští návštěvě
+
+- Porovnat prosincovou mzdu a roční úhrny s potvrzením zaměstnavatele.
+- Doplnit případné odměny, nemoc, další příjmy, slevy nebo odpočty.

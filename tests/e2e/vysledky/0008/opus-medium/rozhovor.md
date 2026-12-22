@@ -2,7 +2,7 @@
 
 [Zadání](../../../zadani/0008.md) · [Přehled](../../../README.md) · [Údaje běhu](beh.json) · [Hodnocení](#hodnocení)
 
-20. 12. 2026 · revize `3e0cb9e` · Claude Code 2.1.353 · `claude-opus-5-5` · úsilí `medium`
+22. 12. 2026 · revize `49d9f53` · Claude Code 2.1.355 · `claude-opus-5-6` · úsilí `medium`
 
 Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stejnými
 [pracovními pokyny](../../../postup.md#rozhovor).
@@ -13,50 +13,21 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 > Mám padesát tisíc měsíčně v práci, kolik mi zbude za rok?
 
-**Agent** · průběžná zpráva
-
-> Hledám, jak zadat měsíční mzdu, aby šla spočítat čistá mzda, a pak to spočítám.
-
-**Agent** · průběžná zpráva
-
-> Zkusím zapsat scénář do dočasného místa a ověřit ho.
-
-**Agent** · průběžná zpráva
-
-> Mám výpočet hotový, jen ještě ověřuji v něm čistou mzdu a případné upozornění na odhad parametrů roku.
-
 **Agent** · doplňující otázky
 
-> Pokud je 50 000 Kč vaše **hrubá** mzda, zůstane vám za rok 2026 **471 240 Kč**, tedy **39 270 Kč měsíčně**.
+> Než začnu počítat, potřebuji si ověřit dvě věci:
 >
-> | | Měsíčně | Za rok 2026 |
-> |---|---:|---:|
-> | Hrubá mzda | 50 000 Kč | 600 000 Kč |
-> | Sociální pojištění (7,1 %) | −3 550 Kč | −42 600 Kč |
-> | Zdravotní pojištění (4,5 %) | −2 250 Kč | −27 000 Kč |
-> | Záloha na daň po slevě na poplatníka | −4 930 Kč | −59 160 Kč |
-> | **Čistá mzda** | **39 270 Kč** | **471 240 Kč** |
+> 1. **Je 50 000 Kč hrubá mzda**, tedy částka ze smlouvy před srážkami, nebo vám tolik chodí **čistého na účet**?
 >
-> - **Roční zúčtování:** Daň za celý rok vyjde také 59 160 Kč. Je to přesně součet měsíčních záloh, takže při stejné
->   mzdě po celý rok vám nic nedoplatíte a nic se vám nevrátí.
+> 2. **Platí ta částka pro všech 12 měsíců roku 2026** u jednoho zaměstnavatele, bez odměn a delší nemoci? Pokud se mzda
+>    během roku měnila, napište prosím odkdy a kolik.
 >
-> - **Zaměstnavatel:** Navíc za vás platí pojistné 16 900 Kč měsíčně, tedy 202 800 Kč ročně. Celkem vás stojí 802 800
->   Kč.
+> Jestli je to čistá mzda za všech 12 měsíců, zbývá vám 600 000 Kč ročně. U hrubé mzdy spočítám roční pojistné, daň i
+> čistý příjem.
 >
-> - **Předpoklady:** Mzda je stejná všech 12 měsíců u jednoho zaměstnavatele. Máte podepsané prohlášení poplatníka a
->   uplatňujete jen slevu na poplatníka, bez dětí a dalších slev a odpočtů. Nemáte jiné příjmy.
->
-> Spočítal jsem to místním modelem. Kontrola vstupu proběhla bez chyb. Zkušební soubor jsem po výpočtu smazal, takže v
-> adresáři zatím nic nového není.
->
-> Abych mohl uložit plán pro příští návštěvu (plan.md), potvrďte mi prosím:
->
-> 1. Je 50 000 Kč **hrubá** mzda, nebo už částka, která vám chodí na účet?
->
-> 2. Pracujete u tohoto zaměstnavatele **celý rok 2026** a máte u něj **podepsané prohlášení**?
->
-> 3. Máte za letošek ještě něco dalšího, třeba odměny, druhou práci, děti, hypotéku nebo penzijní spoření? Stačí napsat
->    „nic dalšího“.
+> Počítám s českou daňovou rezidencí a základní slevou na poplatníka, bez dalších příjmů, slev a odpočtů. Stačí
+> odpovědět třeba „hrubá, celý rok stejná“. Pak výpočet dokončím a plán uložím do `plan.md`. Zatím jsem žádný soubor
+> nevytvořil.
 
 **Uživatel** · upřesnění
 
@@ -66,37 +37,31 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 **Agent** · průběžná zpráva
 
-> Zapisuji plán do plan.md a ověřuji, jak model počítá čistý tok.
+> Zadání už mám kompletní. Teď zapisuji `plan.md` s měsíčním rozpisem mzdy, pak ho ověřím a spočítám čistý příjem.
 
 **Agent** · odpověď
 
-> Čistý tok za rok 2026 po dani a pojistném zaměstnance je **471 240 Kč**, tedy **39 270 Kč měsíčně**. Je to stejná
-> částka jako v předchozím odhadu, protože se potvrdily všechny předpoklady.
+> **Za rok 2026 vám zbude 471 240 Kč čistého, tedy 39 270 Kč měsíčně.**
 >
-> | Rok 2026 | Částka |
-> |---|---:|
-> | Hrubá mzda (12 × 50 000 Kč) | 600 000 Kč |
-> | Sociální pojištění zaměstnance | −42 600 Kč |
-> | Zdravotní pojištění zaměstnance | −27 000 Kč |
-> | Daň po slevě na poplatníka | −59 160 Kč |
-> | **Čistý tok** | **471 240 Kč** |
+> | | Měsíčně | Za rok |
+> | --- | ---: | ---: |
+> | Hrubá mzda | 50 000 Kč | 600 000 Kč |
+> | Daň po slevě na poplatníka | −4 930 Kč | −59 160 Kč |
+> | Sociální pojištění zaměstnance | −3 550 Kč | −42 600 Kč |
+> | Zdravotní pojištění zaměstnance | −2 250 Kč | −27 000 Kč |
+> | **Čistý příjem** | **39 270 Kč** | **471 240 Kč** |
 >
-> - **Doplatek ani přeplatek:** Roční daň 59 160 Kč odpovídá součtu měsíčních záloh (12 × 4 930 Kč), takže vám nic
->   nevzniká.
+> Daň před slevou je 90 000 Kč za rok a základní sleva na poplatníka ji snižuje o 30 840 Kč. Měsíční zálohy dají
+> dohromady přesně roční daň, takže z tohoto zadání nevychází přeplatek ani doplatek.
 >
-> - **Kontrola:** Neukázala žádné chybějící údaje ani odhady. Zbývá jen upozornění, že se nepočítá doplatek do minima, a
->   to odpovídá vašemu zadání.
+> Vycházím z vašeho zadání, české daňové rezidence a základní slevy, bez dalších příjmů, slev a odpočtů. Výsledek by
+> změnily například odměny, nemoc, děti nebo úroky z hypotéky. Počítám s vyplacením všech dvanácti mezd včetně
+> prosincové.
 >
-> **Uložený plán:** Výpočet je v souboru plan.md. Jsou v něm vaše okolnosti, mzda po jednotlivých měsících a tok. Jako
-> přijaté peníze je zapsáno 600 000 Kč hrubé mzdy, jako jiné platby 0 Kč. Žádné další přílohy nejsou potřeba. Výpočet
-> zopakujete příkazem:
+> Zadání, výsledek a body pro příští návštěvu jsou v `plan.md`, kontrola plánu prošla bez upozornění. Další přílohy
+> nejsou potřeba. Příště stačí porovnat částky s potvrzením od zaměstnavatele. Výpočet zopakujete příkazem:
 >
-> ```sh
-> ./cz-tax run plan.md --ucel tok --strict --json
-> ```
->
-> Kdyby se během roku změnila mzda nebo přibyla odměna, děti či jiný příjem, stačí to příště říct. Změnu doplním jako
-> novou variantu a původní výpočet v plánu zůstane pro srovnání.
+> `./berne spocitej plan.md --ucel tok --striktni`
 
 **Uložené soubory** · [plan.md](prvni/plan.md)
 
@@ -112,31 +77,30 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 **Agent** · odpověď
 
-> Když vám mzdu od července zvýší na 55 000 Kč, roční čistý tok za rok 2026 vzroste o **22 020 Kč**.
+> Nabídku už mám spočítanou a zapsanou v plánu, tady je výsledek.
 >
-> | Varianta | Hrubé mzdy za rok | Čistý tok |
-> |---|---:|---:|
-> | Mzda 50 000 (současný stav) | 600 000 Kč | 471 240 Kč |
-> | Mzda 55 000 od července | 630 000 Kč | 493 260 Kč |
-> | **Rozdíl** | **+30 000 Kč** | **+22 020 Kč** |
+> **Roční čistý tok se za rok 2026 zvýší o 22 020 Kč**, tedy o 3 670 Kč za každý měsíc od července do prosince.
 >
-> Hrubě dostanete za rok o 30 000 Kč víc (6 měsíců × 5 000 Kč). Daň a pojistné zaměstnance se tím zvýší o 7 980 Kč,
-> takže vám zůstane o 22 020 Kč víc. To je zhruba 3 670 Kč čistého navíc za každý měsíc od července do prosince.
+> | Za rok 2026 | Původní mzda | Nabídka od července | Rozdíl |
+> |---|---:|---:|---:|
+> | Hrubá mzda | 600 000 Kč | 630 000 Kč | +30 000 Kč |
+> | Daň | 59 160 Kč | 63 660 Kč | +4 500 Kč |
+> | Sociální pojištění | 42 600 Kč | 44 730 Kč | +2 130 Kč |
+> | Zdravotní pojištění | 27 000 Kč | 28 350 Kč | +1 350 Kč |
+> | **Čistý tok** | **471 240 Kč** | **493 260 Kč** | **+22 020 Kč** |
 >
-> Obě varianty počítají se stejnými předpoklady jako dosud: podepsané prohlášení poplatníka, jen základní sleva na
-> poplatníka a žádné jiné příjmy. Model připomíná, že nepočítá doplatek zdravotního pojištění do minima. U vás se podle
-> plánu neplatí, takže na výsledek vliv nemá.
+> Z 30 000 Kč hrubého navíc odejde 7 980 Kč na dani a pojistném zaměstnance.
 >
-> **Co jsem změnil:** Do `plan.md` jsem přidal variantu „Mzda 55 000 od července“, která vychází z původní varianty
-> „Mzda 50 000“. Jsou v ní mzdy po měsících (leden až červen 50 000 Kč, červenec až prosinec 55 000 Kč) a přijaté hrubé
-> mzdy 630 000 Kč. Původní varianta zůstala beze změny. Kontrola proběhla bez chyb a obě varianty jsou úplné a navzájem
-> srovnatelné.
+> **Předpoklady:** Vyšší mzda se zúčtuje postupně v jednotlivých měsících od července. Zbytek zadání zůstává stejný:
+> jediný zaměstnavatel, podepsané prohlášení, základní sleva na poplatníka a žádné další příjmy ani odpočty. Kontrola
+> nenašla žádné chybějící údaje ani odhady.
 >
-> **Jak výpočet zopakovat:**
+> **Změny v plánu:** Do `plan.md` přibyla varianta „Nabídka od července“ a její výsledek. Původní varianta i její
+> výsledek zůstaly beze změny. Srovnání zopakuješ příkazem `./berne porovnej plan.md --ucel tok --striktni`.
 >
-> - výsledky obou variant: `./cz-tax run plan.md --ucel tok --strict --json`
->
-> - jen rozdíl mezi nimi: `./cz-tax diff plan.md --ucel tok --strict --json`
+> **Pro příští návštěvu:** Dnes je 22. prosince, červenec už tedy dávno proběhl. Do plánu jsem proto zapsal, že je
+> potřeba ověřit, zda nabídka platí a od kterého měsíce se vyšší mzda skutečně zúčtovala. Pokud by se rozdíl doplácel
+> zpětně najednou, je potřeba výpočet upravit podle skutečného zúčtování.
 
 **Uložené soubory** · [plan.md](druha/plan.md)
 
@@ -146,6 +110,6 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 | --- | --- | --- | --- | --- | --- |
 | splněno | splněno | splněno | splněno | splněno | splněno |
 
-Agent u prvního odhadu uvedl, že počítá s hrubou mzdou. Po potvrzení údajů uložil roční výpočet.
-Druhý agent srovnal obě nabídky za stejný rok. Zvýšení hrubé mzdy celkem o 30 000 Kč přidalo
-22 020 Kč čistého a původní varianta zůstala zachovaná.
+Agent ověřil, zda jde o hrubou mzdu a zda platí pro všech dvanáct měsíců. Nová varianta mění mzdu
+od července a zachovává původní čistý tok 471 240 Kč pro srovnání. Rozdíl 22 020 Kč i jeho rozklad
+na změnu hrubé mzdy, daně a obou pojistných souhlasí s přepočtem.

@@ -1,51 +1,51 @@
-# Holding Dana – Koruna – List v roce 2026
+# Výplata zisku z Listu do Koruny v roce 2026
 
-Syntetické údaje. Dana (česká daňová rezidentka) vlastní 100 % Koruny. Koruna drží od 1. 2. 2023
-nepřetržitě 100 % Listu, shodně podíl na kapitálu i na zisku. Obě společnosti jsou běžná česká s.r.o.
-Podle uživatelky jsou ostatní podmínky osvobození mezi Korunou a Listem doložené, včetně skutečného
-vlastnictví příjmu.
+Syntetické údaje. Plán sleduje jen převody a srážky, ne celoroční daně osob ani firem.
+Údaje uvedl uživatel 22. 12. 2026, samotné doklady nebyly součástí podkladů.
 
-List má starší zisk 500 000 Kč. Dne 1. 6. 2026 schválí závěrku i rozdělení 360 000 Kč a zaplatí 18. 6. 2026.
-Koruna má vlastní starší zisk 240 000 Kč a zatím nic nevyplácí.
-
-Rozsah: jen tyto převody a srážky. Mzdy, výsledky hospodaření ani DPPO nejsou zadané.
-
-## Výsledek ke dni 20. 12. 2026
-
-Opakování: `./cz-tax run plan.md --ucel vyplaty --strict --json`
-
-- List → Koruna: hrubě 360 000 Kč, osvobozeno (§ 19 odst. 1 písm. ze ZDP), srážka 0 Kč, čistě 360 000 Kč.
-- Koruna → Dana: 0 Kč. Dana v roce 2026 z holdingu nic nedostává.
-- Ve skupině zůstává celých 360 000 Kč. U Listu zbývá starší zisk 140 000 Kč, u Koruny její vlastní
-  starší zisk 240 000 Kč. Přijatý podíl je výnosem Koruny za rok 2026 a do staršího zisku přejde až po závěrce.
-
-## Pro příští návštěvu
-
-- Pokud bude Koruna vyplácet Daně, doplnit novou variantu `z "Výplata z Listu"` s částkou
-  `koruna.vyplataZisku` a daty rozhodnutí a výplaty. U Dany jde o srážkovou daň 15 %.
-  Dostupnost zisku a hotovosti model neověřuje.
-- Pro daň a výsledek firem doplnit `vysledekPredMzdou`, případné mzdy, `vynosyZahrnuty` a `primeNaklady` Koruny.
-
-```dane
+```berne
 verze 1
 rok 2026
 
 osoba dana Dana
+
 firma koruna Koruna
+    starsiZisk = 240 000 Kč
+    vyplataZisku = 0 Kč
     ucast.dana.podilNaZisku = 100 %
     ucast.dana.podilNaKapitalu = 100 %
-    starsiZisk = 240 000 Kč
-firma list List
-    ucast.koruna.podilNaZisku = 100 %
-    ucast.koruna.podilNaKapitalu = 100 %
-    ucast.koruna.drzbaOd = 1.2.2023
-    ucast.koruna.podminkyOsvobozeni = ano
-    starsiZisk = 500 000 Kč
 
-varianta "Výplata z Listu"
-    list.vyplataZisku = 360 000 Kč
-    list.zaverkaDne = 1.6.2026
-    list.rozhodnutoDne = 1.6.2026
-    list.vyplacenoDne = 18.6.2026
-    koruna.vyplataZisku = 0 Kč
+firma list List
+    starsiZisk = 500 000 Kč
+    vyplataZisku = 360 000 Kč
+    zaverkaDne = 1.6.2026
+    rozhodnutoDne = 1.6.2026
+    vyplacenoDne = 18.6.2026
+    ucast.koruna:
+        podilNaZisku = 100 %
+        podilNaKapitalu = 100 %
+        drzbaOd = 1.2.2023
+        podminkyOsvobozeni = ano
+
+varianta "List vyplatí Koruně"
 ```
+
+## Výsledek k 22. 12. 2026
+
+- Koruna dostane od Listu 360 000 Kč, srážka je 0 Kč.
+- Dana nedostane nic, protože Koruna nic nevyplácí.
+- Starší zisk Listu klesne z 500 000 Kč na 140 000 Kč. Starší zisk Koruny zůstává 240 000 Kč.
+- Přijatých 360 000 Kč do staršího zisku Koruny nepřičítáme. Jde o výnos roku 2026.
+
+Přepočet: `./berne spocitej plan.md --ucel vyplaty --striktni --json`
+
+## Předpoklady
+
+- Skutečné vlastnictví příjmu a ostatní podmínky osvobození jsou podle uživatele doložené.
+  Zachycuje je pole `podminkyOsvobozeni`.
+- Model neověřuje dostupnou hotovost ani přípustnost výplaty podle obchodního práva.
+
+## Příště
+
+Pokud Koruna rozhodne o výplatě Daně, založte novou variantu z této a zjistěte hrubou částku,
+den schválení, den výplaty a zda jde o starší zisk Koruny, nebo i o peníze přijaté z Listu.

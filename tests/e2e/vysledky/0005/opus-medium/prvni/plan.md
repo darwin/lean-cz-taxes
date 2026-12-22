@@ -1,35 +1,49 @@
-# Plán: daň z nájmu bytu za rok 2026
+# Daň z pronájmu bytu za rok 2026
+
+Otázka: kolik zbude z ročního nájemného 360 000 Kč po dani z příjmů?
 
 ## Zadání
 
-- Rok 2026, česká daňová rezidence, základní sleva na poplatníka.
-- Jediný příjem: soukromý dlouhodobý nájem bytu podle § 9 ZDP, 360 000 Kč za rok.
-- Výdaje procentem z příjmů (paušál 30 %). Metodu mezi roky neměníme.
-- Počítá se pouze roční daň z příjmů (účel `dan`). Pojistné se z nájmu neplatí.
-- Bez dalších slev, odpočtů a příjmů.
+- Soukromý dlouhodobý nájem podle § 9, jediný příjem roku je 360 000 Kč.
+- Výdaje procentem z příjmů (30 %), způsob uplatnění se mezi roky nemění.
+- Předpokládá se česká rezidence a základní sleva na poplatníka.
+- Žádné další slevy ani odpočty nebyly uvedeny.
 
-## Výsledek (ověřeno 20.12.2026)
+Údaje uvedl uživatel 22. 12. 2026, doklady k nim nebyly předloženy.
 
-- Základ daně § 9: 252 000 Kč (360 000 − 108 000).
-- Daň 15 %: 37 800 Kč, po slevě na poplatníka 30 840 Kč: **6 960 Kč**.
-- Po dani zůstane 353 040 Kč, skutečné náklady na byt nejsou odečteny.
-- Daň přesahuje 200 Kč, za rok 2026 je třeba podat přiznání.
-
-## Na příští návštěvu
-
-- Až budete znát skutečný příjem za rok 2026, doplňte ho do nové varianty „Skutečnost“ se zdrojem.
-  Původní plán nechte beze změny.
-- Pokud přibude jiný příjem, třeba mzda, sleva na poplatníka se uplatní nejprve tam
-  a daň z nájmu může vzrůst až na 37 800 Kč.
-- Zopakování výpočtu: `./cz-tax run plan.md --ucel dan --json`.
-
-```dane
+```berne
 verze 1
 rok 2026
 
-najem:
-    prijmy = 360 000 zdroj "Údaj od uživatele, plán na rok 2026"
-    vydaje = pausal
+varianta "Nájem s paušálem"
+    najem.prijmy = 360 000 Kč zdroj "Sdělení uživatele"
+    najem.vydaje = pausal zdroj "Sdělení uživatele"
+```
 
-varianta Plán
+## Výsledek
+
+| Položka | Kč |
+| --- | ---: |
+| Nájemné | 360 000 |
+| Výdaje 30 % | 108 000 |
+| Základ daně | 252 000 |
+| Daň 15 % | 37 800 |
+| Sleva na poplatníka | 30 840 |
+| **Roční daň** | **6 960** |
+| **Nájemné po dani** | **353 040** |
+
+Poslední řádek je nájemné minus roční daň. Zahrnuje jen daň z příjmů. Zdravotní pojištění
+ani skutečně zaplacené náklady na byt v něm nejsou.
+
+## Příští návštěva
+
+- Po konci roku potvrdit skutečně přijaté nájemné a případnou změnu zapsat do nové varianty.
+- Ověřit, že nepřibyl jiný příjem, sleva nebo odpočet.
+- Podle modelu vzniká povinnost podat daňové přiznání za rok 2026.
+
+Výpočet zopakuje první příkaz, druhý přepočítá uložený snímek a ukáže případné změny:
+
+```bash
+./berne spocitej plan.md --ucel dan --striktni
+./berne snimek porovnej snimek-2026.json
 ```

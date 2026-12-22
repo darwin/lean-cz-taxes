@@ -1,48 +1,71 @@
-# DPH 2026 – evidence živnosti
+# DPH za březen 2026
 
-Měsíční plátce DPH od 1. 1. 2025. Jediný doklad je tuzemská služba z `prodeje.csv`,
-přijatá platba je v `platby.csv`. Žádné nákupy, opravy ani jiné doklady.
-Odvod finančnímu úřadu zatím není evidován (`dph.vyporadani` chybí).
+Rozsah: jen tuzemská evidence DPH živnostníka, měsíčního plátce od 1. 1. 2025.
+Podklady: [prodeje.csv](prodeje.csv) a [platby.csv](platby.csv).
+Uživatel 22. 12. 2026 sdělil, že nemá nákupy ani jiné doklady a odvod úřadu zatím neeviduje.
 
-```dane
+```berne
 verze 1
 rok 2026
-varianta Skutečnost
-    dph.platceOd = 1.1.2025 zdroj "Uživatel"
+varianta "Skutečnost"
+    dph.platceOd = 1.1.2025 zdroj "Sdělení uživatele"
+    dph.ctvrtletne = ne zdroj "Sdělení uživatele"
     dph.prodeje = csv prodeje.csv
     dph.platby = csv platby.csv
 
-varianta "Sleva" z "Skutečnost"
-    dph.opravy = csv opravy.csv
+varianta "Se slevou" z "Skutečnost"
+    dph.opravy.sleva.puvodni = web zdroj "Sdělení uživatele"
+    dph.opravy.sleva.duvod = sleva zdroj "Sdělení uživatele"
+    dph.opravy.sleva.zaklad = 2 000 Kč zdroj "Sdělení uživatele"
+    dph.opravy.sleva.datum = 30.4.2026 zdroj "Sdělení uživatele"
+    dph.opravy.sleva.zjisteno = 30.4.2026 zdroj "Sdělení uživatele"
+    dph.opravy.sleva.vystaveno = 4.5.2026 zdroj "Sdělení uživatele"
+    dph.opravy.sleva.usili = 4.5.2026 zdroj "Sdělení uživatele"
+    dph.opravy.sleva.doruceno = 5.5.2026 zdroj "Sdělení uživatele"
+    dph.opravy.sleva.zaplaceno = 11.5.2026 zdroj "Sdělení uživatele"
+    dph.opravy.sleva.protistranaCtvrtletne = ne zdroj "Sdělení uživatele"
 ```
 
-## Výsledek k 20. 12. 2026 – březen 2026
+## Výsledek
 
-- Přiznaná daň: základ 20 000 Kč, DPH 21 % 4 200 Kč (ř. 1), vlastní daň 4 200 Kč (ř. 62 a 64).
-- Lhůta pro přiznání i úhradu: 27. 4. 2026 (25. 4. připadl na víkend).
-- Od odběratele přijato: 24 200 Kč dne 12. 3. 2026, doklad `web` je plně uhrazen.
-- Odvedeno úřadu: v evidenci 0 Kč, protože úhrada zatím není zapsaná (není to potvrzená nula).
+| Položka | Částka |
+| --- | ---: |
+| Základ daně, řádek 1 přiznání | 20 000 Kč |
+| DPH na výstupu 21 % | 4 200 Kč |
+| Odpočet | 0 Kč |
+| **Vlastní daň za březen, řádek 64** | **4 200 Kč** |
+| Zaplaceno zákazníkem 12. 3. 2026 | 24 200 Kč |
+| Evidovaný odvod úřadu | 0 Kč |
 
-## Varianta „Sleva“ – sleva 2 000 Kč ze základu dokladu `web`
+Lhůta pro přiznání i platbu byla 27. 4. 2026, protože 25. 4. připadl na sobotu.
 
-Jde o hypotetickou variantu. Oprava je v `opravy.csv` (`sleva_web`) s těmito údaji:
-důvod nastal 30. 4. 2026 a odběratel o něm téhož dne věděl. Doklad byl vystaven 4. 5., téhož dne
-jsme se ho snažili předat a doručen byl 5. 5. Peníze se vrátily 11. 5. Obě strany jsou měsíční plátci.
+Tok 24 200 Kč ve výstupu příkazu je před odvodem DPH. Po odvodu 4 200 Kč zbude 20 000 Kč.
 
-- Březen 2026 se nemění: základ 20 000 Kč, DPH 4 200 Kč, lhůta 27. 4. 2026.
-- U nás jde oprava do května 2026 (ř. 1): základ −2 000 Kč, daň −420 Kč, nadměrný odpočet 420 Kč (ř. 65).
-  Lhůta pro přiznání za květen je 25. 6. 2026. Doklad vystavený 4. 5. stihl 15denní lhůtu do 15. 5.
-  (§ 42 odst. 5 ZDPH, `vCas = true`).
-- Odběratel snižuje odpočet o 420 Kč už v dubnu 2026, protože o slevě věděl 30. 4.
-- Zákazníkovi jsme vrátili 2 420 Kč (2 000 Kč základ + 420 Kč DPH). Čisté inkaso je 21 780 Kč
-  a obrat 18 000 Kč.
+## Varianta Se slevou
 
-## Příště
+Uživatel 22. 12. 2026 doplnil slevu ze základu 2 000 Kč. Obě strany jsou měsíční plátci.
+Výsledek výše platí pro variantu Skutečnost, která slevu neobsahuje.
 
-1. Doplnit skutečnou úhradu DPH za březen do `vyporadani.csv` se sloupci `id;obdobi;datum;odvod`
-   a připojit ji řádkem `dph.vyporadani = csv vyporadani.csv`.
-2. Další doklady 2026 (prodeje, nákupy) přidávat do stejných CSV.
-3. Pokud se sleva skutečně stala, zapsat řádek `dph.opravy = csv opravy.csv` i do varianty
-   „Skutečnost“. Až úřad vrátí nadměrný odpočet za květen, zapsat vratku do `vyporadani.csv`
-   (sloupec `vratka`).
-4. Zopakovat: `./cz-tax pending plan.md --json` a `./cz-tax dph plan.md --json`.
+| Položka | Skutečnost | Se slevou | Rozdíl |
+| --- | ---: | ---: | ---: |
+| Vlastní daň za březen, řádek 64 | 4 200 Kč | 4 200 Kč | 0 Kč |
+| Základ za květen, řádek 1 | 0 Kč | -2 000 Kč | -2 000 Kč |
+| DPH na výstupu za květen, řádek 1 | 0 Kč | -420 Kč | -420 Kč |
+| Nadměrný odpočet za květen, řádek 65 | 0 Kč | 420 Kč | +420 Kč |
+| Obrat | 20 000 Kč | 18 000 Kč | -2 000 Kč |
+| Inkaso po vrácení, před odvodem DPH | 24 200 Kč | 21 780 Kč | -2 420 Kč |
+
+- Snížení nastalo 30. 4. 2026. U dodavatele rozhoduje snaha předat opravný doklad 4. 5. 2026,
+  proto oprava patří do května. Lhůta pro květnové přiznání byla 25. 6. 2026.
+- Odběratel se o snížení dozvěděl 30. 4. 2026. Případný uplatněný odpočet proto snižuje o 420 Kč už za duben.
+- Zákazníkovi bylo 11. 5. 2026 vráceno 2 420 Kč, z toho 420 Kč DPH.
+- Úřední platby ani vratky evidované nejsou. Po vypořádání daně by zbylo 18 000 Kč.
+
+## Pro příští návštěvu
+
+- Ověřit, zda květnové přiznání obsahuje opravu -420 Kč a zda úřad 420 Kč vrátil nebo započetl.
+- Ověřit, zda bylo přiznání za březen podáno a kdy a kolik bylo úřadu zaplaceno.
+  Nulový odvod znamená jen to, že platba není v evidenci.
+- Doložený odvod zapsat do `dph.vyporadani` s obdobím, datem a částkou `odvod`.
+
+Výpočet zopakuje `./berne dph plan.md`.

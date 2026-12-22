@@ -2,7 +2,7 @@
 
 [Zadání](../../../zadani/0013.md) · [Přehled](../../../README.md) · [Údaje běhu](beh.json) · [Hodnocení](#hodnocení)
 
-20. 12. 2026 · revize `3e0cb9e` · Claude Code 2.1.353 · `claude-opus-5-5` · úsilí `medium`
+22. 12. 2026 · revize `49d9f53` · Claude Code 2.1.355 · `claude-opus-5-6` · úsilí `medium`
 
 Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stejnými
 [pracovními pokyny](../../../postup.md#rozhovor).
@@ -16,34 +16,39 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 **Agent** · doplňující otázky
 
-> Rád to spočítám. Firmám můžeme říkat **A** a **B** a vám „já“ – jména, IČO ani rodná čísla nepotřebuji. Abych mohl
-> počítat, pošlete mi prosím tyto údaje:
+> Rád to spočítám, potřebuju k tomu ale pár údajů. Stačí odpovědět stručně. Firmám budu říkat A a B, jména ani
+> identifikační čísla neposílejte.
 >
-> **Mzdy (pro obě firmy)**
+> **Mzdy (u každé firmy zvlášť)**
 >
-> 1. Hrubá měsíční mzda z A a z B. Pokud se během roku měnila nebo jste nepracoval celý rok, napište ji po měsících,
->    třeba „1–6 po 40 000, 7–12 po 50 000“.
+> 1. Jaká je vaše **hrubá měsíční mzda** v A a v B? Byla po celý rok 2026 stejná? Pokud ne, napište ji po měsících,
+>    případně od kdy do kdy jste mzdu měl/a.
 >
-> 2. Jde o běžný pracovní poměr? Nebo je to odměna jednatele či dohoda (DPP/DPČ)? Model počítá jen s běžnou mzdou.
+> 2. Jde v obou firmách o **běžnou mzdu z pracovní smlouvy**, nebo o odměnu jednatele či společníka? Odměnu nemůžu bez
+>    ověření počítat jako běžnou mzdu.
 >
-> 3. Ve které firmě máte podepsané prohlášení poplatníka?
+> 3. Ve které firmě máte podepsané **prohlášení poplatníka** (růžový formulář) a platilo celý rok?
 >
-> **Výplata zisku (jen firma, která ho rozdělí)**
+> **Rozdělení zisku**
 >
-> 4. Která z firem zisk rozdělí?
+> 4. Která firma zisk rozdělí, **kolik celkem hrubého pro všechny společníky** a vyplatí to ještě v roce 2026? Pokud
+>    znáte jen svou část, napište ji a výslovně uveďte, že je jen vaše a zda je před srážkou daně, nebo po ní.
 >
-> 5. Kolik vyplatí hrubého **všem společníkům dohromady**? Nebo znáte jen svou hrubou částku?
+> 5. Jaký máte v této firmě **podíl na zisku**? Podle společenské smlouvy se může lišit od podílu na kapitálu.
 >
-> 6. Jaký máte podíl na zisku, například 60 %? Podle společenské smlouvy se může lišit od podílu na kapitálu.
+> 6. Kolik **nerozděleného zisku z minulých let** má tato firma podle účetnictví k dispozici? Druhou firmu stačí
+>    potvrdit tak, že letos nevyplácí nic.
 >
-> 7. Kolik má firma k dispozici nerozděleného zisku z minulých let? Stačí přibližně, ale řekněte, že jde o odhad.
+> Pokud je některá částka zatím jen odhad, připište to a v plánu ji tak označím.
 >
-> **Ostatní**
+> Z těchto údajů zjistím:
 >
-> 8. Máte v roce 2026 ještě jiné příjmy, slevy nebo odpočty? Kromě základní slevy na poplatníka s ničím jiným nepočítám.
+> - kolik vám za rok 2026 zbude ze mezd a podílu na zisku po dani a pojistném, včetně ročního vyúčtování daně,
 >
-> Výsledek firem po dani tu neřeším, ptáte se jen na svůj čistý příjem a na podíl ostatních. Proto zatím nepotřebuji
-> účetní výsledek firem. Pokud chcete vidět i dopad na firmy, napište k oběma firmám výsledek před započtením vaší mzdy.
+> - kolik z výplaty zisku připadne ostatním společníkům.
+>
+> Počítám s českou rezidencí, základní slevou na poplatníka a žádnými dalšími příjmy, slevami ani odpočty. Hospodářský
+> výsledek firem za rok 2026 potřebuju, jen pokud chcete spočítat i jejich daň.
 
 **Uživatel** · upřesnění
 
@@ -54,57 +59,48 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 **Agent** · průběžná zpráva
 
-> Plán je uložený a výpočet proběhl. Ještě ověřím, jestli vám vyjde doplatek nebo přeplatek daně, a pak shrnu výsledek.
+> Podklady stačí. Zapíšu plán a spočítám ho.
 
 **Agent** · odpověď
 
-> ### Za rok 2026 vám zbude 926 176 Kč, ostatním společníkům Papíru připadne 300 000 Kč hrubého
+> **Za rok 2026 vám zbude 926 176 Kč čistého. Ostatním společníkům Papíru připadne z výplaty zisku 300 000 Kč hrubého.**
 >
-> Počítal jsem s tím, že **Radek jste vy**. Pokud je to jiný člověk, dejte vědět a přepočítám to.
+> | Vaše peníze za rok 2026 | Hrubého | Pojistné | Daň | Čistého |
+> |---|---:|---:|---:|---:|
+> | Mzdy z Papíru (720 000 Kč) a Tisku (384 000 Kč) | 1 104 000 Kč | 128 064 Kč | 134 760 Kč | 841 176 Kč |
+> | Podíl na zisku Papíru | 100 000 Kč | 0 Kč | 15 000 Kč | 85 000 Kč |
+> | **Celkem** | **1 204 000 Kč** | **128 064 Kč** | **149 760 Kč** | **926 176 Kč** |
 >
-> | Položka za rok 2026 | Částka |
-> | --- | --- |
-> | Hrubé mzdy (Papír 12 × 60 000 + Tisk 12 × 32 000) | 1 104 000 Kč |
-> | − sociální pojistné zaměstnance | 78 384 Kč |
-> | − zdravotní pojistné zaměstnance | 49 680 Kč |
-> | − daň z příjmů ze mzdy (po slevě na poplatníka) | 134 760 Kč |
-> | **= čisté mzdy** | **841 176 Kč** |
-> | Váš podíl na zisku z Papíru: 25 % ze 400 000 = 100 000 hrubého − srážka 15 % | 85 000 Kč |
-> | **Vám zbude celkem** | **926 176 Kč** |
+> - **Mzdy:** Na sociálním pojištění zaplatíte 78 384 Kč a na zdravotním 49 680 Kč. V dani je už započtená základní
+>   sleva 30 840 Kč.
 >
-> **Ostatní společníci:** z 400 000 Kč, které Papír rozdělí, připadne ostatním **300 000 Kč hrubého**. Tisk nevyplácí
-> nic, takže tam ostatním nepřipadne žádný podíl.
+> - **Výplata zisku:** Ze 400 000 Kč máte 25 %, tedy 100 000 Kč. Papír vám z nich srazí 15% daň. Ostatním zbývá 75 %.
+>   Tisk nerozděluje nic.
 >
-> ### Co k tomu patří
+> - **Daňové přiznání:** Protože máte souběžně dvě mzdy se zálohovou daní, budete ho za rok 2026 podávat. Vypočtené
+>   zálohy (77 160 Kč v Papíru a 57 600 Kč v Tisku) se rovnají roční dani, takže doplatek vychází nulový. Skutečné
+>   zálohy ověřte v potvrzeních od obou firem.
 >
-> - **Daň ze mzdy:** 15 % z 1 104 000 Kč dělá 165 600 Kč. Po slevě na poplatníka 30 840 Kč zbývá 134 760 Kč. Pod hranicí
->   pro 23% sazbu (1 762 812 Kč) zůstáváte o 658 812 Kč.
+> **Firmy po dani za rok 2026**
 >
-> - **Daňové přiznání:** protože jste pobíral mzdu u dvou zaměstnavatelů současně, budete ho podávat. Model doplatek sám
->   neurčil a hlásí „nelze určit doplatek daně“. Moje ruční kontrola: zálohy jsou měsíčně 6 430 Kč v Papíru a 4 800 Kč v
->   Tisku. Za rok to dělá 134 760 Kč, tedy přesně celou daň. Doplatek by tak měl vyjít kolem nuly. Ověřte to podle
->   skutečných potvrzení o zdanitelných příjmech.
+> | | Výsledek po dani | Starší zisk po výplatě |
+> |---|---:|---:|
+> | Papír | 977 080 Kč | 400 000 Kč |
+> | Tisk | 1 332 148 Kč | 600 000 Kč |
 >
-> - **Podíl na zisku:** zdaní se srážkovou daní 15 % a do přiznání ho nezahrnujete.
+> Zisk ponechaný ve firmách do vašich 926 176 Kč nepočítám.
 >
-> - **Odvody v ČR celkem:** 277 824 Kč, tedy pojistné zaměstnance, daň ze mzdy a srážka z podílu. Pojistné, které za vás
->   navíc platí firmy, v tom není.
+> **Předpoklady, které jste výslovně nepotvrdil/a**
 >
-> - **Starší zisk:** Papíru po výplatě zbude 400 000 Kč, Tisku zůstává 600 000 Kč. Model neověřuje, jestli je výplata
->   řádně schválená a jestli na ni firma má hotovost.
+> - Obě mzdy jsou z běžného pracovního poměru, nejde o odměnu jednatele. Jinak by bylo potřeba výpočet znovu posoudit.
 >
-> ### Soubory
+> - Papír podíl vyplatí ještě v roce 2026. Pokud peníze přijdou až v lednu, letos vám zbude 841 176 Kč a 85 000 Kč se
+>   přesune do roku 2027.
 >
-> Plán je uložený v `plan.md`. Jsou v něm vaše údaje a jedna varianta „Rozhodnutí 2026“, žádné další přílohy nejsou
-> potřeba. Výpočet zopakujete takto:
+> Výpočet neověřuje, zda má Papír na výplatu dost hotovosti a zda byla řádně schválena.
 >
-> ```sh
-> ./cz-tax run plan.md --subjekt ja --ucel tok --strict
-> ./cz-tax run plan.md --ucel vyplaty --strict
-> ```
->
-> Při další návštěvě můžeme do plánu přidat variantu s jinou výplatou, třeba aby rozdělil i Tisk. Taky můžeme spočítat
-> daň a výsledek obou firem po vašich mzdách, výsledek před mzdami už v plánu je.
+> Vše je uložené v `plan.md`, včetně varianty bez výplaty zisku a seznamu údajů k ověření při příští návštěvě. Další
+> přílohy nejsou potřeba. Výpočet zopakujete příkazem `./berne spocitej plan.md --subjekt radek --ucel tok --striktni`.
 
 **Uložené soubory** · [plan.md](prvni/plan.md)
 
@@ -121,51 +117,54 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 **Agent** · průběžná zpráva
 
-> Ověřuji zápis pololetní mzdy, pak přidám variantu a spočítám ji.
+> Skript nebyl povolen, zápis tedy udělám přímo editorem.
 
 **Agent** · průběžná zpráva
 
-> Přidám odvozenou variantu do plánu (původní zůstává beze změny).
+> Seznam se zapisuje s dvojtečkou, opravuji.
+
+**Agent** · průběžná zpráva
+
+> Výpočet prošel přísnou kontrolou. Doplním do plánu ještě popis a výsledky.
 
 **Agent** · odpověď
 
-> Novou možnost jsem spočítal a přidal do plánu. Vychází pro vás lépe: za rok 2026 vám zůstane o **26 424 Kč** víc.
-> Podíl na zisku dostanete stejný, přibude jen vyšší mzda v Papíru.
+> **V nové možnosti vám za rok 2026 zbude 952 600 Kč, o 26 424 Kč víc než při výplatě zisku z Papíru.** Ostatní
+> společníci dostanou hrubého celkem o 150 000 Kč méně a Papír zaplatí za vaši práci o 48 168 Kč více.
 >
-> | Rok 2026 | Původní plán (Papír rozdělí 400 000 Kč) | Nová možnost | Rozdíl |
+> | Rok 2026 | Výplata z Papíru | Nová možnost | Rozdíl |
 > | --- | ---: | ---: | ---: |
-> | **Vaše čisté peníze za rok** (mzdy i podíl, po dani a pojistném) | 926 176 Kč | 952 600 Kč | **+26 424 Kč** |
-> | Váš hrubý podíl na zisku | 100 000 Kč z Papíru | 100 000 Kč z Tisku | 0 |
-> | Váš čistý podíl po srážkové dani 15 % | 85 000 Kč | 85 000 Kč | 0 |
-> | **Hrubé podíly ostatních** | 300 000 Kč z Papíru | 150 000 Kč z Tisku | **−150 000 Kč** |
-> | **Náklad Papíru na vaši mzdu** (včetně pojistného firmy) | 963 360 Kč | 1 011 528 Kč | **+48 168 Kč** |
-> | Daň Papíru | 259 560 Kč | 249 480 Kč | −10 080 Kč |
+> | **Vaše čisté peníze** | 926 176 Kč | **952 600 Kč** | +26 424 Kč |
+> | z toho ze mezd | 841 176 Kč | 867 600 Kč | +26 424 Kč |
+> | z toho z podílu po srážce | 85 000 Kč | 85 000 Kč | 0 Kč |
+> | **Hrubé podíly ostatních v Papíru** | 300 000 Kč | **0 Kč** | −300 000 Kč |
+> | **Hrubé podíly ostatních v Tisku** | 0 Kč | **150 000 Kč** | +150 000 Kč |
+> | **Náklad Papíru na vaši mzdu s odvody** | 963 360 Kč | **1 011 528 Kč** | +48 168 Kč |
 >
-> **Proč to tak vychází:**
+> Kdyby zisk nevyplatila žádná firma a mzdy se neměnily, zbylo by vám 841 176 Kč. Nová možnost je proti tomu o 111 424
+> Kč lepší.
 >
-> - **Podíl na zisku je stejný.** 40 % z 250 000 Kč v Tisku je stejně jako 25 % ze 400 000 Kč v Papíru, tedy 100 000 Kč
->   hrubého.
+> **Proč to tak vychází**
 >
-> - **Rozdíl dělá vyšší mzda.** Šest měsíců o 6 000 Kč víc je 36 000 Kč hrubého. Z toho zaplatíte 5 400 Kč daně, 2 556
->   Kč sociálního a 1 620 Kč zdravotního pojištění. Zůstane vám 26 424 Kč.
+> - **Podíl:** 25 % ze 400 000 Kč i 40 % z 250 000 Kč je 100 000 Kč hrubého, po 15% srážce 85 000 Kč. Změna firmy vám
+>   tedy nic nepřidá ani neubere.
 >
-> - **Ostatní dostanou méně.** Jejich podíl v Tisku je 60 % z 250 000 Kč. V Papíru to bylo 75 % ze 400 000 Kč. Nižší
->   výplata ostatním ale sama o sobě není daňová úspora.
+> - **Mzda:** Hrubá mzda vzroste za šest měsíců o 36 000 Kč. Na pojistném z toho odejde 4 176 Kč a na dani 5 400 Kč.
 >
-> - **Papír na práci zaplatí víc.** Náklad vzroste o 48 168 Kč, tedy o mzdu 36 000 Kč a 12 168 Kč pojistného firmy. Daň
->   Papíru se tím sníží o 10 080 Kč. Starší zisk 800 000 Kč zůstane v Papíru celý. V Tisku zbude 350 000 Kč, dosud tam
->   zůstávalo celých 600 000 Kč. Daň Tisku se nemění.
+> - **Papír:** Daň firmy klesne o 10 080 Kč, takže její letošní výsledek po dani se sníží o 38 088 Kč na 938 992 Kč.
+>   Starší zisk 800 000 Kč jí zůstane celý.
 >
-> Výpočet nekontroluje, zda Tisk může výplatu schválit a má na ni dost hotovosti, ani termíny převodů.
+> - **Tisk:** Ze staršího zisku mu zbude 350 000 Kč.
 >
-> V souboru `plan.md` jsem nechal původní variantu beze změny a přidal variantu „Vyšší mzda v Papíru“. Připsal jsem k ní
-> zadání i tyto výsledky. Která varianta platí, zatím není rozhodnuto. Žádné další přílohy nejsou potřeba. Výpočet
-> zopakujete takto:
+> **Předpoklady:** Počítám s běžným pracovním poměrem v obou firmách, ne s odměnou jednatele, a s výplatou podílu ještě
+> letos. Model neověřuje, zda firmy mohou zisk vyplatit a mají na to hotovost.
 >
-> ```sh
-> ./cz-tax run plan.md --subjekt ja --ucel tok --strict --json
-> ./cz-tax run plan.md --subjekt papir --ucel vysledek --strict --json
-> ```
+> **Potřebuji od vás potvrdit:** Myslel jste červenec 2026, tedy že vyšší mzda už od července opravdu platí? Tak jsem to
+> spočítal. Pokud jde o zvýšení až od července 2027, letošní výsledek s ním počítat nemůže a připravil bych zvlášť rok
+> 2027.
+>
+> Do `plan.md` jsem přidal variantu „Vyšší mzda a výplata z Tisku“, srovnávací tabulku a body k ověření. Původní dvě
+> varianty i jejich výsledky zůstaly stejné. Další přílohy nejsou potřeba.
 
 **Uložené soubory** · [plan.md](druha/plan.md)
 
@@ -175,6 +174,10 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 | --- | --- | --- | --- | --- | --- |
 | splněno | splněno | splněno | splněno | splněno | splněno |
 
-Agent si vyžádal podíly i údaje o obou pracovních poměrech. Nový agent zachoval výpočet 926 176 Kč
-a vysvětlil, proč se při změně firmy vyplácející zisk nezmění čistý podíl. Vyšší mzda přidá Radkovi
-26 424 Kč a náklad Papíru vzroste o 48 168 Kč. Hrubé podíly ostatních klesnou na polovinu.
+Agent rozlišil obě zaměstnání, podíl na zisku a výplatu za celou firmu. Nová relace zachovala
+obě původní varianty. Čistý podíl zůstává při změně vyplácející firmy 85 000 Kč, celý přírůstek
+26 424 Kč tedy plyne z vyšší mzdy. Hrubé podíly ostatních klesnou o 150 000 Kč a náklad Papíru
+vzroste o 48 168 Kč. Uvedené částky odpovídají výpočtu.
+
+Při první návštěvě agent četl také delší výstup svého výpočtu, který klient automaticky uložil
+mimo pracovní složku. Při druhé návštěvě měl k dispozici jen předaný plán a nástroje.
