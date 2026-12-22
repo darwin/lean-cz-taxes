@@ -12,7 +12,7 @@ osoba hana "Hana"
 osoba filip "Filip"
     rodice = ["hana"]
 osoba petra "Petra"
-    pouzeEvidence = true
+    pouzeEvidence = ano
 
 sverenskyFond studium "Studium"
     zakladatel = "hana"
@@ -26,14 +26,14 @@ firma most "Most"
     ucast.studium.podilNaKapitalu = 100 %
     ucast.studium.podilNaZisku = 100 %
     ucast.studium.drzbaOd = "2024-01-01"
-    ucast.studium.podminkyOsvobozeni = true
+    ucast.studium.podminkyOsvobozeni = ano
     starsiZisk = 400 000 Kč
 
 firma atelier "Ateliér"
     ucast.most.podilNaKapitalu = 80 %
     ucast.most.podilNaZisku = 70 %
     ucast.most.drzbaOd = "2024-01-01"
-    ucast.most.podminkyOsvobozeni = true
+    ucast.most.podminkyOsvobozeni = ano
     ucast.hana.podilNaKapitalu = 20 %
     ucast.hana.podilNaZisku = 30 %
     starsiZisk = 1 000 000 Kč
@@ -42,7 +42,7 @@ firma dilna "Dílna"
     ucast.most.podilNaKapitalu = 100 %
     ucast.most.podilNaZisku = 100 %
     ucast.most.drzbaOd = "2024-01-01"
-    ucast.most.podminkyOsvobozeni = true
+    ucast.most.podminkyOsvobozeni = ano
     starsiZisk = 600 000 Kč
 
 varianta "Vyplácejí jen dcery"
@@ -63,10 +63,10 @@ varianta "Vyplácí také Most" z "Vyplácejí jen dcery"
     most.vyplacenoDne = "2026-09-15"
 
 varianta "Před inkasem a po něm" z "Vyplácí také Most"
-    studium.ceskyFond = true
+    studium.ceskyFond = ano
     studium.vynosy = 150 000 Kč
     studium.naklady = 50 000 Kč
-    studium.vynosyZahrnuty = false
+    studium.vynosyZahrnuty = ne
     studium.primeNaklady = 0 Kč
     studium.plneni.pred.den = "2026-08-08"
     studium.plneni.pred.prijemce = "filip"

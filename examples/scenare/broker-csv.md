@@ -10,18 +10,18 @@ rok 2026
 
 varianta Obecný
     zamestnani = 600 000 Kč
-    broker.metodaKurzu = jednotny
-    broker.zaklad = obecny
-    broker.udalosti = csv broker/dividendy.csv
+    investicniVypis.metodaKurzu = jednotny
+    investicniVypis.zaklad = obecny
+    investicniVypis.udalosti = csv broker/dividendy.csv
 
 varianta Samostatný z Obecný
-    broker.zaklad = samostatny
+    investicniVypis.zaklad = samostatny
 
 varianta Obecný s akciemi z Obecný
-    broker.vsechnyProdeje = ano
-    broker.udalosti = csv broker/prodeje.csv
-    broker.poplatky = csv broker/poplatky.csv
+    investicniVypis.vsechnyProdeje = ano
+    investicniVypis.udalosti = csv broker/prodeje.csv
+    investicniVypis.poplatky = csv broker/poplatky.csv
 
 varianta Samostatný s akciemi z Obecný s akciemi
-    broker.zaklad = samostatny
+    investicniVypis.zaklad = samostatny
 ```

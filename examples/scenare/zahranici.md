@@ -20,7 +20,7 @@ firma most "Most"
     starsiZisk = 200 000 Kč
     vyplataZisku = 0 Kč
     vysledekPredMzdou = 300 000 Kč
-    vynosyZahrnuty = false
+    vynosyZahrnuty = ne
 
 zahranicniSubjekt dcera "Dceřiná společnost"
     rezidence = "XX"
@@ -36,7 +36,7 @@ zahranicniSubjekt dcera "Dceřiná společnost"
     platby.jaro.den = "2026-03-20"
     platby.jaro.smlouva = "XX, článek o dividendách, prostý zápočet"
     platby.jaro.sazbaSmlouvy = 10 %
-    platby.jaro.osvobozeno = false
+    platby.jaro.osvobozeno = ne
 
 zahranicniSubjekt matka "Mateřská společnost"
     rezidence = "YY"
@@ -52,7 +52,7 @@ zahranicniSubjekt matka "Mateřská společnost"
     platby.leto.den = "2026-07-01"
     platby.leto.smlouva = "YY, článek o dividendách"
     platby.leto.sazbaSmlouvy = 10 %
-    platby.leto.osvobozeno = false
+    platby.leto.osvobozeno = ne
 
 zahranicniSubjekt fond "Zahraniční fond"
     rezidence = "ZZ"

@@ -18,7 +18,7 @@ firma atelier "Ateliér"
     ucast.most.podilNaKapitalu = 80 %
     ucast.most.podilNaZisku = 70 %
     ucast.most.drzbaOd = "2024-01-01"
-    ucast.most.podminkyOsvobozeni = true
+    ucast.most.podminkyOsvobozeni = ano
     ucast.hana.podilNaKapitalu = 20 %
     ucast.hana.podilNaZisku = 30 %
     starsiZisk = 1 000 000 Kč
@@ -27,7 +27,7 @@ firma dilna "Dílna"
     ucast.most.podilNaKapitalu = 100 %
     ucast.most.podilNaZisku = 100 %
     ucast.most.drzbaOd = "2024-01-01"
-    ucast.most.podminkyOsvobozeni = true
+    ucast.most.podminkyOsvobozeni = ano
     starsiZisk = 600 000 Kč
 
 varianta "Vyplácejí jen dcery"
@@ -49,6 +49,6 @@ varianta "Vyplácí také Most" z "Vyplácejí jen dcery"
 
 varianta "Včetně účetnictví Mostu" z "Vyplácejí jen dcery"
     most.vysledekPredMzdou = 850 000 Kč
-    most.vynosyZahrnuty = true
+    most.vynosyZahrnuty = ano
     most.primeNaklady = 0 Kč
 ```

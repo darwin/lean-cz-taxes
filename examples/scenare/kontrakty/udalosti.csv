@@ -1,6 +1,6 @@
 id;kontrakt;nastroj;role;plneni;obchod;narok;den;vyporadani;mnozstvi;smer;mena;kurz;jednotek;castka;definitivni;pravidla;bezPoplatku
-koupe;opce;call;dlouha;otevreni;2026-03-02;2026-03-02;2026-03-03;2026-03-03;1;vydaj;EUR;25;1;796;ano;Doklad A1;ne
-prodej;opce;call;dlouha;prevod;2026-04-14;2026-04-14;2026-04-15;2026-04-15;1;prijem;EUR;25;1;4800;ano;Doklad A2;ano
-start;index;future;dlouha;otevreni;2026-07-07;2026-07-07;2026-07-07;2026-07-07;1;zadny;CZK;1;1;0;ano;Doklad B1;ano
-den;index;future;dlouha;denni;2026-07-07;2026-07-07;2026-07-07;2026-07-07;1;prijem;CZK;1;1;60000;ano;Doklad B2;ano
-konec;index;future;dlouha;konecne;2026-07-08;2026-07-08;2026-07-08;2026-07-08;1;vydaj;CZK;1;1;100000;ano;Doklad B3;ano
+koupe;opce;kupniOpce;dlouha;otevreni;2026-03-02;2026-03-02;2026-03-03;2026-03-03;1;vydaj;EUR;25;1;796;ano;Doklad A1;ne
+prodej;opce;kupniOpce;dlouha;prevod;2026-04-14;2026-04-14;2026-04-15;2026-04-15;1;prijem;EUR;25;1;4800;ano;Doklad A2;ano
+start;index;futures;dlouha;otevreni;2026-07-07;2026-07-07;2026-07-07;2026-07-07;1;zadny;CZK;1;1;0;ano;Doklad B1;ano
+den;index;futures;dlouha;denni;2026-07-07;2026-07-07;2026-07-07;2026-07-07;1;prijem;CZK;1;1;60000;ano;Doklad B2;ano
+konec;index;futures;dlouha;konecne;2026-07-08;2026-07-08;2026-07-08;2026-07-08;1;vydaj;CZK;1;1;100000;ano;Doklad B3;ano

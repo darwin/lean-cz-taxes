@@ -10,9 +10,9 @@ osoba hana "Hana"
 osoba filip "Filip"
     rodice = ["hana"]
 osoba spravce "Správce"
-    pouzeEvidence = true
+    pouzeEvidence = ano
 osoba darce "Druhý vkladatel"
-    pouzeEvidence = true
+    pouzeEvidence = ano
 
 sverenskyFond studium "Studium"
     zakladatel = "hana"

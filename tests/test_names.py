@@ -10,7 +10,7 @@ import unittest
 
 from fixtures import ROOT
 from fixtures.names import (CSV_INPUT, CZECH, FUTURES, MARKDOWN, OLD, STATEMENT, SURVEY, ambiguous_inputs,
-                            collisions, linked_april, spellings)
+                            collisions, linked_april, preferred_inputs, spellings)
 from fixtures.scenario import EXAMPLES, ScenarioCase
 from model_cli import MODEL_BIN, money_json, read_input, run_model
 from scenario_names import input_names
@@ -21,6 +21,29 @@ import years
 
 
 class NameTests(ScenarioCase):
+    def test_example_json(self):
+        for path in (ROOT / "examples").glob("*.json"):
+            with self.subTest(path=path):
+                raw = json.loads(path.read_text(encoding="utf-8"), parse_float=Decimal)
+                self.assertEqual(input_names(input_names(raw), czech=True), raw)
+                for entry in raw if isinstance(raw, list) else [raw]:
+                    self.assertNotEqual(entry.get("krokMzdy"), "auto")
+
+    def test_example_spelling(self):
+        old = 'rok 2026\nvarianta broker\n  '
+        for field in ("broker.zaklad = obecny", "investicniVypis.kontrakty.put.nastroj = put",
+                      'volbaVykladu.seskupeni = "derivatives.grouping.joint"', "osobni.deti = [false, true]",
+                      "osobni.deti: ne true", "osobni.deti = [2xfalse]"):
+            with self.subTest(field=field), self.assertRaises(AssertionError), preferred_inputs(self):
+                compile_document(self.write(old + field), pending=True)
+        (self.root / "broker.csv").write_text(FUTURES, encoding="utf-8")
+        with self.assertRaises(AssertionError), preferred_inputs(self):
+            compile_document(self.write(old + 'investicniVypis.kontrakty = csv broker.csv'), pending=True)
+        with preferred_inputs(self):
+            compile_document(self.write(old + 'osobni.deti = [{"poradi":1,"ztpp":false}] zdroj "true"'), pending=True)
+            compile_document(self.write(SURVEY.replace("broker:", "investicniVypis:")
+                                         .replace("broker.broker.", "broker.investicniVypis.")), pending=True)
+
     def test_existing_input(self):
         path = self.write(MARKDOWN)
         self.assertEqual(self.cli("preloz", path), money_json(OLD) + "\n")

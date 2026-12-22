@@ -22,7 +22,7 @@ varianta "Stejné obchody"
     ostatni.skupinyDerivatu.b.vymezeni = "Obchody s podkladem Y"
     ostatni.skupinyDerivatu.b.prijmy = 60 000 Kč
     ostatni.skupinyDerivatu.b.vydaje = 100 000 Kč
-    volbaVykladu.seskupeni = "derivatives.grouping.joint" zdroj "Pro porovnání"
+    volbaVykladu.seskupeni = spolecne zdroj "Pro porovnání"
 ```
 
 Uložená volba slouží pro samostatný výpočet. Pro porovnání ji můžete vynechat. V obou případech

@@ -12,19 +12,19 @@ V [dalších pohybech](srazky/pohyby.csv) mám náhradu dividendy se srážkou 1
 verze 1
 rok 2026
 varianta Srážky
-    broker.metodaKurzu = denni
-    broker.zaklad = obecny
-    broker.udalosti = csv rekapitulace/dividendy.csv
-    broker.pohyby = csv srazky/pohyby.csv
-    broker.zustatky.eura:
+    investicniVypis.metodaKurzu = denni
+    investicniVypis.zaklad = obecny
+    investicniVypis.udalosti = csv rekapitulace/dividendy.csv
+    investicniVypis.pohyby = csv srazky/pohyby.csv
+    investicniVypis.zustatky.eura:
         mena = EUR
         pocatek = 0
         konec = 95,20
-    broker.mezisoucty = csv srazky/mezisoucty.csv
-    broker.posouzeni.nahradaDividendy = "Soupis náhrad N1"
-    broker.posouzeni.srazkaNahrady = "Srážka k náhradě N1"
-    broker.posouzeni.urok = "Soupis úroků U1"
-    broker.posouzeni.srazkaUroku = "Srážka k úroku U1"
+    investicniVypis.mezisoucty = csv srazky/mezisoucty.csv
+    investicniVypis.posouzeni.nahradaDividendy = "Soupis náhrad N1"
+    investicniVypis.posouzeni.srazkaNahrady = "Srážka k náhradě N1"
+    investicniVypis.posouzeni.urok = "Soupis úroků U1"
+    investicniVypis.posouzeni.srazkaUroku = "Srážka k úroku U1"
 ```
 
 <!-- overit -->

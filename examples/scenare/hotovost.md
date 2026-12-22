@@ -13,15 +13,15 @@ verze 1
 rok 2026
 varianta Kontrola
     zamestnani = 589000
-    broker.metodaKurzu = jednotny
-    broker.uplnyPocatek = ano
-    broker.dalsiZbytkove.prijmy = 0
-    broker.dalsiZbytkove.vydaje = 0
-    broker.overitHotovost = ano
-    broker.zustatky = csv kontrakty/zustatky.csv
-    broker.kontrakty = csv kontrakty/udalosti.csv
-    broker.nakladyKontraktu = csv kontrakty/poplatky.csv
-    volbaVykladu.kontrakty = "derivatives.contracts.mechanism"
+    investicniVypis.metodaKurzu = jednotny
+    investicniVypis.uplnyPocatek = ano
+    investicniVypis.dalsiZbytkove.prijmy = 0
+    investicniVypis.dalsiZbytkove.vydaje = 0
+    investicniVypis.overitHotovost = ano
+    investicniVypis.zustatky = csv kontrakty/zustatky.csv
+    investicniVypis.kontrakty = csv kontrakty/udalosti.csv
+    investicniVypis.nakladyKontraktu = csv kontrakty/poplatky.csv
+    volbaVykladu.kontrakty = podlePlneni
 ```
 
 Na konci roku očekávám 5 000 EUR a 160 000 CZK. Nulové otevření futures není peněžní pohyb.

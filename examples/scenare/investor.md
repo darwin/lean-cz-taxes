@@ -11,13 +11,13 @@ rok 2026
 
 osoba eva "Eva"
     prohlaseniU = "dilna"
-    broker.metodaKurzu = jednotny
-    broker.zaklad = obecny
-    broker.vsechnyProdeje = ano
-    broker.udalosti = csv broker/dividendy.csv
-    broker.udalosti = csv broker/prodeje.csv
-    broker.poplatky = csv broker/poplatky.csv
-    tokBrokera = podleVypisu
+    investicniVypis.metodaKurzu = jednotny
+    investicniVypis.zaklad = obecny
+    investicniVypis.vsechnyProdeje = ano
+    investicniVypis.udalosti = csv broker/dividendy.csv
+    investicniVypis.udalosti = csv broker/prodeje.csv
+    investicniVypis.poplatky = csv broker/poplatky.csv
+    tokZVypisu = podleVypisu
 
 firma dilna "Dílna"
     ucast.eva.podilNaZisku = 50 %
@@ -32,5 +32,5 @@ varianta "Také podíl na zisku" z "Jen mzda a investice"
     dilna.vyplataZisku = 400 000 Kč
 
 varianta "Po opravě srážky" z "Také podíl na zisku"
-    eva.broker.udalosti.rijen.srazka = 200 zdroj "Oprava v EUR"
+    eva.investicniVypis.udalosti.rijen.srazka = 200 zdroj "Oprava v EUR"
 ```

@@ -9,19 +9,19 @@ verze 1
 roky
 rok 2025
     zamestnani = 600000
-    broker.metodaKurzu = jednotny
-    broker.uplnyPocatek = ano
-    broker.dalsiZbytkove.prijmy = 0
-    broker.dalsiZbytkove.vydaje = 0
-    broker.kontrakty = csv kontrakty/premie.csv
-    volbaVykladu.kontrakty = "derivatives.contracts.mechanism" zdroj "Varianta podle inkasa"
+    investicniVypis.metodaKurzu = jednotny
+    investicniVypis.uplnyPocatek = ano
+    investicniVypis.dalsiZbytkove.prijmy = 0
+    investicniVypis.dalsiZbytkove.vydaje = 0
+    investicniVypis.kontrakty = csv kontrakty/premie.csv
+    volbaVykladu.kontrakty = podlePlneni zdroj "Varianta podle inkasa"
 rok 2026 z 2025
-    broker.metodaKurzu = denni
-    broker.uplnyPocatek = ano
-    broker.dalsiZbytkove.prijmy = 0
-    broker.dalsiZbytkove.vydaje = 0
-    broker.kontrakty = csv kontrakty/odkup.csv
-    volbaVykladu.kontrakty = "derivatives.contracts.mechanism" zdroj "Varianta podle inkasa"
+    investicniVypis.metodaKurzu = denni
+    investicniVypis.uplnyPocatek = ano
+    investicniVypis.dalsiZbytkove.prijmy = 0
+    investicniVypis.dalsiZbytkove.vydaje = 0
+    investicniVypis.kontrakty = csv kontrakty/odkup.csv
+    volbaVykladu.kontrakty = podlePlneni zdroj "Varianta podle inkasa"
 ```
 
 [Prémie](kontrakty/premie.csv) 80 000 Kč a [odkup](kontrakty/odkup.csv) za 30 000 Kč zůstávají

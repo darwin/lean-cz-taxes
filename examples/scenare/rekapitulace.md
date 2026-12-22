@@ -30,32 +30,32 @@ verze 1
 rok 2026
 varianta Rekapitulace
     zamestnani = 600000
-    broker.vypisDo = 2026-12-31
-    broker.metodaKurzu = denni
-    broker.zaklad = obecny
-    broker.udalosti = csv rekapitulace/dividendy.csv
-    broker.uplnyPocatek = ano
-    broker.kontrakty = csv rekapitulace/opce.csv
-    broker.konecnePozice.callA.mnozstvi = 1
-    broker.konecnePozice.callA.doklad = "Roční stav A1"
-    broker.dalsiZbytkove.prijmy = 0
-    broker.dalsiZbytkove.vydaje = 0
-    volbaVykladu.kontrakty = "derivatives.contracts.mechanism"
-    broker.overitHotovost = ano
-    broker.pohyby = csv rekapitulace/pohyby.csv
-    broker.zustatky = csv rekapitulace/zustatky.csv
-    broker.mezisoucty = csv rekapitulace/mezisoucty.csv
-    broker.posouzeni.nakupAkcie = "Dosud držené nákupy v evidenci O7"
-    broker.posouzeni.srazka = "C05 a C06 se ruší, platná srážka je u D1"
-    broker.posouzeni.nahradaDividendy = "Samostatný soupis N1"
-    broker.posouzeni.srazkaNahrady = "Srážka přiřazená k N1"
-    broker.posouzeni.urok = "Samostatný soupis U"
-    broker.posouzeni.poplatek = "Náklad v rozpisu P1"
-    broker.posouzeni.dphPoplatku = "Daň u nákladu P1"
-    broker.posouzeni.vraceniKapitalu = "Samostatný rozpis K1"
-    broker.posouzeni.poplatekSmeny = "Náklad v rozpisu směny F1"
-    broker.posouzeni.kratkyProdej = "Samostatný rozpis S1"
-    broker.posouzeni.rabat = "Samostatný rozpis B1"
+    investicniVypis.vypisDo = 2026-12-31
+    investicniVypis.metodaKurzu = denni
+    investicniVypis.zaklad = obecny
+    investicniVypis.udalosti = csv rekapitulace/dividendy.csv
+    investicniVypis.uplnyPocatek = ano
+    investicniVypis.kontrakty = csv rekapitulace/opce.csv
+    investicniVypis.konecnePozice.callA.mnozstvi = 1
+    investicniVypis.konecnePozice.callA.doklad = "Roční stav A1"
+    investicniVypis.dalsiZbytkove.prijmy = 0
+    investicniVypis.dalsiZbytkove.vydaje = 0
+    volbaVykladu.kontrakty = podlePlneni
+    investicniVypis.overitHotovost = ano
+    investicniVypis.pohyby = csv rekapitulace/pohyby.csv
+    investicniVypis.zustatky = csv rekapitulace/zustatky.csv
+    investicniVypis.mezisoucty = csv rekapitulace/mezisoucty.csv
+    investicniVypis.posouzeni.nakupAkcie = "Dosud držené nákupy v evidenci O7"
+    investicniVypis.posouzeni.srazka = "C05 a C06 se ruší, platná srážka je u D1"
+    investicniVypis.posouzeni.nahradaDividendy = "Samostatný soupis N1"
+    investicniVypis.posouzeni.srazkaNahrady = "Srážka přiřazená k N1"
+    investicniVypis.posouzeni.urok = "Samostatný soupis U"
+    investicniVypis.posouzeni.poplatek = "Náklad v rozpisu P1"
+    investicniVypis.posouzeni.dphPoplatku = "Daň u nákladu P1"
+    investicniVypis.posouzeni.vraceniKapitalu = "Samostatný rozpis K1"
+    investicniVypis.posouzeni.poplatekSmeny = "Náklad v rozpisu směny F1"
+    investicniVypis.posouzeni.kratkyProdej = "Samostatný rozpis S1"
+    investicniVypis.posouzeni.rabat = "Samostatný rozpis B1"
 ```
 
 ## Ověření

@@ -68,7 +68,7 @@ varianta "CP 100 001" z "CP 100 000"
 ```berne
 varianta "2 deti 134399"
     zamestnani = 134 399
-    osobni.deti = [false, false]
+    osobni.deti = [ne, ne]
     tok.prijato = 134 399
     tok.zaplaceno = 0
 

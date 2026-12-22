@@ -18,10 +18,10 @@ rok 2026
 
 osoba ja "Já"
     prohlaseniU = a
-    broker.metodaKurzu = jednotny
-    broker.zaklad = obecny
-    broker.vsechnyProdeje = ano
-    broker.udalosti.rijen:
+    investicniVypis.metodaKurzu = jednotny
+    investicniVypis.zaklad = obecny
+    investicniVypis.vsechnyProdeje = ano
+    investicniVypis.udalosti.rijen:
         druh = dividenda
         den = 15. 10. 2026
         statZdroje = A
@@ -32,7 +32,7 @@ osoba ja "Já"
         jednotek = 1
         sazbaSmlouvy = 15 %
         prostyZapocet = ano
-    broker.udalosti.leto:
+    investicniVypis.udalosti.leto:
         druh = prodejAkcie
         prodanaCast = "10 akcií z nákupu N1"
         primeNabyti = ano
@@ -55,7 +55,7 @@ osoba ja "Já"
             castka = 50
             kurz = 20
             jednotek = 1
-    tokBrokera = podleVypisu
+    tokZVypisu = podleVypisu
     ostatni.skupinyDerivatu.a.vymezeni = "Opce na akcie"
     ostatni.skupinyDerivatu.a.prijmy = 120 000 Kč zdroj "Přehled A"
     ostatni.skupinyDerivatu.a.vydaje = 20 000 Kč zdroj "Přehled A"
@@ -64,7 +64,7 @@ osoba ja "Já"
     ostatni.skupinyDerivatu.b.vydaje = 100 000 Kč zdroj "Přehled B"
     dalsiTok.prijato = 180 000 Kč zdroj "Skutečná inkasa za opce"
     dalsiTok.zaplaceno = 120 000 Kč zdroj "Skutečné platby za opce"
-    volbaVykladu.seskupeni = "derivatives.grouping.separate" zdroj "Pracovní volba"
+    volbaVykladu.seskupeni = oddelene zdroj "Pracovní volba"
 
 firma a "Firma A"
     mzda.ja = 50 000 Kč

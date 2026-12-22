@@ -10,9 +10,9 @@ rok 2026
 
 varianta Obecný
     zamestnani = 600 000 Kč
-    broker.metodaKurzu = jednotny
-    broker.zaklad = obecny
-    broker.udalosti.duben:
+    investicniVypis.metodaKurzu = jednotny
+    investicniVypis.zaklad = obecny
+    investicniVypis.udalosti.duben:
         druh = dividenda
         den = 15. 4. 2026
         statZdroje = A
@@ -23,7 +23,7 @@ varianta Obecný
         jednotek = 1
         sazbaSmlouvy = 15 %
         prostyZapocet = ano
-    broker.udalosti.rijen:
+    investicniVypis.udalosti.rijen:
         druh = dividenda
         den = 15. 10. 2026
         statZdroje = A
@@ -34,7 +34,7 @@ varianta Obecný
         jednotek = 1
         sazbaSmlouvy = 15 %
         prostyZapocet = ano
-    broker.udalosti.kveten:
+    investicniVypis.udalosti.kveten:
         druh = dividenda
         den = 1. 5. 2026
         statZdroje = B
@@ -47,11 +47,11 @@ varianta Obecný
         prostyZapocet = ano
 
 varianta Samostatný z Obecný
-    broker.zaklad = samostatny
+    investicniVypis.zaklad = samostatny
 
 varianta Obecný s akciemi z Obecný
-    broker.vsechnyProdeje = ano
-    broker.udalosti.leto:
+    investicniVypis.vsechnyProdeje = ano
+    investicniVypis.udalosti.leto:
         druh = prodejAkcie
         prodanaCast = "10 akcií z nákupu N1"
         primeNabyti = ano
@@ -82,7 +82,7 @@ varianta Obecný s akciemi z Obecný
             jednotek = 1
 
 varianta Samostatný s akciemi z Obecný s akciemi
-    broker.zaklad = samostatny
+    investicniVypis.zaklad = samostatny
 ```
 
 Stát A má hrubý příjem 100 000 Kč a srážku 15 000 Kč, stát B má 40 000 Kč a 4 000 Kč.

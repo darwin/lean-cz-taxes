@@ -11,12 +11,12 @@ verze 1
 rok 2026
 varianta "Výpis"
     zamestnani = 589000
-    broker.metodaKurzu = jednotny
-    broker.uplnyPocatek = ano
-    broker.dalsiZbytkove.prijmy = 0
-    broker.dalsiZbytkove.vydaje = 0
-    broker.kontrakty = csv kontrakty/udalosti.csv
-    broker.nakladyKontraktu = csv kontrakty/poplatky.csv
+    investicniVypis.metodaKurzu = jednotny
+    investicniVypis.uplnyPocatek = ano
+    investicniVypis.dalsiZbytkove.prijmy = 0
+    investicniVypis.dalsiZbytkove.vydaje = 0
+    investicniVypis.kontrakty = csv kontrakty/udalosti.csv
+    investicniVypis.nakladyKontraktu = csv kontrakty/poplatky.csv
 ```
 
 Příkaz `./berne kontrakty examples/scenare/kontrakty.md --striktni` přiřadí platby k pozicím.

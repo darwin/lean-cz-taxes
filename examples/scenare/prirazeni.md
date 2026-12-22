@@ -9,12 +9,12 @@ verze 1
 rok 2026
 varianta "Prodej dávky"
     zamestnani = 600000
-    broker.metodaKurzu = denni
-    broker.uplnyPocatek = ano
-    broker.vsechnyProdeje = ano
-    broker.dalsiZbytkove.prijmy = 0
-    broker.dalsiZbytkove.vydaje = 0
-    broker.kontrakty = csv kontrakty/prirazeni.csv
+    investicniVypis.metodaKurzu = denni
+    investicniVypis.uplnyPocatek = ano
+    investicniVypis.vsechnyProdeje = ano
+    investicniVypis.dalsiZbytkove.prijmy = 0
+    investicniVypis.dalsiZbytkove.vydaje = 0
+    investicniVypis.kontrakty = csv kontrakty/prirazeni.csv
 ```
 
 `./berne vyklady examples/scenare/prirazeni.md --ucel dan --striktni` porovná zdanění téže dávky.

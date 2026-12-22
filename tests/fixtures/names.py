@@ -1,5 +1,51 @@
 """Dvojice zapisu nezavisle na katalogu nazvu a na obou cteckach."""
 
+from contextlib import contextmanager
+from unittest.mock import patch
+
+from scenario_csv import cell
+from scenario_names import field_path, field_value
+from scenario_values import items, literal
+
+
+@contextmanager
+def preferred_inputs(test):
+    """Kontrolujeme skutecne tokeny prekladace. Hodnoty po prevodu uz puvodni zapis nerozlisi."""
+    def path(name, subjects=None, *, czech=False):
+        if czech:
+            return field_path(name, subjects, czech=True)
+        key = field_path(name, subjects)
+        test.assertEqual(name, field_path(key, subjects, czech=True))
+        return key
+
+    def value(key, raw, subjects=None, *, czech=False):
+        if czech:
+            return field_value(key, raw, subjects, czech=True)
+        internal = field_value(key, raw, subjects)
+        test.assertEqual(raw, field_value(key, internal, subjects, czech=True), key)
+        return internal
+
+    def token(raw, site, key):
+        test.assertNotIn(raw, ("true", "false"), (site, key))
+        result = literal(raw, site, key)
+        # Seznam muze byt platny i jako JSON. Do objektu ani do textu v uvozovkach nezasahujeme.
+        if isinstance(result, list) and any(isinstance(v, bool) for v in result):
+            for item, position in items(raw[1:-1], site, key):
+                test.assertNotIn(item, ("true", "false"), (position, key))
+        return result
+
+    def column(name, raw, site, key):
+        data, source = cell(name, raw, site, key)
+        if isinstance(data, bool):
+            test.assertIn(raw.removeprefix("~").strip(), ("ano", "ne"), (site, key))
+        return data, source
+
+    with patch("scenarios.field_path", path), patch("scenarios.field_value", value), \
+            patch("scenario_csv.field_value", value), patch("scenario_csv.cell", column), \
+            patch("scenario_values.literal", token):
+        yield
+
+
 DIVIDEND = dict(druh="dividenda", den="2026-04-15", statZdroje="A", mena="EUR", castka=2000,
                 srazka=300, kurz=25, jednotek=1, sazbaSmlouvy=15, prostyZapocet=True)
 STATEMENT = dict(metodaKurzu="jednotny", zaklad="obecny", udalosti={"call": DIVIDEND})

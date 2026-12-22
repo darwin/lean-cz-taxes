@@ -11,15 +11,15 @@ rok 2026
 varianta "Bez opce"
     zamestnani = 600000
 varianta "Prodej" z "Bez opce"
-    broker.metodaKurzu = denni
-    broker.uplnyPocatek = ano
-    broker.dalsiZbytkove.prijmy = 0
-    broker.dalsiZbytkove.vydaje = 0
-    broker.kontrakty = csv kontrakty/prevod.csv
-    broker.zustatky.koruny.mena = CZK
-    broker.zustatky.koruny.pocatek = 5000
-    broker.zustatky.koruny.konec = 155000
-    broker.zustatky.koruny.pocet = 1
+    investicniVypis.metodaKurzu = denni
+    investicniVypis.uplnyPocatek = ano
+    investicniVypis.dalsiZbytkove.prijmy = 0
+    investicniVypis.dalsiZbytkove.vydaje = 0
+    investicniVypis.kontrakty = csv kontrakty/prevod.csv
+    investicniVypis.zustatky.koruny.mena = CZK
+    investicniVypis.zustatky.koruny.pocatek = 5000
+    investicniVypis.zustatky.koruny.konec = 155000
+    investicniVypis.zustatky.koruny.pocet = 1
 ```
 
 Spusťte `./berne vyklady examples/scenare/prevod-opce.md --ucel dan --obe-korekce`.

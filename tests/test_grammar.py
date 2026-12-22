@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Gramatika, katalog a shoda publikovanych prikladu se skutecnym ctenarem."""
 
+from contextlib import nullcontext
 from datetime import date
 from decimal import Decimal
 import json
@@ -10,7 +11,7 @@ import unittest
 
 from fixtures import ROOT
 from fixtures.markdown import blocks, scenario_documents
-from fixtures.names import VALUES
+from fixtures.names import VALUES, preferred_inputs
 from fixtures.scenario import ScenarioCase
 
 import legal_form
@@ -436,7 +437,8 @@ class CatalogTests(unittest.TestCase):
                 _, commands = versioned_commands(text, path.name, None, None)
                 if next(commands).line.split()[0] not in ("rok", "roky"):
                     continue
-                doc = compile_document(path, root, pending=True)
+                with preferred_inputs(self) if root == ROOT / "examples" else nullcontext():
+                    doc = compile_document(path, root, pending=True)
                 self.check_fields("hlavicka", doc.options.as_object())
                 for part in doc.sections:
                     values = part.inputs.as_object()

@@ -13,7 +13,7 @@ osoba jan "Jan"
     zahranicniDividenda.prijem = 100 000 Kč
     zahranicniDividenda.dan = 10 000 Kč
     zahranicniDividenda.sazbaSmlouvy = 15
-    zahranicniDividenda.zahrnout = false
+    zahranicniDividenda.zahrnout = ne
 
 firma atelier "Ateliér"
     ucast.jan.podilNaZisku = 30 %
@@ -60,7 +60,7 @@ prozkoumej "Výplaty" z "Současný stav"
     dilna.mzda.jan = [30000, 0, [30000, 50000], 50000]
     atelier.vyplataZisku = [0, 500000, 1000000]
     dilna.vyplataZisku = [0, 300000, 600000]
-    jan.zahranicniDividenda.zahrnout = [false, true]
+    jan.zahranicniDividenda.zahrnout = [ne, ano]
     seskupitPodle = ["jan.zahranicniDividenda.zahrnout"]
     subjekt = "jan"
     cil = "nejvyssiCistyPrijem"

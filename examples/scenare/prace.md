@@ -8,14 +8,54 @@ verze 1
 rok 2026
 varianta "Stejný plátce"
     prace.osoba = 1
-    prace.vztahy = [{"platce":1,"vztah":1,"mesic":1,"druh":"pomer","sjednano":30000,"castka":30000,"prohlaseni":true,"slevy":true},{"platce":2,"vztah":1,"mesic":1,"druh":"dpp","castka":6000,"prohlaseni":false},{"platce":2,"vztah":2,"mesic":1,"druh":"dpp","castka":6000,"prohlaseni":false}]
+    prace.vztahy:
+        - platce = 1
+          vztah = 1
+          mesic = 1
+          druh = pomer
+          sjednano = 30000
+          castka = 30000
+          prohlaseni = ano
+          slevy = ano
+        - platce = 2
+          vztah = 1
+          mesic = 1
+          druh = dpp
+          castka = 6000
+          prohlaseni = ne
+        - platce = 2
+          vztah = 2
+          mesic = 1
+          druh = dpp
+          castka = 6000
+          prohlaseni = ne
     osvc.zivnost = 300 000 Kč
     pojistne.duchodoveVedlejsiMesicu = 1
     pojistne.duchodoveHlavniMesicu = 11
-    pojistne.zdravotniZalohy.zahajeni = true
+    pojistne.zdravotniZalohy.zahajeni = ano
     tok.prijato = 342 000 Kč
     tok.zaplaceno = 0 Kč
 
 varianta "Dva plátci" z "Stejný plátce"
-    prace.vztahy = [{"platce":1,"vztah":1,"mesic":1,"druh":"pomer","sjednano":30000,"castka":30000,"prohlaseni":true,"slevy":true},{"platce":2,"vztah":1,"mesic":1,"druh":"dpp","castka":6000,"prohlaseni":false},{"platce":3,"vztah":2,"mesic":1,"druh":"dpp","castka":6000,"prohlaseni":false}]
+    prace.vztahy:
+        - platce = 1
+          vztah = 1
+          mesic = 1
+          druh = pomer
+          sjednano = 30000
+          castka = 30000
+          prohlaseni = ano
+          slevy = ano
+        - platce = 2
+          vztah = 1
+          mesic = 1
+          druh = dpp
+          castka = 6000
+          prohlaseni = ne
+        - platce = 3
+          vztah = 2
+          mesic = 1
+          druh = dpp
+          castka = 6000
+          prohlaseni = ne
 ```

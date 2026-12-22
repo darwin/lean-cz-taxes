@@ -17,7 +17,7 @@ firma atelier "Ateliér"
     dph.platceOd = "2025-01-01"
     dph.vazby.servis = "dilna"
     dph.zauctovani.servis = "2026-12-21"
-    dph.zahrnuto = false
+    dph.zahrnuto = ne
 
     dph.vyporadani.prosinec:
         obdobi = "2026-12-31"
@@ -28,7 +28,7 @@ firma atelier "Ateliér"
         druh = "sluzba"
         datum = "2026-12-20"
         cena = 10 000 Kč
-        sDani = false
+        sDani = ne
         sazba = 21 %
         zarazeni = "Servis"
         puvod = "Prosincový servis"
@@ -43,7 +43,7 @@ firma dilna "Dílna"
     dph.platceOd = "2025-01-01"
     dph.vazby.servis = "atelier"
     dph.zauctovani.servis = "2026-12-22"
-    dph.zahrnuto = true
+    dph.zahrnuto = ano
 
     dph.nakupy.servis:
         datum = "2026-12-20"
