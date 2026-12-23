@@ -30,11 +30,8 @@ python3 -I tests/test_cli.py
 | Web | [Kontrola odkazů a otisků](check_links.py) a [testy odpovědí serveru bez sítě](test_links.py) |
 | Prohlížeč | [Ovládání a tisk HTML zpráv](test_report.py) |
 
-`just check-docs` spustí kontrolu dokumentace včetně Markdownu. [Web a historické revize](../doc/overeni.md#kontrola-webových-odkazů)
-ověří samostatně `just check-links`. Příkaz `just check-epo` navíc oproti místním
-testům EPO stáhne [schémata podporovaných formulářů](../doc/overeni.md#kontrola-pracovního-xml)
-a ověří proti nim syntetické XML.
-[Kontrola v Chromu](../doc/overeni.md#kontrola-html-zprávy) má vlastní závislosti a běží zvlášť přes `just check-report`.
+Kdy spustit kterou kontrolu, popisuje [Kontrola při vývoji](../doc/vyvoj.md#kontrola-při-vývoji). Odkazy na web, schémata EPO
+a zprávy v Chromu mají vlastní příkazy, protože potřebují síť nebo další závislosti.
 
 ## Sdílené podklady
 

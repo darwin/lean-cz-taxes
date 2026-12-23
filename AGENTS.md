@@ -162,20 +162,8 @@ aby `elan` použil správnou verzi Leanu.
 - `./berne over examples/scenare/osvc.md` — ověří zápis i vstup v modelu.
 - `./berne dph examples/scenare/dph.md --formy --json` — spočítá DPH z dokladů a porovná právní formy.
 - `model/.lake/build/bin/berne-model dppo examples/dppo.json` — spočítá daň firmy a její vypořádání.
-- `just rumdl` — [kontrola Markdownu](doc/vyvoj.md#kontrola-markdownu) bez sestavení a bez sítě.
-- `just rumdl-fmt` — zalomení dlouhých odstavců a nová kontrola.
-- `just check-fast` — kontrola Markdownu, sestavení, odkazy a vybrané testy scénářů, rozhraní a dokladu.
-- `just bench` — medián běhů CLI nad syntetickými příklady.
-- `just check-docs` — Markdown, sestavení, místní odkazy, kotvy a [spustitelné ukázky](doc/overeni.md#kontrola-dokumentace).
-- `just cli-reference` — obnoví [příkazy a volby](doc/prikazy.md) z parseru a běhů nad syntetickými scénáři.
-- `just check-links` — ověří [webové odkazy, úřední soubory a historické revize](doc/overeni.md#kontrola-webových-odkazů).
-- `just check-epo` — ověří [pracovní XML](doc/overeni.md#kontrola-pracovního-xml) proti XSD podporovaných formulářů z webu Finanční správy. Běžné testy pracují
-  bez sítě.
-- `just check-report` — [HTML zprávy v Chromu](doc/overeni.md#kontrola-html-zprávy) včetně tisku. `just update-previews` navíc obnoví náhledy zprávy a
-  terminálu.
-- `just check` — sestavení, kontrola dokumentace, přiložených textů, citací, odkazů mezi ustanoveními a historických
-  znění, testy nástrojů a CLI a shoda s vnějšími případy v `validation/formulare/` a `validation/priklady/` s přehledem
-  pokrytí.
-- `just fetch` — stáhne exporty e-Sbírky uvedené v manifestu do `.tmp/esel/.bulk` a ověří jejich velikost a SHA-256.
-- `just sources` — z ověřených exportů znovu vytvoří znění v `sources/esbirka/` a zapíše jejich otisky do manifestu
-  (`tools/source_manifest.py build` a `record`).
+- `just check-fast` po malé změně, `just check-docs` po úpravě dokumentace nebo ukázek, `just check` před
+  dokončením úkolu.
+- `just rumdl-fmt` zalomí dlouhé odstavce, `just cli-reference` po změně parseru obnoví [příkazy a volby](doc/prikazy.md).
+
+Co jednotlivé kontroly ověřují a kdy spustit ostatní recepty, popisuje [Kontrola při vývoji](doc/vyvoj.md#kontrola-při-vývoji).

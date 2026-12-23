@@ -229,12 +229,11 @@ Porovnání slov najde přesun nebo výraznou změnu textu. Drobnou změnu čís
 
 ### Kontrola dokumentace
 
-`just check-docs` zkontroluje [formát Markdownu](vyvoj.md#kontrola-markdownu), sestaví projekt
-a spustí [testy dokumentace](../tests/test_docs.py).
-Stejná kontrola je součástí `just check` i CI. Ověřuje místní odkazy s cílem u popisku nebo v definici,
+[Testy dokumentace](../tests/test_docs.py) spustíte přes [`just check-docs`](vyvoj.md#kontrola-při-vývoji). Jsou i součástí
+`just check` a CI. Ověřují místní odkazy s cílem u popisku nebo v definici,
 kotvy nadpisů, pojmenované kotvy a rozsahy řádků. Popisek může pokračovat na dalším řádku téhož
 odstavce. [Webové odkazy](#kontrola-webových-odkazů) mají vlastní kontrolu.
-U [mapy nástrojů](../tools/README.md) také vyžaduje odkaz na každý modul, skript a styl v `tools/`.
+U [mapy nástrojů](../tools/README.md) také vyžadují odkaz na každý modul, skript a styl v `tools/`.
 [Přehled testů](../tests/README.md) musí odkazovat na všechny testovací skripty a sdílené pomocné moduly.
 [Mapa rozhraní](../model/CzTax/README.md) musí odkazovat na každý modul v `model/CzTax/`.
 U [rozhodnutí o modelu a nástrojích](rozhodnuti/README.md) ověřujeme jedinečnost čísel

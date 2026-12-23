@@ -121,8 +121,10 @@ Každý druh přispívá do základu samostatně, pro příjmové testy se sčí
   pomocí `just cli-reference`.
 - `just check-links` ověří [webové odkazy a historické revize](overeni.md#kontrola-webových-odkazů).
   Pro instalaci a veřejné formuláře stačí `just check-links --scope core`.
+- `just check-epo` stáhne schémata z webu Finanční správy a ověří proti nim [pracovní XML](overeni.md#kontrola-pracovního-xml).
 - `just check-report` ověří [ovládání a tisk HTML zpráv v Chromu](overeni.md#kontrola-html-zprávy).
   Příkaz `just update-previews` po stejné kontrole obnoví náhledy zprávy a terminálu.
+- `just fetch` a `just sources` stáhnou exporty e-Sbírky a obnoví [přiložená znění](../sources/README.md).
 - `just check` spustí úplnou kontrolu včetně zdrojových znění, citací a vnějších případů.
 - `just bench` změří medián ze tří samostatných běhů každého příkazu na syntetických scénářích.
   Porovnávejte na stejném stroji. Měření zahrnuje start procesů, sestavení výstupu a jeho velikost v bajtech.
