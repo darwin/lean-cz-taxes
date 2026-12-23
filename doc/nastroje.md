@@ -240,6 +240,27 @@ Samotné lhůty bez částek vypíše `model/.lake/build/bin/berne-model terminy
 `{"rok":2026,"lhutaPriznani":4}`. Samotný příkaz `terminy` přijme i [odhad roku](vstup/roky.md#rok-bez-vyhlášených-parametrů). Platební kalendář potřebuje rok s
 vyhlášenými parametry. [Předpoklady](hranice-modelu.md#lhůty-a-splatnost)
 
+## Zpětná zkouška odhadu
+
+`python3 tools/estimate.py vstup.json` provede zpětnou zkoušku na roce, který už vyhlášené parametry má.
+Tento příklad používá mzdu 600 000 Kč.
+
+<!-- overit: estimate -->
+```json
+{
+  "rok": 2026,
+  "odhad": {"pravidlaRoku": 2025, "prumernaMzda": 48967, "minimalniMzda": 22400},
+  "varianty": [{"zamestnani": 600000}]
+}
+```
+
+Nástroj spočítá rok 2026 podle pravidel období 2025 se skutečnými mzdami i podle vyhlášených pravidel.
+
+U každé varianty vypíše řádky, které se liší, a ustanovení, jejichž citace se mezi oběma obdobími změnila.
+Rozdíl bez změněného ustanovení ukončí nástroj chybou. Živnost s příjmem 1 200 000 Kč, jedním dítětem a minimem po celý
+rok vyjde v obou výpočtech na 142 708 Kč, s rozpisem záloh se liší zálohy do června 2026 podle přechodného ustanovení
+zákona č. 90/2026 Sb. [Předpoklady](hranice-modelu.md#rok-bez-vyhlášených-parametrů)
+
 ## Další příkazy
 
 - `python3 tools/proposals.py <soubor.json>` porovná zadané profily s místními verzemi sněmovních tisků.
