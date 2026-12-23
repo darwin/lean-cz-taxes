@@ -68,5 +68,5 @@ K jednotlivým řádkům vedou [pravidla a citace](vystup.md#doklad-v-json). Pro
 si uložte kopii článku mimo repo a vložte za `rok 2025` řádek `korekce = "zadne"`.
 Po spuštění `spocitej` s cestou ke kopii uvidíte výsledek čistého modelu. Řádky výpočtu vypíše `spocitej --detail`.
 
-[Co se změní v roce 2026](../model/CzFixes/README.md#proč-záleží-na-40-haléřích) ·
+[Stejná hranice v letech 2020 až 2026](vysledky.md#čistý-výpočet-a-výpočet-podle-formuláře) ·
 [Jak ověřujeme formuláře](overeni.md#ověření-formulářových-korekcí) · [Dokumentace](README.md)

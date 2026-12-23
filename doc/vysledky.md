@@ -11,12 +11,10 @@ Přehled rozsahu výpočtu, dokázaných vět a konkrétních částek, které z
 
 Věty v `CzLaw` platí pro čistý model (`"korekce": "zadne"`). Výchozí roční výstup DPFO používá [korekce podle EPO](hranice-modelu.md#korekce-podle-formulářů)
 doložené pro období 2020 až 2026. [Samostatné věty](../model/CzFixes/Formulare/Zdp/Dpfo/Theorems.lean) dokazují, že celokorunové výdaje ve všech sazbách i nájmu ponechají
-poplatníka beze změny a že zaokrouhlení posune každou částku nejvýše o půl koruny. Pro roky 2020 až 2024 platí věty
-`secondary_threshold_2020`, `secondary_threshold_2021`, `secondary_threshold_2022`, `secondary_threshold_2023` a
-`secondary_threshold_2024`. Hodnoty po korekci potvrdily za každý z těchto roků [příloha č. 1 a přehled ČSSZ](overeni.md#pokrytí-podle-roku).
-[Spustitelná ukázka](halere.md) vysvětluje řádek za rok 2025, který ověřuje věta `secondary_threshold_2025`. Pro oba příjmy z roku
-2026 dokazuje `secondary_threshold_2026` základ a pojistné po korekci, pro vyšší příjem i hodnoty bez korekce. Oba
-případy hlídají také testy CLI. EPO v těchto případech dokládá základy, pojistné počítá model.
+poplatníka beze změny a že zaokrouhlení posune každou částku nejvýše o půl koruny.
+
+Každý rok v tabulce má větu `secondary_threshold_<rok>`. Základy po korekci potvrdilo EPO, pojistné za roky 2020 až 2025
+i [přehled ČSSZ](overeni.md#pokrytí-podle-roku). Za rok 2026 ho zatím počítá jen model. Postup krok za krokem ukazuje [článek o 40 haléřích](halere.md).
 
 | Celoroční vedlejší živnost, výdaje 60 % | Čistý základ § 7 | Čisté pojistné | Základ s korekcí | Pojistné s korekcí |
 | --- | ---: | ---: | ---: | ---: |

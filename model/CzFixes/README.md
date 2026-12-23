@@ -19,31 +19,13 @@ o čistém výpočtu. Vlastnosti výpočtu s korekcemi dokazujeme zvlášť.
 
 ## Proč záleží na 40 haléřích
 
-Pro rok 2023 potvrdily [EPO](../../validation/formulare/dpfdp6-prilohy.json) a
-[ČSSZ](../../validation/formulare/cssz-osvc-2023.json) při tržbách 241 942 Kč přechod na základ 96 777 Kč
-a pojistné 14 132 Kč. Rozdíl dokazuje [`secondary_threshold_2023`](Formulare/Zdp/Dpfo/Theorems.lean).
+U celoroční vedlejší živnosti s příjmem 279 339 Kč a výdaji 60 % rozhodne v roce 2025 zaokrouhlení výdajů
+o 40 haléřů, zda vznikne účast na důchodovém pojištění a s ní pojistné 17 948 Kč.
+Celý postup ukazuje [spustitelný článek](../../doc/halere.md). Hraniční příjmy za roky 2020 až 2026
+s doklady a větami shrnuje [přehled výsledků](../../doc/vysledky.md#čistý-výpočet-a-výpočet-podle-formuláře).
 
-Pro rok 2024 potvrdilo [EPO](../../validation/formulare/dpfdp7-prilohy.json) ze živnosti 263 799 Kč
-základ 105 520 Kč. [Přehled ČSSZ](../../validation/formulare/cssz-osvc-2024.json) z něj při celoroční vedlejší
-činnosti dopočítal pojistné 16 949 Kč. Dopad korekce dokazuje
-[`secondary_threshold_2024`](Formulare/Zdp/Dpfo/Theorems.lean).
-
-U živnosti s příjmem 279 339 Kč a výdaji 60 % za rok 2025 ukázalo EPO v příloze č. 1 na řádku 102
-výdaje 167 603 Kč. Při celoroční vedlejší činnosti stačí tento rozdíl k dosažení hranice účasti
-na důchodovém pojištění.
-
-| Výpočet | Výdaje | Dílčí základ § 7 | Důchodové pojistné |
-| --- | ---: | ---: | ---: |
-| Čistý model | 167 603,40 Kč | 111 735,60 Kč | 0 Kč |
-| Po korekci výdajů podle EPO | 167 603 Kč | 111 736 Kč | 17 948 Kč |
-
-[Záznam EPO](../../validation/formulare/dpfdp7-prilohy.json) dokládá výdaje a základ daně. Pojistné v obou
-řádcích počítá stejná funkce z `CzLaw`. Aby se změna projevila i v pojistném, korekce se uplatní už
-při výpočtu výdajů. Její dopad dokazuje věta [`secondary_threshold_2025`](Formulare/Zdp/Dpfo/Theorems.lean).
-
-Pro rok 2026 doložilo EPO při tržbách 293 801 Kč a 293 802 Kč výdaje shodně 176 281 Kč. Základy
-117 520 Kč a 117 521 Kč leží po obou stranách hranice účasti. [Věta `secondary_threshold_2026`](Formulare/Zdp/Dpfo/Theorems.lean)
-ověřuje dopad na pojistné podle modelu. Přehled ČSSZ za rok 2026 zatím nebyl dostupný.
+Pojistné počítá v obou případech stejná funkce z `CzLaw`. Aby se do něj změna promítla, uplatní se korekce
+už při výpočtu výdajů.
 
 ## Jak obě varianty porovnat
 

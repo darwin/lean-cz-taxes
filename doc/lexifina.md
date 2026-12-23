@@ -10,11 +10,9 @@ scénářích se shodly všechny porovnávané hodnoty. Ze 211 dvojic hodnot byl
 
 ## Kde se výsledky rozcházejí
 
-Skript porovnává čistý model (`"korekce": "zadne"`). Tabulky zachovávají výsledky tohoto porovnání.
-S [výchozími korekcemi podle EPO](vstup.md#korekce-podle-formulářů) jsou při tržbách 293 801 Kč výdaje
-176 281 Kč a základ 117 520 Kč. Rozdíl v pojistném **18 877 Kč** proti Lexifině tedy zůstává. Při 293 802 Kč už
-výchozí výpočet dává základ 117 521 Kč a pojistné 18 877 Kč, stejně jako Lexifina. Oba základy potvrdilo
-[EPO za rok 2026](../validation/formulare/dpfdp7-prilohy.json). Ověření přenosu do přehledu ČSSZ zatím chybí.
+Skript porovnává čistý model (`"korekce": "zadne"`). S [výchozími korekcemi podle EPO](vstup.md#korekce-podle-formulářů)
+zůstává při tržbách 293 801 Kč rozdíl v pojistném **18 877 Kč**. Při 293 802 Kč už oba programy počítají stejně.
+[Hraniční příjmy s korekcí a bez ní](vysledky.md#čistý-výpočet-a-výpočet-podle-formuláře)
 
 | Syntetický vstup | První rozdíl | Dopad |
 | --- | --- | --- |

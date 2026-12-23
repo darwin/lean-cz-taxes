@@ -270,8 +270,7 @@ Jiné hodnoty příkaz odmítne.
 ]}
 ```
 
-Výdaje 167 603,40 Kč se zaokrouhlí na 167 603 Kč. Základ 111 736 Kč zakládá účast na důchodovém pojištění
-a pojistné je 17 948 Kč. Při `"zadne"` zůstane základ 111 735,60 Kč a pojistné je nulové. Záhlaví tabulky uvádí
+Zadání pochází z [článku o 40 haléřích](halere.md), který porovnává výsledek obou voleb. Záhlaví tabulky uvádí
 režim. Před tabulkou najdete podle čísla sloupce provedené korekce i změněné řádky včetně dopadů na pojistné.
 Šipka vede od původní hodnoty k nové. Pro rok 2027 i každý odhad platí stejné korekce s upozorněním,
 že pro dané období nejsou ověřené. [Rozsah a omezení](hranice-modelu.md#korekce-podle-formulářů)
