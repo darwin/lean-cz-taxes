@@ -75,6 +75,7 @@ def regime (a : InputObj) (year : Nat) (start : Option PlainDate) : Except Strin
   return r
 
 structure Transfer where
+  path : String
   period : PlainDate
   date : PlainDate
   paid : Rat
@@ -86,7 +87,14 @@ def transfers (a : InputObj) : Except String (List Transfer) := do
     let paid ← centAmount x "odvod"
     let refund ← centAmount x "vratka"
     if (paid == 0) == (refund == 0) then throw s!"{x.path}: uveďte právě jeden kladný odvod či vratku"
-    return ⟨← requiredDate x "obdobi", ← requiredDate x "datum", paid, refund⟩
+    return ⟨x.path, ← requiredDate x "obdobi", ← requiredDate x "datum", paid, refund⟩
+
+/-- Platba bez priznani by z vypoctu beze stopy zmizela. Priznani jinych let evidence nesestavuje. -/
+def assigned (year : Int) (periods : List Period) (movements : List Transfer) : Except String Unit := do
+  for t in movements do
+    if t.period.year.toInt == year && !periods.any (·.contains t.period) then
+      throw (s!"{t.path}.obdobi: k {t.period} žádné přiznání nepatří. Uveďte den uvnitř období, za které přiznání " ++
+        "podáváte")
 
 def rowJson (rs : List Record) (n : Nat) : Json :=
   let x := lineAmount rs n

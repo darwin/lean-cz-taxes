@@ -58,6 +58,15 @@ private def previousChanges (x : InputObj) (original : String) (fact : PlainDate
     throw s!"{x.path}: opravy seřaďte podle dne, chybu opravte samostatně"
   return previous
 
+private def afterSupply (x : InputObj) (fact supply : PlainDate) : Except String Unit := do
+  if day fact < day supply then
+    throw (s!"{x.path}.datum: {fact} předchází dni plnění {supply}. Zrušíte-li plnění po zaplacené záloze, " ++
+      "zapište jako původní doklad jen tuto zálohu s datem její úhrady")
+
+private def disordered (x : InputObj) : String :=
+  s!"{x.path}: nesouhlasí pořadí dnů. Po datum následuje vystaveno, po něm usili a doruceno, zjisteno smí být nejdřív " ++
+    "v den datum. Počítáme do konce roku 2027"
+
 private def domesticCorrection (regime : Regime) (x : InputObj) (r : Reference) (id reason : String)
     (done : List Adjustment) : Except String Adjustment := do
   let error := reason == "chyba"
@@ -67,9 +76,10 @@ private def domesticCorrection (regime : Regime) (x : InputObj) (r : Reference) 
   let effort ← requiredDate x "usili"
   let learned ← requiredDate x "zjisteno"
   let receipt ← requiredDate x "doruceno"
-  if day fact < day r.date || day issued < day fact || day effort < day issued || day learned < day fact ||
-      day receipt < day issued || fact.year.toInt > 2027 || r.date.year.toInt < 2020 then
-    throw s!"{x.path}: nesouhlasí data opravy nebo období mimo roky 2020–2027"
+  afterSupply x fact r.date
+  if day issued < day fact || day effort < day issued || day learned < day fact || day receipt < day issued ||
+      fact.year.toInt > 2027 then
+    throw (disordered x)
   let previous ← previousChanges x r.id fact error done
   let openAmount := sum (r.amount :: previous.map (·.delta))
   if openAmount.base ≤ 0 then throw s!"{x.path}: doklad už byl zcela stornován"
@@ -177,9 +187,10 @@ private def crossCorrection (regime : Regime) (who : Identity) (x : InputObj) (r
   let effort ← if declared && decrease then some <$> requiredDate x "usili" else optionalDate x "usili"
   let learned ← if r.deductible && decrease then some <$> requiredDate x "zjisteno" else optionalDate x "zjisteno"
   let receipt ← if r.deductible && !decrease then some <$> requiredDate x "doruceno" else optionalDate x "doruceno"
-  if day fact < day r.date || [issued, effort, learned, receipt].any (·.any (day · < day fact)) ||
+  afterSupply x fact r.date
+  if [issued, effort, learned, receipt].any (·.any (day · < day fact)) ||
       issued.any (fun i => [effort, receipt].any (·.any (day · < day i))) || fact.year.toInt > 2027 then
-    throw s!"{x.path}: nesouhlasí data opravy nebo období mimo roky 2020–2027"
+    throw (disordered x)
   if received && r.unsettled then
     throw s!"{x.path}.puvodni: před opravou doplňte u nákupu {r.id} celý uplatněný odpočet"
   if r.mixed then
@@ -230,6 +241,15 @@ private def crossCorrection (regime : Regime) (who : Identity) (x : InputObj) (r
            cash := change.base, cost := change.base + own
            due := if own == 0 then none else (who.filing quarter output).map (·, own) }
 
+/-- Proc evidence doklad opravit neumi. -/
+private def unusable (original : String) (bills : List Bill) (purchases : List Purchase) : String :=
+  match bills.find? (·.sale.id == original) with
+  | some b => if b.taxable then s!"u dokladu {original} má záloha jinou sazbu než zbytek ceny, takovou opravu evidence neumí"
+      else s!"prodej {original} nebyl zdaněný. Změnu ceny zapište přímo do něj"
+  | none => if purchases.any (·.id == original) then
+        s!"u nákupu {original} nejdřív uplatněte celý odpočet v jediném období, jinou opravu evidence neumí"
+      else s!"doklad {original} mezi prodeji ani nákupy není"
+
 def corrections (regime : Regime) (who : Identity) (a : InputObj) (bills : List Bill) (purchases : List Purchase) :
     Except String (List Adjustment) := do
   let domestic := references bills purchases
@@ -243,7 +263,7 @@ def corrections (regime : Regime) (who : Identity) (a : InputObj) (bills : List 
       result := (← crossCorrection regime who x r id reason result) :: result
     else
       let some r := domestic.find? (·.id == original)
-        | throw s!"{x.path}.puvodni: chybí původní zdaněný doklad s jednou sazbou a jednoznačným odpočtem"
+        | throw s!"{x.path}.puvodni: {unusable original bills purchases}"
       result := (← domesticCorrection regime x r id reason result) :: result
   return result.reverse
 

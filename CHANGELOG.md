@@ -45,6 +45,10 @@
   výpočet počítal novou daň předčasně nebo doklad odmítl.
 - U podnikatele z EU bez DIČ rozhoduje o vzniku identifikované osoby den služby nebo dřívější platby, ne vystavení
   dokladu. Služba zdarma nikoho identifikovanou osobou neučiní.
+- Platbu ve `vyporadani` s dnem, ke kterému žádné [přiznání](doc/dph.md#odpočty-a-přiznání) nepatří, výpočet odmítne. Dříve ji započetl jen do
+  peněžního toku.
+- Prodej zboží s polem `odberatel` nebo `plneni` už neprojde jako běžný tuzemský prodej. Hláška poradí, jak zapsat zboží
+  předané v Česku.
 
 ### Rozsah odpovědi
 
@@ -62,6 +66,8 @@
   v tabulce chybí.
 - Chyby výplat, měsíčních mezd a polí v procentech jmenují pole, které je třeba opravit. Příkaz `sro` při nízkém zisku
   poradí, jak spočítat samotný podíl.
+- Odmítnutá [oprava dokladu DPH](doc/dph.md#opravy) řekne, proč ji evidence neumí a co zapsat místo ní. Kurz jiného dne lze potvrdit i u
+  měny, pro kterou ČNB vyhlašuje jen měsíční kurz.
 - Tabulka výpočtu uvádí u důchodového pojištění znění obou zákonů, dříve v letech 2020–2023 a 2027 jen jednoho.
 - Chyba zápočtu zahraniční daně nebo přechodu na paušální režim už neukazuje na pole `pojistne`. U spolupráce manželů má
   chyba číslo varianty ze zadání.

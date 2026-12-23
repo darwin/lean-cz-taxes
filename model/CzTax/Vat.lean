@@ -117,8 +117,10 @@ def compute (data : Json) : Except String Json := do
   let movements ← transfers a
   let records := bills.flatMap (·.entries) ++ purchases.flatMap (·.entries) ++ changes.flatMap (·.entries)
   let taxed := (records.filter (fun r => !r.input && r.scope.selfAssessed)).map (·.date)
-  let returns := (identifiedPeriods year who.payer taxed).map (returnJson records movements · true) ++
-    (periods schedule final.start).map (returnJson records movements)
+  let identified := identifiedPeriods year who.payer taxed
+  let regular := periods schedule final.start
+  assigned year (identified ++ regular) movements
+  let returns := identified.map (returnJson records movements · true) ++ regular.map (returnJson records movements)
   let summary := reports schedule who records
   return Json.mkObj (past ++ who.json ++ [
     ("rok", toJson year), ("registrace", statusJson today atDate complete),

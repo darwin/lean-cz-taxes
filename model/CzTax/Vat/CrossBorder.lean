@@ -39,7 +39,7 @@ def subject (a : InputObj) : Except String Subject := do
 def territory (a : InputObj) (s : Subject) (customer : Customer) : Except String Territory := do
   match s with
   | .exempt | .service .recipient =>
-    forbid a ["misto"] "místo plnění zde plyne ze sídla odběratele, pole vynechte"
+    forbid a ["misto"] "místo plnění zde plyne ze sídla zákazníka, u spotřebitele ze sídla dodavatele. Pole vynechte"
     return general customer
   | .service rule =>
     let site ← match ← code a "misto" ["tuzemsko", "jinyStatEU", "tretiZeme"] with
@@ -119,6 +119,10 @@ structure Terms where
 
 def paymentKeys := ["datum", "castka", "urcite", "sazba", "castkaKc"] ++ quoteKeys
 
+def longKeys := ["zahajeni", "rocniCasti"]
+/-- § 21 odst. 8: i tuzemske plneni ma u dlouhe doby konce roku, vypocet je ale sam nerozdeli. -/
+def longDomestic := "plnění s českou daní delší než 12 měsíců rozepište na samostatné doklady ke konci každého roku (§ 21 odst. 8)"
+
 private def stepRate (a : InputObj) (taxed : Bool) (fallback : Int) : Except String Int := do
   if !taxed then
     forbid a ["sazba"] "služba bez české daně sazbu nemá"
@@ -174,7 +178,7 @@ def terms (a : InputObj) (supply : PlainDate) (value : Rat) (taxed declared long
   if settled > value then
     throw s!"{a.path}: platby převyšují cenu. Uveďte původně sjednanou cenu a její snížení zapište do oprav"
   let started ← optionalDate a "zahajeni"
-  if !longAllowed then forbid a ["zahajeni", "rocniCasti"] "roční části má jen služba podle § 9 odst. 1 ZDPH nebo s místem mimo tuzemsko"
+  if !longAllowed then forbid a longKeys longDomestic
   if started.any (day supply < day ·) then throw s!"{a.path}.zahajeni: služba začíná až po dokončení"
   let mut yearly : List Step := []
   for p in ← a.entries "rocniCasti" (["rok", "zaklad", "sazba"] ++ quoteKeys) do
@@ -204,16 +208,17 @@ def Terms.events (t : Terms) (a : InputObj) (declares : PlainDate → Bool)
     throw s!"{a.path}: zálohy a roční části převyšují cenu. Uveďte sjednanou cenu a její snížení zapište do oprav"
   let found := (all.filter (·.value != 0)).mergeSort fun x y => day x.date ≤ day y.date
   for e in found do
+    -- Ve stejny den muze prijit vic uplat, proto overime kurz kazde z nich.
+    let sources := (t.quotes.filter fun (cause, date, _) => cause == e.cause && date == e.date).filterMap (·.2.2)
     if e.rate != 0 && !(rates e.date).contains e.rate then
       let expected := String.intercalate " nebo " ((rates e.date).map toString)
-      throw s!"{a.path}.sazba: očekávám {expected} podle data {e.date}"
+      throw s!"{(sources.head?.map (·.path)).getD a.path}.sazba: očekávám {expected} podle data {e.date}"
     if t.currency.isSome then
-      let some (_, _, some q) := t.quotes.find? fun (cause, date, _) => cause == e.cause && date == e.date
-        | throw s!"{a.path}.kurz: doplňte kurz ke dni {e.date}"
-      if let some quoted := q.quoted then
-        if !validQuote e.date quoted q.internal then
-          throw (s!"{q.path}.denKurzu: pro {e.date} použijte poslední kurz vyhlášený do tohoto dne. " ++
-            "Pevný kurz podle vnitřního předpisu potvrďte polem kurzPodlePredpisu")
+      if sources.isEmpty then throw s!"{a.path}.kurz: doplňte kurz ke dni {e.date}"
+      for q in sources do
+        if q.quoted.any (!validQuote e.date · q.internal) then
+          throw (s!"{q.path}.denKurzu: pro {e.date} použijte poslední kurz vyhlášený do tohoto dne. Kurz jiného dne, " ++
+            "tedy pevný podle vnitřního předpisu nebo měsíční u měny bez denního kurzu, potvrďte polem kurzPodlePredpisu")
   return found
 
 /-- Cela cena v korunach podle kurzu jednotlivych casti. -/

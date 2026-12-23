@@ -663,10 +663,13 @@ v úvahu jen takové plnění z téhož roku, nejpozději ze dne překročení l
   letech vejdou vždy. Vliv ztracené zálohy na daň z příjmů neposuzujeme.
 - Jinak oprava navazuje na uskutečněné plnění od roku 2020 s jednou sazbou. U nákupu se předpokládá
   celý odpočet v jediném období nebo žádný nárok. Oprava chybné sazby se týká celé položky.
-  Předpokládáme povinnost vystavit opravný doklad, u zvýšení čerpání v nejčasnějším období.
-  Pro druhou stranu vycházíme ze stejného původního období a bez další volby z měsíčního režimu.
-  Pro změnu ceny u plnění z let 2020 až 2024 kontrolujeme skutečnost do tří let od konce původního období
-  dodavatele. Od roku 2025 počítáme sedm let od konce roku. Neřešíme stavení lhůty ani zvláštní režim leasingu.
+  Předpokládáme povinnost vystavit opravný doklad, u zvýšení čerpání v nejčasnějším období. Lhůtu pro zvýšení odpočtu po
+  pozdě doručeném opravném dokladu (§ 74 odst. 6) nekontrolujeme. Pro druhou stranu vycházíme ze stejného původního
+  období a bez další volby z měsíčního režimu. Pro změnu ceny u plnění z let 2020 až 2024 kontrolujeme skutečnost do tří
+  let od konce původního období dodavatele. Od roku 2025 počítáme sedm let od konce roku. Neřešíme stavení lhůty ani
+  zvláštní režim leasingu.
+- Plnění s českou daní delší než dvanáct měsíců se považuje za uskutečněné i ke konci kalendářních let (§ 21 odst. 8).
+  Výpočet ho sám nerozdělí, rozepište ho na samostatné doklady. Roční části umí jen u [služeb přes hranice](#služby-přes-hranice).
 - [Srovnání forem](dph.md#porovnání-s-podnikáním) předpokládá stejné plátcovství obou forem,
   doložené inkaso včetně záloh a běžné daňově uznatelné provozní výdaje. U majetku oddělí
   pořizovací cenu, jeho odpisy se z nákupů samy nevytvoří. Tuzemský nákup se platí najednou, u služby ze zahraničí lze
@@ -689,15 +692,16 @@ Vstupy · [Služby ze zahraničí](dph.md#služby-ze-zahraničí) · [Služby do
 - Stane-li se identifikovaná osoba během měsíce plátcem, vedeme její daň v samostatném přiznání.
   Výslovný úřední postup jsme nenašli. [Otázka 19](otazky.md#19-měsíc-ve-kterém-se-identifikovaná-osoba-stane-plátcem)
 - Kurz ani jeho zdroj neověřujeme. Kontrolujeme jen, že jde o poslední kurz vyhlášený do dne povinnosti.
-  Pevný kurz podle vnitřního předpisu přijmeme s výslovným `kurzPodlePredpisu`.
+  Pevný kurz podle vnitřního předpisu a měsíční kurz ČNB u měny bez denního kurzu podle § 4 odst. 8 písm. b)
+  přijmeme s výslovným `kurzPodlePredpisu`.
 - Úhrn plateb vyšší než cena nepočítáme, původní cenu upraví oprava. U služeb delších než dvanáct měsíců posuzujeme
   do konce roku 2024 každý 31. prosinec podle plateb přijatých do tohoto dne. Velikost ročních částí dokládá vstup.
+  Pozdější platbu započteme nejdřív na už přiznanou roční část. Pořadí zákon výslovně neuvádí, jinak by se ale stejná
+  část zdanila dvakrát.
 - Opravu daně přiznané příjemcem počítáme stejně u plátce i identifikované osoby. Od roku 2025 ji § 42 pro
   identifikovanou osobu výslovně popisuje jen u zboží. Opravu odmítneme, když část daně vznikla identifikované osobě
   a část už plátci s odpočtem.
 - Na řádek 26 dáváme všechny ostatní služby plátce s místem mimo tuzemsko. Od roku 2025 váže § 24a odst. 1 písm. a) tuto
-  Pozdější platbu započteme nejdřív na už přiznanou roční část. Pořadí zákon výslovně neuvádí, jinak by se ale stejná
-  část zdanila dvakrát.
   povinnost na související nákupy s nárokem na odpočet. Výše daně se tím nemění.
 - Souhrnné hlášení obsahuje jen služby s kódem 3. Dodání nebo přemístění zboží do EU by čtvrtletního plátce převedlo na
   měsíční hlášení (§ 102 odst. 6), výpočet ho nezná. Počet plnění je počet záloh, vyúčtování a oprav v období. Následné

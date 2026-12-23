@@ -75,6 +75,9 @@ private def saleAbroad (a : InputObj) (id : String) (delivery : PlainDate) (issu
 def sale (a : InputObj) : Except String Sale := do
   let id ← requiredText a "id"
   let who ← customer a
+  if (← requiredText a "druh") == "zbozi" && (who != .domestic || given a "plneni") then
+    throw (s!"{a.path}.druh: zboží přes hranice výpočet neposuzuje. Předáte-li ho zákazníkovi z ciziny v Česku, " ++
+      "vynechte pole odberatel a plneni")
   let delivery ← requiredDate a "datum"
   let issued ← optionalDate a "vystaveno"
   let known := given a "odberatel" || given a "plneni"
@@ -89,7 +92,8 @@ def sale (a : InputObj) : Except String Sale := do
   if site != .domestic then return ← saleAbroad a id delivery issued who what site location
   if let .exempt := what then
     throw s!"{a.path}.plneni: osvobození v tuzemsku zapište do pole rezim"
-  forbid a (["dic", "zahajeni", "rocniCasti", "mena", "jednotek"] ++ quoteKeys)
+  forbid a longKeys longDomestic
+  forbid a (["dic", "mena", "jednotek"] ++ quoteKeys)
     "pole patří jen ke službě s místem plnění mimo tuzemsko. Tuzemský doklad zadejte v Kč"
   let category ← match a.fields.get? "rezim" with
     | none => pure "zdanitelne"

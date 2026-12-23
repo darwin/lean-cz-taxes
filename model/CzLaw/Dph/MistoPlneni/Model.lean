@@ -26,8 +26,8 @@ inductive Customer where
   deriving DecidableEq, Repr
 
 /-- § 9 odst. 1 a 2: sidlo podnikatele, ktery sluzbu prijal, nebo sidlo poskytovatele u spotrebitele.
--- MODEL: [vat.place] poskytovatel ma sidlo v tuzemsku. Provozovny, § 9a, digitalni sluzby spotrebitelum podle § 10i
--- a dalsi vyjimky § 10e az 10k nepocitame. -/
+-- MODEL: [vat.place] poskytovatel ma sidlo v tuzemsku. Provozovny a dalsi vyjimky § 9a, § 10ba a § 10e az 10i,
+-- hlavne digitalni sluzby spotrebitelum, nepocitame. -/
 def general : Customer → Territory
   | .domestic | .consumer => .domestic
   | .registered | .unregistered => .member

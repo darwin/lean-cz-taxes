@@ -412,6 +412,35 @@ class VatTests(unittest.TestCase):
         p = r["priznani"][0]
         self.assertEqual((p["nadmernyOdpocet"], p["vraceno"], r["penize"]["tok"]), (840, 400, 400))
 
+    def test_settlement_period(self):
+        """Platbu, ktera nepatri k zadnemu priznani, vypocet neprejde mlcenim."""
+        paid = [{"obdobi": "2026-05-01", "datum": "2026-06-25", "odvod": 2100}]
+        self.assertEqual(vat(nakupy=[service()], vyporadani=paid)["priznani"][0]["odvedeno"], 2100)
+        for rows in (dict(nakupy=[service(datum="2026-06-12")]), dict(platceOd="2026-05-15"), {}):
+            with self.subTest(rows=rows), self.assertRaisesRegex(ValueError, r"vyporadani\[0\]\.obdobi: k 2026-05-01"):
+                vat(vyporadani=paid, **rows)
+        # Priznani za jiny rok evidence nesestavuje, platbu ale zapocte do toku.
+        self.assertEqual(vat(vyporadani=[dict(paid[0], obdobi="2025-12-01", datum="2026-01-26")])["penize"]["odvedeno"], 2100)
+
+    def test_correction_refusals(self):
+        """Odmitnuta oprava rekne, proc ji evidence neumi a co s tim."""
+        fix = correction("o", "sleva", zaklad=100)
+        partly = purchase(datum="2026-02-10", doruceno="2026-02-12", uplatneni=[claim("2026-02-28", 400)])
+        rated = sale(date="2024-01-10", rate=12, platby=[{"datum": "2023-12-20", "castka": 500, "urcite": True, "sazba": 15}])
+        for rows, original, message in (
+                (dict(prodeje=[sale()]), "chybi", "mezi prodeji ani nákupy není"),
+                (dict(prodeje=[sale()], platceOd="2026-04-01"), "a", "nebyl zdaněný"),
+                (dict(nakupy=[partly]), "n", "celý odpočet v jediném období"),
+                (dict(prodeje=[rated]), "a", "jinou sazbu"),
+                (dict(prodeje=[sale(date="2026-06-30", platby=[{"datum": "2026-03-10", "castka": 1210, "urcite": True}])]),
+                 "a", "zapište jako původní doklad jen tuto zálohu")):
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                payer(**dict(rows, opravy=[dict(fix, puvodni=original)]))
+        # Zalohu zapsanou jako samostatny doklad uz stornovat jde.
+        deposit = sale(date="2026-03-10", price=1210, gross=True)
+        cancelled = payer(prodeje=[deposit], opravy=[correction("o", "storno")])
+        self.assertEqual([p["vystup"] for p in cancelled["priznani"]][2:5], [210, 0, -210])
+
     def test_corrections(self):
         rows = [correction("b", "vraceni", zaklad=250), correction("c", "storno")]
         r = payer(prodeje=[sale()], opravy=rows)
@@ -629,7 +658,12 @@ class VatTests(unittest.TestCase):
                  ({"prodeje": [export(dic="DE12345678")]}, "má 9 znaků"),
                  ({"prodeje": [export(odberatel="mimoEu")]}, "DIČ patří jen"),
                  ({"prodeje": [export(sazba=21)]}, "česká daň neurčuje"),
-                 ({"prodeje": [export(druh="zbozi")]}, "jen služby"),
+                 ({"prodeje": [export(druh="zbozi")]}, "vynechte pole odberatel a plneni"),
+                 ({"prodeje": [sale(druh="zbozi", odberatel="spotrebitel")]}, "vynechte pole odberatel a plneni"),
+                 ({"prodeje": [sale(druh="zbozi", plneni="nemovitost", misto="tuzemsko")]}, "vynechte pole odberatel a plneni"),
+                 ({"prodeje": [export(druh="dilo")]}, "jen služby"),
+                 ({"prodeje": [sale(zahajeni="2025-01-01")]}, "samostatné doklady ke konci každého roku"),
+                 ({"nakupy": [service(plneni="nemovitost", misto="tuzemsko", rocniCasti=[])]}, "samostatné doklady ke konci každého roku"),
                  ({"prodeje": [export(plneni="zbozi")]}, "zboží přes hranice"),
                  ({"prodeje": [export(datum="2024-05-12", zahajeni="2024-05-13")]}, "začíná až po dokončení"),
                  ({"prodeje": [sale(mena="EUR")]}, "Tuzemský doklad zadejte v Kč"),
@@ -841,6 +875,16 @@ class VatTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "kurzPodlePredpisu"):
                         vat(nakupy=[bought(day)])
         self.assertEqual(vat(nakupy=[bought("2026-04-30", kurzPodlePredpisu=True)])["nakupy"][0]["dan"], 2100)
+        # Dve uplaty v jednom dni maji kazda svuj kurz, chyba ukaze na tu spravnou. Sazbu hledame u platby.
+        paid = [{"datum": "2026-03-10", "castka": 100, "urcite": True, "kurz": 24, "denKurzu": day}
+                for day in ("2026-03-10", "2026-03-02")]
+        for payments in (paid, paid[::-1]):
+            wrong = [p["denKurzu"] for p in payments].index("2026-03-02")
+            with self.assertRaisesRegex(ValueError, rf"platby\[{wrong}\]\.denKurzu"):
+                vat(nakupy=[bought("2026-05-10", platby=payments)])
+        early = service(datum="2024-01-10", sazba=12, platby=[{"datum": "2023-12-20", "castka": 4000, "urcite": True}])
+        with self.assertRaisesRegex(ValueError, r"platby\[0\]\.sazba: očekávám 21 nebo 15 nebo 10"):
+            payer(rok=2023, nakupy=[early])
 
     def test_service_corrections(self):
         """§ 42: prijemce opravi dan ke dni zmeny, odpocet az podle zjisteni nebo doruceni."""
@@ -866,7 +910,8 @@ class VatTests(unittest.TestCase):
         untaxed = vat(nakupy=[plain], opravy=[less])
         self.assertEqual((untaxed["opravy"][0]["dan"], untaxed["penize"]["naklady"], untaxed["priznani"]), (0, 9000, []))
         for changes, message in (({"duvod": "chyba"}, "přímo u původního dokladu"), ({"zaklad": 10001}, "neplatná výše"),
-                                 ({"datum": "2026-05-11"}, "nesouhlasí data"), ({"spravnaSazba": 12}, "přes hranice")):
+                                 ({"datum": "2026-05-11"}, "předchází dni plnění 2026-05-12"),
+                                 ({"vystaveno": "2026-06-29"}, "nesouhlasí pořadí dnů"), ({"spravnaSazba": 12}, "přes hranice")):
             with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
                 vat(nakupy=[bought], opravy=[dict(less, **changes)])
         with self.assertRaisesRegex(ValueError, "celý uplatněný odpočet"):

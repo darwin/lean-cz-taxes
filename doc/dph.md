@@ -279,9 +279,12 @@ vzniku nespolehlivosti se od následujícího čtvrtletí počítá po měsící
 Každé období v `priznani` uvádí začátek a konec, řádky 1, 2, 40 a 41 s jednotlivými doklady,
 součty 46 a 62 až 65, lhůtu podání a úhrady s posunem na pracovní den. [Služby ze zahraničí](#služby-ze-zahraničí)
 přidají řádky 5, 6, 12, 13, 43 a 44, [služby do zahraničí](#služby-do-zahraničí) řádky 21 a 26. I prázdné období plátce
-má přiznání. Do `vyporadani` patří skutečné platby s dnem uvnitř příslušného `obdobi`,
-dnem platby `datum` a buď částkou `odvod`, nebo `vratka`. Platba za prosinec může přijít
-v lednu. U přiznání je přiřazená prosinci, v toku připadne na leden.
+má přiznání.
+
+Do `vyporadani` patří skutečné platby finančnímu úřadu a od něj. `obdobi` je libovolný den uvnitř období přiznání,
+`datum` den platby a částka patří buď do `odvod`, nebo do `vratka`. Den, ke kterému žádné přiznání nepatří, výpočet
+odmítne. V měsíci se dvěma přiznáními uveďte u daně identifikované osoby den před vznikem plátcovství. Platba za
+prosinec může přijít v lednu. U přiznání je přiřazená prosinci, v toku připadne na leden.
 
 ## Služby ze zahraničí
 
@@ -378,6 +381,8 @@ U prodeje doplňte `odberatel`, `plneni` a u služby do hlášení také `dic`.
   Identifikovaná osoba podává za měsíc, plátce jen s takovými službami za své zdaňovací období. Lhůta je 25 dnů po jeho
   konci. Hodnota se zaokrouhluje na koruny nahoru a oprava se odečte. Do počtu vstupuje každá záloha, vyúčtování i
   oprava.
+- Zboží předané zákazníkovi z ciziny v Česku zapište jako běžný prodej bez polí `odberatel` a `plneni`. Zboží odeslané
+  přes hranice výpočet neposuzuje.
 - Osvobozenou službu, například finanční, přijme výpočet jen u neplátce. U plátce by bylo potřeba posoudit
   nárok na odpočet.
 
@@ -411,7 +416,7 @@ Pole platí pro služby ze zahraničí i do zahraničí. U dokladu v eurech uve�
 | --- | --- |
 | `mena` | Třípísmenný kód, například `EUR`. V této měně je pak cena i `castka` u plateb. |
 | `kurz`, `denKurzu` | Kurz ČNB nebo ECB a den, ke kterému byl vyhlášen. U měn kotovaných po sto doplňte `jednotek = 100`. |
-| `kurzPodlePredpisu` | `ano`, pokud účetní jednotka používá pevný kurz podle vnitřního předpisu |
+| `kurzPodlePredpisu` | `ano`, pokud používáte pevný kurz podle vnitřního předpisu nebo měsíční kurz ČNB u měny bez denního kurzu |
 | `platby` | Skutečné platby. U nákupu nahrazují jediné datum v `zaplaceno`. |
 | `castkaKc` | Skutečně zaplacené koruny, uvnitř platby. Bez nich se použije kurz platby. |
 | `zahajeni`, `rocniCasti` | První den služby delší než dvanáct měsíců a části základu ke konci roku |
@@ -448,7 +453,8 @@ Při měsíčním režimu proto strany upraví různá přiznání. Pro druhou s
 
 Zálohu na nákup, který se neuskuteční a peníze se nevrátí, opravte důvodem `storno` bez `zaplaceno`. Do `zjisteno`
 patří den, kdy jste se o tom dozvěděli nebo dozvědět měli. V tomto období se odpočet sníží. Opravný doklad v takovém
-případě nebývá, do `vystaveno`, `usili` a `doruceno` uveďte stejný den.
+případě nebývá, do `vystaveno`, `usili` a `doruceno` uveďte stejný den. Oprava nesmí předcházet dni plnění. Zruší-li se
+plnění po zaplacené záloze, zapište jako původní doklad jen tuto zálohu s datem její úhrady.
 
 V [rozhovoru o dobropisu](../examples/rozhovory.md#0017--dobropis-po-úhradě) se datum vrácení peněz zákazníkovi
 liší od data předání dokladu. V `dph --json` čtěte u opravy `obdobiDodavatele`, `obdobiOdberatele` a částku
