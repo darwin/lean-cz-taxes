@@ -15,6 +15,10 @@ hranice modelu drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
 - **Markdown** zalamuj na 120 znaků podle [.rumdl.toml](.rumdl.toml). Formátuj jen přes `just rumdl-fmt`
   a projdi diff včetně odkazů, ukázek a bloků `berne`. Výběr dokumentů sdílí rumdl s testy dokumentace.
   Generovaná znění v `sources/esbirka/` ověřuje manifest.
+- **Každé chování má v dokumentaci jeden domov.** Jinde o něm stojí věta s odkazem. Při změně chování uprav domov a
+  zkontroluj, že odkazy pořád sedí.
+- **Jednorázové měření nebo zkouška** patří do těla commitu nebo do záznamu ve `validation/`, ne do návodu.
+- **Konkrétní vypočtenou částku** uváděj v textu jen tam, kde ji hlídá test. Jinde popiš pravidlo a odkaž na příklad.
 - **[Testy](tests/README.md)** patří do `tests/`, sdílené pomocné funkce do `tests/fixtures/`.
   U [E2E zkoušek s agenty](tests/e2e/README.md) zachovej čtyřmístná čísla včetně úvodních nul.
   Zadání bez řešení patří do `tests/e2e/zadani/NNNN.md` a přílohy do `tests/e2e/zadani/NNNN/`.
