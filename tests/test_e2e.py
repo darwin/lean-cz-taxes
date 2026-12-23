@@ -37,17 +37,27 @@ def annual_evidence(year):
     return list(witnesses(evidence["quotes"], manifest(), year)), evidence["vety"]
 
 
-def expect_moved_notes(result):
-    """Poznamka modelu se ve zdroji smi posunout. Soubor i obsah dal porovnavame."""
+def expect_moved_lines(result):
+    """Poznamka modelu i veta se ve zdroji smi posunout. Soubor i obsah dal porovnavame."""
     for doc in snapshots.documents(result):
         for key, entry in doc["vyklady"].items():
             entry["radek"] = model_notes()[key]["radek"]
+        _, catalogue = annual_evidence(doc["rok"])
+        for name, entry in doc.get("vety", {}).items():
+            if name in catalogue:
+                entry.update({key: catalogue[name][key] for key in ("radek", "sloupec")})
+
+
+def differences(comparison):
+    """Model, predpisy a podklady popisuji puvod snimku, ne jeho vysledek."""
+    origin = ("prepocet", "model", "predpisy", "podklady")
+    return {key: value for key, value in comparison.items() if key not in origin}
 
 
 def expect_earlier_periods(result):
     """Pro puvodni doklady 0019, 0023 a 0024 doplnime jen zmeny souvisejici s roky 2020 az 2024
     a pozdeji pridanou citaci."""
-    expect_moved_notes(result)
+    expect_moved_lines(result)
     for doc in snapshots.documents(result):
         citations, catalogue = annual_evidence(doc["rok"])
         rules = doc["pravidla"]
@@ -253,12 +263,9 @@ class E2ETests(unittest.TestCase):
                                      snapshots.changes(original["kontrola"], expected["vysledek"]["kontrola"]))
                     comparison = snapshots.compare(expected)
                 moved = deepcopy(expected["vysledek"])
-                expect_moved_notes(moved)
-                if moved == expected["vysledek"]:
-                    self.assertTrue(comparison["shodaVysledku"])
-                else:
-                    shifts = snapshots.changes(*(dict(snapshots.fields(r)) for r in (expected["vysledek"], moved)))
-                    self.assertEqual(comparison.get("podrobnosti"), shifts)
+                expect_moved_lines(moved)
+                self.assertEqual(differences(comparison), differences(
+                    snapshots.compare(expected, dict(expected, vysledek=moved))))
 
     def replay(self, path, check):
         # Z textu rozhovoru ani z vystupu agenta nikdy nespoustime prikazy.
