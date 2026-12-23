@@ -319,6 +319,36 @@ měsíční zálohy s částkami prvního pásma a roční povinnost s částkam
 
 [Zpět do reference](vstup.md) · [Katalog výpočtů](../skills/cz-taxes/references/vypocty.md)
 
+## Co obsahuje snímek
+
+[Snímek výpočtu](podklady.md#snímek-výpočtu) lze přepočítat bez původních souborů. Formát `cz-tax.snapshot/1` obsahuje přeložené zadání, rozbalené
+vstupy, zvolený rozsah a roční doklady. Ukládá relativní jména podkladů a jejich otisky. Při zadání
+[zdrojů, dat potvrzení nebo odhadů](scenare.md#odhady-a-chybějící-údaje) obsahuje i `udaje` v pořadí variant nebo let. Příkaz `snimek porovnej` ukáže změnu
+původu i při stejné částce. Z ročního Markdownu lze uložit jedinou variantu pomocí `--varianta "Název"` nebo
+[vybrat varianty pomocí `--pripravene`](scenare.md#výběr-ročních-variant). Snímek neobsahuje binárku starého modelu.
+
+Pro [propojený plán](scenare.md#propojený-plán) se použije `cz-tax.snapshot/linked/1`.
+Zachová i vazby mezi ID, výběr subjektů, případný průzkum a převody. I při výběru jediného člověka
+jsou ve snímku také podklady ostatních.
+[Propojená řada let](scenare.md#propojená-řada-let) má vlastní schéma `cz-tax.snapshot/linked-years/1`.
+Zahrnuje vybraná roční zadání, přenosy i doklady. Při přepočtu nepotřebujete ani vložené snímky.
+
+[Samostatná evidence DPH](dph.md#doklady-z-csv) má schéma `cz-tax.snapshot/vat/1`. Uložte ji příkazem
+`./berne snimek vytvor evidence.md --vystup evidence.json`. Snímek obsahuje i hodnoty načtené z CSV a otisk každé
+tabulky. Příkaz `./berne snimek porovnej evidence.json` je přepočítá. Snímek vyžaduje
+samotnou evidenci. Obsahuje-li varianta doplňující údaje pro `--formy`, příkaz `snimek vytvor` ji odmítne. Pro snímek
+vyberte samostatnou variantu obsahující jen `dph`. Do řady let lze přes `prevezmi` převzít DPH jako součást propojeného
+plánu.
+
+V `model` najdete revizi Gitu a příznak změn sledovaných zdrojů (bez Gitu `null`), verzi Leanu,
+samostatné otisky SHA-256 sestaveného `berne-model`, zdrojů a manifestu. V `predpisy` jsou otisky přiložených
+souborů JSONL pro znění citovaná v dokladech. Otisk celého snímku pomůže odhalit poškození souboru.
+Kdokoli s přístupem k zápisu ho může přepočítat, původ autora tedy nezaručuje.
+
+V [terminálu](scenare.md#výstup-v-terminálu) ukáže `snimek porovnej` počty změn podle oblasti a rozdíly částek. Volba `--detail` doplní jednotlivá pole
+a řádky. Volba `snimek porovnej --json` vrací rozdíly strojově. Kód `0` znamená dokončené porovnání i při rozdílech. Při
+poškozeném snímku nebo neplatném vstupu skončí příkaz s chybou.
+
 ## Výsledky propojeného plánu
 
 [Propojený vstup](vstup.md#propojený-roční-vstup) počítá pro každou variantu skupiny `osoby`, `domacnosti`,
