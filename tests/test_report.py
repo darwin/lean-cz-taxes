@@ -171,28 +171,6 @@ class ReportTests(TerminalCase):
         expect(single.locator("#more")).to_contain_text("derivatives.grouping.separate")
         expect(single.locator("#more")).to_contain_text("CzTax.Linked.Decision.common_optimal")
 
-    def test_owner(self):
-        import owner
-        import json
-        inputs = json.loads((ROOT / "examples/spolecnik.json").read_text())
-        (self.folder / "owner.html").write_text(owner.page(owner.compare(inputs)), encoding="utf-8")
-        page = self.visit("owner", dark=True)
-        self.check_controls(page)
-        expect(page.locator("#net")).to_have_text("823 560 Kč")
-        page.locator("#try").click()
-        expect(page.locator("#net")).to_have_text("951 060 Kč")
-        expect(page.locator("#change")).to_contain_text("Beze změny")
-        page.locator("#pin").click()
-        page.locator("#abroad").check()
-        expect(page.locator("#change")).to_contain_text("+85 000 Kč")
-        page.locator("#w0").select_option(index=1)
-        expect(page.locator("#net")).to_have_text("1 168 180 Kč")
-        for width in (320, 390, 950, 1220):
-            page.set_viewport_size({"width": width, "height": 780})
-            self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
-        page.locator("#reset").click()
-        expect(page.locator("#net")).to_have_text("823 560 Kč")
-
     def test_linked(self):
         source = ROOT / "examples/scenare/spolecnik.md"
         page = self.visit("linked", source, "--pruzkum", "Výplaty")
@@ -207,6 +185,8 @@ class ReportTests(TerminalCase):
         page.keyboard.press("Enter")
         page.get_by_label("jan.zahranicniDividenda.zahrnout").select_option("true")
         expect(card).to_contain_text("+85 000")
+        page.get_by_label("atelier.mzda.jan").select_option(index=1)
+        expect(card).to_contain_text("1 168 180")
         page.locator("#variant").select_option("0")
         expect(page.get_by_label("atelier.vyplataZisku")).to_be_disabled()
         page.locator("#variant").select_option("1")
@@ -399,6 +379,7 @@ varianta Změna z Dnes
 
     def test_shared_controls(self):
         for name, args in [("osvc", ()), ("propojeny", (ROOT / "examples/scenare/dite.md",)),
+                           ("vyplaty", (ROOT / "examples/scenare/spolecnik.md", "--pruzkum", "Výplaty")),
                            ("vyklady", (ROOT / "examples/scenare/vyklady.md", "--vyklady", "--ucel", "dan"))]:
             page = self.visit(name, *args, dark=True)
             self.check_controls(page)

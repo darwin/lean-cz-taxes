@@ -12,7 +12,7 @@ po `./berne sestav`. Pro vlastní údaje si [založte scénář mimo repozitář
 | Jaké výdaje mám uplatnit? | [Hlavní živnost](scenare/osvc.md) | Tři varianty se stejnými příjmy i platbami, porovnání čistého toku |
 | Co když mi od července přidají? | [Dvě mzdy](scenare/atelier.md) | Měsíční rozpis nákladů zaměstnavatele a dopad na tok rodiny |
 | Jak se liší dvě DPP u jednoho a dvou plátců? | [Mzda, dohody a živnost](scenare/prace.md) | Čistá odměna v měsíci a roční dopad srážkové daně |
-| Kolik dostanu z několika firem? | [Dvě s.r.o.](spolecnik.json) | [Porovnání v HTML](../doc/spolecnik.md) se změnou mzdy a výplatou staršího zisku |
+| Kolik dostanu z několika firem? | [Dvě s.r.o.](scenare/spolecnik.md) | [Interaktivní zpráva](../doc/propojene-scenare.md#ze-které-firmy-vyplatit-zisk) se změnou mzdy, výplaty a zahraniční dividendy |
 | Kolik má doplatit s.r.o.? | [Hospodářský rok](dppo.json) | [Výpočet DPPO](../doc/dppo.md) po odpisu, ztrátě a zaplacených zálohách |
 | Ze které firmy vyplatit zisk? | [Tři firmy a opce](scenare/vyplata.md) | Nejmenší hrubá výplata při daném cíli ve dvou výkladech |
 | Co se stane s cenou po registraci k DPH? | [Servis se zálohou](scenare/dph.md) | [Dvě ceny](../doc/dph.md), odpočet z dílů a skutečný odvod |

@@ -824,24 +824,6 @@ pro zkrácenou dobu odpisování nepočítáme. Projeví se jen u zrychlených o
 stavbu odpisujete alespoň tolik let, kolik činí nová doba. Model pak odepíše celou zůstatkovou cenu místo poloviny.
 Karta funguje nezávisle na účtování firmy, do výdajů OSVČ se výsledek nepřenáší automaticky.
 
-## Společník ve více firmách
-
-[Roční plán společníka](spolecnik.md) spojuje běžné pracovní poměry českého rezidenta
-s přímými podíly v českých s.r.o. Prohlášení a měsíční sleva jsou u první firmy,
-kde pracuje celý rok. Nepočítáme s rodinnými slevami ani odměnou jednatele.
-Jako další příjem lze uvést zahraniční dividendu. V roce 2020 vstupuje do obecného základu,
-od roku 2021 do samostatného základu. Případný přeplatek
-sociálního pojistného ukazujeme zvlášť jako dosud nevrácený.
-
-Firma má kalendářní rok, včas hradí pojistné a nemá další úpravy základu ani ztráty
-z předchozích let. Každá firma vyplácí témuž příjemci nejvýše jeden podíl ze staršího
-zisku bez cenného papíru. Poměr rozdělení a dostupná částka jsou vstupy.
-Schválení výplaty, podmínky [rozdělení zisku](https://www.zakonyprolidi.cz/cs/2012-90#p34)
-a [práva společníků](https://www.zakonyprolidi.cz/cs/2012-90#p161) zůstávají na uživateli.
-[Zdanění příjmu](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/fyzicke-osoby/kapitalove-prijmy)
-ostatních příjemců, holding, režim fondů, kurzový přepočet a převod zisků do dalších let
-plán neřeší.
-
 ## Propojené roční plány
 
 [Scénáře s ID](propojene-scenare.md) a [výplaty](fond-a-holding.md) pokrývají kalendářní roky 2020 až 2027
@@ -858,6 +840,7 @@ Zahraniční podíl osoby vstupuje v roce 2020 do obecného základu, od roku 20
   Úroky při více smlouvách omezujeme společně. Pořadí čerpání volí uživatel, zbytek při dělení
   na celé Kč neuplatníme. Při stěhování nelze v obou domácnostech zároveň rozdělit úroky téže osobě.
 - **salary.employer** · Běžné pracovní poměry bez slev na pojistném mají jednu sazbu zaměstnavatele.
+  Odměnu jednatele plán nepočítá. Firma pojistné uhradí včas, její základ tak sníží celý náklad mezd.
   Sociální pojistné se počítá z úhrnu základů zaměstnanců uvedených v plánu za měsíc a firmu.
   U dalších zaměstnanců v účetnictví může samostatné zaokrouhlení změnit náklad.
   Mzda v části měsíce je zadaná skutečná částka. Přeplatek pojistného se automaticky nevrací.

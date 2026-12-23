@@ -32,7 +32,6 @@ Běžné příkazy [`berne`](../berne) vystačí s Pythonem 3.9 a jeho standardn
 | Otázka | Nástroje |
 | --- | --- |
 | Kde se mění výsledek? | Nad společným průchodem [scan.py](scan.py) pracují [citlivost](sensitivity.py), [profil příjmů](income_profile.py), [vzdálenost od hranic](reserves.py) a [hledání cíle](goal_seek.py). [find_boundary.py](find_boundary.py) srovnává konkrétní hranici živnosti s větou v Leanu. |
-| Jak se dělí příjem z více firem? | [Plán společníka](owner.py) a [samostatná stránka pro porovnání](owner.html) |
 | Kterou možnost porovnat? | [Paušální režim](flat_regime.py), [živnost a s. r. o.](legal_form.py), [rozdělení v domácnosti](household.py) a [výběr akcií k prodeji](share_lots.py) |
 | Jak promítnout DPH do ceny a plateb? | [Příkaz `berne dph`](scenario_cli.py) přeloží [pojmenované doklady](scenario_vat.py) z Markdownu nebo [CSV](scenario_csv.py) do seznamů pro [model DPH](../model/CzTax/Vat.lean). Pro `--formy` připojí [srovnání s OSVČ](legal_form.py). |
 | Kdy budu platit a co je zatím odhad? | [Kalendář plateb](payment_calendar.py) pro DPFO i [DPPO](../doc/dppo.md) a [porovnání odhadu s vyhlášeným rokem](estimate.py) |

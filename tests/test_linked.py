@@ -5,7 +5,6 @@ from copy import deepcopy
 import json
 import unittest
 
-from fixtures import ROOT
 from fixtures.scenario import EXAMPLES, UNSIGNED_DPP, ScenarioCase
 
 import household
@@ -292,8 +291,6 @@ class LinkedTests(ScenarioCase):
         self.assertFalse(plan["kontrola"]["srovnatelne"])
 
     def test_owner(self):
-        import hashlib
-        import owner
         data = example("spolecnik")
         results = compute(data)
         rows = results["varianty"]
@@ -312,39 +309,30 @@ class LinkedTests(ScenarioCase):
             self.assertEqual(annual["castky"], run_model({"rok": 2026, "varianty": [annual["vstup"]]})["varianty"][0]["castky"])
         data["subjekty"] = dict(reversed(list(data["subjekty"].items())))
         self.assertEqual(compute(data), results)
-        plan = json.loads((ROOT / "examples/spolecnik.json").read_text())
-        old = owner.compare(plan)["varianty"]
-        # Vsechny castky i jejich poradi pred prevodem owner.py na spolecny vypocet (1a6c7a2).
-        self.assertEqual(hashlib.sha256(json.dumps(old, sort_keys=True).encode()).hexdigest(),
-                         "914e14d3f84cab03510c0203bf8a2adaa6a77e88e0e79499adcb47ddda153da9")
+
+    def test_payout_survey(self):
+        """Soucty pres 288 kombinaci potvrdil v d68f605 i samostatny nastroj, ktery pruzkum nahradil."""
         output = compute(example("spolecnik", survey="Výplaty"))
-        self.assertEqual((len(output["varianty"]), len(output["doklady"])), (288, 32))
-        old_by_choices = {}
-        for r in old:
-            pairs = [tuple(f["mzdyPoPololeti"][i]) for f, i in zip(plan["firmy"], r["mzdy"])]
-            sums = [f["vyplaty"][i] for f, i in zip(plan["firmy"], r["vyplaty"])]
-            old_by_choices[(*pairs, *sums, r["zahranici"])] = r
-        for v in output["varianty"]:
-            def months(key):
-                val = v["volby"][key + ".mzda.jan"]
-                return tuple(val) if isinstance(val, list) else (val, val)
-            record = old_by_choices.pop((months("atelier"), months("dilna"), v["volby"]["atelier.vyplataZisku"],
-                                         v["volby"]["dilna.vyplataZisku"], v["volby"]["jan.zahranicniDividenda.zahrnout"]))
-            j = v["osoby"]["jan"]
-            proof = output["doklady"][j["doklad"]]
-            self.assertEqual(record["danMimoPriznani"], proof["castky"]["danMzdyMimoPriznani"] or 0)
-            self.assertEqual(record["preplatek"], proof["prace"]["preplatek"])
-            for name, field in zip("hrubaMzda danOsoby socialni zdravotni zahraniciPoSrazce zapocet cistePodily cistyPrijem".split(),
-                                   "hrubaMzda danPoBonusu socialniZamestnance zdravotniZamestnance zahraniciPoSrazce zapocet vyplaty tokPoOdvodech".split()):
-                self.assertEqual(record[name], j[field])
-            for firm, key in zip(record["firmy"], ["atelier", "dilna"]):
-                company = v["firmy"][key]
-                mine = company["prijemci"]["jan"]
-                self.assertEqual(firm["hrubyPodil"], mine["hrube"])
-                self.assertEqual(firm["srazka"], mine["srazka"])
-                for k in ["naklad", "dan", "poDani", "nerozdeleno", "ostatnimHrube"]:
-                    self.assertEqual(company[k], firm[k])
-        self.assertFalse(old_by_choices)
+        rows = output["varianty"]
+        self.assertEqual((len(rows), len(output["doklady"])), (288, 32))
+        people = [v["osoby"]["jan"] for v in rows]
+        firms = [f for v in rows for f in v["firmy"].values()]
+        self.assertEqual([sum(p[k] for p in people) for k in ("tokPoOdvodech", "danPoBonusu", "srazka")],
+                         [388774656, 52781184, 12960000])
+        self.assertEqual([sum(f[k] for f in firms) for k in ("naklad", "dan")], [537554880, 116877600])
+        for v, j in zip(rows, people):
+            outside = output["doklady"][j["doklad"]]["castky"]["danMzdyMimoPriznani"] or 0
+            self.assertEqual(j["tokPoOdvodech"], j["hrubaMzda"] + j["vyplaty"] + j["zahraniciPoSrazce"] - j["danPoBonusu"]
+                             - outside - j["socialniZamestnance"] - j["zdravotniZamestnance"])
+            for key, profit, retained in (("atelier", 2400000, 1000000), ("dilna", 1400000, 600000)):
+                firm = v["firmy"][key]
+                self.assertEqual(firm["naklad"] + firm["dan"] + firm["poDani"], profit)
+                self.assertEqual(firm["prijemci"]["jan"]["hrube"] + firm["ostatnimHrube"] + firm["nerozdeleno"], retained)
+                if v["volby"][key + ".mzda.jan"] == 0:
+                    self.assertEqual(firm["naklad"], 0)
+        abroad = {**rows[0]["volby"], "jan.zahranicniDividenda.zahrnout": True}
+        foreign, = [j for v, j in zip(rows, people) if v["volby"] == abroad]
+        self.assertEqual((foreign["zapocet"], foreign["tokPoOdvodech"]), (10000, 908560))
 
     def test_limits(self):
         data = example("rodinna-firma")

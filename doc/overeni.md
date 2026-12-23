@@ -332,8 +332,8 @@ i odkazy bez JavaScriptu. U zpráv s volbou vzhledu ověřují také kontrast vi
 na plných podkladech a popisky ovládacích prvků. Z vytištěného PDF ověří formát A4, obsah pro vybranou
 variantu a krátký tisk pro konzultaci bez ostatních variant.
 
-U [plánu společníka](spolecnik.md) testy ověřují také změnu mzdy a výplaty, výběr základu
-pro porovnání a zapnutí zahraniční dividendy.
+U [průzkumu výplat](propojene-scenare.md#ze-které-firmy-vyplatit-zisk) testy ověřují také změnu mzdy a výplaty,
+výběr základu pro porovnání a zapnutí zahraniční dividendy.
 
 Po změně vzhledu spusťte `just update-previews`. Po úspěšných testech přepíše
 [náhled zprávy](obrazky/zprava.png) a [náhled terminálu](obrazky/terminal.png)
@@ -358,15 +358,11 @@ Ověří i to, že u vybraného roku nezůstanou otazníky a odhady z jiné vari
 
 [Testy propojení](../tests/test_linked.py) porovnávají
 [18 rozdělení mezi rodiče](propojene-scenare.md#co-změní-společná-hypotéka)
-s výpočty nástroje pro domácnost. U [společníka](spolecnik.md) kontrolují všech 288 kombinací,
-včetně výsledků před sjednocením obou cest. K výpočtu stačí 32 různých osobních zadání.
+s výpočty nástroje pro domácnost. U [společníka](propojene-scenare.md#ze-které-firmy-vyplatit-zisk) kontrolují
+všech 288 kombinací. K výpočtu stačí 32 různých osobních zadání.
 [Tři roky holdingu](../examples/scenare/roky-holdingu.md) ověřují jednotlivé roky, přenosy ztrát,
 jediné inkaso podílu, změnu jména i ID a přepočet snímku po odstranění podkladů.
 Jde o kontroly shody modelu při různém zadání. Vnější příklady jsou vedeny samostatně.
-
-Na stejném stroji trval jeden běh `python3 -B tools/owner.py examples/spolecnik.json` před sjednocením
-0,53 s a po něm 0,16 s. Nejvyšší obsazení paměti měřené přes `/usr/bin/time -l` se změnilo
-z 50 na 55 MB. Výsledný JSON měl v obou případech shodných 156 826 bajtů.
 
 U [fondu a holdingu](fond-a-holding.md) sledujeme zdroj každé platby, hranice výše a doby účasti, neúplné doklady a vnitřní převody.
 [Podnikmag](../validation/priklady/podnikmag-fond.json) dokládá rozdělení 300 000 Kč na zisk a ostatní majetek. Výši srážky v Kč neuvádí. [Portál POHODA](../validation/priklady/pohoda-fond.json) rozepisuje

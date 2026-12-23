@@ -110,10 +110,11 @@ nebo zkontrolovat za **roky 2020 až 2026**.
 | [Mzda](doc/vstup/prijmy.md#zaměstnání-a-dohody) a [domácnost](doc/plany.md#rozdělení-v-domácnosti) | Měsíční mzdy, [souběhy DPP a DPČ](doc/vstup/prijmy.md#více-vztahů-a-dpč), odpočty, slevy a zvýhodnění na děti |
 | [Kapitál, nájem a prodeje](doc/vstup/ostatni.md#ostatní-příjmy) | Vybrané příjmy podle § 8 až § 10 včetně cenných papírů a kryptoaktiv |
 | [Plánování](doc/nastroje.md#platební-kalendář) | Hranice, doplatky, zálohy, termíny a přenos ztráty mezi roky |
-| [Samostatné výpočty](doc/plany.md#osvč-nebo-sro) | [DPPO, odpisy, ztráty](doc/dppo.md), [příjem z více firem](doc/spolecnik.md), srovnání s OSVČ a [DPH z dokladů](doc/dph.md) včetně služeb [ze zahraničí](doc/dph.md#služby-ze-zahraničí) a [do zahraničí](doc/dph.md#služby-do-zahraničí) |
+| [Rodina a více firem](doc/propojene-scenare.md) | Kdo uplatní dítě a úroky, [ze které firmy vyplatit zisk](doc/propojene-scenare.md#ze-které-firmy-vyplatit-zisk), [fond a holding](doc/fond-a-holding.md) |
+| [Samostatné výpočty](doc/plany.md#osvč-nebo-sro) | [DPPO, odpisy, ztráty](doc/dppo.md), srovnání s OSVČ a [DPH z dokladů](doc/dph.md) včetně služeb [ze zahraničí](doc/dph.md#služby-ze-zahraničí) a [do zahraničí](doc/dph.md#služby-do-zahraničí) |
 
-[Hranice modelu](doc/hranice-modelu.md) · [Plán rodičů a firem](doc/propojene-scenare.md) ·
-[Výpis brokera](doc/vstup/prijmy.md#výpis-brokera) · [Opce a futures](doc/kontrakty.md) · [Další příklady podle situace](examples/README.md)
+[Hranice modelu](doc/hranice-modelu.md) · [Výpis brokera](doc/vstup/prijmy.md#výpis-brokera) ·
+[Opce a futures](doc/kontrakty.md) · [Další příklady podle situace](examples/README.md)
 
 ### Co se liší podle roku
 

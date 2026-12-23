@@ -109,9 +109,8 @@ vrátí výsledek strojově, `--nejvyse` zkrátí textový výpis. [Předpoklady
 ## Výplata ze s.r.o. společníkovi
 
 Pro mzdy od více plátců a výplaty ze staršího zisku použijte
-[propojený scénář v Markdownu](propojene-scenare.md#ze-které-firmy-vyplatit-zisk)
-nebo [plán společníka v JSON](spolecnik.md). Následující srovnání mzdy a dividendy
-předpokládá jednočlennou s.r.o.
+[propojený scénář](propojene-scenare.md#ze-které-firmy-vyplatit-zisk).
+Následující srovnání mzdy a dividendy předpokládá jednočlennou s.r.o.
 
 Pro samostatnou [daň z příjmů firmy](dppo.md) slouží příkaz `dppo`. Také `sro` a srovnání s OSVČ přijímají
 [úpravy základu, majetek a ztráty](dppo.md#úpravy-účtovaného-výsledku) pro kalendářní rok.

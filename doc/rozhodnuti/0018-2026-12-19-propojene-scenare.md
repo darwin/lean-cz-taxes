@@ -38,3 +38,9 @@ Propojený JSON má vlastní příkaz a schéma snímku. Filtr ID omezuje přehl
 Doklady a snímky obsahují i podklady ostatních subjektů. Změna ID znamená nový subjekt.
 Roční daň může být neurčená i při známé výplatě. Podrobnosti popisují
 [hranice modelu](../hranice-modelu.md#propojené-roční-plány).
+
+## Historie
+
+Commit `1a6c7a2` zavedl samostatné porovnání pro společníka více firem, `a69994b` propojený plán. Porovnání pak
+převzalo stejný výpočet a v ukázce dávalo ve všech 288 kombinacích stejné částky jako průzkum výplat. Dne 23. 12. 2026
+jsme ho proto odebrali. Společník tak má jeden zápis a jednu zprávu.

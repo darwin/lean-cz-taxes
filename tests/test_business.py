@@ -6,7 +6,6 @@ import unittest
 from fixtures import ROOT
 
 from model_cli import run_model
-import owner
 
 
 def term(year):
@@ -18,42 +17,6 @@ def company(profit, year=2026, **fields):
 
 
 class CompanyTests(unittest.TestCase):
-    def test_owner(self):
-        plan = json.loads((ROOT / "examples/spolecnik.json").read_text())
-        rows = owner.compare(plan)["varianty"]
-        self.assertEqual(len(rows), 288)
-        for row in rows:
-            self.assertEqual(row["cistyPrijem"], row["hrubaMzda"] + row["cistePodily"]
-                             + row["zahraniciPoSrazce"] - row["danOsoby"] - row["danMimoPriznani"]
-                             - row["socialni"] - row["zdravotni"])
-            for firm, out in zip(plan["firmy"], row["firmy"]):
-                self.assertEqual(out["poDani"] + out["dan"] + out["naklad"], firm["vysledekPredMzdou"])
-                self.assertEqual(out["hrubyPodil"] + out["ostatnimHrube"] + out["nerozdeleno"], firm["starsiZisk"])
-
-        base, second, first, foreign = rows[0], rows[1], rows[3], rows[9]
-        self.assertEqual((base["hrubaMzda"], base["danOsoby"], base["cistyPrijem"]), (1080000, 131160, 823560))
-        self.assertEqual((first["cistyPrijem"], second["cistyPrijem"]), (951060, 951060))
-        self.assertEqual(first["firmy"][0]["ostatnimHrube"], 350000)
-        self.assertEqual(second["firmy"][1]["ostatnimHrube"], 150000)
-        self.assertEqual((foreign["zapocet"], foreign["cistyPrijem"]), (10000, 908560))
-        self.assertEqual(rows[72]["hrubaMzda"] - base["hrubaMzda"], 6 * 30000)
-        self.assertEqual(rows[72]["firmy"][1], base["firmy"][1])
-        self.assertEqual(rows[18]["firmy"][1]["naklad"], 0)
-
-    def test_owner_limits(self):
-        data = json.loads((ROOT / "examples/spolecnik.json").read_text())
-        firm = data["firmy"][0]
-        for patch in ({"vyplaty": [1000001]}, {"vyplaty": [1]}, {"podilNaZisku": 101},
-                      {"mzdyPoPololeti": [[0, 0]]}, {"starsiZisk": True}, {"fond": True}):
-            with self.subTest(patch=patch), self.assertRaises(ValueError):
-                owner.compare(dict(data, firmy=[dict(firm, **patch)]))
-        with self.assertRaises(ValueError):
-            owner.compare(dict(data, firmy=[firm, firm]))
-        single = dict(firm, nazev="</script><script>1</script>", vyplaty=[0], mzdyPoPololeti=[[60000, 60000]])
-        result = owner.compare({"rok": 2026, "firmy": [single]})
-        self.assertEqual(len(result["varianty"]), 1)
-        self.assertNotIn(single["nazev"], owner.page(result))
-
     def test_base(self):
         for name in ("dppdp9", "dppd10"):
             cases = json.loads((ROOT / "validation/formulare" / (name + ".json")).read_text())
@@ -174,15 +137,24 @@ class CompanyTests(unittest.TestCase):
         asset, = company(0, 2023, majetek=[car], **fiscal)["majetek"]
         self.assertEqual(asset["uznanyOdpis"], 330000)
 
-    def test_historical_owner(self):
-        for year, tax in [(2020, 95580), (2021, 62160), (2022, 59160), (2023, 59160)]:
-            firm = dict(nazev="Dílna", podilNaZisku=100, vysledekPredMzdou=1802800,
-                        mzdyPoPololeti=[[50000, 50000]], starsiZisk=810000, vyplaty=[810000])
-            row, = owner.compare(dict(rok=year, firmy=[firm]))["varianty"]
-            self.assertEqual((row["firmy"][0]["dan"], row["danOsoby"]), (190000, tax))
-            payout = run_model(dict(rok=year, zisk=1802800, mesicniMzda=50000), "sro")["mzdaAZbylaDividenda"]
-            self.assertEqual(payout["payroll"]["withheldAdvances"], tax)
-            self.assertEqual(row["cistyPrijem"], payout["net"])
+    def test_partner_by_year(self):
+        """Propojeny plan jedineho spolecnika odpovida samostatne dani firmy i srovnani mzdy a podilu."""
+        subjects = {"jan": {"druh": "osoba", "nazev": "Jan"}, "dilna": {"druh": "firma", "nazev": "Dílna"}}
+        for year, tax, payout in [(2020, 95580, 810000), (2021, 62160, 810000), (2022, 59160, 810000),
+                                  (2023, 59160, 810000), (2024, 59160, 790000)]:
+            firm = {"ucast": {"jan": {"podilNaZisku": 100}}, "vysledekPredMzdou": 1802800, "mzda": {"jan": 50000},
+                    "starsiZisk": payout, "vyplataZisku": payout}
+            plan = {"rok": year, "druh": "propojeny", "subjekty": subjects,
+                    "varianty": [{"nazev": "Výplata", "udaje": {"jan": {"prohlaseniU": "dilna"}, "dilna": firm}}]}
+            with self.subTest(year=year):
+                row, = run_model(plan, "propojene")["varianty"]
+                person, result = row["osoby"]["jan"], row["firmy"]["dilna"]
+                self.assertEqual((result["naklad"], result["poDani"]), (802800, payout))
+                self.assertEqual(result["dan"], company(1000000, year)["dan"])
+                self.assertEqual(person["srazka"], payout * 15 // 100)
+                alone = run_model({"rok": year, "zisk": 1802800, "mesicniMzda": 50000}, "sro")["mzdaAZbylaDividenda"]
+                self.assertEqual((person["danPoBonusu"], alone["payroll"]["withheldAdvances"]), (tax, tax))
+                self.assertEqual(person["tokPoOdvodech"], alone["net"])
 
     def test_extraordinary_2020(self):
         first = dict(id="pc", druh="vec", zarazeno="2020-01-02", skupina=1, zatrideni="CZ-CPA 26.20",
@@ -196,17 +168,6 @@ class CompanyTests(unittest.TestCase):
         fiscal = company(1000000, 2024, od="2024-04-01", do="2025-03-31", podani="elektronicky")
         self.assertEqual((fiscal["obdobi"]["druh"], fiscal["dan"]), ("hospodarsky", 210000))
         self.assertEqual(fiscal["vyuctovani"]["lhuta"]["den"], "2025-08-01")
-
-    def test_owner_2024(self):
-        firm = dict(nazev="Dílna", podilNaZisku=100, vysledekPredMzdou=1802800,
-                    mzdyPoPololeti=[[50000, 50000]], starsiZisk=790000, vyplaty=[790000])
-        row, = owner.compare(dict(rok=2024, firmy=[firm]))["varianty"]
-        out, = row["firmy"]
-        self.assertEqual(out["naklad"], 802800)
-        standalone = company(firm["vysledekPredMzdou"] - out["naklad"], 2024)
-        self.assertEqual((out["dan"], out["poDani"], out["srazka"]), (standalone["dan"], 790000, 118500))
-        payout = run_model(dict(rok=2024, zisk=1802800, mesicniMzda=50000), "sro")["mzdaAZbylaDividenda"]
-        self.assertEqual(row["cistyPrijem"], payout["net"])
 
     def test_assets_2024(self):
         car = dict(id="auto", druh="m1", zarazeno="2024-01-01", skupina=2, zatrideni="CZ-CPA 29.10.2",

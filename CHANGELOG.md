@@ -36,6 +36,11 @@
   `zahranicniDividenda`. Čistý tok zůstává stejný.
 - Neosvobozená platba [zahraniční matce](doc/fond-a-holding.md#zahraniční-převody) bez srážky nebo s nižší srážkou, než určuje zákon a smlouva, zůstane k ověření.
   Dříve prošla jako doložená.
+- Samostatný nástroj `tools/owner.py` pro společníka více firem jsme odebrali. Stejné částky i interaktivní zprávu
+  dává [průzkum výplat](doc/propojene-scenare.md#ze-které-firmy-vyplatit-zisk). Vlastní plán v JSON přepište podle
+  [šablony](examples/sablony/spolecnik.md) a [příkladu](examples/scenare/spolecnik.md). `vysledekPredMzdou`, `starsiZisk`
+  a `podilNaZisku` se jmenují stejně, nabídky `mzdyPoPololeti` a `vyplaty` patří do průzkumu jako `firma.mzda.osoba`
+  a `firma.vyplataZisku`.
 
 ### DPH
 

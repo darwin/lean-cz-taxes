@@ -12,10 +12,11 @@ Pokud zatím zmínil jen více firem a zahraniční fondy, můžeš začít tře
 > - Pro který rok to řešíte? Jste český daňový rezident a máte podíly přímo v českých s.r.o.?
 > - Kdo drží zahraniční investici a co se letos stalo? Stačí zatím rozlišit držení, výplatu a prodej.
 
-Pokud chce jen vyzkoušet ovládání, použij [ukázku dvou firem](../../../doc/spolecnik.md).
+Pokud chce jen vyzkoušet ovládání, použij [ukázku dvou firem](../../../doc/propojene-scenare.md#ze-které-firmy-vyplatit-zisk).
 Samostatné HTML s předpočítanými možnostmi vytvoří
-`python3 -B tools/owner.py examples/spolecnik.json --html NOVÝ.html`. Nabídni tlačítko
-**Porovnat stejný příjem ze dvou firem**. Vlastní hodnoty vyžadují nový výpočet.
+`./berne zprava examples/scenare/spolecnik.md --pruzkum "Výplaty" --html --vystup NOVÝ.html`. Navrhni výplatu
+500 000 Kč z Ateliéru, volbu **Použít jako základ** a pak místo ní 300 000 Kč z Dílny. Čistý příjem zůstane stejný.
+Vlastní hodnoty vyžadují nový výpočet.
 
 ## Co si vyžádat podle cíle
 

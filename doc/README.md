@@ -29,8 +29,8 @@
   [Čtení výsledků](vystup.md#jak-číst-porovnání-výkladů) vysvětluje rozdíly mezi jednotlivými větvemi.
 - [Reference vstupního JSON](vstup.md) popisuje jednotlivá pole a výchozí hodnoty.
 - [Propojené scénáře](propojene-scenare.md) porovnají volby rodičů a společníka ve dvou firmách.
+  [Průzkum výplat](propojene-scenare.md#ze-které-firmy-vyplatit-zisk) vytvoří interaktivní zprávu.
   Další příklady sledují [plnění z fondu a výplaty v holdingu](fond-a-holding.md).
-- [Společník ve více firmách](spolecnik.md) porovná mzdy, rozdělení staršího zisku a zahraniční dividendu v HTML.
 - [Rozbor variant a termíny](nastroje.md) pokrývají citlivost, hranice, hledání cíle, zprávu a platební kalendář.
 - [Samostatné vstupy](plany.md) použijte pro domácnost, [daň firmy](dppo.md), výplatu zisku, výběr akcií a [DPH](dph.md) včetně služeb přes
   hranice.

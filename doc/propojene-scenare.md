@@ -187,7 +187,7 @@ Skutečně sražené zálohy pro přiznání dál dokládá poplatník.
 Toto je samostatný plán. Jan má dva běžné pracovní poměry a podepsal prohlášení v Ateliéru.
 Měsíční částky jsou hrubé. Každá firma zná letošní výsledek před daní a před nákladem na Janovu mzdu.
 Ostatní náklady už v něm jsou. Obě firmy mají ze starších let zisk dostupný k rozdělení.
-Schválení výplaty a dostatek peněz předpokládáme. [Rozsah modelu](hranice-modelu.md#společník-ve-více-firmách)
+Schválení výplaty a dostatek peněz předpokládáme. [Rozsah modelu](hranice-modelu.md#propojené-roční-plány)
 
 [Plán společníka](../examples/scenare/spolecnik.md) vyzkoušejte nejdřív s pěti variantami mezd
 a podílů. V posledních dvou přibude živnost. Pak se zaměřte na dopad zvýšení mzdy na jednu firmu.
@@ -229,10 +229,8 @@ a v Dílně 300 000 Kč. Jde o zbylý starší zisk. Stav bankovního účtu z t
 jeho daň klesne o 50 610 Kč. Letošní výsledek po dani proto klesne o 190 230 Kč.
 V Dílně se nezmění nic. V poslední variantě už vůči vyšší mzdě přibude pouze výplata z Dílny.
 
-Tyto volby už dnes najdete v [interaktivním srovnání](spolecnik.md#vyzkoušejte-první-srovnání)
-nad [vstupem v JSON](../examples/spolecnik.json). Pro tabulku nechte zahraniční dividendu vypnutou.
-Potom ji zkuste zapnout u současného stavu. Při modelovém příjmu 100 000 Kč, zahraniční srážce 10 000 Kč
-a zadaném smluvním limitu 15 % vyjde zápočet 10 000 Kč a čistý příjem 908 560 Kč.
+Ve zprávě zkuste u současného stavu zapnout i zahraniční dividendu. Při modelovém příjmu 100 000 Kč, zahraniční
+srážce 10 000 Kč a zadaném smluvním limitu 15 % vyjde zápočet 10 000 Kč a čistý příjem 908 560 Kč.
 
 ## Změní výklad výběr firmy?
 
