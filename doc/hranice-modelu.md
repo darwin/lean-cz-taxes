@@ -141,27 +141,17 @@ roku 2026 zakládá povinnost přímo odstavec 7.
   § 38f popisuje následující odrážka. Obecné slevy se uplatní proti dani podle § 16, zbývající roční bonus může snížit
   daň podle § 16a (§ 16ab odst. 2 a 3). Zvláštní sazbu podle § 36 model počítá u tuzemských DPP zadaných do seznamu
   `dpp`.
-- [Výpis brokera](vstup/prijmy.md#výpis-brokera) přijímá za roky 2020–2027 soukromé dividendy jednoho rezidenta
-  bez souvisejících výdajů. Druh příjmu, datum, kurz, stát a použití smlouvy potvrzuje uživatel.
-  Částky v původní měně mají až 20 desetinných míst, kurz až šest. Přepočet se kontroluje na haléře.
-  [Směr zaokrouhlení](otazky.md#16-celé-koruny-u-zahraničního-zápočtu)
-  úhrnů za stát na celé Kč zůstává otevřený. Potvrzené částky se nemění. U nepotvrzených umí
-  [porovnání](vstup/prijmy.md#částky-po-přepočtu-měny) spočítat dopad na oba druhy základu i zápočet.
-  [U osoby ve společném plánu](propojene-scenare.md#jak-připojit-soukromý-výpis) se výpis nekombinuje se
-  spoluprací manželů. Pro výpočet toku uživatel potvrzuje skutečná data a korunové částky nebo zadává
-  skutečné příjmy a platby zvlášť. Výpis zahrnuje uvedené dividendy, uzavřené prodeje včetně
-  přiřazených nákupů a poplatků a doložené pohyby z [kontraktů](kontrakty.md). Jiné pohyby na účtu
-  včetně nákupů dosud držených akcií mimo kontrakty doplní uživatel.
-  [Kontrola hotovosti](kontrakty.md#kontrola-hotovosti) porovnává pohyby s dodanými zůstatky po měnách
-  a účtech, případně i s [mezisoučty](kontrakty.md#kontrola-mezisoučtů) za jeden nebo více druhů.
-  Společný součet neodhalí záměnu druhů uvnitř skupiny. Shoda sama nezaručuje úplnost ani věcnou správnost.
-  Další pohyby v `investicniVypis.pohyby` slouží jen ke kontrole. Daňové posouzení zadává uživatel za druh
-  nebo jednotlivě. U druhu `ostatni` je vždy potřeba posoudit každý řádek.
-  [Průběžný výpis](kontrakty.md#průběžný-výpis) od začátku roku umožňuje zkontrolovat stav
-  k zadanému dni. Roční výpočet vyžaduje podklady do 31. prosince.
-  [Spárované prodeje](vstup/prijmy.md#spárované-prodeje-akcií) vyžadují úplný výpis za rok, přímé nabytí,
-  přiřazené náklady a nulovou zahraniční srážku. Výběr kusů a přeměny model neřeší. Celá dávka vázaná
-  na opci patří do [vypořádání akciemi](kontrakty.md#vypořádání-akciemi).
+- [Výpis brokera](vstup/prijmy.md#výpis-brokera) přijímá za roky 2020–2027 soukromé dividendy jednoho rezidenta bez souvisejících výdajů. Druh
+  příjmu, datum, kurz, stát a použití smlouvy potvrzuje uživatel. [Směr zaokrouhlení](otazky.md#16-celé-koruny-u-zahraničního-zápočtu) úhrnů za stát na celé Kč zůstává
+  otevřený. Potvrzené částky se nemění, u nepotvrzených lze [porovnat dopad](vstup/prijmy.md#částky-po-přepočtu-měny).
+- [U osoby ve společném plánu](propojene-scenare.md#jak-připojit-soukromý-výpis) se výpis nekombinuje se spoluprací manželů. Pro výpočet toku uživatel potvrzuje
+  skutečná data a korunové částky nebo zadává skutečné příjmy a platby zvlášť. Pohyby mimo dividendy, uzavřené prodeje a
+  [kontrakty](kontrakty.md) doplní sám, včetně nákupů dosud držených akcií.
+- [Kontrola hotovosti](kontrakty.md#kontrola-hotovosti) porovnává pohyby s dodanými zůstatky a mezisoučty. Shoda sama nezaručuje úplnost ani věcnou
+  správnost, společný součet neodhalí záměnu druhů uvnitř skupiny. Další pohyby slouží jen ke kontrole, daňově je
+  [posuzuje uživatel](kontrakty.md#posouzení-dalších-pohybů). Roční výpočet vyžaduje podklady do 31. prosince.
+- [Spárované prodeje](vstup/prijmy.md#spárované-prodeje-akcií) vyžadují úplný výpis za rok, přímé nabytí, přiřazené náklady a nulovou zahraniční srážku. Výběr
+  kusů a přeměny model neřeší. Celá dávka vázaná na opci patří do [vypořádání akciemi](kontrakty.md#vypořádání-akciemi).
 - [Výklady celých Kč](rozhodnuti/0028-2026-12-20-zapocet.md) pro roky 2020–2027 používají společný směr
   pro všechny státy, daně i příjmy v porovnání. U ručních výdajů v obecném základu zkoušejí také zaokrouhlení
   obou úhrnů před odečtením. Ručně zadané příjmy v dílčích základech i částky podle § 10 zůstávají pevné.
@@ -202,37 +192,23 @@ roku 2026 zakládá povinnost přímo odstavec 7.
 
 Vstupy · [Ostatní příjmy](vstup/ostatni.md#ostatní-příjmy)
 
-- [Kontrola kontraktů](kontrakty.md) vyžaduje jedno otevření, doložený mechanismus, počáteční stav a platby.
-  [U dílčích uzávěrek](kontrakty.md#otevřené-pozice-a-dílčí-uzávěrky) předpokládáme potvrzené poměrné
-  rozdělení stejných kusů. Otevřený zbytek vyžaduje doložený konečný stav. U drženého práva odkládáme výdaj,
-  u vypsané opce počítáme i přijatou prémii, pokud výklad nečeká na uzavření.
-  Vynechané pozice brání celkovému součtu.
-  [Porovnání podle plnění](kontrakty.md#porovnání-dopadu-na-daň) spojuje při skutečném převodu práva
-  bod 3 s kryptoaktivy před omezením výdajů. U zbytkového druhu od roku 2024 zkouší limit 50 000 Kč na celý úhrn.
-  Pokusy se samostatným druhem a s výdajem propadlé opce nenahrazují individuální posouzení.
-- Přes [přelom let](kontrakty.md#přelom-let) porovnáváme inkaso, přiřazení odkupu k prémii a uzavření
-  pozice. Řada přepočte i dřívější roky. Při neznámém původním posouzení prémie zobrazí varování.
-  Z výpisu nelze zjistit, co bylo přiznáno. Výpočet sám neopravuje podaná přiznání.
-  Jen u [skutečného převodu koupeného práva](derivaty.md#převod-koupeného-práva) přiřazujeme pořizovací
-  cenu a související poplatky k roku příjmu z převodu ve všech větvích. Předpokládáme jejich průkaznost.
-- U [vypořádání akciemi](kontrakty.md#vypořádání-akciemi) porovnáváme samostatnou prémii s jejím
-  přiřazením k ceně, tržbě či výdajům jediné dávky. Zvlášť doložte datum připsání a budoucí převod.
+- [Kontrola kontraktů](kontrakty.md) vyžaduje jedno otevření, doložený mechanismus, počáteční stav a platby. [U dílčích uzávěrek](kontrakty.md#otevřené-pozice-a-dílčí-uzávěrky)
+  předpokládáme potvrzené poměrné rozdělení stejných kusů. Otevřený zbytek vyžaduje doložený konečný stav.
+  [Porovnávané výklady](kontrakty.md#porovnání-dopadu-na-daň) jsou pracovní hypotézy a nenahrazují individuální posouzení.
+- Při [přelomu let](kontrakty.md#přelom-let) nelze z výpisu zjistit, co bylo přiznáno. Výpočet sám neopravuje podaná přiznání. U
+  [skutečného převodu koupeného práva](derivaty.md#převod-koupeného-práva) předpokládáme průkaznost pořizovací ceny a souvisejících poplatků.
+- U [vypořádání akciemi](kontrakty.md#vypořádání-akciemi) posuzujeme jedinou dávku. Datum připsání a budoucí převod dokládá uživatel.
 - U [derivátů](vstup/ostatni.md#deriváty) přijímá model za roky 2020–2027 roční úhrny jediného potvrzeného
   samostatného druhu v § 10. Uživatel potvrzuje zařazení, období, posouzení osvobození i přiřazení výdajů
   ke zdanitelným příjmům (`derivatives.scope`). Model neuplatňuje na tyto úhrny limit 50 000 Kč ani testy
   cenných papírů. Z ročních úhrnů nevyhodnotí jednotlivé kontrakty ani vztah prémie k pořizovací nebo
   prodejní ceně akcií. [Otázka 17](otazky.md#17-deriváty-v--10) zůstává otevřená.
-- U jednoho investora za rok lze místo úhrnu [porovnat dvě skupiny](vstup/ostatni.md#porovnání-dvou-skupin).
-  Při [volbě](vstup/ostatni.md#porovnání-dvou-skupin) `spolecne` se výdaje omezí po součtu, při `oddelene` zvlášť.
-  Obě hypotézy přebírají zdanitelnost, výdaje a vymezení nepřekrývajících se obchodů. Nezahrnují společný
-  druh s jinými příjmy ani případnou změnu osvobození. Shoda výsledků platí jen za těchto předpokladů.
-  Ani uložená volba neumožňuje export do pracovního XML.
-- V [plánu s firmami](propojene-scenare.md#změní-výklad-výběr-firmy) se u jednoho investora bez spolupráce
-  manželů porovnávají oba výklady při stejných investicích. Cíl `nejnizsiVyplata` minimalizuje hrubé
-  výplaty starších zisků vyjmenovaných firem všem příjemcům. Mzda může cíl splnit s nulovou výplatou zisku.
-  [Věta o výběru](../model/CzTax/Linked/Decision.lean) zaručuje dosažení cíle a optimalitu společného vítěze
-  jen mezi zadanými možnostmi v neprázdném výběru větví. Správnost podkladů, daňového zařazení a přípustnost
-  výplaty musí uživatel posoudit zvlášť. Závěry pro oba režimy korekcí uvádíme samostatně.
+- U jednoho investora za rok lze místo úhrnu [porovnat dvě skupiny](vstup/ostatni.md#porovnání-dvou-skupin). Obě hypotézy přebírají zdanitelnost, výdaje a
+  vymezení nepřekrývajících se obchodů. Nezahrnují společný druh s jinými příjmy ani případnou změnu osvobození. Shoda
+  výsledků platí jen za těchto předpokladů. Ani uložená volba neumožňuje export do pracovního XML.
+- [Výběr firmy pro výplatu](propojene-scenare.md#změní-výklad-výběr-firmy) počítá s jedním investorem bez spolupráce manželů a se stejnými investicemi ve všech
+  možnostech. [Věta o výběru](../model/CzTax/Linked/Decision.lean) zaručuje dosažení cíle a optimalitu společného vítěze jen mezi zadanými možnostmi v
+  neprázdném výběru větví. Správnost podkladů, daňového zařazení a přípustnost výplaty musí uživatel posoudit zvlášť.
 - Strop 40 mil. Kč se v roce 2025 po hodnotovém testu rozděluje poměrně mezi dlouhodobé převody cenných papírů,
   kryptoaktiv a podílů podle § 4 odst. 1 písm. q). Od roku 2026 se týká jen kryptoaktiv. Rozpis výdajů připíše ztrátové
   skupině nejvýše vlastní příjmy a zisk druhé skupiny téhož druhu.
