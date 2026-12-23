@@ -49,7 +49,11 @@ class Series:
         for i in range(0, len(missing), BATCH):
             chunk = missing[i:i + BATCH]
             variants = [self.changed(s, start, x) for x in chunk for s, start in zip(self.scenarios, self.start)]
-            assessed = single_person_batch(dict(self.options, varianty=variants))["varianty"]
+            try:
+                assessed = single_person_batch(dict(self.options, varianty=variants))["varianty"]
+            except ValueError as error:
+                # Tutez vadu pole hlasi model u kazde hodnoty davky. Staci prvni z nich.
+                raise ValueError(str(error).removeprefix("chyba: ").partition("\n")[0]) from None
             width = len(self.scenarios)
             for j, x in enumerate(chunk):
                 self.record(x, assessed[j * width:(j + 1) * width])
@@ -150,15 +154,17 @@ def crossing(series, variant, boundary, limit=10 ** 10):
 
 def metric(series, variant, amount, against=None):
     """Sledovana castka jedne varianty, pripadne jeji rozdil proti jine variante."""
+    missing = f"varianta {{}} nemá částku {amount}, doplňte chybějící vstupy nebo zvolte jinou --castka"
+
     def value(x):
         row = series.cache[x]
         result = row[variant][amount]
         if result is None:
-            raise ValueError(f"Varianta {variant + 1} nemá částku {amount}; doplň ji ve vstupu")
+            raise ValueError(missing.format(variant + 1))
         if against is not None:
             other = row[against][amount]
             if other is None:
-                raise ValueError(f"Varianta {against + 1} nemá částku {amount}; doplň ji ve vstupu")
+                raise ValueError(missing.format(against + 1))
             result -= other
         return Fraction(result)
     return value

@@ -433,6 +433,15 @@ BROKER_ROW = re.compile(rf"((?:{KEY}\.)?broker\.\w+\.{KEY})\.(\w+)")
 IN_CURRENCY = {"castka", "srazka", "pocatek", "konec", "prijmy", "vydaje", "cena", "vedlejsi", "sleva", "zaklad"}
 
 
+def title_error(line):
+    """Uzivatel uz uvozovky nekdy napsal, jen jine nebo s necim navic."""
+    if re.search("[„“”‚‘’«»']", line):
+        return "Název uzavřete do rovných uvozovek, například varianta \"Příjem z práce\"."
+    if '"' in line:
+        return "Za názvem v uvozovkách smí následovat jen z a název základu."
+    return 'Nejasný název uzavřete do uvozovek, například varianta "Příjem z práce" z Základ.'
+
+
 def entered(part, by_name, path):
     """Hodnota zadana v teto vrstve nebo v nejblizsim zakladu, ktery ji uvadi."""
     steps = re.findall(r"[^.\[\]]+", path)
@@ -688,10 +697,13 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
         assignment = ASSIGN.fullmatch(line)
         if not (remove or assignment):
             if re.match(r"(varianta|prozkoumej)\s", line):
-                raise site.error('Nejasný název uzavřete do uvozovek, například varianta "Příjem z práce" z Základ.')
+                raise site.error(title_error(line))
             if re.match(r"prevezmi\s", line):
                 raise site.error('Uveďte soubor a variantu, například prevezmi "plán firmy.md" variantu Základ.')
             if re.match(SUBJECT, line):
+                if (words := line.split()[1:]) and not re.fullmatch(KEY, words[0]):
+                    raise site.error(f"ID {words[0]!r} musí začínat písmenem. Obsahuje jen písmena bez diakritiky, "
+                                     "číslice a podtržítko.")
                 raise site.error('Uveďte ID a název. Název s interpunkcí uzavřete do uvozovek, třeba firma a "A, s.r.o.".')
             raise statement_error(site, line, "Očekávám variantu, rok, pouzij, prevezmi, odeber nebo pole = hodnota.",
                                   ("varianta", "rok", "pouzij", "prevezmi", "odeber"))
@@ -816,7 +828,9 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
         data["pruzkumy"] = [survey_data(s) for s in document.surveys.values()]
     if survey is not None:
         if survey not in document.surveys:
-            raise start.error("Průzkum v zadání chybí. Dostupné průzkumy – " + ", ".join(document.surveys))
+            available = "Dostupné průzkumy – " + ", ".join(document.surveys) if document.surveys else (
+                "Zadání žádný průzkum neobsahuje.")
+            raise start.error("Průzkum v zadání chybí. " + available)
         plan = next(s for s in data["pruzkumy"] if s["nazev"] == survey)
         names = [plan["zaklad"]]
         candidates = plan.get("kandidati")

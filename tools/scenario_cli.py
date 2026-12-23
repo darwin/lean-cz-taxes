@@ -15,11 +15,12 @@ import scenario_views as views
 import years
 from cli_help import ScenarioParser
 from cli_names import COMMANDS, OPTIONS, add_cli_command, add_option
-from model_cli import MODEL_BIN, build_receipt, model_output, money_json, run_model, with_quotes
+from model_cli import build_receipt, model_output, money_json, require_model, run_model, with_quotes
+from private_files import OutsideError, write_private
 from progress import Progress
 from scenario_names import field_path
 from scenario_reader import ScenarioError, Source, model_path_error
-from terminal import terminal
+from terminal import safe, terminal
 
 
 def positions(sources):
@@ -227,6 +228,10 @@ def vat_scenarios(data, args):
 
 def execute(args, document, term, notify):
     data = document.data
+    require_model()
+    ledger = scenario_vat.standalone(data)
+    if ledger and args.command not in ("dph", "check", "show", "compile", "years"):
+        raise document.site.error("Pro výpočet samostatné evidence použijte příkaz dph.")
     if args.command == "kontrakty":
         from contracts import inspect
         return inspect(document, args)
@@ -239,8 +244,6 @@ def execute(args, document, term, notify):
             if model_path_error(error):
                 raise document.model_error(error) from None
             raise
-    if getattr(args, "obe_korekce", False):
-        raise document.site.error("Pro --obe-korekce zadejte také --vyklady.")
     if document.linked:
         from linked import execute as execute_linked
         return execute_linked(args, document, notify, term)
@@ -249,16 +252,12 @@ def execute(args, document, term, notify):
     if document.series and args.command in ("run", "diff", "report", "dph"):
         raise document.site.error("Pro tuto řadu let použijte příkaz roky.")
     if not document.series and args.command == "years":
-        command = "dph" if scenario_vat.standalone(data) else "spocitej"
+        command = "dph" if ledger else "spocitej"
         raise document.site.error(f"Pro tento roční scénář použijte příkaz {command}.")
-    if not MODEL_BIN.is_file():
-        raise document.site.error("V kořeni repozitáře nejprve spusťte ./berne sestav.")
     try:
         if args.command == "dph":
             return vat_scenarios(data, args)
-        if scenario_vat.standalone(data):
-            if args.command not in ("check", "show", "compile"):
-                raise ValueError("Pro výpočet samostatné evidence použijte příkaz dph.")
+        if ledger:
             result = scenario_vat.checked(data, args.ucel, document.notes(), document.skipped)
             control = result["kontrola"]
         elif document.series:
@@ -315,10 +314,10 @@ def execute(args, document, term, notify):
     return review.with_warnings(prefix + summary, control)
 
 
-def selection(parser, allow_ready=True, linked=False):
+def selection(parser, allow_ready=True, linked=False, parents=False):
     group = parser.add_mutually_exclusive_group()
     add_option(group, "varianta", metavar="NÁZEV", action="append", default=[],
-               help="jen pojmenovaná roční varianta, lze opakovat. Příkaz porovnej zahrne také její přímý základ")
+               help="jen pojmenovaná roční varianta, lze opakovat" + (". Přidá i její přímý základ" if parents else ""))
     if allow_ready:
         description = "přeskočit roční varianty s otazníkem"
         if linked:
@@ -387,7 +386,7 @@ def command_parser():
         if name in ("run", "vyklady"):
             add_option(sub, "vety", action="store_true", help="přidat věty k pravidlům do textového výstupu")
         if name != "years":
-            selection(sub, name != "pending", linked=name != "pending")
+            selection(sub, name != "pending", linked=name != "pending", parents=name == "diff")
         else:
             subject_option(sub)
         if name != "pending":
@@ -402,8 +401,8 @@ def command_parser():
     inspect = add_cli_command(commands, "kontrakty", help="Ověřit průběh opcí a futures a hotovost na účtech",
                               description="Kontrola kontraktů a zůstatků podle účtu a měny. "
                                           "Přítomnost zůstatků vyžádáte přes investicniVypis.overitHotovost = ano.")
-    inspect.add_argument("file", type=Path, metavar="SCÉNÁŘ.md")
-    add_option(inspect, "root", type=Path, metavar="ADRESÁŘ")
+    inspect.add_argument("file", type=Path, metavar="SCÉNÁŘ.md", help="cesta k hlavnímu dokumentu")
+    add_option(inspect, "root", type=Path, metavar="ADRESÁŘ", help="kořen pro vložené podklady")
     selection(inspect, allow_ready=False)
     subject_option(inspect)
     add_option(inspect, "strict", action="store_true",
@@ -473,6 +472,8 @@ def main():
         return
     if getattr(args, "souhrn", False) and (not args.json or args.detail or args.vety):
         commands["run"].error("Pro --souhrn použijte --json bez --detail a --vety.")
+    if getattr(args, "obe_korekce", False) and args.command != "vyklady" and not args.vyklady:
+        commands[args.command].error("Pro --obe-korekce zadejte také --vyklady.")
     if args.command == "build":
         try:
             from build_model import build
@@ -523,13 +524,7 @@ def main():
                                        views=args.command == "vyklady" or getattr(args, "vyklady", False))
                 output = pending(doc, args.json, term, args.predani) if listing else execute(args, doc, term, notify)
         if args.command == "report" and args.out:
-            from private_files import write_private
-            from terminal import safe
-            try:
-                write_private(args.out, output + "\n")
-            except (OSError, ValueError) as error:
-                print(safe(f"Zprávu nelze uložit do {args.out}. {error}"), file=sys.stderr)
-                sys.exit(1)
+            write_private(args.out, output + "\n")
             output = safe(f"Zpráva uložena do {args.out}.")
         if term and args.command == "check":
             output += "\n" + term.pair("Výpočet", next_command(args, doc), "dim", "accent")
@@ -546,8 +541,11 @@ def main():
         control = error.control if isinstance(error, review.Incomplete) else None
         if control is not None:
             error = incomplete_error(control, doc, args.file)
+        elif isinstance(error, OutsideError):
+            error = ScenarioError({"druh": error.kind, "zprava": str(error)})
         elif not isinstance(error, ScenarioError):
-            error = Source(args.file.name).error(str(error))
+            site = doc.site if doc else Source(args.file.name)
+            error = site.error(str(error).removeprefix("chyba: "))
         if getattr(args, "json", False):
             failure = {"ok": False, "chyby": list(error.issues)}
             if control is not None:

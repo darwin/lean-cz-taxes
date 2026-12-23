@@ -52,6 +52,9 @@ def selected(result, requested):
     return keys
 
 
+KINDS = {"osoba": "osobu", "domacnost": "domácnost", "firma": "firmu", "sverenskyFond": "svěřenský fond"}
+
+
 def chosen_purpose(kind, rows, purpose):
     def available(field):
         return any(row.get(field) is not None for row in rows)
@@ -65,7 +68,7 @@ def chosen_purpose(kind, rows, purpose):
     if purpose == "auto":
         return auto
     if purpose not in allowed:
-        raise ValueError(f"Pro {kind} vyberte --ucel z možností " + ", ".join(allowed) + ".")
+        raise ValueError(f"Pro {KINDS.get(kind, kind)} vyberte --ucel z možností " + ", ".join(allowed) + ".")
     return purpose
 
 

@@ -141,7 +141,7 @@ Pro aktuální terminál stačí načíst skript z kořene projektu. Vyberte ř�
 | --- | --- |
 | fish | `./berne doplnovani fish \| source` |
 | zsh se zapnutým doplňováním (`compinit`) | `source <(./berne doplnovani zsh)` |
-| Bash | `source <(./berne doplnovani bash)` |
+| Bash | `eval "$(./berne doplnovani bash)"` |
 
 Skript nabízí [české a anglické názvy](prikazy.md) pro `berne` i původní `cz-tax`.
 Po `./berne spocitej examples/scenare/osvc.md --ucel dop` stiskněte Tab. Shell doplní `doplatek`.

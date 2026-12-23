@@ -7,11 +7,7 @@ import years
 from model_cli import form_notes
 from presentation import (HEADERS, calculation, component_changes, conditions, correction_status, correction_value,
                           display, paid_cash, purpose_label, settlement, signed, summary_line, tax_base_change)
-from scenario_reader import pointer
-
-
-def position(site):
-    return f"{site['soubor']}:{site['radek']}:{site['sloupec']}"
+from scenario_reader import pointer, position
 
 
 def location(site, status=True):
@@ -54,7 +50,8 @@ def diagnostic(term, error, control=None):
             lines.append(term.pair("Pole", field, "dim"))
         if error.owners:
             lines.append(term.pair("Oddíl", ", ".join(error.owners[i]), "dim"))
-        lines.append(term.pair("Místo", position(issue), "dim", "accent"))
+        if "soubor" in issue:
+            lines.append(term.pair("Místo", position(issue), "dim", "accent"))
         if issue.get("zdroj"):
             lines.append(term.pair("Zdroj", issue["zdroj"], "dim"))
         blocks.append("\n".join(lines))

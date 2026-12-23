@@ -3,6 +3,7 @@ import copy
 from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
+import re
 
 import review
 from cli_help import CliParser
@@ -295,9 +296,11 @@ def shift(years, field, value, origin):
         *path, key = field.split(".")
         for part in path:
             parent = parent.setdefault(part, {})
+        if sign < 0 and key not in parent:
+            raise ValueError(f"v roce {entry['rok']} chybí pole {field_path(field, czech=True)}, není co přesunout")
         parent[key] = parent.get(key, 0) + sign * value
         if parent[key] < 0:
-            raise ValueError(f"přesun by v roce {entry['rok']} dal záporné pole {field}")
+            raise ValueError(f"přesun by v roce {entry['rok']} dal záporné pole {field_path(field, czech=True)}")
     before, after = summary(compute(years)), summary(compute(moved))
     return {"pole": field, "castka": value, "zRoku": origin,
             "roky": [{"rok": b["rok"], "odvodyPred": b["castky"]["odvody"], "odvodyPo": a["castky"]["odvody"],
@@ -365,6 +368,8 @@ def main():
     parser.add_argument("--z-roku", type=int, help="rok, ze kterého se částka přesouvá do roku následujícího")
     review.add_options(parser)
     args = parser.parse_args()
+    if args.presun and not re.fullmatch(r"[0-9]+", args.presun[1]):
+        parser.error("--presun vyžaduje pole a částku v celých Kč, například osvc.zivnost 100000")
     try:
         data, document = read_with_document(args.soubor)
         years = read_years(data)

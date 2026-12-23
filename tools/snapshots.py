@@ -7,13 +7,13 @@ import json
 import subprocess
 
 from build_model import file_digest, source_paths
-from model_cli import MODEL_BIN, MODEL, ROOT, build_receipt, money_json, run_model, with_quotes
-from private_files import write_private
+from model_cli import MODEL_BIN, MODEL, ROOT, build_receipt, money_json, require_model, run_model, with_quotes
+from private_files import read_private, write_private
 from progress import silent, track
 import review
 import scenario_vat
 from scenario_names import input_names
-from scenario_reader import model_path_error
+from scenario_reader import Source, model_path_error
 from scenario_values import finite_number, unique_object
 from scenarios import compile_document
 import years
@@ -61,6 +61,7 @@ def repository(files):
 
 def version():
     """Revize muze chybet. Otisk spusteneho souboru vedeme oddelene od zdroju."""
+    require_model()
     files = {p.relative_to(ROOT).as_posix(): file_digest(p) for p in model_paths()}
     revision, dirty = repository(files)
     return {"revize": revision, "pracovniZmeny": dirty,
@@ -69,15 +70,21 @@ def version():
 
 
 def parse(raw):
-    return json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique_object, parse_float=finite_number,
-                      parse_constant=finite_number)
+    """Snimek i primy vstup v JSON. Do hlaseni obsah souboru nekopirujeme."""
+    try:
+        return json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique_object, parse_float=finite_number,
+                          parse_constant=finite_number)
+    except json.JSONDecodeError as error:
+        raise ValueError(f"Neplatný JSON na řádku {error.lineno} ve sloupci {error.colno}.") from None
+    except UnicodeDecodeError:
+        raise ValueError("Soubor JSON uložte v kódování UTF-8.") from None
 
 
 def read_input(path, root=None, names=(), ready=False, survey=None, views=False):
     if path.suffix.lower() == ".json":
         if names or ready or survey is not None:
             raise ValueError("Výběr variant pro snímek vyžaduje scénář v Markdownu.")
-        raw = path.read_bytes()
+        raw = read_private(path)
         return input_names(parse(raw)), {path.name: hashlib.sha256(raw).hexdigest()}, None
     files = {}
     document = compile_document(path, root, files, names=names, ready=ready, survey=survey, views=views)
@@ -123,6 +130,8 @@ def create(data, files, purpose="auto", strict=False, notes=None, notify=silent,
            *, views=False, both=False, skipped=(), replay=False):
     if both and not views:
         raise ValueError("Pro --obe-korekce zadejte také --vyklady.")
+    if views and scenario_vat.standalone(data):
+        raise ValueError("Evidence DPH nemá výklady k porovnání. Vynechte --vyklady.")
     # Stary snimek porovnavame podle overeneho vstupu vcetne drive ignorovanych null.
     original = data
     data = input_names(data, replay=replay)
@@ -177,7 +186,12 @@ def save(path, snapshot):
 
 
 def load(path):
-    return load_bytes(path.read_bytes())
+    """Vadu prisoudime snimku, ve kterem je, i pri porovnani dvou souboru."""
+    raw = read_private(path)
+    try:
+        return load_bytes(raw)
+    except ValueError as error:
+        raise Source(path.name).error(str(error)) from None
 
 
 def load_bytes(raw):
@@ -378,6 +392,11 @@ def annotations(snapshot):
             for key, note in group.items()}
 
 
+def scope(control):
+    """Castky ukazuji vysledky. Rozsah odpovedi meni jen ucel, uplnost a upozorneni."""
+    return dict(control, polozky=[{k: v for k, v in item.items() if k != "hodnota"} for item in control["polozky"]])
+
+
 def compare(old, new=None, notify=silent):
     replay = new is None
     if replay:
@@ -410,7 +429,7 @@ def compare(old, new=None, notify=silent):
             "prehled": changes(summary_fields(a), summary_fields(b)),
             "prenosy": changes({str(y["rok"]): y["prenosy"] for y in a.get("roky", [])},
                                {str(y["rok"]): y["prenosy"] for y in b.get("roky", [])}),
-            "kontrola": changes(a["kontrola"], b["kontrola"])}
+            "kontrola": changes(scope(a["kontrola"]), scope(b["kontrola"]))}
     if replay and old["schema"] == VIEWS_SCHEMA:
         unavailable = {v["id"] for v in a["vetve"]} - {v["id"] for v in b["vetve"]}
         if unavailable:

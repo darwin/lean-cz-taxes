@@ -10,9 +10,8 @@ bloky `berne`. Ostatní text zůstane pro vás a vašeho agenta. Výstupem přek
 
 ## Práce s agentem
 
-[První rozhovor, změna plánu a uzavření roku](s-agentem.md) obsahuje tři zadání, která můžete
-poslat vlastnímu agentovi. Agentovi stačí místní [instrukce](../skills/cz-taxes/SKILL.md).
-Pokud používáte samostatnou kopii, přiložte i `references/` a cestu k projektu.
+[První rozhovor, změna plánu a uzavření roku](s-agentem.md) obsahuje zadání, která můžete poslat vlastnímu agentovi. Agentovi stačí
+místní [instrukce](../skills/cz-taxes/SKILL.md). Pokud používáte samostatnou kopii, přiložte i `references/` a cestu k projektu.
 [Příklady rozhovorů s výsledky](pribehy.md)
 
 Při psaní vám pomůže [gramatika verze 1](gramatika/v1.md) s [ukázkami chyb](gramatika/priklady.md).
@@ -606,7 +605,7 @@ Přehled příkazů zobrazíte pomocí `./berne --help`. Podrobnosti k jednomu p
 nápovědě, třeba `./berne spocitej --help`. Stejně funguje krátká volba `-h`.
 
 Nový scénář založí [`./berne zaloz`](podklady.md#začněte-šablonou). Příkaz se na nic neptá,
-pokud zadáte `--json` nebo přesměrujete vstup či výstup. Agent může použít tři podoby.
+pokud zadáte `--json` nebo přesměrujete vstup či výstup. Agentovi se hodí tyto příkazy.
 
 | Příkaz | Co vrátí |
 | --- | --- |
@@ -619,7 +618,7 @@ pokud zadáte `--json` nebo přesměrujete vstup či výstup. Agent může použ
 Pro roční DPFO použijte `spocitej`, pro řadu let `roky`. Příkazy `porovnej` a `zprava` pracují s ročními variantami.
 S volbou `--vyklady` umějí také [porovnat kontrakty přes přelom let](kontrakty.md#přelom-let).
 U [samostatné evidence DPH](#další-výpočty)
-bez dalších polí pro srovnání právních forem fungují také `otazky`, `over`, `preloz` a `ukaz`.
+bez dalších polí pro srovnání právních forem fungují také `otazky`, `over`, `preloz`, `ukaz` a `snimek vytvor`.
 Výsledek vypíše `dph`. S dalšími poli použijte `otazky` a `dph --formy`.
 
 | Příkaz nad dokumentem | Výstup |
@@ -637,12 +636,13 @@ Výsledek vypíše `dph`. S dalšími poli použijte `otazky` a `dph --formy`.
 | [`epo navod`, `epo export`, `epo over`](epo.md) | Návod, pracovní XML nebo srovnání s přiznáním fyzické osoby. [Výběr formuláře podle roku](prikazy.md#formuláře-epo-podle-roku) |
 
 Původní soubory zůstávají beze změny. Výsledky se vypisují na standardní výstup. Pro
-[uložení výsledku a pozdější přepočet](podklady.md#snímek-výpočtu) slouží `snimek vytvor` a `snimek porovnej`. Nový soubor vytváří `zaloz` s cestou,
-`snimek vytvor --vystup` a příkazy `epo` s `--vystup`. Návratový kód `0` znamená úspěch, `1` chybu při zpracování
-scénáře a `2` chybné zadání příkazu. U [`epo over`](epo.md#kontrola-xml) znamená `1` také výsledek s rozdílem nebo neúplným ověřením.
-Diagnostika jde na chybový výstup. S volbou `--json` najdete zprávu v `chyby[].zprava`. Chyba při zakládání má druh
-`init` a chyba v argumentech příkazu druh `prikaz`. Nepodporovaná nebo nesouhlasící verze má druh `verze`, chybný zápis
-hlavičky má druh `zapis`.
+[uložení výsledku a pozdější přepočet](podklady.md#snímek-výpočtu) slouží `snimek vytvor` a `snimek porovnej`. Nový soubor vytváří
+`zaloz` s cestou a volba `--vystup` u `zprava`, `snimek vytvor` a příkazů `epo`. Návratový kód `0` znamená úspěch, `1`
+chybu při zpracování či zakládání scénáře a `2` chybné argumenty příkazu. U [`epo over`](epo.md#kontrola-xml) znamená `1` také výsledek s
+rozdílem nebo neúplným ověřením. Diagnostika jde na chybový výstup. S volbou `--json` najdete zprávu v `chyby[].zprava`.
+Chyba při zakládání má druh `init` a chyba v argumentech příkazu druh `prikaz`. Nepodporovaná nebo nesouhlasící verze má
+druh `verze`, chybný zápis hlavičky má druh `zapis`. Druh `soubor` patří cestě, kterou nelze přečíst nebo do ní uložit
+výsledek, druh `sestaveni` chybějícímu výpočtu. Tyto dva druhy neuvádějí místo ve scénáři.
 
 S výjimkou `zprava` podporují příkazy nad dokumentem `--json`. U chyb ve scénáři najdete v seznamu `chyby`
 údaje `druh`, `soubor`, `radek`, `sloupec` a `zprava`. Pokud lze určit cestu k údaji, najdete ji v `pole`.

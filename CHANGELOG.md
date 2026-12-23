@@ -23,6 +23,12 @@
   scénáře. Poplatek s překlepem v ID události už nehlásí chybějící kontrakt.
 - Blok se značkou `Berne`, `{berne}` nebo odsazený o čtyři mezery překladač dříve tiše vynechal. Nově na něj upozorní.
   [Zápis bloku](doc/scenare.md#jak-se-zapisují-vstupy)
+- Chyba při porovnání dvou snímků ukáže soubor, ve kterém je. Chyba cílové cesty se už nepřisuzuje scénáři a chybějící
+  sestavení ohlásí všechny příkazy stejně. V JSON mají druh `soubor` a `sestaveni`.
+- `snimek porovnej` hlásí změnu rozsahu odpovědi jen při jiném účelu, úplnosti nebo upozornění, ne kvůli jiné částce.
+- `vyklady`, `kontrakty` a `epo navod` nad evidencí DPH odkážou na příkaz `dph`.
+  [Samostatné nástroje](doc/nastroje.md) u řady let, propojeného plánu a neznámého pole poradí, co použít.
+- Doplňování příkazů funguje i ve starším Bashi z macOS, [návod](doc/rychly-start.md#doplňování-příkazů) používá `eval`.
 
 ## 22. prosince 2026
 

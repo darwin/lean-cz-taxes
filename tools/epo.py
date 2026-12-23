@@ -8,6 +8,7 @@ from cli_names import add_cli_command, add_option
 from model_cli import money_json
 from presentation import display, signed, year_list
 from private_files import write_private
+from scenario_reader import Source
 from terminal import Terminal
 
 STYLES = {"shoda": "ok", "rozdil": "error", "odchylka": "warn", "neovereno": "warn"}
@@ -111,9 +112,12 @@ def execute(args, term, notify):
     from epo_fields import from_scenario
     notify("Načítám přiznání")
     source = args.xml if args.operation == "check" else getattr(args, "base", None)
-    base = epo_xml.read(source) if source else None
-    if base is not None and args.formular and base.tag != args.formular:
-        raise ValueError("Formulář v XML neodpovídá volbě --formular.")
+    try:
+        base = epo_xml.read(source) if source else None
+        if base is not None and args.formular and base.tag != args.formular:
+            raise ValueError("Formulář v XML neodpovídá volbě --formular.")
+    except ValueError as error:
+        raise Source(source.name).error(str(error)) from None
     form = base.tag if base is not None else args.formular
     year = int(base.find("VetaD").get("rok")) if base is not None else None
     notify("Počítám vybranou variantu")

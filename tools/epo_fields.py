@@ -6,6 +6,8 @@ from decimal import Decimal
 from epo_xml import FORMS_BY_YEAR, FULL, SHORT, SHORT_FORMS
 from model_cli import EMPLOYMENT_INPUTS, run_model
 from presentation import year_list
+from private_files import read_private
+from scenario_vat import standalone
 from scenarios import compile_document
 
 INCOME = "Příjmy a základ daně"
@@ -318,7 +320,7 @@ def from_scenario(path, root, name, form, year=None, subject=None):
     document = None
     if path.suffix.lower() == ".json":
         from snapshots import VIEWS_SCHEMA, parse
-        data = parse(path.read_bytes())
+        data = parse(read_private(path))
         if isinstance(data, dict) and ("vetve" in data or data.get("schema") == VIEWS_SCHEMA):
             raise ValueError("Porovnání výkladů nelze použít jako podklad pro EPO.")
         if not isinstance(data, dict):
@@ -332,6 +334,8 @@ def from_scenario(path, root, name, form, year=None, subject=None):
     else:
         document = compile_document(path, root, names=[name] if name is not None else [])
         data = document.data
+    if standalone(data):
+        raise ValueError("Samostatná evidence DPH nemá údaje pro přiznání fyzické osoby. Spočítá ji příkaz dph.")
     linked = data.get("druh") == "propojeny"
     if linked and (not subject or not name or "pruzkum" in data):
         raise ValueError("Pro EPO vyberte jedinou osobu a variantu pomocí --subjekt a --varianta.")

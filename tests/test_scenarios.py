@@ -99,6 +99,23 @@ varianta Odhad z Plán
                 self.assertIn("chybi.json", p.stderr)
                 self.assertNotIn("Traceback", p.stderr)
 
+    def test_tools_unsupported_input(self):
+        """Samostatny nastroj poradi spravny prikaz nebo pole. Vnitrni klice a opakovane radky nevypise."""
+        for name, source, options, message in [
+                ("sensitivity", "osvc.md", ["--pole", "osvc.neni"], "varianta nemá pole osvc.neni"),
+                ("sensitivity", "roky.md", ["--pole", "osvc.zivnost"], "./berne roky"),
+                ("sensitivity", "vyplata.md", ["--pole", "ja.zamestnani"], "./berne spocitej"),
+                ("report", "roky.md", [], "./berne roky"), ("report", "dph.md", [], "./berne dph"),
+                ("goal_seek", "osvc.md", ["--pole", "osvc.neni", "--cil", "10", "--do", "3000"],
+                 "$.varianty[0].osvc.neni: neznámý klíč"),
+                ("years", "roky.md", ["--presun", "osvc.neni", "100"], "není co přesunout")]:
+            with self.subTest(tool=name, source=source):
+                p = subprocess.run([sys.executable, "-B", ROOT / "tools" / f"{name}.py", EXAMPLES / source, *options],
+                                   capture_output=True, text=True)
+                self.assertEqual((p.returncode, p.stdout), (1, ""))
+                self.assertIn(message, p.stderr)
+                self.assertEqual(p.stderr.count("\n"), 1)
+
     def test_bad_amount(self):
         for name, option, bad in [("goal_seek", "--cil", "x"), ("sensitivity", "--krok", "NaN"),
                                   ("sensitivity", "--castka-presunu", "inf")]:
@@ -275,6 +292,53 @@ varianta Nabídka z Plán
         saved.write_bytes(raw.replace(b"100000.01", b"100000.02", 1))
         self.assertIn("Otisk", self.cli("snimek", "porovnej", saved, error=True))
 
+    def test_outside_files(self):
+        """Chyba souboru z prikazove radky nesmi ukazovat na scenar ani odhalit vnitrni vyjimku."""
+        main = self.write("rok 2026\nvarianta A\n    zamestnani = 600 000")
+        saved = self.root / "a.json"
+        self.cli("snimek", "vytvor", main, "--vystup", saved)
+        broken, xml = self.root / "vada.json", self.root / "vada.xml"
+        broken.write_text('{"rok": }', encoding="utf-8")
+        xml.write_text("<Pisemnost>", encoding="utf-8")
+        for args, message in [
+                (["snimek", "porovnej", saved, "chybi.json"], "Nelze přečíst chybi.json. Soubor neexistuje."),
+                (["snimek", "vytvor", "chybi.json"], "Nelze přečíst chybi.json. Soubor neexistuje."),
+                (["snimek", "vytvor", main, "--vystup", "x/a.json"], "Nelze uložit x/a.json. Složka neexistuje."),
+                (["zprava", main, "--vystup", "x/a.md"], "Nelze uložit x/a.md. Složka neexistuje."),
+                (["epo", "export", main, "--formular", "DPFDP7", "--vystup", "x/a.xml"],
+                 "Nelze uložit x/a.xml. Složka neexistuje."),
+                (["zprava", main, "--vystup", "a.json"], "Cíl a.json už existuje. Zvolte jiný název souboru.")]:
+            with self.subTest(args=args[:2], message=message):
+                self.assertEqual(self.cli(*args, error=True), message + "\n")
+        for args, name in [(["snimek", "porovnej", saved, broken], "vada.json"), (["snimek", "vytvor", broken], "vada.json"),
+                           (["epo", "navod", broken, "--formular", "DPFDP7"], "vada.json"),
+                           (["epo", "over", main, xml], "vada.xml")]:
+            with self.subTest(args=args[:2], name=name):
+                issue, = json.loads(self.cli(*args, "--json", error=True))["chyby"]
+                self.assertEqual(issue["soubor"], name)
+                self.assertNotIn("Expecting", issue["zprava"])
+        issue, = json.loads(self.cli("snimek", "porovnej", "chybi.json", "--json", error=True))["chyby"]
+        self.assertEqual(issue, {"druh": "soubor", "zprava": "Nelze přečíst chybi.json. Soubor neexistuje."})
+
+    def test_missing_model(self):
+        """Kazdy prikaz poradi totez, i kdyz model vola az hluboko ve svem vypoctu."""
+        from contextlib import redirect_stderr, redirect_stdout
+        from io import StringIO
+        import scenario_cli
+        main = self.write("rok 2026\nvarianta A\n    zamestnani = 600 000")
+        linked = EXAMPLES / "vyplata.md"
+        for args in (["over", main], ["spocitej", main], ["kontrakty", EXAMPLES / "kontrakty.md"], ["vyklady", main],
+                     ["dph", EXAMPLES / "dph.md"], ["spocitej", linked], ["snimek", "vytvor", main],
+                     ["epo", "navod", main, "--formular", "DPFDP7"]):
+            with self.subTest(args=args[0]), patch("model_cli.MODEL_BIN", self.root / "chybi"), \
+                    patch("sys.argv", ["berne", *map(str, args), "--json"]), redirect_stdout(StringIO()), \
+                    redirect_stderr(StringIO()) as stderr, self.assertRaises(SystemExit) as stop:
+                scenario_cli.main()
+            self.assertEqual(stop.exception.code, 1)
+            issue, = json.loads(stderr.getvalue())["chyby"]
+            self.assertEqual(issue["druh"], "sestaveni")
+            self.assertIn("./berne sestav", issue["zprava"])
+
     def test_compare_inputs_laws_and_results(self):
         from snapshots import compare, load
         main = self.write('rok 2026\nvarianta "Mzda"\nzamestnani = 600000')
@@ -291,6 +355,7 @@ varianta Nabídka z Plán
         self.assertEqual(diff["vstupy"], [{"pole": "varianty[0].zamestnani", "pred": 600000, "po": 700000}])
         self.assertIn({"pole": "danPoBonusu", "pred": 59160, "po": 74160}, diff["vysledky"][0]["castky"])
         self.assertIn("danPoBonusu", self.cli("snimek", "porovnej", a, c))
+        self.assertEqual(diff["kontrola"], [])
         # Simulace zmeny verze a citace nad totoznym zadanim.
         other = load(b)
         other["model"]["revize"] = "odlisna"
@@ -669,6 +734,17 @@ varianta "Test #1"  # poznámka
             compile_document(path)
         path.write_text(valid + "~~~~markdown\n```Berne\n    ```berne\n~~~~\n", encoding="utf-8")
         self.assertEqual(len(compile_document(path).sections), 1)
+
+    def test_header_diagnostics(self):
+        for header, message in [
+                ("varianta „A“", "rovných uvozovek"), ("varianta 'A'", "rovných uvozovek"),
+                ('varianta "A":', "smí následovat jen z"), ("varianta A, B", "Nejasný název"),
+                ("osoba já Já", "ID 'já' musí začínat písmenem"), ("firma 1a Jan", "ID '1a' musí začínat písmenem"),
+                ("osoba jan", "Uveďte ID a název")]:
+            with self.subTest(header=header), self.assertRaisesRegex(ScenarioError, "plán.md:5:1: .*" + message):
+                compile_document(self.write(f"rok 2026\n{header}\n    zamestnani = 600000"))
+        path = self.write("rok 2026\nvarianta A\n    zamestnani = 600000")
+        self.assertIn("Zadání žádný průzkum neobsahuje", self.cli("spocitej", path, "--pruzkum", "X", error=True))
 
     def test_question_marks_are_not_zero(self):
         self.write("  odpocty.uroky = ?", "sdilene/uver.md")

@@ -25,6 +25,10 @@ def pointer(issue):
     return field, " " * start + "^" * (len(field) - start)
 
 
+def position(issue):
+    return f"{issue['soubor']}:{issue['radek']}:{issue['sloupec']}"
+
+
 def statement_error(site, line, message, commands):
     word = line.split()[0]
     if hint := suggestion(word, commands, cutoff=0.75):
@@ -37,8 +41,9 @@ class ScenarioError(ValueError):
         self.issues = issues
         self.owners = owners
         self.ready = ready
+        # Chyba cilove cesty nebo sestaveni nema misto ve scenari.
         super().__init__("\n".join(
-            f"{e['soubor']}:{e['radek']}:{e['sloupec']}: "
+            (position(e) + ": " if "soubor" in e else "")
             + (e["pole"] + ": " if e.get("pole") else "") + e["zprava"]
             + ("\n" + "\n".join(mark) if (mark := pointer(e)) else "") for e in issues))
 

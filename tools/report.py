@@ -5,7 +5,7 @@ import sys
 import proofs
 import review
 from cli_help import CliParser
-from model_cli import build_receipt, expand_scenarios, form_notes, read_with_document, with_quotes
+from model_cli import annual_only, build_receipt, expand_scenarios, form_notes, read_with_document, with_quotes
 from presentation import LABELS, conditions, correction_value, money, paid_cash, settlement, tax_base_change
 from progress import silent, track
 from report_html import html
@@ -146,6 +146,7 @@ def render(receipt, parts, as_html):
 def build(source, purpose="auto", strict=False):
     """Doklad, hranice se zmenou za nimi a oddily zpravy pro zadany soubor variant."""
     data, document = read_with_document(source)
+    annual_only(data)
     computed, quotes = with_quotes(data)
     control = review.annual(computed, purpose)
     if document:

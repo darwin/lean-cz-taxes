@@ -30,6 +30,16 @@ def field(value, path, create=False):
     return value, parts[-1]
 
 
+def given(value, path):
+    """Pole musi byt zadane, chybejici udaj neni nula."""
+    try:
+        parent, key = field(value, path)
+        parent[key]
+    except (KeyError, IndexError, TypeError):
+        raise ValueError(f"varianta nemá pole {field_path(path, czech=True)}, zadejte mu výchozí hodnotu") from None
+    return parent, key
+
+
 def number(value):
     if type(value) not in (int, float, Decimal):
         raise ValueError("Pole musí obsahovat částku")
@@ -87,7 +97,7 @@ def compare_variant(options, scenario, args):
         if not paths and "zamestnani" in scenario:
             paths.append("zamestnani")
     for path in paths:
-        parent, key = field(scenario, path)
+        parent, key = given(scenario, path)
         current = parent[key]
         step = args.krok
         candidates = []
@@ -166,7 +176,7 @@ def compare_variant(options, scenario, args):
             nearest = min(found, key=distance)
             nearest["nejblizsi"] = True
     for path in args.podminka:
-        parent, key = field(scenario, path)
+        parent, key = given(scenario, path)
         if not isinstance(parent[key], bool):
             raise ValueError(f"{path} musí být pravdivostní hodnota")
         altered = deepcopy(scenario)
@@ -177,7 +187,7 @@ def compare_variant(options, scenario, args):
         if source == target:
             raise ValueError("Zdroj a cíl přesunu musí být různé")
         altered = deepcopy(scenario)
-        parent, key = field(altered, source)
+        parent, key = given(altered, source)
         total = number(parent[key])
         moved = total if args.castka_presunu is None else args.castka_presunu
         if not 0 < moved <= total:

@@ -7,6 +7,8 @@ from pathlib import Path
 import re
 import subprocess
 
+from private_files import OutsideError
+
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = ROOT / "model"
 MODEL_LIBS = ("CzLaw", "CzFixes", "CzViews", "CzTax")
@@ -67,8 +69,14 @@ def money_json(value):
     return json.dumps(value, ensure_ascii=False, allow_nan=False)
 
 
+def require_model():
+    if not MODEL_BIN.is_file():
+        raise OutsideError("Chybí sestavený výpočet. V kořeni repozitáře spusťte ./berne sestav.", "sestaveni")
+
+
 def model_output(data, command=None):
     """Tabulka i strojove vystupy prijimaji vstup na stdin bez pomocneho souboru."""
+    require_model()
     args = [MODEL_BIN, command, "-"] if command else [MODEL_BIN, "-"]
     proc = subprocess.run(args, input=money_json(data),
                           text=True, encoding="utf-8", capture_output=True)
@@ -181,10 +189,21 @@ def read_input(path):
     return read_with_document(path)[0]
 
 
+def annual_only(data):
+    """Samostatne nastroje pocitaji jednu osobu za rok. Misto neznamych klicu poradime spravny prikaz."""
+    if not isinstance(data, dict):
+        return
+    if "roky" in data:
+        raise ValueError("pro řadu let použijte ./berne roky")
+    if data.get("druh") == "propojeny":
+        raise ValueError("propojený plán spočítá ./berne spocitej, tento nástroj vyžaduje jednu osobu na variantu")
+    if isinstance(data.get("varianty"), list) and any(isinstance(v, dict) and "dph" in v for v in data["varianty"]):
+        raise ValueError("evidenci DPH spočítá ./berne dph")
+
+
 def expand_scenarios(data, computed=None):
     """Volby pro kazdy dalsi vypocet a varianty rozbalene ze zakladu pro zmeny jednotlivych poli."""
-    if isinstance(data, dict) and "roky" in data:
-        raise ValueError("pro řadu let použijte berne roky")
+    annual_only(data)
     if isinstance(data, dict) and "odhad" in data:
         raise ValueError("tento nástroj nepodporuje odhad parametrů roku, použijte roční nebo víceletý výpočet")
     expanded = (computed or run_model(data, parse_float=Decimal))["vstup"]
