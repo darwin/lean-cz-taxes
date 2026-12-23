@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
 """Regrese cteni odkazu mezi ustanovenimi a kontroly jejich cilu."""
 
-import subprocess
 import unittest
 
 from fixtures import ROOT  # noqa: F401 - zpristupni tools/
 
-from check_quotes import provision
 from check_references import (Finding, Law, applicable_citations, compare, label, load_law, orphan_findings, provision_paths,
                               read_references, registered, renumbering_findings, uncited_findings)
 from law_references import location, references
@@ -62,6 +60,11 @@ class ReferenceTests(unittest.TestCase):
             ("příjmy uvedené v odstavci 1 se nezahrnou", [("same", None, ["§ 10 odst. 1"])]),
             ("podle odstavců 4 a 5 se nepostupuje", [("same", None, ["§ 10 odst. 4", "§ 10 odst. 5"])]),
             ("výdaje podle písmene b) bodu 2 se uznají", [("same", None, ["§ 10 odst. 3 písm. b) bod 2"])]),
+            ("na účtech neuvedených v písmeni c) se zdaní", [("same", None, ["§ 10 odst. 3 písm. c)"])]),
+            ("údaje pod písmeny b) a c) se sdělí",
+             [("same", None, ["§ 10 odst. 3 písm. b)", "§ 10 odst. 3 písm. c)"])]),
+            ("Odstavec 2 platí obdobně. Písmeno a) se nepoužije.",
+             [("same", None, ["§ 10 odst. 2"]), ("same", None, ["§ 10 odst. 3 písm. a)"])]),
         ])
 
     def test_number_after_conjunction(self):

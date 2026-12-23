@@ -10,9 +10,10 @@ from typing import NamedTuple, Optional
 LEVELS = ("par", "odst", "pism", "bod")
 PAR, ODST, PISM, BOD = range(4)
 
+# Na zacatku vety stoji velke pismeno.
 UNIT = re.compile(
-    r"(?<!\w)(?:(?P<par>§§? ?|(?=\d+[a-z]* odst\. \d))|(?P<odst>odst\. ?|odstav(?:ec|ce|ci|cem|ců|cích|cům)\b ?)"
-    r"|(?P<pism>písm\. ?|písmen(?:o|a|e|u|em|ech)?\b ?)|(?P<bod>bod(?:u|ě|em|y|ů|ech|ům)?\b ?)"
+    r"(?<!\w)(?:(?P<par>§§? ?|(?=\d+[a-z]* odst\. \d))|(?P<odst>odst\. ?|[Oo]dstav(?:ec|ce|ci|cem|ců|cích|cům)\b ?)"
+    r"|(?P<pism>písm\. ?|[Pp]ísmen(?:o|a|e|i|u|em|ech|ům|y)?\b ?)|(?P<bod>[Bb]od(?:u|ě|em|y|ů|ech|ům)?\b ?)"
     r"|(?P<article>(?:čl\.|článk\w+) ?(?=[\dIVXL])|příloh\w+ (?:č\. )?(?=[\dIVXL])))")
 LABELS = (r"\d+[a-z]{0,4}(?!\w)", r"\d+[a-z]?(?!\w)", r"[a-z]{1,2}(?=\))", r"\d+(?!\w)")
 LABELS = tuple(re.compile(label) for label in LABELS)

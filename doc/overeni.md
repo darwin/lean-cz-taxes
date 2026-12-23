@@ -199,8 +199,8 @@ předaný odkaz cíl v osnově každého svého znění. Správné přečtení o
 [testy](../tests/test_check_references.py). Tvar, který nástroj nepřečte, ohlásí jako chybu.
 
 Existenci cíle neověřujeme u odkazů na předpisy mimo `sources/`, na články a přílohy, na výslovně uvedené dřívější
-znění, uvnitř příloh a ve zrušovacích ustanoveních. Počty těchto odkazů kontrola vypíše. U rozsahu typu
-§ 26 až 33 ověřuje oba krajní cíle.
+znění, uvnitř příloh a ve zrušovacích ustanoveních. Počty těchto odkazů kontrola vypíše. U rozsahu typu § 26 až 33
+ověřuje oba krajní cíle. Přečíslování a změny neporovnává u úseků, které mají méně než čtyři významová slova.
 
 Každý nález má v [evidenci](../validation/odkazy.json) důvod. Nový nález kontrolu zastaví, stejně jako záznam, který už
 neplatí. Pokud nález neukazuje na chybu modelu, doplňte citaci, omezení do [hranic modelu](hranice-modelu.md) nebo

@@ -136,6 +136,16 @@
     },
     {
       "predpis": "48/1997 Sb.",
+      "misto": "§ 10 odst. 2",
+      "cil": [
+        "§ 10 odst. 2 písm. b)",
+        "§ 10 odst. 2 písm. c)"
+      ],
+      "do": "2025-10-01",
+      "duvod": "Písmena patří k odstavci 1, který věta zmiňuje slovy „předchozího odstavce“. Podle polohy textu vychází odstavec 2."
+    },
+    {
+      "predpis": "48/1997 Sb.",
       "misto": "§ 40 odst. 9",
       "cil": "§ 40 odst. 12",
       "od": "2026-01-01",
@@ -264,6 +274,12 @@
       "misto": "§ 7 odst. 7 písm. d)",
       "cil": "§ 7 odst. 1 písm. d)",
       "duvod": "Podíl společníka veřejné obchodní společnosti a komplementáře nepočítáme."
+    },
+    {
+      "predpis": "586/1992 Sb.",
+      "misto": "§ 8 odst. 1 písm. g)",
+      "cil": "§ 8 odst. 1 písm. c)",
+      "duvod": "Písmena rozlišují druhy kapitálových příjmů. Hrubou částku zadává uživatel a do základu vstupuje stejně."
     },
     {
       "predpis": "586/1992 Sb.",
