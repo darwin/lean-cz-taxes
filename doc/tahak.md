@@ -82,11 +82,8 @@ Pro práci s ním za `./berne` uveďte příkaz, cestu a případné volby.
 | Zkontrolovat přiznání | `epo over` | Za scénář doplňte cestu k XML z EPO. |
 | Získat vstup nebo doklad | `preloz` nebo `spocitej` | `preloz` vrací JSON vždy, u `spocitej` přidejte `--json` |
 
-U [evidence DPH](scenare.md#další-výpočty) najdete otazníky přes `otazky`, původ údajů přes `ukaz`
-a výsledek přes `dph`. S dalšími poli pro srovnání právních forem použijte `dph --formy` místo `ukaz`.
-U DPH v propojeném plánu můžete vybrat plátce přes `dph --subjekt ID`.
-Pro EPO vyberte jednu roční variantu DPFO. Kód zkráceného přiznání najdete
-v [tabulce formulářů podle roku](prikazy.md#formuláře-epo-podle-roku).
+U [evidence DPH](scenare.md#další-výpočty) slouží k výpočtu `dph`, v propojeném plánu s volbou `--subjekt ID`. Pro EPO vyberte jednu roční
+variantu DPFO a [formulář podle roku](prikazy.md#formuláře-epo-podle-roku). [Které příkazy přijme můj scénář](prikazy.md#který-příkaz-přijme-můj-scénář)
 
 U DPFO [účel výpočtu](scenare.md#stačí-údaje-pro-moji-otázku) držte stejný u kontroly i výpočtu.
 [`--pripravene`](scenare.md#výběr-ročních-variant) přeskočí roční varianty s otazníkem a při běžném výpočtu

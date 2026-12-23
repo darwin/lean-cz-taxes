@@ -594,15 +594,11 @@ podmínek, konzistenci prózy ani to, že dvě varianty zachycují tutéž situa
 
 ## Příkazy
 
-[Přehled příkazů a voleb](prikazy.md) ukazuje, které příkazy přijmou roční scénář, propojený plán,
-řadu let nebo samostatnou evidenci DPH. U každého příkazu najdete argumenty a dostupné formáty výstupu.
+[Přehled příkazů a voleb](prikazy.md) ukazuje, co který příkaz vrátí, jaké má volby a které druhy scénářů přijme. Výběr podle
+otázky usnadní [tahák](tahak.md#který-příkaz-potřebuji).
 
-Pro kontrolu instalace bez scénáře slouží `./berne diagnostika`. Volba `--json` vrátí výsledky kontrol
-a verzi modelu. Samotnou verzi vypíše `./berne --version`.
+Pro kontrolu instalace bez scénáře slouží `./berne diagnostika`. Volba `--json` vrátí výsledky kontrol a verzi modelu.
 [Doplňování pro fish, zsh a Bash](rychly-start.md#doplňování-příkazů) zapnete příkazem `doplnovani`.
-
-Přehled příkazů zobrazíte pomocí `./berne --help`. Podrobnosti k jednomu příkazu najdete v jeho
-nápovědě, třeba `./berne spocitej --help`. Stejně funguje krátká volba `-h`.
 
 Nový scénář založí [`./berne zaloz`](podklady.md#začněte-šablonou). Příkaz se na nic neptá,
 pokud zadáte `--json` nebo přesměrujete vstup či výstup. Agentovi se hodí tyto příkazy.
@@ -615,25 +611,9 @@ pokud zadáte `--json` nebo přesměrujete vstup či výstup. Agentovi se hodí 
 | `zaloz --sablona osvc --rok 2026 --json` | Náhled v poli `markdown` bez zápisu na disk. |
 | `zaloz --sablona osvc --rok 2026 --vystup CESTA.md --json` | Potvrzení `ok`, `sablona`, `rok` a `soubor`. Cestu můžete zadat i bez `--vystup`. |
 
-Pro roční DPFO použijte `spocitej`, pro řadu let `roky`. Příkazy `porovnej` a `zprava` pracují s ročními variantami.
-S volbou `--vyklady` umějí také [porovnat kontrakty přes přelom let](kontrakty.md#přelom-let).
-U [samostatné evidence DPH](#další-výpočty)
-bez dalších polí pro srovnání právních forem fungují také `otazky`, `over`, `preloz`, `ukaz` a `snimek vytvor`.
-Výsledek vypíše `dph`. S dalšími poli použijte `otazky` a `dph --formy`.
-
-| Příkaz nad dokumentem | Výstup |
-| --- | --- |
-| `otazky` | [Otazníky a odhady](#odhady-a-chybějící-údaje) pro každou variantu nebo rok. U ročních variant také otevřené volby výkladu. |
-| `over` | Ověření zápisu i vstupu v modelu. Neověřuje pravdivost zadaných předpokladů. |
-| `preloz` | Vstupní JSON včetně `zaklad` nebo `zmeny`. Pro český zápis přidejte `--ceske-nazvy`. Překlad projde stejnou kontrolou jako `over`. |
-| `ukaz` | Rozbalené vstupy se souborem, řádkem a sloupcem přiřazení. U řady let také původ přenesených částek. |
-| `porovnej` | Rozdíly proti přímému základu podle vybraného účelu. S `--detail` i změněná pole. |
-| `spocitej` | Roční tabulka. S `--json` celý [doklad s pravidly a korekcemi](vystup.md#doklad-v-json). |
-| `kontrakty` | [Průběh pozic a platby](kontrakty.md) včetně vynechaných ID. |
-| `vyklady` | [Výklady zápočtu, skupin či kontraktů](#porovnání-výkladů). S `--obe-korekce` také druhý režim korekcí. |
-| `zprava` | [Zpráva o variantách](nastroje.md#zpráva-o-variantách) v Markdownu, s `--html` v HTML. |
-| `roky` | Výpočet řady let s přenosy a poznámkami k chybějícím podkladům. |
-| [`epo navod`, `epo export`, `epo over`](epo.md) | Návod, pracovní XML nebo srovnání s přiznáním fyzické osoby. [Výběr formuláře podle roku](prikazy.md#formuláře-epo-podle-roku) |
+Příkaz `over` ověří zápis i vstup v modelu, ne však pravdivost zadaných předpokladů. Stejnou kontrolou projde i překlad
+přes `preloz`. Příkaz `ukaz` připojí k rozbaleným vstupům soubor, řádek a sloupec přiřazení, u řady let také původ
+přenesených částek.
 
 Původní soubory zůstávají beze změny. Výsledky se vypisují na standardní výstup. Pro
 [uložení výsledku a pozdější přepočet](podklady.md#snímek-výpočtu) slouží `snimek vytvor` a `snimek porovnej`. Nový soubor vytváří
