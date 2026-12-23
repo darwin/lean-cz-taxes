@@ -106,25 +106,17 @@ započtením výdajů. Samostatné omezení ztráty na každé jednotlivé věci
 
 Vyřešeno 9. 12. 2026 pro kalendářní rok 2026.
 
-- Během roku 2026 byla účinná tři znění zákona č. 586/1992 Sb.: od 1. 1., od 1. 4. a od 1. 8. Liší se jen v § 15b, § 38h
-  odst. 10 a § 39, které výpočet za rok 2026 nepoužívá. Citace odkazují na znění od 1. 8. 2026. `just check` ověřuje, že
-  každý citovaný uzel má ve všech třech zněních stejný text. Období a předpisy, které se na něj vážou, vymezuje klíč
-  `periods` v manifestu. `just sources` vyžaduje všechna jejich znění, která v něm byla účinná. [Znění od 1. 1.](../sources/esbirka/sb-1992-586/2026-01-01.md),
-  [od 1. 4.](../sources/esbirka/sb-1992-586/2026-04-01.md), [od 1. 8.](../sources/esbirka/sb-1992-586/2026-08-01.md)
-- Zákon č. 592/1992 Sb. měl během roku 2026 také tři znění: od 1. 1., od 27. 5. a od 1. 11. Liší se jen v § 21b o
-  měsíčních platbách z přerozdělování pojistného a v § 22a o státních zaměstnancích. Ustanovení o pojistném OSVČ (§ 2, §
-  3a, § 4, § 7 a § 8) mají ve všech stejný text. Citace odkazují na znění od 1. 11. 2026 a `just check` jejich shodu
-  ověřuje stejně jako u zákona o daních z příjmů. [Znění od 1. 1.](../sources/esbirka/sb-1992-592/2026-01-01.md), [od 27. 5.](../sources/esbirka/sb-1992-592/2026-05-27.md), [od 1. 11.](../sources/esbirka/sb-1992-592/2026-11-01.md)
-- Zákon č. 589/1992 Sb. měl během roku 2026 tři znění: od 1. 1., od 1. 7. a od 1. 11. Zákon č. 90/2026 Sb. od 1. 7.
-  snížil v § 14 odst. 5 nejnižší měsíční vyměřovací základ OSVČ s hlavní činností ze 40 % na 35 % průměrné mzdy. Změna
-  od 1. 11. se týká státních zaměstnanců v § 3. Průměrná mzda podle § 23b má ve všech zněních stejný text. Model
-  důchodového pojistného cituje obě podoby § 14 odst. 5. Roční vyměřovací základ za rok 2026 počítá ve všech měsících z
-  35 % průměrné mzdy, protože tak stanoví čl. II bod 5 zákona č. 90/2026 Sb. Minimální zálohy za leden až červen počítá
-  podle čl. II bodu 1 ze 40 % průměrné mzdy. Ostatní citované uzly mají ve všech třech zněních stejný text.
-  [Znění od 1. 1.](../sources/esbirka/sb-1992-589/2026-01-01.md), [od 1. 7.](../sources/esbirka/sb-1992-589/2026-07-01.md), [od 1. 11.](../sources/esbirka/sb-1992-589/2026-11-01.md), [zákon č. 90/2026 Sb.](../sources/esbirka/sb-2026-90/2026-07-01.md)
-- Zákon č. 155/1995 Sb. měl během roku 2026 dvě znění: od 1. 1. a od 1. 11. Liší se jen odkazem na zákon o státních
-  zaměstnancích v § 5 odst. 1 písm. b) a § 6 odst. 1 písm. g). Ustanovení o účasti OSVČ na pojištění (§ 9 a § 10) mají v
-  obou stejný text. [Znění od 1. 1.](../sources/esbirka/sb-1995-155/2026-01-01.md), [od 1. 11.](../sources/esbirka/sb-1995-155/2026-11-01.md)
+- Zákony č. 586/1992, 592/1992 a 155/1995 Sb. měly během roku více znění. Liší se jen v ustanoveních, která výpočet
+  nepoužívá: § 15b, § 38h odst. 10 a § 39 zákona o daních z příjmů, § 21b a § 22a zákona o pojistném na zdravotní
+  pojištění a v odkazu na zákon o státních zaměstnancích v zákoně o důchodovém pojištění. Všechna znění účinná v daném
+  roce určuje [manifest](../sources/README.md#jak-ověřit-původ-a-úplnost). `just check` ověřuje, že má každý citovaný
+  uzel ve všech stejný text.
+- U zákona č. 589/1992 Sb. snížil zákon č. 90/2026 Sb. od 1. 7. v § 14 odst. 5 nejnižší měsíční vyměřovací základ OSVČ s
+  hlavní činností ze 40 % na 35 % průměrné mzdy. Model cituje obě podoby. Roční vyměřovací základ počítá ve všech
+  měsících z 35 %, protože tak stanoví čl. II bod 5 novely. Minimální zálohy za leden až červen počítá podle čl. II bodu
+  1 ze 40 %. [Znění od 1. 1.](../sources/esbirka/sb-1992-589/2026-01-01.md),
+  [od 1. 7.](../sources/esbirka/sb-1992-589/2026-07-01.md),
+  [zákon č. 90/2026 Sb.](../sources/esbirka/sb-2026-90/2026-07-01.md)
 - Zákon č. 180/2026 Sb. mění mimo jiné § 16ab a přidává slevy podle § 35ba odst. 1 písm. f) až h). Účinnost těchto změn
   nastává 1. 1. 2027. Podle § 31 bodu 1 se na dříve započaté období použije dosavadní znění. Výpočet za rok 2026 proto
   používá původní slevy. [Přechodné ustanovení a § 36](../sources/esbirka/sb-2026-180/2027-01-01.md)
@@ -196,49 +188,36 @@ případech převzalo beze změny.
 ### Strop darů v přiznání za roky 2025 a 2026
 
 [§ 1 odst. 1 zákona č. 128/2022 Sb.](../sources/esbirka/sb-2022-128/2025-02-11.md#-1) omezuje odpočet na 30 % základu.
-[Pokyn GFŘ D-59 k § 15 odst. 1, str. 16](https://financnisprava.gov.cz/assets/cs/prilohy/d-sprava-dani-a-poplatku/Pokyn_GFR-D-59.pdf#page=16)
-řeší období, ocenění a prokázání daru. Jak převést vypočtený strop na celé koruny, neuvádí ani tento pokyn,
-ani pokyny k oběma přiznáním. Pokyny stanoví směr zaokrouhlení až u sníženého základu daně.
+Jak převést vypočtený strop na celé koruny, neuvádí
+[pokyn GFŘ D-59 k § 15 odst. 1, str. 16](https://financnisprava.gov.cz/assets/cs/prilohy/d-sprava-dani-a-poplatku/Pokyn_GFR-D-59.pdf#page=16),
+ani pokyny k oběma přiznáním. Směr zaokrouhlení stanoví až u sníženého základu daně.
 
 | Přiznání | Strop odpočtu | Zaokrouhlený základ | Pokyny 2025 | Pokyny 2026 |
 | --- | --- | --- | --- | --- |
 | Plné | ř. 46 do 30 % ř. 42 | ř. 56 | [vzor 33](https://financnisprava.gov.cz/assets/tiskopisy/5405-1_33.pdf#page=2) | [vzor 34](https://financnisprava.gov.cz/assets/tiskopisy/5405-1_34.pdf#page=2) |
 | Zjednodušené | ř. 25 do 30 % ř. 24 | ř. 32 | [vzor 10](https://financnisprava.gov.cz/assets/tiskopisy/5405-D-1_10.pdf#page=2) | [vzor 11](https://financnisprava.gov.cz/assets/tiskopisy/5405-D-1_11.pdf#page=2) |
 
-Obě struktury EPO, [DPFDP7](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFDP7)
-a [DPFZC2](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFZC2),
-mají pro uplatněný odpočet pole `kc_op15_8` s nulou desetinných míst. Dne 12. 12. 2026 připouštěl zveřejněný
-popis verze 01.01.02 v poli `rok` jen roky 2024 a 2025. Samotné EPO už počítalo také rok 2026. [Tiskopis pro rok 2026](https://financnisprava.gov.cz/assets/tiskopisy/5405_30.pdf)
-je statické PDF.
+V obou strukturách EPO,
+[DPFDP7](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFDP7) a
+[DPFZC2](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFZC2), má uplatněný
+odpočet (`kc_op15_8`) nula desetinných míst.
+[Tiskopis pro rok 2026](https://financnisprava.gov.cz/assets/tiskopisy/5405_30.pdf) je statické PDF. Při základu
+300 142 Kč a daru 100 000 Kč činí strop 90 042,60 Kč, model ho odečte přesně a po slevě mu vyjde daň 660 Kč. EPO
+převzalo každou částku, kterou poplatník zadal.
 
-V [příkladu za rok 2025](../validation/formulare/dpfdp7.json) dostává model základ 300 142 Kč a hodnotu
-daru 100 000 Kč. V obou režimech korekcí odečte 90 042,60 Kč a po slevě vyjde daň 660 Kč.
+| Zadaný odpočet | Zaokrouhlený základ | Daň po slevě | Proti modelu |
+| ---: | ---: | ---: | --- |
+| 90 043 Kč | 210 000 Kč | 660 Kč | shodně, strop překročen o 40 haléřů |
+| 90 042 Kč | 210 100 Kč | 675 Kč | o 15 Kč více, 60 haléřů stropu nevyužito |
+| 100 000 Kč | 200 100 Kč | 0 Kč | odpočet nad zákonným stropem |
 
-**Plné přiznání v EPO za rok 2025** (ověřeno 9. 12. 2026).
-Na řádku 46 poplatník zadává už uplatněnou částku. Výpočtová tabulka k § 15 odst. 1 i průvodce převzaly
-zadaných 100 000 Kč v plné výši a zdanily základ 200 100 Kč. Překročení stropu formulář při zápisu
-nehlásil a protokol ho neuvedl mezi kritickými chybami. Po ruční úpravě řádku 46 vychází dvě různé daně.
-
-| řádek 46 | řádek 55 | řádek 56 | daň (řádek 60) | daň po slevě (řádek 71) | proti modelu |
-| ---: | ---: | ---: | ---: | ---: | --- |
-| 90 043 Kč | 210 099 Kč | 210 000 Kč | 31 500 Kč | 660 Kč | shodně |
-| 90 042 Kč | 210 100 Kč | 210 100 Kč | 31 515 Kč | 675 Kč | o 15 Kč více |
-
-Částka 90 043 Kč přesný strop o 40 haléřů překračuje, částka 90 042 Kč ho o 60 haléřů nevyužije. Oba běhy
-porovnává `just check` s modelem řádek po řádku. V [přiznání po nesplnění paušální daně](../validation/formulare/dpfdp7-pausal.json)
-se odpočet liší o 90 haléřů, základ po zaokrouhlení je v obou výpočtech 210 100 Kč.
-
-**Obě přiznání v EPO za rok 2026** (ověřeno 12. 12. 2026). Základ před darem byl opět 300 142 Kč.
-[Plné přiznání, řádek 46](../validation/formulare/dpfdp7-prilohy.json) i [zjednodušené, řádek 25](../validation/formulare/dpfzc2.json)
-převzaly 100 000 Kč beze změny. Upozornění na překročení stropu při kontrole stránky chybělo. Zdanily
-200 100 Kč, daň před slevou činila 30 015 Kč a po slevě 0 Kč. Při ručním zadání 90 042 Kč a 90 043 Kč
-se obě přiznání shodla s tabulkou za rok 2025. Ani u těchto částek kontrola stránky odpočet neoznačila.
-Zachycený výpočet s celým darem přesahuje zákonný strop.
-
-Stejný dar a stejný základ vedly v EPO ke dvěma výsledkům podle rozhodnutí poplatníka.
-Žádný z těchto běhů proto nedokládá automatickou korekci stropu v modulu `CzFixes.Formulare`.
-Pro určení postupu správce daně hledáme jeho výslovný výklad nebo úřední příklad, ve kterém je známá
-hodnota daru, strop vychází na haléře a zdroj uvádí maximální odpočet nebo výslednou daň rozlišující obě čtení.
+Stejně počítalo plné přiznání za rok [2025](../validation/formulare/dpfdp7.json) (ověřeno 9. 12. 2026) a
+[2026](../validation/formulare/dpfdp7-prilohy.json) i [zjednodušené za rok 2026](../validation/formulare/dpfzc2.json)
+(obě ověřena 12. 12. 2026). Na překročení stropu formulář neupozornil. Za rok 2025 ho protokol neuvedl ani mezi
+kritickými chybami, záznam tohoto běhu s celým darem neobsahuje. Výsledek tedy závisí na poplatníkovi a žádný z běhů
+nedokládá automatickou korekci stropu v modulu `CzFixes.Formulare`. Pro určení postupu správce daně hledáme jeho
+výslovný výklad nebo úřední příklad, ve kterém je známá hodnota daru, strop vychází na haléře a zdroj uvádí maximální
+odpočet nebo výslednou daň rozlišující obě čtení.
 
 ### Výdaje procentem a dopad na pojistné
 
@@ -462,13 +441,10 @@ v tabulce 8 uvádí jeden prodej derivátů se ztrátou. Neřeší souběh více
 2. Když investor zaplatí za uzavření vypsané opce až v dalším roce, ve kterém období může výdaj uplatnit?
 3. Při vypořádání akciemi se prémie posoudí samostatně, nebo vstoupí do pořizovací či prodejní ceny akcií?
 
-Od roku 2024 tvoří podle důvodové zprávy k zákonu č. 349/2023 Sb. samostatný druh každé písmeno a bod
-§ 10 odst. 1. Pokyn GFŘ D-59 počítá mezi jiné věci podle písm. b) bodu 3 i nehmotné věci. Převod práva
-z derivátu by tak mohl sdílet druh se zdanitelnými převody kryptoaktiv. Plnění bez převodu, jako je vypsání,
-expirace nebo peněžní vypořádání, by spadala pod zbytkové písmeno s osvobozením do 50 000 Kč.
-Přijatou prémii řadí rozsudek NSS 8 Afs 261/2023-56 spíš do roku inkasa. Zdroje, rozpory praxe a ověřené výtky
-dvou oponentur shrnuje [rešerše](derivaty.md). Dopad sporných závěrů na částky ukazují
-[rozlišovací případy](derivaty.md#rozlišovací-případy).
+Podle [rešerše](derivaty.md#druh-příjmu) tvoří od roku 2024 samostatný druh každé písmeno a bod § 10 odst. 1. Převod
+práva z derivátu by tak mohl sdílet druh se zdanitelnými převody kryptoaktiv, plnění bez převodu by spadalo pod zbytkové
+písmeno s osvobozením do 50 000 Kč. Přijatá prémie patří spíš do [roku inkasa](derivaty.md#rok-vypsané-opce). Dopad
+sporných závěrů na částky ukazují [rozlišovací případy](derivaty.md#rozlišovací-případy).
 
 Vedle [posouzených ročních úhrnů](vstup/ostatni.md#deriváty) model umí [porovnat dvě hypotézy](vstup/ostatni.md#porovnání-dvou-skupin)
 při neměnném posouzení zdanitelnosti. U [jednotlivých kontraktů](kontrakty.md) spočítá také různé
