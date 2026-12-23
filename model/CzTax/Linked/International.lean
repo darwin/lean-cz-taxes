@@ -3,7 +3,7 @@ import CzTax.Linked.Payments
 /-! Skutecne preshranicni platby. Rezidenci, klasifikaci a smlouvu doklada uzivatel. -/
 
 namespace CzTax.Linked
-open Lean
+open Lean CzLaw.Zdp.Dppo
 
 private def exchange (a : InputObj) (field : String) (rate : Rat) : Except String Int := do
   unless has a field do throw s!"{a.path}.{field}: chybí částka"
@@ -43,14 +43,16 @@ def international (p : Plan) (adults : List String) : Except String (List Transf
       let gross ← exchange a "castka" rate
       let tax ← if has a "srazka" then some <$> exchange a "srazka" rate else pure none
       if tax.any (· > gross) then throw s!"{a.path}: srážka převyšuje příjem"
-      let pct ← centAmount a "sazbaSmlouvy"
-      if pct > 100 then throw s!"{a.path}: neplatná sazba smlouvy"
+      let pct ← percentage a "sazbaSmlouvy"
       let exempt ← flag a "osvobozeno"
       let treaty ← if has a "smlouva" then label a "smlouva" else pure ""
       let owner := a.field "skutecnyPrijemce" .null
-      let complete := owner == .str dst && classified && tax.isSome && !treaty.isEmpty &&
-        has a "sazbaSmlouvy" && (if adults.contains dst then !exempt else has a "osvobozeno") &&
-        (!outgoing || tax.any (fun t => if exempt then t == 0 else t ≤ (gross * pct / 100).floor))
+      let documented := owner == .str dst && classified && tax.isSome && !treaty.isEmpty &&
+        has a "sazbaSmlouvy" && (if adults.contains dst then !exempt else has a "osvobozeno")
+      -- Smlouva sazbu § 36 jen omezuje. Korunu ponechavame na zaokrouhleni pri prepoctu meny.
+      let limit := (gross * pct / 100).floor
+      let charged := tax.any fun t => if exempt then t == 0 else min (dividendWithholding gross) limit ≤ t + 1 && t ≤ limit
+      let complete := documented && (!outgoing || charged)
       let mode := if !complete then "chybiPodklady" else if outgoing then "zahranicniMatka"
         else if exempt then "zahranicniOsvobozeni" else "zahranicniPodil"
       let detail := [("statZdroje", toJson source), ("zahranicniSubjekt", toJson id), ("forma", toJson form),
@@ -59,7 +61,8 @@ def international (p : Plan) (adults : List String) : Except String (List Transf
         ("vyplacenoDne", toJson (toString d)), ("osvobozeno", toJson exempt)]
       let missing := (if treaty.isEmpty then ["smlouva"] else []) ++
         (if has a "sazbaSmlouvy" then [] else ["sazbaSmlouvy"])
-      let message := if missing.isEmpty then "Doložte klasifikaci, příjemce, srážku a smluvní režim."
+      let message := if documented then "Srážka neodpovídá osvobození ani sazbě podle zákona a smlouvy. Ověřte ji."
+        else if missing.isEmpty then "Doložte klasifikaci, příjemce, srážku a smluvní režim."
         else "Doplňte smluvní podklady (" ++ String.intercalate ", " missing ++ ") a znovu ověřte převod."
       let extra := if complete then [] else [("postup", .str message)]
       let credit := if mode == "zahranicniPodil" then

@@ -319,6 +319,8 @@ def performance (year : Nat) (o : InputObj) (incoming : List Transfer) (cost : I
   let some params := CzLaw.Zdp.Dpfo.Params.ofYear? year | throw s!"nepodporované období DPPO {year}"
   let (r, credit) := linkedAssessment params.period booked detail.policy income adjustment (abroad.map Prod.snd)
   let foreignGross := (abroad.map (·.2.income)).sum
+  -- Srazka z prijateho podilu je dan prijemce, i kdyz ji odvedl platce nebo cizi stat.
+  let withheld := (incoming.filterMap (·.withheld)).sum
   return [("vysledek", toJson booked), ("osvobozeno", toJson exempt), ("souvisejici", exactNumber adjustment),
     ("zdanenoSrazkou", toJson (income - exempt - foreignGross)), ("polozky", toJson detail.entries),
     ("upravy", exactNumber (r.adjusted - booked)), ("poUpravach", exactNumber r.adjusted),
@@ -327,6 +329,6 @@ def performance (year : Nat) (o : InputObj) (incoming : List Transfer) (cost : I
     ("odecetZtrat", exactNumber r.deduction), ("ztrata", exactNumber r.loss),
     ("zaklad", exactNumber r.base), ("zaokrouhleno", toJson r.rounded), ("danObecna", toJson r.ordinary),
     ("zahranicniPodily", toJson foreignGross), ("zapocet", exactNumber credit), ("danSamostatna", toJson r.separate),
-    ("dan", toJson r.tax), ("poDani", toJson (booked - r.tax))]
+    ("dan", toJson r.tax), ("poDani", toJson (booked - r.tax - withheld))]
 
 end CzTax.Linked

@@ -328,14 +328,16 @@ Tam najdete roční `vstup` včetně měsíčních vztahů, `castky`, `platby`, 
 Opakovaný vstup téže osoby sdílí jeden doklad. `platci` překládá ID zaměstnavatelů na čísla v rozpisu mezd.
 Bez podkladů k roční DPFO je doklad `null`. Evidence dítěte sama nevytváří přiznání.
 `osoby.<id>.zapocet` sčítá uplatněný zápočet v obecném i samostatném základu. Pokud není celočíselný,
-vrací se přesný zlomek s poli `citatel` a `jmenovatel`. Rozpis obou částí najdete v `radky` ročního dokladu.
+vrací se přesný zlomek s poli `citatel` a `jmenovatel`. Rozpis obou částí najdete v `radky` ročního dokladu. U
+spolupracujících manželů je `vstup` zadáním osoby před rozdělením příjmů, rozdělené částky najdete v `radky`.
 
 U [osoby s výpisem](propojene-scenare.md#jak-připojit-soukromý-výpis) najdete v `doklady[i].broker` také
 `tokPodleVypisu`. Ukazuje dividendy po srážce, tržby, nákupy a poplatky daného roku před českou daní.
 Hodnota `osoby.<id>.tokBrokera` odpovídá potvrzenému toku z těchto operací. Může se od přepočtu lišit.
 Bez potvrzení jsou tato hodnota a `tokPoOdvodech` neurčené. Pole `zahraniciPoSrazce` patří jen ke zkratce
-`zahranicniDividenda`. V `odvozeno` dané varianty dohledáte vstupy pro jednotlivé zápočty a prodeje,
-v `puvod` jejich umístění v podkladech.
+`zahranicniDividenda`. Zahraniční srážka snižuje `tokPoOdvodech`, do českých `odvody` nepatří. Firma od výsledku v
+`poDani` odečítá vlastní daň i srážky z přijatých podílů. V `odvozeno` dané varianty dohledáte vstupy pro jednotlivé
+zápočty a prodeje, v `puvod` jejich umístění v podkladech.
 
 U [dvou hypoték](../examples/rozhovory.md#0012--dvě-hypotéky) zůstane ze 170 000 Kč úroků za byt po započtení
 domu v `hypoteky.byt.poLimitu` částka 90 000 Kč. Rozdíl 80 000 Kč přesahuje strop. Pole `podily` rozdělí

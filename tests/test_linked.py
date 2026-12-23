@@ -507,6 +507,7 @@ class LinkedTests(ScenarioCase):
         values["dcera"]["ucast"]["most"][1]["podminkyOsvobozeni"] = False
         parent = compute(plan)["varianty"][0]["firmy"]["most"]
         self.assertEqual((parent["zdanenoSrazkou"], parent["srazka"]), (100000, 15000))
+        self.assertEqual(parent["poDani"], parent["vysledek"] - parent["dan"] - 15000)
         values["dcera"]["ucast"]["most"][1]["platnostOd"] = "2026-06-30"
         with self.assertRaisesRegex(ValueError, "překryv"):
             compute(plan)
@@ -567,6 +568,7 @@ class LinkedTests(ScenarioCase):
         parent = a["firmy"]["most"]
         self.assertEqual((parent["zaklad"], parent["danObecna"], parent["danSamostatna"]), (300000, 63000, 5000))
         self.assertEqual((parent["srazka"], parent["zapocet"], parent["nerozdeleno"]), (20000, 10000, 80000))
+        self.assertEqual(parent["poDani"], 300000 + 100000 - 20000 - 68000)
         self.assertEqual(parent["prijemci"]["matka"]["ciste"], 108000)
         self.assertEqual((a["osoby"]["hana"]["zapocet"], a["osoby"]["hana"]["danPoBonusu"]), (2500, 64160))
         self.assertEqual(a["firmy"], b["firmy"])
@@ -579,6 +581,32 @@ class LinkedTests(ScenarioCase):
         plan["pruzkum"] = "Test"
         group, = linked.calculate(plan, "dan", ["hana"], False)["skupiny"]
         self.assertEqual((group["platne"], group["nepripustne"], group["nejlepsi"]), (1, 1, ["Test 2"]))
+
+    def test_withholding_to_foreign_parent(self):
+        """Srazka pod smluvni sazbou i nad ni ceka na overeni, pokud platba neni osvobozena."""
+        plan = example("zahranici")
+        payment = plan["varianty"][0]["udaje"]["matka"]["platby"]["leto"]
+        for withheld, exempt, open_ in ((12000, False, False), (11999, False, False), (0, False, True), (11998, False, True),
+                                        (12001, False, True), (0, True, False), (12000, True, True)):
+            with self.subTest(withheld=withheld, exempt=exempt):
+                payment.update(srazka=withheld, osvobozeno=exempt)
+                transfer = compute(plan)["varianty"][0]["firmy"]["most"]["prijemci"]["matka"]
+                self.assertEqual(transfer["kPosouzeni"], open_)
+                self.assertEqual("Srážka neodpovídá" in transfer.get("postup", ""), open_)
+
+    def test_foreign_withholding_outside_czech_levies(self):
+        """Zahranicni podil zadany zkratkou i skutecnou platbou ma stejne odvody a stejny tok."""
+        short = dict(zahrnout=True, stat="XX", prijem=100000, dan=20000, sazbaSmlouvy=10)
+        payment = dict(protistrana="ja", skutecnyPrijemce="ja", statZdroje="XX", mena="CZK", kurz=1, castka=100000,
+                       srazka=20000, den="2026-03-20", smlouva="XX", sazbaSmlouvy=10)
+        abroad = dict(rezidence="XX", forma="Ltd", role="dcera", platby=dict(a=payment))
+        people = []
+        for person, others in ((dict(zahranicniDividenda=short), {}), ({}, dict(dcera=abroad))):
+            subjects = dict(ja=dict(druh="osoba", nazev="Já"), **{k: dict(druh="zahranicniSubjekt", nazev=k) for k in others})
+            row, = compute(dict(druh="propojeny", rok=2026, subjekty=subjects,
+                                varianty=[dict(nazev="A", udaje=dict(ja=dict(zamestnani=0, **person), **others))]))["varianty"]
+            people.append([row["osoby"]["ja"][k] for k in ("danCelkem", "odvody", "tokPoOdvodech")])
+        self.assertEqual(people, [[5000, 5000, 75000]] * 2)
 
     def test_payout_errors_name_entered_field(self):
         simple = payout_plan(a=(33, 100))

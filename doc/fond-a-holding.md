@@ -293,8 +293,8 @@ Pokud chybí, zůstane vidět samostatný tuzemský převod a známá srážka, 
 
 Každá `platby.<id>` určuje českou `protistrana`, `skutecnyPrijemce`, `den`, `statZdroje`, `mena`, `kurz`
 v Kč za jednotku a v této měně `castka` i `srazka`. Při zlomku koruny potvrďte `castkaKc` či `srazkaKc`.
-Doložte `smlouva` a `sazbaSmlouvy`, pro firmy též `osvobozeno`. Údaje z ukázky jsou smyšlené.
-Most dostane 80 000 Kč po zahraniční srážce. Z hrubých 100 000 Kč určí českou daň v samostatném základu,
-po zápočtu 10 000 Kč zbývá 5 000 Kč. Viz [§ 20b](../sources/esbirka/sb-1992-586/2026-08-01.md#-20b)
-a [§ 38f](../sources/esbirka/sb-1992-586/2026-08-01.md#-38f). U Hany se stejnou cestou jako
+Doložte `smlouva` a `sazbaSmlouvy`, pro firmy též `osvobozeno`. Údaje z ukázky jsou smyšlené. Není-li platba zahraniční
+matce osvobozená, porovnáme srážku se zákonem i smlouvou. Částku nižší než podle obou sazeb nebo vyšší než podle smlouvy
+necháme k ověření. Most dostane 80 000 Kč po zahraniční srážce. Z hrubých 100 000 Kč určí českou daň v samostatném
+základu, po zápočtu 10 000 Kč zbývá 5 000 Kč. Viz [§ 20b](../sources/esbirka/sb-1992-586/2026-08-01.md#-20b) a [§ 38f](../sources/esbirka/sb-1992-586/2026-08-01.md#-38f). U Hany se stejnou cestou jako
 [u samostatné DPFO](vstup/prijmy.md#zahraniční-příjmy-a-zápočet) ověří zápočet 2 500 Kč.

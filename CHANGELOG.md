@@ -31,6 +31,11 @@
   132 000 Kč. [Majetek firmy](doc/dppo.md#majetek)
 - Firma založená během roku zadá celý rok a v `mesicuPrijmu` počet měsíců od vzniku. Zálohy na další rok pak vyjdou z
   daně přepočtené na dvanáct měsíců. Dříve pole u celého roku skončilo chybou, v propojeném plánu chybělo. [Vstup](doc/dppo.md#vstup-a-výsledek)
+- Výsledek po dani u firmy s přijatým podílem odečítá i srážku z tohoto podílu.
+- Zahraniční srážka z platby od `zahranicniSubjekt` už nezvyšuje české odvody osoby, stejně jako u zkratky
+  `zahranicniDividenda`. Čistý tok zůstává stejný.
+- Neosvobozená platba [zahraniční matce](doc/fond-a-holding.md#zahraniční-převody) bez srážky nebo s nižší srážkou, než určuje zákon a smlouva, zůstane k ověření.
+  Dříve prošla jako doložená.
 
 ### Rozsah odpovědi
 

@@ -248,7 +248,7 @@ def person (params : Params) (forms : Bool) (homes : List Family) (prepared : Li
                     "prace", "dpp", "mzdyPoMesicich"].any (has o) ||
     broker.any (fun b => b.projection.any fun x => x.entries.any (·.event == ""))
   let (dues, flow) := r.totals
-  let total := dues + withheld
+  let total := dues + domestic
   let mut after := flow.map fun n => (n : Rat)
   if auto then
     if portfolio.isNone then
