@@ -35,13 +35,13 @@ a [čl. II bod 1 novely č. 461/2024 Sb.](esbirka/sb-2024-461/2025-01-01.md). St
 | `bonusHistory` | Rozsah a cesty sledovaných odstavců pro historickou kontrolu |
 | `files` | Otisky SHA-256 souborů pod `esbirka/` |
 
-Rychlou kontrolu úplnosti a otisků bez sítě spustíte příkazem
-`python3 -BEs tools/source_manifest.py verify`. Příkaz `just check` navíc porovná období
-s modelem a zkontroluje citace a číselné hodnoty proti textům.
+Rychlou kontrolu úplnosti a otisků bez sítě spustíte příkazem `python3 -BEs tools/source_manifest.py verify`. Každé
+znění musí mít právě soubory JSONL a Markdown. Ruční úprava textu, chybějící ani přebytečný soubor proto kontrolou
+neprojde. Příkaz `just check` navíc porovná období s modelem a zkontroluje citace a číselné hodnoty proti textům.
 
 ## Jak znění znovu sestavit
 
-1. Pro dávku uvedenou v manifestu spusťte `just fetch`. Stáhne a ověří archivy
+1. Pro dávku uvedenou v manifestu spusťte `just fetch`. Stáhne a ověří archivy (asi 1,8 GB)
    v `.tmp/esel/.bulk/`. Adresy vydavatele se průběžně aktualizují. Pokud otisk nesouhlasí,
    použijte archiv stejného vydání s odpovídajícím SHA-256.
 2. `just sources` zkontroluje vstupy, spojí uzly znění z exportu 003 s texty z 004 a pro
