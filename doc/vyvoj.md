@@ -115,7 +115,7 @@ Každý druh přispívá do základu samostatně, pro příjmové testy se sčí
 ## Kontrola při vývoji
 
 - `just check-fast` zkontroluje Markdown, sestaví model, projde místní odkazy a ověří vzorové varianty, diagnostiku,
-  shodu dokladů, terminál a HTML. Hodí se po malé změně rozhraní.
+  shodu dokladů, terminál, HTML, prostředí a staré názvy příkazů. Hodí se po malé změně rozhraní.
 - `just check-docs` ověří [formát Markdownu](#kontrola-markdownu), sestaví model, projde místní odkazy
   a spustí označené příklady v dokumentaci. Po změně rozhraní obnovte [přehled příkazů](prikazy.md)
   pomocí `just cli-reference`.

@@ -173,8 +173,9 @@ aby `elan` použil správnou verzi Leanu.
   bez sítě.
 - `just check-report` — [HTML zprávy v Chromu](doc/overeni.md#kontrola-html-zprávy) včetně tisku. `just update-previews` navíc obnoví náhledy zprávy a
   terminálu.
-- `just check` — sestavení, kontrola dokumentace, přiložených textů, citací a historických znění, testy nástrojů a CLI
-  a shoda s vnějšími případy v `validation/formulare/` a `validation/priklady/` s přehledem pokrytí.
+- `just check` — sestavení, kontrola dokumentace, přiložených textů, citací, odkazů mezi ustanoveními a historických
+  znění, testy nástrojů a CLI a shoda s vnějšími případy v `validation/formulare/` a `validation/priklady/` s přehledem
+  pokrytí.
 - `just fetch` — stáhne exporty e-Sbírky uvedené v manifestu do `.tmp/esel/.bulk` a ověří jejich velikost a SHA-256.
 - `just sources` — z ověřených exportů znovu vytvoří znění v `sources/esbirka/` a zapíše jejich otisky do manifestu
   (`tools/source_manifest.py build` a `record`).

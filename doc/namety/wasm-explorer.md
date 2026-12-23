@@ -35,7 +35,7 @@ výpočet v Leanu jako v příkazu `berne-model`. Daňová pravidla bychom udrž
 
 ## Co jsme vyzkoušeli
 
-Ve větvi `wasm` je v adresáři `tools/explorer/` prototyp pro jednu živnost v roce 2026.
+V místní větvi `wasm`, která není na GitHubu, je v adresáři `tools/explorer/` prototyp pro jednu živnost v roce 2026.
 Při sestavení se scénář, model a ovládání spojí do souboru `report/explorer.html`.
 Uživatel může měnit roční tržby od 1 200 000 do 1 800 000 Kč posuvníkem, zadáním částky nebo po koruně.
 Zaplacené výdaje zůstávají ve všech variantách 1 000 000 Kč.

@@ -113,7 +113,7 @@ nebo zkontrolovat za **roky 2020 až 2026**.
 | [Samostatné výpočty](doc/plany.md#osvč-nebo-sro) | [DPPO, odpisy, ztráty](doc/dppo.md), [příjem z více firem](doc/spolecnik.md), srovnání s OSVČ a [DPH z dokladů](doc/dph.md) včetně služeb [ze zahraničí](doc/dph.md#služby-ze-zahraničí) a [do zahraničí](doc/dph.md#služby-do-zahraničí) |
 
 [Hranice modelu](doc/hranice-modelu.md) · [Plán rodičů a firem](doc/propojene-scenare.md) ·
-[Výpis brokera](doc/kontrakty.md) · [Další příklady podle situace](examples/README.md)
+[Výpis brokera](doc/vstup/prijmy.md#výpis-brokera) · [Opce a futures](doc/kontrakty.md) · [Další příklady podle situace](examples/README.md)
 
 ### Co se liší podle roku
 

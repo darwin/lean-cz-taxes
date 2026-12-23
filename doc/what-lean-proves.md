@@ -43,8 +43,8 @@ Theorems cover selected properties, not the whole calculation. These examples sh
 - **Cliffs.** In [`securities_break_even`](../model/CzLaw/Zdp/Dpfo/Cliffs.lean), an employee who earns CZK 600,000 in 2026 sells shares bought for CZK
   50,000. Selling them for any amount from CZK 100,001 to CZK 108,819 leaves less money after income tax than selling
   them for CZK 100,000.
-- **Bounds.** Depreciation never exceeds the purchase price ([`total_le_price`](../model/CzLaw/Zdp/Odpisy/Model.lean)). The credit for foreign tax never
-  exceeds the foreign tax paid ([`foreignCredit_le_paid`](../model/CzLaw/Zdp/Dpfo/ForeignCredit.lean)).
+- **Bounds.** Total depreciation of an asset that is not improved never exceeds its purchase price ([`total_le_price`](../model/CzLaw/Zdp/Odpisy/Model.lean)).
+  The credit for foreign tax never exceeds the foreign tax paid ([`foreignCredit_le_paid`](../model/CzLaw/Zdp/Dpfo/ForeignCredit.lean)).
 - **Deadlines.** For every day from 2020 to 2028, moving a deadline off a weekend or public holiday ends on a working
   day ([`last_day_is_working`](../model/CzLaw/DanovyRad/Deadlines/Model.lean)).
 - **Open legal questions.** Where the law allows several readings, [CzViews](../model/CzViews/README.md) computes them side by side. For two groups
@@ -82,11 +82,11 @@ example (x : Personal) (noChildren : x.children = []) {e e' : Int} (h0 : 0 ≤ e
 ## References between provisions
 
 A rule can quote the statute correctly and still miss a provision that the quoted text points to.
-[A check](../tools/check_references.py) reads the references in every version of the acts and regulations the model
-uses. Python parses the text. [A Lean program](../model/CheckReferences.lean) decides whether each target exists in the
-same version. Its theorem `orphans_eq_nil` says the list of missing targets is empty exactly when every reference
-it received has a target. Reading the reference from the text is tested, not proved. References to acts outside
-our sources, to annexes and in a few other special places are counted, but their targets are not checked.
+[A check](../tools/check_references.py) reads the references in every version of the acts and regulations listed for the years we model. Amending acts
+outside that list are not read. Python parses the text. [A Lean program](../model/CheckReferences.lean) decides whether each target exists in the same
+version. Its theorem `orphans_eq_nil` says the list of missing targets is empty exactly when every reference it received
+has a target. Reading the reference from the text is tested, not proved. References to acts outside our sources, to
+annexes and in a few other special places are counted, but their targets are not checked.
 
 One example is § 23a(5)(c) of the Income Tax Act, which refers to § 34(5). That paragraph disappeared at the
 start of 2026. The check also lists provisions that a quoted rule refers to and the model does not cite, and quotations
@@ -119,9 +119,9 @@ and misread the statute, so we list assumptions and open questions next to the r
 
 ## Check it yourself
 
-[Installation](rychly-start.md#instalace) is described in Czech. From the root of the repository, the first command checks every proof and its
-axioms. The second lists the theorems with their location and kind. The third also runs the quotation and reference
-checks, the recorded cases and all other local tests.
+[Installation](rychly-start.md#instalace) is described in Czech. From the root of the repository, the first command checks every proof in the model
+libraries and its axioms. The second lists the theorems with their location and kind. The third also runs the quotation
+and reference checks, the recorded cases and all other local tests.
 
 ```bash
 ./berne build

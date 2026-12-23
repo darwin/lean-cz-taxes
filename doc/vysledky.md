@@ -13,7 +13,7 @@ Věty v `CzLaw` platí pro čistý model (`"korekce": "zadne"`). Výchozí ročn
 doložené pro období 2020 až 2026. [Samostatné věty](../model/CzFixes/Formulare/Zdp/Dpfo/Theorems.lean) dokazují, že celokorunové výdaje ve všech sazbách i nájmu ponechají
 poplatníka beze změny a že zaokrouhlení posune každou částku nejvýše o půl koruny. Pro roky 2020 až 2024 platí věty
 `secondary_threshold_2020`, `secondary_threshold_2021`, `secondary_threshold_2022`, `secondary_threshold_2023` a
-`secondary_threshold_2024`. Hodnoty po korekci potvrdily [příloha č. 1 a přehled ČSSZ za rok 2023](overeni.md#formuláře-za-rok-2023) i [za rok 2024](overeni.md#formuláře-za-rok-2024).
+`secondary_threshold_2024`. Hodnoty po korekci potvrdily za každý z těchto roků [příloha č. 1 a přehled ČSSZ](overeni.md#formuláře-za-rok-2020).
 [Spustitelná ukázka](halere.md) vysvětluje řádek za rok 2025, který ověřuje věta `secondary_threshold_2025`. Pro oba příjmy z roku
 2026 dokazuje `secondary_threshold_2026` základ a pojistné po korekci, pro vyšší příjem i hodnoty bez korekce. Oba
 případy hlídají také testy CLI. EPO v těchto případech dokládá základy, pojistné počítá model.
@@ -34,10 +34,8 @@ Pro rok 2020 uvádí tabulka pojistné před snížením za březen až srpen. P
 
 ## Rozsah výpočtu
 
-Roční výpočet DPFO za roky 2020 až 2027 pro daňového rezidenta zahrnuje dílčí základy § 6, § 7 (paušál i skutečné
-výdaje), § 8 (kapitálový majetek), § 9, vybrané § 10 s osvobozením do limitu (cenné papíry, kryptoaktiva, příležitostné
-příjmy), skladbu základu podle § 5, nezdanitelné části § 15 (dary, úroky, spoření na stáří), daň § 16 se zaokrouhlením,
-slevy § 35ba a § 35bb, daňové zvýhodnění a bonus § 35c a předepsanou daň podle § 38b.
+Roční výpočet DPFO za roky 2020 až 2027 vede daňového rezidenta od dílčích základů § 6 až § 10 přes odpočty, daň a slevy
+k předepsané dani podle § 38b. Které příjmy, odpočty a slevy zahrnuje, popisují [hranice modelu](hranice-modelu.md#poplatník-a-příjmy).
 
 ## Mzdy, DPPO a DPH
 
@@ -104,7 +102,7 @@ dividendě 100 000 Kč a srážce 15 000 Kč vychází v obou případech 59 160
 
 ### Jak vysvětlit rozdíl
 
-Věta `difference_eq` porovnává roční daň `annualNet` při vyhlášených parametrech, mzdě a jedné způsobilé
+Věta `difference_eq` porovnává roční daň `annualNet` při vyhlášených parametrech od roku 2021, mzdě a jedné způsobilé
 dividendě s prostým zápočtem, včetně nulové srážky. Předpokládá jen základní slevu a žádné odpočty.
 V obou variantách musí § 38b ponechat vypočtenou daň. Například u samotné dividendy 100 Kč bez srážky
 v samostatném základu by v roce 2026 zrušil daň 15 Kč (`unassessed_example`).
@@ -129,7 +127,8 @@ změnit zápočet. Dokládají ho [příloha č. 3 za rok 2024 a přílohy č. 3
 
 Modul [`model/CzLaw/ZdravotniPojistne/Osvc/`](../model/CzLaw/ZdravotniPojistne/Osvc/). Vyměřovacím základem je 50 % dílčího základu § 7, nejméně však minimální
 vyměřovací základ. V příkladech za rok 2026 činí minimum 24 483,50 Kč za každý kalendářní měsíc, ve kterém pro OSVČ
-platil, za celý rok 293 802 Kč. Pojistné činí 13,5 % a zaokrouhluje se na celé koruny nahoru.
+platil, za celý rok 293 802 Kč. Pojistné činí 13,5 % a zaokrouhluje se na celé koruny nahoru. Částky v odrážkách platí
+pro rok 2026.
 
 - Věty dokazují, že pod hranicí minima už nižší základ pojistné nesníží: s minimem po celý rok činí pojistné 39 664 Kč
   až do dílčího základu 587 604 Kč včetně ztráty.
@@ -141,7 +140,7 @@ platil, za celý rok 293 802 Kč. Pojistné činí 13,5 % a zaokrouhluje se na c
 
 Modul [`model/CzLaw/SocialniPojistne/Osvc/`](../model/CzLaw/SocialniPojistne/Osvc/). Pojistné na důchodové pojištění a příspěvek na státní politiku
 zaměstnanosti činí 29,2 % vyměřovacího základu. Model vezme 55 % dílčího základu § 7, uplatní minimum a maximum a
-zaokrouhlí vyměřovací základ na celé koruny nahoru (§ 5d).
+zaokrouhlí vyměřovací základ na celé koruny nahoru (§ 5d). Částky v odrážkách platí pro rok 2026.
 
 - Hlavní činnost zakládá účast na pojištění vždy. V příkladech za rok 2026 činí její celoroční minimální vyměřovací
   základ 205 668 Kč a pojistné z něj 60 056 Kč platí OSVČ až do dílčího základu 373 941 Kč včetně ztráty.
@@ -175,10 +174,10 @@ Modul [`model/CzLaw/Zdp/PausalniRezim/`](../model/CzLaw/Zdp/PausalniRezim/). Mod
 
 ## Kdy se paušální režim vyplatí
 
-Pro celoroční hlavní OSVČ s obecným minimem, bez dalších příjmů a odpočtů, udává tabulka první zisk v celých Kč, při
-kterém je příslušné pásmo přísně výhodnější než běžné zdanění. Poplatník musí splnit podmínky pásma. Každá buňka uvádí
-hranici podle roční částky modelu a podle dvanácti skutečně uhrazených záloh stejného pásma. Děti uplatňuje jeden rodič
-v pořadí od prvního dítěte po celý rok, bez ZTP/P. [Důkaz pro libovolný zisk a nezáporné skutečné výdaje](../model/CzLaw/Zdp/PausalniRezim/BreakEven.lean)
+Pro rok 2026 a celoroční hlavní OSVČ s obecným minimem, bez dalších příjmů a odpočtů, udává tabulka první zisk v celých
+Kč, při kterém je příslušné pásmo přísně výhodnější než běžné zdanění. Poplatník musí splnit podmínky pásma. Každá buňka
+uvádí hranici podle roční částky modelu a podle dvanácti skutečně uhrazených záloh stejného pásma. Děti uplatňuje jeden
+rodič v pořadí od prvního dítěte po celý rok, bez ZTP/P. [Důkaz pro libovolný zisk a nezáporné skutečné výdaje](../model/CzLaw/Zdp/PausalniRezim/BreakEven.lean)
 
 | Celoroční nároky vedle základní slevy | I. pásmo | II. pásmo | III. pásmo |
 | --- | ---: | ---: | ---: |

@@ -10,8 +10,8 @@ i ustanovení, na která úryvek odkazuje, ani zda citace po přečíslování n
 
 ## Rozhodnutí
 
-1. [Kontrola odkazů](../overeni.md#odkazy-mezi-ustanoveními) prochází všechna znění, která model používá, a je součástí
-   `just check`. Tvar odkazu, který nepřečte, je chyba.
+1. [Kontrola odkazů](../overeni.md#odkazy-mezi-ustanoveními) prochází znění všech předpisů vyjmenovaných u období v manifestu a je součástí `just check`. Tvar
+   odkazu, který nepřečte, je chyba.
 2. Python čte text a připravuje osnovu. O existenci cíle rozhoduje [program v Leanu](../../model/CheckReferences.lean).
    Jeho věta zaručuje, že z předaných odkazů žádný chybějící cíl nevynechá.
 3. Každý nález potřebuje v [evidenci](../../validation/odkazy.json) důvod. Záznam bez nálezu je také chyba, evidence

@@ -76,6 +76,15 @@
 - Sleva nebo zvýšení ceny u nákupu s nulovou daní změní výdaj i náklad jen o zadaný základ. Dříve výpočet
   přidal i daň, která na dokladu nebyla. [Opravy v evidenci DPH](doc/dph.md#opravy)
 
+### Opravy roční daně a odhadu
+
+- Dodatečné prohlášení k dani podle § 38k odst. 7 potvrdíte [polem `prohlaseniUVsech`](doc/vstup/platby.md#přiznání-platby-a-peněžní-tok)
+  i u měsíčních mezd a rozpisu vztahů. Povinnost podat přiznání jen kvůli dřívějším měsícům pak nevznikne.
+- Zhodnocení elektromobilu převezme s [polem `cenaVozidla`](doc/dppo.md#majetek) poměr vozidla. Dříve čerpalo vlastní
+  limit 2 000 000 Kč.
+- V [odhadu dalšího roku](doc/vstup/roky.md#rok-bez-vyhlášených-parametrů) roste se mzdou i rozhodná částka vedlejší
+  činnosti.
+
 ### České názvy ve scénářích
 
 - V Markdownu a JSON můžete psát `investicniVypis`, u propojené osoby také `tokZVypisu`.

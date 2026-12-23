@@ -72,7 +72,7 @@ check-fast: rumdl build
 bench: build
     python3 -BEs tools/benchmark.py
 
-# overi model, prilozene texty, citace, historicka zneni, extrakci zdroju, rozhrani prikazu a shodu s vnejsimi pripady
+# overi model, prilozene texty, citace, odkazy mezi ustanovenimi, historicka zneni, extrakci zdroju, rozhrani prikazu a shodu s vnejsimi pripady
 check: check-docs
     cd model && lake env lean ../tests/Views.lean
     cd model && lake env lean ../tests/Proofs.lean

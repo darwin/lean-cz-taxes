@@ -25,7 +25,7 @@ shodu všech řádků s formulářem ani pokrytí všech změn zákona.
 | Paušální režim | Režim ještě neexistoval. | [Záloha](../validation/priklady/fs-pausalni-zalohy-2021.json) | [Záloha](../validation/priklady/fs-pausalni-zalohy-2022.json) | [Všechna pásma](../validation/priklady/fs-pausalni-zalohy-2023.json) | [Všechna pásma](../validation/priklady/fs-pausalni-zalohy-2024.json) | [Měsíční zálohy](../validation/priklady/fs-pausalni-zalohy.json) | Zálohy podle pásem | Zálohy podle pásem, přirážka čeká na ověření v EPO |
 | [DPPO bez úprav základu](#přiznání-sro-a-výplata-podílu) | [II. oddíl EPO](../validation/formulare/dppdp8.json) | [II. oddíl EPO](../validation/formulare/dppdp9.json) | [II. oddíl EPO](../validation/formulare/dppdp9.json) | [II. oddíl EPO](../validation/formulare/dppdp9.json) | [II. oddíl EPO](../validation/formulare/dppdp9.json) | [II. oddíl EPO](../validation/formulare/dppdp9.json) | [II. oddíl EPO](../validation/formulare/dppd10.json) | Bez porovnání s přiznáním |
 | DPH | [Tři sazby](../validation/formulare/dphdp3.json) a [identifikovaná osoba](../validation/priklady/pohoda-dph-sluzby-2020.json) | [Tři sazby](../validation/formulare/dphdp3.json) | [Tři sazby](../validation/formulare/dphdp3.json) | [Tři sazby](../validation/formulare/dphdp3.json) | [Přechod do ledna](../validation/priklady/fs-dph-platcovstvi-2025.json) a [únorové EPO](../validation/formulare/dphdp3.json) | [Registrace](../validation/priklady/fs-dph-platcovstvi-2025.json) a [lhůta odpočtu](../validation/priklady/fs-dph-odpocet-2025.json) a [souhrnné hlášení](../validation/priklady/dauc-souhrnne-hlaseni-2025.json) | [Tuzemské doklady i služby přes hranice](#dph-z-dokladů) | Bez porovnání s přiznáním |
-| Termíny v daném kalendářním roce | [Test zákonných lhůt](../tests/test_cli.py) | [Test zákonných lhůt](../tests/test_cli.py) | [Test zákonných lhůt](../tests/test_cli.py) | Lhůty za toto období jsou ověřené až v roce 2024. | [Oznámení a lednová záloha](../validation/priklady/fs-lhuty-tiskove-zpravy.json) | [Daňový kalendář](../validation/priklady/fs-danovy-kalendar.json) | Daňový kalendář | [Čekáme na naplnění kalendáře](../BACKLOG.md#sledovat) |
+| Termíny v daném kalendářním roce | [Test zákonných lhůt](../tests/test_cli.py) | [Test zákonných lhůt](../tests/test_cli.py) | [Test zákonných lhůt](../tests/test_cli.py) | Lhůty za toto období jsou ověřené až v roce 2024. | [Oznámení a lednová záloha](../validation/priklady/fs-lhuty-tiskove-zpravy.json) | [Daňový kalendář](../validation/priklady/fs-danovy-kalendar.json) | Daňový kalendář | [Oznámení a lednová záloha](../validation/priklady/fs-lhuty-tiskove-zpravy.json), na [další termíny](../BACKLOG.md#sledovat) čekáme |
 
 [Rok 2027](hranice-modelu.md#rok-2027) má například vlastní limity, některé nové slevy model vynechává.
 U [odhadu dalšího období](vstup/roky.md#rok-bez-vyhlášených-parametrů) zkontrolujte použitý rok pravidel
@@ -180,7 +180,8 @@ Jak se znění vybírají pro jednotlivá období, popisuje [Zdroj dat](vyvoj.md
 ### Odkazy mezi ustanoveními
 
 [Kontrola odkazů](../tools/check_references.py) čte v textu předpisů odkazy jako „podle § 34 odst. 4 a 5“ nebo „podle
-odstavce 3“. Projde všechna znění, která model používá, a hledá čtyři druhy nálezů:
+odstavce 3“. Projde všechna znění předpisů vyjmenovaných u období v klíči `periods` [manifestu](../sources/manifest.json) a hledá čtyři druhy
+nálezů. Novely citované mimo tento seznam nečte.
 
 | Oddíl evidence | Co kontrola našla |
 | --- | --- |
@@ -617,7 +618,7 @@ a kontrola roku upozornila na možnost podání až od 1. 1. 2027. Všechny vstu
   formulář doplnil výdaje 176 281 Kč. Základ 117 520 Kč, resp. 117 521 Kč na řádku 113 se přenesl do řádku 37.
   [Výpočet pojistného v modelu](../model/CzFixes/Formulare/Zdp/Dpfo/Theorems.lean) ještě čeká na ověření proti přehledu ČSSZ za rok 2026.
 - Přepočet potvrdil také výdaje z nájmu 120 002 Kč při příjmu 400 005 Kč a oba směry zaokrouhlení
-  koeficientu na řádku 324 na 33,33 % a 66,67 %. Každá ze tří korekcí má doklad pro oba roky.
+  koeficientu na řádku 324 na 33,33 % a 66,67 %. Každá ze tří korekcí má doklad za rok 2025 i 2026.
 - Šest běhů se stejnou mzdou a darem dokládá [rozdíl ručně zadaných odpočtů](otazky.md#strop-darů-v-přiznání-za-roky-2025-a-2026). U všech šesti se odpočet liší od přesného
   stropu, v dalších řádcích se rozdíl může projevit opakovaně. Čtyři běhy s příležitostným příjmem ověřují
   [zálohy po zápočtu a vyloučení § 10](otazky.md#12-poslední-známá-daňová-povinnost-pro-zálohy--38a).
@@ -723,10 +724,11 @@ Zdroje jsme znovu otevřeli 11. 12. 2026 a zapsali do [`validation/priklady/`](.
   plátcovství včetně dobrovolné volby dřívějšího dne.
 - **Úřední příklady Finanční správy.** Pět kombinací starého a nového úvěru z informace GFŘ k odpočtu úroků, odpovědi k
   paušální dani (přípustná pásma podle skladby příjmů, oznámení nižšího a vyššího pásma po skončení roku, limit 50 000
-  Kč pro příjmy podle § 8 až 10, dohoda se srážkovou daní) a pět odpovědí z databáze dotazů veřejnosti: sleva na manžela
-  5 × 2 070 Kč, důchodce s nájmem 30 000 Kč bez povinnosti podat přiznání, dohoda u druhého plátce, dohoda studentky pod
-  rozhodnou částkou a osvobozený prodej zděděného pozemku. Databázi jsme prošli celou (187 odpovědí k dani z příjmů
-  fyzických osob), odpovědi bez číselného závěru a ty, které model nepočítá, jsou v záznamu jako části mimo model.
+  Kč pro příjmy podle § 8 až 10, dohoda se srážkovou daní) a šest odpovědí z databáze dotazů veřejnosti: mzda bez
+  prohlášení zdaněná srážkou, sleva na manžela 5 × 2 070 Kč, důchodce s nájmem 30 000 Kč bez povinnosti podat přiznání,
+  dohoda u druhého plátce, dohoda studentky pod rozhodnou částkou a osvobozený prodej zděděného pozemku. Databázi jsme
+  prošli celou (187 odpovědí k dani z příjmů fyzických osob), odpovědi bez číselného závěru a ty, které model nepočítá,
+  jsou v záznamu jako části mimo model.
 - **Měsíční mzdy.** Finanční správa uvádí zálohu ze mezd 45 810 a 165 615 Kč pro rok 2026 a ze mzdy 180 000 Kč pro rok
   2025 a v odpovědi č. 504 souběh pracovního poměru s dohodou u jednoho plátce. Zpráva zkoušejícího ACCA z června 2026
   dává měsíční slevy 5 697 Kč. Cvičení Veterinární univerzity Brno má čtrnáct mezd a dohod pro rok 2026 s čistou mzdou a
