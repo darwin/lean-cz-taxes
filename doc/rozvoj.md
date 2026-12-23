@@ -4,54 +4,8 @@
 
 **Kolik mi po dani a pojistném zbude, když změním způsob práce nebo podnikání?** Přednost mají
 výpočty, které mohou změnit rozhodnutí zaměstnance, OSVČ nebo společníka malé firmy.
-Každou ze tří dokončených etap si můžete vyzkoušet na syntetickém příkladu.
-
-## Proč v tomto pořadí
-
-### A. Mzdy a dohody
-
-V [příkladu se mzdou a živností](../examples/scenare/prace.md) dostane zaměstnanec v lednu 2026
-navíc dvě odměny po 6 000 Kč na DPP bez prohlášení. Zdravotní minimum už pokrývá mzda.
-
-| Dvě dohody | Pojistné zaměstnance | Čistá odměna v lednu | Náklady plátců dohod |
-| --- | ---: | ---: | ---: |
-| U stejného plátce | 1 392 Kč | 8 808 Kč | 16 056 Kč |
-| U dvou plátců | 0 Kč | 10 200 Kč | 12 000 Kč |
-
-Roční srovnání vychází obráceně. V prvním případě pokryje daň sleva na poplatníka.
-Ve druhém zůstávají srážky 1 800 Kč mimo přiznání, a tak zaměstnanci se dvěma plátci
-zbude za rok o 408 Kč méně. Volba [zahrnout srážku](vstup/prijmy.md#zahrnutí-srážky-do-přiznání)
-mění daň, pojistné je v obou volbách stejné.
-
-[Rozpis zaměstnání](vstup/prijmy.md#více-vztahů-a-dpč) zachytí i DPČ, složky mzdy,
-zdravotní minimum za část měsíce a společný roční strop pro zaměstnání a OSVČ.
-Zvlášť ukazuje nárok na vrácení pojistného a skutečně vrácenou částku.
-
-### B. Daň z příjmů běžné společnosti s ručením omezeným
-
-Náklad na mzdu vstupuje do [porovnání OSVČ se s.r.o.](plany.md#osvč-nebo-sro).
-U [firmy s hospodářským rokem](../examples/dppo.json) výpočet začíná ziskem 1 000 000 Kč.
-Po úpravách za reprezentaci a pozdě zaplacené pojistné, výměně účetních odpisů za daňové
-a odečtení starší ztráty je základ 915 000 Kč. Daň činí 192 150 Kč. Po zálohách zbývá
-[2. srpna 2027 doplatit 72 150 Kč](dppo.md).
-
-Při stejném milionovém zisku **bez úprav** zbude po dani 790 000 Kč. Při úplné výplatě
-dostane společník po srážce 671 500 Kč. Pokud firma smí rozdělit 600 000 Kč a vyplatí
-500 000 Kč, společník dostane 425 000 Kč a firmě zůstane 290 000 Kč.
-[Volba výplaty](dppo.md#vyúčtování-a-výplata) platí i při hledání mzdy.
-
-### C. DPH z dokladů
-
-U [stejné zakázky](../examples/scenare/dph.md) se dodavatel stane plátcem mezi zálohou
-a dokončením služby. Při zachování konečné ceny 12 100 Kč mu po zaplacení dílů a odvodu DPH
-zbude 6 000 Kč. Pokud zachová původní cenu bez daně, zákazník zaplatí 14 641 Kč
-a dodavateli zbude 8 100 Kč. Obě částky jsou před daní z příjmů a pojistným.
-
-[Evidence DPH](dph.md) propojí přiznání s doklady, zálohami, odpočty a opravami.
-Prosincová služba uhrazená v lednu tak může vstoupit do prosincového přiznání a výnosů
-firmy, zatímco v peněžním toku a příjmech OSVČ se projeví v lednu.
-[Zahraniční software](../examples/scenare/dph-software.md) za 10 000 Kč přijde neplátce o 2 100 Kč dráž než plátce.
-Ze [tří služeb pro rakouskou firmu](../examples/scenare/dph-konzultace-eu.md) vstoupí do obratu jen projekt pražského bytu.
+Co už spočítáte, ukazují příklady [mezd a dohod](vstup/prijmy.md#více-vztahů-a-dpč), [daně firmy](dppo.md)
+a [DPH z dokladů](dph.md).
 
 ## Jak propojit výpočty
 
@@ -66,21 +20,6 @@ a kdy se skutečně zaplatila.
   3,47 s. Jde o mediány tří místních běhů příkazu `sro` z 15. 12. 2026.
 - **Důkaz v Leanu platí za uvedených předpokladů.** Výsledky prověřujeme také na
   [vnějších příkladech](overeni.md#vnější-případy). Omezení zapisujeme do [hranic modelu](hranice-modelu.md).
-
-## CzViews
-
-Při volbě mezi mzdou a výplatou zisku se může změnit osobní daň, i když pro uživatele vyjde nejlépe
-stále stejná možnost. Chceme proto umět odpovědět na dvě otázky. O kolik změní výklad výsledek?
-Změní také rozhodnutí při daném cíli?
-
-[CzViews](rozhodnuti/0025-2026-12-20-czviews.md) odpovídá na první otázku u
-[dvou skupin derivátů](../examples/scenare/vyklady.md) v jednom roce. Lze oddělit dopad seskupení
-od formulářových korekcí a vrátit se k původním dokladům.
-U [společníka tří firem](propojene-scenare.md#změní-výklad-výběr-firmy) zjistíme i to, kdy výklad změní vítěze.
-Z [vypořádání kontraktů](kontrakty.md) zjistíme dopad společného druhu s kryptoaktivy, roku platby
-i zacházení s prémií u konkrétních akcií. Posouzení pro jednotlivé obchody zůstává otevřené.
-U [zahraničního zápočtu](../examples/scenare/zapocet.md) porovnáme zaokrouhlení za jednotlivé státy,
-včetně případu, kdy se zápočet změní a výsledná daň zůstane stejná.
 
 ## Jak vybrat další rozšíření
 

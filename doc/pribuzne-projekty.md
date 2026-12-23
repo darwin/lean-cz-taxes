@@ -59,4 +59,4 @@ a v [ověření proti otevřeným kalkulačkám](overeni.md#otevřené-kalkulač
 [OpenFisca Czechia](https://github.com/vlki/openfisca-czechia) v testech za leden 2026
 [porovnává obě možnosti](https://github.com/vlki/openfisca-czechia/blob/9ed947e8c008ecc9abdbdc0dfb43564a75746a02/openfisca_czechia/tests/pracovni_prijmy_osob/scenare_vice_zamestnani.yaml#L33-L70)
 pro odměny 7 000 a 6 000 Kč. Spusťte si [obdobný scénář](../examples/scenare/prace.md) se dvěma odměnami
-po 6 000 Kč a porovnejte [lednovou výplatu s ročním výsledkem](rozvoj.md#a-mzdy-a-dohody).
+po 6 000 Kč a porovnejte [lednovou výplatu s ročním výsledkem](vstup/prijmy.md#více-vztahů-a-dpč).

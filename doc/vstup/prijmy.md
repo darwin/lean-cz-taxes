@@ -52,10 +52,17 @@ pojistné z něj tabulka nepočítá.
 ### Více vztahů a DPČ
 
 Pro souběhy, DPČ nebo část měsíce použijte místo všech tří polí `zamestnani`, `mzdyPoMesicich` a `dpp`
-[rozpis jedné osoby](../../examples/scenare/prace.md). V příkladu má stejný plátce dvě DPP po
-6 000 Kč. V lednu srazí pojistné 1 392 Kč, čistá odměna je 8 808 Kč a náklad 16 056 Kč.
-U dvou různých plátců vyjde čistá odměna dvakrát 5 100 Kč. Roční rozdíl záleží i na tom,
-zda srážky zahrnete do přiznání.
+[rozpis jedné osoby](../../examples/scenare/prace.md). V příkladu dostane zaměstnanec v lednu 2026
+navíc dvě odměny po 6 000 Kč na DPP bez prohlášení. Zdravotní minimum už pokrývá mzda.
+
+| Dvě dohody | Pojistné zaměstnance | Čistá odměna v lednu | Náklady plátců dohod |
+| --- | ---: | ---: | ---: |
+| U stejného plátce | 1 392 Kč | 8 808 Kč | 16 056 Kč |
+| U dvou plátců | 0 Kč | 10 200 Kč | 12 000 Kč |
+
+Za celý rok to vychází obráceně. U stejného plátce pokryje daň sleva na poplatníka. U dvou plátců zůstávají
+srážky 1 800 Kč mimo přiznání a zaměstnanci zbude o 408 Kč méně. Volba
+[zahrnout srážku](#zahrnutí-srážky-do-přiznání) mění daň, pojistné je v obou volbách stejné.
 
 Následující příklad s DPČ bez sjednané částky uložte jako [přímý JSON](../vstup.md#částky-a-kontrola-vstupu).
 Spustíte ho třeba příkazem `model/.lake/build/bin/berne-model ~/moje-dane/prace.json`. Blok `berne` v Markdownu hodnotu

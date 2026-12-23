@@ -6,6 +6,7 @@ Proč [oddělujeme úpravy podle formulářů od výpočtu podle zákona](0011-2
 Kdy [můžeme porovnat dvě varianty](0013-2026-12-12-uplnost-vstupu.md), i když některé údaje chybějí?
 Každý záznam vysvětluje, proč jsme zvolili daný postup, jaké další možnosti jsme zvažovali
 a co z rozhodnutí plyne pro práci s modelem.
+Rozhodnutí 0001 až 0016 jsme sepsali zpětně 15. 12. 2026 podle historie Gitu a projektových rozhovorů.
 
 ## Přehled rozhodnutí
 
@@ -50,20 +51,6 @@ a co z rozhodnutí plyne pro práci s modelem.
 | 0037 | 2026-12-22 | [Evidence nálezů v odkazech mezi ustanoveními](0037-2026-12-22-odkazy-ustanoveni.md) |
 | 0038 | 2026-12-22 | [Daň ze služeb ze zahraničí](0038-2026-12-22-prijate-sluzby.md) |
 | 0039 | 2026-12-22 | [Služby přes hranice](0039-2026-12-22-sluzby-pres-hranice.md) |
-
-## Jak vznikla první sada
-
-Rozhodnutí 0001 až 0016 jsme sepsali zpětně 15. 12. 2026 podle projektových rozhovorů,
-historie Gitu a dnešní struktury kódu. Každé rozhodnutí jsme zařadili podle prvního
-commitu uvedeného v oddílu Historie. První dvě pocházejí ze stejné revize.
-Text zachycuje dnešní podobu rozhodnutí a v historii uvádíme i pozdější změny.
-
-Rozhovory z 12. 12. objasnily například volbu výchozího režimu korekcí a požadavek,
-aby se ke scénáři mohl vrátit jiný agent. Z rozhovoru z 13. 12. vychází práce s EPO
-v obou směrech. U starších rozhodnutí jsme důvody rekonstruovali také z popisů chyb
-v Gitu. Uvedené alternativy proto zahrnují i zpětné srovnání možností.
-
-Rozhodnutí 0017 o verzování scénářů vzniklo při zavedení této sbírky.
 
 ## Kdy zapsat rozhodnutí
 

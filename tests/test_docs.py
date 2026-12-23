@@ -427,7 +427,7 @@ class DocumentationTests(TerminalCase):
                    *(transfer[k] for k in ("zeZisku", "zMajetku", "srazka", "ciste")))
 
     def test_payroll_table(self):
-        article = (ROOT / "doc/rozvoj.md").read_text(encoding="utf-8")
+        article = (ROOT / "doc/vstup/prijmy.md").read_text(encoding="utf-8")
         output = self.execute([ROOT / "berne", "spocitej", "examples/scenare/prace.md", "--json"])
         same, different = json.loads(output)["varianty"]
         for label, variant in (("U stejného plátce", same), ("U dvou plátců", different)):
@@ -454,11 +454,10 @@ class DocumentationTests(TerminalCase):
         company = json.loads(self.execute([MODEL_BIN, "dppo", "examples/dppo.json"]))
         settlement = company["vyuctovani"]
         self.assertEqual(settlement["lhuta"]["den"], "2027-08-02")
-        for page in ("dppo", "rozvoj"):
-            article = (ROOT / f"doc/{page}.md").read_text(encoding="utf-8")
-            for value in (company["zaklad"], company["dan"], settlement["doplatek"]):
-                self.assertIn(money(value), article)
-            self.assertIn("2. srpna 2027", article)
+        article = (ROOT / "doc/dppo.md").read_text(encoding="utf-8")
+        for value in (company["zaklad"], company["dan"], settlement["doplatek"]):
+            self.assertIn(money(value), article)
+        self.assertIn("2. srpna 2027", article)
 
     def test_parser(self):
         prose = "Text\n[Dva\nřádky](a.md) a [další](b.md)\n\n[Začátek\n```\n[Kód](c.md)\n```\nkonec](d.md)"

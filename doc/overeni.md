@@ -242,7 +242,6 @@ a shodu přehledu s názvy souborů, daty a titulky v pořadí podle čísla.
 U scénářů a podkladů v `examples/` a `tests/fixtures/` kontrolujeme výslovnou [verzi zápisu](scenare.md#verze-zápisu).
 Uvedené názvy příkazů a dlouhých voleb `./berne` porovnáváme s parserem CLI také v běžném textu
 a ukázkách shellu bez jejich spuštění. Nabídku šablon kontrolujeme proti souborům a [návodu](podklady.md).
-[Revize dokumentace z 19. 12. 2026](revize-2026-12-19.md) uvádí konkrétní zjištění i meze kontrol.
 
 [Přehled příkazů](prikazy.md) má dvě generované tabulky. [Generátor](../tests/command_reference.py)
 spustí příkazy nad syntetickými scénáři z hlavičky první tabulky. Pomlčku doplní jen při známém
@@ -270,7 +269,7 @@ obě varianty [korekce výdajů](halere.md),
 [nalezené tržby](nastroje.md#zpětný-výpočet) a [skok odvodů](nastroje.md#průběh-odvodů-přes-rozsah-příjmu).
 Poslední dva příkazy mají vlastní značku `<!-- overit: cil -->` a `<!-- overit: skok -->`, aby kontrola
 porovnala výsledek i s tabulkou a částkami v textu.
-S výpočtem se porovnávají i [odměny ze dvou DPP](rozvoj.md), [vyúčtování firmy](dppo.md)
+S výpočtem se porovnávají i [odměny ze dvou DPP](vstup/prijmy.md#více-vztahů-a-dpč), [vyúčtování firmy](dppo.md)
 a [dvě cenové varianty po registraci k DPH](dph.md).
 Testy scénářů založí přes `zaloz` každou [šablonu](podklady.md) pro všechny nabízené roky.
 Ověří otazníky i výpočet po doplnění syntetických částek.

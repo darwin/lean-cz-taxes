@@ -1,6 +1,6 @@
 # Backlog
 
-[Proč v tomto pořadí](doc/rozvoj.md) · [Připraveno](#připraveno) · [K posouzení](#k-posouzení) · [Placené zdroje](#placené-zdroje) · [Sledovat](#sledovat) · [Plánováno](#plánováno) · [Správa položek](#správa-položek)
+[Jak vybíráme](doc/rozvoj.md#jak-vybrat-další-rozšíření) · [Připraveno](#připraveno) · [K posouzení](#k-posouzení) · [Placené zdroje](#placené-zdroje) · [Sledovat](#sledovat) · [Plánováno](#plánováno) · [Správa položek](#správa-položek)
 
 ## Připraveno
 
