@@ -77,6 +77,8 @@ Předpoklady jednotlivých funkcí označuje v kódu komentář `-- MODEL:`.
   a mimořádné odpisy připouštíme už při pořízení v tomto roce podle
   [čl. XII bodů 14 a 16 zákona č. 609/2020 Sb.](../sources/esbirka/sb-2020-609/2021-01-01.md).
 
+<a name="rok-2021"></a><a name="rok-2022"></a><a name="rok-2023"></a><a name="rok-2024"></a>
+
 ## Roky 2021 až 2024
 
 - **2021** · Vyšší zvýhodnění na druhé a další dítě zavedl během roku

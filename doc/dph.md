@@ -22,6 +22,9 @@ dokončení služby. Jak se liší možnosti po úhradě dodavateli a finanční
 | Zachovám koncovou cenu | 12 100 | 2 100 | 840 | 1 260 | 6 000 |
 | Zachovám cenu bez daně | 14 641 | 2 541 | 840 | 1 701 | 8 100 |
 
+<a name="obrat-v-roce-2020"></a><a name="obrat-v-roce-2021"></a><a name="obrat-v-roce-2022"></a>
+<a name="obrat-v-roce-2023"></a><a name="obrat-v-roce-2024"></a>
+
 ## Obrat v letech 2020 až 2024
 
 Do roku 2024 rozhoduje obrat za nejvýše dvanáct po sobě jdoucích měsíců. Neplátce proto k prvnímu roku evidence
