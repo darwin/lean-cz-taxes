@@ -1169,6 +1169,42 @@ varianta A
         ledger, = json.loads(self.cli("dph", long, "--json"))["varianty"]
         self.assertEqual([e["druh"] for e in ledger["nakupy"][0]["udalosti"]], ["konecRoku", "samovymereni"])
 
+    def test_crowns_need_crown_currency(self):
+        """Kc u castky v mene dokladu odmitneme i po zdedeni, v CSV, u platby a u opravy."""
+        event = """rok 2026
+varianta A
+    investicniVypis.udalosti.d:
+        mena = EUR
+        castka = 1 000
+        castkaKc = 25 000 Kč
+        kurz = 25 Kč"""
+        sale = """rok 2026
+varianta A
+    dph.prodeje.p:
+        mena = EUR
+        cena = 2000
+        platby.z.castka = 500
+        platby.z.castkaKc = 12 500 Kč
+    dph.opravy.o:
+        puvodni = p
+        zaklad = 100"""
+        crowns = event.replace("EUR", "CZK").replace("1 000", "1 000 Kč")
+        for body in (event, sale, crowns):
+            compile_document(self.write(body))
+        for body, line in ((event.replace("1 000", "1 000 Kč"), 8), (sale.replace("2000", "2000 Kč"), 8),
+                           (sale.replace("500\n", "500 Kč\n", 1), 9), (sale.replace("= 100", "= 100 Kč"), 13),
+                           (event + "\nvarianta B z A\n    investicniVypis.udalosti.d.castka = 900 Kč", 12),
+                           (crowns + "\nvarianta B z A\n    investicniVypis.udalosti.d.mena = EUR", 8)):
+            with self.subTest(body=body), self.assertRaisesRegex(ScenarioError, "v měně EUR. Zadejte ji bez Kč") as error:
+                compile_document(self.write(body))
+            self.assertEqual(error.exception.issues[0]["radek"], line)
+        table = self.root / "dividendy.csv"
+        table.write_text("id;mena;castka;srazka\nd;EUR;1000;150 Kč\n", encoding="utf-8")
+        with self.assertRaisesRegex(ScenarioError, "v měně EUR") as error:
+            compile_document(self.write("rok 2026\nvarianta A\n    investicniVypis.udalosti = csv dividendy.csv"))
+        issue, = error.exception.issues
+        self.assertEqual((issue["soubor"], issue["radek"], issue["sloupec"]), ("dividendy.csv", 2, 4))
+
     def test_order_changes_and_removals(self):
         path = self.write('''rok 2026
 varianta "A"

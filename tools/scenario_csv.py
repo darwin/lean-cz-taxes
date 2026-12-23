@@ -7,7 +7,7 @@ import re
 
 from scenario_names import field_value
 from scenario_reader import Source, read_local, reference
-from scenario_values import AMOUNT, FLAGS, KEY, PATH, amount_text, calendar_date, finite_number, sequence, text_value
+from scenario_values import AMOUNT, FLAGS, KEY, PATH, amount_text, calendar_date, finite_number, in_crowns, sequence, text_value
 
 
 CSV = re.compile(rf"csv\s+({PATH})")
@@ -84,7 +84,7 @@ def cell(column, text, site, key):
         value = sequence(text, site, key)
     else:
         value = text
-    return value, replace(site, status=status)
+    return value, replace(site, status=status, crowns=in_crowns(text))
 
 
 def table_rows(raw, name, table):

@@ -2,6 +2,12 @@
 
 ## 23. prosince 2026
 
+### Koruny u částky v cizí měně
+
+- Zápis `castka = 25 000 Kč` u platby s `mena = EUR` dříve prošel a výpočet částku ještě vynásobil kurzem. Nově ho
+  překladač odmítne, v Markdownu i v CSV. Totéž platí pro doklady DPH, zůstatky a zahraniční platby v propojeném plánu.
+  Zkontrolujte starší scénáře, ve kterých jste jednotku u cizí měny uvedli. [Zápis částek](doc/scenare.md#ruční-zápis)
+
 ### Srozumitelnější hlášky
 
 - Když by firma skončila ve ztrátě, [srovnání OSVČ a s.r.o.](doc/plany.md#osvč-nebo-sro) napíše, proč výplata z firmy

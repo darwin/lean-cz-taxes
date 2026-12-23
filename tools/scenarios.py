@@ -428,6 +428,45 @@ SURVEY = re.compile(rf"prozkoumej\s+({TITLE})\s+z\s+({TITLE})")
 SURVEY_OPTIONS = {"subjekt", "cil", "seskupitPodle", "kandidati", "firmy", "minimalniPrirustek"}
 
 
+# Castky v mene dokladu. Prepocet na koruny ma vlastni pole castkaKc nebo srazkaKc.
+IN_CURRENCY = {"castka", "srazka", "pocatek", "konec", "prijmy", "vydaje", "cena", "vedlejsi", "sleva", "zaklad"}
+
+
+def entered(part, by_name, path):
+    """Hodnota zadana v teto vrstve nebo v nejblizsim zakladu, ktery ji uvadi."""
+    steps = re.findall(r"[^.\[\]]+", path)
+    while part:
+        for i in range(len(steps), 0, -1):
+            if found := part.inputs.entries.get(".".join(steps[:i])):
+                value = found[0]
+                try:
+                    for step in steps[i:]:
+                        value = value[int(step) if isinstance(value, list) else step]
+                    return value
+                except (LookupError, TypeError, ValueError):
+                    break
+        part = by_name.get(part.base)
+    return None
+
+
+def check_currency(part, by_name):
+    """Castku s Kc u dokladu v cizi mene by vypocet bez upozorneni vynasobil kurzem."""
+    sites = detailed(part.sources)
+    for key, site in sites.items():
+        row, _, name = key.rpartition(".")
+        if not site.crowns or name not in IN_CURRENCY:
+            continue
+        # Platba a rocni cast maji menu dokladu, oprava menu opravovaneho dokladu.
+        owners = [re.sub(r"\.(platby|rocniCasti)(\.\w+|\[\d+\])$", "", row)]
+        if ledger := re.fullmatch(r"(.*\bdph)\.opravy(?:\.\w+|\[\d+\])", row):
+            original = entered(part, by_name, row + ".puvodni")
+            owners = [f"{ledger[1]}.{table}.{original}" for table in ("prodeje", "nakupy")]
+        for owner in owners:
+            currency = owner + ".mena" in sites and entered(part, by_name, owner + ".mena")
+            if currency and currency not in ("CZK", "?"):
+                raise site.error(f"Částka je v měně {currency}. Zadejte ji bez Kč.", key)
+
+
 def survey_data(section):
     options = section.options.as_object()
     choices = [{"pole": k, "hodnoty": v} for k, (v, _) in section.inputs.entries.items()]
@@ -748,6 +787,7 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
             data["varianty"].append({"nazev": part.name, **reference,
                                      **({"udaje": values} if document.linked else values)})
         part.sources = {**part.inputs.sources(inherited), **part.sources}
+        check_currency(part, by_name)
         if not series:
             part.vat_names = row_names(part.sources, base)
             if base:

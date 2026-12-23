@@ -41,6 +41,11 @@ def amount_text(match):
     return "".join(match[1].split()).replace("_", "").replace(",", ".")
 
 
+def in_crowns(text):
+    """Jednotku si pamatujeme u mista zapisu. Do vstupu modelu jde jen cislo."""
+    return text.endswith("Kč") and bool(AMOUNT.fullmatch(text))
+
+
 def unique_object(items):
     result = {}
     for key, value in items:
@@ -223,4 +228,4 @@ def assigned_value(match, site, key):
         raise at.error("Doplňte hodnotu nebo ? pro chybějící údaj.", key)
     if match[2] == ":":
         return sequence(value, at, key), site
-    return literal(value, at, key), site
+    return literal(value, at, key), replace(site, crowns=in_crowns(value))

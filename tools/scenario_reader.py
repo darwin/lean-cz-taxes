@@ -54,6 +54,7 @@ class Source:
     children: tuple = ()
     spelling: str = ""
     aliases: tuple = ()
+    crowns: bool = False
 
     def annotation(self):
         result = {}

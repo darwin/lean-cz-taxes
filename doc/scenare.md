@@ -154,6 +154,8 @@ rozbalení zkratek i místo, odkud se převzaly.
 | Pravdivostní hodnota | `ano` pro souhlas, `ne` pro nesouhlas. Vložený objekt JSON vyžaduje `true` a `false`, obě hodnoty platí i mimo něj. |
 | Text | `zarazeni = Servis počítače`, `zarazeni = "Servis počítače"` |
 
+Jednotku `Kč` pište jen u částek v korunách. U dokladu, platby nebo zůstatku v jiné měně (`mena`) ji překladač odmítne.
+
 Datum bez uvozovek musí existovat v kalendáři. Do JSON se převede na `RRRR-MM-DD`. Překladač uchová
 desetinné hodnoty přesně. Zda konkrétní pole přijímá haléře, zkontroluje model.
 
