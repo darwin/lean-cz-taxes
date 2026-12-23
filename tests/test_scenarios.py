@@ -658,6 +658,17 @@ varianta "Test #1"  # poznámka
         path.write_text("```berne-model\nrok 2026\n```\n", encoding="utf-8")
         with self.assertRaisesRegex(ScenarioError, r"Chybí blok berne\.$"):
             compile_document(path)
+        # Blok, ktery by se jinak bez upozorneni vynechal. Ukazka v delsi ohradce zustava cizi.
+        valid = "```berne\nrok 2026\nvarianta A\n    zamestnani = 600000\n```\n\n"
+        for tag in ("Berne", "BERNE", "berne,", "{berne}", "{.berne}", "Dane"):
+            path.write_text(valid + f"```{tag}\nvarianta B z A\n```\n", encoding="utf-8")
+            with self.subTest(tag=tag), self.assertRaisesRegex(ScenarioError, "plán.md:7:1: .*označte přesně berne"):
+                compile_document(path)
+        path.write_text(valid + "- Změna\n\n    ```berne\n    varianta B z A\n    ```\n", encoding="utf-8")
+        with self.assertRaisesRegex(ScenarioError, "plán.md:9:1: .*nejvýše třemi mezerami"):
+            compile_document(path)
+        path.write_text(valid + "~~~~markdown\n```Berne\n    ```berne\n~~~~\n", encoding="utf-8")
+        self.assertEqual(len(compile_document(path).sections), 1)
 
     def test_question_marks_are_not_zero(self):
         self.write("  odpocty.uroky = ?", "sdilene/uver.md")

@@ -114,9 +114,9 @@ si zvolíte sami. [Katalog](gramatika/v1.md#názvy-polí-a-voleb) ukáže i dosa
 Ve [výsledném JSON pro skripty](vystup.md#co-předat-dalšímu-programu) zůstávají bez této volby původní názvy.
 
 - Dokument je v UTF-8. Označte blok kódu třemi zpětnými apostrofy a slovem `berne`.
-  Přípustné jsou také vlnovky. Na poslední řádek bloku napište jen tři stejné znaky ohrádky.
-  Překladač čte bloky shora dolů. Nový blok pokračuje v poslední variantě nebo roce.
-  Odsazení určuje [skupiny polí](#skupiny-polí) a [řádky seznamů](#seznamy-objektů).
+  Přípustné jsou také vlnovky. Na poslední řádek bloku napište jen tři stejné znaky ohrádky. Ohrádku odsaďte nejvýše
+  třemi mezerami. Blok se čte i uvnitř komentáře HTML, vyřazené řádky proto označte `#`. Překladač čte bloky shora dolů.
+  Nový blok pokračuje v poslední variantě nebo roce. Odsazení určuje [skupiny polí](#skupiny-polí) a [řádky seznamů](#seznamy-objektů).
   Za `#` mimo uvozovky je komentář.
 - Jednu variantu otevírá `varianta Název`. Název musí být v dokumentu jedinečný.
   Rok je povinný i u jediného výpočtu. U DPFO lze za `rok 2026` před první variantou uvést

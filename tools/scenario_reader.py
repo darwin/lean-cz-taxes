@@ -88,8 +88,14 @@ GROUP = re.compile(rf"({FIELD})\s*:")
 REMOVE = re.compile(rf"odeber\s+({FIELD})")
 ITEM = re.compile(r"-[ \t]+(.+)", re.S)
 FENCE = re.compile(r" {0,3}(`{3,}|~{3,})(.*)")
+INDENTED = re.compile(r"\s+(`{3,}|~{3,})\s*(\S+).*")
 SCENARIO_TAG = "berne"
 LEGACY_TAG = "dane"
+
+
+def known_tag(word):
+    """Preklep ve znacce by jinak cely blok bez upozorneni vynechal."""
+    return re.sub(r"[^a-z]", "", word.casefold()) in (SCENARIO_TAG, LEGACY_TAG)
 
 
 def blocks(text, name):
@@ -110,6 +116,10 @@ def blocks(text, name):
                     if len(words) > 1:
                         raise opened.error(f"Za značkou {tag} už nic neuvádějte.")
                     found = True
+                elif words and known_tag(words[0]):
+                    raise Source(name, number).error(f"Blok scénáře označte přesně {SCENARIO_TAG}, malými písmeny.")
+            elif (hidden := INDENTED.fullmatch(line)) and known_tag(hidden[2]):
+                raise Source(name, number).error(f"Blok {SCENARIO_TAG} odsaďte nejvýše třemi mezerami.")
             continue
         if marker and marker[1].startswith(fence) and not marker[2].strip():
             if opened:
