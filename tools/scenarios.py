@@ -10,7 +10,7 @@ from model_cli import money_json, run_model
 from scenario_names import dictionary, field_path, field_value, input_names, leading_name, person
 from scenario_reader import ASSIGN, REMOVE, ScenarioError, Source, read_files, read_local, reference, statement_error
 from scenario_values import KEY, LABEL, PATH, TITLE, assigned_value, text_value
-from scenario_csv import CSV, YEAR_TABLES, import_csv
+from scenario_csv import CSV, PARENTS, YEAR_TABLES, import_csv
 from scenario_vat import ROW, lower_tables, named_path, row_names, standalone
 from years import YEARLY, carry_interest
 
@@ -428,6 +428,7 @@ SURVEY = re.compile(rf"prozkoumej\s+({TITLE})\s+z\s+({TITLE})")
 SURVEY_OPTIONS = {"subjekt", "cil", "seskupitPodle", "kandidati", "firmy", "minimalniPrirustek"}
 
 
+BROKER_ROW = re.compile(rf"((?:{KEY}\.)?broker\.\w+\.{KEY})\.(\w+)")
 # Castky v mene dokladu. Prepocet na koruny ma vlastni pole castkaKc nebo srazkaKc.
 IN_CURRENCY = {"castka", "srazka", "pocatek", "konec", "prijmy", "vydaje", "cena", "vedlejsi", "sleva", "zaklad"}
 
@@ -465,6 +466,16 @@ def check_currency(part, by_name):
             currency = owner + ".mena" in sites and entered(part, by_name, owner + ".mena")
             if currency and currency not in ("CZK", "?"):
                 raise site.error(f"Částka je v měně {currency}. Zadejte ji bez Kč.", key)
+
+
+def check_links(part):
+    """Poplatek v CSV musi odkazovat na udalost zadanou ve vypisu nebo v zakladu."""
+    links = {key: site for key, site in part.inputs.csv_links.items() if ".broker." in "." + key}
+    present = {match[1] for key in part.sources if links
+               and (match := BROKER_ROW.match(key)) and match[2] not in PARENTS}
+    for key, site in links.items():
+        if key not in present:
+            raise site.error("K této položce chybí událost se stejným ID.", key)
 
 
 def survey_data(section):
@@ -788,6 +799,7 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
                                      **({"udaje": values} if document.linked else values)})
         part.sources = {**part.inputs.sources(inherited), **part.sources}
         check_currency(part, by_name)
+        check_links(part)
         if not series:
             part.vat_names = row_names(part.sources, base)
             if base:

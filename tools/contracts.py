@@ -100,6 +100,11 @@ def reconcile(entries, notes=None, *, comparing=False):
     return entries
 
 
+def readable(message):
+    """Vypis pro cloveka uvadi pole pod nazvem ze scenare. Vnitrni cesta zustava v JSON."""
+    return message.replace("$.broker", "investicniVypis")
+
+
 def broker_message(message, entries, index, owner, series):
     """Samostatna kontrola zacina v $.broker. Kazde hlaseni spojime s jeho vlastnim polem."""
     def locate(line):
@@ -129,11 +134,11 @@ def skipped_message(item, entries, index, owner, series):
     reason = item["duvod"]
     if not reason.startswith("$."):
         event, sep, _ = reason.partition(": ")
-        if sep and event in item["udalosti"]:
+        if sep and event.partition(".")[0] in item["udalosti"]:
             reason = "$.broker.kontrakty." + reason
         else:
             reason = "$.broker.kontrakty: " + reason
-    return broker_message(f"{reason} (kontrakt {item['kontrakt']}).", entries, index, owner, series)
+    return broker_message(f"{reason.rstrip('.')} (kontrakt {item['kontrakt']}).", entries, index, owner, series)
 
 
 def checks(data, notes, subjects, *, include_cash=False, strict_errors=None):
@@ -196,8 +201,7 @@ def cash_lines(cash):
         kinds = " + ".join(row["druhy"]) if "druhy" in row else row["druh"]
         yield (f"  {row['ucet']} · {row['mena']} · {kinds} · součet {row['vypocteno']} "
                f"· výpis {row['castka']} · rozdíl {row['rozdil']}")
-    yield from cash["chyby"]
-    yield from cash["kPosouzeni"]
+    yield from map(readable, cash["chyby"] + cash["kPosouzeni"])
 
 
 def inspect(document, args):
@@ -208,7 +212,8 @@ def inspect(document, args):
     except ValueError as error:
         raise document.model_error(error) from None
     if not result:
-        raise ValueError("U vybrané osoby zadejte investicniVypis.kontrakty nebo investicniVypis.zustatky.")
+        who = "U vybrané osoby zadejte" if args.subjekt else "Zadejte"
+        raise ValueError(f"{who} investicniVypis.kontrakty nebo investicniVypis.zustatky.")
     if errors:
         raise ScenarioError(*(issue for message in dict.fromkeys(errors)
                              for issue in document.model_error(message).issues))
@@ -232,7 +237,7 @@ def inspect(document, args):
                 trace = " → ".join(f"{r['udalost']} ({r['zbyva']})" for r in p["prubeh"])
                 lines.append(f"    Zůstatky · {trace} · k {date} zbývá {balance}")
         for skipped in row["vynechane"]:
-            lines.append(f"  Vynecháno {skipped['kontrakt']} ({', '.join(skipped['udalosti'])}) · {skipped['duvod']}")
+            lines.append(f"  Vynecháno {skipped['kontrakt']} ({', '.join(skipped['udalosti'])}) · {readable(skipped['duvod'])}")
         lines.append(f"  Dílčí tok {row['dilciTok']} · celkem neurčeno" if row["celkem"] is None
                      else f"  Celkem {row['celkem']}")
     return "\n".join(lines)

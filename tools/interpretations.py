@@ -274,14 +274,14 @@ def decision_lines(goal):
 
 def survey_sections(result):
     from linked_report import best
-    from contracts import cash_lines
+    from contracts import cash_lines, readable
     for audit in result.get("neuplneKontrakty", []):
         lines = [f"Dílčí pohyby kontraktů {money(audit['dilciTok'])} · celková daň neurčena"]
         if audit.get("prubezny"):
             lines.insert(0, f"Průběžný výpis do {audit['vypisDo']}")
         if "hotovost" in audit:
             lines.extend(cash_lines(audit["hotovost"]))
-        lines.extend(f"Vynecháno {row['kontrakt']} ({', '.join(row['udalosti'])}) · {row['duvod']}"
+        lines.extend(f"Vynecháno {row['kontrakt']} ({', '.join(row['udalosti'])}) · {readable(row['duvod'])}"
                      for row in audit["vynechane"])
         yield f"{audit['rok']} · {audit['nazev']} · {audit['subjekt']}", lines
     for summary in result.get("zavery", []):

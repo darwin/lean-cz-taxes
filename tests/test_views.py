@@ -758,6 +758,20 @@ class ContractTests(ScenarioCase):
         a, b = json.loads(self.cli("kontrakty", path, "--json"))["varianty"]
         self.assertEqual((a["celkem"], b["celkem"]), (60000, 57500))
         self.assertEqual(b["puvod"]["broker.kontrakty.prodej.castka"]["soubor"], "plan.md")
+        events, fees = [self.root / "kontrakty" / name for name in ("udalosti.csv", "poplatky.csv")]
+        original = events.read_text()
+        events.write_text(original.replace("koupe;opce;kupniOpce;dlouha;otevreni;2026-03-02;2026-03-02;2026-03-03;2026-03-03;1;",
+                                           "koupe;opce;kupniOpce;dlouha;otevreni;2026-03-02;2026-03-02;2026-03-03;2026-03-03;2;"))
+        # Duvod vyrazeni ukaze na bunku udalosti a ve vypisu pouzije nazev ze scenare.
+        self.assertIn("kontrakty/udalosti.csv:2:1: ", self.cli("kontrakty", path, "--striktni", error=True))
+        events.write_text(original.replace(";25;1;796;", ";;1;796;"))
+        text = self.cli("kontrakty", path)
+        self.assertIn("investicniVypis.kontrakty.koupe.kurz: chybí číslo", text)
+        self.assertNotIn("$.", text)
+        events.write_text(original)
+        fees.write_text(fees.read_text().replace(";koupe;", ";nakup;"))
+        with self.assertRaisesRegex(ValueError, r"poplatky.csv:2:2: .*chybí událost se stejným ID"):
+            compile_document(path)
 
     def test_incomplete(self):
         for key, update, message in [("koupe", None, "otevření"), ("prodej", None, "uzavření"),
