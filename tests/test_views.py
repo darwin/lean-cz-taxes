@@ -1206,6 +1206,25 @@ class PeriodTests(ScenarioCase):
         with self.assertRaisesRegex(ValueError, "2026 · neznámý výklad"):
             calculate(self.data, False, "dan", True)
 
+    def test_expired_premium(self):
+        """Cena drzeneho prava ceka na vyporadani. Pokusy, ktere propadlou premii uplatni, ji daji do roku expirace."""
+        rows = dict(o=event("call", "otevreni", "2025-11-10", 30000, "vydaj", "call", "dlouha"),
+                    x=event("call", "expirace", "2026-02-20", 0, "zadny", "call", "dlouha"))
+        for who, key in ((self.opening, "o"), (self.closing, "x")):
+            who["broker"].update(kontrakty={key: rows[key]}, dalsiZbytkove=dict(prijmy=100000, vydaje=0))
+        result = calculate(self.data, False, "dan", True)
+        taxes = {}
+        for b in result["vetve"]:
+            taxes.setdefault(b["id"].rpartition(".")[2], []).append(b["hodnota"])
+        self.assertEqual(taxes, dict(mechanism=[74160, 74160], portfolio=[74160, 74160], closure=[74160, 74160], expiry=[74160, 69660]))
+        # Samostatne pocitane roky daji totez, v prvnim je pozice jeste otevrena.
+        for year, events, more, tax in ((2025, dict(o=rows["o"]), dict(konecnePozice=dict(call=dict(mnozstvi=1, doklad="Výpis"))), 74160),
+                                        (2026, rows, {}, 69660)):
+            alone = dict(statement(events), dalsiZbytkove=dict(prijmy=100000, vydaje=0), **more)
+            doc = with_quotes(dict(rok=year, varianty=[dict(zamestnani=600000, broker=alone, volbaVykladu=dict(
+                kontrakty="derivatives.contracts.expiry"))]))[0]
+            self.assertEqual(doc["varianty"][0]["castky"]["danPoBonusu"], tax)
+
     def test_future(self):
         def row(day, reason, amount=0, direction="zadny"):
             return event("f", reason, day, amount, direction, "future", "dlouha")

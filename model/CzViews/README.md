@@ -12,9 +12,10 @@ Při dílčím uzavření ověřuje zůstatek. Věta `Event.divide_conserved` do
 platby i součtu poplatků. Při chybějících podkladech zachováme důvod a ID pozice.
 [Výklady plnění](Zdp/Dpfo/Contracts.lean) přiřazují události ke konkrétnímu roku a druhu.
 [Vypořádání akciemi](Zdp/Dpfo/Stock.lean) přiřazuje prémii k jediné dávce.
-Věty `premium_once`, `payments_preserved` a `allocation_conserved` ověřují výlučnost přiřazení,
-shodu částek a rozdělení mezi libovolný počet různých let pokrývajících všechny položky.
-[Ukázka](../../doc/kontrakty.md) vysvětluje dopady včetně dalších příjmů téhož druhu.
+Věty `premium_once`, `payments_preserved` a `allocation_conserved` ověřují výlučnost přiřazení, shodu částek a rozdělení
+mezi libovolný počet různých let pokrývajících všechny položky. Podle `settled_once` patří cena převedené opce, ve
+výkladech s propadlou prémií i cena propadlé, právě do jednoho roku. [Ukázka](../../doc/kontrakty.md) vysvětluje dopady včetně dalších příjmů
+téhož druhu.
 
 ## Celé koruny u zahraničního zápočtu
 

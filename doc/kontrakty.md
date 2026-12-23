@@ -226,8 +226,8 @@ potřebná plnění.
 | --- | --- |
 | `podlePlneni` | Převod práva sdílí bod 3 se zdanitelnými převody kryptoaktiv. Ztráta z futures zůstane zvlášť. Základ z těchto obchodů je 100 000 Kč a celková daň 72 510 Kč. |
 | `spolecnyDruh` | Kontrolní pokus společně omezí výdaje všech derivátů bez osvobození. Příspěvek je 60 000 Kč a daň 66 510 Kč. |
-| `podlePlneniSPropadlouPremii` | Při expiraci koupené opce navíc zkusí výdaj i bez přímého příjmu ve zbytkovém druhu. V prvních dvou větvích je takový výdaj vyřazen před omezením ztráty. |
-| `spolecneSPropadlouPremii` | Vedle skutečného převodu jiné opce ukáže dopad společného zdanitelného druhu i se započtením propadlé prémie. Jde o kontrolní pokus. |
+| `podlePlneniSPropadlouPremii` | V roce expirace koupené opce navíc zkusí výdaj i bez přímého příjmu ve zbytkovém druhu. V prvních dvou větvích je takový výdaj vyřazen před omezením ztráty. |
+| `spolecneSPropadlouPremii` | Vedle skutečného převodu jiné opce ukáže dopad společného zdanitelného druhu i se započtením propadlé prémie v roce expirace. Jde o kontrolní pokus. |
 
 U `podlePlneni` a `podlePlneniSPropadlouPremii` patří vznik závazku, protisměrný obchod bez převodu práva a konečná
 peněžní plnění do zbytkového druhu. V letech 2020 až 2023 jde o jiný příjem bez zvláštního osvobození. Tento druh má v
@@ -245,6 +245,11 @@ nelze v takové situaci spolehlivě určit.
 Při [převodu koupeného práva](derivaty.md#převod-koupeného-práva) se ve všech větvích cena a přiřazené
 poplatky uplatní v roce příjmu z převodu. Nákup za 100 000 Kč v roce 2025 a prodej za 150 000 Kč
 v roce 2026 tak přidají k základu druhého roku 50 000 Kč. Platby i jejich kurzy zůstanou v původních letech.
+
+Zapíšete-li stejný obchod jako protisměrné `uzavreni` bez převodu práva, zůstane cena v roce nákupu a k základu druhého
+roku přibude celých 150 000 Kč. K roku uzavření ji přiřadí jen `vRoceUzavreni`. Dokud je pozice otevřená, cena koupeného
+práva čeká na vypořádání. Po doplnění uzavření proto přepočítejte i rok nákupu. Propadlou prémii uplatní
+`podlePlneniSPropadlouPremii` a `spolecneSPropadlouPremii` v roce expirace.
 
 V [řadě let](../examples/scenare/premie.md) zadejte každou událost právě jednou. U jednoho kontraktu
 zachovejte ID, u propojené osoby také její ID. V jejím případě převezměte roční plány příkazem `prevezmi`. V každém roce

@@ -52,6 +52,8 @@
 
 ### Výpis od brokera
 
+- Výklady `podlePlneniSPropadlouPremii` a `spolecneSPropadlouPremii` uplatní prémii propadlé opce [v roce expirace](doc/kontrakty.md#přelom-let),
+  dříve v roce nákupu. Kdo počítal roky samostatně, o výdaj přišel. Obchody v jediném roce se nemění.
 - [Porovnání výkladů](doc/kontrakty.md#přelom-let) v řadě let nabídne i výklad, který se projeví jen v některém roce. Dříve ho vynechalo, i když pro
   celou řadu vycházel nejnižší. Uloženou volbu lze zapsat i do roku, ve kterém nic nemění.
 

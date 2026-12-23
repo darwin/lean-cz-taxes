@@ -139,8 +139,8 @@ ani průkaznost konkrétního poplatku tím nejsou rozhodnuty.
 V syntetickém příkladu za 100 000 Kč v roce 2025 nakoupíme právo, za 150 000 Kč je převedeme v roce 2026.
 Při roční mzdě 600 000 Kč v každém roce a bez dalších příjmů vychází daň 59 160 a 66 660 Kč.
 Dřívější postup ponechával ve větvích podle plnění a společného druhu náklad u platby v roce 2025.
-V roce 2026 pak vycházelo 81 660 Kč. Při protisměrném obchodu bez převodu, expiraci či vypořádání
-v akciích se výše popsaný předpoklad neuplatní.
+V roce 2026 pak vycházelo 81 660 Kč. Při protisměrném obchodu bez převodu, expiraci či vypořádání v akciích se výše
+popsaný předpoklad neuplatní. Prémii [propadlé opce](#propadlá-opce) pokusy přiřazují k roku expirace.
 
 ### Rok vypsané opce
 
@@ -206,7 +206,8 @@ v akciích se výše popsaný předpoklad neuplatní.
 bez příjmu nepřipustí výdaj proti jinému obchodu. [Taxero](https://taxero.cz/blog/opcni-obchody-zdaneni-cesko)
 započte ztrátu v roce expirace. Závěr NSS 1 Afs 37/2023-30 se týkal družstevního podílu a zvláštní úpravy
 § 10 odst. 6. Podporuje otázku vztahu k příjmu. Sám o propadlé prémii nerozhoduje.
-U spreadu je navíc třeba posoudit provázanost částí. Uznatelnost výdaje se posuzuje před omezením ztráty druhu.
+Oba pokusy s propadlou prémií proto výdaj uplatní v roce expirace. V roce nákupu ještě není jasné, zda k němu bude
+příjem. U spreadu je navíc třeba posoudit provázanost částí. Uznatelnost výdaje se posuzuje před omezením ztráty druhu.
 
 ### Co z toho plyne pro návrh
 
