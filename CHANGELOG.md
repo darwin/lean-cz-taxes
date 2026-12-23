@@ -19,6 +19,8 @@
 - Prodej podílu, splacený cenný papír a přijatý dar se v [řadě let](doc/vstup/roky.md) zdanily znovu v každém dalším
   roce. Nově platí jen ve svém roce, stejně jako skutečný `tok`. Starší řady s těmito údaji přepočítejte.
 - Zdravotní záloha z přehledu za rok s kratší činností vychází ze skutečného počtu měsíců, ne vždy z dvanácti.
+- [Rozdělení v domácnosti](doc/plany.md#rozdělení-v-domácnosti) u nulového podílu nepřičte pojistné OSVČ manželovi,
+  který sám nepodniká. Spolupráce proto dříve vycházela výhodněji, než byla. Výstup nově vyjmenuje chybějící pojistné.
 
 ### Srozumitelnější hlášky
 

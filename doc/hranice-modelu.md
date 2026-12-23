@@ -335,7 +335,9 @@ Vstupy · [Manžel a děti](vstup/rodina.md#manžel-a-děti)
   Střídání rodičů po měsících nezkouší. Úroky dělí jen třemi způsoby, které připouští § 15 odst. 4, a při rovném dílu
   zadá každému polovinu odpočtu po omezení v celých korunách dolů. Slevu na manžela a její podmínky přebírá ze vstupu
   každé osoby a nerozhoduje o ní. Podíl spolupráce zkouší jen v zadaných procentech a přípustnost podle § 13 nechává na
-  modelu. Zda dítě, bytová potřeba a spolupráce splňují zákonné podmínky, nástroj neposuzuje.
+  modelu. Při nulovém podílu manžel bez vlastní `osvc` nepodniká a jeho `pojistne` se nepoužije. Případné
+  [pojistné osoby bez zdanitelných příjmů](vstup/pojistne.md#zdravotní-pojistné-obzp) nástroj nepřidá. Zda dítě, bytová potřeba a spolupráce splňují zákonné
+  podmínky, nástroj neposuzuje.
 
 ## Roční daň a peněžní tok
 

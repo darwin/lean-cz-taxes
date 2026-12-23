@@ -376,7 +376,7 @@ class NameTests(ScenarioCase):
         wages = dict(pravidlaRoku=2025, prumernaMzda=50000, minimalniMzda=30000)
         self.assertEqual(estimate.backtest(dict(CZECH, odhad=wages)), estimate.backtest(dict(OLD, odhad=wages)))
         broken = dict(person, investicniVypis=dict(metodaKurzu="chyba"))
-        _, options = household.assess(household.read_household(dict(osoby=[dict(nazev="B"), broken])))
+        _, options, _ = household.assess(household.read_household(dict(osoby=[dict(nazev="B"), broken])))
         self.assertIn("$.osoby[1].investicniVypis.metodaKurzu", options[0]["chyba"])
         plan = share_lots.read_plan(dict(denProdeje="2026-04-15", varianta=broken, nakupy=[lot]))
         with self.assertRaises(ValueError) as error:

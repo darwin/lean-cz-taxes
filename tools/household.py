@@ -7,8 +7,9 @@ from pathlib import Path
 import re
 
 from cli_help import CliParser
-from model_cli import annual_options, money_json, run_model
+from model_cli import annual_only, annual_options, money_json, run_model
 from report import citation
+import review
 from scenario_names import convert_fields
 
 KEYS = {"rok", "korekce", "osoby", "deti", "uroky", "spoluprace"}
@@ -16,7 +17,18 @@ INTEREST = ("uroky", "urokyMesicu", "urokyStare", "urokyStareMesicu", "urokyDoma
 EQUAL = "rovným dílem"
 
 
+def household_children(data):
+    """Dite se zapise objektem jako v rocnim zadani, nebo jen priznakem ztpp."""
+    children = data.get("deti", [])
+    if not isinstance(children, list) or not all(isinstance(c, (dict, bool)) for c in children):
+        raise ValueError("deti musí být seznam objektů s poli ztpp a mesice, nebo hodnot true a false pro ztpp")
+    return [{"ztpp": c} if isinstance(c, bool) else c for c in children]
+
+
 def read_household(data):
+    if not isinstance(data, dict):
+        raise ValueError("vstup musí být objekt s polem osoby")
+    annual_only(data)
     unknown = set(data) - KEYS
     if unknown:
         raise ValueError(f"neznámé klíče: {', '.join(sorted(unknown))}")
@@ -24,8 +36,11 @@ def read_household(data):
     if not isinstance(people, list) or len(people) != 2 or not all(isinstance(p, dict) for p in people):
         raise ValueError("osoby musí být seznam dvou variant")
     people = [convert_fields(person, "varianta", f"$.osoby[{i}]") for i, person in enumerate(people)]
-    children, interest, cooperation = data.get("deti", []), data.get("uroky"), data.get("spoluprace")
+    children, interest, cooperation = household_children(data), data.get("uroky"), data.get("spoluprace")
     for i, person in enumerate(people):
+        for key in ("osobni", "odpocty"):
+            if not isinstance(person.get(key, {}), dict):
+                raise ValueError(f"osoby[{i}].{key} musí být objekt")
         if children and "deti" in person.get("osobni", {}):
             raise ValueError(f"osoby[{i}].osobni.deti: děti domácnosti patří do společného seznamu deti")
         if interest is not None and set(INTEREST + ("urokyPodilPoLimitu",)) & set(person.get("odpocty", {})):
@@ -35,10 +50,12 @@ def read_household(data):
     if interest is not None and (not isinstance(interest, dict) or set(interest) - set(INTEREST)):
         raise ValueError(f"uroky smí obsahovat jen: {', '.join(INTEREST)}")
     if cooperation is not None:
-        if set(cooperation) - {"vlastnik", "mesicu", "podily"} or cooperation.get("vlastnik") not in (1, 2):
+        if (not isinstance(cooperation, dict) or set(cooperation) - {"vlastnik", "mesicu", "podily"}
+                or cooperation.get("vlastnik") not in (1, 2)):
             raise ValueError("spoluprace vyžaduje vlastnik 1 nebo 2 a smí obsahovat mesicu a podily")
         shares = cooperation.get("podily", list(range(0, 51, 10)))
-        if not shares or not all(isinstance(s, int) and not isinstance(s, bool) and s >= 0 for s in shares):
+        if (not isinstance(shares, list) or not shares
+                or not all(isinstance(s, int) and not isinstance(s, bool) and s >= 0 for s in shares)):
             raise ValueError("spoluprace.podily musí být seznam nezáporných celých procent")
     names = [p.get("nazev", f"osoba {i + 1}") for i, p in enumerate(people)]
     if names[0] == names[1]:
@@ -78,12 +95,32 @@ def scenario(household, allocation, limit):
         elif allocation["uroky"] == EQUAL:
             # Podil se zadava v celych Kc, lichou korunu neuplatni nikdo.
             person.setdefault("odpocty", {}).update(household["uroky"], urokyPodilPoLimitu=limit // 2)
-    if allocation["podil"] == 0:
+    if household["spoluprace"] is None:
         return people
     owner = household["spoluprace"]["vlastnik"] - 1
+    if allocation["podil"] == 0:
+        # Bez podilu manzel bez vlastni cinnosti nepodnika, jeho pojistne OSVC proto neplati.
+        if "osvc" not in people[1 - owner]:
+            people[1 - owner].pop("pojistne", None)
+        return people
     months = household["spoluprace"].get("mesicu", 12)
     people[owner]["spoluprace"] = {"podilProcent": allocation["podil"], "mesicu": months, "manzel": people[1 - owner]}
     return [people[owner]]
+
+
+def rejection(household, error, share):
+    """Poradi varianty v davce je vnitrni udaj. Chybu priradime osobe ze zadani a kazdou uvedeme jednou."""
+    lines = {}
+    for line in str(error).removeprefix("chyba: ").splitlines():
+        if place := re.match(r"\$\.varianty\[(\d+)\]\.", line):
+            field, person = line[place.end():], int(place[1]) % 2
+            if share:
+                person = household["spoluprace"]["vlastnik"] - 1
+                if field.startswith("spoluprace.manzel."):
+                    field, person = field.removeprefix("spoluprace.manzel."), 1 - person
+            line = field if field.startswith("spoluprace") else f"$.osoby[{person}].{field}"
+        lines[line] = None
+    return "\n".join(lines)
 
 
 def assess(household):
@@ -91,17 +128,21 @@ def assess(household):
     limit = allowed_interest(household) if household["uroky"] is not None else 0
     options = allocations(household)
     results = []
+    missing = {}
     # Jeden podil spoluprace je jedno volani modelu, aby nepripustny podil neshodil ostatni.
     for share in sorted({o["podil"] for o in options}):
         group = [o for o in options if o["podil"] == share]
-        variants = [v for o in group for v in scenario(household, o, limit)]
+        query = {**annual_options(household), "varianty": [v for o in group for v in scenario(household, o, limit)]}
         try:
-            assessed = run_model({**annual_options(household), "varianty": variants})["varianty"]
+            data = run_model(query)
+            assessed = data["varianty"]
         except ValueError as error:
-            # Poradi varianty v davce je vnitrni udaj, zprava modelu zustava.
-            reason = re.sub(r"^chyba: (\$\.varianty\[\d+\]\.)?", "", str(error))
-            results += [dict(o, chyba=reason) for o in group]
+            results += [dict(o, chyba=rejection(household, error, share)) for o in group]
             continue
+        for notice in review.annual(dict(data, vstup=query), "odvody")["upozorneni"]:
+            # Obe osoby secteme sami, chybejici castky ale v souctu nejsou videt.
+            if notice["druh"] == "chybi":
+                missing[notice["nazev"], notice["id"]] = {k: notice[k] for k in ("nazev", "pole", "zprava")}
         for k, o in enumerate(group):
             pair = assessed[2 * k:2 * k + 2]
             owner = household["spoluprace"]["vlastnik"] - 1 if share else 0
@@ -110,7 +151,7 @@ def assess(household):
             results.append(dict(o, osoby=[v["castky"]["odvody"] for v in order],
                                 odvody=sum(v["castky"]["odvody"] for v in order),
                                 tokPoOdvodech=None if None in cash else sum(cash)))
-    return limit, results
+    return limit, results, list(missing.values())
 
 
 def describe(household, option):
@@ -132,7 +173,7 @@ def conditions(household, option, limit):
 
 
 def split(household):
-    limit, results = assess(household)
+    limit, results, missing = assess(household)
     valid = sorted((r for r in results if "chyba" not in r), key=lambda r: r["odvody"])
     if not valid:
         raise ValueError("žádné rozdělení není přípustné: " + results[0]["chyba"])
@@ -141,7 +182,7 @@ def split(household):
                  odstup=r["odvody"] - lowest) for r in valid]
     rejected = [dict(describe(household, r), chyba=r["chyba"]) for r in results if "chyba" in r]
     return {"rok": household["rok"], "osoby": household["nazvy"], "rozdeleni": rows, "nepripustna": rejected,
-            "podminky": conditions(household, valid[0], limit)}
+            "upozorneni": missing, "podminky": conditions(household, valid[0], limit)}
 
 
 def amount(value):
@@ -163,6 +204,9 @@ def text(result, limit=None):
     lines += [f"{i}. {label(r)}: {amount(r['odvody'])} (odstup {amount(r['odstup'])})" for i, r in enumerate(rows, 1)]
     if len(rows) < len(result["rozdeleni"]):
         lines.append(f"… a dalších {len(result['rozdeleni']) - len(rows)} rozdělení")
+    if result["upozorneni"]:
+        lines += ["", "V odvodech chybí:"]
+        lines += [f"- {n['nazev']} [{n['pole']}] {n['zprava']}" for n in result["upozorneni"]]
     if result["nepripustna"]:
         lines += ["", "Nepřípustná rozdělení:"]
         lines += sorted({f"- {label(r)}: {r['chyba']}" for r in result["nepripustna"]})
@@ -181,7 +225,7 @@ def main():
     try:
         result = split(read_household(json.loads(args.soubor.read_text(encoding="utf-8-sig"), parse_float=Decimal)))
     except (ValueError, OSError) as error:
-        parser.exit(1, f"chyba: {error}\n")
+        parser.exit(1, f"chyba: {str(error).removeprefix('chyba: ')}\n")
     print(money_json(result) if args.json else text(result, args.nejvyse))
 
 

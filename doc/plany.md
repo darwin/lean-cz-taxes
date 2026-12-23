@@ -87,24 +87,22 @@ podle odvodů domácnosti. Vyzkoušejte následující zadání.
 }
 ```
 
-Položky `osoby` jsou běžné varianty bez dětí, úroků a spolupráce. Seznam `deti` uvádí děti domácnosti v
-pořadí pro § 35c, každé s volitelným `ztpp` a `mesice`. Objekt `uroky` obsahuje pole úroků z oddílu
-[Odpočty](vstup/rodina.md#odpočty) za celou domácnost. Volitelná `spoluprace` má podobu
-`{"vlastnik":1,"mesicu":12,"podily":[0,10,20,30,40,50]}` a zkouší uvedená procenta podílu spolupracujícího
-manžela.
+Položky `osoby` jsou běžné varianty bez dětí, úroků a spolupráce. Seznam `deti` uvádí děti domácnosti v pořadí pro
+§ 35c, každé s volitelným `ztpp` a `mesice`, nebo jen hodnotou `ztpp`. Objekt `uroky` obsahuje pole úroků z oddílu
+[Odpočty](vstup/rodina.md#odpočty) za celou domácnost. Volitelná `spoluprace` má podobu `{"vlastnik":1,"mesicu":12,"podily":[0,10,20,30,40,50]}`
+a zkouší uvedená procenta podílu spolupracujícího manžela.
 
 Nástroj zkouší každé dítě u jednoho z rodičů (§ 35c odst. 9), úroky u jednoho z manželů nebo rovným dílem (§
 15 odst. 4) a každý zadaný podíl spolupráce. Pořadí dítěte platí za domácnost bez ohledu na to, kdo ho
 uplatní. Všechny částky počítá roční model ze stejných variant, jaké lze zadat ručně.
 
 Výstup uvádí odvody domácnosti, odstup od nejlepšího rozdělení, rozdělení odmítnutá modelem s jeho zprávou
-(například překročený limit § 13 odst. 3) a podmínky, které nejlepší rozdělení přebírá ze vstupu. U
-zaměstnance se mzdou 600 000 Kč a manžela s nájmem 300 000 Kč dají dvě děti u zaměstnance odvody 22 296 Kč,
-u manžela 59 160 Kč.
+(například překročený limit § 13 odst. 3) a podmínky, které nejlepší rozdělení přebírá ze vstupu. V této ukázce vyjde
+nejlépe, když děti i úroky uplatní zaměstnanec A. Domácnost pak místo odvodů dostane bonus 204 Kč. S úroky u manžela B
+zaplatí 21 636 Kč, s dětmi i úroky u něj 59 160 Kč.
 
-Úroky 150 000 Kč dají u zaměstnance 37 320 Kč, rovným dílem 47 910 Kč a u manžela 59 160 Kč. Přepínač
-`--json` vrátí výsledek strojově, `--nejvyse` zkrátí textový výpis.
-[Předpoklady](hranice-modelu.md#slevy-a-zvýhodnění-na-děti)
+Oddíl „V odvodech chybí“ vyjmenuje pojistné, které ze zadání spočítat nelze, například z roční mzdy. Přepínač `--json`
+vrátí výsledek strojově, `--nejvyse` zkrátí textový výpis. [Předpoklady](hranice-modelu.md#slevy-a-zvýhodnění-na-děti)
 
 <a name="výplata-ze-sro"></a>
 

@@ -1183,9 +1183,23 @@ class CommandLineTests(unittest.TestCase):
                        spoluprace={"vlastnik": 1, "mesicu": 12, "podily": [0, 30, 40]})
         best = result["rozdeleni"][0]
         self.assertEqual((best["podilSpoluprace"], best["odvody"], best["odstup"]), (30, 463770, 0))
-        self.assertEqual({r["odvody"] for r in result["rozdeleni"] if r["podilSpoluprace"] == 0}, {583016, 598220})
+        # Manzel bez podilu a bez vlastni cinnosti nepodnika, minimalni pojistne 39 664 + 60 056 Kc tedy neplati.
+        self.assertEqual({r["odvody"] for r in result["rozdeleni"] if r["podilSpoluprace"] == 0}, {483296, 498500})
+        self.assertEqual(result["upozorneni"], [])
         self.assertEqual({(r["podilSpoluprace"], r["chyba"]) for r in result["nepripustna"]},
                          {(40, "spoluprace: § 13/3: překročen roční limit")})
+        # Se ziskem 400 000 Kc je spoluprace kvuli minimum druhe osoby drazsi, i kdyz dan klesne.
+        small = {"nazev": "zivnostnik", "pojistne": premiums, "osvc": {"zivnost": 1000000}}
+        shared = split(osoby=[small, {"nazev": "manzel", "pojistne": premiums}], spoluprace={"vlastnik": 1, "podily": [0, 50]})
+        self.assertEqual([(r["podilSpoluprace"], r["odvody"]) for r in shared["rozdeleni"]], [(0, 133064), (50, 199440)])
+        missing = split(osoby=[dict(small, pojistne={}), employee], deti=[False])
+        self.assertEqual([(n["nazev"], n["pole"]) for n in missing["upozorneni"]], [
+            ("zivnostnik", "pojistne.zdravotniMinimumMesicu"), ("zivnostnik", "pojistne"), ("zamestnanec", "zamestnani")])
+        self.assertIn("V odvodech chybí:", self.tool("household.py", self.input))
+        self.assertEqual(split(osoby=[employee, landlord], deti=[True, False])["rozdeleni"],
+                         split(osoby=[employee, landlord], deti=[{"ztpp": True}, {}])["rozdeleni"])
+        split(osoby=[owner, {"nazev": "manzel", "pojistne": premiums}], deti=[{}],
+              spoluprace={"vlastnik": 1, "mesicu": 12, "podily": [0, 30, 40]})
         text = self.tool("household.py", self.input, "--nejvyse", "2")
         self.assertIn("1. děti: zivnostnik; spolupráce 30 %: 463 770 (odstup 0)", text)
         self.assertIn("… a dalších 2 rozdělení", text)
@@ -1195,6 +1209,13 @@ class CommandLineTests(unittest.TestCase):
                 (dict(osoby=[dict(employee, osobni={"deti": [False]}), landlord], deti=[{}]), "osoby[0].osobni.deti"),
                 (dict(osoby=[dict(employee, odpocty={"uroky": 1}), landlord], uroky={"uroky": 1}), "osoby[0].odpocty"),
                 (dict(osoby=[employee, landlord], spoluprace={"mesicu": 12}), "spoluprace vyžaduje vlastnik 1 nebo 2"),
+                (dict(osoby=[employee, landlord], spoluprace=5), "spoluprace vyžaduje vlastnik 1 nebo 2"),
+                (dict(osoby=[employee, landlord], spoluprace={"vlastnik": 1, "podily": 5}), "spoluprace.podily musí být seznam"),
+                (dict(osoby=[employee, landlord], deti={}), "deti musí být seznam"),
+                (dict(osoby=[dict(employee, osobni=5), landlord]), "osoby[0].osobni musí být objekt"),
+                (dict(osoby=[employee, dict(landlord, mzda=1)], deti=[{}, {}]),
+                 "žádné rozdělení není přípustné: $.osoby[1].mzda: neznámý klíč\n"),
+                ([], "vstup musí být objekt"), (dict(roky=[]), "./berne roky"),
                 (dict(osoby=[employee, employee]), "osoby musí mít různé názvy")):
             self.input.write_text(json.dumps(fields), encoding="utf-8")
             self.assert_error(invoke(sys.executable, ROOT / "tools/household.py", self.input), 1, message)
