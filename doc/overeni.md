@@ -269,8 +269,10 @@ obě varianty [korekce výdajů](halere.md),
 [nalezené tržby](nastroje.md#zpětný-výpočet) a [skok odvodů](nastroje.md#průběh-odvodů-přes-rozsah-příjmu).
 Poslední dva příkazy mají vlastní značku `<!-- overit: cil -->` a `<!-- overit: skok -->`, aby kontrola
 porovnala výsledek i s tabulkou a částkami v textu.
-S výpočtem se porovnávají i [odměny ze dvou DPP](vstup/prijmy.md#více-vztahů-a-dpč), [vyúčtování firmy](dppo.md)
-a [dvě cenové varianty po registraci k DPH](dph.md).
+S výpočtem se porovnávají i [odměny ze dvou DPP](vstup/prijmy.md#více-vztahů-a-dpč), [vyúčtování firmy](dppo.md),
+tabulky [rodiny a více firem](propojene-scenare.md) a [dvě cenové varianty po registraci k DPH](dph.md).
+Hodnoty v [parametrech jednotlivých let](hranice-modelu.md#parametry-jednotlivých-let) a [limity obratu](dph.md#obrat-v-letech-2020-až-2024)
+kontrolujeme proti konstantám modelu.
 Testy scénářů založí přes `zaloz` každou [šablonu](podklady.md) pro všechny nabízené roky.
 Ověří otazníky i výpočet po doplnění syntetických částek.
 

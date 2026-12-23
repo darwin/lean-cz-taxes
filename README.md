@@ -121,10 +121,10 @@ nebo zkontrolovat za **roky 2020 až 2026**.
 | Rok | Na co se zaměřit |
 | --- | --- |
 | [2020](doc/hranice-modelu.md#rok-2020) | Superhrubá mzda, solidární zvýšení a úlevy OSVČ. [Co si připravit](doc/podklady.md#podklady-pro-rok-2020) |
-| [2021](doc/hranice-modelu.md#rok-2021) | Rozdíl mezi měsíčním a ročním zvýhodněním na děti |
-| [2022](doc/hranice-modelu.md#rok-2022) | Jedna výše paušální zálohy a [změna limitu pro registraci k DPH](doc/dph.md#obrat-v-roce-2022) |
-| [2023](doc/hranice-modelu.md#rok-2023) | Sleva na studenta, školkovné a dvě snížené sazby DPH. [Pět let v truhlárně](examples/scenare/roky-2023.md) |
-| [2024](doc/hranice-modelu.md#rok-2024) | Dohody, pojistné a investice. Pro [registraci k DPH](doc/dph.md#obrat-v-roce-2024) potřebujete obrat od února 2023. |
+| [2021](doc/hranice-modelu.md#roky-2021-až-2024) | Rozdíl mezi měsíčním a ročním zvýhodněním na děti |
+| [2022](doc/hranice-modelu.md#roky-2021-až-2024) | Jedna výše paušální zálohy a [změna limitu pro registraci k DPH](doc/dph.md#obrat-v-letech-2020-až-2024) |
+| [2023](doc/hranice-modelu.md#roky-2021-až-2024) | Sleva na studenta, školkovné a dvě snížené sazby DPH. [Pět let v truhlárně](examples/scenare/roky-2023.md) |
+| [2024](doc/hranice-modelu.md#roky-2021-až-2024) | [Dohody bez prohlášení](doc/vstup/prijmy.md#měsíční-rozpis-mzdy), minimum OSVČ a [kryptoaktiva](doc/vstup/ostatni.md#kryptoaktiva-do-roku-2025). Pro [registraci k DPH](doc/dph.md#obrat-v-letech-2020-až-2024) potřebujete obrat od února 2023. |
 | [2025 a 2026](doc/hranice-modelu.md#parametry-jednotlivých-let) | [Deník živnostníka](examples/denik/README.md) ukazuje přechod od uzavřeného roku k plánu a skutečnosti. |
 | [2027](doc/hranice-modelu.md#rok-2027) | Model používá vyhlášené parametry. Některé nové slevy zatím vynechává. |
 

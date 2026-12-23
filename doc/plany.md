@@ -27,7 +27,7 @@ Příkaz `model/.lake/build/bin/berne-model dph <soubor.json>` vypíše roční 
 }
 ```
 
-Úplata je částka bez daně za uskutečněnou službu. Pro [rok 2024](dph.md#obrat-v-roce-2024) doplňte
+Úplata je částka bez daně za uskutečněnou službu. Pro [rok 2024](dph.md#obrat-v-letech-2020-až-2024) doplňte
 `obrat2023` a vynechte volbu dřívějšího plátcovství. Pro přechod do roku 2025 lze do `plneni` zahrnout i rok 2024.
 
 Dnem plátcovství v příkladu je 11. září 2026. Při přesných 2 536 500 Kč a bez dalšího plnění vznikne

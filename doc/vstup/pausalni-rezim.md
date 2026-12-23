@@ -10,9 +10,9 @@ podmínek ověřte podle [hranic modelu](../hranice-modelu.md#paušální-režim
 
 ## Paušální režim
 
-Za rok 2020 režim nelze zadat. V letech [2021](../hranice-modelu.md#rok-2021) a
-[2022](../hranice-modelu.md#rok-2022) použijte `pasmo = 1` a vynechte `oznamenePasmo`. V těchto dvou letech
-se vyhodnocuje jediná paušální daň. Tři pásma platí od [roku 2023](../hranice-modelu.md#rok-2023).
+Za rok 2020 režim nelze zadat. V letech 2021 a 2022 použijte `pasmo = 1` a vynechte `oznamenePasmo`.
+V těchto dvou letech se vyhodnocuje jediná paušální daň s [nižšími hranicemi příjmů](../hranice-modelu.md#paušální-režim).
+Tři pásma platí od roku 2023.
 
 `pausalniRezim` přidá rozhodné příjmy, přípustná pásma, měsíční paušální zálohu zvoleného pásma a úhrn záloh
 za měsíce v režimu. Je-li daň rovna paušální dani, přidá také pásmo, které určuje její výši, paušální daň,

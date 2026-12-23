@@ -22,51 +22,34 @@ dokončení služby. Jak se liší možnosti po úhradě dodavateli a finanční
 | Zachovám koncovou cenu | 12 100 | 2 100 | 840 | 1 260 | 6 000 |
 | Zachovám cenu bez daně | 14 641 | 2 541 | 840 | 1 701 | 8 100 |
 
-## Obrat v roce 2020
+## Obrat v letech 2020 až 2024
 
-Pro neplátce se začátkem evidence v roce 2020 uveďte v `obrat2019` únor až prosinec roku 2019.
-Nulový obrat potvrďte prázdným seznamem. Limit je 1 000 000 Kč za nejvýše dvanáct měsíců.
-Překročení limitu 29. února vede k plátcovství od 1. dubna. U sazeb 21, 15 a 10 % určete
-zařazení podle znění účinného ke dni plnění, včetně změn během roku.
+Do roku 2024 rozhoduje obrat za nejvýše dvanáct po sobě jdoucích měsíců. Neplátce proto k prvnímu roku evidence
+doloží i únor až prosinec předchozího roku. Totéž platí, když do pozdějšího roku zahrnete plnění z roku 2024.
 
-## Obrat v roce 2021
+| Začátek evidence | Pole s předchozím rokem | Limit obratu | Sazby |
+| --- | --- | --- | --- |
+| 2020 | `obrat2019` | 1 000 000 Kč | 21, 15 a 10 % |
+| 2021 | `obrat2020` | 1 000 000 Kč | 21, 15 a 10 % |
+| 2022 | `obrat2021` | Do října 1 000 000 Kč, od listopadu 2 000 000 Kč | 21, 15 a 10 % |
+| 2023 | `obrat2022` | 2 000 000 Kč | 21, 15 a 10 % |
+| 2024 | `obrat2023` | 2 000 000 Kč | 21 a 12 % |
 
-U neplátce se začátkem evidence v roce 2021 uveďte v `obrat2020` únor až prosinec 2020.
-Nulový obrat potvrďte prázdným seznamem. Po celý rok platí limit 1 000 000 Kč.
-U dokladů se sazbami 21, 15 a 10 % potvrďte zařazení podle tehdejší úpravy.
-
-## Obrat v roce 2022
-
-Začíná-li evidence neplátce v roce 2022, uveďte v `obrat2021` měsíce od února do prosince 2021.
-Prázdný seznam potvrzuje nulový obrat. Při pokračování v dalším roce ponechte původní souhrn
-i prodeje v evidenci. Sazby tuzemských plnění jsou 21, 15 a 10 %.
-
-Do října 2022 je rozhodný obrat nad 1 000 000 Kč za nejvýše dvanáct měsíců.
-Při překročení v říjnu vzniká plátcovství 1. prosince. Pro listopad a prosinec model uplatní
-[přechodná ustanovení](../sources/esbirka/sb-2022-366/2022-12-03.md) s mezí 2 000 000 Kč.
-Předpokládá, že osoba s obratem mezi oběma limity nepotvrdila zájem o registraci.
-Dobrovolné potvrzení ani zrušení existující registrace automaticky neřeší.
-Podrobnosti uvádí [Finanční správa](https://financnisprava.gov.cz/cs/dane/dane/dan-z-pridane-hodnoty/registrace-dph/informace-k-novele-zakona-dph-03122022).
-
-## Obrat v roce 2023
-
-Pokud evidence neplátce začíná v roce 2023, doložte v `obrat2022` měsíce od února do prosince 2022
-stejně jako v ukázce níže. Zápis `dph.obrat2022 = []` potvrzuje nulový obrat. Při překročení
-2 000 000 Kč v prosinci vychází přihláška do 15. ledna a plátcovství od 1. února 2024.
-Při přenosu ponechte v evidenci prodeje roku 2023 a `obrat2022`. Nepřidávejte druhý souhrn
-`obrat2023`. Stav za prosinec vrací `registrace2023`.
-
-Pro rok 2023 má doklad sazby 21, 15 a 10 %. Obě snížené sazby se v přiznání sčítají.
-Od roku 2024 se pro nová plnění používá 21 a 12 %. U zdaněné zálohy před změnou sazby uveďte
-také její původní `sazba`. Oprava vychází ze sazby původního plnění.
-
-## Obrat v roce 2024
-
-U neplátce na začátku roku doložte obrat od února do prosince 2023. Totéž platí, když do pozdějšího roku
-zahrnete plnění z roku 2024. V seznamu `obrat2023` uveďte za každý měsíc s kladným obratem jednu částku
-a při výhradně osvobozených plněních bez nároku na odpočet také `jenBezNaroku: true`.
-Vynechané měsíce v seznamu mají nulový obrat. Nulu za celé období potvrďte zápisem `dph.obrat2023 = []`.
-Pokud vám už dříve vzniklo plátcovství, uveďte den v `platceOd`.
+- **Předchozí rok.** Za každý měsíc s kladným obratem uveďte jednu částku a při výhradně osvobozených plněních
+  bez nároku na odpočet také `jenBezNaroku: true`. Vynechané měsíce mají nulový obrat. Nulu za celé období
+  potvrďte prázdným seznamem, například `dph.obrat2023 = []`. Pokud vám už dříve vzniklo plátcovství,
+  uveďte den v `platceOd`.
+- **Pokračování.** V dalším roce ponechte v evidenci původní souhrn i prodeje a druhý souhrn nepřidávejte.
+  Stav na konci prosince vrací pole s rokem, například `registrace2023`.
+- **Vznik plátcovství.** Rovnost nestačí. Po překročení limitu připadá přihláška na 15. den následujícího měsíce
+  a plátcovství na první den dalšího. Únor 2020 tak vede k 1. dubnu, prosinec 2023 k 1. únoru 2024.
+- **Změna limitu.** Pro listopad a prosinec 2022 uplatní model
+  [přechodná ustanovení](../sources/esbirka/sb-2022-366/2022-12-03.md). Předpokládá, že osoba s obratem mezi oběma
+  limity nepotvrdila zájem o registraci. Dobrovolné potvrzení ani zrušení existující registrace automaticky neřeší.
+  Podrobnosti uvádí [Finanční správa](https://financnisprava.gov.cz/cs/dane/dane/dan-z-pridane-hodnoty/registrace-dph/informace-k-novele-zakona-dph-03122022).
+- **Sazby.** Zařazení určete podle znění účinného ke dni plnění, včetně změn během roku. Obě snížené sazby
+  se do roku 2023 v přiznání sčítají. U zdaněné zálohy před změnou sazby uveďte také její původní `sazba`.
+  Oprava vychází ze sazby původního plnění.
 
 <!-- overit -->
 ```berne

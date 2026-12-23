@@ -434,6 +434,53 @@ class DocumentationTests(TerminalCase):
             verify(payments, {"zari": "Září", "listopad": "Listopad"}[transfer["id"]],
                    *(transfer[k] for k in ("zeZisku", "zMajetku", "srazka", "ciste")))
 
+    def test_year_parameters(self):
+        """Prehledy hodnot podle roku se porovnaji s konstantami modelu."""
+        def rows(name, heading):
+            text = (ROOT / "doc" / name).read_text(encoding="utf-8").partition(f"## {heading}\n")[2].partition("\n## ")[0]
+            cells = [re.sub(r"\[([^]]+)]\([^)]+\)", r"\1", line).strip("| ").split(" | ")
+                     for line in text.splitlines() if line.startswith("| ")]
+            return {row[0]: row[1:] for row in cells[2:]}
+
+        def rates(values):
+            *first, last = map(str, values)
+            return f"{', '.join(first)} a {last} %"
+
+        code = """import CzLaw
+open CzLaw CzLaw.Zdp CzLaw.Zdp.Dpfo CzLaw.SocialniPojistne CzLaw.DanovyRad.Deadlines
+def child (p : Params) (older : Nat) : Int := childrenBenefit (kidsFrom older [false]) p.superGross
+def advance (p : Params) : Int := match PausalniRezim.monthlyByYear p.wageYear .first with
+  | .ok parts => parts.total | .error _ => 0
+#eval IO.println s!"{Params.all.map fun p => ([p.averageWage, p.minimumWage, rateThreshold p, taxpayerCredit p,
+  child p 1, child p 2, p.giftMaxPct, otherIncomeExemptLimit p.period, occasionalGiftLimit p.period, p.filingLimit,
+  p.employeeLimit, (10 * Zamestnanec.employeeRate p.period).num, agreementThreshold p, wageThreshold p,
+  Osvc.annualDecisiveAmount p, Osvc.baseSharePct p.wageYear, Osvc.mainMinimumPct p.wageYear, advance p,
+  Dppo.corporateRate p.period] : List Int)}"
+#eval IO.println s!"{Params.all.map fun p => Dph.Tuzemsko.rates (dayOf p.year 7 1)}"
+#eval IO.println s!"{Params.all.map fun p => [1, 12].map (Dph.Registrace.rollingLimit p.year)}"
+"""
+        output = self.execute(["lake", "env", "lean", "--stdin"], code, cwd=MODEL)
+        years, vat, turnover = map(json.loads, output.splitlines())
+        percent = {"Nejvyšší odpočet darů ze základu", "Důchodový základ OSVČ z dílčího základu § 7",
+                   "Důchodové minimum hlavní OSVČ z průměrné mzdy", "Sazba daně firmy"}
+        table = rows("hranice-modelu.md", "Parametry jednotlivých let")
+        self.assertEqual(len(table), len(years[0]) + 1)
+        for (label, cells), values in zip(table.items(), zip(*years)):
+            shown = [f"{value} %" if label in percent else money(value) for value in values]
+            if label == "Roční hranice vyšší sazby DPFO":
+                shown[0] = "solidární zvýšení nad " + shown[0]
+            elif label == "Sociální pojistné zaměstnance":
+                shown = [f"{value // 10},{value % 10} %" for value in values]
+            elif label == "Měsíční hranice účasti u DPP":
+                shown[:5] = ["nad " + value for value in shown[:5]]
+            elif label.startswith("Paušální záloha"):
+                shown[0] = "nevznikla"
+            self.assertEqual(cells, shown, label)
+        self.assertEqual(table["Sazby DPH"], [rates(values) for values in vat])
+        limits = [money(old) if old == new else f"Do října {money(old)}, od listopadu {money(new)}" for old, new in turnover]
+        self.assertEqual(rows("dph.md", "Obrat v letech 2020 až 2024"), {
+            str(2020 + n): [f"`obrat{2019 + n}`", limits[n], rates(vat[n])] for n in range(5)})
+
     def test_payroll_table(self):
         article = (ROOT / "doc/vstup/prijmy.md").read_text(encoding="utf-8")
         output = self.execute([ROOT / "berne", "spocitej", "examples/scenare/prace.md", "--json"])

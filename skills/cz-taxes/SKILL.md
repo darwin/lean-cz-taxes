@@ -13,16 +13,13 @@ Pokud už má plán, přečti ho i s podklady. Na známé údaje se znovu neptej
 - Pro [rok 2020](../../doc/hranice-modelu.md#rok-2020) zjisti z potvrzení zaměstnavatele povinné pojistné.
   U OSVČ ověř [měsíce od března do srpna](../../doc/vstup/pojistne.md#březen-až-srpen-2020).
   V EPO použij DPFDP5 nebo DPFZC1. Paušální režim a samostatný základ pro dividendy jsou dostupné až od roku 2021.
-- Pro [rok 2021](../../doc/hranice-modelu.md#rok-2021) a [rok 2022](../../doc/hranice-modelu.md#rok-2022)
-  ověř stejné odpočty a slevy jako v roce 2023. Paušální režim má jedinou zálohu. Při změně obratu
-  [koncem roku 2022](../../doc/dph.md#obrat-v-roce-2022) zjisti měsíc překročení hranice.
-- Pro [rok 2023](../../doc/hranice-modelu.md#rok-2023) zjisti i studium, školkovné a samostatné odpočty
-  na penzi a životní pojištění. Sleva na manžela nevyžaduje malé dítě. U neplátce ověř
-  [obrat od února 2022](../../doc/dph.md#obrat-v-roce-2023). V EPO použij DPFDP6 nebo DPFZC1.
-- Pro [rok 2024](../../doc/hranice-modelu.md#rok-2024) použij přímo vyhlášené období. U vedlejší činnosti
-  poblíž rozhodné částky ukaž i čistý výpočet, pokud korekce výdajů ovlivní účast na pojištění.
-  Pro [registraci k DPH](../../doc/dph.md#obrat-v-roce-2024)
-  vyžádej u neplátce i obrat od února 2023. Nulový seznam použij jen po potvrzení.
+- Pro [roky 2021 až 2023](../../doc/hranice-modelu.md#roky-2021-až-2024) zjisti i studium, školkovné a samostatné
+  odpočty na penzi a životní pojištění. Sleva na manžela nevyžaduje malé dítě. V letech 2021 a 2022 má
+  paušální režim jedinou zálohu. V EPO použij DPFDP6 nebo DPFZC1.
+- Pro rok 2024 použij přímo vyhlášené období. U vedlejší činnosti poblíž rozhodné částky ukaž i čistý výpočet,
+  pokud korekce výdajů ovlivní účast na pojištění.
+- U neplátce DPH vyžádej do roku 2024 i [obrat od února předchozího roku](../../doc/dph.md#obrat-v-letech-2020-až-2024).
+  Nulový seznam použij jen po potvrzení. Při změně obratu koncem roku 2022 zjisti měsíc překročení hranice.
 - Pokud má uživatel přepočet zahraničních příjmů a daně na haléře a váhá nad celými Kč, nabídni
   [porovnání zápočtu](../../doc/vstup/prijmy.md#porovnání-celých-korun). Ukaž zvlášť změnu zápočtu
   a výsledné daně. Pro EPO vyžádej potvrzené částky.

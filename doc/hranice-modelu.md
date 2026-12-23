@@ -35,8 +35,23 @@ Začněte u své situace. Podrobnosti o jednotlivých polích najdete v [referen
 | Průměrná mzda pro zákonné limity | 34 835 Kč | 35 441 Kč | 38 911 Kč | 40 324 Kč | 43 967 Kč | 46 557 Kč | 48 967 Kč | 51 663 Kč |
 | Měsíční minimální mzda | 14 600 Kč | 15 200 Kč | 16 200 Kč | 17 300 Kč | 18 900 Kč | 20 800 Kč | 22 400 Kč | 24 900 Kč |
 | Roční hranice vyšší sazby DPFO | solidární zvýšení nad 1 672 080 Kč | 1 701 168 Kč | 1 867 728 Kč | 1 935 552 Kč | 1 582 812 Kč | 1 676 052 Kč | 1 762 812 Kč | 1 859 868 Kč |
+| Základní sleva na poplatníka | 24 840 Kč | 27 840 Kč | 30 840 Kč | 30 840 Kč | 30 840 Kč | 30 840 Kč | 30 840 Kč | 30 840 Kč |
+| Roční zvýhodnění na druhé dítě | 19 404 Kč | 22 320 Kč | 22 320 Kč | 22 320 Kč | 22 320 Kč | 22 320 Kč | 22 320 Kč | 22 320 Kč |
+| Roční zvýhodnění na třetí a každé další dítě | 24 204 Kč | 27 840 Kč | 27 840 Kč | 27 840 Kč | 27 840 Kč | 27 840 Kč | 27 840 Kč | 27 840 Kč |
+| Nejvyšší odpočet darů ze základu | 30 % | 30 % | 30 % | 30 % | 30 % | 30 % | 30 % | 15 % |
+| Limit příležitostných příjmů | 30 000 Kč | 30 000 Kč | 30 000 Kč | 30 000 Kč | 50 000 Kč | 50 000 Kč | 50 000 Kč | 50 000 Kč |
+| Limit příležitostných darů od jednoho dárce | 15 000 Kč | 15 000 Kč | 15 000 Kč | 15 000 Kč | 50 000 Kč | 50 000 Kč | 50 000 Kč | 50 000 Kč |
+| Přiznání při příjmech nad | 15 000 Kč | 15 000 Kč | 15 000 Kč | 50 000 Kč | 50 000 Kč | 50 000 Kč | 50 000 Kč | 100 000 Kč |
+| Přiznání zaměstnance při jiných příjmech nad | 6 000 Kč | 6 000 Kč | 6 000 Kč | 20 000 Kč | 20 000 Kč | 20 000 Kč | 20 000 Kč | 40 000 Kč |
+| Sociální pojistné zaměstnance | 6,5 % | 6,5 % | 6,5 % | 6,5 % | 7,1 % | 7,1 % | 7,1 % | 7,1 % |
 | Měsíční hranice účasti u DPP | nad 10 000 Kč | nad 10 000 Kč | nad 10 000 Kč | nad 10 000 Kč | nad 10 000 Kč | 11 500 Kč | 12 000 Kč | [12 500 Kč](../sources/esbirka/sb-2026-184/2026-10-13.md) |
+| Měsíční hranice účasti u DPČ | 3 000 Kč | 3 500 Kč | 3 500 Kč | 4 000 Kč | 4 000 Kč | 4 500 Kč | 4 500 Kč | 5 000 Kč |
+| Celoroční rozhodná částka vedlejší OSVČ | 83 603 Kč | 85 058 Kč | 93 387 Kč | 96 777 Kč | 105 520 Kč | 111 736 Kč | 117 521 Kč | 123 991 Kč |
+| Důchodový základ OSVČ z dílčího základu § 7 | 50 % | 50 % | 50 % | 50 % | 55 % | 55 % | 55 % | 55 % |
+| Důchodové minimum hlavní OSVČ z průměrné mzdy | 25 % | 25 % | 25 % | 25 % | 30 % | 35 % | 35 % | 35 % |
 | Paušální záloha prvního pásma po vypořádání změn během roku | nevznikla | 5 469 Kč | 5 994 Kč | 6 208 Kč | 7 498 Kč | 8 716 Kč | 9 162 Kč | 9 661 Kč |
+| Sazba daně firmy | 19 % | 19 % | 19 % | 19 % | 21 % | 21 % | 21 % | 21 % |
+| Sazby DPH | 21, 15 a 10 % | 21, 15 a 10 % | 21, 15 a 10 % | 21, 15 a 10 % | 21 a 12 % | 21 a 12 % | 21 a 12 % | 21 a 12 % |
 
 Předpoklady jednotlivých funkcí označuje v kódu komentář `-- MODEL:`.
 
@@ -45,92 +60,43 @@ Předpoklady jednotlivých funkcí označuje v kódu komentář `-- MODEL:`.
 - [Mzda](vstup/prijmy.md#zaměstnání-a-dohody) vstupuje do základu § 6 včetně povinného pojistného zaměstnavatele.
   Bez potvrzení odhadujeme pojistné z ročního úhrnu u jednoho zaměstnavatele. Měsíční rozpis umožňuje
   zohlednit účast na pojištění, zaokrouhlení jednotlivých měsíců a dosažení maxima.
-- Základ po odpočtech a zaokrouhlení se daní 15 %. Solidární zvýšení činí 7 % z části součtu hrubých příjmů
-  podle § 6 a výsledku § 7 nad 1 672 080 Kč. Ztrátu ze samostatné činnosti pro tento účel uplatňujeme vždy.
-  Při měsíční záloze je hranice 139 340 Kč. Povinnost podat přiznání vyvolá až roční zvýšení.
-  Při zápočtu zahraniční daně do výpočtu vstupuje zvýšení včetně haléřů. Samostatný základ pro zahraniční
-  dividendy i paušální režim nabídne až rok 2021.
-- Sleva na poplatníka je 24 840 Kč. U dětí se ročně uplatní 15 204, 19 404 a od třetího 24 204 Kč.
-  Bonus je omezen 60 300 Kč ročně a 5 025 Kč měsíčně. Školkovné je nejvýše 14 600 Kč za dítě.
-  Úroky z úvěrů na bydlení mají jeden limit 300 000 Kč za domácnost za celý rok.
+- Solidární zvýšení činí 7 % z části součtu hrubých příjmů podle § 6 a výsledku § 7 nad roční hranicí z tabulky.
+  Ztrátu ze samostatné činnosti pro tento účel uplatňujeme vždy. Při měsíční záloze je hranice 139 340 Kč.
+  Povinnost podat přiznání vyvolá až roční zvýšení. Při zápočtu zahraniční daně do výpočtu vstupuje včetně haléřů.
+- Bonus na děti je omezen 60 300 Kč ročně a 5 025 Kč měsíčně. Samostatný základ pro zahraniční dividendy
+  i paušální režim nabídne až rok 2021.
 - U [pojistného OSVČ](vstup/pojistne.md#březen-až-srpen-2020) rozlišujeme snížení ročního důchodového pojistného
   podle [zákona č. 136/2020 Sb.](../sources/esbirka/sb-2020-136/2020-03-27.md) a zápočet zdravotních záloh
   podle [§ 28c](../sources/esbirka/sb-1992-592/2020-06-01.md). Zkrácený vstup předpokládá minimální zálohu
-  právě v měsících s minimem. Pro jinou výši záloh zadejte rozpis. U vedlejší činnosti je pro celoroční
-  účast rozhodných 83 603 Kč.
+  právě v měsících s minimem. Pro jinou výši záloh zadejte rozpis.
 - Uvádíme zákonné lhůty pro přiznání a přehledy. Pro zdravotní pojišťovnu platí
   [zvláštní lhůta podle § 28d](../sources/esbirka/sb-1992-592/2021-04-10.md) do 2. srpna 2021.
   [Prominutí sankcí při pozdějším podání](https://financnisprava.gov.cz/cs/financni-sprava/novinky/novinky-2021/danova-priznani-rozcestnik-terminu)
   zákonnou lhůtu neposouvá. Model neposuzuje splnění podmínek prominutí.
-- U firmy platí sazba 19 %. Pro majetek pořízený a technické zhodnocení dokončené v roce 2020 volíme
-  limit 80 000 Kč, u mimořádných odpisů připouštíme pořízení už v tomto roce podle
+- U firmy volíme pro majetek pořízený a technické zhodnocení dokončené v roce 2020 limit 80 000 Kč
+  a mimořádné odpisy připouštíme už při pořízení v tomto roce podle
   [čl. XII bodů 14 a 16 zákona č. 609/2020 Sb.](../sources/esbirka/sb-2020-609/2021-01-01.md).
-  [Registrace k DPH](dph.md#obrat-v-roce-2020) pracuje s obratem od února 2019.
 
-## Rok 2021
+## Roky 2021 až 2024
 
-- Zaměstnanec počítá daň z hrubé mzdy. Ročně lze uplatnit základní slevu 27 840 Kč, měsíčně 2 320 Kč.
-  [Rodina a spoření](vstup/rodina.md#rok-2023) mají stejná pole jako v roce 2022. Školkovné je omezené
-  na 15 200 Kč za dítě. Limit odpočtu darů se [zpětně zvýšil](../sources/esbirka/sb-2021-39/2021-02-04.md) na 30 %.
-- Podle [čl. IV zákona č. 285/2021 Sb.](../sources/esbirka/sb-2021-285/2021-07-28.md) náleží za druhé dítě
-  ročně 22 320 Kč a za každé další 27 840 Kč. U záloh se včetně prosince používá dvanáctina dřívějších
-  19 404 Kč a 24 204 Kč. Bonus na výplatní pásce je nejvýše 5 025 Kč. Roční bonus tento strop nemá.
-- Hranice pro přiznání, výjimku zaměstnance, účast z dohody a příjmy v paušálním režimu odpovídají [roku 2022](#rok-2022). Pro
-  jediný režim zadejte `pasmo = 1`. [Společná záloha](../validation/priklady/fs-pausalni-zalohy-2021.json) je 5 469 Kč za měsíc. U vedlejší činnosti je pro celoroční účast
-  rozhodných 85 058 Kč.
-- Firma uplatní běžnou sazbu 19 %. [Obrat pro DPH](dph.md#obrat-v-roce-2021) se posuzuje za nejvýše
-  dvanáct měsíců. Při překročení milionu v prosinci 2021 vznikne plátcovství 1. února 2022.
-
-## Rok 2022
-
-- Roční hranice 23% sazby je 48násobek průměrné mzdy. Pro [rodinu a spoření](vstup/rodina.md#rok-2023)
-  platí stejná pole jako v roce 2023. Školkovné je omezené na 16 200 Kč za dítě.
-  [Dary](../sources/esbirka/sb-2022-128/2022-05-28.md) lze odečíst do 30 % základu.
-- Základní hranice přiznání v § 38g i mez příjmů v § 38b činí 15 000 Kč. U zaměstnance je pro výjimku
-  z přiznání mez dalších příjmů 6 000 Kč. Účast u DPČ začíná na 3 500 Kč.
-- [Jediná paušální záloha](../validation/priklady/fs-pausalni-zalohy-2022.json) činí 5 994 Kč.
-  Zadejte `pausalniRezim.pasmo = 1` bez `oznamenePasmo`. Číslo 1 označuje tehdejší jediný režim.
-  Model kontroluje hranici 1 000 000 Kč ze samostatné činnosti včetně úroku z podnikatelského účtu
-  a 15 000 Kč dalších započitatelných příjmů. Vstup do režimu a splnění ostatních podmínek potvrzuje zadavatel.
-- U firmy se uplatní sazba 19 %. [Novela](../sources/esbirka/sb-2022-366/2023-01-01.md) umožnila mimořádné
-  odpisy i za rok 2022. U [registrace k DPH](dph.md#obrat-v-roce-2022) rozhoduje měsíc překročení limitu.
-  Uvedené lhůty jsou zákonné, bez individuálních výjimek a prominutí příslušenství.
-
-## Rok 2023
-
-- Hranice vyšší sazby je 48násobek průměrné mzdy ročně a čtyřnásobek měsíčně. Odpočet darů až do 30 %
-  základu zohledňuje i [pozdější změnu](../sources/esbirka/sb-2023-349/2024-01-01.md).
-  [Manžel, student, školkovné a spoření](vstup/rodina.md#rok-2023) mají vlastní vstupy. Podmínky studia,
-  způsobilost výdajů na umístění dítěte a uplatnění jediným poplatníkem potvrzuje zadavatel.
-- Zaměstnanec odvádí na sociální pojištění 6,5 %. Rekreace a zájezdy mají strop 20 000 Kč,
-  uznatelné nepeněžní zdravotní benefity do něj nevstupují. DPP a DPČ mají stejné meze jako v roce 2024.
-- Důchodové pojištění OSVČ vychází z poloviny základu. Měsíční minimum odpovídá 25 % průměrné mzdy
-  u hlavní a 10 % u vedlejší činnosti. Před přehledem se vychází z doložené dřívější zálohy.
-  Bez ní při zahájení počítáme s minimem daného roku. Nižší základ při podání platí už za měsíc podání.
-- Příležitostné příjmy mají hranici 30 000 Kč a příležitostné dary 15 000 Kč od jednoho dárce.
-  U zbytkového druhu příjmu z derivátů se neuplatní osvobození zavedené od roku 2024.
-  Kryptoaktiva nemají časový ani hodnotový test.
-- U [firem](dppo.md#majetek) rozhoduje o sazbě 19 % první den období. Datum zařazení majetku
-  považujeme i za datum pořízení a počátek hospodářského roku za stálý.
-- Pro [DPH](dph.md#obrat-v-roce-2023) doložte obrat od února 2022. Sazbu 21, 15 či 10 % vybírá zadavatel.
-  V [řadě let](vstup/roky.md) se mění pravidla výpočtu i při přenosu stejných částek.
-
-## Rok 2024
-
-- U DPP vzniká účast nad 10 000 Kč. U DPČ za 4 000 Kč se bez prohlášení souběžně odvádí pojistné
-  a srážková daň. Zdravotní a volnočasové benefity sdílejí u plátce limit poloviny průměrné mzdy.
-- Běžné minimum důchodového pojištění hlavní OSVČ vychází z 30 % průměrné mzdy. Při splnění
-  podmínek po dlouhé přestávce je to 25 %. Zproštění záloh při zahájení ani sleva pracujícího
-  důchodce ještě neplatí. [Čtyřletý příklad](../examples/scenare/roky-2024.md) ukazuje přenos přehledů.
-- U darů dokládá zvýšený strop i [pozdější novela](../sources/esbirka/sb-2025-24/2025-02-11.md).
-  U prodeje nemovitosti se uplatní [přechodné ustanovení](../sources/esbirka/sb-2024-163/2024-07-01.md)
-  k oznámení získání prostředků na bydlení.
-- Převody kryptoaktiv nemají osvobození podle hodnoty ani délky držby. Na dlouhodobé cenné papíry
-  a podíly se ještě nevztahuje strop 40 mil. Kč.
-- [Obrat pro registraci k DPH](dph.md#obrat-v-roce-2024) zahrnuje až dvanáct po sobě jdoucích měsíců.
-  Samotný roční příjem OSVČ nestačí, proto do roku 2024 vynecháváme orientační upozornění `obratDph`.
-- [Přiznání v EPO](../validation/formulare/dpfdp7-prilohy.json) a [přehled ČSSZ](../validation/formulare/cssz-osvc-2024.json) dokládají dopad zaokrouhlení
-  výdajů na účast vedlejší OSVČ. Pro [čistý model](vstup.md#korekce-podle-formulářů) zvolte `korekce = "zadne"`.
+- **2021** · Vyšší zvýhodnění na druhé a další dítě zavedl během roku
+  [čl. IV zákona č. 285/2021 Sb.](../sources/esbirka/sb-2021-285/2021-07-28.md) U záloh se včetně prosince používá
+  dvanáctina dřívějších 19 404 Kč a 24 204 Kč. Bonus na výplatní pásce je nejvýše 5 025 Kč.
+  Roční bonus tento strop nemá.
+- **2021 a 2022** · [Paušální režim](#paušální-režim) má jedinou zálohu a nižší hranice příjmů.
+- **Do roku 2023** · Slevu na studenta, školkovné a samostatné odpočty na penzi a životní pojištění popisují
+  [odpočty a slevy](vstup/rodina.md#rok-2023). Splnění podmínek potvrzuje zadavatel.
+- **Do roku 2024** · [Obrat pro registraci k DPH](dph.md#obrat-v-letech-2020-až-2024) se sčítá až za dvanáct měsíců
+  a v listopadu 2022 se změnil limit. Samotný roční příjem OSVČ nestačí, proto vynecháváme
+  orientační upozornění `obratDph`.
+- **Do roku 2024** · Převody [kryptoaktiv](vstup/ostatni.md#kryptoaktiva-do-roku-2025) nemají osvobození podle hodnoty
+  ani délky držby. Na dlouhodobé cenné papíry a podíly se ještě nevztahuje strop 40 mil. Kč.
+- **2024** · Oznámení prostředků na bydlení po prodeji nemovitosti se řídí
+  [přechodným ustanovením](../sources/esbirka/sb-2024-163/2024-07-01.md).
+- **2024** · [Přiznání v EPO](../validation/formulare/dpfdp7-prilohy.json) a
+  [přehled ČSSZ](../validation/formulare/cssz-osvc-2024.json) dokládají dopad zaokrouhlení výdajů na účast vedlejší
+  OSVČ. Pro [čistý model](vstup.md#korekce-podle-formulářů) zvolte `korekce = "zadne"`.
+  [Čtyřletý příklad](../examples/scenare/roky-2024.md) ukazuje přenos přehledů.
 
 ## Korekce podle formulářů
 
@@ -385,8 +351,7 @@ Vstupy · [Zaměstnání a dohody](vstup/prijmy.md#zaměstnání-a-dohody)
 - Sociální pojistné se platí do ročního maxima, které se načítá po měsících (§ 15a odst. 1 a 2). Při mzdě 400 000 Kč
   měsíčně zbývá v červnu 2026 základ 350 416 Kč a od července se sociální pojistné neplatí.
 - Mzdu bez prohlášení do rozhodné částky včetně v letech 2020 až 2024 a pod ní od roku 2025 model daní srážkou a od roku
-  2027 samostatnou zálohou (§ 6 odst. 4 písm. b). Měsíční částka 3 000 Kč v roce 2020, 3 500 Kč v letech 2021 a 2022, 4
-  000 Kč v letech 2023 a 2024, 4 500 Kč v letech 2025 a 2026 a 5 000 Kč v roce 2027 vychází z desetiny součinu
+  2027 samostatnou zálohou (§ 6 odst. 4 písm. b). [Měsíční částka](#parametry-jednotlivých-let) vychází z desetiny součinu
   všeobecného vyměřovacího základu a přepočítacího koeficientu zaokrouhlené na pětisetkoruny dolů (§ 6 odst. 2 zákona č.
   187/2006 Sb.). U odhadu použijeme předpokládanou mzdu a zachováme alespoň hranici výchozího období. Ve zkráceném
   zápisu mezd počítáme s pojištěným pracovním poměrem. [Finanční správa, dotaz č. 457](https://app.fs.gov.cz/dotazy-verejnosti/dotaz/pouziti-dane-vybirane-srazkou-podle-zvlastni-sazby-dane-pri-nizkem-prijmu-s-odvodem-zdravotniho-a-socialni-pojisteni-4600)
@@ -411,9 +376,10 @@ Vstupy · [Zaměstnání a dohody](vstup/prijmy.md#zaměstnání-a-dohody)
   U navazujících zaměstnání lze podepsat dvě prohlášení a použít jen jednu měsíční slevu
   ([pokyn GFŘ D-59](https://financnisprava.gov.cz/assets/cs/prilohy/d-sprava-dani-a-poplatku/Pokyn_GFR-D-59.pdf#page=42)).
 - Zákonný nárok, ocenění a splnění podmínek benefitů podle § 6 odst. 9 přebíráme z dokladu. Čerpání u plátce začíná v
-  lednu. V roce 2024 je limit společný i se zdravotními benefity. U rekreace a zájezdů sledujeme v letech 2024 až 2026
-  polovinu průměrné mzdy, od roku 2027 samostatných 20 000 Kč. Podporujeme jen uvedené druhy benefitů. Zlomek z limitu
-  ponecháme v rozpisu a pro celočíselnou mzdu zaokrouhlíme měsíční základ nahoru. Ocenění je současně nákladem plátce.
+  lednu. V roce 2024 je limit společný i se zdravotními benefity, do roku 2023 zdravotní benefity limit nemají.
+  U rekreace a zájezdů sledujeme v letech 2024 až 2026 polovinu průměrné mzdy, v ostatních letech samostatných
+  20 000 Kč. Podporujeme jen uvedené druhy benefitů. Zlomek z limitu ponecháme v rozpisu a pro celočíselnou mzdu
+  zaokrouhlíme měsíční základ nahoru. Ocenění je současně nákladem plátce.
   Dodatečná odměna v témže roce se pro test účasti z dohody nebo malého rozsahu přiřadí měsíci skončení. Výplata zůstane
   v měsíci zúčtování.
 - Zdravotní minimum vychází ze sjednocení pojištěných dnů po odečtení výjimek. Zohlední i
@@ -491,11 +457,12 @@ Vstupy · [Důchodové pojistné OSVČ](vstup/pojistne.md#důchodové-pojistné-
   hlavní činnosti vyjde 55 % na 205 674,15 Kč. Pojistné z 205 675 Kč činí 60 058 Kč. Vyšší základ, který si OSVČ může
   určit (§ 5b odst. 1), přebírá model ze vstupu v roce s jediným druhem činnosti. Dopad na výši důchodu a nemocenské
   pojištění OSVČ jsou mimo výpočet. Nejnižší měsíční vyměřovací základ činí při hlavní činnosti 35 % průměrné mzdy, tedy
-  17 139 Kč, a při vedlejší 11 %, tedy 5 387 Kč. Při zahájení po dvaceti kalendářních letech bez SVČ se za hlavní měsíce
-  uplatní nižší základ 12 242 Kč v roce zahájení a dvou následujících letech. Do `pojistne.zahajeniOsvc` zadejte `rok`
-  zahájení a případně `posledniPredchoziRok` výkonu před zahájením. Vynechaný předchozí rok znamená první zahájení. Bez
-  objektu platí obecné minimum. Zproštění záloh po pětileté přestávce trvá jen v roce zahájení a následujícím roce mimo
-  paušální režim. Roční pojistné se vypočte i při zproštění. [ČSSZ k zahájení činnosti](https://www.cssz.gov.cz/web/cz/zalohy-na-pojistne-na-duchodove-pojisteni)
+  17 139 Kč, a při vedlejší 11 %, tedy 5 387 Kč. Od roku 2024 se při zahájení po dvaceti kalendářních letech bez SVČ
+  za hlavní měsíce uplatní nižší základ v roce zahájení a dvou následujících letech, za rok 2026 činí 12 242 Kč.
+  Do `pojistne.zahajeniOsvc` zadejte `rok` zahájení a případně `posledniPredchoziRok` výkonu před zahájením.
+  Vynechaný předchozí rok znamená první zahájení. Bez objektu platí obecné minimum. Zproštění záloh po pětileté
+  přestávce trvá jen v roce zahájení a následujícím roce mimo paušální režim. Roční pojistné se vypočte i při zproštění.
+  [ČSSZ k zahájení činnosti](https://www.cssz.gov.cz/web/cz/zalohy-na-pojistne-na-duchodove-pojisteni)
 - Při změně druhu činnosti model podle pokynů ČSSZ zaokrouhluje 55 % (do roku 2023 polovinu) z poměrného daňového
   základu každého pojištěného druhu zvlášť nahoru. Při účasti i za vedlejší činnost porovná tři částky. První je součet
   obou takto vypočtených základů, druhá je součet minim za hlavní a vedlejší měsíce a třetí je hlavní minimum plus
@@ -512,8 +479,9 @@ Vstupy · [Důchodové pojistné OSVČ](vstup/pojistne.md#důchodové-pojistné-
   podnikáním maximum, `over` i `spocitej` na chybějící úhrn upozorní. Pro základ OSVČ zbude nejvýše rozdíl do maxima, i
   kdyby byl nižší než minimum. Při vyčerpání maxima zaměstnáním činí pojistné OSVČ nula. Přeplatek zaměstnance u více
   plátců ukazuje `prace.preplatek`. [ČSSZ – vyměřovací základy a zálohy v roce 2026](https://www.cssz.gov.cz/zalohy-na-pojistne-na-duchodove-pojisteni)
-- V běžném přehledu lze zadat `pojistne.starobniDuchodMesicu`, počet měsíců výkonu s důchodovým věkem a nárokem na
-  výplatu plného starobního důchodu po celý měsíc. Podmínku za měsíc úmrtí lze splnit od jeho počátku do dne úmrtí.
+- V běžném přehledu lze od roku 2025 zadat `pojistne.starobniDuchodMesicu`, počet měsíců výkonu s důchodovým
+  věkem a nárokem na výplatu plného starobního důchodu po celý měsíc. Podmínku za měsíc úmrtí lze splnit
+  od jeho počátku do dne úmrtí.
   Výstup ukáže pojistné před slevou, poměrnou část konečného základu, slevu zaokrouhlenou nahoru a pojistné po slevě.
   Při základu 198 000 Kč a devíti celých měsících z dvanácti je sleva 9 653 Kč. Samostatnou žádost o slevu při dani
   rovné paušální dani model nepokrývá. [Příklad ČSSZ](https://www.cssz.gov.cz/web/cz/sleva-na-pojistnem-pro-osvc-ktera-je-pozivatelem-starobniho-duchodu)
@@ -545,7 +513,9 @@ Vstupy · [Důchodové pojistné OSVČ](vstup/pojistne.md#důchodové-pojistné-
 
 Vstupy · [Paušální režim](vstup/pausalni-rezim.md#paušální-režim) · [Měsíční paušální záloha](vstup/pausalni-rezim.md#měsíční-paušální-záloha)
 
-Paušální režim začíná rokem 2021. V letech 2021 a 2022 vyjadřuje `pasmo = 1` jedinou možnou zálohu.
+Paušální režim začíná rokem 2021. V letech 2021 a 2022 vyjadřuje `pasmo = 1` jedinou možnou zálohu. Příjmy ze
+samostatné činnosti včetně úroku z podnikatelského účtu tehdy smí dosáhnout 1 000 000 Kč, příjmy podle § 8 až 10
+celkem 15 000 Kč. Vstup do režimu a splnění ostatních podmínek potvrzuje zadavatel.
 Výběr ze tří pásem, oznámení jiné výše i následující popis pásem se týkají let od roku 2023.
 
 Při nesplnění podmínek tabulka vypíše všechna posuzovaná pásma a jednotlivé důvody podle § 7a odst. 1. Překročení pásma,
