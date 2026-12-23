@@ -14,6 +14,7 @@ import unittest
 # V izolovanem rezimu Pythonu pridame jen adresar nastroju projektu.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from model_cli import MODEL_BIN, ROOT, amount, money_json, table_lines, variant_table
+from source_batch import act_versions, manifest
 
 EXAMPLES = ROOT / "examples"
 LAW_SHOW = [sys.executable, "-I", ROOT / "tools/law_show.py",
@@ -2237,6 +2238,24 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(rows["duchodove: pojistne OSVC § 7/1"], ["39 466", "39 466", "-"])
         self.assertEqual(rows["vyporadani: doplatek/preplatek duchodove"], ["-", "4 930", "-"])
         self.assertEqual(rows["penezni tok po DPFO a pojistnem"][0], rows["penezni tok po DPFO a pojistnem"][1])
+
+    def test_header_versions(self):
+        """Hlavicka jmenuje posledni zneni zakonu ucinne v danem roce podle manifestu."""
+        def day(version, year=True):
+            y, m, d = map(int, version.split("-"))
+            return f"{d}. {m}." + (f" {y}" if year else "")
+
+        versions = act_versions(manifest())
+        for year in range(2020, 2028):
+            with self.subTest(year=year):
+                tax, health, social, pension = (versions[f"sb-{act}"][year][-1]
+                                                for act in ("1992-586", "1992-592", "1992-589", "1995-155"))
+                both = (day(social) if social == pension else
+                        f"{day(social, year=social[:4] != pension[:4])} a {day(pension)}")
+                result = self.calculate({"rok": year, "varianty": [EXAMPLE_TRADE]})
+                header = result.stdout.splitlines()[:3]
+                for line, expected in zip(header, (day(tax), day(health), both)):
+                    self.assertIn(f"znění od {expected})", line)
 
     def test_flat_regime(self):
         def flat(band, osvc, notified=None, **fields):

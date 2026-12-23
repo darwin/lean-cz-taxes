@@ -165,14 +165,14 @@ def main (args : List String) : IO UInt32 := do
         IO.print result.stdout
         return 0
       let (taxVersion, healthVersion, pensionVersion) := match p.period with
-        | .tax2020 => ("3. 11. 2020", "1. 6. 2020", "1. 6. 2020")
-        | .tax2021 => ("1. 10. 2021", "2. 8. 2021", "1. 1. 2021")
-        | .tax2022 => ("1. 10. 2022", "31. 8. 2022", "1. 1. 2022")
-        | .tax2023 => ("1. 10. 2023", "23. 9. 2023", "1. 2. 2023")
+        | .tax2020 => ("3. 11. 2020", "1. 6. 2020", "1. 6. 2020 a 1. 12. 2019")
+        | .tax2021 => ("1. 10. 2021", "2. 8. 2021", "1. 1. a 9. 9. 2021")
+        | .tax2022 => ("1. 10. 2022", "31. 8. 2022", "1. 1. a 1. 8. 2022")
+        | .tax2023 => ("1. 10. 2023", "23. 9. 2023", "1. 2. a 1. 10. 2023")
         | .tax2024 => ("1. 8. 2024", "1. 7. 2024", "1. 7. a 19. 12. 2024")
         | .tax2025 => ("1. 10. 2025", "1. 7. 2025", "1. 7. a 1. 9. 2025")
         | .tax2026 => ("1. 8. 2026", "1. 11. 2026", "1. 11. 2026")
-        | .tax2027 => ("1. 1. 2027", "1. 11. 2026", "1. 1. 2027")
+        | .tax2027 => ("1. 1. 2027", "1. 11. 2026", "1. 1. a 1. 7. 2027")
       let period := if p.assumed.isSome then s!"odhad roku {p.year} podle pravidel období {p.period.year}" else s!"za rok {p.year}"
       if let some a := p.assumed then
         IO.println s!"ODHAD: rok {p.year} nemá vyhlášené parametry. Předpoklad: průměrná mzda {a.averageWage} Kč, minimální mzda {a.minimumWage} Kč, rozhodný příjem dohody {a.agreementThreshold} Kč."
