@@ -190,10 +190,11 @@ počtem z modelu. Zůstatky, obraty a mezisoučty dál ověřuj nezávisle.
 
 ## Před předáním
 
-Pokud máš rekapitulaci, použij `investicniVypis.overitHotovost = ano`. V `kontrakty --json` ověř
-`hotovost.stav`, `ucty`, případné `mezisoucty`, `chyby`, `kPosouzeni`, `vynechane` a počty kusů ke dni výpisu.
-Bez rekapitulace uveď „hotovost neověřena“ i po úspěšném běhu s `--striktni`. Nesrovnalosti vypiš podle
-účtu, měny a dokladu. Poté zopakuj kontrolu a porovnej výklady. Podrobnosti přiřazení zobrazí `vyklady --detail`.
+Pokud máš rekapitulaci, použij `investicniVypis.overitHotovost = ano`. V `kontrakty --json` ověř `hotovost.stav`,
+`ucty`, případné `mezisoucty`, `chyby`, `kPosouzeni`, `vynechane` a počty kusů ke dni výpisu. Bez rekapitulace uveď
+„hotovost neověřena“ i po úspěšném běhu s `--striktni`. Nesrovnalosti vypiš podle účtu, měny a dokladu. Poté zopakuj
+kontrolu a porovnej výklady. Rozpis a původ polí zobrazí `vyklady --detail`. V ročním porovnání může být i
+[varianta bez opce](../../../examples/scenare/prevod-opce.md). U `protiZakladu` ověř, zda se změnil jen obchod.
 
 Pro nový komunitní recept přilož smyšlený výřez, označení a verzi formátu, význam sloupců, očekávaná CSV,
 nezávislé součty, příklad chyby a seznam známých výjimek. Zveřejni pouze syntetické podklady,

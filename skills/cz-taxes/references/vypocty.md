@@ -83,6 +83,23 @@ Název `vstup.json` níže zastupuje soubor s příslušným obsahem.
 
 [Dopad návrhu zákona](../../../doc/aviza.md) lze samostatně vyhodnotit nad ročním JSON a místními podklady.
 
+## Navazující roky
+
+Hotové roční scénáře propoj v řadě pomocí `prevezmi "2026/plan.md" variantu "Skutečnost"`. Pro uzavřený rok můžeš použít
+soukromý roční snímek, pokud chce uživatel zachovat tehdejší vstupy. Ověř v `roky[].prevzato` vybraný soubor a variantu.
+Výpočet vždy používá dnešní model a přenosy řady.
+
+U jednotlivce je skutečné čerpání ztráty v `roky[].ztraty[].uplatneno`, zadání `uplatnit` může být vyšší. U firmy ověř
+[přenosy podle ID](../../../doc/vstup/roky.md#přenosy-podle-id) a `evidenceZtrat.drivejsi` v ročním výsledku firmy. Když roční soubor spoléhá na přenos z
+předešlého roku, kontroluj celou řadu.
+
+## Zpráva pro uživatele
+
+Samostatnou zprávu vytvoří `./berne zprava CESTA.md --html --vystup NOVÁ.html` se stejným účelem a výběrem variant. HTML
+obsahuje i rozbalené vstupy a názvy podkladů, proto patří mimo repozitář. Uživateli, který chce vidět změněná pole,
+nabídni `./berne porovnej CESTA.md --detail`. V terminálu se tabulka přizpůsobuje šířce a zvolenému účelu,
+[další volby](../../../doc/scenare.md#výstup-v-terminálu) mění její podobu.
+
 ## Přepočet po změně podkladů nebo modelu
 
 Chce-li uživatel uložit výsledek pro příští návštěvu, použij `./berne snimek vytvor CESTA.md --vystup NOVÝ.json`

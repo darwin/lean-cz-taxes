@@ -10,16 +10,7 @@ description: Sestav, aktualizuj a porovnej soukromé scénáře českých daní,
 Uživatel může začít jedinou větou. Zjisti, co chce rozhodnout, za který rok a komu mají peníze zůstat.
 Pokud už má plán, přečti ho i s podklady. Na známé údaje se znovu neptej. Když lze rovnou počítat, počítej.
 
-- Pro [rok 2020](../../doc/hranice-modelu.md#rok-2020) zjisti z potvrzení zaměstnavatele povinné pojistné.
-  U OSVČ ověř [měsíce od března do srpna](../../doc/vstup/pojistne.md#březen-až-srpen-2020).
-  V EPO použij DPFDP5 nebo DPFZC1. Paušální režim a samostatný základ pro dividendy jsou dostupné až od roku 2021.
-- Pro [roky 2021 až 2023](../../doc/hranice-modelu.md#roky-2021-až-2024) zjisti i studium, školkovné a samostatné
-  odpočty na penzi a životní pojištění. Sleva na manžela nevyžaduje malé dítě. V letech 2021 a 2022 má
-  paušální režim jedinou zálohu. V EPO použij DPFDP6 nebo DPFZC1.
-- Pro rok 2024 použij přímo vyhlášené období. U vedlejší činnosti poblíž rozhodné částky ukaž i čistý výpočet,
-  pokud korekce výdajů ovlivní účast na pojištění.
-- U neplátce DPH vyžádej do roku 2024 i [obrat od února předchozího roku](../../doc/dph.md#obrat-v-letech-2020-až-2024).
-  Nulový seznam použij jen po potvrzení. Při změně obratu koncem roku 2022 zjisti měsíc překročení hranice.
+- Pro roky 2020 až 2024 nejdřív projdi [zvláštnosti starších let](references/starsi-roky.md). Mění, na co se ptát.
 - Pokud má uživatel přepočet zahraničních příjmů a daně na haléře a váhá nad celými Kč, nabídni
   [porovnání zápočtu](../../doc/vstup/prijmy.md#porovnání-celých-korun). Ukaž zvlášť změnu zápočtu
   a výsledné daně. Pro EPO vyžádej potvrzené částky.
@@ -92,34 +83,15 @@ Podle typu vstupu ověř [dostupné příkazy a volby](../../doc/prikazy.md).
 Zkontroluj hlavně podporu `--json`, výběr variant a subjektů a výjimky pro porovnání výkladů.
 
 - U DPFO, mezd, dohod a pojistného postupuj podle ročního scénáře nebo řady let níže.
-- U [DPH](../../doc/dph.md) ověř otazníky příkazem `./berne otazky CESTA.md --json`.
-  Evidenci zpracuj přímo přes `./berne dph CESTA.md --json`. Pro porovnání OSVČ a s.r.o. přidej
-  `--formy`. Při dodatečných polích jako `nakladySro` použij rovnou `dph --formy`. Příkazy `over`,
-  `ukaz`, `preloz` a `snimek vytvor` přijímají jen samotnou evidenci. Rozlišuj přiznanou daň a skutečné platby.
-  Příkaz `dph` nemá volby `--ucel` a `--striktni`.
-  Software, reklama nebo aplikace od zahraniční firmy není nákup s nulovou daní, ani u neplátce. Zjisti, zda má
-  dodavatel DIČ z EU, den poskytnutí a den platby, a doplň pole pro [službu ze zahraničí](../../doc/dph.md#služby-ze-zahraničí).
-  Uživateli řekni o přihlášce identifikované osoby, přiznání a dani bez odpočtu.
-  U prodeje zahraničnímu zákazníkovi zjisti, zda podniká, zda má DIČ jiného státu EU a co přesně kupuje. Podle
-  [služeb do zahraničí](../../doc/dph.md#služby-do-zahraničí) doplň `odberatel`, `plneni` a `dic`. U nemovitosti, vstupenky,
-  stravování, přepravy osob a nájmu vozidla rozhoduje [místo plnění](../../doc/dph.md#místo-plnění), ne sídlo zákazníka.
-  Přečti `souhrnnaHlaseni` a uživateli řekni lhůtu. U cizí měny se ptej na kurz a jeho den, sám ho neodhaduj.
-  Pro ruční zápis používej [pojmenované doklady](../../examples/scenare/dph.md) a v odvozené variantě
-  měň jen dotčená pole. Pro [místní CSV](../../doc/dph.md#doklady-z-csv) ověř ID dokladů a vazby plateb
-  a odpočtů. Prázdná buňka pole vynechá. Původ zkontroluj přes `./berne ukaz CESTA.md --json`.
+- U DPH postupuj podle [evidence a služeb přes hranice](references/dph.md). Evidenci počítá `./berne dph CESTA.md --json`, bez voleb
+  `--ucel` a `--striktni`. Návod otevři i bez dotazu na DPH, když uživatel kupuje software, reklamu či aplikaci od
+  zahraniční firmy nebo prodává do zahraničí. Služba koupená v zahraničí není nákup s nulovou daní, ani u neplátce.
 - U [daně firmy](../../doc/dppo.md) použij `model/.lake/build/bin/berne-model dppo CESTA.json` a pro kalendář
   `python3 -B tools/payment_calendar.py CESTA.json --dppo --json`. Pro porovnání mzdy a podílu
   na zisku v jednočlenné s.r.o. slouží [příkaz `sro`](../../doc/plany.md#výplata-ze-sro).
-- U jednotlivých opcí a futures začni [kontrolou kontraktů](../../doc/kontrakty.md) přes
-  `./berne kontrakty CESTA.md --json`. Uveď vynechaná ID a důvody. Dílčí tok nikdy nevydávej za celý.
-  [Kontrolu hotovosti](../../doc/kontrakty.md#kontrola-hotovosti) prověř podle `hotovost.stav`.
-  Bez zůstatků z rekapitulace je výpis neověřený i po úspěšném běhu s `--striktni`.
-  U otevřeného zbytku dolož počet z koncového výpisu v `investicniVypis.konecnePozice`. U průběžného výpisu
-  zadej `investicniVypis.vypisDo` a uveď, ke kterému dni stav platí. Projdi
-  [párování plateb a kontrolu mezisoučtů](references/vypisy.md#párování-plateb-po-řádcích).
-  [Poměrné rozdělení](../../doc/kontrakty.md#otevřené-pozice-a-dílčí-uzávěrky) stejných kusů musí uživatel potvrdit.
-  V ročním porovnání může být i [varianta bez opce](../../examples/scenare/prevod-opce.md).
-  U `protiZakladu` ověř, zda se změnil jen obchod. Rozpis a původ polí zobrazíš přes `vyklady --detail`.
+- U jednotlivých opcí a futures začni [kontrolou kontraktů](../../doc/kontrakty.md) přes `./berne kontrakty CESTA.md --json`. Uveď vynechaná
+  ID a důvody. Dílčí tok nikdy nevydávej za celý. Hotovost, otevřené pozice a mezisoučty ověř podle
+  [kontroly před předáním](references/vypisy.md#před-předáním). Bez zůstatků z rekapitulace je výpis neověřený i po úspěšném běhu s `--striktni`.
 - Pro více osob, domácnost a souběh firem použij [propojený roční plán](../../doc/propojene-scenare.md).
   Ponech každému subjektu stálé ID. Ověř, koho se otázka týká, a použij `--subjekt ID` a odpovídající `--ucel`.
   Při `auto` čti účel pro každý subjekt a rok v `kontrola.polozky[].ucel`. Chceš-li ověřit srovnatelnost,
@@ -181,17 +153,8 @@ Zkontroluj hlavně podporu `--json`, výběr variant a subjektů a výjimky pro 
    volbami `--pruzkum NÁZEV --ucel tok`. Pro stejné porovnání v `zprava` a `snimek vytvor` přidej `--vyklady`.
    U `zprava` vynech `--json`. Pro HTML přidej `--html`.
    U navazujících let použij `./berne roky CESTA.md --json`. Cesty s mezerami uzavři do uvozovek.
-   Částky a omezení čti z JSON. V terminálu se tabulka přizpůsobuje šířce a zvolenému účelu.
-   Pro uživatele, který chce vidět změněná pole, uveď `./berne porovnej CESTA.md --detail`.
-   Pro samostatnou zprávu použij `./berne zprava CESTA.md --html --vystup NOVÁ.html` se stejným účelem a výběrem
-   variant. HTML obsahuje i rozbalené vstupy a názvy podkladů. Ulož ho jen mimo repozitář.
-   Další volby najdeš v části „Výstup v terminálu“ v `doc/scenare.md`.
-   Hotové roční scénáře propoj v řadě pomocí `prevezmi "2026/plan.md" variantu "Skutečnost"`.
-   Pro uzavřený rok můžeš použít soukromý roční snímek, pokud chce uživatel zachovat tehdejší vstupy.
-   Ověř v `roky[].prevzato` vybraný soubor a variantu. Výpočet vždy používá dnešní model a přenosy řady.
-   U jednotlivce je skutečné čerpání ztráty v `roky[].ztraty[].uplatneno`, zadání `uplatnit` může být vyšší.
-   U firmy ověř [přenosy podle ID](../../doc/vstup/roky.md#přenosy-podle-id) a `evidenceZtrat.drivejsi`
-   v ročním výsledku firmy. Když roční soubor spoléhá na přenos z předešlého roku, kontroluj celou řadu.
+   Potom projdi [převzaté roky a přenosy](references/vypocty.md#navazující-roky). Částky a omezení čti z JSON. [Zprávu pro uživatele](references/vypocty.md#zpráva-pro-uživatele) ulož jen mimo
+   repozitář.
    Po změně scénáře ověř, že se změnilo právě to, co uživatel zamýšlel.
 
 Pokud se výpočet zastaví, zkontroluj `doc/faq.md`.
