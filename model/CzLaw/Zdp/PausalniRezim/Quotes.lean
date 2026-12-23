@@ -5,10 +5,9 @@ import CzLaw.Quote
 /-!
 # CzLaw.Zdp.PausalniRezim.Quotes — doslovne citace ustanoveni
 
-Citace zakona c. 586/1992 Sb. ve zneni ucinnem od 1. 8. 2026. Behem roku 2026 byla ucinna tri zneni
-(od 1. 1., 1. 4. a 1. 8.) a `tools/check_quotes.py` hlida, ze citovane uzly maji ve vsech stejny text.
-Prirazku k zaloze prvniho pasma prinasi az zneni od 1. 1. 2027. Ustanoveni o pojistnem pasem cituji
-moduly pojistneho OSVC. Druhy citaci popisuje `CzLaw.Quote`.
+Citace zakona c. 586/1992 Sb. a navazujicich pravidel obou pojistnych pro roky 2021 az 2027. Rok nebo
+dobu platnosti nese kazda citace (`CzLaw.Quote`), `tools/check_quotes.py` hlida, ze v ni citovana podoba
+opravdu platila.
 -/
 
 namespace CzLaw.Zdp.PausalniRezim

@@ -26,9 +26,6 @@ def number : Band → Nat
 /-- Vsechna pasma od nejnizsiho. -/
 def all : List Band := [first, second, third]
 
-/-- Dane pasmo a vsechna vyssi pasma od nejnizsiho. -/
-def andAbove (b : Band) : List Band := all.filter (b.number ≤ ·.number)
-
 end Band
 
 end CzLaw.Zdp.PausalniRezim

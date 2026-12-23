@@ -5,9 +5,8 @@ import CzLaw.Quote
 /-!
 # CzLaw.ZdravotniPojistne.Osvc.Quotes — doslovne citace ustanoveni
 
-Citace zakona c. 592/1992 Sb. ve zneni ucinnem od 1. 11. 2026. Behem roku 2026 byla ucinna tri
-zneni (od 1. 1., 27. 5. a 1. 11.) a `tools/check_quotes.py` hlida, ze citovane uzly maji ve vsech
-stejny text. Druhy citaci popisuje `CzLaw.Quote`.
+Citace zakona c. 592/1992 Sb. pro roky 2020 az 2027. Rok nebo dobu platnosti nese kazda citace
+(`CzLaw.Quote`), `tools/check_quotes.py` hlida, ze v ni citovana podoba opravdu platila.
 -/
 
 namespace CzLaw.ZdravotniPojistne.Osvc

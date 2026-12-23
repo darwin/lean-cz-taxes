@@ -5,13 +5,12 @@ import CzLaw.Quote
 /-!
 # CzLaw.SocialniPojistne.Osvc.Quotes — doslovne citace ustanoveni
 
-Citace zakona c. 589/1992 Sb. a zakona c. 155/1995 Sb. ve znenich ucinnych od 1. 11. 2026. Behem
-roku 2026 byla ucinna tri zneni prvniho (od 1. 1., 1. 7. a 1. 11.) a dve zneni druheho (od 1. 1.
-a 1. 11.) a `tools/check_quotes.py` hlida, ze citovane uzly maji ve vsech stejny text.
+Citace zakona c. 589/1992 Sb. a zakona c. 155/1995 Sb. pro roky 2020 az 2027. Rok nebo dobu platnosti
+nese kazda citace (`CzLaw.Quote`), `tools/check_quotes.py` hlida, ze v ni citovana podoba opravdu platila.
 
-Vyjimkou je § 14 odst. 5 zakona c. 589/1992 Sb., ktery od 1. 7. 2026 zmenil zakon c. 90/2026 Sb.
-Citujeme obe jeho podoby a prechodna ustanoveni: rocni pojistne za rok 2026 se pocita z nizsiho
-zakladu, zalohy za mesice pred zmenou ze zakladu dosavadniho. Druhy citaci popisuje `CzLaw.Quote`.
+Ustanoveni § 14 odst. 5 zakona c. 589/1992 Sb. zmenil od 1. 7. 2026 zakon c. 90/2026 Sb. Citujeme obe
+jeho podoby a prechodna ustanoveni: rocni pojistne za rok 2026 se pocita z nizsiho zakladu, zalohy
+za mesice pred zmenou ze zakladu dosavadniho.
 -/
 
 namespace CzLaw.SocialniPojistne.Osvc

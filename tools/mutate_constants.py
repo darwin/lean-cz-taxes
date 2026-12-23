@@ -14,7 +14,6 @@ import json
 import os
 from pathlib import Path
 import subprocess
-import sys
 import tempfile
 
 from external_cases import (CaseError, annual_input, check_record, command_arguments, compare, compared_values,

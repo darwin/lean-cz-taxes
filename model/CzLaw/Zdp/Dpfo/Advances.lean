@@ -79,8 +79,9 @@ def withoutAdvanceDuty (p : Params) (included : Int) : Int :=
   if p.period.from2027 then 0 else included
 
 /-- § 38a odst. 5 a 9: cast zaloh podle podilu dilciho zakladu ze zavisle cinnosti, ze ktereho mel platce
-povinnost srazit zalohy, na zakladu dane. `withoutDuty` je cast prijmu § 6 bez teto povinnosti (r. 35 priznani).
-Bez jinych dilcich zakladu nez § 6 se zalohy neplati. -/
+povinnost srazit zalohy, na zakladu dane. Zaklad zahrnuje i § 10, ktery posledni znama povinnost vynechava.
+`withoutDuty` je cast prijmu § 6 bez povinnosti srazet (r. 35 priznani). Bez jinych dilcich zakladu nez § 6
+se zalohy neplati. -/
 -- MODEL: [advances.employment] ze vsech prijmu § 6 ve vstupu mimo `withoutDuty` mel platce povinnost srazit
 -- zalohy (§ 38h). Prijmy ze zavisle cinnosti ze zahranici podle § 38a odst. 9 jsou mimo vypocet. Jine prijmy
 -- podle odst. 9 posuzujeme podle kladneho souctu ostatnich dilcich zakladu.
