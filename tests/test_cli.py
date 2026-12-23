@@ -267,6 +267,9 @@ class CommandLineTests(unittest.TestCase):
         # Zvyhodneni na deti se vyplati jako bonus uz pri minimalni mzde, vyssi mzda ho jen spotrebuje na dan.
         search = company(zisk=1000000, osobni={"deti": [False, False]}, hledatMzdu=True, krokMzdy=100)["hledani"]
         self.assertEqual((search["nejlepsi"], search["mesicniMzda"], search["cistaCastka"]), ("mzda", 22400, 695702))
+        # Optimum lezi na zubu zaokrouhleni, krok 100 Kc ho mine.
+        exact = company(zisk=1000000, osobni={"deti": [False, False]}, hledatMzdu=True)["hledani"]
+        self.assertEqual((exact["nejlepsi"], exact["mesicniMzda"], exact["cistaCastka"]), ("mzda", 22422, 695795))
         self.assertEqual([(b["bod"], b["mesicniMzda"]) for b in search["body"]][1], ("dan prevysi slevy a zvyhodneni", 37984))
         points = [b["bod"] for b in company(zisk=40000000, hledatMzdu=True, krokMzdy=1000)["hledani"]["body"]]
         self.assertEqual(points, ["minimalni mzda", "vyssi sazba dane", "maximalni vymerovaci zaklad", "nejvyssi mzda z rozpoctu"])

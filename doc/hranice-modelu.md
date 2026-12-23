@@ -897,7 +897,8 @@ Při výchozím kroku 1 Kč projde `sro` každou celou korunu od minimální mzd
 `krokMzdy`. Zaokrouhlení základu daně firmy na tisíce dolů a měsíční zaokrouhlení pojistného tvoří drobné zuby, optimum
 proto může ležet několik korun nad minimální mzdou: při zisku 1 000 000 Kč je to 22 422 Kč s čistou částkou 658 271 Kč
 proti 658 178 Kč při minimální mzdě. Zvýhodnění na děti se vyplatí jako bonus už při minimální mzdě, vyšší mzda ho jen
-spotřebuje na daň. Se dvěma dětmi proto vychází nejlépe minimální mzda s 695 702 Kč proti 671 500 Kč ze samé dividendy.
+spotřebuje na daň. Se dvěma dětmi proto vychází nejlépe stejná mzda 22 422 Kč s 695 795 Kč. Minimální mzda přinese
+695 702 Kč a samá dividenda 671 500 Kč.
 
 Srovnání s OSVČ (`tools/legal_form.py`) bez evidence DPH bere stejné příjmy a výdaje v obou formách. [S evidencí DPH](dph.md#porovnání-s-podnikáním)
 rozlišuje platby a výnosy. OSVČ počítá jako hlavní činnost po celý rok se zdravotním minimem ve všech měsících, u s.r.o.
