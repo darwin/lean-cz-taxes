@@ -158,6 +158,31 @@ Rumdl a [testy dokumentace](overeni.md#kontrola-dokumentace) sdílejí
 [výběr souborů](../tools/check_markdown.py) včetně příkladů a pokynů pro agenta.
 Generovaná znění v `sources/esbirka/` ověřuje [kontrola otisků](../sources/README.md#jak-ověřit-původ-a-úplnost).
 
+## Balíček s hotovým modelem
+
+Na počítači s Leanem můžete vytvořit místní balíček pro stejný operační systém a architekturu.
+Z kořene projektu spusťte `just package-model ~/berne-model.tar.gz`. Příkaz vypíše platformu a SHA-256 archivu.
+Pro opakování zvolte nový název. Balíček obsahuje jen spustitelný program a záznam o sestavení.
+
+Na cílovém počítači potřebujete stejnou verzi projektu včetně textů předpisů, Python 3.9 nebo novější
+a kompatibilní systémové knihovny. Použijte vlastní balíček nebo balíček z důvěryhodného zdroje.
+Před rozbalením ověřte otisk proti původnímu výpisu. Například na macOS použijte
+`shasum -a 256 ~/berne-model.tar.gz`, na Ubuntu `sha256sum ~/berne-model.tar.gz`.
+
+V kořeni projektu bez dosavadního sestavení spusťte následující příkazy. Přepínač `-k` chrání
+existující soubory před přepsáním.
+
+```bash
+tar -xzkf ~/berne-model.tar.gz model/.lake/build/bin/berne-model model/.lake/build/berne-model.build.json
+./berne diagnostika
+./berne over examples/scenare/osvc.md
+```
+
+Při shodě programu a zdrojů můžete počítat i bez Leanu. Při změně zdrojů Leanu nebo
+[katalogu polí](gramatika/katalog-v1.json) přeneste aktuální sestavení nebo spusťte `./berne sestav`
+na stroji s Leanem. Stejný příkaz obnoví záznam po přímém `lake build`.
+[Jak kontrola funguje](rozhodnuti/0031-2026-12-20-sestaveny-model.md)
+
 ## Jak přidat pravidlo
 
 Příkladem je výpočet rozhodné částky pro vedlejší činnost. V

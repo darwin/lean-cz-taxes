@@ -110,28 +110,8 @@ příjmy a výdaje. Volba `--detail` zobrazí u `porovnej` změny jednotlivých 
 
 ## Hotový model
 
-Na počítači s Leanem můžete vytvořit místní balíček pro stejný operační systém a architekturu.
-Z kořene projektu spusťte `just package-model ~/berne-model.tar.gz`. Příkaz vypíše platformu a SHA-256 archivu.
-Pro opakování zvolte nový název. Balíček obsahuje jen spustitelný program a záznam o sestavení.
-
-Na cílovém počítači potřebujete stejnou verzi projektu včetně textů předpisů, Python 3.9 nebo novější
-a kompatibilní systémové knihovny. Použijte vlastní balíček nebo balíček z důvěryhodného zdroje.
-Před rozbalením ověřte otisk proti původnímu výpisu. Například na macOS použijte
-`shasum -a 256 ~/berne-model.tar.gz`, na Ubuntu `sha256sum ~/berne-model.tar.gz`.
-
-V kořeni projektu bez dosavadního sestavení spusťte následující příkazy. Přepínač `-k` chrání
-existující soubory před přepsáním.
-
-```bash
-tar -xzkf ~/berne-model.tar.gz model/.lake/build/bin/berne-model model/.lake/build/berne-model.build.json
-./berne diagnostika
-./berne over examples/scenare/osvc.md
-```
-
-Při shodě programu a zdrojů můžete počítat i bez Leanu. Při změně zdrojů Leanu nebo
-[katalogu polí](gramatika/katalog-v1.json) přeneste aktuální sestavení nebo spusťte `./berne sestav`
-na stroji s Leanem. Stejný příkaz obnoví záznam po přímém `lake build`.
-[Jak kontrola funguje](rozhodnuti/0031-2026-12-20-sestaveny-model.md)
+S balíčkem pro stejný operační systém a architekturu můžete počítat i bez Leanu. Potřebujete stejnou verzi projektu
+včetně textů předpisů a Python 3.9 nebo novější. [Jak balíček vytvořit, ověřit a rozbalit](vyvoj.md#balíček-s-hotovým-modelem)
 
 ## Doplňování příkazů
 
