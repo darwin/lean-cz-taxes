@@ -421,7 +421,9 @@ Pole platí pro služby ze zahraničí i do zahraničí. U dokladu v eurech uve�
 - Každá určitá záloha má vlastní den, sazbu a kurz. Zbytek ceny se přizná ke dni uskutečnění s kurzem dokladu.
   Do příjmů a výdajů daňové evidence vstoupí skutečné koruny.
 - U služby od června 2025 do března 2027 zadejte v `rocniCasti` část základu za rok 2026. První kalendářní rok se od
-  roku 2025 vynechává. Rok, ve kterém proběhla zdaněná platba předem, také část nemá (§ 24 odst. 4).
+  roku 2025 vynechává. Rok, ve kterém proběhla zdaněná platba předem, také část nemá (§ 24 odst. 4). Pozdější platba
+  nejdřív uhradí už přiznanou část, daň vznikne jen ze zbytku. Plnění s českou daní delší než rok rozepište na
+  samostatné doklady ke konci každého roku (§ 21 odst. 8).
 
 ## Opravy
 

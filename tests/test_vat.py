@@ -789,6 +789,28 @@ class VatTests(unittest.TestCase):
         paid = dict(without(bought, "rocniCasti"), platby=[{"datum": "2026-10-01", "castka": 15000, "urcite": True}])
         self.assertEqual([p[1] for p in filed(vat(rok=2026, nakupy=[paid]))], ["2026-10-31"])
 
+    def test_long_service_paid_later(self):
+        """Uplata nejdriv zaplati cast priznanou ke konci roku. Dan vznikne jen ze zbytku, ne podruhe."""
+        long = dict(datum="2027-03-31", zahajeni="2025-06-01", rocniCasti=[{"rok": 2026, "zaklad": 60000}])
+        for paid, events in ((40000, [60000, 60000]), (60000, [60000, 60000]), (90000, [60000, 30000, 30000]),
+                             (120000, [60000, 60000])):
+            payment = [{"datum": "2027-01-15", "castka": paid, "urcite": True}]
+            with self.subTest(paid=paid):
+                bought = vat(rok=2027, nakupy=[service(zaklad=120000, platby=payment, **long)])["nakupy"][0]
+                sold = payer(rok=2027, prodeje=[export(cena=120000, platby=payment, **long)])["prodeje"][0]
+                for entry in (bought, sold):
+                    self.assertEqual([e["zaklad"] for e in entry["udalosti"]], events)
+                self.assertEqual((bought["dan"], bought["platby"]), (25200, [{"datum": "2027-01-15", "castka": paid}]))
+        self.assertEqual(declared(vat(rok=2027, nakupy=[service(zaklad=120000, platby=payment, **long)])),
+                         ["2026-12-31", "2027-01-15"])
+        # Uplata jen za priznanou cast konec dalsiho roku nenahradi.
+        longer = service(zaklad=180000, platby=[{"datum": "2026-01-15", "castka": 60000, "urcite": True}],
+                         **dict(long, zahajeni="2024-06-01", rocniCasti=[{"rok": 2024, "zaklad": 20000}, {"rok": 2025, "zaklad": 40000}]))
+        with self.assertRaisesRegex(ValueError, "část základu k 2026-12-31"):
+            vat(nakupy=[longer])
+        longer["rocniCasti"].append({"rok": 2026, "zaklad": 60000})
+        self.assertEqual([e["zaklad"] for e in vat(nakupy=[longer])["nakupy"][0]["udalosti"]], [20000, 40000, 60000, 60000])
+
     def test_quote_day(self):
         """Pouzije se posledni kurz vyhlaseny do dne povinnosti. Kurz podle vnitrniho predpisu ma vlastni den."""
         def bought(day, **fields):

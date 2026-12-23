@@ -696,6 +696,8 @@ Vstupy · [Služby ze zahraničí](dph.md#služby-ze-zahraničí) · [Služby do
   identifikovanou osobu výslovně popisuje jen u zboží. Opravu odmítneme, když část daně vznikla identifikované osobě
   a část už plátci s odpočtem.
 - Na řádek 26 dáváme všechny ostatní služby plátce s místem mimo tuzemsko. Od roku 2025 váže § 24a odst. 1 písm. a) tuto
+  Pozdější platbu započteme nejdřív na už přiznanou roční část. Pořadí zákon výslovně neuvádí, jinak by se ale stejná
+  část zdanila dvakrát.
   povinnost na související nákupy s nárokem na odpočet. Výše daně se tím nemění.
 - Souhrnné hlášení obsahuje jen služby s kódem 3. Dodání nebo přemístění zboží do EU by čtvrtletního plátce převedlo na
   měsíční hlášení (§ 102 odst. 6), výpočet ho nezná. Počet plnění je počet záloh, vyúčtování a oprav v období. Následné

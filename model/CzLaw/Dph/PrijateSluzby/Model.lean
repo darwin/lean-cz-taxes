@@ -39,8 +39,8 @@ def Step.amount (s : Step) : Amount := invoiced false (price s.rate false (cents
 
 /-- § 4 odst. 8: kurz platny ke dni vzniku povinnosti. Posledni kurz se vyhlasuje v pracovni den, u svatku
 prijmeme i pozdejsi kurz Evropske centralni banky.
--- MODEL: [vat.exchange] kurz doklada vstup. Vyhlasenou hodnotu neoverujeme, kontrolujeme jen jeji den. Pevny kurz
--- nebo kurz jineho dne podle vnitrniho predpisu musi vstup vyslovne potvrdit. -/
+-- MODEL: [vat.exchange] kurz doklada vstup. Vyhlasenou hodnotu neoverujeme, kontrolujeme jen jeji den. Kurz jineho dne
+-- podle vnitrniho predpisu nebo mesicni kurz ostatnich men musi vstup vyslovne potvrdit. -/
 def validQuote (event quoted : PlainDate) (internal : Bool) : Bool :=
   let working := ((List.range 10).map fun n => event.addDays (-(Day.Offset.ofNat n))).find? isWorkingDay |>.getD event
   day quoted ≤ day event && (internal || day working ≤ day quoted)
@@ -96,11 +96,23 @@ structure Event extends Step where
   cause : Cause
   deriving Repr
 
+/-- § 24 odst. 3 a 4 a § 24a odst. 3 a 4: uplata nejdriv kryje priznanou a dosud nezaplacenou rocni cast (`owed`),
+povinnost vznika jen z jejiho zbytku. Uplatu, kterou v jeji den nikdo nepriznava, do teto casti jen zapocteme.
+-- MODEL: [vat.yearly-paid] poradi zapocteni zakon vyslovne neuvadi, zbytek ceny by jinak zdanil dvakrat. -/
+def dutiable (declares : PlainDate → Bool) (owed : Rat) : List Event → List Event
+  | [] => []
+  | e :: es =>
+    if e.cause != .advance then e :: dutiable declares (owed + e.value) es
+    else if declares e.date then
+      let covered := if owed ≤ 0 then 0 else min owed e.value
+      { e with value := e.value - covered } :: dutiable declares (owed - covered) es
+    else dutiable declares (owed - e.value) es
+
 /-- § 24 a § 24a, § 37a odst. 1 a 2: uplata predem rozhoduje jen u toho, kdo ji v jeji den priznava. Zbytek ceny
 patri ke dni uskutecneni a pouzije jeho sazbu a kurz. -/
 def events (declares : PlainDate → Bool) (s : Service) : List Event :=
-  let before := (s.advances.filter (declares ·.date)).map (fun x => (⟨x, .advance⟩ : Event)) ++
-    s.yearly.map (fun x => (⟨x, .yearEnd⟩ : Event))
+  let parts := s.advances.map (fun x => (⟨x, .advance⟩ : Event)) ++ s.yearly.map (fun x => (⟨x, .yearEnd⟩ : Event))
+  let before := dutiable declares 0 (parts.mergeSort fun a b => day a.date ≤ day b.date)
   before ++ [⟨{ s.toStep with value := remaining s.value (before.map (·.value)) }, .completion⟩]
 
 /-- § 97: patnact dnu ode dne, ve kterem se osoba stala identifikovanou, s posunem na pracovni den. -/
@@ -181,6 +193,24 @@ theorem identified_active (payer registered : Option PlainDate) (days : List Pla
       · exact ih hx
       · exact firstDate_right _ _ _ (ih hx)
 
+/-- Kazda cast s povinnosti vychazi ze zadane uplaty, kterou v jeji den nekdo priznava, nebo z konce roku. -/
+theorem dutiable_source (declares : PlainDate → Bool) (owed : Rat) (es : List Event) :
+    ∀ e ∈ dutiable declares owed es, ∃ x ∈ es, x.date = e.date ∧ (x.cause = .advance → declares x.date = true) := by
+  induction es generalizing owed with
+  | nil => simp [dutiable]
+  | cons a as ih =>
+    intro e he
+    unfold dutiable at he
+    split at he
+    · cases he with
+      | head => exact ⟨a, .head _, rfl, fun h => by simp_all⟩
+      | tail _ h => obtain ⟨x, hx, p⟩ := ih _ e h; exact ⟨x, .tail _ hx, p⟩
+    · split at he
+      · cases he with
+        | head => exact ⟨a, .head _, rfl, fun _ => ‹_›⟩
+        | tail _ h => obtain ⟨x, hx, p⟩ := ih _ e h; exact ⟨x, .tail _ hx, p⟩
+      · obtain ⟨x, hx, p⟩ := ih _ e he; exact ⟨x, .tail _ hx, p⟩
+
 /-- Ke kazde sluzbe existuje ten, kdo ji priznava. V den uplaty predem, konce roku i uskutecneni je osoba platcem
 nebo identifikovanou osobou, at ma jakekoli dalsi sluzby a predchozi registraci. -/
 theorem always_liable (payer registered : Option PlainDate) (days : List PlainDate) (declares : PlainDate → Bool)
@@ -196,18 +226,28 @@ theorem always_liable (payer registered : Option PlainDate) (days : List PlainDa
   have bound := foldl_earlier
     (((s.advances.map (·.date)).filter (·.year.toInt ≥ 2025)) ++ s.yearly.map (·.date)) s.date
   intro e he
-  simp only [events, List.mem_append, List.mem_map, List.mem_filter, List.mem_singleton] at he
-  rcases he with (⟨x, ⟨_, hx⟩, rfl⟩ | ⟨x, hx, rfl⟩) | rfl
-  · exact own _ hx
-  · exact after _ (bound.2 _ (List.mem_append_right _ (List.mem_map_of_mem hx)))
+  simp only [events, List.mem_append, List.mem_singleton] at he
+  rcases he with he | rfl
+  · obtain ⟨x, hx, same, declared⟩ := dutiable_source _ _ _ e he
+    rw [List.mem_mergeSort, List.mem_append, List.mem_map, List.mem_map] at hx
+    rw [← same]
+    rcases hx with ⟨y, _, rfl⟩ | ⟨y, hy, rfl⟩
+    · exact own _ (declared rfl)
+    · exact after _ (bound.2 _ (List.mem_append_right _ (List.mem_map_of_mem hy)))
   · exact after _ bound.1
 
 /-- Uplaty predem, rocni casti a zbytek daji dohromady prave sjednanou cenu v mene dokladu. -/
 theorem events_total (declares : PlainDate → Bool) (s : Service) :
     ((events declares s).map (·.value)).sum = s.value := by
   simp only [events, List.map_append, List.sum_append, List.map_singleton, List.sum_singleton]
-  rw [← List.sum_append]
   exact once _ _
+
+/-- Cast 60 priznana ke konci roku 2026 a lednova uplata. Ta nejdriv zaplati uz priznanou cast, dan vznikne ze zbytku. -/
+theorem yearly_paid_examples :
+    [40, 60, 120].map (fun (paid : Rat) =>
+      (dutiable (fun _ => true) 0 [⟨{date := dayOf 2026 12 31, value := 60}, .yearEnd⟩,
+        ⟨{date := dayOf 2027 1 15, value := paid}, .advance⟩]).map (·.value)) =
+    [[60, 0], [60, 0], [60, 60]] := by decide +kernel
 
 /-- Platce s plnym narokem odecte prave tu dan, kterou priznal, a jeho vlastni dan se nezmeni. -/
 theorem neutral (payer : Option PlainDate) (d : PlainDate) (tax : Rat) (h : active payer d = true) :
@@ -257,7 +297,7 @@ theorem role_examples :
         (fun p => (ymd p.start, ymd p.finish)) = [((2026, 5, 1), (2026, 5, 14))] ∧
       identifiedFrom payer none [late] = none := by decide +kernel
 
-attribute [law_rule] scope Step.amount validQuote prepaid completionDay yearEnds statusDay identifiedFrom liable events
-  registrationDeadline claimable ownCorrection identifiedPeriods
+attribute [law_rule] scope Step.amount validQuote prepaid completionDay yearEnds statusDay identifiedFrom liable dutiable
+  events registrationDeadline claimable ownCorrection identifiedPeriods
 
 end CzLaw.Dph.PrijateSluzby

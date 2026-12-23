@@ -192,7 +192,7 @@ def terms (a : InputObj) (supply : PlainDate) (value : Rat) (taxed declared long
 def Terms.events (t : Terms) (a : InputObj) (declares : PlainDate → Bool)
     (ends : PlainDate → PlainDate → List PlainDate → List PlainDate) : Except String (List Event) := do
   let all := PrijateSluzby.events declares t.service
-  let taxedPayments := (all.filter (·.cause == .advance)).map (·.date)
+  let taxedPayments := (all.filter fun e => e.cause == .advance && e.value != 0).map (·.date)
   let expected := t.started.elim [] fun s => ends s t.service.date taxedPayments
   for d in expected do
     unless t.service.yearly.any (·.date == d) do

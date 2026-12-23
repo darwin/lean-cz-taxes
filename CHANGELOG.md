@@ -41,6 +41,8 @@
 
 - Kdo má osvobozený nájem nad limitem obratu a k němu službu do ciziny nebo mimořádný prodej zdanitelného majetku, stane
   se [plátcem](doc/dph.md#roční-evidence-a-registrace). Dříve ho výpočet posoudil, jako by měl jen osvobozená plnění.
+- Platba za [službu delší než rok](doc/dph.md#cizí-měna-více-plateb-a-dlouhé-služby) nejdřív uhradí část přiznanou ke konci roku a daň vznikne jen ze zbytku. Dříve z ní
+  výpočet počítal novou daň předčasně nebo doklad odmítl.
 
 ### Rozsah odpovědi
 
