@@ -59,7 +59,7 @@ citace nebo věty přehledy obnoví `python3 -BEs tools/external_cases.py --writ
 | výuka | 18 | 54 | 245 | 231 | 19 | 6 |
 | **celkem** | **66** | **367** | **1927** | **1691** | **58** | **35** |
 
-Z 479 deklarací s oporou pravidla se varianty vnějších případů dotknou 370.
+Z 480 deklarací s oporou pravidla se varianty vnějších případů dotknou 370.
 Z 165 druhů řádků tabulky porovnávají případy 107.
 
 <details>

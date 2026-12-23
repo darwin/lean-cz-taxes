@@ -24,6 +24,12 @@
 - Odstup u [paušálního režimu](doc/vstup/pausalni-rezim.md#paušální-režim-na-další-rok) se hledá až do změny o 2 000 000 Kč, dříve
   hledání skončilo zhruba v polovině.
 
+### Firmy a propojené plány
+
+- Technické zhodnocení dokončené v prvním roce odpisování se nově odpisuje jako součást vstupní ceny. Dříve výpočet
+  použil sazbu pro zvýšenou cenu, u stroje za 1 000 000 Kč se zhodnocením 200 000 Kč tak vyšel odpis 240 000 Kč místo
+  132 000 Kč. [Majetek firmy](doc/dppo.md#majetek)
+
 ### Rozsah odpovědi
 
 - Když mzda spolu s podnikáním přesáhne roční maximum důchodového pojištění a zadání úhrn základů ze zaměstnání nezná,

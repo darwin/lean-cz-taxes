@@ -108,6 +108,22 @@ class CompanyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             asset(zatrideni="")
 
+    def test_improvement_in_first_year(self):
+        """§ 29 odst. 1: zhodnoceni dokoncene v prvnim roce odpisovani je soucasti vstupni ceny."""
+        card = dict(id="stroj", druh="vec", zarazeno="2026-03-10", skupina=2, zatrideni="CZ-CPA 28.41", nadRok=True,
+                    cena=1000000, ucetniOdpis=0)
+
+        def asset(**fields):
+            return company(0, majetek=[{**card, **fields}])["majetek"][0]
+
+        for method, amount in (("rovnomerna", 132000), ("zrychlena", 240000)):
+            with self.subTest(method=method):
+                first = asset(metoda=method, zhodnoceni=200000)
+                self.assertEqual((first["odpis"], first["dalsi"]["zvysenaCena"]), (amount, False))
+                self.assertEqual(first["dalsi"], asset(metoda=method, cena=1200000)["dalsi"])
+        later = asset(metoda="rovnomerna", zarazeno="2025-03-10", odepsano=110000, let=1, zhodnoceni=200000)
+        self.assertEqual((later["odpis"], later["dalsi"]["zvysenaCena"]), (240000, True))
+
     def test_loss(self):
         oldest = {**term(2021), "poradi": 5, "stanovena": 5000, "pouzito": 2000, "pozadovano": 4500}
         other = {**oldest, **term(2025), "poradi": 1, "zmena": {"hlasy": 26, "stejnaCinnost": 80}}

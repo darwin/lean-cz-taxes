@@ -58,13 +58,17 @@ naklady. U staveb neuplatnujeme hranici pro samostatne movite veci. -/
 def eligible (c : Card) : Bool :=
   c.building || (c.price + c.costs > threshold && c.longLife)
 
+/-- § 29 odst. 1 a 3. Zhodnoceni dokoncene nejpozdeji v prvnim roce odpisovani je soucasti vstupni ceny,
+zvysenou cenu zaklada az pozdejsi. -/
+def raised (c : Card) : Bool := c.improved || (c.improvement > 0 && c.years > 0)
+
 /-- § 31 odst. 7 az 9, § 32 odst. 2, 3 a 5. Koeficient pro dalsi roky je
 doba odpisovani plus jedna, pro zvysenou cenu odpovida dobe odpisovani.
 § 30a a cl. XVI bod 9 zakona c. 349/2023 Sb.: cele mesice po zarazeni.
 Skupina 1 do roku 2023 ma dvanact mesicu, skupina 2 a nove bezemisni vozidla dva roky. -/
 def annual (c : Card) (price left : Int) : Int :=
   let s := c.schedule
-  let improved := c.improvement > 0 || c.improved
+  let improved := raised c
   match c.method with
   | .linear => (percent (if improved then s.improved else if c.years == 0 then s.first else s.later) price).ceil
   | .accelerated =>
@@ -76,6 +80,11 @@ def annual (c : Card) (price left : Int) : Int :=
     let first := min c.months (12 - c.monthsBefore)
     let second := min (c.months - first) (24 - c.monthsBefore - first)
     ((percent earlyRate price * first + percent lateRate price * second) / 12).ceil
+
+/-- V prvnim roce rozhoduje o odpisu jen vysledna vstupni cena, ne kolik z ni tvori zhodnoceni. -/
+theorem annual_first_year (c : Card) (price left : Int) (hy : c.years = 0) (hi : c.improved = false) :
+    annual c price left = annual { c with improvement := 0 } price left := by
+  simp [annual, raised, hy, hi]
 
 /-- § 30 odst. 3: ani posledni zaokrouhleni nemuze prekrocit vstupni cenu. -/
 def bounded (left amount : Int) : Int := min (pos left) (pos amount)
@@ -139,7 +148,7 @@ theorem total_le_price (price : Int) (h : 0 ≤ price) (xs : List Int) : total p
     specialize ih (price - bounded price a) (by omega)
     omega
 
-attribute [law_rule] schedules threshold vehicleLimit earlyRate lateRate eligible annual bounded priceRatio
+attribute [law_rule] schedules threshold vehicleLimit earlyRate lateRate eligible raised annual bounded priceRatio
   allowedRatio charge
 
 end CzLaw.Zdp.Odpisy

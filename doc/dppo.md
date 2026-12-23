@@ -51,7 +51,8 @@ počet `let` odpisování z dané ceny, příznak `zvysenaCena` a u M1 také `uz
 Předešlé vedlejší výdaje a zhodnocení už znovu nepřičítejte. V daném období můžete uvést
 `prerusit`, dokončené technické `zhodnoceni` včetně dobrovolně zařazeného nebo datum
 `vyrazeni` při prodeji či likvidaci a `ucetniZustatek`. Model ukáže daňový odpis, uznanou část,
-zůstatkovou cenu a její uplatnění.
+zůstatkovou cenu a její uplatnění. Zhodnocení dokončené v prvním roce odpisování je součástí vstupní ceny a odpisuje se
+sazbou prvního roku ([§ 29 odst. 1 ZDP](../sources/esbirka/sb-1992-586/2026-08-01.md#-29)). Sazba pro zvýšenou cenu platí až pro pozdější.
 
 U M1 skupiny 2 se limit 2 000 000 Kč použije až u pořízení od začátku prvního období započatého
 v roce 2024. Předpokládáme stálý počátek hospodářského roku a pořízení ke dni zařazení.
