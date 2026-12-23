@@ -861,6 +861,19 @@ varianta Smlouva z Bez smlouvy
             self.assertEqual([(r["uplatneno"], r["dalsi"]) for r in losses], [(40000, 20000)])
             self.assertEqual(compute(second["vstup"])["varianty"][0]["firmy"], row["firmy"])
 
+    def test_company_founded_during_year(self):
+        """Dan za osm mesicu od vzniku se do zaloh dalsiho roku prenese prepoctena na cely rok."""
+        plan = payout_plan(dilna=(100, 0))
+        first = dict(plan["varianty"][0], subjekty=plan["subjekty"])
+        first["udaje"]["dilna"].update(vysledekPredMzdou=1000000)
+        second = deepcopy(first)
+        del second["udaje"]["dilna"]["starsiZisk"]
+        first["udaje"]["dilna"]["dppo"] = dict(mesicuPrijmu=8)
+        data = dict(druh="propojeny", roky=[dict(rok=2026, varianta=first), dict(rok=2027, varianta=second)])
+        rows = [r["vysledek"]["varianty"][0] for r in linked_years.calculate(data, "dppo", ["dilna"], True)["roky"]]
+        self.assertEqual(rows[0]["firmy"]["dilna"]["vyuctovani"]["posledniZnamaDan"], 315000)
+        self.assertEqual(rows[1]["udaje"]["dilna"]["dppo"], dict(predchoziDan=315000))
+
     def test_retained_profit_from_previous_year(self):
         data = example("roky-holdingu")
         _, second, third = data["roky"]

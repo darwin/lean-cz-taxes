@@ -203,8 +203,8 @@ def settlement (t : Term) (a : InputObj) (r : Assessment) : Except String Json :
     submitted.getD deadline.last else deadline.last
   let old ← num a "predchoziDan"
   let months := ((← optionalAmount a "mesicuPrijmu").getD t.months).toNat
-  if months < 1 || months > t.months || (t.months == 12 && months != 12) then
-    throw "$.mesicuPrijmu: zkontrolujte délku období"
+  if months < 1 || months > t.months then
+    throw s!"{a.path}.mesicuPrijmu: očekávám 1 až {t.months} měsíců, kterých se daň týkala"
   let known := knownTax r.ordinary months
   let dues := installments t changedOn next.last old known
   let paid ← (← a.entries "zalohy" ["splatnost", "zaplaceno", "castka"]).mapM fun x => do

@@ -280,7 +280,7 @@ def performance (year : Nat) (o : InputObj) (incoming : List Transfer) (cost : I
   let proven ← optionalAmount o "prokazanaRezie"
   let term := Company.calendarTerm year
   let options ← o.object "dppo" ["polozky", "majetek", "ztraty", "stanovenaZtrata", "vzdani", "predchoziDan",
-    "podani", "dalsiPodani", "podano", "zalohy", "zapoctenaSrazka"]
+    "mesicuPrijmu", "podani", "dalsiPodani", "podano", "zalohy", "zapoctenaSrazka"]
   let detail ← Company.policy term options
   let profit ← if fund then do
       if has o "naklady" || has o "vynosy" || has o "dppo" then

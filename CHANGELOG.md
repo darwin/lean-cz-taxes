@@ -29,6 +29,8 @@
 - Technické zhodnocení dokončené v prvním roce odpisování se nově odpisuje jako součást vstupní ceny. Dříve výpočet
   použil sazbu pro zvýšenou cenu, u stroje za 1 000 000 Kč se zhodnocením 200 000 Kč tak vyšel odpis 240 000 Kč místo
   132 000 Kč. [Majetek firmy](doc/dppo.md#majetek)
+- Firma založená během roku zadá celý rok a v `mesicuPrijmu` počet měsíců od vzniku. Zálohy na další rok pak vyjdou z
+  daně přepočtené na dvanáct měsíců. Dříve pole u celého roku skončilo chybou, v propojeném plánu chybělo. [Vstup](doc/dppo.md#vstup-a-výsledek)
 
 ### Rozsah odpovědi
 

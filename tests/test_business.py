@@ -124,6 +124,16 @@ class CompanyTests(unittest.TestCase):
         later = asset(metoda="rovnomerna", zarazeno="2025-03-10", odepsano=110000, let=1, zhodnoceni=200000)
         self.assertEqual((later["odpis"], later["dalsi"]["zvysenaCena"]), (240000, True))
 
+    def test_founded_during_year(self):
+        """§ 38a odst. 6: dan za cast roku se pro zalohy prepocte na dvanact mesicu."""
+        whole, part = (company(990000, **fields)["vyuctovani"] for fields in ({}, {"mesicuPrijmu": 8}))
+        self.assertEqual((whole["saldo"], whole["lhuta"]), (part["saldo"], part["lhuta"]))
+        self.assertEqual((whole["posledniZnamaDan"], part["posledniZnamaDan"]), (207900, 311850))
+        self.assertEqual((whole["zalohy"][0]["castka"], part["zalohy"][0]["castka"]), (52000, 78000))
+        for months in (0, 13):
+            with self.assertRaisesRegex(ValueError, "mesicuPrijmu: očekávám 1 až 12"):
+                company(990000, mesicuPrijmu=months)
+
     def test_loss(self):
         oldest = {**term(2021), "poradi": 5, "stanovena": 5000, "pouzito": 2000, "pozadovano": 4500}
         other = {**oldest, **term(2025), "poradi": 1, "zmena": {"hlasy": 26, "stejnaCinnost": 80}}

@@ -16,10 +16,12 @@ Za reprezentaci přičte 25 000 Kč a za pozdě uhrazené pojistné dalších 10
 
 Povinná pole jsou `druh` s hodnotou `sro`, `rezident` s hodnotou `true`, data `od`, `do` včetně krajních dnů
 a účetní `vysledek` před daní se znaménkem v celých Kč. Podporujeme začátek v letech 2020–2027,
-kalendářní a hospodářský rok a kratší přechod při změně roku, vždy celé měsíce. Sazbu daně určuje počátek období. Při
-začátku v roce 2023 činí 19 % i v hospodářském roce končícím v roce 2024. Výstupem je JSON. Odděluje výsledek
-`poUpravach`, `odecetZtrat`, `zaklad`, částku `zaokrouhleno` na tisíce Kč dolů a daň z obecného (`danObecna`) i
-samostatného základu (`danSamostatna`). Pole `dan` je jejich součet. Zlomek má pole `citatel` a `jmenovatel`.
+kalendářní a hospodářský rok a kratší přechod při změně roku, vždy celé měsíce. Firma založená během roku zadá celý
+první rok od 1. ledna a do `mesicuPrijmu` počet měsíců od vzniku. Kratší `od` slouží jen pro změnu účetního období.
+Sazbu daně určuje počátek období. Při začátku v roce 2023 činí 19 % i v hospodářském roce končícím v roce 2024. Výstupem
+je JSON. Odděluje výsledek `poUpravach`, `odecetZtrat`, `zaklad`, částku `zaokrouhleno` na tisíce Kč dolů a daň z
+obecného (`danObecna`) i samostatného základu (`danSamostatna`). Pole `dan` je jejich součet. Zlomek má pole `citatel` a
+`jmenovatel`.
 
 ## Úpravy účtovaného výsledku
 
@@ -85,11 +87,11 @@ odpočet `zpet` za dvě předchozí období do souhrnných 30 milionů Kč. Kaž
 - `podani` připouští `radne` (výchozí), `elektronicky`, `poradce` a `audit`. Den `podano` rozhodne,
   zda firma podala už v základní lhůtě. Bez data se předpokládá využití zvolené lhůty.
   Kratší přechod má zvláštní tříměsíční lhůtu. `dalsiPodani` určí lhůtu za následující celý rok.
-- `predchoziDan` je poslední známá povinnost před změnou, výchozí nula. U zkráceného období
-  lze upřesnit `mesicuPrijmu` pro roční přepočet. Samostatný základ do záloh nevstupuje.
-  `zalohy` obsahují `splatnost`, `zaplaceno` a `castka`. `zapoctenaSrazka` je doložená částka
-  k zápočtu. Ve výstupu `vyuctovani` znamená kladné `saldo` doplatek, záporné přeplatek.
-  Částku k úhradě najdete v `doplatek`, splatnost v `lhuta.den` a kalendář záloh v `zalohy`.
+- `predchoziDan` je poslední známá povinnost před změnou, výchozí nula. U zkráceného období a u firmy založené během
+  roku upřesněte `mesicuPrijmu`, zálohy se počítají z daně přepočtené na dvanáct měsíců. Samostatný základ do záloh
+  nevstupuje. `zalohy` obsahují `splatnost`, `zaplaceno` a `castka`. `zapoctenaSrazka` je doložená částka k zápočtu. Ve
+  výstupu `vyuctovani` znamená kladné `saldo` doplatek, záporné přeplatek. Částku k úhradě najdete v `doplatek`,
+  splatnost v `lhuta.den` a kalendář záloh v `zalohy`.
 - Bez další volby `dppo` ponechá vše ve firmě, [srovnání mzdy a podílu](plany.md#výplata-ze-sro)
   vyplatí celý dostupný zisk. Obě rozhraní i `tools/legal_form.py` přijmou stejná pole
   `polozky`, `majetek`, `ztraty`, doložený strop `kRozdeleni` a volbu `vyplatitNejvyse`.

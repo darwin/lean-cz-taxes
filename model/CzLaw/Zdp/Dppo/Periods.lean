@@ -35,7 +35,7 @@ def filing (t : Term) (mode : Filing) (submitted : Option PlainDate) : Deadline 
   if termKind t == .transition || (early && mode != .audit) then basic else
     .of (monthsAfter t.finish (match mode with | .ordinary => 3 | .electronic => 4 | _ => 6))
 
-/-- § 38a odst. 6 ZDP. Pri kratsim obdobi jde o pocet mesicu s prijmy. -/
+/-- § 38a odst. 6 ZDP. Mesice, kterych se dan tykala: kratsi obdobi, nebo cast roku od vzniku firmy. -/
 def knownTax (tax : Int) (months : Nat) : Rat := (tax : Rat) * 12 / months
 
 /-- § 38a odst. 1, 3, 4 a 7 ZDP. Zmena nabude ucinnosti az po lhute, pri prodleni

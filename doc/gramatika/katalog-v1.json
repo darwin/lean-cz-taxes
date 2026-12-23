@@ -1046,6 +1046,7 @@
         "stanovenaZtrata": {"typ": "kc", "priVynechani": "Nezadáno."},
         "vzdani": {"typ": "priznak", "vychozi": false},
         "predchoziDan": {"typ": "kc", "vychozi": 0},
+        "mesicuPrijmu": {"typ": "kladne", "priVynechani": "Celý rok.", "popis": "U firmy založené během roku počet měsíců od vzniku, nejvýše 12."},
         "zapoctenaSrazka": {"typ": "kc", "vychozi": 0},
         "podani": {"typ": "text", "hodnoty": ["radne", "elektronicky", "poradce", "audit"], "vychozi": "radne"},
         "dalsiPodani": {"typ": "text", "hodnoty": ["radne", "elektronicky", "poradce", "audit"], "priVynechani": "Hodnota podani."},
