@@ -53,27 +53,19 @@ hodnotu po novele. Proto test čte osobní částky a u souběhu používá samo
 
 ## Co z české části využít dál
 
-Lexifina sdílí mezi 202 zeměmi a územími formát vstupů a jádro pro skládání daní. Nový ročník eviduje pro jednotlivé
-skupiny pravidel, která přebírá s odůvodněním, nahrazuje, ruší nebo dosud nemá ověřená. Český modul navíc dokazuje
-zachování výsledku staršího výpočtu při přidání roku 2026 do výběru období. V porovnávané revizi našeho modelu měla pro
-rok 2027 vlastní parametry měsíční paušální záloha. Roční výpočet DPFO tehdy pokrýval roky 2025 a 2026.
-[Aktuální rozsah modelu](hranice-modelu.md#parametry-jednotlivých-let) zahrnuje i rok 2027. [Rozsah a členění projektu](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/README.md#layout) · [Výběr pravidel podle roku](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/kernel/TaxKernel/Global2/MultiYear.lean#L100-L122) ·
+Lexifina sdílí mezi 202 zeměmi a územími formát vstupů a jádro pro skládání daní. Nový ročník eviduje, která pravidla
+přebírá s odůvodněním, nahrazuje, ruší nebo dosud nemá ověřená. Český modul navíc dokazuje, že přidání roku 2026
+nezměnilo výsledky staršího výpočtu. [Rozsah a členění projektu](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/README.md#layout) · [Výběr pravidel podle roku](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/kernel/TaxKernel/Global2/MultiYear.lean#L100-L122) ·
 [Český plán pro 2026 a věta pro rok 2025](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/global/europe/cz/lean/CzGlobal/Y2026/Model.lean#L30-L77)
 
-- **Zaměstnání.** Lexifina má měsíční zálohy i důkaz, o kolik mohou při stejné mzdě převýšit roční daň před slevami.
-  Věty v `CzTax` používají parametry roku 2025. Pro rok 2026 náš model odvozuje měsíční hranice z citované průměrné a
-  minimální mzdy. Na měsíční výpočet přímo navazuje rozlišení DPP podle plátce, prohlášení a vzniku účasti.
-  [Věty o dvanácti zálohách](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/global/europe/cz/lean/CzTax/Theorems.lean#L74-L92) · [DPP a roční přiznání](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/global/europe/cz/lean/CzGlobal/Y2026/Pit/Household.lean#L298-L308)
-- **Vstupy před podáním přiznání.** České moduly ukazují, jak z jednotlivých darů podle dárce, dat prodejů akcií nebo
-  podílu spolupracujícího manžela získat částky za jednotlivce. Náš roční výpočet již všechny tři druhy vstupů přijímá.
-  U manželů je třeba zachovat způsob přidělení pro konkrétní druh příjmu. Lexifina například nájem manželů půlí, zatímco
-  u nájmu ze společného jmění § 9 odst. 2 určuje jediného z nich. [Dary](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/global/europe/cz/lean/CzTax/GiftReceipts.lean) · [Prodeje](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/global/europe/cz/lean/CzGlobal/Capital.lean#L35-L88) · [Podíly v domácnosti](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/global/europe/cz/lean/CzGlobal/Y2026/Pit/Household.lean#L155-L202) ·
-  [§ 9 odst. 2 ZDP](../sources/esbirka/sb-1992-586/2026-08-01.md#-9)
-- **Další daně a pojistné.** Náš výpočet pojistného osoby bez zdanitelných příjmů podle § 3b vychází z doložených
-  měsíců. Vzdálenější české moduly počítají také DPPO, srážky u přeshraničních plateb, DPH, spotřební daně a daň ze
-  staveb pro konkrétní obytnou budovu v Praze 1. U daně ze staveb by přibyl zdroj obecních koeficientů s vlastní
-  účinností. Náš model nyní počítá také [daň běžné s.r.o.](dppo.md) a vedle dne vzniku plátcovství i [DPH z dokladů](dph.md).
-  [Pojistné podle § 3b](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/global/europe/cz/lean/CzGlobal/Y2026/Pit/Household.lean#L382-L385) · [DPPO a srážky](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/global/europe/cz/lean/CzGlobal/Corporate.lean) · [DPH a spotřební daně](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/global/europe/cz/lean/CzGlobal/Consumption.lean) · [Praha 1](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/global/europe/cz/lean/CzGlobal/Property.lean#L15-L29) · [Obrat pro DPH](../model/CzLaw/Dph/Registrace/Model.lean)
+- **Zaměstnání.** Věty v `CzTax` s parametry roku 2025 dokazují, o kolik mohou měsíční zálohy při stejné mzdě převýšit
+  roční daň před slevami. [Věty o dvanácti zálohách](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/global/europe/cz/lean/CzTax/Theorems.lean#L74-L92) · [DPP a roční přiznání](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/global/europe/cz/lean/CzGlobal/Y2026/Pit/Household.lean#L298-L308)
+- **Vstupy před podáním přiznání.** České moduly získávají částky za jednotlivce z darů podle dárce, dat prodejů nebo
+  podílu spolupracujícího manžela. Nájem manželů Lexifina půlí, zatímco u nájmu ze společného jmění [§ 9 odst. 2 ZDP](../sources/esbirka/sb-1992-586/2026-08-01.md#-9)
+  určuje jediného z nich. [Dary](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/global/europe/cz/lean/CzTax/GiftReceipts.lean) · [Prodeje](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/global/europe/cz/lean/CzGlobal/Capital.lean#L35-L88) · [Podíly v domácnosti](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/global/europe/cz/lean/CzGlobal/Y2026/Pit/Household.lean#L155-L202)
+- **Další daně a pojistné.** Vzdálenější české moduly počítají také srážky u přeshraničních plateb, spotřební daně a daň
+  ze staveb pro konkrétní obytnou budovu v Praze 1. U daně ze staveb by přibyl zdroj obecních koeficientů s vlastní
+  účinností. [Pojistné podle § 3b](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/global/europe/cz/lean/CzGlobal/Y2026/Pit/Household.lean#L382-L385) · [DPPO a srážky](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/global/europe/cz/lean/CzGlobal/Corporate.lean) · [DPH a spotřební daně](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/global/europe/cz/lean/CzGlobal/Consumption.lean) · [Praha 1](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/global/europe/cz/lean/CzGlobal/Property.lean#L15-L29)
 
 Lexifina pro srovnání různých zemí popisuje oddělení vývojových a kontrolních dat a přesnost do jedné jednotky měny. Zde
 má význam uložit i odchylku jediného haléře v základu, pokud změní daň nebo účast. V pořadí nových položek proto dostalo
