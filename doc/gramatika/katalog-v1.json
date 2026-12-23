@@ -72,7 +72,7 @@
     "den": {"json": "integer", "minimum": 1, "maximum": 31, "popis": "Den v příslušném měsíci."}
   },
   "znakProcenta": ["podilNaKapitalu", "podilNaZisku", "podilProcent", "sazba", "sazbaSmlouvy", "spravnaSazba"],
-  "neprenasiSe": ["povinnePojistne", "pojistne.ulevaHlavniMesicu", "pojistne.ulevaVedlejsiMesicu", "pojistne.ulevaZdravotniMesicu", "broker", "drivejsiZtraty", "platbyDane", "osvc.prechod", "ostatni.derivaty", "ostatni.skupinyDerivatu", "volbaVykladu", "prace.potvrzeni", "prace.vraceno", "pausalniRezim.zaplaceneZalohy", "pausalniRezim.oznamenePasmo", "pojistne.duchodoveZalohy", "pojistne.zdravotniZalohy"],
+  "neprenasiSe": ["povinnePojistne", "pojistne.ulevaHlavniMesicu", "pojistne.ulevaVedlejsiMesicu", "pojistne.ulevaZdravotniMesicu", "broker", "drivejsiZtraty", "platbyDane", "tok", "osvc.prechod", "kapital.splaceni", "ostatni.derivaty", "ostatni.skupinyDerivatu", "ostatni.akcie", "ostatni.podily", "ostatni.nemovitosti", "ostatni.kryptoPrevody", "ostatni.prijateDary", "volbaVykladu", "prace.potvrzeni", "prace.vraceno", "pausalniRezim.zaplaceneZalohy", "pausalniRezim.oznamenePasmo", "pojistne.duchodoveZalohy", "pojistne.zdravotniZalohy"],
   "csv": {
     "konecnePozice": {"povinne": ["id"], "sloupce": ["mnozstvi", "doklad"]},
     "zustatky": {"povinne": ["id"], "sloupce": ["ucet", "mena", "pocatek", "konec", "prijmy", "vydaje", "pocet"]},

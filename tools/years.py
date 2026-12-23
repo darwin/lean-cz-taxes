@@ -19,9 +19,10 @@ AMOUNTS = dict(LABELS, zdravotni="zdravotní OSVČ", duchodove="důchodové OSV�
                odvody="odvody celkem", tokPoOdvodech="tok po odvodech")
 # Pole, ktera patri jen svemu roku. Do dalsiho roku se nededi, plni je prenos nebo vstup toho roku.
 YEARLY = (("povinnePojistne",), ("pojistne", "ulevaHlavniMesicu"), ("pojistne", "ulevaVedlejsiMesicu"),
-          ("pojistne", "ulevaZdravotniMesicu"), ("broker",), ("drivejsiZtraty",), ("platbyDane",), ("osvc", "prechod"), ("ostatni", "derivaty"),
-          ("ostatni", "skupinyDerivatu"), ("volbaVykladu",),
-          ("prace", "potvrzeni"), ("prace", "vraceno"),
+          ("pojistne", "ulevaZdravotniMesicu"), ("broker",), ("drivejsiZtraty",), ("platbyDane",), ("tok",),
+          ("osvc", "prechod"), ("kapital", "splaceni"), ("ostatni", "derivaty"), ("ostatni", "skupinyDerivatu"),
+          ("ostatni", "akcie"), ("ostatni", "podily"), ("ostatni", "nemovitosti"), ("ostatni", "kryptoPrevody"),
+          ("ostatni", "prijateDary"), ("volbaVykladu",), ("prace", "potvrzeni"), ("prace", "vraceno"),
           ("pausalniRezim", "zaplaceneZalohy"), ("pausalniRezim", "oznamenePasmo"),
           ("pojistne", "duchodoveZalohy"), ("pojistne", "zdravotniZalohy"))
 
@@ -203,10 +204,14 @@ def carry(previous, variant, year, month, pending, term, *, employer=False):
     business = "osvc" in variant and "pausalniRezim" not in variant
     insurance = group(variant, "pojistne")
     worked = payments["duchodoveMesicuVykonu"]
+    active = previous["vstup"].get("pojistne", {}).get("zdravotniZalohy", {}).get("cinnost")
+    # Obe pojistna deli zaklad mesici, v nichz cinnost aspon zcasti trvala.
+    # Rozpis zdravotnich zaloh je vyjmenuje, jinak je zna duchodove pojistne.
+    months = len(active) if active is not None else worked
     schedules = (
         ("duchodoveZalohy", "danovyZaklad", "dilci zaklad § 7", "duchodoveZalohy", worked),
         ("zdravotniZalohy", "vymerovaciZaklad", "zdravotni: vymerovaci zaklad § 3a", "zdravotniZalohy",
-         len(previous["vstup"].get("pojistne", {}).get("zdravotniZalohy", {}).get("cinnost", range(12)))))
+         12 if months is None else months))
     for key, base_key, row, paid_key, months in schedules:
         base = amount(rows.get(row))
         if not business or base is None or not months:
@@ -222,6 +227,8 @@ def carry(previous, variant, year, month, pending, term, *, employer=False):
         whole = max(int(base), 0)
         schedule["prehled"] = {"mesic": month, base_key: whole, "mesicuVykonu": int(months)}
         record(f"pojistne.{key}.prehled.{base_key}", whole, source, row)
+        if key == "zdravotniZalohy" and active is None and worked is None:
+            notes.append(f"pojistne.{key}.prehled předpokládá činnost po celý rok {source}")
         last = (payments.get(paid_key) or [None])[-1]
         if "dosavadniZaloha" not in schedule and last is not None:
             schedule["dosavadniZaloha"] = last

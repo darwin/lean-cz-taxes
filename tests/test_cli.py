@@ -667,6 +667,24 @@ class CommandLineTests(unittest.TestCase):
                                   {"rok": 2026, "zmeny": {}})[1]
         self.assertEqual(next_["vstup"]["pausalniRezim"], {"pasmo": 1})
 
+    def test_years_single_events(self):
+        """Prodej ani dar z jednoho roku se v dalsim roce nezdani znovu a skutecny tok patri jen svemu roku."""
+        price = {"cena": 1000000, "nabyvaciCena": 400000}
+        for group, field, event in (
+                ("ostatni", "podily", dict(price, nabyti="2024-06-01", prevod="2025-06-01")),
+                ("ostatni", "akcie", dict(nabyti="2024-06-01", prevod="2025-06-01", trzba=1000000, porizovaciCena=400000)),
+                ("ostatni", "nemovitosti", dict(price, nabyti="2024-06-01", prodej="2025-06-01")),
+                ("ostatni", "kryptoPrevody", dict(prevod="2025-06-01", prijmy=1000000, naklady=400000)),
+                ("ostatni", "prijateDary", dict(darce=1, castka=600000)),
+                ("kapital", "splaceni", dict(vyplaceno=1000000, nabyvaciCena=400000))):
+            with self.subTest(field=field):
+                start = {"rok": 2025, "varianta": {"zamestnani": 600000, group: {field: [event]}}}
+                entries = self.years_result(start, {"rok": 2026, "zmeny": {}})
+                self.assertEqual([y["castky"]["danPoBonusu"] for y in entries], [149160, 59160])
+        flow = {"zamestnani": 600000, "tok": {"prijato": 600000, "zaplaceno": 0}}
+        entries = self.years_result({"rok": 2025, "varianta": flow}, {"rok": 2026, "zmeny": {}})
+        self.assertEqual([y["castky"]["tokPoOdvodech"] for y in entries], [540840, None])
+
     def test_years_flat_loss_balance(self):
         def loss(year, value, **extra):
             return dict(rok=year, zustatek=value, uplatnit=value, **extra)
@@ -693,6 +711,18 @@ class CommandLineTests(unittest.TestCase):
             variant = self.years_result(start, dict(end, mesicPrehledu=5))[1]["vstup"]
             self.assertEqual(variant["pojistne"]["duchodoveZalohy"]["prehled"]["mesicuVykonu"], 12)
             self.assertEqual(self.form_receipt(variant, rok=2026)["varianty"][0]["platby"]["duchodoveZalohy"][5], 8030)
+        # Zdravotni prehled deli zaklad 200 000 Kc stejnymi mesici, 33 334 Kc × 13,5 % je 4 500 Kc.
+        full = {"zdravotniMinimumMesicu": 12, "duchodoveHlavniMesicu": 12}
+        half = {"zdravotniMinimumMesicu": 6, "duchodoveHlavniMesicu": 6}
+        end = {"rok": 2026, "mesicPrehledu": 5, "varianta": {
+            "osvc": {"zivnost": 1000000}, "pojistne": dict(full, zdravotniZalohy={"dosavadniZaloha": 3143})}}
+        for insurance, months, advance in ((half, 6, 4500), (full, 12, 3306), ({"zdravotniMinimumMesicu": 6}, 12, 3306)):
+            start = {"rok": 2025, "varianta": {"osvc": {"zivnost": 1000000}, "pojistne": insurance}}
+            last = self.years_result(start, end)[1]
+            self.assertEqual(last["vstup"]["pojistne"]["zdravotniZalohy"]["prehled"]["mesicuVykonu"], months)
+            rows = self.form_receipt(last["vstup"], rok=2026)["varianty"][0]["platby"]["zdravotniZalohy"]
+            self.assertEqual(rows[-1], advance)
+            self.assertEqual(any("předpokládá činnost po celý rok 2025" in n for n in last["poznamky"]), insurance not in (half, full))
 
     def test_years_entering_flat_regime(self):
         start = {"rok": 2025, "varianta": {"osvc": {"zivnost": 1500000}}}

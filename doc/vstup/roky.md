@@ -26,8 +26,9 @@ V Markdownu můžete [převzít jednu variantu](../scenare.md#převzetí-roční
 nebo snímku. Překlad ji vloží jako `varianta`. Přenosy a přednost ručně zadaných údajů zůstávají stejné.
 
 První rok nese celou variantu ve tvaru ročního výpočtu. Další rok ji uvede znovu, nebo zapíše jen `zmeny`
-proti předchozímu roku: objekty se spojují a hodnota `null` pole odebere. Znovu zadejte údaje vázané na
-jediný rok, pokud je chcete použít i v dalším roce.
+proti předchozímu roku: objekty se spojují a hodnota `null` pole odebere. Znovu zadejte údaje vázané na jediný rok,
+pokud je chcete použít i v dalším roce. Roční úhrny jednorázových příjmů, například `ostatni.cpPrijmy`, naopak odeberte
+hodnotou `null`.
 
 [Dílna v letech 2020 až 2027](../../examples/scenare/roky-historie.md) ukazuje návaznost záloh a přenos ztráty.
 Při přechodu z roku 2020 vynecháme `povinnePojistne` a tři [počty měsíců úlevy](pojistne.md#březen-až-srpen-2020).
@@ -35,10 +36,11 @@ Převzaté `odpocty.uroky` a `odpocty.urokyMesicu` se v roce 2021 označí jako 
 a `odpocty.urokyStareMesicu`. Úroky z nového úvěru tak mají vlastní limit.
 
 Nedědí se `investicniVypis`, `volbaVykladu`, `ostatni.derivaty`, `osvc.prechod`, `pausalniRezim.oznamenePasmo`,
-`pausalniRezim.zaplaceneZalohy`, `drivejsiZtraty`, `platbyDane`, `prace.potvrzeni`, `prace.vraceno`
-ani oba rozpisy záloh v `pojistne`.
-Samotný rozpis pracovních vztahů a výjimek se dědí. Při změně v dalším roce nahraďte příslušný seznam.
-Údaj `pojistne.zahajeniOsvc` se dědí a model posoudí nárok na snížené minimum pro každý rok zvlášť.
+`pausalniRezim.zaplaceneZalohy`, `drivejsiZtraty`, `platbyDane`, `tok`, `prace.potvrzeni`, `prace.vraceno` ani oba
+rozpisy záloh v `pojistne`. Jen ve svém roce platí také jednotlivé prodeje a dary, tedy `kapital.splaceni` a v `ostatni`
+seznamy `akcie`, `podily`, `nemovitosti`, `kryptoPrevody` a `prijateDary`. Samotný rozpis pracovních vztahů a výjimek se
+dědí. Při změně v dalším roce nahraďte příslušný seznam. Údaj `pojistne.zahajeniOsvc` se dědí a model posoudí nárok na
+snížené minimum pro každý rok zvlášť.
 
 U [kontraktů přes přelom let](../kontrakty.md#přelom-let) zadejte pro `roky` stejnou volbu
 `volbaVykladu.kontrakty` v každém dotčeném roce. Pro `vyklady` ji můžete vynechat.
@@ -52,11 +54,13 @@ Mezi roky nástroj přenáší:
   záznamu v `roky` lze zadat `lhutaPriznani` za daný rok v měsících (3, 4 nebo 6, výchozí 3). Zálohy z daně před
   začátkem řady nástroj nezná, ručně zadaná částka za rok má přednost,
 - dílčí základ § 7 a zdravotní vyměřovací základ do `prehled` obou rozpisů záloh spolu s prosincovou zálohou jako
-  `dosavadniZaloha`, je-li u roku uveden `mesicPrehledu`.
+  `dosavadniZaloha`, je-li u roku uveden `mesicPrehledu`. Nemá-li předchozí rok rozpis zdravotních záloh, zadejte
+  `pojistne.zdravotniZalohy.dosavadniZaloha` ve `zmeny`.
 
-Počet měsíců výkonu pro důchodové zálohy přebírá nástroj z `platby.duchodoveMesicuVykonu` v ročním výpočtu.
-Sčítá se hlavní i vedlejší činnost včetně měsíců vyloučených pro roční minimum. V roce s paušálním režimem
-se běžné zálohy podle § 38a do plateb automaticky nepřidají. Při nesplnění podmínek uveďte skutečné úhrady
+Počet měsíců výkonu pro důchodové zálohy přebírá nástroj z `platby.duchodoveMesicuVykonu` v ročním výpočtu. Sčítá se
+hlavní i vedlejší činnost včetně měsíců vyloučených pro roční minimum. Pro zdravotní zálohy má přednost seznam
+`pojistne.zdravotniZalohy.cinnost`. Bez obou údajů počítá nástroj s činností po celý rok a uvede to. V roce s paušálním
+režimem se běžné zálohy podle § 38a do plateb automaticky nepřidají. Při nesplnění podmínek uveďte skutečné úhrady
 včetně případných `ostatniDanoveZalohy` v `pausalniRezim.zaplaceneZalohy`.
 
 ### Výstup a přednost vlastních údajů

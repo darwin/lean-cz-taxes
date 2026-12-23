@@ -14,6 +14,12 @@
   překladač odmítne, v Markdownu i v CSV. Totéž platí pro doklady DPH, zůstatky a zahraniční platby v propojeném plánu.
   Zkontrolujte starší scénáře, ve kterých jste jednotku u cizí měny uvedli. [Zápis částek](doc/scenare.md#ruční-zápis)
 
+### Řada let a domácnost
+
+- Prodej podílu, splacený cenný papír a přijatý dar se v [řadě let](doc/vstup/roky.md) zdanily znovu v každém dalším
+  roce. Nově platí jen ve svém roce, stejně jako skutečný `tok`. Starší řady s těmito údaji přepočítejte.
+- Zdravotní záloha z přehledu za rok s kratší činností vychází ze skutečného počtu měsíců, ne vždy z dvanácti.
+
 ### Srozumitelnější hlášky
 
 - Když by firma skončila ve ztrátě, [srovnání OSVČ a s.r.o.](doc/plany.md#osvč-nebo-sro) napíše, proč výplata z firmy
