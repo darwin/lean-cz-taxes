@@ -25,7 +25,7 @@ shodu všech řádků s formulářem ani pokrytí všech změn zákona.
 | Paušální režim | Režim ještě neexistoval. | [Záloha](../validation/priklady/fs-pausalni-zalohy-2021.json) | [Záloha](../validation/priklady/fs-pausalni-zalohy-2022.json) | [Všechna pásma](../validation/priklady/fs-pausalni-zalohy-2023.json) | [Všechna pásma](../validation/priklady/fs-pausalni-zalohy-2024.json) | [Měsíční zálohy](../validation/priklady/fs-pausalni-zalohy.json) | Zálohy podle pásem | Zálohy podle pásem, přirážka čeká na ověření v EPO |
 | DPPO bez úprav základu | [II. oddíl EPO](../validation/formulare/dppdp8.json) | [II. oddíl EPO](../validation/formulare/dppdp9.json) | [II. oddíl EPO](../validation/formulare/dppdp9.json) | [II. oddíl EPO](../validation/formulare/dppdp9.json) | [II. oddíl EPO](../validation/formulare/dppdp9.json) | [II. oddíl EPO](../validation/formulare/dppdp9.json) | [II. oddíl EPO](../validation/formulare/dppd10.json) | Bez porovnání s přiznáním |
 | DPH | [Tři sazby](../validation/formulare/dphdp3.json) a [identifikovaná osoba](../validation/priklady/pohoda-dph-sluzby-2020.json) | [Tři sazby](../validation/formulare/dphdp3.json) | [Tři sazby](../validation/formulare/dphdp3.json) | [Tři sazby](../validation/formulare/dphdp3.json) | [Přechod do ledna](../validation/priklady/fs-dph-platcovstvi-2025.json) a [únorové EPO](../validation/formulare/dphdp3.json) | [Registrace](../validation/priklady/fs-dph-platcovstvi-2025.json) a [lhůta odpočtu](../validation/priklady/fs-dph-odpocet-2025.json) a [souhrnné hlášení](../validation/priklady/dauc-souhrnne-hlaseni-2025.json) | [Tuzemské doklady i služby přes hranice](../validation/formulare/dphdp3.json) | Bez porovnání s přiznáním |
-| Termíny v daném kalendářním roce | [Test zákonných lhůt](../tests/test_cli.py) | [Test zákonných lhůt](../tests/test_cli.py) | [Test zákonných lhůt](../tests/test_cli.py) | Lhůty za toto období jsou ověřené až v roce 2024. | [Oznámení a lednová záloha](../validation/priklady/fs-lhuty-tiskove-zpravy.json) | [Daňový kalendář](../validation/priklady/fs-danovy-kalendar.json) | Daňový kalendář | [Oznámení a lednová záloha](../validation/priklady/fs-lhuty-tiskove-zpravy.json), na [další termíny](../BACKLOG.md#sledovat) čekáme |
+| Termíny v daném kalendářním roce | [Test zákonných lhůt](../tests/test_cli.py) | [Test zákonných lhůt](../tests/test_cli.py) | [Test zákonných lhůt](../tests/test_cli.py) | Lhůty za toto období jsou ověřené až v roce 2024. | [Oznámení a lednová záloha](../validation/priklady/fs-lhuty-tiskove-zpravy.json) | [Daňový kalendář](../validation/priklady/fs-danovy-kalendar.json) | Daňový kalendář | [Daňový kalendář](../validation/priklady/fs-danovy-kalendar.json) a [oznámení](../validation/priklady/fs-lhuty-tiskove-zpravy.json) |
 
 Formulář DPH jen sečte zadané základy a daně. Výběr sazby, období a místa plnění ověřují
 [testy DPH](../tests/test_vat.py). Odpisy, ztráty a vyúčtování firmy mají [vlastní testy](../tests/test_business.py).
@@ -57,10 +57,10 @@ citace nebo věty přehledy obnoví `python3 -BEs tools/external_cases.py --writ
 | Druh zdroje | Zdrojů | Případů | Porovnaných hodnot | Z toho dopočítal zdroj | Odchylek s důvodem | Částí mimo model |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | formulář | 24 | 155 | 1281 | 1112 | 37 | 4 |
-| úřední příklad | 20 | 155 | 354 | 303 | 1 | 14 |
+| úřední příklad | 20 | 161 | 376 | 325 | 1 | 14 |
 | zkouška | 5 | 17 | 66 | 64 | 1 | 8 |
 | výuka | 18 | 54 | 245 | 231 | 19 | 6 |
-| **celkem** | **67** | **381** | **1946** | **1710** | **58** | **32** |
+| **celkem** | **67** | **387** | **1968** | **1732** | **58** | **32** |
 
 Z 481 deklarací s oporou pravidla se varianty vnějších případů dotknou 371.
 Z 165 druhů řádků tabulky porovnávají případy 108.
@@ -109,7 +109,7 @@ Z 165 druhů řádků tabulky porovnávají případy 108.
 | [iPoradce, dohoda o provedení práce v roce 2023, příklad se studentem při odměně 10 001 Kč](https://www.i-poradce.cz/dokument/dohoda-o-provedeni-prace/162134) | výuka | `dpfo` | 1 | 4 | 0 | [dpp-2023.json](../validation/priklady/dpp-2023.json) |
 | [Ekonomikon, společnost s ručením omezeným v roce 2026, rozdělení zisku a zdanění](https://ekonomikon.cz/byznys/druhy-obch-spolecnosti/sro/#k8) | výuka | `sro` | 1 | 5 | 0 | [ekonomikon-sro-2026.json](../validation/priklady/ekonomikon-sro-2026.json) |
 | [Finance.cz, zdanění práce na dohodu v roce 2024, tabulky DPP v prvním pololetí a DPČ](https://www.finance.cz/clanky/545142-jake-je-zdaneni-prace-na-dohodu-v-roce-2023/) | výuka | `dpfo` | 8 | 32 | 8 | [finance-dohody-2024.json](../validation/priklady/finance-dohody-2024.json) |
-| [Finanční správa, daňový kalendář pro roky 2025 a 2026](https://financnisprava.gov.cz/cs/danovy-kalendar) | úřední příklad | `terminy` | 12 | 44 | 0 | [fs-danovy-kalendar.json](../validation/priklady/fs-danovy-kalendar.json) |
+| [Finanční správa, daňový kalendář pro roky 2025 až 2027](https://financnisprava.gov.cz/cs/danovy-kalendar) | úřední příklad | `terminy` | 18 | 66 | 0 | [fs-danovy-kalendar.json](../validation/priklady/fs-danovy-kalendar.json) |
 | [Finanční správa, databáze dotazů veřejnosti k dani z příjmů fyzických osob](https://app.fs.gov.cz/dotazy-verejnosti/) | úřední příklad | `dpfo` | 6 | 7 | 0 | [fs-dotazy-verejnosti.json](../validation/priklady/fs-dotazy-verejnosti.json) |
 | [Generální finanční ředitelství, změny v nároku na odpočet DPH, příklad 2 na straně 3](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/94497_Novela_2025_Informace_zmeny_naroku_odpocet_dane.pdf#page=3) | úřední příklad | `dph` | 1 | 3 | 0 | [fs-dph-odpocet-2025.json](../validation/priklady/fs-dph-odpocet-2025.json) |
 | [Generální finanční ředitelství, informace ke změnám v plátcovství DPH od 1. 1. 2025 (č. j. 11977/25/7100-30118-203500)](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/11977_25_Informace_ke_zmenam_v_platcovstv2025.pdf#page=3) | úřední příklad | `dph` | 6 | 8 | 0 | [fs-dph-platcovstvi-2025.json](../validation/priklady/fs-dph-platcovstvi-2025.json) |

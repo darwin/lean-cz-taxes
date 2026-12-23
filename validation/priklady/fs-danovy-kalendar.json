@@ -1,7 +1,7 @@
 {
   "zdroj": {
     "druh": "uredni-priklad",
-    "nazev": "Finanční správa, daňový kalendář pro roky 2025 a 2026",
+    "nazev": "Finanční správa, daňový kalendář pro roky 2025 až 2027",
     "url": "https://financnisprava.gov.cz/cs/danovy-kalendar"
   },
   "prikaz": "terminy",
@@ -145,6 +145,66 @@
       "popis": "Export kalendáře roku 2025 uložený 15. 7. 2025 ve Wayback Machine. Březnová záloha uzavírá zálohové období po přiznání za rok 2023.",
       "vstup": {"rok": 2023},
       "hodnoty": {"zalohaBrezen": "2025-03-17"}
+    },
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2026,
+      "nazev": "Přiznání za rok 2026 v základní lhůtě",
+      "url": "https://financnisprava.gov.cz/App/DanovyKalendar/KalendarCsvExport.aspx?year=2027&month=0&lang=cs",
+      "popis": "Export kalendáře roku 2027. Přiznání podané v základní lhůtě podle § 136 odst. 1 daňového řádu a úhrada daně.",
+      "vstup": {"rok": 2026, "lhutaPriznani": 3},
+      "hodnoty": {"priznani": "2027-04-01", "uhrada": "2027-04-01"}
+    },
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2026,
+      "nazev": "Přiznání za rok 2026 elektronicky po základní lhůtě",
+      "url": "https://financnisprava.gov.cz/App/DanovyKalendar/KalendarCsvExport.aspx?year=2027&month=0&lang=cs",
+      "popis": "Export kalendáře roku 2027. Přiznání podané elektronicky po základní lhůtě a úhrada daně.",
+      "vstup": {"rok": 2026, "lhutaPriznani": 4},
+      "hodnoty": {"priznani": "2027-05-03", "uhrada": "2027-05-03"}
+    },
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2026,
+      "nazev": "Přiznání za rok 2026 poradcem po základní lhůtě",
+      "url": "https://financnisprava.gov.cz/App/DanovyKalendar/KalendarCsvExport.aspx?year=2027&month=0&lang=cs",
+      "popis": "Export kalendáře roku 2027. Přiznání podané poradcem po základní lhůtě nebo při povinném auditu a úhrada daně.",
+      "vstup": {"rok": 2026, "lhutaPriznani": 6},
+      "hodnoty": {"priznani": "2027-07-01", "uhrada": "2027-07-01"}
+    },
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2026,
+      "nazev": "Zálohy na daň splatné od června 2027",
+      "url": "https://financnisprava.gov.cz/App/DanovyKalendar/KalendarCsvExport.aspx?year=2027&month=0&lang=cs",
+      "popis": "Export kalendáře roku 2027. Zálohové období po přiznání za rok 2026.",
+      "vstup": {"rok": 2026},
+      "hodnoty": {"zalohaCerven": "2027-06-15", "zalohaZari": "2027-09-15", "zalohaProsinec": "2027-12-15"}
+    },
+    {
+      "obdobi": 2025,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2025,
+      "nazev": "Záloha na daň v březnu 2027",
+      "url": "https://financnisprava.gov.cz/App/DanovyKalendar/KalendarCsvExport.aspx?year=2027&month=0&lang=cs",
+      "popis": "Export kalendáře roku 2027. Březnová záloha uzavírá zálohové období po přiznání za rok 2025.",
+      "vstup": {"rok": 2025},
+      "hodnoty": {"zalohaBrezen": "2027-03-15"}
+    },
+    {
+      "obdobi": 2027,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2027,
+      "nazev": "Paušální zálohy roku 2027",
+      "url": "https://financnisprava.gov.cz/App/DanovyKalendar/KalendarCsvExport.aspx?year=2027&month=0&lang=cs",
+      "popis": "Export kalendáře roku 2027. Dvanáct událostí „splatnost paušální zálohy“.",
+      "vstup": {"rok": 2027},
+      "hodnoty": {"pausalni1": "2027-01-20", "pausalni2": "2027-02-22", "pausalni3": "2027-03-22", "pausalni4": "2027-04-20", "pausalni5": "2027-05-20", "pausalni6": "2027-06-21", "pausalni7": "2027-07-20", "pausalni8": "2027-08-20", "pausalni9": "2027-09-20", "pausalni10": "2027-10-20", "pausalni11": "2027-11-22", "pausalni12": "2027-12-20"}
     }
   ]
 }

@@ -706,11 +706,10 @@ Vstupy · [Platební kalendář](nastroje.md#platební-kalendář)
   výši vypořádání z rozdílu ročních částek a měsíčních záloh model kvůli zaokrouhlení a neznámému stavu účtu neodvozuje.
 - Platební kalendář rozepisuje paušální zálohy jen u celoročního režimu. Roky se změnou výše zálohy po přehledu přebírá
   z rozpisů záloh varianty. Individuálně povolené posečkání, splátky a snížení záloh nezná.
-- Termíny roků 2025 a 2026 souhlasí s daňovým kalendářem Finanční správy, s tiskovými zprávami k přiznání a k paušálnímu
-  režimu, s lhůtami přehledu ČSSZ a s termíny zdravotních pojišťoven ([Vnější případy](overeni.md#vnější-případy), ověřeno 11. 12. 2026). Z roku
-  2027 úřady zveřejnily lhůtu oznámení k paušálnímu režimu 11. 1. 2027, lednovou paušální zálohu a lhůty přehledu pro
-  zdravotní pojišťovnu za rok 2026, i ty souhlasí. Ostatní termíny roku 2027 souhlasí jen s odvozeným kalendářem třetí
-  strany, daňový kalendář Finanční správy pro rok 2027 v době ověření naplněn nebyl.
+- Termíny let 2025 až 2027 souhlasí s [daňovým kalendářem](https://financnisprava.gov.cz/cs/danovy-kalendar)
+  a tiskovými zprávami Finanční správy a s termíny zdravotních pojišťoven.
+  Lhůty přehledu ČSSZ máme porovnané jen za rok 2025, pro rok 2026 zatím úřední zdroj nemáme.
+  Chybí i pro splatnost záloh na pojistné v roce 2027. [Vnější případy](overeni.md#vnější-případy), ověřeno 23. 12. 2026.
 
 ## Rok 2027
 
