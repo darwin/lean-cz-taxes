@@ -37,9 +37,17 @@ def annual_evidence(year):
     return list(witnesses(evidence["quotes"], manifest(), year)), evidence["vety"]
 
 
+def expect_moved_notes(result):
+    """Poznamka modelu se ve zdroji smi posunout. Soubor i obsah dal porovnavame."""
+    for doc in snapshots.documents(result):
+        for key, entry in doc["vyklady"].items():
+            entry["radek"] = model_notes()[key]["radek"]
+
+
 def expect_earlier_periods(result):
     """Pro puvodni doklady 0019, 0023 a 0024 doplnime jen zmeny souvisejici s roky 2020 az 2024
     a pozdeji pridanou citaci."""
+    expect_moved_notes(result)
     for doc in snapshots.documents(result):
         citations, catalogue = annual_evidence(doc["rok"])
         rules = doc["pravidla"]
@@ -73,9 +81,7 @@ def expect_earlier_periods(result):
             for row in doc["doklady"]:
                 if "CzLaw.Zdp.Dpfo.computeCredited" in row["deklarace"]:
                     row["deklarace"] = sorted([*row["deklarace"], credit])
-        # Posunuly se radky v definicich. U jednotlivych vykladu nadale kontrolujeme soubor i obsah.
         for key, entry in doc["vyklady"].items():
-            entry["radek"] = model_notes()[key]["radek"]
             if key == "foreign-credit.base":
                 entry["text"] = entry["text"].replace(
                     "v samostatnem zakladu dan podle § 16a.",
@@ -246,7 +252,13 @@ class E2ETests(unittest.TestCase):
                     self.assertEqual(comparison["kontrola"],
                                      snapshots.changes(original["kontrola"], expected["vysledek"]["kontrola"]))
                     comparison = snapshots.compare(expected)
-                self.assertTrue(comparison["shodaVysledku"])
+                moved = deepcopy(expected["vysledek"])
+                expect_moved_notes(moved)
+                if moved == expected["vysledek"]:
+                    self.assertTrue(comparison["shodaVysledku"])
+                else:
+                    shifts = snapshots.changes(*(dict(snapshots.fields(r)) for r in (expected["vysledek"], moved)))
+                    self.assertEqual(comparison.get("podrobnosti"), shifts)
 
     def replay(self, path, check):
         # Z textu rozhovoru ani z vystupu agenta nikdy nespoustime prikazy.
