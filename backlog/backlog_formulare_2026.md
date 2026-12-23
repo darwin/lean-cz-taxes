@@ -2,7 +2,7 @@
 
 Dne 12. 12. 2026 byl v [katalogu ČSSZ](https://eportal.cssz.gov.cz/tiskopisy) nejnovější přehled
 [za rok 2025](https://eportal.cssz.gov.cz/tiskopis-osvc-2025). Adresa pro rok 2026 vracela HTTP 404.
-[Obě elektronická přiznání za rok 2026](../doc/overeni.md#přiznání-fyzických-osob-za-rok-2026) už jsou
+[Plné](../validation/formulare/dpfdp7-prilohy.json) i [zkrácené](../validation/formulare/dpfzc2.json) elektronické přiznání za rok 2026 už jsou
 ověřená včetně příloh, darů, všech tří korekcí a záloh po zápočtu i při souběhu s § 10.
 
 Po zveřejnění přehledu ČSSZ za rok 2026 zbývají tři syntetické běhy.

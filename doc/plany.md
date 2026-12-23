@@ -138,7 +138,7 @@ Kladné `rozdilCisteho` znamená, že mzda s dividendou ze zbytku zisku vynese v
 formát jako v ročním přiznání. [Předpoklady srovnání](hranice-modelu.md#mzda-a-dividenda-jednočlenné-sro)
 
 Obě varianty vypisují v `corporateBase` obecný základ zaokrouhlený na tisíce dolů a v `corporateTax` celkovou daň firmy
-včetně případné daně ze samostatného základu. V [příkladech bez úprav](overeni.md#přiznání-sro-a-výplata-podílu) odpovídají tyto hodnoty řádkům 270 a 290. Pro
+včetně případné daně ze samostatného základu. V [příkladech bez úprav](../validation/formulare/dppdp9.json) odpovídají tyto hodnoty řádkům 270 a 290. Pro
 kontrolu samotné srážky z jedné výplaty použijte stejný příkaz se samostatným vstupem.
 
 <!-- overit: sro -->

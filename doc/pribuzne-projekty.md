@@ -49,7 +49,7 @@ stačí koruna tržeb navíc, aby se všechny tři výsledky shodly.
 | 293 801 Kč | 0 Kč | 0 Kč | 18 877 Kč |
 | 293 802 Kč | 18 877 Kč | 18 877 Kč | 18 877 Kč |
 
-Rozdíl vzniká už při zaokrouhlení výdajů. [Formulář EPO](overeni.md#přiznání-fyzických-osob-za-rok-2026)
+Rozdíl vzniká už při zaokrouhlení výdajů. [Formulář EPO](../validation/formulare/dpfdp7-prilohy.json)
 potvrdil oba dílčí základy daně. Ověření pojistného proti přehledu ČSSZ za rok 2026 zatím chybí.
 Verze programů a mezivýsledky najdete ve
 [srovnání s Lexifinou](lexifina.md#kde-se-výsledky-rozcházejí)

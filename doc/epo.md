@@ -1,6 +1,6 @@
 # Přiznání v EPO
 
-[Dokumentace](README.md) · [Scénáře](scenare.md) · [Jak číst výsledky](vystup.md) · [Ověření](overeni.md#přiznání-fyzických-osob-za-rok-2026)
+[Dokumentace](README.md) · [Scénáře](scenare.md) · [Jak číst výsledky](vystup.md) · [Ověření](overeni.md#pokrytí-podle-roku)
 
 Příkazy `berne epo` podporují přiznání fyzických osob za roky **2020 až 2026**.
 Verzi plného přiznání vybírají [podle roku scénáře](prikazy.md#formuláře-epo-podle-roku).
@@ -160,8 +160,8 @@ Daň po zaokrouhlení je na řádku 60 nebo 35. Zápočet zahraniční daně vy�
 
 U načítaného XML se typ zjistí ze souboru. Podporujeme nepodepsané pracovní XML do 32 MiB
 v UTF-8, Windows-1250 nebo ISO-8859-2. Popisy struktury DPFDP7 a DPFZC2 ve verzi 01.01.02 uvádějí roky 2024 a 2025.
-Pro [rok 2024](overeni.md#formuláře-za-rok-2024) jsme vyzkoušeli plné i zkrácené přiznání.
-Pro rok 2026 máme [záznamy z obou živých formulářů](overeni.md#přiznání-fyzických-osob-za-rok-2026).
+Oba živé formuláře jsme přesto vyzkoušeli i [pro rok 2026](overeni.md#pokrytí-podle-roku). Dne 12. 12. 2026 zobrazily
+období od 1. 1. do 31. 12. 2026 a upozornily, že přiznání lze podat až od 1. 1. 2027.
 Při změně verze použijte návod a ověřte čísla řádků.
 
 **Co zbývá ručně** závisí na variantě. Typicky jde o identifikaci osob, údaje o činnosti, přílohy a žádost o přeplatek.

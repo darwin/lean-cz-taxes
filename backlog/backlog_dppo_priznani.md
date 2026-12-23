@@ -1,6 +1,6 @@
 # [backlog_dppo_priznani] Řádky přiznání DPPO a srovnání s EPO
 
-[Doložené běhy EPO](../doc/overeni.md#přiznání-sro-a-výplata-podílu) začínají jedinou částkou na řádku 10. Propojit celý firemní výpočet s přiznáním.
+[Doložené běhy EPO](../doc/overeni.md#pokrytí-podle-roku) začínají jedinou částkou na řádku 10. Propojit celý firemní výpočet s přiznáním.
 
 - Sdílet mezi dokladem a kontrolou EPO mapu mezisoučtů, příloh, daně, záloh a salda pro příslušný vzor. Rozlišit částky
   vložené do formuláře a částky ověřené jeho výpočtem.

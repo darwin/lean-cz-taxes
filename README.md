@@ -125,7 +125,7 @@ nebo zkontrolovat za **roky 2020 až 2026**.
 | [2022](doc/hranice-modelu.md#rok-2022) | Jedna výše paušální zálohy a [změna limitu pro registraci k DPH](doc/dph.md#obrat-v-roce-2022) |
 | [2023](doc/hranice-modelu.md#rok-2023) | Sleva na studenta, školkovné a dvě snížené sazby DPH. [Pět let v truhlárně](examples/scenare/roky-2023.md) |
 | [2024](doc/hranice-modelu.md#rok-2024) | Dohody, pojistné a investice. Pro [registraci k DPH](doc/dph.md#obrat-v-roce-2024) potřebujete obrat od února 2023. |
-| [2025](doc/overeni.md#testovací-data-pro-období-2025) a [2026](doc/overeni.md#přiznání-fyzických-osob-za-rok-2026) | [Deník živnostníka](examples/denik/README.md) ukazuje přechod od uzavřeného roku k plánu a skutečnosti. |
+| [2025 a 2026](doc/hranice-modelu.md#parametry-jednotlivých-let) | [Deník živnostníka](examples/denik/README.md) ukazuje přechod od uzavřeného roku k plánu a skutečnosti. |
 | [2027](doc/hranice-modelu.md#rok-2027) | Model používá vyhlášené parametry. Některé nové slevy zatím vynechává. |
 
 Na [příkladu dílny](examples/scenare/roky-historie.md) uvidíte, jak se mezi osmi roky přenášejí ztráty a zálohy.

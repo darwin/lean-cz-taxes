@@ -13,7 +13,7 @@ Věty v `CzLaw` platí pro čistý model (`"korekce": "zadne"`). Výchozí ročn
 doložené pro období 2020 až 2026. [Samostatné věty](../model/CzFixes/Formulare/Zdp/Dpfo/Theorems.lean) dokazují, že celokorunové výdaje ve všech sazbách i nájmu ponechají
 poplatníka beze změny a že zaokrouhlení posune každou částku nejvýše o půl koruny. Pro roky 2020 až 2024 platí věty
 `secondary_threshold_2020`, `secondary_threshold_2021`, `secondary_threshold_2022`, `secondary_threshold_2023` a
-`secondary_threshold_2024`. Hodnoty po korekci potvrdily za každý z těchto roků [příloha č. 1 a přehled ČSSZ](overeni.md#formuláře-za-rok-2020).
+`secondary_threshold_2024`. Hodnoty po korekci potvrdily za každý z těchto roků [příloha č. 1 a přehled ČSSZ](overeni.md#pokrytí-podle-roku).
 [Spustitelná ukázka](halere.md) vysvětluje řádek za rok 2025, který ověřuje věta `secondary_threshold_2025`. Pro oba příjmy z roku
 2026 dokazuje `secondary_threshold_2026` základ a pojistné po korekci, pro vyšší příjem i hodnoty bez korekce. Oba
 případy hlídají také testy CLI. EPO v těchto případech dokládá základy, pojistné počítá model.
@@ -30,7 +30,7 @@ případy hlídají také testy CLI. EPO v těchto případech dokládá základ
 | 2026, příjem 293 802 Kč | 117 520,80 Kč | 0 Kč | 117 521 Kč | 18 877 Kč |
 
 Pro rok 2020 uvádí tabulka pojistné před snížením za březen až srpen. Po snížení zbývá
-[6 100 Kč](overeni.md#formuláře-za-rok-2020).
+[6 100 Kč](../validation/formulare/cssz-osvc-2020.json).
 
 ## Rozsah výpočtu
 

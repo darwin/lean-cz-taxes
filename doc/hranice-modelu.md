@@ -129,7 +129,7 @@ Předpoklady jednotlivých funkcí označuje v kódu komentář `-- MODEL:`.
   a podíly se ještě nevztahuje strop 40 mil. Kč.
 - [Obrat pro registraci k DPH](dph.md#obrat-v-roce-2024) zahrnuje až dvanáct po sobě jdoucích měsíců.
   Samotný roční příjem OSVČ nestačí, proto do roku 2024 vynecháváme orientační upozornění `obratDph`.
-- [Přiznání v EPO a přehled ČSSZ](overeni.md#formuláře-za-rok-2024) dokládají dopad zaokrouhlení
+- [Přiznání v EPO](../validation/formulare/dpfdp7-prilohy.json) a [přehled ČSSZ](../validation/formulare/cssz-osvc-2024.json) dokládají dopad zaokrouhlení
   výdajů na účast vedlejší OSVČ. Pro [čistý model](vstup.md#korekce-podle-formulářů) zvolte `korekce = "zadne"`.
 
 ## Korekce podle formulářů

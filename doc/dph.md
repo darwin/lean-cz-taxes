@@ -387,6 +387,8 @@ U prodeje doplňte `odberatel`, `plneni` a u služby do hlášení také `dic`.
   nárok na odpočet.
 
 Úřední popis řádků hlášení najdete v [pokynech k tiskopisu 25 5525](https://financnisprava.gov.cz/assets/tiskopisy/5525_7.pdf).
+EPO při zkoušce 22. 12. 2026 přijalo kód 3, zápornou hodnotu i kód `EL`. Kromě součtů nic nedopočítá, všechny hodnoty
+do něj opište.
 
 ## Místo plnění
 
