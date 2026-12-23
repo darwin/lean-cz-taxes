@@ -89,28 +89,41 @@ def fetch(bulk, batch):
             file.replace(bulk / file.name)
 
 
+def dated_versions(act, dates, effective):
+    """Pocatky zneni z katalogu. Puvodni zneni bez data plati samostatne, jen kdyz predpis zadne datovane nema."""
+    dated = set(dates) - {"0000-00-00"}
+    if dated == set(dates):
+        return dated
+    if not effective:
+        raise ValueError(f"{act}: metadata neuvadeji ucinnost puvodniho zneni")
+    if not dated:
+        return set(effective)
+    if min(effective) < min(dated):
+        raise ValueError(f"{act}: puvodni zneni plati od {min(effective)}, prvni datovane az od {min(dated)}")
+    return dated
+
+
 def build(bulk, raw, target, batch):
     for name, entry in batch["exports"].items():
         if not matches(bulk / name, entry):
             raise ValueError(f"{name}: chybi overeny export z {batch['release']}")
     versions = {version_key(v): v for v in batch["versions"]}
-    metadata = {"/eli/cz/" + a: v["effective"] for (a, d), v in versions.items() if d == "0000-00-00"}
+    acts = {act for act, _ in versions}
+    effective = {}
     for row in items(bulk / "006PravniAktMetadata.json.gz"):
-        eli = row["metadata-eli"]
-        if eli in metadata and metadata[eli] == row["metadata-datum-účinnosti-od"]:
-            del metadata[eli]
-    if metadata:
-        raise ValueError(f"Metadata nepotvrdila ucinnost: {metadata}")
+        act = row["metadata-eli"].removeprefix("/eli/cz/")
+        if act in acts:
+            effective.setdefault(act, set()).add(row["metadata-datum-účinnosti-od"])
+    wrong = {act: v["effective"] for (act, date), v in versions.items()
+             if date == "0000-00-00" and v["effective"] not in effective.get(act, ())}
+    if wrong:
+        raise ValueError(f"Metadata nepotvrdila ucinnost: {wrong}")
     counts = {key: v["fragments"] for key, v in versions.items()}
-    extract(bulk, raw, {act for act, _ in versions}, set(versions), counts, batch["bonusHistory"])
+    extract(bulk, raw, acts, set(versions), counts, batch["bonusHistory"])
     catalogue = json.loads((raw / "versions.json").read_text(encoding="utf-8"))
     for period in batch["periods"].values():
         for act in period["acts"]:
-            dates = {e["version"] for e in catalogue if e["act"] == act}
-            original = versions.get((act, "0000-00-00"))
-            if original and "0000-00-00" in dates:
-                dates.remove("0000-00-00")
-                dates.add(original["effective"])
+            dates = dated_versions(act, {e["version"] for e in catalogue if e["act"] == act}, effective.get(act, ()))
             in_force = period_versions(dates, period)
             if not in_force:
                 raise ValueError(f"{act}: v katalogu chybi zneni ucinne v obdobi")

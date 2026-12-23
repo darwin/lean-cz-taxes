@@ -8,7 +8,7 @@ from fixtures import temporary_directory
 
 from esel_extract import extract, items
 from law_text import convert
-from source_manifest import attachment_errors, file_digests, integrity_errors
+from source_manifest import attachment_errors, dated_versions, file_digests, integrity_errors
 
 
 class ExportTest(unittest.TestCase):
@@ -109,6 +109,18 @@ class ExportTest(unittest.TestCase):
         self.write("003PravniAktZneniFragment.json.gz", json.dumps({"položky": [node(7, 1), node(7, 1)]}))
         with self.assertRaisesRegex(ValueError, "duplicitni uzel"):
             extract(self.directory, out, {"sb/2000/1"}, set())
+
+    def test_original_version_without_date(self):
+        """Puvodni zneni bez data nesmi platit pred vyhlasenim predpisu, ale nesmi ani zakryt chybejici zneni."""
+        original = "0000-00-00"
+        self.assertEqual(dated_versions("sb/2022/128", {original, "2022-05-27", "2022-05-28"}, {"2022-05-28"}),
+                         {"2022-05-27", "2022-05-28"})
+        self.assertEqual(dated_versions("sb/2024/286", {original}, {"2024-09-30"}), {"2024-09-30"})
+        self.assertEqual(dated_versions("sb/1992/586", {"2027-01-01"}, ()), {"2027-01-01"})
+        with self.assertRaisesRegex(ValueError, "prvni datovane az od 2021-01-01"):
+            dated_versions("sb/2020/1", {original, "2021-01-01"}, {"2020-02-01"})
+        with self.assertRaisesRegex(ValueError, "neuvadeji ucinnost"):
+            dated_versions("sb/2020/1", {original}, ())
 
     def test_attached_text_integrity(self):
         version = self.directory / "sb-2000-1" / "2001-01-01.jsonl"
