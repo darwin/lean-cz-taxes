@@ -160,10 +160,8 @@ Modul [`model/CzLaw/Zdp/PausalniRezim/`](../model/CzLaw/Zdp/PausalniRezim/). Mod
 
 - V příkladech za rok 2026 činí měsíční paušální zálohy 9 162, 16 745 a 27 139 Kč, shodně s částkami Finanční správy.
   Souhlasí i snížení zálohy prvního pásma z 9 984 Kč a přeplatek 4 932 Kč po šesti zálohách v původní výši.
-- Při zaokrouhlení pojistného z ročních základů vychází v modelu celkem 109 928, 200 936 a 325 666 Kč. Dvanáct
-  předepsaných záloh stejného pásma tyto částky převýší o 16, 4 a 2 Kč. Při splnění podmínek a řádném zaplacení záloh
-  stejného pásma Finanční správa uvádí nulové roční vypořádání. CLI ukáže výsledek ročního zaokrouhlení i peněžní tok
-  podle skutečné výše předepsaných plateb. [Vypořádání a zaokrouhlení](otazky.md#10-roční-pojistné-v-paušálním-režimu)
+- Dvanáct předepsaných záloh stejného pásma převýší roční částku modelu o 16, 4 a 2 Kč.
+  [Vypořádání a zaokrouhlení](otazky.md#10-roční-pojistné-v-paušálním-režimu)
 - U živnosti s výdaji 60 % končí první pásmo na příjmech 1 500 000 Kč. Při příjmu o korunu vyšším a včasném oznámení
   druhého pásma vzrostou roční daň a pojistné o 91 008 Kč. Bez oznámení se daň vypočte běžně.
 - Živnosti s příjmy 1 500 000 Kč a platbami 1 000 000 Kč, které jsou zároveň skutečnými výdaji, zbude po řádném
