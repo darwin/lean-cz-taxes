@@ -37,6 +37,11 @@
 - Neosvobozená platba [zahraniční matce](doc/fond-a-holding.md#zahraniční-převody) bez srážky nebo s nižší srážkou, než určuje zákon a smlouva, zůstane k ověření.
   Dříve prošla jako doložená.
 
+### DPH
+
+- Kdo má osvobozený nájem nad limitem obratu a k němu službu do ciziny nebo mimořádný prodej zdanitelného majetku, stane
+  se [plátcem](doc/dph.md#roční-evidence-a-registrace). Dříve ho výpočet posoudil, jako by měl jen osvobozená plnění.
+
 ### Rozsah odpovědi
 
 - Když mzda spolu s podnikáním přesáhne roční maximum důchodového pojištění a zadání úhrn základů ze zaměstnání nezná,

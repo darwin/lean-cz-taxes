@@ -257,6 +257,34 @@ class VatTests(unittest.TestCase):
             self.assertEqual((state["jenBezNaroku"], state["platceOd"]),
                              (only, None if only else "2024-03-01"))
 
+    def test_exempt_with_supply_outside_turnover(self):
+        """§ 6: sluzba do ciziny ani mimoradny prodej majetku do obratu nepatri. Kdo je uskutecni, ale uz nema
+        jen osvobozena plneni bez naroku, a najem nad limit z nej udela platce."""
+        def rent(year, month="03"):
+            return without(sale("najem", f"{year}-{month}-05", 3000000, rezim="osvobozenoObrat"), "sazba")
+        def status(year, *sold):
+            history = {"obrat2023": []} if year == 2024 else {}
+            end = vat(rok=year, prodeje=[rent(year), *sold], **history)["konecRoku"]
+            return end["platceOd"], end["prihlaskaDo"], end["obrat"], end["jenBezNaroku"]
+        for year, outside, expected in (
+                (2024, None, (None, None)), (2024, "2024-01-05", ("2024-05-01", "2024-04-15")),
+                (2024, "2024-05-05", ("2024-07-01", "2024-06-17")), (2026, None, (None, None)),
+                (2026, "2026-01-05", ("2026-03-06", "2026-03-19")), (2026, "2026-05-05", (None, None))):
+            kinds = [[]] if outside is None else [
+                [export(datum=outside, cena=10000)], [without(export(datum=outside, cena=10000, odberatel="mimoEu"), "dic")],
+                [sale("stroj", outside, 10000, mimoradnyProdejMajetku=True)]]
+            for sold in kinds:
+                with self.subTest(year=year, outside=outside, sold=sold):
+                    self.assertEqual(status(year, *sold), (*expected, 3000000, expected[0] is None))
+        # Osvobozena sluzba ani sluzba zdarma nic nemeni.
+        for sold in (without(export(datum="2026-01-05", plneni="osvobozenaSluzba"), "dic"), export(datum="2026-01-05", cena=0)):
+            self.assertIsNone(status(2026, sold)[0])
+        # Obrat prekrocil uz lonsky najem. Letos rozhodne nove prekroceni po sluzbe do ciziny, ne sluzba sama.
+        lease = dict(rent(2025), id="lonsky")
+        self.assertIsNone(status(2026, lease)[0])
+        self.assertEqual(status(2026, lease, export(datum="2026-01-05"))[0], "2026-03-06")
+        self.assertEqual(status(2026, lease, sale("k", "2026-02-02"))[0], "2026-02-03")
+
     def test_transition(self):
         for date, due, start in [("2024-05-04", "2024-06-17", "2024-07-01"),
                                  ("2024-11-05", "2024-12-16", "2025-01-01"),

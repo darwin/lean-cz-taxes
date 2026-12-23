@@ -201,6 +201,8 @@ def quotes : List Quote := [
     "(3) Daň je splatná v poslední den lhůty stanovené pro podání řádného daňového tvrzení."⟩,
   ⟨.rule, [``entitlement], "sb-2004-235_2027-01-01", "norma/cast_1/hlava_2/dil_10/par_72/odst_1/pism_a",
     "a) zdanitelných plnění dodání zboží nebo poskytnutí služby s místem plnění v tuzemsku,"⟩,
+  ⟨.rule, [``status], "sb-2004-235_2027-01-01", "norma/cast_1/hlava_2/dil_10/par_72/odst_1/pism_c",
+    "c) plnění s místem plnění mimo tuzemsko, pokud by měl nárok na odpočet daně, jestliže by se uskutečnila s místem plnění v tuzemsku,"⟩,
   ⟨.effectiveBetween "2024-01-01" "2026-12-31" .rule, [``entitlement], "sb-2004-235_2026-01-01", "norma/cast_1/hlava_2/dil_10/par_72/odst_5",
     "(5) Nárok na odpočet daně vzniká plátci okamžikem, kdy nastaly skutečnosti zakládající povinnost tuto daň přiznat."⟩,
   ⟨.effectiveBetween "2024-01-01" "2026-12-31" .rule, [``entitlement], "sb-2004-235_2026-01-01", "norma/cast_1/hlava_2/dil_10/par_72/odst_6",

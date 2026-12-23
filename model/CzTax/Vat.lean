@@ -88,7 +88,8 @@ def compute (data : Json) : Except String Json := do
   let untaxed := sales.filterMap (·.2.untaxed)
   let first := firstYear year untaxed
   let prior ← history a first year untaxed
-  let initial ← register a first year (prior ++ untaxed)
+  let outside := sales.filterMap (·.2.outside)
+  let initial ← register a first year (prior ++ untaxed) (outside := outside)
   let schedule ← regime a year initial.start
   let bought ← (← a.entries "nakupy" purchaseKeys).mapM fun x => do return (x, ← incoming x)
   let who ← identification a initial.start
@@ -103,13 +104,14 @@ def compute (data : Json) : Except String Json := do
   let dates ← a.object "zauctovani" named
   let booked ← dates.fields.toList.mapM fun (id, _) => do return (id, ← requiredDate dates id)
   let turns := prior ++ bills.filterMap (·.turn) ++ changes.filterMap (·.turn)
-  let final ← register a first year turns
+  let final ← register a first year turns (outside := outside)
   if final.start != initial.start then throw "Evidence neodpovídá doloženému vzniku plátcovství"
   let today ← register a first year (turns.filter (day ·.date ≤ day atDate)) atDate.month.val.toNat
+    (outside := outside.filter (day · ≤ day atDate))
   let mut past := []
   for y in [first:min year 2025] do
     if untaxed.any (·.date.year.toInt == (y : Int)) then
-      let previous ← register a first y turns
+      let previous ← register a first y turns (outside := outside)
       past := (s!"registrace{y}", statusJson previous (dayOf y 12 31)) :: past
   let complete := year > first || (a.fields.get? s!"obrat{first - 1}").isSome
   let movements ← transfers a

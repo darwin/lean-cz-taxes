@@ -635,6 +635,11 @@ dobrovolné registraci přebíráme ze vstupu. Neřešíme zrušení registrace 
 plnění počítáme jen [služby](#služby-přes-hranice). Zahrnutí osvobozených plnění a mimořádného prodeje majetku řešíme pro obrat.
 [Finanční správa k plátcovství](https://financnisprava.gov.cz/cs/financni-sprava/novinky/novinky-2025/informace-ke-zmenam-v-platcovstvi-dph-2025)
 
+Výjimka pro osobu, která má jen plnění bez nároku na odpočet, končí i plněním mimo obrat. Patří sem služba pro zákazníka
+v cizině a mimořádný prodej zdanitelného majetku. Do roku 2024 rozhoduje posledních dvanáct měsíců. Od roku 2025 bereme
+v úvahu jen takové plnění z téhož roku, nejpozději ze dne překročení limitu, protože pozdější rozhodné plnění musí podle
+§ 6 odst. 3 do obratu patřit. Osvobozenou službu do ciziny považujeme za plnění bez nároku.
+
 ### Doklady, odpočet a platby
 
 - Běžné tuzemské prodeje v Kč s doloženým zařazením do sazby a nákupy od jiného plátce. Další pravidla mají

@@ -91,29 +91,46 @@ structure Status where
 
 /-- § 6 odst. 1 az 3, § 6f odst. 1 a § 94. Predchozi rok muze zalozit platcovstvi
 i pri prvnim pozdejsim plneni s narokem. U samotnych osvobozenych plneni bez naroku
-se ceka na rozhodne plneni.
--- MODEL: [vat.status] tuzemska osoba bez zruseni registrace, stav pred prvnim rokem doklada vstup. -/
+se ceka na rozhodne plneni. `outside` jsou dny plneni s narokem na odpocet mimo obrat, hlavne sluzeb do ciziny.
+-- MODEL: [vat.status] tuzemska osoba bez zruseni registrace, stav pred prvnim rokem doklada vstup.
+-- MODEL: [vat.mixed] od roku 2025 vyluci plneni mimo obrat § 6 odst. 3, jen kdyz nastalo nejpozdeji v den
+-- prekroceni. Pozdejsi plneni musi podle pismen a) a b) do obratu patrit. -/
 def status (year : Nat) (turns : List Turn) (known decision election : Option PlainDate)
-    (deferred : Bool) (month : Nat := 12) (earlyChoice := false) : Status :=
+    (deferred : Bool) (month : Nat := 12) (earlyChoice := false) (outside : List PlainDate := []) : Status :=
   let events := turns.filter fun x => x.date.year.toInt == (year : Int) && included x
-  let supplies := if year ≤ 2024 then turns.filter included else events
-  let r := crossings year (supplies.map fun x => ⟨x.date, x.amount, x.kind != .exemptIncluded⟩) month
+  let supplies := (if year ≤ 2024 then turns.filter included else events).map fun x =>
+    (⟨x.date, x.amount, x.kind != .exemptIncluded⟩ : Supply)
+  let r := crossings year (supplies ++ if year ≤ 2024 then outside.map (⟨·, 0, true⟩) else []) month
   let taxable := events.foldl (fun acc x =>
     if x.kind == .exemptIncluded then acc else firstDate acc (some x.date)) none
-  let trigger (d : Option PlainDate) := do return later (← d) (← taxable)
-  let lower := if year ≤ 2024 then r.rollingLiability else if deferred then taxable else trigger r.lowerCrossing
+  let mixed (d : PlainDate) := outside.any fun x => x.year.toInt == (year : Int) && day x ≤ day d
+  let trigger (d : Option PlainDate) := do
+    let d ← d
+    if mixed d then return d
+    return later d (← taxable)
   let upper := trigger r.upperCrossing
+  let crossed := if year ≤ 2024 then r.rollingLiability else (trigger r.lowerCrossing).orElse fun _ => upper
+  -- § 6 odst. 3 pism. b) bod 3: obrat prekrocil uz predchozi rok, ceka se jen na plneni s narokem.
+  let awaited := if deferred then taxable else none
+  let duty := firstDate awaited crossed
   let existing := firstDate known (decision.map (·.addDays 1))
-  let first := lower.filter fun d => !active existing d
+  let first := duty.filter fun d => !active existing d
   let early := year > 2024 && first.any fun d =>
     earlyChoice || election.any fun e => day d ≤ day e && day e ≤ day (application d)
-  let mandatory := if deferred || early then lower.map (·.addDays 1)
-    else if lower.isSome then r.starts false else none
-  let obligated := if !deferred && !early then (upper.map (·.addDays 1)).orElse (fun _ => mandatory) else mandatory
-  let start := firstDate existing obligated
+  let obligated := if early then duty.map (·.addDays 1)
+    else (upper.map (·.addDays 1)).orElse fun _ => if crossed.isSome then r.starts false else none
+  let start := firstDate existing (firstDate (awaited.map (·.addDays 1)) obligated)
   let second := upper.filter fun d => first != some d && !active start d
-  let exempt := if year ≤ 2024 then r.rollingLiability.isNone else taxable.isNone
-  ⟨r, first, second, start, early, exempt && r.lowerCrossing.isSome⟩
+  ⟨r, first, second, start, early, crossed.isNone && r.lowerCrossing.isSome⟩
+
+/-- Pronajimatel s osvobozenym najmem za 3 miliony v breznu. Jedina sluzba do ciziny z nej udela platce, kdyz ji do roku
+2024 poskytl za poslednich dvanact mesicu a pozdeji v temze roce pred prekrocenim limitu. -/
+theorem mixed_examples :
+    [(2024, []), (2024, [dayOf 2023 11 5]), (2026, [dayOf 2026 1 5]), (2026, [dayOf 2026 5 5])].map
+      (fun ((year : Nat), services) =>
+        (status year [⟨dayOf year 3 5, 3000000, .exemptIncluded, false⟩] none none none false
+          (outside := services)).start.map ymd) =
+    [none, some (2024, 5, 1), some (2026, 3, 6), none] := by decide +kernel
 
 inductive Delivery where
   | service | goods | part | work

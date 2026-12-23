@@ -37,18 +37,19 @@ def history (a : InputObj) (first year : Nat) (turns : List Turn) : Except Strin
     throw s!"{a.path}.{key}: limit překročen už před rokem {first}, doložte platceOd"
   return prior
 
+/-- `outside` jsou dny plneni s narokem na odpocet mimo obrat. -/
 def register (a : InputObj) (first year : Nat) (turns : List Turn) (month : Nat := 12)
-    (earlyChoice := false) : Except String Status := do
+    (earlyChoice := false) (outside : List PlainDate := []) : Except String Status := do
   let opening ← optionalDate a "platceOd"
   let decision ← optionalDate a "rozhodnuti"
   let election ← optionalDate a "volba"
   if opening.isSome && decision.isSome then throw s!"{a.path}: zadejte jen platceOd nebo rozhodnuti"
   if election.any (·.year.toInt < 2025) || (year ≤ 2024 && earlyChoice) then
     throw s!"{a.path}: volbu dřívějšího plátcovství podle § 6 lze použít až od roku 2025"
-  let mut result := status first turns opening decision none false (if year == first then month else 12)
+  let mut result := status first turns opening decision none false (if year == first then month else 12) false outside
   for y in [first + 1:year + 1] do
     result := status y turns result.start decision election (y > 2025 && result.exempt)
-      (if y == year then month else 12) (y == year && earlyChoice)
+      (if y == year then month else 12) (y == year && earlyChoice) outside
   return result
 
 def statusJson (s : Status) (date : PlainDate) (hasHistory := true) : Json :=

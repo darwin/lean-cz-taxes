@@ -224,8 +224,10 @@ Volba `--varianta` umožňuje počítat jen jeden případ.
 - Od roku 2025 po překročení 2 000 000 Kč počítáme se začátkem příštího roku. Pro dřívější vznik uveďte
   v `volba` datum přihlášky s touto volbou. Kontroluje se lhůta deseti pracovních dnů.
   Po překročení 2 536 500 Kč vznikne plátcovství další den. Pole `prihlaskaDo` a případně
-  `druhaPrihlaskaDo` uvádějí lhůty. Rovnost nestačí. Pro samotná plnění bez nároku
-  se uplatní zvláštní postup podle § 6 odst. 3.
+  `druhaPrihlaskaDo` uvádějí lhůty. Rovnost nestačí.
+- Kdo má jen osvobozená plnění bez nároku na odpočet, například nájem bytů, se obratem plátcem nestane. Tuto výjimku
+  ztratí i kvůli jediné [službě do zahraničí](#služby-do-zahraničí), přestože ta do obratu nepatří. Do roku 2024 stačí služba z posledních
+  dvanácti měsíců, od roku 2025 služba z téhož roku před překročením limitu. [Podrobnosti](hranice-modelu.md#obrat-pro-registraci-k-dph)
 - Výchozí `rezim` prodeje je `zdanitelne`. Pro osvobozená plnění vynechte sazbu a uveďte
   `osvobozenoSNarokem`, `osvobozenoObrat` pro § 4a odst. 1 písm. c), `prilezitostneDoplnkove`
   nebo `osvobozenoOstatni`. `mimoradnyProdejMajetku: true` značí dlouhodobý majetek mimo

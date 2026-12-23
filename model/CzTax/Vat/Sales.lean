@@ -35,6 +35,11 @@ structure Sale where
   /-- Udaje o odberateli a miste plneni pro rozpis. -/
   location : List (String × Json)
 
+/-- § 6 a § 72 odst. 1: den plneni s narokem na odpocet, ktere do obratu nepatri. -/
+def Sale.outside (s : Sale) : Option PlainDate :=
+  let credit := s.abroad.elim (s.unusualAsset && (s.kind == .taxable || s.kind == .exemptCredit)) (!·.exempt)
+  if credit && s.item.total != 0 then some s.point else none
+
 def saleKeys := ["id", "druh", "datum", "vystaveno", "smluvniDen", "rezim", "mimoradnyProdejMajetku",
   "platby", "odberatel", "dic"] ++ itemKeys ++ crossKeys
 
