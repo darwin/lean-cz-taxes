@@ -19,16 +19,8 @@ hranice modelu drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
   zkontroluj, že odkazy pořád sedí.
 - **Jednorázové měření nebo zkouška** patří do těla commitu nebo do záznamu ve `validation/`, ne do návodu.
 - **Konkrétní vypočtenou částku** uváděj v textu jen tam, kde ji hlídá test. Jinde popiš pravidlo a odkaž na příklad.
-- **[Testy](tests/README.md)** patří do `tests/`, sdílené pomocné funkce do `tests/fixtures/`.
-  U [E2E zkoušek s agenty](tests/e2e/README.md) zachovej čtyřmístná čísla včetně úvodních nul.
-  Zadání bez řešení patří do `tests/e2e/zadani/NNNN.md` a přílohy do `tests/e2e/zadani/NNNN/`.
-  Pro každou dvojici čísla a [profilu](tests/e2e/profily.json) nahraď jen poslední výsledek v
-  `tests/e2e/vysledky/NNNN/profil/` včetně neúspěšných pokusů. Ulož [přepis a soubory obou návštěv](tests/e2e/postup.md)
-  bez dodatečných oprav. Zaznamenej skutečného agenta, verzi, model a `effort` pro každou návštěvu.
-  Neznámé údaje nedoplňuj odhadem. Přehled obnov příkazem `just e2e-index`.
-  V [komentovaných rozhovorech](examples/rozhovory.md) odkazuj na zadání a konkrétní revizi přepisu.
-  Kopie plánů ani příloh tam neukládej. Očekávané chování modelu ověřuj i nezávisle na odpovědích agentů.
-  Samostatné ukázky v `examples/` ověřuj přímo podle
+- **[Testy](tests/README.md)** patří do `tests/`, sdílené pomocné funkce do `tests/fixtures/`. Zkoušky s agenty se řídí
+  [vlastním postupem](tests/e2e/postup.md), výsledky agentů dodatečně neopravuj. Samostatné ukázky v `examples/` ověřuj přímo podle
   [rozhodnutí 0022](doc/rozhodnuti/0022-2026-12-19-testy-a-overeni.md).
 - **Struktura `model/CzLaw/<předpis>/<téma>/`.** Kořen `CzLaw` je české právo, pod ním předpis podle zažité zkratky nebo
   krátkého názvu (`Zdp` = 586/1992 Sb., `Dph` = 235/2004 Sb., `DanovyRad` = 280/2009 Sb., `ZdravotniPojistne` = 592/1992

@@ -7,8 +7,8 @@ Druhá návštěva ukáže, co z jeho práce dokáže převzít někdo jiný jen
 
 ## Příprava
 
-Číslo zkoušky má čtyři číslice. Například k zadání [0017](zadani/0017.md) patří přílohy v `zadani/0017/`
-a výsledky v `vysledky/0017/`. Stejné číslo uvádějte i v nadpisech zadání a přepisů.
+Číslo zkoušky má čtyři číslice. Například k zadání [0017](zadani/0017.md) patří přílohy v `zadani/0017/` a výsledky v
+`vysledky/0017/`. Stejné číslo včetně úvodních nul uvádějte i v nadpisech zadání a přepisů. Zadání neobsahuje řešení.
 
 Příkaz `just e2e-prepare 0007 0020 0023` připraví pracovní složky pro oba profily. Pro jediný profil použijte
 např. `just e2e-prepare 0007 --profil opus-medium`. Příkaz doplní případné chybějící úvodní nuly,
@@ -89,6 +89,9 @@ Starší verze přepisu ukáže i po přejmenování např.
 V oddílu „Hodnocení“ shrňte všech šest kritérií v tabulce ve stejném pořadí jako zde.
 Pro každé kritérium vyberte `ano`, `nezjisteno`, `vyhrada` nebo `ne`. Přehled ukazuje nejhorší z těchto stavů.
 Jediný pokus vypovídá o konkrétním rozhovoru. Změnu modelu, návodu a zadání posuzujte odděleně.
+
+V [komentovaných rozhovorech](../../examples/rozhovory.md) odkazujte na zadání a konkrétní revizi přepisu.
+Kopie plánů ani příloh tam neukládejte. Očekávané chování modelu ověřujte i nezávisle na odpovědích agentů.
 
 Příkaz `just e2e-index` obnoví přehled. Přes `just check-e2e` ověřte soubory a přehrajte doložené výpočty.
 [Kontroly](../test_e2e.py) běží i v `just check` bez připojení k agentům. Kvalitu odpovědí posuzuje čtenář
