@@ -507,11 +507,10 @@ pro kurzový zisk i ztrátu písm. r).
 3. Patří kurzové rozdíly do stejného druhu jako výsledky derivátů bez převodu věci
    z [otázky 17](#17-deriváty-v--10)? Při ztrátě v jednom z nich na tom závisí, zda se výsledky započtou.
 
-Model kurzové rozdíly z účtu nepočítá. Pro výklad smyslu zákona svědčí písm. r). Popis vyhlášeného znění
-musí zachovat písm. q) a odchylku výslovně uvést. Volbu výhodnějšího čtení podle roku nebo částky
-nepodporujeme. K rozhodnutí potřebujeme opravu znění, stanovisko správce daně nebo aktualizovaný pokyn GFŘ
-či pokyny k příloze č. 2. Podnět k technické opravě lze dát ministerstvu financí. Stránka finanční správy
-o ostatních příjmech dosud používá staré označení q) pro zbytkový příjem.
+Model kurzové rozdíly z účtu nepočítá. Pro výklad smyslu zákona svědčí písm. r). Popis vyhlášeného znění musí zachovat
+písm. q) a odchylku výslovně uvést. Volbu výhodnějšího čtení podle roku nebo částky nepodporujeme. K rozhodnutí
+potřebujeme opravu znění, stanovisko správce daně nebo aktualizovaný pokyn GFŘ či pokyny k příloze č. 2. Stránka
+finanční správy o ostatních příjmech dosud používá staré označení q) pro zbytkový příjem.
 
 ## 19. Měsíc, ve kterém se identifikovaná osoba stane plátcem
 
