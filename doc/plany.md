@@ -15,8 +15,8 @@ Pro [sazby, zálohy, odpočty a přiznání](dph.md) slouží stejný příkaz s
 `./berne dph examples/scenare/dph.md --formy` porovná dvě ceny při přechodu na plátcovství.
 Následující krátké zadání stačí k samotnému obratu.
 
-Příkaz `model/.lake/build/bin/berne-model dph <soubor.json>` vypíše roční obrat a den vzniku plátcovství podle § 4a a §
-6 zákona č. 235/2004 Sb. Vyzkoušejte následující zadání.
+Příkaz `model/.lake/build/bin/berne-model dph <soubor.json>` vypíše roční obrat a den vzniku plátcovství podle § 4a a
+§ 6 zákona č. 235/2004 Sb. Vyzkoušejte následující zadání.
 
 <!-- overit: dph -->
 ```json
