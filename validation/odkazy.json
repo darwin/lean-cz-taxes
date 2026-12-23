@@ -254,16 +254,6 @@
     },
     {
       "predpis": "586/1992 Sb.",
-      "misto": "§ 6 odst. 4",
-      "cil": [
-        "§ 38k odst. 4",
-        "§ 38k odst. 5"
-      ],
-      "do": "2020-11-03",
-      "duvod": "Včasný podpis prohlášení a doložení nároků přebíráme ze vstupu."
-    },
-    {
-      "predpis": "586/1992 Sb.",
       "misto": "§ 6 odst. 12",
       "cil": "§ 6 odst. 5",
       "do": "2020-11-03",
@@ -477,23 +467,8 @@
     },
     {
       "predpis": "586/1992 Sb.",
-      "misto": "§ 38g odst. 2",
-      "cil": "§ 38ch odst. 4",
-      "duvod": "Roční zúčtování u zaměstnavatele nepočítáme, uvádíme to v hranicích modelu."
-    },
-    {
-      "predpis": "586/1992 Sb.",
       "misto": "§ 38k odst. 3",
-      "cil": [
-        "§ 38k odst. 1",
-        "§ 38k odst. 4"
-      ],
-      "duvod": "Včasný podpis prohlášení a doložení nároků přebíráme ze vstupu."
-    },
-    {
-      "predpis": "586/1992 Sb.",
-      "misto": "§ 38k odst. 6",
-      "cil": "§ 38k odst. 4",
+      "cil": "§ 38k odst. 1",
       "duvod": "Včasný podpis prohlášení a doložení nároků přebíráme ze vstupu."
     },
     {

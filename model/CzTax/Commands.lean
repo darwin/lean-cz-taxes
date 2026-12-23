@@ -89,6 +89,10 @@ def deadlinesCommand (data : Json) : Except String String := do
     ("priznani", if noReturn then .null else deadlineJson filing ``CzLaw.DanovyRad.Deadlines.filingDeadline filingLaw),
     ("doplatekDane", if noReturn then .null else deadlineJson (CzLaw.DanovyRad.Deadlines.taxDueDay y months) ``CzLaw.DanovyRad.Deadlines.taxDueDay
       "§ 135 odst. 3 daňového řádu"),
+    ("zadostRocniZuctovani", deadlineJson (CzLaw.Zdp.Mzdy.requestDeadline y) ``CzLaw.Zdp.Mzdy.requestDeadline "§ 38ch odst. 1 a 3"),
+    ("rocniZuctovani", match CzLaw.Zdp.Mzdy.settlementDeadline y with
+      | some d => deadlineJson d ``CzLaw.Zdp.Mzdy.settlementDeadline "§ 38ch odst. 4"
+      | none => .null),
     ("prehledDuchodove", deadlineJson pensionReport ``CzLaw.SocialniPojistne.Osvc.reportDeadline
       (if noReturn then "§ 23a zákona č. 589/1992 Sb." else "§ 15 odst. 1 zákona č. 589/1992 Sb.")),
     ("prehledZdravotni", deadlineJson healthReport ``CzLaw.ZdravotniPojistne.Osvc.reportDeadline

@@ -295,8 +295,14 @@ Vstupy · [Přiznání, platby a peněžní tok](vstup/platby.md#přiznání-pla
   daně a doplatku zůstávají oddělené.
 - Roční nárok na bonus a rozdíl předepsané daně a tohoto nároku jsou výsledky za celý rok. U dvou dětí činí při příjmu
   134 400 Kč roční bonus 37 524 Kč. Skutečná platba či vratka závisí také na zálohách, již vyplacených měsíčních
-  bonusech a žádosti o výplatu (§ 35c odst. 11 a 12). Roční zúčtování zaměstnavatele (§ 38ch odst. 4) včetně pravidla
-  zachování měsíčních bonusů (§ 35d odst. 6) je mimo výpočet.
+  bonusech a žádosti o výplatu (§ 35c odst. 11 a 12).
+- [Roční zúčtování](vstup/platby.md#roční-zúčtování-zaměstnavatelem) posuzuje žádost, doklady a dodatečné prohlášení
+  jako splněné skutečnosti ze vstupu. Den žádosti ani obsah dokladů podle § 38l neověřuje. Žádost u správce daně po
+  zániku plátce (§ 38ch odst. 2) a zúčtování za zemřelého nepočítáme.
+- Zaměstnavatel v zúčtování vychází jen ze mzdy, odpočtů a slev. Ostatní příjmy, ztráty a zápočet zahraniční daně do
+  něj nevstupují. Všechny odpočty a slevy varianty považujeme za doložené poslednímu zaměstnavateli.
+- Při příjmech pod šestinásobkem minimální mzdy ponecháváme rozdíl na bonusu nulový podle § 35d odst. 6 a tiskopisu 25
+  5460/1. Opravy chybného zúčtování a dlužnou daň podle § 38i nepočítáme.
 - Zálohy na další zálohové období podle § 38a vycházejí z daně po zápočtu a slevách vypočtené z téhož vstupu bez příjmů
   a výdajů podle § 10 a bez samostatného základu. Od roku 2027 při nesplnění § 7a přirážka podle § 16ab odst. 4 až 6
   nejprve sníží přepočtený bonus a zbývající část zvýší poslední známou daň. Jde o výklad [otázky 12](otazky.md#12-poslední-známá-daňová-povinnost-pro-zálohy--38a) dosud neověřený

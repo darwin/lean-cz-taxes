@@ -280,6 +280,7 @@ def evidence(receipt, order):
 REFERENCES = {
     "Vypořádání DPFO": "CzLaw.Zdp.Dpfo.TaxPayments.balance",
     "Daň z příjmů": "CzLaw.Zdp.Dpfo.tax16",
+    "Roční zúčtování": "CzLaw.Zdp.Mzdy.settle",
     "Zdravotní pojistné": "CzLaw.ZdravotniPojistne.Osvc.premium",
     "Důchodové pojistné": "CzLaw.SocialniPojistne.Osvc.premiumFor",
     "Paušální režim": "CzLaw.Zdp.PausalniRezim.flatTax",

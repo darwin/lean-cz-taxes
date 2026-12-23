@@ -43,7 +43,6 @@ dohledat každou platbu i poplatek. Při chybě ponecháme ID a důvod ve `vynec
 - [Měsíční odvody zaměstnavatele za více zaměstnanců](backlog/backlog_mzdy_zamestnavatel.md)
 - [Riziková práce a povinný příspěvek na spoření na stáří](backlog/backlog_mzdy_rizikove.md)
 - [Zákonné pojištění odpovědnosti za pracovní úrazy](backlog/backlog_mzdy_urazove.md)
-- [Roční zúčtování zaměstnance a kontrola výplat](backlog/backlog_mzdy_zuctovani.md)
 
 ### Další případy DPPO
 

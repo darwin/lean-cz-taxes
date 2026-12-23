@@ -7,7 +7,7 @@ namespace CzTax
 
 open Lean CzLaw.Zdp.Dpfo CzFixes.Formulare.Zdp.Dpfo
 
-def variantKeys : List String := ["zapocetZahranicniDane", "samostatnyZaklad", "nazev", "tok", "zamestnani", "povinnePojistne", "vybranoSrazkou", "osvc", "kapital", "najem", "ostatni", "odpocty", "osobni", "pojistne", "pausalniRezim", "platbyDane", "mzdyPoMesicich", "prace", "dpp", "zahrnoutSrazkuDpp", "priznani", "drivejsiZtraty", "obzp"]
+def variantKeys : List String := ["zapocetZahranicniDane", "samostatnyZaklad", "nazev", "tok", "zamestnani", "povinnePojistne", "vybranoSrazkou", "osvc", "kapital", "najem", "ostatni", "odpocty", "osobni", "pojistne", "pausalniRezim", "platbyDane", "rocniZuctovani", "mzdyPoMesicich", "prace", "dpp", "zahrnoutSrazkuDpp", "priznani", "drivejsiZtraty", "obzp"]
 
 /-- U prepoctu z cizi meny nema model potvrzeny smer zaokrouhleni na cele Kc. -/
 private def creditAmount (a : InputObj) (key : String) (required := true) : Except String Int :=
@@ -93,25 +93,42 @@ def parseVariant (p : Params) (j : InputObj) (fallback : String) (mode : ViewInp
   -- MODEL: [salary.annual-premium] bez potvrzeni predpokladame jeden pojisteny pomer a zaokrouhleni z rocniho uhrnu.
   let annual := (CzLaw.SocialniPojistne.Zamestnanec.month p t.employment (CzLaw.SocialniPojistne.Osvc.maximumBase p)).1 +
     (CzLaw.ZdravotniPojistne.Zamestnanec.month t.employment).1
+  let settlement ← parseSettlement j
+  let late := (settlement.map (·.late)).getD []
   let employerPremium := if !p.superGross then 0 else given.getD annual +
-    ((wages.filter fun w => includeWithholding || !w.separate p).map (·.employerPremium)).sum +
-    ((work.agreements.filter fun g => includeWithholding || !g.finalWithholding p).map (·.employerPremium)).sum
+    ((wages.filter fun w => includeWithholding || !w.separate p || w.payer.any late.contains).map (·.employerPremium)).sum +
+    ((work.agreements.filter fun g => includeWithholding || !g.finalWithholding p || late.contains g.payer).map (·.employerPremium)).sum
   let taxpayer := { t with employerPremium, employment := t.employment + (wages.map fun w => wageForReturn p w.gross w.signed false).sum }
   let premiums ← parsePremiums p j work.base.toNat (work.jobMonths p)
   let detailed := work.person.isSome
   if detailed && premiums.employeeBase != work.base.toNat then
     throw s!"{j.path}.pojistne.zakladyZeZamestnani nesouhlasí s výpočtem {work.base} Kč"
-  let overlap := CzLaw.Zdp.Mzdy.concurrent p (work.insurance.map (·.toGroup))
+  let groups := work.insurance.map (·.toGroup)
+  if let some s := settlement then
+    let path := s!"{j.path}.rocniZuctovani"
+    if flat.isSome then throw s!"{path}: v paušálním režimu se daň ze mzdy zúčtováním nevypořádá"
+    if t.employment > 0 && payments.isNone then
+      throw s!"{path}: k ročnímu zamestnani doplňte platbyDane.srazeneZalohy a případně vyplaceneBonusy"
+    if payments.any (·.refunded > 0) then
+      throw s!"{path}: vracenyPreplatek dopočítá model, skutečnou vratku zadejte v platbyDane bez rocniZuctovani"
+    if includeWithholding && s.filing == .none then
+      throw s!"{path}: zahrnoutSrazkuDpp je volba pro přiznání, doplňte priznani misto nebo pozdeji"
+    for id in s.late do
+      unless groups.any (fun g => g.payer == some id && !g.signed) do
+        throw s!"{path}.dodatecneProhlaseni: plátce {id} nemá měsíc bez prohlášení"
+    unless s.late.isEmpty || CzLaw.Zdp.Mzdy.declaredOnce (groups.map (·.signedLater s.late)) do
+      throw s!"{path}.dodatecneProhlaseni: ve stejném období platí prohlášení u jiného plátce"
+  let overlap := CzLaw.Zdp.Mzdy.concurrent p (groups.map (·.signedLater late))
   let concurrent ← fact "soubezniPlatci"
   let signed ← fact "prohlaseniUVsech"
-  let declared := !work.wages.any (fun w => !w.signed && !w.separate p && w.gross > 0) &&
-    !work.agreements.any (fun g => !g.signed && !g.finalWithholding p)
+  let declared := !work.wages.any (fun w => !w.signed && !w.separate p && w.gross > 0 && !w.payer.any late.contains) &&
+    !work.agreements.any (fun g => !g.signed && !g.finalWithholding p && !late.contains g.payer)
   -- § 38k odst. 7: prohlaseni lze doplnit do 15. unora, mesicni zaloha se tim nemeni.
   if detailed && (concurrent.any (· != overlap) || (signed == some false && declared)) then
     throw s!"{filing.path}: nesouhlasí s pracovními vztahy"
   return {
     name, path := j.path, input := .obj j.fields, view := view.map (·.record), separateIncome, foreignGeneral, foreignSeparate, properties := ← parsePropertySales p j, taxpayer, flow,
-    premiums, flat, payments, employment := work
+    premiums, flat, payments, settlement, employment := work
     includeWithholding
     concurrent := if detailed then some overlap else concurrent
     signed := if detailed then some (declared || signed == some true) else signed
@@ -119,7 +136,7 @@ def parseVariant (p : Params) (j : InputObj) (fallback : String) (mode : ViewInp
 
 def Variant.hasFlatTax (v : Variant) (p : Params) : Bool :=
   v.flat.any fun f =>
-    let t := { v.forIncomeTests with employment := v.taxpayer.employment + agreementWages v.agreements false p }
+    let t := { v.forIncomeTests with employment := v.baseEmployment p }
     (CzLaw.Zdp.PausalniRezim.flatTaxBand t f.chosen f.notified p).isSome
 
 /-- Pausalni dan bez priznani formulare nepouziva. -/

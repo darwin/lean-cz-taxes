@@ -9,10 +9,28 @@ open CzLaw.SocialniPojistne.Osvc (ActivityYear)
 open CzLaw (ZdravotniPojistne.Osvc.Result ZdravotniPojistne.Osvc.compute SocialniPojistne.Osvc.Result
   Zdp.PausalniRezim.Result Zdp.PausalniRezim.compute)
 
+/-- Rocni zuctovani poslednim platcem a jeho navaznost na priznani. -/
+structure WageSettlement where
+  payer : Option Nat
+  obstacles : List CzLaw.Zdp.Mzdy.Obstacle
+  /-- Povinne nebo zvolene priznani, ktere rozhodne o konecne dani misto platce. -/
+  files : Bool
+  wage : Int
+  /-- Skutecne srazene zalohy a vyplacene mesicni bonusy pred zuctovanim. -/
+  paid : TaxPayments
+  annual : Result
+  /-- Vysledek zuctovani. Pri prekazce ho platce neprovede. -/
+  result : Option CzLaw.Zdp.Mzdy.Settlement
+
+def WageSettlement.payout (s : WageSettlement) : Int := (s.result.map (·.payout)).getD 0
+
 structure Assessment where
   variant : Variant
   tax : Option Result := none
   taxBalance : Option Int := none
+  /-- Platby zapoctene v priznani, po pripadnem zuctovani. -/
+  payments : Option TaxPayments := none
+  settlement : Option WageSettlement := none
   /-- Srazka nebo samostatna zaloha nezahrnuta do rocni dane. -/
   agreementTax : Option Int := none
   wageTax : Option Int := none
@@ -24,6 +42,17 @@ structure Assessment where
   advances : Option (Int × List Advance) := none
   /-- § 38f: zapocet v obecnem zakladu, v samostatnem zakladu a nezapoctena dan. -/
   credit : Option (Rat × Rat × Rat) := none
+
+/-- Dan po bonusu, kterou poplatnik nakonec ponese. Bez priznani ji urci srazene zalohy, bonusy a doplatek
+ze zuctovani, jinak rocni predepsana dan po bonusu. -/
+def Assessment.annualTax (r : Assessment) : Option Int :=
+  match r.settlement with
+  | some s => if s.files then r.tax.map (·.annualNet) else some (CzLaw.Zdp.Mzdy.finalWageTax s.paid s.payout)
+  | none => r.tax.map (·.annualNet)
+
+/-- Dan za rok vcetne pausalni dane. -/
+def Assessment.finalTax (r : Assessment) : Option Int :=
+  ((r.flat.bind (·.amounts)).map (·.tax)).orElse fun _ => r.annualTax
 
 def Assessment.outsideTax (r : Assessment) : Int := r.agreementTax.getD 0 + r.wageTax.getD 0
 
@@ -41,6 +70,15 @@ def Variant.netPay (v : Variant) (p : Params) (i : WageInsurance) : Int :=
   let wage := v.wages.find? fun w => w.month == i.month && w.payer == i.payer
   let dpp := v.agreements.find? fun g => g.month == i.month && some g.payer == i.payer
   i.cash - i.employee - s.advance + s.bonus - (wage.map (·.withheld p)).getD 0 - (dpp.map (·.withheld p)).getD 0
+
+/-- Rocni povinnosti jednoho platce. Naklad se cely rozdeli na cistou vyplatu, nepenezni plneni, pojistne a dan. -/
+def Variant.employerJson (v : Variant) (p : Params) (payer : Option Nat) : Json :=
+  let rows := v.insurance.filter (·.payer == payer)
+  let sum (f : WageInsurance → Int) := toJson (rows.map f).sum
+  let tax (i : WageInsurance) := i.cash - i.employee - v.netPay p i
+  Json.mkObj [("platce", toJson payer), ("ciste", sum (v.netPay p)), ("nepenezni", sum fun i => i.value - i.cash),
+    ("odvodPojistneho", sum fun i => i.employee + i.company), ("zalohy", sum fun i => (v.slip p i).advance),
+    ("bonusy", sum fun i => (v.slip p i).bonus), ("odvodDane", sum tax), ("naklad", sum (·.cost))]
 
 def Variant.payrollJson (v : Variant) (p : Params) : Json := Id.run do
   let all := v.insurance.flatMap (·.lines)
@@ -67,21 +105,50 @@ def Variant.payrollJson (v : Variant) (p : Params) : Json := Id.run do
   return Json.mkObj [("osoba", toJson v.employment.person), ("vyplaty", toJson pays),
     ("socialniZaklady", toJson v.employment.base), ("pouziteProOsvc", toJson v.premiums.employeeBase),
     ("zbyvaProOsvc", toJson (CzLaw.pos (CzLaw.SocialniPojistne.Osvc.maximumBase p - v.premiums.employeeBase))),
-    ("preplatek", toJson (CzLaw.Zdp.Mzdy.overpayment p v.insurance)), ("vraceno", toJson v.employment.refunded)]
+    ("preplatek", toJson (CzLaw.Zdp.Mzdy.overpayment p v.insurance)), ("vraceno", toJson v.employment.refunded),
+    ("zamestnavatele", toJson (((v.insurance.map (·.payer)).eraseDups).map (v.employerJson p)))]
 
-def filingLabel (p : Params) (a : Assessment) : String := Id.run do
-  let v := a.variant
-  let agreements := v.agreements.filter fun g => !(g.finalWithholding p) && 0 < g.earnings.sum
-  let wages := v.wages.filter (fun w => 0 < w.gross && !w.separate p)
+/-- Soubeh platcu a prohlaseni pro § 38g odst. 2 a § 38ch odst. 1. Chybejici udaj zustane neurceny. -/
+def Variant.declarationFacts (v : Variant) (p : Params) : Option Bool × Option Bool := Id.run do
+  let later (payer : Option Nat) := v.signedLater payer
+  let agreements := v.agreements.filter fun g => (!(g.finalWithholding p) || later (some g.payer)) && 0 < g.earnings.sum
+  let wages := v.wages.filter (fun w => 0 < w.gross && (!w.separate p || later w.payer))
   let payers := wages.map (fun w => (w.month, w.payer)) ++ agreements.map (fun g => (g.month, some g.payer))
   let overlap := payers.any fun (m, p) => payers.any fun (n, q) => m == n && p != q
   let complete := v.taxpayer.employment = 0 || !wages.isEmpty
-  let knownUnsigned := agreements.any (!·.signed) || wages.any (!·.signed)
+  let knownUnsigned := agreements.any (fun g => !g.signed && !later (some g.payer)) ||
+    wages.any (fun w => !w.signed && !later w.payer)
   let signed := if knownUnsigned && v.signed != some true then some false else v.signed.orElse fun _ =>
     if complete then some true else none
-  let employers := v.concurrent.orElse fun _ => if complete && !overlap then some false else none
-  let t := { v.forIncomeTests with employment := v.taxpayer.employment + agreementWages agreements false p }
-  return match filingReason t employers signed (a.flat.map (·.amounts.isSome)) p with
+  return (v.concurrent.orElse fun _ => if complete && !overlap then some false else none, signed)
+
+def obstacleLabel : CzLaw.Zdp.Mzdy.Obstacle → String
+  | .noWage => "zadna mzda"
+  | .concurrent => "soubeh platcu"
+  | .unsigned => "bez prohlaseni"
+  | .mustFile => "povinne priznani"
+  | .willFile => "poplatnik poda priznani"
+  | .notRequested => "bez zadosti"
+  | .noDocuments => "chybi doklady"
+
+/-- Radky vypoctu maji stejny obsah jako tiskopis 25 5460/1, viz doc/vstup/platby.md. -/
+def WageSettlement.json (s : WageSettlement) : Json :=
+  let r := s.annual
+  let amount (f : CzLaw.Zdp.Mzdy.Settlement → Int) := toJson (s.result.map f)
+  Json.mkObj [("provedeno", toJson s.result.isSome), ("prekazky", toJson (s.obstacles.map obstacleLabel)),
+    ("podavaPriznani", toJson s.files), ("platce", toJson s.payer), ("mzdy", toJson s.wage),
+    ("danPoSlevach", toJson r.taxAfterCredits), ("zvyhodneni", toJson r.childBenefit),
+    ("slevaNaDeti", toJson r.childCredit), ("rocniBonus", toJson r.annualBonus),
+    ("srazeneZalohy", toJson s.paid.withheld), ("vyplaceneBonusy", toJson s.paid.bonuses),
+    ("rozdilNaDani", amount (·.tax)), ("rozdilNaBonusu", amount (·.bonus)), ("vysledek", amount (·.total)),
+    ("preplatekNaDani", amount (·.refund)), ("doplatekBonusu", amount (·.topUp)), ("vyplaceno", toJson s.payout)]
+
+def Variant.filing (v : Variant) (p : Params) (flat : Option Bool := none) : FilingReason :=
+  let (concurrent, signed) := v.declarationFacts p
+  filingReason { v.forIncomeTests with employment := v.baseEmployment p } concurrent signed flat p
+
+def filingLabel (p : Params) (a : Assessment) : String :=
+  match a.variant.filing p (a.flat.map (·.amounts.isSome)) with
     | .lowIncome => "ne (do limitu)"
     | .employeeExemption => "ne (vyjimka zamestnance)"
     | .flatTax => "ne (pausalni dan)"
@@ -95,12 +162,49 @@ def filingLabel (p : Params) (a : Assessment) : String := Id.run do
     | .needEmployers => "chybi soubeh platcu"
     | .needDeclarations => "chybi prohlaseni"
 
+/-- Zalohy a bonusy pro rocni vyporadani. K zuctovani je bez `platbyDane` secteme z mesicnich vyplat a pricteme dan
+z prijmu, ktere do obecneho zakladu prevedlo dodatecne prohlaseni. -/
+def Variant.paid (v : Variant) (p : Params) : Option TaxPayments :=
+  if v.settlement.isNone then v.payments else
+    let slips := v.insurance.map (v.slip p)
+    let base := v.payments.getD { withheld := (slips.map (·.advance)).sum, bonuses := (slips.map (·.bonus)).sum }
+    some { base with withheld := base.withheld + (v.separatePay p true).tax }
+
 def Variant.generalRatio (v : Variant) : Rat → Rat := if v.forms then roundedRatio else id
 
 /-- § 38b: z prijmu varianty uz nekdo dan nebo zalohu srazil, predepise se proto i mala dan. -/
 def Variant.collected (v : Variant) (p : Params) : Bool :=
-  v.taxpayer.withheld || v.payments.any (·.withheld > 0) ||
-    (v.includeWithholding && ((v.agreements.map (·.withheld p)).sum + (v.wages.map (·.withheld p)).sum > 0))
+  v.taxpayer.withheld || (v.paid p).any (·.withheld > 0) || (v.includeWithholding && (v.separatePay p false).tax > 0)
+
+/-- § 38ch odst. 1: posledni z platcu, u kterych ma poplatnik prohlaseni. Doplatek po skonceni poradi nemeni. -/
+def Variant.lastPayer (v : Variant) : Option Nat :=
+  -- Poradi podle mesice a posledniho dne trvani v nem, den ma nejvyse dve cislice.
+  let days (i : WageInsurance) := (i.lines.flatMap (·.days)).foldl max 0
+  let order (i : WageInsurance) := 100 * i.month + days i
+  let jobs := v.insurance.filter fun i => (i.signed || v.signedLater i.payer) && days i > 0
+  (jobs.foldl (fun best i => match best with
+    | some b => if order b < order i then some i else best
+    | none => some i) none).bind (·.payer)
+
+/-- § 38ch a § 35d odst. 6 az 9: zuctovani ze vstupu varianty, `rest` jsou prijmy volitelne jen v priznani. -/
+def Variant.settleWages (v : Variant) (p : Params) (s : SettlementRequest) (paid : TaxPayments) (rest : SeparatePay) :
+    Except String WageSettlement := do
+  let (concurrent, signed) := v.declarationFacts p
+  let some concurrent := concurrent | throw "rocniZuctovani: doplňte priznani.soubezniPlatci"
+  let some signed := signed | throw "rocniZuctovani: doplňte priznani.prohlaseniUVsech"
+  let filing := v.filing p
+  let extra := if v.includeWithholding then rest.premium else 0
+  let t := { v.taxpayer with
+    employment := v.baseEmployment p, employerPremium := v.taxpayer.employerPremium - extra }
+  let obstacles := CzLaw.Zdp.Mzdy.obstacles {
+    wage := t.employment, concurrent, signed, filing, willFile := s.filing == .instead
+    requested := s.requested, documents := s.documents }
+  let files := CzLaw.Zdp.Mzdy.mustFile filing || s.filing != .none
+  if !files && paid.other > 0 then
+    throw "platbyDane.ostatniDanoveZalohy vypořádá jen přiznání, doplňte rocniZuctovani.priznani misto nebo pozdeji"
+  return { payer := v.lastPayer, obstacles, files, wage := t.employment, paid
+           annual := compute p (CzLaw.Zdp.Mzdy.wagesOnly t)
+           result := if obstacles.isEmpty then some (CzLaw.Zdp.Mzdy.settle p t paid.withheld paid.bonuses) else none }
 
 /-- § 7a: vysledek testu rozhodne mezi castkami pasma a beznym priznanim s obema prehledy.
 Chyba zacina polem, kteremu patri, misto poplatnika ve vstupu doplni volajici. -/
@@ -116,9 +220,10 @@ def Variant.assess (v : Variant) (p : Params) : Except String Assessment := do
         else "pojistne: nenulový dílčí základ § 7 nelze rozdělit bez započteného měsíce pro § 10 nebo § 5b")
     let relief := CzLaw.SocialniPojistne.Osvc.pandemicReduction p v.premiums.reliefMain v.premiums.reliefSecondary r.premium
     pure (year, { r with relief, premium := r.premium - relief })
-  let withheld := if v.agreements.isEmpty then none else some (v.agreements.map (·.withheld p)).sum
-  let wageWithheld := if v.wages.isEmpty then none else some (v.wages.map (·.withheld p)).sum
-  let credit := if v.includeWithholding then withheld.getD 0 + wageWithheld.getD 0 else 0
+  let rest := v.separatePay p false
+  let withheld := if v.agreements.isEmpty then none else some rest.agreementTax
+  let wageWithheld := if v.wages.isEmpty then none else some rest.wageTax
+  let credit := if v.includeWithholding then rest.tax else 0
   let outside (tax : Int) := if v.includeWithholding then 0 else tax
   let agreementTax := withheld.map outside
   let wageTax := wageWithheld.map outside
@@ -131,7 +236,7 @@ def Variant.assess (v : Variant) (p : Params) : Except String Assessment := do
     if v.premiums.healthSchedule.isSome then throw "pojistne.zdravotniZalohy jsou určeny pro běžný režim po celý rok"
     if v.premiums.pensionSchedule.isSome then throw "pojistne.duchodoveZalohy jsou určeny pro běžný režim po celý rok"
     let flat := Zdp.PausalniRezim.compute p f.chosen f.months
-      { v.forIncomeTests with employment := v.taxpayer.employment + agreementWages v.agreements false p } f.notified f.surcharge
+      { v.forIncomeTests with employment := v.baseEmployment p } f.notified f.surcharge
     let surcharge := if f.surcharge then CzLaw.Zdp.PausalniRezim.surchargeTotal f.months else 0
     if flat.amounts.isSome && v.premiums.choices != {} then throw "pojistne: důchodové volby jsou určeny pro běžný režim"
     if flat.amounts.isSome && v.taxpayer.selfEmployed.transition.isSome then
@@ -145,10 +250,18 @@ def Variant.assess (v : Variant) (p : Params) : Except String Assessment := do
     return {
       advances := some (liability, incomeTaxAdvances liability (v.employmentShare p taxInput))
       variant := v, flat := some flat, agreementTax, wageTax, tax := some r.tax, pension := some (year, r.pension)
+      payments := v.payments
       health := some (CzLaw.ZdravotniPojistne.Osvc.minimumMultiple, r.health), balances := r.balances, taxBalance := r.balances.map (·.tax) }
   if v.premiums.retirementMonths.isSome && v.premiums.pension.isNone then
     throw "pojistne.starobniDuchodMesicu vyžaduje měsíce důchodového pojištění"
-  let withPayments := { taxInput with withheld := taxInput.withheld || v.payments.any (·.withheld > 0) }
+  let paid := v.paid p
+  let settlement ← match v.settlement, paid with
+    | some s, some a => some <$> v.settleWages p s a rest
+    | _, _ => pure none
+  let payments := match settlement.bind (·.result) with
+    | some s => paid.map s.record
+    | none => paid
+  let withPayments := { taxInput with withheld := taxInput.withheld || paid.any (·.withheld > 0) }
   let c := computeCredited p withPayments v.separateIncome
     (v.foreignGeneral.map (·.toForeignIncome)) (v.foreignSeparate.map (·.toForeignIncome))
     v.generalRatio
@@ -166,7 +279,8 @@ def Variant.assess (v : Variant) (p : Params) : Except String Assessment := do
   return {
     credit := if credited then some (c.generalCredit, c.separateCredit, c.unclaimed) else none
     advances := some advances
-    variant := assessed, agreementTax, wageTax, tax := some tax, taxBalance := v.payments.map (fun a => a.balance tax.annualNet - credit)
+    variant := assessed, agreementTax, wageTax, tax := some tax, payments, settlement
+    taxBalance := if settlement.all (·.files) then payments.map (fun a => a.balance tax.annualNet - credit) else none
     health := v.premiums.health.map fun m => (m, ZdravotniPojistne.Osvc.compute p m v.taxpayer)
     pension := ← v.premiums.pension.mapM assessPension }
 
@@ -179,7 +293,7 @@ def Assessment.healthCost (r : Assessment) : Option Int :=
 /-- Odvody a cisty tok z tehoz vymereni. Neuplatnene pojistne se do souctu nepocita. -/
 def Assessment.totals (r : Assessment) : Int × Option Int := Id.run do
   let a := r.flat.bind (·.amounts)
-  let tax := (a.map (·.tax)).orElse fun _ => r.tax.map (·.annualNet)
+  let tax := r.finalTax
   let health := r.healthCost
   let pension := (a.map (·.pension)).orElse fun _ => r.pension.map (·.2.premium)
   let total := tax.getD 0 + r.outsideTax + health.getD 0 + pension.getD 0 + (r.variant.obzp.map List.sum).getD 0
@@ -189,7 +303,7 @@ def Assessment.totals (r : Assessment) : Int × Option Int := Id.run do
 /-- Penezni castky z tehoz vymereni pro strojove porovnani scenaru. Neuplatnene pojistne zustane null. -/
 def Assessment.amounts (r : Assessment) : Json := Id.run do
   let a := r.flat.bind (·.amounts)
-  let tax := (a.map (·.tax)).orElse fun _ => r.tax.map (·.annualNet)
+  let tax := r.finalTax
   let health := r.healthCost
   let pension := (a.map (·.pension)).orElse fun _ => r.pension.map (·.2.premium)
   let (total, cash) := r.totals
@@ -237,7 +351,8 @@ def Assessment.paymentAmounts (r : Assessment) (p : Params) : Json := Id.run do
     let slip := g.slip p
     return [withheld, (key ++ ".zaloha", toJson slip.advance), (key ++ ".bonus", toJson slip.bonus)]
   return Json.mkObj <| [("pausalniZalohy", toJson (r.flat.map (·.advances))),
-      ("doplatekDane", toJson r.taxBalance), ("doplatekDuchodove", toJson ((r.balances.map (·.pension)).orElse fun _ => ordinaryPensionBalance)),
+      ("doplatekDane", toJson r.taxBalance)] ++ r.settlement.toList.map (fun s => ("doplatekZuctovani", toJson s.payout)) ++
+      [("doplatekDuchodove", toJson ((r.balances.map (·.pension)).orElse fun _ => ordinaryPensionBalance)),
       ("duchodoveMesicuVykonu", toJson (r.pension.map (·.1.worked))),
       ("duchodoveZalohy", toJson (v.premiums.pensionSchedule.map (·.advances))),
       ("doplatekZdravotni", toJson ((r.balances.map (·.health)).orElse fun _ => ordinaryHealthBalance)),

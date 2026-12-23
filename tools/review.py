@@ -100,6 +100,9 @@ def evaluate(records, purpose):
             if result["radky"].get("pausalni: dan rovna pausalni § 7a/1") == "ano":
                 note("dan.pausalni", "pausalniRezim",
                      "Doplatek DPFO není vyčíslen. Ověřte výsledek režimu a vypořádání paušálních záloh.")
+            elif "rocniZuctovani" in result:
+                note("dan.zuctovani", "rocniZuctovani",
+                     "Daň bez přiznání vypořádá zaměstnavatel. Vyplacenou částku uvádí roční zúčtování.", "nesrovnatelne")
             else:
                 note("dan.zalohy", "platbyDane",
                      "Doplatek DPFO nelze určit. Doplňte sražené a další skutečně zaplacené zálohy.")

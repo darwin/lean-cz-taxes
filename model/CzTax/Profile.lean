@@ -254,6 +254,35 @@ structure CreditSource extends GeneralSource where
   state : String
   index : Nat
 
+/-- Priznani vedle rocniho zuctovani. -/
+inductive ReturnChoice where
+  | none | instead | later
+  deriving BEq
+
+/-- § 38ch a § 38k odst. 7: co poplatnik dolozil poslednimu platci do 15. unora. -/
+structure SettlementRequest where
+  requested : Bool
+  documents : Bool
+  /-- Platci s dodatecnym prohlasenim. -/
+  late : List Nat
+  filing : ReturnChoice
+
+def parseSettlement (j : InputObj) : Except String (Option SettlementRequest) := do
+  if (j.fields.get? "rocniZuctovani").isNone then return none
+  let a ← j.object "rocniZuctovani" ["zadost", "doklady", "dodatecneProhlaseni", "priznani"]
+  let .arr payers := a.field "dodatecneProhlaseni" (.arr #[]) | throw s!"{a.path}.dodatecneProhlaseni musí být seznam plátců"
+  let late ← payers.toList.mapM fun v => do
+    let some id := natValue v | throw s!"{a.path}.dodatecneProhlaseni: plátce je nezáporné celé číslo"
+    pure id
+  if late.eraseDups.length != late.length then throw s!"{a.path}.dodatecneProhlaseni: plátce je uveden dvakrát"
+  let filing ← match a.field "priznani" (.str "zadne") with
+    | .str "zadne" => pure ReturnChoice.none
+    | .str "misto" => pure .instead
+    | .str "pozdeji" => pure .later
+    | _ => throw s!"{a.path}.priznani musí být zadne, misto nebo pozdeji"
+  return some { requested := ← requiredFlag a "zadost", late, filing
+                documents := ← if (a.fields.get? "doklady").isSome then flag a "doklady" else pure true }
+
 structure Variant where
   name : String
   /-- Misto zadani poplatnika ve vstupu, u spolupracujici osoby v bloku spoluprace. -/
@@ -274,6 +303,7 @@ structure Variant where
   premiums : Premiums
   flat : Option FlatRegime
   payments : Option TaxPayments
+  settlement : Option SettlementRequest := none
   employment : Employment
   includeWithholding : Bool
   /-- § 4 odst. 1 pism. a) a b): datovane prodeje nemovitych veci pro vypis dne osvobozeni. -/
@@ -289,21 +319,39 @@ def Variant.wages (v : Variant) := v.employment.wages
 def Variant.agreements (v : Variant) := v.employment.agreements
 def Variant.insurance (v : Variant) := v.employment.insurance
 
+/-- § 38k odst. 7: poplatnik u platce doplnil prohlaseni po skonceni roku. -/
+def Variant.signedLater (v : Variant) (payer : Option Nat) : Bool :=
+  payer.any ((v.settlement.map (·.late)).getD []).contains
+
+/-- § 6 odst. 4: mzdy a DPP se srazkou nebo samostatnou zalohou. -/
+structure SeparatePay where
+  income : Int
+  premium : Int
+  wageTax : Int
+  agreementTax : Int
+
+def SeparatePay.tax (s : SeparatePay) : Int := s.wageTax + s.agreementTax
+
+def Variant.separatePay (v : Variant) (p : Params) (later : Bool) : SeparatePay :=
+  let wages := v.wages.filter fun w => w.separate p && v.signedLater w.payer == later
+  let agreements := v.agreements.filter fun g => g.finalWithholding p && v.signedLater (some g.payer) == later
+  { income := (wages.map (·.gross)).sum + (agreements.map (·.earnings.sum)).sum
+    premium := (wages.map (·.employerPremium)).sum + (agreements.map (·.employerPremium)).sum
+    wageTax := (wages.map (·.withheld p)).sum, agreementTax := (agreements.map (·.withheld p)).sum }
+
+/-- § 6 odst. 4 a § 38k odst. 7: po dodatecnem prohlaseni patri i tyto prijmy do obecneho zakladu. -/
+def Variant.baseEmployment (v : Variant) (p : Params) : Int :=
+  v.taxpayer.employment + agreementWages v.agreements false p + (v.separatePay p true).income
+
 /-- § 6 odst. 4: mzdy a DPP se srazkou nebo samostatnou zalohou zahrnute rocni volbou do priznani. -/
 def Variant.includedSeparate (v : Variant) (p : Params) : Int :=
-  if v.includeWithholding then
-    ((v.wages.filter (·.separate p)).map (·.gross)).sum + agreementWages v.agreements true p - agreementWages v.agreements false p
-  else 0
+  if v.includeWithholding then (v.separatePay p false).income else 0
 
-def Variant.annualEmployment (v : Variant) (p : Params) : Int :=
-  v.taxpayer.employment + agreementWages v.agreements false p + v.includedSeparate p
+def Variant.annualEmployment (v : Variant) (p : Params) : Int := v.baseEmployment p + v.includedSeparate p
 
 /-- § 38a odst. 5: podil zamestnani pro zalohy bez prijmu, ze kterych platce nemel srazet zalohy. -/
 def Variant.employmentShare (v : Variant) (p : Params) (t : Taxpayer) : Rat :=
-  let premium := if v.includeWithholding then
-      ((v.wages.filter (·.separate p)).map (·.employerPremium)).sum +
-      ((v.agreements.filter (·.finalWithholding p)).map (·.employerPremium)).sum
-    else 0
+  let premium := if v.includeWithholding then (v.separatePay p false).premium else 0
   advanceShare t (withoutAdvanceDuty p (v.includedSeparate p + premium)) p
 
 /-- § 38g a § 7a: prijmy v samostatnem zakladu zustavaji zdanitelnymi prijmy § 8. -/

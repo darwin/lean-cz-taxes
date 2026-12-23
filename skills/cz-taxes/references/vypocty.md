@@ -16,6 +16,7 @@ Starší výstup může patřit jiné verzi scénáře. U scénářů DPFO zkont
 | Dohledat původ údaje | `./berne ukaz examples/scenare/domacnost.md --json` | `puvod` popisuje zadaná pole před korekcemi. |
 | [Vyčíslit roční daň a pojistné](../../../doc/vystup.md) | `./berne spocitej examples/scenare/osvc.md --json` | Rozlišujte `castky` a `platby`. Pro vypořádání potřebujete zálohy. |
 | [Mzda, DPP a DPČ](../../../doc/vstup/prijmy.md#více-vztahů-a-dpč) | `./berne spocitej examples/scenare/prace.md --json` | Jeden člověk ve variantě. U dohod rozlište plátce, dny a výjimky z minima. |
+| [Roční zúčtování u zaměstnavatele](../../../doc/vstup/platby.md#roční-zúčtování-zaměstnavatelem) | `./berne spocitej examples/scenare/zuctovani.md --json` | Zeptejte se na žádost, prohlášení a jiné příjmy. Překážky uvádí `rocniZuctovani.prekazky`. |
 | Porovnat varianty | `./berne porovnej examples/scenare/osvc.md --ucel tok --json` | Porovnává se s přímým základem. Při změně počtu osob zkontrolujte, komu částky patří. |
 | [Ověřit opce a futures](../../../doc/kontrakty.md) | `./berne kontrakty examples/scenare/kontrakty.md --json` | Zkontrolujte `vynechane` a `celkem` u každé varianty. Pohyby jsou před daní. |
 | [Porovnat výklady](../../../doc/scenare.md#porovnání-výkladů) | `./berne vyklady examples/scenare/zapocet.md --ucel dan --striktni --obe-korekce` | U zápočtu porovnejte i samotný zápočet. Daň může vyjít stejně. |

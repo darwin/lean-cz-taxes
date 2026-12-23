@@ -495,6 +495,14 @@ def advance (p : Params) : Int := match PausalniRezim.monthlyByYear p.wageYear .
         difference = same["castky"]["tokPoOdvodech"] - different["castky"]["tokPoOdvodech"]
         self.assertIn(f"o {money(difference)} méně", article)
 
+    def test_settlement_table(self):
+        article = (ROOT / "doc/vstup/platby.md").read_text(encoding="utf-8")
+        output = self.execute([ROOT / "berne", "spocitej", "examples/scenare/zuctovani.md", "--json"])
+        for row in json.loads(output)["varianty"]:
+            cells = (row["rocniZuctovani"]["vyplaceno"], row["castky"]["danPoBonusu"], row["castky"]["tokPoOdvodech"])
+            line = " | ".join([row["nazev"], *(money(n).replace("-", "−") for n in cells)])
+            self.assertIn(f"| {line} |", article)
+
     def test_vat_table(self):
         article = (ROOT / "doc/dph.md").read_text(encoding="utf-8")
         output = self.execute([ROOT / "berne", "dph", "examples/scenare/dph.md", "--json"])

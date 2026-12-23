@@ -157,6 +157,20 @@ def advanceCells (r : Assessment) : List String :=
   | none => ["-", "-", "-"]
 
 def balanceLabels : List String := ["doplatek/preplatek DPFO (r. 91)", "podat priznani § 38g"]
+def settlementLabels : List String := ["zuctovani: provede platce", "zuctovani: posledni platce", "zuctovani: mzdy celkem",
+  "zuctovani: dan po vsech slevach", "zuctovani: srazene zalohy", "zuctovani: rozdil na dani", "zuctovani: rocni bonus",
+  "zuctovani: vyplacene mesicni bonusy", "zuctovani: rozdil na bonusu", "zuctovani: vyplaceno", "zuctovani: konecna dan po bonusu"]
+
+def settlementCells (r : Assessment) : List String :=
+  match r.settlement with
+  | none => settlementLabels.map fun _ => "-"
+  | some s =>
+    let amount (f : CzLaw.Zdp.Mzdy.Settlement → Int) := (s.result.map (fmt ∘ f)).getD "-"
+    [if s.obstacles.isEmpty then "ano" else "ne (" ++ ", ".intercalate (s.obstacles.map obstacleLabel) ++ ")",
+      (s.payer.map toString).getD "-", fmt s.wage, fmt (s.annual.taxAfterCredits - s.annual.childCredit), fmt s.paid.withheld,
+      amount (·.tax), fmt s.annual.annualBonus, fmt s.paid.bonuses, amount (·.bonus), fmt s.payout,
+      (r.finalTax.map fmt).getD "-"]
+
 def personalRows (p : Params) : List (String × (Personal → Bool) × (Personal → Int)) :=
   let spouse := if p.period.year ≤ 2023 then "sleva na manzela § 35ba" else "sleva na manzela § 35bb"
   [(spouse, Personal.claimSpouse, spouseCredit)] ++
@@ -213,7 +227,7 @@ def paidCashLabels : List String := ["penezni tok pri radne uhrade stejneho pasm
 /-- Vsechny radky, ktere tabulka umi zobrazit, s jednim zastupcem za mesic, platce, rok ztraty a nemovitost.
 Slouzi prehledu, ktere radky porovnava aspon jeden vnejsi pripad. -/
 private def annualRowLabels (p : Params) : List String :=
-  taxLabels p ++ balanceLabels ++ (personalRows p).map Prod.fst ++ separateLabels ++ advanceLabels ++ transitionLabels ++ propertyLabels 1
+  taxLabels p ++ balanceLabels ++ settlementLabels ++ (personalRows p).map Prod.fst ++ separateLabels ++ advanceLabels ++ transitionLabels ++ propertyLabels 1
     ++ transferKinds.flatMap (transferLabels ·.1) ++ creditLabels ++ lossLabels p2027.year ++ wageLabels 1 ++ agreementLabels 1 1 ++ agreementTaxLabels ++ thresholdLabels ++ wageTotalLabels
     ++ healthLabels p ++ (healthMonthsLabel :: healthRows.map Prod.fst) ++ scheduleLabels "zdravotni" ++ (pensionRows p true).map Prod.fst
     ++ discountLabels ++ startLabels ++ choiceLabels ++ scheduleLabels "duchodove" ++ obzpLabels
@@ -238,6 +252,7 @@ def tableColumns (p : Params) (vs : List Assessment) (includeZeroAdvances : Bool
   let agreementRows := groups.flatMap fun (payer, month) => agreementLabels payer month
   let showObzp := vs.any (·.variant.obzp.isSome)
   let showSeparate := vs.any (·.variant.separateIncome > 0)
+  let showSettlement := vs.any (·.settlement.isSome)
   let relief := (personalRows p).filter fun (_, showRow, _) => vs.any (fun v => showRow v.variant.taxpayer.personal)
   let showAdvances := vs.any fun r =>
     r.advances.any (fun a => includeZeroAdvances || !a.2.isEmpty) || !r.variant.foreignGeneral.isEmpty
@@ -271,7 +286,7 @@ def tableColumns (p : Params) (vs : List Assessment) (includeZeroAdvances : Bool
     return flow.receipts - flow.payments - cost - (r.variant.obzp.getD []).sum - r.outsideTax - (r.variant.insurance.map (·.employee)).sum + r.variant.employment.refunded
   let showPaidCash := vs.any fun r => (paidCash r).isSome
   let shown (condition : Bool) (labels : List String) : List String := if condition then labels else []
-  let labels := ["Varianta"] ++ taxLabels p ++ balanceLabels ++ relief.map Prod.fst
+  let labels := ["Varianta"] ++ taxLabels p ++ balanceLabels ++ shown showSettlement settlementLabels ++ relief.map Prod.fst
     ++ shown showSeparate separateLabels
     ++ shown showAdvances advanceLabels ++ shown showTransition transitionLabels
     ++ shown (propertyCount > 0) (propertyLabels propertyCount)
@@ -335,7 +350,7 @@ def tableColumns (p : Params) (vs : List Assessment) (includeZeroAdvances : Bool
       | _, _ => List.replicate balanceRows.length "-"
     let afterTax := v.flow.bind fun f => match flatAmounts with
       | some a => some (Zdp.PausalniRezim.cashAfterTax f a)
-      | none => r.tax.map f.afterTax
+      | none => r.annualTax.map fun tax => f.receipts - f.payments - tax
     let afterTax := afterTax.map (· - r.outsideTax)
     let premiums := match flatAmounts with
       | some a => [a.pension, a.health]
@@ -410,6 +425,7 @@ def tableColumns (p : Params) (vs : List Assessment) (includeZeroAdvances : Bool
         (r.wageTax.map fmt).getD "-", fmt ((v.wages.map (·.withheld p)).sum + (v.agreements.map (·.withheld p)).sum),
         fmt v.employment.base, fmt (CzLaw.Zdp.Mzdy.overpayment p v.insurance), fmt v.employment.refunded]
     let cells := [s!"{i + 1}. {v.name}"] ++ values ++ [(r.taxBalance.map fmt).getD "-", filingLabel p r]
+      ++ (if showSettlement then settlementCells r else [])
       ++ (relief.map fun (_, _, value) => if r.tax.isSome then fmt (value v.taxpayer.personal) else "-")
       ++ (if showSeparate then
       (if r.tax.isSome then [fmt v.separateIncome, fmt (separateTax v.separateIncome)] else ["-", "-"]) else []) ++ (if showAdvances then advanceCells r else [])

@@ -14,6 +14,7 @@ from model_cli import MODEL, ROOT, cell_value, money_json
 from source_batch import manifest, period_versions, version_key
 
 DPFO = "CzLaw.Zdp.Dpfo."
+WAGES = "CzLaw.Zdp.Mzdy."
 FLAT = "CzLaw.Zdp.PausalniRezim."
 HEALTH = "CzLaw.ZdravotniPojistne.Osvc."
 PENSION = "CzLaw.SocialniPojistne.Osvc."
@@ -65,13 +66,18 @@ RULES = {
     "loss-carry": (DPFO, "applyLosses"),
     "separate": (DPFO, "separateRate separateTax offsetSeparate"),
     "payment": (DPFO, "TaxPayments.balance"),
+    "settlement": (WAGES, "obstacles mustFile requestDeadline"),
+    "settlement-later": (WAGES, "Group.signedLater declaredOnce"),
+    "settlement-result": (WAGES, "wagesOnly settle settlementMinimum Settlement.total Settlement.payout Settlement.refund Settlement.topUp settlementDeadline"),
+    "settlement-final": (WAGES, "finalWageTax"),
+    "settlement-return": (WAGES, "Settlement.record"),
     "cooperation": (DPFO, "cooperate splitActivity spouseShareAnnualLimit spouseShareMonthlyLimit spouseSharePercent"),
     "small-wage": (DPFO, "wageThresholdDivisor wageThresholdUnit wageThreshold separateWage wageForReturn separateWageTax"),
     "agreements": (DPFO, "separateWageTax agreementThreshold agreementInsured agreementWages AgreementMonth.insured AgreementMonth.finalWithholding AgreementMonth.withheld AgreementMonth.slip"),
     "agreements-withholding": (DPFO, "agreementWithholdingRate"),
     "agreement-limits": (DPFO, "agreementThreshold wageThresholdDivisor wageThresholdUnit wageThreshold"),
-    "payroll-bases": ("CzLaw.Zdp.Mzdy.", "earnings exempt savingsLimit component small social health declarations groups concurrent minimum supplement contributions overpayment"),
-    "holiday-limit": ("CzLaw.Zdp.Mzdy.", "holidayLimit"),
+    "payroll-bases": (WAGES, "earnings exempt savingsLimit component small social health declarations groups concurrent minimum supplement contributions overpayment"),
+    "holiday-limit": (WAGES, "holidayLimit"),
     "payroll": (DPFO, "payslip grossAdvance monthlyRoundingUnit monthlyRateMultiple monthlyBonusMinimum"),
     "joint-wage": (DPFO, "AgreementMonth.slipWithWage"),
     "single-flat": (FLAT, "activityForBands admissibleBands withinBand incomeLimit firstBandLimit failedConditions incomeBand flatTaxBand onlyMinorOtherIncome earlierOtherLimit flatAdvance advancesTotal taxAdvance"),

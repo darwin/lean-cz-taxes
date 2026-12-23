@@ -36,11 +36,11 @@ Převzaté `odpocty.uroky` a `odpocty.urokyMesicu` se v roce 2021 označí jako 
 a `odpocty.urokyStareMesicu`. Úroky z nového úvěru tak mají vlastní limit.
 
 Nedědí se `investicniVypis`, `volbaVykladu`, `ostatni.derivaty`, `osvc.prechod`, `pausalniRezim.oznamenePasmo`,
-`pausalniRezim.zaplaceneZalohy`, `drivejsiZtraty`, `platbyDane`, `tok`, `prace.potvrzeni`, `prace.vraceno` ani oba
-rozpisy záloh v `pojistne`. Jen ve svém roce platí také jednotlivé prodeje a dary, tedy `kapital.splaceni` a v `ostatni`
-seznamy `akcie`, `podily`, `nemovitosti`, `kryptoPrevody` a `prijateDary`. Samotný rozpis pracovních vztahů a výjimek se
-dědí. Při změně v dalším roce nahraďte příslušný seznam. Údaj `pojistne.zahajeniOsvc` se dědí a model posoudí nárok na
-snížené minimum pro každý rok zvlášť.
+`pausalniRezim.zaplaceneZalohy`, `drivejsiZtraty`, `platbyDane`, `rocniZuctovani`, `tok`, `prace.potvrzeni`,
+`prace.vraceno` ani oba rozpisy záloh v `pojistne`. Jen ve svém roce platí také jednotlivé prodeje a dary, tedy
+`kapital.splaceni` a v `ostatni` seznamy `akcie`, `podily`, `nemovitosti`, `kryptoPrevody` a `prijateDary`. Samotný
+rozpis pracovních vztahů a výjimek se dědí. Při změně v dalším roce nahraďte příslušný seznam. Údaj
+`pojistne.zahajeniOsvc` se dědí a model posoudí nárok na snížené minimum pro každý rok zvlášť.
 
 U [kontraktů přes přelom let](../kontrakty.md#přelom-let) zadejte pro `roky` stejnou volbu
 `volbaVykladu.kontrakty` v každém dotčeném roce. Pro `vyklady` ji můžete vynechat.

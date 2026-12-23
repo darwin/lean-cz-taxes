@@ -3,8 +3,9 @@ from pathlib import Path
 
 from cli_help import CliParser
 from model_cli import money_json, read_input, read_scenarios, run_model, single_person_batch
+from presentation import row_value
 
-TAX, PENSION, HEALTH = "správce daně", "správa sociálního zabezpečení", "zdravotní pojišťovna"
+TAX, EMPLOYER, PENSION, HEALTH = "správce daně", "poslední plátce mzdy", "správa sociálního zabezpečení", "zdravotní pojišťovna"
 
 
 def whole(cell):
@@ -28,6 +29,22 @@ def event(deadline, kind, recipient, amount=None, note=None):
     return result
 
 
+def wage_settlement(settled, dates, notes):
+    """Rocni zuctovani: zadost a jeho provedeni. Bez priznani jim vyporadani dane konci."""
+    if {"bez zadosti", "poplatnik poda priznani"} & set(settled["prekazky"]):
+        return []
+    events = [event(dates["zadostRocniZuctovani"], "žádost o roční zúčtování a doklady", EMPLOYER)]
+    if not settled["provedeno"]:
+        notes.append("Zaměstnavatel roční zúčtování neprovede: " + row_value("", ", ".join(settled["prekazky"])) + ".")
+        return events
+    if dates["rocniZuctovani"]:
+        events.append(event(dates["rocniZuctovani"], "provedení ročního zúčtování zaměstnavatelem", EMPLOYER))
+    if settled["vyplaceno"]:
+        notes.append(f"Z ročního zúčtování zaměstnavatel vyplatí {settled['vyplaceno']:,} Kč".replace(",", " ") +
+                     " nejpozději při zúčtování mzdy za březen dalšího roku.")
+    return events
+
+
 def calendar(year, variant, assessed, filing_months, filed, next_filing=None):
     """Platby a podani jedne varianty: zalohy behem roku, priznani, prehledy a doplatky po jeho skonceni."""
     amounts, payments, rows = assessed["castky"], assessed["platby"], assessed["radky"]
@@ -35,7 +52,8 @@ def calendar(year, variant, assessed, filing_months, filed, next_filing=None):
     flat_tax = rows.get("pausalni: dan rovna pausalni § 7a/1") == "ano"
     in_regime = "pausalniRezim" in variant
     duty = rows.get("podat priznani § 38g", "chybi výsledek § 38g")
-    no_return = duty.startswith("ne (")
+    settled = assessed.get("rocniZuctovani")
+    no_return = not settled["podavaPriznani"] if settled else duty.startswith("ne (")
     query = {"rok": year, "lhutaPriznani": filing_months,
              "bezPriznani": no_return and not flat_tax, "nesplneniPausalu": in_regime and not flat_tax}
     if next_filing is not None:
@@ -73,6 +91,8 @@ def calendar(year, variant, assessed, filing_months, filed, next_filing=None):
         elif not in_regime and amounts.get("duchodove" if key == "duchodoveZalohy" else "zdravotni") is not None:
             notes.append(f"Zálohy nejsou rozepsány, chybí pojistne.{key}.")
 
+    if settled:
+        events += wage_settlement(settled, dates, notes)
     if not flat_tax and duty.startswith("chybi"):
         notes.append(f"Povinnost podat přiznání model neurčil ({duty}), kalendář s přiznáním počítá.")
     if not flat_tax and not no_return:

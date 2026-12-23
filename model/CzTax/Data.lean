@@ -58,6 +58,9 @@ def Assessment.groups (r : Assessment) (p : Params) : List String := Id.run do
     ("retirement", ordinary && t.deductions.retirement > 0), ("mortgage", ordinary && mort),
     ("mortgage-mixed", ordinary && t.deductions.legacyInterest > 0 && t.deductions.mortgageInterest > 0),
     ("loss", ordinary && !t.priorLosses.isEmpty), ("loss-carry", !ordinary && !t.priorLosses.isEmpty), ("payment", r.taxBalance.isSome),
+    ("settlement", r.settlement.isSome), ("settlement-later", v.settlement.any (!·.late.isEmpty)),
+    ("settlement-result", r.settlement.any (·.result.isSome)), ("settlement-final", r.settlement.any (!·.files)),
+    ("settlement-return", r.settlement.any fun s => s.files && s.result.isSome),
     ("cooperation", v.cooperation), ("flat", v.flat.isSome && bandsAvailable), ("single-flat", v.flat.isSome && !bandsAvailable), ("flat-tax", successful),
     ("band-first", bands.contains .first), ("band-second", bands.contains .second), ("band-third", bands.contains .third),
     ("craft-limit", v.flat.isSome && bandsAvailable && mostlyCraft), ("trade-limit", v.flat.isSome && bandsAvailable && !mostlyCraft && mostlyTrade),
@@ -275,6 +278,7 @@ def assessmentData (p : Params) (vs : List Assessment) : Json :=
       ("hranice", toJson ((r.boundaries p).map Boundary.json)),
       ("radky", r.rowsJson p)] ++ r.variant.broker.toList.map (("broker", ·)) ++
       r.variant.view.toList.map (fun v => ("pouziteVyklady", toJson [r.viewJson p v])) ++
+      r.settlement.toList.map (("rocniZuctovani", ·.json)) ++
       (if r.variant.insurance.isEmpty then [] else [("prace", r.variant.payrollJson p)]) ++ base)))])
 
 end CzTax

@@ -166,7 +166,7 @@ def check(term, info, control):
 def show(term, data, groups, document):
     from scenarios import displayed_fields
     labels = {"osvc": "Samostatná činnost", "pojistne": "Pojistné", "odpocty": "Odpočty",
-              "platbyDane": "Platby daně", "osobni": "Osobní údaje", "tok": "Peněžní tok",
+              "platbyDane": "Platby daně", "rocniZuctovani": "Roční zúčtování", "osobni": "Osobní údaje", "tok": "Peněžní tok",
               "pausalniRezim": "Paušální režim", "odhad": "Parametry roku"}
 
     def fields(values, sources, names=None):

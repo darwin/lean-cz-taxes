@@ -17,6 +17,9 @@
     "rozhodnaCastka": {"nazev": "Částka rozhodná pro účast z dohody"},
     "ucast": {"nazev": "Účast na nemocenském pojištění z dohody", "model": "DPP 1/9: ucast"},
     "druhDane": {"nazev": "Způsob zdanění odměny z dohody", "model": "DPP 2/4: druh dane"},
+    "zuctovani": {"nazev": "Zaměstnavatel může provést roční zúčtování", "model": "zuctovani: provede platce"},
+    "uhrnZuctovani": {"nazev": "Úhrn přeplatku na dani a doplatku na bonusu"},
+    "vyplaceno": {"nazev": "Vyplaceno z ročního zúčtování", "model": "zuctovani: vyplaceno"},
     "cena": {"nazev": "Příjem z prodeje pozemku", "model": "nemovitosti: prijem z prodeje"},
     "osvobozeno": {"nazev": "Osvobozený příjem z prodeje", "model": "nemovitosti: osvobozeny prijem"}
   },
@@ -60,10 +63,32 @@
       "obdobiModelu": 2025,
       "nazev": "Č. 92: dohoda 5 000 Kč u druhého zaměstnavatele",
       "url": "https://app.fs.gov.cz/dotazy-verejnosti/dotaz/rocni-zuctovani-dane-1527",
-      "popis": "Celoroční zaměstnání s prohlášením a v dubnu dohoda o provedení práce u jiného plátce. Odměna se daní srážkou a nebrání ročnímu zúčtování. Mzdu 600 000 Kč zdroj neuvádí.",
-      "varianta": {"zamestnani": 600000, "priznani": {"soubezniPlatci": false, "prohlaseniUVsech": true}, "dpp": [{"platce": 2, "mesic": 4, "odmeny": [5000], "prohlaseni": false}]},
+      "popis": "Celoroční zaměstnání s prohlášením a v dubnu dohoda o provedení práce u jiného plátce. Odměna se daní srážkou a nebrání ročnímu zúčtování. Mzdu 600 000 Kč a zálohy 59 160 Kč zdroj neuvádí.",
+      "varianta": {"zamestnani": 600000, "priznani": {"soubezniPlatci": false, "prohlaseniUVsech": true}, "dpp": [{"platce": 2, "mesic": 4, "odmeny": [5000], "prohlaseni": false}], "platbyDane": {"srazeneZalohy": 59160}, "rocniZuctovani": {"zadost": true}},
       "zadano": {"odmena": 5000},
-      "hodnoty": {"odmena": 5000, "rozhodnaCastka": 11500, "druhDane": "srazka"}
+      "hodnoty": {"odmena": 5000, "rozhodnaCastka": 11500, "druhDane": "srazka", "zuctovani": "ano"}
+    },
+    {
+      "obdobi": 2025,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2025,
+      "nazev": "Č. 381: úhrn 50 Kč se nevyplatí",
+      "url": "https://app.fs.gov.cz/dotazy-verejnosti/dotaz/vykazovani-doplatku-a-preplatku-z-rocniho-zuctovani-v-jmhz-limit-50-kc-3967",
+      "popis": "Odpověď z 23. 4. 2026: vyplácí se a vykazuje jen úhrn přeplatku na dani a doplatku na bonusu nad 50 Kč, jinak se uvádí nula. Mzdu 600 000 Kč a zálohy zdroj neuvádí, volíme je tak, aby úhrn vyšel na hranici.",
+      "varianta": {"zamestnani": 600000, "priznani": {"soubezniPlatci": false, "prohlaseniUVsech": true}, "platbyDane": {"srazeneZalohy": 59210}, "rocniZuctovani": {"zadost": true}},
+      "zadano": {"uhrnZuctovani": 50},
+      "hodnoty": {"uhrnZuctovani": 50, "vyplaceno": 0}
+    },
+    {
+      "obdobi": 2025,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2025,
+      "nazev": "Č. 381: úhrn 51 Kč se vyplatí celý",
+      "url": "https://app.fs.gov.cz/dotazy-verejnosti/dotaz/vykazovani-doplatku-a-preplatku-z-rocniho-zuctovani-v-jmhz-limit-50-kc-3967",
+      "popis": "Odpověď z 23. 4. 2026: vyplácí se a vykazuje jen úhrn přeplatku na dani a doplatku na bonusu nad 50 Kč, jinak se uvádí nula. Mzdu 600 000 Kč a zálohy zdroj neuvádí, volíme je tak, aby úhrn vyšel na hranici.",
+      "varianta": {"zamestnani": 600000, "priznani": {"soubezniPlatci": false, "prohlaseniUVsech": true}, "platbyDane": {"srazeneZalohy": 59211}, "rocniZuctovani": {"zadost": true}},
+      "zadano": {"uhrnZuctovani": 51},
+      "hodnoty": {"uhrnZuctovani": 51, "vyplaceno": 51}
     },
     {
       "obdobi": 2026,
@@ -94,8 +119,8 @@
       "duvod": "Příkaz pausalni-zaloha vypisuje jen zálohu po novele, kterou porovnává záznam měsíčních záloh. Původní zálohu ani přeplatek nevypisuje."
     },
     {
-      "nazev": "Č. 91 a 173: žádost o roční zúčtování do 16. 2. 2026 a vrácení přeplatku do 2. 5. 2026",
-      "duvod": "Platební kalendář tyto lhůty neobsahuje."
+      "nazev": "Č. 173: vrácení přeplatku z přiznání do 2. 5. 2026",
+      "duvod": "Platební kalendář lhůtu pro vrácení přeplatku neobsahuje."
     },
     {
       "nazev": "Č. 126, 171, 264, 276 a odpovědi k hlášení zaměstnavatele",

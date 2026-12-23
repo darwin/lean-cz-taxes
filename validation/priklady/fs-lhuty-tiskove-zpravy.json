@@ -1,14 +1,15 @@
 {
   "zdroj": {
     "druh": "uredni-priklad",
-    "nazev": "Finanční správa, lhůty přiznání za roky 2023 až 2025 a k oznámením o paušálním režimu pro roky 2024 až 2027",
+    "nazev": "Finanční správa, lhůty přiznání za roky 2023 až 2025, žádosti o roční zúčtování za rok 2025 a oznámení o paušálním režimu pro roky 2024 až 2027",
     "url": "https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2026/pausalni-dan-2027-nove-zalohy-a-moznost-eet-off"
   },
   "prikaz": "terminy",
   "radky": {
     "priznani": {"nazev": "Lhůta pro podání přiznání", "model": "priznani.den"},
     "oznameni": {"nazev": "Poslední den pro oznámení o vstupu do paušálního režimu, výstupu z něj a změně pásma", "model": "oznameniPausalnihoRezimu.den"},
-    "prvniZaloha": {"nazev": "Splatnost lednové paušální zálohy", "model": "pausalniZalohy[0].den"}
+    "prvniZaloha": {"nazev": "Splatnost lednové paušální zálohy", "model": "pausalniZalohy[0].den"},
+    "zadostZuctovani": {"nazev": "Poslední den pro žádost o roční zúčtování", "model": "zadostRocniZuctovani.den"}
   },
   "priklady": [
     {
@@ -130,6 +131,16 @@
       "popis": "Tisková zpráva z 3. 12. 2026: nejzazší termín oznámení je pondělí 11. ledna 2027, protože 10. leden je neděle. Lednová záloha je splatná nejpozději 20. ledna 2027.",
       "vstup": {"rok": 2027},
       "hodnoty": {"oznameni": "2027-01-11", "prvniZaloha": "2027-01-20"}
+    },
+    {
+      "obdobi": 2025,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2025,
+      "nazev": "Žádost o roční zúčtování za rok 2025",
+      "url": "https://app.fs.gov.cz/dotazy-verejnosti/dotaz/rocni-zuctovani-dane-1517",
+      "popis": "Databáze dotazů č. 91 ze 16. 12. 2025: poplatník může požádat nejpozději do 16. února 2026 a ve stejném termínu předloží doklady.",
+      "vstup": {"rok": 2025},
+      "hodnoty": {"zadostZuctovani": "2026-02-16"}
     }
   ]
 }

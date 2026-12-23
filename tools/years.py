@@ -19,7 +19,7 @@ AMOUNTS = dict(LABELS, zdravotni="zdravotní OSVČ", duchodove="důchodové OSV�
                odvody="odvody celkem", tokPoOdvodech="tok po odvodech")
 # Pole, ktera patri jen svemu roku. Do dalsiho roku se nededi, plni je prenos nebo vstup toho roku.
 YEARLY = (("povinnePojistne",), ("pojistne", "ulevaHlavniMesicu"), ("pojistne", "ulevaVedlejsiMesicu"),
-          ("pojistne", "ulevaZdravotniMesicu"), ("broker",), ("drivejsiZtraty",), ("platbyDane",), ("tok",),
+          ("pojistne", "ulevaZdravotniMesicu"), ("broker",), ("drivejsiZtraty",), ("platbyDane",), ("rocniZuctovani",), ("tok",),
           ("osvc", "prechod"), ("kapital", "splaceni"), ("ostatni", "derivaty"), ("ostatni", "skupinyDerivatu"),
           ("ostatni", "akcie"), ("ostatni", "podily"), ("ostatni", "nemovitosti"), ("ostatni", "kryptoPrevody"),
           ("ostatni", "prijateDary"), ("volbaVykladu",), ("prace", "potvrzeni"), ("prace", "vraceno"),

@@ -8,10 +8,11 @@
     "zaklad": {"nazev": "Roční příjmy zahrnuté do základu daně", "model": "dilci zaklad § 6"},
     "dan": {"nazev": "Roční daň před slevami", "model": "dan § 16"},
     "danPoSleve": {"nazev": "Roční daň po slevě na poplatníka", "model": "dan po slevach § 35ba"},
-    "zalohy": {"nazev": "Zálohy sražené za rok"},
+    "zalohy": {"nazev": "Zálohy sražené za rok", "model": "zuctovani: srazene zalohy"},
     "uhrnZaloh": {"nazev": "Zálohy ze mzdy za rok", "model": "mzdy: uhrn zaloh"},
     "srazky": {"nazev": "Srážková daň z dohod za rok", "model": {"plus": ["DPP 2/9: srazka", "DPP 2/10: srazka", "DPP 2/11: srazka", "DPP 2/12: srazka"]}},
-    "preplatek": {"nazev": "Přeplatek", "model": {"minus": ["doplatek/preplatek DPFO (r. 91)"]}},
+    "preplatekZuctovani": {"nazev": "Přeplatek z ročního zúčtování", "model": "zuctovani: vyplaceno"},
+    "preplatek": {"nazev": "Přeplatek v přiznání", "model": {"minus": ["doplatek/preplatek DPFO (r. 91)"]}},
     "mzda4": {"nazev": "Hrubá mzda za 4. měsíc"},
     "zaloha4": {"nazev": "Záloha ze mzdy za 4. měsíc", "model": "mzda 4: zaloha po slevach"},
     "cista4": {"nazev": "Čistá mzda za 4. měsíc", "model": "mzda 4: cista mzda"},
@@ -67,10 +68,10 @@
       "obdobiModelu": 2025,
       "nazev": "Student s dohodou o provedení práce od června do září",
       "url": "https://cit.vfu.cz/ekonomika/cviceni/3%20CVICENI%20ROCNI%20ZUCTOVANI%20_s%20vysledky.pdf#page=24",
-      "popis": "Prohlášení podepsal 31. 7. Červnová odměna se daní srážkou, červencová nad rozhodnou částkou zálohou, v srpnu a září slevy zálohu vynulují. Do ročního zúčtování červnová odměna nevstupuje. Sražené zálohy zadáváme do platbyDane v úhrnu, který uvádí cvičení. Cvičení jsme četli v prohlížeči, přímé stažení PDF web přesměruje na kontrolní stránku.",
-      "varianta": {"dpp": [{"platce": 1, "mesic": 6, "odmeny": [5000], "prohlaseni": false}, {"platce": 1, "mesic": 7, "odmeny": [15000], "prohlaseni": false}, {"platce": 1, "mesic": 8, "odmeny": [10000], "prohlaseni": true}, {"platce": 1, "mesic": 9, "odmeny": [5000], "prohlaseni": true}], "platbyDane": {"srazeneZalohy": 2250}},
+      "popis": "Prohlášení podepsal 31. 7. Červnová odměna se daní srážkou, červencová nad rozhodnou částkou zálohou, v srpnu a září slevy zálohu vynulují. Do ročního zúčtování červnová odměna nevstupuje. Zálohy sečte model z výplat. Cvičení jsme četli v prohlížeči, přímé stažení PDF web přesměruje na kontrolní stránku.",
+      "varianta": {"dpp": [{"platce": 1, "mesic": 6, "odmeny": [5000], "prohlaseni": false}, {"platce": 1, "mesic": 7, "odmeny": [15000], "prohlaseni": false}, {"platce": 1, "mesic": 8, "odmeny": [10000], "prohlaseni": true}, {"platce": 1, "mesic": 9, "odmeny": [5000], "prohlaseni": true}], "priznani": {"prohlaseniUVsech": true}, "rocniZuctovani": {"zadost": true}},
       "zadano": {"odmena6": 5000, "odmena7": 15000, "odmena8": 10000, "odmena9": 5000},
-      "hodnoty": {"odmena6": 5000, "odmena7": 15000, "odmena8": 10000, "odmena9": 5000, "srazkaDohody6": 750, "zalohaDohody7": 2250, "zalohaDohody8": 0, "zalohaDohody9": 0, "zaklad": 30000, "dan": 4500, "danPoSleve": 0, "zalohy": 2250, "preplatek": 2250}
+      "hodnoty": {"odmena6": 5000, "odmena7": 15000, "odmena8": 10000, "odmena9": 5000, "srazkaDohody6": 750, "zalohaDohody7": 2250, "zalohaDohody8": 0, "zalohaDohody9": 0, "zaklad": 30000, "dan": 4500, "danPoSleve": 0, "zalohy": 2250, "preplatekZuctovani": 2250}
     },
     {
       "obdobi": 2025,
@@ -89,10 +90,10 @@
       "obdobiModelu": 2025,
       "nazev": "Jan Malý: dohoda o pracovní činnosti od dubna do září",
       "url": "https://cit.vfu.cz/ekonomika/cviceni/3%20CVICENI%20ROCNI%20ZUCTOVANI%20_s%20vysledky.pdf#page=29",
-      "popis": "Prohlášení podepsal 25. 7., od srpna uplatňuje slevu na poplatníka. Dohodu o pracovní činnosti nad rozhodným příjmem zadáváme jako mzdu, daní se i pojišťuje stejně. Sražené zálohy zadáváme do platbyDane v úhrnu, který uvádí cvičení.",
-      "varianta": {"mzdyPoMesicich": [{"mesic": 4, "hrubaMzda": 5000, "prohlaseni": false}, {"mesic": 5, "hrubaMzda": 17000, "prohlaseni": false}, {"mesic": 6, "hrubaMzda": 20000, "prohlaseni": false}, {"mesic": 7, "hrubaMzda": 25000, "prohlaseni": false}, {"mesic": 8, "hrubaMzda": 38500, "prohlaseni": true}, {"mesic": 9, "hrubaMzda": 20000, "prohlaseni": true}], "platbyDane": {"srazeneZalohy": 13685}},
+      "popis": "Prohlášení podepsal 25. 7., od srpna uplatňuje slevu na poplatníka. Dohodu o pracovní činnosti nad rozhodným příjmem zadáváme jako mzdu, daní se i pojišťuje stejně. Zálohy sečte model z výplat.",
+      "varianta": {"mzdyPoMesicich": [{"mesic": 4, "hrubaMzda": 5000, "prohlaseni": false}, {"mesic": 5, "hrubaMzda": 17000, "prohlaseni": false}, {"mesic": 6, "hrubaMzda": 20000, "prohlaseni": false}, {"mesic": 7, "hrubaMzda": 25000, "prohlaseni": false}, {"mesic": 8, "hrubaMzda": 38500, "prohlaseni": true}, {"mesic": 9, "hrubaMzda": 20000, "prohlaseni": true}], "priznani": {"prohlaseniUVsech": true}, "rocniZuctovani": {"zadost": true}},
       "zadano": {"mzda4": 5000, "mzda5": 17000, "mzda6": 20000, "mzda7": 25000, "mzda8": 38500, "mzda9": 20000},
-      "hodnoty": {"mzda4": 5000, "mzda5": 17000, "mzda6": 20000, "mzda7": 25000, "mzda8": 38500, "mzda9": 20000, "zaloha4": 750, "zaloha5": 2550, "zaloha6": 3000, "zaloha7": 3750, "zaloha8": 3205, "zaloha9": 430, "cista4": 3670, "cista5": 12478, "cista6": 14680, "cista7": 18350, "cista8": 30829, "cista9": 17250, "uhrnZaloh": 13685, "zaklad": 125500, "dan": 18825, "danPoSleve": 0, "preplatek": 13685},
+      "hodnoty": {"mzda4": 5000, "mzda5": 17000, "mzda6": 20000, "mzda7": 25000, "mzda8": 38500, "mzda9": 20000, "zaloha4": 750, "zaloha5": 2550, "zaloha6": 3000, "zaloha7": 3750, "zaloha8": 3205, "zaloha9": 430, "cista4": 3670, "cista5": 12478, "cista6": 14680, "cista7": 18350, "cista8": 30829, "cista9": 17250, "uhrnZaloh": 13685, "zaklad": 125500, "dan": 18825, "danPoSleve": 0, "preplatekZuctovani": 13685},
       "odchylky": {"duvod": "Cvičení počítá srpnové pojistné jednou sazbou 11,6 % a zaokrouhlí součet na 4 466 Kč. Model zaokrouhluje sociální a zdravotní pojistné zvlášť a dává 4 467 Kč.", "model": {"cista8": 30828}}
     },
     {
@@ -101,10 +102,21 @@
       "obdobiModelu": 2025,
       "nazev": "Student s dohodou o provedení práce od července do září",
       "url": "https://cit.vfu.cz/ekonomika/cviceni/3%20CVICENI%20ROCNI%20ZUCTOVANI%20_s%20vysledky.pdf#page=31",
-      "popis": "Prohlášení podepsal 5. 8. Červencová odměna nad rozhodnou částkou se daní zálohou, srpnová srážkou, v září sleva zálohu vynuluje. Cvičení uvádí přeplatek 6 000 Kč z ročního zúčtování a 7 050 Kč pro přiznání se započtenou srážkou, zapisujeme roční zúčtování. Sražené zálohy zadáváme do platbyDane v úhrnu, který uvádí cvičení.",
-      "varianta": {"dpp": [{"platce": 1, "mesic": 7, "odmeny": [40000], "prohlaseni": false}, {"platce": 1, "mesic": 8, "odmeny": [7000], "prohlaseni": false}, {"platce": 1, "mesic": 9, "odmeny": [9000], "prohlaseni": true}], "platbyDane": {"srazeneZalohy": 6000}},
+      "popis": "Prohlášení podepsal 5. 8. Červencová odměna nad rozhodnou částkou se daní zálohou, srpnová srážkou, v září sleva zálohu vynuluje. Srpnová srážka do ročního zúčtování nevstupuje. Zálohy sečte model z výplat.",
+      "varianta": {"dpp": [{"platce": 1, "mesic": 7, "odmeny": [40000], "prohlaseni": false}, {"platce": 1, "mesic": 8, "odmeny": [7000], "prohlaseni": false}, {"platce": 1, "mesic": 9, "odmeny": [9000], "prohlaseni": true}], "priznani": {"prohlaseniUVsech": true}, "rocniZuctovani": {"zadost": true}},
       "zadano": {"odmena7": 40000, "odmena8": 7000, "odmena9": 9000},
-      "hodnoty": {"odmena7": 40000, "odmena8": 7000, "odmena9": 9000, "zalohaDohody7": 6000, "srazkaDohody8": 1050, "zalohaDohody9": 0, "zaklad": 49000, "dan": 7350, "danPoSleve": 0, "zalohy": 6000, "preplatek": 6000}
+      "hodnoty": {"odmena7": 40000, "odmena8": 7000, "odmena9": 9000, "zalohaDohody7": 6000, "srazkaDohody8": 1050, "zalohaDohody9": 0, "zaklad": 49000, "dan": 7350, "danPoSleve": 0, "zalohy": 6000, "preplatekZuctovani": 6000}
+    },
+    {
+      "obdobi": 2025,
+      "overeno": "2026-12-12",
+      "obdobiModelu": 2025,
+      "nazev": "Student s dohodou o provedení práce od července do září, přiznání se srážkou",
+      "url": "https://cit.vfu.cz/ekonomika/cviceni/3%20CVICENI%20ROCNI%20ZUCTOVANI%20_s%20vysledky.pdf#page=31",
+      "popis": "Týž student zahrne do přiznání i srpnovou odměnu a sraženou daň započte (§ 36 odst. 6). Cvičení uvádí přeplatek 7 050 Kč. Sražené zálohy zadáváme do platbyDane v úhrnu, který uvádí cvičení.",
+      "varianta": {"dpp": [{"platce": 1, "mesic": 7, "odmeny": [40000], "prohlaseni": false}, {"platce": 1, "mesic": 8, "odmeny": [7000], "prohlaseni": false}, {"platce": 1, "mesic": 9, "odmeny": [9000], "prohlaseni": true}], "platbyDane": {"srazeneZalohy": 6000}, "zahrnoutSrazkuDpp": true},
+      "zadano": {"odmena7": 40000, "odmena8": 7000, "odmena9": 9000},
+      "hodnoty": {"odmena7": 40000, "odmena8": 7000, "odmena9": 9000, "zalohaDohody7": 6000, "srazkaDohody8": 1050, "zalohaDohody9": 0, "preplatek": 7050}
     }
   ]
 }

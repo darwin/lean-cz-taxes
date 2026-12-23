@@ -353,7 +353,7 @@ class CatalogTests(unittest.TestCase):
         for module, names in [
                 ("Broker", "broker"),
                 ("Input", "osvc prechod najem kapital osobni ostatni derivaty odpocty"),
-                ("Profile", "pojistne zahajeniOsvc zdravotniZalohy duchodoveZalohy pausalniRezim zaplaceneZalohy obzp"),
+                ("Profile", "pojistne zahajeniOsvc zdravotniZalohy duchodoveZalohy pausalniRezim zaplaceneZalohy obzp rocniZuctovani"),
                 ("Variants", "priznani samostatnyZaklad platbyDane tok"), ("ViewInput", "volbaVykladu"),
                 ("Employment", "prace vztahy slozky zdravotni doby potvrzeni"),
                 ("Company", "zmena polozky zalohy"),

@@ -2,6 +2,14 @@
 
 ## 23. prosince 2026
 
+### Roční zúčtování zaměstnance
+
+- Nový objekt `rocniZuctovani` určí, zda poslední zaměstnavatel daň zúčtuje, a spočítá vratku i doplatek bonusu. Ukáže
+  překážky, hranici 50 Kč i to, co zbude bez žádosti nebo při pozdějším přiznání. Dosavadní scénáře počítají totéž.
+  [Zúčtování](doc/vstup/platby.md#roční-zúčtování-zaměstnavatelem)
+- Rozpis mezd uvádí v `prace.zamestnavatele` roční čistou mzdu, odvody a náklad každého zaměstnavatele. [Platební
+  kalendář](doc/nastroje.md#platební-kalendář) přidává lhůtu pro žádost.
+
 ### Tečka a čárka v částkách
 
 - Zápis `600.000 Kč` dříve bez upozornění znamenal 600 Kč. Nově ho překladač odmítne v Markdownu i v CSV, stejně jako

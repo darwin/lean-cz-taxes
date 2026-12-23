@@ -197,6 +197,10 @@ v `souhrnnaHlaseni[].lhuta.den` a pro přihlášku identifikované osoby v `iden
 seznam plateb a podání jedné varianty. Volba `--lhuta` udává lhůtu přiznání v měsících podle § 136
 daňového řádu. Výchozí hodnota je 3. Při pozdějším elektronickém podání zadejte 4, při podání poradcem 6.
 
+U varianty s [ročním zúčtováním](vstup/platby.md#roční-zúčtování-zaměstnavatelem) kalendář uvede lhůtu pro žádost,
+den, do kterého ho zaměstnavatel provede, a vyplacenou částku. Za rok 2027 zákon samostatný den pro provedení neuvádí,
+výsledek patří do hlášení za březen. Událost proto chybí. Přiznání se zobrazí, jen když je povinné nebo zvolené.
+
 Každý řádek uvádí den, událost, částku, příjemce a ustanovení. Den, který připadl na sobotu, neděli nebo
 svátek, je posunut na nejbližší pracovní den a řádek vypíše i původní den.
 

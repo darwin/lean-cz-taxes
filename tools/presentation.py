@@ -113,6 +113,11 @@ GROUPS = {
         "mzdy: sociální zaměstnavatele", "mzdy: zdravotní zaměstnavatele", "mzdy: pojistné zaměstnavatele",
         "mzdy: náklad zaměstnavatele", "mzdy: daň mimo roční DPFO", "DPP: daň mimo roční DPFO",
         "mzdy a DPP: úhrn srážek"],
+    "Roční zúčtování": [
+        "zúčtování: provede plátce", "zúčtování: poslední plátce", "zúčtování: mzdy celkem", "zúčtování: daň po všech slevách",
+        "zúčtování: sražené zálohy", "zúčtování: rozdíl na dani", "zúčtování: roční bonus",
+        "zúčtování: vyplacené měsíční bonusy", "zúčtování: rozdíl na bonusu", "zúčtování: vyplaceno",
+        "zúčtování: konečná daň po bonusu"],
     "Paušální režim": [
         "paušální: příjmy § 7a/1", "paušální: splněn příjmový limit § 2a/1",
         "paušální: měsíců v režimu § 7a/5", "paušální: paušální daň § 7a/5", "paušální: saldo při řádné úhradě",
@@ -155,14 +160,14 @@ def plain_key(text):
 
 ROWS = {plain_key(label): (group, i, label) for group, labels in GROUPS.items() for i, label in enumerate(labels)}
 INDEX = re.compile(r"(?<=mzda )\d+|(?<=ztrata )\d+|(?<=nemovitost )\d+|(?<=zaloha )\d+$|(?<=mesic )\d+$|(?<=DPP )\d+|(?<=/)\d+(?=:)")
-WORDS = {plain_key(w): w for w in "hlavní vedlejší výjimka zaměstnance paušální daň daňová ztráta příjmy další souběh plátců prohlášení nesplnění chybí srážka záloha samostatná mzdě písm pásmo zaměstnání úhrn až".split()}
+WORDS = {plain_key(w): w for w in "žádná mzda bez povinné přiznání poplatník podá žádosti doklady hlavní vedlejší výjimka zaměstnance paušální daň daňová ztráta příjmy další souběh plátců prohlášení nesplnění chybí srážka záloha samostatná mzdě písm pásmo zaměstnání úhrn až".split()}
 
 
 def row_value(key, value):
     if isinstance(value, str):
         return re.sub("[a-z]+", lambda m: WORDS.get(m[0], m[0]), value)
     number = correction_value(value)
-    if ": mesicu " in key or ": pocet " in key or ": pasmo " in key or " pasmo §" in key or " pasma §" in key:
+    if ": mesicu " in key or ": pocet " in key or key.endswith(": posledni platce") or ": pasmo " in key or " pasmo §" in key or " pasma §" in key:
         return number
     return number + " Kč"
 
@@ -180,7 +185,7 @@ def calculation(record, complete=True):
         numbers = INDEX.findall(key)
         for n in numbers:
             label = label.replace("#", n, 1)
-        if label.startswith(("zdravotní: ", "důchodové: ", "paušální: ")):
+        if label.startswith(("zdravotní: ", "důchodové: ", "paušální: ", "zúčtování: ")):
             label = label.split(": ", 1)[1]
         if key == "penezni tok po rocni DPFO":
             label = "Tok po roční DPFO před pojistným"
@@ -282,6 +287,14 @@ def settlement(record, source):
     """Rozpis jen pro dolozene platby a pouze pri shode s vysledkem Leanu."""
     paid = source.get("platbyDane")
     balance = record["platby"]["doplatekDane"]
+    if done := record.get("rocniZuctovani"):
+        paid = dict(paid or {}, srazeneZalohy=done["srazeneZalohy"], vyplaceneBonusy=done["vyplaceneBonusy"])
+        if not done["podavaPriznani"]:
+            items = [("Sražené zálohy", done["srazeneZalohy"]), ("Vyplacené měsíční bonusy", -done["vyplaceneBonusy"]),
+                     ("Vyplaceno při ročním zúčtování", -done["vyplaceno"])]
+            return [(label, (signed(value) if i else display(value)) + " Kč")
+                    for i, (label, value) in enumerate(items) if value or not i] + [
+                ("Konečná daň po bonusu", "= " + display(record["castky"]["danPoBonusu"]).replace("-", "−") + " Kč")]
     if not paid or balance is None:
         return []
     tax = record["castky"]["danPoBonusu"]
@@ -289,6 +302,7 @@ def settlement(record, source):
     items = [("Roční daň po bonusu", tax)]
     for name, value in (("Vyplacené bonusy", paid.get("vyplaceneBonusy")),
                         ("Vrácený přeplatek", paid.get("vracenyPreplatek")),
+                        ("Vyplaceno při ročním zúčtování", done and done["vyplaceno"]),
                         ("Zaplacené zálohy", -payments)):
         if value:
             items.append((name, value))

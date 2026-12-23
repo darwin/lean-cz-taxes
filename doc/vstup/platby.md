@@ -45,6 +45,54 @@ nula. Při mzdě 600 000 Kč a zálohách 60 000 Kč vychází přeplatek 840 K�
 Výslovná nula znamená známou nulovou platbu, vynechaný objekt ponechá řádek neurčený. Při nesplnění paušální
 daně patří stejné údaje do `pausalniRezim.zaplaceneZalohy`.
 
+### Roční zúčtování zaměstnavatelem
+
+Kdo nemusí podat přiznání, může do 15. února požádat posledního zaměstnavatele o roční zúčtování. Do varianty přidejte
+`rocniZuctovani` s povinným polem `zadost`. Model určí, zda zaměstnavatel zúčtování provede, a spočítá, kolik vyplatí.
+Bez tohoto objektu výpočet zůstane u roční daně a `platbyDane`.
+
+- `zadost` je `ano`, nebo `ne`. Bez žádosti i bez přiznání zůstane konečnou daní to, co zaměstnavatelé během roku
+  srazili a vyplatili na bonusech (§ 38h odst. 9).
+- `doklady` jsou ve výchozím stavu `ano`. Hodnota `ne` znamená, že potvrzení od předchozích zaměstnavatelů nebo doklady
+  k nárokům do 15. února chyběly.
+- `dodatecneProhlaseni` je seznam čísel plátců, u kterých jste prohlášení za nepodepsané měsíce doplnili po skončení
+  roku (§ 38k odst. 7). Do ročního základu pak vstoupí i mzdy a dohody zdaněné srážkou u tohoto plátce a srážka se
+  započte jako záloha. Do `platbyDane` ji nepřidávejte. Kdo prohlášení podepsal jen na část roku a nic nedoplňoval,
+  použije `prohlaseniUVsech: true` jako výše.
+- `priznani` je `zadne`, `misto`, nebo `pozdeji`. Volba `misto` zúčtování vyloučí. Volba `pozdeji` ho nechá proběhnout a
+  v přiznání započte už vyplacené částky, takže se každá koruna vypořádá jednou.
+
+U `prace`, `mzdyPoMesicich` a `dpp` sečte model sražené zálohy a vyplacené měsíční bonusy z výplat. Zadané `platbyDane`
+mají přednost a u ročního `zamestnani` jsou povinné. Uveďte v nich stav před zúčtováním. Vratku a doplatek bonusu
+dopočítá model, proto spolu s objektem nejde zadat `vracenyPreplatek`. Bez `rocniZuctovani` naopak patří do
+`vyplaceneBonusy` i doplatek, který už zaměstnavatel vyplatil.
+
+[Dvě práce a pauza mezi nimi](../../examples/scenare/zuctovani.md) ukazují, proč se žádost vyplatí. Měsíční bonus přišel jen v době zaměstnání, roční nárok
+na děti platí za celý rok.
+
+| Varianta | Vyplatí zaměstnavatel | Konečná daň po bonusu | Čistý tok za rok |
+| --- | ---: | ---: | ---: |
+| Zúčtování v práci | 22 788 Kč | −31 164 Kč | 255 496 Kč |
+| Bez žádosti | 0 Kč | −8 376 Kč | 232 708 Kč |
+| Přiznání místo zúčtování | 0 Kč | −31 164 Kč | 255 496 Kč |
+
+Přiznání dá stejný výsledek jako zúčtování, peníze ale vrátí až finanční úřad.
+
+Řádek `zuctovani: provede platce` vypíše všechny překážky. Souběh plátců, chybějící prohlášení a další příjmy nad limit
+zároveň znamenají povinné přiznání, které ukazuje řádek `podat priznani § 38g`. Dohoda zdaněná srážkou u jiného
+zaměstnavatele zúčtování nebrání a zůstane mimo ně.
+
+- Úhrn vratky a doplatku do 50 Kč včetně se nevyplatí, nedoplatek zaměstnavatel nesráží (§ 35d odst. 8 a § 38ch
+  odst. 5).
+- Při ročních příjmech ze zaměstnání pod šestinásobkem minimální mzdy roční bonus nevznikne, vyplacené měsíční bonusy
+  ale zůstanou (§ 35d odst. 6). Přiznání by je naopak vypořádalo, ve výsledku proto uvidíte doplatek.
+
+Bez přiznání má řádek 91 pomlčku a daň v odvodech i čistém toku je konečná daň po zúčtování. JSON uvádí mezivýsledky v
+`rocniZuctovani` a vyplacenou částku také v `platby.doplatekZuctovani`. Čistou mzdu, pojistné, daň a náklad každého
+zaměstnavatele za rok najdete v `prace.zamestnavatele`. Lhůty doplní [platební kalendář](../nastroje.md#platební-kalendář).
+
+[Předpoklady zúčtování](../hranice-modelu.md#roční-daň-a-peněžní-tok)
+
 ### Další zálohové období
 
 Řádky `zalohy § 38a` uvádějí poslední známou daňovou povinnost z tohoto výpočtu, počet záloh za obvyklé

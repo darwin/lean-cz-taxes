@@ -20,10 +20,9 @@ private def businessDetails (s : SelfEmployed) : List Json :=
 private def paymentDetails (a : Assessment) (p : Params) : Json := Id.run do
   let v := a.variant
   let flat := v.flat.bind (·.paid)
-  let payments := v.payments.orElse fun _ => flat.map fun f =>
+  let payments := a.payments.orElse fun _ => flat.map fun f =>
     { withheld := f.withheldTax, refunded := f.refundedTax, other := f.otherTax, bonuses := f.paidBonuses }
-  let included := if v.includeWithholding then
-      (v.agreements.map (·.withheld p)).sum + (v.wages.map (·.withheld p)).sum else 0
+  let included := if v.includeWithholding then (v.separatePay p false).tax else 0
   return Json.mkObj [
     ("zalohy", toJson (payments.map fun b => b.withheld - b.refunded)),
     ("ostatni", toJson (payments.map (·.other))), ("pausal", toJson (flat.map (·.flatTax))),

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Kontrola zaznamu E2E a prehrani dolozenych vypoctu bez spousteni agentu."""
 
+from collections import Counter
 from copy import deepcopy
 from functools import cache
 from hashlib import sha256
@@ -38,14 +39,35 @@ def annual_evidence(year):
 
 
 def expect_moved_lines(result):
-    """Poznamka modelu i veta se ve zdroji smi posunout. Soubor i obsah dal porovnavame."""
+    """Poznamka modelu i veta se ve zdroji smi posunout a k pravidlu smi pribyt nova veta. Soubor i obsah dal
+    porovnavame, zmizela nebo zmenena puvodni veta proto zustane rozdilem."""
     for doc in snapshots.documents(result):
         for key, entry in doc["vyklady"].items():
             entry["radek"] = model_notes()[key]["radek"]
         _, catalogue = annual_evidence(doc["rok"])
-        for name, entry in doc.get("vety", {}).items():
+        if "vety" not in doc:
+            continue
+        original = doc["vety"]
+        for name, entry in original.items():
             if name in catalogue:
                 entry.update({key: catalogue[name][key] for key in ("radek", "sloupec")})
+        proofs.attach(doc, catalogue)
+        doc["vety"].update(original)
+
+
+def expect_employers(result):
+    """Rocni souhrn zamestnavatelu do starsich dokladu secteme z jejich vlastnich vyplat."""
+    for doc in snapshots.documents(result):
+        for work in (row["prace"] for row in doc.get("doklady", doc["varianty"]) if "prace" in row):
+            employers = {}
+            for slip in work["vyplaty"]:
+                insurance = sum(slip[kind + who] for kind in ("socialni", "zdravotni") for who in ("Zamestnance", "Zamestnavatele"))
+                gross = sum(part["hodnota"] for contract in slip["vztahy"] for part in contract["slozky"])
+                total = employers.setdefault(slip["platce"], Counter())
+                total.update(ciste=slip["ciste"], nepenezni=gross - slip["penezni"], odvodPojistneho=insurance,
+                             zalohy=slip["zaloha"], bonusy=slip["bonus"], naklad=slip["naklad"],
+                             odvodDane=slip["zaloha"] - slip["bonus"] + slip["srazka"])
+            work.setdefault("zamestnavatele", [dict(total, platce=payer) for payer, total in employers.items()])
 
 
 def differences(comparison):
@@ -58,6 +80,7 @@ def expect_earlier_periods(result):
     """Pro puvodni doklady 0019, 0023 a 0024 doplnime jen zmeny souvisejici s roky 2020 az 2024
     a pozdeji pridanou citaci."""
     expect_moved_lines(result)
+    expect_employers(result)
     for doc in snapshots.documents(result):
         citations, catalogue = annual_evidence(doc["rok"])
         rules = doc["pravidla"]
@@ -264,6 +287,7 @@ class E2ETests(unittest.TestCase):
                     comparison = snapshots.compare(expected)
                 moved = deepcopy(expected["vysledek"])
                 expect_moved_lines(moved)
+                expect_employers(moved)
                 self.assertEqual(differences(comparison), differences(
                     snapshots.compare(expected, dict(expected, vysledek=moved))))
 

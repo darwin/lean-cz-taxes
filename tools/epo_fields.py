@@ -253,21 +253,23 @@ def payments(plan, data, r):
     flat = "pausalniRezim" in data
     prefix = "pausalniRezim.zaplaceneZalohy." if flat else "platbyDane."
     paid = data["pausalniRezim"].get("zaplaceneZalohy", {}) if flat else data.get("platbyDane", {})
+    # Radky 84 a 89 obsahuji i castky, ktere platce vyplatil pri rocnim zuctovani.
+    settled = " rocniZuctovani" if "rocniZuctovani" in data else ""
     add = plan.add
     if p["zalohy"] is None:
         plan.gaps.append("Chybí skutečně zaplacené zálohy. Doplňte platby ve scénáři pro kontrolu salda.")
     if plan.form in SHORT_FORMS or plan.year == 2020:
-        add(PAYMENTS, (76, 50), "D.kc_vyplbonus", "Vyplacené bonusy", p["bonusy"], prefix + "vyplaceneBonusy")
+        add(PAYMENTS, (76, 50), "D.kc_vyplbonus", "Vyplacené bonusy", p["bonusy"], prefix + "vyplaceneBonusy" + settled)
         add(PAYMENTS, (77, 51), "D.kc_rozdbonus", "Rozdíl bonusu", None if p["bonusy"] is None else r["bonus"] - p["bonusy"])
     add(PAYMENTS, (84, 52), "D.kc_zalzavc", "Sražené zálohy", p["zalohy"],
-        prefix + "srazeneZalohy" + (" " + prefix + "vracenyPreplatek" if "vracenyPreplatek" in paid else ""),
+        prefix + "srazeneZalohy" + (" " + prefix + "vracenyPreplatek" if "vracenyPreplatek" in paid else "") + settled,
         active=bool(r["zamestnani"] or p["zalohy"]))
     add(PAYMENTS, (85, None), "D.kc_zalpred", "Další zaplacené zálohy", p["ostatni"], prefix + "ostatniDanoveZalohy")
     if plan.year != 2020:
         add(PAYMENTS, (86, None), "D.kc_pausal", "Paušální zálohy na daň", p["pausal"], prefix + "dan")
     add(PAYMENTS, ("87a" if plan.year == 2020 else 87, 53), "D.kc_sraz_6_4", "Zahrnutá srážková daň", p["srazka"], "zahrnoutSrazkuDpp")
     if plan.year != 2020:
-        add(PAYMENTS, (89, None), "D.kc_vyplbonus", "Vyplacené bonusy", p["bonusy"], prefix + "vyplaceneBonusy")
+        add(PAYMENTS, (89, None), "D.kc_vyplbonus", "Vyplacené bonusy", p["bonusy"], prefix + "vyplaceneBonusy" + settled)
     add(PAYMENTS, (91, 55), "D.kc_zbyvpred", "Doplatek (+) / přeplatek (−)", p["doplatek"], active=True)
 
 
