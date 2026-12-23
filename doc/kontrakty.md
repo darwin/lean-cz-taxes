@@ -270,6 +270,7 @@ hypotéze. Z výsledku nelze určit, co už bylo přiznáno ani zda je potřeba 
 ./berne kontrakty examples/scenare/premie.md --striktni
 ./berne roky examples/scenare/premie.md --ucel dan
 ./berne porovnej examples/scenare/premie.md --vyklady --ucel dan --obe-korekce --striktni
+./berne zprava examples/scenare/premie.md --vyklady --ucel dan --html
 ```
 
 Příkaz `vyklady` dává stejné porovnání jako `porovnej --vyklady`. Každý výklad počítá samostatnou řadu

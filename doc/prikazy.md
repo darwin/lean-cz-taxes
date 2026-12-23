@@ -77,19 +77,9 @@ Pro zkrácené přiznání použijte u `epo navod` nebo `epo export` volbu z pos
 
 ## Porovnání výkladů
 
-U [zápočtu a derivátů](scenare.md#porovnání-výkladů) porovnejte možné postupy přes `vyklady` nebo
-`porovnej --vyklady`. Pro zprávu a snímek přidejte `--vyklady` k `zprava` a `snimek vytvor`.
-Volba `--obe-korekce` porovná i oba režimy korekcí. U samostatného příkazu `vyklady` stačí sama.
-
-U [kontraktů](kontrakty.md) ověřte před výpočtem pozice příkazem `kontrakty`. S výklady lze přes
-`porovnej` a `zprava` porovnat i [více let](kontrakty.md#přelom-let). Zkuste třeba tento postup.
-
-<!-- overit -->
-```bash
-./berne kontrakty examples/scenare/premie.md --striktni
-./berne porovnej examples/scenare/premie.md --vyklady --ucel dan --obe-korekce --striktni
-./berne zprava examples/scenare/premie.md --vyklady --ucel dan --html
-```
+Možné postupy u zápočtu, derivátů a kontraktů porovná `vyklady`. Totéž umějí s volbou `--vyklady` příkazy `porovnej`,
+`zprava` a `snimek vytvor`. Postup s příklady najdete ve [scénářích](scenare.md#porovnání-výkladů), u
+[kontraktů](kontrakty.md#porovnání-dopadu-na-daň) a při [přelomu let](kontrakty.md#přelom-let).
 
 ## Všechny příkazy a volby
 

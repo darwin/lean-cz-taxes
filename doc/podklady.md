@@ -159,9 +159,8 @@ Dva soubory porovnáte i bez sestaveného modelu.
 
 ### Snímek porovnání výkladů
 
-Pro [porovnání výkladů](scenare.md#porovnání-výkladů) můžete uchovat všechny větve i bez uložené
-volby v plánu. U zápočtu se uloží také přesné úhrny a seznam výkladů se stejnými částkami.
-Následující příkazy předpokládají existující soukromý adresář.
+Snímek [porovnání výkladů](scenare.md#porovnání-výkladů) uchová všechny větve i bez uložené volby v plánu. Následující
+příkazy předpokládají existující soukromý adresář.
 
 ```bash
 ./berne snimek vytvor examples/scenare/vyklady.md --vyklady --obe-korekce --ucel dan --striktni --vystup ~/moje-dane/vyklady.json
@@ -173,11 +172,9 @@ Přepočet funguje bez původních souborů. Při porovnání dvou takových sn�
 otázka, výklad a režim korekcí. V oddílu „Použité výklady“ uvidíte i změnu revize, vymezení skupiny
 nebo původu volby při stejné dani. Přepočet nedostupného výkladu původní doklad nezmění.
 
-V [plánu s firmami](propojene-scenare.md#změní-výklad-výběr-firmy) přidejte k `snimek vytvor --vyklady`
-stejný `--pruzkum` a případně `--obe-korekce`. Snímek zahrnuje i firemní výsledky, převody
-a [výběr podle cíle](vystup.md#jak-číst-porovnání-výkladů). Změny vítězů najdete v `prehled`.
-Při návratu můžete doplnit jen volbu u osoby a původní snímek ověřit bez zdrojových souborů.
-Postup ukazuje [rozhovor o výběru firmy](../examples/rozhovory.md#0024--změní-výklad-výběr-firmy).
+V [plánu s firmami](propojene-scenare.md#změní-výklad-výběr-firmy) přidejte k `snimek vytvor --vyklady` stejný
+`--pruzkum` a případně `--obe-korekce`. Snímek pak zahrnuje i firemní výsledky, převody a výběr podle cíle. Změny vítězů
+najdete v `prehled`. Postup ukazuje [rozhovor o výběru firmy](../examples/rozhovory.md#0024--změní-výklad-výběr-firmy).
 Do řady let nelze převzít snímek porovnání ani roční variantu se skupinami.
 
 ### Co ve snímku zůstane

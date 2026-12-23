@@ -231,10 +231,8 @@ prozkoumej "Výplata" z "Bez výplaty"
   Náklady na mzdy, letošní zisk a schopnost rozdělit zisk posuzujte zvlášť.
 - Investice, tok mimo automatické příjmy i uloženou volbu udržte shodné. Změnu výpisu nebo částek opcí
   nejdřív promítněte do společného základu nového porovnání.
-- Použijte `--ucel tok` nebo výchozí `auto`. Základ a tři kandidáti při dvou výkladech a dvou režimech
-  korekcí znamenají 4 × 2 × 2 = 16 kombinací. Limit je 1 024. Při překročení zúžte výběr.
-- Pro výpočet jedné uložené volby nahraďte `vyklady` příkazem `spocitej` a vynechte `--obe-korekce`.
-  Pro návrat uložte celý [snímek porovnání](podklady.md#snímek-porovnání-výkladů).
+- Použijte `--ucel tok` nebo výchozí `auto`. Do limitu 1 024 kombinací se počítají i výklady a režimy korekcí, zde tedy
+  4 × 2 × 2 = 16. [Uložení a návrat](podklady.md#snímek-porovnání-výkladů)
 
 Na výkladu může záležet i při stejném pořadí toků. Při mzdách 100 000 a 128 500 Kč místo 50 000 a 70 000 Kč
 zvýšení mzdy přidá společně 251 016 Kč a odděleně 248 760 Kč. V první větvi vyhrává mzda A s nulovou
