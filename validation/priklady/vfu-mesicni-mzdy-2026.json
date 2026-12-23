@@ -28,7 +28,7 @@
       "obdobiModelu": 2026,
       "nazev": "Mzda 25 348 Kč se slevou na poplatníka",
       "url": "https://cit.vfu.cz/ekonomika/cviceni/2%20CVICENI%20DAN%20z%20PRIJMU%20_s%20vysledky.pdf#page=34",
-      "popis": "Čistá mzda zaměstnance s prohlášením.",
+      "popis": "Čistá mzda zaměstnance s prohlášením. Cvičení jsme četli v prohlížeči, přímé stažení PDF web přesměruje na kontrolní stránku.",
       "varianta": {"mzdyPoMesicich": [{"mesic": 1, "hrubaMzda": 25348}]},
       "zadano": {"mzda": 25348},
       "hodnoty": {"mzda": 25348, "zakladZalohy": 25400, "zaloha": 3810, "zalohaPoSlevach": 1240, "pojistne": 2941, "cistaMzda": 21167}

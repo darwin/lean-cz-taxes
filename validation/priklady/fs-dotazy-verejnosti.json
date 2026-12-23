@@ -100,6 +100,10 @@
     {
       "nazev": "Č. 126, 171, 264, 276 a odpovědi k hlášení zaměstnavatele",
       "duvod": "Počítání doby vlastnictví po zůstaviteli, ocenění předškolního zařízení, limit volnočasových benefitů, věk dítěte ani údaje jednotného měsíčního hlášení model neposuzuje, příslušné nároky přebírá ze vstupu."
+    },
+    {
+      "nazev": "Ostatní odpovědi z databáze",
+      "duvod": "Dne 11. 12. 2026 jsme prošli všech 187 odpovědí k dani z příjmů fyzických osob. Zbývající nemají číselný závěr, nebo popisují pravidla, která model nepočítá."
     }
   ]
 }

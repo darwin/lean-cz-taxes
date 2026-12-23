@@ -60,7 +60,7 @@
     },
     {
       "nazev": "Vedlejší činnost přesně na hranici roku 2025",
-      "popis": "V oddílu B byla zvolena jen vedlejší činnost a celý rok. Na řádku 20 je syntetický základ. Dobrovolná účast, slevy a zaplacené zálohy nebyly zadány.",
+      "popis": "V oddílu B byla zvolena jen vedlejší činnost a celý rok. Na řádku 20 je syntetický základ. Dobrovolná účast, slevy a zaplacené zálohy nebyly zadány. Zadání ČSSZ pro programátory vztahuje na str. 5 rozhodnou částku z řádku 27 k řádku 25. Formulář i model posuzují daňový základ na řádku 20.",
       "obdobi": 2025,
       "overeno": "2026-12-09",
       "obdobiModelu": 2025,
@@ -110,7 +110,7 @@
     },
     {
       "nazev": "Zaměstnání korunu pod maximem",
-      "popis": "Celoroční hlavní činnost. Řádek 29 se zadal ručně, určený základ na řádku 28 doplnil formulář.",
+      "popis": "Celoroční hlavní činnost. Řádek 29 se zadal ručně, určený základ na řádku 28 doplnil formulář. Maximum 2 234 726 Kč v zadání ČSSZ pro programátory (str. 8, řádek 28) je překlep, formulář počítá s 2 234 736 Kč.",
       "obdobi": 2025,
       "overeno": "2026-12-12",
       "obdobiModelu": 2025,

@@ -1,0 +1,29 @@
+{
+  "zdroj": {
+    "druh": "zkouska",
+    "nazev": "ACCA, Taxation – Czech (TX-CZE), zpráva zkoušejícího za červen 2026, registrace k DPH",
+    "url": "https://www.accaglobal.com/content/dam/acca/global/PDF-students/acca/f6/examreports/tx_cze_examiner_report_j26.pdf#page=4"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "tuzemsko": {"nazev": "Domestic services"},
+    "slovensko": {"nazev": "Service to a business entity located in Slovakia"},
+    "platce": {"nazev": "Date by which Olena s.r.o. should have become a VAT payer", "model": "registrace.platceOd"}
+  },
+  "priklady": [
+    {
+      "nazev": "Example 2: služba pro slovenskou firmu a obrat k registraci",
+      "popis": "Tuzemské služby za 1 800 000 Kč do října a 400 000 Kč 25. 11. 2025 překročí jen nižší hranici. Prosincová služba za 500 000 Kč pro firmu ze Slovenska do obratu nevstupuje. Kdyby se započítala, vyšlo by plátcovství už od 16. 12. 2025, tedy nesprávná odpověď B. Tržby za únor až říjen zadáváme k 31. 10., slovenské DIČ je zvolené.",
+      "obdobi": 2025,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2025,
+      "vstup": {"rok": 2025, "keDni": "2025-12-31", "prodeje": [
+        {"id": "doRijna", "druh": "sluzba", "datum": "2025-10-31", "cena": 1800000, "sDani": false, "sazba": 21, "zarazeni": "Poradenství", "puvod": "Zadání zkoušky"},
+        {"id": "listopad", "druh": "sluzba", "datum": "2025-11-25", "cena": 400000, "sDani": false, "sazba": 21, "zarazeni": "Poradenství", "puvod": "Zadání zkoušky"},
+        {"id": "slovensko", "druh": "sluzba", "odberatel": "registrovanyVEu", "dic": "SK1234567890", "plneni": "sluzbaPodleOdberatele", "datum": "2025-12-15", "cena": 500000}
+      ]},
+      "zadano": {"tuzemsko": 2200000, "slovensko": 500000},
+      "hodnoty": {"tuzemsko": 2200000, "slovensko": 500000, "platce": "2026-01-01"}
+    }
+  ]
+}

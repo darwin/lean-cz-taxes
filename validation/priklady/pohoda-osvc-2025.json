@@ -55,7 +55,7 @@
     },
     {
       "nazev": "Příklad 3, tabulka A",
-      "popis": "Narození dítěte 13. července, bez přerušení podnikání. Červenec se počítá jako vedlejší činnost, zdravotní minimum odpadá od srpna.",
+      "popis": "Narození dítěte 13. července, bez přerušení podnikání. Červenec se počítá jako vedlejší činnost, zdravotní minimum odpadá od srpna. Článek zaokrouhluje až součet obou vyměřovacích základů, model každou část zvlášť. Na výsledek to tady nemá vliv.",
       "obdobi": 2025,
       "overeno": "2026-12-12",
       "obdobiModelu": 2025,
@@ -65,7 +65,7 @@
     },
     {
       "nazev": "Příklad 3, tabulka B",
-      "popis": "Narození dítěte 13. července, bez přerušení podnikání. Červenec se počítá jako vedlejší činnost, zdravotní minimum odpadá od srpna.",
+      "popis": "Narození dítěte 13. července, bez přerušení podnikání. Červenec se počítá jako vedlejší činnost, zdravotní minimum odpadá od srpna. Článek zaokrouhluje až součet obou vyměřovacích základů, model každou část zvlášť. Na výsledek to tady nemá vliv.",
       "obdobi": 2025,
       "overeno": "2026-12-12",
       "obdobiModelu": 2025,

@@ -17,7 +17,8 @@
     "zalohaZacinajici": {"nazev": "Minimální měsíční záloha pro začínající OSVČ", "model": "duchodove: zaloha 1"},
     "odmena": {"nazev": "Měsíční odměna z dohody o provedení práce"},
     "rozhodnyPrijemDohody": {"nazev": "Rozhodný příjem pro dohodu o provedení práce"},
-    "ucastDohody": {"nazev": "Účast na pojištění z dohody o provedení práce", "model": "DPP 1/1: ucast"}
+    "ucastDohody": {"nazev": "Účast na pojištění z dohody o provedení práce", "model": "DPP 1/1: ucast"},
+    "rozhodnyPrijemZamestnance": {"nazev": "Rozhodný příjem podmiňující účast zaměstnanců", "model": "mzdy: rozhodny prijem DPC"}
   },
   "priklady": [
     {
@@ -99,13 +100,18 @@
       "varianta": {"dpp": [{"platce": 1, "mesic": 1, "odmeny": [12500], "prohlaseni": false}]},
       "zadano": {"odmena": 12500},
       "hodnoty": {"odmena": 12500, "rozhodnyPrijemDohody": 12500, "ucastDohody": "ano"}
+    },
+    {
+      "obdobi": 2027,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2027,
+      "nazev": "Rozhodný příjem zaměstnance",
+      "popis": "Účast vzniká, když příjem v kalendářním měsíci rozhodné částky dosáhne. Lednovou dohodu o pracovní činnosti za 5 000 Kč jsme zvolili.",
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "dpc", "prohlaseni": false, "castka": 5000, "sjednano": null}]}},
+      "hodnoty": {"rozhodnyPrijemZamestnance": 5000}
     }
   ],
   "mimoModel": [
-    {
-      "nazev": "Rozhodný příjem zaměstnance 5 000 Kč",
-      "duvod": "Zaměstnání malého rozsahu model nepočítá."
-    },
     {
       "nazev": "Nemocenské pojištění OSVČ, dobrovolné důchodové pojištění, redukční hranice a výměry důchodů",
       "duvod": "Nemocenské a dobrovolné pojištění ani dávky model nepočítá."
