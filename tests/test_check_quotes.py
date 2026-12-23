@@ -46,6 +46,10 @@ class StatedValuesTests(unittest.TestCase):
             ("nejméně 50 % daňového základu před rokem 2024 a od roku 2024 55 % daňového základu", {50, 55}),
             # Hodiny jsou hodnotou jen v uryvku bez jineho cisla.
             ("překročí v kalendářním měsíci 138 hodin", {138}),
+            # Cele cislo v bunce tabulky je hodnotou jen za slovnim popisem.
+            ("01 | Zemědělství | 7 02 | Lesnictví", {7}),
+            ("55 | Ubytování | 4,2 60-64 | Doprava", {Fraction(21, 5)}),
+            ("05 | Rybolov", set()),
             ("minimální mzda pro 40 hodin týdně činí 134,40 Kč za hodinu", {Fraction(672, 5)}),
         ]
         for text, expected in cases:

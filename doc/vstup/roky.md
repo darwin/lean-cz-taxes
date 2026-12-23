@@ -106,6 +106,8 @@ Pouhé doplnění staršího zisku do ročního souboru by ještě nezohlednilo 
 - **Starší zisk firmy** vychází z `nerozdeleno` po rozhodnutí, **zisk fondu** ze `zbyvaZisk`.
   Nový roční výsledek se automaticky nepřičítá. Ostatní majetek fondu pokračuje po zdrojích
   `majetek.<id>.zustatek`. Chybí-li známý konečný stav, doložte novou počáteční hodnotu.
+- **[Úrazové pojištění](../propojene-scenare.md#úrazové-pojištění-zaměstnanců) firmy** za I. čtvrtletí převezme základ za poslední čtvrtletí předchozího
+  roku. Pokud firma tehdy nikoho nezaměstnávala, počítá se jako nový zaměstnavatel. Vlastní údaj má přednost.
 - **Rozhodnutí o rozdělení** si do výplaty zachová příjemce i částky. Při vlastním zápisu stejného
   rozhodnutí musí zbývající platby souhlasit. Už vyplacený podíl může mít
   [otevřenou kontrolu držby](../fond-a-holding.md#kontrola-v-dalším-roce).

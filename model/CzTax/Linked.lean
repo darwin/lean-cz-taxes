@@ -1,6 +1,7 @@
 import CzTax.Epo
 import CzTax.Linked.People
 import CzTax.Linked.Remittances
+import CzTax.Linked.Accident
 import CzTax.Linked.Trusts
 import CzTax.Linked.Vat
 import CzTax.Linked.International
@@ -59,7 +60,8 @@ def evaluate (p : Plan) (params : Params) (forms : Bool) (cache : Cache) (view :
   for firm in firms do
     let o ← p.get firm.id
     let staff := costs.filter (·.firm == firm.id)
-    let (cost, change, months) ← payroll o staff
+    let (premium, insured) ← accident p.year o staff
+    let (cost, change, months) ← payroll o staff premium
     let remitted ← remittances p params o staff
     let incoming := receipts payments firm.id
     let impact ← vatAdjustment books firm.id
@@ -74,7 +76,7 @@ def evaluate (p : Plan) (params : Params) (forms : Bool) (cache : Cache) (view :
       | [one] => (who, one.json)
       | _ => (who, Json.mkObj [("platby", toJson (list.map Transfer.json)), ("hrube", toJson (list.map (·.gross)).sum),
           ("srazka", toJson ((list.mapM Transfer.withheld).map List.sum))])
-    let row := Json.mkObj (details ++ months ++ remitted ++ ledgerFields books firm.id ++ cash incoming ++ [("dopadEvidence", toJson impact), ("naklad", toJson cost),
+    let row := Json.mkObj (details ++ months ++ remitted ++ insured ++ ledgerFields books firm.id ++ cash incoming ++ [("dopadEvidence", toJson impact), ("naklad", toJson cost),
       ("vyplaceno", toJson (firm.amount + extra)), ("nerozdeleno", toJson (firm.retained - extra)),
       ("kontrolyDrzby", ← holdingChecks p o firm.id),
       ("ostatnimHrube", toJson firm.others), ("platby", toJson firm.schedule), ("prijemci", Json.mkObj recipients)])

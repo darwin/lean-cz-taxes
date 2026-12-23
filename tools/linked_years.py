@@ -157,6 +157,21 @@ def balances(kind, old, target, prior, annotations, key, record):
         balance(updated, "zustatek", f"majetek.{item}.zustatek", amount)
 
 
+def accident_base(old, target, record):
+    """Pojisteni odpovednosti za I. ctvrtleti vychazi ze zakladu za posledni ctvrtleti predchoziho roku."""
+    policy = objects(target, "urazovePojisteni")
+    if not policy or "urazovePojisteni" not in old:
+        return
+    base = old["urazovePojisteni"]["zaklady"][3]
+    field, value = ("novyZamestnavatel", True) if base is None else ("zakladMinulehoCtvrtleti", base)
+    given = next((key for key in ("zakladMinulehoCtvrtleti", "novyZamestnavatel") if key in policy), None)
+    if given:
+        record("urazovePojisteni." + given, policy[given], "základ za IV. čtvrtletí", "zadano", predchozi=base)
+    else:
+        policy[field] = value
+        record("urazovePojisteni." + field, value, "základ za IV. čtvrtletí")
+
+
 def carry(previous, data, entry, pending, annotations):
     source = previous["vysledek"]
     variant = source["varianty"][0]
@@ -199,6 +214,7 @@ def carry(previous, data, entry, pending, annotations):
             if kind == "firma":
                 decisions(prior, target, year, record)
                 controls(old, target, year, record)
+                accident_base(old, target, record)
             balances(kind, old, target, prior, annotations, key, record)
             company_tax(old, target, prior, year, record)
     return transfers, notes, later

@@ -1,0 +1,32 @@
+{
+  "zdroj": {"druh": "vyuka", "nazev": "Portál POHODA, Zákonné pojištění odpovědnosti za pracovní úrazy", "url": "https://portal.pohoda.cz/zakon-a-pravo/pracovni-pravo/zakonne-pojisteni-odpovednosti-za-pracovni-urazy/"},
+  "prikaz": "propojene",
+  "radky": {
+    "treti": {"nazev": "Splatnost pojistného za III. čtvrtletí", "model": "firmy.podnik.urazovePojisteni.platby[0].splatnost.den"},
+    "ctvrte": {"nazev": "Splatnost pojistného za IV. čtvrtletí", "model": "firmy.podnik.urazovePojisteni.platby[1].splatnost.den"},
+    "minimum": {"nazev": "Pojistné za čtvrtletí bez vyměřovacího základu", "model": "firmy.podnik.urazovePojisteni.platby[0].castka"}
+  },
+  "priklady": [
+    {
+      "nazev": "První zaměstnanec od 1. 9. 2023",
+      "popis": "Web bez stránkování, oddíl Příklad. Obě platby vycházejí ze základu za září. Mzdu a sazbu článek neuvádí, volíme je.",
+      "obdobi": 2023,
+      "obdobiModelu": 2023,
+      "overeno": "2026-12-24",
+      "hodnoty": {"treti": "2023-10-31", "ctvrte": "2023-10-31"},
+      "vstup": {"druh": "propojeny", "rok": 2023, "subjekty": {"podnik": {"druh": "firma", "nazev": "Firma"}}, "varianty": [{"nazev": "Pojištění", "udaje": {"podnik": {"starsiZisk": 0, "vyplataZisku": 0, "urazovePojisteni": {"sazbaPromile": 5.6, "dalsiZamestnanci": [{"mesice": [9, 10, 11, 12], "zaklad": 30000}]}}}}]}
+    },
+    {
+      "nazev": "Jen dohody bez účasti na nemocenském pojištění",
+      "popis": "Web bez stránkování, závěr oddílu Sazby pojistného. Pojistné činí 100 Kč za čtvrtletí, není-li žádný jiný zaměstnanec. Sazbu volíme, na minimum nemá vliv.",
+      "obdobi": 2023,
+      "obdobiModelu": 2023,
+      "overeno": "2026-12-24",
+      "hodnoty": {"minimum": 100},
+      "vstup": {"druh": "propojeny", "rok": 2023, "subjekty": {"podnik": {"druh": "firma", "nazev": "Firma"}}, "varianty": [{"nazev": "Pojištění", "udaje": {"podnik": {"starsiZisk": 0, "vyplataZisku": 0, "urazovePojisteni": {"sazbaPromile": 5.6, "zakladMinulehoCtvrtleti": 0, "dalsiZamestnanci": [{"mesice": [1, 2, 3], "zaklad": 0}]}}}}]}
+    }
+  ],
+  "mimoModel": [
+    {"nazev": "Pojistné plnění a přihláška k pojištění", "duvod": "Článek popisuje i hlášení úrazu a registraci zaměstnavatele, model počítá jen pojistné."}
+  ]
+}

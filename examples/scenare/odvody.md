@@ -2,7 +2,8 @@
 
 Pekárna zaměstnává Danu, Petra a na zkrácený úvazek Lenku. Dana je pojištěná u VZP, Petr od července přešel ke ČPZP.
 Lenka vychovává tři děti a zaměstnavatel jí s výplatou posílá daňový bonus. Za leden už pekárna platby odeslala, u
-sociálního pojistného omylem sečetla dvě zvlášť zaokrouhlené částky. Jména, částky i platby jsou smyšlené.
+sociálního pojistného omylem sečetla dvě zvlášť zaokrouhlené částky. Každé čtvrtletí platí také zákonné pojištění
+odpovědnosti, první platba vychází ze mzdových základů za říjen až prosinec 2025. Jména, částky i platby jsou smyšlené.
 
 ```berne
 verze 1
@@ -49,6 +50,8 @@ firma pekarna Pekárna
     mzda.petr = 36 001 Kč
     mzda.lenka = 24 000 Kč
     rozpisOdvodu = ano
+    urazovePojisteni.okec = "15.81"
+    urazovePojisteni.zakladMinulehoCtvrtleti = 290 000 Kč
 
 varianta Zkrácený úvazek
     pekarna.uhrazeneOdvody = [

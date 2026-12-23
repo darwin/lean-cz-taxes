@@ -1,5 +1,14 @@
 # Změny pro uživatele
 
+## 24. prosince 2026
+
+### Úrazové pojištění zaměstnanců
+
+- Firma v propojeném plánu může zadat `urazovePojisteni` s kódem převažující činnosti nebo přímo sazbou. Výstup rozepíše
+  čtvrtletní pojistné se splatností a zahrne ho do nákladu i daně firmy. Čistá mzda se nemění, dosavadní scénáře
+  počítají totéž. [Jak pojištění zadat](doc/propojene-scenare.md#úrazové-pojištění-zaměstnanců)
+- Příkaz `terminy` vrací v `urazovePojisteni` splatnost za každé čtvrtletí.
+
 ## 23. prosince 2026
 
 ### Měsíční odvody zaměstnavatele

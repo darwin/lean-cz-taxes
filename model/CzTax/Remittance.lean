@@ -1,4 +1,5 @@
 import CzLaw.SocialniPojistne.Zamestnanec.Remittance
+import CzLaw.UrazovePojisteni.Zamestnavatel.Model
 import CzLaw.Zdp.Mzdy.Remittance
 import CzLaw.ZdravotniPojistne.Zamestnanec.Remittance
 import CzTax.Input
@@ -34,5 +35,9 @@ def RemittanceKind.dueJson (k : RemittanceKind) (p : Params) (month : Nat) (extr
       (if p.period.from2027 then "§ 38hb" else "§ 38h odst. 10") extra
   | .withholding => deadlineJson (CzLaw.Zdp.Mzdy.wageWithholdingDue p.year month) ``CzLaw.Zdp.Mzdy.wageWithholdingDue
       "§ 38d odst. 3" extra
+
+/-- Splatnost ctvrtletniho pojisteni odpovednosti zamestnavatele. -/
+def accidentDueJson (due : CzLaw.DanovyRad.Deadlines.Deadline) (extra : List (String × Json) := []) : Json :=
+  deadlineJson due ``CzLaw.UrazovePojisteni.Zamestnavatel.dueDay "§ 12 odst. 3 vyhlášky č. 125/1993 Sb." extra
 
 end CzTax

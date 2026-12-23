@@ -104,10 +104,26 @@ def remittances(key, report, detail=False):
             yield f"{line} · uhrazeno {money(p['uhrazeno'])} · {state} {money(abs(p['rozdil']))}"
 
 
-def remittance_summary(result, row):
+def accident(key, report, detail=False):
+    """Pojisteni odpovednosti firmy za rok a na zadost jednotliva ctvrtleti se splatnosti."""
+    rate = str(display(report["sazbaPromile"])).replace(".", ",")
+    yield f"{key} · úrazové pojištění za rok {money(report['zaRok'])} · sazba {rate} ‰"
+    for p in report["platby"] if detail else ():
+        yield (f"{key} · {p['ctvrtleti']}. čtvrtletí · úrazové pojištění {money(p['castka'])} · "
+               f"ze základu {money(p['zaklad'])} · do {p['splatnost']['den']}")
+
+
+def employer_lines(key, firm, detail=False):
+    if "mzdoveOdvody" in firm:
+        yield from remittances(key, firm["mzdoveOdvody"], detail)
+    if "urazovePojisteni" in firm:
+        yield from accident(key, firm["urazovePojisteni"], detail)
+
+
+def employer_summary(result, row):
     for key in result["vyber"]:
-        if report := row.get("firmy", {}).get(key, {}).get("mzdoveOdvody"):
-            yield from remittances(key, report)
+        if firm := row.get("firmy", {}).get(key):
+            yield from employer_lines(key, firm)
 
 
 def transfers(row, detail=False):
@@ -151,8 +167,7 @@ def transfers(row, detail=False):
                 staff = ", ".join(f"{who} {money(amount)}" for who, amount in m["mzdy"].items())
                 yield (f"{key} · {m['mesic']}. měsíc · {staff} · sociální firmy {money(m['socialniFirmy'])} · "
                        f"zdravotní firmy {money(m['zdravotniFirmy'])} · náklad {money(m['naklad'])}")
-        if "mzdoveOdvody" in firm:
-            yield from remittances(key, firm["mzdoveOdvody"], detail)
+        yield from employer_lines(key, firm, detail)
     for key, info in {**row["osoby"], **row["firmy"]}.items():
         if info.get("dph") is not None:
             state = "již zahrnuto" if info["dphZahrnuto"] else "přeneseno do výpočtu"
@@ -247,7 +262,7 @@ def compact(term, result, command):
     headers = ["Č.", "Varianta"] + (["Proti"] if command == "diff" else [])
     headers += [("Δ " if command == "diff" else "") + k for k in keys]
     blocks.append(term.table(headers, rows, right=range(2, len(headers))))
-    blocks.extend("\n".join(term.line(line) for line in (f"{v['nazev']} · {text}" for text in remittance_summary(result, v)))
+    blocks.extend("\n".join(term.line(line) for line in (f"{v['nazev']} · {text}" for text in employer_summary(result, v)))
                   for v in result["varianty"])
     blocks.extend([notices(term, control), term.line("Další částky, změny a převody zobrazí --detail.", "dim")])
     return "\n\n".join(filter(None, blocks))
@@ -338,7 +353,7 @@ def text(result, command, detail=False):
             if command in ("show", "report") or detail or "skupinaFirem" in row:
                 lines.extend("  " + line for line in transfers(row, detail or command == "report"))
             else:
-                lines.extend("  " + line for line in remittance_summary(result, row))
+                lines.extend("  " + line for line in employer_summary(result, row))
     if command == "check":
         questions = {i["subjekt"]: PURPOSES[i["ucel"]][1] for i in result["kontrola"]["polozky"]}
         lines.extend(f"{k} · {q}" for k, q in questions.items())

@@ -59,10 +59,10 @@ citace nebo věty přehledy obnoví `python3 -BEs tools/external_cases.py --writ
 | formulář | 24 | 155 | 1281 | 1112 | 37 | 4 |
 | úřední příklad | 22 | 194 | 474 | 415 | 1 | 17 |
 | zkouška | 5 | 17 | 66 | 64 | 1 | 8 |
-| výuka | 18 | 55 | 251 | 237 | 19 | 6 |
-| **celkem** | **69** | **421** | **2072** | **1828** | **58** | **35** |
+| výuka | 22 | 61 | 398 | 384 | 24 | 7 |
+| **celkem** | **73** | **427** | **2219** | **1975** | **63** | **36** |
 
-Z 541 deklarací s oporou pravidla se varianty vnějších případů dotknou 409.
+Z 555 deklarací s oporou pravidla se varianty vnějších případů dotknou 422.
 Z 185 druhů řádků tabulky porovnávají případy 114.
 
 <details>
@@ -103,6 +103,7 @@ Z 185 druhů řádků tabulky porovnávají případy 114.
 | [ČSSZ, slevy na pojistném včetně otázek a odpovědí, aktualizováno 15. 4. 2026](https://www.cssz.gov.cz/slevy-na-pojistnem) | úřední příklad | `dpfo` | 24 | 32 | 0 | [cssz-slevy-na-pojistnem.json](../validation/priklady/cssz-slevy-na-pojistnem.json) |
 | [ČSSZ, údaje důchodového a nemocenského pojištění pro rok 2027 (zveřejněno 9. 12. 2026)](https://www.cssz.gov.cz/web/cz/uvod/-/asset_publisher/GQ48v1KeNe0J/content/id/3375422) | úřední příklad | `dpfo` | 9 | 21 | 0 | [cssz-udaje-2027.json](../validation/priklady/cssz-udaje-2027.json) |
 | [DAUČ, Kdy se podává souhrnné hlášení (12. 3. 2025), příklady 3 a 4 na služby pro firmy z EU](https://www.dauc.cz/clanky/14889/kdy-se-podava-souhrnne-hlaseni) | výuka | `dph` | 2 | 6 | 0 | [dauc-souhrnne-hlaseni-2025.json](../validation/priklady/dauc-souhrnne-hlaseni-2025.json) |
+| [Daňová a hospodářská kartotéka, Kdo, kdy a komu má uhradit zákonné pojištění odpovědnosti zaměstnavatele?](https://www.dauc.cz/clanky/3557/kdo-kdy-a-komu-ma-uhradit-zakonne-pojisteni-odpovednosti-zamestnavatele) | výuka | `propojene` | 2 | 3 | 0 | [dauc-urazove-pojisteni.json](../validation/priklady/dauc-urazove-pojisteni.json) |
 | [Portál POHODA, DPČ s doplatkem do minima, výpočet v roce 2021](https://firmy.pohoda.cz/dane-ucetnictvi-mzdy/mzdy-a-prace/dohody-o-provedeni-prace-a-pracovni-cinnosti-v-roc/) | výuka | `dpfo` | 1 | 4 | 0 | [dpc-2021.json](../validation/priklady/dpc-2021.json) |
 | [E15, zdanění dohody o pracovní činnosti v roce 2023, příklady přivýdělku, důchodce a podnikatelky](https://www.e15.cz/finexpert/danove-priznani/zdaneni-dohody-o-pracovni-cinnosti-v-roce-2023-v-prikladech-1394030) | výuka | `dpfo` | 3 | 8 | 0 | [dpc-2023.json](../validation/priklady/dpc-2023.json) |
 | [Portál POHODA, dohody konané mimo pracovní poměr, příklady 1 a 2](https://portal.pohoda.cz/dane-ucetnictvi-mzdy/mzdy-a-prace/dohody-konane-mimo-pracovni-pomer/) | výuka | `dpfo` | 4 | 14 | 0 | [dpp-2020.json](../validation/priklady/dpp-2020.json) |
@@ -126,6 +127,7 @@ Z 185 druhů řádků tabulky porovnávají případy 114.
 | [Generální finanční ředitelství, informace ke změně výše limitu úhrnné částky úroků z úvěrů na bydlení](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace-ke-zmene-vyse-limitu-uhrnne-castky-uroku.pdf) | úřední příklad | `dpfo` | 5 | 5 | 0 | [gfr-uroky-z-uveru.json](../validation/priklady/gfr-uroky-z-uveru.json) |
 | [Komora daňových poradců ČR, kvalifikační zkoušky jaro 2025, příklad k dani z příjmů fyzických osob (pan Veselý), klíč řešení](https://zkousky-archive.kdpcr.cz/cs/sdilej-aktivitu/b617836-fd8c-47f4-935b-9cccf2c8431) | zkouška | `dpfo` | 5 | 20 | 0 | [kdp-zkousky-2025-jaro.json](../validation/priklady/kdp-zkousky-2025-jaro.json) |
 | [Komora daňových poradců ČR, kvalifikační zkoušky podzim 2025, příklad k dani z příjmů fyzických osob, klíč řešení](https://zkousky-archive.kdpcr.cz/cs/sdilej-aktivitu/1490edc-e722-4cdc-8834-44b70a7eb81) | zkouška | `dpfo` | 9 | 40 | 1 | [kdp-zkousky-2025-podzim.json](../validation/priklady/kdp-zkousky-2025-podzim.json) |
+| [Kooperativa, převodník kódů OKEČ a CZ-NACE se sazbami zákonného pojištění](https://www.koop.cz/file/edee/2026/03/OkecPrevodnikPDF.pdf) | výuka | `propojene` | 1 | 137 | 5 | [koop-sazby-okec.json](../validation/priklady/koop-sazby-okec.json) |
 | [Koordinační výbor GFŘ a KDP, zápis z 29. 4. 2026, příspěvek 625/30.04.25 k osvobození příjmů z úplatného převodu kryptoaktiv](https://financnisprava.gov.cz/assets/cs/prilohy/d-prispevky-kv-kdp/Zapis_KV_KDP_04_26.pdf#page=40) | úřední příklad | `dpfo` | 2 | 2 | 0 | [kv-kdp-2026-04-kryptoaktiva.json](../validation/priklady/kv-kdp-2026-04-kryptoaktiva.json) |
 | [Podvojné účetnictví v praxi, oddíly 10.3 a 10.4, výplata celého zisku majiteli](https://pfinvize.cz/edu/ucetnictvi#:~:text=Z%201%20000%20000%20K%C4%8D%20zisku) | výuka | `sro` | 1 | 5 | 0 | [pfinvize-zisk.json](../validation/priklady/pfinvize-zisk.json) |
 | [Podnikmag, Svěřenský fond pro podnikatele, modelová čísla pro plnění dceři](https://www.podnikmag.cz/sverensky-fond-podnikatel/#:~:text=Modelov%C3%A1%20%C4%8D%C3%ADsla) | výuka | `propojene` | 1 | 2 | 0 | [podnikmag-fond.json](../validation/priklady/podnikmag-fond.json) |
@@ -133,7 +135,9 @@ Z 185 druhů řádků tabulky porovnávají případy 114.
 | [Portál POHODA, Svěřenský fond v účetnictví a daních, výplata obmyšlenému](https://portal.pohoda.cz/dane-ucetnictvi-mzdy/ucetnictvi/sverenecky-fond-v-ucetnictvi-a-danich/#:~:text=Vybran%C3%A9%20%C3%BA%C4%8Detn%C3%AD%20z%C3%A1pisy) | výuka | `propojene` | 1 | 5 | 0 | [pohoda-fond.json](../validation/priklady/pohoda-fond.json) |
 | [Portál POHODA, povinné odvody SP a ZP podnikatele FO v příkladech, tabulky 1 až 3](https://portal.pohoda.cz/pro-podnikatele/jak-zacit-podnikat/povinne-odvody-sp-a-zp-podnikatele-fo-v-prikladech/) | výuka | `dpfo` | 6 | 36 | 0 | [pohoda-osvc-2025.json](../validation/priklady/pohoda-osvc-2025.json) |
 | [Portál POHODA, srážková daň z podílu na zisku pro fyzické osoby, příklad společníka A](https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dan-z-prijmu/srazkova-dan-z-podilu-na-zisku-pro-fyzicke-osoby/) | výuka | `sro` | 1 | 2 | 1 | [pohoda-srazka-podil.json](../validation/priklady/pohoda-srazka-podil.json) |
+| [Portál POHODA, Zákonné pojištění odpovědnosti za pracovní úrazy](https://portal.pohoda.cz/zakon-a-pravo/pracovni-pravo/zakonne-pojisteni-odpovednosti-za-pracovni-urazy/) | výuka | `propojene` | 2 | 3 | 0 | [pohoda-urazove-pojisteni.json](../validation/priklady/pohoda-urazove-pojisteni.json) |
 | [Poradce, Podíl na zisku, příklad Neuznané náklady závisí na výši podílu na zisku](https://www.i-poradce.cz/dokument/podil-na-zisku/165702#:~:text=Neuznan%C3%A9%20n%C3%A1klady) | výuka | `propojene` | 1 | 2 | 0 | [poradce-holding.json](../validation/priklady/poradce-holding.json) |
+| [Účetnictví GD, Daňový kalendář 2026, zákonné pojištění odpovědnosti zaměstnavatele](https://www.ucetnictvi-gd.cz/danovy-kalendar/2026/) | výuka | `terminy` | 1 | 4 | 0 | [ucetnictvi-gd-kalendar-2026.json](../validation/priklady/ucetnictvi-gd-kalendar-2026.json) |
 | [Veterinární univerzita Brno, cvičení k sociálnímu a zdravotnímu pojištění 2026, řešený příklad OSVČ](https://cit.vfu.cz/ekonomika/cviceni/4%20SOCA%20ZDRA%202026%20_studenti%20s%20vysledky.pdf#page=41) | výuka | `dpfo` | 2 | 9 | 1 | [vetuni-pojistne-osvc-2025.json](../validation/priklady/vetuni-pojistne-osvc-2025.json) |
 | [Veterinární univerzita Brno, Ekonomika, cvičení 2: daň z příjmů, měsíční mzdy pro rok 2026 s výsledky](https://cit.vfu.cz/ekonomika/cviceni/2%20CVICENI%20DAN%20z%20PRIJMU%20_s%20vysledky.pdf) | výuka | `dpfo` | 14 | 53 | 8 | [vfu-mesicni-mzdy-2026.json](../validation/priklady/vfu-mesicni-mzdy-2026.json) |
 | [Veterinární univerzita Brno, Ekonomika, cvičení 3: roční zúčtování za rok 2025 s výsledky](https://cit.vfu.cz/ekonomika/cviceni/3%20CVICENI%20ROCNI%20ZUCTOVANI%20_s%20vysledky.pdf) | výuka | `dpfo` | 5 | 52 | 1 | [vfu-rocni-zuctovani-2025.json](../validation/priklady/vfu-rocni-zuctovani-2025.json) |

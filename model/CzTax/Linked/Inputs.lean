@@ -27,7 +27,7 @@ def keys : String → List String
     ["volbaVykladu", "dph", "pouzeEvidence", "prohlaseniU", "slevyPojistneho", "pojistovna", "detiUPlatce", "rodice", "zahranicniDividenda", "dalsiTok", "broker", "tokBrokera"]
   | "firma" => ["dph", "vysledekPredMzdou", "starsiZisk", "vyplataZisku", "ucast", "rozhodnuti", "kontrolyDrzby", "dppo", "mzda", "zauctovaneMzdy", "rozhodnutoDne",
       "vyplacenoDne", "zaverkaDne", "rozhodnyDen", "vynosyZahrnuty", "primeNaklady", "prokazanaRezie",
-      "rozpisOdvodu", "uhrazeneOdvody"]
+      "rozpisOdvodu", "uhrazeneOdvody", "urazovePojisteni"]
   | "zahranicniSubjekt" => ["rezidence", "forma", "role", "klasifikace", "platby"]
   | "domacnost" => ["clenove", "clenstvi", "manzele", "deti", "spoluprace"]
   | "hypoteka" => ["domacnost", "dluznici", "uroky", "urokyMesicu", "uplatnuje", "obstaranoDne", "poradi", "mesice"]

@@ -824,6 +824,19 @@ Zahraniční podíl osoby vstupuje v roce 2020 do obecného základu, od roku 20
     č. 300/2020 Sb. Náklad i odvody jsou v plné výši.
   - Uhrazené částky se porovnávají za celé měsíce bez dne připsání. Penále, úrok z prodlení, vrácení přeplatku ani
     odvody z dohod nepočítáme.
+- [Úrazové pojištění](propojene-scenare.md#úrazové-pojištění-zaměstnanců) se počítá jen firmě, která ho zadá, a pouze ze
+  mzdových základů v plánu a v `dalsiZamestnanci`. Bez zadání v nákladu firmy chybí.
+  - **accident.code** · Sazbu vybírá nejpodrobnější skupina přílohy, do které kód OKEČ patří. Protektorování pneumatik
+    uvádí příloha pod kódem 24.12, v klasifikaci má 25.12. Model používá 25.12.
+  - **accident.hazardous** · Sazbu 10,5 ‰ pro práci s výbušninami, jedy nebo ve výškách z kódu neodvodíme. Pojišťovna ji
+    některým kódům přiřazuje paušálně, příloha je však nejmenuje. Zadejte ji přímo.
+  - **accident.cap** · Základ nesnižuje roční strop podle § 15a zákona č. 589/1992 Sb. Vyhláška přebírá jen
+    postup, kterým se základ určuje. Stejně postupuje pojišťovna.
+  - **accident.rounding** · Zaokrouhlení vyhláška neupravuje. Pojistné zaokrouhlujeme na celé koruny nahoru.
+  - **accident.due** · Splatnost připadající na víkend nebo svátek neposouváme ([otázka 22](otazky.md#22-splatnost-úrazového-pojištění-o-víkendu)).
+  - Pojištění se řídí měsíci. Čtvrtletí, ve kterém firma zaměstnávala jen část doby, se počítá celé.
+  - Zvýšení o 10 % za každý započatý měsíc prodlení nepočítáme. Odměna za samotný výkon funkce do základu nepatří
+    a plán ji nepočítá. Organizační složky státu pojištěné nejsou.
 - Firma je běžná česká s.r.o. s přímými účastmi bez cenného papíru. Přípustnost rozdělení zisku
   a způsob vypořádání zlomků dokládá uživatel. U neuvedených příjemců známe jen společnou hrubou částku.
   Účetní konsolidaci a kruhové účasti nepokrýváme.

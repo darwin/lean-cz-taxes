@@ -112,9 +112,10 @@ def insurerMonths (o : InputObj) : Except String (List (String × Months)) := do
     return parts
   | _ => throw s!"{o.path}.pojistovna: uveďte pojišťovnu nebo seznamy měsíců podle pojišťoven"
 
-def payroll (o : InputObj) (rows : List Pay) : Except String (Int × Int × Fields) := do
+/-- Rocni naklad na mzdy vcetne pojisteni odpovednosti `accident`, ktere se do mesicu nerozpada. -/
+def payroll (o : InputObj) (rows : List Pay) (accident : Int) : Except String (Int × Int × Fields) := do
   let mut months := #[]
-  let mut cost := 0
+  let mut cost := accident
   for m in [1:13] do
     let payments := rows.filter (·.insurance.month == m)
     if payments.isEmpty then continue

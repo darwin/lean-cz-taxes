@@ -270,6 +270,8 @@ def derived_sources(row, docs):
                 if "mzdoveOdvody" in row["firmy"][firm]:
                     link(f"firmy.{firm}.mzdoveOdvody", f"{firm}.mzda.{who}", f"{firm}.uhrazeneOdvody",
                          *(f"{who}.{field}" for field in ("prohlaseniU", "pojistovna", "detiUPlatce", "slevyPojistneho")))
+                if "urazovePojisteni" in row["firmy"][firm]:
+                    link(f"firmy.{firm}.urazovePojisteni", f"{firm}.mzda.{who}")
         if data.get(who, {}).get("zahranicniDividenda", {}).get("zahrnout"):
             link(prefix + "samostatnyZaklad", f"{who}.zahranicniDividenda")
             link(prefix + "zapocetZahranicniDane", f"{who}.zahranicniDividenda")
@@ -281,6 +283,10 @@ def derived_sources(row, docs):
         for loan, split in row["hypoteky"].items():
             if who in split["podily"]:
                 link(prefix + "odpocty.urokyPodilPoLimitu", loan)
+    for firm, info in row["firmy"].items():
+        if "urazovePojisteni" in info:
+            for target in ("naklad", "urazovePojisteni"):
+                link(f"firmy.{firm}.{target}", f"{firm}.urazovePojisteni")
     payments = {}
     for i, t in enumerate(row["prevody"]):
         payer, recipient = t["platce"], t["prijemce"]
@@ -306,6 +312,8 @@ REMITTED = ("CzLaw.SocialniPojistne.Zamestnanec.remittance", "CzLaw.SocialniPoji
             "CzLaw.Zdp.Mzdy.monthlyWithholding", "CzLaw.Zdp.Mzdy.advancePayments")
 REMITTANCE_NOTES = ("remittance.payroll-office", "remittance.shares", "remittance.insurer", "remittance.bonus",
                     "remittance.settlement", "remittance.health-shift")
+ACCIDENT = tuple("CzLaw.UrazovePojisteni.Zamestnavatel." + rule for rule in ("premium", "minimumPremium", "dueDay", "payment"))
+ACCIDENT_NOTES = ("accident.cap", "accident.rounding", "accident.due")
 
 
 def attach_receipts(result, evidence):
@@ -320,7 +328,7 @@ def attach_receipts(result, evidence):
     for trial in result["varianty"]:
         if trial.get("hypoteky"):
             requested.add("CzLaw.Zdp.Dpfo.legacyHousing")
-        for firm in chain(trial.get("firmy", {}).values(), trial.get("fondy", {}).values()):
+        for key, firm in chain(trial.get("firmy", {}).items(), trial.get("fondy", {}).items()):
             if firm["dan"] is not None:
                 rules.update(("linkedAssessment", "assess", "corporateRate", "corporateBase", "corporateRounding", "corporateTax"))
                 rules.update(("filing", "knownTax", "installments", "credited"))
@@ -335,6 +343,13 @@ def attach_receipts(result, evidence):
                 notes.update(REMITTANCE_NOTES)
                 if result["rok"] == 2020:
                     notes.add("remittance.waiver")
+            if insurance := firm.get("urazovePojisteni"):
+                requested.update(ACCIDENT)
+                requested.add(insurance["deklaraceSazby"])
+                notes.update(ACCIDENT_NOTES)
+                if "okec" in trial["udaje"][key]["urazovePojisteni"]:
+                    requested.add("CzLaw.UrazovePojisteni.Zamestnavatel.rateOf")
+                    notes.update(("accident.code", "accident.hazardous"))
             if firm.get("osvobozeno"):
                 rules.update(("holdingCosts", "indirectRate", "adjustment"))
         if trial.get("fondy"):

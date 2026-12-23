@@ -37,6 +37,7 @@ FLAT, HEALTH, PENSION = receipt.FLAT, receipt.HEALTH, receipt.PENSION
 DEADLINES = "CzLaw.DanovyRad.Deadlines."
 # Deklarace, o ktere se opiraji prikazy bez dokladu. Rocni vypocet je uvadi v dokladu sam.
 COMPANY = "CzLaw.Zdp.Dppo."
+ACCIDENT = "CzLaw.UrazovePojisteni.Zamestnavatel."
 DISTRIBUTION = "corporateRate corporateRounding corporateBase corporateTax dividendRate dividendWithholding"
 COMMAND_RULES = {
     "propojene": [],
@@ -238,10 +239,16 @@ def output_lookup(command, output, declared=None):
                 return path_value(row, path)
             if declared is not None and selector.endswith((".souvisejici", ".osvobozeno")):
                 declared.add(COMPANY + ("holdingCosts" if selector.endswith(".souvisejici") else "parentRelief"))
-        # Lhuta nese vlastni deklaraci, proto se dotcena pravidla ctou az u porovnane polozky.
+            if declared is not None and selector.endswith(".urazovePojisteni.sazbaPromile"):
+                declared.update(names([(ACCIDENT, "annex rateOf")]))
+            if declared is not None and ".urazovePojisteni.platby" in selector:
+                declared.update(names([(ACCIDENT, "payment")]))
+                if selector.endswith(".castka"):
+                    declared.update(names([(ACCIDENT, "premium minimumPremium")]))
+        # Lhuta i sazba nesou vlastni deklaraci, proto se dotcena pravidla ctou az u porovnane polozky.
         parent = path_value(data, selector.rpartition(".")[0]) if "." in selector else data
-        if declared is not None and isinstance(parent, dict) and "deklarace" in parent:
-            declared.add(parent["deklarace"])
+        if declared is not None and isinstance(parent, dict):
+            declared.update(parent[key] for key in ("deklarace", "deklaraceSazby") if key in parent)
         return path_value(data, selector)
     return lookup
 

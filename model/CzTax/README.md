@@ -19,6 +19,7 @@ Příkaz `berne-model propojene` v [Linked.lean](Linked.lean) rozbalí varianty 
 [Trusts.lean](Linked/Trusts.lean) sleduje role, zisk a jednotlivé zdroje ostatního majetku fondu.
 [People.lean](Linked/People.lean) sestaví zaměstnání, zavolá roční výpočet a vrátí plátcům náklady.
 [Remittances.lean](Linked/Remittances.lean) složí měsíční odvody firmy a porovná je s úhradami.
+[Accident.lean](Linked/Accident.lean) vybere sazbu úrazového pojištění a sečte čtvrtletní základy zaměstnanců.
 [Survey.lean](Linked/Survey.lean) ověří průzkum a rozvine nabídky nad stejným základem.
 [Decision.lean](Linked/Decision.lean) vybere nejnižší výplaty splňující cíl a dokazuje optimalitu společných vítězů.
 Z kořene repozitáře připravíte vstup příkazem `./berne preloz examples/scenare/spolecnik.md`.

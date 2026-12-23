@@ -17,10 +17,10 @@ from law_references import FOOTNOTE
 from model_cli import ROOT, law_quotes
 from source_batch import act_versions, manifest, version_dates
 
-# Cislo plati za hodnotu jen jako castka v Kc, procento, nasobek nebo desetinne cislo.
+# Cislo plati za hodnotu jen jako castka v Kc, procento, nasobek, desetinne cislo nebo cela bunka tabulky za popisem.
 # Cisla paragrafu, odstavcu a roku se tak za hodnotu nepocitaji.
 INTEGER = r"(?:\d{1,3}(?: \d{3})+|\d+)"
-STATED = re.compile(rf"(?<![\d,])(?:[-−+] ?)?{INTEGER}(?:,\d+|(?= ?(?:Kč|%|násob)))")
+STATED = re.compile(rf"(?<![\d,])(?:[-−+] ?)?{INTEGER}(?:,\d+|(?= ?(?:Kč|%|násob)))|(?<=[^\W\d] \| )\d+(?= \d|$)")
 # Pocet hodin plati, jen kdyz uryvek jinou hodnotu nema. Doprovazi totiz i castky, treba minimalni mzdu za 40 hodin tydne.
 HOURS = re.compile(rf"(?<![\d,]){INTEGER}(?= hodin)")
 # Nasobky a dily, ktere predpis pise slovem.

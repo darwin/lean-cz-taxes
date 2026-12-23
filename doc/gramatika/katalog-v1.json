@@ -70,7 +70,8 @@
     "mesic": {"json": "integer", "minimum": 1, "maximum": 12},
     "pocetMesicu": {"json": "integer", "minimum": 0, "maximum": 12},
     "den": {"json": "integer", "minimum": 1, "maximum": 31, "popis": "Den v příslušném měsíci."},
-    "hodiny": {"json": "number", "minimum": 0, "jednotka": "h", "desetinnychMist": 2}
+    "hodiny": {"json": "number", "minimum": 0, "jednotka": "h", "desetinnychMist": 2},
+    "promile": {"json": "number", "minimum": 0, "jednotka": "‰", "desetinnychMist": 2}
   },
   "znakProcenta": ["podilNaKapitalu", "podilNaZisku", "podilProcent", "sazba", "sazbaSmlouvy", "spravnaSazba"],
   "neprenasiSe": ["povinnePojistne", "pojistne.ulevaHlavniMesicu", "pojistne.ulevaVedlejsiMesicu", "pojistne.ulevaZdravotniMesicu", "broker", "drivejsiZtraty", "platbyDane", "rocniZuctovani", "tok", "osvc.prechod", "kapital.splaceni", "ostatni.derivaty", "ostatni.skupinyDerivatu", "ostatni.akcie", "ostatni.podily", "ostatni.nemovitosti", "ostatni.kryptoPrevody", "ostatni.prijateDary", "volbaVykladu", "prace.potvrzeni", "prace.vraceno", "pausalniRezim.zaplaceneZalohy", "pausalniRezim.oznamenePasmo", "pojistne.duchodoveZalohy", "pojistne.zdravotniZalohy"],
@@ -937,6 +938,7 @@
         "zauctovaneMzdy": {"typ": "kc", "vychozi": 0, "popis": "Při kladné částce vyplňte vysledekPredMzdou."},
         "rozpisOdvodu": {"typ": "priznak", "vychozi": false, "popis": "Při ano výstup rozepíše měsíční odvody firmy za všechny zaměstnance v plánu a jejich splatnost."},
         "uhrazeneOdvody": {"typ": {"seznam": "uhrazenyOdvod"}, "vychozi": [], "vyzaduje": ["rozpisOdvodu"], "popis": "Skutečné platby k porovnání. Odvod bez záznamu se neporovnává."},
+        "urazovePojisteni": {"typ": "urazovePojisteni", "priVynechani": "Pojistné v nákladu firmy chybí.", "popis": "Zákonné pojištění odpovědnosti zaměstnavatele za pracovní úrazy a nemoci z povolání."},
         "vynosyZahrnuty": {"typ": "priznak", "priVynechani": "Zahrnutí výnosů není doloženo.", "popis": "U přijatých výnosů určete, zda již vstoupily do výsledku."},
         "primeNaklady": {"typ": "kc", "priVynechani": "Přímé náklady držby nejsou doloženy."},
         "prokazanaRezie": {"typ": "kc", "priVynechani": "Nezadáno."},
@@ -962,6 +964,24 @@
         "mesic": {"typ": "mesic", "povinne": true, "popis": "Měsíc, za který se mzda zúčtovala. Nejde o měsíc platby."},
         "castka": {"typ": "kc", "povinne": true},
         "pojistovna": {"typ": "text", "hodnoty": ["vzp", "vozp", "cpzp", "ozp", "zpskoda", "zpmv", "rbp"], "priVynechani": "Nezadáno.", "povinneKdyz": {"druh": "zdravotni"}, "popis": "Pouze u zdravotního pojistného."}
+      }
+    },
+    "urazovePojisteni": {
+      "zdroj": "model/CzTax/Linked/Accident.lean",
+      "pravidlo": "Zadejte právě jeden z údajů okec a sazbaPromile.",
+      "pole": {
+        "okec": {"typ": "text", "priVynechani": "Vyžaduje sazbaPromile.", "vylucuje": ["sazbaPromile"], "popis": "Kód převažující činnosti podle OKEČ v uvozovkách, například 55 nebo 15.81. Kódy CZ-NACE mají jiné členění."},
+        "sazbaPromile": {"typ": "promile", "hodnoty": [2.8, 4.2, 5.6, 7, 8.4, 9.8, 10.5, 50.4], "priVynechani": "Vyžaduje okec.", "vylucuje": ["okec"], "popis": "Sazba z přílohy č. 2 vyhlášky č. 125/1993 Sb. Pro rizikové činnosti 10,5 je nutná."},
+        "zakladMinulehoCtvrtleti": {"typ": "kc", "priVynechani": "Povinné, pokud firma zaměstnává v I. čtvrtletí a není nový zaměstnavatel. V řadě let se přenese.", "vylucuje": ["novyZamestnavatel"], "popis": "Součet vyměřovacích základů všech zaměstnanců za říjen až prosinec předchozího roku."},
+        "novyZamestnavatel": {"typ": "priznak", "vychozi": false, "vylucuje": ["zakladMinulehoCtvrtleti"], "popis": "Ve IV. čtvrtletí předchozího roku firma nikoho nezaměstnávala."},
+        "dalsiZamestnanci": {"typ": {"seznam": "dalsiZamestnanec"}, "vychozi": [], "popis": "Zaměstnanci, jejichž mzda v plánu není, například na dohodu."}
+      }
+    },
+    "dalsiZamestnanec": {
+      "zdroj": "model/CzTax/Linked/Accident.lean",
+      "pole": {
+        "mesice": {"typ": {"seznam": "mesic"}, "povinne": true, "jedinecne": true, "popis": "Měsíce trvání pracovněprávního vztahu, i bez výdělku."},
+        "zaklad": {"typ": "kc", "povinne": true, "popis": "Vyměřovací základ sociálního pojistného za jeden měsíc. Bez účasti na pojištění nula."}
       }
     },
     "ucast": {

@@ -400,7 +400,10 @@ class CatalogTests(unittest.TestCase):
                          lean_keys("Linked/Payments", "(dates ++"))
 
     def accepts(self, spec, value):
-        if "hodnoty" in spec and value not in spec["hodnoty"]:
+        # Scenar nese presna desetinna cisla, volby z katalogu cte json jako float.
+        exact = lambda x: Decimal(str(x)) if isinstance(x, float) else x
+        value = exact(value)
+        if "hodnoty" in spec and value not in map(exact, spec["hodnoty"]):
             return False
         for kind in variants(spec["typ"]):
             if isinstance(kind, dict):

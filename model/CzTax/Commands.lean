@@ -109,7 +109,9 @@ def deadlinesCommand (data : Json) : Except String String := do
     ("zalohyDane", toJson ((advanceDates y months nextMonths).map fun (m, due) =>
       deadlineJson due ``advanceDates "§ 38a odst. 1, 3 a 4" [("mesic", toJson m)])),
     ("mzdoveOdvody", Json.mkObj ((RemittanceKind.all.filter (·.applies p)).map fun k =>
-      (k.name, toJson ((List.range 12).map fun i => k.dueJson p (i + 1) [("mesic", toJson (i + 1))]))))
+      (k.name, toJson ((List.range 12).map fun i => k.dueJson p (i + 1) [("mesic", toJson (i + 1))])))),
+    ("urazovePojisteni", toJson ([1, 2, 3, 4].map fun q =>
+      accidentDueJson (CzLaw.UrazovePojisteni.Zamestnavatel.dueDay p.year q) [("ctvrtleti", toJson q)]))
   ]).compress
 
 def vatCommand (data : Json) : Except String String := do

@@ -376,7 +376,8 @@ v obou variantách tedy nula. Dopad odpočtu na daň každého z manželů ově�
 
 `mzdoveMesice` rozepíše měsíční náklady firmy a mzdy podle ID. S `rozpisOdvodu` přibude `mzdoveOdvody` s
 [platbami, splatností a porovnáním s úhradami](propojene-scenare.md#měsíční-odvody-firmy). `platby` zahrnují i plánované výplaty,
-v `prevody` najdete jen uskutečněné. `kontrolyDrzby` se vztahují k již vyplaceným podílům.
+v `prevody` najdete jen uskutečněné. `urazovePojisteni` firmy rozepisuje
+[čtvrtletní platby a základy](propojene-scenare.md#úrazové-pojištění-zaměstnanců). `kontrolyDrzby` se vztahují k již vyplaceným podílům.
 U vlastní DPPO čtěte `evidenceZtrat` a `vyuctovani`. U fondu ukazuje `zustatky` zbývající část každého
 vkladu. [Při přenosu do dalšího roku](vstup/roky.md#přenosy-podle-id) ověřte stavy označené `kPotvrzeni`.
 

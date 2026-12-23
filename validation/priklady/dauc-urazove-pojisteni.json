@@ -1,0 +1,32 @@
+{
+  "zdroj": {"druh": "vyuka", "nazev": "Daňová a hospodářská kartotéka, Kdo, kdy a komu má uhradit zákonné pojištění odpovědnosti zaměstnavatele?", "url": "https://www.dauc.cz/clanky/3557/kdo-kdy-a-komu-ma-uhradit-zakonne-pojisteni-odpovednosti-zamestnavatele"},
+  "prikaz": "propojene",
+  "radky": {
+    "zaklad": {"nazev": "Součet vyměřovacích základů"},
+    "sazba": {"nazev": "Sazba v promile", "model": "firmy.podnik.urazovePojisteni.sazbaPromile"},
+    "pojistne": {"nazev": "Pojistné za čtvrtletí", "model": "firmy.podnik.urazovePojisteni.platby[0].castka"}
+  },
+  "priklady": [
+    {
+      "nazev": "Společenství vlastníků s úklidem na dohodu",
+      "popis": "Web bez stránkování, Příklad č. 1. Odměna výboru do pojištění nepatří, dohoda na 3 000 Kč měsíčně nezakládá účast na sociálním pojištění. Sazbu článek neuvádí, volíme správu nemovitostí. Dohodu zadáváme jako zaměstnance bez základu.",
+      "obdobi": 2017,
+      "obdobiModelu": 2020,
+      "srovnatelnost": "Vyhláška č. 125/1993 Sb. má od 1. 1. 2012 stejné znění.",
+      "overeno": "2026-12-24",
+      "hodnoty": {"pojistne": 100},
+      "vstup": {"druh": "propojeny", "rok": 2020, "subjekty": {"podnik": {"druh": "firma", "nazev": "Společenství"}}, "varianty": [{"nazev": "Pojištění", "udaje": {"podnik": {"starsiZisk": 0, "vyplataZisku": 0, "urazovePojisteni": {"okec": "70", "zakladMinulehoCtvrtleti": 0, "dalsiZamestnanci": [{"mesice": [1, 2, 3], "zaklad": 0}]}}}}]}
+    },
+    {
+      "nazev": "Správa nemovitostí se čtyřmi zaměstnanci",
+      "popis": "Web bez stránkování, Příklad č. 2, pojistné za I. čtvrtletí roku 2017.",
+      "obdobi": 2017,
+      "obdobiModelu": 2020,
+      "srovnatelnost": "Vyhláška č. 125/1993 Sb. má od 1. 1. 2012 stejné znění.",
+      "overeno": "2026-12-24",
+      "zadano": {"zaklad": 250000},
+      "hodnoty": {"zaklad": 250000, "sazba": 4.2, "pojistne": 1050},
+      "vstup": {"druh": "propojeny", "rok": 2020, "subjekty": {"podnik": {"druh": "firma", "nazev": "Správa nemovitostí"}}, "varianty": [{"nazev": "Pojištění", "udaje": {"podnik": {"starsiZisk": 0, "vyplataZisku": 0, "urazovePojisteni": {"okec": "70", "zakladMinulehoCtvrtleti": 250000, "dalsiZamestnanci": [{"mesice": [1, 2, 3], "zaklad": 80000}]}}}}]}
+    }
+  ]
+}

@@ -185,8 +185,44 @@ varianta Leden
 
 U zapsané platby výstup přidá `uhrazeno` a `rozdil`, kladný znamená přeplatek. Více úhrad téhož odvodu se sečte.
 Odvod bez záznamu se neporovnává. `zaRok` sčítá platby podle druhu. Náklad firmy na mzdy se rovná čistým mzdám
-v `cisteMzdy` a odvodům v `celkem` po odečtení bonusu, který do konce roku nic nepokrylo.
+v `cisteMzdy` a odvodům v `celkem` po odečtení bonusu, který do konce roku nic nepokrylo. Je-li zadané,
+přidá se k němu ještě [úrazové pojištění](#úrazové-pojištění-zaměstnanců).
 Co rozpis nezahrnuje, uvádějí [hranice modelu](hranice-modelu.md#propojené-roční-plány).
+
+### Úrazové pojištění zaměstnanců
+
+Každý zaměstnavatel platí čtvrtletně zákonné pojištění odpovědnosti za pracovní úrazy a nemoci z povolání. Do nákladu
+firmy ho zahrne `urazovePojisteni` s převažující činností a základem za poslední čtvrtletí předchozího roku:
+
+```berne
+rok 2026
+firma pekarna Pekárna
+    urazovePojisteni.okec = "15.81"
+    urazovePojisteni.zakladMinulehoCtvrtleti = 290 000 Kč
+varianta Rok
+    pekarna.vyplataZisku = 0 Kč
+```
+
+`okec` je kód podle starší klasifikace OKEČ, na které stojí [příloha č. 2 vyhlášky č. 125/1993 Sb.](../sources/esbirka/sb-1993-125/2012-01-01.md)
+Kódy CZ-NACE jsou jiné, převede je [převodník pojišťovny](https://www.koop.cz/file/edee/2026/03/OkecPrevodnikPDF.pdf). Pokud se sazby uvnitř zadaného oddílu
+liší, výpočet požádá o podrobnější kód. Znáte-li sazbu, zadejte místo kódu `sazbaPromile`. Pro rizikové činnosti se
+sazbou 10,5 ‰ je to jediná možnost, protože jim vyhláška žádný kód nepřiřazuje.
+
+Pojistné za čtvrtletí se počítá ze základů všech zaměstnanců za čtvrtletí předchozí. Roční strop sociálního
+pojistného základ nesnižuje. Výsledek se zaokrouhlí na celé koruny nahoru a činí nejméně 100 Kč, i když
+základ vyjde nulový. Splatnost je 31. ledna, 30. dubna, 31. července a 31. října. O víkendu se neposouvá.
+
+- **První zaměstnanec:** nastavte `novyZamestnavatel = ano`, pokud firma v posledním čtvrtletí minulého roku nikoho
+  nezaměstnávala. První pojistné se počítá zpětně ze základu téhož čtvrtletí a je splatné spolu s následujícím.
+- **Zaměstnanci mimo plán:** dohody pod hranicí pojištění, neplacené volno nebo zbytek týmu patří do `dalsiZamestnanci`,
+  například `[{"mesice":[1,2,3],"zaklad":0}]`. `zaklad` je vyměřovací základ za jeden měsíc.
+- **Čtvrtletí bez zaměstnance:** pojistné se neplatí. Při dalším náboru firma začíná znovu jako nový zaměstnavatel.
+
+Výstup `urazovePojisteni` uvádí `sazbaPromile`, `platby` se základem, částkou a splatností a součet `zaRok`. V `zaklady`
+jsou úhrny za čtvrtletí tohoto roku, poslední z nich přejde do dalšího roku [řady](vstup/roky.md#přenosy-podle-id). Pojistné
+sníží výsledek firmy před daní, čistou mzdu ani měsíční odvody nemění. V `mzdoveMesice` proto není.
+[Pekárna](../examples/scenare/odvody.md) zaplatí za první čtvrtletí 1 624 Kč. Lhůty vrací i příkaz `terminy`.
+Zjednodušení popisují [hranice modelu](hranice-modelu.md#propojené-roční-plány).
 
 ## Ze které firmy vyplatit zisk
 

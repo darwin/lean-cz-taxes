@@ -1,0 +1,21 @@
+{
+  "zdroj": {"druh": "vyuka", "nazev": "Účetnictví GD, Daňový kalendář 2026, zákonné pojištění odpovědnosti zaměstnavatele", "url": "https://www.ucetnictvi-gd.cz/danovy-kalendar/2026/"},
+  "prikaz": "terminy",
+  "radky": {
+    "ctvrtleti1": {"nazev": "Splatnost pojistného za 1. čtvrtletí", "model": "urazovePojisteni[0].den"},
+    "ctvrtleti2": {"nazev": "Splatnost pojistného za 2. čtvrtletí", "model": "urazovePojisteni[1].den"},
+    "ctvrtleti3": {"nazev": "Splatnost pojistného za 3. čtvrtletí", "model": "urazovePojisteni[2].den"},
+    "ctvrtleti4": {"nazev": "Splatnost pojistného za 4. čtvrtletí", "model": "urazovePojisteni[3].den"}
+  },
+  "priklady": [
+    {
+      "nazev": "Splatnosti v roce 2026",
+      "popis": "Web bez stránkování, položky zákonné pojištění odpovědnosti zaměstnavatele. První a čtvrtá platba připadá na sobotu, kalendář ji neposouvá, i když odvod srážkové daně z téhož říjnového víkendu uvádí až v pondělí.",
+      "obdobi": 2026,
+      "obdobiModelu": 2026,
+      "overeno": "2026-12-24",
+      "vstup": {"rok": 2026},
+      "hodnoty": {"ctvrtleti1": "2026-01-31", "ctvrtleti2": "2026-04-30", "ctvrtleti3": "2026-07-31", "ctvrtleti4": "2026-10-31"}
+    }
+  ]
+}

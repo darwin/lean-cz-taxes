@@ -40,7 +40,6 @@ dohledat každou platbu i poplatek. Při chybě ponecháme ID a důvod ve `vynec
 ### Další mzdové odvody
 
 - [Riziková práce a povinný příspěvek na spoření na stáří](backlog/backlog_mzdy_rizikove.md)
-- [Zákonné pojištění odpovědnosti za pracovní úrazy](backlog/backlog_mzdy_urazove.md)
 
 ### Další případy DPPO
 
