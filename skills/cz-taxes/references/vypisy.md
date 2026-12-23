@@ -67,7 +67,8 @@ V první hypotéze vychází daň 72 510 Kč, při společném druhu 66 510 Kč.
 správnost právního zařazení.
 
 V pracovní kopii odeber B2. Při nezměněném `cash` musí kontrola ohlásit rozdíl −60 000 CZK.
-V druhé zkoušce odeber místo B2 oba řádky A i poplatek. Očekávej rozdíl −4 000 EUR. Při obou chybách
+V druhé zkoušce odeber místo B2 oba řádky A i poplatek. Tabulka poplatků pak nemá žádný řádek, proto ve scénáři vynech i
+`investicniVypis.nakladyKontraktu`. Očekávej rozdíl −4 000 EUR. Při obou chybách
 musí `--striktni` skončit neúspěšně. Dvě opačné platby mohou vypadnout bez změny zůstatku.
 Použij také nezávislé počty, obraty nebo mezisoučty po druzích, pokud je výpis uvádí.
 

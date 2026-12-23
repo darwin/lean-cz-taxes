@@ -18,7 +18,8 @@ V JSON vyberte položku z `varianty` podle roku, názvu a subjektu. V `pozice` n
 `prepocet` ukáže částky v Kč po událostech a poplatcích, `puvod` zdroj včetně řádku a sloupce CSV.
 V příkladu přidala opce 100 000 Kč a futures ubral 40 000 Kč. V `celkem` tak najdete 60 000 Kč před daní.
 
-U vynechané pozice hledejte ID a důvod ve `vynechane`. Zbytek má `dilciTok`, úplné `celkem` je `null`.
+U vynechané pozice hledejte ID a důvod ve `vynechane`. Zbytek má `dilciTok`, úplné `celkem` je `null`. Totéž uvidíte,
+když nesouhlasí hotovost nebo chybí posouzení některého pohybu.
 Přepínač `--striktni` odmítne vynechanou pozici i nesoulad se zadanými zůstatky.
 V [propojeném plánu](propojene-scenare.md) lze vybrat osobu přes `--subjekt ID`.
 
@@ -212,8 +213,14 @@ a můžete ho použít i při zadání. Žádná volba není výchozí. Jde o pr
 hypotézy k [otevřené otázce 17](otazky.md#17-deriváty-v--10) pro soukromé obchody mimo zaměstnání.
 [Rešerše](derivaty.md) rozlišuje oporu jednotlivých kroků, období i výhrady.
 
-V úvodní ukázce uvidíte jen `podlePlneni` a `spolecnyDruh`. Pro `podlePlneniSPropadlouPremii` musí koupená opce vypršet
-bez uplatnění. Pro `spolecneSPropadlouPremii` musí být navíc ve výpisu skutečný převod jiné opce.
+V úvodní ukázce uvidíte jen `podlePlneni` a `spolecnyDruh`. Další výklady porovnání nabídne, když pro ně výpis obsahuje
+potřebná plnění.
+
+- `podlePlneniSPropadlouPremii` vyžaduje koupenou opci, která vypršela bez uplatnění. `spolecneSPropadlouPremii` k ní
+  potřebuje i skutečný převod jiné opce.
+- `odkupKRokuPremie` vyžaduje odkup vypsané opce s platbami ve více letech.
+- `vRoceUzavreni` vyžaduje pozici bez vypořádání akciemi, která přešla přes konec roku nebo zůstala otevřená.
+- `premieUAkcii` platí jen pro [vypořádání akciemi](#vypořádání-akciemi).
 
 | Název | Předpoklad a jeho dopad v syntetickém příkladu |
 | --- | --- |
@@ -223,10 +230,10 @@ bez uplatnění. Pro `spolecneSPropadlouPremii` musí být navíc ve výpisu sku
 | `spolecneSPropadlouPremii` | Vedle skutečného převodu jiné opce ukáže dopad společného zdanitelného druhu i se započtením propadlé prémie. Jde o kontrolní pokus. |
 
 U `podlePlneni` a `podlePlneniSPropadlouPremii` patří vznik závazku, protisměrný obchod bez převodu práva a konečná
-peněžní plnění do zbytkového druhu. V roce 2023 jde o jiný příjem bez zvláštního osvobození. Tento druh má v letech 2024
-a 2025 písmeno q), od roku 2026 r). Uvažované osvobození se kontroluje před odečtením výdajů. Při prémii 40 000 Kč a
-dalších 10 000 Kč je celý úhrn osvobozený. Při dalších 15 000 Kč se posuzuje všech 55 000 Kč. U bodu 3 naopak nevstupuje
-převod práva do limitu kryptoaktiv. Ke zdanitelným převodům se přidá až po jejich vlastních testech.
+peněžní plnění do zbytkového druhu. V letech 2020 až 2023 jde o jiný příjem bez zvláštního osvobození. Tento druh má v
+letech 2024 a 2025 písmeno q), od roku 2026 r). Uvažované osvobození se kontroluje před odečtením výdajů. Při prémii
+40 000 Kč a dalších 10 000 Kč je celý úhrn osvobozený. Při dalších 15 000 Kč se posuzuje všech 55 000 Kč. U bodu 3
+naopak nevstupuje převod práva do limitu kryptoaktiv. Ke zdanitelným převodům se přidá až po jejich vlastních testech.
 
 V `pouziteVyklady` dohledáte přiřazení událostí a poplatků do druhů, osvobození, odmítnuté výdaje a oporu.
 Řádky `bod 3` zahrnují i přidané převody práv. Řádky `derivaty` uvádějí samostatně počítané druhy po osvobození.
@@ -240,10 +247,11 @@ poplatky uplatní v roce příjmu z převodu. Nákup za 100 000 Kč v roce 2025 
 v roce 2026 tak přidají k základu druhého roku 50 000 Kč. Platby i jejich kurzy zůstanou v původních letech.
 
 V [řadě let](../examples/scenare/premie.md) zadejte každou událost právě jednou. U jednoho kontraktu
-zachovejte ID, u propojené osoby také její ID. V jejím případě převezměte roční plány příkazem `prevezmi`.
-V každém roce potvrďte úplnost, metodu kurzu i další zbytkové příjmy. Konkrétní volbu pro `roky` zadejte
-v každém dotčeném roce znovu a shodně. Pro porovnání ji můžete vynechat. V ukázce je uložená volba
-`podlePlneni`, takže ji porovnání označí v obou letech.
+zachovejte ID, u propojené osoby také její ID. V jejím případě převezměte roční plány příkazem `prevezmi`. V každém roce
+potvrďte úplnost, metodu kurzu i další zbytkové příjmy. Konkrétní volbu pro `roky` zadejte v každém dotčeném roce znovu
+a shodně. Pro porovnání ji můžete vynechat. V ukázce je uložená volba `podlePlneni`, takže ji porovnání označí v obou
+letech. Kontrakt vypořádaný v penězích musí mít všechny platby v letech 2020–2027. Starší platbu ukáže příkaz
+`kontrakty`, roční výpočet ji odmítne.
 
 Znáte-li původní posouzení prémie, uveďte u otevření opce `puvodniZdaneni` podle skutečného přiznání.
 Rozlište `nepodano`, `zdaneno`, `osvobozeno` a `nezahrnuto`. Poslední možnost vyjadřuje doložené nezahrnutí.
@@ -304,7 +312,7 @@ Uveďte `akcie` a `pocetAkcii` na obou řádcích dávky. U každého prodeje do
 a potvrďte `investicniVypis.vsechnyProdeje = ano` v roce převodu. Neopakujte prodej mezi `investicniVypis.udalosti` nebo
 `ostatni.akcie`. Rozhodné datum nabytí zaknihovaných akcií je den připsání v poli `vyporadani`.
 Prodej převzatý z kontraktu prochází [stejnými testy](vstup/ostatni.md#akcie-podle-data-nabytí) spolu
-s dalšími akciemi. Dřívější nákup může sloužit k doložení ceny a doby držby i před rokem 2024.
+s dalšími akciemi. Dřívější nákup může sloužit k doložení ceny a doby držby i před rokem 2020.
 
 U převodu dříve držených akcií po časovém testu doložte, zda se uplatní výluka pro budoucí převod.
 `budouciPrevod = ne` vyžaduje předchozí posouzení. Kladný výsledek nebo chybějící posouzení brání použití

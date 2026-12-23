@@ -4,7 +4,8 @@
 
 Ověřeno 11. prosince 2026 na českém projektu `lexifina/lean-tax-models` v revizi `29d07f1` (Lean 4.35.0) a na výpočtu
 `lean-cz-taxes` v revizi `9dfb959` (Lean 4.36.0). Oba programy dostaly 26 syntetických scénářů za rok 2026. Ve 23
-scénářích se shodly všechny porovnávané hodnoty. Ze 211 dvojic hodnot bylo 200 přesně stejných.
+scénářích se shodly všechny porovnávané hodnoty. Ze 211 dvojic hodnot bylo 200 přesně stejných. Dnešní skript přidává
+[okolí hranic](#korunové-okolí-hranic-v-roce-2026) a počítá 70 scénářů.
 [Český projekt Lexifiny v porovnávané revizi](https://github.com/lexifina/lean-tax-models/tree/29d07f179e5acff7b4886e99310751d5471aa00a/global/europe/cz/lean) · [Vstupy a párování výstupů](../tools/compare_lexifina.py)
 
 ## Kde se výsledky rozcházejí

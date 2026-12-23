@@ -356,7 +356,8 @@ porovnat daň i zápočet.
 Postupy se stejnými částkami dostanou společnou větev. `--obe-korekce` spustí každou větev s korekcemi
 i bez nich. Fungují také `porovnej --vyklady`, `zprava --vyklady` a `snimek vytvor --vyklady`.
 Pro `spocitej` nebo EPO potvrďte celé Kč. [Volbu směru neukládáme](rozhodnuti/0028-2026-12-20-zapocet.md).
-Pokud chcete porovnat výklady derivátů, nejprve potvrďte zápočet.
+S kontrakty ani se skupinami derivátů porovnání zápočtu nespojíte, ani při uložené volbě. Nejprve potvrďte celé Kč u
+zápočtu.
 
 U [jednotlivých kontraktů](kontrakty.md) začněte příkazem `kontrakty`. Poté spusťte `vyklady` nebo
 `porovnej --vyklady`. Uvidíte použitelné možnosti pro doložená plnění. I v [řadě let](kontrakty.md#přelom-let)

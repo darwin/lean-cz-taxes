@@ -289,7 +289,8 @@ desetinných míst. Doložené přepočty v Kč uvádějte na haléře.
 Pro všechny způsobilé příjmy podle [§ 8 odst. 8](../../sources/esbirka/sb-1992-586/2026-08-01.md#-8) zvolte společný
 `investicniVypis.zaklad`. Výpis předpokládá, že tyto příjmy tvoří jen doložené dividendy. Volba `obecny` vytvoří
 `kapital.ostatni`, volba `samostatny` vytvoří `samostatnyZaklad.zahranicniDividendy`. Zápočet se přesune
-spolu s dividendami. Žádné z obou polí ani `zapocetZahranicniDane` současně nezadávejte, ani v základu varianty.
+spolu s dividendami. Za rok 2020 lze zvolit jen `obecny`. Žádné z obou polí ani `zapocetZahranicniDane` současně
+nezadávejte, ani v základu varianty.
 
 Sčítají se haléře za stát. Například dvě výplaty po 1 000,60 Kč mají součet 2 001,20 Kč. Příkaz `otazky` ukáže pro
 `investicniVypis.potvrzeni.A.prijem` možnosti 2 001 a 2 002 Kč. Obdobně řešte `investicniVypis.potvrzeni.A.dan`.
@@ -315,7 +316,8 @@ Vyžaduje přiřazení prodané části ke konkrétnímu nákupu. O pořadí pro
    Potvrďte `primeNabyti = ano` u přímo nabytých soukromých akcií bez přeměn, dědictví a vazby na opce.
    `prirazeno = ano` potvrzuje párování včetně všech výdajů. Nepřiřazené náklady vyžadují doplnění.
 3. Pro převod zadejte `den`, `castka` (tržba před výdaji), `mena`, `kurz`, `jednotek` a `srazka = 0`.
-   Při zahraniční srážce z prodeje tento postup nepoužijte. Nákup má vlastní `nakup.den`,
+   U zaknihovaných akcií jsou `den` i `nakup.den` dny vypořádání, kdy se akcie odepsaly nebo připsaly na účet. Podle
+   nich běží [časový test](ostatni.md#akcie-podle-data-nabytí). Při zahraniční srážce z prodeje tento postup nepoužijte. Nákup má vlastní `nakup.den`,
    `nakup.castka` (cena prodané části), `nakup.mena`, `nakup.kurz` a `nakup.jednotek`.
 4. V `poplatky` má každý poplatek své ID a stejné údaje jako nákup. Při načtení přes
    `investicniVypis.poplatky = csv broker/poplatky.csv` odkazuje sloupec `prodej` na ID události

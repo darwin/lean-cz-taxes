@@ -15,7 +15,7 @@ v [přehledu ověření](overeni.md#pokrytí-podle-roku). Čísla odkazují na p
 | [2. Úhrn prodejů](#2-co-se-počítá-do-limitu-100-000-kč-u-cenných-papírů-a-kryptoaktiv--4-odst-1-písm-t-a-zj) | Částečně vyřešeno | Pořadí testů je doloženo u cenných papírů. Zbývají kryptoaktiva a vyloučené převody. |
 | [3. Mez slev](#3-slevy-podle--35ba-snižují-daň-nejvýš-na-nulu) | Vyřešeno | Běžné slevy sníží daň nejvýše na nulu. |
 | [4. Limity darů](#4-základ-pro-2--a-30--u-darů--15-odst-1) | Vyřešeno | Podkladem je základ z řádku 42. Přesnost řeší otázka 9. |
-| [5. Ztráty z kryptoaktiv](#5-kryptoaktiva-jako-druh-příjmu-v--10) | Otevřeno | Model odděluje kryptoaktiva. Ověřit, které další převody tvoří stejný druh příjmu. |
+| [5. Ztráty z kryptoaktiv](#5-kryptoaktiva-jako-druh-příjmu-v--10) | Otevřeno | Model počítá kryptoaktiva a převody derivátových práv. Ověřit, které další převody tvoří stejný druh příjmu. |
 | [6. Znění roku 2026](#6-které-znění-platí-pro-rok-2026) | Vyřešeno | U změny důchodového minima se roční výpočet a předepsané zálohy řídí přechodným ustanovením. |
 | [7. Odkaz na zrušený strop](#7-osiřelý-odkaz-v--35c-odst-7) | Otevřeno | Strop bonusu se neuplatní. Zbývá dohledat, proč odkaz v zákoně zůstal. |
 | [8. Úroky ze dvou úvěrů](#8-souběh-starých-a-nových-úvěrů-na-bydlení--15-odst-4) | Částečně vyřešeno | Ověřit krácení společného stropu při souběhu dvou režimů po část roku. |
@@ -98,9 +98,9 @@ bodu 2, v příloze s označením D. [Pokyny k příloze č. 2, oddíl 2](https:
 
 **Otevřeno.** Které další zdanitelné převody jiných věcí patří pro § 10 odst. 4 do téhož druhu příjmu? Příloha č. 2
 rozlišuje druhy A až H a kryptoaktiva mezi nimi zvlášť neuvádí. Pro převody věcí má vedle prodeje nemovitostí (B) a
-cenných papírů (D) jen prodej movitých věcí (C). Model v této skupině přijímá pouze kryptoaktiva. Při budoucím rozšíření
-je třeba rozhodnout rozsah skupiny před započtením výdajů. Samostatné omezení ztráty na každé jednotlivé věci může
-změnit základ.
+cenných papírů (D) jen prodej movitých věcí (C). Model v této skupině počítá kryptoaktiva a podle většiny výkladů
+[jednotlivých kontraktů](kontrakty.md#porovnání-dopadu-na-daň) i převody derivátových práv. Při budoucím rozšíření je třeba rozhodnout rozsah skupiny před
+započtením výdajů. Samostatné omezení ztráty na každé jednotlivé věci může změnit základ.
 
 ## 6. Které znění platí pro rok 2026
 

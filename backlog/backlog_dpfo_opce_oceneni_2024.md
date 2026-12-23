@@ -15,7 +15,7 @@ přiřazení vypsaného callu.
   Cenu neodhadovat z realizační ceny opce ani z kurzu k jinému dni.
 - Ponechat volbu mezi skutečnou cenou a doloženým oceněním. Zachovat skutečný tok a původní datum
   nabytí. V dokladu oddělit zvolenou cenu, prémii a poplatky. Prověřit jejich souběh s výkladem
-  `price` a výluku pro budoucí převod podle [podkladů k opci](../doc/derivaty.md#přiřazení-a-uplatnění-opce).
+  `premieUAkcii` a výluku pro budoucí převod podle [podkladů k opci](../doc/derivaty.md#přiřazení-a-uplatnění-opce).
 - Použít [společný výpočet pro akcie](../model/CzLaw/Zdp/Dpfo/Securities.lean). Nejprve ověřit celou dávku.
   Při [prodeji po částech](backlog_dpfo_opce_prodej_po_castech.md) hlídat, že se neuplatní hodnota celé
   dávky opakovaně.

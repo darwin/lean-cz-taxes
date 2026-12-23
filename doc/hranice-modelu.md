@@ -196,8 +196,8 @@ rok 2026 zakládá povinnost přímo odstavec 7.
 - [Výklady celých Kč](rozhodnuti/0028-2026-12-20-zapocet.md) pro roky 2020–2027 používají společný směr
   pro všechny státy, daně i příjmy v porovnání. U ručních výdajů v obecném základu zkoušejí také zaokrouhlení
   obou úhrnů před odečtením. Ručně zadané příjmy v dílčích základech i částky podle § 10 zůstávají pevné.
-  Porovnání pokrývá jeden rok a jednoho investora bez spolupráce manželů. Nelze v něm současně měnit
-  výklad derivátů. EPO vyžaduje samostatně potvrzené částky.
+  Porovnání pokrývá jeden rok a jednoho investora bez spolupráce manželů. Nelze ho spojit s kontrakty ani se skupinami
+  derivátů, ani když mají uloženou volbu. EPO vyžaduje samostatně potvrzené částky.
 - Zápočet zahraniční daně (§ 38f) počítá model jen jako prostý zápočet ze zadaných položek `zapocetZahranicniDane`.
   Příjem po souvisejících výdajích, zaplacenou daň a smluvní sazbu přebírá ze vstupu. CLI odmítne součet zahraničních
   příjmů v obecném základu přesahující zdanitelné příjmy § 7 až 10 před výdaji. Zda jednotlivé částky skutečně patří do
@@ -277,12 +277,13 @@ Vstupy · [Ostatní příjmy](vstup/ostatni.md#ostatní-příjmy)
   cenné papíry, u kryptoaktiv jde o analogii modelu. Zda do úhrnu patří i převody bez nároku na osvobození, zůstává
   otevřené ([otázka 2](otazky.md#2-co-se-počítá-do-limitu-100-000-kč-u-cenných-papírů-a-kryptoaktiv--4-odst-1-písm-t-a-zj)).
 - Limit 50 000 Kč (do roku 2023 pouze 30 000 Kč) se v tomto modelu vztahuje na úhrn běžných příležitostných příjmů podle
-  § 10 odst. 1 písm. a). Převody podle písm. b) a c) mají jiné podmínky. Zvláštní výdaje zemědělské výroby ani zákonný
-  příjem 1 000 Kč na včelstvo při nejvýše 50 včelstvech nejsou zahrnuty. U zdanitelných prodejů zahrňte prokazatelné
-  výdaje podle § 10 odst. 4 a 5, u papírů také příslušnou nabývací či pořizovací cenu a související poplatky při nákupu
-  a prodeji. Náklady osvobozené části se do daňových výdajů nezapočtou, u částečného osvobození je rozdělte poměrně.
-- Ze zdanitelných převodů jiných věcí podle § 10 odst. 1 písm. b) bodu 3 jsou podporována pouze kryptoaktiva. Rozsah
-  společného započtení s jinými věcmi řeší [otázka 5](otazky.md#5-kryptoaktiva-jako-druh-příjmu-v--10).
+  § 10 odst. 1 písm. a). Na zbytkový druh ho od roku 2024 zkouší jen [porovnání kontraktů](kontrakty.md#porovnání-dopadu-na-daň). Převody podle písm. b) a c)
+  mají jiné podmínky. Zvláštní výdaje zemědělské výroby ani zákonný příjem 1 000 Kč na včelstvo při nejvýše 50
+  včelstvech nejsou zahrnuty. U zdanitelných prodejů zahrňte prokazatelné výdaje podle § 10 odst. 4 a 5, u papírů také
+  příslušnou nabývací či pořizovací cenu a související poplatky při nákupu a prodeji. Náklady osvobozené části se do
+  daňových výdajů nezapočtou, u částečného osvobození je rozdělte poměrně.
+- Ze zdanitelných převodů jiných věcí podle § 10 odst. 1 písm. b) bodu 3 jsou podporována kryptoaktiva a u
+  [jednotlivých kontraktů](kontrakty.md#porovnání-dopadu-na-daň) převody derivátových práv. Rozsah společného započtení s jinými věcmi řeší [otázka 5](otazky.md#5-kryptoaktiva-jako-druh-příjmu-v--10).
 - Přehled držených nákupů akcií (`tools/share_lots.py`) prodává vždy celý nákup za zadaný odhad tržní ceny. Částečný
   prodej nákupu ani pořadí podle účetní metody brokera nezkouší. Daní prodeje rozumí změnu ročních odvodů proti variantě
   bez prodeje. Rozdělení přes konec roku počítá druhý rok se stejnými ostatními příjmy a bez letošních prodejů. Na

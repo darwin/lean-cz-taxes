@@ -33,7 +33,8 @@ stejné dvě částky pro ostatní převody. Ztrátu lze započíst jen v rámci
 
 Přímo nabyté soukromé akcie lze zadat jako `ostatni.akcie`. Každý prodej obsahuje `nabyti`, `prevod` ve
 tvaru RRRR-MM-DD, `trzba`, `porizovaciCena` a volitelně další související `vydaje`. Model sečte všechny
-tržby za rok a poté vyloučí prodeje po třetím výročí nabytí.
+tržby za rok a poté vyloučí prodeje po třetím výročí nabytí. U zaknihovaných akcií rozhoduje den připsání na účet, ne
+den obchodu ([pokyn D-59 k § 4](https://financnisprava.gov.cz/assets/cs/prilohy/d-sprava-dani-a-poplatku/Pokyn_GFR-D-59.pdf#page=3)).
 
 V den výročí ještě doba tří let překročena není. Seznam nahrazuje souhrnná pole `cp…`. Pokrývá běžné akcie
 držené výhradně v soukromém majetku, bez dědictví, přeměn a zaměstnaneckých opcí.
