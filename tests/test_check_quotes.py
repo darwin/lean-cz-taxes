@@ -8,7 +8,8 @@ from unittest.mock import patch
 from fixtures import temporary_directory
 
 import check_quotes
-from check_quotes import check_period, provision, stated_values, value_errors as check_values
+from check_quotes import (by_provision, check_period, documented_end, in_force, provision, stands_whole, stated_values,
+                          value_errors as check_values)
 from model_cli import run_lake
 from source_batch import period_versions
 
@@ -180,6 +181,49 @@ class StatedValuesTests(unittest.TestCase):
         texts["sb-1992-592_2026-01-01"] = {"prilohy/priloha_2/cast_4:2/par_24/odst_2": "do dvou měsíců"}
         self.assertEqual(period_errors([quote], texts.__getitem__, "sb-1992-592", ["2026-01-01", "2026-11-01"]),
                          ["sb-1992-592 norma/par_24/odst_2: podobu ze zneni 2026-01-01 zadna citace necerpa"])
+
+    def test_excerpt_is_not_cut_inside_word(self):
+        node = "zůstatky vytvořených rezerv22a) se zvýší o 5 500 Kč v roce 2027"
+        for excerpt in (node, "vytvořených rezerv", "rezerv22a) se zvýší", "o 5 500 Kč", "v roce 2027"):
+            with self.subTest(excerpt=excerpt):
+                self.assertTrue(stands_whole(excerpt, node))
+        for excerpt in ("ořených rezerv", "vytvořených rez", "rezerv22", "5 500 K", "v roce 202", "v roce 2028"):
+            with self.subTest(excerpt=excerpt):
+                self.assertFalse(stands_whole(excerpt, node))
+        self.assertTrue(stands_whole("plat", "příplatek a plat"))
+
+    def test_quoted_form_must_be_in_force(self):
+        """Podoba zmenena v prubehu roku 2026 neplatila v roce 2027, i kdyz ji ulozene zneni obsahuje."""
+        texts = {"act_2026-01-01": {"norma/par_14": "puvodni"}, "act_2026-07-01": {"norma/par_14": "zmenena"}}
+        years = {2026: ["2026-01-01", "2026-07-01"], 2027: ["2026-07-01"]}
+        def valid(version, **limits):
+            quote = {"source": "act_" + version, "path": "norma/par_14", **limits}
+            return in_force(quote, lambda source: by_provision(texts.__getitem__, source), years)
+        self.assertTrue(valid("2026-01-01"))
+        self.assertTrue(valid("2026-01-01", year=2026))
+        self.assertTrue(valid("2026-07-01", year=2027))
+        self.assertFalse(valid("2026-01-01", year=2027))
+        self.assertFalse(valid("2026-01-01", since="2026-07-01"))
+        self.assertFalse(valid("2026-07-01", until="2026-06-30"))
+
+    def test_end_of_effect_needs_evidence(self):
+        dates = ["2026-01-01", "2026-07-01"]
+        self.assertTrue(documented_end({"until": "2026-06-30"}, dates, ""))
+        self.assertFalse(documented_end({"until": "2026-05-31"}, dates, "do 31. května 2025"))
+        self.assertTrue(documented_end({"until": "2021-08-02"}, dates, "podá přehled do 2. srpna 2021"))
+
+    def test_wrong_period_in_model_export(self):
+        data = check_quotes.law_quotes()
+        def first(source, **fields):
+            return next(q for q in data["quotes"] if q["source"].startswith(source) and
+                        all(q.get(k) == v for k, v in fields.items()))
+        first("sb-1992-586_2023", until="2023-12-31")["until"] = "2023-12-30"
+        first("sb-1992-589_2020-06-01", year=2020)["year"] = 2027
+        with patch("check_quotes.law_quotes", return_value=data):
+            with self.assertRaises(SystemExit) as failure:
+                check_quotes.main()
+        self.assertRegex(str(failure.exception), "nedolozeny konec ucinnosti 2023-12-30")
+        self.assertRegex(str(failure.exception), "sb-1992-589_2020-06-01 .* v roce 2027 neplatila")
 
     def test_provision_introduced_during_period(self):
         dates = ["2025-01-01", "2025-02-15", "2026-01-01"]

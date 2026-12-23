@@ -19,7 +19,8 @@ namespace CzLaw.SocialniPojistne.Osvc
 private def annualRates (year : Nat) : List Quote := [
   ⟨.ruleFor year, [``baseSharePct], "sb-1992-589_2026-11-01", "norma/par_5b/odst_1",
     "od roku 2024 55 % daňového základu"⟩,
-  ⟨.ruleFor year, [``secondaryMinimumPct, ``monthlyMinimumBase], "sb-1992-589_2026-01-01", "norma/par_14/odst_5",
+  ⟨.ruleFor year, [``secondaryMinimumPct, ``monthlyMinimumBase],
+    if year < 2027 then "sb-1992-589_2026-01-01" else "sb-1992-589_2026-11-01", "norma/par_14/odst_5",
     "Měsíční vyměřovací základ osoby samostatně výdělečně činné, která se pro účely placení záloh považuje za osobu vykonávající vedlejší samostatnou výdělečnou činnost (§ 13a odst. 7 a 8), činí nejméně 11 % průměrné mzdy."⟩,
   ⟨.ruleFor year, [``secondBandMonthlyBaseLater, ``secondBandMonthlyBase, ``flatMonthlyBase], "sb-1992-589_2026-11-01", "norma/par_14/odst_3/pism_b",
     "druhé pásmo paušálního režimu 28 050 Kč"⟩,

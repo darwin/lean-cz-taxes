@@ -3,16 +3,19 @@
 
 Citovany uzel predpisu, ktery manifest vaze na obdobi modelu, musi mit stejny text ve vsech znenich
 ucinnych v tomto obdobi. Uzel zmeneny behem obdobi musi model citovat v kazde podobe, ktera v nem platila.
+Kazda citace musi mit podobu, ktera v jejim roce a v mezich jeji ucinnosti opravdu platila.
 """
 
 from collections import defaultdict
+from datetime import date, timedelta
 from functools import lru_cache
 from fractions import Fraction
 import json
 import re
 
+from law_references import FOOTNOTE
 from model_cli import ROOT, law_quotes
-from source_batch import act_versions, manifest
+from source_batch import act_versions, manifest, version_dates
 
 # Cislo plati za hodnotu jen jako castka v Kc, procento, nasobek nebo desetinne cislo.
 # Cisla paragrafu, odstavcu a roku se tak za hodnotu nepocitaji.
@@ -23,10 +26,25 @@ WORDS = {"jedna desetina": 10, "pětisetkorunu": 500, "celé tisíce kč": 1000,
 SPELLED = re.compile(r"\b(?:" + "|".join(WORDS) + ")", re.IGNORECASE)
 # Druhy citaci podle CzLaw.QuoteKind.
 KINDS = ("rule", "input", "excluded")
+MONTHS = ("ledna", "února", "března", "dubna", "května", "června", "července", "srpna", "září", "října",
+          "listopadu", "prosince")
 
 
 def normalized(text):
     return " ".join(text.split())
+
+
+def stands_whole(excerpt, node):
+    """Uryvek nezacina ani nekonci uprostred slova nebo cisla. Hned za slovem smi stat znacka poznamky."""
+    start = node.find(excerpt)
+    while start >= 0:
+        end = start + len(excerpt)
+        opened = start > 0 and node[start - 1].isalnum() and excerpt[0].isalnum()
+        closed = end < len(node) and node[end].isalnum() and excerpt[-1].isalnum()
+        if not opened and (not closed or excerpt[-1].isalpha() and FOOTNOTE.match(node, end)):
+            return True
+        start = node.find(excerpt, start + 1)
+    return False
 
 
 def value_spans(text):
@@ -93,6 +111,37 @@ def provision(path):
     return path
 
 
+def by_provision(nodes, source):
+    """Texty zneni podle ustanoveni. Dve cesty tehoz ustanoveni by citaci nechaly nejednoznacnou."""
+    indexed = {}
+    for path, text in nodes(source).items():
+        key = provision(path)
+        if key in indexed:
+            raise ValueError(f"{source}: nejednoznacna cesta ustanoveni {key}")
+        indexed[key] = text
+    return indexed
+
+
+def applies(quote, version):
+    """Zneni lezi v mezich ucinnosti, ktere citace uvadi."""
+    return (not quote.get("since") or quote["since"] <= version) and (not quote.get("until") or version <= quote["until"])
+
+
+def in_force(quote, provisions, years):
+    """Citovanou podobu ustanoveni musi mit aspon jedno zneni ucinne v roce a v mezich citace."""
+    act, path = quote["source"].partition("_")[0], provision(quote["path"])
+    text = provisions(quote["source"]).get(path)
+    active = {v for year, versions in years.items() if quote.get("year") in (None, year) for v in versions}
+    return any(provisions(f"{act}_{v}").get(path) == text for v in active if applies(quote, v))
+
+
+def documented_end(quote, dates, node):
+    """Posledni den ucinnosti predchazi dalsimu zneni predpisu, nebo ho uvadi primo citovany uzel."""
+    last = date.fromisoformat(quote["until"])
+    return ((last + timedelta(days=1)).isoformat() in dates
+            or f"{last.day}. {MONTHS[last.month - 1]} {last.year}" in node)
+
+
 def check_period(quotes, nodes, act, versions, all_versions=None, year=None, constants=None):
     """Zkontroluje vsechny podoby uzlu a pravni oporu kazde sdilene deklarace v tomto roce."""
     eligible = set(versions if all_versions is None else all_versions)
@@ -112,24 +161,14 @@ def check_period(quotes, nodes, act, versions, all_versions=None, year=None, con
     if not versions or not citations:
         return [f"{act}: zadna citace ze zneni ucinneho v obdobi"], set()
 
-    @lru_cache(None)
-    def legal_texts(version):
-        indexed = {}
-        for path, text in nodes(f"{act}_{version}").items():
-            key = provision(path)
-            if key in indexed:
-                raise ValueError(f"{act}_{version}: nejednoznacna cesta ustanoveni {key}")
-            indexed[key] = text
-        return indexed
-
+    legal_texts = lru_cache(None)(lambda version: by_provision(nodes, f"{act}_{version}"))
     errors = []
     for path, group in sorted(citations.items()):
         witnesses = [(q, nodes(q["source"]).get(q["path"])) for q in group]
         supported = set()
         expected = set()
         for version in versions:
-            applicable = [(q, text) for q, text in witnesses if (not q.get("since") or q["since"] <= version)
-                          and (not q.get("until") or version <= q["until"])]
+            applicable = [(q, text) for q, text in witnesses if applies(q, version)]
             if not applicable:
                 continue
             actual = legal_texts(version).get(path)
@@ -171,7 +210,7 @@ def main():
     for q in entries:
         node = nodes(q["source"]).get(q["path"])
         excerpt = normalized(q["text"])
-        if not excerpt or node is None or excerpt not in node or q["kind"] not in KINDS:
+        if not excerpt or node is None or q["kind"] not in KINDS or not stands_whole(excerpt, node):
             errors.append(f"{q['ids']}: {q['source']} {q['path']} — {q['text']}")
     errors += value_errors(entries, values, nodes)
     batch = manifest()
@@ -194,13 +233,21 @@ def main():
     for year in data["periods"]:
         for name in sorted(set(data["annualTheorems"]) - annual_rules[year]):
             errors.append(f"{name}: veta pro vsechna obdobi nema oporu pravidla v roce {year}")
+    dates = version_dates(batch)
+    provisions = lru_cache(None)(lambda source: by_provision(nodes, source))
     for q in entries:
-        years = by_act.get(q["source"].partition("_")[0], {})
+        act, _, version = q["source"].partition("_")
+        years, place = by_act.get(act, {}), f"{q['source']} {q['path']}"
         if years and q["year"] in data["periods"] and q["year"] not in years:
             errors.append(f"{q['source']}: predpis neni v manifestu pro rok {q['year']}")
+        elif years and not in_force(q, provisions, years):
+            period = f"v roce {q['year']}" if q["year"] else "v zadnem obdobi modelu"
+            errors.append(f"{q['ids']}: podoba {place} {period} neplatila")
         if q.get("since"):
-            if not any(q["since"] in dates for dates in years.values()) or q["since"] > q["source"].partition("_")[2]:
-                errors.append(f"{q['source']} {q['path']}: nedolozeny zacatek ucinnosti {q['since']}")
+            if not any(q["since"] in active for active in years.values()) or q["since"] > version:
+                errors.append(f"{place}: nedolozeny zacatek ucinnosti {q['since']}")
+        if q.get("until") and not documented_end(q, dates[act], nodes(q["source"]).get(q["path"], "")):
+            errors.append(f"{place}: nedolozeny konec ucinnosti {q['until']}")
     if errors:
         raise SystemExit("\n".join(errors))
     declarations = {name for q in entries for name in q["ids"]}

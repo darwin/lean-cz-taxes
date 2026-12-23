@@ -47,13 +47,18 @@ def period_versions(dates, period):
             + [d for d in dates if period["from"] < d <= period["through"]])
 
 
-def act_versions(batch):
-    """Pro kazdy predpis (`sb-1992-586`) a rok modelu zneni, ktera v nem platila."""
+def version_dates(batch):
+    """Pocatky ucinnosti vsech ulozenych zneni podle predpisu (`sb-1992-586`)."""
     dates = {}
     for entry in batch["versions"]:
-        dates.setdefault(version_key(entry)[0], []).append(entry["effective"])
-    found = {}
+        dates.setdefault(version_key(entry)[0].replace("/", "-"), []).append(entry["effective"])
+    return dates
+
+
+def act_versions(batch):
+    """Pro kazdy predpis (`sb-1992-586`) a rok modelu zneni, ktera v nem platila."""
+    dates, found = version_dates(batch), {}
     for year, period in batch["periods"].items():
-        for act in period["acts"]:
-            found.setdefault(act.replace("/", "-"), {})[int(year)] = period_versions(dates.get(act, []), period)
+        for act in (a.replace("/", "-") for a in period["acts"]):
+            found.setdefault(act, {})[int(year)] = period_versions(dates.get(act, []), period)
     return found
