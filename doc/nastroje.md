@@ -38,9 +38,9 @@ změnu hotovosti k čistému toku s haléřovou přesností.
 
 `python3 tools/reserves.py examples/varianty.json --varianta 7` vypíše všechny hranice, které model u
 varianty měří: rozhodné příjmy pásem a úhrn ostatních příjmů v paušálním režimu, hranici vyšší sazby, 200 Kč
-podle § 38b, minimum a strop darů, spoření na stáří, úroky z úvěru na bydlení, hodnotové testy cenných
-papírů, kryptoaktiv a příležitostných příjmů, příjem manžela, příjem pro daňový bonus, rozhodnou částku
-vedlejší činnosti, maximální vyměřovací základ a obrat pro DPH.
+podle § 38b, minimum a strop darů, spoření na stáří, úroky z úvěru na bydlení, do roku 2023 i penzijní spoření, životní
+pojištění a školkovné, hodnotové testy cenných papírů, kryptoaktiv a příležitostných příjmů, příjem manžela, příjem pro
+daňový bonus, rozhodnou částku vedlejší činnosti, maximální vyměřovací základ a obrat pro DPH.
 
 Hodnoty mezí pocházejí z konstant modelu a výstup `--data` je uvádí u každé varianty v seznamu `hranice`.
 

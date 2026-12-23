@@ -128,7 +128,7 @@ Předpoklady jednotlivých funkcí označuje v kódu komentář `-- MODEL:`.
 - Převody kryptoaktiv nemají osvobození podle hodnoty ani délky držby. Na dlouhodobé cenné papíry
   a podíly se ještě nevztahuje strop 40 mil. Kč.
 - [Obrat pro registraci k DPH](dph.md#obrat-v-roce-2024) zahrnuje až dvanáct po sobě jdoucích měsíců.
-  Samotný roční příjem OSVČ nestačí, proto v roce 2024 vynecháváme orientační upozornění `obratDph`.
+  Samotný roční příjem OSVČ nestačí, proto do roku 2024 vynecháváme orientační upozornění `obratDph`.
 - [Přiznání v EPO a přehled ČSSZ](overeni.md#formuláře-za-rok-2024) dokládají dopad zaokrouhlení
   výdajů na účast vedlejší OSVČ. Pro [čistý model](vstup.md#korekce-podle-formulářů) zvolte `korekce = "zadne"`.
 
@@ -155,8 +155,8 @@ a odhady je použití stejného postupu neověřené. Volba `"korekce": "zadne"`
 
 Vstupy · [Zaměstnání a dohody](vstup/prijmy.md#zaměstnání-a-dohody) · [Samostatná činnost](vstup/prijmy.md#samostatná-činnost)
 
-Při nesplnění paušální daně se za roky 2021 až 2025 důvod k podání přiznání vyhodnotí podle obecných podmínek § 38g. Pro
-rok 2026 zakládá povinnost přímo odstavec 7.
+Při nesplnění paušální daně se za roky 2021 až 2025 důvod k podání přiznání vyhodnotí podle obecných podmínek § 38g. Od
+roku 2026 zakládá povinnost přímo odstavec 7.
 
 - Model DPFO pokrývá rezidenta s tuzemskými příjmy a se zahraničními kapitálovými příjmy v obecném základu nebo od roku
   2021 s volbou samostatného základu pro zahraniční dividendy. Paušální režim (§ 2a, § 7a) počítá samostatný model
@@ -360,10 +360,11 @@ Vstupy · [Přiznání, platby a peněžní tok](vstup/platby.md#přiznání-pla
   určení podílu zaměstnání podle § 38a odst. 5 předpokládá, že plátce měl povinnost srazit zálohy podle § 38h ze všech
   příjmů § 6 ve vstupu kromě příjmů podle § 6 odst. 4 zahrnutých do přiznání. Ty do roku 2026 zdanil srážkou, a proto v
   čitateli podílu nejsou. Ve jmenovateli zůstávají. Od roku 2027 z nich plátce sráží samostatnou zálohu podle § 38h a v
-  čitateli jsou ([otázka 12](otazky.md#12-poslední-známá-daňová-povinnost-pro-zálohy--38a)). Poplatník, jehož základ tvoří jen dílčí základ § 6, zálohy neplatí (odst. 9). Změny
-  poslední známé daňové povinnosti během období, ukončení činnosti (§ 38a odst. 7 a 8), stanovení záloh jinak
-  rozhodnutím správce daně a závislou činnost ze zahraničí (odst. 9) nepočítá. Rok s daní rovnou paušální dani zálohy
-  podle § 38a nezakládá. [Otázka k řádku přiznání](otazky.md#12-poslední-známá-daňová-povinnost-pro-zálohy--38a)
+  čitateli jsou ([otázka 12](otazky.md#12-poslední-známá-daňová-povinnost-pro-zálohy--38a)). Podíl se měří na celém základu daně včetně § 10, i když poslední známá daň příjmy podle
+  § 10 vynechává. Poplatník, jehož základ tvoří jen dílčí základ § 6, zálohy neplatí (odst. 9). Změny poslední známé
+  daňové povinnosti během období, ukončení činnosti (§ 38a odst. 7 a 8), stanovení záloh jinak rozhodnutím správce daně
+  a závislou činnost ze zahraničí (odst. 9) nepočítá. Rok s daní rovnou paušální dani zálohy podle § 38a nezakládá.
+  [Otázka k řádku přiznání](otazky.md#12-poslední-známá-daňová-povinnost-pro-zálohy--38a)
 - Výpočet přes více let (`tools/years.py`) sleduje jednu variantu v po sobě jdoucích letech, které model obsahuje.
   Přenáší ztrátu, zálohy na daň podle § 38a a základy pro zálohy obou pojistných. Předpokládá, že zálohy byly zaplaceny
   v předepsané výši a přehledy podány v zadaném měsíci. Ztrátu a základy přenáší v celých Kč dolů. V roce s daní rovnou
@@ -443,8 +444,8 @@ Vstupy · [Zdravotní pojistné OSVČ](vstup/pojistne.md#zdravotní-pojistné-os
   popisuje oddíl [Paušální režim](#paušální-režim). Kdo je OSVČ podle § 5 písm. b) zákona č. 48/1997 Sb., posoudí uživatel.
 - Počet měsíců s minimem určí model z rozpisu `zdravotniZalohy` nebo ze zadaného počtu `zdravotniMinimumMesicu`. Podle
   tohoto počtu krátí roční minimum (§ 3a odst. 4). Zda některá skutečnost podle § 3a odst. 3 a 4 nastala a trvala celý
-  kalendářní měsíc, neposuzuje. Neporovnává ani počet měsíců s ostatními údaji varianty, například se mzdou ze
-  zaměstnání.
+  kalendářní měsíc, neposuzuje. Přímo zadaný počet ani neporovnává s ostatními údaji varianty. V rozpisu záloh odvodí
+  měsíce kryté zaměstnáním z mezd.
 - Při ztrátě a bez minima vychází vyměřovací základ i pojistné nulové. Zákon záporný základ neupravuje. Přehled OSVČ v
   takovém případě zapíše jako vyměřovací základ minimální základ, tedy nulu, a vzorce VZP uvádějí: „V případě záporného
   výsledku se výsledná hodnota nahrazuje nulou.“ [VZP – vzorce pro výpočet pojistného](https://www.vzp.cz/platci/informace/osvc/vymerovaci-zaklad-a-vypocet-pojistneho/vypocet-vyse-pojistneho/vzorce-pro-vypocet-pojistneho)
@@ -468,7 +469,7 @@ Vstupy · [Důchodové pojistné OSVČ](vstup/pojistne.md#důchodové-pojistné-
   rok (§ 5b, § 6 odst. 2, § 7 odst. 1 písm. e) bod 1 a § 15a odst. 5 zákona č. 589/1992 Sb.). Daňovým základem je dílčí
   základ § 7 z modelu DPFO, tedy jen tuzemské příjmy. Pojistné OSVČ, jejíž daň je rovna paušální dani, popisuje oddíl
   [Paušální režim](#paušální-režim). Kdo je OSVČ podle § 9 zákona č. 155/1995 Sb., posoudí uživatel.
-  Dobrovolnou účast na pojištění a zahraničního zaměstnance (§ 5c) nepočítáme.
+  Pojistné osob dobrovolně účastných důchodového pojištění a zahraničních zaměstnanců (§ 5c) nepočítáme.
 - Druh činnosti a počet jejích měsíců přebírá model ze vstupu. Zda je činnost vedlejší podle § 9 odst. 6 zákona č.
   155/1995 Sb. a které měsíce se započtou, neposuzuje. Při změně během roku rozdělí model dílčí základ § 7 podle
   započtených měsíců. Pro účast za vedlejší činnost použije měsíce podle § 10 odst. 2 a 3 zákona č. 155/1995 Sb., pro
@@ -521,8 +522,6 @@ Vstupy · [Důchodové pojistné OSVČ](vstup/pojistne.md#důchodové-pojistné-
   90/2026 Sb. stanoví podle dosavadního znění. Při vedlejší činnosti činí 1 496 Kč v roce 2025 a 1 574 Kč v roce 2026.
   Zálohu zaokrouhluje model na celé koruny nahoru jako pojistné (§ 7 odst. 3), částky ČSSZ tomu odpovídají. Při zadání
   historie činnosti určí CLI také zproštění záloh podle § 14 odst. 9, které se vztahuje na zahájení od 1. ledna 2025.
-  Výše zálohy z přehledu za předchozí rok (§ 14 odst. 2 a 4), jiné měsíční výjimky a splatnost vyžadují samostatné
-  posouzení.
 - Rozpis záloh podle podaného přehledu (§ 14 odst. 2 a 6) vychází z daňového základu předchozího roku a z měsíce podání,
   které model přebírá ze vstupu. Měsíce, za které se záloha platí, určuje vstup: u vedlejší činnosti zakládá povinnost
   účast z příjmu předchozího roku (§ 13a odst. 1) a měsíce s nárokem na dávky vylučuje § 14 odst. 8. Snížení zálohy na
@@ -734,9 +733,9 @@ Vstupy · [Platební kalendář](nastroje.md#platební-kalendář)
 
 Vstupy · [Paušální režim](vstup/pausalni-rezim.md#paušální-režim) · [Zaměstnání a dohody](vstup/prijmy.md#zaměstnání-a-dohody) · [Rok bez vyhlášených parametrů](vstup/roky.md#rok-bez-vyhlášených-parametrů)
 
-- Parametry roku: průměrná mzda 51 663 Kč (nařízení vlády č. 177/2026 Sb.), minimální mzda 24 900 Kč (nařízení vlády č.
-  171/2026 Sb.). Zvýšení odpočtu darů na 30 % podle zákona č. 128/2022 Sb. rokem 2026 končí, platí 15 % z § 15 odst. 1.
-  Zákony č. 592/1992 Sb. a 48/1997 Sb. nemají k 1. 1. 2027 nové znění, použije se znění účinné od 1. 11. 2026.
+- Parametry roku: průměrná mzda 51 663 Kč (nařízení vlády č. 177/2026 Sb.), minimální mzda 24 900 Kč (sdělení
+  č. 171/2026 Sb.). Zvýšení odpočtu darů na 30 % podle zákona č. 128/2022 Sb. rokem 2026 končí, platí 15 % z § 15
+  odst. 1. Zákony č. 592/1992 Sb. a 48/1997 Sb. nemají k 1. 1. 2027 nové znění, použije se znění účinné od 1. 11. 2026.
 - Částku rozhodnou pro účast z dohody o provedení práce pro rok 2027, 12 500 Kč, vyhlásilo sdělení č. 184/2026 Sb. podle
   § 7a odst. 1 zákona č. 187/2006 Sb.
 - Příjem podle § 6 odst. 4 je od roku 2027 samostatným základem pro zálohu sazbou podle § 38h, ne základem srážkové
@@ -754,8 +753,6 @@ Vstupy · [Paušální režim](vstup/pausalni-rezim.md#paušální-režim) · [Z
   (`flat-surcharge.minimum`).
 - Slevy zavedené od roku 2027, tedy na studenta, za umístění dítěte a na evidenci tržeb (§ 35ba odst. 1 písm. f) až h),
   § 35bc až § 35be), model nepočítá v ročním výpočtu ani v měsíčních zálohách.
-- Hranice 60% výdajového paušálu, od které běžné odvody převýší roční částku prvního pásma, vychází pro rok 2027 na
-  příjem 692 500 Kč (roční částka prvního pásma 115 918 Kč).
 
 ## Rok bez vyhlášených parametrů
 

@@ -180,15 +180,17 @@ s pravidly, větami a výklady pomocí společných slovníků v kořeni dokladu
 | `platby` | Zálohy, měsíční platby a vypořádání podle vyplněných vstupů |
 | `prace` | U měsíčního rozpisu mzdy či dohod obsahuje `vyplaty` po měsících a plátcích, sociální základy a případný přeplatek. Samotné roční `zamestnani` tento objekt nevytvoří. |
 | `radky` | Objekt s částkami podle názvů řádků. Klíče jako `dilci zaklad § 6` vypíše `model/.lake/build/bin/berne-model radky`. |
-| `rozdilProtiZakladu` | U odvozené varianty rozdíl odvodů a čistého toku proti přímému základu |
+| `zaklad`, `rozdilProtiZakladu` | U odvozené varianty název přímého základu a rozdíl odvodů a čistého toku proti němu |
+| `hranice` | [Zákonné hranice](nastroje.md#rezervy-do-zákonných-hranic), jejich hodnota a rezerva varianty |
 | `deklarace` | Jména použitých deklarací. Pod stejným jménem v `pravidla` najdete druh citace, ustanovení, znění, ELI uzlu a doslovný text. |
 | `vyklady` | Stálé identifikátory výkladů. V kořenovém `vyklady` vedou k textu komentáře a jeho umístění v kódu. |
 | `pouziteVyklady` | U [zápočtu, skupin a kontraktů](#jak-číst-porovnání-výkladů). Popis hypotézy, původ volby, vstupy a jejich přiřazení. |
 | `korekce` | Jen skutečně provedené úpravy. Při shodě je seznam prázdný. |
 
 Nevypočtenou částku poznáte podle `null`. [Známá nula](#nula-chybějící-údaj-a-pomlčka) zůstává číslem. V `radky` jsou celé částky čísla, zlomky mají
-celočíselný `citatel` a `jmenovatel`. U stejného uzlu použitého ve více letech odkazuje doklad na znění účinné pro daný
-rok. Přechodná ustanovení si ponechávají vlastní znění.
+celočíselný `citatel` a `jmenovatel`. Volání `berne-model --data` je vrací jako text z tabulky. U stejného uzlu
+použitého ve více letech odkazuje doklad na znění účinné pro daný rok. Přechodná ustanovení si ponechávají vlastní
+znění.
 
 ### Věty k použitým pravidlům
 

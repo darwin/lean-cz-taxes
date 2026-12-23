@@ -90,7 +90,7 @@ dítě 7 602 Kč a na manžela od srpna 10 350 Kč. Při narození 1. července 
 uplatnit i červenec na manžela, tedy 12 420 Kč.
 
 Slevu na manžela uvádí tabulka v řádku `sleva na manzela § 35bb`, je-li u některé varianty potvrzeno
-`manzelSDitetemDo3`.
+`manzelSDitetemDo3`. Do roku 2023 jde o řádek `sleva na manzela § 35ba` a pole `osobni.manzel`.
 
 `manzelSDitetemDo3` potvrzuje v uplatněných měsících soužití s manželem (včetně partnera podle § 21e odst.
 3) a vyživovaným dítětem poplatníka do tří let. U vnuka vyžaduje § 35bb odst. 3 péči nahrazující péči

@@ -67,7 +67,7 @@ c) bodu 1 (`pribuzny`) nebo 2 (`domacnost`).
 Vstup potvrzuje všechny podmínky daného bodu. U ostatních příležitostných darů se limit 50 000 Kč (do roku 2023 jen 15
 000 Kč) posuzuje za každého dárce zvlášť. Zdanitelná část vstoupí do § 10 a do testu ostatních příjmů paušální daně.
 
-### Kryptoaktiva v letech 2024 a 2025
+### Kryptoaktiva do roku 2025
 
 Za roky 2020 až 2024 model zahrnuje do zdanitelných převodů i částky do 100 000 Kč a převody po dlouhé držbě.
 Uveďte i jejich náklady. To platí pro roční úhrny, `kryptoCasovyTest` i datované převody.

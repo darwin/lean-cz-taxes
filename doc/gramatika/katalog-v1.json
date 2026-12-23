@@ -464,7 +464,7 @@
         "manzel": {"typ": "priznak", "vychozi": false, "vylucuje": ["manzelSDitetemDo3"], "popis": "Jen roční nárok do roku 2023 bez podmínky dítěte."},
         "manzelSDitetemDo3": {"typ": "priznak", "vychozi": false, "vylucuje": ["manzel"]},
         "student": {"typ": "priznak", "vychozi": false, "popis": "Do roku 2023. Potvrzený nárok na slevu na studenta."},
-        "mesiceStudia": {"typ": {"seznam": "mesic"}, "jedinecne": true, "priVynechani": "Při student = ano všech dvanáct měsíců, jinak žádný.", "popis": "Jen v ročním zadání 2023 se student = ano."},
+        "mesiceStudia": {"typ": {"seznam": "mesic"}, "jedinecne": true, "priVynechani": "Při student = ano všech dvanáct měsíců, jinak žádný.", "popis": "Jen v ročním zadání do roku 2023 se student = ano."},
         "skolkovne": {"typ": {"seznam": "kc"}, "vychozi": [], "popis": "Jen roční zadání do roku 2023. Jedna částka za každé dítě před omezením."},
         "manzelZtpp": {"typ": "priznak", "vychozi": false},
         "ztpp": {"typ": "priznak", "vychozi": false},

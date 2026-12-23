@@ -33,17 +33,16 @@ popisují zvláštní postup v roce 2020.
 
 `zdravotniMinimumMesicu` je počet kalendářních měsíců roku, ve kterých pro OSVČ platil minimální vyměřovací
 základ (řádek 6 přehledu pro zdravotní pojišťovnu). Měsíc se nezapočte, pokud po celý kalendářní měsíc
-poplatník nebyl OSVČ, měl jako OSVČ nárok na nemocenské či peněžitou pomoc v mateřství (v roce 2026 také na
-dlouhodobé ošetřovné), anebo pro něj platila výjimka z minima.
+poplatník nebyl OSVČ, měl jako OSVČ nárok na nemocenské či peněžitou pomoc v mateřství (od roku 2026 také na dlouhodobé
+ošetřovné), anebo pro něj platila výjimka z minima.
 
 Výjimku má zaměstnanec, který ze zaměstnání odvádí pojistné aspoň z minimálního vyměřovacího základu
 zaměstnance, osoba, za kterou platí pojistné stát, držitel průkazu ZTP nebo ZTP/P a osoba v důchodovém věku
 bez nároku na důchod (§ 3a odst. 3 a 4 zákona č. 592/1992 Sb.).
 
-Hodnota 12 tedy znamená činnost po celý rok bez výjimky, hodnota 0 výjimku po celý rok. V roce 2025 lze do
-`jinaVyjimka` zahrnout i osobní celodenní péči splňující tehdejší § 3 odst. 8 písm. c). U varianty, která
-byla aspoň část roku v paušálním režimu a nesplnila § 7a, použije CLI vždy 12 měsíců (§ 3a odst. 7 věta
-druhá).
+Hodnota 12 tedy znamená činnost po celý rok bez výjimky, hodnota 0 výjimku po celý rok. Do roku 2025 lze do
+`jinaVyjimka` zahrnout i osobní celodenní péči podle tehdejšího § 3 odst. 8 písm. c). U varianty, která byla aspoň část
+roku v paušálním režimu a nesplnila § 7a, použije CLI vždy 12 měsíců (§ 3a odst. 7 věta druhá).
 
 Tabulka pak přidá roční pojistné a při zadaném objektu `tok` také peněžní tok po dani i pojistném.
 
@@ -61,15 +60,15 @@ zákonné lhůty podle § 8 odst. 2. Případná individuálně povolená sníž
 Volitelné `zaplaceno` je skutečně započtená platba za rok.
 [VZP k výjimkám od roku 2026](https://www.vzp.cz/o-nas/tiskove-centrum/otazky-tydne/ktere-osvc-nemusi-hradit-zalohy-v-roce-2026)
 
-V roce 2025 u pokračující činnosti může mít státní pojištěnec nulové roční minimum a současně platit zálohu
+Do roku 2025 může mít státní pojištěnec u pokračující činnosti nulové roční minimum a současně platit zálohu
 z předchozího přehledu. V prvním roce činnosti státní pojištěnec zálohy neplatí.
 
-Do `zamestnaniHlavniZdroj` zadejte měsíce souběhu se zaměstnáním, kdy SVČ nebyla hlavním zdrojem příjmů (§ 8
-odst. 3 v roce 2025). Pole `zamestnaniSMinimem` určuje roční minimum samostatně. Do `neschopnost` patří celé
-měsíce pracovní neschopnosti nebo karantény pro zproštění zálohy podle § 7 odst. 2.
+Do `zamestnaniHlavniZdroj` zadejte měsíce souběhu se zaměstnáním, kdy SVČ nebyla hlavním zdrojem příjmů (§ 8 odst. 3 ve
+znění do roku 2025). Pole `zamestnaniSMinimem` určuje roční minimum samostatně. Do `neschopnost` patří celé měsíce
+pracovní neschopnosti nebo karantény pro zproštění zálohy podle § 7 odst. 2.
 
-Nárok na dávku rozhodný pro krácení ročního minima se zadává v `jinaVyjimka`. V roce 2026 se zálohy neplatí
-ani v dalších měsících bez minima podle § 3a.
+Nárok na dávku rozhodný pro krácení ročního minima se zadává v `jinaVyjimka`. Od roku 2026 se zálohy neplatí ani v
+dalších měsících bez minima podle § 3a.
 
 ## Důchodové pojistné OSVČ
 
@@ -107,7 +106,7 @@ Volby vyžadují jediný druh činnosti a běžný režim.
 ### Důchodové zálohy
 
 Měsíční rozpis záloh přidá `pojistne.duchodoveZalohy`. Objekt `prehled` uvádí `mesic` podání přehledu v běžném roce,
-`danovyZaklad` předchozího roku a `mesicuVykonu`. V roce 2023 se použije 50 %, při snížení už v měsíci podání. Od roku
+`danovyZaklad` předchozího roku a `mesicuVykonu`. Do roku 2023 se použije 50 %, při snížení už v měsíci podání. Od roku
 2024 platí od následujícího měsíce záloha z 55 % průměrného měsíčního základu, do té doby `dosavadniZaloha`, vždy aspoň
 ve výši minimální zálohy daného měsíce.
 

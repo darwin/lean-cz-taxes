@@ -166,6 +166,6 @@ Tento příklad používá mzdu 600 000 Kč.
 Nástroj spočítá rok 2026 podle pravidel období 2025 se skutečnými mzdami i podle vyhlášených pravidel.
 
 U každé varianty vypíše řádky, které se liší, a ustanovení, jejichž citace se mezi oběma obdobími změnila.
-Rozdíl bez změněného ustanovení ukončí nástroj chybou. Živnost s minimálními zálohami vyjde v obou výpočtech
-na 142 708 Kč, s rozpisem záloh se liší zálohy do června 2026 podle přechodného ustanovení zákona č. 90/2026
-Sb. [Předpoklady](../hranice-modelu.md#rok-bez-vyhlášených-parametrů)
+Rozdíl bez změněného ustanovení ukončí nástroj chybou. Živnost s příjmem 1 200 000 Kč, jedním dítětem a minimem po celý
+rok vyjde v obou výpočtech na 142 708 Kč, s rozpisem záloh se liší zálohy do června 2026 podle přechodného ustanovení
+zákona č. 90/2026 Sb. [Předpoklady](../hranice-modelu.md#rok-bez-vyhlášených-parametrů)
