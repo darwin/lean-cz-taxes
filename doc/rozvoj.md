@@ -40,7 +40,7 @@ dostane společník po srážce 671 500 Kč. Pokud firma smí rozdělit 600 000 
 500 000 Kč, společník dostane 425 000 Kč a firmě zůstane 290 000 Kč.
 [Volba výplaty](dppo.md#vyúčtování-a-výplata) platí i při hledání mzdy.
 
-### C. Tuzemská DPH
+### C. DPH z dokladů
 
 U [stejné zakázky](../examples/scenare/dph.md) se dodavatel stane plátcem mezi zálohou
 a dokončením služby. Při zachování konečné ceny 12 100 Kč mu po zaplacení dílů a odvodu DPH

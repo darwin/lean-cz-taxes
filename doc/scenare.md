@@ -721,7 +721,7 @@ python3 -B tools/years.py examples/scenare/roky.md --presun osvc.zivnost 10000 -
 Platí [omezení jednotlivých nástrojů](nastroje.md). Například odhad parametrů roku zpracují `spocitej`
 a `roky`, zpráva s hranicemi ho nepodporuje. Příkazy `sro` a [`dppo`](dppo.md) používají vlastní JSON.
 
-Pro [tuzemskou DPH](dph.md) zadejte rok ve společné hlavičce a do každé varianty vložte
+Pro [DPH](dph.md) zadejte rok ve společné hlavičce a do každé varianty vložte
 evidenci v poli `dph` bez dalšího roku. Zkuste [ruční zápis](../examples/scenare/dph.md)
 nebo [stejnou službu z CSV](../examples/scenare/dph-csv.md). Použijte přímo `./berne dph`. Výběr pomocí
 `--varianta` nebo `--pripravene` funguje stejně jako u DPFO. Příkaz nepřijímá `--ucel` ani `--striktni`.

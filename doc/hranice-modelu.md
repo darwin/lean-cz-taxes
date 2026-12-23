@@ -6,9 +6,9 @@ Co model předpokládá, co přebírá ze vstupu a co nepočítá. Formát vstup
 [Vstupní JSON](vstup.md), výkladová rozhodnutí [Výkladové otázky](otazky.md).
 
 Roční výpočet DPFO včetně mezd a dohod, pojistného OSVČ a OBZP pokrývá roky 2020–2027. Paušální režim začíná rokem 2021.
-Pro roky 2020–2027 lze samostatně spočítat registraci k DPH i daň z tuzemských dokladů. U DPPO rozhoduje začátek
-kalendářního, hospodářského nebo kratšího přechodného období. Co se v roce 2027 liší, shrnuje [Rok 2027](#rok-2027). Číselné
-příklady níže bez vyznačeného roku odpovídají výchozímu období 2026.
+Pro roky 2020–2027 lze samostatně spočítat registraci k DPH i daň z dokladů včetně služeb přes hranice. U DPPO rozhoduje
+začátek kalendářního, hospodářského nebo kratšího přechodného období. Co se v roce 2027 liší, shrnuje [Rok 2027](#rok-2027).
+Číselné příklady níže bez vyznačeného roku odpovídají výchozímu období 2026.
 
 ## Která omezení se mě týkají?
 
@@ -23,7 +23,7 @@ Začněte u své situace. Podrobnosti o jednotlivých polích najdete v [referen
 | Podnikání | Druh činnosti, výjimky z minima a měsíce pro každé pojistné | [Zdravotní pojistné OSVČ](#zdravotní-pojistné-osvč) · [Důchodové pojistné OSVČ](#důchodové-pojistné-osvč) |
 | Změna režimu nebo formy | Podmínky pásma, rozpočet společnosti a vznik plátcovství | [Paušální režim](#paušální-režim) · [Mzda a dividenda jednočlenné s.r.o.](#mzda-a-dividenda-jednočlenné-sro) · [Obrat pro registraci k DPH](#obrat-pro-registraci-k-dph) |
 | Daň firmy | Délku období, úpravy výsledku hospodaření, odpisy a pořadí ztrát | [Daň z příjmů právnických osob](#daň-z-příjmů-právnických-osob) |
-| Tuzemská DPH | Vznik plátcovství, data plnění a plateb, nárok na odpočet | [Doklady, odpočet a platby](#doklady-odpočet-a-platby) |
+| DPH | Vznik plátcovství, data plnění a plateb, nárok na odpočet, místo plnění | [Doklady, odpočet a platby](#doklady-odpočet-a-platby) · [Služby přes hranice](#služby-přes-hranice) |
 | Kolik a kdy zaplatím | Zaplacené zálohy, peněžní tok a použitou lhůtu | [Roční daň a peněžní tok](#roční-daň-a-peněžní-tok) · [Lhůty a splatnost](#lhůty-a-splatnost) |
 | Rok a zdroje údajů | Omezení roku 2027 a předpoklady dalších let | [Rok 2027](#rok-2027) · [Rok bez vyhlášených parametrů](#rok-bez-vyhlášených-parametrů) |
 | Výsledek se liší od formuláře | Použitou korekci a výkladové předpoklady v dokladu | [Korekce podle formulářů](#korekce-podle-formulářů) · [Identifikátory výkladů v dokladu](#identifikátory-výkladů-v-dokladu) |
@@ -661,8 +661,8 @@ plnění počítáme jen [služby](#služby-přes-hranice). Zahrnutí osvobozen�
   dodavatele. Od roku 2025 počítáme sedm let od konce roku. Neřešíme stavení lhůty ani zvláštní režim leasingu.
 - [Srovnání forem](dph.md#porovnání-s-podnikáním) předpokládá stejné plátcovství obou forem,
   doložené inkaso včetně záloh a běžné daňově uznatelné provozní výdaje. U majetku oddělí
-  pořizovací cenu, jeho odpisy se z nákupů samy nevytvoří. Nákup se platí najednou.
-  U dílčích inkas rozdělujeme zbývající DPH poměrně. Přímé daně počítáme z ročních částek
+  pořizovací cenu, jeho odpisy se z nákupů samy nevytvoří. Tuzemský nákup se platí najednou, u služby ze zahraničí lze
+  zadat více plateb. U dílčích inkas rozdělujeme zbývající DPH poměrně. Přímé daně počítáme z ročních částek
   zaokrouhlených na koruny, skutečné platby zůstávají v haléřích. Výplata může vyžadovat
   financování z jiných peněz. [Otevřené otázky](otazky.md#15-zaokrouhlení-a-přechod-na-plátcovství-dph)
 
@@ -671,9 +671,9 @@ plnění počítáme jen [služby](#služby-přes-hranice). Zahrnutí osvobozen�
 Vstupy · [Služby ze zahraničí](dph.md#služby-ze-zahraničí) · [Služby do zahraničí](dph.md#služby-do-zahraničí) · Roky 2020 až 2027
 
 - Podnikatel má sídlo v tuzemsku a nemá provozovnu v jiném státě. Postavení protistrany, druh služby i místo plnění
-  u výjimek podle § 10 až 10d přebíráme ze vstupu. Další výjimky (§ 9a a § 10e až 10k) a digitální služby
-  spotřebitelům z jiného státu (§ 10i) nepočítáme. Přeprava osob přes více států potřebuje samostatný doklad za
-  každý úsek. Pořízení, dodání a dovoz zboží výpočet odmítne.
+  u výjimek podle § 10 až 10d přebíráme ze vstupu. Další výjimky (§ 9a, § 10ba a § 10e až 10i) nepočítáme. Přeprava osob
+  přes více států potřebuje samostatný doklad za každý úsek. Český úsek mezinárodní přepravy je osvobozený (§ 70).
+  Pořízení, dodání a dovoz zboží výpočet odmítne.
 - Osvobození služby přebíráme ze vstupu. Osvobozenou službu plátce s místem mimo tuzemsko odmítneme, protože by měnila
   jeho nárok na odpočet. Službu osvobozenou ve státě odběratele zapište jako `osvobozenaSluzba`, do hlášení pak nepatří.
 - Registraci identifikované osoby neumíme zrušit a pořízení zboží z jiného členského státu jako důvod jejího vzniku

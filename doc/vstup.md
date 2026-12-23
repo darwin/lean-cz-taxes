@@ -152,7 +152,7 @@ najdete u příslušných polí.
   <a name="paušální-režim-na-další-rok"></a>[Paušální režim na další rok](vstup/pausalni-rezim.md#paušální-režim-na-další-rok)
 - <a name="prodej-akcií-po-jednotlivých-nákupech"></a>[Prodej akcií po jednotlivých nákupech](plany.md#prodej-akcií-po-jednotlivých-nákupech) ·
   <a name="rozdělení-v-domácnosti"></a>[Rozdělení v domácnosti](plany.md#rozdělení-v-domácnosti)
-- [DPPO a vyúčtování firmy](dppo.md) · [Tuzemská DPH z dokladů](dph.md)
+- [DPPO a vyúčtování firmy](dppo.md) · [DPH z dokladů](dph.md)
 - <a name="obrat-pro-registraci-k-dph"></a>[Obrat pro registraci k DPH](plany.md#obrat-pro-registraci-k-dph) ·
   <a name="výplata-ze-sro-a-samostatný-základ-dpfo"></a>[Výplata ze s.r.o.](plany.md#výplata-ze-sro) ·
   <a name="osvč-nebo-sro"></a>[OSVČ, nebo s.r.o.](plany.md#osvč-nebo-sro)

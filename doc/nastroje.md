@@ -187,7 +187,8 @@ včetně zavřených oddílů. Zprávu se skutečnými údaji ukládejte mimo re
 Pro [daň firmy](dppo.md) použijte `python3 -B tools/payment_calendar.py examples/dppo.json --dppo`.
 Kalendář převezme období i způsob podání z firemního JSON. Zobrazí přiznání, doplatek a zálohy.
 V `--json` najdete události v `udalosti` a případný `preplatek` zvlášť bez data vrácení.
-Lhůty [DPH](dph.md) najdete přímo ve výstupu `dph` v `priznani[].lhuta.den`.
+Lhůty [DPH](dph.md) najdete přímo ve výstupu `dph`, pro přiznání v `priznani[].lhuta.den`, pro souhrnné hlášení
+v `souhrnnaHlaseni[].lhuta.den` a pro přihlášku identifikované osoby v `identifikovanaOsoba.prihlaskaDo`.
 
 ### Přiznání a zálohy fyzické osoby
 

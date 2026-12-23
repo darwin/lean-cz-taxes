@@ -32,7 +32,8 @@
   Další příklady sledují [plnění z fondu a výplaty v holdingu](fond-a-holding.md).
 - [Společník ve více firmách](spolecnik.md) porovná mzdy, rozdělení staršího zisku a zahraniční dividendu v HTML.
 - [Rozbor variant a termíny](nastroje.md) pokrývají citlivost, hranice, hledání cíle, zprávu a platební kalendář.
-- [Samostatné vstupy](plany.md) použijte pro domácnost, [daň firmy](dppo.md), výplatu zisku, výběr akcií a [tuzemskou DPH](dph.md).
+- [Samostatné vstupy](plany.md) použijte pro domácnost, [daň firmy](dppo.md), výplatu zisku, výběr akcií a [DPH](dph.md) včetně služeb přes
+  hranice.
 - [Hranice modelu](hranice-modelu.md) upřesňují, jaké údaje předpokládáme a které situace výpočet vynechává.
 
 ## Každodenní práce

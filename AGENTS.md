@@ -2,7 +2,7 @@
 
 České právo jako formální model v Leanu 4. Projekt pokrývá vybrané části daní z příjmů fyzických
 a právnických osob, paušální režim, mzdy a dohody, pojistné zaměstnanců a OSVČ, zdravotní pojistné
-OBZP, tuzemskou DPH a lhůty. Výpočty jsou spustitelné funkce, vlastnosti zákona ověřuje jádro Leanu
+OBZP, DPH včetně služeb přes hranice a lhůty. Výpočty jsou spustitelné funkce, vlastnosti zákona ověřuje jádro Leanu
 a doslovné citace ustanovení se strojově kontrolují proti otevřeným datům e-Sbírky.
 Co projekt umí, shrnuje [README.md](README.md),
 hranice modelu drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
@@ -28,10 +28,10 @@ hranice modelu drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
   [rozhodnutí 0022](doc/rozhodnuti/0022-2026-12-19-testy-a-overeni.md).
 - **Struktura `model/CzLaw/<předpis>/<téma>/`.** Kořen `CzLaw` je české právo, pod ním předpis podle zažité zkratky nebo
   krátkého názvu (`Zdp` = 586/1992 Sb., `Dph` = 235/2004 Sb., `DanovyRad` = 280/2009 Sb., `ZdravotniPojistne` = 592/1992
-  Sb., `SocialniPojistne` = 589/1992 Sb.) a pod ním téma (`Zdp/Dpfo`, `Zdp/Dppo`, `Zdp/Mzdy`, `Zdp/PausalniRezim`,
-  `Dph/Tuzemsko`, `Dph/PrijateSluzby`, `Dph/PoskytnuteSluzby`, `ZdravotniPojistne/Osvc`, `SocialniPojistne/Osvc`).
-  Jmenný prostor kopíruje cestu od `model/` (`CzLaw.Zdp.Dpfo`). Společné věci (peníze, citace) leží přímo v
-  `model/CzLaw/`. Názvy modulů UpperCamelCase podle konvence Leanu.
+  Sb., `SocialniPojistne` = 589/1992 Sb.) a pod ním téma, například `Zdp/Dpfo`,
+  `Dph/Tuzemsko` nebo `ZdravotniPojistne/Osvc`. Všechna témata uvádí [přehled CzLaw](model/CzLaw/README.md). Jmenný prostor kopíruje cestu od
+  `model/` (`CzLaw.Zdp.Dpfo`). Společné věci (peníze, citace) leží přímo v `model/CzLaw/`. Názvy modulů UpperCamelCase
+  podle konvence Leanu.
 - **Spustitelné výklady** patří do [`model/CzViews/`](model/CzViews/README.md). Smějí importovat jen `CzLaw` z knihoven
   projektu, nemají vlastní `law_rule` ani citace předpisu. V `CzTax` se vybraný výklad použije před
   korekcemi. ID, revizi, předpoklady a přiřazení vstupů zachovej v dokladu podle
@@ -116,7 +116,7 @@ Scope je oblast repa, ne typ změny.
   | --- | --- |
   | `dpfo` | model DPFO v `model/CzLaw/Zdp/Dpfo/` a mzdy v `model/CzLaw/Zdp/Mzdy/` |
   | `dppo` | daň firmy, odpisy a výplata zisku (`model/CzLaw/Zdp/Dppo/` a `model/CzLaw/Zdp/Odpisy/`) |
-  | `dph` | registrace a tuzemská plnění v `model/CzLaw/Dph/` |
+  | `dph` | registrace, doklady, přiznání a služby přes hranice v `model/CzLaw/Dph/` |
   | `pausal` | paušální režim v `model/CzLaw/Zdp/PausalniRezim/` (pásma, paušální daň, zálohy, věty, citace) |
   | `rad` | témata v `model/CzLaw/DanovyRad/` |
   | `zdravotni` | témata v `model/CzLaw/ZdravotniPojistne/` (OSVČ, zaměstnanci a OBZP) |

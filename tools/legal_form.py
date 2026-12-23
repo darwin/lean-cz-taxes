@@ -191,7 +191,7 @@ def compare(business, upto=None, step=50000):
         result["predpoklady"] = ASSUMPTIONS[:-1] + [
             "Obě formy mají stejnou historii plátcovství a stejná plnění. OSVČ používá inkaso a firma výnosy.",
             "Podíl je účetně rozdělitelný. Případný nedostatek peněz ukáže tok firmy po dani a výplatě.",
-            "Jen tuzemská DPH. Ručení a budoucí důchodové nároky zůstávají mimo srovnání."]
+            "Registraci a daň v jiném státě evidence DPH nepočítá. Ručení a budoucí důchodové nároky zůstávají mimo srovnání."]
         if any(value != vat["penize"][key] for key, value in vat["penize"]["proRocniModel"].items()):
             result["predpoklady"].append("Roční daňový model zaokrouhluje součty na celé Kč. Tok zůstává v haléřích.")
         if business["rok"] >= 2021 and not vat["pausalMoznyDleDph"]:

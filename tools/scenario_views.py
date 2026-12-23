@@ -158,7 +158,7 @@ def notices(term, control):
 def check(term, info, control):
     summary = "Roky " + ", ".join(map(str, info["roky"])) if "roky" in info else (
         f"Rok {info['rok']}, počet variant {len(info['varianty'])}.")
-    summary += "  ·  " + ("Tuzemská DPH" if control["ucel"] == "dph" else purpose_label(control))
+    summary += "  ·  " + ("DPH" if control["ucel"] == "dph" else purpose_label(control))
     if control["srovnatelne"]:
         status = term.pair("✓ V pořádku.", summary, "ok")
     else:

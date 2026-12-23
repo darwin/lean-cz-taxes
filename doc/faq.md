@@ -8,7 +8,7 @@
 | --- | --- |
 | DPFO | Daň z příjmů fyzických osob. Roční doklad uvádí zvlášť daň i pojistné. |
 | DPPO | [Daň z příjmů právnických osob](dppo.md). Pro samostatný výpočet firmy použijte `berne-model dppo`. |
-| DPH | Daň z přidané hodnoty. [Evidence tuzemských dokladů](dph.md) má vlastní příkaz `berne dph`. |
+| DPH | Daň z přidané hodnoty. [Evidence dokladů](dph.md) včetně služeb přes hranice má vlastní příkaz `berne dph`. |
 | OSVČ | Osoba samostatně výdělečně činná. Pro pojistné záleží také na druhu činnosti a počtu měsíců. |
 | Výdajový paušál | Výdaje určené procentem z příjmu. Pro podnikání zvolte `osvc.vydaje = "pausal"`. |
 | Paušální režim | Volba pásma a měsíčních záloh. Zadejte `pausalniRezim.pasmo` a ověřte [předpoklady](hranice-modelu.md#paušální-režim). |

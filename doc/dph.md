@@ -174,6 +174,8 @@ Například `20.5.2026` a `2026-05-20` jsou tentýž den. Pravdivostní hodnoty 
 `true` a `false`, sazbu jako `21` či `21 %`. Textové sloupce se vždy čtou jako text.
 Prázdná buňka pole vynechá, v potomkovi tak zůstane zděděná hodnota.
 Nulu zapište `0`, neznámou hodnotu `?` a odhad třeba `~1200,50`.
+Části základu `rocniCasti` u [služby delší než rok](#cizí-měna-více-plateb-a-dlouhé-služby) do tabulky zapsat nelze, doplňte je v Markdownu pod jménem dokladu
+ve stejné variantě.
 
 Cesta k souboru `.csv` je místní, relativní vůči Markdownu s příkazem a omezená stejným
 [kořenem jako u `pouzij`](scenare.md#sdílené-podklady-a-odvozené-varianty).
@@ -184,7 +186,7 @@ V samostatné evidenci je najdete u každé varianty, v propojeném plánu pod n
 
 ## Jeden doklad
 
-Příkaz `dph` rozliší [původní seznam plnění](plany.md#obrat-pro-registraci-k-dph) se stejným textovým
+Příkaz `model/.lake/build/bin/berne-model dph` rozliší [původní seznam plnění](plany.md#obrat-pro-registraci-k-dph) se stejným textovým
 výstupem, samotný `doklad` plátce a roční evidenci. Vždy uveďte `rok` od 2020 do 2027.
 Přímo v JSON jsou částky v Kč s přesností na haléře a data ve tvaru RRRR-MM-DD.
 
@@ -387,8 +389,8 @@ a do pole `misto` proto zapište `tuzemsko`, `jinyStatEU` nebo `tretiZeme`.
 | `plneni` | Co rozhoduje o `misto` |
 | --- | --- |
 | `nemovitost` | Kde nemovitost leží. Patří sem opravy, projekt, stavební dozor, ubytování i nájem (§ 10). |
-| `prepravaOsob` | Kde se úsek přepravy uskuteční (§ 10a) |
-| `vstupNaAkci` | Kde se koná veletrh, konference nebo koncert, na který se platí vstupné (§ 10b) |
+| `prepravaOsob` | Kde se úsek přepravy uskuteční (§ 10a). Český úsek přepravy mezi státy je osvobozený (§ 70), nákup proto zapište jako `osvobozenaSluzba`. U vlastního prodeje zadejte `rezim = osvobozenoSNarokem`. |
+| `vstupNaAkci` | Kde se koná veletrh, konference nebo koncert, na který se platí vstupné (§ 10b). Online účast podnikatele zapište od roku 2025 jako `sluzbaPodleOdberatele` (§ 10b odst. 2). |
 | `stravovani` | Kde se jídlo podává. U stravování na palubě během přepravy v EU místo zahájení přepravy (§ 10c). |
 | `najemVozidla` | Kde zákazník vozidlo převezme. Jen nájem do 30 dnů, u lodí do 90 dnů (§ 10d). |
 
@@ -417,13 +419,14 @@ Pole platí pro služby ze zahraničí i do zahraničí. U dokladu v eurech uve�
 - Každá určitá záloha má vlastní den, sazbu a kurz. Zbytek ceny se přizná ke dni uskutečnění s kurzem dokladu.
   Do příjmů a výdajů daňové evidence vstoupí skutečné koruny.
 - U služby od června 2025 do března 2027 zadejte v `rocniCasti` část základu za rok 2026. První kalendářní rok se od
-  roku 2025 vynechává. Rok, ve kterém proběhla určitá platba předem, také část nemá (§ 24 odst. 4).
+  roku 2025 vynechává. Rok, ve kterém proběhla zdaněná platba předem, také část nemá (§ 24 odst. 4).
 
 ## Opravy
 
 Pro změnu ceny plnění z let 2020 až 2024 rozhodují tři roky od konce původního zdaňovacího období dodavatele.
-Při výpočtu v pozdějším roce proto v opravě prodeje vyplňte `puvodneCtvrtletne`, v opravě nákupu
+Při výpočtu v pozdějším roce proto v opravě prodeje vyplňte `puvodneCtvrtletne`, v opravě tuzemského nákupu
 `protistranaCtvrtletne`. U nákupu je to údaj o dodavateli. Vlastní období nákupu zadáváte na původním dokladu.
+[Služby přes hranice](#opravy-služeb-přes-hranice) mají vlastní postup.
 
 <!-- overit: dobropis -->
 ```json
@@ -465,6 +468,7 @@ snižují `penize.inkaso`. Položka `penize.vraceno` patří k vypořádání s 
 - U služby do zahraničí doplňte `vystaveno` a při snížení ceny i `usili`. Záporná hodnota vstoupí na řádek 21 nebo 26
   a u služby s `dic` i do souhrnného hlášení.
 - Nákup bez české daně změní jen cenu.
+- U služby z let 2020 až 2024 opravované v pozdějším roce zadá plátce vždy `puvodneCtvrtletne`, i když jde o nákup.
 - Skládá-li se cena z částí s různou sazbou nebo kurzem, lze zadat jen `storno` celého dokladu.
 - Chybu v zápisu opravte přímo u původního dokladu. Důvod `chyba` tu nelze použít.
 

@@ -73,7 +73,7 @@ rok 2027 vlastní parametry měsíční paušální záloha. Roční výpočet D
 - **Další daně a pojistné.** Náš výpočet pojistného osoby bez zdanitelných příjmů podle § 3b vychází z doložených
   měsíců. Vzdálenější české moduly počítají také DPPO, srážky u přeshraničních plateb, DPH, spotřební daně a daň ze
   staveb pro konkrétní obytnou budovu v Praze 1. U daně ze staveb by přibyl zdroj obecních koeficientů s vlastní
-  účinností. Náš model nyní počítá také [daň běžné s.r.o.](dppo.md) a vedle dne vzniku plátcovství i [tuzemskou DPH z dokladů](dph.md).
+  účinností. Náš model nyní počítá také [daň běžné s.r.o.](dppo.md) a vedle dne vzniku plátcovství i [DPH z dokladů](dph.md).
   [Pojistné podle § 3b](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/global/europe/cz/lean/CzGlobal/Y2026/Pit/Household.lean#L382-L385) · [DPPO a srážky](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/global/europe/cz/lean/CzGlobal/Corporate.lean) · [DPH a spotřební daně](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/global/europe/cz/lean/CzGlobal/Consumption.lean) · [Praha 1](https://github.com/lexifina/lean-tax-models/blob/29d07f179e5acff7b4886e99310751d5471aa00a/global/europe/cz/lean/CzGlobal/Property.lean#L15-L29) · [Obrat pro DPH](../model/CzLaw/Dph/Registrace/Model.lean)
 
 Lexifina pro srovnání různých zemí popisuje oddělení vývojových a kontrolních dat a přesnost do jedné jednotky měny. Zde

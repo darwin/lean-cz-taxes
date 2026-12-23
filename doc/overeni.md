@@ -24,7 +24,7 @@ shodu všech řádků s formulářem ani pokrytí všech změn zákona.
 | Zdravotní pojistné OSVČ | [Přehled ČPZP](../validation/formulare/cpzp-osvc-2020.json) | [Přehled ČPZP](../validation/formulare/cpzp-osvc-2021.json) | [Přehled ČPZP](../validation/formulare/cpzp-osvc-2022.json) | [Přehled ČPZP](../validation/formulare/cpzp-osvc-2023.json) | [Přehled ČPZP](../validation/formulare/cpzp-osvc-2024.json) | [Přehled ČPZP](../validation/formulare/cpzp-osvc.json) | Zálohy z přehledu za 2025 | [Vybrané platby ZP MV](../validation/priklady/zpmv-platby-2027.json) |
 | Paušální režim | Režim ještě neexistoval. | [Záloha](../validation/priklady/fs-pausalni-zalohy-2021.json) | [Záloha](../validation/priklady/fs-pausalni-zalohy-2022.json) | [Všechna pásma](../validation/priklady/fs-pausalni-zalohy-2023.json) | [Všechna pásma](../validation/priklady/fs-pausalni-zalohy-2024.json) | [Měsíční zálohy](../validation/priklady/fs-pausalni-zalohy.json) | Zálohy podle pásem | Zálohy podle pásem, přirážka čeká na ověření v EPO |
 | [DPPO bez úprav základu](#přiznání-sro-a-výplata-podílu) | [II. oddíl EPO](../validation/formulare/dppdp8.json) | [II. oddíl EPO](../validation/formulare/dppdp9.json) | [II. oddíl EPO](../validation/formulare/dppdp9.json) | [II. oddíl EPO](../validation/formulare/dppdp9.json) | [II. oddíl EPO](../validation/formulare/dppdp9.json) | [II. oddíl EPO](../validation/formulare/dppdp9.json) | [II. oddíl EPO](../validation/formulare/dppd10.json) | Bez porovnání s přiznáním |
-| Tuzemská DPH | [Tři sazby](../validation/formulare/dphdp3.json) | [Tři sazby](../validation/formulare/dphdp3.json) | [Tři sazby](../validation/formulare/dphdp3.json) | [Tři sazby](../validation/formulare/dphdp3.json) | [Přechod do ledna](../validation/priklady/fs-dph-platcovstvi-2025.json) a [únorové EPO](../validation/formulare/dphdp3.json) | [Registrace](../validation/priklady/fs-dph-platcovstvi-2025.json) a [lhůta odpočtu](../validation/priklady/fs-dph-odpocet-2025.json) | [Pět přiznání v EPO](#dph-z-tuzemských-dokladů) | Bez porovnání s přiznáním |
+| DPH | [Tři sazby](../validation/formulare/dphdp3.json) a [identifikovaná osoba](../validation/priklady/pohoda-dph-sluzby-2020.json) | [Tři sazby](../validation/formulare/dphdp3.json) | [Tři sazby](../validation/formulare/dphdp3.json) | [Tři sazby](../validation/formulare/dphdp3.json) | [Přechod do ledna](../validation/priklady/fs-dph-platcovstvi-2025.json) a [únorové EPO](../validation/formulare/dphdp3.json) | [Registrace](../validation/priklady/fs-dph-platcovstvi-2025.json) a [lhůta odpočtu](../validation/priklady/fs-dph-odpocet-2025.json) a [souhrnné hlášení](../validation/priklady/dauc-souhrnne-hlaseni-2025.json) | [Tuzemské doklady i služby přes hranice](#dph-z-dokladů) | Bez porovnání s přiznáním |
 | Termíny v daném kalendářním roce | [Test zákonných lhůt](../tests/test_cli.py) | [Test zákonných lhůt](../tests/test_cli.py) | [Test zákonných lhůt](../tests/test_cli.py) | Lhůty za toto období jsou ověřené až v roce 2024. | [Oznámení a lednová záloha](../validation/priklady/fs-lhuty-tiskove-zpravy.json) | [Daňový kalendář](../validation/priklady/fs-danovy-kalendar.json) | Daňový kalendář | [Čekáme na naplnění kalendáře](../BACKLOG.md#sledovat) |
 
 [Rok 2027](hranice-modelu.md#rok-2027) má například vlastní limity, některé nové slevy model vynechává.
@@ -480,7 +480,7 @@ z 3 000 Kč srážka 450 Kč. [Klíč jarní zkoušky 2025](../validation/prikla
 v tabulkách 11 a 12 uvádí pojistné zaměstnance i zaměstnavatele ze dvou DPP za 6 000 a 8 000 Kč.
 [ZP MV](../validation/priklady/zpmv-platby-2027.json) dokládá rozhodné příjmy dohod pro rok 2027.
 
-## DPH z tuzemských dokladů
+## DPH z dokladů
 
 Dne 21. 12. 2026 jsme v přiznání za únor 2024 zadali prodej za 10 000 Kč a nákup za 4 000 Kč bez daně
 v základní sazbě. [EPO](../validation/formulare/dphdp3.json) potvrdilo odpočet 840 Kč a vlastní daň 1 260 Kč.
@@ -594,7 +594,7 @@ všechny [korekce podle EPO](hranice-modelu.md#korekce-podle-formulářů).
 [Zkrácené přiznání DPFZC2](../validation/formulare/dpfzc2.json) při mzdě 1 800 000 Kč, daru 20 000 Kč
 a zálohách 250 000 Kč ukázalo doplatek 1 936 Kč. [Přehled ČPZP](../validation/formulare/cpzp-osvc-2024.json)
 ověřil pojistné při minimálním i skutečném vyměřovacím základu. V [přiznání firmy](../validation/formulare/dppdp9.json)
-vyšla ze zisku 1 000 123 Kč bez dalších úprav daň 210 000 Kč. U [DPH](#dph-z-tuzemských-dokladů) jsme ověřili únor.
+vyšla ze zisku 1 000 123 Kč bez dalších úprav daň 210 000 Kč. U [DPH](#dph-z-dokladů) jsme ověřili únor.
 
 U [osmi výpočtů dohod na Finance.cz](../validation/priklady/finance-dohody-2024.json) porovnáváme sociální
 a zdravotní pojistné, daň po slevě a čistou odměnu. Rozdíly jsou u zaokrouhlení zdravotního pojistného

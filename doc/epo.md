@@ -4,7 +4,7 @@
 
 Příkazy `berne epo` podporují přiznání fyzických osob za roky **2020 až 2026**.
 Verzi plného přiznání vybírají [podle roku scénáře](prikazy.md#formuláře-epo-podle-roku).
-U [daně firmy](dppo.md) a [tuzemské DPH](dph.md) slouží vybrané výsledky z EPO
+U [daně firmy](dppo.md) a [DPH](dph.md) slouží vybrané výsledky z EPO
 [k ověření výpočtu](overeni.md#pokrytí-podle-roku). XML pro tato přiznání nástroje nevytvářejí.
 
 Máte v EPO rozepsané přiznání? **Uložte pracovní soubor XML** a [porovnejte ho se scénářem](#kontrola-xml).

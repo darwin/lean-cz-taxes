@@ -1,4 +1,4 @@
-"""Tuzemska DPH od zarazeni plneni po radky priznani a inkaso."""
+"""DPH od zarazeni plneni po radky priznani a inkaso, vcetne sluzeb pres hranice."""
 
 from decimal import Decimal
 import json

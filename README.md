@@ -186,8 +186,8 @@ za rok před první variantu `korekce = "zadne"`. [Volba v JSON a její dopady](
 Compare Czech personal income tax and insurance contributions for 2020–2027. Run `./berne build`, then
 `./berne diff examples/scenare/osvc.md`. Write a [Markdown scenario](examples/scenare/osvc.md) yourself or with
 [your agent](skills/cz-taxes/SKILL.md), compare alternatives and carry losses across years.
-Separate commands cover [corporate income tax](doc/dppo.md) and [domestic VAT](doc/dph.md)
-including services bought from abroad.
+Separate commands cover [corporate income tax](doc/dppo.md) and [VAT](doc/dph.md), including services bought from
+abroad and sold to foreign customers.
 
 The CLI compiles your scenario to JSON for a Lean 4 model with machine-checked proofs, statutory quotations
 and comparisons with published examples. By default, personal income tax calculations apply

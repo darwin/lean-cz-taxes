@@ -1,6 +1,6 @@
 ---
 name: cz-taxes
-description: Sestav, aktualizuj a porovnej soukromé scénáře českých daní, pojistného a tuzemské DPH v lean-cz-taxes. Použij i pro rozhodování společníka o mzdě a výplatě zisku z více firem, příjmy z fondů, zahraniční investice včetně vymezení podpory derivátů, volbu režimu OSVČ, rodinné finance, návaznost let a kontrolu či přípravu pracovního XML pro EPO.
+description: Sestav, aktualizuj a porovnej soukromé scénáře českých daní, pojistného a DPH v lean-cz-taxes. Použij i pro rozhodování společníka o mzdě a výplatě zisku z více firem, příjmy z fondů, zahraniční investice včetně vymezení podpory derivátů, volbu režimu OSVČ, rodinné finance, návaznost let a kontrolu či přípravu pracovního XML pro EPO.
 ---
 
 # Česká daň a pojistné nad scénářem
@@ -95,7 +95,7 @@ Podle typu vstupu ověř [dostupné příkazy a volby](../../doc/prikazy.md).
 Zkontroluj hlavně podporu `--json`, výběr variant a subjektů a výjimky pro porovnání výkladů.
 
 - U DPFO, mezd, dohod a pojistného postupuj podle ročního scénáře nebo řady let níže.
-- U [tuzemské DPH](../../doc/dph.md) ověř otazníky příkazem `./berne otazky CESTA.md --json`.
+- U [DPH](../../doc/dph.md) ověř otazníky příkazem `./berne otazky CESTA.md --json`.
   Evidenci zpracuj přímo přes `./berne dph CESTA.md --json`. Pro porovnání OSVČ a s.r.o. přidej
   `--formy`. Při dodatečných polích jako `nakladySro` použij rovnou `dph --formy`. Příkazy `over`,
   `ukaz`, `preloz` a `snimek vytvor` přijímají jen samotnou evidenci. Rozlišuj přiznanou daň a skutečné platby.
