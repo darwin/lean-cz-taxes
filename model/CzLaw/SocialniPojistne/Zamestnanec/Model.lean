@@ -10,11 +10,11 @@ def employeeRate : Zdp.Dpfo.Period → Rat
   | _ => 7.1
 
 /-- § 5a odst. 1 pism. a) a § 7 odst. 3: soucet zakladu po osobnich stropech za mesic.
--- MODEL: [salary.employer] spolecna bezna sazba bez slev na pojistnem. -/
+-- MODEL: [salary.employer] spolecna bezna sazba pred slevami, ktere pocita modul Discounts. -/
 def employerMonth (bases : List Int) : Int := (percent employerRate (bases.map pos).sum).ceil
 
 /-- § 5, § 5a, § 7 odst. 3 a § 15a: jeden pojisteny zamestnanec u jedineho zamestnavatele.
--- MODEL: [salary.insurance] bez rizikove prace a slev na pojistnem, u kazdeho platce zvlast. -/
+-- MODEL: [salary.insurance] bez rizikove prace a pred slevami na pojistnem, u kazdeho platce zvlast. -/
 def month (p : Zdp.Dpfo.Params) (gross remaining : Int) : Int × Int :=
   let base := min (pos gross) (pos remaining)
   (employerMonth [base], (percent (employeeRate p.period) base).ceil)

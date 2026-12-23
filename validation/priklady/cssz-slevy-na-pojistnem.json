@@ -1,0 +1,250 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "ČSSZ, slevy na pojistném včetně otázek a odpovědí, aktualizováno 15. 4. 2026",
+    "url": "https://www.cssz.gov.cz/slevy-na-pojistnem"
+  },
+  "radky": {
+    "mzda": {"nazev": "Úhrn vyměřovacích základů za měsíc", "model": "mzdy: socialni zaklady"},
+    "limitMzdy": {"nazev": "1,5násobek průměrné mzdy"},
+    "limitHodiny": {"nazev": "1,15 % průměrné mzdy na hodinu"},
+    "limitHodin": {"nazev": "Limit odpracovaných hodin za část měsíce"},
+    "odpracovano": {"nazev": "Odpracované hodiny ve všech poměrech"},
+    "mesiceZamestnavatele": {"nazev": "Měsíce, za které náleží sleva zaměstnavateli", "model": "slevy na pojistnem: mesice slevy zamestnavatele"},
+    "mesiceZamestnance": {"nazev": "Měsíce, za které náleží sleva zaměstnanci", "model": "slevy na pojistnem: mesice slevy zamestnance"}
+  },
+  "priklady": [
+    {
+      "obdobi": 2023,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2023,
+      "nazev": "Měsíční mzda přesně na limitu",
+      "popis": "Stránka uvádí 1,5násobek průměrné mzdy 60 486 Kč. Sleva nenáleží, je-li úhrn vyměřovacích základů za měsíc vyšší. Hodiny volíme pod ostatními limity.",
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 3, "druh": "pomer", "sjednano": 60486, "castka": 60486, "prohlaseni": false, "hodiny": {"tydne": 30, "odpracovano": 138}}], "slevyPojistneho": [{"druh": "zaZamestnance", "duvod": "vek55", "platce": 1, "vztah": 1, "od": "2023-03-01", "oznameno": "2023-03-01"}]}},
+      "zadano": {"mzda": 60486},
+      "hodnoty": {"mzda": 60486, "limitMzdy": 60486, "mesiceZamestnavatele": "3."}
+    },
+    {
+      "obdobi": 2023,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2023,
+      "nazev": "Měsíční mzda korunu nad limitem",
+      "popis": "Stránka uvádí 1,5násobek průměrné mzdy 60 486 Kč. Sleva nenáleží, je-li úhrn vyměřovacích základů za měsíc vyšší. Hodiny volíme pod ostatními limity.",
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 3, "druh": "pomer", "sjednano": 60487, "castka": 60487, "prohlaseni": false, "hodiny": {"tydne": 30, "odpracovano": 138}}], "slevyPojistneho": [{"druh": "zaZamestnance", "duvod": "vek55", "platce": 1, "vztah": 1, "od": "2023-03-01", "oznameno": "2023-03-01"}]}},
+      "zadano": {"mzda": 60487},
+      "hodnoty": {"mzda": 60487, "limitMzdy": 60486, "mesiceZamestnavatele": "zadny"}
+    },
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2026,
+      "nazev": "Měsíční mzda přesně na limitu",
+      "popis": "Stránka uvádí 1,5násobek průměrné mzdy 73 451 Kč. Sleva nenáleží, je-li úhrn vyměřovacích základů za měsíc vyšší. Hodiny volíme pod ostatními limity.",
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 3, "druh": "pomer", "sjednano": 73451, "castka": 73451, "prohlaseni": false, "hodiny": {"tydne": 30, "odpracovano": 138}}], "slevyPojistneho": [{"druh": "zaZamestnance", "duvod": "vek55", "platce": 1, "vztah": 1, "od": "2026-03-01", "oznameno": "2026-03-01"}]}},
+      "zadano": {"mzda": 73451},
+      "hodnoty": {"mzda": 73451, "limitMzdy": 73451, "mesiceZamestnavatele": "3."}
+    },
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2026,
+      "nazev": "Měsíční mzda korunu nad limitem",
+      "popis": "Stránka uvádí 1,5násobek průměrné mzdy 73 451 Kč. Sleva nenáleží, je-li úhrn vyměřovacích základů za měsíc vyšší. Hodiny volíme pod ostatními limity.",
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 3, "druh": "pomer", "sjednano": 73452, "castka": 73452, "prohlaseni": false, "hodiny": {"tydne": 30, "odpracovano": 138}}], "slevyPojistneho": [{"druh": "zaZamestnance", "duvod": "vek55", "platce": 1, "vztah": 1, "od": "2026-03-01", "oznameno": "2026-03-01"}]}},
+      "zadano": {"mzda": 73452},
+      "hodnoty": {"mzda": 73452, "limitMzdy": 73451, "mesiceZamestnavatele": "zadny"}
+    },
+    {
+      "obdobi": 2023,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2023,
+      "nazev": "Výdělek na hodinu do limitu",
+      "popis": "Stránka uvádí 1,15 % průměrné mzdy 463,726 Kč na odpracovanou hodinu. Volíme 100 odpracovaných hodin.",
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 3, "druh": "pomer", "sjednano": 46372, "castka": 46372, "prohlaseni": false, "hodiny": {"tydne": 25, "odpracovano": 100}}], "slevyPojistneho": [{"druh": "zaZamestnance", "duvod": "vek55", "platce": 1, "vztah": 1, "od": "2023-03-01", "oznameno": "2023-03-01"}]}},
+      "zadano": {"mzda": 46372},
+      "hodnoty": {"mzda": 46372, "limitHodiny": 463.726, "mesiceZamestnavatele": "3."}
+    },
+    {
+      "obdobi": 2023,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2023,
+      "nazev": "Výdělek na hodinu nad limitem",
+      "popis": "Stránka uvádí 1,15 % průměrné mzdy 463,726 Kč na odpracovanou hodinu. Volíme 100 odpracovaných hodin.",
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 3, "druh": "pomer", "sjednano": 46373, "castka": 46373, "prohlaseni": false, "hodiny": {"tydne": 25, "odpracovano": 100}}], "slevyPojistneho": [{"druh": "zaZamestnance", "duvod": "vek55", "platce": 1, "vztah": 1, "od": "2023-03-01", "oznameno": "2023-03-01"}]}},
+      "zadano": {"mzda": 46373},
+      "hodnoty": {"mzda": 46373, "limitHodiny": 463.726, "mesiceZamestnavatele": "zadny"}
+    },
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2026,
+      "nazev": "Výdělek na hodinu do limitu",
+      "popis": "Stránka uvádí 1,15 % průměrné mzdy 564 Kč na odpracovanou hodinu. Volíme 100 odpracovaných hodin.",
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 3, "druh": "pomer", "sjednano": 56400, "castka": 56400, "prohlaseni": false, "hodiny": {"tydne": 25, "odpracovano": 100}}], "slevyPojistneho": [{"druh": "zaZamestnance", "duvod": "vek55", "platce": 1, "vztah": 1, "od": "2026-03-01", "oznameno": "2026-03-01"}]}},
+      "zadano": {"mzda": 56400},
+      "hodnoty": {"mzda": 56400, "limitHodiny": 564, "mesiceZamestnavatele": "3."}
+    },
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2026,
+      "nazev": "Výdělek na hodinu nad limitem",
+      "popis": "Stránka uvádí 1,15 % průměrné mzdy 564 Kč na odpracovanou hodinu. Volíme 100 odpracovaných hodin.",
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 3, "druh": "pomer", "sjednano": 56401, "castka": 56401, "prohlaseni": false, "hodiny": {"tydne": 25, "odpracovano": 100}}], "slevyPojistneho": [{"druh": "zaZamestnance", "duvod": "vek55", "platce": 1, "vztah": 1, "od": "2026-03-01", "oznameno": "2026-03-01"}]}},
+      "zadano": {"mzda": 56401},
+      "hodnoty": {"mzda": 56401, "limitHodiny": 564, "mesiceZamestnavatele": "zadny"}
+    },
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2026,
+      "nazev": "Úvazky 20 a 15 hodin u téhož zaměstnavatele",
+      "popis": "Součet 35 hodin týdně přesahuje 30 hodin, sleva nenáleží. Mzdy a odpracované hodiny stránka neuvádí.",
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 3, "druh": "pomer", "sjednano": 20000, "castka": 20000, "prohlaseni": false, "hodiny": {"tydne": 20, "odpracovano": 80}}, {"platce": 1, "vztah": 2, "mesic": 3, "druh": "pomer", "sjednano": 12000, "castka": 12000, "prohlaseni": false, "hodiny": {"tydne": 15, "odpracovano": 50}}], "slevyPojistneho": [{"druh": "zaZamestnance", "duvod": "vek55", "platce": 1, "vztah": 1, "od": "2026-03-01", "oznameno": "2026-03-01"}]}},
+      "hodnoty": {"mesiceZamestnavatele": "zadny"}
+    },
+    {
+      "obdobi": 2023,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2023,
+      "nazev": "Úvazek 40 hodin vystřídá v témže měsíci úvazek 30 hodin",
+      "popis": "Poměr na 40 hodin skončí a do konce měsíce vznikne poměr na 30 hodin. Na druhý poměr lze slevu uplatnit. Dny, mzdy a odpracované hodiny volíme.",
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 3, "do": 10, "druh": "pomer", "sjednano": 10000, "castka": 10000, "prohlaseni": false, "hodiny": {"tydne": 40, "odpracovano": 20}}, {"platce": 1, "vztah": 2, "mesic": 3, "od": 11, "druh": "pomer", "sjednano": 15000, "castka": 15000, "prohlaseni": false, "hodiny": {"tydne": 30, "odpracovano": 40}}], "slevyPojistneho": [{"druh": "zaZamestnance", "duvod": "vek55", "platce": 1, "vztah": 2, "od": "2023-03-11", "oznameno": "2023-03-11"}]}},
+      "hodnoty": {"mesiceZamestnavatele": "3."}
+    },
+    {
+      "obdobi": 2023,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2023,
+      "nazev": "Kratší úvazek sjednaný od 20. 2. 2023",
+      "popis": "Podmínka musí platit po celou dobu trvání poměru v měsíci, sleva proto náleží nejdříve za březen. Za únor zadáváme dřívější úvazek 40 hodin.",
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 2, "druh": "pomer", "sjednano": 25000, "castka": 25000, "prohlaseni": false, "hodiny": {"tydne": 40, "odpracovano": 130}}, {"platce": 1, "vztah": 1, "mesic": 3, "druh": "pomer", "sjednano": 20000, "castka": 20000, "prohlaseni": false, "hodiny": {"tydne": 20, "odpracovano": 80}}], "slevyPojistneho": [{"druh": "zaZamestnance", "duvod": "vek55", "platce": 1, "vztah": 1, "od": "2023-02-01", "oznameno": "2023-02-01"}]}},
+      "hodnoty": {"mesiceZamestnavatele": "3."}
+    },
+    {
+      "obdobi": 2023,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2023,
+      "nazev": "Návrat z rodičovské dovolené 13. 3. 2023 na 30 hodin týdně",
+      "popis": "Poměr trval i před 13. březnem s delším úvazkem. Sleva náleží až za duben. Za březen zadáváme úvazek 40 hodin, mzdy a odpracované hodiny volíme.",
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 3, "druh": "pomer", "sjednano": 15000, "castka": 15000, "prohlaseni": false, "hodiny": {"tydne": 40, "odpracovano": 80}}, {"platce": 1, "vztah": 1, "mesic": 4, "druh": "pomer", "sjednano": 25000, "castka": 25000, "prohlaseni": false, "hodiny": {"tydne": 30, "odpracovano": 120}}], "slevyPojistneho": [{"druh": "zaZamestnance", "duvod": "diteDo10", "platce": 1, "vztah": 1, "od": "2023-03-13", "oznameno": "2023-03-13"}]}},
+      "hodnoty": {"mesiceZamestnavatele": "4."}
+    },
+    {
+      "obdobi": 2023,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2023,
+      "nazev": "Dva poměry v únoru 2023, odpracováno 60 hodin",
+      "popis": "První poměr trvá od 13. do 24. února, druhý od 20. února. Limit se krátí podle delšího z nich na 12/28 ze 138 hodin, tedy 60 hodin. Slevu uplatňujeme u druhého poměru, mzdy volíme.",
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 2, "od": 13, "do": 24, "druh": "pomer", "sjednano": 8000, "castka": 8000, "prohlaseni": false, "hodiny": {"tydne": 15, "odpracovano": 30}}, {"platce": 1, "vztah": 2, "mesic": 2, "od": 20, "druh": "pomer", "sjednano": 6000, "castka": 6000, "prohlaseni": false, "hodiny": {"tydne": 15, "odpracovano": 30}}], "slevyPojistneho": [{"druh": "zaZamestnance", "duvod": "vek55", "platce": 1, "vztah": 2, "od": "2023-02-13", "oznameno": "2023-02-13"}]}},
+      "zadano": {"odpracovano": 60},
+      "hodnoty": {"odpracovano": 60, "limitHodin": 60, "mesiceZamestnavatele": "2."}
+    },
+    {
+      "obdobi": 2023,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2023,
+      "nazev": "Dva poměry v únoru 2023, odpracováno 61 hodin",
+      "popis": "První poměr trvá od 13. do 24. února, druhý od 20. února. Limit se krátí podle delšího z nich na 12/28 ze 138 hodin, tedy 60 hodin. Slevu uplatňujeme u druhého poměru, mzdy volíme.",
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 2, "od": 13, "do": 24, "druh": "pomer", "sjednano": 8000, "castka": 8000, "prohlaseni": false, "hodiny": {"tydne": 15, "odpracovano": 30}}, {"platce": 1, "vztah": 2, "mesic": 2, "od": 20, "druh": "pomer", "sjednano": 6000, "castka": 6000, "prohlaseni": false, "hodiny": {"tydne": 15, "odpracovano": 31}}], "slevyPojistneho": [{"druh": "zaZamestnance", "duvod": "vek55", "platce": 1, "vztah": 2, "od": "2023-02-13", "oznameno": "2023-02-13"}]}},
+      "zadano": {"odpracovano": 61},
+      "hodnoty": {"odpracovano": 61, "limitHodin": 60, "mesiceZamestnavatele": "zadny"}
+    },
+    {
+      "obdobi": 2023,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2023,
+      "nazev": "55 let dosaženo 10. 2. 2023",
+      "popis": "Zaměstnání trvá po celý únor. Nárok vzniká až od března.",
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 2, "druh": "pomer", "sjednano": 20000, "castka": 20000, "prohlaseni": false, "hodiny": {"tydne": 20, "odpracovano": 80}}, {"platce": 1, "vztah": 1, "mesic": 3, "druh": "pomer", "sjednano": 20000, "castka": 20000, "prohlaseni": false, "hodiny": {"tydne": 20, "odpracovano": 80}}], "slevyPojistneho": [{"druh": "zaZamestnance", "duvod": "vek55", "platce": 1, "vztah": 1, "od": "2023-02-10", "oznameno": "2023-02-10"}]}},
+      "hodnoty": {"mesiceZamestnavatele": "3."}
+    },
+    {
+      "obdobi": 2023,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2023,
+      "nazev": "55 let dosaženo 1. 2. 2023",
+      "popis": "Zaměstnání trvá po celý únor. Nárok vzniká už za únor.",
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 2, "druh": "pomer", "sjednano": 20000, "castka": 20000, "prohlaseni": false, "hodiny": {"tydne": 20, "odpracovano": 80}}], "slevyPojistneho": [{"druh": "zaZamestnance", "duvod": "vek55", "platce": 1, "vztah": 1, "od": "2023-02-01", "oznameno": "2023-02-01"}]}},
+      "hodnoty": {"mesiceZamestnavatele": "2."}
+    },
+    {
+      "obdobi": 2023,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2023,
+      "nazev": "55 let dosaženo 10. 2. 2023, nástup 13. 2. 2023",
+      "popis": "Podmínka platí po celou dobu zaměstnání v únoru.",
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 2, "od": 13, "druh": "pomer", "sjednano": 12000, "castka": 12000, "prohlaseni": false, "hodiny": {"tydne": 20, "odpracovano": 40}}], "slevyPojistneho": [{"druh": "zaZamestnance", "duvod": "vek55", "platce": 1, "vztah": 1, "od": "2023-02-10", "oznameno": "2023-02-10"}]}},
+      "hodnoty": {"mesiceZamestnavatele": "2."}
+    },
+    {
+      "obdobi": 2023,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2023,
+      "nazev": "Zaměstnanec narozený 5. 2. 1968, nástup 5. 2. 2023",
+      "popis": "Věku 55 let zaměstnanec dosáhne 5. února. Podmínka platí po celou dobu zaměstnání v únoru.",
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 2, "od": 5, "druh": "pomer", "sjednano": 16000, "castka": 16000, "prohlaseni": false, "hodiny": {"tydne": 20, "odpracovano": 60}}], "slevyPojistneho": [{"druh": "zaZamestnance", "duvod": "vek55", "platce": 1, "vztah": 1, "od": "2023-02-05", "oznameno": "2023-02-05"}]}},
+      "hodnoty": {"mesiceZamestnavatele": "2."}
+    },
+    {
+      "obdobi": 2023,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2023,
+      "nazev": "Zaměstnanec narozený 5. 2. 1968, nástup 4. 2. 2023",
+      "popis": "Věku 55 let zaměstnanec dosáhne 5. února. Dne 4. února podmínka ještě neplatí, za únor sleva nenáleží.",
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 2, "od": 4, "druh": "pomer", "sjednano": 16000, "castka": 16000, "prohlaseni": false, "hodiny": {"tydne": 20, "odpracovano": 60}}], "slevyPojistneho": [{"druh": "zaZamestnance", "duvod": "vek55", "platce": 1, "vztah": 1, "od": "2023-02-05", "oznameno": "2023-02-05"}]}},
+      "hodnoty": {"mesiceZamestnavatele": "zadny"}
+    },
+    {
+      "obdobi": 2023,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2023,
+      "nazev": "21 let dosaženo 31. 12. 2023",
+      "popis": "Podmínka platí naposledy 30. prosince. Slevu lze uplatnit za únor až listopad. Úvazek ani 138 hodin se nesledují, zadáváme proto plný úvazek.",
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 2, "druh": "pomer", "sjednano": 30000, "castka": 30000, "prohlaseni": false, "hodiny": {"tydne": 40, "odpracovano": 160}}, {"platce": 1, "vztah": 1, "mesic": 3, "druh": "pomer", "sjednano": 30000, "castka": 30000, "prohlaseni": false, "hodiny": {"tydne": 40, "odpracovano": 160}}, {"platce": 1, "vztah": 1, "mesic": 4, "druh": "pomer", "sjednano": 30000, "castka": 30000, "prohlaseni": false, "hodiny": {"tydne": 40, "odpracovano": 160}}, {"platce": 1, "vztah": 1, "mesic": 5, "druh": "pomer", "sjednano": 30000, "castka": 30000, "prohlaseni": false, "hodiny": {"tydne": 40, "odpracovano": 160}}, {"platce": 1, "vztah": 1, "mesic": 6, "druh": "pomer", "sjednano": 30000, "castka": 30000, "prohlaseni": false, "hodiny": {"tydne": 40, "odpracovano": 160}}, {"platce": 1, "vztah": 1, "mesic": 7, "druh": "pomer", "sjednano": 30000, "castka": 30000, "prohlaseni": false, "hodiny": {"tydne": 40, "odpracovano": 160}}, {"platce": 1, "vztah": 1, "mesic": 8, "druh": "pomer", "sjednano": 30000, "castka": 30000, "prohlaseni": false, "hodiny": {"tydne": 40, "odpracovano": 160}}, {"platce": 1, "vztah": 1, "mesic": 9, "druh": "pomer", "sjednano": 30000, "castka": 30000, "prohlaseni": false, "hodiny": {"tydne": 40, "odpracovano": 160}}, {"platce": 1, "vztah": 1, "mesic": 10, "druh": "pomer", "sjednano": 30000, "castka": 30000, "prohlaseni": false, "hodiny": {"tydne": 40, "odpracovano": 160}}, {"platce": 1, "vztah": 1, "mesic": 11, "druh": "pomer", "sjednano": 30000, "castka": 30000, "prohlaseni": false, "hodiny": {"tydne": 40, "odpracovano": 160}}, {"platce": 1, "vztah": 1, "mesic": 12, "druh": "pomer", "sjednano": 30000, "castka": 30000, "prohlaseni": false, "hodiny": {"tydne": 40, "odpracovano": 160}}], "slevyPojistneho": [{"druh": "zaZamestnance", "duvod": "vekDo21", "platce": 1, "vztah": 1, "od": "2023-02-01", "do": "2023-12-30", "oznameno": "2023-02-01"}]}},
+      "hodnoty": {"mesiceZamestnavatele": "2., 3., 4., 5., 6., 7., 8., 9., 10., 11."}
+    },
+    {
+      "obdobi": 2023,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2023,
+      "nazev": "21 let dosaženo 1. 2. 2023",
+      "popis": "Podmínka platí naposledy 31. ledna, za únor sleva nenáleží.",
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 2, "druh": "pomer", "sjednano": 30000, "castka": 30000, "prohlaseni": false, "hodiny": {"tydne": 40, "odpracovano": 160}}], "slevyPojistneho": [{"druh": "zaZamestnance", "duvod": "vekDo21", "platce": 1, "vztah": 1, "od": "2023-01-01", "do": "2023-01-31", "oznameno": "2023-01-01"}]}},
+      "hodnoty": {"mesiceZamestnavatele": "zadny"}
+    },
+    {
+      "obdobi": 2023,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2023,
+      "nazev": "Sleva za únor 2023 uplatněná poslední den lhůty",
+      "popis": "Slevu za únor lze uplatnit na přehledu podaném nejpozději do 20. 3. 2023. Záměr v obou případech oznamujeme spolu s přehledem.",
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 2, "druh": "pomer", "sjednano": 20000, "castka": 20000, "prohlaseni": false, "hodiny": {"tydne": 20, "odpracovano": 80}}], "slevyPojistneho": [{"druh": "zaZamestnance", "duvod": "vek55", "platce": 1, "vztah": 1, "od": "2023-02-01", "oznameno": "2023-03-20"}]}},
+      "hodnoty": {"mesiceZamestnavatele": "2."}
+    },
+    {
+      "obdobi": 2023,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2023,
+      "nazev": "Sleva za únor 2023 uplatněná den po lhůtě",
+      "popis": "Slevu za únor lze uplatnit na přehledu podaném nejpozději do 20. 3. 2023. Záměr v obou případech oznamujeme spolu s přehledem.",
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 2, "druh": "pomer", "sjednano": 20000, "castka": 20000, "prohlaseni": false, "hodiny": {"tydne": 20, "odpracovano": 80}}], "slevyPojistneho": [{"druh": "zaZamestnance", "duvod": "vek55", "platce": 1, "vztah": 1, "od": "2023-02-01", "oznameno": "2023-03-21"}]}},
+      "hodnoty": {"mesiceZamestnavatele": "zadny"}
+    },
+    {
+      "obdobi": 2025,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2025,
+      "nazev": "Pracující důchodce požádá v březnu 2025",
+      "url": "https://www.cssz.gov.cz/web/cz/slevy-pro-pracujici-duchodce",
+      "popis": "Zaměstnavatel slevu odečte už za měsíc, v němž zaměstnanec požádá a doloží podmínky, a pak v dalších měsících. Důchod pobírá od ledna, měsíc žádosti a mzdu volíme.",
+      "varianta": {"prace": {"osoba": 1, "vztahy": [{"platce": 1, "vztah": 1, "mesic": 1, "druh": "pomer", "sjednano": 20000, "castka": 20000, "prohlaseni": false}, {"platce": 1, "vztah": 1, "mesic": 2, "druh": "pomer", "sjednano": 20000, "castka": 20000, "prohlaseni": false}, {"platce": 1, "vztah": 1, "mesic": 3, "druh": "pomer", "sjednano": 20000, "castka": 20000, "prohlaseni": false}, {"platce": 1, "vztah": 1, "mesic": 4, "druh": "pomer", "sjednano": 20000, "castka": 20000, "prohlaseni": false}, {"platce": 1, "vztah": 1, "mesic": 5, "druh": "pomer", "sjednano": 20000, "castka": 20000, "prohlaseni": false}], "slevyPojistneho": [{"druh": "starobniDuchodce", "platce": 1, "od": "2025-01-01", "zadost": "2025-03-20"}]}},
+      "hodnoty": {"mesiceZamestnance": "3., 4., 5."}
+    }
+  ],
+  "mimoModel": [
+    {"nazev": "Vrácení přeplatku za slevu, kterou důchodce včas neuplatnil", "duvod": "Přeplatek vrací ČSSZ na písemnou žádost po skončení měsíce. Model počítá jen srážku ze mzdy."},
+    {"nazev": "Zaměstnanec se zdravotním postižením na chráněném trhu práce", "duvod": "Druh zaměstnavatele model nezná. Nárok se v takovém případě nezadá."},
+    {"nazev": "Oznámení o skončení slevy, storno a ověření na ePortálu", "duvod": "Model počítá výši slevy, podání vůči ČSSZ nevytváří."}
+  ]
+}

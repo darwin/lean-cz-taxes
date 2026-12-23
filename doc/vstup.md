@@ -114,7 +114,7 @@ pro spuštění průzkumu. Propojený vstup ověřuje i samotný příkaz `berne
 
 | Oblast | Pole varianty nebo volba | Ukázka |
 | --- | --- | --- |
-| <a name="zaměstnání-a-dohody"></a>[Zaměstnání a dohody](vstup/prijmy.md#zaměstnání-a-dohody) | `zamestnani`, `mzdyPoMesicich`, `dpp`, `prace` | [Souběhy](../examples/scenare/prace.md) · [Mzdy](vstup/prijmy.md#měsíční-rozpis-mzdy) · [DPP](vstup/prijmy.md#dohody-o-provedení-práce) |
+| <a name="zaměstnání-a-dohody"></a>[Zaměstnání a dohody](vstup/prijmy.md#zaměstnání-a-dohody) | `zamestnani`, `mzdyPoMesicich`, `dpp`, `prace` | [Souběhy](../examples/scenare/prace.md) · [Mzdy](vstup/prijmy.md#měsíční-rozpis-mzdy) · [DPP](vstup/prijmy.md#dohody-o-provedení-práce) · [Slevy na pojistném](vstup/prijmy.md#slevy-na-sociálním-pojistném) |
 | <a name="samostatná-činnost"></a>[Samostatná činnost](vstup/prijmy.md#samostatná-činnost) | `osvc`, `najem`, `drivejsiZtraty`, `spoluprace` | [Živnost](../examples/scenare/osvc.md) · [výdaje z nájmu](vstup/prijmy.md#výdaje) |
 | <a name="ostatní-příjmy"></a>[Ostatní příjmy](vstup/ostatni.md#ostatní-příjmy) | `ostatni` včetně akcií, podílů, nemovitostí, kryptoaktiv a darů | [Prodej akcií](../examples/scenare/domacnost.md) |
 | [Deriváty](vstup/ostatni.md#deriváty) | `ostatni.derivaty` nebo dvě skupiny `ostatni.skupinyDerivatu` s volitelným `volbaVykladu.seskupeni` | [Porovnání výkladů](../examples/scenare/vyklady.md) |

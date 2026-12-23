@@ -503,6 +503,15 @@ def advance (p : Params) : Int := match PausalniRezim.monthlyByYear p.wageYear .
             line = " | ".join([row["nazev"], *(money(n).replace("-", "−") for n in cells)])
             self.assertIn(f"| {line} |", article)
 
+    def test_premium_discount_table(self):
+        article = (ROOT / "doc/vstup/prijmy.md").read_text(encoding="utf-8")
+        output = self.execute([ROOT / "berne", "spocitej", "examples/scenare/slevy.md", "--json"])
+        for row in json.loads(output)["varianty"]:
+            def total(key):
+                return sum(slip.get(key, 0) for slip in row["prace"]["vyplaty"])
+            cells = map(total, ("slevaZamestnance", "ciste", "slevaZamestnavatele", "naklad"))
+            self.assertIn(f"| {row['nazev']} | " + " | ".join(map(money, cells)) + " |", article)
+
     def test_vat_table(self):
         article = (ROOT / "doc/dph.md").read_text(encoding="utf-8")
         output = self.execute([ROOT / "berne", "dph", "examples/scenare/dph.md", "--json"])

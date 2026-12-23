@@ -49,8 +49,8 @@ hranice modelu drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
 - **Předpoklad není pravidlo.** Parametr roku, který ještě nebyl vyhlášen, nese struktura `Assumption` bez
   `law_rule` a bez citace. Věta platná po jednotlivých obdobích vyžaduje `[p.Enacted]`.
 - **Částka ze zákona je pojmenovaná konstanta `law_rule`**, ne číslo uvnitř pravidla. Kontrola hledá její hodnotu v
-  citaci jako částku v Kč, procento, násobek nebo díl (dvanáctinu). Hodnotu odvozenou výpočtem (průměrná mzda) definuj z
-  takových konstant bez vlastního čísla.
+  citaci jako částku v Kč, procento, násobek, díl (dvanáctinu) nebo počet hodin. Hodnotu odvozenou výpočtem (průměrná
+  mzda) definuj z takových konstant bez vlastního čísla.
 - **Ustanovení změněné během období cituj v každé podobě**, která v období platila, a doplň přechodné
   ustanovení, které mezi nimi rozhoduje (vzor: § 14 odst. 5 v `model/CzLaw/SocialniPojistne/Osvc/Quotes.lean`).
 - **Interpretace a zjednodušení se nepřikrývají.** Kde model zákon zužuje nebo vykládá, stojí to v komentáři

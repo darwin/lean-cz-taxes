@@ -52,6 +52,7 @@ Rozhodnutí 0001 až 0016 jsme sepsali zpětně 15. 12. 2026 podle historie Gitu
 | 0038 | 2026-12-22 | [Daň ze služeb ze zahraničí](0038-2026-12-22-prijate-sluzby.md) |
 | 0039 | 2026-12-22 | [Služby přes hranice](0039-2026-12-22-sluzby-pres-hranice.md) |
 | 0040 | 2026-12-23 | [Roční zúčtování zaměstnance](0040-2026-12-23-rocni-zuctovani.md) |
+| 0041 | 2026-12-23 | [Slevy na sociálním pojistném](0041-2026-12-23-slevy-na-pojistnem.md) |
 
 ## Kdy zapsat rozhodnutí
 

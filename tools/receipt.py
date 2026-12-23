@@ -107,6 +107,17 @@ RULES = {
     "pension-discount": (PENSION, "retirementDiscount retirementDiscountPct retirementBase"),
     "obzp": ("CzLaw.ZdravotniPojistne.Obzp.", "liable monthlyPremium"),
     "employee-insurance": ("CzLaw.SocialniPojistne.Zamestnanec.", "employerRate employeeRate month year"),
+    "employer-discount": ("CzLaw.SocialniPojistne.Zamestnanec.", "Discount.effective DiscountClaim.covers employerDiscountPct weeklyMinimum weeklyMaximum "
+                          "wageMultiple hourlyWagePct monthlyHours limitAmount wageLimit hourlyWageLimit hoursLimit premiumDueDay "
+                          "employerObstacles employerDiscount"),
+    "employer-relief": (WAGES, "Group.positions firstEmployer employerRelief"),
+    "employee-relief": (WAGES, "employeeRelief"),
+    "pensioner-discount": ("CzLaw.SocialniPojistne.Zamestnanec.", "Discount.effective DiscountClaim.coversMonth pensionerDiscountPct "
+                           "pensionerDiscount pensionerObstacles"),
+    "pensioner-relief": (WAGES, "pensionerRelief"),
+    "seasonal-discount": ("CzLaw.SocialniPojistne.Zamestnanec.", "Discount.effective DiscountClaim.covers seasonalDiscountPct seasonalRounding "
+                          "seasonalLimit seasonalDiscount seasonalObstacles"),
+    "seasonal-relief": (WAGES, "seasonalRelief"),
     "salary": ("CzLaw.ZdravotniPojistne.Zamestnanec.", "shares month"),
     "health-minimum": ("CzLaw.ZdravotniPojistne.Zamestnanec.", "withMinimum"),
 }

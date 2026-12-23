@@ -116,6 +116,11 @@ private def hundredths (o : InputObj) (key unit finest : String) : Except String
 def centAmount (o : InputObj) (key : String) : Except String Rat :=
   hundredths o key "částka v Kč" "haléře"
 
+/-- Doba v hodinach na setiny. -/
+def requiredHours (o : InputObj) (key : String) : Except String Rat := do
+  if (o.fields.get? key).isNone then throw s!"{o.path}.{key}: chybí počet hodin"
+  hundredths o key "počet hodin" "setiny hodiny"
+
 /-- Podil nebo sazba v procentech na setiny, nejvyse 100 %. -/
 def percentage (o : InputObj) (key : String) : Except String Rat := do
   let value ← hundredths o key "číslo v procentech" "setiny procenta"

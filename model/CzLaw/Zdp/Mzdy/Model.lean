@@ -1,11 +1,12 @@
 import CzLaw.Zdp.Dpfo.Agreements
-import CzLaw.SocialniPojistne.Zamestnanec.Model
+import CzLaw.SocialniPojistne.Zamestnanec.Discounts
 import CzLaw.ZdravotniPojistne.Zamestnanec.Model
 
 namespace CzLaw.Zdp.Mzdy
 
 open Dpfo
 open ZdravotniPojistne.Zamestnanec (Contribution TopUpPayer)
+open SocialniPojistne.Zamestnanec (DiscountClaim DiscountObstacle Hours Position)
 
 inductive Kind where
   | regular | dpp | dpc
@@ -52,6 +53,7 @@ structure Job where
   claim : Bool
   personal : Personal := {}
   items : List Component
+  hours : Hours := {}
 
 structure Part extends Component where
   free : Rat
@@ -194,20 +196,121 @@ theorem allocate_once (amount : Int) (i n : Nat) (h : i < n) :
     · rw [ih (by omega)]
       simp [Ne.symm hi]
 
+/-! ## Slevy na socialnim pojistnem -/
+
+/-- Posouzeni jednoho naroku v mesici. Bez prekazek nese zaklad, z nehoz se sleva pocita. -/
+structure AppliedDiscount where
+  claim : DiscountClaim
+  obstacles : List DiscountObstacle
+  base : Int := 0
+
+private def AppliedDiscount.of (claim : DiscountClaim) (obstacles : List DiscountObstacle) (base : Int) : AppliedDiscount :=
+  let found := obstacles ++ if base ≤ 0 then [.noBase] else []
+  ⟨claim, found, if found.isEmpty then base else 0⟩
+
+private def AppliedDiscount.refuse (x : AppliedDiscount) : AppliedDiscount :=
+  if x.obstacles.isEmpty then { x with obstacles := [.used], base := 0 } else x
+
+/-- Slevu nese prvni narok bez prekazek v poradi, ktere zvolil uplatnujici. -/
+private def once : List AppliedDiscount → List AppliedDiscount
+  | [] => []
+  | x :: xs => if x.obstacles.isEmpty then x :: xs.map (·.refuse) else x :: once xs
+
+private def earned (month : Nat) (e : Job) : Nat := e.ended.getD month
+
+/-- § 7a odst. 2 a 3: pracovni pomery u platce. Dohody ani odmeny z nich podminky slevy nemeni. -/
+def Group.positions (g : Group) (p : Params) (all : List Earnings) : List Position :=
+  (g.lines.filter (·.kind == .regular)).map fun e =>
+    ⟨e.contract, e.days, if social p all e then e.base else 0, e.hours⟩
+
+private def running (p : Params) (c : DiscountClaim) (g : Group) : Bool :=
+  c.kind.isEmployer && c.touches p.year g.month && g.payer == some c.payer &&
+    g.lines.any fun e => e.kind == .regular && some e.contract == c.contract && !e.days.isEmpty
+
+private def noticed (c : DiscountClaim) : Int := (c.notice.getD c.first).toEpochDay.val
+
+/-- § 7a odst. 4 a 5: za tehoz zamestnance ma slevu jen zamestnavatel, ktery zamer oznamil jako prvni. -/
+def firstEmployer (p : Params) (rows : List Group) (claims : List DiscountClaim) : Option Nat :=
+  let live := claims.filter fun c => rows.any (running p c)
+  (live.foldl (fun best c => if best.all (noticed c < noticed ·) then some c else best) none).map (·.payer)
+
+/-- § 7a a § 7b odst. 2 a 3: sleva zamestnavatele v jednom mesici, nejvyse z jednoho pomeru a jednoho duvodu. -/
+-- MODEL: [discount.maximum] po dosazeni maximalniho vymerovaciho zakladu (§ 15a odst. 4) se sleva pocita nejvyse z castky,
+-- z niz se pojistne jeste plati. Stejne se omezi obe slevy zamestnance.
+def employerRelief (p : Params) (all : List Earnings) (days : Nat) (rows : List Group) (claims : List DiscountClaim)
+    (g : Group) (charged : Int) : List AppliedDiscount :=
+  let positions := g.positions p all
+  let first := firstEmployer p rows claims
+  once <| (claims.filter (running p · g)).filterMap fun a =>
+    match a.kind, positions.find? (some ·.contract == a.contract) with
+    | .employer ground, some q =>
+      let found := SocialniPojistne.Zamestnanec.employerObstacles p g.month days a ground positions q
+      some (.of a (found ++ if first == g.payer then [] else [.otherEmployer]) (min q.base.ceil charged))
+    | _, _ => none
+
+/-- § 7f a § 7g: sezonni dohody u jednoho platce. Doplatek po skonceni se posuzuje podle mesice skonceni. -/
+def seasonalRelief (p : Params) (all : List Earnings) (claims : List DiscountClaim) (g : Group) (charged : Int) :
+    List AppliedDiscount :=
+  let own := claims.filter fun a => a.kind == .seasonal && some a.payer == g.payer
+  let lines := g.lines.filter fun e => e.kind == .dpp && own.any (·.contract == some e.contract)
+  let income := (lines.map Earnings.base).sum
+  let days (e : Earnings) := if e.ended.isNone then e.days else
+    (all.filter fun b => b.payer == e.payer && b.contract == e.contract && b.month == earned g.month e.toJob).flatMap (·.days)
+  own.flatMap fun a =>
+    (lines.filter fun e => a.contract == some e.contract && a.touches p.year (earned g.month e.toJob)).map fun e =>
+      .of a (SocialniPojistne.Zamestnanec.seasonalObstacles p g.month (earned g.month e.toJob) (days e) income a)
+        (min (if social p all e then e.base else 0).ceil charged)
+
+/-- § 7d a § 7e: sleva starobniho duchodce z prijmu u jednoho platce, jejichz mesic splnuje podminky. -/
+def pensionerRelief (p : Params) (all : List Earnings) (claims : List DiscountClaim) (g : Group) (charged : Int) :
+    List AppliedDiscount :=
+  let own := claims.filter fun a => a.kind == .pensioner && some a.payer == g.payer &&
+    g.lines.any fun e => a.touches p.year (earned g.month e.toJob)
+  once <| own.map fun a =>
+    let judged := (g.lines.filter (social p all)).map fun e =>
+      (e.base, SocialniPojistne.Zamestnanec.pensionerObstacles p g.month (earned g.month e.toJob) a)
+    let fit := judged.filter (·.2.isEmpty)
+    -- Bez jedineho vyhovujiciho prijmu nese vysledek jen duvody, castka se do slevy nedostane.
+    let found := if fit.isEmpty then (judged.flatMap (·.2)).eraseDups else []
+    .of a found (min ((if fit.isEmpty then judged else fit).map Prod.fst).sum.ceil charged)
+
+/-- § 23o: zamestnanec ma u platce jen jednu slevu, a to u sezonni dohody. -/
+-- MODEL: [discount.once] v mesici se slevou u sezonni dohody nepocitame slevu starobniho duchodce ani z ostatnich prijmu
+-- u tehoz platce. Sezonni slevy se lze vzdat (§ 23n), pak ji staci nezadat.
+-- MODEL: [discount.overpayment] pri sleve zamestnance zakon neurcuje, ze kterych zakladu se vraci preplatek nad rocnim maximem.
+-- Rozhrani takovou kombinaci odmitne.
+def employeeRelief (p : Params) (all : List Earnings) (claims : List DiscountClaim) (g : Group) (charged : Int) :
+    List AppliedDiscount :=
+  let seasonal := seasonalRelief p all claims g charged
+  let pension := pensionerRelief p all claims g charged
+  seasonal ++ if seasonal.any (·.obstacles.isEmpty) then pension.map (·.refuse) else pension
+
+/-- Zaklad, z nehoz se pocita jedna mesicni sleva daneho druhu. -/
+def discountBase (kind : SocialniPojistne.Zamestnanec.Discount → Bool) (charged : Int) (xs : List AppliedDiscount) : Int :=
+  min ((xs.filter (kind ·.claim.kind)).map (·.base)).sum charged
+
 structure Insurance extends Group where
   socialCharged : Int
+  /-- Pojistne po sleve. -/
   companySocial : Int
   employeeSocial : Int
   health : Contribution
   minimumBase : Rat
+  companyDiscount : Int := 0
+  employeeDiscount : Int := 0
+  discounts : List AppliedDiscount := []
 
 def Insurance.employee (i : Insurance) := i.employeeSocial + i.health.employee
 def Insurance.company (i : Insurance) := i.companySocial + i.health.employer
 def Insurance.cost (i : Insurance) := i.value + i.company
 
+/-- § 7b odst. 1: zaklad pro spolecnou slevu zamestnavatele za vsechny zamestnance. -/
+def Insurance.employerDiscountBase (i : Insurance) : Int := discountBase (·.isEmployer) i.socialCharged i.discounts
+
 /-- § 15a odst. 1 a 2 zakona c. 589/1992 Sb. Strop sleduje kazdy platce samostatne.
+§ 7c odst. 1 a § 7e odst. 2: slevy se odectou od pojistneho za tentyz mesic.
 § 3 odst. 10 zakona c. 592/1992 Sb. Doplatek dostane prave zvoleny zamestnavatel. -/
-def contributions (p : Params) (gs : List Group) (c : Coverage) : Except String (List Insurance) := do
+def contributions (p : Params) (gs : List Group) (claims : List DiscountClaim) (c : Coverage) : Except String (List Insurance) := do
   let rows := gs.filter (·.month == c.month)
   let target := minimum p c rows
   let total := (rows.map (·.healthBase)).sum
@@ -219,6 +322,7 @@ def contributions (p : Params) (gs : List Group) (c : Coverage) : Except String 
     throw s!"měsíc {c.month}: zvolený plátce není zdravotně pojištěným zaměstnáním"
   let via := c.via.orElse fun _ => employers.head?.bind (·.payer)
   let index := rows.findIdx (·.payer == via)
+  let all := gs.flatMap (·.lines)
   let split := allocate extra index rows.length
   return (rows.zip split).map fun (g, top) =>
     let previous := ((gs.filter fun a => a.payer == g.payer && a.month < c.month).map (·.socialBase)).sum
@@ -227,8 +331,14 @@ def contributions (p : Params) (gs : List Group) (c : Coverage) : Except String 
     let (ch, eh) := ZdravotniPojistne.Zamestnanec.month g.healthBase
     let gap := if top > 0 then target.ceil - total else 0
     let employer := c.obstacle || c.legacy == some .employer
-    ⟨g, min g.socialBase left, cs, es, ⟨g.healthBase + gap, ch + (if employer then top else 0),
-      eh + (if employer then 0 else top), top⟩, target⟩
+    let charged := min g.socialBase left
+    let company := employerRelief p all c.days rows claims g charged
+    let worker := employeeRelief p all claims g charged
+    let cd := SocialniPojistne.Zamestnanec.employerDiscount [discountBase (·.isEmployer) charged company]
+    let ed := SocialniPojistne.Zamestnanec.pensionerDiscount (discountBase (· == .pensioner) charged worker) +
+      SocialniPojistne.Zamestnanec.seasonalDiscount (discountBase (· == .seasonal) charged worker)
+    ⟨g, charged, cs - cd, es - ed, ⟨g.healthBase + gap, ch + (if employer then top else 0),
+      eh + (if employer then 0 else top), top⟩, target, cd, ed, company ++ worker⟩
 
 /-- § 15a odst. 2 pism. b) a § 17 odst. 3 zakona c. 589/1992 Sb. Vratka vyzaduje zadost. -/
 def overpayment (p : Params) (rows : List Insurance) : Int :=
@@ -236,6 +346,27 @@ def overpayment (p : Params) (rows : List Insurance) : Int :=
   min (rows.map (·.employeeSocial)).sum (percent (SocialniPojistne.Zamestnanec.employeeRate p.period) excess).ceil
 
 attribute [law_rule] earnings holidayLimit savingsLimit exempt component small social health declarations groups concurrent
-  minimum supplement contributions overpayment
+  minimum supplement contributions overpayment Group.positions firstEmployer employerRelief seasonalRelief pensionerRelief employeeRelief
+
+/-- Narok zamestnavatele nemeni slevu zamestnance, a tedy ani jeho pojistne a cistou vyplatu. -/
+theorem employer_claims_keep_employee (p : Params) (all : List Earnings) (claims : List DiscountClaim) (g : Group)
+    (charged : Int) :
+    employeeRelief p all (claims.filter (!·.kind.isEmployer)) g charged = employeeRelief p all claims g charged := by
+  have keep (f : DiscountClaim → Bool) (h : ∀ a, a.kind.isEmployer = true → f a = false) :
+      (claims.filter (!·.kind.isEmployer)).filter f = claims.filter f := by
+    rw [List.filter_filter]
+    refine List.filter_congr fun a _ => ?_
+    cases e : a.kind.isEmployer
+    · simp
+    · simp [h a e]
+  have seasonal : seasonalRelief p all (claims.filter (!·.kind.isEmployer)) g charged =
+      seasonalRelief p all claims g charged := by
+    unfold seasonalRelief
+    rw [keep _ fun a h => by cases e : a.kind <;> simp_all [SocialniPojistne.Zamestnanec.Discount.isEmployer]]
+  have pension : pensionerRelief p all (claims.filter (!·.kind.isEmployer)) g charged =
+      pensionerRelief p all claims g charged := by
+    unfold pensionerRelief
+    rw [keep _ fun a h => by cases e : a.kind <;> simp_all [SocialniPojistne.Zamestnanec.Discount.isEmployer]]
+  rw [employeeRelief, employeeRelief, seasonal, pension]
 
 end CzLaw.Zdp.Mzdy

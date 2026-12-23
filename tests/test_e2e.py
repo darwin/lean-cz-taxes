@@ -38,12 +38,22 @@ def annual_evidence(year):
     return list(witnesses(evidence["quotes"], manifest(), year)), evidence["vety"]
 
 
+# Slevy na pojistnem zmenily jen dovetek tri poznamek. Vypocty bez slevy zustaly stejne.
+REWORDED = {
+    "salary.employer": ("bez slev na pojistnem.", "pred slevami, ktere pocita modul Discounts."),
+    "salary.insurance": ("a slev na pojistnem,", "a pred slevami na pojistnem,"),
+    "employee-insurance.scope": (", bez slev na pojistnem.", ". Zkracene zapisy mezd a dohod slevy na pojistnem nenesou."),
+}
+
+
 def expect_moved_lines(result):
     """Poznamka modelu i veta se ve zdroji smi posunout a k pravidlu smi pribyt nova veta. Soubor i obsah dal
     porovnavame, zmizela nebo zmenena puvodni veta proto zustane rozdilem."""
     for doc in snapshots.documents(result):
         for key, entry in doc["vyklady"].items():
             entry["radek"] = model_notes()[key]["radek"]
+            if key in REWORDED:
+                entry["text"] = entry["text"].replace(*REWORDED[key])
         _, catalogue = annual_evidence(doc["rok"])
         if "vety" not in doc:
             continue

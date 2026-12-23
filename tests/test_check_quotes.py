@@ -44,6 +44,9 @@ class StatedValuesTests(unittest.TestCase):
             ("Třicetišestinásobek nebo šestinásobek průměrné mzdy", {36, 6}),
             ("do třicetišestinásobku částky", {36}),
             ("nejméně 50 % daňového základu před rokem 2024 a od roku 2024 55 % daňového základu", {50, 55}),
+            # Hodiny jsou hodnotou jen v uryvku bez jineho cisla.
+            ("překročí v kalendářním měsíci 138 hodin", {138}),
+            ("minimální mzda pro 40 hodin týdně činí 134,40 Kč za hodinu", {Fraction(672, 5)}),
         ]
         for text, expected in cases:
             with self.subTest(text=text):
@@ -52,6 +55,7 @@ class StatedValuesTests(unittest.TestCase):
     def test_amount_needs_whole_number_in_source(self):
         for excerpt, node in (("600 000 Kč", "1 600 000 Kč"), ("5 %", "15 %"), ("5 %", "13,5 %"),
                               ("1,05", "1,0581"), ("5 Kč", "−5 Kč"), ("5 Kč", "- 5 Kč"),
+                              ("8 hodin", "138 hodin"),
                               ("šestinásob", "třicetišestinásobek")):
             with self.subTest(excerpt=excerpt, node=node):
                 self.assertEqual(stated_values(excerpt, node), set())

@@ -80,6 +80,37 @@ def Variant.employerJson (v : Variant) (p : Params) (payer : Option Nat) : Json 
     ("odvodPojistneho", sum fun i => i.employee + i.company), ("zalohy", sum fun i => (v.slip p i).advance),
     ("bonusy", sum fun i => (v.slip p i).bonus), ("odvodDane", sum tax), ("naklad", sum (·.cost))]
 
+def discountObstacleLabel : CzLaw.SocialniPojistne.Zamestnanec.DiscountObstacle → String
+  | .notEffective => "pred ucinnosti slevy"
+  | .conditions => "podminky netrvaly celou dobu"
+  | .lateNotice => "pozdni oznameni nebo zadost"
+  | .earlyNotice => "predcasne oznameni"
+  | .weeklyHours => "tydenni doba mimo 8 az 30 hodin"
+  | .wage => "mzda nad limitem"
+  | .hourlyWage => "hodinovy vydelek nad limitem"
+  | .workedHours => "odpracovana doba nad limitem"
+  | .otherEmployer => "drivejsi oznameni jineho zamestnavatele"
+  | .income => "sezonni odmena nad limitem"
+  | .used => "sleva uz uplatnena"
+  | .noBase => "bez zakladu pojistneho"
+
+def discountLabel : CzLaw.SocialniPojistne.Zamestnanec.Discount → String
+  | .employer _ => "zaZamestnance"
+  | .pensioner => "starobniDuchodce"
+  | .seasonal => "ovoceZelenina"
+
+def discountName : CzLaw.SocialniPojistne.Zamestnanec.Discount → String
+  | .employer _ => "za zamestnance"
+  | .pensioner => "starobni duchodce"
+  | .seasonal => "ovoce a zelenina"
+
+/-- Mesicni posouzeni slev na pojistnem. Castky pred slevou, slevu a platbu po ni nesou vyplaty. -/
+def Variant.discountJson (v : Variant) : Json :=
+  toJson <| v.insurance.flatMap fun i => i.discounts.map fun d =>
+    Json.mkObj [("mesic", toJson i.month), ("platce", toJson i.payer), ("vztah", toJson d.claim.contract),
+      ("druh", toJson (discountLabel d.claim.kind)), ("zaklad", toJson d.base),
+      ("prekazky", toJson (d.obstacles.map discountObstacleLabel))]
+
 def Variant.payrollJson (v : Variant) (p : Params) : Json := Id.run do
   let all := v.insurance.flatMap (·.lines)
   let detail (e : CzLaw.Zdp.Mzdy.Earnings) :=
@@ -93,7 +124,10 @@ def Variant.payrollJson (v : Variant) (p : Params) : Json := Id.run do
         ("zdravotniZaklad", exactNumber (if health then a.base else 0)), ("penezni", toJson a.cash)]))]
   let pays := v.insurance.map fun i =>
     let s := v.slip p i
-    Json.mkObj [("mesic", toJson i.month), ("platce", toJson i.payer), ("vztahy", toJson (i.lines.map detail)),
+    let discounts := if v.employment.claims.isEmpty then [] else [
+      ("socialniZamestnancePredSlevou", toJson (i.employeeSocial + i.employeeDiscount)), ("slevaZamestnance", toJson i.employeeDiscount),
+      ("socialniZamestnavatelePredSlevou", toJson (i.companySocial + i.companyDiscount)), ("slevaZamestnavatele", toJson i.companyDiscount)]
+    Json.mkObj <| [("mesic", toJson i.month), ("platce", toJson i.payer), ("vztahy", toJson (i.lines.map detail)),
       ("zdanitelne", toJson (i.wage + i.agreement)), ("penezni", toJson i.cash), ("slevy", toJson i.claim),
       ("zaloha", toJson s.advance), ("bonus", toJson s.bonus),
       ("srazka", toJson (i.cash - i.employee - s.advance + s.bonus - v.netPay p i)),
@@ -101,12 +135,13 @@ def Variant.payrollJson (v : Variant) (p : Params) : Json := Id.run do
       ("socialniZamestnance", toJson i.employeeSocial), ("socialniZamestnavatele", toJson i.companySocial),
       ("zdravotniZaklad", toJson i.healthBase), ("spolecneMinimum", exactNumber i.minimumBase),
       ("doplatek", toJson i.health.topUp), ("zdravotniZamestnance", toJson i.health.employee),
-      ("zdravotniZamestnavatele", toJson i.health.employer), ("ciste", toJson (v.netPay p i)), ("naklad", toJson i.cost)]
-  return Json.mkObj [("osoba", toJson v.employment.person), ("vyplaty", toJson pays),
+      ("zdravotniZamestnavatele", toJson i.health.employer), ("ciste", toJson (v.netPay p i)), ("naklad", toJson i.cost)] ++ discounts
+  let assessed := if v.employment.claims.isEmpty then [] else [("slevyPojistneho", v.discountJson)]
+  return Json.mkObj <| [("osoba", toJson v.employment.person), ("vyplaty", toJson pays),
     ("socialniZaklady", toJson v.employment.base), ("pouziteProOsvc", toJson v.premiums.employeeBase),
     ("zbyvaProOsvc", toJson (CzLaw.pos (CzLaw.SocialniPojistne.Osvc.maximumBase p - v.premiums.employeeBase))),
     ("preplatek", toJson (CzLaw.Zdp.Mzdy.overpayment p v.insurance)), ("vraceno", toJson v.employment.refunded),
-    ("zamestnavatele", toJson (((v.insurance.map (·.payer)).eraseDups).map (v.employerJson p)))]
+    ("zamestnavatele", toJson (((v.insurance.map (·.payer)).eraseDups).map (v.employerJson p)))] ++ assessed
 
 /-- Soubeh platcu a prohlaseni pro § 38g odst. 2 a § 38ch odst. 1. Chybejici udaj zustane neurceny. -/
 def Variant.declarationFacts (v : Variant) (p : Params) : Option Bool × Option Bool := Id.run do

@@ -2,6 +2,54 @@ import CzLaw.Zdp.Mzdy.Settlement
 
 namespace CzLaw.Zdp.Mzdy
 
+/-- § 7a az § 7g a § 23o zakona c. 589/1992 Sb.: prirazeni slev k platcum a pomerum. -/
+private def discountQuotes : List Quote := [
+  ⟨.effectiveBetween "2023-02-01" "2023-12-31" .rule, [``Group.positions], "sb-1992-589_2023-02-01", "norma/par_7a/odst_3/pism_a",
+    "úhrn vyměřovacích základů zaměstnance ze všech zaměstnání vykonávaných v pracovním nebo služebním poměru u téhož zaměstnavatele"⟩,
+  ⟨.effectiveFrom "2024-01-01" .rule, [``Group.positions], "sb-1992-589_2026-11-01", "norma/par_7a/odst_3/pism_a",
+    "úhrn vyměřovacích základů zaměstnance ze všech zaměstnání vykonávaných v pracovním nebo služebním poměru u téhož zaměstnavatele"⟩,
+  ⟨.effectiveFrom "2023-02-01" .rule, [``firstEmployer], "sb-1992-589_2026-11-01", "norma/par_7a/odst_4",
+    "Slevu na pojistném lze za kalendářní měsíc poskytnout za téhož zaměstnance pouze jednomu zaměstnavateli."⟩,
+  ⟨.effectiveBetween "2023-02-01" "2023-12-31" .rule, [``firstEmployer, ``employerRelief], "sb-1992-589_2023-02-01", "norma/par_7a/odst_5",
+    "náleží tomu zaměstnavateli, který oznámil České správě sociálního zabezpečení tento záměr jako první"⟩,
+  ⟨.effectiveFrom "2024-01-01" .rule, [``firstEmployer, ``employerRelief], "sb-1992-589_2026-11-01", "norma/par_7a/odst_5",
+    "náleží tomu zaměstnavateli, který oznámil České správě sociálního zabezpečení tento záměr jako první"⟩,
+  ⟨.effectiveBetween "2023-02-01" "2023-12-31" .rule, [``employerRelief], "sb-1992-589_2023-02-01", "norma/par_7a/odst_2",
+    "náleží sleva na pojistném jen z jednoho zaměstnání"⟩,
+  ⟨.effectiveFrom "2024-01-01" .rule, [``employerRelief], "sb-1992-589_2026-11-01", "norma/par_7a/odst_2",
+    "náleží sleva na pojistném jen z jednoho zaměstnání"⟩,
+  ⟨.effectiveFrom "2023-02-01" .rule, [``employerRelief], "sb-1992-589_2026-11-01", "norma/par_7b/odst_2",
+    "jen vyměřovací základ z toho zaměstnání, z něhož zaměstnavatel uplatňuje slevu"⟩,
+  ⟨.effectiveFrom "2023-02-01" .rule, [``employerRelief], "sb-1992-589_2026-11-01", "norma/par_7b/odst_3",
+    "může zaměstnavatel uplatnit slevu na pojistném za jednotlivého zaměstnance v kalendářním měsíci jen jednou"⟩,
+  ⟨.effectiveFrom "2023-02-01" .rule, [``employerRelief], "sb-1992-589_2026-11-01", "norma/par_15a/odst_4",
+    "částka, která přesahuje maximální vyměřovací základ zaměstnance"⟩,
+  ⟨.effectiveFrom "2025-01-01" .rule, [``pensionerRelief], "sb-1992-589_2026-11-01", "norma/par_7d/odst_2",
+    "v kalendářním měsíci, v němž zaměstnání skončilo, byly splněny podmínky podle odstavce 1"⟩,
+  ⟨.effectiveFrom "2025-01-01" .rule, [``pensionerRelief], "sb-1992-589_2026-11-01", "norma/par_23g/odst_1",
+    "uplatňuje zaměstnanec nárok na slevu na pojistném z důvodu pobírání starobního důchodu jen jednou pro všechna zaměstnání"⟩,
+  ⟨.effectiveFrom "2025-01-01" .rule, [``pensionerRelief], "sb-1992-589_2026-11-01", "norma/par_7e/odst_2",
+    "Slevu na pojistném uplatňuje zaměstnanec u zaměstnavatele"⟩,
+  ⟨.effectiveFrom "2026-01-01" .rule, [``seasonalRelief], "sb-1992-589_2026-11-01", "norma/par_7f/odst_2",
+    "Sleva na pojistném zaměstnance v ovocnářství a při pěstování zeleniny náleží též z příjmů zúčtovaných za kalendářní měsíce následující po kalendářním měsíci, v němž zaměstnání skončilo"⟩,
+  ⟨.effectiveFrom "2026-01-01" .rule, [``seasonalRelief], "sb-1992-589_2026-11-01", "norma/par_7g/odst_3",
+    "ze všech dohod o provedení práce uvedených v § 7f odst. 1 zúčtován v úhrnu započitatelný příjem"⟩,
+  ⟨.effectiveFrom "2025-01-01" .rule, [``employeeRelief], "sb-1992-589_2026-11-01", "norma/par_7d/odst_1",
+    "má nárok na slevu na pojistném na důchodové pojištění za kalendářní měsíc"⟩,
+  ⟨.effectiveFrom "2026-01-01" .rule, [``employeeRelief], "sb-1992-589_2026-11-01", "norma/par_23o/frag_1233948847",
+    "náleží sleva na pojistném jen jednou, a to jako zaměstnanci v ovocnářství a při pěstování zeleniny"⟩,
+  ⟨.effectiveFrom "2026-01-01" .input, [``employeeRelief], "sb-1992-589_2026-11-01", "norma/par_23n/frag_1233948843",
+    "se může písemným prohlášením nároku na tuto slevu na pojistném vzdát"⟩,
+  ⟨.effectiveBetween "2023-02-01" "2023-12-31" .rule, [``employerRelief], "sb-1992-589_2023-02-01", "norma/par_7c/odst_1",
+    "Slevu na pojistném odečte zaměstnavatel z částky pojistného stanoveného podle § 5a a § 7 odst. 1 písm. a)"⟩,
+  ⟨.effectiveBetween "2024-01-01" "2024-12-31" .rule, [``employerRelief], "sb-1992-589_2024-01-01", "norma/par_7c/odst_1",
+    "Slevu na pojistném odečte zaměstnavatel z částky pojistného stanoveného podle § 5a a § 7 odst. 1 písm. a) a b)"⟩,
+  ⟨.effectiveBetween "2025-01-01" "2025-12-31" .rule, [``employerRelief], "sb-1992-589_2025-01-01", "norma/par_7c/odst_1",
+    "Slevu na pojistném odečte zaměstnavatel z částky pojistného stanoveného podle § 5a a § 7 odst. 1 písm. a) až c)"⟩,
+  ⟨.effectiveFrom "2026-01-01" .rule, [``employerRelief], "sb-1992-589_2026-11-01", "norma/par_7c/odst_1",
+    "Slevu na pojistném odečte zaměstnavatel z částky pojistného stanoveného podle § 5a a § 7 odst. 1 písm. a) až c)"⟩
+]
+
 def quotes : List Quote := [
   ⟨.ruleFor 2020, [``groups], "sb-1992-586_2020-11-03", "norma/cast_4/par_38h/odst_1",
     "(1) Plátce daně vypočte zálohu na daň z příjmů fyzických osob ze závislé činnosti (dále jen „záloha“) ze základu pro výpočet zálohy. Tato záloha se spravuje jako daň podle daňového řádu. Základem pro výpočet zálohy je úhrn příjmů ze závislé činnosti zúčtovaný nebo vyplacený poplatníkovi za kalendářní měsíc nebo za zdaňovací období, vyjma příjmů zdanitelných daní vybíranou srážkou sazbou daně podle § 36 a příjmů, které nejsou předmětem daně"⟩,
@@ -203,6 +251,6 @@ def quotes : List Quote := [
   ⟨.effectiveUntil "2026-12-31" .rule, [``Group.signedLater, ``requestDeadline], "sb-1992-586_2026-08-01", "norma/cast_4/hlava_2/par_38k/odst_7",
     "Dodatečně přihlédne plátce k uvedeným skutečnostem při ročním zúčtování záloh, a to i v případě, byla-li daň z příjmů fyzických osob ze závislé činnosti vybrána srážkou podle zvláštní sazby daně, prokáže-li poplatník rozhodné skutečnosti pro poskytnutí slevy na dani podle § 35ba nebo na daňové zvýhodnění nejpozději do 15. února roku následujícího po uplynutí zdaňovacího období a učiní-li prokazatelně v této lhůtě prohlášení k dani podle odstavců 4 a 5."⟩,
   ⟨.effectiveFrom "2027-01-01" .rule, [``Group.signedLater, ``requestDeadline], "sb-1992-586_2027-01-01", "norma/cast_4/hlava_2/par_38k/odst_7",
-    "Dodatečně přihlédne plátce k uvedeným skutečnostem při ročním zúčtování záloh, a to i v případě příjmů podle § 6 odst. 4 plynoucích od tohoto plátce daně, prokáže-li poplatník rozhodné skutečnosti pro poskytnutí slevy na dani podle § 35ba nebo na daňové zvýhodnění nejpozději do 15. února roku následujícího po uplynutí zdaňovacího období a učiní-li prokazatelně v této lhůtě prohlášení k dani podle odstavců 4 a 5."⟩]
+    "Dodatečně přihlédne plátce k uvedeným skutečnostem při ročním zúčtování záloh, a to i v případě příjmů podle § 6 odst. 4 plynoucích od tohoto plátce daně, prokáže-li poplatník rozhodné skutečnosti pro poskytnutí slevy na dani podle § 35ba nebo na daňové zvýhodnění nejpozději do 15. února roku následujícího po uplynutí zdaňovacího období a učiní-li prokazatelně v této lhůtě prohlášení k dani podle odstavců 4 a 5."⟩] ++ discountQuotes
 
 end CzLaw.Zdp.Mzdy

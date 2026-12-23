@@ -69,7 +69,8 @@
     "kladne": {"json": "integer", "minimum": 1},
     "mesic": {"json": "integer", "minimum": 1, "maximum": 12},
     "pocetMesicu": {"json": "integer", "minimum": 0, "maximum": 12},
-    "den": {"json": "integer", "minimum": 1, "maximum": 31, "popis": "Den v příslušném měsíci."}
+    "den": {"json": "integer", "minimum": 1, "maximum": 31, "popis": "Den v příslušném měsíci."},
+    "hodiny": {"json": "number", "minimum": 0, "jednotka": "h", "desetinnychMist": 2}
   },
   "znakProcenta": ["podilNaKapitalu", "podilNaZisku", "podilProcent", "sazba", "sazbaSmlouvy", "spravnaSazba"],
   "neprenasiSe": ["povinnePojistne", "pojistne.ulevaHlavniMesicu", "pojistne.ulevaVedlejsiMesicu", "pojistne.ulevaZdravotniMesicu", "broker", "drivejsiZtraty", "platbyDane", "rocniZuctovani", "tok", "osvc.prechod", "kapital.splaceni", "ostatni.derivaty", "ostatni.skupinyDerivatu", "ostatni.akcie", "ostatni.podily", "ostatni.nemovitosti", "ostatni.kryptoPrevody", "ostatni.prijateDary", "volbaVykladu", "prace.potvrzeni", "prace.vraceno", "pausalniRezim.zaplaceneZalohy", "pausalniRezim.oznamenePasmo", "pojistne.duchodoveZalohy", "pojistne.zdravotniZalohy"],
@@ -625,7 +626,43 @@
         "vztahy": {"typ": {"seznam": "vztah"}, "povinne": true, "popis": "Uveďte alespoň jeden měsíční záznam pracovního vztahu."},
         "zdravotni": {"typ": {"seznam": "kryti"}, "vychozi": []},
         "potvrzeni": {"typ": {"seznam": "potvrzeni"}, "vychozi": []},
-        "vraceno": {"typ": "kc", "vychozi": 0}
+        "vraceno": {"typ": "kc", "vychozi": 0},
+        "slevyPojistneho": {"typ": {"seznam": "slevaPojistneho"}, "vychozi": [], "popis": "Nároky na slevu na sociálním pojistném."}
+      }
+    },
+    "slevaPojistneho": {
+      "zdroj": "model/CzTax/Employment.lean",
+      "rozsiruje": "narokSlevy",
+      "pole": {
+        "platce": {"typ": "cislo", "povinne": true},
+        "vztah": {"typ": "cislo", "priVynechani": "Nezadáno.", "povinneKdyz": {"druh": ["zaZamestnance", "ovoceZelenina"]}, "popis": "U starobního důchodce vynechte."}
+      }
+    },
+    "slevaOsoby": {
+      "zdroj": "model/CzTax/Linked/People.lean",
+      "rozsiruje": "narokSlevy",
+      "pole": {
+        "platce": {"typ": "id", "povinne": true, "popis": "Firma v plánu, která osobě vyplácí mzdu."}
+      }
+    },
+    "narokSlevy": {
+      "zdroj": "model/CzTax/Employment.lean",
+      "pravidlo": "Datum od a do vymezuje dobu, po kterou byly splněny podmínky, které model nepočítá. Období téže slevy zaměstnance se nesmějí překrývat.",
+      "pole": {
+        "druh": {"typ": "text", "hodnoty": ["zaZamestnance", "starobniDuchodce", "ovoceZelenina"], "povinne": true, "popis": "Slevy platí od února 2023, od roku 2025 a od roku 2026."},
+        "duvod": {"typ": "text", "hodnoty": ["vek55", "diteDo10", "zavislaOsoba", "studium", "rekvalifikace", "zdravotniPostizeni", "vekDo21"], "priVynechani": "Nezadáno.", "povinneKdyz": {"druh": "zaZamestnance"}, "popis": "Pouze u slevy zaměstnavatele."},
+        "od": {"typ": "datum", "povinne": true, "popis": "První den, kdy podmínky platily. Může být i v dřívějším roce."},
+        "do": {"typ": "datum", "priVynechani": "Podmínky trvají.", "popis": "Včetně uvedeného dne."},
+        "oznameno": {"typ": "datum", "priVynechani": "Nezadáno.", "povinneKdyz": {"druh": "zaZamestnance"}, "popis": "Den, kdy zaměstnavatel oznámil ČSSZ záměr slevu uplatňovat."},
+        "zadost": {"typ": "datum", "priVynechani": "Nezadáno.", "povinneKdyz": {"druh": "starobniDuchodce"}, "popis": "Den, kdy důchodce požádal zaměstnavatele a doložil důchod."}
+      }
+    },
+    "hodinyMesice": {
+      "zdroj": "model/CzTax/Employment.lean",
+      "pole": {
+        "tydne": {"typ": "hodiny", "povinne": true, "popis": "Sjednaná týdenní pracovní doba. Při změně v měsíci zadejte nepříznivější hodnotu."},
+        "odpracovano": {"typ": "hodiny", "povinne": true, "popis": "Odpracované hodiny včetně hodin s náhradou mzdy, z nichž se počítá hodinový výdělek."},
+        "vykonPrace": {"typ": "hodiny", "priVynechani": "Hodnota odpracovano.", "popis": "Hodiny skutečné práce pro limit 138 hodin."}
       }
     },
     "vztah": {
@@ -644,7 +681,8 @@
         "slevy": {"typ": "priznak", "vychozi": false, "popis": "Při ano vyžaduje podepsané prohlášení."},
         "osobni": {"typ": "osobni", "vychozi": {}, "popis": "Jen při slevy = ano, bez seznamů měsíců."},
         "castka": {"typ": "kc", "priVynechani": "Použijí se slozky.", "vylucuje": ["slozky"]},
-        "slozky": {"typ": {"seznam": "slozka"}, "priVynechani": "Použije se castka.", "vylucuje": ["castka"], "popis": "Neprázdný seznam složek odměny."}
+        "slozky": {"typ": {"seznam": "slozka"}, "priVynechani": "Použije se castka.", "vylucuje": ["castka"], "popis": "Neprázdný seznam složek odměny."},
+        "hodiny": {"typ": "hodinyMesice", "priVynechani": "Nezadáno.", "popis": "Pouze pracovní poměr. Potřebuje je sleva zaměstnavatele na pojistném."}
       }
     },
     "slozka": {
@@ -811,6 +849,7 @@
         "pouzeEvidence": {"typ": "priznak", "vychozi": false, "popis": "Při ano je dovoleno jen další pole rodice. Pro osobu se nepočítá přiznání."},
         "rodice": {"typ": {"seznam": "id"}, "vychozi": [], "popis": "Jiné deklarované osoby.", "jedinecne": true},
         "prohlaseniU": {"typ": ["id", {"mapa": {"seznam": "mesic"}, "klic": "firma"}], "priVynechani": "Při mzdě z firmy v plánu je povinné.", "popis": "Jeden plátce pro celý rok nebo seznamy měsíců podle firem. Prázdný objekt znamená žádné prohlášení."},
+        "slevyPojistneho": {"typ": {"seznam": "slevaOsoby"}, "vychozi": [], "popis": "Slevy na sociálním pojistném ze mzdy od firem v plánu."},
         "broker": {"typ": "broker", "priVynechani": "Bez výpisu.", "vylucuje": ["tok"], "popis": "Výpis této osoby bez spolupráce manželů. Odvozené částky nezadávejte také ručně. K osobnímu toku je třeba tokZVypisu."},
         "tokBrokera": {"typ": ["text", "pohyby"], "priVynechani": "S výpisem lze určit daň, osobní tok chybí.", "vyzaduje": ["broker"], "popis": "Hodnota podleVypisu potvrzuje datum a korunovou hodnotu každého pohybu. Při zadání investicniVypis.pohyby nebo odlišném toku zadejte obě skutečné částky za rok pouze za tento výpis."},
         "zahranicniDividenda": {"typ": "dividenda", "priVynechani": "Nezadáno.", "vylucuje": ["samostatnyZaklad", "zapocetZahranicniDane"]},
@@ -907,7 +946,8 @@
         "od": {"typ": "den", "vychozi": 1},
         "do": {"typ": "den", "priVynechani": "Poslední den měsíce."},
         "castka": {"typ": "kc", "povinne": true},
-        "sjednano": {"typ": "kc", "priVynechani": "Hodnota castka."}
+        "sjednano": {"typ": "kc", "priVynechani": "Hodnota castka."},
+        "hodiny": {"typ": "hodinyMesice", "priVynechani": "Nezadáno.", "popis": "Potřebuje je sleva zaměstnavatele na pojistném."}
       }
     },
     "ucast": {

@@ -30,6 +30,7 @@ v [přehledu ověření](overeni.md#pokrytí-podle-roku). Čísla odkazují na p
 | [17. Deriváty v § 10](#17-deriváty-v--10) | Otevřeno | Které obchody lze spojit, kdy uplatnit výdaj a kam patří prémie při vypořádání akciemi? |
 | [18. Kurzové rozdíly v § 10](#18-odkaz-na-písm-q-u-kurzových-rozdílů--10-odst-4-a-5) | Otevřeno | Odkazy v odst. 4 a 5 po přeznačení písmen míří na zaměstnanecké opce. Platí zbytkové písm. r)? |
 | [19. Identifikovaná osoba a plátce](#19-měsíc-ve-kterém-se-identifikovaná-osoba-stane-plátcem) | Otevřeno | Jedno, nebo dvě přiznání za měsíc přechodu? Mění platbu, ne výši daně a odpočtu. |
+| [20. Dvě slevy zaměstnance](#20-souběh-dvou-slev-zaměstnance-u-téhož-plátce--23o) | Otevřeno | Důchodce se sezónní dohodou i jinou prací u téhož plátce může mít slevu vyšší, než ukáže model. |
 
 ## 1. „Příjem podle § 6 nebo 7“ pro nárok na daňový bonus (§ 35c odst. 4)
 
@@ -500,3 +501,17 @@ Model vrátí dvě přiznání rozdělená dnem vzniku plátcovství, obě se lh
 na tom nezávisí, protože o nároku rozhoduje role v den vzniku povinnosti. Při jediném přiznání by se
 odpočet plátce odečetl přímo od daně identifikované osoby a změnila by se jen platba. Zbývá doložit
 postup metodikou nebo vyjádřením finanční správy.
+
+## 20. Souběh dvou slev zaměstnance u téhož plátce (§ 23o)
+
+Zaměstnanci v ovocnářství a při pěstování zeleniny, který splňuje i podmínky slevy pro starobní důchodce, náleží podle
+[§ 23o zákona č. 589/1992 Sb.](../sources/esbirka/sb-1992-589/2026-11-01.md#-23o) sleva jen jednou, a to ta sezónní. Zákon neříká, co platí, když má důchodce u téhož
+zaměstnavatele vedle sezónní dohody ještě jinou práci. [Stránka ČSSZ](https://www.cssz.gov.cz/web/cz/sleva-na-pojistnem-zamestnance-v-ovocnarstvi-a-pri-pestovani-zeleniny) opakuje text zákona (ověřeno 23. 12. 2026).
+
+1. Vylučuje sezónní sleva slevu důchodce v celém měsíci? Svědčí pro to slova „jen jednou“ a to, že se podmínka vztahuje
+   k zaměstnanci, ne k příjmu z dohody.
+2. Nebo se každá sleva počítá ze svého příjmu a zákon brání jen dvojí slevě z téže odměny? Důchodce by pak z ostatních
+   příjmů ušetřil dalších 6,5 % základu.
+
+Model používá první čtení, sleva tak nevyjde vyšší, než kolik zákon jistě dovoluje. Kdo se sezónní slevy písemně vzdá
+(§ 23n), nezadá ji a slevu důchodce model spočítá ze všech příjmů u plátce. Zbývá doložit postup metodikou ČSSZ.

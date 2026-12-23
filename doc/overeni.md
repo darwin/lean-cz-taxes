@@ -57,13 +57,13 @@ citace nebo věty přehledy obnoví `python3 -BEs tools/external_cases.py --writ
 | Druh zdroje | Zdrojů | Případů | Porovnaných hodnot | Z toho dopočítal zdroj | Odchylek s důvodem | Částí mimo model |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | formulář | 24 | 155 | 1281 | 1112 | 37 | 4 |
-| úřední příklad | 20 | 164 | 380 | 329 | 1 | 14 |
+| úřední příklad | 21 | 188 | 412 | 353 | 1 | 17 |
 | zkouška | 5 | 17 | 66 | 64 | 1 | 8 |
 | výuka | 18 | 55 | 251 | 237 | 19 | 6 |
-| **celkem** | **67** | **391** | **1978** | **1742** | **58** | **32** |
+| **celkem** | **68** | **415** | **2010** | **1766** | **58** | **35** |
 
-Z 496 deklarací s oporou pravidla se varianty vnějších případů dotknou 383.
-Z 176 druhů řádků tabulky porovnávají případy 111.
+Z 526 deklarací s oporou pravidla se varianty vnějších případů dotknou 407.
+Z 185 druhů řádků tabulky porovnávají případy 114.
 
 <details>
 <summary>Jednotlivé zdroje a odkazy na záznamy</summary>
@@ -100,6 +100,7 @@ Z 176 druhů řádků tabulky porovnávají případy 111.
 | [ČSSZ, minima a maxima důchodového pojištění OSVČ pro roky 2023 a 2024, strana 1](https://www.cssz.gov.cz/documents/20143/2571627/OSV%C4%8C23%2BTabulka%2Bminim.pdf/f13fc3a2-ba67-43d3-c3d5-63a8fa96a90a#page=1) | úřední příklad | `dpfo` | 7 | 21 | 0 | [cssz-minima-2024.json](../validation/priklady/cssz-minima-2024.json) |
 | [ČSSZ, přehled o příjmech a výdajích OSVČ za rok 2025: lhůty podání](https://www.cssz.gov.cz/web/cz/prehled-o-prijmech-a-vydajich) | úřední příklad | `terminy` | 3 | 3 | 0 | [cssz-prehled-lhuty-2025.json](../validation/priklady/cssz-prehled-lhuty-2025.json) |
 | [ČSSZ, rozhodné částky pro účast OSVČ na důchodovém pojištění při vedlejší činnosti v roce 2025](https://www.cssz.gov.cz/documents/20143/3201321/OSVC25%2BRozhodn%C3%A9%2B%C4%8D%C3%A1stky.pdf/7cc1a387-fad8-bec3-520e-8a4a788f61ac) | úřední příklad | `dpfo` | 36 | 108 | 0 | [cssz-rozhodne-castky-2025.json](../validation/priklady/cssz-rozhodne-castky-2025.json) |
+| [ČSSZ, slevy na pojistném včetně otázek a odpovědí, aktualizováno 15. 4. 2026](https://www.cssz.gov.cz/slevy-na-pojistnem) | úřední příklad | `dpfo` | 24 | 32 | 0 | [cssz-slevy-na-pojistnem.json](../validation/priklady/cssz-slevy-na-pojistnem.json) |
 | [ČSSZ, údaje důchodového a nemocenského pojištění pro rok 2027 (zveřejněno 9. 12. 2026)](https://www.cssz.gov.cz/web/cz/uvod/-/asset_publisher/GQ48v1KeNe0J/content/id/3375422) | úřední příklad | `dpfo` | 9 | 21 | 0 | [cssz-udaje-2027.json](../validation/priklady/cssz-udaje-2027.json) |
 | [DAUČ, Kdy se podává souhrnné hlášení (12. 3. 2025), příklady 3 a 4 na služby pro firmy z EU](https://www.dauc.cz/clanky/14889/kdy-se-podava-souhrnne-hlaseni) | výuka | `dph` | 2 | 6 | 0 | [dauc-souhrnne-hlaseni-2025.json](../validation/priklady/dauc-souhrnne-hlaseni-2025.json) |
 | [Portál POHODA, DPČ s doplatkem do minima, výpočet v roce 2021](https://firmy.pohoda.cz/dane-ucetnictvi-mzdy/mzdy-a-prace/dohody-o-provedeni-prace-a-pracovni-cinnosti-v-roc/) | výuka | `dpfo` | 1 | 4 | 0 | [dpc-2021.json](../validation/priklady/dpc-2021.json) |
@@ -177,10 +178,10 @@ manifestu po obdobích musí citovaná podoba ustanovení v roce citace opravdu 
 další znění nebo den uvedený přímo v textu. U novel mimo tento seznam kontrola ověří jen úryvek. Každá citace nese druh:
 opora pravidla, podmínka přenesená na vstup, nebo ustanovení mimo model. Počítající deklarace musí mít aspoň jednu oporu
 a výpis uvádí počty podle druhu. Ke každé číselné konstantě patří alespoň jeden úryvek s jedinou číselnou hodnotou.
-Kontrola ji rozpozná jako částku v Kč, procento, násobek, díl (dvanáctinu) nebo desetinné číslo. Číslo musí být celé i v
-původním ustanovení včetně znaménka a všech skupin tisíců. Například samotný konec částky 1 600 000 Kč nedokládá částku
-600 000 Kč. Stejná kontrola platí pro historická znění. Průměrná mzda a hranice sazby a bonusu se z takto ověřených
-konstant počítají.
+Kontrola ji rozpozná jako částku v Kč, procento, násobek, díl (dvanáctinu) nebo desetinné číslo. V úryvku bez takové
+hodnoty bere i počet hodin. Číslo musí být celé i v původním ustanovení včetně znaménka a všech skupin tisíců. Například
+samotný konec částky 1 600 000 Kč nedokládá částku 600 000 Kč. Stejná kontrola platí pro historická znění. Průměrná mzda
+a hranice sazby a bonusu se z takto ověřených konstant počítají.
 
 Jak se znění vybírají pro jednotlivá období, popisuje [Zdroj dat](vyvoj.md#zdroj-dat).
 

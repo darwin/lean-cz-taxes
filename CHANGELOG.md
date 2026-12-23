@@ -2,6 +2,13 @@
 
 ## 23. prosince 2026
 
+### Slevy na sociálním pojistném
+
+- Rozpis `prace` přijme v `slevyPojistneho` slevu zaměstnavatele za vybrané zaměstnance na kratší úvazek, slevu
+  pracujícího starobního důchodce a slevu u sezónní dohody v ovocnářství a zelinářství. Každý měsíc ověří úvazek,
+  hodiny, výdělky, lhůty i souběh a u zamítnuté slevy vypíše důvod. Propojený plán je přijímá u osoby. Dosavadní scénáře
+  počítají totéž. [Slevy na pojistném](doc/vstup/prijmy.md#slevy-na-sociálním-pojistném)
+
 ### Roční zúčtování zaměstnance
 
 - Nový objekt `rocniZuctovani` určí, zda poslední zaměstnavatel daň zúčtuje, a spočítá vratku i doplatek bonusu. Ukáže

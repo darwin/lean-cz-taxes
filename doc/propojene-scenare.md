@@ -140,6 +140,7 @@ V seznamu dvanácti mezd použijte nulu pro měsíc bez smlouvy, částku za cel
 `{"od":15,"castka":18000,"sjednano":36001}`. Pole `od` a `do` jsou dny včetně obou mezí.
 
 Řádky `mzdoveMesice` ukazují hrubé mzdy, odvody obou stran, zálohy, srážky a náklad firmy.
+Odvody jsou po [slevách na pojistném](vstup/prijmy.md#slevy-na-sociálním-pojistném), slevu firmy uvádí `slevaFirmy`.
 Pokud už v `vysledekPredMzdou` leží některé z těchto nákladů, uveďte jejich původní částku
 v `zauctovaneMzdy` včetně odvodů zaměstnavatele. Do výsledku vstoupí pouze `zmenaNakladu`.
 Skutečně sražené zálohy pro přiznání dál dokládá poplatník.

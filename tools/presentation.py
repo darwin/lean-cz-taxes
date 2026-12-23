@@ -113,6 +113,11 @@ GROUPS = {
         "mzdy: sociální zaměstnavatele", "mzdy: zdravotní zaměstnavatele", "mzdy: pojistné zaměstnavatele",
         "mzdy: náklad zaměstnavatele", "mzdy: daň mimo roční DPFO", "DPP: daň mimo roční DPFO",
         "mzdy a DPP: úhrn srážek"],
+    "Slevy na pojistném": [
+        *(f"slevy na pojistném: {name}" for name in
+          ("zaměstnanec před slevou", "sleva zaměstnance", "zaměstnanec po slevě", "měsíce slevy zaměstnance",
+           "zaměstnavatel před slevou", "sleva zaměstnavatele", "zaměstnavatel po slevě", "měsíce slevy zaměstnavatele",
+           "měsíce bez slevy"))],
     "Roční zúčtování": [
         "zúčtování: provede plátce", "zúčtování: poslední plátce", "zúčtování: mzdy celkem", "zúčtování: daň po všech slevách",
         "zúčtování: sražené zálohy", "zúčtování: rozdíl na dani", "zúčtování: roční bonus",
@@ -160,7 +165,7 @@ def plain_key(text):
 
 ROWS = {plain_key(label): (group, i, label) for group, labels in GROUPS.items() for i, label in enumerate(labels)}
 INDEX = re.compile(r"(?<=mzda )\d+|(?<=ztrata )\d+|(?<=nemovitost )\d+|(?<=zaloha )\d+$|(?<=mesic )\d+$|(?<=DPP )\d+|(?<=/)\d+(?=:)")
-WORDS = {plain_key(w): w for w in "žádná mzda bez povinné přiznání poplatník podá žádosti doklady hlavní vedlejší výjimka zaměstnance paušální daň daňová ztráta příjmy další souběh plátců prohlášení nesplnění chybí srážka záloha samostatná mzdě písm pásmo zaměstnání úhrn až".split()}
+WORDS = {plain_key(w): w for w in "účinností podmínky netrvaly dobu pozdní oznámení předčasné týdenní hodin hodinový výdělek odpracovaná dřívější jiného zaměstnavatele sezónní odměna už uplatněna žádný základu pojistného starobní důchodce plátce žádná mzda bez povinné přiznání poplatník podá žádosti doklady hlavní vedlejší výjimka zaměstnance paušální daň daňová ztráta příjmy další souběh plátců prohlášení nesplnění chybí srážka záloha samostatná mzdě písm pásmo zaměstnání úhrn až".split()}
 
 
 def row_value(key, value):

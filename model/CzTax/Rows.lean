@@ -210,6 +210,27 @@ def wageTotalLabels : List String := ["mzdy: uhrn zaloh", "mzdy: uhrn bonusu", "
   "mzdy: zdravotni zamestnance", "mzdy: uhrn cistych mezd", "mzdy: socialni zamestnavatele", "mzdy: zdravotni zamestnavatele",
   "mzdy: pojistne zamestnavatele", "mzdy: naklad zamestnavatele",
   "mzdy: dan mimo rocni DPFO", "mzdy a DPP: uhrn srazek", "mzdy: socialni zaklady", "mzdy: preplatek", "mzdy: vraceno"]
+def premiumDiscountLabels : List String := ["slevy na pojistnem: zamestnanec pred slevou", "slevy na pojistnem: sleva zamestnance",
+  "slevy na pojistnem: zamestnanec po sleve", "slevy na pojistnem: mesice slevy zamestnance",
+  "slevy na pojistnem: zamestnavatel pred slevou", "slevy na pojistnem: sleva zamestnavatele",
+  "slevy na pojistnem: zamestnavatel po sleve", "slevy na pojistnem: mesice slevy zamestnavatele", "slevy na pojistnem: mesice bez slevy"]
+
+/-- Stejny duvod v nekolika mesicich zabere jednu polozku. -/
+def premiumDiscountCells (v : Variant) : List String := Id.run do
+  if v.employment.claims.isEmpty then return premiumDiscountLabels.map fun _ => "-"
+  let sum (f : WageInsurance → Int) := (v.insurance.map f).sum
+  let refused := v.insurance.flatMap fun i => (i.discounts.filter (!·.obstacles.isEmpty)).map fun d =>
+    ((s!"{discountName d.claim.kind} u platce {d.claim.payer}", d.obstacles.map discountObstacleLabel), i.month)
+  let reasons := (refused.map Prod.fst).eraseDups.map fun (who, why) =>
+    let months := ((refused.filter (·.1 == (who, why))).map (·.2)).eraseDups
+    s!"{who} ({", ".intercalate (months.map (s!"{·}."))}): {", ".intercalate why}"
+  let side (after discount : WageInsurance → Int) :=
+    let months := ((v.insurance.filter (discount · > 0)).map (·.month)).eraseDups.mergeSort
+    [fmt (sum after + sum discount), fmt (sum discount), fmt (sum after),
+      if months.isEmpty then "zadny" else ", ".intercalate (months.map (s!"{·}."))]
+  return side (·.employeeSocial) (·.employeeDiscount) ++ side (·.companySocial) (·.companyDiscount) ++
+    [if reasons.isEmpty then "-" else "; ".intercalate reasons]
+
 /-- Dvanact zaloh, jejich soucet a vyrovnani se zaplacenymi zalohami pro zdravotni nebo duchodove pojistne. -/
 def scheduleLabels (premium : String) : List String :=
   (List.range' 1 12).map (fun m => s!"{premium}: zaloha {m}") ++
@@ -228,7 +249,7 @@ def paidCashLabels : List String := ["penezni tok pri radne uhrade stejneho pasm
 Slouzi prehledu, ktere radky porovnava aspon jeden vnejsi pripad. -/
 private def annualRowLabels (p : Params) : List String :=
   taxLabels p ++ balanceLabels ++ settlementLabels ++ (personalRows p).map Prod.fst ++ separateLabels ++ advanceLabels ++ transitionLabels ++ propertyLabels 1
-    ++ transferKinds.flatMap (transferLabels ·.1) ++ creditLabels ++ lossLabels p2027.year ++ wageLabels 1 ++ agreementLabels 1 1 ++ agreementTaxLabels ++ thresholdLabels ++ wageTotalLabels
+    ++ transferKinds.flatMap (transferLabels ·.1) ++ creditLabels ++ lossLabels p2027.year ++ wageLabels 1 ++ agreementLabels 1 1 ++ agreementTaxLabels ++ thresholdLabels ++ wageTotalLabels ++ premiumDiscountLabels
     ++ healthLabels p ++ (healthMonthsLabel :: healthRows.map Prod.fst) ++ scheduleLabels "zdravotni" ++ (pensionRows p true).map Prod.fst
     ++ discountLabels ++ startLabels ++ choiceLabels ++ scheduleLabels "duchodove" ++ obzpLabels
     ++ (flatRows p).map Prod.fst ++ balanceRows.map Prod.fst ++ flowLabels ++ netLabels ++ paidCashLabels
@@ -244,6 +265,7 @@ def tableColumns (p : Params) (vs : List Assessment) (includeZeroAdvances : Bool
     List String × List (List String) := Id.run do
   let months := (List.range' 1 12).filter fun m => vs.any fun a => a.variant.wages.any (·.month == m)
   let showPayroll := vs.any (!·.variant.insurance.isEmpty)
+  let showPremiumDiscounts := vs.any (!·.variant.employment.claims.isEmpty)
   let showThresholds := vs.any (·.variant.employment.person.isSome)
   let wageRows := months.flatMap wageLabels
   let lossYears := (vs.flatMap fun a => a.variant.taxpayer.priorLosses.map (·.year)).eraseDups
@@ -292,6 +314,7 @@ def tableColumns (p : Params) (vs : List Assessment) (includeZeroAdvances : Bool
     ++ shown (propertyCount > 0) (propertyLabels propertyCount)
     ++ transfers.flatMap (transferLabels ·.1) ++ shown showDerivatives derivativeLabels ++ shown showCredit creditLabels
     ++ lossRows ++ wageRows ++ agreementRows ++ shown (!groups.isEmpty) agreementTaxLabels ++ shown showThresholds thresholdLabels ++ shown showPayroll wageTotalLabels
+    ++ shown showPremiumDiscounts premiumDiscountLabels
     ++ shown showHealth (healthLabels p ++ (healthMonthsLabel :: healthRows.map Prod.fst))
     ++ shown showHealthSchedule (scheduleLabels "zdravotni")
     ++ shown showPension (pensionFields.map Prod.fst)
@@ -447,7 +470,7 @@ def tableColumns (p : Params) (vs : List Assessment) (includeZeroAdvances : Bool
       ++ (if showCredit then match r.credit with
         | some (general, separate, unclaimed) => [fmtAmount general, fmtAmount separate, fmtAmount unclaimed]
         | none => ["-", "-", "-"] else []) ++ lossCells ++ wageCells ++ agreementCells
-      ++ (if groups.isEmpty then [] else [(r.agreementTax.map fmt).getD "-"]) ++ limits ++ wageTotals ++ health ++ schedule ++ pension ++ discount ++ exemption ++ choices ++ pensionSchedule ++ obzp ++ flat ++ balances ++ flow ++ net
+      ++ (if groups.isEmpty then [] else [(r.agreementTax.map fmt).getD "-"]) ++ limits ++ wageTotals ++ (if showPremiumDiscounts then premiumDiscountCells v else []) ++ health ++ schedule ++ pension ++ discount ++ exemption ++ choices ++ pensionSchedule ++ obzp ++ flat ++ balances ++ flow ++ net
       ++ (if showPaidCash then [((paidCash r).map fmt).getD "-"] else [])
     columns := columns.push cells
   return (labels, columns.toList)

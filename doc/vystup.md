@@ -178,7 +178,7 @@ s pravidly, větami a výklady pomocí společných slovníků v kořeni dokladu
 | --- | --- |
 | `castky` | Daň po bonusu, daň mimo přiznání, obě pojistná OSVČ, OBZP, pojistné zaměstnance ze mzdy a dohod, součet odvodů a při zadání `tok` i čistý tok |
 | `platby` | Zálohy, měsíční platby a vypořádání podle vyplněných vstupů |
-| `prace` | U měsíčního rozpisu mzdy či dohod obsahuje `vyplaty` po měsících a plátcích, sociální základy a případný přeplatek. Samotné roční `zamestnani` tento objekt nevytvoří. |
+| `prace` | U měsíčního rozpisu mzdy či dohod obsahuje `vyplaty` po měsících a plátcích, sociální základy, případný přeplatek a posouzení [slev na pojistném](vstup/prijmy.md#slevy-na-sociálním-pojistném). Samotné roční `zamestnani` tento objekt nevytvoří. |
 | `radky` | Objekt s částkami podle názvů řádků. Klíče jako `dilci zaklad § 6` vypíše `model/.lake/build/bin/berne-model radky`. |
 | `zaklad`, `rozdilProtiZakladu` | U odvozené varianty název přímého základu a rozdíl odvodů a čistého toku proti němu |
 | `hranice` | [Zákonné hranice](nastroje.md#rezervy-do-zákonných-hranic), jejich hodnota a rezerva varianty |

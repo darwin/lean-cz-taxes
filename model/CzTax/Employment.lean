@@ -4,6 +4,7 @@ namespace CzTax
 
 open Lean CzLaw.Zdp.Dpfo CzLaw.Zdp.Mzdy
 open CzLaw.ZdravotniPojistne.Zamestnanec (TopUpPayer)
+open CzLaw.SocialniPojistne.Zamestnanec (Discount DiscountClaim Ground Hours)
 
 abbrev WageInsurance := CzLaw.Zdp.Mzdy.Insurance
 
@@ -119,10 +120,20 @@ private def items (a : InputObj) : Except String (List Component) := do
       throw s!"{x.path}.narok je povinný právě u náhrady při nemoci"
     return ⟨kind, ← requiredAmount x "castka", ← num x "narok"⟩
 
+private def parseHours (x : InputObj) (kind : Kind) (days : List Nat) : Except String Hours := do
+  if (x.fields.get? "hodiny").isNone then return {}
+  if kind != .regular || days.isEmpty then throw s!"{x.path}.hodiny patří k trvajícímu pracovnímu poměru"
+  let h ← x.object "hodiny" ["tydne", "odpracovano", "vykonPrace"]
+  let paid ← requiredHours h "odpracovano"
+  let worked ← if (h.fields.get? "vykonPrace").isSome then requiredHours h "vykonPrace" else pure paid
+  let weekly ← requiredHours h "tydne"
+  if weekly > 168 || max paid worked > 24 * days.length then throw s!"{h.path}: hodin je víc než v zadaných dnech"
+  return { weekly, paid, worked }
+
 private def parseJobs (p : Params) (a : InputObj) : Except String (List Job) := do
   let mut jobs : List Job := []
   for x in ← a.entries "vztahy" ["platce", "vztah", "mesic", "od", "do", "poSkonceni", "druh",
-      "sjednano", "prohlaseni", "slevy", "osobni", "castka", "slozky"] do
+      "sjednano", "prohlaseni", "slevy", "osobni", "castka", "slozky", "hodiny"] do
     let month ← monthNumber x
     let ended := (← optionalAmount x "poSkonceni").map Int.toNat
     if ended.isSome && (ended.any (fun m => m < 1 || month ≤ m) || (x.fields.get? "od").isSome ||
@@ -138,9 +149,10 @@ private def parseJobs (p : Params) (a : InputObj) : Except String (List Job) := 
       | none, _ => throw s!"{x.path}.sjednano vyžaduje částku nebo null při nesjednaném příjmu"
       | some .null, _ => pure none
       | _, _ => optionalAmount x "sjednano"
+    let days ← if ended.isSome then pure [] else interval x (daysIn p.year month)
     let j : Job := {
       payer := some (← requiredAmount x "platce").toNat, contract := (← requiredAmount x "vztah").toNat,
-      month, ended, kind, agreed, days := ← if ended.isSome then pure [] else interval x (daysIn p.year month),
+      month, ended, kind, agreed, days, hours := ← parseHours x kind days,
       signed := ← requiredFlag x "prohlaseni", claim := ← flag x "slevy",
       personal := ← parsePersonal p x true, items := ← items x }
     if (j.claim && !j.signed) || (!j.claim && (x.fields.get? "osobni").isSome) then
@@ -157,6 +169,52 @@ private def parseJobs (p : Params) (a : InputObj) : Except String (List Job) := 
       unless jobs.any (fun b => b.payer == j.payer && b.contract == j.contract && b.month == m &&
           b.ended.isNone && b.agreed == j.agreed) do throw s!"{a.path}: chybí shodný vztah v měsíci skončení"
   return jobs.reverse
+
+/-- Naroky na slevy nesou skutecna data, aby v dalsim roce platily beze zmeny. Mesice posoudi `CzLaw`. -/
+private def parseDiscounts (p : Params) (a : InputObj) (jobs : List Job) : Except String (List DiscountClaim) := do
+  let mut claims : List DiscountClaim := []
+  for x in ← a.entries "slevyPojistneho" ["druh", "platce", "vztah", "duvod", "od", "do", "oznameno", "zadost"] do
+    let payer := (← requiredAmount x "platce").toNat
+    let contract := (← optionalAmount x "vztah").map Int.toNat
+    let has (key : String) := (x.fields.get? key).isSome
+    let (kind, allowed) ← match ← requiredText x "druh" with
+      | "zaZamestnance" => do
+        let ground ← match ← requiredText x "duvod" with
+          | "vek55" => pure Ground.over55
+          | "diteDo10" => pure .child
+          | "zavislaOsoba" => pure .dependent
+          | "studium" => pure .student
+          | "rekvalifikace" => pure .retraining
+          | "zdravotniPostizeni" => pure .disability
+          | "vekDo21" => pure .under21
+          | _ => throw s!"{x.path}.duvod: neznámý důvod slevy zaměstnavatele"
+        pure (Discount.employer ground, ["vztah", "duvod", "oznameno"])
+      | "starobniDuchodce" => pure (.pensioner, ["zadost"])
+      | "ovoceZelenina" => pure (.seasonal, ["vztah"])
+      | _ => throw s!"{x.path}.druh musí být zaZamestnance, starobniDuchodce nebo ovoceZelenina"
+    for key in ["vztah", "duvod", "oznameno", "zadost"] do
+      if has key && !allowed.contains key then throw s!"{x.path}.{key} k tomuto druhu slevy nepatří"
+    if kind.effective.year.toInt > p.year then
+      throw s!"{x.path}.druh: sleva platí až od {kind.effective.day.val}. {kind.effective.month.val}. {kind.effective.year.toInt}"
+    let own := jobs.filter fun j => j.payer == some payer && (kind == .pensioner || some j.contract == contract)
+    if kind != .pensioner && contract.isNone then throw s!"{x.path}.vztah: uveďte vztah, kterého se sleva týká"
+    if own.isEmpty then throw s!"{x.path}: v rozpisu chybí vztah u tohoto plátce"
+    if own.any fun j => (kind.isEmployer && j.kind != .regular) || (kind == .seasonal && j.kind != .dpp) then
+      throw s!"{x.path}.vztah: tato sleva patří jen k {if kind.isEmployer then "pracovnímu poměru" else "dohodě o provedení práce"}"
+    let notice ← if kind.isEmployer then some <$> requiredDate x "oznameno" else
+      if kind == .pensioner then some <$> requiredDate x "zadost" else pure none
+    let claim : DiscountClaim := { kind, payer, contract, notice, first := ← requiredDate x "od", last := ← optionalDate x "do" }
+    if claim.last.any (·.toEpochDay.val < claim.first.toEpochDay.val) then throw s!"{x.path}: do předchází od"
+    if !kind.isEmployer && claims.any fun b => b.kind == kind && b.payer == payer && b.contract == contract &&
+        !(b.last.any (·.toEpochDay.val < claim.first.toEpochDay.val) || claim.last.any (·.toEpochDay.val < b.first.toEpochDay.val)) then
+      throw s!"{x.path}: období téže slevy se překrývají"
+    if kind.isEmployer then
+      for j in own do
+        if claim.touches p.year j.month && jobs.any fun b => b.payer == j.payer && b.month == j.month && b.kind == .regular &&
+            !b.days.isEmpty && b.hours.weekly == 0 then
+          throw s!"{x.path}: v měsíci {j.month} doplňte hodiny u všech pracovních poměrů tohoto plátce"
+    claims := claim :: claims
+  return claims.reverse
 
 private def coverage (p : Params) (a j : InputObj) : Except String (List Coverage) := do
   let mut cs := (List.range' 1 12).map fun m => ({ month := m, days := daysIn p.year m } : Coverage)
@@ -193,6 +251,7 @@ structure Employment where
   agreements : List AgreementMonth
   coverage : List Coverage
   insurance : List WageInsurance
+  claims : List DiscountClaim := []
   refunded : Int := 0
 
 def Employment.base (e : Employment) := (e.insurance.map (·.socialCharged)).sum
@@ -218,20 +277,21 @@ private def legacyEmployment (p : Params) (j : InputObj) : Except String Employm
   let coverage : List Coverage := (gs.map (·.month)).eraseDups.map fun m =>
     let w := wages.find? (·.month == m)
     { month := m, days := daysIn p.year m, legacy := some ((w.map (·.healthTopUp)).getD .none) }
-  let insurance ← coverage.mapM (contributions p gs)
+  let insurance ← coverage.mapM (contributions p gs [])
   return { wages, agreements, coverage, insurance := insurance.flatten }
 
--- MODEL: [employee-insurance.scope] jeden rezident ve variante, tuzemska zamestnani, bez slev na pojistnem.
+-- MODEL: [employee-insurance.scope] jeden rezident ve variante, tuzemska zamestnani. Zkracene zapisy mezd a dohod slevy na pojistnem nenesou.
 -- Z rocniho souctu nevytvarime jednotlive mesice. U zkraceneho zapisu dohod nezname duvod doplatku do minima.
 def parseEmployment (p : Params) (j : InputObj) : Except String Employment := do
   if (j.fields.get? "prace").isNone then return ← legacyEmployment p j
   if ["zamestnani", "dpp", "mzdyPoMesicich"].any (j.fields.get? · |>.isSome) then
     throw s!"{j.path}.prace nahrazuje mzdy, dohody i roční zaměstnání"
-  let a ← j.object "prace" ["osoba", "vztahy", "zdravotni", "potvrzeni", "vraceno"]
+  let a ← j.object "prace" ["osoba", "vztahy", "zdravotni", "potvrzeni", "vraceno", "slevyPojistneho"]
   let jobs ← parseJobs p a
+  let claims ← parseDiscounts p a jobs
   let gs := groups p (earnings p jobs)
   let cs ← coverage p a j
-  let rows := (← cs.mapM (contributions p gs)).flatten
+  let rows := (← cs.mapM (contributions p gs claims)).flatten
   let wages : List MonthlyWage := (gs.filter Group.hasWage).map fun g =>
     ⟨g.month, g.wage, .none, g.payer, g.personal, g.signed, g.claim, 0⟩
   let agreements : List AgreementMonth := (gs.filter Group.hasAgreement).map fun g =>
@@ -243,11 +303,13 @@ def parseEmployment (p : Params) (j : InputObj) : Except String Employment := do
     if found.isEmpty || seen.contains id || (found.map (·.socialCharged)).sum != (← requiredAmount x "zaklad") then
       throw s!"{x.path}: potvrzení nesouhlasí s plátcem a ročním základem nebo je duplicitní"
     seen := id :: seen
+  if overpayment p rows > 0 && rows.any (·.employeeDiscount > 0) then
+    throw s!"{a.path}.slevyPojistneho: přeplatek nad ročním maximem při slevě zaměstnance model neurčuje"
   let refunded ← num a "vraceno"
   if refunded > overpayment p rows then throw s!"{a.path}.vraceno přesahuje přeplatek"
   return {
     person := some (← requiredAmount a "osoba").toNat, wages, agreements, coverage := cs,
-    insurance := rows, refunded }
+    insurance := rows, claims, refunded }
 
 /-- § 6 odst. 12 a § 38h odst. 1 ZDP do roku 2020. U soubehu s DPP
 priradime pojistne nejprve bezne mzde a zbytek dohode. Doplatek do minima se nepricita. -/

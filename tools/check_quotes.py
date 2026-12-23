@@ -21,6 +21,8 @@ from source_batch import act_versions, manifest, version_dates
 # Cisla paragrafu, odstavcu a roku se tak za hodnotu nepocitaji.
 INTEGER = r"(?:\d{1,3}(?: \d{3})+|\d+)"
 STATED = re.compile(rf"(?<![\d,])(?:[-−+] ?)?{INTEGER}(?:,\d+|(?= ?(?:Kč|%|násob)))")
+# Pocet hodin plati, jen kdyz uryvek jinou hodnotu nema. Doprovazi totiz i castky, treba minimalni mzdu za 40 hodin tydne.
+HOURS = re.compile(rf"(?<![\d,]){INTEGER}(?= hodin)")
 # Nasobky a dily, ktere predpis pise slovem.
 WORDS = {"jedna desetina": 10, "pětisetkorunu": 500, "celé tisíce kč": 1000, "třetin": 3, "šestinásob": 6, "dvanáctin": 12, "třicetišestinásob": 36, "čtyřicetiosminásob": 48}
 SPELLED = re.compile(r"\b(?:" + "|".join(WORDS) + ")", re.IGNORECASE)
@@ -47,8 +49,12 @@ def stands_whole(excerpt, node):
     return False
 
 
-def value_spans(text):
+def value_spans(text, hours=False):
     """S cislem uchovame obe jeho hranice vcetne znamenka a oddelenych tisicu."""
+    if hours:
+        for match in HOURS.finditer(text):
+            yield match.span(), Fraction(match.group().replace(" ", ""))
+        return
     for match in SPELLED.finditer(text):
         yield match.span(), Fraction(WORDS[match.group().lower()])
     for match in STATED.finditer(text):
@@ -60,11 +66,14 @@ def stated_values(text, node=None):
     """Vsechna cisla uryvku museji byt cela v tomtez vyskytu v uzlu."""
     text = normalized(text)
     tokens = list(value_spans(text))
+    hours = not tokens
+    if hours:
+        tokens = list(value_spans(text, hours))
     if not tokens:
         return set()
     if node is not None:
         source = normalized(node)
-        full = dict(value_spans(source))
+        full = dict(value_spans(source, hours))
         start = source.find(text)
         while start >= 0:
             if all(full.get((start + a, start + b)) == n for (a, b), n in tokens):

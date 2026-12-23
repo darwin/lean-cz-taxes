@@ -372,8 +372,24 @@ Vstupy · [Zaměstnání a dohody](vstup/prijmy.md#zaměstnání-a-dohody)
 - Sociální maximum sledujeme po plátcích. Ze součtu sražených základů určujeme prostor pro OSVČ
   a přeplatek zaměstnance, který vyžaduje žádost s potvrzeními
   ([postup ČSSZ](https://www.cssz.gov.cz/web/cz/maximalni-vymerovaci-zaklad)).
-  Počítáme standardní sazby bez slev a rizikové práce. Roční částku `zamestnani` nerozepisujeme.
+  Počítáme standardní sazby bez rizikové práce. Roční částku `zamestnani` nerozepisujeme.
   Zkrácený zápis `dpp` počítá pojistné ze skutečného základu, bez samostatného předpisu minima.
+- [Slevy na sociálním pojistném](vstup/prijmy.md#slevy-na-sociálním-pojistném) podle § 7a až § 7g zákona č. 589/1992 Sb. počítáme jen z podrobného rozpisu `prace` a
+  z mezd v propojeném plánu. `mzdyPoMesicich`, `dpp`, příkaz `sro` ani `dppo` slevy nenesou.
+- Podmínky slev, které závisí na osobě zaměstnance nebo druhu zaměstnavatele, potvrzuje uživatel obdobím nároku. Patří k
+  nim i vyloučení zaměstnavatele na chráněném trhu práce, příspěvek v době částečné práce (§ 7a odst. 3 písm. d) a e)) a
+  vzdání se slevy (§ 23g odst. 3 a § 23n). U sezónní dohody jde o podmínky § 6 zákona o zemědělství, tedy práci výlučně
+  od 1. 4. do 30. 11. a nejvýš 1 280 hodin.
+- Limit 138 hodin u zaměstnance mladšího 21 let neposuzujeme ani za rok 2023, kdy to zákon výslovně neuváděl. Při
+  více poměrech v části měsíce krátíme limit hodin podle nejdelšího z nich a bez odpracované hodiny považujeme limit
+  hodinového výdělku za splněný. Vycházíme z [výkladu ČSSZ](https://www.cssz.gov.cz/slevy-na-pojistnem).
+- Uplatňuje-li slevu na téhož zaměstnance více zaměstnavatelů, dostane ji ten s dřívějším `oznameno`, i když v daném
+  měsíci jiné podmínky nesplní.
+- V měsíci se slevou u sezónní dohody nepočítáme u téhož plátce slevu starobního důchodce ani z jeho ostatních příjmů
+  ([otázka 20](otazky.md#20-souběh-dvou-slev-zaměstnance-u-téhož-plátce--23o)). Po dosažení ročního maxima slevu počítáme nejvýš z částky, z níž se pojistné ještě platí.
+- Slevu, kterou důchodce neuplatnil včas, vrací ČSSZ na žádost. Tento přeplatek nepočítáme. Přeplatek nad ročním maximem
+  u více plátců odmítneme, pokud některý z nich odečetl slevu zaměstnance, protože zákon neurčuje, ze kterého základu se
+  vrací.
 
 ## Zdravotní pojistné OBZP
 
@@ -786,7 +802,7 @@ Zahraniční podíl osoby vstupuje v roce 2020 do obecného základu, od roku 20
   Oprávnění rodičů, pořadí dětí, příjem manžela a splnění podmínek slevy dokládá uživatel.
   Úroky při více smlouvách omezujeme společně. Pořadí čerpání volí uživatel, zbytek při dělení
   na celé Kč neuplatníme. Při stěhování nelze v obou domácnostech zároveň rozdělit úroky téže osobě.
-- **salary.employer** · Běžné pracovní poměry bez slev na pojistném mají jednu sazbu zaměstnavatele.
+- **salary.employer** · Běžné pracovní poměry mají jednu sazbu zaměstnavatele.
   Odměnu jednatele plán nepočítá. Firma pojistné uhradí včas, její základ tak sníží celý náklad mezd.
   Sociální pojistné se počítá z úhrnu základů zaměstnanců uvedených v plánu za měsíc a firmu.
   U dalších zaměstnanců v účetnictví může samostatné zaokrouhlení změnit náklad.

@@ -831,6 +831,15 @@
       "od": "2023-01-01",
       "do": "2023-09-23",
       "duvod": "Odstavec o opravě přijaté služby se v roce 2023 dvakrát přečísloval, obsah zůstal."
+    },
+    {
+      "predpis": "589/1992 Sb.",
+      "misto": "§ 7f odst. 2",
+      "cil": "§ 7d odst. 2",
+      "deklarace": "CzLaw.Zdp.Mzdy.seasonalRelief",
+      "od": "2026-01-01",
+      "do": "2025-07-01",
+      "duvod": "Obě slevy zaměstnance mají pro příjem po skončení zaměstnání téměř stejný text. Slevu starobního důchodce cituje pensionerRelief."
     }
   ],
   "zmenene": [
@@ -1049,6 +1058,13 @@
       "od": "2024-01-01",
       "do": "2025-01-01",
       "duvod": "Novela od roku 2025 přeskupila zdroje kurzu a doplnila měny, které centrální banky denně nevyhlašují."
+    },
+    {
+      "predpis": "589/1992 Sb.",
+      "misto": "§ 7a odst. 3 písm. b)",
+      "od": "2023-02-01",
+      "do": "2024-01-01",
+      "duvod": "Od roku 2024 se výdělek na hodinu i jeho limit zaokrouhlují nahoru a text vymezuje hodiny s náhradou mzdy. Citujeme obě podoby."
     }
   ]
 }

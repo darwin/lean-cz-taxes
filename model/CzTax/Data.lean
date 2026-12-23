@@ -33,6 +33,7 @@ def Assessment.groups (r : Assessment) (p : Params) : List String := Id.run do
   let credits := (if ordinary then [t.personal] else []) ++ (v.wages.filter (·.signed)).map (·.personal)
     ++ (v.agreements.filter fun g => g.signed && !(v.wages.any fun w => w.samePayer g.payer g.month)).map (·.personal)
   let children := credits.flatMap (·.children)
+  let claimed (f : CzLaw.SocialniPojistne.Zamestnanec.Discount → Bool) := v.employment.claims.any (f ·.kind)
   let defaults := [("annual", true), ("estimate", p.assumed.isSome), ("ordinary", ordinary), ("advances", r.advances.isSome), ("ordinary-filing", ordinary && (v.flat.isNone || p.period.year < 2026)), ("employment", t.employment != 0),
     ("annual-premium", p.superGross && t.employment > 0 && has v.input "zamestnani" && !has v.input "povinnePojistne"),
     ("annual-relief", p.superGross && r.health.isSome && v.premiums.healthSchedule.isNone),
@@ -73,6 +74,10 @@ def Assessment.groups (r : Assessment) (p : Params) : List String := Id.run do
     ("transition", ordinary && t.selfEmployed.transition.isSome),
     ("foreign-credit", r.credit.isSome), ("property", !v.properties.isEmpty),
     ("employee-insurance", !v.insurance.isEmpty), ("salary", !v.insurance.isEmpty),
+    ("employer-discount", claimed (·.isEmployer)), ("employer-relief", claimed (·.isEmployer)),
+    ("employee-relief", claimed (!·.isEmployer)),
+    ("pensioner-discount", claimed (· == .pensioner)), ("pensioner-relief", claimed (· == .pensioner)),
+    ("seasonal-discount", claimed (· == .seasonal)), ("seasonal-relief", claimed (· == .seasonal)),
     ("payroll-bases", !v.insurance.isEmpty), ("agreement-limits", v.employment.person.isSome), ("holiday-limit", v.employment.person.isSome && (p.period.from2027 || p.period.year ≤ 2023)),
     ("health-minimum", v.wages.any (·.healthTopUp != .none)),
     ("pension-choices", r.pension.isSome && v.premiums.choices != {}),

@@ -39,7 +39,6 @@ dohledat každou platbu i poplatek. Při chybě ponecháme ID a důvod ve `vynec
 
 ### Další mzdové odvody
 
-- [Slevy na sociálním pojistném zaměstnance a zaměstnavatele](backlog/backlog_mzdy_slevy.md)
 - [Měsíční odvody zaměstnavatele za více zaměstnanců](backlog/backlog_mzdy_zamestnavatel.md)
 - [Riziková práce a povinný příspěvek na spoření na stáří](backlog/backlog_mzdy_rizikove.md)
 - [Zákonné pojištění odpovědnosti za pracovní úrazy](backlog/backlog_mzdy_urazove.md)

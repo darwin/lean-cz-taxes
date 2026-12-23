@@ -17,7 +17,7 @@ private def salary (path : String) (year m : Nat) (v : Json) : Except String (Op
   if let some n := natValue v then
     if n == 0 then return none
     return some (m, Json.mkObj [("castka", v), ("sjednano", v)])
-  let w ← inputObj s!"{path}[{m-1}]" v ["od", "do", "castka", "sjednano"]
+  let w ← inputObj s!"{path}[{m-1}]" v ["od", "do", "castka", "sjednano", "hodiny"]
   discard <| requiredAmount w "castka"
   discard <| interval w (daysIn year m)
   return some (m, v.setObjVal! "sjednano" (w.field "sjednano" (w.field "castka" .null)))
@@ -60,7 +60,14 @@ private def contracts (person : Nat) (o : InputObj) (work : List Job) : Except S
       let item := Json.mkObj [("platce", toJson job.payer), ("vztah", toJson 1), ("mesic", toJson m),
         ("druh", .str "pomer"), ("prohlaseni", toJson claim), ("slevy", toJson claim)]
       items := items.push (mergePatch wage item)
-  return Json.mkObj [("osoba", toJson person), ("vztahy", .arr items)]
+  let claims ← (← o.entries "slevyPojistneho" ["druh", "platce", "duvod", "od", "do", "oznameno", "zadost"]).mapM fun x => do
+    let company ← requiredText x "platce"
+    let some job := work.find? (·.company == company) | throw s!"{x.path}.platce: firma {company} osobě nevyplácí mzdu"
+    let employer := x.field "druh" .null == .str "zaZamestnance"
+    let claim := (Json.mkObj x.fields.toList).setObjVal! "platce" (toJson job.payer)
+    return if employer then claim.setObjVal! "vztah" (toJson 1) else claim
+  let discounts := if claims.isEmpty then [] else [("slevyPojistneho", toJson claims)]
+  return Json.mkObj ([("osoba", toJson person), ("vztahy", .arr items)] ++ discounts)
 
 structure Pay where
   firm : String
@@ -77,11 +84,14 @@ def payroll (o : InputObj) (rows : List Pay) : Except String (Int × Int × Fiel
     if payments.isEmpty then continue
     let wages := payments.map (·.insurance)
     let gross := (wages.map (·.value)).sum
-    let social := CzLaw.SocialniPojistne.Zamestnanec.employerMonth (wages.map (·.socialCharged))
+    -- § 5a odst. 1 a § 7b odst. 1: pojistne i sleva se pocitaji jednou z uhrnu za vsechny zamestnance.
+    let discount := CzLaw.SocialniPojistne.Zamestnanec.employerDiscount (wages.map (·.employerDiscountBase))
+    let social := CzLaw.SocialniPojistne.Zamestnanec.employerMonth (wages.map (·.socialCharged)) - discount
     let health := (wages.map (·.health.employer)).sum
     let amount := gross + social + health
     cost := cost + amount
-    months := months.push <| Json.mkObj [("mesic", toJson m), ("hrube", toJson gross), ("naklad", toJson amount),
+    let discounts := if discount == 0 then [] else [("slevaFirmy", toJson discount)]
+    months := months.push <| Json.mkObj <| discounts ++ [("mesic", toJson m), ("hrube", toJson gross), ("naklad", toJson amount),
       ("socialniFirmy", toJson social), ("zdravotniFirmy", toJson health),
       ("socialniLidi", toJson (wages.map (·.employeeSocial)).sum),
       ("zdravotniLidi", toJson (wages.map (·.health.employee)).sum),
@@ -125,7 +135,8 @@ def prepare (p : Plan) (homes : List Family) (id : String) (index : Nat) (work :
   let o ← p.get id
   let mut data ← applyFamilies homes id o (only o ("broker" :: "volbaVykladu" :: variantKeys))
   if !work.isEmpty then data := data.setObjVal! "prace" (← contracts index o work)
-  else if has o "prohlaseniU" then throw s!"{o.path}.prohlaseniU: firma nevyplácí mzdu"
+  else for key in ["prohlaseniU", "slevyPojistneho"] do
+    if has o key then throw s!"{o.path}.{key}: firma nevyplácí mzdu"
   let (raw, broker) ← expandBroker p.year o.path data mode
   if has o "zahranicniDividenda" && broker.any (fun b => (b.patch.getObjVal? "zapocetZahranicniDane").isOk) then
     throw s!"{o.path}.zahranicniDividenda: dividendy už vyplývají z výpisu"

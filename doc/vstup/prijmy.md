@@ -133,6 +133,50 @@ Při souběhu s OSVČ model z mezd a dohod odvodí dvě hodnoty.
 
 [Předpoklady](../hranice-modelu.md#pojistné-zaměstnance)
 
+### Slevy na sociálním pojistném
+
+Nárok na slevu zadejte do seznamu `prace.slevyPojistneho`. Model posoudí každý měsíc zvlášť. Slevu zaměstnavatele odečte
+z jeho nákladu, slevu zaměstnance ze srážky ze mzdy.
+
+| `druh` | Komu a kolik | Platí od | Co doplnit |
+| --- | --- | --- | --- |
+| `zaZamestnance` | Zaměstnavateli 5 % základu | 1. 2. 2023 | `vztah`, `duvod`, `oznameno` |
+| `starobniDuchodce` | Zaměstnanci 6,5 % základu | 1. 1. 2025 | `zadost` |
+| `ovoceZelenina` | Zaměstnanci na sezónní DPP 7,1 % základu | 1. 1. 2026 | `vztah` |
+
+Ke každému nároku patří `platce` a datum `od`, případně `do`. Vymezují dobu, po kterou platily podmínky, které model sám
+nepozná: věk, péče, studium, výplata důchodu v plné výši nebo podmínky sezónní dohody. U 55. narozenin 10. února tedy
+zadejte `od` 10. února, u 21. narozenin 31. prosince naopak `do` 30. prosince. Přerušený nárok rozdělte na dvě položky.
+
+- `duvod` slevy zaměstnavatele je `vek55`, `diteDo10`, `zavislaOsoba`, `studium`, `rekvalifikace`, `zdravotniPostizeni`
+  nebo `vekDo21`.
+- `oznameno` je den, kdy ČSSZ dostala oznámení záměru slevu uplatňovat. Slevu za měsíc lze uplatnit jen do splatnosti
+  pojistného, obvykle do 20. dne dalšího měsíce. Oznámit ji lze nejdřív měsíc předem.
+- `zadost` je den, kdy důchodce požádal zaměstnavatele a doložil důchod. Sleva náleží nejdřív za měsíc žádosti.
+
+Pro slevu zaměstnavatele doplňte u všech pracovních poměrů u téhož plátce `hodiny`, například
+`{"tydne":20,"odpracovano":92,"vykonPrace":76}`. `odpracovano` zahrnuje i dovolenou a další hodiny s náhradou mzdy,
+počítá se z nich hodinový výdělek. `vykonPrace` jsou hodiny skutečné práce pro měsíční limit. Když ho vynecháte, použije
+se `odpracovano`. Změní-li se úvazek během měsíce, zadejte ten, který podmínku 8 až 30 hodin nesplňuje.
+
+[Důchodce na částečný úvazek](../../examples/scenare/slevy.md) od října do prosince 2026 ukazuje obě slevy:
+
+| Varianta | Sleva zaměstnance | Čistá mzda | Sleva zaměstnavatele | Náklad zaměstnavatele |
+| --- | ---: | ---: | ---: | ---: |
+| Bez slev | 0 Kč | 60 558 Kč | 0 Kč | 96 336 Kč |
+| Sleva zaměstnavatele | 0 Kč | 60 558 Kč | 3 600 Kč | 92 736 Kč |
+| Obě slevy | 4 680 Kč | 65 238 Kč | 3 600 Kč | 92 736 Kč |
+| Pozdní oznámení | 4 680 Kč | 65 238 Kč | 2 400 Kč | 93 936 Kč |
+
+Sleva zaměstnavatele čistou mzdu nemění. Měsíce, za které sleva nenáleží, vypíše řádek
+`slevy na pojistnem: mesice bez slevy` i s důvody. V JSON je najdete v `prace.slevyPojistneho`, pojistné před slevou a
+po ní v `prace.vyplaty`.
+
+V [propojeném plánu](../propojene-scenare.md) zadejte `slevyPojistneho` u osoby. `platce` je ID firmy a `vztah` se vynechá. `hodiny` patří do
+měsíční mzdy zadané objektem.
+
+[Předpoklady](../hranice-modelu.md#pojistné-zaměstnance) · [Přehled slev na webu ČSSZ](https://www.cssz.gov.cz/slevy-na-pojistnem)
+
 ### Dohody o provedení práce
 
 Pro zkrácené zadání tuzemských DPP slouží seznam `dpp`. Pro každého plátce a měsíc uveďte jediný záznam, např.
