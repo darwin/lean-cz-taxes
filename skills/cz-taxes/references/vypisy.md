@@ -17,10 +17,11 @@ co se liší od rekapitulace a co ještě vyžaduje rozhodnutí uživatele.
    Neznámý typ označ k posouzení. Nevytvářej řádek, který jen dorovná rozdíl.
 4. Převod nejdřív vyzkoušej na malém příkladu se známým výsledkem. Původní částky, poplatky, srážky,
    zůstatky a obraty čti přesně jako desetinná čísla. Zachovej až 20 desetinných míst. Vyšší přesnost
-   ohlas u konkrétního řádku, hodnotu nezaokrouhluj. Kurzy mají až šest míst, potvrzené částky v Kč dvě.
-   Když další desetinná místa vzniknou až při [rozdělení nákupu](#jeden-nákup-a-několik-prodejů), zachovej součet dílů.
-   V CSV projektu používej UTF-8, oddělovač středník a jedinečná ID začínající písmenem.
-   V [katalogu polí](../../../doc/gramatika/katalog-v1.json) ověř hlavičky a povinné údaje.
+   ohlas u konkrétního řádku, hodnotu nezaokrouhluj. Kurzy mají až šest míst, potvrzené částky v Kč dvě. Z exportu
+   odstraň oddělovače tisíců. Částku s právě třemi desetinnými místy doplň nulou, například `12.3450`, jinak ji program
+   odmítne kvůli možné záměně s tisíci. Když další desetinná místa vzniknou až při [rozdělení nákupu](#jeden-nákup-a-několik-prodejů), zachovej součet
+   dílů. V CSV projektu používej UTF-8, oddělovač středník a jedinečná ID začínající písmenem. V [katalogu polí](../../../doc/gramatika/katalog-v1.json) ověř
+   hlavičky a povinné údaje.
 
 ## Zkušební převod XML
 

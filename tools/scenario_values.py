@@ -18,6 +18,8 @@ TITLE_WORD = rf"(?!z(?:\s|$)){WORD}"
 TITLE = rf"(?:{QUOTED}|{TITLE_WORD}(?:[ \t]+{TITLE_WORD})*)"
 AMOUNT = re.compile(r"(-?(?:[0-9]{1,3}(?:[ \u00a0\u202f][0-9]{3})+|[0-9]{1,3}(?:_[0-9]{3})+|[0-9]+)"
                     r"(?:[.,][0-9]+)?)(?:\s*Kč)?")
+# Presne tri cislice za teckou nebo carkou mohou byt tisice. Hadat nesmime, slo by o tisicinasobek.
+THOUSANDS = re.compile(r"-?[1-9][0-9]{0,2}[.,][0-9]{3}(?:\s*Kč)?")
 PERCENT_FIELDS = {"podilNaZisku", "podilNaKapitalu", "sazbaSmlouvy", "sazba", "spravnaSazba", "podilProcent"}
 FLAGS = {"ano": True, "ne": False, "true": True, "false": False}
 CZECH_DATE = re.compile(r"([0-9]{1,2})\.[ \t]*([0-9]{1,2})\.[ \t]*([0-9]{4})")
@@ -39,6 +41,13 @@ def calendar_date(text, site, key):
 
 def amount_text(match):
     return "".join(match[1].split()).replace("_", "").replace(",", ".")
+
+
+def check_thousands(text, site, key):
+    """Kurz ma bezne vic desetinnych mist, u castek je zapis nejednoznacny."""
+    if THOUSANDS.fullmatch(text) and key.rpartition(".")[2] != "kurz":
+        raise site.error("Tečka i čárka oddělují desetinná místa. Tisíce oddělte mezerou, "
+                         "u desetinného čísla s třemi místy doplňte nulu.", key)
 
 
 def in_crowns(text):
@@ -153,6 +162,7 @@ def literal(token, site, key):
     if re.fullmatch(r"[0-9]+\.\s*[0-9]+\.\s*[0-9]+|[0-9]+-[0-9]+-[0-9]+", token):
         return calendar_date(token, site, key)
     if amount := AMOUNT.fullmatch(token):
+        check_thousands(token, site, key)
         return json_value(amount_text(amount), site, key)
     if percent := re.fullmatch(r"([0-9]+)\s*%", token):
         if key.rpartition(".")[2] not in PERCENT_FIELDS:
@@ -185,6 +195,9 @@ def items(text, site, key):
             thousands = re.fullmatch(r"(?:[0-9]+x)?-?[0-9]{1,3}", previous)
             if item == "Kč" or (thousands and re.fullmatch(r"[0-9]{3}(?:\.[0-9]+)?(?:Kč)?", item)):
                 raise at.error("Nejasné mezery v částce. Použijte 1_000 pro tisíc nebo čárku mezi položkami.", key)
+        if (delimiter == "," and re.fullmatch(r"(?:[0-9]+x)?-?[1-9][0-9]{0,2}", previous)
+                and re.fullmatch(r"[0-9]{3}(?:\s*Kč)?\s*", part)):
+            raise at.error("Nejasná čárka v částce. Tisíce oddělte mezerou, mezi položky napište za čárku mezeru.", key)
         if delimiter == "," and re.search(r"\s", item) and item[0].isalpha() and re.fullmatch(LABEL, item):
             raise at.error("Text s mezerami uzavřete do uvozovek nebo oddělte položky středníkem.", key)
         previous = item

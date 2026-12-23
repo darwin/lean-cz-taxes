@@ -303,7 +303,7 @@ class BrokerTests(ScenarioCase):
                 ("castka", "10.000000000000000000001", "překročit 20"),
                 ("srazka", "1.500000000000000000001", "překročit 20"),
                 ("kurz", "25.0000001", "překročit 6"),
-                ("castkaKc", "250.001", "haléře"), ("srazkaKc", "37.501", "haléře"),
+                ("castkaKc", "250.0011", "haléře"), ("srazkaKc", "37.5011", "haléře"),
                 ("sazbaSmlouvy", "15.001", "překročit 2")]:
             with self.subTest(field=field):
                 before = event[field]

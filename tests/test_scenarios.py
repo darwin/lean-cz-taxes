@@ -967,7 +967,7 @@ varianta Bez prodeje z Základ
         with self.assertRaises(ScenarioError):
             self.plan(body)
         self.assertEqual(self.plan(body, ready=True).data["varianty"], [{"nazev": "Bez prodeje", "dph": {"prodeje": []}}])
-        self.plan(body.replace("? zdroj", "500,001 zdroj"))
+        self.plan(body.replace("? zdroj", "500,0011 zdroj"))
         problem, = json.loads(self.cli("over", self.root / "plán.md", "--json", error=True))["chyby"]
         self.assertEqual((problem["radek"], problem["sloupec"]), (20, 11))
         self.assertEqual(problem["pole"], "$.varianty[0].dph.prodeje[0].platby[1].castka")
@@ -1168,6 +1168,27 @@ varianta A
                 zaklad = 15000""", "dlouha.md")
         ledger, = json.loads(self.cli("dph", long, "--json"))["varianty"]
         self.assertEqual([e["druh"] for e in ledger["nakupy"][0]["udalosti"]], ["konecRoku", "samovymereni"])
+
+    def test_ambiguous_thousands(self):
+        """Tecka ani carka pred tremi cislicemi nesmi tise zmensit castku tisickrat."""
+        head = "rok 2026\nvarianta A\n    "
+        for line in ("zamestnani = 600.000 Kč", "zamestnani = 600,000", "osvc.zivnost = ~12.500", "dpp: 45.500 46.500"):
+            with self.subTest(line=line), self.assertRaisesRegex(ScenarioError, "Tisíce oddělte mezerou"):
+                compile_document(self.write(head + line))
+        for line in ("mzdyPoMesicich: 45,500 Kč", "mzdyPoMesicich: 6x45,500"):
+            with self.subTest(line=line), self.assertRaisesRegex(ScenarioError, "Nejasná čárka v částce"):
+                compile_document(self.write(head + line))
+        doc = compile_document(self.write(head + "dph.prodeje.a.kurz = 25,125\n    dph.prodeje.a.cena = 0,125\n"
+                                          "    dph.prodeje.a.sleva = 1,1250\n    mzdyPoMesicich: 45, 500, 600"))
+        variant, = doc.data["varianty"]
+        self.assertEqual([variant["dph"]["prodeje"][0][k] for k in ("kurz", "cena", "sleva")],
+                         [Decimal("25.125"), Decimal("0.125"), Decimal("1.1250")])
+        self.assertEqual(variant["mzdyPoMesicich"], [45, 500, 600])
+        table = self.root / "prodeje.csv"
+        for price in ("12.100", "12,100 Kč"):
+            table.write_text(f"id;cena;kurz\na;{price};25.125\n", encoding="utf-8")
+            with self.subTest(price=price), self.assertRaisesRegex(ScenarioError, "prodeje.csv:2:2: .*Tisíce oddělte mezerou"):
+                compile_document(self.write(head + "dph.prodeje = csv prodeje.csv"))
 
     def test_crowns_need_crown_currency(self):
         """Kc u castky v mene dokladu odmitneme i po zdedeni, v CSV, u platby a u opravy."""
@@ -1380,7 +1401,7 @@ varianta Sleva z Služba
 
     def test_csv_child_order_and_diagnostics(self):
         self.csv("prodej;id;datum;castka\n"
-                 "a;platba;2026-03-05;500\nz;platba;2026-03-05;500\nz;dalsi;06.03.2026;500,001")
+                 "a;platba;2026-03-05;500\nz;platba;2026-03-05;500\nz;dalsi;06.03.2026;500,0011")
         self.csv("id;druh;datum;cena;sDani;sazba;zarazeni;puvod\n"
                  "z;sluzba;2026-03-01;1000;true;21;Servis;Dílna\n"
                  "a;sluzba;2026-03-01;500;true;21;Servis;Dílna", "prodeje.csv")

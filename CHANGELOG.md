@@ -2,6 +2,12 @@
 
 ## 23. prosince 2026
 
+### Tečka a čárka v částkách
+
+- Zápis `600.000 Kč` dříve bez upozornění znamenal 600 Kč. Nově ho překladač odmítne v Markdownu i v CSV, stejně jako
+  seznam `45,500 Kč`, který se četl jako dvě částky. Tisíce oddělte mezerou. Kurzy s třemi desetinnými místy platí dál.
+  [Zápis částek](doc/scenare.md#ruční-zápis)
+
 ### Koruny u částky v cizí měně
 
 - Zápis `castka = 25 000 Kč` u platby s `mena = EUR` dříve prošel a výpočet částku ještě vynásobil kurzem. Nově ho

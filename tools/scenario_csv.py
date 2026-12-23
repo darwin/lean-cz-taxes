@@ -7,7 +7,8 @@ import re
 
 from scenario_names import field_value
 from scenario_reader import Source, read_local, reference
-from scenario_values import AMOUNT, FLAGS, KEY, PATH, amount_text, calendar_date, finite_number, in_crowns, sequence, text_value
+from scenario_values import (AMOUNT, FLAGS, KEY, PATH, amount_text, calendar_date, check_thousands, finite_number,
+                             in_crowns, sequence, text_value)
 
 
 CSV = re.compile(rf"csv\s+({PATH})")
@@ -65,6 +66,7 @@ def cell(column, text, site, key):
         amount = AMOUNT.fullmatch(text)
         if not amount:
             raise site.error("Očekávám částku s desetinnou čárkou nebo tečkou.", key)
+        check_thousands(text, site, key)
         try:
             value = finite_number(amount_text(amount))
         except ValueError as error:

@@ -154,6 +154,9 @@ rozbalení zkratek i místo, odkud se převzaly.
 | Pravdivostní hodnota | `ano` pro souhlas, `ne` pro nesouhlas. Vložený objekt JSON vyžaduje `true` a `false`, obě hodnoty platí i mimo něj. |
 | Text | `zarazeni = Servis počítače`, `zarazeni = "Servis počítače"` |
 
+Tečka i čárka oddělují jen desetinná místa. Tisíce oddělte mezerou nebo podtržítkem. Zápis `600.000` by znamenal 600 Kč,
+proto ho překladač odmítne. Desetinnou částku s třemi místy doplňte nulou, třeba `12,3450`. Kurzu se to netýká.
+
 Jednotku `Kč` pište jen u částek v korunách. U dokladu, platby nebo zůstatku v jiné měně (`mena`) ji překladač odmítne.
 
 Datum bez uvozovek musí existovat v kalendáři. Do JSON se převede na `RRRR-MM-DD`. Překladač uchová

@@ -168,8 +168,8 @@ servis;doplatek;18.06.2026;10100,00;
 | `dph.vyporadani = csv dph/vyporadani.csv` | `obdobi`, `datum` a právě jedno z polí `odvod`, `vratka` |
 
 První řádek obsahuje názvy polí, pořadí sloupců je volné. Soubor uložte v UTF-8. Oddělovačem může být
-středník nebo čárka. Částka může mít desetinnou čárku i tečku. Při oddělování čárkou vložte částku
-s desetinnou čárkou do dvojitých uvozovek. Platí i [ruční zápis](scenare.md#ruční-zápis) částek a dat.
+středník nebo čárka. Částka může mít desetinnou čárku i tečku, tisíce oddělte mezerou. Při oddělování čárkou vložte
+částku s desetinnou čárkou do dvojitých uvozovek. Platí i [ruční zápis](scenare.md#ruční-zápis) částek a dat.
 Například `20.5.2026` a `2026-05-20` jsou tentýž den. Pravdivostní hodnoty pište `ano` a `ne` nebo
 `true` a `false`, sazbu jako `21` či `21 %`. Textové sloupce se vždy čtou jako text.
 Prázdná buňka pole vynechá, v potomkovi tak zůstane zděděná hodnota.
