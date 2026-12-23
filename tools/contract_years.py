@@ -5,6 +5,7 @@ from copy import deepcopy
 from contracts import checks, people, skipped_message
 from progress import silent
 import review
+from scenario_names import load_catalog
 import years
 
 
@@ -34,6 +35,7 @@ def compare(data, both, purpose, strict, notes, subjects):
     owner, = owners
     if subjects and list(subjects) != [owner]:
         raise ValueError(f"Pro porovnání vyberte --subjekt {owner}.")
+    known = load_catalog()["skupiny"]["volbaVykladu"]["pole"]["kontrakty"]["hodnoty"]
     saved = []
     for i, (entry, facts) in enumerate(zip(entries, inputs)):
         if facts.get("prubezny"):
@@ -41,14 +43,13 @@ def compare(data, both, purpose, strict, notes, subjects):
         who = people(entry)[owner]
         old = who.get("volbaVykladu", {})
         if not isinstance(old, dict) or set(old) - {"kontrakty"} or (
-                "kontrakty" in old and old["kontrakty"] not in facts["vyklady"]):
-            raise ValueError(f"{entry['rok']} · neznámý výklad nebo chybějí potřebná plnění.")
+                "kontrakty" in old and old["kontrakty"] not in known):
+            raise ValueError(f"{entry['rok']} · neznámý výklad v poli volbaVykladu.")
         saved.append(old.get("kontrakty"))
         for problem in facts["vynechane"]:
             raise ValueError(skipped_message(problem, entries, i, owner, True) + " Viz příkaz kontrakty.")
-    options = [k for k in inputs[0]["vyklady"] if all(k in r["vyklady"] for r in inputs)]
-    if not options:
-        raise ValueError("Žádný výklad nelze použít na všechny zadané roky.")
+    # Vyklad se muze projevit jen v nekterem roce. Soucet cele rady ale potrebuje vsechny roky.
+    options = [k for k in known if any(k in r["vyklady"] for r in inputs)]
     if purpose == "auto":
         purpose = "dan"
     modes = [data.get("korekce", "formulare")]

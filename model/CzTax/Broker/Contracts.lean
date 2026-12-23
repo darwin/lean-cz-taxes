@@ -178,13 +178,17 @@ def selectContracts (year : Nat) (j b : InputObj) (l : Ledger) (mode : ViewInput
   let other := j.field "ostatni" (Json.mkObj [])
   for key in ["derivaty", "skupinyDerivatu"] do
     if (other.getObjVal? key).isOk then throw s!"{j.path}.ostatni.{key}: nelze spojit s {loc}"
-  let v ← j.object "volbaVykladu" ["kontrakty"]
+  let v ← j.object "volbaVykladu" ["kontrakty", "seskupeni"]
+  if v.fields.contains "seskupeni" then
+    throw s!"{v.path}.seskupeni: pole patří k ostatni.skupinyDerivatu, u výpisu použijte volbaVykladu.kontrakty"
   let saved ← if v.fields.contains "kontrakty" then some <$> label v "kontrakty" else pure none
-  let possible := available l.positions
-  let known := saved.bind fun id => possible.find? (·.spec.id == id)
-  if saved.isSome && known.isNone then throw s!"{v.path}.kontrakty: neznámý nebo nepoužitelný výklad"
+  -- Rada let opakuje jednu volbu i v roce, kde ji zadna pozice nevyuzije.
+  let known := saved.bind fun id => policies.find? (·.spec.id == id)
+  let names (choices : List Policy) := String.intercalate ", " <|
+    choices.map fun c => InputNames.preferred "volbaVykladu.kontrakty" c.spec.id
+  if saved.isSome && known.isNone then throw s!"{v.path}.kontrakty: neznámý výklad, zadejte {names policies}"
   let some policy := mode.policy.orElse (fun _ => known)
-    | throw s!"{v.path}.kontrakty: zvolte výklad nebo použijte příkaz vyklady"
+    | throw s!"{v.path}.kontrakty: zvolte {names (available l.positions)}, nebo použijte příkaz vyklady"
   unless b.fields.contains "dalsiZbytkove" do
     throw s!"{b.path}.dalsiZbytkove: doložte další příjmy a výdaje celého zbytkového druhu, i když jsou nulové"
   let additional ← derivativeAmount (← b.object "dalsiZbytkove" ["prijmy", "vydaje"])

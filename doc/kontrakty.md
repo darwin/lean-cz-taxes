@@ -249,9 +249,10 @@ v roce 2026 tak přidají k základu druhého roku 50 000 Kč. Platby i jejich k
 V [řadě let](../examples/scenare/premie.md) zadejte každou událost právě jednou. U jednoho kontraktu
 zachovejte ID, u propojené osoby také její ID. V jejím případě převezměte roční plány příkazem `prevezmi`. V každém roce
 potvrďte úplnost, metodu kurzu i další zbytkové příjmy. Konkrétní volbu pro `roky` zadejte v každém dotčeném roce znovu
-a shodně. Pro porovnání ji můžete vynechat. V ukázce je uložená volba `podlePlneni`, takže ji porovnání označí v obou
-letech. Kontrakt vypořádaný v penězích musí mít všechny platby v letech 2020–2027. Starší platbu ukáže příkaz
-`kontrakty`, roční výpočet ji odmítne.
+a shodně. Pro porovnání ji můžete vynechat. Výklad, který potřebné plnění najde jen v některém roce, platí pro celou
+řadu. V ostatních letech dá stejný výsledek jako `podlePlneni`, u `spolecneSPropadlouPremii` jako `spolecnyDruh`. V
+ukázce je uložená volba `podlePlneni`, takže ji porovnání označí v obou letech. Kontrakt vypořádaný v penězích musí mít
+všechny platby v letech 2020–2027. Starší platbu ukáže příkaz `kontrakty`, roční výpočet ji odmítne.
 
 Znáte-li původní posouzení prémie, uveďte u otevření opce `puvodniZdaneni` podle skutečného přiznání.
 Rozlište `nepodano`, `zdaneno`, `osvobozeno` a `nezahrnuto`. Poslední možnost vyjadřuje doložené nezahrnutí.

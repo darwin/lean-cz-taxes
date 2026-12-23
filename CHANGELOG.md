@@ -50,6 +50,11 @@
 - Prodej zboží s polem `odberatel` nebo `plneni` už neprojde jako běžný tuzemský prodej. Hláška poradí, jak zapsat zboží
   předané v Česku.
 
+### Výpis od brokera
+
+- [Porovnání výkladů](doc/kontrakty.md#přelom-let) v řadě let nabídne i výklad, který se projeví jen v některém roce. Dříve ho vynechalo, i když pro
+  celou řadu vycházel nejnižší. Uloženou volbu lze zapsat i do roku, ve kterém nic nemění.
+
 ### Rozsah odpovědi
 
 - Když mzda spolu s podnikáním přesáhne roční maximum důchodového pojištění a zadání úhrn základů ze zaměstnání nezná,

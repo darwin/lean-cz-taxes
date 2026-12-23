@@ -14,6 +14,7 @@ from epo_transfer import compare
 from epo_xml import read
 from interpretations import calculate, render
 from model_cli import build_receipt, run_model, with_quotes
+from progress import silent
 from scenarios import compile_document
 import snapshots
 from years import read_years
@@ -995,8 +996,12 @@ class ContractTests(ScenarioCase):
         for key in ("derivaty", "skupinyDerivatu"):
             with self.assertRaisesRegex(ValueError, key):
                 self.compare_contracts(ostatni={key: {}})
-        with self.assertRaisesRegex(ValueError, "neznámý"):
+        with self.assertRaisesRegex(ValueError, "neznámý výklad, zadejte podlePlneni, .*premieUAkcii"):
             self.compare_contracts(volbaVykladu=dict(kontrakty=JOINT))
+        with self.assertRaisesRegex(ValueError, "seskupeni: pole patří k ostatni.skupinyDerivatu"):
+            self.compare_contracts(volbaVykladu=dict(seskupeni=JOINT))
+        with self.assertRaisesRegex(ValueError, "zvolte podlePlneni, spolecnyDruh, nebo použijte"):
+            with_quotes(dict(rok=2026, varianty=[dict(broker=self.sale)]))
         with self.assertRaisesRegex(ValueError, "volbaVykladu"):
             with_quotes(dict(rok=2026, varianty=[dict(broker=self.sale)]))
         del self.sale["dalsiZbytkove"]
@@ -1181,6 +1186,25 @@ class PeriodTests(ScenarioCase):
                        for e in view["vstupy"] if e["rok"] == b["rok"]]
             self.assertCountEqual([e["id"] for e in entries], ["vypis", "zavreni"])
             self.assertEqual(sum(e["prijmy"] - e["vydaje"] for e in entries), 50000)
+
+    def test_view_needed_in_one_year(self):
+        """Vyklad, ktery se projevi jen v nekterem roce, zustane v porovnani cele rady i v prikazu roky."""
+        self.data["roky"].append(dict(rok=2027, zmeny=dict(broker=dict(
+            statement(dict(n=event("treti", "otevreni", "2027-02-02", 1000, "vydaj", "call", "dlouha"),
+                           m=event("treti", "prevod", "2027-03-02", 1000, "prijem", "call", "dlouha"))),
+            metodaKurzu="denni", dalsiZbytkove=dict(prijmy=0, vydaje=0)))))
+        result = calculate(self.data, False, "dan", True)
+        self.assertEqual([(t["id"].rpartition(".")[2], t["danPoBonusu"]) for t in result["celkem"]],
+                         [("mechanism", 189480), ("portfolio", 189480), ("premium-year", 184980), ("closure", 184980)])
+        for year in self.data["roky"]:
+            year.get("varianta", year.get("zmeny"))["volbaVykladu"] = dict(kontrakty="derivatives.contracts.premium-year")
+        saved = calculate(self.data, False, "dan", True)
+        self.assertEqual([b["ulozeno"] for b in saved["vetve"]], [b["id"].endswith("premium-year") for b in saved["vetve"]])
+        single = snapshots.calculate(self.data, "dan", True, None, silent)
+        self.assertEqual([item["hodnota"] for item in single["kontrola"]["polozky"]], [66660, 59160, 59160])
+        self.closing["volbaVykladu"] = dict(kontrakty="jiny")
+        with self.assertRaisesRegex(ValueError, "2026 · neznámý výklad"):
+            calculate(self.data, False, "dan", True)
 
     def test_future(self):
         def row(day, reason, amount=0, direction="zadny"):
