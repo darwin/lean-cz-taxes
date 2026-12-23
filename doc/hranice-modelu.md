@@ -506,10 +506,11 @@ Vstupy · [Důchodové pojistné OSVČ](vstup/pojistne.md#důchodové-pojistné-
   měsících. Model proto cituje obě podoby § 14 odst. 5 i přechodné ustanovení ([otázka 6](otazky.md#6-které-znění-platí-pro-rok-2026)).
   [ČSSZ – změna pojistného od 1. 7. 2026](https://www.cssz.gov.cz/web/cz/-/informace-pro-osvc-o-zmene-pojistneho-na-duchodove-pojisteni-od-1-7-2026)
 - Maximální vyměřovací základ je 48násobek průměrné mzdy, tedy 2 234 736 Kč v roce 2025 a 2 350 416 Kč v roce 2026. Při
-  souběhu zadejte do `pojistne.zakladyZeZamestnani` úhrn vyměřovacích základů ze všech potvrzení zaměstnavatelů. Výchozí
-  úhrn je nula. Pro základ OSVČ zbude nejvýše rozdíl do maxima, i kdyby byl nižší než minimum. Při vyčerpání maxima
-  zaměstnáním činí pojistné OSVČ nula. Případný přeplatek zaměstnance zůstává mimo výpočet.
-  [ČSSZ – vyměřovací základy a zálohy v roce 2026](https://www.cssz.gov.cz/zalohy-na-pojistne-na-duchodove-pojisteni)
+  souběhu odvodí model úhrn vyměřovacích základů z `mzdyPoMesicich`, `dpp` a `prace`. U ročního `zamestnani` ho zadejte
+  do `pojistne.zakladyZeZamestnani` podle potvrzení zaměstnavatelů, jinak se počítá s nulou. Přesáhla-li by mzda spolu s
+  podnikáním maximum, `over` i `spocitej` na chybějící úhrn upozorní. Pro základ OSVČ zbude nejvýše rozdíl do maxima, i
+  kdyby byl nižší než minimum. Při vyčerpání maxima zaměstnáním činí pojistné OSVČ nula. Přeplatek zaměstnance u více
+  plátců ukazuje `prace.preplatek`. [ČSSZ – vyměřovací základy a zálohy v roce 2026](https://www.cssz.gov.cz/zalohy-na-pojistne-na-duchodove-pojisteni)
 - V běžném přehledu lze zadat `pojistne.starobniDuchodMesicu`, počet měsíců výkonu s důchodovým věkem a nárokem na
   výplatu plného starobního důchodu po celý měsíc. Podmínku za měsíc úmrtí lze splnit od jeho počátku do dne úmrtí.
   Výstup ukáže pojistné před slevou, poměrnou část konečného základu, slevu zaokrouhlenou nahoru a pojistné po slevě.

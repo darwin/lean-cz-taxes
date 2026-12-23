@@ -169,6 +169,18 @@ varianta Odhad z Plán
         self.assertEqual([v["hodnota"] for v in check["polozky"]], [None, -840])
         self.assertEqual([n["id"] for n in check["upozorneni"]], ["dan.zalohy"])
         self.assertIn("doplatek daně -840 Kč", self.cli("zprava", path, "--ucel", "doplatek"))
+        # Mzda pres rocni maximum vycerpa zaklad i pro podnikani, bez potvrzenych zakladu to z rocni mzdy nepozname.
+        business = "osvc.zivnost = 1000000\npojistne.duchodoveVedlejsiMesicu = 12\npojistne.zdravotniMinimumMesicu = 0\n"
+        for wage, extra, warned in ((2130417, "", True), (2130416, "", False),
+                                    (2400000, "pojistne.zakladyZeZamestnani = 2350416\n", False)):
+            for lead, options in (('varianta "A"\n', ()), ("osoba ja Jan\nvarianta A\n", ("--subjekt", "ja"))):
+                fields = f"zamestnani = {wage}\n{business}{extra}"
+                if options:
+                    fields = "".join("ja." + line + "\n" for line in fields.splitlines())
+                path = self.write("rok 2026\n" + lead + fields)
+                control = json.loads(self.cli("over", path, *options, "--ucel", "duchodove", "--json"))["kontrola"]
+                self.assertEqual("osvc.maximum" in [n["id"] for n in control["upozorneni"]], warned)
+                self.assertEqual((control["uplne"], control["srovnatelne"]), (not warned, not warned))
         path = self.write('rok 2025\nvarianta "A"\nosvc.zivnost = 10000\n'
                           'pojistne.zdravotniMinimumMesicu = 0\npojistne.duchodoveVedlejsiMesicu = 12')
         self.assertIn("V pořádku", self.cli("over", path, "--striktni"))

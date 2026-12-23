@@ -694,7 +694,7 @@
         "duchodoveRozhodneMesicu": {"typ": "pocetMesicu", "priVynechani": "Hodnota duchodoveVedlejsiMesicu.", "vyzaduje": ["duchodoveVedlejsiMesicu"]},
         "duchodoveVedlejsiVykonMesicu": {"typ": "pocetMesicu", "priVynechani": "Vyšší z počtů pro základ a účast.", "vyzaduje": ["duchodoveVedlejsiMesicu"], "popis": "Součet měsíců výkonu obou činností nepřesáhne 12."},
         "zahajeniOsvc": {"typ": "zahajeni", "priVynechani": "Nezadáno."},
-        "zakladyZeZamestnani": {"typ": "kc", "priVynechani": "Odvozeno ze zadaných mezd.", "popis": "Při podrobném výpočtu musí souhlasit."},
+        "zakladyZeZamestnani": {"typ": "kc", "priVynechani": "Odvozeno z mzdyPoMesicich, dpp nebo prace. U ročního zamestnani nula.", "popis": "Při podrobném výpočtu musí souhlasit."},
         "starobniDuchodMesicu": {"typ": "pocetMesicu", "priVynechani": "Nezadáno.", "popis": "Sleva na důchodovém pojistném OSVČ od roku 2025."},
         "zdravotniZalohy": {"typ": "zdravotniZalohy", "priVynechani": "Nezadáno."},
         "duchodoveZalohy": {"typ": "duchodoveZalohy", "priVynechani": "Nezadáno.", "popis": "Vyžaduje jediný druh činnosti s počtem měsíců."},

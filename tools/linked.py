@@ -82,10 +82,10 @@ def check(result, purpose, keys, notes=None, skipped=()):
     # U tehoz ID musi i automaticka volba merit ve vsech variantach tutez velicinu.
     questions = {k: chosen_purpose(result["subjekty"][k]["druh"], [subject(result, v, k) for v in valid], purpose)
                  for k in keys}
-    if goal := result.get("rozhodnuti"):
-        if goal["subjekt"] not in keys or purpose not in ("auto", "tok"):
-            raise ValueError("Pro cíl nejnizsiVyplata vyberte osobu z průzkumu a --ucel tok nebo auto.")
-        questions[goal["subjekt"]] = "tok"
+    if (goal := result.get("rozhodnuti")) and (goal["subjekt"] not in keys or purpose not in ("auto", "tok")):
+        raise ValueError("Pro cíl nejnizsiVyplata vyberte osobu z průzkumu a --ucel tok nebo auto.")
+    if (survey := active_survey(result)) and purpose == "auto" and survey["subjekt"] in keys:
+        questions[survey["subjekt"]] = review.GOALS[survey["cil"]]
     for index, variant in enumerate(result["varianty"]):
         if "chyba" in variant:
             continue
@@ -99,9 +99,12 @@ def check(result, purpose, keys, notes=None, skipped=()):
             same = membership.setdefault(key, timeline) == timeline
             pending = any(t["kPosouzeni"] and "statZdroje" in t and (t["prijemce"] in members or
                           t["platce"] == key) for t in variant["prevody"])
+            uncapped = [m for m in members if question == "duchodove"
+                        and (doc := variant["osoby"].get(m, {}).get("doklad")) is not None
+                        and review.over_ceiling(result["doklady"][doc]["vstup"], result["doklady"][doc])]
             item = dict(rok=result["rok"], nazev=variant["nazev"], subjekt=key, ucel=question, hodnota=amount,
-                        oddil=0 if "volby" in variant else index, uplne=amount is not None,
-                        srovnatelne=amount is not None and same and not pending)
+                        oddil=0 if "volby" in variant else index, uplne=amount is not None and not uncapped,
+                        srovnatelne=amount is not None and same and not pending and not uncapped)
             items.append(item)
 
             def notice(message, code, severity, path=None):
@@ -132,6 +135,8 @@ def check(result, purpose, keys, notes=None, skipped=()):
                         reasons.extend(f"{member} – {message}" for message in record.get("upozorneni", []))
                 notice(f"Nelze určit {description}. " + (" ".join(reasons) or "Ověřte podklady a režim plateb."),
                        "subjekt.chybi", "chybi")
+            for member in uncapped:
+                notice(review.CEILING, "osvc.maximum", "chybi", member + ".pojistne.zakladyZeZamestnani")
             if not same:
                 notice("Změnilo se složení domácnosti.", "domacnost.clenove", "nesrovnatelne")
             for t in variant["prevody"]:

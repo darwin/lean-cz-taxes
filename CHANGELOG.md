@@ -24,6 +24,13 @@
 - Odstup u [paušálního režimu](doc/vstup/pausalni-rezim.md#paušální-režim-na-další-rok) se hledá až do změny o 2 000 000 Kč, dříve
   hledání skončilo zhruba v polovině.
 
+### Rozsah odpovědi
+
+- Když mzda spolu s podnikáním přesáhne roční maximum důchodového pojištění a zadání úhrn základů ze zaměstnání nezná,
+  `over` i `spocitej` na to upozorní. Dříve bez upozornění vyšlo pojistné, jako by zaměstnání nebylo.
+- `over --striktni` u [průzkumu](doc/propojene-scenare.md#ze-které-firmy-vyplatit-zisk) kontroluje veličinu jeho cíle. Průzkum nejvyššího čistého
+  příjmu bez pojistného OSVČ tak už neprojde jen proto, že je známá daň.
+
 ### Srozumitelnější hlášky
 
 - Když by firma skončila ve ztrátě, [srovnání OSVČ a s.r.o.](doc/plany.md#osvč-nebo-sro) napíše, proč výplata z firmy

@@ -244,7 +244,7 @@ def calculate(data, purpose, subjects, strict, notes=None, *, detailed=False):
                 if t["stav"] != "kPotvrzeni" or t["subjekt"] != item["subjekt"]:
                     continue
                 check["upozorneni"].append(dict(id="prenos.potvrzeni", druh="predpoklad", index=index, rok=year,
-                                                 nazev=item["nazev"], pole=t["pole"], zprava="Ověřte " + t["zdroj"] + "."))
+                                                 nazev=item["nazev"], pole=t["pole"], zprava="K potvrzení – " + t["zdroj"] + "."))
         notices.extend(dict(w, index=w["index"] + len(items)) for w in check["upozorneni"])
         items.extend(dict(r, oddil=i) for r in check["polozky"])
     control = dict(ucel=purpose, polozky=items, upozorneni=notices, uplne=all(r["uplne"] for r in items),

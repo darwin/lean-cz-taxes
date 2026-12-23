@@ -364,8 +364,9 @@ domácnosti z porovnání. Pro konkrétní otázku zvolte `--subjekt ID` a `--uc
 Další osobní účely jsou `odvody`, `doplatek`, `zdravotni` a `duchodove`. Výchozí `auto` zvolí pro každý
 subjekt jeden účel přes všechny jeho přípustné varianty. U osob a domácností má přednost dostupný `tok`,
 potom `dan` a nakonec `vyplaty`. U firem a fondů má přednost dostupná `dppo`, jinak se použijí `vyplaty`.
-Stačí, aby přednostní údaj byl dostupný v jedné variantě. V jiné může pak chybět.
-V propojené řadě se volba opakuje pro každý rok. Pro jednoznačné srovnání uveďte ID, účel a `--striktni`.
+Stačí, aby přednostní údaj byl dostupný v jedné variantě. V jiné může pak chybět. Subjekt průzkumu se měří veličinou
+jeho cíle, tedy `tok`, nebo `dan` u `nejnizsiDan`. V propojené řadě se volba opakuje pro každý rok. Pro jednoznačné
+srovnání uveďte ID, účel a `--striktni`.
 
 <!-- overit -->
 ```bash

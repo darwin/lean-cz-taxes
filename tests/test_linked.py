@@ -751,7 +751,14 @@ varianta Smlouva z Bez smlouvy
         self.assertIsNone(variants[0]["osoby"]["ja"]["tokPoOdvodech"])
         self.assertEqual(incomplete["nejlepsi"], [])
         self.assertTrue(incomplete["duvod"])
+        # Bez vyslovneho ucelu se kontroluje velicina cile, prehled s chybejicim tokem proto prisne neprojde.
+        with self.assertRaisesRegex(ValueError, "Nelze určit čistý tok"):
+            linked.calculate(plan, "auto", ["ja"], True)
         base["udaje"]["ja"]["zamestnani"] = 0
+        self.assertEqual({r["ucel"] for r in linked.calculate(plan, "auto", ["ja"], True)["kontrola"]["polozky"]}, {"tok"})
+        plan["pruzkumy"][0]["cil"] = "nejnizsiDan"
+        self.assertEqual({r["ucel"] for r in linked.calculate(plan, "auto", ["ja"], True)["kontrola"]["polozky"]}, {"dan"})
+        plan["pruzkumy"][0]["cil"] = "nejvyssiCistyPrijem"
         complete, variants = survey("tok")
         self.assertEqual(complete["hodnota"], 51000)
         best, = [v for v in variants if v["nazev"] in complete["nejlepsi"]]

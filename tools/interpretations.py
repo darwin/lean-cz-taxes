@@ -55,7 +55,7 @@ def complete(data, both, purpose, strict, notes, skipped, subjects):
     if purpose == "auto":
         if investor:
             survey = next((s for s in data.get("pruzkumy", []) if s["nazev"] == data.get("pruzkum")), {})
-            purpose = {"nejnizsiVyplata": "tok", "nejvyssiCistyPrijem": "tok", "nejnizsiDan": "dan"}.get(survey.get("cil"))
+            purpose = review.GOALS.get(survey.get("cil"))
             if not purpose:
                 purpose = "tok" if any(v["osoby"][investor]["tokPoOdvodech"] is not None
                                        for b in bundle["vetve"] for v in b.get("data", {}).get("varianty", [])

@@ -12,6 +12,8 @@ PURPOSES = {"dan-celkem": ("danCelkem", "daň včetně částek mimo přiznání
 
 
 LINKED_PURPOSES = ("vyplaty", "dppo", "vysledek")
+# Pruzkum radi moznosti podle veliciny sveho cile.
+GOALS = {"nejnizsiVyplata": "tok", "nejvyssiCistyPrijem": "tok", "nejnizsiDan": "dan"}
 
 
 def add_options(parser, linked=False):
@@ -23,6 +25,17 @@ def add_options(parser, linked=False):
                help=description)
     add_option(parser, "strict", action="store_true",
                help="při neúplném rozsahu nebo nesrovnatelných osobách skončit chybou")
+
+
+def over_ceiling(source, result):
+    """Mzda ma pred podnikanim prednost. Bez uhrnu jejich zakladu by pojistne z podnikani vyslo vyssi."""
+    wage = source.get("zamestnani")
+    return bool(wage) and "zakladyZeZamestnani" not in source.get("pojistne", {}) and any(
+        limit["id"] == "maximalniZaklad" and limit["hodnota"] + wage > limit["mez"] for limit in result["hranice"])
+
+
+CEILING = ("Mzda a základ z podnikání spolu přesahují roční maximum důchodového pojištění. "
+           "Doplňte úhrn vyměřovacích základů z potvrzení zaměstnavatelů.")
 
 
 def evaluate(records, purpose):
@@ -69,6 +82,8 @@ def evaluate(records, purpose):
             note("osvc.duchodove", "pojistne",
                  "Chybí důchodové pojistné OSVČ. Ověřte druh činnosti a doplňte "
                  "duchodoveHlavniMesicu nebo duchodoveVedlejsiMesicu.")
+        if (both or purpose == "duchodove") and over_ceiling(source, result):
+            note("osvc.maximum", "pojistne.zakladyZeZamestnani", CEILING)
         if purpose in ("odvody", "tok"):
             if source.get("zamestnani"):
                 note("mzda.pojistne", "zamestnani",
