@@ -361,7 +361,8 @@ Ověří i to, že u vybraného roku nezůstanou otazníky a odhady z jiné vari
 
 [Testy propojení](../tests/test_linked.py) porovnávají
 [18 rozdělení mezi rodiče](propojene-scenare.md#co-změní-společná-hypotéka)
-s výpočty nástroje pro domácnost. U [společníka](propojene-scenare.md#ze-které-firmy-vyplatit-zisk) kontrolují
+s výpočty nástroje pro domácnost. Srážky, daň holdingu a dopad živnosti porovnávají se samostatnými
+příkazy `sro`, `dppo` a s ročním výpočtem. U [společníka](propojene-scenare.md#ze-které-firmy-vyplatit-zisk) kontrolují
 všech 288 kombinací. K výpočtu stačí 32 různých osobních zadání.
 [Tři roky holdingu](../examples/scenare/roky-holdingu.md) ověřují jednotlivé roky, přenosy ztrát,
 jediné inkaso podílu, změnu jména i ID a přepočet snímku po odstranění podkladů.
@@ -464,12 +465,12 @@ Nástroj změní každou číselnou konstantu s citací o nejmenší krok nahoru
 poslední desetinné místo) a přepočte všechny vnější případy. Změnu zachytí případ, kterému se změní aspoň jedna
 porovnávaná hodnota. Upravený výpočet sestaví v dočasném prostředí Leanu stejně jako [dopad sněmovního tisku](aviza.md). Hodnotu s
 rokem mění jen v tomto roce. Volba `--deklarace <jméno>` omezí běh na vybrané konstanty a `--json` vypíše u každé změny
-případy, které ji zachytily. Celý běh trvá desítky sekund a do `just check` nepatří.
+případy, které ji zachytily. Celý běh trvá přes dvě minuty a do `just check` nepatří.
 
-Dne 15. 12. 2026 zachytilo 251 případů obě změny u 59 ze 124 hodnot, jen jednu u 10 a žádnou u 55.
-Všech 248 změněných výpočtů se podařilo sestavit. Změnu základní sazby DPFO z 15 % na 16 % zachytilo
-85 případů, stejně jako změnu na 14 %. Zvýšení násobku rozhodné částky z 2,4 na 2,5 zachytilo 39 případů,
-snížení na 2,3 jich zachytilo 40.
+Dne 23. 12. 2026 zachytilo 381 případů obě změny u 119 z 234 hodnot, jen jednu u 18 a žádnou u 97.
+Všech 468 změněných výpočtů se podařilo sestavit. Změnu základní sazby DPFO z 15 % na 16 % zachytilo
+111 případů, změnu na 14 % 109 případů. Zvýšení násobku rozhodné částky z 2,4 na 2,5 zachytilo 47 případů,
+snížení na 2,3 jich zachytilo 46.
 
 ## Haléře v přehledu za rok 2025
 

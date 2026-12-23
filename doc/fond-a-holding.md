@@ -99,23 +99,6 @@ Mezi třemi společnostmi se v obou případech přesune 650 000 Kč hrubého. V
 firmy tyto platby označíme jako vnitřní. V přehledu za samotný Most půjde o přijaté podíly.
 Nová inkasa sama nezvýší jeho zadaný starší zisk dostupný k rozdělení.
 
-<details>
-<summary>Jak samostatně ověřit obě srážky z Haniných podílů</summary>
-
-Uložte následující JSON jako `podily.json` a spusťte `model/.lake/build/bin/berne-model sro podily.json`.
-Pro běžné podíly české fyzické osoby v české s.r.o. bez cenného papíru vyjdou srážky
-22 500 Kč a 30 000 Kč. [Rozsah výpočtu](hranice-modelu.md#mzda-a-dividenda-jednočlenné-sro)
-
-<!-- overit: sro -->
-```json
-[
-  {"rok": 2026, "vyplacenyPodil": 150000},
-  {"rok": 2026, "vyplacenyPodil": 200000}
-]
-```
-
-</details>
-
 ## Kolik může Most znovu investovat
 
 > Ateliér a Dílna už ze svého zisku zaplatily daň. Dostane Most celých 650 000 Kč?
@@ -182,29 +165,6 @@ Po [zaokrouhlení a zdanění 21 %](../sources/esbirka/sb-1992-586/2026-08-01.md
 ```bash
 ./berne spocitej examples/scenare/holding.md --varianta "Včetně účetnictví Mostu" --subjekt most --ucel dppo --striktni
 ```
-
-<details>
-<summary>Jak samostatně ověřit daň Mostu</summary>
-
-Uložte JSON jako `most.json` a spusťte `model/.lake/build/bin/berne-model dppo most.json`.
-[Výpočet DPPO](dppo.md#úpravy-účtovaného-výsledku) přebírá osvobození i částky režie jako vstupy.
-Ověřte `zaklad` 232 500 Kč, `zaokrouhleno` 232 000 Kč a `dan` 48 720 Kč.
-
-<!-- overit: dppo -->
-```json
-{
-  "druh": "sro", "rezident": true, "od": "2026-01-01", "do": "2026-12-31",
-  "vysledek": 850000,
-  "polozky": [
-    {"id": "atelier", "duvod": "osvobozeno", "castka": 350000},
-    {"id": "dilna", "duvod": "osvobozeno", "castka": 300000},
-    {"id": "rezieA", "duvod": "souvisejici", "vynos": "atelier", "castka": 17500},
-    {"id": "rezieD", "duvod": "souvisejici", "vynos": "dilna", "castka": 15000}
-  ]
-}
-```
-
-</details>
 
 ## Když je podíl v holdingu v majetku fondu
 

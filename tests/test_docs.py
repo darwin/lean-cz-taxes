@@ -413,6 +413,14 @@ class DocumentationTests(TerminalCase):
             verify(family, money(people["eva"]["hrubaMzda"]) + " | " + parent,
                    people["jan"]["danPoBonusu"], people["eva"]["danPoBonusu"],
                    row["domacnosti"]["rodina"]["danPoBonusu"])
+        output = self.execute([ROOT / "berne", "spocitej", "examples/scenare/uroky.md", "--pruzkum", "Rozdělení v rodině", "--json"])
+        taxes = {tuple(row["volby"][k] for k in ("eva.zamestnani", "rodina.deti.klara.uplatnuje", "dum.uplatnuje")):
+                 row["domacnosti"]["rodina"]["danPoBonusu"] for row in json.loads(output)["varianty"]}
+        for parent in ("jan", "eva"):
+            verify(family, parent.capitalize(), *(taxes[144000, parent, k] for k in ("jan", "rovnymDilem", "eva")))
+            for wage, claim in ((144000, "o {} víc"), (240000, "o {} dráž")):
+                extra = taxes[wage, parent, "rovnymDilem"] - taxes[wage, parent, "jan"]
+                self.assertIn(claim.format(money(extra)), " ".join(family.split()))
         for row in scenarios("spolecnik")[:5]:
             jan = row["osoby"]["jan"]
             others = sum(company["ostatnimHrube"] for company in row["firmy"].values())

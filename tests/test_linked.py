@@ -310,6 +310,40 @@ class LinkedTests(ScenarioCase):
         data["subjekty"] = dict(reversed(list(data["subjekty"].items())))
         self.assertEqual(compute(data), results)
 
+    def test_separate_commands(self):
+        """Castky ukazek daji i samostatne vypocty domacnosti, vyplaty, dane firmy a zivnosti."""
+        claims = compute(example("dite"))["varianty"]
+        for wage, rows in ((120000, claims[:2]), (144000, claims[2:])):
+            alone = household.split(household.read_household(dict(
+                rok=2026, osoby=[dict(nazev="jan", zamestnani=600000), dict(nazev="eva", zamestnani=wage)], deti=[dict(poradi=1)])))
+            expected = {row["deti"][0]: row["osoby"] for row in alone["rozdeleni"]}
+            self.assertEqual(expected, {parent: [row["osoby"][k]["danPoBonusu"] for k in ("jan", "eva")]
+                                        for parent, row in zip(("jan", "eva"), rows)})
+
+        plans = {name: compute(example(name))["varianty"] for name in ("spolecnik", "rodinna-firma", "holding")}
+        payouts = [p for rows in plans.values() for v in rows for p in v["prevody"] if p["rezim"] == "srazka" and p["hrube"]]
+        self.assertTrue({150000, 200000, 350000} <= {p["hrube"] for p in payouts})
+        alone = run_model([dict(rok=2026, vyplacenyPodil=p["hrube"]) for p in payouts], "sro")
+        self.assertEqual([p["srazka"] for p in payouts], [row["srazka"] for row in alone])
+
+        company = plans["holding"][-1]["firmy"]["most"]
+        alone = run_model(dict(druh="sro", rezident=True, od="2026-01-01", do="2026-12-31", vysledek=850000, polozky=[
+            dict(id="atelier", duvod="osvobozeno", castka=350000), dict(id="dilna", duvod="osvobozeno", castka=300000),
+            dict(id="rezieA", duvod="souvisejici", vynos="atelier", castka=17500),
+            dict(id="rezieD", duvod="souvisejici", vynos="dilna", castka=15000)]), "dppo")
+        self.assertEqual((alone["zaklad"], alone["zaokrouhleno"], alone["dan"]), (232500, 232000, 48720))
+        self.assertEqual((company["poUpravach"], company["dan"]), (alone["zaklad"], alone["dan"]))
+
+        flat = dict(nazev="Paušál", zamestnani=1080000, pojistne=dict(zdravotniMinimumMesicu=0, duchodoveVedlejsiMesicu=12),
+                    osvc=dict(zivnost=1500000, vydaje="pausal", skutecneVydaje=1000000))
+        actual = dict(nazev="Skutečné výdaje", zaklad="Paušál", osvc=dict(vydaje="skutecne"))
+        alone = [v["castky"] for v in run_model(dict(rok=2026, varianty=[flat, actual]))["varianty"]]
+        linked_rows = [v["osoby"]["jan"] for v in plans["spolecnik"][5:]]
+        for key, change in (("danPoBonusu", -15000), ("duchodove", -16060), ("zdravotni", -6750)):
+            self.assertEqual([row[key] for row in linked_rows], [row[key] for row in alone])
+            self.assertEqual(alone[1][key] - alone[0][key], change)
+        self.assertEqual(linked_rows[1]["tokPoOdvodech"] - linked_rows[0]["tokPoOdvodech"], 15000 + 16060 + 6750)
+
     def test_payout_survey(self):
         """Soucty pres 288 kombinaci potvrdil v d68f605 i samostatny nastroj, ktery pruzkum nahradil."""
         output = compute(example("spolecnik", survey="Výplaty"))

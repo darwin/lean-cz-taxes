@@ -84,25 +84,6 @@ pokud Klárku uplatní Jan. Při 134 400 Kč už obě volby vyjdou stejně.
 Právě tady leží hranice pro roční bonus v tomto příkladu za rok 2026.
 [Finanční správa vysvětluje roční i měsíční podmínky](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/zamestnanci-zamestnavatele/obecne-informace).
 
-<details>
-<summary>Jak samostatně ověřit obě možnosti pro jednu mzdu</summary>
-
-Uložte následující JSON jako `rodina.json`. Po [sestavení](rychly-start.md#instalace) spusťte z kořene projektu
-`python3 -B tools/household.py rodina.json --json`. Změňte pouze mzdu Evy a zopakujte výpočet.
-V poli `rozdeleni` lze rodiče poznat podle `deti`. Částky v `osoby` jsou v pořadí Jan, Eva.
-Z těchto vstupů počítá nástroj v položce `odvody` pouze daň po bonusu.
-
-<!-- overit: household -->
-```json
-{
-  "rok": 2026,
-  "osoby": [{"nazev": "Jan", "zamestnani": 600000}, {"nazev": "Eva", "zamestnani": 120000}],
-  "deti": [{"poradi": 1}]
-}
-```
-
-</details>
-
 ## Co změní společná hypotéka
 
 > Když je při větším úvazku jedno, kdo uplatní Klárku, platí to i pro úroky?
@@ -132,24 +113,8 @@ Při mzdě Evy 144 000 Kč vychází tento součet daní obou manželů po bonus
 Rodina tak zaplatí o 9 000 Kč víc. U každé mzdy hledáme nejlepší rozdělení zvlášť. Z nejnižší daně
 napříč všemi 18 kombinacemi bychom těžko poznali, zda se Evě vyplatí větší úvazek.
 
-<details>
-<summary>Jak ověřit šest rozdělení při mzdě Evy 144 000 Kč</summary>
-
-Stejnému [nástroji pro domácnost](plany.md#rozdělení-v-domácnosti) předejte tento vstup.
-Při změně mzdy na 240 000 Kč už Eva část odpočtu využije. Při rozdělení napůl zbývá
-oproti uplatnění všech úroků Janem rozdíl 3 840 Kč.
-
-<!-- overit: household -->
-```json
-{
-  "rok": 2026,
-  "osoby": [{"nazev": "Jan", "zamestnani": 600000}, {"nazev": "Eva", "zamestnani": 144000}],
-  "deti": [{"poradi": 1}],
-  "uroky": {"uroky": 120000, "urokyMesicu": 12}
-}
-```
-
-</details>
+Při mzdě 240 000 Kč už Eva část odpočtu využije. Dělení napůl pak vyjde proti uplatnění všech úroků Janem jen
+o 3 840 Kč dráž.
 
 ## Předání nároku a dvě smlouvy
 
@@ -334,32 +299,6 @@ U obou ponechte `jan.dalsiTok.zaplaceno = 1 000 000 Kč`. Měňte jen `jan.osvc.
 důchodové pojistné OSVČ o 16 060 Kč a zdravotní o 6 750 Kč. Janův čistý tok včetně mezd se zvýší
 z 1 096 700 Kč na 1 134 510 Kč. Obě firmy mají pořád stejné mzdové náklady.
 
-<details>
-<summary>Jak samostatně ověřit rozdíl 37 810 Kč</summary>
-
-Uložte JSON jako `zivnost.json` a spusťte `model/.lake/build/bin/berne-model zivnost.json`. Pro kontrolu rozdílu stačí
-roční součet obou mezd. Pojistné zaměstnance je v obou možnostech stejné, z takto zkráceného zadání
-proto ověřujeme jen změnu daně a pojistného OSVČ. Úplný tok počítá [příklad společníka](../examples/scenare/spolecnik.md) z měsíčního rozpisu obou
-zaměstnání, ve výstupu JSON je v poli `firmy.<id>.mzdoveMesice`.
-
-<!-- overit -->
-```json
-{
-  "rok": 2026,
-  "varianty": [
-    {
-      "nazev": "Paušál",
-      "zamestnani": 1080000,
-      "osvc": {"zivnost": 1500000, "vydaje": "pausal", "skutecneVydaje": 1000000},
-      "pojistne": {"zdravotniMinimumMesicu": 0, "duchodoveVedlejsiMesicu": 12}
-    },
-    {"nazev": "Skutečné výdaje", "zaklad": "Paušál", "osvc": {"vydaje": "skutecne"}}
-  ]
-}
-```
-
-</details>
-
 ## Když jsou manželé také společníci
 
 > Co se změní, když zbývajících 70 % z výplaty Ateliéru náleží Evě?
@@ -386,16 +325,6 @@ ve stejné české společnosti jako v [příkladu výplaty](plany.md#výplata-z
 Janovi zůstane stejných 127 500 Kč jako v příkladu se dvěma firmami. Tentokrát ale známe i příjemkyni
 zbývající části. V rodinném přehledu je 425 000 Kč po srážkách. Přičíst k tomu ještě
 Janův podíl nebo zbylý zisk firmy by nadhodnotilo rodinný příjem.
-
-Obě srážky můžete ověřit i jednotlivě přes `berne-model sro`.
-
-<!-- overit: sro -->
-```json
-[
-  {"rok": 2026, "vyplacenyPodil": 150000},
-  {"rok": 2026, "vyplacenyPodil": 350000}
-]
-```
 
 ## Kam pokračovat
 
