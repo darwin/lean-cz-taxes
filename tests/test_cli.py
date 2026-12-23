@@ -42,6 +42,12 @@ class CommandLineTests(unittest.TestCase):
     def calculate(self, data):
         return self.calculate_text(json.dumps(data))
 
+    def calculate_data(self, data):
+        self.input.write_text(json.dumps(data), encoding="utf-8")
+        result = invoke(MODEL_BIN, "--data", self.input)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return result.stdout
+
     def calculate_text(self, text, encoding="utf-8"):
         self.input.write_text(text, encoding=encoding)
         return invoke(MODEL_BIN, self.input)
@@ -361,6 +367,34 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual((employee["daryMinimum"]["po"], employee["daryMinimum"]["rozdil"]["odvody"]), (1000, -150))
         self.assertEqual(employee["prijemManzela"]["rozdil"]["odvody"], 24840)
         self.assertIn("| § 4 odst. 1 písm. t) | mez  | 100 000 |", self.tool("reserves.py", example, "--varianta", "7"))
+
+    def test_boundaries_of_cooperating_spouses(self):
+        """Obrat pro DPH patri podnikateli cely, spoluprace deli jen prijmy pro dan."""
+        spouse = {"osvc": {"zivnost": 100000}}
+        plan = {"osvc": {"zivnost": 2100000}, "spoluprace": {"podilProcent": 40, "mesicu": 12, "manzel": spouse}}
+        self.input.write_text(json.dumps({"rok": 2026, "varianty": [plan]}), encoding="utf-8")
+        both = json.loads(invoke(MODEL_BIN, "--data", self.input).stdout)["varianty"]
+        turnover = [b for person in both for b in person["hranice"] if b["id"] == "obratDph"]
+        self.assertEqual([(b["hodnota"], b["splneno"]) for b in turnover], [(2100000, False), (100000, True)])
+        del spouse["osvc"]
+        self.input.write_text(json.dumps({"rok": 2026, "varianty": [plan]}), encoding="utf-8")
+        both = json.loads(invoke(MODEL_BIN, "--data", self.input).stdout)["varianty"]
+        self.assertEqual([any(b["id"] == "obratDph" for b in person["hranice"]) for person in both], [True, False])
+
+    def test_boundaries_of_small_tax(self):
+        """§ 38b: u samostatneho zakladu staci nizky uhrn prijmu, vybrana srazka obe meze vyradi."""
+        def rows(year, **fields):
+            data = {"rok": year, "varianty": [dict(fields)]}
+            case, = json.loads(self.calculate_data(data))["varianty"]
+            return {b["id"]: (b["hodnota"], b["mez"], b["splneno"]) for b in case["hranice"] if b["id"].startswith("nepredepsana")}
+        for year, income, limit, met in ((2026, 50000, 50000, True), (2026, 50001, 50000, False),
+                                         (2022, 15000, 15000, True), (2022, 50000, 15000, False)):
+            with self.subTest(year=year, income=income):
+                found = rows(year, samostatnyZaklad={"zahranicniDividendy": income})
+                self.assertEqual(found["nepredepsanaDanPrijmy"], (income, limit, met))
+                self.assertFalse(found["nepredepsanaDan"][2])
+        self.assertEqual(list(rows(2026, zamestnani=600000)), ["nepredepsanaDan"])
+        self.assertEqual(rows(2026, zamestnani=600000, vybranoSrazkou=True), {})
 
     def test_assessment_errors_name_entered_field(self):
         """Chyba rocniho vypoctu ukaze pole a variantu ze zadani, i kdyz spoluprace prida sloupec."""

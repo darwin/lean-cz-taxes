@@ -139,11 +139,15 @@ def expandCooperation (p : Params) (j : InputObj) (owner : Variant) : Except Str
   let result := cooperate owner.taxpayer partner.taxpayer ((numerator : Rat) / denominator)
     (← requiredAmount a "mesicu").toNat (← flag a "umrti") (owner.hasFlatTax p || partner.hasFlatTax p)
   let (fromActivity, toActivity) ← result.mapError fun e => s!"{a.path}: {e}"
-  let first := { owner with cooperation := true, taxpayer := { owner.taxpayer with selfEmployed := fromActivity } }
+  let first := { owner with
+    cooperation := true
+    ownIncome := some owner.taxpayer.selfEmployed.income
+    taxpayer := { owner.taxpayer with selfEmployed := fromActivity } }
   let transferred := if numerator == 0 then [] else
     (owner.changes.filter (·.rule.id == businessRule.id)).map fun c => { c with row := "pred rozdelenim / " ++ c.row }
   let second := { partner with
     cooperation := true
+    ownIncome := some partner.taxpayer.selfEmployed.income
     changes := partner.changes ++ transferred
     taxpayer := { partner.taxpayer with selfEmployed := toActivity } }
   if first.hasFlatTax p || second.hasFlatTax p then throw s!"{a.path}: § 13/4: daň rovná paušální dani"

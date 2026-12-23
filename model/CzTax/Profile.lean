@@ -264,6 +264,8 @@ structure Variant where
   /-- Sloupec zakladni varianty, proti ktere tabulka vypise rozdil. -/
   base : Option Nat := none
   cooperation : Bool := false
+  /-- § 13: prijmy z vlastni cinnosti pred rozdelenim. Obrat podle zakona o DPH spoluprace nedeli. -/
+  ownIncome : Option Rat := none
   forms : Bool := false
   changes : List Change := []
   separateIncome : Int := 0

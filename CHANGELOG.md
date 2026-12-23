@@ -43,6 +43,9 @@
   `over` i `spocitej` na to upozorní. Dříve bez upozornění vyšlo pojistné, jako by zaměstnání nebylo.
 - `over --striktni` u [průzkumu](doc/propojene-scenare.md#ze-které-firmy-vyplatit-zisk) kontroluje veličinu jeho cíle. Průzkum nejvyššího čistého
   příjmu bez pojistného OSVČ tak už neprojde jen proto, že je známá daň.
+- [Rezervy do hranic](doc/nastroje.md#rezervy-do-zákonných-hranic) měří obrat pro DPH u spolupracujících manželů před
+  rozdělením příjmů. Dříve viděly jen část podnikatele a upozornění na registraci mohlo chybět. U daně ze samostatného
+  základu ukážou i úhrn příjmů, do kterého se daň nepředepíše.
 
 ### Srozumitelnější hlášky
 

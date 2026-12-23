@@ -37,10 +37,11 @@ změnu hotovosti k čistému toku s haléřovou přesností.
 ## Rezervy do zákonných hranic
 
 `python3 tools/reserves.py examples/varianty.json --varianta 7` vypíše všechny hranice, které model u
-varianty měří: rozhodné příjmy pásem a úhrn ostatních příjmů v paušálním režimu, hranici vyšší sazby, 200 Kč
-podle § 38b, minimum a strop darů, spoření na stáří, úroky z úvěru na bydlení, do roku 2023 i penzijní spoření, životní
-pojištění a školkovné, hodnotové testy cenných papírů, kryptoaktiv a příležitostných příjmů, příjem manžela, příjem pro
-daňový bonus, rozhodnou částku vedlejší činnosti, maximální vyměřovací základ a obrat pro DPH.
+varianty měří: rozhodné příjmy pásem a úhrn ostatních příjmů v paušálním režimu, hranici vyšší sazby, 200 Kč podle § 38b
+a u daně ze samostatného základu i úhrn příjmů (daň se nepředepíše při splnění kterékoli z nich), minimum a strop darů,
+spoření na stáří, úroky z úvěru na bydlení, do roku 2023 i penzijní spoření, životní pojištění a školkovné, hodnotové
+testy cenných papírů, kryptoaktiv a příležitostných příjmů, příjem manžela, příjem pro daňový bonus, rozhodnou částku
+vedlejší činnosti, maximální vyměřovací základ a obrat pro DPH.
 
 Hodnoty mezí pocházejí z konstant modelu a výstup `--data` je uvádí u každé varianty v seznamu `hranice`.
 
@@ -54,9 +55,9 @@ Hodnoty mezí pocházejí z konstant modelu a výstup `--data` je uvádí u kaž
 - Když změně brání pevný `duchodovyUrcenyZaklad`, u hranice se zobrazí `omezeni`. Zpráva uvede všechny takové hranice
   zvlášť.
 
-Varianta `CP 100 000` má u cenných papírů rezervu 0 Kč a další koruna sníží čistý tok o 7 499 Kč. Obrat pro
-DPH nástroj odhaduje příjmy ze samostatné činnosti a dopad registrace nepočítá. Limity spolupráce podle § 13
-hlídá už kontrola vstupu. Přepínač `--json` vrátí stejné údaje strojově.
+Varianta `CP 100 000` má u cenných papírů rezervu 0 Kč a další koruna sníží čistý tok o 7 499 Kč. Obrat pro DPH nástroj
+odhaduje příjmy ze samostatné činnosti a dopad registrace nepočítá. U spolupracujících manželů ho měří podnikateli před
+rozdělením příjmů. Limity spolupráce podle § 13 hlídá už kontrola vstupu. Přepínač `--json` vrátí stejné údaje strojově.
 
 ## Zpětný výpočet
 

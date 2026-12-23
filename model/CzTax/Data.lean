@@ -158,8 +158,16 @@ def Assessment.boundaries (r : Assessment) (p : Params) : List Boundary := Id.ru
     result := result ++ [⟨"vyssiSazba", ``rateThreshold, if p.superGross then "§ 16a odst. 2" else "§ 16 odst. 1", "mez",
       if p.superGross then v.annualEmployment p + partial7 t else tax.reducedBase, rateThreshold p,
       wage ++ business ++ (if p.superGross then [] else present "najem" ["prijmy"])⟩]
-    result := result ++ [⟨"nepredepsanaDan", ``unassessedTaxLimit, "§ 38b", "mez",
-      tax.taxComputed, unassessedTaxLimit, wage ++ business ++ present "najem" ["prijmy"]⟩]
+    -- Dan z obecneho zakladu do prijmove meze vynuluje sleva na poplatnika. Mez proto rozhoduje jen u samostatneho.
+    if !v.collected p then
+      result := result ++ [⟨"nepredepsanaDan", ``unassessedTaxLimit, "§ 38b", "mez",
+        tax.taxComputed, unassessedTaxLimit, wage ++ business ++ present "najem" ["prijmy"]⟩]
+      if separateTax v.separateIncome > unassessedTaxLimit then
+        let (rule, limit) := if p.period.year < 2023 then (``earlierIncomeLimit, earlierIncomeLimit)
+          else (``unassessedIncomeLimit, unassessedIncomeLimit)
+        result := result ++ [⟨"nepredepsanaDanPrijmy", rule, "§ 38b", "mez",
+          taxableIncome { t with employment := v.annualEmployment p } p + v.separateIncome, limit,
+          present "samostatnyZaklad" ["zahranicniDividendy"] ++ wage ++ business ++ present "najem" ["prijmy"]⟩]
     if d.gifts > 0 then
       let floor := (tax.taxBase * giftMinPct / 100).floor + 1
       result := result ++ [
@@ -215,9 +223,10 @@ def Assessment.boundaries (r : Assessment) (p : Params) : List Boundary := Id.ru
       pension.assessmentBase + v.premiums.employeeBase, CzLaw.SocialniPojistne.Osvc.maximumBase p, business⟩]
   -- MODEL: [limits.turnover] obrat pro DPH odhadujeme prijmy ze samostatne cinnosti za kalendarni rok. Skutecny obrat
   -- podle § 4a zakona c. 235/2004 Sb. pocita uplaty bez dane podle dne uskutecneni plneni, viz prikaz `dph`.
-  if p.period.year ≥ 2025 && t.selfEmployed.income > 0 then
+  let own := v.ownIncome.getD t.selfEmployed.income
+  if p.period.year ≥ 2025 && own > 0 then
     result := result ++ [⟨"obratDph", ``CzLaw.Dph.Registrace.turnoverLimit, "§ 6 odst. 1 zákona č. 235/2004 Sb.",
-      "mez", t.selfEmployed.income, CzLaw.Dph.Registrace.turnoverLimit, business⟩]
+      "mez", own, CzLaw.Dph.Registrace.turnoverLimit, business⟩]
   return result
 
 def Boundary.json (b : Boundary) : Json :=
