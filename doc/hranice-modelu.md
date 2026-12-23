@@ -791,10 +791,12 @@ Začíná celým měsícem v letech 2020–2027, končí po nejvýše dvanácti 
 Firma odpovídá za klasifikaci výnosů a nákladů, jejich částky, časové rozlišení, podmínky osvobození a nárok na zápočet
 srážky. Při dalším podání předpokládáme celý rok, nezměněný režim a stejný způsob podání, pokud není zadaný jiný.
 
-U ztrát vycházíme z pořadí celých zdaňovacích období, připouštíme jeden krátký přechod mezi nimi. Změnu vlastnictví a
-nejnižší podíl stejných tržeb potvrzuje uživatel za všechna rozhodná období. Zpětný přepočet předpokládá běžnou sazbu v
-celém předchozím roce od roku 2020 a nepočítá úroky. Při současném podání vyčká na doložení pravomocného stanovení.
-Model nesleduje pozdější změny stanovené daně mezi soubory.
+U ztrát vycházíme z pořadí celých zdaňovacích období, připouštíme jeden krátký přechod mezi nimi. I v něm ztrátu
+odečteme, ale do pěti období ho nepočítáme. Zákon (§ 34 odst. 1) mluví jen o zdaňovacích obdobích, obojí dovozuje
+odborná literatura ([přechod na hospodářský rok](https://www.dauc.cz/clanky/5951/prechod-na-hospodarsky-rok-v-oblasti-ucetnictvi-a-dani-z-prijmu), [uplatnění ztráty](https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dan-z-prijmu/pri-uplatneni-danove-ztraty-nestaci-jen-hlidat-pet-let/)). Změnu vlastnictví a nejnižší podíl stejných tržeb
+potvrzuje uživatel za všechna rozhodná období. Zpětný přepočet předpokládá běžnou sazbu v celém předchozím roce od roku
+2020 a nepočítá úroky. Při současném podání vyčká na doložení pravomocného stanovení. Model nesleduje pozdější změny
+stanovené daně mezi soubory.
 
 [Odpisy](dppo.md#majetek) pokrývají koupi pro plně zdanitelné podnikání při doloženém zatřídění a způsobilosti k užívání, standardní
 sazby bez zvýšení prvního odpisu, prodej či likvidaci celé věci. Neřeší spoluvlastnictví, leasing ani výjimky M1. U M1
