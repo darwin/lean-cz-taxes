@@ -218,10 +218,3 @@ příjem. U spreadu je navíc třeba posoudit provázanost částí. Uznatelnost
 - **Co ještě dohledat.** Projednání derivátů fyzických osob v KV KDP po roce 2014 jsme v zápisech 2015–2026 nenašli.
   Závazné posouzení podle [§ 24a](../sources/esbirka/sb-1992-586/2026-08-01.md#-24a) se týká rozdělení výdajů. Neřeší samotné zařazení příjmu. Chybí nám
   [odpověď DAUČ č. 43891](../backlog/backlog_zdroj_dauc_43891.md) a [výklady Poradce](../backlog/backlog_zdroj_poradce_2026.md).
-
-## Podklad k projednání v Koordinačním výboru
-
-[Pracovní návrh příspěvku](derivaty-kv.md) rozvádí [rozlišovací případy](#rozlišovací-případy)
-do sedmi návrhů závěrů. Žádáme oddělené posouzení převodu práva, vypořádání, příjmů stejného druhu,
-výdajů na propadlou opci, přelomu let, denních plateb futures a čtyř způsobů vypořádání akciemi.
-Návrh nebyl odeslán.
