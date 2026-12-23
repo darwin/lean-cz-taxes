@@ -2,6 +2,7 @@
 """Mistni odkazy a oznacene spustitelne ukazky v projektove dokumentaci."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 import json
 from pathlib import Path
@@ -296,8 +297,14 @@ class DocumentationTests(TerminalCase):
             self.assertIn(f"{money(drop['pred'])} a {money(drop['po'])}", text)
             self.assertIn(f"**{money(-drop['tokPoOdvodech'])}**", text)
 
+    def lean_example(self, path, body):
+        output = self.execute(["lake", "env", "lean", "--stdin"], body, cwd=MODEL)
+        if path == MODEL / "CzLaw/README.md":
+            self.assertIn("783", output.splitlines())
+
     def test_examples(self):
         checked = set()
+        examples = []
         for path in documents():
             pending = None
             text = path.read_text(encoding="utf-8")
@@ -316,22 +323,27 @@ class DocumentationTests(TerminalCase):
                         self.assertTrue(body.strip())
                         for line in body.splitlines():
                             if command or line not in checked:
-                                self.command_example(line, command, text)
+                                examples.append((path, pending, self.command_example, (line, command, text)))
                                 checked.add(command or line)
                     elif lang == "json":
-                        self.json_example(command, body)
+                        examples.append((path, pending, self.json_example, (command, body)))
                     elif lang in ("markdown", "berne"):
-                        self.scenario(body if lang == "markdown" else f"```{lang}\n{body}\n```")
+                        source = body if lang == "markdown" else f"```{lang}\n{body}\n```"
+                        examples.append((path, pending, self.scenario, (source,)))
                     elif lang == "lean":
-                        output = self.execute(["lake", "env", "lean", "--stdin"], body, cwd=MODEL)
-                        if path == MODEL / "CzLaw/README.md":
-                            self.assertIn("783", output.splitlines())
+                        examples.append((path, pending, self.lean_example, (path, body)))
                     else:
                         self.fail(f"Za značkou overit chybí podporovaný blok")
                     checked.add(lang)
                 pending = None
             self.assertIsNone(pending, str(path))
         self.assertTrue({"bash", "json", "berne", "markdown", "lean", "cil", "skok"} <= checked)
+        # Ukazky na sobe nezavisi, kazda ma vlastni proces a pripadny docasny adresar.
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            results = [(path, line, pool.submit(example, *args)) for path, line, example, args in examples]
+            for path, line, result in results:
+                with self.subTest(path=path.relative_to(ROOT), line=line):
+                    result.result()
 
     def test_readme_sample_matches_scenario(self):
         """Ukazka zmeny i vysledek v README pochazeji z publikovaneho scenare."""
