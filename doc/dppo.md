@@ -16,10 +16,10 @@ Za reprezentaci přičte 25 000 Kč a za pozdě uhrazené pojistné dalších 10
 
 Povinná pole jsou `druh` s hodnotou `sro`, `rezident` s hodnotou `true`, data `od`, `do` včetně krajních dnů
 a účetní `vysledek` před daní se znaménkem v celých Kč. Podporujeme začátek v letech 2020–2027,
-kalendářní a hospodářský rok a kratší přechod při změně roku, vždy celé měsíce.
-Výstupem je JSON. Odděluje výsledek `poUpravach`, `odecetZtrat`, `zaklad`, částku `zaokrouhleno`
-na tisíce Kč dolů a daň z obecného (`danObecna`) i samostatného základu (`danSamostatna`).
-Pole `dan` je jejich součet. Zlomek má pole `citatel` a `jmenovatel`.
+kalendářní a hospodářský rok a kratší přechod při změně roku, vždy celé měsíce. Sazbu daně určuje počátek období. Při
+začátku v roce 2023 činí 19 % i v hospodářském roce končícím v roce 2024. Výstupem je JSON. Odděluje výsledek
+`poUpravach`, `odecetZtrat`, `zaklad`, částku `zaokrouhleno` na tisíce Kč dolů a daň z obecného (`danObecna`) i
+samostatného základu (`danSamostatna`). Pole `dan` je jejich součet. Zlomek má pole `citatel` a `jmenovatel`.
 
 ## Úpravy účtovaného výsledku
 
@@ -51,8 +51,7 @@ počet `let` odpisování z dané ceny, příznak `zvysenaCena` a u M1 také `uz
 Předešlé vedlejší výdaje a zhodnocení už znovu nepřičítejte. V daném období můžete uvést
 `prerusit`, dokončené technické `zhodnoceni` včetně dobrovolně zařazeného nebo datum
 `vyrazeni` při prodeji či likvidaci a `ucetniZustatek`. Model ukáže daňový odpis, uznanou část,
-zůstatkovou cenu a její uplatnění. Sazbu daně určuje počátek období. Při začátku v roce
-2023 činí 19 % i v hospodářském roce končícím v roce 2024.
+zůstatkovou cenu a její uplatnění.
 
 U M1 skupiny 2 se limit 2 000 000 Kč použije až u pořízení od začátku prvního období započatého
 v roce 2024. Předpokládáme stálý počátek hospodářského roku a pořízení ke dni zařazení.
@@ -64,9 +63,6 @@ Pokud se na takové auto vztahuje limit 2 000 000 Kč, zadejte u karty zhodnocen
 vstupní cenu auta. Zhodnocení pak převezme jeho poměr (§ 30e odst. 5). U auta za 3 000 000 Kč a zhodnocení
 za 300 000 Kč činí v prvním roce rovnoměrný odpis 33 000 Kč a uznaná část 22 000 Kč. **Bez `cenaVozidla`
 by karta zhodnocení čerpala vlastní limit a uznal by se celý odpis.**
-
-U [propojených let](vstup/roky.md) se ze staršího zisku přenáší pouze nevyplacený zůstatek.
-O rozdělení zisku právě skončeného období se rozhoduje samostatně.
 
 ## Přenos ztráty
 
@@ -97,10 +93,10 @@ odpočet `zpet` za dvě předchozí období do souhrnných 30 milionů Kč. Kaž
   vyplatí celý dostupný zisk. Obě rozhraní i `tools/legal_form.py` přijmou stejná pole
   `polozky`, `majetek`, `ztraty`, doložený strop `kRozdeleni` a volbu `vyplatitNejvyse`.
   Výstup `dppo` ukazuje v `kRozdeleni` dostupnou část zisku po dani omezenou zadaným stropem.
-  Hrubá výplata `vyplaceno` nepřesáhne ani tuto částku, ani `vyplatitNejvyse`.
-  Od `vyplaceno` odečtěte `srazka` pro čistou částku společníka. Ve firmě zbude `ponechano`.
-  Při zisku milion Kč bez úprav zbude po dani 790 000 Kč. Se stropem 600 000 Kč a výplatou
-  500 000 Kč zůstane firmě 290 000 Kč a společník dostane po srážce 425 000 Kč.
-  Přičtení reprezentace 100 000 Kč zvýší daň o 21 000 Kč a o tutéž částku sníží zisk po dani.
+  Hrubá výplata `vyplaceno` nepřesáhne ani tuto částku, ani `vyplatitNejvyse`. V [propojených letech](vstup/roky.md) se ze staršího
+  zisku přenáší pouze nevyplacený zůstatek. O rozdělení zisku právě skončeného období se rozhoduje samostatně. Od
+  `vyplaceno` odečtěte `srazka` pro čistou částku společníka. Ve firmě zbude `ponechano`. Při zisku milion Kč bez úprav
+  zbude po dani 790 000 Kč. Se stropem 600 000 Kč a výplatou 500 000 Kč zůstane firmě 290 000 Kč a společník dostane po
+  srážce 425 000 Kč. Přičtení reprezentace 100 000 Kč zvýší daň o 21 000 Kč a o tutéž částku sníží zisk po dani.
 
 [Hranice modelu](hranice-modelu.md#daň-z-příjmů-právnických-osob) · [Pravidla DPPO](../model/CzLaw/Zdp/Dppo/Model.lean) · [Odpisy](../model/CzLaw/Zdp/Odpisy/Model.lean)

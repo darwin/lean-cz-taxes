@@ -834,7 +834,7 @@ plán neřeší.
 [Scénáře s ID](propojene-scenare.md) a [výplaty](fond-a-holding.md) pokrývají kalendářní roky 2020 až 2027
 a [odhady](vstup/roky.md#rok-bez-vyhlášených-parametrů) s výslovným rokem pravidel a parametry.
 Počítají českou daň a předpokládají doložené oprávnění k jednotlivým volbám.
-Pro propojené výplaty jsou použita shodná pravidla ve všech třech obdobích.
+Zahraniční podíl osoby vstupuje v roce 2020 do obecného základu, od roku 2021 do samostatného.
 
 - V [řadě let](vstup/roky.md#přenosy-podle-id) navazují jen stejné subjekty v sousedních obdobích.
   Účetní stavy vyžadují potvrzení. Do zisku k rozdělení automaticky nepřidáváme roční výsledek.

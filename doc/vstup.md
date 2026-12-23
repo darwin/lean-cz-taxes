@@ -90,12 +90,11 @@ V [řadě let](vstup/roky.md#přenosy-podle-id) má každý rok vlastní seznam 
 | `sverenskyFond` | `zakladatel`, seznamy `spravci` a `obmysleni`, při souběhu rolí `jednajiSpolecne`. Dále `ziskKPlneni`, zdroje `majetek.<id>` se `zustatek` a původem `vyclenil`. Každé `plneni.<id>` má `den`, `prijemce` a `castka`. |
 | `zahranicniSubjekt` | `rezidence`, `forma`, `role`, `platby` a u fondu `klasifikace` podle [příkladů](fond-a-holding.md#zahraniční-převody). |
 
-Společné odpočty a děti vynechte v osobních polích. Mzdy z propojených firem nahrazují všechny jiné
-zdroje zaměstnání. U `zahranicniDividenda` zadejte `stat`, `prijem`, `dan`, `sazbaSmlouvy` a přepínač
-`zahrnout`. Tato zkratka obsadí samostatný základ a zápočet. K automaticky zahrnutým mzdám, podílům
-a zahraniční dividendě připojte jen další platby přes `dalsiTok.prijato` a `dalsiTok.zaplaceno`.
-[Soukromý výpis](propojene-scenare.md#jak-připojit-soukromý-výpis) patří do `investicniVypis` příslušné osoby.
-Tok z něj doložte přes `tokZVypisu` a jeho pohyby z `dalsiTok` vynechte.
+Společné odpočty a děti vynechte v osobních polích. Vedle mzdy z propojené firmy nelze osobě zadat jiné zaměstnání,
+dalšího zaměstnavatele zapište jako firmu. U `zahranicniDividenda` zadejte `stat`, `prijem`, `dan`, `sazbaSmlouvy` a
+přepínač `zahrnout`. Tato zkratka obsadí samostatný základ a zápočet. K automaticky zahrnutým mzdám, podílům a
+zahraniční dividendě připojte jen další platby přes `dalsiTok.prijato` a `dalsiTok.zaplaceno`. [Soukromý výpis](propojene-scenare.md#jak-připojit-soukromý-výpis) patří do
+`investicniVypis` příslušné osoby. Tok z něj doložte přes `tokZVypisu` a jeho pohyby z `dalsiTok` vynechte.
 Při samostatném výpočtu bez těchto vazeb použijte obvyklý celkový `tok`.
 
 U `ucast.<id>` určete `podilNaZisku` a případný `podilNaKapitalu` v procentech nebo zlomkem.

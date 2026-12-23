@@ -58,9 +58,9 @@ U každého nákupu výstup uvede první den osvobození po třech letech držby
 ročních odvodů při jeho samostatném prodeji. Nákup z 15. 3. 2024 je osvobozen od 16. 3. 2027, v den výročí
 ještě ne. Nad seznamem stojí rezerva ročního úhrnu 100 000 Kč (písm. t)) před plánovaným prodejem.
 
-Pro požadovanou `trzba` nástroj vybere kombinaci nákupů s nejnižší daní a při shodě tu s nižší tržbou. Dva
-krátce držené nákupy s tržbou po 80 000 Kč stojí při prodeji v jednom roce 10 500 Kč, protože úhrn 160 000
-Kč limit přesahuje.
+Pro požadovanou `trzba` nástroj vybere kombinaci nákupů s nejnižší daní a při shodě tu s nižší tržbou. Dva krátce držené
+nákupy z příkladu s tržbou po 80 000 Kč stojí při prodeji v jednom roce 9 000 Kč, protože úhrn 160 000 Kč limit
+přesahuje.
 
 Řádek o rozdělení přes konec roku zkouší prodat část nákupů ke dni `denDalsihoRoku` (výchozí 2. leden) a
 sčítá daň obou let. Druhý rok počítá se stejnou variantou bez letošních prodejů. Stejné dva nákupy prodané v
