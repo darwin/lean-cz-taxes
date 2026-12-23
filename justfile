@@ -3,7 +3,6 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 set positional-arguments
 
 bulk := ".tmp/esel/.bulk"
-rumdl_version := "0.4.2"
 
 # sestavi model a overi vsechny vety
 build:
@@ -15,11 +14,11 @@ package-model target: build
 
 # zkontroluje Markdown bez sestaveni modelu
 rumdl:
-    python3 -BEs tools/check_markdown.py {{rumdl_version}}
+    python3 -BEs tools/check_markdown.py
 
 # zalomi dlouhe odstavce a znovu zkontroluje dokumentaci
 rumdl-fmt:
-    python3 -BEs tools/check_markdown.py {{rumdl_version}} --fmt
+    python3 -BEs tools/check_markdown.py --fmt
 
 # overi Markdown, mistni odkazy, kotvy, prikazy a vysledky prikladu v dokumentaci
 check-docs: rumdl build

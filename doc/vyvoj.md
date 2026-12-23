@@ -136,11 +136,10 @@ rok vybere účinné znění.
 ### Kontrola Markdownu
 
 Pro vývoj potřebujete vedle Leanu, Pythonu a nástroje `just` také `rumdl` v `PATH`.
-Verzi určuje `rumdl_version` v [justfile](../justfile). Z kořene repozitáře ji nainstalujete
-stejně jako v CI pomocí `uv`.
+Projekt nevyžaduje konkrétní verzi, CI používá nejnovější. Nainstalujete ho třeba přes Homebrew nebo pomocí `uv`.
 
 ```bash
-uv tool install "rumdl==$(just --evaluate rumdl_version)"
+uv tool install rumdl
 ```
 
 - `just rumdl` zkontroluje formát dokumentace bez sestavení modelu a bez přístupu k síti.

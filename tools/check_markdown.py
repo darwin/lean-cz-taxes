@@ -3,6 +3,7 @@
 
 import argparse
 import json
+import shutil
 import subprocess
 import sys
 
@@ -44,15 +45,10 @@ def reflow(files):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("version")
     parser.add_argument("--fmt", action="store_true")
     args = parser.parse_args()
-    try:
-        actual = subprocess.check_output(["rumdl", "--version"], text=True).strip()
-    except FileNotFoundError:
-        actual = None
-    if actual != f"rumdl {args.version}":
-        sys.exit(f"Je potřeba rumdl {args.version} v PATH. Viz doc/vyvoj.md.")
+    if shutil.which("rumdl") is None:
+        sys.exit("Chybí rumdl v PATH. Viz doc/vyvoj.md.")
     files = [str(path) for path in documents()]
     if args.fmt:
         reflow(files)

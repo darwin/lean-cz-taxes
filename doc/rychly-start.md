@@ -150,7 +150,7 @@ Podobně `./berne zaloz --sablona zam` doplní název šablony `zamestnani`. Sou
 ## Další kroky
 
 Pro úplnou [kontrolu projektu](overeni.md) příkazem `just check` potřebují vývojáři navíc Bash,
-[just](https://just.systems/man/en/packages.html) a [rumdl ve verzi projektu](vyvoj.md#kontrola-markdownu).
+[just](https://just.systems/man/en/packages.html) a [rumdl](vyvoj.md#kontrola-markdownu).
 
 [Jak číst výsledky](vystup.md) · [Jak psát vlastní scénáře](scenare.md) ·
 [Příběh jedné korekce](halere.md) · [Další návody](README.md)

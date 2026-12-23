@@ -19,7 +19,7 @@ jobs:
       - name: Instalace nástrojů pro Markdown a HTML
         run: |
           if ! command -v uv >/dev/null; then pipx install uv; fi
-          uv tool install "rumdl==$(just --evaluate rumdl_version)"
+          uv tool install rumdl
       - run: just check
       - name: HTML zprávy v Chromu
         run: just check-report
