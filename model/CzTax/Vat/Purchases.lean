@@ -42,8 +42,9 @@ structure Incoming where
 /-- Dan priznava prijemce jen ze sluzby s mistem plneni v tuzemsku, ktera neni osvobozena. -/
 def Incoming.taxed (x : Incoming) : Bool := x.place == .domestic && !x.exempt
 
+/-- § 6h: sluzba zdarma neni zdanitelnym plnenim, a identifikovanou osobu proto nezalozi. -/
 def Incoming.status (x : Incoming) : Option PlainDate :=
-  if x.taxed then some (statusDay x.terms.service) else none
+  if x.taxed && x.terms.service.value != 0 then some (statusDay x.terms.service) else none
 
 /-- Tuzemsky nakup vrati none. -/
 def incoming (a : InputObj) : Except String (Option Incoming) := do

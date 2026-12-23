@@ -93,7 +93,7 @@ def compute (data : Json) : Except String Json := do
   let schedule ← regime a year initial.start
   let bought ← (← a.entries "nakupy" purchaseKeys).mapM fun x => do return (x, ← incoming x)
   let who ← identification a initial.start
-    (bought.filterMap (·.2.bind (·.status)) ++ sales.filterMap (·.2.abroad.bind (·.status)))
+    (bought.filterMap (·.2.bind (·.status)) ++ sales.filterMap (·.2.status))
   let bills ← sales.mapM fun (x, s) => s.bill x who
   let purchases ← bought.mapM fun (x, foreign) => match foreign with
     | some service => servicePurchase schedule who x service

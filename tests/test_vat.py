@@ -660,6 +660,24 @@ class VatTests(unittest.TestCase):
                 self.assertEqual(person.get("identifikovanaOsoba"),
                                  {"od": "2026-05-12", "do": None, "prihlaskaDo": "2026-05-27"} if customer != "mimoEu" else None)
 
+    def test_unregistered_customer(self):
+        """§ 6i: rozhoduje den sluzby nebo drivejsi uplaty, ne den, kdy podnikatel vystavil doklad."""
+        sold = without(export(odberatel="neregistrovanyVEu", vystaveno="2026-05-04"), "dic")
+        for payments, since in (([], "2026-05-12"), ([("2026-05-08", {})], "2026-05-08"), ([("2026-05-20", {})], "2026-05-12"),
+                                ([("2026-04-20", {"urcite": True})], "2026-04-20"), ([("2026-04-20", {"urcite": False})], "2026-05-12")):
+            with self.subTest(payments=payments):
+                person = vat(prodeje=[dict(sold, platby=[{"datum": day, "castka": 100, **more} for day, more in payments])])
+                self.assertEqual(person["identifikovanaOsoba"]["od"], since)
+        # Radek 26 platce se dal ridi drivejsim vystavenim dokladu.
+        self.assertEqual(declared(payer(prodeje=[sold]), "prodeje"), ["2026-05-04"])
+
+    def test_free_service(self):
+        """Sluzba zdarma identifikovanou osobu nezalozi."""
+        for rows in ({"nakupy": [service(zaklad=0)]}, {"prodeje": [export(cena=0)]}):
+            self.assertNotIn("identifikovanaOsoba", vat(**rows))
+        self.assertEqual(vat(nakupy=[service(id="zkusebni", datum="2026-03-01", zaklad=0), service()])["identifikovanaOsoba"]["od"],
+                         "2026-05-12")
+
     def test_place_exceptions(self):
         """§ 10: sluzba k nemovitosti se ridi jeji polohou, at je odberatel odkudkoli."""
         house = without(export(plneni="nemovitost", misto="jinyStatEU"), "dic")

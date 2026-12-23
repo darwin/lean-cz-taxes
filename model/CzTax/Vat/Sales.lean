@@ -17,10 +17,6 @@ structure Abroad where
 
 def Abroad.inReport (x : Abroad) : Bool := reported x.rule x.customer && !x.exempt
 
-/-- Den, ke kteremu sluzba z neplatce udela identifikovanou osobu. -/
-def Abroad.status (x : Abroad) : Option PlainDate :=
-  if identifies x.rule x.customer && !x.exempt then some (statusDay x.terms.service) else none
-
 structure Sale where
   id : String
   item : Item
@@ -34,6 +30,15 @@ structure Sale where
   abroad : Option Abroad
   /-- Udaje o odberateli a miste plneni pro rozpis. -/
   location : List (String × Json)
+
+/-- § 6i: den, ke kteremu sluzba za uplatu z neplatce udela identifikovanou osobu. Vystaveni dokladu pred poskytnutim
+sluzby nerozhoduje. Uplata po nem uz ma sluzbu urcenou, proto na ni pred poskytnutim zalezi stejne jako na zaloze. -/
+def Sale.status (s : Sale) : Option PlainDate := do
+  let x ← s.abroad
+  guard (identifies x.rule x.customer && !x.exempt && s.item.total != 0)
+  let service := x.terms.service
+  let paid := (x.terms.payments.filter (day s.point ≤ day ·.1)).map fun (d, v) => (⟨d, v, 0, 1⟩ : Step)
+  return statusDay { service with date := s.delivery, advances := service.advances ++ paid }
 
 /-- § 6 a § 72 odst. 1: den plneni s narokem na odpocet, ktere do obratu nepatri. -/
 def Sale.outside (s : Sale) : Option PlainDate :=
