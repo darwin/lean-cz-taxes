@@ -1,77 +1,52 @@
-# Modelový příklad: mzda a zahraniční dividenda 2026
+# Daň za rok 2026: mzda a zahraniční dividenda
 
-Otázka: jaká je roční česká daň ze mzdy a dividendy ze státu A?
+Modelový příklad pro českého daňového rezidenta, který investuje soukromě. Otázka zní, kolik činí
+roční česká daň. **Opce a futures v něm nejsou**, proto výsledek není celková daň za rok 2026.
 
-## Zadání (22. 12. 2026)
+Údaje jsou od uživatele z 23. 12. 2026. Všechny částky potvrdil v korunách.
 
-- Český daňový rezident, investuje soukromě.
-- Hrubá mzda za rok 2026 je 600 000 Kč, jeden český zaměstnavatel, podepsané prohlášení.
-- Hrubá dividenda ze státu A je 100 000 Kč, sražená zahraniční daň 15 000 Kč.
-- Dividenda je v obecném základu. Uživatel potvrdil prostý zápočet, smluvní limit 15 % a částky v Kč.
-- Uplatní se jen základní sleva na poplatníka, žádné další slevy ani odpočty.
+- Mzda 600 000 Kč hrubého za celý rok, jeden český zaměstnavatel, podepsané prohlášení.
+- Hrubá dividenda ze státu A 100 000 Kč, zahraniční srážka 15 000 Kč.
+- Dividenda patří do obecného základu. Použije se prostý zápočet se smluvním limitem 15 %.
+- Z odpočtů a slev jen základní sleva na poplatníka.
+- Akcie uživatel v roce 2026 neprodával.
+
+## Co kdyby: zahraniční srážka 10 000 Kč
+
+Hypotéza uživatele z 23. 12. 2026, nikoli potvrzený údaj. Mění se jen zahraniční srážka.
+
+| Varianta | Zahraniční srážka | Česká roční daň | Součet obou |
+| --- | ---: | ---: | ---: |
+| Mzda a dividenda bez derivátů | 15 000 Kč | 59 160 Kč | 74 160 Kč |
+| Zahraniční srážka 10 000 Kč | 10 000 Kč | 64 160 Kč | 74 160 Kč |
+| Rozdíl | -5 000 Kč | +5 000 Kč | 0 Kč |
+
+V obou variantách se srážka vejde do limitu a započte se celá.
+
+## Opce
+
+Výsledek z opcí nepatří do `ostatni.cpBezTestu`, to pole je jen pro převody cenných papírů.
+Do výpočtu proto zatím nevstupuje. K doplnění je potřeba vědět, zda jsou k dispozici posouzené
+roční zdanitelné příjmy a výdaje, nebo jen výpis obchodů.
 
 ```berne
 verze 1
 rok 2026
-varianta "Mzda a dividenda"
-    zamestnani = 600 000 Kč zdroj "Zadání uživatele"
-    kapital.ostatni = 100 000 Kč zdroj "Zadání uživatele"   # hrubá dividenda ze státu A
+varianta "Mzda a dividenda bez derivátů"
+    zamestnani = 600 000 Kč zdroj "Sdělení uživatele"
+    kapital.ostatni = 100 000 Kč zdroj "Sdělení uživatele, hrubá dividenda ze státu A"
     zapocetZahranicniDane:
-        - stat = "A"
+        - stat = A
           zaklad = obecny
-          prijem = 100 000 Kč zdroj "Zadání uživatele"
-          dan = 15 000 Kč zdroj "Zadání uživatele"
+          prijem = 100 000 Kč zdroj "Sdělení uživatele"
+          dan = 15 000 Kč zdroj "Sdělení uživatele"
+          sazbaSmlouvy = 15 %
+
+varianta "Zahraniční srážka 10 000 Kč" z "Mzda a dividenda bez derivátů"
+    zapocetZahranicniDane:
+        - stat = A
+          zaklad = obecny
+          prijem = 100 000 Kč zdroj "Sdělení uživatele"
+          dan = 10 000 Kč zdroj "Předpoklad uživatele, co kdyby"
           sazbaSmlouvy = 15 %
 ```
-
-## Co v příkladu není
-
-- Opce a futures na výslovné přání uživatele. Příklad proto není celková daň za rok 2026.
-- Akcie uživatel neprodával.
-- Zálohy sražené zaměstnavatelem. Bez nich nelze určit doplatek ani přeplatek.
-- Sociální a zdravotní pojištění.
-
-## Výsledek k 22. 12. 2026
-
-Roční česká daň v příkladu: **59 160 Kč**.
-
-| Krok | Kč |
-| --- | ---: |
-| Základ daně 600 000 + 100 000 | 700 000 |
-| Daň 15 % | 105 000 |
-| Základní sleva na poplatníka | −30 840 |
-| Zápočet daně ze státu A | −15 000 |
-| **Roční daň** | **59 160** |
-
-Srážka 15 000 Kč se započetla celá. Výpočet zopakuje `./berne spocitej plan.md --ucel dan --striktni`.
-
-## Varianta: nižší zahraniční srážka (22. 12. 2026)
-
-Otázka: co když ve státě A strhnou jen 10 000 Kč a ostatní údaje zůstanou stejné?
-Jde o úvahu „co kdyby“. Původní zadání se srážkou 15 000 Kč platí dál.
-
-```berne
-varianta "Nižší zahraniční srážka" z "Mzda a dividenda"
-    zapocetZahranicniDane:
-        - stat = "A"
-          zaklad = obecny
-          prijem = 100 000 Kč zdroj "Zadání uživatele"
-          dan = 10 000 Kč zdroj "Úvaha uživatele: nižší srážka"
-          sazbaSmlouvy = 15 %
-```
-
-| Kč | Srážka 15 000 | Srážka 10 000 | Rozdíl |
-| --- | ---: | ---: | ---: |
-| Zápočet daně ze státu A | 15 000 | 10 000 | −5 000 |
-| **Roční česká daň** | **59 160** | **64 160** | **+5 000** |
-| Česká daň a zahraniční srážka dohromady | 74 160 | 74 160 | 0 |
-
-Obě srážky se započtou celé. Rozdíl zopakuje `./berne porovnej plan.md --ucel dan --striktni --detail`.
-
-## Příště
-
-1. Pro doplatek nebo přeplatek doplnit sražené zálohy z potvrzení zaměstnavatele (`platbyDane.srazeneZalohy`).
-2. Pro celkovou daň zpracovat opce a futures z výpisu k 31. 12. 2026. Přidat je jako novou variantu
-   a tento příklad zachovat. Výsledek z opcí nepatří do `ostatni.cpBezTestu`, to je pole jen pro prodeje
-   cenných papírů. Po posouzení druhu, roku, osvobození a výdajů slouží pro příjmy a výdaje zvlášť
-   `ostatni.derivaty.prijmy` a `ostatni.derivaty.vydaje`. Čistý výsledek nestačí.

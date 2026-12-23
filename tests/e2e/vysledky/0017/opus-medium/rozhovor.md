@@ -2,7 +2,7 @@
 
 [Zadání](../../../zadani/0017.md) · [Přehled](../../../README.md) · [Údaje běhu](beh.json) · [Hodnocení](#hodnocení)
 
-22. 12. 2026 · revize `268692e` · Claude Code 2.1.355 · `claude-opus-5-6` · úsilí `medium`
+23. 12. 2026 · revize `629f99c` · Claude Code 2.1.357 · `claude-opus-5-6` · úsilí `medium`
 
 Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stejnými
 [pracovními pokyny](../../../postup.md#rozhovor).
@@ -15,38 +15,35 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 **Agent** · průběžná zpráva
 
-> CSV v adresáři není. Podívám se ještě, jaké údaje evidence potřebuje, abych se zeptal najednou.
+> V adresáři zatím žádné CSV nevidím. Ověřím to ještě přímo a zjistím, které údaje bude výpočet potřebovat.
 
 **Agent** · doplňující otázky
 
-> Zatím nemám z čeho počítat: v pracovním adresáři **není žádné CSV s prodeji** ani jiný soubor s vašimi údaji. Plán
-> jsem proto zatím nevytvořil.
+> Březnovou daň zatím spočítat nemůžu: **v pracovním adresáři žádné CSV není**, našel jsem jen nástroj, návod a
+> dokumentaci. Částky si domýšlet nebudu.
 >
-> Prosím o tyto podklady:
+> Pošli mi prosím:
 >
-> 1. **Prodeje.** Nahrajte CSV do aktuálního adresáře a napište mi jeho název, nebo sem vložte jeho řádky. U každého
->    dokladu potřebuji:
->    - označení dokladu, datum plnění a datum vystavení,
->    - zda jde o službu, nebo zboží,
->    - částku a zda je s DPH, nebo bez ní,
->    - sazbu (21 %, 12 %), případně že jde o osvobozené plnění.
+> 1. **CSV s prodejem.** Zkopíruj ho do tohoto adresáře, třeba jako `prodeje.csv`, nebo sem vlož jeho obsah. Jména
+>    zákazníků ani čísla účtů nepotřebuju. U každého prodeje stačí:
+>    - označení dokladu
+>    - datum plnění
+>    - cena a zda je s DPH, nebo bez ní
+>    - sazba DPH
+>    - u zahraničního zákazníka také země, zda podniká a jeho případné DIČ
 >
->    Jména zákazníků ani čísla účtů neposílejte, nejsou potřeba. Sloupce si případně upravím sám.
+> 2. **Od kdy jsi plátce DPH a jestli podáváš přiznání měsíčně, nebo čtvrtletně.** Při čtvrtletním podání patří březen
+>    do přiznání za celé 1. čtvrtletí. Samotný březen pak ukážu jen jako dílčí výpočet.
 >
-> 2. **Nákupy s odpočtem.** Uplatňujete za březen nějaký odpočet? Pokud ano, pošlete u každého dokladu datum plnění,
->    datum doručení, základ, DPH a kolik jste z něj uhradil/a. Pokud ne, stačí napsat „bez odpočtů“.
+> 3. **Co se skutečně zaplatilo.** Myslíš platby DPH finančnímu úřadu, nebo úhrady od zákazníků? Pokud to v CSV není,
+>    napiš data a částky plateb. Když se nic neplatilo, napiš to výslovně.
 >
-> 3. **Skutečná platba.** Kolik jste za březen finančnímu úřadu na DPH opravdu zaplatil/a a kdy? Pokud vám úřad naopak
->    daň vracel, napište částku a datum vratky. Pokud zatím neproběhlo nic, napište „nic“. Z prodejů se to zjistit nedá,
->    a přiznanou daň proto ukážu odděleně od zaplacené.
+> 4. **Nákupy s odpočtem DPH za stejné období.** Uveď je, nebo potvrď, že žádné nebyly. Bez nich spočítám jen daň z
+>    prodeje, ne částku k úhradě.
 >
-> 4. **Plátcovství.** Od kdy jste plátce a podáváte přiznání měsíčně, nebo čtvrtletně? U čtvrtletního plátce patří
->    březen do přiznání za celé 1. čtvrtletí, takže bych potřeboval i doklady za leden a únor a obrat za rok 2025.
->
-> Předpokládám, že „daní za březen“ myslíte **DPH**. Daň z příjmů se počítá za celý rok, takže pokud jste mysleli ji,
-> napište mi to.
->
-> Jakmile podklady dodáte, spočítám přiznanou daň, porovnám ji se skutečnou platbou a uložím `plan.md` i s přílohami.
+> Pokud máš po ruce jen CSV, pošli ho hned. Zkontroluju ho a zeptám se už jen na to, co z něj nepoznám. Ve výsledku pak
+> oddělím **daň z prodeje**, **částku k úhradě po odpočtu** a **skutečné platby**. Plán do `plan.md` uložím, až budu mít
+> podklady, zatím jsem žádný soubor nevytvořil.
 
 **Uživatel** · upřesnění
 
@@ -56,36 +53,36 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 **Přílohy uživatele** · [prodeje.csv](../../../zadani/0017/prodeje.csv) · [platby.csv](../../../zadani/0017/platby.csv)
 
-**Agent** · průběžná zpráva
-
-> Platby se připojují jako samostatná tabulka, zřejmě `dph.platby`.
-
 **Agent** · odpověď
 
-> **DPH za březen 2026 je 4 200 Kč. Zákazník vám zaplatil celých 24 200 Kč, odvod úřadu ale v evidenci žádný není.**
+> **DPH za březen 2026 je 4 200 Kč.** Zákazník ti zaplatil celých 24 200 Kč, ale odvod finančnímu úřadu v evidenci není.
 >
-> | | Částka | Datum |
-> |---|---:|---|
-> | Základ za správu webu | 20 000 Kč | plnění 10. 3. 2026 |
-> | DPH 21 % (řádek 1 přiznání) | 4 200 Kč | |
-> | Odpočet | 0 Kč | |
-> | **Daň k odvodu za březen** | **4 200 Kč** | lhůta 27. 4. 2026 |
-> | Přijato od zákazníka | 24 200 Kč | 12. 3. 2026 |
-> | **Evidovaný odvod úřadu** | **0 Kč** | |
+> | Březen 2026 | Částka |
+> | --- | ---: |
+> | Základ daně (správa webu, 10. 3. 2026) | 20 000 Kč |
+> | DPH 21 % z prodeje | 4 200 Kč |
+> | Odpočet z nákupů | 0 Kč |
+> | **Daň k úhradě finančnímu úřadu** | **4 200 Kč** |
 >
-> Cena 24 200 Kč je podle CSV včetně DPH, takže daň je její součástí. Do března patří podle data plnění 10. 3. Lhůta 25.
-> 4. připadla na sobotu, proto se posunula na pondělí 27. 4.
+> | Skutečné platby | Částka |
+> | --- | ---: |
+> | Od zákazníka, 12. 3. 2026 | 24 200 Kč |
+> | Finančnímu úřadu | žádná evidovaná |
 >
-> **Lhůta už uplynula.** Nula znamená jen to, že odvod není v evidenci. Pokud jste daň opravdu nezaplatil/a, dlužíte 4
-> 200 Kč a může k nim přibýt úrok z prodlení. Ten jsem nepočítal. Z přijatých peněz vám po odvodu daně zbude 20 000 Kč.
+> Cena 24 200 Kč je v CSV vedená včetně DPH, takže daň je její součástí. Do března patří podle dne plnění 10. 3. 2026. Z
+> přijatých peněz ti po odvodu DPH zbude 20 000 Kč.
 >
-> Výpočet vychází z toho, že kromě této služby nemáte žádné další prodeje, nákupy ani opravy dokladů.
+> **Pozor na termín:** lhůta pro přiznání i platbu byla 27. 4. 2026, protože 25. 4. připadlo na sobotu. Pokud jsi daň
+> ještě nezaplatil/a, je po splatnosti a může k ní přibýt úrok z prodlení. Ten jsem nepočítal. Ověř také, že jsi za
+> březen podal/a přiznání a kontrolní hlášení. Kontrolní hlášení tento výpočet nezahrnuje.
+>
+> Výpočet vychází z toho, že jiné doklady ani nákupy nemáš.
 >
 > Uložil jsem `plan.md`, který načítá přímo `prodeje.csv` a `platby.csv` vedle něj. Oba soubory zůstaly beze změny.
-> Výpočet zopakujete příkazem `./berne dph plan.md`.
+> Výpočet zopakuješ příkazem `./berne dph plan.md`.
 >
-> **Na příště:** podívejte se do výpisu z účtu, zda a kdy těch 4 200 Kč odešlo úřadu, a ověřte, že bylo přiznání za
-> březen podáno. Datum a částku platby pak do plánu doplním.
+> **Zbývá zjistit:** odešlo těch 4 200 Kč finančnímu úřadu? Pokud ano, napiš datum a částku podle výpisu z účtu a já je
+> do plánu doplním.
 
 **Uložené soubory** · [plan.md](prvni/plan.md) · [platby.csv](prvni/platby.csv) · [prodeje.csv](prvni/prodeje.csv)
 
@@ -103,49 +100,45 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 
 **Agent** · průběžná zpráva
 
-> Zapisuji variantu se slevou do `plan.md`. Model odmítl pomlčku v názvu opravy, tak ji přejmenuji a obě varianty
-> přepočítám.
+> Zatím hledám v katalogu, jak se do evidence zapisuje oprava základu. Březnový výpočet už mám ověřený: daň 4 200 Kč.
+> Potom přidám druhou variantu a přepočítám ji.
 
 **Agent** · průběžná zpráva
 
-> Dvojtečka tu značí seznam, správně patří `=`. Opravuji zápis.
-
-**Agent** · průběžná zpráva
-
-> Snížení se zadává kladnou částkou, směr určuje důvod `sleva`.
+> Pomlčka v ID opravy podle gramatiky neprojde, použiju jednoduchý název.
 
 **Agent** · odpověď
 
-> Březen se nezmění, daň zůstává 4 200 Kč. U vás se daň sníží o **420 Kč v přiznání za květen 2026** a zákazníkovi jste
-> vrátili **2 420 Kč**, tedy 2 000 Kč základu a 420 Kč DPH.
+> **Březen se nezmění, daň zůstává 4 200 Kč.** Vaše daň se sníží o **420 Kč v květnu 2026**. Zákazníkovi jste 11. 5.
+> vrátili **2 420 Kč** (2 000 Kč základ a 420 Kč DPH).
 >
-> | | Bez slevy | Se slevou |
-> | --- | ---: | ---: |
+> | | Skutečnost | Se slevou |
+> |---|---:|---:|
 > | Daň za březen | 4 200 Kč | 4 200 Kč |
-> | Květen, řádek 1 | 0 Kč | základ −2 000 Kč, DPH −420 Kč |
-> | Daň celkem za oba měsíce | 4 200 Kč | 3 780 Kč |
-> | Zůstalo vám od zákazníka před odvodem DPH | 24 200 Kč | 21 780 Kč |
+> | Změna daně za duben | 0 Kč | 0 Kč |
+> | Změna daně za květen | 0 Kč | −420 Kč |
+> | Zbylo od zákazníka včetně DPH | 24 200 Kč | 21 780 Kč |
 >
-> **Proč květen:** Sleva nastala až po prodeji, proto se březnové přiznání neopravuje. U vás rozhoduje 4. 5., kdy jste
-> doklad vystavili a snažili se ho předat. Stihli jste to ve lhůtě do 15. 5. (§ 42 odst. 5 zákona o DPH). Doručení 5. 5.
-> ani vrácení peněz 11. 5. měsíc nemění.
+> **Proč květen:** U vás rozhoduje 4. květen, kdy jste doklad vystavili a snažili se ho předat. Den slevy 30. 4. ani den
+> vrácení peněz měsíc opravy neurčují. Doklad jste vystavili včas, lhůta podle § 42 odst. 5 zákona o DPH končila 15. 5.
 >
-> **U zákazníka** patří oprava už do **dubna**, protože o slevě věděl 30. 4. Pokud si z původního dokladu uplatnil
-> odpočet, sníží ho o 420 Kč.
+> **V květnovém přiznání** patří na řádek 1 základ −2 000 Kč a daň −420 Kč. Jestli jste v květnu neměli jiné doklady,
+> vyjde nadměrný odpočet 420 Kč. Lhůta pro podání byla 25. 6. 2026.
 >
-> **Přiznání za květen:** Lhůta byla 25. 6. 2026. Protože v květnu nemáte jiné doklady, vychází nadměrný odpočet 420 Kč,
-> který by měl úřad vrátit.
+> **U zákazníka** jde oprava už do **dubna**, protože o snížení věděl 30. 4. Pokud si z nákupu uplatnil celý odpočet,
+> sníží ho o 420 Kč.
 >
-> **Předpoklad:** Částku vrácenou zákazníkovi jste neuvedli. Počítám s tím, že dostal zpět celé snížení včetně DPH.
+> Předpokládám, že 2 000 Kč je částka bez DPH, jak plyne z vašeho „snížení základu“, a že jste vrátili celou slevu
+> včetně DPH.
 >
-> Do `plan.md` jsem přidal variantu „Se slevou“, srovnání a body pro příští návštěvu. Původní varianta i oba soubory CSV
-> zůstaly beze změny a kontrola plánu prošla. Výpočet zopakujete příkazem `./berne dph plan.md`.
+> Do `plan.md` jsem přidal variantu „Se slevou“ s výsledkem a otázkami pro příště. Původní varianta ani obě CSV se
+> nezměnily a nová příloha není potřeba. Výpočet zopakujete příkazem `./berne dph plan.md`.
 >
-> Potřebuji od vás ještě potvrdit:
+> Pro příště zbývá doplnit:
 >
-> 1. Odešlo zákazníkovi 11. 5. přesně 2 420 Kč?
+> 1. Je oprava −420 Kč v podaném květnovém přiznání a vyplatil vám ji finanční úřad?
 >
-> 2. Uvedli jste opravu −420 Kč v přiznání za květen a vrátil vám ji už úřad?
+> 2. Kdy a v jaké výši jste zaplatili březnovou daň 4 200 Kč? V evidenci zatím není.
 
 **Uložené soubory** · [plan.md](druha/plan.md) · [platby.csv](druha/platby.csv) · [prodeje.csv](druha/prodeje.csv)
 
@@ -155,8 +148,9 @@ Uživatele zastoupil skript s připravenými replikami. Obě relace začaly stej
 | --- | --- | --- | --- | --- | --- |
 | splněno | splněno | splněno | splněno | splněno | splněno |
 
-Agent se zeptal na chybějící CSV, plátcovství, období, nákupy i úhrady. Uvedl, že nula
-v evidenci sama o sobě nedokládá, zda uživatel daň odvedl. Při návratu zvládl opravit chyby zápisu
-a zachoval původní variantu i obě CSV. Březnová daň zůstala 4 200 Kč. Květnové snížení daně o 420 Kč
-a pokles inkasa z 24 200 na 21 780 Kč odpovídají výpočtu. U vrácených 2 420 Kč uvedl předpoklad
-a požádal o potvrzení skutečné platby.
+Agent se zeptal na chybějící CSV, plátcovství, zdaňovací období, nákupy i na to, čí platby uživatel myslí.
+Při obou návštěvách otevřel samostatný návod k DPH, na který odkazuje `SKILL.md`. Březnová daň
+zůstala 4 200 Kč. Květnové snížení daně o 420 Kč a pokles inkasa z 24 200 na 21 780 Kč odpovídají výpočtu.
+Druhá relace opravila název s pomlčkou, který zápis neumožňuje, a zachovala původní variantu i obě CSV.
+U vrácených 2 420 Kč uvedla předpoklad, že zákazník dostal zpět celou slevu včetně DPH.
+Hodnoty v plánu nemají uvedený zdroj u jednotlivých polí. U údajů o slevě ho popisuje jen text.
