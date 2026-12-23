@@ -131,8 +131,9 @@ Pole `kRozdeleni` a `vyplatitNejvyse` jsou volitelná. Bez nich se vyplatí veš
 
 Zadejte nezáporný `zisk` před mzdou společníka a počet měsíců `mesicu` od 1 do 12. Pro ztrátu nebo hospodářský rok
 slouží `dppo`. Příkaz `sro` najde nejvyšší rovnoměrnou měsíční mzdu, na kterou firma má včetně svých odvodů. Volitelná
-`mesicniMzda` určí částku přímo. Výstup uvádí u každé varianty hrubé mzdy, obě části pojistného, daň firmy, hrubou
-dividendu, srážku, roční osobní daň po bonusu a čistou částku.
+`mesicniMzda` určí částku přímo. Když zisk nestačí ani na minimální mzdu za plný měsíc, spočítejte samotný podíl na
+zisku s `mesicniMzda` 0. Výstup uvádí u každé varianty hrubé mzdy, obě části pojistného, daň firmy, hrubou dividendu,
+srážku, roční osobní daň po bonusu a čistou částku.
 
 Kladné `rozdilCisteho` znamená, že mzda s dividendou ze zbytku zisku vynese více. Objekt `osobni` má stejný
 formát jako v ročním přiznání. [Předpoklady srovnání](hranice-modelu.md#mzda-a-dividenda-jednočlenné-sro)

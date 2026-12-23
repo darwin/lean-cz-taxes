@@ -13,12 +13,13 @@ structure Job where
   payer : Nat
   months : List (Nat × Json)
 
-private def salary (path : String) (m : Nat) (v : Json) : Except String (Option (Nat × Json)) := do
+private def salary (path : String) (year m : Nat) (v : Json) : Except String (Option (Nat × Json)) := do
   if let some n := natValue v then
     if n == 0 then return none
     return some (m, Json.mkObj [("castka", v), ("sjednano", v)])
   let w ← inputObj s!"{path}[{m-1}]" v ["od", "do", "castka", "sjednano"]
-  let _ ← requiredAmount w "castka"
+  discard <| requiredAmount w "castka"
+  discard <| interval w (daysIn year m)
   return some (m, v.setObjVal! "sjednano" (w.field "sjednano" (w.field "castka" .null)))
 
 def jobs (p : Plan) (people : List String) : Except String (List Job) := do
@@ -34,7 +35,7 @@ def jobs (p : Plan) (people : List String) : Except String (List Job) := do
           if a.size != 12 then throw s!"{path}: uveďte dvě pololetí nebo dvanáct měsíců"
           pure a.toList
         | _ => pure (List.replicate 12 v)
-      let months ← values.zipIdx.filterMapM fun (value, i) => salary path (i+1) value
+      let months ← values.zipIdx.filterMapM fun (value, i) => salary path p.year (i+1) value
       result := (⟨who, id, index + 1, months⟩ : Job) :: result
   return result.reverse
 

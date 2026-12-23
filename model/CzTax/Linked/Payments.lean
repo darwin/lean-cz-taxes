@@ -94,6 +94,10 @@ structure Distribution where
 
 structure Payment where
   id : String
+  /-- Misto rozhodnuti ve vstupu, u jednoduche vyplaty firma. -/
+  path : String
+  /-- Jednoducha vyplata jednou castkou bez pojmenovaneho rozhodnuti. -/
+  simple : Bool
   decision : String
   amount : Int
   vote : Option PlainDate
@@ -102,6 +106,7 @@ structure Payment where
   day : Option PlainDate
   booked : Option PlainDate
   stakes : Fields
+  stakesPath : String
   roundDown : Bool
   deriving Inhabited
 
@@ -115,8 +120,9 @@ private def schedule (p : Plan) (id : String) (o : InputObj) : Except String (Li
     let recordDay ← optionalDate o "rozhodnyDen"
     if vote.isSome != pay.isSome || (vote.isNone && (approved.isSome || recordDay.isSome)) then
       throw s!"{o.path}.rozhodnutoDne: zadejte rozhodnutí a výplatu společně"
-    return [⟨s!"{id}.{p.year}.podil", "podil", ← requiredAmount o "vyplataZisku", vote, pay, approved,
-      recordDay.orElse (fun _ => vote), vote, common, false⟩]
+    return [{ id := s!"{id}.{p.year}.podil", path := o.path, simple := true, decision := "podil"
+              amount := ← requiredAmount o "vyplataZisku", vote, pay, approved, day := recordDay.orElse (fun _ => vote)
+              booked := vote, stakes := common, stakesPath := o.path ++ ".ucast.", roundDown := false }]
   if ("vyplataZisku" :: "vyplacenoDne" :: dates).any (has o) then
     throw s!"{o.path}: rozhodnutí nahrazují jednoduchou výplatu"
   let mut result : List Payment := []
@@ -127,7 +133,8 @@ private def schedule (p : Plan) (id : String) (o : InputObj) : Except String (Li
     let day := (← optionalDate d "rozhodnyDen").getD vote
     let approved ← requiredDate d "zaverkaDne"
     let booked := (← optionalDate d "zauctovanoDne").getD vote
-    let stakes ← if has d "ucast" then entries d "ucast" else pure common
+    let (stakes, stakesPath) ← if has d "ucast" then pure (← entries d "ucast", d.path ++ ".ucast.")
+      else pure (common, o.path ++ ".ucast.")
     let roundDown := has d "zaokrouhleni"
     if roundDown && d.field "zaokrouhleni" .null != .str "dolu" then throw s!"{d.path}: očekávám dolu"
     let payments ← entries d "platby"
@@ -138,8 +145,9 @@ private def schedule (p : Plan) (id : String) (o : InputObj) : Except String (Li
       let pay ← requiredDate a "den"
       if vote.year.toInt > p.year || pay.year.toInt < p.year || booked.toEpochDay.val < vote.toEpochDay.val ||
           booked.toEpochDay.val > pay.toEpochDay.val then throw s!"{a.path}: ověřte roky a datum zaúčtování"
-      result := ⟨key, decision, ← requiredAmount a "castka", some vote, some pay, some approved, some day,
-        some booked, stakes, roundDown⟩ :: result
+      result := { id := key, path := d.path, simple := false, decision, amount := ← requiredAmount a "castka"
+                  vote := some vote, pay := some pay, approved := some approved, day := some day, booked := some booked
+                  stakes, stakesPath, roundDown } :: result
   return result.reverse
 
 private def effective (path : String) (raw : Json) (person : Bool) (date : Option PlainDate) :
@@ -167,7 +175,7 @@ private def fraction (a : InputObj) (key : String) : Except String Rat := do
       let d ← requiredAmount f "jmenovatel"
       if d == 0 then throw s!"{f.path}: nulový jmenovatel"
       pure (((← requiredAmount f "citatel") : Rat) / d)
-    | _ => pure ((← centAmount a key) / 100)
+    | _ => pure ((← percentage a key) / 100)
   if value ≤ 0 || value > 1 then throw s!"{a.path}.{key}: očekávám kladný podíl nejvýše 100 %"
   return value
 
@@ -195,17 +203,16 @@ def holdingChecks (p : Plan) (o : InputObj) (id : String) : Except String Json :
 
 private def splitPayment (p : Plan) (adults : List String) (id : String) (x : Payment) :
     Except String (List Transfer × Int × Int) := do
-  let path := s!"{p.data.path}.{id}"
   if let some d := x.vote then
     if x.pay.any (·.toEpochDay.val < d.toEpochDay.val) || x.approved.any (·.toEpochDay.val > d.toEpochDay.val) ||
         x.day.any (·.toEpochDay.val > d.toEpochDay.val) then
-      throw s!"{path}.rozhodnutoDne: ověřte pořadí závěrky, rozhodnutí a výplaty"
+      throw s!"{x.path}.rozhodnutoDne: ověřte pořadí závěrky, rozhodnutí a výplaty"
   let withheldDay : Option PlainDate := do return withholdingDay (← x.approved) (← x.vote) (← x.pay)
   let mut capital : Rat := 0
   let mut shares : Rat := 0
   let mut transfers : List Transfer := []
   for (who, stake) in x.stakes do
-    let ref := path ++ ".ucast." ++ who
+    let ref := x.stakesPath ++ who
     let person := adults.contains who
     unless person || (p.list "firma").contains who || (p.list "sverenskyFond").contains who do
       throw s!"{ref}: příjemce musí být osoba s výpočtem, firma nebo fond"
@@ -217,7 +224,9 @@ private def splitPayment (p : Plan) (adults : List String) (id : String) (x : Pa
     if shares > 1 then throw s!"{ref}.podilNaZisku: součet přesahuje 100 %"
     if capital > 1 then throw s!"{ref}.podilNaKapitalu: součet přesahuje 100 %"
     let exact := x.amount * share
-    if exact.den != 1 && !x.roundDown then throw s!"{path}.vyplataZisku: doložte zaokrouhlení na celé Kč"
+    if exact.den != 1 && !x.roundDown then
+      throw (if x.simple then s!"{x.path}.vyplataZisku: podíl pro {who} nevychází v celých Kč. Výplatu zadejte v rozhodnuti se zaokrouhleni = dolu"
+        else s!"{x.path}.zaokrouhleni: podíl pro {who} nevychází v celých Kč, uveďte dolu")
     let gross := exact.floor
     let (mode, tax, info) ← if person then do
         let since ← optionalDate a "drzbaOd"
@@ -252,7 +261,9 @@ def distributions (p : Plan) (adults : List String) : Except String (List Distri
         ("prijemci", toJson (ts.map Transfer.json))]
       r := { r with schedule := r.schedule ++ [row] }
       if x.vote.all (·.year.toInt == (p.year : Int)) then
-        if x.amount > r.retained then throw s!"{o.path}.vyplataZisku přesahuje starsiZisk"
+        if x.amount > r.retained then
+          throw (if x.simple then s!"{x.path}.vyplataZisku přesahuje starsiZisk"
+            else s!"{x.path}.platby.{x.id}.castka: výplaty celkem přesahují starsiZisk")
         r := { r with retained := r.retained - x.amount + rest }
       if x.booked.all (·.year.toInt == (p.year : Int)) then r := { r with accrued := r.accrued ++ ts }
       if now then

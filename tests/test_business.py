@@ -134,6 +134,13 @@ class CompanyTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "mesicuPrijmu: očekávám 1 až 12"):
                 company(990000, mesicuPrijmu=months)
 
+    def test_profit_below_minimum_wage(self):
+        with self.assertRaisesRegex(ValueError, "zadejte mesicniMzda 0"):
+            run_model(dict(rok=2026, zisk=300000), "sro")
+        with self.assertRaisesRegex(ValueError, "mesicniMzda: minimální mzda za plný měsíc činí 22400"):
+            run_model(dict(rok=2026, zisk=300000, mesicniMzda=10000), "sro")
+        self.assertEqual(run_model(dict(rok=2026, zisk=300000, mesicniMzda=0), "sro")["dividenda"]["net"], 201450)
+
     def test_loss(self):
         oldest = {**term(2021), "poradi": 5, "stanovena": 5000, "pouzito": 2000, "pozadovano": 4500}
         other = {**oldest, **term(2025), "poradi": 1, "zmena": {"hlasy": 26, "stejnaCinnost": 80}}

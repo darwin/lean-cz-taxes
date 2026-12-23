@@ -580,6 +580,35 @@ class LinkedTests(ScenarioCase):
         group, = linked.calculate(plan, "dan", ["hana"], False)["skupiny"]
         self.assertEqual((group["platne"], group["nepripustne"], group["nejlepsi"]), (1, 1, ["Test 2"]))
 
+    def test_payout_errors_name_entered_field(self):
+        simple = payout_plan(a=(33, 100))
+        fields = simple["varianty"][0]["udaje"]["a"]
+        fields["vyplataZisku"] = 10
+        with self.assertRaisesRegex(ValueError, r"a\.vyplataZisku: podíl pro ja nevychází .* v rozhodnuti"):
+            compute(simple)
+        fields["vyplataZisku"] = 200
+        with self.assertRaisesRegex(ValueError, r"a\.vyplataZisku přesahuje"):
+            compute(simple)
+        del fields["vyplataZisku"]
+        decision = dict(zaverkaDne="2026-05-01", rozhodnutoDne="2026-06-01", platby=dict(leto=dict(den="2026-07-01", castka=10)))
+        fields["rozhodnuti"] = dict(rok=decision)
+        with self.assertRaisesRegex(ValueError, r"a\.rozhodnuti\.rok\.zaokrouhleni: podíl pro ja"):
+            compute(simple)
+        decision["platby"]["leto"]["castka"] = 200
+        with self.assertRaisesRegex(ValueError, r"a\.rozhodnuti\.rok\.platby\.leto\.castka: výplaty celkem přesahují"):
+            compute(simple)
+        fields["ucast"]["ja"]["podilNaZisku"] = 33.333
+        with self.assertRaisesRegex(ValueError, "podilNaZisku vyžaduje přesnost nejvýše na setiny procenta"):
+            compute(simple)
+
+    def test_wage_error_names_company_field(self):
+        plan = payout_plan(a=(100, 0))
+        values = plan["varianty"][0]["udaje"]
+        values["ja"]["prohlaseniU"] = "a"
+        values["a"]["mzda"] = dict(ja=[dict(od=20, do=10, castka=1000)] + [30000] * 11)
+        with self.assertRaisesRegex(ValueError, r"a\.mzda\.ja\[0\]: od a do mají být dny 1 až 31"):
+            compute(plan)
+
     def test_summary(self):
         args = ("spocitej", EXAMPLES / "dite.md", "--subjekt", "rodina", "--json")
         result = json.loads(self.cli(*args, "--souhrn"))

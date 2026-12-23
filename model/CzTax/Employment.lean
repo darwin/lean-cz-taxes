@@ -87,13 +87,14 @@ private def monthNumber (a : InputObj) : Except String Nat := do
   unless 1 ≤ m && m ≤ 12 do throw s!"{a.path}.mesic musí být 1 až 12"
   return m
 
-private def daysIn (p : Params) (m : Nat) : Nat :=
-  (CzLaw.DanovyRad.Deadlines.monthDay p.year m 31).day.val.toNat
+def daysIn (year m : Nat) : Nat :=
+  (CzLaw.DanovyRad.Deadlines.monthDay year m 31).day.val.toNat
 
-private def interval (a : InputObj) (limit : Nat) : Except String (List Nat) := do
+/-- Dny trvani v mesici podle poli `od` a `do`. -/
+def interval (a : InputObj) (limit : Nat) : Except String (List Nat) := do
   let first := ((← optionalAmount a "od").getD 1).toNat
   let last := ((← optionalAmount a "do").getD limit).toNat
-  if first < 1 || first > last || last > limit then throw s!"{a.path}: neplatné dny trvání"
+  if first < 1 || first > last || last > limit then throw s!"{a.path}: od a do mají být dny 1 až {limit} v tomto pořadí"
   return List.range' first (last - first + 1)
 
 private def items (a : InputObj) : Except String (List Component) := do
@@ -139,7 +140,7 @@ private def parseJobs (p : Params) (a : InputObj) : Except String (List Job) := 
       | _, _ => optionalAmount x "sjednano"
     let j : Job := {
       payer := some (← requiredAmount x "platce").toNat, contract := (← requiredAmount x "vztah").toNat,
-      month, ended, kind, agreed, days := ← if ended.isSome then pure [] else interval x (daysIn p month),
+      month, ended, kind, agreed, days := ← if ended.isSome then pure [] else interval x (daysIn p.year month),
       signed := ← requiredFlag x "prohlaseni", claim := ← flag x "slevy",
       personal := ← parsePersonal p x true, items := ← items x }
     if (j.claim && !j.signed) || (!j.claim && (x.fields.get? "osobni").isSome) then
@@ -158,13 +159,13 @@ private def parseJobs (p : Params) (a : InputObj) : Except String (List Job) := 
   return jobs.reverse
 
 private def coverage (p : Params) (a j : InputObj) : Except String (List Coverage) := do
-  let mut cs := (List.range' 1 12).map fun m => ({ month := m, days := daysIn p m } : Coverage)
+  let mut cs := (List.range' 1 12).map fun m => ({ month := m, days := daysIn p.year m } : Coverage)
   let mut seen := []
   for x in ← a.entries "zdravotni" ["mesic", "presPlatce", "prekazkaZamestnavatele", "osvcMinimum", "doby"] do
     let month ← monthNumber x
     if seen.contains month then throw s!"{x.path}: měsíc zadán dvakrát"
     seen := month :: seen
-    let days := daysIn p month
+    let days := daysIn p.year month
     let mut excluded := []
     let mut state := []
     for period in ← x.entries "doby" ["od", "do", "duvod"] do
@@ -198,13 +199,13 @@ def Employment.base (e : Employment) := (e.insurance.map (·.socialCharged)).sum
 def Employment.jobMonths (e : Employment) (p : Params) : List (Fin 12) :=
   (List.finRange 12).filter fun m =>
     let rows := e.insurance.filter (·.month == m.val + 1)
-    (rows.flatMap (·.covered)).eraseDups.length == daysIn p (m.val + 1) &&
+    (rows.flatMap (·.covered)).eraseDups.length == daysIn p.year (m.val + 1) &&
       (rows.map (·.health.base)).sum ≥ p.minimumWage
 
 private def legacyEmployment (p : Params) (j : InputObj) : Except String Employment := do
   let wages ← parseWages p j
   let agreements ← parseAgreements p j wages
-  let days (m : Nat) := List.range' 1 (daysIn p m)
+  let days (m : Nat) := List.range' 1 (daysIn p.year m)
   let regular : List Job := wages.map fun w =>
     { payer := w.payer, contract := 0, month := w.month, days := days w.month, kind := .regular,
       agreed := none, insuredSalary := true, signed := w.signed, claim := w.signed, personal := w.personal,
@@ -216,7 +217,7 @@ private def legacyEmployment (p : Params) (j : InputObj) : Except String Employm
   let gs := groups p (earnings p (regular ++ dpp))
   let coverage : List Coverage := (gs.map (·.month)).eraseDups.map fun m =>
     let w := wages.find? (·.month == m)
-    { month := m, days := daysIn p m, legacy := some ((w.map (·.healthTopUp)).getD .none) }
+    { month := m, days := daysIn p.year m, legacy := some ((w.map (·.healthTopUp)).getD .none) }
   let insurance ← coverage.mapM (contributions p gs)
   return { wages, agreements, coverage, insurance := insurance.flatten }
 

@@ -2038,7 +2038,7 @@ class CommandLineTests(unittest.TestCase):
         for variant, message in (
                 (dict(separate, zapocetZahranicniDane=[item(1, income=100001)]), "příjmy v samostatném základu přesahují"),
                 (dict(separate, zapocetZahranicniDane=[item(1), item(1)]), "stát US je v základu samostatny uveden dvakrát"),
-                (dict(separate, zapocetZahranicniDane=[item(1, rate=101)]), "sazbaSmlouvy musí být procento 0 až 100"),
+                (dict(separate, zapocetZahranicniDane=[item(1, rate=101)]), "sazbaSmlouvy: očekávám 0 až 100 %"),
                 (dict(separate, zapocetZahranicniDane=[item(1, base="jiny")]), "zaklad musí být obecny nebo samostatny"),
                 ({"osvc": {"zivnost": 800000}, "pausalniRezim": {"pasmo": 1}, "zapocetZahranicniDane": [item(1, "obecny")]},
                  "zapocetZahranicniDane je určen pro běžný režim")):

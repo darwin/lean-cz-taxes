@@ -127,10 +127,9 @@ def entry (t : Term) (a : InputObj) : Except String Entry := do
 
 def changed (a : InputObj) : Except String Bool := do
   let x ← a.object "zmena" ["kapital", "hlasy", "ovladnuti", "stejnaCinnost"]
-  let capital ← centAmount x "kapital"
-  let votes ← centAmount x "hlasy"
-  let same ← if (x.fields.get? "stejnaCinnost").isSome then some <$> centAmount x "stejnaCinnost" else pure none
-  if capital > 100 || votes > 100 || same.any (· > 100) then throw s!"{x.path}: očekávám procenta 0 až 100"
+  let capital ← percentage x "kapital"
+  let votes ← percentage x "hlasy"
+  let same ← if (x.fields.get? "stejnaCinnost").isSome then some <$> percentage x "stejnaCinnost" else pure none
   return continuity ⟨capital, votes, ← flag x "ovladnuti", same⟩
 
 def lossKeys := ["od", "do", "poradi", "pozadovano", "zmena"]
@@ -194,7 +193,7 @@ private def filingMode (a : InputObj) (key : String) (fallback : Filing) : Excep
 def settlement (t : Term) (a : InputObj) (r : Assessment) : Except String Json := do
   let mode ← filingMode a "podani" .ordinary
   let submitted ← optionalDate a "podano"
-  if submitted.any (·.toEpochDay.val ≤ t.finish.toEpochDay.val) then throw "$.podano musí být po konci období"
+  if submitted.any (·.toEpochDay.val ≤ t.finish.toEpochDay.val) then throw s!"{a.path}.podano musí být po konci období"
   let deadline := filing t mode submitted
   let nextStart := t.finish.addDays 1
   let following : Term := ⟨nextStart, (nextStart.addMonthsClip 12).addDays (-1)⟩
@@ -224,7 +223,7 @@ def settlement (t : Term) (a : InputObj) (r : Assessment) : Except String Json :
 def lossesJson (t : Term) (a : InputObj) (options : Policy) (r : Assessment) : Except String Json := do
   let used := forward (max r.adjusted 0) options.losses
   let assessed ← optionalAmount a "stanovenaZtrata"
-  if assessed.any (· > r.loss.ceil) then throw "$.stanovenaZtrata přesahuje vzniklou ztrátu"
+  if assessed.any (· > r.loss.ceil) then throw s!"{a.path}.stanovenaZtrata přesahuje vzniklou ztrátu"
   let waived ← flag a "vzdani"
   let previous ← (← a.entries "zpet" (lossKeys ++ ["zaklad"])).mapM fun x => do
     let (period, distance) ← origin t x
@@ -234,13 +233,13 @@ def lossesJson (t : Term) (a : InputObj) (options : Policy) (r : Assessment) : E
   uniqueIds a.path (previous.map fun x => toString x.term.finish)
   uniqueIds a.path (previous.map fun x => toString x.distance)
   let together ← flag a "soucasne"
-  if together && previous.isEmpty then throw "$.soucasne vyžaduje zpětné uplatnění"
+  if together && previous.isEmpty then throw s!"{a.path}.soucasne vyžaduje zpětné uplatnění"
   if !previous.isEmpty && assessed.isNone && !together then
-    throw "$.zpet vyžaduje stanovenou ztrátu nebo souběžné podání"
+    throw s!"{a.path}.zpet vyžaduje stanovenou ztrátu nebo souběžné podání"
   let amounts := backward (min backwardLimit (assessed.getD 0)) previous
   let backwardRows ← (previous.zip amounts).mapM fun (x, amount) => do
     let some params := CzLaw.Zdp.Dpfo.Params.ofYear? x.term.start.year.toInt.toNat
-      | throw "$.zpet: nepodporované období pro přepočet daně"
+      | throw s!"{a.path}.zpet: nepodporované období pro přepočet daně"
     let reduction := corporateTax x.capacity params.period - corporateTax (x.capacity - amount) params.period
     return Json.mkObj [
       ("obdobi", periodJson x.term), ("pozadovano", toJson x.request), ("uplatneno", toJson amount),

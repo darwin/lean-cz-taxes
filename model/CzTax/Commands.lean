@@ -164,10 +164,13 @@ def companyCommand (data : Json) : Except String String := do
   let months ← monthsPaid j "mesicu"
   if months == 0 then throw "$.mesicu musí být 1 až 12"
   let affordable := CzLaw.Zdp.Dppo.affordableWage p months profit.toNat
-  let wage := (← optionalAmount j "mesicniMzda").getD affordable
+  let entered ← optionalAmount j "mesicniMzda"
+  let wage := entered.getD affordable
   -- Vyslovne zadana nulova mzda znamena samou dividendu i ve mzdove vetvi.
-  let explicitZero := (j.fields.get? "mesicniMzda").isSome && wage == 0
-  if wage < p.minimumWage && !explicitZero then throw "rozpočet nebo zadaná mzda nedosahuje minimální mzdy za plný měsíc"
+  let explicitZero := entered == some 0
+  if wage < p.minimumWage && !explicitZero then
+    throw (if entered.isSome then s!"$.mesicniMzda: minimální mzda za plný měsíc činí {p.minimumWage} Kč"
+      else "$.zisk nestačí na minimální mzdu za plný měsíc. Pro samotný podíl na zisku zadejte mesicniMzda 0")
   let pay := if explicitZero then {} else CzLaw.Zdp.Dppo.payroll p months wage
   if profit < pay.cost then throw "mzda a odvody firmy převyšují zisk"
   let person ← parsePersonal p j

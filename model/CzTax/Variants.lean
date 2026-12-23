@@ -34,8 +34,8 @@ def parseForeign (j : InputObj) : Except String (List CreditSource × List Credi
     if state.isEmpty then throw s!"{a.path}.stat musí být neprázdný"
     if seen.contains (state, base) then throw s!"{a.path}: stát {state} je v základu {base} uveden dvakrát"
     seen := (state, base) :: seen
-    let rate ← centAmount a "sazbaSmlouvy"
-    if (a.fields.get? "sazbaSmlouvy").isNone || rate > 100 then throw s!"{a.path}.sazbaSmlouvy musí být procento 0 až 100"
+    let rate ← percentage a "sazbaSmlouvy"
+    if (a.fields.get? "sazbaSmlouvy").isNone then throw s!"{a.path}.sazbaSmlouvy: chybí procento"
     let f : CreditSource := {
       state, index := i, income := ← creditAmount a "prijem",
       taxPaid := ← creditAmount a "dan", treatyRatePct := rate

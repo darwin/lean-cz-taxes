@@ -104,13 +104,23 @@ def expenses (o : InputObj) : Except String (ExpenseMode × Int) := do
     throw s!"{o.path}.skutecneVydaje je povinné při volbě skutecne"
   return (mode, ← num o "skutecneVydaje")
 
-/-- Presna castka v Kc s nejvyse dvema nenulovymi desetinnymi misty. -/
-def centAmount (o : InputObj) (key : String) : Except String Rat := do
-  let .num n := o.field key (toJson (0 : Nat)) | throw s!"{o.path}.{key} musí být částka v Kč"
-  let some cents := wholeValue (n.mantissa * 100) n.exponent
-    | throw s!"{o.path}.{key} vyžaduje přesnost nejvýše na haléře"
-  if cents < 0 then throw s!"{o.path}.{key} musí být nezáporné"
-  return (cents : Rat) / 100
+/-- Nezaporne cislo s nejvyse dvema nenulovymi desetinnymi misty. -/
+private def hundredths (o : InputObj) (key unit finest : String) : Except String Rat := do
+  let .num n := o.field key (toJson (0 : Nat)) | throw s!"{o.path}.{key} musí být {unit}"
+  let some units := wholeValue (n.mantissa * 100) n.exponent
+    | throw s!"{o.path}.{key} vyžaduje přesnost nejvýše na {finest}"
+  if units < 0 then throw s!"{o.path}.{key} musí být nezáporné"
+  return (units : Rat) / 100
+
+/-- Presna castka v Kc na halere. -/
+def centAmount (o : InputObj) (key : String) : Except String Rat :=
+  hundredths o key "částka v Kč" "haléře"
+
+/-- Podil nebo sazba v procentech na setiny, nejvyse 100 %. -/
+def percentage (o : InputObj) (key : String) : Except String Rat := do
+  let value ← hundredths o key "číslo v procentech" "setiny procenta"
+  if value > 100 then throw s!"{o.path}.{key}: očekávám 0 až 100 %"
+  return value
 
 /-- Castka v Kc jako cislo JSON, halere na dve desetinna mista. -/
 def amountJson (x : Rat) : Json :=
@@ -135,8 +145,12 @@ def exchangeRate (a : InputObj) (currency : String) (units : Int := 1) : Except 
 def checkConversion (path : String) (value : Rat) (confirmed : Int) : Except String Unit := do
   if confirmed != value.floor && confirmed != value.ceil then throw s!"{path}: částka neodpovídá kurzu"
 
+/-- Pole bez hodnoty odlisime od hodnoty v jinem tvaru. -/
+private def unexpected (o : InputObj) (key expected : String) : String :=
+  s!"{o.path}.{key}" ++ (if (o.fields.get? key).isNone then ": chybí " else " musí být ") ++ expected
+
 def requiredDate (a : InputObj) (key : String) : Except String Std.Time.PlainDate := do
-  let .str text := a.field key .null | throw s!"{a.path}.{key} musí být datum RRRR-MM-DD"
+  let .str text := a.field key .null | throw (unexpected a key "datum RRRR-MM-DD")
   let d ← Std.Time.PlainDate.fromLeanDateString text |>.mapError fun _ => s!"{a.path}.{key}: neplatné datum"
   if toString d != text then throw s!"{a.path}.{key} musí být datum RRRR-MM-DD"
   return d
@@ -477,7 +491,7 @@ def InputObj.entries (o : InputObj) (key : String) (keys : List String) : Except
   xs.toList.zipIdx.mapM fun (x, i) => inputObj s!"{o.path}.{key}[{i}]" x keys
 
 def requiredText (o : InputObj) (key : String) : Except String String := do
-  let .str value := o.field key .null | throw s!"{o.path}.{key} musí být text"
+  let .str value := o.field key .null | throw (unexpected o key "text")
   if value.trimAscii.isEmpty then throw s!"{o.path}.{key} nesmí být prázdné"
   return value.trimAscii.toString
 

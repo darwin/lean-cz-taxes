@@ -43,6 +43,8 @@
 
 - Když by firma skončila ve ztrátě, [srovnání OSVČ a s.r.o.](doc/plany.md#osvč-nebo-sro) napíše, proč výplata z firmy
   v tabulce chybí.
+- Chyby výplat, měsíčních mezd a polí v procentech jmenují pole, které je třeba opravit. Příkaz `sro` při nízkém zisku
+  poradí, jak spočítat samotný podíl.
 - Příkaz `roky` nad evidencí DPH rovnou odkáže na `dph`. U platby v CSV bez dokladu výpis řekne, které sloupce vyplnit.
 - [Kontrola kontraktů](doc/kontrakty.md) ukáže u vynechané pozice buňku, kterou je třeba opravit, a pole pod názvem ze
   scénáře. Poplatek s překlepem v ID události už nehlásí chybějící kontrakt.
