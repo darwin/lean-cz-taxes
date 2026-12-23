@@ -117,7 +117,7 @@ def crossing(series, variant, boundary, limit=10 ** 10):
             series.load(point(o) for o in offsets)
         except ValueError as error:
             # Sledujeme cestu a jmeno pole, ne ceske zneni hlaseni.
-            if ".pojistne: duchodovyUrcenyZaklad " not in str(error):
+            if ".pojistne.duchodovyUrcenyZaklad " not in str(error):
                 raise
             if len(offsets) == 1:
                 return lo, offsets[0], True

@@ -157,7 +157,7 @@ def Cache.add (cache : Cache) (params : Params) (forms : Bool) (a : Annual)
   let some item := columns[column]? | throw s!"{path}: chybí poplatník"
   let audit := broker.map fun b => b.audit.setObjVal! "tokPodleVypisu" b.flow.json
   let v := { item with name := id, broker := audit }
-  let r ← (v.assess params).mapError fun e => s!"{path}.pojistne: {e}"
+  let r ← (v.assess params).mapError fun e => s!"{path}.{e}"
   let i := cache.assessed.size
   return (⟨cache.indices.insert key i, cache.assessed.push r, cache.inputs.push data⟩, i, r)
 

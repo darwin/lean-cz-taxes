@@ -10,7 +10,7 @@ open Lean CzLaw.Zdp.Dpfo CzViews.Zdp.Dpfo.Derivatives
 def assessAnnual (value : Json) (mode : ViewInput.Mode := .single) :
     Except String (Params × List Assessment × Json) := do
   let (p, vs, input) ← parseWithViews value mode
-  let assessed ← vs.zipIdx.mapM fun (v, i) => (v.assess p).mapError fun e => s!"$.varianty[{i}].pojistne: {e}"
+  let assessed ← vs.mapM fun v => (v.assess p).mapError fun e => s!"{v.path}.{e}"
   return (p, assessed, input)
 
 /-- I mimo pokryta obdobi vyzadujeme uplne skupiny. Zadnou hypotezu pritom neaplikujeme. -/

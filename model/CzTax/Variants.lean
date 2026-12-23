@@ -110,7 +110,7 @@ def parseVariant (p : Params) (j : InputObj) (fallback : String) (mode : ViewInp
   if detailed && (concurrent.any (· != overlap) || (signed == some false && declared)) then
     throw s!"{filing.path}: nesouhlasí s pracovními vztahy"
   return {
-    name, input := .obj j.fields, view := view.map (·.record), separateIncome, foreignGeneral, foreignSeparate, properties := ← parsePropertySales p j, taxpayer, flow,
+    name, path := j.path, input := .obj j.fields, view := view.map (·.record), separateIncome, foreignGeneral, foreignSeparate, properties := ← parsePropertySales p j, taxpayer, flow,
     premiums, flat, payments, employment := work
     includeWithholding
     concurrent := if detailed then some overlap else concurrent

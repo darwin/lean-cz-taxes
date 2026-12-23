@@ -97,17 +97,23 @@ def filingLabel (p : Params) (a : Assessment) : String := Id.run do
 
 def Variant.generalRatio (v : Variant) : Rat → Rat := if v.forms then roundedRatio else id
 
-/-- § 7a: vysledek testu rozhodne mezi castkami pasma a beznym priznanim s obema prehledy. -/
+/-- § 38b: z prijmu varianty uz nekdo dan nebo zalohu srazil, predepise se proto i mala dan. -/
+def Variant.collected (v : Variant) (p : Params) : Bool :=
+  v.taxpayer.withheld || v.payments.any (·.withheld > 0) ||
+    (v.includeWithholding && ((v.agreements.map (·.withheld p)).sum + (v.wages.map (·.withheld p)).sum > 0))
+
+/-- § 7a: vysledek testu rozhodne mezi castkami pasma a beznym priznanim s obema prehledy.
+Chyba zacina polem, kteremu patri, misto poplatnika ve vstupu doplni volajici. -/
 def Variant.assess (v : Variant) (p : Params) : Except String Assessment := do
   let assessPension (year : ActivityYear) := do
     let eligible := v.premiums.retirementMonths.getD 0
-    if eligible > 0 && p.period.year ≤ 2024 then throw "starobniDuchodMesicu: sleva na pojistném platí až od roku 2025"
-    if year.worked < eligible then throw "starobniDuchodMesicu přesahuje počet měsíců výkonu"
+    if eligible > 0 && p.period.year ≤ 2024 then throw "pojistne.starobniDuchodMesicu: sleva na pojistném platí až od roku 2025"
+    if year.worked < eligible then throw "pojistne.starobniDuchodMesicu přesahuje počet měsíců výkonu"
     let some r := CzLaw.SocialniPojistne.Osvc.computeYear p year v.taxpayer v.premiums.startHistory v.premiums.employeeBase eligible
       (if v.premiums.choices == {} then none else some v.premiums.choices)
       | throw (if v.premiums.choices.chosenBase.isSome then
-          "duchodovyUrcenyZaklad vyžaduje účast na pojištění a částku od povinného základu do ročního maxima"
-        else "nenulový dílčí základ § 7 nelze rozdělit bez započteného měsíce pro § 10 nebo § 5b")
+          "pojistne.duchodovyUrcenyZaklad vyžaduje účast na pojištění a částku od povinného základu do ročního maxima"
+        else "pojistne: nenulový dílčí základ § 7 nelze rozdělit bez započteného měsíce pro § 10 nebo § 5b")
     let relief := CzLaw.SocialniPojistne.Osvc.pandemicReduction p v.premiums.reliefMain v.premiums.reliefSecondary r.premium
     pure (year, { r with relief, premium := r.premium - relief })
   let withheld := if v.agreements.isEmpty then none else some (v.agreements.map (·.withheld p)).sum
@@ -122,14 +128,14 @@ def Variant.assess (v : Variant) (p : Params) : Except String Assessment := do
   let credited := !(v.foreignGeneral.isEmpty && v.foreignSeparate.isEmpty)
   if let some f := v.flat then
     if credited then throw "zapocetZahranicniDane je určen pro běžný režim"
-    if v.premiums.healthSchedule.isSome then throw "zdravotniZalohy jsou určeny pro běžný režim po celý rok"
-    if v.premiums.pensionSchedule.isSome then throw "duchodoveZalohy jsou určeny pro běžný režim po celý rok"
+    if v.premiums.healthSchedule.isSome then throw "pojistne.zdravotniZalohy jsou určeny pro běžný režim po celý rok"
+    if v.premiums.pensionSchedule.isSome then throw "pojistne.duchodoveZalohy jsou určeny pro běžný režim po celý rok"
     let flat := Zdp.PausalniRezim.compute p f.chosen f.months
       { v.forIncomeTests with employment := v.taxpayer.employment + agreementWages v.agreements false p } f.notified f.surcharge
     let surcharge := if f.surcharge then CzLaw.Zdp.PausalniRezim.surchargeTotal f.months else 0
-    if flat.amounts.isSome && v.premiums.choices != {} then throw "důchodové volby jsou určeny pro běžný režim"
+    if flat.amounts.isSome && v.premiums.choices != {} then throw "pojistne: důchodové volby jsou určeny pro běžný režim"
     if flat.amounts.isSome && v.taxpayer.selfEmployed.transition.isSome then
-      throw "osvc.prechod patří do roku před změnou, ne do roku s dani rovnou paušální dani"
+      throw "osvc.prechod patří do roku před změnou, ne do roku s daní rovnou paušální dani"
     if flat.amounts.isSome then return { variant := v, flat := some flat, agreementTax := withheld, wageTax := wageWithheld }
     -- MODEL: [failed-default.main] bez udaju pro prehled predpokladame hlavni cinnost v mesicich rezimu a zadne vyloucene mesice.
     let (year, pension) ← assessPension (v.premiums.pension.getD (.single .main { worked := f.months }))
@@ -141,7 +147,7 @@ def Variant.assess (v : Variant) (p : Params) : Except String Assessment := do
       variant := v, flat := some flat, agreementTax, wageTax, tax := some r.tax, pension := some (year, r.pension)
       health := some (CzLaw.ZdravotniPojistne.Osvc.minimumMultiple, r.health), balances := r.balances, taxBalance := r.balances.map (·.tax) }
   if v.premiums.retirementMonths.isSome && v.premiums.pension.isNone then
-    throw "starobniDuchodMesicu vyžaduje měsíce důchodového pojištění"
+    throw "pojistne.starobniDuchodMesicu vyžaduje měsíce důchodového pojištění"
   let withPayments := { taxInput with withheld := taxInput.withheld || v.payments.any (·.withheld > 0) }
   let c := computeCredited p withPayments v.separateIncome
     (v.foreignGeneral.map (·.toForeignIncome)) (v.foreignSeparate.map (·.toForeignIncome))

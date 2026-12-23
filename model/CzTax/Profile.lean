@@ -256,6 +256,8 @@ structure CreditSource extends GeneralSource where
 
 structure Variant where
   name : String
+  /-- Misto zadani poplatnika ve vstupu, u spolupracujici osoby v bloku spoluprace. -/
+  path : String
   input : Json
   view : Option ViewInput.Record := none
   broker : Option Json := none

@@ -362,6 +362,20 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(employee["prijemManzela"]["rozdil"]["odvody"], 24840)
         self.assertIn("| § 4 odst. 1 písm. t) | mez  | 100 000 |", self.tool("reserves.py", example, "--varianta", "7"))
 
+    def test_assessment_errors_name_entered_field(self):
+        """Chyba rocniho vypoctu ukaze pole a variantu ze zadani, i kdyz spoluprace prida sloupec."""
+        chosen = {"osvc": {"zivnost": 500000}, "pojistne": {"duchodoveHlavniMesicu": 12, "duchodovyUrcenyZaklad": 1}}
+        couple = {"osvc": {"zivnost": 500000}, "spoluprace": {"podilProcent": 30, "mesicu": 12, "manzel": {}}}
+        credit = {"stat": "US", "prijem": 1, "dan": 1, "sazbaSmlouvy": 15, "zaklad": "obecny"}
+        flat = {"osvc": {"zivnost": 800000}, "pausalniRezim": {"pasmo": 1}, "zapocetZahranicniDane": [credit]}
+        spouse = dict(couple, spoluprace=dict(couple["spoluprace"], manzel=chosen))
+        for variants, place in (
+                ([couple, chosen], "$.varianty[1].pojistne.duchodovyUrcenyZaklad vyžaduje"),
+                ([spouse], "$.varianty[0].spoluprace.manzel.pojistne.duchodovyUrcenyZaklad vyžaduje"),
+                ([couple, flat], "$.varianty[1].zapocetZahranicniDane je určen pro běžný režim")):
+            with self.subTest(place=place):
+                self.assert_error(self.calculate({"varianty": variants}), 1, "chyba: " + place)
+
     def test_reserves_cents(self):
         def scenario(total, separate):
             sales = {"cpPrijmy": 80000 if separate else float(total), "cpNaklady": 50000}
@@ -1733,8 +1747,8 @@ class CommandLineTests(unittest.TestCase):
         def chosen(base, **extra):
             return {"osvc": {"zivnost": 1500000, "vydaje": "pausal"},
                     "pojistne": dict({"duchodoveHlavniMesicu": 12, "duchodovyUrcenyZaklad": base}, **extra)}
-        limit = "duchodovyUrcenyZaklad vyžaduje účast na pojištění a částku od povinného základu do ročního maxima"
-        self.assert_error(self.calculate({"varianty": [chosen(329999)]}), 1, "$.varianty[0].pojistne: " + limit)
+        limit = "pojistne.duchodovyUrcenyZaklad vyžaduje účast na pojištění a částku od povinného základu do ročního maxima"
+        self.assert_error(self.calculate({"varianty": [chosen(329999)]}), 1, "$.varianty[0]." + limit)
         self.assert_error(self.calculate({"varianty": [chosen(2350417)]}), 1, limit)
         rows = self.table(chosen(330000), chosen(2350416))
         self.assertEqual(rows["duchodove: navic proti povinnemu"], ["0", "589 962"])
