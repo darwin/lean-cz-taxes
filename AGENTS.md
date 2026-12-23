@@ -121,7 +121,7 @@ Scope je oblast repa, ne typ změny.
   | `rad` | témata v `model/CzLaw/DanovyRad/` |
   | `zdravotni` | témata v `model/CzLaw/ZdravotniPojistne/` (OSVČ, zaměstnanci a OBZP) |
   | `socialni` | témata v `model/CzLaw/SocialniPojistne/` (OSVČ, zaměstnanci a účast na pojištění) |
-  | `law` | společné moduly `model/CzLaw/Basic.lean`, `model/CzLaw/Quote.lean`, kořen `model/CzLaw.lean` |
+  | `law` | společné moduly `model/CzLaw/Basic.lean`, `model/CzLaw/Quote.lean`, kořen `model/CzLaw.lean` a zdaňovací období doplněná napříč předpisy |
   | `formulare` | korekce podle úředních formulářů v `model/CzFixes/Formulare/`, jejich doklady a ověření |
   | `cli` | uživatelské rozhraní příkazů `berne` a `berne-model`, vstup, diagnostika a výstup |
   | `tools` | skripty v `tools/` |
