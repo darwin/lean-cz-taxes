@@ -1,3 +1,4 @@
+import CzLaw.Zdp.Mzdy.Remittance
 import CzLaw.Zdp.Mzdy.Settlement
 
 namespace CzLaw.Zdp.Mzdy
@@ -49,6 +50,49 @@ private def discountQuotes : List Quote := [
   ⟨.effectiveFrom "2026-01-01" .rule, [``employerRelief], "sb-1992-589_2026-11-01", "norma/par_7c/odst_1",
     "Slevu na pojistném odečte zaměstnavatel z částky pojistného stanoveného podle § 5a a § 7 odst. 1 písm. a) až c)"⟩
 ]
+
+/-- § 6 odst. 4, § 35d odst. 5, § 38d a § 38h, od roku 2027 § 38ha a § 38hb: mesicni odvod dane ze mzdy. -/
+private def remittanceQuotes : List Quote := [
+  ⟨.ruleFor 2020, [``monthlyWithholding], "sb-1992-586_2020-11-03", "norma/cast_1/par_6/odst_4",
+    "jsou po zvýšení podle odstavce 12 samostatným základem daně pro zdanění daní vybíranou srážkou podle zvláštní sazby daně"⟩,
+  ⟨.effectiveBetween "2021-01-01" "2026-12-31" .rule, [``monthlyWithholding], "sb-1992-586_2026-08-01", "norma/cast_1/par_6/odst_4",
+    "jsou samostatným základem daně pro zdanění daní vybíranou srážkou podle zvláštní sazby daně"⟩,
+  ⟨.effectiveFrom "2027-01-01" .rule, [``monthlyWithholding, ``monthlyAdvances], "sb-1992-586_2027-01-01", "norma/cast_1/par_6/odst_4",
+    "jsou samostatným základem pro výpočet zálohy na daň z příjmů fyzických osob ze závislé činnosti sazbou zálohy podle § 38h"⟩,
+  ⟨.effectiveBetween "2020-01-01" "2026-03-31" .rule, [``monthlyAdvances, ``wageAdvanceDue], "sb-1992-586_2025-10-01", "norma/cast_4/par_38h/odst_10",
+    "Plátce daně je povinen odvést úhrn sražených záloh nebo úhrn částek, které měly být jako zálohy na daň sraženy, nejpozději do 20. dne kalendářního měsíce, v němž povinnost srazit zálohy vznikla."⟩,
+  ⟨.effectiveBetween "2026-04-01" "2026-12-31" .rule, [``monthlyAdvances, ``wageAdvanceDue], "sb-1992-586_2026-08-01", "norma/cast_4/hlava_2/par_38h/odst_10",
+    "Plátce daně je povinen odvést úhrn sražených záloh nebo úhrn částek, které měly být jako zálohy na daň sraženy, nejpozději do 20. dne kalendářního měsíce, v němž povinnost srazit zálohy vznikla."⟩,
+  ⟨.effectiveBetween "2020-01-01" "2026-03-31" .excluded, [``wageAdvanceDue], "sb-1992-586_2025-10-01", "norma/cast_4/par_38h/odst_10",
+    "Správce daně může stanovit lhůtu pro odvod záloh jinak"⟩,
+  ⟨.effectiveFrom "2027-01-01" .rule, [``monthlyAdvances], "sb-1992-586_2027-01-01", "norma/cast_4/hlava_2/par_38ha/odst_4",
+    "Výše zálohy tvrzené v hlášení k záloze je dána úhrnem tvrzených záloh připadajících na jednotlivé poplatníky."⟩,
+  ⟨.rule, [``wageAdvanceDue], "sb-1992-586_2027-01-01", "norma/cast_4/hlava_2/par_38h/odst_7",
+    "Provádí-li plátce zúčtování mezd měsíčně nebo pravidelně za delší časové období, je povinen srazit zálohu při zúčtování mzdy."⟩,
+  ⟨.effectiveFrom "2027-01-01" .rule, [``wageAdvanceDue], "sb-1992-586_2027-01-01", "norma/cast_4/hlava_2/par_38hb/frag_1233948629",
+    "Záloha odváděná plátcem daně je splatná v poslední den lhůty stanovené pro podání hlášení k záloze."⟩,
+  ⟨.effectiveFrom "2027-01-01" .rule, [``wageAdvanceDue], "sb-1992-586_2027-01-01", "norma/cast_4/hlava_2/par_38ha/odst_2",
+    "Hlášení k záloze je možné podat pouze prostřednictvím jednotného měsíčního hlášení podle zákona upravujícího jednotné měsíční hlášení zaměstnavatele."⟩,
+  ⟨.effectiveFrom "2027-01-01" .rule, [``wageAdvanceDue], "sb-2025-323_2027-01-01", "norma/cast_2/par_7/odst_1",
+    "ve lhůtě od prvního do dvacátého dne kalendářního měsíce bezprostředně následujícího po kalendářním měsíci, ke kterému se toto hlášení vztahuje"⟩,
+  ⟨.ruleFor 2026, [``wageAdvanceDue], "sb-2025-360_2027-01-01", "novela/cast_4/cl_7/bod_9",
+    "Při zúčtování mzdy dosažené za kalendářní měsíc započatý přede dnem nabytí účinnosti čl. VI bodu 63 tohoto zákona se použije se § 38h odst. 10 zákona č. 586/1992 Sb., ve znění účinném přede dnem nabytí účinnosti čl. VI bodu 63 tohoto zákona"⟩,
+  ⟨.rule, [``wageAdvanceDue, ``wageWithholdingDue], "sb-2009-280_2026-01-01", "norma/cast_2/hlava_2/par_33/odst_4",
+    "je posledním dnem lhůty nejblíže následující pracovní den"⟩,
+  ⟨.rule, [``wageWithholdingDue], "sb-1992-586_2026-08-01", "norma/cast_3/par_38d/odst_1",
+    "při výplatě, poukázání nebo připsání úhrady ve prospěch poplatníka"⟩,
+  ⟨.rule, [``wageWithholdingDue, ``monthlyWithholding], "sb-1992-586_2026-08-01", "norma/cast_3/par_38d/odst_3",
+    "Plátce daně je povinen sraženou daň odvést svému místně příslušnému správci daně do konce kalendářního měsíce následujícího po kalendářním měsíci, ve kterém byl povinen provést srážku podle odstavců 1 a 2."⟩
+] ++ ([(QuoteKind.effectiveUntil "2025-04-30", "sb-1992-586_2025-04-01"), (.effectiveFrom "2025-05-01", "sb-1992-586_2026-08-01")]
+    : List ((QuoteRole → QuoteKind) × String)).flatMap fun (kind, source) => [
+  ⟨kind .rule, [``advancePayments], source, "norma/cast_3/par_35d/odst_5",
+    "O vyplacený měsíční daňový bonus plátce daně sníží odvod záloh na daň za příslušný kalendářní měsíc."⟩,
+  ⟨kind .rule, [``advancePayments], source, "norma/cast_3/par_35d/odst_5",
+    "O tyto částky sníží odvody záloh na daň správci daně v následujících měsících, nejdéle do konce zdaňovacího období"⟩,
+  ⟨kind .excluded, [``advancePayments], source, "norma/cast_3/par_35d/odst_5",
+    "pokud nepožádá správce daně o poukázání chybějící částky"⟩,
+  ⟨kind .excluded, [``advancePayments], source, "norma/cast_3/par_35d/odst_9",
+    "sníží plátce daně nejbližší odvod záloh na daň správci daně"⟩]
 
 def quotes : List Quote := [
   ⟨.ruleFor 2020, [``groups], "sb-1992-586_2020-11-03", "norma/cast_4/par_38h/odst_1",
@@ -251,6 +295,6 @@ def quotes : List Quote := [
   ⟨.effectiveUntil "2026-12-31" .rule, [``Group.signedLater, ``requestDeadline], "sb-1992-586_2026-08-01", "norma/cast_4/hlava_2/par_38k/odst_7",
     "Dodatečně přihlédne plátce k uvedeným skutečnostem při ročním zúčtování záloh, a to i v případě, byla-li daň z příjmů fyzických osob ze závislé činnosti vybrána srážkou podle zvláštní sazby daně, prokáže-li poplatník rozhodné skutečnosti pro poskytnutí slevy na dani podle § 35ba nebo na daňové zvýhodnění nejpozději do 15. února roku následujícího po uplynutí zdaňovacího období a učiní-li prokazatelně v této lhůtě prohlášení k dani podle odstavců 4 a 5."⟩,
   ⟨.effectiveFrom "2027-01-01" .rule, [``Group.signedLater, ``requestDeadline], "sb-1992-586_2027-01-01", "norma/cast_4/hlava_2/par_38k/odst_7",
-    "Dodatečně přihlédne plátce k uvedeným skutečnostem při ročním zúčtování záloh, a to i v případě příjmů podle § 6 odst. 4 plynoucích od tohoto plátce daně, prokáže-li poplatník rozhodné skutečnosti pro poskytnutí slevy na dani podle § 35ba nebo na daňové zvýhodnění nejpozději do 15. února roku následujícího po uplynutí zdaňovacího období a učiní-li prokazatelně v této lhůtě prohlášení k dani podle odstavců 4 a 5."⟩] ++ discountQuotes
+    "Dodatečně přihlédne plátce k uvedeným skutečnostem při ročním zúčtování záloh, a to i v případě příjmů podle § 6 odst. 4 plynoucích od tohoto plátce daně, prokáže-li poplatník rozhodné skutečnosti pro poskytnutí slevy na dani podle § 35ba nebo na daňové zvýhodnění nejpozději do 15. února roku následujícího po uplynutí zdaňovacího období a učiní-li prokazatelně v této lhůtě prohlášení k dani podle odstavců 4 a 5."⟩] ++ discountQuotes ++ remittanceQuotes
 
 end CzLaw.Zdp.Mzdy

@@ -26,6 +26,9 @@ MODE = dict(zahranicniPodil="zahraniční podíl", zahranicniMatka="platba zahra
             dodatecnaSrazka="dodatečná srážka", poruseniDrzby="porušení držby, ověřte § 38s",
             plneniFondu="plnění z fondu")
 
+REMITTANCE = dict(socialni="sociální pojistné", zdravotni="zdravotní pojistné", zalohy="zálohy na daň", srazky="srážková daň")
+INSURER = dict(vzp="VZP", vozp="VoZP", cpzp="ČPZP", ozp="OZP", zpskoda="ZP Škoda", zpmv="ZP MV ČR", rbp="RBP")
+
 
 def money(value, sign=False):
     if value is None:
@@ -77,6 +80,36 @@ def payment_notes(row, key):
             yield f"{key} · {payment['id']} · zbytek po zaokrouhlení {money(payment['zbytek'])}"
 
 
+def remittances(key, report, detail=False):
+    """Odvody ze mzdy za rok, neshody s uhradami a na zadost kazda mesicni platba se splatnosti."""
+    year = report["zaRok"]
+    kinds = ", ".join(f"{name} {money(year[kind])}" for kind, name in REMITTANCE.items() if kind in year)
+    yield f"{key} · odvody ze mzdy za rok {money(year['celkem'])} · {kinds}"
+    if year["zbyvaBonus"]:
+        yield f"{key} · bonus nezapočtený do konce roku {money(year['zbyvaBonus'])}"
+    for p in report["platby"]:
+        name = REMITTANCE[p["druh"]] + (f" {INSURER[p['pojistovna']]}" if "pojistovna" in p else "")
+        line = f"{key} · {p['mesic']}. měsíc · {name} {money(p['castka'])}"
+        if detail:
+            parts = [line]
+            if "zaFirmu" in p:
+                parts.append(f"za firmu {money(p['zaFirmu'])}, ze mzdy {money(p['zeMzdy'])}")
+            if p.get("bonusy") or p.get("prevedenyBonus"):
+                parts.append(f"sraženo {money(p['srazeno'])}, bonusy {money(p['bonusy'])}, "
+                             f"převedený bonus {money(p['prevedenyBonus'])}")
+            parts.append(f"do {p['splatnost']['den']}")
+            yield " · ".join(parts)
+        if p.get("rozdil"):
+            state = "přeplatek" if p["rozdil"] > 0 else "nedoplatek"
+            yield f"{line} · uhrazeno {money(p['uhrazeno'])} · {state} {money(abs(p['rozdil']))}"
+
+
+def remittance_summary(result, row):
+    for key in result["vyber"]:
+        if report := row.get("firmy", {}).get(key, {}).get("mzdoveOdvody"):
+            yield from remittances(key, report)
+
+
 def transfers(row, detail=False):
     for t in row["prevody"]:
         path = f"{t['platce']} → {t['prijemce']} · {t['id']}"
@@ -118,6 +151,8 @@ def transfers(row, detail=False):
                 staff = ", ".join(f"{who} {money(amount)}" for who, amount in m["mzdy"].items())
                 yield (f"{key} · {m['mesic']}. měsíc · {staff} · sociální firmy {money(m['socialniFirmy'])} · "
                        f"zdravotní firmy {money(m['zdravotniFirmy'])} · náklad {money(m['naklad'])}")
+        if "mzdoveOdvody" in firm:
+            yield from remittances(key, firm["mzdoveOdvody"], detail)
     for key, info in {**row["osoby"], **row["firmy"]}.items():
         if info.get("dph") is not None:
             state = "již zahrnuto" if info["dphZahrnuto"] else "přeneseno do výpočtu"
@@ -212,6 +247,8 @@ def compact(term, result, command):
     headers = ["Č.", "Varianta"] + (["Proti"] if command == "diff" else [])
     headers += [("Δ " if command == "diff" else "") + k for k in keys]
     blocks.append(term.table(headers, rows, right=range(2, len(headers))))
+    blocks.extend("\n".join(term.line(line) for line in (f"{v['nazev']} · {text}" for text in remittance_summary(result, v)))
+                  for v in result["varianty"])
     blocks.extend([notices(term, control), term.line("Další částky, změny a převody zobrazí --detail.", "dim")])
     return "\n\n".join(filter(None, blocks))
 
@@ -300,6 +337,8 @@ def text(result, command, detail=False):
                     lines.append(f"    {LABEL[k]}  {money(value)}{delta}")
             if command in ("show", "report") or detail or "skupinaFirem" in row:
                 lines.extend("  " + line for line in transfers(row, detail or command == "report"))
+            else:
+                lines.extend("  " + line for line in remittance_summary(result, row))
     if command == "check":
         questions = {i["subjekt"]: PURPOSES[i["ucel"]][1] for i in result["kontrola"]["polozky"]}
         lines.extend(f"{k} · {q}" for k, q in questions.items())

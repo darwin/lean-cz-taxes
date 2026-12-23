@@ -1,4 +1,4 @@
-import CzLaw.SocialniPojistne.Zamestnanec.Discounts
+import CzLaw.SocialniPojistne.Zamestnanec.Remittance
 
 namespace CzLaw.SocialniPojistne.Zamestnanec
 
@@ -99,11 +99,9 @@ private def discountQuotes : List Quote := [
     "Slevu na pojistném lze uplatnit jen do dne splatnosti pojistného za kalendářní měsíc"⟩,
   ⟨.effectiveBetween "2023-02-01" "2023-12-31" .rule, [``premiumDueDay], "sb-1992-589_2023-02-01", "norma/par_9/odst_2",
     "Zaměstnavatel je povinen ve lhůtě stanovené v odstavci 1 předložit příslušné okresní správě sociálního zabezpečení na předepsaném tiskopisu přehled"⟩,
-  ⟨.effectiveBetween "2023-02-01" "2023-12-31" .rule, [``premiumDueDay], "sb-1992-589_2023-02-01", "norma/par_9/odst_1",
-    "Pojistné za kalendářní měsíc je splatné od prvního do dvacátého dne následujícího kalendářního měsíce."⟩,
   ⟨.effectiveFrom "2024-01-01" .rule, [``premiumDueDay], "sb-1992-589_2026-11-01", "norma/par_9/odst_1",
     "Pojistné za kalendářní měsíc je splatné od prvního do dvacátého dne následujícího kalendářního měsíce."⟩,
-  ⟨.effectiveFrom "2023-02-01" .rule, [``premiumDueDay], "sb-1992-589_2026-11-01", "norma/par_23/odst_3",
+  ⟨.rule, [``premiumDueDay], "sb-1992-589_2026-11-01", "norma/par_23/odst_3",
     "posledním dnem lhůty nejblíže následující pracovní den"⟩,
   ⟨.effectiveFrom "2023-02-01" .excluded, [``employerDiscount], "sb-1992-589_2026-11-01", "norma/par_7/odst_1/pism_b",
     "u zaměstnavatele"⟩,
@@ -136,6 +134,41 @@ private def discountQuotes : List Quote := [
   ⟨.effectiveFrom "2026-01-01" .rule, [``seasonalLimit, ``seasonalObstacles], "sb-1992-589_2026-11-01", "norma/par_7g/odst_3",
     "vyšší, než průměrná mzda stanovená podle § 23b odst. 4 zaokrouhlená na celou pětisetkorunu směrem dolů"⟩
 ]
+
+/-- § 5a, § 7 az § 9: soucasti sazeb a mesicni odvod zamestnavatele. -/
+private def remittanceQuotes : List Quote :=
+  ([(.effectiveUntil "2022-12-31" .rule, "sb-1992-589_2022-01-01"),
+    (.effectiveBetween "2023-01-01" "2024-12-31" .rule, "sb-1992-589_2024-01-01"),
+    (.effectiveFrom "2025-01-01" .rule, "sb-1992-589_2026-11-01")] : List (QuoteKind × String)).flatMap (fun (kind, source) => [
+  ⟨kind, [``employerSicknessRate, ``Remittance.shares], source, "norma/par_7/odst_1/pism_a", "z toho 2,1 % na nemocenské pojištění"⟩,
+  ⟨kind, [``employerPensionRate, ``Remittance.shares], source, "norma/par_7/odst_1/pism_a", "21,5 % na důchodové pojištění"⟩,
+  ⟨kind, [``employmentPolicyRate, ``Remittance.shares], source, "norma/par_7/odst_1/pism_a", "1,2 % na státní politiku zaměstnanosti"⟩]) ++ [
+  ⟨.effectiveUntil "2022-12-31" .rule, [``employeePensionRate, ``employeeSicknessShare, ``Remittance.shares], "sb-1992-589_2022-01-01", "norma/par_7/odst_1/pism_b",
+    "u zaměstnance 6,5 % z vyměřovacího základu"⟩,
+  ⟨.effectiveBetween "2023-01-01" "2023-12-31" .rule, [``employeePensionRate, ``employeeSicknessShare, ``Remittance.shares], "sb-1992-589_2023-02-01", "norma/par_7/odst_1/pism_c",
+    "u zaměstnance 6,5 % z vyměřovacího základu"⟩,
+  ⟨.effectiveBetween "2024-01-01" "2024-12-31" .rule, [``employeeSicknessRate, ``employeeSicknessShare, ``Remittance.shares], "sb-1992-589_2024-01-01", "norma/par_7/odst_1/pism_c",
+    "z toho 0,6 % na nemocenské pojištění"⟩,
+  ⟨.effectiveBetween "2024-01-01" "2024-12-31" .rule, [``employeePensionRate, ``employeeSicknessShare, ``Remittance.shares], "sb-1992-589_2024-01-01", "norma/par_7/odst_1/pism_c",
+    "6,5 % na důchodové pojištění"⟩,
+  ⟨.effectiveFrom "2025-01-01" .rule, [``employeeSicknessRate, ``employeeSicknessShare, ``Remittance.shares], "sb-1992-589_2026-11-01", "norma/par_7/odst_1/pism_d",
+    "z toho 0,6 % na nemocenské pojištění"⟩,
+  ⟨.effectiveFrom "2025-01-01" .rule, [``employeePensionRate, ``employeeSicknessShare, ``Remittance.shares], "sb-1992-589_2026-11-01", "norma/par_7/odst_1/pism_d",
+    "6,5 % na důchodové pojištění"⟩,
+  ⟨.effectiveUntil "2022-12-31" .rule, [``remittance], "sb-1992-589_2022-01-01", "norma/par_5a/frag_2462551",
+    "částka odpovídající úhrnu vyměřovacích základů jeho zaměstnanců uvedených v § 3 odst. 3"⟩,
+  ⟨.effectiveBetween "2023-01-01" "2024-12-31" .rule, [``remittance], "sb-1992-589_2024-01-01", "norma/par_5a/odst_1/pism_a",
+    "částka odpovídající úhrnu vyměřovacích základů jeho zaměstnanců uvedených v § 3 odst. 3"⟩,
+  ⟨.effectiveFrom "2025-01-01" .rule, [``remittance], "sb-1992-589_2026-11-01", "norma/par_5a/odst_1/pism_a",
+    "částka odpovídající úhrnu vyměřovacích základů jeho zaměstnanců uvedených v § 3 odst. 3"⟩,
+  ⟨.rule, [``remittance, ``Remittance.shares], "sb-1992-589_2026-11-01", "norma/par_7/odst_3",
+    "Pojistné se zaokrouhluje na celé koruny směrem nahoru."⟩,
+  ⟨.rule, [``remittance], "sb-1992-589_2026-11-01", "norma/par_8/odst_1",
+    "Zaměstnavatel je povinen odvádět i pojistné, které je povinen platit zaměstnanec. Pojistné odvedené za zaměstnance srazí zaměstnavatel z jeho příjmů, které mu zúčtoval."⟩,
+  ⟨.excluded, [``remittance], "sb-1992-589_2026-11-01", "norma/par_10/frag_2460965",
+    "Má-li zaměstnavatel více mzdových účtáren zapsaných do registru zaměstnavatelů"⟩,
+  ⟨.effectiveUntil "2023-12-31" .rule, [``premiumDueDay], "sb-1992-589_2023-02-01", "norma/par_9/odst_1",
+    "Zaměstnavatel odvádí pojistné za jednotlivé kalendářní měsíce. Pojistné za kalendářní měsíc je splatné od prvního do dvacátého dne následujícího kalendářního měsíce."⟩]
 
 def quotes : List Quote := [
   ⟨.ruleFor 2020, [``employeeRate, ``month], "sb-1992-589_2020-06-01", "norma/par_7/odst_1/pism_b",
@@ -172,6 +205,6 @@ def quotes : List Quote := [
   ⟨.rule, [``year], "sb-1992-589_2026-11-01", "norma/par_15a/odst_1",
     "Maximální vyměřovací základ zaměstnance je tvořen součtem vyměřovacích základů zaměstnance zjištěných v kalendářním roce, za který se maximální vyměřovací základ zjišťuje."⟩,
   ⟨.rule, [``year], "sb-1992-589_2026-11-01", "norma/par_15a/odst_2/pism_a",
-    "neplatí zaměstnanec v tomto kalendářním roce pojistné z částky, která přesahuje tento maximální vyměřovací základ"⟩] ++ discountQuotes
+    "neplatí zaměstnanec v tomto kalendářním roce pojistné z částky, která přesahuje tento maximální vyměřovací základ"⟩] ++ discountQuotes ++ remittanceQuotes
 
 end CzLaw.SocialniPojistne.Zamestnanec

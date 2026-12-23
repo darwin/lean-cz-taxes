@@ -808,6 +808,22 @@ Zahraniční podíl osoby vstupuje v roce 2020 do obecného základu, od roku 20
   U dalších zaměstnanců v účetnictví může samostatné zaokrouhlení změnit náklad.
   Mzda v části měsíce je zadaná skutečná částka. Přeplatek pojistného se automaticky nevrací.
   Pro souběh se živností je třeba doplnit další tok a pojistné. Roční mzda sama nestačí k určení čistého toku.
+- [Měsíční odvody firmy](propojene-scenare.md#měsíční-odvody-firmy) zahrnují jen zaměstnance uvedené v plánu.
+  - **remittance.payroll-office** · Firma má jednu mzdovou účtárnu. Více účtáren odvádí sociální pojistné každá za sebe
+    (§ 10 zákona č. 589/1992 Sb.), součet by se pak mohl lišit zaokrouhlením.
+  - **remittance.settlement** · Mzdu firma zúčtuje a vyplatí v měsíci po jejím odpracování. Do roku 2026 je při výplatě
+    ještě v témže měsíci odvod daně ze mzdy splatný o měsíc dřív.
+  - **remittance.bonus** · O chybějící částku bonusu firma finanční úřad nežádá a snižuje jím další odvody téhož roku.
+    Od roku 2027 bonus snižuje i zálohy podle § 6 odst. 4 ([otázka 21](otazky.md#21-bonus-a-samostatná-záloha-od-roku-2027--35d-odst-5)). Vratky a doplatky z ročního zúčtování, které by
+    odvod také snížily (§ 35d odst. 9), nezapočítáváme.
+  - **remittance.insurer** · Pojišťovnu dokládá uživatel. Podmínky a termíny její změny nekontrolujeme.
+  - **remittance.health-shift** · Posun splatnosti zdravotního pojistného z víkendu a svátku zákon č. 592/1992 Sb.
+    neuvádí, vycházíme z § 607 občanského zákoníku stejně jako u záloh OSVČ.
+  - **remittance.shares** · Zákon zaokrouhluje jen pojistné. Rozdělení na složky je informativní.
+  - **remittance.waiver** · V roce 2020 nepočítáme prominutí pojistného zaměstnavatele za červen až srpen podle zákona
+    č. 300/2020 Sb. Náklad i odvody jsou v plné výši.
+  - Uhrazené částky se porovnávají za celé měsíce bez dne připsání. Penále, úrok z prodlení, vrácení přeplatku ani
+    odvody z dohod nepočítáme.
 - Firma je běžná česká s.r.o. s přímými účastmi bez cenného papíru. Přípustnost rozdělení zisku
   a způsob vypořádání zlomků dokládá uživatel. U neuvedených příjemců známe jen společnou hrubou částku.
   Účetní konsolidaci a kruhové účasti nepokrýváme.

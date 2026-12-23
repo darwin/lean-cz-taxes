@@ -1,5 +1,6 @@
 import CzTax.Format
 import CzTax.Company
+import CzTax.Remittance
 import CzTax.Vat
 
 /-! Samostatne prikazy pro pausalni zalohy, terminy, DPH a s.r.o. -/
@@ -106,7 +107,9 @@ def deadlinesCommand (data : Json) : Except String String := do
       (if failedFlat then "§ 8 odst. 5 a § 24 odst. 2 zákona č. 592/1992 Sb." else "§ 8 odst. 5 zákona č. 592/1992 Sb.")
       (dates healthFiled healthReport)),
     ("zalohyDane", toJson ((advanceDates y months nextMonths).map fun (m, due) =>
-      deadlineJson due ``advanceDates "§ 38a odst. 1, 3 a 4" [("mesic", toJson m)]))
+      deadlineJson due ``advanceDates "§ 38a odst. 1, 3 a 4" [("mesic", toJson m)])),
+    ("mzdoveOdvody", Json.mkObj ((RemittanceKind.all.filter (·.applies p)).map fun k =>
+      (k.name, toJson ((List.range 12).map fun i => k.dueJson p (i + 1) [("mesic", toJson (i + 1))]))))
   ]).compress
 
 def vatCommand (data : Json) : Except String String := do

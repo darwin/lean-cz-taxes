@@ -374,7 +374,8 @@ domu v `hypoteky.byt.poLimitu` částka 90 000 Kč. Rozdíl 80 000 Kč přesahuj
 zbývajících 90 000 Kč mezi žadatele. V `neuplatneno` je jen zbytek po tomto dělení na celé koruny,
 v obou variantách tedy nula. Dopad odpočtu na daň každého z manželů ověřte v jeho dokladu.
 
-`mzdoveMesice` rozepíše měsíční náklady firmy a mzdy podle ID. `platby` zahrnují i plánované výplaty,
+`mzdoveMesice` rozepíše měsíční náklady firmy a mzdy podle ID. S `rozpisOdvodu` přibude `mzdoveOdvody` s
+[platbami, splatností a porovnáním s úhradami](propojene-scenare.md#měsíční-odvody-firmy). `platby` zahrnují i plánované výplaty,
 v `prevody` najdete jen uskutečněné. `kontrolyDrzby` se vztahují k již vyplaceným podílům.
 U vlastní DPPO čtěte `evidenceZtrat` a `vyuctovani`. U fondu ukazuje `zustatky` zbývající část každého
 vkladu. [Při přenosu do dalšího roku](vstup/roky.md#přenosy-podle-id) ověřte stavy označené `kPotvrzeni`.

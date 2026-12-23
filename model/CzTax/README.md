@@ -18,6 +18,7 @@ Příkaz `berne-model propojene` v [Linked.lean](Linked.lean) rozbalí varianty 
 [International.lean](Linked/International.lean) přiřadí přeshraniční převod a srážku příjemci.
 [Trusts.lean](Linked/Trusts.lean) sleduje role, zisk a jednotlivé zdroje ostatního majetku fondu.
 [People.lean](Linked/People.lean) sestaví zaměstnání, zavolá roční výpočet a vrátí plátcům náklady.
+[Remittances.lean](Linked/Remittances.lean) složí měsíční odvody firmy a porovná je s úhradami.
 [Survey.lean](Linked/Survey.lean) ověří průzkum a rozvine nabídky nad stejným základem.
 [Decision.lean](Linked/Decision.lean) vybere nejnižší výplaty splňující cíl a dokazuje optimalitu společných vítězů.
 Z kořene repozitáře připravíte vstup příkazem `./berne preloz examples/scenare/spolecnik.md`.
@@ -102,6 +103,7 @@ Příkaz `#guard` ověří výsledek při každém běhu [`just check-docs`](../
 | [`Proofs.lean`](Proofs.lean) | Katalog veřejných vět podle [rozhodnutí 0027](../../doc/rozhodnuti/0027-2026-12-20-vety-v-dokladu.md). |
 | [`Epo.lean`](Epo.lean) | `berne-model --epo` vrací částky z ročního výsledku pro [mapu řádků](../../tools/epo_fields.py). [Příkazy EPO](../../doc/epo.md) řeší výběr varianty, XML i návod. |
 | [`Commands.lean`](Commands.lean) | Paušální zálohy, lhůty a výpočet `sro` včetně hledání mzdy. |
+| [`Remittance.lean`](Remittance.lean) | Druhy mzdových odvodů a jejich splatnost společná pro `terminy` a propojenou firmu. |
 | [`Company.lean`](Company.lean) | Vstup a výsledek `dppo` včetně úprav a odpisů společných s `sro`. |
 | [`Vat.lean`](Vat.lean) | Evidence DPH a peněžní tok. Podmoduly načítají [doklady](Vat/Input.lean), [prodeje](Vat/Sales.lean), [nákupy](Vat/Purchases.lean), [služby přes hranice](Vat/CrossBorder.lean) a [opravy](Vat/Corrections.lean) a sestavují [přiznání a souhrnná hlášení](Vat/Returns.lean). |
 

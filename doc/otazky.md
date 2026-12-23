@@ -31,6 +31,7 @@ v [přehledu ověření](overeni.md#pokrytí-podle-roku). Čísla odkazují na p
 | [18. Kurzové rozdíly v § 10](#18-odkaz-na-písm-q-u-kurzových-rozdílů--10-odst-4-a-5) | Otevřeno | Odkazy v odst. 4 a 5 po přeznačení písmen míří na zaměstnanecké opce. Platí zbytkové písm. r)? |
 | [19. Identifikovaná osoba a plátce](#19-měsíc-ve-kterém-se-identifikovaná-osoba-stane-plátcem) | Otevřeno | Jedno, nebo dvě přiznání za měsíc přechodu? Mění platbu, ne výši daně a odpočtu. |
 | [20. Dvě slevy zaměstnance](#20-souběh-dvou-slev-zaměstnance-u-téhož-plátce--23o) | Otevřeno | Důchodce se sezónní dohodou i jinou prací u téhož plátce může mít slevu vyšší, než ukáže model. |
+| [21. Bonus a samostatná záloha](#21-bonus-a-samostatná-záloha-od-roku-2027--35d-odst-5) | Otevřeno | Model bonusem snižuje úhrn všech záloh ze mzdy. Ověřit, zda FÚ přijme snížení i u zálohy podle § 6 odst. 4. |
 
 ## 1. „Příjem podle § 6 nebo 7“ pro nárok na daňový bonus (§ 35c odst. 4)
 
@@ -515,3 +516,16 @@ zaměstnavatele vedle sezónní dohody ještě jinou práci. [Stránka ČSSZ](ht
 
 Model používá první čtení, sleva tak nevyjde vyšší, než kolik zákon jistě dovoluje. Kdo se sezónní slevy písemně vzdá
 (§ 23n), nezadá ji a slevu důchodce model spočítá ze všech příjmů u plátce. Zbývá doložit postup metodikou ČSSZ.
+
+## 21. Bonus a samostatná záloha od roku 2027 (§ 35d odst. 5)
+
+O vyplacený měsíční bonus plátce [podle § 35d odst. 5](../sources/esbirka/sb-1992-586/2027-01-01.md#-35d) sníží odvod záloh na daň za příslušný měsíc. Od roku
+2027 je zálohou i daň z malých příjmů [podle § 6 odst. 4](../sources/esbirka/sb-1992-586/2027-01-01.md#-6), dřív to byla srážková daň. [Daňový kalendář](https://financnisprava.gov.cz/cs/danovy-kalendar)
+Finanční správy přitom vede odvod těchto záloh jako samostatnou událost ve stejný den (ověřeno 23. 12. 2026).
+
+1. Snižuje bonus úhrn obou záloh? Svědčí pro to společné označení „zálohy na daň“ a to, že § 38ha odst. 4 určuje výši
+   zálohy v hlášení jedním úhrnem za všechny poplatníky.
+2. Nebo jen běžné zálohy, protože se samostatná záloha odvádí zvlášť? Bonus by se pak déle převáděl do dalších měsíců.
+
+Model používá první čtení. Rozdíl vznikne jen v měsíci, kdy běžné zálohy na bonusy nestačí a firma zároveň sráží
+zálohu z malých příjmů. Roční daň zaměstnanců ani náklad firmy se nemění. Zbývá doložit postup pokynem Finanční správy.

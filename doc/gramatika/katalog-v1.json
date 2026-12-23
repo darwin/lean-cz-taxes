@@ -850,6 +850,8 @@
         "rodice": {"typ": {"seznam": "id"}, "vychozi": [], "popis": "Jiné deklarované osoby.", "jedinecne": true},
         "prohlaseniU": {"typ": ["id", {"mapa": {"seznam": "mesic"}, "klic": "firma"}], "priVynechani": "Při mzdě z firmy v plánu je povinné.", "popis": "Jeden plátce pro celý rok nebo seznamy měsíců podle firem. Prázdný objekt znamená žádné prohlášení."},
         "slevyPojistneho": {"typ": {"seznam": "slevaOsoby"}, "vychozi": [], "popis": "Slevy na sociálním pojistném ze mzdy od firem v plánu."},
+        "detiUPlatce": {"typ": "priznak", "vychozi": false, "popis": "Při ano uplatní nárok na děti už v měsíční záloze u plátce s prohlášením, včetně měsíčního bonusu. Roční daň se nemění."},
+        "pojistovna": {"typ": ["text", {"mapa": {"seznam": "mesic"}, "klic": "zdravotní pojišťovna"}], "priVynechani": "Nezadáno. S rozpisOdvodu u firmy je povinná pro každý měsíc se mzdou.", "popis": "Zdravotní pojišťovna vzp, vozp, cpzp, ozp, zpskoda, zpmv nebo rbp pro celý rok, případně seznamy měsíců podle pojišťoven."},
         "broker": {"typ": "broker", "priVynechani": "Bez výpisu.", "vylucuje": ["tok"], "popis": "Výpis této osoby bez spolupráce manželů. Odvozené částky nezadávejte také ručně. K osobnímu toku je třeba tokZVypisu."},
         "tokBrokera": {"typ": ["text", "pohyby"], "priVynechani": "S výpisem lze určit daň, osobní tok chybí.", "vyzaduje": ["broker"], "popis": "Hodnota podleVypisu potvrzuje datum a korunovou hodnotu každého pohybu. Při zadání investicniVypis.pohyby nebo odlišném toku zadejte obě skutečné částky za rok pouze za tento výpis."},
         "zahranicniDividenda": {"typ": "dividenda", "priVynechani": "Nezadáno.", "vylucuje": ["samostatnyZaklad", "zapocetZahranicniDane"]},
@@ -933,6 +935,8 @@
         "kontrolyDrzby": {"typ": {"mapa": {"mapa": "kontrolaDrzby", "klic": "firma nebo fond"}, "klic": "platba"}, "vychozi": {}, "popis": "Pozdější kontrola již vyplaceného podílu."},
         "mzda": {"typ": {"mapa": ["kc", "mesicMzdy", {"seznam": ["kc", "mesicMzdy"]}], "klic": "osoba"}, "vychozi": {}, "popis": "Jedna měsíční hodnota, dvě pololetí nebo 12 měsíců. Číselná nula znamená měsíc bez vztahu. U osoby zadejte prohlaseniU."},
         "zauctovaneMzdy": {"typ": "kc", "vychozi": 0, "popis": "Při kladné částce vyplňte vysledekPredMzdou."},
+        "rozpisOdvodu": {"typ": "priznak", "vychozi": false, "popis": "Při ano výstup rozepíše měsíční odvody firmy za všechny zaměstnance v plánu a jejich splatnost."},
+        "uhrazeneOdvody": {"typ": {"seznam": "uhrazenyOdvod"}, "vychozi": [], "vyzaduje": ["rozpisOdvodu"], "popis": "Skutečné platby k porovnání. Odvod bez záznamu se neporovnává."},
         "vynosyZahrnuty": {"typ": "priznak", "priVynechani": "Zahrnutí výnosů není doloženo.", "popis": "U přijatých výnosů určete, zda již vstoupily do výsledku."},
         "primeNaklady": {"typ": "kc", "priVynechani": "Přímé náklady držby nejsou doloženy."},
         "prokazanaRezie": {"typ": "kc", "priVynechani": "Nezadáno."},
@@ -948,6 +952,16 @@
         "castka": {"typ": "kc", "povinne": true},
         "sjednano": {"typ": "kc", "priVynechani": "Hodnota castka."},
         "hodiny": {"typ": "hodinyMesice", "priVynechani": "Nezadáno.", "popis": "Potřebuje je sleva zaměstnavatele na pojistném."}
+      }
+    },
+    "uhrazenyOdvod": {
+      "zdroj": "model/CzTax/Linked/Remittances.lean",
+      "pravidlo": "Více úhrad téhož odvodu se sečte.",
+      "pole": {
+        "druh": {"typ": "text", "hodnoty": ["socialni", "zdravotni", "zalohy", "srazky"], "povinne": true, "popis": "Od roku 2027 patří daň podle § 6 odst. 4 do záloh, druh srazky se nezadává."},
+        "mesic": {"typ": "mesic", "povinne": true, "popis": "Měsíc, za který se mzda zúčtovala. Nejde o měsíc platby."},
+        "castka": {"typ": "kc", "povinne": true},
+        "pojistovna": {"typ": "text", "hodnoty": ["vzp", "vozp", "cpzp", "ozp", "zpskoda", "zpmv", "rbp"], "priVynechani": "Nezadáno.", "povinneKdyz": {"druh": "zdravotni"}, "popis": "Pouze u zdravotního pojistného."}
       }
     },
     "ucast": {

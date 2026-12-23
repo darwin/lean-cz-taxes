@@ -1,0 +1,143 @@
+import CzLaw.SocialniPojistne.Zamestnanec.Discounts
+
+/-!
+# CzLaw.SocialniPojistne.Zamestnanec.Remittance — mesicni odvod zamestnavatele (§ 5a, § 7, § 8 a § 9 zakona c. 589/1992 Sb.)
+
+Zamestnavatel odvadi jednou platbou pojistne ze sazby 24,8 % z uhrnu zakladu a pojistne srazene zamestnancum,
+snizene o slevy. Rozpis po druzich pojisteni z teto castky vychazi a nijak ji nemeni.
+-/
+
+namespace CzLaw.SocialniPojistne.Zamestnanec
+
+open Zdp.Dpfo (Params Period)
+
+/-- § 7 odst. 1 pism. a): nemocenske pojisteni v sazbe zamestnavatele. -/
+def employerSicknessRate : Rat := 2.1
+/-- § 7 odst. 1 pism. a): duchodove pojisteni v sazbe zamestnavatele. -/
+def employerPensionRate : Rat := 21.5
+/-- § 7 odst. 1 pism. a): prispevek na statni politiku zamestnanosti. -/
+def employmentPolicyRate : Rat := 1.2
+/-- § 7 odst. 1: nemocenske pojisteni v sazbe zamestnance od roku 2024. -/
+def employeeSicknessRate : Rat := 0.6
+/-- § 7 odst. 1: duchodove pojisteni v sazbe zamestnance. -/
+def employeePensionRate : Rat := 6.5
+
+/-- § 7 odst. 1: do konce roku 2023 plati zamestnanec jen duchodove pojisteni. -/
+def employeeSicknessShare (p : Period) : Rat := employeeRate p - employeePensionRate
+
+/-- Podklady jednoho zamestnance pro odvod za mesic. Pojistne je pred slevou. -/
+structure RemittedWage where
+  base : Int
+  employee : Int
+  employeeDiscount : Int := 0
+  employerDiscountBase : Int := 0
+
+structure Remittance where
+  base : Int
+  /-- Pojistne zamestnavatele a uhrn za zamestnance pred slevami. -/
+  employer : Int
+  employees : Int
+  employerDiscount : Int
+  employeeDiscount : Int
+
+def Remittance.beforeDiscounts (r : Remittance) : Int := r.employer + r.employees
+def Remittance.companyPart (r : Remittance) : Int := r.employer - r.employerDiscount
+def Remittance.employeePart (r : Remittance) : Int := r.employees - r.employeeDiscount
+def Remittance.amount (r : Remittance) : Int := r.companyPart + r.employeePart
+
+/-- § 5a odst. 1, § 7 odst. 3, § 7c odst. 1, § 7e odst. 2 a § 8 odst. 1: pojistne i sleva zamestnavatele
+z uhrnu za vsechny zamestnance, pojistne a slevy zamestnancu jako soucet jednotlivych castek.
+-- MODEL: [remittance.payroll-office] jedna mzdova uctarna (§ 10) a vsichni zamestnanci, za ktere se odvadi.
+-- MODEL: [remittance.waiver] prominuti pojistneho zamestnavatele za cerven az srpen 2020 podle zakona c. 300/2020 Sb.
+-- nepocitame. -/
+def remittance (rows : List RemittedWage) : Remittance :=
+  ⟨(rows.map (pos ·.base)).sum, employerMonth (rows.map (·.base)), (rows.map (·.employee)).sum,
+   employerDiscount (rows.map (·.employerDiscountBase)), (rows.map (·.employeeDiscount)).sum⟩
+
+/-- Rozpis pojistneho pred slevami. Zlomky koruny vyrovna zaokrouhleni. -/
+structure Shares where
+  sickness : Rat
+  pension : Rat
+  employment : Rat
+  rounding : Rat
+
+/-- § 7 odst. 1 pism. a) a sazba zamestnance: soucasti sazeb z uhrnu zakladu.
+-- MODEL: [remittance.shares] zakon zaokrouhluje jen pojistne, ne jeho soucasti. Rozdil proto uvadime zvlast. -/
+def Remittance.shares (p : Params) (r : Remittance) : Shares :=
+  let sickness := percent (employerSicknessRate + employeeSicknessShare p.period) r.base
+  let pension := percent (employerPensionRate + employeePensionRate) r.base
+  let employment := percent employmentPolicyRate r.base
+  ⟨sickness, pension, employment, r.beforeDiscounts - (sickness + pension + employment)⟩
+
+attribute [law_rule] employerSicknessRate employerPensionRate employmentPolicyRate employeeSicknessRate employeePensionRate
+  employeeSicknessShare remittance Remittance.shares
+
+/-! ## Vlastnosti -/
+
+/-- Soucasti daji presne sazbu 24,8 %. -/
+theorem employer_rate_split : employerSicknessRate + employerPensionRate + employmentPolicyRate = employerRate := by
+  decide +kernel
+
+/-- Nemocenske pojisteni zamestnance je 0,6 % od roku 2024, predtim zadne. -/
+theorem employee_sickness_share (p : Period) :
+    employeeSicknessShare p = if p.year ≤ 2023 then 0 else employeeSicknessRate := by
+  cases p <;> decide +kernel
+
+/-- Rozpis vcetne zaokrouhleni se rovna pojistnemu pred slevami, odvod tedy nezvysi. -/
+theorem shares_total (p : Params) (r : Remittance) :
+    let s := r.shares p
+    s.sickness + s.pension + s.employment + s.rounding = r.beforeDiscounts := by
+  simp only [Remittance.shares]
+  grind
+
+private theorem employees_cover (rate : Rat) (rows : List RemittedWage)
+    (h : ∀ r ∈ rows, percent rate (pos r.base : Int) ≤ (r.employee : Rat)) :
+    percent rate ((rows.map (pos ·.base)).sum : Int) ≤ ((rows.map (·.employee)).sum : Int) := by
+  induction rows with
+  | nil => simp [percent]; decide +kernel
+  | cons r rs ih =>
+    have first := h r (by simp)
+    have rest := ih fun x hx => h x (by simp [hx])
+    simp only [List.map_cons, List.sum_cons, Rat.intCast_add]
+    unfold percent at *
+    grind
+
+/-- Jsou-li castky zamestnancu zaokrouhlene nahoru, je zaokrouhleni v rozpisu nezaporne. Soucasti tak odvod nikdy neprevysi. -/
+theorem rounding_nonneg (p : Params) (rows : List RemittedWage)
+    (h : ∀ r ∈ rows, percent (employeeRate p.period) (pos r.base : Int) ≤ (r.employee : Rat)) :
+    0 ≤ ((remittance rows).shares p).rounding := by
+  have workers := employees_cover _ rows h
+  have firm : percent employerRate ((rows.map (pos ·.base)).sum : Int) ≤ (employerMonth (rows.map (·.base)) : Rat) := by
+    unfold employerMonth
+    rw [List.map_map]
+    exact Rat.le_ceil
+  rw [← employer_rate_split] at firm
+  simp only [Remittance.shares, remittance, Remittance.beforeDiscounts, employeeSicknessShare, Rat.intCast_add]
+  generalize ((rows.map (pos ·.base)).sum : Int) = base at *
+  unfold percent at *
+  grind
+
+private theorem ceil_add_le (a b : Rat) : (a + b).ceil ≤ a.ceil + b.ceil := by
+  rw [Rat.ceil_le_iff]
+  have ha := Rat.le_ceil (x := a)
+  have hb := Rat.le_ceil (x := b)
+  rw [Rat.intCast_add]
+  grind
+
+/-- Pojistne ze spolecneho uhrnu nikdy neprevysi soucet castek zaokrouhlenych za kazdou skupinu zvlast. -/
+theorem joint_premium_le (a b : List Int) : employerMonth (a ++ b) ≤ employerMonth a + employerMonth b := by
+  unfold employerMonth
+  have split : percent employerRate ((a ++ b).map pos).sum =
+      percent employerRate (a.map pos).sum + percent employerRate (b.map pos).sum := by
+    rw [List.map_append, List.sum_append]
+    unfold percent
+    push_cast
+    grind
+  rw [split]
+  exact ceil_add_le _ _
+
+/-- Dve mzdy 40 001 a 36 001 Kc: z uhrnu 18 849 Kc, oddelene 9 921 a 8 929 Kc. -/
+theorem joint_premium_example :
+    employerMonth [40001, 36001] = 18849 ∧ employerMonth [40001] + employerMonth [36001] = 18850 := by decide +kernel
+
+end CzLaw.SocialniPojistne.Zamestnanec

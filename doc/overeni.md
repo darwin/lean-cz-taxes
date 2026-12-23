@@ -57,12 +57,12 @@ citace nebo věty přehledy obnoví `python3 -BEs tools/external_cases.py --writ
 | Druh zdroje | Zdrojů | Případů | Porovnaných hodnot | Z toho dopočítal zdroj | Odchylek s důvodem | Částí mimo model |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | formulář | 24 | 155 | 1281 | 1112 | 37 | 4 |
-| úřední příklad | 21 | 188 | 412 | 353 | 1 | 17 |
+| úřední příklad | 22 | 194 | 474 | 415 | 1 | 17 |
 | zkouška | 5 | 17 | 66 | 64 | 1 | 8 |
 | výuka | 18 | 55 | 251 | 237 | 19 | 6 |
-| **celkem** | **68** | **415** | **2010** | **1766** | **58** | **35** |
+| **celkem** | **69** | **421** | **2072** | **1828** | **58** | **35** |
 
-Z 526 deklarací s oporou pravidla se varianty vnějších případů dotknou 407.
+Z 541 deklarací s oporou pravidla se varianty vnějších případů dotknou 409.
 Z 185 druhů řádků tabulky porovnávají případy 114.
 
 <details>
@@ -110,6 +110,7 @@ Z 185 druhů řádků tabulky porovnávají případy 114.
 | [iPoradce, dohoda o provedení práce v roce 2023, příklad se studentem při odměně 10 001 Kč](https://www.i-poradce.cz/dokument/dohoda-o-provedeni-prace/162134) | výuka | `dpfo` | 1 | 4 | 0 | [dpp-2023.json](../validation/priklady/dpp-2023.json) |
 | [Ekonomikon, společnost s ručením omezeným v roce 2026, rozdělení zisku a zdanění](https://ekonomikon.cz/byznys/druhy-obch-spolecnosti/sro/#k8) | výuka | `sro` | 1 | 5 | 0 | [ekonomikon-sro-2026.json](../validation/priklady/ekonomikon-sro-2026.json) |
 | [Finance.cz, zdanění práce na dohodu v roce 2024, tabulky DPP v prvním pololetí a DPČ](https://www.finance.cz/clanky/545142-jake-je-zdaneni-prace-na-dohodu-v-roce-2023/) | výuka | `dpfo` | 8 | 32 | 8 | [finance-dohody-2024.json](../validation/priklady/finance-dohody-2024.json) |
+| [Finanční správa, daňový kalendář, měsíční odvody daně ze mzdy](https://financnisprava.gov.cz/cs/danovy-kalendar) | úřední příklad | `terminy` | 6 | 62 | 0 | [fs-danovy-kalendar-mzdy.json](../validation/priklady/fs-danovy-kalendar-mzdy.json) |
 | [Finanční správa, daňový kalendář pro roky 2025 až 2027](https://financnisprava.gov.cz/cs/danovy-kalendar) | úřední příklad | `terminy` | 18 | 66 | 0 | [fs-danovy-kalendar.json](../validation/priklady/fs-danovy-kalendar.json) |
 | [Finanční správa, databáze dotazů veřejnosti k dani z příjmů fyzických osob](https://app.fs.gov.cz/dotazy-verejnosti/) | úřední příklad | `dpfo` | 8 | 10 | 0 | [fs-dotazy-verejnosti.json](../validation/priklady/fs-dotazy-verejnosti.json) |
 | [Generální finanční ředitelství, změny v nároku na odpočet DPH, příklad 2 na straně 3](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/94497_Novela_2025_Informace_zmeny_naroku_odpocet_dane.pdf#page=3) | úřední příklad | `dph` | 1 | 3 | 0 | [fs-dph-odpocet-2025.json](../validation/priklady/fs-dph-odpocet-2025.json) |
@@ -534,7 +535,8 @@ Všech 804 bodů se do nich při opakovaném běhu 12. 12. 2026 vešlo.
 | náklad práce | −24,00 až 32,06 Kč | −12,59 až 18,30 Kč |
 
 Na 100 % průměrné mzdy uvádí OECD mzdu 584 743,64 Kč, pojistné zaměstnance 67 830,26 Kč a zaměstnavatele 197 643,35 Kč.
-Model z dvanácti mezd po 48 728 Kč počítá 67 836 Kč a 197 652 Kč.
+Model z dvanácti mezd po 48 728 Kč počítá 67 836 Kč a 197 652 Kč. Tytéž částky dává i součet
+[měsíčních odvodů firmy](propojene-scenare.md#měsíční-odvody-firmy), což hlídá [test](../tests/test_remittances.py).
 
 **Domácnosti.** Každý výdělek je samostatná varianta a zvýhodnění na děti uplatňuje hlavní výdělek, stejně jako u OECD.
 Meze se u páru sčítají. Pár se dvěma dětmi a mzdami 100 % a 67 % průměrné mzdy má podle OECD daň 47 274,28 Kč, model 47

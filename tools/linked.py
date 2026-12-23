@@ -267,6 +267,9 @@ def derived_sources(row, docs):
             link(prefix + "prace", f"{who}.prohlaseniU", *wages)
             for firm in employers:
                 link(f"firmy.{firm}.naklad", *wages)
+                if "mzdoveOdvody" in row["firmy"][firm]:
+                    link(f"firmy.{firm}.mzdoveOdvody", f"{firm}.mzda.{who}", f"{firm}.uhrazeneOdvody",
+                         *(f"{who}.{field}" for field in ("prohlaseniU", "pojistovna", "detiUPlatce", "slevyPojistneho")))
         if data.get(who, {}).get("zahranicniDividenda", {}).get("zahrnout"):
             link(prefix + "samostatnyZaklad", f"{who}.zahranicniDividenda")
             link(prefix + "zapocetZahranicniDane", f"{who}.zahranicniDividenda")
@@ -298,6 +301,13 @@ def derived_sources(row, docs):
     return sources
 
 
+REMITTED = ("CzLaw.SocialniPojistne.Zamestnanec.remittance", "CzLaw.SocialniPojistne.Zamestnanec.Remittance.shares",
+            "CzLaw.ZdravotniPojistne.Zamestnanec.remittances", "CzLaw.Zdp.Mzdy.monthlyAdvances",
+            "CzLaw.Zdp.Mzdy.monthlyWithholding", "CzLaw.Zdp.Mzdy.advancePayments")
+REMITTANCE_NOTES = ("remittance.payroll-office", "remittance.shares", "remittance.insurer", "remittance.bonus",
+                    "remittance.settlement", "remittance.health-shift")
+
+
 def attach_receipts(result, evidence):
     import proofs
     from receipt import annual_rules, model_notes, witnesses, manifest
@@ -319,6 +329,12 @@ def attach_receipts(result, evidence):
             if firm.get("mzdoveMesice"):
                 requested.add("CzLaw.SocialniPojistne.Zamestnanec.employerMonth")
                 notes.add("salary.employer")
+            if report := firm.get("mzdoveOdvody"):
+                requested.update(REMITTED)
+                requested.update(p["splatnost"]["deklarace"] for p in report["platby"])
+                notes.update(REMITTANCE_NOTES)
+                if result["rok"] == 2020:
+                    notes.add("remittance.waiver")
             if firm.get("osvobozeno"):
                 rules.update(("holdingCosts", "indirectRate", "adjustment"))
         if trial.get("fondy"):

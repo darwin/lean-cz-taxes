@@ -1,0 +1,96 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "Finanční správa, daňový kalendář, měsíční odvody daně ze mzdy",
+    "url": "https://financnisprava.gov.cz/cs/danovy-kalendar"
+  },
+  "prikaz": "terminy",
+  "radky": {
+    "zaloha1": {"nazev": "Odvod záloh ze mzdy za 1. měsíc", "model": "mzdoveOdvody.zalohy[0].den"},
+    "zaloha2": {"nazev": "Odvod záloh ze mzdy za 2. měsíc", "model": "mzdoveOdvody.zalohy[1].den"},
+    "zaloha3": {"nazev": "Odvod záloh ze mzdy za 3. měsíc", "model": "mzdoveOdvody.zalohy[2].den"},
+    "zaloha4": {"nazev": "Odvod záloh ze mzdy za 4. měsíc", "model": "mzdoveOdvody.zalohy[3].den"},
+    "zaloha5": {"nazev": "Odvod záloh ze mzdy za 5. měsíc", "model": "mzdoveOdvody.zalohy[4].den"},
+    "zaloha6": {"nazev": "Odvod záloh ze mzdy za 6. měsíc", "model": "mzdoveOdvody.zalohy[5].den"},
+    "zaloha7": {"nazev": "Odvod záloh ze mzdy za 7. měsíc", "model": "mzdoveOdvody.zalohy[6].den"},
+    "zaloha8": {"nazev": "Odvod záloh ze mzdy za 8. měsíc", "model": "mzdoveOdvody.zalohy[7].den"},
+    "zaloha9": {"nazev": "Odvod záloh ze mzdy za 9. měsíc", "model": "mzdoveOdvody.zalohy[8].den"},
+    "zaloha10": {"nazev": "Odvod záloh ze mzdy za 10. měsíc", "model": "mzdoveOdvody.zalohy[9].den"},
+    "zaloha11": {"nazev": "Odvod záloh ze mzdy za 11. měsíc", "model": "mzdoveOdvody.zalohy[10].den"},
+    "zaloha12": {"nazev": "Odvod záloh ze mzdy za 12. měsíc", "model": "mzdoveOdvody.zalohy[11].den"},
+    "srazka1": {"nazev": "Odvod daně sražené ze mzdy za 1. měsíc", "model": "mzdoveOdvody.srazky[0].den"},
+    "srazka2": {"nazev": "Odvod daně sražené ze mzdy za 2. měsíc", "model": "mzdoveOdvody.srazky[1].den"},
+    "srazka3": {"nazev": "Odvod daně sražené ze mzdy za 3. měsíc", "model": "mzdoveOdvody.srazky[2].den"},
+    "srazka4": {"nazev": "Odvod daně sražené ze mzdy za 4. měsíc", "model": "mzdoveOdvody.srazky[3].den"},
+    "srazka5": {"nazev": "Odvod daně sražené ze mzdy za 5. měsíc", "model": "mzdoveOdvody.srazky[4].den"},
+    "srazka6": {"nazev": "Odvod daně sražené ze mzdy za 6. měsíc", "model": "mzdoveOdvody.srazky[5].den"},
+    "srazka7": {"nazev": "Odvod daně sražené ze mzdy za 7. měsíc", "model": "mzdoveOdvody.srazky[6].den"},
+    "srazka8": {"nazev": "Odvod daně sražené ze mzdy za 8. měsíc", "model": "mzdoveOdvody.srazky[7].den"},
+    "srazka9": {"nazev": "Odvod daně sražené ze mzdy za 9. měsíc", "model": "mzdoveOdvody.srazky[8].den"},
+    "srazka10": {"nazev": "Odvod daně sražené ze mzdy za 10. měsíc", "model": "mzdoveOdvody.srazky[9].den"},
+    "srazka11": {"nazev": "Odvod daně sražené ze mzdy za 11. měsíc", "model": "mzdoveOdvody.srazky[10].den"},
+    "srazka12": {"nazev": "Odvod daně sražené ze mzdy za 12. měsíc", "model": "mzdoveOdvody.srazky[11].den"}
+  },
+  "priklady": [
+    {
+      "obdobi": 2024,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2024,
+      "nazev": "Odvody ze mzdy za rok 2024 v kalendáři 2025",
+      "url": "https://financnisprava.gov.cz/App/DanovyKalendar/KalendarCsvExport.aspx?year=2025&month=0&lang=cs",
+      "popis": "Export kalendáře roku 2025. Zálohy kalendář označuje měsícem mzdy. Srážkovou daň označuje měsícem sražení, mzdu proto řadíme o měsíc dřív.",
+      "vstup": {"rok": 2024},
+      "hodnoty": {"zaloha12": "2025-01-20", "srazka11": "2025-01-31", "srazka12": "2025-02-28"}
+    },
+    {
+      "obdobi": 2025,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2025,
+      "nazev": "Odvody ze mzdy za rok 2025 v kalendáři 2025",
+      "url": "https://financnisprava.gov.cz/App/DanovyKalendar/KalendarCsvExport.aspx?year=2025&month=0&lang=cs",
+      "popis": "Export kalendáře roku 2025. Zálohy kalendář označuje měsícem mzdy. Srážkovou daň označuje měsícem sražení, mzdu proto řadíme o měsíc dřív.",
+      "vstup": {"rok": 2025},
+      "hodnoty": {"zaloha1": "2025-02-20", "zaloha2": "2025-03-20", "zaloha3": "2025-04-22", "zaloha4": "2025-05-20", "zaloha5": "2025-06-20", "zaloha6": "2025-07-21", "zaloha7": "2025-08-20", "zaloha8": "2025-09-22", "zaloha9": "2025-10-20", "zaloha10": "2025-11-20", "zaloha11": "2025-12-22", "srazka1": "2025-03-31", "srazka2": "2025-04-30", "srazka3": "2025-06-02", "srazka4": "2025-06-30", "srazka5": "2025-07-31", "srazka6": "2025-09-01", "srazka7": "2025-09-30", "srazka8": "2025-10-31", "srazka9": "2025-12-01", "srazka10": "2025-12-31"}
+    },
+    {
+      "obdobi": 2025,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2025,
+      "nazev": "Odvody ze mzdy za rok 2025 v kalendáři 2026",
+      "url": "https://financnisprava.gov.cz/App/DanovyKalendar/KalendarCsvExport.aspx?year=2026&month=0&lang=cs",
+      "popis": "Export kalendáře roku 2026. Zálohy kalendář označuje měsícem mzdy. Srážkovou daň označuje měsícem sražení, mzdu proto řadíme o měsíc dřív.",
+      "vstup": {"rok": 2025},
+      "hodnoty": {"zaloha12": "2026-01-20", "srazka11": "2026-02-02", "srazka12": "2026-03-02"}
+    },
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2026,
+      "nazev": "Odvody ze mzdy za rok 2026 v kalendáři 2026",
+      "url": "https://financnisprava.gov.cz/App/DanovyKalendar/KalendarCsvExport.aspx?year=2026&month=0&lang=cs",
+      "popis": "Export kalendáře roku 2026. Zálohy kalendář označuje měsícem mzdy. Srážkovou daň označuje měsícem sražení, mzdu proto řadíme o měsíc dřív.",
+      "vstup": {"rok": 2026},
+      "hodnoty": {"zaloha1": "2026-02-20", "zaloha2": "2026-03-20", "zaloha3": "2026-04-20", "zaloha4": "2026-05-20", "zaloha5": "2026-06-22", "zaloha6": "2026-07-20", "zaloha7": "2026-08-20", "zaloha8": "2026-09-21", "zaloha9": "2026-10-20", "zaloha10": "2026-11-20", "zaloha11": "2026-12-21", "srazka1": "2026-03-31", "srazka2": "2026-04-30", "srazka3": "2026-06-01", "srazka4": "2026-06-30", "srazka5": "2026-07-31", "srazka6": "2026-08-31", "srazka7": "2026-09-30", "srazka8": "2026-11-02", "srazka9": "2026-11-30", "srazka10": "2026-12-31"}
+    },
+    {
+      "obdobi": 2026,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2026,
+      "nazev": "Odvody ze mzdy za rok 2026 v kalendáři 2027",
+      "url": "https://financnisprava.gov.cz/App/DanovyKalendar/KalendarCsvExport.aspx?year=2027&month=0&lang=cs",
+      "popis": "Export kalendáře roku 2027. Zálohy kalendář označuje měsícem mzdy. Srážkovou daň označuje měsícem sražení, mzdu proto řadíme o měsíc dřív.",
+      "vstup": {"rok": 2026},
+      "hodnoty": {"zaloha12": "2027-01-20", "srazka11": "2027-02-01", "srazka12": "2027-03-01"}
+    },
+    {
+      "obdobi": 2027,
+      "overeno": "2026-12-23",
+      "obdobiModelu": 2027,
+      "nazev": "Odvody ze mzdy za rok 2027 v kalendáři 2027",
+      "url": "https://financnisprava.gov.cz/App/DanovyKalendar/KalendarCsvExport.aspx?year=2027&month=0&lang=cs",
+      "popis": "Export kalendáře roku 2027. Zálohy kalendář označuje měsícem mzdy. Zálohy podle § 6 odst. 4 uvádí samostatnou událostí ve stejný den.",
+      "vstup": {"rok": 2027},
+      "hodnoty": {"zaloha1": "2027-02-22", "zaloha2": "2027-03-22", "zaloha3": "2027-04-20", "zaloha4": "2027-05-20", "zaloha5": "2027-06-21", "zaloha6": "2027-07-20", "zaloha7": "2027-08-20", "zaloha8": "2027-09-20", "zaloha9": "2027-10-20", "zaloha10": "2027-11-22", "zaloha11": "2027-12-20"}
+    }
+  ]
+}

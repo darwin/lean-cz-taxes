@@ -2,6 +2,14 @@
 
 ## 23. prosince 2026
 
+### Měsíční odvody zaměstnavatele
+
+- Firma v propojeném plánu s `rozpisOdvodu = ano` ukáže každou měsíční platbu za všechny zaměstnance: sociální pojistné
+  z úhrnu, zdravotní pojistné po pojišťovnách, zálohy na daň po bonusech a srážkovou daň. U každé uvádí splatnost
+  a porovná ji s `uhrazeneOdvody`. Pojišťovnu osoby určuje `pojistovna`, děti v měsíční záloze `detiUPlatce`.
+  Dosavadní scénáře počítají totéž. [Odvody firmy](doc/propojene-scenare.md#měsíční-odvody-firmy)
+- Příkaz `terminy` vrací v `mzdoveOdvody` splatnost odvodů za každý měsíc.
+
 ### Slevy na sociálním pojistném
 
 - Rozpis `prace` přijme v `slevyPojistneho` slevu zaměstnavatele za vybrané zaměstnance na kratší úvazek, slevu

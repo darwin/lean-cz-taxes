@@ -1,0 +1,389 @@
+{"path": "prefix/frag_1230978511", "type": "Prefix_Number", "text": "323"}
+{"path": "prefix/frag_1230978513", "type": "Prefix_Type", "text": "ZÁKON"}
+{"path": "prefix/frag_1230978515", "type": "Prefix_Date", "text": "ze dne 23. července 2025"}
+{"path": "prefix/frag_1230978517", "type": "Prefix_Title", "text": "o jednotném měsíčním hlášení zaměstnavatele"}
+{"path": "prefix/frag_1230978519", "type": "Prefix", "text": "Parlament se usnesl na tomto zákoně České republiky:"}
+{"path": "norma/cast_1", "type": "Cast", "text": "ČÁST PRVNÍ"}
+{"path": "norma/cast_1/frag_1230978525", "type": "Nadpis_pod", "text": "ÚVODNÍ USTANOVENÍ"}
+{"path": "norma/cast_1/par_1", "type": "Paragraf", "text": "§ 1"}
+{"path": "norma/cast_1/par_1/frag_1230978529", "type": "Nadpis_pod", "text": "Předmět úpravy"}
+{"path": "norma/cast_1/par_1/odst_1", "type": "Odstavec_Dc", "text": "(1) Tento zákon upravuje jednotné měsíční hlášení jako prostředek, kterým zaměstnavatel vůči některým orgánům veřejné moci souhrnně plní své povinnosti sdělovat údaje o sobě a o svých zaměstnancích vyplývající mu z tohoto zákona nebo jiného právního předpisu."}
+{"path": "norma/cast_1/par_1/odst_2", "type": "Odstavec_Dc", "text": "(2) Tento zákon dále upravuje"}
+{"path": "norma/cast_1/par_1/odst_2/pism_a", "type": "Pismeno_Lb", "text": "a) způsob sdělování hlášených údajů a údajů vedených v evidenci zaměstnavatelů a evidenci zaměstnanců,"}
+{"path": "norma/cast_1/par_1/odst_2/pism_b", "type": "Pismeno_Lb", "text": "b) předávání hlášených údajů a údajů vedených v evidenci zaměstnavatelů a evidenci zaměstnanců některým orgánům veřejné moci,"}
+{"path": "norma/cast_1/par_1/odst_2/pism_c", "type": "Pismeno_Lb", "text": "c) vzájemnou komunikaci některých orgánů veřejné moci a zaměstnavatelů při sdělování hlášených údajů a údajů vedených v evidenci zaměstnavatelů a evidenci zaměstnanců,"}
+{"path": "norma/cast_1/par_1/odst_2/pism_d", "type": "Pismeno_Lb", "text": "d) evidování hlášených údajů a údajů o zaměstnavatelích a zaměstnancích a jejich uchovávání."}
+{"path": "norma/cast_1/par_2", "type": "Paragraf", "text": "§ 2"}
+{"path": "norma/cast_1/par_2/frag_1230978545", "type": "Nadpis_pod", "text": "Zaměstnavatel"}
+{"path": "norma/cast_1/par_2/frag_1230978547", "type": "Odstavec_Dc", "text": "Zaměstnavatelem se pro účely tohoto zákona rozumí"}
+{"path": "norma/cast_1/par_2/pism_a", "type": "Pismeno_Lb", "text": "a) zaměstnavatel podle zákoníku práce,"}
+{"path": "norma/cast_1/par_2/pism_b", "type": "Pismeno_Lb", "text": "b) zaměstnavatel podle zákona o nemocenském pojištění,"}
+{"path": "norma/cast_1/par_2/pism_c", "type": "Pismeno_Lb", "text": "c) zaměstnavatel podle zákona o pojistném na sociální zabezpečení a příspěvku na státní politiku zaměstnanosti,"}
+{"path": "norma/cast_1/par_2/pism_d", "type": "Pismeno_Lb", "text": "d) zaměstnavatel podle zákona o organizaci a provádění sociálního zabezpečení,"}
+{"path": "norma/cast_1/par_2/pism_e", "type": "Pismeno_Lb", "text": "e) plátce daně z příjmů fyzických osob ze závislé činnosti podle zákona o daních z příjmů, nebo"}
+{"path": "norma/cast_1/par_2/pism_f", "type": "Pismeno_Lb", "text": "f) zaměstnavatel podle zákona o zaměstnanosti."}
+{"path": "norma/cast_1/par_3", "type": "Paragraf", "text": "§ 3"}
+{"path": "norma/cast_1/par_3/frag_1230978563", "type": "Nadpis_pod", "text": "Zaměstnanec"}
+{"path": "norma/cast_1/par_3/odst_1", "type": "Odstavec_Dc", "text": "(1) Zaměstnancem se pro účely tohoto zákona rozumí"}
+{"path": "norma/cast_1/par_3/odst_1/pism_a", "type": "Pismeno_Lb", "text": "a) zaměstnanec podle zákona o nemocenském pojištění,"}
+{"path": "norma/cast_1/par_3/odst_1/pism_b", "type": "Pismeno_Lb", "text": "b) zaměstnanec podle zákona o pojistném na sociální zabezpečení a příspěvku na státní politiku zaměstnanosti,"}
+{"path": "norma/cast_1/par_3/odst_1/pism_c", "type": "Pismeno_Lb", "text": "c) fyzická osoba, kterou zaměstnavatel podle zákona o organizaci a provádění sociálního zabezpečení zaměstnává nebo k níž je ve vztahu, který zakládá účast na důchodovém pojištění,"}
+{"path": "norma/cast_1/par_3/odst_1/pism_d", "type": "Pismeno_Lb", "text": "d) poplatník daně z příjmů fyzických osob ze závislé činnosti podle zákona o daních z příjmů, nebo"}
+{"path": "norma/cast_1/par_3/odst_1/pism_e", "type": "Pismeno_Lb", "text": "e) zaměstnanec podle zákoníku práce."}
+{"path": "norma/cast_1/par_3/odst_2", "type": "Odstavec_Dc", "text": "(2) Zahraničním zaměstnancem se pro účely tohoto zákona rozumí fyzická osoba uvedená v § 87 odst. 1 zákona o zaměstnanosti."}
+{"path": "norma/cast_1/par_4", "type": "Paragraf", "text": "§ 4"}
+{"path": "norma/cast_1/par_4/frag_1230978581", "type": "Nadpis_pod", "text": "Zaměstnání"}
+{"path": "norma/cast_1/par_4/odst_1", "type": "Odstavec_Dc", "text": "(1) Zaměstnáním se pro účely tohoto zákona rozumí"}
+{"path": "norma/cast_1/par_4/odst_1/pism_a", "type": "Pismeno_Lb", "text": "a) základní pracovněprávní vztah podle zákoníku práce,"}
+{"path": "norma/cast_1/par_4/odst_1/pism_b", "type": "Pismeno_Lb", "text": "b) služební poměr příslušníků bezpečnostních sborů a vojáků v činné službě, nebo"}
+{"path": "norma/cast_1/par_4/odst_1/pism_c", "type": "Pismeno_Lb", "text": "c) jiný právní vztah, s nímž je spojena povinnost zaměstnavatele sdělovat údaje některým orgánům veřejné moci způsobem stanoveným tímto zákonem."}
+{"path": "norma/cast_1/par_4/odst_2", "type": "Odstavec_Dc", "text": "(2) Je-li mezi zaměstnavatelem a zaměstnancem více právních vztahů podle odstavce 1, považuje se za zaměstnání jednotlivě každý z nich."}
+{"path": "norma/cast_1/par_4/odst_3", "type": "Odstavec_Dc", "text": "(3) Dnem nástupu zaměstnance do zaměstnání se pro účely tohoto zákona rozumí"}
+{"path": "norma/cast_1/par_4/odst_3/pism_a", "type": "Pismeno_Lb", "text": "a) den nástupu do zaměstnání podle zákona o nemocenském pojištění,"}
+{"path": "norma/cast_1/par_4/odst_3/pism_b", "type": "Pismeno_Lb", "text": "b) den nástupu k výkonu práce podle zákona o zaměstnanosti, nelze-li použít den podle písmene a),"}
+{"path": "norma/cast_1/par_4/odst_3/pism_c", "type": "Pismeno_Lb", "text": "c) den, kdy pro účely zákona o daních z příjmů vznikla zaměstnavateli povinnost poskytovat zaměstnanci plnění, nelze-li použít den podle písmene a) nebo b), nebo"}
+{"path": "norma/cast_1/par_4/odst_3/pism_d", "type": "Pismeno_Lb", "text": "d) den, kdy zaměstnavatel pro účely zákona o daních z příjmů poprvé poskytl plnění zaměstnanci, nelze-li použít den podle písmen a) až c)."}
+{"path": "norma/cast_1/par_5", "type": "Paragraf", "text": "§ 5"}
+{"path": "norma/cast_1/par_5/frag_1230978607", "type": "Nadpis_pod", "text": "Hlášené údaje a jejich uživatelé"}
+{"path": "norma/cast_1/par_5/odst_1", "type": "Odstavec_Dc", "text": "(1) Hlášenými údaji se pro účely tohoto zákona rozumí údaje, které je zaměstnavatel povinen podle tohoto zákona nebo jiného právního předpisu sdělovat prostřednictvím jednotného měsíčního hlášení."}
+{"path": "norma/cast_1/par_5/odst_2", "type": "Odstavec_Dc", "text": "(2) Hlášené údaje využívají v rozsahu své působnosti uživatelé údajů, jimiž jsou"}
+{"path": "norma/cast_1/par_5/odst_2/pism_a", "type": "Pismeno_Lb", "text": "a) Ministerstvo práce a sociálních věcí (dále jen „ministerstvo“),"}
+{"path": "norma/cast_1/par_5/odst_2/pism_b", "type": "Pismeno_Lb", "text": "b) Česká správa sociálního zabezpečení,"}
+{"path": "norma/cast_1/par_5/odst_2/pism_c", "type": "Pismeno_Lb", "text": "c) územní správa sociálního zabezpečení,"}
+{"path": "norma/cast_1/par_5/odst_2/pism_d", "type": "Pismeno_Lb", "text": "d) Institut posuzování zdravotního stavu,"}
+{"path": "norma/cast_1/par_5/odst_2/pism_e", "type": "Pismeno_Lb", "text": "e) Úřad práce České republiky,"}
+{"path": "norma/cast_1/par_5/odst_2/pism_f", "type": "Pismeno_Lb", "text": "f) orgán Finanční správy České republiky,"}
+{"path": "norma/cast_1/par_5/odst_2/pism_g", "type": "Pismeno_Lb", "text": "g) Ministerstvo financí,"}
+{"path": "norma/cast_1/par_5/odst_2/pism_h", "type": "Pismeno_Lb", "text": "h) Český statistický úřad,"}
+{"path": "norma/cast_1/par_5/odst_2/pism_i", "type": "Pismeno_Lb", "text": "i) Ministerstvo spravedlnosti,"}
+{"path": "norma/cast_1/par_5/odst_2/pism_j", "type": "Pismeno_Lb", "text": "j) Ministerstvo školství, mládeže a tělovýchovy a"}
+{"path": "norma/cast_1/par_5/odst_2/pism_k", "type": "Pismeno_Lb", "text": "k) Úřad vlády České republiky."}
+{"path": "norma/cast_2", "type": "Cast", "text": "ČÁST DRUHÁ"}
+{"path": "norma/cast_2/frag_1230978635", "type": "Nadpis_pod", "text": "JEDNOTNÉ MĚSÍČNÍ HLÁŠENÍ, OPRAVNÉ HLÁŠENÍ A JINÁ PODÁNÍ"}
+{"path": "norma/cast_2/par_6", "type": "Paragraf", "text": "§ 6"}
+{"path": "norma/cast_2/par_6/frag_1230978639", "type": "Nadpis_pod", "text": "Jednotné měsíční hlášení"}
+{"path": "norma/cast_2/par_6/odst_1", "type": "Odstavec_Dc", "text": "(1) Jednotné měsíční hlášení je elektronické podání, kterým zaměstnavatel sděluje hlášené údaje."}
+{"path": "norma/cast_2/par_6/odst_2", "type": "Odstavec_Dc", "text": "(2) Zaměstnavatel sděluje v jednotném měsíčním hlášení údaje za kalendářní měsíc, pokud jiný právní předpis nestanoví jinak."}
+{"path": "norma/cast_2/par_6/odst_3", "type": "Odstavec_Dc", "text": "(3) Jednotné měsíční hlášení se skládá z části"}
+{"path": "norma/cast_2/par_6/odst_3/pism_a", "type": "Pismeno_Lb", "text": "a) souhrnné, která obsahuje údaje vztahující se k zaměstnavateli,"}
+{"path": "norma/cast_2/par_6/odst_3/pism_b", "type": "Pismeno_Lb", "text": "b) pojistné, která obsahuje údaje o souhrnné výši pojistného na sociální zabezpečení a příspěvku na státní politiku zaměstnanosti odváděného zaměstnavatelem, a"}
+{"path": "norma/cast_2/par_6/odst_3/pism_c", "type": "Pismeno_Lb", "text": "c) individualizované, která se skládá ze součástí obsahujících údaje vztahující se k jednotlivým zaměstnancům a jednotlivým zaměstnáním."}
+{"path": "norma/cast_2/par_6/odst_4", "type": "Odstavec_Dc", "text": "(4) Vláda nařízením stanoví"}
+{"path": "norma/cast_2/par_6/odst_4/pism_a", "type": "Pismeno_Lb", "text": "a) údaje, které jsou zaměstnavatelem sdělovány prostřednictvím jednotného měsíčního hlášení,"}
+{"path": "norma/cast_2/par_6/odst_4/pism_b", "type": "Pismeno_Lb", "text": "b) období, za které je hlášený údaj sdělován."}
+{"path": "norma/cast_2/par_7", "type": "Paragraf", "text": "§ 7"}
+{"path": "norma/cast_2/par_7/frag_1230978661", "type": "Nadpis_pod", "text": "Lhůta pro podání jednotného měsíčního hlášení"}
+{"path": "norma/cast_2/par_7/odst_1", "type": "Odstavec_Dc", "text": "(1) Jednotné měsíční hlášení je zaměstnavatel povinen podat ve lhůtě od prvního do dvacátého dne kalendářního měsíce bezprostředně následujícího po kalendářním měsíci, ke kterému se toto hlášení vztahuje."}
+{"path": "norma/cast_2/par_7/odst_2", "type": "Odstavec_Dc", "text": "(2) Zaměstnavatel je povinen podat jednotné měsíční hlášení naposledy za období, v němž"}
+{"path": "norma/cast_2/par_7/odst_2/pism_a", "type": "Pismeno_Lb", "text": "a) skončilo zaměstnání jeho posledního zaměstnance,"}
+{"path": "norma/cast_2/par_7/odst_2/pism_b", "type": "Pismeno_Lb", "text": "b) přestal být zaměstnavatelem, nebo"}
+{"path": "norma/cast_2/par_7/odst_2/pism_c", "type": "Pismeno_Lb", "text": "c) po skončení zaměstnání zúčtoval zaměstnanci dodatečně příjmy."}
+{"path": "norma/cast_2/par_8", "type": "Paragraf", "text": "§ 8"}
+{"path": "norma/cast_2/par_8/frag_1230978675", "type": "Nadpis_pod", "text": "Způsob a den podání"}
+{"path": "norma/cast_2/par_8/odst_1", "type": "Odstavec_Dc", "text": "(1) Zaměstnavatel činí podání podle tohoto zákona pouze elektronicky prostřednictvím"}
+{"path": "norma/cast_2/par_8/odst_1/pism_a", "type": "Pismeno_Lb", "text": "a) informačního systému datových schránek do datové schránky České správy sociálního zabezpečení,"}
+{"path": "norma/cast_2/par_8/odst_1/pism_b", "type": "Pismeno_Lb", "text": "b) elektronické aplikace portálu České správy sociálního zabezpečení, nebo"}
+{"path": "norma/cast_2/par_8/odst_1/pism_c", "type": "Pismeno_Lb", "text": "c) datového rozhraní České správy sociálního zabezpečení; tento způsob nelze použít, jde-li o plnění evidenčních povinností podle § 17."}
+{"path": "norma/cast_2/par_8/odst_2", "type": "Odstavec_Dc", "text": "(2) Podání podle tohoto zákona je učiněno dnem, kdy došlo České správě sociálního zabezpečení."}
+{"path": "norma/cast_2/par_8/odst_3", "type": "Odstavec_Dc", "text": "(3) Česká správa sociálního zabezpečení zveřejní způsobem umožňujícím dálkový přístup identifikátor datové schránky určené k činění podání podle tohoto zákona."}
+{"path": "norma/cast_2/par_8/odst_4", "type": "Odstavec_Dc", "text": "(4) Je-li podání podle tohoto zákona zasláno uživateli údajů podle § 5 odst. 2 písm. a) nebo c) až j), nepoužije se § 12 správního řádu. Tento uživatel údajů informuje zaměstnavatele o neúčinnosti takového podání a o povinnosti učinit podání způsobem podle odstavce 1."}
+{"path": "norma/cast_2/par_9", "type": "Paragraf", "text": "§ 9"}
+{"path": "norma/cast_2/par_9/frag_1230978693", "type": "Nadpis_pod", "text": "Formát a struktura podání"}
+{"path": "norma/cast_2/par_9/odst_1", "type": "Odstavec_Dc", "text": "(1) Zaměstnavatel je povinen učinit podání podle tohoto zákona ve stanoveném formátu a struktuře."}
+{"path": "norma/cast_2/par_9/odst_2", "type": "Odstavec_Dc", "text": "(2) Strukturou podání se pro účely tohoto zákona rozumí"}
+{"path": "norma/cast_2/par_9/odst_2/pism_a", "type": "Pismeno_Lb", "text": "a) obsahová struktura podání, ze které vyplývají podrobnosti a uspořádání údajů a dalších náležitostí podání požadovaných tímto zákonem nebo jiným právním předpisem,"}
+{"path": "norma/cast_2/par_9/odst_2/pism_b", "type": "Pismeno_Lb", "text": "b) datová struktura podání, která odpovídá stanovenému formátu a stanovené obsahové struktuře podání podle tohoto zákona."}
+{"path": "norma/cast_2/par_9/odst_3", "type": "Odstavec_Dc", "text": "(3) Česká správa sociálního zabezpečení určí a zveřejní způsobem umožňujícím dálkový přístup datovou strukturu podání podle tohoto zákona."}
+{"path": "norma/cast_2/par_9/odst_4", "type": "Odstavec_Dc", "text": "(4) Vláda nařízením stanoví formát a obsahovou strukturu podání podle tohoto zákona."}
+{"path": "norma/cast_2/par_10", "type": "Paragraf", "text": "§ 10"}
+{"path": "norma/cast_2/par_10/frag_1230978709", "type": "Nadpis_pod", "text": "Technická vada podání"}
+{"path": "norma/cast_2/par_10/odst_1", "type": "Odstavec_Dc", "text": "(1) Technickou vadou podání podle tohoto zákona je"}
+{"path": "norma/cast_2/par_10/odst_1/pism_a", "type": "Pismeno_Lb", "text": "a) podání jednotného měsíčního hlášení před započetím lhůty podle § 7 odst. 1,"}
+{"path": "norma/cast_2/par_10/odst_1/pism_b", "type": "Pismeno_Lb", "text": "b) nedodržení formátu podání,"}
+{"path": "norma/cast_2/par_10/odst_1/pism_c", "type": "Pismeno_Lb", "text": "c) nedodržení struktury podání, způsobuje-li nemožnost automatizovaného zpracování podání, nebo"}
+{"path": "norma/cast_2/par_10/odst_1/pism_d", "type": "Pismeno_Lb", "text": "d) nedodržení způsobu podání podle § 8 odst. 1."}
+{"path": "norma/cast_2/par_10/odst_2", "type": "Odstavec_Dc", "text": "(2) Podání obsahující technickou vadu je neúčinné."}
+{"path": "norma/cast_2/par_10/odst_3", "type": "Odstavec_Dc", "text": "(3) Česká správa sociálního zabezpečení upozorní zaměstnavatele bez zbytečného odkladu na to, že z jeho strany bylo učiněno podání obsahující technickou vadu, pro kterou je toto podání neúčinné."}
+{"path": "norma/cast_2/par_11", "type": "Paragraf", "text": "§ 11"}
+{"path": "norma/cast_2/par_11/frag_1230978727", "type": "Nadpis_pod", "text": "Formální vada podání"}
+{"path": "norma/cast_2/par_11/odst_1", "type": "Odstavec_Dc", "text": "(1) Formální vadou podání podle tohoto zákona je vada, která"}
+{"path": "norma/cast_2/par_11/odst_1/pism_a", "type": "Pismeno_Lb", "text": "a) se týká požadované struktury nebo obsahu podání,"}
+{"path": "norma/cast_2/par_11/odst_1/pism_b", "type": "Pismeno_Lb", "text": "b) je zjištěna na základě automatizované kontroly související s jeho přijetím a"}
+{"path": "norma/cast_2/par_11/odst_1/pism_c", "type": "Pismeno_Lb", "text": "c) není technickou vadou."}
+{"path": "norma/cast_2/par_11/odst_2", "type": "Odstavec_Dc", "text": "(2) Okruh formálních vad podání podle odstavce 1 písm. b) určí Česká správa sociálního zabezpečení a zveřejní ho způsobem umožňujícím dálkový přístup."}
+{"path": "norma/cast_2/par_11/odst_3", "type": "Odstavec_Dc", "text": "(3) Obsahuje-li jednotné měsíční hlášení nebo opravné hlášení formální vadu v"}
+{"path": "norma/cast_2/par_11/odst_3/pism_a", "type": "Pismeno_Lb", "text": "a) souhrnné části, je tato část hlášení neúčinná,"}
+{"path": "norma/cast_2/par_11/odst_3/pism_b", "type": "Pismeno_Lb", "text": "b) pojistné části, je tato část hlášení neúčinná,"}
+{"path": "norma/cast_2/par_11/odst_3/pism_c", "type": "Pismeno_Lb", "text": "c) individualizované části, je v této části neúčinná její součást obsahující údaje vztahující se k zaměstnanci a zaměstnání, jehož se týkají údaje, u nichž byla zjištěna tato vada."}
+{"path": "norma/cast_2/par_11/odst_4", "type": "Odstavec_Dc", "text": "(4) Obsahuje-li souhrnná část nebo součást individualizované části jednotného měsíčního hlášení nebo opravného hlášení formální vadu, která se týká pouze údaje určeného jinému uživateli údajů, než je orgán Finanční správy České republiky, je tato souhrnná část nebo součást hlášení účinná v rozsahu údajů určených orgánu Finanční správy České republiky."}
+{"path": "norma/cast_2/par_11/odst_5", "type": "Odstavec_Dc", "text": "(5) Obsahuje-li jiné podání podle tohoto zákona, než je jednotné měsíční hlášení nebo opravné hlášení, formální vadu, je toto podání neúčinné."}
+{"path": "norma/cast_2/par_11/odst_6", "type": "Odstavec_Dc", "text": "(6) Vláda může nařízením stanovit, které méně závažné formální vady podání podle tohoto zákona nezpůsobí neúčinnost části podání nebo součásti jeho individualizované části."}
+{"path": "norma/cast_2/par_11/odst_7", "type": "Odstavec_Dc", "text": "(7) Česká správa sociálního zabezpečení upozorní zaměstnavatele bez zbytečného odkladu na to, že z jeho strany bylo učiněno podání obsahující formální vadu, a na následek, který tato vada způsobuje."}
+{"path": "norma/cast_2/par_12", "type": "Paragraf", "text": "§ 12"}
+{"path": "norma/cast_2/par_12/frag_1230978755", "type": "Nadpis_pod", "text": "Výzva k podání jednotného měsíčního hlášení"}
+{"path": "norma/cast_2/par_12/odst_1", "type": "Odstavec_Dc", "text": "(1) Česká správa sociálního zabezpečení neprodleně po uplynutí lhůty pro podání jednotného měsíčního hlášení vyzve zaměstnavatele k jeho podání, pokud hlášení"}
+{"path": "norma/cast_2/par_12/odst_1/pism_a", "type": "Pismeno_Lb", "text": "a) obsahuje technickou vadu nebo formální vady způsobující, že je toto hlášení neúčinné jako celek, nebo"}
+{"path": "norma/cast_2/par_12/odst_1/pism_b", "type": "Pismeno_Lb", "text": "b) dosud nebylo podáno."}
+{"path": "norma/cast_2/par_12/odst_2", "type": "Odstavec_Dc", "text": "(2) Zaměstnavatel je povinen jednotné měsíční hlášení podat v náhradní lhůtě 8 dnů ode dne doručení výzvy podle odstavce 1."}
+{"path": "norma/cast_2/par_12/odst_3", "type": "Odstavec_Dc", "text": "(3) Výzva k podání jednotného měsíčního hlášení obsahuje"}
+{"path": "norma/cast_2/par_12/odst_3/pism_a", "type": "Pismeno_Lb", "text": "a) identifikaci zaměstnavatele,"}
+{"path": "norma/cast_2/par_12/odst_3/pism_b", "type": "Pismeno_Lb", "text": "b) identifikaci případných vad způsobujících jeho neúčinnost a"}
+{"path": "norma/cast_2/par_12/odst_3/pism_c", "type": "Pismeno_Lb", "text": "c) poučení o důsledcích spojených s nepodáním jednotného měsíčního hlášení v náhradní lhůtě."}
+{"path": "norma/cast_2/par_12/odst_4", "type": "Odstavec_Dc", "text": "(4) Nepodal-li na základě výzvy podle odstavce 1 zaměstnavatel jednotné měsíční hlášení nebo obsahuje-li jednotné měsíční hlášení podané na základě této výzvy technickou vadu nebo formální vady způsobující, že je toto hlášení neúčinné, vyzve Česká správa sociálního zabezpečení opětovně zaměstnavatele k podání jednotného měsíčního hlášení podle odstavce 1, a to i opakovaně, lze-li to považovat za účelné"}
+{"path": "norma/cast_2/par_13", "type": "Paragraf", "text": "§ 13"}
+{"path": "norma/cast_2/par_13/frag_1230978777", "type": "Nadpis_pod", "text": "Výzva k podání opravného hlášení"}
+{"path": "norma/cast_2/par_13/odst_1", "type": "Odstavec_Dc", "text": "(1) Česká správa sociálního zabezpečení neprodleně po uplynutí lhůty pro podání jednotného měsíčního hlášení vyzve zaměstnavatele k podání opravného hlášení, pokud jednotné měsíční hlášení obsahuje formální vadu pouze části nebo součásti tohoto hlášení."}
+{"path": "norma/cast_2/par_13/odst_2", "type": "Odstavec_Dc", "text": "(2) Zaměstnavatel je povinen opravné hlášení podat ve lhůtě 8 dnů ode dne doručení výzvy."}
+{"path": "norma/cast_2/par_13/odst_3", "type": "Odstavec_Dc", "text": "(3) Výzva k podání opravného hlášení obsahuje"}
+{"path": "norma/cast_2/par_13/odst_3/pism_a", "type": "Pismeno_Lb", "text": "a) identifikaci zaměstnavatele,"}
+{"path": "norma/cast_2/par_13/odst_3/pism_b", "type": "Pismeno_Lb", "text": "b) identifikaci vad způsobujících neúčinnost části nebo součásti podaného jednotného měsíčního hlášení a"}
+{"path": "norma/cast_2/par_13/odst_3/pism_c", "type": "Pismeno_Lb", "text": "c) poučení o důsledcích spojených s nepodáním opravného hlášení ve stanovené lhůtě."}
+{"path": "norma/cast_2/par_13/odst_4", "type": "Odstavec_Dc", "text": "(4) Nepodal-li na základě výzvy podle odstavce 1 zaměstnavatel opravné hlášení nebo obsahuje-li opravné hlášení podané na základě této výzvy technickou vadu nebo formální vadu, vyzve Česká správa sociálního zabezpečení opětovně zaměstnavatele k podání opravného hlášení podle odstavce 1, a to i opakovaně, lze-li to považovat za účelné."}
+{"path": "norma/cast_2/par_14", "type": "Paragraf", "text": "§ 14"}
+{"path": "norma/cast_2/par_14/frag_1230978795", "type": "Nadpis_pod", "text": "Opravné hlášení"}
+{"path": "norma/cast_2/par_14/odst_1", "type": "Odstavec_Dc", "text": "(1) Opravné hlášení je elektronické podání, kterým zaměstnavatel doplní nebo změní údaje obsažené v jím podaném jednotném měsíčním hlášení nebo opravném hlášení."}
+{"path": "norma/cast_2/par_14/odst_2", "type": "Odstavec_Dc", "text": "(2) Opravné hlášení podává zaměstnavatel na základě"}
+{"path": "norma/cast_2/par_14/odst_2/pism_a", "type": "Pismeno_Lb", "text": "a) výzvy České správy sociálního zabezpečení k podání opravného hlášení,"}
+{"path": "norma/cast_2/par_14/odst_2/pism_b", "type": "Pismeno_Lb", "text": "b) výzvy nebo jiného upozornění ze strany uživatele údajů, nebo"}
+{"path": "norma/cast_2/par_14/odst_2/pism_c", "type": "Pismeno_Lb", "text": "c) vlastního zjištění."}
+{"path": "norma/cast_2/par_14/odst_3", "type": "Odstavec_Dc", "text": "(3) Opravné hlášení lze podat nejpozději do 10 let od konce kalendářního roku, ve kterém byl zaměstnavatel povinen podat jednotné měsíční hlášení, které je opravováno."}
+{"path": "norma/cast_2/par_15", "type": "Paragraf", "text": "§ 15"}
+{"path": "norma/cast_2/par_15/frag_1230978811", "type": "Nadpis_pod", "text": "Informování uživatelů údajů o výzvě týkající se jednotného měsíčního hlášení"}
+{"path": "norma/cast_2/par_15/frag_1230978813", "type": "Odstavec_Dc", "text": "Uživatelé údajů jsou prostřednictvím datového rozhraní ministerstva neprodleně informováni o"}
+{"path": "norma/cast_2/par_15/pism_a", "type": "Pismeno_Lb", "text": "a) vydání výzvy k podání jednotného měsíčního hlášení,"}
+{"path": "norma/cast_2/par_15/pism_b", "type": "Pismeno_Lb", "text": "b) vydání výzvy k podání opravného hlášení včetně obsahu této výzvy,"}
+{"path": "norma/cast_2/par_15/pism_c", "type": "Pismeno_Lb", "text": "c) upuštění od vydání opakované výzvy k podání jednotného měsíčního hlášení nebo"}
+{"path": "norma/cast_2/par_15/pism_d", "type": "Pismeno_Lb", "text": "d) upuštění od vydání opakované výzvy k podání opravného hlášení."}
+{"path": "norma/cast_3", "type": "Cast", "text": "ČÁST TŘETÍ"}
+{"path": "norma/cast_3/frag_1230978825", "type": "Nadpis_pod", "text": "EVIDENCE"}
+{"path": "norma/cast_3/par_16", "type": "Paragraf", "text": "§ 16"}
+{"path": "norma/cast_3/par_16/frag_1230978829", "type": "Nadpis_pod", "text": "Evidence zaměstnavatelů"}
+{"path": "norma/cast_3/par_16/odst_1", "type": "Odstavec_Dc", "text": "(1) Evidencí zaměstnavatelů se pro účely tohoto zákona rozumí evidence, ve které jsou vedeny údaje o zaměstnavatelích pro potřebu jednotného měsíčního hlášení."}
+{"path": "norma/cast_3/par_16/odst_2", "type": "Odstavec_Dc", "text": "(2) Údaje vedené v evidenci zaměstnavatelů využívají"}
+{"path": "norma/cast_3/par_16/odst_2/pism_a", "type": "Pismeno_Lb", "text": "a) ministerstvo a Česká správa sociálního zabezpečení k plnění úkolů v jejich působnosti podle tohoto zákona nebo jiného právního předpisu, který stanoví povinnost sdělovat příslušné údaje prostřednictvím jednotného měsíčního hlášení,"}
+{"path": "norma/cast_3/par_16/odst_2/pism_b", "type": "Pismeno_Lb", "text": "b) uživatelé údajů k plnění úkolů v jejich působnosti podle jiného právního předpisu."}
+{"path": "norma/cast_3/par_16/odst_3", "type": "Odstavec_Dc", "text": "(3) Pro účely této části se za zaměstnavatele považuje též fyzická nebo právnická osoba od počátku patnáctého dne před předpokládaným dnem nástupu k výkonu práce jeho prvního zaměstnance do dne tohoto nástupu; nenastoupila-li k výkonu práce u této fyzické nebo právnické osoby žádná fyzická osoba, považuje se za zaměstnavatele do dne, v němž splní svou oznamovací povinnost podle § 17 odst. 5."}
+{"path": "norma/cast_3/par_16/odst_4", "type": "Odstavec_Dc", "text": "(4) Vláda nařízením stanoví údaje, které jsou zaměstnavatelem sdělovány pro účely vedení evidence zaměstnavatelů."}
+{"path": "norma/cast_3/par_17", "type": "Paragraf", "text": "§ 17"}
+{"path": "norma/cast_3/par_17/frag_1230978845", "type": "Nadpis_pod", "text": "Povinnost zaevidovat zaměstnavatele a mzdovou účtárnu"}
+{"path": "norma/cast_3/par_17/odst_1", "type": "Odstavec_Dc", "text": "(1) Zaměstnavatel je povinen přihlásit se do evidence zaměstnavatelů nejpozději 2 pracovní dny přede dnem, ve kterém má nastoupit k výkonu práce první zaměstnanec, nejdříve však 15 dnů před tímto dnem."}
+{"path": "norma/cast_3/par_17/odst_2", "type": "Odstavec_Dc", "text": "(2) Zaměstnavatel je povinen ve lhůtě podle odstavce 1 přihlásit do evidence zaměstnavatelů též každou svou mzdovou účtárnu. Mzdovou účtárnou se pro účely tohoto zákona rozumí mzdová účtárna podle zákona o nemocenském pojištění. Současně s jejím přihlášením je povinen uvést též okruh zaměstnanců, pro které mzdová účtárna vede evidenci mezd nebo platů. Je-li mzdová účtárna zřízena až po podání přihlášky zaměstnavatele do evidence zaměstnavatelů podle odstavce 1, přihlásí zaměstnavatel mzdovou účtárnu do 8 dnů ode dne jejího zřízení."}
+{"path": "norma/cast_3/par_17/odst_3", "type": "Odstavec_Dc", "text": "(3) Zaměstnavatel je povinen oznámit změnu údajů zapsaných v evidenci zaměstnavatelů do 8 dnů ode dne, kdy se o této změně dozvěděl."}
+{"path": "norma/cast_3/par_17/odst_4", "type": "Odstavec_Dc", "text": "(4) Při zrušení mzdové účtárny, která byla zapsána v evidenci zaměstnavatelů, je zaměstnavatel povinen ji odhlásit, a to do 8 dnů ode dne zrušení mzdové účtárny."}
+{"path": "norma/cast_3/par_17/odst_5", "type": "Odstavec_Dc", "text": "(5) Přihlásí-li se zaměstnavatel do evidence zaměstnavatelů a žádná fyzická osoba, kterou měl zaměstnávat, k výkonu práce nenastoupila, je zaměstnavatel povinen tuto skutečnost oznámit nejpozději do 8 dnů ode dne, v němž taková osoba měla u tohoto zaměstnavatele nastoupit k výkonu práce."}
+{"path": "norma/cast_3/par_17/odst_6", "type": "Odstavec_Dc", "text": "(6) Zaměstnavatel je povinen odhlásit se z evidence zaměstnavatelů ve lhůtě 8 dnů ode dne, kdy přestal být zaměstnavatelem posledního zaměstnance."}
+{"path": "norma/cast_3/par_17/odst_7", "type": "Odstavec_Dc", "text": "(7) Nesplní-li zaměstnavatel ve stanovené lhůtě povinnost přihlásit sebe nebo svoji mzdovou účtárnu do evidence zaměstnavatelů, oznámit změnu údajů zapsaných v této evidenci nebo odhlásit sebe nebo svoji mzdovou účtárnu z této evidence, a ani na výzvu České správy sociálního zabezpečení tuto povinnost nesplní, provede Česká správa sociálního zabezpečení toto přihlášení, odhlášení nebo změnu z moci úřední."}
+{"path": "norma/cast_3/par_18", "type": "Paragraf", "text": "§ 18"}
+{"path": "norma/cast_3/par_18/frag_1230978863", "type": "Nadpis_pod", "text": "Evidence zaměstnanců"}
+{"path": "norma/cast_3/par_18/odst_1", "type": "Odstavec_Dc", "text": "(1) Evidencí zaměstnanců se pro účely tohoto zákona rozumí evidence, ve které jsou vedeny údaje o zaměstnancích pro potřebu jednotného měsíčního hlášení."}
+{"path": "norma/cast_3/par_18/odst_2", "type": "Odstavec_Dc", "text": "(2) Údaje vedené v evidenci zaměstnanců využívají"}
+{"path": "norma/cast_3/par_18/odst_2/pism_a", "type": "Pismeno_Lb", "text": "a) ministerstvo a Česká správa sociálního zabezpečení v rozsahu nezbytném k plnění úkolů v jejich působnosti podle tohoto zákona nebo jiného právního předpisu, který stanoví povinnost sdělovat příslušné údaje prostřednictvím jednotného měsíčního hlášení,"}
+{"path": "norma/cast_3/par_18/odst_2/pism_b", "type": "Pismeno_Lb", "text": "b) uživatelé údajů v rozsahu nezbytném k plnění úkolů v jejich působnosti podle jiného právního předpisu."}
+{"path": "norma/cast_3/par_18/odst_3", "type": "Odstavec_Dc", "text": "(3) Pro účely této části se zaměstnancem rozumí též fyzická osoba od počátku patnáctého dne před předpokládaným dnem nástupu k výkonu práce u zaměstnavatele."}
+{"path": "norma/cast_3/par_18/odst_4", "type": "Odstavec_Dc", "text": "(4) Vláda nařízením stanoví údaje, které jsou zaměstnavatelem sdělovány pro účely vedení evidence zaměstnanců."}
+{"path": "norma/cast_3/par_19", "type": "Paragraf", "text": "§ 19"}
+{"path": "norma/cast_3/par_19/frag_1230978879", "type": "Nadpis_pod", "text": "Povinnost zaevidovat zaměstnance"}
+{"path": "norma/cast_3/par_19/odst_1", "type": "Odstavec_Dc", "text": "(1) Zaměstnavatel je povinen přihlásit svého zaměstnance do evidence zaměstnanců"}
+{"path": "norma/cast_3/par_19/odst_1/pism_a", "type": "Pismeno_Lb", "text": "a) nejpozději před okamžikem nástupu tohoto zaměstnance k výkonu práce, nejdříve však může tohoto zaměstnance přihlásit ve lhůtě 8 dnů před předpokládaným dnem nástupu zaměstnance do zaměstnání,"}
+{"path": "norma/cast_3/par_19/odst_1/pism_b", "type": "Pismeno_Lb", "text": "b) ve lhůtě 8 dnů ode dne, kdy"}
+{"path": "norma/cast_3/par_19/odst_1/pism_b/bod_1", "type": "Bod_Dd", "text": "1. zaměstnavateli vznikla povinnost poskytovat zaměstnanci plnění, nelze-li použít den podle písmene a), nebo"}
+{"path": "norma/cast_3/par_19/odst_1/pism_b/bod_2", "type": "Bod_Dd", "text": "2. zaměstnavatel poprvé poskytl plnění zaměstnanci, nelze-li použít den podle písmene a) nebo den podle bodu 1."}
+{"path": "norma/cast_3/par_19/odst_2", "type": "Odstavec_Dc", "text": "(2) Nejde-li o zahraničního zaměstnance, může zaměstnavatel přihlásit zaměstnance do evidence zaměstnanců podle odstavce 1 písm. a) jen částečně (dále jen „částečné přihlášení“). Při částečném přihlášení zaměstnavatel uvede údaje v rozsahu jméno, příjmení, rodné příjmení, rodné číslo, místo narození, státní občanství zaměstnance a předpokládaný den nástupu zaměstnance do zaměstnání a variabilní symbol zaměstnavatele. Ostatní údaje stanovené pro přihlášení zaměstnance do evidence zaměstnanců je zaměstnavatel povinen oznámit ve lhůtě 8 dnů ode dne, kdy tento zaměstnanec nastoupil k výkonu práce."}
+{"path": "norma/cast_3/par_19/odst_3", "type": "Odstavec_Dc", "text": "(3) Pro přihlášení zaměstnance do evidence zaměstnanců podle odstavce 1 písm. a) nebo odstavce 2 je zaměstnavatel oprávněn od zaměstnance požadovat sdělení údajů stanovených pro přihlášení nebo částečné přihlášení do evidence zaměstnanců ještě před okamžikem jeho nástupu k výkonu práce; tyto údaje zaměstnavatel smí použít jen k tomuto účelu."}
+{"path": "norma/cast_3/par_19/odst_4", "type": "Odstavec_Dc", "text": "(4) Nenastoupila-li fyzická osoba k výkonu práce, je zaměstnavatel povinen oznámit tuto skutečnost bez zbytečného odkladu, nejpozději však do 8 dnů od předpokládaného dne nástupu k výkonu práce."}
+{"path": "norma/cast_3/par_19/odst_5", "type": "Odstavec_Dc", "text": "(5) Zaměstnavatel je povinen oznámit změnu evidovaného údaje o svém zaměstnanci do 8 dnů ode dne, kdy se o této změně dozvěděl."}
+{"path": "norma/cast_3/par_19/odst_6", "type": "Odstavec_Dc", "text": "(6) Zaměstnavatel je povinen odhlásit svého zaměstnance z evidence zaměstnanců ve lhůtě 8 dnů ode dne, kdy"}
+{"path": "norma/cast_3/par_19/odst_6/pism_a", "type": "Pismeno_Lb", "text": "a) skončilo jeho zaměstnání,"}
+{"path": "norma/cast_3/par_19/odst_6/pism_b", "type": "Pismeno_Lb", "text": "b) zaměstnavateli skončila povinnost poskytovat zaměstnanci plnění, nelze-li použít den podle písmene a), nebo"}
+{"path": "norma/cast_3/par_19/odst_6/pism_c", "type": "Pismeno_Lb", "text": "c) zaměstnavatel přestal poskytovat plnění zaměstnanci, nelze-li použít den podle písmene a) nebo b)."}
+{"path": "norma/cast_3/par_19/odst_7", "type": "Odstavec_Dc", "text": "(7) Vykonává-li zaměstnanec u zaměstnavatele více zaměstnání, je zaměstnavatel povinen plnit povinnosti podle odstavců 1, 2 a 4 až 6 obdobně pro každé z těchto zaměstnání."}
+{"path": "norma/cast_3/par_19/odst_8", "type": "Odstavec_Dc", "text": "(8) Nesplní-li zaměstnavatel ve stanovené lhůtě povinnost přihlásit zaměstnance do evidence zaměstnanců, oznámit změnu údajů zapsaných v této evidenci nebo odhlásit zaměstnance z této evidence, a zaměstnavatel ani na výzvu České správy sociálního zabezpečení tuto povinnost nesplní, provede Česká správa sociálního zabezpečení toto přihlášení, odhlášení nebo změnu z moci úřední."}
+{"path": "norma/cast_3/par_20", "type": "Paragraf", "text": "§ 20"}
+{"path": "norma/cast_3/par_20/frag_1230978913", "type": "Nadpis_pod", "text": "Osobní identifikační číslo"}
+{"path": "norma/cast_3/par_20/odst_1", "type": "Odstavec_Dc", "text": "(1) Osobní identifikační číslo je jednoznačný numerický bezvýznamový identifikátor, který ministerstvo přiděluje fyzické osobě za účelem její identifikace v informačních systémech ministerstva. Fyzické osobě lze přidělit pouze jedno osobní identifikační číslo."}
+{"path": "norma/cast_3/par_20/odst_2", "type": "Odstavec_Dc", "text": "(2) Nebylo-li osobní identifikační číslo přiděleno ministerstvem již dříve, přiděluje se při prvním přihlášení fyzické osoby jako zaměstnance zaměstnavatelem do evidence zaměstnanců. Osobní identifikační číslo se přiděluje bez časového omezení a je neměnné."}
+{"path": "norma/cast_3/par_20/odst_3", "type": "Odstavec_Dc", "text": "(3) Písemnost obsahující osobní identifikační číslo doručí Česká správa sociálního zabezpečení zaměstnavateli bez zbytečného odkladu po přihlášení zaměstnance do evidence zaměstnanců, nebo po jeho přidělení."}
+{"path": "norma/cast_3/par_20/odst_4", "type": "Odstavec_Dc", "text": "(4) Přidělené osobní identifikační číslo je zaměstnavatel povinen uvádět na všech podáních podle tohoto zákona, která se zaměstnance týkají, s výjimkou přihlášení zaměstnance do evidence zaměstnanců tímto zaměstnavatelem."}
+{"path": "norma/cast_3/par_21", "type": "Paragraf", "text": "§ 21"}
+{"path": "norma/cast_3/par_21/frag_1230978925", "type": "Nadpis_pod", "text": "Identifikátor zaměstnání"}
+{"path": "norma/cast_3/par_21/odst_1", "type": "Odstavec_Dc", "text": "(1) Identifikátor zaměstnání je jednoznačný numerický bezvýznamový identifikátor, který slouží k identifikaci každého zaměstnání zaměstnance vedeného v evidenci zaměstnanců."}
+{"path": "norma/cast_3/par_21/odst_2", "type": "Odstavec_Dc", "text": "(2) Identifikátor zaměstnání přiděluje Česká správa sociálního zabezpečení pro každé zaměstnání zaměstnance při přihlášení zaměstnance do evidence zaměstnanců po sdělení všech údajů stanovených pro toto přihlášení."}
+{"path": "norma/cast_3/par_21/odst_3", "type": "Odstavec_Dc", "text": "(3) Písemnost obsahující identifikátor zaměstnání doručí Česká správa sociálního zabezpečení zaměstnavateli bez zbytečného odkladu po jeho přidělení."}
+{"path": "norma/cast_3/par_21/odst_4", "type": "Odstavec_Dc", "text": "(4) Identifikátor zaměstnání je zaměstnavatel povinen uvádět při sdělování všech údajů, které se týkají toho zaměstnání zaměstnance, k jehož identifikaci byl identifikátor zaměstnání přidělen."}
+{"path": "norma/cast_3/par_22", "type": "Paragraf", "text": "§ 22"}
+{"path": "norma/cast_3/par_22/frag_1230978937", "type": "Nadpis_pod", "text": "Variabilní symbol"}
+{"path": "norma/cast_3/par_22/odst_1", "type": "Odstavec_Dc", "text": "(1) Variabilním symbolem se pro účely tohoto zákona rozumí jednoznačný numerický bezvýznamový identifikátor, který přiděluje zvlášť zaměstnavateli a zvlášť jeho mzdové účtárně územní správa sociálního zabezpečení za účelem jejich identifikace v informačních systémech územní správy sociálního zabezpečení a České správy sociálního zabezpečení."}
+{"path": "norma/cast_3/par_22/odst_2", "type": "Odstavec_Dc", "text": "(2) Variabilní symbol se zaměstnavateli a jeho mzdové účtárně přiděluje při jejich přihlášení do evidence zaměstnavatelů, nebyl-li přidělen již dříve. Variabilní symbol se přiděluje bez časového omezení a je neměnný."}
+{"path": "norma/cast_3/par_22/odst_3", "type": "Odstavec_Dc", "text": "(3) Písemnost obsahující variabilní symbol doručí územní správa sociálního zabezpečení tomu, komu byl přidělen, bez zbytečného odkladu po jeho přihlášení do evidence zaměstnavatelů, nebo po jeho přidělení."}
+{"path": "norma/cast_3/par_22/odst_4", "type": "Odstavec_Dc", "text": "(4) Přidělený variabilní symbol jsou zaměstnavatel a jeho mzdová účtárna povinni uvádět na všech podáních podle tohoto zákona, která se jich týkají."}
+{"path": "norma/cast_3/par_23", "type": "Paragraf", "text": "§ 23"}
+{"path": "norma/cast_3/par_23/frag_1230978949", "type": "Nadpis_pod", "text": "Systém evidence jednotného měsíčního hlášení"}
+{"path": "norma/cast_3/par_23/odst_1", "type": "Odstavec_Dc", "text": "(1) Systém evidence jednotného měsíčního hlášení se využívá ke shromažďování, ukládání a zpřístupňování"}
+{"path": "norma/cast_3/par_23/odst_1/pism_a", "type": "Pismeno_Lb", "text": "a) hlášených údajů,"}
+{"path": "norma/cast_3/par_23/odst_1/pism_b", "type": "Pismeno_Lb", "text": "b) údajů z evidence zaměstnavatelů a evidence zaměstnanců,"}
+{"path": "norma/cast_3/par_23/odst_1/pism_c", "type": "Pismeno_Lb", "text": "c) informací týkajících se nakládání s údaji podle písmen a) a b)."}
+{"path": "norma/cast_3/par_23/odst_2", "type": "Odstavec_Dc", "text": "(2) Systém evidence jednotného měsíčního hlášení zahrnuje evidenci zaměstnavatelů a evidenci zaměstnanců a je součástí Integrovaného informačního systému Ministerstva práce a sociálních věcí."}
+{"path": "norma/cast_3/par_24", "type": "Paragraf", "text": "§ 24"}
+{"path": "norma/cast_3/par_24/frag_1230978963", "type": "Nadpis_pod", "text": "Správce systému evidence jednotného měsíčního hlášení"}
+{"path": "norma/cast_3/par_24/odst_1", "type": "Odstavec_Dc", "text": "(1) Správcem systému evidence jednotného měsíčního hlášení je ministerstvo."}
+{"path": "norma/cast_3/par_24/odst_2", "type": "Odstavec_Dc", "text": "(2) Správce systému evidence jednotného měsíčního hlášení zajišťuje"}
+{"path": "norma/cast_3/par_24/odst_2/pism_a", "type": "Pismeno_Lb", "text": "a) zpřístupnění hlášených údajů uživatelům údajů,"}
+{"path": "norma/cast_3/par_24/odst_2/pism_b", "type": "Pismeno_Lb", "text": "b) informování uživatelů údajů o vydání výzvy týkající se jednotného měsíčního hlášení a výsledku navazujícího postupu,"}
+{"path": "norma/cast_3/par_24/odst_2/pism_c", "type": "Pismeno_Lb", "text": "c) zpřístupnění údajů z evidence zaměstnavatelů a evidence zaměstnanců uživatelům údajů."}
+{"path": "norma/cast_3/par_24/odst_3", "type": "Odstavec_Dc", "text": "(3) Správcem hlášených údajů je ministerstvo. Správcem údajů vedených v evidenci zaměstnavatelů a evidenci zaměstnanců je Česká správa sociálního zabezpečení. Správou údajů se rozumí jejich zpracovávání."}
+{"path": "norma/cast_3/par_25", "type": "Paragraf", "text": "§ 25"}
+{"path": "norma/cast_3/par_25/frag_1230978979", "type": "Nadpis_pod", "text": "Uchovávání údajů"}
+{"path": "norma/cast_3/par_25/frag_1230978981", "type": "Odstavec_Dc", "text": "Ministerstvo uchovává hlášené údaje a další údaje vedené v systému evidence jednotného měsíčního hlášení po dobu 20 let bezprostředně následujících po kalendářním roce, v němž byl daný údaj poprvé zpřístupněn uživatelům údajů."}
+{"path": "norma/cast_3/par_26", "type": "Paragraf", "text": "§ 26"}
+{"path": "norma/cast_3/par_26/frag_1230978985", "type": "Nadpis_pod", "text": "Zpřístupnění údajů uživatelům údajů"}
+{"path": "norma/cast_3/par_26/odst_1", "type": "Odstavec_Dc", "text": "(1) Ministerstvo zpřístupní údaje ze systému evidence jednotného měsíčního hlášení uživatelům údajů bez zbytečného odkladu po automatizované kontrole vad podání, a to prostřednictvím datového rozhraní ministerstva."}
+{"path": "norma/cast_3/par_26/odst_2", "type": "Odstavec_Dc", "text": "(2) Obsahuje-li jednotné měsíční hlášení formální vadu, jsou uživatelům údajů zpřístupněny jen ty části nebo součásti jednotného měsíčního hlášení, které jsou bez formálních vad. Ostatní části nebo součásti měsíčního hlášení jsou uživatelům údajů zpřístupněny neprodleně po podání opravného hlášení nebo odstranění jeho vad."}
+{"path": "norma/cast_3/par_26/odst_3", "type": "Odstavec_Dc", "text": "(3) Obsahuje-li souhrnná část nebo součást individualizované části jednotného měsíčního hlášení formální vadu, která se týká pouze údaje určeného jinému uživateli údajů, než je orgán Finanční správy České republiky, a kterou se nepodařilo odstranit na základě výzvy k podání opravného hlášení, je tato souhrnná část nebo součást hlášení zpřístupněna orgánu Finanční správy České republiky v rozsahu jemu určených údajů neprodleně po marném uplynutí lhůty k podání opravného hlášení."}
+{"path": "norma/cast_3/par_26/odst_4", "type": "Odstavec_Dc", "text": "(4) Jednotlivým uživatelům údajů jsou údaje ze systému evidence jednotného měsíčního hlášení zpřístupněny jen v rozsahu a k účelu stanovenému jiným právním předpisem."}
+{"path": "norma/cast_3/par_27", "type": "Paragraf", "text": "§ 27"}
+{"path": "norma/cast_3/par_27/frag_1230978997", "type": "Nadpis_pod", "text": "Sdělování údajů"}
+{"path": "norma/cast_3/par_27/odst_1", "type": "Odstavec_Dc", "text": "(1) Zaměstnavateli se ze systému evidence jednotného měsíčního hlášení poskytují jen ty údaje, které mu umožní kontrolu správnosti a úplnosti jím sdělovaných údajů."}
+{"path": "norma/cast_3/par_27/odst_2", "type": "Odstavec_Dc", "text": "(2) Údaje ze systému evidence jednotného měsíčního hlášení se nesdělují třetí osobě. Tyto údaje sděluje třetí osobě uživatel údajů, jehož věcné působnosti se daný údaj týká, a to v mezích a na základě jiného právního předpisu."}
+{"path": "norma/cast_3/par_27/odst_3", "type": "Odstavec_Dc", "text": "(3) S jednorázovým souhlasem zaměstnance se ze systému evidence jednotného měsíčního hlášení poskytují poskytovatelům spotřebitelského úvěru pro účely posouzení úvěruschopnosti spotřebitele podle zákona o spotřebitelském úvěru údaje o příjmu zaměstnance ze zaměstnání za období 12 kalendářních měsíců předcházejících kalendářnímu měsíci, v němž došlo k udělení souhlasu zaměstnance, a identifikační údaje zaměstnavatelů, u kterých zaměstnanec v tomto období pracoval."}
+{"path": "norma/cast_3/par_27/odst_4", "type": "Odstavec_Dc", "text": "(4) Ze systému evidence jednotného měsíčního hlášení lze sdělit údaje jinému orgánu veřejné moci, pouze pokud"}
+{"path": "norma/cast_3/par_27/odst_4/pism_a", "type": "Pismeno_Lb", "text": "a) je nelze získat od uživatele údajů, jehož věcné působnosti se tento údaj týká, a"}
+{"path": "norma/cast_3/par_27/odst_4/pism_b", "type": "Pismeno_Lb", "text": "b) tomu nebrání povinnost mlčenlivosti podle jiného právního předpisu."}
+{"path": "norma/cast_3/par_27/odst_5", "type": "Odstavec_Dc", "text": "(5) Úřední osoby, státní zaměstnanci a zaměstnanci v ministerstvu a v České správě sociálního zabezpečení jsou při správě hlášených údajů v systému evidence jednotného měsíčního hlášení povinni zachovávat mlčenlivost o skutečnostech, se kterými se seznámili při plnění těchto povinností nebo v přímé souvislosti s nimi. Při správě hlášených údajů jsou vázáni povinností mlčenlivosti v rozsahu, v jakém jsou touto povinností vázány úřední osoby nebo zaměstnanci uživatelů údajů podle jiného právního předpisu."}
+{"path": "norma/cast_4", "type": "Cast", "text": "ČÁST ČTVRTÁ"}
+{"path": "norma/cast_4/frag_1230979015", "type": "Nadpis_pod", "text": "PŘESTUPKY"}
+{"path": "norma/cast_4/par_28", "type": "Paragraf", "text": "§ 28"}
+{"path": "norma/cast_4/par_28/frag_1230979019", "type": "Nadpis_pod", "text": "Přestupky"}
+{"path": "norma/cast_4/par_28/odst_1", "type": "Odstavec_Dc", "text": "(1) Fyzická, právnická nebo podnikající fyzická osoba se jako zaměstnavatel dopustí přestupku tím, že"}
+{"path": "norma/cast_4/par_28/odst_1/pism_a", "type": "Pismeno_Lb", "text": "a) v rozporu s § 7 odst. 1 nebo § 34 odst. 1 nepodá jednotné měsíční hlášení ve stanovené lhůtě,"}
+{"path": "norma/cast_4/par_28/odst_1/pism_b", "type": "Pismeno_Lb", "text": "b) podá jednotné měsíční hlášení nebo opravné hlášení, které je po uplynutí lhůty pro jeho podání neúčinné v některé části nebo součásti podle § 11 odst. 3,"}
+{"path": "norma/cast_4/par_28/odst_1/pism_c", "type": "Pismeno_Lb", "text": "c) v rozporu s § 12 odst. 2 nebo § 13 odst. 2 nepodá na základě výzvy České správy sociálního zabezpečení jednotné měsíční hlášení nebo opravné hlášení ve stanovené lhůtě,"}
+{"path": "norma/cast_4/par_28/odst_1/pism_d", "type": "Pismeno_Lb", "text": "d) v rozporu s § 17 odst. 1 nebo § 35 odst. 1 se nepřihlásí ve stanovené lhůtě do evidence zaměstnavatelů,"}
+{"path": "norma/cast_4/par_28/odst_1/pism_e", "type": "Pismeno_Lb", "text": "e) v rozporu s § 17 odst. 2 nebo § 35 odst. 2 nepřihlásí ve stanovené lhůtě svou mzdovou účtárnu do evidence zaměstnavatelů,"}
+{"path": "norma/cast_4/par_28/odst_1/pism_f", "type": "Pismeno_Lb", "text": "f) v rozporu s § 17 odst. 3 neoznámí ve stanovené lhůtě změnu údajů vedených v evidenci zaměstnavatelů,"}
+{"path": "norma/cast_4/par_28/odst_1/pism_g", "type": "Pismeno_Lb", "text": "g) v rozporu s § 17 odst. 4 neodhlásí ve stanovené lhůtě svou mzdovou účtárnu z evidence zaměstnavatelů,"}
+{"path": "norma/cast_4/par_28/odst_1/pism_h", "type": "Pismeno_Lb", "text": "h) v rozporu s § 17 odst. 5 po přihlášení do evidence zaměstnavatelů neoznámí ve stanovené lhůtě, že žádná fyzická osoba u něho nenastoupila k výkonu práce,"}
+{"path": "norma/cast_4/par_28/odst_1/pism_i", "type": "Pismeno_Lb", "text": "i) v rozporu s § 17 odst. 6 se neodhlásí ve stanovené lhůtě z evidence zaměstnavatelů,"}
+{"path": "norma/cast_4/par_28/odst_1/pism_j", "type": "Pismeno_Lb", "text": "j) v rozporu s § 19 odst. 1 nebo § 35 odst. 3 nepřihlásí ve stanovené lhůtě svého zaměstnance do evidence zaměstnanců nebo uvede v přihlášce do evidence zaměstnanců nesprávný údaj,"}
+{"path": "norma/cast_4/par_28/odst_1/pism_k", "type": "Pismeno_Lb", "text": "k) v rozporu s § 19 odst. 2 po částečném přihlášení zaměstnance neoznámí ve stanovené lhůtě ostatní údaje stanovené pro přihlášení do evidence zaměstnanců,"}
+{"path": "norma/cast_4/par_28/odst_1/pism_l", "type": "Pismeno_Lb", "text": "l) v rozporu s § 19 odst. 4 po přihlášení nebo částečném přihlášení zaměstnance neoznámí ve stanovené lhůtě, že fyzická osoba u něho nenastoupila k výkonu práce,"}
+{"path": "norma/cast_4/par_28/odst_1/pism_m", "type": "Pismeno_Lb", "text": "m) v rozporu s § 19 odst. 5 neoznámí ve stanovené lhůtě změnu údajů vedených v evidenci zaměstnanců,"}
+{"path": "norma/cast_4/par_28/odst_1/pism_n", "type": "Pismeno_Lb", "text": "n) v rozporu s § 19 odst. 6 neodhlásí ve stanovené lhůtě svého zaměstnance z evidence zaměstnanců,"}
+{"path": "norma/cast_4/par_28/odst_1/pism_o", "type": "Pismeno_Lb", "text": "o) v rozporu s § 39 odst. 3 se nepřihlásí do evidence zaměstnavatelů nejpozději do 15. dubna 2026,"}
+{"path": "norma/cast_4/par_28/odst_1/pism_p", "type": "Pismeno_Lb", "text": "p) v rozporu s § 39 odst. 2 písm. a) nebo § 39 odst. 4 nebo 5 nesdělí České správě sociálního zabezpečení do 30. dubna 2026 způsobem podle § 8 odst. 1 údaje ve stanoveném formátu a obsahové struktuře, nebo"}
+{"path": "norma/cast_4/par_28/odst_1/pism_q", "type": "Pismeno_Lb", "text": "q) v rozporu s § 39 odst. 2 písm. b) nebo § 39 odst. 3 nepřihlásí svého zaměstnance do evidence zaměstnanců."}
+{"path": "norma/cast_4/par_28/odst_2", "type": "Odstavec_Dc", "text": "(2) Za přestupek lze uložit pokutu do výše"}
+{"path": "norma/cast_4/par_28/odst_2/pism_a", "type": "Pismeno_Lb", "text": "a) 20 000 Kč, jde-li o přestupek podle odstavce 1 písm. f), h) nebo k) až m),"}
+{"path": "norma/cast_4/par_28/odst_2/pism_b", "type": "Pismeno_Lb", "text": "b) 50 000 Kč, jde-li o přestupek podle odstavce 1 písm. e), g), i) nebo n) až q),"}
+{"path": "norma/cast_4/par_28/odst_2/pism_c", "type": "Pismeno_Lb", "text": "c) 100 000 Kč, jde-li o přestupek podle odstavce 1 písm. d) nebo j), nebo"}
+{"path": "norma/cast_4/par_28/odst_2/pism_d", "type": "Pismeno_Lb", "text": "d) násobku počtu zaměstnanců zaměstnavatele, kteří jsou evidováni v evidenci zaměstnanců v poslední den období, za které mělo být jednotné měsíční hlášení nebo opravné hlášení podáno, a částky 5 000 Kč, jde-li o přestupek podle odstavce 1 písm. a) až c)."}
+{"path": "norma/cast_4/par_29", "type": "Paragraf", "text": "§ 29"}
+{"path": "norma/cast_4/par_29/frag_1230979069", "type": "Nadpis_pod", "text": "Společné ustanovení o přestupcích"}
+{"path": "norma/cast_4/par_29/odst_1", "type": "Odstavec_Dc", "text": "(1) K řízení o přestupku podle tohoto zákona jsou příslušné územní správy sociálního zabezpečení."}
+{"path": "norma/cast_4/par_29/odst_2", "type": "Odstavec_Dc", "text": "(2) O odvolání proti rozhodnutí o přestupku rozhoduje Česká správa sociálního zabezpečení."}
+{"path": "norma/cast_4/par_29/odst_3", "type": "Odstavec_Dc", "text": "(3) Územní správa sociálního zabezpečení, aniž zahájí řízení, věc usnesením odloží též tehdy, jestliže již samotné zjištění skutku a upozornění osoby podezřelé ze spáchání přestupku postačí k její nápravě, nebo škodlivý následek byl odstraněn."}
+{"path": "norma/cast_4/par_29/odst_4", "type": "Odstavec_Dc", "text": "(4) Pro místní příslušnost územní správy sociálního zabezpečení k rozhodování o přestupcích se použije § 83 odst. 4 písm. a) zákona o nemocenském pojištění obdobně."}
+{"path": "norma/cast_4/par_29/odst_5", "type": "Odstavec_Dc", "text": "(5) Pokutu vybírá a vymáhá územní správa sociálního zabezpečení, která ji uložila."}
+{"path": "norma/cast_4/par_30", "type": "Paragraf", "text": "§ 30"}
+{"path": "norma/cast_4/par_30/frag_1230979083", "type": "Nadpis_pod", "text": "Promlčecí doba u přestupků"}
+{"path": "norma/cast_4/par_30/odst_1", "type": "Odstavec_Dc", "text": "(1) Promlčecí doba u přestupků činí"}
+{"path": "norma/cast_4/par_30/odst_1/pism_a", "type": "Pismeno_Lb", "text": "a) 3 roky, nebo"}
+{"path": "norma/cast_4/par_30/odst_1/pism_b", "type": "Pismeno_Lb", "text": "b) 5 let, jde-li o"}
+{"path": "norma/cast_4/par_30/odst_1/pism_b/bod_1", "type": "Bod_Dd", "text": "1. přestupek, za který zákon stanoví sazbu pokuty, jejíž horní hranice je alespoň 50 000 Kč, nebo"}
+{"path": "norma/cast_4/par_30/odst_1/pism_b/bod_2", "type": "Bod_Dd", "text": "2. přestupek podle § 28 odst. 1 písm. a) až c), pokud horní hranice sazby pokuty stanovená podle § 28 odst. 2 písm. d) činí alespoň 50 000 Kč."}
+{"path": "norma/cast_4/par_30/odst_2", "type": "Odstavec_Dc", "text": "(2) Byla-li promlčecí doba přerušena, odpovědnost za přestupek zaniká nejpozději"}
+{"path": "norma/cast_4/par_30/odst_2/pism_a", "type": "Pismeno_Lb", "text": "a) 5 let od jeho spáchání, nebo"}
+{"path": "norma/cast_4/par_30/odst_2/pism_b", "type": "Pismeno_Lb", "text": "b) 7 let od jeho spáchání, jde-li o přestupek podle odstavce 1 písm. b)."}
+{"path": "norma/cast_5", "type": "Cast", "text": "ČÁST PÁTÁ"}
+{"path": "norma/cast_5/frag_1230979103", "type": "Nadpis_pod", "text": "ZVLÁŠTNÍ USTANOVENÍ"}
+{"path": "norma/cast_5/hlava_1", "type": "Hlava", "text": "HLAVA I"}
+{"path": "norma/cast_5/hlava_1/frag_1230979107", "type": "Nadpis_pod", "text": "Zvláštní ustanovení v případě příslušníků bezpečnostních sborů a vojáků v činné službě"}
+{"path": "norma/cast_5/hlava_1/par_31", "type": "Paragraf", "text": "§ 31"}
+{"path": "norma/cast_5/hlava_1/par_31/frag_1230979111", "type": "Nadpis_pod", "text": "Zvláštní ustanovení o jednotném měsíčním hlášení v případě příslušníků bezpečnostních sborů a vojáků v činné službě"}
+{"path": "norma/cast_5/hlava_1/par_31/odst_1", "type": "Odstavec_Dc", "text": "(1) Z důvodů ochrany utajovaných informací a zvláštních postupů k utajení a zajištění bezpečnosti spravuje ministerstvo hlášené údaje o příslušnících Bezpečnostní informační služby, Policie České republiky, Hasičského záchranného sboru České republiky, Generální inspekce bezpečnostních sborů, Úřadu pro zahraniční styky a informace a vojácích v činné službě ve zvláštním úložišti podle zákona o kybernetické bezpečnosti."}
+{"path": "norma/cast_5/hlava_1/par_31/odst_2", "type": "Odstavec_Dc", "text": "(2) Údaje o příslušnících bezpečnostních sborů poskytují Bezpečnostní informační služba, Policie České republiky, Hasičský záchranný sbor České republiky, Generální inspekce bezpečnostních sborů a Úřad pro zahraniční styky a informace ministerstvu prostřednictvím Ministerstva vnitra."}
+{"path": "norma/cast_5/hlava_1/par_31/odst_3", "type": "Odstavec_Dc", "text": "(3) Údaje o vojácích v činné službě ministerstvu poskytuje Ministerstvo obrany."}
+{"path": "norma/cast_5/hlava_1/par_31/odst_4", "type": "Odstavec_Dc", "text": "(4) Údaje o příslušnících podle odstavce 1 nebo o vojácích v činné službě se poskytují pouze"}
+{"path": "norma/cast_5/hlava_1/par_31/odst_4/pism_a", "type": "Pismeno_Lb", "text": "a) ministerstvu,"}
+{"path": "norma/cast_5/hlava_1/par_31/odst_4/pism_b", "type": "Pismeno_Lb", "text": "b) Ministerstvu vnitra,"}
+{"path": "norma/cast_5/hlava_1/par_31/odst_4/pism_c", "type": "Pismeno_Lb", "text": "c) Ministerstvu obrany,"}
+{"path": "norma/cast_5/hlava_1/par_31/odst_4/pism_d", "type": "Pismeno_Lb", "text": "d) Úřadu práce České republiky,"}
+{"path": "norma/cast_5/hlava_1/par_31/odst_4/pism_e", "type": "Pismeno_Lb", "text": "e) orgánu Finanční správy České republiky,"}
+{"path": "norma/cast_5/hlava_1/par_31/odst_4/pism_f", "type": "Pismeno_Lb", "text": "f) Ministerstvu financí,"}
+{"path": "norma/cast_5/hlava_1/par_31/odst_4/pism_g", "type": "Pismeno_Lb", "text": "g) Českému statistickému úřadu,"}
+{"path": "norma/cast_5/hlava_1/par_31/odst_4/pism_h", "type": "Pismeno_Lb", "text": "h) poskytovatelům spotřebitelského úvěru v rozsahu a způsobem podle § 27 odst. 3, nebo"}
+{"path": "norma/cast_5/hlava_1/par_31/odst_4/pism_i", "type": "Pismeno_Lb", "text": "i) Ministerstvu spravedlnosti."}
+{"path": "norma/cast_5/hlava_1/par_31/odst_5", "type": "Odstavec_Dc", "text": "(5) Vláda nařízením stanoví zvláštní obsahovou strukturu podání podle tohoto zákona týkajících se příslušníků bezpečnostních sborů a vojáků v činné službě podle odstavce 1."}
+{"path": "norma/cast_5/hlava_1/par_32", "type": "Paragraf", "text": "§ 32"}
+{"path": "norma/cast_5/hlava_1/par_32/frag_1230979141", "type": "Nadpis_pod", "text": "Zvláštní ustanovení o evidenci zaměstnavatelů a evidenci zaměstanců v případě příslušníků bezpečnostních sborů a vojáků v činné službě"}
+{"path": "norma/cast_5/hlava_1/par_32/frag_1230979143", "type": "Odstavec_Dc", "text": "Evidenci zaměstnavatelů a evidenci zaměstnanců vede a údaje v nich spravuje pro účely zpracování jednotného měsíčního hlášení o příslušnících bezpečnostních sborů a vojácích v činné službě ministerstvo v úložišti podle § 31 odst. 1. Osobní identifikační číslo a variabilní symbol pro tyto účely přiděluje a doručuje ministerstvo."}
+{"path": "norma/cast_5/hlava_2", "type": "Hlava", "text": "HLAVA II"}
+{"path": "norma/cast_5/hlava_2/frag_1230979147", "type": "Nadpis_pod", "text": "Zvláštní postupy k utajení a zajištění bezpečnosti"}
+{"path": "norma/cast_5/hlava_2/par_33", "type": "Paragraf", "text": "§ 33"}
+{"path": "norma/cast_5/hlava_2/odst_1", "type": "Odstavec_Dc", "text": "(1) Pro účely utajení činnosti zpravodajských služeb České republiky, Policie České republiky, Vojenské policie, Generální inspekce bezpečnostních sborů a ozbrojených sil České republiky a zajištění bezpečnosti jejich příslušníků a vojáků v činné službě lze použít zvláštní postupy při plnění úkolů stanovených tímto zákonem."}
+{"path": "norma/cast_5/hlava_2/odst_2", "type": "Odstavec_Dc", "text": "(2) Zvláštní postupy podle odstavce 1 mohou použít"}
+{"path": "norma/cast_5/hlava_2/odst_2/pism_a", "type": "Pismeno_Lb", "text": "a) příslušníci"}
+{"path": "norma/cast_5/hlava_2/odst_2/pism_a/bod_1", "type": "Bod_Dd", "text": "1. zpravodajské služby České republiky,"}
+{"path": "norma/cast_5/hlava_2/odst_2/pism_a/bod_2", "type": "Bod_Dd", "text": "2. Policie České republiky,"}
+{"path": "norma/cast_5/hlava_2/odst_2/pism_a/bod_3", "type": "Bod_Dd", "text": "3. Generální inspekce bezpečnostních sborů a"}
+{"path": "norma/cast_5/hlava_2/odst_2/pism_a/bod_4", "type": "Bod_Dd", "text": "4. Hasičského záchranného sboru České republiky,"}
+{"path": "norma/cast_5/hlava_2/odst_2/pism_b", "type": "Pismeno_Lb", "text": "b) vojáci v činné službě zařazení"}
+{"path": "norma/cast_5/hlava_2/odst_2/pism_b/bod_1", "type": "Bod_Dd", "text": "1. ve Vojenské policii, nebo"}
+{"path": "norma/cast_5/hlava_2/odst_2/pism_b/bod_2", "type": "Bod_Dd", "text": "2. v ozbrojených silách České republiky,"}
+{"path": "norma/cast_5/hlava_2/odst_2/pism_c", "type": "Pismeno_Lb", "text": "c) zpravodajské služby České republiky, Policie České republiky, Vojenská policie, Generální inspekce bezpečnostních sborů, Hasičský záchranný sbor České republiky, ministerstvo, Ministerstvo vnitra a Ministerstvo obrany."}
+{"path": "norma/cast_5/hlava_2/odst_3", "type": "Odstavec_Dc", "text": "(3) Zvláštní postupy podle odstavce 1 stanoví vláda usnesením."}
+{"path": "norma/cast_5/hlava_3", "type": "Hlava", "text": "HLAVA III"}
+{"path": "norma/cast_5/hlava_3/frag_1230979175", "type": "Nadpis_pod", "text": "Zvláštní ustanovení o jednotném měsíčním hlášení a o evidenci zaměstnavatelů a evidenci zaměstnanců v období do 30. června 2026"}
+{"path": "norma/cast_5/hlava_3/par_34", "type": "Paragraf", "text": "§ 34"}
+{"path": "norma/cast_5/hlava_3/par_34/frag_1230979179", "type": "Nadpis_pod", "text": "Zvláštní ustanovení o jednotném měsíčním hlášení za měsíce leden až březen 2026"}
+{"path": "norma/cast_5/hlava_3/par_34/odst_1", "type": "Odstavec_Dc", "text": "(1) Za měsíce leden až březen 2026 je zaměstnavatel povinen podat jednotné měsíční hlášení ve lhůtě od 1. dubna 2026 do 30. června 2026. Za každý kalendářní měsíc se jednotné měsíční hlášení podává samostatně."}
+{"path": "norma/cast_5/hlava_3/par_34/odst_2", "type": "Odstavec_Dc", "text": "(2) Povinnost podle odstavce 1 se nevztahuje na zaměstnavatele uvedeného v § 123o odst. 1 zákona č. 582/1991 Sb., ve znění zákona č. 395/2024 Sb., který podal jednotné měsíční hlášení zaměstnavatele za měsíce leden až březen 2026 podle části jedenácté zákona č. 582/1991 Sb., ve znění účinném přede dnem 1. dubna 2026."}
+{"path": "norma/cast_5/hlava_3/par_35", "type": "Paragraf", "text": "§ 35"}
+{"path": "norma/cast_5/hlava_3/par_35/frag_1230979187", "type": "Nadpis_pod", "text": "Zvláštní ustanovení o evidenci zaměstnavatelů a evidenci zaměstnanců v období od 1. dubna 2026 do 30. června 2026"}
+{"path": "norma/cast_5/hlava_3/par_35/odst_1", "type": "Odstavec_Dc", "text": "(1) V období od 1. dubna 2026 do 30. června 2026 je zaměstnavatel povinen přihlásit se do evidence zaměstnavatelů ve lhůtě 8 dnů ode dne nástupu do zaměstnání prvního zaměstnance, pokud je dnem nástupu zaměstnance do zaměstnání nejdříve 1. duben 2026. Má-li zaměstnavatel zaměstnat zahraničního zaměstnance, je povinen se přihlásit do evidence zaměstnavatelů nejpozději před okamžikem nástupu tohoto zaměstnance."}
+{"path": "norma/cast_5/hlava_3/par_35/odst_2", "type": "Odstavec_Dc", "text": "(2) Zaměstnavatel je povinen ve lhůtě podle odstavce 1 přihlásit do evidence zaměstnavatelů též každou svou mzdovou účtárnu. Současně s jejím přihlášením je povinen uvést též okruh zaměstnanců, pro které mzdová účtárna vede evidenci mezd nebo platů. Je-li mzdová účtárna zřízena až po podání přihlášky zaměstnavatele do evidence zaměstnavatelů podle věty první, běží lhůta 8 dnů k jejímu přihlášení ode dne jejího zřízení."}
+{"path": "norma/cast_5/hlava_3/par_35/odst_3", "type": "Odstavec_Dc", "text": "(3) V období od 1. dubna 2026 do 30. června 2026 je zaměstnavatel povinen přihlásit svého zaměstnance do evidence zaměstnanců"}
+{"path": "norma/cast_5/hlava_3/par_35/odst_3/pism_a", "type": "Pismeno_Lb", "text": "a) ve lhůtě 8 dnů ode dne, kdy"}
+{"path": "norma/cast_5/hlava_3/par_35/odst_3/pism_a/bod_1", "type": "Bod_Dd", "text": "1. zaměstnanec nastoupil do zaměstnání,"}
+{"path": "norma/cast_5/hlava_3/par_35/odst_3/pism_a/bod_2", "type": "Bod_Dd", "text": "2. zaměstnavateli vznikla povinnost poskytovat zaměstnanci plnění, nelze-li použít den podle bodu 1, nebo"}
+{"path": "norma/cast_5/hlava_3/par_35/odst_3/pism_a/bod_3", "type": "Bod_Dd", "text": "3. zaměstnavatel poprvé poskytl plnění zaměstnanci, nelze-li použít den podle bodu 1 nebo 2,"}
+{"path": "norma/cast_5/hlava_3/par_35/odst_3/pism_b", "type": "Pismeno_Lb", "text": "b) v den, kdy předal žádost o dávku nemocenského pojištění územní správě sociálního zabezpečení, uplatnil-li zaměstnanec nárok na výplatu dávky nemocenského pojištění dříve, než zaměstnavatel tohoto zaměstnance přihlásil do evidence zaměstnanců podle písmene a), nebo"}
+{"path": "norma/cast_5/hlava_3/par_35/odst_3/pism_c", "type": "Pismeno_Lb", "text": "c) nejpozději před okamžikem nástupu tohoto zaměstnance k výkonu práce, jde-li o zahraničního zaměstnance."}
+{"path": "norma/cast_6", "type": "Cast", "text": "ČÁST ŠESTÁ"}
+{"path": "norma/cast_6/frag_1230979209", "type": "Nadpis_pod", "text": "SPOLEČNÁ, PŘECHODNÁ A ZÁVĚREČNÁ USTANOVENÍ"}
+{"path": "norma/cast_6/par_36", "type": "Paragraf", "text": "§ 36"}
+{"path": "norma/cast_6/par_36/frag_1230979213", "type": "Nadpis_pod", "text": "Výkon práv a plnění povinností zaměstnavatelem s více mzdovými účtárnami"}
+{"path": "norma/cast_6/par_36/frag_1230979215", "type": "Odstavec_Dc", "text": "Má-li zaměstnavatel 2 nebo více mzdových účtáren, vykonává práva a plní povinnosti zaměstnavatele podle tohoto zákona, s výjimkou evidenčních povinností podle § 17 nebo 19, každá mzdová účtárna zvlášť, a to za okruh zaměstnanců, pro které vede evidenci mezd nebo platů."}
+{"path": "norma/cast_6/par_37", "type": "Paragraf", "text": "§ 37"}
+{"path": "norma/cast_6/par_37/frag_1230979219", "type": "Nadpis_pod", "text": "Doručování zaměstnavateli"}
+{"path": "norma/cast_6/par_37/odst_1", "type": "Odstavec_Dc", "text": "(1) Písemnost podle tohoto zákona se zasílá zaměstnavateli do jeho datové schránky."}
+{"path": "norma/cast_6/par_37/odst_2", "type": "Odstavec_Dc", "text": "(2) Nemá-li zaměstnavatel zpřístupněnu datovou schránku, zasílá se písemnost prostřednictvím elektronické aplikace portálu České správy sociálního zabezpečení, a to jejím zpřístupněním v této aplikaci."}
+{"path": "norma/cast_6/par_37/odst_3", "type": "Odstavec_Dc", "text": "(3) Písemnost, která byla zpřístupněna v elektronické aplikaci portálu České správy sociálního zabezpečení, je doručena okamžikem, kdy se do této aplikace zaměstnavatel přihlásí. Nepřihlásí-li se do této aplikace zaměstnavatel ve lhůtě 10 dnů ode dne, kdy byla písemnost v této aplikaci zpřístupněna, považuje se písemnost za doručenou uplynutím posledního dne této lhůty."}
+{"path": "norma/cast_6/par_38", "type": "Paragraf", "text": "§ 38"}
+{"path": "norma/cast_6/par_38/frag_1230979229", "type": "Nadpis_pod", "text": "Uživatelská podpora České správy sociálního zabezpečení při zpracování údajů"}
+{"path": "norma/cast_6/par_38/frag_1230979231", "type": "Odstavec_Dc", "text": "Česká správa sociálního zabezpečení poskytuje zaměstnavatelům uživatelskou podporu při"}
+{"path": "norma/cast_6/par_38/pism_a", "type": "Pismeno_Lb", "text": "a) sdělování hlášených údajů a údajů vedených v evidenci zaměstnavatelů a evidenci zaměstnanců,"}
+{"path": "norma/cast_6/par_38/pism_b", "type": "Pismeno_Lb", "text": "b) odstraňování zjištěných nedostatků podání."}
+{"path": "norma/cast_6/par_39", "type": "Paragraf", "text": "§ 39"}
+{"path": "norma/cast_6/par_39/frag_1230979239", "type": "Nadpis_pod", "text": "Přechodná ustanovení"}
+{"path": "norma/cast_6/par_39/frag_1251081331", "type": "Block_Prechodne_Ustanoveni_Nov", "text": ""}
+{"path": "norma/cast_6/par_39/odst_1", "type": "Odstavec_Dc", "text": "(1) Příslušný orgán Finanční správy České republiky sdělí České správě sociálního zabezpečení nejpozději do 15 dnů ode dne nabytí účinnosti tohoto ustanovení zákona jím evidované registrační údaje plátce daně z příjmů fyzických osob ze závislé činnosti, které je zaměstnavatel povinen sdělit při svém přihlášení do evidence zaměstnavatelů podle tohoto zákona. To platí pouze pro plátce daně z příjmů fyzických osob ze závislé činnosti, který k této dani podal vyúčtování za kalendářní rok 2023 nebo 2024, nebo který byl zaregistrován jako plátce daně v roce 2025 nebo v prvním čtvrtletí roku 2026, anebo který před 1. dubnem 2026 podal u příslušného orgánu Finanční správy České republiky přihlášku k registraci plátce daně z příjmů ze závislé činnosti, o které nebylo před 1. dubnem 2026 rozhodnuto. Česká správa sociálního zabezpečení na základě tohoto sdělení přihlásí plátce daně podle věty první a druhé z moci úřední do registru zaměstnavatelů podle zákona č. 187/2006 Sb., o nemocenském pojištění, ve znění účinném před 1. dubnem 2026."}
+{"path": "norma/cast_6/par_39/odst_2", "type": "Odstavec_Dc", "text": "(2) V případě, že plátce daně z příjmů fyzických osob ze závislé činnosti splňuje podmínku pro přihlášení do registru zaměstnavatelů z moci úřední podle odstavce 1 a od 1. dubna 2026 je zaměstnavatelem podle § 2, je povinen do 30. dubna 2026"}
+{"path": "norma/cast_6/par_39/odst_2/pism_a", "type": "Pismeno_Lb", "text": "a) sdělit České správě sociálního zabezpečení způsobem podle § 8 odst. 1 údaje ve stanoveném formátu a obsahové struktuře, které je zaměstnavatel povinen sdělit při svém přihlášení do evidence zaměstnavatelů podle tohoto zákona a které jako plátce daně z příjmů fyzických osob ze závislé činnosti neuvedl jako registrační údaj, a"}
+{"path": "norma/cast_6/par_39/odst_2/pism_b", "type": "Pismeno_Lb", "text": "b) přihlásit svého zaměstnance do evidence zaměstnanců."}
+{"path": "norma/cast_6/par_39/odst_3", "type": "Odstavec_Dc", "text": "(3) Zaměstnavatel, který zaměstnává zaměstnance před 1. dubnem 2026, je povinen, trvá-li toto zaměstnání alespoň ještě 1. dubna 2026, přihlásit se do evidence zaměstnavatelů podle tohoto zákona nejpozději do 15. dubna 2026, není-li již přihlášen do registru zaměstnavatelů podle § 93 zákona č. 187/2006 Sb., ve znění účinném před 1. dubnem 2026, nebo nesplňuje-li podmínku pro přihlášení do registru zaměstnavatelů z moci úřední podle odstavce 1. Takový zaměstnavatel je povinen přihlásit svého zaměstnance do evidence zaměstnanců ve lhůtě 8 dnů ode dne, kdy mu byla doručena písemnost obsahující variabilní symbol."}
+{"path": "norma/cast_6/par_39/odst_4", "type": "Odstavec_Dc", "text": "(4) Je-li zaměstnavatel veden v registru zaměstnavatelů podle zákona č. 187/2006 Sb., ve znění účinném před 1. dubnem 2026, alespoň 31. března 2026, a 1. dubna 2026 je tento zaměstnavatel zaměstnavatelem podle tohoto zákona, je povinen do 30. dubna 2026 sdělit České správě sociálního zabezpečení způsobem podle § 8 odst. 1 údaje ve stanoveném formátu a obsahové struktuře, které tento zaměstnavatel sděluje při svém přihlášení do evidence zaměstnavatelů podle tohoto zákona a které Česká správa sociálního zabezpečení neeviduje v registru zaměstnavatelů podle zákona č. 187/2006 Sb., ve znění účinném před 1. dubnem 2026."}
+{"path": "norma/cast_6/par_39/odst_5", "type": "Odstavec_Dc", "text": "(5) Je-li zaměstnanec veden v registru pojištěnců podle zákona č. 187/2006 Sb., ve znění účinném před 1. dubnem 2026, alespoň 1 den v období od 1. ledna 2026 do 31. března 2026, a v tomto období je tento zaměstnanec zaměstnancem podle tohoto zákona, je jeho zaměstnavatel povinen od 1. do 30. dubna 2026 sdělit České správě sociálního zabezpečení způsobem podle § 8 odst. 1 údaje ve stanoveném formátu a obsahové struktuře, které tento zaměstnavatel sděluje při přihlášení zaměstnance do evidence zaměstnanců podle tohoto zákona a které Česká správa sociálního zabezpečení neeviduje v registru pojištěnců podle zákona č. 187/2006 Sb., ve znění účinném před 1. dubnem 2026."}
+{"path": "norma/cast_6/par_39/odst_6", "type": "Odstavec_Dc", "text": "(6) Česká správa sociálního zabezpečení sdělí do 15. dubna 2026 zaměstnavateli, který je veden v registru zaměstnavatelů podle zákona č. 187/2006 Sb., ve znění účinném před 1. dubnem 2026, alespoň 31. března 2026 a 1. dubna 2026 je tento zaměstnavatel veden v evidenci zaměstnavatelů podle tohoto zákona, u zaměstnance, který byl veden v registru pojištěnců podle zákona č. 187/2006 Sb., ve znění účinném před 1. dubnem 2026, alespoň 1 den v období od 1. ledna 2026 do 31. března 2026, osobní identifikační číslo a identifikátor zaměstnání, a to prostřednictvím elektronické aplikace portálu České správy sociálního zabezpečení. Osobní identifikační číslo a identifikátor zaměstnání tohoto zaměstnance jsou zaměstnavateli doručeny okamžikem přihlášení zaměstnavatele do aplikace podle věty první. Nepřihlásí-li se zaměstnavatel do této aplikace ve lhůtě 10 dnů od zpřístupnění osobního identifikačního čísla a identifikátoru zaměstnání v této aplikaci, považuje se osobní identifikační číslo a identifikátor zaměstnání za doručené posledním dnem této lhůty."}
+{"path": "norma/cast_6/par_39/odst_7", "type": "Odstavec_Dc", "text": "(7) Údaje, které jsou vedeny v registru zaměstnavatelů a v registru pojištěnců podle zákona č. 187/2006 Sb., ve znění účinném před 1. dubnem 2026, lze od 1. dubna 2026 využívat též pro účely evidence zaměstnavatelů a evidence zaměstnanců podle tohoto zákona."}
+{"path": "norma/cast_6/par_39/odst_8", "type": "Odstavec_Dc", "text": "(8) Ze systému evidence jednotného měsíčního hlášení se poskytovatelům spotřebitelského úvěru poskytují údaje v rozsahu a způsobem podle § 27 odst. 3 nejdříve za měsíc leden 2026; o tyto údaje lze žádat nejdříve 1. července 2026."}
+{"path": "norma/cast_6/par_39/odst_9", "type": "Odstavec_Dc", "text": "(9) Jde-li o příslušníky Bezpečnostní informační služby, Úřadu pro zahraniční styky a informace, Generální inspekce bezpečnostních sborů, Hasičského záchranného sboru České republiky, Policie České republiky a vojáky v činné službě, postupuje se podle tohoto zákona od 1. ledna 2027 s výjimkou zvláštních postupů k utajení upravených v § 33."}
+{"path": "norma/cast_6/par_40", "type": "Paragraf", "text": "§ 40"}
+{"path": "norma/cast_6/par_40/frag_1230979265", "type": "Nadpis_pod", "text": "Účinnost"}
+{"path": "norma/cast_6/par_40/frag_1251080913", "type": "Block_Ucinnostni_Ustanoveni", "text": ""}
+{"path": "norma/cast_6/par_40/frag_1230979267", "type": "Odstavec_Dc", "text": "Tento zákon nabývá účinnosti dnem 1. ledna 2026, s výjimkou ustanovení"}
+{"path": "norma/cast_6/par_40/pism_a", "type": "Pismeno_Lb", "text": "a) § 39 odst. 1, které nabývá účinnosti prvním dnem kalendářního měsíce následujícího po dni jeho vyhlášení,"}
+{"path": "norma/cast_6/par_40/pism_b", "type": "Pismeno_Lb", "text": "b) § 16 odst. 3, § 17 odst. 1, 2 a 5, § 18 odst. 3 a § 19 odst. 1 až 4, která nabývají účinnosti dnem 1. července 2026, a"}
+{"path": "norma/cast_6/par_40/pism_c", "type": "Pismeno_Lb", "text": "c) § 5 odst. 2 písm. i) a j) a § 31 odst. 4 písm. i), která nabývají účinnosti dnem 1. ledna 2027."}
+{"path": "postfix/frag_1230979277", "type": "Postfix", "text": "Pekarová Adamová v. r."}
+{"path": "postfix/frag_1230979279", "type": "Postfix", "text": "Pavel v. r."}
+{"path": "postfix/frag_1230979281", "type": "Postfix", "text": "Fiala v. r."}

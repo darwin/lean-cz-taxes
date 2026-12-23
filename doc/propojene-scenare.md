@@ -145,6 +145,49 @@ Pokud už v `vysledekPredMzdou` leží některé z těchto nákladů, uveďte je
 v `zauctovaneMzdy` včetně odvodů zaměstnavatele. Do výsledku vstoupí pouze `zmenaNakladu`.
 Skutečně sražené zálohy pro přiznání dál dokládá poplatník.
 
+### Měsíční odvody firmy
+
+Kolik a kdy firma pošle úřadům za všechny zaměstnance? S `rozpisOdvodu = ano` u firmy rozepíše výstup
+v `mzdoveOdvody` každou platbu zvlášť. U každé osoby se mzdou zadejte `pojistovna`: `vzp`, `vozp`, `cpzp`, `ozp`,
+`zpskoda`, `zpmv` nebo `rbp`. Při změně během roku uveďte měsíce, třeba `petr.pojistovna.vzp: 1..6`
+a `petr.pojistovna.cpzp: 7..12`. [Pekárna](../examples/scenare/odvody.md) má tři zaměstnance a dvě pojišťovny.
+
+| `druh` | Jak platba vznikne | Splatnost za mzdu daného měsíce |
+| --- | --- | --- |
+| `socialni` | Pojistné firmy z úhrnu základů, zaokrouhlené jednou, a součet pojistného sraženého jednotlivým zaměstnancům. Obojí po slevách. | 20. den následujícího měsíce |
+| `zdravotni` | Pojistné zaokrouhlené za každého zaměstnance a sečtené zvlášť pro každou pojišťovnu. | 20. den následujícího měsíce |
+| `zalohy` | Úhrn sražených záloh snížený o vyplacené měsíční bonusy. | 20. den následujícího měsíce |
+| `srazky` | Daň sražená z malých příjmů bez prohlášení (§ 6 odst. 4). Od roku 2027 patří do záloh. | Konec druhého následujícího měsíce |
+
+Lhůta, která skončí o víkendu nebo ve svátek, se posune na nejbližší pracovní den. Mzdu podle modelu firma zúčtuje
+a vyplatí v následujícím měsíci. Všechny lhůty roku vrací i příkaz `terminy` v `mzdoveOdvody`.
+
+Pojistné firmy z úhrnu může být nižší než součet částek zaokrouhlených po zaměstnancích. Mzdy 40 001 a 36 001 Kč
+dávají dohromady 18 849 Kč, odděleně 9 921 a 8 929 Kč. `slozky` rozdělí sociální pojistné před slevami na nemocenské,
+důchodové a politiku zaměstnanosti. Co přidalo zaokrouhlení, stojí zvlášť, součet složek proto platbu nikdy nezvýší.
+
+Měsíční záloha počítá jen se základní slevou. S `detiUPlatce = ano` u rodiče uplatní plátce s prohlášením i děti
+z [domácnosti](#kdo-uplatní-klárku). Roční daň ani tok osoby se tím nemění, změní se zálohy a firma může vyplácet
+bonus. Když na něj zálohy měsíce nestačí, `zbyvaBonus` sníží další odvody téhož roku.
+
+Skutečné platby zadejte do `uhrazeneOdvody`. `mesic` je měsíc mzdy, ne den platby:
+
+```berne
+rok 2026
+firma pekarna Pekárna
+    rozpisOdvodu = ano
+    uhrazeneOdvody = [
+      {"druh":"socialni","mesic":1,"castka":31904},
+      {"druh":"zdravotni","mesic":1,"castka":10262,"pojistovna":"vzp"}]
+varianta Leden
+    pekarna.vyplataZisku = 0 Kč
+```
+
+U zapsané platby výstup přidá `uhrazeno` a `rozdil`, kladný znamená přeplatek. Více úhrad téhož odvodu se sečte.
+Odvod bez záznamu se neporovnává. `zaRok` sčítá platby podle druhu. Náklad firmy na mzdy se rovná čistým mzdám
+v `cisteMzdy` a odvodům v `celkem` po odečtení bonusu, který do konce roku nic nepokrylo.
+Co rozpis nezahrnuje, uvádějí [hranice modelu](hranice-modelu.md#propojené-roční-plány).
+
 ## Ze které firmy vyplatit zisk
 
 > Pracuji pro dvě české společnosti. Z rozdělovaného zisku Ateliéru mi náleží 30 %, z Dílny 50 %.
