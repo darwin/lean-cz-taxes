@@ -535,6 +535,7 @@ class CommandLineTests(unittest.TestCase):
         text = self.tool("legal_form.py", self.input)
         self.assertIn("Předpoklady srovnání:", text)
         self.assertIn("zadržený zisk", text)
+        self.assertIn("Firma by skončila ve ztrátě", text)
         for fields, message in ((dict(trade, cinnost="obchod"), "cinnost musí být jedna z"),
                                 (dict(trade, zisk=1), "neznámé klíče: zisk"),
                                 (dict(rok=2026, prijmy=-1, vydaje=0), "prijmy musí být nezáporné")):

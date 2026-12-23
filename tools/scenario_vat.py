@@ -125,7 +125,7 @@ def calculate(data, forms=False):
         if not isinstance(item.get("dph"), dict) or set(item["dph"]) & {"rok", "plneni", "doklad"}:
             raise ValueError(f"{name} vyžaduje evidenci v poli dph bez vlastního roku.")
         if not forms and set(item) != {"dph"}:
-            raise ValueError(f"{name} obsahuje pole mimo dph. Pro porovnání právních forem použijte --formy.")
+            raise ValueError(f"{name} obsahuje pole mimo dph. Pro porovnání právních forem použijte příkaz dph s volbou --formy.")
         try:
             vat = run_model({"rok": data["rok"], **item["dph"]}, "dph", parse_float=Decimal)
         except ValueError as error:

@@ -1,5 +1,13 @@
 # Změny pro uživatele
 
+## 23. prosince 2026
+
+### Srozumitelnější hlášky
+
+- Když by firma skončila ve ztrátě, [srovnání OSVČ a s.r.o.](doc/plany.md#osvč-nebo-sro) napíše, proč výplata z firmy
+  v tabulce chybí.
+- Příkaz `roky` nad evidencí DPH rovnou odkáže na `dph`. U platby v CSV bez dokladu výpis řekne, které sloupce vyplnit.
+
 ## 22. prosince 2026
 
 ### Služby pro zahraniční zákazníky v DPH

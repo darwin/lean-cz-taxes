@@ -130,6 +130,9 @@ def table_rows(raw, name, table):
             if len(filled) > 1:
                 raise cells[filled[1]][1].error(f"Vyplňte jen jeden ze sloupců {', '.join(filled)}.", filled[1])
             # Bez vyplneneho rodice ukazeme na prvni prazdnou bunku, kam patri.
+            empty = [key for key in links if key in cells]
+            if len(empty) > 1 and not filled:
+                raise cells[empty[0]][1].error(f"Vyplňte jeden ze sloupců {', '.join(empty)}.", empty[0])
             for key in ["id", *(filled or [key for key in links if key in cells][:1])]:
                 value, site = cells[key]
                 if not re.fullmatch(KEY, value):

@@ -204,8 +204,8 @@ def vat_scenarios(data, args):
     for vat in result:
         name = vat["nazev"]
         state, cash = vat["konecRoku"], vat["penize"]
-        start = state["platceOd"] or "nevzniká"
-        lines += [name, f"Obrat {display(state['obrat'])} Kč, plátcovství od {start}",
+        start = f"plátcovství od {state['platceOd']}" if state["platceOd"] else "plátcovství nevzniká"
+        lines += [name, f"Obrat {display(state['obrat'])} Kč, {start}",
                   f"Fakturace {display(cash['fakturace'])} Kč, inkaso {display(cash['inkaso'])} Kč, tok {display(cash['tok'])} Kč",
                   *scenario_vat.status_lines(vat)]
         for period in vat["priznani"]:
@@ -249,7 +249,8 @@ def execute(args, document, term, notify):
     if document.series and args.command in ("run", "diff", "report", "dph"):
         raise document.site.error("Pro tuto řadu let použijte příkaz roky.")
     if not document.series and args.command == "years":
-        raise document.site.error("Pro tento roční scénář použijte příkaz spocitej.")
+        command = "dph" if scenario_vat.standalone(data) else "spocitej"
+        raise document.site.error(f"Pro tento roční scénář použijte příkaz {command}.")
     if not MODEL_BIN.is_file():
         raise document.site.error("V kořeni repozitáře nejprve spusťte ./berne sestav.")
     try:

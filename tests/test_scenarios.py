@@ -1115,8 +1115,10 @@ varianta "B" z "A"
         self.assertEqual([(p["id"], p["dan"], [e["datum"] for e in p.get("udalosti", [])]) for p in result["nakupy"]],
                          [("licence", 2100, ["2026-05-01"]), ("nejasny", 0, [])])
         text = self.cli("dph", source)
-        for part in ("Identifikovaná osoba od 2026-05-01, přihláška do 2026-05-18", "ř. 5  licence", "Nákup nejasny · "):
+        for part in ("Obrat 0 Kč, plátcovství nevzniká", "Identifikovaná osoba od 2026-05-01, přihláška do 2026-05-18",
+                     "ř. 5  licence", "Nákup nejasny · "):
             self.assertIn(part, text)
+        self.assertIn("použijte příkaz dph.", self.cli("roky", source, error=True))
         review = self.cli("over", source)
         self.assertIn("dph.nakupy.nejasny.dodavatel", review)
         self.assertNotIn("dph.nakupy.licence.dodavatel", review)
@@ -1144,7 +1146,7 @@ varianta "B" z "A"
             self.assertIn(part, text)
         self.assertIn("dph.prodeje.oprava.misto", self.cli("over", source))
         for broken, message in ((payments.replace("p1;studie;;", "p1;studie;hosting;"), "jen jeden ze sloupců"),
-                                (payments.replace("p1;studie;;", "p1;;;"), "ID začíná písmenem"),
+                                (payments.replace("p1;studie;;", "p1;;;"), "Vyplňte jeden ze sloupců prodej, nakup"),
                                 ("id;datum;castka\np1;01.06.2026;1\n", "prodej nebo nakup")):
             table("platby.csv", broken)
             with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):

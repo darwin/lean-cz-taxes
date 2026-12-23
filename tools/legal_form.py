@@ -196,6 +196,8 @@ def compare(business, upto=None, step=50000):
             result["predpoklady"].append("Roční daňový model zaokrouhluje součty na celé Kč. Tok zůstává v haléřích.")
         if business["rok"] >= 2021 and not vat["pausalMoznyDleDph"]:
             result["predpoklady"].append("Plátcovství nebo registrační povinnost vylučuje paušální daň.")
+    if result["ziskSro"] < 0:
+        result["predpoklady"] = [*result["predpoklady"], "Firma by skončila ve ztrátě, výplatu z ní proto srovnání neobsahuje."]
     if business["rok"] == 2020:
         result["predpoklady"] = [
             "OSVČ má celoroční hlavní činnost s minimem a úlevou na obou pojistných za březen až srpen.",
