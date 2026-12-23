@@ -3298,6 +3298,10 @@ class CommandLineTests(unittest.TestCase):
         later = ("2026-10-31", 600000)
         self.assertEqual(vat(False, later, (day, 2000001)), "Plátcovství DPH: 2026-11-01")
         self.assertEqual(vat(True, later, (day, 2000001)), "Plátcovství DPH: 2026-09-11")
+        # Tri zadani z nametu studijnich materialu: rozhoduje koruna, nebo vcasna volba.
+        for first, second, early, expected in [(2100000, 436500, False, "2027-01-01"), (2100000, 436501, False, "2026-06-17"),
+                                               (1900000, 100001, True, "2026-06-17")]:
+            self.assertEqual(vat(early, ("2026-04-15", first), ("2026-06-16", second)), "Plátcovství DPH: " + expected)
 
     def test_2025_transfer_dates_and_shared_cap(self):
         def sale(day, amount, cost=0, held=False):

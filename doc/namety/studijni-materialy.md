@@ -154,8 +154,6 @@ Každá sada by proto uváděla období, rozhodné datum i verzi modelu. Pro dan
 
 ## Co jsme vyzkoušeli na registraci k DPH
 
-### Co změní jediná koruna
-
 Grafické studio se sídlem v ČR začalo rok 2026 jako neplátce. Uskutečnilo jen dvě běžné zdanitelné
 služby v tuzemsku. Jiné důvody registrace nemá. Částky jsou bez DPH. Každý řádek představuje
 samostatné syntetické zadání podle [znění k 1. 1. 2026](../../sources/esbirka/sb-2004-235/2026-01-01.md#-6).
@@ -166,95 +164,18 @@ samostatné syntetické zadání podle [znění k 1. 1. 2026](../../sources/esbi
 | 2 100 000 Kč | 436 501 Kč | Ne | 17. 6. 2026 | Obrat překročil vyšší hranici. |
 | 1 900 000 Kč | 100 001 Kč | Ano | 17. 6. 2026 | Studio si zvolilo den po překročení nižší hranice. |
 
-První dva řádky se liší o korunu. Poslední dva mají stejný výsledek z různých důvodů.
 U třetího zadání může student správně vybrat 17. červen a mylně ho vysvětlit překročením vyšší hranice.
-Kontrola samotného data by tuhle chybu přehlédla.
+Kontrola samotného data by tuhle chybu přehlédla. Výsledek a důvod je proto třeba hodnotit zvlášť.
 
-### Rozhodovací strom
-
-```mermaid
-flowchart TD
-    lower{"Překročil tuzemský obrat za kalendářní rok 2 000 000 Kč?"}
-    lower -->|Ne| below["Z obratu plátcovství nevzniká"]
-    lower -->|Ano| choice{"Zvolilo studio ve včasné přihlášce dřívější vznik?"}
-    choice -->|Ano| early["Den po překročení nižší hranice · § 6 odst. 2 písm. a)"]
-    choice -->|Ne| upper{"Překročil obrat 2 536 500 Kč?"}
-    upper -->|Ano| nextDay["Den po překročení vyšší hranice · § 6 odst. 2 písm. b)"]
-    upper -->|Ne| january["1. leden následujícího roku · § 6 odst. 1"]
-```
-
-Strom předpokládá [běžné tuzemské služby](../hranice-modelu.md#obrat-pro-registraci-k-dph).
-Včasnost volby přebírá ze zadání. Lhůta pro podání přihlášky by mohla být samostatná otázka.
-[Porovnání s příklady GFŘ](../../validation/priklady/fs-dph-platcovstvi-2025.json)
-zachycuje i následné překročení vyšší hranice.
-
-### Výsledky pokusu
-
-V jednorázovém prototypu jsme připravili 15 variant mapy a 36 cvičných zadání. Den vzniku
-plátcovství jsme porovnali mezi [stručným výpočtem](../../model/CzLaw/Dph/Registrace/Model.lean)
-a [evidencí dokladů](../dph.md#roční-evidence-a-registrace). V testu jsme prošli všech
-576 kombinací zadání, nabízeného data a důvodu. Projekt zatím nemá výukový režim.
-
-Pořadí otázek jsme navrhli ručně. Lean ověřuje, že čtyři větve zapsané níže dávají stejný den jako
-`Registration.starts` pro obrat sledovaný od roku 2025. Správnost právního výkladu i shodu popisků
+V jednorázovém prototypu jsme připravili 15 variant mapy a 36 cvičných zadání. Den vzniku plátcovství
+jsme porovnali mezi [stručným výpočtem](../../model/CzLaw/Dph/Registrace/Model.lean) a
+[evidencí dokladů](../dph.md#roční-evidence-a-registrace). Prošli jsme všech 576 kombinací zadání,
+nabízeného data a důvodu. Pořadí otázek jsme navrhli ručně. Lean dokázal, že strom dává pro obrat
+sledovaný od roku 2025 stejný den jako `Registration.starts`. Správnost výkladu i shodu popisků
 v diagramu s kódem musí posoudit člověk.
 
-<details>
-<summary>Důkaz shody a kontrola všech tří zadání v Leanu</summary>
-
-<!-- overit -->
-```lean
-import CzLaw.Dph.Registrace.Model
-
-open Std.Time CzLaw.Dph.Registrace
-namespace StudyMap
-
-inductive Reason where
-  | below
-  | election (lower : PlainDate)
-  | automatic (upper : PlainDate)
-  | newYear (lower : PlainDate)
-  deriving BEq
-
-def select (r : Registration) (early : Bool) : Reason :=
-  match r.lowerCrossing, early, r.upperCrossing with
-  | none, _, _ => .below
-  | some d, true, _ => .election d
-  | some _, false, some d => .automatic d
-  | some d, false, none => .newYear d
-
-def Reason.day : Reason → Option PlainDate
-  | .below => none
-  | .election d | .automatic d => some (d.addDays 1)
-  | .newYear d => some (PlainDate.ofYearMonthDayClip (d.year + 1) 1 1)
-
-theorem sameStart (r : Registration) (early : Bool)
-    (recent : ∀ d ∈ r.lowerCrossing, 2025 ≤ d.year.toInt) :
-    (select r early).day = r.starts early := by
-  obtain ⟨_, _, _, lower, upper⟩ := r
-  cases lower with
-  | none => rfl
-  | some d =>
-    have h := recent d rfl
-    have ne : ¬ d.year.toInt < 2025 := by omega
-    cases upper <;> cases early <;> simp [select, Reason.day, Registration.starts, ne]
-
-def april := PlainDate.ofYearMonthDayClip 2026 4 15
-def june := PlainDate.ofYearMonthDayClip 2026 6 16
-def studio (a b : Rat) (early : Bool) : Reason :=
-  select (crossings 2026 [⟨april, a, true⟩, ⟨june, b, true⟩]) early
-
-#guard studio 2100000 436500 false == .newYear april
-#guard studio 2100000 436501 false == .automatic june
-#guard studio 1900000 100001 true == .election june
-#guard (studio 2100000 436500 false).day == some (PlainDate.ofYearMonthDayClip 2027 1 1)
-#guard (studio 2100000 436501 false).day == some (PlainDate.ofYearMonthDayClip 2026 6 17)
-#guard (studio 1900000 100001 true).day == some (PlainDate.ofYearMonthDayClip 2026 6 17)
-
-end StudyMap
-```
-
-</details>
+[Rozhodovací strom i důkaz](https://github.com/darwin/lean-cz-taxes/blob/b6698be5464adb5c8703fcf20597ae0a2506d6b8/doc/namety/studijni-materialy.md#rozhodovací-strom)
+zůstávají v původní verzi zápisu. Projekt zatím nemá výukový režim.
 
 ## Na čem by šlo stavět
 
