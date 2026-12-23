@@ -44,9 +44,8 @@ Při přechodu mezi režimy ověř i jednorázové údaje a podmínky, které p�
 U opcí, futures a CFD nejprve vysvětli [rozsah výpočtu](../../../doc/vstup/ostatni.md#deriváty).
 U opcí a futures nabídni [převod výpisu](vypisy.md) a [kontrolu plnění](../../../doc/kontrakty.md).
 Vyžádej jen potřebné řádky bez identifikátorů účtu. Odliš převod práva od zániku a definitivní platbu od blokace.
-Ověř celý zbytkový
-druh, kryptoaktiva a tok. Odstraň duplicitní ruční součty a pohyby. Porovnej všechny použitelné větve
-přes `vyklady --ucel dan --obe-korekce`. Při [přelomu let](../../../doc/kontrakty.md#přelom-let)
+Ověř celý zbytkový druh, kryptoaktiva a tok. Odstraň duplicitní ruční součty a pohyby. Porovnej všechny použitelné
+větve přes `vyklady --ucel dan --obe-korekce`. Při [přelomu let](../../../doc/kontrakty.md#přelom-let)
 ukaž roční změny i celkový dopad. Pokud původní posouzení prémie není doložené, pole vynech,
 ukaž hypotézy a připomeň kontrolu přiznání. Starý snímek zachovej.
 Při [vypořádání akciemi](../../../doc/kontrakty.md#vypořádání-akciemi) ověř ID a počet akcií,

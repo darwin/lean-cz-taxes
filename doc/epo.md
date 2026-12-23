@@ -159,7 +159,7 @@ Daň po zaokrouhlení je na řádku 60 nebo 35. Zápočet zahraniční daně vy�
 | [DPFZC2](https://adisspr.mfcr.cz/dpr/adis/idpr_pub/epo2_info/popis_struktury_detail.faces?zkratka=DPFZC2) | Zjednodušené přiznání od roku 2024 pro tuzemské zaměstnání. U návodu nebo nového XML použijte `--formular DPFZC2`. |
 
 U načítaného XML se typ zjistí ze souboru. Podporujeme nepodepsané pracovní XML do 32 MiB
-v UTF-8, Windows-1250 nebo ISO-8859-2. Popisy struktury verze 01.01.02 uvádějí roky 2024 a 2025.
+v UTF-8, Windows-1250 nebo ISO-8859-2. Popisy struktury DPFDP7 a DPFZC2 ve verzi 01.01.02 uvádějí roky 2024 a 2025.
 Pro [rok 2024](overeni.md#formuláře-za-rok-2024) jsme vyzkoušeli plné i zkrácené přiznání.
 Pro rok 2026 máme [záznamy z obou živých formulářů](overeni.md#přiznání-fyzických-osob-za-rok-2026).
 Při změně verze použijte návod a ověřte čísla řádků.

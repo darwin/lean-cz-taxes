@@ -16,7 +16,8 @@ pruzkum            = "prozkoumej", nazev, "z", nazev, konecRadku, clen, { clen }
 rokRady            = "rok", rok, ( "z", rok, konecRadku, { udajRoku }
                      | konecRadku, ( { udajRoku } | { lhutaNeboMesic }, prevzeti, { lhutaNeboMesic } ) ) ;
 udajRoku           = prirazeni | seznamZaznamu | vlozeni | odebrani | skupinaRoku | tabulkaVypisu ;
-tabulkaVypisu      = ( "investicniVypis" | "broker" ), ".",
+(* Predponu tabulky vypisu lze vynechat jen uvnitr skupiny investicniVypis nebo broker. *)
+tabulkaVypisu      = [ ( "investicniVypis" | "broker" ), "." ],
                      ( "kontrakty" | "nakladyKontraktu" | "zustatky" | "pohyby" | "mezisoucty" | "konecnePozice" ),
                      "=", "csv", cesta, konecRadku ;
 skupinaRoku        = pole, ":", konecRadku, odsazeni, udajRoku, { udajRoku }, konecOdsazeni ;
