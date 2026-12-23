@@ -1008,6 +1008,10 @@ class CommandLineTests(unittest.TestCase):
         # Pri zisku 446 343 Kc vyjdou bezne odvody stejne jako prvni pasmo, pri zisku 446 344 Kc je pasmo o korunu levnejsi.
         tie = {e["nazev"]: e for e in decide({"zivnost": 950000}, family, 553657)["volby"]}
         self.assertEqual((tie["skutečné výdaje"]["odvody"], tie["paušální režim, 1. pásmo"]["odvody"]), (109928, 109928))
+        # Hranice lezi az za polovinou slibeneho rozsahu 2 000 000 Kc.
+        distant = decide({"zivnost": 500000}, {"osvc": {"zivnost": 3000000}, "pojistne": insurance}, 3000000)["odstupy"][1]
+        self.assertEqual((distant["dolu"]["odstup"], distant["dolu"]["potom"], distant["nahoru"]),
+                         (1799999, "výdaje paušálem", None))
         result = decide({"zivnost": 950000}, family, 553656)
         options = {e["nazev"]: e for e in result["volby"]}
         self.assertEqual((options["skutečné výdaje"]["odvody"], options["paušální režim, 1. pásmo"]["odvody"]), (109929, 109928))

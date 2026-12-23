@@ -96,16 +96,14 @@ def margin(plan, bands, field, winner):
     for direction, key in ((-1, "dolu"), (1, "nahoru")):
         # Nejdriv najdeme po zdvojovani kroku hodnotu s jinou volbou, pak hranici dohledame pulenim.
         step, same, other = 1, current, None
-        while step <= SEARCH_LIMIT:
-            value = current + direction * step
-            if value < 0:
-                value = 0
+        end = max(current + direction * SEARCH_LIMIT, 0)
+        while same != end:
+            # Posledni krok zkratime, aby hledani doslo az na konec slibeneho rozsahu.
+            value = max(current - step, end) if direction < 0 else min(current + step, end)
             if at(value) != winner:
                 other = value
                 break
             same = value
-            if value == 0:
-                break
             step *= 2
         if other is None:
             result[key] = None

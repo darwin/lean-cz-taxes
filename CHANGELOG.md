@@ -21,6 +21,8 @@
 - Zdravotní záloha z přehledu za rok s kratší činností vychází ze skutečného počtu měsíců, ne vždy z dvanácti.
 - [Rozdělení v domácnosti](doc/plany.md#rozdělení-v-domácnosti) u nulového podílu nepřičte pojistné OSVČ manželovi,
   který sám nepodniká. Spolupráce proto dříve vycházela výhodněji, než byla. Výstup nově vyjmenuje chybějící pojistné.
+- Odstup u [paušálního režimu](doc/vstup/pausalni-rezim.md#paušální-režim-na-další-rok) se hledá až do změny o 2 000 000 Kč, dříve
+  hledání skončilo zhruba v polovině.
 
 ### Srozumitelnější hlášky
 
