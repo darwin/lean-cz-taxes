@@ -29,26 +29,26 @@ def Position.disposal (p : Position) := if p.acquiring then p.underlying else p.
 /-- Prijata premie vypisovatele putu snizi cenu, u callu zvysi trzbu. Zaplacena premie
 kupce putu je vydajem pri prodeji, nema vliv na hrubou trzbu. -/
 def Position.lot (p : Position) (attach : Bool) : Except String Lot := do
-  let some c := p.closing | throw s!"{p.opening.contract}: chybí vypořádání akciemi"
+  let some c := p.closing | throw s!"{p.opening.id}: chybí vypořádání akciemi"
   let some id := c.stock | throw s!"{c.id}: chybí vazba na akcie"
   let some buy := (if p.acquiring then some c else p.underlying)
-    | throw s!"{id}: chybí původní pořízení akcií"
+    | throw s!"{c.id}: chybí původní pořízení akcií"
   let sale := p.disposal
   let credit := if attach then p.opening.received else 0
   let debit := if attach then p.opening.spent else 0
   let basis := buy.spent + if p.acquiring then debit - credit else 0
-  if basis < 0 then throw s!"{id}: záporná pořizovací cena vyžaduje samostatné posouzení"
+  if basis < 0 then throw s!"{buy.id}.castka: prémie převyšuje cenu akcií, zápornou pořizovací cenu posuďte samostatně"
   let proceeds := (sale.map (·.received)).getD 0 + if p.acquiring then 0 else credit
   let fees := buy.charges + (sale.map (·.charges)).getD 0 + if attach then p.opening.charges else 0
   let expenses := fees + if p.acquiring then 0 else debit
   let lot : Lot := ⟨id, c.contract, c.shares.getD 0, buy, sale, basis, proceeds, expenses, attach⟩
   if let some sold := sale then
     if sold.year != sold.settled.year.toInt.toNat then
-      throw s!"{id}: platbu a převod akcií v různých letech posuďte zvlášť"
-    if p.events.any (fun e => e.fees.any (·.paid.year.toInt > (sold.year : Int))) then
-      throw s!"{id}: poplatek po roce prodeje vyžaduje samostatné posouzení"
+      throw s!"{sold.id}.den: platbu a převod akcií v různých letech posuďte zvlášť"
+    if let some e := p.events.find? fun e => e.fees.any (·.paid.year.toInt > (sold.year : Int)) then
+      throw s!"{e.id}.nakladyKontraktu: poplatek po roce prodeje akcií posuďte samostatně"
     if !p.acquiring && c.futureTransfer == some true then
-      throw s!"{id}: příjem z budoucího převodu vyžaduje samostatné posouzení"
+      throw s!"{c.id}.budouciPrevod: příjem z budoucího převodu posuďte samostatně"
     if !p.acquiring && lot.transfer.any ShareSale.longHeld && c.futureTransfer.isNone then
       throw s!"{c.id}.budouciPrevod: doložte, zda se neuplatní výluka pro příjem z budoucího převodu"
   return lot

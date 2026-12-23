@@ -39,6 +39,14 @@ def convert (a : InputObj) (key : String) (value rate : Rat) : Except String Rat
   checkConversion (a.path ++ "." ++ field) cents (confirmed * 100).floor
   return confirmed
 
+/-- Poplatky dolozi polozky, nebo potvrzeni, ze zadne nejsou. Oboji zaroven si odporuje. -/
+def checkFees (a : InputObj) (key : String) (missing : Bool) : Except String Unit := do
+  let confirmed ← flag a "bezPoplatku"
+  if missing && !confirmed then
+    throw s!"{a.path}.{key}: přiřaďte všechny poplatky, nebo potvrďte bezPoplatku = ano"
+  if !missing && confirmed then
+    throw s!"{a.path}.bezPoplatku: poplatky už jsou uvedené, pole vynechte nebo zadejte ne"
+
 def account (a : InputObj) (fallback : String := "hlavni") : Except String String := do
   unless a.fields.contains "ucet" do return fallback
   let id ← label a "ucet"

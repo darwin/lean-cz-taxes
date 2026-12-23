@@ -968,6 +968,43 @@ class ContractTests(ScenarioCase):
         self.assertEqual(experiment["skupiny"][0]["zaklad"], 42000)
         self.assertEqual(experiment["opora"], "modelovyPokus")
 
+    def test_errors_name_the_field(self):
+        """Duvod vyrazeni i chyba rocniho vypoctu ukazou na pole, ktere je treba opravit."""
+        def bought(**more):
+            return dict(o=dict(event("k", "otevreni", "2026-02-02", 100, "vydaj", "call", "dlouha"), mnozstvi=3, **more),
+                        p=event("k", "prevod", "2026-03-02", 50, "prijem", "call", "dlouha"))
+        def assigned(**more):
+            return dict(o=event("k", "otevreni", "2026-02-02", 100, "prijem"),
+                        p=event("k", "prirazeni", "2026-03-02", 90, "vydaj", akcie="davka", pocetAkcii=100, **more))
+        fee = dict(den="2028-01-03", mena="CZK", kurz=1, jednotek=1, castka=1)
+        for events, state, field, message in (
+                (bought(), None, "kontrakty.o.rozdeleni", "pro dílčí uzavření"),
+                (bought(rozdeleni="pomerne"), None, "konecnePozice.k", "Doplňte uzavření"),
+                (bought(rozdeleni="pomerne"), 1, "konecnePozice.k.mnozstvi", "nesouhlasí s obchody, k 31. 12. 2026 zbývá 2"),
+                (dict(o=event("k", "otevreni", "2019-12-02", 100, "prijem"), p=event("k", "uzavreni", "2026-01-09", 50, "vydaj")),
+                 None, "kontrakty.o.den", "mimo podporované roky"),
+                (dict(assigned(), o=dict(event("k", "otevreni", "2026-02-02", 100, "prijem"), bezPoplatku=False,
+                                         nakladyKontraktu=dict(f=fee))), None, "kontrakty.o.nakladyKontraktu.f.den", "mimo podporované roky"),
+                (assigned(), None, "kontrakty.p.castka", "zápornou pořizovací cenu"),
+                (dict(assigned(), s=dict(event("k", "prodejAkcii", "2026-05-04", 300, "prijem", akcie="davka", pocetAkcii=100), mnozstvi=2)),
+                 None, "kontrakty.s.mnozstvi", "očekávám počet kontraktů 1")):
+            self.sale = dict(statement(events), dalsiZbytkove=dict(prijmy=0, vydaje=0))
+            if state:
+                self.sale["konecnePozice"] = dict(k=dict(mnozstvi=state, doklad="Výpis"))
+            with self.subTest(field=field), self.assertRaises(ValueError) as caught:
+                self.compare_contracts()
+            error = str(caught.exception)
+            self.assertIn(f"$.varianty[0].broker.{field}: ", error)
+            self.assertIn(message, error)
+            self.assertNotIn(". (kontrakt", error)
+
+    def test_fees_and_confirmation(self):
+        fees = self.events["koupe"]["nakladyKontraktu"]
+        for change, field in ((dict(bezPoplatku=True), "bezPoplatku: poplatky už jsou uvedené"),
+                              (dict(nakladyKontraktu={}), "nakladyKontraktu: přiřaďte všechny poplatky")):
+            self.events["koupe"].update(dict(nakladyKontraktu=fees, bezPoplatku=False), **change)
+            self.assertIn("$.broker.kontrakty.koupe." + field, self.inspect()["vynechane"][0]["duvod"])
+
     def test_expiry_against_transfer(self):
         for key in ["start", "den", "konec"]:
             del self.events[key]

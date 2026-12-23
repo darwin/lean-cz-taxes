@@ -35,8 +35,7 @@ private def readEvent (path id method : String) (value : Json) (initial : Rates)
   let (pay, rates) ← payment a method initial
   let .obj items := a.field "nakladyKontraktu" (Json.mkObj [])
     | throw s!"{path}.nakladyKontraktu: očekávám poplatky podle ID"
-  if items.isEmpty != (← flag a "bezPoplatku") then
-    throw s!"{path}.nakladyKontraktu: přiřaďte všechny poplatky nebo potvrďte bezPoplatku"
+  checkFees a "nakladyKontraktu" items.isEmpty
   let mut rates := rates
   let mut fees : List Fee := []
   for (key, raw) in items.toList do
@@ -101,12 +100,13 @@ private def omission (id : String) (ids : List String) (reason : String) :=
 /-- Klice v tabulce identifikuji udalosti. ID celeho kontraktu nemusi byt klicem zadneho radku. -/
 def omissionError (b : InputObj) (item : Json) : String := Id.run do
   let id := (item.getObjValAs? String "kontrakt").toOption.getD ""
-  let reason := (item.getObjValAs? String "duvod").toOption.getD ""
+  let reason := (((item.getObjValAs? String "duvod").toOption.getD "").dropEndWhile '.').toString
   if reason.startsWith "$." then return s!"{reason} (kontrakt {id})."
   let events := (item.getObjValAs? (List String) "udalosti").toOption.getD []
-  if events.any (fun event => reason.startsWith (event ++ ": ")) then
-    return s!"{b.path}.kontrakty.{reason} (kontrakt {id})."
-  return s!"{b.path}.kontrakty: kontrakt {id} · {reason}"
+  -- Duvod zacina ID udalosti, pripadne i jejim polem.
+  let split := if events.any fun event => reason.startsWith (event ++ ":") || reason.startsWith (event ++ ".")
+    then "." else ": "
+  return s!"{b.path}.kontrakty{split}{reason} (kontrakt {id})."
 
 def ledger (year : Nat) (b : InputObj) (method : String) (initial : Rates)
     (through : Option Std.Time.PlainDate := none) : Except String Ledger := do
@@ -158,7 +158,9 @@ def ledger (year : Nat) (b : InputObj) (method : String) (initial : Rates)
       missing := omission key ids s!"{b.path}.uplnyPocatek: doložte všechny počáteční pozice." :: missing
       continue
     match reconstruct events year (confirmed.get? key) through with
-    | .error msg => missing := omission key ids msg :: missing
+    | .error msg =>
+      -- Stav na konci obdobi ma vlastni pole mimo tabulku udalosti.
+      missing := omission key ids (if msg.startsWith "konecnePozice." then s!"{b.path}.{msg}" else msg) :: missing
     | .ok p =>
       for piece in p.parts do
         let some close := piece.closing | continue
@@ -192,7 +194,9 @@ def selectContracts (year : Nat) (j b : InputObj) (l : Ledger) (mode : ViewInput
   unless b.fields.contains "dalsiZbytkove" do
     throw s!"{b.path}.dalsiZbytkove: doložte další příjmy a výdaje celého zbytkového druhu, i když jsou nulové"
   let additional ← derivativeAmount (← b.object "dalsiZbytkove" ["prijmy", "vydaje"])
-  project year l.positions additional policy saved
+  match project year l.positions additional policy saved with
+  | .ok p => return p
+  | .error msg => throw s!"{loc}.{msg}"
 
 private def groupName (year : Nat) : Kind → String
   | .transfer => "§ 10 odst. 1 písm. b) bod 3"

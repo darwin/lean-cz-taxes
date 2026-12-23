@@ -70,7 +70,7 @@ private def annual (a : InputObj) (state key : String) (amount : Rat) : Except S
   return .error (Json.mkObj [("pole", .str s!"broker.potvrzeni.{state}.{key}"),
     ("uhrn", amountJson amount), ("moznosti", toJson [amount.floor, amount.ceil])])
 
-private def dividends (j b : InputObj) (totals : Std.TreeMap String Total) (mode : ViewInput.Mode) :
+private def dividends (year : Nat) (j b : InputObj) (totals : Std.TreeMap String Total) (mode : ViewInput.Mode) :
     Except String (List (String × Json) × Array Json × List Json × List CreditInput.Row) := do
   if totals.isEmpty then
     for key in ["zaklad", "potvrzeni"] do
@@ -78,6 +78,8 @@ private def dividends (j b : InputObj) (totals : Std.TreeMap String Total) (mode
     return ([], #[], [], [])
   let base ← requiredText b "zaklad"
   unless ["obecny", "samostatny"].contains base do throw s!"{b.path}.zaklad: zvolte obecny nebo samostatny"
+  if base == "samostatny" && year < 2021 then
+    throw s!"{b.path}.zaklad: samostatný základ je dostupný od roku 2021, zvolte obecny"
   for (obj, key) in [("kapital", "ostatni"), ("samostatnyZaklad", "zahranicniDividendy")] do
     if let some raw := j.fields.get? obj then
       let .obj nested := raw | throw s!"{j.path}.{obj} musí být objekt"
@@ -139,8 +141,7 @@ private def sale (a : InputObj) (pay : Payment) (method : String) (initial : Rat
   if buy.day.toEpochDay.val > pay.day.toEpochDay.val then
     throw s!"{purchase.path}.den: nákup následuje až po prodeji"
   let .obj fees := a.field "poplatky" (Json.mkObj []) | throw s!"{a.path}.poplatky: očekávám poplatky podle ID"
-  if fees.isEmpty != (← flag a "bezPoplatku") then
-    throw s!"{a.path}.poplatky: zadejte přiřazené poplatky nebo potvrďte bezPoplatku"
+  checkFees a "poplatky" fees.isEmpty
   let mut rates := rates
   let mut expenses := 0
   let mut paid := 0
@@ -214,7 +215,7 @@ def prepare (year : Nat) (path : String) (input : Json) (mode : ViewInput.Mode :
       let (entry, updated) ← dividend a id pay totals
       totals := updated
       converted := (id, entry) :: converted
-  let (derived, sources, missing, rows) ← dividends j b totals mode
+  let (derived, sources, missing, rows) ← dividends year j b totals mode
   let (projection, extra) ← if active && !pending then do
       let l ← ledger year b method rates
       let p ← selectContracts year j b l mode

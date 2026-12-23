@@ -225,6 +225,13 @@ class BrokerTests(ScenarioCase):
         for key, value in example["hodnoty"].items():
             self.assertEqual(amount(result["radky"][source["radky"][key]["model"]]), value, key)
 
+    def test_separate_base_before_2021(self):
+        """Rok 2020 samostatny zaklad nemel. Chyba patri k volbe ve vypisu, ne k odvozenemu poli."""
+        self.csv.write_text(self.original.replace("2026", "2020"))
+        path = self.write(self.code.replace("2026", "2020").replace("zaklad = obecny", "zaklad = samostatny"))
+        with self.assertRaisesRegex(ValueError, r"broker\.zaklad: samostatný základ je dostupný od roku 2021"):
+            run_model(compile_document(path).data)
+
     def test_share_provenance(self):
         path = EXAMPLES / "broker-csv.md"
         report = json.loads(self.cli("spocitej", path, "--json", "--varianta", "Samostatný s akciemi"))

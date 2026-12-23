@@ -225,15 +225,15 @@ class NameTests(ScenarioCase):
         text = (EXAMPLES / source.name).read_text(encoding="utf-8")
         (self.root / "broker").mkdir()
         for name in ("prodeje.csv", "poplatky.csv", "dividendy.csv"):
-            (self.root / "broker" / name).write_bytes((EXAMPLES / "broker" / name).read_bytes())
+            table = (EXAMPLES / "broker" / name).read_text(encoding="utf-8")
+            (self.root / "broker" / name).write_text(table.replace("leto;vystup;2026", "leto;vystup;2027"), encoding="utf-8")
         for sale, fees in (("investicniVypis", "broker"), ("broker", "investicniVypis")):
             code = text.replace("investicniVypis.udalosti", sale + ".udalosti")
             code = code.replace("investicniVypis.poplatky", fees + ".poplatky")
-            code = code.replace("\n```\n", f"\n    {sale}.udalosti.leto.bezPoplatku = ano\n```\n")
             source.write_text(code, encoding="utf-8")
             issue, = json.loads(self.cli("over", source, "--json", error=True))["chyby"]
-            suffix = ".udalosti.leto.poplatky"
-            self.assertEqual(issue["pole"], "$.varianty[3].broker" + suffix)
+            suffix = ".udalosti.leto.poplatky.vystup.den"
+            self.assertEqual(issue["pole"], "$.varianty[2].broker" + suffix)
             self.assertEqual(issue.get("zadano"), fees + suffix if fees != "broker" else None)
 
     def test_contract_error_across_years(self):

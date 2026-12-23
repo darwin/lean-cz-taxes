@@ -79,8 +79,9 @@
 - Chyba zápočtu zahraniční daně nebo přechodu na paušální režim už neukazuje na pole `pojistne`. U spolupráce manželů má
   chyba číslo varianty ze zadání.
 - Příkaz `roky` nad evidencí DPH rovnou odkáže na `dph`. U platby v CSV bez dokladu výpis řekne, které sloupce vyplnit.
-- [Kontrola kontraktů](doc/kontrakty.md) ukáže u vynechané pozice buňku, kterou je třeba opravit, a pole pod názvem ze
-  scénáře. Poplatek s překlepem v ID události už nehlásí chybějící kontrakt.
+- [Kontrola kontraktů](doc/kontrakty.md) i roční výpočet ukáže u vynechané pozice buňku, kterou je třeba opravit, a pole pod názvem ze
+  scénáře. Neznámý výklad doplní seznamem platných názvů. Poplatek s překlepem v ID události už nehlásí chybějící
+  kontrakt.
 - Blok se značkou `Berne`, `{berne}` nebo odsazený o čtyři mezery překladač dříve tiše vynechal. Nově na něj upozorní.
   [Zápis bloku](doc/scenare.md#jak-se-zapisují-vstupy)
 - Chyba při porovnání dvou snímků ukáže soubor, ve kterém je. Chyba cílové cesty se už nepřisuzuje scénáři a chybějící

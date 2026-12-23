@@ -110,8 +110,9 @@ private def checkStock (o c : Event) (underlying : Option Event) : Except String
   if stockBuy && c.futureTransfer.isSome then throw s!"{c.id}: posouzení budoucího převodu patří k převodu dříve držených akcií."
   requireDirection c (if stockBuy then "vydaj" else "prijem")
   if let some a := underlying then
-    if a.stock != c.stock || a.shares != c.shares || a.quantity != o.quantity then
-      throw s!"{a.id}: nesouhlasí ID nebo počet akcií."
+    if a.stock != c.stock || a.shares != c.shares then throw s!"{a.id}: nesouhlasí ID nebo počet akcií."
+    if a.quantity != o.quantity then
+      throw s!"{a.id}.mnozstvi: pohyb akcií patří k celé pozici, očekávám počet kontraktů {o.quantity}."
     if stockBuy != (a.action == "prodejAkcii") then throw s!"{a.id}: chybí opačný pohyb akcií."
     requireDirection a (if stockBuy then "prijem" else "vydaj")
     if (if stockBuy then earlier a.settled c.settled else earlier c.settled a.settled) then
@@ -204,10 +205,10 @@ def reconstruct (events : List Event) (year : Nat) (confirmed : Option Nat)
     balances := (e.id, rest.quantity) :: balances
     if e.trade.year.toInt ≤ (year : Int) then remaining := rest.quantity
   if confirmed.any (· != remaining) then
-    throw s!"Konečný stav k {date} nesouhlasí, podle obchodů zbývá {remaining}."
+    throw s!"konecnePozice.{o.contract}.mnozstvi: nesouhlasí s obchody, k {date} zbývá {remaining}."
   if opening.quantity > 0 then
     if confirmed.isNone || remaining == 0 then
-      throw s!"Doložte uzavření nebo investicniVypis.konecnePozice.{o.contract} k {date} včetně množství a dokladu."
+      throw s!"konecnePozice.{o.contract}: pozice není uzavřená. Doplňte uzavření, nebo k {date} uveďte mnozstvi a doklad."
     parts := ⟨opening, none, none, opening :: daily.reverse, opening.quantity != o.quantity⟩ :: parts
   if !(events.any (fun e => e.year == year || e.fees.any (·.paid.year.toInt == (year : Int)))) &&
       !(events.any (·.year < year) && events.any (·.year > year)) && remaining == 0 then
