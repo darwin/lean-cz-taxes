@@ -19,10 +19,8 @@ Pro příležitostné příjmy použijte `prilezitostne` a `prilezitostneNaklady
 
 Podíl v obchodní korporaci bez cenného papíru zadejte do seznamu `ostatni.podily`. Například
 `{"nabyti":"1993-01-01","prevod":"2024-09-09","cena":120000000,"prijato":58000000,"nabyvaciCena":100000,"trzniHodnotaPriPrevodu":100000000}`
-znamená splátku 58 mil.
-
-Kč v roce přiznání. Bez `prijato` se počítá celá kladná `cena`. Převod musí být nejpozději v roce příjmu.
-Splátku lze zadat po překročení pěti let držby. Pro příjem roku 2025 po tomto testu lze místo nabývací ceny
+znamená splátku 58 mil. Kč v roce přiznání. Bez `prijato` se počítá celá kladná `cena`. Převod musí být nejpozději v
+roce příjmu. Splátku lze zadat po překročení pěti let držby. Pro příjem roku 2025 po tomto testu lze místo nabývací ceny
 zvolit tržní hodnotu celého podílu podle § 10 odst. 9.
 
 Při převodu před 31. prosincem 2024 použijte `trzniHodnotaPriPrevodu`, jinak `trzniHodnota2024`. Částky lze

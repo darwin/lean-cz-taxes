@@ -30,10 +30,9 @@ o korunu a ponechal stejnou korekci. Pojistné kleslo ze 17 948 Kč na nulu.
 
 [Zadání](../tests/e2e/zadani/0007.md) · [Astra][0007-astra] · [Opus][0007-opus]
 
-V prvním plánu Astry najdete odhad úroků 36 000 Kč označený přímo v rodinném podkladu.
-Po doručení potvrzení na 45 000 Kč přidal druhý agent novou variantu. Daň v ní klesla
-o 1 350 Kč. Původní odhad si můžete znovu spočítat a příkazem [`pending`](../doc/scenare.md#odhady-a-chybějící-údaje)
-zjistit, ve které variantě se ještě používá.
+V prvním plánu Astry najdete odhad úroků 36 000 Kč označený přímo v rodinném podkladu. Po doručení potvrzení na 45 000
+Kč přidal druhý agent novou variantu. Daň v ní klesla o 1 350 Kč. Původní odhad si můžete znovu spočítat a příkazem
+[`otazky`](../doc/scenare.md#odhady-a-chybějící-údaje) zjistit, ve které variantě se ještě používá.
 
 ## 0012 · Dvě hypotéky
 

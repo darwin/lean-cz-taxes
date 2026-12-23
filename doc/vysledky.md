@@ -36,7 +36,7 @@ Pro rok 2020 uvádí tabulka pojistné před snížením za březen až srpen. P
 
 Roční výpočet DPFO za roky 2020 až 2027 pro daňového rezidenta zahrnuje dílčí základy § 6, § 7 (paušál i skutečné
 výdaje), § 8 (kapitálový majetek), § 9, vybrané § 10 s osvobozením do limitu (cenné papíry, kryptoaktiva, příležitostné
-příjmy), skladba základu podle § 5, nezdanitelné části § 15 (dary, úroky, spoření na stáří), daň § 16 se zaokrouhlením,
+příjmy), skladbu základu podle § 5, nezdanitelné části § 15 (dary, úroky, spoření na stáří), daň § 16 se zaokrouhlením,
 slevy § 35ba a § 35bb, daňové zvýhodnění a bonus § 35c a předepsanou daň podle § 38b.
 
 ## Mzdy, DPPO a DPH
@@ -214,7 +214,7 @@ do 1 000 000 Kč tržeb, od roku 2023 do 1 500 000 Kč včetně.
 
 `python3 tools/find_boundary.py --rok 2026` najde hranici průchodem celého pásma s vypnutými korekcemi a porovná ji s
 výsledkem Leanu. Průchod sdílí se [zpětným výpočtem](nastroje.md#zpětný-výpočet). Věta `trade_flat_cheaper_iff` dokazuje ekvivalenci pro každý
-celokorunový příjem v rozsahu pásma ve všech čtyřech letech. Používá přesné zlomkové výdaje a roční zaokrouhlení
+celokorunový příjem v rozsahu pásma ve všech sedmi letech. Používá přesné zlomkové výdaje a roční zaokrouhlení
 pojistného. Výstup připojí použité výklady včetně `flat-expenses.precision` a `flat-tax.rounding`.
 [Důkaz hranice a monotonie](../model/CzLaw/Zdp/PausalniRezim/TradeBoundary.lean)
 

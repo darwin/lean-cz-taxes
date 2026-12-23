@@ -106,11 +106,11 @@ změnit základ.
 
 Vyřešeno 9. 12. 2026 pro kalendářní rok 2026.
 
-- Během roku 2026 byla účinná tři znění zákona č. 586/1992 Sb.: od 1. 1., od 1. 4. a od 1. 8. Liší se jen v § 15b, §
-  38h, § 39, § 41 a § 42, které model nepočítá. Citace odkazují na znění od 1. 8. 2026. `just check` ověřuje, že každý
-  citovaný uzel má ve všech třech zněních stejný text. Období a předpisy, které se na něj vážou, vymezuje klíč `period`
-  v manifestu. `just sources` vyžaduje všechna jejich znění, která v něm byla účinná. [Znění od 1. 1.](../sources/esbirka/sb-1992-586/2026-01-01.md), [od 1. 4.](../sources/esbirka/sb-1992-586/2026-04-01.md),
-  [od 1. 8.](../sources/esbirka/sb-1992-586/2026-08-01.md)
+- Během roku 2026 byla účinná tři znění zákona č. 586/1992 Sb.: od 1. 1., od 1. 4. a od 1. 8. Liší se jen v § 15b, § 38h
+  odst. 10 a § 39, které výpočet za rok 2026 nepoužívá. Citace odkazují na znění od 1. 8. 2026. `just check` ověřuje, že
+  každý citovaný uzel má ve všech třech zněních stejný text. Období a předpisy, které se na něj vážou, vymezuje klíč
+  `periods` v manifestu. `just sources` vyžaduje všechna jejich znění, která v něm byla účinná. [Znění od 1. 1.](../sources/esbirka/sb-1992-586/2026-01-01.md),
+  [od 1. 4.](../sources/esbirka/sb-1992-586/2026-04-01.md), [od 1. 8.](../sources/esbirka/sb-1992-586/2026-08-01.md)
 - Zákon č. 592/1992 Sb. měl během roku 2026 také tři znění: od 1. 1., od 27. 5. a od 1. 11. Liší se jen v § 21b o
   měsíčních platbách z přerozdělování pojistného a v § 22a o státních zaměstnancích. Ustanovení o pojistném OSVČ (§ 2, §
   3a, § 4, § 7 a § 8) mají ve všech stejný text. Citace odkazují na znění od 1. 11. 2026 a `just check` jejich shodu
@@ -122,8 +122,9 @@ Vyřešeno 9. 12. 2026 pro kalendářní rok 2026.
   35 % průměrné mzdy, protože tak stanoví čl. II bod 5 zákona č. 90/2026 Sb. Minimální zálohy za leden až červen počítá
   podle čl. II bodu 1 ze 40 % průměrné mzdy. Ostatní citované uzly mají ve všech třech zněních stejný text.
   [Znění od 1. 1.](../sources/esbirka/sb-1992-589/2026-01-01.md), [od 1. 7.](../sources/esbirka/sb-1992-589/2026-07-01.md), [od 1. 11.](../sources/esbirka/sb-1992-589/2026-11-01.md), [zákon č. 90/2026 Sb.](../sources/esbirka/sb-2026-90/2026-07-01.md)
-- Zákon č. 155/1995 Sb. měl během roku 2026 dvě znění: od 1. 1. a od 1. 11. Liší se v § 5, § 6, části páté, § 109 a §
-  110. Ustanovení o účasti OSVČ na pojištění (§ 9 a § 10) mají v obou stejný text. [Znění od 1. 1.](../sources/esbirka/sb-1995-155/2026-01-01.md), [od 1. 11.](../sources/esbirka/sb-1995-155/2026-11-01.md)
+- Zákon č. 155/1995 Sb. měl během roku 2026 dvě znění: od 1. 1. a od 1. 11. Liší se jen odkazem na zákon o státních
+  zaměstnancích v § 5 odst. 1 písm. b) a § 6 odst. 1 písm. g). Ustanovení o účasti OSVČ na pojištění (§ 9 a § 10) mají v
+  obou stejný text. [Znění od 1. 1.](../sources/esbirka/sb-1995-155/2026-01-01.md), [od 1. 11.](../sources/esbirka/sb-1995-155/2026-11-01.md)
 - Zákon č. 180/2026 Sb. mění mimo jiné § 16ab a přidává slevy podle § 35ba odst. 1 písm. f) až h). Účinnost těchto změn
   nastává 1. 1. 2027. Podle § 31 bodu 1 se na dříve započaté období použije dosavadní znění. Výpočet za rok 2026 proto
   používá původní slevy. [Přechodné ustanovení a § 36](../sources/esbirka/sb-2026-180/2027-01-01.md)
@@ -170,12 +171,10 @@ stanoví pro výpočty s ukazateli přesnost na dvě desetinná místa a zakazuj
 [k příloze č. 2](https://financnisprava.gov.cz/assets/tiskopisy/5405-P2_22.pdf#page=2) zároveň vyžadují
 uvádět částky v celých Kč.
 
-**Částečně vyřešeno 19. 12. 2026.** U procentních výdajů podle § 7 a § 9 máme pro roky 2024 až 2026
-[doložený postup EPO](#výdaje-procentem-a-dopad-na-pojistné).
-Podle [rozhodnutí 0011](rozhodnuti/0011-2026-12-12-korekce-formularu.md)
-ho reprodukují [korekce `formular.vydaje-7` a `formular.vydaje-9`](../model/CzFixes/Formulare/Zdp/Dpfo.lean).
-U [stropu odpočtu darů](#strop-darů-v-přiznání-za-roky-2025-a-2026) zůstává otevřené, jak převést haléře
-na celé koruny. Částku zadává poplatník a EPO ji v ověřených případech převzalo beze změny.
+**Částečně vyřešeno 21. 12. 2026.** U procentních výdajů podle § 7 a § 9 máme pro roky 2020 až 2026
+[doložený postup EPO](#výdaje-procentem-a-dopad-na-pojistné). Podle [rozhodnutí 0011](rozhodnuti/0011-2026-12-12-korekce-formularu.md) ho reprodukují [korekce `formular.vydaje-7` a `formular.vydaje-9`](../model/CzFixes/Formulare/Zdp/Dpfo.lean). U
+[stropu odpočtu darů](#strop-darů-v-přiznání-za-roky-2025-a-2026) zůstává otevřené, jak převést haléře na celé koruny. Částku zadává poplatník a EPO ji v ověřených
+případech převzalo beze změny.
 
 - **Čtení A (čistý model):** mezivýsledky zůstávají přesné zlomky koruny až do zaokrouhlení sníženého základu na stovky.
 - **Čtení B (celé koruny):** každý řádek přiznání se uvede v celých Kč, tedy i výdaje procentem z příjmů a odpočet
@@ -243,9 +242,9 @@ hodnota daru, strop vychází na haléře a zdroj uvádí maximální odpočet n
 
 ### Výdaje procentem a dopad na pojistné
 
-- **Výdaje procentem z příjmů ve formuláři** (ověřeno za roky 2024 až 2026). Přílohy č. 1 a č. 2
-  dopočítávají výdaje samy a zapisují je v celých Kč, zaokrouhlené matematicky. Dílčí základ pak vychází v celých Kč. U
-  výdajů procentem tedy formulář postupuje podle čtení B. [Záznam běhů](../validation/formulare/dpfdp7-prilohy.json)
+- **Výdaje procentem z příjmů ve formuláři** (ověřeno za roky 2020 až 2026). Přílohy č. 1 a č. 2 dopočítávají výdaje
+  samy a zapisují je v celých Kč, zaokrouhlené matematicky. Dílčí základ pak vychází v celých Kč. U výdajů procentem
+  tedy formulář postupuje podle čtení B. Záznamy běhů za roky [2020](../validation/formulare/dpfdp5-prilohy.json), [2021 až 2023](../validation/formulare/dpfdp6-prilohy.json) a [2024 až 2026](../validation/formulare/dpfdp7-prilohy.json)
 
   | Příjmy a sazba | Přesné výdaje | Výdaje ve formuláři | Dílčí základ ve formuláři | Dílčí základ v čistém modelu |
   | --- | ---: | ---: | ---: | ---: |
