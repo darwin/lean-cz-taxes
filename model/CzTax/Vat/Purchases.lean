@@ -105,11 +105,14 @@ def Purchase.charged (p : Purchase) (year : Int) (k : Reduction) : Rat :=
 
 def useKeys := ["pomer", "skutecnyPomer", "rokPouziti", "koeficientUplatneni"]
 
+/-- Vybrany osobni automobil s limitem odpoctu. -/
+def carKeys := ["vybranyAutomobil", "drivejsiDanAutomobilu"]
+
 /-- Nakup pred registraci. -/
 def openingKeys := ["zbyvaKRegistraci", "uvedenoDoUzivani", "nemovitost"]
 
 def purchaseKeys := ["id", "datum", "vystaveno", "doruceno", "zaklad", "dan", "sazba", "ucel",
-  "uplatneni", "zaplaceno", "majetek", "puvodneCtvrtletne", "dodavatel", "urcite", "platby", "dic", "cisloDokladu", "dodavatelPlatce"] ++ useKeys ++ openingKeys ++ crossKeys ++ reverseKeys
+  "uplatneni", "zaplaceno", "majetek", "puvodneCtvrtletne", "dodavatel", "urcite", "platby", "dic", "cisloDokladu", "dodavatelPlatce"] ++ useKeys ++ carKeys ++ openingKeys ++ crossKeys ++ reverseKeys
 
 /-- Nakup, u ktereho dan nepriznava dodavatel, pred tim, nez vime, kdo ji priznava za prijemce. -/
 structure Incoming where
@@ -283,18 +286,16 @@ structure Opening where
   /-- Proc odpocet nevznikl. -/
   reason : Option String
 
-private def openingOf (r : Regime) (start : Option PlainDate) (a : InputObj) (d : PlainDate) (doc : Option PlainDate)
+private def openingOf (r : Regime) (start : Option PlainDate) (a : InputObj) (d : PlainDate) (doc used : Option PlainDate)
     (use : Use) (capital : Bool) (base tax : Rat) : Except String (Option Opening) := do
   if !given a "zbyvaKRegistraci" then
-    forbid a openingKeys "pole patří k nákupu před registrací, doplňte zbyvaKRegistraci"
+    forbid a ["nemovitost"] "pole patří k nákupu před registrací, doplňte zbyvaKRegistraci"
     return none
   if !capital then forbid a ["uvedenoDoUzivani", "nemovitost"] "pole patří jen k dlouhodobému majetku, doplňte majetek = ano"
   forbid a ("uplatneni" :: useKeys.filter (· != "pomer"))
     "odpočet při registraci patří celý do prvního přiznání, pole vynechte. Podíl použití pro podnikání vyjádří pomer"
   let left ← requiredMoney a "zbyvaKRegistraci"
   if left > base then throw s!"{a.path}.zbyvaKRegistraci: zbytek převyšuje základ dokladu"
-  let used ← optionalDate a "uvedenoDoUzivani"
-  if used.any (day · < day d) then throw s!"{a.path}.uvedenoDoUzivani: den předchází nákupu"
   let immovable ← flag a "nemovitost"
   let some start := start | return none
   if day start ≤ day d then
@@ -364,9 +365,19 @@ def domesticPurchase (r : Regime) (start : Option PlainDate) (atDate : PlainDate
   let capital ← flag a "majetek"
   let use ← useOf a capital
   transfer.forM (supplierTax a d amount use)
+  let car ← flag a "vybranyAutomobil"
+  if car && !capital then throw s!"{a.path}.vybranyAutomobil: limit platí jen pro dlouhodobý majetek, doplňte majetek = ano"
+  if !car then forbid a ["drivejsiDanAutomobilu"] "pole doplňuje vybranyAutomobil"
+  let earlier ← centAmount a "drivejsiDanAutomobilu"
+  -- Limit meni dan na vstupu, ze ktere vychazi pomer, kraceni i odpocet pri registraci.
+  let ready ← optionalDate a "uvedenoDoUzivani"
+  if ready.any (day · < day d) then throw s!"{a.path}.uvedenoDoUzivani: den předchází nákupu"
+  if !car && !given a "zbyvaKRegistraci" then
+    forbid a ["uvedenoDoUzivani"] "pole patří k nákupu před registrací nebo k automobilu s limitem odpočtu"
+  let limited (tax : Rat) := if car then Majetek.carTax d (ready.getD d) tax earlier else tax
   let paid ← optionalDate a "zaplaceno"
   -- Narok noveho platce posuzujeme ke dni registrace.
-  if let some o := ← openingOf r start a d doc use capital amount.base (entitlement start (start.getD d) use.deductible computed tax) then
+  if let some o := ← openingOf r start a d doc ready use capital amount.base (limited (entitlement start (start.getD d) use.deductible computed tax)) then
     let year := o.start.year.toInt
     let result : Purchase := {
       id, date := d, rate := n, amount, entitlement := o.tax, used := o.tax, capital, number, partner, paper
@@ -379,7 +390,7 @@ def domesticPurchase (r : Regime) (start : Option PlainDate) (atDate : PlainDate
     let status := if o.tax == 0 then "bezNaroku" else "priRegistraci"
     return { result with details := Json.mkObj (purchaseJson result use.purpose status issued doc paid none ++
       [("lhuta", .null), ("posledniMesic", .null), ("posledniCtvrtleti", .null), ("registrace", o.json)] ++ useJson use none ++ reverseJson transfer d) }
-  let whole : Amount := ⟨amount.base, entitlement start d use.deductible computed amount.tax⟩
+  let whole : Amount := ⟨amount.base, limited (entitlement start d use.deductible computed amount.tax)⟩
   let basis := Kraceni.proportional whole use.estimate
   let approved := basis.tax
   let earliest := doc.map (later d)
@@ -456,6 +467,7 @@ def Identity.filing (who : Identity) (quarter : PlainDate → Bool) (d : PlainDa
 def servicePurchase (r : Regime) (who : Identity) (a : InputObj) (x : Incoming) : Except String Purchase := do
   let id ← requiredText a "id"
   forbid a openingKeys "odpočet při registraci počítáme jen z nákupu, u kterého daň účtoval dodavatel"
+  forbid a carKeys "limit u automobilu počítáme jen z nákupu, u kterého daň účtoval dodavatel"
   let supply := x.terms.service.date
   let events ← x.terms.events a (if x.taxed then liable who.payer who.start else fun _ => false) yearEnds
   if (supply :: events.map (·.date)).any (fun d => d.year.toInt < 2020 || d.year.toInt > 2027) then

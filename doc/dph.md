@@ -1,7 +1,8 @@
 # DPH z dokladů
 
 [Ukázka evidence](../examples/dph.json) · [Dvě ceny stejné služby](../examples/scenare/dph.md) · [Software ze zahraničí](#služby-ze-zahraničí) · [Zakázka pro firmu z EU](#služby-do-zahraničí) ·
-[Krácený a poměrný odpočet](#krácený-a-poměrný-odpočet) · [Nákupy před registrací](#nákupy-před-registrací) · [Stavební práce mezi plátci](#přenesení-daňové-povinnosti) · [Kontrolní hlášení](#kontrolní-hlášení) ·
+[Krácený a poměrný odpočet](#krácený-a-poměrný-odpočet) · [Nákupy před registrací](#nákupy-před-registrací) · [Automobil s limitem odpočtu](#automobil-s-limitem-odpočtu) · [Stavební práce mezi plátci](#přenesení-daňové-povinnosti) ·
+[Kontrolní hlášení](#kontrolní-hlášení) ·
 [Hranice modelu](hranice-modelu.md#obrat-pro-registraci-k-dph)
 
 <!-- overit -->
@@ -365,6 +366,28 @@ Nákup má v `registrace` odpočet, zbývající roky a případně `duvod`, pro
 [příkladu Finanční správy](../validation/priklady/fs-dph-registrace-2025.json) a
 [článku portálu POHODA](../validation/priklady/pohoda-dph-registrace.json).
 [Co výpočet neposuzuje](hranice-modelu.md#nákupy-před-registrací)
+
+## Automobil s limitem odpočtu
+
+U osobního automobilu, který je dlouhodobým majetkem, odečtete nejvýš 420 000 Kč daně, a to včetně jeho pozdějšího
+technického zhodnocení (§ 72 odst. 3 a 4). Limit platí pro nákup od roku 2024, který začal sloužit nejpozději v roce
+2026.
+
+| Pole nákupu | Hodnota |
+| --- | --- |
+| `vybranyAutomobil` | `ano` u automobilu i u jeho technického zhodnocení |
+| `uvedenoDoUzivani` | Den, kdy začal sloužit, pokud se liší ode dne nákupu |
+| `drivejsiDanAutomobilu` | U zhodnocení celá daň z pořízení automobilu a z předchozích zhodnocení |
+
+- **Do `dan`** zapište celou daň z dokladu, do `uplatneni` jen tu, kterou limit dovolí. Zbytek zvýší pořizovací cenu.
+- **[Soukromé použití](#krácený-a-poměrný-odpočet)** sníží až omezenou daň. V přiznání je pak poměrná i část základu.
+- **Bez limitu** je vozidlo sanitní, pohřební nebo pro koncesovanou dopravu, sportovní vozidlo používané od roku 2025
+  a automobil, který jste koupili nebo na něj zaplatili zálohu před rokem 2024. Pole `vybranyAutomobil` u nich vynechte.
+- **Automobil, který začne sloužit až v roce 2027,** limit nemá, i když jste ho koupili dřív. Pokud jste odpočet
+  uplatnili omezený, zbytek doplňte dodatečným přiznáním do konce ledna 2027.
+
+Výpočet odpovídá [příkladům Generálního finančního ředitelství](../validation/priklady/gfr-dph-automobil.json).
+[Co výpočet neposuzuje](hranice-modelu.md#automobil-s-limitem-odpočtu)
 
 ## Přenesení daňové povinnosti
 

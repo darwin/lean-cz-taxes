@@ -3,8 +3,8 @@
 Evidence samotné faktury nestačí při změně užívání majetku. Vést u položky původní odpočet, způsob využití, rok pořízení
 a historii oprav podle [§ 77 až § 79e](../sources/esbirka/sb-2004-235/2026-01-01.md#-77).
 
-- Rozlišit vyrovnání odpočtu, víceletou úpravu a jednorázovou změnu při prodeji. Zohlednit odlišnosti nemovitých věcí a
-  limit u vybraného osobního automobilu.
+- Rozlišit vyrovnání odpočtu, víceletou úpravu a jednorázovou změnu při prodeji. Zohlednit odlišnosti nemovitých věcí,
+  [limit u automobilu](../doc/dph.md#automobil-s-limitem-odpočtu) a jeho převod ze zboží do majetku (§ 77a).
 - Navázat na [odpočet při registraci](../doc/dph.md#nákupy-před-registrací) a při zrušení registrace vyhodnotit zásoby
   i dlouhodobý majetek k rozhodnému dni. Vysvětlit zahrnutí do posledního přiznání.
 - Ověřit střídání využití ve dvou letech, prodej v posledním sledovaném roce a po něm. Při

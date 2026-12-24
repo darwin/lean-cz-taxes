@@ -1684,12 +1684,80 @@ class RegistrationTests(StatementCase):
                 (stock(skutecnyPomer=50), "patří celý do prvního přiznání"),
                 (stock(nemovitost=True), "majetek = ano"),
                 (stock(majetek=True, uvedenoDoUzivani="2025-11-09"), "předchází nákupu"),
-                (without(stock(majetek=True, uvedenoDoUzivani="2025-12-09"), "zbyvaKRegistraci"), "doplňte zbyvaKRegistraci"),
+                (without(stock(majetek=True, uvedenoDoUzivani="2025-12-09"), "zbyvaKRegistraci"), "pole patří k nákupu před registrací"),
+                (without(stock(majetek=True, nemovitost=True), "zbyvaKRegistraci"), "doplňte zbyvaKRegistraci"),
                 (service(datum="2025-11-10", zbyvaKRegistraci=1), "daň účtoval dodavatel")):
             with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
                 self.opened(bad)
         with self.assertRaisesRegex(ValueError, "odpočtu uplatněného při registraci"):
             self.opened(stock(), opravy=[correction("d", "sleva", puvodni="zasoby")])
+
+class CarTests(StatementCase):
+    """§ 72 odst. 3 a 4: limit dane u vybraneho osobniho automobilu pro nakupy z let 2024 az 2026."""
+
+    def car(self, base, day="2026-02-10", used=None, **fields):
+        tax = base * 21 // 100
+        return {"id": "auto", "datum": day, "doruceno": day, "sazba": 21, "zaklad": base, "dan": tax, "ucel": "plny",
+                "majetek": True, "vybranyAutomobil": True, "uplatneni": [claim(day, tax if used is None else used)], **fields}
+
+    def bought(self, purchase):
+        result = payer(rok=int(purchase["datum"][:4]), nakupy=[purchase], **({"obrat2023": []} if purchase["datum"] < "2025" else {}))
+        self.matched(result)
+        return result
+
+    def test_limit(self):
+        """Zaklad zustane cely, dan se omezi na 420 000 Kc a zbytek zvysi porizovaci cenu."""
+        result = self.bought(self.car(4500000, used=420000))
+        self.assertEqual(forms(result)["2026-02-28"], {40: {"zaklad": 4500000, "dan": 420000}})
+        self.assertEqual((result["nakupy"][0]["narok"], result["nakupy"][0]["stav"], result["penize"]["porizovaciCena"]),
+                         (420000, "vycerpano", 4500000 + 945000 - 420000))
+        with self.assertRaisesRegex(ValueError, "převyšuje zbývající nárok"):
+            self.bought(self.car(4500000))
+        self.assertEqual(self.bought(self.car(2000000))["nakupy"][0]["narok"], 420000)
+        self.assertEqual(self.bought(self.car(1000000))["nakupy"][0]["narok"], 210000)
+
+    def test_years(self):
+        """Limit plati pro nakupy z let 2024 az 2026."""
+        for year, value in ((2023, 630000), (2024, 420000), (2025, 420000), (2026, 420000), (2027, 630000)):
+            with self.subTest(year=year):
+                old = {"obrat2022": []} if year == 2023 else {}
+                bought = self.car(3000000, f"{year}-02-10", value)
+                result = vat(rok=year, platceOd="2022-01-01", nakupy=[bought], **old)
+                self.assertEqual(result["nakupy"][0]["narok"], value)
+
+    def test_first_use(self):
+        """Auto koupene v roce 2026, ktere zacne slouzit az v roce 2027, limit podle prechodnych ustanoveni nema."""
+        for ready, value in (("2026-12-31", 420000), ("2027-01-01", 630000)):
+            with self.subTest(ready=ready):
+                self.assertEqual(self.bought(self.car(3000000, "2026-12-01", value, uvedenoDoUzivani=ready))["nakupy"][0]["narok"], value)
+
+    def test_partial(self):
+        """Pomer se pocita az z omezene dane a zaklad v priznani jen pomerne."""
+        result = self.bought(self.car(3000000, used=168000, pomer=40))
+        self.assertEqual(forms(result)["2026-02-28"], {40: {"zaklad": 1200000, "dan": 168000}})
+
+    def test_improvement(self):
+        """Technicke zhodnoceni cerpa jen zbytek limitu."""
+        for base, earlier, value in ((400000, 420000, 0), (400000, 210000, 84000), (500000, 294000, 105000), (700000, 315000, 105000)):
+            with self.subTest(earlier=earlier):
+                change = self.car(base, used=value, drivejsiDanAutomobilu=earlier)
+                if not value:
+                    del change["uplatneni"]
+                self.assertEqual(self.bought(change)["nakupy"][0]["narok"], value)
+
+    def test_registration(self):
+        """Limit plati i pro odpocet pri registraci, teprve potom se pocitaji zbyvajici roky."""
+        opened = vat(platceOd="2026-03-01", nakupy=[without(self.car(3000000, "2025-06-10", zbyvaKRegistraci=3000000), "uplatneni")])
+        self.assertEqual(opened["nakupy"][0]["registrace"]["odpocet"], 336000)
+
+    def test_inputs(self):
+        for bad, message in ((self.car(1000000, majetek=False), "jen pro dlouhodobý majetek"),
+                             (without(self.car(1000000, drivejsiDanAutomobilu=1), "vybranyAutomobil"), "doplňuje vybranyAutomobil"),
+                             (without(self.car(1000000, uvedenoDoUzivani="2026-03-01"), "vybranyAutomobil"), "automobilu s limitem"),
+                             (self.car(1000000, uvedenoDoUzivani="2026-02-09"), "předchází nákupu"),
+                             (service(vybranyAutomobil=True, majetek=True), "daň účtoval dodavatel")):
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                payer(nakupy=[bad])
 
 
 if __name__ == "__main__":

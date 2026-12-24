@@ -639,7 +639,7 @@ v úvahu jen takové plnění z téhož roku, nejpozději ze dne překročení l
   zúčtujeme zálohy v původních sazbách a doplatek v sazbě při uskutečnění.
 - Uplatnění plného nároku lze rozložit. Dřívější čerpání je nutné doložit. U přenosu nároku z let 2020 až 2024 rozhoduje
   tehdejší období. Bez údaje o podání předpokládáme podání po konci období do uplynutí lhůty. Mimo model zůstává
-  omezení vybraných vozidel a neuhrazené pohledávky. Nabídka přiznání
+  neuhrazené pohledávky. Nabídka přiznání
   pokrývá řádky 1, 2, 5, 6, 10 až 13, 21, 25, 26, 40, 41, 43 až 46, 50 až 53 a 62 až 65. Nezahrnuje řádek 47 s hodnotou
   pořízeného majetku ani řádek 60 s úpravou odpočtu.
 - Zálohu na nákup, který se neuskuteční a peníze se nevrátí (§ 74 odst. 2), lze opravit jako
@@ -702,8 +702,18 @@ Vstupy · [Nákupy před registrací](dph.md#nákupy-před-registrací) · Roky 
 - Doklad, který do konce prvního přiznání nedorazil, odpočet nezaloží. Doměření dodatečným přiznáním neposuzujeme.
 - Vliv odpočtu na daň z příjmů počítáme jako snížení nákladů, výdajů nebo pořizovací ceny v roce registrace. Zákon to
   výslovně neupravuje. U majetku, který už odpisujete, proto postup ověřte.
-- Limit daně u vybraného osobního automobilu a opravu ceny nákupu, ze kterého jste odpočet uplatnili při registraci,
-  nepočítáme.
+- Opravu ceny nákupu, ze kterého jste odpočet uplatnili při registraci, nepočítáme.
+
+### Automobil s limitem odpočtu
+
+Vstupy · [Automobil s limitem odpočtu](dph.md#automobil-s-limitem-odpočtu) · Nákupy z let 2024 až 2026
+
+- Zda jde o vybraný osobní automobil, přebíráme ze vstupu. Vstup rozhoduje i o výjimce pro zálohu z roku 2023 a pro
+  sportovní vozidlo.
+- U automobilu, který začne sloužit až v roce 2027, počítáme celý odpočet hned v původním období. Kdo podával přiznání
+  ještě v roce 2026, uplatní nejdřív omezený odpočet a zbytek doplní dodatečným přiznáním. To nesestavujeme.
+- Snížení odpočtu u automobilu, který jste koupili jako zboží a později zařadili do majetku (§ 77a), nepočítáme.
+  Nepočítáme ani automobil, u kterého daň přiznává kupující.
 
 ### Služby přes hranice
 

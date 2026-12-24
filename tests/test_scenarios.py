@@ -1311,6 +1311,17 @@ varianta "B" z "A"
                      "ř. 45 dilna registrace"):
             self.assertIn(part, text)
 
+    def test_car_from_csv(self):
+        """Limit u automobilu a jeho technickeho zhodnoceni ze sloupcu CSV."""
+        (self.root / "nakupy.csv").write_text(
+            "id;datum;doruceno;zaklad;dan;sazba;ucel;majetek;vybranyAutomobil;drivejsiDanAutomobilu;uvedenoDoUzivani\n"
+            "auto;01.10.2026;01.10.2026;3000000;630000;21;plny;ano;ano;;\n"
+            "zhodnoceni;01.11.2026;01.11.2026;100000;21000;21;plny;ano;ano;409500,00;\n"
+            "druhe;01.12.2026;01.12.2026;3000000;630000;21;plny;ano;ano;;02.01.2027\n")
+        source = self.write("rok 2026\nvarianta A\n    dph.platceOd = 2023-01-01\n    dph.nakupy = csv nakupy.csv")
+        result, = json.loads(self.cli("dph", source, "--json"))["varianty"]
+        self.assertEqual({x["id"]: x["narok"] for x in result["nakupy"]}, dict(auto=420000, zhodnoceni=10500, druhe=630000))
+
     def test_exports_from_csv(self):
         """Jedna tabulka plateb slouzi prodejum i nakupum. Hlaseni a radek 21 jsou ve vypisu."""
         def table(name, text):

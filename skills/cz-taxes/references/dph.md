@@ -38,6 +38,11 @@ měsíců, co z nich ke dni registrace zbývá, a u majetku, kdy začal sloužit
 [návodu](../../../doc/dph.md#nákupy-před-registrací). Uživateli řekni, že odpočet uplatní jen v prvním přiznání, a pokud
 den registrace volí, porovnej víc možností.
 
+## Osobní automobil
+
+U automobilu v dlouhodobém majetku se zeptej na den nákupu a den, kdy začal sloužit. Limit odpočtu i výjimky popisuje
+[návod](../../../doc/dph.md#automobil-s-limitem-odpočtu). U technického zhodnocení zjisti i daň z pořízení.
+
 ## Stavební práce a přenesení daňové povinnosti
 
 U stavebních prací, odpadu, kovů, plodin, telefonů, počítačů a prodeje nemovité věci mezi plátci se zeptej, zda je

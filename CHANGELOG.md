@@ -2,6 +2,11 @@
 
 ## 24. prosince 2026
 
+### Limit odpočtu DPH u osobního automobilu
+
+- Evidence `dph` omezí odpočet u automobilu a jeho technického zhodnocení na 420 000 Kč podle dne nákupu a dne, kdy
+  začal sloužit. Nákup má nová nepovinná pole `vybranyAutomobil` a `drivejsiDanAutomobilu`. [Jak automobil zapsat](doc/dph.md#automobil-s-limitem-odpočtu)
+
 ### Odpočet DPH z nákupů před registrací
 
 - Evidence `dph` spočítá novému plátci odpočet ze zásob a dlouhodobého majetku, které měl ke dni registrace, a zařadí ho

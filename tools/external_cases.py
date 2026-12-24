@@ -310,6 +310,8 @@ def evaluate(command, cases):
             assumed = [x for x in data.get("nakupy", []) if x in transferred and not x.get("dan")]
             opened = [x for x in data.get("nakupy", []) if "zbyvaKRegistraci" in x]
             domestic = [x for x in data.get("nakupy", []) if x not in foreign + assumed + opened]
+            if any(x.get("vybranyAutomobil") for x in data.get("nakupy", [])):
+                declared |= names([("CzLaw.Dph.Majetek.", "carLimit carTax")])
             if opened:
                 declared |= names([("CzLaw.Dph.Majetek.", "eligible within recentMonths opening" +
                                     (" remaining span movableYears" if any(x.get("majetek") for x in opened) else ""))])

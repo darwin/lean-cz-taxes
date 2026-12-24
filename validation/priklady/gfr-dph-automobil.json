@@ -1,0 +1,85 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "Generální finanční ředitelství, Informace č. j. 2032/24/7100-30116-010207 k uplatňování DPH u vybraného osobního automobilu",
+    "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/2032-24-Informace-GFR-k-uplatnovani-DPH-u-vybraneho-osobniho.pdf"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "narok": {"nazev": "Nárok na odpočet daně", "model": "nakupy[0].narok"},
+    "40z": {"nazev": "Přiznání, řádek 40, základ", "model": "priznani[1].radky.40.zaklad"},
+    "40d": {"nazev": "Přiznání, řádek 40, daň v plné výši", "model": "priznani[1].radky.40.dan"}
+  },
+  "priklady": [
+    {
+      "nazev": "Automobil za 4 500 000 Kč",
+      "popis": "Zdroj uvádí cenu, daň a výhradní použití pro plnění s nárokem na odpočet. Den nákupu je zvolený.",
+      "obdobi": 2024,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2024,
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/2032-24-Informace-GFR-k-uplatnovani-DPH-u-vybraneho-osobniho.pdf#page=2",
+      "vstup": {"rok": 2024, "platceOd": "2022-01-01", "nakupy": [{"id": "automobil", "datum": "2024-02-15", "doruceno": "2024-02-15", "sazba": 21, "zaklad": 4500000, "dan": 945000, "ucel": "plny", "majetek": true, "vybranyAutomobil": true, "uplatneni": [{"obdobi": "2024-02-15", "castka": 420000}]}], "pravnickaOsoba": true},
+      "hodnoty": {"narok": 420000}
+    },
+    {
+      "nazev": "Automobil používaný pro podnikání ze 40 %",
+      "popis": "Zdroj uvádí cenu, daň, poměrný koeficient a řádek 40 přiznání. Den nákupu je zvolený.",
+      "obdobi": 2024,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2024,
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/2032-24-Informace-GFR-k-uplatnovani-DPH-u-vybraneho-osobniho.pdf#page=2",
+      "vstup": {"rok": 2024, "platceOd": "2022-01-01", "nakupy": [{"id": "automobil", "datum": "2024-02-15", "doruceno": "2024-02-15", "sazba": 21, "zaklad": 3000000, "dan": 630000, "ucel": "plny", "majetek": true, "vybranyAutomobil": true, "pomer": 40, "uplatneni": [{"obdobi": "2024-02-15", "castka": 168000}]}], "pravnickaOsoba": true},
+      "hodnoty": {"narok": 168000, "40z": 1200000, "40d": 168000}
+    },
+    {
+      "nazev": "Zhodnocení po vyčerpání limitu",
+      "popis": "Zdroj uvádí den a cenu nákupu automobilu a cenu zhodnocení v roce 2025. Den zhodnocení je zvolený.",
+      "obdobi": 2025,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2025,
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/2032-24-Informace-GFR-k-uplatnovani-DPH-u-vybraneho-osobniho.pdf#page=2",
+      "vstup": {"rok": 2025, "platceOd": "2022-01-01", "nakupy": [{"id": "zhodnoceni", "datum": "2025-05-15", "doruceno": "2025-05-15", "sazba": 21, "zaklad": 400000, "dan": 84000, "ucel": "plny", "majetek": true, "vybranyAutomobil": true, "drivejsiDanAutomobilu": 420000}], "pravnickaOsoba": true},
+      "hodnoty": {"narok": 0}
+    },
+    {
+      "nazev": "První zhodnocení v rámci limitu",
+      "popis": "Zdroj uvádí den a cenu nákupu automobilu a cenu zhodnocení v roce 2025. Den zhodnocení je zvolený.",
+      "obdobi": 2025,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2025,
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/2032-24-Informace-GFR-k-uplatnovani-DPH-u-vybraneho-osobniho.pdf#page=3",
+      "vstup": {"rok": 2025, "platceOd": "2022-01-01", "nakupy": [{"id": "zhodnoceni", "datum": "2025-05-15", "doruceno": "2025-05-15", "sazba": 21, "zaklad": 400000, "dan": 84000, "ucel": "plny", "majetek": true, "vybranyAutomobil": true, "drivejsiDanAutomobilu": 210000, "uplatneni": [{"obdobi": "2025-05-15", "castka": 84000}]}], "pravnickaOsoba": true},
+      "hodnoty": {"narok": 84000}
+    },
+    {
+      "nazev": "Druhé zhodnocení v rámci limitu",
+      "popis": "Zdroj uvádí cenu automobilu a obou zhodnocení. Den zhodnocení je zvolený.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/2032-24-Informace-GFR-k-uplatnovani-DPH-u-vybraneho-osobniho.pdf#page=3",
+      "vstup": {"rok": 2026, "platceOd": "2022-01-01", "nakupy": [{"id": "zhodnoceni", "datum": "2026-05-15", "doruceno": "2026-05-15", "sazba": 21, "zaklad": 500000, "dan": 105000, "ucel": "plny", "majetek": true, "vybranyAutomobil": true, "drivejsiDanAutomobilu": 294000, "uplatneni": [{"obdobi": "2026-05-15", "castka": 105000}]}], "pravnickaOsoba": true},
+      "hodnoty": {"narok": 105000}
+    },
+    {
+      "nazev": "Zhodnocení, které limit překročí",
+      "popis": "Zdroj uvádí den a cenu nákupu automobilu a cenu zhodnocení v roce 2025. Den zhodnocení je zvolený.",
+      "obdobi": 2025,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2025,
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/2032-24-Informace-GFR-k-uplatnovani-DPH-u-vybraneho-osobniho.pdf#page=3",
+      "vstup": {"rok": 2025, "platceOd": "2022-01-01", "nakupy": [{"id": "zhodnoceni", "datum": "2025-05-15", "doruceno": "2025-05-15", "sazba": 21, "zaklad": 700000, "dan": 147000, "ucel": "plny", "majetek": true, "vybranyAutomobil": true, "drivejsiDanAutomobilu": 315000, "uplatneni": [{"obdobi": "2025-05-15", "castka": 105000}]}], "pravnickaOsoba": true},
+      "hodnoty": {"narok": 105000}
+    },
+    {
+      "nazev": "Automobil za 10 000 000 Kč v přiznání",
+      "popis": "Zdroj uvádí cenu, daň a řádek 40 přiznání. Den nákupu je zvolený.",
+      "obdobi": 2024,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2024,
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/2032-24-Informace-GFR-k-uplatnovani-DPH-u-vybraneho-osobniho.pdf#page=5",
+      "vstup": {"rok": 2024, "platceOd": "2022-01-01", "nakupy": [{"id": "automobil", "datum": "2024-02-15", "doruceno": "2024-02-15", "sazba": 21, "zaklad": 10000000, "dan": 2100000, "ucel": "plny", "majetek": true, "vybranyAutomobil": true, "uplatneni": [{"obdobi": "2024-02-15", "castka": 420000}]}], "pravnickaOsoba": true},
+      "hodnoty": {"narok": 420000, "40z": 10000000, "40d": 420000}
+    }
+  ]
+}

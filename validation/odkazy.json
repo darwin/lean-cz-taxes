@@ -763,6 +763,22 @@
     },
     {
       "predpis": "235/2004 Sb.",
+      "misto": "§ 72 odst. 4",
+      "cil": "§ 4 odst. 4 písm. c) bod 4",
+      "od": "2025-01-01",
+      "do": "2026-01-01",
+      "duvod": "Zda jde o technické zhodnocení automobilu, určuje vstup v poli vybranyAutomobil."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 72 odst. 4",
+      "cil": "§ 4 odst. 4 písm. d) bod 4",
+      "od": "2024-01-01",
+      "do": "2024-01-01",
+      "duvod": "Zda jde o technické zhodnocení automobilu, určuje vstup v poli vybranyAutomobil."
+    },
+    {
+      "predpis": "235/2004 Sb.",
       "misto": "§ 78 odst. 3",
       "cil": "§ 4 odst. 4 písm. c) bod 4",
       "od": "2025-01-01",

@@ -1,7 +1,7 @@
 import CzLaw.Dph.Kraceni.Model
 
 /-!
-# CzLaw.Dph.Majetek — odpocet pri registraci
+# CzLaw.Dph.Majetek — odpocet z majetku a pri registraci
 
 Kdo se stane platcem, odecte dan i z drivejsich nakupu, ktere ma k tomu dni v obchodnim majetku. U zasob a drobnych veci
 celou, u dlouhodobeho majetku jen za roky, ktere zbyvaji do konce lhuty pro upravu odpoctu.
@@ -50,6 +50,31 @@ def opening (tax : Rat) (asset : Option (Bool × Int)) (year : Int) : Rat :=
   | none => tax
   | some (immovable, acquired) => tax * remaining immovable acquired year / span immovable
 
+/-- § 72 odst. 3 a 4: nejvyssi dan na vstupu u vybraneho osobniho automobilu vcetne jeho technickeho zhodnoceni. -/
+def carLimit : Int := 420000
+
+/-- Prechodna ustanoveni k § 72 odst. 3 a 4: limit plati pro nakup od roku 2024, kdyz auto nebo jeho technicke zhodnoceni
+zacalo slouzit nejpozdeji v roce 2026. -/
+def carLimited (supply ready : PlainDate) : Bool := 2024 ≤ supply.year.toInt && ready.year.toInt ≤ 2026
+
+/-- § 72 odst. 3 a 4: dan na vstupu u vybraneho osobniho automobilu, ktery je dlouhodobym majetkem. `ready` je den, kdy
+zacal slouzit, a `earlier` dan z jeho porizeni a z predchozich technickych zhodnoceni. Stejna dan plati pro pozdejsi zmeny odpoctu.
+-- MODEL: [vat.car-kind] zda jde o vybrany osobni automobil s limitem, prebirame ze vstupu. Limit nema auto porizene nebo
+-- zalohovane pred rokem 2024 ani sportovni vozidlo, ktere zacalo slouzit od roku 2025. -/
+def carTax (supply ready : PlainDate) (tax earlier : Rat) : Rat :=
+  if !carLimited supply ready then tax
+  else if carLimit ≤ earlier then 0 else min tax (carLimit - earlier)
+
+/-- Auto za 4 500 000 Kc ma odpocet 420 000 Kc. Z technickeho zhodnoceni se odecte jen to, co do limitu zbyva, tedy nic,
+vsechno nebo cast. Auto koupene v prosinci 2026, ktere zacne slouzit v lednu 2027, limit nema. -/
+theorem car_examples :
+    [carTax (dayOf 2023 12 31) (dayOf 2023 12 31) 945000 0, carTax (dayOf 2024 1 1) (dayOf 2024 1 1) 945000 0,
+        carTax (dayOf 2026 12 1) (dayOf 2026 12 31) 945000 0, carTax (dayOf 2026 12 1) (dayOf 2027 1 1) 945000 0] =
+        [945000, 420000, 420000, 945000] ∧
+      [(84000, 420000), (105000, 294000), (147000, 315000)].map (fun (tax, earlier) =>
+        carTax (dayOf 2025 5 1) (dayOf 2025 5 1) tax earlier) = [0, 105000, 105000] := by
+  decide +kernel
+
 theorem remaining_range (immovable : Bool) (acquired year : Int) :
     0 ≤ remaining immovable acquired year ∧ remaining immovable acquired year ≤ span immovable := by
   cases immovable <;> simp only [remaining, span, pos, movableYears, immovableYears] <;> simp <;> omega
@@ -83,6 +108,6 @@ theorem eligible_examples :
       eligible (dayOf 2024 5 1) (dayOf 2022 3 1) (some (dayOf 2024 9 1)) = false ∧
       eligible start (dayOf 2021 4 30) (some (dayOf 2026 1 1)) = false := by decide +kernel
 
-attribute [law_rule] recentMonths constructionMonths movableYears immovableYears span remaining within eligible opening
+attribute [law_rule] recentMonths constructionMonths movableYears immovableYears span remaining within eligible opening carLimit carLimited carTax
 
 end CzLaw.Dph.Majetek
