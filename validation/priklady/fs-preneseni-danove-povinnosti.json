@@ -1,0 +1,118 @@
+{
+  "zdroj": {"druh": "uredni-priklad", "nazev": "Generální finanční ředitelství, Informace k aplikaci režimu přenesení daňové povinnosti na vybraná plnění v letech 2015 a 2016, části 3 a 4", "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace-GFR-k-aplikaci-RPDP-na-vybrana-plneni-v-letech-201.pdf"},
+  "prikaz": "dph",
+  "radky": {
+    "3.1z": {"nazev": "Březen, řádek 1, základ", "model": "priznani[2].radky.1.zaklad"},
+    "4.1z": {"nazev": "Duben, řádek 1, základ", "model": "priznani[3].radky.1.zaklad"},
+    "5.1z": {"nazev": "Květen, řádek 1, základ", "model": "priznani[4].radky.1.zaklad"},
+    "3.1d": {"nazev": "Březen, řádek 1, daň", "model": "priznani[2].radky.1.dan"},
+    "4.25": {"nazev": "Duben, řádek 25, hodnota", "model": "priznani[3].radky.25.hodnota"},
+    "5.25": {"nazev": "Květen, řádek 25, hodnota", "model": "priznani[4].radky.25.hodnota"},
+    "6.25": {"nazev": "Červen, řádek 25, hodnota", "model": "priznani[5].radky.25.hodnota"},
+    "7.25": {"nazev": "Červenec, řádek 25, hodnota", "model": "priznani[6].radky.25.hodnota"},
+    "4.10z": {"nazev": "Duben, řádek 10, základ", "model": "priznani[3].radky.10.zaklad"},
+    "7.10z": {"nazev": "Červenec, řádek 10, základ", "model": "priznani[6].radky.10.zaklad"},
+    "5.62": {"nazev": "Květen, daň na výstupu", "model": "priznani[4].radky.62"}
+  },
+  "priklady": [
+    {
+      "nazev": "Zdaněná záloha 130 000 Kč a doplatek 170 000 Kč",
+      "popis": "Mobilní telefony, záloha zdaněná běžně před zavedením přenesení. Cena bez daně v modelu je součet základu ze zálohy a doplatku. Plátce A a odběratel jsou v jedné evidenci, protože se jejich řádky nepřekrývají. DIČ, čísla dokladů, dny a začátek plátcovství jsou zvolené.",
+      "obdobi": 2015,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "srovnatelnost": "Hranici 100 000 Kč, zálohy i opravy upravují § 92a a nařízení vlády č. 361/2014 Sb. beze změny. Model začíná rokem 2020, případ proto posouváme.",
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace-GFR-k-aplikaci-RPDP-na-vybrana-plneni-v-letech-201.pdf#page=8",
+      "vstup": {"rok": 2026, "platceOd": "2023-01-01", "prodeje": [{"id": "telefony", "druh": "zbozi", "datum": "2026-04-30", "sazba": 21, "zarazeni": "Vybrané zboží", "puvod": "Objednávka", "cena": 277438.02, "sDani": false, "cisloDokladu": "telefony", "dic": "CZ12345678", "preneseni": "mobilniTelefony", "odberatelPlatce": true, "ekonomickaCinnost": true, "platby": [{"datum": "2026-03-13", "castka": 130000, "urcite": true, "ocekavanoPreneseni": false, "cisloDokladu": "Z1"}, {"datum": "2026-04-30", "castka": 170000}]}], "nakupy": [{"id": "nakup", "datum": "2026-04-30", "zaklad": 170000, "sazba": 21, "ucel": "plny", "cisloDokladu": "nakup", "dic": "CZ87654321", "preneseni": "mobilniTelefony", "dodavatelPlatce": true, "ekonomickaCinnost": true, "zdanenyZaklad": 107432}]},
+      "hodnoty": {"3.1z": 107432, "3.1d": 22568, "4.25": 170000, "4.10z": 170000},
+      "zadano": {"4.25": 170000},
+      "odchylky": {"duvod": "Informace z roku 2016 počítá daň ze zálohy zaokrouhleným koeficientem 0,1736. Ten se podle § 37 od 1. 10. 2019 nepoužívá, daň vychází přesně jako 21/121.", "model": {"3.1z": 107438, "3.1d": 22562}}
+    },
+    {
+      "nazev": "Zdaněná záloha 50 000 Kč a doplatek 70 000 Kč",
+      "popis": "Doplatek sám hranici nepřesahuje, celé dodání ano. Plátce A a odběratel jsou v jedné evidenci, protože se jejich řádky nepřekrývají. DIČ, čísla dokladů, dny a začátek plátcovství jsou zvolené.",
+      "obdobi": 2015,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "srovnatelnost": "Hranici 100 000 Kč, zálohy i opravy upravují § 92a a nařízení vlády č. 361/2014 Sb. beze změny. Model začíná rokem 2020, případ proto posouváme.",
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace-GFR-k-aplikaci-RPDP-na-vybrana-plneni-v-letech-201.pdf#page=8",
+      "vstup": {"rok": 2026, "platceOd": "2023-01-01", "prodeje": [{"id": "telefony", "druh": "zbozi", "datum": "2026-04-30", "sazba": 21, "zarazeni": "Vybrané zboží", "puvod": "Objednávka", "cena": 111322.31, "sDani": false, "cisloDokladu": "telefony", "dic": "CZ12345678", "preneseni": "mobilniTelefony", "odberatelPlatce": true, "ekonomickaCinnost": true, "platby": [{"datum": "2026-03-13", "castka": 50000, "urcite": true, "ocekavanoPreneseni": false, "cisloDokladu": "Z1"}, {"datum": "2026-04-30", "castka": 70000}]}], "nakupy": [{"id": "nakup", "datum": "2026-04-30", "zaklad": 70000, "sazba": 21, "ucel": "plny", "cisloDokladu": "nakup", "dic": "CZ87654321", "preneseni": "mobilniTelefony", "dodavatelPlatce": true, "ekonomickaCinnost": true, "zdanenyZaklad": 41320}]},
+      "hodnoty": {"3.1z": 41320, "3.1d": 8680, "4.25": 70000, "4.10z": 70000},
+      "zadano": {"4.25": 70000},
+      "odchylky": {"duvod": "Informace z roku 2016 počítá daň ze zálohy zaokrouhleným koeficientem 0,1736. Ten se podle § 37 od 1. 10. 2019 nepoužívá, daň vychází přesně jako 21/121.", "model": {"3.1z": 41322, "3.1d": 8678}}
+    },
+    {
+      "nazev": "Telefony za 80 000 Kč a konzole za 90 000 Kč",
+      "popis": "Dvě položky jednoho dokladu hranici přesáhnou společně, květnová záloha 80 000 Kč se nedaní. Plátce A a odběratel jsou v jedné evidenci, protože se jejich řádky nepřekrývají. DIČ, čísla dokladů, dny a začátek plátcovství jsou zvolené.",
+      "obdobi": 2015,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "srovnatelnost": "Hranici 100 000 Kč, zálohy i opravy upravují § 92a a nařízení vlády č. 361/2014 Sb. beze změny. Model začíná rokem 2020, případ proto posouváme.",
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace-GFR-k-aplikaci-RPDP-na-vybrana-plneni-v-letech-201.pdf#page=10",
+      "vstup": {"rok": 2026, "platceOd": "2023-01-01", "prodeje": [{"id": "telefony", "druh": "zbozi", "datum": "2026-07-15", "sazba": 21, "zarazeni": "Vybrané zboží", "puvod": "Objednávka", "cena": 80000, "sDani": false, "cisloDokladu": "F1", "dic": "CZ12345678", "preneseni": "mobilniTelefony", "odberatelPlatce": true, "ekonomickaCinnost": true, "platby": [{"datum": "2026-05-20", "castka": 80000}]}, {"id": "konzole", "druh": "zbozi", "datum": "2026-07-15", "sazba": 21, "zarazeni": "Vybrané zboží", "puvod": "Objednávka", "cena": 90000, "sDani": false, "cisloDokladu": "F1", "dic": "CZ12345678", "preneseni": "herniKonzole", "odberatelPlatce": true, "ekonomickaCinnost": true, "platby": [{"datum": "2026-07-15", "castka": 90000}]}], "nakupy": [{"id": "nakupTelefonu", "datum": "2026-07-15", "zaklad": 80000, "sazba": 21, "ucel": "plny", "cisloDokladu": "F1", "dic": "CZ87654321", "preneseni": "mobilniTelefony", "dodavatelPlatce": true, "ekonomickaCinnost": true}, {"id": "nakupKonzoli", "datum": "2026-07-15", "zaklad": 90000, "sazba": 21, "ucel": "plny", "cisloDokladu": "F1", "dic": "CZ87654321", "preneseni": "herniKonzole", "dodavatelPlatce": true, "ekonomickaCinnost": true}]},
+      "hodnoty": {"5.62": 0, "7.25": 170000, "7.10z": 170000}
+    },
+    {
+      "nazev": "Objednávka 120 000 Kč snížená před dodáním na 90 000 Kč",
+      "popis": "Notebooky. Zálohu 50 000 Kč prodejce nezdanil, protože čekal přenesení. Dny, DIČ a začátek plátcovství jsou zvolené.",
+      "obdobi": 2015,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "srovnatelnost": "Hranici 100 000 Kč, zálohy i opravy upravují § 92a a nařízení vlády č. 361/2014 Sb. beze změny. Model začíná rokem 2020, případ proto posouváme.",
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace-GFR-k-aplikaci-RPDP-na-vybrana-plneni-v-letech-201.pdf#page=10",
+      "vstup": {"rok": 2026, "platceOd": "2023-01-01", "prodeje": [{"id": "notebooky", "druh": "zbozi", "datum": "2026-04-20", "sazba": 21, "zarazeni": "Vybrané zboží", "puvod": "Objednávka", "cena": 90000, "sDani": false, "cisloDokladu": "notebooky", "dic": "CZ12345678", "preneseni": "prenosnePocitace", "odberatelPlatce": true, "ekonomickaCinnost": true, "platby": [{"datum": "2026-03-10", "castka": 50000, "ocekavanoPreneseni": true}]}]},
+      "hodnoty": {"3.1z": 0, "4.1z": 90000}
+    },
+    {
+      "nazev": "Snížení ceny ze 120 000 Kč o 30 000 Kč",
+      "popis": "Notebooky. Oprava zůstává v režimu původního dodání. Dny, DIČ a začátek plátcovství jsou zvolené.",
+      "obdobi": 2015,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "srovnatelnost": "Hranici 100 000 Kč, zálohy i opravy upravují § 92a a nařízení vlády č. 361/2014 Sb. beze změny. Model začíná rokem 2020, případ proto posouváme.",
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace-GFR-k-aplikaci-RPDP-na-vybrana-plneni-v-letech-201.pdf#page=11",
+      "vstup": {"rok": 2026, "platceOd": "2023-01-01", "prodeje": [{"id": "notebooky", "druh": "zbozi", "datum": "2026-04-20", "sazba": 21, "zarazeni": "Vybrané zboží", "puvod": "Objednávka", "cena": 120000, "sDani": false, "cisloDokladu": "notebooky", "dic": "CZ12345678", "preneseni": "prenosnePocitace", "odberatelPlatce": true, "ekonomickaCinnost": true}], "opravy": [{"id": "snizeni", "puvodni": "notebooky", "duvod": "sleva", "zaklad": 30000, "datum": "2026-05-11", "vystaveno": "2026-05-11", "usili": "2026-05-11", "zjisteno": "2026-05-11", "doruceno": "2026-05-11"}]},
+      "hodnoty": {"4.25": 120000, "5.25": -30000},
+      "zadano": {"4.25": 120000}
+    },
+    {
+      "nazev": "Zvýšení ceny ze 120 000 Kč o 20 000 Kč",
+      "popis": "Notebooky. Hranici přesáhlo už původní dodání. Dny, DIČ a začátek plátcovství jsou zvolené.",
+      "obdobi": 2015,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "srovnatelnost": "Hranici 100 000 Kč, zálohy i opravy upravují § 92a a nařízení vlády č. 361/2014 Sb. beze změny. Model začíná rokem 2020, případ proto posouváme.",
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace-GFR-k-aplikaci-RPDP-na-vybrana-plneni-v-letech-201.pdf#page=11",
+      "vstup": {"rok": 2026, "platceOd": "2023-01-01", "prodeje": [{"id": "notebooky", "druh": "zbozi", "datum": "2026-04-20", "sazba": 21, "zarazeni": "Vybrané zboží", "puvod": "Objednávka", "cena": 120000, "sDani": false, "cisloDokladu": "notebooky", "dic": "CZ12345678", "preneseni": "prenosnePocitace", "odberatelPlatce": true, "ekonomickaCinnost": true}], "opravy": [{"id": "zvyseni", "puvodni": "notebooky", "duvod": "zvyseni", "zaklad": 20000, "datum": "2026-05-11", "vystaveno": "2026-05-11", "usili": "2026-05-11", "zjisteno": "2026-05-11", "doruceno": "2026-05-11"}]},
+      "hodnoty": {"4.25": 120000, "5.25": 20000},
+      "zadano": {"4.25": 120000}
+    },
+    {
+      "nazev": "Zvýšení ceny z 90 000 Kč o 60 000 Kč",
+      "popis": "Konzole. Původní dodání zůstává v běžném režimu, celé zvýšení patří do přenesení. V evidenci je zvýšení samostatný doklad s polem zdanenyZaklad. Dny, DIČ a začátek plátcovství jsou zvolené.",
+      "obdobi": 2015,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "srovnatelnost": "Hranici 100 000 Kč, zálohy i opravy upravují § 92a a nařízení vlády č. 361/2014 Sb. beze změny. Model začíná rokem 2020, případ proto posouváme.",
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace-GFR-k-aplikaci-RPDP-na-vybrana-plneni-v-letech-201.pdf#page=12",
+      "vstup": {"rok": 2026, "platceOd": "2023-01-01", "prodeje": [{"id": "konzole", "druh": "zbozi", "datum": "2026-04-20", "sazba": 21, "zarazeni": "Vybrané zboží", "puvod": "Objednávka", "cena": 90000, "sDani": false, "cisloDokladu": "konzole", "dic": "CZ12345678", "preneseni": "herniKonzole", "odberatelPlatce": true, "ekonomickaCinnost": true}, {"id": "zvyseni", "druh": "zbozi", "datum": "2026-05-11", "sazba": 21, "zarazeni": "Vybrané zboží", "puvod": "Objednávka", "cena": 60000, "sDani": false, "cisloDokladu": "zvyseni", "dic": "CZ12345678", "preneseni": "herniKonzole", "odberatelPlatce": true, "ekonomickaCinnost": true, "zdanenyZaklad": 90000}]},
+      "hodnoty": {"4.1z": 90000, "5.25": 60000},
+      "zadano": {"4.1z": 90000}
+    },
+    {
+      "nazev": "Zvýšení ceny z 50 000 Kč o 30 000 Kč a pak o 40 000 Kč",
+      "popis": "Notebooky. První zvýšení hranici nepřesáhne a zdaní se běžně, druhé celé patří do přenesení. Dny, DIČ a začátek plátcovství jsou zvolené.",
+      "obdobi": 2015,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "srovnatelnost": "Hranici 100 000 Kč, zálohy i opravy upravují § 92a a nařízení vlády č. 361/2014 Sb. beze změny. Model začíná rokem 2020, případ proto posouváme.",
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace-GFR-k-aplikaci-RPDP-na-vybrana-plneni-v-letech-201.pdf#page=12",
+      "vstup": {"rok": 2026, "platceOd": "2023-01-01", "prodeje": [{"id": "notebooky", "druh": "zbozi", "datum": "2026-04-20", "sazba": 21, "zarazeni": "Vybrané zboží", "puvod": "Objednávka", "cena": 50000, "sDani": false, "cisloDokladu": "notebooky", "dic": "CZ12345678", "preneseni": "prenosnePocitace", "odberatelPlatce": true, "ekonomickaCinnost": true}, {"id": "zvyseni2", "druh": "zbozi", "datum": "2026-06-11", "sazba": 21, "zarazeni": "Vybrané zboží", "puvod": "Objednávka", "cena": 40000, "sDani": false, "cisloDokladu": "zvyseni2", "dic": "CZ12345678", "preneseni": "prenosnePocitace", "odberatelPlatce": true, "ekonomickaCinnost": true, "zdanenyZaklad": 80000}], "opravy": [{"id": "zvyseni1", "puvodni": "notebooky", "duvod": "zvyseni", "zaklad": 30000, "datum": "2026-05-11", "vystaveno": "2026-05-11", "usili": "2026-05-11", "zjisteno": "2026-05-11", "doruceno": "2026-05-11"}]},
+      "hodnoty": {"4.1z": 50000, "5.1z": 30000, "6.25": 40000},
+      "zadano": {"4.1z": 50000}
+    }
+  ],
+  "mimoModel": [
+    {"nazev": "Část 4.4.3: bonus 100 000 Kč k ročním dodávkám kukuřice", "duvod": "Oprava v evidenci navazuje na jediný doklad. Rozdělení bonusu mezi dodávky zvolí strany dohodou."}
+  ]
+}

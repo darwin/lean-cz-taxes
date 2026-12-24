@@ -13,11 +13,11 @@ open Std.Time DanovyRad.Deadlines Tuzemsko
 
 /-- § 101c: povinnost zaklada zdanitelne plneni s mistem plneni v tuzemsku, dan priznana prijemcem a odpocet dane,
 kterou uplatnil jiny platce. Vlastni sluzba mimo tuzemsko ani odpocet dane, kterou platce priznal sam, sem nepatri.
--- MODEL: [vat.statement-scope] bez tuzemskeho preneseni danove povinnosti, zbozi pres hranice a investicniho zlata. -/
+-- MODEL: [vat.statement-scope] bez zbozi pres hranice a zvlastniho rezimu pro investicni zlato. -/
 def stated (r : Record) : Bool :=
   match r.scope with
-  | .domestic => true
-  | .member | .foreign => !r.input
+  | .domestic | .transferred => true
+  | .member | .foreign | .assumed => !r.input
   | .reported | .abroad => false
 
 /-- § 101e odst. 1 a 2: pravnicka osoba hlasi za kalendarni mesic, i kdyz priznani podava za ctvrtleti. Fyzicka osoba
@@ -37,9 +37,9 @@ def amendment (due found : PlainDate) : Amendment := if day found ≤ day due th
 /-- § 101f odst. 2: pet pracovnich dnu ode dne zjisteni. -/
 def subsequentDeadline (found : PlainDate) : PlainDate := (List.range 5).foldl (fun d _ => lastDay (d.addDays 1)) found
 
-/-- Casti podle pokynu MFin 25 5564/1. Casti A.1, A.3 a B.1 patri k plnenim, ktera model nepocita. -/
+/-- Casti podle pokynu MFin 25 5564/1. Cast A.3 patri k investicnimu zlatu, ktere model nepocita. -/
 inductive Part where
-  | a2 | a4 | a5 | b2 | b3
+  | a1 | a2 | a4 | a5 | b1 | b2 | b3
   deriving DecidableEq, Repr
 
 /-- Hranice pro samostatny radek v korunach vcetne dane.
@@ -51,9 +51,11 @@ def separateLimit : Int := 10000
 def separate (whole : Rat) : Bool := (separateLimit : Rat) < whole || whole < -(separateLimit : Rat)
 
 /-- Cast hlaseni podle druhu plneni a hodnoty celeho dokladu. Prodej odberateli bez tuzemskeho DIC se uvadi souhrnne
-pri jakekoli cene. -/
+pri jakekoli cene. Plneni v preneseni danove povinnosti ma vlastni radek vzdy. -/
 def part (r : Record) (whole : Rat) : Part :=
-  if r.scope.selfAssessed then .a2
+  if r.scope == .transferred then .a1
+  else if r.scope == .assumed then .b1
+  else if r.scope.selfAssessed then .a2
   else if r.input then (if separate whole then .b2 else .b3)
   else if separate whole && !r.paper.unidentified then .a4 else .a5
 
@@ -61,7 +63,7 @@ def part (r : Record) (whole : Rat) : Part :=
 def column (rate : Int) : Nat := if rate == standardRate then 1 else if rate == 10 then 3 else 2
 
 /-- Do hlaseni patri prave zaznamy z techto radku priznani. -/
-theorem stated_lines (r : Record) : stated r = true ↔ line r ∈ [1, 2, 5, 6, 12, 13, 40, 41] := by
+theorem stated_lines (r : Record) : stated r = true ↔ line r ∈ [1, 2, 5, 6, 10, 11, 12, 13, 25, 40, 41] := by
   unfold stated line
   cases r.scope <;> cases r.input <;> by_cases h : r.rate == standardRate <;> simp [h]
 
@@ -77,7 +79,7 @@ theorem split_total (f : Record → Bool) (rs : List Record) (n : Nat) :
     cases hf : f r <;> cases hn : line r == n <;> simp_all <;> grind
 
 /-- Zaznamy mimo hlaseni nemeni zadny radek, ktery hlaseni opisuje. -/
-theorem stated_total (rs : List Record) (n : Nat) (h : n ∈ [1, 2, 5, 6, 12, 13, 40, 41]) :
+theorem stated_total (rs : List Record) (n : Nat) (h : n ∈ [1, 2, 5, 6, 10, 11, 12, 13, 25, 40, 41]) :
     lineAmount (rs.filter stated) n = lineAmount rs n := by
   have same : (rs.filter stated).filter (line · == n) = rs.filter (line · == n) := by
     rw [List.filter_filter]

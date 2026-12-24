@@ -35,14 +35,14 @@ def flow (year : Int) (start : Option PlainDate) (bills : List Bill) (purchases 
   let outgoing := changes.filter (fun c => !c.input)
   let incoming := changes.filter (·.input)
   let paid (p : Purchase) := ((p.payments.filter (during ·.1)).map (·.2)).sum
-  -- MODEL: [vat.own-tax] dan z prijate sluzby bez odpoctu je v danove evidenci vydajem az dnem prvniho vyporadani
+  -- MODEL: [vat.own-tax] dan, kterou prijemce priznal bez odpoctu, je v danove evidenci vydajem az dnem prvniho vyporadani
   -- jejiho priznani. V ucetnictvi je soucasti nakladu nebo porizovaci ceny. Rozdil celych korun priznani neresime.
   let settled (f : Period) :=
     ((payments.filter (f.contains ·.period)).foldl (fun acc t => firstDate acc (some t.date)) none).any during
   let own (dues : List (Period × Rat)) := ((dues.filter (settled ·.1)).map (·.2)).sum
-  -- Tuzemsky doklad se plati najednou, a jeho vydaj proto obsahuje i dan bez odpoctu. Sluzba od osoby neusazene
-  -- v tuzemsku ma vydajem skutecne zaplacene koruny a samostatne vyporadanou dan.
-  let spent (p : Purchase) := if p.foreign.isSome then paid p + own p.dues
+  -- Tuzemsky doklad se plati najednou, a jeho vydaj proto obsahuje i dan bez odpoctu. Kde dan priznava
+  -- prijemce, jsou vydajem skutecne zaplacene koruny a samostatne vyporadana dan.
+  let spent (p : Purchase) := if p.assessed.isSome then paid p + own p.dues
     else if p.payments.any (during ·.1) then p.cost else 0
   let refunded (c : Adjustment) := (if c.received.any during then c.cost - (c.due.map (·.2)).getD 0 else 0) + own c.due.toList
   let goods := purchases.filter (fun p => during ((booked.lookup p.id).getD p.date))
@@ -91,13 +91,18 @@ def compute (data : Json) : Except String Json := do
   let outside := sales.filterMap (·.2.outside)
   let initial ← register a first year (prior ++ untaxed) (outside := outside)
   let schedule ← regime a year initial.start
-  let bought ← (← a.entries "nakupy" purchaseKeys).mapM fun x => do return (x, ← incoming x)
+  let entries ← a.entries "nakupy" purchaseKeys
+  let offered := (← entries.mapM purchaseOffered).filterMap id
+  let bought ← entries.mapM fun x => do return (x, ← incoming initial.start offered x)
   let who ← identification a initial.start
-    (bought.filterMap (·.2.bind (·.status)) ++ sales.filterMap (·.2.status))
-  let bills ← sales.mapM fun (x, s) => s.bill x who
-  let purchases ← bought.mapM fun (x, foreign) => match foreign with
-    | some service => servicePurchase schedule who x service
-    | none => domesticPurchase schedule who.payer atDate x
+    (bought.filterMap (match ·.2 with | .recipient x => x.status | _ => none) ++ sales.filterMap (·.2.status))
+  let own := sales.filterMap (·.2.offered)
+  let bills ← sales.mapM fun (x, s) =>
+    let settled := s.reverse.map fun (r : Reverse) => r.settle (active who.payer s.point) own s.paper.key
+    { s with reverse := settled }.bill x who
+  let purchases ← bought.mapM fun (x, source) => match source with
+    | .recipient service => servicePurchase schedule who x service
+    | .supplier transfer => domesticPurchase schedule who.payer atDate x transfer
   let changes ← corrections schedule who a bills purchases
   let named := bills.map (·.sale.id) ++ purchases.map (·.id)
   uniqueIds a.path (named ++ changes.map (·.id))

@@ -2,6 +2,15 @@
 
 ## 24. prosince 2026
 
+### Přenesení daňové povinnosti
+
+- Evidence `dph` přijme stavební práce, odpad, vybrané zboží a další plnění, u kterých přiznává daň odběratel. Režim
+  určí z druhu plnění, plátcovství obou stran, použití a hranice 100 000 Kč a důvod vypíše u dokladu. Přiznání doplní
+  o řádky 10, 11 a 25 a kontrolní hlášení o části A.1 a B.1.
+  [Jak doklad zapsat](doc/dph.md#přenesení-daňové-povinnosti)
+- Prodej a nákup mají nová nepovinná pole `preneseni`, `odberatelPlatce` nebo `dodavatelPlatce`, `ekonomickaCinnost`,
+  `nucenyProdej`, `dohodaPreneseni` a `zdanenyZaklad`, platba `ocekavanoPreneseni`. Dosavadní evidence počítají totéž.
+
 ### Kontrolní hlášení k DPH
 
 - Příkaz `dph` sestaví z evidence kontrolní hlášení: období a lhůtu podle právní formy, zařazení dokladů do částí

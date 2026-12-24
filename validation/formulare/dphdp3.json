@@ -21,6 +21,11 @@
     "5d": {"nazev": "Řádek 5, daň", "model": "priznani[0].radky.5.dan"},
     "6z": {"nazev": "Řádek 6, základ", "model": "priznani[0].radky.6.zaklad"},
     "6d": {"nazev": "Řádek 6, daň", "model": "priznani[0].radky.6.dan"},
+    "10z": {"nazev": "Řádek 10, základ", "model": "priznani[0].radky.10.zaklad"},
+    "10d": {"nazev": "Řádek 10, daň", "model": "priznani[0].radky.10.dan"},
+    "11z": {"nazev": "Řádek 11, základ", "model": "priznani[0].radky.11.zaklad"},
+    "11d": {"nazev": "Řádek 11, daň", "model": "priznani[0].radky.11.dan"},
+    "25": {"nazev": "Řádek 25, hodnota", "model": "priznani[0].radky.25.hodnota"},
     "12z": {"nazev": "Řádek 12, základ", "model": "priznani[0].radky.12.zaklad"},
     "12d": {"nazev": "Řádek 12, daň", "model": "priznani[0].radky.12.dan"},
     "13z": {"nazev": "Řádek 13, základ", "model": "priznani[0].radky.13.zaklad"},
@@ -528,6 +533,16 @@
       "vstup": {"rok": 2026, "nakupy": [{"id": "licence", "dodavatel": "registrovanyVEu", "plneni": "sluzbaPodleOdberatele", "datum": "2025-12-10", "ucel": "plny", "sazba": 21, "zaklad": 10000}], "opravy": [{"id": "sleva", "puvodni": "licence", "duvod": "sleva", "datum": "2026-01-15", "zaklad": 1000}]},
       "hodnoty": {"5z": -1000, "5d": -210, "62": -210, "64": 0, "65": 210},
       "zadano": {"5z": -1000, "5d": -210}
+    },
+    {
+      "nazev": "Květen 2026, dodavatel i odběratel v režimu přenesení daňové povinnosti",
+      "popis": "Dva prodeje a tři nákupy stavebních prací v režimu přenesení, jeden z nákupů bez nároku na odpočet. Na řádcích 10, 11, 43 a 44 se zadaly základy a daň, na řádku 25 hodnota. EPO dopočítalo řádky 46 a 62 až 65.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "platceOd": "2026-05-01", "prodeje": [{"id": "strecha", "druh": "dilo", "datum": "2026-05-14", "cena": 200000, "sDani": false, "sazba": 21, "zarazeni": "Oprava střechy", "puvod": "Smlouva o dílo", "dic": "CZ12345678", "cisloDokladu": "2026010", "preneseni": "stavebniPrace", "odberatelPlatce": true, "ekonomickaCinnost": true}, {"id": "telefony", "druh": "zbozi", "datum": "2026-05-20", "cena": 120000, "sDani": false, "sazba": 21, "zarazeni": "Mobilní telefony", "puvod": "Objednávka", "dic": "CZ87654321", "cisloDokladu": "2026011", "preneseni": "mobilniTelefony", "odberatelPlatce": true, "ekonomickaCinnost": true}], "nakupy": [{"id": "lesenari", "datum": "2026-05-12", "zaklad": 80000, "sazba": 21, "ucel": "plny", "dic": "CZ11223344", "cisloDokladu": "0815", "preneseni": "stavebniPrace", "dodavatelPlatce": true, "ekonomickaCinnost": true, "uplatneni": [{"obdobi": "2026-05-31", "castka": 16800}]}, {"id": "bytovyDum", "datum": "2026-05-18", "zaklad": 50000, "sazba": 12, "ucel": "plny", "dic": "CZ11223344", "cisloDokladu": "0816", "preneseni": "stavebniPrace", "dodavatelPlatce": true, "ekonomickaCinnost": true, "uplatneni": [{"obdobi": "2026-05-31", "castka": 6000}]}, {"id": "pronajatyByt", "datum": "2026-05-25", "zaklad": 30000, "sazba": 21, "ucel": "bezNaroku", "dic": "CZ11223344", "cisloDokladu": "0817", "preneseni": "stavebniPrace", "dodavatelPlatce": true, "ekonomickaCinnost": true}]},
+      "hodnoty": {"10z": 110000, "10d": 23100, "11z": 50000, "11d": 6000, "25": 320000, "43z": 80000, "43d": 16800, "44z": 50000, "44d": 6000, "46": 22800, "62": 29100, "63": 22800, "64": 6300, "65": 0},
+      "zadano": {"10z": 110000, "10d": 23100, "11z": 50000, "11d": 6000, "25": 320000, "43z": 80000, "43d": 16800, "44z": 50000, "44d": 6000}
     }
   ]
 }

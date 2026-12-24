@@ -53,7 +53,6 @@ dohledat každou platbu i poplatek. Při chybě ponecháme ID a důvod ve `vynec
 - [Smíšené použití, osvobození a roční vypořádání odpočtu](backlog/backlog_dph_kraceni.md)
 - [Změny odpočtu u majetku a při registraci či jejím zrušení](backlog/backlog_dph_majetek.md)
 - [DPH u neuhrazených a nedobytných pohledávek](backlog/backlog_dph_pohledavky.md)
-- [Tuzemské přenesení daňové povinnosti](backlog/backlog_dph_preneseni.md)
 - [Pořízení a dodání zboží v EU, dovoz a vývoz](backlog/backlog_dph_zbozi.md)
 - [Prodej na dálku a režim jednoho správního místa](backlog/backlog_dph_oss.md)
 - [Přeshraniční režim DPH pro malé podniky](backlog/backlog_dph_sme.md)

@@ -759,6 +759,37 @@ varianta Smlouva z Bez smlouvy
         with self.assertRaisesRegex(ValueError, "pravnickaOsoba"):
             compute(plan)
 
+    def test_reverse_charge(self):
+        """Obe strany stavebni zakazky: hodnota u dodavatele, dan u odberatele. Podklady o rezimu musi souhlasit."""
+        plan = example("dph-stavba")
+        offices, surgery, outsider = (v["firmy"] for v in compute(plan)["varianty"])
+
+        def june(firms, who):
+            row, = [p for p in firms[who]["dph"]["priznani"] if p["od"] == "2026-06-01"]
+            return row["vlastniDan"], sorted(k for k, x in row["radky"].items() if isinstance(x, dict) and x["doklady"])
+
+        self.assertEqual([june(offices, k) for k in ("stavby", "dum")], [(0, ["25"]), (0, ["10", "43"])])
+        self.assertEqual([june(surgery, k) for k in ("stavby", "dum")], [(0, ["25"]), (42000, ["10"])])
+        self.assertEqual(june(outsider, "stavby"), (42000, ["1"]))
+        self.assertEqual(outsider["dum"]["dph"]["priznani"], [])
+        for firms, cost in ((offices, 200000), (surgery, 242000), (outsider, 242000)):
+            self.assertEqual((firms["dum"]["vysledek"], firms["dum"]["tokDph"]), (900000 - cost, -cost))
+            self.assertEqual((firms["stavby"]["vysledek"], firms["stavby"]["tokDph"]), (700000, 200000))
+        supplier, buyer = (offices[k]["dph"]["kontrolniHlaseni"][0]["casti"] for k in ("stavby", "dum"))
+        for key in ("cisloDokladu", "den", "kodPredmetu"):
+            self.assertEqual(supplier["A1"][0][key], buyer["B1"][0][key])
+        sold = plan["varianty"][0]["udaje"]["stavby"]["dph"]["prodeje"][0]
+        plan["varianty"] = plan["varianty"][:1]
+        for change in ({"preneseni": "pracovnici"}, {"odberatelPlatce": False}):
+            broken = deepcopy(plan)
+            broken["varianty"][0]["udaje"]["stavby"]["dph"]["prodeje"][0].update(change)
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "ke stejnému výsledku"):
+                compute(broken)
+        for key in ("preneseni", "odberatelPlatce", "ekonomickaCinnost"):
+            del sold[key]
+        with self.assertRaisesRegex(ValueError, "ke stejnému výsledku"):
+            compute(plan)
+
     def test_foreign_services(self):
         """Zahranicni sluzba firmy vstoupi do jejiho vysledku i s dani, ktere se nezbavi odpoctem."""
         plan = example("obchod")

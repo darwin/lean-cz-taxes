@@ -26,13 +26,15 @@ COLUMNS = {
     "poplatky": "ucet den mena kurz jednotek castka castkaKc metodaKurzu",
     "prodeje": "druh datum vystaveno smluvniDen rezim mimoradnyProdejMajetku "
                "sazba zarazeni puvod cena sDani vedlejsi sleva odberatel dic bezDic cisloDokladu plneni misto zahajeni "
-               "mena jednotek kurz denKurzu kurzPodlePredpisu",
+               "mena jednotek kurz denKurzu kurzPodlePredpisu preneseni odberatelPlatce ekonomickaCinnost nucenyProdej "
+               "dohodaPreneseni zdanenyZaklad",
     "nakupy": "datum vystaveno doruceno zaklad dan sazba ucel zaplaceno majetek puvodneCtvrtletne dodavatel dic cisloDokladu plneni urcite "
-              "misto zahajeni mena jednotek kurz denKurzu kurzPodlePredpisu",
+              "misto zahajeni mena jednotek kurz denKurzu kurzPodlePredpisu preneseni dodavatelPlatce ekonomickaCinnost "
+              "nucenyProdej dohodaPreneseni zdanenyZaklad",
     "opravy": "puvodni cisloDokladu duvod datum zaklad vystaveno usili zjisteno doruceno spravnaSazba "
               "zaplaceno protistranaCtvrtletne puvodneCtvrtletne",
     "vyporadani": "obdobi datum odvod vratka",
-    "platby": "datum castka urcite sazba cisloDokladu castkaKc kurz denKurzu kurzPodlePredpisu",
+    "platby": "datum castka urcite sazba cisloDokladu castkaKc kurz denKurzu kurzPodlePredpisu ocekavanoPreneseni",
     "uplatneni": "obdobi castka podano ctvrtletne",
 }
 BROKER_TABLES = {"udalosti", "poplatky", "kontrakty", "nakladyKontraktu", "zustatky", "pohyby",
@@ -43,9 +45,10 @@ PARENTS = {"nakladyKontraktu": {"udalost": "kontrakty"}, "poplatky": {"prodej": 
            "platby": {"prodej": "prodeje", "nakup": "nakupy"}, "uplatneni": {"nakup": "nakupy"}}
 AMOUNTS = {"pocatek", "konec", "prijmy", "vydaje", "pocet",
            "pocetAkcii", "mnozstvi", "trzniHodnota2024", "castkaKc", "srazka", "srazkaKc", "jednotek", "kurz", "sazbaSmlouvy",
-           "cena", "vedlejsi", "sleva", "zaklad", "dan", "castka", "odvod", "vratka"}
+           "cena", "vedlejsi", "sleva", "zaklad", "zdanenyZaklad", "dan", "castka", "odvod", "vratka"}
 FLAG_COLUMNS = {"definitivni", "budouciPrevod", "primeNabyti", "prirazeno", "bezPoplatku", "prostyZapocet", "sDani", "urcite", "majetek", "puvodneCtvrtletne", "ctvrtletne",
-                "mimoradnyProdejMajetku", "protistranaCtvrtletne", "kurzPodlePredpisu", "bezDic"}
+                "mimoradnyProdejMajetku", "protistranaCtvrtletne", "kurzPodlePredpisu", "bezDic",
+                "odberatelPlatce", "dodavatelPlatce", "ekonomickaCinnost", "nucenyProdej", "dohodaPreneseni", "ocekavanoPreneseni"}
 DATES = {"obchod", "narok", "vyporadani", "den", "datum", "vystaveno", "smluvniDen", "doruceno", "zaplaceno", "usili", "zjisteno", "obdobi", "podano",
          "zahajeni", "denKurzu"}
 

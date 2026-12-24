@@ -25,6 +25,13 @@ U prodeje zahraničnímu zákazníkovi zjisti, zda podniká, zda má DIČ jinéh
 vozidla rozhoduje [místo plnění](../../../doc/dph.md#místo-plnění), ne sídlo zákazníka. Přečti `souhrnnaHlaseni` a uživateli řekni lhůtu. U cizí měny se
 ptej na kurz a jeho den, sám ho neodhaduj.
 
+## Stavební práce a přenesení daňové povinnosti
+
+U stavebních prací, odpadu, kovů, plodin, telefonů, počítačů a prodeje nemovité věci mezi plátci se zeptej, zda je
+faktura bez daně s textem „daň odvede zákazník“. Zjisti druh plnění, plátcovství druhé strany v registru a zda ho
+odběratel použije pro podnikání, a doplň [podklady](../../../doc/dph.md#přenesení-daňové-povinnosti). O režimu sám nerozhoduj, přečti `preneseni.duvod`. Odběrateli bez
+odpočtu řekni, kolik daně a do kdy zaplatí, protože na faktuře není.
+
 ## Kontrolní hlášení
 
 U plátce přečti v `dph --json` také `kontrolniHlaseni`. Zjisti, zda je právnická osoba, a doplň `pravnickaOsoba`. Firma

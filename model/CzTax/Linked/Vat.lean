@@ -30,8 +30,13 @@ private def verify (ledgers : List Ledger) (l : Ledger) (id other : String) : Ex
     throw s!"{path}: službu od dodavatele neusazeného v tuzemsku nelze propojit s tuzemským prodejem"
   if (read sale "odberatel").getStr?.toOption.getD "tuzemsky" != "tuzemsky" then
     throw s!"{path}: prodej zahraničnímu odběrateli nelze propojit s tuzemským nákupem"
+  let transfer (v : Json) := (v.getObjVal? "preneseni").toOption.map fun x => (read x "druh", read x "pouzito")
+  let reversed := (transfer sale).any (·.2 == .bool true)
+  if transfer sale != transfer purchase then
+    throw s!"{path}: druh plnění a podklady o režimu přenesení musí vést u obou stran ke stejnému výsledku"
+  -- V preneseni dodavatel dan neuctuje a doplni ji az odberatel.
   if read sale "uskutecneni" != read purchase "datum" ||
-      ["sazba", "zaklad", "dan"].any (fun k => read sale k != read purchase k) then
+      (if reversed then ["sazba", "zaklad"] else ["sazba", "zaklad", "dan"]).any (fun k => read sale k != read purchase k) then
     throw s!"{path}: datum plnění, sazba, základ a daň musí souhlasit"
   let number := read sale "cisloDokladu"
   if !number.isNull && !(read purchase "cisloDokladu").isNull && number != read purchase "cisloDokladu" then

@@ -57,6 +57,7 @@ Rozhodnutí 0001 až 0016 jsme sepsali zpětně 15. 12. 2026 podle historie Gitu
 | 0043 | 2026-12-24 | [Úrazové pojištění zaměstnanců](0043-2026-12-24-urazove-pojisteni.md) |
 | 0044 | 2026-12-24 | [Riziková práce a příspěvek na spoření](0044-2026-12-24-rizikova-prace.md) |
 | 0045 | 2026-12-24 | [Kontrolní hlášení z evidence DPH](0045-2026-12-24-kontrolni-hlaseni.md) |
+| 0046 | 2026-12-24 | [Přenesení daňové povinnosti z podkladů obou stran](0046-2026-12-24-preneseni-danove-povinnosti.md) |
 
 ## Kdy zapsat rozhodnutí
 

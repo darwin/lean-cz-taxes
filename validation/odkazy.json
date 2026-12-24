@@ -590,7 +590,6 @@
         "§ 54",
         "§ 54a",
         "§ 55",
-        "§ 56",
         "§ 56a"
       ],
       "duvod": "Druh osvobozeného plnění určuje uživatel. Do obratu se všechna počítají stejně."
@@ -598,15 +597,9 @@
     {
       "predpis": "235/2004 Sb.",
       "misto": "§ 4a odst. 1 písm. c)",
-      "cil": "§ 55a",
-      "od": "2025-07-01",
-      "duvod": "Druh osvobozeného plnění určuje uživatel. Do obratu se všechna počítají stejně."
-    },
-    {
-      "predpis": "235/2004 Sb.",
-      "misto": "§ 4a odst. 1 písm. c)",
       "cil": "§ 62",
       "od": "2025-01-01",
+      "do": "2025-01-01",
       "duvod": "Druh osvobozeného plnění určuje uživatel. Do obratu se všechna počítají stejně."
     },
     {
@@ -741,6 +734,13 @@
       "misto": "§ 74 odst. 1",
       "cil": "§ 74 odst. 3",
       "duvod": "Poukazy jsou mimo model."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 92d odst. 1",
+      "cil": "§ 56 odst. 5",
+      "do": "2020-07-01",
+      "duvod": "Odkaz do konce srpna 2020 mířil na definici vybrané nemovité věci. Volbu zdanění upravoval už odstavec 6, který citujeme."
     }
   ],
   "presunute": [

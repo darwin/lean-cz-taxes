@@ -1,7 +1,7 @@
 # DPH z dokladů
 
-[Ukázka evidence](../examples/dph.json) · [Dvě ceny stejné služby](../examples/scenare/dph.md) · [Software ze zahraničí](#služby-ze-zahraničí) · [Zakázka pro firmu z EU](#služby-do-zahraničí) · [Kontrolní hlášení](#kontrolní-hlášení)
-· [Hranice modelu](hranice-modelu.md#obrat-pro-registraci-k-dph)
+[Ukázka evidence](../examples/dph.json) · [Dvě ceny stejné služby](../examples/scenare/dph.md) · [Software ze zahraničí](#služby-ze-zahraničí) · [Zakázka pro firmu z EU](#služby-do-zahraničí) ·
+[Stavební práce mezi plátci](#přenesení-daňové-povinnosti) · [Kontrolní hlášení](#kontrolní-hlášení) · [Hranice modelu](hranice-modelu.md#obrat-pro-registraci-k-dph)
 
 <!-- overit -->
 ```bash
@@ -147,9 +147,9 @@ servis;doplatek;18.06.2026;10100,00;
 
 | Přiřazení uvnitř varianty nebo u plátce | Co obsahuje řádek kromě `id` |
 | --- | --- |
-| [`dph.prodeje = csv dph/prodeje.csv`](../examples/scenare/dph/prodeje.csv) | [Prodej](#uskutečnění-a-zálohy) včetně ceny, sazby a původu, případně [služba do zahraničí](#služby-do-zahraničí) |
-| [`dph.platby = csv dph/platby.csv`](../examples/scenare/dph/platby.csv) | `prodej` nebo `nakup`, `datum`, `castka`, případně `urcite`, `sazba`, `cisloDokladu` a [údaje o cizí měně](#cizí-měna-více-plateb-a-dlouhé-služby) |
-| [`dph.nakupy = csv dph/nakupy.csv`](../examples/scenare/dph/nakupy.csv) | [Nákup](#odpočty-a-přiznání) s údaji o dokladu a použití, případně [zahraniční službu](#služby-ze-zahraničí) |
+| [`dph.prodeje = csv dph/prodeje.csv`](../examples/scenare/dph/prodeje.csv) | [Prodej](#uskutečnění-a-zálohy) včetně ceny, sazby a původu, případně [služba do zahraničí](#služby-do-zahraničí) nebo [podklady pro přenesení](#přenesení-daňové-povinnosti) |
+| [`dph.platby = csv dph/platby.csv`](../examples/scenare/dph/platby.csv) | `prodej` nebo `nakup`, `datum`, `castka`, případně `urcite`, `ocekavanoPreneseni`, `sazba`, `cisloDokladu` a [údaje o cizí měně](#cizí-měna-více-plateb-a-dlouhé-služby) |
+| [`dph.nakupy = csv dph/nakupy.csv`](../examples/scenare/dph/nakupy.csv) | [Nákup](#odpočty-a-přiznání) s údaji o dokladu a použití, případně [zahraniční službu](#služby-ze-zahraničí) nebo [podklady pro přenesení](#přenesení-daňové-povinnosti) |
 | [`dph.uplatneni = csv dph/uplatneni.csv`](../examples/scenare/dph/uplatneni.csv) | `nakup`, `obdobi`, `castka`, případně `podano` a `ctvrtletne` |
 | `dph.opravy = csv dph/opravy.csv` | [Oprava](#opravy) s odkazem `puvodni` na ID dokladu |
 | `dph.vyporadani = csv dph/vyporadani.csv` | `obdobi`, `datum` a právě jedno z polí `odvod`, `vratka` |
@@ -263,15 +263,66 @@ Měsíc je výchozí. Pro čtvrtletí nastavte `ctvrtletne: true`, `minulyObrat`
 příznak `skupina`, den `nespolehlivyOd` a rok registrace. Pro další rok po registraci je nutná doložená `vyjimka`. Po
 vzniku nespolehlivosti se od následujícího čtvrtletí počítá po měsících.
 
-Každé období v `priznani` uvádí začátek a konec, řádky 1, 2, 40 a 41 s jednotlivými doklady,
-součty 46 a 62 až 65, lhůtu podání a úhrady s posunem na pracovní den. [Služby ze zahraničí](#služby-ze-zahraničí)
-přidají řádky 5, 6, 12, 13, 43 a 44, [služby do zahraničí](#služby-do-zahraničí) řádky 21 a 26. I prázdné období plátce
+Každé období v `priznani` uvádí začátek a konec, řádky 1, 2, 40 a 41 s jednotlivými doklady, součty 46 a 62 až 65, lhůtu
+podání a úhrady s posunem na pracovní den. [Služby ze zahraničí](#služby-ze-zahraničí) přidají řádky 5, 6, 12, 13, 43 a 44,
+[služby do zahraničí](#služby-do-zahraničí) řádky 21 a 26 a [přenesení daňové povinnosti](#přenesení-daňové-povinnosti) řádky 10, 11, 25, 43 a 44. I prázdné období plátce
 má přiznání.
 
 Do `vyporadani` patří skutečné platby finančnímu úřadu a od něj. `obdobi` je libovolný den uvnitř období přiznání,
 `datum` den platby a částka patří buď do `odvod`, nebo do `vratka`. Den, ke kterému žádné přiznání nepatří, výpočet
 odmítne. V měsíci se dvěma přiznáními uveďte u daně identifikované osoby den před vznikem plátcovství. Platba za
 prosinec může přijít v lednu. U přiznání je přiřazená prosinci, v toku připadne na leden.
+
+## Přenesení daňové povinnosti
+
+<!-- overit -->
+```bash
+./berne dph examples/scenare/dph-stavba.md
+```
+
+U stavebních prací a dalších vybraných plnění mezi dvěma plátci přiznává daň odběratel (§ 92a). Dodavatel ji neúčtuje
+a na doklad napíše „daň odvede zákazník“. [Příklad](../examples/scenare/dph-stavba.md) ukazuje opravu domu u obou firem.
+Porovnává odběratele s odpočtem, bez odpočtu a neplátce.
+
+K prodeji i nákupu doplňte druh plnění a podklady. O použití režimu rozhodne výpočet a v `preneseni.duvod` uvede proč.
+
+| Pole | Hodnota |
+| --- | --- |
+| `preneseni` | Druh plnění z další tabulky |
+| `odberatelPlatce` u prodeje, `dodavatelPlatce` u nákupu | `ano`, když je druhá strana ke dni plnění v registru plátců |
+| `ekonomickaCinnost` | `ano`, když odběratel plnění použije pro podnikání. Obec při výkonu veřejné správy zadá `ne`. |
+| `dohodaPreneseni` | `ano` při písemné dohodě o přenesení u vybraného zboží pod hranicí |
+| `zdanenyZaklad` | Základ téhož vybraného zboží, který už byl zdaněný běžně na jiném dokladu |
+| `nucenyProdej` | `ano` při nuceném prodeji obchodního majetku. Od roku 2025 se u něj přenesení nepoužije. |
+
+| `preneseni` | Plnění | Kód v kontrolním hlášení |
+| --- | --- | --- |
+| `stavebniPrace`, `pracovnici` | Stavební a montážní práce s kódem CZ-CPA 41 až 43 a pracovníci pro ně | 4, 4a |
+| `nemovitaVec` | Nemovitá věc prodaná s daní, i když mohla být osvobozená | 3, u nuceného prodeje do roku 2024 3a |
+| `odpad` | Odpad a šrot z přílohy č. 5 | 5 |
+| `zlato`, `zprostredkovaniZlata` | Zlato včetně investičního s daní a zprostředkování jeho prodeje | 1, 1a |
+| `zaruka`, `vyhradaVlastnictvi` | Zboží při realizaci záruky a po postoupení výhrady vlastnictví | 6, 7 |
+| `plodiny`, `kovy`, `mobilniTelefony`, `integrovaneObvody`, `prenosnePocitace`, `herniKonzole` | Vybrané zboží, jen nad 100 000 Kč bez daně nebo po dohodě | 12 až 17 |
+| `povolenky`, `certifikaty`, `elektrina`, `plyn`, `telekomunikace` | Povolenky, certifikáty a dodávky obchodníkům podle nařízení vlády č. 361/2014 Sb. | 11, 18 až 21 |
+
+- **Dodavatel** zadá cenu bez daně se `sDani = ne`. Hodnota se objeví na řádku 25 ke dni plnění a v části A.1.
+- **Odběratel** přizná daň na řádku 10 nebo 11 ke dni `datum`, i když doklad ještě nemá. Pole `dan` vynechá.
+  Odpočet je samostatný krok. Zapisuje se do `uplatneni` a patří na řádek 43 nebo 44. Při `ucel = bezNaroku` daň zaplatí
+  a zahrne do nákladů.
+- **Sazbu** uveďte na obou stranách. Dodavateli slouží pro případ, že se režim nepoužije.
+- **Hranici 100 000 Kč** porovná výpočet se součtem vybraného zboží na celém dokladu, tedy u položek se stejným
+  `cisloDokladu`. Přesně 100 000 Kč se zdaní běžně. Stavebních prací se hranice netýká.
+- **Záloha** se v přenesení nedaní. Pokud strany čekaly běžný režim a dodavatel ze zálohy daň přiznal, zadejte u platby
+  `ocekavanoPreneseni = ne`. Přenese se jen zbytek ceny. Odběratel zapíše zálohu jako běžný nákup a zbytek jako
+  druhý nákup. U vybraného zboží dá základ ze zálohy do `zdanenyZaklad`.
+- **Změna ceny** zůstává v původním režimu, i když cena klesne pod hranici. Zadává se jako u
+  [služeb přes hranice](#opravy-služeb-přes-hranice). Zvýšení, kterým běžně zdaněné zboží hranici přesáhne, zapište
+  jako nový prodej nebo nákup s dosavadním základem ve `zdanenyZaklad`.
+- **Chybný doklad** výpočet odmítne. Platí to pro daň účtovanou v režimu přenesení i pro daň, která na běžném dokladu
+  chybí.
+
+Hranici, zálohy i změny ceny ověřují [příklady Finanční správy](../validation/priklady/fs-preneseni-danove-povinnosti.json), řádky přiznání [formulář EPO](../validation/formulare/dphdp3.json).
+[Co výpočet neposuzuje](hranice-modelu.md#přenesení-daňové-povinnosti)
 
 ## Služby ze zahraničí
 
@@ -424,7 +475,7 @@ Pole platí pro služby ze zahraničí i do zahraničí. U dokladu v eurech uve�
 Pro změnu ceny plnění z let 2020 až 2024 rozhodují tři roky od konce původního zdaňovacího období dodavatele.
 Při výpočtu v pozdějším roce proto v opravě prodeje vyplňte `puvodneCtvrtletne`, v opravě tuzemského nákupu
 `protistranaCtvrtletne`. U nákupu je to údaj o dodavateli. Vlastní období nákupu zadáváte na původním dokladu.
-[Služby přes hranice](#opravy-služeb-přes-hranice) mají vlastní postup.
+[Služby přes hranice](#opravy-služeb-přes-hranice) a [přenesení daňové povinnosti](#přenesení-daňové-povinnosti) mají vlastní postup.
 
 <!-- overit: dobropis -->
 ```json
@@ -497,9 +548,11 @@ O části hlášení rozhoduje cena celého dokladu včetně daně.
 | Prodej s `bezDic` nebo zákazníkovi z ciziny bez českého DIČ | A.5 souhrnně | A.5 souhrnně |
 | Nákup s odpočtem | B.3 souhrnně | B.2 na vlastním řádku |
 | [Služba ze zahraničí](#služby-ze-zahraničí) s českou daní | A.2 na vlastním řádku | A.2 na vlastním řádku |
+| [Přenesení daňové povinnosti](#přenesení-daňové-povinnosti) | A.1 u dodavatele, B.1 u odběratele | A.1 u dodavatele, B.1 u odběratele |
 
-- Do ceny dokladu se počítají i osvobozené položky a nákupy bez odpočtu. Položky jednoho dokladu a splátky z jednoho
-  kalendáře spojí stejné `cisloDokladu`, u nákupů spolu s `dic`. Záloha a vyúčtování jsou dva doklady.
+- Do ceny dokladu se počítají i osvobozené položky, nákupy bez odpočtu a položky v přenesení, ty bez daně. Položky
+  jednoho dokladu a splátky z jednoho kalendáře spojí stejné `cisloDokladu`, u nákupů spolu s `dic`. Záloha a vyúčtování
+  jsou dva doklady.
 - Osvobozené prodeje, nákupy bez odpočtu, služby do zahraničí ani odpočet daně, kterou jste sami přiznali, se
   nehlásí. Poslední dva případy najdete v `mimoHlaseni` s řádkem přiznání a důvodem.
 - U firmy se čtvrtletním přiznáním určí měsíc odpočtu den `obdobi` v `uplatneni`, nejdřív však měsíc, kdy doklad došel.
@@ -536,7 +589,7 @@ jediného plátce. Pro porovnání s vlastním rozpisem použijte `--json` a `va
   Výslovné `dph.potvrzenaNula = ano` znamená prázdnou evidenci. Případné plátcovství doložte i při nule.
 - Společný doklad má u prodeje i nákupu shodné ID. Oba plátci uvedou `dph.vazby.servis` s ID protistrany.
   Porovná se uskutečnění plnění, sazba, základ, daň, uvedené číslo dokladu a jediná plná úhrada nebo dosud nezaplacený
-  stav.
+  stav. V [režimu přenesení](#přenesení-daňové-povinnosti) se místo daně porovná druh plnění a použitý režim.
   Vazba slouží ke kontrole. V penězích zůstane jedna platba na každé straně.
 - `dph.zauctovani.servis` určuje den výnosu či nákladu, jinak platí den plnění. Volba `dph.zahrnuto = ano`
   potvrzuje zahrnutí částek do účetního výsledku či vstupu živnostníka. Při `ne` model připočte výnosy

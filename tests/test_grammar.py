@@ -391,10 +391,12 @@ class CatalogTests(unittest.TestCase):
                          lean_keys("CreditInput", "def exactKeys"))
         quoted_keys = lean_keys("Vat/CrossBorder", "def quoteKeys")
         cross = lean_keys("Vat/CrossBorder", "def crossKeys") | quoted_keys
-        self.assertEqual(self.keys("prodej"), lean_keys("Vat/Sales", "def saleKeys") | lean_keys("Vat/Input", "def itemKeys") | cross)
-        self.assertEqual(self.keys("nakup"), lean_keys("Vat/Purchases", "def purchaseKeys") | cross)
+        shared = cross | lean_keys("Vat/Reverse", "def limitKeys") | lean_keys("Vat/Reverse", "def reverseKeys")
+        self.assertEqual(self.keys("prodej"), lean_keys("Vat/Sales", "def saleKeys") | lean_keys("Vat/Input", "def itemKeys") | shared)
+        self.assertEqual(self.keys("nakup"), lean_keys("Vat/Purchases", "def purchaseKeys") | shared)
         self.assertEqual(self.keys("rocniCast"), lean_keys("Vat/CrossBorder", '"rocniCasti" ([') | quoted_keys)
-        self.assertEqual(self.keys("platbaDph"), lean_keys("Vat/CrossBorder", "def paymentKeys") | quoted_keys)
+        self.assertEqual(self.keys("platbaDph"), lean_keys("Vat/CrossBorder", "def paymentKeys") | quoted_keys |
+                         lean_keys("Vat/Sales", 'a.entries "platby"'))
         self.assertEqual(self.keys("ztrataFirmy"), lean_keys("Company", "def lossKeys") | lean_keys("Company", "(lossKeys ++ [\"stanovena\""))
         self.assertEqual(self.keys("rozhodnuti"), lean_keys("Linked/Payments", "let dates :=") |
                          lean_keys("Linked/Payments", "(dates ++"))

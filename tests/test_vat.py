@@ -971,6 +971,29 @@ def bill(name, date, base, used=None, **fields):
                        "cisloDokladu": name, "uplatneni": [claim(used or date, base * 21 // 100)], **fields})
 
 
+def work(name="prace", price=200000, date="2026-07-10", **fields):
+    """Stavebni prace pro platce, dan priznava odberatel."""
+    return sale(name, date, price, **{"dic": OURS, "cisloDokladu": "F1", "preneseni": "stavebniPrace", "odberatelPlatce": True,
+                                      "ekonomickaCinnost": True, **fields})
+
+
+def phones(name="telefony", price=100000, date="2026-07-10", **fields):
+    """Zbozi, u ktereho rozhoduje hranice 100 000 Kc na celem dokladu."""
+    return work(name, price, date, **{"druh": "zbozi", "preneseni": "mobilniTelefony", **fields})
+
+
+def received(name="nakup", base=200000, date="2026-07-10", **fields):
+    """Protejsek prodeje u odberatele, dan na dokladu chybi."""
+    return {"id": name, "datum": date, "zaklad": base, "sazba": 21, "ucel": "plny", "dic": THEIRS, "cisloDokladu": "F1",
+            "preneseni": "stavebniPrace", "dodavatelPlatce": True, "ekonomickaCinnost": True, **fields}
+
+
+def lines(result):
+    """Neprazdne radky priznani jako mesic, radek, zaklad nebo hodnota a dan."""
+    return [(p["od"][5:7], int(k), row.get("hodnota", row.get("zaklad")), row.get("dan"))
+            for p in result["priznani"] for k, row in p["radky"].items() if isinstance(row, dict) and row["doklady"]]
+
+
 def listed(content):
     """Casti hlaseni: u jednotlivych radku cislo, den a castka vcetne dane, u souhrnu jen castka."""
     return {part: [(r["cisloDokladu"], r["den"], r["celkem"]) for r in rows] if isinstance(rows, list) else rows["celkem"]
@@ -981,7 +1004,7 @@ def gaps(content):
     return [gap["pole"] for gap in content["chybi"]]
 
 
-class StatementTests(unittest.TestCase):
+class StatementCase(unittest.TestCase):
     def matched(self, result):
         """Radky priznani se rovnaji souctu hlaseni, ktera do nej patri, podle posledniho znameho stavu."""
         for period in result["priznani"]:
@@ -990,13 +1013,16 @@ class StatementTests(unittest.TestCase):
                 if report["priznani"] == {k: period[k] for k in ("od", "do")}:
                     for line, x in report.get("nasledna", [report])[-1]["kontrolniRadky"].items():
                         base, tax = found.get(line, (0, 0))
-                        found[line] = base + x["zaklad"], tax + x["dan"]
-            for line in ("1", "2", "5", "6", "12", "13", "40", "41"):
+                        found[line] = base + x["zaklad"], tax + x.get("dan", 0)
+            self.assertEqual(found.pop("25", (0, 0))[0], sum(r["zaklad"] for r in period["radky"].get("25", {"doklady": []})["doklady"]), period["od"])
+            for line in ("1", "2", "5", "6", "10", "11", "12", "13", "40", "41"):
                 rows = period["radky"].get(line, {"doklady": []})["doklady"]
                 own = [sum(r[k] for r in rows if r.get("podava") is None) for k in ("zaklad", "dan")]
                 self.assertEqual(list(found.get(line, (0, 0))), own, (period["od"], line))
         return result.get("kontrolniHlaseni", [])
 
+
+class StatementTests(StatementCase):
     def test_quarterly_payer(self):
         """§ 101e: firma hlasi za kazdy mesic, clovek za ctvrtleti. Mesic odpoctu urci zadany den a doruceni dokladu."""
         evidence = dict(QUARTERLY, prodeje=[invoice(str(m), f"2026-0{m}-10", 20000) for m in (4, 5, 6)],
@@ -1125,6 +1151,147 @@ class StatementTests(unittest.TestCase):
             payer(prodeje=[invoice("a", "2026-01-10", 1000, cisloDokladu="1" * 61)])
         shown, = payer(prodeje=[invoice("a", "2026-01-10", 1000)])["prodeje"]
         self.assertEqual((shown["cisloDokladu"], shown["dic"]), ("a", OURS))
+
+
+class ReverseChargeTests(StatementCase):
+    """Tuzemske preneseni danove povinnosti podle § 92a az 92f."""
+
+    def used(self, result, table="prodeje"):
+        return [entry["preneseni"]["pouzito"] for entry in result[table]]
+
+    def test_both_sides(self):
+        """Dodavatel uvede hodnotu, odberatel dan. Odpocet je samostatny a do kontrolniho hlaseni nepatri."""
+        paid = {"platby": [{"datum": "2026-06-01", "castka": 80000}, {"datum": "2026-07-20", "castka": 120000}]}
+        supplier = payer(prodeje=[work(**paid)])
+        self.assertEqual(lines(supplier), [("07", 25, 200000, None)])
+        report, = self.matched(supplier)
+        row, = report["casti"]["A1"]
+        self.assertEqual((row["zaklad"], row["kodPredmetu"], row["den"], row["dic"]), (200000, "4", "2026-07-10", OURS))
+        self.assertEqual((supplier["registrace"]["obrat"], supplier["penize"]["tok"]), (200000, 200000))
+        july = claim("2026-07-31", 42000)
+        full = payer(nakupy=[received(uplatneni=[july], zaplaceno="2026-07-20")])
+        self.assertEqual(lines(full), [("07", 10, 200000, 42000), ("07", 43, 200000, 42000)])
+        report, = self.matched(full)
+        row, = report["casti"]["B1"]
+        self.assertEqual((row["sazby"], row["kodPredmetu"]), ({"1": {"zaklad": 200000, "dan": 42000}}, "4"))
+        self.assertEqual([x["radek"] for x in report["mimoHlaseni"]], [43])
+        later = payer(nakupy=[received(uplatneni=[claim("2026-09-30", 42000)])])
+        self.assertEqual(lines(later), [("07", 10, 200000, 42000), ("09", 43, 200000, 42000)])
+        none = payer(nakupy=[received(ucel="bezNaroku", zaplaceno="2026-07-20")],
+                     vyporadani=[{"obdobi": "2026-07-31", "datum": "2026-08-25", "odvod": 42000}])
+        self.assertEqual(lines(none), [("07", 10, 200000, 42000)])
+        self.assertEqual([full["penize"][k] for k in ("tok", "naklady")], [-200000, 200000])
+        self.assertEqual([none["penize"][k] for k in ("tok", "naklady")], [-242000, 242000])
+        reduced = payer(prodeje=[work(sazba=12)], nakupy=[received(sazba=12, uplatneni=[claim("2026-07-31", 24000)])])
+        self.assertEqual(lines(reduced), [("07", 11, 200000, 24000), ("07", 25, 200000, None), ("07", 44, 200000, 24000)])
+
+    def test_status_and_use(self):
+        """Oba musi byt platci ke dni plneni a odberatel plneni pouzije pro ekonomickou cinnost."""
+        private = without(work(odberatelPlatce=False, bezDic=True), "dic", "ekonomickaCinnost")
+        for sold in (private, work(ekonomickaCinnost=False)):
+            result = payer(prodeje=[sold])
+            self.assertEqual((self.used(result), lines(result)), ([False], [("07", 1, 200000, 42000)]))
+            self.assertNotIn("kod", {k for k, v in result["prodeje"][0]["preneseni"].items() if v is not None})
+        for start, expected in (("2026-07-10", True), ("2026-07-11", False)):
+            result = vat(platceOd=start, prodeje=[work()])
+            self.assertEqual(self.used(result), [expected])
+        buyer = vat(nakupy=[received(dan=42000, ucel="bezNaroku")])
+        self.assertEqual((self.used(buyer, "nakupy"), buyer["priznani"]), ([False], []))
+        self.assertIn("plátci", buyer["nakupy"][0]["preneseni"]["duvod"])
+
+    def test_limit(self):
+        """O hranici rozhoduje vsechno vybrane zbozi na dokladu. Dohoda ji nahradi, stavebnich praci se netyka."""
+        consoles = {"preneseni": "herniKonzole"}
+        for sold, expected in [
+                ([phones()], [False]), ([phones(price=Decimal("100000.01"))], [True]), ([phones(price=1, dohodaPreneseni=True)], [True]),
+                ([phones(price=80000), phones("k", 90000, **consoles)], [True, True]),
+                ([phones(price=80000), phones("k", 90000, cisloDokladu="F2", **consoles)], [False, False]),
+                ([phones(price=80000), work(price=90000)], [False, True]), ([work(price=1)], [True])]:
+            with self.subTest(sold=[(s["id"], s["cena"]) for s in sold]):
+                self.assertEqual(self.used(payer(prodeje=sold)), expected)
+        both = payer(prodeje=[phones(price=80000), phones("k", 90000, **consoles)])
+        report, = self.matched(both)
+        self.assertEqual([(r["kodPredmetu"], r["zaklad"]) for r in report["casti"]["A1"]], [("14", 80000), ("17", 90000)])
+        bought = [received("a", 80000, preneseni="mobilniTelefony"), received("b", 90000, **consoles)]
+        self.assertEqual(self.used(payer(nakupy=bought), "nakupy"), [True, True])
+        bought[1]["dic"] = OURS
+        with self.assertRaisesRegex(ValueError, "daň měl účtovat dodavatel"):
+            payer(nakupy=bought)
+
+    def test_advances(self):
+        """Zaloha v preneseni dan nezaklada. Uz zdanena zaloha zustane zdanena a prenese se jen zbytek."""
+        def advance(price, **fields):
+            return payer(prodeje=[phones(price=price, platby=[{"datum": "2026-05-10", "castka": 60500, **fields}])])
+        self.assertEqual(lines(advance(200000)), [("07", 25, 200000, None)])
+        ordinary = {"ocekavanoPreneseni": False, "urcite": True, "cisloDokladu": "Z1"}
+        mixed = advance(200000, **ordinary)
+        self.assertEqual(lines(mixed), [("05", 1, 50000, 10500), ("07", 25, 150000, None)])
+        self.matched(mixed)
+        self.assertEqual(lines(advance(90000, ocekavanoPreneseni=True)), [("07", 1, 90000, 18900)])
+        self.assertEqual(lines(advance(90000, **ordinary)), [("05", 1, 50000, 10500), ("07", 1, 40000, 8400)])
+        rest = received(base=150000, preneseni="mobilniTelefony", zdanenyZaklad=50000)
+        self.assertEqual(lines(payer(nakupy=[rest])), [("07", 10, 150000, 31500)])
+
+    def test_statement_limit(self):
+        """Do hranice 10 000 Kc se pocita cely doklad vcetne casti, u ktere dan priznava odberatel."""
+        usual = invoice("zbozi", "2026-07-10", 6050, cisloDokladu="F1")
+        for price, part in ((3950, "A5"), (Decimal("3950.01"), "A4")):
+            report, = self.matched(payer(prodeje=[work(price=price), usual]))
+            self.assertEqual(sorted(report["casti"]), sorted(["A1", part]))
+        unnamed, = payer(prodeje=[without(work(), "dic", "cisloDokladu")])["kontrolniHlaseni"]
+        self.assertEqual((unnamed["uplne"], gaps(unnamed)), (False, ["prodeje.prace.dic", "prodeje.prace.cisloDokladu"]))
+
+    def test_corrections(self):
+        """Oprava zustava v rezimu puvodniho dokladu, i kdyz cena klesne pod hranici."""
+        def changed(reason, base, **fields):
+            row = correction("o", reason, "2026-08-10", zaklad=base, vystaveno="2026-08-10", usili="2026-09-01", cisloDokladu="D1")
+            return {**row, "zjisteno": "2026-09-02", "doruceno": "2026-10-05", **fields}
+        sold = payer(prodeje=[phones(price=120000)], opravy=[changed("sleva", 30000, puvodni="telefony")])
+        self.assertEqual(lines(sold), [("07", 25, 120000, None), ("09", 25, -30000, None)])
+        self.assertEqual([r["casti"]["A1"][0]["zaklad"] for r in self.matched(sold)], [120000, -30000])
+        bought = received(uplatneni=[claim("2026-07-31", 42000)])
+        for reason, base, expected in (("sleva", 30000, [("08", 10, -30000, -6300), ("09", 43, -30000, -6300)]),
+                                       ("zvyseni", 10000, [("08", 10, 10000, 2100), ("10", 43, 10000, 2100)])):
+            result = payer(nakupy=[bought], opravy=[changed(reason, base, puvodni="nakup")])
+            self.assertEqual(lines(result)[2:], expected)
+            self.matched(result)
+        raised = changed("zvyseni", 10000, puvodni="telefony", zjisteno="2026-08-10")
+        self.assertEqual(lines(payer(prodeje=[phones(price=90000)], opravy=[raised]))[-1][2:], (10000, 2100))
+        with self.assertRaisesRegex(ValueError, "zdanenyZaklad"):
+            payer(prodeje=[phones(price=90000)], opravy=[{**raised, "zaklad": Decimal("10000.01")}])
+        separate = payer(prodeje=[phones(price=90000), phones("dalsi", 60000, "2026-08-10", cisloDokladu="D1", zdanenyZaklad=90000)])
+        self.assertEqual(lines(separate), [("07", 1, 90000, 18900), ("08", 25, 60000, None)])
+
+    def test_forced_sale(self):
+        """Od roku 2025 nuceny prodej do preneseni nepatri, do konce roku 2024 mela nemovitost vlastni kod."""
+        house = {"preneseni": "nemovitaVec", "druh": "zbozi", "nucenyProdej": True}
+        old = vat(rok=2024, platceOd="2023-01-01", prodeje=[work(date="2024-07-10", **house)])
+        self.assertEqual(old["prodeje"][0]["preneseni"]["kod"], "3a")
+        self.assertEqual(self.used(payer(prodeje=[work(**house)])), [False])
+
+    def test_subjects(self):
+        """Kazdy druh ma kod predmetu plneni z pokynu ke kontrolnimu hlaseni."""
+        codes = {"zlato": "1", "zprostredkovaniZlata": "1a", "nemovitaVec": "3", "stavebniPrace": "4", "pracovnici": "4a", "odpad": "5",
+                 "zaruka": "6", "vyhradaVlastnictvi": "7", "povolenky": "11", "plodiny": "12", "kovy": "13", "mobilniTelefony": "14",
+                 "integrovaneObvody": "15", "prenosnePocitace": "16", "herniKonzole": "17", "certifikaty": "18", "elektrina": "19",
+                 "plyn": "20", "telekomunikace": "21"}
+        result = payer(prodeje=[work(kind, preneseni=kind, cisloDokladu=kind) for kind in codes])
+        self.assertEqual({x["id"]: x["preneseni"]["kod"] for x in result["prodeje"]}, codes)
+
+    def test_rejections(self):
+        for fields, message in [
+                ({"prodeje": [work(sDani=True)]}, "sDani"), ({"prodeje": [without(work(bezDic=True), "dic")]}, "bezDic"),
+                ({"prodeje": [without(work(), "odberatelPlatce")]}, "odberatelPlatce"),
+                ({"prodeje": [without(work(), "ekonomickaCinnost")]}, "ekonomickaCinnost"),
+                ({"prodeje": [work(dohodaPreneseni=True)]}, "hranice 100 000 Kč se týká jen vybraného zboží"),
+                ({"prodeje": [without(work(), "preneseni")]}, "patří jen k dokladu s polem preneseni"),
+                ({"prodeje": [work(preneseni="nabytek")]}, "preneseni"),
+                ({"nakupy": [received(dan=42000)]}, "daň přiznává odběratel a dodavatel ji účtovat neměl"),
+                ({"nakupy": [received(base=90000, preneseni="mobilniTelefony")]}, "daň měl účtovat dodavatel"),
+                ({"nakupy": [received(dodavatelPlatce=False, dan=42000, doruceno="2026-07-10")]}, "neplátce daň účtovat nemůže"),
+                ({"nakupy": [service(preneseni="stavebniPrace", dodavatelPlatce=True)]}, "jen tuzemského dodavatele")]:
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                payer(**fields)
 
 
 if __name__ == "__main__":

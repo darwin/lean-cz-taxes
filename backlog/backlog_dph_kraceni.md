@@ -9,5 +9,7 @@ nárokem a bez nároku.
   koeficientu.
 - Přijmout osvobozenou [službu do zahraničí](../doc/dph.md#služby-do-zahraničí) u plátce. Rozlišit službu s nárokem na
   odpočet a bez něj podle § 72 odst. 1.
+- Totéž použít u příjemce v režimu [přenesení daňové povinnosti](../doc/dph.md#přenesení-daňové-povinnosti), který daň
+  přizná celou a odečte jen část.
 - Porovnat soukromé užití, osvobozený nájem a jejich kombinaci. Ověřit nulový jmenovatel, zaokrouhlení u zákonné hranice
   a shodu plného využití s původním výpočtem.

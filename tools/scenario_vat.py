@@ -150,12 +150,18 @@ def assumed(vat):
 
 
 def status_lines(vat):
-    """Identifikovana osoba, souhrnna a kontrolni hlaseni a doklady s predpokladem."""
+    """Identifikovana osoba, preneseni danove povinnosti, souhrnna a kontrolni hlaseni a doklady s predpokladem."""
     lines = []
     if who := vat.get("identifikovanaOsoba"):
         lines.append(f"Identifikovaná osoba od {who['od']}" + (f" do {who['do']}" if who["do"] else "") +
                      (f", přihláška do {who['prihlaskaDo']}" if who["prihlaskaDo"] else ""))
-    return lines + report_lines(vat) + statement_lines(vat) + [f"{kind} {entry['id']} · {entry['predpoklad']}" for kind, _, entry in assumed(vat)]
+    return lines + transfer_lines(vat) + report_lines(vat) + statement_lines(vat) + [f"{kind} {entry['id']} · {entry['predpoklad']}" for kind, _, entry in assumed(vat)]
+
+
+def transfer_lines(vat):
+    """Kdo priznava dan u dokladu, kde pripadalo v uvahu preneseni danove povinnosti."""
+    return [f"{kind} {entry['id']} · {entry['preneseni']['duvod']}" for kind, table in (("Prodej", "prodeje"), ("Nákup", "nakupy"))
+            for entry in vat[table] if "preneseni" in entry]
 
 
 def part_name(code):

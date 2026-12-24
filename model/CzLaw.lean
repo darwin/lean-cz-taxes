@@ -9,6 +9,7 @@ import CzLaw.Dph.MistoPlneni.Quotes
 import CzLaw.Dph.PrijateSluzby.Quotes
 import CzLaw.Dph.PoskytnuteSluzby.Quotes
 import CzLaw.Dph.KontrolniHlaseni.Quotes
+import CzLaw.Dph.Preneseni.Quotes
 import CzLaw.Zdp.Dpfo.Params
 import CzLaw.Zdp.Dpfo.Model
 import CzLaw.Zdp.Dpfo.Theorems
@@ -45,7 +46,7 @@ namespace CzLaw
 
 def allQuotes : List Quote :=
   DanovyRad.Rounding.quotes ++ DanovyRad.Deadlines.quotes ++ Zdp.Dpfo.quotes ++ ZdravotniPojistne.Osvc.quotes
-    ++ SocialniPojistne.Osvc.quotes ++ Zdp.PausalniRezim.quotes ++ ZdravotniPojistne.Obzp.quotes ++ Dph.Registrace.quotes ++ Dph.Tuzemsko.quotes ++ Dph.MistoPlneni.quotes ++ Dph.PrijateSluzby.quotes ++ Dph.PoskytnuteSluzby.quotes ++ Dph.KontrolniHlaseni.quotes
+    ++ SocialniPojistne.Osvc.quotes ++ Zdp.PausalniRezim.quotes ++ ZdravotniPojistne.Obzp.quotes ++ Dph.Registrace.quotes ++ Dph.Tuzemsko.quotes ++ Dph.MistoPlneni.quotes ++ Dph.PrijateSluzby.quotes ++ Dph.PoskytnuteSluzby.quotes ++ Dph.KontrolniHlaseni.quotes ++ Dph.Preneseni.quotes
     ++ Zdp.Odpisy.quotes ++ Zdp.Mzdy.quotes ++ Zdp.Dppo.quotes ++ SocialniPojistne.Zamestnanec.quotes ++ ZdravotniPojistne.Zamestnanec.quotes ++ UrazovePojisteni.Zamestnavatel.quotes
     ++ SporeniNaStari.PovinnyPrispevek.quotes
 

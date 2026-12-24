@@ -8,8 +8,7 @@ případy, které závisejí na dalších druzích plnění, a následné souhrn
   období.
 - Do souhrnného hlášení přidat zboží po dokončení [pořízení a dodání zboží v EU](backlog_dph_zbozi.md) včetně přechodu
   čtvrtletního plátce na měsíční hlášení.
-- Do kontrolního hlášení přidat části A.1 a B.1 po dokončení [přenesení daňové povinnosti](backlog_dph_preneseni.md)
-  a příznaky [nedobytných pohledávek](backlog_dph_pohledavky.md).
+- Do kontrolního hlášení přidat příznaky [nedobytných pohledávek](backlog_dph_pohledavky.md).
 - Opravu chybné sazby rozdělit mezi doklady k zálohám a vyúčtování.
 - Ověřit výsledek podle [pokynů k hlášení](https://financnisprava.gov.cz/cs/dane/dane/dan-z-pridane-hodnoty/kontrolni-hlaseni-DPH)
   a v EPO.

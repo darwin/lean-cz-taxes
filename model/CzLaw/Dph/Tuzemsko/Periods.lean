@@ -117,16 +117,17 @@ def correction (rate : Int) (openAmount : Amount) (value : Rat) (decrease : Bool
 
 /-- Ktere radky priznani plneni pouzije. Tuzemske plneni, sluzba podle § 9 odst. 1 od osoby registrovane k dani
 v jinem clenskem state a ostatni sluzby od osoby neusazene v tuzemsku, ze kterych dan priznava prijemce.
+V tuzemskem preneseni danove povinnosti je `assumed` strana prijemce a `transferred` strana dodavatele.
 Posledni dve jsou vlastni sluzby s mistem plneni mimo tuzemsko, vykazane v souhrnnem hlaseni a ostatni. -/
 inductive Scope where
-  | domestic | member | foreign | reported | abroad
+  | domestic | member | foreign | assumed | transferred | reported | abroad
   deriving DecidableEq, Repr
 
-/-- Dan priznava prijemce sluzby. -/
-def Scope.selfAssessed (s : Scope) : Bool := s == .member || s == .foreign
+/-- Dan priznava prijemce plneni. -/
+def Scope.selfAssessed (s : Scope) : Bool := s == .member || s == .foreign || s == .assumed
 
-/-- Vlastni sluzba bez ceske dane. -/
-def Scope.untaxed (s : Scope) : Bool := s == .reported || s == .abroad
+/-- Vlastni plneni, ze ktereho dodavatel ceskou dan nepriznava. -/
+def Scope.untaxed (s : Scope) : Bool := s == .transferred || s == .reported || s == .abroad
 
 /-- Danovy doklad, ze ktereho zaznam vychazi. Priznani ho nepotrebuje, kontrolni hlaseni podle nej zaznamy radi. -/
 structure Paper where
@@ -145,6 +146,8 @@ structure Paper where
   replaces : Option String := none
   /-- Protistrana DIC nema nebo ho nesdelila. -/
   unidentified : Bool := false
+  /-- Kod predmetu plneni v rezimu preneseni danove povinnosti. -/
+  subject : Option String := none
   deriving Repr
 
 structure Record extends Posting where
@@ -159,24 +162,27 @@ structure Record extends Posting where
 
 /-- § 100 a § 101. Radky 1, 2, 40 a 41 tuzemskych plneni, 5 a 6 sluzeb podle § 9 odst. 1 od osoby registrovane
 k dani v jinem clenskem state, 12 a 13 od ostatnich neusazenych osob a 43 a 44 odpoctu dane, kterou priznal prijemce.
-Na radky 21 a 26 patri vlastni sluzby s mistem plneni mimo tuzemsko.
+Na radky 21 a 26 patri vlastni sluzby s mistem plneni mimo tuzemsko. V tuzemskem preneseni ma prijemce radky 10 a 11,
+dodavatel jen hodnotu na radku 25.
 -- MODEL: [vat.lines] vstup pouze s plnym odpoctem, samostatne soucty po sazbach.
 -- Cele koruny podle pokynu k priznani DPHDP3, matematicky po secteni radku. -/
 def line (r : Record) : Nat :=
   let shift := if r.rate == standardRate then 0 else 1
   match r.scope, r.input with
   | .reported, _ => 21
+  | .transferred, _ => 25
   | .abroad, _ => 26
   | .domestic, false => 1 + shift
   | .member, false => 5 + shift
+  | .assumed, false => 10 + shift
   | .foreign, false => 12 + shift
   | .domestic, true => 40 + shift
   | _, true => 43 + shift
 
 /-- Radky dane na vystupu v poradi tiskopisu. -/
-def outputLines : List Nat := [1, 2, 5, 6, 12, 13]
+def outputLines : List Nat := [1, 2, 5, 6, 10, 11, 12, 13]
 /-- Radky hodnoty plneni bez dane v poradi tiskopisu. -/
-def valueLines : List Nat := [21, 26]
+def valueLines : List Nat := [21, 25, 26]
 /-- Radky naroku na odpocet v poradi tiskopisu. -/
 def inputLines : List Nat := [40, 41, 43, 44]
 
@@ -206,14 +212,14 @@ theorem exclusive (rs : List Record) : (balance rs).own = 0 ∨ (balance rs).exc
   simp only [balance, pos]
   omega
 
-/-- Vlastni sluzba s mistem plneni mimo tuzemsko nemeni dan ani odpocet v priznani. -/
+/-- Sluzba s mistem plneni mimo tuzemsko ani plneni v preneseni nemeni dodavateli dan ani odpocet v priznani. -/
 theorem untaxed_neutral (r : Record) (rs : List Record) (h : r.scope.untaxed = true) :
     balance (r :: rs) = balance rs := by
   have known := line_known r
   simp only [h, ite_true, valueLines, List.mem_cons, List.not_mem_nil, or_false] at known
-  have skip (n : Nat) (hn : n ≠ 21 ∧ n ≠ 26) : lineAmount (r :: rs) n = lineAmount rs n := by
+  have skip (n : Nat) (hn : n ≠ 21 ∧ n ≠ 25 ∧ n ≠ 26) : lineAmount (r :: rs) n = lineAmount rs n := by
     have : (line r == n) = false := by
-      rcases known with k | k <;> simp [k] <;> omega
+      rcases known with k | k | k <;> simp [k] <;> omega
     simp [lineAmount, this]
   simp [balance, outputLines, inputLines, skip]
 

@@ -629,7 +629,7 @@ v úvahu jen takové plnění z téhož roku, nejpozději ze dne překročení l
 ### Doklady, odpočet a platby
 
 - Běžné tuzemské prodeje v Kč s doloženým zařazením do sazby a nákupy od jiného plátce. Další pravidla mají
-  [služby přes hranice](#služby-přes-hranice).
+  [služby přes hranice](#služby-přes-hranice) a [přenesení daňové povinnosti](#přenesení-daňové-povinnosti).
   Zda jde o dodání zboží podle § 13, nebo o službu, přebíráme z pole `druh`. Úplata je v penězích. Mimo model je
   použití pro soukromou potřebu a jiné plnění podle § 13 odst. 4 a 6 a § 14 odst. 3 a 4, nepeněžitá úplata, úplata ve
   virtuálním aktivu (základ podle § 36 odst. 6) a poukazy včetně opravy odpočtu podle § 74 odst. 3.
@@ -638,10 +638,10 @@ v úvahu jen takové plnění z téhož roku, nejpozději ze dne překročení l
   a každý součet řádku na koruny. Zaokrouhlení hotovosti patří k úhradě. Při různých sazbách
   zúčtujeme zálohy v původních sazbách a doplatek v sazbě při uskutečnění.
 - Uplatnění plného nároku lze rozložit. Dřívější čerpání je nutné doložit. U přenosu nároku z let 2020 až 2024 rozhoduje
-  tehdejší období. Bez údaje o podání předpokládáme podání po konci období do uplynutí
-  lhůty. Mimo model zůstává poměrný a krácený odpočet, omezení vybraných vozidel, změny nároku
-  při registraci a neuhrazené pohledávky. Nabídka přiznání pokrývá
-  řádky 1, 2, 5, 6, 12, 13, 21, 26, 40, 41, 43, 44, 46 a 62 až 65. Nezahrnuje doplňující řádky majetku ani osvobození.
+  tehdejší období. Bez údaje o podání předpokládáme podání po konci období do uplynutí lhůty. Mimo model zůstává poměrný
+  a krácený odpočet, omezení vybraných vozidel, změny nároku při registraci a neuhrazené pohledávky. Nabídka přiznání
+  pokrývá řádky 1, 2, 5, 6, 10 až 13, 21, 25, 26, 40, 41, 43, 44, 46 a 62 až 65. Nezahrnuje doplňující řádky majetku ani
+  osvobození.
 - Zálohu na nákup, který se neuskuteční a peníze se nevrátí (§ 74 odst. 2), lze opravit jako
   [storno](dph.md#opravy). U zálohy do konce roku 2024 počítáme lhůtu tří let od období dodavatele, ne od
   pozdějšího doručení dokladu, a opravu po ní výpočet odmítne. Pozdější zálohy se do lhůty v podporovaných
@@ -694,12 +694,32 @@ Vstupy · [Služby ze zahraničí](dph.md#služby-ze-zahraničí) · [Služby do
 - V daňové evidenci započteme neodečtenou daň v haléřích do výdajů dnem prvního vypořádání přiznání. Zaplacená částka
   v celých korunách se může o haléře lišit. Kurzové rozdíly v účetnictví firmy neúčtujeme.
 
+### Přenesení daňové povinnosti
+
+Vstupy · [Přenesení daňové povinnosti](dph.md#přenesení-daňové-povinnosti) · Roky 2020 až 2027
+
+- Zatřídění prací podle CZ-CPA a zboží podle celního sazebníku přebíráme ze vstupu, stejně jako plátcovství druhé strany
+  a použití pro ekonomickou činnost. U nemovité věci a zlata předpokládáme, že plnění podléhá dani, u elektřiny, plynu
+  a telekomunikací splněné podmínky nařízení. Shodnou-li se strany důvodně na použití režimu (§ 92a odst. 8), zadejte
+  zatřídění, na kterém se shodly.
+- Za jedno plnění vybraného zboží považujeme položky na jednom daňovém dokladu. Nařízení mluví o celkové částce
+  veškerého dodávaného vybraného zboží. Je-li totéž dodání na více dokladech, přičtěte základ ostatních do
+  `zdanenyZaklad`, i když do přenesení patří také.
+- Zda strany v den zálohy čekaly přenesení, říká vstup. Bez údaje bereme výsledný režim.
+- Zvýšení ceny, kterým vybrané zboží hranici přesáhne, patří do přenesení celé. Vycházíme z
+  [informace GFŘ k letům 2015 a 2016](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace-GFR-k-aplikaci-RPDP-na-vybrana-plneni-v-letech-201.pdf#page=11), zákon ani nařízení to výslovně neuvádí.
+- Kódy předmětu plnění jsou z pokynů ke kontrolnímu hlášení. Zákon je neuvádí, proto nemají citaci.
+- Daň, kterou dodavatel účtoval omylem, neopravujeme. Evidence přijme až doklad ve správném režimu.
+- Krácený a poměrný odpočet příjemce nepočítáme, stejně jako u ostatních nákupů.
+- Nařízení vlády č. 361/2014 Sb. nemá konec platnosti a používáme ho i pro rok 2027. Jeho část stojí na dočasné možnosti
+  z čl. 199a směrnice o DPH, kterou [směrnice (EU) 2026/2653](https://eur-lex.europa.eu/eli/dir/2026/2653/oj/ces) prodloužila do konce roku 2030.
+
 ### Kontrolní hlášení
 
 Vstupy · [Kontrolní hlášení](dph.md#kontrolní-hlášení) · Roky 2020 až 2027
 
-- Hlášení obsahuje části A.2, A.4, A.5, B.2 a B.3. Tuzemské přenesení daňové povinnosti (A.1 a B.1), investiční zlato
-  (A.3) a pořízení zboží z EU evidence nezná, takové doklady doplňte ručně.
+- Hlášení neobsahuje část A.3 pro osvobozené investiční zlato ani pořízení zboží z EU v části A.2. Evidence taková
+  plnění nezná, doplňte je ručně.
 - Hranici 10 000 Kč zákon neuvádí. Je v pokynech k tiskopisu 25 5564, které tvoří přílohu vyhlášky č. 457/2020 Sb.
   Otevřená data e-Sbírky text přílohy neobsahují, hranici proto dokládají
   [odpovědi Finanční správy](../validation/priklady/fs-kontrolni-hlaseni-dotazy.json), ne citace.

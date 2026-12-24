@@ -3,6 +3,10 @@
   "prikaz": "dph",
   "radky": {
     "1.A4.1.celkem": {"nazev": "1. hlášení, A.4, řádek 1, včetně daně", "model": "kontrolniHlaseni[0].casti.A4[0].celkem"},
+    "1.A1.1.zaklad": {"nazev": "1. hlášení, A.1, řádek 1, základ", "model": "kontrolniHlaseni[0].casti.A1[0].zaklad"},
+    "1.A4.1.zaklad": {"nazev": "1. hlášení, A.4, řádek 1, základ", "model": "kontrolniHlaseni[0].casti.A4[0].sazby.1.zaklad"},
+    "1.A4.1.dan": {"nazev": "1. hlášení, A.4, řádek 1, daň", "model": "kontrolniHlaseni[0].casti.A4[0].sazby.1.dan"},
+    "1.B1.1.zaklad": {"nazev": "1. hlášení, B.1, řádek 1, základ", "model": "kontrolniHlaseni[0].casti.B1[0].sazby.1.zaklad"},
     "1.A5.celkem": {"nazev": "1. hlášení, A.5, včetně daně", "model": "kontrolniHlaseni[0].casti.A5.celkem"},
     "1.B3.celkem": {"nazev": "1. hlášení, B.3, včetně daně", "model": "kontrolniHlaseni[0].casti.B3.celkem"},
     "2.A4.1.celkem": {"nazev": "2. hlášení, A.4, řádek 1, včetně daně", "model": "kontrolniHlaseni[1].casti.A4[0].celkem"},
@@ -58,6 +62,16 @@
       "srovnatelnost": "Zařazení do částí, hranice i lhůta pěti pracovních dnů platí beze změny od roku 2016, stejně je popisuje metodická informace platná od 1. 1. 2024. Model začíná rokem 2020, případ proto posouváme při zachování měsíců.",
       "vstup": {"rok": 2026, "platceOd": "2023-01-01", "prodeje": [{"id": "poplatky", "datum": "2026-03-10", "druh": "sluzba", "sazba": 21, "zarazeni": "Zvolené zařazení", "puvod": "Doklad z dotazu", "cena": 3000, "sDani": true, "dic": "CZ12345678", "cisloDokladu": "1"}, {"id": "najem", "datum": "2026-03-10", "druh": "sluzba", "rezim": "osvobozenoObrat", "zarazeni": "Nájem bez daně", "puvod": "Doklad z dotazu", "cena": 22000, "sDani": false, "dic": "CZ12345678", "cisloDokladu": "1"}]},
       "hodnoty": {"1.A4.1.celkem": 3000}
+    },
+    {
+      "nazev": "III/5: přenesení 8 000 Kč a běžné plnění 5 000 Kč na jednom dokladu",
+      "popis": "O zařazení běžné části rozhoduje celý doklad. Dodavatel a odběratel jsou v jedné evidenci, protože se jejich části hlášení nepřekrývají. Druh plnění, DIČ, číslo dokladu, dny a začátek plátcovství jsou zvolené.",
+      "obdobi": 2016,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "srovnatelnost": "Zařazení do částí, hranice i lhůta pěti pracovních dnů platí beze změny od roku 2016, stejně je popisuje metodická informace platná od 1. 1. 2024. Model začíná rokem 2020, případ proto posouváme při zachování měsíců.",
+      "vstup": {"rok": 2026, "platceOd": "2023-01-01", "prodeje": [{"id": "prace", "datum": "2026-03-10", "sazba": 21, "druh": "dilo", "zarazeni": "Zvolené zařazení", "puvod": "Doklad z dotazu", "sDani": false, "dic": "CZ12345678", "cisloDokladu": "1", "cena": 8000, "preneseni": "stavebniPrace", "ekonomickaCinnost": true, "odberatelPlatce": true}, {"id": "zbozi", "datum": "2026-03-10", "sazba": 21, "druh": "dilo", "zarazeni": "Zvolené zařazení", "puvod": "Doklad z dotazu", "sDani": false, "dic": "CZ12345678", "cisloDokladu": "1", "cena": 5000}], "nakupy": [{"id": "prijatePrace", "datum": "2026-03-10", "sazba": 21, "doruceno": "2026-03-10", "ucel": "plny", "dic": "CZ87654321", "cisloDokladu": "1", "zaklad": 8000, "preneseni": "stavebniPrace", "ekonomickaCinnost": true, "dodavatelPlatce": true}, {"id": "prijateZbozi", "datum": "2026-03-10", "sazba": 21, "doruceno": "2026-03-10", "ucel": "plny", "dic": "CZ87654321", "cisloDokladu": "1", "zaklad": 5000, "dan": 1050, "uplatneni": [{"obdobi": "2026-03-31", "castka": 1050}]}]},
+      "hodnoty": {"1.A1.1.zaklad": 8000, "1.A4.1.zaklad": 5000, "1.A4.1.dan": 1050, "1.B1.1.zaklad": 8000, "1.B2.1.zaklad": 5000, "1.B2.1.dan": 1050}
     },
     {
       "nazev": "III/6: doklad přesně za 10 000 Kč",
@@ -194,6 +208,6 @@
   "mimoModel": [
     {"nazev": "VI/3 b) a c): odpočet včetně záporného vyúčtování", "duvod": "Evidence přijme přeplatek jen jako opravu nákupu, ne jako samostatný doklad se záporným základem."},
     {"nazev": "X/3: storno interního řádku v březnovém hlášení", "duvod": "Model sestaví následné hlášení, které odpověď uvádí jako druhou možnost. Jako den opravy ponechá 23. únor, protože od 1. 4. 2019 se uvádí den z opravného dokladu."},
-    {"nazev": "XI/2 a oddíly o přenesení daňové povinnosti", "duvod": "Části A.1 a B.1 model nesestavuje."}
+    {"nazev": "XI/2: daň chybně účtovaná místo přenesení daňové povinnosti", "duvod": "Evidence vyžaduje doklad ve správném režimu a změnu režimu mezi dvěma hlášeními nesleduje."}
   ]
 }

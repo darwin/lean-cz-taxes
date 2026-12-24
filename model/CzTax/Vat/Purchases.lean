@@ -3,10 +3,10 @@ import CzTax.Vat.Sales
 namespace CzTax.Vat
 
 open Lean (Json toJson)
-open Std.Time CzLaw.Dph.Tuzemsko CzLaw.Dph.MistoPlneni CzLaw.Dph.PrijateSluzby
+open Std.Time CzLaw.Dph CzLaw.Dph.Tuzemsko CzLaw.Dph.MistoPlneni CzLaw.Dph.PrijateSluzby
 
-/-- Zauctovany nakup od osoby neusazene v tuzemsku. Bez ceske dane nema radek priznani. -/
-structure Foreign where
+/-- Zauctovany nakup, ze ktereho dan priznava prijemce. Sluzba z ciziny bez ceske dane nema radek priznani. -/
+structure Assessed where
   scope : Option Scope
   events : List Event
 
@@ -22,42 +22,74 @@ structure Purchase where
   capital : Bool
   entries : List Record
   details : Json
-  foreign : Option Foreign := none
+  assessed : Option Assessed := none
   /-- Dan z prijate sluzby bez odpoctu podle priznani, ve kterych ji prijemce odvadi. -/
   dues : List (Period × Rat) := []
   number : Option String := none
   /-- DIC dodavatele. -/
   partner : Option String := none
   paper : Paper := {}
+  /-- Zaklad vybraneho zbozi pod hranici pro preneseni. -/
+  under : Option Rat := none
 
 def Purchase.cost (p : Purchase) : Rat := p.amount.gross - p.entitlement
 
 def purchaseKeys := ["id", "datum", "vystaveno", "doruceno", "zaklad", "dan", "sazba", "ucel",
-  "uplatneni", "zaplaceno", "majetek", "puvodneCtvrtletne", "dodavatel", "urcite", "platby", "dic", "cisloDokladu"] ++ crossKeys
+  "uplatneni", "zaplaceno", "majetek", "puvodneCtvrtletne", "dodavatel", "urcite", "platby", "dic", "cisloDokladu", "dodavatelPlatce"] ++ crossKeys ++ reverseKeys
 
-/-- Nakup od osoby neusazene v tuzemsku pred tim, nez vime, kdo z nej priznava dan. -/
+/-- Nakup, u ktereho dan nepriznava dodavatel, pred tim, nez vime, kdo ji priznava za prijemce. -/
 structure Incoming where
-  supplier : Supplier
-  rule : Rule
-  exempt : Bool
-  place : Territory
+  /-- Skupina radku priznani. Sluzba s mistem plneni v cizine a osvobozena sluzba ceskou dan nemaji. -/
+  scope : Option Scope
+  /-- Misto plneni sluzby od osoby neusazene v tuzemsku. Tuzemske preneseni ho nema. -/
+  place : Option Territory
+  /-- Dodavatel nema DIC v jinem clenskem state. -/
+  unidentified : Bool
   terms : Terms
-  /-- DIC dodavatele z jineho clenskeho statu. -/
+  /-- DIC dodavatele. -/
   partner : Option String
+  reverse : Option Reverse := none
 
-/-- Dan priznava prijemce jen ze sluzby s mistem plneni v tuzemsku, ktera neni osvobozena. -/
-def Incoming.taxed (x : Incoming) : Bool := x.place == .domestic && !x.exempt
+def Incoming.taxed (x : Incoming) : Bool := x.scope.isSome
 
-/-- § 6h: sluzba zdarma neni zdanitelnym plnenim, a identifikovanou osobu proto nezalozi. -/
+/-- § 6h: sluzba zdarma neni zdanitelnym plnenim, a identifikovanou osobu proto nezalozi. Preneseni se tyka jen platcu. -/
 def Incoming.status (x : Incoming) : Option PlainDate :=
-  if x.taxed && x.terms.service.value != 0 then some (statusDay x.terms.service) else none
+  if x.place.isSome && x.taxed && x.terms.service.value != 0 then some (statusDay x.terms.service) else none
 
-/-- Tuzemsky nakup vrati none. -/
-def incoming (a : InputObj) : Except String (Option Incoming) := do
+/-- Kdo dan z nakupu uctuje nebo priznava. -/
+inductive Source where
+  /-- Dodavatel. Podklady pro preneseni ma jen nakup, u ktereho se o nem rozhodovalo. -/
+  | supplier (reverse : Option Reverse)
+  | recipient (x : Incoming)
+
+def purchaseOffered (a : InputObj) : Except String (Option Offered) := do
+  if (← supplier a) != .domestic then
+    forbid a ("dodavatelPlatce" :: reverseKeys) "přenesení daňové povinnosti se týká jen tuzemského dodavatele"
+    return none
+  let some r ← reverse a "dodavatelPlatce" | return none
+  let key := paperKey true (← czechVatId a) (← documentNumber a) (← requiredText a "id")
+  return some ⟨key, r, ← requiredMoney a "zaklad"⟩
+
+/-- § 92a odst. 1: v preneseni vznika dan prijemci jen ke dni uskutecneni. -/
+private def assumed (a : InputObj) (date : PlainDate) (r : Reverse) : Except String Incoming := do
+  if (← centAmount a "dan") != 0 then
+    throw s!"{a.path}.dan: daň přiznává odběratel a dodavatel ji účtovat neměl. Vyžádejte si opravený doklad"
+  let value ← requiredMoney a "zaklad"
+  let service : Service := { date, value, rate := ← rate date a, number := ← documentNumber a }
+  let paid := (← optionalDate a "zaplaceno").toList.map (·, value)
+  return { scope := some .assumed, place := none, unidentified := false, partner := ← czechVatId a, reverse := some r
+           terms := ⟨service, paid, (paid.map (·.2)).sum, none, none, []⟩ }
+
+/-- `offered` jsou podklady vsech nakupu, protoze o hranici rozhoduje cely doklad. -/
+def incoming (payer : Option PlainDate) (offered : List Offered) (a : InputObj) : Except String Source := do
   let origin ← supplier a
   if origin == .domestic then
     forbid a (["urcite", "platby"] ++ crossKeys) "pole patří jen k dodavateli neusazenému v tuzemsku"
-    return none
+    let some own ← purchaseOffered a | return .supplier none
+    let date ← requiredDate a "datum"
+    let r := own.reverse.settle (active payer date) offered own.key
+    if r.applies date then return .recipient (← assumed a date r)
+    return .supplier (some r)
   let what ← subject a
   -- Prijemcem je tuzemska osoba, obecne pravidlo proto vede do tuzemska.
   let site ← territory a what .domestic
@@ -76,7 +108,8 @@ def incoming (a : InputObj) : Except String (Option Incoming) := do
   let certain ← if taxed && paid.any (day · < day supply) then requiredFlag a "urcite" else flag a "urcite"
   let value ← requiredMoney a "zaklad"
   let terms ← terms a supply value taxed taxed (taxed && rule == .recipient) (paid.map (·, certain))
-  return some ⟨origin, rule, exempt, site, terms, partner⟩
+  return .recipient { scope := if taxed then some (scope origin rule) else none, place := some site
+                      unidentified := origin != .registered, terms, partner }
 
 structure Claim where
   path : String
@@ -133,8 +166,17 @@ private def purchaseJson (p : Purchase) (purpose status : String) (issued doc pa
     ("zaplaceno", dateJson paid), ("uplatneni", toJson ((p.entries.filter (·.input)).map recordJson))] ++
     identityJson p.number p.partner
 
-def domesticPurchase (r : Regime) (start : Option PlainDate) (atDate : PlainDate) (a : InputObj) :
-    Except String Purchase := do
+/-- Kdyz se preneseni nepouzije, ma dan na dokladu platce a nema ji neplatce. -/
+private def supplierTax (a : InputObj) (d : PlainDate) (amount : Amount) (purpose : String) (r : Reverse) : Except String Unit := do
+  if r.partner && amount.tax == 0 && amount.base > 0 then
+    throw s!"{a.path}.dan: daň měl účtovat dodavatel. {r.reason d}. Vyžádejte si opravený doklad"
+  if !r.partner && amount.tax != 0 then
+    throw s!"{a.path}.dodavatelPlatce: neplátce daň účtovat nemůže, ověřte dodavatele i doklad"
+  if given a "ekonomickaCinnost" && !r.supply.acting && purpose == "plny" then
+    throw s!"{a.path}.ucel: plný odpočet vyžaduje použití pro ekonomickou činnost"
+
+def domesticPurchase (r : Regime) (start : Option PlainDate) (atDate : PlainDate) (a : InputObj)
+    (transfer : Option Reverse := none) : Except String Purchase := do
   let id ← requiredText a "id"
   let d ← requiredDate a "datum"
   if d.year.toInt < 2020 || d.year.toInt > 2027 then throw s!"{a.path}.datum: podporujeme nároky od roku 2020 do 2027"
@@ -145,9 +187,12 @@ def domesticPurchase (r : Regime) (start : Option PlainDate) (atDate : PlainDate
   let number ← documentNumber a
   let paper : Paper := { key := paperKey true partner number id, taxDay := some d, received := doc }
   let n ← rate d a
-  let amount : Amount := ⟨← requiredMoney a "zaklad", ← requiredMoney a "dan"⟩
+  -- Chybejici dan u nakupu s podklady pro preneseni vysvetli `supplierTax`.
+  let tax ← if transfer.isSome then centAmount a "dan" else requiredMoney a "dan"
+  let amount : Amount := ⟨← requiredMoney a "zaklad", tax⟩
   let computed := cents (price n false amount.base 0 0).tax
   let purpose ← purposeOf a
+  transfer.forM (supplierTax a d amount purpose)
   let approved := entitlement start d (purpose == "plny") computed amount.tax
   let earliest := doc.map (later d)
   let current := d.year.toInt == r.year
@@ -179,12 +224,13 @@ def domesticPurchase (r : Regime) (start : Option PlainDate) (atDate : PlainDate
     { p with start := later p.start (start.getD p.start) }
   let result : Purchase := {
     id, date := d, rate := n, amount, entitlement := approved, used := claimed, capital := ← flag a "majetek"
-    payments := paid.toList.map (·, amount.gross), entries := records, details := .null, number, partner, paper }
+    payments := paid.toList.map (·, amount.gross), entries := records, details := .null, number, partner, paper
+    under := transfer.bind (·.under d) }
   let last (q : Bool) := if approved > 0 then Json.mkObj (periodFields (latestPeriod limit q)) else .null
   let details := purchaseJson result purpose status issued doc paid first ++ [
     ("lhuta", dateJson (if approved > 0 then some limit else none)), ("posledniMesic", last false),
-    ("posledniCtvrtleti", last true)] ++
-    (if !given a "dodavatel" && amount.tax == 0 && amount.base > 0 then
+    ("posledniCtvrtleti", last true)] ++ reverseJson transfer d ++
+    (if !given a "dodavatel" && transfer.isNone && amount.tax == 0 && amount.base > 0 then
       [("predpoklad", toJson "Nákup bez daně počítáme jako tuzemský od neplátce. Ověřte dodavatele a doplňte pole dodavatel.")]
     else [])
   return { result with details := Json.mkObj details }
@@ -211,7 +257,7 @@ def servicePurchase (r : Regime) (who : Identity) (a : InputObj) (x : Incoming) 
   if given a "puvodneCtvrtletne" && events.all (fun e => e.date.year.toInt == r.year && quarterlyAt r e.date != original) then
     throw s!"{a.path}.puvodneCtvrtletne: nesouhlasí s režimem evidence"
   let quarter := periodLength r original
-  let lines := scope x.supplier x.rule
+  let lines := x.scope.getD .foreign
   let granted (e : Event) := entitlement who.payer e.date (x.taxed && purpose == "plny") e.amount.tax e.amount.tax
   let approved := (events.map granted).sum
   let claims ← claimRows r a ((events.head?.map (·.date)).getD supply) original
@@ -219,6 +265,7 @@ def servicePurchase (r : Regime) (who : Identity) (a : InputObj) (x : Incoming) 
     if !x.taxed then throw s!"{a.path}.uplatneni: z nákupu bez české daně není co odečíst"
     if events.all (!active who.payer ·.date) then
       throw s!"{a.path}.uplatneni: daň přiznává identifikovaná osoba, a ta nárok na odpočet nemá"
+  let subject := x.reverse.map (Preneseni.code ·.supply)
   let mut pool := events.map fun e => (e, (0 : Rat))
   let mut records : List Record := []
   for c in claims do
@@ -241,7 +288,7 @@ def servicePurchase (r : Regime) (who : Identity) (a : InputObj) (x : Incoming) 
   let own : List Record := if !x.taxed then [] else events.zipIdx.map fun (e, i) =>
     { date := e.date, rate := e.rate, amount := e.amount, id, scope := lines, number := e.number, partner := x.partner
       paper := { key := paperKey true x.partner e.number (if e.cause == .completion then id else s!"{id}/{i}"), received := doc
-                 unidentified := x.supplier != .registered }
+                 unidentified := x.unidentified, subject }
       source := if e.cause == .completion then "samovymereni" else causeCode e.cause }
   let dues := events.filterMap fun e => do
     guard (x.taxed && e.amount.tax > granted e)
@@ -250,17 +297,18 @@ def servicePurchase (r : Regime) (who : Identity) (a : InputObj) (x : Incoming) 
   let result : Purchase := {
     id, date := supply, rate := x.terms.service.rate, amount := eventsTotal events, entitlement := approved, used := claimed
     payments := x.terms.payments, capital := ← flag a "majetek", entries := own ++ records, details := .null, dues
-    foreign := some ⟨if x.taxed then some lines else none, events⟩
-    number := x.terms.service.number, partner := x.partner, paper := { unidentified := x.supplier != .registered } }
+    assessed := some ⟨x.scope, events⟩
+    number := x.terms.service.number, partner := x.partner
+    paper := { key := paperKey true x.partner x.terms.service.number id, unidentified := x.unidentified, subject } }
   let first := (events.find? (0 < granted ·)).bind fun e => who.filing quarter e.date
   let taxes := own.map fun e => (recordJson e).setObjVal! "priznava" (toJson (who.role e.date)) |>.setObjVal! "obdobi"
     (toJson ((who.filing quarter e.date).map fun p => Json.mkObj (periodFields p)))
   let details := purchaseJson result purpose status issued doc paid first ++ [
     ("lhuta", .null), ("posledniMesic", .null), ("posledniCtvrtleti", .null),
-    ("dodavatel", a.field "dodavatel" .null), ("plneni", a.field "plneni" .null), ("mistoPlneni", toJson (territoryCode x.place)),
     ("neodpoctenaDan", money (result.amount.tax - approved)), ("udalosti", toJson taxes),
     ("platby", toJson (x.terms.payments.map fun (d, v) => Json.mkObj [("datum", toJson (toString d)), ("castka", money v)]))] ++
-    x.terms.currencyFields x.terms.service.value
+    (x.place.elim [] fun site => [("dodavatel", a.field "dodavatel" .null), ("plneni", a.field "plneni" .null),
+      ("mistoPlneni", toJson (territoryCode site))]) ++ reverseJson x.reverse supply ++ x.terms.currencyFields x.terms.service.value
   return { result with details := Json.mkObj details }
 
 end CzTax.Vat

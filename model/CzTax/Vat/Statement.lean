@@ -14,7 +14,7 @@ open Lean (Json toJson)
 open Std.Time CzLaw.Dph.Tuzemsko CzLaw.Dph.KontrolniHlaseni
 
 def partCode : Part → String
-  | .a2 => "A2" | .a4 => "A4" | .a5 => "A5" | .b2 => "B2" | .b3 => "B3"
+  | .a1 => "A1" | .a2 => "A2" | .a4 => "A4" | .a5 => "A5" | .b1 => "B1" | .b2 => "B2" | .b3 => "B3"
 
 /-- Den, podle ktereho zaznam patri do hlaseni. Mesic odpoctu ve ctvrtletnim priznani zna jen zadani. -/
 def statementDay (legal : Bool) (r : Record) : PlainDate := if legal then r.paper.claimed.getD r.date else r.date
@@ -37,13 +37,18 @@ def papers (bills : List Bill) (purchases : List Purchase) (changes : List Adjus
       [{ date := b.sale.point, rate := 0, amount := b.amount, source := "", id := b.sale.id
          partner := b.sale.partner, paper := b.sale.paper }]
     else b.entries
-  let received := (purchases.filter (·.foreign.isNone)).map fun p =>
-    { date := p.date, rate := p.rate, amount := p.amount, source := "", id := p.id, paper := p.paper }
-  issued ++ received ++ changes.flatMap (·.entries.filter (·.scope == .domestic))
+  let received := (purchases.filter (·.assessed.all (·.scope == some .assumed))).map fun p =>
+    -- Na dokladu v preneseni dan neni, doplnuje ji az odberatel.
+    { date := p.date, rate := p.rate, amount := if p.assessed.isSome then ⟨p.amount.base, 0⟩ else p.amount, source := ""
+      id := p.id, paper := p.paper }
+  issued ++ received ++ (changes.flatMap (·.entries)).filterMap fun r => match r.scope with
+    | .domestic | .transferred => some r
+    | .assumed => if r.input then none else some { r with amount := ⟨r.amount.base, 0⟩ }
+    | _ => none
 
 /-- Pole evidence, ktere je potreba doplnit. DIC se dopisuje k puvodnimu dokladu, cislo k tomu, ktery ho nese. -/
 private def missing (row : Record) (part : Part) : List Json :=
-  let table := if row.input || part == .a2 then "nakupy" else "prodeje"
+  let table := if row.input || part == .a2 || part == .b1 then "nakupy" else "prodeje"
   let own := row.original.elim s!"{table}.{row.id}" fun _ => s!"opravy.{row.id}"
   let number := if row.source == "zaloha" then s!"{own}.platby.cisloDokladu" else s!"{own}.cisloDokladu"
   let field (path : String) := Json.mkObj [("pole", toJson path), ("den", toJson (toString row.date))]
@@ -53,14 +58,16 @@ private def missing (row : Record) (part : Part) : List Json :=
 
 private def pair (x : Amount) : Json := Json.mkObj [("zaklad", money x.base), ("dan", money x.tax)]
 
+private def documents (rs : List Record) : String × Json := ("doklady", toJson (rs.map (·.id)).eraseDups)
+
 /-- Zaklad a dan po sloupcich tiskopisu, soucet s dani a pouzite doklady. -/
 private def totals (rs : List Record) : List (String × Json) :=
   let columns := [1, 2, 3].filterMap fun n =>
     let x := sum ((rs.filter (column ·.rate == n)).map (·.amount))
     if x.base == 0 && x.tax == 0 then none else some (toString n, pair x)
-  [("sazby", Json.mkObj columns), ("celkem", money (rs.map (·.amount.gross)).sum), ("doklady", toJson (rs.map (·.id)).eraseDups)]
+  [("sazby", Json.mkObj columns), ("celkem", money (rs.map (·.amount.gross)).sum), documents rs]
 
-/-- Samostatny radek: jeden doklad a jeden kalendarni mesic.
+/-- Samostatny radek: jeden doklad a jeden kalendarni mesic, v preneseni i jeden predmet plneni.
 -- MODEL: [vat.statement-row] zaznamy se stejnym cislem v jednom mesici povazujeme za souhrnny doklad a uvedeme posledni
 -- den. Kalendar plateb ma radek za kazdy mesic, dve splatky v jednom mesici evidence do dvou radku nerozdeli. -/
 private def rowOf (part : Part) (rs : List Record) : Option (Json × List Json) := do
@@ -68,7 +75,8 @@ private def rowOf (part : Part) (rs : List Record) : Option (Json × List Json) 
   let last := rs.foldl (fun d r => later d (r.paper.taxDay.getD r.date)) (head.paper.taxDay.getD head.date)
   let gaps := (rs.flatMap (missing · part)).foldl (fun known x => if known.contains x then known else known ++ [x]) []
   return (Json.mkObj ([("dic", toJson head.partner), ("cisloDokladu", toJson head.number), ("den", toJson (toString last))] ++
-    totals rs ++ (if head.source == "interni" then [("interniCislo", toJson true)] else [])), gaps)
+    (if part == .a1 then [("zaklad", money (rs.map (·.amount.base)).sum), documents rs] else totals rs) ++
+    head.paper.subject.toList.map (fun k => ("kodPredmetu", toJson k)) ++ (if head.source == "interni" then [("interniCislo", toJson true)] else [])), gaps)
 
 /-- Obsah hlaseni za jedno obdobi podle stavu ke dni `today`. -/
 def content (today : PlainDate) (whole own : List Record) : List (String × Json) :=
@@ -78,7 +86,7 @@ def content (today : PlainDate) (whole own : List Record) : List (String × Json
     let r := if awaiting today r then
         { r with number := some r.id, source := "interni", paper := { r.paper with taxDay := r.paper.interim } } else r
     (part r ((whole.filter (·.paper.key == r.paper.key)).map (·.amount.gross)).sum, r)
-  let month (r : Record) := let d := r.paper.taxDay.getD r.date; (d.year.toInt, d.month.val)
+  let month (r : Record) := let d := r.paper.taxDay.getD r.date; (d.year.toInt, d.month.val, r.paper.subject)
   let detail (p : Part) :=
     let mine := (rows.filter (·.1 == p)).map (·.2)
     let groups := (mine.map fun r => (r.paper.key, month r)).eraseDups.filterMap fun k =>
@@ -87,7 +95,7 @@ def content (today : PlainDate) (whole own : List Record) : List (String × Json
   let summed (p : Part) :=
     let mine := (rows.filter (·.1 == p)).map (·.2)
     if mine.isEmpty then [] else [(partCode p, Json.mkObj (totals mine), [])]
-  let parts := detail .a2 ++ detail .a4 ++ summed .a5 ++ detail .b2 ++ summed .b3
+  let parts := detail .a1 ++ detail .a2 ++ detail .a4 ++ summed .a5 ++ detail .b1 ++ detail .b2 ++ summed .b3
   let records := rows.map (·.2)
   -- Chybu opravuje jediny zaznam. Mezi doklady k zaloham a vyuctovani ho nerozdelime, ani dve opravy jednoho dokladu.
   let shared (r : Record) := r.paper.replaces.all fun k =>
@@ -96,10 +104,11 @@ def content (today : PlainDate) (whole own : List Record) : List (String × Json
   let gaps := parts.flatMap (·.2.2) ++ split.map fun (id, date) => Json.mkObj [
     ("pole", toJson s!"opravy.{id}"), ("den", toJson (toString date)),
     ("zprava", toJson "opravu chyby rozdělte v hlášení mezi jednotlivé doklady ručně")]
-  let control := (outputLines ++ inputLines).filterMap fun n =>
+  let control := (outputLines ++ valueLines ++ inputLines).filterMap fun n =>
     if !records.any (line · == n) then none else
       let x := lineAmount records n
-      if x.base == 0 && x.tax == 0 then none else some (toString n, pair x)
+      if x.base == 0 && x.tax == 0 then none
+      else some (toString n, if valueLines.contains n then Json.mkObj [("zaklad", money x.base)] else pair x)
   [("casti", Json.mkObj (parts.map fun (k, v, _) => (k, v))), ("kontrolniRadky", Json.mkObj control),
     ("uplne", toJson gaps.isEmpty), ("chybi", toJson gaps)]
 

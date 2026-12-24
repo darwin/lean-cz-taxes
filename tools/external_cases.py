@@ -306,7 +306,9 @@ def evaluate(command, cases):
             if data.get("prodeje"):
                 rules += " included price taxPoint advances settle remaining"
             foreign = [x for x in data.get("nakupy", []) if x.get("dodavatel", "tuzemsky") != "tuzemsky"]
-            domestic = [x for x in data.get("nakupy", []) if x not in foreign]
+            transferred = [x for x in data.get("prodeje", []) + data.get("nakupy", []) if "preneseni" in x]
+            assumed = [x for x in data.get("nakupy", []) if x in transferred and not x.get("dan")]
+            domestic = [x for x in data.get("nakupy", []) if x not in foreign + assumed]
             if data.get("nakupy"):
                 rules += " entitlement"
             if domestic:
@@ -333,6 +335,12 @@ def evaluate(command, cases):
                                    ("CzLaw.Dph.PoskytnuteSluzby.", "identifies reported declares ownYearEnds ownScope")])
                 if any("dic" in x for x in abroad):
                     declared |= names([("CzLaw.Dph.PoskytnuteSluzby.", "reportPeriod reportTotal")])
+            if transferred:
+                declared |= names([("CzLaw.Dph.Preneseni.", "selected selectedLimit obstacle settlement")])
+            if any(x.get("uplatneni") for x in assumed):
+                declared.add("CzLaw.Dph.PrijateSluzby.claimable")
+            if {x["puvodni"] for x in data.get("opravy", [])} & {x["id"] for x in assumed}:
+                declared.add("CzLaw.Dph.PrijateSluzby.ownCorrection")
             if data.get("ctvrtletne"):
                 rules += " quarterLimit2024 admissible" if data["rok"] <= 2024 else " quarterLimit admissible"
             declared |= names([("CzLaw.Dph.Tuzemsko.", rules)])

@@ -84,11 +84,11 @@
     "nakladyKontraktu": {"povinne": ["id", "udalost"], "sloupce": ["ucet", "den", "mena", "kurz", "jednotek", "castka", "castkaKc", "metodaKurzu"], "rodic": "kontrakty"},
     "udalosti": {"povinne": ["id"], "sloupce": ["ucet", "druh", "den", "mena", "kurz", "jednotek", "castka", "castkaKc", "statZdroje", "srazka", "srazkaKc", "sazbaSmlouvy", "prostyZapocet", "prodanaCast", "primeNabyti", "prirazeno", "bezPoplatku", "trzniHodnota2024", "nakup.den", "nakup.mena", "nakup.kurz", "nakup.jednotek", "nakup.castka", "nakup.castkaKc", "nakup.metodaKurzu", "nakup.ucet"]},
     "poplatky": {"povinne": ["id", "prodej"], "sloupce": ["ucet", "den", "mena", "kurz", "jednotek", "castka", "castkaKc", "metodaKurzu"], "rodic": "udalosti"},
-    "prodeje": {"povinne": ["id"], "sloupce": ["druh", "datum", "vystaveno", "smluvniDen", "rezim", "mimoradnyProdejMajetku", "sazba", "zarazeni", "puvod", "cena", "sDani", "vedlejsi", "sleva", "odberatel", "dic", "bezDic", "cisloDokladu", "plneni", "misto", "zahajeni", "mena", "jednotek", "kurz", "denKurzu", "kurzPodlePredpisu"]},
-    "nakupy": {"povinne": ["id"], "sloupce": ["datum", "vystaveno", "doruceno", "zaklad", "dan", "sazba", "ucel", "zaplaceno", "majetek", "puvodneCtvrtletne", "dodavatel", "dic", "cisloDokladu", "plneni", "urcite", "misto", "zahajeni", "mena", "jednotek", "kurz", "denKurzu", "kurzPodlePredpisu"]},
+    "prodeje": {"povinne": ["id"], "sloupce": ["druh", "datum", "vystaveno", "smluvniDen", "rezim", "mimoradnyProdejMajetku", "sazba", "zarazeni", "puvod", "cena", "sDani", "vedlejsi", "sleva", "odberatel", "dic", "bezDic", "cisloDokladu", "plneni", "misto", "zahajeni", "mena", "jednotek", "kurz", "denKurzu", "kurzPodlePredpisu", "preneseni", "odberatelPlatce", "ekonomickaCinnost", "nucenyProdej", "dohodaPreneseni", "zdanenyZaklad"]},
+    "nakupy": {"povinne": ["id"], "sloupce": ["datum", "vystaveno", "doruceno", "zaklad", "dan", "sazba", "ucel", "zaplaceno", "majetek", "puvodneCtvrtletne", "dodavatel", "dic", "cisloDokladu", "plneni", "urcite", "misto", "zahajeni", "mena", "jednotek", "kurz", "denKurzu", "kurzPodlePredpisu", "preneseni", "dodavatelPlatce", "ekonomickaCinnost", "nucenyProdej", "dohodaPreneseni", "zdanenyZaklad"]},
     "opravy": {"povinne": ["id"], "sloupce": ["puvodni", "cisloDokladu", "duvod", "datum", "zaklad", "vystaveno", "usili", "zjisteno", "doruceno", "spravnaSazba", "zaplaceno", "protistranaCtvrtletne", "puvodneCtvrtletne"]},
     "vyporadani": {"povinne": ["id"], "sloupce": ["obdobi", "datum", "odvod", "vratka"]},
-    "platby": {"povinne": ["id"], "praveJeden": ["prodej", "nakup"], "sloupce": ["datum", "castka", "urcite", "sazba", "cisloDokladu", "castkaKc", "kurz", "denKurzu", "kurzPodlePredpisu"], "rodic": ["prodeje", "nakupy"]},
+    "platby": {"povinne": ["id"], "praveJeden": ["prodej", "nakup"], "sloupce": ["datum", "castka", "urcite", "sazba", "cisloDokladu", "castkaKc", "kurz", "denKurzu", "kurzPodlePredpisu", "ocekavanoPreneseni"], "rodic": ["prodeje", "nakupy"]},
     "uplatneni": {"povinne": ["id", "nakup"], "sloupce": ["obdobi", "castka", "podano", "ctvrtletne"], "rodic": "nakupy"}
   },
   "skupiny": {
@@ -1354,7 +1354,13 @@
         "jednotek": {"typ": "kladne", "vychozi": 1, "vyzaduje": ["mena"], "popis": "Počet jednotek měny za uvedený kurz."},
         "kurz": {"typ": "kotace", "priVynechani": "Nezadáno.", "vyzaduje": ["denKurzu"], "popis": "Povinné u dokladu v cizí měně, když se kurzem dokladu přepočítává neuhrazená část."},
         "denKurzu": {"typ": "datum", "priVynechani": "Nezadáno.", "vyzaduje": ["kurz"], "popis": "Den vyhlášení kurzu ČNB nebo ECB, poslední do dne povinnosti."},
-        "kurzPodlePredpisu": {"typ": "priznak", "vychozi": false, "vyzaduje": ["kurz"], "popis": "Kurz jiného dne, tedy pevný podle vnitřního předpisu nebo měsíční u měny bez denního kurzu."}
+        "kurzPodlePredpisu": {"typ": "priznak", "vychozi": false, "vyzaduje": ["kurz"], "popis": "Kurz jiného dne, tedy pevný podle vnitřního předpisu nebo měsíční u měny bez denního kurzu."},
+        "preneseni": {"typ": "text", "hodnoty": ["zlato", "zprostredkovaniZlata", "nemovitaVec", "stavebniPrace", "pracovnici", "odpad", "zaruka", "vyhradaVlastnictvi", "povolenky", "plodiny", "kovy", "mobilniTelefony", "integrovaneObvody", "prenosnePocitace", "herniKonzole", "certifikaty", "elektrina", "plyn", "telekomunikace"], "priVynechani": "Nezadáno.", "popis": "Druh tuzemského plnění, u kterého může daň přiznávat odběratel. Zda se přenesení použije, rozhodne výpočet."},
+        "odberatelPlatce": {"typ": "priznak", "priVynechani": "Povinné s polem preneseni.", "vyzaduje": ["preneseni"], "popis": "Odběratel je ke dni plnění zveřejněný jako plátce DPH."},
+        "ekonomickaCinnost": {"typ": "priznak", "priVynechani": "Povinné, když je odberatelPlatce ano.", "vyzaduje": ["preneseni"], "popis": "Odběratel plnění použije pro svou ekonomickou činnost."},
+        "nucenyProdej": {"typ": "priznak", "vychozi": false, "vyzaduje": ["preneseni"], "popis": "Nucený prodej obchodního majetku. Od roku 2025 přenesení vylučuje."},
+        "dohodaPreneseni": {"typ": "priznak", "vychozi": false, "vyzaduje": ["preneseni"], "popis": "Písemná dohoda o přenesení u vybraného zboží pod hranicí."},
+        "zdanenyZaklad": {"typ": "halere", "vychozi": 0, "vyzaduje": ["preneseni"], "popis": "Základ téhož vybraného zboží z jiných dokladů, který už byl zdaněný běžně. Počítá se do hranice."}
       }
     },
     "platbaDph": {
@@ -1368,7 +1374,8 @@
         "castkaKc": {"typ": "halere", "priVynechani": "Přepočte se kurzem platby.", "popis": "Skutečně zaplacené koruny u dokladu v cizí měně."},
         "kurz": {"typ": "kotace", "priVynechani": "Nezadáno.", "vyzaduje": ["denKurzu"], "popis": "U dokladu v cizí měně povinný pro úplatu předem, ze které vzniká povinnost přiznat hodnotu."},
         "denKurzu": {"typ": "datum", "priVynechani": "Nezadáno.", "vyzaduje": ["kurz"], "popis": "Den vyhlášení kurzu ČNB nebo ECB, poslední do dne povinnosti."},
-        "kurzPodlePredpisu": {"typ": "priznak", "vychozi": false, "vyzaduje": ["kurz"], "popis": "Kurz jiného dne, tedy pevný podle vnitřního předpisu nebo měsíční u měny bez denního kurzu."}
+        "kurzPodlePredpisu": {"typ": "priznak", "vychozi": false, "vyzaduje": ["kurz"], "popis": "Kurz jiného dne, tedy pevný podle vnitřního předpisu nebo měsíční u měny bez denního kurzu."},
+        "ocekavanoPreneseni": {"typ": "priznak", "priVynechani": "Podle výsledného režimu prodeje.", "popis": "Jen u prodeje s polem preneseni. V den zálohy strany čekaly, že daň přizná odběratel, a záloha se proto nedanila."}
       }
     },
     "rocniCast": {
@@ -1410,7 +1417,13 @@
         "platby": {"typ": [{"seznam": "platbaDph"}, {"mapa": "platbaDph", "klic": "řádek"}], "vychozi": [], "vylucuje": ["zaplaceno"], "popis": "Jen u neusazeného dodavatele. V CSV se připojují k dokladu podle jeho ID."},
         "majetek": {"typ": "priznak", "vychozi": false},
         "puvodneCtvrtletne": {"typ": "priznak", "priVynechani": "Podle režimu běžného roku. Při přenosu nároku z let 2020 až 2024 zadejte výslovně."},
-        "uplatneni": {"typ": [{"seznam": "uplatneni"}, {"mapa": "uplatneni", "klic": "řádek"}], "vychozi": [], "popis": "V CSV se připojuje k dokladu podle jeho ID."}
+        "uplatneni": {"typ": [{"seznam": "uplatneni"}, {"mapa": "uplatneni", "klic": "řádek"}], "vychozi": [], "popis": "V CSV se připojuje k dokladu podle jeho ID."},
+        "preneseni": {"typ": "text", "hodnoty": ["zlato", "zprostredkovaniZlata", "nemovitaVec", "stavebniPrace", "pracovnici", "odpad", "zaruka", "vyhradaVlastnictvi", "povolenky", "plodiny", "kovy", "mobilniTelefony", "integrovaneObvody", "prenosnePocitace", "herniKonzole", "certifikaty", "elektrina", "plyn", "telekomunikace"], "priVynechani": "Nezadáno.", "popis": "Druh tuzemského plnění, u kterého může daň přiznávat odběratel. Zda se přenesení použije, rozhodne výpočet."},
+        "dodavatelPlatce": {"typ": "priznak", "priVynechani": "Povinné s polem preneseni.", "vyzaduje": ["preneseni"], "popis": "Dodavatel je ke dni plnění zveřejněný jako plátce DPH."},
+        "ekonomickaCinnost": {"typ": "priznak", "priVynechani": "Povinné, když je dodavatelPlatce ano.", "vyzaduje": ["preneseni"], "popis": "Plnění použijete pro svou ekonomickou činnost."},
+        "nucenyProdej": {"typ": "priznak", "vychozi": false, "vyzaduje": ["preneseni"], "popis": "Nucený prodej obchodního majetku. Od roku 2025 přenesení vylučuje."},
+        "dohodaPreneseni": {"typ": "priznak", "vychozi": false, "vyzaduje": ["preneseni"], "popis": "Písemná dohoda o přenesení u vybraného zboží pod hranicí."},
+        "zdanenyZaklad": {"typ": "halere", "vychozi": 0, "vyzaduje": ["preneseni"], "popis": "Základ téhož vybraného zboží z jiných dokladů, který už byl zdaněný běžně. Počítá se do hranice."}
       }
     },
     "uplatneni": {

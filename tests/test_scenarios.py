@@ -1251,6 +1251,25 @@ varianta "B" z "A"
         self.assertNotIn("dph.prodeje.oprava", text)
         self.assertIn("dph.pravnickaOsoba", self.cli("over", source))
 
+    def test_reverse_charge_from_csv(self):
+        """Podklady pro preneseni jdou zapsat do CSV a vypis u kazdeho dokladu uvede, kdo dan priznava a proc."""
+        (self.root / "prodeje.csv").write_text(
+            "id;druh;datum;cena;sDani;sazba;zarazeni;puvod;dic;cisloDokladu;preneseni;odberatelPlatce;ekonomickaCinnost;dohodaPreneseni;zdanenyZaklad\n"
+            "fasada;dilo;12.05.2026;80000;ne;21;Oprava;Smlouva;CZ12345678;1;stavebniPrace;ano;ano;;\n"
+            "mobily;zbozi;13.05.2026;60000;ne;21;Telefony;Objednávka;CZ12345678;2;mobilniTelefony;ano;ano;;40000\n"
+            "tablety;zbozi;14.05.2026;60000;ne;21;Tablety;Objednávka;CZ12345678;3;prenosnePocitace;ano;ano;ano;\n")
+        (self.root / "nakupy.csv").write_text(
+            "id;datum;zaklad;sazba;ucel;dic;cisloDokladu;preneseni;dodavatelPlatce;ekonomickaCinnost\n"
+            "leseni;12.05.2026;10000;21;bezNaroku;CZ87654321;4;stavebniPrace;ano;ano\n")
+        source = self.write("rok 2026\nvarianta A\n    dph.platceOd = 2023-01-01\n    dph.pravnickaOsoba = ano\n"
+                            "    dph.prodeje = csv prodeje.csv\n    dph.nakupy = csv nakupy.csv")
+        result, = json.loads(self.cli("dph", source, "--json"))["varianty"]
+        self.assertEqual([x["preneseni"]["pouzito"] for x in result["prodeje"] + result["nakupy"]], [True, False, True, True])
+        text = " ".join(self.cli("dph", source).split())
+        for part in ("Prodej fasada · Daň přiznává odběratel (§ 92e odst. 1)", "Prodej mobily · Vybrané zboží nepřesahuje 100 000 Kč",
+                     "Nákup leseni · Daň přiznává odběratel", "ř. 25 fasada preneseni hodnota 80 000 Kč", "A.1 řádků 2", "B.1 řádků 1"):
+            self.assertIn(part, text)
+
     def test_exports_from_csv(self):
         """Jedna tabulka plateb slouzi prodejum i nakupum. Hlaseni a radek 21 jsou ve vypisu."""
         def table(name, text):
