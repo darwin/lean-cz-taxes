@@ -31,7 +31,7 @@ COLUMNS = {
     "nakupy": "datum vystaveno doruceno zaklad dan sazba ucel zaplaceno majetek puvodneCtvrtletne dodavatel dic cisloDokladu plneni urcite "
               "misto zahajeni mena jednotek kurz denKurzu kurzPodlePredpisu preneseni dodavatelPlatce ekonomickaCinnost "
               "nucenyProdej dohodaPreneseni zdanenyZaklad pomer skutecnyPomer rokPouziti koeficientUplatneni "
-              "zbyvaKRegistraci uvedenoDoUzivani nemovitost vybranyAutomobil drivejsiDanAutomobilu "
+              "zbyvaKRegistraci zbyvaKeZruseni vUzivani dluhKeZruseni uvedenoDoUzivani nemovitost vybranyAutomobil drivejsiDanAutomobilu "
               "vyrazeno duvodVyrazeni hodnotaOpravy",
     "opravy": "puvodni cisloDokladu duvod datum zaklad vystaveno usili zjisteno doruceno spravnaSazba "
               "zaplaceno protistranaCtvrtletne puvodneCtvrtletne",
@@ -49,11 +49,11 @@ PARENTS = {"nakladyKontraktu": {"udalost": "kontrakty"}, "poplatky": {"prodej": 
 AMOUNTS = {"pocatek", "konec", "prijmy", "vydaje", "pocet",
            "pocetAkcii", "mnozstvi", "trzniHodnota2024", "castkaKc", "srazka", "srazkaKc", "jednotek", "kurz", "sazbaSmlouvy",
            "cena", "vedlejsi", "sleva", "zaklad", "zdanenyZaklad", "dan", "castka", "odvod", "vratka",
-           "pomer", "skutecnyPomer", "rokPouziti", "koeficientUplatneni", "zbyvaKRegistraci", "drivejsiDanAutomobilu", "hodnotaOpravy"}
+           "pomer", "skutecnyPomer", "rokPouziti", "koeficientUplatneni", "zbyvaKRegistraci", "zbyvaKeZruseni", "dluhKeZruseni", "drivejsiDanAutomobilu", "hodnotaOpravy"}
 FLAG_COLUMNS = {"definitivni", "budouciPrevod", "primeNabyti", "prirazeno", "bezPoplatku", "prostyZapocet", "sDani", "urcite", "majetek", "puvodneCtvrtletne", "ctvrtletne",
                 "mimoradnyProdejMajetku", "protistranaCtvrtletne", "kurzPodlePredpisu", "bezDic",
                 "odberatelPlatce", "dodavatelPlatce", "ekonomickaCinnost", "nucenyProdej", "dohodaPreneseni", "ocekavanoPreneseni",
-                "nemovitost", "vybranyAutomobil"}
+                "nemovitost", "vybranyAutomobil", "vUzivani"}
 DATES = {"obchod", "narok", "vyporadani", "den", "datum", "vystaveno", "smluvniDen", "doruceno", "zaplaceno", "usili", "zjisteno", "obdobi", "podano",
          "zahajeni", "denKurzu", "uvedenoDoUzivani", "vyrazeno", "od"}
 

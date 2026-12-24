@@ -617,8 +617,9 @@ Vstupy · [Obrat pro registraci k DPH](plany.md#obrat-pro-registraci-k-dph)
 
 Krátký vstup `plneni` počítá obrat dosavadního neplátce z tuzemských zdanitelných služeb včetně přechodu do roku 2025.
 [Evidence dokladů](dph.md) sleduje tuzemskou osobu v letech 2020–2027 včetně přechodu mezi roky. Předchozí stav a rozhodnutí o
-dobrovolné registraci přebíráme ze vstupu. Neřešíme zrušení registrace ani návrat po ukončení činnosti. Z přeshraničních
-plnění počítáme jen [služby](#služby-přes-hranice). Zahrnutí osvobozených plnění a mimořádného prodeje majetku řešíme pro obrat.
+dobrovolné registraci přebíráme ze vstupu. [Zrušení registrace](#zrušení-registrace) má vlastní oddíl, návrat do plátcovství neřešíme. Z
+přeshraničních plnění počítáme jen [služby](#služby-přes-hranice). Zahrnutí osvobozených plnění a mimořádného prodeje majetku řešíme pro
+obrat.
 [Finanční správa k plátcovství](https://financnisprava.gov.cz/cs/financni-sprava/novinky/novinky-2025/informace-ke-zmenam-v-platcovstvi-dph-2025)
 
 Výjimka pro osobu, která má jen plnění bez nároku na odpočet, končí i plněním mimo obrat. Patří sem služba pro zákazníka
@@ -738,6 +739,24 @@ Vstupy · [Zboží použité jinak](dph.md#zboží-použité-jinak) · Roky 2020
 - Vyrovnáváme jen nákup s celým uplatněným odpočtem, u kterého daň účtoval dodavatel. Nákup s opravou ceny,
   s odpočtem při registraci a přijaté plnění, u kterého daň přiznává příjemce, odmítneme.
 - Odpočet krácený v minulých letech vracíme ve výši po vypořádání.
+
+### Zrušení registrace
+
+Vstupy · [Zrušení registrace](dph.md#zrušení-registrace) · Roky 2020 až 2027, neuhrazené nákupy od roku 2022
+
+- Den konce plátcovství přebíráme ze vstupu. Podmínky zrušení (§ 106) neposuzujeme a evidence končí rokem, ve kterém
+  registrace skončila.
+- Nové plátcovství v témže roce nepočítáme. Když obrat přesáhne limit a po zrušení přibudou další plnění, výpočet
+  skončí chybou.
+- Opravy cen, vyúčtování zdaněných záloh a přeshraniční služby po zrušení registrace evidence neumí. Doplacení dluhu
+  a opětovné zvýšení odpočtu (§ 79e odst. 4) také ne.
+- Hranici 2 100 Kč u drobného majetku porovnáváme s odpočtem z té části dokladu, která vám zůstala.
+- U dlouhodobého majetku vracíme zbývající roky i z malého odpočtu. Toleranci 10 procentních bodů z § 78a odst. 3
+  nepoužijeme, protože § 79a odkazuje na úpravu jen přiměřeně.
+- Splatnost dluhu a dřívější opravy podle § 74b přebíráme ze vstupu. Dluhy počítáme až od roku 2022, protože přechodné
+  ustanovení k zavedení § 79e v říjnu 2021 v podkladech nemáme.
+- Zda jde o pokračování v činnosti podle § 79c, neověřujeme. Majetek z privatizace, závodu, přeměny a dědictví
+  (§ 79a odst. 4) ani pozůstalost (§ 79b) nepočítáme.
 
 ### Služby přes hranice
 

@@ -32,6 +32,10 @@ structure Regime where
   group : Bool := false
   unreliable : Option PlainDate := none
   exception : Bool := false
+  /-- Posledni den platcovstvi pri zruseni registrace. -/
+  ended : Option PlainDate := none
+  /-- § 79c: odpocet se pri zruseni registrace nesnizuje, protoze v cinnosti pokracuje nastupce. -/
+  succeeded : Bool := false
 
 /-- § 99a odst. 1 az 4. Rozhodnuti o vyjimce doklada vstup. -/
 def admissible (regime : Regime) (registered : PlainDate) : Bool :=
@@ -46,13 +50,14 @@ def admissible (regime : Regime) (registered : PlainDate) : Bool :=
 def quarterlyAt (r : Regime) (d : PlainDate) : Bool :=
   r.quarterly && !(r.unreliable.any fun u => day (containing u true).finish < day d)
 
-/-- § 99 az 101. Pocet priznani se ridi dobou platcovstvi, ne poctem dokladu. -/
+/-- § 99 az 101. Pocet priznani se ridi dobou platcovstvi, ne poctem dokladu. Posledni obdobi registrace je mesic nebo
+ctvrtleti, ve kterem platcovstvi skoncilo. -/
 def periods (r : Regime) (start : Option PlainDate) : List Period :=
   (List.range 12).filterMap fun m => do
     let d := monthDay r.year (m + 1) 1
     let p := containing d (quarterlyAt r d)
     let s ← start
-    guard (p.start == d && day s ≤ day p.finish)
+    guard (p.start == d && day s ≤ day p.finish && !r.ended.any (day · < day p.start))
     return { p with start := later s d }
 
 /-- § 136 odst. 4 a § 135 odst. 3 danoveho radu. -/

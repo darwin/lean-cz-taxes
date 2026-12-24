@@ -29,8 +29,9 @@ def revises (asset : Bool) (year estimate actual : Int) : Bool :=
   if asset && 2025 ≤ year then actual != estimate
   else tolerance < actual - estimate || tolerance < estimate - actual
 
-/-- § 75 odst. 6 a 8 a § 76 odst. 7: posledni den roku lezi v jeho poslednim zdanovacim obdobi. -/
-def settlementDay (year : Int) : PlainDate := dayOf year 12 31
+/-- § 75 odst. 6 a 8 a § 76 odst. 7 a 8: posledni den roku lezi v jeho poslednim zdanovacim obdobi. Pri zruseni registrace
+konci vyporadavane obdobi poslednim dnem platcovstvi. -/
+def settlementDay (year : Int) (ended : Option PlainDate := none) : PlainDate := ended.getD (dayOf year 12 31)
 
 /-- § 73 odst. 4: castecny odpocet lze uplatnit jen za obdobi roku, ve kterem mohl byt uplatnen nejdrive. -/
 def sameYear (earliest : PlainDate) (p : Period) : Bool := p.finish.year.toInt == earliest.year.toInt

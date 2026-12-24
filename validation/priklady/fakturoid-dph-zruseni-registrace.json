@@ -1,0 +1,54 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Fakturoid, článek Zrušení registrace plátce DPH (2026)",
+    "url": "https://www.fakturoid.cz/almanach/dane/zruseni-registrace-platce-dph"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "stroj": {"nazev": "Snížení odpočtu, stroj", "model": "nakupy[0].zruseni.snizeni"},
+    "notebook": {"nazev": "Snížení odpočtu, notebook", "model": "nakupy[0].zruseni.snizeni"},
+    "material": {"nazev": "Snížení odpočtu, materiál", "model": "nakupy[1].zruseni.snizeni"},
+    "marketing": {"nazev": "Snížení odpočtu z dluhu, marketing", "model": "nakupy[0].zruseni.zDluhu"},
+    "45.cervenec": {"nazev": "Poslední přiznání, řádek 45", "model": "priznani[6].radky.45.dan"},
+    "lhuta": {"nazev": "Lhůta posledního přiznání", "model": "priznani[1].lhuta.den"}
+  },
+  "priklady": [
+    {
+      "nazev": "Stroj ve třetím roce",
+      "popis": "Zdroj uvádí rok nákupu, základ, daň, plný odpočet a rok zrušení registrace. Dny jsou zvolené.",
+      "obdobi": 2027,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2027,
+      "vstup": {"rok": 2027, "platceOd": "2020-01-01", "platceDo": "2027-06-15", "nakupy": [{"id": "stroj", "datum": "2025-05-15", "doruceno": "2025-05-15", "sazba": 21, "zaklad": 450000, "dan": 94500, "ucel": "plny", "majetek": true, "uplatneni": [{"obdobi": "2025-05-15", "castka": 94500, "ctvrtletne": false}]}]},
+      "hodnoty": {"stroj": 56700}
+    },
+    {
+      "nazev": "Notebook a materiál na skladě",
+      "popis": "Zdroj uvádí měsíc nákupu notebooku, základy, daň a měsíc zrušení registrace. Dny a nákup materiálu jsou zvolené.",
+      "obdobi": 2027,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2027,
+      "vstup": {"rok": 2027, "platceOd": "2020-01-01", "platceDo": "2027-10-15", "nakupy": [{"id": "notebook", "datum": "2027-03-15", "doruceno": "2027-03-15", "sazba": 21, "zaklad": 30000, "dan": 6300, "ucel": "plny", "zbyvaKeZruseni": 30000, "vUzivani": true, "uplatneni": [{"obdobi": "2027-03-15", "castka": 6300, "ctvrtletne": false}]}, {"id": "material", "datum": "2027-05-15", "doruceno": "2027-05-15", "sazba": 21, "zaklad": 40000, "dan": 8400, "ucel": "plny", "zbyvaKeZruseni": 40000, "uplatneni": [{"obdobi": "2027-05-15", "castka": 8400, "ctvrtletne": false}]}]},
+      "hodnoty": {"notebook": 2100, "material": 8400}
+    },
+    {
+      "nazev": "Neuhrazené faktury",
+      "popis": "Zdroj uvádí měsíce faktur, ceny, daň a měsíc zrušení registrace. Fakturu z května 2024 už odpočet nesnižuje. Dny jsou zvolené.",
+      "obdobi": 2027,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2027,
+      "vstup": {"rok": 2027, "platceOd": "2020-01-01", "platceDo": "2027-07-15", "nakupy": [{"id": "marketing", "datum": "2026-10-15", "doruceno": "2026-10-15", "sazba": 21, "zaklad": 6000, "dan": 1260, "ucel": "plny", "dluhKeZruseni": 7260, "uplatneni": [{"obdobi": "2026-10-15", "castka": 1260, "ctvrtletne": false}]}, {"id": "poradenstvi", "datum": "2024-05-15", "doruceno": "2024-05-15", "sazba": 21, "zaklad": 10000, "dan": 2100, "ucel": "plny", "dluhKeZruseni": 12100, "puvodneCtvrtletne": false, "uplatneni": [{"obdobi": "2024-05-15", "castka": 2100, "ctvrtletne": false}]}]},
+      "hodnoty": {"marketing": 1260, "45.cervenec": -1260}
+    },
+    {
+      "nazev": "Lhůta posledního přiznání",
+      "popis": "Zdroj uvádí doručení rozhodnutí 22. února, konec plátcovství den potom a lhůtu. Nákup je zvolený.",
+      "obdobi": 2027,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2027,
+      "vstup": {"rok": 2027, "platceOd": "2020-01-01", "platceDo": "2027-02-22", "nakupy": [{"id": "zasoby", "datum": "2027-01-15", "doruceno": "2027-01-15", "sazba": 21, "zaklad": 1000, "dan": 210, "ucel": "plny", "zbyvaKeZruseni": 1000, "uplatneni": [{"obdobi": "2027-01-15", "castka": 210, "ctvrtletne": false}]}]},
+      "hodnoty": {"lhuta": "2027-03-25"}
+    }
+  ]
+}

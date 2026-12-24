@@ -1,0 +1,44 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "DAUČ, články o snížení odpočtu při zrušení registrace (2020 a 2022)",
+    "url": "https://www.dauc.cz/clanky/10843/snizeni-odpoctu-dane-pri-zruseni-registrace-platce"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "45.leden": {"nazev": "Poslední přiznání, řádek 45", "model": "priznani[0].radky.45.dan"},
+    "45.prosinec": {"nazev": "Poslední přiznání, řádek 45", "model": "priznani[11].radky.45.dan"},
+    "automobil": {"nazev": "Snížení odpočtu, automobil", "model": "nakupy[0].zruseni.snizeni"},
+    "zasoby": {"nazev": "Snížení odpočtu, zásoby", "model": "nakupy[1].zruseni.snizeni"}
+  },
+  "priklady": [
+    {
+      "nazev": "Automobil a zásoby",
+      "popis": "Zdroj uvádí rok nákupu automobilu, základy, daň, plný odpočet a den zrušení registrace. Dny nákupu a nákup zásob jsou zvolené.",
+      "obdobi": 2023,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2023,
+      "vstup": {"rok": 2023, "platceOd": "2020-01-01", "platceDo": "2023-01-31", "nakupy": [{"id": "automobil", "datum": "2020-05-15", "doruceno": "2020-05-15", "sazba": 21, "zaklad": 600000, "dan": 126000, "ucel": "plny", "majetek": true, "puvodneCtvrtletne": false, "uplatneni": [{"obdobi": "2020-05-15", "castka": 126000, "ctvrtletne": false}]}, {"id": "zasoby", "datum": "2022-10-15", "doruceno": "2022-10-15", "sazba": 21, "zaklad": 20000, "dan": 4200, "ucel": "plny", "zbyvaKeZruseni": 20000, "puvodneCtvrtletne": false, "uplatneni": [{"obdobi": "2022-10-15", "castka": 4200, "ctvrtletne": false}]}]},
+      "hodnoty": {"automobil": 50400, "zasoby": 4200, "45.leden": -54600}
+    },
+    {
+      "nazev": "Drobný majetek v užívání",
+      "popis": "Zdroj uvádí měsíc nákupu, základ, daň, plný odpočet a měsíc zrušení registrace. Den nákupu je zvolený.",
+      "obdobi": 2023,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2023,
+      "vstup": {"rok": 2023, "platceOd": "2020-01-01", "platceDo": "2023-01-31", "nakupy": [{"id": "drobny", "datum": "2022-09-15", "doruceno": "2022-09-15", "sazba": 21, "zaklad": 20000, "dan": 4200, "ucel": "plny", "zbyvaKeZruseni": 20000, "vUzivani": true, "puvodneCtvrtletne": false, "uplatneni": [{"obdobi": "2022-09-15", "castka": 4200, "ctvrtletne": false}]}]},
+      "hodnoty": {"45.leden": -2450}
+    },
+    {
+      "nazev": "Nábytek do kanceláře",
+      "popis": "Zdroj uvádí den nákupu, základ, daň, plný odpočet a den zrušení registrace.",
+      "obdobi": 2020,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2020,
+      "url": "https://www.dauc.cz/clanky/8943/zruseni-registrace-platce-dph",
+      "vstup": {"rok": 2020, "platceOd": "2020-01-01", "platceDo": "2020-12-20", "nakupy": [{"id": "nabytek", "datum": "2020-05-02", "doruceno": "2020-05-02", "sazba": 21, "zaklad": 20000, "dan": 4200, "ucel": "plny", "zbyvaKeZruseni": 20000, "vUzivani": true, "puvodneCtvrtletne": false, "uplatneni": [{"obdobi": "2020-05-02", "castka": 4200, "ctvrtletne": false}]}]},
+      "hodnoty": {"45.prosinec": -1400}
+    }
+  ]
+}

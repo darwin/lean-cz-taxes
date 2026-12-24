@@ -2,7 +2,7 @@
 
 [Ukázka evidence](../examples/dph.json) · [Dvě ceny stejné služby](../examples/scenare/dph.md) · [Software ze zahraničí](#služby-ze-zahraničí) · [Zakázka pro firmu z EU](#služby-do-zahraničí) ·
 [Krácený a poměrný odpočet](#krácený-a-poměrný-odpočet) · [Nákupy před registrací](#nákupy-před-registrací) · [Automobil s limitem odpočtu](#automobil-s-limitem-odpočtu) · [Změny u majetku](#změny-u-majetku) ·
-[Zboží použité jinak](#zboží-použité-jinak) · [Stavební práce mezi plátci](#přenesení-daňové-povinnosti) · [Kontrolní hlášení](#kontrolní-hlášení) ·
+[Zboží použité jinak](#zboží-použité-jinak) · [Zrušení registrace](#zrušení-registrace) · [Stavební práce mezi plátci](#přenesení-daňové-povinnosti) · [Kontrolní hlášení](#kontrolní-hlášení) ·
 [Hranice modelu](hranice-modelu.md#obrat-pro-registraci-k-dph)
 
 <!-- overit -->
@@ -466,6 +466,42 @@ náklady nebo výdaje roku.
 Výpočet odpovídá příkladům
 [Generálního finančního ředitelství](../validation/priklady/gfr-dph-ztrata-majetku.json).
 [Co výpočet neposuzuje](hranice-modelu.md#zboží-použité-jinak)
+
+## Zrušení registrace
+
+<!-- overit -->
+```bash
+./berne dph examples/scenare/dph-zruseni.md
+```
+
+Kdo přestane být plátcem, vrátí v posledním přiznání část daně, kterou si odečetl z věcí, jež mu zůstaly (§ 79a).
+[Příklad](../examples/scenare/dph-zruseni.md) porovnává konec v květnu, v prosinci a převod dílny do s. r. o.
+
+Do `dph.platceDo` zapište poslední den plátcovství. Když o zrušení žádáte, je to den, kdy vám finanční úřad oznámil
+rozhodnutí. Když úřad registraci ruší sám, je to den před právní mocí rozhodnutí.
+
+| Co vám zůstalo | Zápis u nákupu | Kolik daně vrátíte |
+| --- | --- | --- |
+| Zásoby, nedokončený majetek a zálohy na budoucí plnění | `zbyvaKeZruseni` se základem zbylé části | Celý odpočet z této části |
+| Drobný majetek, který používáte | navíc `vUzivani = ano` | Dvanáctinu odpočtu za každý celý měsíc, který do dvanácti měsíců používání chybí. Měsíc pořízení i měsíc zrušení se počítají jako používání. Odpočet pod 2 100 Kč nevracíte. |
+| Dlouhodobý majetek | nic, stačí `majetek` a případně `nemovitost` | Podíl za roky, které zbývají z pětileté lhůty, u nemovitosti z desetileté. Letošní rok se počítá. |
+| Nezaplacená faktura po splatnosti | `dluhKeZruseni` s dluhem včetně daně | Daň z dluhu, nejvýš zbylý odpočet (§ 79e). Po třech letech od konce období nákupu nic. |
+
+- **Poslední přiznání** patří za měsíc nebo čtvrtletí, ve kterém plátcovství skončilo. Lhůta je obvyklá.
+- **Snížení** je na řádku 45 se záporným znaménkem a do kontrolního hlášení se neuvádí. Zvýší náklady nebo výdaje roku.
+- **Krácený odpočet** se vypořádá za dobu od ledna do konce registrace. Později už odpočet uplatnit nejde.
+- **Prodeje po zrušení** zapisujte dál. Daň neobsahují, ale počítají se do obratu.
+- **Pokračování v s. r. o.** a další případy podle § 79c vyjádří `dph.zruseniBezSnizeni = ano`. Majetek pak odpočet
+  nevrací, nezaplacené faktury ano.
+- **Majetek z minulých let** musí být v evidenci. Co v ní chybí, do snížení nevstoupí.
+
+Nákup má ve `zruseni` odpočet a jeho snížení, souhrn je ve `zruseniRegistrace`. Seznam `neuvedeno` připomene nákupy, u
+kterých chybí `zbyvaKeZruseni`, a výpočet je proto bere jako spotřebované.
+
+Výpočet odpovídá příkladům portálů [POHODA](../validation/priklady/pohoda-dph-zruseni-registrace.json),
+[DAUČ](../validation/priklady/dauc-dph-zruseni-registrace.json) a
+[Fakturoid](../validation/priklady/fakturoid-dph-zruseni-registrace.json).
+[Co výpočet neposuzuje](hranice-modelu.md#zrušení-registrace)
 
 ## Přenesení daňové povinnosti
 

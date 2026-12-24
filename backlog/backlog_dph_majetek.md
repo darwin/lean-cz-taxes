@@ -1,14 +1,13 @@
-# [backlog_dph_majetek] Změny odpočtu u zboží, při zrušení registrace a při opravách
+# [backlog_dph_majetek] Opravy odpočtu po vypořádání a méně časté změny u majetku
 
-Evidence sleduje [změny u dlouhodobého majetku](../doc/dph.md#změny-u-majetku)
-a [vyrovnání u zboží](../doc/dph.md#zboží-použité-jinak). Zbývá automobil
-převedený ze zboží, zrušení registrace a opravy ([§ 77a a § 79a až § 79e](../sources/esbirka/sb-2004-235/2026-01-01.md#-77)).
+Evidence sleduje [změny u dlouhodobého majetku](../doc/dph.md#změny-u-majetku),
+[vyrovnání u zboží](../doc/dph.md#zboží-použité-jinak) i [zrušení registrace](../doc/dph.md#zrušení-registrace). Zbývají
+opravy a méně časté případy.
 
 - Snížit odpočet u automobilu převedeného ze zboží do majetku s
   [limitem odpočtu](../doc/dph.md#automobil-s-limitem-odpočtu) (§ 77a).
-- Navázat na [odpočet při registraci](../doc/dph.md#nákupy-před-registrací) a při zrušení registrace vyhodnotit zásoby
-  i dlouhodobý majetek k rozhodnému dni. Vysvětlit zahrnutí do posledního přiznání.
-- U [částečného odpočtu](../doc/dph.md#krácený-a-poměrný-odpočet) doplnit vypořádání při zrušení registrace, zálohový
-  koeficient změněný během roku a opravu odpočtu, kterou plátce zjistí až po vypořádání
-  ([§ 76 odst. 6, 8 a 9](../sources/esbirka/sb-2004-235/2026-01-01.md#-76)).
+- U [částečného odpočtu](../doc/dph.md#krácený-a-poměrný-odpočet) doplnit zálohový koeficient změněný během roku a opravu
+  odpočtu, kterou plátce zjistí až po vypořádání ([§ 76 odst. 6 a 9](../sources/esbirka/sb-2004-235/2026-01-01.md#-76)).
 - Přijmout změnu ceny u nákupu s poměrným odpočtem a u kráceného nákupu v dalších letech podle § 74.
+- Po zrušení registrace doplnit opravu ceny, vyúčtování zdaněné zálohy, doplacení dluhu podle
+  [§ 79e odst. 4](../sources/esbirka/sb-2004-235/2026-01-01.md#-79e) a nové plátcovství v témže roce.

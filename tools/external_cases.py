@@ -375,6 +375,18 @@ def evaluate(command, cases):
                 declared |= names(SURCHARGE_RULES)
         if command == "dph" and '"vyrovnani"' in output:
             declared |= names([("CzLaw.Dph.Majetek.", "levelled levelling")])
+        if command == "dph" and '"zruseniRegistrace"' in output:
+            declared.add("CzLaw.Dph.Tuzemsko.standing")
+            closed = [x for x in data.get("nakupy", []) if "zbyvaKeZruseni" in x or x.get("majetek")]
+            rules = "closing" if closed else ""
+            if any(x.get("vUzivani") for x in closed):
+                rules += " idleMonths recentMonths smallClaim"
+            if any(x.get("majetek") for x in closed):
+                rules += " indicator remaining span" + (" immovableYears" if any(x.get("nemovitost") for x in closed) else "")
+                rules += " movableYears" if any(x.get("majetek") and not x.get("nemovitost") for x in closed) else ""
+            if any("dluhKeZruseni" in x for x in data.get("nakupy", [])):
+                rules += " unpaid owed debtYears"
+            declared |= names([("CzLaw.Dph.Majetek.", rules)])
         if command == "dph" and '"uprava"' in output:
             changed = "indicator adjustment tolerance remaining span " + ("immovableYears" if '"lhutaLet":10' in output.replace(" ", "") else "movableYears")
             changed += " single" if '"jednorazova":true' in output.replace(" ", "") else " annual adjustable"

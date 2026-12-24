@@ -60,10 +60,10 @@ citace nebo věty přehledy obnoví `python3 -BEs tools/external_cases.py --writ
 | formulář | 25 | 159 | 1338 | 1131 | 37 | 4 |
 | úřední příklad | 29 | 247 | 639 | 572 | 6 | 27 |
 | zkouška | 5 | 17 | 66 | 64 | 1 | 8 |
-| výuka | 28 | 84 | 434 | 419 | 24 | 7 |
-| **celkem** | **87** | **507** | **2477** | **2186** | **68** | **46** |
+| výuka | 31 | 94 | 455 | 440 | 24 | 7 |
+| **celkem** | **90** | **517** | **2498** | **2207** | **68** | **46** |
 
-Z 633 deklarací s oporou pravidla se varianty vnějších případů dotknou 481.
+Z 640 deklarací s oporou pravidla se varianty vnějších případů dotknou 488.
 Z 193 druhů řádků tabulky porovnávají případy 114.
 
 <details>
@@ -105,6 +105,7 @@ Z 193 druhů řádků tabulky porovnávají případy 114.
 | [ČSSZ, slevy na pojistném včetně otázek a odpovědí, aktualizováno 15. 4. 2026](https://www.cssz.gov.cz/slevy-na-pojistnem) | úřední příklad | `dpfo` | 24 | 32 | 0 | [cssz-slevy-na-pojistnem.json](../validation/priklady/cssz-slevy-na-pojistnem.json) |
 | [ČSSZ, údaje důchodového a nemocenského pojištění pro rok 2027 (zveřejněno 9. 12. 2026)](https://www.cssz.gov.cz/web/cz/uvod/-/asset_publisher/GQ48v1KeNe0J/content/id/3375422) | úřední příklad | `dpfo` | 9 | 21 | 0 | [cssz-udaje-2027.json](../validation/priklady/cssz-udaje-2027.json) |
 | [DAUČ, článek Úpravy odpočtu, krácení a vyrovnání (2017)](https://www.dauc.cz/clanky/6401/upravy-odpoctu-kraceni-a-vyrovnani) | výuka | `dph` | 4 | 4 | 0 | [dauc-dph-uprava-odpoctu.json](../validation/priklady/dauc-dph-uprava-odpoctu.json) |
+| [DAUČ, články o snížení odpočtu při zrušení registrace (2020 a 2022)](https://www.dauc.cz/clanky/10843/snizeni-odpoctu-dane-pri-zruseni-registrace-platce) | výuka | `dph` | 3 | 5 | 0 | [dauc-dph-zruseni-registrace.json](../validation/priklady/dauc-dph-zruseni-registrace.json) |
 | [DAUČ, Kdy se podává souhrnné hlášení (12. 3. 2025), příklady 3 a 4 na služby pro firmy z EU](https://www.dauc.cz/clanky/14889/kdy-se-podava-souhrnne-hlaseni) | výuka | `dph` | 2 | 6 | 0 | [dauc-souhrnne-hlaseni-2025.json](../validation/priklady/dauc-souhrnne-hlaseni-2025.json) |
 | [Daňová a hospodářská kartotéka, Kdo, kdy a komu má uhradit zákonné pojištění odpovědnosti zaměstnavatele?](https://www.dauc.cz/clanky/3557/kdo-kdy-a-komu-ma-uhradit-zakonne-pojisteni-odpovednosti-zamestnavatele) | výuka | `propojene` | 2 | 3 | 0 | [dauc-urazove-pojisteni.json](../validation/priklady/dauc-urazove-pojisteni.json) |
 | [Portál POHODA, DPČ s doplatkem do minima, výpočet v roce 2021](https://firmy.pohoda.cz/dane-ucetnictvi-mzdy/mzdy-a-prace/dohody-o-provedeni-prace-a-pracovni-cinnosti-v-roc/) | výuka | `dpfo` | 1 | 4 | 0 | [dpc-2021.json](../validation/priklady/dpc-2021.json) |
@@ -113,6 +114,7 @@ Z 193 druhů řádků tabulky porovnávají případy 114.
 | [E15, dohoda o provedení práce v roce 2022, přivýdělek a student](https://www.e15.cz/finexpert/vydelavame/dohoda-o-provedeni-prace-v-roce-2022-jak-se-pocitaji-dane-odvody-pojisteni-a-co-vypoved-1386667) | výuka | `dpfo` | 2 | 8 | 0 | [dpp-2022.json](../validation/priklady/dpp-2022.json) |
 | [iPoradce, dohoda o provedení práce v roce 2023, příklad se studentem při odměně 10 001 Kč](https://www.i-poradce.cz/dokument/dohoda-o-provedeni-prace/162134) | výuka | `dpfo` | 1 | 4 | 0 | [dpp-2023.json](../validation/priklady/dpp-2023.json) |
 | [Ekonomikon, společnost s ručením omezeným v roce 2026, rozdělení zisku a zdanění](https://ekonomikon.cz/byznys/druhy-obch-spolecnosti/sro/#k8) | výuka | `sro` | 1 | 5 | 0 | [ekonomikon-sro-2026.json](../validation/priklady/ekonomikon-sro-2026.json) |
+| [Fakturoid, článek Zrušení registrace plátce DPH (2026)](https://www.fakturoid.cz/almanach/dane/zruseni-registrace-platce-dph) | výuka | `dph` | 4 | 6 | 0 | [fakturoid-dph-zruseni-registrace.json](../validation/priklady/fakturoid-dph-zruseni-registrace.json) |
 | [Finance.cz, zdanění práce na dohodu v roce 2024, tabulky DPP v prvním pololetí a DPČ](https://www.finance.cz/clanky/545142-jake-je-zdaneni-prace-na-dohodu-v-roce-2023/) | výuka | `dpfo` | 8 | 32 | 8 | [finance-dohody-2024.json](../validation/priklady/finance-dohody-2024.json) |
 | [Finanční správa, daňový kalendář, měsíční odvody daně ze mzdy](https://financnisprava.gov.cz/cs/danovy-kalendar) | úřední příklad | `terminy` | 6 | 62 | 0 | [fs-danovy-kalendar-mzdy.json](../validation/priklady/fs-danovy-kalendar-mzdy.json) |
 | [Finanční správa, daňový kalendář pro roky 2025 až 2027](https://financnisprava.gov.cz/cs/danovy-kalendar) | úřední příklad | `terminy` | 18 | 66 | 0 | [fs-danovy-kalendar.json](../validation/priklady/fs-danovy-kalendar.json) |
@@ -147,6 +149,7 @@ Z 193 druhů řádků tabulky porovnávají případy 114.
 | [Portál POHODA, článek Odpočet DPH 12 měsíců zpětně od registrace (2015)](https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dph/odpocet-dph-12-mesicu-zpetne-od-registrace/) | výuka | `dph` | 3 | 3 | 0 | [pohoda-dph-registrace.json](../validation/priklady/pohoda-dph-registrace.json) |
 | [Portál POHODA, přijetí služeb ze zahraničí z pohledu DPH (22. 5. 2020), příklad neplátce s reklamou od irské společnosti](https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dph/prijeti-sluzeb-ze-zahranici-z-pohledu-dph/) | výuka | `dph` | 1 | 4 | 0 | [pohoda-dph-sluzby-2020.json](../validation/priklady/pohoda-dph-sluzby-2020.json) |
 | [Portál POHODA, článek Úprava odpočtu daně (2013)](https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dph/uprava-odpoctu-dane) | výuka | `dph` | 4 | 4 | 0 | [pohoda-dph-uprava-odpoctu.json](../validation/priklady/pohoda-dph-uprava-odpoctu.json) |
+| [Portál POHODA, články o zrušení registrace k DPH (2015, 2019 a 2023)](https://portal.pohoda.cz/?p=15176) | výuka | `dph` | 3 | 10 | 0 | [pohoda-dph-zruseni-registrace.json](../validation/priklady/pohoda-dph-zruseni-registrace.json) |
 | [Portál POHODA, Svěřenský fond v účetnictví a daních, výplata obmyšlenému](https://portal.pohoda.cz/dane-ucetnictvi-mzdy/ucetnictvi/sverenecky-fond-v-ucetnictvi-a-danich/#:~:text=Vybran%C3%A9%20%C3%BA%C4%8Detn%C3%AD%20z%C3%A1pisy) | výuka | `propojene` | 1 | 5 | 0 | [pohoda-fond.json](../validation/priklady/pohoda-fond.json) |
 | [Portál POHODA, povinné odvody SP a ZP podnikatele FO v příkladech, tabulky 1 až 3](https://portal.pohoda.cz/pro-podnikatele/jak-zacit-podnikat/povinne-odvody-sp-a-zp-podnikatele-fo-v-prikladech/) | výuka | `dpfo` | 6 | 36 | 0 | [pohoda-osvc-2025.json](../validation/priklady/pohoda-osvc-2025.json) |
 | [Portál POHODA, srážková daň z podílu na zisku pro fyzické osoby, příklad společníka A](https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dan-z-prijmu/srazkova-dan-z-podilu-na-zisku-pro-fyzicke-osoby/) | výuka | `sro` | 1 | 2 | 1 | [pohoda-srazka-podil.json](../validation/priklady/pohoda-srazka-podil.json) |

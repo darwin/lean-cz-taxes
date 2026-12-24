@@ -12,6 +12,12 @@
 - U majetku s kráceným odpočtem z minulých let se nově projeví i změna vypořádacího koeficientu o víc než 10 procentních
   bodů. Pokud jste ho krátili dřív než loni, zadejte proto `rokPouziti` a `koeficientUplatneni`.
 
+### Zrušení registrace k DPH
+
+- Evidence `dph` spočítá poslední přiznání a daň, kterou plátce při zrušení registrace vrátí ze zásob, z majetku a z
+  nezaplacených faktur. Prodeje po konci registrace už daň nemají. [Jak zrušení zapsat](doc/dph.md#zrušení-registrace)
+- Přibyla nepovinná pole `platceDo` a `zruseniBezSnizeni`, u nákupu `zbyvaKeZruseni`, `vUzivani` a `dluhKeZruseni`.
+
 ### Vyrovnání odpočtu DPH u zboží
 
 - Evidence `dph` vrátí nebo doplní odpočet ze zboží, zásob a drobného majetku, které nakonec posloužily jinému účelu

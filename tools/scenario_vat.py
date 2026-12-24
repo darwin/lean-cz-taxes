@@ -155,7 +155,7 @@ def status_lines(vat):
     if who := vat.get("identifikovanaOsoba"):
         lines.append(f"Identifikovaná osoba od {who['od']}" + (f" do {who['do']}" if who["do"] else "") +
                      (f", přihláška do {who['prihlaskaDo']}" if who["prihlaskaDo"] else ""))
-    return lines + opening_lines(vat) + reduction_lines(vat) + adjustment_lines(vat) + transfer_lines(vat) + report_lines(vat) + statement_lines(vat) + [f"{kind} {entry['id']} · {entry['predpoklad']}" for kind, _, entry in assumed(vat)]
+    return lines + opening_lines(vat) + reduction_lines(vat) + adjustment_lines(vat) + closing_lines(vat) + transfer_lines(vat) + report_lines(vat) + statement_lines(vat) + [f"{kind} {entry['id']} · {entry['predpoklad']}" for kind, _, entry in assumed(vat)]
 
 
 def reduced_row(number, row):
@@ -207,6 +207,27 @@ def adjustment_lines(vat):
             whole = "za všechny zbývající roky" if change["jednorazova"] else "za rok"
             lines.append(f"Nákup {entry['id']} · úprava odpočtu {whole} {display(change['castka'])} Kč, "
                          f"zbývá {change['zbyvaLet']} z {change['lhutaLet']} let")
+    return lines
+
+
+HELD = {"zasoby": "zásoby", "vUzivani": "drobný majetek", "majetek": "dlouhodobý majetek", "dluh": "neuhrazený nákup"}
+
+
+def closing_lines(vat):
+    """Snizeni odpoctu pri zruseni registrace po nakupech a nakupy, u kterych se predpoklada, ze z nich nic nezbylo."""
+    if not (closed := vat.get("zruseniRegistrace")):
+        return []
+    lines = [f"Zrušení registrace, plátce do {closed['platceDo']}  snížení odpočtu z majetku {display(closed['zMajetku'])} Kč  "
+             f"z neuhrazených nákupů {display(closed['zDluhu'])} Kč"]
+    for entry in vat["nakupy"]:
+        if change := entry.get("zruseni"):
+            rest = (f", zbývá {change['zbyvaLet']} z {change['lhutaLet']} let" if "zbyvaLet" in change else
+                    f", {change['mesicu']} z 12 měsíců" if "mesicu" in change else "")
+            debt = f", z dluhu {display(change['zDluhu'])} Kč" if change["zDluhu"] and change["druh"] != "dluh" else ""
+            lines.append(f"Nákup {entry['id']} · {HELD[change['druh']]}, odpočet {display(change['odpocet'])} Kč, snížení "
+                         f"{display(change['zDluhu'] if change['druh'] == 'dluh' else change['snizeni'])} Kč{rest}{debt}")
+    if closed["neuvedeno"]:
+        lines.append(f"Bez údaje zbyvaKeZruseni, bereme jako spotřebované: {', '.join(closed['neuvedeno'])}")
     return lines
 
 

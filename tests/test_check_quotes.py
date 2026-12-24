@@ -83,6 +83,7 @@ class StatedValuesTests(unittest.TestCase):
         """Delka lhuty je hodnota, obecna zminka o letech ne."""
         self.assertEqual(stated_values("v období zahrnujícím 60 po sobě jdoucích měsíců"), {60})
         self.assertEqual(stated_values("Lhůta činí 5 let a počíná běžet"), {5})
+        self.assertEqual(stated_values("od konce období uplynuly méně než 3 roky"), {3})
         self.assertEqual(stated_values("lhůta se prodlužuje na 10 let"), {10})
 
     def test_references_are_not_values(self):

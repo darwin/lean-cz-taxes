@@ -30,7 +30,7 @@ def receivedNet (year : Int) (start : Option PlainDate) (b : Bill) : Rat := Id.r
   return result
 
 def flow (year : Int) (k : Reduction) (start : Option PlainDate) (bills : List Bill) (purchases : List Purchase)
-    (changes : List Adjustment) (payments : List Transfer) (booked : List (String × PlainDate)) : Json :=
+    (changes : List Adjustment) (payments : List Transfer) (booked : List (String × PlainDate)) (returned : Rat) : Json :=
   let during (d : PlainDate) := d.year.toInt == year
   let outgoing := changes.filter (fun c => !c.input)
   let incoming := changes.filter (·.input)
@@ -43,9 +43,9 @@ def flow (year : Int) (k : Reduction) (start : Option PlainDate) (bills : List B
   let cost (p : Purchase) := p.charged year k
   -- Dan, kterou prijemce po kraceni neodecte.
   let kept (p : Purchase) := p.reducible.map fun (f, x) => (f, cents (x * (100 - p.coefficient year k) / 100))
-  -- MODEL: [vat.adjustment-cost] uprava odpoctu z majetku i vyrovnani u zbozi meni naklady nebo vydaje roku, za ktery patri. Porizovaci cenu nemeni.
+  -- MODEL: [vat.adjustment-cost] uprava odpoctu z majetku, vyrovnani u zbozi i snizeni pri zruseni registrace meni naklady nebo vydaje roku, za ktery patri. Porizovaci cenu nemeni.
   let changed := (purchases.filterMap fun p => (p.adjusted year k).map (·.tax)).sum +
-    (purchases.map (·.levelling year k)).sum
+    (purchases.map (·.levelling year k)).sum - returned
   let corrected (ps : List Purchase) := (ps.map (·.correction k)).sum
   -- Tuzemsky doklad se plati najednou, a jeho vydaj proto obsahuje i dan bez odpoctu. Kde dan priznava
   -- prijemce, jsou vydajem skutecne zaplacene koruny a samostatne vyporadana dan.
@@ -82,8 +82,26 @@ def flow (year : Int) (k : Reduction) (start : Option PlainDate) (bills : List B
     ("proRocniModel", Json.mkObj [("prijmy", toJson (rounded selfIncome)), ("vydaje", toJson (rounded selfExpense)),
       ("vynosy", toJson (rounded companyRevenue)), ("naklady", toJson (rounded companyExpense))])]
 
-def keys := ["rok", "keDni", "obrat2019", "obrat2020", "obrat2021", "obrat2022", "obrat2023", "platceOd", "rozhodnuti", "identifikovanaOd", "volba", "ctvrtletne", "pokracovani", "minulyObrat",
+def keys := ["rok", "keDni", "obrat2019", "obrat2020", "obrat2021", "obrat2022", "obrat2023", "platceOd", "rozhodnuti", "platceDo", "zruseniBezSnizeni", "identifikovanaOd", "volba", "ctvrtletne", "pokracovani", "minulyObrat",
   "oznameno", "nespolehlivyOd", "vyjimka", "skupina", "pravnickaOsoba", "zalohovyKoeficient", "zauctovani", "prodeje", "nakupy", "opravy", "vyporadani"]
+
+/-- Co po zruseni registrace nepocitame.
+-- MODEL: [vat.closing-later] opravy ceny ani preshranicni plneni po zruseni registrace evidence nezna. -/
+def closes (a : InputObj) (last : PlainDate) (bills : List Bill) (purchases : List Purchase) (changes : List Adjustment) :
+    Except String Unit := do
+  let later (ds : List PlainDate) := ds.any (day last < day ·)
+  if let some c := changes.find? fun c => later (c.fact :: c.entries.map (·.date)) then
+    throw s!"{a.path}.opravy.{c.id}: opravu po zrušení registrace {last} evidence neumí"
+  if let some b := bills.find? fun b => b.sale.abroad.isSome && later (b.sale.point :: b.events.map (·.date)) then
+    throw s!"{a.path}.prodeje.{b.sale.id}: přeshraniční službu po zrušení registrace {last} evidence neumí"
+  if let some p := purchases.find? fun p => p.assessed.any fun x => later (p.date :: x.events.map (·.date)) then
+    throw s!"{a.path}.nakupy.{p.id}: přeshraniční službu po zrušení registrace {last} evidence neumí"
+
+/-- Souhrn snizeni odpoctu. `neuvedeno` jsou nakupy s odpoctem, u kterych vstup nerika, ze z nich neco zbylo. -/
+def closingJson (last : PlainDate) (succeeded : Bool) (purchases : List Purchase) (closings : List Closing) : Json :=
+  Json.mkObj [("platceDo", toJson (toString last)), ("zMajetku", money (closings.map (·.tax)).sum),
+    ("zDluhu", money (closings.map (·.debt)).sum),
+    ("neuvedeno", toJson ((purchases.filter fun p => !succeeded && p.used > 0 && !p.capital && p.held.isNone && p.debt == 0).map (·.id)))]
 
 def compute (data : Json) : Except String Json := do
   let single := (data.getObjVal? "doklad").isOk
@@ -103,17 +121,18 @@ def compute (data : Json) : Except String Json := do
   let schedule ← regime a year initial.start
   let entries ← a.entries "nakupy" purchaseKeys
   let offered := (← entries.mapM purchaseOffered).filterMap id
-  let bought ← entries.mapM fun x => do return (x, ← incoming initial.start offered x)
-  let who ← identification a initial.start
+  let bought ← entries.mapM fun x => do return (x, ← incoming initial.start schedule.ended offered x)
+  let who ← identification a initial.start schedule.ended
     (bought.filterMap (match ·.2 with | .recipient x => x.status | _ => none) ++ sales.filterMap (·.2.status))
   let own := sales.filterMap (·.2.offered)
   let bills ← sales.mapM fun (x, s) =>
-    let settled := s.reverse.map fun (r : Reverse) => r.settle (active who.payer s.point) own s.paper.key
+    let settled := s.reverse.map fun (r : Reverse) => r.settle (active (who.on s.point) s.point) own s.paper.key
     { s with reverse := settled }.bill x who
   let purchases ← bought.mapM fun (x, source) => match source with
     | .recipient service => servicePurchase schedule who x service
-    | .supplier transfer => domesticPurchase schedule who.payer atDate x transfer
+    | .supplier transfer => do domesticPurchase schedule (who.on (← requiredDate x "datum")) atDate x transfer
   let changes ← corrections schedule who a bills purchases
+  if let some last := schedule.ended then closes a last bills purchases changes
   let named := bills.map (·.sale.id) ++ purchases.map (·.id)
   uniqueIds a.path (named ++ changes.map (·.id))
   let dates ← a.object "zauctovani" named
@@ -121,6 +140,9 @@ def compute (data : Json) : Except String Json := do
   let turns := prior ++ bills.filterMap (·.turn) ++ changes.filterMap (·.turn)
   let ending ← register a first year turns (outside := outside)
   if ending.start != initial.start then throw "Evidence neodpovídá doloženému vzniku plátcovství"
+  -- MODEL: [vat.closing-return] navrat do platcovstvi v temze roce po zruseni registrace nepocitame (§ 6 odst. 1, 2 a 4).
+  if schedule.ended.any fun last => ending.turnover.lowerCrossing.isSome && turns.any fun t => day last < day t.date && included t then
+    throw s!"{a.path}.platceDo: obrat roku přesáhl limit a po zrušení registrace přibyla další plnění. Nové plátcovství evidence nespočítá"
   let today ← register a first year (turns.filter (day ·.date ≤ day atDate)) atDate.month.val.toNat
     (outside := outside.filter (day · ≤ day atDate))
   let mut past := []
@@ -153,18 +175,31 @@ def compute (data : Json) : Except String Json := do
   let cut (p : Period) : Cut :=
     let inside (xs : List Adjusted) := xs.filter (p.contains ·.date)
     { cut p with adjusted := inside (upkeep k), adjustedBefore := rounded ((inside (upkeep undone)).map (·.tax)).sum }
+  let closings := purchases.filterMap (·.closing schedule k)
+  for x in closings do
+    if x.tax != 0 && purchases.any (fun p => p.id == x.id && p.asset.any (!·.complete)) then
+      throw s!"$.nakupy.{x.id}.uplatneni: snížení odpočtu při zrušení registrace spočítáme až z celého uplatněného odpočtu"
+    if changes.any (·.original == x.id) then
+      throw s!"$.nakupy.{x.id}: snížení odpočtu při zrušení registrace u nákupu s opravou ceny nepočítáme"
+  if !closings.isEmpty && undone.final != k.final then
+    throw s!"{a.path}.opravy: oprava chyby mění koeficient roku, ve kterém registrace skončila, a takové přiznání nepočítáme"
+  let records := records ++ closings.flatMap fun x => (schedule.ended.toList.flatMap fun last =>
+    x.records last (((purchases.find? (·.id == x.id)).map (·.rate)).getD 0))
   let returns := identified.map (returnJson records movements · true) ++
     regular.map fun p => returnJson records movements p (cut := cut p)
   let summary := reports schedule who records
   let legal ← if given a "pravnickaOsoba" then some <$> flag a "pravnickaOsoba" else pure none
   let control ← statements schedule legal who bills purchases changes records
   return Json.mkObj (past ++ who.json ++ [
-    ("rok", toJson year), ("registrace", statusJson today atDate complete),
-    ("konecRoku", statusJson ending (dayOf year 12 31)),
+    ("rok", toJson year), ("registrace", statusJson today atDate complete schedule.ended),
+    ("konecRoku", statusJson ending (dayOf year 12 31) (ended := schedule.ended)),
     ("pausalMoznyDleDph", toJson (year ≥ 2021 && flatAllowed ending year)),
-    ("prodeje", toJson (bills.map Bill.json)), ("nakupy", toJson (purchases.map (·.report year k))),
+    ("prodeje", toJson (bills.map Bill.json)), ("nakupy", toJson (purchases.map fun p => match closings.find? (·.id == p.id) with
+      | some x => (p.report year k).setObjVal! "zruseni" x.details
+      | none => p.report year k)),
     ("opravy", toJson (changes.map (·.details))), ("priznani", toJson returns),
-    ("penize", flow year k ending.start bills purchases changes movements booked)] ++
+    ("penize", flow year k ending.start bills purchases changes movements booked (closings.map fun x => x.tax + x.debt).sum)] ++
+    (schedule.ended.toList.map fun last => ("zruseniRegistrace", closingJson last schedule.succeeded purchases closings)) ++
     (if !settles && k.exempt == 0 && !given a "zalohovyKoeficient" then [] else [("kraceni", Json.mkObj [
       ("zalohovyKoeficient", if settles || given a "zalohovyKoeficient" then toJson k.advance else .null),
       ("vyporadaciKoeficient", toJson k.final), ("sNarokem", money k.credit), ("bezNaroku", money k.exempt),

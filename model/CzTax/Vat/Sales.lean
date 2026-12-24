@@ -217,12 +217,16 @@ def Sale.untaxed (s : Sale) : Option Turn := if s.abroad.isSome then none else (
 /-- § 24a a § 102: hodnotu vykaze platce. Neplatce jen u sluzby do souhrnneho hlaseni jako identifikovana osoba. -/
 def Sale.bill (a : InputObj) (who : Identity) (s : Sale) : Except String Bill := do
   let some x := s.abroad | do
-    let s := { s with payments := ← domesticPayments a who.payer s }
+    let start := who.on s.point
+    let s := { s with payments := ← domesticPayments a start s }
+    -- MODEL: [vat.closing-advance] zalohu zdanenou pred zrusenim registrace s plnenim az po nem nevyuctujeme.
+    if start.isNone && s.payments.any fun p => active (who.on p.date) p.date && (p.certain || s.kind != .taxable) then
+      throw s!"{a.path}: zálohu přijatou před zrušením registrace a plnění po něm evidence neumí vyúčtovat"
     if s.reversed then
       if s.item.gross then throw s!"{a.path}.sDani: dodavatel daň neúčtuje, zadejte cenu bez daně a hodnotu ne"
       if ← flag a "bezDic" then throw s!"{a.path}.bezDic: odběratel, který přiznává daň, je plátce. Doplňte jeho dic"
-      return { s with unidentified := false }.domestic who.payer
-    return s.domestic who.payer
+      return { s with unidentified := false }.domestic start
+    return s.domestic start
   let events ← x.terms.events a (declares who.payer who.start x.inReport) (ownYearEnds x.inReport)
   if events.any fun e => e.date.year.toInt < 2020 || e.date.year.toInt > 2027 then
     throw s!"{a.path}: nepodporované období plnění"

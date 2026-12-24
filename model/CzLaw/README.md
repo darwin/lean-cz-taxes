@@ -57,7 +57,7 @@ Důkazy najdete přímo u funkcí nebo v samostatném souboru, například [`The
 | Sociální pojistné | [OSVČ](SocialniPojistne/Osvc/), [zaměstnanec](SocialniPojistne/Zamestnanec/) |
 | Úrazové pojištění | [Zaměstnavatel](UrazovePojisteni/Zamestnavatel/) |
 | Spoření na stáří | [Povinný příspěvek zaměstnavatele](SporeniNaStari/PovinnyPrispevek/) |
-| DPH | [Registrace](Dph/Registrace/), [doklady a přiznání](Dph/Tuzemsko/), [krácený a poměrný odpočet](Dph/Kraceni/), [odpočet z majetku a při registraci](Dph/Majetek/), [přenesení daňové povinnosti](Dph/Preneseni/), [místo plnění](Dph/MistoPlneni/), služby [ze zahraničí](Dph/PrijateSluzby/) a [do zahraničí](Dph/PoskytnuteSluzby/), [kontrolní hlášení](Dph/KontrolniHlaseni/) |
+| DPH | [Registrace](Dph/Registrace/), [doklady a přiznání](Dph/Tuzemsko/), [krácený a poměrný odpočet](Dph/Kraceni/), [odpočet z majetku, při registraci a jejím zrušení](Dph/Majetek/), [přenesení daňové povinnosti](Dph/Preneseni/), [místo plnění](Dph/MistoPlneni/), služby [ze zahraničí](Dph/PrijateSluzby/) a [do zahraničí](Dph/PoskytnuteSluzby/), [kontrolní hlášení](Dph/KontrolniHlaseni/) |
 | Daňový řád | [Zaokrouhlování](DanovyRad/Rounding/), [lhůty](DanovyRad/Deadlines/) |
 
 Společné výpočty s částkami v Kč najdete v [`Basic.lean`](Basic.lean), podobu citací v

@@ -271,7 +271,7 @@ private def crossCorrection (regime : Regime) (who : Identity) (x : InputObj) (r
       if value ≤ 0 || (decrease && value > openAmount.base) then throw s!"{x.path}: neplatná výše opravy"
       pure [(e.rate, correction e.rate openAmount value decrease)]
   let change := sum (changes.map (·.2))
-  let payerThen := active who.payer r.date
+  let payerThen := active (who.on r.date) r.date
   let historical := r.date.year.toInt < 2025 && regime.year != r.date.year.toInt && payerThen && r.scope.isSome
   let original ← if historical then requiredFlag x "puvodneCtvrtletne"
     else pure (payerThen && r.date.year.toInt == regime.year && quarterlyAt regime r.date)

@@ -233,15 +233,20 @@ structure Identity where
   start : Option PlainDate
   /-- Predchozi nebo dobrovolna registrace ze vstupu, prihlaska uz byla podana. -/
   registered : Bool
+  /-- Posledni den platcovstvi pri zruseni registrace. -/
+  ended : Option PlainDate := none
 
-def identification (a : InputObj) (payer : Option PlainDate) (days : List PlainDate) : Except String Identity := do
+/-- Zacatek platcovstvi, ktere v den `d` trva. -/
+def Identity.on (i : Identity) (d : PlainDate) : Option PlainDate := standing i.payer i.ended d
+
+def identification (a : InputObj) (payer ended : Option PlainDate) (days : List PlainDate) : Except String Identity := do
   let registered ← optionalDate a "identifikovanaOd"
   if registered.any (active payer ·) then
     throw s!"{a.path}.identifikovanaOd: v tento den už jde o plátce"
   if let some d := identifiedFrom payer none days then
     if registered.any (day d < day ·) then
       throw s!"{a.path}.identifikovanaOd: podle přeshraničních služeb jde o identifikovanou osobu už od {d}"
-  return ⟨payer, identifiedFrom payer registered days, registered.isSome⟩
+  return ⟨payer, identifiedFrom payer registered days, registered.isSome, ended⟩
 
 def Identity.json (i : Identity) : List (String × Json) :=
   match i.start with

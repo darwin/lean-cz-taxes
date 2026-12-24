@@ -50,7 +50,7 @@ dohledat každou platbu i poplatek. Při chybě ponecháme ID a důvod ve `vynec
 
 ### Další případy DPH
 
-- [Změny odpočtu u zboží, při zrušení registrace a při opravách](backlog/backlog_dph_majetek.md)
+- [Opravy odpočtu po vypořádání a méně časté změny u majetku](backlog/backlog_dph_majetek.md)
 - [DPH u neuhrazených a nedobytných pohledávek](backlog/backlog_dph_pohledavky.md)
 - [Pořízení a dodání zboží v EU, dovoz a vývoz](backlog/backlog_dph_zbozi.md)
 - [Prodej na dálku a režim jednoho správního místa](backlog/backlog_dph_oss.md)

@@ -116,6 +116,8 @@ def content (today : PlainDate) (whole own : List Record) : List (String × Json
 private def omitted (r : Record) : String :=
   if r.source == "registrace" then "Odpočet při registraci"
   else if r.source == "vyrovnani" then "Vyrovnání odpočtu"
+  else if r.source == "zruseni" then "Snížení odpočtu při zrušení registrace"
+  else if r.source == "zruseniDluh" then "Snížení odpočtu z neuhrazeného nákupu"
   else if r.scope == .revision then "Roční oprava poměrného odpočtu"
   else if r.input then "Odpočet daně, kterou plátce přiznal sám"
   else if r.scope == .credited || r.scope == .exempt then "Osvobozené plnění"
@@ -126,7 +128,7 @@ def statements (r : Regime) (legal : Option Bool) (who : Identity) (bills : List
     (changes : List Adjustment) (records : List Record) : Except String (List Json) := do
   let company := legal.getD false
   let date := statementDay company
-  let own := (records.filter fun x => active who.payer x.date && (date x).year.toInt == r.year).mergeSort
+  let own := (records.filter fun x => active (who.on x.date) x.date && (date x).year.toInt == r.year).mergeSort
     fun a b => day (date a) ≤ day (date b)
   let whole := papers bills purchases changes
   for x in whole do

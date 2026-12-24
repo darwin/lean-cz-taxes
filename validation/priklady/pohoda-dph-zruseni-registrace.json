@@ -1,0 +1,53 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Portál POHODA, články o zrušení registrace k DPH (2015, 2019 a 2023)",
+    "url": "https://portal.pohoda.cz/?p=15176"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "45.kveten": {"nazev": "Poslední přiznání, řádek 45", "model": "priznani[4].radky.45.dan"},
+    "45.prosinec": {"nazev": "Poslední přiznání, řádek 45", "model": "priznani[11].radky.45.dan"},
+    "pristavba": {"nazev": "Snížení odpočtu, přístavba", "model": "nakupy[0].zruseni.snizeni"},
+    "rozestavena": {"nazev": "Snížení odpočtu, rozestavěná část, listopad", "model": "nakupy[1].zruseni.snizeni"},
+    "pokracovani": {"nazev": "Snížení odpočtu, rozestavěná část, leden", "model": "nakupy[2].zruseni.snizeni"},
+    "notebook": {"nazev": "Snížení odpočtu, notebook", "model": "nakupy[3].zruseni.snizeni"},
+    "dily": {"nazev": "Snížení odpočtu, náhradní díly", "model": "nakupy[4].zruseni.snizeni"},
+    "zaloha": {"nazev": "Snížení odpočtu, záloha", "model": "nakupy[5].zruseni.snizeni"},
+    "tiskarna": {"nazev": "Snížení odpočtu, tiskárna", "model": "nakupy[6].zruseni.snizeni"},
+    "automobil": {"nazev": "Snížení odpočtu, automobil", "model": "nakupy[0].zruseni.snizeni"}
+  },
+  "priklady": [
+    {
+      "nazev": "Konec podnikání s budovou, zásobami a drobným majetkem",
+      "popis": "Zdroj uvádí uplatněný odpočet, měsíc nebo rok pořízení a den konce plátcovství. Základy bez daně u rozestavěné části a zálohy jsou dopočtené z odpočtu, dny v měsíci a nákup dílů zvolené.",
+      "obdobi": 2019,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "srovnatelnost": "Snížení odpočtu podle § 79a se pro tyto případy nezměnilo. Dny jsou posunuté o sedm let, sazba 21 % je stejná.",
+      "vstup": {"rok": 2026, "platceOd": "2020-01-01", "platceDo": "2026-05-24", "nakupy": [{"id": "pristavba", "datum": "2021-03-03", "doruceno": "2021-03-03", "sazba": 21, "zaklad": 1500000, "dan": 315000, "ucel": "plny", "majetek": true, "nemovitost": true, "puvodneCtvrtletne": false, "uplatneni": [{"obdobi": "2021-03-03", "castka": 315000, "ctvrtletne": false}]}, {"id": "rozestavena", "datum": "2025-11-15", "doruceno": "2025-11-15", "sazba": 21, "zaklad": 100000, "dan": 21000, "ucel": "plny", "zbyvaKeZruseni": 100000, "uplatneni": [{"obdobi": "2025-11-15", "castka": 21000, "ctvrtletne": false}]}, {"id": "pokracovani", "datum": "2026-01-15", "doruceno": "2026-01-15", "sazba": 21, "zaklad": 30000, "dan": 6300, "ucel": "plny", "zbyvaKeZruseni": 30000, "uplatneni": [{"obdobi": "2026-01-15", "castka": 6300, "ctvrtletne": false}]}, {"id": "notebook", "datum": "2025-09-15", "doruceno": "2025-09-15", "sazba": 21, "zaklad": 28000, "dan": 5880, "ucel": "plny", "zbyvaKeZruseni": 28000, "vUzivani": true, "uplatneni": [{"obdobi": "2025-09-15", "castka": 5880, "ctvrtletne": false}]}, {"id": "dily", "datum": "2025-06-15", "doruceno": "2025-06-15", "sazba": 21, "zaklad": 100000, "dan": 21000, "ucel": "plny", "zbyvaKeZruseni": 100000, "uplatneni": [{"obdobi": "2025-06-15", "castka": 21000, "ctvrtletne": false}]}, {"id": "zaloha", "datum": "2026-04-15", "doruceno": "2026-04-15", "sazba": 21, "zaklad": 10000, "dan": 2100, "ucel": "plny", "zbyvaKeZruseni": 10000, "uplatneni": [{"obdobi": "2026-04-15", "castka": 2100, "ctvrtletne": false}]}, {"id": "tiskarna", "datum": "2023-05-15", "doruceno": "2023-05-15", "sazba": 21, "zaklad": 14000, "dan": 2940, "ucel": "plny", "zbyvaKeZruseni": 14000, "vUzivani": true, "puvodneCtvrtletne": false, "uplatneni": [{"obdobi": "2023-05-15", "castka": 2940, "ctvrtletne": false}]}]},
+      "hodnoty": {"pristavba": 157500, "rozestavena": 21000, "pokracovani": 6300, "notebook": 1470, "dily": 21000, "zaloha": 2100, "tiskarna": 0, "45.kveten": -209370}
+    },
+    {
+      "nazev": "Počítač v užívání",
+      "popis": "Zdroj uvádí den nákupu, základ, daň, plný odpočet a den zrušení registrace.",
+      "obdobi": 2022,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2022,
+      "url": "https://portal.pohoda.cz/?p=12748",
+      "vstup": {"rok": 2022, "platceOd": "2020-01-01", "platceDo": "2022-12-20", "nakupy": [{"id": "pocitac", "datum": "2022-09-20", "doruceno": "2022-09-20", "sazba": 21, "zaklad": 20000, "dan": 4200, "ucel": "plny", "zbyvaKeZruseni": 20000, "vUzivani": true, "puvodneCtvrtletne": false, "uplatneni": [{"obdobi": "2022-09-20", "castka": 4200, "ctvrtletne": false}]}]},
+      "hodnoty": {"45.prosinec": -2800}
+    },
+    {
+      "nazev": "Osobní automobil",
+      "popis": "Zdroj uvádí rok nákupu, odpočet a tři zbývající roky. Základ je dopočtený z odpočtu, dny jsou zvolené.",
+      "obdobi": 2015,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2025,
+      "url": "https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dph/zruseni-registrace-k-dph",
+      "srovnatelnost": "Snížení odpočtu podle § 79a se pro tyto případy nezměnilo. Dny jsou posunuté o deset let.",
+      "vstup": {"rok": 2025, "platceOd": "2020-01-01", "platceDo": "2025-05-20", "nakupy": [{"id": "automobil", "datum": "2023-05-15", "doruceno": "2023-05-15", "sazba": 21, "zaklad": 357142.86, "dan": 75000, "ucel": "plny", "majetek": true, "puvodneCtvrtletne": false, "uplatneni": [{"obdobi": "2023-05-15", "castka": 75000, "ctvrtletne": false}]}]},
+      "hodnoty": {"automobil": 45000}
+    }
+  ]
+}

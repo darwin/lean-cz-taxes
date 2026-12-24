@@ -3,6 +3,22 @@ import CzLaw.Dph.Tuzemsko.Periods
 namespace CzLaw.Dph.Tuzemsko
 
 def quotes : List Quote := [
+  ⟨.effectiveUntil "2024-12-31" .rule, [``standing], "sb-2004-235_2024-01-01", "norma/cast_1/hlava_5/dil_1/par_106/odst_6",
+    "(6) Plátce přestává být plátcem dnem"⟩,
+  ⟨.effectiveUntil "2024-12-31" .rule, [``standing], "sb-2004-235_2024-01-01", "norma/cast_1/hlava_5/dil_1/par_106/odst_6/pism_a",
+    "a) nabytí právní moci rozhodnutí, kterým je mu zrušena registrace,"⟩,
+  ⟨.effectiveUntil "2024-12-31" .rule, [``standing], "sb-2004-235_2024-01-01", "norma/cast_1/hlava_5/dil_1/par_106d/odst_3",
+    "(3) Plátce přestává být plátcem dnem následujícím po dni oznámení rozhodnutí, kterým je mu zrušena registrace."⟩,
+  ⟨.effectiveFrom "2025-01-01" .rule, [``standing], "sb-2004-235_2027-01-01", "norma/cast_1/hlava_5/dil_1/par_106/odst_8",
+    "(8) Plátce přestává být plátcem dnem"⟩,
+  ⟨.effectiveFrom "2025-01-01" .rule, [``standing], "sb-2004-235_2027-01-01", "norma/cast_1/hlava_5/dil_1/par_106/odst_8/pism_a",
+    "a) nabytí právní moci rozhodnutí, kterým je mu zrušena registrace z moci úřední, nebo"⟩,
+  ⟨.effectiveFrom "2025-01-01" .rule, [``standing], "sb-2004-235_2027-01-01", "norma/cast_1/hlava_5/dil_1/par_107b/odst_3",
+    "(3) Plátce přestává být plátcem dnem následujícím po dni oznámení rozhodnutí, kterým je mu zrušena registrace na žádost."⟩,
+  ⟨.effectiveUntil "2024-12-31" .excluded, [``standing], "sb-2004-235_2024-01-01", "norma/cast_1/hlava_5/dil_1/par_106/odst_6/pism_b",
+    "b) předcházejícím dni přechodu daňové povinnosti zůstavitele."⟩,
+  ⟨.effectiveFrom "2025-01-01" .excluded, [``standing], "sb-2004-235_2027-01-01", "norma/cast_1/hlava_5/dil_1/par_106/odst_8/pism_b",
+    "b) předcházejícím dni přechodu daňové povinnosti zůstavitele."⟩,
   ⟨.ruleFor 2020, [``entitlement], "sb-2004-235_2020-01-01", "norma/cast_1/hlava_2/dil_10/par_72/odst_4",
     "(4) Plátce nemá nárok na odpočet daně u přijatého zdanitelného plnění použitého pro reprezentaci, které nelze podle zvláštního právního předpisu53) uznat za výdaje vynaložené k dosažení, zajištění a udržení příjmů, s výjimkou plnění podle § 13 odst. 9 písm. c)."⟩,
   ⟨.ruleFor 2020, [``price, ``rounded], "sb-2004-235_2020-09-01", "norma/cast_1/hlava_2/dil_6/oddil_1/par_36/odst_5",

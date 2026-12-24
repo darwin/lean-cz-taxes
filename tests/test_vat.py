@@ -2004,5 +2004,147 @@ class LevellingTests(AssetCase):
                 self.adjusted(row, opravy=[correction("d", "sleva", puvodni="zbozi", zaklad=1000)])
 
 
+class ClosingTests(AssetCase):
+    """§ 79a, § 79e a § 76 odst. 8: zruseni registrace, posledni priznani a snizeni odpoctu na radku 45."""
+
+    def closed(self, *purchases, end="2026-05-24", **fields):
+        return self.adjusted(*purchases, platceDo=end, year=int(end[:4]), **fields)
+
+    def stored(self, day="2026-02-10", used=21000, left=100000, **fields):
+        return without(self.asset(day, used, **{"id": "zasoby", "zbyvaKeZruseni": left, **fields}), "majetek")
+
+    def cut(self, result):
+        """Snizeni podle nakupu a kontrola, ze ho nese posledni priznani."""
+        found = {x["id"]: (x["zruseni"]["snizeni"], x["zruseni"]["zDluhu"]) for x in result["nakupy"] if "zruseni" in x}
+        rows = [sum(d["celkem"] for d in p["radky"].get("45", {"doklady": []})["doklady"] if d["druh"].startswith("zruseni"))
+                for p in result["priznani"]]
+        self.assertEqual(rows[:-1], [0] * (len(rows) - 1))
+        self.assertEqual(rows[-1], -sum(sum(pair) for pair in found.values()))
+        return found
+
+    def test_last_return(self):
+        """Posledni je priznani za mesic nebo ctvrtleti, ve kterem platcovstvi skoncilo. Lhuta bezi od jeho konce."""
+        for end, count, due in (("2026-05-24", 5, "2026-06-25"), ("2026-05-31", 5, "2026-06-25"), ("2026-06-01", 6, "2026-07-27")):
+            with self.subTest(end=end):
+                result = self.closed(end=end)
+                self.assertEqual((len(result["priznani"]), result["priznani"][-1]["lhuta"]["den"]), (count, due))
+        quarterly = self.closed(end="2026-05-24", ctvrtletne=True, minulyObrat=1000000, pokracovani=True)
+        self.assertEqual([p["do"] for p in quarterly["priznani"]], ["2026-03-31", "2026-06-30"])
+        state = quarterly["registrace"]
+        self.assertEqual((state["platce"], state["platceDo"]), (False, "2026-05-24"))
+        self.assertTrue(self.closed(end="2026-05-24", keDni="2026-05-24")["registrace"]["platce"])
+
+    def test_sales(self):
+        """Prodej v posledni den jeste nese dan, den potom uz ne. Do obratu patri oba."""
+        result = self.closed(prodeje=[sale("a", "2026-05-24", 10000), sale("b", "2026-05-25", 10000)])
+        self.assertEqual([x["vystup"] for x in result["priznani"]], [0, 0, 0, 0, 2100])
+        self.assertEqual((result["konecRoku"]["obrat"], result["penize"]["vynosy"]), (20000, 20000))
+
+    def test_goods(self):
+        """Zasoby vrati cely odpocet ze zbytku, drobny majetek dvanactiny za mesice pred porizenim."""
+        self.assertEqual(self.cut(self.closed(self.stored(left=40000))), {"zasoby": (8400, 0)})
+        def small(day, used=21000, base=100000, **fields):
+            return self.cut(self.closed(self.stored(day, used, base, zaklad=base, dan=used, vUzivani=True, **fields)))["zasoby"][0]
+        self.assertEqual([small(d) for d in ("2026-05-02", "2026-02-10", "2025-06-01", "2025-05-31")], [19250, 14000, 0, 0])
+        self.assertEqual([small("2026-02-10", tax, tax * 100 // 21) for tax in (2100, 2079)], [1400, 0])
+
+    def test_share(self):
+        """Vraci se jen uplatneny odpocet, u kraceneho po vyporadani za cast roku do zruseni."""
+        self.assertEqual(self.cut(self.closed(self.stored(used=8400, pomer=40))), {"zasoby": (8400, 0)})
+        actual = self.closed(self.stored(used=8400, pomer=40, skutecnyPomer=60))
+        self.assertEqual(self.cut(actual), {"zasoby": (12600, 0)})
+        self.assertEqual(actual["priznani"][-1]["odpocet"], 4200 - 12600)
+        sales = [sale("dane", "2026-03-10", 300000), without(sale("byty", "2026-03-10", 700000, rezim="osvobozenoObrat"), "sazba")]
+        later = without(sale("pozdeji", "2026-06-10", 500000, rezim="osvobozenoObrat"), "sazba")
+        result = self.closed(self.stored(ucel="kraceny"), prodeje=sales + [later], zalohovyKoeficient=50)
+        self.assertEqual((result["kraceni"]["vyporadaciKoeficient"], self.cut(result)), (30, {"zasoby": (6300, 0)}))
+        self.assertEqual(sum(x["odpocet"] for x in result["priznani"]), 0)
+
+    def test_assets(self):
+        """Dlouhodoby majetek vrati zbyvajici roky vcetne letosniho, vyrazeny ani po lhute nic."""
+        rows = {"2026-02-10": 21000, "2024-05-10": 12600, "2022-05-10": 4200, "2021-05-10": 0}
+        for day, expected in rows.items():
+            with self.subTest(day=day):
+                self.assertEqual(self.cut(self.closed(self.asset(day)))["stroj"][0], expected)
+        self.assertEqual(self.cut(self.closed(self.asset(nemovitost=True)))["stroj"], (12600, 0))
+        sold = self.closed(self.asset(vyrazeno="2026-04-10", duvodVyrazeni="prodejBezNaroku"))
+        self.assertEqual((self.cut(sold), self.line(sold)), ({}, {"2026-04-30": -4200}))
+        changed = self.closed(self.asset("2024-05-10", vyuziti=self.used(("2025-01-01", "bezNaroku", None))))
+        self.assertEqual((self.cut(changed), self.line(changed)), ({"stroj": (12600, 0)}, {}))
+
+    def test_successor(self):
+        """Pri pokracovani nastupce se odpocet z majetku nevraci. Rocni uprava pak patri do posledniho priznani."""
+        self.assertEqual(self.cut(self.closed(self.asset(), self.stored(), zruseniBezSnizeni=True)), {"stroj": (0, 0), "zasoby": (0, 0)})
+        changed = self.closed(self.asset(vyuziti=self.used(("2026-01-01", "bezNaroku", None))), zruseniBezSnizeni=True)
+        self.assertEqual(self.line(changed), {"2026-05-31": -4200})
+
+    def test_debt(self):
+        """Neuhrazeny nakup vrati dan z dluhu, nejvys ale odpocet, ktery zbyl po snizeni z majetku."""
+        def owing(debt, day="2026-02-10", **fields):
+            return self.cut(self.closed(without(self.stored(day, dluhKeZruseni=debt, **fields), *(() if "zbyvaKeZruseni" in fields else ("zbyvaKeZruseni",)))))
+        self.assertEqual(owing(121000), {"zasoby": (0, 21000)})
+        self.assertEqual(owing(12100), {"zasoby": (0, 2100)})
+        self.assertEqual(owing(121000, zbyvaKeZruseni=40000), {"zasoby": (8400, 12600)})
+
+    def test_debt_age(self):
+        """Tri roky bezi od konce obdobi, ve kterem se nakup uskutecnil."""
+        def old(day):
+            row = without(self.asset(day, id="faktura", dluhKeZruseni=121000), "majetek")
+            return self.cut(self.closed(row))
+        self.assertEqual((old("2023-05-10"), old("2023-04-10")), ({"faktura": (0, 21000)}, {}))
+
+    def test_money(self):
+        """Vracena dan je nakladem i vydajem roku. Kontrolni hlaseni uvede jen odpocet z posledniho obdobi."""
+        last = self.closed(self.stored("2026-05-10", dic=OURS, cisloDokladu="f"))
+        self.assertEqual((last["priznani"][-1]["odpocet"], listed(last["kontrolniHlaseni"][-1])), (0, {"B2": [("f", "2026-05-10", 121000)]}))
+        paid = {"zaplaceno": "2026-02-10"}
+        kept, back = (self.closed(self.stored(left=left, **paid), prodeje=[invoice("p", "2026-05-10", 20000)]) for left in (1, 100000))
+        for field in ("naklady", "vydaje"):
+            self.assertAlmostEqual(float(back["penize"][field] - kept["penize"][field]), 21000 - .21)
+        reasons = [x["duvod"] for x in back["kontrolniHlaseni"][-1]["mimoHlaseni"]]
+        self.assertEqual(reasons, ["Snížení odpočtu při zrušení registrace"])
+        self.assertEqual(self.closed(without(self.stored(), "zbyvaKeZruseni"))["zruseniRegistrace"]["neuvedeno"], ["zasoby"])
+
+    def test_workshop_example(self):
+        """Tabulka v prikladu truhlarky: co vrati podle dne, kdy platcovstvi skonci."""
+        path = ROOT / "examples/scenare/dph-zruseni.md"
+        found = json.loads(subprocess.check_output([ROOT / "berne", "dph", path, "--json"], text=True))["varianty"]
+        self.assertNotIn("zruseniRegistrace", found[0])
+        rows = [self.cut(v) for v in found[1:]]
+        self.assertEqual(rows, [
+            {"dodavka": (75600, 0), "material": (8400, 0), "bruska": (3150, 0), "lak": (0, 2100)},
+            {"dodavka": (75600, 0), "material": (2100, 0), "bruska": (700, 0)}, {"dodavka": (0, 0)}])
+        self.assertEqual([v["zruseniRegistrace"]["neuvedeno"] for v in found[1:]], [[], ["lak"], []])
+        self.assertEqual([sum(p["vystup"] for p in v["priznani"]) for v in found[1:]], [0, 10500, 0])
+        text = path.read_text()
+        for value in ("75 600", "8 400", "2 100", "3 150", "700", "89 250", "78 400", "10 500"):
+            self.assertIn(value + " Kč", text)
+
+    def test_inputs(self):
+        late = [sale("a", "2026-03-10", 1900000), sale("b", "2026-06-10", 200000)]
+        for fields, message in (
+                (dict(prodeje=late), "Nové plátcovství evidence nespočítá"),
+                (dict(prodeje=[sale("a", "2026-06-10", platby=[{"datum": "2026-05-10", "castka": 500, "urcite": True}])]), "zálohu přijatou před zrušením"),
+                (dict(prodeje=[sale("a", "2026-05-10")], opravy=[correction("o", "sleva", "2026-06-10", zaklad=100, usili="2026-06-10", doruceno="2026-06-10")]), "opravu po zrušení registrace")):
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                self.closed(**fields)
+        for row, message in (
+                (self.asset(zbyvaKeZruseni=1000), "spočítáme zbývající roky sami"),
+                (self.stored(left=100001), "převyšuje základ"),
+                (without(self.stored(vUzivani=True), "zbyvaKeZruseni"), "doplňuje zbyvaKeZruseni"),
+                (self.stored(dluhKeZruseni=121001), "převyšuje cenu včetně daně"),
+                (self.stored("2026-05-25", None), "následuje po zrušení registrace"),
+                (self.stored(uplatneni=[claim("2026-06-10", 21000)]), "nejpozději v přiznání"),
+                (self.asset(used=20000), "celého uplatněného odpočtu"),
+                (self.asset(vyrazeno="2026-06-10", duvodVyrazeni="prodejBezNaroku"), "po zrušení registrace nezapisujte"),
+                (service(id="sluzba", datum="2026-06-10"), "přeshraniční službu po zrušení")):
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                self.closed(row)
+        for fields, message in ((dict(platceDo="2025-05-24"), "evidence končí rokem zrušení"), (dict(platceDo="2026-01-31", platceOd="2026-02-01"), "ještě nejde o plátce"),
+                                (dict(zruseniBezSnizeni=True), "doplňuje platceDo"), (dict(nakupy=[self.stored()]), "doplňte platceDo")):
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                vat(**{"platceOd": "2020-01-01", **fields})
+
+
 if __name__ == "__main__":
     unittest.main()

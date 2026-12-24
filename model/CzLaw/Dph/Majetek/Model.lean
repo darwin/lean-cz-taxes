@@ -7,7 +7,8 @@ Odpocet z dlouhodobeho majetku se sleduje pet nebo deset let. Kdyz se v nekterem
 rok upravi petinu nebo desetinu dane. Pri prodeji a nedolozene ztrate upravi vsechny zbyvajici roky najednou.
 
 Kdo se stane platcem, odecte dan i z drivejsich nakupu, ktere ma k tomu dni v obchodnim majetku. U zasob a drobnych veci
-celou, u dlouhodobeho majetku jen za roky, ktere zbyvaji do konce lhuty pro upravu odpoctu.
+celou, u dlouhodobeho majetku jen za roky, ktere zbyvaji do konce lhuty pro upravu odpoctu. Pri zruseni registrace se podle
+stejne lhuty odpocet vraci.
 -/
 
 namespace CzLaw.Dph.Majetek
@@ -113,6 +114,43 @@ def levelled (limit used : PlainDate) (building : Bool) : Bool := building || da
 -- rozhoduje vstup. -/
 def levelling (original current : Rat) : Rat := current - original
 
+/-- § 79a odst. 3: nizsi odpocet se u drobneho majetku pri zruseni registrace nevraci. -/
+def smallClaim : Int := 2100
+
+/-- § 79a odst. 3: cele mesice z dvanacti, za ktere majetek jeste nebyl obchodnim majetkem. Obdobi konci mesicem zruseni
+registrace. Mesic porizeni ani mesic zruseni se nepocitaji. -/
+def idleMonths (acquired ended : PlainDate) : Int :=
+  let apart := (ended.year.toInt * 12 + ended.month.val) - (acquired.year.toInt * 12 + acquired.month.val)
+  if 0 ≤ apart && apart < recentMonths then recentMonths - 1 - apart else 0
+
+/-- § 79a odst. 2 a 3: druhy majetku, ktere platci ke dni zruseni registrace zbyly. -/
+inductive Holding where
+  /-- Zasoby, nedokonceny majetek a uplaty za plneni, ktera se jeste neuskutecnila. -/
+  | stock
+  /-- Dlouhodoby majetek s druhem lhuty a rokem porizeni. -/
+  | capital (immovable : Bool) (acquired : Int)
+  /-- Ostatni majetek, ktery uz slouzi. -/
+  | small (acquired : PlainDate)
+
+/-- § 79a odst. 1 az 3: o kolik platce pri zruseni registrace snizi uplatneny odpocet.
+-- MODEL: [vat.closing-tolerance] u dlouhodobeho majetku vracime zbyvajici roky i z odpoctu do deseti procent dane.
+-- Povinnost snizit odpocet plyne z odstavce 1 a § 78d odst. 2 se pouzije jen primerene. -/
+def closing (claimed : Rat) (ended : PlainDate) : Holding → Rat
+  | .stock => claimed
+  | .capital immovable acquired => claimed * remaining immovable acquired ended.year.toInt / span immovable
+  | .small acquired => if claimed < smallClaim then 0 else claimed * idleMonths acquired ended / recentMonths
+
+/-- § 79e odst. 1 pism. d): po teto dobe od konce obdobi, ve kterem se plneni uskutecnilo, dluznik odpocet uz nesnizuje. -/
+def debtYears : Int := 3
+
+/-- § 79e odst. 1 pism. d): dluh je dost cerstvy, aby kvuli nemu dluznik odpocet snizil. -/
+def owed (supplied : Period) (ended : PlainDate) : Bool :=
+  day ended < day ((supplied.finish.addDays 1).addMonthsClip (.ofInt (12 * debtYears)))
+
+/-- § 79e odst. 2: snizeni odpoctu kvuli splatnemu dluhu `debt` vcetne dane. `left` je odpocet, ktery zbyl po snizeni podle § 79a.
+-- MODEL: [vat.closing-debt] splatnost, vysi dluhu a to, ze odpocet uz nesnizila oprava podle § 74b, prebirame ze vstupu. -/
+def unpaid (debt : Rat) (rate : Int) (left : Rat) : Rat := min (debt * rate / (100 + rate)) left
+
 /-- § 78da odst. 4: hodnota vyznamne opravy nemovite veci bez dane musi byt vyssi. -/
 def majorRepair : Int := 200000
 
@@ -172,6 +210,30 @@ theorem unchanged (tax : Rat) (immovable : Bool) (original : Rat) (acquired year
     | cons _ _ ih => simp only [List.map_cons, List.sum_cons, ih]; grind
   · simp only [single, same]; grind
 
+theorem idle_range (acquired ended : PlainDate) : 0 ≤ idleMonths acquired ended ∧ idleMonths acquired ended < recentMonths := by
+  unfold idleMonths recentMonths
+  dsimp only
+  split
+  · rename_i h
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+    omega
+  · decide
+
+/-- Pristavba, drobny majetek a stroj pri zruseni registrace v ruznych letech. Drobna vec starsi nez dvanact mesicu ani majetek
+po uplynuti lhuty odpocet nevraci. -/
+theorem closing_examples :
+    [closing 315000 (dayOf 2019 5 24) (.capital true 2014), closing 5880 (dayOf 2019 5 24) (.small (dayOf 2018 9 1)),
+      closing 4200 (dayOf 2022 12 20) (.small (dayOf 2022 9 20)), closing 94500 (dayOf 2027 6 1) (.capital false 2025),
+      closing 21000 (dayOf 2019 5 24) .stock, closing 2940 (dayOf 2019 5 24) (.small (dayOf 2016 5 1)),
+      closing 2099 (dayOf 2022 12 20) (.small (dayOf 2022 9 20)), closing 94500 (dayOf 2030 6 1) (.capital false 2025)] =
+      [157500, 1470, 2800, 56700, 21000, 0, 0, 0] := by decide +kernel
+
+/-- Neuhrazena faktura vrati nejvys odpocet, ktery platci jeste zbyl. Dluh starsi tri let uz odpocet nemeni. -/
+theorem debt_examples :
+    [unpaid 7260 21 1260, unpaid 7260 21 1000, unpaid 3630 21 1260] = [1260, 1000, 630] ∧
+      [owed ⟨dayOf 2026 10 1, dayOf 2026 10 31⟩ (dayOf 2027 7 15), owed ⟨dayOf 2024 5 1, dayOf 2024 5 31⟩ (dayOf 2027 7 15)] =
+        [true, false] := by decide +kernel
+
 /-- Pet ztracenych notebooku s dani 2 520 Kc vrati cely odpocet. Zbozi se po lhute nevyrovnava, stavba na prodej ano. -/
 theorem levelling_examples :
     levelling (5 * 2520) 0 = -12600 ∧
@@ -208,5 +270,6 @@ theorem single_examples :
       [2020, 2021].map (single 42000 false 100 0 2016) = [-8400, 0] := by decide +kernel
 attribute [law_rule] recentMonths constructionMonths movableYears immovableYears span remaining within eligible opening carLimit carLimited carTax tolerance
   indicator adjustment annual adjustable single majorRepair levelled levelling
+  smallClaim idleMonths closing debtYears owed unpaid
 
 end CzLaw.Dph.Majetek

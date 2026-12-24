@@ -1343,6 +1343,25 @@ varianta "B" z "A"
                      "ř. 60 úprava odpočtu z majetku -1 050 Kč (stroj -1 050 Kč)"):
             self.assertIn(part, text)
 
+    def test_closing_from_csv(self):
+        """Stav nakupu ke dni zruseni registrace z CSV a jeho souhrn ve vypisu."""
+        (self.root / "nakupy.csv").write_text(
+            "id;datum;doruceno;zaklad;dan;sazba;ucel;zbyvaKeZruseni;vUzivani;dluhKeZruseni\n"
+            "drevo;10.02.2026;10.02.2026;100000;21000;21;plny;40 000,00;;\n"
+            "bruska;10.03.2026;10.03.2026;20000;4200;21;plny;20000;ano;\n"
+            "lak;10.04.2026;10.04.2026;10000;2100;21;plny;;;12 100,00\n"
+            "najem;10.04.2026;10.04.2026;10000;2100;21;plny;;;\n")
+        (self.root / "uplatneni.csv").write_text(
+            "id;nakup;obdobi;castka\nu1;drevo;28.02.2026;21000\nu2;bruska;31.03.2026;4200\nu3;lak;30.04.2026;2100\nu4;najem;30.04.2026;2100\n")
+        source = self.write("rok 2026\nvarianta A\n    dph.platceOd = 2023-01-01\n    dph.platceDo = 24.05.2026\n"
+                            "    dph.nakupy = csv nakupy.csv\n    dph.uplatneni = csv uplatneni.csv")
+        text = " ".join(self.cli("dph", source).split())
+        for part in ("plátcovství od 2023-01-01 do 2026-05-24", "snížení odpočtu z majetku 11 550 Kč z neuhrazených nákupů 2 100 Kč",
+                     "Nákup drevo · zásoby, odpočet 8 400 Kč, snížení 8 400 Kč", "Nákup lak · neuhrazený nákup, odpočet 2 100 Kč, snížení 2 100 Kč",
+                     "Nákup bruska · drobný majetek, odpočet 4 200 Kč, snížení 3 150 Kč, 9 z 12 měsíců",
+                     "Bez údaje zbyvaKeZruseni, bereme jako spotřebované: najem"):
+            self.assertIn(part, text)
+
     def test_exports_from_csv(self):
         """Jedna tabulka plateb slouzi prodejum i nakupum. Hlaseni a radek 21 jsou ve vypisu."""
         def table(name, text):

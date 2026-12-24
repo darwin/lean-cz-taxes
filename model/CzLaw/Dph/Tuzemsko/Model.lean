@@ -15,6 +15,21 @@ def firstDate (a b : Option PlainDate) : Option PlainDate :=
   | _, _ => a.orElse fun _ => b
 def active (start : Option PlainDate) (d : PlainDate) := start.any (day · ≤ day d)
 
+/-- § 106 odst. 8 a § 107b odst. 3, do konce roku 2024 § 106 odst. 6 a § 106d odst. 3: zacatek platcovstvi, ktere trva jeste
+v den `d`. `ended` je posledni den, kdy osoba byla platcem.
+-- MODEL: [vat.closing-day] zruseni registrace i jeho den doklada vstup. Podminky pro zruseni neposuzujeme. -/
+def standing (start ended : Option PlainDate) (d : PlainDate) : Option PlainDate :=
+  if ended.any (day · < day d) then none else start
+
+/-- Po poslednim dni uz osoba platcem neni, do nej vcetne se nic nemeni. -/
+theorem standing_active (start : Option PlainDate) (ended d : PlainDate) :
+    active (standing start (some ended) d) d = (active start d && decide (day d ≤ day ended)) := by
+  by_cases h : day ended < day d
+  · have : ¬day d ≤ day ended := by omega
+    simp [standing, active, h, this]
+  · have : day d ≤ day ended := by omega
+    simp [standing, active, h, this]
+
 /-- § 47 odst. 1 pism. a). -/
 def standardRate : Int := 21
 /-- § 47 odst. 1 pism. b). -/
@@ -209,7 +224,7 @@ theorem settled_base (d : PlainDate) (rate : Int) (target : Rat) (paid : List Po
     List.map_singleton, List.sum_singleton, invoiced, price, Rat.sub_eq_add_neg, Rat.neg_zero, Rat.add_zero]
   exact once _ _
 
-attribute [law_rule] standardRate reducedRate firstReducedRate secondReducedRate rates price rounded included application status taxPoint
+attribute [law_rule] standardRate reducedRate firstReducedRate secondReducedRate rates price rounded included application standing status taxPoint
   advances remaining refund settle
 
 end CzLaw.Dph.Tuzemsko

@@ -52,13 +52,14 @@ def register (a : InputObj) (first year : Nat) (turns : List Turn) (month : Nat 
       (if y == year then month else 12) (y == year && earlyChoice) outside
   return result
 
-def statusJson (s : Status) (date : PlainDate) (hasHistory := true) : Json :=
+def statusJson (s : Status) (date : PlainDate) (hasHistory := true) (ended : Option PlainDate := none) : Json :=
   let r := s.turnover
   let window := if date.year.toInt < 2025 then
     [("obratZa12Mesicu", if hasHistory || date.month.val == 12 then money r.rolling else Json.null)]
     else []
-  Json.mkObj (window ++ [("keDni", toJson (toString date)), ("platce", toJson (active s.start date)),
-    ("platceOd", dateJson s.start), ("obrat", money r.turnover), ("nizsi", dateJson r.lowerCrossing),
+  Json.mkObj (window ++ [("keDni", toJson (toString date)), ("platce", toJson (active (standing s.start ended date) date)),
+    ("platceOd", dateJson s.start)] ++ (ended.toList.map fun d => ("platceDo", toJson (toString d))) ++ [
+    ("obrat", money r.turnover), ("nizsi", dateJson r.lowerCrossing),
     ("vyssi", dateJson r.upperCrossing), ("volbaVcas", toJson s.early), ("jenBezNaroku", toJson s.exempt),
     ("povinnostOd", dateJson s.first), ("prihlaskaDo", dateJson (s.first.map application)),
     ("druhaPrihlaskaDo", dateJson (s.second.map application))])
@@ -69,7 +70,12 @@ def regime (a : InputObj) (year : Nat) (start : Option PlainDate) : Except Strin
     year, quarterly := q, kept := ← flag a "pokracovani", group := ← flag a "skupina",
     turnover := ← if q then requiredMoney a "minulyObrat" else centAmount a "minulyObrat",
     notified := ← optionalDate a "oznameno", unreliable := ← optionalDate a "nespolehlivyOd",
-    exception := ← flag a "vyjimka" }
+    exception := ← flag a "vyjimka", ended := ← optionalDate a "platceDo", succeeded := ← flag a "zruseniBezSnizeni" }
+  if r.ended.isNone then forbid a ["zruseniBezSnizeni"] "pole doplňuje platceDo"
+  if let some last := r.ended then
+    if last.year.toInt != (year : Int) then
+      throw s!"{a.path}.platceDo: evidence končí rokem zrušení registrace, zadejte den z roku {year}"
+    if !active start last then throw s!"{a.path}.platceDo: v tento den ještě nejde o plátce"
   if q && !start.any (admissible r) then
     throw s!"{a.path}.ctvrtletne: ověřte rok registrace, obrat, skupinu, spolehlivost a včasné oznámení"
   return r
@@ -112,7 +118,7 @@ def shown (rs : List Record) (n : Nat) : Bool := [1, 2, 40, 41].contains n || rs
 /-- § 76 odst. 6 a 7. Vyporadaci koeficient pocitame ze zadanych plneni roku od zacatku platcovstvi. -/
 def reduction (a : InputObj) (year : Int) (who : Identity) (records : List Record)
     (purchases : List Purchase) : Except String Reduction := do
-  let own := records.filter fun r => r.date.year.toInt == year && active who.payer r.date
+  let own := records.filter fun r => r.date.year.toInt == year && active (who.on r.date) r.date
   let final := Kraceni.yearly own
   if (own.any (·.reduced) || purchases.any (·.needsAdvance year)) && !given a "zalohovyKoeficient" then
     throw (s!"{a.path}.zalohovyKoeficient: chybí. Zadejte vypořádací koeficient z minulého roku, a pokud loni žádná plnění " ++

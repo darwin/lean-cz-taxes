@@ -205,7 +205,8 @@ def vat_scenarios(data, args):
     for vat in result:
         name = vat["nazev"]
         state, cash = vat["konecRoku"], vat["penize"]
-        start = f"plátcovství od {state['platceOd']}" if state["platceOd"] else "plátcovství nevzniká"
+        end = f" do {state['platceDo']}" if "platceDo" in state else ""
+        start = f"plátcovství od {state['platceOd']}{end}" if state["platceOd"] else "plátcovství nevzniká"
         lines += [name, f"Obrat {display(state['obrat'])} Kč, {start}",
                   f"Fakturace {display(cash['fakturace'])} Kč, inkaso {display(cash['inkaso'])} Kč, tok {display(cash['tok'])} Kč",
                   *scenario_vat.status_lines(vat)]

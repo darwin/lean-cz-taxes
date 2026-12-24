@@ -1006,6 +1006,24 @@
       "od": "2024-01-01",
       "do": "2025-01-01",
       "duvod": "Každá lhůta má vlastní deklaraci a tu v novém znění dokládá její ustanovení. Úvodní slova obou písmen se shodují."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 106 odst. 6 písm. a)",
+      "cil": "§ 106e odst. 4 písm. a)",
+      "deklarace": "CzLaw.Dph.Tuzemsko.standing",
+      "od": "2024-01-01",
+      "do": "2025-01-01",
+      "duvod": "Skupina přestává být plátcem ke stejnému dni podle vlastního ustanovení. Model počítá s jednotlivým plátcem."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 106 odst. 8 písm. a)",
+      "cil": "§ 106e odst. 4 písm. a)",
+      "deklarace": "CzLaw.Dph.Tuzemsko.standing",
+      "od": "2025-01-01",
+      "do": "2024-01-01",
+      "duvod": "Skupina přestává být plátcem ke stejnému dni podle vlastního ustanovení. Model počítá s jednotlivým plátcem."
     }
   ],
   "zmenene": [
