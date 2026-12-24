@@ -7,6 +7,7 @@ import years
 from model_cli import form_notes
 from presentation import (HEADERS, calculation, component_changes, conditions, correction_status, correction_value,
                           display, paid_cash, purpose_label, settlement, signed, summary_line, tax_base_change)
+from scenario_ledgers import LABELS
 from scenario_reader import pointer, position
 
 
@@ -155,7 +156,7 @@ def notices(term, control):
 def check(term, info, control):
     summary = "Roky " + ", ".join(map(str, info["roky"])) if "roky" in info else (
         f"Rok {info['rok']}, počet variant {len(info['varianty'])}.")
-    summary += "  ·  " + ("DPH" if control["ucel"] == "dph" else purpose_label(control))
+    summary += "  ·  " + (LABELS.get(control["ucel"]) or purpose_label(control))
     if control["srovnatelne"]:
         status = term.pair("✓ V pořádku.", summary, "ok")
     else:
@@ -195,7 +196,7 @@ def show(term, data, groups, document):
             blocks.append(term.line(years.reference_label(section.imported), "dim"))
         values = {**section.options.as_object(), **group["vstup"]}
         values.pop("nazev", None)
-        blocks.extend(fields(values, group["puvod"], section.vat_names))
+        blocks.extend(fields(values, group["puvod"], section.table_names))
         blocks.extend(term.line(text, "accent") for text in broker_totals(group))
         for transfer in group.get("prenosy", []):
             blocks.append(term.pair(transfer["pole"], f"z roku {transfer['puvod']} · {transfer['zdroj']}", "dim"))

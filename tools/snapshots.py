@@ -11,7 +11,7 @@ from model_cli import MODEL_BIN, MODEL, ROOT, build_receipt, money_json, require
 from private_files import read_private, write_private
 from progress import silent, track
 import review
-import scenario_vat
+import scenario_ledgers
 from scenario_names import input_names
 from scenario_reader import Source, model_path_error
 from scenario_values import finite_number, unique_object
@@ -21,7 +21,7 @@ import years
 SCHEMA = "cz-tax.snapshot/1"
 LINKED_SCHEMA = "cz-tax.snapshot/linked/1"
 LINKED_YEARS_SCHEMA = "cz-tax.snapshot/linked-years/1"
-VAT_SCHEMA = "cz-tax.snapshot/vat/1"
+LEDGER_SCHEMAS = {"dph": "cz-tax.snapshot/vat/1", "nemovitosti": "cz-tax.snapshot/property/1"}
 VIEWS_SCHEMA = "cz-tax.snapshot/views/1"
 
 
@@ -130,8 +130,10 @@ def create(data, files, purpose="auto", strict=False, notes=None, notify=silent,
            *, views=False, both=False, skipped=(), replay=False):
     if both and not views:
         raise ValueError("Pro --obe-korekce zadejte také --vyklady.")
-    if views and scenario_vat.standalone(data):
-        raise ValueError("Evidence DPH nemá výklady k porovnání. Vynechte --vyklady.")
+    ledger = scenario_ledgers.standalone(data)
+    if views and ledger:
+        label = scenario_ledgers.LABELS[ledger]
+        raise ValueError(f"{label[0].upper() + label[1:]} nemá výklady k porovnání. Vynechte --vyklady.")
     # Stary snimek porovnavame podle overeneho vstupu vcetne drive ignorovanych null.
     original = data
     data = input_names(data, replay=replay)
@@ -152,8 +154,8 @@ def create(data, files, purpose="auto", strict=False, notes=None, notify=silent,
     else:
         if subjects or purpose in review.LINKED_PURPOSES:
             raise ValueError("Tento výběr vyžaduje propojený plán.")
-        if scenario_vat.standalone(data):
-            result = scenario_vat.checked(data, purpose, notes)
+        if ledger:
+            result = scenario_ledgers.module(ledger).checked(data, purpose, notes)
         else:
             result = calculate(data, purpose, strict, notes, notify)
     notify("Ověřuji otisky")
@@ -174,8 +176,8 @@ def create(data, files, purpose="auto", strict=False, notes=None, notify=silent,
             payload["subjekty"] = list(subjects)
     elif linked:
         payload.update(schema=LINKED_YEARS_SCHEMA if "roky" in data else LINKED_SCHEMA, subjekty=list(subjects))
-    elif result.get("druh") == "dph":
-        payload["schema"] = VAT_SCHEMA
+    elif ledger:
+        payload["schema"] = LEDGER_SCHEMAS[ledger]
     if notes and any(notes):
         payload["udaje"] = notes
     return dict(deepcopy(payload), otisk=digest(payload))
@@ -196,7 +198,7 @@ def load(path):
 
 def load_bytes(raw):
     data = parse(raw)
-    schemas = (SCHEMA, LINKED_SCHEMA, LINKED_YEARS_SCHEMA, VAT_SCHEMA, VIEWS_SCHEMA)
+    schemas = (SCHEMA, LINKED_SCHEMA, LINKED_YEARS_SCHEMA, *LEDGER_SCHEMAS.values(), VIEWS_SCHEMA)
     if not isinstance(data, dict) or data.get("schema") not in schemas:
         raise ValueError("Nepodporovaný formát snímku.")
     checksum = data.pop("otisk", None)
@@ -233,7 +235,7 @@ def fields(obj, prefix=""):
 
 
 def documents(result):
-    if result.get("druh") == "dph":
+    if result.get("druh") in LEDGER_SCHEMAS:
         return []
     if result.get("druh") == "propojeneRoky":
         return [r["vysledek"] for r in result["roky"]]
@@ -250,6 +252,14 @@ def vat_rows(ledger, prefix=""):
                     or (path.startswith("priznani[") and path.partition(".")[2] in totals))
         target = amounts if monetary else details
         target[prefix + path] = value
+    return {"castky": amounts, "radky": details}
+
+
+def property_rows(tax):
+    amounts, details = {}, {}
+    for path, value in fields(tax):
+        monetary = path.rpartition(".")[2] in ("celkem", "pozemky", "stavby", "dan")
+        (amounts if monetary else details)[path] = value
     return {"castky": amounts, "radky": details}
 
 
@@ -282,6 +292,8 @@ def rows(result):
         return indexed
     if result.get("druh") == "dph":
         return {(result["rok"], row["nazev"]): vat_rows(row) for row in result["varianty"]}
+    if result.get("druh") == "nemovitosti":
+        return {(result["rok"], row["nazev"]): property_rows(row) for row in result["varianty"]}
     if result.get("druh") == "propojeneRoky":
         for doc in documents(result):
             indexed.update(rows(doc))

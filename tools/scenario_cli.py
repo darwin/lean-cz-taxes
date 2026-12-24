@@ -10,6 +10,8 @@ import epo
 import review
 import scenario_catalog
 import scenario_init
+import scenario_ledgers
+import scenario_property
 import scenario_vat
 import scenario_views as views
 import years
@@ -76,8 +78,8 @@ def show(document, computed, as_json, term):
                            "puvod": positions({"nazev": section.site, **section.sources})})
             if section.name in audits:
                 groups[-1]["broker"] = audits[section.name]
-            if section.vat_names:
-                groups[-1]["jmenaRadku"] = section.vat_names
+            if section.table_names:
+                groups[-1]["jmenaRadku"] = section.table_names
         data = dict(computed["vstup"], varianty=groups)
     data["verzeScenare"] = document.version
     data["puvod"] = positions(root)
@@ -107,7 +109,7 @@ def show(document, computed, as_json, term):
         values = {**section.options.as_object(), **group["vstup"]}
         values.pop("nazev", None)
         if values:
-            lines.extend(fields(values, group["puvod"], section.vat_names))
+            lines.extend(fields(values, group["puvod"], section.table_names))
         lines.extend("  " + text for text in views.broker_totals(group))
         for transfer in group.get("prenosy", []):
             lines.append(f"  ↳ {transfer['pole']} z roku {transfer['puvod']} ({transfer['zdroj']})")
@@ -233,9 +235,9 @@ def vat_scenarios(data, args):
 def execute(args, document, term, notify):
     data = document.data
     require_model()
-    ledger = scenario_vat.standalone(data)
-    if ledger and args.command not in ("dph", "check", "show", "compile", "years"):
-        raise document.site.error("Pro výpočet samostatné evidence použijte příkaz dph.")
+    ledger = scenario_ledgers.standalone(data)
+    if ledger and args.command not in (ledger, "check", "show", "compile", "years"):
+        raise document.site.error(f"Pro výpočet samostatné evidence použijte příkaz {ledger}.")
     if args.command == "kontrakty":
         from contracts import inspect
         return inspect(document, args)
@@ -249,20 +251,25 @@ def execute(args, document, term, notify):
                 raise document.model_error(error) from None
             raise
     if document.linked:
+        if args.command == "nemovitosti":
+            raise document.site.error("Propojený plán nemovitosti nepočítá, evidence patří do vlastního scénáře.")
         from linked import execute as execute_linked
         return execute_linked(args, document, notify, term)
     if getattr(args, "subjekt", []) or getattr(args, "ucel", "") in review.LINKED_PURPOSES:
         raise document.site.error("Výběr subjektu a tento účel vyžadují propojený plán.")
-    if document.series and args.command in ("run", "diff", "report", "dph"):
+    if document.series and args.command in ("run", "diff", "report", "dph", "nemovitosti"):
         raise document.site.error("Pro tuto řadu let použijte příkaz roky.")
     if not document.series and args.command == "years":
-        command = "dph" if ledger else "spocitej"
+        command = ledger or "spocitej"
         raise document.site.error(f"Pro tento roční scénář použijte příkaz {command}.")
     try:
         if args.command == "dph":
             return vat_scenarios(data, args)
+        if args.command == "nemovitosti":
+            result = scenario_property.calculate(data)
+            return (money_json({k: result[k] for k in ("rok", "varianty")}) if args.json else scenario_property.text(result))
         if ledger:
-            result = scenario_vat.checked(data, args.ucel, document.notes(), document.skipped)
+            result = scenario_ledgers.module(ledger).checked(data, args.ucel, document.notes(), document.skipped)
             control = result["kontrola"]
         elif document.series:
             result = years.evaluate(years.read_years(data, document.notes()), args.ucel, document, notify)
@@ -359,6 +366,12 @@ def command_parser():
     vat.add_argument("--json", action="store_true", help="strojový výstup a chyby")
     add_option(vat, "subjekt", action="append", default=[], metavar="ID", help="plátce v propojeném plánu")
     selection(vat)
+    homes = add_cli_command(commands, "nemovitosti", help="Spočítat daň z nemovitých věcí a řádky přiznání",
+                            epilog="Příklad: ./berne nemovitosti examples/scenare/nemovitosti.md")
+    homes.add_argument("file", type=Path, metavar="SCÉNÁŘ.md", help="cesta k hlavnímu dokumentu")
+    add_option(homes, "root", type=Path, metavar="ADRESÁŘ", help="kořen pro vložené podklady")
+    homes.add_argument("--json", action="store_true", help="strojový výstup a chyby")
+    selection(homes)
     scenario_init.add_command(commands)
     scenario_catalog.add_command(commands)
     epo.add_command(commands)
@@ -446,12 +459,12 @@ def next_command(args, document, command=None):
     """V napovede zachovame vyber, ucel i bezpecne uvozovky pro cestu."""
     from shlex import join
     if not command:
-        command = "years" if document.series else "dph" if scenario_vat.standalone(document.data) else "run"
+        command = "years" if document.series else scenario_ledgers.standalone(document.data) or "run"
     parts = [sys.argv[0], COMMANDS[command][0]]
     for key in ("root", "varianta", "subjekt", "pruzkum", "ready", "ucel", "strict"):
         if command == "years" and key in ("pruzkum", "ready", "varianta"):
             continue
-        if command == "dph" and key in ("pruzkum", "ucel", "strict"):
+        if command in scenario_ledgers.TABLES and key in ("pruzkum", "ucel", "strict"):
             continue
         value = getattr(args, key, None)
         if not value or (key == "ucel" and value == "auto"):
@@ -559,7 +572,7 @@ def main():
             print(views.diagnostic(errors, error, control) if errors else error, file=sys.stderr)
             if errors and args.command in ("run", "diff", "check", "years", "report"):
                 message = error.issues[0]["zprava"]
-                target = next((name for name in ("years", "run", "dph", "vyklady")
+                target = next((name for name in ("years", "run", "dph", "nemovitosti", "vyklady")
                                if f"příkaz {COMMANDS[name][0]}" in message or
                                f"použijte {COMMANDS[name][0]}" in message.lower()), None)
                 if target and target != args.command:

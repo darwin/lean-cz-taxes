@@ -27,7 +27,7 @@ DOC_START, DOC_END = "<!-- vnejsi-pripady:zacatek -->", "<!-- vnejsi-pripady:kon
 KINDS = {"formular": ("formulář", "formulare"), "uredni-priklad": ("úřední příklad", "priklady"),
          "zkouska": ("zkouška", "priklady"), "vyuka": ("výuka", "priklady"),
          "nezavisly-model": ("nezávislý model", "priklady")}
-COMMANDS = ("dpfo", "propojene", "sro", "dph", "terminy", "pausalni-zaloha")
+COMMANDS = ("dpfo", "propojene", "sro", "dph", "nemovitosti", "terminy", "pausalni-zaloha")
 RECORD_KEYS = {"zdroj", "prikaz", "radky", "priklady", "mimoModel"}
 SOURCE_KEYS = {"druh", "nazev", "url", "struktura", "popisStruktury"}
 CASE_KEYS = {"nazev", "popis", "url", "obdobi", "overeno", "obdobiModelu", "srovnatelnost", "varianta", "odhad",
@@ -39,6 +39,14 @@ DEADLINES = "CzLaw.DanovyRad.Deadlines."
 COMPANY = "CzLaw.Zdp.Dppo."
 ACCIDENT = "CzLaw.UrazovePojisteni.Zamestnavatel."
 SAVINGS = [(receipt.RULES[group][0], receipt.RULES[group][1]) for group in ("savings", "savings-payment")]
+PROPERTY = "CzLaw.Dnv.Vypocet."
+# Sazby podle pismene listu. Ostatni pravidla se poznaji z jeho radku.
+PROPERTY_RATES = {
+    "A": "farmlandRate", "B": "grasslandRate", "C": "forestRate forestPrice", "E": "courtyardRate", "F": "buildingPlotRate",
+    "G": "otherAreaRate", "Q": "miscellaneousRate", "W": "unusableRate", "X": "farmPavingRate", "Y": "otherPavingRate",
+    "H": "houseRate", "I": "outbuildingRate outbuildingFree", "J": "cottageRate", "K": "cottageOutbuildingRate",
+    "L": "garageRate", "V": "garageRate", "M": "farmingRate", "S": "farmingRate", "N": "industryRate", "T": "industryRate",
+    "O": "businessRate", "U": "businessRate", "P": "otherBuildingRate", "R": "otherUnitRate", "Z": "otherUnitRate"}
 DISTRIBUTION = "corporateRate corporateRounding corporateBase corporateTax dividendRate dividendWithholding"
 COMMAND_RULES = {
     "propojene": [],
@@ -46,6 +54,7 @@ COMMAND_RULES = {
             ("CzLaw.SocialniPojistne.Zamestnanec.", "employerRate employeeRate month year"),
             ("CzLaw.ZdravotniPojistne.Zamestnanec.", "shares month")],
     "dph": [("CzLaw.Dph.Registrace.", "Registration.starts crossings immediateLimit turnoverLimit")],
+    "nemovitosti": [(PROPERTY, "gross settle localFactor inflation total")],
     "terminy": [(DEADLINES, "Deadline.of holidays isWorkingDay lastDay monthsAfter")],
     "pausalni-zaloha": [(FLAT, "monthlyByYear flatAdvance taxAdvance"), (HEALTH, "flatAdvance flatBase ratePct advanceParts"),
                         (PENSION, "flatAdvance flatMonthlyBase advanceFor ratePct")],
@@ -271,6 +280,30 @@ def annual_input(case):
     return data
 
 
+def property_rules(data, sheets):
+    """Pravidla dane z nemovitych veci, ktera se na listech opravdu uplatnila."""
+    rules = set()
+    for sheet in sheets:
+        rows = sheet["radky"]
+        rules.update(PROPERTY_RATES[sheet["pismeno"]].split())
+        if "226" in rows:
+            rules.update("Ground.rate Ground.unit landBase landRate landSheet".split())
+            rules.update(["landRelief", "roundCents"] if "219" in rows else [])
+            continue
+        rules.update("Use.rate Use.scaled finalRate".split())
+        rules.update(["storeyRate"] if "313" in rows else [])
+        rules.update(["protectedFactor"] if sheet["pismeno"] in "JK" and "315" in rows else [])
+        rules.update(["buildingRelief", "roundCents"] if "321" in rows else [])
+        if "310" in rows:
+            rules.update(["unitSheet", "unitFactor", "sharedLandFactor" if rows["310"] == Decimal("1.22") else "plainUnitFactor"])
+            rules.update(["unitBusinessRate", "businessRate"] if "319" in rows else [])
+        else:
+            rules.update(["buildingSheet", "buildingArea"] + (["houseBusinessRate"] if "319" in rows else []))
+    if any("zastaveno" in x for x in data.get("pozemky", [])):
+        rules.add("taxableArea")
+    return names([(PROPERTY, " ".join(rules))])
+
+
 def evaluate(command, cases):
     """Spocita pripady jednoho zaznamu. Vrati cteni hodnot, mnozinu deklaraci a provedene korekce."""
     results = [None] * len(cases)
@@ -373,6 +406,8 @@ def evaluate(command, cases):
             declared |= names(receipt.BAND_RULES[("band-first", "band-second", "band-third")[data["pasmo"] - 1]])
             if "eetOff" in data:
                 declared |= names(SURCHARGE_RULES)
+        if command == "nemovitosti":
+            declared |= property_rules(data, json.loads(output, parse_float=form_number)["listy"])
         if command == "dph" and '"vyrovnani"' in output:
             declared |= names([("CzLaw.Dph.Majetek.", "levelled levelling")])
         if command == "dph" and '"neuhrazeno"' in output:

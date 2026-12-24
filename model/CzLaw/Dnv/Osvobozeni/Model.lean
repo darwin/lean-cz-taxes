@@ -1,0 +1,78 @@
+import CzLaw.Dnv.Vypocet.Model
+
+/-!
+# CzLaw.Dnv.Osvobozeni — osvobozeni od dane z nemovitych veci
+
+Zakon c. 338/1992 Sb. osvobozuje pozemky v § 4 a stavby a jednotky v § 9. Duvod oznacujeme pismenem prvniho odstavce,
+stejne jako v priznani. Zda nemovitost podminky pismene splnuje, posuzuje uzivatel.
+-/
+
+namespace CzLaw.Dnv.Osvobozeni
+
+open Vypocet
+
+/-- § 4 odst. 1: duvody osvobozeni pozemku.
+-- MODEL: [property.landZone] pismeno x), zvyhodnenou prumyslovou zonu, nepocitame. -/
+def landLetters : List String :=
+  ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "r", "s", "t", "u", "v", "w", "y", "z"]
+
+/-- § 9 odst. 1: duvody osvobozeni staveb a jednotek.
+-- MODEL: [property.buildingZone] pismeno w), zvyhodnenou prumyslovou zonu, nepocitame. -/
+def buildingLetters : List String :=
+  ["a", "b", "c", "d", "e", "f", "g", "i", "j", "k", "l", "m", "n", "o", "p", "r", "t", "u", "v"]
+
+/-- § 4 odst. 4: osvobozeni pozemku, ktera se uplatnuji v priznani. Ostatni plati i bez nej. -/
+def landClaimed (letter : String) : Bool :=
+  ["d", "e", "f", "g", "h", "j", "k", "m", "p", "r", "u", "w", "y"].contains letter
+
+/-- § 9 odst. 5: osvobozeni staveb a jednotek, ktera se uplatnuji v priznani. -/
+def buildingClaimed (letter : String) : Bool :=
+  ["d", "e", "f", "k", "m", "n", "o", "p", "r", "u", "v"].contains letter
+
+/-- § 4 odst. 1 pism. m), s), v) a z): duvody jen pro nektere druhy pozemku. -/
+def landAllows (g : Ground) (letter : String) : Bool :=
+  if letter == "m" then g.valued else if letter == "s" then g == .forest else if letter == "v" then g.priced
+  else if letter == "z" then g == .unusable || g == .miscellaneous else true
+
+/-- § 9 odst. 1 pism. d), i), j), n) a o): duvody jen pro stavby, budovu obytneho domu a jednotky nebo budovu pro
+rodinnou rekreaci. -/
+def buildingAllows (u : Use) (unit : Bool) (letter : String) : Bool :=
+  if ["d", "i", "j"].contains letter then !unit
+  else if letter == "n" then u == .house || (unit && u == .otherUnit)
+  else if letter == "o" then u == .cottage else true
+
+/-- § 4 odst. 1 pism. m): doba osvobozeni po rekultivaci v letech. -/
+def reclaimedFarmYears : Nat := 5
+def reclaimedForestYears : Nat := 25
+/-- § 9 odst. 1 pism. p): doba osvobozeni kulturni pamatky po stavebni uprave v letech. -/
+def monumentYears : Nat := 8
+/-- § 9 odst. 1 pism. r): doba osvobozeni po zmene systemu vytapeni v letech. -/
+def heatingYears : Nat := 5
+
+/-- § 4 odst. 1 pism. m): pocet let, na ktere je pozemek osvobozen, u casove neomezenych duvodu nic. -/
+def landYears (g : Ground) (letter : String) : Option Nat :=
+  if letter == "m" then some (if g == .forest then reclaimedForestYears else reclaimedFarmYears) else none
+
+/-- § 9 odst. 1 pism. p) a r): pocet let, na ktere je stavba nebo jednotka osvobozena. -/
+def buildingYears (letter : String) : Option Nat :=
+  if letter == "p" then some monumentYears else if letter == "r" then some heatingYears else none
+
+/-- § 4 odst. 1 pism. m) a § 9 odst. 1 pism. p) a r): lhuta zacina rokem po roce rozhodne udalosti. -/
+def lastYear (event years : Nat) : Nat := event + years
+
+/-- Trva casove omezene osvobozeni v danem zdanovacim obdobi? -/
+def inForce (year event years : Nat) : Bool := event < year && year ≤ lastYear event years
+
+/-- Osvobozeni plati presne tolik let, kolik zakon stanovi. -/
+theorem inForce_count (event years : Nat) (year : Nat) :
+    inForce year event years = true ↔ ∃ k, k < years ∧ year = event + 1 + k := by
+  unfold inForce lastYear
+  rw [Bool.and_eq_true, decide_eq_true_iff, decide_eq_true_iff]
+  constructor
+  · intro ⟨h, h'⟩; exact ⟨year - event - 1, by omega, by omega⟩
+  · intro ⟨k, h, h'⟩; omega
+
+attribute [law_rule] landLetters buildingLetters landClaimed buildingClaimed landAllows buildingAllows reclaimedFarmYears
+  reclaimedForestYears monumentYears heatingYears landYears buildingYears lastYear inForce
+
+end CzLaw.Dnv.Osvobozeni

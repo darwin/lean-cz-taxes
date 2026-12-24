@@ -112,6 +112,7 @@ nebo zkontrolovat za **roky 2020 až 2026**.
 | [Plánování](doc/nastroje.md#platební-kalendář) | Hranice, doplatky, zálohy, termíny a přenos ztráty mezi roky |
 | [Rodina a více firem](doc/propojene-scenare.md) | Kdo uplatní dítě a úroky, [ze které firmy vyplatit zisk](doc/propojene-scenare.md#ze-které-firmy-vyplatit-zisk), [fond a holding](doc/fond-a-holding.md) |
 | [Samostatné výpočty](doc/plany.md#osvč-nebo-sro) | [DPPO, odpisy, ztráty](doc/dppo.md), srovnání s OSVČ a [DPH z dokladů](doc/dph.md) včetně [kráceného odpočtu](doc/dph.md#krácený-a-poměrný-odpočet), [odpočtu při registraci](doc/dph.md#nákupy-před-registrací), [změn u majetku](doc/dph.md#změny-u-majetku), [nezaplacených nákupů](doc/dph.md#nezaplacený-nákup), [zrušení registrace](doc/dph.md#zrušení-registrace), [přenesení daňové povinnosti](doc/dph.md#přenesení-daňové-povinnosti), [kontrolního hlášení](doc/dph.md#kontrolní-hlášení) a služeb [ze zahraničí](doc/dph.md#služby-ze-zahraničí) a [do zahraničí](doc/dph.md#služby-do-zahraničí) |
+| [Nemovitosti](doc/nemovitosti.md) | Daň z bytu, domu, garáže a pozemku, místní koeficienty, podíly, osvobození a řádky přiznání |
 
 [Hranice modelu](doc/hranice-modelu.md) · [Výpis brokera](doc/vstup/prijmy.md#výpis-brokera) ·
 [Opce a futures](doc/kontrakty.md) · [Další příklady podle situace](examples/README.md)
@@ -145,10 +146,10 @@ Na [příkladu dílny](examples/scenare/roky-historie.md) uvidíte, jak se mezi 
 
 | Co ověřujeme | Počet | Co počítáme do přehledu |
 | --- | ---: | --- |
-| [Pravidla](doc/overeni.md#citace) | 649 | Deklarace s citací pravidla včetně konstant |
-| [Důkazy](doc/overeni.md#věty) | 424 | Veřejné věty v Leanu, z toho 254 obecných a 170 konkrétních příkladů |
-| [Citace](doc/overeni.md#citace) | 2180 | Úryvky porovnávané s e-Sbírkou včetně podmínek a výluk |
-| [Vnější případy](doc/overeni.md#přehled-a-pokrytí) | 535 | Syntetická zadání s doloženým výsledkem včetně vysvětlených odchylek |
+| [Pravidla](doc/overeni.md#citace) | 728 | Deklarace s citací pravidla včetně konstant |
+| [Důkazy](doc/overeni.md#věty) | 430 | Veřejné věty v Leanu, z toho 260 obecných a 170 konkrétních příkladů |
+| [Citace](doc/overeni.md#citace) | 2520 | Úryvky porovnávané s e-Sbírkou včetně podmínek a výluk |
+| [Vnější případy](doc/overeni.md#přehled-a-pokrytí) | 564 | Syntetická zadání s doloženým výsledkem včetně vysvětlených odchylek |
 
 <!-- rozsah:konec -->
 
@@ -186,8 +187,9 @@ za rok před první variantu `korekce = "zadne"`. [Volba v JSON a její dopady](
 
 Compare Czech personal income tax and insurance contributions for 2020–2027. Run `./berne build`, then
 `./berne diff examples/scenare/osvc.md`. Write a [Markdown scenario](examples/scenare/osvc.md) yourself or with [your agent](skills/cz-taxes/SKILL.md), compare alternatives
-and carry losses across years. Separate commands cover [corporate income tax](doc/dppo.md) and [VAT](doc/dph.md), including partial deduction,
-the VAT control statement, the domestic reverse charge and services bought from abroad or sold to foreign customers.
+and carry losses across years. Separate commands cover [corporate income tax](doc/dppo.md), [real estate tax](doc/nemovitosti.md) and [VAT](doc/dph.md), including
+partial deduction, the VAT control statement, the domestic reverse charge and services bought from abroad or sold to
+foreign customers.
 
 The CLI compiles your scenario to JSON for a Lean 4 model with machine-checked proofs, statutory quotations
 and comparisons with published examples. By default, personal income tax calculations apply

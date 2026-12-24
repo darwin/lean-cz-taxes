@@ -197,8 +197,9 @@ def annual_only(data):
         raise ValueError("pro řadu let použijte ./berne roky")
     if data.get("druh") == "propojeny":
         raise ValueError("propojený plán spočítá ./berne spocitej, tento nástroj vyžaduje jednu osobu na variantu")
-    if isinstance(data.get("varianty"), list) and any(isinstance(v, dict) and "dph" in v for v in data["varianty"]):
-        raise ValueError("evidenci DPH spočítá ./berne dph")
+    for key, label in (("dph", "evidenci DPH"), ("nemovitosti", "evidenci nemovitostí")):
+        if isinstance(data.get("varianty"), list) and any(isinstance(v, dict) and key in v for v in data["varianty"]):
+            raise ValueError(f"{label} spočítá ./berne {key}")
 
 
 def expand_scenarios(data, computed=None):

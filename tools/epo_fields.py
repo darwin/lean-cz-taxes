@@ -7,7 +7,7 @@ from epo_xml import FORMS_BY_YEAR, FULL, SHORT, SHORT_FORMS
 from model_cli import EMPLOYMENT_INPUTS, run_model
 from presentation import year_list
 from private_files import read_private
-from scenario_vat import standalone
+from scenario_ledgers import LABELS, standalone
 from scenarios import compile_document
 
 INCOME = "Příjmy a základ daně"
@@ -336,8 +336,8 @@ def from_scenario(path, root, name, form, year=None, subject=None):
     else:
         document = compile_document(path, root, names=[name] if name is not None else [])
         data = document.data
-    if standalone(data):
-        raise ValueError("Samostatná evidence DPH nemá údaje pro přiznání fyzické osoby. Spočítá ji příkaz dph.")
+    if ledger := standalone(data):
+        raise ValueError(f"Samostatná {LABELS[ledger]} nemá údaje pro přiznání fyzické osoby. Spočítá ji příkaz {ledger}.")
     linked = data.get("druh") == "propojeny"
     if linked and (not subject or not name or "pruzkum" in data):
         raise ValueError("Pro EPO vyberte jedinou osobu a variantu pomocí --subjekt a --varianta.")

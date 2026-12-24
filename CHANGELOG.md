@@ -2,6 +2,11 @@
 
 ## 24. prosince 2026
 
+### Daň z nemovitých věcí
+
+- Nový příkaz `nemovitosti` spočítá daň z bytu, domu, garáže nebo pozemku na roky 2025 až 2027. Umí podíly, místní
+  koeficienty, podnikání v domě i osvobození a ukáže řádky přiznání. [Jak nemovitosti zapsat](doc/nemovitosti.md)
+
 ### Vrácení odpočtu DPH z nezaplacené faktury
 
 - Evidence `dph` po uplynutí lhůty sníží odpočet z nákupu, který jste nezaplatili, a po úhradě ho zase zvýší. Přiznání

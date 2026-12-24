@@ -24,6 +24,7 @@ Začněte u své situace. Podrobnosti o jednotlivých polích najdete v [referen
 | Změna režimu nebo formy | Podmínky pásma, rozpočet společnosti a vznik plátcovství | [Paušální režim](#paušální-režim) · [Mzda a dividenda jednočlenné s.r.o.](#mzda-a-dividenda-jednočlenné-sro) · [Obrat pro registraci k DPH](#obrat-pro-registraci-k-dph) |
 | Daň firmy | Délku období, úpravy výsledku hospodaření, odpisy a pořadí ztrát | [Daň z příjmů právnických osob](#daň-z-příjmů-právnických-osob) |
 | DPH | Vznik plátcovství, data plnění a plateb, nárok na odpočet, místo plnění | [Doklady, odpočet a platby](#doklady-odpočet-a-platby) · [Služby přes hranice](#služby-přes-hranice) |
+| Daň z nemovitých věcí | Koeficienty obce, stav k 1. lednu a podmínky osvobození | [Daň z nemovitých věcí](#daň-z-nemovitých-věcí) |
 | Kolik a kdy zaplatím | Zaplacené zálohy, peněžní tok a použitou lhůtu | [Roční daň a peněžní tok](#roční-daň-a-peněžní-tok) · [Lhůty a splatnost](#lhůty-a-splatnost) |
 | Rok a zdroje údajů | Omezení roku 2027 a předpoklady dalších let | [Rok 2027](#rok-2027) · [Rok bez vyhlášených parametrů](#rok-bez-vyhlášených-parametrů) |
 | Výsledek se liší od formuláře | Použitou korekci a výkladové předpoklady v dokladu | [Korekce podle formulářů](#korekce-podle-formulářů) · [Identifikátory výkladů v dokladu](#identifikátory-výkladů-v-dokladu) |
@@ -842,6 +843,33 @@ Vstupy · [Kontrolní hlášení](dph.md#kontrolní-hlášení) · Roky 2020 až
   nerozdělíme. Hlášení pak označíme jako neúplné.
 - Neurčujeme kód zvláštního režimu ani příznak nedobytné pohledávky, evidence tato plnění
   nepřijímá. Výzvy správce daně a pokuty (§ 101g až § 101k) nepočítáme. Podepsaný soubor pro EPO nevytváříme.
+
+## Daň z nemovitých věcí
+
+Vstupy · [Daň z nemovitých věcí](nemovitosti.md) · Roky 2025 až 2027
+
+Rozhoduje stav k 1. lednu (§ 12c). Předpokládáme, že zadané nemovitosti dani podléhají a že daň platíte vy jako
+vlastník. Vodní plochy, lesy zvláštního určení a pozemky pod bytovým domem do evidence nepatří. Kdy je poplatníkem
+nájemce nebo uživatel (§ 3 a § 8), neposuzujeme.
+
+- **Podíl.** Zadaný podíl bereme jako samostatné přiznání jednoho spoluvlastníka (§ 13a odst. 5). Podá-li ho za všechny
+  společný zástupce, zadejte celou nemovitost. Nejnižší daň 90 Kč za podíl se pak neuplatní.
+- **property.landPrice** · Průměrnou cenu zemědělské půdy podle vyhlášky č. 298/2014 Sb. zadáváte sami.
+- **property.town** · Koeficient podle velikosti obce také. Kontrolujeme jen, zda jde o hodnotu, kterou zákon připouští.
+- **property.local** · Přednost mezi místními koeficienty podle § 12 odst. 4 až 8 neřešíme. Použijeme koeficient zapsaný
+  u nemovitosti a bez něj koeficient území.
+- **property.inflation** · Inflační koeficient je do roku 2027 1,0. Pozdější roky evidence nepočítá.
+- **property.storeys** · Počet dalších podlaží zadáváte už podle poměru k zastavěné ploše.
+- **property.rounding** · Nárok na částečné osvobození a poměr ploch zaokrouhlujeme na dvě desetinná místa
+  aritmeticky, jak uvádějí pokyny k přiznání.
+- **property.landRelief** · Základ osvobozené části půdy a lesa zaokrouhlujeme na celé koruny nahoru jako EPO. Zákon ho
+  neupravuje.
+- **property.landZone**, **property.buildingZone** · Osvobození ve zvýhodněných průmyslových zónách (§ 4 odst. 1 písm.
+  x, § 9 odst. 1 písm. w) a při mimořádné události (§ 17a) nepočítáme.
+
+Podmínky osvobození přebíráme ze vstupu včetně zákazu podnikání a pronájmu (§ 4 odst. 3 a § 9 odst. 4). Jedna nemovitost
+může mít jen jeden důvod. Částečné osvobození bydlení držitele průkazu ZTP u spoluvlastníka výpočet odmítne, protože má
+v přiznání zvláštní postup.
 
 ## Lhůty a splatnost
 

@@ -34,6 +34,7 @@
 - [Rozbor variant a termíny](nastroje.md) pokrývají citlivost, hranice, hledání cíle, zprávu a platební kalendář.
 - [Samostatné vstupy](plany.md) použijte pro domácnost, [daň firmy](dppo.md), výplatu zisku, výběr akcií a [DPH](dph.md) včetně služeb přes
   hranice.
+- [Daň z nemovitých věcí](nemovitosti.md) spočítá byt, dům, garáž i pozemek a připraví řádky přiznání.
 - [Hranice modelu](hranice-modelu.md) upřesňují, jaké údaje předpokládáme a které situace výpočet vynechává.
 
 ## Každodenní práce

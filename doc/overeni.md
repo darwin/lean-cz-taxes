@@ -57,13 +57,13 @@ citace nebo věty přehledy obnoví `python3 -BEs tools/external_cases.py --writ
 
 | Druh zdroje | Zdrojů | Případů | Porovnaných hodnot | Z toho dopočítal zdroj | Odchylek s důvodem | Částí mimo model |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| formulář | 25 | 159 | 1338 | 1131 | 37 | 4 |
+| formulář | 26 | 185 | 1428 | 1212 | 37 | 4 |
 | úřední příklad | 30 | 258 | 679 | 612 | 6 | 28 |
 | zkouška | 5 | 17 | 66 | 64 | 1 | 8 |
-| výuka | 35 | 101 | 468 | 453 | 24 | 8 |
-| **celkem** | **95** | **535** | **2551** | **2260** | **68** | **48** |
+| výuka | 36 | 104 | 471 | 456 | 25 | 8 |
+| **celkem** | **97** | **564** | **2644** | **2344** | **69** | **48** |
 
-Z 649 deklarací s oporou pravidla se varianty vnějších případů dotknou 497.
+Z 728 deklarací s oporou pravidla se varianty vnějších případů dotknou 537.
 Z 193 druhů řádků tabulky porovnávají případy 114.
 
 <details>
@@ -83,6 +83,7 @@ Z 193 druhů řádků tabulky porovnávají případy 114.
 | [Přehled o příjmech a výdajích OSVČ za rok 2023, ePortál ČSSZ](https://eportal.cssz.gov.cz/tiskopis-osvc-2023) | formulář | `dpfo` | 3 | 12 | 0 | [cssz-osvc-2023.json](../validation/formulare/cssz-osvc-2023.json) |
 | [Přehled o příjmech a výdajích OSVČ za rok 2024, ePortál ČSSZ](https://eportal.cssz.gov.cz/tiskopis-osvc-2024) | formulář | `dpfo` | 3 | 12 | 0 | [cssz-osvc-2024.json](../validation/formulare/cssz-osvc-2024.json) |
 | [Přehled o příjmech a výdajích OSVČ za rok 2025, ePortál ČSSZ](https://eportal.cssz.gov.cz/tiskopis-osvc-2025) | formulář | `dpfo` | 13 | 51 | 0 | [cssz-osvc.json](../validation/formulare/cssz-osvc.json) |
+| [EPO, přiznání k dani z nemovitých věcí na rok 2026](https://adisspr.mfcr.cz/pmd/epo/novy/DNE_DP6) | formulář | `nemovitosti` | 26 | 90 | 0 | [dnedp6.json](../validation/formulare/dnedp6.json) |
 | [Přiznání k dani z příjmů fyzických osob za rok 2020, přílohy č. 1 až 3, MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_DP5) | formulář | `dpfo` | 5 | 46 | 4 | [dpfdp5-prilohy.json](../validation/formulare/dpfdp5-prilohy.json) |
 | [Přiznání k dani z příjmů fyzických osob za roky 2021, 2022, 2023, přílohy č. 1 až 3, MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_DP6) | formulář | `dpfo` | 10 | 76 | 0 | [dpfdp6-prilohy.json](../validation/formulare/dpfdp6-prilohy.json) |
 | [Přiznání k dani z příjmů fyzických osob, elektronický formulář „Daň z příjmů fyzických osob - od roku 2024 včetně“ na portálu MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_DP7) | formulář | `dpfo` | 1 | 9 | 1 | [dpfdp7-pausal.json](../validation/formulare/dpfdp7-pausal.json) |
@@ -147,6 +148,7 @@ Z 193 druhů řádků tabulky porovnávají případy 114.
 | [Money.cz, článek DPH za poslední zdaňovací období roku 2020, 2. díl](https://money.cz/novinky-a-tipy/dane/dph-za-posledni-zdanovaci-obdobi-roku-2020-2-dil/) | výuka | `dph` | 3 | 3 | 0 | [money-dph-uprava-odpoctu.json](../validation/priklady/money-dph-uprava-odpoctu.json) |
 | [MPSV, otázky a odpovědi k povinnému příspěvku na produkty spoření na stáří](https://www.mpsv.cz/cms/documents/03c9c571-9ed4-b4c0-1329-830e06cfe02c/Rizikov%C3%A1%20pr%C3%A1ce%20%C3%BAvod_QaA%20(002)_revizeO52%20fin3_aktualizace.pdf) | úřední příklad | `propojene` | 7 | 16 | 0 | [mpsv-prispevek-na-sporeni.json](../validation/priklady/mpsv-prispevek-na-sporeni.json) |
 | [Podvojné účetnictví v praxi, oddíly 10.3 a 10.4, výplata celého zisku majiteli](https://pfinvize.cz/edu/ucetnictvi#:~:text=Z%201%20000%20000%20K%C4%8D%20zisku) | výuka | `sro` | 1 | 5 | 0 | [pfinvize-zisk.json](../validation/priklady/pfinvize-zisk.json) |
+| [Podnikatel.cz, článek o místním koeficientu v Říčanech (24. 6. 2026)](https://www.podnikatel.cz/clanky/ricany-letos-omylem-zvysily-dan-z-nemovitosti-pro-rok-2027-schvalily-vyrazne-snizeni/) | výuka | `nemovitosti` | 3 | 3 | 1 | [podnikatel-ricany-nemovitosti.json](../validation/priklady/podnikatel-ricany-nemovitosti.json) |
 | [Podnikmag, Svěřenský fond pro podnikatele, modelová čísla pro plnění dceři](https://www.podnikmag.cz/sverensky-fond-podnikatel/#:~:text=Modelov%C3%A1%20%C4%8D%C3%ADsla) | výuka | `propojene` | 1 | 2 | 0 | [podnikmag-fond.json](../validation/priklady/podnikmag-fond.json) |
 | [Portál POHODA, články Odpočet DPH v krácené výši (2012) a Odpočet DPH a korekční mechanismy, 2. část (2022)](https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dph/odpocet-dph-v-kracene-vysi) | výuka | `dph` | 5 | 18 | 0 | [pohoda-dph-castecny-odpocet.json](../validation/priklady/pohoda-dph-castecny-odpocet.json) |
 | [Portál POHODA, článek Neuhrazené závazky a DPH (2025)](https://portal.pohoda.cz/dane-ucetnictvi-mzdy/ucetnictvi/neuhrazene-zavazky-a-dph/) | výuka | `dph` | 3 | 5 | 0 | [pohoda-dph-nezaplaceny-nakup.json](../validation/priklady/pohoda-dph-nezaplaceny-nakup.json) |

@@ -13,15 +13,11 @@ a vybrané úkoly přesuneme do oddílu [Připraveno](#připraveno).
 
 ### Daň z nemovitých věcí
 
-Jako první zvážíme běžný byt, dům nebo pozemek s doloženými místními koeficienty.
+[Evidence nemovitostí](doc/nemovitosti.md) počítá daň i řádky přiznání z doložených koeficientů.
 
-- [Rozhodný stav nemovitostí a určení poplatníka](backlog/backlog_dnv_predmet.md)
-- [Základ a sazba daně z pozemků](backlog/backlog_dnv_pozemky.md)
-- [Stavby, jednotky a zvýšení daně při podnikání](backlog/backlog_dnv_stavby.md)
-- [Úplné a částečné osvobození nemovitostí](backlog/backlog_dnv_osvobozeni.md)
-- [Obecní a inflační koeficienty pro konkrétní místo a rok](backlog/backlog_dnv_koeficienty.md)
-- [Výpočtové listy, spoluvlastnictví a celková daň](backlog/backlog_dnv_listy.md)
 - [Změny mezi roky, přiznání a splátky daně z nemovitých věcí](backlog/backlog_dnv_priznani.md)
+- [Přednost místních koeficientů a jejich doklad](backlog/backlog_dnv_koeficienty.md)
+- [Poplatník a předmět daně z nemovitých věcí](backlog/backlog_dnv_predmet.md)
 
 ### Rozšíření výpisu kontraktů
 

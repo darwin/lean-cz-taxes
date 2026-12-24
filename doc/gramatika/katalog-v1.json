@@ -48,7 +48,8 @@
     "zahranicniSubjekt": "Přeshraniční platby podle role subjektu.",
     "pruzkum": "Volby za prozkoumej. Další klíče jsou existující cesty v základu, hodnoty jsou seznamy možností.",
     "evidence": "Samostatná roční varianta s dph bez deklarací subjektů.",
-    "formy": "Varianta s dph pro příkaz dph --formy. Příjmy a výdaje se odvodí z evidence."
+    "formy": "Varianta s dph pro příkaz dph --formy. Příjmy a výdaje se odvodí z evidence.",
+    "evidenceNemovitosti": "Samostatná roční varianta s nemovitosti pro stejnojmenný příkaz."
   },
   "typy": {
     "text": {"json": "string", "popis": "Text. U kódů zachovejte velikost písmen i případné úvodní nuly."},
@@ -71,6 +72,8 @@
     "pocetMesicu": {"json": "integer", "minimum": 0, "maximum": 12},
     "den": {"json": "integer", "minimum": 1, "maximum": 31, "popis": "Den v příslušném měsíci."},
     "hodiny": {"json": "number", "minimum": 0, "jednotka": "h", "desetinnychMist": 2},
+    "koeficient": {"json": "number", "minimum": 0.5, "maximum": 5, "desetinnychMist": 1},
+    "vymera": {"json": "number", "minimum": 0, "jednotka": "m²", "desetinnychMist": 2},
     "promile": {"json": "number", "minimum": 0, "jednotka": "‰", "desetinnychMist": 2}
   },
   "znakProcenta": ["koeficientUplatneni", "podilNaKapitalu", "podilNaZisku", "podilProcent", "pomer", "sazba", "sazbaSmlouvy", "skutecnyPomer", "spravnaSazba", "zalohovyKoeficient"],
@@ -1500,6 +1503,91 @@
         "datum": {"typ": "datum", "povinne": true, "popis": "Den platby."},
         "odvod": {"typ": "halere", "vychozi": 0},
         "vratka": {"typ": "halere", "vychozi": 0}
+      }
+    },
+    "evidenceNemovitosti": {
+      "zdroj": "tools/scenario_property.py",
+      "pole": {"nemovitosti": {"typ": "nemovitosti", "povinne": true}}
+    },
+    "nemovitosti": {
+      "zdroj": "model/CzTax/Property.lean",
+      "pravidlo": "Stav k 1. lednu roku. ID nemovitostí jsou jedinečná napříč pozemky, stavbami a jednotkami. Na listy přiznání je rozdělí model.",
+      "pole": {
+        "uzemi": {"typ": [{"seznam": "uzemiNemovitosti"}, {"mapa": "uzemiNemovitosti", "klic": "řádek", "idZKlice": true}], "vychozi": []},
+        "pozemky": {"typ": [{"seznam": "pozemek"}, {"mapa": "pozemek", "klic": "řádek", "idZKlice": true}], "vychozi": []},
+        "stavby": {"typ": [{"seznam": "stavba"}, {"mapa": "stavba", "klic": "řádek", "idZKlice": true}], "vychozi": []},
+        "jednotky": {"typ": [{"seznam": "jednotka"}, {"mapa": "jednotka", "klic": "řádek", "idZKlice": true}], "vychozi": [], "popis": "Byty a jiné jednotky zapsané v katastru."}
+      }
+    },
+    "uzemiNemovitosti": {
+      "zdroj": "model/CzTax/Property.lean",
+      "pole": {
+        "id": {"typ": "text", "povinne": true},
+        "koeficientObce": {"typ": "koeficient", "hodnoty": [1, 1.4, 1.6, 2, 2.5, 3.5, 4.5, 5], "priVynechani": "Nezadáno. Povinný u obytného domu, jeho příslušenství, bytu, ostatní jednotky a stavebního pozemku.", "popis": "Koeficient podle velikosti obce z vyhledávače Finanční správy."},
+        "mistniKoeficient": {"typ": "koeficient", "vychozi": 1, "popis": "Koeficient celé obce nebo území, 0,5 až 5. U zemědělské půdy a nevyužitelných ploch neplatí."},
+        "cenaPudy": {"typ": "halere", "priVynechani": "Nezadáno. Povinná u zemědělských pozemků.", "popis": "Průměrná cena půdy za m² v katastrálním území."},
+        "kraj": {"typ": "text", "priVynechani": "Všechna území jsou ve stejném kraji.", "popis": "Finanční úřad kraje, který daň spravuje. Zadejte u všech území, nebo u žádného."}
+      }
+    },
+    "pozemek": {
+      "zdroj": "model/CzTax/Property.lean",
+      "pole": {
+        "id": {"typ": "text", "povinne": true},
+        "uzemi": {"typ": "text", "povinne": true, "popis": "ID katastrálního území z téže evidence."},
+        "druh": {"typ": "text", "hodnoty": ["ornaPuda", "chmelnice", "vinice", "zahrada", "ovocnySad", "trvalyTravniPorost", "lesniPozemek", "zastavenaPlocha", "ostatniPlocha", "stavebniPozemek", "zpevnenaPlocha"], "povinne": true, "popis": "Druh z katastru. Zpevněná plocha slouží k podnikání, stavební pozemek má povolenou stavbu."},
+        "podil": {"typ": "zlomek", "priVynechani": "Celá nemovitost.", "popis": "Spoluvlastnický podíl, za který podáváte přiznání."},
+        "koeficientObce": {"typ": "koeficient", "priVynechani": "Koeficient území.", "popis": "Přednostní koeficient podle velikosti obce, má-li ho nemovitost jiný než území."},
+        "mistniKoeficient": {"typ": "koeficient", "priVynechani": "Koeficient území.", "popis": "Koeficient vyhlášený pro skupinu nebo pozemek. U zemědělské půdy a nevyužitelných ploch nejvýše 1,5."},
+        "osvobozeni": {"typ": "osvobozeniNemovitosti", "priVynechani": "Bez osvobození."},
+        "vyuziti": {"typ": "text", "hodnoty": ["neplodnaPuda", "zamokrenaPlocha", "mezStran", "zelen", "jinaPlocha", "ostatni"], "priVynechani": "Jen u druhu ostatniPlocha.", "popis": "Způsob využití z katastru.", "povinneKdyz": {"druh": "ostatniPlocha"}},
+        "podnikani": {"typ": "text", "hodnoty": ["zemedelstvi", "prumysl", "ostatni"], "priVynechani": "Jen u druhu zpevnenaPlocha.", "popis": "Zemědělství zahrnuje i lesní a vodní hospodářství, průmysl i stavebnictví, dopravu a energetiku.", "povinneKdyz": {"druh": "zpevnenaPlocha"}},
+        "vymera": {"typ": "vymera", "povinne": true},
+        "zastaveno": {"typ": "vymera", "vychozi": 0, "popis": "Část výměry pod zdanitelnou stavbou. Daň se platí ze stavby."}
+      }
+    },
+    "stavba": {
+      "zdroj": "model/CzTax/Property.lean",
+      "pole": {
+        "id": {"typ": "text", "povinne": true},
+        "uzemi": {"typ": "text", "povinne": true, "popis": "ID katastrálního území z téže evidence."},
+        "druh": {"typ": "text", "hodnoty": ["obytnyDum", "prislusenstviDomu", "rekreace", "prislusenstviRekreace", "garaz", "podnikani", "ostatniStavba"], "povinne": true, "popis": "Příslušenství domu nebo rekreace je samostatná budova, třeba kolna."},
+        "podil": {"typ": "zlomek", "priVynechani": "Celá nemovitost.", "popis": "Spoluvlastnický podíl, za který podáváte přiznání."},
+        "koeficientObce": {"typ": "koeficient", "priVynechani": "Koeficient území.", "popis": "Přednostní koeficient podle velikosti obce, má-li ho nemovitost jiný než území."},
+        "mistniKoeficient": {"typ": "koeficient", "priVynechani": "Koeficient území.", "popis": "Koeficient vyhlášený pro skupinu nebo stavbu."},
+        "osvobozeni": {"typ": "osvobozeniNemovitosti", "priVynechani": "Bez osvobození."},
+        "podnikani": {"typ": "text", "hodnoty": ["zemedelstvi", "prumysl", "ostatni"], "priVynechani": "Jen u druhu podnikani.", "popis": "Zemědělství zahrnuje i lesní a vodní hospodářství, průmysl i stavebnictví, dopravu a energetiku.", "povinneKdyz": {"druh": "podnikani"}},
+        "zastavenaPlocha": {"typ": "vymera", "povinne": true, "popis": "U příslušenství domu celá plocha. Prvních 16 m² každé budovy odečte model."},
+        "dalsiPodlazi": {"typ": "cislo", "vychozi": 0, "popis": "Nadzemní podlaží nad první, která přesahují dvě třetiny zastavěné plochy, u staveb pro podnikání jednu třetinu."},
+        "chraneneUzemi": {"typ": "priznak", "vychozi": false, "popis": "Rekreační budova v národním parku nebo první zóně chráněné krajinné oblasti."},
+        "podnikaniPlocha": {"typ": "vymera", "priVynechani": "Nic se k podnikání neužívá.", "popis": "Podlahová plocha nebytového prostoru k podnikání v obytném domě."}
+      }
+    },
+    "jednotka": {
+      "zdroj": "model/CzTax/Property.lean",
+      "pole": {
+        "id": {"typ": "text", "povinne": true},
+        "uzemi": {"typ": "text", "povinne": true, "popis": "ID katastrálního území z téže evidence."},
+        "druh": {"typ": "text", "hodnoty": ["byt", "garaz", "podnikani", "ostatniJednotka"], "povinne": true},
+        "podil": {"typ": "zlomek", "priVynechani": "Celá nemovitost.", "popis": "Spoluvlastnický podíl, za který podáváte přiznání."},
+        "koeficientObce": {"typ": "koeficient", "priVynechani": "Koeficient území.", "popis": "Přednostní koeficient podle velikosti obce, má-li ho nemovitost jiný než území."},
+        "mistniKoeficient": {"typ": "koeficient", "priVynechani": "Koeficient území.", "popis": "Koeficient vyhlášený pro skupinu nebo jednotku."},
+        "osvobozeni": {"typ": "osvobozeniNemovitosti", "priVynechani": "Bez osvobození."},
+        "podnikani": {"typ": "text", "hodnoty": ["zemedelstvi", "prumysl", "ostatni"], "priVynechani": "Jen u druhu podnikani.", "popis": "Zemědělství zahrnuje i lesní a vodní hospodářství, průmysl i stavebnictví, dopravu a energetiku.", "povinneKdyz": {"druh": "podnikani"}},
+        "podlahovaPlocha": {"typ": "vymera", "povinne": true},
+        "podilNaPozemku": {"typ": "priznak", "povinne": true, "popis": "K jednotce v bytovém domě patří podíl na pozemku. Plocha se pak násobí 1,22, jinak 1,20."},
+        "budova": {"typ": "text", "priVynechani": "Všechny jednotky jsou ve stejné budově.", "popis": "Označení domu. Do roku 2025 má každá budova vlastní list."},
+        "podnikaniPlocha": {"typ": "vymera", "priVynechani": "Nic se k podnikání neužívá.", "popis": "Podlahová plocha nebytového prostoru k podnikání, nejvýše plocha jednotky."}
+      }
+    },
+    "osvobozeniNemovitosti": {
+      "zdroj": "model/CzTax/Property.lean",
+      "pravidlo": "Bez výměry nebo podlahové plochy je osvobozená celá nemovitost. Podmínky zvoleného písmene ověřte sami.",
+      "pole": {
+        "pismeno": {"typ": "text", "povinne": true, "popis": "Písmeno § 4 odst. 1 u pozemku, § 9 odst. 1 u stavby a jednotky."},
+        "vymera": {"typ": "vymera", "priVynechani": "Celý pozemek.", "popis": "Osvobozená část pozemku v m²."},
+        "podlahovaPlocha": {"typ": "vymera", "priVynechani": "Celá stavba nebo jednotka.", "popis": "Osvobozená podlahová plocha."},
+        "celkovaPodlahovaPlocha": {"typ": "vymera", "priVynechani": "Celá stavba nebo jednotka.", "popis": "U stavby plocha nadzemních podlaží. Zadejte ji s osvobozenou plochou."},
+        "rokUdalosti": {"typ": "cislo", "priVynechani": "Nezadáno. Povinný u časově omezeného osvobození.", "popis": "Rok rekultivace, kolaudace po úpravě památky nebo změny vytápění. Osvobození začíná dalším rokem."}
       }
     }
   }

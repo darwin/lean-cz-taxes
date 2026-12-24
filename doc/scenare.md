@@ -719,3 +719,6 @@ Příjmy a výdaje se pak odvodí z dokladů.
 ```bash
 ./berne dph examples/scenare/dph.md --formy --json
 ```
+
+Stejně funguje [evidence nemovitostí](nemovitosti.md) v poli `nemovitosti` s příkazem `./berne nemovitosti`. Každá
+z obou evidencí patří do vlastního scénáře.

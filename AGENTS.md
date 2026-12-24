@@ -1,11 +1,10 @@
 # AGENTS.md — lean-cz-taxes
 
-České právo jako formální model v Leanu 4. Projekt pokrývá vybrané části daní z příjmů fyzických
-a právnických osob, paušální režim, mzdy a dohody, pojistné zaměstnanců a OSVČ, zdravotní pojistné
-OBZP, DPH včetně služeb přes hranice a lhůty. Výpočty jsou spustitelné funkce, vlastnosti zákona ověřuje jádro Leanu
-a doslovné citace ustanovení se strojově kontrolují proti otevřeným datům e-Sbírky.
-Co projekt umí, shrnuje [README.md](README.md),
-hranice modelu drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
+České právo jako formální model v Leanu 4. Projekt pokrývá vybrané části daní z příjmů fyzických a právnických osob,
+paušální režim, mzdy a dohody, pojistné zaměstnanců a OSVČ, zdravotní pojistné OBZP, DPH včetně služeb přes hranice, daň
+z nemovitých věcí a lhůty. Výpočty jsou spustitelné funkce, vlastnosti zákona ověřuje jádro Leanu a doslovné citace
+ustanovení se strojově kontrolují proti otevřeným datům e-Sbírky. Co projekt umí, shrnuje [README.md](README.md), hranice modelu
+drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
 
 ## Pravidla
 
@@ -24,10 +23,10 @@ hranice modelu drží [doc/hranice-modelu.md](doc/hranice-modelu.md).
   [rozhodnutí 0022](doc/rozhodnuti/0022-2026-12-19-testy-a-overeni.md).
 - **Struktura `model/CzLaw/<předpis>/<téma>/`.** Kořen `CzLaw` je české právo, pod ním předpis podle zažité zkratky nebo
   krátkého názvu (`Zdp` = 586/1992 Sb., `Dph` = 235/2004 Sb., `DanovyRad` = 280/2009 Sb., `ZdravotniPojistne` = 592/1992
-  Sb., `SocialniPojistne` = 589/1992 Sb., `UrazovePojisteni` = 125/1993 Sb., `SporeniNaStari` = 324/2025 Sb.) a pod ním
-  téma, například `Zdp/Dpfo`, `Dph/Tuzemsko` nebo `ZdravotniPojistne/Osvc`. Všechna témata uvádí [přehled CzLaw](model/CzLaw/README.md). Jmenný
-  prostor kopíruje cestu od `model/` (`CzLaw.Zdp.Dpfo`). Společné věci (peníze, citace) leží přímo v `model/CzLaw/`.
-  Názvy modulů UpperCamelCase podle konvence Leanu.
+  Sb., `SocialniPojistne` = 589/1992 Sb., `UrazovePojisteni` = 125/1993 Sb., `SporeniNaStari` = 324/2025 Sb., `Dnv` =
+  338/1992 Sb.) a pod ním téma, například `Zdp/Dpfo`, `Dph/Tuzemsko` nebo `ZdravotniPojistne/Osvc`. Všechna témata uvádí
+  [přehled CzLaw](model/CzLaw/README.md). Jmenný prostor kopíruje cestu od `model/` (`CzLaw.Zdp.Dpfo`). Společné věci (peníze, citace) leží
+  přímo v `model/CzLaw/`. Názvy modulů UpperCamelCase podle konvence Leanu.
 - **Spustitelné výklady** patří do [`model/CzViews/`](model/CzViews/README.md). Smějí importovat jen `CzLaw` z knihoven
   projektu, nemají vlastní `law_rule` ani citace předpisu. V `CzTax` se vybraný výklad použije před
   korekcemi. ID, revizi, předpoklady a přiřazení vstupů zachovej v dokladu podle
@@ -113,6 +112,7 @@ Scope je oblast repa, ne typ změny.
   | `dpfo` | model DPFO v `model/CzLaw/Zdp/Dpfo/` a mzdy v `model/CzLaw/Zdp/Mzdy/` |
   | `dppo` | daň firmy, odpisy a výplata zisku (`model/CzLaw/Zdp/Dppo/` a `model/CzLaw/Zdp/Odpisy/`) |
   | `dph` | registrace, doklady, přiznání, částečný odpočet, nezaplacené nákupy, přenesení daňové povinnosti, kontrolní hlášení a služby přes hranice v `model/CzLaw/Dph/` |
+  | `dnv` | daň z nemovitých věcí v `model/CzLaw/Dnv/` |
   | `pausal` | paušální režim v `model/CzLaw/Zdp/PausalniRezim/` (pásma, paušální daň, zálohy, věty, citace) |
   | `rad` | témata v `model/CzLaw/DanovyRad/` |
   | `zdravotni` | témata v `model/CzLaw/ZdravotniPojistne/` (OSVČ, zaměstnanci a OBZP) |
@@ -159,6 +159,7 @@ aby `elan` použil správnou verzi Leanu.
 - `./berne zaloz --seznam --json` — nabídka [šablon a období](doc/podklady.md#začněte-šablonou) pro nový scénář.
 - `./berne over examples/scenare/osvc.md` — ověří zápis i vstup v modelu.
 - `./berne dph examples/scenare/dph.md --formy --json` — spočítá DPH z dokladů a porovná právní formy.
+- `./berne nemovitosti examples/scenare/nemovitosti.md` — spočítá daň z nemovitých věcí podle listů přiznání.
 - `model/.lake/build/bin/berne-model dppo examples/dppo.json` — spočítá daň firmy a její vypořádání.
 - `just check-fast` po malé změně, `just check-docs` po úpravě dokumentace nebo ukázek, `just check` před
   dokončením úkolu.

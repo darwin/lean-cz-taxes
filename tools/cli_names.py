@@ -11,6 +11,7 @@ COMMANDS = {
     "diff": ("porovnej", "diff"),
     "years": ("roky", "years"),
     "dph": ("dph", "vat"),
+    "nemovitosti": ("nemovitosti", "property"),
     "vyklady": ("vyklady", "interpretations"),
     "check": ("over", "check"),
     "kontrakty": ("kontrakty", "contracts"),

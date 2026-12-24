@@ -66,6 +66,7 @@ Další výpočty
   dppo SOUBOR.json         Daň firmy, odpisy, ztráty a zálohy
   sro SOUBOR.json          Mzda a dividenda v jednočlenné s.r.o.
   dph SOUBOR.json          DPH, doklady, registrace a přiznání
+  nemovitosti SOUBOR.json  Daň z nemovitých věcí podle listů přiznání
   terminy SOUBOR.json      Lhůty přiznání, přehledů a plateb
   pausalni-zaloha ROK PÁSMO [--eet-off PŘÍJMY]
                            Měsíční záloha ve zvoleném pásmu
@@ -79,7 +80,7 @@ V adresáři model/: lake exe berne-model ../examples/varianty.json
 Pro Markdown použijte ../berne --help. Popis polí najdete v ../doc/vstup.md."
 
 def main (args : List String) : IO UInt32 := do
-  let commands := ["propojene", "uroky", "dppo", "sro", "terminy", "dph", "rozbal", "kontrakty", "hranice-zivnost",
+  let commands := ["propojene", "uroky", "dppo", "sro", "terminy", "dph", "nemovitosti", "rozbal", "kontrakty", "hranice-zivnost",
     "pausalni-zaloha", "radky", "korekce", "vety"]
   match args with
   | ["--help"] | ["-h"] =>
@@ -109,7 +110,7 @@ def main (args : List String) : IO UInt32 := do
   | ["radky"] =>
     IO.println (toJson allRowLabels).compress
     return 0
-  | ["dppo", path] | ["sro", path] | ["dph", path] | ["terminy", path] | ["rozbal", path] | ["broker", path] | ["kontrakty", path]
+  | ["dppo", path] | ["sro", path] | ["dph", path] | ["nemovitosti", path] | ["terminy", path] | ["rozbal", path] | ["broker", path] | ["kontrakty", path]
   | ["propojene", path] | ["--linked-epo", path] | ["--linked-bundle", path] | ["uroky", path] | ["--views", path] =>
     let parsed ← readJsonFile path
     match parsed >>= (match args.head? with
@@ -124,6 +125,7 @@ def main (args : List String) : IO UInt32 := do
         return (← Proofs.bundle (Json.mkObj [("data", ← Linked.run value)])).compress
       | some "uroky" => Linked.interestCommand
       | some "dppo" => Company.command
+      | some "nemovitosti" => Property.command
       | some "sro" => companyBatch
       | some "terminy" => deadlinesCommand
       | _ => vatCommand) with

@@ -27,7 +27,7 @@ ORDINAL = r"(?:prvn|druh|třet|čtvrt|pát|šest|sedm|osm|devát|desát|posledn)
 DETAIL = re.compile(rf",? (?:(?:v )?část\w* )?vět\w+ (?:{ORDINAL}(?:(?:,| a| nebo| až) (?:vět\w+ )?{ORDINAL})*|(?:před|za) středníkem)"
                     rf"(?: (?:části věty )?(?:před|za) středníkem)?|,? (?:v )?(?:úvodní|závěrečn\w+) část\w* ustanovení")
 FOOTNOTE = re.compile(r"\d+[a-z]*\)")
-PROSE = re.compile(r"(?:\b(?:t[oeě]\w*|předchoz\w+|uveden\w+|každ\w+|jednotliv\w+|příslušn\w+|témže|procentní\w*|hodnot\w+|více|některé\w*) "
+PROSE = re.compile(r"(?:\b(?:t[oeě]\w*|předchoz\w+|uveden\w+|každ\w+|jednotliv\w+|příslušn\w+|témže|procentní\w*|hodnot\w+|více|některé\w*|značk\w+|zařízení|nejnižš\w+) "
                    r"|\bv )$")
 
 SAME = re.compile(r" (?:tohoto zákona|tohoto předpisu)\b")
@@ -40,6 +40,7 @@ OTHER = re.compile(r" (?:(?:uvedeného|zvláštního|jiného|zvláštních|jiný
                    r"nařízení (?=\(|Evropsk|Komise|Rady|o |vlády)|směrnice|vyhlášky|[Ss]mlouvy o)\b")
 TITLES = tuple((re.compile(pattern), act) for pattern, act in (
     (r"zákona (?:o daních z příjmů|upravujícího daně z příjmů)", "sb-1992-586"),
+    (r"zákona (?:o dani|upravujícího daň) z nemovitých věcí", "sb-1992-338"),
     (r"zákona (?:o|upravujícího) pojistné\w* na sociální zabezpečení", "sb-1992-589"),
     (r"zákona (?:o|upravujícího) pojistné\w* na (?:veřejné|všeobecné) zdravotní pojištění", "sb-1992-592"),
     (r"zákona (?:o|upravujícího) důchodové\w* pojištění", "sb-1995-155"),

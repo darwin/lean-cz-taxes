@@ -215,6 +215,69 @@
       ],
       "do": "2023-01-05",
       "duvod": "Písmena jsou v § 2528 odst. 1, odkaz odstavec vynechal. Od 6. 1. 2023 už v textu není."
+    },
+    {
+      "predpis": "338/1992 Sb.",
+      "misto": "§ 11 odst. 4",
+      "cil": "§ 11 odst. 1 písm. b)",
+      "duvod": "Sazby v § 11 odst. 1 uvádí e-Sbírka v tabulce, jejíž řádky a) až j) nemají vlastní adresu. Model cituje celou tabulku."
+    },
+    {
+      "predpis": "338/1992 Sb.",
+      "misto": "§ 11 odst. 6",
+      "cil": "§ 11 odst. 1 písm. c)",
+      "duvod": "Sazby v § 11 odst. 1 uvádí e-Sbírka v tabulce, jejíž řádky a) až j) nemají vlastní adresu. Model cituje celou tabulku."
+    },
+    {
+      "predpis": "338/1992 Sb.",
+      "misto": "§ 11 odst. 6",
+      "cil": "§ 11 odst. 1 písm. d)",
+      "duvod": "Sazby v § 11 odst. 1 uvádí e-Sbírka v tabulce, jejíž řádky a) až j) nemají vlastní adresu. Model cituje celou tabulku."
+    },
+    {
+      "predpis": "338/1992 Sb.",
+      "misto": "§ 11 odst. 2 písm. a)",
+      "cil": "§ 11 odst. 1 písm. e)",
+      "duvod": "Sazby v § 11 odst. 1 uvádí e-Sbírka v tabulce, jejíž řádky a) až j) nemají vlastní adresu. Model cituje celou tabulku."
+    },
+    {
+      "predpis": "338/1992 Sb.",
+      "misto": [
+        "§ 11 odst. 2 písm. b)",
+        "§ 11a odst. 3"
+      ],
+      "cil": "§ 11 odst. 1 písm. f)",
+      "duvod": "Sazby v § 11 odst. 1 uvádí e-Sbírka v tabulce, jejíž řádky a) až j) nemají vlastní adresu. Model cituje celou tabulku."
+    },
+    {
+      "predpis": "338/1992 Sb.",
+      "misto": [
+        "§ 11 odst. 2 písm. b)",
+        "§ 11a odst. 3"
+      ],
+      "cil": "§ 11 odst. 1 písm. h)",
+      "duvod": "Sazby v § 11 odst. 1 uvádí e-Sbírka v tabulce, jejíž řádky a) až j) nemají vlastní adresu. Model cituje celou tabulku."
+    },
+    {
+      "predpis": "338/1992 Sb.",
+      "misto": "§ 11 odst. 2 písm. a)",
+      "cil": "§ 11 odst. 1 písm. i)",
+      "duvod": "Sazby v § 11 odst. 1 uvádí e-Sbírka v tabulce, jejíž řádky a) až j) nemají vlastní adresu. Model cituje celou tabulku."
+    },
+    {
+      "predpis": "338/1992 Sb.",
+      "misto": "§ 11 odst. 4",
+      "cil": "§ 11 odst. 1 písm. j)",
+      "duvod": "Sazby v § 11 odst. 1 uvádí e-Sbírka v tabulce, jejíž řádky a) až j) nemají vlastní adresu. Model cituje celou tabulku."
+    },
+    {
+      "predpis": "338/1992 Sb.",
+      "misto": [
+        "§ 6 odst. 3",
+        "§ 6 odst. 4"
+      ],
+      "cil": "§ 6 odst. 2 písm. c)",
+      "duvod": "Sazby v § 6 odst. 2 uvádí e-Sbírka v tabulce bez adres jednotlivých řádků. Model cituje celou tabulku."
     }
   ],
   "necitovane": [
@@ -836,6 +899,12 @@
       "od": "2025-01-01",
       "do": "2026-01-01",
       "duvod": "Snížení odpočtu u vozu koupeného jako zboží a později zařazeného do majetku model nepočítá."
+    },
+    {
+      "predpis": "338/1992 Sb.",
+      "misto": "§ 4 odst. 1 písm. v)",
+      "cil": "§ 12e odst. 1",
+      "duvod": "Paragraf 12e upravuje označení pozemku v obecně závazné vyhlášce. Zda se na pozemek osvobození podle vyhlášky vztahuje, zadává uživatel."
     }
   ],
   "presunute": [

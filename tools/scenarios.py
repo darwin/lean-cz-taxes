@@ -11,7 +11,7 @@ from scenario_names import dictionary, field_path, field_value, input_names, lea
 from scenario_reader import ASSIGN, REMOVE, ScenarioError, Source, read_files, read_local, reference, statement_error
 from scenario_values import KEY, LABEL, PATH, TITLE, assigned_value, text_value
 from scenario_csv import CSV, PARENTS, YEAR_TABLES, import_csv
-from scenario_vat import ROW, lower_tables, named_path, row_names, standalone
+from scenario_ledgers import LABELS, ROW, lower_tables, named_path, row_names, standalone
 from years import YEARLY, carry_interest
 
 
@@ -198,7 +198,7 @@ class Section:
     sources: dict = field(default_factory=dict)
     imported: dict = field(default_factory=dict)
     subjects: dict = field(default_factory=dict)
-    vat_names: dict = field(default_factory=dict)
+    table_names: dict = field(default_factory=dict)
     confirmations: list = field(default_factory=list)
 
 
@@ -408,7 +408,7 @@ class Document:
             if self.linked:
                 root = {**self.declarations, **root}
             if section:
-                logical = named_path(key, section.vat_names)
+                logical = named_path(key, section.table_names)
                 if key != logical:
                     path = path.removesuffix(key) + logical
                     key = logical
@@ -565,8 +565,9 @@ def take_year(section, site, match, root, fingerprints, corrections, version):
         sources = doc.sites(doc.sections[0])
     if data["rok"] != int(section.name):
         raise site.error(f"Soubor {relative} je pro rok {data['rok']}, očekávám rok {section.name}.")
-    if standalone(data):
-        raise site.error("Pro převzetí do řady let vložte evidenci DPH do propojeného plánu.")
+    if ledger := standalone(data):
+        raise site.error("Pro převzetí do řady let vložte evidenci DPH do propojeného plánu." if ledger == "dph" else
+                         f"Do řady let nelze převzít {LABELS[ledger]}.")
     if "?" not in (data.get("korekce"), corrections) and data.get("korekce", "formulare") != corrections:
         raise site.error(f"Soubor {relative} a řada let mají různé nastavení korekcí.")
     if data.get("korekce") == "?":
@@ -575,7 +576,7 @@ def take_year(section, site, match, root, fingerprints, corrections, version):
         section.subjects = data["subjekty"]
         variant = variant["udaje"]
         if not frozen:
-            section.vat_names = doc.sections[0].vat_names
+            section.table_names = doc.sections[0].table_names
             section.inputs.csv_sites = doc.sections[0].inputs.csv_sites
         section.sources.update({key: location for key, location in sources.items() if ROW.match(key)})
     elif "spoluprace" in variant:
@@ -813,14 +814,14 @@ def compile_document(path, root=None, fingerprints=None, *, names=(), ready=Fals
         check_currency(part, by_name)
         check_links(part)
         if not series:
-            part.vat_names = row_names(part.sources, base)
+            part.table_names = row_names(part.sources, base)
             if base:
                 # I prazdna povinna bunka odkazuje v potomkovi na puvodni radek CSV.
                 for key, site in base.inputs.csv_sites.items():
                     if not any(path in part.inputs.entries for path in (key, *ancestors(key))):
                         part.inputs.csv_sites.setdefault(key, site)
         else:
-            for path in part.vat_names:
+            for path in part.table_names:
                 part.sources.pop(path, None)
     if not series:
         lower_tables(document)

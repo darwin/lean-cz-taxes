@@ -399,6 +399,16 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(self.keys("rocniCast"), lean_keys("Vat/CrossBorder", '"rocniCasti" ([') | quoted_keys)
         self.assertEqual(self.keys("platbaDph"), lean_keys("Vat/CrossBorder", "def paymentKeys") | quoted_keys |
                          lean_keys("Vat/Sales", 'a.entries "platby"'))
+        self.assertEqual(self.keys("nemovitosti"), lean_keys("Property", "def keys :=") - {"rok"})
+        self.assertEqual(self.keys("uzemiNemovitosti"), lean_keys("Property", "def areaKeys"))
+        common = lean_keys("Property", "def commonKeys")
+        for group, name in (("pozemek", "ground"), ("stavba", "building"), ("jednotka", "unit")):
+            self.assertEqual(self.keys(group), common | lean_keys("Property", f"def {name}Keys"))
+            choices = fields(self.catalog, group)
+            self.assertEqual(set(choices["druh"]["hodnoty"]), lean_keys("Property", f"def {name}Kinds"))
+            self.assertEqual(set(choices["podnikani"]["hodnoty"]), lean_keys("Property", "def businessKinds"))
+        self.assertEqual(set(fields(self.catalog, "pozemek")["vyuziti"]["hodnoty"]), lean_keys("Property", "def groundUses"))
+        self.assertEqual(self.keys("osvobozeniNemovitosti"), lean_keys("Property", "def reliefKeys"))
         self.assertEqual(self.keys("ztrataFirmy"), lean_keys("Company", "def lossKeys") | lean_keys("Company", "(lossKeys ++ [\"stanovena\""))
         self.assertEqual(self.keys("rozhodnuti"), lean_keys("Linked/Payments", "let dates :=") |
                          lean_keys("Linked/Payments", "(dates ++"))
@@ -492,6 +502,8 @@ class CatalogTests(unittest.TestCase):
                         context = "varianta"
                         if "dph" in values:
                             context = "formy" if values.keys() - {"dph"} else "evidence"
+                        elif "nemovitosti" in values:
+                            context = "evidenceNemovitosti"
                         checked.add(context)
                         self.check_fields(context, values)
                 for survey in doc.surveys.values():

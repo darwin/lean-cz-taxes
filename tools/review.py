@@ -1,6 +1,7 @@
 """Rozsah odpovedi podle vysledku modelu. Nerozhoduje o naroku ani nedoplnuje chybejici castky."""
 
 from cli_names import add_option
+from scenario_ledgers import LABELS
 from scenario_names import dictionary, field_path, leading_name
 
 
@@ -183,7 +184,7 @@ def with_warnings(text, review):
     lines = list(warnings(review))
     if not lines:
         return text
-    label = "evidence DPH" if review["ucel"] == "dph" else PURPOSES[review["ucel"]][1]
+    label = LABELS.get(review["ucel"]) or PURPOSES[review["ucel"]][1]
     limited = not review["srovnatelne"] or review.get("vynechane")
     title = f"Omezené srovnání ({label})" if limited else "Předpoklady výpočtu"
     return "\n".join([title, *("- " + line for line in lines), "", text])

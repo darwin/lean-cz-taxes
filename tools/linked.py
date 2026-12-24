@@ -501,8 +501,8 @@ def execute(args, document, notify, term=None):
         return money_json(linked(result, document))
     result["verzeScenare"] = document.version
     result["puvod"] = {s.name: {k: v.position() for k, v in document.sites(s).items()} for s in document.sections}
-    if args.command in ("show", "report") and any(s.vat_names for s in document.sections):
-        result["jmenaRadku"] = {s.name: s.vat_names for s in document.sections if s.vat_names}
+    if args.command in ("show", "report") and any(s.table_names for s in document.sections):
+        result["jmenaRadku"] = {s.name: s.table_names for s in document.sections if s.table_names}
     if result["pruzkum"]:
         survey = document.surveys[result["pruzkum"]]
         result["puvodVoleb"] = {k: v.position() for k, v in survey.inputs.positions().items()}

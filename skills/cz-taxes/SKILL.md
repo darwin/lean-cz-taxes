@@ -86,6 +86,9 @@ Zkontroluj hlavně podporu `--json`, výběr variant a subjektů a výjimky pro 
 - U DPH postupuj podle [evidence a služeb přes hranice](references/dph.md). Evidenci počítá `./berne dph CESTA.md --json`, bez voleb
   `--ucel` a `--striktni`. Návod otevři i bez dotazu na DPH, když uživatel kupuje software, reklamu či aplikaci od
   zahraniční firmy nebo prodává do zahraničí. Služba koupená v zahraničí není nákup s nulovou daní, ani u neplátce.
+- U [daně z nemovitých věcí](../../doc/nemovitosti.md) počítej přes `./berne nemovitosti CESTA.md --json`. Zjisti stav
+  k 1. lednu, výměry z listu vlastnictví, podíl a důvod osvobození. Koeficienty obce neodhaduj, uživatel je najde ve
+  vyhledávači Finanční správy.
 - U [daně firmy](../../doc/dppo.md) použij `model/.lake/build/bin/berne-model dppo CESTA.json` a pro kalendář
   `python3 -B tools/payment_calendar.py CESTA.json --dppo --json`. Pro porovnání mzdy a podílu
   na zisku v jednočlenné s.r.o. slouží [příkaz `sro`](../../doc/plany.md#výplata-ze-sro).

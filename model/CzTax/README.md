@@ -5,8 +5,9 @@ varianty a pro každou osobu sestaví výpočet z pravidel [`CzLaw`](../CzLaw/RE
 režimu zapojí i [korekce podle formulářů](../CzFixes/README.md). Ze stejného výsledku vzniká
 tabulka příkazu [`berne-model`](../Main.lean) i data pro [doklad s citacemi](../../doc/vystup.md#doklad-v-json).
 
-Knihovna také načítá samostatné vstupy pro [DPPO](../../doc/dppo.md), [výplatu zisku](../../doc/plany.md#výplata-ze-sro)
-a [DPH](../../doc/dph.md). Pro evidenci DPH v Markdownu použijte `berne dph`.
+Knihovna také načítá samostatné vstupy pro [DPPO](../../doc/dppo.md), [výplatu zisku](../../doc/plany.md#výplata-ze-sro),
+[DPH](../../doc/dph.md) a [daň z nemovitých věcí](../../doc/nemovitosti.md). Evidence v Markdownu spočítají `berne dph`
+a `berne nemovitosti`.
 
 ## Propojené subjekty
 
@@ -107,6 +108,7 @@ Příkaz `#guard` ověří výsledek při každém běhu [`just check-docs`](../
 | [`Remittance.lean`](Remittance.lean) | Druhy mzdových odvodů a jejich splatnost společná pro `terminy` a propojenou firmu. |
 | [`Company.lean`](Company.lean) | Vstup a výsledek `dppo` včetně úprav a odpisů společných s `sro`. |
 | [`Vat.lean`](Vat.lean) | Evidence DPH a peněžní tok. Podmoduly načítají [doklady](Vat/Input.lean), [prodeje](Vat/Sales.lean), [nákupy](Vat/Purchases.lean), [služby přes hranice](Vat/CrossBorder.lean), [podklady pro přenesení](Vat/Reverse.lean) a [opravy](Vat/Corrections.lean), počítají [odpočet z nezaplacených nákupů](Vat/Overdue.lean) a sestavují [přiznání a souhrnná hlášení](Vat/Returns.lean) i [kontrolní hlášení](Vat/Statement.lean). |
+| [`Property.lean`](Property.lean) | Evidence nemovitostí, rozdělení na výpočtové listy a jejich řádky v přiznání. |
 
 Samotnou knihovnu sestavíte příkazem `lake build CzTax`. Jak na roční výpočet navazují
 [přenosy mezi roky, doklad a zpráva](../../doc/vyvoj.md#od-scénáře-k-dokladu), ukazuje schéma projektu.

@@ -1,0 +1,41 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Podnikatel.cz, článek o místním koeficientu v Říčanech (24. 6. 2026)",
+    "url": "https://www.podnikatel.cz/clanky/ricany-letos-omylem-zvysily-dan-z-nemovitosti-pro-rok-2027-schvalily-vyrazne-snizeni/"
+  },
+  "prikaz": "nemovitosti",
+  "radky": {
+    "dan": {"nazev": "Roční daň z bytu", "model": "celkem"}
+  },
+  "priklady": [
+    {
+      "nazev": "Byt 37,3 m² v roce 2025",
+      "popis": "Zdroj uvádí plochu a místní koeficient 3. Koeficient obce 2,5 a podíl na pozemku odpovídají jeho výpočtu.",
+      "obdobi": 2025,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2025,
+      "vstup": {"rok": 2025, "uzemi": [{"id": "ricany", "koeficientObce": 2.5, "mistniKoeficient": 3}], "jednotky": [{"id": "byt", "uzemi": "ricany", "druh": "byt", "podlahovaPlocha": 37.3, "podilNaPozemku": true}]},
+      "hodnoty": {"dan": 1209}
+    },
+    {
+      "nazev": "Tentýž byt v roce 2026",
+      "popis": "Místní koeficient 5, ostatní údaje beze změny.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "uzemi": [{"id": "ricany", "koeficientObce": 2.5, "mistniKoeficient": 5}], "jednotky": [{"id": "byt", "uzemi": "ricany", "druh": "byt", "podlahovaPlocha": 37.3, "podilNaPozemku": true}]},
+      "hodnoty": {"dan": 2015}
+    },
+    {
+      "nazev": "Tentýž byt v roce 2027",
+      "popis": "Schválený místní koeficient 0,8, ostatní údaje beze změny.",
+      "obdobi": 2027,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2027,
+      "vstup": {"rok": 2027, "uzemi": [{"id": "ricany", "koeficientObce": 2.5, "mistniKoeficient": 0.8}], "jednotky": [{"id": "byt", "uzemi": "ricany", "druh": "byt", "podlahovaPlocha": 37.3, "podilNaPozemku": true}]},
+      "hodnoty": {"dan": 322},
+      "odchylky": {"model": {"dan": 323}, "duvod": "Součin 403 a 0,8 je 322,40 Kč. Zdroj ho zaokrouhlil dolů, zákon v § 11d odst. 5 nahoru na celé koruny."}
+    }
+  ]
+}

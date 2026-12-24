@@ -1,0 +1,290 @@
+{
+  "zdroj": {"druh": "formular", "nazev": "EPO, přiznání k dani z nemovitých věcí na rok 2026", "struktura": "DNEDP6 01.02.01 z 29. 11. 2024", "url": "https://adisspr.mfcr.cz/pmd/epo/novy/DNE_DP6"},
+  "prikaz": "nemovitosti",
+  "radky": {
+    "210": {"nazev": "Výměra pozemků na listu", "model": "listy[0].radky.210"},
+    "211": {"nazev": "Cena za 1 m²", "model": "listy[0].radky.211"},
+    "212": {"nazev": "Základ daně z ceny", "model": "listy[0].radky.212"},
+    "214": {"nazev": "Základ daně z výměry", "model": "listy[0].radky.214"},
+    "217": {"nazev": "Daň ze základu a sazby", "model": "listy[0].radky.217"},
+    "218": {"nazev": "Osvobozená výměra", "model": "listy[0].radky.218"},
+    "219": {"nazev": "Nárok na osvobození", "model": "listy[0].radky.219"},
+    "220": {"nazev": "Daň po osvobození", "model": "listy[0].radky.220"},
+    "224": {"nazev": "Daň podle podílu", "model": "listy[0].radky.224"},
+    "226": {"nazev": "Daň po místním koeficientu", "model": "listy[0].radky.226"},
+    "311": {"nazev": "Základ daně", "model": "listy[0].radky.311"},
+    "317": {"nazev": "Daň ze základu a sazby", "model": "listy[0].radky.317"},
+    "318": {"nazev": "Plocha k podnikání, u jednotky upravená", "model": "listy[0].radky.318"},
+    "319": {"nazev": "Zvýšení za podnikání", "model": "listy[0].radky.319"},
+    "320": {"nazev": "Poměr osvobozené podlahové plochy", "model": "listy[0].radky.320"},
+    "321": {"nazev": "Nárok na osvobození", "model": "listy[0].radky.321"},
+    "322": {"nazev": "Daň po zvýšení a osvobození", "model": "listy[0].radky.322"},
+    "326": {"nazev": "Daň podle podílu", "model": "listy[0].radky.326"},
+    "328": {"nazev": "Daň po místním koeficientu", "model": "listy[0].radky.328"},
+    "401": {"nazev": "Daň z pozemků celkem", "model": "kraje[0].pozemky"},
+    "402": {"nazev": "Daň ze staveb a jednotek celkem", "model": "kraje[0].stavby"},
+    "403": {"nazev": "Daň z nemovitých věcí celkem", "model": "celkem"}
+  },
+  "priklady": [
+    {
+      "nazev": "Byt 37,3 m² s podílem na pozemku, místní koeficient 5",
+      "popis": "Plocha, koeficient 1,22, koeficient obce 2,5 a místní koeficient 5. Ostatní řádky dopočítal formulář. Nic se neodeslalo.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "uzemi": [{"id": "obec", "koeficientObce": 2.5, "mistniKoeficient": 5}], "jednotky": [{"id": "p", "uzemi": "obec", "druh": "byt", "podlahovaPlocha": 37.3, "podilNaPozemku": true}]},
+      "hodnoty": {"311": 46, "317": 403, "322": 403, "326": 403, "328": 2015},
+      "zadano": {}
+    },
+    {
+      "nazev": "Dva byty na jednom listu",
+      "popis": "Formulář sečetl upravené plochy obou bytů a zaokrouhlil až součet. Nic se neodeslalo.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "uzemi": [{"id": "obec", "koeficientObce": 2.5}], "jednotky": [{"id": "a", "uzemi": "obec", "druh": "byt", "podlahovaPlocha": 37.3, "podilNaPozemku": true}, {"id": "b", "uzemi": "obec", "druh": "byt", "podlahovaPlocha": 62.45, "podilNaPozemku": true}]},
+      "hodnoty": {"311": 122, "328": 1068},
+      "zadano": {}
+    },
+    {
+      "nazev": "Dům o dvou podlažích, polovina, místní koeficient 1,5",
+      "popis": "Zastavěná plocha 120,5 m², jedno další podlaží, koeficient obce 1,6. Nic se neodeslalo.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "uzemi": [{"id": "obec", "koeficientObce": 1.6, "mistniKoeficient": 1.5}], "stavby": [{"id": "p", "uzemi": "obec", "druh": "obytnyDum", "zastavenaPlocha": 120.5, "dalsiPodlazi": 1, "podil": {"citatel": 1, "jmenovatel": 2}}]},
+      "hodnoty": {"311": 121, "317": 949, "326": 475, "328": 713},
+      "zadano": {}
+    },
+    {
+      "nazev": "Dům s provozovnou",
+      "popis": "Zastavěná plocha 150 m² a nebytový prostor k podnikání 40,3 m², koeficient obce 2,5. Nic se neodeslalo.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "uzemi": [{"id": "obec", "koeficientObce": 2.5}], "stavby": [{"id": "p", "uzemi": "obec", "druh": "obytnyDum", "zastavenaPlocha": 150, "podnikaniPlocha": 40.3}]},
+      "hodnoty": {"317": 1313, "318": 40.3, "319": 142, "328": 1455},
+      "zadano": {"318": 40.3}
+    },
+    {
+      "nazev": "Chata v první zóně chráněné krajinné oblasti",
+      "popis": "Zastavěná plocha 85,1 m², jedno další podlaží, koeficient 2,0. Nic se neodeslalo.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "uzemi": [{"id": "obec"}], "stavby": [{"id": "p", "uzemi": "obec", "druh": "rekreace", "zastavenaPlocha": 85.1, "dalsiPodlazi": 1, "chraneneUzemi": true}]},
+      "hodnoty": {"328": 2133},
+      "zadano": {}
+    },
+    {
+      "nazev": "Chata mimo chráněné území",
+      "popis": "Stejná stavba bez koeficientu 2,0. Nic se neodeslalo.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "uzemi": [{"id": "obec"}], "stavby": [{"id": "p", "uzemi": "obec", "druh": "rekreace", "zastavenaPlocha": 85.1, "dalsiPodlazi": 1}]},
+      "hodnoty": {"328": 1067},
+      "zadano": {}
+    },
+    {
+      "nazev": "Garáž s místním koeficientem 0,5",
+      "popis": "Zastavěná plocha 18,2 m². Nic se neodeslalo.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "uzemi": [{"id": "obec", "mistniKoeficient": 0.5}], "stavby": [{"id": "p", "uzemi": "obec", "druh": "garaz", "zastavenaPlocha": 18.2}]},
+      "hodnoty": {"326": 276, "328": 138},
+      "zadano": {}
+    },
+    {
+      "nazev": "Stavba pro podnikání, dvě sedminy",
+      "popis": "Zastavěná plocha 310,7 m², dvě další podlaží, místní koeficient 1,3. Nic se neodeslalo.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "uzemi": [{"id": "obec", "mistniKoeficient": 1.3}], "stavby": [{"id": "p", "uzemi": "obec", "druh": "podnikani", "podnikani": "ostatni", "zastavenaPlocha": 310.7, "dalsiPodlazi": 2, "podil": {"citatel": 2, "jmenovatel": 7}}]},
+      "hodnoty": {"317": 6469, "326": 1849, "328": 2404},
+      "zadano": {}
+    },
+    {
+      "nazev": "Dům osvobozený z 33 % podlahové plochy",
+      "popis": "Zastavěná plocha 100 m², jedno další podlaží, koeficient obce 1,4. Do formuláře se zadal poměr 0,33. Nic se neodeslalo.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "uzemi": [{"id": "obec", "koeficientObce": 1.4}], "stavby": [{"id": "p", "uzemi": "obec", "druh": "obytnyDum", "zastavenaPlocha": 100, "dalsiPodlazi": 1, "osvobozeni": {"pismeno": "k", "podlahovaPlocha": 33, "celkovaPodlahovaPlocha": 100}}]},
+      "hodnoty": {"317": 686, "320": 0.33, "321": 226.38, "328": 460},
+      "zadano": {"320": 0.33}
+    },
+    {
+      "nazev": "Částečně osvobozený dům s provozovnou, třetina",
+      "popis": "Předchozí dům s nebytovým prostorem k podnikání 10,1 m² a podílem jedné třetiny. Nic se neodeslalo.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "uzemi": [{"id": "obec", "koeficientObce": 1.4}], "stavby": [{"id": "p", "uzemi": "obec", "druh": "obytnyDum", "zastavenaPlocha": 100, "dalsiPodlazi": 1, "podnikaniPlocha": 10.1, "podil": {"citatel": 1, "jmenovatel": 3}, "osvobozeni": {"pismeno": "k", "podlahovaPlocha": 33, "celkovaPodlahovaPlocha": 100}}]},
+      "hodnoty": {"318": 10.1, "319": 36, "320": 0.33, "322": 496, "328": 166},
+      "zadano": {"318": 10.1, "320": 0.33}
+    },
+    {
+      "nazev": "Kolna u domu, 20,5 m²",
+      "popis": "Formulář chce zastavěnou plochu nad 16 m², zadalo se 4,5 m². Koeficient obce 2,5. Nic se neodeslalo.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "uzemi": [{"id": "obec", "koeficientObce": 2.5}], "stavby": [{"id": "p", "uzemi": "obec", "druh": "prislusenstviDomu", "zastavenaPlocha": 20.5}]},
+      "hodnoty": {"328": 44},
+      "zadano": {}
+    },
+    {
+      "nazev": "Byt bez podílu na pozemku s provozovnou",
+      "popis": "Byt 80 m², z toho 10,17 m² k podnikání. Upravená plocha pro podnikání 12,2 m², koeficient obce 2,5. Nic se neodeslalo.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "uzemi": [{"id": "obec", "koeficientObce": 2.5}], "jednotky": [{"id": "p", "uzemi": "obec", "druh": "byt", "podlahovaPlocha": 80, "podilNaPozemku": false, "podnikaniPlocha": 10.17}]},
+      "hodnoty": {"317": 840, "318": 12.2, "319": 113, "328": 953},
+      "zadano": {"318": 12.2}
+    },
+    {
+      "nazev": "Byt v Praze s provozovnou",
+      "popis": "Byt 80 m² s podílem na pozemku, upravená plocha pro podnikání 10,1 m², koeficient obce 4,5. Nic se neodeslalo.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "uzemi": [{"id": "obec", "koeficientObce": 4.5}], "jednotky": [{"id": "p", "uzemi": "obec", "druh": "byt", "podlahovaPlocha": 80, "podilNaPozemku": true, "podnikaniPlocha": 8.28}]},
+      "hodnoty": {"317": 1544, "318": 10.1, "319": 23, "328": 1567},
+      "zadano": {"318": 10.1}
+    },
+    {
+      "nazev": "Garáž v domě s jednotkami, část k podnikání",
+      "popis": "Garáž 20 m² bez podílu na pozemku, upravená plocha pro podnikání 6 m². Nic se neodeslalo.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "uzemi": [{"id": "obec"}], "jednotky": [{"id": "p", "uzemi": "obec", "druh": "garaz", "podlahovaPlocha": 20, "podilNaPozemku": false, "podnikaniPlocha": 5}]},
+      "hodnoty": {"317": 348, "318": 6, "319": 21, "328": 369},
+      "zadano": {"318": 6}
+    },
+    {
+      "nazev": "Byt zčásti osvobozený, třetina, místní koeficient 1,7",
+      "popis": "Byt 80 m² s podílem na pozemku, upravená plocha pro podnikání 10,1 m², koeficient obce 5, poměr osvobození 0,25. Nic se neodeslalo.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "uzemi": [{"id": "obec", "koeficientObce": 5, "mistniKoeficient": 1.7}], "jednotky": [{"id": "p", "uzemi": "obec", "druh": "byt", "podlahovaPlocha": 80, "podilNaPozemku": true, "podnikaniPlocha": 8.28, "podil": {"citatel": 1, "jmenovatel": 3}, "osvobozeni": {"pismeno": "k", "podlahovaPlocha": 20, "celkovaPodlahovaPlocha": 80}}]},
+      "hodnoty": {"317": 1715, "318": 10.1, "319": 6, "320": 0.25, "321": 428.75, "322": 1293, "326": 431, "328": 733},
+      "zadano": {"318": 10.1, "320": 0.25}
+    },
+    {
+      "nazev": "Orná půda",
+      "popis": "Výměra 1 250 m², cena 8,37 Kč za m². Nic se neodeslalo.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "uzemi": [{"id": "obec", "cenaPudy": 8.37}], "pozemky": [{"id": "p", "uzemi": "obec", "druh": "ornaPuda", "vymera": 1250}]},
+      "hodnoty": {"212": 10463, "226": 142},
+      "zadano": {}
+    },
+    {
+      "nazev": "Orná půda zčásti osvobozená, třetina, místní koeficient 1,5",
+      "popis": "Stejný pozemek, osvobozeno 333 m². Nic se neodeslalo.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "uzemi": [{"id": "obec", "cenaPudy": 8.37}], "pozemky": [{"id": "p", "uzemi": "obec", "druh": "ornaPuda", "vymera": 1250, "podil": {"citatel": 1, "jmenovatel": 3}, "mistniKoeficient": 1.5, "osvobozeni": {"pismeno": "k", "vymera": 333}}]},
+      "hodnoty": {"217": 142, "219": 37.64, "220": 105, "224": 35, "226": 53},
+      "zadano": {}
+    },
+    {
+      "nazev": "Dvůr s domem, polovina, místní koeficient 3",
+      "popis": "Výměra 812 m², zastavěno 145,6 m². Nic se neodeslalo.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "uzemi": [{"id": "obec", "mistniKoeficient": 3}], "pozemky": [{"id": "p", "uzemi": "obec", "druh": "zastavenaPlocha", "vymera": 812, "zastaveno": 145.6, "podil": {"citatel": 1, "jmenovatel": 2}}]},
+      "hodnoty": {"214": 667, "217": 234, "224": 117, "226": 351},
+      "zadano": {}
+    },
+    {
+      "nazev": "Stavební pozemek",
+      "popis": "Výměra 150 m², koeficient obce 1,6, místní koeficient 2. Nic se neodeslalo.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "uzemi": [{"id": "obec", "koeficientObce": 1.6, "mistniKoeficient": 2}], "pozemky": [{"id": "p", "uzemi": "obec", "druh": "stavebniPozemek", "vymera": 150}]},
+      "hodnoty": {"214": 150, "217": 840, "226": 1680},
+      "zadano": {}
+    },
+    {
+      "nazev": "Hospodářský les",
+      "popis": "Výměra 15 300 m², cenu 3,80 Kč za m² doplnil formulář. Nic se neodeslalo.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "uzemi": [{"id": "obec"}], "pozemky": [{"id": "p", "uzemi": "obec", "druh": "lesniPozemek", "vymera": 15300}]},
+      "hodnoty": {"211": 3.8, "212": 58140, "226": 262},
+      "zadano": {}
+    },
+    {
+      "nazev": "Neplodná půda, místní koeficient 1,5",
+      "popis": "Výměra 777 m². Nic se neodeslalo.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "uzemi": [{"id": "obec"}], "pozemky": [{"id": "p", "uzemi": "obec", "druh": "ostatniPlocha", "vyuziti": "neplodnaPuda", "vymera": 777, "mistniKoeficient": 1.5}]},
+      "hodnoty": {"214": 777, "217": 63, "226": 95},
+      "zadano": {}
+    },
+    {
+      "nazev": "Zpevněná plocha pro podnikání, místní koeficient 5",
+      "popis": "Výměra 120,4 m². Nic se neodeslalo.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "uzemi": [{"id": "obec", "mistniKoeficient": 5}], "pozemky": [{"id": "p", "uzemi": "obec", "druh": "zpevnenaPlocha", "podnikani": "ostatni", "vymera": 120.4}]},
+      "hodnoty": {"214": 121, "217": 1089, "226": 5445},
+      "zadano": {}
+    },
+    {
+      "nazev": "Dva dvory na jednom listu, oba zčásti osvobozené",
+      "popis": "Výměry 500 a 101,5 m², osvobozeno 200,3 a 50,1 m². Nic se neodeslalo.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "uzemi": [{"id": "obec"}], "pozemky": [{"id": "a", "uzemi": "obec", "druh": "zastavenaPlocha", "vymera": 500, "osvobozeni": {"pismeno": "k", "vymera": 200.3}}, {"id": "b", "uzemi": "obec", "druh": "zastavenaPlocha", "vymera": 101.5, "osvobozeni": {"pismeno": "k", "vymera": 50.1}}]},
+      "hodnoty": {"210": 601.5, "214": 602, "217": 211, "218": 250.4, "219": 87.64, "226": 124},
+      "zadano": {}
+    },
+    {
+      "nazev": "Celková daň, třetina dvora pod 90 Kč",
+      "popis": "List ke dvoru vyšel na 42 Kč, daň z pozemků formulář zvýšil na 90 Kč. K tomu třetina bytu. Nic se neodeslalo.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "uzemi": [{"id": "obec", "koeficientObce": 5, "mistniKoeficient": 1.7}], "pozemky": [{"id": "a", "uzemi": "obec", "druh": "zastavenaPlocha", "vymera": 500, "podil": {"citatel": 1, "jmenovatel": 3}, "osvobozeni": {"pismeno": "k", "vymera": 200.3}, "mistniKoeficient": 1}, {"id": "b", "uzemi": "obec", "druh": "zastavenaPlocha", "vymera": 101.5, "podil": {"citatel": 1, "jmenovatel": 3}, "osvobozeni": {"pismeno": "k", "vymera": 50.1}, "mistniKoeficient": 1}], "jednotky": [{"id": "p", "uzemi": "obec", "druh": "byt", "podlahovaPlocha": 80, "podilNaPozemku": true, "podnikaniPlocha": 8.28, "podil": {"citatel": 1, "jmenovatel": 3}, "osvobozeni": {"pismeno": "k", "podlahovaPlocha": 20, "celkovaPodlahovaPlocha": 80}}]},
+      "hodnoty": {"401": 90, "402": 733, "403": 823},
+      "zadano": {}
+    },
+    {
+      "nazev": "Celková daň, třetina dvora a vlastní pozemek",
+      "popis": "Druhý list s vlastním pozemkem 20 m² přidal 7 Kč. Úhrn 49 Kč formulář zvýšil na 90 Kč. Nic se neodeslalo.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "uzemi": [{"id": "obec", "koeficientObce": 5, "mistniKoeficient": 1.7}], "pozemky": [{"id": "a", "uzemi": "obec", "druh": "zastavenaPlocha", "vymera": 500, "podil": {"citatel": 1, "jmenovatel": 3}, "osvobozeni": {"pismeno": "k", "vymera": 200.3}, "mistniKoeficient": 1}, {"id": "b", "uzemi": "obec", "druh": "zastavenaPlocha", "vymera": 101.5, "podil": {"citatel": 1, "jmenovatel": 3}, "osvobozeni": {"pismeno": "k", "vymera": 50.1}, "mistniKoeficient": 1}, {"id": "c", "uzemi": "obec", "druh": "zastavenaPlocha", "vymera": 20, "mistniKoeficient": 1}], "jednotky": [{"id": "p", "uzemi": "obec", "druh": "byt", "podlahovaPlocha": 80, "podilNaPozemku": true, "podnikaniPlocha": 8.28, "podil": {"citatel": 1, "jmenovatel": 3}, "osvobozeni": {"pismeno": "k", "podlahovaPlocha": 20, "celkovaPodlahovaPlocha": 80}}]},
+      "hodnoty": {"401": 90, "402": 733, "403": 823},
+      "zadano": {}
+    },
+    {
+      "nazev": "Celková daň, zcela osvobozený podíl",
+      "popis": "Třetina dvora je celá osvobozená, zbývá 7 Kč za vlastní pozemek. Nic se neodeslalo.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "uzemi": [{"id": "obec", "koeficientObce": 5, "mistniKoeficient": 1.7}], "pozemky": [{"id": "a", "uzemi": "obec", "druh": "zastavenaPlocha", "vymera": 500, "podil": {"citatel": 1, "jmenovatel": 3}, "osvobozeni": {"pismeno": "k", "vymera": 500}, "mistniKoeficient": 1}, {"id": "b", "uzemi": "obec", "druh": "zastavenaPlocha", "vymera": 101.5, "podil": {"citatel": 1, "jmenovatel": 3}, "osvobozeni": {"pismeno": "k", "vymera": 101.5}, "mistniKoeficient": 1}, {"id": "c", "uzemi": "obec", "druh": "zastavenaPlocha", "vymera": 20, "mistniKoeficient": 1}], "jednotky": [{"id": "p", "uzemi": "obec", "druh": "byt", "podlahovaPlocha": 80, "podilNaPozemku": true, "podnikaniPlocha": 8.28, "podil": {"citatel": 1, "jmenovatel": 3}, "osvobozeni": {"pismeno": "k", "podlahovaPlocha": 20, "celkovaPodlahovaPlocha": 80}}]},
+      "hodnoty": {"401": 7, "402": 733, "403": 740},
+      "zadano": {}
+    }
+  ]
+}

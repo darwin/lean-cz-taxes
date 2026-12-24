@@ -92,6 +92,7 @@ check: check-docs
     python3 -BEs tests/test_business.py
     python3 -BEs tests/test_linked.py
     python3 -BEs tests/test_vat.py
+    python3 -BEs tests/test_property.py
     python3 -BEs tests/test_broker.py
     python3 -BEs tests/test_views.py
     python3 -BEs tests/test_names.py
