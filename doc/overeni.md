@@ -58,10 +58,10 @@ citace nebo věty přehledy obnoví `python3 -BEs tools/external_cases.py --writ
 | Druh zdroje | Zdrojů | Případů | Porovnaných hodnot | Z toho dopočítal zdroj | Odchylek s důvodem | Částí mimo model |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | formulář | 25 | 159 | 1338 | 1131 | 37 | 4 |
-| úřední příklad | 26 | 233 | 614 | 547 | 6 | 26 |
+| úřední příklad | 27 | 234 | 619 | 552 | 6 | 27 |
 | zkouška | 5 | 17 | 66 | 64 | 1 | 8 |
 | výuka | 23 | 66 | 416 | 401 | 24 | 7 |
-| **celkem** | **79** | **475** | **2434** | **2143** | **68** | **45** |
+| **celkem** | **80** | **476** | **2439** | **2148** | **68** | **46** |
 
 Z 612 deklarací s oporou pravidla se varianty vnějších případů dotknou 461.
 Z 193 druhů řádků tabulky porovnávají případy 114.
@@ -119,6 +119,7 @@ Z 193 druhů řádků tabulky porovnávají případy 114.
 | [Generální finanční ředitelství, změny v nároku na odpočet DPH, příklady 3 až 7](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/94497_Novela_2025_Informace_zmeny_naroku_odpocet_dane.pdf) | úřední příklad | `dph` | 6 | 20 | 0 | [fs-dph-castecny-odpocet.json](../validation/priklady/fs-dph-castecny-odpocet.json) |
 | [Generální finanční ředitelství, změny v nároku na odpočet DPH, příklad 2 na straně 3](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/94497_Novela_2025_Informace_zmeny_naroku_odpocet_dane.pdf#page=3) | úřední příklad | `dph` | 1 | 3 | 0 | [fs-dph-odpocet-2025.json](../validation/priklady/fs-dph-odpocet-2025.json) |
 | [Generální finanční ředitelství, informace ke změnám v plátcovství DPH od 1. 1. 2025 (č. j. 11977/25/7100-30118-203500)](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/11977_25_Informace_ke_zmenam_v_platcovstv2025.pdf#page=3) | úřední příklad | `dph` | 6 | 8 | 0 | [fs-dph-platcovstvi-2025.json](../validation/priklady/fs-dph-platcovstvi-2025.json) |
+| [Finanční správa, Povinnosti nově registrovaných plátců DPH dle § 79 odst. 7 ZDPH](https://financnisprava.gov.cz/cs/dane/dane/dan-z-pridane-hodnoty/informace-stanoviska-a-sdeleni/informace-ke-zmenam-v-oblasti-dph-od-01012025/povinnosti-nove-registrovanych-platcu-dph) | úřední příklad | `dph` | 1 | 5 | 0 | [fs-dph-registrace-2025.json](../validation/priklady/fs-dph-registrace-2025.json) |
 | [Finanční správa, Kontrolní hlášení DPH, časté dotazy a odpovědi, oddíly III, IV, VI, VIII, X, XI a XVI](https://financnisprava.gov.cz/cs/dane/dane/dan-z-pridane-hodnoty/kontrolni-hlaseni-dph/caste-dotazy-a-odpovedi) | úřední příklad | `dph` | 18 | 82 | 1 | [fs-kontrolni-hlaseni-dotazy.json](../validation/priklady/fs-kontrolni-hlaseni-dotazy.json) |
 | [Finanční správa, lhůty přiznání za roky 2023 až 2025, žádosti o roční zúčtování za rok 2025 a oznámení o paušálním režimu pro roky 2024 až 2027](https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2026/pausalni-dan-2027-nove-zalohy-a-moznost-eet-off) | úřední příklad | `terminy` | 13 | 15 | 1 | [fs-lhuty-tiskove-zpravy.json](../validation/priklady/fs-lhuty-tiskove-zpravy.json) |
 | [Finanční správa, dotazy a odpovědi k paušální dani](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/dotazy-a-odpovedi/dotazy-a-odpovedi-k-pausalni-dani) | úřední příklad | `dpfo` | 13 | 19 | 0 | [fs-pausalni-dan-dotazy.json](../validation/priklady/fs-pausalni-dan-dotazy.json) |

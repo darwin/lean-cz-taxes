@@ -9,8 +9,9 @@
   podle skutečnosti. Přiznání doplní o řádky 45 a 50 až 53. [Jak nákup zapsat](doc/dph.md#krácený-a-poměrný-odpočet)
 - Nákup má nová nepovinná pole `pomer`, `skutecnyPomer`, `rokPouziti` a `koeficientUplatneni`, evidence
   `zalohovyKoeficient`, který je povinný u kráceného odpočtu.
-- Osvobozené prodeje plátce se nově objeví v přiznání na řádku 26 nebo 50 a plnění z téhož roku před registrací od roku
-  2025 také. U zálohy na plnění osvobozené bez nároku proto doplňte `urcite`. Daň se tím nemění.
+- Osvobozené prodeje plátce se nově objeví v přiznání na řádku 26 nebo 50. Od roku 2025 přibudou na řádcích 50 a 51 i
+  prodeje z téhož roku před registrací, do koeficientu se nepočítají. U zálohy na plnění osvobozené bez nároku proto
+  doplňte `urcite`. Daň se tím nemění.
 - Plátce může zapsat osvobozenou službu do zahraničí, nárok na odpočet uvede v `rezim`.
 
 ### Přenesení daňové povinnosti

@@ -1427,14 +1427,23 @@ class PartialDeductionTests(StatementCase):
 
     def test_before_registration(self):
         """§ 79 odst. 7: novy platce uvede od roku 2025 i letosni plneni z doby pred registraci."""
-        def opened(year):
+        def opened(year, *sales, **fields):
             history = {"obrat2023": []} if year == 2024 else {}
-            return vat(rok=year, platceOd=f"{year}-03-01", **history, prodeje=[
+            return vat(rok=year, platceOd=f"{year}-03-01", **history, **fields, prodeje=[
                 exempt("najem", f"{year}-01-15", 100000), sale("oprava", f"{year}-02-15", 200000),
-                sale("dalsi", f"{year}-03-15", 700000)])
+                sale("dalsi", f"{year}-03-15", 700000), *sales])
         new = opened(2026)
-        self.assertEqual(forms(new)["2026-03-31"], {1: {"zaklad": 700000, "dan": 147000}, 50: {"hodnota": 300000}})
-        self.assertEqual(new["kraceni"]["vyporadaciKoeficient"], 70)
+        self.assertEqual(forms(new)["2026-03-31"], {1: {"zaklad": 700000, "dan": 147000}, 50: {"hodnota": 300000},
+                                                    51: {"sNarokem": 0, "bezNaroku": 300000}})
+        # Koeficient tvori jen plneni platce, starsi osvobozeny najem ani sluzby ho nesnizi.
+        self.assertNotIn("kraceni", new)
+        later = opened(2026, exempt("byt", "2026-04-10", 300000), zalohovyKoeficient=50, nakupy=[shared(day="2026-05-10")])
+        self.assertEqual((later["kraceni"]["vyporadaciKoeficient"], later["kraceni"]["vyporadani"]), (70, 4200))
+        abroad = dict(id="pojisteni", datum="2026-02-20", druh="sluzba", odberatel="registrovanyVEu", plneni="osvobozenaSluzba", cena=50000)
+        with self.assertRaisesRegex(ValueError, "pojisteni.*rezim|rezim: u osvobozené služby"):
+            opened(2026, abroad)
+        self.assertEqual(forms(opened(2026, dict(abroad, rezim="osvobozenoOstatni")))["2026-03-31"][51], {"sNarokem": 0, "bezNaroku": 350000})
+        self.assertNotIn(26, forms(opened(2026, dict(abroad, rezim="osvobozenoSNarokem")))["2026-03-31"])
         self.assertEqual({x["druh"] for x in new["prodeje"][0]["udalosti"]}, {"predRegistraci"})
         self.assertNotIn(50, forms(opened(2024))["2024-03-31"])
 

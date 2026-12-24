@@ -318,7 +318,9 @@ odpočet z opravy střechy při čtyřech způsobech užívání domu.
   [stavebních prací](#přenesení-daňové-povinnosti), přiznejte celou. Částečný odpočet zapište stejně jako u ostatních
   nákupů.
 - **Osvobozené prodeje bez nároku** uvede plátce na řádku 50 včetně určitých záloh, u kterých je proto povinné `urcite`.
-  Kdo se stal plátcem od roku 2025, uvede v prvním přiznání i taková plnění z téhož roku před registrací.
+  Kdo se stal plátcem od roku 2025, uvede v prvním přiznání na řádcích 50 a 51 i prodeje z téhož roku před registrací,
+  kromě osvobozených s nárokem. Koeficient tyto prodeje nemění, jak ukazuje
+  [příklad Finanční správy](../validation/priklady/fs-dph-registrace-2025.json).
 
 V `priznani` mají řádky 40 až 45 vedle částky v plné výši `dan` také sloupec `kraceny`. Řádek 46 je součet sloupce v
 plné výši, součet kráceného sloupce najdete v řádku 52. Souhrn `kraceni` uvádí oba koeficienty, započtená plnění

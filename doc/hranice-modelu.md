@@ -673,6 +673,8 @@ Vstupy · [Krácený a poměrný odpočet](dph.md#krácený-a-poměrný-odpočet
   osvobozený.
 - Jsou-li čitatel i jmenovatel koeficientu záporné, například v roce s pouhým dobropisem, § 76 odst. 5 výsledek neuvádí.
   Necháváme celý odpočet.
+- Plnění před registrací (§ 79 odst. 7) do koeficientu nepočítáme. Zákon to výslovně neuvádí, vycházíme z
+  [informace Finanční správy](https://financnisprava.gov.cz/cs/dane/dane/dan-z-pridane-hodnoty/informace-stanoviska-a-sdeleni/informace-ke-zmenam-v-oblasti-dph-od-01012025/povinnosti-nove-registrovanych-platcu-dph).
 - Zálohový koeficient změněný během roku podle § 76 odst. 6 nepřijmeme, platí jeden pro celý rok. Vypořádání při zrušení
   registrace (§ 76 odst. 8) ani změny vypořádání z minulých let (§ 76 odst. 9) nepočítáme.
 - Zvýšení odpočtu při skutečném použití vyšším o více než 10 procentních bodů je mimo dlouhodobý majetek právem plátce.

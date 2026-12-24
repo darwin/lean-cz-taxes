@@ -18,7 +18,7 @@ konci roku podle skutečnosti. Dosavadní evidence smíšené použití odmítal
    hlášení a nemění se, když se změní koeficient.
 4. Krácení se počítá ze součtu období, ne po dokladech. Zaokrouhlení tak odpovídá řádkům 52 a 53.
 5. Osvobozené prodeje plátce mají vlastní záznamy na řádcích 26 a 50. Koeficient i přiznání vycházejí ze stejných
-   záznamů a nemohou se rozejít.
+   záznamů a nemohou se rozejít. Prodeje z doby před registrací jsou v přiznání také, ale koeficient nemění.
 6. Oprava odhadu podle skutečného použití je samostatný záznam na řádku 45. Původní doklad ani jeho řádek v hlášení
    nemění.
 7. Náklad se počítá rovnou z vypořádacího koeficientu, aby roční srovnání forem nezáviselo na zálohovém.

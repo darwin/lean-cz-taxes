@@ -195,7 +195,7 @@ def Sale.domestic (s : Sale) (start : Option PlainDate) : Bill :=
   let posts := if taxable then paid ++ if s.reversed then Preneseni.settlement s.point s.item.total paid
       else settle s.point s.item.rate s.item.gross s.item.total paid
     else if active start s.point then Kraceni.exemptPostings start credit s.point s.item.total s.payments
-    -- Plneni pred zacatkem platcovstvi uvede novy platce v prvnim priznani.
+    -- Plneni pred zacatkem platcovstvi uvede novy platce v prvnim priznani. Koeficient tvori jen plneni platce.
     else ((start.filter fun d => !credit && Kraceni.earlier d s.point).map fun d =>
       (⟨d, 0, ⟨s.item.total, 0⟩, "predRegistraci", none⟩ : Posting)).toList
   let amount := if taxable then sum (posts.map (·.amount)) else ⟨s.item.total, 0⟩
@@ -207,7 +207,7 @@ def Sale.domestic (s : Sale) (start : Option PlainDate) : Bill :=
     let transferred := p.source == "preneseni"
     { p with id := s.id, number := if own then p.number else s.number, partner := s.partner
              scope := if transferred then .transferred else if taxable then .domestic else if credit then .credited else .exempt
-             uncounted := s.uncounted
+             uncounted := s.uncounted || p.source == "predRegistraci"
              paper := if transferred then { paper with subject := s.reverse.map (Preneseni.code ·.supply) } else paper }
   ⟨s, entries, amount, some turn, taxable, []⟩
 
@@ -226,7 +226,8 @@ def Sale.bill (a : InputObj) (who : Identity) (s : Sale) : Except String Bill :=
   let events ← x.terms.events a (declares who.payer who.start x.inReport) (ownYearEnds x.inReport)
   if events.any fun e => e.date.year.toInt < 2020 || e.date.year.toInt > 2027 then
     throw s!"{a.path}: nepodporované období plnění"
-  if x.exempt && x.credit.isNone && events.any (active who.payer ·.date) then
+  let early := who.payer.filter fun d => x.exempt && Kraceni.earlier d s.point
+  if x.exempt && x.credit.isNone && (early.isSome || events.any (active who.payer ·.date)) then
     throw (s!"{a.path}.rezim: u osvobozené služby plátce zadejte osvobozenoSNarokem, nebo osvobozenoOstatni. Nárok na " ++
       "odpočet zakládají třeba finanční a pojišťovací služby s místem plnění mimo EU (§ 72 odst. 1 písm. d)")
   let shown := events.filter fun e => active who.payer e.date || x.inReport
@@ -234,7 +235,9 @@ def Sale.bill (a : InputObj) (who : Identity) (s : Sale) : Except String Bill :=
     date := e.date, rate := 0, amount := e.amount, source := causeCode e.cause, id := s.id, number := e.number
     scope := if x.credit == some false then .exempt else ownScope x.inReport, uncounted := s.uncounted
     partner := x.vatId } : Record)
-  return ⟨s, entries, eventsTotal events, none, false, events⟩
+  let former := (early.filter fun _ => x.credit == some false).toList.map fun d => ({
+    date := d, rate := 0, amount := eventsTotal events, source := "predRegistraci", id := s.id, scope := .exempt, uncounted := true } : Record)
+  return ⟨s, entries ++ former, eventsTotal events, none, false, events⟩
 
 private def reason (b : Bill) : String :=
   if b.sale.abroad.isSome then "Místo plnění mimo tuzemsko (§ 4a odst. 1)"

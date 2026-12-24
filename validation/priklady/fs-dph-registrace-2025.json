@@ -1,0 +1,29 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "Finanční správa, Povinnosti nově registrovaných plátců DPH dle § 79 odst. 7 ZDPH",
+    "url": "https://financnisprava.gov.cz/cs/dane/dane/dan-z-pridane-hodnoty/informace-stanoviska-a-sdeleni/informace-ke-zmenam-v-oblasti-dph-od-01012025/povinnosti-nove-registrovanych-platcu-dph"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "platceOd": {"nazev": "Den vzniku plátcovství", "model": "konecRoku.platceOd"},
+    "8.1z": {"nazev": "Srpen, řádek 1, základ", "model": "priznani[0].radky.1.zaklad"},
+    "8.1d": {"nazev": "Srpen, řádek 1, daň", "model": "priznani[0].radky.1.dan"},
+    "8.50": {"nazev": "Srpen, řádek 50", "model": "priznani[0].radky.50.hodnota"},
+    "8.51": {"nazev": "Srpen, řádek 51, bez nároku na odpočet", "model": "priznani[0].radky.51.bezNaroku"}
+  },
+  "priklady": [
+    {
+      "nazev": "Pan Novák překročí limit 10. srpna 2025",
+      "popis": "Příklad uvádí obrat do 10. srpna a srpnový prodej včetně DPH. Rozdělení obratu do dvou prodejů a jejich dny jsou zvolené.",
+      "obdobi": 2025,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2025,
+      "vstup": {"rok": 2025, "prodeje": [{"id": "jaro", "druh": "zbozi", "datum": "2025-06-30", "cena": 2500000, "sDani": false, "sazba": 21, "zarazeni": "Zvolené zařazení", "puvod": "Zvolené plnění"}, {"id": "srpen", "druh": "zbozi", "datum": "2025-08-10", "cena": 120000, "sDani": false, "sazba": 21, "zarazeni": "Zvolené zařazení", "puvod": "Zvolené plnění"}, {"id": "poRegistraci", "druh": "zbozi", "datum": "2025-08-20", "cena": 242000, "sDani": true, "sazba": 21, "zarazeni": "Zvolené zařazení", "puvod": "Zvolené plnění"}]},
+      "hodnoty": {"platceOd": "2025-08-11", "8.1z": 200000, "8.1d": 42000, "8.50": 2620000, "8.51": 2620000}
+    }
+  ],
+  "mimoModel": [
+    {"nazev": "Odpočet 168 000 Kč z automobilu pořízeného před registrací na řádku 45", "duvod": "Odpočet z nákupů před registrací (§ 79 odst. 1) model zatím nepočítá."}
+  ]
+}

@@ -77,7 +77,9 @@ def exemptPostings (start : Option PlainDate) (credit : Bool) (supply : PlainDat
   paid ++ settle supply 0 false total paid
 
 /-- § 79 odst. 7 a § 50 odst. 1: novy platce uvede i plneni osvobozena bez naroku a plneni v rezimu pro male podniky,
-ktera uskutecnil od zacatku roku. Tuzemsky neplatce je v nem od roku 2025. -/
+ktera uskutecnil od zacatku roku. Tuzemsky neplatce je v nem od roku 2025.
+-- MODEL: [vat.earlier-supplies] do koeficientu podle § 76 tato plneni nevstupuji, zakon to vyslovne neuvadi. Vychazime
+-- z informace Financni spravy, podle ktere patri na radek 50 i 51. -/
 def earlier (start : PlainDate) (supply : PlainDate) : Bool :=
   2025 ≤ start.year.toInt && supply.year.toInt == start.year.toInt && day supply < day start
 
