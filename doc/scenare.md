@@ -165,6 +165,7 @@ Bez uvozovek lze napsat `vydaje = pausal`, `puvod = Objednávka A` i `firma atel
 Text hodnoty začněte písmenem. Uvnitř slov můžete použít i číslice, tečku, podtržítko a spojovník.
 **Dvojité uvozovky vždy vynutí text.** Použijte je například u `"ano"`, `"15.3.2026"`,
 `"Faktura #42"` nebo u textu obsahujícího samostatné slovo `zdroj` či `potvrzeno`.
+Pole `cisloDokladu` se čte jako text i bez uvozovek, úvodní nuly proto zůstanou.
 
 V `varianta Vyšší mzda z Základ` odděluje samostatné `z` název od základu. Pokud patří do názvu,
 pište `varianta "Příjem z práce" z Základ`. Stejné pravidlo platí pro [průzkum](../examples/scenare/uroky.md).

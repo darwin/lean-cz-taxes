@@ -1,4 +1,4 @@
-import CzTax.Vat.Returns
+import CzTax.Vat.Statement
 
 namespace CzTax.Vat
 
@@ -73,7 +73,7 @@ def flow (year : Int) (start : Option PlainDate) (bills : List Bill) (purchases 
       ("vynosy", toJson (rounded companyRevenue)), ("naklady", toJson (rounded companyExpense))])]
 
 def keys := ["rok", "keDni", "obrat2019", "obrat2020", "obrat2021", "obrat2022", "obrat2023", "platceOd", "rozhodnuti", "identifikovanaOd", "volba", "ctvrtletne", "pokracovani", "minulyObrat",
-  "oznameno", "nespolehlivyOd", "vyjimka", "skupina", "zauctovani", "prodeje", "nakupy", "opravy", "vyporadani"]
+  "oznameno", "nespolehlivyOd", "vyjimka", "skupina", "pravnickaOsoba", "zauctovani", "prodeje", "nakupy", "opravy", "vyporadani"]
 
 def compute (data : Json) : Except String Json := do
   let single := (data.getObjVal? "doklad").isOk
@@ -122,6 +122,8 @@ def compute (data : Json) : Except String Json := do
   assigned year (identified ++ regular) movements
   let returns := identified.map (returnJson records movements · true) ++ regular.map (returnJson records movements)
   let summary := reports schedule who records
+  let legal ← if given a "pravnickaOsoba" then some <$> flag a "pravnickaOsoba" else pure none
+  let control ← statements schedule legal who bills purchases changes records
   return Json.mkObj (past ++ who.json ++ [
     ("rok", toJson year), ("registrace", statusJson today atDate complete),
     ("konecRoku", statusJson final (dayOf year 12 31)),
@@ -129,7 +131,8 @@ def compute (data : Json) : Except String Json := do
     ("prodeje", toJson (bills.map Bill.json)), ("nakupy", toJson (purchases.map (·.details))),
     ("opravy", toJson (changes.map (·.details))), ("priznani", toJson returns),
     ("penize", flow year final.start bills purchases changes movements booked)] ++
-    (if summary.isEmpty then [] else [("souhrnnaHlaseni", toJson summary)]))
+    (if summary.isEmpty then [] else [("souhrnnaHlaseni", toJson summary)]) ++
+    (if control.isEmpty then [] else [("kontrolniHlaseni", toJson control)]))
 
 def command (data : Json) : Except String String := do return (← compute data).compress
 

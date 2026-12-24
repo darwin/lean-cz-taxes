@@ -2,6 +2,15 @@
 
 ## 24. prosince 2026
 
+### Kontrolní hlášení k DPH
+
+- Příkaz `dph` sestaví z evidence kontrolní hlášení: období a lhůtu podle právní formy, zařazení dokladů do částí
+  A.2, A.4, A.5, B.2 a B.3, vazbu na řádky přiznání a pole, která je třeba doplnit. Chybu zjištěnou po lhůtě
+  a později doručený opravný doklad promítne do následného hlášení. Přiznání se nemění.
+  [Jak hlášení sestavit](doc/dph.md#kontrolní-hlášení)
+- Prodej, nákup, platba a oprava přijmou `cisloDokladu`, tuzemský prodej a nákup také `dic`, prodej `bezDic`
+  a evidence `pravnickaOsoba`. Všechna pole jsou nepovinná.
+
 ### Riziková práce a příspěvek na spoření
 
 - Rozpis `prace` přijme v `narocnaPrace` práci záchranáře, podnikového hasiče a práci ve čtvrté kategorii. Základ

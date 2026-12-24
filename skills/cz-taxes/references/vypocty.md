@@ -80,6 +80,7 @@ Název `vstup.json` níže zastupuje soubor s příslušným obsahem.
 | [DPH a peníze](../../../doc/dph.md#porovnání-s-podnikáním) | `./berne dph examples/scenare/dph.md --formy --json` | Rozlišujte inkaso, přiznanou daň a skutečné platby. |
 | [Služba ze zahraničí](../../../doc/dph.md#služby-ze-zahraničí) | `./berne dph examples/scenare/dph-software.md --json` | Dodavatel s DIČ z EU nebo jiný, den poskytnutí a platby. Čtěte `identifikovanaOsoba` a `priznani`. |
 | [Služba do zahraničí](../../../doc/dph.md#služby-do-zahraničí) | `./berne dph examples/scenare/dph-konzultace-eu.md --json` | Kdo je zákazník, jeho DIČ, druh služby a místo plnění. Čtěte `souhrnnaHlaseni`, řádky 21 a 26 a `identifikovanaOsoba`. |
+| [Kontrolní hlášení](../../../doc/dph.md#kontrolní-hlášení) | `./berne dph examples/scenare/dph-kontrolni-hlaseni.md --json` | Právní formu plátce, čísla dokladů a DIČ. Čtěte `kontrolniHlaseni`, hlavně `lhuta`, `chybi` a `nasledna`. |
 | [Samotné lhůty](../../../doc/nastroje.md#platební-kalendář) | `model/.lake/build/bin/berne-model terminy vstup.json` | Rok, lhůtu a případné výjimky |
 | [DPPO](../../../doc/dppo.md) | `model/.lake/build/bin/berne-model dppo vstup.json`, `python3 -B tools/payment_calendar.py vstup.json --dppo` | Období, výsledek, úpravy, odpisy a zaplacené zálohy |
 | [Mzda či dividenda](../../../doc/plany.md#výplata-ze-sro) | `model/.lake/build/bin/berne-model sro vstup.json` | Rozpočet jednočlenné s.r.o. nebo samostatnou výplatu |

@@ -9,8 +9,6 @@ namespace CzTax.Vat
 open Lean (Json toJson)
 open Std.Time CzLaw.Dph CzLaw.Dph.Tuzemsko CzLaw.Dph.MistoPlneni CzLaw.Dph.PrijateSluzby CzLaw.DanovyRad.Deadlines
 
-def given (a : InputObj) (k : String) : Bool := (a.fields.get? k).isSome
-
 /-- Pole, ktera v dane situaci nic neznamenaji, vypocet odmitne, aby je tise neprehledl. -/
 def forbid (a : InputObj) (keys : List String) (reason : String) : Except String Unit := do
   for k in keys do
@@ -117,7 +115,9 @@ structure Terms where
   started : Option PlainDate
   quotes : List (Cause × PlainDate × Option Quote)
 
-def paymentKeys := ["datum", "castka", "urcite", "sazba", "castkaKc"] ++ quoteKeys
+def paymentKeys := ["datum", "castka", "urcite", "sazba", "castkaKc", "cisloDokladu"] ++ quoteKeys
+/-- Uplata bez povinnosti priznat dan danovy doklad nema. -/
+def advanceOnly := "číslo dokladu patří jen k určité záloze, ze které vzniká povinnost přiznat daň nebo plnění"
 
 def longKeys := ["zahajeni", "rocniCasti"]
 /-- § 21 odst. 8: i tuzemske plneni ma u dlouhe doby konce roku, vypocet je ale sam nerozdeli. -/
@@ -145,8 +145,9 @@ def terms (a : InputObj) (supply : PlainDate) (value : Rat) (taxed declared long
   if taxed && !given a "sazba" then throw s!"{a.path}.sazba je povinné"
   let own ← quote a units
   let exchange := (own.map (·.exchange)).getD 1
-  let step (date : PlainDate) (value : Rat) (rate : Int) (q : Option Quote) : Step :=
-    ⟨date, value, rate, (q.map (·.exchange)).getD 1⟩
+  let step (date : PlainDate) (value : Rat) (rate : Int) (q : Option Quote) (number : Option String := none) : Step :=
+    ⟨date, value, rate, (q.map (·.exchange)).getD 1, number⟩
+  let number ← documentNumber a
   let mut advances : List Step := []
   let mut quotes := [(Cause.completion, supply, own)]
   let mut paid : List (PlainDate × Rat) := []
@@ -154,7 +155,7 @@ def terms (a : InputObj) (supply : PlainDate) (value : Rat) (taxed declared long
   if let some (date, certain) := whole then
     if own.isNone && value != 0 then throw s!"{a.path}.kurz: doplňte kurz ke dni povinnosti přiznat daň"
     if prepaid supply date certain then
-      advances := [step date value n own]
+      advances := [step date value n own number]
       quotes := (.advance, date, own) :: quotes
     paid := [(date, cents (value * exchange))]
     settled := value
@@ -167,9 +168,11 @@ def terms (a : InputObj) (supply : PlainDate) (value : Rat) (taxed declared long
     if units.isNone then forbid p ["castkaKc"] "u dokladu v Kč stačí castka"
     if prepaid supply date certain then
       if q.isNone then throw s!"{p.path}.kurz: doplňte kurz ke dni úplaty předem"
-      advances := advances ++ [step date amount (← stepRate p taxed n) q]
+      advances := advances ++ [step date amount (← stepRate p taxed n) q (← documentNumber p)]
       quotes := (.advance, date, q) :: quotes
-    else forbid p ["sazba"] "sazba je jen pro určitou zálohu"
+    else
+      forbid p ["sazba"] "sazba je jen pro určitou zálohu"
+      forbid p ["cisloDokladu"] advanceOnly
     let crowns ← if given p "castkaKc" then requiredMoney p "castkaKc" else match q with
       | some x => pure (cents (amount * x.exchange))
       | none => throw s!"{p.path}.castkaKc: uveďte platbu v Kč nebo její kurz"
@@ -189,7 +192,7 @@ def terms (a : InputObj) (supply : PlainDate) (value : Rat) (taxed declared long
     yearly := yearly ++ [step finish (← requiredMoney p "zaklad") (← stepRate p taxed n) q]
     quotes := (.yearEnd, finish, q) :: quotes
   if !yearly.isEmpty && started.isNone then throw s!"{a.path}.zahajeni: u ročních částí doplňte den zahájení služby"
-  let service : Service := { step supply value n own with advances, yearly }
+  let service : Service := { step supply value n own number with advances, yearly }
   return ⟨service, paid, settled, currency, started, quotes⟩
 
 /-- Casti s nenulovou hodnotou podle data. Overi rocni casti dlouhe sluzby, sazbu a den kurzu. -/

@@ -722,7 +722,7 @@ varianta Smlouva z Bez smlouvy
             self.assertEqual((first["vysledek"], second["vysledek"]), (profit, profit))
             self.assertEqual(first["dph"]["priznani"], second["dph"]["priznani"])
             raw = {k: v for k, v in jan["udaje"][key]["dph"].items() if k not in ("vazby", "zahrnuto")}
-            self.assertEqual(first["dph"], run_model(dict(raw, rok=2026), "dph"))
+            self.assertEqual(first["dph"], run_model(dict(raw, rok=2026, pravnickaOsoba=True), "dph"))
         plan["rok"] = 2027
         plan["varianty"].pop()
         values = plan["varianty"][0]["udaje"]
@@ -733,6 +733,30 @@ varianta Smlouva z Bez smlouvy
         self.assertEqual(next_year["dilna"]["tokDph"], -12100)
         item["zaplaceno"] = "2027-01-06"
         with self.assertRaisesRegex(ValueError, "úhradu"):
+            compute(plan)
+
+    def test_control_statement(self):
+        """Pravni formu platce urci plan. Obe strany musi mit na spolecnem dokladu stejne cislo."""
+        plan = example("obchod")
+        plan["varianty"].pop()
+        values = plan["varianty"][0]["udaje"]
+        quarterly = dict(platceOd="2023-01-01", ctvrtletne=True, minulyObrat=900000, pokracovani=True)
+        for key in ("atelier", "dilna"):
+            values[key]["dph"].update(quarterly)
+        sold, bought = values["atelier"]["dph"]["prodeje"][0], values["dilna"]["dph"]["nakupy"][0]
+        sold.update(cisloDokladu="F1", dic="CZ12345678")
+        bought.update(cisloDokladu="F1", dic="CZ87654321")
+        firms = compute(plan)["varianty"][0]["firmy"]
+        for key, part in (("atelier", "A4"), ("dilna", "B2")):
+            report, = firms[key]["dph"]["kontrolniHlaseni"]
+            self.assertEqual((report["od"], report["do"], report["priznani"]["od"]), ("2026-12-01", "2026-12-31", "2026-10-01"))
+            self.assertEqual([r["cisloDokladu"] for r in report["casti"][part]], ["F1"])
+            self.assertNotIn("predpoklad", report)
+        bought["cisloDokladu"] = "F2"
+        with self.assertRaisesRegex(ValueError, "číslo dokladu musí u obou stran souhlasit"):
+            compute(plan)
+        values["atelier"]["dph"]["pravnickaOsoba"] = False
+        with self.assertRaisesRegex(ValueError, "pravnickaOsoba"):
             compute(plan)
 
     def test_foreign_services(self):

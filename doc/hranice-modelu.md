@@ -641,8 +641,7 @@ v úvahu jen takové plnění z téhož roku, nejpozději ze dne překročení l
   tehdejší období. Bez údaje o podání předpokládáme podání po konci období do uplynutí
   lhůty. Mimo model zůstává poměrný a krácený odpočet, omezení vybraných vozidel, změny nároku
   při registraci a neuhrazené pohledávky. Nabídka přiznání pokrývá
-  řádky 1, 2, 5, 6, 12, 13, 21, 26, 40, 41, 43, 44, 46 a 62 až 65. Nezahrnuje doplňující řádky majetku, osvobození ani
-  kontrolní hlášení.
+  řádky 1, 2, 5, 6, 12, 13, 21, 26, 40, 41, 43, 44, 46 a 62 až 65. Nezahrnuje doplňující řádky majetku ani osvobození.
 - Zálohu na nákup, který se neuskuteční a peníze se nevrátí (§ 74 odst. 2), lze opravit jako
   [storno](dph.md#opravy). U zálohy do konce roku 2024 počítáme lhůtu tří let od období dodavatele, ne od
   pozdějšího doručení dokladu, a opravu po ní výpočet odmítne. Pozdější zálohy se do lhůty v podporovaných
@@ -691,9 +690,29 @@ Vstupy · [Služby ze zahraničí](dph.md#služby-ze-zahraničí) · [Služby do
   povinnost na související nákupy s nárokem na odpočet. Výše daně se tím nemění.
 - Souhrnné hlášení obsahuje jen služby s kódem 3. Dodání nebo přemístění zboží do EU by čtvrtletního plátce převedlo na
   měsíční hlášení (§ 102 odst. 6), výpočet ho nezná. Počet plnění je počet záloh, vyúčtování a oprav v období. Následné
-  hlášení po opravě chyby ani kontrolní hlášení model nesestavuje.
+  souhrnné hlášení po opravě chyby model nesestavuje.
 - V daňové evidenci započteme neodečtenou daň v haléřích do výdajů dnem prvního vypořádání přiznání. Zaplacená částka
   v celých korunách se může o haléře lišit. Kurzové rozdíly v účetnictví firmy neúčtujeme.
+
+### Kontrolní hlášení
+
+Vstupy · [Kontrolní hlášení](dph.md#kontrolní-hlášení) · Roky 2020 až 2027
+
+- Hlášení obsahuje části A.2, A.4, A.5, B.2 a B.3. Tuzemské přenesení daňové povinnosti (A.1 a B.1), investiční zlato
+  (A.3) a pořízení zboží z EU evidence nezná, takové doklady doplňte ručně.
+- Hranici 10 000 Kč zákon neuvádí. Je v pokynech k tiskopisu 25 5564, které tvoří přílohu vyhlášky č. 457/2020 Sb.
+  Otevřená data e-Sbírky text přílohy neobsahují, hranici proto dokládají
+  [odpovědi Finanční správy](../validation/priklady/fs-kontrolni-hlaseni-dotazy.json), ne citace.
+- Které položky jsou na jednom dokladu, určuje `cisloDokladu`. Položky z jednoho měsíce uvedeme jedním řádkem
+  s posledním dnem jako u souhrnného dokladu (§ 31b). Dvě splátky kalendáře v jednom měsíci tak do dvou řádků
+  nerozdělíme. Splátky, které v evidenci nejsou, se do hranice nezapočtou.
+- U DIČ kontrolujeme tvar, ne kontrolní číslici ani registraci druhé strany. EPO chybnou číslici odmítne.
+- Den, kdy se do lhůty počítá doručený opravný doklad, bereme podle metodické informace platné od roku 2024. Starší
+  odpověď Finanční správy vycházela z konce období.
+- Opravu chybné sazby u prodeje se zálohami na samostatných dokladech ani dvě opravy téhož dokladu mezi řádky
+  nerozdělíme. Hlášení pak označíme jako neúplné.
+- Neurčujeme kód zvláštního režimu ani příznak nedobytné pohledávky a poměrného odpočtu, evidence tato plnění
+  nepřijímá. Výzvy správce daně a pokuty (§ 101g až § 101k) nepočítáme. Podepsaný soubor pro EPO nevytváříme.
 
 ## Lhůty a splatnost
 

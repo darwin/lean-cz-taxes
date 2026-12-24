@@ -344,6 +344,11 @@ def evaluate(command, cases):
             declared |= names(receipt.BAND_RULES[("band-first", "band-second", "band-third")[data["pasmo"] - 1]])
             if "eetOff" in data:
                 declared |= names(SURCHARGE_RULES)
+        if command == "dph" and '"kontrolniHlaseni"' in output:
+            control = "stated statementPeriod statementDeadline amendment"
+            if '"nasledna"' in output:
+                control += " subsequentDeadline"
+            declared |= names([("CzLaw.Dph.KontrolniHlaseni.", control)])
         results[i] = (output_lookup(command, output, declared), declared, [])
     return results
 

@@ -1,6 +1,7 @@
 # DPH z dokladů
 
-[Ukázka evidence](../examples/dph.json) · [Dvě ceny stejné služby](../examples/scenare/dph.md) · [Software ze zahraničí](#služby-ze-zahraničí) · [Zakázka pro firmu z EU](#služby-do-zahraničí) · [Hranice modelu](hranice-modelu.md#obrat-pro-registraci-k-dph)
+[Ukázka evidence](../examples/dph.json) · [Dvě ceny stejné služby](../examples/scenare/dph.md) · [Software ze zahraničí](#služby-ze-zahraničí) · [Zakázka pro firmu z EU](#služby-do-zahraničí) · [Kontrolní hlášení](#kontrolní-hlášení)
+· [Hranice modelu](hranice-modelu.md#obrat-pro-registraci-k-dph)
 
 <!-- overit -->
 ```bash
@@ -147,7 +148,7 @@ servis;doplatek;18.06.2026;10100,00;
 | Přiřazení uvnitř varianty nebo u plátce | Co obsahuje řádek kromě `id` |
 | --- | --- |
 | [`dph.prodeje = csv dph/prodeje.csv`](../examples/scenare/dph/prodeje.csv) | [Prodej](#uskutečnění-a-zálohy) včetně ceny, sazby a původu, případně [služba do zahraničí](#služby-do-zahraničí) |
-| [`dph.platby = csv dph/platby.csv`](../examples/scenare/dph/platby.csv) | `prodej` nebo `nakup`, `datum`, `castka`, případně `urcite`, `sazba` a [údaje o cizí měně](#cizí-měna-více-plateb-a-dlouhé-služby) |
+| [`dph.platby = csv dph/platby.csv`](../examples/scenare/dph/platby.csv) | `prodej` nebo `nakup`, `datum`, `castka`, případně `urcite`, `sazba`, `cisloDokladu` a [údaje o cizí měně](#cizí-měna-více-plateb-a-dlouhé-služby) |
 | [`dph.nakupy = csv dph/nakupy.csv`](../examples/scenare/dph/nakupy.csv) | [Nákup](#odpočty-a-přiznání) s údaji o dokladu a použití, případně [zahraniční službu](#služby-ze-zahraničí) |
 | [`dph.uplatneni = csv dph/uplatneni.csv`](../examples/scenare/dph/uplatneni.csv) | `nakup`, `obdobi`, `castka`, případně `podano` a `ctvrtletne` |
 | `dph.opravy = csv dph/opravy.csv` | [Oprava](#opravy) s odkazem `puvodni` na ID dokladu |
@@ -470,6 +471,58 @@ snižují `penize.inkaso`. Položka `penize.vraceno` patří k vypořádání s 
 - Skládá-li se cena z částí s různou sazbou nebo kurzem, lze zadat jen `storno` celého dokladu.
 - Chybu v zápisu opravte přímo u původního dokladu. Důvod `chyba` tu nelze použít.
 
+## Kontrolní hlášení
+
+<!-- overit -->
+```bash
+./berne dph examples/scenare/dph-kontrolni-hlaseni.md
+```
+
+[Příklad](../examples/scenare/dph-kontrolni-hlaseni.md) dává firmě a živnostníkovi stejné doklady a čtvrtletní přiznání.
+Firma přesto podává kontrolní hlášení za každý měsíc, živnostník za stejné období jako přiznání (§ 101e). Výpočet
+hlášení sestaví z evidence, spočítá lhůty a vypíše pole, která v dokladech chybí.
+
+| Pole | Kam patří | Hodnota |
+| --- | --- | --- |
+| `pravnickaOsoba` | přímo do `dph` | `ano` u firmy. V propojeném plánu pole vynechte, výpočet zná druh plátce. |
+| `cisloDokladu` | prodej, nákup, platba, oprava | Evidenční číslo daňového dokladu, u nákupu číslo od dodavatele. U zálohy patří k platbě, u opravy k opravnému dokladu. |
+| `dic` | prodej, nákup | DIČ druhé strany bez mezer, u českého plátce `CZ` a číslice |
+| `bezDic` | prodej | `ano`, když odběratel DIČ nemá nebo ho nesdělil |
+
+O části hlášení rozhoduje cena celého dokladu včetně daně.
+
+| Doklad | Nejvýš 10 000 Kč | Nad 10 000 Kč |
+| --- | --- | --- |
+| Prodej s českou daní | A.5 souhrnně | A.4 na vlastním řádku |
+| Prodej s `bezDic` nebo zákazníkovi z ciziny bez českého DIČ | A.5 souhrnně | A.5 souhrnně |
+| Nákup s odpočtem | B.3 souhrnně | B.2 na vlastním řádku |
+| [Služba ze zahraničí](#služby-ze-zahraničí) s českou daní | A.2 na vlastním řádku | A.2 na vlastním řádku |
+
+- Do ceny dokladu se počítají i osvobozené položky a nákupy bez odpočtu. Položky jednoho dokladu a splátky z jednoho
+  kalendáře spojí stejné `cisloDokladu`, u nákupů spolu s `dic`. Záloha a vyúčtování jsou dva doklady.
+- Osvobozené prodeje, nákupy bez odpočtu, služby do zahraničí ani odpočet daně, kterou jste sami přiznali, se
+  nehlásí. Poslední dva případy najdete v `mimoHlaseni` s řádkem přiznání a důvodem.
+- U firmy se čtvrtletním přiznáním určí měsíc odpočtu den `obdobi` v `uplatneni`, nejdřív však měsíc, kdy doklad došel.
+- Za období bez dokladů se hlášení nepodává. Identifikovaná osoba ho nepodává vůbec.
+
+V `dph --json` má každé hlášení v `kontrolniHlaseni` své `casti` a `kontrolniRadky`. Ty se rovnají řádkům přiznání za
+období v `priznani`, u měsíčních hlášení a čtvrtletního přiznání až v součtu. Hodnota `uplne: false` znamená, že před
+podáním zbývá doplnit pole ze seznamu `chybi`. Chybějící `dic` výpočet nikdy nepovažuje za `bezDic`.
+
+### Opravy v kontrolním hlášení
+
+- **Změna ceny** má v běžném hlášení vlastní řádek s rozdílem. Pokud do lhůty nedojde opravný doklad ke snížení
+  odpočtu, řádek ponese ID opravy jako interní číslo a den `zjisteno`. Po doručení přibude následné hlášení se
+  skutečným číslem a dnem.
+- **Chybná sazba** (`chyba`) nahradí celý původní řádek správnými hodnotami, číslem opravného dokladu a původním dnem.
+  Přiznání naproti tomu ukazuje původní položku, její odúčtování i správnou hodnotu.
+- **Do lhůty** podané hlášení nahradíte opravným. Jeho obsah už výpočet uvádí v řádném hlášení. **Po lhůtě** přibude
+  v `nasledna` úplné hlášení s opravou a dnem `podatDo`, tedy pět pracovních dnů od zjištění (§ 101f).
+
+Zařazení i opravy odpovídají [příkladům Finanční správy](../validation/priklady/fs-kontrolni-hlaseni-dotazy.json)
+a součty [formuláři EPO](../validation/formulare/dphkh1.json).
+Co výpočet nesestaví, uvádějí [hranice modelu](hranice-modelu.md#kontrolní-hlášení).
+
 ## Evidence v propojeném plánu
 
 V [příkladu prosincové služby](../examples/scenare/obchod.md) otevřete obě evidence najednou nebo vyberte
@@ -482,7 +535,8 @@ jediného plátce. Pro porovnání s vlastním rozpisem použijte `--json` a `va
 - Každá firma nebo osoba zadá vlastní `dph`. Evidenci chybějící u vybraného ID označí `null`.
   Výslovné `dph.potvrzenaNula = ano` znamená prázdnou evidenci. Případné plátcovství doložte i při nule.
 - Společný doklad má u prodeje i nákupu shodné ID. Oba plátci uvedou `dph.vazby.servis` s ID protistrany.
-  Porovná se uskutečnění plnění, sazba, základ, daň a jediná plná úhrada nebo dosud nezaplacený stav.
+  Porovná se uskutečnění plnění, sazba, základ, daň, uvedené číslo dokladu a jediná plná úhrada nebo dosud nezaplacený
+  stav.
   Vazba slouží ke kontrole. V penězích zůstane jedna platba na každé straně.
 - `dph.zauctovani.servis` určuje den výnosu či nákladu, jinak platí den plnění. Volba `dph.zahrnuto = ano`
   potvrzuje zahrnutí částek do účetního výsledku či vstupu živnostníka. Při `ne` model připočte výnosy

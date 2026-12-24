@@ -33,6 +33,9 @@ private def verify (ledgers : List Ledger) (l : Ledger) (id other : String) : Ex
   if read sale "uskutecneni" != read purchase "datum" ||
       ["sazba", "zaklad", "dan"].any (fun k => read sale k != read purchase k) then
     throw s!"{path}: datum plnění, sazba, základ a daň musí souhlasit"
+  let number := read sale "cisloDokladu"
+  if !number.isNull && !(read purchase "cisloDokladu").isNull && number != read purchase "cisloDokladu" then
+    throw s!"{path}: číslo dokladu musí u obou stran souhlasit, kontrolní hlášení se podle něj párují"
   let paid := read purchase "zaplaceno"
   let ok := match read sale "platby" with
     | .arr #[] => paid.isNull
@@ -42,10 +45,12 @@ private def verify (ledgers : List Ledger) (l : Ledger) (id other : String) : Ex
 
 def ledgers (p : Plan) (adults : List String) : Except String (List Ledger) := do
   let mut result := []
-  for id in adults ++ p.list "firma" do
+  let companies := p.list "firma"
+  for id in adults ++ companies do
     let o ← p.get id
     unless has o "dph" do continue
-    let supported := Vat.keys.erase "rok"
+    -- Pravni formu platce zna plan z druhu subjektu.
+    let supported := (Vat.keys.erase "rok").erase "pravnickaOsoba"
     let d ← o.object "dph" (supported ++ ["vazby", "zahrnuto", "potvrzenaNula"])
     let zero ← flag d "potvrzenaNula"
     if zero && ["nakupy", "prodeje", "opravy", "vyporadani", "vazby"].any (has d) then
@@ -56,7 +61,8 @@ def ledgers (p : Plan) (adults : List String) : Except String (List Ledger) := d
     let links ← (← entries d "vazby").mapM fun (key, value) => do
       let .str other := value | throw s!"{d.path}.vazby.{key}: uveďte ID protistrany"
       return (key, other)
-    let vat ← (Vat.compute ((only d supported).setObjVal! "rok" (toJson p.year))).mapError fun e => s!"{d.path}: {e}"
+    let data := ((only d supported).setObjVal! "rok" (toJson p.year)).setObjVal! "pravnickaOsoba" (toJson (companies.contains id))
+    let vat ← (Vat.compute data).mapError fun e => s!"{d.path}: {e}"
     let annual ← (vat.getObjVal? "penize" >>= (·.getObjVal? "proRocniModel"))
     let values ← inputObj d.path annual ["prijmy", "vydaje", "vynosy", "naklady"]
     result := (⟨id, vat, included, values, links⟩ : Ledger) :: result

@@ -25,14 +25,14 @@ COLUMNS = {
                 "nakup.jednotek nakup.castka nakup.castkaKc nakup.metodaKurzu nakup.ucet",
     "poplatky": "ucet den mena kurz jednotek castka castkaKc metodaKurzu",
     "prodeje": "druh datum vystaveno smluvniDen rezim mimoradnyProdejMajetku "
-               "sazba zarazeni puvod cena sDani vedlejsi sleva odberatel dic plneni misto zahajeni "
+               "sazba zarazeni puvod cena sDani vedlejsi sleva odberatel dic bezDic cisloDokladu plneni misto zahajeni "
                "mena jednotek kurz denKurzu kurzPodlePredpisu",
-    "nakupy": "datum vystaveno doruceno zaklad dan sazba ucel zaplaceno majetek puvodneCtvrtletne dodavatel plneni urcite "
+    "nakupy": "datum vystaveno doruceno zaklad dan sazba ucel zaplaceno majetek puvodneCtvrtletne dodavatel dic cisloDokladu plneni urcite "
               "misto zahajeni mena jednotek kurz denKurzu kurzPodlePredpisu",
-    "opravy": "puvodni duvod datum zaklad vystaveno usili zjisteno doruceno spravnaSazba "
+    "opravy": "puvodni cisloDokladu duvod datum zaklad vystaveno usili zjisteno doruceno spravnaSazba "
               "zaplaceno protistranaCtvrtletne puvodneCtvrtletne",
     "vyporadani": "obdobi datum odvod vratka",
-    "platby": "datum castka urcite sazba castkaKc kurz denKurzu kurzPodlePredpisu",
+    "platby": "datum castka urcite sazba cisloDokladu castkaKc kurz denKurzu kurzPodlePredpisu",
     "uplatneni": "obdobi castka podano ctvrtletne",
 }
 BROKER_TABLES = {"udalosti", "poplatky", "kontrakty", "nakladyKontraktu", "zustatky", "pohyby",
@@ -45,7 +45,7 @@ AMOUNTS = {"pocatek", "konec", "prijmy", "vydaje", "pocet",
            "pocetAkcii", "mnozstvi", "trzniHodnota2024", "castkaKc", "srazka", "srazkaKc", "jednotek", "kurz", "sazbaSmlouvy",
            "cena", "vedlejsi", "sleva", "zaklad", "dan", "castka", "odvod", "vratka"}
 FLAG_COLUMNS = {"definitivni", "budouciPrevod", "primeNabyti", "prirazeno", "bezPoplatku", "prostyZapocet", "sDani", "urcite", "majetek", "puvodneCtvrtletne", "ctvrtletne",
-                "mimoradnyProdejMajetku", "protistranaCtvrtletne", "kurzPodlePredpisu"}
+                "mimoradnyProdejMajetku", "protistranaCtvrtletne", "kurzPodlePredpisu", "bezDic"}
 DATES = {"obchod", "narok", "vyporadani", "den", "datum", "vystaveno", "smluvniDen", "doruceno", "zaplaceno", "usili", "zjisteno", "obdobi", "podano",
          "zahajeni", "denKurzu"}
 

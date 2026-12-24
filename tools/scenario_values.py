@@ -20,6 +20,8 @@ AMOUNT = re.compile(r"(-?(?:[0-9]{1,3}(?:[ \u00a0\u202f][0-9]{3})+|[0-9]{1,3}(?:
                     r"(?:[.,][0-9]+)?)(?:\s*Kč)?")
 # Presne tri cislice za teckou nebo carkou mohou byt tisice. Hadat nesmime, slo by o tisicinasobek.
 THOUSANDS = re.compile(r"-?[1-9][0-9]{0,2}[.,][0-9]{3}(?:\s*Kč)?")
+# Cislo dokladu neni castka, uvodni nuly k nemu patri.
+TEXT_FIELDS = {"cisloDokladu"}
 PERCENT_FIELDS = {"podilNaZisku", "podilNaKapitalu", "sazbaSmlouvy", "sazba", "spravnaSazba", "podilProcent"}
 FLAGS = {"ano": True, "ne": False, "true": True, "false": False}
 CZECH_DATE = re.compile(r"([0-9]{1,2})\.[ \t]*([0-9]{1,2})\.[ \t]*([0-9]{4})")
@@ -157,6 +159,8 @@ def annotated(token, site, key):
 
 
 def literal(token, site, key):
+    if key.rpartition(".")[2] in TEXT_FIELDS:
+        return text_value(token, site, key)
     if token in FLAGS:
         return FLAGS[token]
     if re.fullmatch(r"[0-9]+\.\s*[0-9]+\.\s*[0-9]+|[0-9]+-[0-9]+-[0-9]+", token):

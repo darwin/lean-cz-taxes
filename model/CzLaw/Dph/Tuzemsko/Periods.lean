@@ -128,13 +128,33 @@ def Scope.selfAssessed (s : Scope) : Bool := s == .member || s == .foreign
 /-- Vlastni sluzba bez ceske dane. -/
 def Scope.untaxed (s : Scope) : Bool := s == .reported || s == .abroad
 
+/-- Danovy doklad, ze ktereho zaznam vychazi. Priznani ho nepotrebuje, kontrolni hlaseni podle nej zaznamy radi. -/
+structure Paper where
+  /-- Zaznamy se stejnym klicem jsou na jednom dokladu. -/
+  key : String := ""
+  /-- Den povinnosti priznat dan, pokud se lisi od dne, podle ktereho zaznam patri do priznani. -/
+  taxDay : Option PlainDate := none
+  /-- Den v mesici, za ktery odpocet hlasi pravnicka osoba se ctvrtletnim priznanim. -/
+  claimed : Option PlainDate := none
+  /-- Den doruceni dokladu, ktery vystavila protistrana. -/
+  received : Option PlainDate := none
+  /-- Den, ktery u opravy odpoctu plati do doruceni opravneho dokladu. -/
+  interim : Option PlainDate := none
+  /-- Den zjisteni chyby, od ktereho zaznam nahrazuje doklad `replaces`. -/
+  found : Option PlainDate := none
+  replaces : Option String := none
+  /-- Protistrana DIC nema nebo ho nesdelila. -/
+  unidentified : Bool := false
+  deriving Repr
+
 structure Record extends Posting where
   id : String
   input : Bool := false
   original : Option String := none
   scope : Scope := .domestic
-  /-- DIC odberatele pro souhrnne hlaseni. -/
+  /-- DIC protistrany pro souhrnne a kontrolni hlaseni. -/
   partner : Option String := none
+  paper : Paper := {}
   deriving Repr
 
 /-- § 100 a § 101. Radky 1, 2, 40 a 41 tuzemskych plneni, 5 a 6 sluzeb podle § 9 odst. 1 od osoby registrovane

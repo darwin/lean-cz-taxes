@@ -77,8 +77,38 @@ def invoice (date : PlainDate) (a : InputObj) : Except String Json := do
   return Json.mkObj (amounts total ++ [("uhrada", money payment), ("zaokrouhleni", money (payment - total.gross)),
     ("sazby", toJson groups), ("polozky", toJson (rows.map (·.2.2)))])
 
+def given (a : InputObj) (k : String) : Bool := (a.fields.get? k).isSome
+
+/-- Evidencni cislo danoveho dokladu tak, jak ho uvedl ten, kdo doklad vystavil. Vejde se do pole hlaseni. -/
+def documentNumber (a : InputObj) : Except String (Option String) := do
+  if !given a "cisloDokladu" then return none
+  let v ← label a "cisloDokladu"
+  if v.length > 60 then throw s!"{a.path}.cisloDokladu: uveďte nejvýš 60 znaků"
+  return some v
+
+/-- Tuzemske DIC. Kmenova cast ma osm az deset cislic. -/
+def czechVatId (a : InputObj) : Except String (Option String) := do
+  if !given a "dic" then return none
+  let v ← requiredText a "dic"
+  let number := (v.drop 2).toString
+  if !v.startsWith "CZ" || number.length < 8 || number.length > 10 || !number.toList.all Char.isDigit then
+    throw s!"{a.path}.dic: u dokladu s českou daní uveďte české DIČ, tedy CZ a 8 až 10 číslic bez mezer"
+  return some v
+
+/-- Zaznamy se stejnym cislem jsou jeden doklad, u prijatych jen od tehoz dodavatele. Ruzni dodavatele totiz mohou
+pouzit stejne cislo. Bez techto udaju je kazdy zaznam svym dokladem. -/
+def paperKey (input : Bool) (partner number : Option String) (own : String) : String :=
+  match input, partner, number with
+  | true, some who, some n => s!"prijaty/{who}/cislo/{n}"
+  | false, _, some n => s!"vydany/cislo/{n}"
+  | _, _, _ => (if input then "prijaty" else "vydany") ++ s!"/id/{own}"
+
+/-- Udaje pro hlaseni vypisujeme jen u dokladu, ktere je maji. -/
+def identityJson (number partner : Option String) : List (String × Json) :=
+  number.toList.map (fun n => ("cisloDokladu", toJson n)) ++ partner.toList.map (fun p => ("dic", toJson p))
+
 def recordJson (r : Record) : Json :=
-  Json.mkObj (amounts r.amount ++ [("id", toJson r.id), ("puvodni", toJson r.original), ("druh", toJson r.source),
+  Json.mkObj (amounts r.amount ++ (r.number.elim [] fun n => [("cisloDokladu", toJson n)]) ++ [("id", toJson r.id), ("puvodni", toJson r.original), ("druh", toJson r.source),
     ("datum", toJson (toString r.date)), ("sazba", toJson r.rate), ("radek", toJson (line r))])
 
 end CzTax.Vat

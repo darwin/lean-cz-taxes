@@ -150,12 +150,34 @@ def assumed(vat):
 
 
 def status_lines(vat):
-    """Identifikovana osoba, souhrnna hlaseni a doklady s predpokladem."""
+    """Identifikovana osoba, souhrnna a kontrolni hlaseni a doklady s predpokladem."""
     lines = []
     if who := vat.get("identifikovanaOsoba"):
         lines.append(f"Identifikovaná osoba od {who['od']}" + (f" do {who['do']}" if who["do"] else "") +
                      (f", přihláška do {who['prihlaskaDo']}" if who["prihlaskaDo"] else ""))
-    return lines + report_lines(vat) + [f"{kind} {entry['id']} · {entry['predpoklad']}" for kind, _, entry in assumed(vat)]
+    return lines + report_lines(vat) + statement_lines(vat) + [f"{kind} {entry['id']} · {entry['predpoklad']}" for kind, _, entry in assumed(vat)]
+
+
+def part_name(code):
+    return f"{code[0]}.{code[1]}"
+
+
+def statement_lines(vat):
+    """Kontrolni hlaseni jednim radkem, pod nim nasledna a pole, bez kterych ho nejde vyplnit."""
+    lines = []
+    for report in vat.get("kontrolniHlaseni", []):
+        period = f"{report['od']} až {report['do']}"
+        for entry in (report, *report.get("nasledna", [])):
+            label = (f"Kontrolní hlášení {period}" if entry is report else
+                     f"Následné kontrolní hlášení {period}  zjištěno {entry['zjisteno']}")
+            due = report["lhuta"]["den"] if entry is report else entry["podatDo"]
+            parts = "  ".join(part_name(code) + (f" řádků {len(rows)}" if isinstance(rows, list) else " souhrn")
+                              for code, rows in entry["casti"].items())
+            lines.append(f"{label}  {parts}  lhůta {due}")
+            lines += [f"  doplňte dph.{gap['pole']}" + (f", {gap['zprava']}" if "zprava" in gap else "") for gap in entry["chybi"]]
+    if quarterly := next((r["predpoklad"] for r in vat.get("kontrolniHlaseni", []) if "predpoklad" in r), None):
+        lines.append(quarterly)
+    return lines
 
 
 def report_lines(vat):
@@ -165,9 +187,11 @@ def report_lines(vat):
 
 
 def assumption_notices(vat, prefix=""):
-    """Predpoklady o dodavateli a miste plneni pro kontrolu uplnosti."""
+    """Predpoklady o dodavateli, miste plneni a pravni forme pro kontrolu uplnosti."""
     return [dict(id="dph." + ("dodavatel" if field.endswith(".dodavatel") else "mistoPlneni"), druh="predpoklad",
-                 pole=prefix + field, zprava=entry["predpoklad"]) for _, field, entry in assumed(vat)]
+                 pole=prefix + field, zprava=entry["predpoklad"]) for _, field, entry in assumed(vat)] + [
+        dict(id="dph.pravnickaOsoba", druh="predpoklad", pole=prefix + "dph.pravnickaOsoba", zprava=report["predpoklad"])
+        for report in [r for r in vat.get("kontrolniHlaseni", []) if "predpoklad" in r][:1]]
 
 
 def checked(data, purpose, notes, skipped=()):

@@ -24,11 +24,12 @@ shodu všech řádků s formulářem ani pokrytí všech změn zákona.
 | Zdravotní pojistné OSVČ | [Přehled ČPZP](../validation/formulare/cpzp-osvc-2020.json) | [Přehled ČPZP](../validation/formulare/cpzp-osvc-2021.json) | [Přehled ČPZP](../validation/formulare/cpzp-osvc-2022.json) | [Přehled ČPZP](../validation/formulare/cpzp-osvc-2023.json) | [Přehled ČPZP](../validation/formulare/cpzp-osvc-2024.json) | [Přehled ČPZP](../validation/formulare/cpzp-osvc.json) | Zálohy z přehledu za 2025 | [Vybrané platby ZP MV](../validation/priklady/zpmv-platby-2027.json) |
 | Paušální režim | Režim ještě neexistoval. | [Záloha](../validation/priklady/fs-pausalni-zalohy-2021.json) | [Záloha](../validation/priklady/fs-pausalni-zalohy-2022.json) | [Všechna pásma](../validation/priklady/fs-pausalni-zalohy-2023.json) | [Všechna pásma](../validation/priklady/fs-pausalni-zalohy-2024.json) | [Měsíční zálohy](../validation/priklady/fs-pausalni-zalohy.json) | Zálohy podle pásem | Zálohy podle pásem, přirážka čeká na ověření v EPO |
 | DPPO bez úprav základu | [II. oddíl EPO](../validation/formulare/dppdp8.json) | [II. oddíl EPO](../validation/formulare/dppdp9.json) | [II. oddíl EPO](../validation/formulare/dppdp9.json) | [II. oddíl EPO](../validation/formulare/dppdp9.json) | [II. oddíl EPO](../validation/formulare/dppdp9.json) | [II. oddíl EPO](../validation/formulare/dppdp9.json) | [II. oddíl EPO](../validation/formulare/dppd10.json) | Bez porovnání s přiznáním |
-| DPH | [Tři sazby](../validation/formulare/dphdp3.json) a [identifikovaná osoba](../validation/priklady/pohoda-dph-sluzby-2020.json) | [Tři sazby](../validation/formulare/dphdp3.json) | [Tři sazby](../validation/formulare/dphdp3.json) | [Tři sazby](../validation/formulare/dphdp3.json) | [Přechod do ledna](../validation/priklady/fs-dph-platcovstvi-2025.json) a [únorové EPO](../validation/formulare/dphdp3.json) | [Registrace](../validation/priklady/fs-dph-platcovstvi-2025.json) a [lhůta odpočtu](../validation/priklady/fs-dph-odpocet-2025.json) a [souhrnné hlášení](../validation/priklady/dauc-souhrnne-hlaseni-2025.json) | [Tuzemské doklady i služby přes hranice](../validation/formulare/dphdp3.json) | Bez porovnání s přiznáním |
+| DPH | [Tři sazby](../validation/formulare/dphdp3.json) a [identifikovaná osoba](../validation/priklady/pohoda-dph-sluzby-2020.json) | [Tři sazby](../validation/formulare/dphdp3.json) | [Tři sazby](../validation/formulare/dphdp3.json) | [Tři sazby](../validation/formulare/dphdp3.json) | [Přechod do ledna](../validation/priklady/fs-dph-platcovstvi-2025.json) a [únorové EPO](../validation/formulare/dphdp3.json) | [Registrace](../validation/priklady/fs-dph-platcovstvi-2025.json) a [lhůta odpočtu](../validation/priklady/fs-dph-odpocet-2025.json) a [souhrnné hlášení](../validation/priklady/dauc-souhrnne-hlaseni-2025.json) | [Tuzemské doklady i služby přes hranice](../validation/formulare/dphdp3.json) a [kontrolní hlášení](../validation/formulare/dphkh1.json) | Bez porovnání s přiznáním |
 | Termíny v daném kalendářním roce | [Test zákonných lhůt](../tests/test_cli.py) | [Test zákonných lhůt](../tests/test_cli.py) | [Test zákonných lhůt](../tests/test_cli.py) | Lhůty za toto období jsou ověřené až v roce 2024. | [Oznámení a lednová záloha](../validation/priklady/fs-lhuty-tiskove-zpravy.json) | [Daňový kalendář](../validation/priklady/fs-danovy-kalendar.json) | Daňový kalendář | [Daňový kalendář](../validation/priklady/fs-danovy-kalendar.json) a [oznámení](../validation/priklady/fs-lhuty-tiskove-zpravy.json) |
 
 Formulář DPH jen sečte zadané základy a daně. Výběr sazby, období a místa plnění ověřují
-[testy DPH](../tests/test_vat.py). Odpisy, ztráty a vyúčtování firmy mají [vlastní testy](../tests/test_business.py).
+[testy DPH](../tests/test_vat.py), zařazení do kontrolního hlášení
+[odpovědi Finanční správy](../validation/priklady/fs-kontrolni-hlaseni-dotazy.json). Odpisy, ztráty a vyúčtování firmy mají [vlastní testy](../tests/test_business.py).
 
 [Rok 2027](hranice-modelu.md#rok-2027) má například vlastní limity, některé nové slevy model vynechává.
 U [odhadu dalšího období](vstup/roky.md#rok-bez-vyhlášených-parametrů) zkontrolujte použitý rok pravidel
@@ -56,13 +57,13 @@ citace nebo věty přehledy obnoví `python3 -BEs tools/external_cases.py --writ
 
 | Druh zdroje | Zdrojů | Případů | Porovnaných hodnot | Z toho dopočítal zdroj | Odchylek s důvodem | Částí mimo model |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| formulář | 24 | 155 | 1281 | 1112 | 37 | 4 |
-| úřední příklad | 23 | 201 | 490 | 431 | 1 | 20 |
+| formulář | 25 | 156 | 1291 | 1116 | 37 | 4 |
+| úřední příklad | 24 | 215 | 560 | 501 | 2 | 23 |
 | zkouška | 5 | 17 | 66 | 64 | 1 | 8 |
 | výuka | 22 | 61 | 398 | 384 | 24 | 7 |
-| **celkem** | **74** | **434** | **2235** | **1991** | **63** | **39** |
+| **celkem** | **76** | **449** | **2315** | **2065** | **64** | **42** |
 
-Z 587 deklarací s oporou pravidla se varianty vnějších případů dotknou 437.
+Z 592 deklarací s oporou pravidla se varianty vnějších případů dotknou 443.
 Z 193 druhů řádků tabulky porovnávají případy 114.
 
 <details>
@@ -91,6 +92,7 @@ Z 193 druhů řádků tabulky porovnávají případy 114.
 | [Přiznání k dani z příjmů fyzických osob za roky 2021, 2022, 2023, pouze příjmy ze závislé činnosti z tuzemska, MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_ZC1) | formulář | `dpfo` | 3 | 33 | 0 | [dpfzc1.json](../validation/formulare/dpfzc1.json) |
 | [Přiznání k dani z příjmů fyzických osob pro poplatníky mající pouze příjmy ze závislé činnosti ze zdrojů na území České republiky, elektronický formulář na portálu MOJE daně](https://adisspr.mfcr.cz/pmd/epo/novy/DPF_ZC2) | formulář | `dpfo` | 8 | 76 | 13 | [dpfzc2.json](../validation/formulare/dpfzc2.json) |
 | [EPO, přiznání k dani z přidané hodnoty za roky 2020, 2021, 2022, 2023, 2024 a 2026, oddíl C](https://adisspr.mfcr.cz/pmd/epo/novy/DPH_DP3) | formulář | `dph` | 18 | 162 | 0 | [dphdp3.json](../validation/formulare/dphdp3.json) |
+| [EPO, kontrolní hlášení DPH za květen 2026, oddíl C](https://adisspr.mfcr.cz/pmd/epo/novy/DPH_KH1) | formulář | `dph` | 1 | 10 | 0 | [dphkh1.json](../validation/formulare/dphkh1.json) |
 | [EPO, daň z příjmů právnických osob za rok 2026, II. oddíl](https://adisspr.mfcr.cz/pmd/epo/novy/DPP_D10) | formulář | `sro` | 2 | 12 | 0 | [dppd10.json](../validation/formulare/dppd10.json) |
 | [EPO, daň z příjmů právnických osob za rok 2020, II. oddíl](https://adisspr.mfcr.cz/pmd/epo/novy/DPP_DP8) | formulář | `sro` | 1 | 6 | 0 | [dppdp8.json](../validation/formulare/dppdp8.json) |
 | [EPO, daň z příjmů právnických osob za roky 2021, 2022, 2023, 2024 a 2025, II. oddíl](https://adisspr.mfcr.cz/pmd/epo/novy/DPP_DP9) | formulář | `sro` | 6 | 36 | 0 | [dppdp9.json](../validation/formulare/dppdp9.json) |
@@ -116,6 +118,7 @@ Z 193 druhů řádků tabulky porovnávají případy 114.
 | [Finanční správa, databáze dotazů veřejnosti k dani z příjmů fyzických osob](https://app.fs.gov.cz/dotazy-verejnosti/) | úřední příklad | `dpfo` | 8 | 10 | 0 | [fs-dotazy-verejnosti.json](../validation/priklady/fs-dotazy-verejnosti.json) |
 | [Generální finanční ředitelství, změny v nároku na odpočet DPH, příklad 2 na straně 3](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/94497_Novela_2025_Informace_zmeny_naroku_odpocet_dane.pdf#page=3) | úřední příklad | `dph` | 1 | 3 | 0 | [fs-dph-odpocet-2025.json](../validation/priklady/fs-dph-odpocet-2025.json) |
 | [Generální finanční ředitelství, informace ke změnám v plátcovství DPH od 1. 1. 2025 (č. j. 11977/25/7100-30118-203500)](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/11977_25_Informace_ke_zmenam_v_platcovstv2025.pdf#page=3) | úřední příklad | `dph` | 6 | 8 | 0 | [fs-dph-platcovstvi-2025.json](../validation/priklady/fs-dph-platcovstvi-2025.json) |
+| [Finanční správa, Kontrolní hlášení DPH, časté dotazy a odpovědi, oddíly III, IV, VI, X, XI a XVI](https://financnisprava.gov.cz/cs/dane/dane/dan-z-pridane-hodnoty/kontrolni-hlaseni-dph/caste-dotazy-a-odpovedi) | úřední příklad | `dph` | 14 | 70 | 1 | [fs-kontrolni-hlaseni-dotazy.json](../validation/priklady/fs-kontrolni-hlaseni-dotazy.json) |
 | [Finanční správa, lhůty přiznání za roky 2023 až 2025, žádosti o roční zúčtování za rok 2025 a oznámení o paušálním režimu pro roky 2024 až 2027](https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2026/pausalni-dan-2027-nove-zalohy-a-moznost-eet-off) | úřední příklad | `terminy` | 13 | 15 | 1 | [fs-lhuty-tiskove-zpravy.json](../validation/priklady/fs-lhuty-tiskove-zpravy.json) |
 | [Finanční správa, dotazy a odpovědi k paušální dani](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/pausalni-dan/dotazy-a-odpovedi/dotazy-a-odpovedi-k-pausalni-dani) | úřední příklad | `dpfo` | 13 | 19 | 0 | [fs-pausalni-dan-dotazy.json](../validation/priklady/fs-pausalni-dan-dotazy.json) |
 | [Finanční správa, měsíční paušální záloha v roce 2021](https://financnisprava.gov.cz/assets/cs/prilohy/d-sprava-dani-a-poplatku/MP_k_poseckani_pausalnich_zaloh_c.j._71624_21.pdf#page=1) | úřední příklad | `pausalni-zaloha` | 1 | 4 | 0 | [fs-pausalni-zalohy-2021.json](../validation/priklady/fs-pausalni-zalohy-2021.json) |

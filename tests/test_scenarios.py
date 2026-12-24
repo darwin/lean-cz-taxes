@@ -1222,6 +1222,35 @@ varianta "B" z "A"
         self.assertIn("dph.nakupy.nejasny.dodavatel", review)
         self.assertNotIn("dph.nakupy.licence.dodavatel", review)
 
+    def test_control_statement(self):
+        """Cislo dokladu je text i bez uvozovek. Vypis hlaseni ukaze lhutu i pole, ktera je treba doplnit."""
+        (self.root / "nakupy.csv").write_text("id;datum;doruceno;zaklad;dan;sazba;ucel;dic;cisloDokladu\n"
+                                              "stroj;10.05.2026;12.05.2026;10000;2100;21;plny;CZ87654321;0042\n")
+        (self.root / "uplatneni.csv").write_text("id;nakup;obdobi;castka\nu;stroj;31.05.2026;2100\n")
+        sold = """
+    dph.prodeje.{0}:
+        druh = sluzba
+        datum = {1}.05.2026
+        cena = 20 000 Kč
+        sDani = ano
+        sazba = 21 %
+        zarazeni = Servis
+        puvod = Objednávka
+"""
+        source = self.write("rok 2026\nvarianta A\n    dph.platceOd = 2023-01-01\n    dph.ctvrtletne = ano\n    dph.pokracovani = ano\n"
+                            "    dph.minulyObrat = 900 000 Kč\n    dph.nakupy = csv nakupy.csv\n    dph.uplatneni = csv uplatneni.csv" +
+                            sold.format("oprava", 11) + "        cisloDokladu = 0002026001\n        dic = CZ12345678" +
+                            sold.format("servis", 12) + '        cisloDokladu = "2026/7"')
+        result, = json.loads(self.cli("dph", source, "--json"))["varianty"]
+        report, = result["kontrolniHlaseni"]
+        self.assertEqual([r["cisloDokladu"] for r in report["casti"]["A4"] + report["casti"]["B2"]], ["0002026001", "2026/7", "0042"])
+        text = " ".join(self.cli("dph", source).split())
+        for part in ("Kontrolní hlášení 2026-04-01 až 2026-06-30 A.4 řádků 2 B.2 řádků 1 lhůta 2026-07-27",
+                     "doplňte dph.prodeje.servis.dic", "doplňte pravnickaOsoba"):
+            self.assertIn(part, text)
+        self.assertNotIn("dph.prodeje.oprava", text)
+        self.assertIn("dph.pravnickaOsoba", self.cli("over", source))
+
     def test_exports_from_csv(self):
         """Jedna tabulka plateb slouzi prodejum i nakupum. Hlaseni a radek 21 jsou ve vypisu."""
         def table(name, text):

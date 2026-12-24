@@ -28,6 +28,11 @@ structure Sale where
   invoice : Option PlainDate
   payments : List Payment
   abroad : Option Abroad
+  number : Option String
+  /-- Tuzemske DIC odberatele, u sluzby do souhrnneho hlaseni DIC jineho clenskeho statu. -/
+  partner : Option String
+  /-- Odberatel tuzemske DIC nema nebo ho nesdelil. -/
+  unidentified : Bool
   /-- Udaje o odberateli a miste plneni pro rozpis. -/
   location : List (String × Json)
 
@@ -37,7 +42,7 @@ def Sale.status (s : Sale) : Option PlainDate := do
   let x ← s.abroad
   guard (identifies x.rule x.customer && !x.exempt && s.item.total != 0)
   let service := x.terms.service
-  let paid := (x.terms.payments.filter (day s.point ≤ day ·.1)).map fun (d, v) => (⟨d, v, 0, 1⟩ : Step)
+  let paid := (x.terms.payments.filter (day s.point ≤ day ·.1)).map fun (d, v) => ({ date := d, value := v } : Step)
   return statusDay { service with date := s.delivery, advances := service.advances ++ paid }
 
 /-- § 6 a § 72 odst. 1: den plneni s narokem na odpocet, ktere do obratu nepatri. -/
@@ -46,12 +51,13 @@ def Sale.outside (s : Sale) : Option PlainDate :=
   if credit && s.item.total != 0 then some s.point else none
 
 def saleKeys := ["id", "druh", "datum", "vystaveno", "smluvniDen", "rezim", "mimoradnyProdejMajetku",
-  "platby", "odberatel", "dic"] ++ itemKeys ++ crossKeys
+  "platby", "odberatel", "dic", "bezDic", "cisloDokladu"] ++ itemKeys ++ crossKeys
 
 private def saleAbroad (a : InputObj) (id : String) (delivery : PlainDate) (issued : Option PlainDate)
     (who : Customer) (what : Subject) (site : Territory) (location : List (String × Json)) : Except String Sale := do
   if (← requiredText a "druh") != "sluzba" then
     throw s!"{a.path}.druh: mimo tuzemsko výpočet posuzuje jen služby, zadejte sluzba"
+  forbid a ["bezDic"] "pole patří jen k prodeji s českou daní"
   forbid a ["rezim", "sazba", "sDani", "smluvniDen", "mimoradnyProdejMajetku"]
     "u služby s místem plnění mimo tuzemsko se česká daň neurčuje, pole vynechte"
   let (rule, exempt) := match what with
@@ -69,8 +75,9 @@ private def saleAbroad (a : InputObj) (id : String) (delivery : PlainDate) (issu
   let terms ← terms a point (value + costs - discount) false true true
   let item : Item := ⟨0, ← text "zarazeni", ← text "puvod", value, costs, discount, false⟩
   return { id, item, kind := .taxable, category := "mimoTuzemsko", unusualAsset := false, point, delivery, invoice := issued
-           payments := terms.payments.map fun (d, x) => ⟨d, x, false, 0⟩
-           abroad := some ⟨rule, who, site, exempt, vatId, terms⟩, location }
+           payments := terms.payments.map fun (d, x) => ⟨d, x, false, 0, none⟩
+           abroad := some ⟨rule, who, site, exempt, vatId, terms⟩, location
+           number := terms.service.number, partner := vatId, unidentified := false }
 
 def sale (a : InputObj) : Except String Sale := do
   let id ← requiredText a "id"
@@ -93,8 +100,12 @@ def sale (a : InputObj) : Except String Sale := do
   if let .exempt := what then
     throw s!"{a.path}.plneni: osvobození v tuzemsku zapište do pole rezim"
   forbid a longKeys longDomestic
-  forbid a (["dic", "mena", "jednotek"] ++ quoteKeys)
+  forbid a (["mena", "jednotek"] ++ quoteKeys)
     "pole patří jen ke službě s místem plnění mimo tuzemsko. Tuzemský doklad zadejte v Kč"
+  let partner ← czechVatId a
+  let undisclosed ← flag a "bezDic"
+  if undisclosed && (partner.isSome || who != .domestic) then
+    throw s!"{a.path}.bezDic: pole patří jen k tuzemskému odběrateli, u kterého dic neznáte. Jinak ho vynechte"
   let category ← match a.fields.get? "rezim" with
     | none => pure "zdanitelne"
     | some _ => requiredText a "rezim"
@@ -116,7 +127,7 @@ def sale (a : InputObj) : Except String Sale := do
   let point := taxPoint what delivery issued contract
   if point.year.toInt < 2020 || point.year.toInt > 2027 then throw s!"{a.path}: nepodporované období plnění"
   let x ← item point a (kind == .taxable)
-  let payments ← (← a.entries "platby" ["datum", "castka", "urcite", "sazba"]).mapM fun p => do
+  let payments ← (← a.entries "platby" ["datum", "castka", "urcite", "sazba", "cisloDokladu"]).mapM fun p => do
     let date ← requiredDate p "datum"
     let advance := day date < day point && kind == .taxable
     let certain ← if advance then requiredFlag p "urcite" else pure false
@@ -124,8 +135,14 @@ def sale (a : InputObj) : Except String Sale := do
     let n ← if certain && (p.fields.get? "sazba").isSome then rate date p else pure x.rate
     if certain && (date.year.toInt < 2020 || !(rates date).contains n) then
       throw s!"{p.path}.sazba: doložte sazbu platnou ke dni zálohy od roku 2020"
-    return (⟨date, ← requiredMoney p "castka", certain, n⟩ : Payment)
-  return ⟨id, x, kind, category, ← flag a "mimoradnyProdejMajetku", point, delivery, issued, payments, none, location⟩
+    if !certain then forbid p ["cisloDokladu"] advanceOnly
+    return (⟨date, ← requiredMoney p "castka", certain, n, ← documentNumber p⟩ : Payment)
+  return ⟨id, x, kind, category, ← flag a "mimoradnyProdejMajetku", point, delivery, issued, payments, none,
+    ← documentNumber a, partner, undisclosed || (who != .domestic && partner.isNone), location⟩
+
+/-- Doklad na celou cenu nebo na jeji zbytek po zalohach. -/
+def Sale.paper (s : Sale) : Paper :=
+  { key := paperKey false s.partner s.number s.id, unidentified := s.unidentified }
 
 structure Bill where
   sale : Sale
@@ -143,7 +160,12 @@ def Sale.domestic (s : Sale) (start : Option PlainDate) : Bill :=
   let posts := if taxable then paid ++ settle s.point s.item.rate s.item.gross s.item.total paid else []
   let amount := if taxable then sum (posts.map (·.amount)) else ⟨s.item.total, 0⟩
   let turn : Turn := ⟨s.point, amount.base, s.kind, s.unusualAsset⟩
-  ⟨s, posts.map (fun p => {p with id := s.id}), amount, some turn, taxable, []⟩
+  -- Zaloha ma vlastni danovy doklad, proto jeji chybejici cislo nenahradi cislo vyuctovani.
+  let entries := posts.zipIdx.map fun (p, i) =>
+    let own := p.source == "zaloha"
+    let paper := if own then { s.paper with key := paperKey false s.partner p.number s!"{s.id}/{i}" } else s.paper
+    { p with id := s.id, number := if own then p.number else s.number, partner := s.partner, paper }
+  ⟨s, entries, amount, some turn, taxable, []⟩
 
 /-- Az do dne prekroceni vcetne neni rozdil mezi uplatou neplatce a obratem. -/
 def Sale.untaxed (s : Sale) : Option Turn := if s.abroad.isSome then none else (s.domestic none).turn
@@ -158,7 +180,7 @@ def Sale.bill (a : InputObj) (who : Identity) (s : Sale) : Except String Bill :=
     throw s!"{a.path}.plneni: osvobozené služby plátce vyžadují posoudit nárok na odpočet, evidence je nepočítá"
   let shown := events.filter fun e => active who.payer e.date || x.inReport
   let entries := shown.map fun e => ({
-    date := e.date, rate := 0, amount := e.amount, source := causeCode e.cause, id := s.id
+    date := e.date, rate := 0, amount := e.amount, source := causeCode e.cause, id := s.id, number := e.number
     scope := ownScope x.inReport, partner := x.vatId } : Record)
   return ⟨s, entries, eventsTotal events, none, false, events⟩
 
@@ -195,6 +217,6 @@ def Bill.json (b : Bill) : Json :=
     ("duvod", toJson (reason b)), ("prijato", money paid), ("zbyvaUhradit", money due),
     ("platby", toJson movements), ("jizPriznano", Json.mkObj (amounts advances)),
     ("vyuctovani", Json.mkObj (amounts (b.amount.minus advances))), ("udalosti", toJson (b.entries.map recordJson))] ++
-    s.location ++ abroad)
+    s.location ++ abroad ++ identityJson s.number (if s.abroad.isNone then s.partner else none))
 
 end CzTax.Vat

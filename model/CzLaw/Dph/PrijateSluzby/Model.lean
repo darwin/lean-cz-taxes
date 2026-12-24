@@ -32,6 +32,8 @@ structure Step where
   value : Rat
   rate : Int := 0
   exchange : Rat := 1
+  /-- Evidencni cislo danoveho dokladu. -/
+  number : Option String := none
   deriving Repr
 
 /-- § 4 odst. 8 a § 37: zaklad v korunach a dan z nej. Sluzba bez ceske dane ma sazbu nula. -/

@@ -58,7 +58,7 @@ dohledat každou platbu i poplatek. Při chybě ponecháme ID a důvod ve `vynec
 - [Prodej na dálku a režim jednoho správního místa](backlog/backlog_dph_oss.md)
 - [Přeshraniční režim DPH pro malé podniky](backlog/backlog_dph_sme.md)
 - [DPH při výstavbě, prodeji a nájmu nemovitostí](backlog/backlog_dph_nemovitosti.md)
-- [Kontrolní hlášení a zbytek souhrnného hlášení z evidence DPH](backlog/backlog_dph_hlaseni.md)
+- [Zbytek souhrnného a kontrolního hlášení z evidence DPH](backlog/backlog_dph_hlaseni.md)
 
 ## Placené zdroje
 

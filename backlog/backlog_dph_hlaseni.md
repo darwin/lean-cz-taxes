@@ -1,12 +1,15 @@
-# [backlog_dph_hlaseni] Kontrolní hlášení a zbytek souhrnného hlášení z evidence DPH
+# [backlog_dph_hlaseni] Zbytek souhrnného a kontrolního hlášení z evidence DPH
 
-Z dokladů použitých v přiznání vyhodnotit pro každé hlášení zvlášť povinnost, období a lhůtu podle [§ 101c až § 102](../sources/esbirka/sb-2004-235/2026-01-01.md#-101c).
-[Služby pro firmy z EU](../doc/dph.md#služby-do-zahraničí) už evidence do souhrnného hlášení připraví. Zbývá zboží, následné hlášení a celé kontrolní
-hlášení.
+[Kontrolní hlášení](../doc/dph.md#kontrolní-hlášení) i služby v souhrnném hlášení už evidence sestaví. Zbývá doplnit
+případy, které závisejí na dalších druzích plnění, a následné souhrnné hlášení podle
+[§ 102](../sources/esbirka/sb-2004-235/2026-01-01.md#-102).
 
-- Přiřadit doklady do částí hlášení, seskupit příslušné hodnoty a odkázat zpět na zdroj. Odlišit chybějící identifikaci
-  od případu, kdy se doklad uvádí souhrnně.
-- Ukázat vazby na řádky přiznání a vysvětlit rozdíly v období i rozsahu. Zpracovat opravu po podání a oddělit ji od
-  změny skutečnosti v dalším období.
-- Ověřit čtvrtletního plátce s měsíčním hlášením, doklady kolem hranice pro jednotlivé vykázání a přenesení povinnosti.
-  Srovnat s [pokyny k hlášení](https://financnisprava.gov.cz/cs/dane/dane/dan-z-pridane-hodnoty/kontrolni-hlaseni-DPH) a EPO.
+- Po chybě ve službě pro firmu z EU sestavit následné souhrnné hlášení a jeho lhůtu. Oddělit ho od změny ceny v dalším
+  období.
+- Do souhrnného hlášení přidat zboží po dokončení [pořízení a dodání zboží v EU](backlog_dph_zbozi.md) včetně přechodu
+  čtvrtletního plátce na měsíční hlášení.
+- Do kontrolního hlášení přidat části A.1 a B.1 po dokončení [přenesení daňové povinnosti](backlog_dph_preneseni.md)
+  a příznaky [nedobytných pohledávek](backlog_dph_pohledavky.md).
+- Opravu chybné sazby rozdělit mezi doklady k zálohám a vyúčtování.
+- Ověřit výsledek podle [pokynů k hlášení](https://financnisprava.gov.cz/cs/dane/dane/dan-z-pridane-hodnoty/kontrolni-hlaseni-DPH)
+  a v EPO.

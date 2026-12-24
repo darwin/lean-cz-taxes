@@ -25,11 +25,15 @@ structure Purchase where
   foreign : Option Foreign := none
   /-- Dan z prijate sluzby bez odpoctu podle priznani, ve kterych ji prijemce odvadi. -/
   dues : List (Period × Rat) := []
+  number : Option String := none
+  /-- DIC dodavatele. -/
+  partner : Option String := none
+  paper : Paper := {}
 
 def Purchase.cost (p : Purchase) : Rat := p.amount.gross - p.entitlement
 
 def purchaseKeys := ["id", "datum", "vystaveno", "doruceno", "zaklad", "dan", "sazba", "ucel",
-  "uplatneni", "zaplaceno", "majetek", "puvodneCtvrtletne", "dodavatel", "urcite", "platby"] ++ crossKeys
+  "uplatneni", "zaplaceno", "majetek", "puvodneCtvrtletne", "dodavatel", "urcite", "platby", "dic", "cisloDokladu"] ++ crossKeys
 
 /-- Nakup od osoby neusazene v tuzemsku pred tim, nez vime, kdo z nej priznava dan. -/
 structure Incoming where
@@ -38,6 +42,8 @@ structure Incoming where
   exempt : Bool
   place : Territory
   terms : Terms
+  /-- DIC dodavatele z jineho clenskeho statu. -/
+  partner : Option String
 
 /-- Dan priznava prijemce jen ze sluzby s mistem plneni v tuzemsku, ktera neni osvobozena. -/
 def Incoming.taxed (x : Incoming) : Bool := x.place == .domestic && !x.exempt
@@ -58,6 +64,8 @@ def incoming (a : InputObj) : Except String (Option Incoming) := do
   let (rule, exempt) := match what with
     | .service r => (r, false)
     | .exempt => (Rule.recipient, true)
+  if origin != .registered then forbid a ["dic"] "pole patří jen k dodavateli registrovanému v tuzemsku nebo v jiném státě EU"
+  let partner ← if given a "dic" then some <$> vatId a else pure none
   let taxed := site == .domestic && !exempt
   if (← centAmount a "dan") != 0 then
     throw (s!"{a.path}.dan: " ++ (if taxed then "daň z této služby přiznává příjemce. Pokud ji účtoval dodavatel, vyžádejte si opravený doklad"
@@ -68,10 +76,12 @@ def incoming (a : InputObj) : Except String (Option Incoming) := do
   let certain ← if taxed && paid.any (day · < day supply) then requiredFlag a "urcite" else flag a "urcite"
   let value ← requiredMoney a "zaklad"
   let terms ← terms a supply value taxed taxed (taxed && rule == .recipient) (paid.map (·, certain))
-  return some ⟨origin, rule, exempt, site, terms⟩
+  return some ⟨origin, rule, exempt, site, terms, partner⟩
 
 structure Claim where
   path : String
+  /-- Zadany den uvnitr obdobi. -/
+  day : PlainDate
   period : Period
   submitted : Option PlainDate
   value : Rat
@@ -96,7 +106,7 @@ def claimRows (r : Regime) (a : InputObj) (d : PlainDate) (original : Bool) : Ex
     if whenApplied.year.toInt < d.year.toInt || whenApplied.year.toInt > r.year then
       throw s!"{c.path}: čerpání musí patřit do historie nebo zvoleného roku"
     if result.any (·.period.start == p.start) then throw s!"{c.path}: dvojí uplatnění v témže období"
-    result := result ++ [⟨c.path, p, ← optionalDate c "podano", ← requiredMoney c "castka"⟩]
+    result := result ++ [⟨c.path, whenApplied, p, ← optionalDate c "podano", ← requiredMoney c "castka"⟩]
   return result
 
 private def overclaimed (c : Claim) : String := s!"{c.path}: odpočet převyšuje zbývající nárok nebo je nulový"
@@ -120,7 +130,8 @@ private def purchaseJson (p : Purchase) (purpose status : String) (issued doc pa
     ("zbyva", money (p.entitlement - p.used)), ("nejdrive", toJson (first.map fun x => Json.mkObj (periodFields x))),
     ("kUplatneni", money (if status == "kUplatneni" then p.entitlement - p.used else 0)),
     ("porizovaciCena", money (if p.capital then cost else 0)), ("vydaj", money (if p.capital then 0 else cost)),
-    ("zaplaceno", dateJson paid), ("uplatneni", toJson ((p.entries.filter (·.input)).map recordJson))]
+    ("zaplaceno", dateJson paid), ("uplatneni", toJson ((p.entries.filter (·.input)).map recordJson))] ++
+    identityJson p.number p.partner
 
 def domesticPurchase (r : Regime) (start : Option PlainDate) (atDate : PlainDate) (a : InputObj) :
     Except String Purchase := do
@@ -130,6 +141,9 @@ def domesticPurchase (r : Regime) (start : Option PlainDate) (atDate : PlainDate
   let issued ← optionalDate a "vystaveno"
   let doc ← optionalDate a "doruceno"
   if issued.any (fun i => doc.any (day · < day i)) then throw s!"{a.path}: doklad doručen před vystavením"
+  let partner ← czechVatId a
+  let number ← documentNumber a
+  let paper : Paper := { key := paperKey true partner number id, taxDay := some d, received := doc }
   let n ← rate d a
   let amount : Amount := ⟨← requiredMoney a "zaklad", ← requiredMoney a "dan"⟩
   let computed := cents (price n false amount.base 0 0).tax
@@ -150,7 +164,10 @@ def domesticPurchase (r : Regime) (start : Option PlainDate) (atDate : PlainDate
       throw s!"{c.path}: chybí doklad nebo období či podání leží mimo lhůtu"
     if c.value ≤ 0 || claimed + c.value > approved then throw (overclaimed c)
     let part := share ⟨amount.base, approved⟩ claimed c.value
-    records := records ++ [{ date := c.period.finish, rate := n, amount := part, source := "odpocet", id, input := true }]
+    -- Mesic hlaseni pravnicke osoby urcuje zadany den, nejdrive vsak den, kdy narok i doklad existovaly.
+    let paper := { paper with claimed := earliest.map (later c.day) }
+    records := records ++ [{ date := c.period.finish, rate := n, amount := part, source := "odpocet", id, input := true
+                             number, partner, paper }]
     claimed := claimed + c.value
   let paid ← optionalDate a "zaplaceno"
   let quarter := periodLength r original
@@ -162,7 +179,7 @@ def domesticPurchase (r : Regime) (start : Option PlainDate) (atDate : PlainDate
     { p with start := later p.start (start.getD p.start) }
   let result : Purchase := {
     id, date := d, rate := n, amount, entitlement := approved, used := claimed, capital := ← flag a "majetek"
-    payments := paid.toList.map (·, amount.gross), entries := records, details := .null }
+    payments := paid.toList.map (·, amount.gross), entries := records, details := .null, number, partner, paper }
   let last (q : Bool) := if approved > 0 then Json.mkObj (periodFields (latestPeriod limit q)) else .null
   let details := purchaseJson result purpose status issued doc paid first ++ [
     ("lhuta", dateJson (if approved > 0 then some limit else none)), ("posledniMesic", last false),
@@ -221,8 +238,10 @@ def servicePurchase (r : Regime) (who : Identity) (a : InputObj) (x : Incoming) 
   let claimed := (pool.map (·.2)).sum
   let status := if !x.taxed then "bezDane" else if approved == 0 then "bezNaroku" else
     if claimed == approved then "vycerpano" else "kUplatneni"
-  let own : List Record := if !x.taxed then [] else events.map fun e =>
-    { date := e.date, rate := e.rate, amount := e.amount, id, scope := lines
+  let own : List Record := if !x.taxed then [] else events.zipIdx.map fun (e, i) =>
+    { date := e.date, rate := e.rate, amount := e.amount, id, scope := lines, number := e.number, partner := x.partner
+      paper := { key := paperKey true x.partner e.number (if e.cause == .completion then id else s!"{id}/{i}"), received := doc
+                 unidentified := x.supplier != .registered }
       source := if e.cause == .completion then "samovymereni" else causeCode e.cause }
   let dues := events.filterMap fun e => do
     guard (x.taxed && e.amount.tax > granted e)
@@ -231,7 +250,8 @@ def servicePurchase (r : Regime) (who : Identity) (a : InputObj) (x : Incoming) 
   let result : Purchase := {
     id, date := supply, rate := x.terms.service.rate, amount := eventsTotal events, entitlement := approved, used := claimed
     payments := x.terms.payments, capital := ← flag a "majetek", entries := own ++ records, details := .null, dues
-    foreign := some ⟨if x.taxed then some lines else none, events⟩ }
+    foreign := some ⟨if x.taxed then some lines else none, events⟩
+    number := x.terms.service.number, partner := x.partner, paper := { unidentified := x.supplier != .registered } }
   let first := (events.find? (0 < granted ·)).bind fun e => who.filing quarter e.date
   let taxes := own.map fun e => (recordJson e).setObjVal! "priznava" (toJson (who.role e.date)) |>.setObjVal! "obdobi"
     (toJson ((who.filing quarter e.date).map fun p => Json.mkObj (periodFields p)))

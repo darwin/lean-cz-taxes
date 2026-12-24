@@ -1,0 +1,28 @@
+{
+  "zdroj": {"druh": "formular", "nazev": "EPO, kontrolní hlášení DPH za květen 2026, oddíl C", "struktura": "DPHKH1 03.01.17 z 20. 11. 2026", "url": "https://adisspr.mfcr.cz/pmd/epo/novy/DPH_KH1"},
+  "prikaz": "dph",
+  "radky": {
+    "A2": {"nazev": "Oddíl A.2, řádek 1, základ 1", "model": "kontrolniHlaseni[1].casti.A2[0].sazby.1.zaklad"},
+    "A4.1": {"nazev": "Oddíl A.4, řádek 1, základ 2", "model": "kontrolniHlaseni[1].casti.A4[0].sazby.2.zaklad"},
+    "A4.2": {"nazev": "Oddíl A.4, řádek 2, základ 1", "model": "kontrolniHlaseni[1].casti.A4[1].sazby.1.zaklad"},
+    "A5": {"nazev": "Oddíl A.5, základ 1", "model": "kontrolniHlaseni[1].casti.A5.sazby.1.zaklad"},
+    "B2": {"nazev": "Oddíl B.2, řádek 1, základ 1", "model": "kontrolniHlaseni[1].casti.B2[0].sazby.1.zaklad"},
+    "B3": {"nazev": "Oddíl B.3, základ 1", "model": "kontrolniHlaseni[1].casti.B3.sazby.1.zaklad"},
+    "1": {"nazev": "Řádek 1, součet základů A.4 a A.5", "model": "kontrolniHlaseni[1].kontrolniRadky.1.zaklad"},
+    "2": {"nazev": "Řádek 2, součet základů A.4 a A.5", "model": "kontrolniHlaseni[1].kontrolniRadky.2.zaklad"},
+    "40": {"nazev": "Řádek 40, součet základů B.2 a B.3", "model": "kontrolniHlaseni[1].kontrolniRadky.40.zaklad"},
+    "3-13": {"nazev": "Řádky 3 až 13, součet základů A.2", "model": "kontrolniHlaseni[1].kontrolniRadky.5.zaklad"}
+  },
+  "priklady": [
+    {
+      "nazev": "Květen 2026, firma se čtvrtletním přiznáním a měsíčním hlášením",
+      "popis": "Do oddílů A.2, A.4, A.5, B.2 a B.3 se zadaly řádky z modelu. Součty v oddílu C dopočítal formulář. Prázdné číslo dokladu v A.2 formulář nevytkl. DIČ jsou smyšlená a mají chybnou kontrolní číslici, na kterou protokol chyb upozorní. Nic se neodeslalo.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "platceOd": "2024-01-01", "ctvrtletne": true, "pokracovani": true, "minulyObrat": 1800000, "pravnickaOsoba": true, "prodeje": [{"id": "web", "druh": "sluzba", "datum": "2026-05-20", "cena": 60500, "sDani": true, "sazba": 21, "zarazeni": "Tvorba webu", "puvod": "Smlouva o dílo", "dic": "CZ12345678", "cisloDokladu": "2026002", "platby": [{"datum": "2026-04-15", "castka": 10000, "urcite": true, "cisloDokladu": "2026001"}]}, {"id": "skoleni", "druh": "sluzba", "datum": "2026-05-11", "cena": 20000, "sDani": false, "sazba": 12, "zarazeni": "Školení", "puvod": "Objednávka", "dic": "CZ87654321", "cisloDokladu": "2026003"}, {"id": "logo", "druh": "sluzba", "datum": "2026-05-25", "cena": 15000, "sDani": false, "sazba": 21, "zarazeni": "Návrh loga", "puvod": "Objednávka od spolku", "bezDic": true}], "nakupy": [{"id": "notebook", "datum": "2026-04-29", "doruceno": "2026-05-06", "ucel": "plny", "sazba": 21, "zaklad": 30000, "dan": 6300, "dic": "CZ11223344", "cisloDokladu": "0004711", "uplatneni": [{"obdobi": "2026-05-31", "castka": 6300}]}, {"id": "papir", "datum": "2026-05-12", "doruceno": "2026-05-12", "ucel": "plny", "sazba": 21, "zaklad": 1000, "dan": 210, "uplatneni": [{"obdobi": "2026-05-31", "castka": 210}]}, {"id": "licence", "dodavatel": "registrovanyVEu", "plneni": "sluzbaPodleOdberatele", "datum": "2026-05-12", "ucel": "plny", "sazba": 21, "zaklad": 10000, "dic": "DE123456789"}]},
+      "hodnoty": {"A2": 10000, "A4.1": 20000, "A4.2": 41735.54, "A5": 15000, "B2": 30000, "B3": 1000, "1": 56735.54, "2": 20000, "40": 31000, "3-13": 10000},
+      "zadano": {"A2": 10000, "A4.1": 20000, "A4.2": 41735.54, "A5": 15000, "B2": 30000, "B3": 1000}
+    }
+  ]
+}

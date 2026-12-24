@@ -148,12 +148,16 @@ structure Payment where
   paid : Rat
   certain : Bool
   rate : Int
+  /-- Evidencni cislo danoveho dokladu k uplate. -/
+  number : Option String := none
 
 structure Posting where
   date : PlainDate
   rate : Int
   amount : Amount
   source : String
+  /-- Evidencni cislo danoveho dokladu, bez nej ho hlaseni oznaci jako chybejici. -/
+  number : Option String := none
   deriving Repr
 
 /-- § 20a odst. 1 az 3 a § 36 odst. 2. Urcitost znamena znamy predmet, misto a sazbu. -/
@@ -161,7 +165,7 @@ def advances (start : Option PlainDate) (supply : PlainDate) (payments : List Pa
   let ordered := payments.mergeSort (fun a b => day a.date ≤ day b.date)
   ordered.filterMap fun p => do
     guard (p.certain && active start p.date && day p.date < day supply)
-    return ⟨p.date, p.rate, invoiced true (price p.rate true p.paid 0 0), "zaloha"⟩
+    return ⟨p.date, p.rate, invoiced true (price p.rate true p.paid 0 0), "zaloha", p.number⟩
 
 /-- § 37a odst. 1. -/
 def remaining (target : Rat) (already : List Rat) := target - already.sum
@@ -177,14 +181,14 @@ def refund (d : PlainDate) (gross : Bool) (excess : Rat) : List Posting → List
     if excess ≤ 0 then [] else
     let size := if gross then a.amount.gross else a.amount.base
     let x := if excess ≥ size then a.amount else invoiced gross (price a.rate gross excess 0 0)
-    ⟨d, a.rate, x.neg, "preplatek"⟩ :: refund d gross (excess - size) xs
+    ⟨d, a.rate, x.neg, "preplatek", none⟩ :: refund d gross (excess - size) xs
 
 /-- § 37a odst. 1 az 3. Pevnou konecnou cenu pri ruznych sazbach rozdelime
 mezi jiz zdanene uplaty a doplatek, jehoz zaklad vypocteme shora. -/
 def settle (d : PlainDate) (rate : Int) (gross : Bool) (value : Rat) (paid : List Posting) : List Posting :=
   let rest := remaining value (paid.map fun p => if gross then p.amount.gross else p.amount.base)
   if rest < 0 then refund d gross (-rest) paid.reverse
-  else [⟨d, rate, invoiced gross (price rate gross rest 0 0), "vyuctovani"⟩]
+  else [⟨d, rate, invoiced gross (price rate gross rest 0 0), "vyuctovani", none⟩]
 
 /-- Pri stejne sazbe se nezdaneny zbytek a drive priznane zaklady rovnaji cili,
 vcetne zaporneho doplatku. Dan pred zaokrouhlenim tak roste jen o skutecny rozdil. -/

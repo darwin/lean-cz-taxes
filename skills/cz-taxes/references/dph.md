@@ -24,3 +24,10 @@ U prodeje zahraničnímu zákazníkovi zjisti, zda podniká, zda má DIČ jinéh
 [služeb do zahraničí](../../../doc/dph.md#služby-do-zahraničí) doplň `odberatel`, `plneni` a `dic`. U nemovitosti, vstupenky, stravování, přepravy osob a nájmu
 vozidla rozhoduje [místo plnění](../../../doc/dph.md#místo-plnění), ne sídlo zákazníka. Přečti `souhrnnaHlaseni` a uživateli řekni lhůtu. U cizí měny se
 ptej na kurz a jeho den, sám ho neodhaduj.
+
+## Kontrolní hlášení
+
+U plátce přečti v `dph --json` také `kontrolniHlaseni`. Zjisti, zda je právnická osoba, a doplň `pravnickaOsoba`. Firma
+hlásí každý měsíc i při čtvrtletním přiznání. Podle `chybi` se zeptej na `cisloDokladu` a `dic`. Pole `bezDic` zadej,
+jen když uživatel potvrdí, že odběratel DIČ nemá nebo ho nesdělil. Uživateli řekni lhůtu hlášení i dny `podatDo` u
+každého záznamu v `nasledna`. Pravidla a opravy popisuje [návod](../../../doc/dph.md#kontrolní-hlášení).
