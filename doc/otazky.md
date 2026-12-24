@@ -34,6 +34,8 @@ v [přehledu ověření](overeni.md#pokrytí-podle-roku). Čísla odkazují na p
 | [21. Bonus a samostatná záloha](#21-bonus-a-samostatná-záloha-od-roku-2027--35d-odst-5) | Otevřeno | Model bonusem snižuje úhrn všech záloh ze mzdy. Ověřit, zda FÚ přijme snížení i u zálohy podle § 6 odst. 4. |
 | [22. Úrazové pojištění o víkendu](#22-splatnost-úrazového-pojištění-o-víkendu) | Otevřeno | Model splatnost neposouvá. Posun by termín odložil o jeden nebo dva dny, výši pojistného nemění. |
 | [23. Příspěvek při více vztazích](#23-příspěvek-na-spoření-při-více-vztazích-u-zaměstnavatele) | Otevřeno | Model směny i základy u zaměstnavatele sčítá. Samostatné posouzení může příspěvek snížit nebo zrušit. |
+| [24. Lhůta u starších nákupů](#24-lhůta-pro-zaplacení-u-nákupů-před-rokem-2027--74b) | Otevřeno | Nákupům z doby před rokem 2027 model nechává šest měsíců. Jiné čtení by odpočet vrátilo až o tři měsíce dřív. |
+| [25. Vrácený odpočet a daň z příjmů](#25-vrácený-odpočet-z-nezaplacené-faktury-v-dani-z-příjmů) | Otevřeno | Model náklady nemění. Rozdíl nastane u dluhu, který trvá přes konec roku. |
 
 ## 1. „Příjem podle § 6 nebo 7“ pro nárok na daňový bonus (§ 35c odst. 4)
 
@@ -557,3 +559,26 @@ rizikové práce. Zákon neříká, jak postupovat, má-li u téhož zaměstnava
 
 Model používá první čtení. Rozdíl nastane, když jsou tři směny splněné až v součtu nebo když rizikovou práci zahrnuje
 jen jeden ze vztahů. [Metodika MPSV](https://mpsv.gov.cz/povinne-sporeni-pro-vybrane-rizikove-profese) tento případ neřeší (ověřeno 24. 12. 2026). Zbývá doložit postup úřadu.
+
+## 24. Lhůta pro zaplacení u nákupů před rokem 2027 (§ 74b)
+
+Od 1. ledna 2027 se lhůta, po které dlužník vrací odpočet, zkracuje ze šesti na tři měsíce
+[podle § 74b odst. 3](../sources/esbirka/sb-2004-235/2027-01-01.md#-74b). Novela č. 180/2026 Sb. má k němu jen obecné přechodné ustanovení. Práva a povinnosti
+související s daňovou povinností vzniklou před účinností se řídí dosavadním zákonem.
+
+1. Rozhoduje, kdy vznikl nárok na odpočet? Nákup z prosince 2026 by pak měl i v roce 2027 šest měsíců.
+2. Nebo rozhoduje, kdy lhůta uplyne? Faktura z listopadu 2026 splatná v témže měsíci by pak odpočet snižovala už v únoru
+   2027.
+
+Model používá první čtení. Stejně ho vykládají [Matidal](https://www.matidal.cz/danove-zmeny-2027-nejen-eet-ale-take-dulezite-novinky-v-dph) a [Grantex](https://grantex.cz/blog/danove-novinky-2027-jake-zmeny-cekaji-zamestnance-podnikatele-a-firmy/) (ověřeno 24. 12. 2026). Zbývá doložit ho
+pokynem Finanční správy. Kdo zaplatí do tří měsíců, je v pořádku podle obou.
+
+## 25. Vrácený odpočet z nezaplacené faktury v dani z příjmů
+
+Dlužník vrátí odpočet podle [§ 74b zákona o DPH](../sources/esbirka/sb-2004-235/2026-01-01.md#-74b) a po zaplacení ho znovu uplatní. Je vrácená částka mezitím nákladem?
+
+1. Ne. Jde o dočasnou pohledávku za státem, protože po zaplacení se odpočet obnoví.
+2. Ano. V daném roce plátce nárok na odpočet nemá a pozdější obnovení by bylo výnosem.
+
+Model používá první čtení a náklady ani výdaje kvůli vrácenému odpočtu nemění. Rozdíl vznikne jen tehdy, když dluh trvá
+i na konci roku. Informace GFŘ k § 74b daň z příjmů neřeší. Zbývá doložit účetní a daňový postup.

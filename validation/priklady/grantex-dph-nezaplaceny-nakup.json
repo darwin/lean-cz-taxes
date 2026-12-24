@@ -1,0 +1,22 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Grantex, článek Daňové novinky 2027 (16. 12. 2026), lhůta tří měsíců",
+    "url": "https://grantex.cz/blog/danove-novinky-2027-jake-zmeny-cekaji-zamestnance-podnikatele-a-firmy/"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "lhuta": {"nazev": "Do kdy zaplatit celý dluh", "model": "nakupy[0].neuhrazeno.casti[0].zaplatitDo"}
+  },
+  "priklady": [
+    {
+      "nazev": "Lhůta pro zaplacení",
+      "popis": "Zdroj uvádí měsíc plnění a splatnost. Den plnění, základ a daň jsou zvolené.",
+      "obdobi": 2027,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2027,
+      "vstup": {"rok": 2027, "platceOd": "2020-01-01", "nakupy": [{"id": "faktura", "datum": "2027-01-12", "doruceno": "2027-01-12", "sazba": 21, "zaklad": 100000, "dan": 21000, "ucel": "plny", "uplatneni": [{"obdobi": "2027-01-12", "castka": 21000}], "splatnost": "2027-01-26"}]},
+      "hodnoty": {"lhuta": "2027-04-30"}
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "Generální finanční ředitelství, Informace č. j. 39365/25/7100-30116-051722 k opravě odpočtu daně podle § 74b",
+    "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace_k_paragrafu_74b_ZDPH.pdf"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "34.leden": {"nazev": "Leden, řádek 34", "model": "priznani[0].radky.34.opravaOdpoctu"},
+    "40.leden": {"nazev": "Leden, řádek 40, daň", "model": "priznani[0].radky.40.dan"},
+    "40z.leden": {"nazev": "Leden, řádek 40, základ", "model": "priznani[0].radky.40.zaklad"},
+    "34.unor": {"nazev": "Únor, řádek 34", "model": "priznani[1].radky.34.opravaOdpoctu"},
+    "40.unor": {"nazev": "Únor, řádek 40, daň", "model": "priznani[1].radky.40.dan"},
+    "40z.unor": {"nazev": "Únor, řádek 40, základ", "model": "priznani[1].radky.40.zaklad"},
+    "40k.unor": {"nazev": "Únor, řádek 40, krácený odpočet", "model": "priznani[1].radky.40.kraceny"},
+    "52.unor": {"nazev": "Únor, řádek 52, odpočet", "model": "priznani[1].radky.52.odpocet"},
+    "34.kveten": {"nazev": "Květen, řádek 34", "model": "priznani[4].radky.34.opravaOdpoctu"},
+    "40.kveten": {"nazev": "Květen, řádek 40, daň", "model": "priznani[4].radky.40.dan"},
+    "34.srpen": {"nazev": "Srpen, řádek 34", "model": "priznani[7].radky.34.opravaOdpoctu"},
+    "40.srpen": {"nazev": "Srpen, řádek 40, daň", "model": "priznani[7].radky.40.dan"},
+    "40z.srpen": {"nazev": "Srpen, řádek 40, základ", "model": "priznani[7].radky.40.zaklad"},
+    "40k.srpen": {"nazev": "Srpen, řádek 40, krácený odpočet", "model": "priznani[7].radky.40.kraceny"},
+    "52.srpen": {"nazev": "Srpen, řádek 52, odpočet", "model": "priznani[7].radky.52.odpocet"},
+    "34.zari": {"nazev": "Září, řádek 34", "model": "priznani[8].radky.34.opravaOdpoctu"},
+    "34.rijen": {"nazev": "Říjen, řádek 34", "model": "priznani[9].radky.34.opravaOdpoctu"},
+    "40.rijen": {"nazev": "Říjen, řádek 40, daň", "model": "priznani[9].radky.40.dan"},
+    "40z.rijen": {"nazev": "Říjen, řádek 40, základ", "model": "priznani[9].radky.40.zaklad"},
+    "34.prosinec": {"nazev": "Prosinec, řádek 34", "model": "priznani[11].radky.34.opravaOdpoctu"},
+    "45.prosinec": {"nazev": "Prosinec, řádek 45", "model": "priznani[11].radky.45.dan"},
+    "53.prosinec": {"nazev": "Prosinec, řádek 53, změna", "model": "priznani[11].radky.53.zmena"},
+    "lhuta": {"nazev": "Do kdy zaplatit celý dluh", "model": "nakupy[0].neuhrazeno.casti[0].zaplatitDo"},
+    "denSnizeni": {"nazev": "Den snížení odpočtu", "model": "nakupy[0].neuhrazeno.zmeny[0].datum"},
+    "nejpozdeji": {"nazev": "Nejpozdější den pro zvýšení odpočtu", "model": "nakupy[0].neuhrazeno.zmeny[1].nejpozdeji"}
+  },
+  "priklady": [
+    {
+      "nazev": "Úvodní příklad, měsíční plátce",
+      "popis": "Zdroj uvádí dny plnění, splatnosti a úhrady. Základ a daň jsou zvolené.",
+      "obdobi": 2025,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2025,
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace_k_paragrafu_74b_ZDPH.pdf#page=3",
+      "vstup": {"rok": 2025, "platceOd": "2020-01-01", "nakupy": [{"id": "faktura", "datum": "2025-03-15", "doruceno": "2025-03-15", "sazba": 21, "zaklad": 100000, "dan": 21000, "ucel": "plny", "uplatneni": [{"obdobi": "2025-03-15", "castka": 21000}], "splatnost": "2025-04-15", "zaplaceno": "2025-11-15"}]},
+      "hodnoty": {"denSnizeni": "2025-10-31", "nejpozdeji": "2027-12-31"}
+    },
+    {
+      "nazev": "Úvodní příklad, čtvrtletní plátce",
+      "popis": "Zdroj uvádí dny plnění, splatnosti a úhrady a závěr, že povinnost snížit odpočet nevznikne. Základ, daň a loňský obrat jsou zvolené.",
+      "obdobi": 2025,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2025,
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace_k_paragrafu_74b_ZDPH.pdf#page=3",
+      "vstup": {"rok": 2025, "platceOd": "2020-01-01", "ctvrtletne": true, "minulyObrat": 1000000, "pokracovani": true, "nakupy": [{"id": "faktura", "datum": "2025-03-15", "doruceno": "2025-03-15", "sazba": 21, "zaklad": 100000, "dan": 21000, "ucel": "plny", "uplatneni": [{"obdobi": "2025-03-15", "castka": 21000}], "splatnost": "2025-04-15", "zaplaceno": "2025-11-15"}]},
+      "hodnoty": {"lhuta": "2025-12-31"}
+    },
+    {
+      "nazev": "Příklad 1, sleva po snížení odpočtu",
+      "popis": "Zdroj uvádí dny, základ, daň i slevu 10 %. Den doručení opravného dokladu je zvolený.",
+      "obdobi": 2025,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2025,
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace_k_paragrafu_74b_ZDPH.pdf#page=6",
+      "vstup": {"rok": 2025, "platceOd": "2020-01-01", "opravy": [{"id": "sleva", "puvodni": "faktura", "duvod": "sleva", "datum": "2025-09-20", "zaklad": 10000, "vystaveno": "2025-09-20", "usili": "2025-09-20", "zjisteno": "2025-09-20", "doruceno": "2025-09-20"}], "nakupy": [{"id": "faktura", "datum": "2025-02-01", "doruceno": "2025-02-01", "sazba": 21, "zaklad": 100000, "dan": 21000, "ucel": "plny", "uplatneni": [{"obdobi": "2025-02-01", "castka": 21000}], "splatnost": "2025-02-25", "platby": [{"datum": "2025-10-15", "castka": 108900}]}]},
+      "hodnoty": {"40z.srpen": -100000, "40.srpen": -21000, "34.srpen": 21000, "34.zari": -2100, "40z.rijen": 90000, "40.rijen": 18900, "34.rijen": -18900}
+    },
+    {
+      "nazev": "Příklad 2, poměrný odpočet, rok 2025",
+      "popis": "Zdroj uvádí dny, základ, daň, odhadovaný podíl 50 % a skutečný podíl 70 %.",
+      "obdobi": 2025,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2025,
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace_k_paragrafu_74b_ZDPH.pdf#page=7",
+      "vstup": {"rok": 2025, "platceOd": "2020-01-01", "nakupy": [{"id": "faktura", "datum": "2025-02-01", "doruceno": "2025-02-01", "sazba": 21, "zaklad": 100000, "dan": 21000, "ucel": "plny", "uplatneni": [{"obdobi": "2025-02-01", "castka": 10500}], "pomer": 50, "skutecnyPomer": 70, "splatnost": "2025-02-25", "zaplaceno": "2026-01-15"}]},
+      "hodnoty": {"40z.srpen": -50000, "40.srpen": -10500, "34.srpen": 10500, "34.prosinec": 4200}
+    },
+    {
+      "nazev": "Příklad 2, poměrný odpočet, rok 2026",
+      "popis": "Zdroj uvádí dny, základ, daň, odhadovaný podíl 50 % a skutečný podíl 70 %.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace_k_paragrafu_74b_ZDPH.pdf#page=7",
+      "vstup": {"rok": 2026, "platceOd": "2020-01-01", "nakupy": [{"id": "faktura", "datum": "2025-02-01", "doruceno": "2025-02-01", "sazba": 21, "zaklad": 100000, "dan": 21000, "ucel": "plny", "uplatneni": [{"obdobi": "2025-02-01", "castka": 10500, "ctvrtletne": false}], "pomer": 50, "skutecnyPomer": 70, "splatnost": "2025-02-25", "zaplaceno": "2026-01-15"}]},
+      "hodnoty": {"40z.leden": 70000, "40.leden": 14700, "34.leden": -14700}
+    },
+    {
+      "nazev": "Příklad 3, poměrný odpočet a snížení až v dalším roce, rok 2025",
+      "popis": "Zdroj uvádí dny, základ, daň, odhadovaný podíl 50 % a skutečný podíl 70 %.",
+      "obdobi": 2025,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2025,
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace_k_paragrafu_74b_ZDPH.pdf#page=8",
+      "vstup": {"rok": 2025, "platceOd": "2020-01-01", "nakupy": [{"id": "faktura", "datum": "2025-08-01", "doruceno": "2025-08-01", "sazba": 21, "zaklad": 100000, "dan": 21000, "ucel": "plny", "uplatneni": [{"obdobi": "2025-08-01", "castka": 10500}], "pomer": 50, "skutecnyPomer": 70, "splatnost": "2025-08-30", "zaplaceno": "2026-05-15"}]},
+      "hodnoty": {"40.srpen": 10500, "45.prosinec": 4200}
+    },
+    {
+      "nazev": "Příklad 3, poměrný odpočet a snížení až v dalším roce, rok 2026",
+      "popis": "Zdroj uvádí dny, základ, daň, odhadovaný podíl 50 % a skutečný podíl 70 %.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace_k_paragrafu_74b_ZDPH.pdf#page=8",
+      "vstup": {"rok": 2026, "platceOd": "2020-01-01", "nakupy": [{"id": "faktura", "datum": "2025-08-01", "doruceno": "2025-08-01", "sazba": 21, "zaklad": 100000, "dan": 21000, "ucel": "plny", "uplatneni": [{"obdobi": "2025-08-01", "castka": 10500, "ctvrtletne": false}], "pomer": 50, "skutecnyPomer": 70, "splatnost": "2025-08-30", "zaplaceno": "2026-05-15"}]},
+      "hodnoty": {"40z.unor": -70000, "40.unor": -14700, "34.unor": 14700, "40.kveten": 14700, "34.kveten": -14700}
+    },
+    {
+      "nazev": "Příklad 4, krácený odpočet, rok 2025",
+      "popis": "Zdroj uvádí dny, základ, daň, zálohový koeficient 50 % a vypořádací koeficient 70 %. Prodeje jsou zvolené tak, aby koeficient vyšel.",
+      "obdobi": 2025,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2025,
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace_k_paragrafu_74b_ZDPH.pdf#page=9",
+      "vstup": {"rok": 2025, "platceOd": "2020-01-01", "zalohovyKoeficient": 50, "prodeje": [{"id": "zdanene", "datum": "2025-01-10", "druh": "sluzba", "zarazeni": "Zvolené zařazení", "puvod": "Zvolené plnění", "cena": 700000, "sDani": false, "sazba": 21}, {"id": "osvobozene", "datum": "2025-01-10", "druh": "sluzba", "zarazeni": "Zvolené zařazení", "puvod": "Zvolené plnění", "cena": 300000, "sDani": false, "rezim": "osvobozenoObrat"}], "nakupy": [{"id": "faktura", "datum": "2025-02-01", "doruceno": "2025-02-01", "sazba": 21, "zaklad": 100000, "dan": 21000, "ucel": "kraceny", "uplatneni": [{"obdobi": "2025-02-01", "castka": 21000}], "splatnost": "2025-02-25", "zaplaceno": "2026-01-15"}]},
+      "hodnoty": {"40k.unor": 21000, "52.unor": 10500, "40k.srpen": -21000, "52.srpen": -10500, "34.srpen": 10500, "34.prosinec": 4200}
+    },
+    {
+      "nazev": "Příklad 4, krácený odpočet, rok 2026",
+      "popis": "Zdroj uvádí dny, základ, daň, zálohový koeficient 50 % a vypořádací koeficient 70 %. Prodeje jsou zvolené tak, aby koeficient vyšel.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace_k_paragrafu_74b_ZDPH.pdf#page=9",
+      "vstup": {"rok": 2026, "platceOd": "2020-01-01", "zalohovyKoeficient": 70, "prodeje": [{"id": "zdanene", "datum": "2026-01-10", "druh": "sluzba", "zarazeni": "Zvolené zařazení", "puvod": "Zvolené plnění", "cena": 700000, "sDani": false, "sazba": 21}, {"id": "osvobozene", "datum": "2026-01-10", "druh": "sluzba", "zarazeni": "Zvolené zařazení", "puvod": "Zvolené plnění", "cena": 300000, "sDani": false, "rezim": "osvobozenoObrat"}], "nakupy": [{"id": "faktura", "datum": "2025-02-01", "doruceno": "2025-02-01", "sazba": 21, "zaklad": 100000, "dan": 21000, "ucel": "kraceny", "uplatneni": [{"obdobi": "2025-02-01", "castka": 21000, "ctvrtletne": false}], "splatnost": "2025-02-25", "zaplaceno": "2026-01-15"}]},
+      "hodnoty": {"40z.leden": 70000, "40.leden": 14700, "34.leden": -14700}
+    },
+    {
+      "nazev": "Příklad 5, krácený odpočet a snížení až v dalším roce, rok 2025",
+      "popis": "Zdroj uvádí dny, základ, daň, zálohový koeficient 50 % a vypořádací koeficient 70 %. Prodeje jsou zvolené tak, aby koeficient vyšel.",
+      "obdobi": 2025,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2025,
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace_k_paragrafu_74b_ZDPH.pdf#page=10",
+      "vstup": {"rok": 2025, "platceOd": "2020-01-01", "zalohovyKoeficient": 50, "prodeje": [{"id": "zdanene", "datum": "2025-01-10", "druh": "sluzba", "zarazeni": "Zvolené zařazení", "puvod": "Zvolené plnění", "cena": 700000, "sDani": false, "sazba": 21}, {"id": "osvobozene", "datum": "2025-01-10", "druh": "sluzba", "zarazeni": "Zvolené zařazení", "puvod": "Zvolené plnění", "cena": 300000, "sDani": false, "rezim": "osvobozenoObrat"}], "nakupy": [{"id": "faktura", "datum": "2025-08-01", "doruceno": "2025-08-01", "sazba": 21, "zaklad": 100000, "dan": 21000, "ucel": "kraceny", "uplatneni": [{"obdobi": "2025-08-01", "castka": 21000}], "splatnost": "2025-08-30", "zaplaceno": "2026-05-15"}]},
+      "hodnoty": {"52.srpen": 10500, "53.prosinec": 4200}
+    },
+    {
+      "nazev": "Příklad 5, krácený odpočet a snížení až v dalším roce, rok 2026",
+      "popis": "Zdroj uvádí dny, základ, daň, zálohový koeficient 50 % a vypořádací koeficient 70 %. Prodeje jsou zvolené tak, aby koeficient vyšel.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace_k_paragrafu_74b_ZDPH.pdf#page=10",
+      "vstup": {"rok": 2026, "platceOd": "2020-01-01", "zalohovyKoeficient": 70, "prodeje": [{"id": "zdanene", "datum": "2026-01-10", "druh": "sluzba", "zarazeni": "Zvolené zařazení", "puvod": "Zvolené plnění", "cena": 700000, "sDani": false, "sazba": 21}, {"id": "osvobozene", "datum": "2026-01-10", "druh": "sluzba", "zarazeni": "Zvolené zařazení", "puvod": "Zvolené plnění", "cena": 300000, "sDani": false, "rezim": "osvobozenoObrat"}], "nakupy": [{"id": "faktura", "datum": "2025-08-01", "doruceno": "2025-08-01", "sazba": 21, "zaklad": 100000, "dan": 21000, "ucel": "kraceny", "uplatneni": [{"obdobi": "2025-08-01", "castka": 21000, "ctvrtletne": false}], "splatnost": "2025-08-30", "zaplaceno": "2026-05-15"}]},
+      "hodnoty": {"40z.unor": -70000, "40.unor": -14700, "34.unor": 14700, "40.kveten": 14700, "34.kveten": -14700}
+    }
+  ],
+  "mimoModel": [
+    {"nazev": "Příklady 1, 2 a 4, opravný doklad, roční oprava a vypořádání ve stejném období jako změna z dluhu", "duvod": "Zdroj píše obě částky zvlášť, na řádku 40, 45 nebo 53. Přiznání modelu ukazuje jejich součet, který je nulový."}
+  ]
+}

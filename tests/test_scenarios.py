@@ -1362,6 +1362,25 @@ varianta "B" z "A"
                      "Bez údaje zbyvaKeZruseni, bereme jako spotřebované: najem"):
             self.assertIn(part, text)
 
+    def test_overdue_from_csv(self):
+        """Splatnost a dilci uhrady nakupu z CSV, vraceni odpoctu ve vypisu a pripominka v kontrole."""
+        (self.root / "nakupy.csv").write_text(
+            "id;datum;doruceno;zaklad;dan;sazba;ucel;splatnost\n"
+            "papir;10.01.2026;10.01.2026;100000;21000;21;plny;31.01.2026\n"
+            "barvy;10.01.2026;10.01.2026;10000;2100;21;plny;\n")
+        (self.root / "platby.csv").write_text("id;nakup;datum;castka\np1;papir;20.07.2026;60 500,00\np2;papir;10.11.2026;60 500,00\n")
+        (self.root / "uplatneni.csv").write_text("id;nakup;obdobi;castka\nu1;papir;31.01.2026;21000\nu2;barvy;31.01.2026;2100\n")
+        source = self.write("rok 2026\nvarianta A\n    dph.platceOd = 2023-01-01\n"
+                            "    dph.nakupy = csv nakupy.csv\n    dph.platby = csv platby.csv\n    dph.uplatneni = csv uplatneni.csv")
+        text = " ".join(self.cli("dph", source).split())
+        for part in ("Nákup papir · 2026-07-31 snížení odpočtu kvůli nezaplacené ceně 10 500 Kč",
+                     "Nákup papir · 2026-11-10 zvýšení odpočtu po zaplacení 10 500 Kč, nejpozději do 2028-12-31",
+                     "Bez údajů zaplaceno a splatnost nepoznáme, zda se odpočet vrací: barvy",
+                     "ř. 34 oprava odpočtu z nezaplacených nákupů 10 500 Kč"):
+            self.assertIn(part, text)
+        checked = json.loads(self.cli("dph", source, "--json"))
+        self.assertEqual(checked["varianty"][0]["neuhrazeneNakupy"]["bezSplatnosti"], ["barvy"])
+
     def test_exports_from_csv(self):
         """Jedna tabulka plateb slouzi prodejum i nakupum. Hlaseni a radek 21 jsou ve vypisu."""
         def table(name, text):

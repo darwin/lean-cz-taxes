@@ -85,7 +85,7 @@
     "udalosti": {"povinne": ["id"], "sloupce": ["ucet", "druh", "den", "mena", "kurz", "jednotek", "castka", "castkaKc", "statZdroje", "srazka", "srazkaKc", "sazbaSmlouvy", "prostyZapocet", "prodanaCast", "primeNabyti", "prirazeno", "bezPoplatku", "trzniHodnota2024", "nakup.den", "nakup.mena", "nakup.kurz", "nakup.jednotek", "nakup.castka", "nakup.castkaKc", "nakup.metodaKurzu", "nakup.ucet"]},
     "poplatky": {"povinne": ["id", "prodej"], "sloupce": ["ucet", "den", "mena", "kurz", "jednotek", "castka", "castkaKc", "metodaKurzu"], "rodic": "udalosti"},
     "prodeje": {"povinne": ["id"], "sloupce": ["druh", "datum", "vystaveno", "smluvniDen", "rezim", "mimoradnyProdejMajetku", "sazba", "zarazeni", "puvod", "cena", "sDani", "vedlejsi", "sleva", "odberatel", "dic", "bezDic", "cisloDokladu", "plneni", "misto", "zahajeni", "mena", "jednotek", "kurz", "denKurzu", "kurzPodlePredpisu", "preneseni", "odberatelPlatce", "ekonomickaCinnost", "nucenyProdej", "dohodaPreneseni", "zdanenyZaklad"]},
-    "nakupy": {"povinne": ["id"], "sloupce": ["datum", "vystaveno", "doruceno", "zaklad", "dan", "sazba", "ucel", "zaplaceno", "majetek", "puvodneCtvrtletne", "dodavatel", "dic", "cisloDokladu", "plneni", "urcite", "misto", "zahajeni", "mena", "jednotek", "kurz", "denKurzu", "kurzPodlePredpisu", "preneseni", "dodavatelPlatce", "ekonomickaCinnost", "nucenyProdej", "dohodaPreneseni", "zdanenyZaklad", "pomer", "skutecnyPomer", "rokPouziti", "koeficientUplatneni", "zbyvaKRegistraci", "zbyvaKeZruseni", "vUzivani", "dluhKeZruseni", "uvedenoDoUzivani", "nemovitost", "vybranyAutomobil", "drivejsiDanAutomobilu", "vyrazeno", "duvodVyrazeni", "hodnotaOpravy"]},
+    "nakupy": {"povinne": ["id"], "sloupce": ["datum", "vystaveno", "doruceno", "zaklad", "dan", "sazba", "ucel", "zaplaceno", "majetek", "puvodneCtvrtletne", "dodavatel", "dic", "cisloDokladu", "plneni", "urcite", "misto", "zahajeni", "mena", "jednotek", "kurz", "denKurzu", "kurzPodlePredpisu", "preneseni", "dodavatelPlatce", "ekonomickaCinnost", "nucenyProdej", "dohodaPreneseni", "zdanenyZaklad", "pomer", "skutecnyPomer", "rokPouziti", "koeficientUplatneni", "zbyvaKRegistraci", "zbyvaKeZruseni", "vUzivani", "dluhKeZruseni", "splatnost", "uvedenoDoUzivani", "nemovitost", "vybranyAutomobil", "drivejsiDanAutomobilu", "vyrazeno", "duvodVyrazeni", "hodnotaOpravy"]},
     "opravy": {"povinne": ["id"], "sloupce": ["puvodni", "cisloDokladu", "duvod", "datum", "zaklad", "vystaveno", "usili", "zjisteno", "doruceno", "spravnaSazba", "zaplaceno", "protistranaCtvrtletne", "puvodneCtvrtletne"]},
     "vyporadani": {"povinne": ["id"], "sloupce": ["obdobi", "datum", "odvod", "vratka"]},
     "platby": {"povinne": ["id"], "praveJeden": ["prodej", "nakup"], "sloupce": ["datum", "castka", "urcite", "sazba", "cisloDokladu", "castkaKc", "kurz", "denKurzu", "kurzPodlePredpisu", "ocekavanoPreneseni"], "rodic": ["prodeje", "nakupy"]},
@@ -1382,6 +1382,13 @@
         "ocekavanoPreneseni": {"typ": "priznak", "priVynechani": "Podle výsledného režimu prodeje.", "popis": "Jen u prodeje s polem preneseni. V den zálohy strany čekaly, že daň přizná odběratel, a záloha se proto nedanila."}
       }
     },
+    "splatkaDph": {
+      "zdroj": "model/CzTax/Vat/Purchases.lean",
+      "pole": {
+        "datum": {"typ": "datum", "povinne": true},
+        "castka": {"typ": "halere", "povinne": true, "popis": "Včetně daně."}
+      }
+    },
     "rocniCast": {
       "zdroj": "model/CzTax/Vat/CrossBorder.lean",
       "pole": {
@@ -1414,6 +1421,8 @@
         "zbyvaKeZruseni": {"typ": "halere", "priVynechani": "Z nákupu nic nezbylo.", "vylucuje": ["majetek"], "popis": "Základ bez daně té části zásob nebo drobného majetku, kterou máte ke dni zrušení registrace. Doplňuje dph.platceDo."},
         "vUzivani": {"typ": "priznak", "vychozi": false, "vyzaduje": ["zbyvaKeZruseni"], "popis": "Zbytek je drobný majetek, který už používáte. Bez pole jde o zásoby, nedokončený majetek nebo zálohu."},
         "dluhKeZruseni": {"typ": "halere", "priVynechani": "Nákup je uhrazený nebo dluh ještě není splatný.", "popis": "Splatná a neuhrazená část ceny včetně daně ke dni zrušení registrace."},
+        "splatnost": {"typ": "datum", "priVynechani": "Vrácení odpočtu z nezaplaceného nákupu neposoudíme.", "vylucuje": ["splatky"], "popis": "Den splatnosti celé ceny. Od něj běží lhůta, po které dlužník odpočet vrací."},
+        "splatky": {"typ": [{"seznam": "splatkaDph"}, {"mapa": "splatkaDph", "klic": "řádek"}], "vychozi": [], "vylucuje": ["splatnost"], "popis": "Části ceny s různou splatností, například pozastávka. Součet odpovídá ceně včetně daně. V CSV je nelze zapsat."},
         "uvedenoDoUzivani": {"typ": "datum", "priVynechani": "Den nákupu.", "vyzaduje": ["majetek"], "popis": "Den, kdy dlouhodobý majetek mohl začít sloužit, u významné opravy den jejího dokončení."},
         "nemovitost": {"typ": "priznak", "vychozi": false, "popis": "Stavba, jednotka, jejich technické zhodnocení nebo pozemek. U majetku je lhůta deset let místo pěti. Bez pole majetek patří jen ke stavbě nebo jednotce na prodej s polem vyuziti."},
         "vyuziti": {"typ": [{"seznam": "vyuzitiMajetku"}, {"mapa": "vyuzitiMajetku", "klic": "řádek"}], "vychozi": [], "popis": "Změny použití po nákupu podle dne. U majetku platí poslední změna i v dalších letech, u zboží má každý řádek vlastní část. V CSV se připojují k dokladu podle jeho ID."},
@@ -1434,7 +1443,7 @@
         "kurz": {"typ": "kotace", "priVynechani": "Nezadáno.", "vyzaduje": ["denKurzu"], "popis": "Povinné u dokladu v cizí měně, když se kurzem dokladu přepočítává neuhrazená část."},
         "denKurzu": {"typ": "datum", "priVynechani": "Nezadáno.", "vyzaduje": ["kurz"], "popis": "Den vyhlášení kurzu ČNB nebo ECB, poslední do dne povinnosti."},
         "kurzPodlePredpisu": {"typ": "priznak", "vychozi": false, "vyzaduje": ["kurz"], "popis": "Kurz jiného dne, tedy pevný podle vnitřního předpisu nebo měsíční u měny bez denního kurzu."},
-        "platby": {"typ": [{"seznam": "platbaDph"}, {"mapa": "platbaDph", "klic": "řádek"}], "vychozi": [], "vylucuje": ["zaplaceno"], "popis": "Jen u neusazeného dodavatele. V CSV se připojují k dokladu podle jeho ID."},
+        "platby": {"typ": [{"seznam": "platbaDph"}, {"mapa": "platbaDph", "klic": "řádek"}], "vychozi": [], "vylucuje": ["zaplaceno"], "popis": "Skutečné úhrady dodavateli. U tuzemského dokladu jen datum a castka. V CSV se připojují k dokladu podle jeho ID."},
         "majetek": {"typ": "priznak", "vychozi": false},
         "puvodneCtvrtletne": {"typ": "priznak", "priVynechani": "Podle režimu běžného roku. Při přenosu nároku z let 2020 až 2024 zadejte výslovně."},
         "uplatneni": {"typ": [{"seznam": "uplatneni"}, {"mapa": "uplatneni", "klic": "řádek"}], "vychozi": [], "popis": "V CSV se připojuje k dokladu podle jeho ID."},

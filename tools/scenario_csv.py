@@ -31,7 +31,7 @@ COLUMNS = {
     "nakupy": "datum vystaveno doruceno zaklad dan sazba ucel zaplaceno majetek puvodneCtvrtletne dodavatel dic cisloDokladu plneni urcite "
               "misto zahajeni mena jednotek kurz denKurzu kurzPodlePredpisu preneseni dodavatelPlatce ekonomickaCinnost "
               "nucenyProdej dohodaPreneseni zdanenyZaklad pomer skutecnyPomer rokPouziti koeficientUplatneni "
-              "zbyvaKRegistraci zbyvaKeZruseni vUzivani dluhKeZruseni uvedenoDoUzivani nemovitost vybranyAutomobil drivejsiDanAutomobilu "
+              "zbyvaKRegistraci zbyvaKeZruseni vUzivani dluhKeZruseni splatnost uvedenoDoUzivani nemovitost vybranyAutomobil drivejsiDanAutomobilu "
               "vyrazeno duvodVyrazeni hodnotaOpravy",
     "opravy": "puvodni cisloDokladu duvod datum zaklad vystaveno usili zjisteno doruceno spravnaSazba "
               "zaplaceno protistranaCtvrtletne puvodneCtvrtletne",
@@ -55,7 +55,7 @@ FLAG_COLUMNS = {"definitivni", "budouciPrevod", "primeNabyti", "prirazeno", "bez
                 "odberatelPlatce", "dodavatelPlatce", "ekonomickaCinnost", "nucenyProdej", "dohodaPreneseni", "ocekavanoPreneseni",
                 "nemovitost", "vybranyAutomobil", "vUzivani"}
 DATES = {"obchod", "narok", "vyporadani", "den", "datum", "vystaveno", "smluvniDen", "doruceno", "zaplaceno", "usili", "zjisteno", "obdobi", "podano",
-         "zahajeni", "denKurzu", "uvedenoDoUzivani", "vyrazeno", "od"}
+         "zahajeni", "denKurzu", "splatnost", "uvedenoDoUzivani", "vyrazeno", "od"}
 
 
 def cell(column, text, site, key):

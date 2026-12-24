@@ -58,12 +58,12 @@ citace nebo věty přehledy obnoví `python3 -BEs tools/external_cases.py --writ
 | Druh zdroje | Zdrojů | Případů | Porovnaných hodnot | Z toho dopočítal zdroj | Odchylek s důvodem | Částí mimo model |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | formulář | 25 | 159 | 1338 | 1131 | 37 | 4 |
-| úřední příklad | 29 | 247 | 639 | 572 | 6 | 27 |
+| úřední příklad | 30 | 258 | 679 | 612 | 6 | 28 |
 | zkouška | 5 | 17 | 66 | 64 | 1 | 8 |
-| výuka | 31 | 94 | 455 | 440 | 24 | 7 |
-| **celkem** | **90** | **517** | **2498** | **2207** | **68** | **46** |
+| výuka | 35 | 101 | 468 | 453 | 24 | 8 |
+| **celkem** | **95** | **535** | **2551** | **2260** | **68** | **48** |
 
-Z 640 deklarací s oporou pravidla se varianty vnějších případů dotknou 488.
+Z 649 deklarací s oporou pravidla se varianty vnějších případů dotknou 497.
 Z 193 druhů řádků tabulky porovnávají případy 114.
 
 <details>
@@ -134,17 +134,22 @@ Z 193 druhů řádků tabulky porovnávají případy 114.
 | [Generální finanční ředitelství, Informace k aplikaci režimu přenesení daňové povinnosti na vybraná plnění v letech 2015 a 2016, části 3 a 4](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace-GFR-k-aplikaci-RPDP-na-vybrana-plneni-v-letech-201.pdf) | úřední příklad | `dph` | 8 | 22 | 4 | [fs-preneseni-danove-povinnosti.json](../validation/priklady/fs-preneseni-danove-povinnosti.json) |
 | [Finanční správa, příklady měsíční zálohy na daň ze mzdy a souběhu pracovněprávních vztahů u jednoho zaměstnavatele](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/zamestnanci-zamestnavatele/obecne-informace) | úřední příklad | `dpfo` | 9 | 10 | 0 | [fs-zalohy-ze-mzdy.json](../validation/priklady/fs-zalohy-ze-mzdy.json) |
 | [Generální finanční ředitelství, Informace č. j. 2032/24/7100-30116-010207 k uplatňování DPH u vybraného osobního automobilu](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/2032-24-Informace-GFR-k-uplatnovani-DPH-u-vybraneho-osobniho.pdf) | úřední příklad | `dph` | 7 | 11 | 0 | [gfr-dph-automobil.json](../validation/priklady/gfr-dph-automobil.json) |
+| [Generální finanční ředitelství, Informace č. j. 39365/25/7100-30116-051722 k opravě odpočtu daně podle § 74b](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace_k_paragrafu_74b_ZDPH.pdf) | úřední příklad | `dph` | 11 | 40 | 0 | [gfr-dph-nezaplaceny-nakup.json](../validation/priklady/gfr-dph-nezaplaceny-nakup.json) |
 | [Generální finanční ředitelství, Informace č. j. 55985/17/7100-20116-050485 k vyrovnání a úpravě odpočtu daně](https://financnisprava.gov.cz/assets/cs/obrazky/D/Informace-par77_ZDPH.pdf) | úřední příklad | `dph` | 6 | 8 | 0 | [gfr-dph-ztrata-majetku.json](../validation/priklady/gfr-dph-ztrata-majetku.json) |
 | [Generální finanční ředitelství, informace ke změně výše limitu úhrnné částky úroků z úvěrů na bydlení](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace-ke-zmene-vyse-limitu-uhrnne-castky-uroku.pdf) | úřední příklad | `dpfo` | 5 | 5 | 0 | [gfr-uroky-z-uveru.json](../validation/priklady/gfr-uroky-z-uveru.json) |
+| [Grantex, článek Daňové novinky 2027 (16. 12. 2026), lhůta tří měsíců](https://grantex.cz/blog/danove-novinky-2027-jake-zmeny-cekaji-zamestnance-podnikatele-a-firmy/) | výuka | `dph` | 1 | 1 | 0 | [grantex-dph-nezaplaceny-nakup.json](../validation/priklady/grantex-dph-nezaplaceny-nakup.json) |
 | [Komora daňových poradců ČR, kvalifikační zkoušky jaro 2025, příklad k dani z příjmů fyzických osob (pan Veselý), klíč řešení](https://zkousky-archive.kdpcr.cz/cs/sdilej-aktivitu/b617836-fd8c-47f4-935b-9cccf2c8431) | zkouška | `dpfo` | 5 | 20 | 0 | [kdp-zkousky-2025-jaro.json](../validation/priklady/kdp-zkousky-2025-jaro.json) |
 | [Komora daňových poradců ČR, kvalifikační zkoušky podzim 2025, příklad k dani z příjmů fyzických osob, klíč řešení](https://zkousky-archive.kdpcr.cz/cs/sdilej-aktivitu/1490edc-e722-4cdc-8834-44b70a7eb81) | zkouška | `dpfo` | 9 | 40 | 1 | [kdp-zkousky-2025-podzim.json](../validation/priklady/kdp-zkousky-2025-podzim.json) |
 | [Kooperativa, převodník kódů OKEČ a CZ-NACE se sazbami zákonného pojištění](https://www.koop.cz/file/edee/2026/03/OkecPrevodnikPDF.pdf) | výuka | `propojene` | 1 | 137 | 5 | [koop-sazby-okec.json](../validation/priklady/koop-sazby-okec.json) |
 | [Koordinační výbor GFŘ a KDP, zápis z 29. 4. 2026, příspěvek 625/30.04.25 k osvobození příjmů z úplatného převodu kryptoaktiv](https://financnisprava.gov.cz/assets/cs/prilohy/d-prispevky-kv-kdp/Zapis_KV_KDP_04_26.pdf#page=40) | úřední příklad | `dpfo` | 2 | 2 | 0 | [kv-kdp-2026-04-kryptoaktiva.json](../validation/priklady/kv-kdp-2026-04-kryptoaktiva.json) |
+| [Matidal, článek Daňové změny 2027 (12. 10. 2026), lhůta tří měsíců](https://www.matidal.cz/danove-zmeny-2027-nejen-eet-ale-take-dulezite-novinky-v-dph) | výuka | `dph` | 2 | 4 | 0 | [matidal-dph-nezaplaceny-nakup.json](../validation/priklady/matidal-dph-nezaplaceny-nakup.json) |
+| [Money.cz, návod Správné propsání opravy odpočteného DPH](https://money.cz/navod/spravne-propsani-opravy-odpocteneho-dph/) | výuka | `dph` | 1 | 3 | 0 | [money-dph-nezaplaceny-nakup.json](../validation/priklady/money-dph-nezaplaceny-nakup.json) |
 | [Money.cz, článek DPH za poslední zdaňovací období roku 2020, 2. díl](https://money.cz/novinky-a-tipy/dane/dph-za-posledni-zdanovaci-obdobi-roku-2020-2-dil/) | výuka | `dph` | 3 | 3 | 0 | [money-dph-uprava-odpoctu.json](../validation/priklady/money-dph-uprava-odpoctu.json) |
 | [MPSV, otázky a odpovědi k povinnému příspěvku na produkty spoření na stáří](https://www.mpsv.cz/cms/documents/03c9c571-9ed4-b4c0-1329-830e06cfe02c/Rizikov%C3%A1%20pr%C3%A1ce%20%C3%BAvod_QaA%20(002)_revizeO52%20fin3_aktualizace.pdf) | úřední příklad | `propojene` | 7 | 16 | 0 | [mpsv-prispevek-na-sporeni.json](../validation/priklady/mpsv-prispevek-na-sporeni.json) |
 | [Podvojné účetnictví v praxi, oddíly 10.3 a 10.4, výplata celého zisku majiteli](https://pfinvize.cz/edu/ucetnictvi#:~:text=Z%201%20000%20000%20K%C4%8D%20zisku) | výuka | `sro` | 1 | 5 | 0 | [pfinvize-zisk.json](../validation/priklady/pfinvize-zisk.json) |
 | [Podnikmag, Svěřenský fond pro podnikatele, modelová čísla pro plnění dceři](https://www.podnikmag.cz/sverensky-fond-podnikatel/#:~:text=Modelov%C3%A1%20%C4%8D%C3%ADsla) | výuka | `propojene` | 1 | 2 | 0 | [podnikmag-fond.json](../validation/priklady/podnikmag-fond.json) |
 | [Portál POHODA, články Odpočet DPH v krácené výši (2012) a Odpočet DPH a korekční mechanismy, 2. část (2022)](https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dph/odpocet-dph-v-kracene-vysi) | výuka | `dph` | 5 | 18 | 0 | [pohoda-dph-castecny-odpocet.json](../validation/priklady/pohoda-dph-castecny-odpocet.json) |
+| [Portál POHODA, článek Neuhrazené závazky a DPH (2025)](https://portal.pohoda.cz/dane-ucetnictvi-mzdy/ucetnictvi/neuhrazene-zavazky-a-dph/) | výuka | `dph` | 3 | 5 | 0 | [pohoda-dph-nezaplaceny-nakup.json](../validation/priklady/pohoda-dph-nezaplaceny-nakup.json) |
 | [Portál POHODA, článek Odpočet DPH a korekční mechanismy – 5. část (2022)](https://portal.pohoda.cz/?p=13022) | výuka | `dph` | 4 | 4 | 0 | [pohoda-dph-prodej-majetku.json](../validation/priklady/pohoda-dph-prodej-majetku.json) |
 | [Portál POHODA, článek Odpočet DPH 12 měsíců zpětně od registrace (2015)](https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dph/odpocet-dph-12-mesicu-zpetne-od-registrace/) | výuka | `dph` | 3 | 3 | 0 | [pohoda-dph-registrace.json](../validation/priklady/pohoda-dph-registrace.json) |
 | [Portál POHODA, přijetí služeb ze zahraničí z pohledu DPH (22. 5. 2020), příklad neplátce s reklamou od irské společnosti](https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dph/prijeti-sluzeb-ze-zahranici-z-pohledu-dph/) | výuka | `dph` | 1 | 4 | 0 | [pohoda-dph-sluzby-2020.json](../validation/priklady/pohoda-dph-sluzby-2020.json) |

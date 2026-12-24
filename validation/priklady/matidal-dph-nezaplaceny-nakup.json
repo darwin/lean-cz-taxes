@@ -1,0 +1,34 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Matidal, článek Daňové změny 2027 (12. 10. 2026), lhůta tří měsíců",
+    "url": "https://www.matidal.cz/danove-zmeny-2027-nejen-eet-ale-take-dulezite-novinky-v-dph"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "34.duben": {"nazev": "Duben, řádek 34", "model": "priznani[3].radky.34.opravaOdpoctu"},
+    "lhuta": {"nazev": "Do kdy zaplatit celý dluh", "model": "nakupy[0].neuhrazeno.casti[0].zaplatitDo"},
+    "snizeni": {"nazev": "Snížení odpočtu", "model": "nakupy[0].neuhrazeno.zmeny[0].odpocet"},
+    "denSnizeni": {"nazev": "Den snížení odpočtu", "model": "nakupy[0].neuhrazeno.zmeny[0].datum"}
+  },
+  "priklady": [
+    {
+      "nazev": "Měsíční plátce",
+      "popis": "Zdroj uvádí měsíc plnění, splatnost a cenu včetně daně. Den plnění je zvolený.",
+      "obdobi": 2027,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2027,
+      "vstup": {"rok": 2027, "platceOd": "2020-01-01", "nakupy": [{"id": "faktura", "datum": "2027-01-04", "doruceno": "2027-01-04", "sazba": 21, "zaklad": 100000, "dan": 21000, "ucel": "plny", "uplatneni": [{"obdobi": "2027-01-04", "castka": 21000}], "splatnost": "2027-01-15"}]},
+      "hodnoty": {"34.duben": 21000, "denSnizeni": "2027-04-30", "snizeni": -21000}
+    },
+    {
+      "nazev": "Čtvrtletní plátce",
+      "popis": "Zdroj uvádí měsíc plnění, splatnost, cenu včetně daně a den, do kterého stačí zaplatit. Den plnění a loňský obrat jsou zvolené.",
+      "obdobi": 2027,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2027,
+      "vstup": {"rok": 2027, "platceOd": "2020-01-01", "ctvrtletne": true, "minulyObrat": 1000000, "pokracovani": true, "nakupy": [{"id": "faktura", "datum": "2027-01-04", "doruceno": "2027-01-04", "sazba": 21, "zaklad": 100000, "dan": 21000, "ucel": "plny", "uplatneni": [{"obdobi": "2027-01-04", "castka": 21000}], "splatnost": "2027-01-15"}]},
+      "hodnoty": {"lhuta": "2027-06-30"}
+    }
+  ]
+}

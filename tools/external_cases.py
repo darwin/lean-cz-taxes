@@ -375,6 +375,16 @@ def evaluate(command, cases):
                 declared |= names(SURCHARGE_RULES)
         if command == "dph" and '"vyrovnani"' in output:
             declared |= names([("CzLaw.Dph.Majetek.", "levelled levelling")])
+        if command == "dph" and '"neuhrazeno"' in output:
+            due = [x for x in data.get("nakupy", []) if "splatnost" in x or "splatky" in x]
+            late = any(x["datum"] >= "2027" for x in due)
+            rules = "grace lapse " + ("shortGrace" if late else "longGrace")
+            changed = json.loads(output)["nakupy"]
+            if changed := [e for x in changed for e in x.get("neuhrazeno", {}).get("zmeny", [])]:
+                rules += " changes Part.unpaid share"
+            if any("nejpozdeji" in e for e in changed):
+                rules += " restored restoreLimit"
+            declared |= names([("CzLaw.Dph.Pohledavky.", rules)])
         if command == "dph" and '"zruseniRegistrace"' in output:
             declared.add("CzLaw.Dph.Tuzemsko.standing")
             closed = [x for x in data.get("nakupy", []) if "zbyvaKeZruseni" in x or x.get("majetek")]

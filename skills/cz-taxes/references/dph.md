@@ -52,6 +52,12 @@ může vrátit odpočet za několik let najednou. Zda je prodej osvobozený, vý
 U zboží, zásob a drobného majetku, které posloužily jinému účelu nebo chybějí, zjisti cenu bez daně dotčené části.
 Zapiš ji podle [návodu](../../../doc/dph.md#zboží-použité-jinak) a čti `vyrovnani` u nákupu a řádek 45.
 
+## Nezaplacené faktury
+
+U každé faktury s odpočtem se zeptej na splatnost a dny úhrad, i částečných. Bez nich výpočet předpokládá včasné
+zaplacení a nákup uvede v `bezSplatnosti`. Tento seznam projdi s uživatelem, protože po [lhůtě](../../../doc/dph.md#nezaplacený-nákup) se odpočet vrací. Řekni
+mu den ze `zaplatitDo` a kolik daně by jinak vrátil.
+
 ## Zrušení registrace
 
 Zjisti poslední den plátcovství, zásoby a drobný majetek s cenou bez daně, dlouhodobý majetek z posledních pěti let

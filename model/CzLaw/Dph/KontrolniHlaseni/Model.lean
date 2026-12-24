@@ -52,12 +52,12 @@ def separateLimit : Int := 10000
 def separate (whole : Rat) : Bool := (separateLimit : Rat) < whole || whole < -(separateLimit : Rat)
 
 /-- Cast hlaseni podle druhu plneni a hodnoty celeho dokladu. Prodej odberateli bez tuzemskeho DIC se uvadi souhrnne
-pri jakekoli cene. Plneni v preneseni danove povinnosti ma vlastni radek vzdy. -/
+pri jakekoli cene. Plneni v preneseni danove povinnosti a oprava odpoctu z nezaplaceneho nakupu maji vlastni radek vzdy. -/
 def part (r : Record) (whole : Rat) : Part :=
   if r.scope == .transferred then .a1
   else if r.scope == .assumed then .b1
   else if r.scope.selfAssessed then .a2
-  else if r.input then (if separate whole then .b2 else .b3)
+  else if r.input then (if r.paper.overdue || separate whole then .b2 else .b3)
   else if separate whole && !r.paper.unidentified then .a4 else .a5
 
 /-- Sloupec tiskopisu: zakladni sazba, prvni snizena a do konce roku 2023 druha snizena. -/

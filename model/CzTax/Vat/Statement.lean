@@ -77,7 +77,7 @@ private def rowOf (part : Part) (rs : List Record) : Option (Json × List Json) 
   return (Json.mkObj ([("dic", toJson head.partner), ("cisloDokladu", toJson head.number), ("den", toJson (toString last))] ++
     (if part == .a1 then [("zaklad", money (rs.map (·.amount.base)).sum), documents rs] else totals rs) ++
     head.paper.subject.toList.map (fun k => ("kodPredmetu", toJson k)) ++
-    (if part == .b2 && rs.any (·.paper.proportional) then [("pouzitPomer", toJson true)] else []) ++ (if head.source == "interni" then [("interniCislo", toJson true)] else [])), gaps)
+    (if part == .b2 && rs.any (·.paper.proportional) then [("pouzitPomer", toJson true)] else []) ++ (if head.paper.overdue then [("priznak", toJson "P")] else []) ++ (if head.source == "interni" then [("interniCislo", toJson true)] else [])), gaps)
 
 /-- Obsah hlaseni za jedno obdobi podle stavu ke dni `today`. -/
 def content (today : PlainDate) (whole own : List Record) : List (String × Json) :=
@@ -87,7 +87,7 @@ def content (today : PlainDate) (whole own : List Record) : List (String × Json
     let r := if awaiting today r then
         { r with number := some r.id, source := "interni", paper := { r.paper with taxDay := r.paper.interim } } else r
     (part r ((whole.filter (·.paper.key == r.paper.key)).map (·.amount.gross)).sum, r)
-  let month (r : Record) := let d := r.paper.taxDay.getD r.date; (d.year.toInt, d.month.val, r.paper.subject)
+  let month (r : Record) := let d := r.paper.taxDay.getD r.date; (d.year.toInt, d.month.val, r.paper.subject, r.paper.overdue)
   let detail (p : Part) :=
     let mine := (rows.filter (·.1 == p)).map (·.2)
     let groups := (mine.map fun r => (r.paper.key, month r)).eraseDups.filterMap fun k =>
@@ -118,6 +118,7 @@ private def omitted (r : Record) : String :=
   else if r.source == "vyrovnani" then "Vyrovnání odpočtu"
   else if r.source == "zruseni" then "Snížení odpočtu při zrušení registrace"
   else if r.source == "zruseniDluh" then "Snížení odpočtu z neuhrazeného nákupu"
+  else if r.paper.overdue then "Oprava odpočtu z neuhrazeného nákupu"
   else if r.scope == .revision then "Roční oprava poměrného odpočtu"
   else if r.input then "Odpočet daně, kterou plátce přiznal sám"
   else if r.scope == .credited || r.scope == .exempt then "Osvobozené plnění"

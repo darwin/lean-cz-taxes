@@ -24,6 +24,7 @@ po `./berne sestav`. Pro vlastní údaje si [založte scénář mimo repozitář
 | Co s fakturou pro firmu z EU? | [Tři služby pro rakouskou firmu](scenare/dph-konzultace-eu.md) | [Místo plnění](../doc/dph.md#služby-do-zahraničí), obrat, řádky 21 a 26 a souhrnné hlášení |
 | Kolik DPH dostanu zpět z nákupů před registrací? | [Truhlářská dílna](scenare/dph-registrace.md) | [Odpočet při registraci](../doc/dph.md#nákupy-před-registrací) ze zásob, stroje a přestavby od března a od července |
 | Kolik DPH vrátím, když majetek prodám nebo začnu používat jinak? | [Ateliér fotografky](scenare/dph-majetek.md) | [Úprava odpočtu](../doc/dph.md#změny-u-majetku) při pronájmu a při prodeji s daní i bez ní |
+| Co když nezaplatím fakturu, ze které jsem odečetl DPH? | [Papír pro tiskárnu](scenare/dph-nezaplaceny-nakup.md) | [Vrácení odpočtu](../doc/dph.md#nezaplacený-nákup) po šesti měsících a jeho obnovení po úhradě celé ceny nebo části |
 | Kolik DPH vrátím, když přestanu být plátcem? | [Truhlářka končí s DPH](scenare/dph-zruseni.md) | [Zrušení registrace](../doc/dph.md#zrušení-registrace) v květnu, v prosinci a při převodu do s. r. o. |
 | Kolik DPH odečtu, když část domu pronajímám bez daně? | [Oprava střechy](scenare/dph-najem.md) | [Krácený a poměrný odpočet](../doc/dph.md#krácený-a-poměrný-odpočet) u kanceláří, ordinací a vlastního bytu s prosincovým vypořádáním |
 | Kdo odvede DPH ze stavebních prací? | [Oprava domu u obou firem](scenare/dph-stavba.md) | [Přenesení daňové povinnosti](../doc/dph.md#přenesení-daňové-povinnosti), odběratel s odpočtem, bez něj a neplátce |

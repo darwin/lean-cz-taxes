@@ -639,9 +639,9 @@ v úvahu jen takové plnění z téhož roku, nejpozději ze dne překročení l
   a každý součet řádku na koruny. Zaokrouhlení hotovosti patří k úhradě. Při různých sazbách
   zúčtujeme zálohy v původních sazbách a doplatek v sazbě při uskutečnění.
 - Uplatnění plného nároku lze rozložit. Dřívější čerpání je nutné doložit. U přenosu nároku z let 2020 až 2024 rozhoduje
-  tehdejší období. Bez údaje o podání předpokládáme podání po konci období do uplynutí lhůty. Mimo model zůstává
-  neuhrazené pohledávky. Nabídka přiznání pokrývá řádky 1, 2, 5, 6, 10 až 13, 21, 25, 26, 40, 41, 43 až 46, 50 až 53, 60
-  a 62 až 65. Nezahrnuje řádek 47 s hodnotou pořízeného majetku.
+  tehdejší období. Bez údaje o podání předpokládáme podání po konci období do uplynutí lhůty. Opravu daně u nezaplacené
+  faktury, kterou jste vystavili (§ 46), nepočítáme. Nabídka přiznání pokrývá řádky 1, 2, 5, 6, 10 až 13, 21, 25, 26,
+  34, 40, 41, 43 až 46, 50 až 53, 60 a 62 až 65. Nezahrnuje řádek 47 s hodnotou pořízeného majetku.
 - Zálohu na nákup, který se neuskuteční a peníze se nevrátí (§ 74 odst. 2), lze opravit jako
   [storno](dph.md#opravy). U zálohy do konce roku 2024 počítáme lhůtu tří let od období dodavatele, ne od
   pozdějšího doručení dokladu, a opravu po ní výpočet odmítne. Pozdější zálohy se do lhůty v podporovaných
@@ -657,7 +657,7 @@ v úvahu jen takové plnění z téhož roku, nejpozději ze dne překročení l
   Výpočet ho sám nerozdělí, rozepište ho na samostatné doklady. Roční části umí jen u [služeb přes hranice](#služby-přes-hranice).
 - [Srovnání forem](dph.md#porovnání-s-podnikáním) předpokládá stejné plátcovství obou forem,
   doložené inkaso včetně záloh a běžné daňově uznatelné provozní výdaje. U majetku oddělí
-  pořizovací cenu, jeho odpisy se z nákupů samy nevytvoří. Tuzemský nákup se platí najednou, u služby ze zahraničí lze
+  pořizovací cenu, jeho odpisy se z nákupů samy nevytvoří. U nákupu lze
   zadat více plateb. U dílčích inkas rozdělujeme zbývající DPH poměrně. Přímé daně počítáme z ročních částek
   zaokrouhlených na koruny, skutečné platby zůstávají v haléřích. Výplata může vyžadovat
   financování z jiných peněz. [Otevřené otázky](otazky.md#15-zaokrouhlení-a-přechod-na-plátcovství-dph)
@@ -740,6 +740,20 @@ Vstupy · [Zboží použité jinak](dph.md#zboží-použité-jinak) · Roky 2020
   s odpočtem při registraci a přijaté plnění, u kterého daň přiznává příjemce, odmítneme.
 - Odpočet krácený v minulých letech vracíme ve výši po vypořádání.
 
+### Nezaplacené nákupy
+
+Vstupy · [Nezaplacený nákup](dph.md#nezaplacený-nákup) · Roky 2025 až 2027
+
+- Tříměsíční lhůtu použijeme u nároku vzniklého od roku 2027, u starších ponecháme šest měsíců.
+  [Otázka 24](otazky.md#24-lhůta-pro-zaplacení-u-nákupů-před-rokem-2027--74b)
+- Vrácený odpočet nezvyšuje náklady ani výdaje. [Otázka 25](otazky.md#25-vrácený-odpočet-z-nezaplacené-faktury-v-dani-z-příjmů)
+- Platby kryjí nejdřív část ceny s nejstarší splatností. Odpočet uplatněný až po lhůtě se u nezaplacené části v témže
+  přiznání zase vrátí.
+- Zvýšení po zaplacení počítáme v nejbližším období, i když zákon dává čas do konce druhého roku.
+- Opravu odpočtu, kterou dlužníkovi ukládá oprava daně u věřitele (§ 74b odst. 1 a 2), nepočítáme. Dluhy z obchodů
+  mezi spojenými osobami a v insolvenci proto posuďte zvlášť.
+- Dluh spolu se změnou použití nákupu, s opravou chybné sazby nebo se zvýšením ceny výpočet odmítne.
+
 ### Zrušení registrace
 
 Vstupy · [Zrušení registrace](dph.md#zrušení-registrace) · Roky 2020 až 2027, neuhrazené nákupy od roku 2022
@@ -753,8 +767,8 @@ Vstupy · [Zrušení registrace](dph.md#zrušení-registrace) · Roky 2020 až 2
 - Hranici 2 100 Kč u drobného majetku porovnáváme s odpočtem z té části dokladu, která vám zůstala.
 - U dlouhodobého majetku vracíme zbývající roky i z malého odpočtu. Toleranci 10 procentních bodů z § 78a odst. 3
   nepoužijeme, protože § 79a odkazuje na úpravu jen přiměřeně.
-- Splatnost dluhu a dřívější opravy podle § 74b přebíráme ze vstupu. Dluhy počítáme až od roku 2022, protože přechodné
-  ustanovení k zavedení § 79e v říjnu 2021 v podkladech nemáme.
+- Dluh zadaný v `dluhKeZruseni` přebíráme ze vstupu i s tím, že je po splatnosti. Dluhy počítáme až od roku 2022,
+  protože přechodné ustanovení k zavedení § 79e v říjnu 2021 v podkladech nemáme.
 - Zda jde o pokračování v činnosti podle § 79c, neověřujeme. Majetek z privatizace, závodu, přeměny a dědictví
   (§ 79a odst. 4) ani pozůstalost (§ 79b) nepočítáme.
 

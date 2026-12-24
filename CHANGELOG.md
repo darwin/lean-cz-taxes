@@ -2,6 +2,15 @@
 
 ## 24. prosince 2026
 
+### Vrácení odpočtu DPH z nezaplacené faktury
+
+- Evidence `dph` po uplynutí lhůty sníží odpočet z nákupu, který jste nezaplatili, a po úhradě ho zase zvýší. Přiznání
+  doplní o řádek 34 a kontrolní hlášení o příznak P. [Jak splatnost zapsat](doc/dph.md#nezaplacený-nákup)
+- Nákup má nová nepovinná pole `splatnost` a `splatky`. Úhrady po částech v `platby` jdou nově zadat i u tuzemské
+  faktury.
+- Bez údaje o úhradě a splatnosti se výsledek nemění, výpis ale nákup připomene.
+- Při zrušení registrace se nově počítá i loňská oprava poměrného odpočtu.
+
 ### Úprava odpočtu DPH při změně použití a prodeji majetku
 
 - Evidence `dph` upraví odpočet z dlouhodobého majetku v dalších letech, když se změní jeho použití, když ho prodáte

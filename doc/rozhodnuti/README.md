@@ -62,6 +62,7 @@ Rozhodnutí 0001 až 0016 jsme sepsali zpětně 15. 12. 2026 podle historie Gitu
 | 0048 | 2026-12-24 | [Odpočet z nákupů před registrací k DPH](0048-2026-12-24-odpocet-pri-registraci.md) |
 | 0049 | 2026-12-24 | [Limit a úprava odpočtu u majetku](0049-2026-12-24-uprava-odpoctu.md) |
 | 0050 | 2026-12-24 | [Zrušení registrace v evidenci DPH](0050-2026-12-24-zruseni-registrace.md) |
+| 0051 | 2026-12-24 | [Vrácení odpočtu z nezaplacených nákupů](0051-2026-12-24-nezaplacene-nakupy.md) |
 
 ## Kdy zapsat rozhodnutí
 

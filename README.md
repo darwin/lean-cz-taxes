@@ -111,7 +111,7 @@ nebo zkontrolovat za **roky 2020 až 2026**.
 | [Kapitál, nájem a prodeje](doc/vstup/ostatni.md#ostatní-příjmy) | Vybrané příjmy podle § 8 až § 10 včetně cenných papírů a kryptoaktiv |
 | [Plánování](doc/nastroje.md#platební-kalendář) | Hranice, doplatky, zálohy, termíny a přenos ztráty mezi roky |
 | [Rodina a více firem](doc/propojene-scenare.md) | Kdo uplatní dítě a úroky, [ze které firmy vyplatit zisk](doc/propojene-scenare.md#ze-které-firmy-vyplatit-zisk), [fond a holding](doc/fond-a-holding.md) |
-| [Samostatné výpočty](doc/plany.md#osvč-nebo-sro) | [DPPO, odpisy, ztráty](doc/dppo.md), srovnání s OSVČ a [DPH z dokladů](doc/dph.md) včetně [kráceného odpočtu](doc/dph.md#krácený-a-poměrný-odpočet), [odpočtu při registraci](doc/dph.md#nákupy-před-registrací), [změn u majetku](doc/dph.md#změny-u-majetku), [zrušení registrace](doc/dph.md#zrušení-registrace), [přenesení daňové povinnosti](doc/dph.md#přenesení-daňové-povinnosti), [kontrolního hlášení](doc/dph.md#kontrolní-hlášení) a služeb [ze zahraničí](doc/dph.md#služby-ze-zahraničí) a [do zahraničí](doc/dph.md#služby-do-zahraničí) |
+| [Samostatné výpočty](doc/plany.md#osvč-nebo-sro) | [DPPO, odpisy, ztráty](doc/dppo.md), srovnání s OSVČ a [DPH z dokladů](doc/dph.md) včetně [kráceného odpočtu](doc/dph.md#krácený-a-poměrný-odpočet), [odpočtu při registraci](doc/dph.md#nákupy-před-registrací), [změn u majetku](doc/dph.md#změny-u-majetku), [nezaplacených nákupů](doc/dph.md#nezaplacený-nákup), [zrušení registrace](doc/dph.md#zrušení-registrace), [přenesení daňové povinnosti](doc/dph.md#přenesení-daňové-povinnosti), [kontrolního hlášení](doc/dph.md#kontrolní-hlášení) a služeb [ze zahraničí](doc/dph.md#služby-ze-zahraničí) a [do zahraničí](doc/dph.md#služby-do-zahraničí) |
 
 [Hranice modelu](doc/hranice-modelu.md) · [Výpis brokera](doc/vstup/prijmy.md#výpis-brokera) ·
 [Opce a futures](doc/kontrakty.md) · [Další příklady podle situace](examples/README.md)
@@ -145,10 +145,10 @@ Na [příkladu dílny](examples/scenare/roky-historie.md) uvidíte, jak se mezi 
 
 | Co ověřujeme | Počet | Co počítáme do přehledu |
 | --- | ---: | --- |
-| [Pravidla](doc/overeni.md#citace) | 640 | Deklarace s citací pravidla včetně konstant |
-| [Důkazy](doc/overeni.md#věty) | 419 | Veřejné věty v Leanu, z toho 251 obecných a 168 konkrétních příkladů |
-| [Citace](doc/overeni.md#citace) | 2164 | Úryvky porovnávané s e-Sbírkou včetně podmínek a výluk |
-| [Vnější případy](doc/overeni.md#přehled-a-pokrytí) | 517 | Syntetická zadání s doloženým výsledkem včetně vysvětlených odchylek |
+| [Pravidla](doc/overeni.md#citace) | 649 | Deklarace s citací pravidla včetně konstant |
+| [Důkazy](doc/overeni.md#věty) | 424 | Veřejné věty v Leanu, z toho 254 obecných a 170 konkrétních příkladů |
+| [Citace](doc/overeni.md#citace) | 2180 | Úryvky porovnávané s e-Sbírkou včetně podmínek a výluk |
+| [Vnější případy](doc/overeni.md#přehled-a-pokrytí) | 535 | Syntetická zadání s doloženým výsledkem včetně vysvětlených odchylek |
 
 <!-- rozsah:konec -->
 

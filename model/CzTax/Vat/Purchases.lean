@@ -132,6 +132,12 @@ structure Purchase where
   held : Option Held := none
   /-- Splatny dluh vcetne dane ke dni zruseni registrace, kdyz kvuli nemu dluznik odpocet snizuje. -/
   debt : Rat := 0
+  /-- Den vzniku naroku na odpocet dane, kterou uctoval dodavatel. -/
+  arisen : Option PlainDate := none
+  /-- Cela dan na vstupu, ke ktere patri zaklad dokladu. -/
+  inputTax : Rat := 0
+  /-- Cena vcetne dane podle splatnosti. -/
+  parts : List Pohledavky.Part := []
 
 /-- Koeficient, kterym platce nakup kratil naposledy pred letosnim dorovnanim. Loni pouzity vyporadaci koeficient je letos
 zalohovy, starsi musi uvest vstup.
@@ -191,19 +197,23 @@ structure Closing where
   details : Json
 
 /-- § 79a a § 79e: o kolik se odpocet z nakupu snizi. U dlouhodobeho majetku vychazi z dane na vstupu a puvodniho ukazatele
-stejne jako pri prodeji. -/
-def Purchase.closing (p : Purchase) (r : Regime) (k : Reduction) : Option Closing := do
+stejne jako pri prodeji. `missing` je odpocet, ktery uz snizil dluh po lhute podle § 74b, a `overdue` splatny dluh, u ktereho
+lhuta jeste bezi. -/
+def Purchase.closing (p : Purchase) (r : Regime) (k : Reduction) (missing overdue : Rat) : Option Closing := do
   let ended ← r.ended
   let coefficient := if p.aligns then k.final else p.coefficient r.year k
-  let claimed := cents ((p.used + p.revisedBefore + if p.opened.isSome then 0 else p.revised) * coefficient / 100)
+  let whole := cents ((p.used + p.revisedBefore + if p.opened.isSome then 0 else p.revised) * coefficient / 100)
+  let claimed := whole - missing
+  let kept := if whole == 0 then 1 else claimed / whole
+  let owed := p.debt + overdue
   let asset := p.asset.filter fun x => x.ended.isNone && !x.repair && x.origin.deductible
-  guard (p.held.isSome || p.debt > 0 || asset.isSome)
+  guard (p.held.isSome || owed > 0 || asset.isSome)
   let (kind, base, holding) : String × Rat × Option Majetek.Holding := match p.held, asset with
     | some h, _ => (if h.small then "vUzivani" else "zasoby", cents (claimed * h.share), some (if h.small then .small p.date else .stock))
-    | none, some x => ("majetek", cents (x.tax * x.origin.indicator coefficient / 100), some (.capital x.immovable x.acquired))
+    | none, some x => ("majetek", cents (x.tax * x.origin.indicator coefficient / 100 * kept), some (.capital x.immovable x.acquired))
     | none, none => ("dluh", claimed, none)
   let tax := if r.succeeded then 0 else cents ((holding.map (Majetek.closing base ended)).getD 0)
-  let debt := if p.debt > 0 then cents (Majetek.unpaid p.debt p.rate (max 0 (claimed - tax))) else 0
+  let debt := if owed > 0 then cents (Majetek.unpaid owed p.rate (max 0 (claimed - tax))) else 0
   let years := (asset.toList.filter fun _ => p.held.isNone).flatMap fun x =>
     [("zbyvaLet", toJson (Majetek.remaining x.immovable x.acquired r.year)), ("lhutaLet", toJson (Majetek.span x.immovable))]
   let months := (p.held.toList.filter (·.small)).map fun _ => ("mesicu", toJson (Majetek.idleMonths p.date ended))
@@ -242,8 +252,11 @@ def openingKeys := ["zbyvaKRegistraci"]
 /-- Stav nakupu ke dni zruseni registrace. -/
 def closingKeys := ["zbyvaKeZruseni", "vUzivani", "dluhKeZruseni"]
 
+/-- Splatnost ceny, od ktere bezi lhuta pro snizeni odpoctu. -/
+def dueKeys := ["splatnost", "splatky"]
+
 def purchaseKeys := ["id", "datum", "vystaveno", "doruceno", "zaklad", "dan", "sazba", "ucel",
-  "uplatneni", "zaplaceno", "majetek", "puvodneCtvrtletne", "dodavatel", "urcite", "platby", "dic", "cisloDokladu", "dodavatelPlatce"] ++ useKeys ++ carKeys ++ assetKeys ++ openingKeys ++ closingKeys ++ crossKeys ++ reverseKeys
+  "uplatneni", "zaplaceno", "majetek", "puvodneCtvrtletne", "dodavatel", "urcite", "platby", "dic", "cisloDokladu", "dodavatelPlatce"] ++ useKeys ++ carKeys ++ assetKeys ++ openingKeys ++ closingKeys ++ dueKeys ++ crossKeys ++ reverseKeys
 
 /-- Nakup, u ktereho dan nepriznava dodavatel, pred tim, nez vime, kdo ji priznava za prijemce. -/
 structure Incoming where
@@ -278,13 +291,40 @@ def purchaseOffered (a : InputObj) : Except String (Option Offered) := do
   let key := paperKey true (← czechVatId a) (← documentNumber a) (← requiredText a "id")
   return some ⟨key, r, ← requiredMoney a "zaklad"⟩
 
+/-- Platby za tuzemsky doklad: cela cena v jediny den, nebo seznam uhrad. -/
+private def payments (a : InputObj) (total : Rat) : Except String (List (PlainDate × Rat)) := do
+  if let some date := ← optionalDate a "zaplaceno" then
+    if given a "platby" then throw s!"{a.path}.platby: zadejte jen zaplaceno, nebo seznam plateb"
+    return [(date, total)]
+  let rows ← (← a.entries "platby" ["datum", "castka"]).mapM fun x => do
+    let value ← requiredMoney x "castka"
+    if value == 0 then throw s!"{x.path}.castka: uveďte kladnou částku"
+    return (← requiredDate x "datum", value)
+  if (rows.map (·.2)).sum > total then
+    throw s!"{a.path}.platby: platby převyšují cenu. Uveďte původně sjednanou cenu a její snížení zapište do oprav"
+  return rows
+
+/-- Casti ceny podle splatnosti od nejstarsi. -/
+private def dueParts (a : InputObj) (total : Rat) : Except String (List Pohledavky.Part) := do
+  if given a "splatnost" then
+    if given a "splatky" then throw s!"{a.path}.splatky: zadejte jen splatnost, nebo seznam splátek"
+    return [⟨← requiredDate a "splatnost", 0, total⟩]
+  let rows ← (← a.entries "splatky" ["datum", "castka"]).mapM fun x => do
+    let value ← requiredMoney x "castka"
+    if value == 0 then throw s!"{x.path}.castka: uveďte kladnou částku"
+    return (← requiredDate x "datum", value)
+  if rows.isEmpty then return []
+  if (rows.map (·.2)).sum != total then throw s!"{a.path}.splatky: součet splátek se liší od ceny včetně daně"
+  return ((rows.mergeSort fun x y => day x.1 ≤ day y.1).foldl (init := (([] : List Pohledavky.Part), (0 : Rat)))
+    fun (done, before) (due, amount) => (done ++ [⟨due, before, amount⟩], before + amount)).1
+
 /-- § 92a odst. 1: v preneseni vznika dan prijemci jen ke dni uskutecneni. -/
 private def assumed (a : InputObj) (date : PlainDate) (r : Reverse) : Except String Incoming := do
   if (← centAmount a "dan") != 0 then
     throw s!"{a.path}.dan: daň přiznává odběratel a dodavatel ji účtovat neměl. Vyžádejte si opravený doklad"
   let value ← requiredMoney a "zaklad"
   let service : Service := { date, value, rate := ← rate date a, number := ← documentNumber a }
-  let paid := (← optionalDate a "zaplaceno").toList.map (·, value)
+  let paid ← payments a value
   return { scope := some .assumed, place := none, unidentified := false, partner := ← czechVatId a, reverse := some r
            terms := ⟨service, paid, (paid.map (·.2)).sum, none, none, []⟩ }
 
@@ -292,7 +332,7 @@ private def assumed (a : InputObj) (date : PlainDate) (r : Reverse) : Except Str
 def incoming (payer ended : Option PlainDate) (offered : List Offered) (a : InputObj) : Except String Source := do
   let origin ← supplier a
   if origin == .domestic then
-    forbid a (["urcite", "platby"] ++ crossKeys) "pole patří jen k dodavateli neusazenému v tuzemsku"
+    forbid a ("urcite" :: crossKeys) "pole patří jen k dodavateli neusazenému v tuzemsku"
     let some own ← purchaseOffered a | return .supplier none
     let date ← requiredDate a "datum"
     let r := own.reverse.settle (active (standing payer ended date) date) offered own.key
@@ -546,6 +586,7 @@ private def heldOf (r : Regime) (a : InputObj) (d : PlainDate) (capital : Bool) 
     if left ≤ 0 || basis - moved < left then
       throw s!"{a.path}.zbyvaKeZruseni: zbytek je nulový nebo převyšuje základ, ze kterého odpočet pochází"
     pure (some { share := left / basis, small := ← flag a "vUzivani" })
+  if dueKeys.any (given a) then forbid a ["dluhKeZruseni"] "dluh spočítáme ze splatnosti a plateb, pole vynechte"
   if !given a "dluhKeZruseni" then return (held, 0)
   if !charged then throw s!"{a.path}.dluhKeZruseni: neuhrazený nákup počítáme jen tam, kde daň účtoval dodavatel"
   if r.year < 2022 then throw s!"{a.path}.dluhKeZruseni: snížení odpočtu z neuhrazených nákupů počítáme od roku 2022"
@@ -614,6 +655,9 @@ private def useJson (use : Use) (revised : Option Amount) : List (String × Json
     [("pomer", Json.mkObj [("uplatneny", toJson use.estimate), ("skutecny", toJson use.actual),
       ("oprava", money ((revised.map (·.tax)).getD 0))])]
 
+private def paymentsJson (paid : List (PlainDate × Rat)) : String × Json :=
+  ("platby", toJson (paid.map fun (d, v) => Json.mkObj [("datum", toJson (toString d)), ("castka", money v)]))
+
 private def purchaseJson (p : Purchase) (purpose status : String) (issued doc paid : Option PlainDate)
     (first : Option Period) : List (String × Json) :=
   let cost := p.amount.gross - p.entitlement
@@ -623,7 +667,7 @@ private def purchaseJson (p : Purchase) (purpose status : String) (issued doc pa
     ("zbyva", money (p.entitlement - p.used)), ("nejdrive", toJson (first.map fun x => Json.mkObj (periodFields x))),
     ("kUplatneni", money (if status == "kUplatneni" then p.entitlement - p.used else 0)),
     ("porizovaciCena", money (if p.capital then cost else 0)), ("vydaj", money (if p.capital then 0 else cost)),
-    ("zaplaceno", dateJson paid), ("uplatneni", toJson ((p.entries.filter fun r => r.input && r.scope != .revision).map recordJson))] ++
+    ("zaplaceno", dateJson paid)] ++ (if p.assessed.isSome || paid.isSome || p.payments.isEmpty then [] else [paymentsJson p.payments]) ++ [("uplatneni", toJson ((p.entries.filter fun r => r.input && r.scope != .revision).map recordJson))] ++
     identityJson p.number p.partner
 
 /-- Kdyz se preneseni nepouzije, ma dan na dokladu platce a nema ji neplatce. -/
@@ -662,12 +706,16 @@ def domesticPurchase (r : Regime) (start : Option PlainDate) (atDate : PlainDate
   let ready ← readyDay a d
   let limited (tax : Rat) := if car then Majetek.carTax d (ready.getD d) tax earlier else tax
   let paid ← optionalDate a "zaplaceno"
+  let paidBy ← payments a amount.gross
+  let parts ← dueParts a amount.gross
+  let arisen := later d (start.getD d)
   -- Narok noveho platce posuzujeme ke dni registrace.
   if let some o := ← openingOf r start a d doc ready use capital amount.base (limited (entitlement start (start.getD d) use.deductible computed tax)) then
     let year := o.start.year.toInt
     let result : Purchase := {
       id, date := d, rate := n, amount, entitlement := o.tax, used := o.tax, capital, number, partner, paper
-      payments := paid.toList.map (·, amount.gross), details := .null, under := transfer.bind (·.under d), reduced := use.reduced
+      payments := paidBy, details := .null, under := transfer.bind (·.under d), reduced := use.reduced
+      arisen := some arisen, inputTax := o.whole, parts
       revised := if year == r.year then o.tax else 0
       entries := if o.tax == 0 then [] else [{
         date := o.start, rate := n, amount := ⟨0, o.tax⟩, source := "registrace", id, input := true, scope := .revision
@@ -714,7 +762,7 @@ def domesticPurchase (r : Regime) (start : Option PlainDate) (atDate : PlainDate
   let revised ← revision r a use capital claims (claimed == approved) [whole]
   let result : Purchase := {
     id, date := d, rate := n, amount, entitlement := approved, used := claimed, capital
-    payments := paid.toList.map (·, amount.gross), details := .null, number, partner, paper
+    payments := paidBy, details := .null, number, partner, paper, arisen := some arisen, inputTax := whole.tax, parts
     entries := records ++ revised.toList.map (revisionRecord r id n use)
     under := transfer.bind (·.under d), reduced := use.reduced, proportional := use.estimate != 100 || revised.isSome
     asset := ← assetOf r start a d use capital (limited (entitlement start d true computed amount.tax)) claimed
@@ -858,7 +906,7 @@ def servicePurchase (r : Regime) (who : Identity) (a : InputObj) (x : Incoming) 
   let details := purchaseJson result use.purpose status issued doc paid first ++ [
     ("lhuta", .null), ("posledniMesic", last false), ("posledniCtvrtleti", last true),
     ("neodpoctenaDan", money (result.amount.tax - approved)), ("udalosti", toJson taxes),
-    ("platby", toJson (x.terms.payments.map fun (d, v) => Json.mkObj [("datum", toJson (toString d)), ("castka", money v)]))] ++ useJson use revised ++
+    paymentsJson x.terms.payments] ++ useJson use revised ++
     (x.place.elim [] fun site => [("dodavatel", a.field "dodavatel" .null), ("plneni", a.field "plneni" .null),
       ("mistoPlneni", toJson (territoryCode site))]) ++ reverseJson x.reverse supply ++ x.terms.currencyFields x.terms.service.value
   return { result with details := Json.mkObj details }

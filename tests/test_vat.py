@@ -640,7 +640,6 @@ class VatTests(unittest.TestCase):
                  ({"nakupy": [service(dodavatel="irsky")]}, "registrovanyVEu"),
                  ({"nakupy": [purchase(plneni="sluzbaPodleOdberatele")]}, "neusazenému v tuzemsku"),
                  ({"nakupy": [purchase(dodavatel="tuzemsky", urcite=True)]}, "neusazenému v tuzemsku"),
-                 ({"nakupy": [purchase(platby=[])]}, "neusazenému v tuzemsku"),
                  ({"nakupy": [service()], "identifikovanaOd": "2026-05-13"}, "už od 2026-05-12"),
                  ({"nakupy": [service()], "identifikovanaOd": "2026-05-01", "platceOd": "2026-05-01"}, "už jde o plátce"),
                  ({"nakupy": [service(misto="tuzemsko")]}, "plyne ze sídla"),
@@ -2147,6 +2146,178 @@ class ClosingTests(AssetCase):
                                 (dict(zruseniBezSnizeni=True), "doplňuje platceDo"), (dict(nakupy=[self.stored()]), "doplňte platceDo")):
             with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
                 vat(**{"platceOd": "2020-01-01", **fields})
+
+
+class OverdueTests(AssetCase):
+    """§ 74b odst. 3 a 4: odpocet z nezaplaceneho nakupu, radky 34 a 40 priznani a priznak P v kontrolnim hlaseni."""
+
+    def bought(self, day="2026-01-10", due="2026-01-31", used=21000, **fields):
+        """Nakup za 121 000 Kc. Odpocet z minulych let uplatnil mesicni platce."""
+        row = bill("dluh", day, 100000, splatnost=due, **fields)
+        old = {} if day[:4] == "2026" else {"ctvrtletne": False}
+        return {**row, "uplatneni": [claim(day, used, **old)], **{k: v for k, v in fields.items() if k == "uplatneni"}}
+
+    def paid(self, *rows):
+        return [{"datum": day, "castka": value} for day, value in rows]
+
+    def found(self, *purchases, **fields):
+        """Zmeny odpoctu z dluhu podle dne. Radek 34 je opakem zmeny odpoctu v priznani."""
+        result = self.adjusted(*purchases, **fields)
+        for period in result["priznani"]:
+            rows = [d for n in ("40", "41", "45") for d in period["radky"].get(n, {"doklady": []})["doklady"] if d["druh"] == "neuhrazeno"]
+            if not any(d.get("kraceny") for d in rows) and "53" not in period["radky"]:
+                expected = -sum(d["dan"] for d in rows)
+                self.assertLessEqual(abs(period["radky"].get("34", {"opravaOdpoctu": 0})["opravaOdpoctu"] - expected), Decimal("0.5"))
+        return {x["datum"]: x["odpocet"] for x in result["nakupy"][0]["neuhrazeno"]["zmeny"]}
+
+    def test_deadline(self):
+        """Lhuta konci sestym mesicem po mesici splatnosti, u naroku od roku 2027 tretim. Starsi narok se nevraci."""
+        for due, last in (("2026-01-01", "2026-07-31"), ("2026-01-31", "2026-07-31"), ("2026-02-01", "2026-08-31")):
+            with self.subTest(due=due):
+                self.assertEqual(self.found(self.bought(due=due)), {last: -21000})
+                self.assertEqual(self.found(self.bought(due=due, zaplaceno=last)), {})
+        self.assertEqual(self.found(self.bought("2024-12-20", "2025-10-31", puvodneCtvrtletne=False)), {})
+        for day, expected in (("2026-12-20", {"2027-07-31": -21000}), ("2027-01-10", {"2027-04-30": -21000})):
+            with self.subTest(day=day):
+                row = bill("dluh", day, 100000, splatnost="2027-01-26")
+                if day[:4] == "2026":
+                    row["uplatneni"][0]["ctvrtletne"] = False
+                self.assertEqual(self.found(row, year=2027), expected)
+
+    def test_quarter(self):
+        """Ctvrtletni platce snizeni neuvede jen pri uplnem zaplaceni do konce ctvrtleti."""
+        quarterly = dict(ctvrtletne=True, minulyObrat=1000000, pokracovani=True)
+        for day, value, expected in (("2026-09-30", 121000, {}), ("2026-10-01", 121000, {"2026-07-31": -21000, "2026-10-01": 21000}),
+                                     ("2026-09-30", 60500, {"2026-07-31": -21000, "2026-09-30": 10500})):
+            with self.subTest(day=day, value=value):
+                self.assertEqual(self.found(self.bought(platby=self.paid((day, value))), **quarterly), expected)
+
+    def test_parts(self):
+        """Castecna uhrada, splatky s vlastni splatnosti a pozastavka."""
+        part = self.bought(platby=self.paid(("2026-05-31", 60000), ("2026-09-10", 30500), ("2026-11-10", 30500)))
+        changes = self.found(part)
+        self.assertEqual(changes, {"2026-07-31": Decimal("-10586.78"), "2026-09-10": Decimal("5293.39"), "2026-11-10": Decimal("5293.39")})
+        retained = without(self.bought(zaplaceno=None, splatky=self.paid(("2026-01-31", 108900), ("2028-01-31", 12100))), "splatnost", "zaplaceno")
+        self.assertEqual(self.found(retained), {"2026-07-31": -18900})
+        self.assertEqual(self.found({**retained, "platby": self.paid(("2026-03-01", 108900))}), {})
+        monthly = {**retained, "splatky": self.paid(("2026-02-28", 60500), ("2026-01-31", 60500)), "platby": self.paid(("2026-03-01", 60500))}
+        self.assertEqual(self.found(monthly), {"2026-08-31": -10500})
+
+    def test_across_years(self):
+        """Stav dluhu se prenasi pres prelom roku podle skutecnych plateb."""
+        for paid, expected in (((), {}), ((("2026-03-10", 121000),), {"2026-03-10": 21000}), ((("2025-12-31", 121000),), {}),
+                               ((("2025-12-31", 60500), ("2026-03-10", 60500)), {"2026-03-10": 10500})):
+            with self.subTest(paid=paid):
+                self.assertEqual(self.found(self.bought("2025-02-01", "2025-02-25", platby=self.paid(*paid))), expected)
+
+    def test_late_claim(self):
+        """Odpocet uplatneny az po lhute se v tomtez priznani zase snizi, zaplaceni ho pak obnovi."""
+        late = self.bought(uplatneni=[claim("2026-09-10", 21000)], zaplaceno="2026-11-10")
+        result = self.adjusted(late)
+        self.assertEqual([x["odpocet"] for x in result["priznani"]], [0] * 10 + [21000, 0])
+        self.assertEqual(self.found(late), {"2026-09-30": -21000, "2026-11-10": 21000})
+
+    def test_partial_use(self):
+        """Pomerny a kraceny odpocet se vraci v uplatnene vysi, rocni oprava ani vyporadani dluh neobejdou."""
+        share = self.bought(used=10500, pomer=50, skutecnyPomer=70)
+        self.assertEqual(self.found(share), {"2026-07-31": -10500, "2026-12-31": -4200})
+        result = self.adjusted(share)
+        self.assertEqual((sum(x["odpocet"] for x in result["priznani"]), result["priznani"][-1]["radky"]["34"]), (0, {"opravaOdpoctu": 4200}))
+        sales = [sale("dane", "2026-03-10", 700000), without(sale("byty", "2026-03-10", 300000, rezim="osvobozenoObrat"), "sazba")]
+        cut = self.adjusted(self.bought(ucel="kraceny"), prodeje=sales, zalohovyKoeficient=50)
+        returned = {p["do"]: p["radky"]["34"]["opravaOdpoctu"] for p in cut["priznani"] if "34" in p["radky"]}
+        self.assertEqual((returned, sum(p["odpocet"] for p in cut["priznani"])), ({"2026-07-31": 10500, "2026-12-31": 4200}, 0))
+        self.assertEqual(cut["neuhrazeneNakupy"]["snizeni"], 14700)
+
+    def test_discount(self):
+        """Sleva po lhute snizi odpocet podle § 74 a o stejnou cast zmensi vraceny odpocet."""
+        reduction = dict(correction("s", "sleva", "2026-09-20", zaklad=10000), puvodni="dluh", usili="2026-09-20", doruceno="2026-09-20")
+        row = self.bought(platby=self.paid(("2026-10-15", 108900)))
+        self.assertEqual(self.found(row, opravy=[reduction]), {"2026-07-31": -21000, "2026-09-20": 2100, "2026-10-15": 18900})
+        result = self.adjusted(row, opravy=[reduction])
+        self.assertEqual(sum(x["odpocet"] for x in result["priznani"]), 18900)
+        september = next(x for x in result["kontrolniHlaseni"] if x["do"] == "2026-09-30")["casti"]["B2"]
+        self.assertEqual([(x.get("priznak"), x["den"], x["celkem"]) for x in september], [(None, "2026-09-20", -12100), ("P", "2026-01-10", 12100)])
+
+    def test_statement(self):
+        """Oprava ma v hlaseni vlastni radek i pod hranici 10 000 Kc a puvodni den a cislo dokladu."""
+        small = bill("maly", "2026-01-10", 1000, splatnost="2026-01-31")
+        result = self.adjusted(small)
+        self.assertEqual(result["kontrolniHlaseni"][0]["casti"], {"B3": result["kontrolniHlaseni"][0]["casti"]["B3"]})
+        row = result["kontrolniHlaseni"][1]["casti"]["B2"][0]
+        self.assertEqual((row["priznak"], row["den"], row["cisloDokladu"], row["celkem"]), ("P", "2026-01-10", "maly", -1210))
+
+    def test_registration(self):
+        """Dluh po lhute snizi odpocet pri registraci uz v prvnim priznani, oboji na radku 45."""
+        before = without(self.bought("2025-06-10", "2025-06-30", zbyvaKRegistraci=100000, platby=self.paid(("2026-05-10", 121000))), "uplatneni", "puvodneCtvrtletne")
+        result = vat(platceOd="2026-02-01", nakupy=[before])
+        rows = {p["do"]: (p["radky"].get("34", {}).get("opravaOdpoctu"), p["odpocet"]) for p in result["priznani"]}
+        self.assertEqual({k: v for k, v in rows.items() if v != (None, 0)}, {"2026-02-28": (21000, 0), "2026-05-31": (-21000, 21000)})
+        self.assertEqual([x["radek"] for x in result["nakupy"][0]["neuhrazeno"]["zmeny"]], [45, 45])
+
+    def test_closing(self):
+        """Pri zruseni registrace se dluh po lhute nevraci podruhe a mladsi splatny dluh spocitaji splatnost a platby."""
+        def back(row, end="2026-08-20", **fields):
+            result = self.adjusted({**row, **fields}, platceDo=end)
+            return sum(p["odpocet"] for p in result["priznani"]), result["nakupy"][0].get("zruseni", {})
+        self.assertEqual(back(self.bought())[0], 0)
+        total, closing = back(self.bought(), zbyvaKeZruseni=100000)
+        self.assertEqual((total, closing["odpocet"], closing["snizeni"], closing["zDluhu"]), (0, 0, 0, 0))
+        half = self.bought(platby=self.paid(("2026-03-10", 60500)), zbyvaKeZruseni=100000)
+        total, closing = back(half)
+        self.assertEqual((total, closing["snizeni"]), (0, 10500))
+        total, closing = back(self.bought(due="2026-03-31"))
+        self.assertEqual((total, closing["snizeni"], closing["zDluhu"]), (0, 0, 21000))
+        self.assertEqual(back(self.bought(due="2026-08-21"))[0], 21000)
+
+    def test_money(self):
+        """Dilci uhrady deli vydaj mezi roky, vraceni odpoctu naklady ani vydaje nemeni."""
+        rows = [("2025-12-10", 60500), ("2026-02-10", 60500)]
+        source = self.bought("2025-11-10", "2025-12-10", platby=self.paid(*rows))
+        spent = [self.adjusted({**source, "uplatneni": [claim("2025-11-10", 21000, ctvrtletne=False)]}, year=y)["penize"] for y in (2025, 2026)]
+        self.assertEqual([(x["vydaje"], x["uhrazenoDodavatelum"], x["naklady"]) for x in spent], [(50000, 60500, 100000), (50000, 60500, 0)])
+        unpaid = self.adjusted(self.bought())["penize"]
+        self.assertEqual((unpaid["naklady"], unpaid["vydaje"]), (100000, 0))
+
+    def test_undated(self):
+        """Bez splatnosti a zaplaceni vypocet upozorni jen na nakupy, u kterych uz lhuta mohla skoncit."""
+        rows = [without({**self.bought(day), "id": name}, "splatnost") for name, day in (("leden", "2026-01-10"), ("cerven", "2026-06-10"), ("cervenec", "2026-07-10"))]
+        result = self.adjusted(*rows, {**rows[0], "id": "uhrazeny", "zaplaceno": "2026-02-01"})
+        self.assertEqual(result["neuhrazeneNakupy"], {"snizeni": 0, "zvyseni": 0, "bezSplatnosti": ["leden", "cerven"]})
+
+    def test_inputs(self):
+        row = self.bought()
+        for fields, message in (
+                ({"splatky": self.paid(("2026-01-31", 121000))}, "jen splatnost, nebo seznam"),
+                ({"zaplaceno": "2026-02-01", "platby": self.paid(("2026-02-01", 1))}, "jen zaplaceno, nebo seznam"),
+                ({"platby": self.paid(("2026-02-01", 121001))}, "platby převyšují cenu"),
+                ({"platby": self.paid(("2026-02-01", 0))}, "kladnou částku"),
+                ({"vyuziti": [{"od": "2026-03-01", "ucel": "bezNaroku"}]}, "se změnou jeho použití")):
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                self.adjusted({**row, **fields})
+        with self.assertRaisesRegex(ValueError, "součet splátek"):
+            self.adjusted({**without(row, "splatnost"), "splatky": self.paid(("2026-01-31", 1000))})
+        with self.assertRaisesRegex(ValueError, "dluh spočítáme ze splatnosti"):
+            self.adjusted({**row, "dluhKeZruseni": 1000}, platceDo="2026-05-24")
+        raised = dict(correction("z", "zvyseni", "2026-03-20", zaklad=1000), puvodni="dluh")
+        with self.assertRaisesRegex(ValueError, "zvýšením ceny nepočítáme"):
+            self.adjusted(row, opravy=[raised])
+
+    def test_printer_example(self):
+        """Tabulka v prikladu tiskarny: vraceny a obnoveny odpocet podle dne uhrady."""
+        path = ROOT / "examples/scenare/dph-nezaplaceny-nakup.md"
+        found = json.loads(subprocess.check_output([ROOT / "berne", "dph", path, "--json"], text=True))["varianty"]
+        rows = [{x["datum"]: x["odpocet"] for x in v["nakupy"][0]["neuhrazeno"]["zmeny"]} for v in found]
+        self.assertEqual(rows, [{}, {"2026-07-31": -21000, "2026-09-15": 21000}, {"2026-07-31": -10500, "2026-11-10": 10500}, {"2026-07-31": -21000}])
+        self.assertEqual(found[1]["priznani"][6]["lhuta"]["den"], "2026-08-25")
+        self.assertEqual(found[1]["nakupy"][0]["neuhrazeno"]["zmeny"][1]["nejpozdeji"], "2028-12-31")
+
+    def test_reverse_charge(self):
+        """Dan, kterou priznal odberatel sam, se kvuli dluhu nevraci."""
+        abroad = service(splatnost="2026-05-31", uplatneni=[claim("2026-05-12", 2100)])
+        result = self.adjusted(abroad)
+        self.assertNotIn("neuhrazeno", result["nakupy"][0])
+        self.assertNotIn("neuhrazeneNakupy", result)
 
 
 if __name__ == "__main__":

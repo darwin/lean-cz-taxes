@@ -10,8 +10,8 @@ from scenario_values import KEY
 
 
 TABLES = tuple(name for name in COLUMNS if name not in PARENTS and name not in BROKER_TABLES)
-# Seznamy uvnitr dokladu, ktere lze zapsat pojmenovanymi radky. Rocni casti nemaji vlastni tabulku CSV.
-NESTED = {"prodeje": ("platby", "rocniCasti"), "nakupy": ("platby", "uplatneni", "vyuziti", "rocniCasti")}
+# Seznamy uvnitr dokladu, ktere lze zapsat pojmenovanymi radky. Rocni casti a splatky nemaji vlastni tabulku CSV.
+NESTED = {"prodeje": ("platby", "rocniCasti"), "nakupy": ("platby", "uplatneni", "vyuziti", "splatky", "rocniCasti")}
 ROW = re.compile(rf"((?:{KEY}\.)?dph\.({'|'.join(TABLES)}))\.({KEY})(?:\.({KEY})(?:\.({KEY}))?)?")
 
 
@@ -155,13 +155,15 @@ def status_lines(vat):
     if who := vat.get("identifikovanaOsoba"):
         lines.append(f"Identifikovaná osoba od {who['od']}" + (f" do {who['do']}" if who["do"] else "") +
                      (f", přihláška do {who['prihlaskaDo']}" if who["prihlaskaDo"] else ""))
-    return lines + opening_lines(vat) + reduction_lines(vat) + adjustment_lines(vat) + closing_lines(vat) + transfer_lines(vat) + report_lines(vat) + statement_lines(vat) + [f"{kind} {entry['id']} · {entry['predpoklad']}" for kind, _, entry in assumed(vat)]
+    return lines + opening_lines(vat) + reduction_lines(vat) + adjustment_lines(vat) + overdue_lines(vat) + closing_lines(vat) + transfer_lines(vat) + report_lines(vat) + statement_lines(vat) + [f"{kind} {entry['id']} · {entry['predpoklad']}" for kind, _, entry in assumed(vat)]
 
 
 def reduced_row(number, row):
-    """Radky 51 az 53 a 60, ktere nevznikaji z jednotlivych dokladu."""
+    """Radky 34, 51 az 53 a 60, ktere nevznikaji z jednotlivych dokladu."""
     if number == 51:
         return f"mimo koeficient  s nárokem {display(row['sNarokem'])} Kč  bez nároku {display(row['bezNaroku'])} Kč"
+    if number == 34:
+        return f"oprava odpočtu z nezaplacených nákupů {display(row['opravaOdpoctu'])} Kč, údaj výslednou daň nemění"
     if number == 52:
         return f"krácený odpočet {display(row['odpocet'])} Kč z {display(row['kraceny'])} Kč, koeficient {row['koeficient']} %"
     if number == 60:
@@ -207,6 +209,20 @@ def adjustment_lines(vat):
             whole = "za všechny zbývající roky" if change["jednorazova"] else "za rok"
             lines.append(f"Nákup {entry['id']} · úprava odpočtu {whole} {display(change['castka'])} Kč, "
                          f"zbývá {change['zbyvaLet']} z {change['lhutaLet']} let")
+    return lines
+
+
+def overdue_lines(vat):
+    """Odpocet vraceny a obnoveny podle placeni a nakupy, u kterych bez splatnosti nejde vraceni posoudit."""
+    lines = []
+    for entry in vat["nakupy"]:
+        for change in entry.get("neuhrazeno", {}).get("zmeny", []):
+            amount = f"{display(abs(change['odpocet']))} Kč" + (" před krácením" if change.get("kraceny") else "")
+            lines.append(f"Nákup {entry['id']} · {change['datum']} " + (
+                f"zvýšení odpočtu po zaplacení {amount}, nejpozději do {change['nejpozdeji']}" if change["odpocet"] > 0
+                else f"snížení odpočtu kvůli nezaplacené ceně {amount}"))
+    if undated := vat.get("neuhrazeneNakupy", {}).get("bezSplatnosti"):
+        lines.append(f"Bez údajů zaplaceno a splatnost nepoznáme, zda se odpočet vrací: {', '.join(undated)}")
     return lines
 
 
@@ -270,7 +286,10 @@ def assumption_notices(vat, prefix=""):
     return [dict(id="dph." + ("dodavatel" if field.endswith(".dodavatel") else "mistoPlneni"), druh="predpoklad",
                  pole=prefix + field, zprava=entry["predpoklad"]) for _, field, entry in assumed(vat)] + [
         dict(id="dph.pravnickaOsoba", druh="predpoklad", pole=prefix + "dph.pravnickaOsoba", zprava=report["predpoklad"])
-        for report in [r for r in vat.get("kontrolniHlaseni", []) if "predpoklad" in r][:1]]
+        for report in [r for r in vat.get("kontrolniHlaseni", []) if "predpoklad" in r][:1]] + [
+        dict(id="dph.splatnost", druh="predpoklad", pole=f"{prefix}dph.nakupy.{name}.splatnost",
+             zprava="Nákup počítáme jako včas zaplacený. Doplňte zaplaceno, nebo splatnost. Dlužník odpočet po lhůtě vrací.")
+        for name in vat.get("neuhrazeneNakupy", {}).get("bezSplatnosti", [])]
 
 
 def checked(data, purpose, notes, skipped=()):

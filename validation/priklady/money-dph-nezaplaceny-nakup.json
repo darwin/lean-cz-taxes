@@ -1,0 +1,24 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Money.cz, návod Správné propsání opravy odpočteného DPH",
+    "url": "https://money.cz/navod/spravne-propsani-opravy-odpocteneho-dph/"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "snizeni": {"nazev": "Snížení odpočtu", "model": "nakupy[0].neuhrazeno.zmeny[0].odpocet"},
+    "denSnizeni": {"nazev": "Den snížení odpočtu", "model": "nakupy[0].neuhrazeno.zmeny[0].datum"},
+    "zvyseni": {"nazev": "Zvýšení odpočtu po úhradě", "model": "nakupy[0].neuhrazeno.zmeny[1].odpocet"}
+  },
+  "priklady": [
+    {
+      "nazev": "Úhrada části po snížení odpočtu",
+      "popis": "Zdroj uvádí cenu včetně daně, splatnost, uhrazenou část i měsíce. Den plnění a den úhrady jsou zvolené.",
+      "obdobi": 2025,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2025,
+      "vstup": {"rok": 2025, "platceOd": "2020-01-01", "nakupy": [{"id": "faktura", "datum": "2025-01-01", "doruceno": "2025-01-01", "sazba": 21, "zaklad": 100000, "dan": 21000, "ucel": "plny", "uplatneni": [{"obdobi": "2025-01-01", "castka": 21000}], "splatnost": "2025-01-01", "platby": [{"datum": "2025-08-15", "castka": 72600}]}]},
+      "hodnoty": {"denSnizeni": "2025-07-31", "snizeni": -21000, "zvyseni": 12600}
+    }
+  ]
+}

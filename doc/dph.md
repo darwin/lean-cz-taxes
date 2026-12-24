@@ -2,8 +2,8 @@
 
 [Ukázka evidence](../examples/dph.json) · [Dvě ceny stejné služby](../examples/scenare/dph.md) · [Software ze zahraničí](#služby-ze-zahraničí) · [Zakázka pro firmu z EU](#služby-do-zahraničí) ·
 [Krácený a poměrný odpočet](#krácený-a-poměrný-odpočet) · [Nákupy před registrací](#nákupy-před-registrací) · [Automobil s limitem odpočtu](#automobil-s-limitem-odpočtu) · [Změny u majetku](#změny-u-majetku) ·
-[Zboží použité jinak](#zboží-použité-jinak) · [Zrušení registrace](#zrušení-registrace) · [Stavební práce mezi plátci](#přenesení-daňové-povinnosti) · [Kontrolní hlášení](#kontrolní-hlášení) ·
-[Hranice modelu](hranice-modelu.md#obrat-pro-registraci-k-dph)
+[Zboží použité jinak](#zboží-použité-jinak) · [Nezaplacený nákup](#nezaplacený-nákup) · [Zrušení registrace](#zrušení-registrace) · [Stavební práce mezi plátci](#přenesení-daňové-povinnosti) ·
+[Kontrolní hlášení](#kontrolní-hlášení) · [Hranice modelu](hranice-modelu.md#obrat-pro-registraci-k-dph)
 
 <!-- overit -->
 ```bash
@@ -248,7 +248,8 @@ U nákupu uveďte `id`, den vzniku povinnosti dodavatele `datum`, `zaklad`, `saz
 [další oddíl](#krácený-a-poměrný-odpočet).
 Dárek s pořizovací cenou do 500 Kč bez daně a obchodní vzorek mají odpočet, i když jde o reprezentaci
 (§ 13 odst. 7 písm. c). Zadejte u nich `plny`.
-Dále lze uvést `vystaveno`, `doruceno`, `zaplaceno` a příznak pořízení `majetek`.
+Dále lze uvést `vystaveno`, `doruceno`, `zaplaceno` a příznak pořízení `majetek`. U faktury, kterou nezaplatíte hned,
+přidejte `splatnost`. Po lhůtě se totiž [odpočet vrací](#nezaplacený-nákup).
 Chybějící den doručení znamená chybějící doklad. Nárok může existovat i v takovém případě.
 
 Skutečné čerpání je seznam `uplatneni`. Zadejte za každé období jedinou `castka` a libovolný den `obdobi` uvnitř něj.
@@ -467,6 +468,51 @@ Výpočet odpovídá příkladům
 [Generálního finančního ředitelství](../validation/priklady/gfr-dph-ztrata-majetku.json).
 [Co výpočet neposuzuje](hranice-modelu.md#zboží-použité-jinak)
 
+## Nezaplacený nákup
+
+<!-- overit -->
+```bash
+./berne dph examples/scenare/dph-nezaplaceny-nakup.md
+```
+
+Kdo si z faktury odečetl daň a nezaplatí ji, musí odpočet po čase vrátit (§ 74b). Jakmile zaplatí, zase si ho zvýší.
+[Příklad](../examples/scenare/dph-nezaplaceny-nakup.md) porovnává úhradu v červenci, v září, po částech a žádnou.
+
+| Kdy vznikl nárok na odpočet | Do kdy zaplatit |
+| --- | --- |
+| Do konce roku 2024 | Odpočet se kvůli dluhu nevrací |
+| V letech 2025 a 2026 | Do konce šestého měsíce po měsíci splatnosti |
+| Od roku 2027 | Do konce třetího měsíce po měsíci splatnosti |
+
+Čtvrtletnímu plátci stačí zaplatit celý dluh do konce čtvrtletí, do kterého lhůta spadá.
+
+| Pole nákupu | Co zapsat |
+| --- | --- |
+| `splatnost` | Den splatnosti celé ceny |
+| `splatky` | Části ceny s různou splatností, například pozastávku. Každá má `datum` a `castka` včetně daně, součet odpovídá ceně. |
+| `zaplaceno` | Den, kdy jste zaplatili celou cenu |
+| `platby` | Úhrady po částech, každá s `datum` a `castka`. Zápočet je také úhrada. |
+
+- **Vrací se** část odpočtu podle nezaplacené ceny včetně daně. Kdo z 121 000 Kč zaplatí polovinu, vrátí polovinu
+  odpočtu.
+- **V přiznání** je změna na stejném řádku jako původní odpočet, u nákupu před registrací na řádku 45. Součet změn
+  s opačným znaménkem je na řádku 34, který výslednou daň nemění.
+- **V kontrolním hlášení** má změna vlastní řádek v části B.2 s příznakem P bez ohledu na částku. Den i číslo dokladu
+  zůstávají z původní faktury.
+- **Zvýšení po zaplacení** patří nejdřív do období úhrady. Nejpozději ho uplatníte v přiznání podaném do konce druhého
+  roku po roce úhrady, den ukazuje `nejpozdeji`.
+- **Sleva po lhůtě** sníží odpočet jako obvykle a o stejnou část zmenší to, co jste kvůli dluhu vrátili.
+- **Další roky** potřebují tentýž nákup se splatností a všemi platbami. Co jste vrátili dřív, výpočet zjistí z nich.
+
+Nákup má v `neuhrazeno` lhůtu, jednotlivé změny a odpočet, který kvůli dluhu chybí na začátku a na konci roku. Souhrn je
+v `neuhrazeneNakupy`. Seznam `bezSplatnosti` tam připomene nákupy bez úhrady i splatnosti, u kterých už odpočet možná
+vracíte. Výpočet je bere jako včas zaplacené.
+
+Pravidlo se netýká nákupů, ze kterých daň přiznáváte sami. Výpočet odpovídá všem příkladům
+[Generálního finančního ředitelství](../validation/priklady/gfr-dph-nezaplaceny-nakup.json) a příkladům z
+[portálu POHODA](../validation/priklady/pohoda-dph-nezaplaceny-nakup.json).
+[Co výpočet neposuzuje](hranice-modelu.md#nezaplacené-nákupy)
+
 ## Zrušení registrace
 
 <!-- overit -->
@@ -485,7 +531,7 @@ rozhodnutí. Když úřad registraci ruší sám, je to den před právní mocí
 | Zásoby, nedokončený majetek a zálohy na budoucí plnění | `zbyvaKeZruseni` se základem zbylé části | Celý odpočet z této části |
 | Drobný majetek, který používáte | navíc `vUzivani = ano` | Dvanáctinu odpočtu za každý celý měsíc, který do dvanácti měsíců používání chybí. Měsíc pořízení i měsíc zrušení se počítají jako používání. Odpočet pod 2 100 Kč nevracíte. |
 | Dlouhodobý majetek | nic, stačí `majetek` a případně `nemovitost` | Podíl za roky, které zbývají z pětileté lhůty, u nemovitosti z desetileté. Letošní rok se počítá. |
-| Nezaplacená faktura po splatnosti | `dluhKeZruseni` s dluhem včetně daně | Daň z dluhu, nejvýš zbylý odpočet (§ 79e). Po třech letech od konce období nákupu nic. |
+| Nezaplacená faktura po splatnosti | `splatnost` a `platby`, nebo `dluhKeZruseni` s dluhem včetně daně | Daň z dluhu, nejvýš zbylý odpočet (§ 79e). Po třech letech od konce období nákupu nic. |
 
 - **Poslední přiznání** patří za měsíc nebo čtvrtletí, ve kterém plátcovství skončilo. Lhůta je obvyklá.
 - **Snížení** je na řádku 45 se záporným znaménkem a do kontrolního hlášení se neuvádí. Zvýší náklady nebo výdaje roku.

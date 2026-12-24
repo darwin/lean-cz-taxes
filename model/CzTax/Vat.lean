@@ -47,10 +47,13 @@ def flow (year : Int) (k : Reduction) (start : Option PlainDate) (bills : List B
   let changed := (purchases.filterMap fun p => (p.adjusted year k).map (·.tax)).sum +
     (purchases.map (·.levelling year k)).sum - returned
   let corrected (ps : List Purchase) := (ps.map (·.correction k)).sum
-  -- Tuzemsky doklad se plati najednou, a jeho vydaj proto obsahuje i dan bez odpoctu. Kde dan priznava
+  -- Uhrada tuzemskeho dokladu je vydajem i s pomernou casti dane bez odpoctu. Kde dan priznava
   -- prijemce, jsou vydajem skutecne zaplacene koruny a samostatne vyporadana dan.
   let spent (p : Purchase) := if p.assessed.isSome then paid p + own (p.dues ++ kept p)
-    else if p.payments.any (during ·.1) then cost p else 0
+    else
+      let upTo (last : Int) := if p.amount.gross == 0 then 0 else
+        cents (cost p * ((p.payments.filter (·.1.year.toInt ≤ last)).map (·.2)).sum / p.amount.gross)
+      upTo year - upTo (year - 1)
   let refunded (c : Adjustment) := (if c.received.any during then c.expense k - (c.due.map (·.2)).getD 0 else 0) + own c.due.toList
   let goods := purchases.filter (fun p => during ((booked.lookup p.id).getD p.date))
   let cashIn := (((bills.flatMap (·.sale.payments)).filter (during ·.date)).map (·.paid)).sum +
@@ -159,6 +162,15 @@ def compute (data : Json) : Except String Json := do
   assigned year (identified ++ regular) movements
   let k ← reduction a year who records purchases
   let aligned := (purchases.map (·.alignment k.final)).sum
+  let overdue := purchases.filterMap fun p => p.overdue schedule k (p.discounts changes)
+  for x in overdue do
+    if x.touched then
+      if changes.any fun c => c.original == x.id && (c.error || c.delta.gross > 0) then
+        throw s!"$.nakupy.{x.id}: opravu odpočtu z neuhrazeného nákupu s opravou chyby nebo zvýšením ceny nepočítáme"
+      if purchases.any fun p => p.id == x.id && (p.aligns || !p.levelled.isEmpty || (p.revised != 0 && p.claimed.any (· < (year : Int))) ||
+          (p.adjusted year k).any (·.tax != 0)) then
+        throw s!"$.nakupy.{x.id}: opravu odpočtu z neuhrazeného nákupu spolu se změnou jeho použití nepočítáme"
+  let records := records ++ overdue.flatMap (·.records)
   let settles := records.any (fun r => r.reduced && r.date.year.toInt == year) || purchases.any (·.aligns)
   let proper := records.filter (·.source != "chyba")
   let undone := { ← reduction a year who proper purchases with advance := k.advance }
@@ -175,7 +187,10 @@ def compute (data : Json) : Except String Json := do
   let cut (p : Period) : Cut :=
     let inside (xs : List Adjusted) := xs.filter (p.contains ·.date)
     { cut p with adjusted := inside (upkeep k), adjustedBefore := rounded ((inside (upkeep undone)).map (·.tax)).sum }
-  let closings := purchases.filterMap (·.closing schedule k)
+  let closings := purchases.filterMap fun p =>
+    let own := overdue.find? (·.id == p.id)
+    let fresh := schedule.ended.any fun last => CzLaw.Dph.Majetek.owed (containing p.date (p.date.year.toInt == (year : Int) && quarterlyAt schedule p.date)) last
+    p.closing schedule k ((own.map (·.final)).getD 0) (if fresh then (own.map (·.debt)).getD 0 else 0)
   for x in closings do
     if x.tax != 0 && purchases.any (fun p => p.id == x.id && p.asset.any (!·.complete)) then
       throw s!"$.nakupy.{x.id}.uplatneni: snížení odpočtu při zrušení registrace spočítáme až z celého uplatněného odpočtu"
@@ -185,6 +200,9 @@ def compute (data : Json) : Except String Json := do
     throw s!"{a.path}.opravy: oprava chyby mění koeficient roku, ve kterém registrace skončila, a takové přiznání nepočítáme"
   let records := records ++ closings.flatMap fun x => (schedule.ended.toList.flatMap fun last =>
     x.records last (((purchases.find? (·.id == x.id)).map (·.rate)).getD 0))
+  let undated := (purchases.filter fun p => p.undated schedule (p.discounts changes)).map (·.id)
+  let moved (f : Rat → Rat) := ((overdue.flatMap (·.records)).map fun e =>
+    f (if e.reduced then cents (e.amount.tax * k.final / 100) else e.amount.tax)).sum
   let returns := identified.map (returnJson records movements · true) ++
     regular.map fun p => returnJson records movements p (cut := cut p)
   let summary := reports schedule who records
@@ -194,12 +212,15 @@ def compute (data : Json) : Except String Json := do
     ("rok", toJson year), ("registrace", statusJson today atDate complete schedule.ended),
     ("konecRoku", statusJson ending (dayOf year 12 31) (ended := schedule.ended)),
     ("pausalMoznyDleDph", toJson (year ≥ 2021 && flatAllowed ending year)),
-    ("prodeje", toJson (bills.map Bill.json)), ("nakupy", toJson (purchases.map fun p => match closings.find? (·.id == p.id) with
-      | some x => (p.report year k).setObjVal! "zruseni" x.details
-      | none => p.report year k)),
+    ("prodeje", toJson (bills.map Bill.json)), ("nakupy", toJson (purchases.map fun p =>
+      let extra (key : String) (value : Option Json) (j : Json) := value.elim j (j.setObjVal! key)
+      p.report year k |> extra "neuhrazeno" ((overdue.find? (·.id == p.id)).map (·.details))
+        |> extra "zruseni" ((closings.find? (·.id == p.id)).map (·.details)))),
     ("opravy", toJson (changes.map (·.details))), ("priznani", toJson returns),
     ("penize", flow year k ending.start bills purchases changes movements booked (closings.map fun x => x.tax + x.debt).sum)] ++
     (schedule.ended.toList.map fun last => ("zruseniRegistrace", closingJson last schedule.succeeded purchases closings)) ++
+    (if undated.isEmpty && overdue.all (·.records.isEmpty) then [] else [("neuhrazeneNakupy", Json.mkObj [
+      ("snizeni", money (moved fun x => max 0 (-x))), ("zvyseni", money (moved (max 0))), ("bezSplatnosti", toJson undated)])]) ++
     (if !settles && k.exempt == 0 && !given a "zalohovyKoeficient" then [] else [("kraceni", Json.mkObj [
       ("zalohovyKoeficient", if settles || given a "zalohovyKoeficient" then toJson k.advance else .null),
       ("vyporadaciKoeficient", toJson k.final), ("sNarokem", money k.credit), ("bezNaroku", money k.exempt),

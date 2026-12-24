@@ -1,4 +1,4 @@
-import CzTax.Vat.Corrections
+import CzTax.Vat.Overdue
 
 namespace CzTax.Vat
 
@@ -164,11 +164,12 @@ def returnJson (records : List Record) (payments : List Transfer) (p : Period) (
   let r := balance rs cut.advance ((cut.settlement.map (·.2)).getD 0 + cut.adjustment)
   let before := balance (rs.filter (·.source != "chyba")) cut.advance (cut.before + cut.adjustedBefore)
   let movements := payments.filter (p.contains ·.period)
+  let overdue := overdueLine records rs p.finish.year.toInt cut.advance (cut.settlement.map (·.1))
   let lines := ((outputLines ++ valueLines ++ inputLines).filter (shown rs)).map fun n => (toString n, rowJson rs n)
   -- Obdobi identifikovane osoby je cely mesic, i kdyz se behem nej stala platcem.
   let due := deadline (if identified then containing p.start false else p)
   Json.mkObj (periodFields p ++ (if identified then [("podava", toJson "identifikovanaOsoba")] else []) ++ [
-    ("radky", Json.mkObj (lines ++ reducedRows rs r cut ++ [("46", toJson r.full), ("62", toJson r.output), ("63", toJson r.deducted),
+    ("radky", Json.mkObj (lines ++ (overdue.toList.map fun x => ("34", Json.mkObj [("opravaOdpoctu", toJson x)])) ++ reducedRows rs r cut ++ [("46", toJson r.full), ("62", toJson r.output), ("63", toJson r.deducted),
       ("64", toJson r.own), ("65", toJson r.excess)])), ("vystup", toJson r.output),
     ("odpocet", toJson r.deducted), ("vlastniDan", toJson r.own), ("nadmernyOdpocet", toJson r.excess),
     ("predOpravouChyb", toJson (before.output - before.deducted)),

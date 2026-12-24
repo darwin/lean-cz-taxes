@@ -1,0 +1,46 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Portál POHODA, článek Neuhrazené závazky a DPH (2025)",
+    "url": "https://portal.pohoda.cz/dane-ucetnictvi-mzdy/ucetnictvi/neuhrazene-zavazky-a-dph/"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "lhuta": {"nazev": "Do kdy zaplatit celý dluh", "model": "nakupy[0].neuhrazeno.casti[0].zaplatitDo"},
+    "snizeni": {"nazev": "Snížení odpočtu", "model": "nakupy[0].neuhrazeno.zmeny[0].odpocet"},
+    "denSnizeni": {"nazev": "Den snížení odpočtu", "model": "nakupy[0].neuhrazeno.zmeny[0].datum"},
+    "nejpozdeji": {"nazev": "Nejpozdější den pro zvýšení odpočtu", "model": "nakupy[0].neuhrazeno.zmeny[1].nejpozdeji"}
+  },
+  "priklady": [
+    {
+      "nazev": "Měsíční plátce",
+      "popis": "Zdroj uvádí dny plnění, splatnosti a úhrady. Základ a daň jsou zvolené.",
+      "obdobi": 2025,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2025,
+      "vstup": {"rok": 2025, "platceOd": "2020-01-01", "nakupy": [{"id": "faktura", "datum": "2025-01-02", "doruceno": "2025-01-02", "sazba": 21, "zaklad": 100000, "dan": 21000, "ucel": "plny", "uplatneni": [{"obdobi": "2025-01-02", "castka": 21000}], "splatnost": "2025-01-16", "zaplaceno": "2025-08-18"}]},
+      "hodnoty": {"lhuta": "2025-07-31", "denSnizeni": "2025-07-31", "nejpozdeji": "2027-12-31"}
+    },
+    {
+      "nazev": "Čtvrtletní plátce",
+      "popis": "Zdroj uvádí dny plnění, splatnosti a úhrady a závěr, že se odpočet nesnižuje. Základ, daň a loňský obrat jsou zvolené.",
+      "obdobi": 2025,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2025,
+      "vstup": {"rok": 2025, "platceOd": "2020-01-01", "ctvrtletne": true, "minulyObrat": 1000000, "pokracovani": true, "nakupy": [{"id": "faktura", "datum": "2025-01-02", "doruceno": "2025-01-02", "sazba": 21, "zaklad": 100000, "dan": 21000, "ucel": "plny", "uplatneni": [{"obdobi": "2025-01-02", "castka": 21000}], "splatnost": "2025-01-16", "zaplaceno": "2025-08-18"}]},
+      "hodnoty": {"lhuta": "2025-09-30"}
+    },
+    {
+      "nazev": "Příklad 4, částečná úhrada",
+      "popis": "Zdroj uvádí dny, cenu včetně daně a uhrazenou část.",
+      "obdobi": 2025,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2025,
+      "vstup": {"rok": 2025, "platceOd": "2020-01-01", "nakupy": [{"id": "faktura", "datum": "2025-01-02", "doruceno": "2025-01-02", "sazba": 21, "zaklad": 100000, "dan": 21000, "ucel": "plny", "uplatneni": [{"obdobi": "2025-01-02", "castka": 21000}], "splatnost": "2025-01-16", "platby": [{"datum": "2025-05-31", "castka": 60000}]}]},
+      "hodnoty": {"snizeni": -10586.78}
+    }
+  ],
+  "mimoModel": [
+    {"nazev": "Příklad 5, doklad se dvěma sazbami", "duvod": "Zdroj zaokrouhluje nezaplacený podíl na 48,50 %. Model počítá s přesným podílem a u každé sazby čeká samostatný nákup s vlastní částí úhrady."}
+  ]
+}
