@@ -2,6 +2,17 @@
 
 ## 24. prosince 2026
 
+### Krácený a poměrný odpočet DPH
+
+- Evidence `dph` počítá částečný odpočet u nákupů společných pro zdaněná a osvobozená plnění (`ucel = kraceny`)
+  i u soukromého užití (`pomer`), také u služeb ze zahraničí a v přenesení. V posledním období roku odpočet vypořádá
+  podle skutečnosti. Přiznání doplní o řádky 45 a 50 až 53. [Jak nákup zapsat](doc/dph.md#krácený-a-poměrný-odpočet)
+- Nákup má nová nepovinná pole `pomer`, `skutecnyPomer`, `rokPouziti` a `koeficientUplatneni`, evidence
+  `zalohovyKoeficient`, který je povinný u kráceného odpočtu.
+- Osvobozené prodeje plátce se nově objeví v přiznání na řádku 26 nebo 50 a plnění z téhož roku před registrací od roku
+  2025 také. U zálohy na plnění osvobozené bez nároku proto doplňte `urcite`. Daň se tím nemění.
+- Plátce může zapsat osvobozenou službu do zahraničí, nárok na odpočet uvede v `rezim`.
+
 ### Přenesení daňové povinnosti
 
 - Evidence `dph` přijme stavební práce, odpad, vybrané zboží a další plnění, u kterých přiznává daň odběratel. Režim

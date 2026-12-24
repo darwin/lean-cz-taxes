@@ -30,7 +30,7 @@ COLUMNS = {
                "dohodaPreneseni zdanenyZaklad",
     "nakupy": "datum vystaveno doruceno zaklad dan sazba ucel zaplaceno majetek puvodneCtvrtletne dodavatel dic cisloDokladu plneni urcite "
               "misto zahajeni mena jednotek kurz denKurzu kurzPodlePredpisu preneseni dodavatelPlatce ekonomickaCinnost "
-              "nucenyProdej dohodaPreneseni zdanenyZaklad",
+              "nucenyProdej dohodaPreneseni zdanenyZaklad pomer skutecnyPomer rokPouziti koeficientUplatneni",
     "opravy": "puvodni cisloDokladu duvod datum zaklad vystaveno usili zjisteno doruceno spravnaSazba "
               "zaplaceno protistranaCtvrtletne puvodneCtvrtletne",
     "vyporadani": "obdobi datum odvod vratka",
@@ -45,7 +45,8 @@ PARENTS = {"nakladyKontraktu": {"udalost": "kontrakty"}, "poplatky": {"prodej": 
            "platby": {"prodej": "prodeje", "nakup": "nakupy"}, "uplatneni": {"nakup": "nakupy"}}
 AMOUNTS = {"pocatek", "konec", "prijmy", "vydaje", "pocet",
            "pocetAkcii", "mnozstvi", "trzniHodnota2024", "castkaKc", "srazka", "srazkaKc", "jednotek", "kurz", "sazbaSmlouvy",
-           "cena", "vedlejsi", "sleva", "zaklad", "zdanenyZaklad", "dan", "castka", "odvod", "vratka"}
+           "cena", "vedlejsi", "sleva", "zaklad", "zdanenyZaklad", "dan", "castka", "odvod", "vratka",
+           "pomer", "skutecnyPomer", "rokPouziti", "koeficientUplatneni"}
 FLAG_COLUMNS = {"definitivni", "budouciPrevod", "primeNabyti", "prirazeno", "bezPoplatku", "prostyZapocet", "sDani", "urcite", "majetek", "puvodneCtvrtletne", "ctvrtletne",
                 "mimoradnyProdejMajetku", "protistranaCtvrtletne", "kurzPodlePredpisu", "bezDic",
                 "odberatelPlatce", "dodavatelPlatce", "ekonomickaCinnost", "nucenyProdej", "dohodaPreneseni", "ocekavanoPreneseni"}
@@ -63,7 +64,7 @@ def cell(column, text, site, key):
         if not text or text == "?":
             raise site.error("Za ~ zadejte odhadnutou hodnotu.", key)
     column = column.removeprefix("nakup.")
-    if column == "sazbaSmlouvy":
+    if column in ("sazbaSmlouvy", "pomer", "skutecnyPomer", "koeficientUplatneni"):
         text = text.removesuffix("%").rstrip()
     if column in AMOUNTS:
         amount = AMOUNT.fullmatch(text)

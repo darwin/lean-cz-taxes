@@ -420,8 +420,8 @@ varianta "Delší úvazek" z "Kratší úvazek"
    Rok, `korekce`, varianty a průzkumy patří do hlavního souboru.
 3. Varianta platí pro celý plán. Například samotné `zamestnani = 144000` by bylo nejednoznačné.
    Uveďte `eva.zamestnani = 144000`. Zděděné pole smaže `odeber eva.zamestnani`.
-   Všechny samostatné varianty přebírají společné hodnoty. U `podilNaZisku`, `podilNaKapitalu`
-   a `sazbaSmlouvy` lze celé procento psát i jako `30 %`. Ve vnořeném JSON pište jen číslo.
+   Všechny samostatné varianty přebírají společné hodnoty. U `podilNaZisku`, `podilNaKapitalu`,
+   `sazbaSmlouvy` a [koeficientů DPH](dph.md#krácený-a-poměrný-odpočet) lze celé procento psát i jako `30 %`. Ve vnořeném JSON pište jen číslo.
 4. Za varianty můžete přidat `prozkoumej "Výplaty" z "Současný stav"`. Každé měněné pole musí v základu
    existovat a dostane seznam jedinečných možností. Ve [dvou firmách](../examples/scenare/spolecnik.md)
    je `[60000, [60000, 90000], 90000, 120000]` nabídka čtyř voleb. Vnořená dvojice značí dvě pololetí.

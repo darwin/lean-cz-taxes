@@ -9,3 +9,7 @@ a historii oprav podle [§ 77 až § 79e](../sources/esbirka/sb-2004-235/2026-01
   nebo posledního přiznání.
 - Ověřit nákup před registrací, střídání využití ve dvou letech, prodej v posledním sledovaném roce a po něm. Při
   nezměněném plném využití bez jiné rozhodné události musí další úprava vyjít nulová.
+- Navázat na [částečný odpočet](../doc/dph.md#krácený-a-poměrný-odpočet) v roce pořízení. Doplnit vypořádání při zrušení
+  registrace, zálohový koeficient změněný během roku a opravu odpočtu, kterou plátce zjistí až po vypořádání
+  ([§ 76 odst. 6, 8 a 9](../sources/esbirka/sb-2004-235/2026-01-01.md#-76)).
+- Přijmout změnu ceny u nákupu s poměrným odpočtem a u kráceného nákupu v dalších letech podle § 74.

@@ -1,0 +1,73 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Portál POHODA, články Odpočet DPH v krácené výši (2012) a Odpočet DPH a korekční mechanismy, 2. část (2022)",
+    "url": "https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dph/odpocet-dph-v-kracene-vysi"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "1.52": {"nazev": "1. čtvrtletí, krácený odpočet na řádku 52", "model": "priznani[0].radky.52.odpocet"},
+    "2.52": {"nazev": "2. čtvrtletí, krácený odpočet na řádku 52", "model": "priznani[1].radky.52.odpocet"},
+    "3.52": {"nazev": "3. čtvrtletí, krácený odpočet na řádku 52", "model": "priznani[2].radky.52.odpocet"},
+    "4.52": {"nazev": "4. čtvrtletí, krácený odpočet na řádku 52", "model": "priznani[3].radky.52.odpocet"},
+    "4.53k": {"nazev": "4. čtvrtletí, vypořádací koeficient", "model": "priznani[3].radky.53.koeficient"},
+    "4.53": {"nazev": "4. čtvrtletí, změna odpočtu na řádku 53", "model": "priznani[3].radky.53.zmena"},
+    "zaklad": {"nazev": "Poměrná část základu na řádku 40", "model": "priznani[1].radky.40.zaklad"},
+    "dan": {"nazev": "Poměrná část daně na řádku 40", "model": "priznani[1].radky.40.dan"},
+    "oprava": {"nazev": "Oprava odpočtu", "model": "nakupy[0].pomer.oprava"}
+  },
+  "priklady": [
+    {
+      "nazev": "Zálohový koeficient 80 % a vypořádací 75 %",
+      "popis": "Článek uvádí součty krácených odpočtů po čtvrtletích, tedy 2,8, 2, 3,2 a 1,6 milionu Kč. Základy nákupů jsou z nich dopočtené, plnění odpovídají koeficientu 75 %. Dny, obrat a začátek plátcovství jsou zvolené.",
+      "obdobi": 2011,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "url": "https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dph/odpocet-dph-v-kracene-vysi",
+      "srovnatelnost": "Vypořádání podle § 76 odst. 7 se od roku 2011 nezměnilo. Sazby i formulář se změnily, případ proto porovnává jen částky odpočtu.",
+      "vstup": {"rok": 2026, "platceOd": "2022-01-01", "ctvrtletne": true, "pokracovani": true, "minulyObrat": 1000000, "zalohovyKoeficient": 80, "prodeje": [{"id": "zdanitelna", "datum": "2026-03-31", "druh": "sluzba", "zarazeni": "Zvolené zařazení", "puvod": "Zvolené plnění", "cena": 750000, "sDani": false, "sazba": 21}, {"id": "osvobozena", "datum": "2026-03-31", "druh": "sluzba", "zarazeni": "Zvolené zařazení", "puvod": "Zvolené plnění", "cena": 250000, "sDani": false, "rezim": "osvobozenoObrat"}], "nakupy": [{"id": "q1", "datum": "2026-02-10", "doruceno": "2026-02-10", "sazba": 21, "zaklad": 13333333.33, "dan": 2800000, "ucel": "kraceny", "uplatneni": [{"obdobi": "2026-02-10", "castka": 2800000}]}, {"id": "q2", "datum": "2026-05-10", "doruceno": "2026-05-10", "sazba": 21, "zaklad": 9523809.52, "dan": 2000000, "ucel": "kraceny", "uplatneni": [{"obdobi": "2026-05-10", "castka": 2000000}]}, {"id": "q3", "datum": "2026-08-10", "doruceno": "2026-08-10", "sazba": 21, "zaklad": 15238095.24, "dan": 3200000, "ucel": "kraceny", "uplatneni": [{"obdobi": "2026-08-10", "castka": 3200000}]}, {"id": "q4", "datum": "2026-11-10", "doruceno": "2026-11-10", "sazba": 21, "zaklad": 7619047.62, "dan": 1600000, "ucel": "kraceny", "uplatneni": [{"obdobi": "2026-11-10", "castka": 1600000}]}]},
+      "hodnoty": {"1.52": 2240000, "2.52": 1600000, "3.52": 2560000, "4.52": 1280000, "4.53k": 75, "4.53": -480000},
+      "zadano": {"4.53k": 75}
+    },
+    {
+      "nazev": "Dron za 40 000 Kč, odhad 80 % a skutečnost 70 %",
+      "popis": "Článek uvádí základ, daň, odhad i skutečné použití. Den, obrat a začátek plátcovství jsou zvolené.",
+      "obdobi": 2022,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2022,
+      "url": "https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dph/odpocet-dph-a-korekcni-mechanismy-2-cast",
+      "vstup": {"rok": 2022, "platceOd": "2019-01-01", "obrat2021": [], "ctvrtletne": true, "pokracovani": true, "minulyObrat": 1000000, "nakupy": [{"id": "dron", "datum": "2022-05-10", "doruceno": "2022-05-10", "sazba": 21, "zaklad": 40000, "dan": 8400, "ucel": "plny", "pomer": 80, "skutecnyPomer": 70, "uplatneni": [{"obdobi": "2022-05-10", "castka": 6720}]}]},
+      "hodnoty": {"zaklad": 32000, "dan": 6720, "oprava": 0}
+    },
+    {
+      "nazev": "Dron za 40 000 Kč, odhad 80 % a skutečnost 90 %",
+      "popis": "Článek uvádí základ, daň, odhad i skutečné použití. Den, obrat a začátek plátcovství jsou zvolené.",
+      "obdobi": 2022,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2022,
+      "url": "https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dph/odpocet-dph-a-korekcni-mechanismy-2-cast",
+      "vstup": {"rok": 2022, "platceOd": "2019-01-01", "obrat2021": [], "ctvrtletne": true, "pokracovani": true, "minulyObrat": 1000000, "nakupy": [{"id": "dron", "datum": "2022-05-10", "doruceno": "2022-05-10", "sazba": 21, "zaklad": 40000, "dan": 8400, "ucel": "plny", "pomer": 80, "skutecnyPomer": 90, "uplatneni": [{"obdobi": "2022-05-10", "castka": 6720}]}]},
+      "hodnoty": {"zaklad": 32000, "dan": 6720, "oprava": 0}
+    },
+    {
+      "nazev": "Dron za 40 000 Kč, odhad 80 % a skutečnost 92 %",
+      "popis": "Článek uvádí základ, daň, odhad i skutečné použití. Den, obrat a začátek plátcovství jsou zvolené.",
+      "obdobi": 2022,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2022,
+      "url": "https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dph/odpocet-dph-a-korekcni-mechanismy-2-cast",
+      "vstup": {"rok": 2022, "platceOd": "2019-01-01", "obrat2021": [], "ctvrtletne": true, "pokracovani": true, "minulyObrat": 1000000, "nakupy": [{"id": "dron", "datum": "2022-05-10", "doruceno": "2022-05-10", "sazba": 21, "zaklad": 40000, "dan": 8400, "ucel": "plny", "pomer": 80, "skutecnyPomer": 92, "uplatneni": [{"obdobi": "2022-05-10", "castka": 6720}]}]},
+      "hodnoty": {"zaklad": 32000, "dan": 6720, "oprava": 1008}
+    },
+    {
+      "nazev": "Dron za 40 000 Kč, odhad 80 % a skutečnost 65 %",
+      "popis": "Článek uvádí základ, daň, odhad i skutečné použití. Den, obrat a začátek plátcovství jsou zvolené.",
+      "obdobi": 2022,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2022,
+      "url": "https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dph/odpocet-dph-a-korekcni-mechanismy-2-cast",
+      "vstup": {"rok": 2022, "platceOd": "2019-01-01", "obrat2021": [], "ctvrtletne": true, "pokracovani": true, "minulyObrat": 1000000, "nakupy": [{"id": "dron", "datum": "2022-05-10", "doruceno": "2022-05-10", "sazba": 21, "zaklad": 40000, "dan": 8400, "ucel": "plny", "pomer": 80, "skutecnyPomer": 65, "uplatneni": [{"obdobi": "2022-05-10", "castka": 6720}]}]},
+      "hodnoty": {"zaklad": 32000, "dan": 6720, "oprava": -1260}
+    }
+  ]
+}

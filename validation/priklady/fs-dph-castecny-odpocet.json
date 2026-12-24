@@ -1,0 +1,95 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "Generální finanční ředitelství, změny v nároku na odpočet DPH, příklady 3 až 7",
+    "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/94497_Novela_2025_Informace_zmeny_naroku_odpocet_dane.pdf"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "narok": {"nazev": "Uplatněný odpočet", "model": "nakupy[0].narok"},
+    "nejdrive": {"nazev": "První období k uplatnění, první den", "model": "nakupy[0].nejdrive.od"},
+    "nejpozdeji": {"nazev": "Poslední období k uplatnění, poslední den", "model": "nakupy[0].posledniMesic.do"},
+    "lhuta": {"nazev": "Konec lhůty", "model": "nakupy[0].lhuta"},
+    "4.40": {"nazev": "4. čtvrtletí, řádek 40, daň v plné výši", "model": "priznani[3].radky.40.dan"},
+    "4.45": {"nazev": "4. čtvrtletí, řádek 45", "model": "priznani[3].radky.45.dan"},
+    "6.40": {"nazev": "Červen, řádek 40, daň v plné výši", "model": "priznani[5].radky.40.dan"},
+    "12.45": {"nazev": "Prosinec, řádek 45", "model": "priznani[11].radky.45.dan"},
+    "1.uplatneno": {"nazev": "Odpočet za první rok", "model": "nakupy[0].kraceni.odpocet"},
+    "2.uplatneno": {"nazev": "Odpočet za druhý rok", "model": "nakupy[1].kraceni.odpocet"},
+    "3.uplatneno": {"nazev": "Odpočet za třetí rok", "model": "nakupy[2].kraceni.odpocet"},
+    "1.korekce": {"nazev": "Korekce za první rok", "model": "nakupy[0].kraceni.dorovnani"},
+    "2.korekce": {"nazev": "Korekce za druhý rok", "model": "nakupy[1].kraceni.dorovnani"},
+    "koeficient": {"nazev": "Vypořádací koeficient", "model": "kraceni.vyporadaciKoeficient"},
+    "12.53": {"nazev": "Prosinec, změna odpočtu na řádku 53", "model": "priznani[11].radky.53.zmena"},
+    "12.zmena": {"nazev": "Prosinec, změna odpočtu celkem", "model": "priznani[11].odpocet"}
+  },
+  "priklady": [
+    {
+      "nazev": "Příklad 3: automobil i pro soukromé účely",
+      "popis": "Příklad uvádí den předání i doručení dokladu a období odpočtu slovy. Cena, podíl použití a začátek plátcovství jsou zvolené.",
+      "obdobi": 2025,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/94497_Novela_2025_Informace_zmeny_naroku_odpocet_dane.pdf#page=4",
+      "srovnatelnost": "Příklad popisuje uplatnění v letech 2026 a 2027 podle pravidel platných pro nákupy od roku 2025.",
+      "vstup": {"rok": 2026, "platceOd": "2022-01-01", "nakupy": [{"id": "automobil", "datum": "2025-12-20", "doruceno": "2026-01-10", "sazba": 21, "zaklad": 600000, "dan": 126000, "ucel": "plny", "majetek": true, "pomer": 80}]},
+      "hodnoty": {"nejdrive": "2026-01-01", "nejpozdeji": "2026-12-31", "lhuta": "2027-12-31"}
+    },
+    {
+      "nazev": "Příklad 4: vybavení obce, odpočet ze zálohy",
+      "popis": "Odhad 50 %, čtvrtletní plátce. Zálohu na celou cenu zapisujeme jako nákup ke dni platby. Den, obrat a začátek plátcovství jsou zvolené.",
+      "obdobi": 2025,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2025,
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/94497_Novela_2025_Informace_zmeny_naroku_odpocet_dane.pdf#page=7",
+      "vstup": {"rok": 2025, "platceOd": "2022-01-01", "ctvrtletne": true, "pokracovani": true, "minulyObrat": 1000000, "nakupy": [{"id": "vybaveni", "datum": "2025-10-15", "doruceno": "2025-10-15", "sazba": 21, "zaklad": 180000, "dan": 37800, "ucel": "plny", "majetek": true, "pomer": 50, "uplatneni": [{"obdobi": "2025-10-15", "castka": 18900}]}]},
+      "hodnoty": {"narok": 18900, "4.40": 18900}
+    },
+    {
+      "nazev": "Příklad 4: vybavení obce, oprava v roce pořízení",
+      "popis": "Majetek je zařazený v únoru 2026, skutečný podíl za rok 2026 je 45 %. Den, obrat a začátek plátcovství jsou zvolené.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/94497_Novela_2025_Informace_zmeny_naroku_odpocet_dane.pdf#page=7",
+      "vstup": {"rok": 2026, "platceOd": "2022-01-01", "ctvrtletne": true, "pokracovani": true, "minulyObrat": 1000000, "nakupy": [{"id": "vybaveni", "datum": "2025-10-15", "doruceno": "2025-10-15", "sazba": 21, "zaklad": 180000, "dan": 37800, "ucel": "plny", "majetek": true, "pomer": 50, "skutecnyPomer": 45, "rokPouziti": 2026, "uplatneni": [{"obdobi": "2025-10-15", "castka": 18900, "ctvrtletne": true}]}]},
+      "hodnoty": {"4.45": -1890}
+    },
+    {
+      "nazev": "Příklad 5: automobil, odhad 60 % a skutečnost 70 %",
+      "popis": "Den a začátek plátcovství jsou zvolené.",
+      "obdobi": 2025,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2025,
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/94497_Novela_2025_Informace_zmeny_naroku_odpocet_dane.pdf#page=8",
+      "vstup": {"rok": 2025, "platceOd": "2022-01-01", "nakupy": [{"id": "automobil", "datum": "2025-06-10", "doruceno": "2025-06-10", "sazba": 21, "zaklad": 1000000, "dan": 210000, "ucel": "plny", "majetek": true, "pomer": 60, "skutecnyPomer": 70, "uplatneni": [{"obdobi": "2025-06-10", "castka": 126000}]}]},
+      "hodnoty": {"narok": 126000, "6.40": 126000, "12.45": 21000}
+    },
+    {
+      "nazev": "Příklad 6: budova pořizovaná tři roky",
+      "popis": "Zálohový koeficient roku 2027 volíme stejný jako vypořádací, řádek 53 tak obsahuje jen korekci z minulých let. Plnění odpovídají koeficientu 88 %. Dny a začátek plátcovství jsou zvolené.",
+      "obdobi": 2027,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2027,
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/94497_Novela_2025_Informace_zmeny_naroku_odpocet_dane.pdf#page=9",
+      "vstup": {"rok": 2027, "platceOd": "2022-01-01", "zalohovyKoeficient": 88, "prodeje": [{"id": "sPlatci", "datum": "2027-05-31", "druh": "sluzba", "zarazeni": "Zvolené zařazení", "puvod": "Zvolené plnění", "cena": 880000, "sDani": false, "sazba": 21}, {"id": "sNeplatci", "datum": "2027-05-31", "druh": "sluzba", "zarazeni": "Zvolené zařazení", "puvod": "Zvolené plnění", "cena": 120000, "sDani": false, "rezim": "osvobozenoObrat"}], "nakupy": [{"id": "rok2025", "datum": "2025-06-10", "doruceno": "2025-06-10", "sazba": 21, "zaklad": 40000000, "dan": 8400000, "ucel": "kraceny", "majetek": true, "rokPouziti": 2027, "koeficientUplatneni": 80, "uplatneni": [{"obdobi": "2025-06-10", "castka": 8400000, "ctvrtletne": false}]}, {"id": "rok2026", "datum": "2026-06-10", "doruceno": "2026-06-10", "sazba": 21, "zaklad": 30000000, "dan": 6300000, "ucel": "kraceny", "majetek": true, "rokPouziti": 2027, "koeficientUplatneni": 84, "uplatneni": [{"obdobi": "2026-06-10", "castka": 6300000, "ctvrtletne": false}]}, {"id": "rok2027", "datum": "2027-02-10", "doruceno": "2027-02-10", "sazba": 21, "zaklad": 10000000, "dan": 2100000, "ucel": "kraceny", "majetek": true, "uplatneni": [{"obdobi": "2027-02-10", "castka": 2100000}]}]},
+      "hodnoty": {"1.uplatneno": 6720000, "2.uplatneno": 5292000, "3.uplatneno": 1848000, "1.korekce": 672000, "2.korekce": 252000, "koeficient": 88, "12.53": 924000},
+      "zadano": {"koeficient": 88}
+    },
+    {
+      "nazev": "Příklad 7: budova obce, souběh poměru a koeficientu",
+      "popis": "Zálohový koeficient roku 2026 volíme stejný jako vypořádací, prosincová změna proto obsahuje jen obě korekce. Příklad je na řádky nerozděluje. Plnění odpovídají koeficientu 30 %. Dny a začátek plátcovství jsou zvolené.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/94497_Novela_2025_Informace_zmeny_naroku_odpocet_dane.pdf#page=11",
+      "vstup": {"rok": 2026, "platceOd": "2022-01-01", "zalohovyKoeficient": 30, "prodeje": [{"id": "zdanitelna", "datum": "2026-05-31", "druh": "sluzba", "zarazeni": "Zvolené zařazení", "puvod": "Zvolené plnění", "cena": 300000, "sDani": false, "sazba": 21}, {"id": "osvobozena", "datum": "2026-05-31", "druh": "sluzba", "zarazeni": "Zvolené zařazení", "puvod": "Zvolené plnění", "cena": 700000, "sDani": false, "rezim": "osvobozenoObrat"}], "nakupy": [{"id": "rok2025", "datum": "2025-06-10", "doruceno": "2025-06-10", "sazba": 21, "zaklad": 50000000, "dan": 10500000, "ucel": "kraceny", "majetek": true, "pomer": 50, "skutecnyPomer": 60, "rokPouziti": 2026, "koeficientUplatneni": 20, "uplatneni": [{"obdobi": "2025-06-10", "castka": 5250000, "ctvrtletne": false}]}, {"id": "rok2026", "datum": "2026-06-10", "doruceno": "2026-06-10", "sazba": 21, "zaklad": 15000000, "dan": 3150000, "ucel": "kraceny", "majetek": true, "pomer": 50, "skutecnyPomer": 60, "uplatneni": [{"obdobi": "2026-06-10", "castka": 1575000}]}]},
+      "hodnoty": {"1.uplatneno": 1050000, "2.uplatneno": 472500, "koeficient": 30, "12.zmena": 934500},
+      "zadano": {"koeficient": 30}
+    }
+  ],
+  "mimoModel": [
+    {"nazev": "Příklad 1: zakázka v přeshraničním režimu pro malé podniky", "duvod": "Režim pro malé podniky v jiném členském státě model neposuzuje."},
+    {"nazev": "Část 4.4: majetek vytvořený vlastní činností pořizovaný před rokem 2025", "duvod": "Přechodná pravidla pro tento majetek model neobsahuje."}
+  ]
+}

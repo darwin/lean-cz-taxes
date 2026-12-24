@@ -50,7 +50,6 @@ dohledat každou platbu i poplatek. Při chybě ponecháme ID a důvod ve `vynec
 
 ### Další případy DPH
 
-- [Smíšené použití, osvobození a roční vypořádání odpočtu](backlog/backlog_dph_kraceni.md)
 - [Změny odpočtu u majetku a při registraci či jejím zrušení](backlog/backlog_dph_majetek.md)
 - [DPH u neuhrazených a nedobytných pohledávek](backlog/backlog_dph_pohledavky.md)
 - [Pořízení a dodání zboží v EU, dovoz a vývoz](backlog/backlog_dph_zbozi.md)

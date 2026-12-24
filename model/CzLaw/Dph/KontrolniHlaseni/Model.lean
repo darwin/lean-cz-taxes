@@ -12,13 +12,14 @@ namespace CzLaw.Dph.KontrolniHlaseni
 open Std.Time DanovyRad.Deadlines Tuzemsko
 
 /-- § 101c: povinnost zaklada zdanitelne plneni s mistem plneni v tuzemsku, dan priznana prijemcem a odpocet dane,
-kterou uplatnil jiny platce. Vlastni sluzba mimo tuzemsko ani odpocet dane, kterou platce priznal sam, sem nepatri.
+kterou uplatnil jiny platce. Vlastni sluzba mimo tuzemsko, osvobozene plneni, odpocet dane, kterou platce priznal sam,
+ani rocni oprava pomerneho odpoctu sem nepatri. Odpocet krateny koeficientem se hlasi cely.
 -- MODEL: [vat.statement-scope] bez zbozi pres hranice a zvlastniho rezimu pro investicni zlato. -/
 def stated (r : Record) : Bool :=
   match r.scope with
   | .domestic | .transferred => true
   | .member | .foreign | .assumed => !r.input
-  | .reported | .abroad => false
+  | .reported | .abroad | .credited | .exempt | .revision => false
 
 /-- § 101e odst. 1 a 2: pravnicka osoba hlasi za kalendarni mesic, i kdyz priznani podava za ctvrtleti. Fyzicka osoba
 hlasi za sve zdanovaci obdobi. -/

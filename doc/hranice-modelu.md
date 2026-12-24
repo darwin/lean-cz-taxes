@@ -638,10 +638,10 @@ v úvahu jen takové plnění z téhož roku, nejpozději ze dne překročení l
   a každý součet řádku na koruny. Zaokrouhlení hotovosti patří k úhradě. Při různých sazbách
   zúčtujeme zálohy v původních sazbách a doplatek v sazbě při uskutečnění.
 - Uplatnění plného nároku lze rozložit. Dřívější čerpání je nutné doložit. U přenosu nároku z let 2020 až 2024 rozhoduje
-  tehdejší období. Bez údaje o podání předpokládáme podání po konci období do uplynutí lhůty. Mimo model zůstává poměrný
-  a krácený odpočet, omezení vybraných vozidel, změny nároku při registraci a neuhrazené pohledávky. Nabídka přiznání
-  pokrývá řádky 1, 2, 5, 6, 10 až 13, 21, 25, 26, 40, 41, 43, 44, 46 a 62 až 65. Nezahrnuje doplňující řádky majetku ani
-  osvobození.
+  tehdejší období. Bez údaje o podání předpokládáme podání po konci období do uplynutí lhůty. Mimo model zůstává
+  omezení vybraných vozidel, změny nároku při registraci a neuhrazené pohledávky. Nabídka přiznání
+  pokrývá řádky 1, 2, 5, 6, 10 až 13, 21, 25, 26, 40, 41, 43 až 46, 50 až 53 a 62 až 65. Nezahrnuje řádek 47 s hodnotou
+  pořízeného majetku ani řádek 60 s úpravou odpočtu.
 - Zálohu na nákup, který se neuskuteční a peníze se nevrátí (§ 74 odst. 2), lze opravit jako
   [storno](dph.md#opravy). U zálohy do konce roku 2024 počítáme lhůtu tří let od období dodavatele, ne od
   pozdějšího doručení dokladu, a opravu po ní výpočet odmítne. Pozdější zálohy se do lhůty v podporovaných
@@ -662,6 +662,30 @@ v úvahu jen takové plnění z téhož roku, nejpozději ze dne překročení l
   zaokrouhlených na koruny, skutečné platby zůstávají v haléřích. Výplata může vyžadovat
   financování z jiných peněz. [Otevřené otázky](otazky.md#15-zaokrouhlení-a-přechod-na-plátcovství-dph)
 
+### Krácený a poměrný odpočet
+
+Vstupy · [Krácený a poměrný odpočet](dph.md#krácený-a-poměrný-odpočet) · Roky 2020 až 2027
+
+- Přiřazení nákupu k plněním a podíl použití přebíráme ze vstupu. Kvalifikovaný odhad (§ 75 odst. 4) neposuzujeme.
+  Volbu odečíst mimo dlouhodobý majetek celou daň a soukromou část zdanit jako vlastní plnění (§ 75 odst. 2) nepočítáme.
+- Jaká plnění jsou osvobozená, zda mají nárok na odpočet a zda jde o příležitostnou doplňkovou činnost nebo prodej
+  dlouhodobého majetku, říká vstup. Příležitostný doplňkový prodej s daní do koeficientu započteme, vynecháme jen
+  osvobozený.
+- Jsou-li čitatel i jmenovatel koeficientu záporné, například v roce s pouhým dobropisem, § 76 odst. 5 výsledek neuvádí.
+  Necháváme celý odpočet.
+- Zálohový koeficient změněný během roku podle § 76 odst. 6 nepřijmeme, platí jeden pro celý rok. Vypořádání při zrušení
+  registrace (§ 76 odst. 8) ani změny vypořádání z minulých let (§ 76 odst. 9) nepočítáme.
+- Zvýšení odpočtu při skutečném použití vyšším o více než 10 procentních bodů je mimo dlouhodobý majetek právem plátce.
+  Kdo `skutecnyPomer` zadá, tomu ho započteme.
+- Lhůtu do konce roku použijeme na každý částečný odpočet. Vyjde-li vypořádací koeficient aspoň 95 %, odpočet se nekrátí
+  a lze ho uplatnit i později. Takový nákup zapište s účelem `plny`.
+- Změnu ceny kráceného nákupu počítáme jen v roce, za který jste odpočet uplatnili. Změnu ceny nákupu s poměrným
+  odpočtem nepočítáme. Změnu ceny osvobozeného prodeje zapište přímo do něj, opravu v pozdějším období nevytvoříme.
+- Neodečtenou daň počítáme do nákladů, výdajů nebo pořizovací ceny už ke dni nákupu podle vypořádacího koeficientu.
+  Soukromou část ceny z nákladů nevylučujeme, daň z příjmů ji neuznává.
+- Změny použití majetku po roce pořízení (§ 77 až § 78e) a přechodná pravidla pro majetek vytvořený vlastní činností
+  před rokem 2025 nepočítáme.
+
 ### Služby přes hranice
 
 Vstupy · [Služby ze zahraničí](dph.md#služby-ze-zahraničí) · [Služby do zahraničí](dph.md#služby-do-zahraničí) · Roky 2020 až 2027
@@ -670,8 +694,8 @@ Vstupy · [Služby ze zahraničí](dph.md#služby-ze-zahraničí) · [Služby do
   u výjimek podle § 10 až 10d přebíráme ze vstupu. Další výjimky (§ 9a, § 10ba a § 10e až 10i) nepočítáme. Přeprava osob
   přes více států potřebuje samostatný doklad za každý úsek. Český úsek mezinárodní přepravy je osvobozený (§ 70).
   Pořízení, dodání a dovoz zboží výpočet odmítne.
-- Osvobození služby přebíráme ze vstupu. Osvobozenou službu plátce s místem mimo tuzemsko odmítneme, protože by měnila
-  jeho nárok na odpočet. Službu osvobozenou ve státě odběratele zapište jako `osvobozenaSluzba`, do hlášení pak nepatří.
+- Osvobození služby i nárok na odpočet podle § 72 odst. 1 přebíráme ze vstupu. Službu osvobozenou ve státě odběratele
+  zapište jako `osvobozenaSluzba`, do hlášení pak nepatří.
 - Registraci identifikované osoby neumíme zrušit a pořízení zboží z jiného členského státu jako důvod jejího vzniku
   (§ 6g) nesledujeme. Dřívější postavení doložte v `identifikovanaOd`.
 - Stane-li se identifikovaná osoba během měsíce plátcem, vedeme její daň v samostatném přiznání.
@@ -710,7 +734,6 @@ Vstupy · [Přenesení daňové povinnosti](dph.md#přenesení-daňové-povinnos
   [informace GFŘ k letům 2015 a 2016](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace-GFR-k-aplikaci-RPDP-na-vybrana-plneni-v-letech-201.pdf#page=11), zákon ani nařízení to výslovně neuvádí.
 - Kódy předmětu plnění jsou z pokynů ke kontrolnímu hlášení. Zákon je neuvádí, proto nemají citaci.
 - Daň, kterou dodavatel účtoval omylem, neopravujeme. Evidence přijme až doklad ve správném režimu.
-- Krácený a poměrný odpočet příjemce nepočítáme, stejně jako u ostatních nákupů.
 - Nařízení vlády č. 361/2014 Sb. nemá konec platnosti a používáme ho i pro rok 2027. Jeho část stojí na dočasné možnosti
   z čl. 199a směrnice o DPH, kterou [směrnice (EU) 2026/2653](https://eur-lex.europa.eu/eli/dir/2026/2653/oj/ces) prodloužila do konce roku 2030.
 
@@ -731,7 +754,7 @@ Vstupy · [Kontrolní hlášení](dph.md#kontrolní-hlášení) · Roky 2020 až
   odpověď Finanční správy vycházela z konce období.
 - Opravu chybné sazby u prodeje se zálohami na samostatných dokladech ani dvě opravy téhož dokladu mezi řádky
   nerozdělíme. Hlášení pak označíme jako neúplné.
-- Neurčujeme kód zvláštního režimu ani příznak nedobytné pohledávky a poměrného odpočtu, evidence tato plnění
+- Neurčujeme kód zvláštního režimu ani příznak nedobytné pohledávky, evidence tato plnění
   nepřijímá. Výzvy správce daně a pokuty (§ 101g až § 101k) nepočítáme. Podepsaný soubor pro EPO nevytváříme.
 
 ## Lhůty a splatnost

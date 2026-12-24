@@ -790,6 +790,25 @@ varianta Smlouva z Bez smlouvy
         with self.assertRaisesRegex(ValueError, "ke stejnému výsledku"):
             compute(plan)
 
+    def test_partial_deduction(self):
+        """Osvobozeny najem zkrati odpocet z oprav a neodectena dan snizi vysledek firmy. Koeficient patri jen odberateli."""
+        plan = example("dph-stavba")
+        plan["varianty"] = plan["varianty"][:1]
+        full, = (v["firmy"] for v in compute(plan)["varianty"])
+        house = plan["varianty"][0]["udaje"]["dum"]["dph"]
+        rent = dict(datum="2026-12-31", druh="sluzba", sDani=False, zarazeni="Nájem", puvod="Smlouva")
+        house["prodeje"] = [dict(rent, id="kancelare", cena=300000, sazba=21), dict(rent, id="ordinace", cena=700000, rezim="osvobozenoObrat")]
+        before, = (v["firmy"] for v in compute(plan)["varianty"])
+        house["zalohovyKoeficient"] = 50
+        house["nakupy"][0]["ucel"] = "kraceny"
+        after, = (v["firmy"] for v in compute(plan)["varianty"])
+        self.assertEqual(before["dum"]["vysledek"], full["dum"]["vysledek"] + 1000000)
+        self.assertEqual(after["dum"]["vysledek"], before["dum"]["vysledek"] - 42000 * 70 // 100)
+        self.assertEqual(after["stavby"], full["stavby"])
+        returns = {p["od"]: p for p in after["dum"]["dph"]["priznani"]}
+        self.assertEqual((returns["2026-06-01"]["vlastniDan"], returns["2026-06-01"]["radky"]["52"]["odpocet"]), (21000, 21000))
+        self.assertEqual(returns["2026-12-01"]["radky"]["53"], dict(koeficient=30, zmena=-8400))
+
     def test_foreign_services(self):
         """Zahranicni sluzba firmy vstoupi do jejiho vysledku i s dani, ktere se nezbavi odpoctem."""
         plan = example("obchod")

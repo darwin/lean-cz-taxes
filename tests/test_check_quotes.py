@@ -44,6 +44,7 @@ class StatedValuesTests(unittest.TestCase):
             ("Třicetišestinásobek nebo šestinásobek průměrné mzdy", {36, 6}),
             ("do třicetišestinásobku částky", {36}),
             ("nejméně 50 % daňového základu před rokem 2024 a od roku 2024 55 % daňového základu", {50, 55}),
+            ("odchylka nepřesáhne 10 procentních bodů", {10}),
             # Hodiny jsou hodnotou jen v uryvku bez jineho cisla.
             ("překročí v kalendářním měsíci 138 hodin", {138}),
             # Cele cislo v bunce tabulky je hodnotou jen za slovnim popisem.

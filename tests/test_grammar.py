@@ -393,7 +393,8 @@ class CatalogTests(unittest.TestCase):
         cross = lean_keys("Vat/CrossBorder", "def crossKeys") | quoted_keys
         shared = cross | lean_keys("Vat/Reverse", "def limitKeys") | lean_keys("Vat/Reverse", "def reverseKeys")
         self.assertEqual(self.keys("prodej"), lean_keys("Vat/Sales", "def saleKeys") | lean_keys("Vat/Input", "def itemKeys") | shared)
-        self.assertEqual(self.keys("nakup"), lean_keys("Vat/Purchases", "def purchaseKeys") | shared)
+        self.assertEqual(self.keys("nakup"), lean_keys("Vat/Purchases", "def purchaseKeys") |
+                         lean_keys("Vat/Purchases", "def useKeys") | shared)
         self.assertEqual(self.keys("rocniCast"), lean_keys("Vat/CrossBorder", '"rocniCasti" ([') | quoted_keys)
         self.assertEqual(self.keys("platbaDph"), lean_keys("Vat/CrossBorder", "def paymentKeys") | quoted_keys |
                          lean_keys("Vat/Sales", 'a.entries "platby"'))

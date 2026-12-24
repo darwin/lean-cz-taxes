@@ -1,7 +1,7 @@
 # DPH z dokladů
 
 [Ukázka evidence](../examples/dph.json) · [Dvě ceny stejné služby](../examples/scenare/dph.md) · [Software ze zahraničí](#služby-ze-zahraničí) · [Zakázka pro firmu z EU](#služby-do-zahraničí) ·
-[Stavební práce mezi plátci](#přenesení-daňové-povinnosti) · [Kontrolní hlášení](#kontrolní-hlášení) · [Hranice modelu](hranice-modelu.md#obrat-pro-registraci-k-dph)
+[Krácený a poměrný odpočet](#krácený-a-poměrný-odpočet) · [Stavební práce mezi plátci](#přenesení-daňové-povinnosti) · [Kontrolní hlášení](#kontrolní-hlášení) · [Hranice modelu](hranice-modelu.md#obrat-pro-registraci-k-dph)
 
 <!-- overit -->
 ```bash
@@ -241,8 +241,9 @@ Do obratu vstupuje celé uskutečněné plnění bez daně jen jednou.
 
 ## Odpočty a přiznání
 
-U nákupu uveďte `id`, den vzniku povinnosti dodavatele `datum`, `zaklad`, `sazba`, `dan` z dokladu
-a `ucel` s hodnotou `plny`, `bezNaroku` či `reprezentace`. Smíšené využití `smiseny` výpočet odmítne.
+U nákupu uveďte `id`, den vzniku povinnosti dodavatele `datum`, `zaklad`, `sazba`, `dan` z dokladu a `ucel` s hodnotou
+`plny`, `kraceny`, `bezNaroku` či `reprezentace`. Nákup, ze kterého lze odečíst jen část daně, popisuje
+[další oddíl](#krácený-a-poměrný-odpočet).
 Dárek s pořizovací cenou do 500 Kč bez daně a obchodní vzorek mají odpočet, i když jde o reprezentaci
 (§ 13 odst. 7 písm. c). Zadejte u nich `plny`.
 Dále lze uvést `vystaveno`, `doruceno`, `zaplaceno` a příznak pořízení `majetek`.
@@ -265,13 +266,66 @@ vzniku nespolehlivosti se od následujícího čtvrtletí počítá po měsící
 
 Každé období v `priznani` uvádí začátek a konec, řádky 1, 2, 40 a 41 s jednotlivými doklady, součty 46 a 62 až 65, lhůtu
 podání a úhrady s posunem na pracovní den. [Služby ze zahraničí](#služby-ze-zahraničí) přidají řádky 5, 6, 12, 13, 43 a 44,
-[služby do zahraničí](#služby-do-zahraničí) řádky 21 a 26 a [přenesení daňové povinnosti](#přenesení-daňové-povinnosti) řádky 10, 11, 25, 43 a 44. I prázdné období plátce
-má přiznání.
+[služby do zahraničí](#služby-do-zahraničí) řádky 21 a 26, [částečný odpočet](#krácený-a-poměrný-odpočet) řádky 45 a 50 až 53 a [přenesení daňové povinnosti](#přenesení-daňové-povinnosti) řádky 10,
+11, 25, 43 a 44. I prázdné období plátce má přiznání.
 
 Do `vyporadani` patří skutečné platby finančnímu úřadu a od něj. `obdobi` je libovolný den uvnitř období přiznání,
 `datum` den platby a částka patří buď do `odvod`, nebo do `vratka`. Den, ke kterému žádné přiznání nepatří, výpočet
 odmítne. V měsíci se dvěma přiznáními uveďte u daně identifikované osoby den před vznikem plátcovství. Platba za
 prosinec může přijít v lednu. U přiznání je přiřazená prosinci, v toku připadne na leden.
+
+## Krácený a poměrný odpočet
+
+<!-- overit -->
+```bash
+./berne dph examples/scenare/dph-najem.md
+```
+
+Kdo má zdaněná i osvobozená plnění, například nájem kanceláří a ordinací, neodečte ze společných nákupů celou daň.
+Část daně neodečte ani ten, kdo koupenou věc užívá také soukromě. [Příklad](../examples/scenare/dph-najem.md) počítá
+odpočet z opravy střechy při čtyřech způsobech užívání domu.
+
+| K čemu nákup slouží | Zápis | Odpočet |
+| --- | --- | --- |
+| Jen plněním s daní nebo s nárokem na odpočet | `ucel = plny` | Celá daň |
+| Jen plněním osvobozeným bez nároku na odpočet | `ucel = bezNaroku` | Žádný |
+| Obojímu | `ucel = kraceny` | Daň krácená koeficientem (§ 76) |
+| Zčásti soukromě nebo mimo podnikání | K účelu přidejte `pomer` | Poměrná část daně (§ 75), teprve ta se případně krátí |
+
+| Pole | Kam patří | Hodnota |
+| --- | --- | --- |
+| `zalohovyKoeficient` | přímo do `dph` | Vypořádací koeficient z minulého roku. Kdo loni žádná plnění neměl, zadá vlastní odhad. |
+| `pomer` | nákup | Podíl použití pro vlastní plnění, s nímž odpočet uplatňujete, třeba `75 %` |
+| `skutecnyPomer` | nákup | Podíl podle skutečného použití za celý rok |
+| `rokPouziti` | nákup | Rok, za který se skutečnost porovnává, jinak rok uplatnění. U dlouhodobého majetku rok jeho pořízení, a pokud jste mohli odpočet uplatnit až rok poté, tento další rok. |
+| `koeficientUplatneni` | nákup | Vypořádací koeficient roku, ve kterém jste odpočet uplatnili, když jste majetek pořídili až později |
+
+- **Do `uplatneni`** zapište daň po použití poměru, ale před krácením. Koeficientem ji vynásobí výpočet.
+- **Koeficient** je podíl plnění s nárokem na odpočet na všech plněních roku. Do čitatele patří prodeje s českou daní
+  a hodnoty z řádků 21, 25 a 26, do jmenovatele navíc osvobozená plnění bez nároku z řádku 50. Prodeje
+  s `mimoradnyProdejMajetku` a `prilezitostneDoplnkove` se nepočítají a patří i na řádek 51. Výsledek se zaokrouhluje na
+  celá procenta nahoru. Od 95 % se odpočet nekrátí.
+- **Během roku** se krátí zálohovým koeficientem na řádku 52. V posledním přiznání roku přibude na řádku 53 rozdíl proti
+  skutečnému koeficientu. Zálohový koeficient proto mění jen to, kdy odpočet dostanete, ne jeho výši za celý rok.
+  Vypořádací koeficient zadejte příští rok jako zálohový.
+- **Skutečné použití** opraví odhad v posledním přiznání roku na řádku 45. Rozdíl do 10 procentních bodů včetně se
+  neopravuje, u dlouhodobého majetku pořízeného od roku 2025 se opraví každý rozdíl.
+- **Majetek pořizovaný déle než rok**, například budova placená zálohami, se srovná v roce pořízení. U nákupů
+  z předchozích let zadejte `majetek`, `rokPouziti` a u kráceného odpočtu `koeficientUplatneni`.
+- **Lhůta** je kratší než u celého odpočtu. Částečný odpočet uplatníte nejpozději za poslední období roku, ve kterém to
+  bylo poprvé možné (§ 73 odst. 4).
+- **Daň, kterou přiznáváte sami**, například u [služby ze zahraničí](#služby-ze-zahraničí) nebo
+  [stavebních prací](#přenesení-daňové-povinnosti), přiznejte celou. Částečný odpočet zapište stejně jako u ostatních
+  nákupů.
+- **Osvobozené prodeje bez nároku** uvede plátce na řádku 50 včetně určitých záloh, u kterých je proto povinné `urcite`.
+  Kdo se stal plátcem od roku 2025, uvede v prvním přiznání i taková plnění z téhož roku před registrací.
+
+V `priznani` mají řádky 40 až 45 vedle částky v plné výši `dan` také sloupec `kraceny`. Řádek 46 je součet sloupce v
+plné výši, součet kráceného sloupce najdete v řádku 52. Souhrn `kraceni` uvádí oba koeficienty, započtená plnění
+s nárokem (`sNarokem`) a bez nároku (`bezNaroku`) a částku ročního vypořádání. Nákup má v `kraceni.odpocet` skutečný
+odpočet za rok a v `pomer.oprava` opravu odhadu. Neodečtená daň zvyšuje náklad nebo pořizovací cenu.
+
+Výpočet odpovídá [příkladům Finanční správy](../validation/priklady/fs-dph-castecny-odpocet.json), [článkům portálu POHODA](../validation/priklady/pohoda-dph-castecny-odpocet.json) a [formuláři EPO](../validation/formulare/dphdp3.json). [Co výpočet neposuzuje](hranice-modelu.md#krácený-a-poměrný-odpočet)
 
 ## Přenesení daňové povinnosti
 
@@ -421,8 +475,9 @@ U prodeje doplňte `odberatel`, `plneni` a u služby do hlášení také `dic`.
   oprava.
 - Zboží předané zákazníkovi z ciziny v Česku zapište jako běžný prodej bez polí `odberatel` a `plneni`. Zboží odeslané
   přes hranice výpočet neposuzuje.
-- Osvobozenou službu, například finanční, přijme výpočet jen u neplátce. U plátce by bylo potřeba posoudit
-  nárok na odpočet.
+- U osvobozené služby, například finanční, zadá plátce `rezim`. Hodnota `osvobozenoSNarokem` patří ke službám s nárokem
+  na odpočet, třeba finančním a pojišťovacím s místem plnění mimo EU (§ 72 odst. 1), a vede na řádek 26. S hodnotou
+  `osvobozenoOstatni` služba patří na řádek 50 a [krátí odpočet](#krácený-a-poměrný-odpočet).
 
 Úřední popis řádků hlášení najdete v [pokynech k tiskopisu 25 5525](https://financnisprava.gov.cz/assets/tiskopisy/5525_7.pdf).
 EPO při zkoušce 22. 12. 2026 přijalo kód 3, zápornou hodnotu i kód `EL`. Kromě součtů nic nedopočítá, všechny hodnoty
@@ -555,6 +610,8 @@ O části hlášení rozhoduje cena celého dokladu včetně daně.
   jsou dva doklady.
 - Osvobozené prodeje, nákupy bez odpočtu, služby do zahraničí ani odpočet daně, kterou jste sami přiznali, se
   nehlásí. Poslední dva případy najdete v `mimoHlaseni` s řádkem přiznání a důvodem.
+- [Krácený odpočet](#krácený-a-poměrný-odpočet) se hlásí celý, koeficient do hlášení nepatří. Z poměrného odpočtu se hlásí jen uplatněná část
+  základu a daně, řádek v B.2 má `pouzitPomer`. Hranici 10 000 Kč určuje vždy celý doklad.
 - U firmy se čtvrtletním přiznáním určí měsíc odpočtu den `obdobi` v `uplatneni`, nejdřív však měsíc, kdy doklad došel.
 - Za období bez dokladů se hlášení nepodává. Identifikovaná osoba ho nepodává vůbec.
 

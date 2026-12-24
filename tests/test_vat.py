@@ -56,7 +56,7 @@ def declared(result, table="nakupy"):
 def valued(result):
     """Hodnoty sluzeb s mistem plneni mimo tuzemsko podle priznani a radku."""
     return [(p["do"], int(k), row["hodnota"]) for p in result["priznani"] for k, row in p["radky"].items()
-            if isinstance(row, dict) and row["doklady"] and "hodnota" in row]
+            if isinstance(row, dict) and row.get("doklady") and "hodnota" in row]
 
 
 def reported(result):
@@ -68,7 +68,7 @@ def reported(result):
 def filed(result):
     """Priznani, ve kterych je dan nebo odpocet, s cisly pouzitych radku."""
     return [(p["od"], p["do"], p.get("podava", "platce"), p["vystup"], p["odpocet"],
-             sorted(int(k) for k, row in p["radky"].items() if isinstance(row, dict) and row["doklady"]))
+             sorted(int(k) for k, row in p["radky"].items() if isinstance(row, dict) and row.get("doklady")))
             for p in result["priznani"] if p["vystup"] or p["odpocet"]]
 
 
@@ -671,8 +671,10 @@ class VatTests(unittest.TestCase):
         for fields, message in cases:
             with self.subTest(message=message, fields=fields), self.assertRaisesRegex(ValueError, message):
                 vat(**fields)
-        with self.assertRaisesRegex(ValueError, "nárok na odpočet, evidence je nepočítá"):
+        with self.assertRaisesRegex(ValueError, r"prodeje\[0\]\.rezim: u osvobozené služby plátce zadejte"):
             payer(prodeje=[without(export(plneni="osvobozenaSluzba"), "dic")])
+        with self.assertRaisesRegex(ValueError, "služba je podle pole plneni osvobozená"):
+            payer(prodeje=[without(export(plneni="osvobozenaSluzba", rezim="zdanitelne"), "dic")])
         self.assertEqual(vat(nakupy=[service(dan=0)]), vat(nakupy=[service()]))
 
     def test_exported_service(self):
@@ -1292,6 +1294,272 @@ class ReverseChargeTests(StatementCase):
                 ({"nakupy": [service(preneseni="stavebniPrace", dodavatelPlatce=True)]}, "jen tuzemského dodavatele")]:
             with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
                 payer(**fields)
+
+
+def shared(name="spolecny", day="2026-02-10", base=100000, **fields):
+    """Nakup pro zdanitelna i osvobozena plneni. Odpocet se uplatni hned a cely."""
+    tax = base * 21 // 100
+    claimed = claim(day, fields.pop("castka", tax))
+    return {"id": name, "datum": day, "doruceno": day, "sazba": 21, "zaklad": base, "dan": tax, "ucel": "kraceny",
+            "uplatneni": [claimed], **fields}
+
+
+def exempt(name="ordinace", day="2026-03-31", price=3000000, **fields):
+    return without(sale(name, day, price, **{"rezim": "osvobozenoObrat", **fields}), "sazba")
+
+
+def forms(result):
+    """Vyplnene radky priznani podle konce obdobi, bez jednotlivych dokladu a bez souctu."""
+    found = {}
+    for period in result["priznani"]:
+        rows = {int(k): {a: b for a, b in row.items() if a != "doklady"} for k, row in period["radky"].items()
+                if isinstance(row, dict) and row.get("doklady", True)}
+        if rows:
+            found[period["do"]] = rows
+    return found
+
+
+def deducted(result):
+    return sum(p["odpocet"] for p in result["priznani"])
+
+
+class PartialDeductionTests(StatementCase):
+    """§ 75 a § 76: odpocet z nakupu, ktere neslouzi jen zdanitelnym plnenim."""
+    MIXED = {"prodeje": [sale("kancelare", "2026-03-31", 1000000), exempt()]}
+
+    def test_annual_settlement(self):
+        """Behem roku se krati zalohovym koeficientem, v prosinci se vsechno prepocte podle skutecnych plneni."""
+        result = payer(**self.MIXED, zalohovyKoeficient=40, nakupy=[shared(), shared("cista", "2026-05-10", 10000, ucel="plny")])
+        self.assertEqual(forms(result), {
+            "2026-02-28": {40: {"zaklad": 100000, "dan": 0, "kraceny": 21000},
+                           52: {"kraceny": 21000, "koeficient": 40, "odpocet": 8400}},
+            "2026-03-31": {1: {"zaklad": 1000000, "dan": 210000}, 50: {"hodnota": 3000000}},
+            "2026-05-31": {40: {"zaklad": 10000, "dan": 2100}},
+            "2026-12-31": {53: {"koeficient": 25, "zmena": -3150}}})
+        self.assertEqual(result["kraceni"], {"zalohovyKoeficient": 40, "vyporadaciKoeficient": 25, "sNarokem": 1000000,
+                                             "bezNaroku": 3000000, "vyporadani": -3150})
+        last = result["priznani"][-1]
+        self.assertEqual((last["odpocet"], last["vlastniDan"], last["radky"]["46"], last["radky"]["63"]), (-3150, 3150, 0, -3150))
+        # Do hlaseni patri cely doklad, kraceni a vyporadani se v nem neprojevi.
+        report = result["kontrolniHlaseni"][0]
+        self.assertEqual(listed(report)["B2"], [(None, "2026-02-10", 121000)])
+        self.assertNotIn("pouzitPomer", report["casti"]["B2"][0])
+
+    def test_estimate_moves_only_time(self):
+        """Prvni rok bez minuleho koeficientu: odhad urci, kdy odpocet prijde, za cely rok vyjde stejne."""
+        with self.assertRaisesRegex(ValueError, r"zalohovyKoeficient: chybí\. .*vlastní odhad"):
+            payer(**self.MIXED, nakupy=[shared()])
+        self.assertEqual({deducted(payer(**self.MIXED, zalohovyKoeficient=n, nakupy=[shared()])) for n in (0, 25, 40, 95, 100)}, {5250})
+        lifted = payer(**self.MIXED, zalohovyKoeficient=95, nakupy=[shared()])
+        self.assertEqual(forms(lifted)["2026-02-28"][52]["odpocet"], 21000)
+
+    def test_full_use(self):
+        """Bez osvobozenych plneni da kraceni i pomer 100 % stejnou dan, penize i hlaseni jako plny odpocet."""
+        for sales in ([], [sale("kancelare", "2026-03-31", 1000000)]):
+            full = payer(prodeje=sales, nakupy=[shared(ucel="plny", zaplaceno="2026-02-11")])
+            cut = payer(prodeje=sales, zalohovyKoeficient=100, nakupy=[shared(zaplaceno="2026-02-11")])
+            whole = payer(prodeje=sales, nakupy=[shared(ucel="plny", zaplaceno="2026-02-11", pomer=100)])
+            self.assertEqual(whole, full)
+            for key in ("vystup", "odpocet", "vlastniDan", "nadmernyOdpocet"):
+                self.assertEqual([p[key] for p in cut["priznani"]], [p[key] for p in full["priznani"]])
+            self.assertEqual(cut["penize"], full["penize"])
+            self.assertEqual(cut.get("kontrolniHlaseni"), full.get("kontrolniHlaseni"))
+
+    def test_coefficient(self):
+        """§ 76 odst. 3 az 5: co je v citateli, co ve jmenovateli, co se nepocita a kdy se koeficient zvedne na 100 %."""
+        def cut(*sales, **fields):
+            return payer(prodeje=list(sales), zalohovyKoeficient=0, nakupy=[shared()], **fields)["kraceni"]
+        financial = without(export(id="uver", plneni="osvobozenaSluzba", cena=300), "dic")
+        cases = [
+            ([sale(price=9400), exempt(price=600)], 94), ([sale(price=Decimal("9400.01")), exempt(price=600)], 100),
+            ([sale(price=1), exempt(price=2)], 34), ([exempt()], 0), ([], 100),
+            ([export(cena=300), exempt(price=700)], 30),
+            ([without(export(cena=300, odberatel="mimoEu"), "dic"), exempt(price=700)], 30),
+            ([{**financial, "odberatel": "mimoEu", "rezim": "osvobozenoSNarokem"}, exempt(price=700)], 30),
+            ([{**financial, "odberatel": "neregistrovanyVEu", "rezim": "osvobozenoOstatni"}, sale(price=700)], 70),
+            ([exempt("kniha", price=300, rezim="osvobozenoSNarokem"), exempt(price=700)], 30),
+            ([exempt("skoleni", price=300, rezim="osvobozenoOstatni"), sale(price=700)], 70),
+            ([sale(price=500), exempt(price=500), sale("stroj", price=90000, mimoradnyProdejMajetku=True),
+              exempt("vklad", price=90000, rezim="prilezitostneDoplnkove"),
+              exempt("dum", price=90000, mimoradnyProdejMajetku=True)], 50)]
+        for sales, expected in cases:
+            with self.subTest(expected=expected, sales=[s["id"] for s in sales]):
+                self.assertEqual(cut(*sales)["vyporadaciKoeficient"], expected)
+        aside = payer(prodeje=cases[-1][0])
+        self.assertEqual(forms(aside)["2026-03-31"], {1: {"zaklad": 90500, "dan": 19005}, 50: {"hodnota": 180500},
+                                                      51: {"sNarokem": 90000, "bezNaroku": 180000}})
+        self.assertIsNone(aside["kraceni"]["zalohovyKoeficient"])
+        # Dobropis snizuje citatel, cisty dobropis ho dostane pod nulu.
+        refund = correction("d", "storno", vystaveno="2026-04-30")
+        self.assertEqual(cut(sale(price=500), exempt(price=500), opravy=[refund])["vyporadaciKoeficient"], 0)
+
+    def test_house_example(self):
+        """Tabulka v prikladu domu: odpocet ze strechy v cervnu, prosincove vyporadani a soucet za rok."""
+        path = ROOT / "examples/scenare/dph-najem.md"
+        found = json.loads(subprocess.check_output([ROOT / "berne", "dph", path, "--json"], text=True))["varianty"]
+        rows = []
+        for v in found:
+            returns = {p["od"]: p["odpocet"] for p in v["priznani"]}
+            june, december = returns["2026-06-01"], returns["2026-12-01"]
+            roof = next(n for n in v["nakupy"] if n["id"] == "strecha")
+            self.assertEqual(june + december, roof.get("kraceni", {}).get("odpocet", roof["narok"]))
+            rows.append((june, december, june + december))
+        self.assertEqual(rows, [(25200, -4200, 21000), (42000, 0, 42000), (31500, 0, 31500), (18900, -3150, 15750)])
+        text = path.read_text()
+        for row in rows:
+            for value in row:
+                if value:
+                    self.assertIn(f"{value:,} Kč".replace(",", " ").replace("-", "−"), text)
+        self.assertEqual([r["chybi"] for v in found for r in v["kontrolniHlaseni"]], [[]] * 12)
+
+    def test_exempt_advances(self):
+        """§ 51 odst. 2 a § 63 odst. 2: urcitou zalohu priznava plneni bez naroku, plneni s narokem az pri uskutecneni."""
+        def rent(**fields):
+            return exempt(day="2026-06-30", price=50000, platby=[{"datum": "2026-03-05", "castka": 20000, **fields}])
+        self.assertEqual(valued(payer(prodeje=[rent(urcite=True)])), [("2026-03-31", 50, 20000), ("2026-06-30", 50, 30000)])
+        self.assertEqual(valued(payer(prodeje=[rent(urcite=False)])), [("2026-06-30", 50, 50000)])
+        self.assertEqual(valued(payer(prodeje=[{**rent(), "rezim": "osvobozenoSNarokem"}])), [("2026-06-30", 26, 50000)])
+        with self.assertRaisesRegex(ValueError, r"platby\[0\]\.urcite je povinné"):
+            payer(prodeje=[rent()])
+        with self.assertRaisesRegex(ValueError, "osvobozené plnění je bez sazby"):
+            payer(prodeje=[rent(urcite=True, sazba=21)])
+        self.assertEqual(vat(prodeje=[rent()])["priznani"], [])
+
+    def test_before_registration(self):
+        """§ 79 odst. 7: novy platce uvede od roku 2025 i letosni plneni z doby pred registraci."""
+        def opened(year):
+            history = {"obrat2023": []} if year == 2024 else {}
+            return vat(rok=year, platceOd=f"{year}-03-01", **history, prodeje=[
+                exempt("najem", f"{year}-01-15", 100000), sale("oprava", f"{year}-02-15", 200000),
+                sale("dalsi", f"{year}-03-15", 700000)])
+        new = opened(2026)
+        self.assertEqual(forms(new)["2026-03-31"], {1: {"zaklad": 700000, "dan": 147000}, 50: {"hodnota": 300000}})
+        self.assertEqual(new["kraceni"]["vyporadaciKoeficient"], 70)
+        self.assertEqual({x["druh"] for x in new["prodeje"][0]["udalosti"]}, {"predRegistraci"})
+        self.assertNotIn(50, forms(opened(2024))["2024-03-31"])
+
+    def test_private_use(self):
+        """§ 75: do priznani i hlaseni patri jen pomerna cast. Bezny nakup se opravi az pri rozdilu nad 10 bodu."""
+        def used(actual=None, estimate=80, **fields):
+            change = {} if actual is None else {"skutecnyPomer": actual}
+            whole = {"pomer": estimate} if estimate != 100 else {}
+            return payer(nakupy=[shared(ucel="plny", base=40000, castka=8400 * estimate // 100, **whole, **change, **fields)])
+        self.assertEqual(forms(used()), {"2026-02-28": {40: {"zaklad": 32000, "dan": 6720}}})
+        for actual, change in ((70, 0), (90, 0), (92, 1008), (65, -1260)):
+            with self.subTest(actual=actual):
+                result = used(actual)
+                self.assertEqual(forms(result).get("2026-12-31", {}).get(45, {"dan": 0})["dan"], change)
+                self.assertEqual(result["nakupy"][0]["pomer"], {"uplatneny": 80, "skutecny": actual, "oprava": change})
+        self.assertEqual(forms(used(90, majetek=True))["2026-12-31"], {45: {"dan": 840}})
+        self.assertEqual(forms(used(60, estimate=100))["2026-12-31"], {45: {"dan": -3360}})
+        self.assertEqual(used(Decimal("79.01"))["nakupy"][0]["pomer"]["skutecny"], 80)
+        # Neuplatneny odpocet neni co opravovat.
+        self.assertEqual(used(60, uplatneni=[])["priznani"][-1]["odpocet"], 0)
+        with self.assertRaisesRegex(ValueError, "až z celého uplatněného odpočtu"):
+            used(60, uplatneni=[claim("2026-02-10", 1000)])
+
+    def test_statement_share(self):
+        """O hranici 10 000 Kc rozhoduje cely doklad, vykazuje se jen pomerna cast."""
+        def bought(price, **fields):
+            return self.matched(payer(nakupy=[shared(ucel="plny", base=price, castka=price * 21 // 200, pomer=50, dic=OURS,
+                                                     cisloDokladu="t", **fields)]))[0]
+        row, = bought(10000)["casti"]["B2"]
+        self.assertEqual((row["celkem"], row["pouzitPomer"], row["sazby"]), (6050, True, {"1": {"zaklad": 5000, "dan": 1050}}))
+        self.assertEqual(listed(bought(8000)), {"B3": 4840})
+        later = payer(nakupy=[shared(ucel="plny", base=10000, castka=1050, pomer=50, skutecnyPomer=80)], prodeje=[
+            invoice("a", "2026-12-10", 20000)])["kontrolniHlaseni"][-1]
+        self.assertEqual([(x["radek"], x["duvod"]) for x in later["mimoHlaseni"]], [(45, "Roční oprava poměrného odpočtu")])
+
+    def test_both_reductions(self):
+        """§ 76 odst. 2: koeficient se pouzije az na pomernou cast, a to i u rocni opravy."""
+        private = payer(**self.MIXED, nakupy=[shared(ucel="plny", pomer=80, castka=16800, skutecnyPomer=65)])
+        business = payer(**self.MIXED, zalohovyKoeficient=40, nakupy=[shared()])
+        both = payer(**self.MIXED, zalohovyKoeficient=40, nakupy=[shared(pomer=80, castka=16800, skutecnyPomer=65)])
+        self.assertEqual([deducted(x) for x in (private, business, both)], [13650, 5250, 3413])
+        self.assertEqual(forms(both)["2026-12-31"], {
+            45: {"dan": 0, "kraceny": -3150}, 52: {"kraceny": -3150, "koeficient": 40, "odpocet": -1260},
+            53: {"koeficient": 25, "zmena": -2047}})
+        self.assertEqual(forms(both)["2026-02-28"][40], {"zaklad": 80000, "dan": 0, "kraceny": 16800})
+
+    def test_recipient(self):
+        """Prijemce prizna celou dan, i kdyz si odecte jen cast. Plati v tuzemskem preneseni i u sluzby z ciziny."""
+        building = without(shared(preneseni="stavebniPrace", dodavatelPlatce=True, ekonomickaCinnost=True), "dan")
+        software = without(shared(dodavatel="registrovanyVEu", plneni="sluzbaPodleOdberatele"), "dan")
+        for bought, output in ((building, 10), (software, 5)):
+            with self.subTest(output=output):
+                result = payer(**self.MIXED, zalohovyKoeficient=40, nakupy=[bought])
+                self.assertEqual(forms(result)["2026-02-28"], {
+                    output: {"zaklad": 100000, "dan": 21000}, 43: {"zaklad": 100000, "dan": 0, "kraceny": 21000},
+                    52: {"kraceny": 21000, "koeficient": 40, "odpocet": 8400}})
+                self.assertEqual((deducted(result), result["penize"]["naklady"]), (5250, 115750))
+                self.assertEqual(result["nakupy"][0]["neodpoctenaDan"], 15750)
+                half = payer(**self.MIXED, zalohovyKoeficient=40, nakupy=[{**bought, "pomer": 50, "uplatneni": [claim("2026-02-10", 10500)]}])
+                self.assertEqual([forms(half)["2026-02-28"][k] for k in (output, 43)], [
+                    {"zaklad": 100000, "dan": 21000}, {"zaklad": 50000, "dan": 0, "kraceny": 10500}])
+                self.assertEqual(half["nakupy"][0]["posledniMesic"], {"od": "2026-12-01", "do": "2026-12-31"})
+
+    def test_costs(self):
+        """Neodectena dan je naklad nebo soucast porizovaci ceny. Rocni oprava bezneho nakupu patri do roku opravy."""
+        paid = {"zaplaceno": "2026-02-11"}
+        for fields, result in (({}, (115750, 0, 115750)), ({"majetek": True}, (0, 115750, 0))):
+            cash = payer(**self.MIXED, zalohovyKoeficient=40, nakupy=[shared(**paid, **fields)])["penize"]
+            self.assertEqual(tuple(cash[k] for k in ("naklady", "porizovaciCena", "vydaje")), result)
+        old = shared(ucel="plny", day="2025-11-10", pomer=80, castka=16800, skutecnyPomer=50, rokPouziti=2026, zaplaceno="2025-11-11",
+                     uplatneni=[claim("2025-11-10", 16800, ctvrtletne=False)])
+        cash = payer(nakupy=[old])["penize"]
+        self.assertEqual((cash["naklady"], cash["vydaje"], cash["tok"]), (6300, 6300, 0))
+        reported = payer(**self.MIXED, zalohovyKoeficient=40, nakupy=[shared(majetek=True)])["nakupy"][0]
+        self.assertEqual((reported["porizovaciCena"], reported["kraceni"]), (115750, {"koeficient": 25, "odpocet": 5250}))
+
+    def test_year_of_claim(self):
+        """§ 73 odst. 4: castecny odpocet se do dalsiho roku neprenasi, rozhoduje rok, kdy sel uplatnit poprve."""
+        late = shared(day="2025-12-20", doruceno="2026-01-10", uplatneni=[claim("2026-12-05", 21000)])
+        accepted = payer(**self.MIXED, zalohovyKoeficient=25, nakupy=[late])
+        self.assertEqual(accepted["nakupy"][0]["posledniMesic"], {"od": "2026-12-01", "do": "2026-12-31"})
+        for fields in ({"doruceno": "2025-12-31"}, {"doruceno": "2025-12-31", "ucel": "plny", "pomer": 50}):
+            with self.assertRaisesRegex(ValueError, r"nejpozději za poslední období roku 2025 \(§ 73 odst\. 4\)"):
+                payer(**self.MIXED, zalohovyKoeficient=25, nakupy=[{**late, **fields}])
+        whole = {**late, "doruceno": "2025-12-31", "ucel": "plny"}
+        self.assertEqual(deducted(payer(nakupy=[whole])), 21000)
+
+    def test_corrections(self):
+        """Sleva na kracenem nakupu ve stejnem roce projde vyporadanim. Pozdejsi a pomernou opravu evidence odmitne."""
+        discount = correction("sleva", "sleva", puvodni="spolecny", zaklad=20000)
+        result = payer(**self.MIXED, zalohovyKoeficient=40, nakupy=[shared()], opravy=[discount])
+        self.assertEqual(forms(result)["2026-04-30"], {40: {"zaklad": -20000, "dan": 0, "kraceny": -4200},
+                                                       52: {"kraceny": -4200, "koeficient": 40, "odpocet": -1680}})
+        self.assertEqual((deducted(result), result["penize"]["naklady"]), (4200, 92600))
+        old = shared(day="2025-11-10", uplatneni=[claim("2025-11-10", 21000, ctvrtletne=False)])
+        with self.assertRaisesRegex(ValueError, "se krátil už v roce 2025"):
+            payer(**self.MIXED, zalohovyKoeficient=40, nakupy=[old], opravy=[discount])
+        with self.assertRaisesRegex(ValueError, "opravu poměrného odpočtu z nákupu spolecny evidence neumí"):
+            payer(nakupy=[shared(ucel="plny", pomer=50, castka=10500)], opravy=[discount])
+
+    def test_mistake_after_settlement(self):
+        """Oprava sazby zmeni citatel, a tim i vyporadani. Dodatecne priznani za prosinec ukaze jen rozdil."""
+        fix = correction("o", "chyba", "2026-04-30", puvodni="kancelare", spravnaSazba=12)
+        result = payer(prodeje=[sale("kancelare", "2026-03-31", 1000000, sDani=False), exempt()], zalohovyKoeficient=40,
+                       nakupy=[shared()], opravy=[fix])
+        self.assertEqual(result["kraceni"]["vyporadaciKoeficient"], 25)
+        self.assertEqual([p["zmenaDodatecnym"] for p in result["priznani"] if p["zmenaDodatecnym"]], [-90000])
+
+    def test_rejections(self):
+        """Rozporny nebo neuplny udaj dostane duvod a navod."""
+        asset = dict(majetek=True, day="2025-06-10", uplatneni=[claim("2025-06-10", 21000, ctvrtletne=False)])
+        cases = [(shared(ucel="smiseny"), "společný nákup pro zdanitelná i osvobozená plnění má ucel kraceny"),
+                 (shared(ucel="bezNaroku", pomer=50, uplatneni=[]), "jen k nákupu s nárokem na odpočet"),
+                 (shared(pomer=0), "zapište s účelem bezNaroku"), (shared(pomer=101), "očekávám 0 až 100 %"),
+                 (shared(rokPouziti=2026), "samo nic nemění"),
+                 (shared(ucel="plny", koeficientUplatneni=50, majetek=True, rokPouziti=2026), "jen k účelu kraceny"),
+                 (shared(koeficientUplatneni=50, rokPouziti=2026), "jen k dlouhodobému majetku"),
+                 (shared(koeficientUplatneni=50, majetek=True), "chybí rok, ve kterém jste majetek pořídili"),
+                 (shared(koeficientUplatneni=50, majetek=True, rokPouziti=2026), "před rokem pořízení majetku"),
+                 (shared(**asset, skutecnyPomer=80, rokPouziti=2026), "chybí vypořádací koeficient roku 2025"),
+                 (shared(skutecnyPomer=50, rokPouziti=2025), "nesmí předcházet uplatnění"),
+                 (shared(skutecnyPomer=50, rokPouziti=2019), "očekávám rok 2020 až 2027")]
+        for bought, message in cases:
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, "(?i)" + message):
+                payer(**self.MIXED, zalohovyKoeficient=40, nakupy=[bought])
 
 
 if __name__ == "__main__":

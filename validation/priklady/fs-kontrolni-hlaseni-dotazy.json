@@ -1,5 +1,5 @@
 {
-  "zdroj": {"druh": "uredni-priklad", "nazev": "Finanční správa, Kontrolní hlášení DPH, časté dotazy a odpovědi, oddíly III, IV, VI, X, XI a XVI", "url": "https://financnisprava.gov.cz/cs/dane/dane/dan-z-pridane-hodnoty/kontrolni-hlaseni-dph/caste-dotazy-a-odpovedi"},
+  "zdroj": {"druh": "uredni-priklad", "nazev": "Finanční správa, Kontrolní hlášení DPH, časté dotazy a odpovědi, oddíly III, IV, VI, VIII, X, XI a XVI", "url": "https://financnisprava.gov.cz/cs/dane/dane/dan-z-pridane-hodnoty/kontrolni-hlaseni-dph/caste-dotazy-a-odpovedi"},
   "prikaz": "dph",
   "radky": {
     "1.A4.1.celkem": {"nazev": "1. hlášení, A.4, řádek 1, včetně daně", "model": "kontrolniHlaseni[0].casti.A4[0].celkem"},
@@ -47,6 +47,7 @@
     "1.N.dan3": {"nazev": "1. následné hlášení, A.4, daň 3", "model": "kontrolniHlaseni[0].nasledna[0].casti.A4[0].sazby.3.dan"},
     "1.N.den": {"nazev": "1. následné hlášení, A.4, DPPD", "model": "kontrolniHlaseni[0].nasledna[0].casti.A4[0].den"},
     "1.N.cislo": {"nazev": "1. následné hlášení, A.4, číslo dokladu", "model": "kontrolniHlaseni[0].nasledna[0].casti.A4[0].cisloDokladu"},
+    "1.B2.1.pomer": {"nazev": "1. hlášení, B.2, řádek 1, použit poměr", "model": "kontrolniHlaseni[0].casti.B2[0].pouzitPomer"},
     "1.B2.1.den": {"nazev": "1. hlášení, B.2, řádek 1, DPPD", "model": "kontrolniHlaseni[0].casti.B2[0].den"},
     "1.B2.2.den": {"nazev": "1. hlášení, B.2, řádek 2, DPPD", "model": "kontrolniHlaseni[0].casti.B2[1].den"},
     "1.B2.3.zaklad": {"nazev": "1. hlášení, B.2, řádek 3, základ", "model": "kontrolniHlaseni[0].casti.B2[2].sazby.1.zaklad"},
@@ -62,6 +63,16 @@
       "srovnatelnost": "Zařazení do částí, hranice i lhůta pěti pracovních dnů platí beze změny od roku 2016, stejně je popisuje metodická informace platná od 1. 1. 2024. Model začíná rokem 2020, případ proto posouváme při zachování měsíců.",
       "vstup": {"rok": 2026, "platceOd": "2023-01-01", "prodeje": [{"id": "poplatky", "datum": "2026-03-10", "druh": "sluzba", "sazba": 21, "zarazeni": "Zvolené zařazení", "puvod": "Doklad z dotazu", "cena": 3000, "sDani": true, "dic": "CZ12345678", "cisloDokladu": "1"}, {"id": "najem", "datum": "2026-03-10", "druh": "sluzba", "rezim": "osvobozenoObrat", "zarazeni": "Nájem bez daně", "puvod": "Doklad z dotazu", "cena": 22000, "sDani": false, "dic": "CZ12345678", "cisloDokladu": "1"}]},
       "hodnoty": {"1.A4.1.celkem": 3000}
+    },
+    {
+      "nazev": "III/4: doklad za 11 000 Kč s poměrným odpočtem",
+      "popis": "Odpověď uvádí zařazení do části B.2 podle celého dokladu a volbu ANO u poměru. Podíl 50 %, sazba, DIČ, číslo dokladu, dny a začátek plátcovství jsou zvolené, a tím i částky.",
+      "obdobi": 2016,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "srovnatelnost": "Zařazení do částí, hranice i lhůta pěti pracovních dnů platí beze změny od roku 2016, stejně je popisuje metodická informace platná od 1. 1. 2024. Model začíná rokem 2020, případ proto posouváme při zachování měsíců.",
+      "vstup": {"rok": 2026, "platceOd": "2023-01-01", "nakupy": [{"id": "doklad", "datum": "2026-03-10", "doruceno": "2026-03-10", "sazba": 21, "zaklad": 9090.91, "dan": 1909.09, "ucel": "plny", "pomer": 50, "uplatneni": [{"obdobi": "2026-03-10", "castka": 954.55}], "dic": "CZ87654321", "cisloDokladu": "1"}]},
+      "hodnoty": {"1.B2.1.pomer": true}
     },
     {
       "nazev": "III/5: přenesení 8 000 Kč a běžné plnění 5 000 Kč na jednom dokladu",
@@ -142,6 +153,26 @@
       "srovnatelnost": "Zařazení do částí, hranice i lhůta pěti pracovních dnů platí beze změny od roku 2016, stejně je popisuje metodická informace platná od 1. 1. 2024. Model začíná rokem 2020, případ proto posouváme při zachování měsíců.",
       "vstup": {"rok": 2026, "platceOd": "2023-01-01", "nakupy": [{"id": "1", "datum": "2026-01-25", "doruceno": "2026-05-10", "ucel": "plny", "sazba": 21, "zaklad": 8000, "dan": 1680, "dic": "CZ87654321", "cisloDokladu": "1", "uplatneni": [{"obdobi": "2026-05-10", "castka": 1680}]}, {"id": "2", "datum": "2026-02-25", "doruceno": "2026-05-10", "ucel": "plny", "sazba": 21, "zaklad": 20000, "dan": 4200, "dic": "CZ87654321", "cisloDokladu": "2", "uplatneni": [{"obdobi": "2026-05-10", "castka": 4200}]}, {"id": "3", "datum": "2026-03-25", "doruceno": "2026-05-10", "ucel": "plny", "sazba": 21, "zaklad": 15000, "dan": 3150, "dic": "CZ87654321", "cisloDokladu": "3", "uplatneni": [{"obdobi": "2026-05-10", "castka": 3150}]}, {"id": "4", "datum": "2026-03-31", "doruceno": "2026-05-10", "ucel": "plny", "sazba": 21, "zaklad": 7000, "dan": 1470, "dic": "CZ87654321", "cisloDokladu": "4", "uplatneni": [{"obdobi": "2026-05-10", "castka": 1470}]}]},
       "hodnoty": {"1.B3.zaklad": 15000, "1.B3.dan": 3150, "1.B2.1.zaklad": 20000, "1.B2.1.dan": 4200, "1.B2.1.cislo": "2", "1.B2.2.zaklad": 15000, "1.B2.2.dan": 3150, "1.B2.2.cislo": "3"}
+    },
+    {
+      "nazev": "VIII/1: krácený odpočet se uvádí celý",
+      "popis": "Do hlášení patří celý základ i daň, koeficientem se nekrátí. Částky, koeficient, DIČ, číslo dokladu, dny a začátek plátcovství jsou zvolené.",
+      "obdobi": 2015,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "srovnatelnost": "Zařazení do částí, hranice i lhůta pěti pracovních dnů platí beze změny od roku 2016, stejně je popisuje metodická informace platná od 1. 1. 2024. Model začíná rokem 2020, případ proto posouváme při zachování měsíců.",
+      "vstup": {"rok": 2026, "platceOd": "2023-01-01", "zalohovyKoeficient": 50, "nakupy": [{"id": "doklad", "datum": "2026-03-10", "doruceno": "2026-03-10", "sazba": 21, "zaklad": 20000, "dan": 4200, "ucel": "kraceny", "uplatneni": [{"obdobi": "2026-03-10", "castka": 4200}], "dic": "CZ87654321", "cisloDokladu": "1"}]},
+      "hodnoty": {"1.B2.1.zaklad": 20000, "1.B2.1.dan": 4200}
+    },
+    {
+      "nazev": "VIII/2: poměrný odpočet se uvádí jen zčásti",
+      "popis": "Do hlášení patří jen poměrná část základu a daně a volba ANO u poměru. Podíl 60 %, částky, DIČ, číslo dokladu, dny a začátek plátcovství jsou zvolené.",
+      "obdobi": 2015,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "srovnatelnost": "Zařazení do částí, hranice i lhůta pěti pracovních dnů platí beze změny od roku 2016, stejně je popisuje metodická informace platná od 1. 1. 2024. Model začíná rokem 2020, případ proto posouváme při zachování měsíců.",
+      "vstup": {"rok": 2026, "platceOd": "2023-01-01", "nakupy": [{"id": "doklad", "datum": "2026-03-10", "doruceno": "2026-03-10", "sazba": 21, "zaklad": 20000, "dan": 4200, "ucel": "plny", "pomer": 60, "uplatneni": [{"obdobi": "2026-03-10", "castka": 2520}], "dic": "CZ87654321", "cisloDokladu": "1"}]},
+      "hodnoty": {"1.B2.1.zaklad": 12000, "1.B2.1.dan": 2520, "1.B2.1.pomer": true}
     },
     {
       "nazev": "X/3: potvrzený bonus bez opravného dokladu",

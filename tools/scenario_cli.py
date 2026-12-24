@@ -216,9 +216,12 @@ def vat_scenarios(data, args):
                          ("  identifikovaná osoba" if "podava" in period else ""))
             forms = {int(k): row for k, row in period["radky"].items() if isinstance(row, dict)}
             for number, row in sorted(forms.items()):
-                for entry in row["doklady"]:
+                if "doklady" not in row:
+                    lines.append(f"  ř. {number}  {scenario_vat.reduced_row(number, row)}")
+                for entry in row.get("doklady", []):
                     amounts = (f"hodnota {display(entry['zaklad'])} Kč" if "hodnota" in row else
-                               f"základ {display(entry['zaklad'])} Kč  DPH {display(entry['dan'])} Kč")
+                               f"základ {display(entry['zaklad'])} Kč  DPH {display(entry['dan'])} Kč" +
+                               ("  krácený odpočet" if entry.get("kraceny") else ""))
                     lines.append(f"  ř. {number}  {entry['id']}  {entry['druh']}  {amounts}")
         if args.formy:
             lines.append(text(vat["srovnani"]))

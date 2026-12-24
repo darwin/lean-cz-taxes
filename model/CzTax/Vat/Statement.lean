@@ -76,7 +76,8 @@ private def rowOf (part : Part) (rs : List Record) : Option (Json × List Json) 
   let gaps := (rs.flatMap (missing · part)).foldl (fun known x => if known.contains x then known else known ++ [x]) []
   return (Json.mkObj ([("dic", toJson head.partner), ("cisloDokladu", toJson head.number), ("den", toJson (toString last))] ++
     (if part == .a1 then [("zaklad", money (rs.map (·.amount.base)).sum), documents rs] else totals rs) ++
-    head.paper.subject.toList.map (fun k => ("kodPredmetu", toJson k)) ++ (if head.source == "interni" then [("interniCislo", toJson true)] else [])), gaps)
+    head.paper.subject.toList.map (fun k => ("kodPredmetu", toJson k)) ++
+    (if part == .b2 && rs.any (·.paper.proportional) then [("pouzitPomer", toJson true)] else []) ++ (if head.source == "interni" then [("interniCislo", toJson true)] else [])), gaps)
 
 /-- Obsah hlaseni za jedno obdobi podle stavu ke dni `today`. -/
 def content (today : PlainDate) (whole own : List Record) : List (String × Json) :=
@@ -113,7 +114,10 @@ def content (today : PlainDate) (whole own : List Record) : List (String × Json
     ("uplne", toJson gaps.isEmpty), ("chybi", toJson gaps)]
 
 private def omitted (r : Record) : String :=
-  if r.input then "Odpočet daně, kterou plátce přiznal sám" else "Plnění s místem mimo tuzemsko"
+  if r.scope == .revision then "Roční oprava poměrného odpočtu"
+  else if r.input then "Odpočet daně, kterou plátce přiznal sám"
+  else if r.scope == .credited || r.scope == .exempt then "Osvobozené plnění"
+  else "Plnění s místem mimo tuzemsko"
 
 /-- § 101c az § 101f: hlaseni za kazde obdobi roku, ve kterem k nemu vznikla povinnost. -/
 def statements (r : Regime) (legal : Option Bool) (who : Identity) (bills : List Bill) (purchases : List Purchase)

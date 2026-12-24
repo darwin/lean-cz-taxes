@@ -741,6 +741,53 @@
       "cil": "§ 56 odst. 5",
       "do": "2020-07-01",
       "duvod": "Odkaz do konce srpna 2020 mířil na definici vybrané nemovité věci. Volbu zdanění upravoval už odstavec 6, který citujeme."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 51 odst. 2",
+      "cil": "§ 51 odst. 1",
+      "duvod": "Druh osvobození určuje vstup v poli rezim, výčet model neposuzuje."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 63 odst. 2",
+      "cil": "§ 63 odst. 1",
+      "duvod": "Druh osvobození určuje vstup v poli rezim, výčet model neposuzuje."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 63 odst. 2",
+      "cil": "§ 42a",
+      "od": "2025-01-01",
+      "duvod": "Opravy po zrušení registrace jsou mimo model."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 79 odst. 7",
+      "cil": "§ 79 odst. 1",
+      "od": "2025-01-01",
+      "duvod": "Odpočet z nákupů před registrací je mimo model. Z odstavce 7 používáme jen vykázání dřívějších plnění."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 79 odst. 7",
+      "cil": "§ 79 odst. 2",
+      "od": "2025-01-01",
+      "duvod": "Odpočet z nákupů před registrací je mimo model. Z odstavce 7 používáme jen vykázání dřívějších plnění."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 79 odst. 7",
+      "cil": "§ 79 odst. 3",
+      "od": "2025-01-01",
+      "duvod": "Odpočet z nákupů před registrací je mimo model. Z odstavce 7 používáme jen vykázání dřívějších plnění."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 79 odst. 7",
+      "cil": "§ 79 odst. 4",
+      "od": "2025-01-01",
+      "duvod": "Odpočet z nákupů před registrací je mimo model. Z odstavce 7 používáme jen vykázání dřívějších plnění."
     }
   ],
   "presunute": [
@@ -1118,6 +1165,23 @@
       "od": "2024-07-01",
       "do": "2025-01-01",
       "duvod": "Od roku 2025 dělí základ podle odpracovaných hodin i práce v rizikovém zaměstnání a text doplnil měsíc bez odpracované hodiny. Citujeme obě podoby."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": [
+        "§ 75 odst. 5",
+        "§ 75 odst. 6"
+      ],
+      "od": "2024-01-01",
+      "do": "2025-01-01",
+      "duvod": "Od roku 2025 mají běžné nákupy a dlouhodobý majetek oddělená pravidla opravy. Citujeme obě podoby."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 76 odst. 1",
+      "od": "2024-01-01",
+      "do": "2025-01-01",
+      "duvod": "Od roku 2025 zákon výslovně zahrnuje i plnění v režimu pro malé podniky. Citujeme obě podoby."
     }
   ]
 }

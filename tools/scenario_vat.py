@@ -155,7 +155,30 @@ def status_lines(vat):
     if who := vat.get("identifikovanaOsoba"):
         lines.append(f"Identifikovaná osoba od {who['od']}" + (f" do {who['do']}" if who["do"] else "") +
                      (f", přihláška do {who['prihlaskaDo']}" if who["prihlaskaDo"] else ""))
-    return lines + transfer_lines(vat) + report_lines(vat) + statement_lines(vat) + [f"{kind} {entry['id']} · {entry['predpoklad']}" for kind, _, entry in assumed(vat)]
+    return lines + reduction_lines(vat) + transfer_lines(vat) + report_lines(vat) + statement_lines(vat) + [f"{kind} {entry['id']} · {entry['predpoklad']}" for kind, _, entry in assumed(vat)]
+
+
+def reduced_row(number, row):
+    """Radky 51 az 53, ktere nevznikaji z jednotlivych dokladu."""
+    if number == 51:
+        return f"mimo koeficient  s nárokem {display(row['sNarokem'])} Kč  bez nároku {display(row['bezNaroku'])} Kč"
+    if number == 52:
+        return f"krácený odpočet {display(row['odpocet'])} Kč z {display(row['kraceny'])} Kč, koeficient {row['koeficient']} %"
+    return f"roční vypořádání {display(row['zmena'])} Kč, koeficient {row['koeficient']} %"
+
+
+def reduction_lines(vat):
+    """Vyporadaci koeficient, ktery platce pouzije i pristi rok, a rocni opravy pomerneho odpoctu."""
+    lines = []
+    if cut := vat.get("kraceni"):
+        lines.append(f"Vypořádací koeficient {cut['vyporadaciKoeficient']} %  s nárokem {display(cut['sNarokem'])} Kč  "
+                     f"bez nároku {display(cut['bezNaroku'])} Kč" +
+                     (f"  zálohový {cut['zalohovyKoeficient']} %" if cut["zalohovyKoeficient"] is not None else ""))
+    for entry in vat["nakupy"]:
+        if (share := entry.get("pomer")) and share["skutecny"] is not None:
+            lines.append(f"Nákup {entry['id']} · poměr {share['uplatneny']} %, skutečný {share['skutecny']} %, "
+                         f"oprava odpočtu {display(share['oprava'])} Kč")
+    return lines
 
 
 def transfer_lines(vat):

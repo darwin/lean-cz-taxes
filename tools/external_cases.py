@@ -335,6 +335,21 @@ def evaluate(command, cases):
                                    ("CzLaw.Dph.PoskytnuteSluzby.", "identifies reported declares ownYearEnds ownScope")])
                 if any("dic" in x for x in abroad):
                     declared |= names([("CzLaw.Dph.PoskytnuteSluzby.", "reportPeriod reportTotal")])
+            exempt = [x for x in data.get("prodeje", []) if x.get("rezim", "zdanitelne") != "zdanitelne"]
+            cut = [x for x in data.get("nakupy", []) if x["ucel"] == "kraceny"]
+            partial = cut + [x for x in data.get("nakupy", []) if "pomer" in x or "skutecnyPomer" in x]
+            shares = "exemptPostings " if exempt else ""
+            if exempt or cut:
+                shares += "coefficient credits exempts yearly lifted percent "
+            if partial:
+                shares += "proportional sameYear "
+            if any("skutecnyPomer" in x for x in partial):
+                shares += "revises settlementDay "
+            if cut:
+                shares += "settlement "
+            if any("koeficientUplatneni" in x for x in cut):
+                shares += "alignment "
+            declared |= names([("CzLaw.Dph.Kraceni.", shares)])
             if transferred:
                 declared |= names([("CzLaw.Dph.Preneseni.", "selected selectedLimit obstacle settlement")])
             if any(x.get("uplatneni") for x in assumed):

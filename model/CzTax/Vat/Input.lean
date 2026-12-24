@@ -1,5 +1,5 @@
 import CzTax.Input
-import CzLaw.Dph.Tuzemsko.Periods
+import CzLaw.Dph.Kraceni.Model
 
 namespace CzTax.Vat
 
@@ -79,6 +79,9 @@ def invoice (date : PlainDate) (a : InputObj) : Except String Json := do
 
 def given (a : InputObj) (k : String) : Bool := (a.fields.get? k).isSome
 
+/-- Podil v procentech. Zakon ho zaokrouhluje na cele procento nahoru. -/
+def wholePercent (a : InputObj) (k : String) : Except String Int := return (← percentage a k).ceil
+
 /-- Evidencni cislo danoveho dokladu tak, jak ho uvedl ten, kdo doklad vystavil. Vejde se do pole hlaseni. -/
 def documentNumber (a : InputObj) : Except String (Option String) := do
   if !given a "cisloDokladu" then return none
@@ -109,6 +112,7 @@ def identityJson (number partner : Option String) : List (String × Json) :=
 
 def recordJson (r : Record) : Json :=
   Json.mkObj (amounts r.amount ++ (r.number.elim [] fun n => [("cisloDokladu", toJson n)]) ++ [("id", toJson r.id), ("puvodni", toJson r.original), ("druh", toJson r.source),
-    ("datum", toJson (toString r.date)), ("sazba", toJson r.rate), ("radek", toJson (line r))])
+    ("datum", toJson (toString r.date)), ("sazba", toJson r.rate), ("radek", toJson (line r))] ++
+    (if r.reduced then [("kraceny", toJson true)] else []) ++ (if r.uncounted then [("mimoKoeficient", toJson true)] else []))
 
 end CzTax.Vat

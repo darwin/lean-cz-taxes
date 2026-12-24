@@ -22,6 +22,10 @@ structure Reference where
   whole : Bool := true
   /-- Zaklad vybraneho zbozi pod hranici pro preneseni. -/
   under : Option Rat := none
+  /-- Odpocet se krati podle § 76. -/
+  reduced : Bool := false
+  /-- Prodej nevstupuje do koeficientu. -/
+  uncounted : Bool := false
 
 structure Adjustment where
   id : String
@@ -41,6 +45,19 @@ structure Adjustment where
   cost : Rat
   /-- Zmena dane bez odpoctu, kterou prijemce sluzby vyporada v priznani. -/
   due : Option (Period × Rat) := none
+  /-- Zmenena dan patri ke kracenemu odpoctu. -/
+  reduced : Bool := false
+
+/-- Zmena nakladu vcetne casti dane, kterou platce po kraceni neodecte. -/
+def Adjustment.expense (c : Adjustment) (k : Reduction) : Rat :=
+  c.cost + if c.reduced then cents (c.delta.tax * (100 - k.final) / 100) else 0
+
+/-- MODEL: [vat.partial-correction] zmenu ceny kraceneho nakupu pocitame jen v roce, za ktery platce odpocet uplatnil. Tam ji
+srovna rocni vyporadani. Pozdejsi opravu odpoctu podle § 74 evidence nezna. -/
+def sameYearOnly (x : InputObj) (id : String) (claimed corrected : PlainDate) : Except String Unit := do
+  if claimed.year.toInt != corrected.year.toInt then
+    throw (s!"{x.path}.puvodni: odpočet z nákupu {id} se krátil už v roce {claimed.year.toInt}, " ++
+      "jeho pozdější opravu evidence neumí")
 
 def references (bills : List Bill) (purchases : List Purchase) : List Reference :=
   let out := bills.filterMap fun b => do
@@ -48,12 +65,13 @@ def references (bills : List Bill) (purchases : List Purchase) : List Reference 
     return { id := b.sale.id, date := b.sale.point, rate := b.sale.item.rate, amount := b.amount, turn := b.turn
              input := false, deductible := true, originalPeriod := b.sale.point
              partner := b.sale.partner, paper := b.sale.paper, whole := b.entries.all (·.source != "zaloha")
-             under := b.sale.reverse.bind (·.under b.sale.point) }
+             under := b.sale.reverse.bind (·.under b.sale.point), uncounted := b.sale.uncounted }
   let inputs := purchases.filterMap fun p => do
     guard (p.assessed.isNone && (p.entitlement == 0 || (p.used == p.amount.tax && p.entries.length == 1)))
     return { id := p.id, date := p.date, rate := p.rate, amount := p.amount, input := true, deductible := p.used > 0
              capital := p.capital, originalPeriod := (p.entries.head?.map (·.date)).getD p.date
-             partner := p.partner, paper := (p.entries.head?.map (·.paper)).getD p.paper, under := p.under }
+             partner := p.partner, paper := (p.entries.head?.map (·.paper)).getD p.paper, under := p.under
+             reduced := p.reduced }
   out ++ inputs
 
 def correctionKeys := ["id", "puvodni", "duvod", "datum", "zaklad", "vystaveno", "usili", "zjisteno",
@@ -114,6 +132,7 @@ private def domesticCorrection (regime : Regime) (x : InputObj) (r : Reference) 
     else correction r.rate openAmount value decrease
   let correctedBuyer := if error then inputCorrectionDay r.originalPeriod receipt (change.tax > 0) else buyer
   let useDate := if input then correctedBuyer else seller
+  if r.reduced then sameYearOnly x r.id r.originalPeriod useDate
   let historical := r.date.year.toInt < 2025 && regime.year != r.date.year.toInt.toNat
   let other ← if input && historical then requiredFlag x "protistranaCtvrtletne"
     else flag x "protistranaCtvrtletne"
@@ -139,7 +158,8 @@ private def domesticCorrection (regime : Regime) (x : InputObj) (r : Reference) 
     interim := if input && !error then some useDate else none, found := if back then some (if input then learned else fact) else none
     replaces := if back && r.whole then some r.paper.key else none, unidentified := r.paper.unidentified }
   let entry (k : Int) (amount : Amount) : Record :=
-    { date := useDate, rate := k, amount, id, input, original := some r.id, source := reason, number, partner := r.partner, paper }
+    { date := useDate, rate := k, amount, id, input, original := some r.id, source := reason, number, partner := r.partner, paper
+      reduced := r.reduced, uncounted := r.uncounted }
   let entries := if input && !r.deductible then [] else if error then
       [entry r.rate openAmount.neg, entry n revised]
     else [entry r.rate change]
@@ -160,8 +180,8 @@ private def domesticCorrection (regime : Regime) (x : InputObj) (r : Reference) 
     ("doObratu", money (if turn.any included then change.base else 0)),
     ("udalosti", toJson (entries.map recordJson))])
   let cost := if input && !r.deductible then change.gross else change.base
-  return ⟨id, r.id, fact, ← optionalDate x "zaplaceno", input, r.capital, turn, change, entries, details, error,
-    change.gross, cost, none⟩
+  return { id, original := r.id, fact, received := ← optionalDate x "zaplaceno", input, capital := r.capital, turn
+           delta := change, entries, details, error, cash := change.gross, cost, reduced := r.reduced }
 
 /-- Vlastni plneni bez dane nebo nakup, ze ktereho dan priznava prijemce. -/
 structure CrossReference where
@@ -186,24 +206,29 @@ structure CrossReference where
   turn : Option Turn := none
   /-- Kod predmetu plneni v tuzemskem preneseni. -/
   subject : Option String := none
+  /-- Obdobi uplatneni odpoctu, ktery se krati podle § 76. -/
+  reduced : Option PlainDate := none
+  /-- Prodej nevstupuje do koeficientu. -/
+  uncounted : Bool := false
 
 def crossReferences (bills : List Bill) (purchases : List Purchase) : List CrossReference :=
   let out := bills.filterMap fun b => do
     let x ← b.sale.abroad
-    let scope := if b.entries.isEmpty then none else some (ownScope x.inReport)
+    let scope := b.entries.head?.map (·.scope)
     return { id := b.sale.id, date := b.sale.point, events := b.events, amount := b.amount, scope, partner := x.vatId
-             sold := true }
+             sold := true, uncounted := b.sale.uncounted }
   let transferred := bills.filterMap fun b => do
     guard (!b.entries.isEmpty && b.entries.all (·.scope == .transferred))
     return { id := b.sale.id, date := b.sale.point, amount := b.amount, scope := some .transferred, partner := b.sale.partner
              events := [⟨{ date := b.sale.point, value := b.amount.base }, .completion⟩], sold := true, turn := b.turn
-             subject := b.sale.reverse.map (Preneseni.code ·.supply) }
+             subject := b.sale.reverse.map (Preneseni.code ·.supply), uncounted := b.sale.uncounted }
   let inputs := purchases.filterMap fun p => do
     let x ← p.assessed
     return { id := p.id, date := p.date, events := x.events, amount := p.amount, scope := x.scope, capital := p.capital
              partner := p.partner, unidentified := p.paper.unidentified
              deductible := p.entitlement > 0 && p.used == p.entitlement, unsettled := p.used != p.entitlement
-             mixed := 0 < p.entitlement && p.entitlement < p.amount.tax, subject := p.paper.subject }
+             mixed := 0 < p.entitlement && p.entitlement < p.amount.tax, subject := p.paper.subject
+             reduced := if p.reduced then ((p.entries.filter (·.input)).getLast?.map (·.date)) else none }
   out ++ transferred ++ inputs
 
 /-- Zmena ceny sluzby pres hranice nebo plneni v tuzemskem preneseni. Castka je v mene puvodniho dokladu a pouzije jeho sazbu i kurz. -/
@@ -258,12 +283,14 @@ private def crossCorrection (regime : Regime) (who : Identity) (x : InputObj) (r
   let (output, input) := if r.sold then
       ((correctionDates r.date fact (effort.getD fact) fact fact false decrease).1, fact)
     else ownCorrection fact (learned.getD fact) (receipt.getD fact) decrease
+  r.reduced.forM (sameYearOnly x r.id · input)
   let number ← documentNumber x
   let paper : Paper := { key := paperKey (!r.sold) r.partner number id, taxDay := some fact
                          unidentified := r.unidentified, subject := r.subject }
   let entry (d : PlainDate) (deduction : Bool) (scope : Scope) : List Record := changes.map fun (n, amount) =>
     { date := d, rate := n, amount, id, input := deduction, original := some r.id, source := reason, scope
-      number := if deduction then none else number, partner := r.partner, paper }
+      number := if deduction then none else number, partner := r.partner, paper
+      reduced := deduction && r.reduced.isSome, uncounted := r.uncounted }
   let entries := r.scope.elim [] fun scope => entry output false scope ++ (if r.deductible then entry input true scope else [])
   let quarter := periodLength regime original
   let turn := r.turn.map fun t => { t with date := fact, amount := change.base }
@@ -276,7 +303,7 @@ private def crossCorrection (regime : Regime) (who : Identity) (x : InputObj) (r
   let own := if received && !r.deductible then change.tax else 0
   return { id, original := r.id, fact, received := ← optionalDate x "zaplaceno", input := !r.sold
            capital := r.capital, turn, delta := change, entries, details, error := false
-           cash := change.base, cost := change.base + own
+           cash := change.base, cost := change.base + own, reduced := r.reduced.isSome
            due := if own == 0 then none else (who.filing quarter output).map (·, own) }
 
 /-- Proc evidence doklad opravit neumi. -/
@@ -285,7 +312,9 @@ private def unusable (original : String) (bills : List Bill) (purchases : List P
   | some b => if b.sale.reversed then s!"část ceny dokladu {original} byla zdaněná už zálohou, takovou opravu evidence neumí"
       else if b.taxable then s!"u dokladu {original} má záloha jinou sazbu než zbytek ceny, takovou opravu evidence neumí"
       else s!"prodej {original} nebyl zdaněný. Změnu ceny zapište přímo do něj"
-  | none => if purchases.any (·.id == original) then
+  | none => if purchases.any (fun p => p.id == original && p.proportional) then
+        s!"opravu poměrného odpočtu z nákupu {original} evidence neumí"
+      else if purchases.any (·.id == original) then
         s!"u nákupu {original} nejdřív uplatněte celý odpočet v jediném období, jinou opravu evidence neumí"
       else s!"doklad {original} mezi prodeji ani nákupy není"
 

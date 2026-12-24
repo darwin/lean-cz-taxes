@@ -44,10 +44,22 @@
     "43d": {"nazev": "Řádek 43, plný odpočet", "model": "priznani[0].radky.43.dan"},
     "44z": {"nazev": "Řádek 44, základ", "model": "priznani[0].radky.44.zaklad"},
     "44d": {"nazev": "Řádek 44, plný odpočet", "model": "priznani[0].radky.44.dan"},
+    "40k": {"nazev": "Řádek 40, krácený odpočet", "model": "priznani[0].radky.40.kraceny"},
+    "43k": {"nazev": "Řádek 43, krácený odpočet", "model": "priznani[0].radky.43.kraceny"},
+    "45d": {"nazev": "Řádek 45, v plné výši", "model": "priznani[0].radky.45.dan"},
+    "45k": {"nazev": "Řádek 45, krácený odpočet", "model": "priznani[0].radky.45.kraceny"},
     "46": {
       "nazev": "Celkový plný odpočet",
       "model": "priznani[0].radky.46"
     },
+    "46k": {"nazev": "Řádek 46, krácený odpočet", "model": "priznani[0].radky.52.kraceny"},
+    "50": {"nazev": "Řádek 50, hodnota", "model": "priznani[0].radky.50.hodnota"},
+    "51s": {"nazev": "Řádek 51, s nárokem na odpočet", "model": "priznani[0].radky.51.sNarokem"},
+    "51b": {"nazev": "Řádek 51, bez nároku na odpočet", "model": "priznani[0].radky.51.bezNaroku"},
+    "52k": {"nazev": "Řádek 52, koeficient", "model": "priznani[0].radky.52.koeficient"},
+    "52o": {"nazev": "Řádek 52, odpočet", "model": "priznani[0].radky.52.odpocet"},
+    "53k": {"nazev": "Řádek 53, vypořádací koeficient", "model": "priznani[0].radky.53.koeficient"},
+    "53z": {"nazev": "Řádek 53, změna odpočtu", "model": "priznani[0].radky.53.zmena"},
     "62": {
       "nazev": "Daň na výstupu",
       "model": "priznani[0].radky.62"
@@ -543,6 +555,16 @@
       "vstup": {"rok": 2026, "platceOd": "2026-05-01", "prodeje": [{"id": "strecha", "druh": "dilo", "datum": "2026-05-14", "cena": 200000, "sDani": false, "sazba": 21, "zarazeni": "Oprava střechy", "puvod": "Smlouva o dílo", "dic": "CZ12345678", "cisloDokladu": "2026010", "preneseni": "stavebniPrace", "odberatelPlatce": true, "ekonomickaCinnost": true}, {"id": "telefony", "druh": "zbozi", "datum": "2026-05-20", "cena": 120000, "sDani": false, "sazba": 21, "zarazeni": "Mobilní telefony", "puvod": "Objednávka", "dic": "CZ87654321", "cisloDokladu": "2026011", "preneseni": "mobilniTelefony", "odberatelPlatce": true, "ekonomickaCinnost": true}], "nakupy": [{"id": "lesenari", "datum": "2026-05-12", "zaklad": 80000, "sazba": 21, "ucel": "plny", "dic": "CZ11223344", "cisloDokladu": "0815", "preneseni": "stavebniPrace", "dodavatelPlatce": true, "ekonomickaCinnost": true, "uplatneni": [{"obdobi": "2026-05-31", "castka": 16800}]}, {"id": "bytovyDum", "datum": "2026-05-18", "zaklad": 50000, "sazba": 12, "ucel": "plny", "dic": "CZ11223344", "cisloDokladu": "0816", "preneseni": "stavebniPrace", "dodavatelPlatce": true, "ekonomickaCinnost": true, "uplatneni": [{"obdobi": "2026-05-31", "castka": 6000}]}, {"id": "pronajatyByt", "datum": "2026-05-25", "zaklad": 30000, "sazba": 21, "ucel": "bezNaroku", "dic": "CZ11223344", "cisloDokladu": "0817", "preneseni": "stavebniPrace", "dodavatelPlatce": true, "ekonomickaCinnost": true}]},
       "hodnoty": {"10z": 110000, "10d": 23100, "11z": 50000, "11d": 6000, "25": 320000, "43z": 80000, "43d": 16800, "44z": 50000, "44d": 6000, "46": 22800, "62": 29100, "63": 22800, "64": 6300, "65": 0},
       "zadano": {"10z": 110000, "10d": 23100, "11z": 50000, "11d": 6000, "25": 320000, "43z": 80000, "43d": 16800, "44z": 50000, "44d": 6000}
+    },
+    {
+      "nazev": "Prosinec 2026, krácený a poměrný odpočet s vypořádáním",
+      "popis": "Kanceláře s daní, osvobozené ordinace, společné nákupy, dva nákupy s poměrným odpočtem a přijaté stavební práce v režimu přenesení. Na řádcích 1, 10, 40, 43, 45, 50, 51 a 53 se zadaly hodnoty, na řádku 52 jen koeficient. EPO dopočítalo řádek 46, odpočet na řádku 52 a řádky 62 až 65. Kontrola stránky skončila bez chyby.",
+      "obdobi": 2026,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "vstup": {"rok": 2026, "platceOd": "2026-12-01", "zalohovyKoeficient": 40, "prodeje": [{"id": "kancelare", "datum": "2026-12-10", "druh": "sluzba", "zarazeni": "Nájem kanceláří", "puvod": "Zvolené plnění", "cena": 300000, "sDani": false, "sazba": 21}, {"id": "ordinace", "datum": "2026-12-10", "druh": "sluzba", "zarazeni": "Nájem ordinací", "puvod": "Zvolené plnění", "cena": 700000, "sDani": false, "rezim": "osvobozenoObrat"}, {"id": "stroj", "datum": "2026-12-10", "druh": "sluzba", "zarazeni": "Prodej použitého stroje", "puvod": "Zvolené plnění", "cena": 100000, "sDani": false, "mimoradnyProdejMajetku": true, "sazba": 21}, {"id": "vklad", "datum": "2026-12-10", "druh": "sluzba", "zarazeni": "Příležitostný finanční výnos", "puvod": "Zvolené plnění", "cena": 5000, "sDani": false, "rezim": "prilezitostneDoplnkove"}], "nakupy": [{"id": "strecha", "datum": "2026-12-10", "doruceno": "2026-12-10", "sazba": 21, "zaklad": 100000, "dan": 21000.0, "ucel": "kraceny", "uplatneni": [{"obdobi": "2026-12-10", "castka": 21000}]}, {"id": "kancelarskePapiry", "datum": "2026-12-10", "doruceno": "2026-12-10", "sazba": 21, "zaklad": 10000, "dan": 2100.0, "ucel": "plny", "uplatneni": [{"obdobi": "2026-12-10", "castka": 2100}]}, {"id": "auto", "datum": "2026-12-10", "doruceno": "2026-12-10", "sazba": 21, "zaklad": 50000, "dan": 10500.0, "ucel": "kraceny", "pomer": 80, "skutecnyPomer": 60, "uplatneni": [{"obdobi": "2026-12-10", "castka": 8400}]}, {"id": "telefon", "datum": "2026-12-10", "doruceno": "2026-12-10", "sazba": 21, "zaklad": 20000, "dan": 4200.0, "ucel": "plny", "pomer": 50, "skutecnyPomer": 70, "uplatneni": [{"obdobi": "2026-12-10", "castka": 2100}]}, {"id": "pristavba", "datum": "2026-12-10", "sazba": 21, "zaklad": 40000, "ucel": "kraceny", "preneseni": "stavebniPrace", "dodavatelPlatce": true, "ekonomickaCinnost": true, "uplatneni": [{"obdobi": "2026-12-10", "castka": 8400}]}]},
+      "hodnoty": {"1z": 400000, "1d": 84000, "10z": 40000, "10d": 8400, "40z": 160000, "40d": 4200, "40k": 29400, "43z": 40000, "43k": 8400, "45d": 840, "45k": -2100, "46": 5040, "46k": 35700, "50": 705000, "51s": 100000, "51b": 5000, "52k": 40, "53k": 30, "53z": -3570, "52o": 14280, "62": 92400, "63": 15750, "64": 76650, "65": 0},
+      "zadano": {"1z": 400000, "1d": 84000, "10z": 40000, "10d": 8400, "40z": 160000, "40d": 4200, "40k": 29400, "43z": 40000, "43k": 8400, "45d": 840, "45k": -2100, "50": 705000, "51s": 100000, "51b": 5000, "52k": 40, "53k": 30, "53z": -3570}
     }
   ]
 }

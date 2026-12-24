@@ -25,6 +25,12 @@ U prodeje zahraničnímu zákazníkovi zjisti, zda podniká, zda má DIČ jinéh
 vozidla rozhoduje [místo plnění](../../../doc/dph.md#místo-plnění), ne sídlo zákazníka. Přečti `souhrnnaHlaseni` a uživateli řekni lhůtu. U cizí měny se
 ptej na kurz a jeho den, sám ho neodhaduj.
 
+## Osvobozená plnění a soukromé užití
+
+Má-li plátce i osvobozené prodeje, například nájem bytů nebo ordinací, zeptej se u každého nákupu, kterým plněním
+slouží, a zvol `ucel` podle [návodu](../../../doc/dph.md#krácený-a-poměrný-odpočet). U věcí užívaných i soukromě zjisti podíl a z čeho vychází. Zeptej se na loňský
+vypořádací koeficient, sám ho neodhaduj. Uživateli řekni, že prosincové přiznání odpočet srovná.
+
 ## Stavební práce a přenesení daňové povinnosti
 
 U stavebních prací, odpadu, kovů, plodin, telefonů, počítačů a prodeje nemovité věci mezi plátci se zeptej, zda je

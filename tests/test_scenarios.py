@@ -1270,6 +1270,32 @@ varianta "B" z "A"
                      "Nákup leseni · Daň přiznává odběratel", "ř. 25 fasada preneseni hodnota 80 000 Kč", "A.1 řádků 2", "B.1 řádků 1"):
             self.assertIn(part, text)
 
+    def test_partial_deduction_from_csv(self):
+        """Podily z CSV prijmou znak procenta. Vypis uvede kraceny odpocet, opravu odhadu i rocni vyporadani."""
+        (self.root / "prodeje.csv").write_text(
+            "id;druh;datum;cena;sDani;sazba;rezim;zarazeni;puvod\n"
+            "kancelar;sluzba;31.12.2026;300000;ne;21;;Nájem;Smlouva\nbyt;sluzba;31.12.2026;700000;ne;;osvobozenoObrat;Nájem;Smlouva\n")
+        (self.root / "nakupy.csv").write_text(
+            "id;datum;doruceno;zaklad;dan;sazba;ucel;pomer;skutecnyPomer;majetek;rokPouziti;koeficientUplatneni\n"
+            "strecha;01.12.2026;01.12.2026;100000;21000;21;kraceny;;;;;\n"
+            "auto;01.12.2026;01.12.2026;50000;10500;21;plny;80 %;60;;;\n"
+            "vytah;01.12.2025;01.12.2025;200000;42000;21;kraceny;;;ano;2026;20 %\n")
+        (self.root / "uplatneni.csv").write_text("id;nakup;obdobi;castka;ctvrtletne\nu1;strecha;31.12.2026;21000;\n"
+                                                 "u2;auto;31.12.2026;8400;\nu3;vytah;31.12.2025;42000;ne\n")
+        source = self.write("rok 2026\nvarianta A\n    dph.platceOd = 2023-01-01\n    dph.pravnickaOsoba = ano\n"
+                            "    dph.zalohovyKoeficient = 40 %\n    dph.prodeje = csv prodeje.csv\n"
+                            "    dph.nakupy = csv nakupy.csv\n    dph.uplatneni = csv uplatneni.csv")
+        result, = json.loads(self.cli("dph", source, "--json"))["varianty"]
+        # Strecha 21 000 krat rozdil 30 a 40 %, vytah 42 000 krat rozdil 30 a 20 %.
+        self.assertEqual(result["kraceni"], dict(zalohovyKoeficient=40, vyporadaciKoeficient=30, sNarokem=300000, bezNaroku=700000,
+                                                 vyporadani=-2100 + 4200))
+        text = " ".join(self.cli("dph", source).split())
+        for part in ("Vypořádací koeficient 30 % s nárokem 300 000 Kč bez nároku 700 000 Kč zálohový 40 %",
+                     "ř. 40 strecha odpocet základ 100 000 Kč DPH 21 000 Kč krácený odpočet", "ř. 45 auto opravaPomeru",
+                     "ř. 50 byt vyuctovani hodnota 700 000 Kč", "ř. 52 krácený odpočet 8 400 Kč z 21 000 Kč, koeficient 40 %",
+                     "ř. 53 roční vypořádání 2 100 Kč, koeficient 30 %"):
+            self.assertIn(part, text)
+
     def test_exports_from_csv(self):
         """Jedna tabulka plateb slouzi prodejum i nakupum. Hlaseni a radek 21 jsou ve vypisu."""
         def table(name, text):

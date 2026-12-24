@@ -3,7 +3,7 @@ import CzTax.Vat.Corrections
 namespace CzTax.Vat
 
 open Lean (Json toJson)
-open Std.Time CzLaw.Dph.Tuzemsko CzLaw.Dph.PoskytnuteSluzby CzLaw.DanovyRad.Deadlines
+open Std.Time CzLaw.Dph CzLaw.Dph.Tuzemsko CzLaw.Dph.PoskytnuteSluzby CzLaw.DanovyRad.Deadlines
 
 /-- Historicke obraty nejsou prodeje v evidenci. Pocet let zvolime pred jejich pridanim. -/
 def firstYear (year : Nat) (turns : List Turn) : Nat :=
@@ -96,25 +96,65 @@ def assigned (year : Int) (periods : List Period) (movements : List Transfer) : 
       throw (s!"{t.path}.obdobi: k {t.period} žádné přiznání nepatří. Uveďte den uvnitř období, za které přiznání " ++
         "podáváte")
 
+/-- Odpocet ma na tiskopisu dva sloupce. Dan v plne vysi a dan pred kracenim se proto zaokrouhli zvlast. -/
 def rowJson (rs : List Record) (n : Nat) : Json :=
   let x := lineAmount rs n
+  let cut := rs.filter (·.reduced)
   let values := if valueLines.contains n then [("hodnota", toJson (rounded x.base))]
-    else [("zaklad", toJson (rounded x.base)), ("dan", toJson (rounded x.tax))]
+    else (if n == 45 then [] else [("zaklad", toJson (rounded x.base))]) ++
+      [("dan", toJson (rounded (lineAmount (rs.filter (!·.reduced)) n).tax))] ++
+      (if cut.any (line · == n) then [("kraceny", toJson (rounded (lineAmount cut n).tax))] else [])
   Json.mkObj (values ++ [("doklady", toJson ((rs.filter (fun r => line r == n)).map recordJson))])
 
 /-- Radky bezneho platce vypisujeme vzdy, ostatni sledovane radky jen s dokladem. -/
 def shown (rs : List Record) (n : Nat) : Bool := [1, 2, 40, 41].contains n || rs.any (line · == n)
 
-def returnJson (records : List Record) (payments : List Transfer) (p : Period) (identified := false) : Json :=
+/-- § 76 odst. 6 a 7. Vyporadaci koeficient pocitame ze zadanych plneni roku od zacatku platcovstvi. -/
+def reduction (a : InputObj) (year : Int) (who : Identity) (records : List Record)
+    (purchases : List Purchase) : Except String Reduction := do
+  let own := records.filter fun r => r.date.year.toInt == year && active who.payer r.date
+  let final := Kraceni.yearly own
+  if (own.any (·.reduced) || purchases.any (·.needsAdvance year)) && !given a "zalohovyKoeficient" then
+    throw (s!"{a.path}.zalohovyKoeficient: chybí. Zadejte vypořádací koeficient z minulého roku, a pokud loni žádná plnění " ++
+      "nebyla, vlastní odhad v procentech")
+  let advance ← if given a "zalohovyKoeficient" then Kraceni.lifted <$> wholePercent a "zalohovyKoeficient" else pure final
+  return { advance, final, credit := Kraceni.volume Kraceni.credits own, exempt := Kraceni.volume Kraceni.exempts own }
+
+/-- Radek 53 posledniho priznani. Dorovnani majetku z minulych let k nemu pripocteme v celych korunach. -/
+def settled (periods : List Period) (k : Reduction) (aligned : Rat) (records : List Record) : Int :=
+  let filed := periods.map fun p =>
+    let b := balance (records.filter (p.contains ·.date)) k.advance
+    (b.reducible, b.reduced)
+  Kraceni.settlement k.final filed + rounded aligned
+
+/-- Koeficienty jednoho priznani. Vyporadani ma jen posledni priznani roku. -/
+structure Cut where
+  advance : Int := 100
+  /-- Koeficient a zmena odpoctu na radku 53. -/
+  settlement : Option (Int × Int) := none
+  /-- Tataz zmena bez dodatecne opravenych chyb. -/
+  before : Int := 0
+
+/-- Cast plneni, kterou platce do koeficientu nezapocte, a oba kroky kraceni. -/
+def reducedRows (rs : List Record) (r : Balance) (c : Cut) : List (String × Json) :=
+  let aside := rs.filter (·.uncounted)
+  let part (n : Record → Bool) := rounded (Kraceni.volume n (aside.map fun x => { x with uncounted := false }))
+  (if aside.isEmpty then [] else
+    [("51", Json.mkObj [("sNarokem", toJson (part Kraceni.credits)), ("bezNaroku", toJson (part Kraceni.exempts))])]) ++
+  (if !rs.any (·.reduced) then [] else [("52", Json.mkObj [("kraceny", toJson r.reducible), ("koeficient", toJson c.advance),
+    ("odpocet", toJson r.reduced)])]) ++
+  c.settlement.toList.map fun (k, change) => ("53", Json.mkObj [("koeficient", toJson k), ("zmena", toJson change)])
+
+def returnJson (records : List Record) (payments : List Transfer) (p : Period) (identified := false) (cut : Cut := {}) : Json :=
   let rs := records.filter (p.contains ·.date)
-  let r := balance rs
-  let before := balance (rs.filter (·.source != "chyba"))
+  let r := balance rs cut.advance ((cut.settlement.map (·.2)).getD 0)
+  let before := balance (rs.filter (·.source != "chyba")) cut.advance cut.before
   let movements := payments.filter (p.contains ·.period)
   let lines := ((outputLines ++ valueLines ++ inputLines).filter (shown rs)).map fun n => (toString n, rowJson rs n)
   -- Obdobi identifikovane osoby je cely mesic, i kdyz se behem nej stala platcem.
   let due := deadline (if identified then containing p.start false else p)
   Json.mkObj (periodFields p ++ (if identified then [("podava", toJson "identifikovanaOsoba")] else []) ++ [
-    ("radky", Json.mkObj (lines ++ [("46", toJson r.deducted), ("62", toJson r.output), ("63", toJson r.deducted),
+    ("radky", Json.mkObj (lines ++ reducedRows rs r cut ++ [("46", toJson r.full), ("62", toJson r.output), ("63", toJson r.deducted),
       ("64", toJson r.own), ("65", toJson r.excess)])), ("vystup", toJson r.output),
     ("odpocet", toJson r.deducted), ("vlastniDan", toJson r.own), ("nadmernyOdpocet", toJson r.excess),
     ("predOpravouChyb", toJson (before.output - before.deducted)),
