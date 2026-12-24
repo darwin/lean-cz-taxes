@@ -1328,14 +1328,16 @@ varianta "B" z "A"
             "id;datum;doruceno;zaklad;dan;sazba;ucel;majetek;nemovitost;hodnotaOpravy;vyrazeno;duvodVyrazeni\n"
             "stroj;10.03.2025;10.03.2025;100000;21000;21;plny;ano;;;;\n"
             "auto;10.03.2025;10.03.2025;200000;42000;21;plny;ano;;;15.05.2026;prodejBezNaroku\n"
-            "strecha;10.03.2025;10.03.2025;300000;63000;21;plny;;;300 000,00;15.05.2026;prodejBezNaroku\n")
+            "strecha;10.03.2025;10.03.2025;300000;63000;21;plny;;;300 000,00;15.05.2026;prodejBezNaroku\n"
+            "zbozi;10.03.2025;10.03.2025;100000;21000;21;plny;;;;;\n")
         (self.root / "uplatneni.csv").write_text(
-            "id;nakup;obdobi;castka;ctvrtletne\nu1;stroj;31.03.2025;21000;ne\nu2;auto;31.03.2025;42000;ne\nu3;strecha;31.03.2025;63000;ne\n")
-        (self.root / "vyuziti.csv").write_text("id;nakup;od;ucel;pomer\nv1;stroj;01.07.2026;plny;50 %\n")
+            "id;nakup;obdobi;castka;ctvrtletne\nu1;stroj;31.03.2025;21000;ne\nu2;auto;31.03.2025;42000;ne\nu3;strecha;31.03.2025;63000;ne\nu4;zbozi;31.03.2025;21000;ne\n")
+        (self.root / "vyuziti.csv").write_text("id;nakup;od;ucel;pomer;zaklad\nv1;stroj;01.07.2026;plny;50 %;\nv2;zbozi;01.02.2026;bezNaroku;;40 000,00\n")
         source = self.write("rok 2026\nvarianta A\n    dph.platceOd = 2023-01-01\n    dph.nakupy = csv nakupy.csv\n"
                             "    dph.uplatneni = csv uplatneni.csv\n    dph.vyuziti = csv vyuziti.csv")
         text = " ".join(self.cli("dph", source).split())
         for part in ("Nákup stroj · úprava odpočtu za rok -1 050 Kč, zbývá 4 z 5 let",
+                     "Nákup zbozi · vyrovnání odpočtu 2026-02-01 -8 400 Kč",
                      "Nákup auto · úprava odpočtu za všechny zbývající roky -33 600 Kč, zbývá 4 z 5 let",
                      "ř. 60 úprava odpočtu z majetku -90 300 Kč (auto -33 600 Kč, strecha -56 700 Kč)",
                      "ř. 60 úprava odpočtu z majetku -1 050 Kč (stroj -1 050 Kč)"):

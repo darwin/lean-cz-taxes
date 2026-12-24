@@ -1756,8 +1756,8 @@ class CarTests(StatementCase):
             with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
                 payer(nakupy=[bad])
 
-class AssetTests(StatementCase):
-    """§ 78 az § 78e: uprava odpoctu pri zmene pouziti, prodeji a nedolozene ztrate majetku, radek 60."""
+class AssetCase(StatementCase):
+    """Nakup s odpoctem a priznani, ve kterem se odpocet meni."""
 
     def asset(self, day="2022-05-10", used=21000, **fields):
         year = int(day[:4])
@@ -1784,6 +1784,10 @@ class AssetTests(StatementCase):
 
     def used(self, *rows):
         return [dict(od=day, ucel=purpose, **({"pomer": share} if share else {})) for day, purpose, share in rows]
+
+
+class AssetTests(AssetCase):
+    """§ 78 az § 78e: uprava odpoctu pri zmene pouziti, prodeji a nedolozene ztrate majetku, radek 60."""
 
     def test_yearly(self):
         """Kazdy rok se porovnava s puvodnim odpoctem samostatne. Rozdil do deseti bodu vcetne nic nemeni."""
@@ -1887,7 +1891,7 @@ class AssetTests(StatementCase):
         changed = self.used(("2026-01-01", "plny", 50))
         gone = dict(vyrazeno="2026-04-10", duvodVyrazeni="prodejBezNaroku")
         for bad, message in (
-                (self.asset(majetek=False, vyuziti=changed), "majetek = ano"),
+                (self.asset(majetek=False, vyuziti=changed), "pomer: pole patří jen k dlouhodobému majetku"),
                 (self.asset(vyuziti=self.used(("2022-05-10", "plny", 50))), "následovat po nákupu"),
                 (self.asset(vyuziti=changed + changed), "seřaďte podle dne"),
                 (self.asset(vyuziti=self.used(("2026-01-01", "bezNaroku", 50))), "s nárokem na odpočet"),
@@ -1904,6 +1908,100 @@ class AssetTests(StatementCase):
                 self.adjusted(bad)
         with self.assertRaisesRegex(ValueError, "pořízeného plátcem"):
             vat(platceOd="2023-01-01", nakupy=[self.asset(used=None, **gone)])
+
+
+class LevellingTests(AssetCase):
+    """§ 77: vyrovnani odpoctu z nespotrebovaneho zbozi, radek 45."""
+
+    def goods(self, day="2026-02-10", used=21000, **fields):
+        return without(self.asset(day, used, id="zbozi", **fields), "majetek")
+
+    def change(self, purpose="bezNaroku", day="2026-04-20", base=None):
+        return {"od": day, "ucel": purpose, **({"zaklad": base} if base else {})}
+
+    def row(self, result, month=4):
+        row = result["priznani"][month - 1]["radky"].get("45", {})
+        return row.get("dan", 0), row.get("kraceny", 0)
+
+    def test_parts(self):
+        """Cast zbozi se vrati v obdobi jineho pouziti, zbytek odpoctu zustane. Vracena dan je nakladem."""
+        result = self.adjusted(self.goods(vyuziti=[self.change(base=30000), self.change(day="2026-06-01", base=10000)]))
+        self.assertEqual((self.row(result), self.row(result, 5), self.row(result, 6)), ((-6300, 0), (0, 0), (-2100, 0)))
+        self.assertEqual(result["penize"]["naklady"], 100000 + 6300 + 2100)
+        self.assertEqual([x["castka"] for x in result["nakupy"][0]["vyrovnani"]], [-6300, -2100])
+
+    def test_statement(self):
+        """Vyrovnani ani odpocet pri registraci do hlaseni nepatri a hlaseni rekne, o co jde."""
+        def reasons(result):
+            return [x["duvod"] for report in result["kontrolniHlaseni"] for x in report["mimoHlaseni"]]
+        sold = invoice("prodej", "2026-04-10", 20000)
+        self.assertEqual(reasons(self.adjusted(self.goods(vyuziti=[self.change()]), prodeje=[sold])), ["Vyrovnání odpočtu"])
+        opened = vat(platceOd="2026-04-01", nakupy=[stock()], prodeje=[sold])
+        self.assertEqual(reasons(opened), ["Odpočet při registraci"])
+
+    def test_share(self):
+        """Z pomerneho odpoctu se vraci jen uplatnena cast podle skutecneho podilu."""
+        self.assertEqual(self.row(self.adjusted(self.goods(used=8400, pomer=40, vyuziti=[self.change()]))), (-8400, 0))
+        old = self.goods("2025-02-10", 8400, pomer=40, skutecnyPomer=60, vyuziti=[self.change()])
+        self.assertEqual(self.row(self.adjusted(old)), (-12600, 0))
+
+    def test_reduced(self):
+        """Prechod mezi plnym a kracenym odpoctem presune dan mezi sloupci. Rok skonci stejne, jako by ucel platil od zacatku."""
+        sales = [sale("dane", "2026-03-10", 300000), without(sale("byty", "2026-03-10", 700000, rezim="osvobozenoObrat"), "sazba")]
+        def run(first, second=None, **fields):
+            goods = self.goods(ucel=first, **({"vyuziti": [self.change(second)]} if second else {}), **fields)
+            return self.adjusted(goods, prodeje=sales, zalohovyKoeficient=50)
+        def total(result):
+            return sum(x["odpocet"] for x in result["priznani"]), result["penize"]["naklady"]
+        cut = run("plny", "kraceny")
+        self.assertEqual(self.row(cut), (-21000, 21000))
+        self.assertEqual(self.row(run("kraceny", "bezNaroku")), (0, -21000))
+        self.assertEqual(self.row(run("kraceny", "plny")), (21000, -21000))
+        for first, second in (("plny", "kraceny"), ("kraceny", "bezNaroku"), ("kraceny", "plny")):
+            with self.subTest(first=first, second=second):
+                other = run(second, **({"uplatneni": []} if second == "bezNaroku" else {}))
+                self.assertEqual(total(run(first, second)), total(other))
+
+    def test_reduced_earlier(self):
+        """Odpocet kraceny v minulych letech ma uz konecnou vysi."""
+        def run(purpose):
+            old = self.goods("2025-02-10", ucel="kraceny", koeficientUplatneni=60, vyuziti=[self.change(purpose)])
+            return self.row(self.adjusted(old, zalohovyKoeficient=60))
+        self.assertEqual((run("bezNaroku"), run("plny")), ((-12600, 0), (8400, 0)))
+        with self.assertRaisesRegex(ValueError, "vypořádací koeficient roku 2025"):
+            self.adjusted(self.goods("2025-02-10", ucel="kraceny", vyuziti=[self.change()]), zalohovyKoeficient=60)
+
+    def test_deadline(self):
+        """Zbozi se vyrovnava ve lhute pro odpocet, stavba na prodej i po ni."""
+        def run(day, year, **fields):
+            changed = self.goods(day, vyuziti=[self.change(day=f"{year}-04-20")], **fields)
+            return self.adjusted(changed, year=year, **({"obrat2022": []} if year == 2023 else {}))
+        self.assertEqual(self.row(run("2025-02-10", 2027)), (-21000, 0))
+        self.assertEqual(self.row(run("2023-05-10", 2026)), (-21000, 0))
+        late = run("2023-02-10", 2026)
+        self.assertEqual((self.row(late), late["nakupy"][0]["vyrovnani"][0]["duvod"]), ((0, 0), "Lhůta pro vyrovnání skončila 2026-03-02"))
+        self.assertEqual(self.row(run("2023-02-10", 2026, nemovitost=True)), (-21000, 0))
+
+    def test_inputs(self):
+        for bad, message in (
+                (self.goods(vyuziti=[self.change("plny")]), "stejný jako při nákupu"),
+                (self.goods(vyuziti=[self.change(base=60000), self.change(base=40001)]), "převyšuje základ dokladu"),
+                (self.goods(vyuziti=[self.change(day="2026-02-09")]), "následovat po nákupu"),
+                (self.goods(vyuziti=[self.change(day="2026-05-01"), self.change()]), "seřaďte podle dne"),
+                (self.goods(vyuziti=[{**self.change("kraceny"), "pomer": 50}]), "zaklad části"),
+                (self.goods(used=20000, vyuziti=[self.change()]), "celého uplatněného odpočtu"),
+                (self.goods(used=None, ucel="bezNaroku", vyuziti=[self.change("plny")]), "celého uplatněného odpočtu"),
+                (self.goods(vyrazeno="2026-04-10", duvodVyrazeni="nedolozenaZtrata"), "zapište jiné použití i ztrátu do vyuziti"),
+                (self.asset(vyuziti=[self.change(base=1)]), "mění použití jako celek"),
+                (service(vyuziti=[self.change()]), "daň účtoval dodavatel")):
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                self.adjusted(bad)
+        with self.assertRaisesRegex(ValueError, "při registraci nepočítáme"):
+            vat(platceOd="2026-03-01", nakupy=[stock(vyuziti=[self.change()])])
+        for row, message in ((self.goods(vyuziti=[self.change()]), "odpočet vyrovnal podle vyuziti"),
+                             (self.asset("2026-02-10", vyrazeno="2026-06-20", duvodVyrazeni="prodejBezNaroku", id="zbozi"), "s opravou ceny nepočítáme")):
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                self.adjusted(row, opravy=[correction("d", "sleva", puvodni="zbozi", zaklad=1000)])
 
 
 if __name__ == "__main__":

@@ -43,8 +43,9 @@ def flow (year : Int) (k : Reduction) (start : Option PlainDate) (bills : List B
   let cost (p : Purchase) := p.charged year k
   -- Dan, kterou prijemce po kraceni neodecte.
   let kept (p : Purchase) := p.reducible.map fun (f, x) => (f, cents (x * (100 - p.coefficient year k) / 100))
-  -- MODEL: [vat.adjustment-cost] uprava odpoctu z majetku meni naklady nebo vydaje roku, za ktery patri. Porizovaci cenu nemeni.
-  let changed := (purchases.filterMap fun p => (p.adjusted year k).map (·.tax)).sum
+  -- MODEL: [vat.adjustment-cost] uprava odpoctu z majetku i vyrovnani u zbozi meni naklady nebo vydaje roku, za ktery patri. Porizovaci cenu nemeni.
+  let changed := (purchases.filterMap fun p => (p.adjusted year k).map (·.tax)).sum +
+    (purchases.map (·.levelling year k)).sum
   let corrected (ps : List Purchase) := (ps.map (·.correction k)).sum
   -- Tuzemsky doklad se plati najednou, a jeho vydaj proto obsahuje i dan bez odpoctu. Kde dan priznava
   -- prijemce, jsou vydajem skutecne zaplacene koruny a samostatne vyporadana dan.
@@ -147,6 +148,8 @@ def compute (data : Json) : Except String Json := do
   for x in upkeep k do
     if purchases.any (fun p => p.id == x.id && p.asset.any (!·.complete)) then
       throw s!"$.nakupy.{x.id}.uplatneni: úpravu odpočtu spočítáme až z celého uplatněného odpočtu"
+    if changes.any (·.original == x.id) then
+      throw s!"$.nakupy.{x.id}: úpravu odpočtu z majetku s opravou ceny nepočítáme"
   let cut (p : Period) : Cut :=
     let inside (xs : List Adjusted) := xs.filter (p.contains ·.date)
     { cut p with adjusted := inside (upkeep k), adjustedBefore := rounded ((inside (upkeep undone)).map (·.tax)).sum }

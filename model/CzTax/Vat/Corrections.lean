@@ -67,7 +67,7 @@ def references (bills : List Bill) (purchases : List Purchase) : List Reference 
              partner := b.sale.partner, paper := b.sale.paper, whole := b.entries.all (·.source != "zaloha")
              under := b.sale.reverse.bind (·.under b.sale.point), uncounted := b.sale.uncounted }
   let inputs := purchases.filterMap fun p => do
-    guard (p.assessed.isNone && p.opened.isNone && (p.entitlement == 0 || (p.used == p.amount.tax && p.entries.length == 1)))
+    guard (p.assessed.isNone && p.opened.isNone && p.levelled.isEmpty && (p.entitlement == 0 || (p.used == p.amount.tax && p.entries.length == 1)))
     return { id := p.id, date := p.date, rate := p.rate, amount := p.amount, input := true, deductible := p.used > 0
              capital := p.capital, originalPeriod := (p.entries.head?.map (·.date)).getD p.date
              partner := p.partner, paper := (p.entries.head?.map (·.paper)).getD p.paper, under := p.under
@@ -314,6 +314,8 @@ private def unusable (original : String) (bills : List Bill) (purchases : List P
       else s!"prodej {original} nebyl zdaněný. Změnu ceny zapište přímo do něj"
   | none => if purchases.any (fun p => p.id == original && p.opened.isSome) then
         s!"opravu odpočtu uplatněného při registraci z nákupu {original} evidence neumí"
+      else if purchases.any (fun p => p.id == original && !p.levelled.isEmpty) then
+        s!"opravu ceny nákupu {original}, u kterého se odpočet vyrovnal podle vyuziti, evidence neumí"
       else if purchases.any (fun p => p.id == original && p.proportional) then
         s!"opravu poměrného odpočtu z nákupu {original} evidence neumí"
       else if purchases.any (·.id == original) then

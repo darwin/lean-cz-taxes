@@ -105,6 +105,14 @@ def adjustable (immovable : Bool) (acquired claimed year : Int) : Bool :=
 def single (tax : Rat) (immovable : Bool) (original current : Rat) (acquired year : Int) : Rat :=
   adjustment tax immovable original current * remaining immovable acquired year
 
+/-- § 77 odst. 1 a 3: nespotrebovane zbozi se vyrovnava do konce lhuty pro uplatneni odpoctu, stavby a jednotky i po ni. -/
+def levelled (limit used : PlainDate) (building : Bool) : Bool := building || day used ≤ day limit
+
+/-- § 77 odst. 4: vyrovnani je rozdil naroku pri pouziti a puvodniho odpoctu z teze casti nakupu.
+-- MODEL: [vat.levelling-share] cast nakupu urcuje jeji zaklad. Zda ji platce urci podle dokladu, metodou FIFO, nebo prumerem,
+-- rozhoduje vstup. -/
+def levelling (original current : Rat) : Rat := current - original
+
 /-- § 78da odst. 4: hodnota vyznamne opravy nemovite veci bez dane musi byt vyssi. -/
 def majorRepair : Int := 200000
 
@@ -164,6 +172,11 @@ theorem unchanged (tax : Rat) (immovable : Bool) (original : Rat) (acquired year
     | cons _ _ ih => simp only [List.map_cons, List.sum_cons, ih]; grind
   · simp only [single, same]; grind
 
+/-- Pet ztracenych notebooku s dani 2 520 Kc vrati cely odpocet. Zbozi se po lhute nevyrovnava, stavba na prodej ano. -/
+theorem levelling_examples :
+    levelling (5 * 2520) 0 = -12600 ∧
+      [false, true].map (levelled (dayOf 2028 12 31) (dayOf 2029 1 1)) = [false, true] := by decide +kernel
+
 /-- Po uplynuti lhuty uz prodej ani ztrata odpocet nemeni. -/
 theorem single_expired (tax : Rat) (immovable : Bool) (original current : Rat) (acquired year : Int)
     (h : acquired + span immovable ≤ year) : single tax immovable original current acquired year = 0 := by
@@ -194,6 +207,6 @@ theorem single_examples :
     single 42000 false 100 0 2016 2018 = -25200 ∧ single 168000 false 70 100 2019 2021 = 30240 ∧
       [2020, 2021].map (single 42000 false 100 0 2016) = [-8400, 0] := by decide +kernel
 attribute [law_rule] recentMonths constructionMonths movableYears immovableYears span remaining within eligible opening carLimit carLimited carTax tolerance
-  indicator adjustment annual adjustable single majorRepair
+  indicator adjustment annual adjustable single majorRepair levelled levelling
 
 end CzLaw.Dph.Majetek

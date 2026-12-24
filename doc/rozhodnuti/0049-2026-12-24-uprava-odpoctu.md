@@ -15,7 +15,8 @@ odpočet.
 3. Prodej se zapíše do `prodeje` a zvlášť u majetku. Evidence nemá mezi oběma doklady jinou vazbu a ztráta prodej nemá.
 4. Změna během roku se počítá po měsících a měsíc změny patří k novému použití. Zákon způsob neurčuje.
 5. U automobilu rozhoduje den nákupu i den, kdy začal sloužit. Vyplývá to z přechodných ustanovení k roku 2027.
-6. Úprava mění náklady nebo výdaje roku, za který patří. Pořizovací cenu nemění.
+6. Zboží používá tentýž seznam `vyuziti`. Místo podílu nese základ části, protože se obvykle změní jen část nákupu.
+7. Úprava mění náklady nebo výdaje roku, za který patří. Pořizovací cenu nemění.
 
 ## Zamítnuté alternativy
 
@@ -26,5 +27,5 @@ odpočet.
 ## Dopady
 
 Nákup má pole `vybranyAutomobil`, `drivejsiDanAutomobilu`, `vyuziti`, `vyrazeno`, `duvodVyrazeni` a `hodnotaOpravy`.
-Přiznání doplní řádek 60. [Návod](../dph.md#změny-u-majetku) popisuje zápis,
+Přiznání doplní řádek 60 a vyrovnání na řádku 45. [Návod](../dph.md#změny-u-majetku) popisuje zápis,
 [hranice modelu](../hranice-modelu.md#změny-u-majetku) nepokryté případy.

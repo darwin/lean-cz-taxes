@@ -8,6 +8,7 @@
   "radky": {
     "60": {"nazev": "Přiznání, řádek 60", "model": "nakupy[0].uprava.castka"},
     "60.duben": {"nazev": "Přiznání za duben, řádek 60", "model": "priznani[3].radky.60.uprava"},
+    "45.duben": {"nazev": "Přiznání za duben, řádek 45", "model": "priznani[3].radky.45.dan"},
     "60.leden": {"nazev": "Přiznání za leden, řádek 60", "model": "priznani[0].radky.60.uprava"}
   },
   "priklady": [
@@ -32,9 +33,53 @@
       "srovnatelnost": "Lhůta, ukazatel nároku, hranice 10 procentních bodů a výpočet jedné pětiny či desetiny se pro tyto případy nezměnily. Dny jsou posunuté o sedm let, sazba 21 % je stejná.",
       "vstup": {"rok": 2025, "platceOd": "2020-01-01", "nakupy": [{"id": "pocitac", "datum": "2022-02-15", "doruceno": "2022-02-15", "sazba": 21, "zaklad": 80000, "dan": 16800, "ucel": "plny", "majetek": true, "puvodneCtvrtletne": false, "pomer": 40, "vyrazeno": "2025-01-15", "duvodVyrazeni": "nedolozenaZtrata", "uplatneni": [{"obdobi": "2022-02-15", "castka": 6720, "ctvrtletne": false}]}]},
       "hodnoty": {"60": -2688, "60.leden": -2688}
+    },
+    {
+      "nazev": "Pět chybějících notebooků",
+      "popis": "Zdroj uvádí měsíc zjištění, počet, základ, daň a plný odpočet. Dny a měsíc nákupu jsou zvolené.",
+      "obdobi": 2017,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "url": "https://financnisprava.gov.cz/assets/cs/obrazky/D/Informace-par77_ZDPH.pdf#page=12",
+      "srovnatelnost": "Vyrovnání podle § 77 se pro tyto případy nezměnilo, sazba 21 % je stejná. Dny jsou posunuté do roku 2026.",
+      "vstup": {"rok": 2026, "platceOd": "2020-01-01", "nakupy": [{"id": "notebooky", "datum": "2026-02-10", "doruceno": "2026-02-10", "sazba": 21, "zaklad": 60000, "dan": 12600, "ucel": "plny", "uplatneni": [{"obdobi": "2026-02-10", "castka": 12600, "ctvrtletne": false}], "vyuziti": [{"od": "2026-04-20", "ucel": "bezNaroku"}]}]},
+      "hodnoty": {"45.duben": -12600}
+    },
+    {
+      "nazev": "Chybějící písek, metoda FIFO",
+      "popis": "Zdroj uvádí množství, ceny a měsíc zjištění. Chybí celá zásoba z minulého roku a 100 t z prvního dubnového nákupu. Dny jsou zvolené.",
+      "obdobi": 2017,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "url": "https://financnisprava.gov.cz/assets/cs/obrazky/D/Informace-par77_ZDPH.pdf#page=12",
+      "srovnatelnost": "Vyrovnání podle § 77 se pro tyto případy nezměnilo, sazba 21 % je stejná. Dny jsou posunuté do roku 2026.",
+      "vstup": {"rok": 2026, "platceOd": "2020-01-01", "nakupy": [{"id": "minulyRok", "datum": "2025-12-10", "doruceno": "2025-12-10", "sazba": 21, "zaklad": 10000, "dan": 2100, "ucel": "plny", "uplatneni": [{"obdobi": "2025-12-10", "castka": 2100, "ctvrtletne": false}], "vyuziti": [{"od": "2026-04-20", "ucel": "bezNaroku"}]}, {"id": "duben", "datum": "2026-04-02", "doruceno": "2026-04-02", "sazba": 21, "zaklad": 30000, "dan": 6300, "ucel": "plny", "uplatneni": [{"obdobi": "2026-04-02", "castka": 6300, "ctvrtletne": false}], "vyuziti": [{"od": "2026-04-20", "ucel": "bezNaroku", "zaklad": 15000}]}]},
+      "hodnoty": {"45.duben": -5250}
+    },
+    {
+      "nazev": "Chybějící písek, vážený průměr",
+      "popis": "Zdroj uvádí množství, ceny a měsíc zjištění. Všechny nákupy v součtu 110 000 Kč jsou sloučené do jednoho dokladu, základ chybějící části je podle průměrné ceny. Dny jsou zvolené.",
+      "obdobi": 2017,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "url": "https://financnisprava.gov.cz/assets/cs/obrazky/D/Informace-par77_ZDPH.pdf#page=13",
+      "srovnatelnost": "Vyrovnání podle § 77 se pro tyto případy nezměnilo, sazba 21 % je stejná. Dny jsou posunuté do roku 2026.",
+      "vstup": {"rok": 2026, "platceOd": "2020-01-01", "nakupy": [{"id": "pisek", "datum": "2026-02-10", "doruceno": "2026-02-10", "sazba": 21, "zaklad": 110000, "dan": 23100, "ucel": "plny", "uplatneni": [{"obdobi": "2026-02-10", "castka": 23100, "ctvrtletne": false}], "vyuziti": [{"od": "2026-04-20", "ucel": "bezNaroku", "zaklad": 45833.33}]}]},
+      "hodnoty": {"45.duben": -9625}
+    },
+    {
+      "nazev": "Chybějící písek s poměrným odpočtem",
+      "popis": "Zdroj uvádí předchozí výsledek a poměrný koeficient 40 %. Nákupy jsou sloučené do jednoho dokladu a dny zvolené.",
+      "obdobi": 2017,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2026,
+      "url": "https://financnisprava.gov.cz/assets/cs/obrazky/D/Informace-par77_ZDPH.pdf#page=14",
+      "srovnatelnost": "Vyrovnání podle § 77 se pro tyto případy nezměnilo, sazba 21 % je stejná. Dny jsou posunuté do roku 2026.",
+      "vstup": {"rok": 2026, "platceOd": "2020-01-01", "nakupy": [{"id": "pisek", "datum": "2026-02-10", "doruceno": "2026-02-10", "sazba": 21, "zaklad": 110000, "dan": 23100, "ucel": "plny", "pomer": 40, "uplatneni": [{"obdobi": "2026-02-10", "castka": 9240, "ctvrtletne": false}], "vyuziti": [{"od": "2026-04-20", "ucel": "bezNaroku", "zaklad": 45833.33}]}]},
+      "hodnoty": {"45.duben": -3850}
     }
   ],
   "mimoModel": [
-    {"nazev": "Vyrovnání odpočtu u zboží a drobného majetku", "duvod": "Vyrovnání podle § 77 na řádku 45 zatím nepočítáme."}
+    {"nazev": "Příklady 3 a 5, změna sazby daně", "duvod": "Příklady počítají se sazbou 20 %, která v podporovaných letech neplatí. Postup je jinak stejný jako u příkladů 2 a 4."}
   ]
 }

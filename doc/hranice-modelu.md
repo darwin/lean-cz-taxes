@@ -727,9 +727,17 @@ Vstupy · [Změny u majetku](dph.md#změny-u-majetku) · Roky 2020 až 2027, maj
   dokladech, výsledek se může lišit o zaokrouhlení.
 - Majetek, který jste pořídili jako neplátce a při registraci z něj neměli odpočet, neupravujeme. Mimo model je
   i majetek získaný s obchodním závodem, přeměnou, děděním nebo privatizací (§ 78c).
-- Vyrovnání odpočtu u zboží, zásob a drobného majetku (§ 77) nepočítáme.
 - Vliv na daň z příjmů počítáme jako změnu nákladů nebo výdajů roku, za který úprava patří. Pořizovací cenu ani odpisy
   neměníme.
+
+### Zboží použité jinak
+
+Vstupy · [Zboží použité jinak](dph.md#zboží-použité-jinak) · Roky 2020 až 2027
+
+- Které části nákupu se změna týká, přebíráme ze vstupu. Metodu FIFO ani vážený průměr nepočítáme.
+- Vyrovnáváme jen nákup s celým uplatněným odpočtem, u kterého daň účtoval dodavatel. Nákup s opravou ceny,
+  s odpočtem při registraci a přijaté plnění, u kterého daň přiznává příjemce, odmítneme.
+- Odpočet krácený v minulých letech vracíme ve výši po vypořádání.
 
 ### Služby přes hranice
 

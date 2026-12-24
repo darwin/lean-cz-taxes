@@ -49,6 +49,9 @@ Než uživatel majetek prodá, daruje nebo začne používat pro osvobozená pln
 daň a dosavadní použití. Porovnej varianty podle [návodu](../../../doc/dph.md#změny-u-majetku), protože prodej bez daně
 může vrátit odpočet za několik let najednou. Zda je prodej osvobozený, výpočet neurčí.
 
+U zboží, zásob a drobného majetku, které posloužily jinému účelu nebo chybějí, zjisti cenu bez daně dotčené části.
+Zapiš ji podle [návodu](../../../doc/dph.md#zboží-použité-jinak) a čti `vyrovnani` u nákupu a řádek 45.
+
 ## Stavební práce a přenesení daňové povinnosti
 
 U stavebních prací, odpadu, kovů, plodin, telefonů, počítačů a prodeje nemovité věci mezi plátci se zeptej, zda je

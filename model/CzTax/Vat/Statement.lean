@@ -114,7 +114,9 @@ def content (today : PlainDate) (whole own : List Record) : List (String × Json
     ("uplne", toJson gaps.isEmpty), ("chybi", toJson gaps)]
 
 private def omitted (r : Record) : String :=
-  if r.scope == .revision then "Roční oprava poměrného odpočtu"
+  if r.source == "registrace" then "Odpočet při registraci"
+  else if r.source == "vyrovnani" then "Vyrovnání odpočtu"
+  else if r.scope == .revision then "Roční oprava poměrného odpočtu"
   else if r.input then "Odpočet daně, kterou plátce přiznal sám"
   else if r.scope == .credited || r.scope == .exempt then "Osvobozené plnění"
   else "Plnění s místem mimo tuzemsko"

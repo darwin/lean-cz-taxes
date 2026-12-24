@@ -38,7 +38,7 @@ COLUMNS = {
     "vyporadani": "obdobi datum odvod vratka",
     "platby": "datum castka urcite sazba cisloDokladu castkaKc kurz denKurzu kurzPodlePredpisu ocekavanoPreneseni",
     "uplatneni": "obdobi castka podano ctvrtletne",
-    "vyuziti": "od ucel pomer",
+    "vyuziti": "od ucel pomer zaklad",
 }
 BROKER_TABLES = {"udalosti", "poplatky", "kontrakty", "nakladyKontraktu", "zustatky", "pohyby",
                  "mezisoucty", "konecnePozice"}

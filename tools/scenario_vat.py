@@ -196,9 +196,13 @@ def opening_lines(vat):
 
 
 def adjustment_lines(vat):
-    """Uprava odpoctu pri zmene pouziti, prodeji a ztrate majetku i to, ze letos zadna nevysla."""
+    """Vyrovnani odpoctu u zbozi a uprava u majetku i to, ze letos zadna nevysla."""
     lines = []
     for entry in vat["nakupy"]:
+        for change in entry.get("vyrovnani", []):
+            cut = f", před krácením {display(change['kraceny'])} Kč" if change["kraceny"] else ""
+            lines.append(f"Nákup {entry['id']} · vyrovnání odpočtu {change['datum']} {display(change['castka'])} Kč{cut}" +
+                         (f". {change['duvod']}" if change["duvod"] else ""))
         if change := entry.get("uprava"):
             whole = "za všechny zbývající roky" if change["jednorazova"] else "za rok"
             lines.append(f"Nákup {entry['id']} · úprava odpočtu {whole} {display(change['castka'])} Kč, "

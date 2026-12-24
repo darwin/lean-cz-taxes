@@ -2,7 +2,7 @@
 
 [Ukázka evidence](../examples/dph.json) · [Dvě ceny stejné služby](../examples/scenare/dph.md) · [Software ze zahraničí](#služby-ze-zahraničí) · [Zakázka pro firmu z EU](#služby-do-zahraničí) ·
 [Krácený a poměrný odpočet](#krácený-a-poměrný-odpočet) · [Nákupy před registrací](#nákupy-před-registrací) · [Automobil s limitem odpočtu](#automobil-s-limitem-odpočtu) · [Změny u majetku](#změny-u-majetku) ·
-[Stavební práce mezi plátci](#přenesení-daňové-povinnosti) · [Kontrolní hlášení](#kontrolní-hlášení) ·
+[Zboží použité jinak](#zboží-použité-jinak) · [Stavební práce mezi plátci](#přenesení-daňové-povinnosti) · [Kontrolní hlášení](#kontrolní-hlášení) ·
 [Hranice modelu](hranice-modelu.md#obrat-pro-registraci-k-dph)
 
 <!-- overit -->
@@ -268,8 +268,9 @@ vzniku nespolehlivosti se od následujícího čtvrtletí počítá po měsící
 
 Každé období v `priznani` uvádí začátek a konec, řádky 1, 2, 40 a 41 s jednotlivými doklady, součty 46 a 62 až 65, lhůtu
 podání a úhrady s posunem na pracovní den. [Služby ze zahraničí](#služby-ze-zahraničí) přidají řádky 5, 6, 12, 13, 43 a 44,
-[služby do zahraničí](#služby-do-zahraničí) řádky 21 a 26, [částečný odpočet](#krácený-a-poměrný-odpočet) řádky 45 a 50 až 53, [změny u majetku](#změny-u-majetku) řádek 60 a
-[přenesení daňové povinnosti](#přenesení-daňové-povinnosti) řádky 10, 11, 25, 43 a 44. I prázdné období plátce má přiznání.
+[služby do zahraničí](#služby-do-zahraničí) řádky 21 a 26, [částečný odpočet](#krácený-a-poměrný-odpočet) řádky 45 a 50 až 53, [zboží použité jinak](#zboží-použité-jinak) řádek 45,
+[změny u majetku](#změny-u-majetku) řádek 60 a [přenesení daňové povinnosti](#přenesení-daňové-povinnosti) řádky 10, 11, 25, 43 a 44. I prázdné období plátce má
+přiznání.
 
 Do `vyporadani` patří skutečné platby finančnímu úřadu a od něj. `obdobi` je libovolný den uvnitř období přiznání,
 `datum` den platby a částka patří buď do `odvod`, nebo do `vratka`. Den, ke kterému žádné přiznání nepatří, výpočet
@@ -425,6 +426,46 @@ portálu POHODA ([změny použití](../validation/priklady/pohoda-dph-uprava-odp
 [prodej a oprava](../validation/priklady/pohoda-dph-prodej-majetku.json)),
 [DAUČ](../validation/priklady/dauc-dph-uprava-odpoctu.json) a [Money.cz](../validation/priklady/money-dph-uprava-odpoctu.json).
 [Co výpočet neposuzuje](hranice-modelu.md#změny-u-majetku)
+
+## Zboží použité jinak
+
+Když zboží, zásoby nebo drobný majetek s odpočtem poprvé použijete k jinému účelu, než jste při nákupu čekali, odpočet
+vyrovnáte v období tohoto použití (§ 77). Stejně se vrací odpočet ze ztráty, zničení nebo krádeže, kterou nedoložíte.
+
+```berne
+verze 1
+rok 2026
+varianta Chybějící notebooky
+    dph.platceOd = 01.01.2025
+    dph.nakupy.notebooky:
+        datum = 10.02.2026
+        doruceno = 10.02.2026
+        zaklad = 60 000 Kč
+        dan = 12 600 Kč
+        sazba = 21 %
+        ucel = plny
+        uplatneni.unor:
+            obdobi = 28.02.2026
+            castka = 12 600 Kč
+        vyuziti.ztrata:
+            od = 20.04.2026
+            ucel = bezNaroku
+            zaklad = 24 000 Kč
+```
+
+- **`zaklad`** je cena bez daně té části nákupu, které se změna týká. Bez něj se vyrovná celý nákup.
+- **`ucel`** říká, k čemu část opravdu posloužila. Nedoložená ztráta je `bezNaroku` a `od` je den, kdy jste se o ní
+  dozvěděli.
+- **Více částí** zapište na samostatné řádky podle dne. Zbytek nákupu zůstává u původního účelu.
+- **Lhůta** je stejná jako pro uplatnění odpočtu. U stavby nebo jednotky na prodej neplatí, doplňte u ní `nemovitost`.
+- **Odpočet krácený v minulých letech** potřebuje `koeficientUplatneni`, tedy vypořádací koeficient roku uplatnění.
+
+Vyrovnání patří na řádek 45 a do kontrolního hlášení se neuvádí. Nákup ho ukáže ve `vyrovnani`. Vrácená daň zvýší
+náklady nebo výdaje roku.
+
+Výpočet odpovídá příkladům
+[Generálního finančního ředitelství](../validation/priklady/gfr-dph-ztrata-majetku.json).
+[Co výpočet neposuzuje](hranice-modelu.md#zboží-použité-jinak)
 
 ## Přenesení daňové povinnosti
 

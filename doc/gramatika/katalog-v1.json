@@ -90,7 +90,7 @@
     "vyporadani": {"povinne": ["id"], "sloupce": ["obdobi", "datum", "odvod", "vratka"]},
     "platby": {"povinne": ["id"], "praveJeden": ["prodej", "nakup"], "sloupce": ["datum", "castka", "urcite", "sazba", "cisloDokladu", "castkaKc", "kurz", "denKurzu", "kurzPodlePredpisu", "ocekavanoPreneseni"], "rodic": ["prodeje", "nakupy"]},
     "uplatneni": {"povinne": ["id", "nakup"], "sloupce": ["obdobi", "castka", "podano", "ctvrtletne"], "rodic": "nakupy"},
-    "vyuziti": {"povinne": ["id", "nakup"], "sloupce": ["od", "ucel", "pomer"], "rodic": "nakupy"}
+    "vyuziti": {"povinne": ["id", "nakup"], "sloupce": ["od", "ucel", "pomer", "zaklad"], "rodic": "nakupy"}
   },
   "skupiny": {
     "hlavicka": {
@@ -1410,12 +1410,12 @@
         "drivejsiDanAutomobilu": {"typ": "halere", "vychozi": 0, "vyzaduje": ["vybranyAutomobil"], "popis": "U technického zhodnocení daň z pořízení automobilu a z jeho předchozích zhodnocení."},
         "zbyvaKRegistraci": {"typ": "halere", "priVynechani": "Odpočet při registraci se nepočítá.", "vylucuje": ["uplatneni", "skutecnyPomer", "rokPouziti", "koeficientUplatneni"], "popis": "Základ bez daně té části nákupu, kterou jste ke dni registrace měli v obchodním majetku."},
         "uvedenoDoUzivani": {"typ": "datum", "priVynechani": "Den nákupu.", "vyzaduje": ["majetek"], "popis": "Den, kdy dlouhodobý majetek mohl začít sloužit, u významné opravy den jejího dokončení."},
-        "nemovitost": {"typ": "priznak", "vychozi": false, "vyzaduje": ["majetek"], "popis": "Stavba, jednotka, jejich technické zhodnocení nebo pozemek. Lhůta je deset let místo pěti."},
-        "vyuziti": {"typ": [{"seznam": "vyuzitiMajetku"}, {"mapa": "vyuzitiMajetku", "klic": "řádek"}], "vychozi": [], "vyzaduje": ["majetek"], "popis": "Změny použití majetku po nákupu podle dne. Poslední změna platí i v dalších letech. V CSV se připojují k dokladu podle jeho ID."},
+        "nemovitost": {"typ": "priznak", "vychozi": false, "popis": "Stavba, jednotka, jejich technické zhodnocení nebo pozemek. U majetku je lhůta deset let místo pěti. Bez pole majetek patří jen ke stavbě nebo jednotce na prodej s polem vyuziti."},
+        "vyuziti": {"typ": [{"seznam": "vyuzitiMajetku"}, {"mapa": "vyuzitiMajetku", "klic": "řádek"}], "vychozi": [], "popis": "Změny použití po nákupu podle dne. U majetku platí poslední změna i v dalších letech, u zboží má každý řádek vlastní část. V CSV se připojují k dokladu podle jeho ID."},
         "vyrazeno": {"typ": "datum", "priVynechani": "Majetek dál používáte.", "vyzaduje": ["duvodVyrazeni"], "popis": "Den prodeje nebo den, kdy jste se dozvěděli o nedoložené ztrátě. U významné opravy den prodeje nemovité věci."},
         "duvodVyrazeni": {"typ": "text", "hodnoty": ["prodejSNarokem", "prodejBezNaroku", "nedolozenaZtrata"], "priVynechani": "Povinné s polem vyrazeno.", "vyzaduje": ["vyrazeno"], "popis": "prodejSNarokem je zdaněný prodej nebo prodej osvobozený s nárokem na odpočet. prodejBezNaroku je prodej nebo darování osvobozené bez nároku. Zničení, ztrátu a krádež, které umíte doložit, nezapisujte."},
         "hodnotaOpravy": {"typ": "halere", "priVynechani": "Nejde o významnou opravu nemovité věci.", "vylucuje": ["majetek", "nemovitost", "vyuziti"], "popis": "Základ bez daně všech plnění na jednu opravu nemovité věci. Nad 200 000 Kč se odpočet upraví, když nemovitou věc do deseti let prodáte."},
-        "koeficientUplatneni": {"typ": "procenta", "priVynechani": "Povinné u kráceného odpočtu z majetku, když jste ho uplatnili před rokem pořízení nebo dřív než loni.", "vyzaduje": ["majetek", "rokPouziti"], "popis": "Vypořádací koeficient roku, ve kterém jste odpočet uplatnili nebo naposledy dorovnali. U plného odpočtu zadejte 100."},
+        "koeficientUplatneni": {"typ": "procenta", "priVynechani": "Povinné u kráceného odpočtu z majetku, když jste ho uplatnili před rokem pořízení nebo dřív než loni.", "popis": "Vypořádací koeficient roku, ve kterém jste odpočet uplatnili nebo naposledy dorovnali. U majetku doplňte rokPouziti, u zboží vyuziti. U plného odpočtu zadejte 100."},
         "cisloDokladu": {"typ": "text", "priVynechani": "Doklad bez čísla má v kontrolním hlášení vlastní řádek.", "popis": "Číslo, které dokladu přidělil dodavatel. Stejné číslo a dic spojí položky jednoho dokladu."},
         "dodavatel": {"typ": "text", "hodnoty": ["tuzemsky", "registrovanyVEu", "ostatniNeusazeny"], "vychozi": "tuzemsky", "popis": "registrovanyVEu má DIČ jiného členského státu. ostatniNeusazeny je ze třetí země nebo z EU bez takového DIČ."},
         "dic": {"typ": "text", "priVynechani": "Nezadáno.", "popis": "DIČ dodavatele pro kontrolní hlášení. U ostatniNeusazeny vynechte."},
@@ -1453,9 +1453,10 @@
     "vyuzitiMajetku": {
       "zdroj": "model/CzTax/Vat/Purchases.lean",
       "pole": {
-        "od": {"typ": "datum", "povinne": true, "popis": "Den změny. Měsíc změny se počítá už k novému použití."},
-        "ucel": {"typ": "text", "hodnoty": ["plny", "kraceny", "bezNaroku"], "povinne": true, "popis": "K čemu majetek od tohoto dne slouží."},
-        "pomer": {"typ": "procenta", "vychozi": 100, "popis": "Podíl použití pro vlastní plnění podle § 75."}
+        "od": {"typ": "datum", "povinne": true, "popis": "Den změny, u majetku se měsíc změny počítá už k novému použití. U ztráty den, kdy jste se o ní dozvěděli."},
+        "ucel": {"typ": "text", "hodnoty": ["plny", "kraceny", "bezNaroku"], "povinne": true, "popis": "K čemu majetek nebo zboží od tohoto dne slouží. Nedoložená ztráta zboží je bezNaroku."},
+        "pomer": {"typ": "procenta", "vychozi": 100, "popis": "Jen u majetku. Podíl použití pro vlastní plnění podle § 75."},
+        "zaklad": {"typ": "halere", "priVynechani": "Celý nákup.", "popis": "Jen u zboží. Základ bez daně té části nákupu, které se změna týká."}
       }
     },
     "oprava": {

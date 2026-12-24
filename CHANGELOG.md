@@ -12,6 +12,11 @@
 - U majetku s kráceným odpočtem z minulých let se nově projeví i změna vypořádacího koeficientu o víc než 10 procentních
   bodů. Pokud jste ho krátili dřív než loni, zadejte proto `rokPouziti` a `koeficientUplatneni`.
 
+### Vyrovnání odpočtu DPH u zboží
+
+- Evidence `dph` vrátí nebo doplní odpočet ze zboží, zásob a drobného majetku, které nakonec posloužily jinému účelu
+  nebo se ztratily. Část nákupu určí nové pole `zaklad` ve `vyuziti`. [Jak vyrovnání zapsat](doc/dph.md#zboží-použité-jinak)
+
 ### Limit odpočtu DPH u osobního automobilu
 
 - Evidence `dph` omezí odpočet u automobilu a jeho technického zhodnocení na 420 000 Kč podle dne nákupu a dne, kdy

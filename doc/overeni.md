@@ -58,12 +58,12 @@ citace nebo věty přehledy obnoví `python3 -BEs tools/external_cases.py --writ
 | Druh zdroje | Zdrojů | Případů | Porovnaných hodnot | Z toho dopočítal zdroj | Odchylek s důvodem | Částí mimo model |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | formulář | 25 | 159 | 1338 | 1131 | 37 | 4 |
-| úřední příklad | 29 | 243 | 635 | 568 | 6 | 27 |
+| úřední příklad | 29 | 247 | 639 | 572 | 6 | 27 |
 | zkouška | 5 | 17 | 66 | 64 | 1 | 8 |
 | výuka | 28 | 84 | 434 | 419 | 24 | 7 |
-| **celkem** | **87** | **503** | **2473** | **2182** | **68** | **46** |
+| **celkem** | **87** | **507** | **2477** | **2186** | **68** | **46** |
 
-Z 631 deklarací s oporou pravidla se varianty vnějších případů dotknou 479.
+Z 633 deklarací s oporou pravidla se varianty vnějších případů dotknou 481.
 Z 193 druhů řádků tabulky porovnávají případy 114.
 
 <details>
@@ -132,7 +132,7 @@ Z 193 druhů řádků tabulky porovnávají případy 114.
 | [Generální finanční ředitelství, Informace k aplikaci režimu přenesení daňové povinnosti na vybraná plnění v letech 2015 a 2016, části 3 a 4](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace-GFR-k-aplikaci-RPDP-na-vybrana-plneni-v-letech-201.pdf) | úřední příklad | `dph` | 8 | 22 | 4 | [fs-preneseni-danove-povinnosti.json](../validation/priklady/fs-preneseni-danove-povinnosti.json) |
 | [Finanční správa, příklady měsíční zálohy na daň ze mzdy a souběhu pracovněprávních vztahů u jednoho zaměstnavatele](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/zamestnanci-zamestnavatele/obecne-informace) | úřední příklad | `dpfo` | 9 | 10 | 0 | [fs-zalohy-ze-mzdy.json](../validation/priklady/fs-zalohy-ze-mzdy.json) |
 | [Generální finanční ředitelství, Informace č. j. 2032/24/7100-30116-010207 k uplatňování DPH u vybraného osobního automobilu](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/2032-24-Informace-GFR-k-uplatnovani-DPH-u-vybraneho-osobniho.pdf) | úřední příklad | `dph` | 7 | 11 | 0 | [gfr-dph-automobil.json](../validation/priklady/gfr-dph-automobil.json) |
-| [Generální finanční ředitelství, Informace č. j. 55985/17/7100-20116-050485 k vyrovnání a úpravě odpočtu daně](https://financnisprava.gov.cz/assets/cs/obrazky/D/Informace-par77_ZDPH.pdf) | úřední příklad | `dph` | 2 | 4 | 0 | [gfr-dph-ztrata-majetku.json](../validation/priklady/gfr-dph-ztrata-majetku.json) |
+| [Generální finanční ředitelství, Informace č. j. 55985/17/7100-20116-050485 k vyrovnání a úpravě odpočtu daně](https://financnisprava.gov.cz/assets/cs/obrazky/D/Informace-par77_ZDPH.pdf) | úřední příklad | `dph` | 6 | 8 | 0 | [gfr-dph-ztrata-majetku.json](../validation/priklady/gfr-dph-ztrata-majetku.json) |
 | [Generální finanční ředitelství, informace ke změně výše limitu úhrnné částky úroků z úvěrů na bydlení](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace-ke-zmene-vyse-limitu-uhrnne-castky-uroku.pdf) | úřední příklad | `dpfo` | 5 | 5 | 0 | [gfr-uroky-z-uveru.json](../validation/priklady/gfr-uroky-z-uveru.json) |
 | [Komora daňových poradců ČR, kvalifikační zkoušky jaro 2025, příklad k dani z příjmů fyzických osob (pan Veselý), klíč řešení](https://zkousky-archive.kdpcr.cz/cs/sdilej-aktivitu/b617836-fd8c-47f4-935b-9cccf2c8431) | zkouška | `dpfo` | 5 | 20 | 0 | [kdp-zkousky-2025-jaro.json](../validation/priklady/kdp-zkousky-2025-jaro.json) |
 | [Komora daňových poradců ČR, kvalifikační zkoušky podzim 2025, příklad k dani z příjmů fyzických osob, klíč řešení](https://zkousky-archive.kdpcr.cz/cs/sdilej-aktivitu/1490edc-e722-4cdc-8834-44b70a7eb81) | zkouška | `dpfo` | 9 | 40 | 1 | [kdp-zkousky-2025-podzim.json](../validation/priklady/kdp-zkousky-2025-podzim.json) |
