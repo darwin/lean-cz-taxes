@@ -125,6 +125,7 @@ private def parseHours (x : InputObj) (kind : Kind) (days : List Nat) : Except S
   if kind != .regular || days.isEmpty then throw s!"{x.path}.hodiny patří k trvajícímu pracovnímu poměru"
   let h ← x.object "hodiny" ["tydne", "odpracovano", "vykonPrace"]
   let paid ← requiredHours h "odpracovano"
+  -- Doba podle § 348 zakoniku prace byva delsi nez placene hodiny, napriklad pri nemoci nebo dobrovolnem zdravotnim volnu.
   let worked ← if (h.fields.get? "vykonPrace").isSome then requiredHours h "vykonPrace" else pure paid
   let weekly ← requiredHours h "tydne"
   if weekly > 168 || max paid worked > 24 * days.length then throw s!"{h.path}: hodin je víc než v zadaných dnech"

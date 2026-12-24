@@ -155,9 +155,11 @@ zadejte `od` 10. února, u 21. narozenin 31. prosince naopak `do` 30. prosince. 
 - `zadost` je den, kdy důchodce požádal zaměstnavatele a doložil důchod. Sleva náleží nejdřív za měsíc žádosti.
 
 Pro slevu zaměstnavatele doplňte u všech pracovních poměrů u téhož plátce `hodiny`, například
-`{"tydne":20,"odpracovano":92,"vykonPrace":76}`. `odpracovano` zahrnuje i dovolenou a další hodiny s náhradou mzdy,
-počítá se z nich hodinový výdělek. `vykonPrace` jsou hodiny skutečné práce pro měsíční limit. Když ho vynecháte, použije
-se `odpracovano`. Změní-li se úvazek během měsíce, zadejte ten, který podmínku 8 až 30 hodin nesplňuje.
+`{"tydne":20,"odpracovano":84,"vykonPrace":92}`. `odpracovano` zahrnuje i dovolenou a další hodiny, za které náleží
+náhrada mzdy ze zákona, a počítá se z nich hodinový výdělek. `vykonPrace` je doba pro měsíční limit 138 hodin. Patří do
+ní i všechny doby, které se za výkon práce považují: dovolená, svátky, nemoc, ošetřování a další překážky v práci. Když
+ho vynecháte, použije se `odpracovano`. Změní-li se úvazek během měsíce, zadejte ten, který podmínku 8 až 30 hodin
+nesplňuje.
 
 [Důchodce na částečný úvazek](../../examples/scenare/slevy.md) od října do prosince 2026 ukazuje obě slevy:
 
