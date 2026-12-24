@@ -128,7 +128,7 @@ jsou `credited` s narokem na odpocet a `exempt` bez nej. Rocni oprava pomerneho 
 Zbozi porizene z jineho clenskeho statu je `acquired`, dovezene ze treti zeme `imported`, dodane do jineho clenskeho statu
 `shipped` a vyvezene `exported`. -/
 inductive Scope where
-  | domestic | member | foreign | assumed | acquired | imported | transferred | reported | abroad | shipped | exported
+  | domestic | member | foreign | assumed | acquired | imported | transferred | reported | abroad | selected | shipped | exported
   | credited | exempt | revision
   deriving DecidableEq, Repr
 
@@ -137,7 +137,7 @@ def Scope.selfAssessed (s : Scope) : Bool := s == .member || s == .foreign || s 
 
 /-- Vlastni plneni, ze ktereho dodavatel ceskou dan nepriznava. -/
 def Scope.untaxed (s : Scope) : Bool :=
-  s == .transferred || s == .reported || s == .abroad || s == .shipped || s == .exported || s == .credited || s == .exempt
+  s == .transferred || s == .reported || s == .abroad || s == .selected || s == .shipped || s == .exported || s == .credited || s == .exempt
 
 /-- Danovy doklad, ze ktereho zaznam vychazi. Priznani ho nepotrebuje, kontrolni hlaseni podle nej zaznamy radi. -/
 structure Paper where
@@ -192,6 +192,7 @@ def line (r : Record) : Nat :=
   | .shipped, _ => 20
   | .reported, _ => 21
   | .exported, _ => 22
+  | .selected, _ => 24
   | .transferred, _ => 25
   | .abroad, _ | .credited, _ => 26
   | .revision, _ => 45
@@ -208,7 +209,7 @@ def line (r : Record) : Nat :=
 /-- Radky dane na vystupu v poradi tiskopisu. -/
 def outputLines : List Nat := [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13]
 /-- Radky hodnoty plneni bez dane v poradi tiskopisu. -/
-def valueLines : List Nat := [20, 21, 22, 25, 26, 50]
+def valueLines : List Nat := [20, 21, 22, 24, 25, 26, 50]
 /-- Radky naroku na odpocet v poradi tiskopisu. -/
 def inputLines : List Nat := [40, 41, 43, 44, 45]
 
@@ -257,10 +258,10 @@ theorem untaxed_neutral (r : Record) (rs : List Record) (coefficient settled : I
     balance (r :: rs) coefficient settled = balance rs coefficient settled := by
   have known := line_known r
   simp only [h, ite_true, valueLines, List.mem_cons, List.not_mem_nil, or_false] at known
-  have skip (l : List Record) (n : Nat) (hn : n ≠ 20 ∧ n ≠ 21 ∧ n ≠ 22 ∧ n ≠ 25 ∧ n ≠ 26 ∧ n ≠ 50) :
+  have skip (l : List Record) (n : Nat) (hn : n ≠ 20 ∧ n ≠ 21 ∧ n ≠ 22 ∧ n ≠ 24 ∧ n ≠ 25 ∧ n ≠ 26 ∧ n ≠ 50) :
       lineAmount (r :: l) n = lineAmount l n := by
     have : (line r == n) = false := by
-      rcases known with k | k | k | k | k | k <;> simp [k] <;> omega
+      rcases known with k | k | k | k | k | k | k <;> simp [k] <;> omega
     simp [lineAmount, this]
   have same (reduced : Bool) : deductions (r :: rs) reduced = deductions rs reduced := by
     unfold deductions

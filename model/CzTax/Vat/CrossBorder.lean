@@ -19,20 +19,33 @@ def crossKeys := ["plneni", "misto", "zahajeni", "rocniCasti", "mena", "jednotek
 
 inductive Subject where
   | service (rule : Rule) | exempt | goods
+  deriving BEq
 
 def subject (a : InputObj) : Except String Subject := do
   match ← code a "plneni" ["sluzbaPodleOdberatele", "nemovitost", "prepravaOsob", "vstupNaAkci", "stravovani",
-      "najemVozidla", "osvobozenaSluzba", "zbozi"] with
+      "najemVozidla", "zprostredkovani", "prepravaZbozi", "praceNaMoviteVeci", "poradenstvi", "digitalniSluzba",
+      "osvobozenaSluzba", "zbozi"] with
   | "sluzbaPodleOdberatele" => return .service .recipient
   | "nemovitost" => return .service .property
   | "prepravaOsob" => return .service .passengers
   | "vstupNaAkci" => return .service .admission
   | "stravovani" => return .service .catering
   | "najemVozidla" => return .service .rental
+  | "zprostredkovani" => return .service .intermediary
+  | "prepravaZbozi" => return .service .cargo
+  | "praceNaMoviteVeci" => return .service .handling
+  | "poradenstvi" => return .service .intangible
+  | "digitalniSluzba" => return .service .digital
   | "osvobozenaSluzba" => return .exempt
   | _ => return .goods
 
-/-- Misto se zadava jen u vyjimek § 10 az 10d. U obecneho pravidla plyne z protistrany. -/
+/-- § 10e az 10i: pro jineho odberatele nez spotrebitele plati u techto sluzeb obecne pravidlo. -/
+def Subject.toward (s : Subject) (customer : Customer) : Subject :=
+  match s with
+  | .service rule => .service (if rule.consumerOnly && customer != .consumer then .recipient else rule)
+  | _ => s
+
+/-- Misto se zadava jen u vyjimek § 10 az 10i. U obecneho pravidla plyne z protistrany. -/
 def territory (a : InputObj) (s : Subject) (customer : Customer) : Except String Territory := do
   match s with
   | .goods => throw s!"{a.path}.plneni: zboží nemá místo podle sídla zákazníka ani podle výjimek pro služby"

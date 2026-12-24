@@ -88,8 +88,8 @@ structure Transfer where
   paid : Rat
   refund : Rat
 
-def transfers (a : InputObj) : Except String (List Transfer) := do
-  let rows ← a.entries "vyporadani" ["obdobi", "datum", "odvod", "vratka"]
+def transfers (a : InputObj) (table := "vyporadani") : Except String (List Transfer) := do
+  let rows ← a.entries table ["obdobi", "datum", "odvod", "vratka"]
   rows.mapM fun x => do
     let paid ← centAmount x "odvod"
     let refund ← centAmount x "vratka"

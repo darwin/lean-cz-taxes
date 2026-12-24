@@ -220,6 +220,7 @@ def text(result):
         cash = result["dph"]["penize"]
         lines += [f"Fakturace {amount(cash['fakturace'])} Kč, inkaso {amount(cash['inkaso'])} Kč, "
                   f"odvod DPH {amount(cash['odvedeno'])} Kč, vratka {amount(cash['vraceno'])} Kč, "
+                  + (f"přes OSS {amount(cash['odvedenoOss'] - cash['vracenoOss'])} Kč, " if "odvedenoOss" in cash else "") +
                   f"tok před daní z příjmů a pojistným {amount(cash['tok'])} Kč", ""]
     width = max(len(r["forma"]) for r in result["formy"])
     for r in sorted(result["formy"], key=lambda r: -r["cistaCastka"]):

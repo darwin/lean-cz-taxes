@@ -1,5 +1,6 @@
 import CzTax.Vat.CrossBorder
 import CzLaw.Dph.Zbozi.Model
+import CzLaw.Dph.JednoSpravniMisto.Model
 
 /-! Cteni zbozi, jehoz preprava zacala nebo skoncila v cizine. Prodej potrebuje misto urceni a dolozenou prepravu, nakup
 misto, odkud zbozi putovalo, a u dovozu podklady pro zaklad dane. O dani rozhoduji pravidla v CzLaw. -/
@@ -34,13 +35,18 @@ def goodsTerms (a : InputObj) (day_ : PlainDate) (value : Rat) (taxed : Bool) (a
   if value != 0 && result.quotes.any (·.2.2.isNone) then throw s!"{a.path}.kurz: doplňte kurz ke dni {day_}"
   return result
 
+/-- Hodnotu pro limit zname jen z dokladu v evidenci. -/
+def underLimit (law : String) : String :=
+  s!"Místo plnění počítáme v Česku, protože prodeje na dálku a digitální služby v evidenci nepřesáhly letos ani loni 10 000 EUR ({law}). " ++
+    "Zapište všechny za oba roky, nebo dřívější překročení do zdaneniVEuOd."
+
 structure Dispatch where
   exempt : Option Scope
   target : Territory
   location : List (String × Json)
 
-/-- `delivery` je den dodani, podle ktereho se meni limit prodeje na dalku. -/
-def dispatch (a : InputObj) (who : Customer) (delivery : PlainDate) (issued : Option PlainDate) : Except String Dispatch := do
+/-- `delivery` je den dodani, podle ktereho se meni limit prodeje na dalku. `foreign` rika, ze je limit prekroceny. -/
+def dispatch (a : InputObj) (who : Customer) (delivery : PlainDate) (issued : Option PlainDate) (foreign : Bool) : Except String Dispatch := do
   forbid a ["plneni", "misto"] "u zboží rozhoduje, kam putovalo, zadejte kam"
   if !given a "kam" then throw s!"{a.path}.kam: uveďte, kam zboží putovalo. Předáte-li ho odběrateli v Česku, zadejte tuzemsko"
   let target ← placeOf a "kam"
@@ -54,10 +60,11 @@ def dispatch (a : InputObj) (who : Customer) (delivery : PlainDate) (issued : Op
     | some .shipped, _ => if issued.isSome then [] else
         supposed "vystaveno" "Dodání přiznáváme k 15. dni následujícího měsíce. Je-li doklad vystavený dřív, doplňte vystaveno."
     | none, .third => supposed "vyvezeno" "Bez dne výstupu zboží z EU počítáme českou daň (§ 66). Po vývozu doplňte vyvezeno."
-    | none, .member => if who == .unregistered || who == .consumer then
-        supposed "kam" (s!"Počítáme českou daň, protože prodeje na dálku nepřesáhly letos ani loni {
-          if day delivery < day (dayOf 2021 10 1) then "limit státu zákazníka" else "10 000 EUR"} (§ 8). " ++
-          "Nad limitem patří daň do státu zákazníka.") else []
+    | none, .member => if !foreign && (who == .unregistered || who == .consumer) then
+        supposed "kam" (if day delivery < day JednoSpravniMisto.since then
+          "Místo plnění počítáme v Česku, protože prodeje na dálku nepřesáhly letos ani loni limit státu zákazníka (§ 8). " ++
+            "Nad limitem patří daň do státu zákazníka."
+          else underLimit "§ 8") else []
     | _, _ => []
   return { exempt, target, location := [("odberatel", a.field "odberatel" "tuzemsky"), ("kam", toJson (territoryCode target))] ++ assumption }
 

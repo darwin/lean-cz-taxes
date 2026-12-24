@@ -1362,6 +1362,32 @@ varianta "B" z "A"
                      "Bez údaje zbyvaKeZruseni, bereme jako spotřebované: najem"):
             self.assertIn(part, text)
 
+    def test_consumer_sales_from_csv(self):
+        """Prodej do EU, kurz i platby OSS z tabulek. Chybejici kurz a dan mimo OSS ohlasi overeni i vypis."""
+        (self.root / "prodeje.csv").write_text(
+            "id;druh;odberatel;kam;stat;zahranicniSazba;datum;cena;sDani\n"
+            "brno;zbozi;spotrebitel;jinyStatEU;PL;23 %;10.03.2026;6 027,00;ano\nlinz;zbozi;spotrebitel;jinyStatEU;AT;20;10.05.2026;2 940,00;ano\n")
+        (self.root / "kurzy.csv").write_text("id;obdobi;kurz;denKurzu\nq1;31.03.2026;24,5;31.03.2026\n")
+        (self.root / "platby.csv").write_text("id;obdobi;datum;odvod;vratka\nq1;31.03.2026;28.04.2026;1127;\n")
+        source = self.write("rok 2026\nvarianta A\n    dph.platceOd = 01.01.2024\n    dph.zdaneniVEuOd = 01.01.2026\n"
+                            "    dph.ossOd = 01.01.2026\n    dph.prodeje = csv prodeje.csv\n    dph.kurzyOss = csv kurzy.csv\n"
+                            "    dph.vyporadaniOss = csv platby.csv")
+        first, second = json.loads(self.cli("dph", source, "--json"))["varianty"][0]["oss"]["priznani"][:2]
+        self.assertEqual((first["kUhrade"], first["odvedeno"], second["kUhrade"]), (46, 1127, None))
+        shown = self.cli("dph", source)
+        for text in ("k úhradě 46 EUR  lhůta 2026-04-30  zaplaceno 1 127 Kč", "PL  zboží 23 %  základ 200 EUR  daň 46 EUR", "chybí kurz",
+                     "doplňte dph.kurzyOss, CZK za euro ve čtvrtletí od 2026-04-01"):
+            self.assertIn(text, shown.replace("\u00a0", " "))
+        notices = json.loads(self.cli("over", source, "--json"))["kontrola"]["upozorneni"]
+        self.assertEqual([(n["id"], n["pole"]) for n in notices], [("dph.kurzyOss", "dph.kurzyOss")])
+        source.write_text(source.read_text().replace("    dph.ossOd = 01.01.2026\n", "").replace("    dph.kurzyOss = csv kurzy.csv\n", "")
+                          .replace("    dph.vyporadaniOss = csv platby.csv", ""))
+        self.assertIn("Mimo OSS  AT  zboží 20 %  základ 2 450 CZK  daň 490 CZK patří přímo tomuto státu, přihláška do OSS do 2026-04-10",
+                      self.cli("dph", source).replace("\u00a0", " "))
+        notices = json.loads(self.cli("over", source, "--json"))["kontrola"]["upozorneni"]
+        self.assertEqual([n["id"] for n in notices], ["dph.mimoOss"])
+        self.assertIn("do AT, PL.", notices[0]["zprava"])
+
     def test_overdue_from_csv(self):
         """Splatnost a dilci uhrady nakupu z CSV, vraceni odpoctu ve vypisu a pripominka v kontrole."""
         (self.root / "nakupy.csv").write_text(

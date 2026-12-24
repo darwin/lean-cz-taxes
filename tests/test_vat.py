@@ -719,10 +719,11 @@ class VatTests(unittest.TestCase):
     def test_place_exceptions(self):
         """§ 10: sluzba k nemovitosti se ridi jeji polohou, at je odberatel odkudkoli."""
         house = without(export(plneni="nemovitost", misto="jinyStatEU"), "dic")
-        for customer in ("registrovanyVEu", "tuzemsky", "spotrebitel"):
+        # Sluzba spotrebiteli je vybrane plneni, i kdyz se z ni dan neodvadi pres OSS.
+        for customer, line in (("registrovanyVEu", 26), ("tuzemsky", 26), ("spotrebitel", 24)):
             with self.subTest(customer=customer):
                 sold = dict(house, odberatel=customer)
-                self.assertEqual(valued(payer(prodeje=[sold])), [("2026-05-31", 26, 50000)])
+                self.assertEqual(valued(payer(prodeje=[sold])), [("2026-05-31", line, 50000)])
                 person = vat(prodeje=[sold])
                 self.assertEqual((person["konecRoku"]["obrat"], person["priznani"], reported(person)), (0, [], []))
                 self.assertNotIn("identifikovanaOsoba", person)
@@ -733,7 +734,7 @@ class VatTests(unittest.TestCase):
         self.assertEqual(filed(payer(prodeje=[local])), [("2026-05-01", "2026-05-31", "platce", 10500, 0, [1])])
         self.assertEqual(reported(payer(prodeje=[local])), [])
         # Sluzba spotrebiteli z jineho statu ma podle § 9 odst. 2 misto plneni v sidle poskytovatele.
-        # Vyjimky § 10e az 10i model nezna, proto na ne upozorni.
+        # Na vyjimky § 10e az 10i vystup upozorni.
         consumer = vat(prodeje=[sale(odberatel="spotrebitel", plneni="sluzbaPodleOdberatele")])
         self.assertEqual(consumer["konecRoku"]["obrat"], 1000)
         self.assertIn("§ 10e až 10i", consumer["prodeje"][0]["predpoklad"])
@@ -2369,6 +2370,282 @@ class GoodsTests(StatementCase):
         for fields, message in cases:
             with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
                 payer(**fields)
+
+
+def distant(name="zasilka", day="2026-03-10", price=1190, state="DE", rate=19, **fields):
+    """Zbozi poslane spotrebiteli do jineho statu EU za cenu s dani v eurech."""
+    return {"id": name, "druh": "zbozi", "datum": day, "odberatel": "spotrebitel", "kam": "jinyStatEU", "cena": price, "sDani": True,
+            "sazba": 21, "zarazeni": "Boty", "puvod": "Objednávka", "stat": state, "zahranicniSazba": rate, "mena": "EUR", "kurz": 25,
+            "denKurzu": day, **fields}
+
+
+def digital(name="aplikace", day="2026-03-10", price=1190, state="DE", rate=19, **fields):
+    row = without(distant(name, day, price, state, rate), "kam")
+    return {**row, "druh": "sluzba", "plneni": "digitalniSluzba", "misto": "jinyStatEU", **fields}
+
+
+def crowns(row, **fields):
+    return {**without(row, "mena", "kurz", "denKurzu"), **fields}
+
+
+class ConsumerTests(StatementCase):
+    """§ 8, § 10e az 10i a § 110a a nasl.: prodej spotrebitelum do EU a rezim jednoho spravniho mista."""
+
+    chosen = dict(zdaneniVEuOd="2025-01-01")
+    registered = dict(chosen, ossOd="2024-01-01")
+
+    def rows(self, result):
+        return {(p["do"], int(k)): row.get("dan", row.get("hodnota")) for p in result["priznani"]
+                for k, row in p["radky"].items() if isinstance(row, dict) and row.get("doklady")}
+
+    def quarters(self, result, *fields):
+        return {q["do"]: tuple(q[k] for k in fields) if len(fields) > 1 else q[fields[0]] for q in result["oss"]["priznani"]}
+
+    def states(self, result):
+        return {q["do"]: [(r["stat"], r["zaklad"], r["dan"]) for r in q["radky"]] for q in result["oss"]["priznani"] if q["radky"]}
+
+    def test_crossing(self):
+        """§ 8 odst. 3: objednavka, ktera limit prekroci, patri cela do statu zakaznika. Presne na limitu jeste ne."""
+        half = distant("a", "2026-02-10", 6050)
+        exact = payer(prodeje=[half, distant("b", "2026-03-10", 6050)])
+        self.assertEqual(self.rows(exact), {("2026-02-28", 1): 26250, ("2026-03-31", 1): 26250})
+        self.assertEqual(exact["prodejDoEu"]["roky"], [{"rok": 2026, "hodnota": 10000, "veStateZakaznikaOd": None}])
+        self.assertEqual(exact["prodeje"][0]["predpokladPole"], "kam")
+        over = payer(prodeje=[half, distant("b", "2026-03-10", 6051), distant("c", "2026-04-10", 123, "PL", 23)])
+        self.assertEqual(self.rows(over), {("2026-02-28", 1): 26250, ("2026-03-31", 24): 127122, ("2026-04-30", 24): 2500})
+        self.assertEqual(over["prodejDoEu"]["roky"][0]["veStateZakaznikaOd"], "2026-03-10")
+        self.assertEqual([(r["stat"], r["zaklad"], r["dan"]) for r in over["prodejDoEu"]["mimoOss"]],
+                         [("DE", Decimal("5084.87"), Decimal("966.13")), ("PL", 100, 23)])
+        self.assertEqual(over["prodejDoEu"]["prihlaskaDo"], "2026-04-10")
+        self.assertNotIn("oss", over)
+
+    def test_order(self):
+        """O prekroceni rozhoduje den plneni, ne poradi zapisu. Limit je spolecny pro zbozi i digitalni sluzby."""
+        late, early = distant("a", "2026-05-10", 6050), digital("b", "2026-02-10", 6171, "PL", 23)
+        result = payer(prodeje=[late, early])
+        self.assertEqual([row["zdaneno"] for row in result["prodeje"]], [False, True])
+        other = digital("c", "2026-02-10", 60500, plneni="nemovitost")
+        alone = payer(prodeje=[late, without(other, "sazba")])
+        self.assertEqual(alone["prodeje"][0]["dan"], 26250)
+
+    def test_next_year(self):
+        """§ 8 odst. 2 pism. c): prekroceny limit plati i cely dalsi rok, potom rozhoduje zase nova hodnota."""
+        sold = [distant("a", "2024-06-10", 12101), distant("b", "2025-02-10", 119), distant("c", "2026-02-10", 119)]
+        result = payer(prodeje=sold)
+        self.assertEqual([row["zdaneno"] for row in result["prodeje"]], [False, False, True])
+        self.assertEqual([(r["rok"], r["veStateZakaznikaOd"]) for r in result["prodejDoEu"]["roky"]],
+                         [(2024, "2024-06-10"), (2025, "2025-02-10"), (2026, None)])
+        chosen = payer(prodeje=sold[2:], zdaneniVEuOd="2024-06-01")
+        self.assertEqual(self.rows(chosen), {("2026-02-28", 24): 2500})
+        # Do 30. 9. 2021 pocita evidence ceskou dan, prodeje ale do rocni hodnoty patri.
+        old = vat(rok=2021, obrat2020=[], platceOd="2020-01-01", prodeje=[distant("a", "2021-08-10", 12101), distant("b", "2021-10-01", 119)])
+        self.assertEqual(self.rows(old), {("2021-08-31", 1): 52504, ("2021-10-31", 24): 2500})
+
+    def test_limit_currency(self):
+        """§ 8 odst. 2: koruny se na limit prepocitaji kurzem z 5. 12. 2017, tedy 256 530 Kc. Zadana cena je bez dane."""
+        for price, line in ((256530, 1), (Decimal("256530.01"), 24)):
+            with self.subTest(price=price):
+                result = payer(prodeje=[crowns(distant(price=price), sDani=False)])
+                self.assertEqual([k for _, k in self.rows(result)], [line])
+
+    def test_return(self):
+        """§ 110zc az 110zg: dva staty v eurech, lhuta bez posunu z nedele a platba, ktera se v penezich objevi jednou."""
+        paid = [{"datum": "2026-10-10", "castka": 1190, "kurz": 25, "denKurzu": "2026-10-09"}]
+        sold = [distant("a", "2026-10-10", platby=paid), distant("b", "2026-11-10", 123, "PL", 23), digital("c", "2026-11-10", 595)]
+        settled = [{"obdobi": "2026-10-01", "datum": "2026-12-28", "odvod": 7700}]
+        result = payer(prodeje=sold, vyporadaniOss=settled, **self.registered)
+        self.assertEqual(self.states(result), {"2026-12-31": [("DE", 500, 95), ("DE", 1000, 190), ("PL", 100, 23)]})
+        self.assertEqual([r["druh"] for r in result["oss"]["priznani"][3]["radky"]], ["sluzba", "zbozi", "zbozi"])
+        self.assertEqual(self.quarters(result, "kUhrade", "odvedeno"),
+                         {"2026-03-31": (0, 0), "2026-06-30": (0, 0), "2026-09-30": (0, 0), "2026-12-31": (308, 7700)})
+        self.assertEqual(result["oss"]["priznani"][3]["lhuta"]["den"], "2027-01-31")
+        cash = result["penize"]
+        self.assertEqual((cash["inkaso"], cash["odvedeno"], cash["odvedenoOss"], cash["tok"]), (29750, 0, 7700, 22050))
+        self.assertEqual((cash["prijmy"], cash["vynosy"], cash["fakturace"]), (25000, 40000, 47700))
+        self.assertEqual(self.rows(result), {("2026-10-31", 24): 25000, ("2026-11-30", 24): 15000})
+        self.assertNotIn("kontrolniHlaseni", result)
+        self.assertEqual(result["konecRoku"]["obrat"], 0)
+
+    def test_exchange(self):
+        """§ 110ze: soucet v korunach se prepocte kurzem posledniho dne ctvrtleti, bez kurzu castka chybi."""
+        sold = [crowns(distant("a", price=2975)), crowns(distant("b", "2026-03-11", 1190))]
+        missing = payer(prodeje=sold, **self.registered)["oss"]["priznani"][0]
+        self.assertEqual((missing["kUhrade"], missing["chybiKurz"]), (None, [{"mena": "CZK", "obdobi": "2026-01-01"}]))
+        rate = dict(obdobi="2026-02-01", kurz=Decimal("24.5"), denKurzu="2026-03-31")
+        result = payer(prodeje=sold, kurzyOss=[rate], **self.registered)
+        # Oba zaklady daji 3 500 Kc a 142,857 EUR, dan 665 Kc a 27,143 EUR.
+        self.assertEqual(self.states(result), {"2026-03-31": [("DE", Decimal("142.86"), Decimal("27.14"))]})
+        for change, message in ((dict(denKurzu="2026-03-30"), "z 2026-03-31"), (dict(denKurzu="2026-04-06"), "nejbližšího"),
+                                (dict(mena="EUR"), "třípísmenný kód")):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, message):
+                payer(prodeje=sold, kurzyOss=[{**rate, **change}], **self.registered)
+        with self.assertRaisesRegex(ValueError, "jen jednou"):
+            payer(prodeje=sold, kurzyOss=[rate, dict(rate, obdobi="2026-01-01")], **self.registered)
+
+    def test_returned_goods(self):
+        """§ 110zd: vraceni v temze ctvrtleti snizi radek, pozdejsi ma vlastni opravu. Preplatek jednoho statu druhy nesnizi."""
+        def back(day, base, name="v", reason="vraceni", original="zasilka"):
+            own = {} if base is None else {"zaklad": base}
+            return dict(correction(name, reason, day, puvodni=original, usili=day, vystaveno=day, zaplaceno=day, **own), doruceno=day)
+        same = payer(prodeje=[distant()], opravy=[back("2026-03-20", 250)], **self.registered)
+        self.assertEqual(self.states(same), {"2026-03-31": [("DE", 750, Decimal("142.5"))]})
+        self.assertEqual(self.rows(same), {("2026-03-31", 24): 18750})
+        sold = [distant(), distant("b", "2026-05-10", 595), distant("c", "2026-05-10", 123, "PL", 23)]
+        later = payer(prodeje=sold, opravy=[back("2026-05-20", 800), back("2026-08-20", None, "z", "storno")], **self.registered)
+        second, third = later["oss"]["priznani"][1:3]
+        self.assertEqual([(o["stat"], o["obdobi"]["do"], o["dan"]) for o in second["opravy"]], [("DE", "2026-03-31", -152)])
+        self.assertEqual([(s["stat"], s["zustatek"]) for s in second["staty"]], [("DE", -57), ("PL", 23)])
+        self.assertEqual((second["kUhrade"], second["kVraceni"]), (23, 57))
+        self.assertEqual(([o["dan"] for o in third["opravy"]], third["kVraceni"]), ([-38], 38))
+        # Zakaznikovi se vraci cena vcetne nemecke dane, vynos klesa jen o zaklad.
+        self.assertEqual((later["penize"]["tok"], later["penize"]["prijmy"]), (-29750, -25000))
+        self.assertEqual([o["zahranicniDan"] for o in later["opravy"]], [-3800, -950])
+
+    def test_original_rate(self):
+        """§ 110ze odst. 2 pism. b): oprava pouzije kurz puvodniho ctvrtleti."""
+        rates = [dict(obdobi="2026-01-01", kurz=Decimal("24.5"), denKurzu="2026-03-31"), dict(obdobi="2026-04-01", kurz=25, denKurzu="2026-06-30")]
+        fix = dict(correction("v", "sleva", "2026-05-20", puvodni="zasilka", zaklad=2450, usili="2026-05-20", vystaveno="2026-05-20"), doruceno="2026-05-20")
+        result = payer(prodeje=[crowns(distant(price=11900))], opravy=[fix], kurzyOss=rates, **self.registered)
+        self.assertEqual(self.quarters(result, "opravy")["2026-06-30"][0]["dan"], -19)
+
+    def test_registration(self):
+        """§ 110p a § 110r: vcasna prihlaska plati uz od prvniho prodeje, pozdni od dalsiho ctvrtleti."""
+        sold = [distant("a", "2026-02-10"), distant("b", "2026-03-20"), distant("c", "2026-04-10")]
+        for applied, start, outside in (("2026-03-10", "2026-02-10", 0), ("2026-03-11", "2026-04-01", 2000), ("2025-12-20", "2026-02-10", 0)):
+            with self.subTest(applied=applied):
+                result = payer(prodeje=sold, ossPrihlaska=applied, **self.chosen)
+                expected = "2026-01-01" if applied == "2025-12-20" else start
+                self.assertEqual(result["oss"]["od"], expected)
+                self.assertEqual(sum(r["zaklad"] for r in result["prodejDoEu"]["mimoOss"]), outside)
+
+    def test_small_business(self):
+        """Neplatce: hodnotou je cela cena, prodej v jinem state neni v obratu a do OSS vstoupi jako identifikovana osoba."""
+        result = vat(prodeje=[distant("a", "2026-02-10", 6050), distant("b", "2026-03-10", 5950)])
+        self.assertEqual([(r["zaklad"], r.get("zahranicniDan")) for r in result["prodeje"]], [(151250, None), (125000, 23750)])
+        self.assertEqual((result["konecRoku"]["obrat"], result["priznani"]), (151250, []))
+        with self.assertRaisesRegex(ValueError, "identifikovanaOd: do OSS"):
+            vat(prodeje=[distant()], **self.registered)
+        known = vat(prodeje=[distant()], identifikovanaOd="2024-01-01", **self.registered)
+        self.assertEqual((self.states(known), known["priznani"]), ({"2026-03-31": [("DE", 1000, 190)]}, []))
+
+    def test_becoming_payer(self):
+        """Hodnotu pro limit pocita druhy pruchod uz s datem platcovstvi, ktere z obratu vyslo v prvnim."""
+        big = sale("a", "2026-01-10", 2600000)
+        result = vat(prodeje=[big, distant("b", "2026-02-10", 12100), distant("c", "2026-02-11", 121)])
+        self.assertEqual(result["konecRoku"]["platceOd"], "2026-01-11")
+        self.assertEqual([(r["zdaneno"], r.get("stat")) for r in result["prodeje"]], [(False, None), (True, None), (False, "DE")])
+        self.assertEqual(result["prodejDoEu"]["roky"][0]["hodnota"], 10100)
+
+    def test_domestic_currency(self):
+        """§ 4 odst. 8: pod limitem se ceska dan pocita z eur kurzem dne plneni, zaloha svym kurzem."""
+        paid = [{"datum": "2026-02-20", "castka": 605, "urcite": True, "kurz": 24, "denKurzu": "2026-02-20"},
+                {"datum": "2026-03-10", "castka": 605, "castkaKc": 15000}]
+        result = payer(prodeje=[distant(price=1210, platby=paid)])
+        row = result["prodeje"][0]
+        self.assertEqual((row["mena"], row["cenaVMene"], row["celkem"], row["prijato"], row["zbyvaUhradit"]), ("EUR", 1210, 30250, 29520, 0))
+        self.assertEqual(self.rows(result), {("2026-02-28", 1): 2520, ("2026-03-31", 1): 2730})
+        self.assertEqual(result["penize"]["inkaso"], 29520)
+
+    def test_service_advance(self):
+        """§ 24a odst. 3 a § 110zd: zaloha na sluzbu patri do sveho ctvrtleti a storno opravi obe obdobi. U zbozi se nepriznava."""
+        paid = [{"datum": "2026-03-20", "castka": 595, "urcite": True, "kurz": 25, "denKurzu": "2026-03-20"}]
+        fix = dict(correction("s", "storno", "2026-08-10", puvodni="aplikace", usili="2026-08-10", vystaveno="2026-08-10"), doruceno="2026-08-10")
+        result = payer(prodeje=[digital(day="2026-04-10", platby=paid)], opravy=[fix], **self.registered)
+        self.assertEqual(self.states(result), {"2026-03-31": [("DE", 500, 95)], "2026-06-30": [("DE", 500, 95)]})
+        self.assertEqual([(o["obdobi"]["do"], o["dan"]) for o in result["oss"]["priznani"][2]["opravy"]], [("2026-03-31", -95), ("2026-06-30", -95)])
+        goods = payer(prodeje=[distant(day="2026-04-10", platby=paid)], **self.registered)
+        self.assertEqual(self.states(goods), {"2026-06-30": [("DE", 1000, 190)]})
+
+    def test_partial_service_correction(self):
+        """Sleva u sluzby se zalohou nejdriv snizi posledni cast a teprve zbytek zalohu."""
+        paid = [{"datum": "2026-03-20", "castka": 5950, "urcite": True}]
+        rates = [dict(obdobi=f"2026-0{m}-01", kurz=25, denKurzu=d) for m, d in ((1, "2026-03-31"), (4, "2026-06-30"))]
+        fix = dict(correction("s", "sleva", "2026-08-10", puvodni="aplikace", zaklad=7500, usili="2026-08-10", vystaveno="2026-08-10"), doruceno="2026-08-10")
+        result = payer(prodeje=[crowns(digital(day="2026-04-10", price=11900), platby=paid)], opravy=[fix], kurzyOss=rates, **self.registered)
+        self.assertEqual([(o["obdobi"]["do"], o["dan"]) for o in result["oss"]["priznani"][2]["opravy"]], [("2026-03-31", -19), ("2026-06-30", -38)])
+
+    def test_other_services(self):
+        """§ 10e az 10h: vyjimky jen pro spotrebitele. Poradenstvi ma cizi misto jen mimo EU, u firmy rozhoduje jeji sidlo."""
+        def service_to(kind, place=None, **fields):
+            row = {"id": "s", "druh": "sluzba", "datum": "2026-03-10", "odberatel": "spotrebitel", "plneni": kind, "cena": 1000, **fields}
+            return {**row, "misto": place} if place else row
+        domestic = item()
+        for kind, place, extra, expected in (
+                ("poradenstvi", "tretiZeme", {}, 26), ("poradenstvi", "jinyStatEU", domestic, 1), ("poradenstvi", "tuzemsko", domestic, 1),
+                ("digitalniSluzba", "tretiZeme", {}, 26), ("digitalniSluzba", "tuzemsko", domestic, 1),
+                ("zprostredkovani", "jinyStatEU", {}, 24), ("prepravaZbozi", "jinyStatEU", {}, 24), ("praceNaMoviteVeci", "jinyStatEU", {}, 24),
+                ("praceNaMoviteVeci", "tretiZeme", {}, 26)):
+            with self.subTest(kind=kind, place=place):
+                self.assertEqual([k for _, k in self.rows(payer(prodeje=[service_to(kind, place, **extra)]))], [expected])
+        firm = payer(prodeje=[service_to("poradenstvi", odberatel="registrovanyVEu", dic="DE123456789")])
+        self.assertEqual([k for _, k in self.rows(firm)], [21])
+        with self.assertRaisesRegex(ValueError, "jen pro službu spotřebiteli"):
+            payer(nakupy=[service(plneni="digitalniSluzba")])
+
+    def test_any_selected_service(self):
+        """§ 110l odst. 2: do OSS patri i oprava domu v cizine. Bez statu a sazby na ni vystup upozorni, v OSS je povinna."""
+        repair = without(digital("oprava", plneni="nemovitost"), "sazba")
+        result = payer(prodeje=[repair], ossOd="2024-01-01")
+        self.assertEqual(self.states(result), {"2026-03-31": [("DE", 1000, 190)]})
+        bare = without(repair, "stat", "zahranicniSazba", "sDani")
+        self.assertEqual(payer(prodeje=[bare])["prodeje"][0]["predpokladPole"], "stat")
+        with self.assertRaisesRegex(ValueError, "s registrací v OSS doplňte stat"):
+            payer(prodeje=[bare], ossOd="2024-01-01")
+
+    def test_rejections(self):
+        cases = [(dict(prodeje=[without(distant(), "stat")], **self.chosen), "stat: doplňte"),
+                 (dict(prodeje=[without(distant(), "zahranicniSazba")], **self.chosen), "zahranicniSazba: doplňte"),
+                 (dict(prodeje=[distant(state="CZ")], **self.chosen), "jiného členského státu"),
+                 (dict(prodeje=[digital(state="XI")], **self.chosen), "jiného členského státu"),
+                 (dict(prodeje=[sale(stat="DE")]), "jen k prodeji spotřebiteli"),
+                 (dict(prodeje=[shipped(stat="DE")]), "jen k prodeji spotřebiteli"),
+                 (dict(prodeje=[without(distant(), "sazba", "zahranicniSazba")]), "doplňte sazbu, která je v ní obsažená"),
+                 (dict(prodeje=[distant(splatnost="2026-04-10")]), "cizí měně evidence nepočítá"),
+                 (dict(prodeje=[distant(denKurzu="2026-03-06")]), "pro 2026-03-10 použijte"),
+                 (dict(zdaneniVEuOd="2021-09-30"), "zadejte den od 2021-10-01"), (dict(ossOd="2021-07-01"), "počítá od 2021-10-01"),
+                 (dict(ossOd="2024-01-01", ossPrihlaska="2024-01-01"), "zadejte jen"),
+                 (dict(kurzyOss=[dict(obdobi="2026-01-01", kurz=25, denKurzu="2026-03-31")]), "patří jen k registraci v OSS"),
+                 (dict(vyporadaniOss=[dict(obdobi="2026-01-01", datum="2026-04-30", odvod=1)]), "žádné přiznání OSS nepatří"),
+                 (dict(rok=2021, obrat2020=[], prodeje=[digital(day="2021-08-10")], platceOd="2020-01-01"), "digitální služby do jiného státu EU")]
+        for fields, message in cases:
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                payer(**fields)
+
+    def test_shop_example(self):
+        """Tabulky v prikladu e-shopu: prekroceni jednou objednavkou, prihlaska vcas a pozde a vracena cast zbozi."""
+        path = ROOT / "examples/scenare/dph-eshop.md"
+        early, late = json.loads(subprocess.check_output([ROOT / "berne", "dph", path, "--json"], text=True))["varianty"]
+        for result in (early, late):
+            self.assertEqual(self.rows(result), {("2026-02-28", 1): 21000, ("2026-03-31", 1): 26250, ("2026-04-30", 24): 30000,
+                                                 ("2026-05-31", 24): 12500, ("2026-08-31", 24): -2500})
+            self.assertEqual(result["prodejDoEu"]["roky"][0]["veStateZakaznikaOd"], "2026-04-14")
+        self.assertEqual((early["oss"]["od"], late["oss"]["od"]), ("2026-04-14", "2026-07-01"))
+        self.assertEqual(self.states(early), {"2026-06-30": [("DE", 1200, 228), ("PL", 500, 115)], "2026-09-30": [("PL", 200, 46)]})
+        self.assertEqual(self.states(late), {"2026-09-30": [("PL", 200, 46)]})
+        fields = ("kUhrade", "kVraceni")
+        self.assertEqual(self.quarters(early, *fields), {"2026-06-30": (343, 0), "2026-09-30": (46, 57), "2026-12-31": (0, 0)})
+        self.assertEqual(self.quarters(late, *fields), {"2026-09-30": (46, 0), "2026-12-31": (0, 0)})
+        self.assertEqual([q["lhuta"]["den"] for q in early["oss"]["priznani"]], ["2026-07-31", "2026-10-31", "2027-01-31"])
+        self.assertEqual([(r["stat"], r["dan"]) for r in late["prodejDoEu"]["mimoOss"]], [("DE", 171), ("PL", 115)])
+        self.assertEqual(early["prodejDoEu"]["mimoOss"], [])
+
+    def test_guide_example(self):
+        """Ukazka v navodu: 4 900 Kc bez dane je 200 EUR, dan 46 EUR a platba 1 127 Kc jen jednou."""
+        result = payer(prodeje=[crowns(distant(price=6027, state="PL", rate=23))], zdaneniVEuOd="2026-01-01", ossOd="2026-01-01",
+                       kurzyOss=[dict(obdobi="2026-03-31", kurz=Decimal("24.5"), denKurzu="2026-03-31")],
+                       vyporadaniOss=[dict(obdobi="2026-03-31", datum="2026-04-28", odvod=1127)])
+        self.assertEqual(self.states(result), {"2026-03-31": [("PL", 200, 46)]})
+        cash = result["penize"]
+        self.assertEqual((cash["odvedenoOss"], cash["odvedeno"], cash["tok"], cash["vynosy"]), (1127, 0, -1127, 4900))
+
+    def test_late_correction(self):
+        """§ 110zd odst. 3: tri roky od lhuty pro puvodni priznani, tedy od 31. 1. 2023 do soboty 31. 1. 2026."""
+        def corrected(day):
+            fix = dict(correction("s", "storno", day, puvodni="zasilka", usili=day, vystaveno=day), doruceno=day)
+            return vat(prodeje=[distant(day="2022-11-10")], opravy=[fix], identifikovanaOd="2022-01-01", ossOd="2022-01-01", zdaneniVEuOd="2022-01-01")
+        self.assertEqual(corrected("2026-01-31")["oss"]["priznani"][0]["kVraceni"], 190)
+        with self.assertRaisesRegex(ValueError, "vyřiďte přímo ve státě DE"):
+            corrected("2026-02-01")
 
 
 class DebtCase(AssetCase):

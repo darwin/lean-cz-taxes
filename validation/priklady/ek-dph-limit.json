@@ -1,0 +1,192 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "Evropská komise, Vysvětlivky k pravidlům DPH pro elektronický obchod (2020)",
+    "url": "https://vat-one-stop-shop.ec.europa.eu/system/files/2021-07/vatecommerceexplanatory_28102020_cs.pdf"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "hodnota": {
+      "nazev": "Hodnota prodejů pro limit v eurech",
+      "model": "prodejDoEu.roky[0].hodnota"
+    },
+    "od": {
+      "nazev": "Den, od kterého patří daň do státu zákazníka",
+      "model": "prodejDoEu.roky[0].veStateZakaznikaOd"
+    }
+  },
+  "priklady": [
+    {
+      "nazev": "Limit 10 000 EUR, otázka 5",
+      "popis": "Zdroj uvádí digitální služby za 4 000 EUR spotřebitelům a za 20 000 EUR mezinárodní organizaci, která se považuje za spotřebitele. Limit je překročený. Den prodejů, zboží a kurz jsou zvolené.",
+      "obdobi": 2021,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2022,
+      "srovnatelnost": "Společný limit platí od července 2021 ve všech státech EU stejně. Podnik z příkladu je převedený do Česka a prodává do jiného státu EU.",
+      "url": "https://vat-one-stop-shop.ec.europa.eu/system/files/2021-07/vatecommerceexplanatory_28102020_cs.pdf#page=44",
+      "vstup": {
+        "rok": 2022,
+        "platceOd": "2021-01-01",
+        "prodeje": [
+          {
+            "id": "spotrebitele",
+            "druh": "sluzba",
+            "datum": "2022-05-10",
+            "odberatel": "spotrebitel",
+            "plneni": "digitalniSluzba",
+            "misto": "jinyStatEU",
+            "cena": 4000,
+            "sDani": false,
+            "sazba": 21,
+            "zarazeni": "Zvolený údaj",
+            "puvod": "Zvolený údaj",
+            "mena": "EUR",
+            "kurz": 24,
+            "denKurzu": "2022-05-10",
+            "kurzPodlePredpisu": true
+          },
+          {
+            "id": "organizace",
+            "druh": "sluzba",
+            "datum": "2022-05-10",
+            "odberatel": "spotrebitel",
+            "plneni": "digitalniSluzba",
+            "misto": "jinyStatEU",
+            "cena": 20000,
+            "sDani": false,
+            "sazba": 21,
+            "zarazeni": "Zvolený údaj",
+            "puvod": "Zvolený údaj",
+            "mena": "EUR",
+            "kurz": 24,
+            "denKurzu": "2022-05-10",
+            "kurzPodlePredpisu": true,
+            "stat": "ES",
+            "zahranicniSazba": 21
+          }
+        ]
+      },
+      "hodnoty": {
+        "hodnota": 24000,
+        "od": "2022-05-10"
+      }
+    },
+    {
+      "nazev": "Limit 10 000 EUR, otázka 6",
+      "popis": "Zdroj uvádí digitální služby za 2 500 EUR a zboží za 7 000 EUR. Limit překročený není. Den prodejů, zboží a kurz jsou zvolené.",
+      "obdobi": 2021,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2022,
+      "srovnatelnost": "Společný limit platí od července 2021 ve všech státech EU stejně. Podnik z příkladu je převedený do Česka a prodává do jiného státu EU.",
+      "url": "https://vat-one-stop-shop.ec.europa.eu/system/files/2021-07/vatecommerceexplanatory_28102020_cs.pdf#page=44",
+      "vstup": {
+        "rok": 2022,
+        "platceOd": "2021-01-01",
+        "prodeje": [
+          {
+            "id": "sluzby",
+            "druh": "sluzba",
+            "datum": "2022-05-10",
+            "odberatel": "spotrebitel",
+            "plneni": "digitalniSluzba",
+            "misto": "jinyStatEU",
+            "cena": 2500,
+            "sDani": false,
+            "sazba": 21,
+            "zarazeni": "Zvolený údaj",
+            "puvod": "Zvolený údaj",
+            "mena": "EUR",
+            "kurz": 24,
+            "denKurzu": "2022-05-10",
+            "kurzPodlePredpisu": true
+          },
+          {
+            "id": "zbozi",
+            "druh": "zbozi",
+            "datum": "2022-05-10",
+            "odberatel": "spotrebitel",
+            "kam": "jinyStatEU",
+            "cena": 7000,
+            "sDani": false,
+            "sazba": 21,
+            "zarazeni": "Zvolený údaj",
+            "puvod": "Zvolený údaj",
+            "mena": "EUR",
+            "kurz": 24,
+            "denKurzu": "2022-05-10",
+            "kurzPodlePredpisu": true
+          }
+        ]
+      },
+      "hodnoty": {
+        "hodnota": 9500,
+        "od": null
+      }
+    },
+    {
+      "nazev": "Limit 10 000 EUR, otázka 7",
+      "popis": "Zdroj uvádí digitální služby za 2 500 EUR, zboží za 4 000 EUR a výuku v cizině za 3 000 EUR, která se do limitu nepočítá. Den prodejů, zboží a kurz jsou zvolené.",
+      "obdobi": 2021,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2022,
+      "srovnatelnost": "Společný limit platí od července 2021 ve všech státech EU stejně. Podnik z příkladu je převedený do Česka a prodává do jiného státu EU.",
+      "url": "https://vat-one-stop-shop.ec.europa.eu/system/files/2021-07/vatecommerceexplanatory_28102020_cs.pdf#page=44",
+      "vstup": {
+        "rok": 2022,
+        "platceOd": "2021-01-01",
+        "prodeje": [
+          {
+            "id": "sluzby",
+            "druh": "sluzba",
+            "datum": "2022-05-10",
+            "odberatel": "spotrebitel",
+            "plneni": "digitalniSluzba",
+            "misto": "jinyStatEU",
+            "cena": 2500,
+            "sDani": false,
+            "sazba": 21,
+            "zarazeni": "Zvolený údaj",
+            "puvod": "Zvolený údaj",
+            "mena": "EUR",
+            "kurz": 24,
+            "denKurzu": "2022-05-10",
+            "kurzPodlePredpisu": true
+          },
+          {
+            "id": "zbozi",
+            "druh": "zbozi",
+            "datum": "2022-05-10",
+            "odberatel": "spotrebitel",
+            "kam": "jinyStatEU",
+            "cena": 4000,
+            "sDani": false,
+            "sazba": 21,
+            "zarazeni": "Zvolený údaj",
+            "puvod": "Zvolený údaj",
+            "mena": "EUR",
+            "kurz": 24,
+            "denKurzu": "2022-05-10",
+            "kurzPodlePredpisu": true
+          },
+          {
+            "id": "vyuka",
+            "druh": "sluzba",
+            "datum": "2022-05-10",
+            "odberatel": "spotrebitel",
+            "plneni": "vstupNaAkci",
+            "misto": "jinyStatEU",
+            "cena": 3000,
+            "mena": "EUR",
+            "kurz": 24,
+            "denKurzu": "2022-05-10",
+            "kurzPodlePredpisu": true
+          }
+        ]
+      },
+      "hodnoty": {
+        "hodnota": 6500,
+        "od": null
+      }
+    }
+  ]
+}

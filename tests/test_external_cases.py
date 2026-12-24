@@ -74,6 +74,13 @@ class RecordTests(unittest.TestCase):
         same = dict(case, odchylky={"duvod": "bez rozdilu", "model": {"60": case["hodnoty"]["60"]}})
         self.rejected(case=same)
 
+    def test_empty_value_is_not_a_difference(self):
+        """Zdroj muze dolozit i to, ze hodnota nevznikla, treba den prekroceni limitu."""
+        case = self.form["priklady"][0]
+        empty = dict(case, hodnoty=dict(case["hodnoty"], **{"60": None}))
+        self.assertIn("60", check_case(self.form, self.command, self.selectors, empty))
+        self.rejected(case=dict(empty, odchylky={"duvod": "bez rozdilu", "model": {"60": None}}))
+
     def test_difference_needs_recorded_reason(self):
         case = self.form["priklady"][0]
         lookup, declared, _ = evaluate(self.command, [case])[0]

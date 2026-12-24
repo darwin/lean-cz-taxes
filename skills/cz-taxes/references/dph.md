@@ -38,6 +38,13 @@ faktury, u dovozu na celní rozhodnutí, u prodeje na DIČ odběratele a doklad 
 neuváděj `prepravaDolozena` ani `vyvezeno`. Neplátce se zeptej na všechno zboží z EU za letošek a loňsko kvůli limitu.
 Zápis popisuje [návod](../../../doc/dph.md#zboží-přes-hranice). `predpoklad` u dokladu uživateli přečti a potvrď.
 
+## Prodej spotřebitelům do EU
+
+Prodává-li uživatel zboží na dálku nebo digitální služby spotřebitelům v EU, zjisti všechny takové prodeje za letošek
+i loňsko, stát každého zákazníka a zda už je registrovaný v OSS. Sazbu cizího státu si nech potvrdit, sám ji neodhaduj.
+Zápis popisuje [návod](../../../doc/dph.md#prodej-spotřebitelům-do-eu). Přečti `prodejDoEu` a uživateli řekni, kdy limit překročil a do kdy podat přihlášku. Na částky
+v `mimoOss` ho upozorni, ty musí vyřídit přímo v cizím státě. Kurz z `chybiKurz` si vyžádej.
+
 ## Nákupy před registrací
 
 Kdo se stává plátcem, může odečíst i daň ze zásob a majetku, které už má. Zeptej se na nákupy za posledních dvanáct

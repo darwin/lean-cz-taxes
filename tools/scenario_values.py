@@ -23,7 +23,7 @@ THOUSANDS = re.compile(r"-?[1-9][0-9]{0,2}[.,][0-9]{3}(?:\s*Kč)?")
 # Cislo dokladu neni castka, uvodni nuly k nemu patri.
 TEXT_FIELDS = {"cisloDokladu"}
 PERCENT_FIELDS = {"podilNaZisku", "podilNaKapitalu", "sazbaSmlouvy", "sazba", "spravnaSazba", "podilProcent",
-                  "pomer", "skutecnyPomer", "koeficientUplatneni", "zalohovyKoeficient"}
+                  "pomer", "skutecnyPomer", "koeficientUplatneni", "zalohovyKoeficient", "zahranicniSazba"}
 FLAGS = {"ano": True, "ne": False, "true": True, "false": False}
 CZECH_DATE = re.compile(r"([0-9]{1,2})\.[ \t]*([0-9]{1,2})\.[ \t]*([0-9]{4})")
 ISO_DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")

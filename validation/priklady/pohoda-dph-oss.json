@@ -1,0 +1,255 @@
+{
+  "zdroj": {
+    "druh": "vyuka",
+    "nazev": "Portál POHODA, článek Zvláštní režim jednoho správního místa v roce 2024 (2024)",
+    "url": "https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dph/zvlastni-rezim-jednoho-spravniho-mista-one-stop-s/"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "atz": {
+      "nazev": "Rakousko, základ v EUR",
+      "model": "oss.priznani[1].radky[0].zaklad"
+    },
+    "at": {
+      "nazev": "Rakousko, daň v EUR",
+      "model": "oss.priznani[1].radky[0].dan"
+    },
+    "dez": {
+      "nazev": "Německo, základ v EUR",
+      "model": "oss.priznani[1].radky[1].zaklad"
+    },
+    "de": {
+      "nazev": "Německo, daň v EUR",
+      "model": "oss.priznani[1].radky[1].dan"
+    },
+    "plz": {
+      "nazev": "Polsko, základ v EUR",
+      "model": "oss.priznani[1].radky[2].zaklad"
+    },
+    "pl": {
+      "nazev": "Polsko, daň v EUR",
+      "model": "oss.priznani[1].radky[2].dan"
+    },
+    "skz": {
+      "nazev": "Slovensko, základ v EUR",
+      "model": "oss.priznani[1].radky[3].zaklad"
+    },
+    "sk": {
+      "nazev": "Slovensko, daň v EUR",
+      "model": "oss.priznani[1].radky[3].dan"
+    },
+    "celkem": {
+      "nazev": "Daň přes OSS celkem v EUR",
+      "model": "oss.priznani[1].kUhrade"
+    },
+    "lhutaOss": {
+      "nazev": "Lhůta přiznání OSS",
+      "model": "oss.priznani[1].lhuta.den"
+    },
+    "1z": {
+      "nazev": "Červen, řádek 1, základ",
+      "model": "priznani[5].radky.1.zaklad"
+    },
+    "1": {
+      "nazev": "Červen, řádek 1, daň",
+      "model": "priznani[5].radky.1.dan"
+    },
+    "24": {
+      "nazev": "Červen, řádek 24",
+      "model": "priznani[5].radky.24.hodnota"
+    },
+    "lhuta": {
+      "nazev": "Lhůta českého přiznání za červen",
+      "model": "priznani[5].lhuta.den"
+    }
+  },
+  "priklady": [
+    {
+      "nazev": "E-shop s oděvy ve čtyřech státech",
+      "popis": "Článek uvádí základy a daň v eurech za čtvrtletí a za červen, tytéž červnové základy v korunách a obě lhůty. Kurz 24,779 Kč je z nich dopočítaný. Dny prodejů jsou zvolené, duben a květen jsou sečtené. Řádek 24 je v celých korunách, článek má 162 798,03 Kč.",
+      "obdobi": 2024,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2024,
+      "vstup": {
+        "rok": 2024,
+        "platceOd": "2023-01-01",
+        "ossOd": "2023-01-01",
+        "zdaneniVEuOd": "2023-01-01",
+        "prodeje": [
+          {
+            "id": "tuzemsko",
+            "druh": "zbozi",
+            "datum": "2024-06-28",
+            "sazba": 21,
+            "zarazeni": "Oděvy",
+            "puvod": "Příklad",
+            "cena": 80000,
+            "sDani": false
+          },
+          {
+            "id": "atKveten",
+            "druh": "zbozi",
+            "datum": "2024-05-31",
+            "odberatel": "spotrebitel",
+            "kam": "jinyStatEU",
+            "stat": "AT",
+            "zahranicniSazba": 20,
+            "cena": 1530,
+            "sDani": false,
+            "zarazeni": "Oděvy",
+            "puvod": "Příklad",
+            "mena": "EUR",
+            "kurz": 24.779,
+            "denKurzu": "2024-05-31",
+            "kurzPodlePredpisu": true
+          },
+          {
+            "id": "atCerven",
+            "druh": "zbozi",
+            "datum": "2024-06-28",
+            "odberatel": "spotrebitel",
+            "kam": "jinyStatEU",
+            "stat": "AT",
+            "zahranicniSazba": 20,
+            "cena": 470,
+            "sDani": false,
+            "zarazeni": "Oděvy",
+            "puvod": "Příklad",
+            "mena": "EUR",
+            "kurz": 24.779,
+            "denKurzu": "2024-06-28",
+            "kurzPodlePredpisu": true
+          },
+          {
+            "id": "deKveten",
+            "druh": "zbozi",
+            "datum": "2024-05-31",
+            "odberatel": "spotrebitel",
+            "kam": "jinyStatEU",
+            "stat": "DE",
+            "zahranicniSazba": 19,
+            "cena": 5500,
+            "sDani": false,
+            "zarazeni": "Oděvy",
+            "puvod": "Příklad",
+            "mena": "EUR",
+            "kurz": 24.779,
+            "denKurzu": "2024-05-31",
+            "kurzPodlePredpisu": true
+          },
+          {
+            "id": "deCerven",
+            "druh": "zbozi",
+            "datum": "2024-06-28",
+            "odberatel": "spotrebitel",
+            "kam": "jinyStatEU",
+            "stat": "DE",
+            "zahranicniSazba": 19,
+            "cena": 3000,
+            "sDani": false,
+            "zarazeni": "Oděvy",
+            "puvod": "Příklad",
+            "mena": "EUR",
+            "kurz": 24.779,
+            "denKurzu": "2024-06-28",
+            "kurzPodlePredpisu": true
+          },
+          {
+            "id": "plKveten",
+            "druh": "zbozi",
+            "datum": "2024-05-31",
+            "odberatel": "spotrebitel",
+            "kam": "jinyStatEU",
+            "stat": "PL",
+            "zahranicniSazba": 23,
+            "cena": 3500,
+            "sDani": false,
+            "zarazeni": "Oděvy",
+            "puvod": "Příklad",
+            "mena": "EUR",
+            "kurz": 24.779,
+            "denKurzu": "2024-05-31",
+            "kurzPodlePredpisu": true
+          },
+          {
+            "id": "plCerven",
+            "druh": "zbozi",
+            "datum": "2024-06-28",
+            "odberatel": "spotrebitel",
+            "kam": "jinyStatEU",
+            "stat": "PL",
+            "zahranicniSazba": 23,
+            "cena": 1000,
+            "sDani": false,
+            "zarazeni": "Oděvy",
+            "puvod": "Příklad",
+            "mena": "EUR",
+            "kurz": 24.779,
+            "denKurzu": "2024-06-28",
+            "kurzPodlePredpisu": true
+          },
+          {
+            "id": "skKveten",
+            "druh": "zbozi",
+            "datum": "2024-05-31",
+            "odberatel": "spotrebitel",
+            "kam": "jinyStatEU",
+            "stat": "SK",
+            "zahranicniSazba": 20,
+            "cena": 3900,
+            "sDani": false,
+            "zarazeni": "Oděvy",
+            "puvod": "Příklad",
+            "mena": "EUR",
+            "kurz": 24.779,
+            "denKurzu": "2024-05-31",
+            "kurzPodlePredpisu": true
+          },
+          {
+            "id": "skCerven",
+            "druh": "zbozi",
+            "datum": "2024-06-28",
+            "odberatel": "spotrebitel",
+            "kam": "jinyStatEU",
+            "stat": "SK",
+            "zahranicniSazba": 20,
+            "cena": 2100,
+            "sDani": false,
+            "zarazeni": "Oděvy",
+            "puvod": "Příklad",
+            "mena": "EUR",
+            "kurz": 24.779,
+            "denKurzu": "2024-06-28",
+            "kurzPodlePredpisu": true
+          }
+        ]
+      },
+      "hodnoty": {
+        "atz": 2000,
+        "at": 400,
+        "dez": 8500,
+        "de": 1615,
+        "plz": 4500,
+        "pl": 1035,
+        "skz": 6000,
+        "sk": 1200,
+        "celkem": 4250,
+        "lhutaOss": "2024-07-31",
+        "1z": 80000,
+        "1": 16800,
+        "24": 162798,
+        "lhuta": "2024-07-25"
+      }
+    }
+  ],
+  "mimoModel": [
+    {
+      "nazev": "Příklad A, režim mimo EU",
+      "duvod": "Model počítá režim EU pro podnikatele se sídlem v Česku. Režim pro osoby usazené mimo EU nepočítá."
+    },
+    {
+      "nazev": "Příklad C, dovozní režim",
+      "duvod": "Prodej zboží dováženého v zásilkách do 150 EUR model nepočítá. Součty v článku navíc vynechávají Španělsko a daň v korunách neodpovídá uvedeným sazbám."
+    }
+  ]
+}

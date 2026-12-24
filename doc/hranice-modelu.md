@@ -23,7 +23,7 @@ Začněte u své situace. Podrobnosti o jednotlivých polích najdete v [referen
 | Podnikání | Druh činnosti, výjimky z minima a měsíce pro každé pojistné | [Zdravotní pojistné OSVČ](#zdravotní-pojistné-osvč) · [Důchodové pojistné OSVČ](#důchodové-pojistné-osvč) |
 | Změna režimu nebo formy | Podmínky pásma, rozpočet společnosti a vznik plátcovství | [Paušální režim](#paušální-režim) · [Mzda a dividenda jednočlenné s.r.o.](#mzda-a-dividenda-jednočlenné-sro) · [Obrat pro registraci k DPH](#obrat-pro-registraci-k-dph) |
 | Daň firmy | Délku období, úpravy výsledku hospodaření, odpisy a pořadí ztrát | [Daň z příjmů právnických osob](#daň-z-příjmů-právnických-osob) |
-| DPH | Vznik plátcovství, data plnění a plateb, nárok na odpočet, místo plnění | [Doklady, odpočet a platby](#doklady-odpočet-a-platby) · [Služby přes hranice](#služby-přes-hranice) |
+| DPH | Vznik plátcovství, data plnění a plateb, nárok na odpočet, místo plnění | [Doklady, odpočet a platby](#doklady-odpočet-a-platby) · [Služby přes hranice](#služby-přes-hranice) · [Prodej spotřebitelům do EU](#prodej-spotřebitelům-do-eu) |
 | Daň z nemovitých věcí | Koeficienty obce, stav k 1. lednu a podmínky osvobození | [Daň z nemovitých věcí](#daň-z-nemovitých-věcí) |
 | Kolik a kdy zaplatím | Zaplacené zálohy, peněžní tok a použitou lhůtu | [Roční daň a peněžní tok](#roční-daň-a-peněžní-tok) · [Lhůty a splatnost](#lhůty-a-splatnost) |
 | Rok a zdroje údajů | Omezení roku 2027 a předpoklady dalších let | [Rok 2027](#rok-2027) · [Rok bez vyhlášených parametrů](#rok-bez-vyhlášených-parametrů) |
@@ -803,7 +803,7 @@ Vstupy · [Zrušení registrace](dph.md#zrušení-registrace) · Roky 2020 až 2
 Vstupy · [Služby ze zahraničí](dph.md#služby-ze-zahraničí) · [Služby do zahraničí](dph.md#služby-do-zahraničí) · Roky 2020 až 2027
 
 - Podnikatel má sídlo v tuzemsku a nemá provozovnu v jiném státě. Postavení protistrany, druh služby i místo plnění
-  u výjimek podle § 10 až 10d přebíráme ze vstupu. Další výjimky (§ 9a, § 10ba a § 10e až 10i) nepočítáme. Přeprava osob
+  u výjimek podle § 10 až 10i přebíráme ze vstupu. Další výjimky (§ 9a a § 10ba) nepočítáme. Přeprava osob
   přes více států potřebuje samostatný doklad za každý úsek. Český úsek mezinárodní přepravy je osvobozený (§ 70).
 - Osvobození služby i nárok na odpočet podle § 72 odst. 1 přebíráme ze vstupu. Službu osvobozenou ve státě odběratele
   zapište jako `osvobozenaSluzba`, do hlášení pak nepatří.
@@ -839,15 +839,39 @@ Vstupy · [Zboží přes hranice](dph.md#zboží-přes-hranice) · Roky 2020 až
 - Do limitu 326 000 Kč počítáme všechno zboží z EU, které je v evidenci. Zboží se spotřební daní limit nemá a stejně tak
   některé osoby s pouze osvobozenými plněními a vyšším obratem (§ 2a odst. 2 a 5). Evidence je nepozná, takové
   pořízení zdaňte přes `porizeniZboziOd`.
-- Prodej spotřebiteli do jiného státu EU daníme v Česku. Limit 10 000 EUR (§ 8), v zákoně od října 2021, ani předchozí
-  limity jednotlivých států nesledujeme a [režim jednoho správního místa](../backlog/backlog_dph_oss.md) nepočítáme. U každého takového prodeje na to
-  upozorníme.
 - Vývoz v osobním zavazadle cestujícího s vrácením daně (§ 84) nepočítáme.
 - U dovozu přebíráme celní hodnotu i clo z rozhodnutí. Osvobození dovozu (§ 71 až 71g), zvláštní režim pro zásilky nízké
   hodnoty ani opravu celní hodnoty nepočítáme. Den propuštění bereme i jako den zaplacení cla a daně vyměřené neplátci.
 - Faktura vystavená ještě před dodáním rozhoduje o dni přiznání stejně jako pozdější. Neplátce přesto zdaní zboží
   nejdřív dnem pořízení. [Otázka 26](otazky.md#26-faktura-vystavená-před-dodáním-zboží-z-eu--22-a--25)
 - Do souhrnného hlášení patří zboží za měsíc, ve kterém vznikla povinnost dodání přiznat.
+
+### Prodej spotřebitelům do EU
+
+Vstupy · [Prodej spotřebitelům do EU](dph.md#prodej-spotřebitelům-do-eu) · Od 1. října 2021 do roku 2027
+
+- Prodávající má sídlo i sklad jen v Česku. Při odesílání zboží z jiného státu limit 10 000 EUR neplatí a část prodejů
+  se daní jinak. Prodej přes tržiště, dovoz v zásilkách do 150 EUR a zvláštní režimy ostatních osob nepočítáme.
+- Zboží s montáží, nové dopravní prostředky a použité zboží ve zvláštním režimu do limitu nepatří (§ 8 odst. 6).
+  Evidence je nepozná, nezapisujte je jako prodej na dálku.
+- Evropská pravidla platila už od 1. července 2021 a šlo je použít přímo. Prodeje zboží do konce září 2021 daníme v
+  Česku, do hodnoty roku 2021 je ale počítáme. Digitální služby do EU z této doby výpočet odmítne. Předchozí limity
+  jednotlivých států nesledujeme.
+- Limit v korunách 256 530 Kč uvádí [Finanční správa](https://financnisprava.gov.cz/cs/mezinarodni-spoluprace/mezinarodni-spoluprace-a-dph/mini-one-stop-shop-moss/stanoveni-mista-plneni-pri-poskytnuti). Jiné měny přepočítáváme přes koruny kurzem dokladu.
+- Pozdější sleva ani vrácení zboží hodnotu pro limit nesníží. Neplátce počítá do limitu celou cenu. Konec vlastní volby
+  podle § 8 odst. 4 nehlídáme.
+- Zahraniční sazbu a stát přebíráme ze vstupu a neověřujeme je. Osvobození, zaokrouhlení a další pravidla cizího státu
+  neznáme.
+- Na řádek 24 dáváme i prodeje, ze kterých daň odvedete přímo v cizím státě. Od roku 2025 váže § 24a odst. 1 povinnost
+  prodej uvést na související nákupy s nárokem na odpočet, výše daně se tím nemění.
+- Zálohu na zboží prodané se zahraniční daní nepřiznáváme. [Otázka 29](otazky.md#29-záloha-na-zboží-prodané-do-jiného-státu-eu--24a)
+- Přihlášku považujeme za úplnou a předpokládáme, že obsahuje den prvního prodeje. Kurz v `kurzyOss` neověřujeme, jen
+  jeho den. Součet za stát a sazbu zaokrouhlujeme na centy.
+- Sleva ze služby, jejíž záloha spadá do jiného čtvrtletí, sníží nejdřív poslední část ceny.
+- Daň placenou přímo v cizím státě ukážeme v `mimoOss`, do peněz ji ale nezahrneme. Kurzový rozdíl mezi daní v ceně
+  a skutečnou platbou v korunách neřešíme.
+- [Ukončení registrace a vyloučení z OSS](../backlog/backlog_dph_oss.md) nepočítáme. Nezahrnujeme ani [změny navržené od roku 2027](https://financnisprava.gov.cz/cs/mezinarodni-spoluprace/mezinarodni-spoluprace-a-dph/one-stop-shop-oss/zakladni-informace-oss/zmeny-ve-zvlastnim-rezimu-jednoho), novela k 18.
+  prosinci 2026 schválená nebyla.
 
 ### Přenesení daňové povinnosti
 

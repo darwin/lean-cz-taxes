@@ -18,6 +18,19 @@
   a `vyvezeno`, evidence `porizeniZboziOd`.
 - U prodeje zboží se zadaným `odberatel` je nově povinné `kam`. Zboží předané v Česku má `kam = tuzemsko`.
 
+### Prodej spotřebitelům do EU a režim OSS
+
+- Evidence `dph` hlídá limit 10 000 EUR pro zboží na dálku a digitální služby. Prodej, který ho překročí, i všechny
+  další zdaní sazbou státu zákazníka. [Jak prodej zapsat](doc/dph.md#prodej-spotřebitelům-do-eu)
+- Sestaví přiznání OSS v eurech za každé čtvrtletí, po státech a sazbách, včetně oprav za vrácené zboží. Podle dne
+  přihlášky určí, od kdy OSS platí a co musíte přiznat přímo v cizím státě.
+- Evidence má nová pole `zdaneniVEuOd`, `ossOd`, `ossPrihlaska`, `kurzyOss` a `vyporadaniOss`, prodej `stat`
+  a `zahranicniSazba`.
+- Pro služby spotřebitelům přibyly v `plneni` hodnoty `zprostredkovani`, `prepravaZbozi`, `praceNaMoviteVeci`,
+  `poradenstvi` a `digitalniSluzba`. [Místo plnění](doc/dph.md#místo-plnění)
+- Změna výsledku: služba spotřebiteli s místem plnění v jiném státě EU, například oprava domu v Rakousku, je nově na
+  řádku 24 místo 26. Daň se nemění.
+
 ### Vrácení DPH z prodeje, který vám nezaplatili
 
 - Evidence `dph` sníží odvedenou daň, když odběratel nezaplatí a máte zákonný důvod, třeba konkurs, exekuci nebo dvě

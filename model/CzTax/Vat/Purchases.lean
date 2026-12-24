@@ -365,6 +365,8 @@ def incoming (payer ended acquired : Option PlainDate) (offered : List Offered) 
     if r.applies date then return .recipient (← assumed a date r)
     return .supplier (some r)
   let what ← subject a
+  if what.toward .domestic != what then
+    throw s!"{a.path}.plneni: výjimka platí jen pro službu spotřebiteli, u nákupu zadejte sluzbaPodleOdberatele"
   if let .goods := what then
     if origin != .registered then forbid a ["dic"] "pole patří jen k dodavateli registrovanému v tuzemsku nebo v jiném státě EU"
     let partner ← if given a "dic" then some <$> vatId a (goods := true) else pure none

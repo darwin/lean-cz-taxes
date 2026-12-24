@@ -70,8 +70,8 @@ def Import.base (x : Import) : Rat := x.customs + x.duty + x.costs + x.excise
 zustava dodani zdanitelne.
 -- MODEL: [vat.goods-proof] dolozeni prepravy i vystupu z EU rika vstup. Zbozi veze prodavajici, nebo kupujici, ktery u vyvozu
 -- nema sidlo v tuzemsku. Vyvoz v osobnim zavazadle cestujiciho evidence nezna.
--- MODEL: [vat.distance] prodej zbozi odberateli z jineho clenskeho statu, ktery tam k dani registrovany neni, danime v tuzemsku.
--- Limit prodeje na dalku podle § 8 evidence nesleduje a rezim jednoho spravniho mista nepocita. -/
+-- MODEL: [vat.distance] zbozi pro odberatele z jineho clenskeho statu, ktery tam k dani registrovany neni, osvobozene neni.
+-- Kde se dani, urcuje JednoSpravniMisto. -/
 def exemption (customer : Customer) (target : Territory) (proven : Bool) : Option Scope :=
   if !proven then none else match target, customer with
   | .member, .registered => some .shipped

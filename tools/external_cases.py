@@ -175,7 +175,7 @@ def check_case(record, command, selectors, case):
                 all(isinstance(row, str) and row in compared - given.keys() - model.keys() for row in targets.values()),
                 "Doklad korekce potrebuje porovnany radek dopocitany formularem bez odchylky.")
     for row in compared:
-        require(model.get(row) != values[row], f"Radek {row}: zapsana odchylka se nelisi od zdroje.")
+        require(row not in model or model[row] != values[row], f"Radek {row}: zapsana odchylka se nelisi od zdroje.")
     return compared
 
 
@@ -470,6 +470,8 @@ def evaluate(command, cases):
             if any("hodnotaOpravy" in x for x in data.get("nakupy", [])):
                 changed += " majorRepair"
             declared |= names([("CzLaw.Dph.Majetek.", changed)])
+        if command == "dph" and '"prodejDoEu"' in output:
+            declared |= names([("CzLaw.Dph.JednoSpravniMisto.", consumer_rules(data, json.loads(output)))])
         if command == "dph" and '"kontrolniHlaseni"' in output:
             control = "stated statementPeriod statementDeadline amendment"
             if '"nasledna"' in output:
@@ -477,6 +479,19 @@ def evaluate(command, cases):
             declared |= names([("CzLaw.Dph.KontrolniHlaseni.", control)])
         results[i] = (output_lookup(command, output, declared), declared, [])
     return results
+
+
+def consumer_rules(data, result):
+    """Pravidla prodeje spotrebitelum do EU, ktera vysledek opravdu pouzil."""
+    rules = "euroLimit Tally.add Tally.foreign destinations" if result["prodejDoEu"]["roky"] else ""
+    if any("stat" in row for row in result["prodeje"]):
+        rules += " selected scope"
+    if "oss" in result:
+        rules += " period returnDeadline payable inEuro ratePeriod"
+        rules += " registeredFrom applicationDeadline" if "ossPrihlaska" in data else ""
+        rules += " validRate" if data.get("kurzyOss") else ""
+        rules += " correctedIn correctionLimit correctionYears" if any(p["opravy"] for p in result["oss"]["priznani"]) else ""
+    return rules
 
 
 def compared_values(record, command, selectors, case, lookup):

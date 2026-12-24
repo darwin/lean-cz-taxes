@@ -1,9 +1,9 @@
 # DPH z dokladů
 
 [Ukázka evidence](../examples/dph.json) · [Dvě ceny stejné služby](../examples/scenare/dph.md) · [Software ze zahraničí](#služby-ze-zahraničí) · [Zakázka pro firmu z EU](#služby-do-zahraničí) · [Zboží přes hranice](#zboží-přes-hranice)
-· [Krácený a poměrný odpočet](#krácený-a-poměrný-odpočet) · [Nákupy před registrací](#nákupy-před-registrací) · [Automobil s limitem odpočtu](#automobil-s-limitem-odpočtu) · [Změny u majetku](#změny-u-majetku) ·
-[Zboží použité jinak](#zboží-použité-jinak) · [Nezaplacený nákup](#nezaplacený-nákup) · [Nezaplacený prodej](#nezaplacený-prodej) · [Zrušení registrace](#zrušení-registrace) · [Stavební práce mezi plátci](#přenesení-daňové-povinnosti)
-· [Kontrolní hlášení](#kontrolní-hlášení) · [Hranice modelu](hranice-modelu.md#obrat-pro-registraci-k-dph)
+· [Prodej spotřebitelům do EU](#prodej-spotřebitelům-do-eu) · [Krácený a poměrný odpočet](#krácený-a-poměrný-odpočet) · [Nákupy před registrací](#nákupy-před-registrací) · [Automobil s limitem odpočtu](#automobil-s-limitem-odpočtu)
+· [Změny u majetku](#změny-u-majetku) · [Zboží použité jinak](#zboží-použité-jinak) · [Nezaplacený nákup](#nezaplacený-nákup) · [Nezaplacený prodej](#nezaplacený-prodej) · [Zrušení registrace](#zrušení-registrace) ·
+[Stavební práce mezi plátci](#přenesení-daňové-povinnosti) · [Kontrolní hlášení](#kontrolní-hlášení) · [Hranice modelu](hranice-modelu.md#obrat-pro-registraci-k-dph)
 
 <!-- overit -->
 ```bash
@@ -155,6 +155,8 @@ servis;doplatek;18.06.2026;10100,00;
 | [`dph.uplatneni = csv dph/uplatneni.csv`](../examples/scenare/dph/uplatneni.csv) | `nakup`, `obdobi`, `castka`, případně `podano` a `ctvrtletne` |
 | `dph.opravy = csv dph/opravy.csv` | [Oprava](#opravy) s odkazem `puvodni` na ID dokladu |
 | `dph.vyporadani = csv dph/vyporadani.csv` | `obdobi`, `datum` a právě jedno z polí `odvod`, `vratka` |
+| `dph.vyporadaniOss = csv dph/vyporadani-oss.csv` | Stejné sloupce pro platby [přes OSS](#přiznání-oss) |
+| `dph.kurzyOss = csv dph/kurzy-oss.csv` | `obdobi`, `kurz`, `denKurzu`, případně `mena` |
 
 První řádek obsahuje názvy polí, pořadí sloupců je volné. Soubor uložte v UTF-8. Oddělovačem může být
 středník nebo čárka. Částka může mít desetinnou čárku i tečku, tisíce oddělte mezerou. Při oddělování čárkou vložte
@@ -788,13 +790,13 @@ U prodeje doplňte `odberatel`, `plneni` a u služby do hlášení také `dic`.
 | `registrovanyVEu` | Podnikatel s DIČ jiného členského státu | Řádek 21 a souhrnné hlášení |
 | `neregistrovanyVEu` | Podnikatel z EU bez DIČ | Řádek 26, bez hlášení. Neplátce se přesto stane identifikovanou osobou (§ 6i). |
 | `mimoEu` | Podnikatel ze třetí země | Řádek 26, bez hlášení i bez registrace |
-| `spotrebitel` | Zákazník z ciziny, který nenakupuje pro podnikání | Běžný prodej s českou daní, s výjimkami níže |
+| `spotrebitel` | Zákazník z ciziny, který nenakupuje pro podnikání | Běžný prodej s českou daní, kromě [výjimek podle druhu služby](#místo-plnění) |
 
 - `dic` pište s kódem státu a bez mezer, například `DE123456789`. Řecko má kód `EL`. Výpočet zkontroluje kód a délku,
   platnost ověřte v systému [VIES](https://ec.europa.eu/taxation_customs/vies/).
 - U služby mimo tuzemsko vynechte `rezim`, `sazba` a `sDani`. `zarazeni` a `puvod` jsou nepovinné.
-- U spotřebitelů z ciziny mají jiné místo plnění například digitální služby (§ 10i) nebo poradenství pro zákazníka
-  mimo EU (§ 10h). Výpočet je nepozná, proto na ně u každého takového prodeje upozorní.
+- U spotřebitelů z ciziny mají jiné místo plnění například [digitální služby](#prodej-spotřebitelům-do-eu) nebo poradenství pro zákazníka mimo EU.
+  Zadejte je v `plneni`. U `sluzbaPodleOdberatele` na ně výpočet upozorní.
 - Hodnotu na řádku 21 nebo 26 uvádí jen plátce. Identifikovaná osoba podá přiznání, jen když v měsíci přiznává
   i daň, například ze zahraničního softwaru. Službu z řádku 21 pak v přiznání uvede také.
 - Zálohu na službu, která je dost určitá, přizná plátce ke dni přijetí. Identifikovaná osoba ji hlásí od roku 2025,
@@ -825,12 +827,23 @@ a do pole `misto` proto zapište `tuzemsko`, `jinyStatEU` nebo `tretiZeme`.
 | `stravovani` | Kde se jídlo podává. U stravování na palubě během přepravy v EU místo zahájení přepravy (§ 10c). |
 | `najemVozidla` | Kde zákazník vozidlo převezme. Jen nájem do 30 dnů, u lodí do 90 dnů (§ 10d). |
 
+Další výjimky platí jen pro prodej s `odberatel = spotrebitel`.
+
+| `plneni` | Co rozhoduje o `misto` |
+| --- | --- |
+| `zprostredkovani` | Kde se uskuteční obchod, který zprostředkujete (§ 10e) |
+| `prepravaZbozi` | U přepravy mezi státy EU, kde začne. Jinou přepravu rozdělte na úseky podle států (§ 10f). |
+| `praceNaMoviteVeci` | Kde práci skutečně uděláte. Patří sem oprava i ocenění věci a nakládka zboží (§ 10g). |
+| `poradenstvi` | Kde zákazník žije, pokud je to mimo EU (§ 10h). Patří sem i právní a účetní služby, překlady, reklama a licence. U zákazníka z EU a u služby, kterou zákazník využije v Česku, zůstává česká daň. |
+| `digitalniSluzba` | Kde zákazník žije (§ 10i). Patří sem aplikace, e-knihy, předtočené kurzy, hosting i telekomunikace. V EU platí [limit 10 000 EUR](#prodej-spotřebitelům-do-eu). |
+
 - Koupíte-li takovou službu od neusazeného dodavatele s místem v Česku, přiznáte daň vždy na řádku 12 nebo 13.
   Den určí dřívější z poskytnutí služby, vystavení dokladu a platby.
 - Hotel ve Vídni nebo vstupenka na veletrh v Mnichově českou daň nemají. Vynechte `sazba` a cizí daň zahrňte do
   `zaklad`. Vrácení cizí daně výpočet neřeší.
 - Vaše vlastní služba s místem v jiném státě nevstupuje do českého obratu, ani když ji koupí český zákazník.
-  Může ale vyžadovat registraci v tom státě. Výpočet na to upozorní v `over` i `dph`.
+  Může ale vyžadovat registraci v tom státě. Výpočet na to upozorní v `over` i `dph`. U spotřebitelů z EU ji nahradí
+  [režim OSS](#přiznání-oss).
 
 ## Zboží přes hranice
 
@@ -881,7 +894,7 @@ U prodeje s `druh = zbozi` doplňte [`odberatel`](#služby-do-zahraničí) a `ka
 | `kam` | `odberatel` | Co doplnit | Výsledek |
 | --- | --- | --- | --- |
 | `jinyStatEU` | `registrovanyVEu` | `dic` a `prepravaDolozena = ano` | Bez české daně, řádek 20 a souhrnné hlášení s kódem 0 |
-| `jinyStatEU` | Ostatní zákazníci z ciziny | `sazba` jako v tuzemsku | Česká daň, dokud nepřekročíte limit prodeje na dálku |
+| `jinyStatEU` | Spotřebitel nebo podnikatel z EU bez DIČ | `sazba` a údaje o státu zákazníka | Česká daň, nad limitem [daň státu zákazníka](#prodej-spotřebitelům-do-eu) |
 | `tretiZeme` | Kdokoli | `vyvezeno`, den výstupu z EU | Bez české daně, řádek 22 v období výstupu |
 | `tuzemsko` | Kdokoli | `sazba` jako v tuzemsku | Česká daň, zboží jste předali v Česku |
 
@@ -896,6 +909,99 @@ U prodeje s `druh = zbozi` doplňte [`odberatel`](#služby-do-zahraničí) a `ka
 
 Řádky přiznání ověřil [formulář EPO](../validation/formulare/dphdp3.json), kód a zaokrouhlení hlášení [pokyny Finanční správy](../validation/priklady/fs-souhrnne-hlaseni-pokyny.json).
 [Co výpočet neposuzuje](hranice-modelu.md#zboží-přes-hranice)
+
+## Prodej spotřebitelům do EU
+
+<!-- overit -->
+```bash
+./berne dph examples/scenare/dph-eshop.md
+```
+
+Posíláte zboží zákazníkům v jiných státech EU nebo jim prodáváte aplikaci? Do 10 000 EUR ročně účtujete českou daň, nad
+limitem daň státu zákazníka. [Příklad](../examples/scenare/dph-eshop.md) sleduje e-shop, který limit překročí v dubnu.
+
+- **Limit je jeden** pro zboží na dálku i digitální služby do všech států EU dohromady. Počítá se bez DPH a stačí ho
+  překročit letos nebo loni. V korunách je to 256 530 Kč.
+- **Prodej, který limit překročí**, patří do státu zákazníka celý, nejen částkou nad limit. Stejně tak všechny další až
+  do konce příštího roku (§ 8 odst. 3, § 10i odst. 4).
+- **Součet počítá výpočet z evidence.** Zapište proto všechny takové prodeje za letošek i loňsko. Dřívější překročení
+  zadejte dnem do `zdaneniVEuOd`.
+- **Zahraniční daň si můžete zvolit i pod limitem.** Den volby patří také do `zdaneniVEuOd`. Zavazuje vás do konce
+  druhého dalšího roku.
+
+U prodeje zboží zadejte `kam = jinyStatEU`, u digitální služby `plneni = digitalniSluzba` a `misto = jinyStatEU`.
+
+| Pole prodeje | Hodnota |
+| --- | --- |
+| `stat` | Kód státu zákazníka, například `DE`. Řecko má kód `EL`. |
+| `zahranicniSazba` | Sazba DPH v tomto státě pro dané zboží v den prodeje. Najdete ji v databázi [Evropské komise](https://ec.europa.eu/taxation_customs/tedb/). |
+| `sazba` | Česká sazba. Platí pod limitem, nad ním ji výpočet nepoužije. |
+| `sDani` | `ano`, pokud je DPH v ceně |
+
+Když předem nevíte, jestli limit překročíte, vyplňte obě sazby a výpočet vybere sám. Cena s daní v eurech zůstane
+zákazníkovi stejná, změní se jen daň uvnitř.
+
+- **V českém přiznání** je prodej se zahraniční daní jen hodnotou na řádku 24, do září 2021 na řádku 26. Do obratu pro
+  plátcovství nepatří a v kontrolním hlášení není. Prodej pod limitem je na řádku 1 nebo 2 a do obratu patří.
+- **Neplátce** pod limitem žádnou daň nepřizná a do limitu počítá celou cenu. Nad limitem odvádí zahraniční daň i on.
+
+### Přiznání OSS
+
+Bez další registrace byste museli podávat přiznání v každém státě zvlášť. V režimu jednoho správního místa (OSS)
+podáte jedno za čtvrtletí českému úřadu a ten daň rozešle.
+
+| Pole evidence | Hodnota |
+| --- | --- |
+| `ossPrihlaska` | Den podání přihlášky. Začátek registrace z něj výpočet odvodí. |
+| `ossOd` | První den registrace, pokud ho už znáte. Zadejte jen jedno z obou polí. |
+| `kurzyOss` | Kurzy pro prodeje v korunách nebo jiné měně, vždy jeden za čtvrtletí |
+| `vyporadaniOss` | Platby a vratky v korunách podle účtu, pole `obdobi`, `datum` a `odvod` nebo `vratka` |
+
+- **Přihlášku podejte do 10. dne měsíce po prvním prodeji** se zahraniční daní. OSS pak platí už od něj. Pozdější
+  přihláška platí až od dalšího čtvrtletí a předchozí prodeje musíte přiznat přímo ve státech zákazníků. Výstup je uvede
+  v `mimoOss`.
+- **Neplátce** se do OSS přihlásí jako identifikovaná osoba. Doplňte `identifikovanaOd`.
+- **Přiznání podáte a zaplatíte do konce měsíce po čtvrtletí**, i když jste nic neprodali. Víkend ani svátek lhůtu
+  neposouvá.
+- **Přiznává se v eurech.** Prodeje v korunách přepočte kurz Evropské centrální banky z posledního dne čtvrtletí. Bez
+  něj zůstane částka prázdná a výpis kurz vyžádá.
+- **Vrácené zboží a slevy** zapište jako běžnou [opravu](#opravy). Ve stejném čtvrtletí sníží přímo prodej, později mají
+  v přiznání vlastní řádek s původním obdobím. Opravit lze tři roky od lhůty pro původní přiznání.
+- **Přeplatek v jednom státě daň v jiném nesníží.** Úhrada je v `kUhrade`, vrácená částka v `kVraceni`.
+
+```berne
+verze 1
+rok 2026
+
+varianta E-shop
+    dph.platceOd = 01.01.2024
+    dph.zdaneniVEuOd = 01.01.2026
+    dph.ossOd = 01.01.2026
+    dph.prodeje.boty:
+        druh = zbozi
+        odberatel = spotrebitel
+        kam = jinyStatEU
+        stat = PL
+        zahranicniSazba = 23 %
+        datum = 10.03.2026
+        cena = 6 027 Kč
+        sDani = ano
+    dph.kurzyOss.prvniCtvrtleti:
+        obdobi = 31.03.2026
+        kurz = 24,5
+        denKurzu = 31.03.2026
+    dph.vyporadaniOss.prvniCtvrtleti:
+        obdobi = 31.03.2026
+        datum = 28.04.2026
+        odvod = 1 127 Kč
+```
+
+Prodej za 4 900 Kč bez daně je v přiznání OSS jako 200 EUR a daň 46 EUR. Odvedených 1 127 Kč najdete v penězích jednou,
+v poli `odvedenoOss`. Do příjmů ani výnosů zahraniční daň nepatří.
+
+Tabulky `kurzyOss` a `vyporadaniOss` lze načíst i [z CSV](#doklady-z-csv). Limit, začátek registrace a opravy ověřily příklady Evropské
+komise [k limitu](../validation/priklady/ek-dph-limit.json) a [k OSS](../validation/priklady/ek-dph-oss.json), částky za čtyři státy [článek POHODY](../validation/priklady/pohoda-dph-oss.json).
+[Co výpočet neposuzuje](hranice-modelu.md#prodej-spotřebitelům-do-eu)
 
 ## Cizí měna, více plateb a dlouhé služby
 

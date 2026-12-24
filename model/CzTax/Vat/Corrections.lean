@@ -47,6 +47,12 @@ structure Adjustment where
   due : Option (Period × Rat) := none
   /-- Zmenena dan patri ke kracenemu odpoctu. -/
   reduced : Bool := false
+  /-- Zmena casti ceny a dane ve state zakaznika v mene dokladu, `date` je den puvodniho plneni. -/
+  shares : List Share := []
+  /-- Zmena dane statu zakaznika v korunach. -/
+  foreignTax : Rat := 0
+  /-- Den, kdy se prodavajici o zmene dozvedel. -/
+  learned : PlainDate := fact
 
 /-- Zmena nakladu vcetne casti dane, kterou platce po kraceni neodecte. -/
 def Adjustment.expense (c : Adjustment) (k : Reduction) : Rat :=
@@ -213,6 +219,10 @@ structure CrossReference where
   imported : Bool := false
   /-- Zbozi, u ktereho povinnost priznat plneni vznika az po dodani. -/
   goods : Bool := false
+  /-- Stat zakaznika, casti ceny v mene dokladu a dan tohoto statu v korunach. -/
+  destination : Option Destination := none
+  shares : List Share := []
+  foreignTax : Rat := 0
 
 def crossReferences (bills : List Bill) (purchases : List Purchase) : List CrossReference :=
   let out := bills.filterMap fun b => do
@@ -221,7 +231,8 @@ def crossReferences (bills : List Bill) (purchases : List Purchase) : List Cross
     -- Oprava navazuje na den, ke kteremu platce dodani zbozi priznal.
     let date := if x.goods.isSome then x.terms.service.date else b.sale.point
     return { id := b.sale.id, date, events := b.events, amount := b.amount, scope, partner := x.vatId
-             sold := true, uncounted := b.sale.uncounted, turn := b.turn, goods := x.goods.isSome }
+             sold := true, uncounted := b.sale.uncounted, turn := b.turn, goods := x.goods.isSome
+             destination := x.destination, shares := b.shares, foreignTax := b.foreignTax }
   let transferred := bills.filterMap fun b => do
     guard (!b.entries.isEmpty && b.entries.all (·.scope == .transferred))
     return { id := b.sale.id, date := b.sale.point, amount := b.amount, scope := some .transferred, partner := b.sale.partner
@@ -236,6 +247,18 @@ def crossReferences (bills : List Bill) (purchases : List Purchase) : List Cross
              reduced := if p.reduced then ((p.entries.filter (·.input)).getLast?.map (·.date)) else none
              imported := x.imported, goods := x.scope == some .acquired }
   out ++ transferred ++ inputs
+
+/-- § 110zd: zmena dane ve state zakaznika po castech puvodni ceny a tataz zmena v korunach. Opravy tehoz dokladu odecitaji
+od toho, co z nej zbyva. `value` je zmena zakladu v mene dokladu, cele storno ji neuvadi. -/
+private def foreignChange (r : CrossReference) (previous : List Adjustment) (value : Option (Rat × Rat)) (decrease : Bool) :
+    List Share × Rat :=
+  r.destination.elim ([], 0) fun d =>
+    let left := (shares (r.shares ++ previous.flatMap (·.shares))).filter (·.base != 0)
+    match value with
+    | none => (left.map fun s => ⟨s.date, -s.base, -s.tax⟩, -(r.foreignTax + (previous.map (·.foreignTax)).sum))
+    | some (value, exchange) =>
+      let parts := change d value decrease left.reverse
+      (parts, cents ((parts.map (·.tax)).sum * exchange))
 
 /-- Zmena ceny sluzby pres hranice nebo plneni v tuzemskem preneseni. Castka je v mene puvodniho dokladu a pouzije jeho sazbu i kurz. -/
 private def crossCorrection (regime : Regime) (who : Identity) (x : InputObj) (r : CrossReference) (id reason : String)
@@ -269,6 +292,8 @@ private def crossCorrection (regime : Regime) (who : Identity) (x : InputObj) (r
   let uniform := match r.events with
     | [] => none
     | e :: es => if es.all (fun o => o.rate == e.rate && o.exchange == e.exchange) then some e else none
+  let value ← if reason == "storno" then pure none else some <$> requiredMoney x "zaklad"
+  let (parts, foreignTax) := foreignChange r previous (value.map (·, (uniform.map (·.exchange)).getD 1)) decrease
   let changes ← if reason == "storno" then do
       if given x "zaklad" then throw s!"{x.path}: oprava se týká celého zbývajícího základu"
       match uniform with
@@ -309,11 +334,13 @@ private def crossCorrection (regime : Regime) (who : Identity) (x : InputObj) (r
     ("vystaveno", dateJson issued), ("usili", dateJson effort), ("doruceno", dateJson receipt), ("zjisteno", dateJson learned),
     ("obdobi", toJson (if r.scope.isNone then none else (who.filing quarter output).map fun p => Json.mkObj (periodFields p))),
     ("obdobiOdpoctu", toJson (if r.deductible then some (Json.mkObj (periodFields (containing input (quarter input)))) else none)),
-    ("doObratu", money (if turn.any included then change.base else 0)), ("udalosti", toJson (entries.map recordJson))])
+    ("doObratu", money (if turn.any included then change.base else 0)), ("udalosti", toJson (entries.map recordJson))] ++
+    (if r.destination.isNone then [] else [("zahranicniDan", money foreignTax)]))
   let own := if received && !r.deductible then change.tax else 0
   return { id, original := r.id, fact, received := ← optionalDate x "zaplaceno", input := !r.sold
            capital := r.capital, turn, delta := change, entries, details, error := false
-           cash := change.base, cost := change.base + own, reduced := r.reduced.isSome
+           cash := change.base + foreignTax, cost := change.base + own, reduced := r.reduced.isSome
+           shares := parts, foreignTax, learned := learned.getD fact
            due := if own == 0 then none else (who.filing quarter output).map (·, own) }
 
 /-- Proc evidence doklad opravit neumi. -/

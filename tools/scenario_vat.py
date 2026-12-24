@@ -23,10 +23,15 @@ def calculate(data, forms=False):
 
 
 def assumed(vat):
-    """Doklady, u kterych model okolnost jen predpoklada."""
+    """Doklady, u kterych model okolnost jen predpoklada. Spolecny limit prodeje do EU staci pripomenout jednou."""
+    limited = False
     for kind, table in (("Prodej", "prodeje"), ("Nákup", "nakupy")):
         for entry in vat[table]:
             if "predpoklad" in entry:
+                if entry.get("predpokladPole") in ("kam", "misto"):
+                    if limited:
+                        continue
+                    limited = True
                 field = (entry.get("predpokladPole") or
                          ("dodavatel" if table == "nakupy" else "misto" if entry["rezim"] == "mimoTuzemsko" else "odberatel"))
                 yield kind, f"dph.{table}.{entry['id']}.{field}", entry
@@ -38,7 +43,7 @@ def status_lines(vat):
     if who := vat.get("identifikovanaOsoba"):
         lines.append(f"Identifikovaná osoba od {who['od']}" + (f" do {who['do']}" if who["do"] else "") +
                      (f", přihláška do {who['prihlaskaDo']}" if who["prihlaskaDo"] else ""))
-    return lines + opening_lines(vat) + reduction_lines(vat) + adjustment_lines(vat) + overdue_lines(vat) + bad_debt_lines(vat) + closing_lines(vat) + transfer_lines(vat) + goods_lines(vat) + report_lines(vat) + statement_lines(vat) + [f"{kind} {entry['id']} · {entry['predpoklad']}" for kind, _, entry in assumed(vat)]
+    return lines + opening_lines(vat) + reduction_lines(vat) + adjustment_lines(vat) + overdue_lines(vat) + bad_debt_lines(vat) + closing_lines(vat) + transfer_lines(vat) + goods_lines(vat) + consumer_lines(vat) + report_lines(vat) + statement_lines(vat) + [f"{kind} {entry['id']} · {entry['predpoklad']}" for kind, _, entry in assumed(vat)]
 
 
 def reduced_row(number, row):
@@ -186,6 +191,34 @@ def goods_lines(vat):
     return lines
 
 
+KIND = {"zbozi": "zboží", "sluzba": "služba"}
+
+
+def consumer_lines(vat):
+    """Prodej spotrebitelum v EU: soucet pro limit, priznani OSS za ctvrtleti a dan, ktera do OSS nepatri."""
+    if not (sold := vat.get("prodejDoEu")):
+        return []
+    lines = [f"Prodej na dálku a digitální služby do EU {row['rok']}  {display(row['hodnota'])} EUR z limitu {display(sold['limit'])} EUR" +
+             (f", daň patří do státu zákazníka od {row['veStateZakaznikaOd']}" if row["veStateZakaznikaOd"] else "")
+             for row in sold["roky"]]
+    for report in vat.get("oss", {}).get("priznani", []):
+        due = "chybí kurz" if report["chybiKurz"] else f"k úhradě {display(report['kUhrade'])} EUR" + (
+            f"  k vrácení {display(report['kVraceni'])} EUR" if report["kVraceni"] else "")
+        lines.append(f"Přiznání OSS {report['od']} až {report['do']}  {due}  lhůta {report['lhuta']['den']}" +
+                     (f"  zaplaceno {display(report['odvedeno'])} Kč" if report["odvedeno"] else "") +
+                     (f"  vráceno {display(report['vraceno'])} Kč" if report["vraceno"] else ""))
+        lines += [f"  {row['stat']}  {KIND[row['druh']]} {display(row['sazba'])} %  základ {display(row['zaklad'])} EUR  "
+                  f"daň {display(row['dan'])} EUR" for row in report["radky"] if row["dan"] is not None]
+        lines += [f"  {row['stat']}  oprava za {row['obdobi']['od']} až {row['obdobi']['do']}  daň {display(row['dan'])} EUR"
+                  for row in report["opravy"] if row["dan"] is not None]
+        lines += [f"  doplňte dph.kurzyOss, {gap['mena']} za euro ve čtvrtletí od {gap['obdobi']}" for gap in report["chybiKurz"]]
+    for row in sold["mimoOss"]:
+        lines.append(f"Mimo OSS  {row['stat']}  {KIND[row['druh']]} {display(row['sazba'])} %  základ {display(row['zaklad'])} {row['mena']}  "
+                     f"daň {display(row['dan'])} {row['mena']} patří přímo tomuto státu" +
+                     (f", přihláška do OSS do {sold['prihlaskaDo']}" if sold.get("prihlaskaDo") else ""))
+    return lines
+
+
 def part_name(code):
     return f"{code[0]}.{code[1]}"
 
@@ -214,9 +247,21 @@ def report_lines(vat):
             for report in vat.get("souhrnnaHlaseni", []) for row in report["radky"]]
 
 
+def foreign_notices(vat, prefix):
+    """Chybejici kurz pro priznani OSS a dan, kterou evidence do plateb nezapocita."""
+    missing = {(gap["mena"], gap["obdobi"]) for report in vat.get("oss", {}).get("priznani", []) for gap in report["chybiKurz"]}
+    notes = [dict(id="dph.kurzyOss", druh="predpoklad", pole=prefix + "dph.kurzyOss",
+                  zprava=f"Přiznání OSS potřebuje kurz {currency} za euro pro čtvrtletí od {start}.") for currency, start in sorted(missing)]
+    direct = sorted({row["stat"] for row in vat.get("prodejDoEu", {}).get("mimoOss", [])})
+    if direct:
+        notes.append(dict(id="dph.mimoOss", druh="predpoklad", pole=prefix + "dph.ossOd",
+                          zprava=f"Daň z prodejů mimo OSS patří přímo do {', '.join(direct)}. Její zaplacení evidence nezná."))
+    return notes
+
+
 def assumption_notices(vat, prefix=""):
     """Predpoklady o dodavateli, miste plneni a pravni forme pro kontrolu uplnosti."""
-    return [dict(id="dph." + ("zbozi" if "predpokladPole" in entry else "dodavatel" if field.endswith(".dodavatel")
+    return [dict(id="dph." + ("zbozi" if entry.get("predpokladPole", "plneni") not in ("plneni", "misto", "stat") else "dodavatel" if field.endswith(".dodavatel")
                              else "mistoPlneni"), druh="predpoklad",
                  pole=prefix + field, zprava=entry["predpoklad"]) for _, field, entry in assumed(vat)] + [
         dict(id="dph.pravnickaOsoba", druh="predpoklad", pole=prefix + "dph.pravnickaOsoba", zprava=report["predpoklad"])
@@ -225,7 +270,7 @@ def assumption_notices(vat, prefix=""):
              zprava="Nákup počítáme jako včas zaplacený. Doplňte zaplaceno, nebo splatnost. Dlužník odpočet po lhůtě vrací.")
         for name in vat.get("neuhrazeneNakupy", {}).get("bezSplatnosti", [])] + [
         dict(id="dph.nedobytnost", druh="predpoklad", pole=f"{prefix}dph.prodeje.{name}.nedobytnost", zprava=text)
-        for name, text in unchecked(vat)]
+        for name, text in unchecked(vat)] + foreign_notices(vat, prefix)
 
 
 def checked(data, purpose, notes, skipped=()):

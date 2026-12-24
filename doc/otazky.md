@@ -39,6 +39,7 @@ v [přehledu ověření](overeni.md#pokrytí-podle-roku). Čísla odkazují na p
 | [26. Faktura před dodáním zboží z EU](#26-faktura-vystavená-před-dodáním-zboží-z-eu--22-a--25) | Otevřeno | Model přizná zboží už k předčasné faktuře. Jiné čtení posune daň i odpočet na dobu po dodání, výši nemění. |
 | [27. Malá pohledávka po částečné úhradě](#27-limit-malé-pohledávky-po-částečné-úhradě--46) | Otevřeno | Model porovnává s limitem nezaplacený zbytek. Jiné čtení by opravu po dvou výzvách u větší faktury nedovolilo. |
 | [28. Platba po snížení z obou důvodů](#28-platba-po-snížení-odpočtu-z-obou-důvodů--74b) | Otevřeno | Model platbou obnoví nejdřív odpočet vrácený kvůli lhůtě. Jiné čtení by část zvýšení odložilo do doručení opravného dokladu. |
+| [29. Záloha na zboží do EU](#29-záloha-na-zboží-prodané-do-jiného-státu-eu--24a) | Otevřeno | Model zálohu nepřizná a celý prodej zařadí do čtvrtletí dodání. Jiné čtení by část daně přesunulo do dřívějšího přiznání OSS. |
 
 ## 1. „Příjem podle § 6 nebo 7“ pro nárok na daňový bonus (§ 35c odst. 4)
 
@@ -622,3 +623,15 @@ Které části platba patří?
 
 Model používá první čtení. Po doručení opravného dokladu dají obě stejný odpočet, liší se jen období. Úřední zdroj k
 tomuto souběhu jsme nenašli.
+
+## 29. Záloha na zboží prodané do jiného státu EU (§ 24a)
+
+Zákazník z Německa zaplatí zboží v březnu a dostane ho v dubnu. Daň patří do Německa. Do kterého přiznání OSS prodej
+patří?
+
+1. Do druhého čtvrtletí, kdy bylo zboží dodáno. [§ 24a odst. 3](../sources/esbirka/sb-2004-235/2026-01-01.md#-24a) ukládá přiznat přijatou zálohu jen u služeb a u
+   vyjmenovaných dodání zboží, prodej na dálku mezi nimi není.
+2. Do prvního čtvrtletí. U tuzemského prodeje se záloha přiznává dnem přijetí a stejně může postupovat i stát zákazníka.
+
+Model používá první čtení. Výše daně se nemění, jen období. Úřední zdroj k záloze v OSS jsme nenašli. Zálohu na
+digitální službu model přizná dnem přijetí.

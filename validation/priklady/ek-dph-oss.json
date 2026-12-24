@@ -1,0 +1,296 @@
+{
+  "zdroj": {
+    "druh": "uredni-priklad",
+    "nazev": "Evropská komise, Pokyny k jednomu správnímu místu pro DPH (2021)",
+    "url": "https://vat-one-stop-shop.ec.europa.eu/system/files/2021-07/OSS_guidelines_cs.pdf"
+  },
+  "prikaz": "dph",
+  "radky": {
+    "od": {
+      "nazev": "První den registrace v OSS",
+      "model": "oss.od"
+    },
+    "dan": {
+      "nazev": "Daň za běžné čtvrtletí, Polsko",
+      "model": "oss.priznani[0].radky[0].dan"
+    },
+    "oprava": {
+      "nazev": "Oprava za předchozí čtvrtletí, Polsko",
+      "model": "oss.priznani[0].opravy[0].dan"
+    },
+    "zustatek": {
+      "nazev": "Zůstatek za Polsko",
+      "model": "oss.priznani[0].staty[0].zustatek"
+    },
+    "uhrada": {
+      "nazev": "K úhradě",
+      "model": "oss.priznani[0].kUhrade"
+    },
+    "vraceni": {
+      "nazev": "Vrátí Polsko",
+      "model": "oss.priznani[0].kVraceni"
+    }
+  },
+  "priklady": [
+    {
+      "nazev": "Oznámení před prvním prodejem",
+      "popis": "Zdroj uvádí den oznámení a začátek registrace.",
+      "obdobi": 2022,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2022,
+      "url": "https://vat-one-stop-shop.ec.europa.eu/system/files/2021-07/OSS_guidelines_cs.pdf#page=18",
+      "vstup": {
+        "rok": 2022,
+        "platceOd": "2021-01-01",
+        "zdaneniVEuOd": "2022-01-01",
+        "ossPrihlaska": "2022-02-15"
+      },
+      "hodnoty": {
+        "od": "2022-04-01"
+      }
+    },
+    {
+      "nazev": "První prodej před začátkem registrace",
+      "popis": "Zdroj uvádí den prvního prodeje, poslední den oznámení a začátek registrace. Zboží, cena a stát jsou zvolené.",
+      "obdobi": 2022,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2022,
+      "url": "https://vat-one-stop-shop.ec.europa.eu/system/files/2021-07/OSS_guidelines_cs.pdf#page=18",
+      "vstup": {
+        "rok": 2022,
+        "platceOd": "2021-01-01",
+        "zdaneniVEuOd": "2022-01-01",
+        "ossPrihlaska": "2022-04-10",
+        "prodeje": [
+          {
+            "id": "prvni",
+            "druh": "zbozi",
+            "datum": "2022-03-01",
+            "odberatel": "spotrebitel",
+            "kam": "jinyStatEU",
+            "stat": "PL",
+            "zahranicniSazba": 23,
+            "cena": 100,
+            "sDani": false,
+            "zarazeni": "Zboží",
+            "puvod": "Zvolený údaj",
+            "mena": "EUR",
+            "kurz": 24,
+            "denKurzu": "2022-03-01",
+            "kurzPodlePredpisu": true
+          }
+        ]
+      },
+      "hodnoty": {
+        "od": "2022-03-01"
+      }
+    },
+    {
+      "nazev": "Oprava za Polsko, příklad 1",
+      "popis": "Zdroj uvádí daň za čtvrtletí a její opravu za předchozí čtvrtletí. Základy jsou dopočítané polskou sazbou 23 %, dny, zboží a původní prodej jsou zvolené. Příklad patří k režimu mimo Unii, zůstatek se podle pokynů počítá ve všech režimech stejně.",
+      "obdobi": 2023,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2023,
+      "url": "https://vat-one-stop-shop.ec.europa.eu/system/files/2021-07/OSS_guidelines_cs.pdf#page=42",
+      "vstup": {
+        "rok": 2023,
+        "platceOd": "2021-01-01",
+        "zdaneniVEuOd": "2022-01-01",
+        "ossOd": "2022-01-01",
+        "prodeje": [
+          {
+            "id": "minule",
+            "druh": "zbozi",
+            "datum": "2022-11-10",
+            "odberatel": "spotrebitel",
+            "kam": "jinyStatEU",
+            "stat": "PL",
+            "zahranicniSazba": 23,
+            "cena": 1000,
+            "sDani": false,
+            "zarazeni": "Zboží",
+            "puvod": "Zvolený údaj",
+            "mena": "EUR",
+            "kurz": 24,
+            "denKurzu": "2022-11-10",
+            "kurzPodlePredpisu": true
+          },
+          {
+            "id": "nove",
+            "druh": "zbozi",
+            "datum": "2023-03-10",
+            "odberatel": "spotrebitel",
+            "kam": "jinyStatEU",
+            "stat": "PL",
+            "zahranicniSazba": 23,
+            "cena": 869.57,
+            "sDani": false,
+            "zarazeni": "Zboží",
+            "puvod": "Zvolený údaj",
+            "mena": "EUR",
+            "kurz": 24,
+            "denKurzu": "2023-03-10",
+            "kurzPodlePredpisu": true
+          }
+        ],
+        "opravy": [
+          {
+            "id": "oprava",
+            "puvodni": "minule",
+            "duvod": "vraceni",
+            "datum": "2023-02-10",
+            "vystaveno": "2023-02-10",
+            "usili": "2023-02-10",
+            "puvodneCtvrtletne": false,
+            "zaklad": 217.39
+          }
+        ]
+      },
+      "hodnoty": {
+        "dan": 200,
+        "oprava": -50,
+        "zustatek": 150,
+        "uhrada": 150,
+        "vraceni": 0
+      }
+    },
+    {
+      "nazev": "Oprava za Polsko, příklad 2",
+      "popis": "Zdroj uvádí daň za čtvrtletí a její opravu za předchozí čtvrtletí. Základy jsou dopočítané polskou sazbou 23 %, dny, zboží a původní prodej jsou zvolené. Příklad patří k režimu mimo Unii, zůstatek se podle pokynů počítá ve všech režimech stejně.",
+      "obdobi": 2023,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2023,
+      "url": "https://vat-one-stop-shop.ec.europa.eu/system/files/2021-07/OSS_guidelines_cs.pdf#page=42",
+      "vstup": {
+        "rok": 2023,
+        "platceOd": "2021-01-01",
+        "zdaneniVEuOd": "2022-01-01",
+        "ossOd": "2022-01-01",
+        "prodeje": [
+          {
+            "id": "minule",
+            "druh": "zbozi",
+            "datum": "2022-11-10",
+            "odberatel": "spotrebitel",
+            "kam": "jinyStatEU",
+            "stat": "PL",
+            "zahranicniSazba": 23,
+            "cena": 1000,
+            "sDani": false,
+            "zarazeni": "Zboží",
+            "puvod": "Zvolený údaj",
+            "mena": "EUR",
+            "kurz": 24,
+            "denKurzu": "2022-11-10",
+            "kurzPodlePredpisu": true
+          },
+          {
+            "id": "nove",
+            "druh": "zbozi",
+            "datum": "2023-03-10",
+            "odberatel": "spotrebitel",
+            "kam": "jinyStatEU",
+            "stat": "PL",
+            "zahranicniSazba": 23,
+            "cena": 434.78,
+            "sDani": false,
+            "zarazeni": "Zboží",
+            "puvod": "Zvolený údaj",
+            "mena": "EUR",
+            "kurz": 24,
+            "denKurzu": "2023-03-10",
+            "kurzPodlePredpisu": true
+          }
+        ],
+        "opravy": [
+          {
+            "id": "oprava",
+            "puvodni": "minule",
+            "duvod": "vraceni",
+            "datum": "2023-02-10",
+            "vystaveno": "2023-02-10",
+            "usili": "2023-02-10",
+            "puvodneCtvrtletne": false,
+            "zaklad": 652.17
+          }
+        ]
+      },
+      "hodnoty": {
+        "dan": 100,
+        "oprava": -150,
+        "zustatek": -50,
+        "uhrada": 0,
+        "vraceni": 50
+      }
+    },
+    {
+      "nazev": "Oprava za Polsko, příklad 3",
+      "popis": "Zdroj uvádí daň za čtvrtletí a její opravu za předchozí čtvrtletí. Základy jsou dopočítané polskou sazbou 23 %, dny, zboží a původní prodej jsou zvolené. Příklad patří k režimu mimo Unii, zůstatek se podle pokynů počítá ve všech režimech stejně.",
+      "obdobi": 2023,
+      "overeno": "2026-12-24",
+      "obdobiModelu": 2023,
+      "url": "https://vat-one-stop-shop.ec.europa.eu/system/files/2021-07/OSS_guidelines_cs.pdf#page=43",
+      "vstup": {
+        "rok": 2023,
+        "platceOd": "2021-01-01",
+        "zdaneniVEuOd": "2022-01-01",
+        "ossOd": "2022-01-01",
+        "prodeje": [
+          {
+            "id": "minule",
+            "druh": "zbozi",
+            "datum": "2022-11-10",
+            "odberatel": "spotrebitel",
+            "kam": "jinyStatEU",
+            "stat": "PL",
+            "zahranicniSazba": 23,
+            "cena": 1000,
+            "sDani": false,
+            "zarazeni": "Zboží",
+            "puvod": "Zvolený údaj",
+            "mena": "EUR",
+            "kurz": 24,
+            "denKurzu": "2022-11-10",
+            "kurzPodlePredpisu": true
+          },
+          {
+            "id": "nove",
+            "druh": "zbozi",
+            "datum": "2023-03-10",
+            "odberatel": "spotrebitel",
+            "kam": "jinyStatEU",
+            "stat": "PL",
+            "zahranicniSazba": 23,
+            "cena": 434.78,
+            "sDani": false,
+            "zarazeni": "Zboží",
+            "puvod": "Zvolený údaj",
+            "mena": "EUR",
+            "kurz": 24,
+            "denKurzu": "2023-03-10",
+            "kurzPodlePredpisu": true
+          }
+        ],
+        "opravy": [
+          {
+            "id": "oprava",
+            "puvodni": "minule",
+            "duvod": "vraceni",
+            "datum": "2023-02-10",
+            "vystaveno": "2023-02-10",
+            "usili": "2023-02-10",
+            "puvodneCtvrtletne": false,
+            "zaklad": 434.78
+          }
+        ]
+      },
+      "hodnoty": {
+        "dan": 100,
+        "oprava": -100,
+        "zustatek": 0,
+        "uhrada": 0,
+        "vraceni": 0
+      }
+    }
+  ]
+}

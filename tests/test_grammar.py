@@ -223,6 +223,8 @@ class CatalogTests(unittest.TestCase):
                 allowed -= {"ucel": {"smiseny"}}.get(key, set())
                 if (group, key) == ("prodej", "plneni"):
                     allowed -= {"zbozi"}
+                elif key == "plneni":
+                    allowed -= {"zprostredkovani", "prepravaZbozi", "praceNaMoviteVeci", "poradenstvi", "digitalniSluzba"}
                 self.assertEqual(set(fields(self.catalog, group)[key]["hodnoty"]), allowed)
 
     def test_vocabulary(self):
@@ -359,15 +361,16 @@ class CatalogTests(unittest.TestCase):
                 ("Employment", "prace vztahy slozky zdravotni doby potvrzeni"),
                 ("Company", "zmena polozky zalohy"),
                 ("Linked/Payments", "dppo"), ("Linked/Trusts", "platnost"),
-                ("Vat/Purchases", "uplatneni"), ("Vat/Purchases", "vyuziti"), ("Vat/Purchases", "splatky"), ("Vat/Returns", "vyporadani")]:
+                ("Vat/Purchases", "uplatneni"), ("Vat/Purchases", "vyuziti"), ("Vat/Purchases", "splatky"), ("Vat/OneStop", "kurzyOss")]:
             aliases = dict(zahajeniOsvc="zahajeni", zaplaceneZalohy="pausalniPlatby", vztahy="vztah",
                            slozky="slozka", zdravotni="kryti", doby="doba", zmena="zmenaFirmy", polozky="polozkaFirmy",
-                           zalohy="zalohaFirmy", platnost="platnostRoli", vyuziti="vyuzitiMajetku", splatky="splatkaDph")
+                           zalohy="zalohaFirmy", platnost="platnostRoli", vyuziti="vyuzitiMajetku", splatky="splatkaDph", kurzyOss="kurzOss")
             for key in names.split():
                 with self.subTest(module=module, field=key):
                     self.assertEqual(self.keys(aliases.get(key, key)), lean_keys(module, f'"{key}" ['))
         for group, module, marker in [
                 ("skupinaDerivatu", "ViewInput", 'inputObj (path ++ "." ++ id) data'),
+                ("vyporadani", "Vat/Returns", "a.entries table"),
                 ("odhad", "Input", 'inputObj "$.odhad"'), ("dite", "Input", "inputObj path v"),
                 ("ztrataOsoby", "Input", '.drivejsiZtraty[{i}]" value'),
                 ("dar", "Input", '.prijateDary[{i}]" value'), ("akcie", "Input", '.akcie[{i}]" value'),
@@ -396,7 +399,7 @@ class CatalogTests(unittest.TestCase):
         cross = lean_keys("Vat/CrossBorder", "def crossKeys") | quoted_keys
         shared = cross | lean_keys("Vat/Reverse", "def limitKeys") | lean_keys("Vat/Reverse", "def reverseKeys")
         self.assertEqual(self.keys("prodej"), lean_keys("Vat/Sales", "def saleKeys") | lean_keys("Vat/Input", "def itemKeys") |
-                         lean_keys("Vat/Goods", "def dispatchKeys") | lean_keys("Vat/Sales", "def badDebtKeys") | shared)
+                         lean_keys("Vat/Goods", "def dispatchKeys") | lean_keys("Vat/Sales", "def badDebtKeys") | lean_keys("Vat/Distance", "def remoteKeys") | shared)
         self.assertEqual(self.keys("nakup"), lean_keys("Vat/Purchases", "def purchaseKeys") |
                          lean_keys("Vat/Purchases", "def useKeys") | lean_keys("Vat/Purchases", "def openingKeys") | lean_keys("Vat/Purchases", "def closingKeys") | lean_keys("Vat/Purchases", "def dueKeys") |
                          lean_keys("Vat/Purchases", "def carKeys") | lean_keys("Vat/Purchases", "def assetKeys") |

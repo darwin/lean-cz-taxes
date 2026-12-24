@@ -23,6 +23,7 @@ po `./berne sestav`. Pro vlastní údaje si [založte scénář mimo repozitář
 | Kolik mě stojí software ze zahraničí? | [Neplátce a plátce](scenare/dph-software.md) | [Identifikovaná osoba](../doc/dph.md#služby-ze-zahraničí), lhůty, daň a odpočet |
 | Co s fakturou pro firmu z EU? | [Tři služby pro rakouskou firmu](scenare/dph-konzultace-eu.md) | [Místo plnění](../doc/dph.md#služby-do-zahraničí), obrat, řádky 21 a 26 a souhrnné hlášení |
 | Kde zaplatím DPH ze zboží z EU, z dovozu a z vývozu? | [Truhlárna nakupuje a prodává za hranice](scenare/dph-zbozi.md) | [Zboží přes hranice](../doc/dph.md#zboží-přes-hranice) u neplátce a plátce, řádky 3, 7, 20 a 22 a souhrnné hlášení |
+| Kdy mám zákazníkům v EU účtovat jejich DPH? | [E-shop s botami](scenare/dph-eshop.md) | [Prodej spotřebitelům do EU](../doc/dph.md#prodej-spotřebitelům-do-eu), překročení limitu 10 000 EUR, přiznání OSS a pozdní přihláška |
 | Kolik DPH dostanu zpět z nákupů před registrací? | [Truhlářská dílna](scenare/dph-registrace.md) | [Odpočet při registraci](../doc/dph.md#nákupy-před-registrací) ze zásob, stroje a přestavby od března a od července |
 | Kolik DPH vrátím, když majetek prodám nebo začnu používat jinak? | [Ateliér fotografky](scenare/dph-majetek.md) | [Úprava odpočtu](../doc/dph.md#změny-u-majetku) při pronájmu a při prodeji s daní i bez ní |
 | Co když nezaplatím fakturu, ze které jsem odečetl DPH? | [Papír pro tiskárnu](scenare/dph-nezaplaceny-nakup.md) | [Vrácení odpočtu](../doc/dph.md#nezaplacený-nákup) po šesti měsících a jeho obnovení po úhradě celé ceny nebo části |

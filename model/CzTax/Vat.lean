@@ -1,4 +1,5 @@
 import CzTax.Vat.Statement
+import CzTax.Vat.OneStop
 
 namespace CzTax.Vat
 
@@ -12,6 +13,11 @@ open Std.Time CzLaw.Dph.Tuzemsko CzLaw.Dph.PrijateSluzby CzLaw.DanovyRad.Deadlin
 def receivedNet (year : Int) (start : Option PlainDate) (b : Bill) : Rat := Id.run do
   let s := b.sale
   let order := s.payments.mergeSort (fun a c => day a.date ≤ day c.date)
+  if let some target := s.abroad.bind (·.destination) then
+    -- MODEL: [vat.foreign-income] dan statu zakaznika neni prijmem ani vynosem stejne jako ceska dan. Kurzovy rozdil mezi
+    -- jejim odvodem v eurech a castkou z dokladu neresime.
+    let kept (xs : List Payment) := target.net (xs.map (·.paid)).sum
+    return kept (order.filter (·.date.year.toInt ≤ year)) - kept (order.filter (·.date.year.toInt < year))
   let early := order.filter (day ·.date < day s.point)
   let oldTax := ((b.entries.filter (·.source == "zaloha")).map (·.amount.tax)).sum
   let rest := b.amount.gross - (early.map (·.paid)).sum
@@ -30,7 +36,8 @@ def receivedNet (year : Int) (start : Option PlainDate) (b : Bill) : Rat := Id.r
   return result
 
 def flow (year : Int) (k : Reduction) (start : Option PlainDate) (bills : List Bill) (purchases : List Purchase)
-    (changes : List Adjustment) (payments : List Transfer) (booked : List (String × PlainDate)) (returned : Rat) : Json :=
+    (changes : List Adjustment) (payments : List Transfer) (booked : List (String × PlainDate)) (returned : Rat)
+    (oneStop : List Transfer := []) : Json :=
   let during (d : PlainDate) := d.year.toInt == year
   let outgoing := changes.filter (fun c => !c.input)
   let incoming := changes.filter (·.input)
@@ -62,7 +69,10 @@ def flow (year : Int) (k : Reduction) (start : Option PlainDate) (bills : List B
   let taxPayments := payments.filter (during ·.date)
   let sent := (taxPayments.map (·.paid)).sum
   let received := (taxPayments.map (·.refund)).sum
-  let netCash := cashIn - cashOut - sent + received
+  let abroad := oneStop.filter (during ·.date)
+  let sentAbroad := (abroad.map (·.paid)).sum
+  let receivedAbroad := (abroad.map (·.refund)).sum
+  let netCash := cashIn - cashOut - sent + received - sentAbroad + receivedAbroad
   let billed := bills.filter (fun b => during (b.sale.invoice.getD b.sale.point))
   let supplied := bills.filter (fun b => during ((booked.lookup b.sale.id).getD b.sale.point))
   let adjusted := outgoing.filter (during ·.fact)
@@ -77,15 +87,15 @@ def flow (year : Int) (k : Reduction) (start : Option PlainDate) (bills : List B
   let selfExpense := ((purchases.filter (!·.capital)).map spent).sum - changed -
     corrected (purchases.filter fun p => !p.capital && settledBy p) +
     ((incoming.filter (!·.capital)).map refunded).sum
-  Json.mkObj [("fakturace", money ((billed.map (·.amount.gross)).sum + (adjusted.map (·.delta.gross)).sum)),
+  Json.mkObj ((if oneStop.isEmpty then [] else [("odvedenoOss", money sentAbroad), ("vracenoOss", money receivedAbroad)]) ++ [("fakturace", money ((billed.map fun b => b.amount.gross + b.foreignTax).sum + (adjusted.map fun c => c.delta.gross + c.foreignTax).sum)),
     ("inkaso", money cashIn), ("uhrazenoDodavatelum", money cashOut), ("odvedeno", money sent),
     ("vraceno", money received), ("tok", money netCash), ("prijmy", money selfIncome), ("vydaje", money selfExpense),
     ("vynosy", money companyRevenue), ("naklady", money companyExpense), ("porizovaciCena", money capital),
     -- MODEL: [vat.annual] do celokorunoveho rozhrani prevadime az rocni soucty. Presny tok zustava v halerich.
     ("proRocniModel", Json.mkObj [("prijmy", toJson (rounded selfIncome)), ("vydaje", toJson (rounded selfExpense)),
-      ("vynosy", toJson (rounded companyRevenue)), ("naklady", toJson (rounded companyExpense))])]
+      ("vynosy", toJson (rounded companyRevenue)), ("naklady", toJson (rounded companyExpense))])])
 
-def keys := ["rok", "keDni", "obrat2019", "obrat2020", "obrat2021", "obrat2022", "obrat2023", "platceOd", "rozhodnuti", "platceDo", "zruseniBezSnizeni", "identifikovanaOd", "porizeniZboziOd", "volba", "ctvrtletne", "pokracovani", "minulyObrat",
+def keys := ["rok", "keDni", "obrat2019", "obrat2020", "obrat2021", "obrat2022", "obrat2023", "platceOd", "rozhodnuti", "platceDo", "zruseniBezSnizeni", "identifikovanaOd", "porizeniZboziOd", "zdaneniVEuOd", "ossOd", "ossPrihlaska", "kurzyOss", "vyporadaniOss", "volba", "ctvrtletne", "pokracovani", "minulyObrat",
   "oznameno", "nespolehlivyOd", "vyjimka", "skupina", "pravnickaOsoba", "zalohovyKoeficient", "zauctovani", "prodeje", "nakupy", "opravy", "vyporadani"]
 
 /-- Co po zruseni registrace nepocitame.
@@ -115,12 +125,32 @@ def compute (data : Json) : Except String Json := do
   let atDate := (← optionalDate a "keDni").getD (dayOf year 12 31)
   if atDate.year.toInt != (year : Int) then throw "$.keDni: očekávám datum ze zvoleného roku"
   if year ≤ 2024 && (a.fields.get? "volba").isSome then throw "$.volba: volbu lze použít až od roku 2025"
-  let sales ← (← a.entries "prodeje" saleKeys).mapM fun x => do return (x, ← sale x)
-  let untaxed := sales.filterMap (·.2.untaxed)
-  let first := firstYear year untaxed
-  let prior ← history a first year untaxed
-  let outside := sales.filterMap (·.2.outside)
-  let initial ← register a first year (prior ++ untaxed) (outside := outside)
+  let offers ← a.entries "prodeje" saleKeys
+  let remote ← limit a year offers
+  -- Hodnota prodeju pro limit zavisi na tom, od kdy jde o platce, a obrat na tom, ktere prodeje limit prekrocily. Do dne, kdy
+  -- platcovstvi zacne, je hodnotou cela cena, takze jeho zacatek urci uz prvni pruchod. Druhy ho pouzije pro vsechny prodeje.
+  let decided := (← optionalDate a "rozhodnuti").map (·.addDays 1)
+  let draft := remote.placed (active ((← optionalDate a "platceOd").orElse fun _ => decided))
+  let beyond (placed : List (Remote × Rat × Bool)) (id : String) := placed.any fun (r, _, foreign) => foreign && r.id == id
+  let read (placed : List (Remote × Rat × Bool)) (xs : List InputObj) := xs.mapM fun x => do
+    let e ← entry x (beyond placed (← requiredText x "id"))
+    return (e.source, ← sale e)
+  let opening (sales : List Sale) (extra : List PlainDate) : Except String (Nat × List Turn × List Turn × List PlainDate × Status) := do
+    let untaxed := sales.filterMap (·.untaxed)
+    let first := firstYear year untaxed
+    let prior ← history a first year untaxed
+    let outside := sales.filterMap (·.outside) ++ extra
+    return (first, prior, untaxed, outside, ← register a first year (prior ++ untaxed) (outside := outside))
+  let started ← if remote.sales.isEmpty then pure none else do
+    let (far, near) ← offers.partitionM fun x => return beyond draft (← requiredText x "id")
+    let days ← (far.mapM (requiredDate · "datum"))
+    let (_, _, _, _, s) ← opening ((← read draft near).map (·.2)) days
+    pure s.start
+  let ended ← optionalDate a "platceDo"
+  let placed := remote.placed fun d => active (standing started ended d) d
+  let sales ← read placed offers
+  let (first, prior, untaxed, outside, initial) ← opening (sales.map (·.2)) []
+  if !remote.sales.isEmpty && initial.start != started then throw "Evidence neodpovídá doloženému vzniku plátcovství"
   let schedule ← regime a year initial.start
   let entries ← a.entries "nakupy" purchaseKeys
   let offered := (← entries.mapM purchaseOffered).filterMap id
@@ -212,6 +242,11 @@ def compute (data : Json) : Except String Json := do
   let summary := reports schedule who records
   let legal ← if given a "pravnickaOsoba" then some <$> flag a "pravnickaOsoba" else pure none
   let control ← statements schedule legal who bills purchases changes records
+  let foreign := foreignSales bills changes
+  let oss ← oneStop a year who foreign
+  for (x, b) in (sales.map (·.1)).zip bills do
+    if b.sale.abroad.any (fun x => x.selected && x.destination.isNone) && active oss.start b.sale.point then
+      throw s!"{x.path}.stat: s registrací v OSS doplňte stat a zahranicniSazba"
   let extra (key : String) (value : Option Json) (j : Json) := value.elim j (j.setObjVal! key)
   return Json.mkObj (past ++ who.json ++ [
     ("rok", toJson year), ("registrace", statusJson today atDate complete schedule.ended),
@@ -222,7 +257,8 @@ def compute (data : Json) : Except String Json := do
       p.report year k |> extra "neuhrazeno" ((overdue.find? (·.id == p.id)).map (·.details))
         |> extra "zruseni" ((closings.find? (·.id == p.id)).map (·.details)))),
     ("opravy", toJson (changes.map (·.details))), ("priznani", toJson returns),
-    ("penize", flow year k ending.start bills purchases changes movements booked (closings.map fun x => x.tax + x.debt).sum)] ++
+    ("penize", flow year k ending.start bills purchases changes movements booked (closings.map fun x => x.tax + x.debt).sum oss.payments)] ++
+    abroadJson year remote placed oss foreign ++ oss.json year foreign ++
     (schedule.ended.toList.map fun last => ("zruseniRegistrace", closingJson last schedule.succeeded purchases closings)) ++
     (if undated.isEmpty && overdue.all (·.records.isEmpty) then [] else [("neuhrazeneNakupy", Json.mkObj [
       ("snizeni", money (moved fun x => max 0 (-x))), ("zvyseni", money (moved (max 0))), ("bezSplatnosti", toJson undated)])]) ++

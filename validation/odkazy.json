@@ -1147,6 +1147,51 @@
       "od": "2024-01-01",
       "do": "2025-01-01",
       "duvod": "Tři roky platily do konce roku 2024. Lhůtu do konce druhého roku od roku 2025 počítá increaseLimit, který cituje obě znění."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 110zc odst. 2",
+      "cil": "§ 110r odst. 3",
+      "deklarace": "CzLaw.Dph.JednoSpravniMisto.returnDeadline",
+      "od": "2021-10-01",
+      "do": "2021-01-01",
+      "duvod": "Do 30. 9. 2021 platil zvláštní režim jen pro vybrané služby. Model ho počítá až od 1. 10. 2021."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 110ze odst. 1",
+      "cil": "§ 110r odst. 4",
+      "deklarace": "CzLaw.Dph.JednoSpravniMisto.inEuro",
+      "od": "2021-10-01",
+      "do": "2021-01-01",
+      "duvod": "Do 30. 9. 2021 platil zvláštní režim jen pro vybrané služby. Model ho počítá až od 1. 10. 2021."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 110ze odst. 2 písm. a) bod 1",
+      "cil": "§ 110r odst. 5 písm. a)",
+      "deklarace": "CzLaw.Dph.JednoSpravniMisto.ratePeriod",
+      "od": "2021-10-01",
+      "do": "2021-01-01",
+      "duvod": "Do 30. 9. 2021 platil zvláštní režim jen pro vybrané služby. Model ho počítá až od 1. 10. 2021."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 110ze odst. 2 písm. a) bod 1",
+      "cil": "§ 110r odst. 5 písm. a)",
+      "deklarace": "CzLaw.Dph.JednoSpravniMisto.validRate",
+      "od": "2021-10-01",
+      "do": "2021-01-01",
+      "duvod": "Do 30. 9. 2021 platil zvláštní režim jen pro vybrané služby. Model ho počítá až od 1. 10. 2021."
+    },
+    {
+      "predpis": "235/2004 Sb.",
+      "misto": "§ 110ze odst. 2 písm. a) bod 2",
+      "cil": "§ 110r odst. 5 písm. b)",
+      "deklarace": "CzLaw.Dph.JednoSpravniMisto.validRate",
+      "od": "2021-10-01",
+      "do": "2021-01-01",
+      "duvod": "Do 30. 9. 2021 platil zvláštní režim jen pro vybrané služby. Model ho počítá až od 1. 10. 2021."
     }
   ],
   "zmenene": [

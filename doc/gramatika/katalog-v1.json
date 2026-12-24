@@ -76,7 +76,7 @@
     "vymera": {"json": "number", "minimum": 0, "jednotka": "m²", "desetinnychMist": 2},
     "promile": {"json": "number", "minimum": 0, "jednotka": "‰", "desetinnychMist": 2}
   },
-  "znakProcenta": ["koeficientUplatneni", "podilNaKapitalu", "podilNaZisku", "podilProcent", "pomer", "sazba", "sazbaSmlouvy", "skutecnyPomer", "spravnaSazba", "zalohovyKoeficient"],
+  "znakProcenta": ["koeficientUplatneni", "podilNaKapitalu", "podilNaZisku", "podilProcent", "pomer", "sazba", "sazbaSmlouvy", "skutecnyPomer", "spravnaSazba", "zalohovyKoeficient", "zahranicniSazba"],
   "neprenasiSe": ["povinnePojistne", "pojistne.ulevaHlavniMesicu", "pojistne.ulevaVedlejsiMesicu", "pojistne.ulevaZdravotniMesicu", "broker", "drivejsiZtraty", "platbyDane", "rocniZuctovani", "tok", "osvc.prechod", "kapital.splaceni", "ostatni.derivaty", "ostatni.skupinyDerivatu", "ostatni.akcie", "ostatni.podily", "ostatni.nemovitosti", "ostatni.kryptoPrevody", "ostatni.prijateDary", "volbaVykladu", "prace.potvrzeni", "prace.vraceno", "pausalniRezim.zaplaceneZalohy", "pausalniRezim.oznamenePasmo", "pojistne.duchodoveZalohy", "pojistne.zdravotniZalohy"],
   "csv": {
     "konecnePozice": {"povinne": ["id"], "sloupce": ["mnozstvi", "doklad"]},
@@ -87,10 +87,12 @@
     "nakladyKontraktu": {"povinne": ["id", "udalost"], "sloupce": ["ucet", "den", "mena", "kurz", "jednotek", "castka", "castkaKc", "metodaKurzu"], "rodic": "kontrakty"},
     "udalosti": {"povinne": ["id"], "sloupce": ["ucet", "druh", "den", "mena", "kurz", "jednotek", "castka", "castkaKc", "statZdroje", "srazka", "srazkaKc", "sazbaSmlouvy", "prostyZapocet", "prodanaCast", "primeNabyti", "prirazeno", "bezPoplatku", "trzniHodnota2024", "nakup.den", "nakup.mena", "nakup.kurz", "nakup.jednotek", "nakup.castka", "nakup.castkaKc", "nakup.metodaKurzu", "nakup.ucet"]},
     "poplatky": {"povinne": ["id", "prodej"], "sloupce": ["ucet", "den", "mena", "kurz", "jednotek", "castka", "castkaKc", "metodaKurzu"], "rodic": "udalosti"},
-    "prodeje": {"povinne": ["id"], "sloupce": ["druh", "datum", "vystaveno", "smluvniDen", "rezim", "mimoradnyProdejMajetku", "sazba", "zarazeni", "puvod", "cena", "sDani", "vedlejsi", "sleva", "odberatel", "dic", "bezDic", "cisloDokladu", "plneni", "misto", "zahajeni", "mena", "jednotek", "kurz", "denKurzu", "kurzPodlePredpisu", "preneseni", "odberatelPlatce", "ekonomickaCinnost", "nucenyProdej", "dohodaPreneseni", "zdanenyZaklad", "kam", "prepravaDolozena", "vyvezeno", "splatnost", "dluznik", "puvodneCtvrtletne"]},
+    "prodeje": {"povinne": ["id"], "sloupce": ["druh", "datum", "vystaveno", "smluvniDen", "rezim", "mimoradnyProdejMajetku", "sazba", "zarazeni", "puvod", "cena", "sDani", "vedlejsi", "sleva", "odberatel", "dic", "bezDic", "cisloDokladu", "plneni", "misto", "zahajeni", "mena", "jednotek", "kurz", "denKurzu", "kurzPodlePredpisu", "preneseni", "odberatelPlatce", "ekonomickaCinnost", "nucenyProdej", "dohodaPreneseni", "zdanenyZaklad", "kam", "prepravaDolozena", "vyvezeno", "stat", "zahranicniSazba", "splatnost", "dluznik", "puvodneCtvrtletne"]},
     "nakupy": {"povinne": ["id"], "sloupce": ["datum", "vystaveno", "doruceno", "zaklad", "dan", "sazba", "ucel", "zaplaceno", "majetek", "puvodneCtvrtletne", "dodavatel", "dic", "cisloDokladu", "plneni", "urcite", "misto", "zahajeni", "mena", "jednotek", "kurz", "denKurzu", "kurzPodlePredpisu", "preneseni", "dodavatelPlatce", "ekonomickaCinnost", "nucenyProdej", "dohodaPreneseni", "zdanenyZaklad", "pomer", "skutecnyPomer", "rokPouziti", "koeficientUplatneni", "zbyvaKRegistraci", "zbyvaKeZruseni", "vUzivani", "dluhKeZruseni", "splatnost", "uvedenoDoUzivani", "nemovitost", "vybranyAutomobil", "drivejsiDanAutomobilu", "vyrazeno", "duvodVyrazeni", "hodnotaOpravy", "odkud", "celniHodnota", "clo", "vedlejsi", "spotrebniDan"]},
     "opravy": {"povinne": ["id"], "sloupce": ["puvodni", "cisloDokladu", "duvod", "datum", "zaklad", "vystaveno", "usili", "zjisteno", "doruceno", "spravnaSazba", "zaplaceno", "protistranaCtvrtletne", "puvodneCtvrtletne"]},
     "vyporadani": {"povinne": ["id"], "sloupce": ["obdobi", "datum", "odvod", "vratka"]},
+    "kurzyOss": {"povinne": ["id"], "sloupce": ["obdobi", "mena", "kurz", "denKurzu"]},
+    "vyporadaniOss": {"povinne": ["id"], "sloupce": ["obdobi", "datum", "odvod", "vratka"]},
     "platby": {"povinne": ["id"], "praveJeden": ["prodej", "nakup"], "sloupce": ["datum", "castka", "urcite", "sazba", "cisloDokladu", "castkaKc", "kurz", "denKurzu", "kurzPodlePredpisu", "ocekavanoPreneseni"], "rodic": ["prodeje", "nakupy"]},
     "uplatneni": {"povinne": ["id", "nakup"], "sloupce": ["obdobi", "castka", "podano", "ctvrtletne"], "rodic": "nakupy"},
     "vyuziti": {"povinne": ["id", "nakup"], "sloupce": ["od", "ucel", "pomer", "zaklad"], "rodic": "nakupy"}
@@ -1296,6 +1298,9 @@
         "zruseniBezSnizeni": {"typ": "priznak", "vychozi": false, "vyzaduje": ["platceDo"], "popis": "V činnosti pokračuje nástupce podle § 79c, odpočet z majetku se nevrací."},
         "identifikovanaOd": {"typ": "datum", "priVynechani": "Odvodí se ze služeb a zboží přes hranice v evidenci.", "popis": "První den identifikované osoby podle dřívější nebo dobrovolné registrace."},
         "porizeniZboziOd": {"typ": "datum", "priVynechani": "Odvodí se z nákupů zboží z EU v evidenci.", "popis": "Den, od kterého neplátce daní všechno zboží z EU. Loni nebo letos ho pořídil za víc než 326 000 Kč, nebo si zdanění sám zvolil. Musí ležet v běžném nebo minulém roce."},
+        "zdaneniVEuOd": {"typ": "datum", "priVynechani": "Odvodí se z prodejů na dálku a digitálních služeb v evidenci.", "popis": "Den, od kterého patří daň z těchto prodejů do státu zákazníka. Letos nebo loni přesáhly 10 000 EUR, nebo si to prodávající sám zvolil. Volba platí nejméně do konce druhého dalšího roku."},
+        "ossOd": {"typ": "datum", "priVynechani": "Bez registrace v OSS, nebo rozhodne ossPrihlaska.", "vylucuje": ["ossPrihlaska"], "popis": "První den registrace v režimu jednoho správního místa (OSS)."},
+        "ossPrihlaska": {"typ": "datum", "priVynechani": "Nezadáno.", "vylucuje": ["ossOd"], "popis": "Den podání přihlášky do OSS. Začátek registrace z něj a z prvního prodeje výpočet odvodí."},
         "volba": {"typ": "datum", "priVynechani": "Nezadáno.", "popis": "Dřívější vznik plátcovství od roku 2025."},
         "oznameno": {"typ": "datum", "priVynechani": "Nezadáno."},
         "nespolehlivyOd": {"typ": "datum", "priVynechani": "Nezadáno."},
@@ -1310,7 +1315,9 @@
         "prodeje": {"typ": [{"seznam": "prodej"}, {"mapa": "prodej", "klic": "řádek", "idZKlice": true}], "vychozi": [], "popis": "Také z místního CSV."},
         "nakupy": {"typ": [{"seznam": "nakup"}, {"mapa": "nakup", "klic": "řádek", "idZKlice": true}], "vychozi": [], "popis": "Také z místního CSV."},
         "opravy": {"typ": [{"seznam": "oprava"}, {"mapa": "oprava", "klic": "řádek", "idZKlice": true}], "vychozi": [], "popis": "Také z místního CSV."},
-        "vyporadani": {"typ": [{"seznam": "vyporadani"}, {"mapa": "vyporadani", "klic": "řádek"}], "vychozi": [], "popis": "Také z místního CSV."}
+        "vyporadani": {"typ": [{"seznam": "vyporadani"}, {"mapa": "vyporadani", "klic": "řádek"}], "vychozi": [], "popis": "Také z místního CSV."},
+        "kurzyOss": {"typ": [{"seznam": "kurzOss"}, {"mapa": "kurzOss", "klic": "řádek"}], "vychozi": [], "popis": "Kurzy pro přiznání OSS v eurech. Potřebuje je prodej v jiné měně než v eurech. Také z místního CSV."},
+        "vyporadaniOss": {"typ": [{"seznam": "vyporadani"}, {"mapa": "vyporadani", "klic": "řádek"}], "vychozi": [], "popis": "Platby daně přes OSS a její vratky v korunách podle bankovního účtu. Také z místního CSV."}
       }
     },
     "mesicObratu": {
@@ -1342,11 +1349,11 @@
         "smluvniDen": {"typ": "datum", "priVynechani": "Nezadáno.", "popis": "Jen pro druh dilo."},
         "rezim": {"typ": "text", "hodnoty": ["zdanitelne", "osvobozenoSNarokem", "osvobozenoObrat", "osvobozenoOstatni", "prilezitostneDoplnkove"], "vychozi": "zdanitelne", "popis": "U služby mimo tuzemsko jen s plněním osvobozenaSluzba. Plátce ho tam zadat musí."},
         "mimoradnyProdejMajetku": {"typ": "priznak", "vychozi": false},
-        "sazba": {"typ": "cislo", "hodnoty": [10, 12, 15, 21], "priVynechani": "Nezadáno.", "popis": "Vynechte mimo režim zdanitelne, u služby mimo tuzemsko a u osvobozeného dodání zboží do ciziny. V letech 2020 až 2023 platí 10, 15 a 21 %, později 12 a 21 %.", "povinneKdyz": {"rezim": "zdanitelne"}},
+        "sazba": {"typ": "cislo", "hodnoty": [10, 12, 15, 21], "priVynechani": "Nezadáno.", "popis": "Vynechte mimo režim zdanitelne, u služby mimo tuzemsko a u osvobozeného dodání zboží do ciziny. U prodeje na dálku a digitální služby ji výpočet nad limitem 10 000 EUR nepoužije. V letech 2020 až 2023 platí 10, 15 a 21 %, později 12 a 21 %.", "povinneKdyz": {"rezim": "zdanitelne"}},
         "zarazeni": {"typ": "text", "priVynechani": "Jen u plnění bez české daně.", "popis": "U prodeje s českou daní povinné."},
         "puvod": {"typ": "text", "priVynechani": "Jen u plnění bez české daně.", "popis": "U prodeje s českou daní povinné."},
         "cena": {"typ": "halere", "povinne": true},
-        "sDani": {"typ": "priznak", "priVynechani": "Jen u plnění bez české daně.", "popis": "U prodeje s českou daní povinné."},
+        "sDani": {"typ": "priznak", "priVynechani": "Jen u plnění bez české daně.", "popis": "U prodeje s českou daní nebo s daní jiného státu EU povinné."},
         "vedlejsi": {"typ": "halere", "vychozi": 0},
         "sleva": {"typ": "halere", "vychozi": 0},
         "platby": {"typ": [{"seznam": "platbaDph"}, {"mapa": "platbaDph", "klic": "řádek"}], "vychozi": [], "popis": "V CSV se připojuje k dokladu podle jeho ID."},
@@ -1354,11 +1361,13 @@
         "cisloDokladu": {"typ": "text", "priVynechani": "Doklad bez čísla má v kontrolním hlášení vlastní řádek.", "popis": "Evidenční číslo daňového dokladu. Stejné číslo spojí položky jednoho dokladu."},
         "dic": {"typ": "text", "priVynechani": "Nezadáno.", "popis": "Povinné u plnění do souhrnného hlášení. U prodeje s českou daní české DIČ odběratele pro kontrolní hlášení. Kód státu a číslo bez mezer."},
         "bezDic": {"typ": "priznak", "vychozi": false, "vylucuje": ["dic"], "popis": "Odběratel české DIČ nemá nebo ho nesdělil. Doklad patří do souhrnné části kontrolního hlášení."},
-        "plneni": {"typ": "text", "hodnoty": ["sluzbaPodleOdberatele", "nemovitost", "prepravaOsob", "vstupNaAkci", "stravovani", "najemVozidla", "osvobozenaSluzba"], "povinneKdyz": {"odberatel": ["registrovanyVEu", "neregistrovanyVEu", "mimoEu"]}, "priVynechani": "Služba s místem plnění podle § 9, u spotřebitele v tuzemsku.", "popis": "sluzbaPodleOdberatele je základní pravidlo § 9 odst. 1, další hodnoty výjimky § 10 až 10d. U prodeje zboží pole vynechte a zadejte kam."},
-        "misto": {"typ": "text", "hodnoty": ["tuzemsko", "jinyStatEU", "tretiZeme"], "priVynechani": "Podle § 9. U podnikatele rozhoduje jeho sídlo, u spotřebitele sídlo dodavatele.", "popis": "Povinné jen u výjimek § 10 až 10d."},
+        "plneni": {"typ": "text", "hodnoty": ["sluzbaPodleOdberatele", "nemovitost", "prepravaOsob", "vstupNaAkci", "stravovani", "najemVozidla", "zprostredkovani", "prepravaZbozi", "praceNaMoviteVeci", "poradenstvi", "digitalniSluzba", "osvobozenaSluzba"], "povinneKdyz": {"odberatel": ["registrovanyVEu", "neregistrovanyVEu", "mimoEu"]}, "priVynechani": "Služba s místem plnění podle § 9, u spotřebitele v tuzemsku.", "popis": "sluzbaPodleOdberatele je základní pravidlo § 9 odst. 1, další hodnoty výjimky § 10 až 10i. Hodnoty od zprostredkovani po digitalniSluzba platí jen pro spotřebitele. U prodeje zboží pole vynechte a zadejte kam."},
+        "misto": {"typ": "text", "hodnoty": ["tuzemsko", "jinyStatEU", "tretiZeme"], "priVynechani": "Podle § 9. U podnikatele rozhoduje jeho sídlo, u spotřebitele sídlo dodavatele.", "popis": "Povinné jen u výjimek § 10 až 10i. U digitální služby je to stát, kde zákazník žije."},
         "kam": {"typ": "text", "hodnoty": ["tuzemsko", "jinyStatEU", "tretiZeme"], "povinneKdyz": {"druh": "zbozi", "odberatel": ["registrovanyVEu", "neregistrovanyVEu", "mimoEu", "spotrebitel"]}, "priVynechani": "Zboží jste předali v Česku tuzemskému odběrateli.", "popis": "Kde přeprava prodaného zboží skončila. Zboží předané zákazníkovi z ciziny v Česku má tuzemsko."},
         "prepravaDolozena": {"typ": "priznak", "priVynechani": "Povinné, když zboží putovalo odběrateli registrovanému v jiném státě EU.", "vyzaduje": ["kam"], "popis": "Máte doklad, že zboží opravdu putovalo do jiného státu EU. Bez něj počítáme českou daň."},
         "vyvezeno": {"typ": "datum", "priVynechani": "Prodej do třetí země zůstává s českou daní.", "vyzaduje": ["kam"], "popis": "Den, kdy zboží podle potvrzení celního úřadu opustilo EU."},
+        "stat": {"typ": "text", "priVynechani": "Nad limitem 10 000 EUR u prodeje na dálku a digitální služby povinné.", "vyzaduje": ["zahranicniSazba"], "popis": "Kód státu EU, do kterého patří daň z prodeje spotřebiteli, například DE nebo EL pro Řecko."},
+        "zahranicniSazba": {"typ": "procenta", "priVynechani": "Nad limitem 10 000 EUR u prodeje na dálku a digitální služby povinné.", "vyzaduje": ["stat"], "popis": "Sazba daně tohoto státu pro dané zboží nebo službu v den prodeje."},
         "zahajeni": {"typ": "datum", "priVynechani": "Nezadáno.", "popis": "První den služby mimo tuzemsko delší než 12 měsíců."},
         "rocniCasti": {"typ": [{"seznam": "rocniCast"}, {"mapa": "rocniCast", "klic": "řádek"}], "vychozi": [], "vyzaduje": ["zahajeni"], "popis": "Části základu ke konci roku u služby delší než 12 měsíců. V CSV je nelze zapsat."},
         "mena": {"typ": "text", "priVynechani": "Doklad v Kč.", "popis": "Kód cizí měny. Cena, vedlejsi, sleva a platby jsou pak v této měně."},
@@ -1549,6 +1558,16 @@
         "zaplaceno": {"typ": "datum", "priVynechani": "Nezadáno."},
         "protistranaCtvrtletne": {"typ": "priznak", "priVynechani": "Měsíční režim. U opravy tuzemského nákupu z let 2020 až 2024 v pozdějším roce je režim dodavatele povinný. K opravě služby přes hranice pole nepatří."},
         "puvodneCtvrtletne": {"typ": "priznak", "priVynechani": "Podle režimu běžného roku. U opravy prodeje a služby přes hranice z let 2020 až 2024 v pozdějším roce povinné, u služby jen pro plátce."}
+      }
+    },
+    "kurzOss": {
+      "zdroj": "model/CzTax/Vat/OneStop.lean",
+      "pravidlo": "Jeden kurz pro čtvrtletí a měnu.",
+      "pole": {
+        "obdobi": {"typ": "datum", "povinne": true, "popis": "Libovolný den čtvrtletí, ve kterém prodeje proběhly. Oprava staršího prodeje použije jeho původní kurz."},
+        "mena": {"typ": "text", "vychozi": "CZK", "popis": "Měna prodejů, které na eura přepočítáváte."},
+        "kurz": {"typ": "kotace", "povinne": true, "popis": "Kolik jednotek měny zveřejnila Evropská centrální banka za jedno euro."},
+        "denKurzu": {"typ": "datum", "povinne": true, "popis": "Poslední den čtvrtletí. Pokud pro něj kurz není, nejbližší další den."}
       }
     },
     "vyporadani": {

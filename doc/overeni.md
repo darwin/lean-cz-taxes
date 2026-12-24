@@ -58,12 +58,12 @@ citace nebo věty přehledy obnoví `python3 -BEs tools/external_cases.py --writ
 | Druh zdroje | Zdrojů | Případů | Porovnaných hodnot | Z toho dopočítal zdroj | Odchylek s důvodem | Částí mimo model |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | formulář | 27 | 187 | 1473 | 1222 | 37 | 4 |
-| úřední příklad | 37 | 279 | 744 | 677 | 6 | 28 |
+| úřední příklad | 39 | 287 | 767 | 700 | 6 | 28 |
 | zkouška | 5 | 17 | 66 | 64 | 1 | 8 |
-| výuka | 37 | 105 | 472 | 457 | 25 | 8 |
-| **celkem** | **106** | **588** | **2755** | **2420** | **69** | **48** |
+| výuka | 38 | 106 | 486 | 471 | 25 | 10 |
+| **celkem** | **109** | **597** | **2792** | **2457** | **69** | **50** |
 
-Z 784 deklarací s oporou pravidla se varianty vnějších případů dotknou 565.
+Z 802 deklarací s oporou pravidla se varianty vnějších případů dotknou 581.
 Z 193 druhů řádků tabulky porovnávají případy 114.
 
 <details>
@@ -115,6 +115,8 @@ Z 193 druhů řádků tabulky porovnávají případy 114.
 | [Portál POHODA, dohody konané mimo pracovní poměr, příklady 1 a 2](https://portal.pohoda.cz/dane-ucetnictvi-mzdy/mzdy-a-prace/dohody-konane-mimo-pracovni-pomer/) | výuka | `dpfo` | 4 | 14 | 0 | [dpp-2020.json](../validation/priklady/dpp-2020.json) |
 | [E15, dohoda o provedení práce v roce 2022, přivýdělek a student](https://www.e15.cz/finexpert/vydelavame/dohoda-o-provedeni-prace-v-roce-2022-jak-se-pocitaji-dane-odvody-pojisteni-a-co-vypoved-1386667) | výuka | `dpfo` | 2 | 8 | 0 | [dpp-2022.json](../validation/priklady/dpp-2022.json) |
 | [iPoradce, dohoda o provedení práce v roce 2023, příklad se studentem při odměně 10 001 Kč](https://www.i-poradce.cz/dokument/dohoda-o-provedeni-prace/162134) | výuka | `dpfo` | 1 | 4 | 0 | [dpp-2023.json](../validation/priklady/dpp-2023.json) |
+| [Evropská komise, Vysvětlivky k pravidlům DPH pro elektronický obchod (2020)](https://vat-one-stop-shop.ec.europa.eu/system/files/2021-07/vatecommerceexplanatory_28102020_cs.pdf) | úřední příklad | `dph` | 3 | 6 | 0 | [ek-dph-limit.json](../validation/priklady/ek-dph-limit.json) |
+| [Evropská komise, Pokyny k jednomu správnímu místu pro DPH (2021)](https://vat-one-stop-shop.ec.europa.eu/system/files/2021-07/OSS_guidelines_cs.pdf) | úřední příklad | `dph` | 5 | 17 | 0 | [ek-dph-oss.json](../validation/priklady/ek-dph-oss.json) |
 | [Ekonomikon, společnost s ručením omezeným v roce 2026, rozdělení zisku a zdanění](https://ekonomikon.cz/byznys/druhy-obch-spolecnosti/sro/#k8) | výuka | `sro` | 1 | 5 | 0 | [ekonomikon-sro-2026.json](../validation/priklady/ekonomikon-sro-2026.json) |
 | [Fakturoid, článek Zrušení registrace plátce DPH (2026)](https://www.fakturoid.cz/almanach/dane/zruseni-registrace-platce-dph) | výuka | `dph` | 4 | 6 | 0 | [fakturoid-dph-zruseni-registrace.json](../validation/priklady/fakturoid-dph-zruseni-registrace.json) |
 | [Finance.cz, zdanění práce na dohodu v roce 2024, tabulky DPP v prvním pololetí a DPČ](https://www.finance.cz/clanky/545142-jake-je-zdaneni-prace-na-dohodu-v-roce-2023/) | výuka | `dpfo` | 8 | 32 | 8 | [finance-dohody-2024.json](../validation/priklady/finance-dohody-2024.json) |
@@ -160,6 +162,7 @@ Z 193 druhů řádků tabulky porovnávají případy 114.
 | [Podnikmag, Svěřenský fond pro podnikatele, modelová čísla pro plnění dceři](https://www.podnikmag.cz/sverensky-fond-podnikatel/#:~:text=Modelov%C3%A1%20%C4%8D%C3%ADsla) | výuka | `propojene` | 1 | 2 | 0 | [podnikmag-fond.json](../validation/priklady/podnikmag-fond.json) |
 | [Portál POHODA, články Odpočet DPH v krácené výši (2012) a Odpočet DPH a korekční mechanismy, 2. část (2022)](https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dph/odpocet-dph-v-kracene-vysi) | výuka | `dph` | 5 | 18 | 0 | [pohoda-dph-castecny-odpocet.json](../validation/priklady/pohoda-dph-castecny-odpocet.json) |
 | [Portál POHODA, článek Neuhrazené závazky a DPH (2025)](https://portal.pohoda.cz/dane-ucetnictvi-mzdy/ucetnictvi/neuhrazene-zavazky-a-dph/) | výuka | `dph` | 3 | 5 | 0 | [pohoda-dph-nezaplaceny-nakup.json](../validation/priklady/pohoda-dph-nezaplaceny-nakup.json) |
+| [Portál POHODA, článek Zvláštní režim jednoho správního místa v roce 2024 (2024)](https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dph/zvlastni-rezim-jednoho-spravniho-mista-one-stop-s/) | výuka | `dph` | 1 | 14 | 0 | [pohoda-dph-oss.json](../validation/priklady/pohoda-dph-oss.json) |
 | [Portál POHODA, článek Odpočet DPH a korekční mechanismy – 5. část (2022)](https://portal.pohoda.cz/?p=13022) | výuka | `dph` | 4 | 4 | 0 | [pohoda-dph-prodej-majetku.json](../validation/priklady/pohoda-dph-prodej-majetku.json) |
 | [Portál POHODA, článek Odpočet DPH 12 měsíců zpětně od registrace (2015)](https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dph/odpocet-dph-12-mesicu-zpetne-od-registrace/) | výuka | `dph` | 3 | 3 | 0 | [pohoda-dph-registrace.json](../validation/priklady/pohoda-dph-registrace.json) |
 | [Portál POHODA, přijetí služeb ze zahraničí z pohledu DPH (22. 5. 2020), příklad neplátce s reklamou od irské společnosti](https://portal.pohoda.cz/dane-ucetnictvi-mzdy/dph/prijeti-sluzeb-ze-zahranici-z-pohledu-dph/) | výuka | `dph` | 1 | 4 | 0 | [pohoda-dph-sluzby-2020.json](../validation/priklady/pohoda-dph-sluzby-2020.json) |
