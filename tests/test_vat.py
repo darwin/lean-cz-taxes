@@ -2051,6 +2051,9 @@ class ClosingTests(AssetCase):
     def test_share(self):
         """Vraci se jen uplatneny odpocet, u kraceneho po vyporadani za cast roku do zruseni."""
         self.assertEqual(self.cut(self.closed(self.stored(used=8400, pomer=40))), {"zasoby": (8400, 0)})
+        for share, expected in ((60, 12600), (50, 8400)):
+            earlier = self.stored("2025-11-10", 8400, pomer=40, skutecnyPomer=share)
+            self.assertEqual(self.cut(self.closed(earlier)), {"zasoby": (expected, 0)})
         actual = self.closed(self.stored(used=8400, pomer=40, skutecnyPomer=60))
         self.assertEqual(self.cut(actual), {"zasoby": (12600, 0)})
         self.assertEqual(actual["priznani"][-1]["odpocet"], 4200 - 12600)

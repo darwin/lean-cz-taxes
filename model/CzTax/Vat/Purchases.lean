@@ -114,6 +114,8 @@ structure Purchase where
   proportional : Bool := false
   /-- Letosni oprava dane podle § 75, jeste pred kracenim. -/
   revised : Rat := 0
+  /-- Tataz oprava z nektereho z minulych let. -/
+  revisedBefore : Rat := 0
   /-- Posledni rok, ve kterem platce odpocet uplatnil. -/
   claimed : Option Int := none
   /-- Koeficient minuleho roku, kdyz ho vstup uvadi. -/
@@ -193,7 +195,7 @@ stejne jako pri prodeji. -/
 def Purchase.closing (p : Purchase) (r : Regime) (k : Reduction) : Option Closing := do
   let ended ← r.ended
   let coefficient := if p.aligns then k.final else p.coefficient r.year k
-  let claimed := cents ((p.used + if p.opened.isSome then 0 else p.revised) * coefficient / 100)
+  let claimed := cents ((p.used + p.revisedBefore + if p.opened.isSome then 0 else p.revised) * coefficient / 100)
   let asset := p.asset.filter fun x => x.ended.isNone && !x.repair && x.origin.deductible
   guard (p.held.isSome || p.debt > 0 || asset.isSome)
   let (kind, base, holding) : String × Rat × Option Majetek.Holding := match p.held, asset with
@@ -478,6 +480,15 @@ private def Use.settled (use : Use) (capital : Bool) (acquired : Int) : Int := m
   | some actual => if Kraceni.revises capital acquired use.estimate actual then actual else use.estimate
   | none => use.estimate
 
+/-- § 75 odst. 5 az 9: oprava podilu, kterou platce uvedl uz v nekterem z minulych let. -/
+private def Use.revisedBefore (use : Use) (r : Regime) (capital : Bool) (claims : List Claim) (complete : Bool)
+    (wholes : List Amount) : Rat :=
+  match (claims.map (·.period.finish.year.toInt)).max?.map use.year.getD with
+  | some year =>
+    let part (share : Int) := (wholes.map fun x => (Kraceni.proportional x share).tax).sum
+    if complete && year < r.year then part (use.settled capital year) - part use.estimate else 0
+  | none => 0
+
 /-- § 77: vyrovnani u zbozi, zasob a drobnych veci. `whole` je zaklad a dan na vstupu, `limit` konec lhuty pro odpocet.
 -- MODEL: [vat.levelling-reduced] odpocet kraceny v nekterem z minulych let vracime v uz zkracene vysi. -/
 private def levelledOf (r : Regime) (a : InputObj) (d : PlainDate) (use : Use) (whole : Amount) (limit : PlainDate)
@@ -709,6 +720,7 @@ def domesticPurchase (r : Regime) (start : Option PlainDate) (atDate : PlainDate
     asset := ← assetOf r start a d use capital (limited (entitlement start d true computed amount.tax)) claimed
       (claims.map (·.period.finish.year.toInt)).max? (claimed == approved)
     revised := (revised.map (·.tax)).getD 0, claimed := (claims.map (·.period.finish.year.toInt)).max?
+    revisedBefore := use.revisedBefore r capital claims (claimed == approved) [whole]
     before := use.coefficient, aligns := use.coefficient.isSome && use.year == some r.year && claimed > 0 }
   let changed ← if capital || given a "hodnotaOpravy" then pure [] else
     levelledOf r a d use whole limit result.claimed (claimed == approved && approved > 0)
@@ -825,6 +837,8 @@ def servicePurchase (r : Regime) (who : Identity) (a : InputObj) (x : Incoming) 
       claimed (claims.map (·.period.finish.year.toInt)).max? (claimed == approved)
     assessed := some ⟨x.scope, events⟩, reduced := use.reduced, proportional := use.estimate != 100 || revised.isSome
     revised := (revised.map (·.tax)).getD 0, claimed := (claims.map (·.period.finish.year.toInt)).max?
+    revisedBefore := use.revisedBefore r capital claims (claimed == approved)
+      ((events.filter fun e => x.taxed && active who.payer e.date).map (·.amount))
     before := use.coefficient, aligns := use.coefficient.isSome && use.year == some r.year && claimed > 0
     reducible := if !use.reduced then [] else events.filterMap fun e => do
       guard (granted e > 0)
